@@ -266,7 +266,7 @@ def layby(lod):
     M = K.Mesh(f'layby-{lod}'); T = [(-22, 4), (-14, -3.6), (14, -3.6), (22, 4)]; B = [(-25, 4.0), (-15.4, -6), (15.4, -6), (25, 4.0)]; n = (11, 6, 1)[lod]; R = random.Random(4); C = ('#aba08a', '#b2a78f', '#a69b85')
     for i in range(n):   # (tones across the gravel)
         a, b = i / n, (i + 1) / n; M.face([(-14 + 28 * a, -3.6, 0), (-14 + 28 * b, -3.6, 0), (-22 + 44 * b, 4, 0), (-22 + 44 * a, 4, 0)], C[i % 3])
-    for (a, b), (c, d) in zip(zip(T, T[1:]), zip(B, B[1:])): M.face([(*a, 0), (*c, -1.7), (*d, -1.7), (*b, 0)], '#75744a')
+    for (a, b), (c, d) in zip(zip(T, T[1:]), zip(B, B[1:])): M.face([(*a, 0), (*c, -1.7), (*d, -1.7), (*b, 0)], '#7d7662')
     posts(M, [-13 + 3.25 * k for k in range(9)], -3.2, .78, .08, TIM); bx(M, -13.1, 13.1, -3.29, -3.11, .62, .8, TIM_L); posts(M, (-8.6, -7.0), -2.4, 1.0, .05, TIM_D); M.quad((-8.8, -2.2, .9), (-6.8, -2.2, .9), (-6.8, -2.7, 1.35), (-8.8, -2.7, 1.35), '#e6e2d2'); lod < 2 and M.quad((-8.7, -2.22, .93), (-7.6, -2.22, .93), (-7.6, -2.67, 1.33), (-8.7, -2.67, 1.33), '#7f9fb0')
     bx(M, 1.6, 3.8, -2.7, -2.25, .4, .48, TIM_L); [bx(M, x, x + .12, -2.65, -2.3, 0, .4, TIM_D) for x in (1.8, 3.5)]; bx(M, 7.6, 9.6, -2.4, -1.6, .7, .77, TIM_L); [bx(M, 7.6, 9.6, y, y + .28, .4, .46, TIM_L) for y in (-2.95, -1.35)]; [bx(M, x, x + .1, -2.9, -1.1, .3, .4, TIM) or bx(M, x, x + .1, -2.1, -1.9, 0, .7, TIM) for x in (7.9, 9.2)]
     if lod == 0: [dome(M, R.uniform(-20, 20), R.uniform(-5.2, -4.2), -.75, [(.22, 0), (.26, .12), (0, .3)], '#989a92', 5) for _ in range(14)]
@@ -311,6 +311,14 @@ def motel(lod):
     for k in range(4):
         x = -9.75 + 6.5 * k; y = (0, .9)[k % 2]; bx(M, x - 3.1, x + 3.1, -6, 2 + y, -1.2, 4.6, C[k]); gable(M, x - 3.1, x + 3.1, -6, 3.4 + y, 4.6, 3.5, .35, '#434d4c', C[k], 'y'); bx(M, x - 3.35, x - 2.95, -6, 3.5 + y, -1.2, 4.6, SCH); win(M, x, 2 + y, .25, 4, 2.15, True, frame=CHA); win(M, x, 2 + y, 3.05, 3.4, 1.9, k % 3 > 0, frame=CHA); bx(M, x - 2.95, x + 3.1, 2 + y, 3.4 + y, 2.65, 2.8, TIM_L); bx(M, x - 2.95, x + 3.1, 2 + y, 4.2 + y, -.8, .12, TIM_L)
         if lod < 2: bar(M, (x - 2.9, 3.35 + y, 3.75), (x + 3.05, 3.35 + y, 3.75), .05, TIM, 4); [bx(M, x - 2.9 + i * .74, x - 2.86 + i * .74, 3.33 + y, 3.37 + y, 2.8, 3.75, TIM) for i in range(9 if lod == 0 else 0)]
+    return M
+
+
+def motelb(lod):
+    """The older motel wing, 26 m: one long low roof in rust red, five doors under a verandah, a lattice of stone piers."""
+    M = K.Mesh(f'motelb-{lod}'); D = '#8f8064'; bx(M, -13, 13, -4, 3.2, -2, 2.8, D); gable(M, -13, 13, -4, 5.2, 2.8, 2.5, .5, RED_D, D, 'x'); bx(M, -13, 13, 3.2, 5, -1.6, .12, TIM_L); posts(M, [-12.8 + 5.12 * k for k in range(6)], 4.9, 2.8, .1, TIM)
+    for k in range(5): x = -10.4 + 5.2 * k; win(M, x - .8, 3.2, .5, 2.1, 1.7, False, frame=CHA); door(M, x + 1.4, 3.2, .95, 2.1, (GRN, '#33475a')[k % 2])
+    for x in (-13.05, -2.6, 7.8): bx(M, x, x + .5, -4.1, 4, -2, 3, SCH)
     return M
 
 
@@ -539,7 +547,7 @@ def steps(lod): M = K.Mesh(f'steps-{lod}'); [bx(M, -9, 9, .9 * k, .9 * k + .95, 
 
 
 ALL = [waka, wakab, ute, camper, taiapa, hipi, haki, pouaka, kawhe, picnic]
-KITS = {'aoraki': ALL + [hut, lodge, lupins, tarn, hay, kea, tussock, scrub, centre, airfield, layby, cairn, unwin, motel, mtlodge, woolshed],
+KITS = {'aoraki': ALL + [hut, lodge, lupins, tarn, kea, tussock, scrub, centre, airfield, layby, cairn, unwin, motel, motelb, mtlodge, woolshed],
         'milford': ALL + [cruise, kayaks, terminal, kea, homer, gate, mosslog, crag, cragb, hut, boatshed, wharf],
         'crown': ALL + [cottage, cottageb, shop, shopb, shopc, church, woolshed, vines, summit, goldpan, hay, lamp],
         'queens': ALL + [steamer, jet, wharf, gondola, hotelq, market, lamp, busker, steps, cottage, cottageb, shop, shopb, shopc, church, vines, boatshed, hay]}
