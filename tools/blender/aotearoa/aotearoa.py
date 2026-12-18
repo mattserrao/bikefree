@@ -18,8 +18,8 @@ Owner, 16 Dec: no Maori designs anywhere; silver fern, lupins, sheep and jade th
                pickets), nz_golfgreen, nz_vineyard, nz_schistwall, nz_rockstack (a tor), nz_cutstack (a rock cutting), nz_tuft (snow tussock), nz_briar (sweet briar in hip), nz_beltstack (a macrocarpa shelterbelt), nz_saddle
                (the summit lookout)
   Queenstown   nz_steamer (the white lake steamer, one red funnel), nz_jet (a red jet boat), nz_wharf (a timber jetty, its boats), nz_marinaboat, nz_yachts, nz_boathouse, nz_beachboats, nz_gondola (the hill
-               station and cars), nz_hotelq (a gabled lakefront hotel), nz_lakehotel (the old white one), nz_stpeters (the stone church), nz_strip (Frankton's shops), nz_winery, nz_vinesg (vines in leaf),
-               nz_oldbridge (Lower Shotover), nz_market (stalls), nz_lamp, nz_busker
+               station, the line and its cut), nz_hotelq (a gabled lakefront hotel), nz_lakehotel (the old white one), nz_stpeters (the stone church), nz_strip (Frankton's shops), nz_winery, nz_vinesg (vines in leaf),
+               nz_oldbridge (Lower Shotover), nz_jetliner and nz_wirefence (the airport), nz_shelterbelt, nz_market (stalls), nz_lamp, nz_busker
 
     python3 tools/blender/aotearoa/aotearoa.py [kit]        (a Python with the Blender module: pip install bpy)
 """
@@ -881,14 +881,29 @@ def stpeters(lod):
     return M
 
 
+# the ground under the gondola's line, every 40 m down from its top station (the survey's, m)
+GONDOLA = (0, -33.5, -69.1, -104.0, -130.1, -151.9, -181.4, -207.5, -232.8, -260.4)
+
+
 def gondola(lod):
-    """The gondola's top station on the hill, its cable and six cars down the slope (+y, falling 32 degrees)."""
-    M = K.Mesh(f'gondola-{lod}'); bx(M, -16, 16, -12, 0, -8, 5, '#c9c2b2'); bx(M, -17, 17, -13, 1.5, 5, 5.5, '#5d686a'); bx(M, -10, 10, -10, -2, 5.5, 9, '#c9c2b2'); bx(M, -11, 11, -11, -.5, 9, 9.4, '#5d686a'); [glow(-15.4 + 3.1 * k, -12.8 + 3.1 * k, 0, .06, .4, 4.2, LIT) for k in range(10)]; [glow(-9.4 + 3.2 * k, -6.8 + 3.2 * k, -2, -1.94, 6, 8.4, LIT) for k in range(6)]
-    S = 260; z = lambda y: 4 - y * .62
-    for x in (-2.4, 2.4): bar(M, (x, 0, z(0)), (x, S, z(S)), .05, CHA, 3)
-    for k in range(6): y = 22 + k * 42; x = (-2.4, 2.4)[k % 2]; bar(M, (x, y, z(y)), (x, y, z(y) - 1.6), .05, CHA, 4); bx(M, x - .9, x + .9, y - .9, y + .9, z(y) - 3.6, z(y) - 1.6, ('#c8372c', '#e8e6de')[k % 2]); bx(M, x - .92, x + .92, y - .92, y + .92, z(y) - 2.7, z(y) - 1.9, GLASS)
-    for y in (75, 165): cyl(M, 0, y, z(y) - 24, z(y) + .3, .5, IRN, seg(lod, 8, 6, 4), .3); bx(M, -3, 3, y - .25, y + .25, z(y) + .1, z(y) + .5, IRN)
-    return M
+    """The gondola up Bob's Peak as it is seen from the bay, a kilometre off: the cut through the dark forest (its edges ragged), the pylons, the cables and red and white cars drawn large, the glass
+    hill station on its terrace over it. The line falls along +y. One level of detail: nobody comes nearer. [route polish, 18 Dec: it was a station and a hair-thin cable, hidden in the trees]"""
+    M = K.Mesh(f'gondola-{lod}'); R = random.Random(4); g = lambda y: GONDOLA[min(8, int(y // 40))] + (GONDOLA[min(9, int(y // 40) + 1)] - GONDOLA[min(8, int(y // 40))]) * (y % 40) / 40; n = 18; C = ('#8fa055', '#9aa95e', '#84964e', '#a5ad66')
+    E_ = [(R.uniform(13, 19), R.uniform(13, 19)) for _ in range(n + 1)]; Y = [8 + 342 * i / n for i in range(n + 1)]
+    for i in range(n):
+        (a, b), (c, d) = E_[i], E_[i + 1]; y0, y1 = Y[i], Y[i + 1]; z0, z1 = g(y0) + 5, g(y1) + 5
+        M.face([(-a, y0, z0), (0, y0, z0 + .6), (0, y1, z1 + .6), (-c, y1, z1)], C[R.randrange(4)]); M.face([(0, y0, z0 + .6), (b, y0, z0), (d, y1, z1), (0, y1, z1 + .6)], C[R.randrange(4)])
+        for s_, u, v in ((-1, a, c), (1, b, d)): q = [(s_ * u, y0, z0), (s_ * u, y0, z0 - 12), (s_ * v, y1, z1 - 12), (s_ * v, y1, z1)]; M.face(q if s_ < 0 else q[::-1], '#6f7a44')
+    bx(M, -30, 30, -22, 8, -26, 8, '#a59c8a'); bx(M, -34, 34, -24, 12, 8, 9.4, '#e6e0d0'); bx(M, -26, 26, -18, 6, 9.4, 19, '#d9d2c0'); bx(M, -29, 29, -20, 10, 19, 20.6, '#4f5d60'); bx(M, -14, 14, -16, 2, 20.6, 28, '#d9d2c0'); bx(M, -17, 17, -18, 6, 28, 29.6, '#4f5d60')
+    for k in range(9): bx(M, -25 + 5.6 * k, -20.6 + 5.6 * k, 6, 6.4, 10.6, 18, ('#4d6675', '#5c7786')[k % 2])
+    for k in range(5): bx(M, -13 + 5.4 * k, -8.6 + 5.4 * k, 2, 2.4, 21.6, 27, ('#5c7786', '#4d6675')[k % 2])
+    T_ = [(0, 13)] + [(y, g(y) + 34) for y in (90, 180, 270)] + [(350, g(350) + 16)]
+    for y, z in T_[1:-1]: cyl(M, 0, y, g(y) - 4, z, 1.5, '#d5d8d4', 6, .9); bx(M, -8, 8, y - .8, y + .8, z - .6, z + .8, '#d5d8d4')
+    H = lambda y: next(a[1] + (b[1] - a[1]) * (y - a[0]) / (b[0] - a[0]) for a, b in zip(T_, T_[1:]) if y <= b[0])
+    for x in (-6.5, 6.5):
+        for a, b in zip(T_, T_[1:]): bar(M, (x, *a), (x, *b), .22, '#3c4144', 3)
+    for k in range(9): y = 26 + 36 * k; x = (-6.5, 6.5)[k % 2]; z = H(y); bx(M, x - .2, x + .2, y - .2, y + .2, z - 3, z, CHA); c = ('#d23a2c', '#f2efe6')[(k // 2) % 2]; bx(M, x - 2.6, x + 2.6, y - 2.6, y + 2.6, z - 8.6, z - 3, c); bx(M, x - 2.7, x + 2.7, y - 2.7, y + 2.7, z - 6.6, z - 4.2, '#31424e')
+    bx(M, -12, 12, 344, 366, g(350) - 8, g(350) + 14, '#c9c2b2'); bx(M, -14, 14, 342, 368, g(350) + 14, g(350) + 15.6, '#a8382c'); return M
 
 
 def hotelq(lod):
@@ -984,6 +999,45 @@ def briarg(lod):
     M = briar(lod, ('#5f7a42', '#6d864a', '#54703c', '#7a8c50', '#4c6438'), '#f0b8c8'); M.name = f'briarg-{lod}'; return M
 
 
+def shelterbelt(lod):
+    """Old macrocarpas in a row, 36 m along x and 14 m high: dark crowns grown into each other, flat-topped by the wind, heavy limbs and bare trunks under them."""
+    M = K.Mesh(f'shelterbelt-{lod}'); R = random.Random(27); C = ('#34492f', '#3b5235', '#2f432b', '#40583a')
+    for i in range(7):
+        x = -15.6 + 5.2 * i; h = R.uniform(11.5, 14.5); c = C[i % 4]; lod < 2 and cyl(M, x, 0, -1, h * .55, .5, '#5a4a3c', 6, .3)
+        B_ = ((0, 0, .2, 3.4), (-1.3, .9, .42, 3.0), (1.5, -.8, .48, 2.9), (.1, .4, .68, 2.5), (-.6, -1.1, .34, 2.8))[:(5, 4, 2)[lod]]
+        for k, (dx, dy, z, r) in enumerate(B_):
+            if lod == 2: z, r = (.22, .58)[k], (3.7, 2.9)[k]
+            r *= R.uniform(.9, 1.15); z = z * h; dome(M, x + dx, dy, z, [(r * .55, -r * .35), (r, r * .25), (r * .72, r * .85), (0, r * 1.12)], C[(i + k) % 4] if k else c, (8, 6, 5)[lod])
+    return M
+
+
+def jetliner(lod):
+    """A short-haul jet on the apron, 36 m, nose along +x: white over pale grey, a jade tail and engines (no airline's), steps at its door, a tug and two baggage carts."""
+    M = K.Mesh(f'jetliner-{lod}'); n = (12, 8, 6)[lod]; P = [(18.2, 3.0, .05), (17.2, 3.1, .95), (15.2, 3.4, 1.65), (12.5, 3.6, 2.0), (-8.5, 3.6, 2.0), (-13.5, 4.1, 1.4), (-18.2, 4.7, .35)]
+    for (x0, z0, r0), (x1, z1, r1) in zip(P, P[1:]):
+        for i in range(n): a, b = math.tau * i / n, math.tau * (i + 1) / n; p = lambda x, z, r, t: (x, math.cos(t) * r, z + math.sin(t) * r); up = math.sin((a + b) / 2); M.face([p(x0, z0, r0, a), p(x0, z0, r0, b), p(x1, z1, r1, b), p(x1, z1, r1, a)], '#f4f3ee' if up > -.45 else '#b9c0c2')
+    for s_ in (-1, 1):
+        w = [(3.2, s_ * 1.8, 2.7), (-2.6, s_ * 1.8, 2.7), (-6.2, s_ * 17, 4.1), (-4.4, s_ * 17, 4.1)]; M.face(w if s_ < 0 else w[::-1], '#d3d8d8'); M.face(w[::-1] if s_ < 0 else w, '#aab2b4'); t = [(-4.4, s_ * 17, 4.1), (-6.2, s_ * 17, 4.1), (-7, s_ * 17.5, 6.3), (-6.1, s_ * 17.5, 6.3)]; M.face(t, JADE); M.face(t[::-1], JADE)
+        h = [(-14, s_ * .8, 4.9), (-16.6, s_ * .8, 4.9), (-18.4, s_ * 6.2, 5.4), (-17.2, s_ * 6.2, 5.4)]; M.face(h, '#d3d8d8'); M.face(h[::-1], '#d3d8d8')
+        bar(M, (4.2, s_ * 5.6, 1.75), (.4, s_ * 5.6, 1.85), 1.05, JADE, n); bar(M, (4.3, s_ * 5.6, 1.75), (4.2, s_ * 5.6, 1.75), .85, DARK, n); [ES.tyre(M, s_ * 0 - .9, s_ * 2.7, .55, .55, .3, 7)]; bar(M, (-.9, s_ * 2.7, .5), (-.9, s_ * 2.7, 2.2), .12, IRN, 4)
+        if lod < 2: [bx(M, x, x + .36, *sorted((s_ * 1.9, s_ * 1.99)), 3.95, 4.45, GLASS) for x in [-9.5 + .82 * k for k in range(27)]]
+        bx(M, -12, 13.4, *sorted((s_ * 1.97, s_ * 2.03)), 3.15, 3.4, JADE)
+    for q in ([(-12.6, .12, 5.2), (-17.8, .12, 5.4), (-19.6, .12, 11.6), (-17.4, .12, 11.6)],): M.face(q, JADE); M.face(q[::-1], JADE); q = [(x, -.12, z) for x, _, z in q]; M.face(q, JADE); M.face(q[::-1], JADE)
+    M.face([(16.3, -1.1, 3.9), (16.3, 1.1, 3.9), (15.4, 1.1, 4.8), (15.4, -1.1, 4.8)], GLASS); ES.tyre(M, 13, 0, .45, .45, .3, 7); bar(M, (13, 0, .4), (13, 0, 1.9), .1, IRN, 4)
+    if lod < 2: [bx(M, 11 + .01 * k, 12.6, 2.1 + .55 * k, 2.65 + .55 * k, 0, 2.9 - .42 * k, '#e8e6de') for k in range(7)]; bx(M, 16.8, 19.6, 3.6, 5.2, .35, 1.4, '#e2b23a'); [bx(M, x, x + 2, 3.7, 5.1, .4, 1.5, c) for x, c in ((20.4, '#8f9a9c'), (23, '#a8382c'))]
+    return M
+
+
+def wirefence(lod):
+    """The airfield's fence, 24 m along x: galvanised posts cranked over at the top, mesh and three strands, a yellow notice."""
+    M = K.Mesh(f'wirefence-{lod}'); X = [-12 + 3 * k for k in range(8)] if lod < 2 else [-12, -4, 4]
+    for x in X: bx(M, x - .05, x + .05, -.05, .05, -.5, 2.2, '#b9c0c0'); bar(M, (x, 0, 2.2), (x, .35, 2.6), .045, '#b9c0c0', 4)
+    for z in ((.1, .5, .9, 1.3, 1.7, 2.1), (.1, 1.1, 2.1), (2.1,))[lod]: bar(M, (-12, 0, z), (12, 0, z), .022 if lod < 2 else .04, '#a9b1b1', 3)
+    if lod == 0: [bar(M, (-12 + .75 * k, 0, .1), (-12 + .75 * k, 0, 2.1), .012, '#a9b1b1', 3) for k in range(32)]
+    if lod < 2: [bar(M, (-12, .12 * k, 2.2 + .13 * k), (12, .12 * k, 2.2 + .13 * k), .014, '#a9b1b1', 3) for k in (1, 2, 3)]; bx(M, 2.2, 3.4, .06, .1, 1.1, 1.8, '#e8c02a')
+    return M
+
+
 def vinesg(lod): M = vineyard(lod, ('#5f7f3c', '#6d8c46', '#557536', '#7a9850', '#67853f', '#8aa25a')); M.name = f'vinesg-{lod}'; return M
 
 
@@ -1011,12 +1065,12 @@ ALL = [waka, wakab, ute, camper, taiapa, hipi, haki, pouaka, kawhe, picnic]
 KITS = {'aoraki': ALL + [hut, lodge, lupins, tarn, kea, tussock, scrub, centre, airfield, layby, cairn, unwin, motel, motelb, mtlodge, woolshed],
         'milford': ALL + [cruise, kayaks, terminal, kea, homer, gate, mosslog, crag, cragb, hut, boatshed, wharf],
         'crown': ALL + [cottage, cottageb, shop, shopb, shopc, church, woolshed, hay, lamp, tuft, rockstack, cutstack, schistwall, briar, beltstack, hedge, golfgreen, vineyard, woolshedb, pub, saddle],
-        'queens': ALL + [steamer, jet, wharf, gondola, hotelq, market, lamp, busker, cottage, cottageb, shop, shopb, shopc, hay, pub, hedge, schistwall, golfgreen, beltstack, woolshedb, vinesg, lupins, tuftg, briarg, raupo, shingle, rockstack, marinaboat, yachts, boathouse, winery, oldbridge, stpeters, lakehotel, strip, beachboats]}
+        'queens': ALL + [steamer, jet, wharf, gondola, hotelq, market, lamp, busker, cottage, cottageb, shop, shopb, shopc, hay, pub, hedge, schistwall, golfgreen, shelterbelt, woolshedb, vinesg, jetliner, wirefence, lupins, tuftg, briarg, raupo, shingle, rockstack, marinaboat, yachts, boathouse, winery, oldbridge, stpeters, lakehotel, strip, beachboats]}
 
 DAY = {'aoraki', 'crown', 'queens'}   # [route polish, 18 Dec] kits whose windows are not lit
 
 
-TWO = {'lupins', 'tuftg', 'woolshedb', 'pub', 'golfgreen', 'rockstack', 'raupo', 'shingle', 'steamer', 'wharf', 'hotelq', 'marinaboat', 'boathouse', 'winery', 'oldbridge', 'stpeters', 'lakehotel', 'strip', 'beachboats', 'yachts'}   # in Queenstown's kit: near and far, no middle level
+TWO = {'jetliner', 'shelterbelt', 'lupins', 'tuftg', 'woolshedb', 'pub', 'golfgreen', 'rockstack', 'raupo', 'shingle', 'steamer', 'wharf', 'hotelq', 'marinaboat', 'boathouse', 'winery', 'oldbridge', 'stpeters', 'lakehotel', 'strip', 'beachboats', 'yachts'}   # in Queenstown's kit: near and far, no middle level
 
 
 def main():
@@ -1031,8 +1085,9 @@ def main():
                 if day: G.c = [K.rgb(('#4d6675', '#5c7786', '#425a68')[int(abs(G.v[q[0]][0] * 3 + G.v[q[0]][2])) % 3]) for q in G.f]; M.merge(G)   # (a clear morning: glass with the sky in it, and a draw call less a model)
                 lods.append([M.obj()])
                 if l == 0: g = G
-            if kit == 'queens' and f in (lupins, tuftg): lods = [lods[1], lods[2], lods[2]]   # (whole banks of them here: the lighter one near too)
-            assets[f'nz_{f.__name__}'] = tuple(lods) if kit != 'queens' or f.__name__ not in TWO else (lods[0], lods[2])
+            if f is gondola: lods = [lods[0]]
+            if kit == 'queens' and f in (lupins, tuftg, shelterbelt): lods = [lods[1], lods[2], lods[2]]   # (whole banks of them here: the lighter one near too)
+            assets[f'nz_{f.__name__}'] = tuple(lods) if len(lods) < 3 or kit != 'queens' or f.__name__ not in TWO else (lods[0], lods[2])
             if g.f and kit not in DAY: assets[f'nz_{f.__name__}-glow'] = ([g.obj()],)
         G = None
         K.export_lods(f'models/aotearoa/{kit}.json', assets, scale=50, note=f'The New Zealand row ({kit}) — tools/blender/aotearoa/aotearoa.py')
