@@ -172,17 +172,16 @@ def yoko(lod):
 
 def oudan(lod):
     """A crossing: white bars over the road, the tactile strips, and the signals' arms over it, green for the ride. Lies along the road; x across it."""
-    M = K.Mesh(f'oudan-{lod}'); z = .035
+    M = K.Mesh(f'oudan-{lod}'); z = 0.
     for k in range(8): x = -3.4 + k * .97; M.face([(x - .24, -2.2, z), (x + .24, -2.2, z), (x + .24, 2.2, z), (x - .24, 2.2, z)], '#e9e6dc')
     M.face([(-3.3, -4.6, z), (0, -4.6, z), (0, -4.15, z), (-3.3, -4.15, z)], '#e9e6dc'); M.face([(0, 4.15, z), (3.3, 4.15, z), (3.3, 4.6, z), (0, 4.6, z)], '#e9e6dc')
     for s in (-1, 1):
-        bx(M, s * 4.7, s * 5.5, -2.2, 2.2, -.3, .05, '#d8b23a'); X, Y = s * 5.9, -s * 3.0; bar(M, (X, Y, -.4), (X, Y, 6.3), .11, '#6a7278', 6 if lod < 2 else 4); bar(M, (X, Y, 6.0), (s * 1.0, Y, 6.25), .07, '#6a7278', 4)
+        X, Y = s * 5.9, -s * 3.0; bar(M, (X, Y, -.4), (X, Y, 6.3), .11, '#6a7278', 6 if lod < 2 else 4); bar(M, (X, Y, 6.0), (s * 1.0, Y, 6.25), .07, '#6a7278', 4)
         a, b = sorted((s * 1.0, s * 2.9)); bx(M, a, b, Y - .14, Y + .14, 5.75, 6.4, '#3f4a48')
         for d in (-1, 1):
             for k, c in enumerate(('#3df0c0', '#4a4024', '#4a2420')):
                 u = b - .34 - k * .62 if d > 0 else a + .34 + k * .62; q = [(u + math.cos(t / 8 * math.tau) * .23, Y + d * .17, 6.08 + math.sin(t / 8 * math.tau) * .23) for t in range(8)]; (N.G if k == 0 and N.G is not None else M).face(q[::-1] if d > 0 else q, c)
         bx(M, *sorted((s * 3.4, s * 5.0)), Y - .05, Y + .05, 5.2, 5.75, '#2456a0'); bx(M, *sorted((s * 3.6, s * 4.8)), Y - .06, Y + .06, 5.42, 5.54, WHITE); bx(M, X - .18, X + .18, Y + .1, Y + .3, 2.3, 3.0, '#3f4a48'); glow(X - .12, X + .12, Y + .3, Y + .31, 2.36, 2.62, '#3df0c0')
-        if lod < 2: bar(M, (s * 4.9, 3.4, -.2), (s * 4.9, 3.4, .95), .06, '#b5b9bb', 5); bar(M, (s * 4.9, 5.6, -.2), (s * 4.9, 5.6, .95), .06, '#b5b9bb', 5); bar(M, (s * 4.9, 3.4, .85), (s * 4.9, 5.6, .85), .05, '#b5b9bb', 4); bar(M, (s * 4.9, 3.4, .45), (s * 4.9, 5.6, .45), .04, '#b5b9bb', 4)
     return M
 
 
@@ -331,14 +330,14 @@ def matsu(lod):
     return M
 
 
-KIT = {f: 2 for f in (neon, neonb, neonc, neond, ofisu, ofisub, yoko, oudan, koka)} | {f: 1 for f in (entou, depato, takunori, gado, densha, hiroba, dobei, hakucho, boto, saku, matsu)}
+KIT = {f: 2 for f in ()} | {f: 1 for f in (neon, neonb, neonc, neond, ofisu, ofisub, yoko, oudan, koka, entou, depato, takunori, gado, densha, hiroba, dobei, hakucho, boto, saku, matsu)}
 
 
 def main():
     assets = {}
     for f, kind in KIT.items():
         lods = []
-        for l in (0, 1, 2) if kind == 2 else (0, 2):
+        for l in (0, 1, 2) if kind == 2 else (0,) if f in (oudan, dobei) else (0, 2):
             N.G = K.Mesh('g'); lods.append([f(l).obj()])
             if l == 0: g = N.G
         N.G = None; assets[f'jp_{f.__name__}'] = tuple(lods)

@@ -3,7 +3,7 @@
 
 Japan's survey has no height for water, and the holes had been filled from the ramparts round them: every moat of the palace was a flat hill, two to six
 metres over the road beside it. This takes the moats' mapped outlines (tools/sources/moats-tokyo.json), puts water in them at its level, brings the near
-bank to the road's side (21 m from its middle, where the map has it within 48 m), levels the land between, and raises the palace's bank to its wall's top.
+bank to the road's side (18 m from its middle, where the map has it within 48 m), levels the land between, and raises the palace's bank to its wall's top.
 It sets heights outright, so running it again on its own result changes nothing.
 
     python3 tools/japan_ground.py            (after tools/build_terrain_grid.py tokyo; --sources takes the outlines again from the map extract)
@@ -15,7 +15,7 @@ GRID, SRC = os.path.join(ROOT, 'routes/scenes/tokyo-terrain.grid.bin.gz'), os.pa
 # water's height (m above the sea), the palace wall's top above it (0: a grass bank, its own ground), by name; '濠' the rest
 MOATS = {'和田倉濠': (1.0, 4.6), '馬場先濠': (1.0, 4.6), '日比谷濠': (.1, 5.0), '凱旋濠': (.6, 5.2), '桔梗濠': (1.2, 8), '大手濠': (.9, 7.2), '平川濠': (1.1, 8.6), '清水濠': (1.6, 8.6), '千鳥ヶ淵': (19.4, 0), '牛ヶ淵': (3.6, 0),
          '半蔵濠': (20.4, 2.6), '桜田濠': (3.4, 4.2), '乾濠': (9.0, 10.5), '二重橋濠': (3.0, 8), '蛤濠': (2.2, 8), '蓮池濠': (2.6, 0), '天神濠': (3., 0), '白鳥濠': (6., 0)}
-NEAR, REACH = 21., 48.
+NEAR, REACH = 18., 48.
 
 
 def merc(): return json.load(open(SRC))
@@ -94,15 +94,15 @@ def main():
     M, ds, road, c, names = field(G['north'], G['west'], mlat, mlon, nx, ny, fm); M = dig(M, ds, c); k = int(fm / c)
     H = np.full((ny, nx), np.nan)
     for q, b in zip(F['h'], F['blocks']): j, i = b // F['bnx'] * B, b % F['bnx'] * B; h, w = min(B + 1, ny - j), min(B + 1, nx - i); H[j:j + h, i:i + w] = q[:h, :w]
-    dm, (iy, ix) = ndimage.distance_transform_edt(M == 0, return_indices=True); dm *= c; of = M[iy, ix]; nearer = ds < ds[iy, ix] - 3; din = ndimage.distance_transform_edt(M > 0) * c
+    dm, (iy, ix) = ndimage.distance_transform_edt(M == 0, return_indices=True); dm *= c; of = M[iy, ix]; nearer = (ds < ds[iy, ix] - 3) | (ds < 30); din = ndimage.distance_transform_edt(M > 0) * c
     lv = np.array([0] + [MOATS[n][0] for n in names])[of]; wh = np.array([0] + [MOATS[n][1] for n in names])[of]
     s = (slice(None, None, k), slice(None, None, k)); m, dm, of, nearer, ds, road, lv, wh = (x[s] for x in (M, dm, of, nearer, ds, road, lv, wh)); ok = ~np.isnan(H) & (dm < 60)
     # palace side: under the wall's 8 m the bed goes on, then its top, then the ground as surveyed; a grass bank (no wall) climbs to it
     ease = np.clip((dm - 34) / 26, 0, 1); old = np.where(np.isnan(H), 0, H)
     top = np.where(wh > 0, np.clip(old, lv + wh - .3, lv + wh + .2 + np.maximum(0, dm - 10) * .6), np.maximum(np.minimum(old, lv + 1.2 + dm * .62), lv + 1.2)); far = np.where((dm < 7) & (wh > 0), lv - .6, top * (1 - ease) + old * ease)
     # road side: level with the road to the water's edge
-    e2 = np.clip((ds - 46) / 30, 0, 1); near = np.maximum(road - .35, lv + .7) * (1 - e2) + np.maximum(old, lv + .7) * e2
-    new = np.where(m > 0, lv - 1.5, np.where(nearer & (ds < 80), near, far)); H2 = np.where(ok, np.where((m == 0) & ~nearer & (ds < 13), old, new), H)
+    e2 = np.clip((ds - 46) / 30, 0, 1); near = np.where(ds < 30, np.maximum(road - .4, lv + .7), np.clip(old, np.maximum(road - 1.5, lv + .7), np.maximum(road, lv + .7) + .6)) * (1 - e2) + np.maximum(old, lv + .7) * e2
+    new = np.where(m > 0, lv - 1.5, np.where(nearer & (ds < 80), near, far)); H2 = np.where(ok, new, H)
     for q, b in zip(range(len(F['blocks'])), F['blocks']):
         j, i = b // F['bnx'] * B, b % F['bnx'] * B; h, w = min(B + 1, ny - j), min(B + 1, nx - i); F['h'][q][:h, :w] = H2[j:j + h, i:i + w]
     st = C['step']; cs = H2[::st, ::st][:C['ny'], :C['nx']]; C['h'] = np.where(np.isnan(cs), C['h'], cs)
@@ -124,7 +124,7 @@ def walls(step=7.4):
     L = line('tokyo'); la0, lo0 = min(p[0] for p in L) - .003, min(p[1] for p in L) - .003; mlat = 111320.; mlon = mlat * math.cos(math.radians(la0)); north = max(p[0] for p in L) + .003; east = max(p[1] for p in L) + .003
     nx, ny = int((east - lo0) * mlon / 10) + 1, int((north - la0) * mlat / 10) + 1; M, ds, road, c, names = field(north, lo0, mlat, mlon, nx, ny, 10); M = dig(M, ds, c)
     wet = ndimage.binary_closing(M > 0, iterations=2); s = ndimage.gaussian_filter(wet.astype(float), 2.2); gy, gx = np.gradient(s); edge = wet & ~ndimage.binary_erosion(wet); dr = ndimage.gaussian_filter(ds, 2); ry, rx = np.gradient(dr)
-    dmm, (iy, ix) = ndimage.distance_transform_edt(M == 0, return_indices=True); of = M[iy, ix]; Y, X = np.nonzero(edge & (ds < np.where(of == names.index('桔梗濠') + 1, 290, 180)) & (ds > 26)); out, seen = [], {}; W = {i + 1: MOATS[n] for i, n in enumerate(names)}
+    dmm, (iy, ix) = ndimage.distance_transform_edt(M == 0, return_indices=True); of = M[iy, ix]; Y, X = np.nonzero(edge & (ds < np.where(of == names.index('桔梗濠') + 1, 290, 180)) & (ds > 34)); out, seen = [], {}; W = {i + 1: MOATS[n] for i, n in enumerate(names)}
     P = []
     for y, x in zip(Y, X):
         l, h = W[int(M[iy[y, x], ix[y, x]])]; g = math.hypot(gx[y, x], gy[y, x])
