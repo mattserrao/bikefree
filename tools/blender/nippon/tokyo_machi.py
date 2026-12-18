@@ -6,6 +6,7 @@ In a file of its own beside nippon.py, whose helpers it borrows, so that the row
             corner with its rings of light), jp_depato (a department store), jp_yoko (24 m of eating places under awnings and lanterns),
             jp_oudan (a zebra crossing under its signals: lies in the road), jp_takunori (a cab rank)
             jp_hodo, jp_hodob, jp_hodoc, jp_sakub (12 m of raised pavement: ginkgo and hedge, bicycles and machines, park side, moat side)
+            jp_sakura, jp_sakurab (cherries in full flower)
   Railway   jp_koka (24 m of red-brick viaduct, bars in its arches), jp_gado (the girder bridge over the street), jp_densha (a train)
   Station   jp_hiroba (24 m of plaza lawn in granite, benches, a lamp)
   Palace    jp_dobei (12 m of white plaster wall, tiled, on the stone), jp_hakucho (swans), jp_boto (rowing boats), jp_saku (12 m of the moat's
@@ -338,6 +339,29 @@ def icho(M, x, y, lod, h=7.6, seed=1):
             q and M.face(P1, C[4])
 
 
+def tuft(M, x, y, z, rx, rz, n, C, R, flat=False):
+    """A rounded cloud of leaves or blossom: shaded below, its top the lightest."""
+    a0 = R.uniform(0, 1); ring = lambda r, h, j: [(x + math.cos((i + a0) / n * math.tau) * rx * r * (1 + .12 * math.sin(i * 2.3 + j + a0 * 9)), y + math.sin((i + a0) / n * math.tau) * rx * r * (1 + .12 * math.sin(i * 2.3 + j + a0 * 9)), z + rz * h) for i in range(n)]
+    P = [ring(*q, j) for j, q in enumerate(((.45, -.8), (.98, -.3), (.9, .35), (.42, .88)) if not flat else ((.5, -.8), (1, 0), (.4, .85)))]
+    for j, (A, B) in enumerate(zip(P, P[1:])):
+        for i in range(n): k = (i + 1) % n; M.face([A[i], A[k], B[k], B[i]], C[min(len(C) - 1, j)])
+    M.face(P[-1], C[-1]); M.face(P[0][::-1], C[0])
+
+
+def sakura(lod, name='sakura', seed=4, H=6.6, W=4.6):
+    """A Somei-yoshino cherry in full flower: one pale pink, darker within, the boughs wide and low over the water."""
+    M = K.Mesh(f'{name}-{lod}'); R = random.Random(seed); T = '#4b3f3c'; bar(M, (0, 0, -3), (.15, .1, 1.5), .3, T, 6 if lod == 0 else 4); B = []; m = 5 if lod == 0 else 3
+    for k in range(m):
+        a = (k + R.uniform(-.2, .2)) / m * math.tau; e = (math.cos(a) * W * .62, math.sin(a) * W * .62, H * R.uniform(.5, .66)); q = (e[0] * .45 + .1, e[1] * .45, H * .42); lod == 0 and bar(M, (.15, .1, 1.4), q, .17, T, 5); lod == 0 and bar(M, q, e, .1, T, 4); B.append((e[0], e[1], e[2], W * .42, H * .15))
+        if lod == 0: B.append((math.cos(a + .55) * W * .86, math.sin(a + .55) * W * .86, H * R.uniform(.38, .5), W * .27, H * .1)); B.append((e[0] * .6, e[1] * .6, H * R.uniform(.7, .78), W * .36, H * .13))
+    B.append((0, 0, H * .84, W * .46, H * .15)); P = ('#e9b4c4', '#f2c9d5', '#f8dbe3', '#fdecef')
+    for k, (x, y, z, a, b) in enumerate(B): tuft(M, x, y, z, a, b, 8 if lod == 0 else 6, P if k % 3 else ('#eebfcd', '#f5d2dc', '#fae3e9', '#fff3f4'), R, lod > 0)
+    return M
+
+
+def sakurab(lod): return sakura(lod, 'sakurab', 9, 5.8, 5.2)
+
+
 def guard(M, x0, x1, y, lod):
     """The white guard pipe between pavement and road."""
     n = max(1, round((x1 - x0) / 2)); [bar(M, (x0 + (x1 - x0) * k / n, y, 0), (x0 + (x1 - x0) * k / n, y, .85), .045, '#e6e6e0', 5 if lod == 0 else 3) for k in range(n + 1)]
@@ -401,7 +425,7 @@ def matsu(lod):
     return M
 
 
-KIT = {f: 2 for f in ()} | {f: 1 for f in (neon, neonb, neonc, neond, ofisu, ofisub, yoko, oudan, koka, hodo, hodob, hodoc, sakub, entou, depato, takunori, gado, densha, hiroba, dobei, hakucho, boto, saku, matsu)}
+KIT = {f: 2 for f in ()} | {f: 1 for f in (neon, neonb, neonc, neond, ofisu, ofisub, yoko, oudan, koka, hodo, hodob, hodoc, sakub, sakura, sakurab, entou, depato, takunori, gado, densha, hiroba, dobei, hakucho, boto, saku, matsu)}
 
 
 def main():
@@ -415,7 +439,7 @@ def main():
         if getattr(g, 'F', None) or getattr(g, 'faces', None) or getattr(g, 'f', None): assets[f'jp_{f.__name__}-glow'] = ([g.obj()],)
     K.export_lods('models/nippon/machi.json', assets, scale=50, note='The Japan row (Tokyo\u2019s streets and moat side) \u2014 tools/blender/nippon/tokyo_machi.py')
     import json      # the pavements stay in their own colours: the trim sheet's stone put rust on their kerbs
-    f = os.path.join(K.ROOT, 'models/nippon/machi.json'); d = json.load(open(f)); [a.pop('osTrim', None) for n, a in d['assets'].items() if n.split('-')[0] in ('jp_hodo', 'jp_hodob', 'jp_hodoc', 'jp_sakub', 'jp_saku', 'jp_hiroba')]; json.dump(d, open(f, 'w'), separators=(',', ':'))
+    f = os.path.join(K.ROOT, 'models/nippon/machi.json'); d = json.load(open(f)); [a.pop('osTrim', None) for n, a in d['assets'].items() if n.split('-')[0] in ('jp_hodo', 'jp_hodob', 'jp_hodoc', 'jp_sakub', 'jp_saku', 'jp_hiroba', 'jp_sakura', 'jp_sakurab')]; json.dump(d, open(f, 'w'), separators=(',', ':'))
 
 
 if __name__ == '__main__': main()
