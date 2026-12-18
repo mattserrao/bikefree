@@ -580,7 +580,7 @@ export class RaceDay {
         if (rand() > per) continue;   // people per metre per side
         for (let r = 0; r < rows; r++) {
           if (r && rand() > .75) continue;
-          const fenced = barrierAt(s), lat = ROAD_HALF + (fenced ? 1.6 : .9) + r * .75 + rand() * .35;
+          const fenced = barrierAt(s), lat = ROAD_HALF + (fenced ? 1.6 : 1.45) + r * .75 + rand() * .35;
           const j = (rand() - .5) * .5, x = p.x - p.fz * side * lat + p.fx * j, z = p.z + p.fx * side * lat + p.fz * j;   // jitter along the road, never toward it
           // ([ascenso polish, 12 Dec] on a raised sidewalk, stand on its top, not the ground under it: andenes.js)
           const y = this.sidewalk?.topAt?.(s, side * lat) ?? L.padTopAt?.(x, z) ?? L.heightAt(x, z);
