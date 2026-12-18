@@ -527,9 +527,10 @@ def cutstack(lod):
     return M
 
 
-def tuft(lod):
+def tuft(lod, leaf=None, tip=None):
     """Snow tussock for a hillside, 3.4 m across: four dense fountains of gold leaf bending over at pale tips, knee to waist high, rooted below the ground for a slope."""
     M = K.Mesh(f'tuft-{lod}'); R = random.Random(37); G1, TIP = ('#b3965a', '#bfa265', '#a3874e', '#c6ab70', '#977c48'), ('#d3bd88', '#dccaa0', '#cdb57c')
+    G1, TIP = leaf or G1, tip or TIP
     for i in range(4):
         a0 = i * 2.4; x, y, s = math.cos(a0) * (.25 + .42 * i), math.sin(a0) * (.2 + .28 * i), R.uniform(.85, 1.25); n = (46, 20, 5)[lod]
         for k in range(n):
@@ -555,9 +556,9 @@ def schistwall(lod):
     return M
 
 
-def briar(lod):
+def briar(lod, leaf=None, hip='#a83a30'):
     """Sweet briar on the Zig Zag in April, 4.4 m across, rooted deep enough for a steep bank: russet and yellow leaf on arching canes, red hips all over it, dry grass between."""
-    M = K.Mesh(f'briar-{lod}'); R = random.Random(29); L = ('#766543', '#857148', '#68623f', '#8a6c46', '#5f5d3d'); n = (4, 4, 3)[lod]   # (far off: three plain mounds)
+    M = K.Mesh(f'briar-{lod}'); R = random.Random(29); L = leaf or ('#766543', '#857148', '#68623f', '#8a6c46', '#5f5d3d'); n = (4, 4, 3)[lod]   # (far off: three plain mounds)
     for i in range(n):
         x, y, s = -1.7 + 3.4 * (i + R.uniform(.2, .8)) / n, R.uniform(-.7, .7), R.uniform(1.0, 1.6); lod < 2 and dome(M, x, y, -1.1, [(s * .5, 0), (s * .72, 1.1), (0, 1.7)], L[4], 6 - lod)
         if lod == 2: dome(M, x, y, -.5, [(s * .85, 0), (s * .95, s * .7), (0, s * 1.4)], L[i % 5], 4); continue
@@ -566,7 +567,7 @@ def briar(lod):
             a = i + q * 2.4; r = s * (.12 + .1 * q) * (1, 1.5)[lod]; k = s * R.uniform(.3, .46); z = s * .06 + (s * .62 - r * .55) * (q % 2 or .35); B_.append((x + math.cos(a) * r, y + math.sin(a) * r, z, k)); dome(M, *B_[-1][:3], [(k * .6, 0), (k, k * .45), (k * .7, k * .95), (0, k * 1.25)], L[(i * 2 + q) % 5], 6 - lod)
         for k in range((6, 3)[lod]): a = k * 2.399 + i; r = s * R.uniform(.7, 1.05); bar(M, (x, y, .1), (x + math.cos(a) * r * .7, y + math.sin(a) * r * .7, s * R.uniform(.7, 1.05)), .018, '#6f5238', 3)
         if lod == 0:
-            for k in range(9): bx_, by_, bz, kk = B_[k % 7]; a, u = R.uniform(0, math.tau), R.uniform(.45, 1.0); dome(M, bx_ + math.cos(a) * kk * u, by_ + math.sin(a) * kk * u, bz + kk * (1.2 - .8 * u * u), [(.035, 0), (.05, .045), (0, .09)], '#a83a30', 4)
+            for k in range(9): bx_, by_, bz, kk = B_[k % 7]; a, u = R.uniform(0, math.tau), R.uniform(.45, 1.0); dome(M, bx_ + math.cos(a) * kk * u, by_ + math.sin(a) * kk * u, bz + kk * (1.2 - .8 * u * u), [(.035, 0), (.05, .045), (0, .09)] if hip == '#a83a30' else [(.06, 0), (.11, .05), (0, .07)], hip, 4)
     return M
 
 
@@ -925,7 +926,7 @@ def lakehotel(lod):
 
 def strip(lod):
     """A row of six suburban shops at Frankton, 36 m: schist piers, timber battens, glass, a mono-pitch iron roof on a deep verandah, painted signs (no words), planters, bikes at a rail."""
-    M = K.Mesh(f'strip-{lod}'); win = pane(lod); R = random.Random(8); bx(M, -18, 18, -9, 2, -1.8, 4.4, '#b9ad98'); q = [(-18.6, -9.6, 4.4), (18.6, -9.6, 4.4), (18.6, 5.6, 5.9), (-18.6, 5.6, 5.9)]; M.face(q, '#7b878a'); M.face(q[::-1], TIM_L); [M.face(f, '#a89a82') for f in ([(-18, 2, 4.4), (18, 2, 4.4), (18, 2, 5.5), (-18, 2, 5.5)][::-1], [(18, -9, 4.4), (18, 2, 5.5), (18, 2, 4.4)][::-1], [(-18, -9, 4.4), (-18, 2, 5.5), (-18, 2, 4.4)])]; bx(M, -18.6, 18.6, 5.5, 5.7, 5.35, 5.95, CHA)
+    M = K.Mesh(f'strip-{lod}'); win = pane(lod); R = random.Random(8); bx(M, -18, 18, -9, 2, -1.8, 4.4, '#b9ad98'); q = [(-18.6, -9.6, 4.4), (18.6, -9.6, 4.4), (18.6, 5.6, 5.9), (-18.6, 5.6, 5.9)]; M.face(q, '#7b878a'); M.face(q[::-1], '#8f8a7e'); [M.face(f, '#a89a82') for f in ([(-18, 2, 4.4), (18, 2, 4.4), (18, 2, 5.5), (-18, 2, 5.5)][::-1], [(18, -9, 4.4), (18, 2, 5.5), (18, 2, 4.4)][::-1], [(-18, -9, 4.4), (-18, 2, 5.5), (-18, 2, 4.4)])]; bx(M, -18.6, 18.6, 5.5, 5.7, 5.35, 5.95, CHA)
     C = (JADE, '#c8642e', '#33566e', RED, '#e2b23a', GRN)
     for i in range(6):
         x = -15 + 6 * i; win(M, x - .9, 2, .35, 3.2, 2.6, True, frame=CHA); door(M, x + 1.7, 2, 1.1, 2.4, C[i]); bx(M, x - 2.5, x + 2.5, 2, 2.14, 3.3, 4.2, C[i]); bx(M, x - 1.5, x + 1.5, 2.14, 2.17, 3.6, 3.9, WHT)
@@ -946,6 +947,41 @@ def beachboats(lod):
         for i in range(k): a, b = math.tau * i / k, math.tau * (i + 1) / k; q = [(x + .25, y, 2.5), (x + .25 + math.cos(a) * 1.5, y + math.sin(a) * 1.5, 1.95), (x + .25 + math.cos(b) * 1.5, y + math.sin(b) * 1.5, 1.95)]; M.face(q, (c, d)[i % 2]); M.face(q[::-1], (c, d)[i % 2])
         bx(M, x - 1.6, x + .1, y + .4, y + 2.1, .03, .07, ('#7a4fa0', '#c8642e', '#33566e')[int(x) % 3]); lod < 2 and bx(M, x - 1.9, x - 1.5, y + .2, y + .6, .05, .4, '#c9b48a')
     log(M, 17, -1.8, 1.8, .18, .22, '#a59a88', n, '#b8ad9a'); bx(M, -16.6, -16.5, -.05, .05, 0, 1.7, WHT); cyl(M, -16.5, .08, 1.2, 1.3, .3, RED, 8); return M
+
+
+def tuftg(lod): M = tuft(lod, ('#8f8f5e', '#9c9a68', '#83845a', '#a8a274', '#7a7c54'), ('#b9b088', '#c4bb96', '#aea67e')); M.name = f'tuftg-{lod}'; return M
+
+
+def raupo(lod):
+    """A bed of bulrush at the water's edge, 13 m by 4: dense leaning blades, brown heads standing out of them, two flaxes with their dark flower stalks."""
+    M = K.Mesh(f'raupo-{lod}'); R = random.Random(52); C = ('#7f9a4c', '#8fa858', '#6c8740', '#a3ad66', '#5f7a3a')
+    for i in range((190, 60, 24)[lod]):
+        x, y = R.uniform(-6.4, 6.4), R.gauss(0, .85); h = R.uniform(1.3, 2.2) * max(.45, 1 - abs(y) * .2); a, w = R.uniform(0, math.tau), (.085, .14, .42)[lod]; c, t = math.cos(a), math.sin(a); d = R.uniform(.1, .45)
+        q = [(x - c * w, y - t * w, -.5), (x + c * w, y + t * w, -.5), (x + t * d, y - c * d, h)]; k = C[i % 5]; M.face(q, k); M.face(q[::-1], k)
+        if lod < 2 and i % 5 == 0: cyl(M, x, y, h * .78, h * .78 + .3, .045, '#6a4428', 4); lod or bar(M, (x, y, -.3), (x, y, h * .8), .014, '#8a8a50', 3)
+    for x, y in ((-3.6, -1.6), (3.1, -1.9)):
+        for k in range((20, 9, 3)[lod]): a = k * 2.399; blade(M, x, y, -.2, a, R.uniform(.5, 1.2), R.uniform(1.4, 2.0), (.06, .09, .3)[lod], ('#4f6c44', '#5d7a4c', '#44603c')[k % 3])
+        if lod < 2: [(bar(M, (x, y, 0), (x + d, y, 2.9), .02, '#3f2f28', 3), [bx(M, x + d * z / 2.9 - .16, x + d * z / 2.9 + .16, y - .03, y + .03, z, z + .12, '#7a3428') for z in (2.0, 2.35, 2.7)]) for d in (-.4, .35)]
+    return M
+
+
+def shingle(lod):
+    """A length of lake beach, 44 m along x, from the bank (+y, 2.4 m up) down under the water (-y): grey and tawny shingle in wave-worn bands, bigger stones, driftwood; its edges dive into the ground."""
+    M = K.Mesh(f'shingle-{lod}'); R = random.Random(61); n = (22, 12, 6)[lod]; C = ('#a8a396', '#b3ab9a', '#9b978c', '#bab09a', '#a39c8a', '#948f84')
+    Y = [(10.5, -1.0), (9.5, 2.0), (6.6, 1.5), (3.4, .85), (.6, .42), (-2.6, .02), (-6, -.6), (-9, -1.6)]; G_ = []
+    for i in range(n + 1):
+        u = i / n; e = min(1, min(u, 1 - u) * 5); G_.append([(-22 + 44 * u, y * (.75 + .25 * e) + 1.1 * math.sin(u * 9 + 1) * (j > 0), z - (1 - e) * 1.2 + (R.uniform(-.07, .07) if j else 0)) for j, (y, z) in enumerate(Y)])
+    for i in range(n):
+        for j in range(len(Y) - 1):
+            a, b, c, d = G_[i][j], G_[i + 1][j], G_[i + 1][j + 1], G_[i][j + 1]; k = (j * 2 + R.randrange(3)) % 6; M.face([a, d, c], '#7d7a70' if j == 5 else C[k]); M.face([a, c, b], '#7d7a70' if j == 5 else C[(k + R.randrange(2)) % 6])
+    for i in range((60, 22, 0)[lod]): x, y = R.uniform(-19, 19), R.uniform(-3.5, 7); z = .1 + max(0, y) * .2; r = R.uniform(.09, .34) * (1.5 if i % 9 == 0 else 1); dome(M, x, y, z - .05, [(r, 0), (r * .9, r * .45), (0, r * .65)], ('#8e8c84', '#9f9a8c', '#7d7c76', '#b5ad9a')[i % 4], 5)
+    if lod < 2: bar(M, (-9, 3.8, 1.0), (-4.6, 2.6, .95), .17, '#b5a78f', 6); bar(M, (-6.4, 3.1, 1.1), (-5.4, 4.2, 1.7), .08, '#a59780', 4); bar(M, (10, 4.6, 1.2), (13, 5.4, 1.25), .14, '#a59780', 5)
+    return M
+
+
+def briarg(lod):
+    """Sweet briar in November: green arching canes, pink flowers."""
+    M = briar(lod, ('#5f7a42', '#6d864a', '#54703c', '#7a8c50', '#4c6438'), '#f0b8c8'); M.name = f'briarg-{lod}'; return M
 
 
 def vinesg(lod): M = vineyard(lod, ('#5f7f3c', '#6d8c46', '#557536', '#7a9850', '#67853f', '#8aa25a')); M.name = f'vinesg-{lod}'; return M
@@ -975,12 +1011,12 @@ ALL = [waka, wakab, ute, camper, taiapa, hipi, haki, pouaka, kawhe, picnic]
 KITS = {'aoraki': ALL + [hut, lodge, lupins, tarn, kea, tussock, scrub, centre, airfield, layby, cairn, unwin, motel, motelb, mtlodge, woolshed],
         'milford': ALL + [cruise, kayaks, terminal, kea, homer, gate, mosslog, crag, cragb, hut, boatshed, wharf],
         'crown': ALL + [cottage, cottageb, shop, shopb, shopc, church, woolshed, hay, lamp, tuft, rockstack, cutstack, schistwall, briar, beltstack, hedge, golfgreen, vineyard, woolshedb, pub, saddle],
-        'queens': ALL + [steamer, jet, wharf, gondola, hotelq, market, lamp, busker, cottage, cottageb, shop, shopb, shopc, hay, pub, hedge, schistwall, golfgreen, beltstack, woolshedb, vinesg, marinaboat, yachts, boathouse, winery, oldbridge, stpeters, lakehotel, strip, beachboats]}
+        'queens': ALL + [steamer, jet, wharf, gondola, hotelq, market, lamp, busker, cottage, cottageb, shop, shopb, shopc, hay, pub, hedge, schistwall, golfgreen, beltstack, woolshedb, vinesg, lupins, tuftg, briarg, raupo, shingle, rockstack, marinaboat, yachts, boathouse, winery, oldbridge, stpeters, lakehotel, strip, beachboats]}
 
 DAY = {'aoraki', 'crown', 'queens'}   # [route polish, 18 Dec] kits whose windows are not lit
 
 
-TWO = {'steamer', 'wharf', 'hotelq', 'marinaboat', 'boathouse', 'winery', 'oldbridge', 'stpeters', 'lakehotel', 'strip', 'beachboats', 'yachts'}   # Queenstown's one-offs: near and far, no middle level
+TWO = {'woolshedb', 'pub', 'golfgreen', 'rockstack', 'raupo', 'shingle', 'steamer', 'wharf', 'hotelq', 'marinaboat', 'boathouse', 'winery', 'oldbridge', 'stpeters', 'lakehotel', 'strip', 'beachboats', 'yachts'}   # in Queenstown's kit: near and far, no middle level
 
 
 def main():
@@ -995,7 +1031,7 @@ def main():
                 if day: G.c = [K.rgb(('#4d6675', '#5c7786', '#425a68')[int(abs(G.v[q[0]][0] * 3 + G.v[q[0]][2])) % 3]) for q in G.f]; M.merge(G)   # (a clear morning: glass with the sky in it, and a draw call less a model)
                 lods.append([M.obj()])
                 if l == 0: g = G
-            assets[f'nz_{f.__name__}'] = tuple(lods) if f.__name__ not in TWO else (lods[0], lods[2])
+            assets[f'nz_{f.__name__}'] = tuple(lods) if kit != 'queens' or f.__name__ not in TWO else (lods[0], lods[2])
             if g.f and kit not in DAY: assets[f'nz_{f.__name__}-glow'] = ([g.obj()],)
         G = None
         K.export_lods(f'models/aotearoa/{kit}.json', assets, scale=50, note=f'The New Zealand row ({kit}) — tools/blender/aotearoa/aotearoa.py')
