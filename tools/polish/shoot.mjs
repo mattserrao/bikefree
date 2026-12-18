@@ -55,7 +55,7 @@ async function settleAndShoot({ pos, draw }) {
       await new Promise((f) => setTimeout(f, 0));
     }
   } finally { w._render = real; }
-  w.baked?.bakeNow(); w.effects?.prepare?.(); t.placed?.tick?.(w.camera, true);
+  w.baked?.bakeNow(); w.effects?.prepare?.(); t.placed?.tick?.(w.camera, true); t.frontRow?.tick?.(w.camera, true);
   if (!draw) return { ready };
   w.renderer.info.autoReset = false;
   for (let k = 0; k < 8; k++) { w.renderer.shadowMap.needsUpdate = true; w.renderer.info.reset(); w._render(); }
@@ -121,7 +121,7 @@ function lookChecks({ L, kinds, placed }) {
         const s = r.s;
         if (building && !wet(e[12], e[14])) {
           const air = Math.max(...[[min.x, min.z], [max.x, min.z], [min.x, max.z], [max.x, max.z]].map(([x, z]) => base - H(...P(x * .85, z * .85))));
-          if (air > L.floatM) add('floating', name, air, s, `${air.toFixed(1)} m of air under a corner, ${Math.round(r?.d ?? 0)} m from the road`);
+          if (air > L.floatM && !T.placed.founded?.has(`${name}|${Math.round(e[12])}|${Math.round(e[14])}`)) add('floating', name, air, s, `${air.toFixed(1)} m of air under a corner, ${Math.round(r?.d ?? 0)} m from the road`);
         }
         const under = H(e[12], e[14]) - e[13];
         if (!free.test(name) && tall * k > .8 && tall < 60 && !wet(e[12], e[14]) && under > L.sunkShare * tall * k) add('sunk', name, under, s, `${under.toFixed(1)} m of its ${(tall * k).toFixed(1)} m are in the ground`);

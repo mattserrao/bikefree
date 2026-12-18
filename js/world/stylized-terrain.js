@@ -328,6 +328,19 @@ export class StylizedTerrain {
         heroPlace = hf.place;
       }
     }
+    // [route polish 4, 17 Dec] country routes: the regions' own houses in the place of the map's buildings nearest the road (toolbox/roadside/front-row.js)
+    let frontPlace = [];
+    const country = this.city || !this.footprintPlan || !this.config.buildingKit ? null : countryKey(this.config);
+    if (country && !globalThis.BF_NO_FRONTS) {
+      let m = null, kits = null; yield { wait: import('./toolbox/roadside/front-row.js').then((x) => { m = x; }) };
+      const sets = m.frontSets(country, (this.config.placesFile || '').split('/').pop(), this.config);
+      if (sets.length) yield { wait: import('./toolbox/city/kit-loader.js').then(({ loadKits }) => loadKits(sets.map((n) => `models/fronts/${n}.json`))).then((k) => { kits = k; }, () => {}) };
+      if (kits?.names.length) {
+        const fr = m.planFrontRow(this.footprintPlan.buildings, this.index, { sets, config: this.config, heightAt: (x, z) => this.heightAt(x, z) });
+        this.footprintPlan = { ...this.footprintPlan, buildings: fr.keep }; frontPlace = fr.place;
+        this.frontRow = new m.FrontRow(this.group, kits, frontPlace, { heightAt: (x, z) => this.heightAt(x, z), trim: !!this.surfaceSheet, night: this.config.buildingKit.dusk || 0, low: this.qualityKey === 'low', reachM: this.config.buildingKit.reachM });
+      }
+    }
     // [ascenso polish, 12 Dec] a far city below the climb (toolbox/landmarks/far-city.js): its blocks file loaded beside the
     // build, never holding it up (a stalled fetch held the whole kit job once: no buildings, no crowd)
     // ([13 Dec] farCity.lowBlocks: on Light, an even sample of that many blocks — Cali is the view of the climb, and 1,500
@@ -352,7 +365,7 @@ export class StylizedTerrain {
     if (this.footprints) this.footprints.qualityKey = this.qualityKey;   // [ascenso polish] (the kit's shop signs: not on Light)
     // [ascenso polish, 12 Dec] the street under a roadside town: sidewalks, aprons, retaining walls, side streets
     if (this.config.andenes && this.footprintPlan) {
-      const fronts = [...this.footprintPlan.buildings, ...heroPlace.map((h) => ({ x: h.x, z: h.z, s: h.s, r: 4.5 * h.scale }))];
+      const fronts = [...this.footprintPlan.buildings, ...heroPlace.map((h) => ({ x: h.x, z: h.z, s: h.s, r: 4.5 * h.scale })), ...frontPlace];
       this.andenes = new Andenes(this.group, this.route, this.index, this.landscape, fronts, this.config.andenes, this.config.places, this.proj);
     }
     // [km18 feel, 13 Dec] retaining walls along the road, with graffiti (La curva de San Ignacio)
@@ -1753,6 +1766,7 @@ export class StylizedTerrain {
     this.aurora?.tick(dt, camera);
     if (this.petals) { const p = camera?.position || camera, hit = p && this.index.nearest(p.x, p.z, 60); this.petals.tick(dt, camera, hit ? this.route.dist[hit.i] : NaN); }   // [japan]
     this.footprints?.step?.();   // [ascenso polish] the building kit's near detail, a slice a frame
+    this.frontRow?.tick(camera?.position ? camera : { position: camera });   // [route polish 4]
     this.placed?.tick(camera?.position ? camera : { position: camera });   // [ascenso polish] the route kit's models: their LOD by distance (camera: a camera or its position)
     this.eventDay?.tick(dt, camera);
     this.subway?.tick(dt, rider);
@@ -1797,7 +1811,7 @@ export class StylizedTerrain {
     this.lakeMeshes?.forEach((m) => m.geometry.dispose());
     this.lakeMaterial?.dispose(); this.mistMaterial?.dispose();
     this.segmentArches?.dispose(); this.segmentArches = null;
-    this.settlement?.dispose(); this.footprints?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.eventDay?.dispose(); this.hairpinWalls?.dispose();
+    this.settlement?.dispose(); this.footprints?.dispose(); this.frontRow?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.eventDay?.dispose(); this.hairpinWalls?.dispose();
     if (this.clouds) { this.clouds.material.uniforms.map.value.dispose(); this.clouds.material.dispose(); this.clouds.geometry.dispose(); }
     this.peakUniforms?.map.value?.dispose(); this.peakMaterial?.dispose(); this.peakClouds?.geometry.dispose();
     if (this.shadowAsset) { this.shadowAsset.geometry.dispose(); this.shadowAsset.material.map.dispose(); this.shadowAsset.material.dispose(); }

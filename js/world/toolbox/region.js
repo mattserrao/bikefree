@@ -49,7 +49,9 @@ export const cityCourse = (scene) => /sydney|tokyo|kyoto|madrid|paris|marrakech/
 export function roadRegion(scene) {
   const key = countryKey(scene); if (!key) return null;
   const r = REGIONS[key], own = scene.road || {};
-  return { key, tint: own.tint || r.tint, soil: own.soil || soilOf(scene.palette), lines: (REGIONS[own.lines] || r).lines };
+  // (a scene graded cool turns grey asphalt blue: warmed back by as much as its grade lacks)
+  const cool = Math.max(0, Math.min(1, (.16 - (scene.effects?.grade?.warm ?? .16)) / .16));
+  return { key, tint: own.tint || [r.tint[0] * (1 + .08 * cool), r.tint[1], r.tint[2] * (1 - .13 * cool)], soil: own.soil || soilOf(scene.palette), lines: (REGIONS[own.lines] || r).lines };
 }
 
 /**
