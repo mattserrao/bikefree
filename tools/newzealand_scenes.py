@@ -318,23 +318,39 @@ def crownrange():
 
 
 # ====================================================================================== Queenstown
+def remarkables():
+    """[route polish, 18 Dec 2026] The Remarkables as the wall of teeth they are. The far grid's 170 m cells round the range to a loaf; this cuts its spurs and gullies back into the
+    west face and its notches into the crest, in routes/scenes/queenstown-far.json. Run once after (not twice over the same file):
+      python3 tools/far_terrain_route.py queenstown --snow 1330,1800 --cellM 170 --radiusM 25500 --z 12 && python3 -c "import sys; sys.path.insert(0, 'tools'); import newzealand_scenes as N; N.remarkables()" """
+    import base64, json; import numpy as np
+    path = os.path.join(I.ROOT, 'routes', 'scenes', 'queenstown-far.json'); d = json.load(open(path)); n, c = d['n'], d['cellM']; H = np.frombuffer(base64.b64decode(d['h']), '<i2').reshape(n, n).astype(float) + d['base']
+    la0, lo0 = d['center']; kx = 111320 * math.cos(math.radians(la0)); ii, jj = np.meshgrid(np.arange(n), np.arange(n)); N_ = ((n - 1) / 2 - jj) * c + (la0 + 45.058) * 110540; E_ = (ii - (n - 1) / 2) * c + (lo0 - 168.815) * kx
+    # the range runs north-south, its west face from the lake at 310 m to 2,300 m; `along` is measured down the spurs, which lean a little south
+    w = np.clip((H - 620) / 700, 0, 1) * np.clip((7600 - np.abs(N_ + 900)) / 1800, 0, 1) * np.clip((E_ + 4200) / 900, 0, 1) * np.clip((5200 - E_) / 1800, 0, 1); along = N_ + .22 * E_ + 110 * np.sin(E_ / 610)
+    saw = lambda x, L, ph: np.abs(((x / L + ph) % 1) * 2 - 1); teeth = .6 * saw(along, 1190, .13) + .4 * saw(along + 160 * np.sin(N_ / 900), 690, .41)
+    crest = np.clip((H - 1650) / 450, 0, 1); H = H + w * ((teeth - .5) * (190 + 330 * crest) + 170 * crest + 60 * np.clip((H - 1200) / 600, 0, 1))
+    q = np.clip(np.round(H - d['base']), 0, 32767).astype('<i2'); d['h'] = base64.b64encode(q.tobytes()).decode(); json.dump(d, open(path, 'w'), separators=(',', ':')); print('the Remarkables:', int(H[w > 0].max()), 'm')
+
+
 def queenstown():
     END = (len(line('queenstown')) - 1) * 10; FIN = END - 60; R = random.Random(104); HAY, SHO, FRA, LAKE = 4100, 10900, 14650, 15300
     S = base('queenstown', 'Queenstown', 'Otago, New Zealand',
              'The road into town on the best evening of the year. From the old gold-rush street of Arrowtown past Lake Hayes lying like glass, over the Shotover River, and along Lake Wakatipu with the Remarkables turning pink across the water, to the beach at Queenstown Bay, where the old steamer is coming in and everyone has come down to watch.', 10404, ['models/aotearoa/queens.json'])
     S['osm'].update(corridorM=900); S['places'].update(buildingsM=170, trimM=5.6, powerM=0, none=[[-45.032935, 168.660864, 8], [-45.032685, 168.660152, 6], [-45.032814, 168.660628, 6]]); S['terrainBuild'].update(padM=9000)
     S['sound'] = {'note': 'a steamer’s whistle, gulls, a busker on the beach; wind in the willows at Lake Hayes', 'base': {'woods': .15, 'open': .35}}
-    S['timeOfDay'] = 'golden'; S['lighting'] = {'baked': 'golden', 'sun': {'elev': 14, 'az': 292}, 'windowM': 6000, 'tune': {'exposure': 1.1, 'top': '#4a7cc2', 'horizon': '#ffcf9c', 'sun': '#ffcb8c', 'hemiSky': '#ecebf2', 'hemiGround': '#ad9c84', 'hemiI': 1.35, 'sunI': 1.45}}
-    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.13, 'contrast': .07, 'warm': .16, 'lift': .02, 'sun': 1.1, 'sky': 1.03}}
-    S['palette'] = {**S['palette'], 'grass': '#9aa055', 'meadow': '#a6a85e', 'rock': '#8f857c', 'cliff': '#8a7f78', 'cutRock': '#9a8c7a', 'scree': '#a89a8c', 'sand': '#c2b49a', 'water': '#2f6f94', 'shallowWater': '#6fb0bc', 'snow': '#fdf3ee', 'forest': '#5f7040', 'canopy': '#546438', 'shrub': '#7f8048', 'hay': '#c4ac6c', 'farmland': '#9ca256', 'village': '#a59a84', 'villageAmount': .55, 'farTint': '#b8a8b8', 'farTintAmount': .34, 'alpineScree': .4, 'turfNeutral': .4}
-    S['snowLineM'], S['treelineM'] = 1700, 1000
+    # [route polish, 18 Dec] late November, two hours before sunset, the air washed clean: the trees in leaf, lupins out, snow still on the Remarkables (it was an orange haze with autumn trees and summer flowers; the mountains could not be seen)
+    S['timeOfDay'] = 'afternoon'; S['lighting'] = {'baked': 'afternoon', 'sun': {'elev': 27, 'az': 298}, 'windowM': 6000, 'tune': {'exposure': 1.09, 'top': '#2f6fc0', 'horizon': '#dfe6ea', 'sun': '#fff0d6', 'hemiSky': '#eaf0f8', 'hemiGround': '#b0a488', 'hemiI': 1.25, 'sunI': 1.25}}
+    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.14, 'contrast': .08, 'warm': .08, 'lift': .015, 'sun': 1.12, 'sky': 1.02}}
+    S['palette'] = {**S['palette'], 'grass': '#7f9a50', 'meadow': '#96a458', 'rock': '#8f857c', 'cliff': '#8a7f78', 'cutRock': '#9a8c7a', 'scree': '#a89a8c', 'sand': '#c2b49a', 'water': '#1f5f9c', 'shallowWater': '#5fb0c4', 'snow': '#f8f6f6', 'forest': '#4f6a3c', 'canopy': '#466036', 'shrub': '#77804a', 'hay': '#c4ac6c', 'farmland': '#9ca256', 'village': '#a59a84', 'villageAmount': .55, 'farTint': '#9fb0cc', 'farTintAmount': .3, 'alpineScree': .4, 'turfNeutral': .4}
+    S['snowLineM'], S['treelineM'] = 1300, 1000
     S['vegetation'] = bush([{'maxM': 480, 'mix': {'wiro': .26, 'poplar': .22, 'maplegold': .2, 'tikouka': .16, 'tawhai': .16}, 'wet': {'wiro': .85, 'tikouka': .15}}, {'mix': {'tawhai': .6, 'tawhairiki': .4}}], {'maplegold': .24, 'tikouka': .26, 'poplar': .18, 'wiro': .16, 'maplered': .16}, {'tawhai': .4, 'wiro': .3, 'maplegold': .3}, {'tawhai': 1}, ('patiti', 'karaehe', 'patiti', 'wi', 'rupimix', 'patiti'), [['patiti', .5], ['karaehe', .85], ['wi', 1]], forestDensity=.6, vergeDensity=.85, coverBoost=1.7)
-    S['vegetation']['windows'].update(at=[3300, HAY, 4900, SHO, LAKE + 900, 17400, 18600, 19700, 20500]); S['viewLanes'] = [{'fromM': 3000, 'toM': 5600, 'widthM': 13}, {'fromM': LAKE + 300, 'toM': END, 'widthM': 13}]
-    S['suite'] = suite(.22, 'willows at the lakes, poplars and maples in the streets, beech on the hill, cabbage trees everywhere', .3, ['#98a054', '#a6ac60', '#8a924c', '#b0ac66'], .05)
-    S['vista'] = {'rock': {'ribs': 1.0, 'ledges': .5, 'scree': .5, 'cuts': .5}, 'snow': {'gullies': .9, 'ledges': .5, 'blanket': .6}, 'meadow': {'mottle': 1.0}, 'forest': {'crowns': .9, 'boost': 1.4}, 'haze': {'strength': .24, 'rangeM': 18000, 'falloffM': 1300, 'blue': .35}, 'ridgeInk': {'strength': .28, 'thresh': .22, 'startM': 500}, 'clouds': {'count': 16, 'minM': 6000, 'maxM': 17000, 'spanM': 1100}}
-    S['atmosphere'] = {'fogNearM': 6000, 'fogFarM': 80000, 'airDensity': .00009, 'airFalloff': .001}
-    S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'A golden evening', 'clouds': 'Cloud on the Remarkables', 'rain': 'Summer rain'}}
-    S['farLand'] = {'file': 'routes/scenes/queenstown-far.json', 'nearM': 8200, 'holeM': 5200, 'visibilityM': 110000}; S['water'] = {'lakeReachM': 6000}
+    S['vegetation']['windows'].update(at=[3300, HAY, 4900, SHO, LAKE + 900, 17400, 18600, 19700, 20500]); S['viewLanes'] = [{'fromM': 0, 'toM': 3000, 'widthM': 24}, {'fromM': 3000, 'toM': 7300, 'widthM': 34}, {'fromM': 7300, 'toM': 10800, 'widthM': 15}, {'fromM': 10800, 'toM': 11300, 'widthM': 60}, {'fromM': 11300, 'toM': 13700, 'widthM': 16}, {'fromM': 13700, 'toM': 14750, 'widthM': 45}, {'fromM': LAKE + 300, 'toM': 20800, 'widthM': 30}, {'fromM': 20800, 'toM': END, 'widthM': 13}]
+    S['suite'] = suite(.22, 'November: willows at the lakes, poplars, limes, oaks and chestnuts in full leaf, beech and Douglas fir on the hills, cabbage trees (the pack’s autumn names grown as green species)', .3, ['#86a050', '#98aa58', '#7a9248', '#a6ac62'], .05)
+    S['suite']['trees'] = {**TREES, 'wiro0': 'willow', 'maplegold0': 'tilleul', 'maplered0': 'roverella', 'poplar0': 'peuplier', 'poplar1': 'peuplier', 'rimu0': 'alpspruce', 'rimu1': 'ponderosa'}
+    S['vista'] = {'rock': {'ribs': 1.0, 'ledges': .5, 'scree': .5, 'cuts': .5}, 'snow': {'gullies': .95, 'ledges': .6, 'blanket': .6}, 'meadow': {'mottle': 1.0}, 'forest': {'crowns': .9, 'boost': 1.4}, 'haze': {'strength': .07, 'rangeM': 40000, 'falloffM': 1200, 'blue': .7}, 'ridgeInk': {'strength': .28, 'thresh': .22, 'startM': 500}, 'clouds': {'count': 16, 'minM': 6000, 'maxM': 17000, 'spanM': 1100}}
+    S['atmosphere'] = {'fogNearM': 14000, 'fogFarM': 160000, 'airDensity': .000016, 'airFalloff': .0018, 'haze': .08}
+    S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'A clear evening', 'clouds': 'Cloud on the Remarkables', 'rain': 'Summer rain'}}
+    S['farLand'] = {'file': 'routes/scenes/queenstown-far.json', 'nearM': 8200, 'holeM': 5200, 'visibilityM': 130000}; S['water'] = {'lakeReachM': 6000}
     w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.2, 'warm': .06, **o}
     S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [w(0, 800, surface='fresh', tone=1.16, pavedM=6.4, centre=.6), w(800, 6000, pavedM=6.4, centre=.9, patches=.15), w(6000, LAKE, surface='fresh', tone=1.14, pavedM=7, centre=1), w(LAKE, END - 900, pavedM=7, centre=1, patches=.12), w(END - 900, END, surface='fresh', tone=1.16, pavedM=6.6, centre=.3)]}
     S['groundMesh'].update(easeM=[8, 28], fineRoad=True)
