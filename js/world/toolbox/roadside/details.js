@@ -1,6 +1,8 @@
 // Toolbox: roadside details (signs, markers, turnouts, fitted bridge decks) and roadFrame(), the outbound-road
 // frame every kit uses to place things by distance and side. Every stylized scene.
 import * as THREE from '../../../../vendor/three.js';
+import { pavedGround } from '../materials/paved-ground.js';
+import { Quads } from './andenes.js';
 import { randomSequence } from '../core/random.js';
 import { curveOn, curveXZ } from '../core/road-align.js';   // [w2-align]
 import { HASH_GLSL } from '../materials/glsl-noise.js';   // [review 27 Nov] the shared sin-free hash and value noise
@@ -140,45 +142,39 @@ export class RoadsideDetails {
       const side = lookout.side === 'inland' ? -1 : 1;
       const width = lookout.widthM || 10, length = lookout.lengthM || 32;
       const { position, forward, right } = roadFrame(this.route, this.index, lookout.atM, side * (3.5 + width / 2));
-      const across = right.clone().negate(), up = forward.clone().cross(across).normalize();
-      const rotation = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(across, up, forward));
-      // Flat verge and a slightly irregular gravel pad give the viewpoint a usable approach.
-      const gravel = document.createElement('canvas'); gravel.width = gravel.height = 128;
-      const ctx = gravel.getContext('2d'), rand = randomSequence(Math.floor(lookout.atM));
       // ([ascenso polish, 12 Dec] style 'concrete': a poured pad, a concrete balustrade, no timber or benches — a Colombian
-      //  mirador, its benches the kit's, placed by the scene)
-      const concrete = lookout.style === 'concrete';
-      ctx.fillStyle = concrete ? '#a9a59c' : '#bcb08e'; ctx.fillRect(0, 0, 128, 128);
-      for (let i = 0; i < 2100; i++) {
-        const g = Math.floor((concrete ? 150 : 135) + rand() * (concrete ? 30 : 70)); ctx.fillStyle = concrete ? `rgb(${g},${g - 2},${g - 8})` : `rgb(${g},${g - 5},${g - 20})`;
-        ctx.fillRect(rand() * 128, rand() * 128, 1 + rand(), 1 + rand());
+      //  mirador, its benches the kit's, placed by the scene; [route polish, 18 Dec] 'asphalt': a car park, its bays painted along the far side)
+      const concrete = lookout.style === 'concrete', asphalt = lookout.style === 'asphalt';
+      // the pad: one ribbon along the road's own curve and grade, flush with the road's edge, a skirt down into the ground all round
+      // (it was a box every 4 m: gaps and steps on bends), its surface worn by paved-ground.js. Two draw calls a lookout, not three.
+      const pad = new Quads(), rail = new Quads(), top = .1, W0 = 3.42, W1 = 3.5 + width, N = Math.ceil(length / 4), L0 = lookout.atM - length / 2, C = (h) => new THREE.Color(h);
+      const at = (s, lat, y = top) => { const v = roadFrame(this.route, this.index, s, side * lat).position; v.y += y; return v; };
+      const flat = (q, a, b, c, d, col) => (side > 0 ? q.quad(a, d, c, b, col) : q.quad(a, b, c, d, col));
+      const base = C(concrete ? '#a9a59c' : asphalt ? '#85827e' : '#b3a78a'), edge = C(concrete ? '#8f8b82' : asphalt ? '#a9a59c' : '#8f8268');
+      // (the near edge lies just under the road's, the pad climbing to its height over the first half metre)
+      const lats = [W0, W0 + .6, (W0 + W1) / 2, W1], ys = [-.04, top, top, top];
+      for (let k = 0; k < N; k++) {
+        const s0 = L0 + length * k / N, s1 = L0 + length * (k + 1) / N;
+        for (let j = 0; j < 3; j++) flat(pad, at(s0, lats[j], ys[j]), at(s0, lats[j + 1], ys[j + 1]), at(s1, lats[j + 1], ys[j + 1]), at(s1, lats[j], ys[j]), base);
+        flat(pad, at(s0, W1), at(s0, W1 + .05, -1.1), at(s1, W1 + .05, -1.1), at(s1, W1), edge);
       }
-      const texture = new THREE.CanvasTexture(gravel); texture.colorSpace = THREE.SRGBColorSpace;
-      texture.wrapS = texture.wrapT = THREE.RepeatWrapping; texture.repeat.set(4, 10);
-      // the pad follows the road's own curve and grade in 4 m pieces (a rigid slab floats or sinks at its ends)
-      const padMaterial = this._material('#ffffff', { map: texture });
-      const pieceGeometry = new THREE.BoxGeometry(width, .9, 4.15), pieces = [];
-      this.geometries.add(pieceGeometry);
-      for (let d = -length / 2; d < length / 2 - .01; d += 4) {
-        const a = roadFrame(this.route, this.index, lookout.atM + d, side * (3.5 + width / 2));
-        const b = roadFrame(this.route, this.index, lookout.atM + Math.min(length / 2, d + 4), side * (3.5 + width / 2));
-        // right-handed frame: z along the road (with its grade), x level across it, y = z × x
-        const zA = b.position.clone().sub(a.position).normalize();
-        const xA = new THREE.Vector3(0, 1, 0).cross(zA).normalize(), yA = zA.clone().cross(xA).normalize();
-        const centre = a.position.clone().lerp(b.position, .5); centre.y -= .35;
-        pieces.push(new THREE.Matrix4().makeBasis(xA, yA, zA).setPosition(centre));
+      if (asphalt && width >= 9) for (let s = L0 + 2.5; s < L0 + length - 2; s += 2.6) flat(pad, at(s, W1 - 5.6, top + .03), at(s, W1 - .8, top + .03), at(s + .15, W1 - .8, top + .03), at(s + .15, W1 - 5.6, top + .03), C('#e4e2dc'));   // the bays
+      for (const [s, dir] of [[L0, -1], [L0 + length, 1]]) {
+        const a = at(s, W0, -.04), b = at(s, W1), c = at(s + dir * .05, W1, -1.1), d = at(s + dir * .05, W0, -1.1);
+        if (dir * side > 0) pad.quad(a, b, c, d, edge); else pad.quad(a, d, c, b, edge);
       }
-      // one draw call each for the pad, the posts and the rails (they were a mesh apiece)
-      const gravelMesh = this._instances(pieceGeometry, padMaterial, pieces, concrete ? 'Mirador pad' : 'Coastal overlook gravel', false);
-      gravelMesh.castShadow = false;
-      const wood = this._material(concrete ? '#b8b3a8' : '#918568'), posts = [], rails = [];
-      for (let d = -length / 2; d <= length / 2; d += 4) {
-        const p = position.clone().addScaledVector(forward, d).addScaledVector(right, side * (width / 2 - .3));
-        posts.push(new THREE.Matrix4().setPosition(p.x, p.y + .53, p.z));
-        if (d + 4 <= length / 2) rails.push(new THREE.Matrix4().makeRotationFromQuaternion(rotation).setPosition(p.clone().addScaledVector(forward, 2).add(new THREE.Vector3(0, .85, 0))));
+      const padMaterial = pavedGround(this._material('#ffffff', { vertexColors: true, side: THREE.DoubleSide })); padMaterial.userData.shadeLift = .6;
+      const add = (q, material, name, cast) => { const g = q.geometry(); this.geometries.add(g); const m = new THREE.Mesh(g, material); m.name = name; m.receiveShadow = true; m.castShadow = cast; this.group.add(m); return m; };
+      add(pad, padMaterial, concrete ? 'Mirador pad' : asphalt ? 'Car park' : 'Coastal overlook gravel', false);
+      const wood = C(concrete ? '#b8b3a8' : '#918568'), r = concrete ? .11 : .07, box = (s0, s1, lat, y0, y1, w) => {   // a bar along the road, its top and two faces (and ends)
+        const A = at(s0, lat - w, y1), B = at(s0, lat + w, y1), D = at(s1, lat + w, y1), E = at(s1, lat - w, y1), dn = (v) => v.clone().setY(v.y - (y1 - y0));
+        flat(rail, A, B, D, E, wood); flat(rail, dn(A), A, E, dn(E), wood); flat(rail, B, dn(B), dn(D), D, wood); flat(rail, dn(A), dn(B), B, A, wood); flat(rail, E, D, dn(D), dn(E), wood);
+      };
+      for (let k = 0; k <= N; k++) {
+        const s = L0 + r + (length - 2 * r) * k / N; box(s - r, s + r, W1 - .3, -.02, 1.08, r);
+        if (k < N) box(s, s + length / N, W1 - .3, .78, concrete ? .94 : .91, concrete ? .1 : .05);
       }
-      this._instances(concrete ? new THREE.BoxGeometry(.22, 1.1, .22) : new THREE.BoxGeometry(.14, 1.1, .14), wood, posts, concrete ? 'Mirador balustrade posts' : 'Overlook timber');
-      if (rails.length) this._instances(concrete ? new THREE.BoxGeometry(.2, .16, 4.1) : new THREE.BoxGeometry(.1, .13, 4.1), wood, rails, concrete ? 'Mirador balustrade rail' : 'Overlook rail');
+      add(rail, this._material('#ffffff', { vertexColors: true, side: THREE.DoubleSide }), concrete ? 'Mirador balustrade' : 'Overlook timber', true);
       if (this.kit.assets.bench && !concrete) {
         const asset = this.kit.assets.bench;
         for (const along of [-7, 7]) {

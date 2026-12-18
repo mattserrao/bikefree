@@ -7,13 +7,17 @@ Owner, 16 Dec: no Maori designs anywhere; silver fern, lupins, sheep and jade th
 
   Everywhere   nz_waka (a parked car), nz_ute, nz_camper (a campervan), nz_taiapa (7.2 m of post-and-wire fence), nz_hipi (sheep), nz_haki (a fern flag),
                nz_pouaka (a rural mailbox), nz_kawhe (a coffee cart and tables), nz_picnic
-  Aoraki       nz_hut (a red mountain hut), nz_lodge (the long village hotel), nz_visitor (the stone-and-timber visitor centre), nz_boatshed, nz_lupins (a
-               drift of them, 14 m), nz_tarn (a glacial boulder field), nz_hay (round bales), nz_yha (a lodge)
+  Aoraki       nz_hut (a red mountain hut), nz_lodge (the long village hotel), nz_lupins (a
+               drift of them, 14 m), nz_tarn (a glacial boulder field), nz_hay (round bales), nz_tussock and nz_scrub (patches of
+               snow tussock and matagouri), nz_centre (Glentanner's park centre, its cabins), nz_airfield (hangar, helicopters, ski planes), nz_layby, nz_cairn
+               (the lay-by's monument), nz_unwin (the alpine club's lodge), nz_motel and nz_mtlodge (the village)
   Milford      nz_cruise (a two-masted cruise boat), nz_kayaks, nz_terminal (the boat terminal), nz_kea (a gang of keas), nz_homer (the tunnel's rock portal
                and avalanche canopy), nz_gate (the avalanche gate), nz_mosslog, nz_crag (a wet granite buttress)
   Crown        nz_cottage, nz_cottageb (miners' cottages), nz_shop, nz_shopb, nz_shopc (Arrowtown's verandah shopfronts), nz_church (schist), nz_woolshed (red
-               iron), nz_vines (a vineyard block in gold), nz_summit (the summit cairn and board), nz_goldpan (a sluice)
-  Queenstown   nz_steamer (a white lake steamer, one red funnel), nz_jet (a red jet boat), nz_wharf (a timber jetty), nz_gondola (the hill station and
+               iron), nz_woolshedb (the terrace's grey one, sheep in its rails), nz_pub (the old two-storey hotel), nz_hedge (a front garden's hedge and
+               pickets), nz_golfgreen, nz_vineyard, nz_schistwall, nz_rockstack (a tor), nz_cutstack (a rock cutting), nz_tuft (snow tussock), nz_briar (sweet briar in hip), nz_beltstack (a macrocarpa shelterbelt), nz_saddle
+               (the summit lookout)
+  Queenstown   nz_vines (a vineyard block in gold), nz_steamer (a white lake steamer, one red funnel), nz_jet (a red jet boat), nz_wharf (a timber jetty), nz_gondola (the hill station and
                cars), nz_hotelq (a gabled lakefront hotel), nz_market (stalls), nz_lamp, nz_busker, nz_steps (the bay's stone steps)
 
     python3 tools/blender/aotearoa/aotearoa.py [kit]        (a Python with the Blender module: pip install bpy)
@@ -130,6 +134,9 @@ def lodge(lod):
             for k in range(n): x = x0 + (x1 - x0) * (k + .5) / n; win(M, x, y + 7, z, 2.2, 1.9, (k * 7 + f * 5) % 3 < 2, frame=D)
             if lod == 0: bar(M, (x0 + .4, y + 8.05, z + .5), (x1 - .4, y + 8.05, z + .5), .04, '#e8e4d8', 4)
     for k in range(6): x = -10.5 + 3.5 * k; glow(x, x + 3.1, 7.02, 7.1, .2, 6.4, LIT)
+    for s in (-1, 1):   # [route polish, 18 Dec] (the ends were blank): stone to the first floor, a stair window
+        bx(M, *sorted((s * 46, s * 46.1)), -10, 5, -2.5, 3.4, SCH); bx(M, *sorted((s * 46, s * 46.12)), -3.6, -1.4, 3.8, 14.2, GLASS)
+        if lod < 2: [bx(M, *sorted((s * 46, s * 46.08)), -10, 5, z - .3, z, D) for z in (6.6, 9.65, 12.7)]; [bx(M, *sorted((s * 46, s * 46.1)), y, y + 1.6, z, z + 1.6, GLASS) for y in (-8.6, 1.4) for z in (4.2, 7.25, 10.3)]
     bx(M, -7, 7, 7, 13, 4.2, 4.6, D); posts(M, (-6.4, 6.4), 12.4, 4.2, .3, SCH); return M
 
 
@@ -148,13 +155,182 @@ def boatshed(lod): M = K.Mesh(f'boatshed-{lod}'); bx(M, -2.6, 2.6, -4, 4, -.8, 2
 
 
 def lupins(lod):
-    """A drift of lupins, 14 m by 6: purple, pink, white, some yellow."""
-    M = K.Mesh(f'lupins-{lod}'); R = random.Random(12); C = (('#6a4fb0', '#b9a6dc'), ('#7a5cc0', '#c8b8e4'), ('#d0609c', '#f0bcd4'), ('#3f5cb8', '#a3b4e4'), ('#f0ead8', '#f7f4ea'), ('#e27fb0', '#f4cfe0'), ('#e8bc3a', '#f2dc84'))
-    for k in range((170, 80, 30)[lod]):
-        x, y = R.uniform(-7, 7), R.gauss(0, 1.5); h = R.uniform(.6, 1.0); c, t = C[min(6, int(abs(R.gauss(0, 2.6)) + (x + 7) / 14 * 1.5))]; q = (1, 1.3, 2.2)[lod]; n = seg(lod, 4, 3, 3)
-        cyl(M, x, y, h * .36, h * .74, .058 * q, c, n, .05 * q); cyl(M, x, y, h * .74, h * 1.02, .05 * q, c if k % 3 else t, n, .008)
-        if lod < 2: cyl(M, x, y, .0, h * .38, .012, '#6b8a4a', 3)
-        for j in range((2, 1, 1)[lod]): a = k * 1.7 + j * 2.1; d = .15 * q; dome(M, x + math.cos(a) * d, y + math.sin(a) * d, h * .1, [(.05 * q, 0), (.16 * q, .1), (0, .16)], ('#5d8a44', '#527c3e', '#6b9a4e')[(k + j) % 3], n)
+    """A drift of lupins, 14 m by 6, in clumps of one colour as they seed: purple and blue, pink, some white, a little yellow. Each spire is whorls of florets
+    tapering to a pale bud over a ruff of leaves. [route polish, 18 Dec: they were plain pencils, and far drifts cost 720 triangles each: 360,000 along the road]"""
+    M = K.Mesh(f'lupins-{lod}'); R = random.Random(12); C = (('#6a4fb0', '#8f78cc', '#c3b4e6'), ('#5a48a8', '#7f6cc4', '#b3a6de'), ('#c8609a', '#dc86b4', '#f2c6da'), ('#4a5cb0', '#7384cc', '#aebae6'), ('#e6dfd0', '#f2ecdf', '#f8f5ec'), ('#b0589c', '#cc80b8', '#ecc0dc'), ('#d8b24a', '#e6ca78', '#f2e2ac'))
+    L = ('#5d8a44', '#527c3e', '#6b9a4e')
+    if lod == 2:   # far off: a ragged strip of colour
+        for k in range(22):
+            x, y = -6.8 + 13.6 * k / 21 + R.uniform(-.4, .4), R.gauss(0, 1.3); h = R.uniform(.65, .95); c = C[(0, 1, 2, 0, 3, 4, 1, 5)[int((x + 7) * 1.1 + y * .6) % 8]]; w = R.uniform(.22, .4)
+            for q in ([(x - w, y, .12), (x + w, y, .12), (x, y, h)],): M.face(q, c[1]); M.face(q[::-1], c[1])
+            if k % 2: q = [(x - .7, y - .5, .03), (x + .7, y - .5, .03), (x, y + .7, .14)]; M.face(q, L[k % 3])
+        return M
+    clumps = [(R.uniform(-6.4, 6.4), R.gauss(0, 1.35), C[(0, 1, 2, 0, 3, 4, 1, 5, 0, 2, 1, 6)[i % 12]]) for i in range((31, 24)[lod])]
+    for i, (cx, cy, c) in enumerate(clumps):
+        for j in range((5, 3)[lod]):
+            a, d = i + j * 2.4, .12 + .13 * j; x, y = cx + math.cos(a) * d, cy + math.sin(a) * d; h = R.uniform(.62, 1.02) * (1 - .06 * j); r = .078 * (1, 1.35)[lod]
+            if lod == 0:
+                cyl(M, x, y, 0, h * .34, .012, '#6b8a4a', 3)
+                for z0, z1, q0, q1, col in ((.32, .46, .75, 1.08, 0), (.46, .6, 1.0, .86, 1), (.6, .78, .92, .62, 0), (.78, 1.04, .56, .06, 2)): cyl(M, x, y, h * z0, h * z1, r * q0, c[col], 5, r * q1)
+            else: cyl(M, x, y, h * .3, h * .7, r * .9, c[0], 4, r * .95); cyl(M, x, y, h * .7, h * 1.02, r * .8, c[2], 3, .008)
+        for j in range((7, 4)[lod]):   # the ruff: palmate leaves, flat and a little cupped
+            a = i * 1.3 + j * math.tau / (7, 4)[lod]; d = R.uniform(.2, .34); z = R.uniform(.14, .3); x, y = cx + math.cos(a) * d, cy + math.sin(a) * d; w = (.17, .25)[lod]; P = [(x + math.cos(a + t) * w, y + math.sin(a + t) * w, z + .05 * math.cos(t)) for t in (0, 1.26, 2.51, 3.77, 5.03)]; M.face(P, L[(i + j) % 3])
+    return M
+
+
+def blade(M, x, y, z, a, lean, h, w, col, up=.55):
+    """One arching grass blade: two pieces, seen from both sides."""
+    c, s = math.cos(a), math.sin(a); p = (x + c * lean * .45, y + s * lean * .45, z + h * up + h * .25); t = (x + c * lean, y + s * lean, z + h * .72)
+    for q in ([(x + s * w, y - c * w, z), (x - s * w, y + c * w, z), (p[0] - s * w * .8, p[1] + c * w * .8, p[2]), (p[0] + s * w * .8, p[1] - c * w * .8, p[2])], [(p[0] + s * w * .8, p[1] - c * w * .8, p[2]), (p[0] - s * w * .8, p[1] + c * w * .8, p[2]), t]): M.face(q, col); M.face(q[::-1], col)
+
+
+def tussock(lod):
+    """Snow tussock, a patch 14 m by 6: fountains of fine gold blades, pale at the tips, knee to waist high."""
+    M = K.Mesh(f'tussock-{lod}'); R = random.Random(31); G1 = ('#c9a558', '#d8b86c', '#b98f48', '#e2c988')
+    for i in range((15, 13, 7)[lod]):
+        x, y, s = R.uniform(-6.8, 6.8), R.gauss(0, 1.5), R.uniform(.62, 1.1)
+        if lod == 2:
+            for a in (.3 * i,): c, d = math.cos(a) * s * .6, math.sin(a) * s * .6; q = [(x - c * .5, y - d * .5, 0), (x + c * .5, y + d * .5, 0), (x + c, y + d, s * .75), (x - c, y - d, s * .75)]; M.face(q, G1[i % 4]); M.face(q[::-1], G1[i % 4])
+            continue
+        n = (22, 9)[lod]
+        for k in range(n): a = k * 2.399 + i; t = (k + .5) / n; blade(M, x + math.cos(a) * .07, y + math.sin(a) * .07, 0, a, s * (.2 + .85 * t), s * (1.05 - .5 * t), (.018, .036)[lod], G1[(k + i) % 4])
+        cyl(M, x, y, 0, s * .2, .17 * s, '#8f7440', (6, 4)[lod], .1 * s)
+    return M
+
+
+def scrub(lod):
+    """Matagouri on the old river flats, a thicket 9 m across: grey-brown, spiny, see-through, small stones under it."""
+    M = K.Mesh(f'scrub-{lod}'); R = random.Random(17); W, V = ('#6f6656', '#7d7361', '#5f574a'), ('#5e6246', '#6c6d50', '#535840')
+    for i in range((7, 7, 6)[lod]):
+        x, y, s = R.uniform(-4, 4), R.uniform(-2.2, 2.2), R.uniform(.75, 1.55)
+        if lod == 2: dome(M, x, y, -.1, [(s * .75, 0), (0, s * .95)], V[i % 3], 4)
+        else: [dome(M, x + math.cos(i + q * 2.1) * s * .34, y + math.sin(i + q * 2.1) * s * .34, -.08, [(s * .4, 0), (s * .47, s * .3), (s * .3, s * (.58 + .12 * q)), (0, s * (.72 + .12 * q))], V[(i + q) % 3], (6, 5)[lod]) for q in range(3)]
+        if lod == 2: continue
+        for k in range((13, 6)[lod]): a, e = k * 2.399, R.uniform(.35, 1.3); r = s * R.uniform(.85, 1.12); bar(M, (x, y, 0), (x + math.cos(a) * math.cos(e) * r * .72, y + math.sin(a) * math.cos(e) * r * .72, s * .3 + math.sin(e) * r * .82), .016 * s, W[k % 3], 3)
+    rocks(M, (7, 4, 0)[lod], 4.6, .14, .42, ('#9a9d9c', '#858988', '#abaeab'), 23, min(lod, 2)); return M
+
+
+def cabin(lod):
+    """A holiday cabin: one room and a porch under a steep iron roof."""
+    M = K.Mesh(f'cabin-{lod}'); D = '#75604a'; bx(M, -3, 3, -3.4, 1.8, -2.8, 2.5, D); gable(M, -3, 3, -3.4, 3.6, 2.5, 2.3, .35, RED_D, D, 'y'); bx(M, -3, 3, 1.8, 3.5, -.6, .12, TIM_L); posts(M, (-2.85, 2.85), 3.4, 2.5, .07, TIM); win(M, -1.4, 1.8, .7, 1.6, 1.3, True); door(M, 1.3, 1.8, .95, 2.05, GRN)
+    if lod == 0: bx(M, -2.3, -.9, 2.5, 2.9, .42, .5, TIM); [bx(M, -2.98 + .5 * k, -2.94 + .5 * k, 1.8, 1.83, 0, 2.5, '#665340') for k in range(13)]
+    return M
+
+
+def centre(lod):
+    """The park centre under the pines: a long low lodge, dark boards, a green iron roof, a wall of windows to the mountain, a deck with sunshades."""
+    M = K.Mesh(f'centre-{lod}'); D, D2 = '#6b5440', '#54412f'
+    bx(M, -13, 5, -5, 4, -2.8, 3, D); gable(M, -13, 5, -5, 4, 3, 2.3, .8, GRN, D, 'x'); bx(M, 5, 12, -7, 5, -2.8, 3.2, SCH); gable(M, 5, 12, -7, 5, 3.2, 3.1, .8, GRN, D2, 'y')
+    for k in range(6): win(M, -11.5 + 2.6 * k, 4, .5, 2.1, 2.1, k % 3 < 2, frame=D2)
+    win(M, 7.2, 5, .5, 2.2, 2.3, True, frame=D2); win(M, 10, 5, .5, 2.2, 2.3, True, frame=D2); door(M, 3.2, 4, 1.5, 2.2, RED); bx(M, -13.5, 5, 4, 8.6, -.8, .14, TIM_L); bx(M, -6.8, -5.4, -1.6, -.4, 3.4, 6.4, SCH_D)
+    if lod < 2:
+        for k in range(24): bx(M, -12.95 + .75 * k, -12.9 + .75 * k, 4, 4.03, 2.65, 3, D2)
+        [bx(M, x - .05, x + .05, 8.4, 8.5, .1, 1.05, TIM) for x in range(-13, 5, 2)]; bar(M, (-13.4, 8.45, 1.05), (1.6, 8.45, 1.05), .05, TIM, 4)
+    for x, c in ((-11, '#e8d8a8'), (-7.4, JADE), (-3.8, '#e8d8a8')): seat(M, x, 6.4, min(lod, 1), WHT); bar(M, (x, 6.4, .7), (x, 6.4, 2.7), .035, TIM_L, 4); cyl(M, x, 6.4, 2.25, 2.85, 1.35, c, (8, 6, 5)[lod], .05)
+    for x, y, a in ((24, -4, .2), (34, -2, .1), (44, -3, -.05), (29, -20, .25), (40, -21, 0)):   # its holiday cabins
+        o = cabin(max(1, lod)); c, t = math.cos(a), math.sin(a); [M.face([(x + o.v[i][0] * c - o.v[i][1] * t, y + o.v[i][0] * t + o.v[i][1] * c, o.v[i][2]) for i in f], q) for f, q in zip(o.f, o.c)]
+    return M
+
+
+def hangar(lod):
+    """An airfield hangar, 18 m by 15: ribbed grey iron, a low gable, its door half open on the dark inside, a jade band."""
+    M = K.Mesh(f'hangar-{lod}'); bx(M, -9, 9, -8, 7, -1.5, 5.4, '#c3c8c6'); gable(M, -9, 9, -8, 7, 5.4, 1.9, .3, IRN, '#c3c8c6', 'y'); bx(M, -9.05, 9.05, -8.05, 7.05, 4.5, 5.0, JADE); bx(M, -7.4, 7.4, 7, 7.08, 0, 4.4, '#262b2d'); bx(M, -7.6, -1.2, 7.08, 7.2, 0, 4.5, '#dfe3e0'); bx(M, 5.2, 7.6, 7.08, 7.2, 0, 4.5, '#dfe3e0')
+    if lod < 2: [bx(M, x - .05, x + .05, 7.2, 7.24, 0, 4.4, '#aab0ae') for x in (-7, -6, -5, -4, -3, -2, 5.8, 6.6)]; [bx(M, *sorted((s * 9, s * 9.04)), y, y + .08, -1, 5.4, '#a9afad') for s in (-1, 1) for y in range(-7, 7, 2)]
+    return M
+
+
+def heli(lod):
+    """A red and white tour helicopter on its skids, the rotor at rest."""
+    M = K.Mesh(f'heli-{lod}'); n = (9, 7, 5)[lod]; P = [(2.55, .95, .01), (2.2, 1.1, .5), (1.4, 1.3, .86), (.2, 1.42, .98), (-1.0, 1.5, .9), (-2.0, 1.75, .42), (-5.6, 2.05, .13)]   # (y, z of the axis, radius)
+    for k, ((y0, z0, r0), (y1, z1, r1)) in enumerate(zip(P, P[1:])):
+        for i in range(n):
+            a, b = math.tau * i / n, math.tau * (i + 1) / n; p = lambda y, z, r, t: (math.cos(t) * r * .92, y, z + math.sin(t) * r); up = math.sin((a + b) / 2); c = GLASS if k in (1, 2) and up > -.15 else (WHT if up > .35 and k > 2 else RED)
+            M.face([p(y0, z0, r0, a), p(y1, z1, r1, a), p(y1, z1, r1, b), p(y0, z0, r0, b)], c)
+    bx(M, -.05, .05, -6.0, -5.45, 1.55, 2.75, WHT); bx(M, -.9, .9, -4.9, -4.55, 2.0, 2.06, WHT); bx(M, -.42, .42, -1.3, .7, 2.3, 2.62, RED_D); bar(M, (0, -.2, 2.6), (0, -.2, 3.05), .07, IRN_D, 5)
+    for a in (.4, 2.49, 4.59): c, s = math.cos(a), math.sin(a); q = [(s * .13, -.2 - c * .13, 3.06), (c * 5.2 + s * .1, -.2 + s * 5.2 - c * .1, 2.98), (c * 5.2 - s * .1, -.2 + s * 5.2 + c * .1, 2.98), (-s * .13, -.2 + c * .13, 3.06)]; M.face(q, CHA); M.face(q[::-1], CHA)
+    for s in (-1, 1): bar(M, (s * 1.05, -1.6, .08), (s * 1.05, 2.1, .08), .05, IRN, 4); [bar(M, (s * 1.05, y, .08), (s * .5, y, .75), .04, IRN, 4) for y in (-.9, 1.2)]
+    return M
+
+
+def skiplane(lod):
+    """A high-winged ski plane on its skis: white, a red cheat line, red wing tips and tail."""
+    M = K.Mesh(f'skiplane-{lod}'); n = (9, 7, 5)[lod]; P = [(4.1, 1.5, .34), (3.2, 1.5, .58), (1.9, 1.62, .76), (-.8, 1.66, .74), (-2.6, 1.62, .44), (-5.2, 1.72, .12)]
+    for k, ((y0, z0, r0), (y1, z1, r1)) in enumerate(zip(P, P[1:])):
+        for i in range(n): a, b = math.tau * i / n, math.tau * (i + 1) / n; p = lambda y, z, r, t: (math.cos(t) * r * .9, y, z + math.sin(t) * r); up = math.sin((a + b) / 2); M.face([p(y0, z0, r0, a), p(y1, z1, r1, a), p(y1, z1, r1, b), p(y0, z0, r0, b)], GLASS if k == 2 and .1 < up < .95 else RED if -.5 < up < .1 else WHT)
+    M.face([(math.cos(math.tau * i / n) * .31, 4.1, 1.5 + math.sin(math.tau * i / n) * .34) for i in range(n)][::-1], IRN_D); bx(M, -6.4, 6.4, .1, 1.7, 2.36, 2.5, WHT); [bx(M, *sorted((s * 6.4, s * 7.3)), .2, 1.6, 2.37, 2.5, RED) for s in (-1, 1)]; [bar(M, (s * .6, .8, 1.15), (s * 3.2, .9, 2.38), .05, WHT, 4) for s in (-1, 1)]
+    bx(M, -2.2, 2.2, -5.3, -4.5, 1.75, 1.83, WHT); M.face([(.05, -4.2, 1.8), (.05, -5.4, 1.8), (.05, -5.6, 3.3), (.05, -5.0, 3.3)], RED); M.face([(-.05, -4.2, 1.8), (-.05, -5.4, 1.8), (-.05, -5.6, 3.3), (-.05, -5.0, 3.3)][::-1], RED); bx(M, -.06, .06, 4.2, 4.26, .55, 2.45, CHA); cyl(M, 0, 4.2, 1.4, 1.6, .12, RED, 5)
+    for s in (-1, 1): bx(M, *sorted((s * .85, s * 1.25)), -.1, 2.9, .06, .14, '#d8dcd8'); bar(M, (s * 1.05, 1.4, .1), (s * .5, 1.3, 1.05), .05, IRN, 4)
+    bx(M, -.14, .14, 3.1, 4.5, .06, .13, '#d8dcd8'); bar(M, (0, 3.7, .1), (0, 3.6, 1.1), .045, IRN, 4); return M
+
+
+def layby(lod):
+    """A gravel lay-by, 44 m along x, its splayed ends and grassy skirt running into the ground; a low timber rail, an information panel, a bench, a table."""
+    M = K.Mesh(f'layby-{lod}'); T = [(-22, 4), (-14, -3.6), (14, -3.6), (22, 4)]; B = [(-25, 4.0), (-15.4, -6), (15.4, -6), (25, 4.0)]; n = (11, 6, 1)[lod]; R = random.Random(4); C = ('#aba08a', '#b2a78f', '#a69b85')
+    for i in range(n):   # (tones across the gravel)
+        a, b = i / n, (i + 1) / n; M.face([(-14 + 28 * a, -3.6, 0), (-14 + 28 * b, -3.6, 0), (-22 + 44 * b, 4, 0), (-22 + 44 * a, 4, 0)], C[i % 3])
+    for (a, b), (c, d) in zip(zip(T, T[1:]), zip(B, B[1:])): M.face([(*a, 0), (*c, -1.7), (*d, -1.7), (*b, 0)], '#7d7662')
+    posts(M, [-13 + 3.25 * k for k in range(9)], -3.2, .78, .08, TIM); bx(M, -13.1, 13.1, -3.29, -3.11, .62, .8, TIM_L); posts(M, (-8.6, -7.0), -2.4, 1.0, .05, TIM_D); M.quad((-8.8, -2.2, .9), (-6.8, -2.2, .9), (-6.8, -2.7, 1.35), (-8.8, -2.7, 1.35), '#e6e2d2'); lod < 2 and M.quad((-8.7, -2.22, .93), (-7.6, -2.22, .93), (-7.6, -2.67, 1.33), (-8.7, -2.67, 1.33), '#7f9fb0')
+    bx(M, 1.6, 3.8, -2.7, -2.25, .4, .48, TIM_L); [bx(M, x, x + .12, -2.65, -2.3, 0, .4, TIM_D) for x in (1.8, 3.5)]; bx(M, 7.6, 9.6, -2.4, -1.6, .7, .77, TIM_L); [bx(M, 7.6, 9.6, y, y + .28, .4, .46, TIM_L) for y in (-2.95, -1.35)]; [bx(M, x, x + .1, -2.9, -1.1, .3, .4, TIM) or bx(M, x, x + .1, -2.1, -1.9, 0, .7, TIM) for x in (7.9, 9.2)]
+    if lod == 0: [dome(M, R.uniform(-20, 20), R.uniform(-5.2, -4.2), -.75, [(.22, 0), (.26, .12), (0, .3)], '#989a92', 5) for _ in range(14)]
+    return M
+
+
+def airfield(lod):
+    """Glentanner's field: the hangar, two helicopters on their pads, two ski planes and the windsock on the grass: one model, one draw call."""
+    M = K.Mesh(f'airfield-{lod}')
+    def add(o, x, y, a):
+        c, s = math.cos(a), math.sin(a)
+        for f, col in zip(o.f, o.c): M.face([(x + o.v[i][0] * c - o.v[i][1] * s, y + o.v[i][0] * s + o.v[i][1] * c, o.v[i][2]) for i in f], col)
+    add(hangar(lod), 4, -26, 0); add(heli(lod), -10, 2, .7); add(heli(lod), 9, 6, .45); add(skiplane(lod), -34, 12, -.5); add(skiplane(lod), -50, 4, -.7); add(sock(lod), -24, 26, .6); [bx(M, x - 4.6, x + 4.6, y - 4.6, y + 4.6, -.6, .05, '#9d9a8e') for x, y in ((-10, 2), (9, 6))]; return M
+
+
+def sock(lod):
+    """A windsock on its mast."""
+    M = K.Mesh(f'sock-{lod}'); n = (8, 6, 4)[lod]; cyl(M, 0, 0, 0, 5.4, .06, WHT_D, n, .04); P = [(.34, 5.25), (.3, 5.2), (.25, 5.08), (.2, 4.9), (.14, 4.66)]
+    for k, ((r0, z0), (r1, z1)) in enumerate(zip(P, P[1:])):
+        for i in range(n): a, b = math.tau * i / n, math.tau * (i + 1) / n; x0, x1 = .15 + .62 * k, .15 + .62 * (k + 1); q = [(x0, math.cos(a) * r0, z0 + math.sin(a) * r0), (x1, math.cos(a) * r1, z1 + math.sin(a) * r1), (x1, math.cos(b) * r1, z1 + math.sin(b) * r1), (x0, math.cos(b) * r0, z0 + math.sin(b) * r0)]; c = ('#e8622a', WHT)[k % 2]; M.face(q, c); M.face(q[::-1], c)
+    return M
+
+
+def cairn(lod):
+    """The lay-by's monument: a squat cairn of river stones with a plate, two benches of split log."""
+    M = K.Mesh(f'cairn-{lod}'); n = (10, 8, 6)[lod]; C = ('#9a9d94', '#83877f', '#b0b2a8', '#75786f'); R = random.Random(9); dome(M, 0, 0, -.3, [(1.15, 0), (1.05, .9), (.85, 1.7), (.6, 2.25), (0, 2.4)], C[1], n)
+    if lod < 2:
+        for k in range((46, 22)[lod]): t = R.random(); a = k * 2.399; r = 1.1 - .42 * t; s = R.uniform(.14, .25); dome(M, math.cos(a) * r, math.sin(a) * r, t * 1.75 - .05, [(s * .8, -s * .6), (s, 0), (s * .6, s * .6), (0, s * .75)], C[k % 4], 5)
+    bx(M, -.36, .36, .86, 1.2, .95, 1.45, '#4a4f4c'); bx(M, -.3, .3, 1.2, 1.215, 1.0, 1.4, '#b8954a'); [(bx(M, x - .9, x + .9, .4, .8, .34, .5, TIM_L), bx(M, x - .7, x - .5, .45, .75, -.3, .34, TIM), bx(M, x + .5, x + .7, .45, .75, -.3, .34, TIM)) for x in (-3, 3)]; return M
+
+
+def unwin(lod):
+    """The alpine club's lodge: a long low timber house on river stone, a rust-red iron roof, one tall chimney, skis by the door."""
+    M = K.Mesh(f'unwin-{lod}'); D = '#80684e'; bx(M, -9.5, 9.5, -4.4, 4, -1.2, 3, D); bx(M, -9.56, 9.56, -4.46, 4.06, -1.2, .9, SCH); gable(M, -9.5, 9.5, -4.4, 4, 3, 2.9, .7, RED_D, D, 'x'); bx(M, 1.5, 7, 4, 6.6, -1, 2.9, D); gable(M, 1.5, 7, 2, 6.6, 2.9, 2.3, .5, RED_D, TIM_L, 'y'); [win(M, x, 4, 1.2, 1.5, 1.2, k % 3 < 2) for k, x in enumerate((-8, -5.8, -1.6, .4))]; win(M, 4.25, 6.6, .9, 3.2, 1.7, True); door(M, -3.7, 4, 1.1, 2.1, GRN); bx(M, -9.9, -8.7, -1.2, .4, -1, 7.2, SCH)
+    if lod < 2: bx(M, -5.4, 1.2, 4, 5.6, -.8, .1, TIM_L); [bar(M, (x, 4.5, .1), (x, 4.12, 2.0), .04, c, 4) for x, c in ((-2.7, RED), (-2.55, RED), (-2.3, '#e2a032'), (-2.15, '#e2a032'))]; [bx(M, -9.5 + .8 * k, -9.46 + .8 * k, 4, 4.03, .9, 3, '#6c573f') for k in range(14)]
+    return M
+
+
+def motel(lod):
+    """Four motel units side by side, 26 m: steep dark gables to the mountain, river-stone piers, a deck below and a balcony above each."""
+    M = K.Mesh(f'motel-{lod}'); C = ('#7a6650', '#5f6a5c', '#8a7358', '#59625c')
+    for k in range(4):
+        x = -9.75 + 6.5 * k; y = (0, .9)[k % 2]; bx(M, x - 3.1, x + 3.1, -6, 2 + y, -1.2, 4.6, C[k]); gable(M, x - 3.1, x + 3.1, -6, 3.4 + y, 4.6, 3.5, .35, '#434d4c', C[k], 'y'); bx(M, x - 3.35, x - 2.95, -6, 3.5 + y, -1.2, 4.6, SCH); win(M, x, 2 + y, .25, 4, 2.15, True, frame=CHA); win(M, x, 2 + y, 3.05, 3.4, 1.9, k % 3 > 0, frame=CHA); bx(M, x - 2.95, x + 3.1, 2 + y, 3.4 + y, 2.65, 2.8, TIM_L); bx(M, x - 2.95, x + 3.1, 2 + y, 4.2 + y, -.8, .12, TIM_L)
+        if lod < 2: bar(M, (x - 2.9, 3.35 + y, 3.75), (x + 3.05, 3.35 + y, 3.75), .05, TIM, 4); [bx(M, x - 2.9 + i * .74, x - 2.86 + i * .74, 3.33 + y, 3.37 + y, 2.8, 3.75, TIM) for i in range(9 if lod == 0 else 0)]
+    return M
+
+
+def motelb(lod):
+    """The older motel wing, 26 m: one long low roof in rust red, five doors under a verandah, a lattice of stone piers."""
+    M = K.Mesh(f'motelb-{lod}'); D = '#8f8064'; bx(M, -13, 13, -4, 3.2, -2, 2.8, D); gable(M, -13, 13, -4, 5.2, 2.8, 2.5, .5, RED_D, D, 'x'); bx(M, -13, 13, 3.2, 5, -1.6, .12, TIM_L); posts(M, [-12.8 + 5.12 * k for k in range(6)], 4.9, 2.8, .1, TIM)
+    for k in range(5): x = -10.4 + 5.2 * k; win(M, x - .8, 3.2, .5, 2.1, 1.7, False, frame=CHA); door(M, x + 1.4, 3.2, .95, 2.1, (GRN, '#33475a')[k % 2])
+    for x in (-13.05, -2.6, 7.8): bx(M, x, x + .5, -4.1, 4, -2, 3, SCH)
+    return M
+
+
+def mtlodge(lod):
+    """The lodge and bar at the village turn: three storeys in dark board over stone, two big cross gables of glass, a long iron roof, a lit terrace."""
+    M = K.Mesh(f'mtlodge-{lod}'); D, D2 = '#6a5140', '#4c3a2d'; bx(M, -19, 19, -6.5, 5.5, -1.5, 7.6, D); bx(M, -19.08, 19.08, -6.58, 5.58, -1.5, 2.5, SCH); gable(M, -19, 19, -6.5, 5.5, 7.6, 4.6, .9, '#4a5654', D, 'x')
+    for x in (-10, 10): bx(M, x - 4.6, x + 4.6, 5.5, 8.2, -1.5, 7.4, D2); gable(M, x - 4.6, x + 4.6, 0, 8.2, 7.4, 4.9, .9, '#4a5654', TIM, 'y'); [win(M, x + d, 8.2, z, 2.3, 2, (d + z) % 2 < 1.5, frame=TIM_L) for d in (-2.8, 0, 2.8) for z in (.4, 3, 5.4)]; glow(x - 1.7, x + 1.7, 8.2, 8.26, 8.2, 9.7, LIT)
+    for f, z in enumerate((.5, 3.2, 5.6)): [win(M, x, 5.5, z, 1.6, 1.5, (k + f) % 3 < 2, frame=TIM_L) for k, x in enumerate((-17.2, -4, -1.4, 1.4, 4, 17.2)) if not (f == 0 and abs(x) < 2)]
+    door(M, 0, 5.5, 2.6, 2.5, '#8a3a2e'); bx(M, -3.4, 3.4, 5.5, 8, 2.75, 3.0, TIM_L); posts(M, (-3.2, 3.2), 7.8, 2.8, .13, TIM); bx(M, 13.4, 15, -2, -.4, 8, 14, SCH); bx(M, -16, 16, 8.2, 11.5, -1, .1, '#a8a296')
+    if lod < 2: [(seat(M, x, 10, lod, c)) for x, c in ((-12.5, JADE), (-8.5, WHT), (8.5, WHT), (12.5, JADE))]; [bx(M, *q, 5.5, 5.53, 2.5, 7.6, D2) for q in [(-18.9 + .95 * k, -18.85 + .95 * k) for k in range(40)] if not any(abs(q[0] - x) < 4.7 for x in (-10, 10))]
     return M
 
 
@@ -302,6 +478,220 @@ def summit(lod):
 def goldpan(lod): M = K.Mesh(f'goldpan-{lod}'); [bx(M, x - .06, x + .06, y - .06, y + .06, 0, 1.3 - .12 * (x + 3), TIM) for x in (-3, 0, 3) for y in (-.35, .35)]; q = lambda z: [(-3.4, -.35, 1.35 + z), (3.4, -.35, .55 + z), (3.4, .35, .55 + z), (-3.4, .35, 1.35 + z)]; M.face(q(0), TIM_D); M.face(q(0)[::-1], TIM_D); M.face(q(.1), '#9fc4c4'); [bar(M, (-3.4, s * .37, 1.52), (3.4, s * .37, .72), .1, TIM_L, 4) for s in (-1, 1)]; cyl(M, 4.2, .9, 0, .12, .24, '#8c8f90', seg(lod, 12, 8, 6), .36); rocks(M, 6, 2, .2, .5, (SCH, SCH_L), 5, lod); return M
 
 
+# [route polish, 18 Dec 2026] the Crown Range's own: Arrowtown's front gardens and its two-storey hotel, McDonnell Road's golf, dry-stone schist, briar, tors, shelterbelts
+def slab(M, x, y, z, w, d, h, a, tilt, col, top=None, nib=.12):
+    """A tilted flat stone: w by d by h, turned by a, its bed dipping by tilt along its own x; corners nibbled so no two look sawn."""
+    c, s, ct, st = math.cos(a), math.sin(a), math.cos(tilt), math.sin(tilt); P = lambda u, v, t: (x + (u * ct - t * st) * c - v * s, y + (u * ct - t * st) * s + v * c, z + u * st + t * ct)
+    k = nib; Q = [(-w / 2, -d / 2 * (1 - k)), (-w / 2 * (1 - 2 * k), -d / 2), (w / 2 * (1 - k), -d / 2 * (1 - k / 2)), (w / 2, d / 2 * (1 - 2 * k)), (w / 2 * (1 - 2 * k), d / 2), (-w / 2 * (1 - k / 2), d / 2 * (1 - k))]
+    T = [P(u, v, h) for u, v in Q]; B_ = [P(u * 1.04, v * 1.04, 0) for u, v in Q]; M.face(T, top or col); [M.face([B_[i], B_[(i + 1) % 6], T[(i + 1) % 6], T[i]], col) for i in range(6)]
+
+
+SCHIST = ('#8c877d', '#969188', '#7f7a72', '#a09a90', '#868178', '#918c83')
+
+
+def plate(M, x, y, z, w, d, h, a, tilt, R, col, top, n=9):
+    """A plate of schist: a ragged outline of n corners, narrower above than below, its bed dipping along its own x."""
+    c, s, ct, st = math.cos(a), math.sin(a), math.cos(tilt), math.sin(tilt); P = lambda u, v, t: (x + (u * ct - t * st) * c - v * s, y + (u * ct - t * st) * s + v * c, z + u * st + t * ct)
+    Q = [(math.cos(i * math.tau / n) * R.uniform(.78, 1.08), math.sin(i * math.tau / n) * R.uniform(.75, 1.1), R.uniform(.8, 1.15)) for i in range(n)]; k = R.uniform(.8, .95)
+    B_, T = [P(u * w / 2, v * d / 2, 0) for u, v, _ in Q], [P(u * w / 2 * k, v * d / 2 * k, h * t) for u, v, t in Q]; m = P(0, 0, h * 1.03)
+    for i in range(n): j = (i + 1) % n; M.face([B_[i], B_[j], T[j], T[i]], col); M.face([T[i], T[j], m], top)
+
+
+def rockstack(lod):   # ("stack": the game's surface rules leave it as rock)
+    """A schist tor, 10 m long and 4 m high: plates of grey rock dipping one way, worn and split, lichen on their backs, blocks at the foot."""
+    M = K.Mesh(f'rockstack-{lod}'); R = random.Random(72); n = (9, 7, 5)[lod]
+    for cx, cy, w, k, dp, dip in ((-2.0, 0, 5.6, 8, 3.6, .3), (2.2, -.6, 4.6, 6, 3.0, .26), (4.8, .8, 2.8, 3, 2.0, .36), (-4.9, .9, 2.4, 2, 1.8, .22)):
+        z = -.8; plate(M, cx, cy, -3.4, w, dp, 2.9, 0, .06, R, SCHIST[2], SCHIST[2], n); k = k if lod < 2 else (k + 1) // 2
+        for i in range(k): q = (1 - .55 * (i / k) ** 1.4); t = R.uniform(.28, .8) * (1 if lod < 2 else 2); plate(M, cx + .13 * i + R.uniform(-.35, .35), cy + R.uniform(-.25, .25), z, w * q * R.uniform(.78, 1.1), dp * q * R.uniform(.8, 1.15), t, R.uniform(-.3, .3), dip, R, SCHIST[R.randrange(6)], ('#9a9684', '#a09a86', '#8f8e7c', '#a5a094')[R.randrange(4)], n); z += t * .84
+    if lod < 2: [plate(M, math.cos(g * 2.4) * R.uniform(3, 6.2), math.sin(g * 2.4) * R.uniform(1.6, 3.2), -.4, R.uniform(.6, 1.6), R.uniform(.5, 1.1), R.uniform(.5, .95), R.uniform(0, 3), R.uniform(-.3, .3), R, SCHIST[g % 6], SCHIST[(g + 3) % 6], 6) for g in range((12, 6)[lod])]
+    return M
+
+
+def cutstack(lod):
+    """A schist cutting, 24 m along x and 5 m high, for the foot of a bank that starts 10 m from the road's middle: split beds in ledges, dying away into the grass at both ends
+    and behind. z = 0 is the road; the face looks +Y."""
+    M = K.Mesh(f'cutstack-{lod}'); R = random.Random(44); n, m = ((26, 8), (15, 5), (8, 3))[lod]; hump = lambda u: max(.04, math.sin(math.pi * u) ** .55 * (.8 + .13 * math.sin(u * 9) + .09 * math.sin(u * 23 + 1)))
+    G_ = []
+    for i in range(n + 1):
+        u = i / n; H = 5.2 * hump(u); col = []
+        for j in range(m + 1): v = j / m; step = (j % 2) * .55 * (u > .05 and u < .95); col.append((-12 + 24 * u + (R.uniform(-.3, .3) if 0 < i < n else 0) + v * .9, 1.1 * hump(u) - v * 2.6 - step + R.uniform(-.3, .3) * hump(u), -.7 + (H + .7) * v + R.uniform(-.2, .2) * hump(u) + .9 * (u - .5) * v))
+        G_.append(col + [(-12 + 24 * u, -4.6, H * .98 + R.uniform(-.1, .25)), (-12 + 24 * u, -9, H * .8 - .2)])
+    L_ = ('#948f80', '#a19b88', '#8a8877', '#9c9474')
+    for i in range(n):
+        for j in range(len(G_[0]) - 1):
+            A_, B_, C_, D_ = G_[i][j], G_[i + 1][j], G_[i + 1][j + 1], G_[i][j + 1]; c = L_[(i + j) % 4] if j >= m else SCHIST[(j * 2 + R.randrange(3)) % 6]
+            if (i + j) % 2: M.face([B_, A_, D_], c); M.face([B_, D_, C_], c)
+            else: M.face([B_, A_, C_], c); M.face([A_, D_, C_], c)
+    if lod < 2: [plate(M, R.uniform(-10, 10), R.uniform(1.1, 2.0), -.3, R.uniform(.5, 1.5), R.uniform(.4, 1.0), R.uniform(.4, .8), R.uniform(0, 3), R.uniform(-.3, .3), R, SCHIST[g % 6], SCHIST[(g + 3) % 6], 6) for g in range((14, 7)[lod])]
+    return M
+
+
+def tuft(lod):
+    """Snow tussock for a hillside, 3.4 m across: four dense fountains of gold leaf bending over at pale tips, knee to waist high, rooted below the ground for a slope."""
+    M = K.Mesh(f'tuft-{lod}'); R = random.Random(37); G1, TIP = ('#b3965a', '#bfa265', '#a3874e', '#c6ab70', '#977c48'), ('#d3bd88', '#dccaa0', '#cdb57c')
+    for i in range(4):
+        a0 = i * 2.4; x, y, s = math.cos(a0) * (.25 + .42 * i), math.sin(a0) * (.2 + .28 * i), R.uniform(.85, 1.25); n = (46, 20, 5)[lod]
+        for k in range(n):
+            a = k * 2.399 + i; t = (k + .5) / n; c, d = math.cos(a), math.sin(a); w = (.06, .11, .34)[lod] * s; e = 1.42 - 1.0 * t; L_ = s * (1.12 - .1 * t) * R.uniform(.85, 1.1); r0 = .17 * s * t; col = G1[(k * 2 + i) % 5]
+            P0 = [(x + c * r0 + d * w * u, y + d * r0 - c * w * u, -.4) for u in (1, -1)]; rm, zm = r0 + L_ * .62 * math.cos(e), L_ * .68 * math.sin(e); P1 = [(x + c * rm + d * w * .8 * u, y + d * rm - c * w * .8 * u, zm) for u in (1, -1)]
+            rt, zt = r0 + L_ * (math.cos(e) * 1.0 + .16), L_ * (math.sin(e) * .98 - .3 * t); T_ = (x + c * rt, y + d * rt, zt)
+            if lod == 2: q = [*P0, T_]; M.face(q, G1[(i + k) % 4]); M.face(q[::-1], G1[(i + k) % 4]); continue
+            for q, cl in (([P0[0], P0[1], P1[1], P1[0]], col), ([P1[0], P1[1], T_], TIP[k % 3])): M.face(q, cl); M.face(q[::-1], cl)
+    return M
+
+
+def schistwall(lod):
+    """Dry-stone schist wall, 12 m along x, waist high: courses of long flat stones, uprights on edge along the top."""
+    M = K.Mesh(f'schistwall-{lod}'); R = random.Random(5)
+    if lod == 2: bx(M, -6, 6, -.3, .3, -.6, .95, SCHIST[0]); bx(M, -6, 6, -.24, .24, .95, 1.15, SCHIST[2]); return M
+    bx(M, -5.95, 5.95, -.22, .22, -.6, .9, '#5f584e')
+    for c in range((5, 3)[lod]):
+        h = (.2, .33)[lod]; z = -.08 + c * h; x = -6 + R.uniform(0, .2)
+        while x < 5.9:
+            w = min(6 - x, R.uniform(.45, 1.25) * (1, 1.6)[lod]); o = R.uniform(.24, .31); bx(M, x + .02, x + w - .02, -o, o, z + .015, z + h - .015, R.choice(SCHIST)); x += w
+    x = -5.95
+    while x < 5.9: w = R.uniform(.13, .24) * (1, 2)[lod]; bx(M, x, x + w * .9, -.25, .25, .9, .9 + R.uniform(.17, .33), R.choice(SCHIST)); x += w
+    return M
+
+
+def briar(lod):
+    """Sweet briar on the Zig Zag in April, 4.4 m across, rooted deep enough for a steep bank: russet and yellow leaf on arching canes, red hips all over it, dry grass between."""
+    M = K.Mesh(f'briar-{lod}'); R = random.Random(29); L = ('#766543', '#857148', '#68623f', '#8a6c46', '#5f5d3d'); n = (4, 4, 3)[lod]   # (far off: three plain mounds)
+    for i in range(n):
+        x, y, s = -1.7 + 3.4 * (i + R.uniform(.2, .8)) / n, R.uniform(-.7, .7), R.uniform(1.0, 1.6); lod < 2 and dome(M, x, y, -1.1, [(s * .5, 0), (s * .72, 1.1), (0, 1.7)], L[4], 6 - lod)
+        if lod == 2: dome(M, x, y, -.5, [(s * .85, 0), (s * .95, s * .7), (0, s * 1.4)], L[i % 5], 4); continue
+        B_ = []
+        for q in range((7, 4)[lod]):
+            a = i + q * 2.4; r = s * (.12 + .1 * q) * (1, 1.5)[lod]; k = s * R.uniform(.3, .46); z = s * .06 + (s * .62 - r * .55) * (q % 2 or .35); B_.append((x + math.cos(a) * r, y + math.sin(a) * r, z, k)); dome(M, *B_[-1][:3], [(k * .6, 0), (k, k * .45), (k * .7, k * .95), (0, k * 1.25)], L[(i * 2 + q) % 5], 6 - lod)
+        for k in range((6, 3)[lod]): a = k * 2.399 + i; r = s * R.uniform(.7, 1.05); bar(M, (x, y, .1), (x + math.cos(a) * r * .7, y + math.sin(a) * r * .7, s * R.uniform(.7, 1.05)), .018, '#6f5238', 3)
+        if lod == 0:
+            for k in range(9): bx_, by_, bz, kk = B_[k % 7]; a, u = R.uniform(0, math.tau), R.uniform(.45, 1.0); dome(M, bx_ + math.cos(a) * kk * u, by_ + math.sin(a) * kk * u, bz + kk * (1.2 - .8 * u * u), [(.035, 0), (.05, .045), (0, .09)], '#a83a30', 4)
+    return M
+
+
+def beltstack(lod):
+    """A clipped macrocarpa shelterbelt, 36 m along x and 7.5 m high: dark green, fluted, a ragged top, bare legs under it."""
+    M = K.Mesh(f'beltstack-{lod}'); R = random.Random(13); G_ = ('#2f4630', '#38523a', '#293d2b', '#425a3a'); n = (26, 14, 7)[lod]; X = [-18 + 36 * i / n for i in range(n + 1)]; H_ = [(.0, 1.0, .82), (.55, 1.12, .9), (.85, .82, 1.0)]
+    Z = [1.0, 3.2, 5.6, 7.2] if lod < 2 else [.6, 7.0]; W = [1.5, 1.75, 1.5, .95] if lod < 2 else [1.6, 1.2]; J = [[(R.uniform(-.28, .28) + .22 * (-1) ** i, R.uniform(-.35, .5)) for _ in Z] for i in range(n + 1)]
+    p = lambda i, j, s: (X[i], s * (W[j] + J[i][j][0]) * (.6 if i in (0, n) else 1), Z[j] + J[i][j][1] * (1 if j == len(Z) - 1 else .5))
+    for i in range(n):
+        for s in (-1, 1):
+            for j in range(len(Z) - 1): q = [p(i, j, s), p(i + 1, j, s), p(i + 1, j + 1, s), p(i, j + 1, s)]; M.face(q if s < 0 else q[::-1], G_[(i * 2 + j + (s > 0)) % 4])
+        t = len(Z) - 1; M.face([p(i, t, -1), p(i + 1, t, -1), p(i + 1, t, 1), p(i, t, 1)], G_[(i + 1) % 4])
+    for e in (0, n):
+        for j in range(len(Z) - 1): q = [p(e, j, 1), p(e, j, -1), p(e, j + 1, -1), p(e, j + 1, 1)]; M.face(q if e == 0 else q[::-1], G_[j % 4])
+    if lod < 2: [cyl(M, x + R.uniform(-.3, .3), 0, -.6, 1.5, .2, '#5a4a3a', 5, .16) for x in range(-17, 18, (2, 4)[lod])]
+    return M
+
+
+def hedge(lod):
+    """An Arrowtown front boundary, 16 m along x: a clipped laurel hedge, a white gate and pickets, roses and a low schist kerb."""
+    M = K.Mesh(f'hedge-{lod}'); R = random.Random(3); C = ('#4e5b40', '#536045', '#4a573d', '#57644a')
+    n = (12, 6, 2)[lod]; X = [-8 + 8.2 * i / n for i in range(n + 1)]; j = [(R.uniform(-.06, .06), R.uniform(-.05, .05)) for _ in X]; P = lambda i, y, z: (X[i], y + (j[i][0] if y else 0), z + (j[i][1] if z > 1 else 0))
+    for i in range(n):
+        for y0, z0, y1, z1 in ((-.5, -.3, -.55, .8), (-.55, .8, -.42, 1.5), (.42, 1.5, .55, .8), (.55, .8, .5, -.3), (-.42, 1.5, .42, 1.5)): q = [P(i, y0, z0), P(i + 1, y0, z0), P(i + 1, y1, z1), P(i, y1, z1)]; M.face(q, C[(i * 3 + int(z0 * 4)) % 4])
+    for e in (0, n): q = [P(e, .5, -.3), P(e, -.5, -.3), P(e, -.55, .8), P(e, -.42, 1.5), P(e, .42, 1.5), P(e, .55, .8)]; M.face(q if e == 0 else q[::-1], C[1])
+    if lod < 2:   # shoots standing out of the last clip: a hedge, not a box
+        for k in range((90, 36)[lod]):
+            x, f_ = R.uniform(-7.9, .1), R.random(); w = (.16, .26)[lod]; c = ('#5f6d4a', '#697650', '#55633f')[k % 3]
+            q = [(x - w, .5, .2 + 1.2 * f_), (x + w, .5, .15 + 1.2 * f_), (x + R.uniform(-.1, .1), .72, .42 + 1.2 * f_)] if k % 3 else [(x - w, R.uniform(-.35, .35), 1.44), (x + w, R.uniform(-.35, .35), 1.44), (x, 0, 1.6 + .22 * f_)]
+            M.face(q, c); M.face(q[::-1], c)
+    for x in (.45, 1.85): bx(M, x - .16, x + .16, -.16, .16, -.4, 1.5, SCHIST[1]); bx(M, x - .22, x + .22, -.22, .22, 1.5, 1.6, SCHIST[3])
+    step = (.19, .38, 1)[lod]; x = .66
+    while x < 8:
+        if not 1.6 < x < 2.1: bx(M, x, x + (.1, .2, .9)[lod], -.02, .02, .05, 1.0 if x > 2 else 1.1, WHT)
+        x += step
+    for a, b in ((.6, 1.7), (2.0, 8)): [bx(M, a, b, .02, .06, z, z + .08, WHT_D) for z in (.3, .75)]
+    if lod < 2:
+        for k in range((7, 4)[lod]): x = 2.7 + k * (.78, 1.4)[lod]; dome(M, x, -.75, -.1, [(.3, 0), (.42, .45), (.28, .85), (0, 1.0)], ('#55703c', '#637c42', '#4b6636')[k % 3], 6); [dome(M, x + math.cos(t * 2.1) * .36, -.75 + math.sin(t * 2.1) * .36, .5 + .14 * t, [(.07, 0), (.09, .06), (0, .12)], (RED, '#f0c8d0', '#f4ead8')[k % 3], 5) for t in range((4, 2)[lod])]
+        bx(M, 2.25, 2.6, -.1, .3, .95, 1.2, GRN); bx(M, 2.38, 2.48, .05, .15, 0, .95, TIM)
+    return M
+
+
+def golfgreen(lod):
+    """A golf green and the last of its fairway, 52 m along x: mown stripes, a collar, two pale bunkers with rolled lips, the flag. Its edge dives under the ground."""
+    M = K.Mesh(f'golfgreen-{lod}'); R = random.Random(8); n = (30, 18, 10)[lod]
+    def patch(cx, cy, rx, ry, top, cols, rings, skirt, wob, stripe=False):
+        w = [1 + wob * math.sin(i * math.tau / n * 2 + cx) + wob * .6 * math.sin(i * math.tau / n * 3 + 1) for i in range(n)]; pt = lambda i, r, z: (cx + math.cos(math.tau * i / n) * rx * r * w[i % n], cy + math.sin(math.tau * i / n) * ry * r * w[i % n], z)
+        RR = [(1, skirt), (.97, top * .25)] + [(1 - (k + 1) / rings, top * (.25 + .75 * (k + 1) / rings)) for k in range(rings)]
+        for k in range(len(RR) - 1):
+            (r0, z0), (r1, z1) = RR[k], RR[k + 1]
+            for i in range(n):
+                a, b, c, d = pt(i, r0, z0), pt(i + 1, r0, z0), pt(i + 1, r1, z1), pt(i, r1, z1); col = cols[int((a[0] + d[0] + 200) / 5.2) % 2] if stripe and k else cols[(i * 7 + k * 3) % len(cols)] if not stripe else '#6f774a'
+                M.face([a, b, c] if r1 == 0 else [a, b, c, d], col)
+    patch(-9, 1, 17, 7.5, .22, ('#6e7a4a', '#788452'), 3, -1.3, .07, True); patch(14, 0, 12.5, 9.5, .42, ('#7d8250', '#838856', '#777d4c'), 2, -1.3, .06); patch(14.5, -.4, 8.6, 6.4, .58, ('#7f9058', '#87985f'), 3, .25, .07, True)
+    for x, y, rx, ry in ((3.6, 5.6, 3.6, 2.0), (21.5, 6.2, 2.8, 1.9)): patch(x, y, rx * 1.18, ry * 1.2, .62, ('#737b4a', '#7a8250'), 1, -.8, .1); patch(x, y + .15, rx, ry, .68, ('#cfc7ae', '#c7bfa6', '#d6cfb8'), 2, .5, .1)
+    cyl(M, 15, -1, .5, 2.5, .03, WHT, 5); q = [(15, -1, 2.5), (15, -1, 1.95), (15.95, -1.12, 2.22)]; M.face(q, '#e2482e'); M.face(q[::-1], '#e2482e')
+    if lod < 2: [dome(M, 25 + R.uniform(-1, 1), y, -.3, [(.5, 0), (.6, .5), (0, 1.0)], '#b89a4e', 5) for y in (-3, 0, 3)]
+    return M
+
+
+def vineyard(lod):
+    """Pinot vines in April, 26 m along x: three leafy rows on posts and wires, gold going russet and wine red, bare earth and grass lanes."""
+    M = K.Mesh(f'vineyard-{lod}'); R = random.Random(22); C = ('#d3a136', '#c4862c', '#b0602a', '#8f3a2c', '#a99a3c', '#dcb450')
+    C = ('#97854c', '#8c7544', '#a08e56', '#85683f', '#7a6c40', '#80533c')
+    for r in range(3):
+        y = -2.7 + r * 2.7; n = (44, 18, 6)[lod]; [bx(M, x - .05, x + .05, y - .05, y + .05, -1.3, 1.85, '#9a8a70') for x in ((-13, -6.5, 0, 6.5, 13) if lod < 2 else (-13, 13))]
+        if lod < 2: [bar(M, (-13, y, z), (13, y, z), .012, '#9aa09c', 3) for z in (.8, 1.75)]
+        if lod == 2:
+            for k in range(n): x = -13 + 26 * (k + .5) / n; w = 13 / n * 1.05; bx(M, x - w, x + w, y - .28, y + .28, .65, 1.65 + R.uniform(-.12, .18), C[(k + r) % 5])
+            continue
+        e = [[(-13 + 26 * k / n + R.uniform(-.18, .18) * (0 < k < n), s_ * o * R.uniform(.6, 1.35), z + R.uniform(-g, g)) for o, z, g in ((.1, .7, .16), (.36, 1.02, .1), (.3, 1.45, .1), (.08, 1.85, .2))] for s_ in (-1, 1) for k in range(n + 1)]   # one leafy strip a row: tattered below and above
+        for side in (0, 1):
+            E_ = e[side * (n + 1):(side + 1) * (n + 1)]
+            for k in range(n):
+                for j in range(3):
+                    q = [(p[0], p[1] + y, p[2]) for p in (E_[k][j], E_[k + 1][j], E_[k + 1][j + 1], E_[k][j + 1])]; u = C[min(5, int(abs(R.gauss(1.2 + r * .5, 1.3))))]; v_ = C[min(5, int(abs(R.gauss(1.2 + r * .5, 1.3))))]; T1, T2 = (q[0], q[1], q[2]), (q[0], q[2], q[3])
+                    if j == 2 and R.random() < .3: M.face(T1 if side == 0 else T1[::-1], u); continue   # (gaps in the top)
+                    M.face(T1 if side == 0 else T1[::-1], u); M.face(T2 if side == 0 else T2[::-1], v_ if R.random() < .45 else u)
+        if lod == 0:
+            for k in range(1, n, 2): x = -13 + 26 * k / n; bar(M, (x, y, -1), (x + .05, y, .9), .035, TIM_D, 4); a = R.uniform(0, 6); M.face([(x + .1, y - .1, 1.75), (x + .32, y + .05, 2.0), (x + .2, y + .1, 2.25)], C[k % 5]); M.face([(x + .2, y + .1, 2.25), (x + .32, y + .05, 2.0), (x + .1, y - .1, 1.75)], C[k % 5])
+    return M
+
+
+def woolshedb(lod):
+    """The Crown Terrace's old woolshed: weathered grey iron going to rust, a lean-to, sheep penned in the rails before it, a loading ramp."""
+    M = K.Mesh(f'woolshedb-{lod}'); R = random.Random(6); W = ('#8d9488', '#989d92', '#838a80', '#a08a72'); U = ('#8f8f88', '#9a978c', '#a5745a', '#85877f')
+    n = (18, 9, 1)[lod]
+    for i in range(n):
+        a, b = -9 + 18 * i / n, -9 + 18 * (i + 1) / n; c = W[R.randrange(4) if R.random() < .5 else i % 3]; M.face([(a, 5, -1), (b, 5, -1), (b, 5, 3.8), (a, 5, 3.8)][::-1], c); M.face([(a, -6, -1), (b, -6, -1), (b, -6, 3.8), (a, -6, 3.8)], c)
+        u = U[R.randrange(4) if R.random() < .45 else i % 2]
+        for s, y in ((1, 5.5), (-1, -6.5)): q = [(a - .02, y, 3.55), (b + .02, y, 3.55), (b + .02, -.5, 6.9), (a - .02, -.5, 6.9)]; M.face(q[::-s], u); M.face(q[::s], '#6b6a62')
+    for x in (-9, 9): q = [(x, -6, -1), (x, 5, -1), (x, 5, 3.8), (x, -.5, 6.8), (x, -6, 3.8)]; M.face(q if x > 0 else q[::-1], W[1])
+    bx(M, 9, 14.5, -5, 2, -1, 2.6, '#7f7666'); q = [(9, -5.3, 3.6), (14.9, -5.3, 2.6), (14.9, 2.3, 2.6), (9, 2.3, 3.6)]; M.face(q, U[2]); M.face(q[::-1], '#6b6a62')
+    bx(M, -2.2, 2.2, 5, 5.07, 0, 3.0, '#4a4238'); bx(M, -2.2, .1, 5.06, 5.16, .1, 2.9, TIM); [win(M, x, 5, 1.5, 1.2, .9, False) for x in (-6, 6)]; [bx(M, 2.6, 4.8, 5.1, 7.6, z, z + .12, TIM_L) for z in ((.2, .55, .9) if lod < 2 else (.9,))]
+    F = ((-10, 14, 13, 13), (-10, -10, 6, 13), (14, 14, 3, 13), (2, 2, 7.6, 13), (-10, 2, 9, 9))
+    for x0, x1, y0, y1 in F:
+        [bar(M, (x0, y0, z), (x1, y1, z), .055, '#a08f78', 4) for z in ((.35, .7, 1.1), (.5, 1.1), (.9,))[lod]]; m = max(2, int(math.hypot(x1 - x0, y1 - y0) / 2.4)); [bx(M, x0 + (x1 - x0) * i / m - .07, x0 + (x1 - x0) * i / m + .07, y0 + (y1 - y0) * i / m - .07, y0 + (y1 - y0) * i / m + .07, -.7, 1.3, TIM) for i in range(m + 1)]
+    h = ES.herd('h', lod, (16, 12, 7)[lod], .8, ('#ece6d6', '#e2dac6', '#f3eee0'), 5, 12, '#4a4038', False, 0)
+    for f_, col in zip(h.f, h.c): M.face([(h.v[i][0] * .95 - 4, h.v[i][1] * .42 + 11, h.v[i][2]) for i in f_], col)
+    return M
+
+
+def pub(lod):
+    """Arrowtown's old hotel: two storeys of cream boards, a balcony on posts over the walk, green trim, lit windows, schist chimneys."""
+    M = K.Mesh(f'pub-{lod}'); W, T = '#e6dcc0', '#3f5f4c'; bx(M, -7, 7, -8, 2, -.9, 6.8, W); hip(M, -7, 7, -8, 2, 6.8, 2.2, .45, RED_D) if True else None
+    if lod < 2: [bx(M, -7.02, 7.02, 2, 2.03, .4 + .34 * k, .43 + .34 * k, '#cfc4a6') for k in range(19)]
+    bx(M, -7, 7, 2, 5, -.9, .1, '#9a8a74'); bx(M, -7.1, 7.1, 2, 5.1, 3.35, 3.55, WHT); [bx(M, -7, 7, 4.92, 5.0, z, z + .07, WHT) for z in (3.75, 4.5)]; [bx(M, x - .025, x + .025, 4.93, 4.98, 3.8, 4.5, WHT) for x in [-7 + .35 * k for k in range(41)]] if lod == 0 else None
+    posts(M, (-6.9, -3.5, 0, 3.5, 6.9), 4.95, 6.2, .08, T); q = [(-7.2, 1.9, 6.75), (7.2, 1.9, 6.75), (7.2, 5.3, 6.1), (-7.2, 5.3, 6.1)]; M.face(q[::-1], IRN); M.face(q, WHT_D); bx(M, -3.4, 3.4, 5.0, 5.1, 2.75, 3.35, T); bx(M, -2.7, 2.7, 5.1, 5.12, 2.95, 3.13, '#e8d49a')
+    [win(M, x, 2, .9, 1.5, 1.7, True, frame=T) for x in (-5, -2.5, 2.5, 5)]; [win(M, x, 2, 4.3, 1.1, 1.6, True, frame=T) for x in (-5.2, -2.6, 2.6, 5.2)]; door(M, 0, 2, 1.3, 2.4, T); [bx(M, x - .45, x + .45, -4, -3, 6.5, 10, SCH) for x in (-5.5, 5.5)]
+    if lod < 2: [(cyl(M, x, 4.2, .1, .8, .05, TIM_D, 5), cyl(M, x, 4.2, .8, .86, .45, TIM_L, 8)) for x in (-5.2, -3, 3, 5.2)]; [dome(M, x, 4.98, 3.75, [(.2, 0), (.28, .2), (0, .42)], ('#c8402e', '#d86a8a')[int(x) % 2], 6) for x in (-5.2, -1.8, 1.8, 5.2)]
+    return M
+
+
+def saddle(lod):
+    """The Crown Saddle's lookout, 18 m along x: a curved schist wall over worn gravel, the summit stone with its plate, the board with the height, a bearing table, two benches."""
+    M = K.Mesh(f'saddle-{lod}'); R = random.Random(14); n = (22, 12, 7)[lod]; A = [math.pi * (1.04 + .92 * i / n) for i in range(n + 1)]; C = ('#a89c86', '#b1a590', '#9f937e'); e = lambda a, r, z: (math.cos(a) * 9 * r, math.sin(a) * 7 * r + 3.5, z)
+    for i in range(n):
+        M.face([(0, 3.4, .08), e(A[i], .98, .08), e(A[i + 1], .98, .08)], C[i % 3])
+        for k in range((4, 3, 1)[lod]): h = .95 / (4, 3, 1)[lod]; o = 0; c = R.choice(SCHIST); q = [e(A[i], 1.03 + o, .05 + k * h), e(A[i + 1], 1.03 + o, .05 + k * h), e(A[i + 1], 1.03 + o, .05 + k * h + h), e(A[i], 1.03 + o, .05 + k * h + h)]; M.face(q, c); q = [e(A[i], .97 + o, .05 + k * h), e(A[i + 1], .97 + o, .05 + k * h), e(A[i + 1], .97 + o, .05 + k * h + h), e(A[i], .97 + o, .05 + k * h + h)]; M.face(q[::-1], R.choice(SCHIST))
+        M.face([e(A[i], 1.06, 1.0), e(A[i + 1], 1.06, 1.0), e(A[i + 1], .94, 1.04), e(A[i], .94, 1.04)], SCHIST[(i * 2 + 1) % 6]); M.face([e(A[i], 1.05, -2.6), e(A[i + 1], 1.05, -2.6), e(A[i + 1], 1.03, .1), e(A[i], 1.03, .1)], SCHIST[2])
+    q = [e(A[0], .98, .08), (0, 3.4, .08), e(A[-1], .98, .08)]
+    slab(M, -4.6, 1.2, -.3, 2.1, .9, 2.7, .1, .06, SCHIST[0], SCHIST[3], .16); bx(M, -5.1, -4.2, 1.64, 1.72, .9, 1.6, '#b8954a'); slab(M, -6.2, 1.5, -.2, 1.2, 1.0, .8, .5, .2, SCHIST[4], SCHIST[1])
+    posts(M, (1.3, 5.3), -1.2, 3.1, .1, TIM); bx(M, 1.1, 5.5, -1.1, -.98, 1.35, 2.95, '#3d6a4e'); bx(M, 1.5, 5.1, -.98, -.96, 2.3, 2.6, WHT); bx(M, 2.2, 4.4, -.98, -.96, 1.65, 2.0, '#e8c86a'); cyl(M, -.9, -.2, 0, .95, .34, SCHIST[1], (10, 8, 5)[lod], .3); cyl(M, -.9, -.2, .95, 1.05, .62, '#b8954a', (12, 8, 5)[lod])
+    [(bx(M, x - .9, x + .9, y, y + .4, .42, .5, TIM_L), bx(M, x - .7, x - .55, y + .05, y + .35, 0, .42, TIM), bx(M, x + .55, x + .7, y + .05, y + .35, 0, .42, TIM)) for x, y in ((-2.7, -1.6), (6.6, .8))]; return M
+
+
 # ---------------------------------------------------------------- Queenstown
 def steamer(lod):
     """A lake steamer of 1912, 50 m: white hull and upper works, green boot, one red black-topped funnel, two masts, smoke."""
@@ -373,10 +763,12 @@ def steps(lod): M = K.Mesh(f'steps-{lod}'); [bx(M, -9, 9, .9 * k, .9 * k + .95, 
 
 
 ALL = [waka, wakab, ute, camper, taiapa, hipi, haki, pouaka, kawhe, picnic]
-KITS = {'aoraki': ALL + [hut, lodge, visitor, boatshed, lupins, tarn, hay, yha, kea],
+KITS = {'aoraki': ALL + [hut, lodge, lupins, tarn, kea, tussock, scrub, centre, airfield, layby, cairn, unwin, motel, motelb, mtlodge, woolshed],
         'milford': ALL + [cruise, kayaks, terminal, kea, homer, gate, mosslog, crag, cragb, hut, boatshed, wharf],
-        'crown': ALL + [cottage, cottageb, shop, shopb, shopc, church, woolshed, vines, summit, goldpan, hay, lamp],
+        'crown': ALL + [cottage, cottageb, shop, shopb, shopc, church, woolshed, hay, lamp, tuft, rockstack, cutstack, schistwall, briar, beltstack, hedge, golfgreen, vineyard, woolshedb, pub, saddle],
         'queens': ALL + [steamer, jet, wharf, gondola, hotelq, market, lamp, busker, steps, cottage, cottageb, shop, shopb, shopc, church, vines, boatshed, hay]}
+
+DAY = {'aoraki', 'crown'}   # [route polish, 18 Dec] kits whose windows are not lit
 
 
 def main():
@@ -387,10 +779,12 @@ def main():
         for f in fns:
             lods = []
             for l in range(3):
-                G = K.Mesh('g'); lods.append([f(l).obj()])
+                G = K.Mesh('g'); M = f(l); day = kit in DAY
+                if day: G.c = [K.rgb(('#4d6675', '#5c7786', '#425a68')[int(abs(G.v[q[0]][0] * 3 + G.v[q[0]][2])) % 3]) for q in G.f]; M.merge(G)   # (a clear morning: glass with the sky in it, and a draw call less a model)
+                lods.append([M.obj()])
                 if l == 0: g = G
             assets[f'nz_{f.__name__}'] = tuple(lods)
-            if g.f: assets[f'nz_{f.__name__}-glow'] = ([g.obj()],)
+            if g.f and kit not in DAY: assets[f'nz_{f.__name__}-glow'] = ([g.obj()],)
         G = None
         K.export_lods(f'models/aotearoa/{kit}.json', assets, scale=50, note=f'The New Zealand row ({kit}) — tools/blender/aotearoa/aotearoa.py')
 

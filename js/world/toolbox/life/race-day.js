@@ -273,15 +273,16 @@ export class RaceDay {
     [this.poolCap, this.poolR, this.frontCap, this.frontR] = [Q[0], config.peopleReachM ?? Q[1], Q[2], Q[3]];
     this.reach.people = this.poolR;
     this.near = { value: new THREE.Vector4(0, -1e5, 0, 0) };
+    this.flags = config.flags?.length ? config.flags : FLAGS;   // ([osnabrueck] the scene's own flags, else the generic ones)
+    this.flagTex = this._own(flagAtlas(this.flags));
     this.atlas = bakeCrowdAtlas(renderer);
     if (this.atlas) {
       this._own(this.atlas);
-      this.pool = new CrowdPool(this.group, { atlas: this.atlas, uTime: uniforms.uTime, near: this.near, capacity: this.poolCap, farM: this.poolR + BUCKET_M, name: 'Crowd (cards)' });
+      this.pool = new CrowdPool(this.group, { atlas: this.atlas, uTime: uniforms.uTime, near: this.near, capacity: this.poolCap, farM: this.poolR + BUCKET_M, name: 'Crowd (cards)', flags: this.flagTex, flagCount: this.flags.length });
     } else this.frontCap = 0;   // (no renderer to bake with: the crowd cards only)
     this.nearCrowd = this.frontCap ? new Crowd(this.group, { uTime: uniforms.uTime, name: 'Crowd (front row)', capacity: this.frontCap, nearM: Infinity, shadows: config.shadows !== false, cloth: !!config.cloth && quality !== 'low' }) : null;
     // the front row's flags (the cards carry their own in the atlas)
-    this.flags = config.flags?.length ? config.flags : FLAGS;   // ([osnabrueck] the scene's own flags, else the generic ones)
-    this.flagMat = this._own(flagMaterial(uniforms.uTime, this._own(flagAtlas(this.flags)), this.flags.length));
+    this.flagMat = this._own(flagMaterial(uniforms.uTime, this.flagTex, this.flags.length));
     if (this.frontCap) {
       const fg = this._own(new THREE.PlaneGeometry(.9, .6, 4, 1).translate(.45 - .27, 2.45, .12)), pg = this._own(new THREE.CylinderGeometry(.015, .015, 1.6, 4).translate(-.27, 1.95, .12));
       this.flagIds = new THREE.InstancedBufferAttribute(new Float32Array(this.frontCap), 1); this.flagPh = new THREE.InstancedBufferAttribute(new Float32Array(this.frontCap), 1);
@@ -579,10 +580,10 @@ export class RaceDay {
         if (rand() > per) continue;   // people per metre per side
         for (let r = 0; r < rows; r++) {
           if (r && rand() > .75) continue;
-          const fenced = barrierAt(s), lat = ROAD_HALF + (fenced ? 1.6 : .9) + r * .75 + rand() * .35;
+          const fenced = barrierAt(s), lat = ROAD_HALF + (fenced ? 1.6 : 1.45) + r * .75 + rand() * .35;
           const j = (rand() - .5) * .5, x = p.x - p.fz * side * lat + p.fx * j, z = p.z + p.fx * side * lat + p.fz * j;   // jitter along the road, never toward it
           // ([ascenso polish, 12 Dec] on a raised sidewalk, stand on its top, not the ground under it: andenes.js)
-          const y = this.sidewalk?.topAt?.(s, side * lat) ?? L.heightAt(x, z);
+          const y = this.sidewalk?.topAt?.(s, side * lat) ?? L.padTopAt?.(x, z) ?? L.heightAt(x, z);
           if (Math.abs(y - p.y) > 2.5 || !free(x, z, y, fenced ? .9 : .3)) continue;   // behind the barriers, also on the inside of a bend
           const yaw = Math.atan2(p.fz * side, -p.fx * side) + (rand() - .5) * .9;   // facing the road
           const orange = rand() < (c.orange ?? 0), flag = rand() < (c.flags ?? .08), mood = rand() < (c.cheer ?? .55) ? (rand() < .7 ? 1 : 2) : 0;
@@ -592,7 +593,7 @@ export class RaceDay {
           if (clip === CLIP.photo) look.bits |= FIT.PROP;
           if (flag) { look.h = 1; look.g = 1; look.kid = false; }   // the flag's pole is built for an adult's raised hand
           const FL = this.flags, flagId = orange && FL === FLAGS ? 6 : Math.floor(rand() * FL.length);
-          const flagPattern = FL[flagId][0] === 'co' ? 1 : FL[flagId][0] === 'cali' ? 2 : FL[flagId][0] === 'valle' ? 3 : 0;   // ([ascenso polish] the cards' striped flags)
+          const flagPattern = 10 + flagId;   // ([ascenso polish] the cards' flags: from the atlas, impostors.js)
           people.push({ x, y, z, yaw, look, clip, pose: Math.max(0, POSE_OF[clip]), phase: rand(), rate: clipRate(clip) * (.85 + rand() * .3), flagId, flagPattern: flag ? flagPattern : 0, flag: flag ? new THREE.Color(FL[flagId][1 + Math.floor(rand() * (FL[flagId].length - 1))]) : null });
         }
       }
@@ -605,7 +606,7 @@ export class RaceDay {
       if (clip === CLIP.photo) look.bits |= FIT.PROP;
       if (flag) { look.h = 1; look.g = 1; look.kid = false; }
       const FL = this.flags, flagId = Math.floor(rand() * FL.length);
-      const flagPattern = FL[flagId][0] === 'co' ? 1 : FL[flagId][0] === 'cali' ? 2 : FL[flagId][0] === 'valle' ? 3 : 0;
+      const flagPattern = 10 + flagId;
       people.push({ x: q.x, y: q.y, z: q.z, yaw: q.yaw + (rand() - .5) * .5, look, clip, pose: Math.max(0, POSE_OF[clip]), phase: rand(), rate: clipRate(clip) * (.85 + rand() * .3), flagId, flagPattern: flag ? flagPattern : 0, flag: flag ? new THREE.Color(FL[flagId][1 + Math.floor(rand() * (FL[flagId].length - 1))]) : null });
     }
     bk.people = people;

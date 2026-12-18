@@ -12,6 +12,7 @@
 //
 //   "andenes": { "fromM": 600, "toM": 16800, "widthM": 1.8, "frontM": 30, "reachM": 1400, "streetsM": 45,
 //                "zones": [[0, 3500]], "forecourts": [[3500, 6600]] }   (zones: where the walk is; forecourts: no walk, gravel fronts)
+import { pavedGround } from '../materials/paved-ground.js';
 import * as THREE from '../../../../vendor/three.js';
 import { roadFrame } from './details.js';
 import { randomSequence } from '../core/random.js';
@@ -22,7 +23,7 @@ const CONC = new THREE.Color('#b1aca2'), CONC2 = new THREE.Color('#a29d93'), KER
   GRAVEL = new THREE.Color('#968c7c'), GRAVEL2 = new THREE.Color('#a39a8a'),   // ([km18 feel] forecourts)
   STREET = new THREE.Color('#7f7b74');
 
-class Quads {
+export class Quads {
   constructor() { this.p = []; this.c = []; this.n = []; }
   quad(a, b, c, d, col) {
     const ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z, vx = d.x - a.x, vy = d.y - a.y, vz = d.z - a.z;
@@ -77,6 +78,13 @@ export class Andenes {
     Object.assign(this, { built, W, BIN, fromM: o.fromM, end, route, index });   // (topAt)
     const at = (s, lat) => roadFrame(route, index, s, lat).position;
     this.sidewalkM = 0;
+    // [route polish, 18 Dec] a walk does not end in mid air: bins at a run's ends where the ground lies over 45 cm below its outer edge are left out (up to 40 m)…
+    const drop = (k, sg) => { const e = at(Math.min(end, k * BIN), sg * (ROAD_HALF + W)); return e.y + top - L.heightAt(e.x, e.z); };
+    for (const [side, B] of built.entries()) {
+      const sg = side ? 1 : -1, trim = (k, d) => { for (let n = 0; n < 40 / BIN && B[k]; n++, k += d) { if (Math.max(drop(k, sg), drop(k + 1, sg)) < .45) break; B[k] = 0; } };
+      const ends = []; for (let k = 0; k < nb; k++) if (B[k]) { if (!B[k - 1]) ends.push([k, 1]); if (!B[k + 1]) ends.push([k, -1]); }
+      for (const [k, d] of ends) trim(k, d);
+    }
     // the andén, its kerb and its retaining wall, bin by bin
     for (const [side, B] of built.entries()) {
       const sg = side ? 1 : -1;
@@ -107,6 +115,11 @@ export class Andenes {
             q.quad({ x: e0.x, y: hi0, z: e0.z }, { x: c0.x, y: hi0, z: c0.z }, { x: c1.x, y: hi1, z: c1.z }, { x: e1.x, y: hi1, z: e1.z }, KERB);
           }
         }
+        // …and each end has its face, down into the ground
+        for (const [open, i, e] of [[!B[k - 1], i0, e0], [!B[k + 1], i1, e1]]) if (open) {
+          const lo = (v) => ({ x: v.x, y: Math.max(v.y - 1.2, Math.min(v.y, L.heightAt(v.x, v.z)) - .1), z: v.z });
+          q.wall(lo(i), lo(e), up(e, tw), up(i, tw), KERB); q.wall(lo(e), lo(i), up(i, tw), up(e, tw), KERB);
+        }
         this.sidewalkM += s1 - s0;
       }
     }
@@ -116,7 +129,7 @@ export class Andenes {
       const { b, s, side } = f, sg = side ? 1 : -1, half = Math.max(1.6, Math.min(b.r * .8, 6)) * (f.court ? 1.25 : 1);
       const l0 = f.court ? ROAD_HALF + .35 : ROAD_HALF + W, l1 = Math.max(l0 + .5, Math.abs(f.lat) - Math.min(b.r, 8) * .55);
       if (l1 - l0 > o.frontM) continue;
-      const col = f.court ? (rand() < .6 ? GRAVEL : rand() < .5 ? EARTH : GRAVEL2) : rand() < .65 ? (rand() < .5 ? CONC : CONC2) : EARTH, q = Q(s), N = 3;
+      const col = f.court ? (rand() < .6 ? GRAVEL : GRAVEL2) : rand() < .65 ? (rand() < .5 ? CONC : CONC2) : EARTH, q = Q(s), N = 3;
       const P = (a, l) => { const v = at(s + a, sg * l); v.y = L.heightAt(v.x, v.z) + .05; return v; };
       for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
         const a0 = -half + 2 * half * i / N, a1 = -half + 2 * half * (i + 1) / N, m0 = l0 + (l1 - l0) * j / N, m1 = l0 + (l1 - l0) * (j + 1) / N;
@@ -126,6 +139,8 @@ export class Andenes {
     }
     // the side streets and stair alleys off the road (their first streetsM metres)
     this.streets = 0;
+    const lane = o.lane ? new THREE.Color(o.lane) : null;   // ([route polish, 18 Dec] a side road out in the country is the local earth, not a grey slab;
+    const street = lane && !o.paved ? STREET.clone().lerp(lane, .8) : STREET;   //  in a village it is most of that: dusty asphalt)
     for (const st of (places?.streets || [])) {
       if (!proj || st.pts.length < 2) continue;
       const pts = st.pts.map(([la, lo]) => proj.toLocal(la, lo));
@@ -145,7 +160,7 @@ export class Andenes {
           const t0 = k / steps, t1 = (k + 1) / steps;
           const A = { x: a.x + (b2.x - a.x) * t0, z: a.z + (b2.z - a.z) * t0 }, B = { x: a.x + (b2.x - a.x) * t1, z: a.z + (b2.z - a.z) * t1 };
           // (not on the main road itself)
-          const ra = index.nearest(A.x, A.z, ROAD_HALF + 2.2); if (ra) { run += len / steps; continue; }
+          const ra = index.nearest(A.x, A.z, ROAD_HALF + (lane && !o.paved ? .9 : 2.2)); if (ra) { run += len / steps; continue; }
           const ya = L.heightAt(A.x, A.z) + .06, yb = L.heightAt(B.x, B.z) + .06;
           if (o.maxGrade && st.kind !== 'steps' && Math.abs(yb - ya) > o.maxGrade * len / steps) { run += len / steps; continue; }   // ([italy] not straight up a road cut's bank)
           const v = (p, dx, dz, y) => ({ x: p.x + dx, y, z: p.z + dz });
@@ -154,13 +169,15 @@ export class Andenes {
             const y0 = Math.min(ya, yb), y1 = Math.max(ya, yb);
             q.quad(v(A, -nx, -nz, ya), v(A, nx, nz, ya), v(B, nx, nz, ya), v(B, -nx, -nz, ya), CONC);
             q.wall(v(B, -nx, -nz, y0), v(B, nx, nz, y0), v(B, nx, nz, y1), v(B, -nx, -nz, y1), KERB);
-          } else q.quad(v(A, -nx, -nz, ya), v(A, nx, nz, ya), v(B, nx, nz, yb), v(B, -nx, -nz, yb), st.kind === 'footway' ? CONC2 : STREET);
+          } else q.quad(v(A, -nx, -nz, ya), v(A, nx, nz, ya), v(B, nx, nz, yb), v(B, -nx, -nz, yb), st.kind === 'footway' ? CONC2 : lane && !(o.zones?.some(([a, z]) => sAt >= a - 30 && sAt <= z + 30)) ? lane : street);
           run += len / steps;
         }
       }
       this.streets++;
     }
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+    if (lane) mat.userData.shadeLift = .85;   // (as the ground beside it: baked-light.js)
+    pavedGround(mat);
     this.material = mat; this.meshes = [];
     for (const [k, q] of chunks) {
       if (!q.p.length) continue;

@@ -3563,6 +3563,16 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.24.0 — Route polish, deep: the first ten routes (branch `route-polish-deep`, 18 Dec)
+
+Ten country routes reviewed and rebuilt stretch by stretch, and faults fixed for all country routes. The list of all 61: project doc `claude/route-polish-list.md`.
+
+- Routes: Fuji, Atlantic Road, Aoraki, Santorini, Shimanami, Trollstigen, Crown Range, Olympus, Salar de Uyuni, Merzouga. New models in `models/<kit>/`, written by `tools/blender/<kit>/`; scenes by `tools/<row>_scenes.py`.
+- All country routes: shaded ground no longer near black (`baked-light.js` shadeLift), worn surfaces for car parks, sidewalks and side roads (`materials/paved-ground.js`), lookouts as one ribbon (style `asphalt`),
+  asphalt grey in every light (`road-balance.js`, measured by `tools/polish/road_balance.py`), real flags on the crowd's cards, poles further out, people on lookout pads, temples and mosques without spires, desert ground (`palette.desert`).
+- Placed models are drawn only as far as their size can be seen (`kit-place.js`): fewer draw calls on Light.
+- Tools (`tools/polish`): prep, facts, place_check, models, compare; photos with a turned camera, both settings at once, and what each thing costs; merge drivers in `.gitattributes`.
+
 ## v1.23.0 — Route polish, phases 3–5 (branch `polish-overnight-test`, 17–18 Dec)
 
 Country routes only; the free-ride maps and Osnabrück are unchanged. Plan and results: the Project's `route-polish-build-plan-2026-12-17.md`.

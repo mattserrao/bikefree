@@ -1115,3 +1115,7 @@ Object.assign(STYLE_PRESETS, {
   manga: { ...STYLE_PRESETS.atlantic, tidyWindows: true, bayM: 4.4, maxFloors: 4, maxBlockFloors: 9, signLocale: 'es', schemes: [S_CO('#f2eee2', '#4f8f8a', '#d8cdb4'), S_CO('#ecd29a', '#7a4a30', '#f4ecd8'), S_CO('#e8ddca', '#2a5f9e', '#f4ecd8'), S_CO('#e6b89a', '#5a3a2a', '#f4ecd8'), S_CO('#dfe4e0', '#3c4a4c', '#bcc4c2')], roofs: { flat: .6, canal: .4 }, forms: { flat: .6, hip: .4 }, roofColors: { flat: ['#c8bca4', '#b8ac98'], canal: ['#a5603f', '#96553a'] } },
   bocagrande: { ...STYLE_PRESETS.atlantic, tidyWindows: true, bayM: 4.6, maxFloors: 40, maxBlockFloors: 44, signLocale: 'es', archetypes: { block: 1.4, village: .5, cottage: .1, farmhouse: 0, shed: 0, chalet: 0, mazot: 0 }, schemes: [S_CO('#f4f2ec', '#5b7f8e', '#d8dcd8'), S_CO('#ece4d4', '#6a5a48', '#d0c4ac'), S_CO('#e2e8ea', '#3c5058', '#c4ccce'), S_CO('#f0dcc2', '#7a4a38', '#d8c0a0'), S_CO('#f6f4ee', '#2f5f72', '#d0d4d0')], balconies: .9, blockBalconies: .95, shops: .3 },
 });
+
+// [route polish, 18 Dec 2026] where a mapped place of worship is a temple or a mosque, not a church: built as a house of the place (the scene's own
+// models give the famous ones their shape). Kyoto's and Imabari's temples had slate spires.
+for (const k of ['machiya', 'shima', 'toshi', 'tokyo', 'ksour', 'atlas', 'medina', 'gueliz', 'hehuan']) STYLE_PRESETS[k].worship = 'village';

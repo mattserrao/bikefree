@@ -71,6 +71,7 @@ const BAKE_DEFAULTS = {
   normalOffset: 1.4,    // surfaces look themselves up this many texels in front of them (no self-shadowing)
   ao: .62,              // ambient occlusion strength
   aoFadeM: 9,           // AO fades out over this height above the surface below
+  shade: [1, 1],        // how much of the sun's and of the sky light's shade is laid on ([route polish, 18 Dec] lighting.shade; country routes [.86, .55]: some light comes back off the leaves and the ground)
   cover: .45,           // extra sky-light loss under a deck or a crown
   dynamicSpanM: 42,     // half-size of the live shadow box for moving things
   maxTexels: 9e6,       // cap on the working grid (cellM grows to fit)
@@ -348,8 +349,8 @@ export class BakedLighting {
   /** Called with the light the world just applied (after time of day and weather). */
   setLight(t) {
     this.night = !!t.night;
-    this.target.sun = this.night ? 0 : 1;
-    this.target.ao = 1;
+    this.target.sun = this.night ? 0 : this.opts.shade[0];
+    this.target.ao = this.opts.shade[1];
     // the live map only carries moving things: by day, inside a small box
     const sm = this.world.renderer.shadowMap, q = this.world.terrain?.quality;
     if (this.night) sm.enabled = false;
@@ -399,6 +400,9 @@ export class BakedLighting {
             #endif
             vec3 bfRW = (modelMatrix * bfR).xyz;
             vBfRoot = bfBakedLight(bfRW + vec3(0., .2, 0.), vec3(0., 1., 0.)); }`);
+      // ([route polish, 18 Dec] userData.shadeLift: this much more sky light where no sun falls, a little warmer — a country route's ground went nearly black
+      //  under trees and on slopes turned from the sun)
+      const lift = +m.userData.shadeLift || 0;
       let fs = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${vary ? '#define BF_SKY_VARY\nvarying float vBfSky;\n' : ''}${root ? 'varying vec2 vBfRoot;\n' : ''}${BAKE_PARS}${LEAN_PARS}${lean ? SKY_SH_GLSL : ''}`);
       // ([lean light] the environment's specular reflection as its irradiance ÷ π; the lookup table's reads as its fit)
       if (lean) {
@@ -424,10 +428,10 @@ export class BakedLighting {
         const start = 'vec3 geometryPosition = - vViewPosition;';
         fs = patchShader(patchShader(fs, start, decl, 'before'), sunLine, scaled, 'replace');
       }
-      shader.fragmentShader = fs.replace(anchor('#include <aomap_fragment>'), `reflectedLight.indirectDiffuse *= bfBaked.y; reflectedLight.indirectSpecular *= bfBaked.y;
+      shader.fragmentShader = fs.replace(anchor('#include <aomap_fragment>'), `${lift ? `{ float bfDk = 1. - smoothstep(0., .1, dot(reflectedLight.directDiffuse, vec3(.3, .59, .11))); reflectedLight.indirectDiffuse *= mix(vec3(1.), vec3(1.14, 1.02, .8) * ${(1 + lift).toFixed(2)}, bfDk); }` : ''} reflectedLight.indirectDiffuse *= bfBaked.y; reflectedLight.indirectSpecular *= bfBaked.y;
           #include <aomap_fragment>`);
     };
-    m.customProgramCacheKey = () => `${prevKey}|bf-baked-7${lean ? `-lean${m.envMap ? '' : '-sh'}` : ''}${m.userData.bakeAtRoot ? '-root' : ''}`;
+    m.customProgramCacheKey = () => `${prevKey}|bf-baked-7${lean ? `-lean${m.envMap ? '' : '-sh'}` : ''}${m.userData.bakeAtRoot ? '-root' : ''}${m.userData.shadeLift ? `-lift${m.userData.shadeLift}` : ''}`;
     m.needsUpdate = true;
   }
 

@@ -30,7 +30,7 @@ export class Visitors {
     const spot = (cx, cz, rIn, rOut, count, face) => {
       for (let k = 0, tries = 0; k < Math.round(count * scale) && tries < 400; tries++) {
         const a = rand() * Math.PI * 2, r = rIn + Math.sqrt(rand()) * (rOut - rIn), x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r;
-        const y = this.L.heightAt(x, z);
+        const y = this.L.padTopAt?.(x, z) ?? this.L.heightAt(x, z);
         if (this.index.nearest(x, z, ROAD_HALF + .9) || this.L.isWater?.(x, z, y)) continue;
         const walk = rand() < walking;
         const look = randomLook(rand, { kids: config.kids ?? .14, packs: .3, caps: .2 });
@@ -74,7 +74,7 @@ export class Visitors {
         // stroll around the spot on a slowly wandering circle
         p.a += p.w * dt / Math.max(4, p.r);   // w: metres a second along the circle
         const x = p.cx + Math.cos(p.a) * p.r, z = p.cz + Math.sin(p.a) * p.r;
-        if (!this.index.nearest(x, z, ROAD_HALF + .9)) { p.yaw = Math.atan2(x - p.x, z - p.z); p.x = x; p.z = z; p.y = this.L.heightAt(x, z); }
+        if (!this.index.nearest(x, z, ROAD_HALF + .9)) { p.yaw = Math.atan2(x - p.x, z - p.z); p.x = x; p.z = z; p.y = this.L.padTopAt?.(x, z) ?? this.L.heightAt(x, z); }
         else p.w = -p.w;   // turn back at the road
       }
       this.crowd.add(p.look, p.x, p.y - .03, p.z, p.yaw, p.clip, p.phase, p.rate);

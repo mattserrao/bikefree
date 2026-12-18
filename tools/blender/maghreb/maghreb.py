@@ -288,17 +288,30 @@ def fountain(lod): M = K.Mesh(f'fountain-{lod}'); n = seg(lod, 8, 8, 8); cyl(M, 
 
 
 ALL = [kar, karb, taxi, lorry, flag, borne, stall, pottery, donkey, goats, lantern, pise, maison, maisonb, maisonc]
-KITS = {'merzouga': ALL + [bab, caravan, camels, tent, well, auberge, dune, kasbah, ksar, fossils, quatre, mosque],
+KITS = {'merzouga': ALL + [bab, caravan, camels, tent, well, auberge, kasbah, ksar, fossils, quatre, mosque],
         'dades': ALL + [kasbah, kasbahb, ksar, fingers, inn, rugs, wall, quatre, tent, mosque],
         'tichka': ALL + [hut, marabout, mosque, summit, minerals, coach, kasbah, rugs, wall, ksar],
         'marrakech': [kar, taxi, flag, stall, pottery, donkey, lantern, koutoubia, rampart, tower, babmar, menara, foodstall, caleche, storks, palace, fountain, rugs, mosque, marabout]}
+
+
+def earth(path, names, k=.3):
+    """The Tafilalet's dry earth [route polish]: the walls' browns drawn this much nearer to grey; in a low sun they were orange."""
+    import base64, json; d = json.load(open(path))
+    for n, a in d['assets'].items():
+        if n.split('-')[0] not in names or n.endswith('-glow'): continue
+        b = bytearray(base64.b64decode(a['color']))
+        for i in range(0, len(b), 3):
+            r, g, l = b[i:i + 3]
+            if r > g >= l and 40 < r - l < 130: y = .3 * r + .59 * g + .11 * l; b[i:i + 3] = bytes(round(min(255, (v + (y - v) * k) * 1.04)) for v in (r, g, l))
+        a['color'] = base64.b64encode(bytes(b)).decode()
+    json.dump(d, open(path, 'w'), separators=(',', ':'))
 
 
 def main():
     global G
     for kit, fns in KITS.items():
         if sys.argv[1:] and kit not in sys.argv[1:]: continue
-        assets = {}
+        assets = {}; KL = sys.modules[K.export_lods.__module__]; KL.TRIM_OVERRIDE = {f'ma_{f.__name__}': 'plaster' for f in fns if f in (pise, maison, maisonb, maisonc, bab, auberge, kasbah, ksar, mosque, well)} if kit == 'merzouga' else {}   # ([route polish] earth, not orange brick: the walls' browns were read as brick)
         for f in fns:
             lods = []
             for l in range(3):
@@ -308,6 +321,7 @@ def main():
             if g.f: assets[f'ma_{f.__name__}-glow'] = ([g.obj()],)
         G = NO.G = NZ.G = ZA.G = AU.G = None
         K.export_lods(f'models/maghreb/{kit}.json', assets, scale=50, note=f'The Morocco row ({kit}) — tools/blender/maghreb/maghreb.py')
+        if kit == 'merzouga': earth(f'models/maghreb/{kit}.json', KL.TRIM_OVERRIDE)
 
 
 if __name__ == '__main__': main()
