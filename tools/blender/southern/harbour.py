@@ -3,7 +3,7 @@ origin at the foot's centre, the front faces +Y, lit parts in `<name>-glow`).
 
   au_opera     the Opera House, its shells painted in the light they stand in (the sun low in the west, lamps at their feet)
   au_bridge    the Harbour Bridge: arch, hangers with their lacing, pylons in courses of stone, the deck with its lanes, track and footways
-  au_brfence   12 m of the footway's tall steel fence, its lower rail and kerb
+  au_brfence   12 m of the footway's steel fence
   au_store     a row of gabled sandstone and brick stores by the water (The Rocks)          au_bond      a brick bond store of four floors, hoists, a cart door
   au_tavern    a corner pub of The Rocks: sandstone, iron-lace balcony on three sides       au_terr      four terrace houses with iron-lace balconies
   au_pier      the shore end of a Walsh Bay finger wharf                                    au_arcade    the long Victorian market hall of York Street, copper domes
@@ -88,26 +88,29 @@ def opera(lod):
 
 # ---------------------------------------------------------------- the Harbour Bridge
 ROAD = ((-900, 47.6), (-855, 48.7), (-795, 50.3), (-735, 51.2), (-675, 51.75), (-615, 52.25), (-555, 52.7), (-495, 53.15), (-435, 53.6), (-375, 54.1), (-315, 54.55), (-255, 55.0), (-195, 55.5), (-135, 56.0), (-75, 56.4), (-15, 56.65), (46, 56.5), (106, 55.8), (166, 55.1), (226, 54.45), (286, 53.75), (346, 53.0), (404, 52.4))
-def deck(x): a, b = next((p, q) for p, q in zip(ROAD, ROAD[1:]) if p[0] <= x <= q[0]); return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]) - .2
+def deck(x): a, b = next((p, q) for p, q in zip(ROAD, ROAD[1:]) if p[0] <= x <= q[0]); return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]) - .1
 def bridge(lod):
     """The Harbour Bridge, 990 m along x, its origin at sea level under the crown; the ridden lanes lie 9.6 m each side of the middle."""
     M = Mk('bridge', lod); r = random.Random(32); C, D, S = '#7f8c92', '#67757c', '#cdb893'; A = 251.5; w = 15.2; n = 28 if lod < 2 else 14
     lo = lambda x: 9 + 107 * (1 - (x / A) ** 2); hi = lambda x: 66 + 68 * (1 - (x / A) ** 2); X = [-A + 2 * A * k / n for k in range(n + 1)]
     # the deck: footway | lanes | the arch's foot | road | road | the arch's foot | the railway | cycleway  (east to west: -y is the Opera House's side)
-    asph, conc, ball, walk, cyc = ('#75706a', '#6f6a65', '#7b766f', '#726d68'), ('#a09a90', '#989288', '#a7a196'), ('#83786a', '#7a6f62', '#8c8172'), ('#b8ad9c', '#ada28f', '#c1b7a6'), ('#7c8a80', '#748278', '#86948a')
-    BAND = ((-24.5, -21.9, walk, .22), (-21.9, -17, asph, 0), (-17, -13.5, conc, .12), (-13.5, 0, asph, 0), (0, 13.5, asph, 0), (13.5, 17, conc, .12), (17, 21.9, ball, .04), (21.9, 24.5, cyc, .22)); m = (110, 110, 22)[lod]
+    asph, conc, ball, walk, cyc, plate = ('#75706a', '#6f6a65', '#7b766f', '#726d68'), ('#a09a90', '#989288', '#a7a196'), ('#83786a', '#7a6f62', '#8c8172'), ('#b8ad9c', '#ada28f', '#c1b7a6'), ('#7f8a7c', '#778274', '#88937f'), ('#68655f', '#625f5a', '#6f6b65')
+    BAND = ((-24.5, -21.9, walk, .26), (-21.9, -17, asph, 0), (-17, -13.5, plate, .16), (-13.5, 0, asph, 0), (0, 13.5, asph, 0), (13.5, 17, plate, .16), (17, 21.9, ball, .05), (21.9, 24.5, cyc, .26)); m = (110, 110, 22)[lod]
     for k in range(m):
         a, b = -640 + 990 * k / m, -640 + 990 * (k + 1) / m; za, zb = deck(a), deck(b)
         for y0, y1, c, h in BAND: M.face([(a, y0, za + h), (b, y0, zb + h), (b, y1, zb + h), (a, y1, za + h)], r.choice(c) if lod < 2 else c[0])
-        for s in (-1, 1): M.face([(a, s * 24.5, za + .22), (b, s * 24.5, zb + .22), (b, s * 24.5, zb - 3.2), (a, s * 24.5, za - 3.2)][::-s], (C, D)[k % 2])
+        for y, h, f in ((-21.9, .26, 1), (-17, .16, -1), (-13.5, .16, 1), (13.5, .16, -1), (17, .16, 1), (21.9, .26, -1)): M.face([(a, y, za - .02), (b, y, zb - .02), (b, y, zb + h), (a, y, za + h)][::-f], '#b3aa9a')   # (the kerbs)
+        for s in (-1, 1): M.face([(a, s * 24.5, za + .26), (b, s * 24.5, zb + .26), (b, s * 24.5, zb - 3.2), (a, s * 24.5, za - 3.2)][::-s], (C, D)[k % 2])
         M.face([(a, -24.5, za - 3.2), (b, -24.5, zb - 3.2), (b, 24.5, zb - 3.2), (a, 24.5, za - 3.2)][::-1], ('#59666d', '#4f5c63')[k % 2])
         if lod < 2:
             k % 2 == 0 and [bx(M, a - .4, a + .4, -23.5, 23.5, za - 4.4, za - 3.2, D, skip=('t',))]
-            for y, c in ((-.22, '#f0c860'), (.22, '#f0c860'), (5.7, '#f2efe6'), (-5.7, '#f2efe6'), (13.2, '#f2efe6'), (-13.2, '#f2efe6')): M.face([(a, y - .08, za + .06), (b, y - .08, zb + .06), (b, y + .08, zb + .06), (a, y + .08, za + .06)], c)   # (a pale line each side, the yellow pair between the two ways)
+            for y, c in ((-.22, '#f0c860'), (.22, '#f0c860'), (5.7, '#f2efe6'), (-5.7, '#f2efe6')): M.face([(a, y - .08, za + .06), (b, y - .08, zb + .06), (b, y + .08, zb + .06), (a, y + .08, za + .06)], c)   # (a pale line each side, the yellow pair between the two ways)
             for y in (-2.95, 2.95, -19.4): M.face([(a, y - .08, za + .06), (a + 3.4, y - .08, deck(a + 3.4) + .06), (a + 3.4, y + .08, deck(a + 3.4) + .06), (a, y + .08, za + .06)], '#f2efe6')
-            for y in (18.7, 20.2): bx(M, a, b, y - .06, y + .06, za + .16, za + .34, '#b7a79a', skip=('b', 'w', 'e'))
-            for e in (0, 3, 6): bx(M, a + e, a + e + .7, 18, 20.9, za + .02, za + .16, '#6b5645', skip=('b', 'w', 'e'))
-            for s in (-1, 1): bx(M, a, b, s * 14.3 - .3, s * 14.3 + .3, za + .1, za + .62, ('#8f9ba0', '#86929a')[k % 2], skip=('b',))
+            for e in range(6): u = a + e * 1.5; z = deck(u) + .13; M.face([(u, 18.1, z), (u + .34, 18.1, z), (u + .34, 20.8, z), (u, 20.8, z)], ('#6a5848', '#5e4e40', '#74614f')[(e + k) % 3]); M.face([(u + .34, 18.1, z - .1), (u, 18.1, z - .1), (u, 18.1, z), (u + .34, 18.1, z)][::-1], '#4c4036')
+            for y in (18.72, 20.18): M.face([(a, y - .05, za + .25), (b, y - .05, zb + .25), (b, y + .05, zb + .25), (a, y + .05, za + .25)], '#c2bcb2'); M.face([(b, y - .05, zb + .12), (a, y - .05, za + .12), (a, y - .05, za + .25), (b, y - .05, zb + .25)][::-1], '#6b5a50')
+            for s in (-1, 1):   # the road's steel parapet: posts, three rails, a riveted foot plate
+                y = s * 14.2; [bar(M, (a, y, za + z), (b, y, zb + z), q, '#93a0a4', 4) for z, q in ((.5, .04), (.82, .04), (1.14, .07))]; [bx(M, a + e - .06, a + e + .06, y - .09, y + .09, za + .1, za + 1.18, '#7a878c', skip=('b',)) for e in (0, 3, 6)]
+                [M.face([(a + e, s * 15.1 - .9, deck(a + e) + .18), (a + e + .12, s * 15.1 - .9, deck(a + e) + .18), (a + e + .12, s * 15.1 + 1.8, deck(a + e) + .18), (a + e, s * 15.1 + 1.8, deck(a + e) + .18)], '#4f4c48') for e in (2, 6.5)]
     for s in (-1, 1):   # the two arches
         y = s * w
         for a, b in zip(X, X[1:]): bar(M, (a, y, lo(a)), (b, y, lo(b)), 1.2, C, 4); bar(M, (a, y, hi(a)), (b, y, hi(b)), .95, C, 4)
@@ -118,7 +121,7 @@ def bridge(lod):
                 if lod == 2: bar(M, (a, y, lo(a)), (a, y, z), .3, D, 4); continue
                 [bx(M, a + e - .07, a + e + .07, y - .34, y + .34, z, lo(a), C, skip=('b', 't')) for e in (-.42, .42)]; t = int((min(lo(a) - z, 17)) / 1.5)
                 for q in range(t): u = -1 if q % 2 else 1; poly(M, [(a - .42 * u, y, z + .6 + q * 1.5), (a - .42 * u, y, z + .82 + q * 1.5), (a + .42 * u, y, z + 2.3 + q * 1.5), (a + .42 * u, y, z + 2.08 + q * 1.5)], '#93a0a5')
-                bx(M, a - .8, a + .8, y - .6, y + .6, z, z + 1.25, D, skip=('b',))
+                bx(M, a - .7, a + .7, y - .5, y + .5, z, z + .75, D, skip=('b',))
         if lod < 2:   # where the arch comes down through the deck: plates over the opening
             for a in (-206, 206): bx(M, a - 9, a + 9, y - .9, y + .9, deck(a), deck(a) + 1.5, D, skip=('b',))
     for k, a in enumerate(X):
@@ -145,11 +148,10 @@ def bridge(lod):
     if G is not None: [bx(G, x - .45, x + .45, s * w - .45, s * w + .45, hi(x) + 1, hi(x) + 1.9, '#ffd48a') for x in X for s in (-1, 1)]; [bx(G, x - .4, x + .4, s * 24.6 - .1, s * 24.6 + .1, deck(x) - 1.6, deck(x) - 1, '#ffd48a') for x in range(-630, 345, 30) for s in (-1, 1)]
     return M
 def brfence(lod):
-    """12 m of the bridge's footway fence: slim pickets you look through, posts bent in at the top."""
-    M = Mk('brfence', lod); c = '#6d7a80'; n = (40, 14, 0)[lod]; [poly(M, [(x, 0, .2), (x + .05, 0, .2), (x + .05, 0, 2.5), (x, 0, 2.5)], c) for x in [-6 + 12 * (k + .5) / n for k in range(n)]]
-    for x in (-6, -2, 2, 6) if lod < 2 else (-6, 6): bx(M, x - .07, x + .07, -.07, .07, 0, 2.6, '#59666c', skip=('b',)); bar(M, (x, 0, 2.6), (x, .55, 3.1), .05, '#59666c', 4)
-    [bx(M, -6, 6, -.05, .05, z, z + .09, '#7d8a90', skip=('w', 'e')) for z in ((.25, 1.15, 2.5) if lod < 2 else (1.15, 2.5))]; return M
-
+    """12 m of the bridge's footway fence: slim pickets, low enough to look over."""
+    M = Mk('brfence', lod); c = '#6d7a80'; n = (26, 0)[lod > 0]; [poly(M, [(x, 0, .2), (x + .05, 0, .2), (x + .05, 0, 1.3), (x, 0, 1.3)], c) for x in [-6 + 12 * (k + .5) / n for k in range(n)]]
+    for x in (-6, -2, 2, 6) if lod == 0 else (-6, 6): bx(M, x - .08, x + .08, -.08, .08, 0, 1.42, '#59666c', skip=('b',))
+    [bx(M, -6, 6, -.06, .06, z, z + .1, '#7d8a90', skip=('w', 'e')) for z in ((.22, 1.32) if lod == 0 else (.7, 1.32))]; return M
 
 # ---------------------------------------------------------------- The Rocks and Walsh Bay
 def store(lod, n=5, w=7.2):
@@ -290,7 +292,7 @@ def townhall(lod):
 
 
 # (near and far only: every level is a draw call and a download; the bridge has one, since its ends are 600 m from its middle)
-LEVELS = {f'au_{k}': 2 for k in ('store', 'bond', 'tavern', 'terr', 'pier', 'arcade', 'civic', 'parkwall', 'wheel', 'cathedral', 'townhall')}; LEVELS['au_bridge'] = 1
+LEVELS = {f'au_{k}': 2 for k in ('store', 'bond', 'tavern', 'terr', 'pier', 'arcade', 'civic', 'parkwall', 'wheel', 'cathedral', 'townhall', 'brfence', 'stall', 'ferry', 'tower', 'office', 'officeb', 'officec', 'rail', 'yacht', 'liner', 'bus', 'ibis', 'cockatoo', 'kar', 'karb', 'lamp')}; LEVELS.update(au_bridge=1, au_flag=1, au_bench=1, au_wharf=1)
 
 
 def levels(path):
