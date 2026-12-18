@@ -1085,6 +1085,7 @@ def oct8(M, x, y, z, r, col, f=1):
 
 def niwaki(M, x, y, h, lod, seed=1, col=('#3f5f34', '#4a6d3a', '#375530')):
     """A clipped garden pine: a bent trunk, flat clouds of needles."""
+    if lod == 2: bar(M, (x, y, -.3), (x, y, h * .7), .14, KI_D, 3); [oct8(M, x + o, y, h * t, h * .26, col[0], .3) for o, t in ((.4, .55), (-.4, .75), (0, .95))]; return
     R = random.Random(seed); n = seg(lod, 8, 6, 4); bar(M, (x, y, -.3), (x + .3, y, h * .5), .14, KI_D, 5); bar(M, (x + .3, y, h * .5), (x - .1, y + .1, h * .95), .1, KI_D, 4)
     for k in range(5 if lod < 2 else 3): a = k * 2.4; t = .45 + k * .14; r = (1.5 - k * .2) * h / 4.4; dome(M, x + math.cos(a) * (1.3 - t) * 1.2, y + math.sin(a) * (1.3 - t) * 1.2, h * t, [(r * .8, 0), (r, .22), (r * .55, .55), (0, .62)], R.choice(col), n)
 
@@ -1169,12 +1170,13 @@ YARD = (CONC, CONC_D, '#9d9a8d', '#b0aa98', '#989184')
 EARTH = ('#a39578', '#968a70', '#ad9f82', '#9c9072')
 
 
-def apron(M, x0, x1, y0, y1, lod, seed=1):
-    """The worn concrete between a wall and the road: bays and patches, falling to the road's edge."""
-    R = random.Random(seed); n = (9, 5, 2)[lod]
-    for k in range(n):
-        a, b = x0 + (x1 - x0) * k / n, x0 + (x1 - x0) * (k + 1) / n; m = y0 + (y1 - y0) * R.uniform(.35, .65); z = lambda y: .03 - .33 * (y - y0) / (y1 - y0)
-        for c, d in ((y0, m), (m, y1 - R.uniform(0, .25))): M.face([(a, c, z(c)), (b, c, z(c)), (b, d, z(d)), (a, d, z(d))], R.choice(YARD + ('#a39b88', '#8c887c')))
+def apron(M, x0, x1, y0, y1, lod, seed=1, fall=.15):
+    """The worn concrete between a wall and the road: small bays and patches, no two quite alike, a kerb's face to the road."""
+    R = random.Random(seed); n, m = ((20, 3), (8, 2), (2, 1))[lod]; z = lambda y: .04 - fall * (y - y0) / (y1 - y0); X = lambda i, j: x0 + (x1 - x0) * i / n + (R.uniform(-.3, .3) if 0 < i < n and lod == 0 else 0)
+    G_ = [[(X(i, j), y0 + (y1 - y0) * j / m + (R.uniform(-.12, .12) if 0 < j < m and lod == 0 else 0)) for j in range(m + 1)] for i in range(n + 1)]
+    for i in range(n):
+        for j in range(m): q = [G_[i][j], G_[i + 1][j], G_[i + 1][j + 1], G_[i][j + 1]]; M.face([(x, y, z(y)) for x, y in q], R.choice(('#a5a193', '#a19d8f', '#a9a597', '#9d998b', '#a39e8e', '#989486', '#a6a08f', '#8f8b7e')))
+    M.face([(x1, y1, z(y1)), (x0, y1, z(y1)), (x0, y1, -1.3), (x1, y1, -1.3)][::-1], CONC_D)
 
 
 def mura(lod):
@@ -1183,7 +1185,7 @@ def mura(lod):
     minka(M, -5.5, 5.5, -6.8, .6, 2, lod); bx(M, 7, 11.4, -6.6, .2, -2.5, 4.2, SHIKKUI, skip=('b',)); bx(M, 6.95, 11.45, -6.65, .25, -2.5, 1.5, YAKI, skip=('b', 't')); bx(M, 8.6, 9.8, .2, .34, .1, 2.3, KI_D); gable(M, 7, 11.4, -6.6, .2, 4.2, 1.7, .6, KAWARA, SHIKKUI, along='y')
     blockwall(M, -11.9, -2, 8.1, 1.9, lod, 'yaki'); blockwall(M, 1.2, 11.9, 8.1, 1.9, lod, 'yaki'); [bx(M, x - .16, x + .16, 7.9, 8.25, -1, 2.7, KI_D) for x in (-2, 1.2)]
     skirt(M, -2.1, 1.3, 7.7, 8.4, 2.65, .6, .75, KAWARA, 1 if lod < 2 else 2); slabs(M, -1.4, .6, .9, 8, .07, (ISHI_L, ISHI), 1.4, lod, 5)
-    niwaki(M, 4.6, 5.6, 5.0, lod, 4); niwaki(M, -7.6, 4.4, 3.6, lod, 7); [tub(M, x, 2.6, .3, c, lod) for x, c in ((-3.4, '#d8607a'), (-4.4, '#4f7a3a'), (3.0, '#e8c24a'))]
+    niwaki(M, 4.6, 5.6, 5.0, lod, 4); niwaki(M, -7.6, 4.4, 3.6, lod, 7); [lod < 2 and tub(M, x, 2.6, .3, c, lod) for x, c in ((-3.4, '#d8607a'), (-4.4, '#4f7a3a'), (3.0, '#e8c24a'))]
     for x, r in ((-10.2, 1.0), (-9, .8), (9.6, .9), (7.9, .75)): dome(M, x, 6.2, 0, [(r * .9, 0), (r, r * .6), (r * .6, r * 1.2), (0, r * 1.35)], '#4f7038', seg(lod, 8, 6, 4))
     if lod < 2:                                             # the washing out
         for y in (2.4,): [bar(M, (x, y, 0), (x, y, 2.2), .05, '#8a9498', 4) for x in (6.6, 11)]; bar(M, (6.6, y, 2.15), (11, y, 2.15), .03, '#c9cdcf', 4)
@@ -1196,8 +1198,8 @@ def murab(lod):
     M = K.Mesh(f'murab-{lod}'); bx(M, -12, 12, -8.5, 8.4, -3, .03, CONC_D, skip=('b', 't')); slabs(M, -12, 12, -8.5, 8.4, .03, YARD, 2.4, lod, 8); apron(M, -12, 12, 8.4, 11, lod, 98)
     minka(M, -11, -2.4, -6.6, 1.4, 1, lod, low='#d8cbb0', roof='#5f5650', rise=2.5); minka(M, 1.6, 9.4, -7, .2, 2, lod, low='#cfc6b4', up='#6a5a48', roof='#555d66')
     bx(M, -11.6, -10.9, 1.6, 2.2, 0, 1.4, '#c9cdcf'); blockwall(M, -11.9, -3.4, 8.1, 1.3, lod); blockwall(M, 5.4, 11.9, 8.1, 1.3, lod)
-    for k in range(6 if lod < 2 else 2): tub(M, -11 + k * 1.3, 8.75, .26, ('#d8607a', '#4f7a3a', '#e8c24a', '#f0e8f0', '#4f7a3a', '#e07a4a')[k], lod)
-    stamp(M, keitora(max(lod, 1)), 2.2, 5.4, .05, 0); niwaki(M, -6.4, 5.4, 4.2, lod, 11)
+    for k in range(6 if lod < 2 else 0): tub(M, -11 + k * 1.3, 8.75, .26, ('#d8607a', '#4f7a3a', '#e8c24a', '#f0e8f0', '#4f7a3a', '#e07a4a')[k], lod)
+    lod < 2 and stamp(M, keitora(max(lod, 1)), 2.2, 5.4, .05, 0); niwaki(M, -6.4, 5.4, 4.2, lod, 11)
     [citrus(M, x, 5.2, .4, 1.2, lod, random.Random(int(x * 3)), 10) for x in (9.2, 11)]
     if lod < 2: [cyl(M, 9.9, -2 - k * .6, 0, 1.2, .22, '#b8bcc0', 7, .18) for k in (0, 1)]; bar(M, (9.6, -7.2, 7), (9.6, -7.2, 9.9), .04, '#8a9498', 3); [bar(M, (9.1, -7.2, z), (10.1, -7.2, z), .025, '#8a9498', 3) for z in (9.2, 9.5, 9.8)]
     return M
@@ -1207,15 +1209,16 @@ def murac(lod):
     """The net-mender's yard: an iron shed, nets over their rails, floats and crates, the low house at the back."""
     M = K.Mesh(f'murac-{lod}'); bx(M, -12, 12, -8.5, 8.4, -3, .03, CONC_D, skip=('b', 't')); slabs(M, -12, 12, -8.5, 8.4, .03, YARD, 2.4, lod, 15); apron(M, -12, 12, 8.4, 11, lod, 99)
     minka(M, -10.8, -.6, -7.6, -1, 1, lod, roof='#555d66', rise=2.6); shed(M, 2.4, 11, -7.4, .6, 3.4, lod); nets(M, -10.6, -3.6, 4.6, lod); nets(M, -9.8, -4.6, 6.9, lod, '#4a6a9a')
+    if lod == 2: return M
     buoys(M, -1.2, 4.4, lod, 3, 18); crates(M, 2.8, 4.6, lod, 4); crates(M, 6, 6.2, lod, 9); crates(M, 4.6, -3, min(lod + 1, 2), 6)
-    T = K.Mesh('b'); stamp(T, gyosen(max(lod, 1)), 0, 0, 0, 0); stamp(M, T, 9, 4.2, .35, 90 if False else 12, .62); [bx(M, 7.9, 10.1, y - .12, y + .12, 0, .5, KI_D) for y in (2.6, 5.6)]
+    stamp(M, gyosen(max(lod, 1)), 9, 4.2, .35, 12, .62); [bx(M, 7.9, 10.1, y - .12, y + .12, 0, .5, KI_D) for y in (2.6, 5.6)]
     for k in range(9 if lod == 0 else 4 if lod == 1 else 0): cyl(M, 1.2 + (k % 3) * .5, 1.4 + (k // 3) * .5, .03, .5, .17, '#a4603e', 6, .21)                 # (octopus pots)
     return M
 
 
 def citrus(M, x, y, z, r, lod, R, fruit=14):
     """An orange tree: a low round head of ragged leaf, every tuft its own green, the fruit small among them."""
-    n, rings = ((11, 6), (8, 4), (5, 3))[lod]; cyl(M, x, y, z - .5, z + .35, .12, KI, 4); P = []
+    n, rings = ((11, 6), (8, 4), (5, 3))[lod]; lod < 2 and cyl(M, x, y, z - .5, z + .35, .12, KI, 4); P = []
     for j in range(rings + 1):
         t = j / rings; q = math.sin(math.pi * (.16 + .84 * t)) if t < 1 else 0; h = r * (.12 + 1.5 * (1 - math.cos(math.pi * (.12 + .88 * t))) / 2)
         P.append([(x + math.cos((k + .5 * (j % 2)) / n * math.tau) * r * q * (w := 1 + (R.uniform(-.17, .13) if lod < 2 else 0)), y + math.sin((k + .5 * (j % 2)) / n * math.tau) * r * q * w, z + h + (R.uniform(-.09, .09) * r if lod < 2 and 0 < j < rings else 0)) for k in range(n)])
@@ -1253,8 +1256,8 @@ def danbatab(lod):
     M = danbata(lod); M.name = f'danbatab-{lod}'; P = [(1.0, 7.4, .9), (1.0, 5.4, 1.9), (1.0, .6, 3.6), (1.0, -4.0, 5.3), (1.0, -8.4, 5.9)]
     for p, q in zip(P, P[1:]): bar(M, p, q, .07, '#8f9aa0', 4)
     for x, y, z in P: bar(M, (x, y, z), (x, y, z - 1.4), .05, '#7a868c', 4)
-    bx(M, .6, 1.4, 4.2, 5.2, 2.25, 2.95, '#c8503a'); bx(M, .5, 1.5, 2.2, 4.0, 2.75, 2.85, '#5f666a'); [bx(M, .6 + i * .45, 1.0 + i * .45, 2.4 + j * .5, 2.82 + j * .5, 2.85 + .1 * (1 - j / 3), 3.25 + .1 * (1 - j / 3), '#e2b23a') for i in (0, 1) for j in range(3)] if lod < 2 else None
-    for k in range(6 if lod < 2 else 2): x = 2.6 + (k % 3) * .62; z = 1.25 + (k // 3) * .36; bx(M, x - .28, x + .28, 4.9, 5.35, z, z + .33, '#e2b23a'); bx(M, x - .24, x + .24, 4.95, 5.3, z + .33, z + .38, '#ef8b22')
+    bx(M, .6, 1.4, 4.2, 5.2, 2.25, 2.95, '#c8503a'); bx(M, .5, 1.5, 2.2, 4.0, 2.75, 2.85, '#5f666a'); [bx(M, .6 + i * .45, 1.0 + i * .45, 2.4 + j * .5, 2.82 + j * .5, 2.85 + .1 * (1 - j / 3), 3.25 + .1 * (1 - j / 3), '#b8944e') for i in (0, 1) for j in range(3)] if lod < 2 else None
+    for k in range(6 if lod < 2 else 2): x = 2.6 + (k % 3) * .62; z = 1.25 + (k // 3) * .36; bx(M, x - .28, x + .28, 4.9, 5.35, z, z + .33, '#b8944e'); bx(M, x - .24, x + .24, 4.95, 5.3, z + .33, z + .38, '#cf7a2a')
     return M
 
 
@@ -1480,7 +1483,7 @@ def koba(lod):
     for s_ in (-1, 1): M.face([(s_ * X, -Y * s_, .4), (s_ * X, Y * s_, .4), (s_ * X, Y * s_, H), (s_ * X, -Y * s_, H)], '#c9c4b4'); bx(M, s_ * X - .03, s_ * X + .03, -5, 5, 5.5, 8, '#53646c')
     M.face([(-X, -Y, .4), (X, -Y, .4), (X, -Y, H), (-X, -Y, H)], '#b9b5a8'); bx(M, -X, X, Y, Y + .08, 8.4, 9.9, '#5f747c', skip=('b',)); bx(M, -X - .2, X + .2, Y - .1, Y + .25, H - .2, H + .25, '#6f7b80')
     for p, q in D:
-        M.face([(p, Y - 7, .4), (q, Y - 7, .4), (q, Y - .05, .4), (p, Y - .05, .4)], '#7d766a'); M.face([(q, Y - 7, .4), (p, Y - 7, .4), (p, Y - 7, 7.6), (q, Y - 7, 7.6)], '#3a4146'); M.face([(p, Y, .4), (p, Y - 7, .4), (p, Y - 7, 7.6), (p, Y, 7.6)][::-1], '#4a5358'); M.face([(q, Y, .4), (q, Y - 7, .4), (q, Y - 7, 7.6), (q, Y, 7.6)], '#4a5358')
+        M.face([(p, Y - 7, .4), (q, Y - 7, .4), (q, Y - .05, .4), (p, Y - .05, .4)], '#7d766a'); M.face([(q, Y - 7, .4), (p, Y - 7, .4), (p, Y - 7, 7.6), (q, Y - 7, 7.6)], '#3a4146'); M.face([(p, Y, .4), (p, Y - 7, .4), (p, Y - 7, 7.6), (p, Y, 7.6)][::-1], '#3d464b'); M.face([(q, Y, .4), (q, Y - 7, .4), (q, Y - 7, 7.6), (q, Y, 7.6)], '#3d464b')
         m = (p + q) / 2; bx(M, m - 3.4, m + 3.4, Y - 6, Y - 1.4, 1.2, 4.6, '#a04c3a'); [bx(M, m - 3.4 + k * 1.36 - .08, m - 3.4 + k * 1.36 + .08, Y - 1.5, Y - 1.1, 1.2, 5.4, '#7d3c30') for k in range(6 if lod < 2 else 0)]; bx(M, q + .1, q + 4.6, Y + .12, Y + .3, .4, 7.8, '#5f8296'); lod < 2 and [bx(M, q + .1, q + 4.6, Y + .3, Y + .34, z, z + .2, '#d9a12e') for z in (.8, 1.4)]
     for k in range(5): a, b = -X + k * 10, -X + (k + 1) * 10; M.face([(a, Y, H), (b, Y, H + 2.6), (b, -Y, H + 2.6), (a, -Y, H)], ('#7a878a', '#84908f')[k % 2]); M.face([(b, -Y, H), (b, Y, H), (b, Y, H + 2.6), (b, -Y, H + 2.6)][::-1], '#a9c0c8'); M.face([(b, Y, H), (a, Y, H), (b, Y, H + 2.6)][::-1], '#cfcabb')
     if lod < 2: bx(M, -2.2, .2, Y + .08, Y + .14, 5, 7.4, WHITE); bx(M, -1.25, -.75, Y + .14, Y + .16, 5.3, 7.1, '#2f8a5a'); bx(M, -1.9, -.1, Y + .14, Y + .16, 5.95, 6.45, '#2f8a5a')
@@ -1562,7 +1565,8 @@ KITS = {
 }
 
 
-TWO = [mura, murab, murac, danbata, danbatab, gyoko, gyokob, ikesu, naiko, tanka, feri, gyosenw, uzu, jitensha, jitenshab, hausu, hashito, zosen, jibu, zosenhei, koba, champble, champcolza, taiyo, yashiro, tera, rasen]      # (Shimanami's: near and far)
+TWO = [mura, murab, murac, danbata, danbatab, gyoko, gyokob, jitensha, jitenshab, hausu, zosen, koba, taiyo, yashiro, tera, rasen]      # (Shimanami's: near and far)
+ONE, FAR = [jibu, zosenhei, hashito, champble, champcolza], [ikesu, naiko, tanka, feri, gyosenw, uzu]                                  # (one level: light; never near)
 
 
 def main():
@@ -1575,9 +1579,9 @@ def main():
             for l in range(3):
                 G = K.Mesh('g'); lods.append([f(l).obj()])
                 if l == 0: g = G
-            assets[f'jp_{f.__name__}'] = tuple(lods[:1] if f in (zansetsu, sekkaku, sekkakuiri, toire, kokekabe, tozan) else (lods[0], lods[2]) if f in TWO or f in (fuketsu, sawa, dobajo, tachigare, shajo, osawa, unjo, hokora, kamoshika) else lods)      # (so light that one level serves all distances: one draw call in place of three)
-            if f in TWO: continue
-            if kit == 'fuji' and f in (kei, kuruma, jihan, toro, hokora, unjo, komitake): continue      # (by day their lamps are a speck: a draw call each, all along the route)
+            assets[f'jp_{f.__name__}'] = tuple(lods[2:] if f in FAR else lods[:1] if f in ONE or f in (zansetsu, sekkaku, sekkakuiri, toire, kokekabe, tozan) else (lods[0], lods[2]) if f in TWO or f in (fuketsu, sawa, dobajo, tachigare, shajo, osawa, unjo, hokora, kamoshika) else lods)      # (so light that one level serves all distances: one draw call in place of three)
+            if f in TWO + ONE + FAR: continue
+            if kit in ('fuji', 'shima') and f in (kei, keitora, kuruma, jihan, toro, yatai, todai, hokora, unjo, komitake): continue      # (by day their lamps are a speck: a draw call each, all along the route)
             if getattr(g, 'F', None) or getattr(g, 'faces', None) or getattr(g, 'f', None): assets[f'jp_{f.__name__}-glow'] = ([g.obj()],)
         G = None
         K.export_lods(f'models/nippon/{kit}.json', assets, scale=50, note=f'The Japan row ({kit}) — tools/blender/nippon/nippon.py')
