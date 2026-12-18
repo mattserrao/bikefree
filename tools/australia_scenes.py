@@ -223,12 +223,23 @@ def moved(S, D):
     S['place'] = [p for p in S['place'] if not ('atM' in p and p['atM'] < D + 2)]; S['raceDay'] = {**go(S['raceDay']), 'startM': 30}; return {k: (v if k in ('raceDay', 'terrainBuild', 'farCity', 'vista', 'qcAccept') else go(v, k)) for k, v in S.items()}
 
 
+STREETS = [(-33.8645, 151.2087, 9), (-33.8680, 151.2085, 16), (-33.8712, 151.2085, 21), (-33.8655, 151.2073, 12), (-33.8690, 151.2070, 18), (-33.8725, 151.2070, 21), (-33.8655, 151.2113, 20), (-33.8680, 151.2110, 25), (-33.8710, 151.2105, 26), (-33.8670, 151.2045, 14), (-33.8700, 151.2040, 11), (-33.8680, 151.2025, 5), (-33.8740, 151.2095, 24),
+           (-33.8595, 151.2046, 42), (-33.8605, 151.2046, 40), (-33.8595, 151.2070, 24), (-33.8605, 151.2076, 14), (-33.8597, 151.2148, 23), (-33.8635, 151.2152, 13), (-33.8640, 151.2178, 5), (-33.8567, 151.2062, 20), (-33.8665, 151.2158, 23), (-33.8690, 151.2120, 27), (-33.8575, 151.2078, 16), (-33.8690, 151.2180, 10)]
+def city_floor(step=.0009):
+    """The elevation model reads the city's towers as hills (80 m of them west of Macquarie Street). Ceilings for the ground, cell by cell, from the ridden streets' own heights and the streets between them (estimates)."""
+    K = [tuple(p) for p in road_spots('sydney', ((0, 6150), (10100, 14100)), step=50)] + STREETS; out = []
+    for i in range(int(.0225 / step)):
+        for j in range(int(.0175 / step) + 1):
+            a, o = -33.8770 + i * step, 151.2012 + j * step; w = [(1 / (((a + step / 2 - la) * 111) ** 2 + ((o + step / 2 - lo) * 92) ** 2 + .0004) ** 1.5, e) for la, lo, e in K]; out.append({'box': [round(a, 5), round(o, 5), round(a + step, 5), round(o + step, 5)], 'm': round(sum(x * e for x, e in w) / sum(x for x, _ in w) + .5, 1)})
+    return out
+
+
 def sydney():
     D = 150; END = (len(line('sydney')) - 1) * 10 + D; FIN = END - 60; R = random.Random(144); GAL, MAC, CAT, HYD, TOW, YOR, BR0, BR1, BR2, BR3, KEN, WAL, ROC, QUA = 1300, 2780, 4280, 4600, 5100, 5300, 6880, 7876, 8944, 9935, 11000, 11900, 13050, 13600
     S = base('sydney', 'Sydney Harbour', 'New South Wales, Australia',
              'The last stage, as the lights come on. One lap from the foot of Macquarie Street, with the Opera House behind you: out through the figs of the Domain to Mrs Macquarie’s Point and back, past the cathedral and Hyde Park, up York Street between the towers and straight over the Harbour Bridge, under the arch with the ferries far below. Turn, do it again, then down through the wharves of Walsh Bay and the lanes of The Rocks to Circular Quay, and sprint for the sails.', 14404, ['models/southern/sydney.json'])
     S['treelineM'] = 4000; S['sea'] = True; S['oceanSide'] = 'left'; S['osm'].update(corridorM=560, tileDeg=.006); S['places'].update(buildingsM=230, trimM=7.4, none=[[-33.8607, lo, 34] for lo in (151.20985, 151.21055, 151.21125, 151.21195, 151.21265)])
-    S['terrainBuild'].update(coastline='e', coastlineAll=True, harbours=True, seaPoints=[[-33.8535, 151.2130], [-33.8560, 151.2300], [-33.80796, 151.23892], [-33.80599, 151.27927], [-33.84488, 151.16125], [-33.83626, 151.28511]], lakeOffRoadM=14, padM=6000, levels=[[-33.85390, 151.20885, 114, 120, 26, 4.3]], lakes=True, minLakeHa=60, osmWater=False, spotHeights=road_spots('sydney', ((0, 6900 - D), (8280 - D, 8580 - D), (9920 - D, END - 10 - D)), step=20), spotReachM=30, seaSpots=road_spots('sydney', ((0, 6900 - D), (8280 - D, 8580 - D), (9920 - D, END - 10 - D)), step=20))
+    S['terrainBuild'].update(bareEarthM=130, caps=city_floor(), coastline='e', coastlineAll=True, harbours=True, seaPoints=[[-33.8535, 151.2130], [-33.8560, 151.2300], [-33.80796, 151.23892], [-33.80599, 151.27927], [-33.84488, 151.16125], [-33.83626, 151.28511]], lakeOffRoadM=14, padM=6000, levels=[[-33.85390, 151.20885, 114, 120, 26, 4.3]], lakes=True, minLakeHa=200, osmWater=False, spotHeights=road_spots('sydney', ((0, 6900 - D), (8280 - D, 8580 - D), (9920 - D, END - 10 - D)), step=20), spotReachM=30, seaSpots=road_spots('sydney', ((0, 6900 - D), (8280 - D, 8580 - D), (9920 - D, END - 10 - D)), step=20))
     S['sound'] = {'note': 'ferry horns, halyards, traffic a long way off, fruit bats in the figs; a band on the forecourt and the crowd', 'base': {'woods': .12, 'open': .24}}
     S['timeOfDay'] = 'golden'; S['lighting'] = {'baked': 'golden', 'sun': {'elev': 5, 'az': 276}, 'windowM': 5000, 'tune': {'top': '#1a3a86', 'horizon': '#a9a4cc', 'sun': '#ffc0a0', 'hemiSky': '#b4c8f4', 'hemiGround': '#6c7690', 'hemiI': 1.6, 'sunI': .85, 'exposure': 1.12}}
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.12, 'contrast': .08, 'warm': -.1, 'lift': .025, 'sun': .9, 'sky': 1.0}}
