@@ -921,7 +921,7 @@ def tachigare(lod):
     """Dead firs left standing, silver white, broken at the top, stubs of branches; one fallen across the moss."""
     M = K.Mesh(f'tachigare-{lod}'); R = random.Random(91); C = ('#cfc8bc', '#bdb5a8', '#ddd7cc'); n = (7, 5, 4)[lod]
     for x, y, h, t in ((-3.4, -.6, 11.5, .5), (.4, -2.2, 14, -.4), (3.6, .2, 8.2, .9), (5.4, -2.6, 12, -.7)):
-        c = R.choice(C); bar(M, (x, y, -.8), (x + t * .5, y, h * .55), .27, c, n); bar(M, (x + t * .5, y, h * .55 - .1), (x + t, y, h), .15, c, n); cyl(M, x, y, -.5, .7, .5, c, n, .27)
+        c = R.choice(C); bar(M, (x, y, -.8), (x + t * .4, y, h * .4), .25, c, n); bar(M, (x + t * .4, y, h * .4 - .1), (x + t * .72, y, h * .72), .2, c, n); bar(M, (x + t * .72, y, h * .72 - .1), (x + t, y, h), .13, c, n); cyl(M, x, y, -.5, .7, .5, c, n, .27)
         for k in range((11, 6, 4)[lod]): f = R.uniform(.28, .95); a = R.uniform(0, math.tau); l = R.uniform(.7, 2.0) * (1.25 - f); p = (x + t * f, y, h * f); bar(M, p, (p[0] + math.cos(a) * l, y + math.sin(a) * l, p[2] - .1 + .25 * l), .055, c, 3)
     bar(M, (-6, 1.8, .3), (2.6, 2.8, .55), .26, C[1], n); rock(M, -4.6, 2.2, .9, .8, R, 6, top=MOSS); rock(M, 1.2, 2.2, .8, .6, R, 6, top=MOSS); return M
 
