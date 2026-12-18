@@ -157,14 +157,14 @@ def store(lod, n=5, w=7.2):
     """A row of gabled stores on the cove: sandstone below, brick above, an arched cart door and a hoist to each, tables under lamps in front."""
     M = Mk('store', lod); r = random.Random(5); d = 9; x0 = -n * w / 2
     for k in range(n):
-        a, b = x0 + k * w, x0 + (k + 1) * w; m = (a + b) / 2; wall(M, a, b, -d, d, -1.5, 4, CO, 1, lod, r); wall(M, a, b, -d, d, 4, 9.6, (BRK, '#a36855', '#945a48', '#aa6f5a'), 1.4, lod, r); gable(M, a, b, -d, d, 9.6, 3.4, .12, SLT, BRK, 'y'); bx(M, a - .25, a + .25, d, d + .22, -1.5, 9.8, ST_D, skip=('b',)); bx(M, a, b, d, d + .12, 3.85, 4.15, ST_L)
+        a, b = x0 + k * w, x0 + (k + 1) * w; m = (a + b) / 2; wall(M, a, b, -d, d, -7.5, 4, CO, 1, lod, r); wall(M, a, b, -d, d, 4, 9.6, (BRK, '#a36855', '#945a48', '#aa6f5a'), 1.4, lod, r); gable(M, a, b, -d, d, 9.6, 3.4, .12, SLT, BRK, 'y'); bx(M, a - .25, a + .25, d, d + .22, -1.5, 9.8, ST_D, skip=('b',)); bx(M, a, b, d, d + .12, 3.85, 4.15, ST_L)
         for s, Y in ((1, d), (-1, -d)):
             pane(M, 'y', Y, s, m, .1, 2, 2.2, True, ST_L, True, lod); [pane(M, 'y', Y, s, m + e, .9, .95, 1.5, (k + i) % 3 > 0, ST_L, True, lod) for i, e in enumerate((-2.3, 2.3))]
             for i, z in enumerate((4.7, 7.5)): bx(M, m - .85, m + .85, *ro(s, Y, .12), z, z + 2, '#3f5a50', skip=('b',)); [pane(M, 'y', Y, s, m + e, z + .2, .95, 1.3, (k * 2 + i + int(e)) % 3 == 0, ST_L, True, lod) for e in (-2.3, 2.3)]
             bar(M, (m, Y, 11.2), (m, Y + s * 1.5, 11.2), .12, DARK, 4); lod < 2 and bar(M, (m, Y + s * 1.4, 11.2), (m, Y + s * 1.4, 9.7), .03, DARK, 3); pane(M, 'y', Y, s, m, 10.1, .8, .5, k % 2 == 0, ST_L, True, lod)
     e = -x0
     for s in (-1, 1): [pane(M, 'x', s * e, s, y, z, 1, 1.6, (int(y) + int(z)) % 4 == 0, ST_L, True, lod) for y in (-6, -2, 2, 6) for z in (1, 5, 7.6)]; [bx(M, s * e * .55 - .5, s * e * .55 + .5, y - .5, y + .5, 10, 14.4, BRK_D) for y in (-5,)]
-    bx(M, x0, e, d, d + 5, -1.5, .12, '#a8977c'); [poly(M, [(x0 + k * w + .3, d + .2, 3.5), (x0 + (k + 1) * w - .3, d + .2, 3.5), (x0 + (k + 1) * w - .3, d + 3.6, 2.8), (x0 + k * w + .3, d + 3.6, 2.8)], ('#f1e6cf', '#b5493a', '#f1e6cf', '#2f6b58', '#f1e6cf')[k % 5]) for k in range(n)]
+    bx(M, x0, e, d, d + 5, -7.5, .12, '#a8977c'); [poly(M, [(x0 + k * w + .3, d + .2, 3.5), (x0 + (k + 1) * w - .3, d + .2, 3.5), (x0 + (k + 1) * w - .3, d + 3.6, 2.8), (x0 + k * w + .3, d + 3.6, 2.8)], ('#f1e6cf', '#b5493a', '#f1e6cf', '#2f6b58', '#f1e6cf')[k % 5]) for k in range(n)]
     if lod < 2:
         for k in range(n * 2): x = x0 + (k + .5) * w / 2; cyl(M, x, d + 2.4 + (k % 2) * 1.2, .12, .85, .55, ('#e8dcc4', '#c98d56')[k % 2], 7); [bx(M, x + u - .2, x + u + .2, d + 2.2 + (k % 2) * 1.2, d + 2.6 + (k % 2) * 1.2, .12, .6, '#5a4636') for u in (-.95, .95)]
         for k in range(26): x = x0 + (k + .5) * (2 * e) / 26; bx(lit(M), x - .1, x + .1, d + 4.4, d + 4.6, 3.0 + .25 * abs(math.sin(k * .6)), 3.2 + .25 * abs(math.sin(k * .6)), '#ffe6a8')
@@ -180,7 +180,7 @@ def bond(lod):
     return M
 def tavern(lod):
     """A pub of The Rocks: three floors of sandstone on a corner, an iron-lace balcony on its front and both sides, the bar's windows alight."""
-    M = Mk('tavern', lod); r = random.Random(3); X, Y = 9, 7; wall(M, -X, X, -Y, Y, -2, 11.2, CO, 1.1, lod, r); bx(M, -X - .3, X + .3, -Y - .3, Y + .3, 11.2, 11.8, ST_L); bx(M, -X, X, -Y, Y, 11.8, 12.7, ST); bx(M, -3, 3, Y - .5, Y + .1, 12.7, 13.9, ST); gable(M, -3, 3, Y - .5, Y + .1, 13.9, 1, .1, ST_L, ST, 'y'); hip(M, -X + .6, X - .6, -Y + .6, Y - .6, 12.3, 2, 0, SLT); [bx(M, x - .6, x + .6, -4.6, -3.4, 12, 15.6, BRK) for x in (-6, 6)]
+    M = Mk('tavern', lod); r = random.Random(3); X, Y = 9, 7; wall(M, -X, X, -Y, Y, -5, 11.2, CO, 1.1, lod, r); bx(M, -X - .3, X + .3, -Y - .3, Y + .3, 11.2, 11.8, ST_L); bx(M, -X, X, -Y, Y, 11.8, 12.7, ST); bx(M, -3, 3, Y - .5, Y + .1, 12.7, 13.9, ST); gable(M, -3, 3, Y - .5, Y + .1, 13.9, 1, .1, ST_L, ST, 'y'); hip(M, -X + .6, X - .6, -Y + .6, Y - .6, 12.3, 2, 0, SLT); [bx(M, x - .6, x + .6, -4.6, -3.4, 12, 15.6, BRK) for x in (-6, 6)]
     d = 2.6; W = X + d; F = Y + d; bx(M, -W, W, -4, F, 3.6, 3.84, '#8f7352'); roof = '#8fa098'
     for p in ([(-W, F, 7), (W, F, 7), (X, Y, 7.7), (-X, Y, 7.7)], [(W, F, 7), (W, -4, 7), (X, -4, 7.7), (X, Y, 7.7)], [(-W, -4, 7), (-W, F, 7), (-X, Y, 7.7), (-X, -4, 7.7)]): poly(M, p, roof)
     lace(M, 'y', F - .06, -W, W, 6.95, .6, CRM, lod); lace(M, 'y', F - .06, -W, W, 3.95, .9, IRN, lod, True); lace(M, 'y', F - .06, -W, W, 3.5, .5, CRM, lod)
