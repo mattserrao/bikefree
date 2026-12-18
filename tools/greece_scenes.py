@@ -325,7 +325,7 @@ def olympus():
     S['bridges'] = [{'fromM': 572, 'toM': 624, 'name': 'Γέφυρα Ενιπέα'}]; S['bridgeColors'] = {'structure': '#b9ad96', 'rail': '#c9bfa8'}
     S['sites'] = [{'name': 'Agios Dionysios', 'lat': LIE.spot(DIO, -78)[0], 'lon': LIE.spot(DIO, -78)[1], 'widthM': 62, 'lengthM': 56, 'angle': 0, 'levelM': round(ground(*LIE.spot(DIO, -78)) + .5, 1)}]
     pad = lambda m, side, w, n: {'atM': m, 'side': 'right' if side == 'right' else 'inland', 'widthM': w, 'lengthM': n, 'style': 'asphalt'}
-    S['lookouts'] = [pad(6983, 'left', 11, 40), pad(13493, 'right', 13, 46)]
+    S['lookouts'] = [pad(6990, 'left', 7, 20), pad(13493, 'right', 13, 46)]
     S['raceDay'] = race(FIN, END, [(0, 240, .7, 2, .8, 'Litochoro'), (STA - 90, STA + 70, .5, 2, .85, 'Stavros'), (HIGH - 160, HIGH + 60, .5, 2, .88, 'The high bend'), (FIN - 2300, FIN - 1200, .35, 2, .88, 'The last wall'), (FIN - 1200, FIN - 420, .6, 2, .92, 'The last kilometre'), (FIN - 420, FIN - 130, 1.0, 3, .95, 'Prionia'), (FIN - 130, END, 1.3, 3, .97, 'Finish')], ['ΟΛΥΜΠΟΣ', 'ΔΙΑΣ', 'ZEUS ♥', 'ΜΥΤΙΚΑΣ', 'ΟΙ ΘΕΟΙ ΒΛΕΠΟΥΝ'], 93, [GR] * 4 + [LEFKO, ['h', '#f4f5f0', '#8fb0d0']], kom=[(HIGH, 'Mount Olympus')])
     S['boards'] = [info(60, 'Ανάβαση των Θεών|Climb of the Gods', f'Prionia {END / 1000:.1f} km'), town(90, 'Λιτόχωρο|Litochoro'), info(900, 'Εθνικός Δρυμός Ολύμπου|Olympus National Park', '12.6 km · 6.6 %'), info(STA - 80, 'Σταυρός|Stavros', '930 m'), info(9000, 'Μύτικας|Mytikas', '2,918 m'), alt(HIGH, 'Όλυμπος|Olympus', 1134), info(DIO - 210, 'Άγιος Διονύσιος|Saint Dionysios'), info(FIN - 900, 'Πριόνια|Prionia', '0.9 km')]
     P = S['place']; P += CH[1]; side = I.uphill('olympus', .5); up = lambda m: side(m) or 'right'
@@ -341,7 +341,7 @@ def olympus():
     # ---- the refuge at Stavros, the old monastery, the log house at the road's end with its mules
     P += [put('gr_katafygio', STA, 'right', 20, clearM=17), put('gr_monidion', DIO, 'left', 78, clearM=36, rot=-12), on('gr_prionia', FIN + 6, 'left', 14, clearM=15), put('gr_moularia', FIN - 44, 'left', 12, clearM=6), pinned('gr_koryfes', 40.0862, 22.3618, 72, yAbs=2400, clearM=1, scale=3)]
     # ---- the picnic places and lookouts the park has, at their metres
-    P += [on('gr_ypostego', m, sd, l, clearM=10, rot=q) for m, sd, l, q in ((3629, 'left', 13.5, 0), (4717, 'right', 14, 8), (7900, 'right', 13, 0), (11500, 'right', 14, 0), (13343, 'left', 14, 0))] + [on('gr_ypostego', 6983, 'left', 18.5, clearM=10)]
+    P += [on('gr_ypostego', m, sd, l, clearM=10, rot=q) for m, sd, l, q in ((3629, 'left', 13.5, 0), (4717, 'right', 14, 8), (7900, 'right', 13, 0), (11500, 'right', 14, 0), (13343, 'left', 14, 0))] + [on('gr_ypostego', 6986, 'left', 14.5, clearM=10)]
     P += [put('gr_xoklisi', m, sd, l, clearM=8) for m, sd, l in ((1890, 'right', 15), (7010, 'left', 15), (12640, 'left', 16))] + [put('gr_pigi', m, sd, 8, clearM=5) for m, sd in ((3300, up(3300)), (9440, 'right'), (15713, 'right'), (FIN - 160, 'right'))]
     # ---- torrents off the white rock, at the gullies the road crosses
     P += [put('gr_rema', m, 'right', 10.5, clearM=10, unlessBuilt=7) for m in (13830, 15054, 16731, 17550)]
@@ -365,7 +365,7 @@ def olympus():
         for m in range(a + 60, b - 20, e): q = m + R.randrange(-20, 21, 5); sd = min(('left', 'right'), key=lambda t: abs(LIE.rise(q, 14 if t == 'right' else -14))); l = round(R.uniform(l0, l1), 1); g = 1 if sd == 'right' else -1; abs(LIE.rise(q, g * l)) < 3.4 and LIE.apart(q, g * l) and add(asset, q, sd, l, 5, rot=R.randrange(-30, 31, 10) + R.choice((0, 180)) * (asset != 'gr_xyla'), lean=True, scale=round(R.uniform(.85, 1.3), 2) if asset in ('gr_lithoi', 'gr_sparta') else 1)
     for m, sd, l in ((1760, 'left', 12), (3050, 'left', 11), (2436, 'right', 13), (2370, 'right', 14), (5300, dn(5300), 12), (12700, 'left', 13), (12950, 'left', 12), ): add('gr_agriogida', m, sd, l, 5)
     P += [put('gr_simaia', m, sd, 8, unlessBuilt=2) for m, sd in ((24, 'right'), (STA - 26, 'right'), (FIN - 16, 'left'))] + [put('gr_proskynitari', m, up(m), 6.8, unlessBuilt=2) for m in (1400, 2801, 5100, 6950, 10200, 14063, 16052)]
-    P += parked(R, [(m, R.choice(('left', 'right'))) for m in (440, 470, 640, 652, STA - 60, STA - 48, DIO - 30, DIO - 18, FIN - 260, FIN - 248, FIN - 236, FIN - 180)]) + [on(R.choice(CARS), m, sd, l, rot=R.choice((0, 180)), clearM=2) for m, sd, l in ((6972, 'left', 11.4), (13480, 'right', 12.6), (13490.4, 'right', 12.6), (13505, 'right', 12.6))]
+    P += parked(R, [(m, R.choice(('left', 'right'))) for m in (440, 470, 640, 652, STA - 60, STA - 48, DIO - 30, DIO - 18, FIN - 260, FIN - 248, FIN - 236, FIN - 180)]) + [on(R.choice(CARS), m, sd, l, rot=R.choice((0, 180)), clearM=2) for m, sd, l in ((6985, 'left', 7.6), (13480, 'right', 12.6), (13490.4, 'right', 12.6), (13505, 'right', 12.6))]
     S['life'].update(eagles=6, ravens=6)
     S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'brakeMps2': 4, 'bearingDeg': 330, 'side': 'left', 'pushM': 8, 'liftM': 13, 'pitchDeg': 0, 'arcM': 8, 'arcUpM': 5, 'clear': {'fromDeg': 130, 'toDeg': 260, 'rM': 130, 'dipDeg': 2}}
     S['preview'] = {'positionM': 8800, 'camera': 'chase'}; return S
