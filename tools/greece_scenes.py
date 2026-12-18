@@ -105,7 +105,7 @@ def santorini():
     S['mountainRoad'].update(guardwalls=[{'fromM': 300, 'toM': TOP, 'dropM': 2.5, 'openAtBuildingsM': 12, 'stones': ['#f1ece0', '#e6dfd0', '#f6f1e6'], 'mortar': '#d3c9b8'}, {'fromM': TOP, 'toM': FIK, 'dropM': 4, 'openAtBuildingsM': 14, 'stones': ['#f1ece0', '#e6dfd0', '#f6f1e6'], 'mortar': '#d3c9b8'}], culverts={'fromM': 500, 'toM': FIK, 'minDepthM': 3, 'maxCount': 12}, chevrons={'fromM': 300, 'chevronDeg': 60})
     S['poles'] = {'side': 'right', 'spacingM': 46, 'lateralM': 7.6, 'fromM': TOP, 'toM': IME + 500}
     W_ = lambda w, t, f='#f4f1e8', a='#ece7db': {'wall': w, 'trim': t, 'frame': f, 'accent': a}
-    S['buildingKit'] = kit([{'preset': 'kyklades', 'schemes': [W_('#faf7f0', '#2f66b0', '#2f66b0'), W_('#faf7f0', '#2f66b0'), W_('#f8f5ee', '#4f8f9a', '#4f8f9a'), W_('#faf7f0', '#7a4a36', '#7a4a36'), W_('#f8f3e6', '#2f66b0')]}], reachM=4500, dusk=.45); S['placeGlow'] = .8
+    S['buildingKit'] = kit([{'preset': 'kyklades', 'schemes': [W_('#faf7f0', '#2f66b0', '#2f66b0'), W_('#faf7f0', '#2f66b0'), W_('#f8f5ee', '#4f8f9a', '#4f8f9a'), W_('#faf7f0', '#7a4a36', '#7a4a36'), W_('#f8f3e6', '#2f66b0')]}], reachM=4500, dusk=.45); S['placeGlow'] = .8; S['placeLodM'] = [95, 380]
     S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.4, 'frontM': 24, 'reachM': 800, 'streetsM': 38, 'maxGrade': .3, 'zones': [[FIR - 500, FRO + 300], [IME - 200, IME + 250], [FIK, END]], 'forecourts': []}
     S['paving'] = [{'fromM': 0, 'toM': 240, 'reachM': 26, 'color': '#a59d92', 'pattern': 'plain'}, {'fromM': FIR - 80, 'toM': FIR + 120, 'reachM': 16, 'color': '#cfc8ba', 'pattern': 'slab'}, {'fromM': FIN - 220, 'toM': END, 'reachM': 24, 'color': '#d3ccbe', 'pattern': 'slab'}]
     S['treeRows'] = [row(FIR - 420, FIR - 90, 7.6, 'right', ('palmizio0', 'olivo0'), 13, scale=.8), row(FIK + 150, FIN - 260, 7.6, 'right', ('olivo0', 'olivo1'), 12, scale=.8)]
@@ -119,7 +119,7 @@ def santorini():
     #      they hang over the edge, their back doors to the road and their blue domes against the sea
     climb = [(9190, 15, 1, 6), (9330, 15, 0, -5), (9440, 14, 1, 0), (9800, 16, 0, 0), (10060, 15, 1, -4), (10180, 15, 0, 5), (10330, 14, 1, 0), (10440, 15, 0, -6), (10640, 15, 0, 0), (10760, 14, 1, 7), (10905, 15, 0, 0), (11150, 14, 1, -5), (11270, 15, 0, 4), (15050, 16, 1, 0), (8688, 15, 1, 0), (8632, 20, 1, 0), (8568, 22, 0, 0), (9727, 35, 0, 0)]
     hang = [(7480, 26), (8575, 46), (11700, 25), (11830, 26), (18680, 25), (18800, 25), (18925, 26), (19050, 25), (19170, 26)]
-    P += [put('gr_geitoniab' if b else 'gr_geitonia', m, 'left', l, clearM=27 if m == 8632 else 17 if b else 21, rot=r, scale=round(.94 + .13 * ((m // 10) % 5) / 4, 3)) for m, l, b, r in climb]
+    P += [put('gr_geitoniab' if b else 'gr_geitonia', m, 'left', l, clearM=27 if m == 8632 else 17 if b else 21, rot=r, scale=round(.94 + .13 * ((m // 10) % 5) / 4, 3), **({'y': -1.7} if m == 8568 else {})) for m, l, b, r in climb]
     P += [put('gr_geitonia', 9785, 'right', 42, clearM=21, rot=180)]   # (below the upper road, facing the climb to the hairpin)
     P += [put('gr_kaldera', m, 'left', l, clearM=25, y=.8, rot=180 + (-6, 5, 0)[k % 3]) for k, (m, l) in enumerate(hang)]
     # ---- the finish: Oia climbing the last ridge straight ahead, two windmills beside it against the sunset

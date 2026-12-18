@@ -389,7 +389,7 @@ def kantina(lod):
 def pezoula(lod):
     """An old field terrace: 14 m of black and red lava dry wall, capers hanging from it, a gap where it has slipped."""
     M = K.Mesh(f'pezoula-{lod}'); R = random.Random(13); drywall(M, -7, 2.6, 0, 0, 1.35, lod, R); drywall(M, 2.6, 4, .1, 0, .6, lod, R); drywall(M, 4, 7, 0, 0, 1.25, lod, R)
-    for x, z, s in ((-4.6, .8, 1), (-.6, 1, .8), (5.4, .7, 1.1)): mound(M, x, .35, z - .3, 1.5 * s, lod, R, ('#7d8a5e', '#8a9668', '#707d52'))
+    for x, z, s in ((-4.6, .8, 1), (-.6, 1, .8), (5.4, .7, 1.1)): mound(M, x, .35, z - .3, 1.5 * s, min(2, lod + 1), R, ('#7d8a5e', '#8a9668', '#707d52'))
     if lod < 2: [dome(M, x, .9 + q, -.15, [(.35, 0), (.4, .2), (.15, .45)], LAVA_R if q else LAVA, 5) for x, q in ((2.9, 0), (3.5, .5), (-6, .2))]
     return M
 
