@@ -66,8 +66,19 @@ async function settleAndShoot({ pos, yaw = 0, draw }) {
   // a picture with a black hole for a sky (a machine whose software renderer can't draw the dome: GitHub's, 17 Dec) is no picture
   const gl = w.renderer.getContext(), W = gl.drawingBufferWidth, hh = gl.drawingBufferHeight, px = new Uint8Array(W * 4); let black = 0, all = 0;
   for (let y = hh - 3; y > hh * .72; y -= 6) { gl.readPixels(0, y, W, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); for (let i = 0; i < px.length; i += 16) { all++; if (px[i] + px[i + 1] + px[i + 2] <= 6) black++; } }
+  // what it cost, by name: the ten that take most draw calls and the ten with most triangles (one more frame, each mesh counted as it is drawn)
+  const tally = new Map(), hooks = [], calls = i.calls, triangles = i.triangles;
+  w.scene.traverse((o) => {
+    if (!o.isMesh || !o.visible) return; const had = Object.hasOwn(o, 'onBeforeRender'), prev = o.onBeforeRender; hooks.push([o, had, prev]);
+    o.onBeforeRender = function (...a) {
+      const g = o.geometry, n = (Number.isFinite(g.drawRange.count) ? g.drawRange.count : g.index?.count ?? g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1);
+      const k = (o.name || o.parent?.name || '?').replace(/[ ·]*-?[\d.]+( ?km|,-?\d+)?$/, '').slice(0, 44), e = tally.get(k) || tally.set(k, [0, 0]).get(k); e[0]++; e[1] += o.isBatchedMesh ? 0 : n; return prev?.apply(this, a);
+    };
+  });
+  w.renderer.info.reset(); w._render(); for (const [o, had, prev] of hooks) if (had) o.onBeforeRender = prev; else delete o.onBeforeRender;
+  const T10 = [...tally].map(([k, [c, n]]) => [k, c, Math.round(n)]), costs = { calls: T10.sort((a, b) => b[1] - a[1]).slice(0, 10), triangles: [...T10].sort((a, b) => b[2] - a[2]).slice(0, 10) };
   if (yaw) { cam.quaternion.copy(q0); cam.updateMatrixWorld(true); rider.visible = true; }
-  return { ready, black: yaw ? 0 : black / all, url, calls: i.calls, triangles: i.triangles, memory: { geometries: m.geometries, textures: m.textures, programs: (w.renderer.info.programs || []).length, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : null } };
+  return { ready, black: yaw ? 0 : black / all, url, costs, calls, triangles, memory: { geometries: m.geometries, textures: m.textures, programs: (w.renderer.info.programs || []).length, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : null } };
 }
 
 /** Plants round the rider, and (once a route) the placed models. Findings: { check, what, n, atM, note }. */
@@ -154,7 +165,7 @@ async function shootRoute(browser, base, id, spots, o) {
       if (r.black > .04) throw new Error(`${sp.atM} m: ${Math.round(r.black * 100)} % of the sky is pure black — this machine can't draw it`);
       if (!r.ready) errors.push(`${sp.atM} m: not everything was built in time`);
       merge(await page.evaluate(lookChecks, { L: LIMITS, kinds: plantKinds(), placed: k === 0 && !o.part }));
-      if (r.url) { const nm = `${sp.atM}${sp.yaw ? `@${sp.yaw}` : ''}`; writeFileSync(join(dir, `${nm}.jpg`), Buffer.from(r.url.split(',')[1], 'base64')); R.shots.push({ ...sp, file: `${id}/${nm}.jpg`, calls: r.calls, triangles: r.triangles }); R.memory = r.memory; }
+      if (r.url) { const nm = `${sp.atM}${sp.yaw ? `@${sp.yaw}` : ''}`; writeFileSync(join(dir, `${nm}.jpg`), Buffer.from(r.url.split(',')[1], 'base64')); R.shots.push({ ...sp, file: `${id}/${nm}.jpg`, calls: r.calls, triangles: r.triangles, costs: r.costs }); R.memory = r.memory; }
     }
   } catch (e) { errors.push(`stopped: ${e.message}`); }
   await page.close();

@@ -3,7 +3,9 @@
 #   bash tools/polish/photos.sh <folder> fuji shimanami          nine spots each, with the look checks
 #   bash tools/polish/photos.sh <folder> fuji:4700,9000,12250    these places (metres)
 #   bash tools/polish/photos.sh <folder> fuji quality=low        the Light setting
-# Commit your work first: it photographs the branch as pushed (it adds the request to photo-request.txt, commits and pushes that).
+#   bash tools/polish/photos.sh <folder> fuji fuji:4700 both     Balanced and Light at once (Light into <folder>/low)
+#   … fuji:9000@60,9000@-45                                     looking 60° left, 45° right
+# A new request stops the one still running on the same branch. Commit your work first: it photographs the branch as pushed (it adds the request to photo-request.txt, commits and pushes that).
 # Waits for the photos, 6–15 minutes. Cut off by a time limit? Run it again as:  bash tools/polish/photos.sh --get <folder>
 set -e
 cd "$(dirname "$0")/../.."
