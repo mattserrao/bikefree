@@ -13,7 +13,8 @@ model that has lit parts also exports them as `<name>-glow` (js/world/toolbox/ci
                 jp_murac (24 m of village: houses, walls, gardens, a net yard), jp_danbata, jp_danbatab (18 m of citrus terraces), jp_hausu (plastic houses
                 and greens), jp_gyoko, jp_gyokob (fishing harbours), jp_ikesu (sea-bream cages), jp_naiko, jp_tanka, jp_feri, jp_gyosenw (vessels under way),
                 jp_uzu (tide rips), jp_jitensha, jp_jitenshab, jp_hashito (24 m of the bridges' cycle way, their lamps), jp_rasen (the spiral ramp), jp_zosen,
-                jp_zosenhei, jp_jibu (a building berth, the yard's fence, its crane), jp_yashiro (a shore shrine), jp_tera (a temple front)
+                jp_zosenhei, jp_jibu, jp_koba (a building berth, the yard's fence, its crane, its plate shop), jp_champble, jp_champcolza, jp_taiyo (barley,
+                rape in flower, sun panels), jp_yashiro (a shore shrine), jp_tera (a temple front)
   Kyoto         jp_romon (a vermilion two-storey gate), jp_senbon (6 m of torii tunnel), jp_goju (the five-storey pagoda), jp_otorii (the great
                 red gate, 24 m), jp_nishimon (the shrine gate over its steps), jp_niomon (a temple's grand timber gate), jp_kinkaku (the golden
                 pavilion), jp_takegaki (6 m of bamboo fence), jp_tsuiji (6 m of palace wall), jp_randen (a little tram), jp_jinrikisha, jp_chaya
@@ -1168,9 +1169,17 @@ YARD = (CONC, CONC_D, '#9d9a8d', '#b0aa98', '#989184')
 EARTH = ('#a39578', '#968a70', '#ad9f82', '#9c9072')
 
 
+def apron(M, x0, x1, y0, y1, lod, seed=1):
+    """The worn concrete between a wall and the road: bays and patches, falling to the road's edge."""
+    R = random.Random(seed); n = (9, 5, 2)[lod]
+    for k in range(n):
+        a, b = x0 + (x1 - x0) * k / n, x0 + (x1 - x0) * (k + 1) / n; m = y0 + (y1 - y0) * R.uniform(.35, .65); z = lambda y: .03 - .33 * (y - y0) / (y1 - y0)
+        for c, d in ((y0, m), (m, y1 - R.uniform(0, .25))): M.face([(a, c, z(c)), (b, c, z(c)), (b, d, z(d)), (a, d, z(d))], R.choice(YARD + ('#a39b88', '#8c887c')))
+
+
 def mura(lod):
     """A fisherman's house behind its plaster wall: two storeys of charred cedar and white, a storehouse, the garden pine over the lane."""
-    M = K.Mesh(f'mura-{lod}'); bx(M, -12, 12, -8.5, 8.4, -3, .03, CONC_D, skip=('b', 't')); slabs(M, -12, 12, -8.5, 8.4, .03, EARTH, 2.4, lod, 3)
+    M = K.Mesh(f'mura-{lod}'); bx(M, -12, 12, -8.5, 8.4, -3, .03, CONC_D, skip=('b', 't')); slabs(M, -12, 12, -8.5, 8.4, .03, EARTH, 2.4, lod, 3); apron(M, -12, 12, 8.4, 11, lod, 97)
     minka(M, -5.5, 5.5, -6.8, .6, 2, lod); bx(M, 7, 11.4, -6.6, .2, -2.5, 4.2, SHIKKUI, skip=('b',)); bx(M, 6.95, 11.45, -6.65, .25, -2.5, 1.5, YAKI, skip=('b', 't')); bx(M, 8.6, 9.8, .2, .34, .1, 2.3, KI_D); gable(M, 7, 11.4, -6.6, .2, 4.2, 1.7, .6, KAWARA, SHIKKUI, along='y')
     blockwall(M, -11.9, -2, 8.1, 1.9, lod, 'yaki'); blockwall(M, 1.2, 11.9, 8.1, 1.9, lod, 'yaki'); [bx(M, x - .16, x + .16, 7.9, 8.25, -1, 2.7, KI_D) for x in (-2, 1.2)]
     skirt(M, -2.1, 1.3, 7.7, 8.4, 2.65, .6, .75, KAWARA, 1 if lod < 2 else 2); slabs(M, -1.4, .6, .9, 8, .07, (ISHI_L, ISHI), 1.4, lod, 5)
@@ -1184,19 +1193,19 @@ def mura(lod):
 
 def murab(lod):
     """Two houses side by side behind a block wall, close as island lanes are: one low under brown tiles, one tall; pots along the lane, a little truck."""
-    M = K.Mesh(f'murab-{lod}'); bx(M, -12, 12, -8.5, 8.4, -3, .03, CONC_D, skip=('b', 't')); slabs(M, -12, 12, -8.5, 8.4, .03, YARD, 2.4, lod, 8)
+    M = K.Mesh(f'murab-{lod}'); bx(M, -12, 12, -8.5, 8.4, -3, .03, CONC_D, skip=('b', 't')); slabs(M, -12, 12, -8.5, 8.4, .03, YARD, 2.4, lod, 8); apron(M, -12, 12, 8.4, 11, lod, 98)
     minka(M, -11, -2.4, -6.6, 1.4, 1, lod, low='#d8cbb0', roof='#5f5650', rise=2.5); minka(M, 1.6, 9.4, -7, .2, 2, lod, low='#cfc6b4', up='#6a5a48', roof='#555d66')
     bx(M, -11.6, -10.9, 1.6, 2.2, 0, 1.4, '#c9cdcf'); blockwall(M, -11.9, -3.4, 8.1, 1.3, lod); blockwall(M, 5.4, 11.9, 8.1, 1.3, lod)
     for k in range(6 if lod < 2 else 2): tub(M, -11 + k * 1.3, 8.75, .26, ('#d8607a', '#4f7a3a', '#e8c24a', '#f0e8f0', '#4f7a3a', '#e07a4a')[k], lod)
     stamp(M, keitora(max(lod, 1)), 2.2, 5.4, .05, 0); niwaki(M, -6.4, 5.4, 4.2, lod, 11)
-    for x in (9.2, 11): r = 1.15; cyl(M, x, 5.2, -.2, 1.2, .11, KI, 4); dome(M, x, 5.2, .8, [(r * .75, 0), (r, r * .5), (r * .85, r * 1.1), (r * .4, r * 1.55), (0, r * 1.65)], '#3f6a34', seg(lod, 8, 6, 4)); R = random.Random(int(x * 3)); [oct8(M, x + math.cos(a) * r * .98, 5.2 + math.sin(a) * r * .98, .9 + R.uniform(.3, 1.3), .11, '#f08a24') for a in [R.uniform(0, 6.28) for _ in range(12 if lod == 0 else 0)]]
+    [citrus(M, x, 5.2, .4, 1.2, lod, random.Random(int(x * 3)), 10) for x in (9.2, 11)]
     if lod < 2: [cyl(M, 9.9, -2 - k * .6, 0, 1.2, .22, '#b8bcc0', 7, .18) for k in (0, 1)]; bar(M, (9.6, -7.2, 7), (9.6, -7.2, 9.9), .04, '#8a9498', 3); [bar(M, (9.1, -7.2, z), (10.1, -7.2, z), .025, '#8a9498', 3) for z in (9.2, 9.5, 9.8)]
     return M
 
 
 def murac(lod):
     """The net-mender's yard: an iron shed, nets over their rails, floats and crates, the low house at the back."""
-    M = K.Mesh(f'murac-{lod}'); bx(M, -12, 12, -8.5, 8.4, -3, .03, CONC_D, skip=('b', 't')); slabs(M, -12, 12, -8.5, 8.4, .03, YARD, 2.4, lod, 15)
+    M = K.Mesh(f'murac-{lod}'); bx(M, -12, 12, -8.5, 8.4, -3, .03, CONC_D, skip=('b', 't')); slabs(M, -12, 12, -8.5, 8.4, .03, YARD, 2.4, lod, 15); apron(M, -12, 12, 8.4, 11, lod, 99)
     minka(M, -10.8, -.6, -7.6, -1, 1, lod, roof='#555d66', rise=2.6); shed(M, 2.4, 11, -7.4, .6, 3.4, lod); nets(M, -10.6, -3.6, 4.6, lod); nets(M, -9.8, -4.6, 6.9, lod, '#4a6a9a')
     buoys(M, -1.2, 4.4, lod, 3, 18); crates(M, 2.8, 4.6, lod, 4); crates(M, 6, 6.2, lod, 9); crates(M, 4.6, -3, min(lod + 1, 2), 6)
     T = K.Mesh('b'); stamp(T, gyosen(max(lod, 1)), 0, 0, 0, 0); stamp(M, T, 9, 4.2, .35, 90 if False else 12, .62); [bx(M, 7.9, 10.1, y - .12, y + .12, 0, .5, KI_D) for y in (2.6, 5.6)]
@@ -1204,7 +1213,20 @@ def murac(lod):
     return M
 
 
-MIK, MIKY = ('#3c6632', '#47733a', '#35592e', '#517c3e'), ('#ef8b22', '#f2a13a', '#e87a1a')
+def citrus(M, x, y, z, r, lod, R, fruit=14):
+    """An orange tree: a low round head of ragged leaf, every tuft its own green, the fruit small among them."""
+    n, rings = ((11, 6), (8, 4), (5, 3))[lod]; cyl(M, x, y, z - .5, z + .35, .12, KI, 4); P = []
+    for j in range(rings + 1):
+        t = j / rings; q = math.sin(math.pi * (.16 + .84 * t)) if t < 1 else 0; h = r * (.12 + 1.5 * (1 - math.cos(math.pi * (.12 + .88 * t))) / 2)
+        P.append([(x + math.cos((k + .5 * (j % 2)) / n * math.tau) * r * q * (w := 1 + (R.uniform(-.17, .13) if lod < 2 else 0)), y + math.sin((k + .5 * (j % 2)) / n * math.tau) * r * q * w, z + h + (R.uniform(-.09, .09) * r if lod < 2 and 0 < j < rings else 0)) for k in range(n)])
+    for j in range(rings):
+        dk = ('#2c4f28', '#335a2d', '#3a6431') if j < rings * .4 else ('#3f6d35', '#4a7a3b', '#376230', '#568643') if j < rings * .75 else ('#54853f', '#628f48', '#497a39')
+        for k in range(n):
+            a, b, c, d = P[j][k], P[j][(k + 1) % n], P[j + 1][(k + 1) % n], P[j + 1][k]
+            if j == rings - 1: M.face([a, b, d], R.choice(dk)); continue
+            if j % 2: M.face([a, b, c], R.choice(dk)); M.face([a, c, d], R.choice(dk))
+            else: M.face([a, b, d], R.choice(dk)); M.face([b, c, d], R.choice(dk))
+    for _ in range((fruit, fruit // 2, 0)[lod]): a, t = R.uniform(0, math.tau), R.uniform(.3, .78); q = math.sin(math.pi * (.16 + .84 * t)) * r * 1.0; oct8(M, x + math.cos(a) * q, y + math.sin(a) * q, z + r * (.12 + 1.5 * (1 - math.cos(math.pi * (.12 + .88 * t))) / 2), .085, R.choice(('#d9822a', '#e0912f', '#cf7424')))
 
 
 def danbata(lod):
@@ -1222,9 +1244,7 @@ def danbata(lod):
             for e in range(u):
                 for f in range(v): a, b, c, d = y + (yb - y) * e / u, y + (yb - y) * (e + 1) / u, -2.6 + (z + 2.6) * f / v, -2.6 + (z + 2.6) * (f + 1) / v; q = [(s * X, a, c), (s * X, b, c), (s * X, b, d), (s * X, a, d)]; M.face(q[::-1] if s > 0 else q, R.choice((ISHI, '#9a8f7a', '#a89c84', '#857c6c', '#8f8468')))
         for k in range(4):
-            r = R.uniform(1.25, 1.55); x = -6.9 + k * 4.6 + R.uniform(-.4, .4); yy = (y + yb) / 2 + R.uniform(-.3, .3); c = R.choice(MIK); cyl(M, x, yy, z - .2, z + .6, .13, KI, 4)
-            dome(M, x, yy, z + .3, [(r * .72, 0), (r, r * .5), (r * .88, r * 1.05), (r * .45, r * 1.5), (0, r * 1.62)] if lod < 2 else [(r * .8, 0), (r, r * .7), (0, r * 1.6)], c, seg(lod, 8, 6, 4))
-            for _ in range((13, 5, 0)[lod]): a, h = R.uniform(0, 6.28), R.uniform(.15, 1.15); q = r * (1.0 if h < .85 else .86); oct8(M, x + math.cos(a) * q, yy + math.sin(a) * q, z + .3 + r * h, .14, R.choice(MIKY))
+            r = R.uniform(1.3, 1.62); citrus(M, -6.9 + k * 4.6 + R.uniform(-.4, .4), (y + yb) / 2 + R.uniform(-.3, .3), z, r, lod, R)
     return M
 
 
@@ -1443,10 +1463,54 @@ def jibu(lod):
 
 def zosenhei(lod):
     """Twelve metres of a yard's front: ribbed sheet panels in faded blue and white on a concrete foot, rust at their feet, the safety board's green cross."""
-    M = K.Mesh(f'zosenhei-{lod}'); bx(M, -6, 6, -.12, .12, -2, .55, CONC, skip=('b',)); n = (6, 4, 2)[lod]; R = random.Random(8)
+    M = K.Mesh(f'zosenhei-{lod}'); bx(M, -6, 6, -.12, .12, -2, .55, CONC, skip=('b',)); apron(M, -6, 6, .12, 2.9, lod, 5); n = (6, 4, 2)[lod]; R = random.Random(8)
     for k in range(n): a, b = -6 + 12 * k / n, -6 + 12 * (k + 1) / n; c = R.choice(('#8fb0bc', '#86a8b6', '#9ab8c2', '#e0e2dc')); bx(M, a, b, -.05, .05, .55, 2.0, c, skip=('b',)); lod < 2 and bx(M, a + .05, b - .05, .05, .06, .55, .55 + R.uniform(.12, .4), '#a8704e', skip=('s', 'b'))
     if lod < 2: [bx(M, x - .06, x + .06, .05, .12, .4, 2.06, '#6f7b80') for x in (-5.9, -3, 0, 3)]; bx(M, 3.6, 5.2, .06, .1, .8, 1.9, WHITE); bx(M, 4.28, 4.52, .1, .11, .95, 1.75, '#2f8a5a'); bx(M, 4.0, 4.8, .1, .11, 1.23, 1.47, '#2f8a5a')
     bx(M, -6, 6, -.08, .08, 2.0, 2.08, '#6f7b80'); return M
+
+
+def koba(lod):
+    """A shipyard's plate shop: a long shed of ribbed sheet in faded cream and blue, a sawtooth of roof lights, its great doors open on a lit hull block."""
+    M = K.Mesh(f'koba-{lod}'); X, Y, H = 25, 9, 11; R = random.Random(12); n = (25, 13, 6)[lod]; bx(M, -X, X, -Y, Y, -5, .4, CONC, skip=('b', 't')); D = ((-17, -6.5), (5, 14))
+    inD = lambda a, b: any(a < q - .1 and b > p + .1 for p, q in D)
+    for k in range(n):
+        a, b = -X + 2 * X * k / n, -X + 2 * X * (k + 1) / n; z0 = 7.6 if inD(a, b) else .4; M.face([(b, Y, z0), (a, Y, z0), (a, Y, 4.2 if z0 < 1 else H), (b, Y, 4.2 if z0 < 1 else H)], R.choice(('#8fa9b2', '#86a0aa', '#98b0b6')) if z0 < 1 else '#d5d0c0')
+        if z0 < 1: M.face([(b, Y, 4.2), (a, Y, 4.2), (a, Y, H), (b, Y, H)], R.choice(('#d8d3c4', '#cfcabb', '#dedacd', '#c9c4b4')))
+        if lod == 0: bx(M, a - .05, a + .05, Y, Y + .07, z0, H, '#b9b5a8', skip=('b', 't')); z0 < 1 and R.random() < .6 and bx(M, a + .2, b - .2, Y, Y + .02, .4, R.uniform(.7, 1.5), '#9a6a4a', skip=('s', 'b'))
+    for s_ in (-1, 1): M.face([(s_ * X, -Y * s_, .4), (s_ * X, Y * s_, .4), (s_ * X, Y * s_, H), (s_ * X, -Y * s_, H)], '#c9c4b4'); bx(M, s_ * X - .03, s_ * X + .03, -5, 5, 5.5, 8, '#53646c')
+    M.face([(-X, -Y, .4), (X, -Y, .4), (X, -Y, H), (-X, -Y, H)], '#b9b5a8'); bx(M, -X, X, Y, Y + .08, 8.4, 9.9, '#5f747c', skip=('b',)); bx(M, -X - .2, X + .2, Y - .1, Y + .25, H - .2, H + .25, '#6f7b80')
+    for p, q in D:
+        M.face([(p, Y - 7, .4), (q, Y - 7, .4), (q, Y - .05, .4), (p, Y - .05, .4)], '#7d766a'); M.face([(q, Y - 7, .4), (p, Y - 7, .4), (p, Y - 7, 7.6), (q, Y - 7, 7.6)], '#3a4146'); M.face([(p, Y, .4), (p, Y - 7, .4), (p, Y - 7, 7.6), (p, Y, 7.6)][::-1], '#4a5358'); M.face([(q, Y, .4), (q, Y - 7, .4), (q, Y - 7, 7.6), (q, Y, 7.6)], '#4a5358')
+        m = (p + q) / 2; bx(M, m - 3.4, m + 3.4, Y - 6, Y - 1.4, 1.2, 4.6, '#a04c3a'); [bx(M, m - 3.4 + k * 1.36 - .08, m - 3.4 + k * 1.36 + .08, Y - 1.5, Y - 1.1, 1.2, 5.4, '#7d3c30') for k in range(6 if lod < 2 else 0)]; bx(M, q + .1, q + 4.6, Y + .12, Y + .3, .4, 7.8, '#5f8296'); lod < 2 and [bx(M, q + .1, q + 4.6, Y + .3, Y + .34, z, z + .2, '#d9a12e') for z in (.8, 1.4)]
+    for k in range(5): a, b = -X + k * 10, -X + (k + 1) * 10; M.face([(a, Y, H), (b, Y, H + 2.6), (b, -Y, H + 2.6), (a, -Y, H)], ('#7a878a', '#84908f')[k % 2]); M.face([(b, -Y, H), (b, Y, H), (b, Y, H + 2.6), (b, -Y, H + 2.6)][::-1], '#a9c0c8'); M.face([(b, Y, H), (a, Y, H), (b, Y, H + 2.6)][::-1], '#cfcabb')
+    if lod < 2: bx(M, -2.2, .2, Y + .08, Y + .14, 5, 7.4, WHITE); bx(M, -1.25, -.75, Y + .14, Y + .16, 5.3, 7.1, '#2f8a5a'); bx(M, -1.9, -.1, Y + .14, Y + .16, 5.95, 6.45, '#2f8a5a')
+    apron(M, -X, X, Y, Y + 6, 1 if lod < 2 else 2, 9); return M
+
+
+def field(name, lod, h, top, side):
+    M = K.Mesh(f'{name}-{lod}'); R = random.Random(len(name)); nx, ny = ((13, 8), (6, 4), (3, 2))[lod]; z = [[h + (R.uniform(-.07, .07) if lod < 2 else 0) for _ in range(ny + 1)] for _ in range(nx + 1)]; P = lambda i, j: (-13 + 26 * i / nx, -8.5 + 17 * j / ny, z[i][j])
+    for i in range(nx):
+        for j in range(ny): M.face([P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], R.choice(top))
+        for j, f in ((0, 1), (ny, -1)): a, b = P(i, j), P(i + 1, j); q = [(a[0], a[1], -1.2), (b[0], b[1], -1.2), b, a]; M.face(q[::f], side)
+    for j in range(ny):
+        for i, f in ((0, -1), (nx, 1)): a, b = P(i, j), P(i, j + 1); q = [(a[0], a[1], -1.2), (b[0], b[1], -1.2), b, a]; M.face(q[::f], side)
+    return M
+
+
+def champble(lod): return field('champble', lod, .62, ('#8fa84e', '#9bb056', '#a8b45c', '#86a24a'), '#728c40')
+def champcolza(lod): return field('champcolza', lod, .95, ('#e3cf3a', '#d9c636', '#ead94a', '#c9c040'), '#7f9a42')
+
+
+def taiyo(lod):
+    """A field of sun panels on the old salt pans: four tilted rows on galvanised legs, gravel under them, a mesh fence."""
+    M = K.Mesh(f'taiyo-{lod}'); bx(M, -13, 13, -8.5, 8.5, -2, .02, '#8f8b7e', skip=('b', 't')); slabs(M, -13, 13, -8.5, 8.5, .02, ('#a09a88', '#969080', '#8c9468', '#a8a290'), 2.2, lod, 91); n = (13, 7, 1)[lod]
+    for r in range(4):
+        y = -6.6 + r * 4
+        for k in range(n):
+            a, b = -12.4 + 24.8 * k / n, -12.4 + 24.8 * (k + 1) / n - (.08 if lod < 2 else 0); q = [(a, y - 1.3, 1.9), (b, y - 1.3, 1.9), (b, y + 1.3, .7), (a, y + 1.3, .7)]; M.face(q[::-1] if False else q, ('#2c4468', '#324c74', '#283e60')[(k + r) % 3]); M.face([(x, yy, z - .05) for x, yy, z in q][::-1], '#9aa4a8')
+            if lod == 0: M.face([(a, y - .03, 1.315), (b, y - .03, 1.315), (b, y + .03, 1.295), (a, y + .03, 1.295)], '#c9d0d4'); k % 2 == 0 and (bar(M, (a + .9, y - 1, -.2), (a + .9, y - 1, 1.72), .04, '#9aa4a8', 3), bar(M, (a + .9, y + 1, -.2), (a + .9, y + 1, .8), .04, '#9aa4a8', 3))
+    if lod < 2: [bar(M, (-12.9 + k * 2.58, 8.4, 0), (-12.9 + k * 2.58, 8.4, 1.3), .035, '#7f9a86', 3) for k in range(11)]; [bar(M, (-12.9, 8.4, z), (12.9, 8.4, z), .02, '#7f9a86', 3) for z in (.3, .8, 1.28)]
+    return M
 
 
 def yashiro(lod):
@@ -1491,14 +1555,14 @@ def rasen(lod):
 
 COMMON = [torii, toriiishi, toro, chochin, jihan, nobori, yatai, jizo, ishigaki, hanami, keitora, kei, kuruma, basu]
 KITS = {
-    'shima': COMMON + [shiro, yagura, shiromon, gyosen, todai, kuren, chari, teibo, mura, murab, murac, danbata, danbatab, gyoko, gyokob, ikesu, naiko, tanka, feri, gyosenw, uzu, jitensha, jitenshab, hausu, hashito, zosen, jibu, zosenhei, yashiro, tera, rasen],
+    'shima': COMMON + [shiro, yagura, shiromon, gyosen, todai, kuren, chari, teibo, mura, murab, murac, danbata, danbatab, gyoko, gyokob, ikesu, naiko, tanka, feri, gyosenw, uzu, jitensha, jitenshab, hausu, hashito, zosen, jibu, zosenhei, koba, champble, champcolza, taiyo, yashiro, tera, rasen],
     'kyoto': COMMON + [romon, senbon, goju, otorii, nishimon, niomon, kinkaku, takegaki, tsuiji, randen, jinrikisha, chaya, machi, machib, machic, togetsu, yakata, ema],
     'fuji': [f for f in COMMON if f not in (torii, toriiishi, ishigaki, jizo, keitora, basu)] + [fujitorii, gogome, unjo, komitake, ryokinjo, sekkaku, sekkakuiri, osawa, toire, yogan, kokeiwa, zansetsu, hokora, kamoshika, fuketsu, sawa, kokekabe, tozan, dobajo, tachigare, shajo],
     'tokyo': COMMON + [tokyoeki, tokei, otemon, fujimi, ishigakih, nijubashi, kokkai, tower, vision, gaito, takushi, chika],
 }
 
 
-TWO = [mura, murab, murac, danbata, danbatab, gyoko, gyokob, ikesu, naiko, tanka, feri, gyosenw, uzu, jitensha, jitenshab, hausu, hashito, zosen, jibu, zosenhei, yashiro, tera, rasen]      # (Shimanami's: near and far)
+TWO = [mura, murab, murac, danbata, danbatab, gyoko, gyokob, ikesu, naiko, tanka, feri, gyosenw, uzu, jitensha, jitenshab, hausu, hashito, zosen, jibu, zosenhei, koba, champble, champcolza, taiyo, yashiro, tera, rasen]      # (Shimanami's: near and far)
 
 
 def main():
