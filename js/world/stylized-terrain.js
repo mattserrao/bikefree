@@ -1344,7 +1344,7 @@ export class StylizedTerrain {
       if (slice && (packedN += matrices.length) > 3000) { packedN = 0; yield; }
       let colors = null;
       if (name !== 'shadow') {
-        const tint = this.config.biome === 'desert' && /^(rock|outcrop)/.test(name) ? new THREE.Color(this.config.palette.rock) : new THREE.Color(1, 1, 1);
+        const tint = this.config.biome === 'desert' && this.config.vegetation?.rockTint !== false && /^(rock|outcrop)/.test(name) ? new THREE.Color(this.config.palette.rock) : new THREE.Color(1, 1, 1);
         colors = new Float32Array(matrices.length * 3);
         for (let i = 0; i < matrices.length; i++) { const k = .9 + (i % 5) * .04; colors.set([tint.r * k, tint.g * k, tint.b * k], i * 3); }
       }
