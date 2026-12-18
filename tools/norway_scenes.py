@@ -208,7 +208,7 @@ MURAR = (
             ('ur', 16192, 1, 12, 'left', 1), ('bergvegg', 16207, 2, 11.5, 'left', 1), ('mur', 16233, 5, 8.1, 'left', 1), ('bergvegg', 16275, 1, 11.5, 'left', 1),
             ('mur', 16290, 1, 8.1, 'left', 1), ('murc', 16380, 1, 0, 'left', 1.35), ('murc', 16391, 1, 0, 'left', 1.35), ('murc', 16402, 1, 0, 'left', 1.35),
             ('murc', 16412, 1, 0, 'left', 1.34), ('murc', 16423, 1, 0, 'left', 1.16), ('murc', 16433, 1, 0, 'left', 0.98), ('murb', 16441, 1, 0, 'left', 1.35),
-            ('mur', 16492, 2, 8.1, 'right', 1), ('murb', 16510, 1, 0, 'right', 0.84), ('murb', 16525, 1, 0, 'right', 1.27),
+            ('murb', 16510, 1, 0, 'right', 0.84), ('murb', 16525, 1, 0, 'right', 1.27),
             ('murc', 16535, 1, 0, 'right', 1.35), ('murc', 16546, 1, 0, 'right', 1.24), ('murc', 16556, 1, 0, 'right', 1.08), ('murc', 16565, 1, 0, 'right', 0.91),
             ('murc', 16573, 1, 0, 'right', 0.91), ('murb', 16580, 1, 0, 'right', 1.35), ('murb', 16591, 1, 0, 'right', 1.07), ('mur', 16631, 2, 8.1, 'left', 1),
             ('mur', 16698, 5, 8.1, 'left', 1), ('bergvegg', 16740, 1, 11.5, 'left', 1), ('bergvegg', 16755, 3, 11.5, 'left', 1), ('mur', 16792, 7, 8.1, 'left', 1),
@@ -259,6 +259,34 @@ UNDER = (
     (18576, 'left'), (18585, 'left'), (18593, 'left'), (18601, 'left'), (18609, 'left'), (18617, 'left'), (18625, 'left'), (18633, 'left'), (18641, 'left'), (18649, 'left'), (18657, 'left'),
     (18666, 'left'), (18674, 'left'), (18682, 'left'), (18690, 'left'), (18698, 'left'), (18706, 'left'), (18714, 'left'), (18722, 'left'), (18730, 'left'), (18738, 'left'), (18747, 'left'),
     (18755, 'left'), (18763, 'left'), (18771, 'left'), (18779, 'left'), (18787, 'left'), (18795, 'left'), (18803, 'left'), (18811, 'left'), (18819, 'left'), (18828, 'left'), (18836, 'left'),
+)
+# … and the pale line of every leg as it is seen from the valley
+FJERN = (
+    (14830, 'right'), (14842, 'right'), (14854, 'right'), (14866, 'right'), (14878, 'right'), (14890, 'right'), (14902, 'right'), (14914, 'right'), (14926, 'right'), (14938, 'right'),
+    (14950, 'right'), (14962, 'right'), (14974, 'right'), (14998, 'left'), (15010, 'left'), (15022, 'left'), (15034, 'left'), (15046, 'left'), (15058, 'left'), (15070, 'left'),
+    (15082, 'left'), (15094, 'left'), (15106, 'left'), (15118, 'left'), (15130, 'left'), (15142, 'left'), (15154, 'left'), (15166, 'left'), (15178, 'left'), (15190, 'left'), (15202, 'left'),
+    (15214, 'left'), (15226, 'left'), (15238, 'left'), (15250, 'left'), (15262, 'left'), (15334, 'right'), (15346, 'right'), (15358, 'right'), (15370, 'right'), (15382, 'right'),
+    (15394, 'right'), (15406, 'right'), (15418, 'right'), (15430, 'right'), (15442, 'right'), (15454, 'right'), (15466, 'right'), (15478, 'right'), (15490, 'right'), (15502, 'right'),
+    (15514, 'right'), (15526, 'right'), (15538, 'right'), (15550, 'right'), (15562, 'right'), (15574, 'right'), (15586, 'right'), (15598, 'right'), (15610, 'right'), (15622, 'right'),
+    (15634, 'right'), (15646, 'right'), (15658, 'right'), (15670, 'right'), (15682, 'right'), (15694, 'right'), (15706, 'right'), (15718, 'right'), (15730, 'right'), (15742, 'right'),
+    (15754, 'right'), (15850, 'left'), (15862, 'left'), (15874, 'left'), (15886, 'left'), (15898, 'left'), (15910, 'left'), (15946, 'left'), (15958, 'left'), (15970, 'left'),
+    (15982, 'left'), (15994, 'left'), (16114, 'right'), (16126, 'right'), (16138, 'right'), (16150, 'right'), (16162, 'right'), (16174, 'right'), (16186, 'right'), (16198, 'right'),
+    (16210, 'right'), (16222, 'right'), (16234, 'right'), (16246, 'right'), (16258, 'right'), (16270, 'right'), (16282, 'right'), (16294, 'right'), (16306, 'right'), (16462, 'right'),
+    (16474, 'right'), (16618, 'left'), (16738, 'right'), (16750, 'right'), (16762, 'right'), (16774, 'right'), (16786, 'right'), (16798, 'right'), (16810, 'right'), (16822, 'right'),
+    (16834, 'right'), (16846, 'right'), (16858, 'right'), (16870, 'right'), (16882, 'right'), (16894, 'right'), (16906, 'right'), (16930, 'right'), (16942, 'right'), (16954, 'right'),
+    (16966, 'right'), (16978, 'right'), (17098, 'left'), (17110, 'left'), (17122, 'left'), (17134, 'left'), (17146, 'left'), (17158, 'left'), (17170, 'left'), (17182, 'left'),
+    (17194, 'left'), (17206, 'left'), (17218, 'left'), (17230, 'left'), (17242, 'left'), (17254, 'left'), (17266, 'left'), (17278, 'left'), (17290, 'left'), (17302, 'left'), (17314, 'left'),
+    (17326, 'left'), (17338, 'left'), (17350, 'left'), (17362, 'left'), (17374, 'left'), (17386, 'left'), (17494, 'right'), (17506, 'right'), (17518, 'right'), (17530, 'right'),
+    (17542, 'right'), (17554, 'right'), (17566, 'right'), (17578, 'right'), (17590, 'right'), (17602, 'right'), (17614, 'right'), (17626, 'right'), (17638, 'right'), (17650, 'right'),
+    (17662, 'right'), (17674, 'right'), (17686, 'right'), (17698, 'right'), (17710, 'right'), (17722, 'right'), (17734, 'right'), (17746, 'right'), (17758, 'right'), (17770, 'right'),
+    (17782, 'right'), (17794, 'right'), (17806, 'right'), (17818, 'right'), (17830, 'right'), (17842, 'right'), (17854, 'right'), (17866, 'right'), (17878, 'right'), (17890, 'right'),
+    (17902, 'right'), (17914, 'right'), (17926, 'right'), (17938, 'right'), (17950, 'right'), (17962, 'right'), (17974, 'right'), (17986, 'right'), (17998, 'right'), (18010, 'right'),
+    (18022, 'right'), (18034, 'right'), (18046, 'right'), (18058, 'right'), (18070, 'right'), (18082, 'right'), (18094, 'right'), (18106, 'right'), (18118, 'right'), (18130, 'right'),
+    (18142, 'right'), (18226, 'left'), (18238, 'left'), (18250, 'left'), (18262, 'left'), (18274, 'left'), (18286, 'left'), (18298, 'left'), (18310, 'left'), (18322, 'left'),
+    (18334, 'left'), (18346, 'left'), (18358, 'left'), (18370, 'left'), (18382, 'left'), (18394, 'left'), (18406, 'left'), (18418, 'left'), (18430, 'left'), (18442, 'left'), (18454, 'left'),
+    (18466, 'left'), (18478, 'left'), (18490, 'left'), (18502, 'left'), (18514, 'left'), (18526, 'left'), (18538, 'left'), (18550, 'left'), (18562, 'left'), (18574, 'left'), (18586, 'left'),
+    (18598, 'left'), (18610, 'left'), (18622, 'left'), (18634, 'left'), (18646, 'left'), (18658, 'left'), (18670, 'left'), (18682, 'left'), (18694, 'left'), (18706, 'left'), (18718, 'left'),
+    (18730, 'left'), (18742, 'left'), (18754, 'left'), (18766, 'left'), (18778, 'left'), (18790, 'left'), (18802, 'left'), (18814, 'left'), (18826, 'left'), (18838, 'left'),
 )
 
 
@@ -326,9 +354,9 @@ def trollstigen():
     # the bends: dry-stone walls where the road is built up, living rock where it is cut in, blocks at rest between (read off the ground as it is drawn: on the bank's own side)
     for a, m, n, st, sd, k in MURAR: P += [put(f'no_{a}', round(m + (st / 2 if st else 4 * k) + i * st, 1), sd, {'mur': 8.0, 'murb': 5.25, 'murc': 5.25, 'bergvegg': 9.2, 'ur': 10.4}[a], roadYM=-.62, lean=a != 'ur', clearM=3, **({'scale': .72} if a == 'bergvegg' and i % 2 else {'scale': k} if k != 1 else {}), **({'overRoad': True} if a in ('murb', 'murc') else {})) for i in every(n)]
     P += [put('no_ur', m - 3, sd, 11.2, rot=R.randint(-15, 15), roadYM=-.7, scale=.72, clearM=3) for (a0, m0, n0, *_), (a, m, n, st, sd, k) in zip(MURAR, MURAR[1:]) if a == 'mur' and n > 3 and a0 != 'mur' and not any(abs(m - h) < 24 for h, _ in HAIR)]   # (where a wall begins: the blocks it was built from)
-    P += [put('no_murb', m, 'right', 5.5, roadYM=-.62, lean=True, clearM=3, scale=k, overRoad=True) for m, k in ((15951.5, 1.22), (16521.5, 1.02))] + [put('no_murb', 16509, 'right', 8.3, facing='along', rot=180, roadYM=-.62, clearM=3, scale=.72)] + [put('no_ur', 16502, 'right', 9.4, roadYM=-.7, scale=.8, clearM=3)]   # (two short pieces where the road bends against the wall)
+    P += [put('no_murb', m, 'right', 5.5, roadYM=-.62, lean=True, clearM=3, scale=k, overRoad=True) for m, k in ((15951.5, 1.22), (16521.5, 1.02))] + [put('no_murb', 16509, 'right', 8.3, facing='along', rot=180, roadYM=-.62, clearM=3, scale=.72)] + [put('no_ur', 16501, 'right', 10.5, rot=20, roadYM=-.7, scale=.8, clearM=3)]   # (two short pieces where the road bends against the wall)
     # … and below the road, on the drop's side: the pale terraces that carry each leg, seen zigzagging up the headwall from the valley
-    P += [put('no_mur', m, sd, 15.2, rot=180, roadYM=-4.3, lean=True, clearM=3) for m, sd in UNDER]
+    P += [put('no_mur', m, sd, 15.2, rot=180, roadYM=-4.3, lean=True, clearM=3) for m, sd in UNDER] + [put('no_murlinje', m, sd, 11, rot=180, roadYM=0, lean=True) for m, sd in FJERN]
     # Stigfossen's bridge in natural stone; the platforms over the drop, the great one far out on the edge, where the bends below look up to it
     P += [put('no_stigbru', FOSS, 'right', 0, facing='along', rot=90, roadYM=0, lean=True, overRoad=True), put('no_plattform', 18640, 'left', 17, rot=180, roadYM=-.5, clearM=6), put('no_plattform', 18935, 'left', 18, rot=170, roadYM=-.6, clearM=6)]
     a, b = PK(18961, -171); P += [pinned('no_plattform', a, b, 22, y=5, scale=1.2, clearM=8)]

@@ -12,7 +12,7 @@ by tools/norway_scenes.py ("kits", "place"). Origin: the foot's centre on the gr
                the building textures off it), no_sjohus (a quay warehouse), no_naustrad (three boathouses), no_robat, no_kolonne, no_kapitel (the marble column
                at Vevang), no_eldhus, no_svevesti (Eldhusoya's service house and floating path), no_fiskebru, no_fiskebrub (the anglers' walk), no_haholmen
   Trollstigen  no_troll (the troll), no_senter (the visitor centre in its water), no_plattform (the viewing platform), no_varde (cairns), no_skilt (the
-               troll warning sign), no_tog (a train at the station), no_mur, no_murb, no_murc (dry-stone walls 3, 6 and 12 m), no_bergvegg (living rock), no_ur, no_urb
+               troll warning sign), no_tog (a train at the station), no_mur, no_murb, no_murc (dry-stone walls 3, 6 and 12 m), no_murlinje (the same from afar), no_bergvegg (living rock), no_ur, no_urb
                (fallen blocks), no_bispen, no_kongen, no_trolltind (the summits), no_stigbru (the arch at Stigfossen), no_tunet, no_hytterad, no_telt (the camping),
                no_tindesenter, no_stasjon (Andalsnes); no_tind (a crag: Dalsnibba)
   Geiranger    no_cruise (a cruise ship), no_ferje (a car ferry), no_hotell (the old hotel), no_atte (an eight-sided white church), no_bom (the toll gate),
@@ -318,6 +318,14 @@ def hump(M, cx, cy, rx, ry, h, n, rings, sd, yaw=0, base=-1.2, turf=0, tide=None
         while X < na or Y < nb:
             if Y >= nb or X < na and at(A, X + 1, na) <= at(B, y0 + Y + 1, nb) - (math.tau if B[y0][0] - A[0][0] > math.pi else 0): tri(A[X % na], A[(X + 1) % na], B[(y0 + Y) % nb], i); X += 1
             else: tri(A[X % na], B[(y0 + Y + 1) % nb], B[(y0 + Y) % nb], i); Y += 1
+def murlinje(lod):
+    """The terraces as the valley sees them: 12 m of pale wall, drawn only from far off (surfaces() files it as the third level); near by there is one buried triangle."""
+    M = K.Mesh(f'murlinje-{lod}')
+    if lod < 2: M.face([(-.1, 0, -6), (.1, 0, -6), (0, 0, -5.9)], GNE); return M
+    for a, b, c in ((-6.2, 0, '#d9d5c6'), (0, 6.2, '#cfcbbd')): q = [(a, 0, -4.6), (b, 0, -4.6), (b, -.5, 1.0), (a, -.5, 1.0)]; M.face(q, c); M.face(q[::-1], c)
+    return M
+
+
 def noise(sd):
     R = random.Random(sd); T = [[R.random() for _ in range(64)] for _ in range(64)]
     def n(u, v): i, j = math.floor(u), math.floor(v); a, b = u - i, v - j; a, b = a * a * (3 - 2 * a), b * b * (3 - 2 * b); t = lambda p, q: T[p % 64][q % 64]; return (t(i, j) * (1 - a) + t(i + 1, j) * a) * (1 - b) + (t(i, j + 1) * (1 - a) + t(i + 1, j + 1) * a) * b
@@ -927,14 +935,14 @@ def baal(lod):
 ALL = [bil, bilb, bobil, flagg, postkasse, benk, vaffel, hus, husb, husc, naust, sau]
 KITS = {'atlanter': [f for f in ALL if f not in (hus, husb, husc, naust, bilb)] + [stabbur, fyr, brenning, skoyte, laan, laanb, fjos, hustadkyrkje, steingard, baller, traktor, svarock, skjerrock, skjerrockb,
                      sjohus, naustrad, robat, kolonne, kapitel, eldhus, svevesti, fiskebru, fiskebrub, haholmen],
-        'troll': [f for f in ALL if f not in (hus, husb, husc, naust)] + [stabbur, skigard, troll, senter, plattform, varde, skilt, tog, laan, fjos, steingard, baller, mur, murb, murc, bergvegg, ur, urb, bispen, kongen, trolltind, stigbru, tunet, hytterad, telt, tindesenter, stasjon],
+        'troll': [f for f in ALL if f not in (hus, husb, husc, naust)] + [stabbur, skigard, troll, senter, plattform, varde, skilt, tog, laan, fjos, steingard, baller, mur, murb, murc, murlinje, bergvegg, ur, urb, bispen, kongen, trolltind, stigbru, tunet, hytterad, telt, tindesenter, stasjon],
         'geiranger': ALL + [stabbur, skigard, cruise, ferje, hotell, atte, bom, skywalk, hytte, varde, snokant, tind, skoyteb],
         'lofoten': ALL + [kyrkje, rorbu, rorbub, rorburad, hjell, sjark, sjarkb, brygge, snomann, spark, lykt, baal, skoyte, holmeb]}
 
 
 
 WOODEN = ('laan', 'laanb', 'fjos', 'hustadkyrkje', 'sjohus', 'naustrad', 'eldhus', 'haholmen', 'stasjon', 'tunet', 'hytterad')
-BARE = ('mur', 'murb', 'murc', 'bergvegg', 'bergveggb', 'ur', 'urb', 'bispen', 'kongen', 'trolltind', 'stigbru', 'senter', 'plattform', 'troll', 'telt', 'tindesenter', 'varde', 'skilt', 'tog', 'skigard', 'svarock', 'skjerrock', 'skjerrockb', 'kolonne', 'kapitel', 'brenning', 'robat', 'baller', 'traktor', 'skoyte', 'skoyteb', 'svevesti', 'fiskebru', 'fiskebrub', 'steingard', 'gravlund')   # rock, marble, paint, steel: no building texture
+BARE = ('mur', 'murlinje', 'murb', 'murc', 'bergvegg', 'bergveggb', 'ur', 'urb', 'bispen', 'kongen', 'trolltind', 'stigbru', 'senter', 'plattform', 'troll', 'telt', 'tindesenter', 'varde', 'skilt', 'tog', 'skigard', 'svarock', 'skjerrock', 'skjerrockb', 'kolonne', 'kapitel', 'brenning', 'robat', 'baller', 'traktor', 'skoyte', 'skoyteb', 'svevesti', 'fiskebru', 'fiskebrub', 'steingard', 'gravlund')   # rock, marble, paint, steel: no building texture
 
 # (the Atlantic Road's kinds in two levels, not three: every level of every kind is a draw call wherever on the route one is in view; from 180 m out
 #  the coarsest stands, and what is only ever seen close has one)
@@ -947,6 +955,7 @@ def surfaces(path):
     stained plaster. Here roofs are slate or tile, the stone feet rough stone, the boards plain paint. One byte a corner, `osTrim`: cell | stain << 4."""
     import base64, json, struct
     f = os.path.join(K.ROOT, path); d = json.load(open(f)); sc = d['positionScale']
+    if 'no_murlinje-lod1' in d['assets']: d['assets']['no_murlinje-lod2'] = d['assets'].pop('no_murlinje-lod1')
     for nm, a in d['assets'].items():
         w = nm.removeprefix('no_').split('-')[0]
         if nm.endswith('-glow') or w not in WOODEN + BARE: continue
