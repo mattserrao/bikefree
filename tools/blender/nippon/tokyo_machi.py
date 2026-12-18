@@ -354,8 +354,13 @@ def sakura(lod, name='sakura', seed=4, H=6.6, W=4.6):
     for k in range(m):
         a = (k + R.uniform(-.2, .2)) / m * math.tau; e = (math.cos(a) * W * .62, math.sin(a) * W * .62, H * R.uniform(.5, .66)); q = (e[0] * .45 + .1, e[1] * .45, H * .42); lod == 0 and bar(M, (.15, .1, 1.4), q, .17, T, 5); lod == 0 and bar(M, q, e, .1, T, 4); B.append((e[0], e[1], e[2], W * .42, H * .15))
         if lod == 0: B.append((math.cos(a + .55) * W * .86, math.sin(a + .55) * W * .86, H * R.uniform(.38, .5), W * .27, H * .1)); B.append((e[0] * .6, e[1] * .6, H * R.uniform(.7, .78), W * .36, H * .13))
-    B.append((0, 0, H * .84, W * .46, H * .15)); P = ('#e9b4c4', '#f2c9d5', '#f8dbe3', '#fdecef')
-    for k, (x, y, z, a, b) in enumerate(B): tuft(M, x, y, z, a, b, 8 if lod == 0 else 6, P if k % 3 else ('#eebfcd', '#f5d2dc', '#fae3e9', '#fff3f4'), R, lod > 0)
+    P = (('#e6cfe2', '#f1d4e0', '#f9e1e7', '#fdeff1'), ('#ead6e6', '#f4dbe6', '#fbe6eb', '#fff4f5'), ('#e2c8de', '#eecddb', '#f7dce3', '#fceaed'))
+    if lod: B.append((0, 0, H * .84, W * .46, H * .15)); [tuft(M, x, y, z, a, b * 1.35, 6, P[k % 3], R, True) for k, (x, y, z, a, b) in enumerate(B)]; return M
+    # many small round clouds over a dome that comes low at its rim, uneven
+    N2 = 25; B = []
+    for k in range(N2):
+        t = (k + .5) / N2; r = W * math.sqrt(t) * R.uniform(.82, 1.08); a = k * 2.39996 + R.uniform(-.3, .3); z = H * (.93 - .5 * (r / W) ** 2 + R.uniform(-.07, .06)); B.append((math.cos(a) * r, math.sin(a) * r, z, R.uniform(1.0, 1.6), R.uniform(.75, 1.1)))
+    for k, (x, y, z, a, b) in enumerate(B): tuft(M, x, y, z, a, b, 7, P[k % 3], R)
     return M
 
 
