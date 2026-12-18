@@ -49,7 +49,8 @@ test('Marrakech: a closed lap raced twice, the walls clear of the road', () => {
 });
 
 test('the dunes stand east of the road, the Tichka tops out at 2,200 m, and both offer a later start', () => {
-  const s = read('routes/scenes/merzouga.json'), d = s.place.filter((p) => p.asset === 'ma_dune'), L = points('merzouga'), k = 95300; assert.ok(d.length > 80);
-  for (const p of d) { const r = L.map(([a, b]) => [Math.hypot((a - p.lat) * 110950, (b - p.lon) * k), b]).sort((x, y) => x[0] - y[0])[0]; assert.ok(r[0] > 330 && p.lon > r[1], `${p.lat}, ${p.lon}: ${r}`); }
+  // ([route polish, 18 Dec] the great dunes are ma_dunestar, ma_duneridge now and come to the road's side; the small crescents, ma_dunebarkhan, stand on both sides)
+  const s = read('routes/scenes/merzouga.json'), d = s.place.filter((p) => /^ma_dune(star|ridge)/.test(p.asset)), L = points('merzouga'), k = 95300; assert.ok(d.length > 80);
+  for (const p of d) { const r = L.map(([a, b]) => [Math.hypot((a - p.lat) * 110950, (b - p.lon) * k), b]).sort((x, y) => x[0] - y[0])[0]; assert.ok(r[0] > 100 && p.lon > r[1], `${p.lat}, ${p.lon}: ${r}`); }
   assert.ok(points('tichka').at(-1)[2] > 2190); assert.ok(PARK.tichka.stops.some((q) => q.name === 'Imouzzer')); assert.ok(PARK.merzouga.stops.some((q) => q.name === 'The edge of the desert' && q.atM > 21000 && q.atM < 22000));
 });
