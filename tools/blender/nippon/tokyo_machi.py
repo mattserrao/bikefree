@@ -2,14 +2,14 @@
 
 In a file of its own beside nippon.py, whose helpers it borrows, so that the row's four kits stay as they are. Front +Y; a lit part goes to `<name>-glow`.
 
-  Streets   jp_ofisu, jp_ofisub (office blocks), jp_neon, jp_neonb, jp_neonc, jp_neond (narrow blocks of bars and eating places, a stack of lit signs up the edge), jp_entou (the round glass
+  Streets   jp_ofisu, jp_ofisub (office blocks), jp_neon, jp_neonb, jp_neonc (narrow blocks of bars and eating places, a stack of lit signs up the edge), jp_entou (the round glass
             corner with its rings of light), jp_depato (a department store), jp_yoko (24 m of eating places under awnings and lanterns),
             jp_oudan (a zebra crossing under its signals: lies in the road), jp_takunori (a cab rank)
             jp_hodo, jp_hodob, jp_hodoc, jp_sakub (12 m of raised pavement: ginkgo and hedge, bicycles and machines, park side, moat side)
             jp_sakura, jp_sakurab (cherries in full flower)
   Railway   jp_koka (24 m of red-brick viaduct, bars in its arches), jp_gado (the girder bridge over the street), jp_densha (a train)
   Station   jp_hiroba (24 m of plaza lawn in granite, benches, a lamp)
-  Palace    jp_dobei (12 m of white plaster wall, tiled, on the stone), jp_hakucho (swans), jp_boto (rowing boats), jp_saku (12 m of the moat's
+  Palace    jp_ishiga (8 m of moat wall), jp_dobei (12 m of white plaster wall, tiled, on the stone), jp_hakucho (swans), jp_boto (rowing boats), jp_saku (12 m of the moat's
             railing and kerb), jp_matsu (three clipped pines on their lawn)
 
     python3 tools/blender/nippon/tokyo_machi.py
@@ -102,7 +102,6 @@ def block(name, lod, W, D, floors, wall, seed, band='#d8d2c4', side=1, roof=True
 def neon(lod): return block('neon', lod, 11, 12, 7, '#c9beac', 3, '#e4dccb')
 def neonb(lod): return block('neonb', lod, 9, 12, 9, '#6d5a52', 6, '#8d776b', side=-1)
 def neonc(lod): return block('neonc', lod, 13, 12, 6, '#dfe0dc', 8, '#f2f0ea', glassy=True, roof=False)
-def neond(lod): return block('neond', lod, 10, 12, 8, '#8fa0a6', 11, '#c8d2d4', side=-1, glassy=True)
 
 
 def ofisu(lod, name='ofisu', W=34, D=18, floors=11, stone='#cfc6b4', glassy=False, seed=2):
@@ -321,7 +320,7 @@ PAVE = ('#bfb29a', '#b5a88f', '#c8bca4', '#baad95', '#b0a38b')
 
 def walk(M, lod, y0=-2.2, y1=2.3, seed=1, x0=-6.25, x1=6.25):
     """Twelve metres of raised pavement: a granite kerb to the road (+Y), slabs in broken tones, a line of yellow tactile tiles. Its top at 0."""
-    R = random.Random(seed); bx(M, x0, x1, y0, y1, -1.9, -.01, '#8f8a80', skip=('b', 't')); bx(M, x0, x1, y1 - .28, y1 + .02, -1.0, .02, '#bdb5a6', skip=('b',)); n, m = ((10, 3), (3, 1))[lod > 0]; w, d = (x1 - x0) / n, (y1 - .28 - y0) / m
+    R = random.Random(seed); bx(M, x0, x1, y0, y1, -1.9, -.01, '#8f8a80', skip=('b', 't')); bx(M, x0, x1, y1 - .28, y1 + .02, -1.0, .02, '#b4b4b1', skip=('b',)); n, m = ((10, 3), (3, 1))[lod > 0]; w, d = (x1 - x0) / n, (y1 - .28 - y0) / m
     for i in range(n):
         for j in range(m): a, b, c, e = x0 + i * w, x0 + (i + 1) * w, y0 + j * d, y0 + (j + 1) * d; M.face([(a, c, 0), (b, c, 0), (b, e, 0), (a, e, 0)], R.choice(PAVE))
     if lod == 0: M.face([(x0, .28, .008), (x1, .28, .008), (x1, .58, .008), (x0, .58, .008)], '#cfae4a')
@@ -405,6 +404,25 @@ def hodoc(lod):
     M = K.Mesh(f'hodoc-{lod}'); walk(M, lod, seed=8); hedge(M, -5.9, 5.9, -2.15, -1.35, lod, 1.0, 6); guard(M, -5.8, -2.0, 1.45, lod); hedge(M, -1.4, 5.8, .8, 1.45, lod, .6, 9, True); return M
 
 
+def hodoe(lod):
+    """Where a pavement ends: it runs out in a long flat ramp toward +x, kerbs either side."""
+    M = K.Mesh(f'hodoe-{lod}'); R = random.Random(2); n = 4; q = lambda x: -.02 - .86 * x / 5.
+    for k in range(n):
+        a, b = 5. * k / n, 5. * (k + 1) / n; M.face([(a, -2.25, q(a)), (b, -2.25, q(b)), (b, 2.25, q(b)), (a, 2.25, q(a))], R.choice(PAVE))
+        for s in (-1, 1): f = [(a, s * 2.3, q(a) + .03), (b, s * 2.3, q(b) + .03), (b, s * 2.3, -1.6), (a, s * 2.3, -1.6)]; M.face(f[::-1] if s < 0 else f, '#a2a29f'); M.face([(a, s * 2.3 - .14, q(a) + .03), (b, s * 2.3 - .14, q(b) + .03), (b, s * 2.3 + .02, q(b) + .03), (a, s * 2.3 + .02, q(a) + .03)], '#b4b4b1')
+    return M
+
+
+def ishiga(lod):
+    """Eight metres of the palace's moat wall, its foot well under the water: fitted blocks leaning back, grass on the top. Face +Y, the top at 9.5."""
+    M = K.Mesh(f'ishiga-{lod}'); R = random.Random(9); H, Z = 9.5, -4.5; y = lambda z: (H - z) * .26; C = ('#9a968c', '#aaa69b', '#85817a', '#b5b0a3', '#918b80', '#a29c90'); rows = 9 if lod == 0 else 4
+    for k in range(rows):
+        z0, z1 = H * k / rows, H * (k + 1) / rows; x = -4.05
+        while x < 4.04:
+            w = min(4.05 - x, R.uniform(.9, 2.0) if lod == 0 else 4.05); d = R.uniform(-.07, .07) if lod == 0 else 0; zz = Z if k == 0 else z0; M.quad((x + w, y(zz) + d, zz), (x, y(zz) + d, zz), (x, y(z1) + d, z1), (x + w, y(z1) + d, z1), R.choice(C)); x += w
+    M.quad((-4.05, .1, H), (-4.05, -7, H), (4.05, -7, H), (4.05, .1, H), '#7f9350'); return M
+
+
 def sakub(lod):
     """The moat's pavement: slabs to the edge, the stone posts and iron rails at its back."""
     M = K.Mesh(f'sakub-{lod}'); walk(M, lod, seed=11); bx(M, -6, 6, -2.5, -2.1, -1.9, .22, '#c2bbab', skip=('b',)); n = 5 if lod == 0 else 2
@@ -430,21 +448,21 @@ def matsu(lod):
     return M
 
 
-KIT = {f: 2 for f in ()} | {f: 1 for f in (neon, neonb, neonc, neond, ofisu, ofisub, yoko, oudan, koka, hodo, hodob, hodoc, sakub, sakura, sakurab, entou, depato, takunori, gado, densha, hiroba, dobei, hakucho, boto, saku, matsu)}
+KIT = {f: 2 for f in ()} | {f: 1 for f in (neon, neonb, neonc, ofisu, ofisub, yoko, oudan, koka, hodo, hodob, hodoc, hodoe, ishiga, sakub, sakura, sakurab, entou, depato, takunori, gado, densha, hiroba, dobei, hakucho, boto, saku, matsu)}
 
 
 def main():
     assets = {}
     for f, kind in KIT.items():
         lods = []
-        for l in (0, 1, 2) if kind == 2 else (0,) if f in (oudan, dobei) else (0, 2):
+        for l in (0, 1, 2) if kind == 2 else (0,) if f in (oudan, dobei, hodoe) else (0, 2):
             N.G = K.Mesh('g'); lods.append([f(l).obj()])
             if l == 0: g = N.G
         N.G = None; assets[f'jp_{f.__name__}'] = tuple(lods)
         if getattr(g, 'F', None) or getattr(g, 'faces', None) or getattr(g, 'f', None): assets[f'jp_{f.__name__}-glow'] = ([g.obj()],)
     K.export_lods('models/nippon/machi.json', assets, scale=50, note='The Japan row (Tokyo\u2019s streets and moat side) \u2014 tools/blender/nippon/tokyo_machi.py')
     import json      # the pavements stay in their own colours: the trim sheet's stone put rust on their kerbs
-    f = os.path.join(K.ROOT, 'models/nippon/machi.json'); d = json.load(open(f)); [a.pop('osTrim', None) for n, a in d['assets'].items() if n.split('-')[0] in ('jp_hodo', 'jp_hodob', 'jp_hodoc', 'jp_sakub', 'jp_saku', 'jp_hiroba', 'jp_sakura', 'jp_sakurab')]; json.dump(d, open(f, 'w'), separators=(',', ':'))
+    f = os.path.join(K.ROOT, 'models/nippon/machi.json'); d = json.load(open(f)); [a.pop('osTrim', None) for n, a in d['assets'].items() if n.split('-')[0] in ('jp_hodo', 'jp_hodob', 'jp_hodoc', 'jp_hodoe', 'jp_sakub', 'jp_saku', 'jp_hiroba', 'jp_sakura', 'jp_sakurab')]; json.dump(d, open(f, 'w'), separators=(',', ':'))
 
 
 if __name__ == '__main__': main()
