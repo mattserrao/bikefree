@@ -6,8 +6,11 @@ by tools/norway_scenes.py ("kits", "place"). Origin: the foot's centre on the gr
 
   Everywhere   no_bil, no_bilb, no_bobil (parked), no_flagg (the flag), no_postkasse (mailboxes), no_benk, no_vaffel (a waffle stall), no_hus, no_husb (wooden
                houses), no_stabbur (a storehouse on pillars), no_naust (a boathouse), no_skigard (6 m of slanting rail fence), no_sau (sheep), no_kyrkje
-  Atlantic     no_fyr (a red-and-white lighthouse), no_holme, no_holmeb (skerries in their surf), no_brenning (a breaking wave), no_skoyte (a fishing boat
-               rolling in the swell), no_gangbru (the viewing walk over the rocks), no_fiskehjell
+  Atlantic     no_fyr (a red-and-white lighthouse), no_brenning (a breaking wave), no_skoyte (a fishing boat rolling in the swell);
+   (18 Dec)    no_laan, no_laanb (long farmhouses), no_fjos (the barn with its ramp), no_hustadkyrkje (with its churchyard), no_steingard (6 m of field wall), no_baller
+               (silage bales), no_traktor, no_svarock (bare gneiss), no_skjerrock, no_skjerrockb (skerries in their surf; "rock" in a name keeps
+               the building textures off it), no_sjohus (a quay warehouse), no_naustrad (three boathouses), no_robat, no_kolonne, no_kapitel (the marble column
+               at Vevang), no_eldhus, no_svevesti (Eldhusoya's service house and floating path), no_fiskebru, no_fiskebrub (the anglers' walk), no_haholmen
   Trollstigen  no_troll (a stone troll), no_senter (the visitor centre in its water), no_plattform (the viewing platform), no_varde (cairns), no_skilt (the
                troll warning sign), no_tog (a train at the station), no_tind (a crag)
   Geiranger    no_cruise (a cruise ship), no_ferje (a car ferry), no_hotell (the old hotel), no_atte (an eight-sided white church), no_bom (the toll gate),
@@ -132,13 +135,13 @@ def holmeb(lod): M = holme(lod, 8, 2.4, 8); M.name = f'holmeb-{lod}'; return M
 
 
 def brenning(lod):
-    """A wave breaking on rock: a fan of white water 9 m high, spray thrown off its top."""
-    M = K.Mesh(f'brenning-{lod}'); R = random.Random(6); n = (34, 18, 8)[lod]
+    """A wave breaking on rock: a fan of spray 9 m high, flung up and over to leeward in ragged jets, drops torn off its top, white water round it."""
+    M = K.Mesh(f'brenning-{lod}'); R = random.Random(6); n = (30, 16, 8)[lod]; w = (1, 1.35, 2)[lod]
     for k in range(n):
-        a = -1.25 + 2.5 * (k + .5) / n; h = 8.5 * math.cos(a * .9) * R.uniform(.55, 1.05); x = math.sin(a) * 7 + R.uniform(-.6, .6); s = (1, 1.4, 2.2)[lod]; y = R.uniform(-1.2, 1.2)
-        dome(M, x * .6, y, -.6, [(1.2 * s, 0), (1.25 * s, h * .18), (.9 * s, h * .42), (.35 * s, h * .62), (0, h * .7)], ('#e8f1f3', '#f6fafa', '#d6e6ea')[k % 3], seg(lod, 6, 4, 3)); dome(M, x * .85, y * 1.3, h * .55, [(.55 * s, 0), (.8 * s, .5), (.4 * s, 1.2), (0, 1.5)], ('#f7fbfb', '#e8f1f3')[k % 2], seg(lod, 5, 4, 3))
-        lod < 2 and [dome(M, x + R.uniform(-1.4, 1.4), y * 2, h * R.uniform(.75, 1.2), [(.12, 0), (.2, .15), (0, .35)], '#f7fbfb', 4) for _ in range(2)]
-    surf(M, 2, 9, seg(lod, 14, 9, 6), 4, .05); return M
+        u = (k + .5) / n * 2 - 1 + R.uniform(-.06, .06); h = 9.5 * (1 - .72 * u * u) * R.uniform(.55, 1.05); y = R.uniform(-1.3, 1.3); a, m, t = (u * 4.2, y, -.5), (u * 5.6, y + .5, h * .55), (u * 7.4 + R.uniform(-.7, .7), y + 1.2 + h * .12, h); r = R.uniform(.5, .95) * w; c = ('#f7fbfb', '#e6f0f2', '#fbfdfd', '#d9e7ea')[k % 4]
+        for (p, r0), (q, r1) in (((a, r), (m, r * .62)), ((m, r * .62), (t, .02))): e = [[(p[0] + math.cos(g) * r0, p[1] + math.sin(g) * r0 * .7, p[2]), (q[0] + math.cos(g) * r1, q[1] + math.sin(g) * r1 * .7, q[2])] for g in (.4 + k, 2.5 + k, 4.6 + k)]; [M.face([e[i][0], e[(i + 1) % 3][0], e[(i + 1) % 3][1], e[i][1]], shade(c, (1, .97, .94)[i])) for i in range(3)]
+        for _ in range((3, 1, 0)[lod]): x, v, z, d = t[0] + R.uniform(-1.3, 1.3), t[1] + R.uniform(-.6, 1.8), h * R.uniform(.7, 1.15), R.uniform(.08, .2); cyl(M, x, v, z, z + d * 1.6, d, '#f7fbfb', 3, 0); cyl(M, x, v, z - d, z, .001, '#e8f1f3', 3, d)
+    surf(M, 2, 9, seg(lod, 16, 10, 6), 4, .05); return M
 
 
 def skoyte(lod, hullc='#2f5f7a'):
@@ -155,6 +158,276 @@ def gangbru(lod):
         for s in (-1, 1): bar(M, (x0, y0 + s, z0 + 1.1), (x1, y1 + s, z1 + 1.1), .04, IRON, 4); lod < 2 and [bar(M, (x0, y0 + s, z0 + h), (x1, y1 + s, z1 + h), .015, IRON, 3) for h in (.35, .7)]; bar(M, (x0, y0 + s, z0), (x0, y0 + s, z0 + 1.1), .03, IRON, 4)
         k % 2 == 0 and [bar(M, (x0, y0 + s * .8, z0), (x0, y0 + s * .8, -1.2), .05, '#8a5a3c', 4) for s in (-1, 1)]
     return M
+
+
+# ---------------------------------------------------------------- the Atlantic Road, deep polish [18 Dec 2026]: the coast's own farms and quays, bare gneiss, and what stands along the road's islands
+PANE, PANE_L, GARD, BLEKT = '#33434e', '#8ea4ae', '#e9e4d6', '#8f8676'   # window glass below and above, a curtain, silvered timber
+
+
+def shade(c, k): r = [int(c[i:i + 2], 16) for i in (1, 3, 5)]; return '#' + ''.join(f'{max(0, min(255, round(v * k))):02x}' for v in r)
+
+
+def clad(M, x0, x1, y0, y1, z0, z1, col, lod, step=.42):
+    """Walls in lying boards: strips, each a little lighter or darker than the last, with a shadow under every lap."""
+    n = max(1, round((z1 - z0) / step)) if lod < 1 else 1
+    for k in range(n): a, b = z0 + (z1 - z0) * k / n, z0 + (z1 - z0) * (k + 1) / n; o = .02 * (k % 2); bx(M, x0 - o, x1 + o, y0 - o, y1 + o, a, b, shade(col, (1, .955, 1.02, .97)[k % 4]), skip=('t', 'b'))
+
+
+NIGHT = False   # (lit windows are a draw call of their own for every kind of house: only for a route that is ridden at dusk)
+
+
+def rute(M, x, Y, z, w, h, lod, s=1, axis='x', frame=HVT, lit=False, bars=2):
+    """A window set proud of its wall (axis x: on the wall y = Y; axis y: on the wall x = Y): frame, dark glass that holds the sky in its upper half, curtains, bars."""
+    def b(u0, u1, d0, d1, z0, z1, c): d = sorted((Y + s * d0, Y + s * d1)); bx(M, *((u0, u1, *d) if axis == 'x' else (*d, u0, u1)), z0, z1, c, skip=('b',))
+    b(x - w / 2 - .13, x + w / 2 + .13, 0, .05, z - .13, z + h + .13, frame)
+    if lit and G is not None and NIGHT: g = G; d = sorted((Y + s * .05, Y + s * .07)); bx(g, *((x - w / 2, x + w / 2, *d) if axis == 'x' else (*d, x - w / 2, x + w / 2)), z, z + h, LYS)
+    else: b(x - w / 2, x + w / 2, .05, .07, z, z + h, PANE)
+    if lod < 2: b(x - w / 2 + .06, x + w / 2 - .06, .07, .075, z + h * .55, z + h * .97, PANE_L)
+    if lod < 1:
+        for k in (-1, 1): b(x + k * w * .4 - w * .09, x + k * w * .4 + w * .09, .075, .08, z + .05, z + h - .05, GARD)
+        b(x - w / 2, x + w / 2, .08, .11, z + h * .5 - .03, z + h * .5 + .03, frame); [b(x - w / 2 + w * k / bars - .03, x - w / 2 + w * k / bars + .03, .08, .11, z, z + h, frame) for k in range(1, bars)]; b(x - w / 2 - .2, x + w / 2 + .2, 0, .14, z - .2, z - .12, frame)
+
+
+def pipe(M, x, y, z0, z1, w=.75, col='#9a5a48'): bx(M, x - w / 2, x + w / 2, y - w / 2, y + w / 2, z0, z1, col); bx(M, x - w / 2 - .08, x + w / 2 + .08, y - w / 2 - .08, y + w / 2 + .08, z1 - .25, z1, shade(col, .8)); bx(M, x - .2, x + .2, y - .2, y + .2, z1, z1 + .3, '#7a4636')
+
+
+def laan(lod, wall=HVT, roof='#4c5254', trim=HVT, dr='#3f5f52', L=16.5):
+    """A Nordmøre farmhouse (a 'lån'): long and narrow, two low floors under a steep slate roof, a row of windows, a gabled porch, two chimneys, a stone foot."""
+    M = K.Mesh(f'laan-{lod}'); X, Y, H = L / 2, 3.2, 4.9; bx(M, -X - .1, X + .1, -Y - .1, Y + .1, -1.6, .55, GNE); clad(M, -X, X, -Y, Y, .55, H, wall, lod); gable(M, -X, X, -Y, Y, H, 3.3, .45, roof, wall, 'x'); n = 6; xs = [-X + L * (k + .5) / n for k in range(n)]
+    for i, x in enumerate(xs):
+        for s in (1, -1):
+            if not (s == 1 and i in (2, 3)): rute(M, x, s * Y, 1.35, 1.05, 1.35, lod if s > 0 else lod + 1, s, frame=trim, lit=(i * 3 + s) % 7 == 2)
+            lod < 2 and rute(M, x, s * Y, 3.45, .95, 1.0, lod if s > 0 else lod + 1, s, frame=trim, lit=False)
+    for s in (1, -1):
+        rute(M, 0, s * X, 5.4, .9, 1.15, lod, s, 'y', trim); lod < 2 and [rute(M, y, s * X, z, .95, 1.2, lod, s, 'y', trim) for y in (-1.6, 1.6) for z in (1.4, 3.4)]
+        for q in (1, -1): bx(M, s * X - .1, s * X + .1, q * Y - .1, q * Y + .1, .5, H, trim)
+    for s in (1, -1): bar(M, (s * (X + .47), -Y - .4, H - .35), (s * (X + .47), 0, H + 3.4), .1, trim, 4); bar(M, (s * (X + .47), Y + .4, H - .35), (s * (X + .47), 0, H + 3.4), .1, trim, 4)
+    bx(M, -1.7, 1.7, Y, Y + 2.2, -1.2, .5, GNE); clad(M, -1.5, 1.5, Y, Y + 1.9, .5, 3.1, wall, lod); gable(M, -1.5, 1.5, Y - .6, Y + 1.9, 3.1, 1.2, .3, roof, wall, 'y'); bx(M, -.55, .55, Y + 1.9, Y + 1.97, .55, 2.65, trim); bx(M, -.43, .43, Y + 1.97, Y + 2.0, .55, 2.5, dr); [rute(M, s * 1.05, Y + 1.9, 1.5, .45, .9, lod, 1, frame=trim, bars=1) for s in (1, -1)]
+    for k in range(3): bx(M, -1.0, 1.0, Y + 2.2, Y + 2.2 + .35 * (3 - k), -1, .17 * k + .05, GNE_L)
+    pipe(M, -L * .2, 0, H + 2.6, H + 4.4); pipe(M, L * .24, 0, H + 2.6, H + 4.4); return M
+def laanb(lod): M = laan(lod, '#d8b04e', '#8a4a3a', HVT, '#6a3a2c', 13.5); M.name = f'laanb-{lod}'; return M
+
+
+def fjos(lod):
+    """The barn: red boards on a whitewashed byre wall, a long slate roof with two vents, the stone ramp up to its great doors, hay showing, a silo at the end."""
+    M = K.Mesh(f'fjos-{lod}'); X, Y, H = 11, 5, 6.2; bx(M, -X, X, -Y, Y, -1.8, 2.4, '#e4e0d4'); clad(M, -X - .08, X + .08, -Y - .08, Y + .08, 2.4, H, ROD, lod, .5); gable(M, -X, X, -Y, Y, H, 4.4, .5, '#5b6266', ROD, 'x')
+    for s in (1, -1): [rute(M, x, s * Y, .95, 1.1, .8, lod, s, bars=3) for x in ((-9, -6.6, -4.2, 4.4, 6.8, 9.2) if s == 1 else (-8, -4, 0, 4, 8))]; [bx(M, s * X - .14, s * X + .14, q * Y - .14, q * Y + .14, 2.4, H, HVT) for q in (1, -1)]; rute(M, 0, s * (X + .08), 7.4, 1.2, 1.2, lod, s, 'y')
+    P = [(-2.6, 13, -1.2), (2.6, 13, -1.2), (2.6, 5, 2.5), (-2.6, 5, 2.5)]; M.face(P, '#8a8d6a')
+    for s in (1, -1): q = [(s * 2.6, 13, -1.2), (s * 2.6, 13, -1.6), (s * 2.6, 5, -1.6), (s * 2.6, 5, 2.5)]; M.face(q if s < 0 else q[::-1], GNE); lod < 2 and [bx(M, s * 2.6 - .3, s * 2.6 + .3, 5.4 + 1.5 * k, 6.5 + 1.5 * k, 1.0 - .68 * k, 2.75 - .68 * k, (GNE_L, GNE)[k % 2]) for k in range(5)]
+    bx(M, -2.3, 2.3, Y + .05, Y + .14, 2.5, 5.9, HVT); bx(M, -2.1, 2.1, Y + .14, Y + .17, 2.5, 5.7, '#2c2420'); bx(M, -1.9, 1.2, Y + .17, Y + .4, 2.5, 4.1, '#c2a85a'); bx(M, -4.3, -2.2, Y + .16, Y + .24, 2.5, 5.75, ROD_D); lod < 2 and [bar(M, (-4.2, Y + .28, a), (-2.3, Y + .28, b), .07, HVT, 4) for a, b in ((2.6, 5.6), (5.6, 2.6))]
+    for x in (-5, 5): bx(M, x - .7, x + .7, -.7, .7, H + 3.8, H + 5.2, ROD); gable(M, x - .7, x + .7, -.7, .7, H + 5.2, .6, .2, '#5b6266', ROD, 'x')
+    n = seg(lod, 12, 8, 6); cyl(M, X + 2.4, -2, -1.5, 9.4, 1.9, '#b9bdb6', n); dome(M, X + 2.4, -2, 9.4, [(1.95, 0), (1.4, .7), (0, 1.1)], '#7f8a8c', n); lod < 2 and [ring(M, 1.88, 1.96, z, z + .12, n, '#8d9391', cx=X + 2.4, cy=-2) for z in (1, 3, 5, 7)]; return M
+
+
+def hustadkyrkje(lod):
+    """Hustad church (1874): a white timber long church, tall paired windows, the tower at its west end with a louvred belfry, four little gables and a thin copper-green spire."""
+    M = K.Mesh(f'hustadkyrkje-{lod}'); gr = '#6f9486'; bx(M, -5, 5, -15, 5, -1.8, .7, GNE); clad(M, -4.8, 4.8, -14.8, 5, .7, 6.4, HVT, lod, .45); gable(M, -4.8, 4.8, -14.8, 5, 6.4, 5.2, .5, '#565c60', HVT, 'y'); bx(M, -3.2, 3.2, -18.8, -14.8, -1.8, .7, GNE); clad(M, -3, 3, -18.6, -14.8, .7, 5.2, HVT, lod, .45); gable(M, -3, 3, -18.6, -14.6, 5.2, 3.4, .4, '#565c60', HVT, 'y')
+    def lancet(x, Yy, z, w, h, s, axis):
+        rute(M, x, Yy, z, w, h, lod, s, axis, HVT_D, bars=2); d = sorted((Yy, Yy + s * .05)); T = [(x - w / 2 - .13, z + h + .13), (x + w / 2 + .13, z + h + .13), (x, z + h + .95)]; q = [((a, Yy + s * .05, b) if axis == 'x' else (Yy + s * .05, a, b)) for a, b in T]; flip = (axis == 'x') == (s > 0); M.face(q[::-1] if flip else q, HVT_D)
+        T = [(x - w / 2, z + h + .13), (x + w / 2, z + h + .13), (x, z + h + .75)]; q = [((a, Yy + s * .07, b) if axis == 'x' else (Yy + s * .07, a, b)) for a, b in T]; M.face(q[::-1] if flip else q, PANE)
+    for s in (1, -1): [lancet(y, s * 4.82, 2.0, 1.15, 2.5, s, 'y') for y in (-12.6, -9.2, -5.8, -2.4, 1.0)]; [bx(M, s * 4.8 - .13, s * 4.8 + .13, y - .13, y + .13, .7, 6.4, HVT_D) for y in (-14.8, 5)]
+    bx(M, -2.7, 2.7, 5, 10.2, -1.8, .7, GNE); clad(M, -2.5, 2.5, 5, 10, .7, 12.6, HVT, lod, .45); bx(M, -2.75, 2.75, 4.75, 10.25, 8.8, 9.05, HVT_D); bx(M, -2.75, 2.75, 4.75, 10.25, 12.6, 12.9, HVT_D)
+    for s in (1, -1): [bx(M, s * 2.5 - .13, s * 2.5 + .13, y - .13, y + .13, .7, 12.6, HVT_D) for y in (5.1, 10)]
+    for k in range(5 if lod < 2 else 0): bx(M, -.8, .8, 10, 10.1, 9.7 + .46 * k, 9.98 + .46 * k, BLEKT); [bx(M, *sorted((s * 2.5, s * 2.62)), 6.7, 8.3, 9.7 + .46 * k, 9.98 + .46 * k, BLEKT) for s in (1, -1)]
+    lancet(0, 10.02, 5.2, 1.0, 1.9, 1, 'x'); bx(M, -1.35, 1.35, 10, 10.12, .6, 3.9, HVT_D); bx(M, -1.1, 1.1, 10.12, 10.17, .7, 3.6, '#4d6a5e'); bx(M, -.03, .03, 10.17, 10.2, .7, 3.6, DARK); bx(M, -1.9, 1.9, 10, 12.2, -1.8, .6, GNE_L); bx(M, -1.6, 1.6, 12.2, 12.7, -1.8, .3, GNE_L)
+    for a in range(4): c, d = math.cos(a * math.pi / 2), math.sin(a * math.pi / 2); f = lambda u, v, z: (u * c - v * d, 7.5 + u * d + v * c, z); M.face([f(-2.1, -2.62, 12.9), f(2.1, -2.62, 12.9), f(0, -2.62, 15.2)], HVT); [M.face(q, gr) for q in ([f(2.3, -2.75, 12.85), f(0, -.3, 15.5), f(0, -2.75, 15.5)], [f(-2.3, -2.75, 12.85), f(0, -2.75, 15.5), f(0, -.3, 15.5)])]
+    P = [(math.cos(math.pi / 4 + k * math.pi / 2) * 2.9, 7.5 + math.sin(math.pi / 4 + k * math.pi / 2) * 2.9, 13.1) for k in range(4)]; R = [(math.cos(k * math.pi / 4) * 1.35, 7.5 + math.sin(k * math.pi / 4) * 1.35, 16.2) for k in range(8)]
+    for k in range(4): a = 2 * k + 1; M.face([P[k], R[(a + 1) % 8], R[a]], gr); M.face([P[k], R[a], R[(a - 1) % 8]], shade(gr, .92)); M.face([P[k], P[(k + 1) % 4], R[(a + 1) % 8]], shade(gr, 1.06))
+    for k in range(8): M.face([R[k], R[(k + 1) % 8], (0, 7.5, 24.5)], shade(gr, (1, .9)[k % 2]))
+    dome(M, 0, 7.5, 24.2, [(.12, 0), (.24, .2), (0, .5)], '#d9b24a', 6); bar(M, (0, 7.5, 24.5), (0, 7.5, 26.3), .06, '#d9b24a', 4); bar(M, (-.5, 7.5, 25.6), (.5, 7.5, 25.6), .06, '#d9b24a', 4); Y = gravlund(lod)
+    for dx, dy in ((-9.5, 8), (9.5, 8), (10, -3)): [M.face([(Y.v[i][0] + dx, Y.v[i][1] + dy, Y.v[i][2]) for i in f], c) for f, c in zip(Y.f, Y.c)]
+    return M
+
+
+def gravlund(lod):
+    """A corner of the churchyard: three rows of old headstones, one iron cross, flowers."""
+    M = K.Mesh(f'gravlund-{lod}'); R = random.Random(5); lod = max(1, lod)
+    for k in range(15):
+        x, y = (k % 5) * 2.1 - 4.2 + R.uniform(-.25, .25), (k // 5) * 2.6 - 2.6; w, h, c = R.uniform(.32, .45), R.uniform(.7, 1.25), (GNE, GNE_D, GNE_L, '#55595c')[R.randrange(4)]
+        if k == 7: bx(M, x - .05, x + .05, y - .05, y + .05, -.6, 1.6, DARK); bx(M, x - .45, x + .45, y - .05, y + .05, 1.05, 1.15, DARK); continue
+        bx(M, x - w, x + w, y - .1, y + .1, -.6, h, c); M.face([(x - w, y + .1, h), (x + w, y + .1, h), (x, y + .1, h + .28)][::-1], c); M.face([(x - w, y - .1, h), (x + w, y - .1, h), (x, y - .1, h + .28)], c); M.face([(x + w, y - .1, h), (x + w, y + .1, h), (x, y + .1, h + .28), (x, y - .1, h + .28)], GNE_L); M.face([(x - w, y + .1, h), (x - w, y - .1, h), (x, y - .1, h + .28), (x, y + .1, h + .28)], GNE_L)
+        lod < 2 and [dome(M, x + o, y + .42, -.05, [(.2, 0), (0, .35)], c, 4) for o, c in ((-.2, ('#c8406a', '#e8c23a', '#f2efe6')[k % 3]), (.18, '#5f8a42'))]
+    return M
+
+
+def steingard(lod, n=6.4):
+    """6 m of dry-stone field wall, grey and lichened, uneven along its top."""
+    M = K.Mesh(f'steingard-{lod}'); R = random.Random(17); x = -3.2
+    if lod == 2: bx(M, -3.2, 3.2, -.4, .4, -.5, .95, GNE); return M
+    for r, (z0, z1, t) in enumerate(((-.5, .42, .52), (.36, .78, .42), (.72, 1.08, .33))[:3 if lod < 1 else 2]):
+        x = -3.2 - R.uniform(0, .3)
+        while x < 3.1:
+            w = R.uniform(.55, 1.05) * (1 if lod < 1 else 1.6); j = [R.uniform(-.07, .07) for _ in range(8)]; a, b = x + .02, min(3.3, x + w); c = (GNE, GNE_L, '#94958c', GNE_D, '#a8a48e')[R.randrange(5)]; zt = z1 + (.18 if lod else 0)
+            B = [(a, -t + j[0], z0), (b, -t + j[1], z0), (b, t + j[2], z0), (a, t + j[3], z0)]; T = [(a + .09, -t + .1 + j[3], zt + j[4]), (b - .09, -t + .1 + j[2], zt + j[5]), (b - .09, t - .1 + j[1], zt + j[6]), (a + .09, t - .1 + j[0], zt + j[7])]
+            for k in range(4): M.face([B[k], B[(k + 1) % 4], T[(k + 1) % 4], T[k]], shade(c, (.94, 1, 1.05, .9)[k]))
+            M.face(T, ('#b3b09a', '#a9ab9c', '#b9a95e')[R.randrange(3)] if r else c); x += w
+    return M
+
+
+def baller(lod):
+    """Silage in the field: seven round bales in white wrap, one in pink, two stacked on top."""
+    M = K.Mesh(f'baller-{lod}'); n = seg(lod, 14, 10, 7)
+    for k, (x, y, z, c) in enumerate(((-3.3, 0, 0, '#eef0ec'), (-1.95, .1, 0, '#e6e9e6'), (-.6, -.05, 0, '#f2f3ef'), (.75, .1, 0, '#e8a8b8'), (2.1, 0, 0, '#eceeea'), (-1.3, .05, 1.12, '#f2f3ef'), (.1, 0, 1.12, '#e9ebe8'), (4.6, 1.5, 0, '#eef0ec'))):
+        p = [(x + math.cos(math.tau * i / n) * .68, z + .62 + math.sin(math.tau * i / n) * .68) for i in range(n)]
+        for (a, b), (d, e) in zip(p, p[1:] + p[:1]): M.face([(a, y - .6, b), (d, y - .6, e), (d, y + .6, e), (a, y + .6, b)][::-1], shade(c, .78 + .22 * max(0, min(1, (b - z) / 1.2))))
+        for s in (1, -1): q = [(x + (a - x) * .8, y + s * .7, z + .62 + (b - z - .62) * .8) for a, b in p]; M.face(q[::-1] if s > 0 else q, shade(c, .95)); [M.face(f if s < 0 else f[::-1], shade(c, .86)) for f in [[(p[i][0], y + s * .6, p[i][1]), (p[(i + 1) % n][0], y + s * .6, p[(i + 1) % n][1]), q[(i + 1) % n], q[i]] for i in range(n)]]
+    return M
+
+
+def traktor(lod):
+    """An old red tractor on its own wheels, a bale on the fork."""
+    M = K.Mesh(f'traktor-{lod}'); n = seg(lod, 16, 10, 7); C = '#b03a2c'
+    def wheel(x, y, r, w): [cyl_x(M, x, y, r, r * a, w * b, c, n) for a, b, c in ((1, 1, '#26282a'), (.6, 1.06, '#d8c39a'), (.2, 1.14, DARK))]
+    [wheel(s * .95, -.9, .82, .42) for s in (1, -1)]; [wheel(s * .85, 1.35, .48, .28) for s in (1, -1)]
+    bx(M, -.36, .36, .1, 2.0, .7, 1.45, C); bx(M, -.3, .3, 2.0, 2.06, .75, 1.4, DARK); bx(M, -.3, .3, -1.2, .2, .6, 1.0, '#3a3d3f'); [bx(M, s * .72, s * 1.2, -1.75, -.1, 1.55, 1.63, C) for s in (1, -1)]
+    [bar(M, (sx * .62, y, 1.0), (sx * .55, y + .05, 2.55), .04, C, 4) for sx in (1, -1) for y in (-1.5, .1)]; bx(M, -.7, .7, -1.65, .3, 2.5, 2.62, HVT); bx(M, -.52, .52, .08, .11, 1.5, 2.45, PANE_L); bx(M, -.25, .25, -1.1, -.6, 1.25, 1.35, DARK); bar(M, (.25, 1.2, 1.4), (.25, 1.2, 2.3), .04, DARK, 5)
+    [bar(M, (s * .45, .6, .9), (s * .45, 2.7, .5), .06, '#3a3d3f', 4) for s in (1, -1)]; p = [(math.cos(math.tau * i / n) * .66, math.sin(math.tau * i / n) * .66) for i in range(n)]
+    for (a, b), (d, e) in zip(p, p[1:] + p[:1]): M.face([(-.6, 3.3 + a, 1.0 + b), (-.6, 3.3 + d, 1.0 + e), (.6, 3.3 + d, 1.0 + e), (.6, 3.3 + a, 1.0 + b)][::-1], '#eef0ec')
+    [M.face([(s * .6, 3.3 + a, 1 + b) for a, b in (p if s > 0 else p[::-1])], '#dfe2de') for s in (1, -1)]; return M
+def cyl_x(M, x, y, z, r, w, c, n):
+    p = [(math.cos(math.tau * i / n) * r, math.sin(math.tau * i / n) * r) for i in range(n)]
+    for (a, b), (d, e) in zip(p, p[1:] + p[:1]): M.face([(x - w / 2, y + a, z + b), (x - w / 2, y + d, z + e), (x + w / 2, y + d, z + e), (x + w / 2, y + a, z + b)][::-1], c)
+    [M.face([(x + s * w / 2, y + a, z + b) for a, b in (p if s > 0 else p[::-1])], c) for s in (1, -1)]
+
+
+def hump(M, cx, cy, rx, ry, h, n, rings, sd, yaw=0, base=-1.2, turf=0, tide=None):
+    """One back of ice-worn gneiss: a long slope up from its weather end, a broken step at the lee end, ledges along it. One grey that lightens upward, turf at its
+    foot and in its hollows (turf: how much), weed-black below `tide`. Triangles of uneven size, so that no net of squares shows."""
+    R = random.Random(sd); c, s = math.cos(yaw), math.sin(yaw); w = [R.uniform(0, 6.28) for _ in range(6)]; J = [1 + .13 * math.sin(2 * math.tau * k / n + w[0]) + .09 * math.sin(3 * math.tau * k / n + w[1]) + R.uniform(-.07, .07) for k in range(n)]
+    def height(u, v): r = min(1, math.hypot(u, v)); lee = max(0, u - .25) / .75; z = (1 - r ** 2.6) * (.72 + .28 * u) * (1 - .25 * lee); led = .13 * math.sin(v * 9 + u * 2 + w[2]) + .08 * math.sin(v * 17 - u * 3 + w[3]) + .07 * math.sin(u * 8 + w[4]); return h * max(0, z + led * (1 - r ** 4))
+    V = []
+    for i in range(rings):
+        r = (1 - i / rings) ** .8; m = n if i < 2 else max(5, round(n * (1 - .62 * i / rings))); row = []
+        for k in range(m):
+            a = math.tau * (k + (.5 if i % 2 else 0) + (R.uniform(-.26, .26) if i else 0)) / m; q = r * (1 + (R.uniform(-.07, .07) if i else 0)); g = J[int(a / math.tau * n) % n]; u, v = math.cos(a) * q, math.sin(a) * q; row.append((a, u * g, v * g, height(u, v) if i else base))
+        V.append(sorted(row))
+    V.append([(0, .06, 0, height(.06, 0))]); pt = lambda p: (cx + p[1] * rx * c - p[2] * ry * s, cy + p[1] * rx * s + p[2] * ry * c, p[3])
+    def tri(A, B, C, i):
+        q = [pt(A), pt(B), pt(C)]; u, v = [q[1][j] - q[0][j] for j in range(3)], [q[2][j] - q[0][j] for j in range(3)]; N = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]); L = math.sqrt(sum(x * x for x in N)) or 1; up = N[2] / L; z = sum(p[2] for p in q) / 3
+        if tide is not None and z < tide: col = '#363b37'
+        elif up > .8 and z < h * .5 and turf and R.random() < turf * 3: col = ('#6f7448', '#777a4e')[i % 2]
+        else: t = min(1, max(0, .5 * up + .5 * z / h)); col = shade('#a3a196', .74 + .3 * t + R.uniform(-.025, .025))
+        M.face(q, col)
+    for i in range(rings):
+        A, B = V[i], V[i + 1]; na, nb = len(A), len(B)
+        if nb == 1: [tri(A[k], A[(k + 1) % na], B[0], i) for k in range(na)]; continue
+        x, y = 0, min(range(nb), key=lambda j: abs((B[j][0] - A[0][0] + math.pi) % math.tau - math.pi)); X = Y = 0; y0 = y   # (two rings of different counts, zipped by angle)
+        at = lambda S, k, m: S[k % m][0] + math.tau * (k // m)
+        while X < na or Y < nb:
+            if Y >= nb or X < na and at(A, X + 1, na) <= at(B, y0 + Y + 1, nb) - (math.tau if B[y0][0] - A[0][0] > math.pi else 0): tri(A[X % na], A[(X + 1) % na], B[(y0 + Y) % nb], i); X += 1
+            else: tri(A[X % na], B[(y0 + Y + 1) % nb], B[(y0 + Y) % nb], i); Y += 1
+def svarock(lod): M = K.Mesh(f'svarock-{lod}'); n, r = ((15, 5), (10, 4), (7, 3))[lod]; hump(M, 0, 0, 5.6, 2.9, 1.7, n, r, 3, .1, turf=.16); hump(M, 4.2, 1.4, 3.1, 2.0, 1.05, max(6, n - 4), r - 1, 8, -.3, turf=.2); lod < 2 and hump(M, -4.6, -1.5, 2.4, 1.5, .8, 8, 3, 12, .5, turf=.1); return M
+
+
+def skjerrock(lod):
+    """A skerry: three long backs of bare gneiss with a turf saddle between them, weed at the waterline, white water breaking round the seaward end."""
+    M = K.Mesh(f'skjerrock-{lod}'); n, r = ((20, 6), (13, 4), (8, 3))[lod]; hump(M, 0, 0, 17, 8, 4.4, n, r, 41, .12, -3, .14, .75); hump(M, 15, 5, 9, 5.5, 2.9, max(7, n - 5), max(3, r - 1), 43, -.2, -3, .05, .75); hump(M, -15, -4, 10, 5, 2.3, max(7, n - 5), max(3, r - 1), 47, .35, -3, .05, .75)
+    skum(M, ((0, 0, 17, 8), (15, 5, 9, 5.5), (-15, -4, 10, 5)), seg(lod, 22, 14, 8), 5); return M
+def skjerrockb(lod): M = K.Mesh(f'skjerrockb-{lod}'); n, r = ((14, 5), (10, 4), (7, 3))[lod]; hump(M, 0, 0, 7.5, 4, 2.1, n, r, 53, .2, -3, 0, .7); hump(M, 7.5, 2.5, 4, 2.6, 1.1, 8, 3, 57, -.3, -3, 0, .7); skum(M, ((0, 0, 7.5, 4), (7.5, 2.5, 4, 2.6)), seg(lod, 16, 11, 7), 9); return M
+def skum(M, E, n, sd):
+    """The white water: a ragged collar that follows the rock's outline, thin in the lee, wide to windward (−Y)."""
+    R = random.Random(sd); cx = sum(e[0] for e in E) / len(E); cy = sum(e[1] for e in E) / len(E)
+    def out(a):
+        d = 0
+        for t in range(1, 80):
+            x, y = cx + math.cos(a) * t * .5, cy + math.sin(a) * t * .5
+            if any(((x - e[0]) / e[2]) ** 2 + ((y - e[1]) / e[3]) ** 2 < 1.02 for e in E): d = t * .5
+        return d
+    D = [out(math.tau * k / n) for k in range(n)]; W = [(.8 + 2.6 * max(0, -math.sin(math.tau * k / n))) * R.uniform(.5, 1.4) for k in range(n)]; p = lambda k, o, z: (cx + math.cos(math.tau * k / n) * (D[k % n] + o), cy + math.sin(math.tau * k / n) * (D[k % n] + o), z)
+    for k in range(n): j = k + 1; M.face([p(k, -1.4, .55), p(k, W[k], .13), p(j, W[j % n], .13), p(j, -1.4, .55)], ('#f4f8f8', '#e2eef0', '#f8fbfb')[k % 3])
+
+
+def sjohus(lod, wall=ROD):
+    """A quayside warehouse on piles: boarded, a hoist beam over the loading doors, its quay in front with barrels, crates and a lamp."""
+    M = K.Mesh(f'sjohus-{lod}'); clad(M, -5, 5, -8, 4, .9, 6.6, wall, lod, .5); gable(M, -5, 5, -8, 4, 6.6, 4.2, .45, '#565c60', wall, 'y'); bx(M, -5.6, 5.6, -8.4, 7.6, .65, .9, BLEKT); [bx(M, x - .16, x + .16, y - .16, y + .16, -3.5, .7, TRE_D) for x in (-5.2, -1.8, 1.8, 5.2) for y in (-8, -3, 2, 7.3)]
+    for z in (.95, 4.0): bx(M, -1.15, 1.15, 4, 4.07, z, z + 2.3, HVT); bx(M, -1.0, 1.0, 4.07, 4.1, z, z + 2.15, '#3f5f52'); lod < 2 and [bar(M, (-.95, 4.13, z + a), (.95, 4.13, z + b), .05, HVT, 4) for a, b in ((.1, 2.0), (2.0, .1))]
+    [rute(M, x, 4.02, z, .95, 1.1, lod, 1, lit=(x < 0) == (z > 3)) for x in (-3.1, 3.1) for z in (1.9, 4.6)]; rute(M, 0, 4.02, 8.0, .9, 1.0, lod); [rute(M, y, s * 5.02, z, .95, 1.1, max(lod, 1), s, 'y') for s in (1, -1) for y in (-6, -2.5, 1) for z in (1.9, 4.6)] if lod < 2 else None
+    bar(M, (0, 3.5, 9.9), (0, 6, 9.9), .12, TRE_D, 4); bar(M, (0, 5.8, 9.9), (0, 5.8, 7.4), .03, DARK, 3); [bx(M, s * 5 - .12, s * 5 + .12, 3.9, 4.12, .9, 6.6, HVT) for s in (1, -1)]
+    for x, y, c in ((-4.4, 5.4, '#2f5f7a'), (-3.6, 6.2, OKR), (-4.5, 6.5, '#2f5f7a')): cyl(M, x, y, .9, 1.8, .34, c, seg(lod, 9, 7, 5), .34)
+    for x, y, z, c in ((3.7, 5.2, 0, '#d8d4c4'), (4.5, 5.3, 0, '#c86a3a'), (4.0, 5.2, .5, '#4a7f9a'), (3.8, 6.4, 0, '#c86a3a')): bx(M, x - .4, x + .4, y - .3, y + .3, .9 + z, 1.38 + z, c)
+    bar(M, (-5.4, 7.4, .9), (-5.4, 7.4, 4.4), .07, TRE, 5); bx(M, -5.52, -5.28, 7.28, 7.52, 4.3, 4.6, LYS); return M
+
+
+def naustrad(lod):
+    """Three boathouses shoulder to shoulder over their slips: red, grey and ochre; one with its doors open on a boat, another boat drawn up, floats and pots by the wall."""
+    M = K.Mesh(f'naustrad-{lod}'); n = seg(lod, 7, 5, 4)
+    for x, c, r, d in ((-5.6, ROD, '#565c60', 0), (0, BLEKT, TORV, 1), (5.6, '#c79a44', '#565c60', 0)):
+        y0, y1, h = -4.6 + (x > 0) * .7, 4.2 - abs(x) * .06, 3.0 + (x == 0) * .3; bx(M, x - 2.45, x + 2.45, y0, y1, -1.8, .3, GNE); clad(M, x - 2.4, x + 2.4, y0, y1, .3, h, c, lod, .4); gable(M, x - 2.4, x + 2.4, y0, y1, h, 2.3, .35, r, c, 'y'); bx(M, x - 1.6, x + 1.6, y1, y1 + .06, .1, 2.8, HVT)
+        if d: bx(M, x - 1.45, x + 1.45, y1 + .06, y1 + .09, .1, 2.65, '#1e2224'); [bx(M, x + s * 1.5, x + s * 1.6, y1, y1 + 1.5, .1, 2.65, shade(c, .85)) for s in (1, -1)]; ES.hull(M, x, y1 + 1.2, .25, 5.4, 1.7, .75, '#f1efe8', TRE_L, n=seg(lod, 9, 6, 5))
+        else: bx(M, x - 1.45, x + 1.45, y1 + .06, y1 + .09, .1, 2.65, shade(c, .74)); bx(M, x - .04, x + .04, y1 + .09, y1 + .12, .1, 2.65, HVT); lod < 2 and [bar(M, (x + s * .2, y1 + .12, .3), (x + s * 1.35, y1 + .12, 2.4), .05, HVT, 4) for s in (1, -1)]
+        rute(M, x, y1, h + .75, .7, .7, lod); [bar(M, (x + s * .75, y1, .05), (x + s * .75, y1 + 8, -1.6), .1, TRE_D, 4) for s in (1, -1)]; lod < 2 and [bar(M, (x - 1, y1 + 1.2 + 1.5 * k, -.22 - .3 * k), (x + 1, y1 + 1.2 + 1.5 * k, -.22 - .3 * k), .08, TRE, 4) for k in range(4)]
+    for k, (x, y, c) in enumerate(((2.75, 4.6, '#e0662e'), (3.0, 5.1, '#efd24a'), (2.6, 5.3, '#e0662e'), (-2.8, 4.7, '#e0662e'))): dome(M, x, y, .0, [(.12, 0), (.3, .22), (.2, .5), (0, .6)], c, n)
+    for k in range(3): bx(M, -3.4 + .1 * k, -2.5 + .1 * k, 4.6, 5.5, -.1 + .42 * k, .28 + .42 * k, ('#4f6a5a', '#5f7a68')[k % 2])
+    return M
+
+
+def robat(lod): M = K.Mesh(f'robat-{lod}'); n = seg(lod, 11, 7, 5); ES.hull(M, 0, 0, .05, 5.2, 1.6, .75, HVT, TRE_L, n=n); bx(M, -.72, .72, -.15, .1, .5, .56, TRE); bx(M, -.6, .6, 1.2, 1.42, .52, .58, TRE); bar(M, (-.5, -1.8, .75), (-.35, 1.6, .7), .035, TRE_L, 4); bar(M, (1.0, -.6, .02), (.3, 2.6, .02), .035, TRE_L, 4); dome(M, .25, -1.6, .35, [(.15, 0), (.24, .2), (0, .42)], '#e0662e', 7); return M
+
+
+def kolonne(lod):
+    """A drum of the marble column that lies broken over the skerries (the artwork at Vevang): white, fluted, its ends grey-veined."""
+    M = K.Mesh(f'kolonne-{lod}'); trommel(M, 0, 2.6, .85, lod, 1); return M
+def trommel(M, x, L, r, lod, sd, z=None):
+    n = (20, 12, 8)[lod]; z = r * .8 if z is None else z; R = random.Random(sd); rr = lambda k: r * (1 if k % 2 else .93); p = [(math.cos(math.tau * k / n) * rr(k), z + math.sin(math.tau * k / n) * rr(k)) for k in range(n)]; j = [R.uniform(-.16, .16) for _ in range(n)]
+    for k in range(n): (a, b), (c, d), q = p[k], p[(k + 1) % n], (k + 1) % n; M.face([(x - L / 2 + j[k], a, b), (x - L / 2 + j[q], c, d), (x + L / 2 + j[-q], c, d), (x + L / 2 + j[-k], a, b)][::-1], ('#f6f4ee', '#dcdcd8')[k % 2])
+    for s in (1, -1): [M.face(([(x + s * (L / 2 + .02), 0, z), (x + s * L / 2 + j[k if s < 0 else -k], *p[k]), (x + s * L / 2 + j[(k + 1) % n if s < 0 else -((k + 1) % n)], *p[(k + 1) % n])])[::-s], ('#cfd0cd', '#e2e2de')[k % 3 == 0]) for k in range(n)]
+def kapitel(lod):
+    """The column's head, come to rest on its edge, with two short drums against it."""
+    M = K.Mesh(f'kapitel-{lod}'); trommel(M, 0, 1.5, .85, lod, 3); n = seg(lod, 16, 10, 8); [cyl_x(M, 1.0 + .28 * k, 0, .78 + .1 * k, .95 + .16 * k, .3, ('#f6f4ee', '#e6e5df')[k % 2], n) for k in range(3)]; bx(M, 1.72, 2.1, -1.45, 1.45, -.35, 2.5, '#f2f0ea'); trommel(M, -2.0, 1.3, .8, lod, 9, .55); return M
+
+
+def eldhus(lod):
+    """The service house on Eldhusøya: a long low wedge of silvered timber and glass that leans with the wind, grass on its roof, a deck on the sea side."""
+    M = K.Mesh(f'eldhus-{lod}'); A = [(-13, -4.2), (12, -5.4), (14, 2.6), (-9, 4.4)]; h = [2.6, 4.6, 5.4, 3.0]; T = [(a * 1.05, b * 1.12) for a, b in A]; bx(M, -14, 15, -6.2, 8.6, -2.5, .12, '#a9a79e'); bx(M, -12, 14.5, 4.4, 8.4, .12, .24, BLEKT)
+    for k in range(4):
+        (x0, y0), (x1, y1), a, b = A[k], A[(k + 1) % 4], h[k], h[(k + 1) % 4]; L = math.hypot(x1 - x0, y1 - y0); n = (max(1, int(L / .55)), max(1, int(L / 1.6)), 1)[lod]; nx, ny = (y1 - y0) / L, -(x1 - x0) / L
+        for i in range(n):
+            u, v = i / n, (i + 1) / n; p = lambda t, o=0: (x0 + (x1 - x0) * t + nx * o, y0 + (y1 - y0) * t + ny * o); o = .05 * (i % 2) if lod < 1 else 0; (ax, ay), (cx, cy) = p(u, o), p(v, o); M.face([(ax, ay, .1), (cx, cy, .1), (cx, cy, a + (b - a) * v), (ax, ay, a + (b - a) * u)], shade('#9a8f7c', (1, .9, 1.06, .95)[i % 4]))
+        if k == 2 and lod < 2:
+            for i in range(8):
+                u, v = .06 + .1 * i, .06 + .1 * i + .085; p = lambda t, o: (x0 + (x1 - x0) * t + nx * o, y0 + (y1 - y0) * t + ny * o); (ax, ay), (cx, cy) = p(u, .12), p(v, .12); za, zb = a + (b - a) * u - .45, a + (b - a) * v - .45; mid = .55; M.face([(ax, ay, .2), (cx, cy, .2), (cx, cy, zb * mid), (ax, ay, za * mid)], '#3d5058'); M.face([(ax, ay, za * mid), (cx, cy, zb * mid), (cx, cy, zb), (ax, ay, za)], '#8fa8b0')
+    tz = [z + .02 for z in h]; M.face([(x, y, z) for (x, y), z in zip(T, tz)], '#8d8c86')
+    for k in range(4): q = (k + 1) % 4; M.face([(*T[k], tz[k]), (*T[q], tz[q]), (*T[q], tz[q] + .34), (*T[k], tz[k] + .34)], '#6e6656')
+    m = (sum(p[0] for p in T) / 4, sum(p[1] for p in T) / 4, sum(tz) / 4 + .55); [M.face([(*T[k], tz[k] + .34), (*T[(k + 1) % 4], tz[(k + 1) % 4] + .34), m], ('#8a9450', '#95985a', '#7f8a4a', '#9a9a5c')[k]) for k in range(4)]
+    for x in (-7, -2, 8): bx(M, x - .9, x + .9, 6.2, 7.0, .9, .97, TRE_L); [bx(M, x - .9, x + .9, y - .16, y + .16, .62, .68, TRE_L) for y in (5.7, 7.5)]; [bx(M, x + s * .6 - .05, x + s * .6 + .05, 5.7, 7.5, .24, .62, '#4a4f50') for s in (1, -1)]
+    return M
+
+
+def svevesti(lod, L=8.0):
+    """8 m of the floating path over Eldhusøya: a pale grating deck between lattice rails of weathered steel, on thin legs that find the rock."""
+    M = K.Mesh(f'svevesti-{lod}'); R_, R_L = '#8a8378', '#9d978b'; bx(M, -L / 2, L / 2, -.9, .9, -.1, 0, '#b4b6ae'); lod < 1 and [bx(M, -L / 2 + L * k / 16 - .03, -L / 2 + L * k / 16 + .03, -.88, .88, 0, .012, '#93968f', skip=('b',)) for k in range(17)]
+    for s in (1, -1):
+        y = s * 1.0; bx(M, -L / 2, L / 2, y - .05, y + .05, 1.08, 1.2, R_L); bx(M, -L / 2, L / 2, y - .06, y + .06, -.32, -.08, R_); n = (10, 5, 2)[lod]
+        for k in range(n): a, b = -L / 2 + L * k / n, -L / 2 + L * (k + 1) / n; bar(M, (a, y, -.1), (b, y, 1.1), .028 if lod < 1 else .045, R_, 3); lod < 2 and bar(M, (b, y, -.1), (a, y, 1.1), .028 if lod < 1 else .045, R_L, 3)
+        for x in (-L / 4, L / 4): bar(M, (x, s * .7, -.1), (x + .3, s * 1.05, -10), .065, R_, 4)
+    return M
+
+
+def fiskebru(lod, folk=False):
+    """10 m of the anglers' walk along the bridge at Myrbærholmen: a grating deck hung outside the road's rail, lattice on the sea side, a leaning rail."""
+    M = K.Mesh(f'fiskebru-{lod}'); C, D = '#a9b2b5', '#7f8a8e'; bx(M, -5, 5, -.9, .9, -.12, 0, '#b4b6ae'); [bx(M, -5, 5, y - .07, y + .07, -.45, -.12, D) for y in (-.8, .8)]; n = (10, 5, 2)[lod]
+    bx(M, -5, 5, -1.22, -1.08, 1.12, 1.2, TRE_L); bar(M, (-5, .9, 1.1), (5, .9, 1.1), .035, C, 4); [bar(M, (-5, .9, h), (5, .9, h), .018, C, 3) for h in (.4, .75)] if lod < 2 else None
+    for k in range(n): a, b = -5 + 10 * k / n, -5 + 10 * (k + 1) / n; bar(M, (a, -.9, -.1), (b, -1.12, 1.14), .026 if lod < 1 else .05, C, 3); bar(M, (b, -.9, -.1), (a, -1.12, 1.14), .026 if lod < 1 else .05, D, 3)
+    for x in (-5, -2.5, 0, 2.5): bar(M, (x, .9, -.1), (x, .9, 1.1), .035, D, 4); bar(M, (x, -.9, -.2), (x, 1.2, -1.3), .07, D, 4)
+    if folk:
+        for x, c, t, h in ((-2.6, '#d9a63c', -.3, '#d9a63c'), (2.2, '#2f5f7a', .25, ROD)):
+            n2 = seg(lod, 9, 6, 5); [cyl(M, x + s * .12, -.35, 0, .82, .1, '#2f3a42', n2, .11) for s in (1, -1)]; cyl(M, x, -.35, .78, 1.42, .23, c, n2, .19); cyl(M, x, -.35, 1.42, 1.5, .07, '#e0b392', n2); dome(M, x, -.35, 1.46, [(.08, 0), (.13, .1), (.1, .22), (0, .26)], '#e0b392', n2); cyl(M, x, -.35, 1.62, 1.66, .19, h, n2, .17); dome(M, x, -.35, 1.64, [(.14, 0), (.12, .1), (0, .16)], h, n2)
+            [bar(M, (x + s * .2, -.36, 1.32), (x + t * .3 + s * .07, -.8, 1.12), .06, c, 5) for s in (1, -1)]; bar(M, (x + t * .3, -.7, 1.05), (x + t, -3.2, 2.9), .016, '#2c3032', 4); lod < 2 and bar(M, (x + t, -3.2, 2.9), (x + t * 1.2, -4.4, -4.5), .006, '#e8eef0', 3)
+        cyl(M, .2, -.45, 0, .38, .17, '#f1efe8', seg(lod, 9, 7, 5), .2); bx(M, -.9, -.4, -.6, -.25, 0, .32, '#3f6f5a')
+    return M
+def fiskebrub(lod): M = fiskebru(lod, True); M.name = f'fiskebrub-{lod}'; return M
+
+
+def haholmen(lod):
+    """The old fishing station on its island, seen from the road: white and red warehouses round a little harbour, an ochre inn, quays, a flag, boats on their moorings."""
+    M = K.Mesh(f'haholmen-{lod}'); n, r = ((24, 5), (16, 4), (10, 3))[lod]; hump(M, 0, -6, 62, 26, 5.2, n, r, 71, .05, -3, .5, .7); hump(M, 48, 8, 26, 15, 5.5, max(8, n - 8), max(3, r - 1), 73, .3, -3, .25, .7); hump(M, -50, 6, 24, 13, 3.6, max(8, n - 8), max(3, r - 1), 79, -.2, -3, .3, .7); skum(M, ((0, -6, 62, 26), (48, 8, 26, 15), (-50, 6, 24, 13)), seg(lod, 30, 20, 12), 3)
+    H = ((-40, 10, 15, 8, 5.4, ROD, '#565c60', 0), (-25, 16, 10, 8, 6.2, HVT, '#4c5254', 1), (-12, 18, 10, 9, 6.6, HVT, '#4c5254', 1), (2, 18.5, 11, 9, 6.2, OKR, '#8a4a3a', 1), (16, 18, 9, 8, 5.2, ROD, '#565c60', 1), (30, 14, 16, 8, 5.2, HVT, '#4c5254', 0), (-30, -2, 10, 7, 5, HVT, TORV, 0), (-14, 2, 9, 7, 5, ROD, TORV, 0), (4, 1, 12, 7, 5.4, HVT, '#8a4a3a', 0), (22, 0, 9, 7, 4.6, ROD, '#565c60', 0), (46, 10, 8, 6, 4.4, OKR, '#565c60', 0))
+    for x, y, w, d, h, c, rf, g in H:
+        z = 3.6; bx(M, x - w / 2 - .1, x + w / 2 + .1, y - d / 2 - .1, y + d / 2 + .1, -2, z, GNE_D); bx(M, x - w / 2, x + w / 2, y - d / 2, y + d / 2, z, z + h, c); gable(M, x - w / 2, x + w / 2, y - d / 2, y + d / 2, z + h, (w if g else d) * .42, .4, rf, c, 'y' if g else 'x'); m = max(2, int(w / 2.6))
+        for k in range(m if lod < 1 else 0): [rute(M, x - w / 2 + w * (k + .5) / m, y + d / 2, z + q, .95, 1.15, max(1, lod), lit=(k + int(x)) % 4 == 0) for q in (1.1, 3.4)[:1 if h < 5 else 2]]
+    bx(M, -48, 38, 22.5, 27, 1.5, 1.8, BLEKT); lod < 2 and [bx(M, -47 + 6 * k - .2, -47 + 6 * k + .2, 26.4, 26.8, -2.5, 1.5, TRE_D) for k in range(15)]
+    for x, c in ((-34, HVT), (-8, '#2f5f7a'), (12, ROD)): ES.hull(M, x, 30.5, -.2, 8, 2.6, 1.3, c, TRE_L, n=seg(lod, 8, 6, 4)); bx(M, x - .8, x + .8, 28, 30, .8, 2.3, HVT)
+    bar(M, (-20, 6, 4), (-20, 6, 17), .12, HVT, 5); bx(M, -20, -16.2, 5.96, 6.04, 14, 16.8, '#c22a30'); bx(M, -20, -16.2, 5.9, 6.1, 15.1, 15.7, HVT); bx(M, -18.9, -18.2, 5.9, 6.1, 14, 16.8, HVT); bx(M, -20, -16.2, 5.86, 6.14, 15.25, 15.55, '#1b2f63'); bx(M, -18.72, -18.38, 5.86, 6.14, 14, 16.8, '#1b2f63'); return M
 
 
 # ---------------------------------------------------------------- Trollstigen
@@ -343,10 +616,41 @@ def baal(lod):
 
 
 ALL = [bil, bilb, bobil, flagg, postkasse, benk, vaffel, hus, husb, husc, naust, sau]
-KITS = {'atlanter': ALL + [stabbur, skigard, kyrkje, fyr, holme, holmeb, brenning, skoyte, skoyteb, gangbru],
+KITS = {'atlanter': [f for f in ALL if f not in (hus, husb, husc, naust, bilb)] + [stabbur, fyr, brenning, skoyte, laan, laanb, fjos, hustadkyrkje, steingard, baller, traktor, svarock, skjerrock, skjerrockb,
+                     sjohus, naustrad, robat, kolonne, kapitel, eldhus, svevesti, fiskebru, fiskebrub, haholmen],
         'troll': ALL + [stabbur, skigard, kyrkje, troll, senter, plattform, varde, skilt, tog, tind],
         'geiranger': ALL + [stabbur, skigard, cruise, ferje, hotell, atte, bom, skywalk, hytte, varde, snokant, tind, skoyteb],
         'lofoten': ALL + [kyrkje, rorbu, rorbub, rorburad, hjell, sjark, sjarkb, brygge, snomann, spark, lykt, baal, skoyte, holmeb]}
+
+
+
+WOODEN = ('laan', 'laanb', 'fjos', 'hustadkyrkje', 'sjohus', 'naustrad', 'eldhus', 'haholmen')
+BARE = ('svarock', 'skjerrock', 'skjerrockb', 'kolonne', 'kapitel', 'brenning', 'robat', 'baller', 'traktor', 'skoyte', 'skoyteb', 'svevesti', 'fiskebru', 'fiskebrub', 'steingard', 'gravlund')   # rock, marble, paint, steel: no building texture
+
+# (the Atlantic Road's kinds in two levels, not three: every level of every kind is a draw call wherever on the route one is in view; from 180 m out
+#  the coarsest stands, and what is only ever seen close has one)
+LEVELS = {k: (0,) for k in ('postkasse', 'benk', 'eldhus', 'vaffel', 'flagg', 'robat', 'fiskebrub')}
+
+
+def surfaces(path):
+    """The surfaces of the boarded houses [18 Dec 2026]: a kit that names none has them guessed (city/kit-place.js autoTrim), and white boards were drawn as
+    stained plaster. Here roofs are slate or tile, the stone feet rough stone, the boards plain paint. One byte a corner, `osTrim`: cell | stain << 4."""
+    import base64, json, struct
+    f = os.path.join(K.ROOT, path); d = json.load(open(f)); sc = d['positionScale']
+    for nm, a in d['assets'].items():
+        w = nm.removeprefix('no_').split('-')[0]
+        if nm.endswith('-glow') or w not in WOODEN + BARE: continue
+        if w in BARE: a['osTrim'] = base64.b64encode(bytes(len(base64.b64decode(a['color'])) // 3)).decode(); continue
+        p = base64.b64decode(a['position']); P = [v / sc for v in struct.unpack(f'<{len(p) // 2}h', p)]; C = base64.b64decode(a['color']); n = len(P) // 9; H = max(P[1::3]); out = bytearray(n * 3)
+        for t in range(n):
+            q = [P[t * 9 + 3 * i:t * 9 + 3 * i + 3] for i in range(3)]; u, v = [q[1][i] - q[0][i] for i in range(3)], [q[2][i] - q[0][i] for i in range(3)]; N = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]); A = math.sqrt(sum(x * x for x in N)) / 2
+            if A < .35: continue
+            up, (r, g, b) = N[1] / 2 / A, C[t * 9:t * 9 + 3]; hi, lo = max(r, g, b) / 255, min(r, g, b) / 255; sat = (hi - lo) / hi if hi else 0; y = sum(x[1] for x in q) / 3; c = 0
+            if .2 < up < .97 and y > H * .3: c = 5 if r > g > b * .95 and sat > .32 else 6 if sat < .3 and hi < .75 else 0
+            elif abs(up) < .2 and y < 1 and sat < .12 and .4 < hi < .7: c = 15
+            if c: out[t * 3:t * 3 + 3] = bytes([c | 2 << 4]) * 3
+        a['osTrim'] = base64.b64encode(bytes(out)).decode()
+    json.dump(d, open(f, 'w'), separators=(',', ':'))
 
 
 def main():
@@ -356,13 +660,14 @@ def main():
         assets = {}
         for f in fns:
             lods = []
-            for l in range(3):
+            for l in (LEVELS.get(f.__name__, (0, 2)) if kit == 'atlanter' else (0, 1, 2)):
                 G = K.Mesh('g'); lods.append([f(l).obj()])
                 if l == 0: g = G
             assets[f'no_{f.__name__}'] = tuple(lods)
             if g.f: assets[f'no_{f.__name__}-glow'] = ([g.obj()],)
         G = None
         K.export_lods(f'models/norge/{kit}.json', assets, scale=50, note=f'The Norway row ({kit}) — tools/blender/norge/norge.py')
+        if kit == 'atlanter': surfaces(f'models/norge/{kit}.json')
 
 
 if __name__ == '__main__': main()
