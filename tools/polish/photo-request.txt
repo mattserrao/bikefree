@@ -10,3 +10,4 @@ Change this file on a branch to have every route photographed again on GitHub (.
 # 18 Dec: main at v1.23.0 before the deep route polish (all routes)
 routes: fuji shimanami kyoto tokyo atlantic trollstigen lofoten dalsnibba aoraki crownrange milford queenstown santorini olympus meteora athens quality=low
 routes: fuji:350,900,1500,2100,3000,3600,4500,5700,6400,8400,9000,12000,13500,14050,15600,18300,19800,20300,23000,23950,25000,26000,26400
+routes: fuji:60,270,500,900,1500,2100,2900,3230,3600,4270,4730,5290,6110,6600,7080,9010,9250,11290,13200,13670,15590,17260,18300,19860,19950,21190,22710,23130,24040,24800,25190,25290,25420,26300,26400,26500,26620,26700
