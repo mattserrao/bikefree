@@ -220,8 +220,8 @@ def meteora():
     scrub = []                                                                                                                        # head-high holm oak strewn over the open banks of the climb and the high road
     for sd, g in (('left', -1), ('right', 1)):
         run = None
-        for m in range(2440, 7761, 20):
-            ok = m < 7760 and abs(LIE.rise(m, g * 13)) < 7.5 and abs(LIE.rise(m, g * 22)) < 14
+        for m in range(2440, 7401, 20):
+            ok = m < 7400 and abs(LIE.rise(m, g * 13)) < 7.5 and abs(LIE.rise(m, g * 22)) < 14
             if ok and run is None: run = m
             if not ok and run is not None: (scrub.append({**row(run, m, 9.5, sd, ('leccio0',), 18, gap=.12, scale=.36), 'latToM': 34}) if m - run >= 40 else None); run = None
     S['treeRows'] = [row(200, 640, 8, scale=.8), row(KAS - 260, KAS + 200, 7.8, 'left', scale=.8), row(12300, END - 700, 8.6, 'left', scale=.8), *scrub, {**row(W['oak'][0] + 60, W['oak'][1], 9.5, sp=('roverella0', 'roverella1', 'fieldmaple0'), e=12, scale=.8), 'latToM': 26}, *[{**row(a, b, 9, sd, ('fieldmaple0', 'fieldmaple1'), 6.5, scale=.42), 'rows': 5, 'rowM': 5.2} for a, b, sd in ((9440, 9640, 'right'), (9700, 9880, 'left'), (9960, 10160, 'right'), (10330, 10520, 'left'), (10640, 10820, 'right'), (10880, 11040, 'left'))], row(10180, 10330, 8.6, 'right', ('ash0', 'ash1'), 12, scale=.8), row(W['plain'][0], 11900, 8.8, 'left', ('cipresso0', 'cipresso1'), 9)]
@@ -254,8 +254,8 @@ def meteora():
         if room(m, sd, r) and LIE.apart(m, (l + 8) * (1 if sd == 'right' else -1), 20): P.append(put(asset, m, sd, l, clearM=q.pop('clearM', round(r * .7)), unlessBuilt=q.pop('unlessBuilt', 7), roadYM=round(min(LIE.rise(m + u, (l - front) * (1 if sd == 'right' else -1)) for u in (-8, 0, 8)) + y, 1), **q)); busy.append((m, sd, r)); return True
         log.append(f'no room: {asset} {m} {sd}')
     P.append(put('gr_skalia', 4872, 'right', 15.5, scale=.85, roadYM=round(LIE.rise(4872, 11) - .3, 1), clearM=12)); busy.append((4872, 'right', 18))
-    for m, sd in ((2850, 'left'), (3030, 'left'), (3425, 'left'), (3700, 'left'), (3880, 'left'), (4060, 'left'), (4290, 'left'), (4650, 'right'), (4730, 'right'), (5285, 'right'), (5330, 'right'), (5560, 'right'), (5010, 'right'), (5190, 'right'), (5960, 'left'), (6130, 'left'), (6400, 'left'), (6600, 'left'), (6800, 'left'), (7010, 'left'), (7130, 'left'), (7800, 'left'), (8060, 'left'), (8190, 'left'), (8500, 'left'), (8760, 'left'), (9120, 'left')): add('gr_rockg', m, sd, 15.5, 15, rot=(0, 8, -8)[m // 10 % 3], scale=(.8, .95, .7)[m // 10 % 3])
-    for m, sd in ((1241, 'right'), (2560, 'right'), (3110, 'left'), (3560, 'right'), (3745, 'right'), (4060, 'right'), (4345, 'right'), (5268, 'left'), (5380, 'left'), (6010, 'right'), (6900, 'right'), (7420, 'right'), (7980, 'right'), (8380, 'right'), (8830, 'right'), (9260, 'right'), (9700, 'left')): add('gr_rockf', m, sd, 14, 12, rot=(-8, 6, 0)[m // 10 % 3], scale=(1, .8, .9)[m // 10 % 3])
+    for m, sd in ((2850, 'left'), (3030, 'left'), (3425, 'left'), (3700, 'left'), (3880, 'left'), (4060, 'left'), (4290, 'left'), (4650, 'right'), (4730, 'right'), (5285, 'right'), (5330, 'right'), (5560, 'right'), (5010, 'right'), (5960, 'left'), (6130, 'left'), (6400, 'left'), (6600, 'left'), (6800, 'left'), (7010, 'left'), (8060, 'left'), (8190, 'left'), (8500, 'left'), (8760, 'left'), (9120, 'left')): add('gr_rockg', m, sd, 15.5, 15, rot=(0, 8, -8)[m // 10 % 3], scale=(.8, .95, .7)[m // 10 % 3])
+    for m, sd in ((1241, 'right'), (2560, 'right'), (3110, 'left'), (3560, 'right'), (3745, 'right'), (4060, 'right'), (4345, 'right'), (5268, 'left'), (5380, 'left'), (6010, 'right'), (6900, 'right'), (7980, 'right'), (8380, 'right'), (8830, 'right'), (9260, 'right'), (9700, 'left')): add('gr_rockf', m, sd, 14, 12, rot=(-8, 6, 0)[m // 10 % 3], scale=(1, .8, .9)[m // 10 % 3])
     # ---- car parks: coaches, stalls
     on = lambda asset, m, sd, l, **q: put(asset, m, sd, l, roadYM=.1, **q)
     P += [on('gr_pagkoi', m, sd, l, clearM=5) for m, sd, l in ((3168, 'right', 13.5), (4992, 'left', 12.5), (6666, 'right', 13.5), (6690, 'right', 14.4))] + [on('gr_poulman', m, sd, l, facing='along', rot=r, clearM=3) for m, sd, l, r in ((6676, 'right', 8.6, 180), (12840, 'left', 8.6, 0))]
