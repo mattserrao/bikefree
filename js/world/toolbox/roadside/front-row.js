@@ -149,7 +149,7 @@ function frontMaterial(trim, night) {
 export class FrontRow {
   constructor(parent, kits, place, { heightAt = () => 0, trim = false, night = 0, low = false, reachM = 2600 } = {}) {
     this.group = new THREE.Group(); this.group.name = 'Front row (regional houses)'; parent.add(this.group);
-    this.material = frontMaterial(trim, night); this.lodM = low ? [22, 110] : [60, 190]; this.reachM = reachM; this.sets = []; this.t = 0; this.cam = new THREE.Vector3();
+    this.material = frontMaterial(trim, night); this.lodM = low ? [22, 110] : [60, 190]; this.reachM = low ? Math.min(reachM, 1200) : reachM; this.sets = []; this.t = 0; this.cam = new THREE.Vector3();
     const by = new Map(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), feet = [], c = new THREE.Color();
     for (const p of place) {
       if (!kits.get(p.asset)) continue;

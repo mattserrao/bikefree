@@ -3,3 +3,4 @@ Change this file on a branch to have every route photographed again on GitHub (.
 17 Dec 2026: after phase 1 (road lines, power poles).
 17 Dec 2026, overnight: after phase 3 (road, edge, grass, lines).
 # phase 4: regional houses, surface sheet, whole windows, roads going on (17 Dec)
+# phase 5: animals, cloth, crops, calmer greens (17 Dec, overnight)
