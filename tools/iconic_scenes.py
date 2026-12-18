@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""[iconic, 17 Dec 2026] Writes the World Classics row's four scenes: Stelvio, Haleakalā, Wuling Pass, Snaefell Mountain.
+
+Owner, 17 Dec: "Routes may be shorter. Pick the four highest quality routes and build these on a test branch." Answers: Stelvio whole, the others their
+best part (the park gate to Haleakalā's summit; Guanyuan to Wuling; Ramsey over Snaefell to Douglas); fewer routes, fully polished, before all four roughed in;
+Stelvio a clear early-summer morning with snow banks, Haleakalā sunrise above the clouds, Wuling late sun over a sea of cloud, the Isle of Man a bright, breezy
+day; Snaefell dressed as a cycling race day (bales, painted kerbs, fans at the corners), without the motorcycle race's name or marks; each route in its own
+place in the menu, one tour across the four; segments, achievements, a race on each, kit.
+
+It stands on tools/alps_scenes.py's, italy_scenes.py's and newzealand_scenes.py's helpers.
+
+  python3 tools/build_park_routes.py <id>       the road (routes/catalog.json)
+  python3 tools/fetch_osm_corridor.py <id> && python3 tools/fetch_open_landdata.py <id>
+  python3 tools/blender/icone/icone.py          the kits
+  python3 tools/iconic_scenes.py                these scenes (all, or the ids given)
+  python3 tools/build_places.py <id> && python3 tools/build_terrain_grid.py <id> && python3 tools/far_terrain_route.py <id> --snow a,b --cellM 300
+                                                (stelvio 2350,2900; haleakala 5000,6000; wuling 5000,6000; snaefell 5000,6000)
+  npm run routes:build
+Distances (atM) are metres along the built GPX; places read off OSM (17 Dec 2026).
+"""
+import math, os, random, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import alps_scenes as AL
+import italy_scenes as I
+import newzealand_scenes as N
+from alps_scenes import ALP, IT, cows, fences, parked, sides, sign, stones, walls
+from italy_scenes import FINISH_VIEW, kit, put
+from france_scenes import pinned
+from japan_scenes import line, near
+from newzealand_scenes import falls
+
+ITA, TIR, SOLE = ['v', '#008c45', '#f4f5f0', '#cd212a'], ['h', '#f2efe6', '#c8322a', '#f2efe6'], ['h', '#f0a0b8', '#f2efe6', '#f0a0b8']
+every = range
+
+
+def facing(rid, lat, lon):
+    """The bearing a placed model's front needs to look at the nearest point of the road."""
+    P = line(rid); k = math.cos(math.radians(lat)); p = min(P, key=lambda q: ((q[1] - lon) * k) ** 2 + (q[0] - lat) ** 2)
+    return math.degrees(math.atan2((p[1] - lon) * k, p[0] - lat)) % 360
+def house(rid, asset, lat, lon, clear, turn=0, **o): return pinned(asset, lat, lon, round(facing(rid, lat, lon) + turn, 1), clearM=clear, **o)
+
+
+# ====================================================================================== Stelvio
+BENDS = (8360, 8510, 10430, 10630, 11910, 12060, 12650, 12850, 13000, 13160, 13350, 13490, 13710, 14100, 14350, 15390, 15600, 16070, 16270, 16790, 17000, 17240, 17400, 17780, 17920, 18050, 18220, 18870, 19000, 19130, 19260, 19720, 19880, 20010, 20660, 20800, 21240, 21580, 22010, 22430, 22810, 23030, 23390, 23540, 23690, 23910, 24210, 24440)   # 48 … 1
+def stelvio():
+    rid = 'stelvio'; L = line(rid); END = (len(L) - 1) * 10; FIN = END - 60; R = random.Random(161); BRU, GOM, TRA, WEI, FRA = 4540, 6620, 10410, 14650, 18110
+    S = AL.base(rid, 'Stelvio', 'South Tyrol, Italy',
+                'The one everybody knows. Out of Prato beside the stream, up through the larches to Gomagoi and its grey fort, and into Trafoi with the Ortler’s ice hanging over the roofs. Then the bends begin, forty-eight of them, each with its number on a stone. At Franzenshöhe the trees give up and you see all of it at once: the whole wall, folded up on itself to the skyline, with June’s last snow cut through at the top. A clear early-summer morning, 2,757 metres.', 16101, ['models/icone/stelvio.json'])
+    pins = [('ic_franzen', 46.53203, 10.48023, 12, 24), ('ic_passhotel', 46.52836, 10.45332, 10, 20), ('ic_passhotelb', 46.52857, 10.45250, 9, 17), ('ic_passhotelc', 46.52912, 10.45282, 8, 15), ('ic_passhotelb', 46.52812, 10.45180, 9, 18), ('ic_passhotelc', 46.52899, 10.45130, 8, 16), ('ic_turm', 46.61789, 10.58903, 14, 20), ('ic_turm', 46.54944, 10.50840, 12, 16)]
+    S['places'].update(powerM=0, none=[[la, lo, r] for _, la, lo, _, r in pins] + [[46.5784, 10.54219, 24], [46.53713, 10.50042, 16]])
+    S['sound'] = {'note': 'the Trafoi stream, cowbells, a marmot’s whistle; wind on the bends; a brass band and a crowd at the pass', 'base': {'woods': .4, 'open': .35}, 'rules': {'cowbells': True}}
+    S['timeOfDay'] = 'morning'; S['lighting'] = {'baked': 'morning', 'sun': {'elev': 45, 'az': 118}, 'windowM': 5000, 'tune': {'exposure': 1.1, 'top': '#1c66c0', 'horizon': '#cfe3f2', 'sun': '#fff4de', 'hemiSky': '#e6f0fa', 'hemiGround': '#9aa088', 'hemiI': 1.3, 'sunI': 1.2}}
+    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.15, 'contrast': .1, 'warm': .06, 'lift': .015, 'sun': 1.12, 'sky': 1.03}}
+    S['palette'] = {**S['palette'], 'grass': '#7c984a', 'meadow': '#94a856', 'rock': '#8e8a84', 'cliff': '#85817b', 'cutRock': '#98938a', 'scree': '#a09b92', 'sand': '#aca698', 'water': '#3f8796', 'shallowWater': '#7cb2b4', 'snow': '#f7fafd', 'ice': '#bfdfee', 'shrub': '#6f8044', 'hay': '#aeb262', 'farmland': '#8aa450', 'village': '#989684', 'villageAmount': .45, 'farTint': '#9ab2cc', 'farTintAmount': .33, 'alpineScree': 1.15, 'turfNeutral': .6}
+    S['snowLineM'], S['treelineM'] = 2480, 2150
+    V = S['vegetation']; V['zones']['bands'] = [{'maxM': 1250, 'mix': {'aspruce': .34, 'ash': .24, 'scots': .2, 'fieldmaple': .12, 'alarch': .1}}, {'maxM': 1750, 'mix': {'aspruce': .55, 'alarch': .35, 'scots': .1}}, {'mix': {'alarch': .5, 'arolle': .28, 'aspruce': .22}}]; V['zones']['town'] = {'ash': .35, 'walnut': .3, 'fieldmaple': .35}; V['zones'].update(bareAboveM=2380, bare='astone')
+    V.update(cover=['shortgrass', 'haygrass', 'marguerite', 'gentian', 'shortgrass', 'campanula', 'grass'], coverScale=[.5, 1.0], vergeDensity=.85, forestDensity=.85)
+    V['windows'].update(at=[2300, 5300, 7700, 9900, 11500, 12400, 13850, WEI, 15800, 16500, 17600]); S['viewLanes'] = [{'fromM': WEI - 150, 'toM': WEI + 250, 'widthM': 60}, {'fromM': 17100, 'toM': END, 'widthM': 24}]
+    S['suite'] = {**S['suite'], 'vergeCards': {'density': .3, 'outM': 11, 'tint': ['#8aa250', '#98ae5a', '#7c964a', '#a8ae62'], 'flowers': .08}}
+    S['glaciers'] = [{'name': 'Ortler', 'lat': 46.5135, 'lon': 10.5400, 'radiusM': 1500, 'aspect': .62, 'angle': 60, 'dropM': 420}, {'name': 'Trafoier Ferner', 'lat': 46.5035, 'lon': 10.5060, 'radiusM': 1700, 'aspect': .6, 'angle': 85, 'dropM': 420}, {'name': 'Madatschferner', 'lat': 46.5070, 'lon': 10.4830, 'radiusM': 1600, 'aspect': .55, 'angle': 95, 'dropM': 380}]
+    S['vista'] = {'rock': {'ribs': 1.1, 'ledges': .65, 'scree': .7, 'cuts': .7}, 'snow': {'gullies': 1.0, 'ledges': .7, 'blanket': .62}, 'meadow': {'mottle': .9}, 'forest': {'crowns': .9, 'boost': 1.6}, 'haze': {'strength': .12, 'rangeM': 24000, 'falloffM': 1500, 'blue': .65}, 'ridgeInk': {'strength': .32, 'thresh': .2, 'startM': 500}, 'clouds': {'count': 8, 'minM': 9000, 'maxM': 18000, 'spanM': 1200}}
+    S['atmosphere'] = {'fogNearM': 11000, 'fogFarM': 130000, 'airDensity': .00003, 'airFalloff': .0015, 'haze': .1}
+    S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Early summer, snow at the top', 'clouds': 'Cloud on the Ortler', 'rain': 'Sleet on the bends'}}
+    S['farLand'] = {'file': 'routes/scenes/stelvio-far.json', 'nearM': 8600, 'holeM': 5800, 'visibilityM': 120000}; S['water'] = {'lakeReachM': 5000}
+    # (owner's road rule, 17 Dec: the middle line alone in the country, the region's edge lines in the villages)
+    w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.18, 'warm': .05, 'edges': False, **o}
+    S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [w(0, 1300, surface='fresh', tone=1.12, pavedM=7, centre=1, edges=True), w(1300, GOM - 400, pavedM=6.6, centre=1, patches=.15), w(GOM - 400, GOM + 250, pavedM=6.4, centre=1, edges=True), w(GOM + 250, 9600, pavedM=6.4, centre=.95, patches=.2), w(9600, 11000, surface='fresh', tone=1.14, pavedM=6.2, centre=.9, edges=True), w(11000, FRA, pavedM=5.8, centre=.8, patches=.35), w(FRA, FIN - 200, pavedM=5.6, centre=.6, patches=.5, tone=1.24), w(FIN - 200, END, pavedM=6.2, centre=.8, patches=.2)]}
+    S['groundMesh'].update(easeM=[6.5, 24], fineRoad=True); S['switchbacks'] = True; S['hairpinWalls'] = {'courses': True, 'minDropM': .9, 'parapetM': .5, 'color': '#918c82'}
+    S['verge']['markers']['climbs'] = [{'name': 'Stelvio', 'fromM': GOM, 'toM': FIN}]; S['verge'].update(poles=[{'fromM': 19500, 'toM': END - 250, 'spacingM': 40}], debris=[{'fromM': 18300, 'toM': 23600, 'density': .25}])
+    bank = lambda m, r, n: {'lat': L[m // 10][0], 'lon': L[m // 10][1], 'radiusM': r, 'count': n}
+    S['mountainRoad'].update(waterfalls=falls(rid, ((7200, 23000),), R, n=15, reach=(200, 1500), gap=420, wide=(6, 14)), guardwalls=[{'fromM': 1500, 'toM': GOM - 250, 'style': 'wbeam', 'dropM': 4, 'openAtBuildingsM': 14}, {'fromM': GOM + 300, 'toM': 9600, 'style': 'wbeam', 'dropM': 4, 'openAtBuildingsM': 14}, {'fromM': 11000, 'toM': FIN - 160, 'dropM': 2.6, 'openAtBuildingsM': 12, 'stones': ['#a39d92', '#8f8a80', '#b4aea2', '#989287']}], culverts={'fromM': 900, 'toM': 23800, 'minDepthM': 2, 'maxCount': 50}, chevrons={'fromM': 700, 'chevronDeg': 60, 'toM': 11000},
+                             snowbanks=[bank(20000, 420, 14), bank(21200, 420, 22), bank(22400, 420, 28), bank(23500, 400, 32), bank(24300, 380, 30)])
+    S['bridges'] = [{'fromM': 4515, 'toM': 4560}]; S['bridgeColors'] = {'structure': '#96928a', 'rail': '#a6a298'}
+    S['buildingKit'] = kit([{'fromM': 0, 'toM': 23500, 'preset': 'vinschgau'}, {'fromM': 23500, 'preset': 'passo'}], reachM=4000)
+    S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.6, 'frontM': 24, 'reachM': 600, 'streetsM': 34, 'maxGrade': .3, 'zones': [[0, 1000], [GOM - 200, GOM + 120], [10050, 10850]], 'forecourts': []}
+    S['paving'] = [{'fromM': 0, 'toM': 320, 'reachM': 16, 'color': '#aca698', 'pattern': 'slab'}, {'fromM': GOM - 60, 'toM': GOM + 80, 'reachM': 14, 'color': '#a8a294', 'pattern': 'plain'}, {'fromM': WEI - 50, 'toM': WEI + 50, 'reachM': 14, 'color': '#a8a294', 'pattern': 'plain'}, {'fromM': FRA - 60, 'toM': FRA + 60, 'reachM': 16, 'color': '#a8a294', 'pattern': 'plain'}, {'fromM': FIN - 220, 'toM': END, 'reachM': 26, 'color': '#a5a095', 'pattern': 'plain'}]
+    info, town, alt = sign('it'); b = lambda n: BENDS[48 - n]
+    S['raceDay'] = AL.race(FIN, END, [(0, 190, .8, 2, .82, 'Prato allo Stelvio'), (GOM - 80, GOM + 80, .5, 2, .84, 'Gomagoi'), (TRA - 120, TRA + 120, .7, 2, .87, 'Trafoi'), (WEI - 50, WEI + 60, .5, 2, .88, 'Weisser Knott'), (b(23) - 60, b(22) + 60, .7, 2, .92, 'Franzenshöhe'), (b(14) - 60, b(13) + 60, .6, 2, .93, 'Tornante 14'), (b(8) - 60, b(7) + 60, .6, 2, .94, 'Tornante 8'), (FIN - 520, FIN - 120, 1.0, 2, .96, 'Gli ultimi tornanti'), (FIN - 120, END, 1.5, 3, .98, 'Arrivo')],
+                           ['STELVIO', '48!', 'SU SU SU', 'DAI DAI DAI', 'HOPP HOPP', 'FORZA!', 'VAI!', 'GRINTA', 'ORTLER', 'NON MOLLARE', 'ALÈ ALÈ', 'CIMA!', 'GEMMA!'], 161, [ITA, TIR, ITA, SOLE, ALP], IT, kom=[(TRA - 40, 'Trafoi'), (FIN - 8, 'Passo dello Stelvio')])
+    S['boards'] = [info(50, 'Cima Classica', f'Passo dello Stelvio {END / 1000:.1f} km'), town(230, 'Prato allo Stelvio'), info(1900, 'Passo dello Stelvio', '48 tornanti'), town(BRU - 90, 'Ponte Stelvio'), town(GOM - 260, 'Gomagoi'), town(9680, 'Trafoi'), info(WEI - 90, 'Weisser Knott', '1.863 m'), info(FRA - 130, 'Franzenshöhe', '2.188 m'), alt(FIN - 170, 'Passo dello Stelvio', 2757)]
+    S['boards'] += [info(m - 22, f'Tornante {48 - k}', f'{round(L[m // 10][2]):,} m'.replace(',', '.'), side=('right', 'left')[k % 2]) for k, m in enumerate(BENDS)]
+    P = S['place']; up, dn = sides(rid)
+    P += [house(rid, a, la, lo, c, unlessBuilt=0) for a, la, lo, c, _ in pins] + [house(rid, 'ic_forte', 46.5784, 10.54235, 13), house(rid, 'al_gasthof', 46.53713, 10.50060, 12), put('ic_tibet', 24330, up(24330), 24, clearM=11, unlessBuilt=0), put('ic_stele', FIN - 20, 'left', 12, clearM=4, unlessBuilt=0), put('ic_stele', 14690, dn(14690), 8, clearM=3, unlessBuilt=2)]
+    P += [put('ic_tornante', m, dn(m), 5.6, clearM=2, unlessBuilt=0) for m in BENDS]
+    P += [put(a, m, sd, l, clearM=8, unlessBuilt=7) for a, m, sd, l in (('al_chalet', 1150, 'left', 20), ('al_stadel', 1900, 'right', 18), ('al_stadel', 2700, 'left', 18), ('al_chaletb', 3000, 'right', 22), ('al_stadel', 3600, 'right', 18), ('al_chalet', 5400, up(5400), 21), ('al_stadel', 5900, up(5900), 18), ('al_stadel', 7350, up(7350), 18), ('al_chalet', 9250, up(9250), 20), ('al_stadel', 9450, up(9450), 18), ('al_chaletb', 10950, up(10950), 20), ('al_stadel', 11300, up(11300), 18), ('al_stadel', 12400, up(12400), 18))]
+    P += walls(up, dn, ((20100, 20560, 'u'), (20900, 21160, 'u'), (21320, 21500, 'ud'), (21680, 21940, 'u'), (22100, 22350, 'ud'), (22520, 22740, 'u'), (22880, 22960, 'ud'), (23100, 23310, 'ud'), (23460, 23500, 'u'), (23760, 23850, 'ud'), (23980, 24150, 'ud'), (24270, 24400, 'u')), lat=4.4)
+    P += fences(R, [(1350, 1850, 'left'), (2000, 2600, 'right'), (3100, 3550, 'left'), (4900, 5300, up(5000)), (5500, 5850, up(5600)), (9300, 9600, up(9400)), (11100, 11280, up(11150))]) + [put('al_holz', m, up(m), 9, facing='along', rot=90, clearM=4, unlessBuilt=3) for m in (3850, 7700, 8900, 11500, 13850, 15100)]
+    P += [put('al_geroell', m, up(m), 17 + k % 3 * 4, clearM=8, unlessBuilt=5) for k, m in enumerate((18600, 19500, 20300, 21050, 21850, 22600, 23200))] + [put('al_marmot', m, up(m), 8.5, clearM=2, unlessBuilt=2) for m in (16500, 18700, 19550, 20450, 21700)] + [put('al_steinmann', m, sd, 12, clearM=3, unlessBuilt=3) for m, sd in ((19600, dn(19600)), (22250, dn(22250)), (FIN - 260, dn(FIN - 260)))] + [put('al_madonna', m, sd, 6.4, clearM=2, unlessBuilt=2) for m, sd in ((610, 'right'), (4180, up(4180)), (11420, up(11420)), (WEI + 30, up(WEI + 30)))]
+    P += [put('al_stand', m, sd, 12, clearM=6, unlessBuilt=3) for m, sd in ((90, 'left'), (GOM + 30, 'right'), (TRA + 40, 'left'), (FRA + 40, dn(FRA + 40)), (FIN - 210, 'left'))] + [put('ic_maglie', m, sd, 11, clearM=5, unlessBuilt=0) for m, sd in ((FIN - 130, 'left'), (FIN - 100, 'right'), (FIN - 76, 'left'), (FRA - 20, dn(FRA - 20)), (140, 'right'))] + [put('al_alphorn', FIN - 34, 'right', 11, clearM=4, unlessBuilt=0)]
+    P += [put('al_flaggat', m, sd, 7.6, unlessBuilt=2) for m, sd in ((22, 'right'), (GOM + 60, 'left'), (TRA - 60, 'right'), (FRA + 10, 'left'), (FIN - 24, 'right'), (FIN - 150, 'left'))] + [put('al_benk', m, sd, 8.8, unlessBuilt=2) for m, sd in ((TRA - 90, 'right'), (WEI - 30, dn(WEI - 30)), (b(18) + 20, dn(b(18) + 20)), (b(12) + 20, dn(b(12) + 20)))] + [put('al_brunnen', m, sd, 6.6, clearM=2, unlessBuilt=2) for m, sd in ((260, 'left'), (GOM - 20, 'right'), (TRA + 10, 'right'))]
+    P += [put('al_bus', TRA + 150, 'right', 8.5, facing='along', rot=90, clearM=7, unlessBuilt=3), put('al_bus', FIN - 180, 'right', 9, facing='along', rot=90, clearM=7, unlessBuilt=0), put('al_fraese', FRA + 100, up(FRA + 100), 9.5, facing='along', rot=0, clearM=5, unlessBuilt=3)] + [put('al_motorrad', m, sd, 7.4, facing='along', rot=0, clearM=3, unlessBuilt=2) for m, sd in ((WEI - 60, dn(WEI - 60)), (FRA - 80, dn(FRA - 80)), (b(10) + 30, dn(b(10) + 30)), (FIN - 240, 'left'), (FIN - 60, 'right'))]
+    P += parked(R, [(m, R.choice(('left', 'right'))) for m in (120, 180, 420, 780, 1060, 2350, BRU + 60, GOM - 150, GOM + 110, 8000, 9800, TRA - 200, TRA - 188, TRA + 220, 11950, WEI + 70, 16120, FRA - 150, FRA - 138, FRA + 70, FIN - 300, FIN - 288, FIN - 276)])
+    S['life'] = {'kit': 'wildlife', 'name': 'Stelvio', 'ravens': 6, 'eagles': 3, 'moments': [{'kind': 'marmot', 'atM': 19400, 'count': 2, 'where': 'uphill', 'lateralM': [10, 20], 'spacingM': 7}, {'kind': 'cow', 'atM': 11250, 'count': 3, 'where': 'valley', 'lateralM': [14, 28], 'spacingM': 12}], 'cows': cows((1600, 220, 9), (2500, 220, 8), (5650, 200, 7), (9350, 200, 8), (11200, 220, 9), (17700, 240, 8)), 'marmots': [{'atM': 18900, 'radiusM': 160, 'count': 3}, {'atM': 21300, 'radiusM': 160, 'count': 3}]}
+    # (the finish looks back down the wall it has climbed)
+    S['finishView'] = {**FINISH_VIEW, 'brakeMps2': 4, 'bearingDeg': 72, 'side': 'left', 'pushM': 10, 'liftM': 18, 'pitchDeg': -10, 'arcM': 8, 'arcUpM': 5}
+    S['preview'] = {'positionM': 19050, 'camera': 'chase'}; return S
+
+
+SCENES = {'stelvio': stelvio}
+def main(): I.SCENES = SCENES; I.main()
+
+
+if __name__ == '__main__': main()
