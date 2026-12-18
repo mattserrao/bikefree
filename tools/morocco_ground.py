@@ -19,9 +19,9 @@ from japan_scenes import line
 KY = 111320.; LAT0 = 31.2; KX = KY * math.cos(math.radians(LAT0)); CELL = 15; VIEW = 19530
 N_, S_, W_, E_ = 31.312, 31.060, -4.300, -3.945
 
-# the stretches of open desert (metres; the ground that rules, the islands in it and how much of them): 7 ochre earth, 8 black stones, 0 a pale pan of gravel or dried mud, 4 sand
-CHAPTERS = ((0, 7300, 7, 0, .3), (7300, 8700, 7, 8, .3), (8700, 10100, 0, 7, .25), (10100, 11700, 8, 7, .25), (11700, 13000, 7, 0, .35), (13000, 14400, 0, 4, .6), (14400, 16500, 8, 7, .15), (16500, 17700, 0, 8, .15), (17700, 19200, 8, 7, .35), (19200, 20100, 7, 8, .25),
-            (20100, 20900, 0, 4, .5), (20900, 22300, 8, 4, .2), (22300, 23700, 0, 4, .4), (23700, 24900, 4, 7, .4), (24900, 25900, 8, 4, .4), (25900, 28000, 4, 0, .35), (28000, 1e9, 4, 7, .12))
+# the stretches of open desert (metres; the ground that rules, the islands in it and how much of them): 7 ochre earth, 8 black stones, 10 a pale pan of gravel or dried mud, 4 sand
+CHAPTERS = ((0, 7300, 7, 10, .3), (7300, 8700, 7, 8, .3), (8700, 10100, 10, 7, .25), (10100, 11700, 8, 7, .25), (11700, 13000, 7, 10, .35), (13000, 14400, 10, 4, .6), (14400, 16500, 8, 7, .15), (16500, 17700, 10, 8, .15), (17700, 19200, 8, 7, .35), (19200, 20100, 7, 8, .25),
+            (20100, 20900, 10, 4, .5), (20900, 22300, 8, 4, .2), (22300, 23700, 10, 4, .4), (23700, 24900, 4, 7, .4), (24900, 25900, 8, 4, .4), (25900, 28000, 4, 10, .35), (28000, 1e9, 4, 7, .12))
 
 
 def bftg(p): b = gzip.open(p).read(); n = struct.unpack('<I', b[4:8])[0]; o = 8 + n + (4 - (8 + n) % 4) % 4; return json.loads(b[8:8 + n]), b[o:]
@@ -79,7 +79,7 @@ def main():
         a = along(max(0, min(END, mm) - 1200)); b = along(min(END, mm)); l = math.hypot(b[0] - a[0], b[1] - a[1]); dx, dz = (b[0] - a[0]) / l, (b[1] - a[1]) / l; e = max(0, mm - END); return b[0] + dx * e + dz * o, b[1] + dz * e - dx * o, math.degrees(math.atan2(-dz, dx))
     # every dune's own outline (the foot that stands out of the ground), slid away from the road until it is as near as it is meant to be, and off the map's houses
     KIT = json.load(open('models/maghreb/sahara.json')); foot = {}
-    for a in ('ma_dunestar', 'ma_dunestarb', 'ma_duneridge', 'ma_duneridgeb', 'ma_dunebarkhan'): p = np.frombuffer(base64.b64decode(KIT['assets'][a]['position']), '<i2').reshape(-1, 3) / KIT['positionScale']; p = p[p[:, 1] > (-1.3 if 'barkhan' in a else .8)]; foot[a] = p[::max(1, len(p) // 500), ::2]
+    for a in ('ma_dunestar', 'ma_dunestarb', 'ma_duneridge', 'ma_duneridgeb', 'ma_dunebarkhan'): p = np.frombuffer(base64.b64decode(KIT['assets'][a]['position']), '<i2').reshape(-1, 3) / KIT['positionScale']; p = p[p[:, 1] > (-1.3 if 'barkhan' in a else .8)]; foot[a] = p[::max(1, len(p) // 3000), ::2]
     road = cKDTree(np.stack([rx, rz], 1)); HO = np.array([((b[1] - W_) * KX, (N_ - b[0]) * KY) for b in H['buildings']]); HT = cKDTree(HO)
     def slide(asset, mm, gap, turn, sc, sd=1, o0=None, sink=1.5, low_=True):
         o = o0 or gap
@@ -93,14 +93,15 @@ def main():
     gap = lambda mm: np.interp(mm, [22500, 24500, 26500, 28000, 29200, 31500, 32000, 33200, 33700, 34600, 35200, 36500, 40000], [2600, 1700, 800, 260, 70, 60, 120, 120, 55, 55, 110, 130, 300])
     k = 0
     for mm in range(22600, END + 3200, 400):   # the front: star dunes, and long crests that run at a slant to the road, so one flank is in the sun and one is not
-        a = ('ma_dunestar', 'ma_duneridge', 'ma_dunestarb', 'ma_duneridgeb')[k % 4]; k += 1; big_ = 'star' in a; slide(a, mm + Rn.uniform(-60, 60), gap(mm) * Rn.uniform(.85, 1.3), Rn.uniform(0, 360) if big_ else Rn.choice((1, -1)) * Rn.uniform(22, 50) + 180 * (Rn.random() < .5), Rn.uniform(.45, .75) if big_ else Rn.uniform(.6, .95))
+        a = ('ma_dunestar', 'ma_duneridge', 'ma_dunestarb', 'ma_duneridge')[k % 4]; k += 1; big_ = 'star' in a; slide(a, mm + Rn.uniform(-60, 60), gap(mm) * Rn.uniform(.85, 1.3), Rn.uniform(0, 360) if big_ else Rn.choice((1, -1)) * Rn.uniform(22, 50) + 180 * (Rn.random() < .5), Rn.uniform(.45, .75) if big_ else Rn.uniform(.6, .95))
     for mm in range(23200, END + 3600, 620): slide(Rn.choice(('ma_dunestar', 'ma_dunestarb')), mm, gap(mm) + Rn.uniform(260, 420), Rn.uniform(0, 360), Rn.uniform(1.05, 1.5))
     for mm in range(24200, END + 3800, 950): slide(Rn.choice(('ma_dunestar', 'ma_dunestarb')), mm, gap(mm) + Rn.uniform(700, 950), Rn.uniform(0, 360), Rn.uniform(1.7, 2.3))
     x, z, yaw = off(END + 250, 1150); put('ma_dunestarb', x, z, yaw + 40, 2.6, 2)                                                   # the Great Dune, over the finish
     for mm in range(27000, END - 200, 105):   # crescents by the road, more and bigger towards the end, some on the right
         for sd in (1, -1):
+            if 31950 < mm < 33250 or mm > 35050: continue   # (the villages keep their streets)
             if Rn.random() < (.3 + .4 * step(27000, 31000, mm)) * (1 if sd > 0 else .55): slide('ma_dunebarkhan', mm, 8 + Rn.random() ** 1.5 * 60, Rn.uniform(-25, 25) + (180 if Rn.random() < .4 else 0), Rn.uniform(.5, 1.3) + .5 * step(29000, 33000, mm), sd, low_=False)
-    for mm in range(16600, END - 500, 70):    # and small ones that have walked up to the verge
+    for mm in range(16600, 35200, 70):    # and small ones that have walked up to the verge
         for sd in (1, -1):
             if Rn.random() < .06 + .4 * step(20500, 29000, mm) and not VIEW - 70 < mm < VIEW + 70: slide('ma_dunebarkhan', mm, 5.2 + Rn.random() ** 2 * 14, Rn.uniform(-20, 20) + (180 if Rn.random() < .5 else 0), Rn.uniform(.16, .42), sd, low_=False)
     json.dump(D, open('tools/morocco_erg.json', 'w'), separators=(',', ':')); print(stars, 'star dunes,', len(D), 'dunes in all')

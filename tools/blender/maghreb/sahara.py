@@ -59,7 +59,7 @@ def ridge(S, n, m, crest, height, wind, lee, turn=0., at=(0, 0), ripple=0, base=
             q = (h[i] * (1 - d) ** p / max(h.max(), 1e-6))[:, None]
             if side > 0: k = DEEP * (1 - q ** .6) + (GOLD * (1 - q) + CREAM * q) * q ** .6; k = k * (1 + .035 * np.sin(x * .05 + y * .09)[:, None])
             else: k = LEE_D * (1 - q) + LEE * q
-            if ripple: k = k * (1 + (np.arange(mm + 1) % 2 * 2 - 1)[:, None] * (.075 if side > 0 else .03) * np.clip(1.4 - d, 0, 1)[:, None])
+            if ripple: k = k * (1 + (np.arange(mm + 1) % 2 * 2 - 1)[:, None] * (.03 if side > 0 else .02) * np.clip(1.4 - d, 0, 1)[:, None])
             C[i] = k * pale
         S.grid(X, C)
 
@@ -76,7 +76,7 @@ def star(arms, H=100., n=20, m=10, seed=0):
                 f = .5 - .5 * math.cos(math.pi * j / m) if i else j / m; th = a + (b - a) * f; h = -9.
                 for w, ar in ((q, a), (q + 1, b)):
                     d = r * abs(math.sin(min(math.pi / 2, abs(th - ar)))); al = r * max(0, math.cos(min(math.pi / 2, abs(th - ar)))); c0 = crest(w, al if abs(th - ar) > 1e-6 else r); W = max(c0, 4) * (2.6 if w == q else 1.75); h = max(h, (c0 + 9) * max(0, 1 - d / W) ** (1.35 if w == q else 1.12) - 9)
-                h = H if i == 0 else h; X[i, j] = (r * math.cos(th), r * math.sin(th), h); k = max(0, h / H) ** .7; C[i, j] = (DEEP * (1 - k) + (GOLD * .5 + CREAM * .5) * k) * (1 + .03 * math.sin(r * .05 + th * 9)) * (1 if j < m * .55 else .95) * (1 + .05 * math.sin(h * .55 + math.sin(th * 5 + r * .02) * 2)) * (.975 + .05 * (((i * 7919 + j * 104729 + q * 31) % 97) / 97))
+                h = H if i == 0 else h; X[i, j] = (r * math.cos(th), r * math.sin(th), h); k = max(0, h / H) ** .7; C[i, j] = (DEEP * (1 - k) + (GOLD * .5 + CREAM * .5) * k) * (1 + .03 * math.sin(r * .05 + th * 9)) * (1 if j < m * .55 else .95) * (1 + .02 * math.sin(r * .06 + th * 7)) * (.975 + .05 * (((i * 7919 + j * 104729 + q * 31) % 97) / 97))
         S.grid(X, C)
     return S
 def dunestar(l): return star([(.35, 420, .22, 4.2), (2.5, 330, -.25, 3.6), (4.45, 440, .22, 4.8)], 100, *((34, 18), (18, 10))[l])
@@ -195,7 +195,7 @@ def built():
         """A ksar given up to the wind: 46 m of broken walls round nothing, a gate with no door, two stumps of towers, heaps of fallen earth."""
         M = K.Mesh(f'ruine-{lod}'); r = random.Random(21); n = (14, 9, 5)[lod]
         def broken(x0, y0, x1, y1, h, t=.55):
-            L = math.hypot(x1 - x0, y1 - y0); ux, uy = (x1 - x0) / L, (y1 - y0) / L; hh = [max(.4, h * (.62 + .38 * math.sin(k * 1.7 + x0)) + r.uniform(-.8, .5)) for k in range(n + 1)]; P = lambda k, s, z, w: (x0 + ux * L * k / n - uy * s * w, y0 + uy * L * k / n + ux * s * w, z)
+            L = math.hypot(x1 - x0, y1 - y0); ux, uy = (x1 - x0) / L, (y1 - y0) / L; hh = [max(.5, h * (.78 + .22 * math.sin(k / n * 9 + x0)) + r.uniform(-.22, .2) - (1.6 if r.random() < .1 else 0)) for k in range(n + 1)]; P = lambda k, s, z, w: (x0 + ux * L * k / n - uy * s * w, y0 + uy * L * k / n + ux * s * w, z)
             for k in range(n):
                 c = r.choice((E, E_D, E, E_L)); [poly(M, [P(k, s, -.6, t), P(k + 1, s, -.6, t), P(k + 1, s, hh[k + 1], t * .55), P(k, s, hh[k], t * .55)], c) for s in (1, -1)]; poly(M, [P(k, 1, hh[k], t * .55), P(k + 1, 1, hh[k + 1], t * .55), P(k + 1, -1, hh[k + 1], t * .55), P(k, -1, hh[k], t * .55)], E_L)
         broken(-23, 8, -3.2, 8, 4.6); broken(3.2, 8, 23, 8, 3.8); broken(-23, 8, -23, -16, 3.6); broken(23, 8, 23, -10, 2.6); broken(-23, -16, 8, -17, 2.8); broken(-12, 8, -12, -8, 3.2); broken(9, 3, 9, -12, 2.4)
