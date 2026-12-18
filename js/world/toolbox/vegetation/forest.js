@@ -48,6 +48,7 @@ export class ForestPlanner {
     this.roles = { ...DEFAULT_ROLES, ...(Z?.roles || {}) };
     this.giants = new RegExp(this.roles.giants); this.broadCrowns = new RegExp(this.roles.broadCrowns);
     this.zoneData = Z?.bands ? {
+      maxSlope: Z.maxSlope, sinkM: Z.sinkM,   // [colombia 2] no tree on ground steeper than maxSlope; sinkM: a trunk set this much deeper per unit of slope (its downhill side hung in the air on a cut bank)
       bands: Z.bands.map((b) => ({ maxM: b.maxM ?? Infinity, mix: weighted(b.mix), shady: b.shady && weighted(b.shady), sunny: b.sunny && weighted(b.sunny), wet: b.wet && weighted(b.wet) })),
       alpine: Z.alpine && weighted(Z.alpine), broadleaf: Z.broadleaf && weighted(Z.broadleaf), conifer: Z.conifer && weighted(Z.conifer),
       broadleafMaxM: Z.broadleafMaxM,   // [japan] above this height (m) no broadleaf or town trees, whatever the land cover says
@@ -162,7 +163,9 @@ export class ForestPlanner {
       if (this.windows && extra > this.windows.keep && this._inWindow(x, z, y, shore, near, windowCache)) continue;
       if (this.landscape.isWater?.(x, z, y)) continue;
       const v = this.landscape.vegetationAt(x, z);
-      if (v.slope > 1.25) continue;   // cliffs
+      if (v.slope > (this.zoneData?.maxSlope ?? 1.25)) continue;   // cliffs
+      // [colombia 2] (a scene with sinkM) none on the bank cut for the road: the ground drawn there is lower than the trees' own height, and they hung in the air
+      if (this.zoneData?.sinkM && near && this.route?.ele && roadD < 34 && Math.abs(y - this.route.ele[near.i]) > (roadD - 3) * .6) continue;
       const edge = smoothstep(this.edge.mown - 1, this.edge.shrub + 3, roadD) * smoothstep(3, 14, shore);
       // an old burn: silver snags, more thinly, over fireweed and young lodgepole
       const burn = this.landscape.burnAt?.(x, z) || 0;
@@ -203,7 +206,7 @@ export class ForestPlanner {
           if (roadD < need) continue;
           if (roadD < need + 6) tilt = 0;
         }
-        add(`${species}${variant}${SUFFIX[tier]}`, x, y - .2, z, k * (1 - v.alpine * .2), rot, k, tilt, rot * 1.7);
+        add(`${species}${variant}${SUFFIX[tier]}`, x, y - .2 - (this.zoneData?.sinkM ? this.zoneData.sinkM * v.slope * k + (near && roadD < 26 ? Math.max(0, Math.min(2.4, (y - this.route.ele[near.i] - .8) * .5)) : 0) : 0), z, k * (1 - v.alpine * .2), rot, k, tilt, rot * 1.7);
         continue;
       }
       // open ground: avalanche-chute alder, treeline krummholz, talus on the steep, meadow flowers by the road

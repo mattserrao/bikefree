@@ -18,7 +18,7 @@ test('the Races section opens on the tours: the prebuilt ones and the standings 
   assert.equal(doc.querySelector('[data-rtab="tours"]').getAttribute('aria-selected'), 'true');
   await page.until(() => $('rvTours').querySelectorAll('.tc-card[data-tour]').length >= 10, 4000, 'the tours');
   const names = [...$('rvTours').querySelectorAll('.tc-card[data-tour] .tc-body > b')].map((h) => h.textContent);
-  assert.deepEqual(names.slice(0, 17), ['Corsa delle Quattro Terre', 'Vuelta al Valle', 'Vuelta al Altiplano', 'Vuelta de los Cuatro Vientos', 'Kaze Tour', 'Tour of the Gods', 'Tour of the Long White Cloud', 'Tour of the Fjords', 'Tour of the High Passes', 'Cape Tour', 'Southern Cross Tour', 'Tour de l’Atlas', 'Tour of the World Classics', 'Tour des Légendes', 'Alpine tour', 'West Coast tour', 'Upstate NY tour'], '([globe] the countries\' tours first, then the home island\'s five)');
+  assert.deepEqual(names.slice(0, 18), ['Corsa delle Quattro Terre', 'Cali Classic', 'Vuelta de los Cóndores', 'Vuelta al Altiplano', 'Vuelta de los Cuatro Vientos', 'Kaze Tour', 'Tour of the Gods', 'Tour of the Long White Cloud', 'Tour of the Fjords', 'Tour of the High Passes', 'Cape Tour', 'Southern Cross Tour', 'Tour de l’Atlas', 'Tour of the World Classics', 'Tour des Légendes', 'Alpine tour', 'West Coast tour', 'Upstate NY tour'], '([globe] the countries\' tours first, then the home island\'s five)');
   // (the Alpine tour's stages: on its card's back)
   $('rvTours').querySelector('.tc-card[data-tour="alpine"]').click();
   const back = doc.querySelector('.tf[data-tour="alpine"] .tf-back');
@@ -110,16 +110,16 @@ test('[brumes tours] a tour under way, saved by the last version (v0.28.1\'s sha
   const { TOUR_BY_ID } = await import('../js/race/tours.js');
   const { activeTour } = await import('../js/app/tours-ui.js');
   // (v0.28.1 wrote this: the tour's own copy of its stages, its setup and standings — no region, image or grand fields)
-  const old = newTour({ id: 'vuelta-al-valle', name: 'Vuelta al Valle', stages: [{ item: 'builtin-park-km18', name: 'KM18' }, { item: 'builtin-park-picodeaguila', name: 'Pico de Águila' }] },
+  const old = newTour({ id: 'vuelta-al-valle', name: 'Cali Classic', stages: [{ item: 'builtin-park-km18', name: 'KM18' }, { item: 'builtin-park-picodeaguila', name: 'Pico de Águila' }] },
     { size: 20, mode: 'teams', difficulty: 'medium', plan: 'protect', role: 'leader', ftp: 200, seed: 99 });
   Object.assign(old, { stage: 1, gc: { you: 3000, b1: 3010 }, names: { b1: 'A' }, results: [{ stage: 0, winner: 'you', userPlace: 1, field: 20 }], fatigue: { b1: 0.97 } });
   page.window.localStorage.setItem(`bikefree.tours.v1.${profiles.active?.id || 'local'}`, JSON.stringify({ active: old, mine: [], history: [] }));
   $('homeLink').click();
   await page.until(() => !$('hubCont').hidden, 2000, 'the continue bar');
-  assert.match($('hubCont').textContent, /Today's ride · Vuelta al Valle/, '[1.0.2] "Today\'s ride" on the home screen');
+  assert.match($('hubCont').textContent, /Today's ride · Cali Classic/, '[1.0.2] "Today\'s ride" on the home screen');
   assert.match($('hubCont').textContent, /Stage 2 of 2 · Pico de Águila/);
   assert.ok($('hubCont').querySelector('[data-tour-go]'), 'one click to ride it');
-  assert.match($('rvCont').textContent, /Continue Vuelta al Valle · Stage 2 of 2/, 'the Races section keeps its bar');
+  assert.match($('rvCont').textContent, /Continue Cali Classic · Stage 2 of 2/, 'the Races section keeps its bar');
   assert.equal(activeTour().stages[1].item, 'builtin-park-picodeaguila');
   assert.ok(TOUR_BY_ID['vuelta-al-valle'], 'its tour still known (its kit and XP)');
   const { raceRoutes } = await import('../js/app/races-view.js');

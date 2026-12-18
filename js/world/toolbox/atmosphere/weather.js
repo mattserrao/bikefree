@@ -258,7 +258,7 @@ export class Weather {
       if (Math.abs(d) > 1e-3) { this.state[key] += d * k; moving = true; } else this.state[key] = this.target[key];
     }
     // [peru-bolivia] a road climbing into the cloud (mist.closeM): no sun in there
-    const C = this.options.mist; if (C?.closeM) { const s = this.world.s ?? 0, q = Math.round(Math.sqrt(Math.max(0, Math.min(1, (s - C.fromM) / (C.rampM || 300)))) * (1 - (this.world._fin?.clear ?? 0) * .6) * 25) / 25; if (q !== this._cloudK) { this._cloudK = q; moving = true; } }
+    const C = this.options.mist; if (C?.closeM) { const s = this.world.s ?? 0, q = Math.round(Math.sqrt(Math.max(0, Math.min(1, (s - C.fromM) / (C.rampM || 300))) * Math.min(1, Math.max(0, ((C.toM ?? Infinity) - s) / (C.fadeM || 150)))) * (1 - (this.world._fin?.clear ?? 0) * .6) * 25) / 25; if (q !== this._cloudK) { this._cloudK = q; moving = true; } }
     if (moving) this._apply();
     const cam = this.world.camera.position, s = this.state;
     this.rainUniforms.bfCam.value.copy(cam);
@@ -299,10 +299,11 @@ export class Weather {
         su.sunColor.value.copy(sb.sun).lerp(fog.color, inside * .6);
       }
       // ([km18 realism, 13 Dec] mist: { fromM, toM, amount } — thin cloud-forest mist over that stretch of road: the near air
+      //  ([colombia 2, 17 Dec] fadeM: how gradually the stretch ends: a road that climbs out of the cloud again)
       //  greys a little and the far edge comes in by up to a third — the views stay open; owner: "clear top, light mist")
       const M = this.options.mist, rs = this.world.s;
       if (M && rs != null && !this.world.path) {
-        const k = Math.min(1, Math.max(0, (rs - M.fromM) / (M.rampM || 300))) * Math.min(1, Math.max(0, ((M.toM ?? Infinity) - rs) / 150)) * (M.amount ?? .5) * (1 - (this.world._fin?.clear ?? 0));   // ([km18 open items] owner: clear the mist once stopped at the top)
+        const k = Math.min(1, Math.max(0, (rs - M.fromM) / (M.rampM || 300))) * Math.min(1, Math.max(0, ((M.toM ?? Infinity) - rs) / (M.fadeM || 150))) * (M.amount ?? .5) * (1 - (this.world._fin?.clear ?? 0));   // ([km18 open items] owner: clear the mist once stopped at the top)
         if (k > 0 && M.closeM) { const q = Math.sqrt(k); fog.near = fog.near ** (1 - q) * 3 ** q; fog.far = fog.far ** (1 - q) * M.closeM ** q; }   // (in equal steps of how far one sees, not metres)
         else if (k > 0) { fog.near += (25 - fog.near) * k * .6; fog.far += (base.far * .6 - fog.far) * k; }
         if (k > 0) { fog.color.lerp(M.closeM ? CLOUD : MIST, k * (M.grey ?? .45));

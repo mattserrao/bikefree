@@ -1,5 +1,5 @@
 // [france, 15 Dec 2026] Planted rows beside a route's road (scene "treeRows": [{ fromM, toM, everyM, lateralM, sides, species,
-// scale, gap, rows, rowM }]): the planes of a Paris boulevard, a northern road's poplars, limes round a square. The trees are the
+// scale, gap, rows, rowM, latToM }]): the planes of a Paris boulevard, a northern road's poplars, limes round a square. The trees are the
 // pack's own names (suite.trees grows them) and go to the tree engine as one tile per 192 m, the same as the forest's.
 // planTreeRows() → { key: [{ x, y, z, sp, v, s, sy, rot }] }.
 import { roadFrame } from '../roadside/details.js';
@@ -20,7 +20,9 @@ export function planTreeRows(rows, route, index, heightAt, buildings = [], { til
     const R = randomSequence(8100 + n * 17), sp = w.species || ['platane0'], every = w.everyM || 12, sides = w.sides === 'left' ? [-1] : w.sides === 'right' ? [1] : [-1, 1];
     for (let m = w.fromM; m <= Math.min(end, w.toM); m += every) for (const sg of sides) for (let r = 0; r < (w.rows || 1); r++) {
       const a = R(), b = R(), c = R(); if (a < (w.gap || 0)) continue;
-      const { position: p } = roadFrame(route, index, m, sg * ((w.lateralM || 8) + r * (w.rowM || 7)));
+      // [colombia 2, 17 Dec] latToM: not a row but a scatter — each tree somewhere between lateralM and latToM, more of them near (Cocora's wax palms over the pastures)
+      const off = w.latToM ? (w.latToM - (w.lateralM || 8)) * R() ** 1.5 : 0, along = w.latToM ? (R() - .5) * every : 0;
+      const { position: p } = roadFrame(route, index, Math.max(1, Math.min(end, m + along)), sg * ((w.lateralM || 8) + off + r * (w.rowM || 7)));
       if (index.nearest(p.x, p.z, clearM) || built(p.x, p.z)) continue;   // (never in another leg's road, nor in a house)
       const spot = `${Math.round(p.x / 5)},${Math.round(p.z / 5)}`; if (taken.has(spot)) continue; taken.add(spot);   // (an avenue ridden both ways plants its row once)
       const s = (w.scale || 1) * (.88 + b * .24);

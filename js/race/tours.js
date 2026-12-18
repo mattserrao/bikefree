@@ -1,4 +1,4 @@
-// The prebuilt tours ([home, 14 Dec 2026], owner's choice: "Vuelta al Valle, Alpine tour, West Coast tour, Upstate NY: CNY +
+// The prebuilt tours ([home, 14 Dec 2026], owner's choice: "Vuelta al Valle (now the Cali Classic), Alpine tour, West Coast tour, Upstate NY: CNY +
 // SKAN"; the Alpine tour's second stage a summit finish — "Make short summit finish route" — and other CNY / SKAN routes).
 // Each stage: a route item (js/app/routes-menu.js ids) and, optionally, where on it the stage starts (ridden forward to its
 // end). Les 21 Virages is the Alpe's own route from Le Bourg-d'Oisans: the same scene, polished as the Tour stage was.
@@ -26,8 +26,12 @@ export const TOURS = [
   { id: 'corsa-quattro-terre', name: 'Corsa delle Quattro Terre', where: 'Italy · sea, dust, lake and rock', region: 'Italy', image: 'routes/places/siena.webp', field: { size: 25, mode: 'teams' },
     stages: [{ item: 'builtin-park-cipressapoggio', name: 'Cipressa e Poggio', sub: 'The Riviera: two climbs and a sprint' }, { item: 'builtin-park-siena', name: 'Siena', sub: 'White roads to the Campo' },
       { item: 'builtin-park-ghisallo', name: 'Ghisallo', sub: 'Lake Como, then up through the chestnuts' }, { item: 'builtin-park-trecime', name: 'Tre Cime', sub: 'The summit finale in the Dolomites' }] },
-  { id: 'vuelta-al-valle', name: 'Vuelta al Valle', where: 'Colombia', region: 'Colombia', image: 'routes/places/picodeaguila.webp', field: { size: 20, mode: 'teams' },
+  { id: 'vuelta-al-valle', name: 'Cali Classic', where: 'Colombia · the two climbs above Cali', region: 'Colombia', image: 'routes/places/picodeaguila.webp', field: { size: 20, mode: 'teams' },
     stages: [{ item: 'builtin-park-km18', name: 'KM18' }, { item: 'builtin-park-picodeaguila', name: 'Pico de Águila' }] },
+  // [colombia 2, 17 Dec] owner: "Change V al Valley to 'Cali Classic'" (its id stays: tours in progress and the jerseys won hang on it); the palms, the canyon, the cloud, the sea
+  { id: 'vuelta-condores', name: 'Vuelta de los Cóndores', where: 'Colombia · wax palms, the Chicamocha canyon, the Alto de Letras and the walls of Cartagena', region: 'Colombia', image: 'routes/places/cocora.webp', field: { size: 30, mode: 'teams' },
+    stages: [{ item: 'builtin-park-cocora', name: 'Valle de Cocora', sub: 'Short and green: up to the wax palms' }, { item: 'builtin-park-chicamocha', name: 'Chicamocha', sub: 'Out of the canyon, then over the plateau' },
+      { item: 'builtin-park-letras', name: 'Alto de Letras', sub: 'The queen stage: 39 km up, through the clouds' }, { item: 'builtin-park-cartagena', name: 'Cartagena', sub: 'Flat, and a sprint behind the clock tower at sunset' }] },
   // [peru-bolivia, 15 Dec] (owner: the four new regions' first; the third stage the Death Road's whole climb, the last out and back)
   // the valley, the citadel, the Yungas ledge, the salt
   { id: 'vuelta-altiplano', name: 'Vuelta al Altiplano', where: 'Peru and Bolivia · valley, citadel, ledge and salt', region: 'Peru and Bolivia', image: 'routes/places/uyuni.webp', field: { size: 25, mode: 'teams' },

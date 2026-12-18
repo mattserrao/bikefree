@@ -184,7 +184,7 @@ function logoTexture(name) {
     }, undefined, () => { delete LOGOS[name]; reject(new Error(`logo ${name} failed to load`)); });
   });
 }
-const PATTERNS = { plain: 0, bands3: 1, hoops: 2, polka: 3, sash: 4, panel: 5, rainbow: 6, fade: 7, aguayo: 8, azulejo: 9, seigaiha: 10, meandros: 11, fern: 12, knit: 13, edelweiss: 14, protea: 15, wattle: 16, zellige: 17, hairpins: 18 };
+const PATTERNS = { plain: 0, bands3: 1, hoops: 2, polka: 3, sash: 4, panel: 5, rainbow: 6, fade: 7, aguayo: 8, azulejo: 9, seigaiha: 10, meandros: 11, fern: 12, knit: 13, edelweiss: 14, protea: 15, wattle: 16, zellige: 17, palma: 18, cardon: 19, hairpins: 20 };
 const FRAME_DESIGNS = { plain: 0, fade: 1, splatter: 2, pearl: 3, twotone: 4 };   // [1.3.0]
 const TAPE_PATTERNS = { plain: 0, twotone: 1, camo: 2 };
 
@@ -295,10 +295,23 @@ function riderMaterial(map, kit = null, share = null) {
           }
           if (id < 7.5) return mix(uJP, uJA, smoothstep(.2, .8, t));                          // fade
           // [peru-bolivia] an aguayo: woven bands of unequal width, thin lines between, a row of diamonds in the wide one
-          if (id > 17.5) {   // [iconic] hairpins: one road folded up the mountain, a line of the second colour running up beside it, the peaks' snow at the shoulders
+          if (id > 19.5) {   // [iconic] hairpins: one road folded up the mountain, a line of the second colour running up beside it, the peaks' snow at the shoulders
             vec2 q = vRest.xy; float h = .052, r = q.y / h, k = floor(r), f = fract(r), s = mod(k, 2.) < .5 ? 1. : -1., w = .105, x = q.x * s, y = (x / w * .5 + .5);
             float road = abs(f - clamp(y, 0., 1.)), bend = smoothstep(w * 1.02, w * .9, abs(q.x));
             if (road < .16 && bend > .5) return uJP; if (road > .24 && road < .31 && bend > .5) return uJQ; return uJA;
+          }
+          if (id > 18.5) {   // [colombia 2] cardon: a canyon's beds of rock across the hem and the shoulders, candelabra cacti standing on the chest between them
+            float y = vRest.y - uKS.z, H = uKS.w - uKS.z, v = y / H; float wob = .012 * sin(vRest.x * 23.) + .006 * sin(vRest.x * 61.);
+            if (v < .2 || v > .84) { float k = floor((y + wob) / .022); return mod(k, 3.) < .5 ? uJQ : mod(k, 3.) < 1.5 ? uJA : mix(uJA, uJB, .55); }
+            float c = floor(vRest.x / .085 + .5), x = abs(vRest.x - c * .085), h = .5 + .12 * mod(abs(c) * 1.7, 1.), t = (v - .2) * H, T = (h - .2) * H * 1.2;
+            float arm = .024, w = .0065; bool trunk = x < w && t < T; bool elbow = abs(t - T * .42) < w && x < arm; bool up = abs(x - arm) < w * .85 && t > T * .42 - w && t < T * .82;
+            return trunk || elbow || up ? uJP : uJA;
+          }
+          if (id > 17.5) {   // [colombia 2] palma: wax palms, thin trunks of different heights with a small round head, over bands of mist that deepen to the hem
+            float H = uKS.w - uKS.z, v = (vRest.y - uKS.z) / H; float c = floor(vRest.x / .052 + .5), r = fract(sin(c * 12.99 + 4.1) * 43758.5), x = vRest.x - c * .052 - (r - .5) * .02, top = .46 + .4 * r;
+            vec2 q = vec2(x, (v - top) * H); float a = atan(q.y, q.x), R = .019 * (.72 + .28 * abs(cos(a * 4.5)));
+            if (length(q) < R && (q.y > -.006 || abs(a) < .6 || abs(a) > 2.5)) return uJP; if (abs(x) < .0022 && v < top) return uJP;
+            float m = v + .02 * sin(vRest.x * 19.) + .01 * sin(vRest.x * 47. + 1.); return m < .16 ? uJB : m < .27 ? mix(uJB, uJQ, .6) : m < .39 ? uJQ : uJA;
           }
           if (id > 16.5) {   // [morocco] zellige: eight-pointed stars set corner to corner, crosses of green between them, a saffron heart in each (an invented tiling)
             vec2 q = vRest.xy; q.x = abs(q.x); vec2 u = (fract(q / .058 + .5) - .5) * 2.; vec2 w = abs(u), d = abs(vec2(u.x + u.y, u.x - u.y)) * .7071;

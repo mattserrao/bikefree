@@ -3563,7 +3563,7 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
-## v1.21.0 — World Classics: Stelvio, Haleakalā, Wuling Pass, Snaefell Mountain (branch `iconic-test`, 17 Dec)
+## v1.22.0 — World Classics: Stelvio, Haleakalā, Wuling Pass, Snaefell Mountain (branch `iconic-test`, 17 Dec; merged 18 Dec)
 
 Owner: "Routes may be shorter. Pick the four highest quality routes and build these on a test branch." Answers: Stelvio whole, the others their best part; fewer routes,
 fully polished, before all four roughed in; Stelvio on an early-summer morning with snow banks, Haleakalā at sunrise above the clouds, Wuling in late sun over a sea of
@@ -3582,7 +3582,30 @@ on each, kit.
 - [x] Checked: course check (no fails), clipping check (no fails), photos, targeted tests. Not run: the full test suite.
 - Not like the real ones: the gate, stalls, geese, silverswords, boulders, snow banks and farm walls are placed by hand; more trees on Hehuanshan's ridges than there are; the
   grandstand, inn and lodges are simplified; riders keep right on the Isle of Man; race names invented; the motorcycle race's name and marks left out.
-- [ ] Ride it on the owner's devices (frame rate, trainer feel); then merge.
+- [ ] Ride it on the owner's devices (frame rate, trainer feel).
+
+## v1.21.0 — Colombia's second set (branch `colombia2-test`, 17 Dec; merged 18 Dec)
+
+Owner: "Build 1-4 on a test branch … create the maps using the same process. Then spend time polishing the maps once finished. Textures, blender .py for modeling,
+road curve smoothing, details along routes." Answers: Letras from Padua, a second start at Delgaditas; Chicamocha in late afternoon light with the cable car, goats and
+condors, fruit and snack stalls, and a second start partway up; Letras through the clouds, the Nevado del Ruiz larger than life; Cocora ends at the hamlet, the mist
+lifting; Cartagena at sunset, crowds in the old town; on the mountains crowds in towns and at finishes only; "Change V al Valley to 'Cali Classic'. These 4 new maps
+become a new four stage tour"; kit: wax palm and misty green, canyon red and cactus; branch and test link only.
+
+- [x] Routes (`tools/colombia_scenes.py`): Valle de Cocora 11.1 km / 534 m (Salento → Cocora, 2,406 m), Chicamocha 27.0 km / 1,291 m (Pescadero → the canyon rim →
+      Aratoca), Alto de Letras 39.4 km / 1,919 m (Padua → the pass, 3,663 m), Cartagena 16.7 km, flat (the clock tower → Getsemaní → Manga → Bocagrande → the walls).
+- [x] Blender kits `models/colombia/*.json` (`tools/blender/colombia/colombia.py`): about 70 models; Cartagena's walls and San Felipe stand on OSM's outlines
+      (`tools/cartagena_walls.json`); street houses shoulder to shoulder in Salento, Padua, Delgaditas, Pescadero, Aratoca and the old town.
+- [x] Plants, pack "cordillera": wax palm, frailejón, candelabra cactus, dry-forest acacia, coconut palm, tropical almond; prickly pear, tussock, bougainvillea.
+- [x] Toolbox, all asked for by a scene key: `placeTrim` (placed models draw their tile, render, stone and timber from the trim sheet), `tidyWindows` in a building
+      style (no window cut by the ground or on a wall too narrow for it), `vegetation.zones.high` (the páramo's plants and colour), `treeRows.latToM` (a scatter),
+      `weather.mist.toM/fadeM` with `closeM` (a road that climbs out of the cloud), `terrainBuild.caps`, `lagoonsAtSea`, `lowLandM`, `vegetation.rockTint`.
+- [x] Road lines by the owner's rule: the middle line only in the country, edges in the towns. Cartagena's road smoothed, two needless U-turns out.
+- [x] Vuelta de los Cóndores (4 stages); Vuelta al Valle is now the Cali Classic (its id stays); kit: five jerseys and the winner's (two new patterns, `palma` and
+      `cardon`), shorts, two frames, helmet, glasses, socks, tyres, tape, gloves; segments and achievements; "Four condors" for all four.
+- Not like the real ones: the Ruiz stands about 2 km taller; wax palms are thicker round the hamlet; town houses along the road, farms, stalls, goats and condors are
+  placed by hand; Cartagena's inner streets have the kit's houses, not the real fronts; the cathedral and San Pedro Claver are simplified; race names invented.
+- [ ] Ride it on the owner's devices.
 
 ## v1.20.0 — Route polish, phases 1 and 2 (branch `polish-phase2-test`, 17 Dec)
 

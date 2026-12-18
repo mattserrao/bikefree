@@ -34,6 +34,12 @@
    "km18",
    "picodeaguila"
   ],
+  "condores": [
+   "chicamocha",
+   "letras",
+   "cocora",
+   "cartagena"
+  ],
   "AN": [
    "vallesagrado",
    "machupicchu",
@@ -121,6 +127,10 @@
   "trecime": "IT",
   "km18": "CO",
   "picodeaguila": "CO",
+  "chicamocha": "CO",
+  "letras": "CO",
+  "cocora": "CO",
+  "cartagena": "CO",
   "vallesagrado": "PE",
   "machupicchu": "PE",
   "deathroad": "BO",
@@ -381,11 +391,22 @@
    "id": "general-region-co",
    "xp": 250,
    "name": "Escarabajo de Colombia",
-   "description": "Ride both Colombian climbs",
+   "description": "Ride KM18 and Pico de Águila",
    "group": "Places",
    "criteria": {
     "type": "region",
     "region": "CO"
+   }
+  },
+  {
+   "id": "general-region-condores",
+   "xp": 250,
+   "name": "Four condors",
+   "description": "Ride Valle de Cocora, Chicamocha, Alto de Letras and Cartagena",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "condores"
    }
   },
   {
