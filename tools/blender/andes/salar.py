@@ -20,7 +20,7 @@ def tone(c, k):
     v = [max(0, min(255, round(int(c[i:i + 2], 16) * k))) for i in (1, 3, 5)]; return '#%02x%02x%02x' % tuple(v)
 
 
-def blocks(M, x0, x1, y0, y1, z0, z1, lod, R, bw=.9, bh=.45):
+def blocks(M, x0, x1, y0, y1, z0, z1, lod, R, bw=1.15, bh=.55):
     """A wall or pile of cut salt: near, every block its own tone (with the brown band of a rainy year); far, one box."""
     if lod == 2: bx(M, x0, x1, y0, y1, z0, z1, SALT_D, skip=('b',)); return
     C = ['#f1eee6', '#e9e4d9', '#dcd5c7', '#efebe2', '#d2c8b6', '#e4ddcf']; k = 1 if lod == 0 else 2; rows = max(1, round((z1 - z0) / bh / k))
@@ -144,7 +144,7 @@ def mercado(lod):
         for s in (-1, 1): bar(M, (x + s * a, 1.5, -.3), (x + s * a, 1.5, 2.07), .035, WOOD, 4)
         bx(M, x - a + .1, x + a - .1, .1, 1.0, -.2, .82, SALT_D, skip=('b',)); quad2(M, (x - a + .1, 1.02, .1), (x + a - .1, 1.02, .1), (x + a - .1, 1.02, .82), (x - a + .1, 1.02, .82), AGUAYO[(k + 2) % 6])
         if lod == 2: continue
-        for j in range(5): u = x - a + .35 + j * .52; bx(M, u, u + .4, .25, .8, .82, .95 + R.random() * .3, (AGUAYO + ['#f6f3ec', '#f6f3ec'])[R.randrange(8)])
+        for j in range(4): u = x - a + .35 + j * .65; bx(M, u, u + .5, .25, .8, .82, .95 + R.random() * .3, (AGUAYO + ['#f6f3ec', '#f6f3ec'])[R.randrange(8)])
         for j in range(4): u = x - a + .25 + j * .66; quad2(M, (u, -.75, 1.0), (u + .55, -.75, 1.0), (u + .55, -.75, 2.4), (u, -.75, 2.4), AGUAYO[(j + k) % 6])
         if k % 2 == 0: person(M, x + .5, -.2, 0, lod, AGUAYO[(k + 1) % 6], '#5a3550', hat='#4a3426')
     if lod < 2: person(M, -3, 2.6, math.pi, lod, '#e8a21f', hat='#d8d2c4'); person(M, 3.6, 2.4, 2.7, lod, '#3a6fa0', hat='#2a2c2e'); person(M, 4.5, 2.7, 3.5, lod, '#c8322c', hat='#efe8d6')
@@ -213,14 +213,14 @@ def tienda(lod):
 def patio(lod):
     """A yard open to the street: low salt wall, a clay oven, washing on the line, a heap, a cargo tricycle, two rooms behind."""
     M = K.Mesh(f'patio-{lod}'); R = random.Random(103)
-    for a, b in ((-8, -2.2), (1.2, 8)): blocks(M, a, b, -.45, 0, -2.6, 1.0, lod, R, .8, .4)
-    bx(M, -8, 8, -10.9, -.12, -2.8, -.04, '#c9a27a', skip=('b',)); mudwall(M, -8, 0, -11, -6.8, -3.2, 2.7, lod, R); stoned(M, -8, 0, -11, -6.8, 2.7, .8, lod, R); bx(M, -5.2, -4.2, -6.8, -6.74, 0, 2.0, TEAL); window(M, -2.2, -6.8, 1.0, .9, .9, lod, None, TEAL)
-    blocks(M, 2, 8, -11, -7.2, -3.2, 2.4, lod, R); stoned(M, 2, 8, -11, -7.2, 2.4, .8, lod, R, '#a7795c'); bx(M, 4.4, 5.5, -7.2, -7.14, 0, 1.95, '#c8652c')
+    for a, b in ((-8, -2.2), (1.2, 8)): blocks(M, a, b, -.45, 0, -4.4, 1.0, lod, R, .8, .4)
+    bx(M, -8, 8, -10.9, -.12, -4.6, -.04, '#c9a27a', skip=('b',)); mudwall(M, -8, 0, -11, -6.8, -4.8, 2.7, lod, R); stoned(M, -8, 0, -11, -6.8, 2.7, .8, lod, R); bx(M, -5.2, -4.2, -6.8, -6.74, 0, 2.0, TEAL); window(M, -2.2, -6.8, 1.0, .9, .9, lod, None, TEAL)
+    blocks(M, 2, 8, -11, -7.2, -4.8, 2.4, lod, R); stoned(M, 2, 8, -11, -7.2, 2.4, .8, lod, R, '#a7795c'); bx(M, 4.4, 5.5, -7.2, -7.14, 0, 1.95, '#c8652c')
     dome(M, 5.8, -3.4, 0, [(1.15, 0), (1.1, .5), (.75, 1.0), (0, 1.25)], '#a8603f', seg(lod, 10, 7, 5)); bx(M, 5.5, 6.1, -2.4, -2.28, .05, .6, '#241a16'); heap(M, -5.6, -3, 1.6, 1.3, lod, R)
     for x in (-2.6, 3.4): bar(M, (x, -4.6, 0), (x, -4.6, 2.2), .05, WOOD, 4)
     for k in range(6 if lod < 2 else 3): x = -2.4 + k * .95; quad2(M, (x, -4.6, 1.15 + (k % 3) * .12), (x + .75, -4.6, 1.1 + (k % 3) * .12), (x + .75, -4.6, 2.1), (x, -4.6, 2.1), (AGUAYO + ['#f4f1ea'])[k * 3 % 7])
     if lod < 2:
-        person(M, 2.2, -3.2, -.4, lod, '#c8285a', '#4a3550', hat='#4a3426'); x, y = -1.2, -2.0; bx(M, x - .6, x + .6, y, y + 1.1, .55, .95, '#2f6fa8'); [bar(M, (x + t - .04, y + .5, .36), (x + t + .04, y + .5, .36), .36, '#2c2a28', 10) for t in (-.66, .66)]; bar(M, (x - .03, y - 1.3, .36), (x + .03, y - 1.3, .36), .36, '#2c2a28', 10); bar(M, (x, y, .6), (x, y - 1.2, .75), .04, '#c8322c', 4); bx(M, x - .12, x + .12, y - 1.1, y - .8, .95, 1.03, DARK)
+        person(M, 2.2, -4.8, -.4, lod, '#c8285a', '#4a3550', hat='#4a3426'); x, y = -1.2, -2.0; bx(M, x - .6, x + .6, y, y + 1.1, .55, .95, '#2f6fa8'); [bar(M, (x + t - .04, y + .5, .36), (x + t + .04, y + .5, .36), .36, '#2c2a28', 10) for t in (-.66, .66)]; bar(M, (x - .03, y - 1.3, .36), (x + .03, y - 1.3, .36), .36, '#2c2a28', 10); bar(M, (x, y, .6), (x, y - 1.2, .75), .04, '#c8322c', 4); bx(M, x - .12, x + .12, y - 1.1, y - .8, .95, 1.03, DARK)
     return M
 
 
@@ -241,7 +241,7 @@ def corral(lod):
     n = seg(lod, 14, 9, 6); dome(M, -12.5, -1, 2.0, [(3.1, 0), (2.5, .7), (1.5, 1.5), (.4, 2.15), (0, 2.3)], THATCH, n); mudwall(M, -19.5, -15.4, -3, .4, -.7, 2.1, lod, R); stoned(M, -19.5, -15.4, -3, .4, 2.1, .7, lod, R)
     bx(M, -17.9, -17.1, .4, .46, 0, 1.75, BLUE); cols = ['#ece4d4', '#8a5a3a', '#d8c3a0', '#5c4030', '#f1ebdf', '#b98a5c', '#e6d6bb', '#ece4d4']
     for k in range((6, 5, 4)[lod]):
-        x, y = (R.uniform(-5, 5), R.uniform(-5, 5)) if k < 5 else (R.uniform(-4, 6), R.uniform(9.5, 12)); camelid(M, x, y, R.uniform(0, 6.28), R.uniform(.85, 1.05), cols[k % 8], max(1, lod), k % 4 == 1, AGUAYO if k % 4 == 0 else None)
+        x, y = (R.uniform(-5, 5), R.uniform(-5, 5)) if k < 5 else (R.uniform(-4, 6), R.uniform(9.5, 12)); camelid(M, x, y, R.uniform(0, 6.28), R.uniform(.85, 1.05), cols[k % 8], 2 if lod or k % 3 else 1, k % 4 == 1, AGUAYO if k % 3 == 0 else None)
     if lod < 2: person(M, -8.8, 6.2, -.9, lod, '#b3325a', '#3a2a40', hat='#4a3426')
     return M
 
@@ -310,7 +310,7 @@ def palacio(lod):
         a, b = sorted((s * 5.5, s * 18)); blocks(M, a, b, -9, -1, -.8, 5.4, lod, R, 1.6, .7); gable(M, a, b, -9, -1, 5.4, 2.6, .8, '#b39a5c', '#e2dacb', along='x'); drum(s * 19.5, -4, 3.9, 6.0)
         for k in range(4):
             x = s * (7.2 + k * 2.9)
-            for z in (.9, 3.5): window(M, x, -1, z, 1.15, 1.35, lod, None, '#8f6f4a')
+            for z in (.9, 3.5): window(M, x, -1, z, 1.15, 1.35, max(lod, 1), None, '#8f6f4a')
         if lod < 2: bx(M, a, b, -1, -.9, 2.75, 2.95, WOOD_D)
         for x in (s * 18.6, s * 20.4):
             for z in (1.0, 3.7): bx(M, x - .4, x + .4, -.25, -.05, z, z + 1.2, GLASS)
@@ -405,7 +405,7 @@ def cactus(M, x, y, z, h, lod, R, arms=None):
 
 def rock(M, x, y, z, r, R, lod, cols):
     """A lump of fossil coral: many-faced, pale on top, rust below."""
-    n = (7, 5, 4)[lod]; L = [(1.0, -.5), (1.08, .12), (.8, .55), (.35, .82)]; J = [[R.uniform(.72, 1.2) for _ in range(n)] for _ in L]; P = lambda i, k: (x + math.cos((k + i * .4) / n * math.tau) * r * L[i][0] * J[i][k % n], y + math.sin((k + i * .4) / n * math.tau) * r * L[i][0] * J[i][k % n], z + L[i][1] * r)
+    n = (6, 4, 4)[lod]; L = [(1.0, -.5), (1.08, .12), (.8, .55), (.35, .82)]; J = [[R.uniform(.72, 1.2) for _ in range(n)] for _ in L]; P = lambda i, k: (x + math.cos((k + i * .4) / n * math.tau) * r * L[i][0] * J[i][k % n], y + math.sin((k + i * .4) / n * math.tau) * r * L[i][0] * J[i][k % n], z + L[i][1] * r)
     for i in range(len(L) - 1):
         for k in range(n): c = tone(R.choice(cols), (.78, .98, 1.14)[i]); M.face([P(i, k), P(i, k + 1), P(i + 1, k + 1)], c); M.face([P(i, k), P(i + 1, k + 1), P(i + 1, k)], tone(c, 1.07))
     M.face([P(len(L) - 1, k) for k in range(n)], tone(cols[0], 1.2))
@@ -417,7 +417,7 @@ CORAL = ['#a98462', '#b8946e', '#95705a', '#c2a37c', '#8c6a50']
 def isla(lod):
     """An island in the salt: a hump of coral rock 150 m long, cactus all over it, a white beach line at its foot, a path and a herder's hut.
     Long side along X; the shore nearest the rider is +Y."""
-    M = K.Mesh(f'isla-{lod}'); R = random.Random(95); A, B, H = 74, 30, 21; nx, ny = ((66, 30), (24, 11), (13, 6))[lod]
+    M = K.Mesh(f'isla-{lod}'); R = random.Random(95); A, B, H = 74, 30, 21; nx, ny = ((56, 30), (22, 12), (13, 8))[lod]
     hump = lambda u, v: max(0, 1 - u * u - v * v)
     wob = lambda x, y: math.sin(x * .13 + 1.2) * math.cos(y * .19) * .5 + math.sin(x * .31 + y * .23) * .28 + math.sin(x * .07 - y * .11 + 2) * .5
     def hgt(x, y):
@@ -425,7 +425,9 @@ def isla(lod):
         if e <= 0: return -.6
         ridge = .62 + .38 * math.exp(-((u - .28) / .3) ** 2) - .3 * math.exp(-((u + .28) / .14) ** 2); s = e ** .62 * H * ridge + wob(x, y) * 1.5 * min(1, e * 4); st = 3.0
         return -.6 + s * .55 + (math.floor(s / st) + min(1, (s % st) / st * 2.2)) * st * .45 + .2      # (ledges: the old lake's shores)
-    X = lambda i: -A * 1.02 + 2.04 * A * i / nx; Y = lambda j: -B * 1.04 + 2.08 * B * j / ny; J = {}
+    raw = hgt
+    hgt = lambda x, y: max(.5 + .3 * math.sin(x * .7 + y), raw(x, y)) if hump(x / A, y / B) > .03 else raw(x, y)                  # (no hollow under the salt where the saddle is low)
+    X = lambda i: -A * 1.02 + 2.04 * A * i / nx; Y = lambda j: -B * 1.22 + 2.44 * B * j / ny; J = {}
     def P(i, j):
         if (i, j) not in J: x, y = X(i) + (R.uniform(-.9, .9) if 0 < i < nx else 0), Y(j) + (R.uniform(-.8, .8) if 0 < j < ny else 0); J[i, j] = (x, y, hgt(x, y))
         return J[i, j]
@@ -437,11 +439,11 @@ def isla(lod):
                 z = sum(p[2] for p in t) / 3; a, b = [t[1][k] - t[0][k] for k in range(3)], [t[2][k] - t[0][k] for k in range(3)]; N = (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]); up = N[2] / (math.sqrt(sum(v * v for v in N)) or 1)
                 c = R.choice(['#d2bf9c', '#c4ab86', '#dccdb0', '#b89a76']) if z < .9 else R.choice(CORAL[:3]) if up < .78 or (int(z / 1.5 + math.sin(t[0][0] * .2)) % 3 == 0) else R.choice(['#b39a68', '#a89060', '#bda672', '#a58a62']); M.face(list(t), tone(c, R.uniform(.9, 1.1)))
     S = random.Random(96)
-    for k in range((72, 22, 8)[lod]):                                               # rocks: big ones at the foot, on the rider's side above all
+    for k in range((46, 12, 5)[lod]):                                               # rocks: big ones at the foot, on the rider's side above all
         a = S.uniform(0, math.tau); e = S.choice((.97, .9, .7, .5)); x, y = math.cos(a) * A * e, (abs(math.sin(a)) if S.random() < .7 else math.sin(a)) * B * e; rock(M, x, y, max(0, hgt(x, y)), S.uniform(.8, 2.6) * (1.15 if lod else 1), S, max(lod, 1 if k % 3 else 0), CORAL)
     for k in range((30, 14, 0)[lod]): a = .25 + 2.64 * k / (30 if lod == 0 else 14); rock(M, math.cos(a) * A * 1.0 + S.uniform(-1.5, 1.5), math.sin(a) * B * S.uniform(.93, 1.02), -.2, S.uniform(1.1, 2.5), S, max(lod, 1 if k % 2 else 0), CORAL)      # (along the shore the rider passes)
     S = random.Random(97)
-    for k in range((92, 60, 36)[lod]):
+    for k in range((76, 46, 30)[lod]):
         a, e = S.uniform(0, math.tau), math.sqrt(S.random()) * .9; x, y = math.cos(a) * A * e, math.sin(a) * B * e * (1 if k % 3 else .9); z = hgt(x, y); z > .8 and cactus(M, x, y, z, S.uniform(3.5, 9.5), max(lod, 1 if (k % 6 or y < 4) else 0), S)
     if lod < 2:                                                                      # the steps up and the hut at their foot
         for k in range(26): x, y = -8 - k * .9 * (1 if k < 13 else -1) - (0 if k < 13 else 23.4), 31 - k * .95; z = hgt(x, y); bx(M, x - .9, x + .9, y - .5, y + .5, z - .5, z + .28, '#d8c8a8', skip=('b',))
