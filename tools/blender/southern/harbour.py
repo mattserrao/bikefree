@@ -14,8 +14,8 @@ import math, random
 from france import K, bar, bx, cyl, gable, hip, dome, seg, DARK, IRON
 from kaap import poly
 G = None
-ST, ST_D, ST_L, BRK, BRK_D, CRM, IRN, SLT, COP, LYS, LYS2, WTR = '#d6ac74', '#b98d58', '#e6c592', '#a85a42', '#8a4836', '#efe4cc', '#2f4a42', '#66707a', '#6fa08a', '#ffd48a', '#ffbe6a', '#3c4c5a'
-CO = (ST, '#cfa46c', '#ddb57e', '#d2a870', '#c99c64')
+ST, ST_D, ST_L, BRK, BRK_D, CRM, IRN, SLT, COP, LYS, LYS2, WTR = '#c9b491', '#a8937a', '#ddd0b8', '#9c5f4c', '#7f4a3c', '#efe4cc', '#2f4a42', '#66707a', '#6fa08a', '#ffdca6', '#f5bd78', '#4c6070'
+CO = (ST, '#c1ab88', '#d1bd9b', '#c6b08f', '#bba582')
 Mk = lambda n, l: K.Mesh(f'{n}-{l}')
 
 
@@ -38,11 +38,11 @@ def pane(M, axis, at, s, u, z, w, h, on, frame=CRM, rnd=False, lod=0, cols=(LYS,
         o = 1 if (s > 0) == (axis == 'x') else -1; M.face(f(1.24, .04)[::o], frame); g.face(f(1, .09)[::o], c)
     else: q(g, u - w / 2, u + w / 2, z, z + h, .08, c)
     if lod == 0: q(M, u - .04, u + .04, z, z + h, .1, frame); q(M, u - w / 2, u + w / 2, z + h * .5 - .04, z + h * .5 + .04, .1, frame)
-def lace(M, axis, at, u0, u1, z, h, col, lod, up=False, step=.42):
+def lace(M, axis, at, u0, u1, z, h, col, lod, up=False, step=.36):
     """Iron lace: a fringe of points under a verandah (or standing as a rail), a bar along it."""
-    n = max(2, int((u1 - u0) / step)) if lod == 0 else 0; P = lambda u, v: (at, u, v) if axis == 'x' else (u, at, v); d = 1 if up else -1
-    for k in range(n): a = u0 + (u1 - u0) * k / n; b = u0 + (u1 - u0) * (k + 1) / n; m = (a + b) / 2; poly(M, [P(a, z), P(b, z), P(m + .05, z + d * h), P(m - .05, z + d * h)], col)
-    lod == 1 and poly(M, [P(u0, z), P(u1, z), P(u1, z + d * h * .5), P(u0, z + d * h * .5)], col)
+    n = max(2, int((u1 - u0) / (step if up else step * .8))) if lod == 0 else 0; P = lambda u, v: (at, u, v) if axis == 'x' else (u, at, v); d = 1 if up else -1; q = .07 if up else (u1 - u0) / max(n, 1) / 2
+    for k in range(n): m = u0 + (u1 - u0) * (k + .5) / n; poly(M, [P(m - q, z), P(m + q, z), P(m + .035, z + d * h), P(m - .035, z + d * h)], col)
+    not up and lod < 2 and poly(M, [P(u0, z), P(u1, z), P(u1, z - h * .45), P(u0, z - h * .45)], col)
     b = .05; (bx(M, at - b, at + b, u0, u1, z - b, z + b, col) if axis == 'x' else bx(M, u0, u1, at - b, at + b, z - b, z + b, col)); up and (bx(M, at - b, at + b, u0, u1, z + h, z + h + .08, col) if axis == 'x' else bx(M, u0, u1, at - b, at + b, z + h, z + h + .08, col))
 def mix(a, b, t): t = max(0, min(1, t)); A, B = K.rgb(a), K.rgb(b); return tuple(x + (y - x) * t for x, y in zip(A, B))
 
@@ -55,15 +55,15 @@ def shell(M, c, yaw, H, W, L, back, lod):
     def light(q, i, j):
         u = [q[1][k] - q[0][k] for k in range(3)]; v = [q[-1][k] - q[0][k] for k in range(3)]; x = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]); d = math.sqrt(sum(e * e for e in x)) or 1; x = [e / d for e in x]
         s = max(0, -.93 * x[0] + .12 * x[1] + .3 * x[2]); f = max(0, -.55 * x[1] - .2 * x[0] + .25); low = 1 - min(1, (q[0][2] - 11) / 46)
-        a = mix('#a3abca', '#fff0d6', .36 + .8 * s + .42 * f + .2 * low); rib = (1., .925)[i % 2] * (1., .975)[j % 2]; return tuple(min(1, e * rib) for e in a)
+        a = mix('#b4bad6', '#fffaee', .36 + .8 * s + .42 * f + .2 * low); rib = (1., .925)[i % 2] * (1., .975)[j % 2]; return tuple(min(1, e * rib) for e in a)
     for s in (-1, 1):
         g = lambda t, u: (lambda r: Q(r[0] * u, s * W * (1 - u) + s * W * .34 * math.sin(math.pi * u) * (.55 + .45 * t), r[2] * u + H * .05 * math.sin(math.pi * u)))(ridge(t))
         for i in range(n):
             for j in range(m):
-                q = [g(i / n, j / m), g((i + 1) / n, j / m), g((i + 1) / n, (j + 1) / m), g(i / n, (j + 1) / m)]; q = q if j else q[1:]; q = q if s < 0 else q[::-1]; k = light(q, i, j); N.face(q, k); i > n * .6 and N.face(q[::-1], mix('#8a7a74', '#ffd9a0', .45 * (1 - j / m)))
-    E = [(lambda r: (r[0] * u * .8, W * (1 - u) * .96 + W * .3 * math.sin(math.pi * u), r[2] * u * .9))(ridge(1)) for u in [j / m for j in range(m + 1)]]; b = 6 if lod == 0 else 2
+                q = [g(i / n, j / m), g((i + 1) / n, j / m), g((i + 1) / n, (j + 1) / m), g(i / n, (j + 1) / m)]; q = q if j else q[1:]; q = q if s < 0 else q[::-1]; k = light(q, i, j); N.face(q, k); i > n * .42 and N.face(q[::-1], mix('#cfc3bd', '#ffe4bd', 1 - j / m))
+    E = [(lambda r: (r[0] * u * .5, W * (1 - u) * .95 + W * .27 * math.sin(math.pi * u), r[2] * u * .84))(ridge(1)) for u in [j / m for j in range(m + 1)]]; b = 6 if lod == 0 else 2
     for j in range(m):
-        for k in range(b): e, f = -1 + 2 * k / b, -1 + 2 * (k + 1) / b; poly(N, [Q(E[j][0], E[j][1] * e, E[j][2]), Q(E[j + 1][0], E[j + 1][1] * e, E[j + 1][2]), Q(E[j + 1][0], E[j + 1][1] * f, E[j + 1][2]), Q(E[j][0], E[j][1] * f, E[j][2])], mix('#ffdc92', '#8a5a34', j / m * .85 + .16 * (k % 2)))
+        for k in range(b): e, f = -1 + 2 * k / b, -1 + 2 * (k + 1) / b; poly(N, [Q(E[j][0], E[j][1] * e, E[j][2]), Q(E[j + 1][0], E[j + 1][1] * e, E[j + 1][2]), Q(E[j + 1][0], E[j + 1][1] * f, E[j + 1][2]), Q(E[j][0], E[j][1] * f, E[j][2])], mix('#ffd9a0', '#7a5540', j / m * .85 + .16 * (k % 2)))
 def opera(lod):
     """The Opera House: a broad podium of pink granite, two processions of shells and the little pair on the south-west; its bows face +y."""
     M = Mk('opera', lod); P = [(-58, -92), (58, -92), (60, 40), (46, 88), (12, 94), (-14, 94), (-48, 84), (-60, 36)]
@@ -72,7 +72,7 @@ def opera(lod):
         for (x0, y0), (x1, y1) in zip(R, R[1:] + R[:1]):
             n = 1 if lod == 2 else max(1, int(math.dist((x0, y0), (x1, y1)) / 9))
             for j in range(n):
-                a, b = j / n, (j + 1) / n; p = lambda t, z, o=1.: ((x0 + (x1 - x0) * t) * o, (y0 + (y1 - y0) * t) * o, z); M.face([p(a, z0), p(b, z0), p(b, z1), p(a, z1)], mix(c, '#8f7264', .0 if j % 2 else .16))
+                a, b = j / n, (j + 1) / n; p = lambda t, z, o=1.: ((x0 + (x1 - x0) * t) * o, (y0 + (y1 - y0) * t) * o, z); M.face([p(a, z0), p(b, z0), p(b, z1), p(a, z1)], mix(c, '#9f8476', .0 if j % 2 else .16))
                 if z0 > 0 and y0 + y1 > -170: e = (b - a) * .12; lit(M).face([p(a + e, z0 + .9, 1.004), p(b - e, z0 + .9, 1.004), p(b - e, z0 + 3.1, 1.004), p(a + e, z0 + 3.1, 1.004)], ('#ffcf84', '#ffbd68')[j % 2])
         M.face([(x, y, z1) for x, y in R], '#c9a894')
     n = (14, 8, 4)[lod]; [bx(M, -44, 44, -92 - 26 + 26 * k / n, -92 + 4, -6, -5 + 17 * (k + 1) / n - 1, ('#cbaa96', '#bb9a86')[k % 2], skip=('b',)) for k in range(n)]
@@ -94,7 +94,7 @@ def bridge(lod):
     M = Mk('bridge', lod); r = random.Random(32); C, D, S = '#7f8c92', '#67757c', '#cdb893'; A = 251.5; w = 15.2; n = 28 if lod < 2 else 14
     lo = lambda x: 9 + 107 * (1 - (x / A) ** 2); hi = lambda x: 66 + 68 * (1 - (x / A) ** 2); X = [-A + 2 * A * k / n for k in range(n + 1)]
     # the deck: footway | lanes | the arch's foot | road | road | the arch's foot | the railway | cycleway  (east to west: -y is the Opera House's side)
-    asph, conc, ball, walk, cyc = ('#6a6c70', '#64666b', '#707276', '#676a6c'), ('#a6a49c', '#9c9a92', '#aeaaa0'), ('#83786a', '#7a6f62', '#8c8172'), ('#b8ad9c', '#ada28f', '#c1b7a6'), ('#7c8a80', '#748278', '#86948a')
+    asph, conc, ball, walk, cyc = ('#75706a', '#6f6a65', '#7b766f', '#726d68'), ('#a09a90', '#989288', '#a7a196'), ('#83786a', '#7a6f62', '#8c8172'), ('#b8ad9c', '#ada28f', '#c1b7a6'), ('#7c8a80', '#748278', '#86948a')
     BAND = ((-24.5, -21.9, walk, .22), (-21.9, -17, asph, 0), (-17, -13.5, conc, .12), (-13.5, 0, asph, 0), (0, 13.5, asph, 0), (13.5, 17, conc, .12), (17, 21.9, ball, .04), (21.9, 24.5, cyc, .22)); m = (110, 110, 22)[lod]
     for k in range(m):
         a, b = -640 + 990 * k / m, -640 + 990 * (k + 1) / m; za, zb = deck(a), deck(b)
@@ -124,7 +124,7 @@ def bridge(lod):
     for k, a in enumerate(X):
         k % (2 if lod == 2 else 1) == 0 and bar(M, (a, -w, hi(a)), (a, w, hi(a)), .5, D, 4)
         if lod < 2 and k < n: bar(M, (a, -w, hi(a)), (X[k + 1], w, hi(X[k + 1])), .3, D, 4); lo(a) > deck(a) + 9 and (bar(M, (a, -w, lo(a)), (X[k + 1], w, lo(X[k + 1])), .35, D, 4), bar(M, (a, w, lo(a)), (X[k + 1], -w, lo(X[k + 1])), .35, D, 4))
-    gr = ('#d3c09c', '#c9b48e', '#dac8a6', '#c2ad87')
+    gr = ('#cdc0a8', '#c3b59c', '#d4c8b2', '#bbad94')
     for sx in (-1, 1):   # the pylons: courses of granite, a doorway through, a stepped top
         for sy in (-1, 1):
             x, y = sx * 268, sy * 29.5; t = lambda a, b, h0, h1, f=1.: wall(M, x - a, x + a, y - b, y + b, h0, h1, gr, 4.2, lod, r)
@@ -156,7 +156,7 @@ def store(lod, n=5, w=7.2):
     """A row of gabled stores on the cove: sandstone below, brick above, an arched cart door and a hoist to each, tables under lamps in front."""
     M = Mk('store', lod); r = random.Random(5); d = 9; x0 = -n * w / 2
     for k in range(n):
-        a, b = x0 + k * w, x0 + (k + 1) * w; m = (a + b) / 2; wall(M, a, b, -d, d, -1.5, 4, CO, 1, lod, r); wall(M, a, b, -d, d, 4, 9.6, (BRK, '#b0634a', '#a05440', '#b66a50'), 1.4, lod, r); gable(M, a, b, -d, d, 9.6, 3.4, .12, SLT, BRK, 'y'); bx(M, a - .25, a + .25, d, d + .22, -1.5, 9.8, ST_D, skip=('b',)); bx(M, a, b, d, d + .12, 3.85, 4.15, ST_L)
+        a, b = x0 + k * w, x0 + (k + 1) * w; m = (a + b) / 2; wall(M, a, b, -d, d, -1.5, 4, CO, 1, lod, r); wall(M, a, b, -d, d, 4, 9.6, (BRK, '#a36855', '#945a48', '#aa6f5a'), 1.4, lod, r); gable(M, a, b, -d, d, 9.6, 3.4, .12, SLT, BRK, 'y'); bx(M, a - .25, a + .25, d, d + .22, -1.5, 9.8, ST_D, skip=('b',)); bx(M, a, b, d, d + .12, 3.85, 4.15, ST_L)
         for s, Y in ((1, d), (-1, -d)):
             pane(M, 'y', Y, s, m, .1, 2, 2.2, True, ST_L, True, lod); [pane(M, 'y', Y, s, m + e, .9, .95, 1.5, (k + i) % 3 > 0, ST_L, True, lod) for i, e in enumerate((-2.3, 2.3))]
             for i, z in enumerate((4.7, 7.5)): bx(M, m - .85, m + .85, *ro(s, Y, .12), z, z + 2, '#3f5a50', skip=('b',)); [pane(M, 'y', Y, s, m + e, z + .2, .95, 1.3, (k * 2 + i + int(e)) % 3 == 0, ST_L, True, lod) for e in (-2.3, 2.3)]
@@ -171,7 +171,7 @@ def store(lod, n=5, w=7.2):
     return M
 def bond(lod):
     """A bond store: four brick floors over a sandstone foot, a loading bay up the middle, iron shutters, a parapet."""
-    M = Mk('bond', lod); r = random.Random(8); X, Y = 13, 8; wall(M, -X, X, -Y, Y, -2, 3.8, CO, 1, lod, r); wall(M, -X, X, -Y, Y, 3.8, 15.4, (BRK, '#b0634a', '#9f5341', '#a85e49'), 1.6, lod, r); bx(M, -X - .25, X + .25, -Y - .25, Y + .25, 15.4, 16.1, ST_L); bx(M, -X - .12, X + .12, -Y - .12, Y + .12, 3.6, 4, ST_L); bx(M, -2.6, 2.6, Y - .4, Y + .25, 16.1, 18, BRK); gable(M, -2.6, 2.6, Y - .4, Y + .25, 18, 1.3, .15, ST_L, BRK, 'y'); hip(M, -X + 1, X - 1, -Y + 1, Y - 1, 16.1, 2.4, 0, SLT)
+    M = Mk('bond', lod); r = random.Random(8); X, Y = 13, 8; wall(M, -X, X, -Y, Y, -2, 3.8, CO, 1, lod, r); wall(M, -X, X, -Y, Y, 3.8, 15.4, (BRK, '#a36855', '#945a48', '#a06250'), 1.6, lod, r); bx(M, -X - .25, X + .25, -Y - .25, Y + .25, 15.4, 16.1, ST_L); bx(M, -X - .12, X + .12, -Y - .12, Y + .12, 3.6, 4, ST_L); bx(M, -2.6, 2.6, Y - .4, Y + .25, 16.1, 18, BRK); gable(M, -2.6, 2.6, Y - .4, Y + .25, 18, 1.3, .15, ST_L, BRK, 'y'); hip(M, -X + 1, X - 1, -Y + 1, Y - 1, 16.1, 2.4, 0, SLT)
     for s, q in ((1, Y), (-1, -Y)):
         pane(M, 'y', q, s, 0, .1, 3, 2.3, True, ST_L, True, lod); [bx(M, -1.1, 1.1, *ro(s, q, .12), z, z + 2.2, '#37524a', skip=('b',)) for z in (4.4, 7.2, 10, 12.8)]; bar(M, (0, q, 17), (0, q + s * 2, 17), .16, DARK, 4)
         for i, x in enumerate((-11, -8.2, -5.4, 5.4, 8.2, 11)): [pane(M, 'y', q, s, x, z, 1.25, 1.6, (i * 2 + j) % 3 != 1, ST_L, True, lod) for j, z in enumerate((1, 4.6, 7.4, 10.2, 12.9))]
@@ -192,13 +192,13 @@ def tavern(lod):
     return M
 def terr(lod, n=4, w=5.4):
     """Four terrace houses: painted render and stone, a two-storey verandah of iron lace to each, party walls, chimneys, little front gardens."""
-    M = Mk('terr', lod); x0 = -n * w / 2; Y = 4; T = ((CRM, '#2f5a4a'), ('#c9876a', CRM), ('#a9bcc0', '#22404e'), (ST, '#7a2f26'), ('#e9cf9c', '#2c4a66'))
+    M = Mk('terr', lod); x0 = -n * w / 2; Y = 4; T = ((CRM, '#2f5a4a'), ('#c08a74', CRM), ('#a9bcc0', '#22404e'), ('#d9c7a6', '#7a2f26'), ('#e9cf9c', '#2c4a66'))
     for k in range(n):
-        a, b = x0 + k * w, x0 + (k + 1) * w; m = (a + b) / 2; c, t = T[k % 5]; h = 7.2 + .5 * (k % 2); bx(M, a, b, -6, Y, -2, h, c, skip=('b',)); bx(M, a - .16, a + .16, -6.2, Y + 2.3, -2, h + .9, ST_D, skip=('b',)); bx(M, a, b, Y - .3, Y, h, h + 1, c, skip=('b',)); bx(M, a, b, Y - .35, Y + .12, h + .9, h + 1.1, CRM); poly(M, [(a, Y - .3, h + .5), (b, Y - .3, h + .5), (b, -6, h - .6), (a, -6, h - .6)], SLT); bx(M, a + .3, a + 1.3, -2.6, -1.8, h, h + 2.4, BRK)
+        a, b = x0 + k * w, x0 + (k + 1) * w; m = (a + b) / 2; c, t = T[k % 5]; h = 7.2 + .5 * (k % 2); bx(M, a, b, -6, Y, -2, h, c, skip=('b',)); bx(M, a - .1, a + .1, -6.1, Y + 2.1, -2, h + .9, CRM, skip=('b',)); bx(M, a, b, Y - .3, Y, h, h + 1, c, skip=('b',)); bx(M, a, b, Y - .35, Y + .12, h + .9, h + 1.1, CRM); poly(M, [(a, Y - .3, h + .5), (b, Y - .3, h + .5), (b, -6, h - .6), (a, -6, h - .6)], SLT); bx(M, a + .3, a + 1.3, -2.6, -1.8, h, h + 2.4, BRK)
         poly(M, [(a, Y, 6.7), (b, Y, 6.7), (b, Y + 2.1, 6.1), (a, Y + 2.1, 6.1)], ('#8fa098', '#9db0a8')[k % 2]); bx(M, a, b, Y, Y + 2.1, 3.2, 3.4, '#8f7352'); lace(M, 'y', Y + 2, a + .2, b - .2, 6.08, .5, t if k % 2 else CRM, lod); lace(M, 'y', Y + 2, a + .2, b - .2, 3.5, .85, t, lod, True); lace(M, 'y', Y + 2, a + .2, b - .2, 3.15, .45, t if k % 2 else CRM, lod)
         pane(M, 'y', Y, 1, m - .9, .5, 1.5, 1.9, k % 3 != 1, CRM, False, lod); bx(M, m + 1, m + 2, Y, Y + .1, 0, 2.2, t); pane(M, 'y', Y, 1, m + 1.5, 2.3, .9, .4, True, CRM, False, 1); [pane(M, 'y', Y, 1, m + e, 3.5, 1.1, 2.2, (k + i) % 2 == 0, CRM, False, lod) for i, e in enumerate((-1.2, 1.2))]; [pane(M, 'y', -6, -1, m + e, z, 1, 1.5, (k + z) % 3 < 1, CRM, False, lod) for e in (-1.2, 1.2) for z in (.8, 4)]
         bx(M, a, b, Y + 3.8, Y + 4, -1.5, .5, ST_D, skip=('b',)); lod < 2 and lace(M, 'y', Y + 3.9, a, b, .5, .6, IRN, lod, True, .3)
-    e = -x0; bx(M, e - .16, e + .16, -6.2, Y + 2.3, -2, 8.2, ST_D); [pane(M, 'x', s * (e + .16), s, y, z, 1, 1.5, z > 3, CRM, False, lod) for s in (-1, 1) for y in (-4, 0) for z in (1, 4.4)]; return M
+    e = -x0; bx(M, e - .1, e + .1, -6.1, Y + 2.1, -2, 8.2, CRM); [pane(M, 'x', s * (e + .1), s, y, z, 1, 1.5, z > 3, CRM, False, lod) for s in (-1, 1) for y in (-4, 0) for z in (1, 4.4)]; return M
 def pier(lod):
     """The shore end of a finger wharf: two long floors of painted boards on a brick foot, big sliding doors, a broad gable with the pier's clock."""
     M = Mk('pier', lod); X, L = 13, 26; C, D, t = '#e2d3ae', '#d4c398', '#3f6a60'; bx(M, -X, X, -L, L, -6, 1, '#8c7c66', skip=('b',)); n = 13 if lod == 0 else 1
@@ -207,7 +207,7 @@ def pier(lod):
     bx(M, -X - .2, X + .2, -L - .2, L + .2, 4.85, 5.2, t); gable(M, -X, X, -L, L, 9.6, 4.4, .6, '#7d8a8c', C, 'y'); [bx(M, x - .22, x + .22, L, L + .25, -6, 9.6, t, skip=('b',)) for x in (-X + .2, -7, 7, X - .2)]
     for x in (-10, 0, 10): bx(M, x - 2.1, x + 2.1, L, L + .14, 1, 4.6, t); pane(M, 'y', L + .14, 1, x, 1.4, 3, 2.4, True, t, False, lod)
     [pane(M, 'y', L, 1, x, 5.9, 1.7, 2.2, (int(x) + 20) % 3 != 1, CRM, False, lod) for x in (-11, -8.6, -5, -2.5, 0, 2.5, 5, 8.6, 11)]; cyl_ = [(math.cos(math.tau * k / 14) * 1.35, L + .1, 11.6 + math.sin(math.tau * k / 14) * 1.35) for k in range(14)]; poly(lit(M), cyl_, '#ffe9b4'); lod < 2 and (bar(M, (0, L + .2, 11.6), (0, L + .2, 12.6), .07, DARK, 4), bar(M, (0, L + .2, 11.6), (.7, L + .2, 11.3), .07, DARK, 4))
-    for s in (-1, 1): [pane(M, 'x', s * X, s, y, z, 1.8, 2, (j + int(z)) % 3 != 1, CRM, False, lod) for j, y in enumerate(range(-23, 24, 4)) for z in (1.9, 6.2)]
+    for s in (-1, 1): [pane(M, 'x', s * X, s, y, z, 1.8, 2, (j + int(z)) % 3 != 1, CRM, False, lod) for j, y in enumerate(range(-21, 25, 4)) for z in (1.9, 6.2)]
     return M
 
 
@@ -218,7 +218,7 @@ def arcade(lod):
     for s in (1, -1):
         for k in range(b):
             x = -X + (k + .5) * step; e = (k * 7) % 5; big = k in (0, b // 2 - 1, b // 2, b - 1)
-            bx(M, x - step / 2 - .28, x - step / 2 + .28, *ro(s, s * Y, .5), -3, 16.4, ST_L if k % 2 else ST, skip=('b', 't')); pane(M, 'y', s * Y, s, x, .3, 3.3, 3, True, '#5a3f2c', False, max(lod, 1), (LYS, '#ffc878', '#ffe2a6'))
+            bx(M, x - step / 2 - .28, x - step / 2 + .28, *ro(s, s * Y, .5), -3, 16.4, ST_L if k % 2 else ST, skip=('b', 't')); pane(M, 'y', s * Y, s, x, .6, 3.3, 2.7, True, '#4a3a2e', False, lod, ('#ffdca6', '#f2c48c', '#ffe8c4')); lod == 0 and [bx(M, x + u - w, x + u + w, *ro(s, s * Y, .14), .6, h, c, skip=('b',)) for u, w, h, c in ((-1.1, .3, 1.5, '#7a4a48'), (-.2, .22, 1.2, '#48626e'), (.9, .4, 1.35 + .1 * e, ('#5f6b4a', '#8a5a3c')[k % 2]))]
             if lod < 2: pane(M, 'y', s * Y, s, x, 5.7, 2.4, 3.6, e > 1, ST_L, True, lod); [pane(M, 'y', s * Y, s, x + u, 12.2, .95, 2, (e + int(u)) % 2 == 0, ST_L, True, max(lod, 1)) for u in (-1, 1)]
             else: pane(M, 'y', s * Y, s, x, 5.7, 2.4, 4.4, e > 1, lod=2)
             k % 2 == 0 and bx(M, x - step / 2 - .4, x - step / 2 + .4, *ro(s, s * Y, .6), 17.4, 19.8, ST_L, skip=('b',))
@@ -233,8 +233,8 @@ def civic(lod):
     """A sandstone public building: six great columns under a pediment, long wings with tall windows, lamps behind the columns."""
     M = Mk('civic', lod); r = random.Random(12); X, Y = 27, 10; wall(M, -X, X, -Y, Y, -2, 11.5, CO, 1.5, lod, r); bx(M, -X - .4, X + .4, -Y - .4, Y + .4, 11.5, 12.4, ST_L); bx(M, -X, X, -Y, Y, 12.4, 13.4, ST); hip(M, -X + 2, X - 2, -Y + 2, Y - 2, 13, 2.6, 0, SLT)
     for s in (1, -1):
-        q = s * Y; y0, y1 = ro(s, q, 5.2); [bx(M, -10 - .5 * k, 10 + .5 * k, *ro(s, q, 5.8 + .5 * k), -2, .9 - .3 * k, ('#d9bb8c', '#c9a878')[k % 2], skip=('b',)) for k in range(4)]; n = seg(lod, 12, 8, 5)
-        for k in range(6): x = -8.5 + 3.4 * k; cyl(M, x, s * (Y + 4.6), 1.2, 10.2, .74, ('#e6c592', '#dcb984')[k % 2], n, .62); bx(M, x - .95, x + .95, *ro(s, s * (Y + 3.65), 1.9), .9, 1.25, ST_D); bx(M, x - .95, x + .95, *ro(s, s * (Y + 3.65), 1.9), 10.2, 10.7, ST_L)
+        q = s * Y; y0, y1 = ro(s, q, 5.2); [bx(M, -10 - .5 * k, 10 + .5 * k, *ro(s, q, 5.8 + .5 * k), -2, .9 - .3 * k, ('#cfc0a4', '#beae92')[k % 2], skip=('b',)) for k in range(4)]; n = seg(lod, 12, 8, 5)
+        for k in range(6): x = -8.5 + 3.4 * k; cyl(M, x, s * (Y + 4.6), 1.2, 10.2, .74, ('#ddd0b8', '#d2c4aa')[k % 2], n, .62); bx(M, x - .95, x + .95, *ro(s, s * (Y + 3.65), 1.9), .9, 1.25, ST_D); bx(M, x - .95, x + .95, *ro(s, s * (Y + 3.65), 1.9), 10.2, 10.7, ST_L)
         bx(M, -10, 10, y0, y1, 10.7, 12.6, ST_L); gable(M, -10, 10, y0, y1, 12.6, 3.4, .5, SLT, ST, 'y')
         [pane(M, 'y', q, s, x, 1.6, 1.8, 5, True, ST_L, True, lod, ('#ffcf86', '#ffbd6c')) for x in (-6.8, -3.4, 0, 3.4, 6.8)]
         for x in (-24, -20.5, -17, -13.5, 13.5, 17, 20.5, 24): pane(M, 'y', q, s, x, 1.2, 1.5, 3, int(x) % 3 != 0, ST_L, False, lod); pane(M, 'y', q, s, x, 6.8, 1.4, 2.4, int(x) % 3 == 1, ST_L, True, lod); bx(M, x + 1.55, x + 1.95, *ro(s, q, .3), -2, 11.5, ST_L, skip=('b', 't'))
@@ -270,14 +270,14 @@ def cathedral(lod):
     W(-22, 22, -38, -22, -2, 16); gable(M, -22, 22, -38, -22, 16, 9, .3, R, ST, 'x'); W(-6, 6, -36, -24, 16, 44); [cyl(M, x, y, 44, 52, .9, ST_L, 4, .05) for x in (-5.4, 5.4) for y in (-35.4, -24.6)]; n = seg(lod, 8, 8, 6)
     for s in (-1, 1): [pane(M, 'x', s * 22, s, -30 + e, 4, 1.5, 7, True, ST_L, True, lod) for e in (-4, 0, 4)]; [pane(M, 'x', s * 6, s, -30 + e, 32, 1.6, 7, True, ST_L, True, lod) for e in (-2.2, 2.2)]; [pane(M, 'y', (-24, -36)[s < 0], s, e, 32, 1.6, 7, True, ST_L, True, lod) for e in (-2.2, 2.2)]
     for s in (-1, 1):
-        x = s * 12; W(x - 5, x + 5, 22, 32, -2, 44); cyl(M, x, 27, 44, 75, 4.7, '#b9905e', n, .1); [bx(M, x - 5.4, x + 5.4, 21.6, 32.4, z, z + .9, ST_L) for z in (14, 28, 43)]; [cyl(M, x + a, y, 44, 52, .9, ST_L, 4, .05) for a in (-4.4, 4.4) for y in (22.6, 31.4)]; [bx(M, x + a - .8, x + a + .8, 31.6, 33, -2, 30, ST_L, skip=('b',)) for a in (-4.6, 4.6)]
+        x = s * 12; W(x - 5, x + 5, 22, 32, -2, 44); cyl(M, x, 27, 44, 75, 4.7, '#a8957a', n, .1); [bx(M, x - 5.4, x + 5.4, 21.6, 32.4, z, z + .9, ST_L) for z in (14, 28, 43)]; [cyl(M, x + a, y, 44, 52, .9, ST_L, 4, .05) for a in (-4.4, 4.4) for y in (22.6, 31.4)]; [bx(M, x + a - .8, x + a + .8, 31.6, 33, -2, 30, ST_L, skip=('b',)) for a in (-4.6, 4.6)]
         for z, h in ((4, 6), (17, 7), (31, 8)): [pane(M, 'y', 32, 1, x + a, z, 1.5, h, True, ST_L, True, lod) for a in (-1.7, 1.7)]; [pane(M, 'x', x + s * 5, s, 27 + a, z, 1.5, h, True, ST_L, True, lod) for a in (-1.9, 1.9)]
     W(-7, 7, 24, 28, -2, 24); gable(M, -7, 7, 24, 28, 24, 8, .2, R, ST, 'y'); q = 16; ring = lambda a, b, y, c, N: [N.face([(math.cos(math.tau * (k + 1) / q) * b, y, 17 + math.sin(math.tau * (k + 1) / q) * b), (math.cos(math.tau * k / q) * b, y, 17 + math.sin(math.tau * k / q) * b), (math.cos(math.tau * k / q) * a, y, 17 + math.sin(math.tau * k / q) * a), (math.cos(math.tau * (k + 1) / q) * a, y, 17 + math.sin(math.tau * (k + 1) / q) * a)], c[k % len(c)]) for k in range(q)]; ring(3.3, 4.2, 28.1, (ST_L,), M); ring(1.6, 3.3, 28.12, ('#ffb060', '#e87a6a', '#8aa4e8', '#ffd88a'), lit(M)); ring(0.02, 1.6, 28.12, ('#ffe6a8',), lit(M))
-    [pane(M, 'y', 28, 1, x, .2, w, h, x != 0, ST_L, True, lod) for x, w, h in ((-4.6, 1.8, 4), (4.6, 1.8, 4))]; pane(M, 'y', 28, 1, 0, .2, 3.4, 5.4, True, ST_L, True, lod, ('#d88a4a',)); [bx(M, -9 - k, 9 + k, 28, 31 + k * .8, -2, .2 - .35 * k, ('#d9bb8c', '#c9a878')[k % 2]) for k in range(4)]; return M
+    [pane(M, 'y', 28, 1, x, .2, w, h, x != 0, ST_L, True, lod) for x, w, h in ((-4.6, 1.8, 4), (4.6, 1.8, 4))]; pane(M, 'y', 28, 1, 0, .2, 3.4, 5.4, True, ST_L, True, lod, ('#d88a4a',)); [bx(M, -9 - k, 9 + k, 28, 31 + k * .8, -2, .2 - .35 * k, ('#cfc0a4', '#beae92')[k % 2]) for k in range(4)]; return M
 def townhall(lod):
     """The Town Hall: a layered sandstone pile, paired columns, a mansarded porch, a clock tower in four stages under a lantern."""
     M = Mk('townhall', lod); r = random.Random(17); X = 17; wall(M, -X, X, -24, 8, -1, 15, CO, 1.5, lod, r); [bx(M, -X - e, X + e, -24 - e, 8 + e, z, z + .7, ST_L) for z, e in ((5.2, .3), (14.6, .7))]; hip(M, -15, 15, -22, 6, 15.3, 5, .2, SLT); wall(M, -7, 7, 8, 13, -1, 12, CO, 1.5, lod, r); bx(M, -7.4, 7.4, 8, 13.4, 11.6, 12.4, ST_L); gable(M, -6, 6, 8, 13, 12.4, 3.4, .3, ST_D, ST, 'y')
-    n = seg(lod, 8, 6, 4); [cyl(M, x, 13.8, .4, 10.8, .55, ST_L, n) for x in (-6, -4.6, -1.7, 1.7, 4.6, 6)]; bx(M, -7.2, 7.2, 13, 14.6, 10.8, 11.8, ST_L); [bx(M, -8 - .5 * k, 8 + .5 * k, 13, 15 + .6 * k, -1, .4 - .3 * k, ('#d9bb8c', '#c9a878')[k % 2]) for k in range(5)]; [pane(M, 'y', 13, 1, x, .6, 1.9, 3.4, True, ST_L, True, lod) for x in (-3.1, 0, 3.1)]; [pane(M, 'y', 13, 1, x, 6.6, 1.6, 2.4, True, ST_L, True, lod) for x in (-3.1, 0, 3.1)]
+    n = seg(lod, 8, 6, 4); [cyl(M, x, 13.8, .4, 10.8, .55, ST_L, n) for x in (-6, -4.6, -1.7, 1.7, 4.6, 6)]; bx(M, -7.2, 7.2, 13, 14.6, 10.8, 11.8, ST_L); [bx(M, -8 - .5 * k, 8 + .5 * k, 13, 15 + .6 * k, -1, .4 - .3 * k, ('#cfc0a4', '#beae92')[k % 2]) for k in range(5)]; [pane(M, 'y', 13, 1, x, .6, 1.9, 3.4, True, ST_L, True, lod) for x in (-3.1, 0, 3.1)]; [pane(M, 'y', 13, 1, x, 6.6, 1.6, 2.4, True, ST_L, True, lod) for x in (-3.1, 0, 3.1)]
     for s in (-1, 1):
         for x in (8.9, 11.7, 14.6): pane(M, 'y', 8, 1, s * x, 1, 1.4, 2.6, int(x) % 2 == 0, ST_L, True, lod); pane(M, 'y', 8, 1, s * x, 7, 1.5, 4, True, ST_L, True, lod); bx(M, s * x + 1.2, s * x + 1.6, 8, 8.5, -1, 14.6, ST_L, skip=('b', 't'))
         for y in range(-21, 7, 4): pane(M, 'x', s * X, s, y, 1, 1.5, 2.6, y % 3 == 0, ST_L, True, lod); pane(M, 'x', s * X, s, y, 7, 1.6, 4, y % 3 != 0, ST_L, True, lod); bx(M, *sorted((s * X, s * (X + .4))), y + 1.6, y + 2.2, -1, 14.6, ST_L, skip=('b', 't'))
@@ -294,8 +294,9 @@ LEVELS = {f'au_{k}': 2 for k in ('store', 'bond', 'tavern', 'terr', 'pier', 'arc
 
 
 def levels(path):
-    import json
-    d = json.load(open(path)); [d['assets'].pop(f'{k}-lod{i}', None) for k, n in LEVELS.items() for i in ((1, 2) if n == 1 else (1,))]; json.dump(d, open(path, 'w'), separators=(',', ':'))
+    """Also: the bridge's deck and steel carry no building surface (its greys were read as roof slates); its pylons keep their stone."""
+    import base64, json
+    d = json.load(open(path)); a = d['assets']['au_bridge']; t = bytearray(base64.b64decode(a['osTrim'])); t = bytes(x if x & 15 == 2 else 0 for x in t); a['osTrim'] = base64.b64encode(t).decode(); [d['assets'].pop(f'{k}-lod{i}', None) for k, n in LEVELS.items() for i in ((1, 2) if n == 1 else (1,))]; json.dump(d, open(path, 'w'), separators=(',', ':'))
 
 
 ALL = [opera, bridge, brfence, store, bond, tavern, terr, pier, arcade, civic, parkwall, wheel, cathedral, townhall]
