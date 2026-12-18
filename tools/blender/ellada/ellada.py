@@ -1032,7 +1032,7 @@ def rocke(lod):
     return M
 def whale(M, x, y, rx, ry, h, seed, lod, rot=0., fine=.55, **o):
     """A rounded back of the same rock breaking out of the ground, streaked and half buried."""
-    Q = Rocks('w'); fine *= (2.1, 1.9, .6)[lod]; o.setdefault('knob', .022); stone(Q, h, rx, ry, seed, lod, z0=-h * .8, foot=1.1, sq=2.9, fine=fine, streaks=20, caves=3, clefts=6, bushes=o.pop('bushes', 2), **o); c, s = math.cos(rot), math.sin(rot); f = lambda p: (x + p[0] * c - p[1] * s, y + p[0] * s + p[1] * c, p[2])
+    Q = Rocks('w'); fine *= (1.6, 1.3, .6)[lod]; o.setdefault('knob', .022); stone(Q, h, rx, ry, seed, lod, z0=-h * .8, foot=1.1, sq=2.9, fine=fine, streaks=20, caves=3, clefts=6, bushes=o.pop('bushes', 2), **o); c, s = math.cos(rot), math.sin(rot); f = lambda p: (x + p[0] * c - p[1] * s, y + p[0] * s + p[1] * c, p[2])
     M.rock += [([f(p) for p in V], F, C) for V, F, C in Q.rock]; [M.face([f(Q.v[i]) for i in q], k) for q, k in zip(Q.f, Q.c)]
 def rockf(lod):
     """Beside the road: two whalebacks and the boulders that fell from above, scrub between (20 m along it)."""
@@ -1074,7 +1074,7 @@ def steps(M, pts, w, lod, col='#c9bda2', wall=PET_L, deep=3.2):
             g = [(*A, z0), (*B, z1), (*Cc, z1), (*Dd, z0)]; M.face(g if s > 0 else g[::-1], '#d8ccb2')
 def skalia(lod):
     """The way up to a monastery: a gate with a tiled hood, steps that turn up the streaked rock, a shrine on the landing, cypresses."""
-    M = on_rock('skalia', lod); whale(M, 2, -9, 15, 7.5, 16, 81, lod, 0, .75, bushes=6); whale(M, -14, -5, 6, 5, 7, 82, lod, .3, .45); steps(M, [(-9, 3.4, 0), (-1, 2.4, 3.6), (8, 1.4, 7.2)], 2.2, lod, deep=20); steps(M, [(9, -1.2, 7.4), (2, -2.2, 11), (-4, -3.6, 14)], 2.0, lod); bx(M, 7.4, 11, -2.4, 2.6, -5, 7.4, PET_L)
+    M = on_rock('skalia', lod); whale(M, 2, -9, 15, 7.5, 16, 81, lod, 0, .55, bushes=6); whale(M, -14, -5, 6, 5, 7, 82, lod, .3, .45); steps(M, [(-9, 3.4, 0), (-1, 2.4, 3.6), (8, 1.4, 7.2)], 2.2, lod, deep=20); steps(M, [(9, -1.2, 7.4), (2, -2.2, 11), (-4, -3.6, 14)], 2.0, lod); bx(M, 7.4, 11, -2.4, 2.6, -5, 7.4, PET_L)
     bx(M, -12.2, -11.1, 2.2, 5, -5, 3.6, PET_L); bx(M, -8.9 + .2, -7.8, 2.2, 5, -5, 3.6, PET_L); gable(M, -12.6, -7.4, 2, 5.2, 3.6, 1.3, .4, KER, PET_L, 'y'); arch(M, -9.95, 5.0, 0, 2.2, 3.2, '#4a3524', lod)
     for x, y, h in ((-14.5, 4, 9), (13, 3, 11), (15, 1.6, 8)): cyl(M, x, y, -.6, h * .45, .2, '#3f5634', (7, 5, 4)[lod], 1.15); cyl(M, x, y, h * .45, h, 1.15, '#3c5236', (7, 5, 4)[lod], .08)
     bx(M, 8.4, 9.6, -1.9, -.9, 7.4, 8.9, ASP); gable(M, 8.4, 9.6, -1.9, -.9, 8.9, .5, .15, KER, ASP, 'x'); return M
