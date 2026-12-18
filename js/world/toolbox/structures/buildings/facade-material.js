@@ -164,6 +164,11 @@ const GLSL_FRAG = /* glsl */`
   uniform vec3 uSunDir;
   varying vec4 vSurf; flat varying vec4 vWin; flat varying vec2 vB; flat varying vec3 vTrim; flat varying float vFrame; flat varying vec3 vAcc;
   varying vec3 vWN; varying vec3 vWP;
+  // [route polish 4, 17 Dec 2026] aWin.z: the ground floor's level (m over the wall's foot), or, negative, that and the ground at the wall's two ends
+  // (assemble.js groundOf). bkCut: does the ground come over height v (m over the foot) of the bay at u? bkFit: a country route's facade
+  float bkGv = 0., bkGP = -99., bkGQ = -99.; bool bkFit = false;
+  void bkDecode() { float z = vWin.z; bkGv = z; if (z < -.5) { float e = floor(-z - 1. + .5); bkGv = mod(e, 512.) * .05; bkGP = mod(floor(e / 512.), 128.) * .25; bkGQ = floor(e / 65536.) * .25; bkFit = true; } }
+  bool bkCut(float u, float v, float L) { return bkFit && mix(bkGP, bkGQ, clamp(u / max(L, .1), 0., 1.)) > v; }
   // ---- windows: returns the window's colour over 'wall' (a = coverage)
   #ifdef BK_SKY
   uniform vec3 uBkHor, uBkZen;
@@ -197,6 +202,7 @@ const GLSL_FRAG = /* glsl */`
     float vv = v - gv;
     if (vv < 0. || fh <= 0. || barn || gable) return wall;
     float bi = floor(u / bw), fi = floor(vv / fh), cu = u - (bi + .5) * bw, fv = vv - fi * fh;
+    if (bkFit && (mod(floor(flags / 16384.), 2.) > .5 && (fi > .5 || abs(bi - doorBay) > .5) || bkCut((bi + .5) * bw, gv + fi * fh + (fi < .5 && (shop || abs(bi - doorBay) < .5) ? .4 : ws == 4 ? .1 : .6), L))) return wall;
     float h = hw21(vec2(bi, fi) + seed * 91.7);
     vec2 hw = vec2(.5, .7); float y0 = .95;
     if (ws == 2) { hw = vec2(.33, .42); y0 = 1.; } else if (ws == 3) { hw = vec2(.6, .65); y0 = .85; }
@@ -225,6 +231,12 @@ const GLSL_FRAG = /* glsl */`
     float cu = u - (bi + .5) * bw, fv = vv - fi * fh;
     if (gable) { bi = 0.; fi = 9.; cu = u - L * .5; fv = vv; if (L < 4.) return vec4(wall, 0.); }
     float h = hw21(vec2(bi, fi) + seed * 91.7), h2 = hw21(vec2(fi, bi) * 1.7 + seed * 13.1);
+    // [route polish 4] a whole window over the ground or none, and here and there a plain bay
+    if (bkFit && !gable) {
+      if (mod(floor(flags / 16384.), 2.) > .5 && (fi > .5 || abs(bi - doorBay) > .5)) return vec4(wall, 0.);
+      if (bkCut((bi + .5) * bw, gv + fi * fh + (fi < .5 && (shop || abs(bi - doorBay) < .5) ? .4 : ws == 4 ? .1 : .6), L)) return vec4(wall, 0.);
+      if (h > .9 && !shop && mod(floor(flags / 8192.), 2.) < .5 && abs(bi - doorBay) > .5) return vec4(wall, 0.);
+    }
     // window size by set
     vec2 hw = vec2(.5, .7); float y0 = .95;
     if (ws == 2) { hw = vec2(.33, .42); y0 = 1.; }
@@ -405,6 +417,7 @@ const GLSL_FRAG = /* glsl */`
 `;
 
 const GLSL_MAIN = /* glsl */`
+  bkDecode();
   {
     int code = int(vSurf.w + .5);
     float u = vSurf.x, v = vSurf.y, L = vSurf.z, seed = vB.x, wear = vB.y;
@@ -630,7 +643,7 @@ export function makeFacadeMaterial(uniforms = {}, opts = {}) {
         vWP = (modelMatrix * vec4(transformed, 1.)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);`);
     shader.fragmentShader = shader.fragmentShader
       .replace(anchor('#include <common>'), opts.trim ? `#include <common>\n${BK_TS_GLSL}\n${trimPatched(FACADE_GLSL, TRIM_EDITS_FACADE)}\n${trimPatched(GLSL_FRAG, OSN_EDITS_FRAG)}` : `#include <common>\n${FACADE_GLSL}\n${GLSL_FRAG}`)
-      .replace(anchor('#include <color_fragment>'), `#include <color_fragment>\n${opts.trim ? trimPatched(GLSL_MAIN, [...TRIM_EDITS_MAIN, ...OSN_EDITS_MAIN]) : GLSL_MAIN}`)
+      .replace(anchor('#include <color_fragment>'), `#include <color_fragment>\n${opts.trim ? trimPatched(GLSL_MAIN, [...TRIM_EDITS_MAIN, ...(opts.trim === 'shared' ? [] : OSN_EDITS_MAIN)]) : GLSL_MAIN}`)
       .replace(anchor('#include <emissivemap_fragment>'), `#include <emissivemap_fragment>
         #ifdef BK_NIGHT
         totalEmissiveRadiance += bkGlow * uBkNight * 1.6;
@@ -639,7 +652,9 @@ export function makeFacadeMaterial(uniforms = {}, opts = {}) {
       .replace(anchor('#include <roughnessmap_fragment>'), '#include <roughnessmap_fragment>\n if (gTsW > 0.) roughnessFactor = mix(roughnessFactor, gTsRough, gTsW);')
       .replace(anchor('#include <normal_fragment_maps>'), '#include <normal_fragment_maps>\n if (gTsW > 0.) normal = normalize(mix(normal, gTsNv, gTsW * .85));');
   };
-  m.customProgramCacheKey = () => 'bf-building-kit-3' + (opts.trim ? '-trim3' : '') + (night ? '-night' : '');
+  const patch = m.onBeforeCompile;
+  m.onBeforeCompile = (shader, r) => { patch(shader, r); shader.fragmentShader = shader.fragmentShader.replaceAll('vWin.z', 'bkGv').replace('float z = bkGv;', 'float z = vWin.z;'); };   // (after the trim sheet's own edits, which know the old text)
+  m.customProgramCacheKey = () => 'bf-building-kit-4' + (opts.trim === 'shared' ? '-trim3s' : opts.trim ? '-trim3' : '') + (night ? '-night' : '');
   m.userData.buildingKit = true;
   return m;
 }

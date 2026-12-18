@@ -7,16 +7,24 @@
 //   const placed = placeKitAssets(kits, list, { toLocal: (lat, lon) => ({ x, z }), heightAt: (x, z) => y })
 //   group.add(placed.group); placed.tick(camera) each frame (cheap: re-sorts every 20th call); placed.dispose()
 import * as THREE from '../../../../vendor/three.js';
+import { withTrimSheet } from '../materials/trim-sheet.js';
 
 /** The LOD distances (m): LOD 0 within the first, LOD 1 within the second, LOD 2 beyond (or the coarsest the kit has). */
 export const PLACE_LOD_M = [180, 600];
 
-export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () => 0, material = null, lodM = PLACE_LOD_M, glow = 1 } = {}) {   // ([km18 perf] lodM: a scene's own LOD distances)
+export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () => 0, material = null, lodM = PLACE_LOD_M, glow = 1, trim = false } = {}) {   // ([route polish 4] trim: draw the surfaces the models name — osTrim: brick, plaster, tiles, glass — from the trim sheet)   // ([km18 perf] lodM: a scene's own LOD distances)
   const group = new THREE.Group(); group.name = 'Placed models';
   // [japan, 16 Dec] a model's lit parts — `<asset>-glow` in its kit (tools/blender/nippon: paper lanterns, shop windows, signs) — drawn with it as their own
   //  light, whatever the hour; `glow` (scene placeGlow) is how bright
   let glowMat = null;
   const mat = material || new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .86, metalness: 0 });
+  if (trim && !material) withTrimSheet(mat, 'place');
+  const trimmed = (g) => {   // a corner's trim cell and stain, and its height over the model's foot (trim-sheet.js aTS)
+    if (!trim || !g || g.attributes.aTS) return g;
+    const t = g.userData.osTrim, P = g.attributes.position, a = new Float32Array(P.count * 2);
+    if (t) for (let i = 0; i < P.count; i++) { a[i * 2] = (t[i] & 15) + (t[i] >> 4) * 17 / 256; a[i * 2 + 1] = P.getY(i); }
+    g.setAttribute('aTS', new THREE.BufferAttribute(a, 2)); return g;
+  };
   const byAsset = new Map(), missing = [];
   for (const p of list) {
     if (!kits?.get(p.asset)) { missing.push(p.asset); continue; }
@@ -32,7 +40,7 @@ export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () 
     const lods = [kits.get(asset), kits.get(`${asset}-lod1`) || kits.get(`${asset}-lod`), kits.get(`${asset}-lod2`)];
     const meshes = lods.map((g, k) => {
       if (!g) return null;
-      const im = new THREE.InstancedMesh(g, mat, items.length); im.name = `Placed ${asset} LOD ${k}`; im.count = 0;
+      const im = new THREE.InstancedMesh(trimmed(g), mat, items.length); im.name = `Placed ${asset} LOD ${k}`; im.count = 0;
       im.castShadow = k === 0; im.receiveShadow = true; group.add(im); return im;
     });
     sets.push({ asset, items, meshes });

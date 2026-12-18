@@ -103,6 +103,9 @@ export class StylizedTerrain {
     this.index = routeIndex;
     this.quality = SCENERY_QUALITY[opts.quality] || SCENERY_QUALITY.balanced;
     this.qualityKey = SCENERY_QUALITY[opts.quality] ? opts.quality : 'balanced';
+    // [route polish 4, 17 Dec] a country route's houses and placed models with their surfaces (materials/trim-sheet.js: masonry, plaster, roofs, rooms behind
+    //  the glass, shopfronts), not on Light. (config is this scene's own copy)
+    this.surfaceSheet = this.config.surfaceSheet = !!countryKey(this.config) && this.qualityKey !== 'low';
     this.lookKey = opts.look || null;   // cartoon look test: the kit is built with smooth shading
     this.renderer = opts.renderer || null;   // (the tree engine photographs its impostors with it)
     // [F30] the build is a job (js/world/toolbox/core/jobs.js): run at once here, or — opts.deferred, an area the world
@@ -354,6 +357,7 @@ export class StylizedTerrain {
     }
     // [km18 feel, 13 Dec] retaining walls along the road, with graffiti (La curva de San Ignacio)
     if (this.config.roadWalls?.length) this.roadWalls = new RoadWalls(this.group, this.route, this.index, this.landscape, this.config.roadWalls);
+    if (this.surfaceSheet) installTrimSheet(this.renderer, this.qualityKey);
     if (this.routeKits && (heroPlace.length || this._routePlace?.length)) {
       const { placeKitAssets } = yield* (function* () { let m = null; yield { wait: import('./toolbox/city/kit-place.js').then((x) => { m = x; }) }; return m; })();
       // [13 Dec] no placed model in the street either: its LOD 0 box, turned, kept off the carriageway (the owner's rule)
@@ -367,7 +371,7 @@ export class StylizedTerrain {
       const list = [...heroPlace, ...(this._routePlace || [])].filter((q) => q.overRoad || clearOfStreet(q));   // (overRoad: a footbridge, the finish barriers, a painted hump)
       this.placedOutOfStreet = heroPlace.length + (this._routePlace?.length || 0) - list.length;
       // ([km18 perf, 13 Dec] placeLodM: the scene's LOD distances for its placed models; default kit-place PLACE_LOD_M)
-      this.placed = placeKitAssets(this.routeKits, list, { heightAt: (x, z) => this.landscape.heightAt(x, z), glow: this.config.placeGlow ?? 1, ...(this.config.placeLodM ? { lodM: this.config.placeLodM } : {}) });
+      this.placed = placeKitAssets(this.routeKits, list, { heightAt: (x, z) => this.landscape.heightAt(x, z), glow: this.config.placeGlow ?? 1, trim: this.surfaceSheet, ...(this.config.placeLodM ? { lodM: this.config.placeLodM } : {}) });
       this.placed.group.name = 'Placed models (route kit)';
       this.group.add(this.placed.group);
     }
