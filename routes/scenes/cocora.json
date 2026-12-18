@@ -23,7 +23,7 @@
   "packs": ["cordillera", "andes"],
   "post": true,
   "bridgeColors": {"structure": "#9a948a", "rail": "#b0aba2"},
-  "road": {"markings": "co", "surface": "worn", "zones": [{"fromM": 0, "toM": 640, "surface": "worn", "tone": 1.3, "warm": 0.16, "pavedM": 6.6, "centre": 0, "edges": false}, {"fromM": 640, "toM": 2500, "surface": "worn", "tone": 1.2, "warm": 0.1, "pavedM": 6.6, "centre": 0.8, "edges": false, "patches": 0.3}, {"fromM": 2500, "toM": 8200, "surface": "worn", "tone": 1.2, "warm": 0.1, "pavedM": 6.6, "centre": 0.8, "edges": false, "patches": 0.4}, {"fromM": 8200, "toM": 11130, "surface": "worn", "tone": 1.2, "warm": 0.1, "pavedM": 6.6, "centre": 0.7, "edges": false, "patches": 0.3}]},
+  "road": {"markings": "co", "surface": "worn", "zones": [{"fromM": 0, "toM": 640, "surface": "worn", "tone": 1.3, "warm": 0.35, "pavedM": 6.6, "centre": 0, "edges": false}, {"fromM": 640, "toM": 2500, "surface": "worn", "tone": 1.22, "warm": 0.3, "pavedM": 6.6, "centre": 0.8, "edges": false, "patches": 0.3}, {"fromM": 2500, "toM": 8200, "surface": "worn", "tone": 1.22, "warm": 0.3, "pavedM": 6.6, "centre": 0.8, "edges": false, "patches": 0.4}, {"fromM": 8200, "toM": 11130, "surface": "worn", "tone": 1.22, "warm": 0.3, "pavedM": 6.6, "centre": 0.7, "edges": false, "patches": 0.3}]},
   "verge": {"markers": {"units": "km", "climbs": [{"name": "Valle de Cocora", "fromM": 2450, "toM": 11070}]}, "poles": [], "posts": [], "debris": [], "reachM": 1300, "rails": false},
   "terrainBuild": {"lakes": false, "padM": 8000, "coarseM": 40, "fineM": 900, "fineCellM": 10, "minLakeHa": 3, "osmWater": false},
   "timeOfDay": "morning",
