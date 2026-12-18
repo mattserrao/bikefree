@@ -219,6 +219,14 @@ function frontMid(r, i, out = .3) {
   return [r.cx + r.ux * a + r.vx * b, r.cz + r.uz * a + r.vz * b];
 }
 
+/** [colombia 2] Which windows a wall p → q may have: none on one under 2.7 m or with the ground over its first storey; none on the ground floor where the ground outside is over the sills. */
+function tidyWall(L, p, q, len, gv, fh) {
+  if (len < 2.7) return { none: true };
+  const nx = (q[1] - p[1]) / len * .5, nz = -(q[0] - p[0]) / len * .5; let g = -Infinity;
+  for (const t of [.06, .35, .65, .94]) for (const s of [-1, 1]) g = Math.max(g, L.heightAt(p[0] + (q[0] - p[0]) * t + nx * s, p[1] + (q[1] - p[1]) * t + nz * s));
+  return { none: g > gv + fh + .5, noGround: g > gv + .55 };
+}
+
 /** The walls of rect r (k = 0: the main block). */
 function body(ctx, r, k) {
   const { R, w, L, lo, gv, top, C, codeColor, corner } = ctx;
@@ -257,7 +265,11 @@ function body(ctx, r, k) {
       const party = k === 0 && R.party?.[i];   // against a neighbour: a blank wall
       if (party) flags &= ~(F.QUOINS | F.IVY);
       if (R.fit && !bb.n) flags = (flags & ~(F.SOLID | F.SHOP)) | DOOR_ONLY;
-      const winOn = !party && !(R.fit && !bb.n && (!isFront || sl < 1.6)) && !(R.archetype === 'works' && !isFront) && R.archetype !== 'ruin';
+      // [colombia 2, 17 Dec] style.tidyWindows (owner: windows cut by the ground or chopped at a building's edge): a wall too narrow for a whole window has none, and
+      //  where the ground outside stands over the sills, that storey's are left out
+      const tidy = R.style.tidyWindows && !R.fit && !barn ? tidyWall(ctx.L, sg.p, sg.q, sl, gv, fh) : null;
+      if (tidy?.noGround) flags |= F.NOGROUND;
+      const winOn = !party && !(R.fit && !bb.n && (!isFront || sl < 1.6)) && !(R.archetype === 'works' && !isFront) && R.archetype !== 'ruin' && !tidy?.none;
       const packed = ws + 16 * (R.parts.stair && isFront && !barn ? bb.n - 1 : doorBay) + 256 * flags;
       const win = winOn ? [fh, bb.w, gz, packed] : [0, 0, gv - lo, 0];
       w.set({ win, L: sl });
@@ -1042,7 +1054,8 @@ function outlineBuilding(R, w, L, wall, roofC, st) {
     if (!outward(p, q, cx, cz)) [p, q] = [q, p];
     const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
     const bb = bays(len, R.windows, R.bayM, R.fit);
-    w.set({ code: R.wall, col: toU8(wall), win: len > 2 && bb.n ? [R.floorH, bb.w, groundOf(R, L, p, q, gv, lo), R.windows + 16 * 15 + 256 * ((R.shutters ? F.SHUTTERS : 0) | (R.fit && ((p[0] + q[0]) / 2 - cx) * R.toRoad.x + ((p[1] + q[1]) / 2 - cz) * R.toRoad.z > 0 ? 0 : F.SPARSE))] : [0, 0, 0, 0], L: len });   // ([route polish 4] the walls toward the road keep all their windows)
+    const tidy = R.style.tidyWindows && !R.fit ? tidyWall(L, p, q, len, gv, R.floorH) : null;   // (R.fit, the country routes, sees to its own windows)
+    w.set({ code: R.wall, col: toU8(wall), win: len > 2 && bb.n && !tidy?.none ? [R.floorH, bb.w, groundOf(R, L, p, q, gv, lo), R.windows + 16 * 15 + 256 * ((R.shutters ? F.SHUTTERS : 0) | (R.fit && ((p[0] + q[0]) / 2 - cx) * R.toRoad.x + ((p[1] + q[1]) / 2 - cz) * R.toRoad.z > 0 ? 0 : F.SPARSE) | (tidy?.noGround ? F.NOGROUND : 0))] : [0, 0, 0, 0], L: len });   // ([route polish 4] the walls toward the road keep all their windows)
     w.wall(p, q, lo, top, 0, lo);
   }
   // [osn-f] a style's pitched roof round the outline (north-german: perimeter blocks and ragged town houses)

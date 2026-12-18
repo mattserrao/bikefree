@@ -10,6 +10,7 @@ import { installEffects } from './toolbox/effects/index.js';   // [blocks]
 import { makeProjection, makeRouteIndex } from './geo.js';
 import { Terrain } from './terrain.js';
 import { FarTerrain } from './toolbox/landscape/far-terrain.js';   // [km18 open items, 13 Dec] a route scene's far land (scene.farLand)
+import { CloudSea } from './toolbox/effects/cloud-sea.js';   // [iconic, 17 Dec]
 import { Weather } from './toolbox/atmosphere/weather.js';
 import { drawFrame, postFor, shadowFor, disposeFrame, farCascade } from './pipeline.js';   // [visual rework] the shared frame pipeline
 import { SkyEnvironment } from './toolbox/atmosphere/environment.js';
@@ -202,6 +203,8 @@ export class World {
       if (!j || this.disposed) return;
       this.farLand = new FarTerrain(j, this.proj, { nearM: FL.nearM ?? 8000, holeM: FL.holeM, compress: false, visibilityM: FL.visibilityM ?? 40000 });
       this.scene.add(this.farLand.mesh);
+      // [iconic, 17 Dec] scene.cloudSea: the sea of cloud below a high road (toolbox/effects/cloud-sea.js), its shores thinned by this grid's ground
+      if (route.scene.cloudSea) { const q = this.index.sample?.(this.index.length / 2) || { x: 0, z: 0 }; this.cloudSea = new CloudSea(route.scene.cloudSea, q, (x, z) => this.farLand?.heightAt(x, z), this.qualityKey); this.scene.add(this.cloudSea.mesh); }
     }).catch(() => {});
 
     const city = route.scene?.terrain === 'authored-city';
@@ -920,6 +923,7 @@ export class World {
     this.terrain.uniforms.uTime.value = now / 1000;
     this.weather?.tick(dt);
     if (this.farLand) this.farLand.tick(this.camera, { sunDir: this.sunDir, sun: this.sun, fogColor: this.scene.fog?.color, ambient: (this._farAmb ||= new THREE.Color()).copy(this.hemi.color).multiplyScalar(this.hemi.intensity * .55) });
+    if (this.cloudSea) { this.cloudSea.setNight(!!this.night); this.cloudSea.tick(dt, this.camera, { sunDir: this.sunDir, fogColor: this.scene.fog?.color }); }   // [iconic]
     this._rideLight();
     this.effects?.tick(now / 1000, dt);   // [blocks]
     this._underground(riderPos, dt);   // [subway]
@@ -1352,6 +1356,7 @@ export class World {
     this._kitOff?.();
     this.perf?.dispose();
     if (this.farLand) { this.scene.remove(this.farLand.mesh); this.farLand.dispose(); this.farLand = null; }
+    this.cloudSea?.dispose(); this.cloudSea = null;   // [iconic]
     this.disposed = true;
     this.stop();
     this._ro.disconnect();

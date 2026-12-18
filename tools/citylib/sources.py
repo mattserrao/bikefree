@@ -28,6 +28,14 @@ def features(rid):
     return None
 
 
+def crossing(rid, half, work):
+    """The mapped buildings that reach into the road (colombia_scenes.py crossing()): the kept answer, or worked out from the whole map extracts (`work`) and kept.
+    Delete tools/sources/crossing-<rid>.json after fetching the maps again, or after moving the road."""
+    p = os.path.join(DIR, f'crossing-{rid}.json'); kept = json.load(open(p)) if os.path.exists(p) else {}
+    if str(half) not in kept: kept[str(half)] = work(); open(p, 'w').write(json.dumps(kept, separators=(',', ':')) + '\n')
+    return kept[str(half)]
+
+
 def take(rid):
     F = json.load(open(_full(rid))); T = lambda t, *ks: {k: t[k] for k in ks if k in t}
     worship = lambda t: t.get('building') in ('church', 'chapel', 'cathedral') or t.get('amenity') == 'place_of_worship'

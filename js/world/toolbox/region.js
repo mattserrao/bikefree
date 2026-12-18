@@ -9,7 +9,7 @@
 //            (dash null: continuous; null: none painted); w: widths, m
 // Lengths from each country's marking rules where they could be read (17 Dec): Norway N302 (3 + 9, 1 + 3 in towns, 9 + 3 warning),
 // Japan (5 + 5: the ministry's 1974 table), Australia AS 1742.2 (3 + 9), New Zealand's TCD manual (3 + 7), France IISR (T1, T2, T3).
-// Italy, Spain, Switzerland, Austria, Greece, South Africa, Morocco and the US: from general knowledge, not read in the rules.
+// Italy, Spain, Switzerland, Austria, Greece, South Africa, Morocco, the US, Taiwan and the Isle of Man: from general knowledge, not read in the rules.
 const W = [.80, .79, .74], Y = [.78, .52, .10], O = [.80, .44, .09];
 export const REGIONS = {
   france:      { tint: [1.17, 1.04, .89], lines: { open: [3, 10], town: [1.5, 5], warn: [3, 1.33], solid: 1, col: W, barred: W, edge: null, w: [.12, .18] } },
@@ -25,13 +25,15 @@ export const REGIONS = {
   southafrica: { tint: [1.24, 1.04, .83], lines: { open: [4.5, 7.5], town: [3, 6], warn: [4.5, 1.5], solid: 1, col: W, barred: W, edge: { dash: null, col: Y }, w: [.1, .1] } },
   morocco:     { tint: [1.38, 1.10, .80], lines: { open: [3, 10], town: [1.5, 5], warn: [3, 1.33], solid: 1, col: W, barred: W, edge: null, w: [.12, .15] } },
   usa:         { tint: [1.10, 1.00, .88], lines: { open: [3, 9], town: [3, 9], warn: [3, 9], solid: 2, col: Y, barred: Y, edge: { dash: null, col: W }, w: [.1, .1], always: true } },   // (always: a park road's double yellow all along)
+  taiwan:      { tint: [1.12, 1.02, .88], lines: { open: [4, 6], town: [4, 6], warn: [4, 6], solid: 2, col: Y, barred: Y, edge: { dash: null, col: W }, w: [.1, .12] } },
+  isleofman:   { tint: [1.08, 1.0, .90], lines: { open: [3, 6], town: [2, 4], warn: [4, 2], solid: 2, col: W, barred: W, edge: null, w: [.1, .1] } },
   colombia:    { tint: [1.14, 1.02, .88], lines: { open: [4.5, 7.5], town: [3, 5], warn: [4.5, 7.5], solid: 2, col: Y, barred: Y, edge: { dash: null, col: W }, w: [.12, .12] } },
   peru:        { tint: [1.24, 1.05, .84], lines: { open: [3, 5], town: [3, 5], warn: [3, 5], solid: 2, col: Y, barred: Y, edge: { dash: null, col: W }, w: [.1, .1] } },
   bolivia:     { tint: [1.28, 1.05, .82], lines: { open: [4.5, 7.5], town: [3, 5], warn: [4.5, 7.5], solid: 2, col: Y, barred: Y, edge: { dash: null, col: W }, w: [.1, .1] } },
 };
 const BY_NAME = [[/france$|french alps$/i, 'france'], [/italy$/i, 'italy'], [/spain$/i, 'spain'], [/greece$/i, 'greece'], [/switzerland$/i, 'switzerland'], [/austria$/i, 'austria'], [/norway$/i, 'norway'],
   [/japan$/i, 'japan'], [/new zealand$/i, 'newzealand'], [/australia$/i, 'australia'], [/south africa$/i, 'southafrica'], [/morocco$/i, 'morocco'], [/^(california-coast|glacier-alpine|sierra-nevada)$/, 'usa'],
-  [/colombia$/i, 'colombia'], [/peru$/i, 'peru'], [/bolivia$/i, 'bolivia']];
+  [/united states$/i, 'usa'], [/taiwan$/i, 'taiwan'], [/isle of man$/i, 'isleofman'], [/colombia$/i, 'colombia'], [/peru$/i, 'peru'], [/bolivia$/i, 'bolivia']];
 /** A route scene's country (a key of REGIONS), or null: the free-ride maps and Osnabrück keep their own roads. */
 export function countryKey(scene) {
   if (!scene || scene.road?.markings === 'de') return null;

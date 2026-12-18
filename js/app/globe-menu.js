@@ -177,7 +177,7 @@ function toursOn() {
   if (!globe) return;
   globe.setRegions(m.keys(), region); globe.setLevel(region || tour ? 'region' : 'world');
   const pins = [];
-  for (const [k, v] of m) if (k !== region) pins.push({ key: `r-${k}`, region: k, at: k === HOME ? [ISLE.lat, ISLE.lon] : spread(v.spots).at, far: !!(region || tour), cls: k === HOME ? 'home' : '', onPick: () => pickRegion(k),
+  for (const [k, v] of m) if (k !== region) pins.push({ key: `r-${k}`, region: k, at: k === HOME ? [ISLE.lat, ISLE.lon] : k === 'classics' ? v.spots[0] : spread(v.spots).at, far: !!(region || tour), cls: k === HOME ? 'home' : '', onPick: () => pickRegion(k),
     html: `${face(v.tours[0].image)}<span>${escapeHtml(label(k))}</span>${region || tour ? '' : `<small>${many(v.tours.length, 'tour')}</small>`}` });
   const at = new Map();   // (a spot ridden twice: both numbers on one label)
   stops.forEach((s) => { const k = s.at.map((v) => v.toFixed(2)).join(); const e = at.get(k) || { at: s.at, n: [], name: s.st.name }; e.n.push(tour.stages.indexOf(s.st) + 1); at.set(k, e); });

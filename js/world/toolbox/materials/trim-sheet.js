@@ -188,7 +188,8 @@ export function withTrimSheet(m, key = 'ts') {
       .replace(anchor('#include <worldpos_vertex>'), `#include <worldpos_vertex>
         vTsId = floor(aTS.x + 1e-3); vTsStain = (aTS.x - vTsId) * 256. / 255.; vTsH = aTS.y;
         #ifdef USE_INSTANCING
-        vTsP = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz; vTsN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal);   // ([route polish 4] the placed models)
+        // [colombia 2, 17 Dec] placed models (city/kit-place.js) are instanced: the surface's place and facing are the instance's
+        vTsP = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz; vTsN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal); vTsH *= length(instanceMatrix[1].xyz);
         #else
         vTsP = (modelMatrix * vec4(transformed, 1.)).xyz; vTsN = normalize(mat3(modelMatrix) * objectNormal);
         #endif`);

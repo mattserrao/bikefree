@@ -48,6 +48,7 @@ const TURN_DEFAULTS = {
   refineDeg: 6,      // drawn road: a 10 m piece whose even cut (1, 2 or 4 pieces by its bow) turns more than this
                      // between cross-sections is cut finer…
   stepDeg: 3,        // …so that consecutive cross-sections differ by at most this
+  maxSteps: 200000,  // ([iconic] how long one bend's easing may run: the Stelvio's 48 took 17 s of loading to squeeze out the last few centimetres)
   maxPieces: 48,     // …but at most this many pieces per 10 m sample
 };
 
@@ -101,7 +102,7 @@ function turnWindow(index, i, f) {
  * far end is taken out gradually (zero slope at both ends, so the line still meets the untouched curve smoothly).
  * Returns the line again as K + 1 evenly spaced points, with its length before and after.
  */
-function easeWindow(ox, oz, r) {
+function easeWindow(ox, oz, r, maxSteps = 200000) {
   const K = ox.length - 1, c = new Float64Array(K + 1);
   for (let k = 1; k <= K; k++) c[k] = c[k - 1] + Math.hypot(ox[k] - ox[k - 1], oz[k] - oz[k - 1]);
   const L = c[K], M = Math.max(8, Math.round(L / .5)), ds = L / M;
@@ -126,7 +127,7 @@ function easeWindow(ox, oz, r) {
   let active = [];
   const over = (j) => Math.abs(th[j] - th[j - 1]) > lim * 1.0001 || Math.abs(th[j + 1] - th[j]) > lim * 1.0001;
   for (let j = hold; j < M - hold; j++) if (over(j)) active.push(j);
-  for (let it = 0; it < 200000 && active.length; it++) {
+  for (let it = 0; it < maxSteps && active.length; it++) {
     const next = new Set();
     for (const j of active) {
       if (!over(j)) continue;
@@ -208,7 +209,7 @@ export function smoothTurns(route, xs, zs, o = TURN_DEFAULTS) {
     let best = null;
     // the tightest radius that keeps the line within maxShiftM of the original: try minRadiusM, then less
     for (let r = o.minRadiusM; r >= 1.5 && !best; r *= .85) {
-      const e = easeWindow(ox, oz, r);
+      const e = easeWindow(ox, oz, r, o.maxSteps);
       let shift = 0; for (let k = 0; k <= K; k++) shift = Math.max(shift, Math.hypot(e.x[k] - ox[k], e.z[k] - oz[k]));
       if (shift <= o.maxShiftM || r * .85 < 1.5) best = { ...e, shift, r };
     }

@@ -17,7 +17,7 @@ export const POLE_STYLES = {
   concrete:  { wood: '#b3aea2', arm: '#8d8f8e', cap: '#7c5a44', h: 10, r: [.13, .21], arms: [[9.15, 1.8]], wires: [-.8, 0, .8], wireY: 9.4 },            // a pale spun-concrete column, a steel arm
   japan:     { wood: '#a9aaa6', arm: '#8b8f90', cap: '#e4e2da', h: 11.5, r: [.12, .2], arms: [[10.7, 1.8], [9.6, 1.5]], wires: [-.8, 0, .8], wireY: 10.95, low: [7.2, 6.9], can: 2 },   // two arms, transformers, the telephone lines lower down
 };
-const STYLE_OF_PACK = { norge: 'nordic', aotearoa: 'weathered', southern: 'weathered', kaap: 'weathered', maghreb: 'concrete', japan: 'japan', italia: 'concrete', alps: 'timber', france: 'concrete' };
+const STYLE_OF_PACK = { norge: 'nordic', aotearoa: 'weathered', southern: 'weathered', kaap: 'weathered', maghreb: 'concrete', pacific: 'weathered', formosa: 'concrete', manx: 'timber', japan: 'japan', italia: 'concrete', alps: 'timber', france: 'concrete' };
 /** The style a scene's poles have. (Greece, Spain and France list "alps" first: their own pack decides.) */
 export function poleStyle(config) {
   const packs = config.packs || [];

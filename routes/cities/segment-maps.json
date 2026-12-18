@@ -18,6 +18,10 @@
   {"id":"osnabrueck","name":"Osnabrück","kind":"scene","segments":3,"achievements":9},
   {"id":"km18","name":"KM18","kind":"scene","segments":5,"achievements":13},
   {"id":"picodeaguila","name":"Pico de Águila","kind":"scene","segments":4,"achievements":11},
+  {"id":"chicamocha","name":"Chicamocha","kind":"scene","segments":3,"achievements":9},
+  {"id":"letras","name":"Alto de Letras","kind":"scene","segments":3,"achievements":9},
+  {"id":"cocora","name":"Valle de Cocora","kind":"scene","segments":2,"achievements":9},
+  {"id":"cartagena","name":"Cartagena","kind":"scene","segments":3,"achievements":6},
   {"id":"vallesagrado","name":"Valle Sagrado","kind":"scene","segments":3,"achievements":7},
   {"id":"machupicchu","name":"Machu Picchu","kind":"scene","segments":2,"achievements":9},
   {"id":"deathroad","name":"Death Road","kind":"scene","segments":3,"achievements":10},
@@ -26,6 +30,7 @@
   {"id":"siena","name":"Siena","kind":"scene","segments":3,"achievements":8},
   {"id":"ghisallo","name":"Ghisallo","kind":"scene","segments":4,"achievements":10},
   {"id":"trecime","name":"Tre Cime","kind":"scene","segments":2,"achievements":10},
+  {"id":"stelvio","name":"Stelvio","kind":"scene","segments":2,"achievements":10},
   {"id":"jaizkibel","name":"Jaizkibel","kind":"scene","segments":4,"achievements":10},
   {"id":"sacalobra","name":"Sa Calobra","kind":"scene","segments":2,"achievements":9},
   {"id":"angliru","name":"Angliru","kind":"scene","segments":3,"achievements":11},
@@ -61,6 +66,9 @@
   {"id":"merzouga","name":"Merzouga","kind":"scene","segments":3,"achievements":6},
   {"id":"dades","name":"Dadès Gorge","kind":"scene","segments":3,"achievements":9},
   {"id":"tichka","name":"Tizi n’Tichka","kind":"scene","segments":3,"achievements":10},
-  {"id":"marrakech","name":"Marrakech","kind":"scene","segments":3,"achievements":6}
+  {"id":"marrakech","name":"Marrakech","kind":"scene","segments":3,"achievements":6},
+  {"id":"haleakala","name":"Haleakalā","kind":"scene","segments":2,"achievements":9},
+  {"id":"wuling","name":"Wuling Pass","kind":"scene","segments":2,"achievements":9},
+  {"id":"snaefell","name":"Snaefell Mountain","kind":"scene","segments":3,"achievements":9}
  ]
 }

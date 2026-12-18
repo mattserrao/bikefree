@@ -43,7 +43,7 @@ const spot = (it) => { const p = String(it.park || '').replace(/\s*\(.*\)\s*$/, 
  * [{ key, name, cards: [{ id (a route) | null, place, name, sub, pic, badge, fact }] }], the filters applied, empty rows left out.
  */
 export function carouselRows(places, homeKey, groups = null, f = routesFilter) {
-  const rows = new Map(Object.keys(REGION_NAMES).map((k) => [k, []]));
+  const rows = new Map(Object.keys(REGION_NAMES).filter((k) => k !== 'classics').map((k) => [k, []]));
   const put = (region, c) => (rows.get(region) || rows.get('other')).push(c);
   const route = (it, p) => { const x = factOf(it); return { id: it.id, place: p.key, name: it.graph ? shortName(it.name) + (it.custom ? ' · yours' : '') : it.group === 'My routes' ? it.name : p.name, sub: [it.graph || x.region === 'mine' ? '' : spot(it), nums(x)].filter(Boolean).join(' · '), pic: x.pic, fact: x }; };
   for (const p of places) for (const c of p.cards) {

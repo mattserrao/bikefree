@@ -13,7 +13,7 @@ const box = (x, z, w, d, more = {}) => ({ x, z, s: x, r: Math.hypot(w, d) / 2, p
 
 test('every country has its sets, every set its kit, every model its three levels of detail', () => {
   const kits = {};
-  for (const c of Object.keys(REGIONS).filter((k) => k !== 'usa' && k !== 'default')) assert.ok(frontSets(c).length, `${c} has a set`);
+  for (const c of Object.keys(REGIONS).filter((k) => !['usa', 'taiwan', 'isleofman', 'default'].includes(k))) assert.ok(frontSets(c).length, `${c} has a set`);
   for (const [n, m] of Object.entries(FRONT_MODELS)) {
     const f = new URL(`../models/fronts/${m.set}.json`, import.meta.url); assert.ok(existsSync(f), m.set);
     const a = (kits[m.set] ||= JSON.parse(readFileSync(f)).assets);
@@ -51,7 +51,7 @@ test('the map’s storeys and a town’s own heights are kept; a route can leave
 test('the regions’ animals: every kind named is in the kit, herds stand clear of the road, the houses and the water', async () => {
   const { ANIMALS, animalGeometry } = await import('../js/world/toolbox/life/figures/animals.js');
   const { planHerds, herdsFor } = await import('../js/world/toolbox/life/regional-herds.js');
-  for (const c of Object.keys(REGIONS).filter((k) => k !== 'usa' && k !== 'default')) for (const g of herdsFor(c)) for (const k of g.k) { assert.ok(ANIMALS[k], k); assert.ok(animalGeometry(k).index.count / 3 < 1800, k); }
+  for (const c of Object.keys(REGIONS).filter((k) => !['usa', 'taiwan', 'isleofman', 'default'].includes(k))) for (const g of herdsFor(c)) for (const k of g.k) { assert.ok(ANIMALS[k], k); assert.ok(animalGeometry(k).index.count / 3 < 1800, k); }
   const long = { xs: Array.from({ length: 1001 }, (_, i) => i * 10), zs: new Array(1001).fill(0) };
   const ix = { nearest: (x, z, r) => (Math.abs(z) <= r ? { d: Math.abs(z), i: 0 } : null) }, L = { heightAt: () => 5, isWater: (x) => x > 4000 && x < 6000, frameAt: (s) => ({ x: s, y: 5, z: 0, fx: 1, fz: 0 }) };
   const plan = planHerds(L, { total: 10000, dist: long.xs }, ix, { groups: herdsFor('peru'), buildings: [{ x: 1000, z: 20, r: 10 }] });
@@ -82,7 +82,7 @@ test('street furniture: every region has its own from the kit, on the walks, off
   const { planFurniture, furnitureSet, crowded } = await import('../js/world/toolbox/roadside/street-furniture.js'), { STREET_MODELS } = await import('../js/world/toolbox/city/street-models.js');
   const kit = JSON.parse(readFileSync(new URL('../models/fronts/street.json', import.meta.url))).assets;
   for (const [n, m] of Object.entries(STREET_MODELS)) { assert.ok(kit[n] && kit[`${n}-lod1`], n); assert.ok(m[4] <= 700 && m[5] <= 260, `${n}: ${m}`); }
-  for (const c of Object.keys(REGIONS).filter((k) => k !== 'usa' && k !== 'default')) for (const [n] of furnitureSet(c)) assert.ok(STREET_MODELS[`sf_${n}`], `${c}: ${n}`);
+  for (const c of Object.keys(REGIONS).filter((k) => !['usa', 'taiwan', 'default'].includes(k))) for (const [n] of furnitureSet(c)) assert.ok(STREET_MODELS[`sf_${n}`], `${c}: ${n}`);
   const route = { total: 1000, dist: xs.map((x) => x), ele: xs.map(() => 5) }, walks = { built: [new Uint8Array(250).fill(1), new Uint8Array(250).fill(1)], BIN: 4, W: 2.4, fromM: 0, end: 998 };
   const houses = Array.from({ length: 60 }, (_, i) => box(20 + i * 16, 14, 14, 12)), skip = crowded({ crowd: [{ fromM: 400, toM: 600, rows: 2, perM: .5 }] });
   const list = planFurniture({ country: 'australia', andenes: walks, route, index, buildings: houses, skip, heightAt: () => 5 });

@@ -21,6 +21,7 @@ import { cardArrays, pushCard, cardGeometry, SHRUB_CELL } from './leaf-cards.js'
 import { makeItaliaForms } from './italia-forms.js';   // [italy, 15 Dec]
 import { makeJapanForms } from './japan-forms.js';   // [japan, 16 Dec]
 import { makeNorgeForms } from './norge-forms.js';   // [norway, 17 Dec]
+import { makeCordilleraForms } from './cordillera-forms.js';   // [colombia 2, 17 Dec]
 import { makeMaghrebForms } from './maghreb-forms.js';   // [morocco, 17 Dec]
 import { makeSouthernForms } from './southern-forms.js';   // [australia, 17 Dec]
 import { makeKaapForms } from './kaap-forms.js';   // [south africa, 17 Dec]
@@ -1071,13 +1072,13 @@ function muteFall(hex) {
   return '#' + _mc.setHSL(h, _hsl.s * (_hsl.h < .16 ? .58 : .8), Math.min(.6, _hsl.l * 1.04 + .02)).getHexString();
 }
 
-export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, andes = false, italia = false, japan = false, aotearoa = false, norge = false, kaap = false, southern = false, maghreb = false, only = null, limbColour = false, shapes = true, summer = false, fallMute = false, shrubTurn = 1 } = {}) {
+export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, andes = false, italia = false, japan = false, aotearoa = false, norge = false, kaap = false, southern = false, maghreb = false, cordillera = false, only = null, limbColour = false, shapes = true, summer = false, fallMute = false, shrubTurn = 1 } = {}) {
   LIMB_COLOUR = !!limbColour; FALL_MUTE = !!fallMute;
-  try { return makeKit({ oldGrowth, park, bushes, desert, andes, italia, japan, aotearoa, norge, kaap, southern, maghreb, only, shapes, summer, shrubTurn }); } finally { LIMB_COLOUR = false; FALL_MUTE = false; }
+  try { return makeKit({ oldGrowth, park, bushes, desert, andes, italia, japan, aotearoa, norge, kaap, southern, maghreb, cordillera, only, shapes, summer, shrubTurn }); } finally { LIMB_COLOUR = false; FALL_MUTE = false; }
 }
 
 /** shapes: the main hardwoods in SHAPES forms (false: one each — phones, whose atlas memory is a quarter of a laptop's). */
-function makeKit({ oldGrowth = false, park = false, bushes = false, desert = false, andes = false, italia = false, japan = false, aotearoa = false, norge = false, kaap = false, southern = false, maghreb = false, only = null, shapes: manyShapes = true, summer = false, shrubTurn = 1 } = {}) {
+function makeKit({ oldGrowth = false, park = false, bushes = false, desert = false, andes = false, italia = false, japan = false, aotearoa = false, norge = false, kaap = false, southern = false, maghreb = false, cordillera = false, only = null, shapes: manyShapes = true, summer = false, shrubTurn = 1 } = {}) {
   // [plants phase 0, 27 Nov] `only`: the species a map actually plants (its tree mix, its snag). Every species and shrub
   // built is a row of the impostor atlas, whose memory is fixed, so a row nobody sees costs every tree that is seen
   // its sharpness: Out West built 85 rows and drew ~28 (the upstate hardwoods, conifers and understory never appear)
@@ -1135,6 +1136,7 @@ function makeKit({ oldGrowth = false, park = false, bushes = false, desert = fal
       Object.assign(species, makeAotearoaForms(want));
     }
     if (maghreb) Object.assign(species, makeMaghrebForms(want));
+    if (cordillera) Object.assign(species, makeCordilleraForms(want));
     if (southern) Object.assign(species, makeSouthernForms(want));
     if (kaap) Object.assign(species, makeKaapForms(want));
     if (norge) {

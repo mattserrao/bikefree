@@ -33,6 +33,7 @@ export class ForestPlanner {
     // windows: every so often the trees between the road and a lake open up for a view across the water
     //   { everyM, lengthM, reachM (corridor: shore + road distance), keep (share of trees left standing) }
     this.bareBelowM = v.bareBelowM ?? null; this.offPaving = !!v.offPaving;
+    this.maxSlope = v.maxSlope;   // [iconic]
     this.windows = v.windows && route ? { everyM: 900, lengthM: 170, reachM: 260, keep: .1, ...v.windows } : null;
     this.species = Object.entries(v.species || { maple: .45, spruce: .2, hemlock: .12, birch: .13, whitepine: .1 });
     this.edge = { mown: v.edge?.mownM ?? 9, shrub: v.edge?.shrubM ?? 13 };
@@ -47,6 +48,7 @@ export class ForestPlanner {
     this.roles = { ...DEFAULT_ROLES, ...(Z?.roles || {}) };
     this.giants = new RegExp(this.roles.giants); this.broadCrowns = new RegExp(this.roles.broadCrowns);
     this.zoneData = Z?.bands ? {
+      maxSlope: Z.maxSlope, sinkM: Z.sinkM,   // [colombia 2] no tree on ground steeper than maxSlope; sinkM: a trunk set this much deeper per unit of slope (its downhill side hung in the air on a cut bank)
       bands: Z.bands.map((b) => ({ maxM: b.maxM ?? Infinity, mix: weighted(b.mix), shady: b.shady && weighted(b.shady), sunny: b.sunny && weighted(b.sunny), wet: b.wet && weighted(b.wet) })),
       alpine: Z.alpine && weighted(Z.alpine), broadleaf: Z.broadleaf && weighted(Z.broadleaf), conifer: Z.conifer && weighted(Z.conifer),
       broadleafMaxM: Z.broadleafMaxM,   // [japan] above this height (m) no broadleaf or town trees, whatever the land cover says
@@ -137,7 +139,10 @@ export class ForestPlanner {
     const lists = {};
     const matrix = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
     const e = new THREE.Euler(0, 0, 0, 'YXZ');
+    const R0 = this.roles, rocky = new Set([R0.stone, ...(R0.talus || [])]);
     const add = (name, x, y, z, k, rot, ky = k, tilt = 0, tiltDir = 0) => {
+      // [iconic] vegetation.maxSlope: no plant on a face steeper than this (rise over run, over 3 m); loose rock may lie there
+      if (this.maxSlope && !rocky.has(name) && Math.hypot(this.heightAt(x + 1.5, z) - this.heightAt(x - 1.5, z), this.heightAt(x, z + 1.5) - this.heightAt(x, z - 1.5)) / 3 > this.maxSlope) return;
       if (tilt) { e.set(Math.cos(tiltDir) * tilt, rot, Math.sin(tiltDir) * tilt); q.setFromEuler(e); } else q.setFromAxisAngle(up, rot);
       p.set(x, y, z); s.set(k, ky * (.92 + (rot % 1) * .16), k);
       (lists[name] ||= []).push(matrix.compose(p, q, s).clone());
@@ -158,7 +163,9 @@ export class ForestPlanner {
       if (this.windows && extra > this.windows.keep && this._inWindow(x, z, y, shore, near, windowCache)) continue;
       if (this.landscape.isWater?.(x, z, y)) continue;
       const v = this.landscape.vegetationAt(x, z);
-      if (v.slope > 1.25) continue;   // cliffs
+      if (v.slope > (this.zoneData?.maxSlope ?? 1.25)) continue;   // cliffs
+      // [colombia 2] (a scene with sinkM) none on the bank cut for the road: the ground drawn there is lower than the trees' own height, and they hung in the air
+      if (this.zoneData?.sinkM && near && this.route?.ele && roadD < 34 && Math.abs(y - this.route.ele[near.i]) > (roadD - 3) * .6) continue;
       const edge = smoothstep(this.edge.mown - 1, this.edge.shrub + 3, roadD) * smoothstep(3, 14, shore);
       // an old burn: silver snags, more thinly, over fireweed and young lodgepole
       const burn = this.landscape.burnAt?.(x, z) || 0;
@@ -199,7 +206,7 @@ export class ForestPlanner {
           if (roadD < need) continue;
           if (roadD < need + 6) tilt = 0;
         }
-        add(`${species}${variant}${SUFFIX[tier]}`, x, y - .2, z, k * (1 - v.alpine * .2), rot, k, tilt, rot * 1.7);
+        add(`${species}${variant}${SUFFIX[tier]}`, x, y - .2 - (this.zoneData?.sinkM ? this.zoneData.sinkM * v.slope * k + (near && roadD < 26 ? Math.max(0, Math.min(2.4, (y - this.route.ele[near.i] - .8) * .5)) : 0) : 0), z, k * (1 - v.alpine * .2), rot, k, tilt, rot * 1.7);
         continue;
       }
       // open ground: avalanche-chute alder, treeline krummholz, talus on the steep, meadow flowers by the road

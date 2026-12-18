@@ -110,7 +110,7 @@ export class FarTerrain {
     // land too before the ground covered it — the frame audit's overdraw up a layer), and with a hole round the camera
     // (below): the cells wholly under the streamed ground aren't drawn at all
     this.mesh.renderOrder = 5;
-    this.full = idx; this.pos = pos; this.holeM = holeM ?? Math.min(nearM - 1000, 2000);   // ([km18 open items] compress: false — a route scene's camera reaches 150 km: no pull-in) this._holeAt = null;   // (the hole inside the streamed tiles: NEAR_M 2400 m)
+    this.full = idx; this.pos = pos; this.n = n; this.holeM = holeM ?? Math.min(nearM - 1000, 2000);   // ([km18 open items] compress: false — a route scene's camera reaches 150 km: no pull-in) this._holeAt = null;   // (the hole inside the streamed tiles: NEAR_M 2400 m)
     g.index.setUsage(THREE.DynamicDrawUsage);
   }
 
@@ -138,6 +138,14 @@ export class FarTerrain {
     if (sun) U.uSunCol.value.copy(sun.color).multiplyScalar(sun.intensity);
     if (fogColor) { U.uHaze.value.copy(fogColor); U.uHazeFar.value.copy(fogColor).lerp(HAZE_BLUE, .35); }   // [review 27 Nov] HAZE_BLUE a constant (was a new Color a tick)
     if (ambient) U.uAmb.value.copy(ambient);
+  }
+
+  /** The ground's height at (x, z) from this grid, null outside it. (The grid is as good as square to the axes: its corners' step.) [iconic] */
+  heightAt(x, z) {
+    const p = this.pos, n = this.n, x0 = p[0], z0 = p[2], dx = (p[3 * (n - 1)] - x0) / (n - 1), dz = (p[3 * n * (n - 1) + 2] - z0) / (n - 1), u = (x - x0) / dx, v = (z - z0) / dz;
+    if (!(u >= 0 && v >= 0 && u < n - 1 && v < n - 1)) return null;
+    const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, y = (k) => p[3 * k + 1], k = j * n + i;
+    return (y(k) * (1 - a) + y(k + 1) * a) * (1 - b) + (y(k + n) * (1 - a) + y(k + n + 1) * a) * b;
   }
 
   dispose() { this.mesh.geometry.dispose(); this.mesh.material.dispose(); }

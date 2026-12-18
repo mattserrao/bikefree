@@ -401,7 +401,9 @@ export class StylizedTerrain {
       const list = [...heroPlace, ...(this._routePlace || [])].filter((q) => q.overRoad || clearOfStreet(q));   // (overRoad: a footbridge, the finish barriers, a painted hump)
       this.placedOutOfStreet = heroPlace.length + (this._routePlace?.length || 0) - list.length;
       // ([km18 perf, 13 Dec] placeLodM: the scene's LOD distances for its placed models; default kit-place PLACE_LOD_M)
-      this.placed = placeKitAssets(this.routeKits, list, { heightAt: (x, z) => this.landscape.heightAt(x, z), glow: this.config.placeGlow ?? 1, trim: this.surfaceSheet, ...(this.config.placeLodM ? { lodM: this.config.placeLodM } : {}) });
+      const surfaces = !!this.surfaceSheet || !!this.config.placeTrim && this.qualityKey !== 'low';   // (the models' surfaces: every country route, and [colombia 2] a scene that asks with placeTrim)
+      if (surfaces && !this.surfaceSheet) installTrimSheet(this.renderer, this.qualityKey);
+      this.placed = placeKitAssets(this.routeKits, list, { heightAt: (x, z) => this.landscape.heightAt(x, z), glow: this.config.placeGlow ?? 1, trim: surfaces, ...(this.config.placeLodM ? { lodM: this.config.placeLodM } : {}) });
       this.placed.group.name = 'Placed models (route kit)';
       this.group.add(this.placed.group);
     }
@@ -1021,6 +1023,8 @@ export class StylizedTerrain {
         else if (v.lc === 10 && P.village) c.lerp(P.village, this.config.palette.villageAmount ?? .35);   // ([ascenso polish] a scene's own share: the barrios' bare ground)
         else if (v.lc === 8 && P.scree) c.lerp(P.scree, .7);
         else if (v.lc === 7 && P.rock) c.lerp(P.rock, .55);
+        // [colombia 2, 17 Dec] vegetation.zones.high.ground: the turf's colour above that height (the páramo's straw and peat)
+        const HG = this.config.vegetation?.zones?.high; if (HG?.ground) c.lerp(this._highGround ||= new THREE.Color(HG.ground), smoothstep(-(HG.overM || 80), HG.overM || 80, y - HG.aboveM + (vnoise(px / 40, pz / 40) - .5) * 60) * (.62 + .3 * vnoise(px / 23, pz / 23)));
         c.lerp(P.rock, smoothstep(.5, 1.2, rise) * .7);
         // ([italy] palette.alpineScree 0–1: pale broken rock through the turf above the treeline — the Dolomites)
         if (P.scree && this.config.palette.alpineScree) c.lerp(P.scree, Math.min(1, this.config.palette.alpineScree) * smoothstep(-150, 220, y - (this.config.treelineM ?? 1950)) * smoothstep(.3 - Math.max(0, this.config.palette.alpineScree - 1) * .6, .62 - Math.max(0, this.config.palette.alpineScree - 1) * .6, vnoise(px / 62, pz / 62) * .6 + vnoise(px / 17, pz / 17) * .4 + rise * .25));
@@ -1141,8 +1145,10 @@ export class StylizedTerrain {
     const offRoad = this.config.vegetation?.offRoad && this.landscape.onRoadAt;
     const bareLow = this.config.vegetation?.bareBelowM;   // ([peru-bolivia] nothing at all grows on the salt)
     const bareM = this.config.vegetation?.bareAboveM, bareKeep = this.config.vegetation?.bareKeep ?? .1;   // ([france] the Ventoux's white top: next to nothing grows)
+    const maxSlope = this.config.vegetation?.maxSlope;   // [iconic] (rise over run, measured over 3 m: nothing with roots on a face steeper than this)
     const add = (name, x, y, z, width, height = width) => {
       if (bareLow != null && y < bareLow) return;
+      if (maxSlope && !/^(rock|outcrop)\d$/.test(name) && Math.hypot(this.heightAt(x + 1.5, z) - this.heightAt(x - 1.5, z), this.heightAt(x, z + 1.5) - this.heightAt(x, z - 1.5)) / 3 > maxSlope) return;
       if (offRoad && this.landscape.onRoadAt(x, z)) return;   // ([peru-bolivia] no tuft in the lane on a hairpin's eased inside)
       if (bareM != null && y > bareM && Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1 > Math.max(bareKeep, 1 - (y - bareM) / 120)) return;
       let swapped = false;
@@ -1182,6 +1188,9 @@ export class StylizedTerrain {
     const vegetation = this.config.vegetation || {};
     const count = (coverOnly ? this.quality.coverCandidates * (size / 192) ** 2 * (vegetation.coverBoost || 1) : this.quality.candidates) * (vegetation.density || 1);
     const coverScale = vegetation.coverScale || [.75, 1.95];
+    // [colombia 2, 17 Dec] zones.high { aboveM, overM, cover }: above that height (its edge broken over overM) the ground plants are these — the páramo's straw tussock
+    const HI = vegetation.zones?.high, high = HI ? (x, y, z) => y > HI.aboveM + (vnoise(x / 40, z / 40) - .5) * (HI.overM || 80) : null;
+    const coverAt = (y) => vegetation.coverBands?.find((b) => b.maxM == null || y < b.maxM);   // ([iconic] coverBands [{ maxM, cover, keep }]: the cover and how thick it is, by height)
     for (let k = 0; k < count; k++) {
       if (k % 24 === 23) yield;
       const x = cx * size + rand() * size, z = cz * size + rand() * size;
@@ -1194,7 +1203,8 @@ export class StylizedTerrain {
       if (slope > 1.3) continue;
       const pick = rand();
       if (coverOnly) {
-        const name = vegetation.cover ? vegetation.cover[Math.floor(pick * vegetation.cover.length)] : pick < .12 ? 'poppy' : pick < .18 ? 'lupine' : pick < .33 ? 'succulent' : pick < .4 ? 'flowers' : 'grass';
+        const band = coverAt(y); if (band?.keep != null && rand() > band.keep) continue;
+        const name = band ? band.cover[Math.floor(pick * band.cover.length)] : vegetation.cover ? vegetation.cover[Math.floor(pick * vegetation.cover.length)] : pick < .12 ? 'poppy' : pick < .18 ? 'lupine' : pick < .33 ? 'succulent' : pick < .4 ? 'flowers' : 'grass';
         const k = rand();
         if (this.landscape.mountain) {
           // under the forest: ferns and huckleberry; in the meadows: beargrass, paintbrush, glacier lilies
@@ -1202,6 +1212,7 @@ export class StylizedTerrain {
           const cover = this.forest ? this.forest.cover(x, z) : v.forest;
           // an old burn: fireweed in drifts, a little grass
           if ((this.landscape.burnAt?.(x, z) || 0) > .5) { add(pick < .45 ? 'fireweed' : pick < .8 ? 'grass' : 'huckleberry', x, y - .06, z, coverScale[0] + k * (coverScale[1] - coverScale[0])); continue; }
+          if (high && cover < .45 && high(x, y, z)) { add(HI.cover[Math.floor(pick * HI.cover.length)], x, y - .06, z, coverScale[0] + k * (coverScale[1] - coverScale[0])); continue; }
           if (vegetation.rich) {
             // drifts of one flower, grass kinds by zone, a brighter strip along the verge
             const Z = this._coverZones ||= coverZones(vegetation.zones);
@@ -1308,7 +1319,8 @@ export class StylizedTerrain {
           if (this.inlandAt(x, z) < 8 || this.landscape.bridgeAt(x, z, 14) || this.landscape.creekAt(x, z) || onLookout(x, z)) continue;
           const y = this.heightAt(x, z), pick = rand();
           if (this.landscape.isWater?.(x, z, y)) continue;
-          const name = vegetation.cover ? vegetation.cover[Math.floor(pick * vegetation.cover.length)] : pick < .2 ? 'poppy' : pick < .28 ? 'lupine' : pick < .42 ? 'succulent' : 'grass';
+          const band = coverAt(y); if (band?.keep != null && rand() > band.keep) continue;
+          const C = high && high(x, y, z) ? HI.cover : band ? band.cover : vegetation.cover, name = C ? C[Math.floor(pick * C.length)] : pick < .2 ? 'poppy' : pick < .28 ? 'lupine' : pick < .42 ? 'succulent' : 'grass';
           add(name, x, y - .09, z, vegetation.coverScale ? coverScale[0] + rand() * (coverScale[1] - coverScale[0]) * .9 : .8 + rand() * .9);
         }
       }
@@ -1377,6 +1389,7 @@ export class StylizedTerrain {
           if ((this.landscape.burnAt?.(x, z) || 0) > .6) continue;
           const k = vnoise(x / 9, z / 9), c = tints[Math.floor(vhash(Math.floor(x / 6), Math.floor(z / 6)) * tints.length) % tints.length];
           tint.copy(c).multiplyScalar(.88 + k * .24);
+          { const HG = this.config.vegetation?.zones?.high; if (HG?.ground) tint.lerp(this._highCard ||= new THREE.Color(HG.cards || HG.ground), smoothstep(-(HG.overM || 80), HG.overM || 80, y - HG.aboveM) * .9); }
           // ([meadow, 29 Nov] the flowers in drifts of one kind, spaced out — asters, clover, goldenrod, lace — and foxtail
           // in the longer grass; each drift its own height)
           const fl = VC.flowers ?? .04, patch = vhash(Math.floor(x / 24) + 7, Math.floor(z / 24) - 3), inDrift = patch < .45 && vnoise(x / 6 + 3, z / 6) > .55;
@@ -1403,7 +1416,7 @@ export class StylizedTerrain {
       if (slice && (packedN += matrices.length) > 3000) { packedN = 0; yield; }
       let colors = null;
       if (name !== 'shadow') {
-        const tint = this.config.biome === 'desert' && /^(rock|outcrop)/.test(name) ? new THREE.Color(this.config.palette.rock) : new THREE.Color(1, 1, 1);
+        const tint = this.config.biome === 'desert' && this.config.vegetation?.rockTint !== false && /^(rock|outcrop)/.test(name) ? new THREE.Color(this.config.palette.rock) : new THREE.Color(1, 1, 1);
         colors = new Float32Array(matrices.length * 3);
         for (let i = 0; i < matrices.length; i++) { const k = .9 + (i % 5) * .04; colors.set([tint.r * k, tint.g * k, tint.b * k], i * 3); }
       }
@@ -1673,7 +1686,7 @@ export class StylizedTerrain {
       const common = makeEndlessTrees({ summer: this.config.season !== 'fall', only: new Set(Object.values(swap)), shapes: !onPhone });
       // ([hetchhetchy] a species the common kit doesn't grow — the desert kit's ponderosa, its oaks — grown on its own)
       const missing = new Set(Object.values(swap).filter((sp) => !common.species[sp]));
-      if (missing.size) Object.assign(common.species, makeUpstateTrees({ desert: true, andes: true, italia: true, japan: true, aotearoa: true, norge: true, kaap: true, southern: true, maghreb: true, only: missing }).species);   // ([km18, 12 Dec] andes: the Valle del Cauca's)
+      if (missing.size) Object.assign(common.species, makeUpstateTrees({ desert: true, andes: true, italia: true, japan: true, aotearoa: true, norge: true, kaap: true, southern: true, maghreb: true, cordillera: true, only: missing }).species);   // ([km18, 12 Dec] andes: the Valle del Cauca's)
       for (const [name, sp] of Object.entries(swap)) {
         if (common.species[sp]) kit.species[name] = common.species[sp];
         // ([alp trees] an understory piece too — a pack's shrub onto a grown one: Alpe d'Huez's hazel, alder, willow)
