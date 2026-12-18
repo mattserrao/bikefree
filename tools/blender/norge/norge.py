@@ -316,7 +316,30 @@ def hump(M, cx, cy, rx, ry, h, n, rings, sd, yaw=0, base=-1.2, turf=0, tide=None
         while X < na or Y < nb:
             if Y >= nb or X < na and at(A, X + 1, na) <= at(B, y0 + Y + 1, nb) - (math.tau if B[y0][0] - A[0][0] > math.pi else 0): tri(A[X % na], A[(X + 1) % na], B[(y0 + Y) % nb], i); X += 1
             else: tri(A[X % na], B[(y0 + Y + 1) % nb], B[(y0 + Y) % nb], i); Y += 1
-def svarock(lod): M = K.Mesh(f'svarock-{lod}'); n, r = ((15, 5), (10, 4), (7, 3))[lod]; hump(M, 0, 0, 5.6, 2.9, 1.7, n, r, 3, .1, turf=.16); hump(M, 4.2, 1.4, 3.1, 2.0, 1.05, max(6, n - 4), r - 1, 8, -.3, turf=.2); lod < 2 and hump(M, -4.6, -1.5, 2.4, 1.5, .8, 8, 3, 12, .5, turf=.1); return M
+def noise(sd):
+    R = random.Random(sd); T = [[R.random() for _ in range(64)] for _ in range(64)]
+    def n(u, v): i, j = math.floor(u), math.floor(v); a, b = u - i, v - j; a, b = a * a * (3 - 2 * a), b * b * (3 - 2 * b); t = lambda p, q: T[p % 64][q % 64]; return (t(i, j) * (1 - a) + t(i + 1, j) * a) * (1 - b) + (t(i, j + 1) * (1 - a) + t(i + 1, j + 1) * a) * b
+    return n
+
+
+def svarock(lod):
+    """Bare gneiss in the heath, 13 m along x: low whale-backs split by joints in which turf and heather sit, the rock mottled grey, buff and pink, lichen on its crown. [finer, 18 Dec]"""
+    M = K.Mesh(f'svarock-{lod}'); R = random.Random(3); N = noise(12); nx, ny = ((24, 12), (14, 7), (8, 4))[min(lod, 2)]; B = ((-.6, .1, 5.2, 2.7, 1.55), (3.9, 1.1, 3.0, 2.0, 1.0), (-4.5, -1.2, 2.4, 1.6, .8))
+    def top(x, y):
+        z = max(h * (1 - min(1.6, math.hypot((x - a) / w, (y - b) / d)) ** 2.3) for a, b, w, d, h in B); z += .4 * (N(x * .7 + 9, y * .9 + 2) - .5) + .1 * (N(x * 2 + 1, y * 2.2) - .5); q = max(0, z) / .42; return (math.floor(q) + min(1, (q - math.floor(q)) * 2.2)) * .42 - .05 if z > .1 else z * 1.5
+    joint = lambda x, y: min(abs(((x * .34 + y * .12 + .5 * N(x * .4, y * .4)) % 1) - .5), abs(((y * .42 - x * .1 + .6 * N(x * .3 + 7, y * .5)) % 1) - .5))
+    P = [[(x := -7.2 + 14.4 * i / nx + (R.uniform(-.2, .2) if 0 < i < nx else 0), y := -3.4 + 6.8 * j / ny + (R.uniform(-.18, .18) if 0 < j < ny else 0), max(-.9, top(x, y) - (.22 if joint(x, y) < .07 else 0))) for j in range(ny + 1)] for i in range(nx + 1)]
+    for i in range(nx):
+        for j in range(ny):
+            q = [P[i][j], P[i + 1][j], P[i + 1][j + 1], P[i][j + 1]]
+            for t in (((0, 1, 2), (0, 2, 3)) if (i + j) % 2 else ((0, 1, 3), (1, 2, 3))):
+                a, b, c = [q[k] for k in t]
+                if max(a[2], b[2], c[2]) < -.3: continue
+                x, y, z = [(a[k] + b[k] + c[k]) / 3 for k in range(3)]; v = N(x * .8 + 3, y * .8 + 11); steep = max(a[2], b[2], c[2]) - min(a[2], b[2], c[2])
+                if (joint(x, y) < .085 and steep < .55) or z < .02: col = ('#767a48', '#6b7040', '#80804e', '#73703f')[R.randrange(4)]
+                else: col = shade(('#8f8d85', '#9c978b', '#837f79', '#a3978a', '#8a8c88')[int(N(x * .5 + 30, y * .6) * 4.99)], .84 + .26 * v - .16 * min(1, steep) + R.uniform(-.035, .035)); col = '#b0a46a' if R.random() < .03 and z > .7 else shade(col, .8) if N(x * 1.6, y * 1.4 + 40) > .78 else col
+                M.face([a, b, c], col)
+    return M
 
 
 def skjerrock(lod):
@@ -436,48 +459,12 @@ def stones(M, n, R0, smin, smax, cols, sd, lod):
     for k in range(n): a, d = R.uniform(0, math.tau), R0 * math.sqrt(R.random()); s = R.uniform(smin, smax); dome(M, math.cos(a) * d, math.sin(a) * d, 0, [(s * .9, -.4 * s), (s, .15 * s), (s * .7, .55 * s), (0, .78 * s)], cols[k % len(cols)], (7, 6, 5)[lod])
 
 
-def troll(lod):
-    """A stone troll, sitting: 5 m of lichened gneiss, a great nose, moss for hair, a small pine on his head, a walking stick."""
-    M = K.Mesh(f'troll-{lod}'); n = seg(lod, 10, 7, 5); S, D, L = '#84877f', '#6a6e66', '#9a9d92'
-    stones(M, 7, 2.6, .5, 1.1, (S, D), 3, lod); dome(M, 0, 0, .2, [(1.7, 0), (1.9, .9), (1.6, 2), (1.2, 2.8), (0, 3)], S, n)
-    for s in (-1, 1): dome(M, s * 1.1, 1.3, .1, [(.8, 0), (.85, .7), (.55, 1.4), (0, 1.6)], D, n); bar(M, (s * 1.1, 1.5, .6), (s * 1.25, 2.6, .25), .42, S, n); dome(M, s * 1.3, 2.9, 0, [(.5, 0), (.55, .3), (.3, .6), (0, .65)], D, n); bar(M, (s * 1.35, .1, 2.6), (s * 1.75, 1.2, 1.6), .33, S, n); dome(M, s * 1.75, 1.4, 1.35, [(.2, 0), (.36, .2), (.28, .5), (0, .6)], D, n)
-    dome(M, 0, .3, 2.7, [(.9, 0), (1.2, .5), (1.1, 1.2), (.6, 1.8), (0, 2)], L, n); bar(M, (0, 1.1, 3.6), (0, 2.1, 3.2), .34, D, n); dome(M, 0, 2.1, 2.95, [(.2, 0), (.38, .2), (.28, .5), (0, .6)], D, n)
-    for s in (-1, 1): dome(M, s * .42, 1.2, 3.75, [(.1, 0), (.2, .12), (.12, .3), (0, .34)], '#efe9d2', 6); dome(M, s * .42, 1.38, 3.82, [(.04, 0), (.08, .06), (0, .14)], '#1e2220', 5); bx(M, s * .42 - .28, s * .42 + .28, 1.12, 1.42, 4.1, 4.24, D); bar(M, (s * 1.05, .3, 3.5), (s * 1.6, .1, 3.9), .22, S, 6)
-    bx(M, -.55, .55, 1.2, 1.34, 3.0, 3.08, '#3c403a'); [dome(M, math.cos(a) * .7, .1 + math.sin(a) * .6, 4.2, [(.45, 0), (.5, .2), (.2, .5), (0, .55)], ('#6f8a46', '#5f7a3c')[i % 2], 6) for i, a in enumerate((0, 1.2, 2.4, 3.6, 4.9))]
-    cyl(M, .1, 0, 4.6, 5.1, .05, TRE_D, 5); [cyl(M, .1, 0, 4.9 + .4 * k, 5.6 + .4 * k, .42 - .1 * k, '#4a6a48', 6, .02) for k in range(3)]; bar(M, (2.0, 1.5, -.1), (1.8, 1.4, 4.2), .1, TRE, 5); return M
-
-
-def senter(lod):
-    """The visitor centre: long folded concrete roofs like the peaks behind, walls of glass, a still pool in front."""
-    M = K.Mesh(f'senter-{lod}')
-    for x0, x1, y, h, p in ((-22, -2, -2, 5.5, 5.5), (0, 16, 1, 5, 4)):
-        bx(M, x0, x1, y - 6, y + 5, -1.5, h * .6, '#a7a59d'); m = (x0 + x1) / 2 + 3; A, Bk = [(x0 - 1, y + 6, h * .55), (m, y + 6, h + p), (x1 + 1, y + 6, h * .6)], [(x0 - 1, y - 7, h * .55), (m, y - 7, h + p * .8), (x1 + 1, y - 7, h * .6)]
-        for a, b, c, d in ((A[0], A[1], Bk[1], Bk[0]), (A[1], A[2], Bk[2], Bk[1])): M.face([a, b, c, d], '#8c8a82'); M.face([a, b, c, d][::-1], '#bab7ac')
-        M.face([(x0, y + 5, h * .58), (x1, y + 5, h * .62), (m, y + 5, h + p - .4)], GLASS); M.face([(x0, y - 6, h * .58), (m, y - 6, h + p * .8 - .4), (x1, y - 6, h * .62)], '#a7a59d'); k = (7, 7, 4)[lod]; [glow(x0 + (x1 - x0) * i / k + .15, x0 + (x1 - x0) * (i + 1) / k - .15, y + 5, y + 5.06, .2, h * .57, LYS) for i in range(k)]
-    bx(M, -24, 18, 8, 19, -.4, .02, '#8fb4be'); bx(M, -24.6, 18.6, 7.4, 8, -1, .3, '#a7a59d'); bx(M, -24.6, 18.6, 19, 19.6, -1, .3, '#a7a59d'); return M
-
-
-def plattform(lod):
-    """The viewing platform: a rust-red steel deck out over the drop (+y), glass at its lip."""
-    M = K.Mesh(f'plattform-{lod}'); C = '#8f4a30'; q = [(-3.5, 0, .3), (3.5, 0, .3), (5, 11, .5), (-2.5, 13, .5)]; M.face(q, '#a85a3a'); M.face([(x, y, z - .5) for x, y, z in q][::-1], C); P = q + q[:1]
-    for (a, b, c), (d, e, f) in list(zip(P, P[1:]))[1:]: M.face([(a, b, c - .5), (d, e, f - .5), (d, e, f), (a, b, c)], C); g = [(a, b, c), (d, e, f), (d, e, f + 1.15), (a, b, c + 1.15)]; M.face(g, '#b9d2d8' if b > 10 else C); M.face(g[::-1], '#b9d2d8' if b > 10 else C)
-    for x, y in ((-2, 8), (3.4, 8)): bar(M, (x, y, 0), (x * .8, y - 5, -9), .22, C, 5)
-    return M
-
-
 def varde(lod):
     M = K.Mesh(f'varde-{lod}'); R = random.Random(9); n = seg(lod, 7, 6, 5)
     for x, y, h in ((0, 0, 1.7), (1.6, .8, .9), (-1.5, .5, 1.1), (.6, -1.5, .7), (-2.8, -.6, .6)):
         z = -.1; r = h * .36
         while z < h: t = R.uniform(.14, .22); dome(M, x + R.uniform(-.05, .05), y + R.uniform(-.05, .05), z, [(r * .9, 0), (r, t * .5), (r * .8, t)], (GNE, GNE_D, GNE_L)[int(z * 9) % 3], n); z += t; r *= .86
     return M
-
-
-def skilt(lod):
-    """The road sign that warns of trolls: a red triangle, a black troll."""
-    M = K.Mesh(f'skilt-{lod}'); cyl(M, 0, 0, 0, 3.4, .05, '#b8bcbc', 6); T = lambda r, y: [(math.cos(a) * r, y, 2.7 + math.sin(a) * r) for a in (math.pi / 2, math.pi * 7 / 6, math.pi * 11 / 6)]; M.face(T(.78, .08)[::-1], '#c22a30'); M.face(T(.78, .06), '#8a8f90'); M.face(T(.56, .09)[::-1], HVT)
-    for q in ((-.14, .14, 2.42, 2.78), (-.1, .1, 2.78, 2.98), (-.24, -.14, 2.5, 2.72), (.14, .24, 2.5, 2.72), (.08, .22, 2.84, 2.9), (-.13, -.04, 2.3, 2.42), (.04, .13, 2.3, 2.42)): bx(M, q[0], q[1], .095, .105, q[2], q[3], '#1c1e20')
-    bx(M, -.5, .5, .06, .09, 1.6, 2.0, HVT); bx(M, -.4, .4, .09, .1, 1.76, 1.84, '#1c1e20'); return M
 
 
 def tog(lod):
@@ -490,6 +477,302 @@ def tog(lod):
 
 
 def tind(lod): M = K.Mesh(f'tind-{lod}'); NZ.cragm(M, 15, 19, 10, 71, lod, (GNE, GNE_D, '#777b7c')); return M
+
+
+# ---------------------------------------------------------------- the trolls' ladder [deep polish, 18 Dec 2026]
+STEIN = ('#7d807d', '#8b8e89', '#6f7370', '#979a92', '#85857a', '#757a7c')
+LAV, MOSE, MOSE_L, TUE = '#a9a878', '#6a7c3c', '#86934a', ('#6f8440', '#7c9048', '#65793a', '#8a9650')
+
+
+def tuft(M, x, y, z, s, sd, n=4):
+    """A handful of grass or fern over an edge: thin blades, two-sided."""
+    R = random.Random(sd)
+    for k in range(n): a = math.tau * k / n + R.uniform(-.5, .5); w, h = s * R.uniform(.12, .2), s * R.uniform(.6, 1.1); p = [(x - math.sin(a) * w, y + math.cos(a) * w, z), (x + math.sin(a) * w, y - math.cos(a) * w, z), (x + math.cos(a) * s * .55, y + math.sin(a) * s * .55, z + h)]; c = TUE[R.randrange(4)]; M.face(p, c); M.face(p[::-1], c)
+
+
+def murhelt(M, H, lod, sd, L=8.2, back=6.5, rise=1.1, lean=.16):
+    """Dry-stone retaining wall, 8 m along x, its face toward +y and leaning back into the bank: uneven courses of grey gneiss, ferns in the joints, and the turf of
+    the bank carried on behind its top."""
+    R = random.Random(sd); Y = lambda z: -z * lean; f = (1, 1.7, 0)[lod]
+    if lod == 2:
+        n = max(2, round(H / 2.2))
+        for k in range(n): a, b = -1.2 + (H + 1.2) * k / n, -1.2 + (H + 1.2) * (k + 1) / n; [M.face([(x1, Y(a), a), (x0, Y(a), a), (x0, Y(b), b), (x1, Y(b), b)], STEIN[(k * 2 + j) % 6]) for j, (x0, x1) in enumerate(((-L / 2, 0), (0, L / 2)))]
+    else:
+        M.face([(L / 2, -.12 + Y(-1.2), -1.2), (-L / 2, -.12 + Y(-1.2), -1.2), (-L / 2, -.12 + Y(H), H - .1), (L / 2, -.12 + Y(H), H - .1)], '#4c4f4a'); z = -1.2
+        while z < H - .12:
+            h = min(H - z, R.uniform(.34, .58) * f * (1.25 if z < .6 else 1)); h = H - z if H - z - h < .22 else h; x = -L / 2
+            while x < L / 2 - .02:
+                w = R.uniform(.5, 1.35) * f; w = L / 2 - x if L / 2 - x - w < .4 else w; o = R.uniform(0, .16); g = .035; j = lambda: R.uniform(-.035, .035); c = shade(STEIN[R.randrange(6)], R.uniform(.9, 1.08)); c = LAV if R.random() < .06 else c
+                A = [(x + g + j(), z + g + j()), (x + w - g + j(), z + g + j()), (x + w - g + j(), z + h - g + j()), (x + g + j(), z + h - g + j())]; q = [(a, Y(b) + o, b) for a, b in A]; M.face(q[::-1], c)
+                if lod < 1:
+                    p = [(a, Y(b) - .12, b) for a, b in A]
+                    for k, t in ((2, 1.16), (0, .62), (1, .85), (3, .85)): i = (k + 1) % 4; M.face([q[k], q[i], p[i], p[k]][::-1], shade(c, t))
+                    if R.random() < .07 and z > 0: tuft(M, x + g, Y(z + h) + .05, z + h - .05, .55, R.randrange(999), 3)
+                x += w
+            z += h
+    # the coping stones and the turf behind
+    n = (9, 5, 2)[lod]; xs = [-L / 2 + L * k / n for k in range(n + 1)]; zz = [R.uniform(-.06, .12) for _ in xs]; m = (3, 2, 1)[lod]; g = lambda i, j: (xs[i], Y(H) + .1 - back * j / m + (0 if j in (0, m) or i in (0, n) else R.uniform(-.4, .4)), H + zz[i] * (j == 0) + rise * j / m); P = [[g(i, j) for j in range(m + 1)] for i in range(n + 1)]
+    for i in range(n):
+        for j in range(m): q = [P[i][j], P[i + 1][j], P[i + 1][j + 1], P[i][j + 1]]; c = TUE[(i * 3 + j * 5) % 4]; M.face([q[0], q[1], q[2]], c); M.face([q[0], q[2], q[3]], shade(c, .93))
+    if lod < 1: [tuft(M, R.uniform(-L / 2, L / 2), Y(H) - R.uniform(0, 1.6), H + .05, R.uniform(.5, .9), k, 5) for k in range(9)]
+    return M
+def mur(lod): return murhelt(K.Mesh(f'mur-{lod}'), 2.9, lod, 7)
+def murb(lod): return murhelt(K.Mesh(f'murb-{lod}'), 6.4, lod, 8, rise=.2, back=2.2, lean=.08)
+def murc(lod): return murhelt(K.Mesh(f'murc-{lod}'), 12, lod, 9, rise=.2, back=2.2, lean=.08)
+
+
+def svaberg(M, L, H, D, lod, sd, turf=.5):
+    """A face of living rock, L m along x, toward +y: leaning ledges and blocks split along their joints, dark where water runs, lichen, turf and fern on every ledge."""
+    R = random.Random(sd); N = noise(sd); nx, nz = (int(L / .72), int(H / .62)) if lod < 1 else (int(L / 1.5), int(H / 1.3)) if lod < 2 else (4, 2); P = []
+    top = [H * (.62 + .5 * N(3 + i * 4.2 / nx, 1.5)) * min(1, .35 + 2.6 * min(i, nx - i) / nx) for i in range(nx + 1)]
+    for i in range(nx + 1):
+        x = -L / 2 + L * i / nx; row = []
+        for j in range(nz + 1):
+            t = j / nz; z = -1.3 + (top[i] + 1.3) * t; q = z * .62 + x * .16; led = math.floor(q) + min(1, (q - math.floor(q)) * 3.5); jo = math.floor(x * .42 + z * .12 + 9) ; y = -led * .55 - D * .12 * t + .9 * (N(jo * 1.7, led * .9) - .5) + .8 * (N(x * .5 + 20, z * .4) - .5); e = min(i, nx - i) / nx; y -= max(0, .2 - e) * 7
+            row.append((x + (R.uniform(-.16, .16) if 0 < i < nx and lod < 2 else 0), y, z + (R.uniform(-.1, .1) if 0 < j < nz and lod < 2 else 0)))
+        P.append(row)
+    def tri(a, b, c):
+        u, v = [b[k] - a[k] for k in range(3)], [c[k] - a[k] for k in range(3)]; w = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]); l = math.sqrt(sum(q * q for q in w)) or 1; up = w[2] / l; x, y, z = [(a[k] + b[k] + c[k]) / 3 for k in range(3)]; k = N(x * .9, z * .9 + 7)
+        if z > .2 and up > .66 - turf * .3 and (N(x * .45 + 50, z * .5) > .62 - turf * .35 or up > .86): col = shade('#71834a', .94 + .16 * k)
+        else: col = shade('#858781', .8 + .16 * k + .14 * up + .1 * (N(x * .3 + 60, z * .3) - .5)); col = shade(col, .78) if N(x * .9 + 31, z * .12) > .72 else shade('#97957f', .9 + .15 * k) if N(x * .8 + 70, z * .9) > .8 else col
+        M.face([a, b, c], col)
+    for i in range(nx):
+        for j in range(nz):
+            a, b, c, d = P[i][j], P[i + 1][j], P[i + 1][j + 1], P[i][j + 1]
+            if (i + j) % 2: tri(b, a, d); tri(b, d, c)
+            else: tri(b, a, c); tri(a, d, c)
+    m = (3, 2, 1)[lod]
+    for i in range(nx):   # the top, carried back into the hill under turf
+        for j in range(m): f = lambda p, t: (p[0], p[1] - D * t, p[2] + .55 * t * (1 - t) * 4 + .5 * t); a, b = P[i][nz], P[i + 1][nz]; q = [f(a, j / m), f(b, j / m), f(b, (j + 1) / m), f(a, (j + 1) / m)]; c = shade('#71834a', .95 + .12 * N(i * .6, j)); M.face(q[:3], c); M.face([q[0], q[2], q[3]], shade(c, .97))
+    if lod < 1: [tuft(M, p[0], p[1] + .05, p[2], R.uniform(.5, 1), k, 4) for k, p in enumerate(R.choice(r)[:] if False else R.choice(R.choice(P)) if False else R.choice(P)[R.randrange(2, nz + 1)] for _ in range(16))]
+    return M
+def bergvegg(lod): return svaberg(K.Mesh(f'bergvegg-{lod}'), 13, 5.2, 5, lod, 21)
+def bergveggb(lod): return svaberg(K.Mesh(f'bergveggb-{lod}'), 10, 3.2, 5, lod, 22, .75)
+
+
+def blokk(M, x, y, r, sd, lod, moss=.3):
+    """One fallen block: a box knocked out of true, its corners broken off, moss or lichen on its top."""
+    R = random.Random(sd); a = R.uniform(0, 6.28); n = 6 if lod < 2 else 5; sx, sy, h = r * R.uniform(.8, 1.15), r * R.uniform(.6, .9), r * R.uniform(.8, 1.25); tx, ty = R.uniform(-.3, .3), R.uniform(-.3, .3); col = STEIN[R.randrange(6)]; rad = [R.uniform(.85, 1.15) for _ in range(n)]; ca, sa = math.cos(a), math.sin(a)
+    def ring_(k, z, j): return [(x + (u := math.cos(math.tau * i / n + j) * sx * k * rad[i]) * ca - (v := math.sin(math.tau * i / n + j) * sy * k * rad[i]) * sa, y + u * sa + v * ca, z + (tx * u + ty * v) * (z > 0)) for i in range(n)]
+    G_ = [ring_(1.02, -r * .5, 0), ring_(1.0, h * .58, .1), ring_(.66, h, .25)] if lod < 2 else [ring_(1, -r * .4, 0), ring_(.75, h * .9, .1)]
+    for A, B in zip(G_, G_[1:]):
+        for i in range(n): k = (i + 1) % n; q = [A[i], A[k], B[k], B[i]]; c = shade(col, (.86, 1.02, .94, 1.08, .8, 1.0)[i % 6]); M.face([q[0], q[1], q[2]], c); M.face([q[0], q[2], q[3]], shade(c, 1.05))
+    M.face(G_[-1], MOSE if R.random() < moss else LAV if R.random() < .2 else shade(col, 1.14))
+
+
+def ur(lod, sd=31, moss=.15, n=26, big=1.5):
+    """Scree come to rest: blocks from a fist to a car, 12 m along x, bracken between them."""
+    M = K.Mesh(f'ur-{lod}'); R = random.Random(sd); k = (n, n // 2, n // 4)[lod]; B = sorted(((R.uniform(-6, 6), R.uniform(-3.4, 3.2), R.uniform(.28, 1) ** 1.6 * big) for _ in range(n)), key=lambda b: -b[2])[:k]
+    for i, (x, y, r) in enumerate(B): blokk(M, x, y - r * .3, r, sd * 50 + i, lod, moss)
+    if lod < 1: [tuft(M, R.uniform(-6, 6), R.uniform(-3, 3.4), 0, R.uniform(.5, 1), i, 5) for i in range(16)]
+    return M
+def urb(lod): M = ur(lod, 37, .75, 15, 2.1); M.name = f'urb-{lod}'; return M
+
+
+def tindtopp(M, rings, sd, lod, snow=.3):
+    """A summit standing out of the mapped mountain: rings [(height, half width, half depth, shift x, shift y)] of dark gneiss, its ribs running up to the top, old snow lying in the
+    gullies between them and on the ledges."""
+    R = random.Random(sd); n = 40; N = noise(sd); V = []; Z = []
+    for A, B in zip(rings, rings[1:]): Z += [tuple(A[q] + (B[q] - A[q]) * t / 2 for q in range(5)) for t in range(2)]
+    Z.append(rings[-1]); rib = [.5 + .5 * math.cos(math.tau * (k * 9 / n + .8 * N(k * .35, 2))) for k in range(n)]; top, low = rings[-1][0], rings[0][0]
+    for i, (z, a, b, sx, sy) in enumerate(Z):
+        t = i / (len(Z) - 1); V.append([(sx + math.cos(w := math.tau * k / n) * a * (r := .84 + .24 * rib[k] + .22 * (N(k * .55, i * .55) - .5)), sy + math.sin(w) * b * r, z + (N(k * .5, i * 1.1 + 30) - .5) * (top - low) * .07 * (0 < i < len(Z) - 1)) for k in range(n)])
+    for i in range(len(V) - 1):
+        for k in range(n):
+            j = (k + 1) % n; g = (rib[k] + rib[j]) / 2; q = [V[i][k], V[i][j], V[i + 1][j], V[i + 1][k]]; hold = g < .34 and N(k * .5 + 2, i * .6 + 4) < snow + .35 or (i % 4 == 2 and N(k * .4, i + 11) < snow * .8); c = shade('#6b7073', .8 + .34 * g + .16 * (N(k * .7 + 3, i * .8) - .5) + R.uniform(-.03, .03)); c = '#e9eef1' if hold else c; M.face(q[:3], c); M.face([q[0], q[2], q[3]], c if not hold or R.random() < .55 else '#70757a')
+    M.face(V[-1], '#82847f'); return M
+def bispen(lod): return tindtopp(K.Mesh(f'bispen-{lod}'), [(-330, 340, 310, -10, 0), (-160, 238, 205, -6, 0), (-30, 158, 130, 10, 4), (50, 112, 84, 22, 4), (100, 72, 50, 26, 4), (134, 34, 24, 16, 2), (150, 8, 8, 4, 0)], 61, lod, .24)
+def kongen(lod): return tindtopp(K.Mesh(f'kongen-{lod}'), [(-480, 400, 340, 0, 0), (-200, 215, 185, 0, 0), (-60, 130, 108, -14, 4), (50, 72, 58, -26, 6), (130, 30, 24, -38, 6), (176, 7, 6, -42, 6)], 62, lod, .3)
+def trolltind(lod):
+    """A crest of Trolltindene, 380 m along x: five teeth over the Troll Wall, as they stand along the whole valley's east side."""
+    M = K.Mesh(f'trolltind-{lod}'); R = random.Random(63); n = 10
+    for k, (x, h, w) in enumerate(((-150, 66, 58), (-84, 118, 50), (-20, 84, 42), (44, 150, 62), (128, 78, 60))):
+        s = R.uniform(-.25, .25) * w; N = noise(64 + k); Z = [(-330, 4.4), (-150, 2.5), (-40, 1.35), (h * .3, .72), (h * .62, .42), (h * .86, .17), (h, .03)]; V = [[(x + s * max(0, z / h) + math.cos(math.tau * i / n) * w * r * (1 + .5 * (N(i * .9, j * .7) - .5)), math.sin(math.tau * i / n) * w * .85 * r * (1 + .5 * (N(i * .9 + 9, j * .7) - .5)), z + (N(i * .8 + 3, j + 5) - .5) * h * .14 * (0 < j < 6)) for i in range(n)] for j, (z, r) in enumerate(Z)]
+        for j in range(6):
+            for i in range(n): q = [V[j][i], V[j][(i + 1) % n], V[j + 1][(i + 1) % n], V[j + 1][i]]; c = '#e9eef1' if j < 4 and i % 3 == 1 and N(i * 1.7, j * .6 + 20) < .5 else shade('#6b7073', (1.14, .84, 1.0)[i % 3] + R.uniform(-.05, .05)); M.face(q[:3], c); M.face([q[0], q[2], q[3]], c if R.random() < .7 else '#70757a')
+    return M
+
+
+def stigbru(lod):
+    """The bridge at Stigfossen (1936): natural stone, one round arch over the falls, its ring of cut stones, spandrels of coursed gneiss, a crenellated parapet. The road runs
+    along x at z = 0; the two faces stand 5.9 m to either side."""
+    M = K.Mesh(f'stigbru-{lod}'); R = random.Random(71); X, A, ZC = 13, 6.4, -8.2; arch = lambda x: ZC + math.sqrt(max(0, A * A - x * x)) if abs(x) < A else -99; n = (26, 16, 8)[lod]; rows = (18, 10, 4)[lod]
+    for s in (1, -1):
+        y = s * 6.1; f = lambda q: M.face(q[::-1] if s > 0 else q, c)
+        for i in range(n):
+            x0, x1 = -X + 2 * X * i / n, -X + 2 * X * (i + 1) / n; bot = -16 if abs((x0 + x1) / 2) > A else None
+            for j in range(rows):
+                off = (X / n) * (j % 2); a, b = max(-X, x0 + off), min(X, x1 + off); z0, z1 = -16 + 16.6 * j / rows, -16 + 16.6 * (j + 1) / rows
+                if b - a < .05: continue
+                za, zb = max(z0, arch(a)), max(z0, arch(b))
+                if za >= z1 and zb >= z1: continue
+                o = s * (R.uniform(0, .14) if lod < 2 else 0); c = shade(STEIN[R.randrange(6)], R.uniform(.88, 1.08)); g = .03 if lod < 1 else 0; f([(a + g, y + o, min(za, z1) + g), (b - g, y + o, min(zb, z1) + g), (b - g, y + o, z1 - g), (a + g, y + o, z1 - g)])
+        c = '#45484a'; y -= s * .1
+        for i in range(12): a, b = -X + X * i / 6, -X + X * (i + 1) / 6; a, b = (max(a, -A) if abs(a) > A > abs(b) else a), b; t = lambda x: max(-16, arch(x) if abs(x) < A else -16); f([(a, y, t(a)), (b, y, t(b)), (b, y, .5), (a, y, .5)])
+        y += s * .1; m = (14, 10, 6)[lod]
+        for i in range(m):   # the ring
+            p, q = math.pi * i / m, math.pi * (i + 1) / m; c = shade('#a09f94', (1, .9)[i % 2]); Q = [(math.cos(t) * r, y + s * .2, ZC + math.sin(t) * r) for t, r in ((p + .02, A - .05), (p + .02, A + .85), (q - .02, A + .85), (q - .02, A - .05))]; f(Q[::-1])
+        for i in range((15, 9, 1)[lod]):   # the parapet's teeth
+            k = (15, 9, 1)[lod]; a = -X + 2 * X * i / k; w = 2 * X / k; h = .95 if i % 2 or lod == 2 else .62; bx(M, a + .02, a + w - .02, y - .26, y + .26, .3, h, shade(STEIN[(i * 5) % 6], 1.02))
+    for i in range((14, 8, 5)[lod]): m = (14, 8, 5)[lod]; p, q = math.pi * i / m, math.pi * (i + 1) / m; M.face([(math.cos(p) * A, -5.75, ZC + math.sin(p) * A), (math.cos(q) * A, -5.75, ZC + math.sin(q) * A), (math.cos(q) * A, 5.75, ZC + math.sin(q) * A), (math.cos(p) * A, 5.75, ZC + math.sin(p) * A)], shade('#5f6361', (1, .9)[i % 2]))
+    return M
+
+
+CORT, CORT_D, CORT_L, BET, BET_D, BET_L = '#8a4a2e', '#6e3a26', '#a2603c', '#a3a29a', '#8b8a83', '#b8b6ac'
+
+
+def skrin(M, pts, z0, z1, n, lod, cols, o=.03):
+    """A standing wall of plates or boards along a line of points: `n` to each stretch, each in its own shade."""
+    for (a, b), (c, d) in zip(pts, pts[1:]):
+        L = math.hypot(c - a, d - b) or 1; nx, ny = (d - b) / L, -(c - a) / L; m = max(1, int(L / n)) if lod < 2 else 1
+        for i in range(m):
+            u, v = i / m, (i + 1) / m; q = o * (i % 2); h = lambda t: (z1[0] + (z1[1] - z1[0]) * t) if isinstance(z1, tuple) else z1; P = [(a + (c - a) * t + nx * q, b + (d - b) * t + ny * q) for t in (u, v)]; M.face([(*P[0], z0), (*P[1], z0), (*P[1], h(v)), (*P[0], h(u))], cols[i % len(cols)]); M.face([(*P[0], z0), (*P[1], z0), (*P[1], h(v)), (*P[0], h(u))][::-1], cols[(i + 1) % len(cols)])
+
+
+def senter(lod):
+    """The visitor centre on the plateau: long blades of board-marked concrete folded like the peaks behind, walls of raking glass between them, a rust-red steel pavilion, and the
+    stream led past in broad still steps of water under a slab bridge. Front +y, 64 m along x."""
+    M = K.Mesh(f'senter-{lod}')
+    def blad(X0, X1, yb, yf, hb, hf, ridge, col):   # one folded roof: up from the back to a slanting ridge, down to the front
+        m = (6, 3, 1)[lod]
+        for i in range(m):
+            u, v = i / m, (i + 1) / m; X = lambda t: X0 + (X1 - X0) * t; r = lambda t: (X(t), yb + (yf - yb) * (.25 + .5 * t), ridge * (.62 + .38 * math.sin(math.pi * (.15 + .75 * t)))); B = lambda t: (X(t), yb, hb * (1 - .25 * t)); F = lambda t: (X(t) + 1.2, yf, hf * (.7 + .5 * t))
+            for q, s in (([B(u), B(v), r(v), r(u)], 1.0), ([r(u), r(v), F(v), F(u)], 1.12)): c = shade(col, s * (1, .95, 1.04)[i % 3]); M.face(q[::-1], c); M.face([(a, b, z - .45) for a, b, z in q], shade(col, .6)); 
+            q = [F(u), F(v)]; M.face([(q[1][0], q[1][1], q[1][2]), (q[0][0], q[0][1], q[0][2]), (q[0][0], q[0][1], q[0][2] - .45), (q[1][0], q[1][1], q[1][2] - .45)][::-1], BET_L)
+            a, b = (X(u) + .9, yf - 1.6), (X(v) + .9, yf - 1.6); ha, hb_ = F(u)[2] - .1, F(v)[2] - .1; k = (3, 2, 1)[lod]
+            for j in range(k):
+                s0, s1 = j / k, (j + 1) / k; p = lambda t, h: (a[0] + (b[0] - a[0]) * t, a[1], h); h0, h1 = ha + (hb_ - ha) * s0, ha + (hb_ - ha) * s1; M.face([p(s1, .1), p(s0, .1), p(s0, h0 * .5), p(s1, h1 * .5)], '#34454f'); M.face([p(s1, h1 * .5), p(s0, h0 * .5), p(s0, h0), p(s1, h1)], ('#7f98a3', '#93a9b1')[j % 2]); lod < 2 and bar(M, (a[0] + (b[0] - a[0]) * s0, a[1] + .06, .1), (a[0] + (b[0] - a[0]) * s0 + .5, a[1] + .06, h0), .07, '#3a3f41', 4)
+        for x, t in ((X0, 0), (X1, 1)): skrin(M, [(x, yb), (x, yf - 1)], -2, (hb * (1 - .25 * t), hf * (.7 + .5 * t)), .9, lod, (BET, BET_D, '#9a998f')); z = ridge * (.62 + .38 * math.sin(math.pi * (.15 + .75 * t))); ym = yb + (yf - yb) * (.25 + .5 * t); q = [(x, yb, hb * (1 - .25 * t)), (x, ym, z), (x, yf - 1, hf * (.7 + .5 * t))]; M.face(q, BET); M.face(q[::-1], BET_D)
+        skrin(M, [(X0, yb), (X1, yb)], -2, (hb, hb * .75), 1.2, lod, (BET_D, BET, '#969588'))
+    blad(-31, -8, -8, 4, 3.4, 3.0, 8.6, BET_D); blad(-6, 14, -10, 2.5, 4.2, 3.2, 10.4, '#94938b')
+    # the steel pavilion: a leaning box of rusted plates
+    P = [(17, -8), (31, -6.5), (29.5, 2), (18, 3)]; skrin(M, P + P[:1], -2, 4.2, .8, lod, (CORT, CORT_D, CORT_L, '#7d432b')); Q = [(16.5, -8.6, 4.2), (31.8, -7.2, 6.2), (30.2, 2.6, 5.4), (17.4, 3.6, 4.0)]; M.face([Q[0], Q[1], Q[2]], '#9a5a3a'); M.face([Q[0], Q[2], Q[3]], '#90502f'); [M.face([(*Q[i][:2], 3.6), (*Q[(i + 1) % 4][:2], 3.6), Q[(i + 1) % 4], Q[i]], CORT_L) for i in range(4)]
+    bx(M, 20.5, 27, 2.2, 2.9, .4, 3.3, '#3d505a'); lod < 2 and [bx(M, x - .06, x + .06, 2.9, 2.98, .4, 3.3, CORT_D) for x in (20.5, 22.1, 23.8, 25.4, 27)]
+    # the terrace, its joints, and three still pools that step down, each with its lip of falling water
+    m = (12, 7, 3)[lod]; [M.face([(-33 + 66 * i / m, 2.6 + 1.9 * j, .12), (-33 + 66 * (i + 1) / m, 2.6 + 1.9 * j, .12), (-33 + 66 * (i + 1) / m, 4.5 + 1.9 * j, .12), (-33 + 66 * i / m, 4.5 + 1.9 * j, .12)], shade(BET, (1, .94, 1.05, .97, .91)[(i * 2 + j * 3) % 5])) for i in range(m) for j in range(2 if lod < 2 else 1)]
+    for k, (a, b, z) in enumerate(((-33, -13, .34), (-13, 9, .2), (9, 33, .06))):
+        m = (8, 5, 2)[lod]; [M.face([(a + (b - a) * i / m, 6.6, z), (a + (b - a) * (i + 1) / m, 6.6, z), (a + (b - a) * (i + 1) / m, 12.4, z), (a + (b - a) * i / m, 12.4, z)], ('#6d9aa8', '#7fabb6', '#639099', '#8ab6bf')[(i + k) % 4]) for i in range(m)]; bx(M, a, b, 12.4, 12.9, -1.5, z + .2, (BET, BET_D, BET)[k]); bx(M, a, b, 6.2, 6.6, -1.5, z + .16, BET_L); bx(M, b - .25, b + .05, 6.6, 12.4, -1.5, z - .01, '#e8f1f3')
+    bx(M, -4, -.5, 2.6, 15, .42, .62, BET_L); [bx(M, *sorted((x, x + .08)), 6, 13, .62, 1.55, CORT, skip=()) for x in (-4, -.58)] if lod < 2 else None
+    for i, (x, y) in enumerate(((-24, 4.6), (-19, 4.9), (4, 4.6), (12, 4.8))): lod < 2 and (bx(M, x - 1, x + 1, y - .25, y + .25, .12, .58, BET_L))
+    return M
+
+
+def plattform(lod):
+    """The viewing platform: a prow of rusted steel out over the drop (+y), its deck of steel grating, boards for a rail, glass at the tip; a concrete step to it behind."""
+    M = K.Mesh(f'plattform-{lod}'); q = [(-4, -6), (4, -6), (6.2, 8), (1, 15), (-3.4, 9)]; z = lambda y: .25 + .03 * y; m = (12, 6, 2)[lod]
+    xl = lambda y: -4 + (y + 6) / 15 * .6 if y < 9 else -3.4 + (y - 9) / 6 * 4.4; xr = lambda y: 4 + (y + 6) / 14 * 2.2 if y < 8 else 6.2 - (y - 8) / 7 * 5.2
+    for i in range(m): a, b = -6 + 21 * i / m, -6 + 21 * (i + 1) / m; M.face([(xl(a), a, z(a)), (xr(a), a, z(a)), (xr(b), b, z(b)), (xl(b), b, z(b))], shade('#8d7a68', (1, .9, 1.08, .95)[i % 4]))
+    P = [(x, y) for x, y in q]
+    for (a, b), (c, d) in list(zip(P, P[1:] + P[:1]))[1:]:
+        for s0, s1, cols in ((-.75, 0, (CORT, CORT_D)),): skrin(M, [(a, b), (c, d)], min(z(b), z(d)) + s0, max(z(b), z(d)) + s1 + .06, 1.4, lod, cols)
+        if b == -6 and d == -6 or (a, b) == P[4] and False: continue
+        tip = b > 7 and d > 7; skrin(M, [(a, b), (c, d)], z(b), z((b + d) / 2) + 1.15, .5 if not tip else 1.5, lod, ('#a9c4cb', '#b9d2d8') if tip else (CORT, CORT_L, CORT_D, '#94533a'), .04); lod < 2 and bar(M, (a, b, z(b) + 1.2), (c, d, z(d) + 1.2), .07, '#8c6a48', 4)
+    M.face([(x, y, z(y) - .7) for x, y in q][::-1], CORT_D); [bar(M, (x, 6, -.2), (x * .6, -3, -7), .28, CORT_D, 5) for x in (-2.6, 3.6)]
+    bx(M, -5, 5, -10, -5.6, -1.6, .22, BET); bx(M, -5, -4.6, -10, -5.6, .22, 1.2, BET_D); return M
+
+
+def skilt(lod):
+    """The road sign that warns of trolls: a red-edged triangle with a hunched, long-nosed, tufted-tailed troll, and the plate below. Read from both ways."""
+    M = K.Mesh(f'skilt-{lod}'); cyl(M, 0, 0, -.3, 3.9, .06, '#b8bcbc', 6)
+    T = lambda r, y: [(math.cos(a) * r, y, 3.0 + math.sin(a) * r) for a in (math.pi / 2, math.pi * 7 / 6, math.pi * 11 / 6)]
+    S = [(-.17, -.4), (-.02, -.4), (0, -.2), (.08, -.2), (.1, -.4), (.25, -.4), (.22, -.05), (.3, .0), (.34, -.14), (.39, -.12), (.36, .1), (.22, .17), (.27, .24), (.4, .24), (.42, .3), (.27, .36), (.2, .46), (.05, .48), (-.1, .38), (-.2, .2), (-.24, 0), (-.36, -.1), (-.42, -.02), (-.46, -.06), (-.38, -.2), (-.22, -.14)]
+    from kitlib import triangulate
+    for s in (1, -1):
+        for r, y, c in ((1.02, .075, '#c22a30'), (.76, .09, '#f3efe2')): t = T(r, s * y); M.face(t[::-1] if s > 0 else t, c)
+        for t in triangulate([(x * .82, 0, 2.94 + z * .82) for x, z in S]): q = [(a, s * .105, b) for a, _, b in t]; u, v = (q[1][0] - q[0][0], q[1][2] - q[0][2]), (q[2][0] - q[0][0], q[2][2] - q[0][2]); ny = u[1] * v[0] - u[0] * v[1]; M.face(q if ny * s > 0 else q[::-1], '#17191b')
+        bx(M, -.62, .62, *sorted((s * .07, s * .1)), 1.75, 2.2, '#f3efe2'); [bx(M, x, x + .11, *sorted((s * .1, s * .11)), 1.88, 2.07, '#1c1e20') for x in (-.48, -.32, -.16, 0, .16, .32)]
+    M.face(T(1.02, 0), '#8a8f90'); return M
+
+
+def troll(lod):
+    """The troll of Isterdalen, 6 m of him, standing: a pear of a body in a moss-green coat, arms to his knees, a nose like a root, wild hair full of heather, one tooth, a tail."""
+    M = K.Mesh(f'troll-{lod}'); n = seg(lod, 14, 9, 6); R = random.Random(8); SK, SK_D, SK_L, CO, CO_D, HA = '#9a7f62', '#806850', '#b0957a', '#5f6e3c', '#4b5830', '#4a3a2c'
+    for k in range(5 if lod < 2 else 3): a = k * 1.25 + .4; blokk(M, math.cos(a) * 2.5, math.sin(a) * 2.2, R.uniform(.5, 1), 90 + k, lod, .6)
+    for s in (-1, 1): dome(M, s * .85, .55, -.1, [(.75, 0), (.85, .25), (.6, .55), (.42, .8)], SK_D, n); [dome(M, s * .85 + o, 1.25, -.05, [(.2, 0), (.24, .16), (0, .34)], SK, 6) for o in (-.32, 0, .32)]; cyl(M, s * .75, .15, .4, 2.0, .46, SK, n, .56)
+    dome(M, 0, 0, 1.3, [(1.15, 0), (1.55, .5), (1.68, 1.1), (1.5, 1.9), (1.15, 2.5), (.8, 2.8)], CO, n); lod < 2 and [dome(M, 0, .02, 1.3 + z, [(r + .03, 0), (r + .05, .12), (r, .2)], CO_D, n) for z, r in ((.05, 1.25), (1.15, 1.7))]
+    M.face([(-.5, 1.45, 1.9), (-.5, 1.62, 2.7), (.5, 1.62, 2.7), (.5, 1.45, 1.9)][::-1], '#8a5a3a'); bx(M, -.16, .16, 1.64, 1.72, 2.3, 2.56, '#d0b060')
+    for s in (-1, 1): bar(M, (s * 1.15, .1, 3.75), (s * 1.95, .45, 2.5), .42, CO, n); bar(M, (s * 1.95, .45, 2.55), (s * 1.8, 1.0, 1.35), .3, SK, n); dome(M, s * 1.8, 1.05, .95, [(.2, 0), (.4, .2), (.36, .45), (0, .6)], SK_D, n); [bar(M, (s * 1.8 + o, 1.2, 1.1), (s * 1.8 + o * 1.3, 1.35, .7), .09, SK_D, 5) for o in (-.2, 0, .2)]
+    dome(M, 0, .35, 3.75, [(.75, 0), (1.12, .4), (1.18, .85), (.98, 1.4), (.6, 1.75), (0, 1.9)], SK, n); bar(M, (0, 1.25, 4.75), (.1, 2.3, 4.15), .27, SK_L, n); dome(M, .1, 2.3, 3.82, [(.2, 0), (.4, .18), (.36, .46), (0, .64)], '#b5846a', n)
+    for s in (-1, 1): dome(M, s * .46, 1.22, 4.8, [(.14, 0), (.23, .13), (.17, .3), (0, .36)], '#f0ead2', 7); dome(M, s * .46, 1.42, 4.88, [(.05, 0), (.1, .07), (0, .16)], '#1d1f1c', 5); bar(M, (s * .16, 1.42, 5.16), (s * .8, 1.22, 5.3), .1, HA, 5); q = [(s * 1.05, .4, 4.5), (s * 1.95, .1, 5.1), (s * 1.08, .3, 5.0)]; M.face(q, SK_L); M.face(q[::-1], SK_D)
+    bx(M, -.55, .55, 1.28, 1.44, 4.02, 4.12, '#4a2c26'); bx(M, .18, .34, 1.4, 1.48, 4.06, 4.32, '#f0ead2'); dome(M, 0, 1.15, 3.55, [(.2, 0), (.5, .15), (.45, .4), (0, .5)], SK_L, 7)
+    for k in range((26, 14, 7)[lod]): a = R.uniform(.2, math.pi - .2) + math.pi; b = R.uniform(.2, 1); x, y, z = math.cos(a) * b, .25 + math.sin(a) * b * .9, 5.45 - b * .7; p = [(x - .16, y, z), (x + .16, y + .05, z), (x * 1.55 + R.uniform(-.2, .2), y * 1.5 - .25, z + R.uniform(-.75, .55))]; c = (HA, '#5d4a36', '#3f3226', '#6f7c3c')[k % 4]; M.face(p, c); M.face(p[::-1], shade(c, .9))
+    for k in range((9, 6, 3)[lod]): a = math.tau * k / 9; p = [(math.cos(a) * .75, .3 + math.sin(a) * .7, 5.2), (math.cos(a + .7) * .75, .3 + math.sin(a + .7) * .7, 5.2), (math.cos(a + .35) * .5 + R.uniform(-.2, .2), .25 + math.sin(a + .35) * .5, 6.25 + R.uniform(-.2, .25))]; c = (HA, '#5d4a36')[k % 2]; M.face(p, c); M.face(p[::-1], c)
+    [bar(M, a, b, .09, SK_D, 5) for a, b in (((0, -1.4, 1.5), (.9, -2.0, .6)), ((.9, -2, .6), (2.0, -1.5, .5)))]; dome(M, 2.15, -1.45, .35, [(.1, 0), (.28, .2), (.12, .5), (0, .7)], HA, 6); bar(M, (-2.1, 1.35, -.1), (-1.85, 1.2, 4.6), .11, TRE, 5); return M
+
+
+def tre(M, x, y, z0, z1, w, col): bx(M, x - w, x + w, y - w, y + w, z0, z1, col)
+
+
+def tunet(lod):
+    """Trollstigen Gjestegård: the long log house under its turf roof, a glazed gable toward the road, a veranda with benches, dragon-heads on the barge-boards, steps, barrels of flowers."""
+    M = K.Mesh(f'tunet-{lod}'); X, Y, H = 13, 5, 3.3; bx(M, -X - .2, X + .2, -Y - .2, Y + .2, -1.5, .5, GNE); k = (9, 5, 1)[lod]
+    def vegg(x0, x1, y0, y1, z0, z1):
+        bx(M, x0 + .02, x1 - .02, y0 + .02, y1 - .02, z0, z1, '#4a3826', skip=('t', 'b')) if lod < 2 else None
+        for i in range(k): a, b = z0 + (z1 - z0) * i / k, z0 + (z1 - z0) * (i + 1) / k; o = .03 + .07 * (i % 2); bx(M, x0 - o, x1 + o, y0 - o, y1 + o, a, b, ('#7d5a3a', '#6d4d32', '#86623f')[i % 3], skip=('t', 'b'))
+    def torv(x0, x1, y0, y1, z, h, o, ax, n):   # a turf roof in patches, its log edge
+        L = (x1 - x0) if ax == 'x' else (y1 - y0)
+        for s in (1, -1):
+            for i in range(n):
+                u, v = i / n, (i + 1) / n
+                for j in range(2 if lod < 2 else 1):
+                    m = 2 if lod < 2 else 1; P = lambda t, r: (((x0 - o) + (x1 - x0 + 2 * o) * t, (y0 + y1) / 2 + s * ((y1 - y0) / 2 + o) * (1 - r), z - o * h / ((y1 - y0) / 2) + (h + o * h / ((y1 - y0) / 2)) * r + .25) if ax == 'x' else ((x0 + x1) / 2 + s * ((x1 - x0) / 2 + o) * (1 - r), (y0 - o) + (y1 - y0 + 2 * o) * t, z - o * h / ((x1 - x0) / 2) + (h + o * h / ((x1 - x0) / 2)) * r + .25)); q = [P(u, j / m), P(v, j / m), P(v, (j + 1) / m), P(u, (j + 1) / m)]; q = q if (s > 0) != (ax == 'x') else q[::-1]; q = q[::-1] if ax == 'x' and False else q; a, b = [q[1][i_] - q[0][i_] for i_ in range(3)], [q[2][i_] - q[0][i_] for i_ in range(3)]; up = a[0] * b[1] - a[1] * b[0]; q = q if up > 0 else q[::-1]; c = TUE[(i * 3 + j + (s > 0)) % 4]; M.face(q, c); M.face([(p[0], p[1], p[2] - .3) for p in q][::-1], '#5a4632')
+                    if lod < 1 and (i + j) % 2: tuft(M, *P((u + v) / 2, (j + .5) / m), .7, i * 7 + j, 4)
+            e = [P(0, 0), P(1, 0)]; bar(M, (e[0][0], e[0][1], e[0][2] - .12), (e[1][0], e[1][1], e[1][2] - .12), .17, '#8a6844', 5)
+            for t in (0, 1): a, b = P(t, 0), P(t, 1); bar(M, (a[0], a[1], a[2] - .05), (b[0], b[1], b[2] + .1), .16, '#a8865a', 4)
+    vegg(-X, X, -Y, Y, .5, H); T = lambda x: [(x, -Y, H), (x, Y, H), (x, 0, H + 3)]; M.face(T(X), '#7d5a3a'); M.face(T(-X)[::-1], '#7d5a3a'); torv(-X, X, -Y, Y, H, 3, .9, 'x', (12, 8, 3)[lod])
+    vegg(-4.2, 4.2, Y, Y + 4, .5, H); bx(M, -4.4, 4.4, Y, Y + 4.2, -1.5, .5, GNE); torv(-4.2, 4.2, Y - 3.2, Y + 4, H, 3, .9, 'y', (5, 4, 2)[lod]); M.face([(4.2, Y + 4, H), (-4.2, Y + 4, H), (0, Y + 4, H + 3)], '#86623f')
+    g = Y + 4.1; bx(M, -2.9, 2.9, g, g + .1, .9, 3.2, '#e4dcc8'); [bx(M, x - .62, x + .62, g + .1, g + .13, 1.0, 3.1, '#33434e') for x in (-2.1, -.7, .7, 2.1)]; [bx(M, x - .56, x + .56, g + .13, g + .14, 2.1, 3.05, '#8ea4ae') for x in (-2.1, -.7, .7, 2.1) if lod < 2]; M.face([(1.9, g + .02, 3.45), (-1.9, g + .02, 3.45), (0, g + .02, 4.95)], '#33434e')
+    [(rute(M, x, Y + .08, 1.3, 1.3, 1.3, max(lod, 1), 1, frame='#e4dcc8')) for x in (-11, -8.6, -6.2, 6.2, 11)]; door(M, 8.6, Y + .1, 1.2, 2.5, '#6a2f24')
+    bx(M, 5, X, Y, Y + 2.6, -1, .42, '#9a7a52'); [tre(M, x, Y + 2.4, .4, 3.1, .1, '#a8865a') for x in (5.4, 8, 10.4, 12.8)]; lod < 2 and [bx(M, a, b, Y + 2.34, Y + 2.46, 1.2, 1.32, '#a8865a') for a, b in ((5.4, 7.6), (9.6, 12.8))]
+    for s, x, y in ((1, 0, Y + 5.0),): bar(M, (0, y, H + 3.3), (0, y + .5, H + 4.2), .16, '#a8865a', 5); bar(M, (0, y + .5, H + 4.2), (0, y + 1.0, H + 4.0), .12, '#a8865a', 5)
+    bx(M, -2.6, -1.6, -.8, .6, 4.6, 7.6, GNE_D); bx(M, -2.75, -1.45, -.95, .75, 7.3, 7.6, GNE_L)
+    if lod < 2: [(cyl(M, x, y, -.2, .75, .42, '#6d4d32', 8), [dome(M, x + a, y + b, .7, [(.2, 0), (.24, .14), (0, .3)], c, 5) for a, b, c in ((-.2, 0, '#c9405c'), (.18, .1, '#e8e0d0'), (0, -.2, '#d9a63c'))]) for x, y in ((-4.9, 9.8), (4.9, 9.8))]; [(bx(M, x - 1, x + 1, 11.2, 12, .7, .78, '#a8865a'), [bx(M, x - 1, x + 1, y, y + .3, .4, .46, '#a8865a') for y in (10.7, 12.2)], [bx(M, x + q - .06, x + q + .06, 10.8, 12.4, 0, .7, '#6d4d32') for q in (-.7, .7)]) for x in (-9, -5.5)]
+    return M
+
+
+def hytterad(lod):
+    """Four log cabins for hire in a row, each with its turf roof, red door and little porch; a car, a drying line. 34 m along x."""
+    M = K.Mesh(f'hytterad-{lod}')
+    for i in range(4):
+        x = -13.5 + 9 * i; y = (0, -1.2, .5, -.6)[i]; k = (6, 3, 1)[lod]; bx(M, x - 2.6, x + 2.6, y - 2.8, y + 3.8, -1.4, .35, GNE)
+        lod < 2 and bx(M, x - 2.38, x + 2.38, y - 2.58, y + 2.38, .35, 2.45, '#4a3826', skip=('t', 'b'))
+        for j in range(k): a, b = .35 + 2.1 * j / k, .35 + 2.1 * (j + 1) / k; o = .02 + .06 * (j % 2); bx(M, x - 2.4 - o, x + 2.4 + o, y - 2.6 - o, y + 2.4 + o, a, b, ('#7d5a3a', '#6d4d32', '#8a6642')[(j + i) % 3], skip=('t', 'b'))
+        for s in (1, -1):
+            for j in range((4, 3, 1)[lod]): m = (4, 3, 1)[lod]; u, v = y - 3.1 + 7.2 * j / m, y - 3.1 + 7.2 * (j + 1) / m; q = [(x + s * 2.95, u, 2.45), (x + s * 2.95, v, 2.45), (x, v, 4.35), (x, u, 4.35)]; M.face(q if s > 0 else q[::-1], TUE[(i + j * 2 + (s > 0)) % 4]); M.face([(a, b, c - .25) for a, b, c in (q[::-1] if s > 0 else q)], '#5a4632'); lod < 1 and tuft(M, x + s * 1.5, (u + v) / 2, 3.4, .6, i * 5 + j, 4)
+            bar(M, (x + s * 2.95, y + 4.12, 2.4), (x, y + 4.12, 4.45), .12, '#a8865a', 4); bar(M, (x + s * 2.98, y - 3.1, 2.35), (x + s * 2.98, y + 4.1, 2.35), .12, '#8a6844', 4); tre(M, x + s * 2.2, y + 3.7, .35, 2.5, .09, '#a8865a')
+        M.face([(x + 2.4, y + 2.46, 2.4), (x - 2.4, y + 2.46, 2.4), (x, y + 2.46, 4.2)], '#86623f'); bx(M, x - 1.5, x - .5, y + 2.48, y + 2.56, .35, 2.35, '#8f2f24'); rute(M, x + 1.1, y + 2.48, 1.15, 1, .9, lod, 1, frame='#e4dcc8', bars=2)
+    return M
+
+
+def telt(lod):
+    """The camping field: five tents among picnic blankets and bicycles, a fire ring with its smoke-black pot."""
+    M = K.Mesh(f'telt-{lod}'); n = seg(lod, 8, 6, 5)
+    for x, y, a, c, s in ((-7, 0, .4, '#c8602c', 1), (-2.5, -2.2, 1.9, '#3f7a6a', 1.15), (2.6, .6, 2.9, '#d9a63c', .95), (6.8, -2, .9, '#4a6f9c', 1.1), (9.6, 1.6, 2.2, '#a83a34', .9)):
+        ca, sa = math.cos(a), math.sin(a); p = lambda u, v, w: (x + (u * ca - v * sa) * s, y + (u * sa + v * ca) * s, w * s); m = 5
+        for i in range(m):
+            for j in range(4 if lod < 2 else 2):
+                q = 4 if lod < 2 else 2; f = lambda i_, j_: (lambda t, r: p(-2 + 4 * t, math.cos(math.pi * r) * 1.15 * (.35 + .65 * math.sin(math.pi * (.12 + .76 * t))), math.sin(math.pi * r) * 1.35 * (.25 + .75 * math.sin(math.pi * (.12 + .76 * t)))))(i_ / m, j_ / q); M.face([f(i, j), f(i + 1, j), f(i + 1, j + 1), f(i, j + 1)][::-1], shade(c, (1, .88, 1.08, .94)[(i + j) % 4])); M.face([f(i, j), f(i + 1, j), f(i + 1, j + 1), f(i, j + 1)], shade(c, .7))
+    stones(M, 0, 1, .1, .2, ('#666',), 1, 2); [dome(M, .2 + math.cos(k) * .6, 3.4 + math.sin(k) * .6, 0, [(.18, 0), (.2, .1), (0, .24)], STEIN[k % 6], 5) for k in range(7)]; bar(M, (-.2, 3.1, .1), (.6, 3.7, .25), .07, TRE_D, 5); bar(M, (.6, 3.1, .1), (-.2, 3.7, .25), .07, TRE, 5); return M
+
+
+def tindesenter(lod):
+    """Norsk Tindesenter by the station: a mountain of pale boards and glass, its climbing tower leaning out over the quay, and the red train's platform before it."""
+    M = K.Mesh(f'tindesenter-{lod}'); n = (9, 5, 1)[lod]
+    def kropp(B, T, z, cols):   # a leaning body from its ground line to its roof line, boarded
+        for i in range(len(B)):
+            a, b, c, d = B[i], B[(i + 1) % len(B)], T[(i + 1) % len(B)], T[i]
+            for k in range(n): u, v = k / n, (k + 1) / n; L = lambda p, q, t: tuple(p[m] + (q[m] - p[m]) * t for m in range(3)); M.face([L(a, b, u), L(a, b, v), L(d, c, v), L(d, c, u)], cols[k % len(cols)])
+        M.face(T, '#6d7274')
+    W = ('#cdbf9f', '#c0b190', '#d6c9ab'); kropp([(-18, -9, -1), (6, -9, -1), (6, 9, -1), (-18, 9, -1)], [(-19, -10, 6), (6, -10, 11), (6, 9, 13), (-19, 9, 7)], 0, W); kropp([(6, -6, -1), (15, -6, -1), (15, 5, -1), (6, 5, -1)], [(8, -5, 25), (17, -4, 21), (17, 4, 20), (8, 4, 27)], 0, ('#e4dfd2', '#d8d2c2', '#ece7da'))
+    for k in range(6): x = -16 + 3.6 * k; M.face([(x + 3.2, 9.15, .5), (x, 9.15, .5), (x, 9.15, 4.4 + .75 * k), (x + 3.2, 9.15, 4.9 + .75 * k)], ('#4a606c', '#6d8894')[k % 2])
+    M.face([(13.8, 4.6, 2), (8, 4.6, 2), (9.6, 4.3, 22), (13.8, 4.3, 19)], '#5f7a86'); bx(M, -20, 18, 9.4, 14, -1, .15, '#a9a79e'); return M
+
+
+def stasjon(lod):
+    """Åndalsnes station: a low yellow-ochre timber house with a slate roof and a clock, its canopy over the platform."""
+    M = K.Mesh(f'stasjon-{lod}'); X, Y, H = 12, 4, 4.4; bx(M, -X - .1, X + .1, -Y - .1, Y + .1, -1.5, .5, GNE); clad(M, -X, X, -Y, Y, .5, H, '#d3b26a', lod); gable(M, -X, X, -Y, Y, H, 3, .7, '#4c5254', '#d3b26a', 'x'); clad(M, -3, 3, Y, Y + 1.2, .5, 6, '#d3b26a', lod); gable(M, -3, 3, Y - 2, Y + 1.2, 6, 2.2, .5, '#4c5254', '#d3b26a', 'y')
+    [rute(M, x, Y, 1.5, 1.2, 1.7, lod) for x in (-10.4, -7.8, -5.2, 5.2, 7.8, 10.4)]; [rute(M, x, Y + 1.2, 4, .9, 1.2, lod) for x in (-1.2, 1.2)]; bx(M, -1, 1, Y + 1.2, Y + 1.3, .5, 3.1, '#5a3a2c'); n = seg(lod, 12, 8, 6); p = [(math.cos(math.tau * k / n) * .6, Y + 1.76, 7.0 + math.sin(math.tau * k / n) * .6) for k in range(n)]; M.face(p[::-1], '#f4f1e6'); bar(M, (0, Y + 1.8, 7), (0, Y + 1.8, 7.45), .04, DARK, 4); bar(M, (0, Y + 1.8, 7), (.3, Y + 1.8, 6.9), .04, DARK, 4)
+    q = [(-X, Y + .1, 3.9), (X, Y + .1, 3.9), (X, Y + 3.4, 3.5), (-X, Y + 3.4, 3.5)]; M.face(q, '#565c60'); M.face(q[::-1], '#8a8f90'); [tre(M, x, Y + 3.2, -.4, 3.5, .08, HVT) for x in (-11, -6.6, 6.6, 11)]; bx(M, -X - 4, X + 4, Y, Y + 4.4, -1, .1, '#a3a198'); return M
 
 
 # ---------------------------------------------------------------- Geiranger and Dalsnibba
@@ -618,18 +901,19 @@ def baal(lod):
 ALL = [bil, bilb, bobil, flagg, postkasse, benk, vaffel, hus, husb, husc, naust, sau]
 KITS = {'atlanter': [f for f in ALL if f not in (hus, husb, husc, naust, bilb)] + [stabbur, fyr, brenning, skoyte, laan, laanb, fjos, hustadkyrkje, steingard, baller, traktor, svarock, skjerrock, skjerrockb,
                      sjohus, naustrad, robat, kolonne, kapitel, eldhus, svevesti, fiskebru, fiskebrub, haholmen],
-        'troll': ALL + [stabbur, skigard, kyrkje, troll, senter, plattform, varde, skilt, tog, tind],
+        'troll': [f for f in ALL if f not in (hus, husb, husc, naust)] + [stabbur, skigard, troll, senter, plattform, varde, skilt, tog, laan, laanb, fjos, steingard, baller, traktor, mur, murb, murc, bergvegg, bergveggb, ur, urb, bispen, kongen, trolltind, stigbru, tunet, hytterad, telt, tindesenter, stasjon],
         'geiranger': ALL + [stabbur, skigard, cruise, ferje, hotell, atte, bom, skywalk, hytte, varde, snokant, tind, skoyteb],
         'lofoten': ALL + [kyrkje, rorbu, rorbub, rorburad, hjell, sjark, sjarkb, brygge, snomann, spark, lykt, baal, skoyte, holmeb]}
 
 
 
-WOODEN = ('laan', 'laanb', 'fjos', 'hustadkyrkje', 'sjohus', 'naustrad', 'eldhus', 'haholmen')
-BARE = ('svarock', 'skjerrock', 'skjerrockb', 'kolonne', 'kapitel', 'brenning', 'robat', 'baller', 'traktor', 'skoyte', 'skoyteb', 'svevesti', 'fiskebru', 'fiskebrub', 'steingard', 'gravlund')   # rock, marble, paint, steel: no building texture
+WOODEN = ('laan', 'laanb', 'fjos', 'hustadkyrkje', 'sjohus', 'naustrad', 'eldhus', 'haholmen', 'stasjon', 'tunet', 'hytterad')
+BARE = ('mur', 'murb', 'murc', 'bergvegg', 'bergveggb', 'ur', 'urb', 'bispen', 'kongen', 'trolltind', 'stigbru', 'senter', 'plattform', 'troll', 'telt', 'tindesenter', 'varde', 'skilt', 'tog', 'skigard', 'svarock', 'skjerrock', 'skjerrockb', 'kolonne', 'kapitel', 'brenning', 'robat', 'baller', 'traktor', 'skoyte', 'skoyteb', 'svevesti', 'fiskebru', 'fiskebrub', 'steingard', 'gravlund')   # rock, marble, paint, steel: no building texture
 
 # (the Atlantic Road's kinds in two levels, not three: every level of every kind is a draw call wherever on the route one is in view; from 180 m out
 #  the coarsest stands, and what is only ever seen close has one)
-LEVELS = {k: (0,) for k in ('postkasse', 'benk', 'eldhus', 'vaffel', 'flagg', 'robat', 'fiskebrub')}
+LEVELS = {k: (0,) for k in ('postkasse', 'benk', 'eldhus', 'vaffel', 'flagg', 'robat', 'fiskebrub', 'bispen', 'kongen', 'trolltind', 'skilt', 'telt', 'tog')}
+LEAN = ('atlanter', 'troll')
 
 
 def surfaces(path):
@@ -660,14 +944,14 @@ def main():
         assets = {}
         for f in fns:
             lods = []
-            for l in (LEVELS.get(f.__name__, (0, 2)) if kit == 'atlanter' else (0, 1, 2)):
+            for l in (LEVELS.get(f.__name__, (0, 2)) if kit in LEAN else (0, 1, 2)):
                 G = K.Mesh('g'); lods.append([f(l).obj()])
                 if l == 0: g = G
             assets[f'no_{f.__name__}'] = tuple(lods)
             if g.f: assets[f'no_{f.__name__}-glow'] = ([g.obj()],)
         G = None
         K.export_lods(f'models/norge/{kit}.json', assets, scale=50, note=f'The Norway row ({kit}) — tools/blender/norge/norge.py')
-        if kit == 'atlanter': surfaces(f'models/norge/{kit}.json')
+        if kit in LEAN: surfaces(f'models/norge/{kit}.json')
 
 
 if __name__ == '__main__': main()
