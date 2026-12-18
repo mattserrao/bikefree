@@ -1058,7 +1058,7 @@ def chika(lod):
 
 
 # ------------------------------------------------------------------ Shimanami: the islands' villages, orchards, harbours, yards and bridges [deep polish, 18 Dec 2026]
-YAKI, YAKI_L, CONC, CONC_D, CONC_LL = '#3a3531', '#4d4640', '#a8a599', '#8f8c81', '#bab7ab'
+YAKI, YAKI_L, CONC, CONC_D, CONC_LL = '#3a3531', '#4d4640', '#a6a59e', '#8d8c86', '#b8b7b0'
 SEAW = -2.0                                                  # a harbour model's water under its apron (the shore road runs two metres over the sea)
 
 
@@ -1216,7 +1216,7 @@ def murac(lod):
     return M
 
 
-def citrus(M, x, y, z, r, lod, R, fruit=14):
+def citrus(M, x, y, z, r, lod, R, fruit=9):
     """An orange tree: a low round head of ragged leaf, every tuft its own green, the fruit small among them."""
     n, rings = ((11, 6), (8, 4), (5, 3))[lod]; lod < 2 and cyl(M, x, y, z - .5, z + .35, .12, KI, 4); P = []
     for j in range(rings + 1):
@@ -1565,8 +1565,21 @@ KITS = {
 }
 
 
-TWO = [mura, murab, murac, danbata, danbatab, gyoko, gyokob, jitensha, jitenshab, hausu, zosen, koba, taiyo, yashiro, tera, rasen]      # (Shimanami's: near and far)
-ONE, FAR = [jibu, zosenhei, hashito, champble, champcolza], [ikesu, naiko, tanka, feri, gyosenw, uzu]                                  # (one level: light; never near)
+TWO = [mura, murab, murac, danbata, danbatab, gyoko, gyokob, jitensha, jitenshab, hausu, zosen, koba, yashiro, tera, rasen]      # (Shimanami's: near and far)
+ONE, FAR = [jibu, zosenhei, hashito, champble, champcolza, taiyo], [ikesu, naiko, tanka, feri, gyosenw, uzu]                                  # (one level: light; never near)
+
+
+def floors(path):
+    """The worn concrete underfoot: the yards', quays' and aprons' level faces take the trim sheet's slabs (kitlib names surfaces for walls and roofs only)."""
+    import base64, json
+    f = os.path.join(K.ROOT, path); d = json.load(open(f)); cols = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in YARD + ('#a5a193', '#a19d8f', '#a9a597', '#9d998b', '#a39e8e', '#989486', '#a6a08f', '#8f8b7e')]
+    for nm, a in d['assets'].items():
+        if nm.split('-')[0] not in ('jp_mura', 'jp_murab', 'jp_murac', 'jp_gyoko', 'jp_gyokob', 'jp_zosen', 'jp_zosenhei', 'jp_koba'): continue
+        C, N = base64.b64decode(a['color']), base64.b64decode(a['normal']); n = len(C) // 3; T = bytearray(base64.b64decode(a['osTrim'])) if a.get('osTrim') else bytearray(n)
+        for i in range(n):
+            if N[i * 3 + 1] in range(100, 128) and any(max(abs(C[i * 3 + k] - c[k]) for k in range(3)) < 4 for c in cols): T[i] = 11 | 3 << 4
+        a['osTrim'] = base64.b64encode(bytes(T)).decode()
+    json.dump(d, open(f, 'w'), separators=(',', ':'))
 
 
 def main():
@@ -1585,6 +1598,7 @@ def main():
             if getattr(g, 'F', None) or getattr(g, 'faces', None) or getattr(g, 'f', None): assets[f'jp_{f.__name__}-glow'] = ([g.obj()],)
         G = None
         K.export_lods(f'models/nippon/{kit}.json', assets, scale=50, note=f'The Japan row ({kit}) — tools/blender/nippon/nippon.py')
+        if kit == 'shima': floors('models/nippon/shima.json')
 
 
 if __name__ == '__main__': main()
