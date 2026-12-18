@@ -99,6 +99,12 @@ export class Wildlife {
       const matrices = [...(moments[kind] || [])];
       for (const h of list || []) matrices.push(...this._herd(h, opts));
       if (!matrices.length) return null;
+      const soft = config.soft?.[kind];   // [route polish 5] country routes: the animals kit's soft, grazing ones for the boxes
+      if (soft) {
+        const m = animalMaterial(soft, uniforms.uTime), mesh = new THREE.InstancedMesh(animalGeometry(soft), this._own(m), matrices.length), c = new THREE.Color();
+        matrices.forEach((mm, i) => { mesh.setMatrixAt(i, mm); mesh.setColorAt(i, c.setRGB(this.rand(), 0, 0)); });
+        mesh.castShadow = mesh.receiveShadow = true; mesh.customDepthMaterial = m.userData.depth; mesh.name = name; mesh.computeBoundingSphere(); this.group.add(mesh); return mesh;
+      }
       const mesh = new THREE.InstancedMesh(this._own(geometry), this.material, matrices.length);
       matrices.forEach((mm, i) => mesh.setMatrixAt(i, mm)); mesh.castShadow = mesh.receiveShadow = true;
       mesh.name = name; mesh.computeBoundingSphere(); this.group.add(mesh); return mesh;

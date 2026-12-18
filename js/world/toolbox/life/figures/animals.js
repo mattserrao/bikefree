@@ -63,7 +63,7 @@ class AnimalBuilder extends VehBuilder {
 }
 
 // ---------------------------------------------------------------- the animals
-function cow(M, { coat = '#f2f0ea', patches = true, nose = '#d9a59a', jersey = false } = {}) {
+function cow(M, { coat = '#f2f0ea', patches = true, nose = '#d9a59a', jersey = false, face = '#8a6040' } = {}) {
   const body = patches ? P.PATCH + P.BODY : P.BODY, dark = jersey ? '#3a2a20' : '#1d1c1c';
   M.shadow(0.55, 1.15);
   M.paint(coat, body).blob([0, 1.02, -0.05], [0.36, 0.38, 0.95], 0, 6, 10);           // barrel
@@ -73,7 +73,7 @@ function cow(M, { coat = '#f2f0ea', patches = true, nose = '#d9a59a', jersey = f
   // neck and head: pitched down to graze about the neck's root (0, 1.18, 0.78)
   const H = [P.HEAD, 1.18, 0.78, 0.95];
   M.paint(coat, patches ? P.PATCH + P.HEAD : P.HEAD, ...H.slice(1)).blob([0, 1.14, 1.0], [0.2, 0.26, 0.34], -0.35, 4, 8);
-  M.paint(jersey ? '#8a6040' : dark, P.HEAD, ...H.slice(1)).blob([0, 1.12, 1.42], [0.15, 0.17, 0.27], 0.55, 4, 8);
+  M.paint(jersey ? face : dark, P.HEAD, ...H.slice(1)).blob([0, 1.12, 1.42], [0.15, 0.17, 0.27], 0.55, 4, 8);
   M.paint(jersey ? '#2c2420' : nose, P.HEAD, ...H.slice(1)).blob([0, 0.98, 1.62], [0.11, 0.09, 0.08], 0.3, 3, 6);
   M.paint(dark, P.HEAD, ...H.slice(1)); for (const s of [1, -1]) M.blob([s * 0.17, 1.28, 1.28], [0.1, 0.04, 0.06], 0, 2, 5);
   // tail
@@ -81,7 +81,7 @@ function cow(M, { coat = '#f2f0ea', patches = true, nose = '#d9a59a', jersey = f
   M.paint(dark, P.TAIL, 1.3, -1.0, 0.45).blob([0, 0.56, -1.08], [0.05, 0.11, 0.05], 0, 2, 5);
   M.legs(0.2, 0.85, 0.62, -0.68, 0.075, coat, '#2b2622');
 }
-function horse(M, { coat = '#6b3e22', mane = '#1e1612', socks = null, blanket = null } = {}) {
+function horse(M, { coat = '#6b3e22', mane = '#1e1612', socks = null, blanket = null, lean = -0.62 } = {}) {
   M.shadow(0.5, 1.05);
   M.paint(coat).blob([0, 1.28, -0.05], [0.3, 0.33, 0.82], 0, 6, 10);
   M.paint(coat).blob([0, 1.33, -0.62], [0.3, 0.3, 0.33], 0, 4, 8);
@@ -91,10 +91,10 @@ function horse(M, { coat = '#6b3e22', mane = '#1e1612', socks = null, blanket = 
     M.paint('#d8d2c2').blob([0, 1.12, -0.05], [0.338, 0.05, 0.8], 0, 2, 10);
   }
   const H = [1.55, 0.78, 1.15];
-  M.paint(coat, P.HEAD, ...H).blob([0, 1.7, 0.96], [0.12, 0.34, 0.17], -0.62, 4, 8);   // the neck, raised
+  M.paint(coat, P.HEAD, ...H).blob([0, 1.7, 0.96], [0.12, 0.34, 0.17], lean, 4, 8);   // the neck, raised
   M.paint(coat, P.HEAD, ...H).blob([0, 1.92, 1.26], [0.095, 0.115, 0.3], 0.85, 4, 8);   // the head
   M.paint('#2a2220', P.HEAD, ...H).blob([0, 1.72, 1.48], [0.09, 0.09, 0.1], 0.6, 3, 6);
-  M.paint(mane, P.HEAD, ...H).blob([0, 1.86, 0.92], [0.05, 0.3, 0.2], -0.62, 3, 6);
+  M.paint(mane, P.HEAD, ...H).blob([0, 1.86, 0.92], [0.05, 0.3, 0.2], lean, 3, 6);
   M.paint(coat, P.HEAD, ...H); for (const s of [1, -1]) M.blob([s * 0.07, 2.12, 1.14], [0.03, 0.08, 0.03], 0, 2, 4);
   M.paint(mane, P.TAIL, 1.45, -0.92, 0.4).blob([0, 1.0, -1.02], [0.07, 0.45, 0.08], -0.2, 3, 6);
   const sock = socks || coat;
@@ -220,6 +220,93 @@ function duck(M, { body = '#f3efe2', head = null, bill = '#e9a43a' } = {}) {
   M.paint(bill, P.HEAD, ...H).blob([0, y + 0.17, 0.22], [0.02, 0.012, 0.04], 0, 2, 4);
 }
 
+// ---- [route polish 5, 17 Dec 2026] the regions' own animals ("Animals that fit the region"), the same soft shapes and the same shader
+/** A camelid: llama, alpaca, vicuña (a long neck carried high; wool; banana ears). */
+function llama(M, { coat = '#e9e0cd', saddle = null, face = null, slim = 1, wool = 1, neck = 1 } = {}) {
+  M.shadow(0.36, 0.7);
+  M.paint(coat).blob([0, 0.98, 0], [0.25 * slim * wool, 0.28 * wool, 0.56], 0, 6, 9);
+  M.paint(saddle || coat).blob([0, 1.1, -0.12], [0.24 * slim * wool, 0.19 * wool, 0.4], 0, 4, 8);
+  M.paint(coat).blob([0, 1.0, -0.42], [0.23 * slim * wool, 0.26, 0.22], 0, 4, 7);
+  const H = [P.HEAD, 1.15, 0.42, 0.5], f = face || coat, t = 1.15 + 0.72 * neck;
+  M.paint(coat, ...H).blob([0, 1.15 + 0.34 * neck, 0.55], [0.115 * wool, 0.46 * neck, 0.13 * wool], 0.12, 5, 8);
+  M.paint(f, ...H).blob([0, t, 0.7], [0.085, 0.09, 0.17], 0.25, 4, 7);
+  M.paint('#3a2f28', ...H).blob([0, t - 0.05, 0.85], [0.04, 0.035, 0.035], 0, 2, 5);
+  M.paint(f, ...H); for (const s of [1, -1]) M.blob([s * 0.055, t + 0.17, 0.62], [0.022, 0.1, 0.03], 0, 3, 5);
+  if (wool > 1.1) M.paint(coat, ...H).blob([0, t + 0.08, 0.62], [0.1, 0.09, 0.1], 0, 3, 6);   // an alpaca's topknot
+  M.paint(coat, P.TAIL, 1.12, -0.58, 0.3).blob([0, 1.08, -0.66], [0.07, 0.12, 0.07], 0.5, 3, 5);
+  M.legs(0.13, 0.8, 0.36, -0.4, 0.055 * wool * slim, coat, '#3a3028', 0.32, 5);
+}
+/** A dromedary: one hump, a long curved neck, a saddle cloth if it is a working one. */
+function dromedary(M, { coat = '#c79a66', cloth = null } = {}) {
+  M.shadow(0.6, 1.2);
+  M.paint(coat).blob([0, 1.5, 0], [0.38, 0.42, 0.88], 0, 6, 10); M.paint(coat).blob([0, 1.94, -0.1], [0.24, 0.34, 0.4], 0, 5, 8);
+  M.paint(coat).blob([0, 1.5, -0.6], [0.34, 0.36, 0.36], 0, 4, 8);
+  if (cloth) { M.paint(cloth).blob([0, 1.7, -0.05], [0.405, 0.3, 0.46], 0, 5, 9); M.paint('#e8dcc0').blob([0, 1.56, -0.05], [0.41, 0.05, 0.47], 0, 2, 9); }
+  const H = [P.HEAD, 1.5, 0.75, 0.45];
+  M.paint(coat, ...H).blob([0, 1.42, 1.0], [0.14, 0.17, 0.4], 0.1, 4, 8); M.paint(coat, ...H).blob([0, 1.82, 1.38], [0.1, 0.46, 0.13], 0.22, 5, 8);
+  M.paint(coat, ...H).blob([0, 2.24, 1.62], [0.1, 0.11, 0.25], 0.15, 4, 7); M.paint('#6b4a30', ...H).blob([0, 2.17, 1.84], [0.06, 0.05, 0.05], 0, 2, 5);
+  M.paint(coat, ...H); for (const s of [1, -1]) M.blob([s * 0.09, 2.36, 1.48], [0.03, 0.05, 0.03], 0, 2, 4);
+  M.paint('#8a6238', P.TAIL, 1.6, -0.9, 0.35).rod([0, 1.6, -0.92], [0, 0.95, -1.0], 0.03, 4);
+  M.legs(0.2, 1.3, 0.6, -0.62, 0.075, coat, '#8a6a48', 0.28, 5);
+}
+/** A donkey: grey-brown, long ears, the pale muzzle and belly. */
+function donkey(M, { coat = '#7d746a' } = {}) {
+  M.shadow(0.4, 0.8);
+  M.paint(coat).blob([0, 0.92, 0], [0.26, 0.28, 0.62], 0, 6, 9); M.paint('#d8cfc0').blob([0, 0.78, 0.02], [0.22, 0.16, 0.48], 0, 3, 8); M.paint(coat).blob([0, 0.95, -0.45], [0.25, 0.25, 0.25], 0, 4, 7);
+  const H = [P.HEAD, 1.08, 0.5, 1.0];
+  M.paint(coat, ...H).blob([0, 1.2, 0.68], [0.1, 0.3, 0.14], 0.6, 4, 7); M.paint(coat, ...H).blob([0, 1.34, 0.95], [0.085, 0.1, 0.24], 0.8, 4, 7); M.paint('#e2dacb', ...H).blob([0, 1.18, 1.11], [0.075, 0.075, 0.08], 0.5, 3, 6);
+  M.paint('#5c544c', ...H); for (const s of [1, -1]) M.blob([s * 0.06, 1.58, 0.84], [0.028, 0.16, 0.035], -0.2, 3, 5); M.blob([0, 1.3, 0.64], [0.03, 0.26, 0.1], 0.6, 3, 5);
+  M.paint('#4a433c', P.TAIL, 1.0, -0.66, 0.4).rod([0, 1.0, -0.66], [0, 0.5, -0.72], 0.028, 4);
+  M.legs(0.14, 0.75, 0.4, -0.45, 0.048, coat, '#2a2622', 0.3, 5);
+}
+/** A kangaroo on its haunches: the tail a third leg; the head up, then down to graze. */
+function kangaroo(M, { coat = '#9a7f66', pale = '#d9cab4' } = {}) {
+  M.shadow(0.3, 0.55, -0.15);
+  M.paint(coat).blob([0, 0.58, -0.12], [0.22, 0.32, 0.3], -0.35, 5, 9); M.paint(coat).blob([0, 0.88, 0.1], [0.15, 0.32, 0.17], 0.35, 5, 8); M.paint(pale).blob([0, 0.72, 0.1], [0.13, 0.28, 0.12], 0.1, 3, 7);
+  for (const s of [1, -1]) { M.paint(coat).blob([s * 0.17, 0.42, -0.06], [0.09, 0.22, 0.22], 0.3, 4, 7); M.paint('#6f5a48').blob([s * 0.16, 0.05, 0.1], [0.05, 0.045, 0.27], 0, 3, 6); M.paint(coat).rod([s * 0.12, 0.95, 0.22], [s * 0.1, 0.66, 0.36], 0.03, 4); }
+  const H = [P.HEAD, 1.12, 0.2, 0.7];
+  M.paint(coat, ...H).blob([0, 1.2, 0.22], [0.07, 0.14, 0.08], 0.2, 3, 6); M.paint(coat, ...H).blob([0, 1.33, 0.32], [0.07, 0.08, 0.14], 0.35, 4, 7); M.paint('#3a2e26', ...H).blob([0, 1.28, 0.45], [0.035, 0.03, 0.03], 0, 2, 4);
+  M.paint(coat, ...H); for (const s of [1, -1]) M.blob([s * 0.06, 1.48, 0.25], [0.03, 0.1, 0.025], -0.1, 3, 5);
+  M.paint(coat, P.TAIL, 0.42, -0.35, 0.18).rod([0, 0.42, -0.36], [0, 0.08, -0.78], 0.075, 5).rod([0, 0.08, -0.78], [0, 0.04, -1.2], 0.045, 5);
+}
+/** A big running bird: the ostrich (black and white, pink neck) and the emu (shaggy brown, dark neck). */
+function ratite(M, { body = '#26221f', wing = '#efeadf', neck = '#d8a592', leg = '#c9988a', s = 1 } = {}) {
+  M.shadow(0.4 * s, 0.5 * s);
+  M.paint(body).blob([0, 1.2 * s, 0], [0.32 * s, 0.31 * s, 0.5 * s], -0.1, 6, 9); M.paint(wing); for (const k of [1, -1]) M.blob([k * 0.28 * s, 1.16 * s, -0.12 * s], [0.07 * s, 0.17 * s, 0.32 * s], 0.15, 4, 7);
+  M.paint(wing, P.TAIL, 1.3 * s, -0.4 * s, 0.25).blob([0, 1.32 * s, -0.52 * s], [0.18 * s, 0.17 * s, 0.14 * s], 0.5, 4, 7);
+  const H = [P.HEAD, 1.4 * s, 0.4 * s, 1.5];
+  M.paint(neck, ...H).rod([0, 1.35 * s, 0.4 * s], [0, 1.75 * s, 0.56 * s], 0.06 * s, 6).rod([0, 1.75 * s, 0.56 * s], [0, 2.2 * s, 0.56 * s], 0.045 * s, 6); M.paint(neck, ...H).blob([0, 2.24 * s, 0.61 * s], [0.06 * s, 0.065 * s, 0.1 * s], 0.1, 4, 7); M.paint('#8a6a4a', ...H).blob([0, 2.21 * s, 0.72 * s], [0.03 * s, 0.018 * s, 0.06 * s], 0, 2, 5);
+  for (const [k, part] of [[1, P.FL], [-1, P.FR]]) { M.paint(body, part, 1.0 * s, 0, 0.4).blob([k * 0.14 * s, 0.9 * s, 0], [0.09 * s, 0.2 * s, 0.11 * s], 0, 3, 6); M.paint(leg, part, 1.0 * s, 0, 0.4).rod([k * 0.14 * s, 0.82 * s, 0], [k * 0.13 * s, 0.42 * s, -0.04 * s], 0.036 * s, 4).rod([k * 0.13 * s, 0.42 * s, -0.04 * s], [k * 0.13 * s, 0.03, 0.02 * s], 0.026 * s, 4); M.paint(leg, part, 1.0 * s, 0, 0.4).blob([k * 0.13 * s, 0.03, 0.08 * s], [0.04 * s, 0.025, 0.1 * s], 0, 2, 5); }
+}
+/** Deer by coat: reindeer (heavy, pale neck, swept antlers), red deer, sika (white spots), chamois and springbok (short hooked horns). */
+function deer(M, { coat = '#8c6a48', neck = null, belly = '#d9c8ae', rump = '#e8dcc6', antler = null, horns = null, spots = false, s = 1, thick = 1, mask = null } = {}) {
+  M.shadow(0.36 * s, 0.75 * s); const q = (a) => a.map((v) => v * s);
+  M.paint(coat).blob(q([0, 0.98, -0.02]), q([0.22 * thick, 0.25 * thick, 0.6]), 0, 6, 9); M.paint(belly).blob(q([0, 0.83, 0]), q([0.18 * thick, 0.12, 0.46]), 0, 3, 8); M.paint(coat).blob(q([0, 1.0, -0.42]), q([0.21 * thick, 0.23, 0.24]), 0, 4, 7); M.paint(rump).blob(q([0, 1.0, -0.63]), q([0.14, 0.15, 0.06]), 0, 3, 6);
+  if (spots) { M.paint('#f2e8d6'); for (let i = 0; i < 18; i++) { const a = i * 2.4, z = -0.5 + (i % 9) * 0.11, y = 1.02 + (i % 3) * 0.07, w = 0.215 * Math.sqrt(Math.max(0, 1 - ((y - 0.98) / 0.25) ** 2)); for (const k of [a > 0 ? 1 : 1, -1]) M.blob(q([k * w, y, z]), q([0.012, 0.022, 0.022]), 0, 2, 4); } }
+  const H = [P.HEAD, 1.12 * s, 0.42 * s, 1.0], n = neck || coat;
+  M.paint(n, ...H).blob(q([0, 1.22, 0.58]), q([0.1 * thick, 0.29, 0.14 * thick]), 0.55, 4, 8); M.paint(mask || coat, ...H).blob(q([0, 1.4, 0.8]), q([0.075, 0.085, 0.2]), 0.5, 4, 7); M.paint('#1f1a16', ...H).blob(q([0, 1.31, 0.96]), q([0.035, 0.035, 0.035]), 0, 2, 4);
+  M.paint(coat, ...H); for (const k of [1, -1]) M.blob(q([k * 0.13, 1.5, 0.68]), q([0.08, 0.035, 0.03]), 0, 2, 5);
+  if (antler) { M.paint(antler, ...H); for (const k of [1, -1]) { const A = (a, b, r) => M.rod(q([k * a[0], a[1], a[2]]), q([k * b[0], b[1], b[2]]), r * s, 4); A([0.04, 1.48, 0.72], [0.2, 1.75, 0.5], 0.02); A([0.2, 1.75, 0.5], [0.3, 2.05, 0.62], 0.017); A([0.12, 1.62, 0.6], [0.12, 1.66, 0.86], 0.014); A([0.22, 1.8, 0.52], [0.34, 1.9, 0.4], 0.013); A([0.27, 1.95, 0.58], [0.2, 2.08, 0.7], 0.012); } }
+  if (horns) { M.paint(horns, ...H); for (const k of [1, -1]) { M.rod(q([k * 0.04, 1.48, 0.72]), q([k * 0.07, 1.68, 0.68]), 0.018 * s, 4); M.rod(q([k * 0.07, 1.68, 0.68]), q([k * 0.075, 1.72, 0.58]), 0.013 * s, 4); } }
+  M.paint(rump, P.TAIL, 1.05 * s, -0.64 * s, 0.35).blob(q([0, 0.98, -0.68]), q([0.035, 0.09, 0.03]), -0.2, 2, 5);
+  M.legs(0.12 * s, 0.85 * s, 0.4 * s, -0.46 * s, 0.037 * s * thick, coat, '#241f1b', 0.3, 5);
+}
+/** An African penguin: upright, black back, white front, a pink brow. */
+function penguin(M) {
+  M.shadow(0.14, 0.14);
+  M.paint('#1f2226').blob([0, 0.3, -0.02], [0.13, 0.25, 0.12], 0, 5, 8); M.paint('#f2efe6').blob([0, 0.29, 0.035], [0.105, 0.22, 0.09], 0, 4, 7); M.paint('#1f2226'); for (const s of [1, -1]) M.blob([s * 0.135, 0.32, 0], [0.025, 0.16, 0.06], 0.1, 3, 5);
+  const H = [P.HEAD, 0.48, 0, 0.35]; M.paint('#1f2226', ...H).blob([0, 0.56, 0.01], [0.065, 0.075, 0.07], 0, 4, 7); M.paint('#f2efe6', ...H); for (const s of [1, -1]) M.blob([s * 0.05, 0.56, 0.02], [0.02, 0.05, 0.04], 0, 2, 5); M.paint('#2a2a2a', ...H).blob([0, 0.55, 0.1], [0.015, 0.015, 0.045], 0, 2, 4);
+  for (const [s, part] of [[1, P.FL], [-1, P.FR]]) M.paint('#3a3432', part, 0.08, 0, 0.5).blob([s * 0.05, 0.02, 0.05], [0.035, 0.02, 0.06], 0, 2, 5);
+}
+/** A zebra: the horse's body in stripes of rings. */
+function zebra(M) {
+  horse(M, { coat: '#f0ebe0', mane: '#1e1a18', lean: 0.62 }); M.paint('#1e1a18');
+  for (let i = 0; i < 9; i++) { const z = -0.72 + i * 0.165, r = 0.325 * Math.sqrt(Math.max(0.1, 1 - ((z + 0.05) / 0.95) ** 2)); M.blob([0, 1.295, z], [r * 0.97, r * 1.06, 0.034], 0.12, 5, 10); }
+  for (let i = 0; i < 4; i++) M.paint('#1e1a18', P.HEAD, 1.55, 0.78, 1.15).blob([0, 1.55 + i * 0.11, 0.82 + i * 0.085], [0.126, 0.03, 0.17], 0.35, 3, 8);
+}
+/** A zebu: the white humped cattle of the Cauca valley. */
+function zebu(M) { cow(M, { coat: '#ece7dc', patches: false, jersey: true, face: '#d5cdbd' }); M.paint('#d9d3c6').blob([0, 1.4, 0.45], [0.16, 0.21, 0.26], -0.2, 4, 8); }
+
 /** Breeds and coats: the builder, and how it lives (graze: head-down share; walkSpeed m/s; legs: walking swings them). */
 export const ANIMALS = {
   holstein: { build: (M) => cow(M), walk: 0.45 },
@@ -242,6 +329,15 @@ export const ANIMALS = {
   coyote: { build: (M) => coyote(M), walk: 0.6 },
   collie: { build: (M) => coyote(M, { fur: '#1c1a1a', pale: '#eeeae2' }), walk: 1.1 },   // ([11 Dec] Long Valley's sheepdog)
   lizard: { build: (M) => lizard(M), walk: 0 },
+  // ([route polish 5] the regions': toolbox/life/regional-herds.js)
+  llama: { build: (M) => llama(M, { saddle: '#8a6a4c' }), walk: 0.5 }, llamaBrown: { build: (M) => llama(M, { coat: '#7d5638', face: '#e2d6c0' }), walk: 0.5 }, alpaca: { build: (M) => llama(M, { coat: '#f0e8d6', wool: 1.22, neck: .8 }), walk: 0.4 }, vicuna: { build: (M) => llama(M, { coat: '#c98f58', face: '#d9a874', slim: .85, wool: .85 }), walk: 0.7 },
+  dromedary: { build: (M) => dromedary(M), walk: 0.6 }, dromedarySaddle: { build: (M) => dromedary(M, { coat: '#b98a58', cloth: '#a5382c' }), walk: 0.6 }, donkey: { build: (M) => donkey(M), walk: 0.5 }, donkeyBrown: { build: (M) => donkey(M, { coat: '#5c4636' }), walk: 0.5 },
+  kangaroo: { build: (M) => kangaroo(M), walk: 0 }, kangarooRed: { build: (M) => kangaroo(M, { coat: '#b0704a', pale: '#e6d2b8' }), walk: 0 }, emu: { build: (M) => ratite(M, { body: '#5f5042', wing: '#4f4236', neck: '#3f4a55', leg: '#5a5048', s: .8 }), walk: 0.7 }, ostrich: { build: (M) => ratite(M), walk: 0.7 },
+  reindeer: { build: (M) => deer(M, { coat: '#7a6858', neck: '#d9d0c0', rump: '#efe8da', antler: '#b8a486', thick: 1.2 }), walk: 0.5 }, redDeer: { build: (M) => deer(M, { coat: '#8f5c38', antler: '#c9b690' }), walk: 0.5 }, redDeerHind: { build: (M) => deer(M, { coat: '#9a6a46' }), walk: 0.5 }, sika: { build: (M) => deer(M, { coat: '#a8693c', spots: true, s: .82 }), walk: 0.5 },
+  chamois: { build: (M) => deer(M, { coat: '#6b4c34', horns: '#1f1a16', mask: '#e6d6ba', s: .78, thick: 1.1 }), walk: 0.5 }, springbok: { build: (M) => deer(M, { coat: '#b9794a', horns: '#2a2420', belly: '#f2eadc', mask: '#f2eadc', s: .78 }), walk: 0.6 },
+  ponyBay: { build: (M) => horse(M, { coat: '#6a3a20', mane: '#1b1310', socks: '#1b1310', lean: .62 }), walk: .7 }, ponyChestnut: { build: (M) => horse(M, { coat: '#9a5228', mane: '#d9b98a', socks: '#e8e0d0', lean: .62 }), walk: .7 }, ponyGrey: { build: (M) => horse(M, { coat: '#bdb8ae', mane: '#8c877e', lean: .62 }), walk: .7 },
+  penguin: { build: (M) => penguin(M), walk: 0.2 }, zebra: { build: (M) => zebra(M), walk: 0.6 }, zebu: { build: (M) => zebu(M), walk: 0.4 },
+  brownSwiss: { build: (M) => cow(M, { coat: '#8f7660', patches: false, jersey: true, face: '#5f4c3c' }), walk: 0.4 }, charolais: { build: (M) => cow(M, { coat: '#efe6d2', patches: false, jersey: true, face: '#e8dcc2' }), walk: 0.4 }, angus: { build: (M) => cow(M, { coat: '#2a2624', patches: false }), walk: 0.4 },
   goose: { build: (M) => goose(M), walk: 0.18, swim: true },
   gooseGrey: { build: (M) => goose(M, { plumage: '#8f8a80', bill: '#d27a2a' }), walk: 0.18, swim: true },
   gooseShore: { build: (M) => goose(M, { swim: false }), walk: 0.3, peck: true },
