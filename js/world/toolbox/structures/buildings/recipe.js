@@ -323,6 +323,8 @@ export function* planBuildingsJob(plan, config, index, opts = {}, tierIndex = nu
       R.barnEnd = rand() < .5 ? -1 : 1;   // which end of the main block is the barn
       R.barnSplit = split;
       R.barnWall = WALLS[pick(style.barn, rand())] ?? S.BOARDS;
+      // ([route polish 4] the house and barn in one is the Alps': by a Greek or Cape road its windowless half was a blank wall, 20 m long)
+      if (country && !(style.archetypes?.chalet > 0 || style.archetypes?.mazot > 0)) R.barnEnd = 0;
     }
     // roof
     const roofName = archetype === 'works' ? 'corrugated' : archetype === 'block' && style.roofs.flat && rand() < .5 ? 'flat' : pick(style.roofs, rand());

@@ -60,12 +60,12 @@ export function planFrontRow(buildings, index, { sets = [], config = {}, without
     const row = touch(1) || touch(-1), dense = hood.length > 14 || row && hood.length > 7;
     const style = styles.find((s) => b.s >= s.fromM && b.s < s.toM), min = style?.minFloors && near < style.minFloors.withinM && o.w * o.d > 45 ? style.minFloors.n : 0;
     const floors = b.levels > 0 ? b.levels : b.height > 4 ? Math.round(b.height / 3.1) : min || (['apartments', 'hotel'].includes(b.kind) ? 3 : 0);
-    const fits = (w, d, seg, splitRow) => {
+    const fits = (w, d, seg, splitRow, loose = 0) => {
       let best = null;
       for (const m of models) {
-        const sx = w / m.size[0], sz = Math.min(1.4, d / m.size[1]); if (sx < .72 || sx > 1.32 || sz < .62) continue;
+        const sx = w / m.size[0], sz = Math.min(1.4, d / m.size[1]); if (sx < .72 - .12 * loose || sx > 1.32 + .16 * loose || sz < .62 - .12 * loose) continue;
         if ((row || splitRow) && !m.row) continue;
-        if (floors ? Math.abs(m.floors - floors) > (floors >= 4 ? 1.5 : 1) || m.floors < min - 1 : m.cls === 'town' && !(splitRow && m.floors < 4) && !(dense && h01(b.x, b.z) < .8)) continue;
+        if (floors ? Math.abs(m.floors - floors) > (floors >= 4 ? 1.5 : 1) + .5 * loose || m.floors < min - 1 : m.cls === 'town' && !(splitRow && m.floors < 4) && !(dense && h01(b.x, b.z) < .8)) continue;
         if (m.cls === 'shop' && (near > 11 || !dense || h01(b.z, b.x + seg) > .45)) continue;
         if (!floors && (m.floors > 4 || m.floors > 3 && (!dense || h01(b.z * .7, b.x) > .3))) continue;   // (nothing known of it: no tower in a village)
         const twin = last.some((q) => q.name === m.name && Math.hypot(q.x - o.x, q.z - o.z) < 45) ? .35 : 0;
@@ -75,7 +75,7 @@ export function planFrontRow(buildings, index, { sets = [], config = {}, without
       return best;
     };
     const put = [];
-    const one = fits(W, D, 0, false);
+    const one = fits(W, D, 0, false) || (W < 19 ? fits(W, D, 0, false, 1) : null);   // (next to none fits: a little more stretch)
     if (one) put.push({ ...one, off: 0 });
     else if (W > 19 && o.fill > .78) {   // a long one: a row of houses
       for (const n of [Math.round(W / 10), Math.round(W / 14), Math.round(W / 17)]) {

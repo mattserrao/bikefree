@@ -356,6 +356,12 @@ def _(m):
 def _(m): S = st(**{**CY, 'fh': 3.1, 'tall': (1.2, 2.2, .05)}); H, F = body(m, 17, 9, S, ['dwdwd', 'B'], ['w.', 'ww'], ['wdww', 'wwww'], y=-1); flat(m, 17, 9, H, S, .5, '#efece4', y=-1); m.box(4, 8.5, -5.5, 0, H, H + 2.6, S['wall'], 'plaster', 1); F1 = Face(m, (4, 0, 0), (1, 0, 0), (0, 1, 0), 0); F1.q(1.6, 2.6, H + .05, H + 2.1, .03, '#2f6fa8'); pots(m, (-7.6, -3.4, 3.4, 7.6), 4.2)
 
 
+@model('cyc', 'fr_cy_pyrgos', 12, 10, 3, 'town', tints=CYT, row=True, w=1.3)
+def _(m):
+    S = st(**{**CY, 'fh': 3.0, 'tall': (1.1, 2.1, .05)}); H, F = body(m, 12, 10, S, ['wdwd', 'bwwb', 'wbw'], ['w.', '.w', 'w.'], ['wdw', 'www', 'ww']); flat(m, 12, 10, H, S, .6, '#efece4'); m.box(1.5, 6, -5, 0, H, H + 2.4, S['wall'], 'plaster', 1); chimney(m, -4, -2, H, H + 1.8, '#f8f6f0', .6, 'plaster'); pots(m, (-5.4, -.2, 5.4), 5.4)
+    m.l < 2 and [m.box(x - .35, x + .35, 5, 5.5, 0, .45, '#e8e4da') for x in (-3.4,)]
+
+
 @model('cyc', 'fr_cy_ekklisaki', 8, 10, 1, tints=['#ffffff'], w=.35)
 def _(m):
     S = st(**{**CY, 'fh': 3.6, 'archDoor': True}); H, F = body(m, 6.5, 8, S, ['D'], ['v'], ['.'], y=-.5); flat(m, 6.5, 8, H, S, .35, '#efece4', y=-.5); n = 12 if m.l == 0 else 8; B = '#2f78b8'; y0 = -1.2; m.bar((0, y0, H), (0, y0, H + 1.1), 2.1, S['wall'], n, 1)

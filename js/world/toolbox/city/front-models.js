@@ -54,6 +54,7 @@ export const FRONT_MODELS = {
   "fr_cy_kyvos": {"set": "cyc", "size": [8, 8], "floors": 2, "cls": "house", "tints": ["#ffffff", "#fffaf0", "#f6f2ea", "#f3e2c8"], "row": true, "w": 1.4, "h": 7.8, "tri": [1064, 230, 98]},
   "fr_cy_kamara": {"set": "cyc", "size": [12, 9], "floors": 1, "cls": "house", "tints": ["#ffffff", "#fffaf0", "#f6f2ea", "#f3e2c8"], "row": false, "w": 1.0, "h": 4.5, "tri": [1202, 238, 180]},
   "fr_cy_xenonas": {"set": "cyc", "size": [17, 11], "floors": 2, "cls": "house", "tints": ["#ffffff", "#fffaf0", "#f6f2ea", "#f3e2c8"], "row": false, "w": 1.0, "h": 8.8, "tri": [2698, 308, 114]},
+  "fr_cy_pyrgos": {"set": "cyc", "size": [12, 10], "floors": 3, "cls": "town", "tints": ["#ffffff", "#fffaf0", "#f6f2ea", "#f3e2c8"], "row": true, "w": 1.3, "h": 11.4, "tri": [2828, 400, 122]},
   "fr_cy_ekklisaki": {"set": "cyc", "size": [8, 10], "floors": 1, "cls": "house", "tints": ["#ffffff"], "row": false, "w": 0.35, "h": 7.8, "tri": [505, 261, 204]},
   "fr_no_hus": {"set": "no", "size": [11, 9], "floors": 2, "cls": "house", "tints": ["#b8423a", "#f4f1e6", "#e6c25a", "#8fa6ac", "#6f8a78", "#c98f5a", "#f4f1e6"], "row": false, "w": 1.4, "h": 9.3, "tri": [2096, 468, 68]},
   "fr_no_sveits": {"set": "no", "size": [12, 11], "floors": 2, "cls": "house", "tints": ["#b8423a", "#f4f1e6", "#e6c25a", "#8fa6ac", "#6f8a78", "#c98f5a", "#f4f1e6"], "row": false, "w": 1.0, "h": 10.6, "tri": [2362, 584, 80]},

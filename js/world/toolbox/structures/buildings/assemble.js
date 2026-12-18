@@ -1042,7 +1042,7 @@ function outlineBuilding(R, w, L, wall, roofC, st) {
     if (!outward(p, q, cx, cz)) [p, q] = [q, p];
     const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
     const bb = bays(len, R.windows, R.bayM, R.fit);
-    w.set({ code: R.wall, col: toU8(wall), win: len > 2 && bb.n ? [R.floorH, bb.w, groundOf(R, L, p, q, gv, lo), R.windows + 16 * 15 + 256 * ((R.shutters ? F.SHUTTERS : 0) | F.SPARSE)] : [0, 0, 0, 0], L: len });
+    w.set({ code: R.wall, col: toU8(wall), win: len > 2 && bb.n ? [R.floorH, bb.w, groundOf(R, L, p, q, gv, lo), R.windows + 16 * 15 + 256 * ((R.shutters ? F.SHUTTERS : 0) | (R.fit && ((p[0] + q[0]) / 2 - cx) * R.toRoad.x + ((p[1] + q[1]) / 2 - cz) * R.toRoad.z > 0 ? 0 : F.SPARSE))] : [0, 0, 0, 0], L: len });   // ([route polish 4] the walls toward the road keep all their windows)
     w.wall(p, q, lo, top, 0, lo);
   }
   // [osn-f] a style's pitched roof round the outline (north-german: perimeter blocks and ragged town houses)
