@@ -163,10 +163,10 @@ def lupins(lod):
             for q in ([(x - w, y, .12), (x + w, y, .12), (x, y, h)],): M.face(q, c[1]); M.face(q[::-1], c[1])
             if k % 2: q = [(x - .7, y - .5, .03), (x + .7, y - .5, .03), (x, y + .7, .14)]; M.face(q, L[k % 3])
         return M
-    clumps = [(R.uniform(-6.4, 6.4), R.gauss(0, 1.35), C[(0, 1, 2, 0, 3, 4, 1, 5, 0, 2, 1, 6)[i % 12]]) for i in range((26, 20)[lod])]
+    clumps = [(R.uniform(-6.4, 6.4), R.gauss(0, 1.35), C[(0, 1, 2, 0, 3, 4, 1, 5, 0, 2, 1, 6)[i % 12]]) for i in range((31, 24)[lod])]
     for i, (cx, cy, c) in enumerate(clumps):
         for j in range((5, 3)[lod]):
-            a, d = i + j * 2.4, .12 + .13 * j; x, y = cx + math.cos(a) * d, cy + math.sin(a) * d; h = R.uniform(.62, 1.02) * (1 - .06 * j); r = .062 * (1, 1.35)[lod]
+            a, d = i + j * 2.4, .12 + .13 * j; x, y = cx + math.cos(a) * d, cy + math.sin(a) * d; h = R.uniform(.62, 1.02) * (1 - .06 * j); r = .078 * (1, 1.35)[lod]
             if lod == 0:
                 cyl(M, x, y, 0, h * .34, .012, '#6b8a4a', 3)
                 for z0, z1, q0, q1, col in ((.32, .46, .75, 1.08, 0), (.46, .6, 1.0, .86, 1), (.6, .78, .92, .62, 0), (.78, 1.04, .56, .06, 2)): cyl(M, x, y, h * z0, h * z1, r * q0, c[col], 5, r * q1)
@@ -210,7 +210,7 @@ def scrub(lod):
 
 def cabin(lod):
     """A holiday cabin: one room and a porch under a steep iron roof."""
-    M = K.Mesh(f'cabin-{lod}'); D = '#75604a'; bx(M, -3, 3, -3.4, 1.8, -.8, 2.5, D); gable(M, -3, 3, -3.4, 3.6, 2.5, 2.3, .35, RED_D, D, 'y'); bx(M, -3, 3, 1.8, 3.5, -.6, .12, TIM_L); posts(M, (-2.85, 2.85), 3.4, 2.5, .07, TIM); win(M, -1.4, 1.8, .7, 1.6, 1.3, True); door(M, 1.3, 1.8, .95, 2.05, GRN)
+    M = K.Mesh(f'cabin-{lod}'); D = '#75604a'; bx(M, -3, 3, -3.4, 1.8, -2.8, 2.5, D); gable(M, -3, 3, -3.4, 3.6, 2.5, 2.3, .35, RED_D, D, 'y'); bx(M, -3, 3, 1.8, 3.5, -.6, .12, TIM_L); posts(M, (-2.85, 2.85), 3.4, 2.5, .07, TIM); win(M, -1.4, 1.8, .7, 1.6, 1.3, True); door(M, 1.3, 1.8, .95, 2.05, GRN)
     if lod == 0: bx(M, -2.3, -.9, 2.5, 2.9, .42, .5, TIM); [bx(M, -2.98 + .5 * k, -2.94 + .5 * k, 1.8, 1.83, 0, 2.5, '#665340') for k in range(13)]
     return M
 
@@ -218,7 +218,7 @@ def cabin(lod):
 def centre(lod):
     """The park centre under the pines: a long low lodge, dark boards, a green iron roof, a wall of windows to the mountain, a deck with sunshades."""
     M = K.Mesh(f'centre-{lod}'); D, D2 = '#6b5440', '#54412f'
-    bx(M, -13, 5, -5, 4, -1, 3, D); gable(M, -13, 5, -5, 4, 3, 2.3, .8, GRN, D, 'x'); bx(M, 5, 12, -7, 5, -1, 3.2, SCH); gable(M, 5, 12, -7, 5, 3.2, 3.1, .8, GRN, D2, 'y')
+    bx(M, -13, 5, -5, 4, -2.8, 3, D); gable(M, -13, 5, -5, 4, 3, 2.3, .8, GRN, D, 'x'); bx(M, 5, 12, -7, 5, -2.8, 3.2, SCH); gable(M, 5, 12, -7, 5, 3.2, 3.1, .8, GRN, D2, 'y')
     for k in range(6): win(M, -11.5 + 2.6 * k, 4, .5, 2.1, 2.1, k % 3 < 2, frame=D2)
     win(M, 7.2, 5, .5, 2.2, 2.3, True, frame=D2); win(M, 10, 5, .5, 2.2, 2.3, True, frame=D2); door(M, 3.2, 4, 1.5, 2.2, RED); bx(M, -13.5, 5, 4, 8.6, -.8, .14, TIM_L); bx(M, -6.8, -5.4, -1.6, -.4, 3.4, 6.4, SCH_D)
     if lod < 2:
@@ -263,7 +263,7 @@ def skiplane(lod):
 
 def layby(lod):
     """A gravel lay-by, 44 m along x, its splayed ends and grassy skirt running into the ground; a low timber rail, an information panel, a bench, a table."""
-    M = K.Mesh(f'layby-{lod}'); T = [(-22, 4), (-14, -3.6), (14, -3.6), (22, 4)]; B = [(-25, 4.0), (-15.4, -6), (15.4, -6), (25, 4.0)]; n = (11, 6, 1)[lod]; R = random.Random(4); C = ('#a39f92', '#aaa698', '#9c988b')
+    M = K.Mesh(f'layby-{lod}'); T = [(-22, 4), (-14, -3.6), (14, -3.6), (22, 4)]; B = [(-25, 4.0), (-15.4, -6), (15.4, -6), (25, 4.0)]; n = (11, 6, 1)[lod]; R = random.Random(4); C = ('#aba08a', '#b2a78f', '#a69b85')
     for i in range(n):   # (tones across the gravel)
         a, b = i / n, (i + 1) / n; M.face([(-14 + 28 * a, -3.6, 0), (-14 + 28 * b, -3.6, 0), (-22 + 44 * b, 4, 0), (-22 + 44 * a, 4, 0)], C[i % 3])
     for (a, b), (c, d) in zip(zip(T, T[1:]), zip(B, B[1:])): M.face([(*a, 0), (*c, -1.7), (*d, -1.7), (*b, 0)], '#75744a')
