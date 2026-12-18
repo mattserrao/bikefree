@@ -16,11 +16,11 @@ if [ "$1" = --get ]; then OUT=$2; else
   echo "routes: $*" >> tools/polish/photo-request.txt; node tools/polish/photo-plan.mjs > /dev/null || { git checkout -q tools/polish/photo-request.txt; exit 1; }
   git commit -qm "Photos: $*" tools/polish/photo-request.txt; git push -q -u origin "$B"
 fi
-SHA=$(git log -1 --format=%H -- tools/polish/photo-request.txt); ID=
+SHA=${PHOTO_SHA:-$(git log -1 --format=%H -- tools/polish/photo-request.txt)}; ID=
 for i in $(seq 1 30); do ID=$(gh api "repos/$REPO/actions/runs?head_sha=$SHA" -q '[.workflow_runs[]|select(.name=="route photos")][0].id // empty'); [ -n "$ID" ] && break; sleep 4; done
 [ -n "$ID" ] || { echo "no photo run for $SHA"; exit 1; }
 echo "run $ID"
 while S=$(gh api "repos/$REPO/actions/runs/$ID" -q '.status+" "+(.conclusion//"")'); [ "${S%% *}" != completed ]; do sleep 15; done
 echo "$S"; mkdir -p "$OUT"; T=$(mktemp -d)
-gh api "repos/$REPO/actions/runs/$ID/artifacts?per_page=100" -q '.artifacts[]|[.id,.name]|@tsv' | while read -r a n; do gh api "repos/$REPO/actions/artifacts/$a/zip" > "$T/$n.zip"; unzip -qo "$T/$n.zip" -d "$OUT"; done
+gh api "repos/$REPO/actions/runs/$ID/artifacts?per_page=100" -q '.artifacts[]|[.id,.name]|@tsv' | while read -r a n; do for t in 1 2 3 4; do gh api "repos/$REPO/actions/artifacts/$a/zip" > "$T/$n.zip" 2>/dev/null </dev/null && unzip -qo "$T/$n.zip" -d "$OUT" && break; [ $t = 4 ] && echo "MISSING: $n (run --get again)"; sleep 3; done; done
 rm -rf "$T"; find "$OUT" -name '*.jpg' | wc -l
