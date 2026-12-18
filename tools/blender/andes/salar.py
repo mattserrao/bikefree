@@ -6,7 +6,7 @@
   the shore    an_acopio (a loading yard: great heaps, loader, workers), an_palacio (a two-storey salt hotel with straw cones), an_letras (SALAR in salt)
   the salt     an_salineros (a raking crew), an_cantera (a pit where blocks are cut), an_fotos (tourists and a toy dinosaur), an_ojos (the salt's "eyes":
                springs that stay open), an_isla (an island of coral rock and giant cacti), an_cardones (three cacti on a rock), an_campamento (cyclists'
-               tents), an_jeeps (a tour's three 4x4s), an_picnic (lunch at a salt table), an_huella (wheel tracks bending away), an_tunupa (the volcano, small, placed far off and scaled up)
+               tents), an_jeeps (a tour's three 4x4s), an_picnic (lunch at a salt table), an_tunupa (the volcano, small, placed far off and scaled up)
 
     python3 tools/blender/andes/salar.py      (a Python with the Blender module: pip install bpy)
 """
@@ -417,7 +417,7 @@ CORAL = ['#a98462', '#b8946e', '#95705a', '#c2a37c', '#8c6a50']
 def isla(lod):
     """An island in the salt: a hump of coral rock 150 m long, cactus all over it, a white beach line at its foot, a path and a herder's hut.
     Long side along X; the shore nearest the rider is +Y."""
-    M = K.Mesh(f'isla-{lod}'); R = random.Random(95); A, B, H = 74, 30, 21; nx, ny = ((56, 30), (22, 12), (13, 8))[lod]
+    M = K.Mesh(f'isla-{lod}'); R = random.Random(95); A, B, H = 74, 30, 21; nx, ny = ((68, 32), (24, 12), (13, 8))[lod]
     hump = lambda u, v: max(0, 1 - u * u - v * v)
     wob = lambda x, y: math.sin(x * .13 + 1.2) * math.cos(y * .19) * .5 + math.sin(x * .31 + y * .23) * .28 + math.sin(x * .07 - y * .11 + 2) * .5
     def hgt(x, y):
@@ -427,23 +427,37 @@ def isla(lod):
         return -.6 + s * .55 + (math.floor(s / st) + min(1, (s % st) / st * 2.2)) * st * .45 + .2      # (ledges: the old lake's shores)
     raw = hgt
     hgt = lambda x, y: max(.5 + .3 * math.sin(x * .7 + y), raw(x, y)) if hump(x / A, y / B) > .03 else raw(x, y)                  # (no hollow under the salt where the saddle is low)
-    X = lambda i: -A * 1.02 + 2.04 * A * i / nx; Y = lambda j: -B * 1.22 + 2.44 * B * j / ny; J = {}
+    X = lambda i: -A * 1.02 + 2.04 * A * i / nx; Y = lambda j: -B * 1.22 + 2.44 * B * (1 - (1 - j / ny) ** 1.45 if lod == 0 else j / ny); J = {}
     def P(i, j):
-        if (i, j) not in J: x, y = X(i) + (R.uniform(-.9, .9) if 0 < i < nx else 0), Y(j) + (R.uniform(-.8, .8) if 0 < j < ny else 0); J[i, j] = (x, y, hgt(x, y))
+        if (i, j) not in J: x, y = X(i) + (R.uniform(-.9, .9) if 0 < i < nx else 0), Y(j) + (R.uniform(-.8, .8) if 0 < j < ny else 0) * (.55 if lod == 0 else 1); z = hgt(x, y); J[i, j] = (x, y, z + (R.uniform(-.45, .55) if lod == 0 and z > 1 else 0))
         return J[i, j]
+    y_near = lambda q: min(p[1] for p in q) > 9
     for i in range(nx):
         for j in range(ny):
             q = [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)]
             if max(p[2] for p in q) <= -.55: continue
-            for t in ((q[0], q[1], q[2]), (q[0], q[2], q[3])):
+            T = [(q[0], q[1], q[2]), (q[0], q[2], q[3])]
+            if lod == 0 and y_near(q):                                               # (a steep face near the rider in four, so that no plain facet is taller than a man)
+                for _ in range(2):
+                    U = []
+                    for t in T:
+                        if max(p[2] for p in t) - min(p[2] for p in t) < 2.2: U.append(t); continue
+                        m = [tuple((t[k][c] + t[(k + 1) % 3][c]) / 2 for c in range(3)) for k in range(3)]; U += [(t[0], m[0], m[2]), (m[0], t[1], m[1]), (m[2], m[1], t[2]), (m[0], m[1], m[2])]
+                    T = U
+            for t in T:
                 z = sum(p[2] for p in t) / 3; a, b = [t[1][k] - t[0][k] for k in range(3)], [t[2][k] - t[0][k] for k in range(3)]; N = (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]); up = N[2] / (math.sqrt(sum(v * v for v in N)) or 1)
                 c = R.choice(['#d2bf9c', '#c4ab86', '#dccdb0', '#b89a76']) if z < .9 else R.choice(CORAL[:3]) if up < .78 or (int(z / 1.5 + math.sin(t[0][0] * .2)) % 3 == 0) else R.choice(['#b39a68', '#a89060', '#bda672', '#a58a62']); M.face(list(t), tone(c, R.uniform(.9, 1.1)))
     S = random.Random(96)
     for k in range((46, 12, 5)[lod]):                                               # rocks: big ones at the foot, on the rider's side above all
         a = S.uniform(0, math.tau); e = S.choice((.97, .9, .7, .5)); x, y = math.cos(a) * A * e, (abs(math.sin(a)) if S.random() < .7 else math.sin(a)) * B * e; rock(M, x, y, max(0, hgt(x, y)), S.uniform(.8, 2.6) * (1.15 if lod else 1), S, max(lod, 1 if k % 3 else 0), CORAL)
-    for k in range((30, 14, 0)[lod]): a = .25 + 2.64 * k / (30 if lod == 0 else 14); rock(M, math.cos(a) * A * 1.0 + S.uniform(-1.5, 1.5), math.sin(a) * B * S.uniform(.93, 1.02), -.2, S.uniform(1.1, 2.5), S, max(lod, 1 if k % 2 else 0), CORAL)      # (along the shore the rider passes)
+    for k in range((34, 14, 0)[lod]):                                                # the shore the rider passes: boulders with smaller ones fallen from them, young cacti between
+        u = -.9 + 1.8 * (k + S.uniform(-.3, .3)) / (33 if lod == 0 else 13); x = u * A; y = B * math.sqrt(max(.05, 1 - u * u)) / (1 + .16 * math.sin(u * 7)); r = S.uniform(1.0, 2.3)
+        if 4 < x < 16: continue                                                      # (the hut's door)
+        rock(M, x, y - .6, -.2, r, S, max(lod, k % 2), CORAL)
+        if lod == 0: rock(M, x + S.choice((-1, 1)) * r * 1.2, y + S.uniform(-.2, .6), -.15, r * .42, S, 1, CORAL); rock(M, x + S.uniform(-2, 2), y - 3.4, max(0, hgt(x, y - 3.4)), r * .7, S, 1, CORAL)
+        if lod == 0 and k % 2: cactus(M, x + 1.6, y - 1.9, max(0, hgt(x + 1.6, y - 1.9)), S.uniform(1.8, 4.6), 0 if k % 4 == 1 else 1, S)
     S = random.Random(97)
-    for k in range((76, 46, 30)[lod]):
+    for k in range((64, 46, 30)[lod]):
         a, e = S.uniform(0, math.tau), math.sqrt(S.random()) * .9; x, y = math.cos(a) * A * e, math.sin(a) * B * e * (1 if k % 3 else .9); z = hgt(x, y); z > .8 and cactus(M, x, y, z, S.uniform(3.5, 9.5), max(lod, 1 if (k % 6 or y < 4) else 0), S)
     if lod < 2:                                                                      # the steps up and the hut at their foot
         for k in range(26): x, y = -8 - k * .9 * (1 if k < 13 else -1) - (0 if k < 13 else 23.4), 31 - k * .95; z = hgt(x, y); bx(M, x - .9, x + .9, y - .5, y + .5, z - .5, z + .28, '#d8c8a8', skip=('b',))
@@ -498,17 +512,6 @@ def picnic(lod):
     return M
 
 
-def huella(lod):
-    """Wheel tracks leaving the line in a long bend: pressed, dirty salt between two little banks."""
-    M = K.Mesh(f'huella-{lod}'); n = 40; P = [(150 * (k / n) ** 1.15, -46 * (k / n) ** 2.0 - 2 * math.sin(k * .3)) for k in range(n + 1)]
-    for o in (-.95, .95):
-        for k in range(n):
-            (a, b), (c, e) = P[k], P[k + 1]; L = math.hypot(c - a, e - b) or 1; u, v = -(e - b) / L, (c - a) / L
-            for w0, w1, z0, z1, col in ((-.36, -.22, .0, .05, '#f2efe8'), (-.22, .22, .035, .035, ('#cbc4b6', '#d6d0c4')[k % 2]), (.22, .36, .05, .0, '#f2efe8')):
-                M.quad((a + u * (o + w0), b + v * (o + w0), z0), (c + u * (o + w0), e + v * (o + w0), z0), (c + u * (o + w1), e + v * (o + w1), z1), (a + u * (o + w1), b + v * (o + w1), z1), col)
-    return M
-
-
 def tunupa(lod):
     """The volcano at the salt's north shore, 1:14, placed at scale 10: a worn red and ochre crown, snow in its gullies, long skirts down to the shore."""
     M = K.Mesh(f'tunupa-{lod}'); R = random.Random(99); n = (44, 44, 44)[lod]; m = 13; RR = 560; H = 96
@@ -526,13 +529,21 @@ def tunupa(lod):
     return M
 
 
-KIT = [casasal, casamural, tienda, patio, picnic, huella, taller, mercado, llamota, tapial, corral, calvario, chatarra, acopio, palacio, letras, salineros, cantera, fotos, ojos, isla, cardones, campamento, jeeps, tunupa]
-LEVELS = {'tunupa': (0,), 'huella': (0,), 'isla': (0, 1, 2)}      # (two levels for the rest: near, and from 180 m)
+KIT = [casasal, casamural, tienda, patio, picnic, taller, mercado, llamota, tapial, corral, calvario, chatarra, acopio, palacio, letras, salineros, cantera, fotos, ojos, isla, cardones, campamento, jeeps, tunupa]
+LEVELS = {'tunupa': (0,), 'isla': (0, 1, 2)}      # (two levels for the rest: near, and from 180 m)
+
+PLAIN = {'an_isla', 'an_cardones', 'an_tunupa', 'an_jeeps', 'an_fotos', 'an_campamento'}
 
 
 def main():
     assets = {f'an_{f.__name__}': tuple([f(l).obj()] for l in LEVELS.get(f.__name__, (0, 2))) for f in KIT}
     K.export_lods('models/andes/salar.json', assets, scale=50, note='Salar de Uyuni, the second kit — tools/blender/andes/salar.py')
+    # rock, cars and tents are plain colour: guessed (city/kit-place.js autoTrim), some of their faces were drawn as masonry or tiles
+    import base64, json, os
+    f = os.path.join(K.ROOT, 'models/andes/salar.json'); d = json.load(open(f))
+    for nm, a in d['assets'].items():
+        if nm.split('-')[0] in PLAIN: a['osTrim'] = base64.b64encode(bytes(len(base64.b64decode(a['color'])) // 3)).decode()
+    json.dump(d, open(f, 'w'), separators=(',', ':'))
 
 
 if __name__ == '__main__': main()
