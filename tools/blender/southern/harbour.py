@@ -55,7 +55,7 @@ def shell(M, c, yaw, H, W, L, back, lod):
     def light(q, i, j):
         u = [q[1][k] - q[0][k] for k in range(3)]; v = [q[-1][k] - q[0][k] for k in range(3)]; x = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]); d = math.sqrt(sum(e * e for e in x)) or 1; x = [e / d for e in x]
         s = max(0, -.93 * x[0] + .12 * x[1] + .3 * x[2]); f = max(0, -.55 * x[1] - .2 * x[0] + .25); low = 1 - min(1, (q[0][2] - 11) / 46)
-        a = mix('#b4bad6', '#fffaee', .36 + .8 * s + .42 * f + .2 * low); rib = (1., .925)[i % 2] * (1., .975)[j % 2]; return tuple(min(1, e * rib) for e in a)
+        a = mix('#929dc6', '#fff8ea', .2 + .9 * s + .5 * f + .2 * low); rib = (1., .925)[i % 2] * (1., .975)[j % 2]; return tuple(min(1, e * rib) for e in a)
     for s in (-1, 1):
         g = lambda t, u: (lambda r: Q(r[0] * u, s * W * (1 - u) + s * W * .34 * math.sin(math.pi * u) * (.55 + .45 * t), r[2] * u + H * .05 * math.sin(math.pi * u)))(ridge(t))
         for i in range(n):
@@ -292,7 +292,7 @@ def townhall(lod):
 
 
 # (near and far only: every level is a draw call and a download; the bridge has one, since its ends are 600 m from its middle)
-LEVELS = {f'au_{k}': 2 for k in ('store', 'bond', 'tavern', 'terr', 'pier', 'arcade', 'civic', 'parkwall', 'wheel', 'cathedral', 'townhall', 'brfence', 'stall', 'ferry', 'tower', 'office', 'officeb', 'officec', 'rail', 'yacht', 'liner', 'bus', 'ibis', 'cockatoo', 'kar', 'karb', 'lamp')}; LEVELS.update(au_bridge=1, au_flag=1, au_bench=1, au_wharf=1)
+LEVELS = {f'au_{k}': 2 for k in ('store', 'bond', 'tavern', 'terr', 'pier', 'arcade', 'civic', 'parkwall', 'wheel', 'cathedral', 'townhall', 'brfence', 'stall', 'ferry', 'tower', 'office', 'officeb', 'officec', 'rail', 'yacht', 'liner', 'bus', 'ibis', 'cockatoo', 'kar', 'karb', 'lamp')}; LEVELS.update(au_bridge=1, au_opera=1, au_flag=1, au_bench=1, au_wharf=1)
 
 
 def levels(path):
