@@ -156,11 +156,15 @@ def estacion(lod):
     M = K.Mesh(f'estacion-{lod}'); n = seg(lod, 14, 9, 6); bx(M, -8, 8, -11, 8, -5, .4, '#a8a196'); P = [(-11.5, 5.2), (-7, 7.4), (0, 8.4), (7, 7.4), (11.5, 5.2)]; [poly(M, [(a, -12, b), (c, -12, d), (c, 10, d - .5), (a, 10, b - .5)], WHT) for (a, b), (c, d) in zip(P, P[1:])]; [bar(M, (x, y, .4), (x * 1.25, y, 6.4), .2, '#6f7678', 6) for x in (-7, 7) for y in (-9, 0, 7)]
     cyl(M, 0, -3, 5.0, 5.35, 2.8, '#8f3a2e', n); cyl(M, 0, -3, 5.35, 6.9, .4, '#6f7678', 8); bx(M, 2.0, 3.9, 2, 4, .7, 2.8, RED); bx(M, 1.97, 3.93, 1.97, 4.03, 1.6, 2.4, PANE); bar(M, (2.95, 3, 2.8), (2.95, 3, 5.1), .06, '#55595e', 5); bx(M, -7, -1, -10.5, -5, .4, 3.6, CREAM); [win(M, x, -5, 1.4, 1.1, 1.1, WHT, True) for x in (-6, -4, -2)]; return M
 def pena(lod):
-    """A weathered sandstone stack of the canyon's rim: banded, undercut."""
-    M = K.Mesh(f'pena-{lod}'); r = random.Random(12); n = seg(lod, 14, 9, 6)
+    """A weathered sandstone stack of the canyon's rim: hard ledges standing out over soft, undercut bands, its plan broken by joints."""
+    M = K.Mesh(f'pena-{lod}'); r = random.Random(12); n = seg(lod, 15, 10, 6)
     for x, y, s, h in ((0, 0, 4.2, 13), (5.5, 2.5, 2.8, 8), (-5, 1.5, 3.2, 9.5), (1.5, -4.5, 3, 6)):
-        z = -3; k = 0
-        while z < h: t = r.uniform(.8, 1.9); w = s * (1 - .42 * (z + 3) / (h + 3)) * (1.08 if k % 2 else .92); cyl(M, x + r.uniform(-.2, .2), y + r.uniform(-.2, .2), z, z + t, w, ('#b8764e', '#c98d62', '#a8663f', '#d0a276')[k % 4], n, w * r.uniform(.9, 1.02)); z += t; k += 1
+        N_ = [1 + .2 * math.sin(2 * 6.283 * t / n + x) + .13 * math.sin(5 * 6.283 * t / n + y) + r.uniform(-.1, .1) for t in range(n)]; z = -3; k = 0; lx = ly = 0
+        ring = lambda w, z, j: [(x + lx + math.cos(6.283 * t / n) * w * N_[t] * (1 + j * r.uniform(-1, 1)), y + ly + math.sin(6.283 * t / n) * w * N_[t] * (1 + j * r.uniform(-1, 1)), z + r.uniform(-.07, .07)) for t in range(n)]
+        while z < h:
+            hard = k % 2 == 0; t = r.uniform(.7, 1.3) if hard else r.uniform(1.2, 2.2); w = s * (1 - .4 * (z + 3) / (h + 3)) * (1.1 if hard else .9); c = r.choice(('#c98d62', '#d0a276', '#c48a5c') if hard else ('#b8764e', '#a8663f', '#b06e48'))
+            A, B = ring(w * (1 if hard else 1.04), z, .05), ring(w * (.95 if hard else .97), min(z + t, h + .6), .05); [poly(M, [A[q], A[(q + 1) % n], B[(q + 1) % n], B[q]], c) for q in range(n)]; poly(M, B, '#d8b088' if hard else c); poly(M, A[::-1], '#8a5236'); z += t; k += 1; lx += r.uniform(-.15, .15); ly += r.uniform(-.15, .15)
+    for q in range((9, 5, 2)[lod]): a = r.uniform(0, 6.28); d = r.uniform(5, 9); s = r.uniform(.5, 1.4); dome(M, math.cos(a) * d, math.sin(a) * d, -.5, [(s, 0), (s * 1.05, s * .5), (s * .6, s * .95), (0, s * 1.05)], r.choice(('#b8764e', '#c98d62', '#a8663f')), 5)
     return M
 def iglesiapiedra(lod):
     """A stone parish church of Santander: honey sandstone, two square belfries, a round-arched door, a tiled nave behind. (After the region's type.)"""
@@ -211,10 +215,13 @@ def derrumbe(lod): M = K.Mesh(f'derrumbe-{lod}'); r = random.Random(9); [dome(M,
 
 # ---------------------------------------------------------------- Salento and Cocora
 CALLE = (((WHT, BLUE, YEL), 1, 5.0), ((WHT, RED, GREEN), 2, 4.6), (('#f4ead0', GREEN, ORG), 1, 6.0), ((WHT, '#7a3f8a', YEL), 2, 5.4), (('#f2f0e6', TEAL, RED), 1, 4.4), ((WHT, ORG, BLUE), 2, 6.2))
-def calle(k):
+# [polish] Santander's hill towns (Aratoca, Pescadero): the same street house in white and cream over a sandstone foot, green, brown or blue timber, plain white frames
+SOLAR = (((WHT, GREEN, '#f4efe0'), 1, 5.4), ((CREAM, WOOD_D, WHT), 2, 5.0), ((WHT, BLUE, '#e8e0cc'), 1, 4.6), ((WHT, GREEN, '#e0d4b8'), 2, 6.2), (('#e8d2a0', '#6b3a26', WHT), 1, 5.8))
+def solar(k): f = calle(k, SOLAR, 'solar', STONE); f.__name__ = f'solar{k}'; return f
+def calle(k, CALLE=CALLE, nm='calle', foot=None):
     def f(lod):
         """A street house of Salento: white bahareque, its skirting, doors, shutters and balcony each painted a different bright colour, under wide eaves."""
-        (c, t, u), fl, w = CALLE[k]; M = K.Mesh(f'calle{k}-{lod}'); H = 3.3 * fl; bx(M, -w, w, -9, 0, -1.6, H, c); bx(M, -w - .02, w + .02, -9.02, .03, -1.6, .85, t); bx(M, -w - .03, w + .03, 0, .05, .85, .95, u); roof(M, -w, w, -9, 0, H, 2.3, .9, 'x', TEJA, c, lod); m = 3 if w < 5.6 else 4; st = 2 * w / m
+        (c, t, u), fl, w = CALLE[k]; M = K.Mesh(f'{nm}{k}-{lod}'); H = 3.3 * fl; bx(M, -w, w, -9, 0, -2.6, H, c); bx(M, -w - .02, w + .02, -9.02, .03, -2.6, .85, foot or t); bx(M, -w - .03, w + .03, 0, .05, .85, .95, u); roof(M, -w, w, -9, 0, H, 2.3, .9, 'x', TEJA, c, lod); m = 3 if w < 5.6 else 4; st = 2 * w / m
         for i in range(m):
             x = -w + st * (i + .5); bx(M, x - .72, x + .72, .0, .07, 0, 2.62, u); bx(M, x - .56, x + .56, .07, .11, 0, 2.46, t); [bx(M, x + s * .28 - .2, x + s * .28 + .2, .11, .135, a, b, u) for s in (-1, 1) for a, b in ((.25, 1.0), (1.2, 1.75))]; i % 2 == 0 and glow(x - .44, x + .44, .12, .14, 1.85, 2.35, LYS)
             if fl == 2: z = 3.35; bx(M, x - .7, x + .7, .0, .07, z, z + 2.5, u); bx(M, x - .54, x + .54, .07, .11, z, z + 2.34, t); i % 2 and glow(x - .4, x + .4, .11, .13, z + 1.4, z + 2.1, LYS)
@@ -372,8 +379,8 @@ def mesas(lod): M = K.Mesh(f'mesas-{lod}'); n = seg(lod, 10, 7, 5); [(cyl(M, x, 
 
 
 ALL = [renault, renaultb, camioneta, bandera, mojon, chiva, camion, vacas, fruta, parador, muropiedra]
-KITS = {'chicamocha': ALL + [tapia, tapiab, tapiac, tejar, cabras, condor, mirador, estacion, obleas, pena, iglesiapiedra, toro, fonda, cercaviva],
-        'letras': ALL + [finca, fincab, fincac, elda, cantinas, iglesiapadua, portadafinca, fonda, paradorb, letrero, antenas, establo, derrumbe, cercaviva, condor, obleas],
+KITS = {'chicamocha': ALL + [tapia, tapiab, tapiac, tejar, cabras, condor, mirador, estacion, obleas, pena, iglesiapiedra, toro, fonda, cercaviva] + [solar(k) for k in range(5)],
+        'letras': ALL + [finca, fincab, fincac, elda, cantinas, iglesiapadua, portadafinca, fonda, paradorb, letrero, antenas, establo, derrumbe, cercaviva, condor, obleas] + [calle(k) for k in (0, 1, 2, 3, 5)],
         'cocora': ALL + [calle(k) for k in range(6)] + [finca, fincab, fincac, elda, cantinas, iglesiasalento, willys, willysb, willysc, caballos, truchera, guadual, cercaviva, portadafinca, plaza, obleas],
         'cartagena': [taxi, bandera, fruta, obleas, renaultb, reloj, castillo, muralla, garita] + [colonial(k) for k in range(6)] + [claver, catedral, trinidad, bovedas] + [torre(k) for k in range(5)] + [manga(0), manga(1), frutera, coche, lancha, velero, muelle, farol, carpas, canon, macetas, mesas]}
 
