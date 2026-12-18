@@ -11,8 +11,10 @@ by tools/norway_scenes.py ("kits", "place"). Origin: the foot's centre on the gr
                (silage bales), no_traktor, no_svarock (bare gneiss), no_skjerrock, no_skjerrockb (skerries in their surf; "rock" in a name keeps
                the building textures off it), no_sjohus (a quay warehouse), no_naustrad (three boathouses), no_robat, no_kolonne, no_kapitel (the marble column
                at Vevang), no_eldhus, no_svevesti (Eldhusoya's service house and floating path), no_fiskebru, no_fiskebrub (the anglers' walk), no_haholmen
-  Trollstigen  no_troll (a stone troll), no_senter (the visitor centre in its water), no_plattform (the viewing platform), no_varde (cairns), no_skilt (the
-               troll warning sign), no_tog (a train at the station), no_tind (a crag)
+  Trollstigen  no_troll (the troll), no_senter (the visitor centre in its water), no_plattform (the viewing platform), no_varde (cairns), no_skilt (the
+               troll warning sign), no_tog (a train at the station), no_mur, no_murb, no_murc (dry-stone walls 3, 6 and 12 m), no_bergvegg (living rock), no_ur, no_urb
+               (fallen blocks), no_bispen, no_kongen, no_trolltind (the summits), no_stigbru (the arch at Stigfossen), no_tunet, no_hytterad, no_telt (the camping),
+               no_tindesenter, no_stasjon (Andalsnes); no_tind (a crag: Dalsnibba)
   Geiranger    no_cruise (a cruise ship), no_ferje (a car ferry), no_hotell (the old hotel), no_atte (an eight-sided white church), no_bom (the toll gate),
                no_skywalk (the platform on the summit), no_hytte (a turf-roofed lodge), no_snokant (6 m of ploughed snow wall)
   Lofoten      no_rorbu, no_rorbub (fishing cabins on stilts), no_rorburad (a row of five), no_hjell (racks of drying cod), no_sjark (a small boat),
@@ -502,11 +504,11 @@ def murhelt(M, H, lod, sd, L=8.2, back=6.5, rise=1.1, lean=.16):
         while z < H - .12:
             h = min(H - z, R.uniform(.34, .58) * f * (1.25 if z < .6 else 1)); h = H - z if H - z - h < .22 else h; x = -L / 2
             while x < L / 2 - .02:
-                w = R.uniform(.5, 1.35) * f; w = L / 2 - x if L / 2 - x - w < .4 else w; o = R.uniform(0, .16); g = .035; j = lambda: R.uniform(-.035, .035); c = shade(STEIN[R.randrange(6)], R.uniform(1.02, 1.24)); c = '#a9a88c' if R.random() < .05 else c
+                w = R.uniform(.5, 1.35) * f; w = L / 2 - x if L / 2 - x - w < .4 else w; o = R.uniform(0, .16); g = .035; j = lambda: R.uniform(-.035, .035); c = shade(STEIN[R.randrange(6)], R.uniform(.92, 1.12)); c = '#99997f' if R.random() < .05 else c
                 A = [(x + g + j(), z + g + j()), (x + w - g + j(), z + g + j()), (x + w - g + j(), z + h - g + j()), (x + g + j(), z + h - g + j())]; q = [(a, Y(b) + o, b) for a, b in A]; M.face(q[::-1], c)
                 if lod < 1:
                     p = [(a, Y(b) - .12, b) for a, b in A]
-                    for k, t in ((2, 1.16), (0, .62), (1, .85), (3, .85)): i = (k + 1) % 4; M.face([q[k], q[i], p[i], p[k]][::-1], shade(c, t))
+                    for k, t in ((2, 1.16), (0, .62), (1, .85))[:3 if R.random() < .4 else 2]: i = (k + 1) % 4; M.face([q[k], q[i], p[i], p[k]][::-1], shade(c, t))
                     if R.random() < .07 and z > 0: tuft(M, x + g, Y(z + h) + .05, z + h - .05, .55, R.randrange(999), 3)
                 x += w
             z += h
@@ -635,8 +637,10 @@ def stigbru(lod):
         bx(M, -X, X, *sorted((y - s * .25, y + s * .34)), -.42, -.1, '#cfcbbc')
         for i in range((17, 11, 1)[lod]):   # the parapet: upright stones, higher and lower
             k = (17, 11, 1)[lod]; a = -X + 2 * X * i / k; w = 2 * X / k; h = 1.02 if i % 2 or lod == 2 else .74; bx(M, a + .03, a + w - .03, y - .3, y + .3, -.1, h + R.uniform(-.04, .04), shade(LYSST[(i * 5) % 6], 1.02))
-    for i in range((12, 7, 2)[lod]):   # the walkers' bay
-        k = (12, 7, 2)[lod]; a, b = -14 + 28 * i / k, -14 + 28 * (i + 1) / k; [M.face([(a, u, .0), (b, u, .0), (b, v, .0), (a, v, .0)], shade('#a8a496', (1, .92, 1.05, .96)[(i * 2 + j) % 4])) for j, (u, v) in enumerate(((-7.9, -6.4), (-6.4, -4.7)))]
+    M.face([(-14, -7.9, -.03), (14, -7.9, -.03), (14, -4.6, -.03), (-14, -4.6, -.03)], '#6d685c')
+    for j in range((5, 3, 1)[lod]):   # the walkers' bay, in uneven flags
+        k = (5, 3, 1)[lod]; u, v = -7.9 + 3.3 * j / k, -7.9 + 3.3 * (j + 1) / k; x = -14
+        while x < 13.9: w = min(14 - x, R.uniform(.6, 1.5) * (1, 2, 7)[lod]); g = .03; M.face([(x + g, u + g, .0), (x + w - g, u + g, .0), (x + w - g, v - g, .0), (x + g, v - g, .0)], shade(('#9c9788', '#8f8b7e', '#a8a291')[R.randrange(3)], R.uniform(.86, 1.06))); x += w
     return M
 
 
@@ -923,7 +927,7 @@ def baal(lod):
 ALL = [bil, bilb, bobil, flagg, postkasse, benk, vaffel, hus, husb, husc, naust, sau]
 KITS = {'atlanter': [f for f in ALL if f not in (hus, husb, husc, naust, bilb)] + [stabbur, fyr, brenning, skoyte, laan, laanb, fjos, hustadkyrkje, steingard, baller, traktor, svarock, skjerrock, skjerrockb,
                      sjohus, naustrad, robat, kolonne, kapitel, eldhus, svevesti, fiskebru, fiskebrub, haholmen],
-        'troll': [f for f in ALL if f not in (hus, husb, husc, naust)] + [stabbur, skigard, troll, senter, plattform, varde, skilt, tog, laan, laanb, fjos, steingard, baller, traktor, mur, murb, murc, bergvegg, bergveggb, ur, urb, bispen, kongen, trolltind, stigbru, tunet, hytterad, telt, tindesenter, stasjon],
+        'troll': [f for f in ALL if f not in (hus, husb, husc, naust)] + [stabbur, skigard, troll, senter, plattform, varde, skilt, tog, laan, fjos, steingard, baller, mur, murb, murc, bergvegg, ur, urb, bispen, kongen, trolltind, stigbru, tunet, hytterad, telt, tindesenter, stasjon],
         'geiranger': ALL + [stabbur, skigard, cruise, ferje, hotell, atte, bom, skywalk, hytte, varde, snokant, tind, skoyteb],
         'lofoten': ALL + [kyrkje, rorbu, rorbub, rorburad, hjell, sjark, sjarkb, brygge, snomann, spark, lykt, baal, skoyte, holmeb]}
 
