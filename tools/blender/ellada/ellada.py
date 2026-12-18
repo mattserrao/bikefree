@@ -13,8 +13,10 @@ front faces +Y. A model with lit parts also exports them as `<name>-glow`.
                basket vines behind a lava wall), gr_pezoula (an old field terrace), gr_kanava (a cave winery), gr_limani (Athinios's quay: ticket
                office, cafe, coach, lorries), gr_gourounes (hired quad bikes), gr_kantina (a canteen van), gr_plio (the ferry), gr_kaiki (a fishing boat), gr_gaidouri (donkeys),
                gr_bougainvillea (a garden wall and gate)
-  Meteora      gr_vrachos, gr_vrachosb, gr_vrachosc (bare rock pillars), gr_megalo (the Great Meteoron on its rock), gr_varlaam, gr_rousanou,
-               gr_triada, gr_nikolaos, gr_stefanos (monasteries on theirs), gr_petra (boulders), gr_dichty (the old net and winch)
+  Meteora      gr_rocka (a broad dome), gr_rockb (a tower), gr_rockc (two towers), gr_rockd (the spindle), gr_rocke (a wall of four heads), gr_rockf, gr_rockg (rock at the
+               roadside), gr_mandilas (the cave of the kerchiefs, hermits' ladders), gr_skalia (the steps and gate of a monastery), gr_megalo (the Great Meteoron on its rock),
+               gr_varlaam, gr_rousanou, gr_triada, gr_nikolaos, gr_stefanos (monasteries on theirs), gr_dichty (the old net and winch), gr_magazia (souvenir shops), gr_xenodochio
+               (a hotel), gr_spititown (a town house), gr_plateia (clock tower and fountain), gr_pagkoi (souvenir stalls), gr_poulman (the coach), gr_damaskinies (a plum orchard)
   Olympus      gr_katafygio (the refuge at Stavros), gr_xoklisi (a stone chapel), gr_monidion (Saint Dionysios's monastery, half a ruin), gr_pigi (a spring),
                gr_xyla (stacked logs), gr_agriogida (wild goats), gr_pylon (the park gate), gr_koryfes (the crest: Mytikas and the Throne of Zeus), gr_prionia (the log house
                at the road's end), gr_archontiko, gr_archontikob (Litochoro's stone and timber houses), gr_asvesti, gr_asvestib (limestone banks),
@@ -505,11 +507,6 @@ def crag(M, H, rx, ry, seed, lod, top=.6, foot=1.35, col=(VR, VR_D, VR_L), green
     return rx * top * .8, ry * top * .8
 
 
-def vrachos(lod): M = K.Mesh(f'vrachos-{lod}'); crag(M, 95, 24, 19, 3, lod, .5); return M
-def vrachosb(lod): M = K.Mesh(f'vrachosb-{lod}'); crag(M, 62, 30, 20, 8, lod, .62); crag(M, 84, 15, 14, 9, lod, .45, x0=24, y0=-6); return M
-def vrachosc(lod): M = K.Mesh(f'vrachosc-{lod}'); crag(M, 120, 17, 15, 14, lod, .42); crag(M, 70, 13, 12, 15, lod, .5, x0=-20, y0=5); return M
-
-
 def block(M, x0, x1, y0, y1, z, h, lod, floors=2, wall=PET_L, roof=KER, gallery=False, seed=1):
     """A monastery range: stone walls, small arched panes, a timber gallery over the drop, a hipped tile roof."""
     bx(M, x0, x1, y0, y1, z - 5, z + h, wall); hip(M, x0, x1, y0, y1, z + h, min(x1 - x0, y1 - y0) * .26, .7, roof); R = random.Random(seed)
@@ -542,37 +539,6 @@ def naos(lod):
 
 
 def mflag(M, x, y, z): bar(M, (x, y, z), (x, y, z + 7), .06, '#e6e2d6', 4); q = [(x, y, z + 5.2), (x + 2.4, y + .2, z + 5.2), (x + 2.4, y + .2, z + 6.8), (x, y, z + 6.8)]; M.face(q, BLE); M.face(q[::-1], BLE); q = [(a, b + .02, c) for a, b, c in ((x, y, z + 5.8), (x + 2.4, y + .2, z + 5.8), (x + 2.4, y + .2, z + 6.2), (x, y, z + 6.2))]; M.face(q, '#f6f6f2'); M.face([(a, b - .04, c) for a, b, c in q][::-1], '#f6f6f2')
-
-
-def megalo(lod):
-    """The Great Meteoron: the broadest rock, the great church among ranges of cells, galleries over the drop."""
-    M = K.Mesh(f'megalo-{lod}'); crag(M, 110, 62, 44, 31, lod, .82, 1.25); z = 110; katholikon(M, 4, 0, z, 1.25, lod); block(M, -38, -18, -16, -4, z, 10, lod, 3, gallery=True, seed=1); block(M, -34, -12, 10, 21, z, 8.5, lod, 2, '#cabb9e', gallery=True, seed=2)
-    block(M, 18, 40, 4, 15, z, 9, lod, 3, '#d6c8aa', gallery=True, seed=3); block(M, 14, 34, -22, -12, z, 7.5, lod, 2, seed=4); bx(M, -40, 42, 22, 23.2, z - 5, z + 1.4, PET); mflag(M, 40, 20, z); [cyl(M, x, y, z, z + 11, 1.3, '#3c5236', 7, .1) for x, y in ((-8, -12), (-5, -15), (12, 16), (-10, 4))]; return M
-
-
-def varlaam(lod):
-    M = K.Mesh(f'varlaam-{lod}'); crag(M, 125, 38, 30, 47, lod, .78, 1.3); z = 125; katholikon(M, 0, -4, z, 1.0, lod); block(M, -26, -9, -14, -2, z, 9, lod, 3, gallery=True, seed=5); block(M, -20, 4, 9, 18, z, 8.5, lod, 2, '#d6c8aa', gallery=True, seed=6); block(M, 12, 25, 2, 13, z, 11, lod, 3, '#cabb9e', gallery=True, seed=7)
-    bx(M, 22, 27, 13, 18, z - 8, z + 6, PET_L); hip(M, 22, 27, 13, 18, z + 6, 2, .5, KER); bar(M, (24.5, 18, z + 3), (24.5, 21, z + 3), .2, XY_D, 5); bar(M, (24.5, 21, z + 3), (24.5, 21, z - 30), .05, '#7a6a50', 3); mflag(M, -24, 12, z); return M
-
-
-def rousanou(lod):
-    """Roussanou: it covers the whole top of its spire, the walls running on from the rock."""
-    M = K.Mesh(f'rousanou-{lod}'); crag(M, 92, 21, 16, 53, lod, .86, 1.5); z = 92; block(M, -13, 13, -8, 8, z, 12, lod, 4, '#d0c1a2', gallery=True, seed=8); cyl(M, -3, 0, z + 14, z + 19, 2.4, PET_L, seg(lod, 12, 8, 6)); cyl(M, -3, 0, z + 19, z + 21, 2.9, KER, seg(lod, 12, 8, 6), .05); mflag(M, 10, 6, z + 13); bx(M, 12, 34, -1, 1, z - 2, z - 1.2, XY_D); bx(M, 12, 34, -1.1, -.95, z - 1.2, z - .2, XY); bx(M, 12, 34, .95, 1.1, z - 1.2, z - .2, XY); crag(M, 88, 12, 11, 54, lod, .7, 1.6, x0=40, y0=0); return M
-
-
-def triada(lod):
-    """Holy Trinity: a slim pillar standing alone, a hundred and forty metres of it."""
-    M = K.Mesh(f'triada-{lod}'); crag(M, 140, 27, 23, 61, lod, .84, 1.45); z = 140; katholikon(M, 3, 0, z, .8, lod, False); block(M, -17, -5, -9, 3, z, 8, lod, 2, gallery=True, seed=9); block(M, -8, 12, 8, 15, z, 7, lod, 2, '#d6c8aa', gallery=True, seed=10); cyl(M, 12, -6, z, z + 8, 2.2, PET_L, seg(lod, 12, 8, 6)); cyl(M, 12, -6, z + 8, z + 10, 2.7, KER, seg(lod, 12, 8, 6), .05); mflag(M, -14, 10, z); [cyl(M, x, y, z, z + 9, 1.1, '#3c5236', 7, .1) for x, y in ((-2, -12), (16, 2))]; return M
-
-
-def nikolaos(lod): M = K.Mesh(f'nikolaos-{lod}'); crag(M, 78, 17, 14, 71, lod, .82, 1.5); z = 78; block(M, -10, 10, -6, 6, z, 14, lod, 4, '#cabb9e', gallery=True, seed=11); block(M, -4, 8, 5, 10, z - 4, 8, lod, 2, '#d6c8aa', seed=12); cyl(M, 0, 0, z + 16, z + 19, 1.8, PET_L, seg(lod, 10, 8, 6)); cyl(M, 0, 0, z + 19, z + 20.6, 2.2, KER, seg(lod, 10, 8, 6), .05); mflag(M, 8, 4, z + 14); return M
-def stefanos(lod): M = K.Mesh(f'stefanos-{lod}'); crag(M, 120, 48, 30, 83, lod, .84, 1.3); z = 120; katholikon(M, 8, 0, z, 1.1, lod); block(M, -32, -12, -8, 4, z, 10, lod, 3, '#d6c8aa', gallery=True, seed=13); block(M, -18, 14, 12, 20, z, 8, lod, 2, gallery=True, seed=14); block(M, 22, 36, -10, 6, z, 9, lod, 3, '#cabb9e', gallery=True, seed=15); mflag(M, 32, 12, z); return M
-
-
-def petra(lod):
-    M = K.Mesh(f'petra-{lod}'); n = (12, 8, 6)[lod]; R = random.Random(8)
-    for x, y, r in ((0, 0, 3), (4, 1, 1.7), (-3.5, 1.4, 1.4), (1.5, 3.4, 1.1)): dome(M, x, y, -1, [(r * .9, 0), (r, r * .5), (r * .85, r * 1.1), (r * .4, r * 1.5), (0, r * 1.6)], R.choice((VR, VR_L, VR_D)), n)
-    return M
 
 
 def dichty(lod):
@@ -977,9 +943,256 @@ def stili(lod):
     M = K.Mesh(f'stili-{lod}'); n = seg(lod, 12, 8, 6); bx(M, -4, 4, -1.4, 1.4, -.5, .5, MAR_S); cyl(M, -2.4, 0, .5, 6.4, .62, MAR, n, .5); bx(M, -3.2, -1.6, -.8, .8, 6.4, 6.9, MAR_S); cyl(M, .4, 0, .5, 3.1, .62, MAR, n, .57); cyl(M, 2.8, .2, .5, 1.3, .62, MAR_S, n); log(M, 4.8, -.6, 2.4, .5, .6, MAR, n, MAR_S); return M
 
 
+# ---------------------------------------------------------------- Meteora, the polish pass (18 Dec 2026)
+PV, PV_D, PV_L, PV_R, PV_O, STREAK, HOLE, SCRUB = '#b3a594', '#94877a', '#d3c6b2', '#c4a688', '#c98f5c', '#45413f', '#322c28', ('#53683a', '#627844', '#7b7a3e', '#4a5d34')
+
+
+class Rocks(K.Mesh):
+    """A Mesh that carries smooth rocks beside its flat-faced building: shared corners (so the light runs round them) and a colour to every corner."""
+    def __init__(self, name): super().__init__(name); self.rock = []
+    def obj(self):
+        out = []
+        for V, F, C in self.rock:
+            o = K.from_pydata(V, F, '#ffffff', self.name + '-rock'); o['flat'] = False; a = o.data.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT')
+            for i, c in enumerate(C): a.data[i].color = (*c, 1)
+            out.append(o)
+        return out + ([super().obj()] if self.f else [])
+
+
+def hx(c): return tuple(int(c[i:i + 2], 16) / 255 for i in (1, 3, 5))
+def blend(a, b, k): k = max(0., min(1., k)); return tuple(p + (q - p) * k for p, q in zip(a, b))
+def wob(x, y, z, s):
+    """Soft noise, -1 to 1."""
+    return .5 * math.sin(x * 1.0 + 1.7 * math.sin(y * .7 + s) + s * 2.1) * math.cos(y * .9 - z * .6 + s) + .3 * math.sin(x * 2.1 - y * 1.7 + z * 1.3 + s * 3.7) + .2 * math.sin(z * 2.9 + x * 2.6 + y * 3.1 + s * 5.3)
+
+
+FINE = 1.
+def stone(M, H, rx, ry, seed, lod, x0=0, y0=0, z0=-12, flat=0., head=0., foot=1.25, lean=(0, 0), clefts=3, streaks=26, caves=5, green=1., fine=1., sq=2.4, bushes=9):
+    """One of the Meteora rocks: river conglomerate worn smooth. Steep round sides that swell and draw in, a domed head (flat: how much of it is level, for a monastery), a few deep clefts,
+    thin beds of pebbles running round it, black water streaks down from the top, rust under the overhangs, dark hollows, oak scrub on the crown and the ledges."""
+    R = random.Random(seed); n, m = [max(8, int(q * fine * FINE)) for q in ((52, 28, 16)[lod], (22, 12, 7)[lod])]; s = R.uniform(0, 9); sc = 9 / max(rx, ry)
+    CL = [(R.uniform(0, math.tau), R.uniform(.07, .15), R.uniform(.07, .15), R.uniform(-.5, .5)) for _ in range(clefts)]
+    ST = [(R.uniform(0, math.tau), R.uniform(.05, .12), R.uniform(.18, .95), R.uniform(.5, 1.)) for _ in range(streaks)]
+    CV = [(R.uniform(0, math.tau), R.uniform(.28, .78), R.uniform(.09, .17), R.uniform(.022, .042)) for _ in range(caves)]
+    ang = lambda a, b: abs((a - b + math.pi) % math.tau - math.pi); sh = .74                                                  # (sh: where the shoulder begins)
+    def rad(a, t):
+        p = 1 + (foot - 1) * max(0, 1 - t / .22) ** 1.8 - head * math.sin(math.pi * min(1, t / .8)) * .9
+        if t > sh: q = (t - sh) / (1 - sh); p *= (max(0, 1 - q ** sq)) ** (1 / sq) * (1 - flat) + flat * (1 - .10 * q ** 3)
+        g = .085 * wob(math.cos(a) * 1.7, math.sin(a) * 1.7, t * 5, s) + .05 * wob(math.cos(a) * 3.4, math.sin(a) * 3.4, t * 9, s + 3) + .022 * math.sin(t * 31 + 2 * math.sin(a * 2 + s))
+        for c, w, d, tw in CL: g -= d * math.exp(-(ang(a, c + tw * t) / w) ** 2)
+        for c, u, w, h in CV: g -= .05 * math.exp(-(ang(a, c) / w) ** 2 - ((t - u) / h) ** 2)
+        return p * (1 + g)
+    def pt(a, t):
+        r = rad(a, t); z = z0 + (H - z0) * t; ca, sa = math.cos(a), math.sin(a); k = (abs(ca) ** 2.6 + abs(sa) ** 2.6) ** (-1 / 2.6); return (x0 + ca * rx * r * k + lean[0] * t * t * H, y0 + sa * ry * r * k + lean[1] * t * t * H, z)
+    c0, cd, cl, cr, co, cs, ch, cg = map(hx, (PV, PV_D, PV_L, PV_R, PV_O, STREAK, HOLE, '#757b45'))
+    def colour(a, t):
+        x, y = math.cos(a), math.sin(a); v = wob(x * 2.2, y * 2.2, t * 6, s + 1); c = blend(c0, cl if v > 0 else cd, abs(v) * 1.1); c = blend(c, cr, .55 * max(0, wob(x * 1.3, y * 1.3, t * 3, s + 6) + .25))
+        c = blend(c, cl if math.sin(t * 95 + 3 * math.sin(a + s)) > 0 else cd, .16 + .1 * wob(x * 4, y * 4, t * 20, s))                                       # the pebble beds
+        c = blend(c, co, .8 * max(0, wob(x * 2.7, y * 2.7, t * 8, s + 8) - .28))
+        k = 0
+        for b, w, L, q in ST:
+            d = ang(a, b + .05 * math.sin(t * 14 + b * 9)); top = 1.02 - t; k = max(k, q * math.exp(-(d / w) ** 2) * max(0, min(1, (L - top) / (L * .45))) * (1 if t < .97 or flat else .5))
+        c = blend(c, cs, .84 * k)
+        for b, w, d_, tw in CL: c = blend(c, cs, .55 * math.exp(-(ang(a, b + tw * t) / (w * .7)) ** 2))
+        for b, u, w, h in CV: c = blend(c, ch, 1.15 * math.exp(-(ang(a, b) / (w * .8)) ** 2 - ((t - u) / h) ** 2))
+        if t < .3: c = blend(c, cd, (1 - t / .3) * .25)
+        top = max(0, (t - .965) / .035) if not flat else 0
+        return blend(c, cg, green * max(top * .95, .75 * max(0, wob(x * 3, y * 3, t * 11, s + 11) - .42)))
+    T = [j / m for j in range(m)] if flat else [(j / m) * .94 for j in range(m)] + [.972]; T += [] if not flat else [.985]; V, F, C = [], [], []
+    for t in T:
+        for i in range(n): a = i / n * math.tau; V.append(pt(a, t)); C.append(colour(a, t))
+    for j in range(len(T) - 1):
+        for i in range(n):
+            a, b, c, d = j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i; F += [(a, b, c), (a, c, d)] if (i + j) % 2 else [(a, b, d), (b, c, d)]
+    k = len(V); L = V[-n:]; V.append((sum(q[0] for q in L) / n, sum(q[1] for q in L) / n, H - (.3 if flat else 0))); C.append(blend(cg, c0, .35)); F += [(k - n + i, k - n + (i + 1) % n, k) for i in range(n)]; M.rock.append((V, F, C))
+    for q in range((bushes, bushes // 2, 0)[lod]):                                                                           # scrub: on the crown, and on the shoulder's ledges
+        a = R.uniform(0, math.tau); t = R.uniform(.955, .99) if q % 3 else R.uniform(.8, .93); x, y, z = pt(a, t); u = R.uniform(.75, 1.25) * min(1.3, .3 + max(rx, ry) * .03); x, y = (x - x0) * .95 + x0, (y - y0) * .95 + y0
+        flat or dome(M, x, y, z - .9 * u, [(1.5 * u, 0), (2.3 * u, 1.2 * u), (1.5 * u, 2.6 * u), (0, 3.4 * u)], R.choice(SCRUB), (7, 5, 5)[lod])
+
+
+def on_rock(name, lod): return Rocks(f'{name}-{lod}')
+def rocka(lod):
+    """The broad dome, like the rock of the Holy Spirit over Kastraki."""
+    M = on_rock('rocka', lod); stone(M, 96, 34, 27, 5, lod, sq=2.2, streaks=34, caves=7, bushes=12); stone(M, 46, 17, 15, 6, lod, x0=-31, y0=9, fine=.6, streaks=10, caves=2, bushes=5); return M
+def rockb(lod):
+    """A tall tower, drawn in at the middle and heavy at the head."""
+    M = on_rock('rockb', lod); stone(M, 112, 21, 18, 12, lod, head=.16, sq=2.8, streaks=30, caves=5, lean=(.03, 0)); return M
+def rockc(lod):
+    """Two towers and a low one, with dark clefts between."""
+    M = on_rock('rockc', lod); stone(M, 98, 21, 18, 23, lod, sq=2.6, streaks=26); stone(M, 78, 17, 16, 24, lod, x0=31, y0=5, fine=.8, streaks=18, head=.1, lean=(.05, 0)); stone(M, 40, 14, 13, 25, lod, x0=-25, y0=8, fine=.6, streaks=9, caves=1, bushes=4); return M
+def rockd(lod):
+    """The spindle (Adrachti): a slim finger that stands alone."""
+    M = on_rock('rockd', lod); stone(M, 74, 10.5, 9.5, 31, lod, head=.24, sq=3., foot=1.9, streaks=14, caves=2, fine=.75, bushes=4, lean=(-.05, .02)); stone(M, 22, 9, 8, 32, lod, x0=12, y0=4, fine=.5, streaks=5, caves=0, bushes=3); return M
+def rocke(lod):
+    """A long wall of four joined heads."""
+    M = on_rock('rocke', lod)
+    for k, (x, y, h, a, b) in enumerate(((-46, 2, 62, 23, 19), (-14, -3, 92, 25, 21), (20, 2, 78, 22, 19), (49, 0, 50, 20, 16))): stone(M, h, a, b, 41 + k, lod, x0=x, y0=y, fine=.74, sq=(2.2, 2.6, 2.4, 2.1)[k], streaks=20, caves=3, bushes=6)
+    return M
+def whale(M, x, y, rx, ry, h, seed, lod, rot=0., fine=.55, **o):
+    """A rounded back of the same rock breaking out of the ground, streaked and half buried."""
+    Q = Rocks('w'); stone(Q, h, rx, ry, seed, lod, z0=-h * .8, foot=1.1, sq=2., fine=fine, streaks=9, caves=1, clefts=2, bushes=o.pop('bushes', 2), **o); c, s = math.cos(rot), math.sin(rot); f = lambda p: (x + p[0] * c - p[1] * s, y + p[0] * s + p[1] * c, p[2])
+    M.rock += [([f(p) for p in V], F, C) for V, F, C in Q.rock]; [M.face([f(Q.v[i]) for i in q], k) for q, k in zip(Q.f, Q.c)]
+def rockf(lod):
+    """Beside the road: two whalebacks and the boulders that fell from above, scrub between (20 m along it)."""
+    M = on_rock('rockf', lod); whale(M, -3.5, -2, 8.5, 5, 6.2, 51, lod, .1, .6); whale(M, 6.5, -1, 5.5, 4, 3.8, 52, lod, -.3, .45); whale(M, 1.6, 4, 1.7, 1.3, 1.3, 53, min(2, lod + 1), .5, .6, bushes=0); whale(M, -7.5, 4.2, 1.2, 1, .9, 54, min(2, lod + 1), 1, .6, bushes=0); R = random.Random(4)
+    tufts(M, [(a, b, 0, c) for a, b, c in ((-10.5, 2, 1.6), (2.4, 2.6, 1.3), (10.5, 2.6, 1.7), (-1.5, 3.8, .9), (9, -3, 2.1))][:(5, 3, 1)[lod]], R, lod, SCRUB); return M
+def rockg(lod):
+    """The foot of a pillar at the road: a smooth streaked face 15 m high and 26 m long."""
+    M = on_rock('rockg', lod); whale(M, 0, -5, 14, 8, 15, 61, lod, .05, .75, bushes=5); whale(M, 12, -2, 6, 5, 6.5, 62, lod, .3, .45); whale(M, -12.5, .5, 3.6, 3, 2.8, 63, lod, .2, .4, bushes=1); R = random.Random(5)
+    tufts(M, [(a, b, 0, c) for a, b, c in ((-8.5, 4, 1.7), (3, 4.2, 1.3), (17, 2.5, 1.9), (-16, 1, 1.4))][:(4, 3, 1)[lod]], R, lod, SCRUB); return M
+
+
+def rung(M, a, b, w, lod, col='#8a6a44'):
+    """A ladder from a to b."""
+    ax = (b[0] - a[0], b[1] - a[1], b[2] - a[2]); L = math.sqrt(sum(q * q for q in ax)); [bar(M, (a[0] + e, a[1], a[2]), (b[0] + e, b[1], b[2]), .07, col, 4) for e in (-w, w)]; k = int(L / (.7, 1.6, 9)[lod])
+    for i in range(1, k): t = i / k; bar(M, (a[0] - w + ax[0] * t, a[1] + ax[1] * t, a[2] + ax[2] * t), (a[0] + w + ax[0] * t, a[1] + ax[1] * t, a[2] + ax[2] * t), .05, col, 3)
+def mandilas(lod):
+    """Saint George of the kerchiefs: a round-headed hollow high in the face, hung from side to side with coloured cloths, the hermits' ladders and timber floors below it, smaller caves walled up with stone."""
+    M = on_rock('mandilas', lod); stone(M, 64, 34, 20, 71, lod, y0=-20, foot=1.0, sq=2.3, streaks=30, caves=0, clefts=2, fine=1.1, bushes=10); R = random.Random(7); Y = .7; D = '#241f1c'
+    def cave(x, z, w, h, Yc=Y): arch(M, x, Yc, z, w, h, D, lod, d=.5, frame=None); arch(M, x, Yc + .05, z + .2, w * .8, h * .84, '#14110f', lod, d=.5); bx(M, x - w / 2 - .3, x + w / 2 + .3, Yc - 3, Yc + 1.5, z - .5, z, PV_D)
+    cave(0, 25, 15, 11); CL = ('#c8402f', '#e8b23a', '#2f66b0', '#f2ede0', '#3f8a5a', '#d86a9a', '#e07a2c', '#7a4f9a')
+    for r in range(3):
+        z = 34.2 - r * 2.5; w = (4.6, 6.4, 7.0)[r]; bar(M, (-w, Y + .9, z), (w, Y + .9, z), .05, '#d8cba8', 3); k = (13, 8, 4)[lod] + r
+        for i in range(k): x = -w + 2 * w * (i + .5) / k; u = w / k * .86; d = R.uniform(1.2, 2.1); q = [(x - u, Y + .95, z), (x + u, Y + .95, z), (x + u * .8, Y + 1.15, z - d), (x - u * .7, Y + 1.1, z - d * R.uniform(.8, 1))]; c = R.choice(CL); M.face(q[::-1], c); M.face(q, c)
+    for x, z, w, h in ((-13, 14, 5, 4), (12.5, 11, 6, 4.6), (-18.5, 27, 3.6, 3.2), (17.5, 23, 4, 3.6)): cave(x, z, w, h, Y - abs(x) * .1); bx(M, x - w / 2, x + w / 2, Y - abs(x) * .1 - 1, Y - abs(x) * .1 + .8, z, z + h * .42, PET_L); lod < 2 and [bar(M, (x + e, Y - abs(x) * .1 + .9, z - 1.6), (x + e, Y - abs(x) * .1 + 1.6, z - .3), .12, XY_D, 4) for e in (-w * .35, w * .35)]
+    for a, b in (((-11, 4.2, 0), (-12.4, 1.2, 14)), ((-10.6, 1.4, 14.4), (-5, 2.2, 25)), ((11, 4.6, 0), (12, 1.6, 11)), ((14.4, 1.2, 11.4), (17, .8, 23))): rung(M, a, b, .45, lod)
+    return M
+
+
+def steps(M, pts, w, lod, col='#c9bda2', wall=PET_L):
+    """Broad steps with a low wall on the outer side, along a line of corners that climbs."""
+    for (a, b, c), (d, e, f) in zip(pts, pts[1:]):
+        L = math.hypot(d - a, e - b); ux, uy = (d - a) / L, (e - b) / L; nx, ny = -uy * w / 2, ux * w / 2; k = max(2, int(L / (.8, 1.8, 5)[lod]))
+        for i in range(k):
+            t0, t1 = i / k, (i + 1) / k; z = c + (f - c) * t1; P = [(a + (d - a) * t + nx * s, b + (e - b) * t + ny * s) for t, s in ((t0, 1), (t0, -1), (t1, -1), (t1, 1))]; M.face([(x, y, z) for x, y in P], col); zl = z - (f - c) / k
+            M.face([(*P[0], zl), (*P[1], zl), (*P[1], z), (*P[0], z)][:: 1 if f > c else -1], '#a89c84')
+        for s in (-1, 1):
+            p, q = (a + nx * s, b + ny * s), (d + nx * s, e + ny * s); o = .28 * s; O = lambda r: (r[0] - uy * o, r[1] + ux * o); z0, z1 = c + .9, f + 1.05; A, B, Cc, Dd = p, q, O(q), O(p); lo = lambda z: z - 3.2
+            for u, v in ((A, B), (Cc, Dd)): g = [(*u, lo(z0 if u in (A, Dd) else z1)), (*v, lo(z1 if v in (B, Cc) else z0)), (*v, z1 if v in (B, Cc) else z0), (*u, z0 if u in (A, Dd) else z1)]; M.face(g if s < 0 else g[::-1], wall)
+            g = [(*A, z0), (*B, z1), (*Cc, z1), (*Dd, z0)]; M.face(g if s > 0 else g[::-1], '#d8ccb2')
+def skalia(lod):
+    """The way up to a monastery: a gate with a tiled hood, steps that turn up the streaked rock, a shrine on the landing, cypresses."""
+    M = on_rock('skalia', lod); whale(M, 2, -9, 15, 7.5, 16, 81, lod, 0, .75, bushes=6); whale(M, -14, -5, 6, 5, 7, 82, lod, .3, .45); steps(M, [(-9, 3.4, 0), (-1, 2.4, 3.6), (8, 1.4, 7.2)], 2.2, lod); steps(M, [(9, -1.2, 7.4), (2, -2.2, 11), (-4, -3.6, 14)], 2.0, lod); bx(M, 7.4, 11, -2.4, 2.6, 3, 7.4, PET_L)
+    bx(M, -12.2, -11.1, 2.2, 5, -1, 3.6, PET_L); bx(M, -8.9 + .2, -7.8, 2.2, 5, -1, 3.6, PET_L); gable(M, -12.6, -7.4, 2, 5.2, 3.6, 1.3, .4, KER, PET_L, 'y'); arch(M, -9.95, 5.0, 0, 2.2, 3.2, '#4a3524', lod)
+    for x, y, h in ((-14.5, 4, 9), (13, 3, 11), (15, 1.6, 8)): cyl(M, x, y, -.6, h * .45, .2, '#3f5634', (7, 5, 4)[lod], 1.15); cyl(M, x, y, h * .45, h, 1.15, '#3c5236', (7, 5, 4)[lod], .08)
+    bx(M, 8.4, 9.6, -1.9, -.9, 7.4, 8.9, ASP); gable(M, 8.4, 9.6, -1.9, -.9, 8.9, .5, .15, KER, ASP, 'x'); return M
+
+
+# ---- the monasteries again, on rocks of this kind
+def tower(M, x, y, z, w, h, lod):
+    """The winch tower: a hood over the drop, the rope and its net."""
+    bx(M, x - w, x + w, y - w, y + w, z - 9, z + h, PET_L); hip(M, x - w, x + w, y - w, y + w, z + h, w * .7, .5, KER); bx(M, x - w * .8, x + w * .8, y + w, y + w + 2.4, z + h - 3.4, z + h - 3.1, XY_D); bx(M, x - w * .8, x + w * .8, y + w, y + w + 2.2, z + h - .9, z + h - .7, KER)
+    for s in (-1, 1): bar(M, (x + s * w * .7, y + w + 2.1, z + h - 3.1), (x + s * w * .7, y + w + 2.1, z + h - .8), .12, XY_D, 4); bar(M, (x + s * w * .7, y + w, z + h - 6), (x + s * w * .7, y + w + 2.2, z + h - 3.4), .14, XY_D, 4)
+    bar(M, (x, y + w + 1.6, z + h - 1), (x, y + w + 1.6, z - 26), .07, '#8a7a56', 3); dome(M, x, y + w + 1.6, z - 28.4, [(.1, 0), (1.1, .8), (1.1, 1.6), (.2, 2.8)], '#a08a5c', (7, 5, 4)[lod])
+def cypress(M, P, lod, z): [cyl(M, x, y, z - .5, z + h * .4, .25, '#3f5634', (7, 5, 4)[lod], 1.3) or cyl(M, x, y, z + h * .4, z + h, 1.3, '#3c5236', (7, 5, 4)[lod], .08) for x, y, h in P]
+def brow(M, rx, ry, z, lod, h=1.3, n=26):
+    """A low wall round the edge of the flat top."""
+    n = (n, 14, 8)[lod]
+    for i in range(n): a, b = i / n * math.tau, (i + 1) / n * math.tau; p = lambda t, r: ((lambda k: (math.cos(t) * rx * r * k, math.sin(t) * ry * r * k))((abs(math.cos(t)) ** 2.6 + abs(math.sin(t)) ** 2.6) ** (-1 / 2.6))); A, B, C, D = p(a, 1), p(b, 1), p(b, .97), p(a, .97); M.face([(*A, z - 5), (*B, z - 5), (*B, z + h), (*A, z + h)], PET_L); M.face([(*A, z + h), (*B, z + h), (*C, z + h), (*D, z + h)], MAR_S)
+def megalo(lod):
+    """The Great Meteoron: the broadest rock, the great church among ranges of cells, galleries over the drop."""
+    M = on_rock('megalo', lod); z = 110; stone(M, z, 50, 34, 131, lod, flat=.86, streaks=48, caves=7, fine=1.15); brow(M, 42, 28, z, lod); katholikon(M, 4, -2, z, 1.5, lod); block(M, -38, -18, -16, -3, z, 12, lod, 3, gallery=True, seed=1); block(M, -34, -10, 12, 25, z, 10, lod, 2, '#d8caac', gallery=True, seed=2)
+    block(M, 18, 40, 8, 21, z, 11, lod, 3, '#e0d2b4', gallery=True, seed=3); block(M, 12, 34, -25, -14, z, 9, lod, 2, seed=4); tower(M, 3, 24, z, 2.8, 13, lod); mflag(M, 40, 4, z + 3); cypress(M, ((-8, -14, 12), (-5, -17, 10), (12, 13, 11), (-12, 5, 12)), lod, z); return M
+def varlaam(lod):
+    M = on_rock('varlaam', lod); z = 125; stone(M, z, 34, 25, 147, lod, flat=.86, streaks=40, caves=6); brow(M, 29, 21, z, lod); katholikon(M, 0, -4, z, 1.25, lod); block(M, -28, -11, -15, -2, z, 11, lod, 3, gallery=True, seed=5); block(M, -22, 5, 9, 19, z, 10, lod, 2, '#e0d2b4', gallery=True, seed=6)
+    block(M, 12, 27, -3, 10, z, 13, lod, 3, '#d8caac', gallery=True, seed=7); tower(M, 14, 17, z, 2.6, 13, lod); mflag(M, -26, 6, z + 2); cypress(M, ((12, -14, 10), (-8, 5, 9)), lod, z); return M
+def rousanou(lod):
+    """Roussanou: it covers the whole top of its thin pillar, the walls running on from the rock; a footbridge to the next one and steps down."""
+    M = on_rock('rousanou', lod); z = 58; stone(M, z, 15, 12, 153, lod, flat=.9, streaks=26, caves=3, fine=.9, foot=1.5); block(M, -13.4, 13.4, -10, 9, z, 15, lod, 4, '#e0d2b4', gallery=True, seed=8); block(M, -6, 9, 8, 11.6, z - 3, 9.5, lod, 2, '#d8caac', gallery=True, seed=18)
+    cyl(M, -3, -1, z + 17, z + 22.5, 2.8, PET_L, seg(lod, 12, 8, 6)); cyl(M, -3, -1, z + 22.5, z + 25, 3.3, KER, seg(lod, 12, 8, 6), .05); mflag(M, 10, 2, z + 17); stone(M, z - 3, 8.5, 8, 154, lod, x0=33, y0=-2, flat=.75, streaks=12, caves=1, fine=.6, foot=1.6)
+    bx(M, 13, 27, -2.8, -1.2, z - 2.3, z - 1.7, XY_D); [bx(M, 13, 27, y, y + .1, z - .9, z - .75, XY) for y in (-2.8, -1.3)]; [bx(M, x - .06, x + .06, y, y + .1, z - 1.7, z - .8, XY) for x in range(13, 28, (2, 4, 14)[lod]) for y in (-2.8, -1.3)]; [bar(M, (a, -2, z - 7), (b, -2, z - 2.3), .2, XY_D, 4) for a, b in ((13.6, 18), (26.4, 22))]
+    block(M, 29.5, 36.5, -5, 1.5, z - 3, 5, lod, 1, seed=19); return M
+def triada(lod):
+    """Holy Trinity: a slim pillar standing alone, a hundred and forty metres of it."""
+    M = on_rock('triada', lod); z = 140; stone(M, z, 24, 19, 161, lod, flat=.86, head=.08, streaks=32, caves=5); brow(M, 20.5, 16, z, lod); katholikon(M, 3, -3, z, 1.0, lod, False); block(M, -19, -6, -10, 3, z, 10, lod, 2, gallery=True, seed=9); block(M, -10, 14, 8, 16, z, 8.5, lod, 2, '#e0d2b4', gallery=True, seed=10)
+    cyl(M, 14, -7, z, z + 9, 2.6, PET_L, seg(lod, 12, 8, 6)); cyl(M, 14, -7, z + 9, z + 11.5, 3.1, KER, seg(lod, 12, 8, 6), .05); mflag(M, -15, 8, z + 1); cypress(M, ((-2, -13, 10), (18, 3, 10)), lod, z); return M
+def nikolaos(lod):
+    """Saint Nicholas Anapafsas: the rock is so small that it grew upward, floor on floor."""
+    M = on_rock('nikolaos', lod); z = 52; stone(M, z, 14, 12, 171, lod, flat=.88, streaks=24, caves=3, fine=.9, foot=1.5); block(M, -11.5, 11.5, -8.5, 7.5, z, 18, lod, 4, '#d8caac', gallery=True, seed=11); block(M, -6, 10, 7, 11.5, z - 5, 10.5, lod, 2, '#e0d2b4', gallery=True, seed=12); block(M, -10.5, -3, -5, 5, z + 18, 4, lod, 1, '#e0d2b4', seed=20)
+    cyl(M, 3, 0, z + 20, z + 24, 2.2, PET_L, seg(lod, 10, 8, 6)); cyl(M, 3, 0, z + 24, z + 26, 2.7, KER, seg(lod, 10, 8, 6), .05); mflag(M, 9, 3, z + 19); return M
+def stefanos(lod):
+    M = on_rock('stefanos', lod); z = 120; stone(M, z, 44, 25, 183, lod, flat=.86, streaks=44, caves=6, fine=1.1); brow(M, 38, 21, z, lod); katholikon(M, 8, -3, z, 1.3, lod); block(M, -35, -13, -10, 4, z, 12, lod, 3, '#e0d2b4', gallery=True, seed=13); block(M, -20, 14, 11, 20, z, 10, lod, 2, gallery=True, seed=14); block(M, 22, 37, -10, 7, z, 11, lod, 3, '#d8caac', gallery=True, seed=15); mflag(M, 33, 12, z); cypress(M, ((18, 14, 11), (-5, -16, 11)), lod, z); return M
+
+
+# ---- by the road: the towns' houses, the stalls, the orchards
+def striped(M, x0, x1, Y, z, out, drop, lod, a, b='#f2ecdc', legs=False):
+    n = max(2, int((x1 - x0) / (.55, 1.2, 4)[lod])); n += 1 - n % 2
+    for k in range(n): u, v = x0 + (x1 - x0) * k / n, x0 + (x1 - x0) * (k + 1) / n; q = [(u, Y, z), (v, Y, z), (v, Y + out, z - drop), (u, Y + out, z - drop)]; M.face(q[::-1], a if k % 2 == 0 else b); M.face(q, '#c9bfa8'); (M.face([(v, Y + out, z - drop), (u, Y + out, z - drop), (u, Y + out, z - drop - .28), (v, Y + out, z - drop - .28)][::-1], a if k % 2 == 0 else b) if lod < 2 else None)
+    if legs: [bar(M, (x, Y + out - .1, 0), (x, Y + out - .1, z - drop), .05, '#e6e0d0', 4) for x in (x0 + .15, x1 - .15)]
+def rail(M, x0, x1, Y, z, deep, lod, col='#3a4248'):
+    """An iron balcony with geraniums."""
+    bx(M, x0, x1, Y, Y + deep, z - .16, z, MAR_S); bx(M, x0, x1, Y + deep - .06, Y + deep, z + .95, z + 1.02, col); [bx(M, *sorted((e, e + s * .05)), Y, Y + deep, z + .95, z + 1.02, col) for e, s in ((x0, 1), (x1, -1))]
+    for k in range(int((x1 - x0) / (.34, 1.6, 99)[lod])): x = x0 + .05 + k * (.34, 1.6)[lod]; bx(M, x - .015, x + .015, Y + deep - .05, Y + deep - .02, z, z + .95, col, skip=('b', 't'))
+    if lod < 2: R = random.Random(int(x0 * 7 + z)); [(bx(M, x - .45, x + .45, Y + deep, Y + deep + .22, z + .55, z + .78, '#a5522f'), dome(M, x, Y + deep + .11, z + .74, [(.42, 0), (.46, .2), (0, .46)], R.choice(('#d2483a', '#e0588a', '#6d8a3c')), 6)) for x in (x0 + .8, (x0 + x1) / 2, x1 - .8)]
+def goods(M, x, y, lod, R):
+    """A souvenir table: icons in gold, woven rugs, jars, postcards."""
+    bx(M, x - 1.1, x + 1.1, y - .45, y + .45, 0, .8, '#8a3a2c'); bx(M, x - 1.15, x + 1.15, y - .5, y + .5, .8, .86, '#d9b878')
+    for k in range((7, 4, 0)[lod]): u = x - .95 + 1.9 * k / ((7, 4, 1)[lod] - 1); w = R.uniform(.1, .14); bx(M, u - w, u + w, y - .2, y - .12, .9, 1.32, '#d9a93a'); bx(M, u - w * .7, u + w * .7, y - .12, y - .1, .98, 1.24, R.choice(('#8a2f2a', '#2f4a7a', '#4a2f22')))
+def shopfront(M, x0, x1, Y, lod, seed, aw, h=3.1):
+    R = random.Random(seed); c = (x0 + x1) / 2; bx(M, x0 + .25, x1 - .25, Y, Y + .05, 0, h - .35, '#4a3524'); bx(M, x0 + .4, c - .5, Y + .05, Y + .08, .7, h - .55, '#8a7556'); bx(M, c + .5, x1 - .4, Y + .05, Y + .08, .7, h - .55, '#8a7556'); bx(M, c - .42, c + .42, Y + .05, Y + .08, .05, h - .55, '#3b4753'); glow(x0 + .5, x1 - .5, Y + .08, Y + .1, h - .75, h - .6, FOS); striped(M, x0 + .1, x1 - .1, Y + .05, h, 1.7, .55, lod, aw)
+    if lod < 2: goods(M, x0 + 1.5, Y + 1.15, lod, R); [bx(M, x1 - 1.5 + .5 * k, x1 - 1.1 + .5 * k, Y + .1, Y + .16, .9, 2.4, R.choice(('#b5483a', '#2f66b0', '#e0b23a', '#3f7a5a'))) for k in range(2)]
+def magazia(lod):
+    """Three souvenir shops in a row under one tiled roof: awnings, tables of icons, rugs on the wall; rooms above with iron balconies and a timber bay."""
+    M = K.Mesh(f'magazia-{lod}'); R = random.Random(2)
+    for i, (x0, x1, h, w) in enumerate(((-11, -4, 6.6, '#f2d9a8'), (-4, 4, 7.4, '#f4ecd8'), (4, 11, 6.4, '#e6b792'))):
+        bx(M, x0, x1, -9, 0, -2, h, w, skip=('b',)); bx(M, x0, x1, 0, .08, 3.15, 3.35, MAR_S); shopfront(M, x0, (x0 + x1) / 2, 0, lod, i, ('#a5392c', '#2f5a86', '#2f6a4a')[i]); shopfront(M, (x0 + x1) / 2, x1, 0, lod, i + 5, ('#a5392c', '#2f5a86', '#2f6a4a')[i]); c = (x0 + x1) / 2
+        if i == 1: bx(M, c - 1.9, c + 1.9, 0, 1.1, 3.6, 6.9, TIM_L); bx(M, c - 2, c + 2, 0, 1.2, 3.5, 3.65, TIM_D); [shut(M, c + u, 1.1, 4.4, .85, 1.5, 2) for u in (-1.2, 0, 1.2)]; [shut(M, c + u, 0, 4.2, .9, 1.6, lod, '#3f6f5a', ASP) for u in (-3, 3)]
+        else: rail(M, x0 + .5, x1 - .5, 0, 3.7, 1.1, lod); [shut(M, c + u, 0, 3.75, 1.05, 2.1, lod, ('#8a5a38', '', '#3f6f8a')[i], ASP) for u in (-1.8, 1.8)]
+        hip(M, x0, x1, -9, 0, h, 1.9, .6, (KER, KER_D, KER)[i])
+    return M
+def xenodochio(lod):
+    """A four-storey hotel of the town: cream and ochre, balconies the whole width, a cafe under a long awning, a pergola and tiles on top."""
+    M = K.Mesh(f'xenodochio-{lod}'); bx(M, -10, 10, -12, 0, -2, 13.4, '#f4e8cc', skip=('b',)); bx(M, -3.2, 3.2, 0, .35, 3.6, 13.4, '#dd9c62'); bx(M, -10.1, 10.1, -12.1, .12, 3.3, 3.6, MAR_S); bx(M, -10, 10, 0, .06, 0, .7, PET)
+    for f in range(3):
+        z = 3.9 + 3.2 * f; rail(M, -9.7, -3.4, 0, z, 1.35, lod); rail(M, 3.4, 9.7, 0, z, 1.35, lod); [shut(M, x, 0, z + .03, 1.15, 2.15, lod, '#5c7f6a', ASP) for x in (-8, -5.1, 5.1, 8)]; [shut(M, x, .35, z + .5, .95, 1.5, 2, frame=ASP) for x in (-1.6, 1.6)]
+        for s in (-1, 1): [bx(M, *sorted((s * 10, s * 10.06)), y - .55, y + .55, z + .6, z + 2, '#3b4753') for y in (-3, -6, -9)]
+    for k in range(5): x = -8 + 4 * k; arch(M, x, 0, 0, 2.6, 2.9, '#8a7556' if k != 2 else '#4a3524', lod, frame=MAR_S); glow(x - 1, x + 1, .07, .09, 2.0, 2.15, FOS)
+    striped(M, -9.8, -2.2, .1, 3.2, 3, .6, lod, '#2f6a4a', legs=True); striped(M, 2.2, 9.8, .1, 3.2, 3, .6, lod, '#2f6a4a', legs=True); lod < 2 and [chairset(M, x, 2.1, lod, '#7a5636', '#f4f1e6') for x in (-8, -5, 4.6, 7.8)]
+    bx(M, -10.5, 10.5, -12.5, 1.5, 13.4, 13.65, MAR_S); hip(M, -10, 10, -12, 1, 13.65, 2.5, .6, KER); return M
+def spititown(lod):
+    """A town house of Kalambaka: ochre render, a stone foot, a shop on the corner, an outside balcony and a vine."""
+    M = K.Mesh(f'spititown-{lod}'); bx(M, -5.5, 5.5, -9, 0, -2, 9.9, '#e8b27a', skip=('b',)); bx(M, -5.6, 5.6, -9.1, .07, -1, .9, PET); [bx(M, *sorted((s * 5.5, s * 5.1)), 0, .07, .9, 9.9, '#f4ecd8') for s in (-1, 1)]; bx(M, -5.6, 5.6, -9.1, .12, 3.3, 3.55, '#f4ecd8'); bx(M, -5.6, 5.6, -9.1, .12, 6.6, 6.8, '#f4ecd8')
+    shopfront(M, -5.2, .6, 0, lod, 9, '#c9902c'); arch(M, 3, 0, 0, 1.5, 2.5, '#3f6f8a', lod, frame='#f4ecd8'); rail(M, -4.8, 4.8, 0, 3.75, 1.15, lod); rail(M, -1.6, 1.6, 0, 6.95, 1.0, lod)
+    for z in (3.8, 7): [shut(M, x, 0, z, 1, 2, lod, '#3f6f8a', '#f4ecd8') for x in (-3.4, 0, 3.4)]
+    for s in (-1, 1): [bx(M, *sorted((s * 5.5, s * 5.56)), y - .5, y + .5, z, z + 1.5, '#3b4753') for y in (-2.6, -6.2) for z in (4.3, 7.4)]
+    bx(M, -6.1, 6.1, -9.6, .6, 9.9, 10.1, '#f4ecd8'); hip(M, -5.5, 5.5, -9, 0, 10.1, 2.2, .6, KER_D); chimney(M, 2.6, -5.5, 11); return M
+def plateia(lod):
+    """The square's middle: the clock tower, a round fountain, benches under two clipped planes."""
+    M = K.Mesh(f'plateia-{lod}'); n = seg(lod, 18, 12, 8); bx(M, -2, 2, -5.5, -1.5, -.5, 1, PET); bx(M, -1.6, 1.6, -5.1, -1.9, 1, 12, '#e6d6b4'); [bx(M, -1.75, 1.75, -5.25, -1.75, z, z + .3, MAR_S) for z in (3.8, 8.2, 11.8)]; arch(M, 0, -1.9, 1, 1.5, 2.3, '#4a3524', lod, frame=MAR_S); cyl_y(M, 0, -1.85, 10, 1.1, .12, '#f7f4ec', n)
+    bar(M, (0, -1.72, 10), (0, -1.72, 10.8), .07, '#2a2c30', 4); bar(M, (0, -1.72, 10), (.5, -1.72, 10.2), .08, '#2a2c30', 4); [arch(M, 0, -1.9, z, .8, 1.6, '#3b4753', lod) for z in (5.2,)]
+    for s in (-1, 1): [bx(M, s * 1.4 - .25, s * 1.4 + .25, y - .25, y + .25, 12.1, 14.6, '#e6d6b4') for y in (-4.9, -2.1)]
+    hip(M, -1.7, 1.7, -5.2, -1.8, 14.6, 1.8, .4, KER); dome(M, 0, -3.5, 12.4, [(.6, 0), (.5, .7), (.2, 1.1), (0, 1.2)], '#b98a3a', 8)
+    ring(M, 2.6, 3, -.3, .7, n, MAR, cy=3.2); ring(M, 0, 2.6, .3, .45, n, '#6fa6b4', cy=3.2); cyl(M, 0, 3.2, .4, 1.9, .3, MAR_S, 8); cyl(M, 0, 3.2, 1.7, 1.95, .3, MAR, n, 1.2); cyl(M, 0, 3.2, 1.95, 3, .16, MAR_S, 6); lod < 2 and [bar(M, (math.cos(a) * .2, 3.2 + math.sin(a) * .2, 3), (math.cos(a) * 1.5, 3.2 + math.sin(a) * 1.5, 1.3), .04, '#dcecee', 3) for a in [k * .785 for k in range(8)]]
+    for s in (-1, 1): cyl(M, s * 7, 0, -.5, 3.2, .34, '#a39880', seg(lod, 8, 6, 5), .26); R = random.Random(5 + s); [dome(M, s * 7 + math.cos(a) * r, math.sin(a) * r, 2.7 + q, [(1, 0), (2, .9), (1.8, 2.1), (0, 3)], c, seg(lod, 8, 6, 5)) for a, r, q, c in ((0, 0, .9, '#b59a3c'), (1.2, 1.5, 0, '#8d8f3e'), (3.3, 1.6, .2, '#c7a544'), (5.2, 1.5, .1, '#9b8a38'))]; bx(M, s * 7 - 1.1, s * 7 + 1.1, 2.4, 2.9, .4, .5, XY); bx(M, s * 7 - 1.1, s * 7 + 1.1, 2.35, 2.43, .5, 1, XY); [bx(M, s * 7 + u - .06, s * 7 + u + .06, 2.4, 2.9, 0, .4, IRON) for u in (-.9, .9)]
+    return M
+def pagkoi(lod):
+    """Three souvenir stalls at a car park: striped canopies, tables of icons, rugs and kerchiefs on a line, honey jars."""
+    M = K.Mesh(f'pagkoi-{lod}'); R = random.Random(6)
+    for i, (x, c) in enumerate(((-4.4, '#a5392c'), (0, '#2f66b0'), (4.4, '#c9902c'))):
+        [bar(M, (x + u, v, 0), (x + u, v, 2.35), .05, '#e6e0d0', 4) for u in (-1.9, 1.9) for v in (-1.4, 1.1)]; striped(M, x - 2, x + 2, -1.6, 2.9, 1.5, -.0, lod, c); striped(M, x - 2, x + 2, -.1, 2.9, 1.5, .55, lod, c); goods(M, x - .75, .7, lod, R); bx(M, x + .6, x + 1.7, .3, 1.1, 0, .75, XY)
+        for k in range((6, 3, 1)[lod]): u = x - 1.7 + 3.4 * (k + .5) / (6, 3, 1)[lod]; w = 3.4 / (6, 3, 1)[lod] * .44; bx(M, u - w, u + w, -1.46, -1.42, .7 + .3 * (k % 2), 2.2, R.choice(('#b5483a', '#2f66b0', '#e0b23a', '#3f7a5a', '#f2ecdc', '#8a3f6a')))
+        for k in range((4, 2, 0)[lod]): cyl(M, x + .75 + .25 * k, .8, .75, 1.0, .09, '#d08a2c', 6)
+    return M
+def poulman(lod):
+    """The tour coach."""
+    M = NP.basu(lod, '#f1f1ec', '#3f86b8'); M.name = f'poulman-{lod}'; return M
+def damaskinies(lod):
+    """A plum orchard in October, 26 m by 20: rows of small round trees gone bronze and gold over tilled rows, crates of the last fruit, a ladder."""
+    M = K.Mesh(f'damaskinies-{lod}'); R = random.Random(19); C = ('#b98b34', '#a5652f', '#8e8a3c', '#c9a23e', '#7f5a36')
+    for i in range(5):
+        y = -8 + 4 * i; N = (10, 5, 1)[lod]
+        for k in range(N):
+            a, b = -13 + 26 * k / N, -13 + 26 * (k + 1) / N; j = lambda u: .12 * math.sin(u * 1.7 + i); q = [(a, y - 1.3 + j(a), -.15), (b, y - 1.3 + j(b), -.15), (b, y + j(b), .2), (a, y + j(a), .2)]; M.face(q, ('#8f7450', '#846a48', '#9a7f58')[(k + i) % 3]); M.face([(a, y + j(a), .2), (b, y + j(b), .2), (b, y + 1.3 + j(b), -.15), (a, y + 1.3 + j(a), -.15)], ('#7d6443', '#8a6f4b')[(k * 3 + i) % 2])
+        for k in range(6):
+            x, v, s = -10.8 + 4.3 * k + R.uniform(-.4, .4), y + R.uniform(-.3, .3), R.uniform(.85, 1.15); c = R.randrange(5); cyl(M, x, v, -.2, 1.3 * s, .13 * s, '#5f4c3c', (6, 4, 4)[lod], .1 * s)
+            for q, (dx, dy, dz, r) in enumerate(((0, 0, .3, 1.25), (.6, .3, 0, .85), (-.6, -.2, .1, .85))[:(3, 2, 1)[lod]]): dome(M, x + dx * s, v + dy * s, (1.0 + dz) * s, [(.5 * r * s, 0), (r * s, .55 * s), (.9 * r * s, 1.2 * s), (0, 1.75 * s)], C[(c + q) % 5], (7, 5, 4)[lod])
+    for x, y in ((-12, 9.4), (-11.2, 9.5), (6, 9.4)): bx(M, x - .3, x + .3, y - .22, y + .22, .05, .4, '#c9a878'); bx(M, x - .26, x + .26, y - .18, y + .18, .4, .46, '#5a3560')
+    lod < 2 and rung(M, (3.2, 2.2, 0), (2.4, .6, 2.8), .25, lod); return M
+
+
 ALL = [naos, proskynitari, taverna, simaia, pithoi, amaxi, amaxib, agrotiko, elies]
 KITS = {'thira': [f for f in ALL if f not in (naos, elies)] + [ekklisia, ekklisiab, kampana, mylos, geitonia, geitoniab, kaldera, oia, toichos, ampeli, pezoula, kanava, kantina, limani, gourounes, plio, kaiki, gaidouri, bougainvillea],
-        'meteora': ALL + [vrachos, vrachosb, vrachosc, megalo, varlaam, rousanou, triada, nikolaos, stefanos, petra, dichty, xoklisi],
+        'meteora': ALL + [rocka, rockb, rockc, rockd, rocke, rockf, rockg, mandilas, skalia, megalo, varlaam, rousanou, triada, nikolaos, stefanos, dichty, xoklisi, magazia, xenodochio, spititown, plateia, pagkoi, poulman, damaskinies],
         'olympos': ALL + [katafygio, xoklisi, monidion, pigi, xyla, agriogida, pylon, prionia, archontiko, archontikob, asvesti, asvestib, lithoi, ypostego, rema, xerolithia, sparta, koryfes, mantri, kormoi, moularia],
         'athina': ALL + [periptero, ekklisiab, stadio, akropoli, tymvos, floga, afetiria, lykavittos, megaro, evzonos, taxi, leoforeio, metro, fanari, stili]}
 
@@ -997,17 +1210,31 @@ def rough_rock(trim):
     return f
 
 
+def smooth_rock(trim):
+    """[polish] Meteora's round rocks (three corners of a face with normals of their own) take the render's rain streaks and grain, no joints; the houses as ever."""
+    def f(name, P, N, C, bvh=None):
+        if 'damaskinies' in name: return C, None, bvh
+        C2, TR, b = trim(name, P, N, C, bvh)
+        if TR is None: return C, None, bvh
+        for i in range(0, len(P), 3):
+            if (N[i] - N[i + 1]).length + (N[i] - N[i + 2]).length > 1e-4:
+                for j in range(3): C2[i + j] = C[i + j]; TR[i + j] = (3, 60)
+        return C2, TR, b
+    return f
+
+
 def main():
-    global G
+    global G, FINE
     trim0 = K.trim_pass
     for kit, fns in KITS.items():
         if sys.argv[1:] and kit not in sys.argv[1:]: continue
-        K.trim_pass = whitewashed(trim0) if kit == 'thira' else rough_rock(trim0) if kit == 'olympos' else trim0
+        K.trim_pass = whitewashed(trim0) if kit == 'thira' else rough_rock(trim0) if kit == 'olympos' else smooth_rock(trim0) if kit == 'meteora' else trim0
         assets = {}
         for f in fns:
             lods = []
             for l in range(3):
-                G = K.Mesh('g'); lods.append([f(l).obj()])
+                far = f in (megalo, varlaam, triada, stefanos); FINE = (1.25, 1.7, 1.)[l] if far else 1.; q = (1, 2, 2)[l] if far else l   # (these four stand 250 m off and more)
+                G = K.Mesh('g'); o = f(q).obj(); lods.append(o if isinstance(o, list) else [o])
                 if l == 0: g = G
             assets[f'gr_{f.__name__}'] = tuple(lods)
             if g.f: assets[f'gr_{f.__name__}-glow'] = ([g.obj()],)
