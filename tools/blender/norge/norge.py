@@ -627,10 +627,9 @@ KITS = {'atlanter': [f for f in ALL if f not in (hus, husb, husc, naust, bilb)] 
 WOODEN = ('laan', 'laanb', 'fjos', 'hustadkyrkje', 'sjohus', 'naustrad', 'eldhus', 'haholmen')
 BARE = ('svarock', 'skjerrock', 'skjerrockb', 'kolonne', 'kapitel', 'brenning', 'robat', 'baller', 'traktor', 'skoyte', 'skoyteb', 'svevesti', 'fiskebru', 'fiskebrub', 'steingard', 'gravlund')   # rock, marble, paint, steel: no building texture
 
-# (the Atlantic Road's kinds in two levels, not three: every level of every kind is a draw call wherever on the route one is in view; the small ones go
-#  straight to their coarsest, which stands from 180 m out)
-LEVELS = {k: (0, 2) for k in ('steingard', 'skigard', 'baller', 'traktor', 'robat', 'gravlund', 'kolonne', 'kapitel', 'fiskebru', 'fiskebrub', 'svarock', 'svevesti', 'flagg', 'sau', 'bil', 'bilb', 'bobil')}
-LEVELS.update(postkasse=(0,), benk=(0,), haholmen=(0, 2), eldhus=(0,), vaffel=(0,))
+# (the Atlantic Road's kinds in two levels, not three: every level of every kind is a draw call wherever on the route one is in view; from 180 m out
+#  the coarsest stands, and what is only ever seen close has one)
+LEVELS = {k: (0,) for k in ('postkasse', 'benk', 'eldhus', 'vaffel', 'flagg', 'robat', 'fiskebrub')}
 
 
 def surfaces(path):
@@ -661,7 +660,7 @@ def main():
         assets = {}
         for f in fns:
             lods = []
-            for l in (LEVELS.get(f.__name__, (0, 1)) if kit == 'atlanter' else (0, 1, 2)):
+            for l in (LEVELS.get(f.__name__, (0, 2)) if kit == 'atlanter' else (0, 1, 2)):
                 G = K.Mesh('g'); lods.append([f(l).obj()])
                 if l == 0: g = G
             assets[f'no_{f.__name__}'] = tuple(lods)
