@@ -16,9 +16,9 @@ front faces +Y. A model with lit parts also exports them as `<name>-glow`.
   Meteora      gr_vrachos, gr_vrachosb, gr_vrachosc (bare rock pillars), gr_megalo (the Great Meteoron on its rock), gr_varlaam, gr_rousanou,
                gr_triada, gr_nikolaos, gr_stefanos (monasteries on theirs), gr_petra (boulders), gr_dichty (the old net and winch)
   Olympus      gr_katafygio (the refuge at Stavros), gr_xoklisi (a stone chapel), gr_monidion (Saint Dionysios's monastery, half a ruin), gr_pigi (a spring),
-               gr_xyla (stacked logs), gr_agriogida (wild goats), gr_pylon (the park gate), gr_thronos (the Throne of Zeus, a crag), gr_prionia (the log house
+               gr_xyla (stacked logs), gr_agriogida (wild goats), gr_pylon (the park gate), gr_koryfes (the crest: Mytikas and the Throne of Zeus), gr_prionia (the log house
                at the road's end), gr_archontiko, gr_archontikob (Litochoro's stone and timber houses), gr_asvesti, gr_asvestib (limestone banks),
-               gr_lithoi (boulders), gr_ypostego (a picnic shelter), gr_rema (a torrent), gr_mantri (a sheepfold), gr_kormoi (fallen trunks), gr_moularia (mules)
+               gr_lithoi (boulders), gr_ypostego (a picnic shelter), gr_rema (a torrent), gr_xerolithia (14 m of old terrace wall), gr_sparta (broom in flower), gr_mantri (a sheepfold), gr_kormoi (fallen trunks), gr_moularia (mules)
   Athens       gr_stadio (the Panathenaic Stadium), gr_akropoli (the Parthenon and its temples on their rock), gr_tymvos (the Marathon tomb), gr_floga
                (the flame), gr_afetiria (the start's marble stand), gr_lykavittos (the hilltop chapel), gr_megaro (a marble mansion), gr_evzonos
                (a guard and his box), gr_taxi, gr_leoforeio (a trolleybus), gr_metro, gr_fanari (a street lamp), gr_stili (a ruined column)
@@ -595,49 +595,68 @@ def xyla(lod):
 def agriogida(lod): return ES.herd('agriogida', lod, 6, .85, ('#8a6a48', '#9a7a56', '#6f5238'), 5, 31, '#4a3626', True, .3)
 
 
-def thronos(lod): M = K.Mesh(f'thronos-{lod}'); C = ('#b8b2a8', '#938d85', '#cfc9be'); crag(M, 60, 46, 20, 91, lod, .34, 1.6, C, False); crag(M, 46, 26, 15, 92, lod, .3, 1.6, C, False, -44, 2); crag(M, 40, 24, 14, 93, lod, .3, 1.6, C, False, 44, 4); return M
-
 
 # ---------------------------------------------------------------- Mount Olympus, the polish pass (18 Dec 2026)
-# (limestone greys kept nearly colourless: the surface pass lays ashlar joints on anything warmer, right for a wall and wrong for a rock)
-LIM, LIM_D, LIM_L, LIM_W = '#b4b1ab', '#96938e', '#cbc8c2', '#a6a39d'
+# (the rocks take no wall surface: rough_rock() below leaves their own colours be)
+LIM, LIM_D, LIM_L, LIM_W = '#c0b9aa', '#9b9485', '#d2ccbf', '#b1a48c'
 RUB, RUB_D, RUB_L, TIM, TIM_D, TIM_L, TEG, TEG_D, LASPI = '#a3957c', '#8a7d67', '#b9ab90', '#5a3f28', '#46301e', '#7d5a3a', '#b0603c', '#96502f', '#f1e8d4'
 
 
 def rock(M, x, y, z, rx, ry, h, R, lod, cols=(LIM, LIM_D, LIM_L, LIM_W), tuft=0.):
-    """A block of limestone: a lumpy prism of flat facets with a tilted broken top, each facet its own grey; tuft: a share of them with a green cap."""
-    n = (8, 6, 5)[lod]; a0 = R.uniform(0, 6.28); rr = [R.uniform(.74, 1.12) for _ in range(n)]; tl = R.uniform(-.22, .22), R.uniform(-.22, .22); lv = ((0, 1.05), (.5, 1.0), (.86, .8)) if lod < 2 else ((0, 1.05), (.86, .84)); P = []
-    for t, k in lv:
-        P.append([(x + math.cos(a0 + i / n * math.tau) * rx * rr[i] * k, y + math.sin(a0 + i / n * math.tau) * ry * rr[i] * k, z + h * t * (1 + tl[0] * math.cos(i / n * math.tau) + tl[1] * math.sin(i / n * math.tau)) - (.8 if not t else 0)) for i in range(n)])
-    top = (x + R.uniform(-.2, .2) * rx, y + R.uniform(-.2, .2) * ry, z + h); cap = R.random() < tuft
-    for lo, hi in zip(P, P[1:]):
-        for i in range(n): M.face([lo[i], lo[(i + 1) % n], hi[(i + 1) % n], hi[i]], R.choice(cols))
-    for i in range(n): M.face([P[-1][i], P[-1][(i + 1) % n], top], '#7f8f4e' if cap else R.choice((LIM_L, LIM, LIM_L)))
+    """A weathered limestone boulder: a lump widest low down, rounded over, every corner its own; darker at the foot, pale on top; tuft: a share of them with turf on the crown."""
+    n = (9, 7, 5)[lod]; a0 = R.uniform(0, 6.28); w = [R.uniform(.8, 1.12) for _ in range(n)]; tl = R.uniform(-.2, .2), R.uniform(-.2, .2); P = []
+    for t, k in (((0, .96), (.3, 1.06), (.64, .92), (.9, .56)), ((0, 1), (.42, 1.02), (.86, .62)), ((0, 1), (.7, .8)))[lod]:
+        P.append([(x + math.cos(a0 + i / n * math.tau) * rx * k * w[i] * R.uniform(.94, 1.06), y + math.sin(a0 + i / n * math.tau) * ry * k * w[i] * R.uniform(.94, 1.06), z + h * t * (1 + tl[0] * math.cos(i / n * math.tau) + tl[1] * math.sin(i / n * math.tau)) - (.8 if not t else 0)) for i in range(n)])
+    cap = R.random() < tuft; top = (x + R.uniform(-.15, .15) * rx, y + R.uniform(-.15, .15) * ry, z + h)
+    for j, (lo, hi) in enumerate(zip(P, P[1:])):
+        for i in range(n):
+            c = cols[1] if j == 0 and R.random() < .6 else R.choice(cols); q = (lo[i], lo[(i + 1) % n], hi[(i + 1) % n], hi[i]); M.face([q[0], q[1], q[2]], c); M.face([q[0], q[2], q[3]], c)
+    for i in range(n): M.face([P[-1][i], P[-1][(i + 1) % n], top], '#6d7844' if cap else cols[2])
 
 
-def tufts(M, pts, R, lod, cols=('#6f8446', '#5f7540', '#84935a', '#7a8a3e')):
+def tufts(M, pts, R, lod, cols=('#566b38', '#4b6034', '#667a44', '#5d7038')):
     for x, y, z, s in pts: dome(M, x, y, z - .15, [(.6 * s, 0), (.95 * s, .4 * s), (.6 * s, .95 * s), (0, 1.1 * s)][(0 if lod < 2 else 1):], R.choice(cols), (7, 5, 4)[lod])
 
 
-def asvesti(lod, W=17, H=4.6, seed=3, name='asvesti', lean=.62):
-    """A limestone bank the road was cut through, 17 m along it: tilted beds stepping back up the slope, cracked across, shrubs and dry grass on the ledges, broken stone at its foot."""
-    M = K.Mesh(f'{name}-{lod}'); R = random.Random(seed); m, n = (6, 5, 3)[lod], (11, 7, 4)[lod]; dip = R.choice((-1, 1)) * .085
-    env = lambda x: max(.16, (1 - (abs(x) / (W / 2)) ** 2.6)) * (1 + .16 * math.sin(x * .9 + seed)); cut = [-W / 2 + W * (i + (R.uniform(-.25, .25) if 0 < i < n else 0)) / n for i in range(n + 1)]; z0 = [0] * (n + 1); y0 = [R.uniform(-.25, .25) for _ in range(n + 1)]; T = []
-    for j in range(m):
-        th = H / m * R.uniform(.7, 1.3); z1 = [min(H * 1.1, sum((th,)) + z) if j else th for z in z0]; out = [R.uniform(-.28, .3) for _ in range(n)]; base = -j * H / m * lean; c = R.choice((LIM, LIM_L, LIM_W, LIM, LIM_D))
-        for i in range(n):
-            a, b = cut[i], cut[i + 1]; e0, e1 = env(a), env(b); y = base + y0[i] + out[i]; q = lambda x, e, z, yy: (x, yy - (1 - e) * 1.6, z * e + dip * x - (1.6 if z == 0 else 0)); col = c if R.random() < .62 else R.choice((LIM, LIM_D, LIM_L, LIM_W))
-            p = [q(b, e1, z0[i + 1], y + .12), q(a, e0, z0[i], y + .12), q(a, e0, z1[i], y), q(b, e1, z1[i + 1], y)]; M.face(p, col)
-            bk = y - H / m * lean - .9; t = [p[3], p[2], (a, bk - (1 - e0) * 1.6, p[2][2] + .1), (b, bk - (1 - e1) * 1.6, p[3][2] + .1)]; M.face(t, '#8a9656' if R.random() < (.16 + .12 * j) else LIM_L)
-            for s, w in ((a, p[2]), (b, p[3])): M.face([(s, w[1], w[2]), (s, w[1] - 1.2, w[2]), (s, w[1] - 1.2, w[2] - th - .3), (s, w[1] + .12, w[2] - th - .3)], LIM_D); M.face([(s, w[1], w[2]), (s, w[1] - 1.2, w[2]), (s, w[1] - 1.2, w[2] - th - .3), (s, w[1] + .12, w[2] - th - .3)][::-1], LIM_D)
-            if R.random() < .26: T.append(((a + b) / 2, y - .5, (p[2][2] + p[3][2]) / 2, R.uniform(.5, 1.05)))
-        z0 = z1
-    tufts(M, T[:(99, 6, 2)[lod]], R, lod)
-    for k in range((11, 5, 0)[lod]): s = R.uniform(.25, .75); rock(M, R.uniform(-W * .46, W * .46), R.uniform(.7, 1.9), -.1, s, s * .8, s * R.uniform(.7, 1.1), R, 1 + (lod > 0))
+def asvesti(lod, W=19, H=4.6, seed=3, name='asvesti', lean=.72):
+    """A limestone bank beside the road, 19 m along it: four or five thick beds, tilted, their edges rounded by weather and undercut where the soft layer lies between, split by a few
+    deep joints; pale and warm, stained dark and rust under the ledges, dry turf on them; stones at its foot."""
+    M = K.Mesh(f'{name}-{lod}'); R = random.Random(seed); ph = [R.uniform(0, 6.28) for _ in range(9)]; beds = 4 if H < 6 else 5; n = (26, 15, 8)[lod]; per = (4, 3, 2)[lod]; m = beds * per; dip = R.choice((-1, 1)) * .07
+    J = [-W / 2 + W * (k + R.uniform(.2, .8)) / 4 for k in range(4)]; th = [R.uniform(.7, 1.35) for _ in range(beds)]; Z = [sum(th[:k]) / sum(th) for k in range(beds + 1)]; push = [R.uniform(-.35, .45) for _ in range(beds)]
+    nz = lambda a, b: .5 * math.sin(a * .83 + ph[0] + b * 2.1) + .3 * math.sin(a * 1.9 + ph[1] - b * 3.3) + .2 * math.sin(a * 3.7 + ph[2] + b * 5)
+    env = lambda x: max(.04, 1 - (abs(x) / (W / 2)) ** 2.2) ** .62 * (1 + .2 * math.sin(x * .62 + ph[3]) + .1 * math.sin(x * 1.5 + ph[4]))
+    def pt(i, j):
+        x = -W / 2 + W * i / n; e = env(x); k = min(beds - 1, j // per); f = (j - k * per) / per; t = Z[k] + (Z[k + 1] - Z[k]) * f; bulge = math.sin(math.pi * min(1, f * .9 + .06)) ** .55
+        y = -lean * H * t * e + (.62 * bulge + push[k] * .8 + .55 * nz(x, k * 1.3 + f * .5)) * min(1, e * 1.4) - .55 * sum(math.exp(-((x - q + .25 * k * dip) / .34) ** 2) for q in J) - (1 - e) * 1.2
+        return (x + .22 * nz(x * 2 + 3, j), y, H * t * e + dip * x * t + (.18 * nz(x * 1.7, j) if j else -1.7))
+    G_ = [[pt(i, j) for j in range(m + 1)] for i in range(n + 1)]; C = (LIM, LIM, LIM_L, '#c8bfac', LIM_W)
+    for i in range(n):
+        for j in range(m):
+            f = (j % per) / per; v = nz(i * W / n * 1.3, j * .9) + R.uniform(-.25, .25); c = ('#8d8472' if v < .1 else '#a08c6c') if f == 0 and j and v < .5 else '#7f8050' if f >= .74 and v > .28 else LIM_D if v < -.5 else C[int(abs(v) * 7) % 5]; a, b_, c_, d = G_[i + 1][j], G_[i][j], G_[i][j + 1], G_[i + 1][j + 1]
+            M.face([b_, a, d][::-1], c); M.face([b_, d, c_][::-1], c)
+        a, b_ = G_[i][m], G_[i + 1][m]; q = [a, b_, (b_[0], b_[1] - 3.4, b_[2] - .3), (a[0], a[1] - 3.4, a[2] - .3)]; M.face(q[::-1], R.choice(('#7c8250', '#888a58', LIM_L)))
+    T = [(G_[i][j][0], G_[i][j][1] - .1, G_[i][j][2], R.uniform(.35, .62)) for i, j in ((R.randrange(2, n - 1), per * R.randrange(1, beds + 1)) for _ in range(7))]; tufts(M, T[:(7, 4, 0)[lod]], R, max(1, lod))
+    for k in range((8, 4, 0)[lod]): q = R.uniform(.25, .7); rock(M, R.uniform(-W * .42, W * .42), R.uniform(.9, 1.9), -.2, q * 1.2, q, q * R.uniform(.8, 1.2), R, 1 + (lod > 0))
     return M
 
 
-def asvestib(lod): return asvesti(lod, 12, 6.6, 11, 'asvestib', .5)
+def asvestib(lod): return asvesti(lod, 13, 6.4, 11, 'asvestib', .6)
+
+
+def koryfes(lod):
+    """The crest of Olympus as the road sees it from the north-east, 1.5 km of it: the pointed Mytikas, the Throne of Zeus (Stefani) with its saw of teeth beside it, the ridge running down on both sides;
+    bare pale limestone in ribs, snow lying in the gullies between. Only ever seen from kilometres away: the three levels are nearly the same."""
+    M = K.Mesh(f'koryfes-{lod}'); R = random.Random(33)
+    P = ((-800, 40), (-660, 170), (-560, 215), (-470, 320), (-400, 335), (-350, 430), (-318, 545), (-296, 500), (-268, 570), (-246, 520), (-214, 590), (-190, 535), (-160, 575), (-130, 500), (-104, 530), (-70, 400), (-20, 375), (25, 450), (60, 540), (92, 612), (118, 560), (160, 455), (230, 400), (270, 440), (330, 330), (430, 300), (520, 325), (600, 220), (700, 130), (820, 20))
+    X = sorted({x for x, _ in P} | {(a[0] + b[0]) / 2 for a, b in zip(P, P[1:])}); H = lambda x: next(a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]) for a, b in zip(P, P[1:]) if x <= b[0]); m = (9, 8, 7)[lod]; rib = [(-1) ** i * R.uniform(14, 34) for i in range(len(X))]; off = [R.uniform(-9, 9) for _ in X]
+    def pt(i, j): t = j / m; h = H(X[i]) + off[i] * (j == 0) * .4; return (X[i] + R.uniform(-5, 5) * (0 < j), 340 * t ** 1.25 + rib[i] * min(1, t * 3), h * (1 - t) ** .86 - 320 * t ** 2)
+    G_ = [[pt(i, j) for j in range(m + 1)] for i in range(len(X))]
+    for i in range(len(X) - 1):
+        low = rib[i] + rib[i + 1]
+        for j in range(m):
+            a, b, c, d = G_[i][j], G_[i + 1][j], G_[i + 1][j + 1], G_[i][j + 1]; snow = (i % 4 == 1 and 0 < j < 6) or (i % 7 == 3 and j < 4 and H(X[i]) < 480); col = '#f3f6f8' if snow else R.choice(('#cfcac0', '#bfb9ae', '#dad6cd', '#aca69c') if j < 5 else ('#c9c4ba', '#b5b0a6', '#d8d4cb')); M.face([a, c, d], col); M.face([a, b, c], col if not snow or R.random() < .7 else '#cfcac0')
+        a, b = G_[i][0], G_[i + 1][0]; M.face([b, a, (a[0], a[1] - 200, -200), (b[0], b[1] - 200, -200)], '#aca69c')
+    M.v = [(x / 2, y / 2, z / 2) for x, y, z in M.v]; return M   # (half size, placed at 2: a kit's numbers reach 655 m)
 
 
 def lithoi(lod):
@@ -701,7 +720,7 @@ def archontikob(lod):
     gable(M, -4.6, 4.6, -9.5, 1.3, 8.3, 2.1, .75, TEG, RUB_L, 'y'); chimney(M, -2.6, -6.5, 9)
     if lod < 2:   # the vine on its frame
         for x in (-2.6, 2.6): bar(M, (x, 2.5, 0), (x, 2.5, 2.5), .06, TIM, 4)
-        R = random.Random(3); bx(M, -2.8, 2.8, .1, 2.7, 2.48, 2.56, TIM_D); tufts(M, [(R.uniform(-2.6, 2.6), R.uniform(.4, 2.5), 2.45, R.uniform(.45, .7)) for _ in range((11, 5)[lod])], R, 1, ('#7d9a3e', '#6b8a36', '#8fa84a'))
+        R = random.Random(3); bx(M, -2.8, 2.8, .1, 2.7, 2.48, 2.56, TIM_D); tufts(M, [(R.uniform(-2.6, 2.6), R.uniform(.4, 2.5), 2.45, R.uniform(.45, .7)) for _ in range((11, 5)[lod])], R, 1, ('#65833a', '#587632', '#739044'))
     return M
 
 
@@ -724,21 +743,39 @@ def pigi(lod):
     M = K.Mesh(f'pigi-{lod}'); bx(M, -1.9, 1.9, -.6, .2, -1, 1.9, RUB); M.face([(-2.0, .24, 1.9), (2.0, .24, 1.9), (0, .24, 2.9)], RUB_L); M.face([(-2.0, -.6, 1.9), (2.0, -.6, 1.9), (0, -.6, 2.9)][::-1], RUB_L); [M.face(q if s > 0 else q[::-1], RUB_D) for s in (-1, 1) for q in ([(s * 2.15, -.7, 1.85), (s * 2.15, .34, 1.85), (0, .34, 3.02), (0, -.7, 3.02)],)]
     arch(M, 0, .2, .75, 1.3, 1.3, RUB_D, lod); bx(M, -2.3, 2.3, .2, 1.35, -.6, .62, RUB_L); bx(M, -2.1, 2.1, .4, 1.15, .62, .64, '#7fb6c2')
     for x in (-.35, .35): bar(M, (x, .2, 1.2), (x, .55, 1.16), .045, IRON, 5); bar(M, (x, .55, 1.16), (x, .66, .63), .03, '#d8edf2', 4)
-    R = random.Random(2); tufts(M, ((-2.5, .6, 0, .6), (2.6, .9, 0, .7), (2.3, -.3, 0, .9), (-2.3, -.4, 0, .8))[:(4, 3, 0)[lod]], R, lod, ('#5f8a3e', '#6f9a48')); [rock(M, x, y, -.2, .5, .4, .5, R, 2) for x, y in ((-2.9, 1.3), (3.1, 1.6))]; return M
+    R = random.Random(2); tufts(M, ((-2.5, .6, 0, .6), (2.6, .9, 0, .7), (2.3, -.3, 0, .9), (-2.3, -.4, 0, .8))[:(4, 3, 0)[lod]], R, lod, ('#4a6a34', '#56763a')); [rock(M, x, y, -.2, .5, .4, .5, R, 2) for x, y in ((-2.9, 1.3), (3.1, 1.6))]; return M
 
 
 def rema(lod):
-    """A torrent coming down to the road off the white rock: five falls from pool to pool between boulders, the culvert's stone head where it goes under."""
-    M = K.Mesh(f'rema-{lod}'); R = random.Random(14); W1, W2, F = '#6fa9b4', '#8fc4c8', '#e6f2f3'; N = 5; B = [(3.2 - 2.6 * k, .15 + 1.9 * k, 1.35 - .07 * k + .25 * (k % 2)) for k in range(N + 1)]; cx = lambda k: .5 * math.sin(k * 1.7)
+    """A torrent coming down to the road off the white rock: five falls from pool to pool in a bed of boulders, the culvert's stone head where it goes under."""
+    M = K.Mesh(f'rema-{lod}'); R = random.Random(14); W1, W2, F = '#5f9aa6', '#7fb8bd', '#eef6f6'; N = 5; B = [(3.1 - 2.5 * k, .1 + 1.3 * k, 1.25 - .06 * k + .3 * (k % 2)) for k in range(N + 1)]; cx = lambda k: .6 * math.sin(k * 1.7)
     for k, (y, z, w) in enumerate(B):
-        y2 = y - 1.9; c = cx(k); n = cx(k + 1); M.face([(c - w, y, z), (c + w, y, z), (c + w, y2, z + .04), (c - w, y2, z + .04)][::-1], (W1, W2)[k % 2]); bx(M, c - w - .9, c + w + .9, y2, y + .1, z - 3.6, z - .03, LIM_D, skip=('b',))
+        y2 = y - 1.7; c = cx(k); n = cx(k + 1); M.face([(c - w, y2, z + .04), (c + w, y2, z + .04), (c + w, y + .2, z), (c - w, y + .2, z)], (W1, W2)[k % 2])
         if k < N:
-            z2, w2 = B[k + 1][1], B[k + 1][2]; M.face([(c - w * .8, y2 + .15, z), (c + w * .8, y2 + .15, z), (n + w2 * .85, y2 - .7, z2), (n - w2 * .85, y2 - .7, z2)][::-1], F); m = (4, 2, 0)[lod]
-            for j in range(m): a = c - w * .7 + 1.4 * w * (j + .5) / m; M.face([(a - .07, y2 + .2, z + .02), (a + .07, y2 + .2, z + .02), (a + .09, y2 - .66, z2 + .03), (a - .05, y2 - .66, z2 + .03)][::-1], W2)
-        for s in (-1, 1):
-            for j in range((2, 1, 1)[lod]): q = R.uniform(.6, 1.25); rock(M, c + s * (w + q * .6), y - .8 - j * 1.0, z - .5, q, q * .9, q * R.uniform(1.0, 1.5), R, max(1, lod), tuft=.25)
-    tufts(M, [(s * R.uniform(2.6, 3.6), B[k][0] - 1, B[k][1], R.uniform(.7, 1.2)) for k in range(0, N + 1, 1 + lod) for s in (-1, 1)], R, max(1, lod), ('#5f8a3e', '#6f9a48', '#547a3a'))
+            z2, w2 = B[k + 1][1], B[k + 1][2]; e = [(c - w * .75, y2 + .2, z - .02), (c + w * .75, y2 + .2, z - .02), (n + w2 * .8, y2 - .85, z2 + .02), (n - w2 * .8, y2 - .85, z2 + .02)]; M.face(e[::-1], F); M.face(e, F)
+            for j in range((4, 2, 0)[lod]): a = c + w * R.uniform(-.65, .55); v = R.uniform(.05, .13); q = [(a - v, y2 + .26, z + .03), (a + v, y2 + .26, z + .03), (a + v, y2 - .8, z2 + .08), (a - v, y2 - .8, z2 + .08)]; M.face(q[::-1], W2); M.face(q, W2)
+            if lod < 2 and k % 2: rock(M, c + R.uniform(-.5, .5), y2 - .1, z - .5, .42, .38, .95, R, 1)
+        for sg in (-1, 1):
+            for j in range((3, 2, 1)[lod]): q = R.uniform(.75, 1.45); rock(M, c + sg * (w + q * .55 + .8 * (j == 2)), y - .2 - j * .95, z - 1.9, q, q * .95, 2.1 + q * R.uniform(.3, .8), R, max(1, lod), tuft=.2)
+    rock(M, 0, -11.6, 5.2, 2.6, 1.2, 2.4, R, max(1, lod), tuft=1)
+    tufts(M, [(sg * R.uniform(2.7, 3.7), B[k][0] - 1, B[k][1] + .1, R.uniform(.6, 1.1)) for k in range(0, N + 1, 2) for sg in (-1, 1)][:(6, 4, 2)[lod]], R, max(1, lod), ('#4a6a34', '#56763a', '#425f30'))
     bx(M, -2.6, 2.6, 3.4, 3.95, -1.6, .75, RUB); bx(M, -2.8, 2.8, 3.3, 4.05, .75, .93, RUB_L); return M
+
+
+def xerolithia(lod):
+    """An old field terrace along the road, 14 m of dry stone, waist to chest high, a slump in its middle, ivy and a wild pear's sucker over it."""
+    M = K.Mesh(f'xerolithia-{lod}'); R = random.Random(27); C = (RUB, RUB_D, RUB_L, '#97907f'); drywall(M, -7, -1.1, 0, -.1, 1.35, lod, R, C); drywall(M, 1.2, 7, .06, -.1, 1.2, lod, R, C); drywall(M, -1.2, 1.3, -.1, -.1, .62, lod, R, C)
+    for x, y, q in ((-.6, .8, .45), (.5, .6, .36), (.1, 1.2, .3), (1.4, .9, .28))[:(4, 2, 0)[lod]]: rock(M, x, y, -.2, q, q * .8, q * 1.3, R, 1 + (lod > 0), C)
+    tufts(M, ((-5.6, -.1, 1.2, .75), (-4.9, .2, .8, .6), (3.2, -.2, 1.0, .85), (6.2, 0, 1.05, .6), (.2, -.6, .5, .8))[:(5, 3, 1)[lod]], R, lod); return M
+
+
+def sparta(lod):
+    """Spanish broom in flower on the stony slope, with a rockrose or two: a low thicket of green rods under yellow."""
+    M = K.Mesh(f'sparta-{lod}'); R = random.Random(8)
+    for x, y, q in ((0, 0, 1.15), (1.7, .5, .85), (-1.6, .7, .95), (.7, 1.5, .6), (-.6, -1.2, .8))[:(5, 4, 3)[lod]]:
+        dome(M, x, y, -.2, [(.5 * q, 0), (.95 * q, .7 * q), (.75 * q, 1.35 * q), (0, 1.6 * q)], R.choice(('#7f8f38', '#8f9838')), (7, 5, 4)[lod])
+        for k in range((15, 7, 3)[lod]): a = k * 2.4; r = .9 * q * math.sqrt((k + .5) / (15, 7, 3)[lod]); e = (.33, .45, .6)[lod] * q; dome(M, x + math.cos(a) * r, y + math.sin(a) * r, (1.42 - .5 * (r / q) ** 2) * q - .25, [(e, 0), (e * .7, e * .8), (0, e)], R.choice(('#e2bd2c', '#ebca3e', '#d4ac22', '#8f9a3a')), (5, 4, 3)[lod])
+    rock(M, 2.1, -1, -.2, .7, .6, .7, R, max(1, lod)); return M
 
 
 def mantri(lod):
@@ -759,7 +796,7 @@ def kormoi(lod):
     M = K.Mesh(f'kormoi-{lod}'); n = (8, 6, 4)[lod]; R = random.Random(4); bar(M, (-5.2, .4, .5), (5.4, -.6, .75), .46, '#8f8a80', n); bar(M, (-1.4, 2.4, .25), (2.2, -2.8, 1.35), .3, '#6f5a44', n); bar(M, (1.9, -.2, .9), (3.7, 1.3, 2.1), .13, '#8f8a80', 4); bar(M, (3.4, -.4, 1), (5.2, -2.2, 1.7), .11, '#8f8a80', 4)
     for k in range((9, 6, 4)[lod]): a = k / (9, 6, 4)[lod] * math.tau; bar(M, (-5.1, .4, .6), (-5.5 - .3 * (k % 2), .4 + math.cos(a) * 1.5, .75 + math.sin(a) * 1.35), .12, '#5c4a38', 3)
     cyl(M, -5.3, .4, -.2, .9, .5, '#5c4a38', n, .7); cyl(M, 4.4, 2.4, -.4, .75, .48, '#7a6248', n, .4)
-    [bx(M, -3.6 + 1.7 * k, -2.5 + 1.7 * k, .1 - .16 * k, .5 - .16 * k, .9 + .04 * k, 1.03 + .04 * k, ('#6f8a3c', '#7d9648')[k % 2]) for k in range(4 if lod < 2 else 2)]; tufts(M, ((-2.6, 1.6, 0, .6), (3.2, .9, 0, .7), (.2, -2, 0, .6))[:(3, 2, 0)[lod]], R, 1, ('#5f8a3e', '#6f9a48')); return M
+    [bx(M, -3.6 + 1.7 * k, -2.5 + 1.7 * k, .1 - .16 * k, .5 - .16 * k, .9 + .04 * k, 1.03 + .04 * k, ('#6f8a3c', '#7d9648')[k % 2]) for k in range(4 if lod < 2 else 2)]; tufts(M, ((-2.6, 1.6, 0, .6), (3.2, .9, 0, .7), (.2, -2, 0, .6))[:(3, 2, 0)[lod]], R, 1, ('#4a6a34', '#56763a')); return M
 
 
 def logwall(M, x0, x1, y0, y1, z0, z1, lod, col=('#8a6444', '#7c5839')):
@@ -943,7 +980,7 @@ def stili(lod):
 ALL = [naos, proskynitari, taverna, simaia, pithoi, amaxi, amaxib, agrotiko, elies]
 KITS = {'thira': [f for f in ALL if f not in (naos, elies)] + [ekklisia, ekklisiab, kampana, mylos, geitonia, geitoniab, kaldera, oia, toichos, ampeli, pezoula, kanava, kantina, limani, gourounes, plio, kaiki, gaidouri, bougainvillea],
         'meteora': ALL + [vrachos, vrachosb, vrachosc, megalo, varlaam, rousanou, triada, nikolaos, stefanos, petra, dichty, xoklisi],
-        'olympos': ALL + [katafygio, xoklisi, monidion, pigi, xyla, agriogida, pylon, thronos, prionia, archontiko, archontikob, asvesti, asvestib, lithoi, ypostego, rema, mantri, kormoi, moularia],
+        'olympos': ALL + [katafygio, xoklisi, monidion, pigi, xyla, agriogida, pylon, prionia, archontiko, archontikob, asvesti, asvestib, lithoi, ypostego, rema, xerolithia, sparta, koryfes, mantri, kormoi, moularia],
         'athina': ALL + [periptero, ekklisiab, stadio, akropoli, tymvos, floga, afetiria, lykavittos, megaro, evzonos, taxi, leoforeio, metro, fanari, stili]}
 
 
@@ -954,12 +991,18 @@ def whitewashed(trim):
     return f
 
 
+def rough_rock(trim):
+    """[polish] The rocks keep their own colours: the surface pass would lay ashlar joints and soot on them."""
+    def f(name, P, N, C, bvh=None): return (C, None, bvh) if any(q in name for q in ('asvesti', 'lithoi', 'rema', 'koryfes', 'sparta')) else trim(name, P, N, C, bvh)
+    return f
+
+
 def main():
     global G
     trim0 = K.trim_pass
     for kit, fns in KITS.items():
         if sys.argv[1:] and kit not in sys.argv[1:]: continue
-        K.trim_pass = whitewashed(trim0) if kit == 'thira' else trim0
+        K.trim_pass = whitewashed(trim0) if kit == 'thira' else rough_rock(trim0) if kit == 'olympos' else trim0
         assets = {}
         for f in fns:
             lods = []
