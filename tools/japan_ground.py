@@ -107,16 +107,21 @@ def main():
     for q, b in zip(F['h'], F['blocks']): j, i = b // F['bnx'] * B, b % F['bnx'] * B; h, w = min(B + 1, ny - j), min(B + 1, nx - i); H[j:j + h, i:i + w] = q[:h, :w]
     dm, (iy, ix) = ndimage.distance_transform_edt(M == 0, return_indices=True); dm *= c; of = M[iy, ix]; nearer = town(M, ds, c, G['north'], G['west'], mlat, mlon) | (ds < 30); din = ndimage.distance_transform_edt(M > 0) * c
     lv = np.array([0] + [MOATS[n][0] for n in names])[of]; wh = np.array([0] + [MOATS[n][1] for n in names])[of]
-    s = (slice(None, None, k), slice(None, None, k)); m, dm, of, nearer, ds, road, lv, wh = (x[s] for x in (M, dm, of, nearer, ds, road, lv, wh)); ok = ~np.isnan(H) & (dm < 60)
+    s = (slice(None, None, k), slice(None, None, k)); m, dm, of, nearer, ds, road, lv, wh = (x[s] for x in (M, dm, of, nearer, ds, road, lv, wh)); ok = ~np.isnan(H) & (dm < 60); m_ = m
     # palace side: under the wall's 8 m the bed goes on, then its top, then the ground as surveyed; a grass bank (no wall) climbs to it
     ease = np.clip((dm - 34) / 26, 0, 1); old = np.where(np.isnan(H), 0, H)
     top = np.where(wh > 0, np.clip(old, lv + wh - .3, lv + wh + .2 + np.maximum(0, dm - 10) * .6), np.maximum(np.minimum(old, lv + 1.2 + dm * .62), lv + 1.2)); far = np.where((dm < 7) & (wh > 0), lv - .6, top * (1 - ease) + old * ease)
     # road side: level with the road to the water's edge
-    e2 = np.clip((ds - 46) / 30, 0, 1); near = np.where(ds < 30, np.maximum(road - .4, lv + .7), np.clip(old, np.maximum(road - 1.5, lv + .7), np.maximum(road, lv + .7) + .6)) * (1 - e2) + np.maximum(old, lv + .7) * e2
+    e2 = np.clip((ds - 46) / 30, 0, 1); near = np.where(ds < 30, np.maximum(road - .6, lv + .7), np.clip(old, np.maximum(road - 1.5, lv + .7), np.maximum(road, lv + .7) + .6)) * (1 - e2) + np.maximum(old, lv + .7) * e2
     new = np.where(m > 0, lv - 1.5, np.where(nearer & (ds < 80), near, far)); H2 = np.where(ok, new, H)
+    # the streets: level with the road out to 45 m, so that no hump comes up through their paving
+    sys.path.insert(0, os.path.join(ROOT, 'tools')); from japan_scenes import line
+    L = line('tokyo'); S = np.zeros((ny, nx), bool)
+    for m in list(range(0, 2240, 10)) + list(range(6500, 7470, 10)): S[int(round((G['north'] - L[m // 10][0]) * mlat / fm)), int(round((L[m // 10][1] - G['west']) * mlon / fm))] = True
+    dd = ndimage.distance_transform_edt(~S) * fm; k2 = np.clip((75 - dd) / 30, 0, 1); H2 = np.where((m_ == 0) & (dd < 75) & ~np.isnan(H2) & ~((dm < 60) & ~nearer), H2 * (1 - k2) + (road - .62) * k2, H2)
     for q, b in zip(range(len(F['blocks'])), F['blocks']):
         j, i = b // F['bnx'] * B, b % F['bnx'] * B; h, w = min(B + 1, ny - j), min(B + 1, nx - i); F['h'][q][:h, :w] = H2[j:j + h, i:i + w]
-    st = C['step']; cs = H2[::st, ::st][:C['ny'], :C['nx']]; C['h'] = np.where(np.isnan(cs), C['h'], cs)
+    m = m_; st = C['step']; cs = H2[::st, ::st][:C['ny'], :C['nx']]; C['h'] = np.where(np.isnan(cs), C['h'], cs)
     ids = np.where((m > 0) | (ok & ~nearer & (dm < 8) & (wh > 0)), of, 0); L = G['lakes']; keep = np.zeros((ny, nx), bool)
     flat = ids.ravel(); ed = np.flatnonzero(np.diff(flat)) + 1; st0 = np.concatenate([[0], ed]); run = np.diff(np.concatenate([st0, [len(flat)]]))
     G['lakes'] = {'cellM': fm, 'nx': nx, 'ny': ny, 'rle': [int(x) for p in zip(flat[st0], run) for x in p], 'list': []}
