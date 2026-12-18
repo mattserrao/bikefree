@@ -27,7 +27,7 @@ front faces +Y. A model with lit parts also exports them as `<name>-glow`.
 
     python3 tools/blender/ellada/ellada.py [kit]        (a Python with the Blender module: pip install bpy)
 """
-import math, os, random, sys
+import json, math, os, random, sys
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for d in ('nippon', 'espana', 'france', 'italia'): sys.path.insert(0, os.path.join(B, d))
 from france import K, arch, bar, bx, cyl, gable, hip, wheel, window, dome, seg, DARK, GLASS, IRON
@@ -944,7 +944,7 @@ def stili(lod):
 
 
 # ---------------------------------------------------------------- Meteora, the polish pass (18 Dec 2026)
-PV, PV_D, PV_L, PV_R, PV_O, STREAK, HOLE, SCRUB = '#b3a594', '#94877a', '#d3c6b2', '#c4a688', '#c98f5c', '#45413f', '#322c28', ('#53683a', '#627844', '#7b7a3e', '#4a5d34')
+PV, PV_D, PV_L, PV_R, PV_O, STREAK, HOLE, SCRUB = '#a69c8f', '#7a7067', '#cabfad', '#b49c84', '#b98657', '#2b2827', '#1f1b19', ('#53683a', '#627844', '#7b7a3e', '#4a5d34')
 
 
 class Rocks(K.Mesh):
@@ -970,9 +970,9 @@ FINE = 1.
 def stone(M, H, rx, ry, seed, lod, x0=0, y0=0, z0=-12, flat=0., head=0., foot=1.25, lean=(0, 0), clefts=3, streaks=26, caves=5, green=1., fine=1., sq=2.4, bushes=9):
     """One of the Meteora rocks: river conglomerate worn smooth. Steep round sides that swell and draw in, a domed head (flat: how much of it is level, for a monastery), a few deep clefts,
     thin beds of pebbles running round it, black water streaks down from the top, rust under the overhangs, dark hollows, oak scrub on the crown and the ledges."""
-    R = random.Random(seed); n, m = [max(8, int(q * fine * FINE)) for q in ((52, 28, 16)[lod], (22, 12, 7)[lod])]; s = R.uniform(0, 9); sc = 9 / max(rx, ry)
+    R = random.Random(seed); n, m = [max(8, int(q * fine * FINE)) for q in ((66, 28, 18)[lod], (23, 12, 8)[lod])]; s = R.uniform(0, 9); sc = 9 / max(rx, ry)
     CL = [(R.uniform(0, math.tau), R.uniform(.07, .15), R.uniform(.07, .15), R.uniform(-.5, .5)) for _ in range(clefts)]
-    ST = [(R.uniform(0, math.tau), R.uniform(.05, .12), R.uniform(.18, .95), R.uniform(.5, 1.)) for _ in range(streaks)]
+    ST = [(R.uniform(0, math.tau), R.uniform(.035, .1), R.uniform(.25, 1.1), R.uniform(.5, 1.)) for _ in range(streaks)]
     CV = [(R.uniform(0, math.tau), R.uniform(.28, .78), R.uniform(.09, .17), R.uniform(.022, .042)) for _ in range(caves)]
     ang = lambda a, b: abs((a - b + math.pi) % math.tau - math.pi); sh = .74                                                  # (sh: where the shoulder begins)
     def rad(a, t):
@@ -987,13 +987,13 @@ def stone(M, H, rx, ry, seed, lod, x0=0, y0=0, z0=-12, flat=0., head=0., foot=1.
     c0, cd, cl, cr, co, cs, ch, cg = map(hx, (PV, PV_D, PV_L, PV_R, PV_O, STREAK, HOLE, '#757b45'))
     def colour(a, t):
         x, y = math.cos(a), math.sin(a); v = wob(x * 2.2, y * 2.2, t * 6, s + 1); c = blend(c0, cl if v > 0 else cd, abs(v) * 1.1); c = blend(c, cr, .55 * max(0, wob(x * 1.3, y * 1.3, t * 3, s + 6) + .25))
-        c = blend(c, cl if math.sin(t * 95 + 3 * math.sin(a + s)) > 0 else cd, .16 + .1 * wob(x * 4, y * 4, t * 20, s))                                       # the pebble beds
+        c = blend(c, cl if math.sin(t * 95 + 3 * math.sin(a + s)) > 0 else cd, .24 + .16 * wob(x * 4, y * 4, t * 20, s)); c = blend(c, cl if R.random() < .5 else cd, R.uniform(0, .26))                                       # the pebble beds
         c = blend(c, co, .8 * max(0, wob(x * 2.7, y * 2.7, t * 8, s + 8) - .28))
         k = 0
         for b, w, L, q in ST:
             d = ang(a, b + .05 * math.sin(t * 14 + b * 9)); top = 1.02 - t; k = max(k, q * math.exp(-(d / w) ** 2) * max(0, min(1, (L - top) / (L * .45))) * (1 if t < .97 or flat else .5))
-        c = blend(c, cs, .84 * k)
-        for b, w, d_, tw in CL: c = blend(c, cs, .55 * math.exp(-(ang(a, b + tw * t) / (w * .7)) ** 2))
+        c = blend(c, cs, .93 * k)
+        for b, w, d_, tw in CL: c = blend(c, cs, .8 * math.exp(-(ang(a, b + tw * t) / (w * .7)) ** 2))
         for b, u, w, h in CV: c = blend(c, ch, 1.15 * math.exp(-(ang(a, b) / (w * .8)) ** 2 - ((t - u) / h) ** 2))
         if t < .3: c = blend(c, cd, (1 - t / .3) * .25)
         top = max(0, (t - .965) / .035) if not flat else 0
@@ -1030,7 +1030,7 @@ def rocke(lod):
     return M
 def whale(M, x, y, rx, ry, h, seed, lod, rot=0., fine=.55, **o):
     """A rounded back of the same rock breaking out of the ground, streaked and half buried."""
-    Q = Rocks('w'); stone(Q, h, rx, ry, seed, lod, z0=-h * .8, foot=1.1, sq=2., fine=fine, streaks=9, caves=1, clefts=2, bushes=o.pop('bushes', 2), **o); c, s = math.cos(rot), math.sin(rot); f = lambda p: (x + p[0] * c - p[1] * s, y + p[0] * s + p[1] * c, p[2])
+    Q = Rocks('w'); stone(Q, h, rx, ry, seed, lod, z0=-h * .8, foot=1.1, sq=2., fine=fine, streaks=20, caves=2, clefts=4, bushes=o.pop('bushes', 2), **o); c, s = math.cos(rot), math.sin(rot); f = lambda p: (x + p[0] * c - p[1] * s, y + p[0] * s + p[1] * c, p[2])
     M.rock += [([f(p) for p in V], F, C) for V, F, C in Q.rock]; [M.face([f(Q.v[i]) for i in q], k) for q, k in zip(Q.f, Q.c)]
 def rockf(lod):
     """Beside the road: two whalebacks and the boulders that fell from above, scrub between (20 m along it)."""
@@ -1203,7 +1203,7 @@ def smooth_rock(trim):
         if TR is None: return C, None, bvh
         for i in range(0, len(P), 3):
             if (N[i] - N[i + 1]).length + (N[i] - N[i + 2]).length > 1e-4:
-                for j in range(3): C2[i + j] = C[i + j]; TR[i + j] = (3, 60)
+                for j in range(3): C2[i + j] = C[i + j]; TR[i + j] = (3, 190)
         return C2, TR, b
     return f
 
@@ -1225,6 +1225,8 @@ def main():
             if g.f: assets[f'gr_{f.__name__}-glow'] = ([g.obj()],)
         G = None
         K.export_lods(f'models/ellada/{kit}.json', assets, scale=50, note=f'The Greece row ({kit}) — tools/blender/ellada/ellada.py')
+        if kit == 'meteora':   # (the rocks and small things: the near level to 600 m, then the far one — a draw call less each, a third of the file)
+            p = f'models/ellada/{kit}.json'; d = json.load(open(p)); [d['assets'].pop(f'gr_{f.__name__}-lod1') for f in fns if f not in (xenodochio, taverna, elies, naos)]; json.dump(d, open(p, 'w'), separators=(',', ':'))
 
 
 if __name__ == '__main__': main()
