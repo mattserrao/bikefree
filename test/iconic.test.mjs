@@ -48,7 +48,8 @@ test('the Stelvio: 48 stones, each at a bend; its easing is capped so it loads',
   const s = read('routes/scenes/stelvio.json'), L = points('stelvio'), k = Math.cos(46.5 * Math.PI / 180), S = s.place.filter((p) => p.asset === 'ic_tornante'); assert.equal(S.length, 48); assert.ok(s.roadAlign.turns.maxSteps <= 5000);
   const t = [0]; for (let i = 1; i < L.length; i++) t.push(t[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], (L[i][1] - L[i - 1][1]) * k) * 111195);
   const at = (m) => Math.max(0, Math.min(L.length - 1, t.findIndex((v) => v >= m))), head = (a, b) => Math.atan2((L[b][1] - L[a][1]) * k, L[b][0] - L[a][0]);
-  for (const p of S) { const i = at(p.atM - 45), j = at(p.atM + 45); let d = Math.abs(head(i, i + 1) - head(j - 1, j)); if (d > Math.PI) d = 2 * Math.PI - d; assert.ok(d > 1.4, `${p.atM} m turns ${(d * 57.3).toFixed(0)}°`); }
+  const turn = (m, r) => { const i = at(m - r), j = at(m + r), d = Math.abs(head(i, i + 1) - head(j - 1, j)); return d > Math.PI ? 2 * Math.PI - d : d; };   // (two of them are 55 m apart: no one width fits all)
+  for (const p of S) { const d = Math.max(...[16, 22, 28, 36, 45].map((r) => turn(p.atM, r))); assert.ok(d > 1.4, `${p.atM} m turns ${(d * 57.3).toFixed(0)}°`); }
   assert.ok(Math.max(...L.map((p) => p[2])) > 2740);
 });
 
