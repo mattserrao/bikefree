@@ -21,7 +21,7 @@ export function writePerson(arr, i, p) {
 }
 
 export class CrowdPool {
-  constructor(parent, { atlas, uTime, near, capacity = 4000, farM = 400, name = 'Crowd (cards)' }) {
+  constructor(parent, { atlas, uTime, near, capacity = 4000, farM = 400, name = 'Crowd (cards)', flags = null, flagCount = 1 }) {
     this.capacity = capacity; this.blocks = [];
     const g = new THREE.InstancedBufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3));
@@ -31,7 +31,7 @@ export class CrowdPool {
     this.buffer = new THREE.InstancedInterleavedBuffer(this.data, STRIDE); this.buffer.setUsage(THREE.DynamicDrawUsage);
     ['iPos', 'iLook', 'iCol', 'iExtra'].forEach((k, i) => g.setAttribute(k, new THREE.InterleavedBufferAttribute(this.buffer, 4, i * 4)));
     g.instanceCount = 0;
-    this.geometry = g; this.material = impostorMaterial(atlas, { uTime, near, farM });
+    this.geometry = g; this.material = impostorMaterial(atlas, { uTime, near, farM, flags, flagCount });
     this.mesh = new THREE.Mesh(g, this.material);
     Object.assign(this.mesh, { name, frustumCulled: false, castShadow: false, receiveShadow: true });
     this.mesh.userData.bake = false; this.mesh.userData.dynamic = true;

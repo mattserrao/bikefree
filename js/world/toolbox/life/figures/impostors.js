@@ -102,10 +102,10 @@ export const packColor = (c) => Math.round(c.r * 255) * 65536 + Math.round(c.g *
  * the camera about its vertical axis, the atlas cell picked by the view angle and the clip's step. Lit as the ground
  * is (normal up), no shadow cast. near.w: cards closer than this are dropped; farM: and farther than this.
  */
-export function impostorMaterial(atlas, { uTime, near, farM = 400 }) {
+export function impostorMaterial(atlas, { uTime, near, farM = 400, flags = null, flagCount = 1 }) {
   const m = new THREE.MeshStandardMaterial({ roughness: .9, metalness: 0 });
   m.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, { uTime, uCrowdNear: near, uCrowdFar: { value: farM }, tCrowd0: { value: atlas.tex0 }, tCrowd1: { value: atlas.tex1 } });
+    Object.assign(shader.uniforms, { uTime, uCrowdNear: near, uCrowdFar: { value: farM }, tCrowd0: { value: atlas.tex0 }, tCrowd1: { value: atlas.tex1 }, ...(flags ? { tFlags: { value: flags } } : {}) });
     shader.vertexShader = shader.vertexShader
       .replace(anchor('#include <common>'), `#include <common>
         uniform float uTime; uniform vec4 uCrowdNear; uniform float uCrowdFar;
@@ -142,7 +142,7 @@ export function impostorMaterial(atlas, { uTime, near, farM = 400 }) {
         }`);
     shader.fragmentShader = shader.fragmentShader
       .replace(anchor('#include <common>'), `#include <common>
-        uniform sampler2D tCrowd0; uniform sampler2D tCrowd1;
+        uniform sampler2D tCrowd0; uniform sampler2D tCrowd1;${flags ? ' uniform sampler2D tFlags;' : ''}
         varying vec2 vAUv; varying vec4 vACell; varying vec3 vShirt; varying vec3 vPants; varying vec3 vSkin; varying vec3 vHair; varying vec3 vFlag; varying vec2 vFit; varying float vPat;`)
       .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
         {
@@ -162,7 +162,12 @@ export function impostorMaterial(atlas, { uTime, near, farM = 400 }) {
           // [ascenso polish, 12 Dec] a striped flag (instance pattern): the cloth's height in the card (2.2–2.75 m of 3 m)
           // picks the stripe — Colombia's yellow over blue over red (2:1:1), Cali's blue, red, white, red, green (3:1:3:1:3)
           vec3 flagC = vFlag;
-          if (vPat > .5) {
+          // ([route polish, 18 Dec] pattern 10 + n: the scene's own flag n, drawn from the same little atlas as the front row's — a Japanese or a
+          //  Norwegian flag was one plain colour on the cards, most often white: a blank placard)
+          ${flags ? `if (vPat > 9.5) {
+            vec2 fc = (vAUv - vACell.xy) / (vACell.zw - vACell.xy); float fu = clamp((fc.x * ${CELL_M[0].toFixed(2)} - ${(CELL_M[0] / 2 - .27).toFixed(3)}) / .9, .02, .98);
+            flagC = textureLod(tFlags, vec2((floor(vPat + .5) - 10. + fu) / ${flagCount}., clamp((fc.y * ${CELL_M[1].toFixed(2)} - 2.15) / .6, .03, .97)), 0.).rgb;
+          } else` : ''} if (vPat > .5) {
             float ft = clamp(((vAUv.y - vACell.y) / (vACell.w - vACell.y) - .73) / .19, 0., 1.);
             if (vPat < 1.5) flagC = ft > .5 ? vec3(.973, .637, .008) : ft > .25 ? vec3(0., .04, .29) : vec3(.617, .006, .018);
             else if (vPat > 2.5) flagC = ft > .5 ? vec3(.15, .45, .78) : vec3(.9);   // Valle del Cauca: celeste over white
@@ -171,6 +176,6 @@ export function impostorMaterial(atlas, { uTime, near, farM = 400 }) {
           diffuseColor.rgb = a0.r * vShirt + a0.g * vPants + a0.b * vSkin + a1.r * vHair + a1.g * flagC + a1.b * shin + a1.a * fore;
         }`);
   };
-  m.customProgramCacheKey = () => 'bf-crowd-impostor-4';
+  m.customProgramCacheKey = () => `bf-crowd-impostor-5${flags ? `-flags${flagCount}` : ''}`;
   return m;
 }

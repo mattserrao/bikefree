@@ -1,5 +1,6 @@
 // Villages, lakeside camps, docks and boats, utility poles with wires, mailboxes and guardrails.
 // Planned once per route from the real shoreline (no per-tile work), then drawn as instanced meshes.
+import { countryKey } from '../region.js';
 import * as THREE from '../../../../vendor/three.js';
 import { randomSequence } from '../core/random.js';
 import { roadFrame } from '../roadside/details.js';
@@ -116,7 +117,8 @@ export function planSettlement(config, route, index, landscape, buildings = []) 
     for (let s = Math.max(10, poleCfg.fromM || 0); s < end; s += poleCfg.spacingM || 45) {
       if (s > (poleCfg.toM ?? Infinity)) break;   // ([france] toM: none past it — the velodrome)
       // a house on the spot: the next free one a little along, or nearer the road (never within 5 m of its middle)
-      const lat = poleCfg.lateralM || 7.2, taken = (q) => buildings.some((b) => Math.abs(b.x - q.x) < b.r && Math.abs(b.z - q.z) < b.r && inside(b.pts, q.x, q.z));
+      // ([route polish, 18 Dec] a country route's poles stand at least 8.5 m from the middle where no town begins: nearer, they swept past right beside the camera)
+      const lat = Math.max(poleCfg.lateralM || 7.2, countryKey(config) && !(config.andenes?.zones || []).some(([a, b]) => s > a - 40 && s < b + 40) ? 8.5 : 0), taken = (q) => buildings.some((b) => Math.abs(b.x - q.x) < b.r && Math.abs(b.z - q.z) < b.r && inside(b.pts, q.x, q.z));
       let at = roadFrame(route, index, s, side * lat), free = !taken(at.position);
       for (const [ds, dl] of free ? [] : POLE_SHIFTS) {
         if (s + ds < 0 || s + ds >= end || lat + dl < 5) continue;
