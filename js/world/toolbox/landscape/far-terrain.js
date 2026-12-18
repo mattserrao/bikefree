@@ -28,11 +28,13 @@ const VERT = /* glsl */`
   }`;
 
 const FRAG = /* glsl */`
-  uniform vec3 uSunDir, uSunCol, uAmb, uHaze, uHazeFar; uniform float uVis, uDesert; uniform vec2 uSnow;
+  uniform vec3 uSunDir, uSunCol, uAmb, uHaze, uHazeFar; uniform float uVis, uDesert, uCrag; uniform vec2 uSnow;
   varying vec3 vN; varying float vD; varying vec3 vW;
 ${HASH_GLSL}
+  // [route polish, Queenstown] ridged spurs running down a face: 0 a gully's floor, 1 a spur's edge
+  float cragRib(vec2 q) { q.x += (vn2(q * vec2(.0016, .0021)) - .5) * 260.; float a = abs(2. * vn2(vec2(q.x / 150., q.y / 900.)) - 1.), b = abs(2. * vn2(vec2(q.x / 62. + 7., q.y / 330.)) - 1.); return 1. - (a * .66 + b * .34); }
   void main() {
-    vec3 n = normalize(vN);
+    vec3 n = normalize(vN); float shade = 1.;
     float sl = 1. - n.y, h = vW.y;
     vec3 c;
     if (uDesert > .5) {
@@ -52,9 +54,21 @@ ${HASH_GLSL}
       // ([cdb polish 2, 12 Dec] a map's snow line — data.snow: Côte des Brumes' Pic — snow over it, the steepest faces bare rock)
       if (uSnow.y > uSnow.x) c = mix(c, rockg, smoothstep(uSnow.x - 500., uSnow.x, h));   // ([route polish] bare rock below the snow: it lay on green, and the peaks had a mint edge)
       if (uSnow.y > uSnow.x) c = mix(c, vec3(.62, .66, .72), smoothstep(uSnow.x, uSnow.y, h + (vn2(vW.xz * .002) - .5) * 60.) * (1. - .85 * smoothstep(.22, .5, sl)) * (.55 + .45 * smoothstep(.3, .7, vn2(vW.xz * .006))));   /* (rock ribs and bare faces through it) */
+      if (uCrag > 0.) {   // data.crag: dark split rock on the spurs, bright snow in the gullies and on the ledges, each with an edge of its own
+        bool ew = abs(n.x) > abs(n.z); float along = ew ? vW.z : vW.x, across = ew ? sign(n.x) : sign(n.z), face = smoothstep(.02, .12, sl);
+        float rib = cragRib(vec2(along, h)), d = (cragRib(vec2(along + 16., h)) - rib) * face;
+        vec2 sd = normalize(uSunDir.xz + 1e-4); shade = clamp(1. - d * (ew ? sd.y : sd.x) * 2.6, .45, 1.5);
+        vec3 stone = mix(vec3(.052, .05, .05), vec3(.135, .125, .112), smoothstep(.25, .9, rib)) * (.8 + .4 * vn2(vec2(along * .012, h * .05)));
+        float high = smoothstep(uSnow.x - 420., uSnow.x - 120., h + (vn2(vW.xz * .0035) - .5) * 260.);
+        c = mix(c, mix(vec3(.15, .135, .075), stone, smoothstep(.1, .3, sl + (rib - .5) * .2)), high * uCrag);
+        float ledge = smoothstep(.62, .8, vn2(vec2(along * .006, h * .024))) * .16;
+        float line = smoothstep(uSnow.x - 80., uSnow.y, h + (vn2(vW.xz * .002) - .5) * 160.);
+        float snow = smoothstep(.0, .09, line * .86 + ledge - rib * face - smoothstep(.3, .62, sl) * .22);
+        c = mix(c, vec3(.66, .7, .77), snow * uCrag);
+      }
     }
     c *= .9 + .2 * vn2(vW.xz * .003);
-    vec3 L = c * (uSunCol * max(dot(n, uSunDir), 0.) + uAmb * (.6 + .4 * n.y));
+    vec3 L = c * (uSunCol * max(dot(n, uSunDir), 0.) * shade + uAmb * (.6 + .4 * n.y));
     // aerial perspective by the true distance: the near haze, then the far blue
     float f = 1. - exp(-vD / uVis);
     vec3 hz = mix(uHaze, uHazeFar, smoothstep(.3, .9, f));
@@ -98,7 +112,8 @@ export class FarTerrain {
     this.uniforms = {
       uCam: { value: new THREE.Vector3() }, uNear: { value: nearM }, uK: { value: compress ? (farPlane - nearM) / Math.max(1, maxR * 1.5 - nearM) : 1 }, uSinkM: { value: 80 },
       uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color(1, 1, 1) }, uAmb: { value: new THREE.Color(.3, .32, .36) },
-      uHaze: { value: new THREE.Color(.6, .6, .65) }, uHazeFar: { value: new THREE.Color(.45, .55, .72) }, uVis: { value: visibilityM }, uDesert: { value: desert ? 1 : 0 },
+      uHaze: { value: new THREE.Color(.6, .6, .65) }, uHazeFar: { value: new THREE.Color(.45, .55, .72) }, uVis: { value: visibilityM }, uDesert: { value: desert ? 1 : 0 }, uCrag: { value: data.crag || 0 },   // ([route polish] data.crag 0–1: rock ribs and snow gullies on the faces; absent: as before)
+     
       uSnow: { value: new THREE.Vector2(...(data.snow || [0, 0])) },   // ([cdb polish 2] the snow line and where it's full, m)
     };
     const m = new THREE.ShaderMaterial({ uniforms: this.uniforms, vertexShader: VERT, fragmentShader: FRAG, fog: false });

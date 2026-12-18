@@ -878,18 +878,10 @@ def snokant(lod):
 
 
 # ---------------------------------------------------------------- Lofoten
-def rorbu(lod, wall=ROD, trim=HVT, snow=True, x=0, M=None):
-    """A fisherman's cabin on stilts: weatherboard, white corners, snow on the roof, its windows lit."""
-    M = M or K.Mesh(f'rorbu-{lod}'); bx(M, x - 3, x + 3, -4, 3, 1, 3.7, wall); gable(M, x - 3, x + 3, -4, 3, 3.7, 2.3, .35, SNO if snow else SKI, wall, 'y'); bx(M, x - 3.4, x + 3.4, 3, 5.2, .85, 1, TRE_L); [cyl(M, x + a, b, -3.5, .95, .13, TRE_D, seg(lod, 6, 5, 4)) for a in (-2.8, 0, 2.8) for b in (-3.6, -.4, 2.8, 5)]
-    for a in (-1.8, 1.8): win(M, x + a, 3, 1.9, 1, 1.1, True, frame=trim)
-    bx(M, x - .5, x + .5, 3.04, 3.1, 1, 3.1, trim); bx(M, x - .4, x + .4, 3.1, 3.13, 1, 3, ROD_D if wall != ROD else '#2f4a5c'); win(M, x, 3, 4.2, .8, .8, True, frame=trim); [bx(M, x + a - .07, x + a + .07, 2.96, 3.06, 1, 3.7, trim) for a in (-2.97, 2.97)]; bx(M, x + .9, x + 1.5, -1.5, -.9, 5, 6.9, '#8f5a48'); snow and bx(M, x + .85, x + 1.55, -1.55, -.85, 6.9, 7.05, SNO); lod < 2 and [bar(M, (x - 3.3, 5.1, z), (x + 3.3, 5.1, z), .04, trim, 4) for z in (1.5, 1.95)]
-    if lod < 1: boards(M, x - 2.9, x + 2.85, 3, 1.05, 3.7, ROD_D if wall == ROD else OKR_D, 20)
-    return M
-def rorbub(lod): M = rorbu(lod, OKR); M.name = f'rorbub-{lod}'; return M
-def rorburad(lod):
-    M = K.Mesh(f'rorburad-{lod}')
-    for i, c in enumerate((ROD, ROD, OKR, ROD, ROD)): rorbu(max(lod, 1), c, HVT, True, -15.6 + 7.8 * i, M)
-    bx(M, -19.6, 19.6, 5.2, 7.4, .8, .95, TRE_L); [cyl(M, x, 7, -3.5, .9, .13, TRE_D, seg(lod, 6, 5, 4)) for x in range(-18, 19, 4)]; return M
+def rorbu(lod, wall='#b03a2c', sd=2):
+    """A fisherman's cabin on its own piles, lit, its windows broken up on the water in front."""
+    M = K.Mesh(f'rorbu-{lod}'); hytta(M, 6, 8.2, 2.7, wall, lod, 2.3, 2, True, 1.8, sd); [speil(x, 6.6, .9, L, -.3, sd + i) for i, (x, L) in enumerate(((-1.9, 12), (1.9, 9)))]; return M
+def rorbub(lod): M = rorbu(lod, '#e0a83e', 4); M.name = f'rorbub-{lod}'; return M
 
 
 def hjell(lod):
@@ -903,8 +895,8 @@ def hjell(lod):
     return M
 
 
-def sjark(lod, c='#2f6f86'): M = K.Mesh(f'sjark-{lod}'); ES.hull(M, 0, 0, -.2, 9, 3.1, 1.5, TRE_L, c, n=seg(lod, 9, 7, 5)); bx(M, -1, 1, .2, 2.6, 1.1, 3.3, HVT); bx(M, -1.1, 1.1, .1, 2.8, 3.3, 3.45, SNO); glow(-.8, .8, 2.6, 2.63, 2.2, 3, LYS); [glow(*sorted((s * 1, s * 1.03)), .6, 2.2, 2.2, 3, LYS) for s in (1, -1)]; bar(M, (0, 1, 3.4), (0, 1, 6.4), .06, HVT, 5); glow(-.1, .1, .9, 1.1, 6.3, 6.5, '#fff1c4'); bar(M, (0, -3, 1), (0, -3, 3.4), .05, OKR, 4); return M
-def sjarkb(lod): M = sjark(lod, HVT); M.name = f'sjarkb-{lod}'; return M
+def sjark(lod, c='#2f6f86', sd=2): M = K.Mesh(f'sjark-{lod}'); baat(M, 0, 0, 0, 0, lod, c, sd); [speil(x, y, w, L, .06, i) for i, (x, y, w, L) in enumerate(((0, 5.2, .9, 10), (3, -4, .6, 8), (-3, -3, .6, 8)))]; return M
+def sjarkb(lod): M = sjark(lod, '#b03a2c', 5); M.name = f'sjarkb-{lod}'; return M
 
 
 def brygge(lod):
@@ -932,22 +924,264 @@ def baal(lod):
     return M
 
 
+# ---------------------------------------------------------------- Lofoten, deep polish [18 Dec 2026]: clusters that fill the shore, their lights broken up on black water, dark rock under snow
+NAT, GUL, ROD_N = '#2a3040', '#e0a83e', '#b03a2c'   # tarred timber, Sakrisoy's ochre, the cabins' red (a little lighter: it is seen by the moon)
+
+
+def turn(M, S, x, y, yaw=0, z=0, g=None):
+    """A part built round its own origin (S, and its lit faces g) set down in M at (x, y), turned by yaw (radians)."""
+    c, s = math.cos(yaw), math.sin(yaw)
+    for T, Q in ((M, S), (G, g)):
+        if T is None or Q is None: continue
+        for f, col in zip(Q.f, Q.c): T.face([(x + Q.v[i][0] * c - Q.v[i][1] * s, y + Q.v[i][0] * s + Q.v[i][1] * c, z + Q.v[i][2]) for i in f], col)
+
+
+def part(fn, *a, **k):
+    """Builds fn(S, …) as a part of its own: (the part, its lit faces)."""
+    global G
+    keep, S = G, K.Mesh('part'); G = K.Mesh('lit') if keep is not None else None; fn(S, *a, **k); g = G; G = keep; return S, g
+
+
+def speil(x, y, w, L, z, sd, c=LYS, k=.5):
+    """A light's reflection: a path of broken dashes on the water from y outward, wider gaps and dimmer the farther it runs."""
+    if G is None: return
+    R = random.Random(sd); v = y; i = 0
+    while v < y + L: t = (v - y) / L; d = R.uniform(.12, .24) * (1 + t); q = w * R.uniform(.5, 1.35) * (1 - .45 * t) / 2; o = R.uniform(-.16, .16) * w * (1 + t); G.face([(x + o - q, v, z), (x + o + q, v, z), (x + o + q * .7, v + d, z), (x + o - q * .7, v + d, z)], shade(c, k * (1 - .72 * t))); v += d + R.uniform(.2, .42) * (1 + 1.8 * t); i += 1
+
+
+def vindu(M, x, Y, z, w, h, lod, s=1, axis='x', lit=True, frame=HVT):
+    """A lit window with its white frame and cross bars, on the wall y = Y (axis x) or x = Y (axis y)."""
+    def b(T, u0, u1, d0, d1, z0, z1, c): d = sorted((Y + s * d0, Y + s * d1)); bx(T, *((u0, u1, *d) if axis == 'x' else (*d, u0, u1)), z0, z1, c, skip=('b',))
+    b(M, x - w / 2 - .14, x + w / 2 + .14, 0, .05, z - .14, z + h + .14, frame)
+    if lit and G is not None: b(G, x - w / 2, x + w / 2, .05, .08, z, z + h, LYS)
+    elif not lit: b(M, x - w / 2, x + w / 2, .05, .07, z, z + h, '#2b3a48')
+    if lod < 1: b(M, x - .035, x + .035, .08, .11, z, z + h, frame); b(M, x - w / 2, x + w / 2, .08, .11, z + h * .55, z + h * .55 + .06, frame)
+
+
+def snotak(M, x0, x1, y0, y1, z, rise, wall, over=.4, along='y'): gable(M, x0, x1, y0, y1, z, rise, over, SNO, wall, along)
+
+
+def hytta(M, W, L, H, wall, lod, rise=2.1, n=2, pier=True, porch=1.6, sd=1, loft=True, z0=1.1):
+    """One rorbu, its front to +Y, floor at z0 on piles: boards, white corners and eaves, lit windows on the front and both long sides, a stove pipe, icicles under the eaves."""
+    X, Y = W / 2, L / 2; clad(M, -X, X, -Y, Y, z0, z0 + H, wall, lod, .5); snotak(M, -X, X, -Y, Y, z0 + H, rise, wall)
+    for a in (-X, X): [bx(M, a - .1, a + .1, b - .1, b + .1, z0, z0 + H, HVT) for b in (Y, -Y)]
+    lod < 2 and [bar(M, (s * (X + .42), Y + .42, z0 + H - .42 * rise / X - .1), (0, Y + .42, z0 + H + rise - .1), .09, HVT, 4) for s in (1, -1)]
+    xs = [-X + W * (k + .5) / (n + 1) for k in range(n + 1)]; d = (sd * 7) % (n + 1)
+    for k, x in enumerate(xs):
+        if k == d: bx(M, x - .58, x + .58, Y, Y + .06, z0, z0 + 2.25, HVT); bx(M, x - .45, x + .45, Y + .06, Y + .1, z0, z0 + 2.1, ('#2f4a5c', '#7c241e', '#3f5f52')[sd % 3]); glow(x - .22, x + .22, Y + .1, Y + .12, z0 + 1.35, z0 + 1.85, LYS)
+        else: vindu(M, x, Y, z0 + .95, .95, 1.15, lod)
+    if loft: vindu(M, 0, Y, z0 + H + .25, .75, .85, lod)
+    for s in (1, -1): [vindu(M, y, s * X, z0 + .95, .9, 1.1, lod + (s < 0), s, 'y', (sd + k + s) % 3 != 0) for k, y in enumerate((-Y * .5, Y * .45))]
+    cyl(M, X * .45, -Y * .3, z0 + H + .6, z0 + H + rise + .5, .22, '#4a4f55', seg(lod, 7, 5, 4))
+    if porch: bx(M, -X - .2, X + .2, Y, Y + porch, z0 - .16, z0, '#b9a88c'); lod < 2 and [bar(M, (-X - .1, Y + porch - .1, z0 + q), (X * .4, Y + porch - .1, z0 + q), .04, HVT, 4) for q in (.5, .95)]
+    if pier: [cyl(M, a, b, -4.2, z0 - .1, .14, NAT, seg(lod, 6, 4, 3)) for a in (-X + .25, 0, X - .25) for b in (-Y + .3, 0, Y + porch - .25)]
+    lod < 1 and [M.face([(s * (X + .4), y, z0 + H - .42), (s * (X + .4), y + .12, z0 + H - .42), (s * (X + .4), y + .06, z0 + H - .42 - h)][::s], '#dcebf8') for s in (1, -1) for y, h in [(-Y + .35 * k, .18 + .3 * ((k * 13 + sd) % 5) / 5) for k in range(int(L / .35))]]
+
+
+def dekk(M, x0, x1, y0, y1, z, lod, sd=1, snow=.5):
+    """A boarded quay: planks of many greys, worn bare down the middle, trodden snow along its edges and in drifts."""
+    R = random.Random(sd); n = max(2, round((x1 - x0) / (.55, 1.6, 5)[lod])); m = max(2, round((y1 - y0) / (.9, 1.6, 4)[lod])); bx(M, x0, x1, y0, y1, z - .28, z - .03, NAT)
+    for i in range(n):
+        for j in range(m):
+            e = abs((j + .5) / m - .5) * 2; a, b = x0 + (x1 - x0) * i / n, x0 + (x1 - x0) * (i + 1) / n; c, d = y0 + (y1 - y0) * j / m, y0 + (y1 - y0) * (j + 1) / m
+            col = shade('#eef3fa', R.uniform(.9, 1)) if R.random() < snow * (.25 + 1.1 * e * e) else shade(('#8f8474', '#83796b', '#9a8e7c', '#776f64')[R.randrange(4)], R.uniform(.88, 1.1)); M.face([(a, c, z), (b, c, z), (b, d, z), (a, d, z)], col)
+
+
+def lampe(M, x, y, z, lod, h=4.2, arm=.9, sd=1, sea=None, L=13):
+    """A quay lamp; the snow or boards under it warm; `sea`: the water's height, for its reflection."""
+    cyl(M, x, y, z, z + h, .07, '#2c3438', seg(lod, 6, 5, 3), .05); bar(M, (x, y, z + h - .1), (x, y + arm, z + h + .1), .04, '#2c3438', 4); bx(M, x - .22, x + .22, y + arm - .25, y + arm + .25, z + h + .02, z + h + .16, '#2c3438'); glow(x - .17, x + .17, y + arm - .2, y + arm + .2, z + h - .12, z + h + .02, '#ffe0a8')
+    if sea is not None: speil(x, y + arm + .6, .75, L, sea, sd, '#ffd690')
+
+
+def kasser(M, x, y, z, sd, n=6):
+    """Fish boxes in leaning stacks, a float or two."""
+    R = random.Random(sd)
+    for k in range(n): a, b = x + (k % 3) * .95, y + (k // 3) * .7; [bx(M, a - .4 + R.uniform(-.06, .06), a + .4, b - .28, b + .28, z + .32 * q, z + .32 * q + .28, ('#2f6f9a', '#d8dde0', '#c86a3a', '#3f8f7a')[(k + sd) % 4]) for q in range(1 + (k * 7 + sd) % 4)]
+    dome(M, x - .8, y, z, [(.14, 0), (.32, .22), (.2, .5), (0, .6)], '#e0662e', 6)
+
+
+def baat(M, x, y, yaw, z, lod, c='#2f6f86', sd=1, L=9.5):
+    """A coast boat at her berth: sheer hull, white wheelhouse aft with lit panes, mast, boom and a masthead lamp, snow on her roof."""
+    def b(S):
+        ES.hull(S, 0, 0, -.15, L, 3.2, 1.6, HVT, c, n=seg(lod, 9, 7, 5)); bx(S, -1.05, 1.05, -L * .32, -L * .02, 1.0, 3.4, HVT); bx(S, -1.2, 1.2, -L * .34, L * .01, 3.4, 3.56, SNO); bx(S, -1.5, 1.5, -.5, .0, 1.55, 1.7, c)
+        glow(-.85, .85, -L * .02, -L * .02 + .04, 2.35, 3.1, LYS); [glow(*sorted((s * 1.05, s * 1.09)), -L * .28, -L * .06, 2.35, 3.05, LYS) for s in (1, -1)]
+        bar(S, (0, -L * .1, 3.5), (0, -L * .1, 6.8), .07, HVT, 4); bar(S, (0, L * .22, 1.3), (0, L * .22, 4.6), .06, OKR, 4); bar(S, (0, -L * .1, 4.4), (0, L * .3, 4.9), .05, OKR, 4); glow(-.14, .14, -L * .1 - .14, -L * .1 + .14, 6.75, 7.05, '#fff1c4')
+        if lod < 2: bar(S, (0, -L * .1, 6.6), (0, L * .49, 2.1), .02, NAT, 3); bar(S, (0, -L * .1, 6.6), (0, -L * .48, 2.0), .02, NAT, 3); kasser(S, -.7, L * .12, .95, sd, 3)
+    S, g = part(b); turn(M, S, x, y, yaw, z, g)
+
+
+def vik(lod, name_, walls, sd, big):
+    """A fishing village's water front, 46 m along x: cabins on piles round a boarded quay, no two alike or in line, a store house, boats alongside, lamps; every light broken up on the water."""
+    M = K.Mesh(f'{name_}-{lod}'); R = random.Random(sd); z = 1.25; sea = -.32
+    dekk(M, -22, 14, 3.2, 6.4, z, lod, sd); dekk(M, 12, 23, -1, 2.4, z, lod, sd + 1); dekk(M, -23.5, -20.5, 3.2, 13.5, z, lod, sd + 2, .3)
+    for x, y, yaw, W, L, H, rise, n, w in ((-17.6, -1.6, .05, 5.8, 8, 2.6, 2.2, 2, 0), (-9.6, -2.6, -.07, 6.6, 9.5, 2.9, 2.6, 2, 1), (-1.9, -1.2, .1, 5.4, 7.6, 2.5, 2.1, 1, 2), (5.4, -2.2, -.04, 6.0, 8.6, 2.7, 2.3, 2, 3), (17.6, -6.3, -.16, 6.4, 9, 2.8, 2.5, 2, 4), (-13.4, -13.2, .22, 6.2, 8, 2.8, 2.4, 2, 5), (3.0, -13.8, -.2, 6.6, 8.6, 2.9, 2.5, 2, 6)):
+        S, g = part(hytta, W, L, H, walls[w], min(2, lod + (w > 4)), rise, n, w < 5, 1.5 if w < 5 else 0, sd + w, z0=1.25 if w < 5 else 2.4 + w * .25); turn(M, S, x, y, yaw, 0, g)
+        if w < 5: [speil(x + o, 8 + (w == 2) * 1.2 if x < 12 else 3.4, .9, R.uniform(8, 14), sea, sd * 9 + w * 3 + i) for i, o in enumerate((-W * .28, W * .3))]
+    if big:   # the store house on its own quay, three floors
+        def b(S): clad(S, -5, 5, -4.5, 4.5, 1.25, 8.2, walls[0], lod, .55); gable(S, -5, 5, -4.5, 4.5, 8.2, 3.4, .45, SNO, walls[0], 'x'); [vindu(S, x, 4.5, q, 1, 1.25, lod, lit=(x + q) % 2 < 1.2) for x in (-3.4, 3.4) for q in (2.2, 5.2)]; bx(S, -1.5, 1.5, 4.5, 4.56, 1.25, 4.3, HVT); glow(-1.3, 1.3, 4.56, 4.6, 1.3, 4.1, LYS); vindu(S, 0, 4.5, 5.4, 1.2, 1.5, lod); [vindu(S, y, q * 5, z, .95, 1.15, lod, q, 'y', (y + z + q) % 3 < 1.6) for q in (1, -1) for y in (-2.2, 1.8) for z in (2.3, 5.2)]; bar(S, (0, 4, 9.6), (0, 6.8, 9.6), .12, TRE_D, 4); [bx(S, a - .12, a + .12, 4.4, 4.62, 1.25, 8.2, HVT) for a in (-5, 5)]; [cyl(S, a, b, -4.2, 1.2, .18, NAT, seg(lod, 6, 4, 3)) for a in (-4.5, 0, 4.5) for b in (-4, 4)]
+        S, g = part(b); turn(M, S, 30.5, -3.2, -.12, 0, g); dekk(M, 23, 36, 1.2, 4.4, z, lod, sd + 5, .35); [speil(30.5 + o, 5, 1.3, 15, sea, sd + 40 + o) for o in (-3.4, 0, 3.4)]
+    for k, (x, y) in enumerate(((-12.6, 6.1), (9.2, 6.1), (-21.9, 13.2), (21, 2.1))): lampe(M, x, y, z, lod, 4.1 + k * .1, .9, sd + k, sea)
+    baat(M, -5, 9.6, math.pi / 2 + .04, -.3, lod, ('#2f6f86', '#b03a2c')[sd % 2], sd); baat(M, -18.2, 11, .08, -.3, min(2, lod + 1), '#3f5f52', sd + 1, 7.6); kasser(M, -16, 4.2, z, sd); kasser(M, 2.2, 4.3, z, sd + 1); kasser(M, 14.5, .4, z, sd + 2, 4)
+    if lod < 2:
+        for k in range(11): x = -21 + 3.3 * k; cyl(M, x, 6.2, -4.2, z + .6, .15, NAT, seg(lod, 6, 4, 3)); k % 3 == 0 and cyl(M, x, 6.2, z + .6, z + .7, .2, SNO, 5)
+        for k in range(3): cyl(M, -23.2, 4.5 + 4.2 * k, -4.2, z + .6, .15, NAT, 5); cyl(M, -20.8, 4.5 + 4.2 * k, -4.2, z + .6, .15, NAT, 5)
+    return M
+def rorbuvik(lod): return vik(lod, 'rorbuvik', (ROD_N, '#a5342a', '#b5402f', ROD_N, '#9a3026', '#a5342a', HVT), 3, True)
+def gulvik(lod): return vik(lod, 'gulvik', (GUL, '#d89f3a', '#e6b24c', '#d49a34', GUL, '#e0a83e', ROD_N), 6, False)
+
+
+def snowhjell(lod):
+    """A drying ground in the cod season: two long A-frame racks, 24 m of poles in five tiers hung thick with split cod, a lamp on its pole, trodden snow and a sled of fish between them."""
+    M = K.Mesh(f'snowhjell-{lod}'); R = random.Random(8); n = (44, 20, 9)[lod]; P = '#a89d88'
+    for Y in (-5.2, 5.2):
+        for k in range(7 if lod < 2 else 4): x = -12 + 24 * k / (6 if lod < 2 else 3); [bar(M, (x, Y + s * 3.4, -.8), (x + .1, Y - s * .25, 7.1), .1, P, 4) for s in (-1, 1)]
+        for q, z in ((2.65, 1.9), (1.95, 3.3), (1.35, 4.6), (.7, 5.8)):
+            for s in (-1, 1):
+                y = Y + s * q * .92; bar(M, (-12.8, y, z), (12.8, y, z), .06, P, 3 if lod else 4)
+                for k in range(n):
+                    if R.random() < .07: continue
+                    x = -12.3 + 24.6 * (k + .5) / n; l = R.uniform(.85, 1.15); w = 24.6 / n * .4; c = shade(('#d9cba4', '#c9b88e', '#e6dcbc', '#b5a47c')[R.randrange(4)], R.uniform(.9, 1.1)); t = [(x, y, z), (x - w, y + R.uniform(-.1, .1), z - l * .72), (x, y, z - l), (x + w, y, z - l * .72)]; M.face(t, c); M.face(t[::-1], shade(c, .9))
+        bar(M, (-12.8, Y, 7.0), (12.8, Y, 7.0), .08, P, 4); lod < 1 and [bar(M, (-12.8 + 25.6 * k / 18, Y, 7.1), (-12.8 + 25.6 * (k + 1) / 18, Y, 7.1), .1, SNO, 4) for k in range(18) if k % 5]
+    lampe(M, 0, -.4, -.6, lod, 5.6, .6); kasser(M, -3, .3, .05, 4)
+    return M
+
+
+def snowberg(lod, sd=5, e=((0, 0, 6.5, 3.4, 2.5), (4.8, 1.2, 3.4, 2.4, 1.5), (-5.2, -.8, 3, 2, 1.1)), sea=False, nm='snowberg'):
+    """A back of dark gneiss breaking through the snow: wind-bared on its steep sides, snow lying on every ledge and shoulder (sea: tide-black below, ice along the waterline)."""
+    M = K.Mesh(f'{nm}-{lod}'); N = noise(sd); R = random.Random(sd); x0, x1 = min(a - w for a, _, w, *_ in e) - .6, max(a + w for a, _, w, *_ in e) + .6; y0, y1 = min(b - d for _, b, _, d, _ in e) - .6, max(b + d for _, b, _, d, _ in e) + .6; st = (.62, 1.2, 2.2)[lod] * (1.5 if sea else 1); nx, ny = max(5, round((x1 - x0) / st)), max(4, round((y1 - y0) / st)); low = -2.2 if sea else -.9
+    def top(x, y): z = max(h * (1 - min(1.7, math.hypot((x - a) / w, (y - b) / d)) ** 2.1) for a, b, w, d, h in e); z += (.5 + .12 * z) * (N(x * .55 + 9, y * .7 + 2) - .5) * 1.5 + .25 * (N(x * 1.7, y * 1.9) - .5); q = max(0, z) / .7; return max(low, (.55 * q + .45 * (math.floor(q) + min(1, (q - math.floor(q)) * 2.6))) * .7 if z > 0 else z * 1.6)
+    P = [[(x := x0 + (x1 - x0) * (i + (R.uniform(-.22, .22) if 0 < i < nx else 0)) / nx, y := y0 + (y1 - y0) * (j + (R.uniform(-.22, .22) if 0 < j < ny else 0)) / ny, top(x, y)) for j in range(ny + 1)] for i in range(nx + 1)]
+    for i in range(nx):
+        for j in range(ny):
+            q = [P[i][j], P[i + 1][j], P[i + 1][j + 1], P[i][j + 1]]
+            for t in (((0, 1, 2), (0, 2, 3)) if (i + j) % 2 else ((0, 1, 3), (1, 2, 3))):
+                a, b, c = [q[k] for k in t]
+                if max(a[2], b[2], c[2]) < (low + .05 if sea else -.35): continue
+                u, v = [b[k] - a[k] for k in range(3)], [c[k] - a[k] for k in range(3)]; n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]); up = n[2] / (math.sqrt(sum(k * k for k in n)) or 1); x, y, z = [(a[k] + b[k] + c[k]) / 3 for k in range(3)]; w = N(x * .9 + 3, y * .9 + 11)
+                if sea and z < .45: col = ('#2a3034', '#343a3c')[R.randrange(2)] if z < .2 else shade('#c4d6e4', .85 + .15 * w)
+                elif up > .8 - .16 * w: col = shade(SNO, .93 + .07 * w)
+                else: col = shade(('#5c6169', '#686c72', '#53585f', '#6f706f')[int(N(x * .5 + 30, y * .6) * 3.99)], .85 + .35 * w)
+                M.face([a, b, c], col)
+    return M
+def snowbergb(lod): return snowberg(lod, 17, ((0, 0, 3.4, 2.2, 1.5), (2.6, -1, 2, 1.5, .9)), nm='snowbergb')
+def holmsno(lod): return snowberg(lod, 23, ((0, 0, 15, 7, 4.6), (12, 3, 8, 5, 3), (-13, -3, 8, 4.6, 2.4)), True, 'holmsno')
+
+
+def broyte(lod, sd=4, L=12.0, ende=False):
+    """What the plough leaves: 12 m of bank along x, knee to waist high, steep toward the road (+Y), softly lumped (its normals are smoothed: surfaces())."""
+    M = K.Mesh(f'broyte-{lod}'); N = noise(sd); n = (20, 9, 3)[lod]; pr = ((1.5, -.3), (1.02, .1), (.72, .5), (.2, .72), (-.45, .6), (-1.2, .2), (-2.1, -.3)) if lod < 2 else ((1.4, -.3), (.3, .7), (-2.0, -.3)); V = []
+    for k in range(n + 1):   # (every piece ends in the same low profile, so that a row of them runs on unbroken; `ende` runs out to nothing both ways)
+        x = -L / 2 + L * k / n; e = min(1, 3.5 * min(k / n, 1 - k / n)); f = (math.sin(math.pi * k / n) ** .7 if ende else 1); h = f * (.5 + e * (.42 * N(x * .5 + 20, 3) - .08)); V.append([(x, y * (.45 + .55 * f) + e * .4 * (N(x * .8, j * .9 + 5) - .5), (z * h if z > 0 else z) - .12 * (1 - f) + e * f * (.16 * (N(x * 1.3 + 8, j * 1.1) - .5) if 0 < j < len(pr) - 1 else 0)) for j, (y, z) in enumerate(pr)])
+    for a, b in zip(V, V[1:]):
+        for j in range(len(pr) - 1): c = shade(SNO, .97 if j == 0 else 1); M.face([a[j], a[j + 1], b[j + 1]], c); M.face([a[j], b[j + 1], b[j]], c)
+    return M
+def broyteb(lod): M = broyte(lod, 9, ende=True); M.name = f'broyteb-{lod}'; return M
+
+
+def snowgard(lod):
+    """A coast farm under the mountain: a white house with every other window lit, the red barn at an angle, a store house, the yard ploughed and lamp-lit, banks of snow round it."""
+    M = K.Mesh(f'snowgard-{lod}'); l2 = min(2, lod + 1)
+    def h(S):
+        X, Y, H = 6.5, 3.6, 5.0; bx(S, -X - .1, X + .1, -Y - .1, Y + .1, -2, .5, GNE_D); clad(S, -X, X, -Y, Y, .5, H, HVT, lod, .5); gable(S, -X, X, -Y, Y, H, 3.2, .45, SNO, HVT, 'x')
+        for i, x in enumerate((-5, -2.7, 2.7, 5)): [vindu(S, x, Y, z, 1, 1.25, lod, lit=(i + (z > 2)) % 3 != 1, frame='#3f5a6a') for z in (1.3, 3.3)]; [vindu(S, x, -Y, z, 1, 1.25, l2, -1, lit=(i + (z > 2)) % 2 == 0, frame='#3f5a6a') for z in (1.3, 3.3)]
+        for s in (1, -1): [vindu(S, y, s * X, z, .95, 1.2, l2, s, 'y', lit=(y > 0) == (s > 0), frame='#3f5a6a') for y in (-1.7, 1.7) for z in (1.3, 3.3)]; vindu(S, 0, s * X, 5.6, .8, 1, l2, s, 'y', frame='#3f5a6a')
+        bx(S, -1.4, 1.4, Y, Y + 1.8, -1.5, .5, GNE_D); clad(S, -1.2, 1.2, Y, Y + 1.5, .5, 2.9, HVT, l2); snotak(S, -1.2, 1.2, Y - .5, Y + 1.5, 2.9, 1.1, HVT, .3); bx(S, -.5, .5, Y + 1.5, Y + 1.56, .5, 2.6, '#3f5a6a'); glow(.62, .84, Y + 1.5, Y + 1.66, 2.2, 2.5, '#ffe0a8'); pipe(S, 2.2, 0, H + 2.6, H + 4.2)
+    def f(S):
+        X, Y, H = 8.5, 4.5, 5.2; bx(S, -X, X, -Y, Y, -2, 1.5, GNE_D); clad(S, -X - .06, X + .06, -Y - .06, Y + .06, 1.5, H, ROD, lod, .55); gable(S, -X, X, -Y, Y, H, 4, .5, SNO, ROD, 'x'); bx(S, -1.9, 1.9, Y + .06, Y + .13, .2, 4.3, HVT); bx(S, -1.7, 1.7, Y + .13, Y + .16, .2, 4.1, ROD_D); [vindu(S, x, Y + .06, 2.2, 1.1, .85, l2, lit=x > 0) for x in (-6.5, -4, 4, 6.5)]; [vindu(S, 0, s * (X + .06), 5.6, 1, 1.1, l2, s, 'y', False) for s in (1, -1)]; [bx(S, s * X - .12, s * X + .12, Y - .1, Y + .12, 1.5, H, HVT) for s in (1, -1)]
+    for fn, x, y, yaw in ((h, -8, 0, .06), (f, 11, -6.5, -.5)): S, g = part(fn); turn(M, S, x, y, yaw, 0, g)
+    S, g = part(hytta, 4, 4.6, 2.3, OKR, l2, 1.6, 1, False, 0, 2, False, .4); turn(M, S, -19.5, -4, .3, 0, g); lampe(M, 1.6, 5, -.5, lod, 5, .8)
+    return M
+
+
+def snowis(lod):
+    """A frozen seep on the rock above the road, 17 m long: dark stepped gneiss, snow on its ledges, curtains of blue-white ice hung down it."""
+    M = K.Mesh(f'snowis-{lod}'); N = noise(61); R = random.Random(61); nx, nz = ((26, 9), (13, 5), (7, 3))[lod]; H = lambda x: max(1.2, (6.8 - .055 * x * x) * (.8 + .45 * N(x * .3 + 5, 2)))
+    def at(x, t): z = -1 + (H(x) + 1) * t; y = 1.6 - 2.9 * t + 1.3 * (N(x * .55, t * 4 + 3) - .5) - (math.floor(t * 4) * .32 if t < 1 else 1.9); return (x, y, z)
+    G0 = [[at(-8.6 + 17.2 * i / nx, j / nz) for j in range(nz + 1)] + [(-8.6 + 17.2 * i / nx, -6.5, H(-8.6 + 17.2 * i / nx) + .6)] for i in range(nx + 1)]
+    for a, b in zip(G0, G0[1:]):
+        for j in range(nz + 1):
+            for q in ([a[j], a[j + 1], b[j + 1]], [a[j], b[j + 1], b[j]]):
+                u, v = [q[1][k] - q[0][k] for k in range(3)], [q[2][k] - q[0][k] for k in range(3)]; n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]); up = abs(n[2]) / (math.sqrt(sum(k * k for k in n)) or 1); x, z = q[0][0], q[0][2]
+                M.face(q, SNO if j == nz or up > .62 else shade(('#5c6470', '#687080', '#525a66')[int(N(x * .6 + 30, z * .7) * 2.99)], .9 + .3 * N(x, z * 1.3)))
+    for c, w, top in ((-5.6, 1.5, .7), (-2.1, 2.1, .95), (1.9, 1.3, .8), (5.0, 1.9, .75)):
+        for k in range((9, 5, 2)[lod]):
+            x = c + w * (2 * (k + .5) / (9, 5, 2)[lod] - 1) + R.uniform(-.12, .12); e = 1 - .55 * abs((x - c) / w) ** 2; t = top * R.uniform(.82, 1); z1 = -1 + (H(x) + 1) * t; z0 = z1 - (z1 + .4) * e * R.uniform(.72, 1.05); r = w / (9, 5, 2)[lod] * R.uniform(1.0, 1.45); _, y, _ = at(x, t); col = ('#a9d3ee', '#c9e6f6', '#8fc4e4', '#dff1fa')[R.randrange(4)]; g = seg(lod, 6, 5, 4); m = z0 + (z1 - z0) * .55; _, y2, _ = at(x, max(0, (m + 1) / (H(x) + 1))); T = G if k % 3 == 1 and G is not None else M; col = '#3a5a76' if T is G else col; cyl(T, x, max(y, y2) + .05, m, z1, r * .95, col, g, r * .6); cyl(T, x, max(y, y2) + .12, z0, m, r * (.25 if z0 > .4 else 1.35), shade(col, 1.04), g, r * .95)
+    return M
+
+
+def snowbjork(lod):
+    """Seven mountain birches in the lee of a bank, bare and rimed: white stems, dark at the forks, twigs furred with frost."""
+    M = K.Mesh(f'snowbjork-{lod}'); R = random.Random(12)
+    for x, y, h in ((-6.2, .6, 5.2), (-4.1, -1.7, 6.4), (-1.6, .9, 5.8), (.7, -1.4, 7.2), (2.9, .7, 5.4), (4.9, -1.1, 6.6), (6.8, .8, 4.8)):
+        lx = R.uniform(-.5, .5); top = (x + lx, y, h); bar(M, (x, y, -.5), (x + lx * .4, y, h * .5), .13, '#dfe3e4', seg(lod, 6, 4, 3)); bar(M, (x + lx * .4, y, h * .5), top, .08, '#cfd6da', seg(lod, 5, 3, 3))
+        for k in range((11, 8, 5)[lod]):
+            t = .25 + .68 * k / (11, 8, 5)[lod]; a = k * 2.4 + x; l = h * .36 * (1.15 - t); b = (x + lx * t, y, h * t); e = (b[0] + math.cos(a) * l, b[1] + math.sin(a) * l, b[2] + l * .95); bar(M, b, e, .045, '#59525a', 3)
+            for q in range((4, 2, 1)[lod]): u = .4 + .6 * (q + .5) / (4, 2, 1)[lod]; m = [b[i] + (e[i] - b[i]) * u for i in range(3)]; d = a + (1, -1)[q % 2] * .9; f = l * .42; bar(M, m, (m[0] + math.cos(d) * f, m[1] + math.sin(d) * f, m[2] + f * .75), (.035, .05, .07)[lod], ('#dfeaf4', '#eef5fb')[q % 2], 3)
+    return M
+
+
+def snowplog(lod):
+    """The plough waiting in a lay-by: an orange lorry, its blade down, cab lit, the amber beacon going, sand in the back."""
+    M = K.Mesh(f'snowplog-{lod}'); O, OD = '#e8791e', '#b85a14'; bx(M, -1.25, 1.25, -4.2, 3.0, .75, 1.05, '#2b3038'); bx(M, -1.25, 1.25, 1.1, 3.4, 1.0, 2.2, O); bx(M, -1.2, 1.2, 1.1, 3.1, 2.2, 3.25, O); bx(M, -1.25, 1.25, 1.0, 3.2, 3.25, 3.4, SNO); glow(-1.05, 1.05, 3.1, 3.13, 2.3, 3.1, '#e8b870'); [glow(*sorted((q * 1.2, q * 1.23)), 1.5, 2.8, 2.35, 3.05, '#e8b870') for q in (1, -1)]
+    bx(M, -1.25, 1.25, -4.2, .8, 1.05, 2.5, OD); bx(M, -1.15, 1.15, -4.0, .6, 2.5, 2.75, '#8a7a62'); [bx(M, q * 1.26 - .02, q * 1.26 + .02, -4.1, .7, 1.5, 1.7, HVT) for q in (1, -1)]; cyl(M, 0, 2, 3.4, 3.5, .16, '#2b3038', 6); cyl(G or M, 0, 2, 3.5, 3.78, .15, '#ff9a1e', 6); [glow(x - .2, x + .2, 3.4, 3.44, 1.35, 1.65, '#fff0c8') for x in (-.85, .85)]; [glow(x - .13, x + .13, -4.24, -4.2, 1.2, 1.4, '#d83a2a') for x in (-1, 1)]
+    for x in (-1.05, 1.05): [cyl_x(M, x, y, .52, .52, .36, '#1c1f24', seg(lod, 12, 8, 6)) for y in (2.2, -2.2, -3.4)]
+    q = [(-1.9, 4.9, .05), (1.9, 4.1, .05), (1.9, 4.45, 1.35), (-1.9, 5.25, 1.45)]; M.face(q, O); M.face(q[::-1], '#e9e4d8'); [bar(M, (x, 3.4, .9), (x, 4.5, .7), .09, '#2b3038', 4) for x in (-.6, .6)]; dome(M, -2.6, 5.4, -.2, [(1.1, 0), (.9, .5), (0, .9)], SNO, 7); return M
+
+
+def snownaust(lod):
+    """A pair of boathouses at the tide: red and tarred, snow to the eaves, one open and lit with a boat on its slip, a lamp at the corner."""
+    M = K.Mesh(f'snownaust-{lod}')
+    for x, c, h, o in ((-3.6, '#b03a2c', 3.0, 1), (3.4, '#7a6a58', 2.7, 0)):
+        bx(M, x - 2.7, x + 2.7, -5, 4, -2.5, .25, GNE_D); clad(M, x - 2.6, x + 2.6, -5, 4, .25, h, c, lod, .42); snotak(M, x - 2.6, x + 2.6, -5, 4, h, 2.3, c); bx(M, x - 1.75, x + 1.75, 4, 4.07, .2, 2.75, HVT)
+        if o: glow(x - 1.55, x + 1.55, 4.07, 4.1, .25, 2.6, '#c98a44'); [bx(M, x + q * 1.65, x + q * 1.78, 4, 5.6, .25, 2.6, shade(c, .85)) for q in (1, -1)]; ES.hull(M, x, 6.2, .1, 5.2, 1.6, .75, HVT, TRE_L, n=seg(lod, 9, 6, 5)); speil(x, 10.5, 2, 9, -.45, 3, '#d99a50')
+        else: bx(M, x - 1.55, x + 1.55, 4.07, 4.1, .25, 2.6, shade(c, .7)); bx(M, x - .05, x + .05, 4.1, 4.14, .25, 2.6, HVT)
+        vindu(M, x, 4, h + .5, .7, .8, lod, lit=bool(o)); [bar(M, (x + q * .8, 4, .1), (x + q * .8, 11, -1.6), .1, TRE_D, 4) for q in (1, -1)]; vindu(M, -1, x + (1 if x > 0 else -1) * 2.6, 1.3, .9, .9, lod, 1 if x > 0 else -1, 'y')
+    lampe(M, 0, 4.3, -.2, lod, 4.4, .8, 4); kasser(M, 6.9, 2.4, .1, 3, 4); return M
+
+
+def stikk(lod): M = K.Mesh(f'stikk-{lod}'); cyl(M, 0, 0, -.3, 2.3, .035, '#c8382a', (5, 3, 3)[lod], .028); lod < 1 and bx(M, -.045, .045, -.045, .045, 1.75, 1.95, '#f4f7fa'); return M
+
+
+def snowport(lod):
+    """The mouth of an avalanche gallery: a concrete front with its arch (9.8 m wide), a lamp over it, a metre of snow on its brow, and on the hill's side (−X) rock and snow falling to the road's edge."""
+    M = K.Mesh(f'snowport-{lod}'); C = ('#9aa2ad', '#a4acb6', '#929aa6'); A = [(4.9 * math.cos(math.pi - math.pi * k / 12), 3.1 + 3.95 * math.sin(math.pi * k / 12)) for k in range(13)]; A = [(-4.9, -.8)] + A + [(4.9, -.8)]; T = 9.3
+    for (a, b), (c, d) in zip(A, A[1:]):
+        if abs(a - c) < .01: continue
+        M.face([(c, 0, d), (a, 0, b), (a, 0, T), (c, 0, T)], C[int(abs(a) * 1.7) % 3]); M.face([(a, 0, b), (c, 0, d), (c, -1.4, d), (a, -1.4, b)], '#b4bac2')
+    for q in (1, -1):
+        for j in range(5): z0, z1 = -3 + 12.3 * j / 5, -3 + 12.3 * (j + 1) / 5; bx(M, q * 4.9, q * (7.4 if q > 0 else 8.6), -1.4, .0, z0, z1, C[(j + (q > 0)) % 3])
+        bx(M, q * 4.9, q * 5.35, 0, .22, -1, 3.1, '#c2c8cf')
+    for (a, b), (c, d) in zip(A[1:-1], A[2:-1]): e = lambda x, z: (x * 1.09, .22, 3.1 + (z - 3.1) * 1.115); M.face([(c, .22, d), (a, .22, b), e(a, b), e(c, d)], '#c2c8cf'); M.face([e(a, b), (e(a, b)[0], 0, e(a, b)[2]), (e(c, d)[0], 0, e(c, d)[2]), e(c, d)][::-1], '#aab1ba')
+    n = seg(lod, 12, 8, 4); N = noise(77)
+    for k in range(n): a, b = -8.8 + 16.6 * k / n, -8.8 + 16.6 * (k + 1) / n; f = lambda x: T + .75 + .5 * N(x * .5, 4); P = [[(x, .35, T - .1 - .3 * N(x * 2, 1)), (x, .25, f(x) - .25), (x, -.6, f(x)), (x, -5, f(x) + .8)] for x in (a, b)]; [M.face([P[0][j], P[1][j], P[1][j + 1], P[0][j + 1]][::-1], SNO) for j in range(3)]
+    glow(-1.1, 1.1, .3, .5, 8.1, 8.3, '#ffe0a8'); bx(M, -1.2, 1.2, 0, .55, 8.3, 8.42, '#2c3438')
+    nx, ny = ((20, 12), (10, 7), (6, 4))[lod]; hh = lambda x: 9.0 + .78 * (x - 5); V = []
+    for i in range(nx + 1):
+        x = 8.0 + 27 * i / nx; V.append([])
+        for j in range(ny + 1): t = j / ny; h = hh(x); V[-1].append((-(x + 1.0 * (N(x * .4, j * .8) - .5)), -.8 + (4.5 + .42 * h) * t + .8 * (N(x * .5 + 9, j) - .5), h * (1 - t) ** 1.25 + (1.6 * (N(x * .45 + 3, j * .9 + 8) - .5) if j < ny else -2.5)))
+    for a, b in zip(V, V[1:]):
+        for j in range(ny):
+            for q in ([a[j], a[j + 1], b[j + 1]], [a[j], b[j + 1], b[j]]):
+                u, v = [q[1][k] - q[0][k] for k in range(3)], [q[2][k] - q[0][k] for k in range(3)]; m = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]); up = m[2] / (math.sqrt(sum(k * k for k in m)) or 1); q = q if up >= 0 else q[::-1]; w = N(q[0][0] * .5 + 60, q[0][2] * .5); M.face(q, shade(SNO, .95 + .05 * w) if abs(up) > .5 + .25 * w else shade('#646c78', .85 + .35 * w))
+    return M
+
+
 ALL = [bil, bilb, bobil, flagg, postkasse, benk, vaffel, hus, husb, husc, naust, sau]
 KITS = {'atlanter': [f for f in ALL if f not in (hus, husb, husc, naust, bilb)] + [stabbur, fyr, brenning, skoyte, laan, laanb, fjos, hustadkyrkje, steingard, baller, traktor, svarock, skjerrock, skjerrockb,
                      sjohus, naustrad, robat, kolonne, kapitel, eldhus, svevesti, fiskebru, fiskebrub, haholmen],
         'troll': [f for f in ALL if f not in (hus, husb, husc, naust)] + [stabbur, skigard, troll, senter, plattform, varde, skilt, tog, laan, fjos, steingard, baller, mur, murb, murc, murlinje, bergvegg, ur, urb, bispen, kongen, trolltind, stigbru, tunet, hytterad, telt, tindesenter, stasjon],
         'geiranger': ALL + [stabbur, skigard, cruise, ferje, hotell, atte, bom, skywalk, hytte, varde, snokant, tind, skoyteb],
-        'lofoten': ALL + [kyrkje, rorbu, rorbub, rorburad, hjell, sjark, sjarkb, brygge, snomann, spark, lykt, baal, skoyte, holmeb]}
+        'lofoten': [f for f in ALL if f not in (sau, bobil, benk, hus, husb, husc, naust)] + [kyrkje, rorbu, rorbub, sjark, sjarkb, snomann, spark, lykt, baal, skoyte, rorbuvik, gulvik, snowhjell, snowberg, snowbergb, holmsno, broyte, broyteb, snowgard, snowis, snowbjork, snowplog, snownaust, stikk, snowport, fyr]}
 
 
 
 WOODEN = ('laan', 'laanb', 'fjos', 'hustadkyrkje', 'sjohus', 'naustrad', 'eldhus', 'haholmen', 'stasjon', 'tunet', 'hytterad')
-BARE = ('mur', 'murlinje', 'murb', 'murc', 'bergvegg', 'bergveggb', 'ur', 'urb', 'bispen', 'kongen', 'trolltind', 'stigbru', 'senter', 'plattform', 'troll', 'telt', 'tindesenter', 'varde', 'skilt', 'tog', 'skigard', 'svarock', 'skjerrock', 'skjerrockb', 'kolonne', 'kapitel', 'brenning', 'robat', 'baller', 'traktor', 'skoyte', 'skoyteb', 'svevesti', 'fiskebru', 'fiskebrub', 'steingard', 'gravlund')   # rock, marble, paint, steel: no building texture
+BARE = ('rorbuvik', 'gulvik', 'snowhjell', 'snowberg', 'snowbergb', 'holmsno', 'broyte', 'broyteb', 'snowgard', 'snowis', 'snowbjork', 'snowplog', 'snownaust', 'stikk', 'snowport', 'rorbu', 'rorbub', 'sjark', 'sjarkb', 'snomann', 'mur', 'murlinje', 'murb', 'murc', 'bergvegg', 'bergveggb', 'ur', 'urb', 'bispen', 'kongen', 'trolltind', 'stigbru', 'senter', 'plattform', 'troll', 'telt', 'tindesenter', 'varde', 'skilt', 'tog', 'skigard', 'svarock', 'skjerrock', 'skjerrockb', 'kolonne', 'kapitel', 'brenning', 'robat', 'baller', 'traktor', 'skoyte', 'skoyteb', 'svevesti', 'fiskebru', 'fiskebrub', 'steingard', 'gravlund')   # rock, marble, paint, steel: no building texture
 
 # (the Atlantic Road's kinds in two levels, not three: every level of every kind is a draw call wherever on the route one is in view; from 180 m out
 #  the coarsest stands, and what is only ever seen close has one)
 LEVELS = {k: (0,) for k in ('postkasse', 'benk', 'eldhus', 'vaffel', 'flagg', 'robat', 'fiskebrub', 'bispen', 'kongen', 'trolltind', 'skilt', 'telt', 'tog')}
-LEAN = ('atlanter', 'troll')
+LEAN = ('atlanter', 'troll', 'lofoten')
 
 
 def surfaces(path):
@@ -969,6 +1203,15 @@ def surfaces(path):
             elif abs(up) < .2 and y < 1 and sat < .12 and .4 < hi < .7: c = 15
             if c: out[t * 3:t * 3 + 3] = bytes([c | 2 << 4]) * 3
         a['osTrim'] = base64.b64encode(bytes(out)).decode()
+    for nm, a in d['assets'].items():   # snow lies soft: banks smooth, rock only across its gentle edges (a face's normal averaged with its neighbours' within the angle)
+        lim = {'broyte': -1, 'broyteb': -1, 'snowberg': .72, 'snowbergb': .72, 'holmsno': .72, 'snowis': .8, 'snowport': .75}.get(nm.removeprefix('no_').split('-')[0])
+        if lim is None: continue
+        raw = base64.b64decode(a['position']); P = struct.unpack(f'<{len(raw) // 2}h', raw); V = [P[i:i + 3] for i in range(0, len(P), 3)]; F, at = [], {}
+        for t in range(0, len(V), 3):
+            p, q, r = V[t:t + 3]; u, v = [q[i] - p[i] for i in range(3)], [r[i] - p[i] for i in range(3)]; F.append((u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])); [at.setdefault(V[t + i], []).append(t // 3) for i in range(3)]
+        U = [tuple(x / (math.sqrt(sum(y * y for y in n)) or 1) for x in n) for n in F]; out = bytearray()
+        for i, v in enumerate(V): n0 = U[i // 3]; w = [F[k] for k in at[v] if sum(x * y for x, y in zip(U[k], n0)) > lim]; n = [sum(x[j] for x in w) for j in range(3)]; l = math.sqrt(sum(x * x for x in n)) or 1; out += struct.pack('3b', *(round(127 * x / l) for x in n))
+        a['normal'] = base64.b64encode(bytes(out)).decode()
     json.dump(d, open(f, 'w'), separators=(',', ':'))
 
 

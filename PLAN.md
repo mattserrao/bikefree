@@ -3563,6 +3563,13 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.25.0 — Route polish, deep: batch 2, and a sharp distance (branch `route-polish-b2`, 18 Dec)
+
+- Routes: Queenstown, Tokyo, Lofoten, Sydney, Meteora, Chapman's Peak, reviewed and rebuilt stretch by stretch. 16 of 61 country routes are now polished (project doc `claude/route-polish-list.md`).
+- All country routes are sharp to the horizon: the softened distance (post.js DOF, from 150 m) is off for them (`world.js` `_sharp`); a scene's `grade` can still set `dof`. Other maps and Osnabrück keep it.
+- `far-terrain.js`: `crag` in a route's far-land file draws ribs and snow gullies (Queenstown's Remarkables).
+- Larger than life on purpose: the Opera House, Meteora's monasteries, the Sentinel, the Remarkables.
+
 ## v1.24.0 — Route polish, deep: the first ten routes (branch `route-polish-deep`, 18 Dec)
 
 Ten country routes reviewed and rebuilt stretch by stretch, and faults fixed for all country routes. The list of all 61: project doc `claude/route-polish-list.md`.
