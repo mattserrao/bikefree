@@ -565,7 +565,7 @@ def briar(lod):
             a = i + q * 2.4; r = s * (.12 + .1 * q) * (1, 1.5)[lod]; k = s * R.uniform(.3, .46); z = s * .06 + (s * .62 - r * .55) * (q % 2 or .35); B_.append((x + math.cos(a) * r, y + math.sin(a) * r, z, k)); dome(M, *B_[-1][:3], [(k * .6, 0), (k, k * .45), (k * .7, k * .95), (0, k * 1.25)], L[(i * 2 + q) % 5], 6 - lod)
         for k in range((6, 3)[lod]): a = k * 2.399 + i; r = s * R.uniform(.7, 1.05); bar(M, (x, y, .1), (x + math.cos(a) * r * .7, y + math.sin(a) * r * .7, s * R.uniform(.7, 1.05)), .018, '#6f5238', 3)
         if lod == 0:
-            for k in range(18): bx_, by_, bz, kk = B_[k % 7]; a, u = R.uniform(0, math.tau), R.uniform(.45, 1.0); dome(M, bx_ + math.cos(a) * kk * u, by_ + math.sin(a) * kk * u, bz + kk * (1.2 - .8 * u * u), [(.035, 0), (.05, .045), (0, .09)], '#a83a30', 4)
+            for k in range(9): bx_, by_, bz, kk = B_[k % 7]; a, u = R.uniform(0, math.tau), R.uniform(.45, 1.0); dome(M, bx_ + math.cos(a) * kk * u, by_ + math.sin(a) * kk * u, bz + kk * (1.2 - .8 * u * u), [(.035, 0), (.05, .045), (0, .09)], '#a83a30', 4)
     return M
 
 
