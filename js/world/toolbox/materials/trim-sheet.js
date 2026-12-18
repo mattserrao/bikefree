@@ -187,7 +187,12 @@ export function withTrimSheet(m, key = 'ts') {
       .replace(anchor('#include <common>'), `#include <common>\n${KIT_COMMON}`)
       .replace(anchor('#include <worldpos_vertex>'), `#include <worldpos_vertex>
         vTsId = floor(aTS.x + 1e-3); vTsStain = (aTS.x - vTsId) * 256. / 255.; vTsH = aTS.y;
-        vTsP = (modelMatrix * vec4(transformed, 1.)).xyz; vTsN = normalize(mat3(modelMatrix) * objectNormal);`);
+        #ifdef USE_INSTANCING
+        // [colombia 2, 17 Dec] placed models (city/kit-place.js) are instanced: the surface's place and facing are the instance's
+        vTsP = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz; vTsN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal); vTsH *= length(instanceMatrix[1].xyz);
+        #else
+        vTsP = (modelMatrix * vec4(transformed, 1.)).xyz; vTsN = normalize(mat3(modelMatrix) * objectNormal);
+        #endif`);
     shader.fragmentShader = shader.fragmentShader
       .replace(anchor('#include <common>'), `#include <common>\n${TRIM_GLSL}\n${KIT_FRAG_COMMON}`)
       .replace(anchor('#include <color_fragment>'), `#include <color_fragment>\n${KIT_COLOR}`)

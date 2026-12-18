@@ -53,7 +53,7 @@ import { HairpinWalls } from './toolbox/structures/hairpin-walls.js';
 import { Boards } from './toolbox/roadside/boards.js';
 import { sceneIdOf } from '../segments.js';   // [11 Dec, segments on every map] the route's segments file
 import { PHONE_UA } from './graph/device.js';
-import { installTrimSheet } from './toolbox/materials/trim-sheet.js';
+import { installTrimSheet, withTrimSheet } from './toolbox/materials/trim-sheet.js';
 import { preloadRelief } from './toolbox/landmarks/osnabrueck/relief.js';   // [osn detail]
 
 // Tree cards stream in large tiles, at a fraction of the scatter's candidate density.
@@ -365,7 +365,8 @@ export class StylizedTerrain {
       const list = [...heroPlace, ...(this._routePlace || [])].filter((q) => q.overRoad || clearOfStreet(q));   // (overRoad: a footbridge, the finish barriers, a painted hump)
       this.placedOutOfStreet = heroPlace.length + (this._routePlace?.length || 0) - list.length;
       // ([km18 perf, 13 Dec] placeLodM: the scene's LOD distances for its placed models; default kit-place PLACE_LOD_M)
-      this.placed = placeKitAssets(this.routeKits, list, { heightAt: (x, z) => this.landscape.heightAt(x, z), glow: this.config.placeGlow ?? 1, ...(this.config.placeLodM ? { lodM: this.config.placeLodM } : {}) });
+      if (this.config.placeTrim && this.qualityKey !== 'low') installTrimSheet(this.renderer, this.qualityKey);   // [colombia 2] the kits' own surfaces (scene placeTrim)
+      this.placed = placeKitAssets(this.routeKits, list, { heightAt: (x, z) => this.landscape.heightAt(x, z), glow: this.config.placeGlow ?? 1, ...(this.config.placeTrim && this.qualityKey !== 'low' ? { trim: withTrimSheet } : {}), ...(this.config.placeLodM ? { lodM: this.config.placeLodM } : {}) });
       this.placed.group.name = 'Placed models (route kit)';
       this.group.add(this.placed.group);
     }
@@ -1607,7 +1608,7 @@ export class StylizedTerrain {
       const common = makeEndlessTrees({ summer: this.config.season !== 'fall', only: new Set(Object.values(swap)), shapes: !onPhone });
       // ([hetchhetchy] a species the common kit doesn't grow — the desert kit's ponderosa, its oaks — grown on its own)
       const missing = new Set(Object.values(swap).filter((sp) => !common.species[sp]));
-      if (missing.size) Object.assign(common.species, makeUpstateTrees({ desert: true, andes: true, italia: true, japan: true, aotearoa: true, norge: true, kaap: true, southern: true, maghreb: true, only: missing }).species);   // ([km18, 12 Dec] andes: the Valle del Cauca's)
+      if (missing.size) Object.assign(common.species, makeUpstateTrees({ desert: true, andes: true, italia: true, japan: true, aotearoa: true, norge: true, kaap: true, southern: true, maghreb: true, cordillera: true, only: missing }).species);   // ([km18, 12 Dec] andes: the Valle del Cauca's)
       for (const [name, sp] of Object.entries(swap)) {
         if (common.species[sp]) kit.species[name] = common.species[sp];
         // ([alp trees] an understory piece too — a pack's shrub onto a grown one: Alpe d'Huez's hazel, alder, willow)
