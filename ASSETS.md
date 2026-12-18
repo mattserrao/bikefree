@@ -933,7 +933,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `wu_shrine-glow` | icone/wuling.json | 36 | wuling |
 | `wu_station` | icone/wuling.json | 2504 / 2504 / 560 | wuling |
 | `wu_station-glow` | icone/wuling.json | 60 | wuling |
-| `wu_stone` | icone/wuling.json | 264 / 264 / 52 | wuling |
+| `wu_stone` | icone/wuling.json | 196 / 196 / 196 | wuling |
 | `wu_taxi` | icone/wuling.json | 366 / 270 / 222 | wuling |
 | `wu_tea` | icone/wuling.json | 844 / 656 / 490 | wuling |
 | `wu_tea-glow` | icone/wuling.json | 12 | wuling |

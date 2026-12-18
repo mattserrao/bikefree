@@ -576,7 +576,7 @@ self.BIKEFREE_DATA_FILES = {
  "models/icone/haleakala.json": "579a7822c1",
  "models/icone/snaefell.json": "02d038f8ab",
  "models/icone/stelvio.json": "19737e87a5",
- "models/icone/wuling.json": "a3fd3a527b",
+ "models/icone/wuling.json": "34d29baeab",
  "models/italia/kit.json": "66606ca8b5",
  "models/kaap/capepoint.json": "171c72698a",
  "models/kaap/chapmans.json": "c86bfd6272",

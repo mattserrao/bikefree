@@ -3563,6 +3563,27 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.21.0 — World Classics: Stelvio, Haleakalā, Wuling Pass, Snaefell Mountain (branch `iconic-test`, 17 Dec)
+
+Owner: "Routes may be shorter. Pick the four highest quality routes and build these on a test branch." Answers: Stelvio whole, the others their best part; fewer routes,
+fully polished, before all four roughed in; Stelvio on an early-summer morning with snow banks, Haleakalā at sunrise above the clouds, Wuling in late sun over a sea of
+cloud, the Isle of Man bright and breezy, dressed as a cycling race day; each route in its own place in the menu, one tour across the four; segments, achievements, a race
+on each, kit.
+
+- [x] Routes (`tools/iconic_scenes.py`): Stelvio 24.3 km / 1,843 m (Prato → the pass, 2,757 m), Haleakalā 17.6 km / 976 m (the park gate → the summit, 3,055 m), Wuling
+      Pass 14.2 km / 945 m (Guanyuan → Dayuling → 3,275 m), Snaefell Mountain 22.5 km / about 490 m (Ramsey → the Bungalow → Creg-ny-Baa → Douglas).
+- [x] The Stelvio's 48 bends found on the road's own line, a numbered stone and a sign at each; its bend easing capped (`roadAlign.turns.maxSteps`: 17 s of loading → 0.3 s).
+- [x] New effect `effects/cloud-sea.js` (scene key `cloudSea`): a sea of cloud below a high road, one draw call, its shores thinned by the far land's own ground.
+- [x] New planting keys: `vegetation.maxSlope` (nothing rooted on cliffs), `vegetation.coverBands` (the verge's plants by height).
+- [x] Blender kits `models/icone/*.json` (`tools/blender/icone/icone.py`), about 80 new models; plant packs pacific, formosa, manx (`packs/iconic.js`); styles vinschgau, passo, manx,
+      hehuan; sign styles us, tw, im.
+- [x] Menu: Stelvio in Italy; Hawaii, Taiwan and the Isle of Man on the globe; Tour of the World Classics (4 stages); nine segments, 37 achievements; kit: six jerseys (a new pattern,
+      `hairpins`), shorts, two frames, helmet, glasses, socks, tyres, tape, gloves, the view emote (the twentieth: key /); two flags.
+- [x] Checked: course check (no fails), clipping check (no fails), photos, targeted tests. Not run: the full test suite.
+- Not like the real ones: the gate, stalls, geese, silverswords, boulders, snow banks and farm walls are placed by hand; more trees on Hehuanshan's ridges than there are; the
+  grandstand, inn and lodges are simplified; riders keep right on the Isle of Man; race names invented; the motorcycle race's name and marks left out.
+- [ ] Ride it on the owner's devices (frame rate, trainer feel); then merge.
+
 ## v1.20.0 — Route polish, phases 1 and 2 (branch `polish-phase2-test`, 17 Dec)
 
 Owner: judge the country routes and polish them step by step. Plan and ratings: the project docs `route-polish-build-plan-2026-12-17` and `route-polish-tools-plan-2026-12-17`.

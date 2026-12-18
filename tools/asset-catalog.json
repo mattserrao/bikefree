@@ -10636,9 +10636,9 @@
    "kit": "models/icone/wuling.json",
    "kind": "other",
    "lods": [
-    264,
-    264,
-    52
+    196,
+    196,
+    196
    ],
    "format": "bikefree-scenery-1",
    "users": [

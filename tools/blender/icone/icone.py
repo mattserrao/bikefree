@@ -286,13 +286,12 @@ def cafe(lod):
 
 
 def stone(lod):
-    """The pass stone: a tall slab of grey marble on a stepped base, its name cut in red down the face."""
+    """The pass stone: a tall slab of grey marble on a stepped base, its height cut in red down the face."""
     M = K.Mesh(f'stone-{lod}'); bx(M, -2.2, 2.2, -1.4, 1.4, -1, .25, SLT_L); bx(M, -1.6, 1.6, -.9, .9, .25, .55, SLT); P = [(-.85, .55), (.85, .55), (.95, 2.2), (.8, 3.3), (.25, 3.75), (-.45, 3.6), (-.9, 2.9), (-.95, 1.6)]; M.face([(x, .28, z) for x, z in P][::-1], '#d8d6d0'); M.face([(x, -.28, z) for x, z in P], '#c4c2bc'); [M.quad((a, -.28, b), (a, .28, b), (c, .28, d), (c, -.28, d), '#b4b2ac') for (a, b), (c, d) in zip(P, P[1:] + P[:1])]
-    S = lambda x, z, u, v: bar(M, (x, .3, z), (u, .3, v), .032, RED_T, 4)
-    if lod < 2:   # (two characters and the height: strokes, not a font)
-        for a in ((-.4, 3.1, .25, 3.1), (-.3, 2.85, .1, 2.85), (-.28, 2.7, -.28, 2.35), (-.06, 2.85, -.06, 2.35), (-.06, 2.6, .12, 2.6), (-.45, 2.32, .12, 2.38), (.12, 3.3, .42, 2.35), (.42, 2.35, .48, 2.5), (.36, 3.2, .44, 3.08)): S(*a)
-        for a in ((0, 2.15, 0, 1.98), (-.25, 2.1, -.25, 1.98), (.25, 2.1, .25, 1.98), (-.25, 1.98, .25, 1.98), (-.25, 1.88, -.45, 1.7), (-.25, 1.88, -.05, 1.72), (-.38, 1.62, -.12, 1.62), (-.25, 1.62, -.25, 1.3), (.02, 1.86, .46, 1.86), (.08, 1.74, .4, 1.74), (.08, 1.74, .08, 1.42), (.4, 1.74, .4, 1.42), (.08, 1.58, .4, 1.58), (.08, 1.42, .4, 1.42), (.14, 1.4, .02, 1.28), (.32, 1.4, .46, 1.28)): S(*a)
-        bx(M, -.5, .5, .28, .31, .8, 1.02, RED_T)
+    SEG = {'3': 'abgcd', '2': 'abged', '7': 'abc', '5': 'afgcd'}   # (the height, read downwards: figures, not brushwork)
+    for n, ch in enumerate('3275'):
+        z = 2.72 - .58 * n; w, h = .19, .22; P_ = {'a': (-w, 2 * h, w, 2 * h), 'b': (w, 2 * h, w, h), 'c': (w, h, w, 0), 'd': (-w, 0, w, 0), 'e': (-w, h, -w, 0), 'f': (-w, 2 * h, -w, h), 'g': (-w, h, w, h)}
+        for q in SEG[ch]: a, b, c, d = P_[q]; bar(M, (-a, .3, z + b), (-c, .3, z + d), .04, RED_T, 4)   # (seen from +Y, x runs to the left)
     return M
 def deck(lod): M = K.Mesh(f'deck-{lod}'); bx(M, -7, 7, -3, 3, -.1, .25, '#9a7a5a'); [bx(M, x - .15, x + .15, y - .15, y + .15, -4, -.1, '#6b4630') for x in (-6.5, 0, 6.5) for y in (-2.6, 2.6)]; [bar(M, (x, -2.9, .25), (x, -2.9, 1.35), .06, '#6b4630', 4) for x in range(-7, 8, 2)]; [bar(M, (-7, -2.9, z), (7, -2.9, z), .05, '#6b4630', 4) for z in (.8, 1.35)]; n = seg(lod, 8, 6, 4); [person(M, x, -2.2, .25, c, h=h_, n=n) for x, c, h_ in ((-5, '#d8432f', '#e0b392'), (-4.2, '#2f7a74', '#d8a884'), (-1.2, '#f0c23a', '#e0b392'), (1.6, '#f3efe4', '#d8a884'), (2.4, '#3f7fae', '#e0b392'), (5.2, '#8a5aa0', '#d8a884'))]; return M
 def block(lod): M = K.Mesh(f'block-{lod}'); [(bx(M, x - .55, x + .55, -.14, .14, -.5, .56, '#d4d1c6'), [bx(M, x - .55 + .37 * k, x - .37 + .37 * k, *sorted((s * .14, s * .152)), .24, .46, '#26221f' if k % 2 else '#eab42a') for k in range(3) for s in (1, -1)]) for x in (-2, 0, 2)]; return M
