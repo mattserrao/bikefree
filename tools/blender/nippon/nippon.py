@@ -9,8 +9,11 @@ model that has lit parts also exports them as `<name>-glow` (js/world/toolbox/ci
                 (drinks machines), jp_nobori (banner flags), jp_yatai (a food stall), jp_jizo (roadside figures), jp_ishigaki (8 m of castle wall),
                 jp_hanami (a picnic under the blossom), jp_keitora, jp_kei, jp_kuruma, jp_basu (parked: all invented), jp_ema (a prayer-board rack)
   Shimanami     jp_shiro (Imabari's white keep on its stone base), jp_yagura (a corner turret), jp_shiromon (its gatehouse), jp_gyosen (a fishing
-                boat), jp_todai (a lighthouse), jp_mikan (a citrus plot), jp_kura (a white storehouse), jp_kuren (a shipyard crane), jp_fune (a
-                ship on the slip), jp_chari (a cyclists' rest stop), jp_teibo (6 m of sea wall)
+                boat), jp_todai (a lighthouse), jp_kuren (a shipyard crane), jp_chari (a cyclists' rest stop), jp_teibo (6 m of sea wall), jp_mura, jp_murab,
+                jp_murac (24 m of village: houses, walls, gardens, a net yard), jp_danbata, jp_danbatab (18 m of citrus terraces), jp_hausu (plastic houses
+                and greens), jp_gyoko, jp_gyokob (fishing harbours), jp_ikesu (sea-bream cages), jp_naiko, jp_tanka, jp_feri, jp_gyosenw (vessels under way),
+                jp_uzu (tide rips), jp_jitensha, jp_jitenshab, jp_hashito (24 m of the bridges' cycle way, their lamps), jp_rasen (the spiral ramp), jp_zosen,
+                jp_zosenhei, jp_jibu (a building berth, the yard's fence, its crane), jp_yashiro (a shore shrine), jp_tera (a temple front)
   Kyoto         jp_romon (a vermilion two-storey gate), jp_senbon (6 m of torii tunnel), jp_goju (the five-storey pagoda), jp_otorii (the great
                 red gate, 24 m), jp_nishimon (the shrine gate over its steps), jp_niomon (a temple's grand timber gate), jp_kinkaku (the golden
                 pavilion), jp_takegaki (6 m of bamboo fence), jp_tsuiji (6 m of palace wall), jp_randen (a little tram), jp_jinrikisha, jp_chaya
@@ -333,24 +336,6 @@ def todai(lod):
     return M
 
 
-def mikan(lod):
-    """A dozen citrus bushes on their terrace, still carrying fruit."""
-    M = K.Mesh(f'mikan-{lod}'); R = random.Random(12)
-    for i in range(4):
-        for j in range(3):
-            x, y, r = -5.4 + i * 3.6 + R.uniform(-.3, .3), -3 + j * 3 + R.uniform(-.3, .3), R.uniform(1.15, 1.45); n = seg(lod, 9, 6, 5); c = R.choice(('#3f6a34', '#48743a', '#39602f'))
-            cyl(M, x, y, -.3, .6, .12, KI, 4); dome(M, x, y, .35, [(r * .75, 0), (r, r * .5), (r * .85, r * 1.1), (r * .4, r * 1.55), (0, r * 1.65)], c, n)
-            for k in range(11 if lod == 0 else 5 if lod == 1 else 0): a = R.uniform(0, math.tau); h = R.uniform(.2, 1.15); cyl(M, x + math.cos(a) * r * .95, y + math.sin(a) * r * .95, .35 + r * h - .09, .35 + r * h + .09, .1, '#f08a24', 5)
-    return M
-
-
-def kura(lod):
-    M = K.Mesh(f'kura-{lod}'); bx(M, -4, 4, -3, 3, -1, 5, SHIKKUI, skip=('b',)); bx(M, -4.06, 4.06, -3.06, 3.06, -1, 1.5, '#3f4347', skip=('b', 't'))
-    for k in range(9 if lod == 0 else 0):                                                  # the black and white lattice of tiles at the foot
-        for z in (.15, .85): x = -3.6 + k * .9; q = [(x, 3.08, z), (x - .32, 3.08, z + .33), (x, 3.08, z + .66), (x + .32, 3.08, z + .33)]; M.face(q, SHIKKUI)
-    bx(M, -1, 1, 3, 3.25, 0, 2.6, KI_D); bx(M, -.45, .45, 3, 3.2, 3.4, 4.3, SUMI); gable(M, -4, 4, -3, 3, 5, 1.9, .7, KAWARA, SHIKKUI, along='x'); return M
-
-
 def kuren(lod):
     """A shipyard's goliath crane: a red and white portal."""
     M = K.Mesh(f'kuren-{lod}'); c, d = '#c84a34', '#e9e6dc'
@@ -359,17 +344,6 @@ def kuren(lod):
         bx(M, s * 33 - 1.4, s * 33 + 1.4, -9, 9, 0, 2, '#5f666a'); bar(M, (s * 33.5, -5.5, 14), (s * 33.5, 5.5, 14), .7, c, 4)
     for k in range(10): x0, x1 = -40 + k * 8, -32 + k * 8; bx(M, x0, x1, -2.2, 2.2, 46, 51, c if k % 2 else d)
     bx(M, 6, 12, -3, 3, 43, 46, '#8a9498'); bar(M, (9, 0, 43), (9, 0, 20), .12, IRON, 3); bx(M, 7.5, 10.5, -.6, .6, 18.5, 20, '#e2a82e'); return M
-
-
-def fune(lod):
-    """A cargo ship on the slip, half painted."""
-    M = K.Mesh(f'fune-{lod}'); n = 9 if lod < 2 else 5; P = []
-    for k in range(n): t = k / (n - 1) * 2 - 1; b = 9 * (1 - max(0, t - .4) ** 1.6 * 2.2 * .98); P.append((t * 48, max(.2, b), max(.1, b * .75)))
-    for (a, b, d), (a2, b2, d2) in zip(P, P[1:]):
-        for s in (-1, 1):
-            for z0, z1, w0, w1, c in ((0, 5, 0, .5, '#a84a3c'), (5, 13, .5, 1, '#2f4f74')): L = lambda B, D, w: D + (B - D) * w; q = [(s * L(b, d, w1), a, z1), (s * L(b, d, w0), a, z0), (s * L(b2, d2, w0), a2, z0), (s * L(b2, d2, w1), a2, z1)]; M.face(q if s < 0 else q[::-1], c)
-        M.quad((-b, a, 12.4), (b, a, 12.4), (b2, a2, 12.4), (-b2, a2, 12.4), '#8a5f4a')
-    a, b, d = P[0]; M.quad((-b, a, 13), (b, a, 13), (d, a, 0), (-d, a, 0), '#2f4f74'); bx(M, -8, 8, -46, -34, 12, 27, '#f0eee6'); bx(M, -8.1, 8.1, -34.4, -33.9, 23, 25.2, GLASS); bx(M, -3, 3, -45, -40, 27, 33, '#c8743a'); [bx(M, -6, 6, y, y + 11, 12.4, 14.4, '#7a8a8f') for y in (-28, -14, 0, 14)]; return M
 
 
 def chari(lod):
@@ -1082,13 +1056,449 @@ def chika(lod):
     q = [(-1.9, -3.2, 2.9), (1.9, -3.2, 2.9), (1.9, 3.4, 3.3), (-1.9, 3.4, 3.3)]; M.face(q, '#a9b8bc'); M.face(q[::-1], '#8a9498'); bx(M, -1.6, 1.6, 3.2, 3.36, 2.75, 3.2, '#1f4f8a'); glow(-1.5, 1.5, 3.36, 3.37, 2.82, 3.12, '#8ac0ff'); glow(-1.2, 1.2, -2.5, 2.5, 2.72, 2.78, '#f4f0e0'); return M
 
 
+# ------------------------------------------------------------------ Shimanami: the islands' villages, orchards, harbours, yards and bridges [deep polish, 18 Dec 2026]
+YAKI, YAKI_L, CONC, CONC_D, CONC_LL = '#3a3531', '#4d4640', '#a8a599', '#8f8c81', '#bab7ab'
+SEAW = -2.0                                                  # a harbour model's water under its apron (the shore road runs two metres over the sea)
+
+
+def stamp(M, T, x=0, y=0, z=0, deg=0, s=1):
+    """Another model's faces into this one, turned and set down."""
+    c, d = math.cos(math.radians(deg)) * s, math.sin(math.radians(deg)) * s
+    for f, col in zip(T.f, T.c): M.face([(x + a * c - b * d, y + a * d + b * c, z + e * s) for a, b, e in (T.v[i] for i in f)], col)
+
+
+def slabs(M, x0, x1, y0, y1, z, cols, step, lod, seed=1, jit=.0):
+    """A worn floor: cast bays, each its own shade, some of them patched or cracked through."""
+    R = random.Random(seed); k = step * (1, 2, 4)[lod]; nx, ny = max(1, round((x1 - x0) / k)), max(1, round((y1 - y0) / k)); dx, dy = (x1 - x0) / nx, (y1 - y0) / ny
+    for i in range(nx):
+        for j in range(ny):
+            a, b, c, d = x0 + i * dx, x0 + (i + 1) * dx, y0 + j * dy, y0 + (j + 1) * dy; col = R.choice(cols)
+            if lod == 0 and R.random() < .3: e = a + dx * R.uniform(.3, .7); f = a + dx * R.uniform(.3, .7); M.face([(a, c, z), (e, c, z), (f, d, z), (a, d, z)], col); M.face([(e, c, z), (b, c, z), (b, d, z), (f, d, z)], R.choice(cols))
+            else: M.face([(a, c, z), (b, c, z), (b, d, z), (a, d, z)], col)
+
+
+def oct8(M, x, y, z, r, col, f=1):
+    p = [(x + r, y, z), (x, y + r, z), (x - r, y, z), (x, y - r, z)]; t, b = (x, y, z + r * f), (x, y, z - r * f)
+    for k in range(4): M.face([p[k], p[(k + 1) % 4], t], col); M.face([p[(k + 1) % 4], p[k], b], col)
+
+
+def niwaki(M, x, y, h, lod, seed=1, col=('#3f5f34', '#4a6d3a', '#375530')):
+    """A clipped garden pine: a bent trunk, flat clouds of needles."""
+    R = random.Random(seed); n = seg(lod, 8, 6, 4); bar(M, (x, y, -.3), (x + .3, y, h * .5), .14, KI_D, 5); bar(M, (x + .3, y, h * .5), (x - .1, y + .1, h * .95), .1, KI_D, 4)
+    for k in range(5 if lod < 2 else 3): a = k * 2.4; t = .45 + k * .14; r = (1.5 - k * .2) * h / 4.4; dome(M, x + math.cos(a) * (1.3 - t) * 1.2, y + math.sin(a) * (1.3 - t) * 1.2, h * t, [(r * .8, 0), (r, .22), (r * .55, .55), (0, .62)], R.choice(col), n)
+
+
+def skirt(M, x0, x1, y0, y1, z, over, rise, col, lod):
+    """A lean-to roof all round between two storeys."""
+    a, b, c, d = x0 - over, x1 + over, y0 - over, y1 + over; i = .5; P = [(a, c, z), (b, c, z), (b, d, z), (a, d, z)]; Q = [(x0 + i, y0 + i, z + rise), (x1 - i, y0 + i, z + rise), (x1 - i, y1 - i, z + rise), (x0 + i, y1 - i, z + rise)]
+    for k in range(4): j = (k + 1) % 4; M.face([P[k], P[j], Q[j], Q[k]], col); lod < 2 and bar(M, P[k], Q[k], .11, KAWARA_D, 4)
+    M.face([(x, y, z - .1) for x, y, _ in P][::-1], KI_D); [bx(M, *q, z - .12, z + .04, KAWARA_D) for q in ((a, b, d - .12, d), (a, b, c, c + .12), (a, a + .12, c, d), (b - .12, b, c, d))] if lod < 2 else None
+
+
+def shoji(M, x0, x1, Y, z0, z1, lod, n=4, frame='#8a7a66', s=1):
+    """Sliding windows: dark glass in a light frame, a rail under them."""
+    bx(M, x0, x1, Y, Y + s * .05, z0, z1, '#53646c', skip=('s' if s > 0 else 'n',))
+    if lod == 2: return
+    for k in range(n + 1): x = x0 + (x1 - x0) * k / n; bx(M, x - .05, x + .05, Y, Y + s * .1, z0, z1, frame, skip=('b', 't'))
+    for z in (z0, z1) if lod else (z0, z0 + (z1 - z0) * .45, z1): bx(M, x0 - .05, x1 + .05, Y, Y + s * .1, z - .05, z + .05, frame)
+
+
+def minka(M, x0, x1, y0, y1, floors, lod, low=YAKI, up=SHIKKUI, roof=KAWARA, kind='irimoya', rise=2.3, front=1, porch=True):
+    """An island house: charred cedar below, plaster above, a skirt of tiles between, the sea's low heavy roof on top."""
+    h = 2.9; bx(M, x0 - .1, x1 + .1, y0 - .1, y1 + .1, -3, .4, ISHI_D, skip=('b',)); bx(M, x0, x1, y0, y1, .4, h, low, skip=('b', 't')); w = x1 - x0
+    if lod == 0 and low == YAKI: [bx(M, x0 - .03, x1 + .03, s - .03 if s < 0 else s, s if s < 0 else s + .03, z, z + .06, YAKI_L) for s in (y0, y1) for z in (1.0, 1.75, 2.5)]
+    Y = y1; shoji(M, x0 + w * .34, x1 - .5, Y, .5, 2.5, lod, 6); bx(M, x0 + w * .08, x0 + w * .26, Y, Y + .06, .4, 2.5, '#8a6a48'); shoji(M, x0 + 1, x1 - 1, y0, 1.2, 2.4, lod, 4, s=-1)
+    if porch: bx(M, x0 + w * .32, x1 - .3, Y, Y + .95, .38, .5, KI_L); bx(M, x0 + w * .04, x0 + w * .3, Y, Y + 1.2, 0, .18, ISHI_L)
+    if lod < 2:
+        for s, X in ((-1, x0), (1, x1)): m = (y0 + y1) / 2; bx(M, X if s > 0 else X - .05, X + .05 if s > 0 else X, m - 1.2, m + 1.2, 1.2, 2.4, '#53646c'); bx(M, X if s > 0 else X - .08, X + .08 if s > 0 else X, m - 1.3, m + 1.3, 1.1, 1.2, '#8a7a66')
+    if floors == 1: kawara(M, x0, x1, y0, y1, h, rise, 1.0, lod, roof, .22, kind); return h + rise
+    skirt(M, x0, x1, y0, y1, h - .1, 1.0, .75, roof, lod); a, b, c, d = x0 + .5, x1 - .5, y0 + .5, y1 - .5; z = h + .5; bx(M, a, b, c, d, h, z + 2.4, up, skip=('b',)); bx(M, a - .03, b + .03, c - .03, d + .03, z + 2.2, z + 2.4, KI_D, skip=('b', 't'))
+    shoji(M, a + .7, b - .7, d, z + .55, z + 1.9, lod, 6); shoji(M, a + 1, b - 1, c, z + .6, z + 1.8, lod, 4, s=-1)
+    if lod < 2: bx(M, a + .5, b - .5, d + .1, d + .55, z + .3, z + .4, '#8a9498'); [bx(M, a + .5 + k * (b - a - 1) / 10 - .02, a + .5 + k * (b - a - 1) / 10 + .02, d + .5, d + .55, z + .3, z + 1.1, '#8a9498', skip=('b', 't')) for k in range(11 if lod == 0 else 0)]; bx(M, a + .5, b - .5, d + .48, d + .56, z + 1.05, z + 1.12, '#8a9498')
+    kawara(M, a, b, c, d, z + 2.4, rise, 1.0, lod, roof, .25, kind); return z + 2.4 + rise
+
+
+def blockwall(M, x0, x1, y, h, lod, kind='block'):
+    """The wall to the lane: concrete blocks, or white plaster over boards under its own little roof."""
+    if kind == 'block':
+        bx(M, x0, x1, y - .08, y + .08, -2.5, h, CONC, skip=('b',)); bx(M, x0, x1, y - .12, y + .12, h, h + .1, CONC_D)
+        if lod == 0: [bx(M, x0, x1, y + .08, y + .09, z, z + .03, CONC_D, skip=('s', 'e', 'w')) for z in (.35, .75, 1.15) if z < h]; [bx(M, x - .16, x + .16, y + .08, y + .1, h - .35, h - .05, '#6f6d64') for x in [x0 + 1 + k * 2.4 for k in range(int((x1 - x0 - 1) / 2.4) + 1)]]
+    else:
+        bx(M, x0, x1, y - .13, y + .13, -2.5, h, SHIKKUI, skip=('b',)); bx(M, x0, x1, y - .17, y + .17, -2.5, .75, YAKI if kind == 'yaki' else ISHI, skip=('b',)); z = h
+        for s in (-1, 1): q = [(x0 - .1, y + s * .5, z), (x1 + .1, y + s * .5, z), (x1 + .1, y, z + .34), (x0 - .1, y, z + .34)]; M.face(q if s < 0 else q[::-1], KAWARA)
+        bx(M, x0 - .1, x1 + .1, y - .46, y + .46, z - .06, z, KI_D); bar(M, (x0 - .12, y, z + .38), (x1 + .12, y, z + .38), .1, KAWARA_D, 5)
+
+
+def tub(M, x, y, r, col, lod, z=0):
+    cyl(M, x, y, z, z + r * 1.1, r * .8, '#a4684a', 6, r); oct8(M, x, y, z + r * 1.7, r * 1.1, col) if lod < 2 else None
+
+
+def buoys(M, x, y, lod, seed=1, n=14):
+    R = random.Random(seed)
+    for k in range((n, n // 2, 2)[lod]): a, r = R.uniform(0, 6.28), R.uniform(0, 1.2); oct8(M, x + math.cos(a) * r, y + math.sin(a) * r, .25 + (1.25 - r) * .5, .28, R.choice(('#e0762a', '#e0762a', '#f0ece0', '#2f2f31', '#d9a12e')))
+
+
+def crates(M, x, y, lod, seed=1, deg=0):
+    R = random.Random(seed)
+    for i in range(3):
+        for j in range(2):
+            for k in range(R.randrange(1, 5) if lod < 2 else 2): a = x + i * .85 - .85; b = y + j * .6; bx(M, a - .38, a + .38, b - .26, b + .26, k * .34, k * .34 + .3, R.choice(('#2f6fb0', '#2f6fb0', '#e2b23a', '#c8503a', '#dfe3e2')), skip=('b',))
+
+
+def nets(M, x0, x1, y, lod, col='#3f7f86'):
+    """Nets hung to dry over a rail, floats along their edge."""
+    n = (8, 4, 2)[lod]; w = x1 - x0; [bar(M, (x, y, -.4), (x, y, 2.3), .06, KI, 4) for x in (x0, (x0 + x1) / 2, x1)]; bar(M, (x0, y, 2.3), (x1, y, 2.3), .05, KI_L, 4)
+    for k in range(n):
+        u, v = x0 + w * k / n, x0 + w * (k + 1) / n; f = lambda t: .42 + .12 * math.sin(t * 2.3) * (1 if lod < 2 else 0); g = lambda t: .25 + .25 * math.sin(t * 1.7 + 1)
+        for s in (-1, 1): q = [(u, y + s * f(u), g(u)), (v, y + s * f(v), g(v)), (v, y, 2.36), (u, y, 2.36)]; q = q if s < 0 else q[::-1]; c = (col, '#35707a', '#4a8c90')[k % 3]; M.face(q, c); M.face(q[::-1], c)
+        lod == 0 and [oct8(M, (u + v) / 2, y + s * (f(u) + .06), g(u) + .05, .11, '#e8e2d0') for s in (-1, 1)]
+
+
+def shed(M, x0, x1, y0, y1, h, lod, wall='#8fa3a6', roof='#7a5a48', rust='#9a6a4a', open_=True):
+    """A corrugated-iron net shed: patched sheets, open to the front."""
+    n = (8, 4, 2)[lod]; R = random.Random(int(x0 * 7 + h * 3)); cs = (wall, wall, rust, '#a3b2b2')
+    for k in range(n): a, b = y0 + (y1 - y0) * k / n, y0 + (y1 - y0) * (k + 1) / n; c = R.choice(cs); M.face([(x1, a, -1.5), (x1, b, -1.5), (x1, b, h), (x1, a, h)], c); c = R.choice(cs); M.face([(x0, b, -1.5), (x0, a, -1.5), (x0, a, h), (x0, b, h)], c)
+    bx(M, x0, x1, y0, y0 + .1, -1.5, h, wall, skip=('b',)); bx(M, x0, x1, y1 - 1.2, y1 - 1.1, 2.4 if open_ else -1.5, h, rust if open_ else wall); bx(M, x0 + .1, x1 - .1, y0 + .1, y1 - .1, .02, .04, '#6f6a60')
+    for k in range(n): a, b = x0 - .5 + (x1 - x0 + 1) * k / n, x0 - .5 + (x1 - x0 + 1) * (k + 1) / n; m = (y0 + y1) / 2; c = R.choice((roof, roof, '#8a6a54', '#6a5548')); M.face([(a, y1 + .6, h - .1), (a, m, h + 1.3), (b, m, h + 1.3), (b, y1 + .6, h - .1)][::-1], c); M.face([(a, y0 - .4, h - .1), (b, y0 - .4, h - .1), (b, m, h + 1.3), (a, m, h + 1.3)], c)
+    for X, s in ((x0, -1), (x1, 1)): q = [(X, y0, h - .05), (X, y1, h - .05), (X, (y0 + y1) / 2, h + 1.2)]; M.face(q if s > 0 else q[::-1], wall)
+    M.face([(x0 - .5, y0 - .4, h - .14), (x0 - .5, y1 + .6, h - .14), (x1 + .5, y1 + .6, h - .14), (x1 + .5, y0 - .4, h - .14)], '#4a443c')
+
+
+YARD = (CONC, CONC_D, '#9d9a8d', '#b0aa98', '#989184')
+EARTH = ('#a39578', '#968a70', '#ad9f82', '#9c9072')
+
+
+def mura(lod):
+    """A fisherman's house behind its plaster wall: two storeys of charred cedar and white, a storehouse, the garden pine over the lane."""
+    M = K.Mesh(f'mura-{lod}'); bx(M, -12, 12, -8.5, 8.4, -3, .03, CONC_D, skip=('b', 't')); slabs(M, -12, 12, -8.5, 8.4, .03, EARTH, 2.4, lod, 3)
+    minka(M, -5.5, 5.5, -6.8, .6, 2, lod); bx(M, 7, 11.4, -6.6, .2, -2.5, 4.2, SHIKKUI, skip=('b',)); bx(M, 6.95, 11.45, -6.65, .25, -2.5, 1.5, YAKI, skip=('b', 't')); bx(M, 8.6, 9.8, .2, .34, .1, 2.3, KI_D); gable(M, 7, 11.4, -6.6, .2, 4.2, 1.7, .6, KAWARA, SHIKKUI, along='y')
+    blockwall(M, -11.9, -2, 8.1, 1.9, lod, 'yaki'); blockwall(M, 1.2, 11.9, 8.1, 1.9, lod, 'yaki'); [bx(M, x - .16, x + .16, 7.9, 8.25, -1, 2.7, KI_D) for x in (-2, 1.2)]
+    skirt(M, -2.1, 1.3, 7.7, 8.4, 2.65, .6, .75, KAWARA, 1 if lod < 2 else 2); slabs(M, -1.4, .6, .9, 8, .07, (ISHI_L, ISHI), 1.4, lod, 5)
+    niwaki(M, 4.6, 5.6, 5.0, lod, 4); niwaki(M, -7.6, 4.4, 3.6, lod, 7); [tub(M, x, 2.6, .3, c, lod) for x, c in ((-3.4, '#d8607a'), (-4.4, '#4f7a3a'), (3.0, '#e8c24a'))]
+    for x, r in ((-10.2, 1.0), (-9, .8), (9.6, .9), (7.9, .75)): dome(M, x, 6.2, 0, [(r * .9, 0), (r, r * .6), (r * .6, r * 1.2), (0, r * 1.35)], '#4f7038', seg(lod, 8, 6, 4))
+    if lod < 2:                                             # the washing out
+        for y in (2.4,): [bar(M, (x, y, 0), (x, y, 2.2), .05, '#8a9498', 4) for x in (6.6, 11)]; bar(M, (6.6, y, 2.15), (11, y, 2.15), .03, '#c9cdcf', 4)
+        for k, c in enumerate((WHITE, '#9ac0d8', WHITE, '#e8b0b8')): q = [(7 + k, 2.42, 1.1), (7.8 + k, 2.42, 1.1), (7.8 + k, 2.4, 2.12), (7 + k, 2.4, 2.12)]; M.face(q, c); M.face(q[::-1], c)
+    return M
+
+
+def murab(lod):
+    """Two houses side by side behind a block wall, close as island lanes are: one low under brown tiles, one tall; pots along the lane, a little truck."""
+    M = K.Mesh(f'murab-{lod}'); bx(M, -12, 12, -8.5, 8.4, -3, .03, CONC_D, skip=('b', 't')); slabs(M, -12, 12, -8.5, 8.4, .03, YARD, 2.4, lod, 8)
+    minka(M, -11, -2.4, -6.6, 1.4, 1, lod, low='#d8cbb0', roof='#5f5650', rise=2.5); minka(M, 1.6, 9.4, -7, .2, 2, lod, low='#cfc6b4', up='#6a5a48', roof='#555d66')
+    bx(M, -11.6, -10.9, 1.6, 2.2, 0, 1.4, '#c9cdcf'); blockwall(M, -11.9, -3.4, 8.1, 1.3, lod); blockwall(M, 5.4, 11.9, 8.1, 1.3, lod)
+    for k in range(6 if lod < 2 else 2): tub(M, -11 + k * 1.3, 8.75, .26, ('#d8607a', '#4f7a3a', '#e8c24a', '#f0e8f0', '#4f7a3a', '#e07a4a')[k], lod)
+    stamp(M, keitora(max(lod, 1)), 2.2, 5.4, .05, 0); niwaki(M, -6.4, 5.4, 4.2, lod, 11)
+    for x in (9.2, 11): r = 1.15; cyl(M, x, 5.2, -.2, 1.2, .11, KI, 4); dome(M, x, 5.2, .8, [(r * .75, 0), (r, r * .5), (r * .85, r * 1.1), (r * .4, r * 1.55), (0, r * 1.65)], '#3f6a34', seg(lod, 8, 6, 4)); R = random.Random(int(x * 3)); [oct8(M, x + math.cos(a) * r * .98, 5.2 + math.sin(a) * r * .98, .9 + R.uniform(.3, 1.3), .11, '#f08a24') for a in [R.uniform(0, 6.28) for _ in range(12 if lod == 0 else 0)]]
+    if lod < 2: [cyl(M, 9.9, -2 - k * .6, 0, 1.2, .22, '#b8bcc0', 7, .18) for k in (0, 1)]; bar(M, (9.6, -7.2, 7), (9.6, -7.2, 9.9), .04, '#8a9498', 3); [bar(M, (9.1, -7.2, z), (10.1, -7.2, z), .025, '#8a9498', 3) for z in (9.2, 9.5, 9.8)]
+    return M
+
+
+def murac(lod):
+    """The net-mender's yard: an iron shed, nets over their rails, floats and crates, the low house at the back."""
+    M = K.Mesh(f'murac-{lod}'); bx(M, -12, 12, -8.5, 8.4, -3, .03, CONC_D, skip=('b', 't')); slabs(M, -12, 12, -8.5, 8.4, .03, YARD, 2.4, lod, 15)
+    minka(M, -10.8, -.6, -7.6, -1, 1, lod, roof='#555d66', rise=2.6); shed(M, 2.4, 11, -7.4, .6, 3.4, lod); nets(M, -10.6, -3.6, 4.6, lod); nets(M, -9.8, -4.6, 6.9, lod, '#4a6a9a')
+    buoys(M, -1.2, 4.4, lod, 3, 18); crates(M, 2.8, 4.6, lod, 4); crates(M, 6, 6.2, lod, 9); crates(M, 4.6, -3, min(lod + 1, 2), 6)
+    T = K.Mesh('b'); stamp(T, gyosen(max(lod, 1)), 0, 0, 0, 0); stamp(M, T, 9, 4.2, .35, 90 if False else 12, .62); [bx(M, 7.9, 10.1, y - .12, y + .12, 0, .5, KI_D) for y in (2.6, 5.6)]
+    for k in range(9 if lod == 0 else 4 if lod == 1 else 0): cyl(M, 1.2 + (k % 3) * .5, 1.4 + (k // 3) * .5, .03, .5, .17, '#a4603e', 6, .21)                 # (octopus pots)
+    return M
+
+
+MIK, MIKY = ('#3c6632', '#47733a', '#35592e', '#517c3e'), ('#ef8b22', '#f2a13a', '#e87a1a')
+
+
+def danbata(lod):
+    """Citrus terraces climbing away from the road: three dry-stone walls, a row of fruiting trees on each, grass paths."""
+    M = K.Mesh(f'danbata-{lod}'); R = random.Random(31); H = ((5.8, 1.25), (1.2, 2.9), (-3.4, 4.6)); X = 9
+    for i, (y, z) in enumerate(H):
+        yb = H[i + 1][0] if i < 2 else -8.6; zf = H[i - 1][1] if i else -2.6; n = (11, 6, 1)[lod]; m = (3, 2, 1)[lod]; hh = z - max(zf, -.6)
+        for k in range(n):
+            for r in range(m):
+                a, b = -X + 2 * X * k / n, -X + 2 * X * (k + 1) / n; o = .35 * (r % 2) if lod == 0 and 0 < k else 0; o2 = .35 * (r % 2) if lod == 0 and k < n - 1 else 0; z0, z1 = z - hh * (m - r) / m, z - hh * (m - r - 1) / m; z0 = zf if r == 0 else z0; e = lambda q: (z - q) * .16
+                M.face([(b + o2, y + e(z0), z0), (a + o, y + e(z0), z0), (a + o, y + e(z1), z1), (b + o2, y + e(z1), z1)], R.choice((ISHI, ISHI_L, '#9a8f7a', '#a89c84', '#857c6c')))
+        slabs(M, -X, X, yb, y, z, ('#8a9a50', '#95a35a', '#a39a68', '#7f914a'), 2.2, lod, 40 + i)
+        u, v = (4, 4) if lod == 0 else (1, 1)                 # the ends: fitted stone too, a group's last one is seen from the side
+        for s in (-1, 1):
+            for e in range(u):
+                for f in range(v): a, b, c, d = y + (yb - y) * e / u, y + (yb - y) * (e + 1) / u, -2.6 + (z + 2.6) * f / v, -2.6 + (z + 2.6) * (f + 1) / v; q = [(s * X, a, c), (s * X, b, c), (s * X, b, d), (s * X, a, d)]; M.face(q[::-1] if s > 0 else q, R.choice((ISHI, '#9a8f7a', '#a89c84', '#857c6c', '#8f8468')))
+        for k in range(4):
+            r = R.uniform(1.25, 1.55); x = -6.9 + k * 4.6 + R.uniform(-.4, .4); yy = (y + yb) / 2 + R.uniform(-.3, .3); c = R.choice(MIK); cyl(M, x, yy, z - .2, z + .6, .13, KI, 4)
+            dome(M, x, yy, z + .3, [(r * .72, 0), (r, r * .5), (r * .88, r * 1.05), (r * .45, r * 1.5), (0, r * 1.62)] if lod < 2 else [(r * .8, 0), (r, r * .7), (0, r * 1.6)], c, seg(lod, 8, 6, 4))
+            for _ in range((13, 5, 0)[lod]): a, h = R.uniform(0, 6.28), R.uniform(.15, 1.15); q = r * (1.0 if h < .85 else .86); oct8(M, x + math.cos(a) * q, yy + math.sin(a) * q, z + .3 + r * h, .14, R.choice(MIKY))
+    return M
+
+
+def danbatab(lod):
+    """…and with the growers' monorail up through them: its rack, the little engine and its crates of fruit."""
+    M = danbata(lod); M.name = f'danbatab-{lod}'; P = [(1.0, 7.4, .9), (1.0, 5.4, 1.9), (1.0, .6, 3.6), (1.0, -4.0, 5.3), (1.0, -8.4, 5.9)]
+    for p, q in zip(P, P[1:]): bar(M, p, q, .07, '#8f9aa0', 4)
+    for x, y, z in P: bar(M, (x, y, z), (x, y, z - 1.4), .05, '#7a868c', 4)
+    bx(M, .6, 1.4, 4.2, 5.2, 2.25, 2.95, '#c8503a'); bx(M, .5, 1.5, 2.2, 4.0, 2.75, 2.85, '#5f666a'); [bx(M, .6 + i * .45, 1.0 + i * .45, 2.4 + j * .5, 2.82 + j * .5, 2.85 + .1 * (1 - j / 3), 3.25 + .1 * (1 - j / 3), '#e2b23a') for i in (0, 1) for j in range(3)] if lod < 2 else None
+    for k in range(6 if lod < 2 else 2): x = 2.6 + (k % 3) * .62; z = 1.25 + (k // 3) * .36; bx(M, x - .28, x + .28, 4.9, 5.35, z, z + .33, '#e2b23a'); bx(M, x - .24, x + .24, 4.95, 5.3, z + .33, z + .38, '#ef8b22')
+    return M
+
+
+def ship(M, x, y, z, L, B, hull, trim, lod, deg=0, house=WHITE, boot='#a3483a', cargo=None, free=1.6, aft=True):
+    """A steel vessel of any size: raked bow, sheer, boot-topping, bulwark, a stepped house with its bridge windows, a funnel, masts. Bow to +y."""
+    T = K.Mesh('s'); n = (14, 9, 6)[lod]; h, P = L / 2, []
+    for k in range(n): t = k / (n - 1) * 2 - 1; b = B / 2 * (1 - max(0, (t - .35) / .65) ** 2.3) * (1 if t > -.82 else .9 + (t + 1) * .55); P.append((t * h * (1 + .0 * t), max(.02, b), free * (1 + .95 * max(0, t) ** 3 + .12 * max(0, -t) ** 2)))
+    rake = lambda a, zz: a + max(0, a / h - .6) * L * .05 * zz / free
+    for (a, b, s), (a2, b2, s2) in zip(P, P[1:]):
+        for sd in (-1, 1):
+            for z0, z1, w0, w1, c in ((-free * .6, free * .12, .8, .92, boot), (free * .12, free * .8, .92, 1, hull), (free * .8, None, 1, 1.02, trim)):
+                zz, zz2 = (z1, z1) if z1 is not None else (s, s2); q = [(sd * b * w1, rake(a, zz), zz), (sd * b * w0, rake(a, z0), z0), (sd * b2 * w0, rake(a2, z0), z0), (sd * b2 * w1, rake(a2, zz2), zz2)]; T.face(q if sd < 0 else q[::-1], c)
+        T.quad((-b, rake(a, s), s - free * .18), (b, rake(a, s), s - free * .18), (b2, rake(a2, s2), s2 - free * .18), (-b2, rake(a2, s2), s2 - free * .18), '#8a6a56' if cargo else '#9ab0b4')
+    a, b, s = P[0]; T.quad((-b, a, s), (b, a, s), (b * .8, a, -free * .6), (-b * .8, a, -free * .6), hull)
+    w = B * .42; y0, y1 = (-h * .92, -h * .55) if aft else (-h * .6, h * .35); lv = 3 if L > 40 else 1; q = free * .8; H = 2.6 if L > 30 else 2.2
+    for k in range(lv): i = k * .6; bx(T, -w + i * .4, w - i * .4, y0 + i, y1 - i, q + k * H, q + (k + 1) * H, house, skip=('b',)); bx(T, -w + i * .4 - .05, w - i * .4 + .05, y0 + i - .05, y1 - i + .06, q + k * H + H * .45, q + k * H + H * .8, '#33424c', skip=('b', 't'))
+    t = q + lv * H; bx(T, -w * 1.1, w * 1.1, y0 + lv * .5, y1 - lv * .5 + .3, t, t + .2, trim); m = (y0 + y1) / 2; cyl(T, 0, m - (y1 - y0) * .22, t, t + (H * 1.1 if L > 20 else .55), B * .09 + .15 if L > 20 else .16, trim, seg(lod, 8, 6, 5)); bar(T, (0, m + .6, t), (0, m + .6, t + H * 1.7), .07 + L * .001, '#c9cdcf', 4); bar(T, (0, h * .7, s), (0, h * .7, s + H * 2.4), .07 + L * .001, '#c9cdcf', 4)
+    if cargo:
+        for k in range(3): u = -h * .42 + k * h * .36; bx(T, -B * .33, B * .33, u, u + h * .31, free * .7, free * 1.55, cargo, skip=('b',)); lod < 2 and [bx(T, -B * .34, B * .34, u + h * .31 * j / 4 - .1, u + h * .31 * j / 4 + .1, free * 1.5, free * 1.6, trim) for j in range(5)]
+    stamp(M, T, x, y, z, deg)
+
+
+def boat(M, x, y, z, lod, deg, stripe='#2f6fa8', canopy=None):
+    """A white island fishing boat at its mooring: high bow, coloured sheer, wheelhouse, lamps on a line."""
+    T = K.Mesh('b'); ship(T, 0, 0, 0, 10.5, 2.9, '#f2f1ec', stripe, lod, free=1.0, house='#f2f1ec', boot='#3f6f5a' if stripe != '#3f8a5a' else '#a3483a')
+    if lod < 2: bar(T, (0, -2.2, 4.1), (0, 3.6, 3.3), .03, IRON, 3); [oct8(T, 0, -1.5 + k * 1.2, 3.75 - k * .15, .16, '#f4ecd0') for k in range(5)]; [oct8(T, s * 1.5, yy, .55, .24, '#e0762a') for s in (-1, 1) for yy in (-2, .6)]
+    if canopy: q = [(-1.3, -.5, 2.3), (1.3, -.5, 2.3), (1.2, 2.6, 2.1), (-1.2, 2.6, 2.1)]; T.face(q, canopy); T.face(q[::-1], canopy)
+    stamp(M, T, x, y, z, deg)
+
+
+def tetra(M, x, y, z, s, deg, c='#b0ada0'):
+    a = math.radians(deg)
+    for dx, dy, dz in ((0, 0, 1), (math.cos(a), math.sin(a), -.35), (math.cos(a + 2.09), math.sin(a + 2.09), -.35), (math.cos(a + 4.19), math.sin(a + 4.19), -.35)): bar(M, (x, y, z), (x + dx * s, y + dy * s, z + dz * s), s * .3, c, 5)
+
+
+def gyoko(lod):
+    """A fishing harbour: the worn quay along the road, boats on its piles, nets, floats, the ice house under its blue roof, and the breakwater's arm with
+    its red light. Its apron at the road's height, the water two metres under it."""
+    M = K.Mesh(f'gyoko-{lod}'); W = SEAW; bx(M, -27, 27, -5.5, 7, -7, 0, CONC_D, skip=('b', 't')); slabs(M, -27, 27, -5.5, 7, 0, YARD, 2.7, lod, 21); bx(M, -27, 27, -5.6, -5.0, -.02, .22, CONC_LL)
+    for k in range((18, 9, 0)[lod]): x = -26 + k * 52 / (18 if lod == 0 else 9); bx(M, x - .22, x + .22, -5.85, -5.5, -1.5, -.15, '#2b2c2e')
+    for k in range(7 if lod < 2 else 0): x = -24 + k * 8; cyl(M, x, -4.6, 0, .45, .16, '#5f666a', 6, .22)
+    # the arm, its light, its blocks of concrete
+    bx(M, 21, 25, -36, -5.5, -7, .9, CONC, skip=('b',)); bx(M, 24.2, 25.2, -36, -5.5, .9, 2.0, CONC_LL); bx(M, -6, 25, -40, -36, -7, .9, CONC_D, skip=('b',)); bx(M, -6, 25.2, -40.2, -39.2, .9, 2.0, CONC_LL)
+    cyl(M, -4, -38, .9, 1.5, 1.1, CONC_LL, 8); cyl(M, -4, -38, 1.5, 6.2, .55, '#c8343a', seg(lod, 9, 7, 5), .42); cyl(M, -4, -38, 6.2, 6.4, .8, '#c8343a', 8); cyl(M, -4, -38, 6.4, 7.1, .32, WHITE, 6); cyl(M, -4, -38, 7.1, 7.5, .42, '#c8343a', 6, .08)
+    R = random.Random(5)
+    for k in range((26, 12, 0)[lod]): s = R.random() < .45; tetra(M, 27 + R.uniform(-.6, 1.8) if s else R.uniform(-6, 26), R.uniform(-38, -8) if s else -42 + R.uniform(-1.4, .6), W + R.uniform(0, .9), 1.5, R.uniform(0, 120), R.choice(('#b0ada0', '#a29f92', '#bcb9ad')))
+    # the boats, stern to the quay
+    for x, d, st, cp in ((-23, 180, '#2f6fa8', None), (-18.6, 183, '#3f8a5a', '#c9a45a'), (-13.8, 178, '#2f6fa8', None), (-4.6, 181, '#b8423a', None), (.4, 179, '#2f6fa8', '#5f8fb0'), (9.6, 182, '#3f8a5a', None), (14.4, 178, '#2f6fa8', None)): boat(M, x, -12.2, W, lod, d, st, cp)
+    boat(M, 18.2, -24, W, lod, 2, '#b8423a')
+    # on the quay
+    shed(M, 12.4, 22, -2.4, 4.2, 3.6, lod, wall='#c3cccb', roof='#3f6f9a', rust='#b3bfbf'); nets(M, -25, -17.5, 1.2, lod); nets(M, -24, -18.6, 3.8, lod, '#4a6a9a'); buoys(M, -14.6, 1.6, lod, 8, 22); crates(M, -9.6, 1.2, lod, 2); crates(M, -5.4, 2.6, lod, 12); crates(M, 9.6, -.8, lod, 22); buoys(M, 5.6, 3.6, lod, 18, 14)
+    cyl(M, 1.6, -3.6, 0, 3.2, .16, '#c8503a', 6); bar(M, (1.6, -3.6, 3.1), (1.6, -8.2, 4.6), .11, '#c8503a', 5); bar(M, (1.6, -8, 4.5), (1.6, -8, 1.4), .025, IRON, 3); stamp(M, keitora(max(lod, 1)), 6, .6, .02, 70)
+    return M
+
+
+def gyokob(lod):
+    """A smaller landing: a stone-pitched slip with boats drawn up, a short mole, octopus pots, a net shed."""
+    M = K.Mesh(f'gyokob-{lod}'); W = SEAW; bx(M, -17, 17, -4, 7, -7, 0, CONC_D, skip=('b', 't')); slabs(M, -17, 17, -4, 7, 0, YARD, 2.6, lod, 33)
+    R = random.Random(9)
+    for i in range((6, 3, 1)[lod]):                         # the slip down into the water
+        n = (6, 3, 1)[lod]
+        for j in range(n): a, b, c, d = -15 + 18 * i / ((6, 3, 1)[lod]), -15 + 18 * (i + 1) / ((6, 3, 1)[lod]), -4 - 10 * j / n, -4 - 10 * (j + 1) / n; z = lambda y: (y + 4) * .31; M.face([(a, d, z(d)), (b, d, z(d)), (b, c, z(c)), (a, c, z(c))], R.choice((ISHI, ISHI_L, ISHI_D, '#9a9488')) if j < n - 2 or lod else '#6a7a5a')
+    for x in (-15, 3): q = [(x, -4, 0), (x, -14, -3.1), (x, -14, -7), (x, -4, -7)]; M.face(q, CONC_D); M.face(q[::-1], CONC_D)
+    bx(M, 12, 15.4, -27, -4, -7, .7, CONC, skip=('b',)); bx(M, 14.8, 15.6, -27, -4, .7, 1.7, CONC_LL); cyl(M, 13.6, -25.6, .7, 4.6, .36, WHITE, 7, .28); cyl(M, 13.6, -25.6, 4.6, 5.2, .42, '#3f8a5a', 7, .1)
+    stamp(M, gyosen(max(lod, 1)), -11, -7.6, -.85, 4); boat(M, -5.4, -8, -.75, lod, 177, '#3f8a5a'); boat(M, 7.6, -11, W, lod, 182, '#2f6fa8'); boat(M, 9, -20, W, lod, 5, '#b8423a', '#c9a45a'); boat(M, -2, -24, W, lod, 70, '#2f6fa8')
+    shed(M, -16, -7.6, -1.6, 4.6, 3.2, lod, rust='#a8704e'); nets(M, -4.6, 2.6, 2.8, lod); buoys(M, 5.2, 1.8, lod, 4, 18); crates(M, 9, .6, lod, 5)
+    for k in range(20 if lod == 0 else 8 if lod == 1 else 0): cyl(M, 12.2 + (k % 4) * .48, 1.4 + (k // 4) * .5, 0, .48, .17, R.choice(('#a4603e', '#9a5638', '#b06c48')), 6, .21)
+    return M
+
+
+def ikesu(lod):
+    """Sea-bream cages: a raft of square frames on floats with nets over them, the feed hut, a tender alongside."""
+    M = K.Mesh(f'ikesu-{lod}')
+    for i in range(5):
+        for j in range(2):
+            x, y = -22 + i * 9, -5 + j * 9
+            for a, b, c, d in ((x, x + 8.4, y, y + .7), (x, x + 8.4, y + 7.7, y + 8.4), (x, x + .7, y, y + 8.4), (x + 7.7, x + 8.4, y, y + 8.4)): bx(M, a, b, c, d, -.1, .45, ('#b8a684', '#a89670', '#c2b290')[(i + j) % 3], skip=('b',))
+            for k in range(3 if lod == 0 else 0): [oct8(M, x + 1.6 + k * 2.6, yy, .1, .5, '#2f3a44') for yy in (y - .2, y + 8.6)]
+            q = [(x + .7, y + .7, .3), (x + 7.7, y + .7, .3), (x + 7.7, y + 7.7, .3), (x + .7, y + 7.7, .3)]; M.face(q, ('#2f6670', '#35707a')[(i + j) % 2])
+            if lod < 2: [bar(M, (x + u * 8 + .2, y + v * 8 + .2, .4), (x + u * 8 + .2, y + v * 8 + .2, 1.4), .05, '#e8e6dc', 4) for u in (0, 1) for v in (0, 1)]
+    bx(M, 14.6, 19.6, -2, 3, .4, 3.0, '#cfd4d2', skip=('b',)); bx(M, 14.2, 20, -2.4, 3.4, 3, 3.2, '#3f6f9a'); bx(M, 14.55, 14.6, -.8, 1.2, .5, 2.5, '#53646c'); boat(M, 25.6, 4, 0, lod, 4, '#b8423a'); return M
+
+
+def wake(M, L, B, lod):
+    for s in (-1, 1):
+        for k in range(5): a, b = L * (.42 - k * .42), L * (.42 - (k + 1) * .42); w = .9 + k * .55; o, o2 = B * .5 + max(0, .42 * L - a) * .13, B * .5 + max(0, .42 * L - b) * .13; q = [(s * o, a, .12), (s * (o + w), a - 1, .12), (s * (o2 + w), b - 1, .12), (s * o2, b, .12)]; M.face(q if s < 0 else q[::-1], ('#f4f8f8', '#e2eef0', '#cfe2e6', '#b4d2da', '#9ac2cc')[k])
+    q = [(-B * .4, -L * .49, .1), (B * .4, -L * .49, .1), (B * .7, -L * 1.3, .1), (-B * .7, -L * 1.3, .1)]; M.face(q[::-1], '#cfe2e6')
+
+
+def naiko(lod):
+    """A coaster under way through the strait, its wake behind."""
+    M = K.Mesh(f'naiko-{lod}'); ship(M, 0, 0, 0, 74, 12, '#2f4f74', '#e8e4d8', lod, house='#f0eee6', cargo='#8a4a3c', free=4.2); wake(M, 74, 12, lod); return M
+
+
+def tanka(lod):
+    """A little chemical tanker: a red-brown hull, pipes and a catwalk down her deck."""
+    M = K.Mesh(f'tanka-{lod}'); ship(M, 0, 0, 0, 62, 10.5, '#8f3f34', '#e8e4d8', lod, house='#f4f1e8', free=3.6); wake(M, 62, 10.5, lod)
+    for x in (-1.6, 0, 1.6): bar(M, (x, -12, 3.9), (x, 22, 4.0), .28, '#c8b27a', 5)
+    bx(M, -.6, .6, -13, 24, 5, 5.15, '#d9dcd8'); [bx(M, -3.4, 3.4, y - .4, y + .4, 3, 4.6, '#5f8a7a') for y in (-6, 4, 14)]; return M
+
+
+def feri(lod):
+    """An island ferry: white over blue, the bridge forward, cars under her deck."""
+    M = K.Mesh(f'feri-{lod}'); ship(M, 0, 0, 0, 46, 11, '#f4f3ee', '#2f6fb0', lod, house='#f4f3ee', boot='#2f5a8a', free=2.4, aft=False); bx(M, -5, 5, -19, 11, 2.2, 5.2, '#f4f3ee', skip=('b',)); bx(M, -5.05, 5.05, -17, 9, 3.2, 4.4, '#33424c', skip=('b', 't')); bx(M, -5.2, 5.2, -19.4, 11.6, 5.2, 5.5, '#2f6fb0'); wake(M, 46, 11, lod); return M
+
+
+def gyosenw(lod):
+    """Two fishing boats working the tide together."""
+    M = K.Mesh(f'gyosenw-{lod}'); boat(M, 0, 0, 0, lod, 0); boat(M, 17, -12, 0, lod, 14, '#b8423a')
+    T = K.Mesh('w'); wake(T, 11, 3, lod); stamp(M, T, 0, 0, 0, 0); stamp(M, T, 17, -12, 0, 14); return M
+
+
+def uzu(lod):
+    """The strait's tide rips: a whirlpool's broken rings and a long seam of white water."""
+    M = K.Mesh(f'uzu-{lod}'); R = random.Random(17); n = 3 if lod < 2 else 2
+    for arm in range(n):
+        for k in range(16 if lod < 2 else 8):
+            f = 1 if lod < 2 else 2; a, b = arm * math.tau / n + k * f * .33, arm * math.tau / n + (k + .92) * f * .33; r0, r1 = 3 + k * f * 1.5, 3 + (k + 1) * f * 1.5; w = .7 + .1 * k * f
+            if R.random() < .12: continue
+            M.face([(math.cos(a) * r0, math.sin(a) * r0, .3), (math.cos(a) * (r0 + w), math.sin(a) * (r0 + w), .3), (math.cos(b) * (r1 + w), math.sin(b) * (r1 + w), .3), (math.cos(b) * r1, math.sin(b) * r1, .3)], R.choice(('#eef6f6', '#d4e8ea', '#b9d9de')))
+    for k in range(26 if lod < 2 else 12): x = -70 + k * 140 / (26 if lod < 2 else 12); y = 34 + 7 * math.sin(x * .05); l, w = R.uniform(3, 7), R.uniform(.5, 1.7); y += R.uniform(-4, 4); M.face([(x, y, .3), (x + l, y + R.uniform(-.6, .6), .3), (x + l * .9, y + w, .3), (x + l * .1, y + w, .3)], R.choice(('#eef6f6', '#d4e8ea')))
+    cyl(M, 0, 0, .02, .2, 3.2, '#17526a', 10); return M
+
+
+def jitensha(lod, w=1.9):
+    """Twenty-four metres of the bridges' cycle way: a low steel rail beside the carriageway's gutter, warm worn asphalt with the blue line, joints, gullies. (Origin: the rail.)"""
+    M = K.Mesh(f'jitensha-{lod}'); R = random.Random(3 + int(w * 10)); n = (8, 4, 2)[lod]
+    for k in range(n):
+        a, b = -12 + 24 * k / n, -12 + 24 * (k + 1) / n; M.face([(a, -w, .07), (b, -w, .07), (b, -.12, .07), (a, -.12, .07)], R.choice(('#8b8378', '#948b7e', '#857d73', '#8f877b'))); M.face([(a, .12, .03), (b, .12, .03), (b, .95, .03), (a, .95, .03)], R.choice(('#77797a', '#7f8080', '#707374')))
+    bx(M, -12, 12, -w - .04, -w, -.35, .12, CONC_D, skip=('b',)); bx(M, -12, 12, -.12, .12, -.35, .2, CONC_LL, skip=('b',)); M.face([(-12, .95, -.3), (12, .95, -.3), (12, .95, .03), (-12, .95, .03)][::-1], CONC_D)
+    M.face([(-12, -.62, .08), (12, -.62, .08), (12, -.4, .08), (-12, -.4, .08)], '#2f7fd0'); M.face([(-12, -w + .14, .08), (12, -w + .14, .08), (12, -w + .24, .08), (-12, -w + .24, .08)], '#e8e6dc')
+    if lod == 2: return M
+    bx(M, -12.06, -11.86, -w, .95, .03, .09, '#4f565a'); bx(M, -11.8, -11.72, -w, -.12, .06, .09, '#c9b27a')
+    for k in range(8): x = -10.5 + k * 3; bx(M, x - .05, x + .05, -.05, .05, .2, .92, '#dfe3e0', skip=('b',)); lod == 0 and k % 4 == 1 and bx(M, x + 1.1, x + 1.7, .2, .5, .03, .045, '#3f4548')
+    for z in (.52, .88): bx(M, -12, 12, -.04, .04, z, z + .07, '#dfe3e0')
+    return M
+
+
+def jitenshab(lod): M = jitensha(lod, 3.4); M.name = f'jitenshab-{lod}'; return M
+
+
+def hausu(lod):
+    """The market gardens of the reclaimed flats: three long plastic houses, rows of greens and turned earth beside them, a water tank."""
+    M = K.Mesh(f'hausu-{lod}'); bx(M, -13, 13, -9, 8.6, -2.5, .03, '#8a7a5c', skip=('b', 't')); slabs(M, -13, 13, -9, 8.6, .03, ('#8f7f60', '#86765a', '#998a6a', '#8a8a58'), 2.4, lod, 81); n, m = (8, 6, 4)[lod], (8, 4, 1)[lod]
+    for i in range(3):
+        cx = -9.6 + i * 6.2; P = [(cx - 2.6 * math.cos(math.pi * k / n), .2 + 2.75 * math.sin(math.pi * k / n)) for k in range(n + 1)]
+        for j in range(m):
+            a, b = -8.4 + 15 * j / m, -8.4 + 15 * (j + 1) / m
+            for (x0, z0), (x1, z1) in zip(P, P[1:]): M.face([(x0, a, z0), (x1, a, z1), (x1, b, z1), (x0, b, z0)][::-1], ('#dfe8e6', '#cfdcdb', '#e8eeea')[(i + j) % 3])
+            lod < 2 and [bar(M, (x0, a, z0 + .03), (x1, a, z1 + .03), .045, '#8fa0a4', 3) for (x0, z0), (x1, z1) in zip(P, P[1:])]
+        for y in (-8.4, 6.6): q = [(x, y, z) for x, z in P]; M.face(q[::-1] if y > 0 else q, '#c3d2d2'); q = [(cx - .8, y + .05 * (1 if y > 0 else -1), .05), (cx + .8, y + .05 * (1 if y > 0 else -1), .05), (cx + .8, y + .05 * (1 if y > 0 else -1), 2.1), (cx - .8, y + .05 * (1 if y > 0 else -1), 2.1)]; M.face(q[::-1] if y > 0 else q, '#8fa8ac')
+    for k in range(5):
+        x = 7.2 + k * 1.15; bx(M, x - .34, x + .34, -8, 7, .03, .2, '#6f5d44', skip=('b',))
+        if lod < 2: [oct8(M, x, -7.4 + j * (1.0 if lod == 0 else 2), .34, .34, ('#5f8f3e', '#76a24a', '#4f7f38')[(j + k) % 3], .8) for j in range(15 if lod == 0 else 8)]
+        else: bx(M, x - .3, x + .3, -8, 7, .2, .5, '#5f8f3e', skip=('b',))
+    return M
+
+
+def hashito(lod):
+    """The bridges' lamp: a tapered steel mast, its arm out over the road, a small blue board with the metres to go over the sea."""
+    M = K.Mesh(f'hashito-{lod}'); n = seg(lod, 8, 6, 4); bx(M, -.3, .3, -.3, .3, -.4, .35, '#9aa4a6'); cyl(M, 0, 0, .3, 8.6, .15, '#e3e7e4', n, .09); bar(M, (0, 0, 8.4), (0, 2.6, 9.3), .07, '#e3e7e4', 5); bx(M, -.16, .16, 2.3, 3.4, 9.22, 9.36, '#cfd5d4'); bx(M, -.12, .12, 2.5, 3.3, 9.18, 9.22, '#fff4d8'); return M
+
+
+def buzai(M, x, y, lod, seed, deg=0):
+    """A ship's block on its stools: frames, plate in red primer."""
+    T = K.Mesh('z'); R = random.Random(seed); w, l, h = R.uniform(7, 10), R.uniform(8, 12), R.uniform(3.4, 5.6); c = R.choice(('#9c4a38', '#8a8f90', '#a3553f')); d = '#7d3c30' if c != '#8a8f90' else '#6f7577'
+    [bx(T, sx * w * .35 - .5, sx * w * .35 + .5, sy * l * .35 - .5, sy * l * .35 + .5, 0, .9, '#c9b27a') for sx in (-1, 1) for sy in (-1, 1)]; bx(T, -w / 2, w / 2, -l / 2, l / 2, .9, 1.3, c); bx(T, -w / 2, -w / 2 + .25, -l / 2, l / 2, 1.3, h, c); bx(T, w / 2 - .25, w / 2, -l / 2, l / 2, 1.3, h, c); bx(T, -w / 2, w / 2, -l / 2, -l / 2 + .25, 1.3, h * .8, d)
+    for k in range(6 if lod == 0 else 3 if lod == 1 else 0): yy = -l / 2 + (k + .7) * l / (6.4 if lod == 0 else 3.4); bx(T, -w / 2, w / 2, yy - .08, yy + .08, 1.3, 2.3, d); [bx(T, s * w / 2 - .35, s * w / 2 + .35, yy - .08, yy + .08, 1.3, h + .3, d) for s in (-1, 1)]
+    stamp(M, T, x, y, 0, deg)
+
+
+def staging(M, x, y0, y1, h, lod, s):
+    """Scaffolding up a hull: poles, plank walks, green netting here and there."""
+    n = (9, 5, 3)[lod]; R = random.Random(int(x * 3 + y0)); L = y1 - y0
+    for k in range(n): y = y0 + L * k / (n - 1); [bar(M, (x + o, y, -.5), (x + o, y, h), .09, '#c9b27a', 3) for o in ((0, s * 1.5) if lod < 2 else (0,))]
+    for z in [2.6 * (k + 1) for k in range(int(h / 2.6))]: bx(M, min(x, x + s * 1.5), max(x, x + s * 1.5), y0, y1, z, z + .12, '#b89a68')
+    for k in range(n - 1):
+        if R.random() < .4: a, b = y0 + L * k / (n - 1), y0 + L * (k + 1) / (n - 1); z = 2.6 * R.randrange(1, max(2, int(h / 2.6))); q = [(x + s * 1.6, a, z - 2.5), (x + s * 1.6, b, z - 2.5), (x + s * 1.6, b, z), (x + s * 1.6, a, z)]; c = R.choice(('#4f8a6a', '#3f7fa8', '#dfe3e0')); M.face(q, c); M.face(q[::-1], c)
+
+
+def zosen(lod):
+    """A shipyard's building berth, end-on to the road: a coaster on the blocks in red primer and grey plate inside her staging, hull blocks about her, worn plate floor."""
+    M = K.Mesh(f'zosen-{lod}'); bx(M, -22, 22, -44, 14, -5, .02, CONC_D, skip=('b', 't')); slabs(M, -22, 22, -44, 14, .02, YARD + ('#8a7a6c', '#95816f'), 4, lod, 51)
+    T = K.Mesh('h'); ship(T, 0, 0, 0, 72, 13.5, '#a04c3a', '#8d9294', lod, house='#dcd8cc', boot='#7d3c30', free=7.5); stamp(M, T, 0, -14, 5.6, 0)
+    for k in range(9 if lod < 2 else 3): bx(M, -3, 3, -46 + k * (7.4 if lod < 2 else 24), -45 + k * (7.4 if lod < 2 else 24), 0, 1.4, '#8a6a48')
+    staging(M, 7.3, -42, 6, 14, lod, 1); staging(M, -7.3, -42, 6, 14, lod, -1); buzai(M, 15.5, 5.5, lod, 2, 8); buzai(M, -15.6, 4, lod, 6, -6); buzai(M, 15.4, -12, lod, 9, 0); buzai(M, -15.5, -13, lod, 13, 90)
+    for s in (-1, 1):
+        for k in range(7 if lod == 0 else 3 if lod == 1 else 0): z = .1 + k * .14; bx(M, s * 8.5 - 1.6, s * 8.5 + 1.6, 9.5, 12.8, z, z + .09, ('#8a8f90', '#7a6a5e')[k % 2])
+    return M
+
+
+def jibu(lod):
+    """A yard's level-luffing crane, forty metres up: striped tower on its travelling portal, the jib out over the berth."""
+    M = K.Mesh(f'jibu-{lod}'); c, d = '#d8563a', '#efece2'
+    for sx in (-1, 1):
+        for sy in (-1, 1): bar(M, (sx * 4.5, sy * 4.5, 0), (sx * 1.8, sy * 1.8, 13), .5, c, 5); bx(M, sx * 4.5 - .7, sx * 4.5 + .7, sy * 4.5 - 1.3, sy * 4.5 + 1.3, -.6, 1.1, '#5f666a')
+    for s in (-1, 1): bar(M, (s * 4.4, -4.4, 1.6), (s * 4.4, 4.4, 1.6), .28, c, 4); bar(M, (-3.2, s * 3.2, 6.4), (3.2, s * 3.2, 6.4), .25, c, 4)
+    for k in range(4): cyl(M, 0, 0, 13 + k * 4, 17 + k * 4, 1.5, (d, c)[k % 2], seg(lod, 8, 6, 5))
+    bx(M, -2.1, 2.1, -4.5, 2.6, 29, 32.4, d); bx(M, -2.15, 2.15, 1.4, 2.7, 30.2, 31.8, '#33424c'); A, B = (0, 2, 31.5), (0, 28, 46); n = (8, 5, 2)[lod]
+    P = lambda t, o, q: (o, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t + q)
+    for o in (-.8, .8):
+        for q in (0, 1.5): bar(M, P(0, o, q), P(1, o * .4, q * .3), .16, c, 4)
+    for k in range(n if lod < 2 else 0): [bar(M, P(k / n, o * (1 - .6 * k / n), 0), P((k + 1) / n, o * (1 - .6 * (k + 1) / n), 1.5 * (1 - .7 * (k + 1) / n)), .07, d, 3) for o in (-.8, .8)]
+    bar(M, (0, -3, 32), (0, -1, 39), .25, c, 4); bar(M, (0, -1, 39), B, .07, IRON, 3); bar(M, (0, -1, 39), (0, -4.3, 32), .07, IRON, 3); bar(M, B, (0, 28, 22), .06, IRON, 3); bx(M, -.5, .5, 27.5, 28.5, 20.8, 22, '#e2a82e'); return M
+
+
+def zosenhei(lod):
+    """Twelve metres of a yard's front: ribbed sheet panels in faded blue and white on a concrete foot, rust at their feet, the safety board's green cross."""
+    M = K.Mesh(f'zosenhei-{lod}'); bx(M, -6, 6, -.12, .12, -2, .55, CONC, skip=('b',)); n = (6, 4, 2)[lod]; R = random.Random(8)
+    for k in range(n): a, b = -6 + 12 * k / n, -6 + 12 * (k + 1) / n; c = R.choice(('#8fb0bc', '#86a8b6', '#9ab8c2', '#e0e2dc')); bx(M, a, b, -.05, .05, .55, 2.0, c, skip=('b',)); lod < 2 and bx(M, a + .05, b - .05, .05, .06, .55, .55 + R.uniform(.12, .4), '#a8704e', skip=('s', 'b'))
+    if lod < 2: [bx(M, x - .06, x + .06, .05, .12, .4, 2.06, '#6f7b80') for x in (-5.9, -3, 0, 3)]; bx(M, 3.6, 5.2, .06, .1, .8, 1.9, WHITE); bx(M, 4.28, 4.52, .1, .11, .95, 1.75, '#2f8a5a'); bx(M, 4.0, 4.8, .1, .11, 1.23, 1.47, '#2f8a5a')
+    bx(M, -6, 6, -.08, .08, 2.0, 2.08, '#6f7b80'); return M
+
+
+def yashiro(lod):
+    """A shore shrine: a stone gate on the road, lanterns and guardian dogs up a paved way, the hall under its heavy tiled roof, a rope and paper streamers, old pines."""
+    M = K.Mesh(f'yashiro-{lod}'); bx(M, -9.5, 9.5, -13, 8.3, -4, .05, ISHI_D, skip=('b', 't')); slabs(M, -9.5, 9.5, -13, 8.3, .05, ('#b0a68c', '#a69c82', '#bab096', '#9c937a'), 2.4, lod, 61); slabs(M, -1.2, 1.2, -5, 8.3, .1, (ISHI_L, ISHI, '#b3afa4'), 1.2, lod, 62)
+    T = K.Mesh('t'); gate(T, 4.0, 4.6, .24, ISHI_L, lod, ISHI, ISHI_D); stamp(M, T, 0, 6.6, 0)
+    for a, b in ((-9.4, -2.9), (2.9, 9.4)): n = (7, 3, 1)[lod]; [bx(M, a + (b - a) * (k + .5) / n - .13, a + (b - a) * (k + .5) / n + .13, 7.75, 8.05, .0, 1.15, ISHI_L) for k in range(n)] if lod < 2 else None; bx(M, a, b, 7.7, 8.1, -1.5, .35, ISHI, skip=('b',)); bx(M, a, b, 7.8, 8.0, .85, 1.02, ISHI)
+    for s in (-1, 1):
+        x = s * 2.3
+        for a, b, r, r1, c in ((0, .3, .42, .42, ISHI_D), (.3, 1.3, .17, .15, ISHI), (1.3, 1.5, .24, .4, ISHI), (1.5, 1.95, .27, .27, ISHI_L), (1.95, 2.35, .55, .1, ISHI_D)): cyl(M, x, 3.4, a, b, r, c, seg(lod, 8, 6, 5), r1)
+        bx(M, x - .4, x + .4, -.6, .6, 0, .8, ISHI_D); bx(M, x - .2, x + .2, -.4, .3, .8, 1.35, ISHI_L); bx(M, x - .22, x + .22, .1, .55, 1.25, 1.75, ISHI_L); bar(M, (x, -.35, .9), (x, -.5, 1.5), .1, ISHI_L, 4)
+    bx(M, -4.6, 4.6, -11.6, -4.6, -2, .8, ISHI, skip=('b',)); [bx(M, -1.6, 1.6, -4.6 + k * .4, -4.2 + k * .4, -1, .8 - .25 * (k + 1), ISHI_L) for k in range(3)]; bx(M, -3.6, 3.6, -11, -6.4, .8, 4.0, '#7a5a40', skip=('b',)); posts(M, (-3.6, -1.3, 1.3, 3.6), (-5.2,), .8, 4.0, .16, KI, 6)
+    shoji(M, -3.2, -1.4, -6.4, 1.2, 3.2, lod, 3, KI_L); shoji(M, 1.4, 3.2, -6.4, 1.2, 3.2, lod, 3, KI_L); bx(M, -1.2, 1.2, -6.4, -6.35, .9, 3.4, '#3d2f26'); kawara(M, -3.8, 3.8, -11, -5, 4.0, 3.2, 1.3, lod, KAWARA, .45); bx(M, -.9, .9, -5.6, -4.9, .8, 1.5, KI_L)
+    bar(M, (-1.9, -4.95, 3.5), (0, -4.95, 3.2), .13, '#e2cf9a', 5); bar(M, (0, -4.95, 3.2), (1.9, -4.95, 3.5), .13, '#e2cf9a', 5)
+    for x in (-1.2, -.4, .4, 1.2) if lod < 2 else (): q = [(x - .1, -4.8, 3.2), (x + .1, -4.8, 3.2), (x + .16, -4.8, 2.5), (x - .04, -4.8, 2.5)]; M.face(q, WHITE); M.face(q[::-1], WHITE)
+    for x, y, h, sd in ((-6.8, 2, 7.2, 3), (6.9, -2.5, 8.4, 9), (-7, -8.5, 6.4, 5)): niwaki(M, x, y, h, lod, sd, ('#36552f', '#3f6135', '#2f4c2a'))
+    return M
+
+
+def tera(lod):
+    """A temple on the street of temples: its long white wall with five lines, the tiled gate, and the great hall's roof behind."""
+    M = K.Mesh(f'tera-{lod}'); bx(M, -13, 13, -15, 4.3, -3, .04, ISHI_D, skip=('b', 't')); slabs(M, -13, 13, -15, 4.3, .04, ('#c2bba8', '#b8b19e', '#cbc4b2', '#b0a994'), 2.6, lod, 71); slabs(M, -1.3, 1.3, -5, 4.3, .09, (ISHI_L, ISHI), 1.3, lod, 72)
+    for a, b in ((-12.9, -2.5), (2.5, 12.9)): blockwall(M, a, b, 3.9, 2.1, lod, 'ishi'); lod == 0 and [bx(M, a, b, 4.03, 4.05, z, z + .05, '#cfc9b8', skip=('s',)) for z in (1.0, 1.2, 1.4, 1.6, 1.8)]
+    posts(M, (-2, 2), (2.9, 4.4), -.5, 3.4, .2, KI_D, 6); bx(M, -2.2, 2.2, 3.4, 3.8, 3.1, 3.5, KI_D); [bx(M, s * 1.2 - .75, s * 1.2 + .75, 3.3, 3.42, .2, 3, '#5f4736') for s in (-1, 1)]; kawara(M, -2.3, 2.3, 2.6, 4.7, 3.5, 1.5, .9, lod, KAWARA, .3)
+    bx(M, -6.6, 6.6, -14, -5, -2, .9, ISHI, skip=('b',)); bx(M, -5.6, 5.6, -13, -6.6, .9, 4.6, SHIKKUI, skip=('b',)); posts(M, (-5.6, -3.4, -1.2, 1.2, 3.4, 5.6), (-5.8,), .9, 4.6, .19, KI_D, 6); bx(M, -5.8, 5.8, -6, -5.6, 4.3, 4.7, KI_D); [shoji(M, x - .95, x + .95, -6.6, 1.1, 3.9, lod, 3, KI) for x in (-4.5, -2.3, 0, 2.3, 4.5)]
+    kawara(M, -5.8, 5.8, -13.2, -5.8, 4.7, 4.6, 1.8, lod, KAWARA, .6); niwaki(M, -8.4, .4, 5.6, lod, 2); niwaki(M, 9, -1.4, 4.6, lod, 6); R = random.Random(3)
+    for k in range(10 if lod == 0 else 4 if lod == 1 else 0): x, y = 8 + (k % 5) * .95, -6 - (k // 5) * 1.6; bx(M, x - .3, x + .3, y - .3, y + .3, 0, .5, ISHI); bx(M, x - .17, x + .17, y - .17, y + .17, .5, 1.3 + R.uniform(0, .5), ISHI_L)
+    return M
+
+
+def rasen(lod):
+    """The spiral by which cyclists climb to the bridge's deck: a turn and a half of slim concrete ramp on round piers, steel rails outside."""
+    M = K.Mesh(f'rasen-{lod}'); n = (30, 18, 10)[lod]; R0, R1 = 15.5, 19.5; T = 1.5; H = 14; z = lambda t: 1 + H * t; p = lambda r, t: (math.cos(t * T * math.tau) * r, math.sin(t * T * math.tau) * r)
+    for k in range(n):
+        a, b = k / n, (k + 1) / n; z0, z1 = z(a), z(b); A0, A1, B0, B1 = p(R0, a), p(R1, a), p(R0, b), p(R1, b)
+        M.face([(*A0, z0), (*A1, z0), (*B1, z1), (*B0, z1)], ('#8b8378', '#948b7e')[k % 2]); M.face([(*A0, z0 - .9), (*B0, z1 - .9), (*B1, z1 - .9), (*A1, z0 - .9)], CONC_D); M.face([(*A1, z0 - .9), (*B1, z1 - .9), (*B1, z1 + .25), (*A1, z0 + .25)], CONC_LL); M.face([(*B0, z1 - .9), (*A0, z0 - .9), (*A0, z0 + .25), (*B0, z1 + .25)], CONC)
+        for r in (R0 + .1, R1 - .1): u, v = p(r, a), p(r, b); [bar(M, (*u, z0 + q), (*v, z1 + q), .05, '#dfe3e0', 3) for q in ((.75, 1.2) if lod == 0 else (1.2,))]; lod < 2 and bar(M, (*u, z0), (*u, z0 + 1.2), .045, '#dfe3e0', 3)
+        L0, L1, N0, N1 = p(R0 + .7, a), p(R0 + .95, a), p(R0 + .7, b), p(R0 + .95, b); lod < 2 and M.face([(*L0, z0 + .03), (*L1, z0 + .03), (*N1, z1 + .03), (*N0, z1 + .03)], '#2f7fd0')
+    for k in range(9): t = k / 9 + .04; x, y = p(17.5, t); cyl(M, x, y, -9, z(t) - .9, .65, CONC, seg(lod, 8, 6, 5))
+    return M
+
+
 COMMON = [torii, toriiishi, toro, chochin, jihan, nobori, yatai, jizo, ishigaki, hanami, keitora, kei, kuruma, basu]
 KITS = {
-    'shima': COMMON + [shiro, yagura, shiromon, gyosen, todai, mikan, kura, kuren, fune, chari, teibo],
+    'shima': COMMON + [shiro, yagura, shiromon, gyosen, todai, kuren, chari, teibo, mura, murab, murac, danbata, danbatab, gyoko, gyokob, ikesu, naiko, tanka, feri, gyosenw, uzu, jitensha, jitenshab, hausu, hashito, zosen, jibu, zosenhei, yashiro, tera, rasen],
     'kyoto': COMMON + [romon, senbon, goju, otorii, nishimon, niomon, kinkaku, takegaki, tsuiji, randen, jinrikisha, chaya, machi, machib, machic, togetsu, yakata, ema],
     'fuji': [f for f in COMMON if f not in (torii, toriiishi, ishigaki, jizo, keitora, basu)] + [fujitorii, gogome, unjo, komitake, ryokinjo, sekkaku, sekkakuiri, osawa, toire, yogan, kokeiwa, zansetsu, hokora, kamoshika, fuketsu, sawa, kokekabe, tozan, dobajo, tachigare, shajo],
     'tokyo': COMMON + [tokyoeki, tokei, otemon, fujimi, ishigakih, nijubashi, kokkai, tower, vision, gaito, takushi, chika],
 }
+
+
+TWO = [mura, murab, murac, danbata, danbatab, gyoko, gyokob, ikesu, naiko, tanka, feri, gyosenw, uzu, jitensha, jitenshab, hausu, hashito, zosen, jibu, zosenhei, yashiro, tera, rasen]      # (Shimanami's: near and far)
 
 
 def main():
@@ -1101,7 +1511,8 @@ def main():
             for l in range(3):
                 G = K.Mesh('g'); lods.append([f(l).obj()])
                 if l == 0: g = G
-            assets[f'jp_{f.__name__}'] = tuple(lods[:1] if f in (zansetsu, sekkaku, sekkakuiri, toire, kokekabe, tozan) else (lods[0], lods[2]) if f in (fuketsu, sawa, dobajo, tachigare, shajo, osawa, unjo, hokora, kamoshika) else lods)      # (so light that one level serves all distances: one draw call in place of three)
+            assets[f'jp_{f.__name__}'] = tuple(lods[:1] if f in (zansetsu, sekkaku, sekkakuiri, toire, kokekabe, tozan) else (lods[0], lods[2]) if f in TWO or f in (fuketsu, sawa, dobajo, tachigare, shajo, osawa, unjo, hokora, kamoshika) else lods)      # (so light that one level serves all distances: one draw call in place of three)
+            if f in TWO: continue
             if kit == 'fuji' and f in (kei, kuruma, jihan, toro, hokora, unjo, komitake): continue      # (by day their lamps are a speck: a draw call each, all along the route)
             if getattr(g, 'F', None) or getattr(g, 'faces', None) or getattr(g, 'f', None): assets[f'jp_{f.__name__}-glow'] = ([g.obj()],)
         G = None
