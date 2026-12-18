@@ -4,6 +4,7 @@
 // round the rider is built, so a photo costs one still's drawing, not a whole load.
 //
 //   node tools/polish/shoot.mjs dades siena          these routes (none named: all of them)
+//   node tools/polish/shoot.mjs fuji:4700,9000 --part a   these places on it
 //   node tools/polish/shoot.mjs --shard 3/14         the third of fourteen shares (the GitHub job: .github/workflows/route-photos.yml)
 //   node tools/polish/shoot.mjs longvalley           Côte des Brumes, the quality bar, at BRUMES_AT along its rides (about half an hour;
 //                                                    only when the map changes: report.py --bar keeps what its photos measure)
@@ -149,13 +150,13 @@ async function shootRoute(browser, base, id, spots, o) {
       const r = await page.evaluate(settleAndShoot, { pos: sp.atM, draw: !o.checksOnly });
       if (r.black > .04) throw new Error(`${sp.atM} m: ${Math.round(r.black * 100)} % of the sky is pure black — this machine can't draw it`);
       if (!r.ready) errors.push(`${sp.atM} m: not everything was built in time`);
-      merge(await page.evaluate(lookChecks, { L: LIMITS, kinds: plantKinds(), placed: k === 0 }));
+      merge(await page.evaluate(lookChecks, { L: LIMITS, kinds: plantKinds(), placed: k === 0 && !o.part }));
       if (r.url) { writeFileSync(join(dir, `${sp.atM}.jpg`), Buffer.from(r.url.split(',')[1], 'base64')); R.shots.push({ ...sp, file: `${id}/${sp.atM}.jpg`, calls: r.calls, triangles: r.triangles }); R.memory = r.memory; }
     }
   } catch (e) { errors.push(`stopped: ${e.message}`); }
   await page.close();
   R.seconds = Math.round((Date.now() - t0) / 1000);
-  writeFileSync(join(dir, 'shots.json'), JSON.stringify(R, null, 1));
+  writeFileSync(join(dir, o.part ? `shots-${o.part}.json` : 'shots.json'), JSON.stringify(R, null, 1));
   console.log(`${errors.length ? 'ERR' : 'ok '} ${id.padEnd(16)} ${R.shots.length} photos, ${R.checks.length} findings, ${R.seconds} s${errors.length ? `  ${errors[0]}` : ''}`);
   return R;
 }
@@ -176,8 +177,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const opt = (k, d) => { const i = args.indexOf(k); if (i < 0) return d; const v = args[i + 1]; args.splice(i, 2); return v; };
   const flag = (k) => { const i = args.indexOf(k); if (i < 0) return false; args.splice(i, 1); return true; };
   const shard = opt('--shard', null), [w, h] = opt('--size', '800x450').split('x').map(Number);
-  const o = { out: opt('--out', 'tools/polish/out'), quality: opt('--quality', 'balanced'), w, h, checksOnly: flag('--checks-only'), gpu: flag('--gpu') };
+  const o = { out: opt('--out', 'tools/polish/out'), quality: opt('--quality', 'balanced'), w, h, checksOnly: flag('--checks-only'), gpu: flag('--gpu'), part: opt('--part', '') };   // (--part: the photos of some spots only; their list goes into shots-<part>.json)
   const spots = JSON.parse(readFileSync(join(ROOT, 'tools/polish/spots.json'), 'utf8'));
+  // a route's own spots: fuji:4700,9000 (metres), in the place of its nine
+  for (const [i, a] of args.entries()) { const [id, at] = a.split(':'); if (at) { spots[id] = at.split(',').map((m) => ({ atM: +m, why: 'asked for' })); args[i] = id; } }
   let ids = args.length ? args : Object.keys(spots);   // (Côte des Brumes only when named: its numbers are kept in data/bar.json)
   if (shard) ids = shardOf(ids, shard);
   const unknown = ids.filter((i) => !spots[i] && i !== 'longvalley'); if (unknown.length) { console.error(`no photo spots for ${unknown.join(', ')} (tools/polish/score.py picks them)`); process.exit(2); }

@@ -77,6 +77,13 @@ export class Andenes {
     Object.assign(this, { built, W, BIN, fromM: o.fromM, end, route, index });   // (topAt)
     const at = (s, lat) => roadFrame(route, index, s, lat).position;
     this.sidewalkM = 0;
+    // [route polish, 18 Dec] a walk does not end in mid air: bins at a run's ends where the ground lies over 45 cm below its outer edge are left out (up to 40 m)…
+    const drop = (k, sg) => { const e = at(Math.min(end, k * BIN), sg * (ROAD_HALF + W)); return e.y + top - L.heightAt(e.x, e.z); };
+    for (const [side, B] of built.entries()) {
+      const sg = side ? 1 : -1, trim = (k, d) => { for (let n = 0; n < 40 / BIN && B[k]; n++, k += d) { if (Math.max(drop(k, sg), drop(k + 1, sg)) < .45) break; B[k] = 0; } };
+      const ends = []; for (let k = 0; k < nb; k++) if (B[k]) { if (!B[k - 1]) ends.push([k, 1]); if (!B[k + 1]) ends.push([k, -1]); }
+      for (const [k, d] of ends) trim(k, d);
+    }
     // the andén, its kerb and its retaining wall, bin by bin
     for (const [side, B] of built.entries()) {
       const sg = side ? 1 : -1;
@@ -106,6 +113,11 @@ export class Andenes {
             const c0 = at(s0, sg * (ROAD_HALF + W + .22)), c1 = at(s1, sg * (ROAD_HALF + W + .22));
             q.quad({ x: e0.x, y: hi0, z: e0.z }, { x: c0.x, y: hi0, z: c0.z }, { x: c1.x, y: hi1, z: c1.z }, { x: e1.x, y: hi1, z: e1.z }, KERB);
           }
+        }
+        // …and each end has its face, down into the ground
+        for (const [open, i, e] of [[!B[k - 1], i0, e0], [!B[k + 1], i1, e1]]) if (open) {
+          const lo = (v) => ({ x: v.x, y: Math.max(v.y - 1.2, Math.min(v.y, L.heightAt(v.x, v.z)) - .1), z: v.z });
+          q.wall(lo(i), lo(e), up(e, tw), up(i, tw), KERB); q.wall(lo(e), lo(i), up(i, tw), up(e, tw), KERB);
         }
         this.sidewalkM += s1 - s0;
       }
