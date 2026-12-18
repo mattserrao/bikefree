@@ -12,3 +12,4 @@ routes: fuji shimanami kyoto tokyo atlantic trollstigen lofoten dalsnibba aoraki
 routes: aoraki
 routes: aoraki quality=low
 routes: aoraki
+routes: aoraki quality=low
