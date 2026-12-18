@@ -657,12 +657,12 @@ def sekkaku(lod):
     road, square columns and a parapet toward the view; old snow and scoria lie on the roof."""
     M = K.Mesh(f'sekkaku-{lod}'); L = 4.06; zi, zo = 6.3, 5.3; Z = lambda y: zi + (zo - zi) * (y + 5.2) / 11.2
     bx(M, -L, L, -5.9, -5.0, -1.5, zi, CONC, skip=('b',)); bx(M, -L, L, -5.0, -4.82, -.2, .9, CONC_D)
-    M.quad((-L, -5.2, Z(-5.2)), (-L, 6.0, zo), (L, 6.0, zo), (L, -5.2, Z(-5.2)), CONC_D)                    # its underside
+    M.quad((-L, -5.2, Z(-5.2)), (-L, 6.0, zo), (L, 6.0, zo), (L, -5.2, Z(-5.2)), '#5f5d59')                    # its underside
     M.quad((-L, -5.9, zi + .75), (L, -5.9, zi + .75), (L, 6.0, zo + .6), (-L, 6.0, zo + .6), CONC); bx(M, -L, L, 6.0, 6.25, zo - .5, zo + 1.0, CONC_L)
     for s in (-1, 1): q = [(s * L, -5.9, zi), (s * L, 6.0, zo), (s * L, 6.0, zo + .6), (s * L, -5.9, zi + .75)]; M.face(q if s > 0 else q[::-1], CONC_L)
     for x in (-2.0, 2.0):
         bx(M, x - .32, x + .32, 5.15, 5.85, -3, zo, CONC_L, skip=('b',)); q = [(x - .28, -5.0, Z(-5) - .55), (x - .28, 5.2, Z(5.2) - .45)]
-        M.quad((x - .28, 5.2, Z(5.2) - .45), (x + .28, 5.2, Z(5.2) - .45), (x + .28, -5.0, Z(-5) - .55), (x - .28, -5.0, Z(-5) - .55), CONC)
+        M.quad((x - .28, 5.2, Z(5.2) - .45), (x + .28, 5.2, Z(5.2) - .45), (x + .28, -5.0, Z(-5) - .55), (x - .28, -5.0, Z(-5) - .55), '#676560')
         for e, o in ((x - .28, 0), (x + .28, 1)): q = [(e, 5.2, Z(5.2) - .45), (e, -5.0, Z(-5) - .55), (e, -5.0, Z(-5)), (e, 5.2, Z(5.2))]; M.face(q[::-1] if o else q, CONC)
         M.quad((x - .3, -4.99, Z(-5) - 2.2), (x + .3, -4.99, Z(-5) - 2.2), (x + .3, -4.0, Z(-4) - .5), (x - .3, -4.0, Z(-4) - .5), CONC_D)
     bx(M, -L, L, 5.3, 5.7, -2, .55, CONC_L, skip=('b',))
