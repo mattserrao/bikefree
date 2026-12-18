@@ -530,9 +530,9 @@ def tuft(lod):
     """Snow tussock for a hillside, 3.4 m across: four dense fountains of gold leaf bending over at pale tips, knee to waist high, rooted below the ground for a slope."""
     M = K.Mesh(f'tuft-{lod}'); R = random.Random(37); G1, TIP = ('#b3965a', '#bfa265', '#a3874e', '#c6ab70', '#977c48'), ('#d3bd88', '#dccaa0', '#cdb57c')
     for i in range(4):
-        a0 = i * 2.4; x, y, s = math.cos(a0) * (.25 + .42 * i), math.sin(a0) * (.2 + .28 * i), R.uniform(.85, 1.25); n = (46, 22, 9)[lod]
+        a0 = i * 2.4; x, y, s = math.cos(a0) * (.25 + .42 * i), math.sin(a0) * (.2 + .28 * i), R.uniform(.85, 1.25); n = (46, 20, 5)[lod]
         for k in range(n):
-            a = k * 2.399 + i; t = (k + .5) / n; c, d = math.cos(a), math.sin(a); w = (.06, .1, .22)[lod] * s; e = 1.42 - 1.0 * t; L_ = s * (1.12 - .1 * t) * R.uniform(.85, 1.1); r0 = .17 * s * t; col = G1[(k * 2 + i) % 5]
+            a = k * 2.399 + i; t = (k + .5) / n; c, d = math.cos(a), math.sin(a); w = (.06, .11, .34)[lod] * s; e = 1.42 - 1.0 * t; L_ = s * (1.12 - .1 * t) * R.uniform(.85, 1.1); r0 = .17 * s * t; col = G1[(k * 2 + i) % 5]
             P0 = [(x + c * r0 + d * w * u, y + d * r0 - c * w * u, -.4) for u in (1, -1)]; rm, zm = r0 + L_ * .62 * math.cos(e), L_ * .68 * math.sin(e); P1 = [(x + c * rm + d * w * .8 * u, y + d * rm - c * w * .8 * u, zm) for u in (1, -1)]
             rt, zt = r0 + L_ * (math.cos(e) * 1.0 + .16), L_ * (math.sin(e) * .98 - .3 * t); T_ = (x + c * rt, y + d * rt, zt)
             if lod == 2: q = [*P0, T_]; M.face(q, G1[(i + k) % 4]); M.face(q[::-1], G1[(i + k) % 4]); continue
@@ -558,8 +558,8 @@ def briar(lod):
     """Sweet briar on the Zig Zag in April, 4.4 m across, rooted deep enough for a steep bank: russet and yellow leaf on arching canes, red hips all over it, dry grass between."""
     M = K.Mesh(f'briar-{lod}'); R = random.Random(29); L = ('#766543', '#857148', '#68623f', '#8a6c46', '#5f5d3d'); n = (4, 4, 3)[lod]   # (far off: three plain mounds)
     for i in range(n):
-        x, y, s = -1.7 + 3.4 * (i + R.uniform(.2, .8)) / n, R.uniform(-.7, .7), R.uniform(1.0, 1.6); dome(M, x, y, -1.1, [(s * .5, 0), (s * .72, 1.1), (0, 1.7)], L[4], 6 - lod)
-        if lod == 2: dome(M, x, y, -.1, [(s * .85, 0), (s * .8, s * .55), (0, s * 1.05)], L[i % 5], 5); continue
+        x, y, s = -1.7 + 3.4 * (i + R.uniform(.2, .8)) / n, R.uniform(-.7, .7), R.uniform(1.0, 1.6); lod < 2 and dome(M, x, y, -1.1, [(s * .5, 0), (s * .72, 1.1), (0, 1.7)], L[4], 6 - lod)
+        if lod == 2: dome(M, x, y, -.5, [(s * .85, 0), (s * .95, s * .7), (0, s * 1.4)], L[i % 5], 4); continue
         B_ = []
         for q in range((7, 4)[lod]):
             a = i + q * 2.4; r = s * (.12 + .1 * q) * (1, 1.5)[lod]; k = s * R.uniform(.3, .46); z = s * .06 + (s * .62 - r * .55) * (q % 2 or .35); B_.append((x + math.cos(a) * r, y + math.sin(a) * r, z, k)); dome(M, *B_[-1][:3], [(k * .6, 0), (k, k * .45), (k * .7, k * .95), (0, k * 1.25)], L[(i * 2 + q) % 5], 6 - lod)
@@ -591,6 +591,11 @@ def hedge(lod):
     for i in range(n):
         for y0, z0, y1, z1 in ((-.5, -.3, -.55, .8), (-.55, .8, -.42, 1.5), (.42, 1.5, .55, .8), (.55, .8, .5, -.3), (-.42, 1.5, .42, 1.5)): q = [P(i, y0, z0), P(i + 1, y0, z0), P(i + 1, y1, z1), P(i, y1, z1)]; M.face(q, C[(i * 3 + int(z0 * 4)) % 4])
     for e in (0, n): q = [P(e, .5, -.3), P(e, -.5, -.3), P(e, -.55, .8), P(e, -.42, 1.5), P(e, .42, 1.5), P(e, .55, .8)]; M.face(q if e == 0 else q[::-1], C[1])
+    if lod < 2:   # shoots standing out of the last clip: a hedge, not a box
+        for k in range((90, 36)[lod]):
+            x, f_ = R.uniform(-7.9, .1), R.random(); w = (.16, .26)[lod]; c = ('#5f6d4a', '#697650', '#55633f')[k % 3]
+            q = [(x - w, .5, .2 + 1.2 * f_), (x + w, .5, .15 + 1.2 * f_), (x + R.uniform(-.1, .1), .72, .42 + 1.2 * f_)] if k % 3 else [(x - w, R.uniform(-.35, .35), 1.44), (x + w, R.uniform(-.35, .35), 1.44), (x, 0, 1.6 + .22 * f_)]
+            M.face(q, c); M.face(q[::-1], c)
     for x in (.45, 1.85): bx(M, x - .16, x + .16, -.16, .16, -.4, 1.5, SCHIST[1]); bx(M, x - .22, x + .22, -.22, .22, 1.5, 1.6, SCHIST[3])
     step = (.19, .38, 1)[lod]; x = .66
     while x < 8:
