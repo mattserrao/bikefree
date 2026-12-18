@@ -507,9 +507,9 @@ def crag(M, H, rx, ry, seed, lod, top=.6, foot=1.35, col=(VR, VR_D, VR_L), green
     return rx * top * .8, ry * top * .8
 
 
-def block(M, x0, x1, y0, y1, z, h, lod, floors=2, wall='#e9ddc2', roof='#b8502e', gallery=False, seed=1):
+def block(M, x0, x1, y0, y1, z, h, lod, floors=2, wall='#e9ddc2', roof='#ac4526', gallery=False, seed=1):
     """A monastery range: stone walls, small arched panes, a timber gallery over the drop, a hipped tile roof."""
-    bx(M, x0, x1, y0, y1, z - 5, z + h, wall); hip(M, x0, x1, y0, y1, z + h, min(x1 - x0, y1 - y0) * .4, 1.1, roof); R = random.Random(seed)
+    bx(M, x0, x1, y0, y1, z - 5, z + h, wall); hip(M, x0, x1, y0, y1, z + h, min(x1 - x0, y1 - y0) * (.62 if FINE > 1 or lod == 2 else .42), 1.2, roof); R = random.Random(seed)
     for f in range(floors):
         zz = z + h * (f + .3) / floors; n = max(1, int((x1 - x0) / (3, 4, 8)[lod]))
         for i in range(n):
@@ -1030,7 +1030,7 @@ def rocke(lod):
     return M
 def whale(M, x, y, rx, ry, h, seed, lod, rot=0., fine=.55, **o):
     """A rounded back of the same rock breaking out of the ground, streaked and half buried."""
-    Q = Rocks('w'); stone(Q, h, rx, ry, seed, lod, z0=-h * .8, foot=1.1, sq=2.9, fine=fine, streaks=20, caves=3, clefts=6, bushes=o.pop('bushes', 2), **o); c, s = math.cos(rot), math.sin(rot); f = lambda p: (x + p[0] * c - p[1] * s, y + p[0] * s + p[1] * c, p[2])
+    Q = Rocks('w'); fine *= (.95, 1, .6)[lod]; stone(Q, h, rx, ry, seed, lod, z0=-h * .8, foot=1.1, sq=2.9, fine=fine, streaks=20, caves=3, clefts=6, bushes=o.pop('bushes', 2), **o); c, s = math.cos(rot), math.sin(rot); f = lambda p: (x + p[0] * c - p[1] * s, y + p[0] * s + p[1] * c, p[2])
     M.rock += [([f(p) for p in V], F, C) for V, F, C in Q.rock]; [M.face([f(Q.v[i]) for i in q], k) for q, k in zip(Q.f, Q.c)]
 def rockf(lod):
     """Beside the road: two whalebacks and the boulders that fell from above, scrub between (20 m along it)."""
@@ -1131,9 +1131,16 @@ def goods(M, x, y, lod, R):
 def shopfront(M, x0, x1, Y, lod, seed, aw, h=3.1):
     R = random.Random(seed); c = (x0 + x1) / 2; bx(M, x0 + .25, x1 - .25, Y, Y + .05, 0, h - .35, '#4a3524'); bx(M, x0 + .4, c - .5, Y + .05, Y + .08, .7, h - .55, '#8a7556'); bx(M, c + .5, x1 - .4, Y + .05, Y + .08, .7, h - .55, '#8a7556'); bx(M, c - .42, c + .42, Y + .05, Y + .08, .05, h - .55, '#3b4753'); glow(x0 + .5, x1 - .5, Y + .08, Y + .1, h - .75, h - .6, FOS); striped(M, x0 + .1, x1 - .1, Y + .05, h, 1.7, .55, lod, aw)
     if lod < 2: goods(M, x0 + 1.5, Y + 1.15, lod, R); [bx(M, x1 - 1.5 + .5 * k, x1 - 1.1 + .5 * k, Y + .1, Y + .16, .9, 2.4, R.choice(('#b5483a', '#2f66b0', '#e0b23a', '#3f7a5a'))) for k in range(2)]
+def farhouse(name, w, d, h, wall, floors, aw, x0=None, rise=2.2, M=None):
+    """A town house from far off: walls, roof, rows of dark windows, the awning."""
+    M = M or K.Mesh(name); x0 = -w / 2 if x0 is None else x0; x1 = x0 + w; bx(M, x0, x1, -d, 0, -2, h, wall, skip=('b', 't')); hip(M, x0, x1, -d, 0, h, rise, .6, KER); n = max(2, int(w / 3.2))
+    for f in range(floors):
+        for i in range(n): c = x0 + w * (i + .5) / n; z = 3.9 + 3.2 * f; M.face([(c + .5, .05, z), (c - .5, .05, z), (c - .5, .05, z + 1.9), (c + .5, .05, z + 1.9)], '#3b4753')
+    M.face([(x0 + .2, .05, 3.1), (x0 + .2, 1.8, 2.6), (x1 - .2, 1.8, 2.6), (x1 - .2, .05, 3.1)], aw); M.face([(x1 - .3, .04, 0), (x0 + .3, .04, 0), (x0 + .3, .04, 2.6), (x1 - .3, .04, 2.6)], '#5a4636'); return M
 def magazia(lod):
     """Three souvenir shops in a row under one tiled roof: awnings, tables of icons, rugs on the wall; rooms above with iron balconies and a timber bay."""
     M = K.Mesh(f'magazia-{lod}'); R = random.Random(2)
+    if lod == 2: [farhouse('', b - a, 9, h, w, 1, c, a, 1.9, M) for a, b, h, w, c in ((-11, -4, 6.6, '#f2d9a8', '#a5392c'), (-4, 4, 7.4, '#f4ecd8', '#2f5a86'), (4, 11, 6.4, '#e6b792', '#2f6a4a'))]; return M
     for i, (x0, x1, h, w) in enumerate(((-11, -4, 6.6, '#f2d9a8'), (-4, 4, 7.4, '#f4ecd8'), (4, 11, 6.4, '#e6b792'))):
         bx(M, x0, x1, -9, 0, -2, h, w, skip=('b',)); bx(M, x0, x1, 0, .08, 3.15, 3.35, MAR_S); shopfront(M, x0, (x0 + x1) / 2, 0, lod, i, ('#a5392c', '#2f5a86', '#2f6a4a')[i]); shopfront(M, (x0 + x1) / 2, x1, 0, lod, i + 5, ('#a5392c', '#2f5a86', '#2f6a4a')[i]); c = (x0 + x1) / 2
         if i == 1: bx(M, c - 1.9, c + 1.9, 0, 1.1, 3.6, 6.9, TIM_L); bx(M, c - 2, c + 2, 0, 1.2, 3.5, 3.65, TIM_D); [shut(M, c + u, 1.1, 4.4, .85, 1.5, 2) for u in (-1.2, 0, 1.2)]; [shut(M, c + u, 0, 4.2, .9, 1.6, lod, '#3f6f5a', ASP) for u in (-3, 3)]
@@ -1142,6 +1149,7 @@ def magazia(lod):
     return M
 def xenodochio(lod):
     """A four-storey hotel of the town: cream and ochre, balconies the whole width, a cafe under a long awning, a pergola and tiles on top."""
+    if lod == 2: return farhouse('xenodochio-2', 20, 12, 13.5, '#f4e8cc', 3, '#2f6a4a')
     M = K.Mesh(f'xenodochio-{lod}'); bx(M, -10, 10, -12, 0, -2, 13.4, '#f4e8cc', skip=('b',)); bx(M, -3.2, 3.2, 0, .35, 3.6, 13.4, '#dd9c62'); bx(M, -10.1, 10.1, -12.1, .12, 3.3, 3.6, MAR_S); bx(M, -10, 10, 0, .06, 0, .7, PET)
     for f in range(3):
         z = 3.9 + 3.2 * f; rail(M, -9.7, -3.4, 0, z, 1.35, lod); rail(M, 3.4, 9.7, 0, z, 1.35, lod); [shut(M, x, 0, z + .03, 1.15, 2.15, lod, '#5c7f6a', ASP) for x in (-8, -5.1, 5.1, 8)]; [shut(M, x, .35, z + .5, .95, 1.5, 2, frame=ASP) for x in (-1.6, 1.6)]
@@ -1151,6 +1159,7 @@ def xenodochio(lod):
     bx(M, -10.5, 10.5, -12.5, 1.5, 13.4, 13.65, MAR_S); hip(M, -10, 10, -12, 1, 13.65, 2.5, .6, KER); return M
 def spititown(lod):
     """A town house of Kalambaka: ochre render, a stone foot, a shop on the corner, an outside balcony and a vine."""
+    if lod == 2: return farhouse('spititown-2', 11, 9, 10, '#e8b27a', 2, '#c9902c')
     M = K.Mesh(f'spititown-{lod}'); bx(M, -5.5, 5.5, -9, 0, -2, 9.9, '#e8b27a', skip=('b',)); bx(M, -5.6, 5.6, -9.1, .07, -1, .9, PET); [bx(M, *sorted((s * 5.5, s * 5.1)), 0, .07, .9, 9.9, '#f4ecd8') for s in (-1, 1)]; bx(M, -5.6, 5.6, -9.1, .12, 3.3, 3.55, '#f4ecd8'); bx(M, -5.6, 5.6, -9.1, .12, 6.6, 6.8, '#f4ecd8')
     shopfront(M, -5.2, .6, 0, lod, 9, '#c9902c'); arch(M, 3, 0, 0, 1.5, 2.5, '#3f6f8a', lod, frame='#f4ecd8'); rail(M, -4.8, 4.8, 0, 3.75, 1.15, lod); rail(M, -1.6, 1.6, 0, 6.95, 1.0, lod)
     for z in (3.8, 7): [shut(M, x, 0, z, 1, 2, lod, '#3f6f8a', '#f4ecd8') for x in (-3.4, 0, 3.4)]
