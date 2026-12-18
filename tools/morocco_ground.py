@@ -82,9 +82,9 @@ def main():
     for a in ('ma_dunestar', 'ma_dunestarb', 'ma_duneridge', 'ma_duneridgeb', 'ma_dunebarkhan'): p = np.frombuffer(base64.b64decode(KIT['assets'][a]['position']), '<i2').reshape(-1, 3) / KIT['positionScale']; p = p[p[:, 1] > (-1.3 if 'barkhan' in a else .8)]; foot[a] = p[::max(1, len(p) // 3000), ::2]
     road = cKDTree(np.stack([rx, rz], 1)); HO = np.array([((b[1] - W_) * KX, (N_ - b[0]) * KY) for b in H['buildings']]); HT = cKDTree(HO)
     def slide(asset, mm, gap, turn, sc, sd=1, o0=None, sink=1.5, low_=True):
-        o = o0 or gap
+        o = o0 or gap; Rb = Rn.uniform(-18, 18)   # (the crescents all look one way, into the west wind, as real ones do: their sunny backs to the rider)
         for _ in range(60):
-            x, z, yaw = off(mm, o * sd); t = math.radians(yaw + turn); F = foot[asset] * sc; q = np.stack([x + F[:, 0] * math.cos(t) + F[:, 1] * math.sin(t), z - F[:, 0] * math.sin(t) + F[:, 1] * math.cos(t)], 1); near = road.query(q)[0].min(); hit = sum(1 for v in HT.query_ball_point(q, 9) if v)
+            x, z, yaw = off(mm, o * sd); turn = 90 + Rb - yaw if 'barkhan' in asset else turn; t = math.radians(yaw + turn); F = foot[asset] * sc; q = np.stack([x + F[:, 0] * math.cos(t) + F[:, 1] * math.sin(t), z - F[:, 0] * math.sin(t) + F[:, 1] * math.cos(t)], 1); near = road.query(q)[0].min(); hit = sum(1 for v in HT.query_ball_point(q, 9) if v)
             if near >= gap and hit < 3: break
             o += max(6, (gap - near) * .7) if near < gap else 30
         else: return

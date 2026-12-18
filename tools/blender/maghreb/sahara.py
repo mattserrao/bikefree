@@ -48,7 +48,7 @@ class Soup:
 
 
 # ---------------------------------------------------------------- sand
-def ridge(S, n, m, crest, height, wind, lee, turn=0., at=(0, 0), ripple=0, base=-3., pale=1.):
+def ridge(S, n, m, crest, height, wind, lee, turn=0., at=(0, 0), ripple=0, base=-3., pale=1., low=False):
     """A dune along a crest: crest(t) -> (x, y), height(t); wind, lee: how many heights wide its gentle and its steep side are. The two sides meet in one sharp line."""
     c, s = math.cos(turn), math.sin(turn); t = np.linspace(0, 1, n + 1); xy = np.array([crest(k) for k in t]); h = np.array([height(k) for k in t])
     for side, wide, p in ((1, wind, 1.5), (-1, lee, 1.12)):
@@ -59,6 +59,7 @@ def ridge(S, n, m, crest, height, wind, lee, turn=0., at=(0, 0), ripple=0, base=
             q = (h[i] * (1 - d) ** p / max(h.max(), 1e-6))[:, None]
             if side > 0: k = DEEP * (1 - q ** .6) + (GOLD * (1 - q) + CREAM * q) * q ** .6; k = k * (1 + .035 * np.sin(x * .05 + y * .09)[:, None])
             else: k = LEE_D * (1 - q) + LEE * q
+            if low: k = (hexc('#d6a884') * (1 - q ** .7) + hexc('#dcac7e') * q ** .7) * (1 if side > 0 else .97)   # (a low dune: the colour of the sand it lies on, its shaded side no darker than the light makes it)
             if ripple: k = k * (1 + (np.arange(mm + 1) % 2 * 2 - 1)[:, None] * (.03 if side > 0 else .02) * np.clip(1.4 - d, 0, 1)[:, None])
             C[i] = k * pale
         S.grid(X, C)
@@ -91,7 +92,7 @@ def duneridge(l=0): return long_ridge(3, H=48.)
 def duneridgeb(l=0): return long_ridge(8, 470., 40.)
 def dunebarkhan(l):
     S = Soup(); n, m, r = ((26, 30, 1), (14, 8, 0), (8, 3, 0))[l]
-    ridge(S, n, m, lambda t: (-34 + 68 * t, -26 * (2 * t - 1) ** 2 + 1.5 * math.sin(t * 9)), lambda t: 7 * max(0, math.sin(math.pi * t)) ** .7 * (1 + .1 * math.sin(t * 8)) + .01, 4.6, 1.7, ripple=r, base=-1.2); return S
+    ridge(S, n, m, lambda t: (-34 + 68 * t, -26 * (2 * t - 1) ** 2 + 1.5 * math.sin(t * 9)), lambda t: 7 * max(0, math.sin(math.pi * t)) ** .7 * (1 + .1 * math.sin(t * 8)) + .01, 4.6, 1.7, ripple=r, base=-1.2, low=True); return S
 
 # ---------------------------------------------------------------- stone
 VARNISH = [hexc(c) for c in ('#453c38', '#52473f', '#5f5247', '#75624f', '#947a60', '#39332f')]
