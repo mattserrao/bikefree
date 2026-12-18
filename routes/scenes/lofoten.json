@@ -55,6 +55,7 @@
   "oceanSide": "left",
   "sound": {"note": "small waves on a shingle beach, a fishing boat coming home, snow underfoot; a crowd round a fire", "base": {"woods": 0, "open": 0.5}},
   "aurora": {"strength": 1.35, "colors": ["#48ff9c", "#a05cff"], "curtains": [{"bearingDeg": 215, "spanDeg": 170, "lowDeg": 7, "highDeg": 42, "k": 1}, {"bearingDeg": 165, "spanDeg": 110, "lowDeg": 17, "highDeg": 58, "k": 0.5}, {"bearingDeg": 285, "spanDeg": 130, "lowDeg": 14, "highDeg": 52, "k": 0.75}, {"bearingDeg": 20, "spanDeg": 160, "lowDeg": 12, "highDeg": 46, "k": 0.85}]},
+  "grade": {"dof": 0},
   "farLand": {"file": "routes/scenes/lofoten-far.json", "nearM": 7600, "holeM": 4800, "visibilityM": 80000},
   "poles": {"side": "left", "spacingM": 46, "lateralM": 6.8, "toM": 9800},
   "placeGlow": 1.6,

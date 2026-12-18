@@ -433,6 +433,7 @@ def lofoten():
     S['suite'] = wood(.16, 'bare birches in the lee of the farms, frosted grass through the snow', .12, ['#cfd6d2', '#dbe2de', '#bfc8c2', '#e4eaea'], 0)
     S['vista'] = {'rock': {'ribs': 1.0, 'ledges': .5, 'scree': .2, 'cuts': .7}, 'snow': {'gullies': 1.0, 'ledges': .9, 'blanket': .12}, 'meadow': {'mottle': .2}, 'forest': {'crowns': .2, 'boost': .6}, 'haze': {'strength': .16, 'rangeM': 16000, 'falloffM': 1200, 'blue': .5}, 'ridgeInk': {'strength': .3, 'thresh': .22, 'startM': 300}, 'clouds': {'count': 0, 'minM': 9000, 'maxM': 18000, 'spanM': 1100}}
     S['atmosphere'] = {'fogNearM': 8000, 'fogFarM': 70000, 'airDensity': .00005, 'airFalloff': .0012, 'haze': .1}
+    S['grade'] = {'dof': 0}      # its sights stand far off: sharp
     S['weather'] = {'presets': ['clear', 'clouds', 'snow'], 'labels': {'clear': 'Moon and northern lights', 'clouds': 'Broken cloud', 'snow': 'A snow shower'}}
     S['farLand'] = {'file': 'routes/scenes/lofoten-far.json', 'nearM': 7600, 'holeM': 4800, 'visibilityM': 80000}
     w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.2, 'warm': -.04, **o}
