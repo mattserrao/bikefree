@@ -4,11 +4,14 @@ import * as THREE from '../../../../vendor/three.js';
 import { randomSequence } from '../core/random.js';
 import { roadFrame } from '../roadside/details.js';
 import { makeClearings } from '../vegetation/forest.js';
+import { POLE_STYLES, poleGeometry, poleStyle, livedPoles, makeWires } from './utility-poles.js';
 
+const inside = (pts, x, z) => { let c = false; for (let i = 0, j = (pts?.length || 0) - 1; i < (pts?.length || 0); j = i++) { const [ax, az] = pts[i], [bx, bz] = pts[j]; if ((az > z) !== (bz > z) && x < (bx - ax) * (z - az) / (bz - az) + ax) c = !c; } return c; };
+const POLE_SHIFTS = [[0, -.5], [6, 0], [-6, 0], [12, 0], [-12, 0], [0, -.9], [6, -.9], [-6, -.9], [12, -.9], [-12, -.9]];   // (m along, m towards the road)
 const VILLAGE = ['house0', 'house1', 'house2', 'house3', 'house4', 'house5'];
 
 /** Pure planning (no three.js objects besides vectors) so QC/tests can check it. */
-export function planSettlement(config, route, index, landscape) {
+export function planSettlement(config, route, index, landscape, buildings = []) {   // (buildings: the map's, { x, z, r }: where a power line belongs)
   const rand = randomSequence((config.seed || 1) * 13 + 5);
   const end = route.turnS || route.total;
   const items = [], clearings = [], boats = [], poles = [], rails = [], mailboxes = [];
@@ -110,12 +113,21 @@ export function planSettlement(config, route, index, landscape) {
   const poleCfg = config.poles;
   if (poleCfg) {
     const side = poleCfg.side === 'right' ? 1 : -1;
-    for (let s = 10; s < end; s += poleCfg.spacingM || 45) {
+    for (let s = Math.max(10, poleCfg.fromM || 0); s < end; s += poleCfg.spacingM || 45) {
       if (s > (poleCfg.toM ?? Infinity)) break;   // ([france] toM: none past it — the velodrome)
-      const { position: p, forward } = roadFrame(route, index, s, side * (poleCfg.lateralM || 7.2));
-      if (landscape.bridgeAt(p.x, p.z, 10) || shoreAt(p.x, p.z) < 2) { poles.push(null); continue; }
+      // a house on the spot: the next free one a little along, or nearer the road (never within 5 m of its middle)
+      const lat = poleCfg.lateralM || 7.2, taken = (q) => buildings.some((b) => Math.abs(b.x - q.x) < b.r && Math.abs(b.z - q.z) < b.r && inside(b.pts, q.x, q.z));
+      let at = roadFrame(route, index, s, side * lat), free = !taken(at.position);
+      for (const [ds, dl] of free ? [] : POLE_SHIFTS) {
+        if (s + ds < 0 || s + ds >= end || lat + dl < 5) continue;
+        const f = roadFrame(route, index, s + ds, side * (lat + dl)); if (!taken(f.position)) { at = f; free = true; break; }
+      }
+      const { position: p, forward } = at;
+      if (landscape.bridgeAt(p.x, p.z, 10) || shoreAt(p.x, p.z) < 2 || !free) { poles.push(null); continue; }
       poles.push({ x: p.x, y: landscape.heightAt(p.x, p.z) - .3, z: p.z, rot: Math.atan2(forward.x, forward.z) });
     }
+    // [route polish 1] by houses and fields only: a line through wild country adds nothing (owner, 17 Dec)
+    if (buildings.length && poleCfg.where !== 'all') livedPoles(poles, { buildings, fieldAt: landscape.landcoverAt ? (x, z) => landscape.landcoverAt(x, z) === 5 : undefined }).forEach((k, i) => { if (!k) poles[i] = null; });
   }
 
   // Guardrail where the road runs right above water or a drop
@@ -134,7 +146,7 @@ export function planSettlement(config, route, index, landscape) {
 
 /** Draw a plan with the kit's geometries. */
 export class Settlement {
-  constructor(parent, plan, kit, uniforms) {
+  constructor(parent, plan, kit, uniforms, config = {}) {
     this.group = new THREE.Group(); this.group.name = 'Villages, camps and road furniture'; parent.add(this.group);
     this.plan = plan; this.uniforms = uniforms; this.meshes = []; this.owned = [];
     const matrix = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
@@ -145,8 +157,11 @@ export class Settlement {
     for (const m of plan.mailboxes) put('mailbox0', m.x, m.y, m.z, m.rot);
     for (const p of plan.poles) if (p) put('pole0', p.x, p.y, p.z, p.rot);
     for (const r of plan.rails) put('guardrail0', r.x, r.y - .1, r.z, r.rot + (r.side > 0 ? 0 : Math.PI) * 0);
+    // (a pack's own pole — the northeast's, the Andes' with its street light — or the country's: utility-poles.js)
+    this.pole = kit.assets.pole0 ? { wires: [-1, 0, 1], wireY: 9.35 } : POLE_STYLES[poleStyle(config)];
     for (const [name, matrices] of Object.entries(lists)) {
-      const asset = kit.assets[name];
+      let asset = kit.assets[name];
+      if (!asset && name === 'pole0') { asset = { geometry: poleGeometry(poleStyle(config)), material: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }) }; this.owned.push(asset.geometry, asset.material); }
       if (!asset) continue;
       const mesh = new THREE.InstancedMesh(asset.geometry, asset.material, matrices.length);
       matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
@@ -159,22 +174,24 @@ export class Settlement {
   }
 
   _wires() {
-    const pts = [], poles = this.plan.poles;
+    const pts = [], poles = this.plan.poles, { wires, wireY, low = [] } = this.pole;
     for (let i = 0; i < poles.length - 1; i++) {
-      const a = poles[i], b = poles[i + 1];
-      if (!a || !b || Math.hypot(a.x - b.x, a.z - b.z) > 70) continue;
-      for (const off of [-1, 0, 1]) {
+      const a = poles[i], b = poles[i + 1] || poles[i + 2];   // (past one pole left out: a house stands there)
+      if (!a || !b) continue;
+      const span = Math.hypot(a.x - b.x, a.z - b.z);
+      if (span > (poles[i + 1] ? 80 : 110)) continue;
+      const sagM = Math.min(1.6, .9 * (span / 45) ** 2);
+      for (const [off, y] of [...wires.map((w) => [w, wireY]), ...low.map((h) => [.25, h])]) {
         const ax = a.x + Math.cos(a.rot) * off, az = a.z - Math.sin(a.rot) * off, bx = b.x + Math.cos(b.rot) * off, bz = b.z - Math.sin(b.rot) * off;
-        const ay = a.y + 9.35, by = b.y + 9.35;
+        const ay = a.y + y, by = b.y + y;
         for (let k = 0; k < 8; k++) {
-          const t0 = k / 8, t1 = (k + 1) / 8, sag = (t) => 4 * t * (1 - t) * .9;
+          const t0 = k / 8, t1 = (k + 1) / 8, sag = (t) => 4 * t * (1 - t) * sagM;
           pts.push(ax + (bx - ax) * t0, ay + (by - ay) * t0 - sag(t0), az + (bz - az) * t0, ax + (bx - ax) * t1, ay + (by - ay) * t1 - sag(t1), az + (bz - az) * t1);
         }
       }
     }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-    const m = new THREE.LineBasicMaterial({ color: '#2b2b2a', transparent: true, opacity: .75 });
-    this.wires = new THREE.LineSegments(g, m); this.wires.name = 'Power lines';
+    this.wires = makeWires(pts); this.wires.name = 'Power lines';
+    const { geometry: g, material: m } = this.wires;
     this.owned.push(g, m); this.group.add(this.wires);
   }
 

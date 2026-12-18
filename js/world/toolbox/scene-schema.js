@@ -112,7 +112,7 @@ export const SCENE_FIELDS = {
   roadStub: { type: 'object', tool: 'js/world/stylized-terrain.js', keys: ['lengthM', 'liftM', 'path', 'markings'], doc: 'the road drawn on past a one-way stage\'s end, its corridor cleared' },
   coastRocks: { type: 'boolean', tool: T + 'roadside/details.js', doc: 'false: no shoreline rocks or sea stacks (an inland road)' },
   seaStacks: { type: 'array', keys: ['atM', 'offshoreM', 'widthM', 'heightM'], doc: 'coast: rocks offshore' },
-  poles: { type: 'object', tool: T + 'structures/settlement.js', keys: ['side', 'spacingM', 'lateralM', 'toM'], doc: 'utility poles with wires' },
+  poles: { type: 'object', tool: T + 'structures/settlement.js', keys: ['side', 'spacingM', 'lateralM', 'fromM', 'toM', 'style', 'where'], doc: 'utility poles with wires, by houses and fields (where "all": all along); style: structures/utility-poles.js' },
 
   // structures
   towns: { type: 'array', tool: T + 'structures/settlement.js', keys: ['name', 'fromM', 'toM', 'setbackM', 'spacingM', 'skip'], doc: 'villages facing the road (forest-edge layout)' },

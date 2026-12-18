@@ -252,7 +252,7 @@ export class StylizedTerrain {
       this.landscape.canPlant = (x, z) => !yards.at(x, z) && (!prev || prev(x, z));
     }
     if (this.forestLayout) {
-      this.settlementPlan = planSettlement(this.config, this.route, routeIndex, this.landscape);
+      this.settlementPlan = planSettlement(this.config, this.route, routeIndex, this.landscape, this.footprintPlan?.buildings);
       // built sites (lodges, visitor centres, parking) are cleared of trees too
       const sites = (this.landscape.sites || []).map((t) => ({ x: t.x, z: t.z, r: Math.hypot(t.hw, t.hl) + 6 }));
       const yards = this.footprintPlan?.clearings || [];
@@ -309,7 +309,7 @@ export class StylizedTerrain {
   *_kitJob(kit, sliced = false) {
     this.kit = kit;
     for (const pack of scenePacks(this.config)) this._addPack(kit, pack);   // regional packs (toolbox/packs)
-    if (this.settlementPlan) this.settlement = new Settlement(this.group, this.settlementPlan, kit, this.uniforms);
+    if (this.settlementPlan) this.settlement = new Settlement(this.group, this.settlementPlan, kit, this.uniforms, this.config);
     // [ascenso polish, 12 Dec] a route scene's own Blender kits ("kits"; a city loads its own): loaded here, then the hero
     // houses take the place of the map's buildings that front the road (heroFronts), and "place" sets models by distance
     let heroPlace = [];

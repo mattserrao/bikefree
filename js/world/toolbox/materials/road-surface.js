@@ -212,7 +212,17 @@ export function decorateRoad(material, road, { widthM = 7, repeatM = 24, marks =
         uniform vec2 rsDims;
 ${HASH_GLSL}
         // a line of width w (m) at distance d (m), antialiased over a pixel of size px (m); thin lines fade out
-        float rsLine(float d, float w, float px) { return (1. - smoothstep(w * .5, w * .5 + px, abs(d))) * smoothstep(px * .8, px * 2.5, w * 2.); }`)
+        float rsLine(float d, float w, float px) { return (1. - smoothstep(w * .5, w * .5 + px, abs(d))) * smoothstep(px * .8, px * 2.5, w * 2.); }
+        // a painted line along the road ([13 Dec] owner: "road paint LOD is too close"; [17 Dec, route polish 1] every country's
+        //  lines, not Colombia's only: 18 of his 44 photo notes). Antialiased over the pixel's width across the road (pxx), not its
+        //  length along it: at a rider's grazing angle a pixel spans metres of road lengthwise, and 12–18 cm lines were gone 20 m
+        //  ahead. They thin to a hairline, never vanish, as on a real road
+        float rsPaint(float d, float w, float pxx) { return (1. - smoothstep(w * .5, w * .5 + pxx, abs(d))) * mix(.55, 1., smoothstep(pxx * .5, pxx * 2., w * 2.)); }
+        // a dash of length on in every period, antialiased along the road; once a pixel is longer than the dash, its mean
+        float rsDash(float s, float per, float on, float pxs) {
+          float m = mod(s, per), k = min(pxs, on * .5);
+          return mix(smoothstep(0., k, m) * (1. - smoothstep(on - k, on, m)), on / per, smoothstep(per * .35, per * .9, pxs));
+        }`)
       .replace(anchor('#include <map_fragment>'), `#include <map_fragment>
         #ifdef USE_MAP
         {
@@ -254,35 +264,27 @@ ${HASH_GLSL}
             float bin = floor(max(s, 0.) / rsMarksDims.z);
             vec4 mk = texture2D(rsMarks, vec2((mod(bin, rsMarksDims.x) + .5) / rsMarksDims.x, (floor(bin / rsMarksDims.x) + .5) / rsMarksDims.y));
             float ck = floor(mk.r * 255. / 50. + .5), ek = floor(mk.g * 255. / 100. + .5);
-            float pxs = max(rsPx2.y, 1e-4);
-            // a dash of length on in every period, antialiased at its ends
-            #define RS_DASH(per, on) (smoothstep(0., pxs, mod(s, per)) * (1. - smoothstep(on - pxs, on, mod(s, per))))
+            float pxs = max(rsPx2.y, 1e-4), pxx = rsPx2.x + 1e-4;
 ${marks?.co ? `            // [ascenso polish] Colombia: yellow centre (double continuous where overtaking is barred, else segmented),
             // continuous white edges, 12 cm
-            float cOn = ck > 3.5 ? 1. : ck > 1.5 ? RS_DASH(8., 3.) : ck > .5 ? RS_DASH(12., 4.5) : 0.;
-            // ([13 Dec] owner: "road paint LOD is too close" — lines running along the road are antialiased over the pixel's
-            //  width across it, not its length along it: at a rider's grazing angle a pixel spans metres of road lengthwise,
-            //  and the 12 cm lines faded out 20 m ahead. They thin to a hairline, never vanish, as on a real road)
-            float pxx = rsPx2.x + 1e-4;
-            #define RS_LINE_CO(d, w) ((1. - smoothstep(w * .5, w * .5 + pxx, abs(d))) * mix(.55, 1., smoothstep(pxx * .5, pxx * 2., w * 2.)))
-            float cLine = ck > 3.5 ? max(RS_LINE_CO(xc - .1, .12), RS_LINE_CO(xc + .1, .12)) : RS_LINE_CO(xc, .12);
+            float cOn = ck > 3.5 ? 1. : ck > 1.5 ? rsDash(s, 8., 3., pxs) : ck > .5 ? rsDash(s, 12., 4.5, pxs) : 0.;
+            float cLine = ck > 3.5 ? max(rsPaint(xc - .1, .12, pxx), rsPaint(xc + .1, .12, pxx)) : rsPaint(xc, .12, pxx);
             float centreP = cLine * cOn * keepCentre;
             float eOn = ek > .5 ? 1. : 0.;
-            float edgeP = RS_LINE_CO(abs(xc) - (C.z * .5 - .3), .12) * eOn * mix(1., keepCentre, .5);
+            float edgeP = rsPaint(abs(xc) - (C.z * .5 - .3), .12, pxx) * eOn * mix(1., keepCentre, .5);
             paintRaw = 0.; paint = max(centreP, edgeP);
-            paintCol = mix(vec3(.80, .79, .74), vec3(.86, .66, .14), step(edgeP, centreP));` : `            float cOn = ck > 3.5 ? 1. : ck > 2.5 ? RS_DASH(4.33, 3.) : ck > 1.5 ? RS_DASH(6.5, 1.5) : ck > .5 ? RS_DASH(13., 3.) : 0.;
-            float centreP = rsLine(xc, .12, px) * cOn * keepCentre;   // a zone's faded centre still breaks up
-            float eOn = ek > 1.5 ? 1. : ek > .5 ? RS_DASH(6.5, 3.) : 0.;
-            float edgeP = rsLine(abs(xc) - (C.z * .5 - .35), .18, px) * eOn;
+            paintCol = mix(vec3(.80, .79, .74), vec3(.86, .66, .14), step(edgeP, centreP));` : `            float cOn = ck > 3.5 ? 1. : ck > 2.5 ? rsDash(s, 4.33, 3., pxs) : ck > 1.5 ? rsDash(s, 6.5, 1.5, pxs) : ck > .5 ? rsDash(s, 13., 3., pxs) : 0.;
+            float centreP = rsPaint(xc, .12, pxx) * cOn * keepCentre;   // a zone's faded centre still breaks up
+            float eOn = ek > 1.5 ? 1. : ek > .5 ? rsDash(s, 6.5, 3., pxs) : 0.;
+            float edgeP = rsPaint(abs(xc) - (C.z * .5 - .35), .18, pxx) * eOn;
             paintRaw = 0.; paint = max(centreP, edgeP);
             // road paint: a little off-white, dirtier toward the shoulder
             paintCol = vec3(.80, .79, .74) * (1. - edgeP * .06);`}
           }` : ''}${de ? `
           {
             // the Leitlinie: 3 m line, 6 m gap, 12 cm wide, white; nothing else is painted
-            float pxs = max(rsPx2.y, 1e-4), ph = mod(s, 9.);
-            float on = deCentre > .5 ? smoothstep(0., pxs, ph) * (1. - smoothstep(3. - pxs, 3., ph)) : 0.;
-            paintRaw = 1.; paint = rsLine(xc, .12, px) * on;   // (paintRaw 1: the surface is the texture's bare asphalt, whatever is painted in it)
+            float pxs = max(rsPx2.y, 1e-4), on = deCentre > .5 ? rsDash(s, 9., 3., pxs) : 0.;
+            paintRaw = 1.; paint = rsPaint(xc, .12, rsPx2.x + 1e-4) * on;   // (paintRaw 1: the surface is the texture's bare asphalt, whatever is painted in it)
             paintCol = vec3(.80, .79, .75);
           }` : ''}
           vec3 bare = texture2D(map, vec2(.3, vMapUv.y)).rgb;                   // the asphalt between the lines

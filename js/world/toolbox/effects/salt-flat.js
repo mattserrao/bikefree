@@ -6,6 +6,10 @@
 //   wet   a few millimetres of still water: the scene drawn a second time from under the surface (a planar reflection,
 //         Lengyel's oblique near plane, as three's Reflector does it), the plates faint beneath; only while there is any
 //
+//   ridges   [route polish 2, 17 Dec] (owner: "a 3D model of the salt formations") near the rider the plates' raised edges are
+//         real geometry (salt-ridges.js): lumps of crust 2–13 cm high that throw their shadow on the plates, sinking into the
+//         drawn pattern with distance and into the water where it comes up. Low along the wheel track.
+//
 //   "effects": { "saltFlat": { "levelM": 3657.1, "wet": [fromM, toM], "depthTint", "reachM": 16000, "trackFromM": 5000 } }
 //   wet: the stretch of the ride (metres ridden, out and back counted on) over which the water comes up; after it, a mirror.
 //
@@ -14,29 +18,20 @@
 import * as THREE from '../../../../vendor/three.js';
 import { HASH_GLSL } from '../materials/glsl-noise.js';
 import { anchor } from '../core/shader-patch.js';
+import { SaltRidges, SALT_GLSL, PLATE_M, saltTable } from './salt-ridges.js';
 
 const SIZE = { low: 384, balanced: 768, high: 1280, ultra: 1600 };
 const MAX_TRACK = 24;
 
 const PATTERN = /* glsl */`
-  uniform sampler2D uSaltMirror; uniform mat4 uSaltMat; uniform float uSaltWet; uniform vec2 uSaltTrack[${MAX_TRACK}]; uniform int uSaltTrackN; uniform vec3 uSaltSun;
+  uniform sampler2D uSaltMirror; uniform mat4 uSaltMat; uniform float uSaltWet; uniform vec2 uSaltTrack[${MAX_TRACK}]; uniform int uSaltTrackN; uniform vec3 uSaltSun; uniform vec4 uSaltNear;
   varying vec3 vSaltP;
-  // the crust's plates: distance to the nearest plate edge (m-ish) and the direction across it, jittered hexagon centres
-  vec4 saltCells(vec2 p) {
-    vec2 g = vec2(p.x + floor(p.y / .866) * .5, p.y / .866); vec2 b = floor(g); float d1 = 9., d2 = 9.; vec2 c1 = vec2(0.), c2 = vec2(0.);
-    for (int j = -1; j <= 1; j++) for (int i = -2; i <= 2; i++) {
-      vec2 k = vec2(floor(p.x - (b.y + float(j)) * .5 + .5) + float(i), b.y + float(j));
-      vec2 c = vec2(k.x + k.y * .5, k.y * .866) + (hw22(k) - .5) * .34; float d = distance(p, c);
-      if (d < d1) { d2 = d1; c2 = c1; d1 = d; c1 = c; } else if (d < d2) { d2 = d; c2 = c; }
-    }
-    vec2 n = normalize(c2 - c1 + 1e-5);
-    return vec4(abs(dot(p - (c1 + c2) * .5, n)), n, hw22(c1 * 7.13).x);
-  }
   float saltTrackD(vec2 p) {   // metres from the route's line
     float d = 1e4;
     for (int i = 0; i < ${MAX_TRACK - 1}; i++) { if (i >= uSaltTrackN - 1) break; vec2 a = uSaltTrack[i], e = uSaltTrack[i + 1] - a, w = p - a; d = min(d, distance(w, e * clamp(dot(w, e) / dot(e, e), 0., 1.))); }
     return d;
   }
+  ${SALT_GLSL}
   float saltEdge, saltK, saltTrackK; vec2 saltN2;
 `;
 
@@ -57,7 +52,7 @@ export const saltFlat = {
     const L = opts.levelM, reach = opts.reachM || 16000, route = world.route, index = world.index, wetS = opts.wet || null;
     const u = {
       uSaltMirror: { value: null }, uSaltMat: { value: new THREE.Matrix4() }, uSaltWet: { value: 0 }, uSaltTrackN: { value: 0 },
-      uSaltTrack: { value: Array.from({ length: MAX_TRACK }, () => new THREE.Vector2()) }, uSaltSun: { value: new THREE.Vector3(0, 1, 0) },
+      uSaltTrack: { value: Array.from({ length: MAX_TRACK }, () => new THREE.Vector2()) }, uSaltSun: { value: new THREE.Vector3(0, 1, 0) }, uSaltTab: { value: saltTable().texture }, uSaltNear: { value: new THREE.Vector4(0, 0, -2, -1) },   // (uSaltNear: x, z, where the ridges begin to sink, where they are gone)
     };
     const end = route.turnIdx || route.dist.length - 1, line = [];
     for (let i = 0; i <= end; i++) if (route.dist[i] >= (opts.trackFromM || 0)) line.push(new THREE.Vector2(index.xs[i], index.zs[i]));
@@ -71,31 +66,48 @@ export const saltFlat = {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setIndex(idx);
 
+    const makeMat = (ridge) => {
     const mat = new THREE.MeshStandardMaterial({ color: opts.color || '#f4f3f0', roughness: .92, metalness: 0 });   // (no polygon offset: at a grazing angle it pulled the flat over the far hills' feet)
-    mat.name = 'salt'; mat.customProgramCacheKey = () => 'bf-salt-flat-1';
+    mat.name = 'salt'; mat.customProgramCacheKey = () => `bf-salt-flat-2${ridge ? 'r' : ''}`;
     mat.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, u);
       s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vSaltP;').replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvSaltP = (modelMatrix * vec4(position, 1.)).xyz;');
-      s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${HASH_GLSL}\n${PATTERN}`)
+      if (ridge) s.vertexShader = s.vertexShader.replace('varying vec3 vSaltP;', 'varying vec3 vSaltP; varying float vSaltY; uniform vec4 uSaltNear; uniform float uSaltWet;')
+        .replace(anchor('#include <beginnormal_vertex>'), `#include <beginnormal_vertex>
+          vec2 rP = (modelMatrix * vec4(position, 1.)).xz; float rK = (1. - smoothstep(uSaltNear.z, uSaltNear.w, distance(rP, uSaltNear.xy))) * (1. - smoothstep(.05, .7, uSaltWet));
+          objectNormal.xz *= rK; objectNormal = normalize(objectNormal);`)
+        .replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvSaltY = position.y; transformed.y = (position.y + .004) * rK - .004;');
+      s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${HASH_GLSL}\n${PATTERN}${ridge ? 'varying float vSaltY;' : ''}`)
         .replace(anchor('#include <map_fragment>'), `#include <map_fragment>
           {
             float dist = distance(vSaltP, cameraPosition), near1 = 1. - smoothstep(22., 90., dist), far1 = 1. - smoothstep(120., 900., dist);
-            vec2 P = vSaltP.xz; vec2 warp = vec2(vn2(P * .9), vn2(P * .9 + 17.)) - .5;
-            vec4 c = saltCells(P / 1.35 + warp * .16); float px = max(fwidth(vSaltP.x), fwidth(vSaltP.z));
-            saltEdge = (1. - smoothstep(.015, .075 + px * .6, c.x)) * near1; saltN2 = c.yz * sign(dot(P / 1.35 - c.yz * c.x, c.yz) + .001) * saltEdge;
+            vec2 P = vSaltP.xz; vec4 c = dist < 92. ? saltCells(P) : vec4(1., 0., 0., 0.);   // (past there nothing of a plate shows)
+            float px = max(fwidth(vSaltP.x), fwidth(vSaltP.z));
+            saltEdge = (1. - smoothstep(.015, .075 + px * .6, c.x)) * near1; saltN2 = -c.yz * saltEdge;
             float big = vn2(P * .021) * .6 + vn2(P * .087) * .4, grain = vn2(P * 23.) * near1;
             float td = uSaltTrackN > 1 ? saltTrackD(P) : 1e4;
             saltTrackK = (exp(-pow((abs(td) - .85) / .34, 2.)) * .8 + (1. - smoothstep(2.2, 4.2, td)) * .35) * (1. - smoothstep(500., 1800., dist));
             saltK = near1;
-            vec3 col = diffuseColor.rgb * (.95 + .05 * big) * (.965 + .05 * grain) * (.97 + .03 * c.w * far1);
-            // the crack itself, a thin grey line between the raised lips
-            col = mix(col, vec3(1.), saltEdge * .42 * (1. - saltTrackK * .7)); col = mix(col, col * vec3(.56, .57, .6), smoothstep(.9, 1., 1. - smoothstep(0., .022 + px * .35, c.x)) * near1 * .75);
+            vec3 col = diffuseColor.rgb * (.95 + .05 * big) * (.965 + .05 * grain) * (.985 + .03 * (c.w - .5) * near1);
+            // near the rider the ridges are real: the drawn ones make way for them, and the plates take their shadow
+            float kR = (1. - smoothstep(uSaltNear.z, uSaltNear.w, distance(P, uSaltNear.xy))) * (1. - smoothstep(.05, .7, uSaltWet));
+            ${ridge ? `saltEdge = 0.; col = mix(col * vec3(.93, .93, .935), vec3(1.), smoothstep(.004, .045, vSaltY) * .85);` : `
+            saltEdge *= 1. - kR; saltN2 *= 1. - kR;
+            col = mix(col, vec3(1.), saltEdge * .42 * (1. - saltTrackK * .7)); col = mix(col, col * vec3(.56, .57, .6), smoothstep(.9, 1., 1. - smoothstep(0., .022 + px * .35, c.x)) * near1 * .75 * (1. - kR));
+            if (kR > .01 && c.x < .45) {
+              float h = saltH(P, td), m = c.x * ${PLATE_M}, run = dot(uSaltSun.xz, c.yz) * m;   // the way to the edge, and the sun's height over it there
+              float up = m * uSaltSun.y / max(1e-3, dot(uSaltSun.xz, c.yz));
+              float sh = run > 0. ? 1. - smoothstep(h * .55, h * 1.15 + px, up) : 0.;
+              col *= mix(vec3(1.), vec3(.66, .72, .84), sh * kR); col *= 1. - exp(-m / .11) * min(1., h * 11.) * .2 * kR;
+            }`}
             col = mix(col, col * vec3(.86, .855, .835), saltTrackK * .75);
             col *= 1. - uSaltWet * .3;
             diffuseColor.rgb = col;
           }`)
         .replace(anchor('#include <normal_fragment_maps>'), `#include <normal_fragment_maps>
-          { vec3 wn = normalize(vec3(saltN2.x * -.55 * (1. - uSaltWet), 1., saltN2.y * -.55 * (1. - uSaltWet))); normal = normalize((viewMatrix * vec4(wn, 0.)).xyz); }`)
+          { float gd = distance(vSaltP, cameraPosition), gk = (1. - smoothstep(7., 26., gd)) * (1. - uSaltWet);
+            vec2 gr = vec2(0.); if (gk > .01) gr = ((saltNoise(vSaltP.xz * 26.) - .5) * .46 + (saltNoise(vSaltP.xz * 9.1) - .5) * .2 + (saltNoise(vSaltP.xz * 1.1) - .5) * .05) * gk;   // pitted crust, close by
+            ${ridge ? 'normal = normalize(normal + (viewMatrix * vec4(gr.x, 0., gr.y, 0.)).xyz * 1.3);' : `vec3 wn = normalize(vec3(saltN2.x * .55 * (1. - uSaltWet) + gr.x * (1. - saltTrackK * .6), 1., saltN2.y * .55 * (1. - uSaltWet) + gr.y * (1. - saltTrackK * .6))); normal = normalize((viewMatrix * vec4(wn, 0.)).xyz);`} }`)
         .replace(anchor('#include <opaque_fragment>'), `
           if (uSaltWet > .001) {
             vec3 V = normalize(cameraPosition - vSaltP); float dist = distance(vSaltP, cameraPosition);
@@ -108,8 +120,11 @@ export const saltFlat = {
           }
           #include <opaque_fragment>`);
     };
+    return mat; };
+    const mat = makeMat(false);
     const mesh = new THREE.Mesh(g, mat); mesh.name = 'Salt flat'; mesh.receiveShadow = true; mesh.castShadow = false; mesh.frustumCulled = false; mesh.renderOrder = 2; mesh.userData.bake = false;
     mesh.position.y = L; world.scene.add(mesh);
+    const ridges = new SaltRidges(world, { levelM: L, quality: world.qualityKey, track, material: makeMat(true), near: u.uSaltNear.value });
 
     const cam = new THREE.PerspectiveCamera(), rt = { target: null };
     const n = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), look = new THREE.Vector3(), tgt = new THREE.Vector3(), rot = new THREE.Matrix4(), plane = new THREE.Plane(), clip = new THREE.Vector4(), q = new THREE.Vector4();
@@ -137,10 +152,10 @@ export const saltFlat = {
       }
       const was = r.getRenderTarget(), tone = r.toneMapping, auto = r.shadowMap.autoUpdate;
       const far = world.farLand?.mesh, farOn = far?.visible; if (far) far.visible = false;   // (it lies 80 m down close by: its underside showed as a shore)
-      mesh.visible = false; r.toneMapping = THREE.NoToneMapping; r.shadowMap.autoUpdate = false;
+      mesh.visible = false; const rOn = ridges.group.visible; ridges.group.visible = false; r.toneMapping = THREE.NoToneMapping; r.shadowMap.autoUpdate = false;
       r.setRenderTarget(rt.target); r.clear(); r.render(world.scene, cam); r.setRenderTarget(was);
       if (far) far.visible = farOn;
-      mesh.visible = true; r.toneMapping = tone; r.shadowMap.autoUpdate = auto;
+      mesh.visible = true; ridges.group.visible = rOn; r.toneMapping = tone; r.shadowMap.autoUpdate = auto;
     };
     // the road's own ribbon, marks and fades where the salt lies over them: those triangles go (pulled toward the eye so that they
     // don't flicker on the ground, they came through the salt a few metres off)
@@ -159,12 +174,13 @@ export const saltFlat = {
         if (wait-- <= 0) { clearRoad(); wait = 60; }
         const c = world.camera.position; mesh.position.x = Math.round(c.x / 4) * 4; mesh.position.z = Math.round(c.z / 4) * 4;
         if (wetS) { const k = Math.max(0, Math.min(1, ((world.s || 0) - wetS[0]) / (wetS[1] - wetS[0]))); u.uSaltWet.value = k * k * (3 - 2 * k); }
+        ridges.tick(c, u.uSaltWet.value < .7);
         if (world.sunDir) u.uSaltSun.value.copy(world.sunDir);
       },
       beforeDraw: reflect,
       get wet() { return u.uSaltWet.value; }, get target() { return rt.target; },
-      setVisible(on) { mesh.visible = on; },
-      dispose() { mesh.removeFromParent(); g.dispose(); mat.dispose(); rt.target?.dispose(); },
+      get ridges() { return ridges; }, setVisible(on) { mesh.visible = on; ridges.on = on; },
+      dispose() { ridges.dispose(); mesh.removeFromParent(); g.dispose(); mat.dispose(); rt.target?.dispose(); },
     };
   },
 };
