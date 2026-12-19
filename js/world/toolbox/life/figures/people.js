@@ -578,9 +578,9 @@ export function randomLook(rand, opts = {}) {
     bits += style * FIT.STYLE;
   }
   const grey = !kid && rand() < .12, bald = !kid && !longHair && rand() < .06;
-  const hair = bald ? 7 : grey ? 5 + Math.floor(rand() * 2) : Math.floor(rand() * 5);
+  const hair = bald ? 7 : grey ? 5 + Math.floor(rand() * 2) : opts.hairs ? pick(rand, opts.hairs) : Math.floor(rand() * 5);   // ([tokyo marquee] opts.hairs: which of the colours, most common repeated)
   const shirts = opts.shirts || PALETTES.shirts;
-  const lower = skirt ? PALETTES.skirts : (bits & FIT.LONG_PANTS) ? (opts.pants || PALETTES.pants) : PALETTES.shorts;
+  const lower = skirt ? (opts.skirtCols || PALETTES.skirts) : (bits & FIT.LONG_PANTS) ? (opts.pants || PALETTES.pants) : (opts.shorts || PALETTES.shorts);
   return {
     h, g, bits, hair, kid,
     shirt: col(opts.shirt || pick(rand, shirts)), pants: col(cyclist ? '#1b1b1b' : pick(rand, lower)), skin: col(pick(rand, opts.skin || PALETTES.skin)),

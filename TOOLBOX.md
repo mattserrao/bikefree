@@ -36,8 +36,20 @@ from `tools/region_kit.py`, which holds what the polished routes taught. One pas
 | 7. Scenes | `plant`, `race`, `town`, `things`, `string`, `stand`, `fill` (no empty stretch, no two alike) | – |
 | 8. Build | `python3 tools/new_region.py build <ids>`: settles the models, bakes ground, lakes and far land, then runs the automatic checks | no fails; each line left is judged |
 | 9. App | `python3 tools/new_region.py check <ids>` | nothing missing: flag, country, globe, tour, pictures, segments, kit |
-| 9b. Crowd | `node tools/polish/people_light.mjs <id>:<m>,…`, one spot in sun and one in shade | no STEP. If there is one, mend `life/figures/person-light.js`, which every route shares, never the route |
+| 9b. Crowd | `people_light.mjs` (one spot in sun, one in shade), `ride_up.mjs` (where the crowd is densest), `built_in.py <ids>` | no STEP, no LIGHTS UP, nothing built in. Mend `life/figures/person-light.js`, which every route shares, never the route |
 | 10. Photos | `polish/score.py` (picks the spots), `bash tools/polish/photos.sh <folder> <ids> both` | looked at once, faults listed, each fixed in the toolbox or on the route |
+
+**A modern city** (Tokyo, 19 Dec 2026): not models along the road but the map's own plan. `cityBlocks` (`city/city-blocks.js`) draws every footprint at its real height with rooms behind lit
+glass; `avenue` (`roadside/avenue.js`) adds the lanes, kerbs, crossings and junctions round the 7 m road; `streetPeople` (`life/street-people.js`) walks the game's figures on the pavements;
+`cityBlocks.landmarks` (`city/tokyo-landmarks.js`) adds what is one of a kind (the brick station, the clock tower, the bars in the arches). Second pass: the rooms behind the glass are
+path-traced in Blender (`tools/blender/nippon/tokyo_rooms.py` → `models/nippon/city-rooms.webp`, 32 rooms, read by the shader where the eye's ray meets the room); `street` (`city/tokyo-street.js`,
+models `tools/blender/nippon/tokyo_street.py`) stands cars, vending machines, bicycles, planters, lamps and fences along it in **one draw**; `city/street-light.js` lets shops and lamps light the
+ground, walls, cars and people from one small picture of the town (and gives a wet street its reflections); `company` puts riders round you; `lighting.wet` says how rain looks at that hour. Never replace a shared tree or figure with a model because it looks wrong on one
+route: mend the shared one.
+
+**A grove in flower** (`vegetation/sakura-grove.js`; trees and path-traced blossom from `tools/blender/nippon/tokyo_sakura.py`): `"sakura": { rows, carpet, rafts, uplight }` plants old cherries along a road
+(their +X side arches over it, kept above a rider), melts them through three levels of detail, and lays fallen petals on road, grass and water. `avenue.banks` raises a far shore where a map's land lies below its water;
+`street.every` repeats any kit model along a stretch (picnics, lanterns, uplights). Byte attributes reach a shader as 0–255: clamp a flag before multiplying by it.
 
 **What the numbers find**, without a photo: a model in the road, in the air, buried or in another (`settle.py` mends most, `place_check.py` lists the rest);
 a great sight too small, hidden or in haze; stretches with nothing near the road or nothing new; haze and coloured light; bare paving; lone houses in a town;

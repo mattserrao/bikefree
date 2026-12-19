@@ -5,14 +5,15 @@
 // route, wrong on the next. Now the figure at the hand-off takes the card's own light — the same normal, the same painted shade, the same spot in the shadow,
 // the same clothes without their pattern — and eases into its full 3D light as it comes near. Whatever the sun, both are the same picture where they meet.
 //
-//   EASE = [5, 11]                     metres from the camera: full 3D light at the first, the card's light from the second on
+//   EASE = [4, 10]                     metres from the camera: full 3D light at the first, the card's light from the second on (race-day.js moves both with the real switch, every frame)
 //   PERSON_GLSL                        bfPersonShade (the atlas's painted shade), bfPersonNormal, bfShirtFar (a shirt with its pattern averaged in), bfCardShare and bfDoor (the dissolve)
 //   easeToCard(shader, { near, ease }) patches a lit, instanced material (the front row's figures, their flags): its instance origin is the person's foot;
 //                                      the vertex shader must set `bfFigN`, the normal in the person's own frame, before <beginnormal_vertex> is done
 // test: test/person-light.test.mjs; measured on routes: tools/polish/people_light.mjs
 import { anchor } from '../../core/shader-patch.js';
+import { BLUE_T } from '../../vegetation/blue-noise.js';
 
-export const EASE = [5, 11], CLOSE = .4, SWAP_M = 1, LIFT = 1.32, STRIP = .68;   // (CLOSE: the share of the card's light a figure keeps at your elbow; SWAP_M: half the width of the dissolve; LIFT: the painted shade darkens a card that is then lit again: given back, to the average of ten routes; STRIP: the far strip has no painted shade, so its colours take the cards' average)
+export const EASE = [4, 10], CLOSE = .82, SWAP_M = 1.4, LIFT = 1.32, STRIP = .68;   // (CLOSE: the share of the card's light a figure keeps at your elbow; SWAP_M: half the width of the dissolve; LIFT: the painted shade darkens a card that is then lit again: given back, to the average of ten routes; STRIP: the far strip has no painted shade, so its colours take the cards' average)
 
 export const PERSON_GLSL = `
   // light from above and in front, in the person's own frame: what the card atlas has painted in (impostors.js)
@@ -27,11 +28,13 @@ export const PERSON_GLSL = `
   vec3 bfTrousersFar(vec3 c) { return mix(vec3(dot(c, vec3(.3, .59, .11))), c, .88) * .96; }
   // the dissolve at the hand-off: the card's share of the pixels at distance d from the camera, the figures' radius r
   float bfCardShare(float d, float r) { return r < .5 ? 1. : smoothstep(r - ${SWAP_M.toFixed(1)}, r + ${SWAP_M.toFixed(1)}, d); }
-  float bfDoor(vec2 p) { return fract(52.9829189 * fract(dot(floor(p), vec2(.06711056, .00583715)))); }`;
+  uniform float uBfT;
+  float bfDoor(vec2 p) { return fract(52.9829189 * fract(dot(floor(p), vec2(.06711056, .00583715))) + uBfT); }`;   // (uBfT: another pattern every frame where the picture is averaged over frames, so no dots stand still)
+export const PERSON_UNIFORMS = { uBfT: BLUE_T };
 
 /** The figures' side of it. near: the { value: Vector4(camera, radius) } the cards are dropped within; ease: { value: Vector2 }. */
 export function easeToCard(shader, { near, ease, cloth = false, ao = false }) {
-  shader.uniforms.uPersonNear = near; shader.uniforms.uPersonEase = ease;
+  Object.assign(shader.uniforms, PERSON_UNIFORMS); shader.uniforms.uPersonNear = near; shader.uniforms.uPersonEase = ease;
   shader.vertexShader = shader.vertexShader
     .replace(anchor('#include <common>'), `#include <common>\n${PERSON_GLSL}\n  uniform vec2 uPersonEase; uniform vec4 uPersonNear; flat varying vec2 vPerson; varying vec3 vPersonN; vec3 bfFigN; vec3 bfToCam;`)
     .replace(anchor('#include <defaultnormal_vertex>'), `

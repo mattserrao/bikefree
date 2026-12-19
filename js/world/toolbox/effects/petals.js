@@ -29,10 +29,10 @@ export class Petals {
           vec3 o = uCam + vec3(0., 3.2, 0.);
           p = mod(p - o + B * .5, B) - B * .5 + o;
           float u = uT * (1.6 + aSeed.z * 2.2) + a, v = a * 3. + uT * .9;
-          vec3 q = position * (.05 + aSeed.z * .028);
+          vec3 q = position * (.034 + aSeed.z * .02);
           q = vec3(q.x, q.y * cos(u) - q.z * sin(u), q.y * sin(u) + q.z * cos(u)); q = vec3(q.x * cos(v) + q.z * sin(v), q.y, -q.x * sin(v) + q.z * cos(v));
           vec4 mv = viewMatrix * vec4(p + q, 1.);
-          vA = step(aSeed.w, uK) * (1. - smoothstep(17., 23., length(p - o))) * smoothstep(.5, 1.6, -mv.z);
+          vA = step(aSeed.w, uK) * (1. - smoothstep(17., 23., length(p - o))) * smoothstep(1.1, 2.6, -mv.z);
           vC = aTint * (.82 + .22 * abs(cos(u)));
           gl_Position = vA > .01 ? projectionMatrix * mv : vec4(2., 2., 2., 1.);
         }`,

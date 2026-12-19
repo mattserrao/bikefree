@@ -17,7 +17,7 @@ import * as THREE from '../../../../../vendor/three.js';
 import { CLIP, FIT, posedFigure, randomLook } from './people.js';
 import { randomSequence } from '../../core/random.js';
 import { anchor } from '../../core/shader-patch.js';
-import { PERSON_GLSL, LIFT } from './person-light.js';   // [crowd light, 18 Dec] the light a person has as a card and, at the hand-off, as a figure
+import { PERSON_GLSL, PERSON_UNIFORMS, LIFT } from './person-light.js';   // [crowd light, 18 Dec] the light a person has as a card and, at the hand-off, as a figure
 
 export const POSES = ['idle', 'look', 'photo', 'cheer', 'wave', 'clap', 'flag', 'sit'];
 export const POSE_OF = Object.fromEntries(Object.entries(CLIP).map(([name, i]) => [i, POSES.indexOf(name)]));
@@ -44,7 +44,7 @@ export function bakeCrowdAtlas(renderer) {
   const pass = { value: 0 };
   // the shade: light from above and in front (the figure's frame), soft enough to read from any side
   const mat = new THREE.ShaderMaterial({
-    uniforms: { uPass: pass }, side: THREE.DoubleSide, blending: THREE.NoBlending,
+    uniforms: { uPass: pass, ...PERSON_UNIFORMS }, side: THREE.DoubleSide, blending: THREE.NoBlending,
     vertexShader: 'attribute vec4 aCh0; attribute vec4 aCh1; varying vec4 v0; varying vec4 v1; varying vec3 vN; void main() { v0 = aCh0; v1 = aCh1; vN = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader: `${PERSON_GLSL}
       uniform float uPass; varying vec4 v0; varying vec4 v1; varying vec3 vN;
@@ -107,7 +107,7 @@ export const packColor = (c) => Math.round(c.r * 255) * 65536 + Math.round(c.g *
 export function impostorMaterial(atlas, { uTime, near, farM = 400, flags = null, flagCount = 1, wear = false }) {
   const m = new THREE.MeshStandardMaterial({ roughness: .9, metalness: 0 });
   m.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, { uTime, uCrowdNear: near, uCrowdFar: { value: farM }, tCrowd0: { value: atlas.tex0 }, tCrowd1: { value: atlas.tex1 }, ...(flags ? { tFlags: { value: flags } } : {}) });
+    Object.assign(shader.uniforms, PERSON_UNIFORMS, { uTime, uCrowdNear: near, uCrowdFar: { value: farM }, tCrowd0: { value: atlas.tex0 }, tCrowd1: { value: atlas.tex1 }, ...(flags ? { tFlags: { value: flags } } : {}) });
     shader.vertexShader = shader.vertexShader
       .replace(anchor('#include <common>'), `#include <common>
         ${PERSON_GLSL}

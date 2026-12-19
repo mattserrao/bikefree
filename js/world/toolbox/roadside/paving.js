@@ -7,7 +7,7 @@ import * as THREE from '../../../../vendor/three.js';
 import { pavedGround } from '../materials/paved-ground.js';
 import { randomSequence } from '../core/random.js';
 
-const CHUNK = 400, LIFT = .07, TILE_M = { slab: 4, brick: 3.2, sett: 3, plain: 6 };   // ([france] sett: small granite cubes in fans' place, coursed; plain: asphalt or rolled gravel)
+const CHUNK = 400, LIFT = .07, TILE_M = { slab: 4, brick: 3.2, sett: 3, plain: 6, lawn: 7 };   // (lawn: mown grass, a park's [tokyo's park]; [france] sett: small granite cubes in fans' place, coursed; plain: asphalt or rolled gravel)
 
 /** A tiling grey-scale stone pattern (its colour comes from the scene): long slabs laid in courses, or herringbone brick. */
 function pattern(kind) {
@@ -27,6 +27,9 @@ function pattern(kind) {
   } else if (kind === 'plain') {
     g.fillStyle = '#dcdad6'; g.fillRect(0, 0, S, S);
     for (let k = 0; k < 9000; k++) { const v = 200 + R() * 50 | 0; g.fillStyle = `rgba(${v},${v},${v},.5)`; g.fillRect(R() * S, R() * S, 2, 2); }
+  } else if (kind === 'lawn') {
+    g.fillStyle = '#c4c4c4'; g.fillRect(0, 0, S, S); for (let k = 0; k < 90; k++) { const v = 170 + R() * 70 | 0, r = 24 + R() * 50, x = R() * S, y = R() * S; for (const dx of [0, -S, S]) for (const dy of [0, -S, S]) { const q = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r); q.addColorStop(0, `rgba(${v},${v + 6},${v - 18},.35)`); q.addColorStop(1, `rgba(${v},${v + 6},${v - 18},0)`); g.fillStyle = q; g.fillRect(x + dx - r, y + dy - r, r * 2, r * 2); } }
+    for (let k = 0; k < 26000; k++) { const v = 120 + R() * 135 | 0, x = R() * S, y = R() * S, a = R() * 6.28, l = 2 + R() * 5; g.strokeStyle = `rgba(${v},${v + 8 > 255 ? 255 : v + 8},${v - 25 < 0 ? 0 : v - 25},.5)`; g.lineWidth = .8; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
   } else if (kind === 'sett') {
     const rows = 22, h = S / rows;
     for (let j = 0; j < rows; j++) { const o = (j % 2) * 14 + R() * 6, n = 17, w = S / n; for (let i = 0; i < n; i++) stone((i * w + o) % S, j * h, w, h, 58); }

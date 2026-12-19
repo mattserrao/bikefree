@@ -20,6 +20,7 @@ import { StylizedTerrain, SCENERY_QUALITY } from './stylized-terrain.js';
 import { lockedChase, riderPose, routePoint, ROAD_WIDTH, CHASE, CHASE_CLOSE, CAMERAS, DEFAULT_CAMERA, PACER_LANE, leanAlong, stepLean } from './pose.js';
 import { wearPlayerKit } from '../kit/current.js';   // [rider kit] the player's kit
 import { loadRider } from './rider.js';
+import { botKit } from '../kit/catalog.js';   // [tokyo, second pass] the company's outfits
 import { RaceRiders, RACE_NEAR, RACE_SHADOWS } from './toolbox/life/race-riders.js';   // [features, 12 Dec] a race's field
 import { PerfMonitor } from './perf.js';
 import { HAZE, AERIAL, AERIAL_COLOR, installHaze } from './toolbox/atmosphere/haze.js';
@@ -599,9 +600,16 @@ export class World {
   setPacerSource(fn) { this.pacerSource = fn; this._pacerInit = false; }
   /** [features, 12 Dec] A race's field: a function returning [{ id, pos, x, speed, cadence, … }] or null (no race). */
   setRaceSource(fn) { this.raceSource = fn; }
+  /** [tokyo, second pass, 19 Dec] A scene's "company": how many riders share the road when no race is on — a small bunch round you, some just ahead, some behind, drifting a few metres (not on Light). */
+  _company(dt) {
+    const n = this.route?.scene?.company; if (!n || this.qualityKey === 'low' || this.path || this.gfx?.noRiders || this.pacerSource?.()) return null;
+    const K = this._comp ||= { t: 0, v: 0, s: this.s, list: Array.from({ length: n }, (_, i) => ({ id: `company-${i}`, gap: [11, 15, 20, -8, 27, -13, 33][i % 7], x: [-.2, -1.7, -.9, -1.5, .2, .1, -1.2][i % 7], hue: [205, 115, 330, 255, 30, 160, 0][i % 7], light: [1, .9, .95, 1, 1.1, .95, .7][i % 7], w: .05 + .013 * i, a: i * 2.1, kit: botKit(((q) => () => (q = (q * 16807) % 2147483647) / 2147483647)(977 + i * 5501)) })) };
+    const total = this.route.total; let d = this.s - K.s; if (this.route.closed) { if (d > total / 2) d -= total; if (d < -total / 2) d += total; } K.s = this.s; K.t += dt; if (dt > 0 && Math.abs(d) < 40) K.v += (Math.max(0, d / dt) - K.v) * Math.min(1, dt * 2);
+    return K.list.map((r) => { const p = this.s + r.gap + 3.5 * Math.sin(K.t * r.w + r.a); return { id: r.id, pos: this.route.closed ? ((p % total) + total) % total : Math.max(0, Math.min(total, p)), x: r.x, speed: K.v, cadence: K.v > 1 ? 84 + r.a : 0, grade: 0, power: 210, ftp: 270, hue: r.hue, light: r.light, kit: r.kit }; });
+  }
   /** [features] The field drawn (js/world/toolbox/life/race-riders.js), on the network path or the route's own line. */
   _updateRace(dt) {
-    const field = this.raceSource?.() || null;
+    const field = this.raceSource?.() || this._company(dt);
     if (!field?.length) { if (this.raceRiders) { this.raceRiders.dispose(); this.raceRiders = null; } return; }
     if (this.raceRiders && this.raceRiders.capacity < field.length) { this.raceRiders.dispose(); this.raceRiders = null; }
     this.raceRiders ||= new RaceRiders(this, { capacity: field.length, near: RACE_NEAR[this.qualityKey] ?? 3, shadows: !!RACE_SHADOWS[this.qualityKey], loadRider });
@@ -786,6 +794,8 @@ export class World {
       top: grey(base.top, '#8b959c', o * .85), horizon: grey(base.horizon, '#b9c0c3', o * .8), sun: grey(base.sun, '#dfe3e6', o * .6),
       hemiSky: grey(base.hemiSky, '#d4d9dc', o * .7) } : base;
     // wildfire smoke: a red-orange sun, a brown-orange sky, softer light
+    // [tokyo, second pass] a scene may say what cloud and rain do to its own hour ("lighting.wet": { hemi, exposure, top, horizon, sky, ground }): after sunset a wet evening is darker and blue, not a grey noon
+    const wetTune = this.route?.scene?.lighting?.wet; if (wetTune && o > .001 && !base.night) { const k = Math.min(1, o); t = { ...t, hemiI: base.hemiI * (1 + (wetTune.hemi - 1) * k), exposure: base.exposure * (1 + (wetTune.exposure - 1) * k), top: grey(base.top, wetTune.top, k), horizon: grey(base.horizon, wetTune.horizon, k), hemiSky: grey(base.hemiSky, wetTune.sky, k), hemiGround: grey(base.hemiGround, wetTune.ground, k) }; }
     if (sm > .001 && !base.night) t = { ...t, sunI: t.sunI * (1 - sm * .4), hemiI: t.hemiI * (1 + sm * .08),
       top: grey(t.top, '#a99a86', sm * .8), horizon: grey(t.horizon, '#d39a66', sm * .75), sun: grey(t.sun, '#ff7a3a', sm * .7),
       hemiSky: grey(t.hemiSky, '#e8c9a4', sm * .6), hemiGround: grey(t.hemiGround, '#8a6c52', sm * .4) };
@@ -944,6 +954,7 @@ export class World {
       const te = this.terrain._te;
       if (te && (this._frames & 7) === 1) te.setCorridor(this.path ? corridorAlong(te, (s, o) => this._placePath(s, 0, o), this.p)
         : corridorAlong(te, (s, o) => this._place(this.route.closed ? ((s % total) + total) % total : Math.min(s, total), 0, o), this.s));
+      this.terrain.lightStreet?.(this);   // [tokyo, second pass]
       this.terrain.tick(this.camera.position, dt, rider);
     }
     if (this.headlight?.intensity > 0) {

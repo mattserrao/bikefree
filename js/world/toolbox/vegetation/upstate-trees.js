@@ -242,7 +242,7 @@ function grow(seed, o, lod, turn, lodScale = 1) {
     // depth: darker inside — [tree-look 30 Nov] fix 3: more so (the Zwift comparison: its crowns dark toward the trunk and
     // underneath, lit on top, so they read round), and the crown's underside a shade darker again
     const top = (c.p.y - cc.y) / radY, under = o.fluff ? 1 : .8 + .2 * Math.min(1, Math.max(0, (top + .7) / 1.05));
-    const { c: hex, out } = c.col, k = new THREE.Color(hex).multiplyScalar(o.bloom ? o.bloom * (.86 + out * .2) * (.5 + under * .5) : ((lod ? .8 : .72) + out * (lod ? .3 : .38)) * under);   // ([japan] o.bloom: a tree in flower — light comes through it, so no dark heart)
+    const { c: hex, out } = c.col, k = new THREE.Color(hex).multiplyScalar(o.petals ? o.bloom * (.8 + out * .22) * (.74 + under * .26) : o.bloom ? o.bloom * (.86 + out * .2) * (.5 + under * .5) : ((lod ? .8 : .72) + out * (lod ? .3 : .38)) * under);   // ([japan] o.bloom: a tree in flower — light comes through it, so no dark heart)
     // (a leaf cluster's size is a tree's: on a small plant — a shrub, a sapling, a seedling — scaled down with it)
     // ([crowns, 29 Nov] near clusters a fifth larger: fewer, rounder masses — "simpler, softer")
     const size = (lod ? (c.half ?? 2.3 * c.size) * .92 : 1.8 * c.size) * (o.droop ? .9 : 1) * leafScale;
@@ -256,7 +256,7 @@ function grow(seed, o, lod, turn, lodScale = 1) {
       // a second, smaller clump tucked in beside it (outward and a little down), a shade darker: depth inside the mass
       const a = rand() * 6.283, d = size * (.45 + rand() * .3);
       p2.set(c.p.x + Math.cos(a) * d, c.p.y - size * (.1 + rand() * .3), c.p.z + Math.sin(a) * d);
-      const k2 = k.clone().multiplyScalar(.82 + rand() * .1);
+      const k2 = k.clone().multiplyScalar(o.petals ? .95 + rand() * .05 : .82 + rand() * .1);
       pushCard(C, p2, size * (.6 + rand() * .2), size * (o.droop ? .9 : .6 + rand() * .2), rand() * 6.283, !!o.droop, nAt(p2), Math.floor(rand() * 2) * .5, Math.floor(rand() * 2) * .5, k2);
       // [tester feedback 29 Nov] fine-leaved species: a third small clump, so the finer crown isn't thinner
       // ([crowns, 29 Nov] only on the finest: the bigger clusters fill the rest)
@@ -859,10 +859,12 @@ const ITALIA_SPECIES = {
 // full flower (a low, wide, black-limbed crown), the mountain cherry (taller, white flower among bronze young leaves), camphor,
 // zelkova and konara oak in their first leaf, the green maple. The forms the recipe can't grow are vegetation/japan-forms.js
 const JAPAN_SPECIES = {
-  sakura: { bloom: 1.4, leaf: .74, H: 8.5, R: 5.2, fork: .2, trunkR: .34, trunk: '#4a3f3b', bark: BARK, gnarl: .5, up: .02, flat: true,
-    levels: [[6, .3, 1.0, .5], [4, .3, .75, .28], [3, .35, .6, .14]], greens: ['#ffc3d3', '#ffd4df', '#ffb2c7', '#ffe0e8'], fall: ['#ffc3d3', '#ffd4df'], turn: [0] },
-  yamazakura: { bloom: 1.35, leaf: .74, H: 12, R: 4.8, fork: .3, trunkR: .3, trunk: '#5a4a42', bark: BARK, gnarl: .35, up: .05,
-    levels: [[5, .4, .85, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#ffe3e3', '#ffd5d9', '#eabda9', '#ffe0e5'], fall: ['#ffe3e3', '#ffd5d9'], turn: [0] },
+  // [tokyo marquee, 19 Dec] one pale pink (petals): the cards' spread of pinks and their shading turned the crown to dark and grey patches, and Tokyo's polish had swapped the tree
+  // for a block model rather than mend it; smaller sprays, a slimmer black trunk
+  sakura: { bloom: 1.06, petals: true, leaf: .7, H: 9.4, R: 5, fork: .42, trunkR: .18, trunk: '#3d3431', bark: BARK, gnarl: .5, up: .08, flat: true,
+    levels: [[7, .3, 1.0, .5], [5, .3, .75, .28], [4, .35, .6, .14]], greens: ['#fccdd9', '#fbd5de', '#fac7d4', '#fcdce4'], fall: ['#fccdd9', '#fbd5de'], turn: [0] },
+  yamazakura: { petals: true, bloom: 1.08, leaf: .74, H: 12, R: 4.8, fork: .3, trunkR: .3, trunk: '#5a4a42', bark: BARK, gnarl: .35, up: .05,
+    levels: [[5, .4, .85, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#fbd3d8', '#fac9d0', '#ecbfae', '#fbd0d7'], fall: ['#fbd3d8', '#fac9d0'], turn: [0] },
   kusu: { H: 17, R: 8, fork: .24, trunkR: .7, trunk: '#5f554a', bark: BARK, gnarl: .4, up: .03,
     levels: [[6, .3, .95, .5], [4, .3, .75, .28], [3, .35, .6, .13]], greens: ['#4f7636', '#5f863e', '#416a30', '#86a04a'], fall: ['#4f7636', '#5f863e'], turn: [0] },
   keyaki: { H: 17, R: 6.5, fork: .26, trunkR: .42, trunk: '#7a7066', bark: BARK, gnarl: .2, up: .1,
@@ -871,6 +873,11 @@ const JAPAN_SPECIES = {
     levels: [[5, .4, .9, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#a3b86a', '#b3c67c', '#8faa5a'], fall: ['#a3b86a', '#b3c67c'], turn: [0] },
   momiji: { H: 7, R: 3.8, fork: .22, trunkR: .17, trunk: '#6a6055', bark: BARK, gnarl: .5, up: .02, flat: true, stems: 2,
     levels: [[5, .35, .95, .46], [4, .35, .75, .26], [3, .35, .6, .13]], greens: ['#a9c456', '#bcd068', '#98b54a', '#c08a4e'], fall: ['#a9c456', '#bcd068'], turn: [0] },
+  // the street ginkgo in April: a narrow crown of steep limbs in fresh yellow-green
+  icho: { leaf: .6, H: 10.5, R: 2.7, fork: .24, trunkR: .13, trunk: '#80776a', bark: BARK, leader: true, gnarl: .24, up: .12,
+    levels: [[7, .3, .62, .4], [4, .35, .6, .22], [3, .35, .5, .11]], greens: ['#b2cc5c', '#bfd76a', '#a4c052', '#cbdd78'], fall: ['#8fae4c', '#9dbb58'], turn: [0] },
+  shidare: { bloom: 1.15, petals: true, droop: true, leaf: .62, H: 8.6, R: 4.6, fork: .34, trunkR: .3, trunk: '#453a36', bark: BARK, gnarl: .45, up: .1, flat: true,
+    levels: [[7, .35, .9, .5], [4, .35, .75, .28], [3, .4, .6, .15]], greens: ['#f9c3d2', '#fbcfda', '#f6b8ca', '#fddbe4'], fall: ['#f9c3d2', '#fbcfda'], turn: [0] },
 };
 
 // [new zealand, 16 Dec 2026] The South Island (makeUpstateTrees({ aotearoa: true }); packs/aotearoa.js): silver beech in flat dark layers,
