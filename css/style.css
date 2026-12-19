@@ -1640,6 +1640,17 @@ button.ach-card { border: 0; font: inherit; color: inherit; text-align: left; wi
 .dc-short { display: none; }
 @media (max-width: 560px) { body:not(.trainer-on) header .dev-chip .dc-short { display: inline; font-size: 13px; font-weight: 600; } }
 
+/* [1.29.0] the kit: the rider spins under your finger or mouse (up and down still scrolls a phone's page); All / Unlocked */
+.kit-view canvas { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.kit-view canvas.held { cursor: grabbing; }
+.kit-spin { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); padding: 3px 10px; border-radius: 99px; background: rgba(0,0,0,.45); color: #fff; font-size: 12px; pointer-events: none; white-space: nowrap; }
+.kit-spin[hidden], .kit-show[hidden] { display: none; }
+.kit-show { width: fit-content; margin-bottom: 10px; } .kit-show button { padding: 6px 14px; white-space: nowrap; }
+.kit-none { grid-column: 1 / -1; margin: 8px 0; }
+/* [1.29.0] the achievements row, dragged with a mouse */
+@media (hover: hover) { .ach-row { cursor: grab; } }
+.ach-row { user-select: none; -webkit-user-select: none; }
+.ach-row.dragging, .ach-row.dragging * { cursor: grabbing !important; }
 /* [1.6.2] the kit: an unlock's hint on one line (all of it on hover, and under the grid when picked: #kitDetail) */
 .kit-item .lock { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* a phone: the rider a smaller square, the slots one sideways row each, so the items start on the first screen */
