@@ -102,7 +102,7 @@
   },
   {
    "id": "stelvio-stage",
-   "name": "Arrivo!",
+   "name": "Cima Classica finisher",
    "description": "Ride the Cima Classica to the line on the pass",
    "icon": "distance",
    "criteria": {
@@ -114,7 +114,7 @@
   },
   {
    "id": "stelvio-first-kom",
-   "name": "First climber’s prize",
+   "name": "First climber’s prize on the Stelvio",
    "description": "Complete any timed climb in Stelvio",
    "icon": "kom",
    "criteria": {
@@ -136,7 +136,7 @@
   },
   {
    "id": "stelvio-ride-24",
-   "name": "Big day out",
+   "name": "Big day out on the Stelvio",
    "description": "Ride 24 km in Stelvio in one ride",
    "icon": "distance",
    "criteria": {
@@ -147,7 +147,7 @@
   },
   {
    "id": "stelvio-total-100",
-   "name": "100 km",
+   "name": "100 km on the Stelvio",
    "description": "Ride 100 km in Stelvio",
    "icon": "distance",
    "criteria": {
@@ -158,7 +158,7 @@
   },
   {
    "id": "stelvio-total-500",
-   "name": "Regular",
+   "name": "Stelvio regular",
    "description": "Ride 500 km in Stelvio",
    "icon": "distance",
    "criteria": {

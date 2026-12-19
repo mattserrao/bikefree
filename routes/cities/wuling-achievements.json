@@ -70,7 +70,7 @@
   },
   {
    "id": "wuling-climb-50",
-   "name": "Thin air",
+   "name": "Thin air on Wuling Pass",
    "description": "Climb from Dayuling to Wuling in under 50 minutes",
    "icon": "kom",
    "criteria": {
@@ -83,7 +83,7 @@
   },
   {
    "id": "wuling-stage",
-   "name": "Finish!",
+   "name": "Wuling Pass finisher",
    "description": "Ride to the stone at Wuling, 3,275 m",
    "icon": "distance",
    "criteria": {
@@ -95,7 +95,7 @@
   },
   {
    "id": "wuling-first-kom",
-   "name": "First summit prize",
+   "name": "First summit prize on Wuling Pass",
    "description": "Complete any timed climb in Wuling Pass",
    "icon": "kom",
    "criteria": {
@@ -117,7 +117,7 @@
   },
   {
    "id": "wuling-ride-14",
-   "name": "Big day out",
+   "name": "Big day out on Wuling Pass",
    "description": "Ride 14 km in Wuling Pass in one ride",
    "icon": "distance",
    "criteria": {
@@ -128,7 +128,7 @@
   },
   {
    "id": "wuling-total-100",
-   "name": "100 km",
+   "name": "100 km on Wuling Pass",
    "description": "Ride 100 km in Wuling Pass",
    "icon": "distance",
    "criteria": {
@@ -139,7 +139,7 @@
   },
   {
    "id": "wuling-total-500",
-   "name": "Regular",
+   "name": "Wuling Pass regular",
    "description": "Ride 500 km in Wuling Pass",
    "icon": "distance",
    "criteria": {

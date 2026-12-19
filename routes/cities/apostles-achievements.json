@@ -70,7 +70,7 @@
   },
   {
    "id": "apostles-stage",
-   "name": "Finish!",
+   "name": "Shipwreck Coast Classic finisher",
    "description": "Ride the Shipwreck Coast Classic to the line at Port Campbell",
    "icon": "distance",
    "criteria": {
@@ -82,7 +82,7 @@
   },
   {
    "id": "apostles-first-kom",
-   "name": "First climber’s prize",
+   "name": "First climber’s prize at the Twelve Apostles",
    "description": "Complete any timed climb in Twelve Apostles",
    "icon": "kom",
    "criteria": {
@@ -115,7 +115,7 @@
   },
   {
    "id": "apostles-ride-18",
-   "name": "Big day out",
+   "name": "Big day out at the Twelve Apostles",
    "description": "Ride 18 km in Twelve Apostles in one ride",
    "icon": "distance",
    "criteria": {
@@ -126,7 +126,7 @@
   },
   {
    "id": "apostles-total-100",
-   "name": "100 km",
+   "name": "100 km at the Twelve Apostles",
    "description": "Ride 100 km in Twelve Apostles",
    "icon": "distance",
    "criteria": {
@@ -137,7 +137,7 @@
   },
   {
    "id": "apostles-total-500",
-   "name": "Regular",
+   "name": "Twelve Apostles regular",
    "description": "Ride 500 km in Twelve Apostles",
    "icon": "distance",
    "criteria": {

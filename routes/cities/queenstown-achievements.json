@@ -58,7 +58,7 @@
   },
   {
    "id": "queenstown-stage",
-   "name": "Finish!",
+   "name": "Lakes District Dash finisher",
    "description": "Ride the Lakes District Dash to the line at Queenstown Bay",
    "icon": "distance",
    "criteria": {
@@ -70,7 +70,7 @@
   },
   {
    "id": "queenstown-first-kom",
-   "name": "First summit prize",
+   "name": "First summit prize in Queenstown",
    "description": "Complete any timed climb in Queenstown",
    "icon": "kom",
    "criteria": {
@@ -92,7 +92,7 @@
   },
   {
    "id": "queenstown-ride-21",
-   "name": "Big day out",
+   "name": "Big day out in Queenstown",
    "description": "Ride 21 km in Queenstown in one ride",
    "icon": "distance",
    "criteria": {
@@ -103,7 +103,7 @@
   },
   {
    "id": "queenstown-total-100",
-   "name": "100 km",
+   "name": "100 km in Queenstown",
    "description": "Ride 100 km in Queenstown",
    "icon": "distance",
    "criteria": {
@@ -114,7 +114,7 @@
   },
   {
    "id": "queenstown-total-500",
-   "name": "Regular",
+   "name": "Queenstown regular",
    "description": "Ride 500 km in Queenstown",
    "icon": "distance",
    "criteria": {

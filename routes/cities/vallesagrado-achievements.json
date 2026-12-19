@@ -65,7 +65,7 @@
   },
   {
    "id": "vallesagrado-stage",
-   "name": "¡Meta!",
+   "name": "Clásica del Valle finisher",
    "description": "Ride the Clásica del Valle to the line under the terraces",
    "icon": "distance",
    "criteria": {
@@ -77,7 +77,7 @@
   },
   {
    "id": "vallesagrado-first-kom",
-   "name": "Primer premio de montaña",
+   "name": "Primer premio de montaña: Valle Sagrado",
    "description": "Complete any timed climb in Valle Sagrado",
    "icon": "kom",
    "criteria": {
@@ -88,7 +88,7 @@
   },
   {
    "id": "vallesagrado-all-sprints",
-   "name": "Embalador",
+   "name": "Embalador: Valle Sagrado",
    "description": "Complete every sprint in Valle Sagrado (2)",
    "icon": "sprint",
    "criteria": {
@@ -99,7 +99,7 @@
   },
   {
    "id": "vallesagrado-ride-19",
-   "name": "Big day out",
+   "name": "Big day out in Valle Sagrado",
    "description": "Ride 19 km in Valle Sagrado in one ride",
    "icon": "distance",
    "criteria": {
@@ -110,7 +110,7 @@
   },
   {
    "id": "vallesagrado-total-100",
-   "name": "100 km",
+   "name": "100 km in Valle Sagrado",
    "description": "Ride 100 km in Valle Sagrado",
    "icon": "distance",
    "criteria": {
@@ -121,7 +121,7 @@
   },
   {
    "id": "vallesagrado-total-500",
-   "name": "Regular",
+   "name": "Valle Sagrado regular",
    "description": "Ride 500 km in Valle Sagrado",
    "icon": "distance",
    "criteria": {

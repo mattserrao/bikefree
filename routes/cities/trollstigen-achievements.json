@@ -111,7 +111,7 @@
   },
   {
    "id": "trollstigen-stage",
-   "name": "Finish!",
+   "name": "Trollrittet finisher",
    "description": "Ride Trollrittet to the line at the top",
    "icon": "distance",
    "criteria": {
@@ -123,7 +123,7 @@
   },
   {
    "id": "trollstigen-first-kom",
-   "name": "First summit prize",
+   "name": "First summit prize on Trollstigen",
    "description": "Complete any timed climb in Trollstigen",
    "icon": "kom",
    "criteria": {
@@ -145,7 +145,7 @@
   },
   {
    "id": "trollstigen-sprint",
-   "name": "Sprinter",
+   "name": "Trollstigen sprinter",
    "description": "Complete the Isterdalen sprint",
    "icon": "sprint",
    "criteria": {
@@ -157,7 +157,7 @@
   },
   {
    "id": "trollstigen-ride-19",
-   "name": "Big day out",
+   "name": "Big day out on Trollstigen",
    "description": "Ride 19 km in Trollstigen in one ride",
    "icon": "distance",
    "criteria": {
@@ -168,7 +168,7 @@
   },
   {
    "id": "trollstigen-total-100",
-   "name": "100 km",
+   "name": "100 km on Trollstigen",
    "description": "Ride 100 km in Trollstigen",
    "icon": "distance",
    "criteria": {
@@ -179,7 +179,7 @@
   },
   {
    "id": "trollstigen-total-500",
-   "name": "Regular",
+   "name": "Trollstigen regular",
    "description": "Ride 500 km in Trollstigen",
    "icon": "distance",
    "criteria": {

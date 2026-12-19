@@ -57,7 +57,7 @@
   },
   {
    "id": "cipressapoggio-stage",
-   "name": "Arrivo!",
+   "name": "Classica dei Fiori finisher",
    "description": "Ride the Classica dei Fiori finale to the line on Via Roma",
    "icon": "distance",
    "criteria": {
@@ -69,7 +69,7 @@
   },
   {
    "id": "cipressapoggio-first-kom",
-   "name": "Primo gran premio della montagna",
+   "name": "Primo gran premio della montagna: Cipressa e Poggio",
    "description": "Complete any timed climb in Cipressa e Poggio",
    "icon": "kom",
    "criteria": {
@@ -91,7 +91,7 @@
   },
   {
    "id": "cipressapoggio-sprint",
-   "name": "Velocista",
+   "name": "Velocista: Cipressa e Poggio",
    "description": "Complete the Via Roma sprint",
    "icon": "sprint",
    "criteria": {
@@ -103,7 +103,7 @@
   },
   {
    "id": "cipressapoggio-ride-26",
-   "name": "Big day out",
+   "name": "Big day out on Cipressa e Poggio",
    "description": "Ride 26 km in Cipressa e Poggio in one ride",
    "icon": "distance",
    "criteria": {
@@ -114,7 +114,7 @@
   },
   {
    "id": "cipressapoggio-total-100",
-   "name": "100 km",
+   "name": "100 km on Cipressa e Poggio",
    "description": "Ride 100 km in Cipressa e Poggio",
    "icon": "distance",
    "criteria": {
@@ -125,7 +125,7 @@
   },
   {
    "id": "cipressapoggio-total-500",
-   "name": "Regular",
+   "name": "Cipressa e Poggio regular",
    "description": "Ride 500 km in Cipressa e Poggio",
    "icon": "distance",
    "criteria": {

@@ -70,7 +70,7 @@
   },
   {
    "id": "paine-stage",
-   "name": "Finish!",
+   "name": "Gran Premio del Viento finisher",
    "description": "Ride the Gran Premio del Viento to the line above Lago Pehoé",
    "icon": "distance",
    "criteria": {
@@ -82,7 +82,7 @@
   },
   {
    "id": "paine-first-kom",
-   "name": "First climber’s prize",
+   "name": "First climber’s prize in Torres del Paine",
    "description": "Complete any timed climb in Torres del Paine",
    "icon": "kom",
    "criteria": {
@@ -115,7 +115,7 @@
   },
   {
    "id": "paine-ride-28",
-   "name": "Big day out",
+   "name": "Big day out in Torres del Paine",
    "description": "Ride 28 km in Torres del Paine in one ride",
    "icon": "distance",
    "criteria": {
@@ -126,7 +126,7 @@
   },
   {
    "id": "paine-total-100",
-   "name": "100 km",
+   "name": "100 km in Torres del Paine",
    "description": "Ride 100 km in Torres del Paine",
    "icon": "distance",
    "criteria": {
@@ -137,7 +137,7 @@
   },
   {
    "id": "paine-total-500",
-   "name": "Regular",
+   "name": "Torres del Paine regular",
    "description": "Ride 500 km in Torres del Paine",
    "icon": "distance",
    "criteria": {

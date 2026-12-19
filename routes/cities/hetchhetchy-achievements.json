@@ -77,7 +77,7 @@
   },
   {
    "id": "hetchhetchy-first-kom",
-   "name": "First climb",
+   "name": "First climb in Hetch Hetchy",
    "description": "Complete any timed climb in Hetch Hetchy",
    "icon": "kom",
    "criteria": {
@@ -88,7 +88,7 @@
   },
   {
    "id": "hetchhetchy-ride-29",
-   "name": "Big day out",
+   "name": "Big day out in Hetch Hetchy",
    "description": "Ride 29 km in Hetch Hetchy in one ride",
    "icon": "distance",
    "criteria": {
@@ -99,7 +99,7 @@
   },
   {
    "id": "hetchhetchy-total-100",
-   "name": "100 km",
+   "name": "100 km in Hetch Hetchy",
    "description": "Ride 100 km in Hetch Hetchy",
    "icon": "distance",
    "criteria": {
@@ -110,7 +110,7 @@
   },
   {
    "id": "hetchhetchy-total-300",
-   "name": "300 km",
+   "name": "300 km in Hetch Hetchy",
    "description": "Ride 300 km in Hetch Hetchy",
    "icon": "distance",
    "criteria": {

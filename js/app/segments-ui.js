@@ -12,6 +12,7 @@
 // (Part of the app: js/app.js imports every module in js/app/.)
 import { CATEGORIES, catOf, buildFeed, levelTimes } from './ach-feed.js';   // [1.5.2]
 import { ACH_ICONS } from './ach-toast.js';
+import { goOfMap, routeFor } from './ach-go.js';   // [1.28.0]
 import { swatchCss, kitSeen } from './kit-ui.js';
 import { routeAt } from '../gpx.js';
 import { SegmentTracker, segmentLabel, liveGap, fmtSegTime, fmtGap, segmentMapOf, segmentsOnLine, segmentOnTraversal, timeAt } from '../segments.js';
@@ -469,10 +470,10 @@ function achCards(doc, defs, state) {
   const t = new AchievementTracker(doc, { state, segments: defs });
   const items = t.defs.map((a) => ({ a, st: t.status(a), at: t.state.get(a.id)?.unlockedAt }))
     .sort((x, y) => (y.st.unlocked - x.st.unlocked) || (y.st.done / (y.st.total || 1) - x.st.done / (x.st.total || 1)));
-  const got = items.filter((x) => x.st.unlocked).length;
+  const got = items.filter((x) => x.st.unlocked).length, open = !!routeFor(doc.map);   // ([1.28.0] a map with no route in the menu: nothing to open)
   const html = items.map(({ a, st, at }) => {
     const prog = progressText(a, st);
-    return `<div class="ach${st.unlocked ? ' on' : ''}" data-cat="${catOf(a)}"><b>${escapeHtml(inUnits(a.name))}</b><span>${escapeHtml(inUnits(a.description))}</span>` +   // ([1.6.2] your units)
+    return `<div class="ach${st.unlocked ? ' on' : ''}" data-cat="${catOf(a)}"${st.unlocked || !open ? '' : ` data-go="${goOfMap(a, doc.map)}" role="button" tabindex="0"`}><b>${escapeHtml(inUnits(a.name))}</b><span>${escapeHtml(inUnits(a.description))}</span>` +   // ([1.6.2] your units)
       `<small>${st.unlocked ? `Unlocked ${at ? new Date(at).toLocaleDateString([], { dateStyle: 'medium' }) : ''}` : prog}</small>` +
       `${st.unlocked ? '' : `<i class="ach-bar"><i style="width:${st.total ? Math.round((st.done / st.total) * 100) : 0}%"></i></i>`}</div>`;
   }).join('');
@@ -488,7 +489,7 @@ export async function startedGoals(maps, docs, state) {
     const t = new AchievementTracker(doc, { state, segments: await dataStore().getSegments(m.id).catch(() => []) });
     for (const a of t.defs) {
       const st = begun.has(a.id) ? t.status(a) : null;
-      if (st && !st.unlocked && st.done > 0 && st.total > 0) out.push({ name: inUnits(a.name), description: inUnits(a.description), icon: a.icon, pct: Math.min(1, st.done / st.total), progress: progressText(a, st), place: m.name });
+      if (st && !st.unlocked && st.done > 0 && st.total > 0) out.push({ name: inUnits(a.name), description: inUnits(a.description), icon: a.icon, pct: Math.min(1, st.done / st.total), progress: progressText(a, st), place: m.name, go: goOfMap(a, m.id) });
     }
   }
   return out;

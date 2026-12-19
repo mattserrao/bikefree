@@ -112,7 +112,7 @@
   },
   {
    "id": "sydney-stage",
-   "name": "Finish!",
+   "name": "Harbour Lights Grand Prix finisher",
    "description": "Ride the Harbour Lights Grand Prix to the line by the Opera House",
    "icon": "distance",
    "criteria": {
@@ -124,7 +124,7 @@
   },
   {
    "id": "sydney-first-kom",
-   "name": "First climber’s prize",
+   "name": "First climber’s prize in Sydney",
    "description": "Complete any timed climb in Sydney",
    "icon": "kom",
    "criteria": {
@@ -146,7 +146,7 @@
   },
   {
    "id": "sydney-ride-14",
-   "name": "Big day out",
+   "name": "Big day out in Sydney",
    "description": "Ride 14 km in Sydney in one ride",
    "icon": "distance",
    "criteria": {
@@ -157,7 +157,7 @@
   },
   {
    "id": "sydney-total-100",
-   "name": "100 km",
+   "name": "100 km in Sydney",
    "description": "Ride 100 km in Sydney",
    "icon": "distance",
    "criteria": {
@@ -168,7 +168,7 @@
   },
   {
    "id": "sydney-total-500",
-   "name": "Regular",
+   "name": "Sydney regular",
    "description": "Ride 500 km in Sydney",
    "icon": "distance",
    "criteria": {

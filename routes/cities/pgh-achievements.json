@@ -448,7 +448,7 @@
   },
   {
    "id": "pgh-first-kom",
-   "name": "First climb",
+   "name": "First climb in Pittsburgh",
    "description": "Complete any timed climb in Pittsburgh",
    "icon": "kom",
    "criteria": {
@@ -470,7 +470,7 @@
   },
   {
    "id": "pgh-all-sprints",
-   "name": "Sprinter",
+   "name": "Pittsburgh sprinter",
    "description": "Complete every sprint in Pittsburgh (2)",
    "icon": "sprint",
    "criteria": {
@@ -481,7 +481,7 @@
   },
   {
    "id": "pgh-ride-40",
-   "name": "Big day out",
+   "name": "Big day out in Pittsburgh",
    "description": "Ride 40 km in Pittsburgh in one ride",
    "icon": "distance",
    "criteria": {
@@ -492,7 +492,7 @@
   },
   {
    "id": "pgh-total-100",
-   "name": "100 km",
+   "name": "100 km in Pittsburgh",
    "description": "Ride 100 km in Pittsburgh",
    "icon": "distance",
    "criteria": {
@@ -503,7 +503,7 @@
   },
   {
    "id": "pgh-total-500",
-   "name": "Regular",
+   "name": "Pittsburgh regular",
    "description": "Ride 500 km in Pittsburgh",
    "icon": "distance",
    "criteria": {

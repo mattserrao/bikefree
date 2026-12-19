@@ -83,7 +83,7 @@
   },
   {
    "id": "chapmans-stage",
-   "name": "Finish!",
+   "name": "Two Oceans Sunset Classic finisher",
    "description": "Ride the Two Oceans Sunset Classic to the line at Green Point",
    "icon": "distance",
    "criteria": {
@@ -95,7 +95,7 @@
   },
   {
    "id": "chapmans-first-kom",
-   "name": "First climber’s prize",
+   "name": "First climber’s prize on Chapman’s Peak",
    "description": "Complete any timed climb in Chapman’s Peak",
    "icon": "kom",
    "criteria": {
@@ -128,7 +128,7 @@
   },
   {
    "id": "chapmans-ride-30",
-   "name": "Big day out",
+   "name": "Big day out on Chapman’s Peak",
    "description": "Ride 30 km in Chapman’s Peak in one ride",
    "icon": "distance",
    "criteria": {
@@ -139,7 +139,7 @@
   },
   {
    "id": "chapmans-total-100",
-   "name": "100 km",
+   "name": "100 km on Chapman’s Peak",
    "description": "Ride 100 km in Chapman’s Peak",
    "icon": "distance",
    "criteria": {
@@ -150,7 +150,7 @@
   },
   {
    "id": "chapmans-total-500",
-   "name": "Regular",
+   "name": "Chapman’s Peak regular",
    "description": "Ride 500 km in Chapman’s Peak",
    "icon": "distance",
    "criteria": {

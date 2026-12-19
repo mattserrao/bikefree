@@ -76,7 +76,7 @@
   },
   {
    "id": "tremola-stage",
-   "name": "Finish!",
+   "name": "La Tremola finisher",
    "description": "Ride La Tremola to the line on the pass",
    "icon": "distance",
    "criteria": {
@@ -88,7 +88,7 @@
   },
   {
    "id": "tremola-first-kom",
-   "name": "First summit prize",
+   "name": "First summit prize on the Tremola",
    "description": "Complete any timed climb in Tremola",
    "icon": "kom",
    "criteria": {
@@ -110,7 +110,7 @@
   },
   {
    "id": "tremola-ride-12",
-   "name": "Big day out",
+   "name": "Big day out on the Tremola",
    "description": "Ride 12 km in Tremola in one ride",
    "icon": "distance",
    "criteria": {
@@ -121,7 +121,7 @@
   },
   {
    "id": "tremola-total-100",
-   "name": "100 km",
+   "name": "100 km on the Tremola",
    "description": "Ride 100 km in Tremola",
    "icon": "distance",
    "criteria": {
@@ -132,7 +132,7 @@
   },
   {
    "id": "tremola-total-500",
-   "name": "Regular",
+   "name": "Tremola regular",
    "description": "Ride 500 km in Tremola",
    "icon": "distance",
    "criteria": {

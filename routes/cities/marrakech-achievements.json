@@ -63,7 +63,7 @@
   },
   {
    "id": "marrakech-stage",
-   "name": "Finish!",
+   "name": "Critérium des Remparts finisher",
    "description": "Ride the Critérium des Remparts: two laps of the walls (20 km in one ride)",
    "icon": "distance",
    "criteria": {
@@ -85,7 +85,7 @@
   },
   {
    "id": "marrakech-ride-20",
-   "name": "Big day out",
+   "name": "Big day out in Marrakech",
    "description": "Ride 20 km in Marrakech in one ride",
    "icon": "distance",
    "criteria": {
@@ -96,7 +96,7 @@
   },
   {
    "id": "marrakech-total-100",
-   "name": "100 km",
+   "name": "100 km in Marrakech",
    "description": "Ride 100 km in Marrakech",
    "icon": "distance",
    "criteria": {
@@ -107,7 +107,7 @@
   },
   {
    "id": "marrakech-total-500",
-   "name": "Regular",
+   "name": "Marrakech regular",
    "description": "Ride 500 km in Marrakech",
    "icon": "distance",
    "criteria": {

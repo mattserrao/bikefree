@@ -8,6 +8,7 @@ import { veloFacts } from './velodrome-ui.js';   // [1.5.0]
 import * as store from '../store.js';
 import { dataStore } from '../data/index.js';
 import { generalStatus } from '../general-achievements.js';
+import { goOfGeneral } from './ach-go.js';   // [1.28.0]
 import { $, toast, log, profiles, fmtDist, distUnit, fmtElev, elevUnit, escapeHtml, inUnits } from './core.js';
 import { kitNow } from './kit-ui.js';
 import { achievementToast } from './ach-toast.js';   // [1.4.0]
@@ -111,7 +112,7 @@ export async function nextGoals(n, started = []) {
   const [f, state] = await Promise.all([facts(), dataStore().getAchievements(u).catch(() => [])]);
   const on = new Set(state.filter((s) => s.unlockedAt).map((s) => s.achievementId));
   const left = generalStatus(doc, f).filter((x) => !x.done && !on.has(x.a.id) && x.need > 0).sort((x, y) => (x.a.xp - y.a.xp) || (x.need - y.need));
-  const goal = (x) => ({ name: inUnits(x.a.name), description: inUnits(x.a.description), icon: x.a.icon || 'medal', pct: Math.min(1, x.have / x.need), progress: progressOf(x) });
+  const goal = (x) => ({ name: inUnits(x.a.name), description: inUnits(x.a.description), icon: x.a.icon || 'medal', pct: Math.min(1, x.have / x.need), progress: progressOf(x), go: goOfGeneral(x.a, { ridden: new Set(f.rides.map((r) => r.place).filter(Boolean)), doc }) });
   const begun = [...started, ...left.filter((x) => x.have > 0).map(goal)].sort((x, y) => y.pct - x.pct);
   const nth = new Map(), fresh = left.filter((x) => !(x.have > 0)).map((x) => { const k = nth.get(x.a.group) || 0; nth.set(x.a.group, k + 1); return { x, k }; }).sort((a, b) => a.k - b.k).map(({ x }) => goal(x));
   return [...begun, ...fresh].slice(0, n);
@@ -124,12 +125,13 @@ export async function generalCards() {
   const u = profiles.active?.id || 'local';
   const [f, state] = await Promise.all([facts(), dataStore().getAchievements(u).catch(() => [])]);
   const at = new Map(state.filter((s) => s.unlockedAt).map((s) => [s.achievementId, s.unlockedAt]));
+  const ridden = new Set(f.rides.map((r) => r.place).filter(Boolean));
   const rows = generalStatus(doc, f).map((x) => ({ ...x, on: at.has(x.a.id) || x.done }));
   const fmt = progressOf;   // ([1.6.2] in your units)
   let html = '';
   for (const g of [...new Set(rows.map((x) => x.a.group))]) {
     const list = rows.filter((x) => x.a.group === g).sort((x, y) => (y.on - x.on) || (y.have / y.need - x.have / x.need));
-    html += `<h4 class="ach-group">${escapeHtml(g)}</h4><div class="ach-grid">` + list.map((x) => `<div class="ach${x.on ? ' on' : ''}" data-cat="${catOf(x.a, x.a.group)}"><b>${escapeHtml(inUnits(x.a.name))}</b><span>${escapeHtml(inUnits(x.a.description))}</span>` +
+    html += `<h4 class="ach-group">${escapeHtml(g)}</h4><div class="ach-grid">` + list.map((x) => `<div class="ach${x.on ? ' on' : ''}" data-cat="${catOf(x.a, x.a.group)}"${x.on ? '' : ` data-go="${goOfGeneral(x.a, { ridden, doc })}" role="button" tabindex="0"`}><b>${escapeHtml(inUnits(x.a.name))}</b><span>${escapeHtml(inUnits(x.a.description))}</span>` +
       `<small>${x.on ? `Unlocked${at.get(x.a.id) ? ` ${new Date(at.get(x.a.id)).toLocaleDateString([], { dateStyle: 'medium' })}` : ''}` : fmt(x)}</small>` +
       `${x.on ? '' : `<i class="ach-bar"><i style="width:${Math.round((x.have / x.need) * 100)}%"></i></i>`}</div>`).join('') + '</div>';
   }

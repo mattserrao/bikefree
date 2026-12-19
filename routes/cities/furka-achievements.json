@@ -76,7 +76,7 @@
   },
   {
    "id": "furka-stage",
-   "name": "Finish!",
+   "name": "Furka-Klassiker finisher",
    "description": "Ride the Furka-Klassiker to the line on the pass",
    "icon": "distance",
    "criteria": {
@@ -88,7 +88,7 @@
   },
   {
    "id": "furka-first-kom",
-   "name": "First summit prize",
+   "name": "First summit prize on the Furka Pass",
    "description": "Complete any timed climb in Furka Pass",
    "icon": "kom",
    "criteria": {
@@ -110,7 +110,7 @@
   },
   {
    "id": "furka-ride-16",
-   "name": "Big day out",
+   "name": "Big day out on the Furka Pass",
    "description": "Ride 16 km in Furka Pass in one ride",
    "icon": "distance",
    "criteria": {
@@ -121,7 +121,7 @@
   },
   {
    "id": "furka-total-100",
-   "name": "100 km",
+   "name": "100 km on the Furka Pass",
    "description": "Ride 100 km in Furka Pass",
    "icon": "distance",
    "criteria": {
@@ -132,7 +132,7 @@
   },
   {
    "id": "furka-total-500",
-   "name": "Regular",
+   "name": "Furka Pass regular",
    "description": "Ride 500 km in Furka Pass",
    "icon": "distance",
    "criteria": {

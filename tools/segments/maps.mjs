@@ -56,6 +56,34 @@ function japanStage(ctx, where, description) { return italianStage(ctx, where, d
 /** [france] The same for the France row's stages. */
 function frenchStage(ctx, where, description) { return italianStage(ctx, where, description).map((a) => ({ ...a, name: 'Arrivée !' })); }
 
+// [1.28.0] (owner: achievements reviewed — "Big day out" was on 71 maps, "Regular" and "100 km" on 64) a template's name says
+// where: AT (how you say you're there; not listed: "in <name>"), and the race whose line it is.
+const THE = { 'The Atlantic Road': 'the Atlantic Road', "the Alpe d'Huez stage": "Alpe d'Huez", 'Crown Range': 'the Crown Range', 'Milford Road': 'the Milford Road', 'Furka Pass': 'the Furka Pass',
+  'Franschhoek Pass': 'the Franschhoek Pass', 'Swartberg Pass': 'the Swartberg Pass', 'Twelve Apostles': 'the Twelve Apostles', Stelvio: 'the Stelvio', Tremola: 'the Tremola', Angliru: 'the Angliru', Grossglockner: 'the Grossglockner', 'Salar de Uyuni': 'the Salar de Uyuni' };
+const ON = new Set(["the Alpe d'Huez stage", 'KM18', 'Alto de Letras', 'Pico de Águila', 'Death Road', 'Salar de Uyuni', 'Shimanami Kaidō', 'Mount Fuji', 'Jaizkibel', 'Angliru', 'Mont Ventoux', 'Cipressa e Poggio', 'Ghisallo', 'Santorini', 'Mount Olympus',
+  'Crown Range', 'Milford Road', 'The Atlantic Road', 'Trollstigen', 'Dalsnibba', 'Tremola', 'Furka Pass', 'Grossglockner', 'Franschhoek Pass', 'Swartberg Pass', 'Chapman’s Peak', 'Stelvio', 'Haleakalā', 'Wuling Pass', 'Snaefell Mountain', 'Tizi n’Tichka']);
+const BY = new Set(['Aoraki / Mount Cook', 'Machu Picchu', 'Tre Cime', 'Twelve Apostles', 'Cape Point', 'Meteora', 'Falls Creek', 'Fitz Roy', 'Cerro Castillo', 'Sa Calobra']);
+const FINISH = new Set(['Finish!', 'Arrivo!', '¡Meta!', 'Arrivée !']), PRIZE = new Set(['First climb', 'First summit prize', 'First climber’s prize']);
+const OWN_WORD = new Set(['Primer premio de montaña', 'Primo gran premio della montagna', 'Premier col', 'Embalador', 'Esprínter', 'Velocista']);
+/** A map's achievements with the shared names made its own (the ids, and so what's earned, unchanged). */
+export function ownNames(list) {
+  const where = list.map((a) => /^Ride \d+ km in (.+) in one ride$/.exec(a.description)?.[1]).find(Boolean);
+  if (!where) return list;
+  const label = (THE[where] || where).replace(/^the /, ''), at = `${ON.has(where) ? 'on' : BY.has(where) ? 'at' : 'in'} ${THE[where] || where}`;
+  return list.map((a) => {
+    const n = a.name;
+    if (n === 'Big day out' || PRIZE.has(n) || /^\d+ km$/.test(n)) return { ...a, name: `${n} ${at}` };
+    if (n === 'Regular') return { ...a, name: `${label} regular` };
+    if (n === 'Sprinter') return { ...a, name: `${label} sprinter` };
+    if (n === 'Thin air') return { ...a, name: `Thin air ${at}` };
+    if (n === 'King of the mountain') return { ...a, name: `King of ${label}` };
+    if (OWN_WORD.has(n)) return { ...a, name: `${n}: ${label}` };
+    if (!FINISH.has(n)) return a;
+    const race = /^Ride (?:the )?([A-ZÀ-Þ].*?)(?: finale)?(?: to the line|: |, out to)/.exec(a.description)?.[1];
+    return { ...a, name: `${race || label} finisher` };
+  });
+}
+
 export const MAPS = {
   // ---------- Graph maps ----------
   pgh: {
@@ -333,7 +361,7 @@ export const MAPS = {
       const km18 = seg(ctx, 'KM 18');
       if (km18) {
         A.push({ id: 'km18', name: 'Subí al 18', description: 'Climb KM 18 from Santa Rita to the top', icon: 'kom', criteria: km18 });
-        A.push({ id: 'km18-hour', name: 'Por debajo de la hora', description: 'Climb KM 18 in under an hour', icon: 'kom', criteria: { ...km18, maxS: 3600 } });
+        A.push({ id: 'km18-hour', name: 'KM 18 en menos de una hora', description: 'Climb KM 18 in under an hour', icon: 'kom', criteria: { ...km18, maxS: 3600 } });
         A.push({ id: 'km18-45', name: 'Escarabajo', description: 'Climb KM 18 in under 45 minutes, like the climbers of the Clásica', icon: 'kom', criteria: { ...km18, maxS: 2700 } });
       }
       const fin = sc.raceDay?.finishM; if (fin) { sets.finish = [ctx.atPoint('finish', 'Meta, KM 18', Math.min(fin, ctx.outM - 5), 40)]; A.push({ id: 'stage', name: 'Etapa reina', description: 'Ride the Clásica Farallones queen stage to the line at KM 18', icon: 'distance', criteria: visit('finish') }); }
@@ -364,7 +392,7 @@ export const MAPS = {
       const A = [], { sets } = ctx, c = seg(ctx, 'Alto de Letras');
       sets.nubes = [['padua', 'Padua', 120], ['mesones', 'Mesones', 10640], ['delgaditas', 'Delgaditas', 19160], ['cerrobravo', 'Cerro Bravo', 30580], ['letras', 'Letras', 39150]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
       A.push({ id: 'nubes', name: 'Through the clouds', description: 'Ride from Padua through Mesones, Delgaditas and the cloud to Letras', icon: 'landmark', criteria: visit('nubes') });
-      if (c) { A.push({ id: 'climb', name: 'Escarabajo', description: 'Climb from Delgaditas to the Alto de Letras', icon: 'kom', criteria: c }); A.push({ id: 'climb-90', name: 'Thin air', description: 'Climb from Delgaditas to the Alto de Letras in under 90 minutes', icon: 'kom', criteria: { ...c, maxS: 5400 } }); }
+      if (c) { A.push({ id: 'climb', name: 'Escarabajo de Letras', description: 'Climb from Delgaditas to the Alto de Letras', icon: 'kom', criteria: c }); A.push({ id: 'climb-90', name: 'Thin air', description: 'Climb from Delgaditas to the Alto de Letras in under 90 minutes', icon: 'kom', criteria: { ...c, maxS: 5400 } }); }
       return [...A, ...andeanStage(ctx, 'Alto de Letras', 'Ride the Clásica de las Nubes to the line on the pass'), ...standardAchievements(ctx, { name: 'Alto de Letras', ride: 39, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Letras' })];
     },
   },
@@ -407,7 +435,7 @@ export const MAPS = {
       const top = seg(ctx, 'Pico de Águila');
       if (top) {
         A.push({ id: 'pico', name: 'Subí al Pico', description: 'Climb from Alto Pance to Pico de Águila', icon: 'kom', criteria: top });
-        A.push({ id: 'pico-hour', name: 'Por debajo de la hora', description: 'Climb Pico de Águila in under an hour', icon: 'kom', criteria: { ...top, maxS: 3600 } });
+        A.push({ id: 'pico-hour', name: 'El Pico en menos de una hora', description: 'Climb Pico de Águila in under an hour', icon: 'kom', criteria: { ...top, maxS: 3600 } });
         A.push({ id: 'pico-45', name: 'Águila', description: 'Climb Pico de Águila in under 45 minutes', icon: 'kom', criteria: { ...top, maxS: 2700 } });
       }
       return [...A, ...standardAchievements(ctx, { name: 'Pico de Águila', ride: 14, total: [100, 500], firstKom: 'Primer premio de montaña', allKoms: 'Rey del Pico', allSprints: 'Embalador' })];

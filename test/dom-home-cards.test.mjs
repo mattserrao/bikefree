@@ -47,6 +47,15 @@ test('[1.28.0] a row to swipe: the latest earned, then the goals nearest done (a
   assert.match(c[0].textContent, /Boards/); assert.match(c[0].textContent, /Kit unlocked/);
   assert.match(c[1].textContent, /On the boards/);
   assert.ok(c.slice(0, 3).every((x) => !x.classList.contains('todo')) && c.slice(3).every((x) => x.classList.contains('todo') && /Goal/.test(x.textContent)));
+  assert.ok(c.slice(3).every((x) => x.dataset.go), 'each goal opens something');
+  assert.equal(c[3].dataset.go, 'map:alpedhuez');
+  // (a goal opens what earns it, not the Achievements screen)
+  const { goTo } = await import('../js/app/ach-go.js');
+  await goTo('race');
+  assert.equal($('setup').dataset.view, 'races');
+  assert.equal(page.document.querySelector('[data-rtab].on').dataset.rtab, 'single');
+  assert.equal($('achievements').open, false);
+  $('homeLink').click();
   assert.match(c[3].textContent, /Les 21 Virages[\s\S]*\d+ \/ 21 · Alpe d'Huez/);
 });
 

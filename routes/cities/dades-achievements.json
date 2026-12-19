@@ -83,7 +83,7 @@
   },
   {
    "id": "dades-stage",
-   "name": "Finish!",
+   "name": "Course des Roses finisher",
    "description": "Ride the Course des Roses to the line above the hairpins",
    "icon": "distance",
    "criteria": {
@@ -95,7 +95,7 @@
   },
   {
    "id": "dades-first-kom",
-   "name": "First climber’s prize",
+   "name": "First climber’s prize in Dadès Gorge",
    "description": "Complete any timed climb in Dadès Gorge",
    "icon": "kom",
    "criteria": {
@@ -117,7 +117,7 @@
   },
   {
    "id": "dades-ride-29",
-   "name": "Big day out",
+   "name": "Big day out in Dadès Gorge",
    "description": "Ride 29 km in Dadès Gorge in one ride",
    "icon": "distance",
    "criteria": {
@@ -128,7 +128,7 @@
   },
   {
    "id": "dades-total-100",
-   "name": "100 km",
+   "name": "100 km in Dadès Gorge",
    "description": "Ride 100 km in Dadès Gorge",
    "icon": "distance",
    "criteria": {
@@ -139,7 +139,7 @@
   },
   {
    "id": "dades-total-500",
-   "name": "Regular",
+   "name": "Dadès Gorge regular",
    "description": "Ride 500 km in Dadès Gorge",
    "icon": "distance",
    "criteria": {

@@ -146,7 +146,7 @@
   },
   {
    "id": "bigsur-first-kom",
-   "name": "First climb",
+   "name": "First climb in Big Sur",
    "description": "Complete any timed climb in Big Sur",
    "icon": "kom",
    "criteria": {
@@ -157,7 +157,7 @@
   },
   {
    "id": "bigsur-ride-66",
-   "name": "Big day out",
+   "name": "Big day out in Big Sur",
    "description": "Ride 66 km in Big Sur in one ride",
    "icon": "distance",
    "criteria": {
@@ -168,7 +168,7 @@
   },
   {
    "id": "bigsur-total-100",
-   "name": "100 km",
+   "name": "100 km in Big Sur",
    "description": "Ride 100 km in Big Sur",
    "icon": "distance",
    "criteria": {
@@ -179,7 +179,7 @@
   },
   {
    "id": "bigsur-total-500",
-   "name": "Regular",
+   "name": "Big Sur regular",
    "description": "Ride 500 km in Big Sur",
    "icon": "distance",
    "criteria": {

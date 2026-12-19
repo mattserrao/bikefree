@@ -81,7 +81,7 @@
   },
   {
    "id": "crownrange-stage",
-   "name": "Finish!",
+   "name": "Crown Range Climb finisher",
    "description": "Ride the Crown Range Climb to the line at the summit",
    "icon": "distance",
    "criteria": {
@@ -93,7 +93,7 @@
   },
   {
    "id": "crownrange-first-kom",
-   "name": "First summit prize",
+   "name": "First summit prize on the Crown Range",
    "description": "Complete any timed climb in Crown Range",
    "icon": "kom",
    "criteria": {
@@ -115,7 +115,7 @@
   },
   {
    "id": "crownrange-sprint",
-   "name": "Sprinter",
+   "name": "Crown Range sprinter",
    "description": "Complete the Crown Terrace sprint",
    "icon": "sprint",
    "criteria": {
@@ -127,7 +127,7 @@
   },
   {
    "id": "crownrange-ride-16",
-   "name": "Big day out",
+   "name": "Big day out on the Crown Range",
    "description": "Ride 16 km in Crown Range in one ride",
    "icon": "distance",
    "criteria": {
@@ -138,7 +138,7 @@
   },
   {
    "id": "crownrange-total-100",
-   "name": "100 km",
+   "name": "100 km on the Crown Range",
    "description": "Ride 100 km in Crown Range",
    "icon": "distance",
    "criteria": {
@@ -149,7 +149,7 @@
   },
   {
    "id": "crownrange-total-500",
-   "name": "Regular",
+   "name": "Crown Range regular",
    "description": "Ride 500 km in Crown Range",
    "icon": "distance",
    "criteria": {

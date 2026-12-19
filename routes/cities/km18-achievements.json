@@ -126,7 +126,7 @@
   },
   {
    "id": "km18-km18-hour",
-   "name": "Por debajo de la hora",
+   "name": "KM 18 en menos de una hora",
    "description": "Climb KM 18 in under an hour",
    "icon": "kom",
    "criteria": {
@@ -164,7 +164,7 @@
   },
   {
    "id": "km18-first-kom",
-   "name": "Primer premio de montaña",
+   "name": "Primer premio de montaña: KM18",
    "description": "Complete any timed climb in KM18",
    "icon": "kom",
    "criteria": {
@@ -186,7 +186,7 @@
   },
   {
    "id": "km18-sprint",
-   "name": "Embalador",
+   "name": "Embalador: KM18",
    "description": "Complete the Zebra amarilla sprint",
    "icon": "sprint",
    "criteria": {
@@ -198,7 +198,7 @@
   },
   {
    "id": "km18-ride-17",
-   "name": "Big day out",
+   "name": "Big day out on KM18",
    "description": "Ride 17 km in KM18 in one ride",
    "icon": "distance",
    "criteria": {
@@ -209,7 +209,7 @@
   },
   {
    "id": "km18-total-100",
-   "name": "100 km",
+   "name": "100 km on KM18",
    "description": "Ride 100 km in KM18",
    "icon": "distance",
    "criteria": {
@@ -220,7 +220,7 @@
   },
   {
    "id": "km18-total-500",
-   "name": "Regular",
+   "name": "KM18 regular",
    "description": "Ride 500 km in KM18",
    "icon": "distance",
    "criteria": {

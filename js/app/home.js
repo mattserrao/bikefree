@@ -22,6 +22,7 @@ import { ACH_ICONS } from './ach-toast.js';   // [1.5.2]
 import { buildFeed, levelTimes, catOf } from './ach-feed.js';
 import { paintAvatar } from './country-flags.js';
 import { nextGoals } from './general-ui.js';
+import { goLabel } from './ach-go.js';   // [1.28.0] a goal opens what earns it
 import { loadAchievementsDoc, segmentMaps, startedGoals } from './segments-ui.js';
 /** [1.28.0] the home's Achievements row: the latest earned, then the goals nearest done. */
 export const ACH_CARD = { earned: 5, goals: 5 };
@@ -278,15 +279,15 @@ async function renderAchCard(me) {
   const [awards, seen] = await Promise.all([dataStore().getXpAwards ? dataStore().getXpAwards(u).catch(() => []) : [], Promise.resolve(kitSeen(u))]);
   if (me !== run) return;
   const feed = buildFeed({ state, defs: names, levels: levelTimes(awards), seen }).slice(0, ACH_CARD.earned);
-  const card = (n, sub, extra = '', cls = '') => {
+  const card = (n, sub, extra = '', cls = '', go = null) => {
     const ic = n.kind === 'kit' && n.item ? `<span class="ach-ic kit" style="background:${swatchCss(n.item)}"></span>` : `<span class="ach-ic">${ACH_ICONS[n.icon] || ACH_ICONS.medal}</span>`;
-    return `<div class="ach-card${cls}">${ic}<span><b>${escapeHtml(n.name)}</b><span>${escapeHtml(n.description || '')}</span><small>${escapeHtml(sub)}</small>${extra}</span></div>`;
+    return `<${go ? `button type="button" data-go="${escapeHtml(go)}"` : 'div'} class="ach-card${cls}">${ic}<span><b>${escapeHtml(n.name)}</b><span>${escapeHtml(n.description || '')}</span><small>${escapeHtml(sub)}</small>${extra}</span></${go ? 'button' : 'div'}>`;
   };
   const started = await startedGoals(mapList, docs.slice(0, mapList.length), state).catch(() => []);
   const goals = await nextGoals(ACH_CARD.goals, started).catch(() => []);
   if (me !== run) return;
   const list = [...feed.map((n) => card(n, [n.kind === 'level' ? 'Level reached' : n.kind === 'kit' ? 'Kit unlocked' : '', ago(n.at), n.place].filter(Boolean).join(' · '))),
-    ...goals.map((g) => card(g, ['Goal', g.progress, g.place].filter(Boolean).join(' · '), `<i class="ach-bar"><i style="width:${Math.round(g.pct * 100)}%"></i></i>`, ' todo'))];
+    ...goals.map((g) => card(g, ['Goal', g.progress, g.place].filter(Boolean).join(' · '), `<i class="ach-bar"><i style="width:${Math.round(g.pct * 100)}%"></i></i><em>${goLabel(g.go)} ›</em>`, ' todo', g.go))];
   drawAchRow(list.length ? list : [card({ name: 'Your first achievement', description: 'Ride a route to earn your first' }, 'Goal', '', ' todo')]);
 }
 // (the row's own layout travels with its markup, like Today's ride's: a phone can hold the last build's style sheet)

@@ -63,7 +63,7 @@
   },
   {
    "id": "tokyo-stage",
-   "name": "Finish!",
+   "name": "Kaze Criterium finisher",
    "description": "Ride the Kaze Criterium: four laps of the circuit (29 km in one ride)",
    "icon": "distance",
    "criteria": {
@@ -74,7 +74,7 @@
   },
   {
    "id": "tokyo-first-kom",
-   "name": "First summit prize",
+   "name": "First summit prize in Tokyo",
    "description": "Complete any timed climb in Tokyo",
    "icon": "kom",
    "criteria": {
@@ -97,7 +97,7 @@
   },
   {
    "id": "tokyo-ride-44",
-   "name": "Big day out",
+   "name": "Big day out in Tokyo",
    "description": "Ride 44 km in Tokyo in one ride",
    "icon": "distance",
    "criteria": {
@@ -108,7 +108,7 @@
   },
   {
    "id": "tokyo-total-100",
-   "name": "100 km",
+   "name": "100 km in Tokyo",
    "description": "Ride 100 km in Tokyo",
    "icon": "distance",
    "criteria": {
@@ -119,7 +119,7 @@
   },
   {
    "id": "tokyo-total-500",
-   "name": "Regular",
+   "name": "Tokyo regular",
    "description": "Ride 500 km in Tokyo",
    "icon": "distance",
    "criteria": {

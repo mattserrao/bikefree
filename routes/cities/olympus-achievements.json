@@ -88,7 +88,7 @@
   },
   {
    "id": "olympus-stage",
-   "name": "Finish!",
+   "name": "Climb of the Gods finisher",
    "description": "Ride the Climb of the Gods to the line at Prionia",
    "icon": "distance",
    "criteria": {
@@ -100,7 +100,7 @@
   },
   {
    "id": "olympus-first-kom",
-   "name": "First summit prize",
+   "name": "First summit prize on Mount Olympus",
    "description": "Complete any timed climb in Mount Olympus",
    "icon": "kom",
    "criteria": {
@@ -122,7 +122,7 @@
   },
   {
    "id": "olympus-ride-17",
-   "name": "Big day out",
+   "name": "Big day out on Mount Olympus",
    "description": "Ride 17 km in Mount Olympus in one ride",
    "icon": "distance",
    "criteria": {
@@ -133,7 +133,7 @@
   },
   {
    "id": "olympus-total-100",
-   "name": "100 km",
+   "name": "100 km on Mount Olympus",
    "description": "Ride 100 km in Mount Olympus",
    "icon": "distance",
    "criteria": {
@@ -144,7 +144,7 @@
   },
   {
    "id": "olympus-total-500",
-   "name": "Regular",
+   "name": "Mount Olympus regular",
    "description": "Ride 500 km in Mount Olympus",
    "icon": "distance",
    "criteria": {

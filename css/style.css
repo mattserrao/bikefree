@@ -1537,10 +1537,13 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 .ach-card b { font-size: 15px; }
 .ach-card > span:last-child > span { font-size: 13px; color: var(--muted); }
 .ach-card small { font-size: 12px; color: var(--muted); }
-.ach-card.todo { opacity: .78; }
+.ach-card.todo > span:last-child > b { color: var(--ink-2); }
 .ach-card.todo .ach-ic { background: var(--line); color: var(--muted); }
 .ach-card .ach-bar { display: block; height: 4px; border-radius: 2px; background: var(--line); margin-top: 4px; overflow: hidden; }
 .ach-card .ach-bar > i { display: block; height: 100%; background: var(--accent); }
+button.ach-card { border: 0; font: inherit; color: inherit; text-align: left; width: 100%; min-height: 0; cursor: pointer; }
+.ach-card em { font-style: normal; font-size: 12.5px; font-weight: 600; color: var(--accent-ink); margin-top: 3px; }
+.ach[data-go] { cursor: pointer; } .ach[data-go] > b::after { content: ' ›'; color: var(--accent-ink); }
 .ach-card .ach-ic.kit { border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line); }
 /* [1.28.0] the home's Achievements: one row to swipe (its flex layout is on the elements: home.js), arrows for a mouse */
 #hubAch { min-width: 0; }

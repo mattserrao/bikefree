@@ -63,7 +63,7 @@
   },
   {
    "id": "madrid-stage",
-   "name": "¡Meta!",
+   "name": "Critérium de los Vientos finisher",
    "description": "Ride the Critérium de los Vientos: four laps of the circuit (24 km in one ride)",
    "icon": "distance",
    "criteria": {
@@ -74,7 +74,7 @@
   },
   {
    "id": "madrid-first-kom",
-   "name": "Primer premio de montaña",
+   "name": "Primer premio de montaña: Madrid",
    "description": "Complete any timed climb in Madrid",
    "icon": "kom",
    "criteria": {
@@ -85,7 +85,7 @@
   },
   {
    "id": "madrid-sprint",
-   "name": "Esprínter",
+   "name": "Esprínter: Madrid",
    "description": "Complete the Paseo del Prado sprint",
    "icon": "sprint",
    "criteria": {
@@ -97,7 +97,7 @@
   },
   {
    "id": "madrid-ride-36",
-   "name": "Big day out",
+   "name": "Big day out in Madrid",
    "description": "Ride 36 km in Madrid in one ride",
    "icon": "distance",
    "criteria": {
@@ -108,7 +108,7 @@
   },
   {
    "id": "madrid-total-100",
-   "name": "100 km",
+   "name": "100 km in Madrid",
    "description": "Ride 100 km in Madrid",
    "icon": "distance",
    "criteria": {
@@ -119,7 +119,7 @@
   },
   {
    "id": "madrid-total-500",
-   "name": "Regular",
+   "name": "Madrid regular",
    "description": "Ride 500 km in Madrid",
    "icon": "distance",
    "criteria": {

@@ -83,7 +83,7 @@
   },
   {
    "id": "tichka-stage",
-   "name": "Finish!",
+   "name": "Ronde des Neiges finisher",
    "description": "Ride the Ronde des Neiges to the line on the pass",
    "icon": "distance",
    "criteria": {
@@ -95,7 +95,7 @@
   },
   {
    "id": "tichka-first-kom",
-   "name": "First summit prize",
+   "name": "First summit prize on Tizi n’Tichka",
    "description": "Complete any timed climb in Tizi n’Tichka",
    "icon": "kom",
    "criteria": {
@@ -117,7 +117,7 @@
   },
   {
    "id": "tichka-sprint",
-   "name": "Sprinter",
+   "name": "Tizi n’Tichka sprinter",
    "description": "Complete the Zerkten sprint",
    "icon": "sprint",
    "criteria": {
@@ -129,7 +129,7 @@
   },
   {
    "id": "tichka-ride-31",
-   "name": "Big day out",
+   "name": "Big day out on Tizi n’Tichka",
    "description": "Ride 31 km in Tizi n’Tichka in one ride",
    "icon": "distance",
    "criteria": {
@@ -140,7 +140,7 @@
   },
   {
    "id": "tichka-total-100",
-   "name": "100 km",
+   "name": "100 km on Tizi n’Tichka",
    "description": "Ride 100 km in Tizi n’Tichka",
    "icon": "distance",
    "criteria": {
@@ -151,7 +151,7 @@
   },
   {
    "id": "tichka-total-500",
-   "name": "Regular",
+   "name": "Tizi n’Tichka regular",
    "description": "Ride 500 km in Tizi n’Tichka",
    "icon": "distance",
    "criteria": {

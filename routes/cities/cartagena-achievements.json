@@ -65,7 +65,7 @@
   },
   {
    "id": "cartagena-stage",
-   "name": "¡Meta!",
+   "name": "Gran Premio Heroica finisher",
    "description": "Ride the Gran Premio Heroica to the line behind the clock tower",
    "icon": "distance",
    "criteria": {
@@ -88,7 +88,7 @@
   },
   {
    "id": "cartagena-ride-17",
-   "name": "Big day out",
+   "name": "Big day out in Cartagena",
    "description": "Ride 17 km in Cartagena in one ride",
    "icon": "distance",
    "criteria": {
@@ -99,7 +99,7 @@
   },
   {
    "id": "cartagena-total-100",
-   "name": "100 km",
+   "name": "100 km in Cartagena",
    "description": "Ride 100 km in Cartagena",
    "icon": "distance",
    "criteria": {
@@ -110,7 +110,7 @@
   },
   {
    "id": "cartagena-total-500",
-   "name": "Regular",
+   "name": "Cartagena regular",
    "description": "Ride 500 km in Cartagena",
    "icon": "distance",
    "criteria": {

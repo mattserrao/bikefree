@@ -95,7 +95,7 @@
   },
   {
    "id": "fuji-stage",
-   "name": "Finish!",
+   "name": "Fuji Dawn Climb finisher",
    "description": "Ride the Fuji Dawn Climb to the line at the Fifth Station",
    "icon": "distance",
    "criteria": {
@@ -107,7 +107,7 @@
   },
   {
    "id": "fuji-first-kom",
-   "name": "First summit prize",
+   "name": "First summit prize on Mount Fuji",
    "description": "Complete any timed climb in Mount Fuji",
    "icon": "kom",
    "criteria": {
@@ -118,7 +118,7 @@
   },
   {
    "id": "fuji-all-koms",
-   "name": "King of the mountain",
+   "name": "King of Mount Fuji",
    "description": "Complete every timed climb in Mount Fuji (3)",
    "icon": "kom",
    "criteria": {
@@ -129,7 +129,7 @@
   },
   {
    "id": "fuji-ride-26",
-   "name": "Big day out",
+   "name": "Big day out on Mount Fuji",
    "description": "Ride 26 km in Mount Fuji in one ride",
    "icon": "distance",
    "criteria": {
@@ -140,7 +140,7 @@
   },
   {
    "id": "fuji-total-100",
-   "name": "100 km",
+   "name": "100 km on Mount Fuji",
    "description": "Ride 100 km in Mount Fuji",
    "icon": "distance",
    "criteria": {
@@ -151,7 +151,7 @@
   },
   {
    "id": "fuji-total-500",
-   "name": "Regular",
+   "name": "Mount Fuji regular",
    "description": "Ride 500 km in Mount Fuji",
    "icon": "distance",
    "criteria": {
