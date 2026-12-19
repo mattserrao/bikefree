@@ -12,9 +12,9 @@
    "kit": "models/alpen/furka.json",
    "kind": "other",
    "lods": [
-    579,
-    498,
-    336
+    273,
+    240,
+    174
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -480,9 +480,9 @@
    "kit": "models/alpen/glockner.json",
    "kind": "other",
    "lods": [
-    579,
-    498,
-    336
+    273,
+    240,
+    174
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -976,9 +976,9 @@
    "kit": "models/alpen/gotthard.json",
    "kind": "other",
    "lods": [
-    579,
-    498,
-    336
+    273,
+    240,
+    174
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -1444,9 +1444,9 @@
    "kit": "models/alpen/lavaux.json",
    "kind": "other",
    "lods": [
-    579,
-    498,
-    336
+    273,
+    240,
+    174
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -18106,9 +18106,9 @@
    "kit": "models/icone/stelvio.json",
    "kind": "other",
    "lods": [
-    579,
-    498,
-    336
+    273,
+    240,
+    174
    ],
    "format": "bikefree-scenery-1",
    "users": [

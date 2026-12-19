@@ -11,8 +11,8 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); B = os.path.join(ROOT, 'tools/blender'); DRY = '--dry' in sys.argv; sys.argv = sys.argv[:1]
 MODULES = {'alpen': ['alpen/alpen'], 'andes': ['andes/salar'], 'aotearoa': ['aotearoa/aotearoa'], 'austral': ['austral/austral'], 'colombia': ['colombia/colombia'], 'ellada': ['ellada/attiki'], 'icone': ['icone/icone', 'alpen/alpen'], 'kaap': ['kaap/chapdrive', 'kaap/kaap'], 'maghreb': ['maghreb/maghreb'], 'nippon': ['nippon/nippon'], 'southern': ['southern/southern']}
 GATHER = {'asado', 'picnic', 'hanami', 'fotos', 'mercado', 'salineros', 'campamento', 'speelplek', 'deck', 'fin', 'correo', 'cerveceria'}; VIEW = {'mirador', 'boardwalk', 'catamaran'}
-RIDE = {'kutsche': 0, 'coche': 90, 'willys': 90, 'caballos': 0, 'trem': 90, 'donkiekar': 90, 'caleche': 90, 'jinrikisha': 180, 'yakata': 180, 'speelplek': None}      # who sits, and which way they look (degrees, three.js yaw)
-LEAVE = {'alphorn'}                                                                     # (it is blown by its peg: the horn would float)
+RIDE = {'kutsche': 0, 'coche': 90, 'willys': 90, 'caballos': 0, 'trem': 90, 'donkiekar': 90, 'caleche': 90, 'jinrikisha': 180, 'yakata': 180, 'speelplek': None, 'alphorn': 180}      # who sits, and which way they look (degrees, three.js yaw)
+LEAVE = set()
 for d in sorted(glob.glob(os.path.join(B, '*'))) + [B]: sys.path.append(d)
 LOG = None
 def verts(M): return [tuple(map(float, v)) for v in (M.v if hasattr(M, 'v') else M.P)]
@@ -81,7 +81,7 @@ for kit, mods in MODULES.items():
                     elif name in VIEW: yaw = 180 if y > 0 else 0
                     elif name == 'chaya': yaw = 180
                     else: yaw = 0 if y > 1.2 else 180                                                                        # a stall's front is +Y (three: −z): its keeper looks out, its customers in
-                    seat = sit or z < -.2 or base in RIDE and name != 'caballos' and z > .1; h = 0 if z < -.2 else z - .4 if name == 'hanami' else z - .25 if name.startswith('willys') else z   # (a figure sits 45 cm over its own foot: on the ground that is 40 too high)
+                    seat = sit or z < -.2 or base in RIDE and name not in ('caballos', 'alphorn') and z > .1; h = 0 if z < -.2 else z - .4 if name == 'hanami' else z - .25 if name.startswith('willys') else z   # (a figure sits 45 cm over its own foot: on the ground that is 40 too high)
                     out.append([round(x, 2), round(h, 2), round(-y, 2), round(yaw % 360), 'c' if seat else 's'])
                 g['people'] = out; seen[f'{m[1]}_{name}'] = len(out); total[0] += len(out)
             for k, v in list(g.items()):

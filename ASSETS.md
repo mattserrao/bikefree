@@ -312,7 +312,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 
 | id | kit | triangles (LOD 0 / 1 / 2) | used by |
 |---|---|---|---|
-| `al_alphorn` | alpen/furka.json | 579 / 498 / 336 | furka |
+| `al_alphorn` | alpen/furka.json | 273 / 240 / 174 | furka |
 | `al_benk` | alpen/furka.json | 92 / 92 / 92 | furka |
 | `al_bil` | alpen/furka.json | 354 / 258 / 210 | furka |
 | `al_bilb` | alpen/furka.json | 354 / 258 / 210 | furka |
@@ -340,7 +340,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `al_tind` | alpen/furka.json | 226 / 102 / 40 | furka |
 | `al_wehrstein` | alpen/furka.json | 78 / 78 / 78 | furka |
 | `al_zaun` | alpen/furka.json | 60 / 56 / 52 | furka |
-| `al_alphorn` | alpen/glockner.json | 579 / 498 / 336 | glockner |
+| `al_alphorn` | alpen/glockner.json | 273 / 240 / 174 | glockner |
 | `al_benk` | alpen/glockner.json | 92 / 92 / 92 | glockner |
 | `al_bil` | alpen/glockner.json | 354 / 258 / 210 | glockner |
 | `al_bilb` | alpen/glockner.json | 354 / 258 / 210 | glockner |
@@ -373,7 +373,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `al_steinmann` | alpen/glockner.json | 1216 / 1024 / 832 | glockner |
 | `al_tind` | alpen/glockner.json | 226 / 102 / 40 | glockner |
 | `al_zaun` | alpen/glockner.json | 60 / 56 / 52 | glockner |
-| `al_alphorn` | alpen/gotthard.json | 579 / 498 / 336 | tremola |
+| `al_alphorn` | alpen/gotthard.json | 273 / 240 / 174 | tremola |
 | `al_benk` | alpen/gotthard.json | 92 / 92 / 92 | tremola |
 | `al_bil` | alpen/gotthard.json | 354 / 258 / 210 | tremola |
 | `al_bilb` | alpen/gotthard.json | 354 / 258 / 210 | tremola |
@@ -404,7 +404,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `al_tind` | alpen/gotthard.json | 226 / 102 / 40 | tremola |
 | `al_wehrstein` | alpen/gotthard.json | 78 / 78 / 78 | tremola |
 | `al_zaun` | alpen/gotthard.json | 60 / 56 / 52 | tremola |
-| `al_alphorn` | alpen/lavaux.json | 579 / 498 / 336 | lavaux |
+| `al_alphorn` | alpen/lavaux.json | 273 / 240 / 174 | lavaux |
 | `al_benk` | alpen/lavaux.json | 92 / 92 / 92 | lavaux |
 | `al_bil` | alpen/lavaux.json | 354 / 258 / 210 | lavaux |
 | `al_bilb` | alpen/lavaux.json | 354 / 258 / 210 | lavaux |
@@ -1429,7 +1429,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `sn_sheep` | icone/snaefell.json | 480 / 416 / 384 | snaefell |
 | `sn_stands` | icone/snaefell.json | 8662 / 2554 / 1418 | snaefell |
 | `sn_tram` | icone/snaefell.json | 1330 / 982 / 770 | snaefell |
-| `al_alphorn` | icone/stelvio.json | 579 / 498 / 336 | stelvio |
+| `al_alphorn` | icone/stelvio.json | 273 / 240 / 174 | stelvio |
 | `al_benk` | icone/stelvio.json | 92 / 92 / 92 | stelvio |
 | `al_bil` | icone/stelvio.json | 354 / 258 / 210 | stelvio |
 | `al_bilb` | icone/stelvio.json | 354 / 258 / 210 | stelvio |
