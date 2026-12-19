@@ -5,6 +5,7 @@
 // and what the arena wears (the flags, your team on the barrier). The world draws it all
 // (js/world/velodrome-world.js setArena); the preview's Laps · Free ride · Event pick is here too.
 // (Part of the app: js/app.js imports every module in js/app/.)
+import { sound } from '../sound.js';
 import { LapTracker, TRACK_EVENTS, EVENT_BY_ID, better, fmtLap, eventPaceMps, steadySpeed } from '../velodrome/laps.js';
 import { FINISH_S } from '../velodrome/track.js';
 import { metresAt, timeAtMetres } from '../ghost.js';
@@ -96,7 +97,7 @@ function onLap({ n, s, track }) {
   else if (newRide && laps.length > 1) call(`Best lap today ${fmtLap(s)}`, 4);
   else call(`Lap ${n} · ${fmtLap(s)}`, 3, '#ffffff');
   if (togo === 1) call('Last lap!', VELO_UI.lastLapCallS, '#ffcf3a');
-  if (togo === 1) world?.ringBell?.();
+  if (togo === 1) { world?.ringBell?.(); sound.cue('lap'); }   // ([1.32.0] heard too)
   renderSum();
 }
 

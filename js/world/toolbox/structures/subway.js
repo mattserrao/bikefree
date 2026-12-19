@@ -14,7 +14,6 @@ import { routePoint } from '../core/road-frame.js';
 import { randomSequence } from '../core/random.js';
 import { Builder, M, box, linear } from '../core/model-builder.js';
 import { figureMaterial, staticCrowdMesh, randomLook, CLIP } from '../life/figures/people.js';
-import { worldSound, noiseLoop, toneLoop } from '../core/sound.js';
 import { anchor } from '../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
 
 const FLOOR = .1;                    // the path surface above the line (the rider's wheels)
@@ -71,7 +70,6 @@ export class Subway {
     this._trains();
     this._people();
     if (ground?.userData.holes) this._holes(ground.userData.holes);
-    this.sound = cfg.sound === false ? null : new SubwaySound();   // [subway sound] (Settings → World sounds)
     this.t = 0;
   }
 
@@ -530,7 +528,6 @@ export class Subway {
     this.trains.count = n; this.trains.instanceMatrix.needsUpdate = true; this._door.needsUpdate = true;
     this.lamps.count = nl; this.lamps.instanceMatrix.needsUpdate = true; this.lamps.geometry.attributes.aGlow.needsUpdate = true;
     this.trainStates = states;
-    this.sound?.update(this, rider, dt);   // [subway sound]
   }
 
   /** The tracks' frame at s: the line's in the tube; beyond its ends (into the dark mouths) it runs straight on, level. */
@@ -544,73 +541,12 @@ export class Subway {
   setNight() {}
 
   dispose() {
-    this.sound?.dispose();
     if (this.holes) for (const v of this.holes.b.value) v.z = 0;
     this.group.removeFromParent();
     for (const d of this.disposables) d.dispose?.();
     this.trains?.dispose();
   }
 }
-/**
- * [subway sound] The subway's ambience, from the trains' timetable and where the rider is (the line's metres): a low
- * tunnel air underground, the escalators' hum near them, a train's rumble as it comes and goes (louder the nearer
- * it is and the faster it moves), its brakes as it stops, the door tones before it leaves, its motors winding up,
- * and the station chime ~8 s before a train comes in at the platform you're near. Quiet; heard only below ground
- * (and faintly at the headhouses).
- */
-const fall = (d, R) => { const k = Math.max(0, 1 - d / R); return k * k; };
-
-class SubwaySound {
-  constructor() { this.prev = new Map(); this.voices = null; }
-  _voices() {
-    return this.voices ||= {
-      air: worldSound.loop('subway-air', (ctx, out) => [noiseLoop(ctx, out, { kind: 'brown', freq: 260, gain: .6 })]),
-      hum: worldSound.loop('subway-escalator', (ctx, out) => [toneLoop(ctx, out, 100, .25), toneLoop(ctx, out, 150, .08, 'triangle'), noiseLoop(ctx, out, { kind: 'white', type: 'bandpass', freq: 900, q: 1.4, gain: .05 })]),
-      rumble: worldSound.loop('subway-train', (ctx, out) => { const n = noiseLoop(ctx, out, { kind: 'brown', freq: 140, q: 1.1, gain: 1.4 }); this._rf = n.filter; return [n, toneLoop(ctx, out, 55, .18, 'triangle')]; }),
-    };
-  }
-  update(sub, rider, dt) {
-    if (rider?.out == null || !worldSound.touch()) return;
-    const V = this._voices(), r = rider.out, U = sub.under;
-    // [review 27 Nov] no per-frame arrays: the nearest escalator top and run in one loop (was two map() + spread a frame)
-    const deep = r > U.fromM + 4 && r < U.toM - 4 ? 1 : 0;
-    let nearTop = Infinity, dEsc = Infinity;
-    for (const c of sub.conv) { nearTop = Math.min(nearTop, Math.abs(r - (c.dir === 'down' ? c.fromM : c.toM))); dEsc = Math.min(dEsc, Math.max(0, c.fromM - r, r - c.toM)); }
-    const hear = deep || fall(nearTop, 40) * .5;   // up at the headhouses: faintly
-    V.air.set(.18 * (deep ? 1 : fall(nearTop, 30)));
-    V.hum.set(.3 * fall(dEsc, 45) * Math.max(hear, fall(dEsc, 45)));
-    // trains: the nearest one's rumble; events by leg
-    let loud = 0, pitch = 0;
-    for (const st of sub.trainStates || []) {
-      if (!st) continue;
-      const tail = st.front - st.dir * TRAIN.trainL, d = Math.hypot(Math.max(0, Math.min(st.front, tail) - r, r - Math.max(st.front, tail)), Math.abs(st.lat));
-      const moving = st.leg % 2 === 0 ? Math.sin(Math.PI * Math.min(1, st.u / st.d)) * .7 + .3 : .15;
-      const lv = fall(d, 220) * moving * hear;
-      if (lv > loud) { loud = lv; pitch = moving; }
-      const pv = this.prev.get(st.dir), stopAt = st.leg === 1 || st.leg === 3 ? st.front : null;
-      const level = fall(Math.abs(r - st.front), 160) * hear;
-      if (pv && pv.leg !== st.leg) {
-        if (stopAt != null) worldSound.play('brakes', level);
-        if (st.leg === 2 || st.leg === 4) worldSound.play('depart', level);
-      }
-      if (pv && pv.leg === st.leg && stopAt != null && pv.u < st.d - 4.5 && st.u >= st.d - 4.5) worldSound.play('doors', level);
-      // the chime: ~8 s before it stops at a platform, heard near that platform
-      if (pv && pv.leg === st.leg && (st.leg === 0 || st.leg === 2)) {
-        const left = st.d - st.u, was = pv.d - pv.u;
-        if (was > 8 && left <= 8) {
-          const P = sub.platforms[(st.dir > 0) === (st.leg === 0) ? 0 : 1];
-          if (P) worldSound.play('chime', fall(Math.max(0, P.fromM - r, r - P.toM), 120) * hear);
-        }
-      }
-      const pr = pv || {}; pr.leg = st.leg; pr.u = st.u; pr.d = st.d; if (!pv) this.prev.set(st.dir, pr);
-    }
-    V.rumble.set(.55 * loud);
-    if (this._rf) this._rf.frequency.setTargetAtTime(90 + 170 * pitch, this._rf.context.currentTime, .3);
-    void dt;
-  }
-  dispose() { if (this.voices) for (const v of Object.values(this.voices)) v.stop(); this.voices = null; }
-}
-
 const _Z = new THREE.Vector3(0, 0, 1), _Y = new THREE.Vector3(0, 1, 0);
 const _HEAD = new THREE.Color('#fff2cc'), _TAIL = new THREE.Color('#ff3a2a');
 

@@ -4,7 +4,7 @@
 // routes and workouts lists only when one of your own came or went. Never during a ride (js/app/account-ui.js syncNow).
 import { loadSettings } from '../settings.js';
 import { settings, session, log } from './core.js';
-import { worldSound } from '../world/toolbox/core/sound.js';
+import { applySound } from './sound-ui.js';
 import { applyHudPrefs } from './ride-screen.js';
 import { renderRouteCards, refreshRouteList, selectedRouteId } from './routes-menu.js';
 import { renderWorkoutList, refreshWorkoutList } from './workouts-ui.js';
@@ -16,7 +16,7 @@ export async function applySynced(r = {}) {
   const units = settings.units;
   Object.assign(settings, loadSettings());
   useActiveProfile();   // (the rider's weight and FTP, the kit, the profile card)
-  worldSound.setEnabled(settings.worldSound !== false);
+  applySound();
   applyHudPrefs();
   refreshXp();
   if (r.library) { await refreshRouteList(selectedRouteId); await refreshWorkoutList(); } else if (units !== settings.units) { renderRouteCards(); renderWorkoutList(); }

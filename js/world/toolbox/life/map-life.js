@@ -1,16 +1,15 @@
-// The moving moments and the soundscape on the maps and scenes other than Long Valley (11 Dec 2026, the maps port) —
-// data-driven: a graph map's profile.moments and profile.soundscape (tools/city/<map>.json), a route scene's life.movers
-// and `sound` (routes/scenes/<id>.json). Long Valley keeps its own (landmarks/longvalley/moments.js, soundscape.js), on the
-// same toolbox modules (life/moments.js, core/soundscape.js; sources: life/sound-sources.js).
+// The moving moments on the maps and scenes other than Long Valley (11 Dec 2026, the maps port) — data-driven: a graph
+// map's profile.moments (tools/city/<map>.json), a route scene's life.movers (routes/scenes/<id>.json). Long Valley keeps
+// its own (landmarks/longvalley/moments.js), on the same toolbox module (life/moments.js).
+// (The synthesized soundscape that ran here was removed on 19 Dec 2026, owner: "low quality … no ambient noises on rides
+// for right now". The maps' and scenes' notes of what should be heard where — profile.soundscape, `sound` — stay in the data.)
 //
 //   const life = await graphLife(host, world)   (js/world/graph-heroes.js)   → { tick(time), setNight(v), dispose(), stats }
-//   const life = sceneLife(terrain)             (js/world/stylized-terrain.js) → { tick(camera, dt, rider), setNight(v), dispose(), stats }
+//   const life = sceneLife(terrain)             (js/world/stylized-terrain.js) → { tick(camera, dt), setNight(v), dispose(), stats }
 // A moment's spec as life/moments.js has it; in a scene a point may also be a route metre: { atM, side, lateralM } in place
 // of [lat, lon] (center, berth; path points as such objects too).
 import * as THREE from '../../../../vendor/three.js';
 import { Moments } from './moments.js';
-import { SourceGrid, Soundscape, loopsFor, gridKinds, KEY_HOUR } from '../core/soundscape.js';
-import { buildGraphSources, buildSceneSources, graphSampler, baseSampler } from './sound-sources.js';
 
 /** The kit file each moving piece is in (tools/blender/life/movers.py). */
 export function kitFileOf(name) {
@@ -26,19 +25,10 @@ export function kitFilesFor(specs = []) {
   return [...s];
 }
 
-/** The game's clock for the soundscape: the ride's day where it runs, else the fixed time's hour. */
-const hourOf = (key, rideDay) => (rideDay?.f != null ? 6 + 16 * Math.max(0, Math.min(1, rideDay.f)) : KEY_HOUR[key] ?? KEY_HOUR.midday);
-
-function makeSound({ grid, cfg, sample, hour, fixedClock, paused, prefix }) {
-  if (!grid.count && !cfg) return null;
-  return new Soundscape({ grid, prefix, loops: loopsFor(gridKinds(grid), cfg?.loops || []), sample, hour, fixedClock, paused,
-    rules: { arrivalBells: true, cowbells: false, ...(cfg?.rules || {}) } });
-}
-
-/** A graph map's moments and soundscape (its profile's). */
+/** A graph map's moments (its profile's). */
 export async function graphLife(host, world) {
-  const P = world.profile || {}, specs = P.moments || [], cfg = P.soundscape || null;
-  if (!specs.length && !cfg) return null;
+  const P = world.profile || {}, specs = P.moments || [];
+  if (!specs.length) return null;
   const local = (la, lo) => world.proj.toLocal(la, lo);
   let M = null;
   if (specs.length) {
@@ -51,21 +41,13 @@ export async function graphLife(host, world) {
     const canal = specs.some((s) => s.water === 'canal') ? (await import('../landmarks/cny-landmarks.js')).canalAt : null;
     for (const s of specs) M.add(s.water === 'canal' && canal ? { ...s, wetFn: (x, z) => !!canal(x, z, 1.5), waterYFn: (x, z) => (canal(x, z, 3)?.y ?? world.surfaceH(x, z)) + .05 } : s);
   }
-  let S = null;
-  if (cfg) {
-    const grid = new SourceGrid(), base = cfg.base || {}, land = graphSampler(host);
-    buildGraphSources(grid, { cfg, local, json: host.heroJson || {}, edges: world.G?.edges || [] });
-    const sample = (x, z, area, herd) => { land(x, z, area, herd); for (const k of ['woods', 'pasture', 'town', 'desert']) if (base[k]) area[k] = Math.max(area[k], base[k]); if (base.open) area.field = Math.max(area.field, base.open); };
-    S = makeSound({ grid, cfg, sample, prefix: world.json?.id || 'map', hour: () => hourOf(world.timeKey, world.rideDay), fixedClock: () => !world.rideDay, paused: () => !!world.source?.()?.paused });
-    if (S) S.sources = grid.count;
-  }
-  const stats = { moments: M?.stats() || null, sound: S ? { sources: S.sources, loops: S.loopNames } : null };
+  const stats = { moments: M?.stats() || null };
   host.mapLifeStats = stats;
   return {
     stats,
-    tick(time) { M?.tick(time, world.camera?.position); if (world.camera) S?.tick(time, world.camera); },
-    setNight(v) { S?.setNight(v); },
-    dispose() { M?.dispose(); S?.dispose(); },
+    tick(time) { M?.tick(time, world.camera?.position); },
+    setNight() {},
+    dispose() { M?.dispose(); },
   };
 }
 
@@ -81,10 +63,10 @@ function routeFrame(T) {
   };
 }
 
-/** A route scene's moments (its life.movers) and soundscape (its `sound`, and what its blocks say is there). */
+/** A route scene's moments (its life.movers). */
 export function sceneLife(T) {
-  const C = T.config || {}, specs = C.life?.movers || [], cfg = C.sound || null, L = T.landscape;
-  if (!specs.length && cfg === false) return null;   // (every scene sounds — its wind, what its blocks hold — unless sound: false)
+  const C = T.config || {}, specs = C.life?.movers || [], L = T.landscape;
+  if (!specs.length) return null;
   const total = T.route.turnS || T.route.total, frame = L.frameAt || routeFrame(T), frameAt = frame ? (s) => frame(Math.max(0, Math.min(total - 1, s))) : null;
   const toLocal = (la, lo) => T.proj.toLocal(la, lo);
   // (a point by route metre: { atM, side, lateralM } — `local` takes either)
@@ -119,24 +101,14 @@ export function sceneLife(T) {
     }).catch((err) => console.warn(`scene moments: ${err.message}`));
     own.push({ dispose: () => group.removeFromParent() });
   }
-  let S = null, paused = false;
-  if (cfg !== false) {
-    const grid = new SourceGrid();
-    // (a coast scene: the shore off the road's ocean side — its right, as roadside/details.js puts the sea stacks)
-    const coast = L.hasOcean && L.inlandAt && frameAt ? (m) => { const p = frameAt(m); for (let o = 0; o < 1500; o += 25) { const x = p.x - p.fz * o, z = p.z + p.fx * o; if (L.inlandAt(x, z) < 0) return { x, z }; } return null; } : null;
-    buildSceneSources(grid, { cfg: cfg || {}, scene: C, local: (la, lo) => toLocal(la, lo), frameAt, total, coast });
-    S = makeSound({ grid, cfg: cfg || {}, sample: baseSampler(cfg?.base || {}), prefix: 'scene', hour: () => hourOf(T._timeKey), fixedClock: () => true, paused: () => paused });
-    if (S) { S.sources = grid.count; T.mapLifeStats = { ...(T.mapLifeStats || {}), sound: { sources: grid.count, loops: S.loopNames } }; }
-  }
   return {
     get stats() { return T.mapLifeStats; },
-    tick(camera, dt, rider) {
-      time += dt || 0; paused = !!rider?.paused;
+    tick(camera, dt) {
+      time += dt || 0;
       const t = T.uniforms.uTime.value || time;
       if (ready) M.tick(t, camera?.position || camera);
-      if (S && T.camera) S.tick(t, T.camera);
     },
-    setNight(v) { S?.setNight(v); },
-    dispose() { M?.dispose(); S?.dispose(); for (const o of own) o.dispose?.(); },
+    setNight() {},
+    dispose() { M?.dispose(); for (const o of own) o.dispose?.(); },
   };
 }

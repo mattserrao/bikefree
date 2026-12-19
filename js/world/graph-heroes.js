@@ -21,7 +21,7 @@ export async function buildGraphHeroes(world, json) {
   host.qualityKey = world.qualityKey || 'balanced';
   host.profile = world.profile;   // ([4 Dec] Long Valley's trim sheet: profile.trims)
   host.photo = !!world.photo;
-  host.world = world; host.heroJson = json;   // ([11 Dec] Long Valley's soundscape: the ride's clock and pause, the land and the desert; its sources from the hero data)
+  host.world = world; host.heroJson = json;   // ([11 Dec] Long Valley: the ride's clock and pause, the hero data)
   host.camera = world.camera;   // ([10 Dec, audit item 1] the desert builds near the rider: landmarks/longvalley/desert.js)   // ([10 Dec] the desert's sea fog: the post pass's in the photo look, sheets otherwise)
   // (Long Valley's detail pass: the trim sheet's textures — one read a surface on Balanced and High, the full sets on Ultra, none on Light)
   let trimLib = null, trimHeld = false;   // ([4 Dec, pass 2] released again in dispose(): a tier switch or another map must not keep Ultra's two sets)
@@ -155,7 +155,7 @@ export async function buildGraphHeroes(world, json) {
       host.disposables.add(host.roadside);
     } catch (err) { console.warn(`roadside signs: ${err.message}`); }
   }
-  // [11 Dec, the maps port] the moving moments and the soundscape of the other maps (profile.moments, profile.soundscape: toolbox/life/map-life.js)
+  // [11 Dec, the maps port] the moving moments of the other maps (profile.moments: toolbox/life/map-life.js)
   try { host.mapLife = await (await import('./toolbox/life/map-life.js')).graphLife(host, world); } catch (err) { console.warn(`map life: ${err.message}`); }
   // the footprints the heroes stand on (claimed) — for the clash check: a PGH way through one is a conflict
   const claimed = host.buildings.filter((b) => b.hero);

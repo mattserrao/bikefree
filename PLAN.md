@@ -3576,6 +3576,22 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.32.0 — Menu music and event sounds (branch `music-sound-test`, 19 Dec)
+
+Owner: "Need settings to turn on or off. Need main menu music … All current sound in the game should be removed, its low quality", then
+"No ambient noises on rides for right now", and, after four rounds on a listening page, "Good legs, electronic. That's the one."
+
+- [x] Removed: the synthesized world sound (the subway's trains, the soundscapes on every map and scene). The data's notes of what should be heard
+      where stay, for recordings later.
+- [x] `js/sound.js`: plays the files in `audio/`; the menu's music (its quiet opening once, then a sample-exact loop), events one at a time with the
+      music held down under them. `js/app/sound-ui.js` wires it to the app.
+- [x] Menu music: Good Legs, electronic. From the first click (browsers' rule); fades as a ride loads; silent through the ride.
+- [x] Events the owner kept: race countdown (its GO as you cross the start line), segment start, personal best, achievement, level up, finish, last lap.
+- [x] Settings › Sound: all of it on or off; menu music and event sounds each with a switch and a volume.
+- [x] The music and sounds are rendered by `tools/audio/` from CC0 instruments and its own synths.
+- [ ] Not in: fourteen more event sounds from the listening page (KOM, race win, podium, workouts…), not marked by the owner yet.
+- [ ] Ride it on the owner's devices; then merge.
+
 ## v1.31.1 — Central Park: trees and shadows (branch `centralpark-feedback-test`, 19 Dec)
 Owner: "pedestrian shadows … let's remove them"; "remove the October rain option"; "trees seem to load in a little late … and they seem a bit flat".
 - [x] No live shadows under people or crowd barriers, on any map; in Central Park the screen's contact shadows off too (a scene's `grade.contact: 0`): the blocky marks on the road were theirs.

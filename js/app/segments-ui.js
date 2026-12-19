@@ -10,6 +10,7 @@
 // [11 Dec] Efforts keep split times (js/segments.js timeAt: the live gap follows your best's own pace), and passing a
 // climb's km marker shows a message (js/markers.js; Settings › Climb marker messages).
 // (Part of the app: js/app.js imports every module in js/app/.)
+import { sound } from '../sound.js';
 import { CATEGORIES, catOf, buildFeed, levelTimes } from './ach-feed.js';   // [1.5.2]
 import { ACH_ICONS } from './ach-toast.js';
 import { settled } from './flip.js';
@@ -218,6 +219,7 @@ function onStart(def) {
   document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:segment', { detail: { phase: 'start', def, best: S.live.get(def.id)?.best || null } }));   // ([1.3.2] the PB's ghost: js/app/ghost-ui.js)
   log('app', `Segment: ${segmentLabel(def)}`, 'ok');
   say(`${kindWord(def)} ${def.name} started`);
+  sound.cue('segment');   // [1.32.0]
 }
 
 async function onFinish(ev) {
@@ -249,6 +251,7 @@ async function onFinish(ev) {
   say(`${def.name}: ${fmtSegTime(ev.elapsedS)}${r.pb ? (best ? ', new PB' : ', first time') : r.deltaBest != null ? `, ${fmtGap(r.deltaBest)} versus best` : ''}`);
   log('app', `${def.name}: ${fmtSegTime(ev.elapsedS)}${r.pb ? (best ? ' — new PB' : ' — first time') : ''}${r.deltaBest != null ? ` (${fmtGap(r.deltaBest)} vs best)` : ''}`, 'ok');
   // ([segments fix, owner: "banner only"] a PB is the banner's: no toast as well)
+  if (r.pb && best) sound.cue('best');   // [1.32.0]
   // (provisional until the ride is saved: js/data/ride-journal.js; a ride not being recorded keeps nothing)
   const rid = rideIdNow();
   if (rid != null) {

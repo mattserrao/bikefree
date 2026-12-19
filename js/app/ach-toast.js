@@ -3,6 +3,7 @@
 // several at once stack (up to three; the oldest goes first).
 // (Part of the app: js/app.js imports every module in js/app/.)
 import { escapeHtml, inUnits } from './core.js';
+import { sound } from '../sound.js';
 
 export const ACH_TOAST = { showS: 14, max: 3 };
 const I = (body) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
@@ -50,6 +51,7 @@ export function achievementToast(a = {}) {
   card.className = 'ach-toast';
   card.innerHTML = `<span class="ach-ic">${ACH_ICONS[a.icon] || ACH_ICONS.medal}</span><span><small>Achievement unlocked</small><b>${escapeHtml(inUnits(a.name))}</b>${a.description ? `<em>${escapeHtml(inUnits(a.description))}</em>` : ''}</span>`;
   h.append(card);
+  sound.cue('achievement');   // [1.32.0] (several at once: once)
   requestAnimationFrame(() => card.classList.add('on'));
   setTimeout(() => { card.classList.remove('on'); setTimeout(() => card.remove(), 400); }, ACH_TOAST.showS * 1000);
   return card;
