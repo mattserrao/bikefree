@@ -53,7 +53,7 @@ class Region:
         L = line(rid); END = (len(L) - 1) * 10; S = I.base(rid, title, region, desc, seed)
         S.update(kits=list(kits), packs=[self.pack, *self.packs], sights=list(sights), switchbacks=False, placeTrim=True, placeLodM=[90, 280], roadStub={'lengthM': 4, 'markings': 'it'}, snowLineM=snow[0], treelineM=snow[1]); S.pop('hairpinWalls', None)
         S['roadAlign'] = {'turns': {'minRadiusM': 11, 'maxShiftM': 5, 'marginM': 25}}; S['verge']['markers'] = {'units': 'km', 'climbs': []}; S['verge']['rails'] = False
-        S['places'].update(trimM=5.6, powerM=0, buildingsM=250); S['osm'].update(corridorM=1200); S['terrainBuild'].update(padM=9000)
+        S['places'].update(trimM=5.6, powerM=0, buildingsM=250); S['osm'].update(corridorM=1200); S['terrainBuild'].update(padM=9000, mapLakes=True)
         time, elev, az, tune = LIGHTS[light]
         if self.south: az = (180 - az) % 360                                           # (the sun stands in the north)
         S['timeOfDay'] = time; S['lighting'] = {'baked': time, 'sun': {'elev': (sun or (elev, az))[0], 'az': (sun or (elev, az))[1]}, 'windowM': 5000, 'tune': dict(tune)}
@@ -87,6 +87,21 @@ class Region:
     def town(self, m, title, *lines): return {'atM': m, 'kind': 'town', 'style': self.board, 'title': title, 'lines': list(lines)}
     def alt(self, m, title, a=0, *lines, side='left'): return {'atM': m, 'kind': 'col', 'style': self.board, 'title': title, 'alt': a, 'lines': list(lines), 'side': side}
     def parked(self, R, spots, lat=5.9, kinds=None): return _parked(R, kinds or self.cars, spots, lat)
+    def fill(self, S, chapters, everyM=170, seed=5):
+        """No long empty stretches, and no two alike: chapters = [(fromM, toM, [(asset, lateralM, clearM), …])]. Walks the road; where no placed model stands within
+        everyM / 2, the chapter's next thing goes in, left and right in turn. Run tools/settle.py afterwards for the exact spots. (ride_check: close, chapters)"""
+        R = random.Random(seed); big = sorted(q['atM'] for q in S['place'] if q.get('atM') is not None and q['asset'] not in self._runs(S)); side = 0
+        for a, b, kinds in chapters:
+            m, k = a, 0
+            while m < b:
+                if min((abs(x - m) for x in big), default=1e9) > everyM * .5:
+                    asset, lat, clear = kinds[k % len(kinds)]; k += 1; side ^= 1
+                    S['place'].append(put(asset, round(m + R.uniform(-12, 12)), ('left', 'right')[side], round(lat + R.uniform(0, 3), 1), clearM=clear, unlessBuilt=min(clear, 6), rot=R.choice((0, -14, 12, 24, -28)))); big.append(m)
+                m += everyM * .5
+    def _runs(self, S):
+        n = {}
+        for q in S['place']: n[q['asset']] = n.get(q['asset'], 0) + 1
+        return {a for a, k in n.items() if k > 60}
     def main(self, scenes): I.SCENES = scenes; I.main()
 
 

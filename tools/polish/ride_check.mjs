@@ -57,6 +57,8 @@ export function rideCheck(id) {
   const F = scene.buildings || scene.placesFile ? planFootprints(scene, proj, index) : null;
   for (const b of F?.buildings || []) T.push({ x: b.x, z: b.z, h: b.h ?? b.height ?? 6, w: b.r * 1.6, n: 'house', y: L.heightAt(b.x, b.z), r: b.r * .8, house: true });
   for (const b of scene.bridges || []) { const s = S.find((s) => s.m >= b.fromM); if (s) T.push({ x: s.x + s.fz * 5, z: s.z - s.fx * 5, h: 4, w: 10, n: 'bridge', y: s.y, r: 1 }); }
+  // (planted rows count as one tree every 24 m; the map's woods are not known here: a forest road reads emptier than it is)
+  for (const r of scene.treeRows || []) for (const sd of r.sides === 'left' ? [-1] : r.sides === 'right' ? [1] : [-1, 1]) for (let m = r.fromM; m < r.toM; m += Math.max(24, r.everyM || 10)) { const s = S[Math.min(S.length - 1, Math.round(m / 50))]; if (s && r.lateralM) T.push({ x: s.x + s.fx * (m - s.m) - s.fz * r.lateralM * sd, z: s.z + s.fz * (m - s.m) + s.fx * r.lateralM * sd, h: 6.5 * (r.scale || 1), w: 4, n: 'tree', y: s.y, r: 1.5 }); }
   const cell = new Map(), key = (x, z) => `${Math.floor(x / 200)},${Math.floor(z / 200)}`; for (const t of T) { const k = key(t.x, t.z); cell.get(k)?.push(t) ?? cell.set(k, [t]); }
   const about = (s) => { const o = []; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) o.push(...(cell.get(key(s.x + a * 200, s.z + b * 200)) || [])); return o; };
   const out = [], bad = (check, m, text) => out.push({ check, m: Math.round(m), text }), N = {};

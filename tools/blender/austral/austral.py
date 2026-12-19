@@ -309,9 +309,9 @@ def lobos(lod):
 ALL = [camioneta, auto, camper, alambrado, piedras, guanacos, ovejas, gaucho, animita, mirador, mesa, condor, lenas]
 RANCH, TOWN = [galpon, estancia, molino, tranquera, asado], [casa, casab, casac, farol]
 KITS = {'paine': ALL + RANCH + [banderacl, agujatorres, agujacuernos, hosteria, catamaran, porteria, muelle, refugio, tronco, flamencos, casa],
-        'chalten': ALL + RANCH + TOWN + [banderaar, agujafitz, agujatorre, portal, hostel, cerveceria, capilla, visitantes, refugio],
+        'chalten': ALL + RANCH + TOWN + [banderaar, tronco, agujafitz, agujatorre, portal, hostel, cerveceria, capilla, visitantes, refugio],
         'castillo': ALL + RANCH + TOWN + [banderacl, agujacastillo, iglesia, tronco, almacen, autobus, refugio],
-        'ushuaia': ALL + TOWN + [banderaar, crucero, velero, faro, naufragio, casona, tren, estacion, castorera, fin, pasarela, correo, muelle, lobos, asado, autobus]}
+        'ushuaia': ALL + TOWN + [banderaar, crucero, velero, faro, naufragio, casona, tren, estacion, castorera, fin, pasarela, correo, muelle, lobos, asado, autobus, tronco, refugio]}
 FAR = ('agujatorres', 'agujacuernos', 'agujafitz', 'agujatorre', 'agujacastillo')
 
 
