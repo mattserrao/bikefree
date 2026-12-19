@@ -281,9 +281,10 @@ export class CityBlocks {
   constructor(parent, plan, { heightAt = () => 0, cfg = {}, low = false, far = null, extra = null, light = null, rooms = null } = {}) {
     this.group = new THREE.Group(); this.group.name = 'City blocks'; parent.add(this.group); this.material = cityMaterial(cfg, low, rooms); this.rooms = rooms; this.sheet = signSheet(low); this.low = low;
     this.signMaterial = new THREE.MeshBasicMaterial({ map: this.sheet, color: new THREE.Color().setScalar(.35 + .65 * (cfg.dusk ?? 0)) });
-    const chunks = new Map(), C = cfg.chunkM || 280, chunk = (x, z) => { const k = `${Math.floor(x / C)},${Math.floor(z / C)}`; return chunks.get(k) || chunks.set(k, { skin: new Skin(), signs: new Signs() }).get(k); };
+    const chunks = new Map(), C = cfg.chunkM || 280, chunk = (x, z) => { const k = `${Math.floor(x / C)},${Math.floor(z / C)}`; return chunks.get(k) || chunks.set(k, { skin: new Skin(), signs: cfg.oneSigns ? (all ||= new Signs()) : new Signs() }).get(k); }; let all = null;   // (oneSigns: a city with no shop signs, only the towers' lights: one draw for all of them)
     for (const b of plan) { if (low && b.near > 150 && b.H < 40) continue; let y = Infinity; for (const [x, z] of b.pts) { const h = heightAt(x, z); if (Number.isFinite(h)) y = Math.min(y, h); } if (!Number.isFinite(y)) y = 2; b.y = y; const q = chunk(b.x, b.z); b.close = b.near < (cfg.reliefM || 60); building(q.skin, q.signs, b, y, low, light); }
     extra?.(chunk, { Skin, Signs, UV });
+    if (all?.p.length) { const m = new THREE.Mesh(all.build(), this.signMaterial); m.name = 'City signs'; this.group.add(m); all.p.length = 0; }
     for (const [k, q] of chunks) {
       if (q.skin.p.length) { const m = new THREE.Mesh(q.skin.build(), this.material); m.name = `City blocks ${k}`; m.castShadow = cfg.shadows !== false; m.receiveShadow = true; this.group.add(m); }
       if (q.signs.p.length) { const m = new THREE.Mesh(q.signs.build(), this.signMaterial); m.name = `City signs ${k}`; this.group.add(m); }

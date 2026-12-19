@@ -102,7 +102,7 @@ def centralpark():
     S['atmosphere'] = {'fogNearM': 1500, 'fogFarM': 14000, 'airDensity': .00016, 'airFalloff': .0014}
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Golden afternoon', 'clouds': 'High cloud', 'rain': 'October rain'}}
     S['groundMesh'] = {'fineCells': 32, 'easeM': [10, 24], 'riseM': [7.6, 12]}
-    S['verge'] = {'markers': {'units': 'km', 'climbs': []}, 'poles': [], 'posts': [], 'debris': [], 'reachM': 1300}; S['streetFurniture'] = False; S['placeGlow'] = .5; S['placeLodM'] = [260, 4000]; S['placeTrim'] = False
+    S['verge'] = {'markers': {'units': 'km', 'climbs': []}, 'poles': [], 'posts': [], 'debris': [], 'reachM': 1300}; S['streetFurniture'] = False; S['placeGlow'] = .5; S['placeLodM'] = [260, 1200, 1300]; S['placeTrim'] = False
     # the drive: 13 m from kerb to kerb, two bike lanes on the ridden road, the runners' lane on the inside of the loop
     # where the park's paths meet the drive: openings in the fences, and (the busier ones, clear of the arches and the crowds) a crossing
     mouths = path_mouths(); CROSS = [677, 1028, 1423, 1723, 1933, 2185, 3019, 4006, 4698, 4959, 5495, 6131, 6706, 7673, 8180, 8570, 8846, 9150]
@@ -112,7 +112,7 @@ def centralpark():
     # ---- the city: the map's outlines round the park, the named towers at their real places
     Q = lambda a, b, kind, **o: {'fromM': a, 'toM': b, 'kind': kind, **o}
     BIG = {'sk_central_park_tower': 1.08, 'sk_w111': 1.08, 'sk_park432': 1.1, 'sk_one57': 1.05, 'sk_dakota': 1.1, 'sk_san_remo': 1.15, 'sk_beresford': 1.12, 'sk_eldorado': 1.15}      # (a little taller than life, so they stand clear of the trees)
-    S['cityBlocks'] = {'dusk': .3, 'streetLight': 0, 'reliefM': 330, 'shadows': False, 'chunkM': 900, 'sky': {'top': TOP, 'horizon': HOR},
+    S['cityBlocks'] = {'dusk': .3, 'streetLight': 0, 'reliefM': 330, 'shadows': False, 'oneSigns': True, 'chunkM': 900, 'sky': {'top': TOP, 'horizon': HOR},
                        'areas': [{'kind': 'small', 'drop': True, 'pts': D['outline']}],
                        'zones': [Q(0, 420, 'prewar'), Q(420, 1250, 'midtown'), Q(1250, 4900, 'fifth'), Q(4900, 6050, 'harlem'), Q(6050, END + 1, 'prewar')],
                        'landmarks': [{'kind': 'stands'}],
@@ -125,12 +125,11 @@ def centralpark():
         'every': [z(340, END - 440, asset='parkbench', side='right', lat=8.1, everyM=21, r=1.1), z(350, END - 440, asset='parkbench', side='left', lat=9.5, everyM=26, r=1.1), z(360, END - 440, asset='parkbin', side='right', lat=8.0, everyM=128, r=.5), z(366, END - 440, asset='parkrecycle', side='right', lat=8.0, everyM=128, r=.5),
                   z(300, END - 300, asset='leafpile', side='right', lat=10.2, spread=3, everyM=66, r=1, turn=180), z(330, END - 300, asset='leafpile', side='left', lat=12, spread=3, everyM=78, r=1, turn=180)],
         'fences': [z(340, END - 430, side='left', asset='parkrail', stepM=2.4, back=3.4, gates=mouths['left'], gateM=3.1), z(340, END - 430, side='right', asset='parkhoop', stepM=2.4, back=3.6, gates=mouths['right'], gateM=3.1)],
-        'items': [it('pretzels', 400, 'right', lat=8.4), it('hotdogs', 596, 'right', lat=8.6), it('icecream', 1336, 'left', lat=10), it('carriage', 742, 'right', lat=9.2, face='along'), it('horse', 747, 'right', lat=9.2, face='along'), it('pedicab', 640, 'right', lat=8.8, face='along'),
-                  it('teamcar', 352, 'right', lat=8.6, face='along', paint='#1d5fa8'), it('teamcar', 360, 'right', lat=8.6, face='along', paint='#f4f4f0'),
+        'items': [it('pretzels', 400, 'right', lat=8.4), it('hotdogs', 596, 'right', lat=8.6), it('icecream', 1336, 'left', lat=10), it('carriage', 742, 'right', lat=9.2, face='along'), it('horse', 747, 'right', lat=9.2, face='along'), 
                   # the drive's stone arches over the paths and the transverse roads: a parapet at each side
                   *[it('parapet', m + d, sd, lat=6.35 if sd == 'right' else 7.95, rot=0) for m, n in ARCHES for sd in ('left', 'right') for d in [(i - (n - 1) / 2) * 3 for i in range(n)]]]}
     S['company'] = 5
-    S['streetPeople'] = {'seed': 101, 'look': LOOK, 'zones': [{'fromM': a, 'toM': b, 'per100': n, 'walk': w, **o} for a, b, n, w, o in ((330, END - 420, 2.2, [-2.6, -1.0], {'side': 'left', 'jog': 3}), (330, 1300, 3, [.9, 2.2], {'side': 'right'}), (1300, END - 420, 1.6, [.9, 2.2], {'side': 'right'}))]}
+    S['streetPeople'] = {'seed': 101, 'look': LOOK, 'zones': []}      # (owner, 19 Dec: nobody walks or runs along the course: people sit on the benches, the race's spectators stand)
     # ---- trees: the mapped woods and lawns between them; rows along the drive, high enough to ride under
     NY.plant(S, [{'mix': {'elm': .2, 'redoak': .2, 'pinoak': .14, 'sugar': .16, 'scarlet': .12, 'plane': .08, 'late': .06, 'tupelo': .04}}], {'plane': .5, 'elm': .3, 'ginkgo': .2}, {'redoak': .3, 'sugar': .25, 'elm': .25, 'scarlet': .2}, offPaving=True, vergeDensity=.4, forestDensity=0, windows={'everyM': 420, 'lengthM': 160, 'reachM': 300, 'downhill': False, 'keep': .1, 'atLengthM': 200})
     S['suite']['treesNote'] = 'elm, plane, oak, maple, tupelo and ginkgo at peak colour'; S['suite']['vergeCards'] = {'density': 0, 'outM': 12, 'tint': ['#7f9448', '#93a050', '#6f8a40', '#b08a3a'], 'flowers': 0}
@@ -162,6 +161,8 @@ def centralpark():
     S['raceDay'] = NY.race(FIN, END, [(0, 170, 1.3, 3, .97, 'Finish'), (170, 330, .7, 2, .9, 'Tavern on the Green'), (500, 600, .6, 2, .88, 'Merchants’ Gate'), (1330, 1400, .45, 2, .85, 'The Mall'), (2300, 2560, .4, 2, .9, 'Cat Hill'), (3570, 3650, .6, 2, .88, 'Engineers’ Gate'), (5620, 5850, .45, 2, .92, 'Harlem Hill'), (END - 420, END - 180, .7, 2, .9, 'West Drive'), (END - 180, END, 1.3, 3, .97, 'Finish straight')],
                            ['NYC ♥', 'CAT HILL', 'HARLEM HILL', 'ONE MORE LAP', 'SPRINT'], 101, start=None)
     S['raceDay'].update(fromM=0, kmToGo=[], look=LOOK, flammeRouge=False, barriers=[{'fromM': 0, 'toM': 330}, {'fromM': 490, 'toM': 610}, {'fromM': 3560, 'toM': 3660}, {'fromM': END - 430, 'toM': END}], paint=[{'fromM': a, 'toM': b, 'perKm': 20, 'words': .85} for a, b in ((170, 300), (2320, 2600), (5600, 5880))])
+    for c in S['raceDay']['crowd']: c['lat'] = [7.95, 6.35]      # (behind the kerbs, not in the runners' lane; at the barriers as ever)
+    S['raceDay']['crowd'].append({'fromM': 330, 'toM': END - 420, 'perM': .045, 'rows': 1, 'flags': .03, 'orange': .05, 'cheer': .6, 'lat': [8.1, 6.5], 'name': 'Along the drive'})      # (here and there someone stands and cheers)
     i = NY.info; S['boards'] = [i(100, 'Park Circuit', '3 laps · 9.8 km'), i(470, 'Columbus Circle'), i(1330, 'The Mall'), i(2290, 'Cat Hill'), i(3560, 'Engineers’ Gate'), i(5560, 'Harlem Hill'), i(9180, 'Strawberry Fields')]
     # ---- the sights, each on its own ground
     P = S['place']; pin = lambda asset, label, bearing=0, **o: P.append(pinned(asset, *at[label], bearing, clearM=o.pop('clearM', 14), **o))

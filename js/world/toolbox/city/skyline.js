@@ -19,10 +19,11 @@ export async function loadSkyline(cfg, { toLocal, heightAt, low = false, lit = 0
     mat.onBeforeCompile = (s) => { s.uniforms.uSkLit = { value: lit }; s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nuniform float uSkLit;').replace(anchor('#include <map_fragment>'), '#include <map_fragment>\nfloat skWin = diffuseColor.a; diffuseColor.a = 1.;').replace(anchor('#include <emissivemap_fragment>'), '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uSkLit * skWin * vec3(1., .8, .5) * diffuseColor.rgb;'); };
     mat.customProgramCacheKey = () => 'bf-skyline-1';
   }
-  for (const q of items) {
-    const lod = new THREE.LOD(), [a, h] = q.scale || [1, 1]; lod.name = `Skyline ${q.name || q.asset}`; lod.position.set(q.x, heightAt(q.x, q.z) - .4, q.z); lod.scale.set(a, h, a);
-    for (const [k, d] of low ? [['-lod1', 0], ['-lod2', 2600]] : [['', 0], ['-lod1', 3200], ['-lod2', 6000]]) { const m = new THREE.Mesh(kits.get(q.asset + k) || kits.get(q.asset), mat); m.castShadow = m.receiveShadow = false; m.userData.bake = false; lod.addLevel(m, d); }
-    group.add(lod);
+  // [central park, 19 Dec 2026] all the towers in one mesh, one draw (it was an LOD object each: up to sixteen; they have 50–230 triangles)
+  const parts = items.map((q) => { const g0 = kits.get(q.asset + (low ? '-lod1' : '')) || kits.get(q.asset), g = g0.index ? g0.toNonIndexed() : g0.clone(), [a, h] = q.scale || [1, 1]; g.applyMatrix4(new THREE.Matrix4().makeScale(a, h, a).setPosition(q.x, heightAt(q.x, q.z) - .4, q.z)); return g; });
+  if (parts.length) {
+    const G = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color', 'uv']) { if (!parts.every((g) => g.attributes[k])) continue; const n = parts[0].attributes[k].itemSize, N = parts.reduce((t, g) => t + g.attributes[k].count, 0), A = new Float32Array(N * n); let o = 0; for (const g of parts) { const at = g.attributes[k]; for (let i = 0; i < at.count; i++) for (let j = 0; j < n; j++) A[o++] = at.getComponent(i, j); } G.setAttribute(k, new THREE.BufferAttribute(A, n)); }
+    G.computeBoundingSphere(); const m = new THREE.Mesh(G, mat); m.name = 'Skyline towers'; m.castShadow = m.receiveShadow = false; m.userData.bake = false; group.add(m); for (const g of parts) g.dispose();
   }
-  return { group, count: items.length, add: (p) => p.add(group), covers: (x, z) => items.some((q) => q.pts.length > 2 ? inside(x, z, q.pts) : Math.hypot(q.x - x, q.z - z) < 14), dispose() { group.parent?.remove(group); kits.dispose(); mat.dispose(); tex?.dispose(); } };
+  return { group, count: items.length, add: (p) => p.add(group), covers: (x, z) => items.some((q) => q.pts.length > 2 ? inside(x, z, q.pts) : Math.hypot(q.x - x, q.z - z) < 14), dispose() { group.parent?.remove(group); group.children[0]?.geometry.dispose(); kits.dispose(); mat.dispose(); tex?.dispose(); } };
 }

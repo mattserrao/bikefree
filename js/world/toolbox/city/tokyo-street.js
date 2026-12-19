@@ -49,11 +49,11 @@ export function streetKitMaterial(tex, sky = {}) {
 }
 
 export class StreetKit {
-  constructor(parent, K, list, { low = false, sky = {} } = {}) {
-    this.group = new THREE.Group(); this.group.name = 'Street kit'; parent.add(this.group); this.low = low; this.t = 0;
+  constructor(parent, K, list, { low = false, sky = {}, name = 'Street kit' } = {}) {
+    this.group = new THREE.Group(); this.group.name = name; parent.add(this.group); this.low = low; this.t = 0;
     const items = this.items = list.filter((q) => K.get(q.asset)), names = [...new Set(items.map((q) => q.asset))]; this.material = streetKitMaterial(K.tex, sky); if (!items.length) return;
     let V = 0, I = 0; for (const n of names) for (const g of K.get(n).geos) { V += g.attributes.position.count; I += g.index.count; }
-    const B = this.mesh = new THREE.BatchedMesh(items.length, V, I, this.material); B.name = 'Street kit'; B.userData.bake = false; B.castShadow = false; B.receiveShadow = true; B.sortObjects = false; B.frustumCulled = false; this.group.add(B);
+    const B = this.mesh = new THREE.BatchedMesh(items.length, V, I, this.material); B.name = name; B.userData.bake = false; B.castShadow = false; B.receiveShadow = true; B.sortObjects = false; B.frustumCulled = false; this.group.add(B);
     const id = new Map(); for (const n of names) id.set(n, K.get(n).geos.map((g) => B.addGeometry(g)));
     const M = this._m = new THREE.Matrix4(), Q = this._q = new THREE.Quaternion(), E = this._e = new THREE.Euler(), S = new THREE.Vector3(), P = new THREE.Vector3(), white = new THREE.Color(1, 1, 1), c = new THREE.Color();
     for (const q of items) { const a = K.get(q.asset), g = a.geos[0], bb = g.boundingBox; q.ids = id.get(q.asset); q.reach = a.reach * (low ? .7 : 1); q.nearM = Math.max(16, a.reach * .16) * (low ? .5 : 1); q.lod = 1; q.i = B.addInstance(q.ids[1]); B.setMatrixAt(q.i, M.compose(P.set(q.x, q.y, q.z), Q.setFromEuler(E.set(0, (q.rot || 0) * Math.PI / 180, 0)), S.setScalar(q.scale || 1))); B.setColorAt(q.i, q.paint ? c.set(q.paint) : white); B.setVisibleAt(q.i, false); q.on = false;
@@ -64,11 +64,16 @@ export class StreetKit {
     this.feet = new THREE.InstancedMesh(g, this.footMat, Math.max(1, cap)); this.feet.name = 'Street kit, the dark under it'; this.feet.count = 0; this.feet.frustumCulled = false; this.feet.userData.bake = false; this.feet.renderOrder = 5; this.group.add(this.feet);
     this.count = items.length;
   }
-  move(q, x, y, z, rot) { q.x = x; q.y = y; q.z = z; q.rot = rot; this.mesh.setMatrixAt(q.i, this._m.compose(_P.set(x, y, z), this._q.setFromEuler(this._e.set(0, rot * Math.PI / 180, 0)), _S.setScalar(q.scale || 1))); }
+  /** [central park, 19 Dec 2026] The things by 64 m cells of ground, so a tick looks only at those near by (a park's drive has 21,000: fences, plants, rocks); what moves is kept apart. */
+  _sort() { this.cells = new Map(); this.loose = []; this.far = 0; for (const q of this.items) { this.far = Math.max(this.far, q.reach); if (q.moves || q.loose) { this.loose.push(q); continue; } const i = Math.floor(q.x / 64), j = Math.floor(q.z / 64), k = `${i},${j}`; let c = this.cells.get(k); if (!c) this.cells.set(k, c = { x: i * 64 + 32, z: j * 64 + 32, list: [], on: false, far: 0 }); c.list.push(q); c.far = Math.max(c.far, q.reach); } }
+  move(q, x, y, z, rot) { if (!q.moves && !q.loose) { q.loose = true; this.cells = null; } q.x = x; q.y = y; q.z = z; q.rot = rot; this.mesh.setMatrixAt(q.i, this._m.compose(_P.set(x, y, z), this._q.setFromEuler(this._e.set(0, rot * Math.PI / 180, 0)), _S.setScalar(q.scale || 1))); }
   tick(dt, camera, force = false) {
     if (!this.mesh || !force && this.t++ % 8) return; const c = camera.position || camera, near = this._near ||= []; near.length = 0;
-    for (const q of this.items) { const d = Math.hypot(q.x - c.x, q.z - c.z), on = d < q.reach && !q.hidden, k = d < q.nearM * (q.lod ? 1 : 1.15) ? 0 : 1; if (on !== q.on) { q.on = on; this.mesh.setVisibleAt(q.i, on); } if (on && k !== q.lod) { q.lod = k; this.mesh.setGeometryIdAt(q.i, q.ids[k]); } if (on && q.foot && d < (this.low ? 45 : 90)) near.push([d, q]); }
-    near.sort((a, b) => a[0] - b[0]); const n = Math.min(this.cap, near.length); for (let i = 0; i < n; i++) { const q = near[i][1], s = q.scale || 1; this.feet.setMatrixAt(i, this._m.compose(_P.set(q.x, q.y + .035, q.z), this._q.setFromEuler(this._e.set(0, (q.rot || 0) * Math.PI / 180, 0)), _S.set((q.fw + .7) * s, 1, (q.fd + .7) * s))); } this.feet.count = n; this.feet.instanceMatrix.needsUpdate = true;
+    if (!this.cells) this._sort();
+    const look = (q) => { const d = Math.hypot(q.x - c.x, q.z - c.z), on = d < q.reach && !q.hidden, k = d < q.nearM * (q.lod ? 1 : 1.15) ? 0 : 1; if (on !== q.on) { q.on = on; this.mesh.setVisibleAt(q.i, on); } if (on && k !== q.lod) { q.lod = k; this.mesh.setGeometryIdAt(q.i, q.ids[k]); } if (on && q.foot && d < (this.low ? 45 : 90)) near.push([d, q]); };
+    for (const q of this.loose) look(q);
+    for (const k of this.cells.values()) { const close = Math.hypot(k.x - c.x, k.z - c.z) < k.far + 46; if (close) { for (const q of k.list) look(q); k.on = true; } else if (k.on) { k.on = false; for (const q of k.list) if (q.on) { q.on = false; this.mesh.setVisibleAt(q.i, false); } } }
+    near.sort((a, b) => a[0] - b[0]); const n = Math.min(this.cap, near.length); for (let i = 0; i < n; i++) { const q = near[i][1], s = q.scale || 1; this.feet.setMatrixAt(i, this._m.compose(_P.set(q.x, q.y + .035, q.z), this._q.setFromEuler(this._e.set(0, (q.rot || 0) * Math.PI / 180, 0)), _S.set((q.fw + .7) * s, 1, (q.fd + .7) * s))); } this.feet.count = n; this.feet.visible = n > 0; if (n) this.feet.instanceMatrix.needsUpdate = true;
   }
   dispose() { this.mesh?.dispose(); this.feet?.geometry.dispose(); this.footMat?.dispose(); this.material.dispose(); this.group.removeFromParent(); }
 }

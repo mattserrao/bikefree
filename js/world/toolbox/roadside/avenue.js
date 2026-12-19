@@ -153,7 +153,7 @@ export class Avenue {
   }
 
   /** The surface's height at s, lat (m right of the centre), or null where the avenue has none. */
-  topAt(s, lat) { const p = this.profile(s), h = lat < 0 ? p.left : p.right, w = lat < 0 ? p.walkL : p.walkR, l = Math.abs(lat), by = lat < 0 ? p.beyondL : p.beyondR, f = this.fr[Math.max(0, Math.min(this.fr.length - 1, Math.round(s / this.step)))]; if (l < h) return f.y + .08; return l < h + w + (by !== 'none' ? 18 : 0) && w ? f.y + .1 + KERB + .02 : null; }
+  topAt(s, lat) { const p = this.profile(s), h = lat < 0 ? p.left : p.right, w = lat < 0 ? p.walkL : p.walkR, l = Math.abs(lat), by = lat < 0 ? p.beyondL : p.beyondR, f = this.fr[Math.max(0, Math.min(this.fr.length - 1, Math.round(s / this.step)))]; if (l < h) return f.y + .08; if (by === 'bank' && w && l > h + w) return this.bankAt(f.x - f.fz * lat, f.z + f.fx * lat); return l < h + w + (by !== 'none' ? 18 : 0) && w ? f.y + .1 + KERB + .02 : null; }
   /** [central park] the height of the kerb's grass bank at (x, z) ("bank"), the kerb's inside it; null past it. `lat`: how far from the kerb. */
   bankAt(x, z, w = 4.6) { const r = this.road(x, z); if (!r || r.d > 45) return null; const p = this.profile(r.s), h = r.lat < 0 ? p.left + p.walkL : p.right + p.walkR, l = Math.abs(r.lat) - h; if (l > w) return null; const top = r.y + .1 + KERB + .03; if (l <= 0) return top; const u = l / w, e = u * u * (3 - 2 * u); return top * (1 - e) + (Math.max(r.y - 1.6, Math.min(r.y + 1.6, this.heightAt(x, z))) + .05) * e; }
   /** Is (x, z) on the avenue? → its height, or null (for what stands on the ground there) */

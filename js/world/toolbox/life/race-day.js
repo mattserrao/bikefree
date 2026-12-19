@@ -311,13 +311,13 @@ export class RaceDay {
       if (!c || (c.perM ?? 0) < .25 || tunnelAt(s)) continue;
       const a = F(s), b = F(s + 6), key = Math.floor(s / CARD_MERGE_M), fenced = barrierAt(s);
       for (const side of SIDES[c.sides] || SIDES.both) {
-        const lat = ROAD_HALF + (fenced ? 1.3 : 1.0) + .3;
+        const out = !fenced && c.lat ? c.lat[side < 0 ? 0 : 1] - ROAD_HALF - 1.45 : 0, lat = ROAD_HALF + (fenced ? 1.3 : 1.0) + .3 + out;   // ([central park] lat: [left, right], m from the centre: behind the kerb of a road wider than the game's)
         const A = { x: a.x - a.fz * side * lat, z: a.z + a.fx * side * lat }, B = { x: b.x - b.fz * side * lat, z: b.z + b.fx * side * lat };
         const ya = landscape.heightAt(A.x, A.z), yb = landscape.heightAt(B.x, B.z);
         if (Math.abs(ya - a.y) > 2.5 || Math.abs(yb - b.y) > 2.5 || !free(A.x, A.z, ya)) continue;
         (cards.get(key) || cards.set(key, []).get(key)).push({ A, B, ya, yb, s, seed: rand(), orange: c.orange ?? 0 });
         // a soft dark band on the ground under the rows: inner edge, middle, outer edge (the middle darkest)
-        const l0 = ROAD_HALF + (fenced ? 1.4 : .7), l2 = l0 + (c.rows ?? 1) * .75 + .9, dark = Math.min(.42, .16 + (c.perM ?? .3) * .22);
+        const l0 = ROAD_HALF + (fenced ? 1.4 : .7) + out, l2 = l0 + (c.rows ?? 1) * .75 + .9, dark = Math.min(.42, .16 + (c.perM ?? .3) * .22);
         const row = [l0, (l0 + l2) / 2, l2].map((l, k) => [a, b].map((f) => { const x = f.x - f.fz * side * l, z = f.z + f.fx * side * l; return { x, y: landscape.heightAt(x, z) + .04, z, k: k === 1 ? dark : 0 }; }));
         (strips.get(key) || strips.set(key, []).get(key)).push(row);
       }
@@ -593,7 +593,7 @@ export class RaceDay {
         if (rand() > per) continue;   // people per metre per side
         for (let r = 0; r < rows; r++) {
           if (r && rand() > .75) continue;
-          const fenced = barrierAt(s), lat = ROAD_HALF + (fenced ? 1.6 : 1.45) + r * .75 + rand() * .35;
+          const fenced = barrierAt(s), lat = (!fenced && c.lat ? c.lat[side < 0 ? 0 : 1] : ROAD_HALF + (fenced ? 1.6 : 1.45)) + r * .75 + rand() * .35;
           const j = (rand() - .5) * .5, x = p.x - p.fz * side * lat + p.fx * j, z = p.z + p.fx * side * lat + p.fz * j;   // jitter along the road, never toward it
           // ([ascenso polish, 12 Dec] on a raised sidewalk, stand on its top, not the ground under it: andenes.js)
           const y = this.sidewalk?.topAt?.(s, side * lat) ?? L.padTopAt?.(x, z) ?? L.heightAt(x, z);

@@ -3583,7 +3583,8 @@ Owner: "completely remade … a single route instead of a grid", at Tokyo's qual
 - [x] The city from its own outlines (Tokyo's building system, New York styles: prewar, Fifth Avenue, brownstone, Midtown), 16 named towers at their real places.
 - [x] Race day: grandstands, flags and tents at the line, crowds at the park's corners. Segments, achievements, two jerseys. What riders earned on the old map stays.
 - [x] Second pass, the whole lap (owner: "expand on the still weak portions … make this a high quality map"): the mapped rock outcrops, 8,400 shrubs, flowers and reeds, fallen leaves under every tree, the park's stone wall with the avenue round it (taxis, parked cars, awnings), New York apartment fronts, parapets at the real arches, crossings, path mouths through the fences, the Reservoir, Meer and Lake seen from the drive, rowboats, a new Swedish Cottage and Boathouse, calmer reds, smooth lane lines.
-- [ ] The owner's review.
+- [x] Owner: "remove parked cars from the course", "stationary spectators only": the team cars and the pedicab gone; nobody walks or runs; people stand behind the kerbs or sit on the benches.
+- [x] Lighter to draw: what moves (taxis, the race motorbike) has a batch of its own; the street's things sorted by ground cells; the skyline one mesh; the park's far ground pieces and far landmarks not drawn; empty levels of placed models skipped on every map.
 
 ## v1.30.0 — The menu's cards turn over; no refresh at start (branch `menu-flip-test`, 19 Dec)
 Owner: "there is a refresh bug on the main page shortly after it loads it refreshes once"; "last ride has a card flip-up animation. I'd like all main menu card clicks to carry this same design language"; "I'd like the last ride to show the route map on the right side"; "rider kit: clicking on items: how to display how to unlock them or show how you included them".
