@@ -1,6 +1,6 @@
 # bikefree audio sources (music-sound-test, 19 Dec 2026)
 
-These scripts make the sound files offline; run them from one work folder outside the repo. The app plays the results in `audio/` (`js/sound.js`): `menu.mp3` is `music5.py`'s `legs_synth` (Good Legs, electronic; loop points from `out/m4.json` in `MENU`), and the events are `cues.py`'s countdown, segment, best, achievement, level, finish and lap. Check them in the app with `node tools/sound_app_check.mjs`.
+These scripts make the sound files offline; run them from one work folder outside the repo. The app plays the results in `audio/` (`js/sound.js`): `menu.mp3` is `music5.py`'s `legs_synth` (Good Legs, electronic; loop points from `out/m4.json` in `MENU`), and the events are the `cue_*` files of `cues.py` and `cues2.py` (`ach_small`, `ach_big`, `lastkm`, `seg_done` and `tour_win` are `achievement`, `achievement-big`, `last-km`, `segment-done` and `tour` in the app). Check them in the app with `node tools/sound_app_check.mjs`.
 
 - `synth.py`, `music.py`, `cues.py`: menu music and ride cues, rendered from recorded instruments. Needs `src/vcsl` (github.com/sgossner/VCSL) and `src/vsco` (github.com/sgossner/VSCO-2-CE), both CC0. `python3 music.py [first_light open_road grand_depart]`, then `python3 cues.py`.
 - `music2.py`, `cues2.py`: round two (First Light reworked three ways, Coast Road, High Pass, 14 more event sounds). Run the same way.

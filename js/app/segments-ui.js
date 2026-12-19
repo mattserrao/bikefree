@@ -236,6 +236,7 @@ async function onFinish(ev) {
     const line = `✓ ${escapeHtml(def.name)} <b>${fmtSegTime(ev.elapsedS)}</b> <small>workout · not a PB</small>`;
     S.result = { segId: def.id, html: `<div class="kom-head"><span class="kom-kind ${def.kind}">${def.kind === 'climb' ? 'KOM' : 'Sprint'}</span>${escapeHtml(def.name)}</div><div class="kom-line"><b>${fmtSegTime(ev.elapsedS)}</b><small>workout · not a PB or leaderboard time</small></div>`, line, until: performance.now() + RESULT_S * 1000, pb: false };
     log('app', `${def.name}: ${fmtSegTime(ev.elapsedS)} (in a workout: not saved as a PB or leaderboard time)`, 'ok');
+    sound.cue('segment-done');   // [1.32.0]
     if (S.ach) unlocked(S.ach.onSegment(def.id, Date.now(), ev.elapsedS));
     return;
   }
@@ -269,13 +270,15 @@ async function onFinish(ev) {
   }
   if (!heard) effortSound(r, best, Promise.resolve(false));
 }
-/** [1.32.0] The top time on the segment: its fanfare; else a PB's. The leaderboard may be online: the PB's after 1 s without it. */
+/** [1.32.0] The top time on the segment: its fanfare; else a PB's; else (or the first time over it) that it's done. The
+ *  leaderboard may be online: after 1 s without it, as if it had no answer. */
 function effortSound(r, best, top) {
-  if (!r.pb) return;
+  const plain = () => sound.cue(r.pb && best ? 'best' : 'segment-done');
+  if (!r.pb) { plain(); return; }
   let done = false;
-  const pb = () => { if (!done && best) { done = true; sound.cue('best'); } };
-  const wait = setTimeout(pb, 1000);
-  top.then((t) => { clearTimeout(wait); if (t) { done = true; sound.cue('kom'); } else pb(); });
+  const go = () => { if (!done) { done = true; plain(); } };
+  const wait = setTimeout(go, 1000);
+  top.then((t) => { clearTimeout(wait); if (t) { done = true; sound.cue('kom'); } else go(); });
 }
 
 function unlocked(list) {

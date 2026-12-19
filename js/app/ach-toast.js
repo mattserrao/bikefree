@@ -4,8 +4,9 @@
 // (Part of the app: js/app.js imports every module in js/app/.)
 import { escapeHtml, inUnits } from './core.js';
 import { sound } from '../sound.js';
+import { achievementXp } from '../xp.js';
 
-export const ACH_TOAST = { showS: 14, max: 3 };
+export const ACH_TOAST = { showS: 14, max: 3, bigXp: 500 };   // ([1.32.0] from this much XP: the big sound)
 const I = (body) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 /** Icons by the achievements' "icon" names (routes/cities/*-achievements.json, routes/general-achievements.json). */
 export const ACH_ICONS = {
@@ -43,7 +44,7 @@ function host() {
   return box;
 }
 
-/** Show an achievement unlocked: { name, description, icon }. */
+/** Show an achievement unlocked: { name, description, icon, and its xp or criteria (how big it is) }. */
 export function achievementToast(a = {}) {
   const h = host();
   while (h.childElementCount >= ACH_TOAST.max) h.firstElementChild.remove();
@@ -51,7 +52,7 @@ export function achievementToast(a = {}) {
   card.className = 'ach-toast';
   card.innerHTML = `<span class="ach-ic">${ACH_ICONS[a.icon] || ACH_ICONS.medal}</span><span><small>Achievement unlocked</small><b>${escapeHtml(inUnits(a.name))}</b>${a.description ? `<em>${escapeHtml(inUnits(a.description))}</em>` : ''}</span>`;
   h.append(card);
-  sound.cue('achievement');   // [1.32.0] (several at once: once)
+  sound.cue(achievementXp(a) >= ACH_TOAST.bigXp ? 'achievement-big' : 'achievement');   // [1.32.0] (several at once: once)
   requestAnimationFrame(() => card.classList.add('on'));
   setTimeout(() => { card.classList.remove('on'); setTimeout(() => card.remove(), 400); }, ACH_TOAST.showS * 1000);
   return card;

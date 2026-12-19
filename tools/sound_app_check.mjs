@@ -63,6 +63,12 @@ const r = await page.evaluate(async () => {
   for (let i = 0; i < 1200 && race.phase === 'neutral'; i++) await sleep(50);
   on = performance.now(); await sleep(3500);
   const c = window.__played.find((x) => Math.abs(x.s - 6.43) < .1);
+  // a rival's attack (twice: heard once), then the last kilometer (of a race made long enough for one)
+  const heard = (d) => window.__played.filter((x) => Math.abs(x.s - d) < .04).length, line = race.startLineM, end = race.finishM;
+  window.__played.length = 0; race._event('attack', 'A rival attacks'); await sleep(4500); race._event('attack', 'Another'); await sleep(3000);
+  const attacks = heard(3.17);
+  race.startLineM = line - 1000; race.finishM = session.routeRidden + 990; await sleep(4000); const lastKm = heard(4.95);
+  race.startLineM = line; race.finishM = end;
   for (const b of race.bots) { b.s = Math.min(b.s, session.routeRidden - 60); }
   race.finishM = session.routeRidden + 20;
   for (let i = 0; i < 400 && race.user.finishT == null; i++) await sleep(50);
@@ -71,10 +77,12 @@ const r = await page.evaluate(async () => {
   for (let i = 0; i < 240 && !has(18.65); i++) await sleep(250);
   const podium = has(18.65), scene = !document.getElementById('ceremony')?.hidden; document.getElementById('cerSkip')?.click(); await sleep(3000);
   const quiet = window.__level();
-  return { place, win: has(5.69), podium, scene, quiet, phase: race.phase, line: race.startLineM, goOff: c ? +(((c.at + (3 - c.from) * 1000) - on) / 1000).toFixed(2) : null, from: c?.from, finish: window.__played.some((x) => Math.abs(x.s - 5.71) < .012), played: window.__played.map((x) => [x.s, x.from]) };
+  return { attacks, lastKm, place, win: has(5.69), podium, scene, quiet, phase: race.phase, line: race.startLineM, goOff: c ? +(((c.at + (3 - c.from) * 1000) - on) / 1000).toFixed(2) : null, from: c?.from, finish: window.__played.some((x) => Math.abs(x.s - 5.71) < .012), played: window.__played.map((x) => [x.s, x.from]) };
 });
 console.log(JSON.stringify(r));
 ok(r.goOff != null && Math.abs(r.goOff) < .6, `the countdown's GO ${r.goOff} s from the start line`);
+ok(r.attacks === 1, `an attack is heard, and the next one soon after isn't (${r.attacks})`);
+ok(r.lastKm === 1, `the last kilometer is heard once (${r.lastKm})`);
 ok(r.place === 1 && r.win && !r.finish, 'a win is heard, in place of the finish');
 ok(r.podium && r.scene, 'the podium has its music');
 ok(r.quiet < -60, `and it stops with a skip (${r.quiet} dB)`);

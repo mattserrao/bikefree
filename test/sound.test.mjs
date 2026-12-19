@@ -2,7 +2,7 @@
 // settings turn each part off. A stand-in AudioContext: what was started, when.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { Sound, CUES, MENU, SCENES } from '../js/sound.js';
 import { sanitizeSettings, DEFAULT_SETTINGS } from '../js/settings.js';
 
@@ -52,11 +52,18 @@ test('sound: moments together play one at a time, the biggest first; repeats onc
 });
 
 test('sound: a win takes the finish\'s place, the KOM the PB\'s, whichever comes first', async () => {
-  for (const order of [['finish', 'win'], ['win', 'finish'], ['best', 'kom'], ['kom', 'best']]) {
+  for (const order of [['finish', 'win'], ['win', 'finish'], ['best', 'kom'], ['kom', 'best'], ['win', 'tour'], ['achievement', 'achievement-big']]) {
     started.length = 0; const S = new Sound(); S.unlock();
     for (const id of order) S.cue(id);
-    await wait(220); assert.equal(started.length, 1, order.join()); assert.ok(['win.mp3', 'kom.mp3'].includes(started[0].file)); assert.equal(S.queue.length, 0);
+    await wait(220); assert.equal(started.length, 1, order.join()); assert.ok(['win.mp3', 'kom.mp3', 'tour.mp3', 'achievement-big.mp3'].includes(started[0].file)); assert.equal(S.queue.length, 0);
   }
+});
+
+test('sound: every cue the app asks for is one there is', () => {
+  const asked = new Set();
+  for (const f of readdirSync(R('js/app'))) for (const m of readFileSync(R(`js/app/${f}`), 'utf8').matchAll(/sound\.cue\(([^;]*?)\);/g)) for (const q of m[1].replace(/\{.*$/, '').matchAll(/'([a-z-]+)'/g)) asked.add(q[1]);
+  for (const a of asked) assert.ok(CUES[a], a);
+  assert.deepEqual([...Object.keys(CUES)].filter((c) => !asked.has(c)), [], 'and none is unused');
 });
 
 test('sound: the podium\'s music runs with its scene and stops when it is skipped', async () => {

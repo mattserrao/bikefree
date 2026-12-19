@@ -150,6 +150,7 @@ export const raceState = () => (R ? { ctx: !!R.ctx, scored: !!R.scored, resultsS
 export const RESULTS_AFTER_S = 7;
 
 /** [1.32.0] The countdown, timed so its GO lands as you roll over the start line; the bell as you start a race's last lap. */
+const ATTACK_GAP_S = 45, LAST_KM = 1000;
 function raceSounds() {
   const s = session.routeRidden, v = session.speedMps;
   if (!R.counted) {
@@ -162,6 +163,8 @@ function raceSounds() {
     }
     R.vWas = v;
   }
+  // the last kilometer (of a race longer than that by half)
+  if (!R.lastKm && race.phase === 'race' && race.user.finishT == null && race.finishM - race.startLineM > LAST_KM * 1.5 && s >= race.finishM - LAST_KM) { R.lastKm = true; sound.cue('last-km'); }
   const laps = raceStartNow()?.laps || R.route.raceLaps || 1, lap = session.routeFinishM == null && laps > 1 ? race.finishM / laps : 0;
   if (lap && !R.bell && race.phase === 'race' && race.user.finishT == null && s >= race.finishM - lap) { R.bell = true; if (!session.route.velodrome) sound.cue('lap'); }
 }
@@ -179,6 +182,8 @@ session.addEventListener('tick', (e) => {
   for (const ev of race.takeEvents()) {
     log('app', `Race: ${ev.text}`, ev.kind === 'finish' || ev.kind === 'win' ? 'ok' : 'info');
     if (ev.kind !== 'start' && ev.kind !== 'finish') toast(ev.text);
+    // [1.32.0] a rival attacks or goes clear: heard at most every ATTACK_GAP_S, and not once you've finished
+    if ((ev.kind === 'attack' || ev.kind === 'break') && race.user.finishT == null && race.t - (R.attackAt ?? -1e9) > ATTACK_GAP_S) { R.attackAt = race.t; sound.cue('attack'); }
   }
   if (!R.finishedNoted && race.user.finishT != null) {
     R.finishedNoted = true;

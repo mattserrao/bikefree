@@ -17,13 +17,20 @@ export const MENU = { file: 'menu.mp3', start: 19.21832199546485, end: 85.425215
 export const CUES = {
   countdown:   { rank: 9, holdS: 4.2 },   // three ticks a second apart, then GO at COUNTDOWN_S
   finish:      { rank: 8, holdS: 3 },
+  tour:        { rank: 9, holdS: 6.5, over: ['win', 'finish', 'jersey'] },
   win:         { rank: 8, holdS: 3.6, over: ['finish'] },   // (over: it takes the place of these, the same moment's smaller sound)
   level:       { rank: 7, holdS: 2.4 },
+  jersey:      { rank: 7, holdS: 2.8 },
   kom:         { rank: 6, holdS: 2.4, over: ['best'] },
   best:        { rank: 6, holdS: 1.8 },
-  achievement: { rank: 5, holdS: 1.6 },
+  'last-km':   { rank: 6, holdS: 3 },
+  attack:      { rank: 6, holdS: 2.4 },
+  'achievement-big': { rank: 5, holdS: 2.8, over: ['achievement'] },
+  kit:         { rank: 5, holdS: 1.8 },
+  achievement: { rank: 5, holdS: 1.4 },
   lap:         { rank: 4, holdS: 1.6 },
   segment:     { rank: 3, holdS: 1.3 },
+  'segment-done': { rank: 3, holdS: 1.3 },
 };
 export const COUNTDOWN_S = 3;
 /** Longer pieces under a scene, stopped with it: the podium's (js/app/ceremony.js). */
