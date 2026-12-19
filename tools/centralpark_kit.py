@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); P = lambda *
 PARK = {
     'edges': {'parklamp': ('nyc_lamp', 'globe'), 'parkrail': ('nyc_fence_rail', ''), 'parkhoop': ('nyc_fence_hoop', '')},
     'alive': {'parkbench': ('nyc_bench', ''), 'parkbin': ('nyc_bin', ''), 'parkrecycle': ('nyc_bin_rec', ''), 'parksign': ('nyc_sign', ''), 'citibike': ('nyc_dock', ''), 'pretzels': ('nyc_cart_pretzel', ''), 'hotdogs': ('nyc_cart_hotdog', ''),
-              'icecream': ('nyc_cart_icecream', ''), 'carriage': ('nyc_carriage', ''), 'horse': ('nyc_horse', ''), 'horse2': ('nyc_horse_b', ''), 'pedicab': ('nyc_pedicab', ''), 'parkscart': ('nyc_parkscart', ''), 'leafpile': ('nyc_leafpile', ''),
+              'icecream': ('nyc_cart_icecream', ''), 'carriage': ('nyc_carriage', ''), 'horse': ('nyc_horse', ''), 'horse2': ('nyc_horse_b', ''), 'pedicab': ('nyc_pedicab', ''), 'parkscart': ('nyc_parkscart', ''), 'leafpile': ('nyc_leafpile', 'small'),
               'erratic1': ('nyc_erratic_a', ''), 'erratic2': ('nyc_erratic_b', ''), 'erratic3': ('nyc_erratic_c', '')},
     'stone': {'schist1': ('nyc_rock_a', ''), 'schist2': ('nyc_rock_b', ''), 'schist3': ('nyc_rock_c', ''), 'schist4': ('nyc_rock_d', ''), 'schist5': ('nyc_rock_e', ''), 'parapet': ('nyc_parapet', '')},
     'frontrow': {'watertank': ('nyc_fr_tank', '')},
@@ -22,6 +22,7 @@ b64 = lambda a: base64.b64encode(a.tobytes()).decode()
 def lod(a, scale, what):
     p = np.frombuffer(base64.b64decode(a['position']), np.int16).reshape(-1, 3) / scale; m = np.frombuffer(base64.b64decode(a['normal']), np.int8).reshape(-1, 3); c = np.frombuffer(base64.b64decode(a['color']), np.uint8).reshape(-1, 3)
     if a.get('index'): i = np.frombuffer(base64.b64decode(a['index']), np.uint16); p, m, c = p[i], m[i], c[i]
+    p = p * (-1, 1, -1) * (.62 if what == 'small' else 1); m = (m.astype(np.int16) * (-1, 1, -1)).astype(np.int8)      # (these kits face +z, a street kit's things −z)
     n = len(p); s = min(400, int(32000 / max(.1, np.abs(p).max()))); k = np.zeros((n, 4), np.uint8)
     if what == 'globe': k[(c.min(1) > 150), 0] = 150
     V = np.concatenate([np.round(p * s).astype(np.int16), np.zeros((n, 1), np.int16), m.astype(np.int16), c.astype(np.int16), k.astype(np.int16)], 1); U, idx = np.unique(V, axis=0, return_inverse=True); idx = idx.reshape(-1); assert len(U) < 65536

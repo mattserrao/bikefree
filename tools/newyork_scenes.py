@@ -22,10 +22,10 @@ US, NYC = ['us'], ['v', '#1d3f66', '#f4f5f0', '#e8762d']
 TREES = {'elm0': 'pelm', 'elm1': 'pelm', 'plane0': 'pplane', 'plane1': 'pplane', 'pinoak0': 'ppinoak', 'pinoak1': 'ppinoak', 'redoak0': 'predoak', 'redoak1': 'predoak', 'sugar0': 'psugar', 'sugar1': 'psugar', 'scarlet0': 'pscarlet', 'scarlet1': 'pscarlet', 'tupelo0': 'ptupelo', 'ginkgo0': 'pginkgo', 'late0': 'plate', 'late1': 'plate'}
 CROWNS = {'elm': [7.6, 8], 'plane': [7, 8], 'pinoak': [5.6, 7], 'redoak': [6.6, 7.5], 'sugar': [5.8, 6.5], 'scarlet': [4.8, 5.5], 'tupelo': [4.4, 6], 'ginkgo': [4.6, 5], 'late': [6, 7]}
 ROLES = {'snag': ['redoak0'], 'regrowth': ['scarlet0', 'sugar0'], 'fireweed': 'parklawn', 'log': ['schist0', 'schist0'], 'stump': 'schist0', 'moss': 'parklawn', 'branch': 'leaffall', 'stone': 'cobblestone', 'creekShrub': 'fernb', 'dryShrub': 'azaleab',
-         'moistShrub': ['viburnumb', 'hydrangea'], 'krummholz': ['yew', 'azaleab'], 'chute': ['azaleab', 'viburnumb'], 'talus': ['schist0', 'schist1'], 'openPlant': ['hydrangea', 'azaleab'], 'dryPlant': 'meadowgrass', 'giants': 'elm|plane|redoak', 'broadCrowns': 'elm|plane|redoak|late'}
+         'moistShrub': ['viburnumb', 'hydrangea'], 'krummholz': ['yew', 'yew'], 'chute': ['yew', 'viburnumb'], 'talus': ['schist0', 'schist1'], 'openPlant': ['parklawn'], 'dryPlant': 'parklawn', 'giants': 'elm|plane|redoak', 'broadCrowns': 'elm|plane|redoak|late'}
 SWAP = {'alpineflowers': 'parklawn', 'sage': 'azaleab', 'shrub0': 'viburnumb', 'shrub1': 'witchhazel', 'rock0': 'schist0', 'rock1': 'schist1', 'fern': 'fernb', 'grass': 'parklawn', 'beargrass': 'parklawn', 'paintbrush': 'leaffall', 'glacierlily': 'leaffall', 'huckleberry': 'azaleab', 'lupine': 'parklawn'}
 NY = Region('parkland', board='us', words=['GO GO GO!', 'ALLEZ!', 'DIG DEEP', 'NICE LEGS', 'YOU GOT THIS', 'LAST LAP', 'PEDAL!', 'GO LENA', 'GO MARCUS', 'RIDE ON', 'LOOKING GOOD', 'ONE MORE HILL'], shirts=['#1f5fa8', '#f4f5f0', '#e8762d', '#b3262e'], cars=(),
-            trees=TREES, crowns=CROWNS, roles=ROLES, swap=SWAP, under=['parklawn', 'leaffall', 'azaleab', 'fernb'], alpine={'redoak': 1}, grasses=[['parklawn', .8], ['leaffall', 1]], cover=('parklawn', 'parklawn', 'leaffall', 'parklawn'),
+            trees=TREES, crowns=CROWNS, roles=ROLES, swap=SWAP, under=['parklawn', 'leaffall', 'parklawn', 'fernb'], alpine={'redoak': 1}, grasses=[['parklawn', .8], ['leaffall', 1]], cover=('parklawn', 'parklawn', 'leaffall', 'parklawn'),
             labels={'finish': 'START · FINISH', 'flamme': 'LAST KM', 'km': '{n} KM TO GO', 'start': 'START'}, flags=[US] * 3 + [NYC], tint=('#7f9448', '#93a050', '#6f8a40', '#a89a4a'))
 # New Yorkers on an October afternoon
 LOOK = {'hairs': [0, 0, 1, 1, 2, 3, 4], 'skin': ['#f0c8a4', '#e2b088', '#c98f63', '#a86f47', '#8a5634', '#6b4128', '#f6d8b8', '#d9a377'], 'jackets': .5, 'sleeves': .85, 'skirts': .08, 'caps': .16, 'packs': .16,
@@ -34,14 +34,39 @@ D = json.load(open(os.path.join(ROOT, 'tools/sources/centralpark-landmarks.json'
 at = {(l.get('label') or l['name']): l['center'] for l in D['landmarks'] + D['skyline'] + D['pieces']}
 
 
+# the waters at the levels the drive can look down on (the Reservoir really stands a little above it, behind its bank; the Pond lies deep)
+LEVEL = {'Jacqueline Kennedy Onassis Reservoir': 29.4, 'The Lake': 16.3, 'Harlem Meer': 4.6, 'The Pond': 10, 'Turtle Pond': 31.9, 'Conservatory Water': 12.8, 'The Pool': 15.6}
+LK = math.cos(math.radians(40.782)) * 111320
+def poly(ring):
+    from shapely.geometry import Polygon
+    return Polygon([((lo + 73.966) * LK, (la - 40.782) * 111320) for la, lo in ring]).buffer(0)
+def geo(x, y): return round(40.782 + y / 111320, 6), round(-73.966 + x / LK, 6)
+
+
+def view(m, la, lo, width=56, drop=2.2, start=24, until=None):
+    """The ground between the drive at metre m and a sight lowered to a gentle fall, so the sight is seen: two or three level steps (`sites`), and the trees out of the way (`viewLanes`)."""
+    from shapely.geometry import LineString
+    a, b, e = line('centralpark')[m // 10]; ax, ay, bx, by = (b + 73.966) * LK, (a - 40.782) * 111320, (lo + 73.966) * LK, (la - 40.782) * 111320; L = math.hypot(bx - ax, by - ay); ux, uy = (bx - ax) / L, (by - ay) / L
+    end = until or L - 10
+    for p in D['pools']:
+        hit = LineString([(ax, ay), (bx, by)]).intersection(poly(p['ring']).buffer(16))
+        if not hit.is_empty: end = min(end, LineString([(ax, ay), (bx, by)]).project(__import__('shapely').geometry.Point(hit.bounds[0] if ux > 0 else hit.bounds[2], hit.bounds[1] if uy > 0 else hit.bounds[3])))
+    steps, n = [], 3
+    for k in range(n):
+        s0, s1 = start + (end - start) * k / n, start + (end - start) * (k + 1) / n
+        if s1 - s0 < 8: continue
+        x, y = ax + ux * (s0 + s1) / 2, ay + uy * (s0 + s1) / 2; steps.append(pad('view', *geo(x, y), width, round(s1 - s0, 1), angle=round(math.degrees(math.atan2(-uy, ux)), 1), levelM=round(e - 1.3 - drop * (k + 1), 2)))
+    return steps, [{'lat': geo(ax + ux * s, ay + uy * s)[0], 'lon': geo(ax + ux * s, ay + uy * s)[1], 'widthM': round(width * .72)} for s in range(14, int(L), 14)]
+
+
 def centralpark():
     S, END, FIN, R = NY.scene('centralpark', 'Central Park', 'New York, United States',
         'A race round the whole Park Drive on an October afternoon, three laps of it. From the line at Tavern on the Green down to Columbus Circle and under the towers of Midtown, up Cat Hill behind the Met, along the Reservoir, down to the Harlem Meer, over Harlem Hill, and home on the rolling West Drive under elms and oaks at the height of their colour.',
-        20101, ['models/nyc/park.json', 'models/nyc/alive.json', 'models/nyc/museums.json', 'models/nyc/monuments.json'], light='golden', air='soft',
+        20101, ['models/nyc/park.json', 'models/nyc/alive.json', 'models/nyc/museums.json', 'models/nyc/monuments.json', 'models/nyc/finish.json'], light='golden', air='soft',
         palette={'grass': '#93ae55', 'meadow': '#9ab35a', 'rock': '#86817a', 'cliff': '#7b766f', 'cutRock': '#86817a', 'sand': '#b9ae9a', 'water': '#4a6a72', 'shallowWater': '#6d8478', 'forest': '#8a7a38', 'canopy': '#a8742e', 'farTint': '#b9b2a8', 'village': '#9a958c', 'villageAmount': .9, 'farmland': '#7c9a45', 'hay': '#7c9a45', 'turfNeutral': .25})
     FIN = 60; N = lambda la, lo: near('centralpark', la, lo)
     S['biome'] = 'forest'; S['season'] = 'fall'; S['osm'].update(corridorM=680, tileDeg=.006, buildingRelations=True); S['places'].update(buildingsM=680, footprints=['osm'], trimM=9, powerM=0, lawn=D['outline'])
-    S['terrainBuild'].update(padM=3500, mapLakes=True, spotHeights=road_spots('centralpark', ((0, END),), 60)); S['farLand'] = None; S.pop('farLand'); S['water'] = {'lakeReachM': 2500}
+    S['terrainBuild'].update(padM=3500, lakes=True, osmWater=True, minLakeHa=.3, fineM=700, spotHeights=road_spots('centralpark', ((0, END),), 60), riverPools=[[*geo(*poly(p['ring']).representative_point().coords[0]), LEVEL[p['name']]] for p in D['pools'] if p['name'] in LEVEL]); S['terrainBuild'].pop('mapLakes', None); S['farLand'] = None; S.pop('farLand'); S['water'] = {'lakeReachM': 2500}
     S['sound'] = {'note': 'the park’s birds, leaves underfoot, a band at the line, the city’s hum behind the wall', 'base': {'woods': .3, 'open': .25}}
     TOP, HOR = '#2f6cb4', '#f0d6b0'
     S['timeOfDay'] = 'golden'; S['lighting'] = {'baked': 'golden', 'sun': {'elev': 22, 'az': 232}, 'windowM': 5000, 'shade': [.5, .34], 'tune': {'top': TOP, 'horizon': HOR, 'sun': '#ffd6a0', 'hemiSky': '#eeeae4', 'hemiGround': '#b39f7c', 'hemiI': 1.5, 'sunI': 1.75, 'exposure': 1.2}}
@@ -59,8 +84,9 @@ def centralpark():
     Q = lambda a, b, kind, **o: {'fromM': a, 'toM': b, 'kind': kind, **o}
     BIG = {'sk_central_park_tower': 1.08, 'sk_w111': 1.08, 'sk_park432': 1.1, 'sk_one57': 1.05, 'sk_dakota': 1.1, 'sk_san_remo': 1.15, 'sk_beresford': 1.12, 'sk_eldorado': 1.15}      # (a little taller than life, so they stand clear of the trees)
     S['cityBlocks'] = {'dusk': .3, 'streetLight': 0, 'reliefM': 330, 'shadows': False, 'chunkM': 900, 'sky': {'top': TOP, 'horizon': HOR},
-                       'areas': [{'kind': 'small', 'maxM': 9, 'pts': D['outline']}],
+                       'areas': [{'kind': 'small', 'drop': True, 'pts': D['outline']}],
                        'zones': [Q(0, 420, 'prewar'), Q(420, 1250, 'midtown'), Q(1250, 4900, 'fifth'), Q(4900, 6050, 'harlem'), Q(6050, END + 1, 'prewar')],
+                       'landmarks': [{'kind': 'stands'}],
                        'skyline': {'kit': 'models/nyc/skyline.json', 'items': [{'asset': q['asset'], 'name': q['name'], 'lat': q['center'][0], 'lon': q['center'][1], 'ring': q['ring'], 'scale': [1.0, BIG.get(q['asset'], 1.0)]} for q in D['skyline']]}}
     # ---- what stands along the drive
     z = lambda a, b, **o: {'fromM': a, 'toM': b, **o}; it = lambda asset, m, sd='right', **o: {'asset': asset, 'atM': m, 'side': sd, **o}
@@ -86,23 +112,32 @@ def centralpark():
         la, lo = at[label]; return [{'lat': round(P0[0] + (la - P0[0]) * t / 12, 6), 'lon': round(P0[1] + (lo - P0[1]) * t / 12, 6), 'widthM': w} for m in ms for P0 in [line('centralpark')[m // 10]] for t in range(1, 13)]
     S['viewLanes'] = [*lane('USS Maine Monument', 510, 560, w=13), *lane('Gapstow Bridge', 930, 980, 1040, w=20), *lane('Wollman Rink', 1000, w=16), *lane('Friedsam Memorial Carousel', 1150, 1200, w=13), *lane('The Dairy', 1290, w=12), *lane('Naumburg Bandshell', 1700, w=14),
                       *lane('Bethesda Terrace & Fountain', 2030, 2070, w=18), *lane('Loeb Boathouse', 2170, w=14), *lane('Alice in Wonderland', 2270, w=13), *lane("Cleopatra's Needle", 2740, w=13), *lane('The Metropolitan Museum of Art', 2800, 2880, w=20), *lane('Belvedere Castle', 8560, 8640, w=20), *lane('Bow Bridge', 9330, 9420, w=22), *lane('The Dakota', 9250, w=14), *lane('The San Remo', 9120, w=14)]
+    S['sites'] = []
+    for m, label, w, d in ((980, (40.76640, -73.97400), 70, 2.0), (2045, 'Bethesda Terrace & Fountain', 62, .7), (9330, 'Bow Bridge', 64, 1.1), (3760, (40.7862, -73.9610), 80, .7), (4150, (40.7872, -73.9605), 70, .5), (7900, (40.7858, -73.9640), 80, 1.6), (8330, (40.7838, -73.9650), 70, 1.6), (5120, (40.7963, -73.9520), 64, .6), (2120, 'Loeb Boathouse', 40, .5)):
+        st, ln = view(m, *(at[label] if isinstance(label, str) else label), w, d); S['sites'] += st; S['viewLanes'] += ln
     S['petals'] = {'zones': [{'fromM': 0, 'toM': END, 'k': .35}], 'colors': ['#d98a2b', '#c4562a', '#e2b440', '#a8472a'], 'count': 220}
     # ---- race day: the marathon's finish on West Drive, then the park's own corners
     G = lambda la, lo: N(la, lo)[0]
     S['raceDay'] = NY.race(FIN, END, [(0, 170, 1.3, 3, .97, 'Finish'), (170, 330, .7, 2, .9, 'Tavern on the Green'), (500, 600, .6, 2, .88, 'Merchants’ Gate'), (1330, 1400, .45, 2, .85, 'The Mall'), (2300, 2560, .4, 2, .9, 'Cat Hill'), (3570, 3650, .6, 2, .88, 'Engineers’ Gate'), (5620, 5850, .45, 2, .92, 'Harlem Hill'), (END - 420, END - 180, .7, 2, .9, 'West Drive'), (END - 180, END, 1.3, 3, .97, 'Finish straight')],
                            ['NYC ♥', 'CAT HILL', 'HARLEM HILL', 'ONE MORE LAP', 'SPRINT'], 101, start=None)
-    S['raceDay'].update(kmToGo=[], look=LOOK, flammeRouge=True, barriers=[{'fromM': 0, 'toM': 330}, {'fromM': 490, 'toM': 610}, {'fromM': 3560, 'toM': 3660}, {'fromM': END - 430, 'toM': END}], paint=[{'fromM': a, 'toM': b, 'perKm': 20, 'words': .85} for a, b in ((170, 300), (2320, 2600), (5600, 5880))])
+    S['raceDay'].update(kmToGo=[], look=LOOK, flammeRouge=False, barriers=[{'fromM': 0, 'toM': 330}, {'fromM': 490, 'toM': 610}, {'fromM': 3560, 'toM': 3660}, {'fromM': END - 430, 'toM': END}], paint=[{'fromM': a, 'toM': b, 'perKm': 20, 'words': .85} for a, b in ((170, 300), (2320, 2600), (5600, 5880))])
     i = NY.info; S['boards'] = [i(100, 'Park Circuit', '3 laps · 9.8 km'), i(470, 'Columbus Circle'), i(1330, 'The Mall'), i(2290, 'Cat Hill'), i(3560, 'Engineers’ Gate'), i(5560, 'Harlem Hill'), i(9180, 'Strawberry Fields')]
     # ---- the sights, each on its own ground
     P = S['place']; pin = lambda asset, label, bearing=0, **o: P.append(pinned(asset, *at[label], bearing, clearM=o.pop('clearM', 14), **o))
-    for a, l, c in (('pk_boathouse', 'Loeb Boathouse', 16), ('pk_delacorte', 'Delacorte Theater', 22), ('pk_wollman', 'Wollman Rink', 14), ('pk_carousel', 'Friedsam Memorial Carousel', 16), ('pk_imagine', 'Strawberry Fields — Imagine', 10), ('pk_bandshell', 'Naumburg Bandshell', 12), ('pk_dairy', 'The Dairy', 12), ('pk_cottage', 'Swedish Cottage', 10), ('pk_dana', 'Charles A. Dana Discovery Center', 10),
+    for a, l, c in (('pk_boathouse', 'Loeb Boathouse', 16), ('pk_delacorte', 'Delacorte Theater', 22), ('pk_wollman', 'Wollman Rink', 14), ('pk_imagine', 'Strawberry Fields — Imagine', 10), ('pk_bandshell', 'Naumburg Bandshell', 12), ('pk_dairy', 'The Dairy', 12), ('pk_cottage', 'Swedish Cottage', 10), ('pk_dana', 'Charles A. Dana Discovery Center', 10),
                     ('pk_blockhouse', 'Blockhouse No. 1', 12), ('pk_conservatory', 'Conservatory Garden', 60), ('pk_columbus', 'Columbus Monument', 10), ('pk_pulitzer', 'Pulitzer Fountain', 14), ('pk_cherryhill', 'Cherry Hill Fountain', 12), ('pk_statue_alice', 'Alice in Wonderland', 8), ('pk_statue_andersen', 'Hans Christian Andersen', 8), ('pk_gate', 'Vanderbilt Gate', 8), ('nyc_met', 'The Metropolitan Museum of Art', 60), ('nyc_gugg', 'Solomon R. Guggenheim Museum', 24), ('nyc_needle', "Cleopatra's Needle", 22)):
         pin(a, l, clearM=c)
-    for a, l, c in (('pk_bethesda', 'Bethesda Terrace & Fountain', 40), ('pk_bowbridge', 'Bow Bridge', 12), ('pk_gapstow', 'Gapstow Bridge', 12)): pin(a, l, clearM=c, yAbs=0)
+    for a, l, c in (('pk_bethesda', 'Bethesda Terrace & Fountain', 40), ('pk_bowbridge', 'Bow Bridge', 12), ('pk_gapstow', 'Gapstow Bridge', 12)): pin(a, l, clearM=c, yAbs=3.4 if 'gapstow' in a else 0)
     pin('nyc_belvedere', 'Belvedere Castle', 0, clearM=26)
     def facing_road(asset, label, m, turn=0, **o):      # (a model's front, −z, turned to the drive at metre m)
-        la, lo = at[label]; a, b, _ = line('centralpark')[m // 10]; pin(asset, label, math.degrees(math.atan2((b - lo) * math.cos(math.radians(la)), a - la)) + turn, **o)
+        la, lo = at[label]; a, b, _ = line('centralpark')[m // 10]; pin(asset, label, math.degrees(math.atan2((b - lo) * math.cos(math.radians(la)), a - la)) + 180 + turn, **o)      # (the NYC kits face +z)
     facing_road('nyc_tavern', 'Tavern on the Green', 110, clearM=30); facing_road('nyc_maine', 'USS Maine Monument', 560, clearM=12); facing_road('nyc_sherman', 'Sherman Monument', 1010, clearM=8, scale=1.4); facing_road('nyc_engineers', "Engineers' Gate", 3610, clearM=6); facing_road('nyc_lebow', 'Fred Lebow', 3600, clearM=3)
+    facing_road('cp_carousel', 'Friedsam Memorial Carousel', 1200, clearM=19)
+    # the finish: grandstands and flags on the meadow side, the race's tents by the Tavern
+    def beside_road(asset, m, lat, **o): la, lo, b = spot('centralpark', m % END, lat); P.append(pinned(asset, la, lo, b + (90 if lat < 0 else -90) + 180, clearM=9, **o))
+    for m in (END - 46, END - 28, END - 10, 8, 26, 44): beside_road('cp_stand', m, -14.5)
+    for m in (END - 78, END - 64, 66, 82, 98): beside_road('cp_flags', m, -13)
+    for m in (END - 60, END - 52, END - 44, 150, 158, 166): beside_road('cp_tent', m, 15)
     S['paving'] = []
     S['parkGrounds'] = {'file': 'routes/scenes/centralpark-park.json', 'reachM': 420, 'path': '#8f8b83', 'bridle': '#9a8468', 'drive': '#83827e'}
     S['buildingKit'] = kit([{'preset': 'nyc-brownstone'}]); S['lookouts'] = []
