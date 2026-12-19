@@ -276,7 +276,7 @@ export class RaceDay {
         this.perches.push({ s: pc.atM, x, y: oy + up, z, yaw });
       }
     }
-    this.cache = 0;
+    this.cache = 0; this.look = config.look || null;   // ([tokyo marquee] raceDay.look: randomLook's options — a place's own clothes)
     const Q = { low: [1500, 160, 0, 10], balanced: [4000, 250, 40, 12], high: [6000, 320, 80, 12], ultra: [8000, 380, 80, 12] }[quality] || [4000, 250, 40, 12];
     [this.poolCap, this.poolR, this.frontCap, this.frontR] = [Q[0], config.peopleReachM ?? Q[1], Q[2], Q[3]];
     this.reach.people = this.poolR;
@@ -289,14 +289,14 @@ export class RaceDay {
       this.pool = new CrowdPool(this.group, { atlas: this.atlas, uTime: uniforms.uTime, near: this.near, capacity: this.poolCap, farM: this.poolR + BUCKET_M, name: 'Crowd (cards)', flags: this.flagTex, flagCount: this.flags.length, wear: !!config.cloth && quality !== 'low' && this.frontCap > 0 });
     } else this.frontCap = 0;   // (no renderer to bake with: the crowd cards only)
     const card = { near: this.near, ease: this.personEase = { value: new THREE.Vector2(...EASE) } };   // (the front row takes its cards' light where they meet: figures/person-light.js)
-    this.nearCrowd = this.frontCap ? new Crowd(this.group, { uTime: uniforms.uTime, name: 'Crowd (front row)', capacity: this.frontCap, nearM: Infinity, shadows: config.shadows !== false, cloth: !!config.cloth && quality !== 'low', card }) : null;
+    this.nearCrowd = this.frontCap ? new Crowd(this.group, { uTime: uniforms.uTime, name: 'Crowd (front row)', capacity: this.frontCap + 30, nearM: Infinity, shadows: config.shadows !== false, cloth: !!config.cloth && quality !== 'low', card }) : null;
     // the front row's flags (the cards carry their own in the atlas)
     this.flagMat = this._own(flagMaterial(uniforms.uTime, this.flagTex, this.flags.length, card));
     if (this.frontCap) {
       const fg = this._own(new THREE.PlaneGeometry(.9, .6, 4, 1).translate(.45 - .27, 2.45, .12)), pg = this._own(new THREE.CylinderGeometry(.015, .015, 1.6, 4).translate(-.27, 1.95, .12));
-      this.flagIds = new THREE.InstancedBufferAttribute(new Float32Array(this.frontCap), 1); this.flagPh = new THREE.InstancedBufferAttribute(new Float32Array(this.frontCap), 1);
+      this.flagIds = new THREE.InstancedBufferAttribute(new Float32Array(this.frontCap + 30), 1); this.flagPh = new THREE.InstancedBufferAttribute(new Float32Array(this.frontCap + 30), 1);
       fg.setAttribute('iFlag', this.flagIds); fg.setAttribute('iPhase', this.flagPh);
-      this.frontFlags = new THREE.InstancedMesh(fg, this.flagMat, this.frontCap); this.framePoles = new THREE.InstancedMesh(pg, this._own(new THREE.MeshStandardMaterial({ color: '#8c8c88' })), this.frontCap);
+      this.frontFlags = new THREE.InstancedMesh(fg, this.flagMat, this.frontCap + 30); this.framePoles = new THREE.InstancedMesh(pg, this._own(new THREE.MeshStandardMaterial({ color: '#8c8c88' })), this.frontCap + 30);
       for (const m of [this.frontFlags, this.framePoles]) { m.count = 0; m.frustumCulled = false; m.userData.dynamic = true; m.castShadow = config.shadows !== false; this.group.add(m); }
       this.frontFlags.name = 'Fan flags (front row)'; this.framePoles.name = 'Flag poles (front row)';
     }
@@ -596,8 +596,8 @@ export class RaceDay {
           if (Math.abs(y - p.y) > 2.5 || !free(x, z, y, fenced ? .9 : .3)) continue;   // behind the barriers, also on the inside of a bend
           const yaw = Math.atan2(p.fz * side, -p.fx * side) + (rand() - .5) * .9;   // facing the road
           const orange = rand() < (c.orange ?? 0), flag = rand() < (c.flags ?? .08), mood = rand() < (c.cheer ?? .55) ? (rand() < .7 ? 1 : 2) : 0;
-          const look = randomLook(rand, { kids: .1, caps: .25, packs: .12, skirts: .1, ...(orange ? { shirt: this.fanShirts[people.length % this.fanShirts.length] } : {}) });
-          if (orange && rand() < .5) look.pants = new THREE.Color('#ff8c1a');
+          const look = randomLook(rand, { kids: .1, caps: .25, packs: .12, skirts: .1, ...this.look, ...(orange ? { shirt: this.fanShirts[people.length % this.fanShirts.length] } : {}) });
+          if (orange && rand() < .5 && !this.look) look.pants = new THREE.Color('#ff8c1a');
           const table = MOODS[mood] || MOODS[0], clip = flag ? CLIP.flag : table[Math.floor(rand() * table.length)];
           if (clip === CLIP.photo) look.bits |= FIT.PROP;
           if (flag) { look.h = 1; look.g = 1; look.kid = false; }   // the flag's pole is built for an adult's raised hand
@@ -610,7 +610,7 @@ export class RaceDay {
     const last = this.buckets[this.buckets.length - 1];
     for (const q of this.perches) {
       if (!(q.s >= bk.s0 && q.s < bk.s0 + BUCKET_M) && !(bk === last && q.s >= bk.s0 + BUCKET_M)) continue;
-      const mood = rand() < .8 ? 1 : 2, flag = rand() < .2, look = randomLook(rand, { kids: .08, caps: .25, packs: .1, skirts: .1 });
+      const mood = rand() < .8 ? 1 : 2, flag = rand() < .2, look = randomLook(rand, { kids: .08, caps: .25, packs: .1, skirts: .1, ...this.look });
       const table = MOODS[mood] || MOODS[0], clip = flag ? CLIP.flag : table[Math.floor(rand() * table.length)];
       if (clip === CLIP.photo) look.bits |= FIT.PROP;
       if (flag) { look.h = 1; look.g = 1; look.kid = false; }
@@ -681,12 +681,16 @@ export class RaceDay {
       const list = [];
       for (const b of this.frontBuckets || []) for (const p of b.people) { const d = Math.hypot(p.x - cam.x, p.y - cam.y, p.z - cam.z); if (d < this.frontR + SWAP_M) list.push([d, p]); }
       list.sort((a, b) => a[0] - b[0]);
-      R = list.length > this.frontCap ? Math.max(.6, (list[this.frontCap - 1][0] + list[this.frontCap][0]) / 2 - SWAP_M) : this.frontR;
+      // [tokyo marquee, 19 Dec] (owner: "this issue keeps happening. They're illuminated") In a dense crowd the figures run out at 7 m, not 12: the light eases from wherever the switch
+      // really is, and the switch moves smoothly — a step in either is people lighting up.
+      const want = list.length > this.frontCap ? Math.max(.6, (list[this.frontCap - 1][0] + list[this.frontCap][0]) / 2 - SWAP_M) : this.frontR;
+      R = this._R == null || Math.abs(want - this._R) > 9 ? want : this._R + Math.max(-.12, Math.min(.06, want - this._R)); this._R = R;
+      this.personEase.value.set(Math.min(R - SWAP_M - 1, Math.max(.5, R * .35)), Math.max(.8, R - SWAP_M - .2));
       this.nearCrowd.begin(cam);
       let f = 0;
       const one = new THREE.Vector3(1, 1, 1), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), mtx = new THREE.Matrix4(), pos = new THREE.Vector3();
       for (const [d, p] of list) {
-        if (d >= R + SWAP_M) break;
+        if (d >= R + SWAP_M || f >= this.frontCap + 30) break;
         this.nearCrowd.add(p.look, p.x, p.y, p.z, p.yaw, p.clip, p.phase, p.rate);
         if (p.clip === CLIP.flag && this.frontFlags) {
           mtx.compose(pos.set(p.x, p.y, p.z), q.setFromAxisAngle(up, p.yaw), one);

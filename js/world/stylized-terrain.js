@@ -348,7 +348,19 @@ export class StylizedTerrain {
     }
     // [route polish 4, 17 Dec] country routes: the regions' own houses in the place of the map's buildings nearest the road (toolbox/roadside/front-row.js)
     let frontPlace = [];
-    const country = this.city || !this.footprintPlan || !this.config.buildingKit ? null : countryKey(this.config);
+    // [tokyo marquee, 19 Dec 2026] "cityBlocks": a modern city, every building from its own outline on the map (toolbox/city/city-blocks.js), in place of the front row, the building kit and the far city's boxes
+    const CB = !this.city && this.footprintPlan && this.config.cityBlocks;
+    if (CB) {
+      let m = null, data = null; yield { wait: Promise.all([import('./toolbox/city/city-blocks.js').then((x) => { m = x; }), CB.far ? fetch(new URL(`../../${CB.far.file}`, import.meta.url)).then((x) => x.json()).then((x) => { data = x; }, () => {}) : null]) };
+      const toLocal = (la, lo) => this.proj.toLocal(la, lo), heightAt = (x, z) => this.heightAt(x, z), low = this.qualityKey === 'low', plan = m.planCity(this.footprintPlan.buildings, this.index, CB, toLocal, this.route.dist);
+      this.footprintPlan = { ...this.footprintPlan, buildings: plan.map((b) => ({ x: b.x, z: b.z, pts: b.pts, s: b.s, r: Math.max(...b.pts.map(([x, z]) => Math.hypot(x - b.x, z - b.z))), kind: 'commercial', levels: 0, height: b.H, name: b.name })) };
+      // the avenue first: what stands beside the road stands on it, not on the ground 0.6 m under it
+      if (this.config.avenue && this.landscape.frameAt) { let a = null; yield { wait: import('./toolbox/roadside/avenue.js').then((x) => { a = x; }) }; this.avenue = new a.Avenue(this.group, this.landscape, this.route, this.index, this.config.avenue, { buildings: this.footprintPlan.buildings, low }); }
+      const floorAt = (x, z) => this.avenue?.groundAt(x, z) ?? heightAt(x, z), crowded = (s) => (this.config.raceDay?.crowd || []).some((c) => s > c.fromM - 4 && s < c.toM + 4);
+      let extra = null; if (CB.landmarks) { let lm = null; yield { wait: import('./toolbox/city/tokyo-landmarks.js').then((x) => { lm = x; }) }; extra = (chunk, K) => lm.build(chunk, K, { toLocal, heightAt: floorAt, low, list: CB.landmarks.map((q) => q.kind === 'boaters' ? { ...q, look: this.config.streetPeople?.look, boats: (this._routePlace || []).filter((b) => b.asset === 'jp_boto').map((b) => ({ x: b.x, z: b.z, y: b.yAbs ?? 0, rot: b.rot || 0 })) } : q), avenue: this.avenue, frameAt: (s) => this.landscape.frameAt(s), crowdAt: crowded }); }
+      this.cityBlocks = new m.CityBlocks(this.group, plan, { heightAt: floorAt, cfg: CB, low, extra, far: data && m.farBlocks(data, CB.far, toLocal, heightAt, { step: low ? 3 : 1 }) });
+    }
+    const country = this.city || CB || !this.footprintPlan || !this.config.buildingKit ? null : countryKey(this.config);
     if (country && !globalThis.BF_NO_FRONTS) {
       let m = null, kits = null; yield { wait: import('./toolbox/roadside/front-row.js').then((x) => { m = x; }) };
       const id = (this.config.placesFile || '').split('/').pop(), sets = m.frontSets(country, id, this.config);
@@ -377,7 +389,7 @@ export class StylizedTerrain {
       this.footprintPlan = { ...this.footprintPlan, buildings: keep };
     }
     // map footprints: the building kit when the scene asks for it (toolbox/structures/buildings), else the plain extrusions
-    if (this.footprintPlan) this.footprints = this.config.buildingKit
+    if (this.footprintPlan && !CB) this.footprints = this.config.buildingKit
       ? new BuildingKit(this.group, this.footprintPlan, this.landscape, this.config, this.uniforms, this.index)
       : new Footprints(this.group, this.footprintPlan, this.landscape, this.config, this.uniforms);
     if (this.footprints) this.footprints.qualityKey = this.qualityKey;   // [ascenso polish] (the kit's shop signs: not on Light)
@@ -406,6 +418,7 @@ export class StylizedTerrain {
       if (surfaces && !this.surfaceSheet) installTrimSheet(this.renderer, this.qualityKey);
       this.placed = placeKitAssets(this.routeKits, list, { heightAt: (x, z) => this.landscape.heightAt(x, z), glow: this.config.placeGlow ?? 1, trim: surfaces, ...(this.config.placeLodM ? { lodM: this.config.placeLodM } : {}) });
       this.placed.group.name = 'Placed models (route kit)';
+      if (CB?.trains) { let m = null; yield { wait: import('./toolbox/city/tokyo-landmarks.js').then((x) => { m = x; }) }; this.trains = new m.Trains(this.group, this.routeKits, CB.trains, (la, lo) => this.proj.toLocal(la, lo)); }
       this.group.add(this.placed.group);
     }
     // lifts and power lines, dams (toolbox/structures): from the map, when the scene has a places file
@@ -460,6 +473,8 @@ export class StylizedTerrain {
       if (q) pc.anchor = { x: q.x, z: q.z, y: q.yAbs ?? this.landscape.heightAt(q.x, q.z) + (q.y || 0), rot: (q.rot || 0) * Math.PI / 180 };
     }
     if (this.config.raceDay && this.landscape.frameAt) this.raceDay = new RaceDay(this.group, this.landscape, this.route, this.index, this.uniforms, countryKey(this.config) ? { ...this.config.raceDay, cloth: true } : this.config.raceDay, this.qualityKey, this.renderer);   // race day (toolbox/life; the renderer bakes the crowd's impostors)
+    if (this.raceDay && this.avenue) this.raceDay.setSidewalk(this.avenue);
+    if (this.config.streetPeople && this.landscape.frameAt) { let m = null; yield { wait: import('./toolbox/life/street-people.js').then((x) => { m = x; }) }; const crowd = this.config.raceDay?.crowd || []; this.streetPeople = new m.StreetPeople(this.group, this.landscape, this.route, this.uniforms.uTime, this.config.streetPeople, this.qualityKey, { avenue: this.avenue, crowdAt: (s) => crowd.some((c) => s >= c.fromM && s < c.toM) }); }
     if (this.raceDay && this.andenes) this.raceDay.setSidewalk(this.andenes);   // [ascenso polish] the crowd on the walks (the walks are built first)
     if (this.config.visitors && this.landscape.frameAt) this.visitors = new Visitors(this.group, this.landscape, this.route, this.index, this.uniforms, this.config.visitors, this.qualityKey, this.config.lookouts || []);
     if (this.config.mountainRoad) {   // tunnels, masonry guardwalls, arches, waterfalls (toolbox/structures)
@@ -1713,7 +1728,7 @@ export class StylizedTerrain {
     PETAL_GLOW.value = this.config.vegetation?.petalGlow ?? 0;   // [japan] blossom keeps its light in the shade
     this._te = new TreeEngine({ renderer: this.renderer, parent: this.group, quality: this.qualityKey, uTime: this.uniforms.uTime, lights, kit, shadows: !!this.quality.shadows, near: (phone ? .6 : 1) * (this.config.trees?.nearM || this.config.routeWoods?.nearM || 0), nearMarked: !this.config.trees?.nearM && !!this.config.routeWoods?.nearM, scene: this.scene, releaseModels: true });   // ([vivid routes] the cards baked under the sky's light, as the maps')
     // [france, 15 Dec] planted rows beside the road (an avenue's planes, the North's poplars)
-    if (this.config.treeRows?.length) for (const [key, list] of Object.entries(planTreeRows(this.config.treeRows, this.route, this.index, (x, z) => this.heightAt(x, z), this.footprintPlan?.buildings))) plantTile(this._te, key, list.filter((t) => kit.species[t.sp]));
+    if (this.config.treeRows?.length) for (const [key, list] of Object.entries(planTreeRows(this.config.treeRows, this.route, this.index, (x, z) => this.avenue?.groundAt(x, z) ?? this.heightAt(x, z), this.footprintPlan?.buildings))) plantTile(this._te, key, list.filter((t) => kit.species[t.sp]));
     return this._te;
   }
 
@@ -1818,7 +1833,7 @@ export class StylizedTerrain {
     this.life?.tick(dt, camera); this.herds?.tick(camera);
     this.smallBirds?.tick(dt, camera);
     this.visitors?.tick(dt, camera);
-    this.raceDay?.tick(dt, camera);
+    this.raceDay?.tick(dt, camera); this.streetPeople?.tick(dt, camera); this.trains?.tick(dt);
     this.aurora?.tick(dt, camera);
     if (this.petals) { const p = camera?.position || camera, hit = p && this.index.nearest(p.x, p.z, 60); this.petals.tick(dt, camera, hit ? this.route.dist[hit.i] : NaN); }   // [japan]
     this.footprints?.step?.();   // [ascenso polish] the building kit's near detail, a slice a frame
@@ -1868,7 +1883,7 @@ export class StylizedTerrain {
     this.lakeMeshes?.forEach((m) => m.geometry.dispose());
     this.lakeMaterial?.dispose(); this.mistMaterial?.dispose();
     this.segmentArches?.dispose(); this.segmentArches = null;
-    this.settlement?.dispose(); this.footprints?.dispose(); this.frontRow?.dispose(); this.furniture?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.eventDay?.dispose(); this.hairpinWalls?.dispose();
+    this.settlement?.dispose(); this.footprints?.dispose(); this.cityBlocks?.dispose(); this.avenue?.dispose(); this.streetPeople?.dispose(); this.trains?.dispose(); this.frontRow?.dispose(); this.furniture?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.eventDay?.dispose(); this.hairpinWalls?.dispose();
     if (this.clouds) { this.clouds.material.uniforms.map.value.dispose(); this.clouds.material.dispose(); this.clouds.geometry.dispose(); }
     this.peakUniforms?.map.value?.dispose(); this.peakMaterial?.dispose(); this.peakClouds?.geometry.dispose();
     if (this.shadowAsset) { this.shadowAsset.geometry.dispose(); this.shadowAsset.material.map.dispose(); this.shadowAsset.material.dispose(); }

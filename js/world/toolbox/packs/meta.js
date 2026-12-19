@@ -184,13 +184,13 @@ export const PACK_META = {
     region: 'Ehime, Kyōto, Yamanashi and Tōkyō, Japan',
     firstUsedBy: 'shimanami',
     description: 'Cherries in flower (Somei-Yoshino, mountain, weeping), cedar, red and black pine, timber bamboo, camphor, zelkova, oak and maple in young leaf; clipped azaleas, camellia, dwarf bamboo, pampas; rape flower, violets, milk vetch, fallen petals; grey stone and lava.',
-    variants: { sakura: 2, yamazakura: 1, kusu: 1, keyaki: 1, konara: 1, momiji: 1, sugi: 2, akamatsu: 1, kuromatsu: 2, madake: 2, shidare: 2 },
+    variants: { sakura: 2, yamazakura: 1, kusu: 1, keyaki: 1, konara: 1, icho: 1, momiji: 1, sugi: 2, akamatsu: 1, kuromatsu: 2, madake: 2, shidare: 2 },
     flowerZones: {
       valley: ['nanohana', 'sumire', 'renge'], subalpine: ['sumire'], alpine: ['sumire'], east: ['nanohana', 'renge'], creek: ['nanohana', 'sumire'],
     },
     groundcover: ['shibakusa', 'kayakusa', 'susuki', 'sasa', 'nanohana', 'sumire', 'renge', 'hanabira'],
     models: {
-      trees: lods(['sakura0', 'sakura1', 'yamazakura0', 'kusu0', 'keyaki0', 'konara0', 'momiji0', 'sugi0', 'sugi1', 'akamatsu0', 'kuromatsu0', 'kuromatsu1', 'madake0', 'madake1', 'shidare0', 'shidare1']),
+      trees: lods(['sakura0', 'sakura1', 'yamazakura0', 'kusu0', 'keyaki0', 'konara0', 'icho0', 'momiji0', 'sugi0', 'sugi1', 'akamatsu0', 'kuromatsu0', 'kuromatsu1', 'madake0', 'madake1', 'shidare0', 'shidare1']),
       shrubs: ['tsutsuji', 'karikomi', 'tsubaki'],
       grasses: ['sasa', 'shibakusa', 'kayakusa', 'susuki'],
       flowers: ['nanohana', 'sumire', 'renge', 'hanabira'],

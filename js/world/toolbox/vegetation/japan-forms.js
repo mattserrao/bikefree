@@ -33,11 +33,11 @@ export function matsu(v, lod) {
   const a0 = rand() * 6.28, P = [0, .3, .55, .8, .97].map((t, i) => V(Math.cos(a0) * H * .13 * Math.sin(t * 3.4) + (i ? (rand() - .5) * .5 : 0), H * t, Math.sin(a0) * H * .1 * Math.sin(t * 4.1 + .4)));
   b.as(BARK); const seg = lod === 2 ? 4 : lod ? 5 : 7, r = v ? .34 : .3;
   for (let i = 0; i < 4; i++) limb(b, P[i], P[i + 1], r * (1 - i * .2), r * (1 - (i + 1) * .2), seg, bark);
-  const pads = lod === 2 ? 4 : lod ? 7 : 11;
+  const pads = lod === 2 ? 5 : lod ? 10 : 19;   // ([tokyo marquee] more, smaller, ragged clouds of needles: eleven smooth discs read as plates)
   for (let k = 0; k < pads; k++) {
-    const t = .42 + .58 * (k + .5) / pads, i = Math.min(3, Math.floor(t * 4)), q = P[i].clone().lerp(P[i + 1], t * 4 - i), a = k * 2.399 + a0, d = R * (1.08 - t * .8), e = V(q.x + Math.cos(a) * d, H * t + .4, q.z + Math.sin(a) * d), s = R * (.5 - t * .16);
+    const t = .42 + .58 * (k + .5) / pads, i = Math.min(3, Math.floor(t * 4)), q = P[i].clone().lerp(P[i + 1], t * 4 - i), a = k * 2.399 + a0, d = R * (1.08 - t * .8), e = V(q.x + Math.cos(a) * d, H * t + .4, q.z + Math.sin(a) * d), s = R * (.5 - t * .16) * (lod === 2 ? .95 : lod ? .8 : .66);
     if (lod < 2) { b.as(BARK); limb(b, V(q.x, H * t - .5, q.z), e, .1, .04, 4, bark); } b.as(LEAF);
-    for (let j = 0; j < (lod ? 1 : 3); j++) { const c = j * 2.1 + a; b.add(blob(lod ? 0 : 1), M(e.x + (j ? Math.cos(c) * s * .55 : 0), e.y + .1 + rand() * .15, e.z + (j ? Math.sin(c) * s * .55 : 0), s * (j ? .62 : .95), s * .27, s * (j ? .62 : .95), rand() * 6), G[(k + j) % 4], .14, rand); }
+    for (let j = 0; j < (lod === 2 ? 1 : lod ? 2 : 5); j++) { const c = j * 1.35 + a; b.add(blob(lod ? 0 : 1), M(e.x + (j ? Math.cos(c) * s * .55 : 0), e.y + .1 + rand() * .15, e.z + (j ? Math.sin(c) * s * .55 : 0), s * (j ? .62 : .95), s * (.3 + rand() * .14), s * (j ? .62 : .95), rand() * 6), G[(k + j) % 4], .32, rand); }
   }
   b.add(blob(lod ? 0 : 1), M(P[4].x, H, P[4].z, R * .36, R * .2, R * .36), G[1], .12, rand);
   return b.build();
@@ -78,6 +78,6 @@ export function shidare(v, lod) {
 export function makeJapanForms(want = () => true) {
   const out = {}, three = (f, v) => [0, 1, 2].map((lod) => f(v, lod));
   const add = (name, f, h, r, vs) => { if (want(name)) out[name] = { h, r, variants: vs.map((v) => three(f, v)), turn: vs.map(() => 0) }; };
-  add('sugi', sugi, 24, 2.5, [0, 1]); add('akamatsu', matsu, 13, 4, [0]); add('kuromatsu', matsu, 8.5, 4.6, [1, 2]); add('madake', madake, 14, 2.6, [0, 1]); add('shidare', shidare, 8.5, 4.4, [0, 1]);
+  add('sugi', sugi, 24, 2.5, [0, 1]); add('akamatsu', matsu, 13, 4, [0]); add('kuromatsu', matsu, 8.5, 4.6, [1, 2]); add('madake', madake, 14, 2.6, [0, 1]);   // (the weeping cherry is a grown tree since 19 Dec: upstate-trees.js)
   return out;
 }

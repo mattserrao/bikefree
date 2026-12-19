@@ -15,6 +15,7 @@ const BROAD = {
   kusu: { H: 17, R: 8, fork: .26, trunkR: .7, trunk: '#5f554a', colors: ['#4f7636', '#5f863e'] },
   keyaki: { H: 17, R: 6.5, fork: .3, trunkR: .42, trunk: '#7a7066', colors: ['#93b25a', '#a3c068'] },
   konara: { H: 14, R: 5, fork: .34, trunkR: .3, trunk: '#6b6256', colors: ['#a3b86a', '#b3c67c'] },
+  icho: { H: 10.5, R: 2.7, fork: .28, trunkR: .17, trunk: '#80776a', colors: ['#8fae4c', '#9dbb58'] },
   momiji: { H: 7, R: 3.8, fork: .26, trunkR: .16, trunk: '#6a6055', colors: ['#a9c456', '#bcd068'] },
 };
 const FORMS = { sugi: [sugi, 0], akamatsu: [matsu, 0], kuromatsu: [matsu, 1], madake: [madake, 0], shidare: [shidare, 0] };

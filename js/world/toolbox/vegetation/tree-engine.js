@@ -255,8 +255,8 @@ export const CANOPY_TRANS = .4;
 //  the leaves' shading turned it grey. A map's scene sets it (vegetation.petalGlow, 0–1); only pale pink leaves take it. 0: none)
 export const PETAL_GLOW = { value: 0 };
 const PETAL_GLSL = `
-      { float teP = smoothstep(.02, .1, diffuseColor.r - diffuseColor.g) * smoothstep(.16, .34, diffuseColor.b) * uPetalGlow;
-        outgoingLight = mix(outgoingLight, max(outgoingLight, diffuseColor.rgb / max(1., diffuseColor.r) * vec3(1.12, .98, 1.02)), teP); }`;
+      { float teR = max(diffuseColor.r, .01), teP = smoothstep(.06, .16, (teR - diffuseColor.g) / teR) * smoothstep(.45, .6, diffuseColor.b / teR) * smoothstep(.04, .12, teR) * uPetalGlow;   // ([tokyo marquee] by the colour's hue, not its brightness: petals in the crown's shade are petals too — they had gone grey)
+        vec3 teQ = diffuseColor.rgb / max(1., teR); teQ = mix(teQ, vec3(1., .74, .8) * (.5 + .5 * teQ.r), .5); outgoingLight = mix(outgoingLight, max(outgoingLight, teQ * vec3(1.02, .96, .98) * (.6 + .34 * smoothstep(-.7, .8, dot(normal, (viewMatrix * vec4(0., 1., 0., 0.)).xyz)))), teP); }`;
 
 function leafMaterial(map, a2c = false, opaque = false, taa = false) {
   // alpha to coverage: under MSAA the cut-out edges get the multisample's soft coverage, not a stair-stepped cut (only
@@ -278,7 +278,13 @@ function leafMaterial(map, a2c = false, opaque = false, taa = false) {
       .replace(anchor('vec2 teTx = vMapUv'), 'teInkA = diffuseColor.a; vec2 teTx = vMapUv');
     if (!opaque) shader.uniforms.uLeafInk = LEAF_INK;
     shader.uniforms.uPetalGlow = PETAL_GLOW;
-    shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nuniform float uPetalGlow;').replace(anchor('#include <opaque_fragment>'), `${PETAL_GLSL}\n#include <opaque_fragment>`);
+    shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nuniform float uPetalGlow;')
+      // [tokyo marquee, 19 Dec] petals keep their own hue: the leaf photos are green, and green over pink is grey (half of every cherry's crown)
+      .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
+      #if defined(USE_COLOR) || defined(USE_COLOR_ALPHA)
+        { float pV = max(vColor.r, .01), pH = smoothstep(.06, .16, (pV - vColor.g) / pV) * smoothstep(.45, .6, vColor.b / pV) * min(1., uPetalGlow * 4.); vec3 pL = vec3(.2126, .7152, .0722);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vColor.rgb * (.5 + .75 * dot(diffuseColor.rgb, pL) / max(dot(vColor.rgb, pL), .01)), pH); }
+      #endif`).replace(anchor('#include <opaque_fragment>'), `${PETAL_GLSL}\n#include <opaque_fragment>`);
     // (the impostor atlas: a leaf that passes the test is fully opaque there, so the cards' edges un-premultiply to
     //  the leaf's own colour — a part-alpha texel had come out brightened: a glowing outline on the far trees)
     // ([tree detail 29 Nov] and in the bake, the clusters drawn apart: a leaf card's soft edge darkened (each cluster
@@ -313,7 +319,7 @@ function leafMaterial(map, a2c = false, opaque = false, taa = false) {
       }
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `tree-engine-leaf-8-${size}${opaque ? '-opaque' : ''}`;
+  m.customProgramCacheKey = () => `tree-engine-leaf-9-${size}${opaque ? '-opaque' : ''}`;
   return billboardLeaves(m);   // (the cards open to whichever camera draws them: leaf-cards.js)
 }
 
