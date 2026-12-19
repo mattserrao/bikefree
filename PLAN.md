@@ -3576,6 +3576,19 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.27.1 — The helmet's visor and the jersey's seams (branch `visor-fix-test`, 18 Dec)
+
+Owner: the visor "extends way higher than intended and covers the helmet instead of ending at the start of helmet shell".
+
+- [x] `tools/build_rider.py`: the visor begins at the shell's front rim, flush with it, and hangs to just above the nose; its ends sit under the hinges at the temples; a thin dark frame; rounded lower corners. The old one stood 9–18 mm off the shell (it allowed for a wall on the shell's outside; solidify adds it inwards).
+- [x] Lens colours darken towards the top (`rider.js`). In `models/rider.json` the helmet, the trunk, the legs and the feet changed: 67,668 triangles in all (was 65,760).
+- [x] The jersey's collar and armholes are cut lines, not the triangles' zigzag (`cut_along`); the sleeve no longer spills onto the ribs, and the crease behind the armpit is smooth.
+- [x] Action item (owner, 18 Dec): the shoulder blade bumps on the back. The lats are a long low muscle into the shoulder, not a ball each side, and the back is eased into one surface (`smooth_back`).
+- [x] Action item (owner, 18 Dec): bigger quads. 46 cm round the thigh (was 40), deepest at the front and outside, easing into the same knee.
+- [x] Action item (owner, 18 Dec: "do 1-5"): new shoes. One lofted upper with a low toe and a fitted heel; a sole cut to its outline and turned up at the toe; an open padded collar and a tongue; a flat dial with three cables, and a forefoot strap; a slimmer ankle. Both shoes are now the same shape (`CLEAT`: the ankle stood at one place over the pedal whatever the foot's tilt, so one was 33 mm deep and the other 70).
+- [ ] Next: shoe colours as a kit slot.
+- [ ] Known, not done: white jerseys show a faint outline of the BIKEFREE print; on the two logo jerseys the plain box round the back logo cuts a step into the side panel.
+
 ## v1.26.0 — Every route in one sortable list (branch `route-list-test`, 18 Dec)
 
 Owner: "add a list-style navigation for all the routes". Answers: a Globe / List switch, all 126 routes with a map filter, times fixed at 75 % of FTP, difficulty that counts steepness and is the same for everyone.
