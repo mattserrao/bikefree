@@ -299,7 +299,7 @@ export class RaceDay {
       this.flagIds = new THREE.InstancedBufferAttribute(new Float32Array(this.frontCap + 30), 1); this.flagPh = new THREE.InstancedBufferAttribute(new Float32Array(this.frontCap + 30), 1);
       fg.setAttribute('iFlag', this.flagIds); fg.setAttribute('iPhase', this.flagPh);
       this.frontFlags = new THREE.InstancedMesh(fg, this.flagMat, this.frontCap + 30); this.framePoles = new THREE.InstancedMesh(pg, this._own(new THREE.MeshStandardMaterial({ color: '#8c8c88' })), this.frontCap + 30);
-      for (const m of [this.frontFlags, this.framePoles]) { m.count = 0; m.frustumCulled = false; m.userData.dynamic = true; m.castShadow = config.shadows !== false; this.group.add(m); }
+      for (const m of [this.frontFlags, this.framePoles]) { m.count = 0; m.frustumCulled = false; m.userData.dynamic = true; m.castShadow = false; this.group.add(m); }
       this.frontFlags.name = 'Fan flags (front row)'; this.framePoles.name = 'Flag poles (front row)';
     }
     this.peopleCount = 0;
@@ -461,7 +461,8 @@ export class RaceDay {
       }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); g.computeBoundingSphere();
       const mesh = new THREE.Mesh(g, mat);
-      mesh.name = `Crowd barriers ${(key * CARD_CHUNK_M / 1000).toFixed(0)} km`; mesh.castShadow = true;
+      mesh.name = `Crowd barriers ${(key * CARD_CHUNK_M / 1000).toFixed(0)} km`; mesh.castShadow = false;   // (owner, 19 Dec 2026: their thin bars fell on the road as blocks)
+     
       this._chunk(mesh, 'camps', g);
     }
   }

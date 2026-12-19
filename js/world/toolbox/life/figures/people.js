@@ -671,7 +671,7 @@ export class Crowd {
     this.mat = body ? figureMaterial(uTime, { card }) : kitMaterial(uTime, { cloth, card }); this.kit = body && (dogs || strollers) ? kitMaterial(uTime) : this.mat;
     // [people v2] four levels by how near: the few within arm's length in full, then the mid one out to nearM, the light one beyond, the far one past farM. Each is at most one draw.
     this.close = close; const want = body ? [['hi', Math.min(close.n, capacity), ''], ['mid', nc, ' (mid)'], ['lo', capacity, ' (light)'], ...(farM < Infinity ? [['far', capacity, ' (far)']] : [])] : [['hi', nc, ''], ...(nearM < Infinity ? [['lo', capacity, ' (mid)']] : [])];
-    this.geos = []; this.bands = want.map(([lod, n, tag]) => { const g = body ? personGeometry(lod) : cyclistGeometry(lod); this.geos.push(g); return figureMesh(g, this.mat, n, `${name}${tag}`, { shadows: shadows && (!body || lod === 'hi' || lod === 'mid' || capacity <= 40) }); });
+    this.geos = []; this.bands = want.map(([lod, n, tag]) => { const g = body ? personGeometry(lod) : cyclistGeometry(lod); this.geos.push(g); return figureMesh(g, this.mat, n, `${name}${tag}`, { shadows: shadows && !body }); });   // (owner, 19 Dec 2026: no live shadows under people, on any map: they came in late, with the 3D figures, and each was drawn again for the sun; cyclists keep theirs)
     this.dogs = dogs ? figureMesh((this.dogGeo = dogGeometry()), this.kit, dogs, 'Dogs', { shadows }) : null;
     this.strollers = strollers ? figureMesh((this.strollerGeo = strollerGeometry()), this.kit, strollers, 'Strollers', { shadows }) : null;
     for (const m of this.meshes) parent.add(m);
