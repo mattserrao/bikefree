@@ -119,7 +119,7 @@ def solve(rid):
 
 def main():
     for rid in [a for a in sys.argv[1:] if not a.startswith('-')]:
-        f = os.path.join(DIR, f'{rid}.json'); script = next((p for p in sorted(glob.glob(os.path.join(HERE, '*_scenes.py'))) if re.search(rf"['\"]{rid}['\"]: *\w+", open(p).read().split('SCENES =')[-1])), None)
+        f = os.path.join(DIR, f'{rid}.json'); script = next((p for p in sorted(glob.glob(os.path.join(HERE, '*_scenes.py'))) if re.search(rf"['\"]{rid}['\"]: *\w+", open(p).read().partition('SCENES = {')[2])), None)
         if not script: print(f'{rid}: no scene script'); continue
         run = lambda **e: subprocess.run([sys.executable, script, rid], check=True, capture_output=True, text=True, cwd=ROOT, env={**os.environ, **e})
         if '--clear' in sys.argv: os.path.exists(f) and os.remove(f); run(); continue

@@ -72,7 +72,7 @@ export function rideCheck(id) {
 
   // a home-made banner of three stripes that is some country's flag
   const name3 = (h) => { const c = hsl(h); return c.val < .22 ? 'k' : c.sat < .18 ? (c.val > .7 ? 'w' : 'k') : (c.hue < 18 || c.hue > 340) ? (c.sat > .55 ? 'r' : 'p') : c.hue < 48 ? (c.sat > .5 && c.hue < 34 ? 'o' : 'y') : c.hue < 70 ? 'y' : c.hue < 170 ? 'g' : 'b'; };
-  const NATIONS = { 'h rwg': 'Hungary', 'h rwb': 'the Netherlands', 'h wbr': 'Russia', 'h kry': 'Germany', 'h wgr': 'Bulgaria', 'h ygr': 'Lithuania', 'h rwr': 'Austria', 'h ryr': 'Spain', 'h bkw': 'Estonia', 'h gwr': 'a flag of green, white and red', 'h gwb': 'Sierra Leone', 'v gwr': 'Italy', 'v bwr': 'France', 'v gwo': 'Ireland', 'v kyr': 'Belgium', 'v byr': 'Romania', 'v rwr': 'Peru' };
+  const NATIONS = { 'h rwg': 'Hungary', 'h rwb': 'the Netherlands', 'h wbr': 'Russia', 'h kry': 'Germany', 'h wgr': 'Bulgaria', 'h ygr': 'Lithuania', 'h rwr': 'Austria', 'h ryr': 'Spain', 'h yry': 'Spain', 'h oro': 'Spain', 'h bkw': 'Estonia', 'h gwr': 'a flag of green, white and red', 'h gwb': 'Sierra Leone', 'v gwr': 'Italy', 'v bwr': 'France', 'v gwo': 'Ireland', 'v kyr': 'Belgium', 'v byr': 'Romania', 'v rwr': 'Peru' };
   for (const f of new Set((scene.raceDay?.flags || []).filter((x) => Array.isArray(x) && x.length === 4).map((x) => JSON.stringify(x)))) { const q = JSON.parse(f), of = NATIONS[`${q[0]} ${q.slice(1).map(name3).join('')}`]; if (of && !String(scene.region).includes(of)) bad('flags', 0, `the fans' banner ${q.slice(1).join(' ')} reads as the flag of ${of}`); }
 
   // the great sights
