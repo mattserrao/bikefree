@@ -64,10 +64,31 @@ test('a row picks its route (a scenic one, then a city map\'s); the times follow
     assert.match($('pvTitle').textContent, title);
     assert.deepEqual(rows().filter((r) => r.classList.contains('on')).map((r) => r.dataset.id), [id]);
   }
+  rows().find((r) => r.classList.contains('on')).click();
+  await page.until(() => $('pvAside').classList.contains('is-empty'), 4000, 'a second tap closes it');
+  assert.equal(rows().filter((r) => r.classList.contains('on')).length, 0);
   const f = routeFacts().find((x) => x.item.routeId === 'angliru'), before = minutesOf(f), was = settings.ftp;
   settings.ftp = 300; assert.ok(minutesOf(f) < before * 0.8); settings.ftp = was;
   $('routesView').querySelector('[data-rview="globe"]').click();
   assert.equal($('routeList').hidden, true);
   assert.equal(settings.routesView, 'globe');
+  assert.deepEqual(page.errors.map(String), []);
+});
+
+test('on a narrow screen a route opens under its own row, another closes it, and it closes', async () => {
+  page.window.happyDOM.setViewport({ width: 390, height: 844 });
+  $('routesView').querySelector('[data-rview="list"]').click();
+  const open = () => $('pvAside').parentElement.querySelector(':scope > .rl-row')?.dataset.id;
+  for (const id of ['builtin-park-siena', 'builtin-park-madrid']) {
+    rows().find((r) => r.dataset.id === id).click();
+    await page.until(() => page.loading.previewRoute?.itemId === id && !$('pvAside').classList.contains('rl-loading'), 8000, id);
+    assert.equal(open(), id);
+  }
+  sortBy('length');
+  assert.equal(open(), 'builtin-park-madrid', 'still under its row after a sort');
+  rows().find((r) => r.classList.contains('on')).click();
+  assert.equal(open(), undefined);
+  $('routesView').querySelector('[data-rview="globe"]').click();
+  assert.equal($('pvAside').parentElement, doc.querySelector('.setup-grid'), 'its own column again');
   assert.deepEqual(page.errors.map(String), []);
 });

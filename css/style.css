@@ -1166,8 +1166,17 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 .pv-empty svg { width: 40px; height: 40px; opacity: .55; }
 .pv-empty b { font-size: 18px; color: var(--ink-2); }
 .tour-key { display: inline-block; width: 14px; height: 5px; border-radius: 99px; background: var(--attn); vertical-align: middle; }   /* [1.0.2] the key to the stages' climbing bars */
-/* [1.0.2] the home screen: your next unlock, your last ride, the moving background */
+/* [1.0.2] the home screen: "Today's ride", your next unlock, your last ride, the moving background */
+.hub-cont.hub-today { display: grid; grid-template-columns: minmax(180px, 38%) 1fr; gap: 0; padding: 0; overflow: hidden; align-items: stretch; background: var(--surface); }
+.td-img { width: 100%; height: 100%; min-height: 190px; object-fit: cover; display: block; }
+.td-body { display: grid; gap: 6px; padding: 16px 20px; align-content: center; }
+.td-k { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; color: var(--accent-ink); }
+.td-t { font-size: 22px; letter-spacing: -.01em; line-height: 1.15; }
+.td-s { color: var(--ink-2); font-size: 13px; }
+.td-prof { width: 100%; height: 56px; display: block; }
 .td-fill { fill: var(--accent-soft); } .td-line { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.td-acts { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+@media (max-width: 700px) { .hub-cont.hub-today { grid-template-columns: 1fr; } .td-img { min-height: 140px; max-height: 180px; } }
 .hub-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .hub-row2:not(:has(> :not([hidden]))) { display: none; }
 /* [1.6.1] no last ride yet: achievements take the row, so the next unlock stays beside the rider kit */
@@ -1619,7 +1628,7 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 @media (max-width: 860px) {
   .hub-side, .hub-main { display: contents; }
   .hub { gap: 16px; }
-  .hub #welcome { order: 0; }   /* (descendants: their columns are display: contents) */
+  .hub #welcome, .hub #hubCont { order: 0; }   /* (descendants: their columns are display: contents) */
   .hub .hub-modes { order: 1; }
   .hub .hub-row2 { order: 3; }
   .hub #hubProfile { order: 4; }
@@ -1775,3 +1784,21 @@ body:has(#rideScreen:not([hidden])) .ach-toasts { top: calc(env(safe-area-inset-
   .route-list .rb-bar { gap: 8px; }
   .route-list .rb-q { flex-basis: 100%; min-height: 42px; font-size: 16px; }
 }
+/* the open route under its own row (the preview's column is gone here): the row stays under the headings, a tap on it closes it */
+.rl-chev { display: none; }
+@media (max-width: 1080px) {
+  .as-list > .preview { display: none; }
+  .rl-rows { overflow-anchor: none; }
+  .rl-rows > li { min-width: 0; }
+  .rl-row { position: relative; padding-right: 36px; }
+  .rl-chev { display: block; position: absolute; right: 9px; top: 50%; width: 18px; height: 18px; margin-top: -9px; color: var(--muted); transition: transform .15s; }
+  .rl-row.on .rl-chev { transform: rotate(180deg); color: var(--ink); }
+  .rl-row.on, .rl-row.on:hover:not(:disabled) { position: sticky; top: 45px; z-index: 2; background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--bg); }
+  .rl-rows .preview { margin: 6px 0 16px; padding: 14px; }
+  .rl-rows .preview .pv-back { display: none !important; }
+  .rl-rows .preview .pv-go { position: static; z-index: auto; }   /* (a grid item: its z-index would still lift it over the open row) */
+  .rl-rows .preview.rl-loading { position: relative; max-height: 130px; overflow: hidden; }
+  .rl-rows .preview.rl-loading > * { visibility: hidden; }
+  .rl-rows .preview.rl-loading::before { content: "Loading the route…"; position: absolute; inset: 0; display: grid; place-content: center; color: var(--muted); }
+}
+@media (max-width: 700px) { .rl-row { padding-right: 32px; } .rl-row.on, .rl-row.on:hover:not(:disabled) { top: 53px; } .rl-chev { top: 20px; margin-top: 0; right: 7px; } .rl-row .rl-nums { margin-right: -24px; } }

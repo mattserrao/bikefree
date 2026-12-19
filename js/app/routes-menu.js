@@ -16,7 +16,7 @@ import { renderCarousels } from './route-carousels.js';   // [france, 15 Dec] th
 import { placeHero } from './place-hero.js';   // [menu-map]
 import { drawTerrainMap } from './terrain-map.js';   // [1.1.0]
 import { factOf, passes, routesFilter, sorter, rowHtml as rbRow, filterBarHtml, bindFilterBar, newFilters, filtering, drawRowTraces, loadEffort } from './route-browser.js';   // [1.1.0]
-import { renderRouteList, listView } from './route-list.js';   // [1.26.0]
+import { renderRouteList } from './route-list.js';   // [1.26.0]
 
 // ---------- Routes ----------
 // Demo Hills is an invented test loop: its hills don't exist in the real terrain where it's placed,
@@ -299,7 +299,6 @@ $('placeList').addEventListener('click', (e) => {
 });
 const stacked = () => { const a = $('pvAside')?.getBoundingClientRect(), l = $('placeList')?.getBoundingClientRect(); return !!(a && l && a.height && a.top >= l.bottom - 1); };
 $('pvBack')?.addEventListener('click', () => {
-  if (listView()) { ($('rlRows').querySelector('.rl-row.on') || $('routeList')).scrollIntoView?.({ behavior: 'smooth', block: 'center' }); return; }
   const esc = (v) => (globalThis.CSS?.escape ? CSS.escape(String(v)) : String(v));
   const row = !$('placePanel').hidden && $('cityList').querySelector('.city-row-btn.on, .city-row.on');
   const card = backTo && $('routeCarousels').querySelector(backTo.id ? `.tc-card[data-id="${esc(backTo.id)}"]` : `.tc-card[data-place="${esc(backTo.place)}"]`);

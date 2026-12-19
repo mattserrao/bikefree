@@ -3565,10 +3565,10 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 
 ## v1.26.0 — Every route in one sortable list (branch `route-list-test`, 18 Dec)
 
-Owner: "remove today's ride from the main menu" and "add a list-style navigation for all the routes". Answers: a Globe / List switch, all 126 routes with a map filter, times fixed at 75 % of FTP, difficulty that counts steepness and is the same for everyone.
+Owner: "add a list-style navigation for all the routes". Answers: a Globe / List switch, all 126 routes with a map filter, times fixed at 75 % of FTP, difficulty that counts steepness and is the same for everyone.
 
-- [x] Home: "Today's ride" is gone; a tour under way is named on the Races card and continued from the Races screen.
 - [x] Routes: a Globe / List switch, the last one remembered (`js/app/route-list.js`). The list's headings sort it: A–Z, length, climbing, difficulty, estimated time; a second tap reverses. Search, length, terrain, region and map filters. The globe's graphics memory is freed while the list shows.
+- [x] Picking a row: on a narrow screen it opens under its own row (the row stays in sight; a tap closes it), on a wide one beside the list. (Removing "Today's ride" from the home screen was tried and put back: owner.)
 - [x] `js/route-effort.js` + `routes/effort.json` (32 KB, written by `npm run routes:build`): each route's grade every 100 m, so times and difficulty need no route loaded. Own GPX routes: made from the loaded road; a planned route has "–" until it's first opened.
 - [x] Difficulty = km / 40 + climb / 500 m + (steepest km − 3 %) / 5; dots at 1, 2, 3.2 and 4.7. The cards, races and tour builder use it too, and can also sort by difficulty and time.
 - [x] The preview's time estimate now assumes 75 % of FTP too (was 65 %); a power you set, or the pacer's, still wins.
