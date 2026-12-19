@@ -11,6 +11,7 @@
 // down beside the roads so a street on a hillside never disappears into it (the road's own height is the truth:
 // the ground steps down to just under it and eases back up). Anything below the river level is river bed: one
 // water plane at the pool level shows through there.
+import { setClimate, setSheets } from './toolbox/life/figures/people.js'; import { climateOf } from './toolbox/life/figures/climate.js';
 import * as THREE from '../../vendor/three.js';
 import { inView } from './toolbox/core/in-view.js';
 import { dayAt, RIDE_DAY, rideFraction } from './toolbox/atmosphere/sun-curve.js';
@@ -379,6 +380,7 @@ export class GraphWorld {
     this.pacerSource = null;
     this.raceSource = null;   // [features, 12 Dec] the race's field (js/app/race-ui.js raceRidersFor), or null
     this.qualityKey = opts.quality || 'balanced';
+    setClimate(climateOf(base?.scene || {})); setSheets({ half: this.qualityKey === 'low' });   // [people v2] what people wear here (not what the last map's did)
     this.weatherKey = 'clear';
     const o = this.json.origin;
     this.proj = makeProjection(o.lat, o.lon);

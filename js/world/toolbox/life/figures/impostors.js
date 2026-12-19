@@ -22,7 +22,10 @@ import { PERSON_GLSL, PERSON_UNIFORMS, LIFT } from './person-light.js';   // [cr
 export const POSES = ['idle', 'look', 'photo', 'cheer', 'wave', 'clap', 'flag', 'sit'];
 export const POSE_OF = Object.fromEntries(Object.entries(CLIP).map(([name, i]) => [i, POSES.indexOf(name)]));
 export const FRAMES = 4, ANGLES = 5, COLS = 16, CELL_PX = [64, 128], CELL_M = [1.5, 3];
-const CELLS = POSES.length * FRAMES * ANGLES, ROWS = Math.ceil(CELLS / COLS);
+// [people v2] photographed in three outlines (a shirt and trousers; a skirt and long hair; a jacket and a hat), so a person keeps their shape when they come near. To pay for it, poses that hardly
+// move have fewer frames: POSE_AT[pose] = [its first row, its frames]
+export const OUTLINES = 3, POSE_FRAMES = { idle: 2, look: 2, photo: 1, sit: 1 }, POSE_AT = []; export let POSE_ROWS = 0; for (const p of POSES) { const n = POSE_FRAMES[p] || FRAMES; POSE_AT.push([POSE_ROWS, n]); POSE_ROWS += n; }
+const CELLS = OUTLINES * POSE_ROWS * ANGLES, ROWS = Math.ceil(CELLS / COLS);
 const RIG_FRAMES = 24;   // (the figures kit's keyframes per loop)
 
 /** The flag a flag pose holds (as race-day.js hangs it on a person): a pole and a cloth, the cloth waving by frame. */
@@ -36,9 +39,9 @@ function flagGeometry(frame) {
 }
 
 /** Photograph the figures into the atlas with the world's renderer (state restored after). */
-export function bakeCrowdAtlas(renderer) {
+export function bakeCrowdAtlas(renderer, { small = false } = {}) {
   if (!renderer?.setRenderTarget) return null;
-  const [cw, ch] = CELL_PX, W = COLS * cw, H = ROWS * ch;
+  const [cw, ch] = small ? CELL_PX.map((v) => v * .75) : CELL_PX, W = COLS * cw, H = ROWS * ch;
   const opts = { depthBuffer: true, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter };
   const targets = [new THREE.WebGLRenderTarget(W, H, opts), new THREE.WebGLRenderTarget(W, H, opts)];
   const pass = { value: 0 };
@@ -51,7 +54,7 @@ export function bakeCrowdAtlas(renderer) {
       void main() {
         vec3 n = normalize(vN) * (gl_FrontFacing ? 1. : -1.);
         float shade = bfPersonShade(n);
-        gl_FragColor = uPass < .5 ? vec4(v0.rgb * shade, 1.) : vec4(v0.a * shade, v1.rgb * shade);
+        gl_FragColor = uPass < .5 ? vec4(v0.rgb * shade, 1.) : vec4(v0.a * shade, v1.r * shade, (v1.g + v1.b) * shade, v1.a * shade);
       }`,
   });
   // one adult in the middle of the kit's range: short hair, sleeves and long trousers (the masks pick them per card)
@@ -62,11 +65,12 @@ export function bakeCrowdAtlas(renderer) {
   const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-CELL_M[0] / 2, CELL_M[0] / 2, CELL_M[1], 0, .1, 100);
   const r = renderer, prev = { target: r.getRenderTarget(), autoClear: r.autoClear, color: r.getClearColor(new THREE.Color()), alpha: r.getClearAlpha(), scissor: r.getScissorTest() };
   const meshes = [];
-  POSES.forEach((pose, pi) => {
-    for (let f = 0; f < FRAMES; f++) {
-      look.bits = base | (pose === 'photo' ? FIT.PROP : 0);
-      const parts = [posedFigure(look, CLIP[pose], { frame: Math.round(f * RIG_FRAMES / FRAMES), lod: 'hi', channels: true }), ...(pose === 'flag' ? flagGeometry(f) : [])];
-      meshes.push({ cell: (pi * FRAMES + f) * ANGLES, parts: parts.map((g) => new THREE.Mesh(g, mat)) });
+  const LOOKS = [{ top: 'shirt', legs: 'chinos', tail: null, hat: null }, { top: 'blouse', legs: 'slim', tail: 'skirt', hat: null, fem: true }, { top: 'rain', legs: 'chinos', tail: null, hat: 'beanie' }];
+  for (let o = 0; o < OUTLINES; o++) POSES.forEach((pose, pi) => {
+    const nf = POSE_AT[pi][1]; for (let f = 0; f < nf; f++) {
+      look.bits = base | (o === 1 ? FIT.LONG_HAIR : 0) | (pose === 'photo' ? FIT.PROP : 0);
+      const parts = [posedFigure({ ...look, ...LOOKS[o] }, CLIP[pose], { frame: Math.round(f * RIG_FRAMES / nf), lod: 'mid', channels: true }), ...(pose === 'flag' ? flagGeometry(f) : [])];
+      meshes.push({ cell: (o * POSE_ROWS + POSE_AT[pi][0] + f) * ANGLES, parts: parts.map((g) => new THREE.Mesh(g, mat)) });
     }
   });
   r.setClearColor(0x000000, 0); r.autoClear = false;
@@ -129,8 +133,8 @@ export function impostorMaterial(atlas, { uTime, near, farM = 400, flags = null,
           vec2 d = normalize(toCam.xz + vec2(1e-5));
           float th = atan(dot(d, vec2(cos(yaw), -sin(yaw))), dot(d, vec2(sin(yaw), cos(yaw))));   // off their front, + to their left
           float a = clamp(floor(abs(th) / ${(Math.PI / (ANGLES - 1)).toFixed(6)} + .5), 0., ${ANGLES - 1}.);
-          float fr = floor(fract(uTime * iExtra.z + iLook.w) * ${FRAMES}.);
-          float cell = (iLook.z * ${FRAMES}. + fr) * ${ANGLES}. + a;
+          float fr = floor(fract(uTime * iExtra.z + iLook.w) * floor(iExtra.y / 8.));   // (how many frames the pose has)
+          float cell = (iLook.z + fr) * ${ANGLES}. + a;
           float ux = position.x + .5;
           if (th < 0.) ux = 1. - ux;   // the other side: the mirror image
           vec2 c0 = vec2(mod(cell, ${COLS}.), floor(cell / ${COLS}.));
@@ -142,8 +146,8 @@ export function impostorMaterial(atlas, { uTime, near, farM = 400, flags = null,
           vShare = bfCardShare(dist, uCrowdNear.w);
           if (vShare <= 0. || dist > uCrowdFar) transformed = o;   // (collapsed: drawn as a 3D figure, or too far)
           vShirt = bfUnpack(iCol.x); vPants = bfUnpack(iCol.y); vSkin = bfUnpack(iCol.z); vHair = bfUnpack(iCol.w); vFlag = bfUnpack(iExtra.x); vPat = iExtra.w;
-          vFit = vec2(mod(iExtra.y, 2.), floor(iExtra.y / 2.));
-          ${wear ? 'vShirt = bfShirtFar(vShirt, fract(iLook.w * 3.17 + iLook.y * 11.3 + iLook.x * 5.1)); vPants = bfTrousersFar(vPants);' : ''}
+          vFit = vec2(mod(iExtra.y, 2.), mod(floor(iExtra.y / 2.), 2.));
+          { float pt = mod(floor(iExtra.y / 4.), 2.); vShirt = bfShirtFar(vShirt, pt > .5 ? fract(iLook.w * 3.17 + iLook.y * 11.3 + iLook.x * 5.1) : -1.); vPants = mix(vec3(dot(vPants, vec3(.3, .59, .11))), vPants, .84) * .95; }   // (as the wardrobe's cloth is drawn)
         }`);
     shader.fragmentShader = shader.fragmentShader
       .replace(anchor('#include <common>'), `#include <common>
@@ -181,10 +185,10 @@ export function impostorMaterial(atlas, { uTime, near, farM = 400, flags = null,
             else if (vPat > 2.5) flagC = ft > .5 ? vec3(.15, .45, .78) : vec3(.9);   // Valle del Cauca: celeste over white
             else { float k = (1. - ft) * 11.; flagC = k < 3. ? vec3(0., .02, .25) : k < 4. ? vec3(.62, .01, .02) : k < 7. ? vec3(.9) : k < 8. ? vec3(.62, .01, .02) : vec3(.003, .195, .045); }
           }
-          diffuseColor.rgb = a0.r * vShirt + a0.g * vPants + a0.b * vSkin + a1.r * vHair + a1.g * flagC + a1.b * shin + a1.a * fore;
+          diffuseColor.rgb = a0.r * vShirt + a0.g * vPants + a0.b * vSkin + a1.r * vHair + a1.g * flagC + a1.b * ((vAUv.y - vACell.y) / (vACell.w - vACell.y) < .205 ? shin : fore) + a1.a;   // (below the knee, or the forearm)
           diffuseColor.rgb *= ${LIFT};
         }`);
   };
-  m.customProgramCacheKey = () => `bf-crowd-impostor-6${wear ? '-wear' : ''}${flags ? `-flags${flagCount}` : ''}`;
+  m.customProgramCacheKey = () => `bf-crowd-impostor-7${flags ? `-flags${flagCount}` : ''}`;
   return m;
 }

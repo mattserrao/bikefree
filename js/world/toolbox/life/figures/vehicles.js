@@ -295,7 +295,7 @@ const BUILD = {
     const rand = o.rand || Math.random;
     const look = { ...randomLook(rand, { kids: 0, helmet: true, shirts: ['#2b2b2b', '#1f3a5f', '#5a3a22', '#7f1d1d', '#3b3b3b'] }) };
     look.pants = new THREE.Color('#25282c'); look.bits |= FIT.LONG_PANTS | FIT.SLEEVES;
-    M.merge(posedFigure(look, CLIP.moto, { lod: 'hi' }), new THREE.Matrix4());
+    M.merge(posedFigure(look, CLIP.moto, { lod: 'hi', plain: true }), new THREE.Matrix4());
   },
   jammer(M, o = {}) {
     // 1930s tour bus: long hood, rounded fenders, four rows of bench seats under an open top, the canvas rolled back
@@ -319,7 +319,7 @@ const BUILD = {
       if (rand() < .35) continue;
       const look = randomLook(rand, { kids: .1, caps: .25 });
       const m = new THREE.Matrix4().makeRotationY((rand() - .5) * .5).setPosition(x, 1.1, 1.0 - r * 1.2);
-      M.merge(posedFigure(look, CLIP.ride, { frame: Math.floor(rand() * 24) }), m);
+      M.merge(posedFigure(look, CLIP.ride, { plain: true, frame: Math.floor(rand() * 24) }), m);
     }
   },
 };
