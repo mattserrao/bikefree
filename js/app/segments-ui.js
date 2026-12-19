@@ -471,13 +471,29 @@ function achCards(doc, defs, state) {
     .sort((x, y) => (y.st.unlocked - x.st.unlocked) || (y.st.done / (y.st.total || 1) - x.st.done / (x.st.total || 1)));
   const got = items.filter((x) => x.st.unlocked).length;
   const html = items.map(({ a, st, at }) => {
-    const prog = a.criteria.type === 'distance' ? `${fmtDist(st.done, 0)} / ${fmtDist(st.total, 0)} ${distUnit()}` : `${st.done} / ${st.total}`;
+    const prog = progressText(a, st);
     return `<div class="ach${st.unlocked ? ' on' : ''}" data-cat="${catOf(a)}"><b>${escapeHtml(inUnits(a.name))}</b><span>${escapeHtml(inUnits(a.description))}</span>` +   // ([1.6.2] your units)
       `<small>${st.unlocked ? `Unlocked ${at ? new Date(at).toLocaleDateString([], { dateStyle: 'medium' }) : ''}` : prog}</small>` +
       `${st.unlocked ? '' : `<i class="ach-bar"><i style="width:${st.total ? Math.round((st.done / st.total) * 100) : 0}%"></i></i>`}</div>`;
   }).join('');
   return { html, got, total: items.length };
 }
+/** [1.27.0] The maps' achievements begun and not yet earned (the home's goals): [{ name, description, icon, pct, progress, place }]. */
+export async function startedGoals(maps, docs, state) {
+  const begun = new Set(state.filter((s) => !s.unlockedAt && s.progress).map((s) => s.achievementId)), out = [];
+  if (!begun.size) return out;
+  for (const [i, m] of maps.entries()) {
+    const doc = docs[i];
+    if (!doc?.achievements?.some((a) => begun.has(a.id))) continue;
+    const t = new AchievementTracker(doc, { state, segments: await dataStore().getSegments(m.id).catch(() => []) });
+    for (const a of t.defs) {
+      const st = begun.has(a.id) ? t.status(a) : null;
+      if (st && !st.unlocked && st.done > 0 && st.total > 0) out.push({ name: inUnits(a.name), description: inUnits(a.description), icon: a.icon, pct: Math.min(1, st.done / st.total), progress: progressText(a, st), place: m.name });
+    }
+  }
+  return out;
+}
+const progressText = (a, st) => (a.criteria.type === 'distance' ? `${fmtDist(st.done, 0)} / ${fmtDist(st.total, 0)} ${distUnit()}` : `${st.done} / ${st.total}`);
 /** The maps for the panel: the menu's map first (the rest in their usual order). */
 export function mapsInOrder(maps, first = menuMap) {
   const i = first ? maps.findIndex((m) => m.id === first) : -1;
@@ -517,7 +533,7 @@ async function renderAchievements() {
       return `<tr><td><span class="kom-kind ${d.kind}">${d.kind === 'climb' ? 'KOM' : 'Sprint'}</span> ${escapeHtml(d.name)}</td><td>${fmtDist(d.lengthM, 1)} ${distUnit()}${d.kind === 'climb' ? ` · ${d.avgGradePct.toFixed(1)} %` : ''}</td>` +
         `<td>${best ? fmtSegTime(best.elapsedS) : '—'}</td><td>${last ? fmtSegTime(last.elapsedS) : '—'}</td></tr>`;
     }));
-    parts.push(rows.length ? `<div class="sum-laps ach-segs"><table><thead><tr><th>Segment</th><th>Length</th><th>Best</th><th>Last</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></section>` : '</section>');
+    parts.push(rows.length ? `<details class="sum-laps ach-segs"><summary>${rows.length} timed segment${rows.length === 1 ? '' : 's'} <small>your best and last</small></summary><table><thead><tr><th>Segment</th><th>Length</th><th>Best</th><th>Last</th></tr></thead><tbody>${rows.join('')}</tbody></table></details></section>` : '</section>');
     placesSeen.push([m.id, m.name]);
   }
   box.innerHTML = parts.join('') || '<p class="muted">No achievements yet.</p>';

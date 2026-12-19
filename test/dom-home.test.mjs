@@ -132,12 +132,8 @@ test('[1.0.2] a short circuit raced in laps: Circuit de Kerbrume, 3 laps (its ca
   assert.deepEqual(page.errors.map(String), []);
 });
 
-test('[1.0.2] your next unlock (on a rider in that kit) and your last ride (its numbers; Ride it again picks its route)', async () => {
+test('[1.0.2] your last ride (its numbers; Ride it again picks its route)', async () => {
   $('homeLink').click();
-  await page.until(() => !$('hubNext').hidden, 4000, 'the next unlock');
-  assert.match($('hubNext').textContent, /Next unlock/);
-  assert.match($('hubNext').textContent, /Reach level \d+ · [\d,]+ XP to go|stages? to go/);
-  assert.ok($('hubNext').querySelector('svg.nx-rider'), 'a rider in that kit');
   const route = page.loading.previewRoute;
   await page.bike.store.saveRide({ id: 'r-last-test', startedAt: Date.now() - 3600e3, name: route.name, mode: 'route', itemId: route.itemId,
     summary: { distanceM: 18500, timerS: 2700, ascentM: 420, avgPower: 205 }, samples: [], events: [], laps: [] });

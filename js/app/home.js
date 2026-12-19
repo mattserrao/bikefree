@@ -11,28 +11,20 @@
 import { account, openAccount } from './account-ui.js';   // [1.5.2]
 import { dataStore } from '../data/index.js';
 import * as store from '../store.js';   // [1.0.1] your last route (the Routes card's live line)
-import { levelFor, xpForLevel } from '../xp.js';
-import { KIT_ITEMS, EARNABLE, resolveKit } from '../kit/catalog.js';   // [1.0.2] your next unlock
+import { levelFor } from '../xp.js';
+import { KIT_ITEMS } from '../kit/catalog.js';
 import { $, profiles, settings, imperial, escapeHtml, toast, fmtDist, distUnit, fmtElev, elevUnit, fmtTime, inUnits } from './core.js';
 import { chooseWorkout } from './workouts-ui.js';   // [workouts on routes]
 import { setRoutePicked } from './route-loading.js';
 import { showPane } from './route-options.js';
-import { kitNow, swatchCss, isUnlocked, openKit, kitSnapshot, kitSeen } from './kit-ui.js';
+import { kitNow, swatchCss, kitSnapshot, kitSeen } from './kit-ui.js';
 import { ACH_ICONS } from './ach-toast.js';   // [1.5.2]
 import { buildFeed, levelTimes, catOf } from './ach-feed.js';
 import { paintAvatar } from './country-flags.js';
-export const ACH_CARD = { n: 5, everyS: 5, pauseS: 8 };
-/** The keyframes for n slides: each shown for its share of the turn (a short fade either side). */
-function rotStyle(n) {
-  if (document.getElementById(`achRotCss${n}`)) return;
-  const share = 100 / n, fade = Math.min(4, share / 6);
-  const el = document.createElement('style'); el.id = `achRotCss${n}`;
-  el.textContent = `@keyframes achRot${n}{0%{opacity:0;transform:translateY(4px)}${fade.toFixed(2)}%{opacity:1;transform:none}${(share - fade).toFixed(2)}%{opacity:1;transform:none}${share.toFixed(2)}%{opacity:0}100%{opacity:0}}`
-    + `@keyframes achDot${n}{0%{background:var(--accent);width:14px}${(share - 0.01).toFixed(2)}%{background:var(--accent);width:14px}${share.toFixed(2)}%{background:var(--line);width:6px}100%{background:var(--line);width:6px}}`;
-  document.head.appendChild(el);
-}
-import { nextGoal } from './general-ui.js';
-import { loadAchievementsDoc, segmentMaps } from './segments-ui.js';
+import { nextGoals } from './general-ui.js';
+import { loadAchievementsDoc, segmentMaps, startedGoals } from './segments-ui.js';
+/** [1.27.0] the home's Achievements row: the latest earned, then the goals nearest done. */
+export const ACH_CARD = { earned: 5, goals: 5 };
 
 const VIEWS = ['home', 'routes', 'races'];   // ([workouts on routes, 14 Dec] Workouts is an option on a route now)
 const CRUMB = { routes: 'Routes', races: 'Races' };
@@ -87,11 +79,10 @@ const cardOpens = (id, fn) => {
   const el = $(id); if (!el) return;
   el.classList.add('hub-tap'); el.setAttribute('role', 'button'); el.tabIndex = 0;
   el.addEventListener('click', (e) => { if (!e.target.closest('a, input, select, textarea, button, .hp-acct')) fn(e); });   // (its own buttons do their own thing)
-  el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(e); } });
+  el.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('a, input, select, textarea, button')) { e.preventDefault(); fn(e); } });
 };
 cardOpens('hubAch', press('achBtn'));
 cardOpens('hubKit', press('pdKit'));
-cardOpens('hubNext', () => openKit($('hubNext').dataset.slot || 'jersey'));
 cardOpens('hubProfile', press('profileBtn'));
 cardOpens('hubLast', () => openRecent());   // [1.6.1] (its Ride it again still rides it again)   // [1.6.1] (owner: "clicking on the profile card in the top left opens your profile card")
 // ([menu tidy, 14 Dec] the Settings card is gone: Settings is in the header, top right)
@@ -141,56 +132,7 @@ export async function renderHome() {
   });
   renderAchCard(me);
   renderLive(me);
-  renderNext(me, L);
   renderLast(me);
-}
-
-// ---------- [1.0.2] your next unlock (owner: "Next unlock teaser") ----------
-// The kit closest to earning: from the tour under way (finish it, win it), else the next level's reward; shown on a rider
-// in that kit, with what's left to do.
-const KIT_ORDER = ['jersey', 'frame', 'wheels', 'helmet', 'socks', 'glasses', 'shorts'];
-function riderSvg(k) {
-  const j = k.jersey, F = k.frame;
-  return `<svg class="nx-rider" viewBox="0 0 120 100" aria-hidden="true">
-    <circle cx="28" cy="74" r="18" fill="none" stroke="${k.wheels}" stroke-width="5"/><circle cx="92" cy="74" r="18" fill="none" stroke="${k.wheels}" stroke-width="5"/>
-    <path d="M28 74 L52 50 L80 50 L92 74 M52 50 L62 74 L80 50 M78 44 L80 50" fill="none" stroke="${F.a}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M62 74 L58 62 L50 66 M62 74 L70 66" fill="none" stroke="${k.shorts}" stroke-width="7" stroke-linecap="round"/>
-    ${k.socks ? `<path d="M50 66 L48 72 M70 66 L71 72" stroke="${k.socks}" stroke-width="7" stroke-linecap="round"/>` : ''}
-    <path d="M52 52 Q60 26 84 30 L88 38 Q70 38 60 56 Z" fill="${j.a}" stroke="${j.b}" stroke-width="2"/>
-    <path d="M60 40 Q70 32 82 34" fill="none" stroke="${j.p}" stroke-width="4"/>
-    <path d="M84 30 L96 44" stroke="${j.a}" stroke-width="7" stroke-linecap="round"/>
-    <ellipse cx="90" cy="22" rx="9" ry="7" fill="${k.helmet || j.a}"/>${k.glasses ? `<rect x="92" y="23" width="7" height="3" rx="1.5" fill="${k.glasses}"/>` : ''}
-    <path d="M52 50 L48 50 M78 44 L92 40" stroke="${F.b}" stroke-width="3" stroke-linecap="round"/></svg>`;
-}
-async function renderNext(me, L) {
-  const { activeTour } = await import('./tours-ui.js');
-  if (me !== run) return;
-  const box = $('hubNext'), t = activeTour(), locked = EARNABLE.filter((it) => !isUnlocked(it.id));
-  const left = t ? t.stages.length - t.stage : 0;
-  let pick = null, line = '', pct = 0;
-  if (t) {
-    const fin = locked.find((it) => it.unlock.some((r) => r.type === 'tour' && r.kind === 'finish' && (!r.tour || r.tour === t.id)));
-    const win = locked.find((it) => it.unlock.some((r) => r.type === 'tour' && r.kind === 'win' && r.tour === t.id));
-    pick = fin || win;
-    if (pick) { line = `${pick.how} · ${left} stage${left === 1 ? '' : 's'} to go`; pct = t.stage / t.stages.length; }
-  }
-  if (!pick && L) {
-    const lv = locked.map((it) => ({ it, lv: Math.min(...it.unlock.filter((r) => r.type === 'level').map((r) => r.level)) })).filter((x) => Number.isFinite(x.lv) && x.lv > L.level).sort((a, b) => a.lv - b.lv)[0];
-    if (lv) {
-      pick = lv.it;
-      const need = xpForLevel(lv.lv) - L.xp;
-      line = `Reach level ${lv.lv} · ${need.toLocaleString()} XP to go`;
-      pct = Math.max(0, Math.min(1, (L.xp - xpForLevel(L.level)) / (xpForLevel(lv.lv) - xpForLevel(L.level))));
-    }
-  }
-  if (!pick) { box.hidden = true; return; }
-  // you in that item, the rest as you wear it now
-  const cur = kitNow().choice || {};
-  const kit = resolveKit({ ...cur, [pick.slot]: pick.id });
-  box.innerHTML = `<div class="nx-pic">${riderSvg(kit)}</div><div class="nx-t"><small class="hub-k">Next unlock</small><b>${escapeHtml(pick.name)}<span class="hub-mu">${escapeHtml(pick.slot)}</span></b>
-    <small>${escapeHtml(line)}</small><i class="xp-bar"><i style="width:${Math.round(pct * 100)}%"></i></i></div>`;
-  box.dataset.slot = pick.slot;   // ([1.5.1] the card opens the kit at this slot)
-  box.hidden = false;
 }
 
 // ---------- [1.0.2] your last ride (owner: "Last-ride card") ----------
@@ -331,39 +273,42 @@ async function renderAchCard(me) {
   }
   const got = state.filter((s) => s.unlockedAt && names.has(s.achievementId)).sort((a, b) => new Date(b.unlockedAt) - new Date(a.unlockedAt));
   $('hubAchCount').textContent = total ? `${got.length} of ${total} earned` : '';
-  // ([1.5.2] owner: "achievements should show a recent achievement, or a placeholder box for an unsigned in / brand new
-  //  account"; then "scroll through up to 5 of the most recent" — auto-rotating, only what's earned) the feed's latest five
-  //  (achievements, levels reached, kit unlocks: js/app/ach-feed.js), one at a time; none yet: the next goal, greyed
+  // ([1.27.0] owner: "user should be able to swipe through the list") one row to swipe: the feed's latest five (achievements,
+  //  levels reached, kit unlocks: js/app/ach-feed.js), then the five goals nearest done (a map's you've started, General's)
   const [awards, seen] = await Promise.all([dataStore().getXpAwards ? dataStore().getXpAwards(u).catch(() => []) : [], Promise.resolve(kitSeen(u))]);
   if (me !== run) return;
-  const feed = buildFeed({ state, defs: names, levels: levelTimes(awards), seen }).slice(0, ACH_CARD.n);
+  const feed = buildFeed({ state, defs: names, levels: levelTimes(awards), seen }).slice(0, ACH_CARD.earned);
   const card = (n, sub, extra = '', cls = '') => {
     const ic = n.kind === 'kit' && n.item ? `<span class="ach-ic kit" style="background:${swatchCss(n.item)}"></span>` : `<span class="ach-ic">${ACH_ICONS[n.icon] || ACH_ICONS.medal}</span>`;
     return `<div class="ach-card${cls}">${ic}<span><b>${escapeHtml(n.name)}</b><span>${escapeHtml(n.description || '')}</span><small>${escapeHtml(sub)}</small>${extra}</span></div>`;
   };
-  const box = $('hubAchList');
-  box.classList.remove('rotating', 'paused');
-  if (feed.length) {
-    box.innerHTML = `<div class="ach-rot">${feed.map((n, i) => `<div class="ach-slide${i ? '' : ' on'}">${card(n, [n.kind === 'level' ? 'Level reached' : n.kind === 'kit' ? 'Kit unlocked' : '', ago(n.at), n.place].filter(Boolean).join(' · '))}</div>`).join('')}</div>`
-      + (feed.length > 1 ? `<div class="ach-dots" aria-hidden="true">${feed.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : '');
-    if (feed.length > 1) {
-      // (a CSS animation turns them — no timer: each slide and dot in its turn, ACH_CARD.everyS apiece; paused while
-      //  hovered, and for a while after a touch)
-      rotStyle(feed.length);
-      const rot = box.querySelector('.ach-rot'), dots = box.querySelector('.ach-dots');
-      for (const el of [...rot.children, ...dots.children]) el.style.animation = '';
-      [...rot.children].forEach((el, i) => { el.style.animation = `achRot${feed.length} ${feed.length * ACH_CARD.everyS}s ${i * ACH_CARD.everyS}s infinite`; });
-      [...dots.children].forEach((el, i) => { el.style.animation = `achDot${feed.length} ${feed.length * ACH_CARD.everyS}s ${i * ACH_CARD.everyS}s infinite`; });
-      box.classList.add('rotating');
-      box.ontouchstart = () => { box.classList.add('paused'); clearTimeout(box._resume); box._resume = setTimeout(() => box.classList.remove('paused'), ACH_CARD.pauseS * 1000); };
-    }
-  } else {
-    const g = await nextGoal().catch(() => null);
-    if (me !== run) return;
-    box.innerHTML = g ? card({ name: g.name, description: g.description, icon: g.icon }, `Next goal · ${g.progress}`, `<i class="ach-bar"><i style="width:${Math.round(g.pct * 100)}%"></i></i>`, ' todo')
-      : card({ name: 'Your first achievement', description: 'Ride a route to earn your first' }, 'Next goal', '', ' todo');
-  }
+  const started = await startedGoals(mapList, docs.slice(0, mapList.length), state).catch(() => []);
+  const goals = await nextGoals(ACH_CARD.goals, started).catch(() => []);
+  if (me !== run) return;
+  const list = [...feed.map((n) => card(n, [n.kind === 'level' ? 'Level reached' : n.kind === 'kit' ? 'Kit unlocked' : '', ago(n.at), n.place].filter(Boolean).join(' · '))),
+    ...goals.map((g) => card(g, ['Goal', g.progress, g.place].filter(Boolean).join(' · '), `<i class="ach-bar"><i style="width:${Math.round(g.pct * 100)}%"></i></i>`, ' todo'))];
+  drawAchRow(list.length ? list : [card({ name: 'Your first achievement', description: 'Ride a route to earn your first' }, 'Goal', '', ' todo')]);
 }
+// (the row's own layout travels with its markup, like Today's ride's: a phone can hold the last build's style sheet)
+let achHtml = '';
+function drawAchRow(cards) {
+  const box = $('hubAchList'), html = cards.map((c) => `<div role="listitem" style="flex:0 0 min(270px, 84%);min-width:0;display:grid;scroll-snap-align:start">${c}</div>`).join('');
+  if (html === achHtml) return;   // (drawn already: where you'd swiped to stays)
+  achHtml = html;
+  const was = box.querySelector('.ach-row')?.scrollLeft || 0;
+  box.innerHTML = `<div class="ach-row" role="list" aria-label="Latest achievements and next goals" style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity">${html}</div>`;
+  const row = box.querySelector('.ach-row'), nav = $('hubAchNav');
+  if (was) row.scrollLeft = was;
+  const mark = () => { const end = row.scrollWidth - row.clientWidth; nav.hidden = end < 8; nav.children[0].disabled = row.scrollLeft < 8; nav.children[1].disabled = row.scrollLeft > end - 8; };
+  row.addEventListener('scroll', mark, { passive: true });
+  achMark = mark; mark();
+}
+let achMark = () => {};
+addEventListener('resize', () => achMark());
+$('hubAchNav').addEventListener('click', (e) => {   // (a mouse's arrows: a screenful of cards at a time)
+  const b = e.target.closest('button'), row = $('hubAchList').querySelector('.ach-row');
+  if (b && row) row.scrollBy?.({ left: Number(b.dataset.by) * Math.max(280, row.clientWidth - 90), behavior: reduceMotion() ? 'auto' : 'smooth' });
+});
 
 document.addEventListener('bf:home', () => { if (view === 'home') renderHome(); });
 setView('home');

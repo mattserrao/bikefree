@@ -1179,15 +1179,10 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 @media (max-width: 700px) { .hub-cont.hub-today { grid-template-columns: 1fr; } .td-img { min-height: 140px; max-height: 180px; } }
 .hub-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .hub-row2:not(:has(> :not([hidden]))) { display: none; }
-/* [1.6.1] no last ride yet: achievements take the row, so the next unlock stays beside the rider kit */
-.hub-last[hidden] + #hubAch, #hubNext[hidden] + #hubKit { grid-column: 1 / -1; }
+#hubAch, .hub-last[hidden] + #hubKit { grid-column: 1 / -1; }
 @media (max-width: 700px) { .hub-row2 { grid-template-columns: 1fr; } }
 .hub-k { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
-.hub-next { display: grid; grid-template-columns: 110px 1fr; gap: 14px; align-items: center; }
-.hub-next[hidden], .hub-last[hidden] { display: none; }
-.nx-pic { background: linear-gradient(180deg, var(--accent-soft), transparent); border-radius: 12px; padding: 6px; }
-.nx-rider { width: 100%; height: auto; display: block; }
-.nx-t { display: grid; gap: 5px; } .nx-t b { font-size: 17px; } .nx-t small { color: var(--ink-2); }
+.hub-last[hidden] { display: none; }
 .hub-last { display: grid; gap: 8px; align-content: start; }
 .ls-top { display: flex; justify-content: space-between; align-items: center; }
 .ls-name { font-size: 17px; }
@@ -1247,7 +1242,6 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 .hub-bg { top: 84px; height: 380px; }
 .hub-row2 { align-items: stretch; }
 .hub-row2 > .hub-card { margin: 0; }
-.hub-next .nx-t b { display: grid; } .hub-next .nx-t b .hub-mu { font-size: 12px; font-weight: 500; text-transform: capitalize; }
 /* [1.1.0] the ride screen: power the main number (the bottom panel 1.25×), the grade panel smaller, Pause always there */
 @media (min-width: 701px) {
   .hud-bottom .strip { transform: scale(1.25); transform-origin: bottom center; margin-bottom: 16px; }
@@ -1547,15 +1541,16 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 .ach-card.todo .ach-ic { background: var(--line); color: var(--muted); }
 .ach-card .ach-bar { display: block; height: 4px; border-radius: 2px; background: var(--line); margin-top: 4px; overflow: hidden; }
 .ach-card .ach-bar > i { display: block; height: 100%; background: var(--accent); }
-/* [1.5.2] the home's Achievements: the latest five, one at a time (a cross-fade), dots for which */
-.ach-rot { display: grid; }
-.ach-rot > .ach-slide { grid-area: 1 / 1; opacity: 0; transform: translateY(4px); transition: opacity .45s, transform .45s; pointer-events: none; }
-.ach-rot > .ach-slide.on { opacity: 1; transform: none; }
-.ach-dots { display: flex; gap: 5px; justify-content: center; margin-top: 8px; }
-.ach-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); transition: background .3s, width .3s; }
-.ach-dots i.on { background: var(--accent); width: 14px; border-radius: 3px; }
 .ach-card .ach-ic.kit { border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line); }
-@media (prefers-reduced-motion: reduce) { .ach-rot > .ach-slide { transition: none; } }
+/* [1.27.0] the home's Achievements: one row to swipe (its flex layout is on the elements: home.js), arrows for a mouse */
+#hubAch { min-width: 0; }
+.ach-row { scrollbar-width: none; margin: 0 -16px; padding: 2px 16px; scroll-padding: 0 16px; }
+.ach-row::-webkit-scrollbar { display: none; }
+.hub-ach-top { display: flex; align-items: center; gap: 10px; min-height: 32px; } .hub-ach-top h3 { margin: 0; }
+.ach-nav { margin-left: auto; display: flex; } .ach-nav[hidden] { display: none; }
+.ach-nav button { border: 0; background: none; padding: 0; min-height: 32px; min-width: 32px; font-size: 20px; line-height: 1; color: var(--ink-2); }
+.ach-nav button:disabled { opacity: .3; }
+@media (hover: none) { .ach-nav { display: none; } }
 /* [1.5.2] the Achievements screen's Recent section */
 .ach-recent { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin-bottom: 8px; }
 .ach.ach-r { display: grid; grid-template-columns: 36px 1fr; gap: 10px; align-items: center; }
@@ -1565,11 +1560,15 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 .ach.ach-r > span:last-child { display: grid; gap: 1px; min-width: 0; }
 .ach-sec[hidden] { display: none; }
 #achCat { max-width: 180px; }
-/* (turning: the animation decides; the first slide's .on is for no-animation) */
-.rotating .ach-rot > .ach-slide { opacity: 0; transition: none; }
-.rotating .ach-dots i { background: var(--line); width: 6px; }
-.rotating:hover .ach-rot > .ach-slide, .rotating:hover .ach-dots i, .rotating.paused .ach-rot > .ach-slide, .rotating.paused .ach-dots i { animation-play-state: paused !important; }
-@media (prefers-reduced-motion: reduce) { .rotating .ach-rot > .ach-slide, .rotating .ach-dots i { animation: none !important; } .rotating .ach-rot > .ach-slide.on { opacity: 1; } .rotating .ach-dots i.on { background: var(--accent); width: 14px; } }
+/* [1.27.0] the Achievements screen on a phone: each place's achievements a row to swipe (it was 150 screens long); the
+   segment tables folded, everywhere */
+.ach-segs summary { cursor: pointer; font-size: 13px; padding: 8px 0; } .ach-segs summary small { color: var(--muted); }
+.ach.ach-r b { color: var(--ink); }
+@media (max-width: 700px) {
+  #achievements .ach-sec { min-width: 0; }
+  #achievements .ach-grid:not([hidden]), #achievements .ach-recent { display: flex; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding-bottom: 2px; }
+  #achievements .ach-grid > .ach, #achievements .ach-recent > .ach { flex: 0 0 min(250px, 82%); scroll-snap-align: start; align-content: start; }
+}
 
 /* [1.6.1] the last-ride card flips open into the recent rides (js/app/home.js openRecent; the flip: the Tours cards' .tf) */
 .ls-more { color: var(--accent-ink, var(--accent)); text-transform: none; letter-spacing: 0; }

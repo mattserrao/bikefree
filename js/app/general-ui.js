@@ -90,8 +90,6 @@ export async function countriesRidden() {
   return new Set(f.rides.map((r) => map[r.place]).filter(Boolean));
 }
 
-/** The Achievements panel's General section (cards like a map's). */
-/** [1.5.2] The easiest General achievement not yet earned (the furthest along; then the fewest XP): the home's placeholder. */
 // [1.6.2] (owner: "the app's units everywhere") a milestone's distances and climbs in your units: its name, its words, its
 // progress — "100 km" is 62 mi, Everesting's 8,848 m is 29,029 ft (the metric targets themselves unchanged)
 const dist = (km) => Math.round(Number(fmtDist(km * 1000, 1))).toLocaleString();
@@ -102,18 +100,24 @@ const progressOf = (x) => {
     : x.a.criteria.metric === 'climbM' ? `${elev(x.have)} / ${elev(x.need)} ${elevUnit()}` : `${n(x.have)} / ${n(x.need)}`;
 };
 
-export async function nextGoal() {
+/**
+ * [1.27.0] The n goals to show: what's begun first (the furthest along; `started`: the maps' own, segments-ui.js
+ * startedGoals), then what's not begun, the easiest of each group in turn (a new rider sees five kinds, not five distances).
+ */
+export async function nextGoals(n, started = []) {
   const doc = await loadDoc();
-  if (!doc) return null;
+  if (!doc) return started.slice(0, n);
   const u = profiles.active?.id || 'local';
   const [f, state] = await Promise.all([facts(), dataStore().getAchievements(u).catch(() => [])]);
   const on = new Set(state.filter((s) => s.unlockedAt).map((s) => s.achievementId));
-  const left = generalStatus(doc, f).filter((x) => !x.done && !on.has(x.a.id) && x.need > 0)
-    .sort((x, y) => (y.have / y.need - x.have / x.need) || (x.a.xp - y.a.xp) || (x.need - y.need));
-  const x = left[0]; if (!x) return null;
-  return { name: inUnits(x.a.name), description: inUnits(x.a.description), icon: x.a.icon || 'medal', pct: Math.min(1, x.have / x.need), progress: progressOf(x) };
+  const left = generalStatus(doc, f).filter((x) => !x.done && !on.has(x.a.id) && x.need > 0).sort((x, y) => (x.a.xp - y.a.xp) || (x.need - y.need));
+  const goal = (x) => ({ name: inUnits(x.a.name), description: inUnits(x.a.description), icon: x.a.icon || 'medal', pct: Math.min(1, x.have / x.need), progress: progressOf(x) });
+  const begun = [...started, ...left.filter((x) => x.have > 0).map(goal)].sort((x, y) => y.pct - x.pct);
+  const nth = new Map(), fresh = left.filter((x) => !(x.have > 0)).map((x) => { const k = nth.get(x.a.group) || 0; nth.set(x.a.group, k + 1); return { x, k }; }).sort((a, b) => a.k - b.k).map(({ x }) => goal(x));
+  return [...begun, ...fresh].slice(0, n);
 }
 
+/** The Achievements panel's General section (cards like a map's). */
 export async function generalCards() {
   const doc = await loadDoc();
   if (!doc) return null;
