@@ -129,6 +129,13 @@ function drawBoard(ctx, x, y, b) {
     const t = b.title || '', L = (k === 'col' ? [b.alt ? `${b.alt.toLocaleString('en')} m` : '', ...(b.lines || [])] : b.lines || []).filter(Boolean);
     ctx.font = `bold ${t.length > 20 ? 19 : t.length > 13 ? 24 : 31}px sans-serif`; ctx.fillText(t, W / 2, L.length ? (L.length > 1 ? 38 : 46) : H / 2, W - 28);
     ctx.font = '600 18px sans-serif'; L.slice(0, 2).forEach((l, i) => ctx.fillText(l, W / 2, (L.length > 1 ? 68 : 86) + i * 25, W - 26));
+  } else if (b.style === 'pat') {
+    // [patagonia, 18 Dec] Chile's and Argentina's signs: white on green (towns, distances); "col" (a sight, a height): white on brown wood; "info": white on blue
+    ctx.fillStyle = k === 'col' ? '#5f3f28' : k === 'town' ? '#17694a' : '#1d4f86'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#f7f6f1'; ctx.lineWidth = 4; ctx.strokeRect(7, 7, W - 14, H - 14); ctx.textAlign = 'center'; ctx.fillStyle = '#f7f6f1';
+    const t = b.title || '', L = (k === 'col' ? [b.alt ? `${b.alt.toLocaleString('es')} m` : '', ...(b.lines || [])] : b.lines || []).filter(Boolean);
+    ctx.font = `bold ${t.length > 20 ? 19 : t.length > 13 ? 24 : 31}px sans-serif`; ctx.fillText(t, W / 2, L.length ? (L.length > 1 ? 38 : 46) : H / 2, W - 28);
+    ctx.font = '600 18px sans-serif'; L.slice(0, 2).forEach((l, i) => ctx.fillText(l, W / 2, (L.length > 1 ? 68 : 86) + i * 25, W - 26));
   } else if (b.style === 'nz') {
     // [new zealand, 16 Dec] New Zealand's signs: white on green (towns, distances); "col" (a height) and places: white on brown
     ctx.fillStyle = k === 'col' ? '#6b4426' : k === 'town' ? '#0f6b45' : '#14558c'; ctx.fillRect(0, 0, W, H);

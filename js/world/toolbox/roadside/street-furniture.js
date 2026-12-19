@@ -28,7 +28,7 @@ const SETS = {
   andes: [['bench_wood', 3, 'k', 70], ['pots_clay', 3, 'h', 40], ['stall', 2, 'h', 120], ['bin_green', 1.5, 'k', 130], ['planter', 1.5, 'k', 90], ['scooter', 1.5, 'k', 90]],
   paris: [['bench_paris', 4, 'k', 55], ['bin_hoop', 4, 'k', 60], ['bollards', 3, 'k', 45], ['column', 1.5, 'k', 320], ['kiosk_paris', 1.2, 'k', 420], ['post_yellow', 1.5, 'k', 260], ['shelter', 1.2, 'k', 450], ['cafe_bistro', 6, 'h', 30], ['aboard', 2, 'h', 50], ['bike', 2.5, 'h', 50], ['rack', 1.5, 'k', 120], ['scooter_green', 1.5, 'k', 80]],
 };
-const OF = { switzerland: 'alps', austria: 'alps', newzealand: 'south', southafrica: 'south', isleofman: 'south', peru: 'andes', bolivia: 'andes', colombia: 'andes' }, BIG = /shelter|kiosk|column|stall|cafe|vending|rugs/;
+const OF = { switzerland: 'alps', austria: 'alps', newzealand: 'south', southafrica: 'south', isleofman: 'south', chile: 'south', argentina: 'south', peru: 'andes', bolivia: 'andes', colombia: 'andes' }, BIG = /shelter|kiosk|column|stall|cafe|vending|rugs/;
 export const furnitureSet = (country, id = '') => (String(id).startsWith('paris') ? SETS.paris : SETS[OF[country] || country]) || null;
 
 const h01 = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };

@@ -298,6 +298,26 @@ export const PACK_META = {
     },
     options: {},
   },
+  austral: {
+    aliases: ['patagonia', 'fireland'],
+    name: 'Southern Patagonia and Tierra del Fuego',
+    region: 'Magallanes and Aysén, Chile; Santa Cruz and Tierra del Fuego, Argentina',
+    firstUsedBy: 'paine',
+    description: 'Lenga beech, green and in autumn red and gold, coihue, ñirre, wind-combed flag trees, Lombardy poplars; calafate, neneo, mata guanaco, mata negra, notro, chaura; coirón tussocks, peat moss; lupins, topa-topa, anemones; granite.',
+    variants: { lenga: 2, lengaroja: 2, lengaoro: 2, coihue: 2, alamo: 2, bandera: 2, nire: 2 },
+    flowerZones: {
+      valley: ['topatopa', 'anemona', 'lupino'], subalpine: ['anemona', 'topatopa', 'chaura'], alpine: ['chaura', 'anemona'], east: ['topatopa', 'mataguanaco'], creek: ['lupino', 'anemona'],
+    },
+    groundcover: ['coiron', 'coironalto', 'pastoverde', 'turba', 'matabarrosa', 'chaura', 'lupino', 'topatopa', 'anemona'],
+    models: {
+      trees: lods(['lenga0', 'lenga1', 'lengaroja0', 'lengaroja1', 'lengaoro0', 'lengaoro1', 'coihue0', 'coihue1', 'alamo0', 'alamo1', 'bandera0', 'bandera1', 'nire0', 'nire1']),
+      shrubs: ['neneo', 'mataguanaco', 'calafate', 'matanegra', 'notro', 'chaura', 'matabarrosa'],
+      grasses: ['coiron', 'coironalto', 'pastoverde', 'turba'],
+      flowers: ['lupino', 'topatopa', 'anemona'],
+      rocks: ['granito0', 'granito1', 'canto'],
+    },
+    options: { decorate: 'near trees get the bark/foliage surface shader' },
+  },
   southern: {
     aliases: ['australia', 'outback', 'high-country'],
     name: 'South-east Australia: coast, outback and High Country',

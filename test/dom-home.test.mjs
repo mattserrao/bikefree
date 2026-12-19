@@ -53,7 +53,7 @@ test('[france] Routes: the painted map on top, a row of cards a region; a card o
   doc.querySelector('.hub-mode[data-view="routes"]').click();
   const rows = () => [...$('routeCarousels').querySelectorAll('.tc-region')], names = (r) => [...$('routeCarousels').querySelectorAll(`[data-region="${r}"] .tc-card b`)].map((b) => b.textContent);
   await page.until(() => rows().length >= 7, 4000, 'the rows');
-  assert.deepEqual(rows().map((r) => r.dataset.region), ['france', 'italy', 'colombia', 'andes', 'spain', 'japan', 'greece', 'nz', 'norway', 'alps', 'safrica', 'australia', 'morocco', 'hawaii', 'taiwan', 'mannin', 'us', 'brumes', 'other', 'mine'], '([globe] the countries first, then the home island)');
+  assert.deepEqual(rows().map((r) => r.dataset.region), ['france', 'italy', 'colombia', 'andes', 'spain', 'japan', 'greece', 'nz', 'norway', 'alps', 'safrica', 'australia', 'patagonia', 'morocco', 'hawaii', 'taiwan', 'mannin', 'us', 'brumes', 'other', 'mine'], '([globe] the countries first, then the home island)');
   assert.ok($('placeMap').classList.contains('at-home'), "no WebGL here, so no globe: Côte des Brumes' map on top, as before");
   assert.deepEqual(names('france'), ['Roubaix', 'Mont Ventoux', "Alpe d'Huez", 'Paris']);
   assert.deepEqual(names('andes'), ['Valle Sagrado', 'Machu Picchu', 'Death Road', 'Salar de Uyuni']);
@@ -61,6 +61,7 @@ test('[france] Routes: the painted map on top, a row of cards a region; a card o
   assert.deepEqual(names('nz'), ['Aoraki / Mount Cook', 'Crown Range', 'Milford Road', 'Queenstown']);
   assert.deepEqual(names('morocco'), ['Merzouga', 'Dadès Gorge', 'Tizi n’Tichka', 'Marrakech']);
   assert.deepEqual([names('hawaii'), names('taiwan'), names('mannin')], [['Haleakalā'], ['Wuling Pass'], ['Snaefell Mountain']]); assert.ok(names('italy').includes('Stelvio'));
+  assert.deepEqual(names('patagonia'), ['Torres del Paine', 'Fitz Roy', 'Cerro Castillo', 'Ushuaia']);
   assert.deepEqual(names('australia'), ['Twelve Apostles', 'Silverton', 'Falls Creek', 'Sydney']);
   assert.deepEqual(names('safrica'), ['Cape Point', 'Franschhoek Pass', 'Swartberg Pass', 'Chapman’s Peak']);
   assert.deepEqual(names('alps'), ['Tremola', 'Furka Pass', 'Grossglockner', 'Lavaux']);

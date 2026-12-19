@@ -105,6 +105,12 @@
    "haleakala",
    "wuling",
    "snaefell"
+  ],
+  "PT": [
+   "paine",
+   "chalten",
+   "castillo",
+   "ushuaia"
   ]
  },
  "countries": {
@@ -174,7 +180,11 @@
   "stelvio": "IT",
   "haleakala": "US",
   "wuling": "TW",
-  "snaefell": "IM"
+  "snaefell": "IM",
+  "paine": "CL",
+  "chalten": "AR",
+  "castillo": "CL",
+  "ushuaia": "AR"
  },
  "achievements": [
   {
@@ -517,6 +527,17 @@
    "criteria": {
     "type": "region",
     "region": "MA"
+   }
+  },
+  {
+   "id": "general-region-pt",
+   "xp": 250,
+   "name": "End of the world",
+   "description": "Ride all four routes in Patagonia",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "PT"
    }
   },
   {

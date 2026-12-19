@@ -1,5 +1,20 @@
 # Route polish tools
 
+**Start here (18 Dec 2026): numbers first, photos last.** For one route, in this order, seconds each:
+
+| Command | What it says or does |
+|---|---|
+| `node tools/polish/ride_check.mjs <ids…> [--brief]` | What a rider would miss: sights (size, clear air, how long), haze, coloured light, empty and unchanging stretches, bare paving, lone houses. The 16 polished routes went from 3.6 faults to 1.7 |
+| `python3 tools/settle.py <id>` | Moves every placed model to the nearest level, free spot and keeps the moves beside the script. On Patagonia's first build 431 things to look at became 130 |
+| `python3 tools/polish/place_check.py <id>` | What is still in the road, in the air, buried or in another |
+| `python3 tools/polish/facts.py <id>` | What really stands at each metre |
+| `python3 tools/polish/models.py <kit> out.jpg name…` | Pictures of models without a browser |
+| `bash tools/polish/photos.sh <folder> <ids> both` | Nine photos a route, Balanced and Light, from GitHub: about five minutes. Once, at the end |
+
+To polish an old route this way: name its sights in its script, run the checks, fix what they say, photograph once.
+
+The older score, below, counts things along the road and compares pictures with Côte des Brumes. It is good for budgets and before/after, and poor at ranking.
+
 They answer three questions for the 54 fixed routes: how good is each one, what is wrong with it, and which fix helps the
 most routes. Côte des Brumes is the quality bar (owner, 17 Dec 2026): 100 = as good as Côte des Brumes.
 

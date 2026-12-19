@@ -253,6 +253,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
         #else
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.8, .82, .78), bfSnow);
         #endif
+        float bfStraw = ${meadow ? '1. - smoothstep(.92, 1.1, diffuseColor.g / max(diffuseColor.r, .001))' : '0.'};   // ([region toolbox, 18 Dec] straw ground stays straw: the meadow's lush half and the turf picture turned the steppe green)
         ${vk ? vk.color : ''}
         ${desert ? `{
           float dk = (1. - bfCliff) * (1. - smoothstep(500., 1500., bfDistance));
@@ -279,7 +280,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
           if (bfMk > .01) {
             float m90 = bfFbm(bp.xz * .011 + 3.), m20 = bfFbm(bp.xz * .05 + 21.), m4 = bfFbm(bp.xz * .27 + 77.);
             float dry = clamp((m90 - .5) * 2.4 + (m20 - .5) * 2. + (m4 - .5) * 1.2, -.9, .9) * bfMk;
-            diffuseColor.rgb *= dry > 0. ? mix(vec3(1.), vec3(1.42, 1.14, .78), dry) : mix(vec3(1.), vec3(.58, .78, .56), -dry);
+            diffuseColor.rgb *= dry > 0. ? mix(vec3(1.), mix(vec3(1.42, 1.14, .78), vec3(1.34, 1.16, .94), bfStraw), dry) : mix(vec3(1.), mix(vec3(.58, .78, .56), vec3(.80, .74, .62), bfStraw), -dry);
             // (a lawn's one clean green is what read as flat: greens lose some of their colour, in patches)
             float gl = dot(diffuseColor.rgb, vec3(.3, .59, .11)), green = smoothstep(1.08, 1.5, diffuseColor.g / max(diffuseColor.r, .001));
             diffuseColor.rgb = mix(diffuseColor.rgb, gl * vec3(1.1, .98, .6), green * (.48 + .35 * m20) * bfMk); diffuseColor.rgb *= 1. - green * (.22 + .34 * smoothstep(.08, .2, gl)) * bfMk;
@@ -420,7 +421,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
             if (bfTurfW > .01) {
               PbrSample t = pbrSurface(uGPA, uGPN, bp.xz / 2.5);
               vec3 m = max(uGPMean.x >= 0. ? uGPMean : vec3(.25), vec3(.01));
-${palette.turfNeutral ? `              vec3 tr = t.albedo / m; tr = mix(tr, vec3(dot(tr, vec3(.33, .52, .15)) * .86), ${Number(palette.turfNeutral).toFixed(2)});   // ([italy] palette.turfNeutral: the turf's light and shade without its green)\n` : ''}              diffuseColor.rgb *= mix(vec3(1.), clamp(${palette.turfNeutral ? 'tr' : 't.albedo / m'}, .4, 2.), bfTurfW * bfPk * .95) * mix(1., t.ao, bfTurfW * bfPk * .9);
+${palette.turfNeutral ? `              vec3 tr = t.albedo / m; tr = mix(tr, vec3(dot(tr, vec3(.33, .52, .15)) * .86), max(${Number(palette.turfNeutral).toFixed(2)}, bfStraw));   // ([italy] palette.turfNeutral: the turf's light and shade without its green)\n` : ''}              diffuseColor.rgb *= mix(vec3(1.), clamp(${palette.turfNeutral ? 'tr' : 't.albedo / m'}, .4, 2.), bfTurfW * bfPk * .95) * mix(1., t.ao, bfTurfW * bfPk * .9);
               bfPn = t.normal; bfPr = t.roughness; bfPw = bfTurfW * bfPk * .8;
             }
             if (bfRockW > .01) {
