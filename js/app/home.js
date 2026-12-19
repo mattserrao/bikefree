@@ -279,6 +279,11 @@ addEventListener('resize', () => { if (lflip) placeEl(lflip.el, flipTarget()); }
 async function rideAgain(r) {
   const menu = await import('./routes-menu.js');
   const it = menu.routeItems.find((x) => x.id === r.itemId) || menu.routeItems.find((x) => x.name === r.name || x.name.replace(' (built-in)', '') === r.name);
+  await openRoute(it);
+}
+/** Routes, with a route picked ([1.26.0] Today's ride's See route too). */
+export async function openRoute(it) {
+  const menu = await import('./routes-menu.js');
   setView('routes');
   if (!it) { toast('That route isn\'t in the list any more'); return; }
   menu.setSelectedRouteId(it.id);

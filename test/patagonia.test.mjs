@@ -32,3 +32,10 @@ test('the tour and the countries', () => {
   assert.deepEqual(TOURS.find((t) => t.id === 'tour-fin-del-mundo').stages.map((s) => s.item).sort(), IDS.map((id) => `builtin-park-${id}`).sort());
   for (const id of IDS) assert.equal(countryOf(PARK[id].park), ['paine', 'castillo'].includes(id) ? 'Chile' : 'Argentina');
 });
+
+test('the kit hangs on achievements and a tour that exist', async () => {
+  const { KIT_ITEMS } = await import('../js/kit/catalog.js');
+  const ach = new Set([...IDS.flatMap((id) => read(`routes/cities/${id}-achievements.json`).achievements.map((a) => a.id)), ...read('routes/general-achievements.json').achievements.map((a) => a.id)]);
+  const mine = KIT_ITEMS.flatMap((i) => i.unlock.map((u) => [i.id, u])).filter(([, u]) => u.type === 'achievement' && u.ids.some((a) => IDS.some((id) => a.startsWith(`${id}-`)) || a === 'general-region-pt'));
+  assert.ok(mine.length >= 12, String(mine.length)); for (const [id, u] of mine) for (const a of u.ids) assert.ok(ach.has(a), `${id}: ${a}`);
+});

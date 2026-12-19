@@ -15,7 +15,8 @@ import { syncGlobe, globeRegion } from './globe-menu.js';   // [globe]
 import { renderCarousels } from './route-carousels.js';   // [france, 15 Dec] the regions' rows
 import { placeHero } from './place-hero.js';   // [menu-map]
 import { drawTerrainMap } from './terrain-map.js';   // [1.1.0]
-import { factOf, passes, routesFilter, sorter, rowHtml as rbRow, filterBarHtml, bindFilterBar, newFilters, filtering, drawRowTraces } from './route-browser.js';   // [1.1.0]
+import { factOf, passes, routesFilter, sorter, rowHtml as rbRow, filterBarHtml, bindFilterBar, newFilters, filtering, drawRowTraces, loadEffort } from './route-browser.js';   // [1.1.0]
+import { renderRouteList } from './route-list.js';   // [1.26.0]
 
 // ---------- Routes ----------
 // Demo Hills is an invented test loop: its hills don't exist in the real terrain where it's placed,
@@ -51,6 +52,7 @@ function resetRouteList() { parkItems = null; netItems = []; }
 
 async function loadParks() {
   if (parkItems) return parkItems;
+  const profiles = loadEffort();   // [1.26.0]
   const manifest = loadPreviewManifest();   // (alongside the catalog, not before it: PLAN 7.11)
   const cities = graphCities.length ? null : fetch('routes/cities/index.json').then((r) => r.json()).then((j) => { graphCities = j.cities || []; }).catch((err) => log('app', `Could not load the city maps: ${err.message}`, 'error'));
   try {
@@ -60,7 +62,7 @@ async function loadParks() {
   } catch {
     parkItems = [];
   }
-  await cities;
+  await Promise.all([cities, profiles]);
   cityScenery = graphCities.map((c) => ({ id: graphBase(c.id), name: c.name, park: c.park, network: `routes/cities/${c.id}.json`, city: true, ...(c.stage ? { stage: c.stage } : {}) }));
   // the road-graph cities (PGH, CNY, SKAN): their free ride, their routes (tools/pgh_routes.mjs [--city <id>]: a few laid
   // out on the graph itself) and your own (from the map planner, kept in settings by segment names so they survive a
@@ -102,6 +104,7 @@ async function refreshRouteList(selectId) {
   // (tools/build_routes.mjs), so no GPX or scenery is fetched first. Scenery loads when a ride starts (openWorld).
   renderRouteCards();
   renderScenery();
+  document.dispatchEvent(new (document.defaultView?.Event || Event)('bf:routes'));   // ([1.26.0] Today's ride picks from them)
   // then, in the background: your own routes and the demo (no catalog numbers); a park's GPX only when it's previewed
   routesLoaded = Promise.all(routeItems.filter((it) => !it.stats && !it.baseId && !it.graph).map((it) => loadRouteItem(it).catch(() => null)))
     .then(() => { routesLoadedYet = true; renderRouteCards(); renderScenery(); if ($('cityDlg').open || city.inline) { renderCity(); renderCityMap(); } });
@@ -166,6 +169,7 @@ function renderRouteCards() {
   renderPlaceMap(routeCards, graphCities);
   renderCarousels(places(), HOME_PLACE, graphCityOf(HOME_PLACE)?.groups, routePicked() ? selectedRouteId : null, selectedPlace()?.key, globeRegion());
   syncGlobe();
+  renderRouteList();   // [1.26.0] the list view
   const place = selectedPlace();
   const label = Object.fromEntries(GOALS);
   const matches = (it) => goalTags(it).includes(routeGoal);

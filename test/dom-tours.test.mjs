@@ -26,7 +26,7 @@ test('the Races section opens on the tours: the prebuilt ones and the standings 
   assert.match(back.textContent, /Le Bourg-d'Oisans/);
   doc.querySelector('.tf [data-tf-close]').click();
   await page.until(() => !doc.querySelector('.tf'), 2000, 'closed');
-  assert.equal($('hubCont').hidden, true, 'no tour under way');
+  assert.equal($('rvCont').hidden, true, 'no tour under way');
   assert.deepEqual(page.errors.map(String), []);
 });
 
@@ -69,7 +69,7 @@ test('a tour of your own: created, its one stage raced, scored, and its XP saved
   const tour = awards.flatMap((a) => a.items).find((i) => i.kind === 'tour');
   assert.ok(tour?.tour, 'the tour\'s end saved on its award');
   assert.equal(tour.tour.custom, true);
-  assert.equal($('hubCont').hidden, true, 'no continue bar');
+  assert.equal($('rvCont').hidden, true, 'no continue bar');
   assert.deepEqual(page.errors.map(String), []);
 });
 
@@ -115,8 +115,8 @@ test('[brumes tours] a tour under way, saved by the last version (v0.28.1\'s sha
   Object.assign(old, { stage: 1, gc: { you: 3000, b1: 3010 }, names: { b1: 'A' }, results: [{ stage: 0, winner: 'you', userPlace: 1, field: 20 }], fatigue: { b1: 0.97 } });
   page.window.localStorage.setItem(`bikefree.tours.v1.${profiles.active?.id || 'local'}`, JSON.stringify({ active: old, mine: [], history: [] }));
   $('homeLink').click();
-  await page.until(() => !$('hubCont').hidden, 2000, 'the continue bar');
-  assert.match($('hubCont').textContent, /Today's ride · Cali Classic/, '[1.0.2] "Today\'s ride" on the home screen');
+  await page.until(() => $('hubCont').querySelector('[data-tour-go]'), 4000, 'the continue card');
+  assert.match($('hubCont').textContent, /Today's ride · Continue Cali Classic/, '[1.0.2] "Today\'s ride" on the home screen');
   assert.match($('hubCont').textContent, /Stage 2 of 2 · Pico de Águila/);
   assert.ok($('hubCont').querySelector('[data-tour-go]'), 'one click to ride it');
   assert.match($('rvCont').textContent, /Continue Cali Classic · Stage 2 of 2/, 'the Races section keeps its bar');

@@ -83,7 +83,7 @@
           <div><b>Create your profile</b><p>Your name, height and weight — weight sets how hard climbs feel. Your rides and miles add up here. Everything stays in this browser.</p></div>
           <button class="primary" id="welcomeBtn">Create profile</button>
         </section>
-        <div class="hub-cont" id="hubCont" hidden></div>   <!-- ([1.0.2] a tour under way: "Today's ride", js/app/tours-ui.js) -->
+        <div class="hub-cont" id="hubCont" hidden></div>   <!-- [1.26.0] "Today's ride": an easy spin, the tour, somewhere new (js/app/today.js) -->
         <div class="hub-modes">
           <!-- [1.0.2] the pictures: routes/home/ (tools/lib/race-shot.js — you in elite kit; the races with a bunch round you).
                [1.0.1] (owner: "how to make routes and races bigger, more interesting") big live cards: the pictures cross-fade
@@ -133,6 +133,14 @@
       <div class="col">
 
 
+        <!-- [1.26.0] the Routes screen's two views (js/app/route-list.js): the globe with the regions' cards, or every route in one sortable list -->
+        <div class="seg rl-view" id="routesView" role="group" aria-label="Show routes as"><button type="button" data-rview="globe" id="rvGlobe">Globe</button><button type="button" data-rview="list">List</button></div>
+        <section class="route-list" id="routeList" aria-label="All routes" hidden>
+          <div class="rb-wrap" id="rlFilter"></div>
+          <p class="rl-count" id="rlCount" aria-live="polite"></p>
+          <div class="rl-head" id="rlHead" role="group" aria-label="Sort by"></div>
+          <ul class="rl-rows" id="rlRows"></ul>
+        </section>
         <!-- [place map] the places to ride on a map; picking one opens its panel: the ride type, then its routes -->
         <section class="place-map" id="placeMap" aria-label="Places to ride">
           <input type="file" id="gpxFile" accept=".gpx,application/gpx+xml" hidden>   <!-- ("Add a GPX route": the card in Your routes) -->
@@ -191,7 +199,7 @@
       <aside class="preview" id="pvAside">
         <button type="button" class="hbtn pv-back" id="pvBack">‹ Routes</button>   <!-- [1.6.2] a phone: the preview sits under the list; back up to it -->
         <!-- [1.0.2] (owner) empty until you pick a route -->
-        <div class="pv-empty" id="pvEmpty" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 20l-5.5-2.5V4L9 6.5m0 13.5l6-2.5M9 20V6.5m6 11V4m0 13.5l5.5 2.5V6.5L15 4M9 6.5L15 4"/></svg><b>Pick a route</b><span>on the map or from the rows below</span></div>
+        <div class="pv-empty" id="pvEmpty" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 20l-5.5-2.5V4L9 6.5m0 13.5l6-2.5M9 20V6.5m6 11V4m0 13.5l5.5 2.5V6.5L15 4M9 6.5L15 4"/></svg><b>Pick a route</b><span id="pvEmptyHow">on the map or from the rows below</span></div>
         <div class="pv-hero" id="pvHeroBox" hidden><img id="pvHero" alt="" width="640" height="360"></div>
         <div class="pv-kicker" id="pvKicker">Route</div>
         <h3 class="pv-title" id="pvTitle">—</h3>

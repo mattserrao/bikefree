@@ -3015,6 +3015,19 @@ User: "Merge the open PR first, then work on a new test branch. List the action 
 - Late tweak: five of eight barrio house variants are bare brick between columns; wall paint softened; red removed from road graffiti inks (it smeared into blobs).
 - Checks: Balanced 150–258 calls, 1.10–1.81 M tris; phone (low) renderer peak 705 MB; qc_course strict OK; qc:trees 0 overhangs.
 
+## v1.27.0 — Patagonia row, Athens, the region toolbox (branch `patagonia-test`, 18 Dec)
+
+Owner: a new region on the new toolbox, measured "out of the box"; then its faults fixed in the toolbox, one rebuild, and Athens polished numbers-first; "yes" to kit and merge.
+
+- [x] Routes: Torres del Paine 28.0 km / 360 m, Fitz Roy 23.1 km / 190 m, Cerro Castillo 15.7 km / 780 m, Ushuaia 22.3 km / 240 m (`tools/patagonia_scenes.py`).
+- [x] Toolbox: `region_kit.py`, `new_region.py`, `settle.py`, `massif.py`, `polish/ride_check.mjs`, `polish/people_light.mjs`, `terrainBuild.mapLakes`; TOOLBOX.md "A new region"; ASSETS.md lists scene fields, model helpers and tools.
+- [x] Dry ground stays straw (27 routes); sights are measured past houses and trees.
+- [x] Athens: its mountains, clear air, vines, petrol stations, runners, the Acropolis at the end of Vasilissis Sofias.
+- [x] Vuelta al Fin del Mundo (4 stages); kit: five jerseys, the winner's jersey and shorts, two frames, helmet, glasses, socks, tyres, tape, gloves; segments and achievements; flags CL, AR. No new emote: its twenty keys are taken.
+- Not like the real ones: the great mountains and the Acropolis are drawn larger than life; race names invented; riders keep right.
+- [ ] The crowd's step in brightness where cards become figures (proposal: `claude/crowd-light-proposal-2026-12-18.md`).
+- [ ] Ride it on the owner's devices.
+
 ## v0.25.4 — KM18 open items (branch `km18-open`, 13 Dec)
 Owner answers: keep the finish turn left (coast side); fans on the deck and stairs; raise a bank under the bridge's left end; no epiphytes on trunks. Then, from the owner's photo from the top: "I'd like to be able to see the valley below" — pasture window, mist cleared once stopped, camera at the edge, far ridge, balustrade, telecom masts.
 - Bridge: raised grassy bank with a low retaining wall under the left end (puente(): bank()); 20 fans on the deck, both stair flights, the top landing and the bank (raceDay.perches, race-day.js).
@@ -3562,6 +3575,19 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [x] Checks: course QC strict, smooth turns, trees over the road, clipping (no fails) on all three; full tests.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
+
+## v1.26.0 — Every route in one sortable list (branch `route-list-test`, 18 Dec)
+
+Owner: "add a list-style navigation for all the routes". Answers: a Globe / List switch, all 126 routes with a map filter, times fixed at 75 % of FTP, difficulty that counts steepness and is the same for everyone.
+
+- [x] Routes: a Globe / List switch, the last one remembered (`js/app/route-list.js`). The list's headings sort it: A–Z, length, climbing, difficulty, estimated time; a second tap reverses. Search, length, terrain, region and map filters. The globe's graphics memory is freed while the list shows.
+- [x] Picking a row: on a narrow screen it opens under its own row (the row stays in sight; a tap closes it), on a wide one beside the list.
+- [x] `js/route-effort.js` + `routes/effort.json` (32 KB, written by `npm run routes:build`): each route's grade every 100 m, so times and difficulty need no route loaded. Own GPX routes: made from the loaded road; a planned route has "–" until it's first opened.
+- [x] Difficulty = km / 40 + climb / 500 m + (steepest km − 3 %) / 5; dots at 1, 2, 3.2 and 4.7. The cards, races and tour builder use it too, and can also sort by difficulty and time.
+- [x] The preview's time estimate now assumes 75 % of FTP too (was 65 %); a power you set, or the pacer's, still wins.
+- [x] Home, "Today's ride" (`js/app/today.js`): three cards that turn every 8 s until touched (swipe, arrows, dots). Quick easy spin: a flat route, or laps, of 26–34 min at 60 % of FTP, another each day. The tour under way, else one to start. Somewhere new: a route in a country not ridden yet, up to 75 min, its flag named. On a phone the card is compact (186 px tall). Ride now starts at once, to a finish line (`setRaceStart` with `solo`: your own length and start choices are untouched); See route opens it on Routes.
+- [x] The header is 28 px shorter on every screen; the home's moving background starts right under it, with a strip of it above the cards.
+- [ ] Ride it on the owner's devices; then merge.
 
 ## v1.25.0 — Route polish, deep: batch 2, and a sharp distance (branch `route-polish-b2`, 18 Dec)
 
