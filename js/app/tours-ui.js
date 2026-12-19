@@ -310,6 +310,7 @@ function renderTours() {
   syncGlobe();
 }
 document.addEventListener('bf:tour-region', renderTours);
+document.addEventListener('bf:synced', renderTours);
 addEventListener('resize', () => { for (const sec of document.querySelectorAll('.tc-region')) sec.querySelector('.tc-row')?.dispatchEvent(new Event('scroll')); if (flip) place(flip.el, target()); });
 if ($('rvTours')) bindRows($('rvTours'));
 $('rvTours')?.addEventListener('click', (e) => {

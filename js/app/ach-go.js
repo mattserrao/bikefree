@@ -9,6 +9,7 @@
 import { $, toast } from './core.js';
 import { routeFacts, factOf, minutesOf } from './route-browser.js';
 import { routeItems } from './routes-menu.js';
+import { flipDialog, flipView } from './flip.js';
 
 /** A General achievement's go. `ridden`: the places you have a ride in (a Set); `doc`: routes/general-achievements.json. */
 export function goOfGeneral(a, { ridden = new Set(), doc = {} } = {}) {
@@ -52,7 +53,7 @@ export function goLabel(go) {
 export async function goTo(go) {
   const [k, id, km] = String(go).split(':');
   const { setView, openRoute } = await import('./home.js');
-  if ($('achievements').open) $('achievements').close();
+  for (const d of ['achievements', 'kitDlg', 'profileDlg']) if ($(d).open) $(d).close();
   const velo = () => routeFacts().find((f) => f.item.velodrome)?.item;
   const workouts = () => { if ($('wkPick').hidden) $('wkOpen').click(); $('wkPick').scrollIntoView?.({ block: 'center' }); };
   const easy = async () => { const { easySpin } = await import('./today.js'); return (easySpin()?.f || routeFacts()[0])?.item; };
@@ -70,5 +71,6 @@ export async function goTo(go) {
   else { await openRoute(await easy()); if (k === 'ftp') await test(); else if (k === 'workout') workouts(); }
 }
 // (the Achievements screen's and the home's: one listener)
-document.addEventListener('click', (e) => { const el = e.target.closest?.('[data-go]'); if (el) goTo(el.dataset.go); });
+document.addEventListener('click', (e) => { const el = e.target.closest?.('[data-go]'); if (!el) return; const go = el.dataset.go;
+  if (!el.matches('button.ach-card')) goTo(go); else if (go === 'kit') flipDialog(el, $('kitDlg'), () => $('pdKit').click()); else flipView(el, () => goTo(go)); });   // ([1.30.0] the home's cards turn over)
 document.addEventListener('keydown', (e) => { const el = e.target.closest?.('.ach[data-go]'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); goTo(el.dataset.go); } });

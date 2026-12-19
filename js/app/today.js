@@ -11,7 +11,7 @@ import { gradesOf } from '../route-effort.js';
 import { isPointToPoint } from '../gpx.js';
 import { TOURS } from '../race/tours.js';
 import { routeFacts, minutesOf, dots } from './route-browser.js';
-import { setSelectedRouteId } from './routes-menu.js';
+import { routeItems, setSelectedRouteId } from './routes-menu.js';
 import { previewRoute, previewSelectedRoute } from './route-loading.js';
 import { showPane, setRaceStart, fmtPlanTime } from './route-options.js';
 import { setRouteWorkout } from './workouts-ui.js';
@@ -122,10 +122,12 @@ function go(i, smooth = true) {
 export async function renderToday() {
   const me = ++run, list = await slides();
   if (me !== run) return;
+  if (!list.length && box.style.minHeight && !routeItems.length) return;   // ([1.30.0] the routes aren't in yet: its place kept)
   box.hidden = !list.length;
   const html = !list.length ? '' : `<div class="td-row" style="${ROW}">${list.map((s) => `<article class="td-slide" style="${SLIDE}" data-slide="${s.key}" aria-label="${s.name}">${s.html}</article>`).join('')}</div>
     <div class="td-nav"><button type="button" data-td="-1" aria-label="Previous">‹</button><span class="td-dots">${list.map((s, i) => `<button type="button" data-td-to="${i}" aria-label="${s.name}"></button>`).join('')}</span><button type="button" data-td="1" aria-label="Next">›</button></div>`;
   if (html === last) return;
+  box.style.minHeight = '';
   const was = box.querySelectorAll('.td-slide')[at]?.dataset.slide;
   box.innerHTML = last = html;
   for (const s of list) s.after?.();
@@ -136,7 +138,11 @@ export async function renderToday() {
     at = i; mark();
   }, { passive: true });
   go(touched ? Math.max(0, list.findIndex((s) => s.key === was)) : 0, false);
+  requestAnimationFrame(() => { if (box.offsetHeight > 60) try { localStorage.setItem(ROOM, JSON.stringify([innerWidth, box.offsetHeight])); } catch { /* private mode */ } });
 }
+// [1.30.0] its place kept while the routes load (the cards below jumped down when it came in): as tall as last time
+const ROOM = 'bikefree.todayRoom';
+try { const [w, h] = JSON.parse(localStorage.getItem(ROOM) || '[]'); if (w === innerWidth && h > 60 && !last) { box.style.minHeight = `${h}px`; box.hidden = false; } } catch { /* nothing kept */ }
 box.classList.add('hub-today');
 box.setAttribute('role', 'region'); box.setAttribute('aria-label', "Today's ride");
 box.addEventListener('pointerdown', () => { touched = true; });   // (yours from here: no more turning by itself)
@@ -181,6 +187,7 @@ async function rideNow(x) {
 }
 
 onView((v) => { if (v === 'home') renderToday(); });
+document.addEventListener('bf:synced', () => renderToday());
 let paired = null;
 document.addEventListener('bf:devices', () => { if (trainer.connected !== paired) { paired = trainer.connected; renderToday(); } });
 for (const ev of ['bf:home', 'bf:routes', 'bf:tours']) document.addEventListener(ev, () => renderToday());

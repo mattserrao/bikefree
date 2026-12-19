@@ -38,15 +38,15 @@ function useStore() {
   A.sync = A.auth?.signedIn ? createDeviceSync({ url: A.config.url, anonKey: A.config.anonKey, auth: A.auth, storage: localStorage, profiles, rides: store, log: (m) => log('sync', m, 'debug') }) : null;
 }
 
-/** A sync now (when linked, signed in, online, not riding). reloadIfChanged: the page reloads when values came down. */
-export async function syncNow({ reloadIfChanged = false, quiet = true } = {}) {
+/** A sync now (when linked, signed in, online, not riding). What came down is shown in place ([1.30.0] no reload: synced.js). */
+export async function syncNow({ quiet = true } = {}) {
   if (!A.sync?.link || A.busy || session.running || (typeof navigator !== 'undefined' && navigator.onLine === false)) return null;
   A.busy = true; A.err = null; renderAccount();
   try {
     const r = await A.sync.syncNow();
     A.last = Date.now();
     if (!quiet) toast(r.pulled ? 'Synced — updated from your account' : 'Synced');
-    if (r.pulled && reloadIfChanged && !sessionStorage.getItem('bf-sync-reload')) { sessionStorage.setItem('bf-sync-reload', '1'); location.reload(); }
+    if (r.pulled) await (await import('./synced.js')).applySynced(r);
     return r;
   } catch (err) {
     A.err = err?.message || String(err);
@@ -66,9 +66,8 @@ if (config) {
     else if (r === 'recovery') { A.recovery = true; toast('Set a new password in Settings › Online account'); }
     else if (r) { toast(`Sign-in: ${r}`); log('app', `Sign-in failed: ${r}`, 'error'); }
     renderAccount();
-    // at start: what changed elsewhere comes down (the page reloads once to show it)
-    syncNow({ reloadIfChanged: true });
-    setTimeout(() => sessionStorage.removeItem('bf-sync-reload'), 15000);
+    // at start: what changed elsewhere comes down
+    syncNow();
   });
   document.addEventListener('bf:ride-saved', () => setTimeout(() => syncNow(), 1500));
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') syncNow(); });

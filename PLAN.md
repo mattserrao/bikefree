@@ -3576,7 +3576,7 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
-## v1.30.0 — Central Park as one route (branch `centralpark-test`, 19 Dec)
+## v1.31.0 — Central Park as one route (branch `centralpark-test`, 19 Dec)
 Owner: "completely remade … a single route instead of a grid", at Tokyo's quality. The free-ride NYC map is gone; Central Park is the whole Park Drive, 9.8 km, three laps to a race.
 - [x] The drive car-free, with a runners' lane and two bike lanes; the line at Tavern on the Green; peak fall, low golden sun.
 - [x] 6,500 trees from the map's woods and points, the park's paths, lakes at their levels, views opened to what lies off the drive.
@@ -3584,6 +3584,13 @@ Owner: "completely remade … a single route instead of a grid", at Tokyo's qual
 - [x] Race day: grandstands, flags and tents at the line, crowds at the park's corners. Segments, achievements, two jerseys. What riders earned on the old map stays.
 - [x] Second pass, the whole lap (owner: "expand on the still weak portions … make this a high quality map"): the mapped rock outcrops, 8,400 shrubs, flowers and reeds, fallen leaves under every tree, the park's stone wall with the avenue round it (taxis, parked cars, awnings), New York apartment fronts, parapets at the real arches, crossings, path mouths through the fences, the Reservoir, Meer and Lake seen from the drive, rowboats, a new Swedish Cottage and Boathouse, calmer reds, smooth lane lines.
 - [ ] The owner's review.
+
+## v1.30.0 — The menu's cards turn over; no refresh at start (branch `menu-flip-test`, 19 Dec)
+Owner: "there is a refresh bug on the main page shortly after it loads it refreshes once"; "last ride has a card flip-up animation. I'd like all main menu card clicks to carry this same design language"; "I'd like the last ride to show the route map on the right side"; "rider kit: clicking on items: how to display how to unlock them or show how you included them".
+- [x] The refresh: the account sync reloaded the page at start whenever another device had changed anything. What comes down is now shown in place (`js/app/synced.js`), after every sync. The home is drawn once for several asks, the last ride only when it changes, and Today's ride keeps its place while the routes load.
+- [x] One flip for the menu (`js/app/flip.js`): the profile, Achievements, Rider kit, Routes, Races and goal cards lift, turn over and grow into what they open; a closed window turns back into its card. Not under reduced motion.
+- [x] Last ride: numbers left, the route's map right.
+- [x] Rider kit: the item you tap is explained beside the rider: how to unlock it, progress and a way there; or how you earned it and when (`js/kit/why.js`).
 
 ## v1.29.0 — Spin the rider, filter the kit, drag the achievements (branch `kit-swipe-test`, 19 Dec)
 Owner: "in rider kit, have a toggle that filters unlocked vs all equipment"; "Allow drag on the 3d bike and ride so the user can spin"; "on main menu, achievements, able the user to swipe them along".

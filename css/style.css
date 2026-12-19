@@ -1651,6 +1651,42 @@ button.ach-card { border: 0; font: inherit; color: inherit; text-align: left; wi
 @media (hover: hover) { .ach-row { cursor: grab; } }
 .ach-row { user-select: none; -webkit-user-select: none; }
 .ach-row.dragging, .ach-row.dragging * { cursor: grabbing !important; }
+/* [1.30.0] the menu's cards turn over into what they open (js/app/flip.js); the screen's card fills the window */
+dialog.flipping { backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; pointer-events: none; }
+.tf-ghost { pointer-events: none; }
+.tf-ghost:popover-open { margin: 0; border: 0; padding: 0; background: none; overflow: visible; inset: auto; }
+.tf-ghost .tf-front { background: none; }
+.tf-like { flex: 1; min-height: 0; width: 100%; height: 100%; margin: 0 !important; transform: none !important; border-radius: 18px; }
+.tf-ghost .tf-back { padding: 22px 24px; align-content: start; } .tf-ghost .tf-back h2 { margin: 0; font-size: 20px; letter-spacing: -.2px; color: var(--ink, var(--text)); }
+.tf-screen .tf-back { background: var(--bg); border-radius: 0; box-shadow: none; }
+#achievements .ach-list { height: calc(100vh - 230px); }   /* (one height, loading or filtered: it doesn't jump) */
+/* [1.30.0] the last ride: its numbers on the left, the route's map on the right */
+.hub-last.has-map { grid-template-columns: minmax(0, 1fr) minmax(110px, 38%); gap: 16px; align-content: stretch; }
+.ls-tx { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.ls-map { width: 100%; height: 100%; min-height: 128px; border-radius: 12px; background: var(--chip, rgba(0,0,0,.05)); display: block; }
+.hub-last.has-map .ls-stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 8px 20px; }
+.hub-last .ls-stats small { white-space: nowrap; }
+.hub-last.has-map .ls-stats:has(> span:nth-child(4):last-child) { grid-template-columns: repeat(2, auto); }   /* (four: two and two) */
+@media (max-width: 700px) { .hub-last.has-map .ls-stats { grid-template-columns: repeat(2, auto); } }
+.ls-act { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 4px; } .ls-act .ls-more { font-size: 13px; }
+/* [1.30.0] the kit: the item you tapped, under the rider (a phone: kept at the foot of the screen) */
+.kit-body { grid-template-rows: auto 1fr; }
+.kit-view { grid-column: 1; grid-row: 1; } .kit-pick { grid-column: 2; grid-row: 1 / span 2; min-width: 0; }
+.kit-detail { grid-column: 1; grid-row: 2; margin: 0; min-height: 0; display: grid; gap: 6px; align-content: start; justify-items: start; font-size: 14px; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--hover); }
+.kit-detail:empty { display: none; }
+.kit-detail p { margin: 0; line-height: 1.4; } .kit-detail small { color: var(--muted); font-size: 12px; } .kit-detail .ach-bar { width: 100%; }
+.kit-detail .hbtn { margin-top: 4px; }
+.kd-top { display: flex; gap: 10px; align-items: center; } .kd-top > div { display: grid; gap: 3px; justify-items: start; } .kd-top b { font-size: 16px; line-height: 1.2; }
+.kd-top .kit-sw.drawn { background-color: #eef0f2 !important; }
+.kd-tag { font-style: normal; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--surface); color: var(--ink-2); border: 1px solid var(--line); }
+.kd-tag.got { background: #dff3e4; color: #1b6b35; border-color: transparent; }
+.kd-when { color: var(--ink-2); font-size: 13px; }
+.kit-item.look { border-color: var(--muted); } .kit-item.on { border-color: var(--accent, #ff7a1a); }
+@media (max-width: 620px) {
+  .kit-body { display: block; } .kit-view { margin-bottom: 14px; }
+  .kit-detail { position: sticky; bottom: -16px; z-index: 1; margin-top: 12px; background: var(--surface); box-shadow: 0 -6px 20px rgba(0,0,0,.14); }
+  .kit-detail.idle { display: none; }
+}
 /* [1.6.2] the kit: an unlock's hint on one line (all of it on hover, and under the grid when picked: #kitDetail) */
 .kit-item .lock { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* a phone: the rider a smaller square, the slots one sideways row each, so the items start on the first screen */

@@ -120,6 +120,13 @@ export async function nextGoals(n, started = []) {
   return [...begun, ...fresh].slice(0, n);
 }
 
+/** [1.30.0] One General achievement, for the kit it earns: { a, have, need, text, ridden, doc } (goOfGeneral's facts too), or null. */
+export async function goalStatus(id) {
+  const doc = await loadDoc();
+  if (!doc) return null;
+  const f = await facts(), x = generalStatus(doc, f).find((y) => y.a.id === id);
+  return x ? { a: x.a, have: x.have, need: x.need, text: progressOf(x), ridden: new Set(f.rides.map((r) => r.place).filter(Boolean)), doc } : null;
+}
 /** The Achievements panel's General section (cards like a map's). */
 export async function generalCards() {
   const doc = await loadDoc();

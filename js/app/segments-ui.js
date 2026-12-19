@@ -12,6 +12,7 @@
 // (Part of the app: js/app.js imports every module in js/app/.)
 import { CATEGORIES, catOf, buildFeed, levelTimes } from './ach-feed.js';   // [1.5.2]
 import { ACH_ICONS } from './ach-toast.js';
+import { settled } from './flip.js';
 import { goOfMap, routeFor } from './ach-go.js';   // [1.28.0]
 import { swatchCss, kitSeen } from './kit-ui.js';
 import { routeAt } from '../gpx.js';
@@ -588,6 +589,7 @@ $('achCat').addEventListener('change', (e) => {
 async function openAchievements() {
   $('achList').innerHTML = '<p class="muted">Loading…</p>';
   if (!$('achievements').open) $('achievements').showModal();
+  await settled($('achievements'));   // ([1.30.0] the card turns over first: 760 rows drawn under it made it stutter)
   try { await renderAchievements(); } catch (err) { $('achList').innerHTML = `<p class="muted">Could not load the achievements (${escapeHtml(err?.message || err)}).</p>`; }
 }
 $('achBtn')?.addEventListener('click', openAchievements);

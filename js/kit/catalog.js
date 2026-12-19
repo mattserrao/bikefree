@@ -536,7 +536,7 @@ export const DEFAULT_KIT = { jersey: 'jersey-bikefree', shorts: 'shorts-black', 
 /** Items to earn (not the defaults, not the free skin tones). */
 export const EARNABLE = KIT_ITEMS.filter((i) => !i.unlock.some((r) => r.type === 'default' || r.type === 'free'));
 
-const idMatch = (pat, id) => (pat.startsWith('*') ? id.endsWith(pat.slice(1)) : id === pat);
+export const ruleMatches = (pat, id) => (pat.startsWith('*') ? id.endsWith(pat.slice(1)) : id === pat);
 
 /**
  * The facts a rider's unlocks come from: { level, achievements: Set of unlocked ids, segmentTop: { climb, sprint },
@@ -565,7 +565,7 @@ function ruleHolds(r, f) {
   switch (r.type) {
     case 'default': case 'free': return true;
     case 'level': return f.level >= r.level;
-    case 'achievement': return r.ids.some((p) => [...f.achievements].some((id) => idMatch(p, id)));
+    case 'achievement': return r.ids.some((p) => [...f.achievements].some((id) => ruleMatches(p, id)));
     case 'segmentTop': return !!f.segmentTop?.[r.kind];
     case 'race': return (f.races || []).some((x) => x.place <= r.place && x.field >= (r.minField || 1) && (!r.difficulty || x.difficulty === r.difficulty));
     case 'season': return (f.rideDates || []).some((t) => inSeason(t, r.from, r.to));

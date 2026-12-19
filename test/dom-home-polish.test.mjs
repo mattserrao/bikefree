@@ -45,7 +45,7 @@ test('the last-ride card flips open into the recent rides; All rides opens the s
       summary: { distanceM: 12000 + k * 1000, timerS: 1800, avgPower: 180, ascentM: 140, avgSpeed: 7 }, samples: [] });
   }
   $('homeLink').click();
-  await page.until(() => !$('hubLast').hidden && /tap for recent rides/.test($('hubLast').textContent), 5000, 'the last ride');
+  await page.until(() => !$('hubLast').hidden && /Recent rides/.test($('hubLast').textContent), 5000, 'the last ride');
   $('hubLast').querySelector('.ls-name').click();
   await page.until(() => doc.querySelector('.rr-flip'), 2000, 'flipped open');
   const cards = doc.querySelectorAll('.rr-flip .rr-card');
