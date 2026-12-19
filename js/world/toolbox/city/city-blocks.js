@@ -37,10 +37,10 @@ KINDS.pavilion = { mix: [[2, 1]], walls: ['#a98d78', '#d8cdbb', '#8a6a58', '#e4d
 // [central park, 19 Dec 2026] New York round the park: prewar apartment houses (a limestone foot, brick above, a cornice, the top floors stepped back, a water tank),
 // Fifth Avenue's limestone fronts, brownstones in the side streets, Midtown's glass; no shop signs on the park's side
 const BRICK = ['#a8876a', '#b5977a', '#9a6f55', '#c4ab8c', '#8c5f4a', '#d0bd9f', '#ab8d74', '#bfa286'], LIME = ['#d8cdb6', '#cdc1a8', '#e0d7c3', '#c6b89d', '#d3c6ac'];
-KINDS.prewar = { mix: [[2, .92], [6, .08]], walls: [...BRICK, ...BRICK, ...LIME], minM: 40, maxM: 62, fh: 3.35, shop: 0, lit: .3, warm: .9, blades: 0, foot: '#d2c7b0', cornice: 1, step: [10, 3] };
-KINDS.fifth = { mix: [[2, .95], [3, .05]], walls: [...LIME, ...LIME, ...LIME, ...BRICK], minM: 38, maxM: 58, fh: 3.4, shop: 0, lit: .3, warm: .9, blades: 0, foot: '#dcd2be', cornice: 1, step: [9, 2.6] };
-KINDS.brownstone = { mix: [[2, 1]], walls: ['#6e4a3a', '#7d5845', '#8a6450', '#9a6a52', '#d8cdb6', '#a8876a'], minM: 14, maxM: 22, fh: 3.5, shop: 0, lit: .3, warm: .9, blades: 0, cornice: .8 };
-KINDS.harlem = { mix: [[2, .9], [6, .1]], walls: [...BRICK, '#8a5a44', '#7c5548', '#9a6f55'], minM: 18, maxM: 34, fh: 3.2, shop: 0, lit: .3, warm: .85, blades: 0, foot: '#c4b69c', cornice: .8 };
+KINDS.prewar = { mix: [[8, .94], [6, .06]], walls: [...BRICK, ...BRICK, ...LIME], minM: 40, maxM: 62, fh: 3.35, shop: 0, lit: .3, warm: .9, blades: 0, foot: '#d2c7b0', cornice: 1, step: [10, 3] };
+KINDS.fifth = { mix: [[8, .96], [3, .04]], walls: [...LIME, ...LIME, ...LIME, ...BRICK], minM: 38, maxM: 58, fh: 3.4, shop: 0, lit: .3, warm: .9, blades: 0, foot: '#dcd2be', cornice: 1, step: [9, 2.6] };
+KINDS.brownstone = { mix: [[8, 1]], walls: ['#6e4a3a', '#7d5845', '#8a6450', '#9a6a52', '#d8cdb6', '#a8876a'], minM: 14, maxM: 22, fh: 3.5, shop: 0, lit: .3, warm: .9, blades: 0, cornice: .8 };
+KINDS.harlem = { mix: [[8, .92], [6, .08]], walls: [...BRICK, '#8a5a44', '#7c5548', '#9a6f55'], minM: 18, maxM: 34, fh: 3.2, shop: 0, lit: .3, warm: .85, blades: 0, foot: '#c4b69c', cornice: .8 };
 KINDS.midtown = { mix: [[1, .48], [4, .24], [2, .2], [3, .08]], walls: [...COOL, ...COOL, ...LIME, '#4a545c', '#5b6a74'], minM: 60, maxM: 190, fh: 3.9, shop: 0, lit: .45, warm: .55, blades: 0, step: [34, 4] };
 const TRIM = ['#2b2f33', '#4a4f53', '#83888a', '#c9c6be', '#5b4a3c', '#1f2a33'];
 
@@ -201,6 +201,14 @@ export function cityMaterial(cfg = {}, low = false, rooms = null) {
             else if (k < 4.) { vec2 c2 = q / .7; c2.x += .5 * mod(floor(c2.y), 2.); float r = length(fract(c2) - .5); pat = 1. - mix(smoothstep(.1 + .28 * cb1(floor(c2 / 4.)), .06 + .28 * cb1(floor(c2 / 4.)), r), .3, clamp(pu * 2.5, 0., 1.)); }  // pierced metal
             else { pat = clamp(cbBand(fv, 0., 1.1, pv) + cbBand(fu, 0., .14, pu), 0., 1.); }                                                                                              // glass boxes
             pat = clamp(pat, 0., 1.); vec3 lc = mix(vec3(1., .84, .6), mix(vec3(.75, .88, 1.), vec3(1., .72, .74), step(.5, fract(sd * 31.))), step(.62, fract(sd * 23.))); W = mix(vec3(.12, .13, .15), W, pat); cbGlow += lc * (1. - pat) * uCbDusk * (.34 + .2 * sin(v * .12 + sd * 9.) + .16 * cb1(vec2(fl, sd * 7.))) * (1. - .5 * cbBand(fv, 0., .5, pv)); g = 0.; on = 1.; far = 1.;
+          } else if (ty > 7.5) {                                                                               // [central park, second pass] a New York apartment house: sash windows by ones and pairs, stone sills and lintels, shades half drawn, the odd air conditioner, string courses
+            float b3 = mod(col + floor(sd * 7.), 4.), wide = step(2.5, b3) * step(.3, fract(sd * 5.3)); x0 = bw * mix(.31, .13, wide); x1 = bw - x0; y0 = fh * .24; y1 = fh * .83; g = cbBand(fu, x0, x1, pu) * cbBand(fv, y0, y1, pv); vec3 lime = vec3(.56, .5, .4); float close = 1. - smoothstep(.05, .22, max(pu, pv)), base = 1. - step(1.5, fl), my = mix(y0, y1, .5);
+            float crs = abs(fract(v / .42) - .5); W *= 1. - .2 * base * smoothstep(.44, .49, crs) * close; W *= 1. - .1 * (1. - base) * step(.5, fract(v / .16)) * close;
+            float lin = cbBand(fu, x0 - .2, x1 + .2, pu) * cbBand(fv, y1, y1 + .3, pv), sill = cbBand(fu, x0 - .18, x1 + .18, pu) * cbBand(fv, y0 - .18, y0, pv), key = cbBand(fu, bw * .5 - .14, bw * .5 + .14, pu) * cbBand(fv, y1, y1 + .42, pv); W = mix(W, lime, clamp(sill + lin * step(.4, fract(sd * 13.)) + key * step(.7, fract(sd * 13.)), 0., 1.)); W *= 1. - .35 * cbBand(fv, y0 - .3, y0 - .18, pv) * cbBand(fu, x0 - .1, x1 + .1, pu);
+            float belt = cbBand(fv, 0., .26, pv) * step(abs(mod(fl - 2., mix(4., 6., step(.5, fract(sd * 3.1))))), .5) * step(1.5, fl); W = mix(W, lime * 1.05, belt); W *= 1. - .3 * cbBand(fv, fh - .16, fh, pv) * step(abs(mod(fl - 1., mix(4., 6., step(.5, fract(sd * 3.1))))), .5);
+            float bl = cb1(vec2(col * 2.3 + sd * 71., fl * 5.9)), shade = step(.48, bl) * cbBand(fv, y1 - (y1 - y0) * (bl - .4) * 1.15, y1 + .1, pv) * g, fr = cbBand(fv, my - .05, my + .05, pv) + wide * cbBand(fu, bw * .5 - .07, bw * .5 + .07, pu) + cbBand(fu, x0, x0 + .07, pu) + cbBand(fu, x1 - .07, x1, pu) + cbBand(fv, y1 - .07, y1, pv);
+            fr += close * step(my, fv) * (cbBand(fu, mix(x0, x1, .25) - .02, mix(x0, x1, .25) + .02, pu) + cbBand(fu, mix(x0, x1, .75) - .02, mix(x0, x1, .75) + .02, pu)) * step(.45, fract(sd * 19.)); fr = clamp(fr, 0., 1.); vec3 fc = fract(sd * 23.) < .55 ? vec3(.62, .6, .54) : fract(sd * 23.) < .8 ? vec3(.045, .06, .05) : vec3(.12, .07, .045);
+            float ac = step(.84, id) * (1. - base) * cbBand(fu, bw * .5 - .36, bw * .5 + .36, pu) * cbBand(fv, y0, y0 + .44, pv); W = mix(W, mix(vec3(.6, .54, .42), vec3(.46, .42, .34), step(.75, bl)), shade); W = mix(W, fc, fr * g); W = mix(W, vec3(.3, .3, .28) * (1. - .4 * step(.5, fract(fv / .08)) * close), ac); g *= (1. - fr) * (1. - shade) * (1. - ac); on = step(mix(idf, id, .85), lit * .8);
           } else if (ty > 6.5) {                                                                              // a station of 1914: brick, white stone, round-headed windows
             float br = 1. - smoothstep(.02, .06, pv); vec2 bq = vec2(u / .22, v / .072); bq.x += .5 * mod(floor(bq.y), 2.); vec2 bf = abs(fract(bq) - .5); W = wallC * (.8 + .34 * cb1(floor(bq)) * br + .17 * (1. - br)); W *= 1. - .3 * br * step(.44, max(bf.x, bf.y * .9)); vec3 st = vCt * (.9 + .1 * cb1(floor(vec2(u / .6, v / .3))));
             W = mix(W, st, clamp(cbBand(fv, 0., .42, pv) + cbBand(fv, fh * .5 - .1, fh * .5 + .1, pv) * .9 + cbBand(fu, -.2, .2, pu) + cbBand(fu, bw - .2, bw + .2, pu), 0., 1.)); x0 = bw * .24; x1 = bw * .76; y0 = fh * .2; y1 = fh * .84; float r0 = (x1 - x0) * .5, cy = y1 - r0; vec2 c2 = vec2(fu - bw * .5, fv - cy); float rd = c2.y > 0. ? length(c2) : abs(c2.x), e = max(pu, pv), sur = (1. - smoothstep(r0 + .26 - e, r0 + .26 + e, rd)) * step(y0 - .24, fv); g = (1. - smoothstep(r0 - e, r0 + e, rd)) * cbBand(fv, y0, y1 + .2, pv); W = mix(W, st, sur * (1. - g)); W *= 1. - .25 * cbBand(fv, -.2, 0., pv);
@@ -221,7 +229,7 @@ export function cityMaterial(cfg = {}, low = false, rooms = null) {
       .replace(anchor('#include <roughnessmap_fragment>'), '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .35, cbGlass);')
       .replace(anchor('#include <emissivemap_fragment>'), '#include <emissivemap_fragment>\ntotalEmissiveRadiance += cbGlow;');
   };
-  m.customProgramCacheKey = () => `bf-city-blocks-2${low ? '-low' : ''}`; return m;
+  m.customProgramCacheKey = () => `bf-city-blocks-3${low ? '-low' : ''}`; return m;
 }
 
 // ---------------------------------------------------------------------------------------------------------------- signs
@@ -295,11 +303,11 @@ function farBlock(S, { x, z, w, d, H, rot = 0, y, sd }) {
 
 function building(S, N, b, y, low, light = null) {
   const { K, sd, H } = b, sp = b.special, c = new THREE.Color(sp?.wall || pick(K.walls, h01(b.x * .7, b.z))).multiplyScalar(.95), t = new THREE.Color(sp?.trim || pick(TRIM, h01(b.z, b.x * .3))), roof = new THREE.Color(pick(['#7d7f80', '#8f8f8b', '#6f7375', '#a09c94'], sd)), near = b.close && !low;
-  const bayM = { 1: 3, 2: 3.2, 3: 3.4, 4: 3, 5: 4.2, 6: 5.4 }[b.type] || 3, fh0 = K.fh, shopAt = sp?.shop ?? (h01(b.x, 4.4) < K.shop ? 1 : 0), gh = b.kind === 'small' ? 0 : Math.min(H * .5, sp?.gh || (shopAt ? 4.4 + 1.4 * h01(sd, 6) * (b.A > 500 ? 1.6 : 1) : 4.2)), podium = sp?.podium ?? (K.podium && H > 52 ? K.podium : K.step && H > 34 && b.A > 260 ? H - K.step[0] * (.7 + .6 * h01(sd, 12)) : 0), tower = podium ? inset(b.pts, sp?.setback || (K.step ? K.step[1] * (.8 + .5 * h01(sd, 8)) : 3 + 5 * h01(sd, 8))) : null, top0 = tower ? podium : H;
+  const bayM = { 1: 3, 2: 3.2, 3: 3.4, 4: 3, 5: 4.2, 6: 5.4, 8: 3.1 }[b.type] || 3, fh0 = K.fh, shopAt = sp?.shop ?? (h01(b.x, 4.4) < K.shop ? 1 : 0), gh = b.kind === 'small' ? 0 : Math.min(H * .5, sp?.gh || (shopAt ? 4.4 + 1.4 * h01(sd, 6) * (b.A > 500 ? 1.6 : 1) : 4.2)), podium = sp?.podium ?? (K.podium && H > 52 ? K.podium : K.step && H > 34 && b.A > 260 ? H - K.step[0] * (.7 + .6 * h01(sd, 12)) : 0), tower = podium ? inset(b.pts, sp?.setback || (K.step ? K.step[1] * (.8 + .5 * h01(sd, 8)) : 3 + 5 * h01(sd, 8))) : null, top0 = tower ? podium : H;
   const floors = Math.max(1, Math.round((top0 - gh - .6) / fh0)), fh = (top0 - gh - .6) / floors, lit = K.lit * (.75 + .5 * h01(sd, 9)), warm = K.warm, base = y;
   const shopId = sp?.shopId ?? pick(SHOPS[b.kind] || SHOPS.pencil, h01(b.x, b.z * .9));
   for (const w of b.walls) {
-    const n = Math.max(1, Math.round(w.L / bayM)), bw = w.L / n, blank = w.party, ty = blank ? (w.top >= top0 - 2 ? 0 : 2) : b.type, shop = shopAt && !blank && (w.front || b.near < 90 && w.L > 4) ? 1 : 0;
+    const n = Math.max(1, Math.round(w.L / bayM)), bw = w.L / n, blank = w.party, ty = blank ? (w.top >= top0 - 2 ? 0 : b.type === 8 ? 8 : 2) : b.type, shop = shopAt && !blank && (w.front || b.near < 90 && w.L > 4) ? 1 : 0;
     const foot = K.foot && !blank && H > 20 ? gh + fh * (H > 34 ? 2 : 1) : 0, BB = [ty, sd, fh, blank ? Math.max(bw, 4) : bw], GG = [blank ? 0 : gh, blank ? lit * .5 : lit, warm, shop ? 1 + shopId : 0];
     if (foot) S.wall(w.x, w.z, w.u, w.w, y - 3, y + foot, y, new THREE.Color(K.foot).multiplyScalar(.95), t, BB, GG, 0, w.L, top0);   // (the limestone foot: the same windows, another stone)
     S.wall(w.x, w.z, w.u, w.w, foot ? y + foot : y - 3, y + top0, y, c, t, BB, GG, 0, w.L, top0);

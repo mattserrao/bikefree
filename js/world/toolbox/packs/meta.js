@@ -325,7 +325,7 @@ export const PACK_META = {
     firstUsedBy: 'centralpark',
     description: 'American elm, London plane, pin oak, red oak, sugar maple, red maple, tupelo, ginkgo and late green hardwoods in fall colour; hydrangea, viburnum, azalea, witch hazel, yew, ferns; mown lawn, fallen leaves; Manhattan schist.',
     variants: { elm: 2, plane: 2, pinoak: 2, redoak: 2, sugar: 2, scarlet: 2, tupelo: 1, ginkgo: 1, late: 2 },
-    flowerZones: { valley: ['leaffall'], subalpine: ['leaffall'], alpine: ['leaffall'], east: ['leaffall'], creek: ['leaffall', 'fernb'] },
+    flowerZones: { valley: ['parklawn'], subalpine: ['parklawn'], alpine: ['parklawn'], east: ['parklawn'], creek: ['parklawn'] },
     groundcover: ['parklawn', 'meadowgrass', 'leaffall'],
     models: {
       trees: lods(['elm0', 'elm1', 'plane0', 'plane1', 'pinoak0', 'pinoak1', 'redoak0', 'redoak1', 'sugar0', 'sugar1', 'scarlet0', 'scarlet1', 'tupelo0', 'ginkgo0', 'late0', 'late1']),

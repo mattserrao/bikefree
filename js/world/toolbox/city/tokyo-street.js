@@ -15,7 +15,7 @@ const FOOT = { boathouse: 0, kobune: 0, kobune2: 0, hanami: .6, chochinretsu: 0,
 
 // [central park, 19 Dec 2026] the park's own (tools/centralpark_kit.py); a scene names its kit: "street": { "kit": "models/nyc/park-street.json" }
 Object.assign(REACH, { parklamp: 260, parkbench: 110, parkbin: 100, parkrecycle: 100, parksign: 120, parkrail: 130, parkhoop: 100, citibike: 170, pretzels: 170, hotdogs: 170, icecream: 170, carriage: 220, horse: 200, horse2: 200, pedicab: 180, parkscart: 180, leafpile: 110, erratic1: 220, erratic2: 220, erratic3: 220, schist1: 300, schist2: 300, schist3: 300, schist4: 300, schist5: 300, parapet: 200, watertank: 900, azalea: 130, hydrangea: 140, viburnum: 170, yew: 150, witchhazel: 190, sumac: 170, asters: 90, mums: 100, barberry: 140, fernclump: 80, reeds: 160, fountaingrass: 100, canopy: 260 });
-Object.assign(FOOT, { parklamp: .5, parkrail: 0, parkhoop: 0, leafpile: 0, parapet: .5, watertank: 0, canopy: 0, schist1: .8, schist2: .8, schist3: .8, schist4: .8, schist5: .8, asters: .7, mums: .7, fernclump: 0, reeds: 0, fountaingrass: 0 });
+Object.assign(FOOT, { parklamp: .5, parkrail: 0, parkhoop: 0, leafpile: 0, parapet: .5, watertank: 0, canopy: 0, schist1: 0, schist2: 0, schist3: 0, schist4: 0, schist5: 0, asters: .7, mums: .7, fernclump: 0, reeds: 0, fountaingrass: 0 });
 export async function loadStreetKit(path = 'models/nippon/tokyo-street.json') {
   const at = (p) => new URL(`../../../../${p}`, import.meta.url), d = await (await fetch(at(path))).json(), out = new Map();
   for (const [name, lods] of Object.entries(d.assets)) {

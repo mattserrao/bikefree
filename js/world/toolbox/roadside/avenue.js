@@ -55,6 +55,7 @@ export function surfaceMaterial(cfg) {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uAv: { value: [C(cfg.asphalt || '#5b5f63'), C(cfg.walk || '#a8a399'), C(cfg.kerb || '#b4b1aa'), C(cfg.stone || '#b3aa9a'), C(cfg.lawn || '#5f7d3c'), C(cfg.gravel || '#b9b0a0')] } });
     s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute vec2 aK; flat varying float vK; varying float vL; varying vec3 vAw;').replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvK = aK.x; vL = aK.y; vAw = (modelMatrix * vec4(position, 1.)).xyz;');
+    if (cfg.leaves || cfg.upright) s.fragmentShader = s.fragmentShader.replace(anchor('#include <normal_fragment_begin>'), '#include <normal_fragment_begin>\nnormal = normalize(vNormal);');   // (seen from either side a surface keeps its own normal: a kerb's face turned down took the ground's gold light)
     s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nuniform vec3 uAv[6]; flat varying float vK; varying float vL; varying vec3 vAw;\n${HASH_GLSL}\n${ASPHALT}\nfloat avJ(vec2 p, float w) { vec2 q = abs(fract(p) - .5); vec2 e = fwidth(p) + 1e-4; vec2 j = smoothstep(.5 - w - e, .5 - w + e * .2, q); return max(j.x, j.y) * (1. - smoothstep(.25, .7, max(e.x, e.y))); }`)
       .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
       { vec2 w = vAw.xz; float fine = 1. - smoothstep(.02, .09, fwidth(w.x) + fwidth(w.y)); vec3 c;
@@ -65,11 +66,11 @@ export function surfaceMaterial(cfg) {
         else if (vK > 4.5) { float g = vn2(w * 31.), rake = sin((w.x * .8 + w.y * .6) * 21. + 2. * vn2(w * .3)); c = uAv[5] * (.86 + .26 * vn2(w * .5)) * (1. + ((g - .5) * .55 + rake * .06) * fine); }
         else if (vK > 3.5) { float b = vn2(w * 19.), cl = vn2(w * .33), mow = step(.5, fract(dot(w, vec2(.6, .8)) / 3.2)); c = uAv[4] * (.78 + .34 * cl) * (.94 + .12 * mow); c *= 1. + (b - .5) * .7 * fine; c = mix(c, vec3(.36, .3, .12), .22 * smoothstep(.62, .8, vn2(w * .9))); }
         else { vec2 g = w / vec2(1.2, .6); g.x += .5 * mod(floor(g.y), 2.); float id = hw21(floor(g)); c = uAv[3] * (.9 + .16 * id) * (1. - .22 * avJ(g, .012)); c *= .92 + .14 * vn2(w * .2); }
-        ${cfg.leaves ? `{ float lw = vK < .5 ? smoothstep(${(cfg.leafFrom ?? 4).toFixed(1)}, ${(cfg.leafTo ?? 7).toFixed(1)}, vL) * .5 : vK > 3.5 ? .34 : .16, pt = smoothstep(.34, .78, vn2(w * .13 + 3.)) * (.5 + vn2(w * .9)); lw *= pt * ${Number(cfg.leaves).toFixed(2)}; vec2 q = w * 8.5, id = floor(q), o = fract(q) - .5; float h = hw21(id), a = h * 43.; o = mat2(cos(a), sin(a), -sin(a), cos(a)) * o; float px = fwidth(q.x) + fwidth(q.y), leaf = (1. - smoothstep(.34, .46, length(o * vec2(1., 1.7)))) * step(h, lw), b = hw21(id + 19.);
+        ${cfg.leaves ? `{ float lw = vK < .5 ? smoothstep(${(cfg.leafFrom ?? 4).toFixed(1)}, ${(cfg.leafTo ?? 7).toFixed(1)}, vL) * .5 : vK > 3.5 ? .34 : .16, pt = smoothstep(.34, .78, vn2(w * .13 + 3.)) * (.5 + vn2(w * .9)); lw *= pt * (vK > 1.5 && vK < 2.5 ? 0. : 1.) * ${Number(cfg.leaves).toFixed(2)}; vec2 q = w * 8.5, id = floor(q), o = fract(q) - .5; float h = hw21(id), a = h * 43.; o = mat2(cos(a), sin(a), -sin(a), cos(a)) * o; float px = fwidth(q.x) + fwidth(q.y), leaf = (1. - smoothstep(.34, .46, length(o * vec2(1., 1.7)))) * step(h, lw), b = hw21(id + 19.);
           vec3 lc = b < .34 ? vec3(.5, .22, .05) : b < .62 ? vec3(.56, .36, .08) : b < .84 ? vec3(.34, .1, .04) : vec3(.27, .16, .07); c = mix(c, mix(lc * (.8 + .4 * hw21(id + 7.)), vec3(.42, .22, .06), smoothstep(.8, 2.2, px)), mix(leaf, lw * .55, smoothstep(.8, 2.2, px))); }` : ''}
         diffuseColor.rgb = c; }`);
   };
-  m.customProgramCacheKey = () => `bf-avenue-3${cfg.leaves ? `l${cfg.leaves}|${cfg.leafFrom}|${cfg.leafTo}` : ''}`; return m;
+  m.customProgramCacheKey = () => `bf-avenue-3${cfg.upright ? 'u' : ''}${cfg.leaves ? `l${cfg.leaves}|${cfg.leafFrom}|${cfg.leafTo}` : ''}`; return m;
 }
 
 export class Avenue {
