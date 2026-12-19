@@ -62,6 +62,11 @@ export class StreetPeople {
 export function peopleSpots(list, A, { low = false, crowdAt = null } = {}) {
   const out = [], h = (a, b = 0) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); }, at = (q, dx, dz, turn, clip, o = {}) => { const a = q.rot * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); out.push({ x: q.x + dx * c + dz * s, y: q.y, z: q.z - dx * s + dz * c, yaw: a + Math.PI + turn, clip, ...o }); };
   for (const q of list) { const r = h(q.x, q.z); if (low && r > .5) continue;   // (a model looks along its −z; a figure along +z)
+    if (q.asset === 'hanami') for (const [x, z, t] of [[-.95, .15, -1.5], [.95, -.1, 1.5], [.1, .85, 3.1], [-.5, -.85, .2], [.6, -.8, -.3]]) if (h(q.x + x, q.z) < .84) { at(q, x, z, t + (h(q.x, x) - .5) * .5, CLIP.sit, { seat: 1 }); out[out.length - 1].y -= .4; }   // (kneeling on the sheet)
+    if (q.asset === 'demise') { at(q, 0, .55, 0, CLIP.idle); for (const [x, z, t] of [[-.6, -1.7, 3.1], [.5, -1.9, 2.9], [1.1, -2.3, 2.6]]) if (h(q.x, x) < .8) at(q, x, z, t, h(x, q.z) < .5 ? CLIP.phone : CLIP.idle); }
+    if (q.asset === 'meihi') { at(q, -.6, -1.9, 0, CLIP.idle); at(q, .1, -2.0, .1, CLIP.wave); at(q, -.2, -5.2, Math.PI, CLIP.photo); }
+    if (q.asset === 'kobune' || q.asset === 'kobune2') { at(q, 0, 0, 0, CLIP.sit, { seat: 1 }); out[out.length - 1].y -= .02; if (r < .8) { at(q, 0, 1.1, Math.PI, CLIP.sit, { seat: 1 }); out[out.length - 1].y -= .02; } }
+    if (q.asset === 'uplight' && r < .16) at(q, 1.6, -1.8, Math.PI + .3, CLIP.photo);
     if (q.asset === 'bench' && r < .5) { at(q, -.4, -.04, 0, CLIP.sit, { seat: 1 }); if (r < .24) at(q, .35, -.04, -.3, CLIP.sit, { seat: 1 }); }
     if (q.asset === 'cafe') for (const [k, x] of [[0, -.95], [1, .95]]) { if (h(q.x, k) < .75) at(q, x, -.66, Math.PI, CLIP.sit, { seat: 1 }); if (h(q.z, k) < .75) at(q, x, .66, 0, CLIP.sit, { seat: 1 }); }
     if (q.asset === 'busstop') { for (let i = 0; i < 2 + Math.floor(r * 3); i++) at(q, -1.5 + i * .85, -.5 - .3 * h(i, r), (h(q.x, i) - .5) * .9, [CLIP.idle, CLIP.phone, CLIP.look][i % 3]); at(q, -1.1, .32, 0, CLIP.sit, { seat: 1 }); }
@@ -69,5 +74,5 @@ export function peopleSpots(list, A, { low = false, crowdAt = null } = {}) {
     if (q.asset === 'jihans' && r < .55) at(q, -.6 + r, -.95, Math.PI, CLIP.idle); if (q.asset === 'annai' && r < .8) { at(q, -.3, -1.1, Math.PI, CLIP.look); at(q, .45, -1.2, Math.PI + .3, CLIP.phone); } if (q.asset === 'koban') at(q, 1.4, -2.6, 0, CLIP.look);
     if (q.asset === 'signal' && r < .62) for (let i = 0; i < 1 + Math.floor(r * 6); i++) { const a = q.rot * Math.PI / 180; out.push({ x: q.x + Math.cos(a) * (.9 + .5 * h(i, r)) + Math.sin(a) * (1.1 + i * .62), y: q.y, z: q.z - Math.sin(a) * (.9 + .5 * h(i, r)) + Math.cos(a) * (1.1 + i * .62), yaw: a - Math.PI / 2, clip: [CLIP.idle, CLIP.phone, CLIP.idle, CLIP.look][i % 4] }); }
   }
-  return out.filter((p) => { const r = A?.road(p.x, p.z); return r && !(crowdAt?.(r.s) && Math.abs(r.lat) < 11); });
+  return out.filter((p) => { const r = A?.road(p.x, p.z); return !r || !(crowdAt?.(r.s) && Math.abs(r.lat) < 11); });
 }

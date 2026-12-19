@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 rgb = lambda h: tuple(int(h.lstrip('#')[i:i + 2], 16) / 255 for i in (0, 2, 4))
 # the sheet: name → x, y, w, h in px of 1024 (v down)
 SHEET = {'jihan0': (8, 8, 190, 352), 'jihan1': (206, 8, 190, 352), 'jihan2': (404, 8, 190, 352), 'map': (602, 8, 200, 200), 'bus': (602, 216, 200, 60), 'busside': (602, 284, 414, 76), 'menu0': (810, 8, 100, 200), 'menu1': (918, 8, 98, 200), 'taxi': (810, 216, 100, 60), 'stop': (918, 216, 98, 60),
-         'poster0': (8, 368, 130, 180), 'poster1': (146, 368, 130, 180), 'poster2': (284, 368, 130, 180), 'noren0': (422, 368, 240, 100), 'noren1': (422, 476, 240, 72), 'subway': (670, 368, 346, 84), 'plate': (670, 460, 120, 60), 'koban': (798, 460, 218, 60), 'parking': (8, 556, 100, 100), 'cross': (116, 556, 100, 100), 'post': (224, 556, 100, 100), 'time': (332, 556, 120, 160), 'street': (460, 556, 240, 64)}
+         'poster0': (8, 368, 130, 180), 'poster1': (146, 368, 130, 180), 'poster2': (284, 368, 130, 180), 'noren0': (422, 368, 240, 100), 'noren1': (422, 476, 240, 72), 'subway': (670, 368, 346, 84), 'plate': (670, 460, 120, 60), 'koban': (798, 460, 218, 60), 'parking': (8, 556, 100, 100), 'cross': (116, 556, 100, 100), 'post': (224, 556, 100, 100), 'time': (332, 556, 120, 160), 'street': (460, 556, 240, 64), 'chidori': (708, 556, 240, 84), 'bonbori': (8, 732, 140, 184)}
 
 
 class P:
@@ -258,7 +258,47 @@ def teamcar(m):
     for i, (x, c) in enumerate(((-.55, '#c9302a'), (-.18, '#f4f4f0'), (.2, '#c9302a'), (.56, '#15171a'))): m.into(M(lambda q: bicycle(q, c, 0, False)), at=(x, -.55 + .1 * (i % 2), 1.55), deg=180 * (i % 2), scale=.97)
 
 
-ASSETS = [sedan, hatch, suv, taxi, kei, truck, bus, scooter, teamcar, motobike, jihans, bikes, planter, ikegaki, satsuki, ueki, bench, gardpipe, bollard, post, board, annai, busstop, chika, lamp, gaslamp, signal, shokasen, hako, koban, cones, cafe, izaka, chochins, saku, mon, toro, iwa, funsui, shitsugaiki, suiso, antena, kanbanhane]
+# ---------------------------------------------------------------------------------------------- an evening under the cherries [tokyo's park, 19 Dec 2026]
+def bonbori(m):
+    """the festival's paper lamp on its red post, pink over white"""
+    m.cyl((0, 0, 0), (0, 0, 2.15), .035, '#a3262c', 8); m.box(-.2, .2, -.2, .2, 2.1, 2.14, '#1d1512'); V = [(x * r, y * r, z) for z, r in ((2.14, .13), (2.62, .2)) for x, y in ((1, 1), (-1, 1), (-1, -1), (1, -1))]; X, Y, W, H = SHEET['bonbori']; [m.quad([V[a], V[b], V[b + 4], V[a + 4]], '#ffffff', uv=[((X + u * W) / 1024, (Y + v * H) / 1024) for u, v in ((.175, 1), (.825, 1), (1, 0), (0, 0))], glow=.9) for a, b in ((0, 1), (1, 2), (2, 3), (3, 0))]; m.mesh([(x, y, z + .001) for x, y, z in V[4:]], [(0, 1, 2, 3)], '#fff4ea', glow=1); m.box(-.23, .23, -.23, .23, 2.62, 2.66, '#1d1512')
+def chochinretsu(m):
+    """nine metres of lanterns strung between two slim posts, sagging"""
+    [m.cyl((x, 0, 0), (x, 0, 3.3), .04, '#3a2a24', 8) for x in (-4.5, 4.5)]; z = lambda x: 3.2 - .42 * (1 - (x / 4.5) ** 2); q = [-4.5 + k * .75 for k in range(13)]; [m.cyl((a, 0, z(a)), (b, 0, z(b)), .01, '#151515', 4) for a, b in zip(q, q[1:])]
+    for k, x in enumerate(q[1:-1]): m.ball((x, 0, z(x) - .27), .165, ('#ffb9c9', '#fff0e2')[k % 2], (1, 1, 1.28), 2, glow=1); m.cyl((x, 0, z(x) - .07), (x, 0, z(x) - .02), .08, '#151515', 10); m.cyl((x, 0, z(x) - .51), (x, 0, z(x) - .47), .08, '#151515', 10)
+def hanami(m):
+    """a picnic: the blue sheet, lunch boxes, bottles, a paper lamp, shoes in a row at its edge"""
+    m.box(-1.5, 1.5, -1.2, 1.2, 0, .025, '#2f6fb8', gloss=.4); R = random.Random(3); m.box(-.42, .42, -.3, .3, .03, .2, '#a9774a', bevel=.01)
+    for x, y in ((-.2, .05), (.16, -.08)): m.box(x - .14, x + .14, y - .1, y + .1, .2, .28, '#2a1512', bevel=.01); [m.ball((x - .1 + i * .065, y - .05 + j * .09, .29), .03, R.choice(('#f4f0e4', '#e8803a', '#7fae4a', '#d8406a', '#f0cf5a')), n=1) for i in range(4) for j in range(2)]
+    [m.cyl((x, y, .03), (x, y, .27), .035, c, 8, gloss=.7) for x, y, c in ((.7, .2, '#3f7a4a'), (.78, .05, '#d9a23a'), (-.75, -.2, '#3f7a4a'))]; [m.cyl((x, y, .2), (x, y, .27), .03, '#f4f1ea', 8) for x, y in ((.36, .2), (-.36, -.2), (.3, -.22))]; m.ball((0, .55, .2), .13, '#fff0d2', (1, 1, 1.2), 2, glow=1); [m.box(-1.2 + k * .3, -1.1 + k * .3, 1.28, 1.52, 0, .08, R.choice(('#23262c', '#b3262e', '#f1efe8', '#6b5a46')), bevel=.02) for k in range(6)]; m.box(1.0, 1.35, -.95, -.65, .03, .33, '#c9302a', bevel=.03)
+def demise(m):
+    """a food stall: striped awning, a lit counter, skewers on the grill, hanging cloth"""
+    m.box(-1.45, 1.45, -.1, .75, 0, .9, '#f1e8d6'); m.box(-1.5, 1.5, -.15, .85, .9, .96, '#a9774a', bevel=.01); m.pic(-1.4, 1.4, .16, .84, .755, 'noren1', .35); [m.cyl((x, y, 0), (x, y, 2.35 if y > 0 else 2.75), .03, '#c9cdce', 8) for x in (-1.45, 1.45) for y in (.8, -1.2)]
+    n = 10
+    for k in range(n): x0, x1 = -1.7 + k * .34, -1.7 + (k + 1) * .34; c = ('#c9262d', '#f7f1e4')[k % 2]; m.mesh([(x0, -1.35, 2.86), (x1, -1.35, 2.86), (x1, 1.15, 2.34), (x0, 1.15, 2.34)], [(0, 1, 2, 3)], c, glow=.22); m.mesh([(x0, -1.35, 2.85), (x1, -1.35, 2.85), (x1, 1.15, 2.33), (x0, 1.15, 2.33)], [(3, 2, 1, 0)], c, glow=.5); m.mesh([(x0, 1.15, 2.34), (x1, 1.15, 2.34), (x1, 1.17, 2.1), ((x0 + x1) / 2, 1.17, 2.03), (x0, 1.17, 2.1)], [(0, 1, 2, 3, 4)], c, glow=.35)
+    m.box(-1.4, 1.4, -1.15, -1.12, .9, 2.6, '#ffe2ae', glow=.75); [m.ball((x, .95, 2.0), .12, '#ff5a3a', (1, 1, 1.3), 2, glow=1) for x in (-1.2, 0, 1.2)]; m.box(-.9, .3, .2, .7, .96, 1.08, '#2a2c2e'); m.box(-.85, .25, .25, .65, 1.08, 1.09, '#ff6a2a', glow=.9); [m.cyl((-.8 + k * .1, .22, 1.12), (-.8 + k * .1, .72, 1.12), .025, '#8a4a20', 6) for k in range(11)]; [m.cyl((.6 + k * .16, .45, .96), (.6 + k * .16, .45, 1.22), .05, c, 10, gloss=.5) for k, c in enumerate(('#c9262d', '#f0c24a', '#3f7a4a', '#f4f1ea'))]
+def boathouse(m):
+    """the rowing-boat landing: a low timber house on posts, its long window lit, a jetty (+Y, over the water), boats tied to it"""
+    w, d = '#7a5a40', '#4a3628'; m.box(-5, 5, -2.2, 1.2, .0, .2, '#8a7050'); m.box(-4.6, 4.6, -2, .4, .2, 2.7, w); m.mesh([(-5.4, -2.7, 2.6), (5.4, -2.7, 2.6), (5.4, 1.5, 2.6), (-5.4, 1.5, 2.6), (-4.4, -.7, 3.9), (4.4, -.7, 3.9)], [(0, 1, 5, 4), (1, 2, 5), (2, 3, 4, 5), (3, 0, 4), (3, 2, 1, 0)], '#6c8272'); m.box(-4.2, 2.2, .4, .43, 1.0, 2.3, '#ffdfa4', glow=.85, gloss=.6); [m.box(x - .04, x + .04, .42, .47, .95, 2.35, d) for x in (-4.2, -3.13, -2.06, -1.0, .07, 1.13, 2.2)]; m.box(2.8, 3.9, .4, .43, .2, 2.3, '#ffd694', glow=.7); m.box(-4.3, 4.3, .42, .5, 2.36, 2.62, '#f4ecd8', glow=.25); [m.ball((x, 1.2, 2.2), .15, '#ffb9c9' if i % 2 else '#fff0e2', (1, 1, 1.3), 2, glow=1) for i, x in enumerate((-4.6, -3.1, -1.6, -.1, 1.4, 2.9, 4.4))]
+    m.box(-1.1, 1.1, 1.2, 9, -.02, .14, '#9a7c58'); m.box(-6, 6, 8, 9.6, -.02, .14, '#9a7c58'); [m.cyl((x, y, -2.6), (x, y, .75), .09, d, 8) for x in (-6, -3, -1.1, 1.1, 3, 6) for y in ((8.1, 9.5) if abs(x) > 1.2 else (1.4, 5, 8.1))]; [m.cyl((x, 2.6, -2.6), (x, 1, .1), .11, d, 8) for x in (-4.8, -1.6, 1.6, 4.8)]
+    for k, x in enumerate((-5, -3, 3, 5)): m.into(M(lambda q: rowboat(q, ('#f2f0e8', '#3f7fa8', '#c8505a', '#e2b04a')[k])), at=(x, 11.2, -.38), deg=0)
+def rowboat(m, c='#f2f0e8', oars=False):
+    n = 9; sec = []
+    for i in range(n): t = i / (n - 1) * 2 - 1; b = .66 * (1 - max(0, t) ** 2.4 * .94) * (1 - max(0, -t) ** 4 * .25); sec.append((t * 1.85, b, .46 + .16 * t * t))
+    for (a, u, h), (b, v, k) in zip(sec, sec[1:]):
+        for s in (1, -1): m.mesh([(s * u, a, h), (s * u * .72, a, 0), (s * v * .72, b, 0), (s * v, b, k)], [(0, 1, 2, 3)], c, gloss=.5, smooth=True); m.mesh([(s * u * .97, a, h), (s * u * .7, a, .05), (s * v * .7, b, .05), (s * v * .97, b, k)], [(3, 2, 1, 0)], '#b0916a'); m.box(*sorted((s * (u + v) / 2 - .03, s * (u + v) / 2 + .03)), a, b, (h + k) / 2 - .02, (h + k) / 2 + .03, '#7a5a3a')
+        m.mesh([(-u * .7, a, .06), (u * .7, a, .06), (v * .7, b, .06), (-v * .7, b, .06)], [(0, 1, 2, 3)], '#a58a64')
+    m.box(-.5, .5, -1.86, -1.8, .02, .6, c); [m.box(-.56, .56, y - .13, y + .13, .34, .39, '#c9a878') for y in (-1.1, 0, .9)]
+    if oars: [(m.cyl((s * .6, .1, .55), (s * 1.9, -.35, .06), .022, '#d9b98a', 6), m.box(s * 2.1 - .22, s * 2.1 + .22, -.47, -.33, .0, .03, '#d9b98a')) for s in (1, -1)]
+def kobune(m): rowboat(m, '#f2f0e8', True)
+def kobune2(m): rowboat(m, '#3f7fa8', True)
+def uplight(m): m.cyl((0, 0, 0), (0, 0, .12), .1, '#2a2d30', 10); m.cyl((0, 0, .12), (0, .06, .3), .12, '#2a2d30', 12, .15); m.cyl((0, .06, .3), (0, .062, .306), .13, '#fff0d8', 12, glow=1)
+def meihi(m): m.ball((0, 0, .75), .95, '#8f897d', (1.15, .34, 1.0), 2, .07, 4); m.ball((.9, .1, .1), .4, '#7d786d', (1.1, .8, .7), 1, .1, 5); m.ball((-.95, .15, .1), .34, '#989286', (1.1, .9, .7), 1, .1, 6); m.pic(-.62, .62, .62, 1.06, .37, 'chidori', .12)
+def takegaki(m):                                                                     # three metres of low bamboo fence, tied with black cord
+    [m.cyl((-1.5 + k * .5, -.03, 0), (-1.5 + k * .5, -.03, .62), .035, '#686760', 7) for k in range(7)]; [m.cyl((-1.55, 0, z), (1.55, 0, z), .03, '#7b7a72', 7) for z in (.3, .55)]; [m.box(-1.54 + k * .5, -1.46 + k * .5, -.07, .04, z - .03, z + .03, '#1d1a16') for k in range(7) for z in (.3, .55)]
+
+
+ASSETS = [bonbori, chochinretsu, hanami, demise, boathouse, kobune, kobune2, uplight, meihi, takegaki, sedan, hatch, suv, taxi, kei, truck, bus, scooter, teamcar, motobike, jihans, bikes, planter, ikegaki, satsuki, ueki, bench, gardpipe, bollard, post, board, annai, busstop, chika, lamp, gaslamp, signal, shokasen, hako, koban, cones, cafe, izaka, chochins, saku, mon, toro, iwa, funsui, shitsugaiki, suiso, antena, kanbanhane]
 LOD1 = {'ikegaki': .22, 'planter': .25, 'satsuki': .22, 'ueki': .3, 'bikes': .24, 'jihans': .45, 'lamp': .5, 'gaslamp': .4, 'signal': .45}
 
 
@@ -341,6 +381,8 @@ def sheet():
     x, y, w, h = cell('noren0', '#233a62'); [d.line((x + w * k / 4, y + 24, x + w * k / 4, y + h), fill='#0f1c33', width=3) for k in (1, 2, 3)]; [txt(x + w * (k + .5) / 4, y + 58, t, 40, '#f4efe0', S) for k, t in enumerate('お食事処')]; x, y, w, h = cell('noren1', '#a3262c'); [txt(x + w * (k + .5) / 4, y + 38, t, 40, '#f7ecd4', S) for k, t in enumerate('やきとり')]
     x, y, w, h = cell('subway', '#17439a'); d.ellipse((x + 10, y + 12, x + 70, y + 72), fill='#ffffff'); txt(x + 40, y + 41, '駅', 40, '#17439a'); txt(x + 208, y + 28, '地下鉄 のりば', 34, '#ffffff'); txt(x + 208, y + 65, 'Subway Entrance', 22, '#ffffff'); x, y, w, h = cell('plate', '#c9262d'); txt(x + w / 2, y + 29, '消火栓', 34, '#ffffff'); x, y, w, h = cell('koban', '#1d3f6f'); txt(x + w / 2, y + 29, '交番 KOBAN', 32, '#ffffff')
     x, y, w, h = cell('parking', '#1d5fa8'); txt(x + 50, y + 46, 'P', 82, '#ffffff'); x, y, w, h = cell('cross', '#1d5fa8'); txt(x + 50, y + 50, '歩', 60, '#ffffff'); x, y, w, h = cell('post', '#d1262c'); txt(x + 50, y + 44, '〒', 80, '#ffffff'); x, y, w, h = cell('time', '#fbfbf6'); d.rectangle((x, y, x + w, y + 22), fill='#3f8a5c'); [txt(x + 6, y + 34 + i * 12, f'{6 + i:>2}  ' + ' '.join(f'{(a * 13 + i * 5) % 60:02d}' for a in range(5)), 10, '#1d1d1d', B, 'lm') for i in range(11)]; x, y, w, h = cell('street', '#1d4f9c'); txt(x + w / 2, y + 22, '晴海通り', 34, '#ffffff'); txt(x + w / 2, y + 52, 'Harumi-dori', 18, '#ffffff')
+    x, y, w, h = cell('bonbori', '#ffe9e6'); [d.rectangle((x, y + k * 4, x + w, y + k * 4 + 4), fill=(255, int(226 - 62 * max(0, 1 - k / 14)), int(228 - 40 * max(0, 1 - k / 14)))) for k in range(14)]; txt(x + w / 2, y + 62, '桜', 58, '#b81f4e', S); [txt(x + w / 2, y + 106 + 26 * k, t, 25, '#4a2430', S) for k, t in enumerate('まつり')]
+    x, y, w, h = cell('chidori', '#6f6a60'); txt(x + w / 2, y + 32, '千鳥ヶ淵', 44, '#f4ecd8', S); txt(x + w / 2, y + 68, '緑道 Chidorigafuchi', 18, '#e4dcc8', S)
     im.save(os.path.join(ROOT, 'models/nippon/tokyo-street.webp'), quality=90)
 
 
