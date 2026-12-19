@@ -43,6 +43,7 @@ export async function loadKits(paths = []) {
         }
         // [osn detail] the trim-sheet cell and baked stain a corner (tools/blender/osnabrueck/kitlib.py trim_pass): kept for appendKit
         if (part.osTrim) g.userData.osTrim = unpack(part.osTrim, Uint8Array);
+        if (part.people) g.userData.people = part.people;   // [people v2] who stands at it: [x, y, z, degrees, 's' | 'c' seated] (tools/people/lift_people.py → life/scene-people.js)
         if (part.fx) g.userData.fx = unpack(part.fx, Uint8Array);   // [route polish 4] the front row's houses: what a corner is (tools/blender/fronts/frontlib.py)
         g.computeBoundingSphere();
         geos.set(name, g);

@@ -290,7 +290,7 @@ export class RaceDay {
       this.pool = new CrowdPool(this.group, { atlas: this.atlas, uTime: uniforms.uTime, near: this.near, capacity: this.poolCap, farM: this.poolR + BUCKET_M, name: 'Crowd (cards)', flags: this.flagTex, flagCount: this.flags.length, wear: !!config.cloth && quality !== 'low' && this.frontCap > 0 });
     } else this.frontCap = 0;   // (no renderer to bake with: the crowd cards only)
     const card = { near: this.near, ease: this.personEase = { value: new THREE.Vector2(...EASE) } };   // (the front row takes its cards' light where they meet: figures/person-light.js)
-    this.nearCrowd = this.frontCap ? new Crowd(this.group, { uTime: uniforms.uTime, name: 'Crowd (front row)', capacity: this.frontCap + 30, nearM: Infinity, nearCapacity: quality === 'balanced' ? 24 : 44, shadows: config.shadows !== false, card, close: quality === 'balanced' ? { n: 8, m: 7, midM: 15 } : { n: 14, m: 9, midM: 20 } }) : null;
+    this.nearCrowd = this.frontCap ? new Crowd(this.group, { uTime: uniforms.uTime, name: 'Crowd (front row)', capacity: this.frontCap + 30, nearM: Infinity, nearCapacity: quality === 'balanced' ? 24 : 44, shadows: config.shadows !== false, card, close: quality === 'balanced' ? { n: 6, m: 6, midM: 15 } : { n: 14, m: 9, midM: 20 } }) : null;
     // the front row's flags (the cards carry their own in the atlas)
     this.flagMat = this._own(flagMaterial(uniforms.uTime, this.flagTex, this.flags.length, card));
     if (this.frontCap) {

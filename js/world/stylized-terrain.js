@@ -437,6 +437,8 @@ export class StylizedTerrain {
       this.placed.group.name = 'Placed models (route kit)';
       if (CB?.trains) { let m = null; yield { wait: import('./toolbox/city/tokyo-landmarks.js').then((x) => { m = x; }) }; this.trains = new m.Trains(this.group, this.routeKits, CB.trains, (la, lo) => this.proj.toLocal(la, lo)); }
       this.group.add(this.placed.group);
+      // [people v2] and who stands at them (their places were in the models: life/scene-people.js)
+      if (list.some((q) => this.routeKits.get?.(q.asset)?.userData.people)) { let m = null; yield { wait: import('./toolbox/life/scene-people.js').then((x) => { m = x; }) }; setClimate(climateOf(this.config, this.uniforms.bfWet?.value ?? 0)); setSheets({ half: this.qualityKey === 'low' }); const spots = m.sceneSpots(this.routeKits, list, (q) => q.yAbs != null ? q.yAbs : this.landscape.heightAt(q.x, q.z) + (q.y ?? 0)); if (spots.length) this.scenePeople = new m.ScenePeople(this.group, spots, this.uniforms.uTime, this.qualityKey); }
     }
     // lifts and power lines, dams (toolbox/structures): from the map, when the scene has a places file
     if (this.config.places && this.config.cables) this.cables = new Cables(this.group, this.config.places, this.landscape, this.proj, this.index, this.config.cables, this.uniforms);
@@ -1868,7 +1870,7 @@ export class StylizedTerrain {
     this.smallBirds?.tick(dt, camera);
     this.visitors?.tick(dt, camera);
     { const w = (this.uniforms.bfWet?.value ?? 0) > .25 ? 1 : 0; if (climate().wet !== w && (climate().wet > .25 ? 1 : 0) !== w) setClimate(climateOf(this.config, w)); }   // (it came on to rain: coats, hoods)
-    this.raceDay?.tick(dt, camera); this.streetPeople?.tick(dt, camera); this.trains?.tick(dt); this.streetKit?.tick(dt, camera); this._escort(dt, camera); this.grove?.tick(dt, this.camera?.getWorldDirection ? this.camera : camera); this.petalFall?.tick(dt);
+    this.raceDay?.tick(dt, camera); this.streetPeople?.tick(dt, camera); this.scenePeople?.tick(camera); this.trains?.tick(dt); this.streetKit?.tick(dt, camera); this._escort(dt, camera); this.grove?.tick(dt, this.camera?.getWorldDirection ? this.camera : camera); this.petalFall?.tick(dt);
     this.aurora?.tick(dt, camera);
     if (this.petals) { const p = camera?.position || camera, hit = p && this.index.nearest(p.x, p.z, 60); this.petals.tick(dt, camera, hit ? this.route.dist[hit.i] : NaN); }   // [japan]
     this.footprints?.step?.();   // [ascenso polish] the building kit's near detail, a slice a frame
@@ -1918,7 +1920,7 @@ export class StylizedTerrain {
     this.lakeMeshes?.forEach((m) => m.geometry.dispose());
     this.lakeMaterial?.dispose(); this.mistMaterial?.dispose();
     this.segmentArches?.dispose(); this.segmentArches = null;
-    this.settlement?.dispose(); this.footprints?.dispose(); this.cityBlocks?.dispose(); this.avenue?.dispose(); this.streetKit?.dispose(); this.grove?.dispose(); this.petalFall?.dispose(); this.streetLight?.dispose(); this.streetPeople?.dispose(); this.trains?.dispose(); this.frontRow?.dispose(); this.furniture?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.eventDay?.dispose(); this.hairpinWalls?.dispose();
+    this.settlement?.dispose(); this.footprints?.dispose(); this.cityBlocks?.dispose(); this.avenue?.dispose(); this.streetKit?.dispose(); this.grove?.dispose(); this.petalFall?.dispose(); this.streetLight?.dispose(); this.streetPeople?.dispose(); this.scenePeople?.dispose(); this.trains?.dispose(); this.frontRow?.dispose(); this.furniture?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.eventDay?.dispose(); this.hairpinWalls?.dispose();
     if (this.clouds) { this.clouds.material.uniforms.map.value.dispose(); this.clouds.material.dispose(); this.clouds.geometry.dispose(); }
     this.peakUniforms?.map.value?.dispose(); this.peakMaterial?.dispose(); this.peakClouds?.geometry.dispose();
     if (this.shadowAsset) { this.shadowAsset.geometry.dispose(); this.shadowAsset.material.map.dispose(); this.shadowAsset.material.dispose(); }

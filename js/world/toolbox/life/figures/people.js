@@ -659,7 +659,7 @@ function writeFig(im, i, look, clip, phase, rate) {
 const DOG_LOOK = { h: 1, g: 1, bits: 0, hair: 0 };
 
 /** Who is drawn in full: at most n people within m metres; the mid level to midM at the most (race-day.js and others may ask for less). */
-export const CLOSE_UP = { n: 8, m: 7, midM: 18 };
+export const CLOSE_UP = { n: 6, m: 6, midM: 18 };
 /**
  * People near the camera, rebuilt every frame: the nearest in the detailed mesh, the rest in the light one.
  * Walkers can bring a dog on a lead (look.dog = dogLook(), clip leash) or push a stroller (look.stroller = Color,
@@ -807,7 +807,7 @@ function posedBody(look, clip, frame, lod, channels) {
     if (c.w < .996) { bone(c.b1); v.applyQuaternion(qv).add(tv); n.applyQuaternion(qv); p0.lerp(v, 1 - c.w); n0.lerp(n, 1 - c.w); }
     pos.push(p0.x * look.g, p0.y * look.h, p0.z * gz); n0.normalize(); nor.push(n0.x, n0.y, n0.z);
     const [P, S, K, L] = c.m, of = c.piece === 'TOP' || (c.piece === 'TAIL' && tailOfShirt(w.tail)) ? 0 : c.piece === 'LEGS' || c.piece === 'TAIL' ? 1 : c.piece === 'HEAD' || c.piece === 'HAND' ? 2 : c.piece === 'HAIR' || c.piece === 'HAT' ? 3 : 4;
-    if (channels) { const limb = of === 0 && c.piece === 'TOP' && c.b0 % 2 === 1 && c.b0 > 4 && c.b0 < 8 && c.y < 1.14, shin = of === 1 && c.piece === 'LEGS' && c.y < .53; ca.push(of === 0 && !limb ? P : 0, of === 1 && !shin ? P : 0, K + (of === 2 ? P * .6 : 0), of === 3 ? P : c.piece === 'HEAD' ? S : 0); cb.push(0, shin ? P : 0, limb ? P : 0, L + (of === 4 ? .12 * P : c.piece === 'TOP' ? S * .4 : 0)); return; }
+    if (channels) { const limb = of === 0 && c.piece === 'TOP' && c.b0 >= 4 && c.b0 <= 7 && c.y < 1.14, shin = of === 1 && c.piece === 'LEGS' && c.y < .53; ca.push(of === 0 && !limb ? P : 0, of === 1 && !shin ? P : 0, K + (of === 2 ? P * .6 : 0), of === 3 ? P : c.piece === 'HEAD' ? S : 0); cb.push(0, shin ? P : 0, limb ? P : 0, L + (of === 4 ? .12 * P : c.piece === 'TOP' ? S * .4 : 0)); return; }
     const A = [w.shirt, w.pants, look.skin, c.piece === 'HAT' ? w.accent : hair, c.piece === 'SHOE' ? w.shoes : w.accent][of], Q = c.piece === 'HEAD' ? hair : w.accent; for (const k of ['r', 'g', 'b']) ca.push((A[k] * P * (of === 2 && c.piece === 'HEAD' ? .6 : 1) + Q[k] * S + look.skin[k] * K + L) * c.ao);
   }), g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
