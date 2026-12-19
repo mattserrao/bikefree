@@ -93,6 +93,7 @@ def centralpark():
         palette={'grass': '#93ae55', 'meadow': '#9ab35a', 'rock': '#86817a', 'cliff': '#7b766f', 'cutRock': '#86817a', 'sand': '#b9ae9a', 'water': '#33566a', 'shallowWater': '#5f7a6c', 'forest': '#8a7a38', 'canopy': '#a8742e', 'farTint': '#b9b2a8', 'village': '#9a958c', 'villageAmount': .9, 'farmland': '#7c9a45', 'hay': '#7c9a45', 'turfNeutral': .25})
     # (owner, 19 Dec: the trees "load in a little late" and "seem a bit flat": 3D ones farther out, a slower swap, rounder crowns, a subtle shine on the leaves; tried here first)
     S['trees'] = {**S['trees'], 'reach': 3.2, 'corridorM': 60, 'swapS': 1.5, 'sheen': .4, 'nearRound': .85, 'volume': .8, 'note': 'Central Park first'}
+    S['grade'] = {**S.get('grade', {}), 'contact': 0}      # (owner, 19 Dec: the barriers' and people's blocky marks on the road)
     FIN = 60; N = lambda la, lo: near('centralpark', la, lo)
     S['biome'] = 'forest'; S['season'] = 'fall'; S['osm'].update(corridorM=680, tileDeg=.006, buildingRelations=True); S['places'].update(buildingsM=680, footprints=['osm'], trimM=9, powerM=0, lawn=D['outline'])
     S['terrainBuild'].update(padM=3500, lakes=True, osmWater=True, minLakeHa=.3, fineM=700, spotHeights=road_spots('centralpark', ((0, END),), 60), riverPools=[[*geo(*poly(p['ring']).representative_point().coords[0]), LEVEL[p['name']]] for p in D['pools'] if p['name'] in LEVEL]); S['terrainBuild'].pop('mapLakes', None); S['farLand'] = None; S.pop('farLand'); S['water'] = {'lakeReachM': 2500, 'mirror': .42}

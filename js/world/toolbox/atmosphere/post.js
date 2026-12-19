@@ -774,6 +774,7 @@ export class PostFX {
     const sunW = this.atmo?.sunDir || this._sunW;
     let aoT = null;
     const off = { ...(globalThis.BF_POST_OFF || {}), ...(globalThis.BF_POST_TUNE?.off || {}) };   // (look review: { ao, contact, air, taa, dof } switched off by hand)
+    if (this.grade?.contact === 0) off.contact = 1;   // [central park, 19 Dec 2026] (a scene's "grade": { "contact": 0 }: no screen-space contact shadows — at half size thin bars and the paint's edges came out as blocks — and the whole pass saved)
     if ((this.ao && !off.ao) || (this.contact && !off.contact)) {
       const s = this._aoScale(W); aoT = this._rt('aoT', W * s, H * s, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
       const u = this.aoMat.uniforms; this._depthU(u, target, camera, W, H);

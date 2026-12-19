@@ -3578,7 +3578,7 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 
 ## v1.31.1 — Central Park: trees and shadows (branch `centralpark-feedback-test`, 19 Dec)
 Owner: "pedestrian shadows … let's remove them"; "remove the October rain option"; "trees seem to load in a little late … and they seem a bit flat".
-- [x] No live shadows under people or crowd barriers, on any map.
+- [x] No live shadows under people or crowd barriers, on any map; in Central Park the screen's contact shadows off too (a scene's `grade.contact: 0`): the blocky marks on the road were theirs.
 - [x] Central Park without its rain.
 - [x] Its trees (a scene's `trees`): 3D to 60 m each side and 160 m ahead (was 30 and 120), a 1.5 s swap, rounder crowns near and far, a subtle shine. Other maps unchanged until the owner has seen it here.
 
