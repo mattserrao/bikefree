@@ -182,8 +182,8 @@ session.addEventListener('tick', (e) => {
   }
   if (!R.finishedNoted && race.user.finishT != null) {
     R.finishedNoted = true;
-    sound.cue('finish');   // [1.32.0]
     const res = race.result();
+    sound.cue(res.place === 1 ? 'win' : 'finish');   // [1.32.0]
     noteRace({ place: res.place, field: res.field, difficulty: race.difficulty, role: res.role === 'domestique' ? 'domestique' : null, leaderPlace: res.leaderPlace,
       ...(R.ctx ? { stage: R.ctx.stage, tourId: R.ctx.tourId } : {}) });
     toast(`Race finished: ${ordinal(res.place)} of ${res.field}${res.place === 1 ? ' — you win!' : ''}`);

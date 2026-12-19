@@ -63,14 +63,21 @@ const r = await page.evaluate(async () => {
   for (let i = 0; i < 1200 && race.phase === 'neutral'; i++) await sleep(50);
   on = performance.now(); await sleep(3500);
   const c = window.__played.find((x) => Math.abs(x.s - 6.43) < .1);
-  race.finishM = session.routeRidden + 30;
+  for (const b of race.bots) { b.s = Math.min(b.s, session.routeRidden - 60); }
+  race.finishM = session.routeRidden + 20;
   for (let i = 0; i < 400 && race.user.finishT == null; i++) await sleep(50);
   await sleep(800);
-  return { phase: race.phase, line: race.startLineM, goOff: c ? +(((c.at + (3 - c.from) * 1000) - on) / 1000).toFixed(2) : null, from: c?.from, finish: window.__played.some((x) => Math.abs(x.s - 5.75) < .1), played: window.__played.map((x) => [x.s, x.from]) };
+  const place = race.result().place, has = (d) => window.__played.some((x) => Math.abs(x.s - d) < .1);
+  for (let i = 0; i < 240 && !has(18.65); i++) await sleep(250);
+  const podium = has(18.65), scene = !document.getElementById('ceremony')?.hidden; document.getElementById('cerSkip')?.click(); await sleep(3000);
+  const quiet = window.__level();
+  return { place, win: has(5.69), podium, scene, quiet, phase: race.phase, line: race.startLineM, goOff: c ? +(((c.at + (3 - c.from) * 1000) - on) / 1000).toFixed(2) : null, from: c?.from, finish: window.__played.some((x) => Math.abs(x.s - 5.71) < .012), played: window.__played.map((x) => [x.s, x.from]) };
 });
 console.log(JSON.stringify(r));
 ok(r.goOff != null && Math.abs(r.goOff) < .6, `the countdown's GO ${r.goOff} s from the start line`);
-ok(r.finish, 'the finish is heard');
+ok(r.place === 1 && r.win && !r.finish, 'a win is heard, in place of the finish');
+ok(r.podium && r.scene, 'the podium has its music');
+ok(r.quiet < -60, `and it stops with a skip (${r.quiet} dB)`);
 await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); window.__played.length = 0; });
 await page.evaluate(() => document.dispatchEvent(new Event('bf:ride-closed'))); await page.waitForTimeout(2500);
 p = await played(); ok(p.some((x) => x.loop && x.s > 80), 'back on the menu: the music again, from its opening');

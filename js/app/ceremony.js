@@ -7,6 +7,7 @@
 //   playCeremony({ title, scenes: [{ caption, sub, riders: [{ name, kit, place, you }], durS }] }) → Promise (done)
 // (Part of the app: js/app.js imports every module in js/app/.)
 import { log } from './core.js';
+import { sound } from '../sound.js';
 
 export const CEREMONY = { podiumS: 7.5, gcS: 5, jerseyS: 2.2 };
 const STEP = { 1: { x: 0, h: .9 }, 2: { x: -1.75, h: .6 }, 3: { x: 1.75, h: .42 } };
@@ -37,7 +38,7 @@ export function playCeremony(spec) {
   let finish;
   const done = new Promise((ok) => { finish = ok; });
   const run = playing = { done, dead: false };
-  const end = () => { if (run.dead) return; run.dead = true; box.hidden = true; box.classList.remove('on'); cleanup?.(); playing = null; finish(); };
+  const end = () => { if (run.dead) return; run.dead = true; box.hidden = true; box.classList.remove('on'); cleanup?.(); sound.sceneStop(); playing = null; finish(); };
   let cleanup = null;
   box.hidden = false; requestAnimationFrame(() => box.classList.add('on'));
   box.querySelector('#cerTitle').textContent = spec.title || '';
@@ -49,7 +50,7 @@ export function playCeremony(spec) {
   const total = spec.scenes.reduce((t, s) => t + (s.durS || CEREMONY.podiumS), 0);
   build(spec, canvas, run).then((c) => {
     cleanup = () => { document.removeEventListener('keydown', onKey, true); c?.(); };
-    if (run.dead) cleanup(); else setTimeout(end, total * 1000 + 400);   // (the scenes' time, from their first frame)
+    if (run.dead) cleanup(); else { sound.sceneStart('podium'); setTimeout(end, total * 1000 + 400); }   // (the scenes' time, from their first frame)
   })
     .catch((err) => { log('app', `Ceremony: ${err?.message || err}`, 'debug'); document.removeEventListener('keydown', onKey, true); end(); });
   setTimeout(end, (total + 15) * 1000);   // (and however long the scene takes to build: never stuck)

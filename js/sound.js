@@ -8,6 +8,7 @@
 //   sound.configure({ sound, menuMusic, menuMusicVol, eventSounds, eventVol })   the settings (volumes 0–100)
 //   sound.unlock()                                    in a click, tap or key: makes or wakes the audio
 //   sound.menuStart() / sound.menuStop(fadeS)         the menu's music
+//   sound.sceneStart('podium') / sound.sceneStop()   music under a scene (with the events' switch and volume)
 //   sound.cue('finish')                               an event (queued, biggest first); { now: true, from: s } at once
 const BASE = new URL('../audio/', import.meta.url);
 /** The menu's piece (Good Legs, electronic): it lifts at ~12 s; from `end` it goes back to `start` (seconds, sample-exact). */
@@ -16,13 +17,17 @@ export const MENU = { file: 'menu.mp3', start: 19.21832199546485, end: 85.425215
 export const CUES = {
   countdown:   { rank: 9, holdS: 4.2 },   // three ticks a second apart, then GO at COUNTDOWN_S
   finish:      { rank: 8, holdS: 3 },
+  win:         { rank: 8, holdS: 3.6, over: ['finish'] },   // (over: it takes the place of these, the same moment's smaller sound)
   level:       { rank: 7, holdS: 2.4 },
+  kom:         { rank: 6, holdS: 2.4, over: ['best'] },
   best:        { rank: 6, holdS: 1.8 },
   achievement: { rank: 5, holdS: 1.6 },
   lap:         { rank: 4, holdS: 1.6 },
   segment:     { rank: 3, holdS: 1.3 },
 };
 export const COUNTDOWN_S = 3;
+/** Longer pieces under a scene, stopped with it: the podium's (js/app/ceremony.js). */
+export const SCENES = { podium: 'podium.mp3' };
 const GATHER_MS = 140;     // moments that land together are put in order first
 const WAIT_MS = 8000;      // one that has waited longer than this is dropped: its moment has gone
 const REPEAT_MS = 2500;    // the same sound again within this (three achievements at once): once
@@ -34,7 +39,7 @@ export class Sound {
     this.cfg = { sound: true, menuMusic: true, menuMusicVol: 60, eventSounds: true, eventVol: 70 };
     this.ctx = null; this.unlocked = false; this.hidden = false;
     this.buffers = new Map(); this.queue = []; this.last = new Map(); this.busyUntil = 0; this.timer = null;
-    this.wantMenu = false; this.menu = null; this.onError = null;
+    this.wantMenu = false; this.menu = null; this.scene = null; this.onError = null;
   }
   get musicOn() { return !!(this.cfg.sound && this.cfg.menuMusic); }
   get eventsOn() { return !!(this.cfg.sound && this.cfg.eventSounds); }
@@ -43,7 +48,7 @@ export class Sound {
     for (const k of Object.keys(this.cfg)) if (c[k] !== undefined) this.cfg[k] = c[k];
     this._levels();
     if (this.wantMenu && this.musicOn) this._menuPlay(); else if (!this.musicOn) this._menuEnd(.3);
-    if (!this.eventsOn) this.queue.length = 0;
+    if (!this.eventsOn) { this.queue.length = 0; this.sceneStop(.3); }
   }
   _levels() {
     if (!this.ctx) return;
@@ -98,7 +103,7 @@ export class Sound {
     return this.buffers.get(file);
   }
   /** The events' files, fetched ahead of a ride so the first one is on time. */
-  preload() { if (this.ctx && this.eventsOn) for (const id of Object.keys(CUES)) this._load(`${id}.mp3`).catch(() => {}); }
+  preload() { if (this.ctx && this.eventsOn) for (const f of [...Object.keys(CUES).map((id) => `${id}.mp3`), ...Object.values(SCENES)]) this._load(f).catch(() => {}); }
 
   // ---------- The menu's music ----------
   menuStart() { this.wantMenu = true; if (this.unlocked && this.musicOn) { this._session(true); this._menuPlay(); } }
@@ -123,12 +128,33 @@ export class Sound {
     m.s.onended = () => m.g.disconnect();
   }
 
+  // ---------- Under a scene ----------
+  async sceneStart(id) {
+    if (!SCENES[id] || !this.eventsOn || !this.unlocked) return;
+    this.sceneStop(.3);
+    const me = this.scene = {};
+    let buf;
+    try { buf = await this._load(SCENES[id]); } catch { return; }
+    if (this.scene !== me) return;   // (skipped meanwhile)
+    const c = this.ctx, g = c.createGain(), s = c.createBufferSource();
+    s.buffer = buf; s.connect(g).connect(this.events); s.start();
+    me.s = s; me.g = g;
+  }
+  sceneStop(fadeS = 1.6) {
+    const m = this.scene; this.scene = null;
+    if (!m?.s) return;
+    const t = this.ctx.currentTime;
+    m.g.gain.setTargetAtTime(0, t, fadeS / 4); m.s.stop(t + fadeS * 1.5);
+    m.s.onended = () => m.g.disconnect();
+  }
+
   // ---------- Events ----------
   cue(id, { now = false, from = 0 } = {}) {
     if (!CUES[id] || !this.eventsOn || !this.unlocked || this.hidden) return false;
     const t = performance.now();
     if (t - (this.last.get(id) ?? -1e9) < REPEAT_MS) return false;
     this.last.set(id, t);
+    for (const o of CUES[id].over || []) { this.last.set(o, t); this.queue = this.queue.filter((q) => q.id !== o); }
     if (now) { this._play(id, from); return true; }
     this.queue.push({ id, t });
     this._next(GATHER_MS);

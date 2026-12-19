@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { Sound, CUES, MENU } from '../js/sound.js';
+import { Sound, CUES, MENU, SCENES } from '../js/sound.js';
 import { sanitizeSettings, DEFAULT_SETTINGS } from '../js/settings.js';
 
 const R = (p) => new URL(`../${p}`, import.meta.url);
@@ -24,7 +24,7 @@ globalThis.fetch = async (u) => ({ ok: true, arrayBuffer: async () => ({ file: S
 
 test('sound: every file it names is there, listed for offline by its content', () => {
   const sw = readFileSync(R('sw-assets.js'), 'utf8');
-  for (const f of [MENU.file, ...Object.keys(CUES).map((c) => `${c}.mp3`)]) { assert.ok(existsSync(R(`audio/${f}`)), f); assert.ok(sw.includes(`"audio/${f}"`), `${f} in sw-assets.js`); }
+  for (const f of [MENU.file, ...Object.keys(CUES).map((c) => `${c}.mp3`), ...Object.values(SCENES)]) { assert.ok(existsSync(R(`audio/${f}`)), f); assert.ok(sw.includes(`"audio/${f}"`), `${f} in sw-assets.js`); }
   assert.ok(MENU.start > 12 && MENU.end - MENU.start > 60);
 });
 
@@ -49,6 +49,20 @@ test('sound: moments together play one at a time, the biggest first; repeats onc
   S.cue('countdown', { now: true, from: 3 }); await wait(5); assert.deepEqual([started[3].file, started[3].from], ['countdown.mp3', 3]);
   S.configure({ eventSounds: false }); assert.equal(S.cue('best'), false);
   S.configure({ eventSounds: true, sound: false }); assert.equal(S.cue('best'), false);
+});
+
+test('sound: a win takes the finish\'s place, the KOM the PB\'s, whichever comes first', async () => {
+  for (const order of [['finish', 'win'], ['win', 'finish'], ['best', 'kom'], ['kom', 'best']]) {
+    started.length = 0; const S = new Sound(); S.unlock();
+    for (const id of order) S.cue(id);
+    await wait(220); assert.equal(started.length, 1, order.join()); assert.ok(['win.mp3', 'kom.mp3'].includes(started[0].file)); assert.equal(S.queue.length, 0);
+  }
+});
+
+test('sound: the podium\'s music runs with its scene and stops when it is skipped', async () => {
+  started.length = 0; const S = new Sound(); S.unlock();
+  S.sceneStart('podium'); await wait(5); assert.equal(started[0].file, 'podium.mp3'); S.sceneStop(); assert.ok(started[0].s.stopped);
+  S.sceneStart('podium'); S.sceneStop(); await wait(5); assert.equal(started.length, 1, 'skipped while it loaded: never heard');
 });
 
 test('sound: its volumes are kept in range', () => {

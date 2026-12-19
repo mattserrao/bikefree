@@ -251,9 +251,9 @@ async function onFinish(ev) {
   say(`${def.name}: ${fmtSegTime(ev.elapsedS)}${r.pb ? (best ? ', new PB' : ', first time') : r.deltaBest != null ? `, ${fmtGap(r.deltaBest)} versus best` : ''}`);
   log('app', `${def.name}: ${fmtSegTime(ev.elapsedS)}${r.pb ? (best ? ' — new PB' : ' — first time') : ''}${r.deltaBest != null ? ` (${fmtGap(r.deltaBest)} vs best)` : ''}`, 'ok');
   // ([segments fix, owner: "banner only"] a PB is the banner's: no toast as well)
-  if (r.pb && best) sound.cue('best');   // [1.32.0]
   // (provisional until the ride is saved: js/data/ride-journal.js; a ride not being recorded keeps nothing)
   const rid = rideIdNow();
+  let heard = false;
   if (rid != null) {
     try {
       rideJournal.addEffort(rid, { userId: userId(), segmentId: def.id, map: def.map, elapsedS: ev.elapsedS, avgW: ev.avgW, lengthM: def.lengthM,
@@ -263,9 +263,19 @@ async function onFinish(ev) {
   if (S.ach) unlocked(S.ach.onSegment(def.id, Date.now(), ev.elapsedS));   // ([km18, 12 Dec] the time, for a timed achievement)
   // [features, 12 Dec] XP: the effort (a first time, a PB, the top time on the segment's leaderboard: the KOM / the win)
   if (rid != null) {
-    const top = demo ? Promise.resolve(false) : dataStore().getLeaderboard(def.id, { limit: 1 }).then((rows) => !!rows?.[0] && String(rows[0].userId) !== String(userId()) && ev.elapsedS < rows[0].elapsedS)   // ([1.2.1] over another profile's time: your own top is a PB).catch(() => false);
+    const top = demo ? Promise.resolve(false) : dataStore().getLeaderboard(def.id, { limit: 1 }).then((rows) => !!rows?.[0] && String(rows[0].userId) !== String(userId()) && ev.elapsedS < rows[0].elapsedS).catch(() => false);   // ([1.2.1] over another profile's time: your own top is a PB; [1.32.0] the catch was inside this comment: no leaderboard, no XP)
+    heard = true; effortSound(r, best, top);
     top.then((t) => { if (t && r.pb) document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:celebrate', { detail: { kind: 'segment-top' } })); return t; }).then((t) => noteEffort({ id: def.id, name: def.name, kind: def.kind, first: !best, pb: r.pb && !!best, top: t && r.pb, map: def.map }));
   }
+  if (!heard) effortSound(r, best, Promise.resolve(false));
+}
+/** [1.32.0] The top time on the segment: its fanfare; else a PB's. The leaderboard may be online: the PB's after 1 s without it. */
+function effortSound(r, best, top) {
+  if (!r.pb) return;
+  let done = false;
+  const pb = () => { if (!done && best) { done = true; sound.cue('best'); } };
+  const wait = setTimeout(pb, 1000);
+  top.then((t) => { clearTimeout(wait); if (t) { done = true; sound.cue('kom'); } else pb(); });
 }
 
 function unlocked(list) {

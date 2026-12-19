@@ -3586,10 +3586,11 @@ Owner: "Need settings to turn on or off. Need main menu music … All current so
 - [x] `js/sound.js`: plays the files in `audio/`; the menu's music (its quiet opening once, then a sample-exact loop), events one at a time with the
       music held down under them. `js/app/sound-ui.js` wires it to the app.
 - [x] Menu music: Good Legs, electronic. From the first click (browsers' rule); fades as a ride loads; silent through the ride.
-- [x] Events the owner kept: race countdown (its GO as you cross the start line), segment start, personal best, achievement, level up, finish, last lap.
+- [x] Events the owner kept: race countdown (its GO as you cross the start line), segment start, personal best, achievement, level up, finish, last lap; then KOM (over another rider's time), race win and the podium's music.
+- [x] Fixed on the way: with no leaderboard to ask (offline), a segment's XP was lost.
 - [x] Settings › Sound: all of it on or off; menu music and event sounds each with a switch and a volume.
 - [x] The music and sounds are rendered by `tools/audio/` from CC0 instruments and its own synths.
-- [ ] Not in: fourteen more event sounds from the listening page (KOM, race win, podium, workouts…), not marked by the owner yet.
+- [ ] Not in: eleven more event sounds from the listening page (the race attack, last kilometer, tour win, jersey, workouts…), not chosen by the owner.
 - [ ] Ride it on the owner's devices; then merge.
 
 ## v1.31.1 — Central Park: trees and shadows (branch `centralpark-feedback-test`, 19 Dec)
