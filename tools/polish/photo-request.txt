@@ -35,3 +35,4 @@ routes: tokyo tokyo:340,620,900@50,1440,1700,1960@-50,2480,2740,3000@50,3520,378
 routes: alpedhuez stelvio bigsur glockner machupicchu cocora athens siena haleakala fuji:4700,12250 aoraki:4340,12000 sydney:2550 queenstown:4500
 routes: paine chalten castillo ushuaia both
 routes: paine chalten castillo ushuaia both
+routes: athens athens:5250,10900,21650,24650,26900,28200,39700,40370 athens:40690,41200,41060 both
