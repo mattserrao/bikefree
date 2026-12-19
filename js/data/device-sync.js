@@ -155,7 +155,7 @@ export function createDeviceSync({ url, anonKey, auth, storage, profiles, rides,
     const L = link();
     if (!L) throw new Error('No profile is linked to this account on this device');
     const pid = L.profileId, hashes = { ...(L.hashes || {}) };
-    const out = { pulled: 0, pushed: 0, rides: { up: 0, down: 0, deleted: 0 } };
+    const out = { pulled: 0, pushed: 0, library: 0, rides: { up: 0, down: 0, deleted: 0 } };
     // ---- the keys ----
     const remoteRows = await rest('sync_kv?select=key,value,updated_at');
     const remote = new Map(remoteRows.map((r) => [r.key, r]));
@@ -184,8 +184,8 @@ export function createDeviceSync({ url, anonKey, auth, storage, profiles, rides,
     for (const r of remoteRows) {
       if (!r.key.startsWith('lib.')) continue;
       const id = r.key.slice(4);
-      if (r.value == null) { if (mineIds.has(id) && lib.has(id)) { await rides.deleteLibraryItem(id); out.pulled++; } lib.delete(id); continue; }
-      if (!mineIds.has(id) && !lib.has(id)) { await rides.saveLibraryItem(r.value); out.pulled++; }
+      if (r.value == null) { if (mineIds.has(id) && lib.has(id)) { await rides.deleteLibraryItem(id); out.pulled++; out.library++; } lib.delete(id); continue; }
+      if (!mineIds.has(id) && !lib.has(id)) { await rides.saveLibraryItem(r.value); out.pulled++; out.library++; }
       lib.add(id);
     }
     for (const it of mineLib) if (!remote.has(`lib.${it.id}`)) { libUp.push({ user_id: auth.user.id, key: `lib.${it.id}`, value: it }); lib.add(it.id); }

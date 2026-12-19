@@ -3576,6 +3576,13 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.30.0 — The menu's cards turn over; no refresh at start (branch `menu-flip-test`, 19 Dec)
+Owner: "there is a refresh bug on the main page shortly after it loads it refreshes once"; "last ride has a card flip-up animation. I'd like all main menu card clicks to carry this same design language"; "I'd like the last ride to show the route map on the right side"; "rider kit: clicking on items: how to display how to unlock them or show how you included them".
+- [x] The refresh: the account sync reloaded the page at start whenever another device had changed anything. What comes down is now shown in place (`js/app/synced.js`), after every sync. The home is drawn once for several asks, the last ride only when it changes, and Today's ride keeps its place while the routes load.
+- [x] One flip for the menu (`js/app/flip.js`): the profile, Achievements, Rider kit, Routes, Races and goal cards lift, turn over and grow into what they open; a closed window turns back into its card. Not under reduced motion.
+- [x] Last ride: numbers left, the route's map right.
+- [x] Rider kit: the item you tap is explained beside the rider: how to unlock it, progress and a way there; or how you earned it and when (`js/kit/why.js`).
+
 ## v1.29.0 — Spin the rider, filter the kit, drag the achievements (branch `kit-swipe-test`, 19 Dec)
 Owner: "in rider kit, have a toggle that filters unlocked vs all equipment"; "Allow drag on the 3d bike and ride so the user can spin"; "on main menu, achievements, able the user to swipe them along".
 - [x] Rider kit: All / Unlocked, with each tab's counts, remembered on the device (not on the Team tab).

@@ -14,7 +14,11 @@ import { dataStore } from '../data/index.js';
 import { inUnits, $, log, profiles, escapeHtml } from './core.js';
 import { myTeam, setTeam, cleanCode } from './team.js';   // [1.3.2] the Team tab
 import { FLAGS, flagHtml } from './flags.js';
-import { countriesRidden } from './general-ui.js';
+import { countriesRidden, goalStatus } from './general-ui.js';
+import { earnedBy, levelGoal } from '../kit/why.js';   // [1.30.0]
+import { levelTimes } from './ach-feed.js';
+import { goLabel, goOfGeneral, goTo } from './ach-go.js';
+import { settled } from './flip.js';
 
 const userId = () => profiles.active?.id || 'local';
 const KEY = (u) => `bikefree.kit.${u}`;
@@ -28,6 +32,7 @@ function storeChoice(c, u = userId()) {
 }
 
 // ---------- what's earned ----------
+let records = { xp: 0, achievements: [], awards: [] };   // ([1.30.0] as last read: how each item was earned)
 /** The rider's facts from the data layer; extra: { xp, award } — a ride not yet saved, counted as if it were (the summary). */
 async function facts(extra = null) {
   const ds = dataStore(), u = userId();
@@ -35,6 +40,7 @@ async function facts(extra = null) {
     ds.getXp(u).catch(() => ({ xp: 0 })), ds.getAchievements(u).catch(() => []), ds.getXpAwards ? ds.getXpAwards(u).catch(() => []) : [],
   ]);
   const total = (xp?.xp || 0) + (extra?.xp || 0);
+  if (!extra) records = { xp: total, achievements, awards };
   return kitFacts({ level: levelFor(total).level, achievements, awards: extra?.award ? [...awards, extra.award] : awards });
 }
 
@@ -140,6 +146,43 @@ function renderProfileKit() {
 
 // ---------- the picker ----------
 let slot = 'jersey', view = null;
+// [1.30.0] (owner: "clicking on items: how to display how to unlock them or show how you included them") the item you tapped,
+// beside the rider: how to unlock it, how far along you are and the way there; or how you earned it, and when
+let looked = null;
+const day = (t) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+/** Where a locked item is earned (js/app/ach-go.js), or null. */
+function goOfItem(it, general = null) {
+  for (const r of it.unlock) {
+    if (r.type === 'level' || r.type === 'season') return 'easy';
+    if (r.type === 'race') return 'race';
+    if (r.type === 'tour') { const id = r.kind === 'winAll' ? r.tours[0] : r.tour; return id && id !== 'custom' ? `tour:${id}` : 'tours'; }
+    const id = r.type === 'achievement' ? r.ids.find((x) => !x.startsWith('*')) : null;
+    if (id?.startsWith('general-')) { if (general) return goOfGeneral(general.a, general); continue; }
+    if (id) return `map:${id.startsWith('lv-') ? 'longvalley' : id.split('-')[0]}`;
+  }
+  return null;
+}
+function detailHtml(it, general) {
+  const got = unlocked.has(it.id), how = escapeHtml(inUnits(it.how)), sw = `<span class="kit-sw${['bike', 'wheelset', 'emote'].includes(it.slot) ? ' drawn' : ''}" style="background:${swatchCss(it)}"></span>`;
+  const head = (tag, cls) => `<div class="kd-top">${sw}<div><b>${escapeHtml(it.name)}</b><em class="kd-tag ${cls}">${tag}</em></div></div>`;
+  if (got) {
+    const e = earnedBy(it, { ...records, levels: levelTimes(records.awards) }), at = e?.at || kitSeen()[it.id] || null;
+    const key = it.slot === 'emote' ? `<p>On the ride screen: the 🙌 button or key ${escapeHtml('1234567890-=\\[];\',./'[EMOTE_ITEMS.indexOf(it)] || '')}</p>` : '';
+    return `${head(it.slot !== 'emote' && choice[it.slot] === it.id ? 'Wearing' : 'Unlocked', 'got')}${e?.free ? '<p>Yours from the start.</p>' : `<small>How you earned it</small><p>${how}</p>${at ? `<p class="kd-when">${escapeHtml(day(at))}${e?.note ? ` · ${escapeHtml(e.note)}` : ''}</p>` : ''}`}${key}`;
+  }
+  const L = levelGoal(it, records.xp), go = goOfItem(it, general);
+  const pr = L ? { pct: L.need ? L.have / L.need : 0, text: `Level ${L.level} now · ${L.left.toLocaleString()} XP to go` } : general?.need > 1 ? { pct: general.have / general.need, text: general.text } : null;
+  return `${head('🔒 Locked', 'lock')}<small>How to unlock it</small><p>${how}</p>${pr ? `<i class="ach-bar"><i style="width:${Math.round(Math.min(1, pr.pct) * 100)}%"></i></i><p class="kd-when">${escapeHtml(pr.text)}</p>` : ''}${go ? `<button type="button" class="hbtn" data-kit-go="${escapeHtml(go)}">${goLabel(go)} ›</button>` : ''}`;
+}
+function renderDetail() {
+  const it = KIT_BY_ID[looked] || (slot === 'emote' ? null : KIT_BY_ID[choice[slot]]), box = $('kitDetail');
+  box.classList.toggle('idle', !looked);   // (a phone: nothing over the items until you tap one)
+  if (!it || slot === 'team') { if (slot === 'emote') box.textContent = 'Tap one to see it'; return; }
+  box.innerHTML = detailHtml(it, null);
+  const id = unlocked.has(it.id) ? null : it.unlock.flatMap((r) => r.ids || []).find((x) => x.startsWith('general-'));
+  if (id) goalStatus(id).then((g) => { if (g && box.isConnected && (looked || choice[slot]) === it.id) box.innerHTML = detailHtml(it, g); }).catch(() => {});
+}
+$('kitDetail').addEventListener('click', (e) => { const b = e.target.closest('[data-kit-go]'); if (b) goTo(b.dataset.kitGo); });
 // [1.29.0] (owner: "a toggle that filters unlocked vs all equipment") kept on this device, for every tab but Team
 const SHOW = 'bikefree.kitShow';
 let show = (() => { try { return localStorage.getItem(SHOW) === 'unlocked' ? 'unlocked' : 'all'; } catch { return 'all'; } })();
@@ -197,15 +240,16 @@ function renderGrid() {
       `<span class="kit-sw${i.slot === 'bike' || i.slot === 'wheelset' || i.slot === 'emote' ? ' drawn' : ''}" style="background:${swatchCss(i)}"></span><span>${escapeHtml(i.name)}</span>${got ? '' : `<span class="lock">🔒 ${escapeHtml(inUnits(i.how))}</span>`}</button>`;
   }).join('') || '<p class="muted small kit-none">None unlocked yet. Tap All to see how to earn them.</p>';
   for (const t of $('kitTabs').querySelectorAll('button')) t.classList.toggle('on', t.dataset.slot === slot);
-  const cur = KIT_BY_ID[choice[slot]];
-  $('kitDetail').textContent = slot === 'emote' ? 'Pick one to see it' : cur ? `Wearing: ${cur.name}` : '';
+  for (const b of g.querySelectorAll('.kit-item')) b.classList.toggle('look', b.dataset.id === looked);
+  renderDetail();
   $('kitCount').textContent = `${earnedCount()} of ${EARNABLE.length} earned`;
 }
 
 function pick(id) {
   const it = KIT_BY_ID[id]; if (!it) return;
-  if (!unlocked.has(id)) { $('kitDetail').textContent = `${it.name}: ${inUnits(it.how)}.`; return; }
-  if (it.slot === 'emote') { view?.emote(it.emote); $('kitDetail').textContent = `${it.name} · on the ride screen: the 🙌 button or key ${'1234567890-=\\[];\',./'[EMOTE_ITEMS.indexOf(it)]}`; return; }   // ([1.3.1] played, not worn)
+  looked = id;
+  if (!unlocked.has(id)) { renderGrid(); return; }
+  if (it.slot === 'emote') { view?.emote(it.emote); renderGrid(); return; }   // ([1.3.1] played, not worn)
   choice = { ...choice, [it.slot]: id };
   storeChoice(choice);
   const kit = resolveKit(choice);
@@ -334,22 +378,18 @@ export async function kitSnapshot(w = 320, h = 260) {
   return job;
 }
 
-/** [1.5.1] The kit dialog, open at a slot's tab (the home's Next unlock opens it at that item's slot). */
+/** [1.5.1] The kit dialog, open at a slot's tab. */
 export function openKit(at = 'jersey') {
   slot = $('kitTabs')?.querySelector(`button[data-slot="${at}"]`) ? at : 'jersey';
+  looked = null;
   renderGrid();
   $('kitDlg').showModal();
   refreshKit().then(renderGrid);
-  if (!view) openView($('kitView')).catch((err) => log('app', `Kit preview: ${err?.message || err}`, 'debug'));
+  // ([1.30.0] the card turns over first: the 3D rider's a heavy start)
+  settled($('kitDlg')).then(() => { if (!view && $('kitDlg').open) return openView($('kitView')); }).catch((err) => log('app', `Kit preview: ${err?.message || err}`, 'debug'));
 }
-$('pdKit')?.addEventListener('click', async () => {
-  slot = 'jersey';
-  renderGrid();
-  $('kitDlg').showModal();
-  refreshKit().then(renderGrid);
-  if (!view) openView($('kitView')).catch((err) => log('app', `Kit preview: ${err?.message || err}`, 'debug'));
-});
-$('kitTabs')?.addEventListener('click', (e) => { const b = e.target.closest('button[data-slot]'); if (b) { slot = b.dataset.slot; renderGrid(); } });
+$('pdKit')?.addEventListener('click', () => openKit());
+$('kitTabs')?.addEventListener('click', (e) => { const b = e.target.closest('button[data-slot]'); if (b) { slot = b.dataset.slot; looked = null; renderGrid(); } });
 $('kitGrid')?.addEventListener('click', (e) => {
   const tj = e.target.closest('[data-team-jersey]'), tf = e.target.closest('[data-team-flag]');   // ([1.3.2] the Team tab)
   if (tj) { setTeam({ jersey: tj.dataset.teamJersey || null }); renderGrid(); return; }

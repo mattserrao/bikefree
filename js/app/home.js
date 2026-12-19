@@ -22,6 +22,8 @@ import { ACH_ICONS } from './ach-toast.js';   // [1.5.2]
 import { buildFeed, levelTimes, catOf } from './ach-feed.js';
 import { paintAvatar } from './country-flags.js';
 import { nextGoals } from './general-ui.js';
+import { flipDialog, flipView } from './flip.js';   // [1.30.0] a card opens by turning over
+import { drawTrace } from '../views.js';
 import { dragScroll } from './drag-scroll.js';   // [1.29.0]
 import { goLabel } from './ach-go.js';   // [1.28.0] a goal opens what earns it
 import { loadAchievementsDoc, segmentMaps, startedGoals } from './segments-ui.js';
@@ -66,7 +68,7 @@ if (typeof document !== 'undefined') requestAnimationFrame(() => playBackground(
 $('homeLink').addEventListener('click', () => setView('home'));
 $('hub').addEventListener('click', (e) => {
   const m = e.target.closest('.hub-mode[data-view]');
-  if (m) setView(m.dataset.view);
+  if (m) flipView(m, () => setView(m.dataset.view));
 });
 // (the cards open the dialogs the header's buttons open)
 const press = (id) => () => $(id)?.click();
@@ -74,7 +76,7 @@ const press = (id) => () => $(id)?.click();
 //  create account options") signed out with no profile yet: Sign in (the account dialog, which also offers a profile on
 //  this device only); otherwise Edit profile
 $('hpEdit').addEventListener('click', () => { if ($('hpEdit').dataset.act === 'signin') openAccount(); else $('profileBtn').click(); });
-document.addEventListener('bf:account', () => renderHome());
+document.addEventListener('bf:account', () => homeSoon());
 // [1.5.1] (owner: "clicking next unlock should open player customization"; "Clicking achievements should open achievements.
 //  Shouldn't need to use a small “all” button"; "Clicking rider kit should open rider kit") — the whole card opens it
 const cardOpens = (id, fn) => {
@@ -83,9 +85,9 @@ const cardOpens = (id, fn) => {
   el.addEventListener('click', (e) => { if (!e.target.closest('a, input, select, textarea, button, .hp-acct')) fn(e); });   // (its own buttons do their own thing)
   el.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('a, input, select, textarea, button')) { e.preventDefault(); fn(e); } });
 };
-cardOpens('hubAch', press('achBtn'));
-cardOpens('hubKit', press('pdKit'));
-cardOpens('hubProfile', press('profileBtn'));
+cardOpens('hubAch', () => flipDialog($('hubAch'), $('achievements'), press('achBtn')));
+cardOpens('hubKit', () => flipDialog($('hubKit'), $('kitDlg'), press('pdKit')));
+cardOpens('hubProfile', () => flipDialog($('hubProfile'), $('profileDlg'), press('profileBtn')));
 cardOpens('hubLast', () => openRecent());   // [1.6.1] (its Ride it again still rides it again)   // [1.6.1] (owner: "clicking on the profile card in the top left opens your profile card")
 // ([menu tidy, 14 Dec] the Settings card is gone: Settings is in the header, top right)
 // [workouts on routes, 14 Dec] "Test your FTP": Routes, with the FTP test chosen as the workout on the route shown
@@ -113,12 +115,12 @@ export async function renderHome() {
   $('hpEdit').classList.toggle('primary', !named);
   $('profileBtn').classList.toggle('no-name', !named);
   const kg = Number(p.weightKg) || settings.riderKg;
-  $('hpFacts').textContent = `${imperial() ? `${Math.round(kg * 2.20462)} lb` : `${Math.round(kg)} kg`} · FTP ${p.ftp ?? settings.ftp} W`;
+  const facts = `${imperial() ? `${Math.round(kg * 2.20462)} lb` : `${Math.round(kg)} kg`} · FTP ${p.ftp ?? settings.ftp} W`;
   // level and XP
   let L = null;
   try { L = levelFor((await dataStore().getXp(p.id || 'local')).xp); } catch { L = levelFor(0); }
   if (me !== run) return;
-  $('hpFacts').textContent = `Level ${L.level} · ${$('hpFacts').textContent}`;
+  $('hpFacts').textContent = `Level ${L.level} · ${facts}`;
   $('hpXpBar').style.width = `${Math.round(L.progress * 100)}%`;
   $('hpXpText').textContent = L.to != null ? `${fmtXp(L.xp - L.from)} of ${fmtXp(L.to - L.from)} XP to level ${L.level + 1}` : `${fmtXp(L.xp)} XP · top level`;
   // kit
@@ -138,6 +140,10 @@ export async function renderHome() {
 }
 
 // ---------- [1.0.2] your last ride (owner: "Last-ride card") ----------
+let lastHtml = '', drawLastMap = () => {};
+addEventListener('resize', () => drawLastMap());
+/** A saved ride's route in the menu (by its id; an older ride by its name). */
+const itemOf = (r, items) => items.find((x) => x.id === r.itemId) || items.find((x) => x.name === r.name || x.name.replace(' (built-in)', '') === r.name);
 async function renderLast(me) {
   const u = profiles.active?.id || 'local';
   const [rides, awards] = await Promise.all([store.listRides().catch(() => []), dataStore().getXpAwards(u).catch(() => [])]);
@@ -145,22 +151,33 @@ async function renderLast(me) {
   const box = $('hubLast');
   const S = (x) => x.summary || x;   // (a saved ride's numbers: its summary, js/recorder.js)
   const r = (rides || []).filter((x) => !x.demo && S(x).distanceM > 0).sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0))[0];
-  if (!r) { box.hidden = true; return; }
+  if (!r) { box.hidden = true; lastHtml = ''; return; }
   const aw = (awards || []).find((a) => a.rideId === r.id);
   const pbs = (aw?.items || []).filter((i) => /\bPB\b|top time/.test(i.label || '')).length;
   const sm = S(r), time = sm.timerS ?? null, watts = sm.avgPower ?? null, climb = sm.ascentM ?? null;
   const when = r.startedAt ? new Date(r.startedAt).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) : '';
   const stat = (v, l) => `<span><b>${v}</b><small>${l}</small></span>`;
-  box.innerHTML = `<div class="ls-top"><small class="hub-k">Last ride${when ? ` · ${escapeHtml(when)}` : ''}</small>${pbs ? `<em class="kom-pb">${pbs} PB${pbs === 1 ? '' : 's'}</em>` : ''}</div>
+  // [1.30.0] (owner: "I'd like the last ride to show the route map on the right side") the route's line; none for a ride with no route
+  const { routeItems, routeOutline } = await import('./routes-menu.js');
+  if (me !== run) return;
+  const it = r.mode === 'route' ? itemOf(r, routeItems) : null, line = it && routeOutline(it);
+  const html = `<div class="ls-tx"><div class="ls-top"><small class="hub-k">Last ride${when ? ` · ${escapeHtml(when)}` : ''}</small>${pbs ? `<em class="kom-pb">${pbs} PB${pbs === 1 ? '' : 's'}</em>` : ''}</div>
     <b class="ls-name">${escapeHtml(String(r.name || 'Ride').replace(/^Demo · /, ''))}</b>
     <div class="ls-stats">${stat(`${fmtDist(sm.distanceM, 1)}`, distUnit())}${time != null ? stat(fmtTime(time), 'time') : ''}${climb != null ? stat(fmtElev(climb).toLocaleString(), elevUnit()) : ''}${watts ? stat(Math.round(watts), 'avg W') : ''}${aw?.xp ? stat(`+${aw.xp}`, 'XP') : ''}</div>
-    ${r.mode === 'route' && (r.itemId || r.name) ? `<button type="button" class="hbtn" id="lsAgain">Ride it again</button>` : ''}`;
-  box.hidden = false;
-  $('lsAgain')?.addEventListener('click', () => rideAgain(r));
+    <div class="ls-act">${r.mode === 'route' && (r.itemId || r.name) ? `<button type="button" class="hbtn" id="lsAgain">Ride it again</button>` : ''}<!--more--></div></div>
+    ${line ? `<canvas class="ls-map" data-trace="${escapeHtml(it.id)}" role="img" aria-label="The route's map"></canvas>` : ''}`;
   // [1.6.1] the recent rides behind it (the card flips open: openRecent)
   recent = (rides || []).filter((x) => !x.demo && S(x).distanceM > 0).sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0)).slice(0, RECENT_N)
     .map((x) => ({ ride: x, award: (awards || []).find((a) => a.rideId === x.id) || null }));
-  box.querySelector('.ls-top small').insertAdjacentHTML('beforeend', recent.length > 1 ? ' · <span class="ls-more">tap for recent rides</span>' : '');
+  const whole = html.replace('<!--more-->', recent.length > 1 ? '<span class="ls-more">Recent rides ›</span>' : '');
+  box.hidden = false;
+  if (whole !== lastHtml) {   // (drawn already: left as it is, its map too)
+    box.innerHTML = lastHtml = whole;
+    box.classList.toggle('has-map', !!line);
+    $('lsAgain')?.addEventListener('click', () => rideAgain(r));
+  }
+  drawLastMap = () => { const c = box.querySelector('.ls-map'); if (c?.clientWidth && line) drawTrace(c, line, Infinity); };
+  drawLastMap();
 }
 
 // ---------- [1.6.1] the recent rides (owner: "last ride card: … click to expand and have another carousel? Same design
@@ -191,12 +208,13 @@ export function openRecent() {
   const scrim = document.createElement('div'), el = document.createElement('div');
   scrim.className = 'tf-scrim';
   el.className = 'tf rr-flip'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Recent rides');
-  el.innerHTML = `<div class="tf-in"><div class="tf-face tf-front hub-card hub-last">${card.innerHTML}</div><div class="tf-face tf-back rr-back">
+  el.innerHTML = `<div class="tf-in"><div class="tf-face tf-front hub-card hub-last${card.classList.contains('has-map') ? ' has-map' : ''}">${card.innerHTML}</div><div class="tf-face tf-back rr-back">
     <div class="rr-top"><b>Recent rides</b><small class="hub-mu">${recent.length} most recent</small><button type="button" class="hbtn" data-rr-close aria-label="Close">×</button></div>
     <div class="tc-row rr-row">${recent.map(rideCardHtml).join('')}</div>
     <div class="rr-act"><button type="button" class="hbtn" id="rrAll">All rides</button></div></div></div>`;
   placeEl(el, card.getBoundingClientRect());
   document.body.append(scrim, el);
+  { const a = card.querySelector('.ls-map'), b = el.querySelector('.tf-front .ls-map'); if (a && b) { b.width = a.width; b.height = a.height; b.removeAttribute('data-trace'); b.getContext('2d')?.drawImage?.(a, 0, 0); } }   // (the copy's map)
   card.style.visibility = 'hidden';
   lflip = { el, scrim, card };
   const go = () => { placeEl(el, flipTarget()); el.classList.add('open'); scrim.classList.add('on'); };
@@ -222,7 +240,7 @@ addEventListener('resize', () => { if (lflip) placeEl(lflip.el, flipTarget()); }
 /** Routes, with that ride's route picked (by its id; an older ride by its name). */
 async function rideAgain(r) {
   const menu = await import('./routes-menu.js');
-  const it = menu.routeItems.find((x) => x.id === r.itemId) || menu.routeItems.find((x) => x.name === r.name || x.name.replace(' (built-in)', '') === r.name);
+  const it = itemOf(r, menu.routeItems);
   await openRoute(it);
 }
 /** Routes, with a route picked ([1.26.0] Today's ride's See route too). */
@@ -313,5 +331,9 @@ $('hubAchNav').addEventListener('click', (e) => {   // (a mouse's arrows: a scre
   if (b && row) row.scrollBy?.({ left: Number(b.dataset.by) * Math.max(280, row.clientWidth - 90), behavior: reduceMotion() ? 'auto' : 'smooth' });
 });
 
-document.addEventListener('bf:home', () => { if (view === 'home') renderHome(); });
+// [1.30.0] (asked several times over while the page starts: drawn once, when they've all asked)
+let soon = 0;
+const homeSoon = () => { if (view === 'home' && !soon) soon = setTimeout(() => { soon = 0; if (view === 'home') renderHome(); }, 30); };
+document.addEventListener('bf:home', homeSoon);
+document.addEventListener('bf:routes', homeSoon);   // (the last ride's map)
 setView('home');

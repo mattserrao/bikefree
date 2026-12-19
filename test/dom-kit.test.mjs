@@ -101,6 +101,21 @@ test('[1.3.2] the Team tab: your team\'s name and code (letters only, three), yo
   $('kitDlg').close();
 });
 
+test('[1.30.0] an item tapped: a locked one says how to unlock it and takes you there; an earned one says how and when', async () => {
+  const w = page.window, pid = profiles.active.id, tab = (s) => $('kitTabs').querySelector(`[data-slot="${s}"]`).click(), tap = (id) => $('kitGrid').querySelector(`[data-id="${id}"]`).click();
+  const says = () => $('kitDetail').textContent;
+  tab('jersey'); tap('jersey-lacets');
+  assert.match(says(), /Les Lacets[\s\S]*Locked[\s\S]*How to unlock it[\s\S]*Finish the Alpe/);
+  assert.equal($('kitDetail').querySelector('[data-kit-go]').dataset.kitGo, 'map:alpedhuez');
+  tab('socks'); tap('socks-fluo');
+  assert.match(says(), /Reach level 7[\s\S]*Level 1 now · [\d,]+ XP to go/);
+  w.localStorage.setItem(`bikefree.data.v1.achievements.${pid}`, w.JSON.stringify({ 'alpedhuez-stage': { unlockedAt: new Date(2026, 4, 3, 12).getTime() } }));
+  await refreshKit();
+  tab('jersey'); tap('jersey-lacets');
+  assert.match(says(), /Wearing[\s\S]*How you earned it[\s\S]*Finish the Alpe[\s\S]*2026/);
+  tap('jersey-bikefree'); assert.match(says(), /Yours from the start/);
+});
+
 test('[1.29.0] All / Unlocked: only what\'s earned, kept between tabs and remembered; not on the Team tab', () => {
   const w = page.window, tab = (s) => $('kitTabs').querySelector(`[data-slot="${s}"]`).click(), items = () => [...$('kitGrid').querySelectorAll('.kit-item')];
   const btn = (k) => $('kitShow').querySelector(`[data-show="${k}"]`);
