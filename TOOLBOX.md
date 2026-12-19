@@ -36,6 +36,7 @@ from `tools/region_kit.py`, which holds what the polished routes taught. One pas
 | 7. Scenes | `plant`, `race`, `town`, `things`, `string`, `stand`, `fill` (no empty stretch, no two alike) | – |
 | 8. Build | `python3 tools/new_region.py build <ids>`: settles the models, bakes ground, lakes and far land, then runs the automatic checks | no fails; each line left is judged |
 | 9. App | `python3 tools/new_region.py check <ids>` | nothing missing: flag, country, globe, tour, pictures, segments, kit |
+| 9b. Crowd | `node tools/polish/people_light.mjs <id>:<m>,…`, one spot in sun and one in shade | no STEP. If there is one, mend `life/figures/person-light.js`, which every route shares, never the route |
 | 10. Photos | `polish/score.py` (picks the spots), `bash tools/polish/photos.sh <folder> <ids> both` | looked at once, faults listed, each fixed in the toolbox or on the route |
 
 **What the numbers find**, without a photo: a model in the road, in the air, buried or in another (`settle.py` mends most, `place_check.py` lists the rest);
