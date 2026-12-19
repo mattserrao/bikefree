@@ -1,0 +1,9 @@
+# bikefree audio sources (music-sound-test, 19 Dec 2026)
+
+Nothing here runs in the app. These scripts make the sound files offline; run them from one work folder outside the repo.
+
+- `synth.py`, `music.py`, `cues.py`: menu music and ride cues, rendered from recorded instruments. Needs `src/vcsl` (github.com/sgossner/VCSL) and `src/vsco` (github.com/sgossner/VSCO-2-CE), both CC0. `python3 music.py [first_light open_road grand_depart]`, then `python3 cues.py`.
+- `fetch_recordings.py <id> …`: field recordings by Internet Archive id (Radio Aporee), with their licence, into `raw/`. Use only items marked public domain.
+- `scan.py`: what a recording holds (YAMNet, `yam/y.onnx`, `yam/map.csv`), its level, rumble and clipping. Expects 44.1 kHz stereo WAVs in `wav/`.
+- `cut.py`: picks the cleanest stretch of each, loops it without a seam, sets its loudness.
+- `recordings.json`: every recording used, with its source, author and licence.
