@@ -259,7 +259,7 @@ const PETAL_GLSL = `
       { float teR = max(diffuseColor.r, .01), teP = smoothstep(.06, .16, (teR - diffuseColor.g) / teR) * smoothstep(.45, .6, diffuseColor.b / teR) * smoothstep(.04, .12, teR) * uPetalGlow;   // ([tokyo marquee] by the colour's hue, not its brightness: petals in the crown's shade are petals too — they had gone grey)
         vec3 teQ = diffuseColor.rgb / max(1., teR); teQ = mix(teQ, vec3(1., .74, .8) * (.4 + .6 * teQ.r), .2); outgoingLight = mix(outgoingLight, max(outgoingLight, teQ * vec3(1.02, .96, .98) * (.6 + .34 * smoothstep(-.7, .8, dot(normal, (viewMatrix * vec4(0., 1., 0., 0.)).xyz)))), teP); }`;
 
-function leafMaterial(map, a2c = false, opaque = false, taa = false, sheen = 0) {
+function leafMaterial(map, a2c = false, opaque = false, taa = false, sheen = 0, round = 0) {
   // alpha to coverage: under MSAA the cut-out edges get the multisample's soft coverage, not a stair-stepped cut (only
   // with MSAA on — see hasMSAA; a plain alpha test without it, and in the impostor atlas's bake)
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, map, alphaTest: .45, alphaToCoverage: a2c, side: THREE.DoubleSide, roughness: .9 });
@@ -287,11 +287,11 @@ function leafMaterial(map, a2c = false, opaque = false, taa = false, sheen = 0) 
           diffuseColor.rgb = mix(diffuseColor.rgb, vColor.rgb * (.5 + .75 * dot(diffuseColor.rgb, pL) / max(dot(vColor.rgb, pL), .01)), pH); }
       #endif`).replace(anchor('#include <opaque_fragment>'), `${PETAL_GLSL}\n#include <opaque_fragment>`);
     // [central park feedback, 19 Dec 2026] sheen: the clumps' own leaves turned a little each way, so some flash in the sun; light through them when it's behind; depth under and inside the crown
-    if (sheen > 0 && !opaque) shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${HASH_GLSL}`).replace(anchor('#include <opaque_fragment>'), `
+    if ((sheen > 0 || round > 0) && !opaque) shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${HASH_GLSL}`).replace(anchor('#include <opaque_fragment>'), `
       #if NUM_DIR_LIGHTS > 0
         { vec3 shL = directionalLights[0].direction, shV = normalize(vViewPosition), shC = directionalLights[0].color; float shT = dot(diffuseColor.rgb, vec3(.3, .6, .1)); vec2 shQ = floor(vMapUv * 96.); float h1 = hw21(shQ), h2 = hw21(shQ + 17.);
           vec3 shU = (viewMatrix * vec4(0., 1., 0., 0.)).xyz, shN = normalize(normal + (vec3(h1, h2, fract(h1 * 91.7)) - .5) * .9); float up = dot(normal, shU), lit = smoothstep(-.25, .6, dot(normal, shL));
-          outgoingLight *= mix(1., mix(.56, 1.16, smoothstep(-.7, .7, up * .6 + dot(normal, shL) * .7)), ${sheen.toFixed(2)});
+          outgoingLight *= mix(1., mix(.56, 1.16, smoothstep(-.7, .7, up * .6 + dot(normal, shL) * .7)), ${round.toFixed(2)});
           outgoingLight += shC * (pow(max(dot(shN, normalize(shL + shV)), 0.), 26.) * .16 * lit * ${sheen.toFixed(2)});
           outgoingLight += diffuseColor.rgb * shC * (pow(max(-dot(shV, shL), 0.), 3.) * .5 * ${sheen.toFixed(2)}); }
       #endif
@@ -330,7 +330,7 @@ function leafMaterial(map, a2c = false, opaque = false, taa = false, sheen = 0) 
       }
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `tree-engine-leaf-9-${size}${sheen > 0 && !opaque ? `-s${sheen}` : ""}${opaque ? '-opaque' : ''}`;
+  m.customProgramCacheKey = () => `tree-engine-leaf-9-${size}${(sheen > 0 || round > 0) && !opaque ? `-s${sheen}r${round}` : ''}${opaque ? '-opaque' : ''}`;
   return billboardLeaves(m);   // (the cards open to whichever camera draws them: leaf-cards.js)
 }
 
@@ -348,10 +348,10 @@ export function corridorAlong(engine, place, p, { back = 30, step = 8 } = {}) {
 
 export class TreeEngine {
   // (scene: the world's scene — [tree detail 29 Nov] its environment light, for the atlas's photos)
-  constructor({ renderer, parent, quality = 'balanced', uTime, lights, kit, shadows = false, near = 0, nearMarked = false, scene = null, releaseModels = false, depthCards = false, angles = 0, blue = false, fitCells = false, evenSpecies = false, standShade = 0, thinFar = null, sizeBands = false, steadyFar = false, volume = 0, reach = 0, corridorM = 0, swapS = 0, sheen = 0 }) {
+  constructor({ renderer, parent, quality = 'balanced', uTime, lights, kit, shadows = false, near = 0, nearMarked = false, scene = null, releaseModels = false, depthCards = false, angles = 0, blue = false, fitCells = false, evenSpecies = false, standShade = 0, thinFar = null, sizeBands = false, steadyFar = false, volume = 0, reach = 0, corridorM = 0, swapS = 0, sheen = 0, nearRound = 0 }) {
     // [central park feedback, 19 Dec 2026] a scene's "trees": reach (the 3D trees along the road out to nearM × this; 2.4), corridorM (and this far to each side of it, m; 30), swapS (the swap's dissolve, s; .6),
-    // sheen (0–1: the near leaves catch the sun, glow against it, and the crown's inside and underside fall darker)
-    this.reach = reach || REACH; this.corridorM = corridorM || CORRIDOR_M; this.swapS = swapS || FT; this.sheen = +sheen || 0;
+    // sheen (0–1: the near leaves catch the sun, and glow against it), nearRound (0–1: the 3D crowns' undersides and shaded sides darker, their sunny side brighter; `volume` does it for the cards)
+    this.reach = reach || REACH; this.corridorM = corridorM || CORRIDOR_M; this.swapS = swapS || FT; this.sheen = +sheen || 0; this.nearRound = +nearRound || 0;
     // [tree-depth 3 Dec] (user: "try 1–4 … only in the CNY map", from the SmartImposter-WebGPU review — Project doc
     // claude/smartimposter-review.md), each off unless a map's profile.trees turns it on; laptops and desktops only
     // (phones keep today's cards and memory):
@@ -400,7 +400,7 @@ export class TreeEngine {
     this.ft = this.msaa || this.taa ? this.swapS : .2; this.tileIn = this.msaa || this.taa ? 1.5 : .35;
     if (this.taa) this.blue = true;
     const wood = (key) => engineMaterial((this.nearM && key === 'w0' ? withBarkDetail : (m) => m)(decorateTreeMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }), { uTime })), uTime, false, key, this.ft, this.blue);
-    const leaves = (key) => engineMaterial(leafMaterial(this.leafTexture, this.msaa, false, this.taa, this.sheen), uTime, true, key, this.ft, this.blue);
+    const leaves = (key) => engineMaterial(leafMaterial(this.leafTexture, this.msaa, false, this.taa, this.sheen, this.nearRound), uTime, true, key, this.ft, this.blue);
     this.mats = [{ wood: wood('w0'), leaves: leaves('l0') }, { wood: wood('w1'), leaves: leaves('l1') }];
     // [test ride 28 Nov] "trees redraw as different colours" at the near band's edge: measured on CNY (the same view
     // drawn all cards, then all grown models), a grown crown came out ~25 % brighter than its own photo card (sRGB,

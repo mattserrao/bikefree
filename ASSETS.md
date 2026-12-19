@@ -3160,7 +3160,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `look` |  | cartoon look: "gentle" (the standard) \| "bold" | 6 |
 | `suite` | kit, clouds, trees, treesNote, vergeCards, note | [suite] the common scenery suite (as CNY, SKAN, Endless): kit "common" — no cartoon look, the shared sky dome, surface detail on ground and road, trees: { pack model → common kit species }, vergeCards: { density, tint, flowers } soft grass cards along the ver… | 66 |
 | `timeOfDay` |  | default time: midday \| morning \| afternoon \| golden \| night | 77 |
-| `trees` | nearM, reach, corridorM, swapS, sheen, volume, note | [zwift-look] the near band: trees within nearM m drawn as their grown models, cards beyond (0: cards all the way in) | 78 |
+| `trees` | nearM, reach, corridorM, swapS, sheen, nearRound, volume, note | [zwift-look] the near band: trees within nearM m drawn as their grown models, cards beyond (0: cards all the way in) | 78 |
 | `lighting` | baked, sun, cellM, marginM, reachM, maxTexels, windowM, windowMoveM, tune, wet, night, shade | fixed sun with baked shadows/AO: { "baked": "midday" }; tune: { elev, az, top, horizon, sun, hemiSky, hemiGround, sunI, hemiI, exposure } retunes the baked time's preset for this scene (sun, sky, haze) | 77 |
 | `post` |  | hero post chain: bloom, grade, vignette | 77 |
 | `atmosphere` | fogNearM, fogFarM, fogFarRealM, lakeMist, air, airDensity, airFalloff, airFarM, haze, hazeM, hazeBaseM | fog distances and lake mist; haze: how much of the morning's low valley haze (1), hazeM its depth; [fidelity 2] the post air (pipeline.js drawFrame): air (strength, 0.35 on routes), airDensity, airFalloff (1 / scale height, m), airFarM | 67 |

@@ -461,7 +461,8 @@ export class RaceDay {
       }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); g.computeBoundingSphere();
       const mesh = new THREE.Mesh(g, mat);
-      mesh.name = `Crowd barriers ${(key * CARD_CHUNK_M / 1000).toFixed(0)} km`; mesh.castShadow = true;
+      mesh.name = `Crowd barriers ${(key * CARD_CHUNK_M / 1000).toFixed(0)} km`; mesh.castShadow = false;   // (owner, 19 Dec 2026: their thin bars fell on the road as blocks)
+     
       this._chunk(mesh, 'camps', g);
     }
   }
