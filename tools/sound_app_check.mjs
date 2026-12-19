@@ -20,7 +20,7 @@ await page.addInitScript(() => {
   if (!s.soundCheck) localStorage.setItem(k, JSON.stringify({ ...s, soundCheck: true, race: { on: true, size: 10, mode: 'ffa', difficulty: 'easy' }, worldQuality: 'low' }));
   window.__played = [];
   const start = AudioBufferSourceNode.prototype.start, conn = AudioNode.prototype.connect;
-  AudioBufferSourceNode.prototype.start = function (t, from = 0) { window.__played.push({ s: +this.buffer.duration.toFixed(2), loop: this.loop, from, at: performance.now() }); return start.apply(this, arguments); };
+  AudioBufferSourceNode.prototype.start = function (t, from = 0) { window.__played.push({ s: +this.buffer.duration.toFixed(2), loop: this.loop, from, at: performance.now() }); if (this.loop) { window.__menuEnded = false; this.addEventListener('ended', () => { window.__menuEnded = true; }); } return start.apply(this, arguments); };
   AudioNode.prototype.connect = function (d, ...a) { if (d instanceof AudioDestinationNode) { const n = this.context.createAnalyser(); n.fftSize = 32768; window.__an = n; conn.call(this, n); } return conn.call(this, d, ...a); };
   window.__level = () => { if (!window.__an) return -99; const b = new Float32Array(32768); window.__an.getFloatTimeDomainData(b); return Math.round(10 * Math.log10(b.reduce((q, x) => q + x * x, 0) / b.length + 1e-10)); };
 });
@@ -46,10 +46,16 @@ await page.evaluate(async (id) => {
   const M = await import('/js/app/routes-menu.js'), L = await import('/js/app/route-loading.js'), O = await import('/js/app/route-options.js'), Ra = await import('/js/app/race-ui.js');
   O.showPane('route'); M.setSelectedRouteId(id); await L.previewSelectedRoute();
   window.__played.length = 0;
+  window.bikefree.session.demoSpeedMps = 0;   // (held at the start until the race is timed)
   Ra.armRace(true); (await import('/js/app/ride-screen.js')).startRide();
 }, arg('--route', 'builtin-velodrome'));
 await page.waitForFunction(() => window.bikefree?.race && document.getElementById('loadScreen').hidden, null, { polling: 500 });
-await page.waitForTimeout(3000); ok(await level() < -70, 'a ride: the music has gone');
+await page.waitForTimeout(3000); {
+  // (the rider may be rolling already: an event may sound, but the menu's source has ended)
+  const menu = await page.evaluate(async () => { const { sound } = await import('/js/sound.js'); return { playing: !!sound.menu, wanted: sound.wantMenu, ended: window.__menuEnded, level: window.__level(), events: window.__played.filter((x) => !x.loop).map((x) => x.s) }; });
+  console.log(JSON.stringify(menu));
+  ok(!menu.playing && !menu.wanted && menu.ended && (menu.level < -70 || menu.events.length > 0), 'a ride: the music has gone');
+}
 await page.evaluate(() => { const w = window.bikefree.world; if (w) w._draw = () => {}; });
 const r = await page.evaluate(async () => {
   const { session, race } = window.bikefree, sleep = (ms) => new Promise((q) => setTimeout(q, ms)); let on = null;
