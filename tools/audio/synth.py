@@ -24,6 +24,7 @@ INS={
  'vspi':(S+'Strings/Violin Section/Spic','',12,r'_v(\d)','p',0,.2,.35),
  'cspi':(S+'Strings/Cello Section/spic','',12,r'_v(\d)','p',0,.2,.3),
  'hn':(S+'Brass/F Horn/sus','',12,r'_v(\d)','s',.07,.45,.45),
+ 'tpt':(S+'Brass/Trumpet/susvib','',12,r'_v(\d)','s',.03,.3,.45),
  'fl':(S+'Woodwinds/Flute/susvib','',12,r'_v(\d)','s',.06,.3,.4),
  'cl':(S+'Woodwinds/Clarinet/susLong','',12,r'_v(\d)','s',.08,.3,.4),
 }
