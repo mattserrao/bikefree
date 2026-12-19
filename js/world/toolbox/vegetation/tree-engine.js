@@ -34,6 +34,7 @@ import { ruleTrees } from './tree-rules.js';   // [tree-look 30 Nov] the world-w
 import { anchor } from '../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
 import { BLUE, BLUE_T, BLUE_GLSL, blueNoiseTexture } from './blue-noise.js';   // [tree-depth 3 Dec] the swap's blue-noise dissolve
 import { packGeometry } from '../core/mesh-builder.js';
+import { HASH_GLSL } from '../materials/glsl-noise.js';
 // ([10 Dec, shader/memory review] the impostor atlases' memory budget on laptops and desktops: 95 MB (was 190), × 1.375
 //  with the depth cards — Long Valley's colour, normal and depth atlases with their mips came to ~260 MB of GPU memory,
 //  the largest single item; half the budget is ~0.71× the texels a side, and the mips still serve the far cards)
@@ -286,9 +287,9 @@ function leafMaterial(map, a2c = false, opaque = false, taa = false, sheen = 0) 
           diffuseColor.rgb = mix(diffuseColor.rgb, vColor.rgb * (.5 + .75 * dot(diffuseColor.rgb, pL) / max(dot(vColor.rgb, pL), .01)), pH); }
       #endif`).replace(anchor('#include <opaque_fragment>'), `${PETAL_GLSL}\n#include <opaque_fragment>`);
     // [central park feedback, 19 Dec 2026] sheen: the clumps' own leaves turned a little each way, so some flash in the sun; light through them when it's behind; depth under and inside the crown
-    if (sheen > 0 && !opaque) shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <opaque_fragment>'), `
+    if (sheen > 0 && !opaque) shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${HASH_GLSL}`).replace(anchor('#include <opaque_fragment>'), `
       #if NUM_DIR_LIGHTS > 0
-        { vec3 shL = directionalLights[0].direction, shV = normalize(vViewPosition), shC = directionalLights[0].color; float shT = dot(diffuseColor.rgb, vec3(.3, .6, .1)); vec2 shQ = floor(vMapUv * 96.); float h1 = fract(sin(dot(shQ, vec2(12.9898, 78.233))) * 43758.5453), h2 = fract(h1 * 57.31);
+        { vec3 shL = directionalLights[0].direction, shV = normalize(vViewPosition), shC = directionalLights[0].color; float shT = dot(diffuseColor.rgb, vec3(.3, .6, .1)); vec2 shQ = floor(vMapUv * 96.); float h1 = hw21(shQ), h2 = hw21(shQ + 17.);
           vec3 shU = (viewMatrix * vec4(0., 1., 0., 0.)).xyz, shN = normalize(normal + (vec3(h1, h2, fract(h1 * 91.7)) - .5) * .9); float up = dot(normal, shU), lit = smoothstep(-.25, .6, dot(normal, shL));
           outgoingLight *= mix(1., mix(.56, 1.16, smoothstep(-.7, .7, up * .6 + dot(normal, shL) * .7)), ${sheen.toFixed(2)});
           outgoingLight += shC * (pow(max(dot(shN, normalize(shL + shV)), 0.), 26.) * .16 * lit * ${sheen.toFixed(2)});
