@@ -15,7 +15,7 @@ const keys = () => [...$('hubCont').querySelectorAll('.td-slide')].map((s) => s.
 test('three cards with no tour under way: the easy spin, a tour to start, somewhere new; arrows and dots', async () => {
   await page.until(() => keys().length === 3, 6000, 'the cards');
   assert.deepEqual(keys(), ['easy', 'tour', 'new']);
-  assert.match($('hubCont').textContent, /Quick easy spin/); assert.match($('hubCont').textContent, /Start this tour/); assert.match($('hubCont').textContent, /earns the .+ flag/);
+  assert.match($('hubCont').textContent, /Quick easy spin/); assert.match($('hubCont').textContent, /Start this tour/); assert.match($('hubCont').textContent, /Earns the .+ flag/);
   const on = () => [...$('hubCont').querySelectorAll('.td-dots button')].findIndex((b) => b.classList.contains('on'));
   assert.equal(on(), 0);
   $('hubCont').querySelector('[data-td="-1"]').click(); assert.equal(on(), 2, 'round the back');
