@@ -4,6 +4,7 @@ Nothing here runs in the app. These scripts make the sound files offline; run th
 
 - `synth.py`, `music.py`, `cues.py`: menu music and ride cues, rendered from recorded instruments. Needs `src/vcsl` (github.com/sgossner/VCSL) and `src/vsco` (github.com/sgossner/VSCO-2-CE), both CC0. `python3 music.py [first_light open_road grand_depart]`, then `python3 cues.py`.
 - `music2.py`, `cues2.py`: round two (First Light reworked three ways, Coast Road, High Pass, 14 more event sounds). Run the same way.
+- `music3.py`: round three (Roll Out, Tailwind, Good Legs). An opening that plays once, then a loop; it writes the loop points to `out/m3.json`.
 - Ride ambience is on hold (19 Dec 2026); the next three scripts are kept for later.
 - `fetch_recordings.py <id> …`: field recordings by Internet Archive id (Radio Aporee), with their licence, into `raw/`. Use only items marked public domain.
 - `scan.py`: what a recording holds (YAMNet, `yam/y.onnx`, `yam/map.csv`), its level, rumble and clipping. Expects 44.1 kHz stereo WAVs in `wav/`.
