@@ -128,7 +128,7 @@ def centralpark():
     G = lambda la, lo: N(la, lo)[0]
     S['raceDay'] = NY.race(FIN, END, [(0, 170, 1.3, 3, .97, 'Finish'), (170, 330, .7, 2, .9, 'Tavern on the Green'), (500, 600, .6, 2, .88, 'Merchants’ Gate'), (1330, 1400, .45, 2, .85, 'The Mall'), (2300, 2560, .4, 2, .9, 'Cat Hill'), (3570, 3650, .6, 2, .88, 'Engineers’ Gate'), (5620, 5850, .45, 2, .92, 'Harlem Hill'), (END - 420, END - 180, .7, 2, .9, 'West Drive'), (END - 180, END, 1.3, 3, .97, 'Finish straight')],
                            ['NYC ♥', 'CAT HILL', 'HARLEM HILL', 'ONE MORE LAP', 'SPRINT'], 101, start=None)
-    S['raceDay'].update(kmToGo=[], look=LOOK, flammeRouge=False, barriers=[{'fromM': 0, 'toM': 330}, {'fromM': 490, 'toM': 610}, {'fromM': 3560, 'toM': 3660}, {'fromM': END - 430, 'toM': END}], paint=[{'fromM': a, 'toM': b, 'perKm': 20, 'words': .85} for a, b in ((170, 300), (2320, 2600), (5600, 5880))])
+    S['raceDay'].update(fromM=0, kmToGo=[], look=LOOK, flammeRouge=False, barriers=[{'fromM': 0, 'toM': 330}, {'fromM': 490, 'toM': 610}, {'fromM': 3560, 'toM': 3660}, {'fromM': END - 430, 'toM': END}], paint=[{'fromM': a, 'toM': b, 'perKm': 20, 'words': .85} for a, b in ((170, 300), (2320, 2600), (5600, 5880))])
     i = NY.info; S['boards'] = [i(100, 'Park Circuit', '3 laps · 9.8 km'), i(470, 'Columbus Circle'), i(1330, 'The Mall'), i(2290, 'Cat Hill'), i(3560, 'Engineers’ Gate'), i(5560, 'Harlem Hill'), i(9180, 'Strawberry Fields')]
     # ---- the sights, each on its own ground
     P = S['place']; pin = lambda asset, label, bearing=0, **o: P.append(pinned(asset, *at[label], bearing, clearM=o.pop('clearM', 14), **o))
