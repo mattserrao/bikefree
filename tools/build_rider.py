@@ -749,13 +749,55 @@ def nearest_seg(c, names):
 TRUNK_BONES = ['pelvis', 'chest', 'head', 'upperArmL', 'forearmL', 'handL', 'upperArmR', 'forearmR', 'handR']
 
 
-def classify_trunk(c):
-    b = nearest_seg(c, [x for x in TRUNK_BONES if not x.startswith('hand')])
-    if b in ('pelvis', 'chest'): return TORSO_P
+def trunk_fields(c):
+    """(neck, sleeve) at a point of the trunk, each a smooth field in metres: above 0 inside the neck's skin, the arm."""
+    d = {b: seg_dist(c, *SEG[b])[0] - RAD[b] for b in TRUNK_BONES if not b.startswith('hand')}
+    rest = min(x for b, x in d.items() if b != 'head')
     # [rider body, 13 Dec] the chest under the neck is jersey, not skin (its front read as skin: nearest the neck's segment)
-    if b == 'head' and c.z < NB.z - 0.005: return TORSO_P
-    if b.startswith('upperArm'): return ARM_P[b[-1]]
-    return SKIN
+    neck = min(rest - d['head'], c.z - (NB.z - 0.005))
+    arm = min(x for b, x in d.items() if b.startswith(('upperArm', 'forearm')))
+    # (the armhole leans out and forward with the arm: without it the sleeve spilled onto the ribs behind the armpit)
+    hole = abs(c.x) + 0.6 * (c.y - J['SHR'].y) - 0.142 - 0.27 * max(0.0, J['SHR'].z - c.z)
+    return neck, min(min(d['pelvis'], d['chest'], d['head']) - arm, hole)
+
+
+def smooth_armpits(bm, turns=30):
+    """The crease behind each armpit, where the arm's blob meets the ribs, came out of the decimation crumpled: eased flat."""
+    near = []
+    for v in bm.verts:
+        dz = J['SHR'].z - v.co.z
+        if 0.03 < dz < 0.15 and 0.13 < abs(v.co.x) < 0.215 and 0.13 < v.co.y < 0.31 and abs(trunk_fields(v.co)[1]) < 0.045: near.append(v)
+    for _ in range(turns): bmesh.ops.smooth_vert(bm, verts=near, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+
+
+def classify_trunk(c):
+    neck, sleeve = trunk_fields(c)
+    if neck > 0: return SKIN
+    if sleeve <= 0: return TORSO_P
+    b = nearest_seg(c, [x for x in TRUNK_BONES if not x.startswith('hand')])
+    return ARM_P[b[-1]] if b.startswith('upperArm') else SKIN
+
+
+def cut_along(bm, field, eps=1e-5):
+    """Cut a mesh where `field(co)` is 0: a point on every edge that crosses it, joined across each face. ([1.26.2] owner: "fix
+    the jersey edges": a face is one panel or the other, so the collar and the armholes ran along the triangles, jagged.)"""
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    g = {v: field(v.co) for v in bm.verts}
+    on = {v for v, x in g.items() if abs(x) < eps}
+    for e in list(bm.edges):
+        a, b = e.verts
+        if a in on or b in on or g[a] * g[b] > 0: continue
+        lo, hi, ga = 0.0, 1.0, g[a]                       # (the crossing, by halving: the field isn't straight along the edge)
+        for _ in range(24):
+            m = (lo + hi) / 2
+            if field(a.co.lerp(b.co, m)) * ga > 0: lo = m
+            else: hi = m
+        _, v = bmesh.utils.edge_split(e, a, min(0.999, max(0.001, (lo + hi) / 2)))
+        on.add(v)
+    for f in list(bm.faces):
+        vs = [v for v in f.verts if v in on]
+        if len(vs) == 2 and not any(vs[1] in e.verts for e in vs[0].link_edges): bmesh.utils.face_split(f, vs[0], vs[1])
+    bmesh.ops.triangulate(bm, faces=bm.faces)
 
 
 E = []
@@ -786,6 +828,8 @@ E += [('cap', (tuple(_nb0), tuple(_nb1)), 0.06),
       ('cap', (tuple(_nb0 + V(-0.03, 0.03, 0.005)), tuple(_nb1 + V(-0.022, 0.02, 0))), 0.027)]
 P = Piece('trunk', cands=TRUNK_BONES, ao='body', classify=classify_trunk, smooth_weights=3)
 P.add(meta(E, 0.0085, ratio=0.40), SKIN)
+smooth_armpits(P.bm)
+for k in (0, 1): cut_along(P.bm, lambda c, k=k: trunk_fields(c)[k])   # the collar, then the armholes
 
 # head (rigid): skull, jaw, cheeks, nose, ears
 HEAD_P = Sph('head', HEADC)
@@ -1325,7 +1369,7 @@ def mesh_of(pieces, trees):
         start = len(idx)
         for f in bm.faces:
             proj = P.classify(f.calc_center_median()) if P.classify else P.projs[f[P.lproj]]
-            cn = corner_normals(bm, f)
+            cn = corner_normals(bm, f, math.cos(math.radians(80))) if P.name == 'trunk' else corner_normals(bm, f)   # (cloth and skin: no hard edges in a crease)
             # uv per corner
             if isinstance(proj, Swatch):
                 tname = proj.name; cuv = [swatch_uv(proj.name)] * 3; spec = SPEC.get(proj.name, .3)

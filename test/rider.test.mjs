@@ -110,3 +110,35 @@ test('[1.26.1] the visor begins at the helmet shell\'s front rim: none of it ove
   assert.ok(rim - top < .005, 'and right up to it');
   assert.ok(Math.max(...lens.map((p) => p[2])) <= Math.max(...shell.map((p) => p[2])) + .002, 'not standing off in front of the shell');
 });
+
+test('[1.26.1] the jersey\'s seams are cut lines: few short zigzags where the sleeve meets the body', () => {
+  const m = JSON.parse(readFileSync(new URL('../models/rider.json', import.meta.url))), M = m.mesh;
+  const buf = (k) => { const b = Buffer.from(M[k], 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
+  const pos = new Int16Array(buf('pos')), uv = new Uint16Array(buf('uv')), idx = M.idx32 ? new Uint32Array(buf('idx')) : new Uint16Array(buf('idx'));
+  let t = 0;
+  for (const [n, c] of Object.entries(m.parts)) { if (n === 'trunk') break; t += c; }
+  // a triangle's panel by its place in the atlas: the torso's tile is the wide one; an edge between two panels is a seam
+  const key = (v) => `${pos[v * 3]},${pos[v * 3 + 1]},${pos[v * 3 + 2]}`, edges = new Map();
+  for (let f = t; f < t + m.parts.trunk; f++) {
+    const v = [idx[f * 3], idx[f * 3 + 1], idx[f * 3 + 2]];
+    for (let k = 0; k < 3; k++) {
+      const a = v[k], b = v[(k + 1) % 3], ka = key(a), kb = key(b), e = ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`;
+      const u = ka < kb ? [a, b] : [b, a], at = u.map((x) => [uv[x * 2] / 65535, uv[x * 2 + 1] / 65535]);
+      if (edges.has(e)) edges.get(e).push(at); else edges.set(e, [at]);
+    }
+  }
+  const seam = new Map();   // a seam's points → their neighbours along it
+  for (const [e, l] of edges) {
+    if (l.length !== 2 || Math.hypot(l[0][0][0] - l[1][0][0], l[0][0][1] - l[1][0][1]) < .05) continue;
+    const [a, b] = e.split('|'); for (const [x, y] of [[a, b], [b, a]]) { if (!seam.has(x)) seam.set(x, []); seam.get(x).push(y); }
+  }
+  let sharp = 0, n = 0;
+  for (const [p, nb] of seam) {
+    if (nb.length !== 2 || Number(p.split(',')[1]) < 1.12 * 4000) continue;   // (the collar and the armholes: at the elbow skin meets skin)
+    const P = p.split(',').map(Number), [A, B] = nb.map((q) => q.split(',').map((x, i) => x - P[i]));
+    const cos = (A[0] * B[0] + A[1] * B[1] + A[2] * B[2]) / (Math.hypot(...A) * Math.hypot(...B) || 1);
+    n++; if (cos > -.5) sharp++;   // (a turn of over 60°)
+  }
+  assert.ok(n > 80, `${n} seam points`);
+  assert.ok(sharp / n < .08, `${sharp} of ${n} seam points turn sharply`);
+});
