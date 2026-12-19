@@ -68,7 +68,51 @@ def stand():
     return o
 
 
+def house(o, cx, cy, L, W, H, rise, wall, trim, roof, along='x', eave=.55, boards=True, gable=None):
+    """A gabled block of timber: boarded walls, corner boards, a steep roof with eaves and verge boards."""
+    R = (lambda x, y, z: (cx + x, cy + y, z)) if along == 'x' else (lambda x, y, z: (cx - y, cy + x, z)); Q = lambda p, c, n='q': o.append(K.from_pydata([R(*v) for v in p], [tuple(range(len(p)))], c, n)); l, w = L / 2, W / 2
+    def both(p, c): Q(p, c); Q(p[::-1], c)
+    for s in (-1, 1):
+        n = int(H / .3) if boards else 1
+        for i in range(n):      # the boards, each with its shadow line
+            z0, z1 = .5 + (H - .5) * i / n, .5 + (H - .5) * (i + 1) / n; both([(-l, s * (w + .03), z0), (l, s * (w + .03), z0), (l, s * w, z1), (-l, s * w, z1)], wall if i % 4 else K.shade(wall, .9) if hasattr(K, 'shade') else wall); both([(s * (l + .03), -w, z0), (s * (l + .03), w, z0), (s * l, w, z1), (s * l, -w, z1)], wall)
+        both([(s * l, -w, H), (s * l, w, H), (s * l, 0, H + rise)], gable or wall)
+        both([(-l - eave, s * (w + eave), H - eave * rise / w), (l + eave, s * (w + eave), H - eave * rise / w), (l + eave, 0, H + rise), (-l - eave, 0, H + rise)], roof); both([(-l - eave, s * (w + eave), H - eave * rise / w - .16), (l + eave, s * (w + eave), H - eave * rise / w - .16), (l + eave, 0, H + rise - .16), (-l - eave, 0, H + rise - .16)], trim)
+        for e in (-1, 1):
+            o.append(K.beam(R(e * (l + eave), s * (w + eave), H - eave * rise / w - .08), R(e * (l + eave), 0, H + rise - .08), .08, .26, trim)); o.append(K.beam(R(e * l, s * w, .5), R(e * l, s * w, H), .2, .2, trim))
+    o.append(K.box(R(0, 0, .25), (L + .3, W + .3, .5) if along == 'x' else (W + .3, L + .3, .5), '#8b857a')); o.append(K.beam(R(-l - eave, 0, H + rise + .03), R(l + eave, 0, H + rise + .03), .22, .12, trim)); return R
+
+
+def window(o, R, x, y, z, w, h, face, frame='#efe6d0', glass='#33424a', bars=(2, 3)):
+    """face: (dx, dy) the way it looks; a frame standing proud, dark glass, glazing bars."""
+    dx, dy = face; T = lambda u, d, v: R(x + (dy and u) + dx * d, y + (dx and u) + dy * d, z + v)
+    def slab(u0, u1, v0, v1, d, c): p = [T(u0, d, v0), T(u1, d, v0), T(u1, d, v1), T(u0, d, v1)]; o.append(K.from_pydata(p, [(0, 1, 2, 3)], c, 'w')); o.append(K.from_pydata(p, [(3, 2, 1, 0)], c, 'w'))
+    slab(-w / 2 - .14, w / 2 + .14, -.14, h + .18, .06, frame); slab(-w / 2, w / 2, 0, h, .08, glass)
+    for i in range(1, bars[0]): u = -w / 2 + w * i / bars[0]; slab(u - .03, u + .03, 0, h, .1, frame)
+    for i in range(1, bars[1]): v = h * i / bars[1]; slab(-w / 2, w / 2, v - .03, v + .03, .1, frame)
+
+
+def cottage():
+    """The Swedish Cottage (1876): a schoolhouse of dark Baltic fir, two gabled wings crossed, pale carved frames, a gallery over the porch, a shingle roof."""
+    o, WALL, TRIM, ROOF = [], '#7a4a2c', '#4c2f20', '#5a5650'
+    R = house(o, 0, 0, 17, 8.4, 4.6, 4.6, WALL, TRIM, ROOF, gable='#8a5634'); C = house(o, 0, -2.2, 12.2, 6.2, 4.9, 4.2, WALL, TRIM, ROOF, along='y', gable='#8a5634')
+    for x in (-6.8, -4.6, 4.6, 6.8): window(o, R, x, -4.2, 1.3, 1.15, 1.9, (0, -1)); window(o, R, x, 4.2, 1.3, 1.15, 1.9, (0, 1))
+    for y in (-2.2, 0, 2.2):
+        for s in (-1, 1): window(o, R, s * 8.5, y, 1.3, 1.05, 1.8, (s, 0))
+    for s in (-1, 1): window(o, R, s * 8.5, 0, 5.3, 1.5, 1.7, (s, 0), bars=(3, 3))
+    D = lambda x, y, z: (x, y - 2.2, z)      # the front wing looks to −Y: the porch, its gallery, the great gable window
+    for x in (-2, 2): window(o, D, x, -6.1, 1.3, 1.0, 1.9, (0, -1))
+    window(o, D, 0, -6.1, 5.6, 2.2, 2.1, (0, -1), bars=(4, 3)); o.append(K.box(D(0, -6.2, 1.7), (1.5, .1, 2.5), '#4c2f20')); o.append(K.box(D(0, -6.27, 1.9), (1.1, .06, 1.7), '#c9a86a'))
+    o.append(K.box(D(0, -7.1, 4.75), (7, 2, .16), TRIM)); o.append(K.box(D(0, -7.1, .3), (7, 2.1, .3), '#8b857a')); o.append(K.box(D(0, -8.4, .15), (3, .7, .2), '#8b857a'))
+    for x in (-3.3, -1.1, 1.1, 3.3): o.append(K.beam(D(x, -8, .4), D(x, -8, 4.7), .18, .18, '#9a6a42')); [o.append(K.beam(D(x, -8, 4.0), D(x + s * .6, -8, 4.65), .1, .12, '#9a6a42')) for s in (-1, 1)]
+    for z in (4.95, 5.7): o.append(K.beam(D(-3.4, -8, z), D(3.4, -8, z), .1, .1, '#9a6a42'))
+    for i in range(23): o.append(K.box(D(-3.3 + i * .3, -8, 5.32), (.09, .05, .7), '#9a6a42'))
+    o.append(K.box((3.5, 1.2, 9.2), (.9, .9, 2.4), '#9a5a44')); o.append(K.box((3.5, 1.2, 10.45), (1.15, 1.15, .18), '#c9bfae'))
+    for ob in o: K.dirt(ob, .2)
+    return o
+
+
 if __name__ == '__main__':
     A = {}
-    for n, f in (('cp_carousel', carousel), ('cp_tent', tent), ('cp_flags', flags), ('cp_stand', stand)): A[n] = f
+    for n, f in (('cp_carousel', carousel), ('cp_tent', tent), ('cp_flags', flags), ('cp_stand', stand), ('cp_cottage', cottage)): A[n] = f
     import inspect; print(inspect.signature(K.export)); K.reset(1); K.export('models/nyc/finish.json', {n: f() for n, f in A.items()}, lods=(1.0, .5, .2), scale=100, note='Central Park: the carousel and the finish (tools/blender/nyc/centralpark.py)')

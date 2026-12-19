@@ -43,6 +43,22 @@ def poly(ring):
 def geo(x, y): return round(40.782 + y / 111320, 6), round(-73.966 + x / LK, 6)
 
 
+# (name, metre, parapet stones a side): Dalehead, Dipway, Playmates, the 65th Street Transverse twice, Willowdell, Trefoil, Greywacke, 79th twice, 86th twice, 97th twice, Huddlestone's neighbour, Glen Span, Winterdale, West 77th
+ARCHES = [(287, 5), (755, 4), (1189, 4), (1221, 5), (1534, 5), (2110, 4), (2587, 6), (2715, 4), (3087, 6), (4224, 6), (5254, 4), (6625, 6), (7093, 6), (8080, 6), (8444, 5), (8711, 6), (8917, 5)]
+def path_mouths():
+    """The metres where a path of the map runs into the drive, each side."""
+    from shapely.geometry import LineString, Point
+    xy = lambda q: ((q[1] + 73.966) * LK, (q[0] - 40.782) * 111320); road = LineString([xy(q) for q in line('centralpark')]); out = {'left': set(), 'right': set()}
+    for _, w in json.load(open(os.path.join(ROOT, 'tools/sources/centralpark-paths.json')))['ways']:
+        g = LineString([xy(q) for q in w])
+        if g.distance(road) > 6: continue
+        for side, lat in (('left', 10.95), ('right', 9.55)):
+            edge = road.parallel_offset(lat, side); x = g.intersection(edge)
+            for p in getattr(x, 'geoms', [x]):
+                if p.geom_type == 'Point' and not p.is_empty: out[side].add(round(road.project(p)))
+    return {k: sorted(v) for k, v in out.items()}
+
+
 def view(m, la, lo, width=56, drop=2.2, start=24, until=None):
     """The ground between the drive at metre m and a sight lowered to a gentle fall, so the sight is seen: two or three level steps (`sites`), and the trees out of the way (`viewLanes`)."""
     from shapely.geometry import LineString
@@ -77,9 +93,11 @@ def centralpark():
     S['groundMesh'] = {'fineCells': 32, 'easeM': [10, 24], 'riseM': [7.6, 12]}
     S['verge'] = {'markers': {'units': 'km', 'climbs': []}, 'poles': [], 'posts': [], 'debris': [], 'reachM': 1300}; S['streetFurniture'] = False; S['placeGlow'] = .5; S['placeLodM'] = [260, 4000]; S['placeTrim'] = False
     # the drive: 13 m from kerb to kerb, two bike lanes on the ridden road, the runners' lane on the inside of the loop
+    # where the park's paths meet the drive: openings in the fences, and (the busier ones, clear of the arches and the crowds) a crossing
+    mouths = path_mouths(); CROSS = [677, 1028, 1423, 1723, 1933, 2185, 3019, 4006, 4698, 4959, 5495, 6131, 6706, 7673, 8180, 8570, 8846, 9150]
     S['road'] = {'markings': 'fr', 'surface': 'fresh', 'tint': [1.3, 1.3, 1.25], 'zones': [{'fromM': 0, 'toM': END, 'surface': 'fresh', 'tone': 1.2, 'warm': 0, 'edges': False, 'centre': 0}]}
-    S['avenue'] = {'asphalt': '#8d867b', 'walk': '#a9a39a', 'kerb': '#a7a297', 'stone': '#958f85', 'lawn': '#66833c', 'paint': 'park', 'bankM': 4.6, 'chunkM': 600,
-                   'stretches': [{'fromM': 0, 'toM': END, 'left': 7, 'right': 5.4, 'walkL': .55, 'walkR': .55, 'beyond': 'bank'}], 'crossings': [], 'junctions': []}
+    S['avenue'] = {'asphalt': '#8d867b', 'walk': '#a9a39a', 'kerb': '#a7a297', 'stone': '#958f85', 'lawn': '#5f7a3a', 'paint': 'park', 'bankM': 4.6, 'chunkM': 600, 'smooth': True, 'leaves': 1, 'leafFrom': 3.6, 'leafTo': 6.6,
+                   'stretches': [{'fromM': 0, 'toM': END, 'left': 7, 'right': 5.4, 'walkL': .55, 'walkR': .55, 'beyond': 'bank'}], 'crossings': CROSS, 'junctions': []}
     # ---- the city: the map's outlines round the park, the named towers at their real places
     Q = lambda a, b, kind, **o: {'fromM': a, 'toM': b, 'kind': kind, **o}
     BIG = {'sk_central_park_tower': 1.08, 'sk_w111': 1.08, 'sk_park432': 1.1, 'sk_one57': 1.05, 'sk_dakota': 1.1, 'sk_san_remo': 1.15, 'sk_beresford': 1.12, 'sk_eldorado': 1.15}      # (a little taller than life, so they stand clear of the trees)
@@ -94,10 +112,12 @@ def centralpark():
     S['street'] = {'kit': 'models/nyc/park-street.json', 'escort': 60, 'signals': False, 'roofs': {'nearM': 420, 'maxH': 80, 'tank': True, 'share': .6}, 'zones': [],
         'lamps': [z(0, END, kind='parklamp', everyM=46)],
         'every': [z(340, END - 440, asset='parkbench', side='right', lat=8.1, everyM=21, r=1.1), z(350, END - 440, asset='parkbench', side='left', lat=9.5, everyM=26, r=1.1), z(360, END - 440, asset='parkbin', side='right', lat=8.0, everyM=128, r=.5), z(366, END - 440, asset='parkrecycle', side='right', lat=8.0, everyM=128, r=.5),
-                  z(300, END - 300, asset='leafpile', side='right', lat=8.8, spread=3, everyM=74, r=1, turn=180), z(330, END - 300, asset='leafpile', side='left', lat=10.5, spread=3, everyM=92, r=1, turn=180)],
-        'fences': [z(340, END - 430, side='left', asset='parkrail', stepM=2.4, back=3.4), z(340, END - 430, side='right', asset='parkhoop', stepM=2.4, back=3.6)],
+                  z(300, END - 300, asset='leafpile', side='right', lat=10.2, spread=3, everyM=66, r=1, turn=180), z(330, END - 300, asset='leafpile', side='left', lat=12, spread=3, everyM=78, r=1, turn=180)],
+        'fences': [z(340, END - 430, side='left', asset='parkrail', stepM=2.4, back=3.4, gates=mouths['left'], gateM=3.1), z(340, END - 430, side='right', asset='parkhoop', stepM=2.4, back=3.6, gates=mouths['right'], gateM=3.1)],
         'items': [it('pretzels', 400, 'right', lat=8.4), it('hotdogs', 596, 'right', lat=8.6), it('icecream', 1336, 'left', lat=10), it('carriage', 742, 'right', lat=9.2, face='along'), it('horse', 747, 'right', lat=9.2, face='along'), it('pedicab', 640, 'right', lat=8.8, face='along'),
-                  it('teamcar', 352, 'right', lat=8.6, face='along', paint='#1d5fa8'), it('teamcar', 360, 'right', lat=8.6, face='along', paint='#f4f4f0')]}
+                  it('teamcar', 352, 'right', lat=8.6, face='along', paint='#1d5fa8'), it('teamcar', 360, 'right', lat=8.6, face='along', paint='#f4f4f0'),
+                  # the drive's stone arches over the paths and the transverse roads: a parapet at each side
+                  *[it('parapet', m + d, sd, lat=6.35 if sd == 'right' else 7.95, rot=0) for m, n in ARCHES for sd in ('left', 'right') for d in [(i - (n - 1) / 2) * 3 for i in range(n)]]]}
     S['company'] = 5
     S['streetPeople'] = {'seed': 101, 'look': LOOK, 'zones': [{'fromM': a, 'toM': b, 'per100': n, 'walk': w, **o} for a, b, n, w, o in ((330, END - 420, 2.2, [-2.6, -1.0], {'side': 'left', 'jog': 3}), (330, 1300, 3, [.9, 2.2], {'side': 'right'}), (1300, END - 420, 1.6, [.9, 2.2], {'side': 'right'}))]}
     # ---- trees: the mapped woods and lawns between them; rows along the drive, high enough to ride under
@@ -132,7 +152,7 @@ def centralpark():
     i = NY.info; S['boards'] = [i(100, 'Park Circuit', '3 laps · 9.8 km'), i(470, 'Columbus Circle'), i(1330, 'The Mall'), i(2290, 'Cat Hill'), i(3560, 'Engineers’ Gate'), i(5560, 'Harlem Hill'), i(9180, 'Strawberry Fields')]
     # ---- the sights, each on its own ground
     P = S['place']; pin = lambda asset, label, bearing=0, **o: P.append(pinned(asset, *at[label], bearing, clearM=o.pop('clearM', 14), **o))
-    for a, l, c in (('pk_boathouse', 'Loeb Boathouse', 16), ('pk_delacorte', 'Delacorte Theater', 22), ('pk_wollman', 'Wollman Rink', 14), ('pk_imagine', 'Strawberry Fields — Imagine', 10), ('pk_bandshell', 'Naumburg Bandshell', 12), ('pk_dairy', 'The Dairy', 12), ('pk_cottage', 'Swedish Cottage', 10), ('pk_dana', 'Charles A. Dana Discovery Center', 10),
+    for a, l, c in (('pk_boathouse', 'Loeb Boathouse', 16), ('pk_delacorte', 'Delacorte Theater', 22), ('pk_wollman', 'Wollman Rink', 14), ('pk_imagine', 'Strawberry Fields — Imagine', 10), ('pk_bandshell', 'Naumburg Bandshell', 12), ('pk_dairy', 'The Dairy', 12), ('pk_dana', 'Charles A. Dana Discovery Center', 10),
                     ('pk_blockhouse', 'Blockhouse No. 1', 12), ('pk_conservatory', 'Conservatory Garden', 60), ('pk_columbus', 'Columbus Monument', 10), ('pk_pulitzer', 'Pulitzer Fountain', 14), ('pk_cherryhill', 'Cherry Hill Fountain', 12), ('pk_statue_alice', 'Alice in Wonderland', 8), ('pk_statue_andersen', 'Hans Christian Andersen', 8), ('pk_gate', 'Vanderbilt Gate', 8), ('nyc_met', 'The Metropolitan Museum of Art', 60), ('nyc_gugg', 'Solomon R. Guggenheim Museum', 24), ('nyc_needle', "Cleopatra's Needle", 22)):
         pin(a, l, clearM=c)
     for a, l, c in (('pk_bethesda', 'Bethesda Terrace & Fountain', 40), ('pk_bowbridge', 'Bow Bridge', 12), ('pk_gapstow', 'Gapstow Bridge', 12)): pin(a, l, clearM=c, yAbs=3.4 if 'gapstow' in a else 0)
@@ -140,6 +160,7 @@ def centralpark():
     def facing_road(asset, label, m, turn=0, **o):      # (a model's front, −z, turned to the drive at metre m)
         la, lo = at[label]; a, b, _ = line('centralpark')[m // 10]; pin(asset, label, math.degrees(math.atan2((b - lo) * math.cos(math.radians(la)), a - la)) + 180 + turn, **o)      # (the NYC kits face +z)
     facing_road('nyc_tavern', 'Tavern on the Green', 110, clearM=30); facing_road('nyc_maine', 'USS Maine Monument', 560, clearM=12); facing_road('nyc_sherman', 'Sherman Monument', 1010, clearM=8, scale=1.4); facing_road('nyc_engineers', "Engineers' Gate", 3610, clearM=6); facing_road('nyc_lebow', 'Fred Lebow', 3600, clearM=3)
+    facing_road('cp_cottage', 'Swedish Cottage', 8700, clearM=13)
     facing_road('cp_carousel', 'Friedsam Memorial Carousel', 1200, clearM=19)
     # the finish: grandstands and flags on the meadow side, the race's tents by the Tavern
     def beside_road(asset, m, lat, **o): la, lo, b = spot('centralpark', m % END, lat); P.append(pinned(asset, la, lo, b + (90 if lat < 0 else -90) + 180, clearM=9, **o))

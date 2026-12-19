@@ -782,10 +782,10 @@ const PARK_SPECIES = {
 
 // [central park, 19 Dec 2026] species of their own for a route's pack (packs/parkland.js): each from a tree above, at peak
 const PEAK_SPECIES = {
-  pelm: ['elm', { trunkR: .4, H: 23, R: 7.6, fork: .36, turn: [.78, .95] }], pplane: ['plane', { trunkR: .4, H: 23, R: 7, fork: .4, turn: [.35, .62] }],
+  pelm: ['elm', { trunkR: .4, H: 23, R: 7.6, fork: .36, turn: [.78, .95], fall: ['#cfa23a', '#c08e30', '#d6b04c', '#b07f2e'] }], pplane: ['plane', { trunkR: .4, H: 23, R: 7, fork: .4, turn: [.35, .62] }],
   ppinoak: ['pinoak', { trunkR: .34, H: 20, R: 5.6, fork: .42, up: .03, turn: [.7, .9] }], predoak: ['redoak', { trunkR: .38, H: 21, R: 6.6, fork: .4, up: .04, turn: [.75, .92], fall: ['#9a4420', '#b4562a', '#8a3a22'] }],
-  psugar: ['sugarmaple', { trunkR: .33, H: 19, R: 5.8, fork: .38, turn: [.82, .97] }], pscarlet: ['redmaple', { H: 16, R: 4.8, fork: .36, turn: [.85, .98] }],
-  ptupelo: ['tupelo', { H: 15, R: 4.4, turn: [.9, .98] }], pginkgo: ['ginkgo', { H: 17, R: 4.6, fork: .3, turn: [.97, 1] }], plate: ['redoak', { trunkR: .36, H: 20, R: 6, fork: .4, up: .04, turn: [.1, .28], fall: ['#b89a3c', '#a38a38'] }],
+  psugar: ['sugarmaple', { trunkR: .33, H: 19, R: 5.8, fork: .38, turn: [.82, .97], fall: ['#cb7a2c', '#c06728', '#d69838', '#ad4f22'] }], pscarlet: ['redmaple', { H: 16, R: 4.8, fork: .36, turn: [.85, .98], fall: ['#a83c28', '#b64c2c', '#8f3024', '#c06430'] }],
+  ptupelo: ['tupelo', { H: 15, R: 4.4, turn: [.9, .98], fall: ['#9c3224', '#ad462c', '#862a24', '#ba5a32'] }], pginkgo: ['ginkgo', { H: 17, R: 4.6, fork: .3, turn: [.97, 1] }], plate: ['redoak', { trunkR: .36, H: 20, R: 6, fork: .4, up: .04, turn: [.1, .28], fall: ['#b89a3c', '#a38a38'] }],
 };
 // [km18, 12 Dec] the Valle del Cauca's trees (makeUpstateTrees({ andes: true }); KM 18, Cali's west hills): samán (the
 // rain tree: a short trunk under a vast flat umbrella — the asaderos' shade), guamo (Inga, the coffee shade tree: low,
