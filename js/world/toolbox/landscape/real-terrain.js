@@ -543,6 +543,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
       : (rA < rB ? (dA <= LOW_REACH ? rA : rB) : (dB <= LOW_REACH ? rB : rA));
     return h + (bank - h) * (1 - smoothstep(26, 34, Math.max(dA, dB)));
   };
+  const RISE = config.groundMesh?.riseM || null;   // [central park, 19 Dec 2026] [from, to] m off the centre: past a wide drive's kerb the lawn comes up level with it (else the ground stays .65 m under the road)
   const EASE = config.groundMesh?.easeM || [11, 24];   // ([peru-bolivia] how far out the mountain comes back to itself beside the road)
   const heightAt = (x, z) => {
     let h = T.at(x, z);
@@ -552,7 +553,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     if (pads.length) h = padAt(x, z, h);   // before the road is pressed in, so the road always wins beside it
     const hit = index.nearest(x, z, 34);
     if (hit) {
-      const s = route.dist[outbound(hit.i)], road = (sampleGrid && hit.d < 16 && bendy[outbound(hit.i)] ? lowestRoad(x, z, hit) : roadEle(hit.i, x, z)) - .65;
+      const s = route.dist[outbound(hit.i)], road = (sampleGrid && hit.d < 16 && bendy[outbound(hit.i)] ? lowestRoad(x, z, hit) : roadEle(hit.i, x, z)) - .65 + (RISE ? .8 * smoothstep(RISE[0], RISE[1], hit.d) : 0);
       // a cliff road (Glacier) is cut into the slope in a narrow, steep cut: Big Sur's wide easing reads as a ramp
       let pressed = h + (road - h) * (1 - (mountain ? smoothstep(EASE[0], EASE[1], hit.d) : smoothstep(8, 32, hit.d)));
       if (ledges) { const i = outbound(hit.i); pressed = ledgeAt(x, z, i, s, segDist(i, x, z), road, h, pressed); }

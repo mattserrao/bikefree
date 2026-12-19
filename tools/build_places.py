@@ -249,6 +249,10 @@ def main():
         fill = np.where(fill == 11, 4, fill)
         lc = np.where((lc == 0) & (np.asarray(mask) > 0), fill, lc).astype(np.uint8)
         sources.append('tools/.cache/open-<id>/worldcover.png (ESA WorldCover 2021 v200, CC BY 4.0)')
+    # [central park, 19 Dec 2026] places.lawn: a ring of mown grass (a city park, its trees planted one by one): all in it but water and rock is meadow
+    if cfg.get('lawn'):
+        lm = Image.new('L', (nx, ny), 0); ImageDraw.Draw(lm).polygon([to_px(la, lo) for la, lo in cfg['lawn']], fill=1)
+        lc = np.where((np.asarray(lm) > 0) & (lc != 11) & (lc != 7), 4, lc).astype(np.uint8)
     counts = np.bincount(lc.ravel(), minlength=14)
     names = ['unknown', 'broadleaf', 'conifer', 'mixed', 'meadow', 'farmland', 'scrub', 'rock', 'scree', 'glacier', 'built', 'water', 'orchard', 'pasture']
     known = counts[1:].sum() or 1

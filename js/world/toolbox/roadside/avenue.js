@@ -2,6 +2,7 @@
 // [tokyo marquee, 19 Dec 2026] The game's road is 7 m wide, a country lane's: between a city's buildings it left a gap of bare ground.
 //
 //   "avenue": { "stretches": [{ fromM, toM, "left": hw, "right": hw, "walkL": m, "walkR": m, "beyond": "street" | "stone" | "none" }],   hw: the carriageway's half width on that side
+//                 "bank" (a strip of grass from the kerb down or up to the ground beside it: a park's drive, with groundMesh.riseM) [central park]
 //                 beyond may also be "lawn" (clipped grass: the ministries' forecourts, the parks) or "gravel" (the palace's raked forecourt) [second pass]
 //               "crossings": [m, …], "junctions": [{ atM, "ahead": m, "back": m }], "scramble": m }
 //
@@ -78,7 +79,7 @@ export class Avenue {
       this.stubs.push({ x: x0, z: z0, y, fx, fz, hl, hr, L, j, dir });
     }
     const inStub = (x, z, pad = 0) => this.stubs.find((q) => { const dx = x - q.x, dz = z - q.z, a = dx * q.fx + dz * q.fz, l = dx * -q.fz + dz * q.fx; return a > 0 && a < q.L && l > -q.hl - pad && l < q.hr + pad; });
-    const CH = 200, chunks = new Map(), surf = (s) => { const k = Math.floor(s / CH); return chunks.get(k) || chunks.set(k, new Surface()).get(k); };
+    const CH = cfg.chunkM || 200, chunks = new Map(), surf = (s) => { const k = Math.floor(s / CH); return chunks.get(k) || chunks.set(k, new Surface()).get(k); };
     const out = low ? 14 : 22;
     for (let i = 0; i < N; i++) for (const sd of [-1, 1]) {
       const f = soft[i], g = soft[i + 1], a = prof(f.s), b = prof(g.s), ha = sd < 0 ? a.left : a.right, hb = sd < 0 ? b.left : b.right, wa = sd < 0 ? a.walkL : a.walkR, wb = sd < 0 ? b.walkL : b.walkR, by = sd < 0 ? a.beyondL : a.beyondR; if (ha < ROAD_HALF + .3 && hb < ROAD_HALF + .3 && !wa && !wb) continue; const S = surf(f.s);
@@ -88,7 +89,9 @@ export class Avenue {
       const top = .1; if (ha > ROAD_HALF + .3) strip(ROAD_HALF - .12, ROAD_HALF - .12, ha, hb, KIND.asphalt, top - .015, top - .03, Math.ceil((ha - ROAD_HALF) / 3));
       if (wa) {
         strip(ha, hb, ha + .02, hb + .02, KIND.kerb, top - .06, top + KERB); strip(ha, hb, ha + .22, hb + .22, KIND.kerb, top + KERB, top + KERB); strip(ha + .22, hb + .22, ha + wa, hb + wb, by !== 'street' ? KIND.stone : KIND.walk, top + KERB, top + KERB + .03, Math.max(1, Math.ceil(wa / 2.5)), ha, hb);
-        if (by !== 'none') strip(ha + wa, hb + wb, ha + wa + out, hb + wb + out, by === 'stone' ? KIND.stone : by === 'lawn' ? KIND.lawn : by === 'gravel' ? KIND.gravel : KIND.asphalt, top + KERB + .03, top + KERB + .02, Math.ceil(out / 4), ha, hb); else strip(ha + wa, hb + wb, ha + wa + .25, hb + wb + .25, KIND.kerb, top + KERB + .03, -1.1);
+        if (by === 'bank') { const gy = (q, l) => { const x = q.x - q.fz * sd * l, z = q.z + q.fx * sd * l, r = road(x, z); return r && Math.abs(r.k - i) > 4 && Math.abs(r.lat) < l - .9 ? null : Math.max(-1.6, Math.min(1.6, this.heightAt(x, z) - q.y)); }, bn = low ? 2 : 4, bw = cfg.bankM || 4.4; let y0 = top + KERB + .03, y1 = y0;
+          for (let k = 0; k < bn; k++) { const A = ha + wa + bw * k / bn, B = ha + wa + bw * (k + 1) / bn, A1 = hb + wb + bw * k / bn, B1 = hb + wb + bw * (k + 1) / bn, u = (k + 1) / bn, e = u * u * (3 - 2 * u), g0 = gy(f, B), g1 = gy(g, B1); if (g0 == null || g1 == null || inStub(...((v) => [v[0], v[2]])(P(f, sd * B)))) break; const z0 = (top + KERB + .03) * (1 - e) + (g0 + (k === bn - 1 ? -.12 : .05)) * e, z1 = (top + KERB + .03) * (1 - e) + (g1 + (k === bn - 1 ? -.12 : .05)) * e; S.quad(P(f, sd * A, y0), P(g, sd * A1, y1), P(g, sd * B1, z1), P(f, sd * B, z0), KIND.lawn, 0, 0, 0, 0); y0 = z0; y1 = z1; } }
+        else if (by !== 'none') strip(ha + wa, hb + wb, ha + wa + out, hb + wb + out, by === 'stone' ? KIND.stone : by === 'lawn' ? KIND.lawn : by === 'gravel' ? KIND.gravel : KIND.asphalt, top + KERB + .03, top + KERB + .02, Math.ceil(out / 4), ha, hb); else strip(ha + wa, hb + wb, ha + wa + .25, hb + wb + .25, KIND.kerb, top + KERB + .03, -1.1);
       }
     }
     for (const q of this.stubs) { const S = surf(q.j.atM), f = { x: q.x, y: q.y, z: q.z, fx: q.fx, fz: q.fz }, A = (a, l, y) => [q.x + q.fx * a - q.fz * l, q.y + y, q.z + q.fz * a + q.fx * l]; for (let a = 0; a < q.L; a += 4) for (let l = -q.hl; l < q.hr; l += 4) { const a1 = Math.min(q.L, a + 4), l1 = Math.min(q.hr, l + 4), [cx, , cz] = A((a + a1) / 2, (l + l1) / 2, 0), r = road(cx, cz); if (r) { const p = prof(r.s), lim = r.lat < 0 ? p.left : p.right; if (Math.abs(r.lat) < lim - 2.2 && Math.abs(r.lat) > 1.2 || Math.abs(r.lat) <= 1.2) continue; } const Y = (a2, l2) => { const c = A(a2, l2, 0), r2 = road(c[0], c[2]); return [c[0], (r2 && r2.d < 60 ? r2.y + (q.y - r2.y) * Math.min(1, Math.max(0, (Math.abs(r2.lat) - 12) / 30)) : q.y) + .07, c[2]]; }; S.quad(Y(a, l), Y(a1, l), Y(a1, l1), Y(a, l1), KIND.asphalt, 0, 0, 0, 0); }
@@ -111,7 +114,8 @@ export class Avenue {
     const v = [], sites = this.sites = [], Y = .135, prof = this.profile, put = (a, b, c, d) => ((c[2] - a[2]) * (b[0] - a[0]) - (c[0] - a[0]) * (b[2] - a[2]) < 0 ? v.push(...a, ...b, ...c, ...a, ...c, ...d) : v.push(...a, ...c, ...b, ...a, ...d, ...c)), near = (s) => (cfg.junctions || []).some((j) => Math.abs(s - j.atM) < (j.r || 16) + 12), cross = [...(cfg.crossings || []), ...(cfg.junctions || []).flatMap((j) => [j.atM - (j.r || 16) - 8, j.atM + (j.r || 16) + 8])].sort((a, b) => a - b), atCross = (s) => cross.some((c) => Math.abs(c - s) < 7.5);
     const bar = (s0, s1, l0, l1, y = Math.min(Math.abs(l0), Math.abs(l1)) > ROAD_HALF - .2 ? .091 : Y) => {   // (beside the ridden road the paint lies a few millimetres up: higher, the contact shading put a row of dark specks along it)
       const f = F(s0), g = F(s1), p = this.fr[Math.min(this.fr.length - 1, Math.round(s0 / this.step))], q = this.fr[Math.min(this.fr.length - 1, Math.round(s1 / this.step))], a = { ...f, fx: p.fx, fz: p.fz }, b = { ...g, fx: q.fx, fz: q.fz }; put(P(a, l0, y), P(b, l0, y), P(b, l1, y), P(a, l1, y)); };
-    for (let s = 2; s < this.end - 6; s += 10) { if (near(s + 2) || atCross(s + 2)) continue; const p = prof(s + 2); for (const [h, sg] of [[p.left, -1], [p.right, 1]]) { if (h < 6.2) continue; bar(s, s + 5, sg * ROAD_HALF - .075, sg * ROAD_HALF + .075); if (h > 10) bar(s, s + 5, sg * 6.9 - .075, sg * 6.9 + .075); } }
+    if (cfg.paint === 'park') this._parkPaint(cfg, bar, put, F, P, prof, atCross, Y, low);
+    else for (let s = 2; s < this.end - 6; s += 10) { if (near(s + 2) || atCross(s + 2)) continue; const p = prof(s + 2); for (const [h, sg] of [[p.left, -1], [p.right, 1]]) { if (h < 6.2) continue; bar(s, s + 5, sg * ROAD_HALF - .075, sg * ROAD_HALF + .075); if (h > 10) bar(s, s + 5, sg * 6.9 - .075, sg * 6.9 + .075); } }
     for (let s = 0; s < this.end - 5; s += 5) { if (near(s + 2) || atCross(s + 2)) continue; const p = prof(s), q = prof(s + 5); for (const [h, g, sg] of [[p.left, q.left, -1], [p.right, q.right, 1]]) if (h > 6.2) bar(s, s + 5, sg * (h - .5) - .07, sg * (h - .5) + .07); }
     for (const c of cross) { if (c < 4 || c > this.end - 4) continue; const p = prof(c); sites.push({ s: c, left: p.left, right: p.right }); for (let l = -p.left + .5; l < p.right - .4; l += .95) bar(c - 2, c + 2, l, l + .48); for (const d of [-4.2, 3.9]) bar(c + d, c + d + .4, -p.left + .4, p.right - .4); if (!low && p.right > 6 && !near(c - 22) && !near(c + 18)) for (const l of [-5.2, 5.2]) for (const d of l < 0 ? [18] : [-22]) { const f = F(c + d), D = (a, b) => [f.x + f.fx * a - f.fz * (l + b), f.y + Y, f.z + f.fz * a + f.fx * (l + b)]; for (const [A, B, C2, E] of [[[-2, 0], [0, .75], [0, .5], [-1.4, 0]], [[0, .75], [2, 0], [1.4, 0], [0, .5]], [[2, 0], [0, -.75], [0, -.5], [1.4, 0]], [[0, -.75], [-2, 0], [-1.4, 0], [0, -.5]]]) put(D(...A), D(...B), D(...C2), D(...E)); } }
     // across the streets that go on, and the scramble's two diagonals
@@ -119,6 +123,21 @@ export class Avenue {
     if (cfg.scramble) { const a = this.stubs.filter((q) => q.j.atM === cfg.scramble); if (a.length === 2) { const [p, q] = a, o = p.j.r || 16, f = { x: p.x + p.fx * (o + 1), z: p.z + p.fz * (o + 1) }, y = 0; for (const sg of [-1, 1]) { const dx = p.fx - p.fz * sg, dz = p.fz + p.fx * sg, l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l; for (let t = -13; t < 13; t += .95) { const X = (a1, b) => { const x = f.x + ux * a1 - uz * b, z = f.z + uz * a1 + ux * b; return [x, (road(x, z)?.y ?? p.y) + Y, z]; }; put(X(t, -2.2), X(t + .48, -2.2), X(t + .48, 2.2), X(t, 2.2)); } } } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); const n = new Float32Array(v.length); for (let i = 1; i < n.length; i += 3) n[i] = 1; g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); g.computeBoundingSphere();
     this.paint = new THREE.MeshStandardMaterial({ color: '#cfd0cc', roughness: .8, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -8 }); const m = new THREE.Mesh(g, this.paint); m.name = 'Avenue paint'; m.receiveShadow = true; m.userData.bake = false; m.renderOrder = 4; this.group.add(m);
+  }
+
+  /** [central park, 19 Dec 2026] The car-free Park Drive: an unbroken line between the runners' lane (the inside of the loop: left) and the two bike lanes, edge lines, and in the lanes by
+   *  turns a bicycle and a runner with an arrow the way the loop goes. Plain strokes, invented for the game. */
+  _parkPaint(cfg, bar, put, F, P, prof, atCross, Y, low) {
+    const run = cfg.runLine ?? -ROAD_HALF;
+    for (let s = 0; s < this.end - 5; s += 5) { if (atCross(s + 2)) continue; const p = prof(s), y = .091; bar(s, s + 5, run - .09, run + .09); if (s % 10 === 0) bar(s, s + 3.6, -.06, .06); bar(s, s + 5, -(p.left - .35) - .05, -(p.left - .35) + .05, y); bar(s, s + 5, p.right - .35 - .05, p.right - .35 + .05, y); }
+    const mark = (s, l, polys) => { const f = F(s), D = ([a, b]) => [f.x + f.fx * a - f.fz * (l + b), f.y + Y, f.z + f.fz * a + f.fx * (l + b)]; for (const q of polys) put(...q.map(D)); };
+    const seg = (a, b, w) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * w / 2, ny = dx / l * w / 2; return [[a[0] + nx, a[1] + ny], [b[0] + nx, b[1] + ny], [b[0] - nx, b[1] - ny], [a[0] - nx, a[1] - ny]]; };
+    const ring = (c, r, w, n = 12) => Array.from({ length: n }, (_, i) => { const A = i / n * 6.2832, B = (i + 1) / n * 6.2832, q = (t, k) => [c[0] + Math.sin(t) * k * 1.9, c[1] + Math.cos(t) * k]; return [q(A, r), q(B, r), q(B, r - w), q(A, r - w)]; });
+    const arrow = [[[2.1, -.06], [3.6, -.06], [3.6, .06], [2.1, .06]], [[3.5, -.34], [4.4, 0], [4.4, 0], [3.5, .34]]];
+    // (u along the road, stretched 1.9 times, as road paint is)
+    const bike = [...ring([0, -.42], .3, .07), ...ring([0, .42], .3, .07), seg([0, -.42], [.75, -.16], .07), seg([.75, -.16], [.75, .26], .07), seg([0, .02], [.75, .26], .07), seg([0, .02], [.75, -.16], .07), seg([0, .42], [1.05, .24], .07), seg([1.05, .12], [1.05, .34], .07), seg([0, -.42], [0, .02], .07), seg([.92, -.26], [.92, -.06], .08), ...arrow];
+    const man = [...ring([1.75, .04], .15, .15, 8), seg([1.4, .02], [.55, -.06], .2), seg([.55, -.06], [.1, .2], .12), seg([.1, .2], [-.5, .14], .1), seg([.55, -.06], [.05, -.22], .12), seg([.05, -.22], [-.1, -.52], .1), seg([1.3, .04], [.95, .28], .08), seg([.95, .28], [1.25, .44], .08), seg([1.3, 0], [.95, -.26], .08), seg([.95, -.26], [.65, -.4], .08), ...arrow];
+    for (let s = 40, n = 0; s < this.end - 20; s += low ? 120 : 60, n++) if (!atCross(s)) { if (n % 2) mark(s, 1.75, bike); else { const p = prof(s); mark(s, (run - p.left) / 2, man); } }
   }
 
   /** The surface's height at s, lat (m right of the centre), or null where the avenue has none. */

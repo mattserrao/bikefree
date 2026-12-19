@@ -352,14 +352,19 @@ export class StylizedTerrain {
     // [tokyo marquee, 19 Dec 2026] "cityBlocks": a modern city, every building from its own outline on the map (toolbox/city/city-blocks.js), in place of the front row, the building kit and the far city's boxes
     const CB = !this.city && this.footprintPlan && this.config.cityBlocks;
     if (CB) {
-      let m = null, data = null, SK = null, SL = null, kitData = null; yield { wait: Promise.all([import('./toolbox/city/city-blocks.js').then((x) => { m = x; }), import('./toolbox/city/street-light.js').then((x) => { SL = x; }), this.config.street ? import('./toolbox/city/tokyo-street.js').then(async (x) => { SK = x; kitData = await x.loadStreetKit(); }).catch((e) => { SK = null; console.warn(`street kit: ${e.message}`); }) : null, CB.far ? fetch(new URL(`../../${CB.far.file}`, import.meta.url)).then((x) => x.json()).then((x) => { data = x; }, () => {}) : null]) };
-      const toLocal = (la, lo) => this.proj.toLocal(la, lo), heightAt = (x, z) => this.heightAt(x, z), low = this.qualityKey === 'low', plan = m.planCity(this.footprintPlan.buildings, this.index, CB, toLocal, this.route.dist);
+      let m = null, data = null, SK = null, SL = null, kitData = null; yield { wait: Promise.all([import('./toolbox/city/city-blocks.js').then((x) => { m = x; }), import('./toolbox/city/street-light.js').then((x) => { SL = x; }), this.config.street ? import('./toolbox/city/tokyo-street.js').then(async (x) => { SK = x; kitData = await x.loadStreetKit(this.config.street.kit); }).catch((e) => { SK = null; console.warn(`street kit: ${e.message}`); }) : null, CB.far ? fetch(new URL(`../../${CB.far.file}`, import.meta.url)).then((x) => x.json()).then((x) => { data = x; }, () => {}) : null]) };
+      const toLocal = (la, lo) => this.proj.toLocal(la, lo), heightAt = (x, z) => this.heightAt(x, z), low = this.qualityKey === 'low';
+      // [central park, 19 Dec 2026] named towers at their real places (toolbox/city/skyline.js), in place of the map's plain ones
+      let sky = null; if (CB.skyline) { yield { wait: import('./toolbox/city/skyline.js').then((x) => x.loadSkyline(CB.skyline, { toLocal, heightAt, low, lit: .5 * (CB.dusk || 0) })).then((x) => { sky = x; }, (e) => console.warn(`skyline: ${e.message}`)) }; if (sky) { sky.add(this.group); this.skyline = sky; } }
+      const plan = m.planCity(sky ? this.footprintPlan.buildings.filter((b) => !sky.covers(b.x, b.z)) : this.footprintPlan.buildings, this.index, CB, toLocal, this.route.dist);
       this.footprintPlan = { ...this.footprintPlan, buildings: plan.map((b) => ({ x: b.x, z: b.z, pts: b.pts, s: b.s, r: Math.max(...b.pts.map(([x, z]) => Math.hypot(x - b.x, z - b.z))), kind: 'commercial', levels: 0, height: b.H, name: b.name })) };
       // the avenue first: what stands beside the road stands on it, not on the ground 0.6 m under it
       if (this.config.avenue && this.landscape.frameAt) { let a = null; yield { wait: import('./toolbox/roadside/avenue.js').then((x) => { a = x; }) }; this.avenue = new a.Avenue(this.group, this.landscape, this.route, this.index, this.config.avenue, { buildings: this.footprintPlan.buildings, low }); }
+      // [central park, 19 Dec 2026] a city park's own trees and paths (toolbox/landscape/park-grounds.js)
+      if (this.config.parkGrounds) { let g = null, G = null; yield { wait: import('./toolbox/landscape/park-grounds.js').then(async (x) => { g = x; G = await x.loadGrounds(this.config.parkGrounds); }).catch((e) => { G = null; console.warn(`park grounds: ${e.message}`); }) }; if (G) { const o = { toLocal, heightAt, index: this.index, low }; this.parkPaths = new g.ParkPaths(this.group, G, this.config.parkGrounds, o); this._parkTiles = G.treeTiles(o); this._plantPark(); } }
       const floorAt = (x, z) => this.avenue?.groundAt(x, z) ?? heightAt(x, z), crowded = (s) => (this.config.raceDay?.crowd || []).some((c) => s > c.fromM - 4 && s < c.toM + 4);
       // [tokyo, second pass] the street's own light (toolbox/city/street-light.js): shop fronts, signs, lamps
-      let light = null; if (CB.dusk) { let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (let i = 0; i < this.index.xs.length; i++) { x0 = Math.min(x0, this.index.xs[i]); x1 = Math.max(x1, this.index.xs[i]); z0 = Math.min(z0, this.index.zs[i]); z1 = Math.max(z1, this.index.zs[i]); } light = new SL.StreetLight({ x0: x0 - 90, z0: z0 - 90, x1: x1 + 90, z1: z1 + 90 }, { cellM: low ? 3.5 : 2.5, k: CB.streetLight ?? 1 }); }
+      let light = null; if (CB.dusk && CB.streetLight !== 0) { let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (let i = 0; i < this.index.xs.length; i++) { x0 = Math.min(x0, this.index.xs[i]); x1 = Math.max(x1, this.index.xs[i]); z0 = Math.min(z0, this.index.zs[i]); z1 = Math.max(z1, this.index.zs[i]); } light = new SL.StreetLight({ x0: x0 - 90, z0: z0 - 90, x1: x1 + 90, z1: z1 + 90 }, { cellM: low ? 3.5 : 2.5, k: CB.streetLight ?? 1 }); }
       let extra = null; if (CB.landmarks) { let lm = null; yield { wait: import('./toolbox/city/tokyo-landmarks.js').then((x) => { lm = x; }) }; extra = (chunk, K) => lm.build(chunk, K, { toLocal, heightAt: floorAt, low, light, list: CB.landmarks.map((q) => q.kind === 'arches' ? { ...q, spots: (this._routePlace || []).filter((b) => b.asset === 'jp_koka').map((b) => ({ x: b.x, z: b.z, y: b.yAbs ?? 0, fx: Math.cos((b.rot || 0) * Math.PI / 180), fz: -Math.sin((b.rot || 0) * Math.PI / 180) })) } : q.kind === 'boaters' ? { ...q, look: this.config.streetPeople?.look, boats: (this._routePlace || []).filter((b) => b.asset === 'jp_boto').map((b) => ({ x: b.x, z: b.z, y: b.yAbs ?? 0, rot: b.rot || 0 })) } : q), avenue: this.avenue, frameAt: (s) => this.landscape.frameAt(s), crowdAt: crowded }); }
       this.cityBlocks = new m.CityBlocks(this.group, plan, { heightAt: floorAt, cfg: CB, low, extra, light, rooms: m.roomSheet(low, this.renderer), far: data && m.farBlocks(data, CB.far, toLocal, heightAt, { step: low ? 3 : 1, sights: plan.sights }) });
       // [tokyo's park] old cherries over the road and the water, and their petals (toolbox/vegetation/sakura-grove.js)
@@ -1733,7 +1738,7 @@ export class StylizedTerrain {
       const common = makeEndlessTrees({ summer: this.config.season !== 'fall', only: new Set(Object.values(swap)), shapes: !onPhone });
       // ([hetchhetchy] a species the common kit doesn't grow — the desert kit's ponderosa, its oaks — grown on its own)
       const missing = new Set(Object.values(swap).filter((sp) => !common.species[sp]));
-      if (missing.size) Object.assign(common.species, makeUpstateTrees({ desert: true, andes: true, italia: true, japan: true, aotearoa: true, norge: true, kaap: true, southern: true, maghreb: true, cordillera: true, austral: true, only: missing }).species);   // ([km18, 12 Dec] andes: the Valle del Cauca's)
+      if (missing.size) Object.assign(common.species, makeUpstateTrees({ desert: true, andes: true, italia: true, japan: true, aotearoa: true, norge: true, kaap: true, southern: true, maghreb: true, cordillera: true, austral: true, centralpark: true, only: missing }).species);   // ([km18, 12 Dec] andes: the Valle del Cauca's)
       for (const [name, sp] of Object.entries(swap)) {
         if (common.species[sp]) kit.species[name] = common.species[sp];
         // ([alp trees] an understory piece too — a pack's shrub onto a grown one: Alpe d'Huez's hazel, alder, willow)
@@ -1760,8 +1765,11 @@ export class StylizedTerrain {
     this._te = new TreeEngine({ renderer: this.renderer, parent: this.group, quality: this.qualityKey, uTime: this.uniforms.uTime, lights, kit, shadows: !!this.quality.shadows, near: (phone ? .6 : 1) * (this.config.trees?.nearM || this.config.routeWoods?.nearM || 0), nearMarked: !this.config.trees?.nearM && !!this.config.routeWoods?.nearM, scene: this.scene, releaseModels: true });   // ([vivid routes] the cards baked under the sky's light, as the maps')
     // [france, 15 Dec] planted rows beside the road (an avenue's planes, the North's poplars)
     if (this.config.treeRows?.length) for (const [key, list] of Object.entries(planTreeRows(this.config.treeRows, this.route, this.index, (x, z) => this.avenue?.groundAt(x, z) ?? this.heightAt(x, z), this.footprintPlan?.buildings))) plantTile(this._te, key, list.filter((t) => kit.species[t.sp]));
+    this._plantPark();
     return this._te;
   }
+  /** [central park] The park's own trees into the engine, once both are there. */
+  _plantPark() { if (!this._te || !this._parkTiles) return; const T = this._parkTiles; this._parkTiles = null; for (const [key, list] of Object.entries(T)) plantTile(this._te, key, list.filter((t) => this._te.kit?.species ? this._te.kit.species[t.sp] : true)); }
 
   _makeForestTile(w) {
     const te = this._treeEngine();
@@ -1914,7 +1922,7 @@ export class StylizedTerrain {
     this.lakeMeshes?.forEach((m) => m.geometry.dispose());
     this.lakeMaterial?.dispose(); this.mistMaterial?.dispose();
     this.segmentArches?.dispose(); this.segmentArches = null;
-    this.settlement?.dispose(); this.footprints?.dispose(); this.cityBlocks?.dispose(); this.avenue?.dispose(); this.streetKit?.dispose(); this.grove?.dispose(); this.petalFall?.dispose(); this.streetLight?.dispose(); this.streetPeople?.dispose(); this.trains?.dispose(); this.frontRow?.dispose(); this.furniture?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.eventDay?.dispose(); this.hairpinWalls?.dispose();
+    this.settlement?.dispose(); this.footprints?.dispose(); this.cityBlocks?.dispose(); this.skyline?.dispose(); this.parkPaths?.dispose(); this.avenue?.dispose(); this.streetKit?.dispose(); this.grove?.dispose(); this.petalFall?.dispose(); this.streetLight?.dispose(); this.streetPeople?.dispose(); this.trains?.dispose(); this.frontRow?.dispose(); this.furniture?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.eventDay?.dispose(); this.hairpinWalls?.dispose();
     if (this.clouds) { this.clouds.material.uniforms.map.value.dispose(); this.clouds.material.dispose(); this.clouds.geometry.dispose(); }
     this.peakUniforms?.map.value?.dispose(); this.peakMaterial?.dispose(); this.peakClouds?.geometry.dispose();
     if (this.shadowAsset) { this.shadowAsset.geometry.dispose(); this.shadowAsset.material.map.dispose(); this.shadowAsset.material.dispose(); }

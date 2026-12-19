@@ -13,6 +13,7 @@ import { makeNorgePack } from './norge.js';   // [norway, 17 Dec]
 import { makeMaghrebPack } from './maghreb.js';   // [morocco, 17 Dec]
 import { makeCordilleraPack } from './cordillera.js';   // [colombia 2, 17 Dec]
 import { makeAustralPack } from './austral.js';   // [patagonia, 18 Dec]
+import { makeParklandPack } from './parkland.js';   // [central park, 19 Dec]
 import { makeSouthernPack } from './southern.js';   // [australia, 17 Dec]
 import { makeKaapPack } from './kaap.js';   // [south africa, 17 Dec]
 import { makePacificPack, makeFormosaPack, makeManxPack } from './iconic.js';   // [iconic, 17 Dec]
@@ -36,6 +37,7 @@ export const PACKS = {
   formosa: { make: makeFormosaPack, category: categories('formosa'), decorateNear: decorateTreeMaterial },
   manx: { make: makeManxPack, category: categories('manx'), decorateNear: decorateTreeMaterial },
   austral: { make: makeAustralPack, category: categories('austral'), decorateNear: decorateTreeMaterial },
+  parkland: { make: makeParklandPack, category: categories('parkland'), decorateNear: decorateTreeMaterial },
   southern: { make: makeSouthernPack, category: categories('southern'), decorateNear: decorateTreeMaterial },
   kaap: { make: makeKaapPack, category: categories('kaap'), decorateNear: decorateTreeMaterial },
   aotearoa: { make: makeAotearoaPack, category: categories('aotearoa'), decorateNear: decorateTreeMaterial },

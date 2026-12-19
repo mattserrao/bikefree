@@ -34,6 +34,14 @@ export const KINDS = {
 // where the map's buildings are low and stand in gardens: the palace's halls under copper roofs, a park's pavilions
 KINDS.palace = { mix: [[2, 1]], walls: ['#e6e0d2', '#d9d3c5', '#c9c2b2', '#efeadd'], minM: 5, maxM: 11, fh: 3.6, shop: 0, lit: .35, warm: .9, blades: 0, hip: ['#5f7f74', '#6b8a7c', '#4a5258'] };
 KINDS.pavilion = { mix: [[2, 1]], walls: ['#a98d78', '#d8cdbb', '#8a6a58', '#e4ded2'], minM: 4, maxM: 9, fh: 3.6, shop: 0, lit: .6, warm: .9, blades: 0, hip: ['#5b4a42', '#5f7f74', '#4a5258'] };
+// [central park, 19 Dec 2026] New York round the park: prewar apartment houses (a limestone foot, brick above, a cornice, the top floors stepped back, a water tank),
+// Fifth Avenue's limestone fronts, brownstones in the side streets, Midtown's glass; no shop signs on the park's side
+const BRICK = ['#a8876a', '#b5977a', '#9a6f55', '#c4ab8c', '#8c5f4a', '#d0bd9f', '#ab8d74', '#bfa286'], LIME = ['#d8cdb6', '#cdc1a8', '#e0d7c3', '#c6b89d', '#d3c6ac'];
+KINDS.prewar = { mix: [[2, .92], [6, .08]], walls: [...BRICK, ...BRICK, ...LIME], minM: 40, maxM: 62, fh: 3.35, shop: 0, lit: .3, warm: .9, blades: 0, foot: '#d2c7b0', cornice: 1, step: [10, 3] };
+KINDS.fifth = { mix: [[2, .95], [3, .05]], walls: [...LIME, ...LIME, ...LIME, ...BRICK], minM: 38, maxM: 58, fh: 3.4, shop: 0, lit: .3, warm: .9, blades: 0, foot: '#dcd2be', cornice: 1, step: [9, 2.6] };
+KINDS.brownstone = { mix: [[2, 1]], walls: ['#6e4a3a', '#7d5845', '#8a6450', '#9a6a52', '#d8cdb6', '#a8876a'], minM: 14, maxM: 22, fh: 3.5, shop: 0, lit: .3, warm: .9, blades: 0, cornice: .8 };
+KINDS.harlem = { mix: [[2, .9], [6, .1]], walls: [...BRICK, '#8a5a44', '#7c5548', '#9a6f55'], minM: 18, maxM: 34, fh: 3.2, shop: 0, lit: .3, warm: .85, blades: 0, foot: '#c4b69c', cornice: .8 };
+KINDS.midtown = { mix: [[1, .48], [4, .24], [2, .2], [3, .08]], walls: [...COOL, ...COOL, ...LIME, '#4a545c', '#5b6a74'], minM: 60, maxM: 190, fh: 3.9, shop: 0, lit: .45, warm: .55, blades: 0, step: [34, 4] };
 const TRIM = ['#2b2f33', '#4a4f53', '#83888a', '#c9c6be', '#5b4a3c', '#1f2a33'];
 
 const typeOf = (mix, r) => { let t = 0; for (const [k, w] of mix) if ((t += w) >= r) return k; return mix[0][0]; };
@@ -266,10 +274,10 @@ export class CityBlocks {
     this.group = new THREE.Group(); this.group.name = 'City blocks'; parent.add(this.group); this.material = cityMaterial(cfg, low, rooms); this.rooms = rooms; this.sheet = signSheet(low); this.low = low;
     this.signMaterial = new THREE.MeshBasicMaterial({ map: this.sheet, color: new THREE.Color().setScalar(.35 + .65 * (cfg.dusk ?? 0)) });
     const chunks = new Map(), C = cfg.chunkM || 280, chunk = (x, z) => { const k = `${Math.floor(x / C)},${Math.floor(z / C)}`; return chunks.get(k) || chunks.set(k, { skin: new Skin(), signs: new Signs() }).get(k); };
-    for (const b of plan) { if (low && b.near > 150 && b.H < 40) continue; let y = Infinity; for (const [x, z] of b.pts) { const h = heightAt(x, z); if (Number.isFinite(h)) y = Math.min(y, h); } if (!Number.isFinite(y)) y = 2; b.y = y; const q = chunk(b.x, b.z); building(q.skin, q.signs, b, y, low, light); }
+    for (const b of plan) { if (low && b.near > 150 && b.H < 40) continue; let y = Infinity; for (const [x, z] of b.pts) { const h = heightAt(x, z); if (Number.isFinite(h)) y = Math.min(y, h); } if (!Number.isFinite(y)) y = 2; b.y = y; const q = chunk(b.x, b.z); b.close = b.near < (cfg.reliefM || 60); building(q.skin, q.signs, b, y, low, light); }
     extra?.(chunk, { Skin, Signs, UV });
     for (const [k, q] of chunks) {
-      if (q.skin.p.length) { const m = new THREE.Mesh(q.skin.build(), this.material); m.name = `City blocks ${k}`; m.castShadow = m.receiveShadow = true; this.group.add(m); }
+      if (q.skin.p.length) { const m = new THREE.Mesh(q.skin.build(), this.material); m.name = `City blocks ${k}`; m.castShadow = cfg.shadows !== false; m.receiveShadow = true; this.group.add(m); }
       if (q.signs.p.length) { const m = new THREE.Mesh(q.signs.build(), this.signMaterial); m.name = `City signs ${k}`; this.group.add(m); }
     }
     if (far?.length) { const S = new Map(), B = low ? 1800 : 900; for (const f of far) { const k = `${Math.floor(f.x / B)},${Math.floor(f.z / B)}`, s = S.get(k) || S.set(k, new Skin()).get(k); farBlock(s, f); } for (const [k, s] of S) { const m = new THREE.Mesh(s.build(), this.material); m.name = `City beyond ${k}`; m.receiveShadow = false; m.userData.bake = false; this.group.add(m); } }
@@ -286,13 +294,16 @@ function farBlock(S, { x, z, w, d, H, rot = 0, y, sd }) {
 }
 
 function building(S, N, b, y, low, light = null) {
-  const { K, sd, H } = b, sp = b.special, c = new THREE.Color(sp?.wall || pick(K.walls, h01(b.x * .7, b.z))).multiplyScalar(.95), t = new THREE.Color(sp?.trim || pick(TRIM, h01(b.z, b.x * .3))), roof = new THREE.Color(pick(['#7d7f80', '#8f8f8b', '#6f7375', '#a09c94'], sd)), near = b.near < 60 && !low;
-  const bayM = { 1: 3, 2: 3.2, 3: 3.4, 4: 3, 5: 4.2, 6: 5.4 }[b.type] || 3, fh0 = K.fh, shopAt = sp?.shop ?? (h01(b.x, 4.4) < K.shop ? 1 : 0), gh = b.kind === 'small' ? 0 : Math.min(H * .5, sp?.gh || (shopAt ? 4.4 + 1.4 * h01(sd, 6) * (b.A > 500 ? 1.6 : 1) : 4.2)), podium = sp?.podium ?? (K.podium && H > 52 ? K.podium : 0), tower = podium ? inset(b.pts, sp?.setback || 3 + 5 * h01(sd, 8)) : null, top0 = tower ? podium : H;
+  const { K, sd, H } = b, sp = b.special, c = new THREE.Color(sp?.wall || pick(K.walls, h01(b.x * .7, b.z))).multiplyScalar(.95), t = new THREE.Color(sp?.trim || pick(TRIM, h01(b.z, b.x * .3))), roof = new THREE.Color(pick(['#7d7f80', '#8f8f8b', '#6f7375', '#a09c94'], sd)), near = b.close && !low;
+  const bayM = { 1: 3, 2: 3.2, 3: 3.4, 4: 3, 5: 4.2, 6: 5.4 }[b.type] || 3, fh0 = K.fh, shopAt = sp?.shop ?? (h01(b.x, 4.4) < K.shop ? 1 : 0), gh = b.kind === 'small' ? 0 : Math.min(H * .5, sp?.gh || (shopAt ? 4.4 + 1.4 * h01(sd, 6) * (b.A > 500 ? 1.6 : 1) : 4.2)), podium = sp?.podium ?? (K.podium && H > 52 ? K.podium : K.step && H > 34 && b.A > 260 ? H - K.step[0] * (.7 + .6 * h01(sd, 12)) : 0), tower = podium ? inset(b.pts, sp?.setback || (K.step ? K.step[1] * (.8 + .5 * h01(sd, 8)) : 3 + 5 * h01(sd, 8))) : null, top0 = tower ? podium : H;
   const floors = Math.max(1, Math.round((top0 - gh - .6) / fh0)), fh = (top0 - gh - .6) / floors, lit = K.lit * (.75 + .5 * h01(sd, 9)), warm = K.warm, base = y;
   const shopId = sp?.shopId ?? pick(SHOPS[b.kind] || SHOPS.pencil, h01(b.x, b.z * .9));
   for (const w of b.walls) {
     const n = Math.max(1, Math.round(w.L / bayM)), bw = w.L / n, blank = w.party, ty = blank ? (w.top >= top0 - 2 ? 0 : 2) : b.type, shop = shopAt && !blank && (w.front || b.near < 90 && w.L > 4) ? 1 : 0;
-    S.wall(w.x, w.z, w.u, w.w, y - 3, y + top0, y, c, t, [ty, sd, fh, blank ? Math.max(bw, 4) : bw], [blank ? 0 : gh, blank ? lit * .5 : lit, warm, shop ? 1 + shopId : 0]);
+    const foot = K.foot && !blank && H > 20 ? gh + fh * (H > 34 ? 2 : 1) : 0, BB = [ty, sd, fh, blank ? Math.max(bw, 4) : bw], GG = [blank ? 0 : gh, blank ? lit * .5 : lit, warm, shop ? 1 + shopId : 0];
+    if (foot) S.wall(w.x, w.z, w.u, w.w, y - 3, y + foot, y, new THREE.Color(K.foot).multiplyScalar(.95), t, BB, GG, 0, w.L, top0);   // (the limestone foot: the same windows, another stone)
+    S.wall(w.x, w.z, w.u, w.w, foot ? y + foot : y - 3, y + top0, y, c, t, BB, GG, 0, w.L, top0);
+    if (K.cornice && b.close && !blank && w.L > 3) { const e = (low ? .5 : .75) * K.cornice, st = new THREE.Color(K.foot || '#cdbfa6').multiplyScalar(.9); S.out(w, 0, w.L, y + top0 - .5, y + top0 + .35, e, st); if (!low) { S.out(w, 0, w.L, y + top0 - .95, y + top0 - .5, e * .45, st); if (foot) S.out(w, 0, w.L, y + foot - .18, y + foot + .16, .22, st, false); } }
     if (light && !blank && b.near < 60) { if (shop) light.wall(w.x, w.z, w.u, w.w, w.nx, w.nz, 11, SHOP_GLOW[shopId], shopId === 2 || shopId === 9 ? 1.25 : shopId >= 10 ? .5 : .85); else if (gh) light.wall(w.x, w.z, w.u, w.w, w.nx, w.nz, 7, '#ffd9a8', .22); }
     if (!near || blank || b.kind === 'small') continue;
     const vis = w.front || b.near < 34, P = c.clone().multiplyScalar(1.04);
