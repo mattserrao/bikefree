@@ -2,7 +2,7 @@
 //   node tools/polish/ride_check.mjs chalten [paine …] [--json out.json] [--brief]
 //
 // The faults that came back in nearly every round of the 16 polished routes, measured from the scene alone (a few seconds a route):
-//   sights   the place's great sights (scene "sights"): how large, how clear and how long they stand in the rider's view, terrain in between counted
+//   sights   the place's great sights (scene "sights"): how large, how clear and how long they stand in the rider's view, the land, houses and planted trees in between counted
 //   air      how much of a thing 3 km off is left by fog, air and haze
 //   light    a sky or sun so strongly orange, pink or violet that road, grass and walls take its colour
 //   close    share of the ride with something of size beside the road (5-40 m out, at least a sixth of the picture's height), and the longest stretch without
@@ -75,14 +75,19 @@ export function rideCheck(id) {
   const NATIONS = { 'h rwg': 'Hungary', 'h rwb': 'the Netherlands', 'h wbr': 'Russia', 'h kry': 'Germany', 'h wgr': 'Bulgaria', 'h ygr': 'Lithuania', 'h rwr': 'Austria', 'h ryr': 'Spain', 'h yry': 'Spain', 'h oro': 'Spain', 'h bkw': 'Estonia', 'h gwr': 'a flag of green, white and red', 'h gwb': 'Sierra Leone', 'v gwr': 'Italy', 'v bwr': 'France', 'v gwo': 'Ireland', 'v kyr': 'Belgium', 'v byr': 'Romania', 'v rwr': 'Peru' };
   for (const f of new Set((scene.raceDay?.flags || []).filter((x) => Array.isArray(x) && x.length === 4).map((x) => JSON.stringify(x)))) { const q = JSON.parse(f), of = NATIONS[`${q[0]} ${q.slice(1).map(name3).join('')}`]; if (of && !String(scene.region).includes(of)) bad('flags', 0, `the fans' banner ${q.slice(1).join(' ')} reads as the flag of ${of}`); }
 
+  const near2 = (x, z) => { const o = []; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) o.push(...(cell.get(key(x + a * 200, z + b * 200)) || [])); return o; };
   // the great sights
   N.sights = [];
   for (const g of scene.sights || []) {
-    const [gx, gz] = (({ x, z }) => [x, z])(proj.toLocal(g.lat, g.lon)), foot = g.footM ?? (g.topM != null ? -1e5 : L.heightAt(gx, gz)), top = g.topM ?? foot + (g.heightM || 10), seen = [];
+    const [gx, gz] = (({ x, z }) => [x, z])(proj.toLocal(g.lat, g.lon)), foot = g.footM ?? (g.topM != null ? -1e5 : L.heightAt(gx, gz)), own = g.asset ? (scene.place || []).filter((q) => q.asset === g.asset).map((q) => { const t = T.find((t) => t.n === q.asset); return t && t.y + t.h; }).filter((v) => v != null) : [], top = own.length ? Math.max(...own) : g.topM ?? foot + (g.heightM || 10), seen = [];
     let best = { deg: 0 };
     for (const s of S) {
       const dx = gx - s.x, dz = gz - s.z, d = Math.hypot(dx, dz), side = Math.acos(Math.max(-1, Math.min(1, (dx * s.fx + dz * s.fz) / d))) * DEG; if (side > HALF) continue;
       const eye = s.y + CAM; let lo = -9; for (let t = .02; t < .97; t += d > 4000 ? .02 : .04) { const q = t * d; if (q < 25) continue; if (d - q < (g.wideM || 20) * .5) break; lo = Math.max(lo, (L.heightAt(s.x + dx * t, s.z + dz * t) - eye) / q); }
+      // (houses, placed models and planted rows between: what stands across the line to the sight, within 700 m)
+      for (let q = 0; q < Math.min(700, d - (g.wideM || 20) * .5); q += 150) for (const t of near2(s.x + dx / d * q, s.z + dz / d * q)) {
+        const u = (t.x - s.x) * dx / d + (t.z - s.z) * dz / d, v = Math.abs((t.x - s.x) * dz / d - (t.z - s.z) * dx / d); if (u < 8 || u > d - (g.wideM || 20) * .6 || v > Math.max(2, t.r) || t.fill) continue; lo = Math.max(lo, (t.y + t.h - eye) / u);
+      }
       const a = Math.atan((top - eye) / d), b = Math.max(-.12, Math.atan(Math.max(lo, (foot - eye) / d))), deg = (a - b) * DEG, wide = 2 * Math.atan((g.wideM || 20) / 2 / d) * DEG;
       if (deg <= 0) continue; const size = Math.max(deg, Math.min(wide, deg * 4) * .45), c = clear(d);
       if (c >= LIMITS.sightClear && size > best.deg) best = { deg: size, m: s.m, d }; if (c >= LIMITS.sightClear && size >= (g.minDeg || LIMITS.sightDeg) * .6) seen.push(s.m);

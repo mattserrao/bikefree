@@ -32,6 +32,7 @@ from `tools/region_kit.py`, which holds what the polished routes taught. One pas
 | 4. Sights | name them in `scene(sights=[sight(…)])` before building anything | `ride_check` says how large and how long each stands in view. Too small: larger than life, on purpose, and say so |
 | 5. Plants | a pack in `packs/`, `meta.js`, `index.js`; grown trees mapped in `Region(trees=…)` | the palette and the ground are the season's colour |
 | 6. Models | a Blender kit composed from the other kits' helpers (ASSETS.md, "Model helpers"); `polish/models.py kit.json out.jpg name…` draws them in seconds | a route loads only its own file, about 2 MB |
+| 6b. Great mountains | `tools/blender/massif.py`: the real ground, raised, with its towers growing out of it | never a tower stood on the far land alone |
 | 7. Scenes | `plant`, `race`, `town`, `things`, `string`, `stand`, `fill` (no empty stretch, no two alike) | – |
 | 8. Build | `python3 tools/new_region.py build <ids>`: settles the models, bakes ground, lakes and far land, then runs the automatic checks | no fails; each line left is judged |
 | 9. App | `python3 tools/new_region.py check <ids>` | nothing missing: flag, country, globe, tour, pictures, segments, kit |
@@ -41,8 +42,8 @@ from `tools/region_kit.py`, which holds what the polished routes taught. One pas
 a great sight too small, hidden or in haze; stretches with nothing near the road or nothing new; haze and coloured light; bare paving; lone houses in a town;
 a road under water (the terrain bake says so); draws and triangles. Lakes that radar heights don't show come from the map (`terrainBuild.mapLakes`).
 
-**What they can't find**, so look at the photos for these first: the shape of a mountain against its neighbours; ground of the wrong green; tree colour;
-a flag that is another country's; a car among the crowd. `polish/photo_stats.py` rates pictures by detail and colour, not beauty: don't rank routes by it.
+**What they can't find**, so look at the photos for these first: the shape of a mountain against its neighbours; the colour of ground and trees; whether a famous
+sight that is "in view" is more than a few pixels of pale stone (give the sight its model, `asset`, so that its real height counts). `polish/photo_stats.py` rates pictures by detail and colour, not beauty: don't rank routes by it.
 
 ## The standard for new routes
 
