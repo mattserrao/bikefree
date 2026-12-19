@@ -28,10 +28,10 @@ facing, flat, stand, beside, hill, house = _IC.facing, _IC.flat, _IC.stand, _IC.
 
 # Lights: each keeps asphalt grey, grass green and walls their own colour. The warmth sits low in the sky, not in the whole picture.
 LIGHTS = {
-    'clear':   ('morning', 46, 118, dict(exposure=1.1, top='#2468bc', horizon='#d3e3f0', sun='#fff4e2', hemiSky='#e8f0f8', hemiGround='#9c9a86', hemiI=1.3, sunI=1.2)),
+    'clear':   ('morning', 46, 118, dict(exposure=1.1, top='#2468bc', horizon='#d3e3f0', sun='#fff4e2', hemiSky='#eceff4', hemiGround='#a39c8c', hemiI=1.3, sunI=1.2)),
     'sunrise': ('morning', 17, 88, dict(exposure=1.12, top='#3f78c0', horizon='#f0d2b4', sun='#ffdcb0', hemiSky='#ece8ea', hemiGround='#a89c8a', hemiI=1.34, sunI=1.3)),
     'golden':  ('golden', 24, 284, dict(exposure=1.12, top='#2f72bc', horizon='#f2d8b2', sun='#ffd9a2', hemiSky='#eeecea', hemiGround='#b0a48c', hemiI=1.3, sunI=1.45)),
-    'gaps':    ('midday', 44, 20, dict(exposure=1.14, top='#4a7fb4', horizon='#d6e0e6', sun='#fff2dc', hemiSky='#e4ebf0', hemiGround='#8e907e', hemiI=1.5, sunI=1.1)),
+    'gaps':    ('midday', 44, 20, dict(exposure=1.14, top='#4a7fb4', horizon='#d6e0e6', sun='#fff0d8', hemiSky='#ecebec', hemiGround='#a09484', hemiI=1.5, sunI=1.1)),
     'evening': ('golden', 16, 290, dict(exposure=1.16, top='#3a6cae', horizon='#e8ceb4', sun='#ffdcb4', hemiSky='#e8e8ee', hemiGround='#a09a90', hemiI=1.5, sunI=1.15)),
 }
 AIR = {   # (fog from, to; air; haze over the land)

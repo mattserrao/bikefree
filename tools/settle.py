@@ -15,6 +15,8 @@ The scripts apply the moves themselves (italy_scenes.main), offline; an entry wh
 import glob, json, math, os, re, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); DIR = os.path.join(HERE, 'sources', 'settle')
 
+CAR = re.compile(r'(auto|coche|car|camper|camioneta|ute|bus|bakkie|taxi|moto|kombi|truck|camion)\d*$')
+
 
 def keys(place):
     """One name per placed model: what the script wrote, and which of its equals it is."""
@@ -47,7 +49,7 @@ def solve(rid):
     sys.path.insert(0, os.path.join(HERE, 'polish')); from models import Kit
     tmp = os.path.join(tempfile.mkdtemp(), 'w.json'); subprocess.run(['node', os.path.join(HERE, 'polish', 'world.mjs'), rid, tmp], check=True, capture_output=True, text=True)
     W = json.load(open(tmp)); H = np.fromfile(tmp.replace('.json', '.bin'), np.float32).reshape(W['nz'], W['nx']); R = W['pts']; D = W['dist']; place = json.load(open(os.path.join(ROOT, 'routes', 'scenes', f'{rid}.json')))
-    town = [z for z in (place.get('andenes') or {}).get('zones', [])]; place = place['place']; assert len(place) == len(W['PL']), 'the scene and the world differ'
+    town = [z for z in (place.get('andenes') or {}).get('zones', [])]; fans = [(c['fromM'], c['toM']) for c in (place.get('raceDay') or {}).get('crowd', [])]; place = place['place']; assert len(place) == len(W['PL']), 'the scene and the world differ'
     K = [Kit(os.path.join(ROOT, f)) for f in W['assets'] if os.path.exists(os.path.join(ROOT, f)) and 'positionScale' in open(os.path.join(ROOT, f)).read(400000)]; seen = {}
     def shape(a):
         if a not in seen:
@@ -90,11 +92,12 @@ def solve(rid):
             if d < need: v += 9 + 3 * (need - d)
         return v, X, Z
     for r, i in sorted(todo, reverse=True):
+        if CAR.search(place[i]['asset']) and abs(place[i]['lateralM']) < 11 and any(a - 8 < place[i]['atM'] < b + 8 for a, b in fans): moves[KEY[i]] = None; n['left out'] += 1; continue      # (no car among the fans)
         q, g = place[i], W['PL'][i]; sh, s = shape(q['asset']), g.get('scale') or 1; m0, l0 = q['atM'], q['lateralM']; x, z = at(m0)[:2]; sg = 1 if q['side'] == 'right' else -1
         if math.hypot(x - at(m0)[4] * l0 * sg - g['x'], z + at(m0)[3] * l0 * sg - g['z']) > 4: add(g['x'], g['z'], r * .8, i); continue      # (its spot comes from something else)
         tn = any(a <= m0 <= b for a, b in town); c0, X, Z = cost(q, g, sh, s, r, m0, q['side'], l0); best = (c0, m0, q['side'], l0, X, Z)
         if c0 > .3:
-            for dm in ((0, -4, 4, -8, 8) if tn else (0, -10, 10, -20, 20, -35, 35, -50, 50, -70, 70, -95, 95, -120, 120)):
+            for dm in ((0, -4, 4, -8, 8) if tn and r < 6.5 else (0, -8, 8, -16, 16, -26, 26, -38, 38, -52, 52) if tn else (0, -10, 10, -20, 20, -35, 35, -50, 50, -70, 70, -95, 95, -120, 120)):
                 for dl in ((0, .6, 1.2, 2, 3, 4.5) if tn else (0, 1, 2, 3.5, 5, 7, 10, 14) if r < 14 else (0, 2, 4, 7, 10, 14, 18, 24, 30)):
                     for sd in ((q['side'],) if tn else ('left', 'right')):
                         m, l = m0 + dm, l0 + dl

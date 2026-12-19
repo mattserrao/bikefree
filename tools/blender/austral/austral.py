@@ -5,7 +5,7 @@ Origin: the foot's centre on the ground; the front faces +Y. Lit parts: `<name>-
   Everywhere   pt_camioneta, pt_auto, pt_camper, pt_alambrado (6 m of sheep fence), pt_piedras, pt_guanacos, pt_ovejas, pt_gaucho (riders and dogs), pt_galpon (a
                shearing shed), pt_estancia (a ranch house in its hedge), pt_casa, pt_casab, pt_casac (painted iron houses with their fence), pt_molino, pt_tranquera (a ranch's gate),
                pt_animita (a red-flagged shrine), pt_lenas, pt_asado (lamb on the cross), pt_mirador (a look-out of timber), pt_refugio, pt_condor, pt_mesa, pt_farol
-  Mountains    (drawn at a tenth of their size, placed with scale 10) pt_agujatorres, pt_agujacuernos, pt_agujafitz, pt_agujatorre, pt_agujacastillo
+  Mountains    (tools/blender/massif.py: the real ground, raised, with their towers; a twentieth of their size, placed with scale 20) pt_macizopaine, pt_macizofitz, pt_macizocastillo
   Paine        pt_hosteria (the red-roofed inn on its island), pt_catamaran, pt_porteria, pt_muelle
   Fitz Roy     pt_portal (the town's timber gate), pt_hostel, pt_cerveceria, pt_capilla, pt_visitantes
   Castillo     pt_iglesia, pt_tronco (the bleached trunks of the old fires), pt_almacen, pt_bus
@@ -25,6 +25,7 @@ import kaap as ZA
 import colombia as CO
 import andes as AN
 from kaap import poly
+sys.path.insert(0, B); import massif
 
 WHT, CRM, RED, RED_D, GRN, GRN_D, BLU, OCH, RST = '#f2eee2', '#e6d8b4', '#a8382c', '#7d2a22', '#3f6a4c', '#2f5039', '#5f8ea2', '#d2a548', '#b0563a'
 TIN, TIN_D, WOOD, WOOD_D, WOOD_L, GRA, GRA_D, GRA_L, LYS = '#9aa4a6', '#79858a', '#8a6a4a', '#5f4833', '#b08c62', '#a39d94', '#86817a', '#bdb7ac', '#ffd89a'
@@ -148,7 +149,7 @@ def banderaar(lod): M = new('banderaar', lod); flagmodel(M, ((0, 1 / 3, '#75aadb
 
 # ---------------------------------------------------------------- the mountains, at a tenth of their size
 PINK, PINK_D, PINK_L, ICE, ICE_B, SLATE, SLATE_D = '#c9a285', '#a8826a', '#dcbb9d', '#f3f7fa', '#d3e2ee', '#4a4a50', '#35363c'
-def needle(M, x, y, z0, h, r, sd, cols, cap=None, capfrom=.8, snow=.25, lean=(0, 0), sharp=1.5, n=11, m=13, foot=1.5, squash=.7):
+def needle(M, x, y, z0, h, r, sd, cols, cap=None, capfrom=.8, snow=.25, lean=(0, 0), sharp=1.5, n=11, m=13, foot=1.5, squash=.7, ledge=.55):
     """A granite tower: steep ribbed walls in a few tall facets, ledges that hold snow, a sharp or a capped top."""
     R = random.Random(sd); A = [1 + R.uniform(-.2, .2) for _ in range(n)]; P = []
     for j in range(m + 1):
@@ -158,7 +159,7 @@ def needle(M, x, y, z0, h, r, sd, cols, cap=None, capfrom=.8, snow=.25, lean=(0,
         for k in range(n):
             q = (P[j][k], P[j][(k + 1) % n], P[j + 1][(k + 1) % n], P[j + 1][k]); t = (j + .5) / m; c = cols[(k * 2 + (j // 4)) % len(cols)]; flat = math.hypot(q[0][0] - q[3][0], q[0][1] - q[3][1]) / max(.01, abs(q[3][2] - q[0][2]))
             if cap and t > capfrom + .06 * math.sin(k * 1.7): c = cap[k % len(cap)]
-            elif flat > .55 or (t < snow * (1 + .5 * math.sin(k * 2.3)) and flat > .28): c = (ICE, ICE_B)[(j + k) % 2]
+            elif flat > ledge or (t < snow * (1 + .5 * math.sin(k * 2.3)) and flat > .28): c = (ICE, ICE_B)[(j + k) % 2]
             poly(M, [q[0], q[1], q[2]], c); poly(M, [q[0], q[2], q[3]], c)
     poly(M, P[-1], cap[0] if cap else cols[0])
 def apron(M, x0, x1, y0, y1, z0, h, sd, cols, nx=22, ny=7):
@@ -168,30 +169,29 @@ def apron(M, x0, x1, y0, y1, z0, h, sd, cols, nx=22, ny=7):
         for j in range(ny):
             a, b, c, d = (X(i), Y(j), Z[i][j]), (X(i + 1), Y(j), Z[i + 1][j]), (X(i + 1), Y(j + 1), Z[i + 1][j + 1]), (X(i), Y(j + 1), Z[i][j + 1])
             for q in ((a, b, c), (a, c, d)): poly(M, q, cols[R.randrange(len(cols))])
-def agujatorres(lod):
-    """The three Towers of Paine from the south-east: South, Central and North, pink-grey, over their snow."""
-    M = new('agujatorres', lod); apron(M, -150, 150, -60, 70, -40, 62, 4, (ICE, ICE_B, GRA_D, GRA, ICE)); C = (PINK, PINK_D, PINK_L, '#b8917a')
-    needle(M, 62, 0, 0, 150, 27, 21, C, snow=.12, lean=(.05, 0), sharp=2.2); needle(M, 0, 8, 0, 142, 25, 22, C, snow=.12, lean=(-.02, 0), sharp=2.6); needle(M, -58, 4, 0, 118, 24, 23, C, snow=.14, lean=(-.06, 0), sharp=2.0)
-    needle(M, -112, 6, -20, 88, 34, 24, (SLATE, SLATE_D, '#5c5a5c'), snow=.4, sharp=1.1); needle(M, 118, 4, -20, 104, 38, 25, (SLATE, '#5c5a5c', GRA_D), snow=.4, sharp=1.1); return M
-def agujacuernos(lod):
-    """The Horns of Paine: pale granite between two layers of black slate, the tops curving like horns."""
-    M = new('agujacuernos', lod); apron(M, -170, 170, -60, 80, -50, 72, 8, (SLATE, '#5c5a5c', SLATE_D, '#6a655f', GRA_D)); C = ('#d8c6ac', '#c4b095', '#e4d6be', '#b8a388'); K_ = (SLATE_D, SLATE, '#2c2d33')
-    needle(M, 48, 0, 0, 168, 46, 31, C, cap=K_, capfrom=.66, snow=.02, lean=(-.08, 0), sharp=1.6); needle(M, -24, 10, 0, 140, 40, 32, C, cap=K_, capfrom=.64, snow=.02, lean=(.1, 0), sharp=1.7); needle(M, -88, 0, -8, 118, 36, 33, C, cap=K_, capfrom=.62, snow=.02, lean=(.05, 0), sharp=1.5)
-    needle(M, 116, 14, -14, 128, 44, 34, (SLATE, SLATE_D, '#5c5a5c'), snow=.35, sharp=1.2); needle(M, -140, 16, -20, 92, 40, 35, (SLATE, SLATE_D), snow=.4, sharp=1.1); return M
-def agujafitz(lod):
-    """Monte Fitz Roy from the east at first light: the great tower, Poincenot and Saint-Exupéry to its left, Mermoz and Guillaumet to its right."""
-    M = new('agujafitz', lod); apron(M, -240, 240, -70, 90, -60, 90, 12, (ICE, ICE_B, GRA_D, GRA, ICE, ICE), nx=30); C = ('#c99a74', '#b58463', '#dcb08a', '#a8795c', '#d4a47e')
-    needle(M, 0, 0, 0, 205, 58, 41, C, snow=.1, lean=(.03, 0), sharp=2.5, n=13, m=16); needle(M, 34, 12, 0, 120, 40, 42, C, snow=.18, sharp=1.2); needle(M, 92, 4, 0, 152, 30, 43, C, snow=.1, lean=(-.05, 0), sharp=2.7); needle(M, 132, 8, -10, 104, 22, 44, C, snow=.1, sharp=1.9); needle(M, 164, 2, -14, 112, 22, 45, C, snow=.1, lean=(-.04, 0), sharp=2.0)
-    needle(M, -62, 6, 0, 112, 30, 46, C, snow=.16, sharp=1.4); needle(M, -102, 4, -10, 104, 27, 47, C, snow=.14, sharp=1.6); needle(M, -146, 10, -14, 92, 27, 48, C, snow=.2, sharp=1.4); needle(M, -196, 10, -24, 74, 34, 49, (GRA_D, GRA, '#7a726a'), snow=.5, sharp=1.0); needle(M, 208, 10, -24, 72, 36, 50, (GRA_D, GRA, '#7a726a'), snow=.5, sharp=1.0); return M
-def agujatorre(lod):
-    """Cerro Torre, Torre Egger and Standhardt: three needles under mushrooms of ice."""
-    M = new('agujatorre', lod); apron(M, -110, 110, -40, 50, -40, 60, 16, (ICE, ICE_B, ICE, GRA_D)); C = ('#b58a6e', '#a0775e', '#c89c7e')
-    for x, h, r, sd in ((34, 168, 17, 51), (-4, 136, 15, 52), (-40, 116, 15, 53)): needle(M, x, 0, 0, h, r, sd, C, cap=(ICE, ICE_B), capfrom=.86, snow=.1, sharp=3.4, n=9); dome(M, x, 0, h - 6, [(r * .3, 0), (r * .5, 4), (r * .42, 9), (0, 13)], ICE, 8)
+def tower(M, g, lat, lon, top, r, sd, cols, sink=260, **o):
+    """A rock tower from the raised ground up to `top` m above the sea; r: half its width, m."""
+    x, y, z = g.at(lat, lon, sink); needle(M, x, y, z, top / massif.S - z, r / massif.S, sd, cols, **{'snow': 0, 'ledge': 2.2, 'sharp': 1.9, 'n': 10, 'm': 12, 'foot': 2.1, 'squash': .8, **o})
+def macizopaine(lod):
+    """The whole Paine massif on its own ground: the pale Horns under their black caps, the three Towers behind, Almirante Nieto and the ice of Paine Grande."""
+    M = new('macizopaine', lod); blk = (SLATE_D, SLATE, '#2c2d33'); pale = ('#d8c6ac', '#c4b095', '#e4d6be', '#b8a388'); C = (PINK, PINK_D, PINK_L, '#b8917a')
+    g = massif.ground(M, -50.972, -73.03, 8000, 190, floor=330, peaks=[(-50.9785, -73.0230, 2500, 1300), (-50.9770, -73.0100, 2250, 900), (-50.9575, -73.0020, 2750, 1300), (-50.9915, -73.0964, 3150, 1500)], raised=1.22, snow=1250, lower=[(-50.9740, -72.9560, 3000, .5)], rock=('#77716c', '#6a6560', '#857e78', '#5f5b58'), seed=3)
+    for la, lo, top, r, sd, lean in ((-50.9800, -73.0300, 3700, 800, 31, -.06), (-50.9775, -73.0150, 3500, 700, 32, .1), (-50.9755, -73.0020, 2850, 480, 33, .05)): tower(M, g, la, lo, top, r, sd, pale, cap=blk, capfrom=.7, lean=(lean, 0), sharp=1.5, snow=.03, squash=1)
+    for la, lo, top, r, sd in ((-50.9650, -72.9960, 3900, 420, 21), (-50.9580, -73.0010, 3840, 400, 22), (-50.9505, -73.0060, 3640, 390, 23)): tower(M, g, la, lo, top, r, sd, C, sharp=2.3, squash=.75)
     return M
-def agujacastillo(lod):
-    """Cerro Castillo: a black basalt castle, a comb of turrets over hanging ice."""
-    M = new('agujacastillo', lod); apron(M, -210, 210, -70, 90, -50, 92, 19, (SLATE, '#5c5a5c', ICE, '#6a655f', ICE_B), nx=28); C = (SLATE, SLATE_D, '#57555a', '#615d60'); R = random.Random(6)
-    for x, h, r in ((0, 142, 26), (22, 150, 18), (-26, 128, 18), (48, 122, 20), (-52, 112, 17), (74, 104, 18), (-78, 98, 19), (104, 92, 22), (-110, 84, 24), (138, 74, 26), (-146, 66, 28)): needle(M, x, R.uniform(-6, 10), -6, h, r, int(x * 3 + 700), C, snow=.3, lean=(R.uniform(-.05, .05), 0), sharp=1.7, n=9, m=11)
+def macizofitz(lod):
+    """Fitz Roy's whole wall on its own ground, and the Torre group's iced needles west of it."""
+    M = new('macizofitz', lod); C = ('#c99a74', '#b58463', '#dcb08a', '#a8795c', '#d4a47e'); T = ('#b58a6e', '#a0775e', '#c89c7e')
+    g = massif.ground(M, -49.287, -73.066, 7200, 180, floor=620, peaks=[(-49.2713, -73.0433, 3050, 1500), (-49.2800, -73.0400, 2500, 900), (-49.2610, -73.0420, 2350, 900), (-49.2945, -73.0985, 2500, 1100), (-49.2870, -73.0330, 2100, 900)], raised=1.22, snow=1450, rock=('#9a8674', '#8a7767', '#a8937f', '#7f7064'), screes=('#b0a08c', '#a39482'), seed=5)
+    tower(M, g, -49.2713, -73.0433, 4500, 760, 41, C, sharp=1.45, n=13, m=16, squash=1.15)
+    for la, lo, top, r, sd in ((-49.2800, -73.0390, 3700, 430, 43), (-49.2860, -73.0385, 3150, 320, 44), (-49.2905, -73.0395, 3050, 330, 45), (-49.2755, -73.0445, 3150, 300, 42), (-49.2650, -73.0440, 3140, 330, 46), (-49.2600, -73.0430, 2960, 300, 47), (-49.2545, -73.0410, 2720, 290, 48)): tower(M, g, la, lo, top, r, sd, C, sharp=1.5)
+    for la, lo, top, r, sd in ((-49.2929, -73.0985, 4250, 340, 51), (-49.2865, -73.0990, 3750, 300, 52), (-49.2805, -73.0995, 3480, 290, 53)): tower(M, g, la, lo, top, r, sd, T, cap=(ICE, ICE_B), capfrom=.86, sharp=2.3, n=9)
+    return M
+def macizocastillo(lod):
+    """Cerro Castillo: a comb of black turrets over hanging ice, on its own ground."""
+    M = new('macizocastillo', lod); C = (SLATE, SLATE_D, '#57555a', '#615d60'); R = random.Random(6)
+    g = massif.ground(M, -46.064, -72.205, 5400, 150, floor=560, peaks=[(-46.0628, -72.2063, 2650, 900), (-46.0610, -72.1960, 2300, 800), (-46.0650, -72.2170, 2300, 800)], raised=1.2, snow=1500, rock=('#5c5a5c', '#4f4e52', '#6a6668', '#615d60'), screes=('#8d867c', '#7f796f'), seed=7)
+    for k in range(13): t = (k - 6) / 6; tower(M, g, -46.0628 - .0012 * math.cos(k * 1.9), -72.2063 + t * .0135, 3250 - 700 * abs(t) ** 1.2 - 230 * (k % 2), 240 + 50 * (k % 3), 700 + k, C, sharp=1.8, n=8, m=10, snow=.25, sink=200)
     return M
 
 
@@ -308,11 +308,11 @@ def lobos(lod):
 
 ALL = [camioneta, auto, camper, alambrado, piedras, guanacos, ovejas, gaucho, animita, mirador, mesa, condor, lenas]
 RANCH, TOWN = [galpon, estancia, molino, tranquera, asado], [casa, casab, casac, farol]
-KITS = {'paine': ALL + RANCH + [banderacl, agujatorres, agujacuernos, hosteria, catamaran, porteria, muelle, refugio, tronco, flamencos, casa],
-        'chalten': ALL + RANCH + TOWN + [banderaar, tronco, agujafitz, agujatorre, portal, hostel, cerveceria, capilla, visitantes, refugio],
-        'castillo': ALL + RANCH + TOWN + [banderacl, agujacastillo, iglesia, tronco, almacen, autobus, refugio],
+KITS = {'paine': ALL + RANCH + [banderacl, macizopaine, hosteria, catamaran, porteria, muelle, refugio, tronco, flamencos, casa],
+        'chalten': ALL + RANCH + TOWN + [banderaar, tronco, macizofitz, portal, hostel, cerveceria, capilla, visitantes, refugio],
+        'castillo': ALL + RANCH + TOWN + [banderacl, macizocastillo, iglesia, tronco, almacen, autobus, refugio],
         'ushuaia': ALL + TOWN + [banderaar, crucero, velero, faro, naufragio, casona, tren, estacion, castorera, fin, pasarela, correo, muelle, lobos, asado, autobus, tronco, refugio]}
-FAR = ('agujatorres', 'agujacuernos', 'agujafitz', 'agujatorre', 'agujacastillo')
+FAR = ('macizopaine', 'macizofitz', 'macizocastillo')
 
 
 def main():
