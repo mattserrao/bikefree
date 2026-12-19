@@ -26,7 +26,8 @@ import { randomSequence } from '../core/random.js';
 import { MeshBuilder } from '../core/mesh-builder.js';
 import { roadPaint } from '../effects/road-paint.js';   // [km18, 12 Dec] the sprayed look for a race day's road paint
 import { Builder, M, box, cyl, cone } from '../core/model-builder.js';
-import { Crowd, CLIP, FIT, randomLook, clipRate, PALETTES } from './figures/people.js';
+import { Crowd, CLIP, FIT, randomLook, clipRate, PALETTES , season } from './figures/people.js';
+import { inView } from '../core/in-view.js';
 import { bakeCrowdAtlas, POSE_OF } from './figures/impostors.js';   // [27 Nov] the crowd as impostor cards
 import { easeToCard, EASE, SWAP_M, PERSON_GLSL, STRIP } from './figures/person-light.js';
 import { CrowdPool, STRIDE, writePerson } from './crowd-pool.js';
@@ -277,19 +278,19 @@ export class RaceDay {
       }
     }
     this.cache = 0; this.look = config.look || null;   // ([tokyo marquee] raceDay.look: randomLook's options — a place's own clothes)
-    const Q = { low: [1500, 160, 0, 10], balanced: [4000, 250, 40, 12], high: [6000, 320, 80, 12], ultra: [8000, 380, 80, 12] }[quality] || [4000, 250, 40, 12];
+    const Q = { low: [1500, 160, 0, 10], balanced: [4000, 250, 110, 26], high: [6000, 320, 190, 34], ultra: [8000, 380, 240, 40] }[quality] || [4000, 250, 110, 26];   // [people v2] (the light figure costs a quarter of the old one: the change from a card comes at 26 m, not 12)
     [this.poolCap, this.poolR, this.frontCap, this.frontR] = [Q[0], config.peopleReachM ?? Q[1], Q[2], Q[3]];
     this.reach.people = this.poolR;
     this.near = { value: new THREE.Vector4(0, -1e5, 0, 0) };
     this.flags = config.flags?.length ? config.flags : FLAGS;   // ([osnabrueck] the scene's own flags, else the generic ones)
     this.flagTex = this._own(flagAtlas(this.flags));
-    this.atlas = bakeCrowdAtlas(renderer);
+    this.atlas = bakeCrowdAtlas(renderer, { small: quality === 'low' });
     if (this.atlas) {
       this._own(this.atlas);
       this.pool = new CrowdPool(this.group, { atlas: this.atlas, uTime: uniforms.uTime, near: this.near, capacity: this.poolCap, farM: this.poolR + BUCKET_M, name: 'Crowd (cards)', flags: this.flagTex, flagCount: this.flags.length, wear: !!config.cloth && quality !== 'low' && this.frontCap > 0 });
     } else this.frontCap = 0;   // (no renderer to bake with: the crowd cards only)
     const card = { near: this.near, ease: this.personEase = { value: new THREE.Vector2(...EASE) } };   // (the front row takes its cards' light where they meet: figures/person-light.js)
-    this.nearCrowd = this.frontCap ? new Crowd(this.group, { uTime: uniforms.uTime, name: 'Crowd (front row)', capacity: this.frontCap + 30, nearM: Infinity, shadows: config.shadows !== false, cloth: !!config.cloth && quality !== 'low', card }) : null;
+    this.nearCrowd = this.frontCap ? new Crowd(this.group, { uTime: uniforms.uTime, name: 'Crowd (front row)', capacity: this.frontCap + 30, nearM: Infinity, nearCapacity: quality === 'balanced' ? 24 : 44, shadows: config.shadows !== false, card, close: quality === 'balanced' ? { n: 6, m: 6, midM: 15 } : { n: 14, m: 9, midM: 20 } }) : null;
     // the front row's flags (the cards carry their own in the atlas)
     this.flagMat = this._own(flagMaterial(uniforms.uTime, this.flagTex, this.flags.length, card));
     if (this.frontCap) {
@@ -674,6 +675,7 @@ export class RaceDay {
       m.visible = Math.hypot(b.center.x - cx, b.center.z - cz) - b.radius < this.reach[m.userData.kind];
     }
     if (this.pool) {
+      if (this._season !== season()) { if (this._season != null) { for (const b of this.buckets) if (b.people) b.people.forEach((p, k) => writePerson(b.block, k, p)); this.pool.blocks = []; this._at = null; } this._season = season(); }   // (the weather turned: coats and hoods)
       const moved = !this._at || Math.hypot(cam.x - this._at.x, cam.y - this._at.y, cam.z - this._at.z) > 3;
       if (moved || this._waiting) { this._waiting = this._refresh(cam, !this._at); this._at = { x: cam.x, y: cam.y, z: cam.z }; }
     }
@@ -681,7 +683,7 @@ export class RaceDay {
     let R = 0;
     if (this.nearCrowd) {
       const list = [];
-      for (const b of this.frontBuckets || []) for (const p of b.people) { const d = Math.hypot(p.x - cam.x, p.y - cam.y, p.z - cam.z); if (d < this.frontR + SWAP_M) list.push([d, p]); }
+      for (const b of this.frontBuckets || []) for (const p of b.people) { const d = Math.hypot(p.x - cam.x, p.y - cam.y, p.z - cam.z); if (d < this.frontR + SWAP_M && inView.sees(p.x, p.y + .9, p.z, 2.5)) list.push([d, p]); }
       list.sort((a, b) => a[0] - b[0]);
       // [tokyo marquee, 19 Dec] (owner: "this issue keeps happening. They're illuminated") In a dense crowd the figures run out at 7 m, not 12: the light eases from wherever the switch
       // really is, and the switch moves smoothly — a step in either is people lighting up.

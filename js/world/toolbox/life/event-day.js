@@ -400,7 +400,7 @@ export class EventDay {
         const side = m ? -1 : 1, px = x - ox * .9 + rx * side * (W / 2 - .6), pz = z - oz * .9 + rz * side * (W / 2 - .6);
         if (!this.clear(px, pz, .4)) continue;
         const look = randomLook(rand, { kids: 0, skirts: 0, caps: .2, packs: 0, jackets: 0, hoodies: 0 });
-        look.shirt = new THREE.Color('#d7e824'); look.bits |= FIT.JACKET | FIT.SLEEVES | FIT.LONG_PANTS; look.bits &= ~FIT.SKIRT; look.pants = new THREE.Color('#23272e');
+        look.top = 'vest'; look.fixed = true; look.shirt = new THREE.Color('#d7e824'); look.bits |= FIT.JACKET | FIT.SLEEVES | FIT.LONG_PANTS; look.bits &= ~FIT.SKIRT; look.pants = new THREE.Color('#23272e');
         const clip = rand() < .35 ? CLIP.wave : rand() < .5 ? CLIP.look : CLIP.idle;
         marshals.push({ s, look, x: px, y: H(px, pz), z: pz, yaw: Math.atan2(-ox, -oz) + (rand() - .5) * .6, clip, phase: rand(), rate: clipRate(clip) * (.85 + rand() * .3) });
       }

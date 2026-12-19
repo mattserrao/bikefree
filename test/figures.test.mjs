@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { buildClipsModule } from '../tools/build_figures.mjs';
-import { figureStats, personGeometry, cyclistGeometry, dogGeometry, CLIP, CLIP_META, posedFigure, randomLook } from '../js/world/toolbox/life/figures/people.js';
+import { figureStats, plainPerson, cyclistGeometry, dogGeometry, CLIP, CLIP_META, posedFigure, randomLook } from '../js/world/toolbox/life/figures/people.js';
 import { vehicleStats, VEHICLE_KINDS } from '../js/world/toolbox/life/figures/vehicles.js';
 import { BONES } from '../js/world/toolbox/life/figures/clips.js';
 
@@ -13,9 +13,8 @@ test('figures/clips.js is baked from rig.js (run npm run figures)', () => {
 
 test('people stay inside their triangle budgets', () => {
   const s = figureStats();
-  assert.ok(s.personHi <= 1300, `near person ${s.personHi}`);
-  assert.ok(s.personLo <= 500, `mid person ${s.personLo}`);
-  assert.ok(s.personFar <= 100, `far person ${s.personFar}`);
+  // (every piece of the wardrobe counted: nobody wears them all, and only the nearest six are drawn at the first level)
+  assert.ok(s.personHi <= 3500 && s.personMid <= 1200 && s.personLo <= 320 && s.personFar <= 140, JSON.stringify(s));
   assert.ok(s.dog <= 300 && s.stroller <= 350, `dog ${s.dog}, stroller ${s.stroller}`);
 });
 
@@ -27,7 +26,7 @@ test('vehicles stay inside their triangle budgets', () => {
 });
 
 test('every vertex is skinned to a real bone', () => {
-  for (const g of [personGeometry('hi'), personGeometry('lo'), personGeometry('far'), cyclistGeometry('hi'), dogGeometry()]) {
+  for (const g of [plainPerson('hi'), plainPerson('lo'), plainPerson('far'), cyclistGeometry('hi'), dogGeometry()]) {
     const a = g.attributes.aSkin;
     for (let i = 0; i < a.count; i++) {
       assert.ok(a.getX(i) >= 0 && a.getX(i) < BONES && a.getY(i) >= 0 && a.getY(i) < BONES, 'bone index');

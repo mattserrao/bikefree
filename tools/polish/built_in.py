@@ -12,6 +12,9 @@ for f in glob.glob(os.path.join(R, 'tools/blender/**/*.py'), recursive=True):
         if isinstance(n, ast.FunctionDef):
             c = [x.func.id for x in ast.walk(n) if isinstance(x, ast.Call) and isinstance(x.func, ast.Name)]; p, t = sum(bool(FOLK.match(q)) for q in c), sum(bool(TREE.match(q)) for q in c)
             if (p or t) and not FOLK.match(n.name) and not TREE.match(n.name): has[(os.path.basename(os.path.dirname(f)), n.name)] = ('people ' * bool(p) + 'trees' * bool(t)).strip()
+LIFTED = set()   # [people v2] models whose pegs are out and whose places the game's own figures take (tools/people/lift_people.py)
+for f in glob.glob(os.path.join(R, 'models/*/*.json')):
+    m = re.search(r'"lifted":\[([^\]]*)\]', open(f).read()); LIFTED |= set(re.findall(r'"([^"]+)"', m[1])) if m else set()
 names = {n: v for (_, n), v in has.items()}; bad = 0
 for f in sorted(glob.glob(os.path.join(R, 'routes/scenes/*.json'))):
     rid = os.path.basename(f)[:-5]
@@ -20,6 +23,6 @@ for f in sorted(glob.glob(os.path.join(R, 'routes/scenes/*.json'))):
     if not isinstance(s.get('place'), list): continue
     for p in s['place']:
         k = p.get('asset', '').split('_', 1)[-1]
-        if k in names and p.get('lateralM') is not None and p['lateralM'] <= W: n[p['asset']] = n.get(p['asset'], 0) + 1
+        if k in names and p['asset'] not in LIFTED and p.get('lateralM') is not None and p['lateralM'] <= W: n[p['asset']] = n.get(p['asset'], 0) + 1
     if n: bad += 1; print(f"{rid}: " + ', '.join(f'{k} ×{v} ({names[k.split("_", 1)[-1]]})' for k, v in sorted(n.items(), key=lambda q: -q[1])))
 print(f'{bad} route(s) with people or trees built into models near the road'); sys.exit(1 if bad else 0)

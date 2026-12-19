@@ -15,7 +15,7 @@ test('a spectator has its card\'s light before it is handed over, and its own by
 test('card and figure take their light from the same code', () => {
   const a = compile(impostorMaterial({}, { uTime: {}, near, wear: true })), b = compile(figureMaterial({}, { cloth: true, card }));
   for (const s of [a, b]) { assert.ok(s.vertexShader.includes(PERSON_GLSL) && s.vertexShader.includes('bfPersonNormal(bfTo')); assert.ok(s.fragmentShader.includes(String(LIFT))); }
-  assert.ok(b.fragmentShader.includes('bfShirtFar(bfRaw') && a.vertexShader.includes('bfShirtFar(vShirt'), 'the same plain shirt');
+  assert.ok(b.fragmentShader.includes('bfShirtFar(vWp') && b.fragmentShader.includes('bfRaw = wardRaw') && a.vertexShader.includes('bfShirtFar(vShirt'), 'the same plain shirt');
   assert.ok(b.vertexShader.includes('bfFigN = figN'));
 });
 

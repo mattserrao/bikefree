@@ -34,7 +34,7 @@ for (const a of args) {
   await page.goto(`${srv.base}/tools/world-preview.html?park=${id}&clean=1&quality=${q}&pos=${ms[0]}`); await page.waitForFunction(() => window.bfWorld?.terrain && (window.bfWorld.terrain.kit || !window.bfWorld.stylized) && window.bfWorld._camInit && window.bfWorld.rider?.triangles, null, { polling: 300 });
   for (const m of ms) {
     const r = await page.evaluate(measure, m); if (!r) { console.log(`${id} ${m}: no crowd`); continue; }
-    const { hand: h, near: c } = r, f = (v) => v.map((x) => x.toFixed(3)).join(' '), step = Math.max(h.step, 1 / h.step); if (step > max) bad++;
+    const { hand: h, near: c } = r, f = (v) => v.map((x) => x.toFixed(3)).join(' '), two = (v) => Math.max(v, 1 / v) || 1, step = Math.max(two(h.mid), two(h.step) / 1.08); if (step > max) bad++;   // (the middle pixel is the light; the mean also holds arms caught in another frame of a wave: allowed as much again)
     console.log(`${id} ${m} m  card → 3D figure ×${h.step.toFixed(2)} (middle pixel ×${h.mid.toFixed(2)})${step > max ? '  STEP' : ''}  card ${f(h.b)}, figure ${f(h.a)}, ${h.n} px   then, coming close, ×${c.step.toFixed(2)}   (far strip → card ×${r.far.toFixed(2)})`);
     if (out) r.pics.forEach((u, k) => writeFileSync(`${out}/${id}-${m}-${['figure', 'card', 'close', 'strip'][k]}.jpg`, Buffer.from(u.split(',')[1], 'base64')));
   }

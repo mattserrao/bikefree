@@ -3,18 +3,23 @@
 // the motion comes from baked clips (rig.js → clips.js) played in the vertex shader from a float texture, so a
 // crowd costs one draw call per mesh and no per-frame CPU work beyond placing it.
 //
+// [people v2, 19 Dec 2026] The people themselves are the wardrobe's now (wardrobe.js: modelled bodies, cuts by place and weather, four levels); what is built here in code
+// is left for those on wheels (cyclists, drivers: not touched by that round), dogs and strollers.
+//
 // Per instance: iA shirt, iB trousers / skirt / cap, iC skin (linear RGB); iAnim (clip, phase 0–1, loops per
 // second, –); iLook (height scale, girth, outfit bits, hair colour). Kids are a height under ~0.85: their heads
 // grow back toward adult size, so they read as children rather than small adults.
 //
 //   const crowd = new Crowd(parent, { uTime, name: 'Visitors', capacity: 60, dogs: 6, strollers: 4 });
 //   crowd.begin(camera.position); crowd.add(look, x, y, z, yaw, CLIP.walk, phase, walkRate(1.3, look)); crowd.end();
-import { easeToCard } from './person-light.js';   // [crowd light, 18 Dec]
+import { easeToCard, PERSON_GLSL } from './person-light.js';   // [crowd light, 18 Dec]
 import * as THREE from '../../../../../vendor/three.js';
 import { FRAMES, BONES, CLIP_META, CLIP_DATA } from './clips.js';
 import { PERSON, BIKE, HOLD, FISH_HAND } from './rig.js';
 import { HASH_GLSL } from '../../materials/glsl-noise.js';
 import { anchor } from '../../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
+import { LEVEL, PIECE, bodyGeometry, bodyTriangles, wardrobeUniforms, wearOf, dress, walkBody, tailOfShirt, WARD_V, WARD_F, WARD_COLOR, wardNormal } from './wardrobe.js';
+export { dress, setClimate, climate, season, setSheets } from './wardrobe.js';
 import { inView } from '../../core/in-view.js';   // [cull] the shared on-screen test
 
 export const CLIP = Object.fromEntries(CLIP_META.map((c, i) => [c.name, i]));
@@ -39,6 +44,7 @@ function selHidden(sel, bits) {
     (sel === SEL.BEANIE && (!(bits & FIT.BEANIE) || helmet || (bits & FIT.CAP))) || (sel === SEL.ROD && !(bits & FIT.ROD));
 }
 const HAIR = ['#1f1a16', '#3a2417', '#6a4126', '#8f3e1e', '#cfa862', '#a8a39b', '#e2ddd3'];   // + 7 = bald (skin)
+export const SKIN_TONES = ['#dcb193', '#d0a081', '#bd8a69', '#83543a', '#e0bba2', '#a06c4c', '#593a2a'];   // (on foot; those on wheels keep PALETTES.skin)
 export const PALETTES = {
   shirts: ['#c0392b', '#2e86c1', '#f1c40f', '#27ae60', '#ecf0f1', '#34495e', '#8e44ad', '#e67e22', '#16a085', '#d35400', '#1b1b1b', '#f5b7b1', '#5d6d7e', '#e84393', '#7fb3d5', '#a3c585'],
   pants: ['#2c3e50', '#1c2833', '#5d4e37', '#34495e', '#7f8c8d', '#283747', '#b9a27e', '#3b5ba5', '#4a4a4a'],
@@ -326,7 +332,10 @@ function bakeFigureAO(M) {
   M.ao = ao;
   return M;
 }
-export function personGeometry(lod = 'hi') { return bakeFigureAO(buildPerson(new FigBuilder(), lod)).geometry(); }
+/** A person's net at a level: hi (an arm's length away), mid, lo, far. */
+export const personGeometry = (lod = 'hi') => bodyGeometry(LEVEL[lod] ?? 0);
+/** The old figure, in code: under a cyclist, and for the drivers and riders built into vehicles. */
+export function plainPerson(lod = 'hi') { return bakeFigureAO(buildPerson(new FigBuilder(), lod)).geometry(); }
 
 /** A road cyclist on a bike: the person (helmet, jersey) plus frame, wheels and cranks on their own bones. */
 export function cyclistGeometry(lod = 'hi') {
@@ -511,7 +520,7 @@ function patch(shader, uniforms, depth, cloth = false, card = false) {
  * near { value: Vector4(x, y, z, nearRadius) } and mid { value: midRadius }, shared with the Crowd that draws the
  * near band; card { near, ease }: at the hand-off it takes its card's light (person-light.js); nearMode 1 shows only instances between the two radii, 2 only those past the middle one.
  */
-export function figureMaterial(uTime, { near = null, mid = null, nearMode = 0, cloth = false, card = null } = {}) {
+function kitMaterial(uTime, { near = null, mid = null, nearMode = 0, cloth = false, card = null } = {}) {
   const uniforms = { uTime, uClips: { value: clipTexture() }, uNear: near || { value: new THREE.Vector4(0, 0, 0, 0) }, uMid: mid || { value: 1e9 } };
   // (gap 12: cloth that catches the light at its edges — a soft sheen — instead of flat matte plastic)
   const m = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .78, sheen: .55, sheenRoughness: .7, sheenColor: new THREE.Color(.85, .85, .85) });
@@ -526,10 +535,52 @@ export function figureMaterial(uTime, { near = null, mid = null, nearMode = 0, c
   return m;
 }
 
+const BODY_V = `${GLSL_COMMON.slice(0, GLSL_COMMON.indexOf('void figSkin')).replace('attribute vec4 aSkin; attribute vec4 aMask; attribute float aAO; ', '')}
+  ${WARD_V}
+  void figSkin() {
+    if (!wardCorner()) { figHide = 1.; figP = vec3(0.); figN = vec3(0., 1., 0.); return; }
+    figHide = 0.; vec3 p = wardP, n = wardN;
+    float fr = fract(uTime * iAnim.z + iAnim.y) * ${FRAMES}.0, f0 = floor(fr), a = fr - f0; int clip = int(iAnim.x + .5), r0 = clip * ${FRAMES} + int(f0), r1 = clip * ${FRAMES} + int(mod(f0 + 1., ${FRAMES}.0));
+    vec4 q; vec3 t; figBone(wardB.x, r0, r1, a, q, t); vec3 P = figRot(q, p) + t, N = figRot(q, n), neck = figRot(q, vec3(0., ${PERSON.pivot[3][1].toFixed(3)}, 0.)) + t;
+    float h = iLook.x, g = iLook.y, kid = clamp((.93 - h) / .33, 0., 1.); if (wardB.x == 3 && kid > 0.) P = neck + (P - neck) * (1. + .5 * kid);
+    if (wardW < .996) { vec4 q2; vec3 t2; figBone(wardB.y, r0, r1, a, q2, t2); P = mix(figRot(q2, p) + t2, P, wardW); N = mix(figRot(q2, n), N, wardW); }
+    float gz = mix(1., g, .6); figP = vec3(P.x * g, P.y * h, P.z * gz); figN = normalize(vec3(N.x / g, N.y / h, N.z / gz));
+  #ifdef FIG_NEAR
+    { float nd = distance((modelMatrix * instanceMatrix * vec4(0., 0., 0., 1.)).xyz, uNear.xyz);
+    #if FIG_NEAR == 1
+      if (nd < uNear.w || nd >= uMid) figHide = 1.;
+    #else
+      if (nd < uMid) figHide = 1.;
+    #endif
+    }
+  #endif
+  }`;
+/**
+ * The people's material (and its shadow's). For static crowds drawn in bands around the camera: near { value: Vector4(x, y, z, nearRadius) } and mid { value: midRadius }, shared with
+ * the Crowd that draws the near band; nearMode 1 shows only those between the two radii, 2 only those past the middle one. card { near, ease }: at the hand-off it takes its card's
+ * light (person-light.js). One material for everyone: what they wear is per person.
+ */
+export function figureMaterial(uTime, { near = null, mid = null, nearMode = 0, card = null } = {}) {
+  const uniforms = { uTime, uClips: { value: clipTexture() }, uNear: near || { value: new THREE.Vector4(0, 0, 0, 0) }, uMid: mid || { value: 1e9 }, ...wardrobeUniforms() }, m = new THREE.MeshStandardMaterial({ roughness: .86, metalness: 0 }); if (nearMode) m.defines = { ...m.defines, FIG_NEAR: nearMode };
+  const body = (s, depth) => {
+    Object.assign(s.uniforms, uniforms); s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), `#include <common>\n${BODY_V.replace(/attribute vec2 uv;/g, '')}`);
+    if (depth) { s.vertexShader = s.vertexShader.replace(anchor('#include <begin_vertex>'), 'figSkin();\nvec3 transformed = figHide > .5 ? vec3(0.) : figP;'); return; }
+    s.vertexShader = s.vertexShader.replace(anchor('#include <beginnormal_vertex>'), `figSkin(); { int hi = int(iLook.w + .5); wardColours(hi >= 7 ? iC * .92 : FIG_HAIR[hi]); }\nvec3 objectNormal = figN;${card ? ' bfFigN = figN;' : ''}`).replace(anchor('#include <begin_vertex>'), 'vec3 transformed = figHide > .5 ? vec3(0.) : figP;');
+    s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${card ? '' : PERSON_GLSL}\n${WARD_F}`).replace(anchor('#include <color_fragment>'), `#include <color_fragment>\n${WARD_COLOR}${card ? '\nbfRaw = wardRaw;' : ''}`)
+      .replace(anchor('#include <normal_fragment_maps>'), `#include <normal_fragment_maps>\n${wardNormal(card ? '(1. - vPerson.x)' : '1.')}`)
+      // the sky on edges turned away, and a little light through the skin: the shape reads against the background
+      .replace(anchor('#include <emissivemap_fragment>'), `#include <emissivemap_fragment>\n{ float rim = 1. - max(dot(normalize(normal), normalize(vViewPosition)), 0.); totalEmissiveRadiance += diffuseColor.rgb * ${card ? '(1. - vPerson.x) * ' : ''}.28 * rim * rim; }`);
+    if (card) easeToCard(s, { ...card, ao: 'vWao = mix(vWao, 1., vPerson.x);' });
+  };
+  m.onBeforeCompile = (s) => body(s, false); m.customProgramCacheKey = () => `bf-people-1-${nearMode}${card ? '-card' : ''}`;
+  const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); if (nearMode) d.defines = { FIG_NEAR: nearMode };
+  d.onBeforeCompile = (s) => body(s, true); d.customProgramCacheKey = () => `bf-people-depth-1-${nearMode}`; m.userData.depth = d; return m;
+}
+
 /** An instanced mesh of figures with the per-instance attributes set up (count starts at 0). */
 function figureMesh(geometry, material, capacity, name, { shadows = true } = {}) {
   const g = geometry.clone();
-  for (const [k, n] of [['iA', 3], ['iB', 3], ['iC', 3], ['iAnim', 4], ['iLook', 4]]) {
+  for (const [k, n] of [['iA', 3], ['iB', 3], ['iC', 3], ['iAnim', 4], ['iLook', 4], ...(geometry.userData.body != null ? [['iWear', 4]] : [])]) {
     const a = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, capacity) * n), n); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a);
   }
   const im = new THREE.InstancedMesh(g, material, Math.max(1, capacity));
@@ -578,12 +629,14 @@ export function randomLook(rand, opts = {}) {
     bits += style * FIT.STYLE;
   }
   const grey = !kid && rand() < .12, bald = !kid && !longHair && rand() < .06;
-  const hair = bald ? 7 : grey ? 5 + Math.floor(rand() * 2) : opts.hairs ? pick(rand, opts.hairs) : Math.floor(rand() * 5);   // ([tokyo marquee] opts.hairs: which of the colours, most common repeated)
+  const hair = bald ? 7 : grey ? 5 + Math.floor(rand() * 2) : opts.hairs ? pick(rand, opts.hairs) : cyclist ? Math.floor(rand() * 5) : pick(rand, [0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 4, 4, 3]);   // ([tokyo marquee] opts.hairs: which of the colours, most common repeated)
   const shirts = opts.shirts || PALETTES.shirts;
   const lower = skirt ? (opts.skirtCols || PALETTES.skirts) : (bits & FIT.LONG_PANTS) ? (opts.pants || PALETTES.pants) : (opts.shorts || PALETTES.shorts);
+  const shirt = col(opts.shirt || pick(rand, shirts)), pants = col(cyclist ? '#1b1b1b' : pick(rand, lower)), skin = col(pick(rand, opts.skin || (cyclist ? PALETTES.skin : SKIN_TONES)));
+  const hue = !cyclist && hair > 1 && hair < 5 && skin.r < .3 ? hair % 2 : hair;   // (dark skin, dark hair)
   return {
-    h, g, bits, hair, kid,
-    shirt: col(opts.shirt || pick(rand, shirts)), pants: col(cyclist ? '#1b1b1b' : pick(rand, lower)), skin: col(pick(rand, opts.skin || PALETTES.skin)),
+    h, g, bits, hair: hue, kid, sporty, ...(opts.shirt ? { forced: true } : {}), ...(opts.shirts || opts.pants ? { styled: true } : {}),
+    shirt, pants, skin,
   };
 }
 export function dogLook(rand) { const [a, b] = pick(rand, PALETTES.dogs); return { coat: col(a), patch: col(b) }; }
@@ -599,33 +652,32 @@ export function clipRate(clip, speed = 0, look = null) {
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), _up = new THREE.Vector3(0, 1, 0), _o = new THREE.Vector3();
 const _qr = new THREE.Quaternion(), _fz = new THREE.Vector3(0, 0, 1);   // [7.5] a cyclist's lean (roll about its forward axis)
 function writeFig(im, i, look, clip, phase, rate) {
-  const at = im.geometry.attributes;
+  const at = im.geometry.attributes; if (at.iWear) { const w = dress(look); at.iWear.setXYZW(i, ...wearOf(look)); if (w.shirt !== look.shirt || w.pants !== look.pants) look = { ...look, shirt: w.shirt, pants: w.pants }; }
   at.iA.setXYZ(i, look.shirt.r, look.shirt.g, look.shirt.b); at.iB.setXYZ(i, look.pants.r, look.pants.g, look.pants.b); at.iC.setXYZ(i, look.skin.r, look.skin.g, look.skin.b);
   at.iAnim.setXYZW(i, clip, phase, rate, 0); at.iLook.setXYZW(i, look.h, look.g, look.bits, look.hair);
 }
 const DOG_LOOK = { h: 1, g: 1, bits: 0, hair: 0 };
 
+/** Who is drawn in full: at most n people within m metres; the mid level to midM at the most (race-day.js and others may ask for less). */
+export const CLOSE_UP = { n: 6, m: 6, midM: 18 };
 /**
  * People near the camera, rebuilt every frame: the nearest in the detailed mesh, the rest in the light one.
  * Walkers can bring a dog on a lead (look.dog = dogLook(), clip leash) or push a stroller (look.stroller = Color,
  * clip push). opts: capacity, nearM (detail radius), nearCapacity, dogs, strollers, geometry ('person' | 'cyclist').
  */
 export class Crowd {
-  constructor(parent, { uTime, name = 'People', capacity = 64, nearM = 40, farM = Infinity, nearCapacity = null, dogs = 0, strollers = 0, kind = 'person', shadows = true, cloth = false, card = null } = {}) {
-    this.name = name; this.nearM = nearM; this.farM = farM;
-    this.mat = figureMaterial(uTime, { cloth, card });
-    const geo = kind === 'cyclist' ? cyclistGeometry : personGeometry;
-    this.geos = [geo('hi'), geo('lo')];
-    const nc = nearCapacity ?? capacity;
-    this.hi = figureMesh(this.geos[0], this.mat, nc, name, { shadows });
-    this.lo = nearM < Infinity ? figureMesh(this.geos[1], this.mat, capacity, `${name} (mid)`, { shadows }) : null;
-    this.far = farM < Infinity && kind === 'person' ? figureMesh((this.farGeo = personGeometry('far')), this.mat, capacity, `${name} (far)`, { shadows }) : null;
-    this.dogs = dogs ? figureMesh((this.dogGeo = dogGeometry()), this.mat, dogs, 'Dogs', { shadows }) : null;
-    this.strollers = strollers ? figureMesh((this.strollerGeo = strollerGeometry()), this.mat, strollers, 'Strollers', { shadows }) : null;
+  constructor(parent, { uTime, name = 'People', capacity = 64, nearM = 40, farM = Infinity, nearCapacity = null, dogs = 0, strollers = 0, kind = 'person', shadows = true, cloth = false, card = null, close = CLOSE_UP } = {}) {
+    this.name = name; this.kind = kind; this.nearM = nearM; this.farM = farM; const body = kind !== 'cyclist', nc = nearCapacity ?? capacity;
+    this.mat = body ? figureMaterial(uTime, { card }) : kitMaterial(uTime, { cloth, card }); this.kit = body && (dogs || strollers) ? kitMaterial(uTime) : this.mat;
+    // [people v2] four levels by how near: the few within arm's length in full, then the mid one out to nearM, the light one beyond, the far one past farM. Each is at most one draw.
+    this.close = close; const want = body ? [['hi', Math.min(close.n, capacity), ''], ['mid', nc, ' (mid)'], ['lo', capacity, ' (light)'], ...(farM < Infinity ? [['far', capacity, ' (far)']] : [])] : [['hi', nc, ''], ...(nearM < Infinity ? [['lo', capacity, ' (mid)']] : [])];
+    this.geos = []; this.bands = want.map(([lod, n, tag]) => { const g = body ? personGeometry(lod) : cyclistGeometry(lod); this.geos.push(g); return figureMesh(g, this.mat, n, `${name}${tag}`, { shadows: shadows && (!body || lod === 'hi' || lod === 'mid' || capacity <= 40) }); });
+    this.dogs = dogs ? figureMesh((this.dogGeo = dogGeometry()), this.kit, dogs, 'Dogs', { shadows }) : null;
+    this.strollers = strollers ? figureMesh((this.strollerGeo = strollerGeometry()), this.kit, strollers, 'Strollers', { shadows }) : null;
     for (const m of this.meshes) parent.add(m);
     this.cam = new THREE.Vector3();
   }
-  begin(cam) { this.cam.copy(cam); this.n = [0, 0, 0, 0, 0]; return this; }
+  begin(cam) { this.cam.copy(cam); this.n = this.bands.map(() => 0); this.nd = this.ns = 0; return this; }
   /**
    * Place one figure: position, heading (radians, 0 = +Z), clip, phase (0–1), rate (loops per second), and roll
    * (radians, + leaning to its right: a cyclist leaning into a turn, PLAN 7.5) about its forward axis at the ground.
@@ -634,40 +686,41 @@ export class Crowd {
     if (!inView.sees(x, y + .9, z, 1.5)) return -1;   // [cull] off screen: not written (the pool draws every instance written)
     rate ??= clipRate(clip);
     const d = Math.hypot(x - this.cam.x, y - this.cam.y, z - this.cam.z);
-    const useHi = !this.lo || d < this.nearM, useFar = !useHi && this.far && d >= this.farM;
-    let im = useHi ? this.hi : useFar ? this.far : this.lo, k = useHi ? 0 : useFar ? 4 : 1;
-    if (this.n[k] >= im.instanceMatrix.count) { if (k === 0 && this.lo) { im = this.lo; k = 1; } if (this.n[k] >= im.instanceMatrix.count) return -1; }
+    let k = this.kind === 'cyclist' ? (d < this.nearM || this.bands.length < 2 ? 0 : 1) : d < this.close.m ? 0 : d < Math.min(this.nearM, this.close.midM) ? 1 : d < this.farM || this.bands.length < 4 ? 2 : 3;
+    while (k < this.bands.length && this.n[k] >= this.bands[k].instanceMatrix.count) k++;   // (a level that is full: the next lighter one)
+    if (k >= this.bands.length) return -1; const im = this.bands[k];
     const i = this.n[k]++;
     _q.setFromAxisAngle(_up, yaw);
     if (roll) _q.multiply(_qr.setFromAxisAngle(_fz, roll));
     im.setMatrixAt(i, _m.compose(_p.set(x, y, z), _q, _s));
     if (roll) _q.setFromAxisAngle(_up, yaw);   // (a dog or a stroller stays upright)
-    writeFig(im, i, look, clip, phase, rate);
-    if (look.dog && this.dogs && this.n[2] < this.dogs.instanceMatrix.count) {
-      const j = this.n[2]++, off = _o.set(...HOLD.leash.dog).multiplyScalar(look.h).applyQuaternion(_q);
+    if (this.kind !== 'cyclist') dress(look, y); writeFig(im, i, look, clip, phase, rate);
+    if (look.dog && this.dogs && this.nd < this.dogs.instanceMatrix.count) {
+      const j = this.nd++, off = _o.set(...HOLD.leash.dog).multiplyScalar(look.h).applyQuaternion(_q);
       this.dogs.setMatrixAt(j, _m.compose(_p.set(x + off.x, y, z + off.z), _q, _s));
       const speed = CLIP_META[clip].stride ? rate * CLIP_META[clip].stride : 0;
       writeFig(this.dogs, j, { ...DOG_LOOK, shirt: look.dog.coat, pants: look.dog.patch, skin: look.dog.patch }, speed ? CLIP['dog-walk'] : CLIP['dog-idle'], phase, speed ? speed / CLIP_META[CLIP['dog-walk']].stride : .25);
     }
-    if (look.stroller && this.strollers && this.n[3] < this.strollers.instanceMatrix.count) {
-      const j = this.n[3]++;
+    if (look.stroller && this.strollers && this.ns < this.strollers.instanceMatrix.count) {
+      const j = this.ns++;
       this.strollers.setMatrixAt(j, _m.compose(_p.set(x, y, z), _q, _s));
       writeFig(this.strollers, j, { ...DOG_LOOK, shirt: look.stroller, pants: look.stroller, skin: look.stroller }, 0, 0, 0);
     }
     return i;
   }
   end() {
-    [this.hi, this.lo, this.dogs, this.strollers, this.far].forEach((m, k) => {
-      if (!m) return;
-      m.count = this.n[k]; m.instanceMatrix.needsUpdate = true;
-      for (const a of ['iA', 'iB', 'iC', 'iAnim', 'iLook']) m.geometry.attributes[a].needsUpdate = true;
-    });
+    const up = (m, n) => {
+      if (!m) return; const was = m.count; m.count = n; if (!n && !was) { m.visible = false; return; } m.visible = n > 0;   // (an empty level is no draw at all)
+      m.instanceMatrix.clearUpdateRanges?.(); m.instanceMatrix.addUpdateRange?.(0, n * 16); m.instanceMatrix.needsUpdate = true;
+      for (const a of ['iA', 'iB', 'iC', 'iAnim', 'iLook', 'iWear']) { const q = m.geometry.attributes[a]; if (!q) continue; q.clearUpdateRanges?.(); q.addUpdateRange?.(0, n * q.itemSize); q.needsUpdate = true; }
+    };
+    this.bands.forEach((m, k) => up(m, this.n[k])); up(this.dogs, this.nd); up(this.strollers, this.ns);
   }
-  get meshes() { return [this.hi, this.lo, this.dogs, this.strollers, this.far].filter(Boolean); }
+  get meshes() { return [...this.bands, this.dogs, this.strollers].filter(Boolean); }
   dispose() {
     for (const m of this.meshes) { m.removeFromParent(); m.geometry.dispose(); m.dispose(); }
-    for (const g of [...this.geos, this.farGeo, this.dogGeo, this.strollerGeo]) g?.dispose();
-    this.mat.userData.depth.dispose(); this.mat.dispose();
+    for (const g of [...this.geos, this.dogGeo, this.strollerGeo]) g?.dispose();
+    for (const m of new Set([this.mat, this.kit])) { m.userData.depth.dispose(); m.dispose(); }
   }
 }
 
@@ -676,9 +729,9 @@ export class Crowd {
  * Crowd: instances inside near.value.w of near.value.xyz are hidden here. list: [{ look, x, y, z, yaw, clip, phase, rate }].
  */
 export function staticCrowdMesh(list, material, name, lod = 'lo') {
-  const im = figureMesh(personGeometry(lod), material, list.length, name);
+  const im = figureMesh(personGeometry(lod === 'hi' ? 'mid' : lod), material, list.length, name);
   list.forEach((p, i) => {
-    _q.setFromAxisAngle(_up, p.yaw); im.setMatrixAt(i, _m.compose(_p.set(p.x, p.y, p.z), _q, _s));
+    _q.setFromAxisAngle(_up, p.yaw); im.setMatrixAt(i, _m.compose(_p.set(p.x, p.y, p.z), _q, _s)); dress(p.look, p.y);
     writeFig(im, i, p.look, p.clip, p.phase, p.rate ?? clipRate(p.clip));
   });
   im.count = list.length; im.instanceMatrix.needsUpdate = true;
@@ -701,8 +754,9 @@ export const hairColor = (look) => (look.hair >= 7 ? look.skin.clone().multiplyS
  * long or short trousers and sleeves by its own look. Bake with FIT.SLEEVES | FIT.LONG_PANTS. Everything else
  * (shoes, eyes, props) weighs nothing: it draws dark.)
  */
-export function posedFigure(look, clip, { frame = 0, lod = 'lo', geometry = null, channels = false } = {}) {
-  const src = geometry || personGeometry(lod), f = clipFloats();
+export function posedFigure(look, clip, { frame = 0, lod = 'lo', geometry = null, channels = false, plain = false } = {}) {
+  if (!geometry && !plain) return posedBody(look, clip, frame, lod === 'lo' ? 'mid' : lod, channels);
+  const src = geometry || plainPerson(lod), f = clipFloats();
   const P = src.attributes.position, N = src.attributes.normal, C = src.attributes.color, S = src.attributes.aSkin, Mk = src.attributes.aMask;
   const pos = [], nor = [], colr = [], keep = new Int32Array(P.count).fill(-1);
   const row = clip * FRAMES + (frame % FRAMES), qv = new THREE.Quaternion(), tv = new THREE.Vector3(), v = new THREE.Vector3(), n = new THREE.Vector3();
@@ -743,8 +797,26 @@ export function posedFigure(look, clip, { frame = 0, lod = 'lo', geometry = null
   return g;
 }
 
+/** The wardrobe's person, posed on the CPU (the cards' photographs, people on chairs and in stalls). channels: aCh0 = shirt, trousers, skin, hair; aCh1 = flag, shin, forearm, fixed grey. */
+function posedBody(look, clip, frame, lod, channels) {
+  const f = clipFloats(), row = clip * FRAMES + (frame % FRAMES), pos = [], nor = [], ca = [], cb = [], v = new THREE.Vector3(), n = new THREE.Vector3(), p0 = new THREE.Vector3(), n0 = new THREE.Vector3(), tv = new THREE.Vector3(), qv = new THREE.Quaternion(), neck = new THREE.Vector3();
+  const kid = Math.max(0, Math.min(1, (.93 - look.h) / .33)), gz = 1 + (look.g - 1) * .6, bone = (b) => { const o = (row * BONES + b) * 7; qv.set(f[o], f[o + 1], f[o + 2], f[o + 3]).normalize(); tv.set(f[o + 4], f[o + 5], f[o + 6]); }, hair = hairColor(look);
+  const idx = walkBody(look, LEVEL[lod] ?? 1, (c, w) => {
+    v.set(c.x, c.y, c.z); n.set(c.nx, c.ny, c.nz); bone(c.b0); p0.copy(v).applyQuaternion(qv).add(tv); n0.copy(n).applyQuaternion(qv);
+    if (c.b0 === 3 && kid > 0) { neck.set(0, PERSON.pivot[3][1], 0).applyQuaternion(qv).add(tv); p0.sub(neck).multiplyScalar(1 + .5 * kid).add(neck); }
+    if (c.w < .996) { bone(c.b1); v.applyQuaternion(qv).add(tv); n.applyQuaternion(qv); p0.lerp(v, 1 - c.w); n0.lerp(n, 1 - c.w); }
+    pos.push(p0.x * look.g, p0.y * look.h, p0.z * gz); n0.normalize(); nor.push(n0.x, n0.y, n0.z);
+    const [P, S, K, L] = c.m, of = c.piece === 'TOP' || (c.piece === 'TAIL' && tailOfShirt(w.tail)) ? 0 : c.piece === 'LEGS' || c.piece === 'TAIL' ? 1 : c.piece === 'HEAD' || c.piece === 'HAND' ? 2 : c.piece === 'HAIR' || c.piece === 'HAT' ? 3 : 4;
+    if (channels) { const limb = of === 0 && c.piece === 'TOP' && c.b0 >= 4 && c.b0 <= 7 && c.y < 1.14, shin = of === 1 && c.piece === 'LEGS' && c.y < .53; ca.push(of === 0 && !limb ? P : 0, of === 1 && !shin ? P : 0, K + (of === 2 ? P * .6 : 0), of === 3 ? P : c.piece === 'HEAD' ? S : 0); cb.push(0, shin ? P : 0, limb ? P : 0, L + (of === 4 ? .12 * P : c.piece === 'TOP' ? S * .4 : 0)); return; }
+    const A = [w.shirt, w.pants, look.skin, c.piece === 'HAT' ? w.accent : hair, c.piece === 'SHOE' ? w.shoes : w.accent][of], Q = c.piece === 'HEAD' ? hair : w.accent; for (const k of ['r', 'g', 'b']) ca.push((A[k] * P * (of === 2 && c.piece === 'HEAD' ? .6 : 1) + Q[k] * S + look.skin[k] * K + L) * c.ao);
+  }), g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  if (channels) { g.setAttribute('aCh0', new THREE.Float32BufferAttribute(ca, 4)); g.setAttribute('aCh1', new THREE.Float32BufferAttribute(cb, 4)); } else g.setAttribute('color', new THREE.Float32BufferAttribute(ca, 3));
+  g.setIndex(idx); g.computeBoundingSphere(); return g;
+}
+
 /** Triangles in each model (for the gallery and tests). */
 export function figureStats() {
   const tris = (g) => { const n = g.index.count / 3; g.dispose(); return n; };
-  return { personHi: tris(personGeometry('hi')), personLo: tris(personGeometry('lo')), personFar: tris(personGeometry('far')), cyclistHi: tris(cyclistGeometry('hi')), cyclistLo: tris(cyclistGeometry('lo')), dog: tris(dogGeometry()), stroller: tris(strollerGeometry()) };
+  return { personHi: bodyTriangles(0), personMid: bodyTriangles(1), personLo: bodyTriangles(2), personFar: bodyTriangles(3), cyclistHi: tris(cyclistGeometry('hi')), cyclistLo: tris(cyclistGeometry('lo')), dog: tris(dogGeometry()), stroller: tris(strollerGeometry()) };
 }
