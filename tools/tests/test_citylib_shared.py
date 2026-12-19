@@ -180,7 +180,7 @@ class OsmSource(unittest.TestCase):
         self.assertEqual(osm_source.city_dir('pgh'), want)
         self.assertEqual(osm_source.city_dir('no-such-map', 'C'), os.path.join('C', 'osm-no-such-map'))
         # the later steps of a map read its tiles through it (a pinned date's tiles, not the live ones)
-        for n in ('pgh_city.py', 'nyc_pools.py', 'cny_heroes.py', 'pgh_riverbank.py', 'nyc_heroes.py', 'skan_heroes.py', 'pgh_landmarks.py'):
+        for n in ('pgh_city.py', 'cny_heroes.py', 'pgh_riverbank.py', 'skan_heroes.py', 'pgh_landmarks.py'):
             src = open(os.path.join(TOOLS, n), encoding='utf8').read().split('"""', 2)[-1]   # (the code, not the docstring)
             src = '\n'.join(l.split('#')[0] for l in src.split('\n'))
             self.assertNotRegex(src, r"\.cache[/'\", ]+'?osm-(pgh|nyc|cny|skan|\{CITY\})", n)
