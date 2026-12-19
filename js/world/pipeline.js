@@ -150,7 +150,7 @@ export function drawFrame(world, { time = 'midday', sky = {}, baseY = 0, overcas
   // [user 7 Dec] the rider's and pacer's oval ground decal only where the sun casts no shadow (Phone / Low, or shadows
   // off): elsewhere the bike's own shadow is drawn
   const sunCasts = !!(r.shadowMap.enabled && world.sun?.castShadow);
-  for (const who of [world.rider, world.pacer]) { const b = who?.group?.getObjectByName?.('rider-ground-shadow'); if (b) b.visible = !sunCasts; }
+  for (const who of [world.rider, world.pacer]) { const b = who?.group?.getObjectByName?.('rider-ground-shadow'); if (b) b.visible = !sunCasts || sky.grade?.contact === 0; }   // ([central park, 19 Dec 2026] nor where a scene has no contact shadows: the oval alone holds the bike to the road there)
   if (!post) { BLUE_T.value = 0; reflectOff(); world._probe?.dispose(); world._probe = null; r.setRenderTarget(null); r.render(scene, camera); return; }
   // the stipples (blue-noise dissolves, cut-out edges) step each frame: the TAA blends them smooth
   BLUE_T.value = (BLUE_T.value + .6180339887) % 1;
