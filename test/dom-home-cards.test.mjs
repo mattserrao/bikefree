@@ -31,7 +31,7 @@ test('[1.5.2] no All or Change links; the kit card names your jersey and bike; a
   assert.match($('hubAchCount').textContent, /^0 of \d+ earned/);
 });
 
-test('[1.27.0] a row to swipe: the latest earned, then the goals nearest done (a map\'s you\'ve started too); no Next unlock card', async () => {
+test('[1.28.0] a row to swipe: the latest earned, then the goals nearest done (a map\'s you\'ve started too); no Next unlock card', async () => {
   assert.equal($('hubNext'), null);
   const { ACH_CARD } = await import('../js/app/home.js');
   const cards = () => [...$('hubAchList').querySelectorAll('.ach-row .ach-card')];

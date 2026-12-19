@@ -3015,6 +3015,19 @@ User: "Merge the open PR first, then work on a new test branch. List the action 
 - Late tweak: five of eight barrio house variants are bare brick between columns; wall paint softened; red removed from road graffiti inks (it smeared into blobs).
 - Checks: Balanced 150–258 calls, 1.10–1.81 M tris; phone (low) renderer peak 705 MB; qc_course strict OK; qc:trees 0 overhangs.
 
+## v1.27.0 — Patagonia row, Athens, the region toolbox (branch `patagonia-test`, 18 Dec)
+
+Owner: a new region on the new toolbox, measured "out of the box"; then its faults fixed in the toolbox, one rebuild, and Athens polished numbers-first; "yes" to kit and merge.
+
+- [x] Routes: Torres del Paine 28.0 km / 360 m, Fitz Roy 23.1 km / 190 m, Cerro Castillo 15.7 km / 780 m, Ushuaia 22.3 km / 240 m (`tools/patagonia_scenes.py`).
+- [x] Toolbox: `region_kit.py`, `new_region.py`, `settle.py`, `massif.py`, `polish/ride_check.mjs`, `polish/people_light.mjs`, `terrainBuild.mapLakes`; TOOLBOX.md "A new region"; ASSETS.md lists scene fields, model helpers and tools.
+- [x] Dry ground stays straw (27 routes); sights are measured past houses and trees.
+- [x] Athens: its mountains, clear air, vines, petrol stations, runners, the Acropolis at the end of Vasilissis Sofias.
+- [x] Vuelta al Fin del Mundo (4 stages); kit: five jerseys, the winner's jersey and shorts, two frames, helmet, glasses, socks, tyres, tape, gloves; segments and achievements; flags CL, AR. No new emote: its twenty keys are taken.
+- Not like the real ones: the great mountains and the Acropolis are drawn larger than life; race names invented; riders keep right.
+- [ ] The crowd's step in brightness where cards become figures (proposal: `claude/crowd-light-proposal-2026-12-18.md`).
+- [ ] Ride it on the owner's devices.
+
 ## v0.25.4 — KM18 open items (branch `km18-open`, 13 Dec)
 Owner answers: keep the finish turn left (coast side); fans on the deck and stairs; raise a bank under the bridge's left end; no epiphytes on trunks. Then, from the owner's photo from the top: "I'd like to be able to see the valley below" — pasture window, mist cleared once stopped, camera at the edge, far ridge, balustrade, telecom masts.
 - Bridge: raised grassy bank with a low retaining wall under the left end (puente(): bank()); 20 fans on the deck, both stair flights, the top landing and the bank (raceDay.perches, race-day.js).
@@ -3563,14 +3576,14 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
-## v1.27.0 — Achievements you can swipe (branch `home-achievements-test`, 18 Dec)
+## v1.28.0 — Achievements you can swipe (branch `home-achievements-test`, 18 Dec)
 Owner: "Remove it for now" (the home's Next unlock card); "Review achievements; user should be able to swipe through the list".
 - [x] The Next unlock card is gone from the home screen. Ideas to bring it back as "Ride to earn" (name the ride, its own button, three goals to swipe) are kept for later.
 - [x] The home's Achievements: one row to swipe, full width: the latest five earned, then the five goals nearest done (a map's you've started too). It no longer turns by itself. Arrows with a mouse.
 - [x] The Achievements screen on a phone: each place is a row to swipe. The segment tables are folded.
 - [ ] Reviewed, not done: 723 achievements share too few names ("Big day out" on 67 maps, "Regular" and "100 km" on 60 each); in miles, "100 km" reads "62 mi"; 66 of the 78 General ones have the same medal icon.
 
-## v1.26.1 — The helmet's visor and the jersey's seams (branch `visor-fix-test`, 18 Dec)
+## v1.27.1 — The helmet's visor and the jersey's seams (branch `visor-fix-test`, 18 Dec)
 
 Owner: the visor "extends way higher than intended and covers the helmet instead of ending at the start of helmet shell".
 

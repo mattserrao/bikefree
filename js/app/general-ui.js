@@ -101,7 +101,7 @@ const progressOf = (x) => {
 };
 
 /**
- * [1.27.0] The n goals to show: what's begun first (the furthest along; `started`: the maps' own, segments-ui.js
+ * [1.28.0] The n goals to show: what's begun first (the furthest along; `started`: the maps' own, segments-ui.js
  * startedGoals), then what's not begun, the easiest of each group in turn (a new rider sees five kinds, not five distances).
  */
 export async function nextGoals(n, started = []) {

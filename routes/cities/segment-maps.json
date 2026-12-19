@@ -69,6 +69,10 @@
   {"id":"marrakech","name":"Marrakech","kind":"scene","segments":3,"achievements":6},
   {"id":"haleakala","name":"Haleakalā","kind":"scene","segments":2,"achievements":9},
   {"id":"wuling","name":"Wuling Pass","kind":"scene","segments":2,"achievements":9},
-  {"id":"snaefell","name":"Snaefell Mountain","kind":"scene","segments":3,"achievements":9}
+  {"id":"snaefell","name":"Snaefell Mountain","kind":"scene","segments":3,"achievements":9},
+  {"id":"paine","name":"Torres del Paine","kind":"scene","segments":4,"achievements":9},
+  {"id":"chalten","name":"Fitz Roy","kind":"scene","segments":3,"achievements":8},
+  {"id":"castillo","name":"Cerro Castillo","kind":"scene","segments":2,"achievements":9},
+  {"id":"ushuaia","name":"Ushuaia","kind":"scene","segments":4,"achievements":10}
  ]
 }

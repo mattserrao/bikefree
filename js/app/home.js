@@ -23,7 +23,7 @@ import { buildFeed, levelTimes, catOf } from './ach-feed.js';
 import { paintAvatar } from './country-flags.js';
 import { nextGoals } from './general-ui.js';
 import { loadAchievementsDoc, segmentMaps, startedGoals } from './segments-ui.js';
-/** [1.27.0] the home's Achievements row: the latest earned, then the goals nearest done. */
+/** [1.28.0] the home's Achievements row: the latest earned, then the goals nearest done. */
 export const ACH_CARD = { earned: 5, goals: 5 };
 
 const VIEWS = ['home', 'routes', 'races'];   // ([workouts on routes, 14 Dec] Workouts is an option on a route now)
@@ -273,7 +273,7 @@ async function renderAchCard(me) {
   }
   const got = state.filter((s) => s.unlockedAt && names.has(s.achievementId)).sort((a, b) => new Date(b.unlockedAt) - new Date(a.unlockedAt));
   $('hubAchCount').textContent = total ? `${got.length} of ${total} earned` : '';
-  // ([1.27.0] owner: "user should be able to swipe through the list") one row to swipe: the feed's latest five (achievements,
+  // ([1.28.0] owner: "user should be able to swipe through the list") one row to swipe: the feed's latest five (achievements,
   //  levels reached, kit unlocks: js/app/ach-feed.js), then the five goals nearest done (a map's you've started, General's)
   const [awards, seen] = await Promise.all([dataStore().getXpAwards ? dataStore().getXpAwards(u).catch(() => []) : [], Promise.resolve(kitSeen(u))]);
   if (me !== run) return;

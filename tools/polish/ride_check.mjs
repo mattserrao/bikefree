@@ -1,0 +1,141 @@
+// What a rider would miss, found without a photo. [region toolbox, 18 Dec 2026]
+//   node tools/polish/ride_check.mjs chalten [paine …] [--json out.json] [--brief]
+//
+// The faults that came back in nearly every round of the 16 polished routes, measured from the scene alone (a few seconds a route):
+//   sights   the place's great sights (scene "sights"): how large, how clear and how long they stand in the rider's view, the land, houses and planted trees in between counted
+//   air      how much of a thing 3 km off is left by fog, air and haze
+//   light    a sky or sun so strongly orange, pink or violet that road, grass and walls take its colour
+//   close    share of the ride with something of size beside the road (5-40 m out, at least a sixth of the picture's height), and the longest stretch without
+//   chapters the longest stretch where nothing changes: the same things, the same openness, the same ground
+//   paving   paved ground that runs far out from the road with nothing standing on it
+//   loose    houses that stand alone in the grass along a town street: no wall, hedge, fence, paving or car between them and the road
+// Every line is a fault with its metre. Judge it: a desert may be empty. Limits are set so that the polished routes pass and their old versions fail (see README).
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const R = new URL('../../', import.meta.url).href;
+const { loadSceneSync } = await import(R + 'tools/qc_course.mjs'), { buildCatalogRoute } = await import(R + 'js/routes.js');
+const { makeProjection, makeRouteIndex } = await import(R + 'js/world/geo.js'), { landscapeBuilder } = await import(R + 'js/world/toolbox/landscape/index.js');
+const { planFootprints } = await import(R + 'js/world/toolbox/structures/footprints.js'), { placeAlongRoute } = await import(R + 'js/world/toolbox/roadside/route-place.js');
+process.chdir(fileURLToPath(R));
+
+export const LIMITS = { sightDeg: 7, sightClear: .5, sightShare: .06, sightPlaces: 3, air3km: .7, close: .35, closeGapM: 2000, chapterM: 3700, pavingM: 100, looseShare: .4, sunSat: .45, horizonSat: .4 };
+const CAM = 2.6, HALF = 36, DEG = 180 / Math.PI;                     // (the camera's height over the road, half its view to the side)
+const FILL = /fence|hedge|wall|rail|guard|lamp|post|pole|bollard|sign|crowd|gras|tuft|flower|lupin|stone$|rocka?$|paint|km\d|taiapa|_mur|valla|cerca|pirca|siepe|gjerde/i;
+
+const kitCache = new Map();
+/** A kit's models: height and footprint in metres. */
+function kitParts(file) {
+  if (kitCache.has(file)) return kitCache.get(file);
+  const out = new Map();
+  if (existsSync(file)) {
+    const d = JSON.parse(readFileSync(file)), sc = d.positionScale || 1;
+    for (const [n, a] of Object.entries(d.assets || {})) {
+      if (typeof a?.position !== 'string' || /-(lod\d?|glow)$/.test(n)) continue;
+      const b = Buffer.from(a.position, 'base64'), p = d.positionScale ? new Int16Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)) : new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
+      let x0 = 1e9, x1 = -1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
+      for (let i = 0; i < p.length; i += 3) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); y1 = Math.max(y1, p[i + 1]); z0 = Math.min(z0, p[i + 2]); z1 = Math.max(z1, p[i + 2]); }
+      out.set(n, { h: y1 / sc, w: Math.max(x1 - x0, z1 - z0) / sc });
+    }
+  }
+  kitCache.set(file, out); return out;
+}
+const hsl = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b); const hue = mx === mn ? 0 : mx === r ? ((g - b) / (mx - mn) * 60 + 360) % 360 : mx === g ? 120 + (b - r) / (mx - mn) * 60 : 240 + (r - g) / (mx - mn) * 60; return { hue, sat: mx ? (mx - mn) / mx : 0, val: mx }; };
+
+export function rideCheck(id) {
+  const item = JSON.parse(readFileSync('routes/parks/index.json')).find((r) => r.id === id); if (!item) throw new Error(`no route ${id}`);
+  const scene = loadSceneSync(`routes/scenes/${item.scene?.replace?.(/^.*\/|\.json$/g, '') || id}.json`), route = buildCatalogRoute(readFileSync(item.file, 'utf8'), item); route.scene = scene;
+  const mid = (a) => (a.reduce((m, v) => Math.min(m, v), 1e9) + a.reduce((m, v) => Math.max(m, v), -1e9)) / 2;
+  const proj = makeProjection(mid([...route.lat]), mid([...route.lon])), index = makeRouteIndex(route, proj), L = landscapeBuilder(scene)(scene, proj, index, route), end = route.turnS || route.total;
+  const parts = new Map(); for (const f of [scene.assets, ...(scene.extraAssets || []), ...(scene.kits || [])].flat()) if (typeof f === 'string') for (const [n, v] of kitParts(f)) parts.set(n, v);
+  const P = []; for (let i = 0; i < index.xs.length && route.dist[i] <= end + 1; i++) P.push([index.xs[i], index.zs[i], route.ele[i], route.dist[i]]);
+  const S = []; let j = 1;
+  for (let m = 0; m < end - 20; m += 50) { while (j < P.length - 1 && P[j][3] < m) j++; const a = P[j - 1], b = P[j], f = (m - a[3]) / ((b[3] - a[3]) || 1), q = P[Math.min(P.length - 1, j + 2)], l = Math.hypot(q[0] - a[0], q[1] - a[1]) || 1; S.push({ m, x: a[0] + (b[0] - a[0]) * f, z: a[1] + (b[1] - a[1]) * f, y: a[2] + (b[2] - a[2]) * f, fx: (q[0] - a[0]) / l, fz: (q[1] - a[1]) / l }); }
+  // everything that stands: placed models and map houses, in cells of 200 m
+  const used = {}; for (const q of scene.place || []) used[q.asset] = (used[q.asset] || 0) + 1;
+  const T = [];
+  for (const q of placeAlongRoute(scene.place || [], route, index, (a, b) => proj.toLocal(a, b), scene.andenes?.widthM ?? 1.8)) { const k = parts.get(q.asset) || { h: 3, w: 3 }, s = q.scale || 1; T.push({ x: q.x, z: q.z, h: k.h * s, w: k.w * s, n: q.asset, y: q.yAbs ?? L.heightAt(q.x, q.z), r: k.w * s / 2, fill: used[q.asset] > 60 || FILL.test(q.asset) }); }
+  const F = scene.buildings || scene.placesFile ? planFootprints(scene, proj, index) : null;
+  for (const b of F?.buildings || []) T.push({ x: b.x, z: b.z, h: b.h ?? b.height ?? 6, w: b.r * 1.6, n: 'house', y: L.heightAt(b.x, b.z), r: b.r * .8, house: true });
+  for (const b of scene.bridges || []) { const s = S.find((s) => s.m >= b.fromM); if (s) T.push({ x: s.x + s.fz * 5, z: s.z - s.fx * 5, h: 4, w: 10, n: 'bridge', y: s.y, r: 1 }); }
+  // (planted rows count as one tree every 24 m; the map's woods are not known here: a forest road reads emptier than it is)
+  for (const r of scene.treeRows || []) for (const sd of r.sides === 'left' ? [-1] : r.sides === 'right' ? [1] : [-1, 1]) for (let m = r.fromM; m < r.toM; m += Math.max(24, r.everyM || 10)) { const s = S[Math.min(S.length - 1, Math.round(m / 50))]; if (s && r.lateralM) T.push({ x: s.x + s.fx * (m - s.m) - s.fz * r.lateralM * sd, z: s.z + s.fz * (m - s.m) + s.fx * r.lateralM * sd, h: 6.5 * (r.scale || 1), w: 4, n: 'tree', y: s.y, r: 1.5 }); }
+  const cell = new Map(), key = (x, z) => `${Math.floor(x / 200)},${Math.floor(z / 200)}`; for (const t of T) { const k = key(t.x, t.z); cell.get(k)?.push(t) ?? cell.set(k, [t]); }
+  const about = (s) => { const o = []; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) o.push(...(cell.get(key(s.x + a * 200, s.z + b * 200)) || [])); return o; };
+  const out = [], bad = (check, m, text) => out.push({ check, m: Math.round(m), text }), N = {};
+
+  // air and light
+  const at = scene.atmosphere || {}, hz = scene.vista?.haze || {}, near = at.fogNearM ?? 2300, far = at.fogFarRealM && !scene.farLand ? at.fogFarRealM : at.fogFarM ?? 16500;
+  const clear = (d) => (1 - Math.min(1, Math.max(0, (d - near) / (far - near)))) * Math.exp(-(at.airDensity ?? 1e-4) * (at.air ?? 1) * d) * (1 - (hz.strength ?? 0) * (1 - Math.exp(-d / (hz.rangeM ?? 7000))));
+  N.air3km = clear(3000); if (N.air3km < LIMITS.air3km) bad('air', 0, `only ${Math.round(N.air3km * 100)} % of a thing 3 km off is left by fog, air and haze (airDensity, vista.haze.strength, fogNearM)`);
+  const tn = scene.lighting?.tune || {}, warm = (h) => h < 48 || h > 265;
+  for (const [k, lim] of [['sun', LIMITS.sunSat], ['horizon', LIMITS.horizonSat], ['hemiSky', .28]]) if (/^#\w{6}$/.test(tn[k] || '')) { const c = hsl(tn[k]); N[k] = c.sat; if (warm(c.hue) && c.sat > lim) bad('light', 0, `lighting.tune.${k} ${tn[k]} is strongly coloured: it tints road, grass and walls`); }
+
+  // a home-made banner of three stripes that is some country's flag
+  const name3 = (h) => { const c = hsl(h); return c.val < .22 ? 'k' : c.sat < .18 ? (c.val > .7 ? 'w' : 'k') : (c.hue < 18 || c.hue > 340) ? (c.sat > .55 ? 'r' : 'p') : c.hue < 48 ? (c.sat > .5 && c.hue < 34 ? 'o' : 'y') : c.hue < 70 ? 'y' : c.hue < 170 ? 'g' : 'b'; };
+  const NATIONS = { 'h rwg': 'Hungary', 'h rwb': 'the Netherlands', 'h wbr': 'Russia', 'h kry': 'Germany', 'h wgr': 'Bulgaria', 'h ygr': 'Lithuania', 'h rwr': 'Austria', 'h ryr': 'Spain', 'h yry': 'Spain', 'h oro': 'Spain', 'h bkw': 'Estonia', 'h gwr': 'a flag of green, white and red', 'h gwb': 'Sierra Leone', 'v gwr': 'Italy', 'v bwr': 'France', 'v gwo': 'Ireland', 'v kyr': 'Belgium', 'v byr': 'Romania', 'v rwr': 'Peru' };
+  for (const f of new Set((scene.raceDay?.flags || []).filter((x) => Array.isArray(x) && x.length === 4).map((x) => JSON.stringify(x)))) { const q = JSON.parse(f), of = NATIONS[`${q[0]} ${q.slice(1).map(name3).join('')}`]; if (of && !String(scene.region).includes(of)) bad('flags', 0, `the fans' banner ${q.slice(1).join(' ')} reads as the flag of ${of}`); }
+
+  const near2 = (x, z) => { const o = []; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) o.push(...(cell.get(key(x + a * 200, z + b * 200)) || [])); return o; };
+  // the great sights
+  N.sights = [];
+  for (const g of scene.sights || []) {
+    const [gx, gz] = (({ x, z }) => [x, z])(proj.toLocal(g.lat, g.lon)), foot = g.footM ?? (g.topM != null ? -1e5 : L.heightAt(gx, gz)), own = g.asset ? (scene.place || []).filter((q) => q.asset === g.asset).map((q) => { const t = T.find((t) => t.n === q.asset); return t && t.y + t.h; }).filter((v) => v != null) : [], top = own.length ? Math.max(...own) : g.topM ?? foot + (g.heightM || 10), seen = [];
+    let best = { deg: 0 };
+    for (const s of S) {
+      const dx = gx - s.x, dz = gz - s.z, d = Math.hypot(dx, dz), side = Math.acos(Math.max(-1, Math.min(1, (dx * s.fx + dz * s.fz) / d))) * DEG; if (side > HALF) continue;
+      const eye = s.y + CAM; let lo = -9; for (let t = .02; t < .97; t += d > 4000 ? .02 : .04) { const q = t * d; if (q < 25) continue; if (d - q < (g.wideM || 20) * .5) break; lo = Math.max(lo, (L.heightAt(s.x + dx * t, s.z + dz * t) - eye) / q); }
+      // (houses, placed models and planted rows between: what stands across the line to the sight, within 700 m)
+      for (let q = 0; q < Math.min(700, d - (g.wideM || 20) * .5); q += 150) for (const t of near2(s.x + dx / d * q, s.z + dz / d * q)) {
+        const u = (t.x - s.x) * dx / d + (t.z - s.z) * dz / d, v = Math.abs((t.x - s.x) * dz / d - (t.z - s.z) * dx / d); if (u < 8 || u > d - (g.wideM || 20) * .6 || v > Math.max(2, t.r) || t.fill) continue; lo = Math.max(lo, (t.y + t.h - eye) / u);
+      }
+      const a = Math.atan((top - eye) / d), b = Math.max(-.12, Math.atan(Math.max(lo, (foot - eye) / d))), deg = (a - b) * DEG, wide = 2 * Math.atan((g.wideM || 20) / 2 / d) * DEG;
+      if (deg <= 0) continue; const size = Math.max(deg, Math.min(wide, deg * 4) * .45), c = clear(d);
+      if (c >= LIMITS.sightClear && size > best.deg) best = { deg: size, m: s.m, d }; if (c >= LIMITS.sightClear && size >= (g.minDeg || LIMITS.sightDeg) * .6) seen.push(s.m);
+    }
+    const places = seen.filter((m, i) => !i || m - seen[i - 1] > 400).length, share = seen.length / S.length; N.sights.push({ name: g.name, best: +best.deg.toFixed(1), m: best.m, share: +share.toFixed(3), places });
+    if (best.deg < (g.minDeg || LIMITS.sightDeg)) bad('sights', best.m || 0, `${g.name}: at most ${best.deg.toFixed(1)}° of the picture (wanted ${g.minDeg || LIMITS.sightDeg}°)${best.deg ? '' : ': never in view ahead, hidden or in haze'}`);
+    else if (share < (g.share || LIMITS.sightShare) && places < LIMITS.sightPlaces) bad('sights', best.m, `${g.name}: in view for only ${(share * 100).toFixed(1)} % of the ride, in ${places} place(s)`);
+  }
+
+  // things of size beside the road, and chapters
+  let gap = 0, worst = [0, 0], n = 0; const sig = [];
+  for (const s of S) {
+    const A = about(s); let hit = false; const kinds = new Set();
+    for (const t of A) { const dx = t.x - s.x, dz = t.z - s.z, f = dx * s.fx + dz * s.fz, l = Math.abs(dx * s.fz - dz * s.fx) - t.r * .6, d = Math.hypot(dx, dz); if (f < -10 || d > 110) continue; if (l < 42 && !t.fill && Math.max(t.h, t.w * .35) / Math.max(12, d) > .16) hit = true; if (d < 70 && !t.fill) kinds.add(t.house ? 'house' : t.n.replace(/\d|[a-d]$/g, '')); }
+    const e = (o) => L.heightAt(s.x + s.fz * o, s.z - s.fx * o) - s.y, side = (v) => (v > 5 ? 'up' : v < -5 ? 'down' : 'flat'), win = (scene.viewLanes || []).some((w) => s.m >= w.fromM && s.m <= w.toM) ? 'open' : '';
+    const band = (scene.vegetation?.zones?.bands || []).findIndex((b) => s.y <= (b.maxM ?? 1e9)), chap = (scene.vegetation?.chapters || []).findIndex((c) => s.m >= c.fromM && s.m < c.toM);
+    sig.push([...kinds].sort().join('+') + `|${side(e(25))}|${side(e(-25))}|${win}|${band}|${chap}`);
+    if (hit) { n++; gap = 0; } else { gap += 50; if (gap > worst[0]) worst = [gap, s.m - gap + 50]; }
+  }
+  N.close = n / S.length; N.closeGapM = worst[0];
+  if (N.close < LIMITS.close) bad('close', worst[1], `something of size beside the road on only ${Math.round(N.close * 100)} % of the ride`); if (worst[0] > LIMITS.closeGapM) bad('close', worst[1], `${(worst[0] / 1000).toFixed(1)} km with nothing of size within 40 m`);
+  let best = [0, 0], a = 0; const diff = (u, v) => { const p = u.split('|'), q = v.split('|'); return p.reduce((c, w, i) => c + (w !== q[i] ? (i ? 1 : 2) : 0), 0); };
+  for (let i = 1; i <= sig.length; i++) { let d = 0; for (let k = Math.max(a, i - 6); k < Math.min(i + 6, sig.length); k++) d += i < sig.length && diff(sig[a], sig[k]) >= 2 ? 1 : 0; if (i === sig.length || d >= 7) { if (i - a > best[0]) best = [i - a, a]; a = i; } }
+  N.chapterM = best[0] * 50; if (N.chapterM > LIMITS.chapterM) bad('chapters', S[best[1]].m, `${(N.chapterM / 1000).toFixed(1)} km where nothing changes`);
+
+  // paving with nothing on it, and houses alone in the grass
+  const pave = (m) => (scene.paving || []).reduce((r, p) => (p.toM - p.fromM < 3000 && m >= p.fromM && m < p.toM ? Math.max(r, p.reachM || 0) : r), 0), rows = [...(scene.treeRows || []), ...(scene.frontRow?.zones || [])], inRow = (m) => rows.some((r) => m >= (r.fromM ?? 0) && m < (r.toM ?? 1e9) && (r.lateralM ?? 0) < 22);
+  const andenes = (m) => (scene.andenes?.zones || (scene.andenes ? [[scene.andenes.fromM ?? 0, scene.andenes.toM ?? 1e9]] : [])).some(([u, v]) => m >= u && m < v); let run = 0, void_ = [];
+  let street = 0, loose = 0, at0 = null;
+  for (const s of S) {
+    const A = about(s).map((t) => ({ t, f: (t.x - s.x) * s.fx + (t.z - s.z) * s.fz, l: (t.x - s.x) * s.fz - (t.z - s.z) * s.fx })).filter((q) => Math.abs(q.f) < 26), reach = pave(s.m);
+    for (const sd of [1, -1]) {
+      const near = A.filter((q) => q.l * sd > 0).map((q) => ({ ...q, e: Math.abs(q.l) - q.t.r })), front = near.filter((q) => q.t.house || q.t.h > 4).reduce((v, q) => Math.min(v, q.e), 99);
+      if (reach > 12 && front > 15 && !near.some((q) => q.e > 3.5 && q.e < 15) && !inRow(s.m)) void_.push(s.m);
+      if (near.some((q) => q.t.house && q.e < 24) && near.filter((q) => q.t.house && q.e < 60).length >= 1) { street++; if (front > 7 && reach < 5 && !andenes(s.m) && !near.some((q) => q.e > 2.8 && q.e < front - .5) && !inRow(s.m)) { loose++; at0 ??= s.m; } }
+    }
+  }
+  N.pavingM = void_.length * 25; if (N.pavingM > LIMITS.pavingM) bad('paving', void_[0], `about ${N.pavingM} m of wide paving with nothing on it (at ${[...new Set(void_)].slice(0, 6).join(', ')})`);
+  N.loose = street ? loose / street : 0; if (street > 12 && N.loose > LIMITS.looseShare) bad('loose', at0, `${Math.round(N.loose * 100)} % of the houses by the road stand alone in the grass: walls, hedges, yards`);
+  return { id, km: +(end / 1000).toFixed(1), faults: out, numbers: N };
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === (await import('node:path')).resolve(process.env.PWD || '.', process.argv[1]) || /ride_check\.mjs$/.test(process.argv[1] || '')) {
+  const a = process.argv.slice(2), k = a.indexOf('--json'), file = k >= 0 ? a.splice(k, 2)[1] : null, brief = a.includes('--brief'); const ids = a.filter((x) => !x.startsWith('--')), all = [];
+  for (const id of ids) {
+    const r = rideCheck(id); all.push(r); const f = (v) => (typeof v === 'number' ? +v.toFixed(2) : v);
+    console.log(`${id}: ${r.km} km, ${r.faults.length} fault(s) · ` + Object.entries(r.numbers).filter(([n]) => n !== 'sights').map(([n, v]) => `${n} ${f(v)}`).join(' · '));
+    if (!brief) { for (const s of r.numbers.sights) console.log(`   sight ${s.name}: ${s.best}° at ${s.m ?? '-'} m, ${Math.round(s.share * 100)} % of the ride, ${s.places} place(s)`); for (const q of r.faults) console.log(`   ${q.check.padEnd(8)} ${String(q.m).padStart(6)}  ${q.text}`); }
+  }
+  if (file) writeFileSync(file, JSON.stringify(all));
+}

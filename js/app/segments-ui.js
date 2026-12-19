@@ -478,7 +478,7 @@ function achCards(doc, defs, state) {
   }).join('');
   return { html, got, total: items.length };
 }
-/** [1.27.0] The maps' achievements begun and not yet earned (the home's goals): [{ name, description, icon, pct, progress, place }]. */
+/** [1.28.0] The maps' achievements begun and not yet earned (the home's goals): [{ name, description, icon, pct, progress, place }]. */
 export async function startedGoals(maps, docs, state) {
   const begun = new Set(state.filter((s) => !s.unlockedAt && s.progress).map((s) => s.achievementId)), out = [];
   if (!begun.size) return out;
