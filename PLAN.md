@@ -3908,3 +3908,6 @@ crowds in the towns only, the Death Road and Uyuni nearly empty with small finis
       shorts, two frames, helmet, glasses, socks, tyres, tape, gloves, the Inti emote (the tenth: key 0); segments and
       achievements for each route; "Altiplano" for all four; Peru's and Bolivia's flags; a region row on Routes and Tours.
 - [ ] Ride it on the owner's devices; then merge.
+
+## v1.28.2 — One light for the crowd (branch `crowd-light`, 18 Dec)
+Owner: riding up to a crowd, people "very jarringly light up"; a universal fix. A spectator now has one light whether drawn as a card or a 3D figure (`life/figures/person-light.js`): same normal, painted shade, shadow and plain shirt at the hand-off, a 2 m dissolve, then the full 3D light and the stripes ease in. Tokyo: from up to twice as bright at the switch to within 4 %. Check for new regions: `tools/polish/people_light.mjs`.

@@ -17,6 +17,7 @@ import * as THREE from '../../../../../vendor/three.js';
 import { CLIP, FIT, posedFigure, randomLook } from './people.js';
 import { randomSequence } from '../../core/random.js';
 import { anchor } from '../../core/shader-patch.js';
+import { PERSON_GLSL, LIFT } from './person-light.js';   // [crowd light, 18 Dec] the light a person has as a card and, at the hand-off, as a figure
 
 export const POSES = ['idle', 'look', 'photo', 'cheer', 'wave', 'clap', 'flag', 'sit'];
 export const POSE_OF = Object.fromEntries(Object.entries(CLIP).map(([name, i]) => [i, POSES.indexOf(name)]));
@@ -45,10 +46,11 @@ export function bakeCrowdAtlas(renderer) {
   const mat = new THREE.ShaderMaterial({
     uniforms: { uPass: pass }, side: THREE.DoubleSide, blending: THREE.NoBlending,
     vertexShader: 'attribute vec4 aCh0; attribute vec4 aCh1; varying vec4 v0; varying vec4 v1; varying vec3 vN; void main() { v0 = aCh0; v1 = aCh1; vN = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: `uniform float uPass; varying vec4 v0; varying vec4 v1; varying vec3 vN;
+    fragmentShader: `${PERSON_GLSL}
+      uniform float uPass; varying vec4 v0; varying vec4 v1; varying vec3 vN;
       void main() {
         vec3 n = normalize(vN) * (gl_FrontFacing ? 1. : -1.);
-        float shade = .26 + .56 * max(dot(n, normalize(vec3(.3, .85, .45))), 0.) + .06 * n.y;
+        float shade = bfPersonShade(n);
         gl_FragColor = uPass < .5 ? vec4(v0.rgb * shade, 1.) : vec4(v0.a * shade, v1.rgb * shade);
       }`,
   });
@@ -102,12 +104,14 @@ export const packColor = (c) => Math.round(c.r * 255) * 65536 + Math.round(c.g *
  * the camera about its vertical axis, the atlas cell picked by the view angle and the clip's step. Lit as the ground
  * is (normal up), no shadow cast. near.w: cards closer than this are dropped; farM: and farther than this.
  */
-export function impostorMaterial(atlas, { uTime, near, farM = 400, flags = null, flagCount = 1 }) {
+export function impostorMaterial(atlas, { uTime, near, farM = 400, flags = null, flagCount = 1, wear = false }) {
   const m = new THREE.MeshStandardMaterial({ roughness: .9, metalness: 0 });
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, { uTime, uCrowdNear: near, uCrowdFar: { value: farM }, tCrowd0: { value: atlas.tex0 }, tCrowd1: { value: atlas.tex1 }, ...(flags ? { tFlags: { value: flags } } : {}) });
     shader.vertexShader = shader.vertexShader
       .replace(anchor('#include <common>'), `#include <common>
+        ${PERSON_GLSL}
+        flat varying float vShare;
         uniform float uTime; uniform vec4 uCrowdNear; uniform float uCrowdFar;
         attribute vec4 iPos; attribute vec4 iLook; attribute vec4 iCol; attribute vec4 iExtra;
         varying vec2 vAUv; varying vec4 vACell; varying vec3 vShirt; varying vec3 vPants; varying vec3 vSkin; varying vec3 vHair; varying vec3 vFlag; varying vec2 vFit; varying float vPat;
@@ -117,8 +121,7 @@ export function impostorMaterial(atlas, { uTime, near, farM = 400, flags = null,
         // the ground, the cards drew pale and bright in a low sun while the near 3D figures were in their own shade, so a
         // crowd "lit up" in a wave as the rider rode into it (owner, 13 Dec)
         vec3 bfToC = cameraPosition - (modelMatrix * vec4(iPos.xyz, 1.)).xyz;
-        vec2 bfH = bfToC.xz / max(length(bfToC.xz), 1e-3);
-        vec3 objectNormal = normalize(vec3(bfH.x, .55, bfH.y));`)
+        vec3 objectNormal = bfPersonNormal(bfToC);`)
       .replace(anchor('#include <begin_vertex>'), `vec3 transformed;
         {
           vec3 o = iPos.xyz; float yaw = iPos.w;
@@ -136,16 +139,21 @@ export function impostorMaterial(atlas, { uTime, near, farM = 400, flags = null,
           vec3 right = vec3(d.y, 0., -d.x);
           transformed = o + right * (position.x * ${CELL_M[0].toFixed(2)} * iLook.y) + vec3(0., position.y * ${CELL_M[1].toFixed(2)} * iLook.x, 0.);
           float dist = length(toCam);
-          if (dist < uCrowdNear.w || dist > uCrowdFar) transformed = o;   // (collapsed: drawn as a 3D figure, or too far)
+          vShare = bfCardShare(dist, uCrowdNear.w);
+          if (vShare <= 0. || dist > uCrowdFar) transformed = o;   // (collapsed: drawn as a 3D figure, or too far)
           vShirt = bfUnpack(iCol.x); vPants = bfUnpack(iCol.y); vSkin = bfUnpack(iCol.z); vHair = bfUnpack(iCol.w); vFlag = bfUnpack(iExtra.x); vPat = iExtra.w;
           vFit = vec2(mod(iExtra.y, 2.), floor(iExtra.y / 2.));
+          ${wear ? 'vShirt = bfShirtFar(vShirt, fract(iLook.w * 3.17 + iLook.y * 11.3 + iLook.x * 5.1)); vPants = bfTrousersFar(vPants);' : ''}
         }`);
     shader.fragmentShader = shader.fragmentShader
       .replace(anchor('#include <common>'), `#include <common>
+        ${PERSON_GLSL}
+        flat varying float vShare;
         uniform sampler2D tCrowd0; uniform sampler2D tCrowd1;${flags ? ' uniform sampler2D tFlags;' : ''}
         varying vec2 vAUv; varying vec4 vACell; varying vec3 vShirt; varying vec3 vPants; varying vec3 vSkin; varying vec3 vHair; varying vec3 vFlag; varying vec2 vFit; varying float vPat;`)
       .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
         {
+          if (bfDoor(gl_FragCoord.xy) >= vShare) discard;   // (the dissolve into the 3D figure: the pixels it doesn't take)
           // [fix 3 Dec] never read a neighbouring cell. The cells touch (no gutter), so a plain texture2D near a card's
           // edge filtered in the next cell's texels — at its top, the bottom row of the cell above: that pose's shoes,
           // which weigh nothing and draw black. With mip levels (the cards a few tens of metres off) the reach grows,
@@ -174,8 +182,9 @@ export function impostorMaterial(atlas, { uTime, near, farM = 400, flags = null,
             else { float k = (1. - ft) * 11.; flagC = k < 3. ? vec3(0., .02, .25) : k < 4. ? vec3(.62, .01, .02) : k < 7. ? vec3(.9) : k < 8. ? vec3(.62, .01, .02) : vec3(.003, .195, .045); }
           }
           diffuseColor.rgb = a0.r * vShirt + a0.g * vPants + a0.b * vSkin + a1.r * vHair + a1.g * flagC + a1.b * shin + a1.a * fore;
+          diffuseColor.rgb *= ${LIFT};
         }`);
   };
-  m.customProgramCacheKey = () => `bf-crowd-impostor-5${flags ? `-flags${flagCount}` : ''}`;
+  m.customProgramCacheKey = () => `bf-crowd-impostor-6${wear ? '-wear' : ''}${flags ? `-flags${flagCount}` : ''}`;
   return m;
 }

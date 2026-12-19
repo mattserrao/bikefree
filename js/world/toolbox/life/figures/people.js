@@ -9,6 +9,7 @@
 //
 //   const crowd = new Crowd(parent, { uTime, name: 'Visitors', capacity: 60, dogs: 6, strollers: 4 });
 //   crowd.begin(camera.position); crowd.add(look, x, y, z, yaw, CLIP.walk, phase, walkRate(1.3, look)); crowd.end();
+import { easeToCard } from './person-light.js';   // [crowd light, 18 Dec]
 import * as THREE from '../../../../../vendor/three.js';
 import { FRAMES, BONES, CLIP_META, CLIP_DATA } from './clips.js';
 import { PERSON, BIKE, HOLD, FISH_HAND } from './rig.js';
@@ -484,14 +485,14 @@ const CLOTH_F = `
     else if (vFm.w > .5) c *= .62 + .75 * vn2(vec2(x * 95. + vFp.z * 60., y * 9.));
     diffuseColor.rgb = c; }`;
 
-function patch(shader, uniforms, depth, cloth = false) {
+function patch(shader, uniforms, depth, cloth = false, card = false) {
   Object.assign(shader.uniforms, uniforms);
   shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), `#include <common>\n${GLSL_COMMON}`);
   if (depth) {
     shader.vertexShader = shader.vertexShader.replace(anchor('#include <begin_vertex>'), `figSkin(position, vec3(0., 1., 0.));\nvec3 transformed = figHide > .5 ? vec3(0.) : figP;`);
   } else {
     shader.vertexShader = shader.vertexShader
-      .replace(anchor('#include <beginnormal_vertex>'), 'figSkin(position, normal);\nvec3 objectNormal = figN;')
+      .replace(anchor('#include <beginnormal_vertex>'), `figSkin(position, normal);\nvec3 objectNormal = figN;${card ? ' bfFigN = figN;' : ''}`)
       .replace(anchor('#include <begin_vertex>'), 'vec3 transformed = figHide > .5 ? vec3(0.) : figP;')
       .replace(anchor('#include <color_vertex>'), `#include <color_vertex>\n${GLSL_COLOR}`);
     if (cloth) {
@@ -501,22 +502,22 @@ function patch(shader, uniforms, depth, cloth = false) {
     // a soft rim of sky light on the edges turned from the camera: reads the shape (shoulders, head, limbs) against
     // the background at no geometry cost — a few instructions a fragment
     shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <emissivemap_fragment>'), `#include <emissivemap_fragment>
-      { float rim = 1. - max(dot(normalize(normal), normalize(vViewPosition)), 0.); totalEmissiveRadiance += diffuseColor.rgb * .35 * rim * rim; }`);
+      { float rim = 1. - max(dot(normalize(normal), normalize(vViewPosition)), 0.); totalEmissiveRadiance += diffuseColor.rgb * ${card ? '(1. - vPerson.x) * ' : ''}.35 * rim * rim; }`);
   }
 }
 
 /**
  * The figures' material (and its shadow-depth twin). For static crowds drawn in bands around the camera:
  * near { value: Vector4(x, y, z, nearRadius) } and mid { value: midRadius }, shared with the Crowd that draws the
- * near band; nearMode 1 shows only instances between the two radii, 2 only those past the middle one.
+ * near band; card { near, ease }: at the hand-off it takes its card's light (person-light.js); nearMode 1 shows only instances between the two radii, 2 only those past the middle one.
  */
-export function figureMaterial(uTime, { near = null, mid = null, nearMode = 0, cloth = false } = {}) {
+export function figureMaterial(uTime, { near = null, mid = null, nearMode = 0, cloth = false, card = null } = {}) {
   const uniforms = { uTime, uClips: { value: clipTexture() }, uNear: near || { value: new THREE.Vector4(0, 0, 0, 0) }, uMid: mid || { value: 1e9 } };
   // (gap 12: cloth that catches the light at its edges — a soft sheen — instead of flat matte plastic)
   const m = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .78, sheen: .55, sheenRoughness: .7, sheenColor: new THREE.Color(.85, .85, .85) });
   if (nearMode) m.defines = { FIG_NEAR: nearMode };
-  m.onBeforeCompile = (s) => patch(s, uniforms, false, cloth);
-  m.customProgramCacheKey = () => `bf-figures-3-${nearMode}${cloth ? '-cloth' : ''}`;
+  m.onBeforeCompile = (s) => { patch(s, uniforms, false, cloth, !!card); if (card) easeToCard(s, { ...card, cloth, ao: true }); };
+  m.customProgramCacheKey = () => `bf-figures-3-${nearMode}${cloth ? '-cloth' : ''}${card ? '-card' : ''}`;
   const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   if (nearMode) d.defines = { FIG_NEAR: nearMode };
   d.onBeforeCompile = (s) => patch(s, uniforms, true);
@@ -610,9 +611,9 @@ const DOG_LOOK = { h: 1, g: 1, bits: 0, hair: 0 };
  * clip push). opts: capacity, nearM (detail radius), nearCapacity, dogs, strollers, geometry ('person' | 'cyclist').
  */
 export class Crowd {
-  constructor(parent, { uTime, name = 'People', capacity = 64, nearM = 40, farM = Infinity, nearCapacity = null, dogs = 0, strollers = 0, kind = 'person', shadows = true, cloth = false } = {}) {
+  constructor(parent, { uTime, name = 'People', capacity = 64, nearM = 40, farM = Infinity, nearCapacity = null, dogs = 0, strollers = 0, kind = 'person', shadows = true, cloth = false, card = null } = {}) {
     this.name = name; this.nearM = nearM; this.farM = farM;
-    this.mat = figureMaterial(uTime, { cloth });
+    this.mat = figureMaterial(uTime, { cloth, card });
     const geo = kind === 'cyclist' ? cyclistGeometry : personGeometry;
     this.geos = [geo('hi'), geo('lo')];
     const nc = nearCapacity ?? capacity;
