@@ -1,0 +1,6 @@
+// Pictures of the people alone: node tools/people/look.mjs out "tops;faces;street&temp=2&wet=1;lod&level=2" [WxH]
+import { serve, findChrome } from '../lib/harness.mjs'; import { chromium } from 'playwright-core'; import { mkdirSync } from 'node:fs'; import { fileURLToPath } from 'node:url';
+const [, , out, sets = 'tops;lower;faces;hats;street', size = '1500x800'] = process.argv, [width, height] = size.split('x').map(Number); mkdirSync(out, { recursive: true });
+const { server } = await serve(fileURLToPath(new URL('../..', import.meta.url))), b = await chromium.launch({ executablePath: findChrome(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+for (const s of sets.split(';')) { const p = await b.newPage({ viewport: { width, height } }); p.on('pageerror', (e) => console.log('!', e.message)); p.on('console', (m) => { if (m.type() === 'error') console.log('!', m.text().slice(0, 900)); }); await p.goto(`http://127.0.0.1:${server.address().port}/tools/people/gallery.html?set=${s}`); await p.waitForFunction(() => document.title === 'ready', null, { timeout: 60000 }).catch(() => console.log('not ready', s)); await p.screenshot({ path: `${out}/${s.replace(/[&=]/g, '_')}.png` }); await p.close(); }
+await b.close(); server.close();

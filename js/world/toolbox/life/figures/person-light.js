@@ -40,7 +40,7 @@ export function easeToCard(shader, { near, ease, cloth = false, ao = false }) {
     .replace(anchor('#include <defaultnormal_vertex>'), `
       { mat4 bfM = modelMatrix * instanceMatrix; bfToCam = cameraPosition - bfM[3].xyz; float d = length(bfToCam);
         vPerson = vec2(mix(${CLOSE}, 1., smoothstep(uPersonEase.x, uPersonEase.y, d)), bfCardShare(d, uPersonNear.w)); vPersonN = bfFigN;
-        objectNormal = normalize(mix(normalize(objectNormal), normalize(transpose(mat3(bfM)) * bfPersonNormal(bfToCam)), vPerson.x));${ao ? ' vColor.rgb /= mix(1., max(aAO, .2), vPerson.x);' : ''} }   // (the atlas has no painted corners)
+        objectNormal = normalize(mix(normalize(objectNormal), normalize(transpose(mat3(bfM)) * bfPersonNormal(bfToCam)), vPerson.x));${typeof ao === 'string' ? ao : ao ? ' vColor.rgb /= mix(1., max(aAO, .2), vPerson.x);' : ''} }   // (the atlas has no painted corners)
       #include <defaultnormal_vertex>`)
     // (in the shadow of others as its card would be, not in its own: the spot looked up is the card's, moved out of the body)
     .replace(anchor('#include <worldpos_vertex>'), `#include <worldpos_vertex>
