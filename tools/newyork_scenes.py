@@ -165,7 +165,7 @@ def centralpark():
     i = NY.info; S['boards'] = [i(100, 'Park Circuit', '3 laps · 9.8 km'), i(470, 'Columbus Circle'), i(1330, 'The Mall'), i(2290, 'Cat Hill'), i(3560, 'Engineers’ Gate'), i(5560, 'Harlem Hill'), i(9180, 'Strawberry Fields')]
     # ---- the sights, each on its own ground
     P = S['place']; pin = lambda asset, label, bearing=0, **o: P.append(pinned(asset, *at[label], bearing, clearM=o.pop('clearM', 14), **o))
-    for a, l, c in (('pk_boathouse', 'Loeb Boathouse', 16), ('pk_delacorte', 'Delacorte Theater', 22), ('pk_wollman', 'Wollman Rink', 14), ('pk_imagine', 'Strawberry Fields — Imagine', 10), ('pk_bandshell', 'Naumburg Bandshell', 12), ('pk_dairy', 'The Dairy', 12), ('pk_dana', 'Charles A. Dana Discovery Center', 10),
+    for a, l, c in (('pk_delacorte', 'Delacorte Theater', 22), ('pk_wollman', 'Wollman Rink', 14), ('pk_imagine', 'Strawberry Fields — Imagine', 10), ('pk_bandshell', 'Naumburg Bandshell', 12), ('pk_dairy', 'The Dairy', 12), ('pk_dana', 'Charles A. Dana Discovery Center', 10),
                     ('pk_blockhouse', 'Blockhouse No. 1', 12), ('pk_conservatory', 'Conservatory Garden', 60), ('pk_columbus', 'Columbus Monument', 10), ('pk_pulitzer', 'Pulitzer Fountain', 14), ('pk_cherryhill', 'Cherry Hill Fountain', 12), ('pk_statue_alice', 'Alice in Wonderland', 8), ('pk_statue_andersen', 'Hans Christian Andersen', 8), ('pk_gate', 'Vanderbilt Gate', 8), ('nyc_met', 'The Metropolitan Museum of Art', 60), ('nyc_gugg', 'Solomon R. Guggenheim Museum', 24), ('nyc_needle', "Cleopatra's Needle", 22)):
         pin(a, l, clearM=c)
     for a, l, c in (('pk_bethesda', 'Bethesda Terrace & Fountain', 40), ('pk_bowbridge', 'Bow Bridge', 12), ('pk_gapstow', 'Gapstow Bridge', 12)): pin(a, l, clearM=c, yAbs=6.6 if 'gapstow' in a else 0)
@@ -173,6 +173,7 @@ def centralpark():
     def facing_road(asset, label, m, turn=0, **o):      # (a model's front, −z, turned to the drive at metre m)
         la, lo = at[label]; a, b, _ = line('centralpark')[m // 10]; pin(asset, label, math.degrees(math.atan2((b - lo) * math.cos(math.radians(la)), a - la)) + 180 + turn, **o)      # (the NYC kits face +z)
     facing_road('nyc_tavern', 'Tavern on the Green', 110, clearM=30); facing_road('nyc_maine', 'USS Maine Monument', 560, clearM=12); facing_road('nyc_sherman', 'Sherman Monument', 1010, clearM=8, scale=1.4); facing_road('nyc_engineers', "Engineers' Gate", 3610, clearM=6); facing_road('nyc_lebow', 'Fred Lebow', 3600, clearM=3)
+    facing_road('cp_boathouse', 'Loeb Boathouse', 2200, clearM=20)
     facing_road('cp_cottage', 'Swedish Cottage', 8700, clearM=13)
     facing_road('cp_carousel', 'Friedsam Memorial Carousel', 1200, clearM=19)
     # the finish: grandstands and flags on the meadow side, the race's tents by the Tavern

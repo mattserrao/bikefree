@@ -112,7 +112,38 @@ def cottage():
     return o
 
 
+def boathouse():
+    """The Loeb Boathouse (1954): a long low house of brick with white pilasters and round-headed windows, a hipped copper-green roof, a middle pavilion with a pediment and a lantern, the terrace under its white posts."""
+    o, BR, WH, CU = [], '#a5614a', '#efe9dc', '#6f8f7c'; L, W, H = 46, 12, 4.4; Q = lambda p, c, n='q': (o.append(K.from_pydata(p, [tuple(range(len(p)))], c, n)), o.append(K.from_pydata(p, [tuple(range(len(p)))[::-1]], c, n)))
+    def block(x0, x1, y0, y1, h, rise, over=.8):
+        o.append(K.box(((x0 + x1) / 2, (y0 + y1) / 2, h / 2), (x1 - x0, y1 - y0, h), BR)); o.append(K.box(((x0 + x1) / 2, (y0 + y1) / 2, .3), (x1 - x0 + .2, y1 - y0 + .2, .6), '#8b857a')); o.append(K.box(((x0 + x1) / 2, (y0 + y1) / 2, h - .15), (x1 - x0 + .5, y1 - y0 + .5, .5), WH))
+        a, b, c, d, w = x0 - over, x1 + over, y0 - over, y1 + over, (y1 - y0) / 2 + over; m = (c + d) / 2; z0, z1 = h + .1, h + rise; r0, r1 = a + w, b - w
+        Q([(a, c, z0), (b, c, z0), (r1, m, z1), (r0, m, z1)], CU); Q([(b, d, z0), (a, d, z0), (r0, m, z1), (r1, m, z1)], CU); Q([(a, d, z0), (a, c, z0), (r0, m, z1)], K.shade(CU, .9) if hasattr(K, 'shade') else CU); Q([(b, c, z0), (b, d, z0), (r1, m, z1)], CU); o.append(K.beam((r0, m, z1), (r1, m, z1), .2, .14, '#587565'))
+        n = int((b - a) / 1.1)
+        for i in range(1, n):      # the standing seams
+            x = a + (b - a) * i / n; t = min(1, (x - a) / w, (b - x) / w); o.append(K.beam((x, c, z0 + .03), (x, c + (m - c) * t, z0 + (z1 - z0) * t + .03), .05, .07, '#5f7f6d'))
+    block(-L / 2, L / 2, -W / 2, W / 2, H, 2.9); block(-7, 7, -W / 2 - 2.2, W / 2 + 1, H + 1.2, 3.1)
+    def arch(x, y, w, h, s, z=.9):
+        T = lambda u, v, d: (x + u, y + s * d, z + v); r = w / 2; pts = [(-r, 0), (r, 0)] + [(r * math.cos(t / 8 * math.pi), h - r + r * math.sin(t / 8 * math.pi)) for t in range(9)]; big = [(-r - .18, -.1), (r + .18, -.1)] + [((r + .18) * math.cos(t / 8 * math.pi), h - r + (r + .18) * math.sin(t / 8 * math.pi)) for t in range(9)]
+        Q([T(u, v, .05) for u, v in big], WH); Q([T(u, v, .08) for u, v in pts], '#3a4a50')
+        for u in (-r / 3, r / 3): o.append(K.box(T(u, (h - .2) / 2, .11), (.06, .04, h - .25), WH))
+        for v in (h * .3, h * .6): o.append(K.box(T(0, v, .11), (w, .04, .06), WH))
+    for s in (-1, 1):
+        for k in range(6):
+            for e in (-1, 1): x = e * (9.2 + k * 2.5); arch(x, s * W / 2, 1.5, 2.7, s); o.append(K.box((x + e * 1.25, s * (W / 2 + .08), H / 2 + .2), (.35, .2, H - .5), WH))
+    y = -W / 2 - 2.2
+    for x in (-4.6, 4.6): arch(x, y, 1.7, 3.2, -1)
+    o.append(K.box((0, y - .08, 1.9), (2.6, .2, 3.4), WH)); o.append(K.box((0, y - .2, 1.7), (1.9, .1, 2.9), '#2f4a40')); Q([(-3.4, y - .5, H + .6), (3.4, y - .5, H + .6), (0, y - .5, H + 2.5)], WH); o.append(K.box((0, y - .25, H + .45), (7.2, .9, .4), WH))
+    for x in (-3, -1.6, 1.6, 3): o.append(K.cylinder((x, y - .5, .3), .17, H, WH, 10))
+    o.append(K.box((0, -.6, H + 4.6), (2, 2, 1.5), WH)); o.append(K.box((0, -.6, H + 4.7), (2.06, 1.2, .9), '#3a4a50')); o.append(K.box((0, -.6, H + 4.7), (1.2, 2.06, .9), '#3a4a50')); o.append(K.cylinder((0, -.6, H + 5.35), 1.55, 1.3, CU, 8, r_top=.05))
+    o.append(K.box((0, W / 2 + 4.6, .25), (L, 7, .5), '#a39a8a'))      # the terrace on the water
+    for k in range(13): x = -L / 2 + 1 + k * (L - 2) / 12; o.append(K.cylinder((x, W / 2 + 7.6, .5), .12, 3.2, WH, 8))
+    Q([(-L / 2, W / 2 + .3, 4.1), (L / 2, W / 2 + .3, 4.1), (L / 2, W / 2 + 8, 3.7), (-L / 2, W / 2 + 8, 3.7)], '#e9e4d6')
+    for ob in o: K.dirt(ob, .12)
+    return o
+
+
 if __name__ == '__main__':
     A = {}
-    for n, f in (('cp_carousel', carousel), ('cp_tent', tent), ('cp_flags', flags), ('cp_stand', stand), ('cp_cottage', cottage)): A[n] = f
+    for n, f in (('cp_carousel', carousel), ('cp_tent', tent), ('cp_flags', flags), ('cp_stand', stand), ('cp_cottage', cottage), ('cp_boathouse', boathouse)): A[n] = f
     import inspect; print(inspect.signature(K.export)); K.reset(1); K.export('models/nyc/finish.json', {n: f() for n, f in A.items()}, lods=(1.0, .5, .2), scale=100, note='Central Park: the carousel and the finish (tools/blender/nyc/centralpark.py)')

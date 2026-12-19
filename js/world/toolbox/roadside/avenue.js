@@ -157,6 +157,6 @@ export class Avenue {
   /** [central park] the height of the kerb's grass bank at (x, z) ("bank"), the kerb's inside it; null past it. `lat`: how far from the kerb. */
   bankAt(x, z, w = 4.6) { const r = this.road(x, z); if (!r || r.d > 45) return null; const p = this.profile(r.s), h = r.lat < 0 ? p.left + p.walkL : p.right + p.walkR, l = Math.abs(r.lat) - h; if (l > w) return null; const top = r.y + .1 + KERB + .03; if (l <= 0) return top; const u = l / w, e = u * u * (3 - 2 * u); return top * (1 - e) + (Math.max(r.y - 1.6, Math.min(r.y + 1.6, this.heightAt(x, z))) + .05) * e; }
   /** Is (x, z) on the avenue? → its height, or null (for what stands on the ground there) */
-  groundAt(x, z) { const r = this.road(x, z); return r && r.d < 45 ? this.topAt(r.s, r.lat) : null; }
+  groundAt(x, z) { const r = this.road(x, z), p = r && this.profile(r.s); if (p && (r.lat < 0 ? p.beyondL : p.beyondR) === 'bank' && Math.abs(r.lat) > (r.lat < 0 ? p.left + p.walkL : p.right + p.walkR)) return this.bankAt(x, z); return r && r.d < 45 ? this.topAt(r.s, r.lat) : null; }
   dispose() { this.group.traverse((o) => o.isMesh && o.geometry.dispose()); this.group.parent?.remove(this.group); this.surface.dispose(); this.paint.dispose(); }
 }
