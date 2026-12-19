@@ -29,12 +29,14 @@ export const REGIONS = {
   taiwan:      { tint: [1.12, 1.02, .88], lines: { open: [4, 6], town: [4, 6], warn: [4, 6], solid: 2, col: Y, barred: Y, edge: { dash: null, col: W }, w: [.1, .12] } },
   isleofman:   { tint: [1.08, 1.0, .90], lines: { open: [3, 6], town: [2, 4], warn: [4, 2], solid: 2, col: W, barred: W, edge: null, w: [.1, .1] } },
   colombia:    { tint: [1.14, 1.02, .88], lines: { open: [4.5, 7.5], town: [3, 5], warn: [4.5, 7.5], solid: 2, col: Y, barred: Y, edge: { dash: null, col: W }, w: [.12, .12] } },
+  chile:       { tint: [1.20, 1.05, .88], lines: { open: [3, 9], town: [3, 5], warn: [5, 3], solid: 2, col: W, barred: Y, edge: { dash: null, col: W }, w: [.12, .12] } },   // (general knowledge, not read in the rules)
+  argentina:   { tint: [1.18, 1.05, .90], lines: { open: [4.5, 7.5], town: [3, 5], warn: [4.5, 1.5], solid: 2, col: W, barred: Y, edge: { dash: null, col: W }, w: [.1, .12] } },   // (the same)
   peru:        { tint: [1.24, 1.05, .84], lines: { open: [3, 5], town: [3, 5], warn: [3, 5], solid: 2, col: Y, barred: Y, edge: { dash: null, col: W }, w: [.1, .1] } },
   bolivia:     { tint: [1.28, 1.05, .82], lines: { open: [4.5, 7.5], town: [3, 5], warn: [4.5, 7.5], solid: 2, col: Y, barred: Y, edge: { dash: null, col: W }, w: [.1, .1] } },
 };
 const BY_NAME = [[/france$|french alps$/i, 'france'], [/italy$/i, 'italy'], [/spain$/i, 'spain'], [/greece$/i, 'greece'], [/switzerland$/i, 'switzerland'], [/austria$/i, 'austria'], [/norway$/i, 'norway'],
   [/japan$/i, 'japan'], [/new zealand$/i, 'newzealand'], [/australia$/i, 'australia'], [/south africa$/i, 'southafrica'], [/morocco$/i, 'morocco'], [/^(california-coast|glacier-alpine|sierra-nevada)$/, 'usa'],
-  [/united states$/i, 'usa'], [/taiwan$/i, 'taiwan'], [/isle of man$/i, 'isleofman'], [/colombia$/i, 'colombia'], [/peru$/i, 'peru'], [/bolivia$/i, 'bolivia']];
+  [/united states$/i, 'usa'], [/taiwan$/i, 'taiwan'], [/isle of man$/i, 'isleofman'], [/colombia$/i, 'colombia'], [/chile$/i, 'chile'], [/argentina$/i, 'argentina'], [/peru$/i, 'peru'], [/bolivia$/i, 'bolivia']];
 /** A route scene's country (a key of REGIONS), or null: the free-ride maps and Osnabrück keep their own roads. */
 export function countryKey(scene) {
   if (!scene || scene.road?.markings === 'de') return null;

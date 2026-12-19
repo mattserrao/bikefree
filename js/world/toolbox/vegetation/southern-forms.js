@@ -11,11 +11,11 @@ import { randomSequence } from '../core/random.js';
 import { Builder, M, cyl, cone, blob } from '../core/model-builder.js';
 
 const LEAF = 0, BARK = 1, UP = new THREE.Vector3(0, 1, 0), V = (x, y, z) => new THREE.Vector3(x, y, z);
-function limb(b, p, q, r0, r1, seg, color) {
+export function limb(b, p, q, r0, r1, seg, color) {
   const d = q.clone().sub(p); b.add(cyl(r1, r0, d.length(), seg), new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromUnitVectors(UP, d.clone().normalize()), V(1, 1, 1)), color);
 }
 /** Loose, separate puffs of hanging leaf round each limb's end: a gum's see-through crown. */
-function puffs(b, heads, s, lod, G, rand, flat = .6) {
+export function puffs(b, heads, s, lod, G, rand, flat = .6) {
   for (const [k, e] of heads.entries()) {
     const m = lod === 2 ? 1 : lod ? 3 : 9;
     for (let j = 0; j < m; j++) { const a = j * 2.399 + k, d = m === 1 ? 0 : s * .85 * Math.sqrt((j + .5) / m), q = m === 1 ? s * 1.3 : lod ? s * .68 : s * (.34 + rand() * .17); b.add(blob(0), M(e.x + Math.cos(a) * d, e.y + (rand() - .4) * s * .8, e.z + Math.sin(a) * d, q, q * flat, q, rand() * 6), G[(k + j) % G.length], .16, rand); }
