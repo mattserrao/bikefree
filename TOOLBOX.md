@@ -11,11 +11,38 @@ feature goes into the toolbox behind a scene field, so the next route can use it
   with its reason
 - **Scene fields:** `js/world/toolbox/scene-schema.js`, checked by `npm run lint:scenes`
 - **Models:** `tools/toolbox-gallery.html`, rendered headlessly by `npm run gallery`
-- **New route:** `npm run new-route -- <id> --preset <biome>`, starting from `routes/presets/`
+- **New region or country route:** `python3 tools/new_region.py`, on `tools/region_kit.py` ("A new region" below)
+- **Look something up:** [ASSETS.md](ASSETS.md), generated: every model, texture, toolbox module, scene field, model helper and route tool. `npm test` fails when it is stale
+- **A route of another kind:** `npm run new-route -- <id> --preset <biome>`, starting from `routes/presets/`
 - **Refactor safety:** `npm run guard`, which checks that every route still builds identically
-- **Step by step:** the new-route guide (the Project doc `claude/new_route.md`), then `ROUTES.md` for the full field reference
+- **Step by step:** "A new region" below (the Project doc `claude/new_route.md` says the same in short), then `ROUTES.md` for single topics
 
 ---
+
+## A new region (country routes, 18 Dec 2026)
+
+Most routes are country routes: four to a country, each scene written by a script `tools/<row>_scenes.py`, never by hand. Since Patagonia a row starts
+from `tools/region_kit.py`, which holds what the polished routes taught. One pass, checked by numbers; photographs once, at the end.
+
+| Step | Command | Done when |
+| --- | --- | --- |
+| 1. Roads | `tools/trace_osm.py` (the road from OpenStreetMap) → `routes/catalog.json` → `python3 tools/build_park_routes.py <id>` | `qc_course --strict`: no kink, no jump. Fix the road first: everything is placed by its metre |
+| 2. Script | `python3 tools/new_region.py start <row> "<name>" id,id,id,id` | four empty scenes |
+| 3. Facts | `fetch_osm_corridor.py`, `fetch_open_landdata.py`, then `polish/facts.py <id>` | you know what stands at which metre, and which way each mountain lies |
+| 4. Sights | name them in `scene(sights=[sight(…)])` before building anything | `ride_check` says how large and how long each stands in view. Too small: larger than life, on purpose, and say so |
+| 5. Plants | a pack in `packs/`, `meta.js`, `index.js`; grown trees mapped in `Region(trees=…)` | the palette and the ground are the season's colour |
+| 6. Models | a Blender kit composed from the other kits' helpers (ASSETS.md, "Model helpers"); `polish/models.py kit.json out.jpg name…` draws them in seconds | a route loads only its own file, about 2 MB |
+| 7. Scenes | `plant`, `race`, `town`, `things`, `string`, `stand`, `fill` (no empty stretch, no two alike) | – |
+| 8. Build | `python3 tools/new_region.py build <ids>`: settles the models, bakes ground, lakes and far land, then runs the automatic checks | no fails; each line left is judged |
+| 9. App | `python3 tools/new_region.py check <ids>` | nothing missing: flag, country, globe, tour, pictures, segments, kit |
+| 10. Photos | `polish/score.py` (picks the spots), `bash tools/polish/photos.sh <folder> <ids> both` | looked at once, faults listed, each fixed in the toolbox or on the route |
+
+**What the numbers find**, without a photo: a model in the road, in the air, buried or in another (`settle.py` mends most, `place_check.py` lists the rest);
+a great sight too small, hidden or in haze; stretches with nothing near the road or nothing new; haze and coloured light; bare paving; lone houses in a town;
+a road under water (the terrain bake says so); draws and triangles. Lakes that radar heights don't show come from the map (`terrainBuild.mapLakes`).
+
+**What they can't find**, so look at the photos for these first: the shape of a mountain against its neighbours; ground of the wrong green; tree colour;
+a flag that is another country's; a car among the crowd. `polish/photo_stats.py` rates pictures by detail and colour, not beauty: don't rank routes by it.
 
 ## The standard for new routes
 

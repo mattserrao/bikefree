@@ -110,6 +110,23 @@ for (const f of Object.keys(byFolder).sort()) {
 md += `## Registries\n\n`;
 for (const [k, v] of Object.entries(registries)) md += `- **${k}:** ${v.map((x) => `\`${x}\``).join(', ')}\n`;
 
+// ---- [region toolbox, 18 Dec 2026] scene fields, model helpers and route tools: what a region's builder looks up
+const { SCENE_FIELDS } = await import('../js/world/toolbox/scene-schema.js'), esc = (t) => String(t || '').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim(), cut = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t);
+const sceneText = readdirSync(join(ROOT, 'routes/scenes')).filter((f) => f.endsWith('.json')).map((f) => read(`routes/scenes/${f}`));
+md += `\n## Scene fields\n\nEvery field a route's scene may have (\`js/world/toolbox/scene-schema.js\` has the whole text).\n\n| field | keys | what it does | scenes |\n|---|---|---|---|\n`;
+for (const [k, f] of Object.entries(SCENE_FIELDS)) md += `| \`${k}\` | ${(f.keys || []).join(', ')} | ${esc(cut(String(f.doc || ''), 260))} | ${sceneText.filter((t) => new RegExp(`^\\s{0,4}"${k}":`, 'm').test(t)).length} |\n`;
+md += `\n## Model helpers (Blender kits)\n\nFunctions another kit can import instead of drawing the thing again (\`tools/blender/austral/austral.py\` shows how): \`f(lod)\` returns a mesh; a function with more arguments draws into one.\n\n| kit script | functions |\n|---|---|\n`;
+for (const d of readdirSync(join(ROOT, 'tools/blender'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort()) for (const f of readdirSync(join(ROOT, 'tools/blender', d)).filter((x) => x.endsWith('.py')).sort()) {
+  const fn = [...read(`tools/blender/${d}/${f}`).matchAll(/^def (\w+)\(([^)]*)\)/gm)].filter((m) => m[1] !== 'main');
+  if (fn.length) md += `| ${d}/${f} | ${fn.map((m) => `\`${m[1]}(${cut(m[2], 60)})\``).join(' ')} |\n`;
+}
+md += `\n## Route tools\n\n| tool | what it does |\n|---|---|\n`;
+const TOOLS = ['new_region.py', 'region_kit.py', 'trace_osm.py', 'settle.py', 'fetch_osm_corridor.py', 'fetch_open_landdata.py', 'build_park_routes.py', 'build_places.py', 'build_terrain_grid.py', 'far_terrain_route.py', 'qc_course.mjs', 'qc_surfaces.py', 'check_scene_scripts.py', ...readdirSync(join(ROOT, 'tools/polish')).filter((x) => /\.(py|mjs|sh)$/.test(x)).sort().map((x) => `polish/${x}`)];
+for (const f of TOOLS) {
+  const t = read(`tools/${f}`).split('\n').filter((l) => l.trim() && !/^(#!|import|from|set )/.test(l)).slice(0, 3).map((l) => l.replace(/^\s*(\/\/|#|\/\*+|\*|""")\s?/, '')).join(' ').split('"""')[0];
+  md += `| \`tools/${f}\` | ${esc(cut(t, 300))} |\n`;
+}
+
 if (check) {
   const stale = [['tools/asset-catalog.json', json], ['ASSETS.md', md]].filter(([p, t]) => !existsSync(join(ROOT, p)) || read(p) !== t).map(([p]) => p);
   if (stale.length) { console.error(`stale: ${stale.join(', ')} (node tools/asset_catalog.mjs)`); process.exit(1); }

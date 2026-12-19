@@ -2,6 +2,8 @@
 
 > **Start with [TOOLBOX.md](TOOLBOX.md):** the shared kits, packs and presets every route is built from, the scene linter, the refactor guard and `npm run new-route`.
 
+> **A new country or region:** TOOLBOX.md, "A new region". This file explains single topics; a scene field not found here is in [ASSETS.md](ASSETS.md), "Scene fields".
+
 Routes are defined in `routes/catalog.json`. Add a GPX and one catalog entry;
 the preparation command validates them and generates the app catalog and offline
 file list. It does not download maps or modify existing GPX tracks.
