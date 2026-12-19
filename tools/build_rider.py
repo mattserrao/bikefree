@@ -950,7 +950,12 @@ for side, s in SIDES.items():
     # ([1.5.1] fuller: a cyclist's thighs and calves)
     E = [('ball', tuple(hip + V(0, -0.01, 0)), 0.079),
          ('cap', (tuple(hip), tuple(hip.lerp(knee, 0.6))), 0.075),
-         ('cap', (tuple(hip.lerp(knee, 0.22) + kneefront * 0.014), tuple(hip.lerp(knee, 0.74) + kneefront * 0.014)), 0.054),   # quads
+         # [1.26.1] (owner: "increase the size of the quads") the long muscle down the front deeper, fullest a third of the way
+         # down; the outer one beside it, and a small teardrop inside, low: each ends well above the knee, so it still tapers in
+         ('cap', (tuple(hip.lerp(knee, 0.16) + kneefront * 0.026), tuple(hip.lerp(knee, 0.56) + kneefront * 0.026)), 0.070),
+         ('cap', (tuple(hip.lerp(knee, 0.56) + kneefront * 0.022), tuple(hip.lerp(knee, 0.84) + kneefront * 0.013)), 0.051),   # (easing into the knee)
+         ('cap', (tuple(hip.lerp(knee, 0.24) + kneefront * 0.016 + V(s * 0.022, 0, 0)), tuple(hip.lerp(knee, 0.66) + kneefront * 0.012 + V(s * 0.016, 0, 0))), 0.058),
+         ('ball', tuple(hip.lerp(knee, 0.76) + kneefront * 0.016 - V(s * 0.013, 0, 0)), 0.038),
          ('cap', (tuple(hip.lerp(knee, 0.55)), tuple(hip.lerp(knee, 0.95))), 0.054),
          ('ball', tuple(knee), 0.045), ('ball', tuple(knee + kneefront * 0.022), 0.021),    # knee, kneecap
          ('cap', (tuple(knee), tuple(knee.lerp(ank, 0.4))), 0.042),
