@@ -83,7 +83,7 @@
   },
   {
    "id": "cocora-stage",
-   "name": "¡Meta!",
+   "name": "Clásica de las Palmas finisher",
    "description": "Ride the Clásica de las Palmas to the line at the hamlet",
    "icon": "distance",
    "criteria": {
@@ -95,7 +95,7 @@
   },
   {
    "id": "cocora-first-kom",
-   "name": "First climber’s prize",
+   "name": "First climber’s prize in Valle de Cocora",
    "description": "Complete any timed climb in Valle de Cocora",
    "icon": "kom",
    "criteria": {
@@ -118,7 +118,7 @@
   },
   {
    "id": "cocora-ride-11",
-   "name": "Big day out",
+   "name": "Big day out in Valle de Cocora",
    "description": "Ride 11 km in Valle de Cocora in one ride",
    "icon": "distance",
    "criteria": {
@@ -129,7 +129,7 @@
   },
   {
    "id": "cocora-total-50",
-   "name": "50 km",
+   "name": "50 km in Valle de Cocora",
    "description": "Ride 50 km in Valle de Cocora",
    "icon": "distance",
    "criteria": {
@@ -140,7 +140,7 @@
   },
   {
    "id": "cocora-total-250",
-   "name": "250 km",
+   "name": "250 km in Valle de Cocora",
    "description": "Ride 250 km in Valle de Cocora",
    "icon": "distance",
    "criteria": {

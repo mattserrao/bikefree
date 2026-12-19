@@ -16,7 +16,7 @@ test('home: one profile prompt (the card), no banner; Fitness a line', async () 
   assert.equal(getComputedStyleOf($('welcome')), true, 'the welcome banner hidden');
   assert.match(doc.querySelector('.hp-fit').textContent, /coming soon/);
   assert.equal($('hubFit'), null);
-  assert.ok($('hubAch').closest('.hub-row2') && $('hubKit').closest('.hub-row2'), 'achievements and kit beside the next unlock');
+  assert.ok($('hubAch').closest('.hub-row2') && $('hubKit').closest('.hub-row2'), 'achievements and kit in one block');
 });
 function getComputedStyleOf(el) { return !!el && (el.hidden || /welcome/.test(el.className)); }
 

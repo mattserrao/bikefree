@@ -100,7 +100,7 @@
   },
   {
    "id": "kyoto-stage",
-   "name": "Finish!",
+   "name": "Koto Classic finisher",
    "description": "Ride the Koto Classic to the line at Arashiyama",
    "icon": "distance",
    "criteria": {
@@ -112,7 +112,7 @@
   },
   {
    "id": "kyoto-first-kom",
-   "name": "First summit prize",
+   "name": "First summit prize in Kyoto",
    "description": "Complete any timed climb in Kyoto",
    "icon": "kom",
    "criteria": {
@@ -135,7 +135,7 @@
   },
   {
    "id": "kyoto-ride-22",
-   "name": "Big day out",
+   "name": "Big day out in Kyoto",
    "description": "Ride 22 km in Kyoto in one ride",
    "icon": "distance",
    "criteria": {
@@ -146,7 +146,7 @@
   },
   {
    "id": "kyoto-total-100",
-   "name": "100 km",
+   "name": "100 km in Kyoto",
    "description": "Ride 100 km in Kyoto",
    "icon": "distance",
    "criteria": {
@@ -157,7 +157,7 @@
   },
   {
    "id": "kyoto-total-500",
-   "name": "Regular",
+   "name": "Kyoto regular",
    "description": "Ride 500 km in Kyoto",
    "icon": "distance",
    "criteria": {

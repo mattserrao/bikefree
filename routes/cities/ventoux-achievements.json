@@ -62,7 +62,7 @@
   },
   {
    "id": "ventoux-stage",
-   "name": "Arrivée !",
+   "name": "Classique du Géant finisher",
    "description": "Ride the Classique du Géant to the line at the summit",
    "icon": "distance",
    "criteria": {
@@ -96,7 +96,7 @@
   },
   {
    "id": "ventoux-ride-21",
-   "name": "Big day out",
+   "name": "Big day out on Mont Ventoux",
    "description": "Ride 21 km in Mont Ventoux in one ride",
    "icon": "distance",
    "criteria": {
@@ -107,7 +107,7 @@
   },
   {
    "id": "ventoux-total-100",
-   "name": "100 km",
+   "name": "100 km on Mont Ventoux",
    "description": "Ride 100 km in Mont Ventoux",
    "icon": "distance",
    "criteria": {
@@ -118,7 +118,7 @@
   },
   {
    "id": "ventoux-total-500",
-   "name": "Regular",
+   "name": "Mont Ventoux regular",
    "description": "Ride 500 km in Mont Ventoux",
    "icon": "distance",
    "criteria": {

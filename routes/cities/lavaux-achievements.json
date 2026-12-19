@@ -65,7 +65,7 @@
   },
   {
    "id": "lavaux-stage",
-   "name": "Finish!",
+   "name": "Grand Prix du Lac finisher",
    "description": "Ride the Grand Prix du Lac to the line at Ouchy",
    "icon": "distance",
    "criteria": {
@@ -88,7 +88,7 @@
   },
   {
    "id": "lavaux-ride-28",
-   "name": "Big day out",
+   "name": "Big day out in Lavaux",
    "description": "Ride 28 km in Lavaux in one ride",
    "icon": "distance",
    "criteria": {
@@ -99,7 +99,7 @@
   },
   {
    "id": "lavaux-total-100",
-   "name": "100 km",
+   "name": "100 km in Lavaux",
    "description": "Ride 100 km in Lavaux",
    "icon": "distance",
    "criteria": {
@@ -110,7 +110,7 @@
   },
   {
    "id": "lavaux-total-500",
-   "name": "Regular",
+   "name": "Lavaux regular",
    "description": "Ride 500 km in Lavaux",
    "icon": "distance",
    "criteria": {

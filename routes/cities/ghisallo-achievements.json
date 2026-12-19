@@ -62,7 +62,7 @@
   },
   {
    "id": "ghisallo-stage",
-   "name": "Arrivo!",
+   "name": "Classica delle Foglie finisher",
    "description": "Ride the Classica delle Foglie to the line by the chapel",
    "icon": "distance",
    "criteria": {
@@ -74,7 +74,7 @@
   },
   {
    "id": "ghisallo-first-kom",
-   "name": "Primo gran premio della montagna",
+   "name": "Primo gran premio della montagna: Ghisallo",
    "description": "Complete any timed climb in Ghisallo",
    "icon": "kom",
    "criteria": {
@@ -96,7 +96,7 @@
   },
   {
    "id": "ghisallo-sprint",
-   "name": "Velocista",
+   "name": "Velocista: Ghisallo",
    "description": "Complete the Lungolago sprint",
    "icon": "sprint",
    "criteria": {
@@ -108,7 +108,7 @@
   },
   {
    "id": "ghisallo-ride-13",
-   "name": "Big day out",
+   "name": "Big day out on Ghisallo",
    "description": "Ride 13 km in Ghisallo in one ride",
    "icon": "distance",
    "criteria": {
@@ -119,7 +119,7 @@
   },
   {
    "id": "ghisallo-total-100",
-   "name": "100 km",
+   "name": "100 km on Ghisallo",
    "description": "Ride 100 km in Ghisallo",
    "icon": "distance",
    "criteria": {
@@ -130,7 +130,7 @@
   },
   {
    "id": "ghisallo-total-500",
-   "name": "Regular",
+   "name": "Ghisallo regular",
    "description": "Ride 500 km in Ghisallo",
    "icon": "distance",
    "criteria": {

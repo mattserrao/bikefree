@@ -112,7 +112,7 @@
   },
   {
    "id": "ushuaia-stage",
-   "name": "Finish!",
+   "name": "Clásica del Fin del Mundo finisher",
    "description": "Ride the Clásica del Fin del Mundo to the line where the road ends",
    "icon": "distance",
    "criteria": {
@@ -124,7 +124,7 @@
   },
   {
    "id": "ushuaia-first-kom",
-   "name": "First climber’s prize",
+   "name": "First climber’s prize in Ushuaia",
    "description": "Complete any timed climb in Ushuaia",
    "icon": "kom",
    "criteria": {
@@ -157,7 +157,7 @@
   },
   {
    "id": "ushuaia-ride-22",
-   "name": "Big day out",
+   "name": "Big day out in Ushuaia",
    "description": "Ride 22 km in Ushuaia in one ride",
    "icon": "distance",
    "criteria": {
@@ -168,7 +168,7 @@
   },
   {
    "id": "ushuaia-total-100",
-   "name": "100 km",
+   "name": "100 km in Ushuaia",
    "description": "Ride 100 km in Ushuaia",
    "icon": "distance",
    "criteria": {
@@ -179,7 +179,7 @@
   },
   {
    "id": "ushuaia-total-500",
-   "name": "Regular",
+   "name": "Ushuaia regular",
    "description": "Ride 500 km in Ushuaia",
    "icon": "distance",
    "criteria": {

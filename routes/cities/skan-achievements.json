@@ -235,7 +235,7 @@
   },
   {
    "id": "skan-first-kom",
-   "name": "First climb",
+   "name": "First climb in Skaneateles",
    "description": "Complete any timed climb in Skaneateles",
    "icon": "kom",
    "criteria": {
@@ -257,7 +257,7 @@
   },
   {
    "id": "skan-sprint",
-   "name": "Sprinter",
+   "name": "Skaneateles sprinter",
    "description": "Complete the Genesee Street sprint",
    "icon": "sprint",
    "criteria": {
@@ -269,7 +269,7 @@
   },
   {
    "id": "skan-ride-60",
-   "name": "Big day out",
+   "name": "Big day out in Skaneateles",
    "description": "Ride 60 km in Skaneateles in one ride",
    "icon": "distance",
    "criteria": {
@@ -280,7 +280,7 @@
   },
   {
    "id": "skan-total-100",
-   "name": "100 km",
+   "name": "100 km in Skaneateles",
    "description": "Ride 100 km in Skaneateles",
    "icon": "distance",
    "criteria": {
@@ -291,7 +291,7 @@
   },
   {
    "id": "skan-total-500",
-   "name": "Regular",
+   "name": "Skaneateles regular",
    "description": "Ride 500 km in Skaneateles",
    "icon": "distance",
    "criteria": {

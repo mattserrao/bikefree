@@ -146,7 +146,7 @@
   },
   {
    "id": "goingtothesun-first-kom",
-   "name": "First climb",
+   "name": "First climb in Glacier",
    "description": "Complete any timed climb in Glacier",
    "icon": "kom",
    "criteria": {
@@ -157,7 +157,7 @@
   },
   {
    "id": "goingtothesun-sprint",
-   "name": "Sprinter",
+   "name": "Glacier sprinter",
    "description": "Complete the Lake McDonald sprint",
    "icon": "sprint",
    "criteria": {
@@ -169,7 +169,7 @@
   },
   {
    "id": "goingtothesun-ride-75",
-   "name": "Big day out",
+   "name": "Big day out in Glacier",
    "description": "Ride 75 km in Glacier in one ride",
    "icon": "distance",
    "criteria": {
@@ -180,7 +180,7 @@
   },
   {
    "id": "goingtothesun-total-150",
-   "name": "150 km",
+   "name": "150 km in Glacier",
    "description": "Ride 150 km in Glacier",
    "icon": "distance",
    "criteria": {
@@ -191,7 +191,7 @@
   },
   {
    "id": "goingtothesun-total-500",
-   "name": "Regular",
+   "name": "Glacier regular",
    "description": "Ride 500 km in Glacier",
    "icon": "distance",
    "criteria": {

@@ -64,7 +64,7 @@
   },
   {
    "id": "roubaix-stage",
-   "name": "Arrivée !",
+   "name": "Classique des Pavés finisher",
    "description": "Ride the Classique des Pavés to the line in the velodrome",
    "icon": "distance",
    "criteria": {
@@ -87,7 +87,7 @@
   },
   {
    "id": "roubaix-ride-22",
-   "name": "Big day out",
+   "name": "Big day out in Roubaix",
    "description": "Ride 22 km in Roubaix in one ride",
    "icon": "distance",
    "criteria": {
@@ -98,7 +98,7 @@
   },
   {
    "id": "roubaix-total-100",
-   "name": "100 km",
+   "name": "100 km in Roubaix",
    "description": "Ride 100 km in Roubaix",
    "icon": "distance",
    "criteria": {
@@ -109,7 +109,7 @@
   },
   {
    "id": "roubaix-total-500",
-   "name": "Regular",
+   "name": "Roubaix regular",
    "description": "Ride 500 km in Roubaix",
    "icon": "distance",
    "criteria": {

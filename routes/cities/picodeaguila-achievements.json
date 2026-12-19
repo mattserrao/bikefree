@@ -82,7 +82,7 @@
   },
   {
    "id": "picodeaguila-pico-hour",
-   "name": "Por debajo de la hora",
+   "name": "El Pico en menos de una hora",
    "description": "Climb Pico de Águila in under an hour",
    "icon": "kom",
    "criteria": {
@@ -108,7 +108,7 @@
   },
   {
    "id": "picodeaguila-first-kom",
-   "name": "Primer premio de montaña",
+   "name": "Primer premio de montaña: Pico de Águila",
    "description": "Complete any timed climb in Pico de Águila",
    "icon": "kom",
    "criteria": {
@@ -130,7 +130,7 @@
   },
   {
    "id": "picodeaguila-sprint",
-   "name": "Embalador",
+   "name": "Embalador: Pico de Águila",
    "description": "Complete the Vía a Pance sprint",
    "icon": "sprint",
    "criteria": {
@@ -142,7 +142,7 @@
   },
   {
    "id": "picodeaguila-ride-14",
-   "name": "Big day out",
+   "name": "Big day out on Pico de Águila",
    "description": "Ride 14 km in Pico de Águila in one ride",
    "icon": "distance",
    "criteria": {
@@ -153,7 +153,7 @@
   },
   {
    "id": "picodeaguila-total-100",
-   "name": "100 km",
+   "name": "100 km on Pico de Águila",
    "description": "Ride 100 km in Pico de Águila",
    "icon": "distance",
    "criteria": {
@@ -164,7 +164,7 @@
   },
   {
    "id": "picodeaguila-total-500",
-   "name": "Regular",
+   "name": "Pico de Águila regular",
    "description": "Ride 500 km in Pico de Águila",
    "icon": "distance",
    "criteria": {

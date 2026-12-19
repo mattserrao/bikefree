@@ -62,7 +62,7 @@
   },
   {
    "id": "jaizkibel-stage",
-   "name": "¡Meta!",
+   "name": "Clásica del Cantábrico finisher",
    "description": "Ride the Clásica del Cantábrico to the line in San Sebastián",
    "icon": "distance",
    "criteria": {
@@ -74,7 +74,7 @@
   },
   {
    "id": "jaizkibel-first-kom",
-   "name": "Primer premio de montaña",
+   "name": "Primer premio de montaña: Jaizkibel",
    "description": "Complete any timed climb in Jaizkibel",
    "icon": "kom",
    "criteria": {
@@ -96,7 +96,7 @@
   },
   {
    "id": "jaizkibel-all-sprints",
-   "name": "Esprínter",
+   "name": "Esprínter: Jaizkibel",
    "description": "Complete every sprint in Jaizkibel (2)",
    "icon": "sprint",
    "criteria": {
@@ -107,7 +107,7 @@
   },
   {
    "id": "jaizkibel-ride-26",
-   "name": "Big day out",
+   "name": "Big day out on Jaizkibel",
    "description": "Ride 26 km in Jaizkibel in one ride",
    "icon": "distance",
    "criteria": {
@@ -118,7 +118,7 @@
   },
   {
    "id": "jaizkibel-total-100",
-   "name": "100 km",
+   "name": "100 km on Jaizkibel",
    "description": "Ride 100 km in Jaizkibel",
    "icon": "distance",
    "criteria": {
@@ -129,7 +129,7 @@
   },
   {
    "id": "jaizkibel-total-500",
-   "name": "Regular",
+   "name": "Jaizkibel regular",
    "description": "Ride 500 km in Jaizkibel",
    "icon": "distance",
    "criteria": {

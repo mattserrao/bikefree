@@ -107,7 +107,7 @@
   },
   {
    "id": "dalsnibba-stage",
-   "name": "Finish!",
+   "name": "Frå fjord til fjell finisher",
    "description": "Ride Frå fjord til fjell to the line at the summit",
    "icon": "distance",
    "criteria": {
@@ -119,7 +119,7 @@
   },
   {
    "id": "dalsnibba-first-kom",
-   "name": "First summit prize",
+   "name": "First summit prize on Dalsnibba",
    "description": "Complete any timed climb in Dalsnibba",
    "icon": "kom",
    "criteria": {
@@ -130,7 +130,7 @@
   },
   {
    "id": "dalsnibba-all-koms",
-   "name": "King of the mountain",
+   "name": "King of Dalsnibba",
    "description": "Complete every timed climb in Dalsnibba (3)",
    "icon": "kom",
    "criteria": {
@@ -141,7 +141,7 @@
   },
   {
    "id": "dalsnibba-sprint",
-   "name": "Sprinter",
+   "name": "Dalsnibba sprinter",
    "description": "Complete the Flydalsjuvet sprint",
    "icon": "sprint",
    "criteria": {
@@ -153,7 +153,7 @@
   },
   {
    "id": "dalsnibba-ride-20",
-   "name": "Big day out",
+   "name": "Big day out on Dalsnibba",
    "description": "Ride 20 km in Dalsnibba in one ride",
    "icon": "distance",
    "criteria": {
@@ -164,7 +164,7 @@
   },
   {
    "id": "dalsnibba-total-100",
-   "name": "100 km",
+   "name": "100 km on Dalsnibba",
    "description": "Ride 100 km in Dalsnibba",
    "icon": "distance",
    "criteria": {
@@ -175,7 +175,7 @@
   },
   {
    "id": "dalsnibba-total-500",
-   "name": "Regular",
+   "name": "Dalsnibba regular",
    "description": "Ride 500 km in Dalsnibba",
    "icon": "distance",
    "criteria": {

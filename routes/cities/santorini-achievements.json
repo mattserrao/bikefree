@@ -70,7 +70,7 @@
   },
   {
    "id": "santorini-stage",
-   "name": "Finish!",
+   "name": "Caldera Classic finisher",
    "description": "Ride the Caldera Classic to the line at Oia",
    "icon": "distance",
    "criteria": {
@@ -82,7 +82,7 @@
   },
   {
    "id": "santorini-first-kom",
-   "name": "First summit prize",
+   "name": "First summit prize on Santorini",
    "description": "Complete any timed climb in Santorini",
    "icon": "kom",
    "criteria": {
@@ -116,7 +116,7 @@
   },
   {
    "id": "santorini-ride-19",
-   "name": "Big day out",
+   "name": "Big day out on Santorini",
    "description": "Ride 19 km in Santorini in one ride",
    "icon": "distance",
    "criteria": {
@@ -127,7 +127,7 @@
   },
   {
    "id": "santorini-total-100",
-   "name": "100 km",
+   "name": "100 km on Santorini",
    "description": "Ride 100 km in Santorini",
    "icon": "distance",
    "criteria": {
@@ -138,7 +138,7 @@
   },
   {
    "id": "santorini-total-500",
-   "name": "Regular",
+   "name": "Santorini regular",
    "description": "Ride 500 km in Santorini",
    "icon": "distance",
    "criteria": {

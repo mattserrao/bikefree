@@ -61,7 +61,7 @@
   },
   {
    "id": "meteora-stage",
-   "name": "Finish!",
+   "name": "Meteora Loop finisher",
    "description": "Ride the Meteora Loop: two laps (26 km in one ride)",
    "icon": "distance",
    "criteria": {
@@ -72,7 +72,7 @@
   },
   {
    "id": "meteora-first-kom",
-   "name": "First summit prize",
+   "name": "First summit prize at Meteora",
    "description": "Complete any timed climb in Meteora",
    "icon": "kom",
    "criteria": {
@@ -95,7 +95,7 @@
   },
   {
    "id": "meteora-ride-40",
-   "name": "Big day out",
+   "name": "Big day out at Meteora",
    "description": "Ride 40 km in Meteora in one ride",
    "icon": "distance",
    "criteria": {
@@ -106,7 +106,7 @@
   },
   {
    "id": "meteora-total-100",
-   "name": "100 km",
+   "name": "100 km at Meteora",
    "description": "Ride 100 km in Meteora",
    "icon": "distance",
    "criteria": {
@@ -117,7 +117,7 @@
   },
   {
    "id": "meteora-total-500",
-   "name": "Regular",
+   "name": "Meteora regular",
    "description": "Ride 500 km in Meteora",
    "icon": "distance",
    "criteria": {

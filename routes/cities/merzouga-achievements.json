@@ -58,7 +58,7 @@
   },
   {
    "id": "merzouga-stage",
-   "name": "Finish!",
+   "name": "Classique des Caravanes finisher",
    "description": "Ride the Classique des Caravanes to the line at the dunes",
    "icon": "distance",
    "criteria": {
@@ -81,7 +81,7 @@
   },
   {
    "id": "merzouga-ride-36",
-   "name": "Big day out",
+   "name": "Big day out in Merzouga",
    "description": "Ride 36 km in Merzouga in one ride",
    "icon": "distance",
    "criteria": {
@@ -92,7 +92,7 @@
   },
   {
    "id": "merzouga-total-100",
-   "name": "100 km",
+   "name": "100 km in Merzouga",
    "description": "Ride 100 km in Merzouga",
    "icon": "distance",
    "criteria": {
@@ -103,7 +103,7 @@
   },
   {
    "id": "merzouga-total-500",
-   "name": "Regular",
+   "name": "Merzouga regular",
    "description": "Ride 500 km in Merzouga",
    "icon": "distance",
    "criteria": {

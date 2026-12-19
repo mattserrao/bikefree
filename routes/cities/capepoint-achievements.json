@@ -70,7 +70,7 @@
   },
   {
    "id": "capepoint-stage",
-   "name": "Finish!",
+   "name": "Cape Doctor Classic finisher",
    "description": "Ride the Cape Doctor Classic to the line under the lighthouse",
    "icon": "distance",
    "criteria": {
@@ -82,7 +82,7 @@
   },
   {
    "id": "capepoint-first-kom",
-   "name": "First climber’s prize",
+   "name": "First climber’s prize at Cape Point",
    "description": "Complete any timed climb in Cape Point",
    "icon": "kom",
    "criteria": {
@@ -115,7 +115,7 @@
   },
   {
    "id": "capepoint-ride-24",
-   "name": "Big day out",
+   "name": "Big day out at Cape Point",
    "description": "Ride 24 km in Cape Point in one ride",
    "icon": "distance",
    "criteria": {
@@ -126,7 +126,7 @@
   },
   {
    "id": "capepoint-total-100",
-   "name": "100 km",
+   "name": "100 km at Cape Point",
    "description": "Ride 100 km in Cape Point",
    "icon": "distance",
    "criteria": {
@@ -137,7 +137,7 @@
   },
   {
    "id": "capepoint-total-500",
-   "name": "Regular",
+   "name": "Cape Point regular",
    "description": "Ride 500 km in Cape Point",
    "icon": "distance",
    "criteria": {

@@ -58,7 +58,7 @@
   },
   {
    "id": "lofoten-stage",
-   "name": "Finish!",
+   "name": "Nordlysrittet finisher",
    "description": "Ride Nordlysrittet to the line at Reine",
    "icon": "distance",
    "criteria": {
@@ -70,7 +70,7 @@
   },
   {
    "id": "lofoten-first-kom",
-   "name": "First summit prize",
+   "name": "First summit prize in Lofoten",
    "description": "Complete any timed climb in Lofoten",
    "icon": "kom",
    "criteria": {
@@ -92,7 +92,7 @@
   },
   {
    "id": "lofoten-ride-25",
-   "name": "Big day out",
+   "name": "Big day out in Lofoten",
    "description": "Ride 25 km in Lofoten in one ride",
    "icon": "distance",
    "criteria": {
@@ -103,7 +103,7 @@
   },
   {
    "id": "lofoten-total-100",
-   "name": "100 km",
+   "name": "100 km in Lofoten",
    "description": "Ride 100 km in Lofoten",
    "icon": "distance",
    "criteria": {
@@ -114,7 +114,7 @@
   },
   {
    "id": "lofoten-total-500",
-   "name": "Regular",
+   "name": "Lofoten regular",
    "description": "Ride 500 km in Lofoten",
    "icon": "distance",
    "criteria": {

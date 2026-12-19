@@ -104,7 +104,7 @@
   },
   {
    "id": "snaefell-stage",
-   "name": "Finish!",
+   "name": "Snaefell Mountain finisher",
    "description": "Ride over the Mountain to the line at the Grandstand",
    "icon": "distance",
    "criteria": {
@@ -116,7 +116,7 @@
   },
   {
    "id": "snaefell-first-kom",
-   "name": "First summit prize",
+   "name": "First summit prize on Snaefell Mountain",
    "description": "Complete any timed climb in Snaefell Mountain",
    "icon": "kom",
    "criteria": {
@@ -138,7 +138,7 @@
   },
   {
    "id": "snaefell-ride-22",
-   "name": "Big day out",
+   "name": "Big day out on Snaefell Mountain",
    "description": "Ride 22 km in Snaefell Mountain in one ride",
    "icon": "distance",
    "criteria": {
@@ -149,7 +149,7 @@
   },
   {
    "id": "snaefell-total-100",
-   "name": "100 km",
+   "name": "100 km on Snaefell Mountain",
    "description": "Ride 100 km in Snaefell Mountain",
    "icon": "distance",
    "criteria": {
@@ -160,7 +160,7 @@
   },
   {
    "id": "snaefell-total-500",
-   "name": "Regular",
+   "name": "Snaefell Mountain regular",
    "description": "Ride 500 km in Snaefell Mountain",
    "icon": "distance",
    "criteria": {

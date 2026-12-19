@@ -3576,6 +3576,15 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.28.0 — Achievements you can swipe (branch `home-achievements-test`, 18 Dec)
+Owner: "Remove it for now" (the home's Next unlock card); "Review achievements; user should be able to swipe through the list".
+- [x] The Next unlock card is gone from the home screen. Ideas to bring it back as "Ride to earn" (name the ride, its own button, three goals to swipe) are kept for later.
+- [x] The home's Achievements: one row to swipe, full width: the latest five earned, then the five goals nearest done (a map's you've started too). It no longer turns by itself. Arrows with a mouse.
+- [x] The Achievements screen on a phone: each place is a row to swipe. The segment tables are folded.
+- [x] Owner: "Yes" (to goals that open what earns them, and names of their own). A goal card opens its route, race, tour, workout, FTP test, velodrome or kit (`js/app/ach-go.js`); so do the achievements still to do in the Achievements screen.
+- [x] Every one of the 760 achievements has its own name ("Big day out" was on 71 maps, "Regular" and "100 km" on 64 each): `ownNames` in `tools/segments/maps.mjs`. The ids are unchanged, so what's earned stays earned.
+- [ ] Reviewed, not done: in miles, "100 km" reads "62 mi"; most General ones have the same medal icon.
+
 ## v1.27.1 — The helmet's visor and the jersey's seams (branch `visor-fix-test`, 18 Dec)
 
 Owner: the visor "extends way higher than intended and covers the helmet instead of ending at the start of helmet shell".

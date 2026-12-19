@@ -76,7 +76,7 @@
   },
   {
    "id": "castillo-stage",
-   "name": "Finish!",
+   "name": "Subida del Diablo finisher",
    "description": "Ride the Subida del Diablo to the line on the pass",
    "icon": "distance",
    "criteria": {
@@ -88,7 +88,7 @@
   },
   {
    "id": "castillo-first-kom",
-   "name": "First summit prize",
+   "name": "First summit prize at Cerro Castillo",
    "description": "Complete any timed climb in Cerro Castillo",
    "icon": "kom",
    "criteria": {
@@ -110,7 +110,7 @@
   },
   {
    "id": "castillo-ride-16",
-   "name": "Big day out",
+   "name": "Big day out at Cerro Castillo",
    "description": "Ride 16 km in Cerro Castillo in one ride",
    "icon": "distance",
    "criteria": {
@@ -121,7 +121,7 @@
   },
   {
    "id": "castillo-total-100",
-   "name": "100 km",
+   "name": "100 km at Cerro Castillo",
    "description": "Ride 100 km in Cerro Castillo",
    "icon": "distance",
    "criteria": {
@@ -132,7 +132,7 @@
   },
   {
    "id": "castillo-total-500",
-   "name": "Regular",
+   "name": "Cerro Castillo regular",
    "description": "Ride 500 km in Cerro Castillo",
    "icon": "distance",
    "criteria": {

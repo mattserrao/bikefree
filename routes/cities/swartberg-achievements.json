@@ -76,7 +76,7 @@
   },
   {
    "id": "swartberg-stage",
-   "name": "Finish!",
+   "name": "Karoo to the Clouds finisher",
    "description": "Ride Karoo to the Clouds to the line at Die Top",
    "icon": "distance",
    "criteria": {
@@ -88,7 +88,7 @@
   },
   {
    "id": "swartberg-first-kom",
-   "name": "First summit prize",
+   "name": "First summit prize on the Swartberg Pass",
    "description": "Complete any timed climb in Swartberg Pass",
    "icon": "kom",
    "criteria": {
@@ -110,7 +110,7 @@
   },
   {
    "id": "swartberg-sprint",
-   "name": "Sprinter",
+   "name": "Swartberg Pass sprinter",
    "description": "Complete the Karoo sprint",
    "icon": "sprint",
    "criteria": {
@@ -122,7 +122,7 @@
   },
   {
    "id": "swartberg-ride-20",
-   "name": "Big day out",
+   "name": "Big day out on the Swartberg Pass",
    "description": "Ride 20 km in Swartberg Pass in one ride",
    "icon": "distance",
    "criteria": {
@@ -133,7 +133,7 @@
   },
   {
    "id": "swartberg-total-100",
-   "name": "100 km",
+   "name": "100 km on the Swartberg Pass",
    "description": "Ride 100 km in Swartberg Pass",
    "icon": "distance",
    "criteria": {
@@ -144,7 +144,7 @@
   },
   {
    "id": "swartberg-total-500",
-   "name": "Regular",
+   "name": "Swartberg Pass regular",
    "description": "Ride 500 km in Swartberg Pass",
    "icon": "distance",
    "criteria": {

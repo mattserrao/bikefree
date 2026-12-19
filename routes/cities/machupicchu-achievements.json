@@ -62,7 +62,7 @@
   },
   {
    "id": "machupicchu-stage",
-   "name": "¡Meta!",
+   "name": "Subida Hiram Bingham finisher",
    "description": "Ride the Subida Hiram Bingham to the line at the citadel’s gate",
    "icon": "distance",
    "criteria": {
@@ -74,7 +74,7 @@
   },
   {
    "id": "machupicchu-first-kom",
-   "name": "Primer premio de montaña",
+   "name": "Primer premio de montaña: Machu Picchu",
    "description": "Complete any timed climb in Machu Picchu",
    "icon": "kom",
    "criteria": {
@@ -96,7 +96,7 @@
   },
   {
    "id": "machupicchu-ride-8",
-   "name": "Big day out",
+   "name": "Big day out at Machu Picchu",
    "description": "Ride 8 km in Machu Picchu in one ride",
    "icon": "distance",
    "criteria": {
@@ -107,7 +107,7 @@
   },
   {
    "id": "machupicchu-total-50",
-   "name": "50 km",
+   "name": "50 km at Machu Picchu",
    "description": "Ride 50 km in Machu Picchu",
    "icon": "distance",
    "criteria": {
@@ -118,7 +118,7 @@
   },
   {
    "id": "machupicchu-total-250",
-   "name": "250 km",
+   "name": "250 km at Machu Picchu",
    "description": "Ride 250 km in Machu Picchu",
    "icon": "distance",
    "criteria": {

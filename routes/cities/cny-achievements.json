@@ -189,7 +189,7 @@
   },
   {
    "id": "cny-first-kom",
-   "name": "First climb",
+   "name": "First climb in Camillus",
    "description": "Complete any timed climb in Camillus",
    "icon": "kom",
    "criteria": {
@@ -211,7 +211,7 @@
   },
   {
    "id": "cny-sprint",
-   "name": "Sprinter",
+   "name": "Camillus sprinter",
    "description": "Complete the Erie Canal TT",
    "icon": "sprint",
    "criteria": {
@@ -223,7 +223,7 @@
   },
   {
    "id": "cny-ride-40",
-   "name": "Big day out",
+   "name": "Big day out in Camillus",
    "description": "Ride 40 km in Camillus in one ride",
    "icon": "distance",
    "criteria": {
@@ -234,7 +234,7 @@
   },
   {
    "id": "cny-total-100",
-   "name": "100 km",
+   "name": "100 km in Camillus",
    "description": "Ride 100 km in Camillus",
    "icon": "distance",
    "criteria": {
@@ -245,7 +245,7 @@
   },
   {
    "id": "cny-total-500",
-   "name": "Regular",
+   "name": "Camillus regular",
    "description": "Ride 500 km in Camillus",
    "icon": "distance",
    "criteria": {

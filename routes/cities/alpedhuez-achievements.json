@@ -270,7 +270,7 @@
   },
   {
    "id": "alpedhuez-first-kom",
-   "name": "Premier col",
+   "name": "Premier col: Alpe d'Huez",
    "description": "Complete any timed climb in the Alpe d'Huez stage",
    "icon": "kom",
    "criteria": {
@@ -292,7 +292,7 @@
   },
   {
    "id": "alpedhuez-sprint",
-   "name": "Sprinter",
+   "name": "Alpe d'Huez sprinter",
    "description": "Complete the Sprint du Bourg-d'Oisans sprint",
    "icon": "sprint",
    "criteria": {
@@ -304,7 +304,7 @@
   },
   {
    "id": "alpedhuez-ride-60",
-   "name": "Big day out",
+   "name": "Big day out on Alpe d'Huez",
    "description": "Ride 60 km in the Alpe d'Huez stage in one ride",
    "icon": "distance",
    "criteria": {
@@ -315,7 +315,7 @@
   },
   {
    "id": "alpedhuez-total-127",
-   "name": "127 km",
+   "name": "127 km on Alpe d'Huez",
    "description": "Ride 127 km in the Alpe d'Huez stage",
    "icon": "distance",
    "criteria": {
@@ -326,7 +326,7 @@
   },
   {
    "id": "alpedhuez-total-500",
-   "name": "Regular",
+   "name": "Alpe d'Huez regular",
    "description": "Ride 500 km in the Alpe d'Huez stage",
    "icon": "distance",
    "criteria": {

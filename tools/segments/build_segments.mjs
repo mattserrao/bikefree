@@ -22,7 +22,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as S from './lib.mjs';
-import { MAPS } from './maps.mjs';
+import { MAPS, ownNames } from './maps.mjs';
 import { buildCatalogRoute } from '../../js/routes.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -216,7 +216,7 @@ export function buildMap(id, log = console.log) {
   const ctx = cfg.kind === 'scene' ? sceneContext(id) : graphContext(id);
   const segments = cfg.kind === 'scene' ? sceneSegments(id, cfg, ctx, log) : graphSegments(id, cfg, ctx, log);
   ctx.segments = segments;
-  const achievements = (cfg.achievements?.(ctx) || []).map((a) => ({ ...a, id: `${id}-${a.id}` }));
+  const achievements = ownNames(cfg.achievements?.(ctx) || []).map((a) => ({ ...a, id: `${id}-${a.id}` }));
   // (only the sets an achievement asks for)
   const used = new Set(achievements.flatMap((a) => (a.criteria.type === 'visit' ? a.criteria.sets : [])));
   const sets = Object.fromEntries(Object.entries(ctx.sets).filter(([k, v]) => used.has(k) && v?.length));

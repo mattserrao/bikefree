@@ -1,4 +1,4 @@
-// [1.6.1] Home polish: the profile card opens your profile; next unlock beside the rider kit; no Rides button (the
+// [1.6.1] Home polish: the profile card opens your profile; no Rides button (the
 // last-ride card flips open into the recent rides, All rides at its end); a flag as your profile icon; a tour stage on part
 // of its route (a climb or sprint, between two landmarks, your own stretch) and the velodrome's laps; Team practice in
 // Ride options.
@@ -12,13 +12,13 @@ const doc = page.window.document;
 after(() => page.restore());
 const change = (el, v) => { el.value = v; el.dispatchEvent(new page.window.Event('change', { bubbles: true })); };
 
-test('the profile card opens your profile; no Rides button; next unlock sits beside the rider kit', async () => {
+test('the profile card opens your profile; no Rides button; the last ride sits beside the rider kit', async () => {
   assert.equal($('historyBtn'), null);
   $('hpFacts').click();
   await page.until(() => $('profileDlg').open, 3000, 'the profile');
   $('profileDlg').close();
   const order = [...$('hubKit').parentElement.children].map((c) => c.id);
-  assert.deepEqual(order, ['hubLast', 'hubAch', 'hubNext', 'hubKit']);
+  assert.deepEqual(order, ['hubAch', 'hubLast', 'hubKit']);
   assert.deepEqual(page.errors.map(String), []);
 });
 

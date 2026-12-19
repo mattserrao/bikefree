@@ -65,7 +65,7 @@
   },
   {
    "id": "siena-stage",
-   "name": "Arrivo!",
+   "name": "Classica del Tufo finisher",
    "description": "Ride the Classica del Tufo to the line in the Piazza del Campo",
    "icon": "distance",
    "criteria": {
@@ -99,7 +99,7 @@
   },
   {
    "id": "siena-ride-21",
-   "name": "Big day out",
+   "name": "Big day out in Siena",
    "description": "Ride 21 km in Siena in one ride",
    "icon": "distance",
    "criteria": {
@@ -110,7 +110,7 @@
   },
   {
    "id": "siena-total-100",
-   "name": "100 km",
+   "name": "100 km in Siena",
    "description": "Ride 100 km in Siena",
    "icon": "distance",
    "criteria": {
@@ -121,7 +121,7 @@
   },
   {
    "id": "siena-total-500",
-   "name": "Regular",
+   "name": "Siena regular",
    "description": "Ride 500 km in Siena",
    "icon": "distance",
    "criteria": {
