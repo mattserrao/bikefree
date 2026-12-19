@@ -11,7 +11,7 @@
    "pgh",
    "cny",
    "skan",
-   "nyc",
+   "centralpark",
    "outwest"
   ],
   "EU": [
@@ -120,6 +120,7 @@
   "pgh": "US",
   "cny": "US",
   "skan": "US",
+  "centralpark": "US",
   "nyc": "US",
   "outwest": "US",
   "alpedhuez": "FR",

@@ -273,6 +273,8 @@ async function renderAchCard(me) {
     names.set(a.id, { name: inUnits(a.name), description: inUnits(a.description), icon: a.icon, place: gen ? null : mapName.get(d.map) || d.name || d.map, placeId: gen ? 'general' : d.map, cat: catOf(a, a.group) });
     total++;
   }
+  // [central park, 19 Dec 2026] earned on a map that is gone: kept, and counted only for who has it
+  const had = new Set(state.filter((s) => s.unlockedAt).map((s) => s.achievementId)); for (const d of docs) for (const a of d?.retired || []) if (had.has(a.id)) { names.set(a.id, { name: inUnits(a.name), description: inUnits(a.description), icon: a.icon, place: mapName.get(d.map) || d.map, placeId: d.map, cat: catOf({ ...a, criteria: {} }) }); total++; }
   const got = state.filter((s) => s.unlockedAt && names.has(s.achievementId)).sort((a, b) => new Date(b.unlockedAt) - new Date(a.unlockedAt));
   $('hubAchCount').textContent = total ? `${got.length} of ${total} earned` : '';
   // ([1.28.0] owner: "user should be able to swipe through the list") one row to swipe: the feed's latest five (achievements,

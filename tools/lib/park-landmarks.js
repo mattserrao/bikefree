@@ -16,10 +16,10 @@
 //                 on Sheep Meadow and the Great Lawn; rowboats on the Lake, ducks on the ponds, squirrels on the lawns
 //
 //   Object.assign(M, nycLandmarkModels(ctx)); … nycPark(ctx, data.park) → { tick(time) }
-import * as THREE from '../../../../vendor/three.js';
-import { litMaterial } from '../materials/lit.js';
-import { appendKit, placeAt } from '../city/kit-loader.js';
-import { V, TAU, centroid, scaleRing, orient, inPoly, prism, cap, block, frameOf, makeFrame, lathe, gable } from '../city/hero-geom.js';
+import * as THREE from '../../vendor/three.js';
+import { litMaterial } from '../../js/world/toolbox/materials/lit.js';
+import { appendKit, placeAt } from '../../js/world/toolbox/city/kit-loader.js';
+import { V, TAU, centroid, scaleRing, orient, inPoly, prism, cap, block, frameOf, makeFrame, lathe, gable } from '../../js/world/toolbox/city/hero-geom.js';
 
 const SCHIST = '#7c7870', SANDSTONE = '#b9ae9a', LIMESTONE = '#d8ccb2', BRONZE = '#5d7a68', IRON = '#2c3a33', GILT = '#d2a634', BRICK = '#8c5a45';
 const hsh = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };

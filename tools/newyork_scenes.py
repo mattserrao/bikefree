@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from region_kit import *
 from japan_scenes import spot
 
-US, NYC = ['us'], ['v', '#1d3f66', '#f4f5f0', '#e8762d']
+US, NYC = ['us'], ['h', '#e8762d', '#1d4f91']
 TREES = {'elm0': 'pelm', 'elm1': 'pelm', 'plane0': 'pplane', 'plane1': 'pplane', 'pinoak0': 'ppinoak', 'pinoak1': 'ppinoak', 'redoak0': 'predoak', 'redoak1': 'predoak', 'sugar0': 'psugar', 'sugar1': 'psugar', 'scarlet0': 'pscarlet', 'scarlet1': 'pscarlet', 'tupelo0': 'ptupelo', 'ginkgo0': 'pginkgo', 'late0': 'plate', 'late1': 'plate'}
 CROWNS = {'elm': [7.6, 8], 'plane': [7, 8], 'pinoak': [5.6, 7], 'redoak': [6.6, 7.5], 'sugar': [5.8, 6.5], 'scarlet': [4.8, 5.5], 'tupelo': [4.4, 6], 'ginkgo': [4.6, 5], 'late': [6, 7]}
 ROLES = {'snag': ['redoak0'], 'regrowth': ['scarlet0', 'sugar0'], 'fireweed': 'parklawn', 'log': ['schist0', 'schist0'], 'stump': 'schist0', 'moss': 'parklawn', 'branch': 'leaffall', 'stone': 'cobblestone', 'creekShrub': 'fernb', 'dryShrub': 'azaleab',
@@ -55,7 +55,7 @@ def view(m, la, lo, width=56, drop=2.2, start=24, until=None):
     for k in range(n):
         s0, s1 = start + (end - start) * k / n, start + (end - start) * (k + 1) / n
         if s1 - s0 < 8: continue
-        x, y = ax + ux * (s0 + s1) / 2, ay + uy * (s0 + s1) / 2; steps.append(pad('view', *geo(x, y), width, round(s1 - s0, 1), angle=round(math.degrees(math.atan2(-uy, ux)), 1), levelM=round(e - 1.3 - drop * (k + 1), 2)))
+        x, y = ax + ux * (s0 + s1) / 2, ay + uy * (s0 + s1) / 2; steps.append(pad('view', *geo(x, y), width, round(s1 - s0, 1), angle=round(math.degrees(math.atan2(-uy, ux)), 1), levelM=round(e - .9 - drop * (k + 1), 2)))
     return steps, [{'lat': geo(ax + ux * s, ay + uy * s)[0], 'lon': geo(ax + ux * s, ay + uy * s)[1], 'widthM': round(width * .72)} for s in range(14, int(L), 14)]
 
 
@@ -113,8 +113,16 @@ def centralpark():
     S['viewLanes'] = [*lane('USS Maine Monument', 510, 560, w=13), *lane('Gapstow Bridge', 930, 980, 1040, w=20), *lane('Wollman Rink', 1000, w=16), *lane('Friedsam Memorial Carousel', 1150, 1200, w=13), *lane('The Dairy', 1290, w=12), *lane('Naumburg Bandshell', 1700, w=14),
                       *lane('Bethesda Terrace & Fountain', 2030, 2070, w=18), *lane('Loeb Boathouse', 2170, w=14), *lane('Alice in Wonderland', 2270, w=13), *lane("Cleopatra's Needle", 2740, w=13), *lane('The Metropolitan Museum of Art', 2800, 2880, w=20), *lane('Belvedere Castle', 8560, 8640, w=20), *lane('Bow Bridge', 9330, 9420, w=22), *lane('The Dakota', 9250, w=14), *lane('The San Remo', 9120, w=14)]
     S['sites'] = []
-    for m, label, w, d in ((980, (40.76640, -73.97400), 70, 2.0), (2045, 'Bethesda Terrace & Fountain', 62, .7), (9330, 'Bow Bridge', 64, 1.1), (3760, (40.7862, -73.9610), 80, .7), (4150, (40.7872, -73.9605), 70, .5), (7900, (40.7858, -73.9640), 80, 1.6), (8330, (40.7838, -73.9650), 70, 1.6), (5120, (40.7963, -73.9520), 64, .6), (2120, 'Loeb Boathouse', 40, .5)):
+    for m, label, w, d in ((980, (40.76640, -73.97400), 70, 2.0), (2045, 'Bethesda Terrace & Fountain', 70, .12), (9330, 'Bow Bridge', 64, 1.1), (3760, (40.7862, -73.9610), 80, .7), (4150, (40.7872, -73.9605), 70, .5), (7900, (40.7858, -73.9640), 80, 1.6), (8330, (40.7838, -73.9650), 70, 1.6), (5120, (40.7963, -73.9520), 64, .6), (2120, 'Loeb Boathouse', 40, .5)):
         st, ln = view(m, *(at[label] if isinstance(label, str) else label), w, d); S['sites'] += st; S['viewLanes'] += ln
+    # no row tree stands in an opened view
+    for m, (la, lo) in [(m, at[q] if isinstance(q, str) else q) for m, q in ((530, 'USS Maine Monument'), (980, (40.7664, -73.974)), (1200, 'Friedsam Memorial Carousel'), (2045, 'Bethesda Terrace & Fountain'), (2120, 'Loeb Boathouse'), (3760, (40.7862, -73.961)), (4150, (40.7872, -73.9605)), (5120, (40.7963, -73.952)), (7900, (40.7858, -73.964)), (8330, (40.7838, -73.965)), (8640, 'Belvedere Castle'), (9330, 'Bow Bridge'))]:
+        sd = 'right' if N(la, lo)[1] > 0 else 'left'; new = []
+        for q in S['treeRows']:
+            if q.get('sides', sd) != sd or q['toM'] < m - 24 or q['fromM'] > m + 24: new.append(q); continue
+            if 'sides' not in q: new.append({**q, 'sides': 'left' if sd == 'right' else 'right'})
+            new += [{**q, 'sides': sd, 'fromM': a, 'toM': b} for a, b in ((q['fromM'], m - 24), (m + 24, q['toM'])) if b > a]
+        S['treeRows'] = new
     S['petals'] = {'zones': [{'fromM': 0, 'toM': END, 'k': .35}], 'colors': ['#d98a2b', '#c4562a', '#e2b440', '#a8472a'], 'count': 220}
     # ---- race day: the marathon's finish on West Drive, then the park's own corners
     G = lambda la, lo: N(la, lo)[0]

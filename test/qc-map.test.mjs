@@ -6,10 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sitesOf, report, KEYS } from '../tools/qc_map.mjs';
 
-test('qc_map: NYC has its review sites; any other graph map gets sites spread over its ways and landmarks', async () => {
-  const nyc = await sitesOf('nyc');
-  assert.equal(Object.keys(nyc).length, 12);
-  assert.ok(nyc.bethesda.includes('#'), 'a free camera on Bethesda');
+test('qc_map: any graph map gets sites spread over its ways and landmarks', async () => {
   for (const map of JSON.parse(readFileSync(new URL('../routes/cities/graph-cities.json', import.meta.url), 'utf8')).map((c) => c.id)) {
     const s = await sitesOf(map, { auto: 4 });
     const ways = Object.keys(s).filter((k) => k.startsWith('way'));

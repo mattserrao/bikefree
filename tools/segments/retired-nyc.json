@@ -1,0 +1,71 @@
+{
+ "note": "What the free-ride NYC map gave (removed 19 Dec 2026 for the Central Park route): shown to riders who earned it, never offered again",
+ "achievements": [
+  {
+   "id": "nyc-landmarks",
+   "name": "Park Explorer",
+   "description": "Visit all 28 of Central Park's landmarks",
+   "icon": "landmark"
+  },
+  {
+   "id": "nyc-bethesda",
+   "name": "Bethesda Terrace",
+   "description": "Ride to Bethesda Terrace & Fountain",
+   "icon": "landmark"
+  },
+  {
+   "id": "nyc-belvedere",
+   "name": "Belvedere Castle",
+   "description": "Ride to Belvedere Castle",
+   "icon": "landmark"
+  },
+  {
+   "id": "nyc-bow-bridge",
+   "name": "Bow Bridge",
+   "description": "Ride to Bow Bridge",
+   "icon": "landmark"
+  },
+  {
+   "id": "nyc-loop",
+   "name": "The Full Loop",
+   "description": "Ride to all four corners of Central Park",
+   "icon": "map"
+  },
+  {
+   "id": "nyc-first-kom",
+   "name": "First climb in Central Park",
+   "description": "Complete any timed climb in Central Park",
+   "icon": "kom"
+  },
+  {
+   "id": "nyc-all-koms",
+   "name": "Both Hills",
+   "description": "Complete every timed climb in Central Park (2)",
+   "icon": "kom"
+  },
+  {
+   "id": "nyc-sprint",
+   "name": "Central Park sprinter",
+   "description": "Complete the West Drive sprint",
+   "icon": "sprint"
+  },
+  {
+   "id": "nyc-ride-30",
+   "name": "Big day out in Central Park",
+   "description": "Ride 14 km in Central Park in one ride",
+   "icon": "distance"
+  },
+  {
+   "id": "nyc-total-100",
+   "name": "100 km in Central Park",
+   "description": "Ride 100 km in Central Park",
+   "icon": "distance"
+  },
+  {
+   "id": "nyc-total-500",
+   "name": "Central Park regular",
+   "description": "Ride 500 km in Central Park",
+   "icon": "distance"
+  }
+ ]
+}

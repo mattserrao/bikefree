@@ -472,13 +472,16 @@ function achCards(doc, defs, state) {
   const items = t.defs.map((a) => ({ a, st: t.status(a), at: t.state.get(a.id)?.unlockedAt }))
     .sort((x, y) => (y.st.unlocked - x.st.unlocked) || (y.st.done / (y.st.total || 1) - x.st.done / (x.st.total || 1)));
   const got = items.filter((x) => x.st.unlocked).length, open = !!routeFor(doc.map);   // ([1.28.0] a map with no route in the menu: nothing to open)
+  // [central park, 19 Dec 2026] what a map no longer offers (doc.retired), shown to who earned it
+  const had = new Map(state.map((q) => [q.achievementId, q.unlockedAt])); for (const a of doc.retired || []) if (had.get(a.id)) items.push({ a: { ...a, criteria: { type: 'retired' } }, st: { unlocked: true, done: 1, total: 1 }, at: had.get(a.id) });
+  const won = items.filter((x) => x.st.unlocked).length;
   const html = items.map(({ a, st, at }) => {
     const prog = progressText(a, st);
     return `<div class="ach${st.unlocked ? ' on' : ''}" data-cat="${catOf(a)}"${st.unlocked || !open ? '' : ` data-go="${goOfMap(a, doc.map)}" role="button" tabindex="0"`}><b>${escapeHtml(inUnits(a.name))}</b><span>${escapeHtml(inUnits(a.description))}</span>` +   // ([1.6.2] your units)
       `<small>${st.unlocked ? `Unlocked ${at ? new Date(at).toLocaleDateString([], { dateStyle: 'medium' }) : ''}` : prog}</small>` +
       `${st.unlocked ? '' : `<i class="ach-bar"><i style="width:${st.total ? Math.round((st.done / st.total) * 100) : 0}%"></i></i>`}</div>`;
   }).join('');
-  return { html, got, total: items.length };
+  return { html, got: won, total: items.length };
 }
 /** [1.28.0] The maps' achievements begun and not yet earned (the home's goals): [{ name, description, icon, pct, progress, place }]. */
 export async function startedGoals(maps, docs, state) {
@@ -507,7 +510,7 @@ async function recentFeed(u) {
   const docs = await Promise.all([...maps.filter((m) => m.achievements).map((m) => loadAchievementsDoc(m.id).then((d) => [m, d]).catch(() => [m, null])),
     fetch('routes/general-achievements.json').then((r) => (r.ok ? r.json() : null)).then((d) => [null, d]).catch(() => [null, null])]);
   const defs = new Map();
-  for (const [m, d] of docs) for (const a of d?.achievements || []) defs.set(a.id, { name: inUnits(a.name), description: inUnits(a.description), icon: a.icon, place: m?.name || null, placeId: m?.id || 'general', cat: catOf(a, a.group) });
+  for (const [m, d] of docs) for (const a of [...(d?.achievements || []), ...(d?.retired || [])]) defs.set(a.id, { name: inUnits(a.name), description: inUnits(a.description), icon: a.icon, place: m?.name || null, placeId: m?.id || 'general', cat: catOf(a, a.group) });
   const ds = dataStore();
   const [state, awards] = await Promise.all([ds.getAchievements(u).catch(() => []), ds.getXpAwards ? ds.getXpAwards(u).catch(() => []) : []]);
   return buildFeed({ state, defs, levels: levelTimes(awards), seen: kitSeen(u) });

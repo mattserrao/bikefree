@@ -457,83 +457,12 @@ const SKAN_ROUTES = [
   },
 ];
 
-// ---------------------------------------------------------------- NYC (Central Park: tools/city/nyc.json)
-// (user, 25 Nov: "routes that follow the paths there"; chose the Full Loop, the Lower Loop, a landmarks tour and the
-// bridle path + Harlem Hill. The drives counter-clockwise, as the park rides them: up the East Drive, down the West)
-const NYC_DRIVES = ['East Drive', 'West Drive', 'Center Drive', 'Terrace Drive', '102nd Street Crossing'];
-const NYC_ROUTES = [
-  {
-    id: 'nyc-full-loop', name: 'Central Park Full Loop', tags: ['classic', 'hilly', 'loop'],
-    note: 'The 6.1-mile Park Drive loop, counter-clockwise as the park rides it: from Columbus Circle past the Pond and up the East Drive by the Met and Cat Hill, round the north end over Harlem Hill, and down the West Drive past the Great Hill and Strawberry Fields',
-    prefer: NYC_DRIVES, kindCost: { path: 4, bridle: 4, plaza: 4 },
-    way: [
-      { near: [40.76760, -73.97900], on: 'West Drive' },     // Merchants' Gate, Columbus Circle
-      { near: [40.77160, -73.96960], on: 'East Drive' },      // the East Drive at 72nd St (by the Center Drive past the Pond)
-      { near: [40.77950, -73.96290], kind: 'drive' },         // Cat Hill, by the Met
-      { near: [40.78700, -73.95750], kind: 'drive' },         // Engineers' Gate (90th St)
-      { near: [40.79500, -73.95300], kind: 'drive' },         // 106th St, by the Meer
-      { near: [40.79875, -73.95860], kind: 'drive' },         // Harlem Hill
-      { near: [40.79100, -73.96350], kind: 'drive' },         // the West Drive at 96th St
-      { near: [40.76760, -73.97900], on: 'West Drive' },      // past Strawberry Fields to Columbus Circle
-    ],
-  },
-  {
-    id: 'nyc-lower-loop', name: 'Lower Loop', tags: ['flat', 'short', 'loop'],
-    note: 'The south end in 1.7 miles: up the East Drive past the Wollman Rink and the Mall, across the park on the 72nd Street cross drive above Bethesda Terrace, and down the West Drive past Sheep Meadow to Columbus Circle',
-    prefer: NYC_DRIVES, kindCost: { path: 4, bridle: 4, plaza: 4 },
-    way: [
-      { near: [40.76760, -73.97900], on: 'West Drive' },
-      { near: [40.77160, -73.96960], on: 'East Drive' },
-      { near: [40.77410, -73.97180], on: 'Terrace Drive' },   // above Bethesda Terrace
-      { near: [40.77620, -73.97570], on: 'West Drive' },      // the West Drive at 72nd St
-      { near: [40.76760, -73.97900], on: 'West Drive' },
-    ],
-  },
-  {
-    id: 'nyc-landmarks', name: 'Central Park Landmarks', tags: ['scenic', 'paths', 'easy'],
-    note: 'The park on its paths: the Mall and Literary Walk to Bethesda Terrace and the fountain, along the Lake to Bow Bridge, past Belvedere Castle and Turtle Pond to the Great Lawn, round the Reservoir, up to the Conservatory Garden and Harlem Meer, and home down the West Drive',
-    way: [
-      { near: [40.76760, -73.97900], on: 'West Drive' },
-      { near: [40.77010, -73.97370] },                        // the Mall's foot (Literary Walk)
-      { near: [40.77390, -73.97080] },                        // Bethesda Terrace
-      { near: [40.77560, -73.97170] },                        // Bow Bridge
-      { near: [40.77920, -73.96900] },                        // Belvedere Castle / Turtle Pond
-      { near: [40.78250, -73.96780] },                        // the Great Lawn's north end
-      { near: [40.78560, -73.96650] },                        // the Reservoir (south-west)
-      { near: [40.79040, -73.95810] },                        // the Reservoir (north-east)
-      { near: [40.79380, -73.95230] },                        // the Conservatory Garden
-      { near: [40.79680, -73.95330] },                        // Harlem Meer
-      { near: [40.79760, -73.95980] },                        // Harlem Hill
-      { near: [40.78100, -73.97130], on: 'West Drive' },
-      { near: [40.76760, -73.97900], on: 'West Drive' },
-    ],
-  },
-  {
-    id: 'nyc-bridle-harlem-hill', name: 'Bridle Path & Harlem Hill', tags: ['hilly', 'gravel', 'loop'],
-    note: 'Round the Reservoir on the bridle path\'s fine gravel, then the north end the hard way: up the East Drive to the Meer and over Harlem Hill, the park\'s biggest climb, and down the West Drive back to the Reservoir',
-    kindCost: { path: 3 },
-    way: [
-      { near: [40.78400, -73.96300], kind: 'bridle' },        // the bridle path at the Reservoir's south end
-      { near: [40.78852, -73.96462], kind: 'bridle' },        // its west side
-      { near: [40.79144, -73.95830], kind: 'bridle' },        // its north end
-      { near: [40.78727, -73.95744], kind: 'drive' },         // Engineers' Gate, onto the East Drive
-      { near: [40.79500, -73.95300], kind: 'drive' },         // the Meer
-      { near: [40.79875, -73.95860], kind: 'drive' },         // Harlem Hill
-      { near: [40.79100, -73.96350], kind: 'drive' },         // the West Drive at 96th St
-      { near: [40.78400, -73.96300], kind: 'bridle' },
-    ],
-  },
-];
-
-// (a map's own rides as data, tools/city/<id>-routes.json { trails, routes } — Out West's, 26 Nov 2026: the newer maps
-//  keep their rides beside their config instead of here)
-// (a warped map, tools/citylib/warp.py: its rides moved with it — tools/outwest_warp.py writes <id>-routes.warped.json)
 const CFG_FILE = resolve(root, `tools/city/${CITY}.json`);
 const WARPED = existsSync(CFG_FILE) && JSON.parse(readFileSync(CFG_FILE, 'utf8')).warp && existsSync(resolve(root, `tools/city/${CITY}-routes.warped.json`));
 const ROUTE_FILE = resolve(root, `tools/city/${CITY}-routes${WARPED ? '.warped' : ''}.json`);
 const FILE_ROUTES = existsSync(ROUTE_FILE) ? JSON.parse(readFileSync(ROUTE_FILE, 'utf8')) : null;
-const TRAILS = FILE_ROUTES ? FILE_ROUTES.trails || [] : CITY === 'cny' ? CNY_TRAILS : CITY === 'skan' ? SKAN_TRAILS : CITY === 'nyc' ? [] : PGH_TRAILS;
-const ROUTES = FILE_ROUTES ? FILE_ROUTES.routes : CITY === 'cny' ? CNY_ROUTES : CITY === 'skan' ? SKAN_ROUTES : CITY === 'nyc' ? NYC_ROUTES : CITY === 'pgh' ? PGH_ROUTES : [];
+const TRAILS = FILE_ROUTES ? FILE_ROUTES.trails || [] : CITY === 'cny' ? CNY_TRAILS : CITY === 'skan' ? SKAN_TRAILS : PGH_TRAILS;
+const ROUTES = FILE_ROUTES ? FILE_ROUTES.routes : CITY === 'cny' ? CNY_ROUTES : CITY === 'skan' ? SKAN_ROUTES : CITY === 'pgh' ? PGH_ROUTES : [];
 
 // ---------------------------------------------------------------- the graph as a router
 const M_LAT = 111320, mLon = M_LAT * Math.cos(json.origin.lat * Math.PI / 180);

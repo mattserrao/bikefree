@@ -48,14 +48,6 @@
    "sat": 0.349
   }
  },
- "nyc:fifth": {
-  "kitK": 181,
-  "cityK": 392,
-  "frame": {
-   "luma": 0.382,
-   "sat": 0.336
-  }
- },
  "outwest:kanab": {
   "kitK": 399,
   "cityK": 28,

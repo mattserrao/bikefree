@@ -3576,6 +3576,14 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.30.0 — Central Park as one route (branch `centralpark-test`, 19 Dec)
+Owner: "completely remade … a single route instead of a grid", at Tokyo's quality. The free-ride NYC map is gone; Central Park is the whole Park Drive, 9.8 km, three laps to a race.
+- [x] The drive car-free, with a runners' lane and two bike lanes; the line at Tavern on the Green; peak fall, low golden sun.
+- [x] 6,500 trees from the map's woods and points, the park's paths, lakes at their levels, views opened to what lies off the drive.
+- [x] The city from its own outlines (Tokyo's building system, New York styles: prewar, Fifth Avenue, brownstone, Midtown), 16 named towers at their real places.
+- [x] Race day: grandstands, flags and tents at the line, crowds at the park's corners. Segments, achievements, two jerseys. What riders earned on the old map stays.
+- [ ] The owner's review of the first 2 km; then the rest of the lap polished to it.
+
 ## v1.29.0 — Spin the rider, filter the kit, drag the achievements (branch `kit-swipe-test`, 19 Dec)
 Owner: "in rider kit, have a toggle that filters unlocked vs all equipment"; "Allow drag on the 3d bike and ride so the user can spin"; "on main menu, achievements, able the user to swipe them along".
 - [x] Rider kit: All / Unlocked, with each tab's counts, remembered on the device (not on the Team tab).

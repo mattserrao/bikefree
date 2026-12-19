@@ -19,8 +19,6 @@ import { buildStadiums } from '../city/bridges.js';
 import { glasshouseFrame } from '../structures/glasshouse.js';
 import { cnyLandmarkModels, canalWaterMaterial } from './cny-landmarks.js';
 import { skanLandmarkModels } from './skan-landmarks.js';
-import { nycLandmarkModels, nycPark } from './nyc-landmarks.js';
-import { nycDetailModels } from './nyc-detail.js';   // [nyc-detail 5 Dec]
 import { outwestLandmarkModels } from './outwest-landmarks.js';
 import { trimMaterial, projectTrimUVs } from '../materials/lv-trim.js';   // (Long Valley's trim sheet)
 import { longvalleyLandmarkModels } from './longvalley/index.js';   // (Long Valley's: lighthouse, aqueduct, pillars, bridges… — lv_*)   // (Out West's: the tunnel, hoodoos, arches, buttes, the movie set)
@@ -350,8 +348,6 @@ export function buildPghLandmarks(host, data) {
   if (qcOn()) qcProbe(S, (L.qc ||= { basins: [], benches: [], bridges: [], views: [] }));
   Object.assign(M, cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa, Ca }));
   Object.assign(M, skanLandmarkModels({ S, N, glows, plan, ground, local, L, Wa }));
-  for (const [k, f] of Object.entries(nycLandmarkModels({ S, N, glows, plan, ground, local, L, Wa, host }))) M[`nyc_${k}`] = f;   // (prefixed: PGH has its own obelisk, statue, reservoir…)
-  for (const [k, f] of Object.entries(nycDetailModels({ S, local, L, host }))) M[`nyc_${k}`] = f;   // (nyc_sk: the named skyline's Blender models)
   const ow = outwestLandmarkModels({ S, glows, local, L, host });
   Object.assign(M, ow.models);
   const lv = longvalleyLandmarkModels({ S, glows, local, L, host });
@@ -368,7 +364,7 @@ export function buildPghLandmarks(host, data) {
       for (const e of L.edges) for (let i = 0; i < e.x.length; i++) { const d = Math.hypot(e.x[i] - c.x, e.z[i] - c.z); if (d > 25 && d < 160 && (!best || d < best.d)) best = { d, x: e.x[i], z: e.z[i] }; }
       if (best) for (let t = .06; t <= .88; t += .04) host.addKeepOut(best.x + (c.x - best.x) * t, best.z + (c.z - best.z) * t, 4);
     }
-    try { f(l); made++; if (L.qc && !/lawn|reservoir|view|conservatory|nyc_sk|nyc_cover|nyc_museum/.test(l.model) && l.center) { const c = local(l.center[0], l.center[1]); L.qc.views.push({ x: c.x, z: c.z, name: l.label }); if (/bowbridge|gapstow/.test(l.model)) L.qc.bridges.push({ x: c.x, z: c.z, name: l.label, onWay: !!L.qc.onWay?.includes(l.label) }); } } catch (err) { console.warn(`PGH landmark ${l.label}: ${err.message}`); }
+    try { f(l); made++; if (L.qc && !/lawn|reservoir|view|conservatory/.test(l.model) && l.center) { const c = local(l.center[0], l.center[1]); L.qc.views.push({ x: c.x, z: c.z, name: l.label }); if (/bowbridge|gapstow/.test(l.model)) L.qc.bridges.push({ x: c.x, z: c.z, name: l.label, onWay: !!L.qc.onWay?.includes(l.label) }); } } catch (err) { console.warn(`PGH landmark ${l.label}: ${err.message}`); }
     // [mobile load, 12 Dec] Long Valley's pieces moved to typed arrays as they're built (mesh-builder.js compact): the
     // whole map's landmarks had been held as plain numbers to the end, ~0.5–0.75 GB at the load's peak (phones closed the
     // tab). Their trim UVs are projected first (lv-trim.js projectTrimUVs reads the builder's arrays).
@@ -456,7 +452,6 @@ export function buildPghLandmarks(host, data) {
   }
 
   let park = null;
-  if (data.park) { try { park = nycPark({ S, N, glows, local, L, host }, data.park); made += park.count; } catch (err) { console.warn(`park: ${err.message}`); } }
   // into the scene, as the heroes are
   // [render wave 2, S4] each merged set split into 2 km cells: one mesh spanning the whole map (CNY 134k, SKAN 95k
   // triangles, bounding radius 6.6–9.4 km) was never frustum-culled; the cells behind and beside the camera now are.

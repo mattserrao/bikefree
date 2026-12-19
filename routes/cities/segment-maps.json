@@ -5,7 +5,6 @@
   {"id":"pgh","name":"PGH","kind":"graph","segments":10,"achievements":13},
   {"id":"cny","name":"CNY","kind":"graph","segments":6,"achievements":11},
   {"id":"skan","name":"SKAN","kind":"graph","segments":8,"achievements":14},
-  {"id":"nyc","name":"NYC","kind":"graph","segments":3,"achievements":11},
   {"id":"outwest","name":"Out West","kind":"graph","segments":8,"achievements":13},
   {"id":"longvalley","name":"Côte des Brumes","kind":"graph","segments":13,"achievements":25},
   {"id":"bigsur","name":"Big Sur","kind":"scene","segments":2,"achievements":10},
@@ -73,6 +72,7 @@
   {"id":"paine","name":"Torres del Paine","kind":"scene","segments":4,"achievements":9},
   {"id":"chalten","name":"Fitz Roy","kind":"scene","segments":3,"achievements":8},
   {"id":"castillo","name":"Cerro Castillo","kind":"scene","segments":2,"achievements":9},
-  {"id":"ushuaia","name":"Ushuaia","kind":"scene","segments":4,"achievements":10}
+  {"id":"ushuaia","name":"Ushuaia","kind":"scene","segments":4,"achievements":10},
+  {"id":"centralpark","name":"Central Park","kind":"scene","segments":3,"achievements":8}
  ]
 }

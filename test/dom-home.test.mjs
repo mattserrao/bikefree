@@ -70,12 +70,12 @@ test('[france] Routes: the painted map on top, a row of cards a region; a card o
   assert.deepEqual(names('japan'), ['Shimanami Kaidō', 'Kyoto', 'Mount Fuji', 'Tokyo']);
   assert.deepEqual(names('italy'), ['Cipressa e Poggio', 'Siena', 'Ghisallo', 'Tre Cime', 'Stelvio']);
   assert.ok(['Osnabrück', 'Velodrome', 'Endless'].every((n) => names('other').includes(n)), names('other').join());
-  assert.ok(names('brumes').length > 10 && names('us').includes('NYC'));
+  assert.ok(names('brumes').length > 10 && names('us').includes('Central Park'));
   $('routeCarousels').querySelector('[data-id="builtin-park-siena"]').click();
   assert.equal($('pmName').textContent, 'Siena');
   assert.equal($('pmBack').hidden, false);
   assert.ok($('routeCarousels').querySelector('[data-id="builtin-park-siena"]').classList.contains('on'));
-  $('routeCarousels').querySelector('[data-place="builtin-graph-nyc"]').click();
+  $('routeCarousels').querySelector('[data-place="builtin-graph-outwest"]').click();
   assert.equal($('placePanel').hidden, false, "a city's routes under its map");
   $('pmBack').click();
   await page.until(() => $('placeMap').classList.contains('at-home'), 4000, 'back to Côte des Brumes');

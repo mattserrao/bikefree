@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Central Park's code-built landmarks as placed models. [central park, 19 Dec 2026]
-// The free-ride NYC map drew them at run time (js/world/toolbox/landmarks/nyc-landmarks.js); the route places kits. This runs that code once, offline, and keeps
+// The free-ride NYC map drew them at run time (tools/lib/park-landmarks.js); the route places kits. This runs that code once, offline, and keeps
 // each landmark as an asset pk_<id> of models/nyc/park.json, its origin on its own centre, +x east, +z south (place it with rot 0).
 // Those that stand on the map's own levels (the two bridges, Bethesda's terrace) keep metres above the sea: place them with "yAbs": 0.
 //   node tools/bake_park_landmarks.mjs      reads tools/sources/centralpark-landmarks.json (landmarks, bridge ways, pools: from the old map)
 import { readFileSync, writeFileSync } from 'node:fs';
 import * as THREE from '../vendor/three.js';
 import { MeshBuilder } from '../js/world/toolbox/core/mesh-builder.js';
-import { nycLandmarkModels } from '../js/world/toolbox/landmarks/nyc-landmarks.js';
+import { nycLandmarkModels } from './lib/park-landmarks.js';
 import { orient, centroid, frameOf, makeFrame, inPoly } from '../js/world/toolbox/city/hero-geom.js';
 
 const D = JSON.parse(readFileSync('tools/sources/centralpark-landmarks.json')), [la0, lo0] = [40.782, -73.966], KX = 111320 * Math.cos(la0 * Math.PI / 180);
@@ -32,4 +32,4 @@ for (const l of D.landmarks) {
   M[l.model.replace('nyc_', '')](l); const c = local(...l.center), n = save(`pk_${id}`, S, c), g = save(`pk_${id}-glow`, N, c), ys = S.p.filter((_, i) => i % 3 === 1); let a = 1e9, b = -1e9; for (const y of ys) { a = Math.min(a, y); b = Math.max(b, y); }
   console.log(`pk_${id}`.padEnd(22), `${n} triangles${g ? ` + ${g} lit` : ''}, y ${a.toFixed(1)} to ${b.toFixed(1)}`);
 }
-writeFileSync('models/nyc/park.json', JSON.stringify({ format: 'bikefree-scenery-1', positionScale: 100, note: 'Central Park’s landmarks, baked from js/world/toolbox/landmarks/nyc-landmarks.js by tools/bake_park_landmarks.mjs', assets }));
+writeFileSync('models/nyc/park.json', JSON.stringify({ format: 'bikefree-scenery-1', positionScale: 100, note: 'Central Park’s landmarks, baked from tools/lib/park-landmarks.js by tools/bake_park_landmarks.mjs', assets }));

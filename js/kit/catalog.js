@@ -152,6 +152,11 @@ export const KIT_ITEMS = [
     a: '#f2a05a', b: '#17405c', p: '#2f7a9a', pattern: 'fade' },
   { id: 'jersey-protea', slot: 'jersey', name: 'Protea', how: 'Ride all four routes in South Africa', unlock: [{ type: 'achievement', ids: ['general-region-za'] }],
     a: '#234a39', b: '#17332a', p: '#e8899f', q: '#f6e6da', pattern: 'protea' },
+  // ---------- jerseys: New York and the United States ([central park, 19 Dec 2026])
+  { id: 'jersey-centralpark', slot: 'jersey', name: 'October in the Park', how: 'Ride three laps of Central Park', unlock: [{ type: 'achievement', ids: ['centralpark-stage'] }],
+    a: '#24513a', b: '#1a3a2a', p: '#e8762d', q: '#e9c646', pattern: 'sash' },
+  { id: 'jersey-usa', slot: 'jersey', name: 'Coast to coast', how: 'Ride every route and city in the United States', unlock: [{ type: 'achievement', ids: ['general-region-us'] }],
+    a: '#f4f5f0', b: '#1f2f5c', p: '#b22234', q: '#1f2f5c', pattern: 'hoops' },
   // ---------- jerseys: Australia ([australia, 17 Dec] one for each route, one for all four; the land and its wildlife: wattle, gum, red earth, surf)
   { id: 'jersey-swell', slot: 'jersey', name: 'Southern Ocean', how: 'Finish at Port Campbell', unlock: [{ type: 'achievement', ids: ['apostles-stage'] }],
     a: '#2f86a8', b: '#173c50', p: '#e6c795', pattern: 'fade' },
