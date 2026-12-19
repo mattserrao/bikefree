@@ -3582,7 +3582,8 @@ Owner: "completely remade … a single route instead of a grid", at Tokyo's qual
 - [x] 6,500 trees from the map's woods and points, the park's paths, lakes at their levels, views opened to what lies off the drive.
 - [x] The city from its own outlines (Tokyo's building system, New York styles: prewar, Fifth Avenue, brownstone, Midtown), 16 named towers at their real places.
 - [x] Race day: grandstands, flags and tents at the line, crowds at the park's corners. Segments, achievements, two jerseys. What riders earned on the old map stays.
-- [ ] The owner's review of the first 2 km; then the rest of the lap polished to it.
+- [x] Second pass, the whole lap (owner: "expand on the still weak portions … make this a high quality map"): the mapped rock outcrops, 8,400 shrubs, flowers and reeds, fallen leaves under every tree, the park's stone wall with the avenue round it (taxis, parked cars, awnings), New York apartment fronts, parapets at the real arches, crossings, path mouths through the fences, the Reservoir, Meer and Lake seen from the drive, rowboats, a new Swedish Cottage and Boathouse, calmer reds, smooth lane lines.
+- [ ] The owner's review.
 
 ## v1.29.0 — Spin the rider, filter the kit, drag the achievements (branch `kit-swipe-test`, 19 Dec)
 Owner: "in rider kit, have a toggle that filters unlocked vs all equipment"; "Allow drag on the 3d bike and ride so the user can spin"; "on main menu, achievements, able the user to swipe them along".
