@@ -195,7 +195,7 @@ export const MAPS = {
   centralpark: {
     kind: 'scene', name: 'Central Park', banner: US, retired: 'retired-nyc.json',
     climbs: [{ name: 'Harlem Hill', sub: 'West Drive', fromM: 5480, toM: 5960, slackM: 60, minGain: 18, minAvg: 3 }, { name: 'Cat Hill', sub: 'East Drive', fromM: 2130, toM: 2960, slackM: 0, minGain: 12, minAvg: 1.5 }],
-    sprints: [{ name: 'West Drive', sub: 'to Tavern on the Green', a: 9250, b: 9720, lengthM: 400, maxAvg: 2.5 }],
+    sprints: [{ name: 'West Drive', sub: 'along the Lake', a: 9120, b: 9540, lengthM: 400, maxAvg: 2.5 }],
     achievements(ctx) {
       const A = [], { sets } = ctx, P = [['tavern', 'Tavern on the Green', 110], ['columbus', 'Columbus Circle', 550], ['pond', 'The Pond', 980], ['carousel', 'The Carousel', 1200], ['bethesda', 'Bethesda Terrace', 2045], ['met', 'The Met', 2850], ['engineers', "Engineers' Gate", 3610], ['reservoir', 'The Reservoir', 7900], ['meer', 'Harlem Meer', 5090], ['harlem', 'Harlem Hill', 5790], ['belvedere', 'Belvedere Castle', 8640], ['lake', 'The Lake', 9330]];
       sets.park = P.map(([id, name, m]) => ctx.atPoint(id, name, m, 80));
