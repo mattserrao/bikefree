@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""[central park, 19 Dec 2026] The park inside its wall → routes/scenes/centralpark-park.json: every tree the map knows there, the mapped woods filled with trees, the
+"""[central park, 19 Dec 2026] The park inside its wall → routes/parks/centralpark-grounds.json: every tree the map knows there, the mapped woods filled with trees, the
 tree rows (the Mall's elms), a loose scatter on the open ground; and the paths. Lawns, ball fields, water, rock, the sights and the opened views stay free.
   python3 tools/centralpark_park.py       (after tools/fetch_osm_corridor.py centralpark and tools/newyork_scenes.py)"""
 import json, math, os, random
@@ -73,8 +73,8 @@ def main():
                 elif not wood and not any(w.has(a, b) for w in lawn) and R.random() < (.2 if d < 150 else .1): add(a, b, 9)
             x += 9
         y += 9
-    json.dump({'format': 'bikefree-park-1', 'attribution': 'Map data © OpenStreetMap contributors (ODbL)', 'trees': trees, 'paths': [[k, w] for k, w in W]}, open(P('routes/scenes/centralpark-park.json'), 'w'), separators=(',', ':'))
-    print(f"{len(trees)} trees ({rows} in rows, {mapped} mapped), {len(W)} paths, {os.path.getsize(P('routes/scenes/centralpark-park.json')) // 1024} KB")
+    json.dump({'format': 'bikefree-park-1', 'attribution': 'Map data © OpenStreetMap contributors (ODbL)', 'trees': trees, 'paths': [[k, w] for k, w in W]}, open(P('routes/parks/centralpark-grounds.json'), 'w'), separators=(',', ':'))
+    print(f"{len(trees)} trees ({rows} in rows, {mapped} mapped), {len(W)} paths, {os.path.getsize(P('routes/parks/centralpark-grounds.json')) // 1024} KB")
 
 
 if __name__ == '__main__': main()

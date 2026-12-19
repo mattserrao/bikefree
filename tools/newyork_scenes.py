@@ -26,7 +26,7 @@ ROLES = {'snag': ['redoak0'], 'regrowth': ['scarlet0', 'sugar0'], 'fireweed': 'p
 SWAP = {'alpineflowers': 'parklawn', 'sage': 'azaleab', 'shrub0': 'viburnumb', 'shrub1': 'witchhazel', 'rock0': 'schist0', 'rock1': 'schist1', 'fern': 'fernb', 'grass': 'parklawn', 'beargrass': 'parklawn', 'paintbrush': 'leaffall', 'glacierlily': 'leaffall', 'huckleberry': 'azaleab', 'lupine': 'parklawn'}
 NY = Region('parkland', board='us', words=['GO GO GO!', 'ALLEZ!', 'DIG DEEP', 'NICE LEGS', 'YOU GOT THIS', 'LAST LAP', 'PEDAL!', 'GO LENA', 'GO MARCUS', 'RIDE ON', 'LOOKING GOOD', 'ONE MORE HILL'], shirts=['#1f5fa8', '#f4f5f0', '#e8762d', '#b3262e'], cars=(),
             trees=TREES, crowns=CROWNS, roles=ROLES, swap=SWAP, under=['parklawn', 'leaffall', 'parklawn', 'fernb'], alpine={'redoak': 1}, grasses=[['parklawn', .8], ['leaffall', 1]], cover=('parklawn', 'parklawn', 'leaffall', 'parklawn'),
-            labels={'finish': 'START · FINISH', 'flamme': 'LAST KM', 'km': '{n} KM TO GO', 'start': 'START'}, flags=[US] * 3 + [NYC], tint=('#7f9448', '#93a050', '#6f8a40', '#a89a4a'))
+            packs=(), labels={'finish': 'START · FINISH', 'flamme': 'LAST KM', 'km': '{n} KM TO GO', 'start': 'START'}, flags=[US] * 3 + [NYC], tint=('#7f9448', '#93a050', '#6f8a40', '#a89a4a'))
 # New Yorkers on an October afternoon
 LOOK = {'hairs': [0, 0, 1, 1, 2, 3, 4], 'skin': ['#f0c8a4', '#e2b088', '#c98f63', '#a86f47', '#8a5634', '#6b4128', '#f6d8b8', '#d9a377'], 'jackets': .5, 'sleeves': .85, 'skirts': .08, 'caps': .16, 'packs': .16,
         'shirts': ['#2c3b60', '#3a3f45', '#e9e6de', '#8a3a2c', '#5f6b52', '#c9a24a', '#7a2f36', '#3f5a6b', '#6b4a34', '#a9b7c6', '#1b1d21', '#4f6f8a', '#b5602c'], 'pants': ['#23262c', '#2c3446', '#34455f', '#1b1d21', '#6b6252', '#4a5060'], 'shorts': ['#23262c', '#2c3446', '#3c3f45'], 'skirtCols': ['#23262c', '#6b5a4c', '#7a3f46']}
@@ -147,7 +147,7 @@ def centralpark():
     for m in (END - 78, END - 64, 66, 82, 98): beside_road('cp_flags', m, -13)
     for m in (END - 60, END - 52, END - 44, 150, 158, 166): beside_road('cp_tent', m, 15)
     S['paving'] = []
-    S['parkGrounds'] = {'file': 'routes/scenes/centralpark-park.json', 'reachM': 420, 'path': '#8f8b83', 'bridle': '#9a8468', 'drive': '#83827e'}
+    S['parkGrounds'] = {'file': 'routes/parks/centralpark-grounds.json', 'reachM': 420, 'path': '#8f8b83', 'bridle': '#9a8468', 'drive': '#83827e'}
     S['buildingKit'] = kit([{'preset': 'nyc-brownstone'}]); S['lookouts'] = []
     S['life'].update(eagles=1, ravens=3)
     S['finishView'] = {**FINISH_VIEW, 'coastM': 36, 'brakeMps2': 2.8, 'side': 'left', 'lane': .2, 'bearingDeg': 150, 'pushM': 8, 'liftM': 6, 'pitchDeg': 3, 'arcM': 8, 'arcUpM': 4}

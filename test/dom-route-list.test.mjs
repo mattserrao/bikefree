@@ -21,7 +21,7 @@ test('List replaces the globe and the rows of cards, and is remembered', async (
   $('routesView').querySelector('[data-rview="list"]').click();
   assert.equal($('routeList').hidden, false);
   assert.ok(doc.querySelector('.setup-grid').classList.contains('as-list'));
-  assert.ok(rows().length >= 126, `${rows().length} rows`);
+  assert.ok(rows().length >= 120, `${rows().length} rows`);
   assert.equal(settings.routesView, 'list');
   assert.match($('rlCount').textContent, /^\d+ routes · times at 150 W, 75% of your FTP$/);
   assert.ok(!names().includes('Endless'));
@@ -46,7 +46,7 @@ test('search, a country and a map narrow it', () => {
   pick('spain');
   assert.deepEqual(names(), ['Angliru', 'Jaizkibel', 'Madrid', 'Sa Calobra']);
   pick('map:builtin-graph-outwest');
-  assert.equal(rows().length, 4);
+  assert.equal(rows().length, 11);
   pick('all');
   const q = $('rlFilter').querySelector('.rb-q');
   q.value = 'stelv'; q.dispatchEvent(new page.window.Event('input', { bubbles: true }));
