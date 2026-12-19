@@ -7,7 +7,7 @@ gates and a fountain. [tokyo, second pass, 19 Dec 2026] (owner: "use blender, ai
 Axes: Blender's, the front +Y, the foot at z 0 (written out as three.js: x, z, −y). Each corner carries: position, smooth normal, colour with baked shade (48 rays a corner, the ground counted),
 how much it glows, whether it takes the instance's paint, how glossy it is, and a place on the sheet. Two levels of detail (the second by Blender's decimate). Drawn by js/world/toolbox/city/tokyo-street.js.
 """
-import base64, json, math, os, random, struct, sys
+import base64, json, math, os, random, struct, sys, tempfile
 import bpy, bmesh
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
@@ -314,7 +314,7 @@ def models():
     for f in ASSETS:
         if only and f.__name__ not in only: continue
         p = P(f.__name__); f(p); V, T, tree = bake(p); V1, T1, _ = bake(p, LOD1.get(f.__name__, .3)); assert len(V) < 65536, f.__name__; out[f.__name__] = [pack(V, T), pack(V1, T1)]; xs = [v[0] for v in V]; tot += len(T); print(f'{f.__name__:12s} {len(T):6d} / {len(T1):5d} tris  {max(v.x for v in xs) - min(v.x for v in xs):.1f} × {max(v.y for v in xs) - min(v.y for v in xs):.1f} × {max(v.z for v in xs):.1f} m', flush=True)
-    if only: json.dump(out, open('/tmp/street-part.json', 'w')); return
+    if only: json.dump(out, open(os.path.join(tempfile.gettempdir(), 'street-part.json'), 'w')); return
     F = os.path.join(ROOT, 'models/nippon/tokyo-street.json'); json.dump({'format': 'bikefree-street-1', 'note': 'Tokyo’s street: tools/blender/nippon/tokyo_street.py', 'sheet': 'models/nippon/tokyo-street.webp', 'assets': out}, open(F, 'w'), separators=(',', ':')); print(tot, 'triangles', os.path.getsize(F) // 1024, 'KB')
 
 

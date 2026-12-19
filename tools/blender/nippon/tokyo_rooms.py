@@ -6,10 +6,10 @@
 Each room is W × H × D metres, open at the front; the camera stands D m before the opening, its frame exactly the opening. So a point h in the room lies in the picture at
 .5 + (h.xy / (W, H) − .5) · D / (D + h.z): the shader's ray meets the box, and reads the render there (city-blocks.js cbRoom). Cells 512 × 256, four across, eight down.
 """
-import bpy, math, os, random, sys, time
+import bpy, math, os, random, sys, tempfile, time
 from mathutils import Vector
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-TMP = os.environ.get('ROOMS_TMP', '/tmp/rooms'); W, H, D = 7.2, 3.6, 5.4
+TMP = os.environ.get('ROOMS_TMP') or os.path.join(tempfile.gettempdir(), 'rooms'); W, H, D = 7.2, 3.6, 5.4
 _m = {}
 
 
