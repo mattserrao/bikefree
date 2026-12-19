@@ -101,6 +101,7 @@ def main():
         x, y = R2.uniform(park.x0, park.x1), R2.uniform(park.y0, park.y1)
         if ice < 130 and park.has(x, y) and 11 < dist(x, y) < 70 and roomy(x, y, 1) and dry(x, y): rocks.append([R2.choice(['erratic1', 'erratic2', 'erratic3']), *ll(x, y), R2.randrange(360), round(R2.uniform(.5, 1.25), 2)]); ice += 1
     lanes = [(*xy((q['lat'], q['lon'])), q['widthM'] / 2) for q in S['viewLanes'] if 'lat' in q]; seen = lambda x, y: any((x - u) ** 2 + (y - v) ** 2 < r * r for u, v, r in lanes)
+    rocks = [q for q in rocks if not (q[4] > 1.2 and seen(*xy((q[1], q[2])))) ]      # (none so big that it stands in an opened view)
     rk = [(*xy((q[1], q[2])), 2.2 * q[4]) for q in rocks]; put = {}
     def bush(kind, x, y, k, gap=.8, low=False):
         if not park.has(x, y) or dist(x, y) < 8.7 or not roomy(x, y, .5) or not dry(x, y) or (not low and seen(x, y)) or any((x - u) ** 2 + (y - v) ** 2 < r * r * .5 for u, v, r in rk): return

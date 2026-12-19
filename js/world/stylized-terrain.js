@@ -893,7 +893,7 @@ export class StylizedTerrain {
     const material = makeLakeWaterMaterial(this.uniforms, this.config.palette.water, water.shallowWater || this.config.palette.shallowWater, this.config.palette.canopy);
     this.mistOpacity = { value: 0 };
     this.mistMaterial = makeLakeMistMaterial(this.uniforms, this.mistOpacity);
-    this.lakeMaterial = material;
+    this.lakeMaterial = material; if (water.mirror != null) material.uniforms.bfMirror.value = water.mirror;
     const nw = this.landscape.terrain.bounds, dx = (nw.maxX - nw.minX) / (W - 1), dz = (nw.maxZ - nw.minZ) / (H - 1);
     const levels = new Map(t.lakes.map((l) => [l.id, l.level]));
     const CH = 26;   // cells per chunk side (~800 m)
@@ -949,7 +949,7 @@ export class StylizedTerrain {
     const material = makeLakeWaterMaterial(this.uniforms, this.config.palette.water, water.shallowWater || this.config.palette.shallowWater, this.config.palette.canopy || this.config.palette.forest);
     this.mistOpacity = { value: 0 };
     this.mistMaterial = makeLakeMistMaterial(this.uniforms, this.mistOpacity);
-    this.lakeMaterial = material;
+    this.lakeMaterial = material; if (water.mirror != null) material.uniforms.bfMirror.value = water.mirror;
     const W = L.nx, H = L.ny, CH = 120;   // ~2.4 km chunks: the lakes are big and flat, few draw calls
     const lakeOf = (k) => L.byId.get(L.ids[k]);
     for (let cj = 0; cj < H - 1; cj += CH) for (let ci = 0; ci < W - 1; ci += CH) {
@@ -1016,7 +1016,7 @@ export class StylizedTerrain {
     this._timeKey = key;   // ([11 Dec] the moments' and the soundscape's time of day: toolbox/life/map-life.js)
     if (!this.mistOpacity) return;
     const mist = this.config.atmosphere?.lakeMist ?? 0;
-    this.mistOpacity.value = (this.config.water?.mist ?? 1) * mist * ({ morning: 1, golden: .55 }[key] || 0);
+    this.mistOpacity.value = mist * ({ morning: 1, golden: .55 }[key] || 0);
     for (const m of this.mistMeshes || []) m.visible = this.mistOpacity.value > 0;
   }
 
