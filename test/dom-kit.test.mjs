@@ -100,3 +100,40 @@ test('[1.3.2] the Team tab: your team\'s name and code (letters only, three), yo
   assert.equal(raceTeam().kit.jersey.logo, 'schoeller');
   $('kitDlg').close();
 });
+
+test('[1.29.0] All / Unlocked: only what\'s earned, kept between tabs and remembered; not on the Team tab', () => {
+  const w = page.window, tab = (s) => $('kitTabs').querySelector(`[data-slot="${s}"]`).click(), items = () => [...$('kitGrid').querySelectorAll('.kit-item')];
+  const btn = (k) => $('kitShow').querySelector(`[data-show="${k}"]`);
+  tab('jersey');
+  const all = items().length, mine = items().filter((i) => !i.classList.contains('locked')).length;
+  assert.ok(mine > 0 && mine < all);
+  assert.equal(btn('all').textContent, `All ${all}`); assert.equal(btn('unlocked').textContent, `Unlocked ${mine}`);
+  btn('unlocked').click();
+  assert.equal(items().length, mine); assert.ok(items().every((i) => !i.classList.contains('locked')));
+  assert.equal(btn('unlocked').getAttribute('aria-pressed'), 'true');
+  tab('helmet'); assert.ok(items().length && items().every((i) => !i.classList.contains('locked')));
+  assert.equal(w.localStorage.getItem('bikefree.kitShow'), 'unlocked');
+  tab('team'); assert.equal($('kitShow').hidden, true);
+  tab('jersey'); assert.equal($('kitShow').hidden, false);
+  btn('all').click(); assert.equal(items().length, all);
+});
+
+test('[1.29.0] the turntable: turns by itself, a drag takes it over, a throw dies away, the tip is kept in bounds', async () => {
+  const { makeSpin } = await import('../js/app/kit-ui.js');
+  const w = page.window, c = page.document.createElement('canvas');
+  let held = 0;
+  const s = makeSpin(c, () => held++);
+  const ev = (type, x, y, t) => { const e = new w.Event(type); Object.assign(e, { pointerId: 1, button: 0, clientX: x, clientY: y }); Object.defineProperty(e, 'timeStamp', { value: t }); c.dispatchEvent(e); };
+  s.step(1); assert.ok(s.yaw > 0, 'turning by itself');
+  const y0 = s.yaw;
+  ev('pointerdown', 100, 100, 1000); s.step(1); assert.equal(s.yaw, y0, 'held: still');
+  ev('pointermove', 185, 100, 1016);
+  assert.ok(Math.abs(s.yaw - y0 - Math.PI / 2) < 1e-6, 'a quarter of the picture: a quarter turn');
+  ev('pointermove', 185, 5000, 1032); assert.ok(s.pitch <= 1.1);
+  ev('pointermove', 205, 5000, 1048); ev('pointerup', 205, 5000, 1050);
+  const y1 = s.yaw; s.step(.1); assert.ok(s.yaw > y1, 'thrown: carries on');
+  for (let i = 0; i < 100; i++) s.step(.1);
+  const y2 = s.yaw; s.step(.1); assert.ok(Math.abs(s.yaw - y2) < 1e-6, 'then stops, and stays');
+  assert.equal(held, 1);
+  const y3 = s.yaw; s.dispose(); ev('pointerdown', 0, 0, 2000); ev('pointermove', 90, 0, 2016); assert.equal(s.yaw, y3, 'closed: lets go');
+});

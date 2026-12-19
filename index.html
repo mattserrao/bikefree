@@ -668,12 +668,13 @@
     <form method="dialog">
       <h2>Rider kit</h2><button value="close" class="dlg-x" aria-label="Close" title="Close" formnovalidate>×</button>
       <div class="kit-body">
-        <div class="kit-view"><canvas id="kitView" width="360" height="360"></canvas><div class="kit-count muted small" id="kitCount"></div></div>
+        <div class="kit-view"><canvas id="kitView" width="360" height="360" tabindex="0" role="img" aria-label="Your rider and bike in 3D: drag, or use the arrow keys, to turn them"></canvas><span class="kit-spin" id="kitSpin" aria-hidden="true">↔ Drag to spin</span><div class="kit-count muted small" id="kitCount"></div></div>
         <div class="kit-pick">
           <div class="kit-tabs" id="kitTabs" role="tablist">
             <div class="seg"><span class="kit-group">Rider</span><button type="button" data-slot="jersey" class="on">Jersey</button><button type="button" data-slot="shorts">Shorts</button><button type="button" data-slot="helmet">Helmet</button><button type="button" data-slot="glasses">Glasses</button><button type="button" data-slot="gloves">Gloves</button><button type="button" data-slot="socks">Socks</button><button type="button" data-slot="skin">Skin</button><button type="button" data-slot="emote">Emotes</button><button type="button" data-slot="team">Team</button></div>
             <div class="seg"><span class="kit-group">Bike</span><button type="button" data-slot="bike">Frame</button><button type="button" data-slot="frame">Paint</button><button type="button" data-slot="wheelset">Wheels</button><button type="button" data-slot="wheels">Rims</button><button type="button" data-slot="tyres">Tyres</button><button type="button" data-slot="tape">Bar tape</button></div>
           </div>
+          <div class="seg kit-show" id="kitShow" role="group" aria-label="Which items to show"><button type="button" data-show="all">All</button><button type="button" data-show="unlocked">Unlocked</button></div>
           <div class="kit-grid" id="kitGrid"></div>
           <div class="kit-detail muted small" id="kitDetail"></div>
         </div>
