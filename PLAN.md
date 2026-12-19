@@ -3576,6 +3576,12 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.29.0 — Spin the rider, filter the kit, drag the achievements (branch `kit-swipe-test`, 19 Dec)
+Owner: "in rider kit, have a toggle that filters unlocked vs all equipment"; "Allow drag on the 3d bike and ride so the user can spin"; "on main menu, achievements, able the user to swipe them along".
+- [x] Rider kit: All / Unlocked, with each tab's counts, remembered on the device (not on the Team tab).
+- [x] Rider kit: drag the 3D rider to spin it, up and down to tip the view; a throw carries on; arrow keys too. It turns by itself until you take hold (`makeSpin`, js/app/kit-ui.js).
+- [x] The home's achievements: a finger and a trackpad already swiped them; a mouse now drags them too (`js/app/drag-scroll.js`). A drag never opens the card.
+
 ## v1.28.1 — Achievement targets and icons (branch `achievement-targets-test`, 18 Dec)
 Owner: "Yes" (fix all three left from the achievements review).
 - [x] Round milestones in miles, the words and the target together (`js/ach-units.js`): "100 km" is 60 mi, 500 is 300, 1,000 is 600; 25,000 m climbed is 80,000 ft. A little under the metric figure, so what was done stays done. Metric is unchanged.

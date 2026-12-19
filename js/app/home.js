@@ -22,6 +22,7 @@ import { ACH_ICONS } from './ach-toast.js';   // [1.5.2]
 import { buildFeed, levelTimes, catOf } from './ach-feed.js';
 import { paintAvatar } from './country-flags.js';
 import { nextGoals } from './general-ui.js';
+import { dragScroll } from './drag-scroll.js';   // [1.29.0]
 import { goLabel } from './ach-go.js';   // [1.28.0] a goal opens what earns it
 import { loadAchievementsDoc, segmentMaps, startedGoals } from './segments-ui.js';
 /** [1.28.0] the home's Achievements row: the latest earned, then the goals nearest done. */
@@ -305,6 +306,7 @@ function drawAchRow(cards) {
   achMark = mark; mark();
 }
 let achMark = () => {};
+dragScroll($('hubAchList'), '.ach-row', { calm: reduceMotion });
 addEventListener('resize', () => achMark());
 $('hubAchNav').addEventListener('click', (e) => {   // (a mouse's arrows: a screenful of cards at a time)
   const b = e.target.closest('button'), row = $('hubAchList').querySelector('.ach-row');

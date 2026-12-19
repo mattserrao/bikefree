@@ -140,6 +140,15 @@ function renderProfileKit() {
 
 // ---------- the picker ----------
 let slot = 'jersey', view = null;
+// [1.29.0] (owner: "a toggle that filters unlocked vs all equipment") kept on this device, for every tab but Team
+const SHOW = 'bikefree.kitShow';
+let show = (() => { try { return localStorage.getItem(SHOW) === 'unlocked' ? 'unlocked' : 'all'; } catch { return 'all'; } })();
+$('kitShow').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-show]'); if (!b) return;
+  show = b.dataset.show;
+  try { localStorage.setItem(SHOW, show); } catch { /* private mode: this visit only */ }
+  renderGrid(); $('kitGrid').scrollTop = 0;
+});
 
 // [1.3.2] the Team tab: your team's name and code, your teammates' jersey (one you've earned, or yours), your flag
 function renderTeam(g) {
@@ -169,17 +178,24 @@ countriesRidden().then((s) => { lastFlags = [...s]; }).catch(() => {});
 
 function renderGrid() {
   const g = $('kitGrid'); if (!g) return;
+  $('kitShow').hidden = slot === 'team';
   if (slot === 'team') {
     for (const t of $('kitTabs').querySelectorAll('button')) t.classList.toggle('on', t.dataset.slot === slot);
     countriesRidden().then((s) => { lastFlags = [...s]; if (slot === 'team') renderTeam(g); }).catch(() => renderTeam(g));
     renderTeam(g);
     return;
   }
-  g.innerHTML = KIT_ITEMS.filter((i) => i.slot === slot).map((i) => {
+  const all = KIT_ITEMS.filter((i) => i.slot === slot), mine = all.filter((i) => unlocked.has(i.id));
+  for (const b of $('kitShow').children) {
+    const on = b.dataset.show === show;
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    b.textContent = b.dataset.show === 'all' ? `All ${all.length}` : `Unlocked ${mine.length}`;
+  }
+  g.innerHTML = (show === 'all' ? all : mine).map((i) => {
     const got = unlocked.has(i.id), on = choice[slot] === i.id;
     return `<button type="button" class="kit-item${on ? ' on' : ''}${got ? '' : ' locked'}${i.slot === 'skin' ? ' skin' : ''}" data-id="${i.id}" title="${escapeHtml(got ? i.name : `${i.name} — ${inUnits(i.how)}`)}">` +
       `<span class="kit-sw${i.slot === 'bike' || i.slot === 'wheelset' || i.slot === 'emote' ? ' drawn' : ''}" style="background:${swatchCss(i)}"></span><span>${escapeHtml(i.name)}</span>${got ? '' : `<span class="lock">🔒 ${escapeHtml(inUnits(i.how))}</span>`}</button>`;
-  }).join('');
+  }).join('') || '<p class="muted small kit-none">None unlocked yet. Tap All to see how to earn them.</p>';
   for (const t of $('kitTabs').querySelectorAll('button')) t.classList.toggle('on', t.dataset.slot === slot);
   const cur = KIT_BY_ID[choice[slot]];
   $('kitDetail').textContent = slot === 'emote' ? 'Pick one to see it' : cur ? `Wearing: ${cur.name}` : '';
@@ -197,6 +213,46 @@ function pick(id) {
   renderGrid(); renderProfileKit();
 }
 
+/** The picker's camera: how far off, which way round (unit x, z) and the height it looks at. */
+const VIEW = { r: 3.85, x: .763, z: .646, y: .78, pitch: .166 };
+/** [1.29.0] The turntable: { yaw, pitch, step(dt), dispose() }; `held` is called once, when the rider's first taken hold of. */
+export function makeSpin(canvas, held = () => {}) {
+  const S = { yaw: 0, pitch: VIEW.pitch, v: .5, auto: true };
+  const off = new AbortController(), on = (t, f) => canvas.addEventListener(t, f, { signal: off.signal });
+  let d = null;
+  const take = () => { if (S.auto) { S.auto = false; held(); } S.v = 0; };
+  on('pointerdown', (e) => {
+    if (e.button > 0 || d) return;
+    d = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp };
+    take();
+    canvas.classList.add('held');
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* the pointer's gone */ }
+  });
+  on('pointermove', (e) => {
+    if (!d || e.pointerId !== d.id) return;
+    const turn = (e.clientX - d.x) * 2 * Math.PI / Math.max(200, canvas.clientWidth || 340);   // (across the picture: once round)
+    S.yaw += turn;
+    S.pitch = Math.min(1.1, Math.max(-.1, S.pitch + (e.clientY - d.y) * .006));
+    const dt = (e.timeStamp - d.t) / 1000;
+    if (dt > 0) S.v = .6 * Math.max(-12, Math.min(12, turn / dt)) + .4 * S.v;
+    d.x = e.clientX; d.y = e.clientY; d.t = e.timeStamp;
+  });
+  const end = (e) => {
+    if (!d || e.pointerId !== d.id) return;
+    if (e.type === 'pointercancel' || e.timeStamp - d.t > 80) S.v = 0;   // (held still, then let go: it stays)
+    d = null; canvas.classList.remove('held');
+  };
+  on('pointerup', end); on('pointercancel', end);
+  on('keydown', (e) => {
+    const k = { ArrowLeft: [-.3, 0], ArrowRight: [.3, 0], ArrowUp: [0, .12], ArrowDown: [0, -.12] }[e.key]; if (!k) return;
+    e.preventDefault(); take();
+    S.yaw += k[0]; S.pitch = Math.min(1.1, Math.max(-.1, S.pitch + k[1]));
+  });
+  S.step = (dt) => { if (d) return; S.yaw += S.v * dt; if (!S.auto) S.v *= Math.exp(-3 * dt); };   // (the throw dies away)
+  S.dispose = () => { off.abort(); canvas.classList.remove('held'); };
+  return S;
+}
+
 /** The rider turning in 3D on the picker's canvas: its own small renderer, made on open, disposed on close. */
 async function openView(canvas) {
   const [THREE, { loadRider }] = await Promise.all([import('../../vendor/three.js'), import('../world/rider.js')]);
@@ -212,21 +268,31 @@ async function openView(canvas) {
   const sun = new THREE.DirectionalLight(0xfff2dd, 2.4); sun.position.set(3, 5, 2); scene.add(sun);
   const back = new THREE.DirectionalLight(0x9fc4ff, .9); back.position.set(-3, 2, -3); scene.add(back);
   let rider = null, raf = 0, t0 = performance.now(), dead = false;
+  // [1.29.0] (owner: "Allow drag on the 3d bike and ride so the user can spin") the rider on a turntable: it turns by itself
+  //  until you take hold, then it's yours (a drag, a throw, the arrow keys). The camera tips with an up-and-down drag.
+  //  (the model places itself in the world, whatever it's in: so the camera and the lights go round it, which looks the same)
+  const round = new THREE.Group(); round.add(cam, sun, back); scene.add(round);
+  const spin = makeSpin(canvas, () => { $('kitSpin').hidden = true; });
+  $('kitSpin').hidden = false;
   const V = {
     setKit(k) { rider?.setKit(k); },
     emote(n) { rider?.emote?.(n); },
-    dispose() { dead = true; cancelAnimationFrame(raf); if (rider) rider.dispose(); renderer.dispose(); },
+    dispose() { dead = true; cancelAnimationFrame(raf); spin.dispose(); if (rider) rider.dispose(); renderer.dispose(); },
   };
   view = V;
   try { rider = await loadRider(); } catch (err) { log('app', `Kit preview: ${err?.message || err}`, 'debug'); }
   if (dead) { rider?.dispose(); return V; }
   if (rider) { scene.add(rider.group); rider.setKit(playerKit() || resolveKit(choice)); }
-  const fwd = new THREE.Vector3(), pos = new THREE.Vector3();
+  const fwd = new THREE.Vector3(0, 0, 1), pos = new THREE.Vector3();   // (it rides straight ahead: turning the model itself would lean it into a bend)
+  let was = t0;
   const frame = (now) => {
     if (dead) return;
     raf = requestAnimationFrame(frame);
-    const t = (now - t0) / 1000, a = t * .5;
-    if (rider) rider.update(pos, fwd.set(Math.sin(a), 0, Math.cos(a)), t * 4, 6, 1 / 60);   // (turning slowly, pedalling)
+    const t = (now - t0) / 1000;
+    spin.step(Math.min(.1, Math.max(0, now - was) / 1000)); was = now;
+    round.rotation.y = -spin.yaw;
+    cam.position.set(Math.cos(spin.pitch) * VIEW.r * VIEW.x, VIEW.y + Math.sin(spin.pitch) * VIEW.r, Math.cos(spin.pitch) * VIEW.r * VIEW.z); cam.lookAt(0, VIEW.y, 0);
+    if (rider) rider.update(pos, fwd, t * 4, 6, 1 / 60);   // (pedalling)
     renderer.render(scene, cam);
   };
   raf = requestAnimationFrame(frame);
