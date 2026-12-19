@@ -46,11 +46,11 @@ function profileOf(it) {
   if (!ownProfiles.has(r)) { const lengthM = r.lapM || (r.oneWay ? r.turnS : r.total); ownProfiles.set(r, { p: packGrades(r.grade, lengthM), lengthM, climbM: r.lapClimbM ?? r.oneWay?.ascent ?? r.ascent }); }
   return ownProfiles.get(r);
 }
-/** Minutes to ride a route once at 75 % of FTP, at your weight (kept until either changes); null when its profile isn't known. */
+/** Minutes to ride a route once at 75 % of FTP (or `watts`), at your weight (kept until either changes); null when its profile isn't known. */
 const timeCache = new WeakMap();
-export function minutesOf(f) {
+export function minutesOf(f, watts = steadyWatts()) {
   if (!f.profile || f.km == null) return null;
-  const params = session.physicsParams(), watts = steadyWatts(), key = `${watts}|${JSON.stringify(params)}`, c = timeCache.get(f);
+  const params = session.physicsParams(), key = `${watts}|${JSON.stringify(params)}`, c = timeCache.get(f);
   if (c?.key === key) return c.min;
   const min = rideTimeS(f.profile, f.km * 1000, { watts, params }) / 60;
   timeCache.set(f, { key, min });
@@ -131,7 +131,7 @@ export function passes(f, s) {
 /** The Routes view's own filters (the map picks the region). */
 export const routesFilter = newFilters();
 /** What each sort goes by ([1.26.0] difficulty and estimated time too). */
-export const SORT_VALUE = { az: (f) => f.name, length: (f) => f.km, climb: (f) => f.climb, diff: (f) => f.score, time: minutesOf };
+export const SORT_VALUE = { az: (f) => f.name, length: (f) => f.km, climb: (f) => f.climb, diff: (f) => f.score, time: (f) => minutesOf(f) };
 /** A sort's comparer on facts (`s.desc`: the other way round; a route without that number always last), or null for the list's own order. */
 export function sorter(s) {
   const of = SORT_VALUE[s.sort], way = s.desc ? -1 : 1;

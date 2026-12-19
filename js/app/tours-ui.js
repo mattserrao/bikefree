@@ -58,40 +58,46 @@ const tourImage = (def) => def.image || def.stages.map(stageImage).find(Boolean)
 const jerseySvg = (j) => `<em class="rc-j rc-${j}"></em>`;
 
 // ---------- the continue bars ----------
-function renderContinue() {
+// ([1.26.0] the home screen's is one of Today's ride's three cards: js/app/today.js draws it from tourSlide)
+function tourNow() {
   const t = activeTour();
-  for (const id of ['hubCont', 'rvCont']) {
-    const el = $(id);
-    if (!el) continue;
-    if (!t) { el.hidden = true; el.innerHTML = ''; continue; }
-    const st = t.stages[t.stage], info = stageInfo(st), J = jerseys(t), gc = standings(t, 'gc'), me = gc.findIndex((r) => r.id === 'you');
-    const gap = me > 0 ? ` · ${ord(me + 1)} overall, ${fmtT(gc[me].value - gc[0].value)} down` : me === 0 && t.stage > 0 ? ' · you lead the overall' : '';
-    const worn = Object.entries(J).filter(([j, v]) => v === 'you' && j !== 'equipo').map(([j]) => JERSEYS[j]);
-    // [1.0.2] (owner: "If you have an active tour, it should be on the main page to resume on your next ride") the home
-    // screen's "Today's ride": the stage's picture, its profile, where you stand, and one click to ride it
-    if (id === 'hubCont') {
-      const img = stageImage(st) || tourImage(TOUR_BY_ID[t.id] || t);
-      el.classList.add('hub-today');
-      el.innerHTML = `${img ? `<img class="td-img" src="${escapeHtml(img)}" alt="">` : ''}<div class="td-body">
-        <small class="td-k">Today's ride · ${escapeHtml(t.name)}</small>
-        <b class="td-t">Stage ${t.stage + 1} of ${t.stages.length} · ${escapeHtml(info.name)}</b>
-        <small class="td-s">${info.km != null ? `${fmtDist(info.km * 1000, 1)} ${distUnit()}` : ''}${info.climb != null ? ` · ${fmtElev(info.climb)} ${elevUnit()} climbing` : ''}${gap}${worn.length ? ` · you wear ${worn.join(', ')}` : ''}</small>
-        <svg class="td-prof" id="tdProf" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"></svg>
-        <div class="td-acts"><button type="button" class="primary" data-tour-go ${trainer.connected ? '' : 'data-pair'}>${trainer.connected ? `Ride stage ${t.stage + 1}` : 'Pair your trainer to ride'}</button>
-          <span class="hc-j">${Object.entries(J).filter(([j, v]) => v === 'you' && j !== 'equipo').map(([j]) => jerseySvg(j)).join('')}</span>
-          <button type="button" class="link" data-tour-view>Standings</button></div></div>`;
-      el.hidden = false;
-      drawStageProfile(st, info);
-      continue;
-    }
-    el.innerHTML = `<span class="hc-j">${Object.entries(J).filter(([j, v]) => v === 'you' && j !== 'equipo').map(([j]) => jerseySvg(j)).join('') || jerseySvg('lider')}</span>` +
-      `<div class="hc-t"><b>${t.stage === 0 ? 'Start' : 'Continue'} ${escapeHtml(t.name)} · Stage ${t.stage + 1} of ${t.stages.length}</b>` +
-      `<small>${escapeHtml(info.name)}${info.km != null ? ` · ${fmtDist(info.km * 1000, 1)} ${distUnit()}` : ''}${gap}${worn.length ? ` · you wear ${worn.join(', ')}` : ''}</small></div>` +
-      `<button type="button" class="primary" data-tour-go ${trainer.connected ? '' : 'data-pair'}>${trainer.connected ? `Ride stage ${t.stage + 1}` : 'Pair your trainer'}</button>` +
-      (id === 'rvCont' ? '<button type="button" class="hbtn" data-tour-abandon>Abandon tour</button>' : '');
-    el.hidden = false;
-  }
+  if (!t) return null;
+  const st = t.stages[t.stage], info = stageInfo(st), J = jerseys(t), gc = standings(t, 'gc'), me = gc.findIndex((r) => r.id === 'you');
+  const gap = me > 0 ? ` · ${ord(me + 1)} overall, ${fmtT(gc[me].value - gc[0].value)} down` : me === 0 && t.stage > 0 ? ' · you lead the overall' : '';
+  const mine = Object.entries(J).filter(([j, v]) => v === 'you' && j !== 'equipo').map(([j]) => j), worn = mine.map((j) => JERSEYS[j]);
+  return { t, st, info, gap, mine, wear: worn.length ? ` · you wear ${worn.join(', ')}` : '' };
 }
+function renderContinue() {
+  document.dispatchEvent(new (document.defaultView?.Event || Event)('bf:tours'));
+  const el = $('rvCont'), n = tourNow();
+  if (!el) return;
+  if (!n) { el.hidden = true; el.innerHTML = ''; return; }
+  const { t, info, gap, mine, wear } = n;
+  el.innerHTML = `<span class="hc-j">${mine.map(jerseySvg).join('') || jerseySvg('lider')}</span>` +
+    `<div class="hc-t"><b>${t.stage === 0 ? 'Start' : 'Continue'} ${escapeHtml(t.name)} · Stage ${t.stage + 1} of ${t.stages.length}</b>` +
+    `<small>${escapeHtml(info.name)}${info.km != null ? ` · ${fmtDist(info.km * 1000, 1)} ${distUnit()}` : ''}${gap}${wear}</small></div>` +
+    `<button type="button" class="primary" data-tour-go ${trainer.connected ? '' : 'data-pair'}>${trainer.connected ? `Ride stage ${t.stage + 1}` : 'Pair your trainer'}</button>` +
+    '<button type="button" class="hbtn" data-tour-abandon>Abandon tour</button>';
+  el.hidden = false;
+}
+/** [1.0.2] (owner: "If you have an active tour, it should be on the main page to resume on your next ride") "Today's ride", the
+ *  tour's card: the stage's picture, its profile, where you stand, and one click to ride it. */
+export function tourSlide() {
+  const n = tourNow();
+  if (!n) return '';
+  const { t, st, info, gap, mine, wear } = n, img = stageImage(st) || tourImage(TOUR_BY_ID[t.id] || t);
+  return `${img ? `<img class="td-img" src="${escapeHtml(img)}" alt="">` : '<span class="td-img td-noimg" aria-hidden="true"></span>'}<div class="td-body">
+    <small class="td-k">Today's ride · ${t.stage ? 'Continue' : 'Start'} ${escapeHtml(t.name)}</small>
+    <b class="td-t">Stage ${t.stage + 1} of ${t.stages.length} · ${escapeHtml(info.name)}</b>
+    <small class="td-s">${info.km != null ? `${fmtDist(info.km * 1000, 1)} ${distUnit()}` : ''}${info.climb != null ? ` · ${fmtElev(info.climb).toLocaleString()} ${elevUnit()} climbing` : ''}${gap}${wear}</small>
+    <svg class="td-prof" id="tdProf" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="td-acts"><button type="button" class="primary" data-tour-go ${trainer.connected ? '' : 'data-pair'}>${trainer.connected ? `Ride stage ${t.stage + 1}` : 'Pair your trainer to ride'}</button>
+      <span class="hc-j">${mine.map(jerseySvg).join('')}</span>
+      <button type="button" class="link" data-tour-view>Standings</button></div></div>`;
+}
+export function drawTourSlide() { const n = tourNow(); if (n) drawStageProfile(n.st, n.info); }
+/** How many times you've finished a tour. */
+export const tourTimesDone = (id) => (load().history || []).filter((h) => h.id === id).length;
 /** [1.0.2] "Today's ride": the stage's climbing profile (its route loaded; the profile kept for the next time). */
 const profCache = new Map();
 /** A stage's profile as points on a 400 × 60 box (its route loaded once; kept). */

@@ -104,6 +104,7 @@ async function refreshRouteList(selectId) {
   // (tools/build_routes.mjs), so no GPX or scenery is fetched first. Scenery loads when a ride starts (openWorld).
   renderRouteCards();
   renderScenery();
+  document.dispatchEvent(new (document.defaultView?.Event || Event)('bf:routes'));   // ([1.26.0] Today's ride picks from them)
   // then, in the background: your own routes and the demo (no catalog numbers); a park's GPX only when it's previewed
   routesLoaded = Promise.all(routeItems.filter((it) => !it.stats && !it.baseId && !it.graph).map((it) => loadRouteItem(it).catch(() => null)))
     .then(() => { routesLoadedYet = true; renderRouteCards(); renderScenery(); if ($('cityDlg').open || city.inline) { renderCity(); renderCityMap(); } });

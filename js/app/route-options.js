@@ -83,7 +83,7 @@ const routeKeyOf = (r) => r?.id || r?.name || 'route';
 // [home, 14 Dec] a race's own start (the Races view: a single race or a tour's stage): forward, from its offset (Les 21
 // Virages: Le Bourg-d'Oisans on the Alpe's stage), the whole way (Length: Open) — your Routes choices untouched
 let raceStart = null;
-export function setRaceStart(o) { raceStart = o ? { offsetM: Number(o.offsetM) || 0, laps: Math.max(1, Math.round(Number(o.laps) || 1)), lengthM: Number(o.lengthM) > 0 ? Number(o.lengthM) : null } : null; }   // ([1.6.1] lengthM: a part of the route — a segment, a section, your own stretch)   // ([1.0.2] laps: a loop ridden so many times)
+export function setRaceStart(o) { raceStart = o ? { offsetM: Number(o.offsetM) || 0, laps: Math.max(1, Math.round(Number(o.laps) || 1)), lengthM: Number(o.lengthM) > 0 ? Number(o.lengthM) : null, solo: !!o.solo } : null; }   // ([1.26.0] solo: not a race — Today's ride, to its own finish line)   // ([1.6.1] lengthM: a part of the route — a segment, a section, your own stretch)   // ([1.0.2] laps: a loop ridden so many times)
 export const raceStartNow = () => raceStart;
 function startOf(r) {
   if (raceStart) return { reverse: false, offsetM: raceStart.offsetM };
@@ -116,7 +116,7 @@ function fmtPlanTime(sec) {
 /** The steady power the length estimate assumes: your setting, else the pacer's, else 75% of FTP (the route list's: core.js steadyWatts). */
 const planWatts = () => (Number(settings.planWatts) > 0 ? Number(settings.planWatts)
   : pacer.on ? pacer.watts : steadyWatts());
-const lengthGoal = () => (raceStart ? { mode: 'open', value: 0 } : { mode: rideLength.mode, value: rideLength.mode === 'open' ? 0 : rideLength[rideLength.mode] });
+const lengthGoal = () => (raceStart?.solo && raceStart.lengthM ? { mode: 'dist', value: raceStart.lengthM } : raceStart ? { mode: 'open', value: 0 } : { mode: rideLength.mode, value: rideLength.mode === 'open' ? 0 : rideLength[rideLength.mode] });
 /**
  * [workouts on routes, 14 Dec] How far a workout takes you on route `r` from the chosen start: its time at its own average
  * power on the road (no finish: a loop laps, a point-to-point turns at its end). { distM, legM: the start to the end of a
@@ -139,7 +139,7 @@ function chosenPlan(r) {
     const len = lengthGoal(), goalM = len.mode === 'dist' ? len.value : null;
     return { st: { reverse: false, offsetM: 0 }, startM: 0, p2p: false, len, plan: { distM: goalM, endM: goalM }, finishM: null, goalM };
   }
-  const st = startOf(r), startM = startPosition(r, st), p2p = isPointToPoint(r) || !!r.netOpen, keep = routeChoice.endless;
+  const st = startOf(r), startM = startPosition(r, st), p2p = isPointToPoint(r) || !!r.netOpen, keep = routeChoice.endless && !raceStart?.solo;
   const len = lengthGoal();
   const plan = planRide(r, startM, len, { watts: planWatts(), params: session.physicsParams(), pointToPoint: p2p, stopAtEnd: !keep });
   const distM = plan.distM == null ? null : Math.max(10, Math.round(plan.distM));

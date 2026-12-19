@@ -1802,3 +1802,38 @@ body:has(#rideScreen:not([hidden])) .ach-toasts { top: calc(env(safe-area-inset-
   .rl-rows .preview.rl-loading::before { content: "Loading the route…"; position: absolute; inset: 0; display: grid; place-content: center; color: var(--muted); }
 }
 @media (max-width: 700px) { .rl-row { padding-right: 32px; } .rl-row.on, .rl-row.on:hover:not(:disabled) { top: 53px; } .rl-chev { top: 20px; margin-top: 0; right: 7px; } .rl-row .rl-nums { margin-right: -24px; } }
+
+/* [1.26.0] Today's ride: three cards side by side in a row that scrolls a card at a time (js/app/today.js) */
+.hub-cont.hub-today { display: block; position: relative; border-radius: 18px; }
+.hub-cont.hub-today[hidden] { display: none; }
+.td-row { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.td-row::-webkit-scrollbar { display: none; }
+.td-slide { display: grid; grid-template-columns: minmax(180px, 38%) minmax(0, 1fr); min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.td-slide .td-img { height: 100%; min-height: 226px; object-fit: cover; }
+.td-slide .td-img:not(.td-noimg) { contain: size; }
+.td-noimg { background: var(--inset); }
+.td-body { display: flex; flex-direction: column; min-width: 0; }
+.td-acts { margin-top: auto; padding-top: 6px; min-height: 42px; }   /* (the buttons at one height on every card, the dots beside them) */
+.td-s .rb-diff { margin-left: 6px; } .td-s > b { color: var(--ink); }
+.td-why { display: flex; align-items: center; gap: 7px; } .td-why .flag { flex: none; width: 24px; height: 16px; border-radius: 3px; overflow: hidden; display: block; } .td-why .flag svg { width: 100%; height: 100%; display: block; }
+.td-stages { margin: 2px 0 6px; padding-left: 20px; font-size: 13px; color: var(--ink-2); display: grid; gap: 2px; }
+.td-nav { position: absolute; right: 12px; bottom: 18px; display: flex; align-items: center; gap: 2px; }
+.td-nav button { border: 0; background: none; padding: 0; min-height: 32px; min-width: 30px; font-size: 20px; line-height: 1; color: var(--ink-2); }
+.td-dots { display: flex; }
+.td-dots button { min-width: 18px; display: grid; place-content: center; }
+.td-dots button::before { content: ''; width: 7px; height: 7px; border-radius: 4px; background: var(--line-strong, #bbb); transition: width .2s; }
+.td-dots button.on::before { width: 16px; background: var(--accent); }
+@media (max-width: 700px) {
+  .td-slide { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .td-slide .td-img { height: 130px; min-height: 130px; max-height: none; }
+  .td-body { padding: 13px 16px 50px; }
+  .td-t { font-size: 20px; }
+  .td-prof { height: 40px; }
+  .td-nav { bottom: 8px; }
+}
+/* [1.26.0] (owner: "the bike free top menus should have smaller padding, the active background should be a bit higher because of
+   this, the main activity boxes should have a little bit of the active background above them") */
+header { padding: 10px 0; }
+.hub-bg { top: 57px; height: 407px; }
+.hub { padding-top: 26px; }
+@media (max-width: 860px) { .hub { padding-top: 20px; } }

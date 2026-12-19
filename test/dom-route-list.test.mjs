@@ -28,7 +28,7 @@ test('List replaces the globe and the rows of cards, and is remembered', async (
 });
 
 test('each heading sorts; a second tap turns it round', () => {
-  for (const [k, of] of [['length', (f) => f.km], ['climb', (f) => f.climb], ['diff', (f) => f.score], ['time', minutesOf]]) {
+  for (const [k, of] of [['length', (f) => f.km], ['climb', (f) => f.climb], ['diff', (f) => f.score], ['time', (f) => minutesOf(f)]]) {
     sortBy(k);
     const up = factsShown().map(of);
     assert.ok(up.filter((v) => v != null).length >= 126, `${k}: known for every built-in route`);
