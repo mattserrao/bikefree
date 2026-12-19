@@ -19,6 +19,8 @@ const REGION = {
   newzealand: [{ k: ['sheep', 'sheepSuffolk'], n: [10, 18], w: 2.4 }, { k: ['redDeerHind', 'redDeer'], n: [5, 9] }, { k: ['holstein'], n: [5, 9], w: .8 }, { k: ['angus'], n: [4, 7], w: .7 }],
   southafrica: [{ k: ['springbok'], n: [5, 9], w: 1.4 }, { k: ['ostrich'], n: [3, 6], w: 1.2 }, { k: ['sheep'], n: [8, 13] }, { k: ['zebra'], n: [3, 5], w: .6 }],
   morocco: [{ k: ['goatBrown', 'goatWhite'], n: [6, 12], w: 1.6 }, { k: ['sheep'], n: [8, 13] }, { k: ['donkey', 'donkeyBrown'], n: [2, 3] }, { k: ['dromedary', 'dromedarySaddle'], n: [3, 5], w: .5 }],
+  chile: [{ k: ['vicuna'], n: [5, 10], w: 2 }, { k: ['sheep'], n: [8, 14] }, { k: ['ponyBay', 'ponyChestnut'], n: [3, 5], w: .9 }],   // (the vicuña model stands in for its cousin the guanaco)
+  argentina: [{ k: ['vicuna'], n: [5, 10], w: 1.6 }, { k: ['sheep'], n: [8, 14], w: 1.4 }, { k: ['ponyBay', 'ponyChestnut'], n: [3, 5], w: .7 }],
   peru: [{ k: ['llama', 'llamaBrown'], n: [4, 7], w: 1.5 }, { k: ['alpaca'], n: [6, 11], w: 1.5 }, { k: ['sheep'], n: [7, 12] }, { k: ['donkey'], n: [2, 3], w: .5 }],
   bolivia: [{ k: ['llama', 'llamaBrown'], n: [5, 9], w: 1.5 }, { k: ['vicuna'], n: [4, 7], above: 3000, w: 1.4 }, { k: ['donkey'], n: [2, 3], w: .4 }],
   colombia: [{ k: ['zebu'], n: [5, 9], w: 1.6 }, { k: ['ponyBay', 'ponyChestnut'], n: [2, 4] }, { k: ['donkeyBrown'], n: [1, 2], w: .5 }],

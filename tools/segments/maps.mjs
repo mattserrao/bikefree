@@ -1016,6 +1016,56 @@ export const MAPS = {
       return [...A, ...japanStage(ctx, 'the Opera House', 'Ride the Harbour Lights Grand Prix to the line by the Opera House'), ...standardAchievements(ctx, { name: 'Sydney', ride: 14, total: [100, 500], firstKom: 'First climber’s prize', allSprints: 'Harbour sprinter' })];
     },
   },
+  // [patagonia, 18 Dec] the Patagonia row (the kit hangs on -stage, -lakes, -steppe, -climb, -channel, -last: js/kit/catalog.js)
+  paine: {
+    kind: 'scene', name: 'Torres del Paine', banner: CAPE,
+    climbs: [{ name: 'Alto Amarga', sub: 'Up out of the lake valley', fromM: 13300, toM: 14600, slackM: 250, minGain: 12, minAvg: 1.2 }, { name: 'Alto Nordenskjöld', sub: 'Over the rise behind the lake', fromM: 21050, toM: 23050, slackM: 250 }],
+    sprints: [{ name: 'Lago Sarmiento', sub: 'Wind behind you, for once', a: 2500, b: 4300, lengthM: 800, maxAvg: 3 }, { name: 'Portería Sarmiento', sub: 'Past the rangers’ gate', a: 8300, b: 10500, lengthM: 600, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Alto Nordenskjöld');
+      sets.lakes = [['sarmiento', 'Lago Sarmiento', 4200], ['cisnes', 'Laguna de los Cisnes', 16400], ['nordenskjold', 'Lago Nordenskjöld', 19900], ['pehoe', 'Lago Pehoé', 27350]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'lakes', name: 'Four blues', description: 'Ride past Lago Sarmiento, the Laguna de los Cisnes, Lago Nordenskjöld and Lago Pehoé', icon: 'landmark', criteria: visit('lakes') });
+      if (c) A.push({ id: 'alto', name: 'Horns in sight', description: 'Climb the Alto Nordenskjöld', icon: 'kom', criteria: c });
+      return [...A, ...japanStage(ctx, 'Lago Pehoé', 'Ride the Gran Premio del Viento to the line above Lago Pehoé'), ...standardAchievements(ctx, { name: 'Torres del Paine', ride: 28, total: [100, 500], firstKom: 'First climber’s prize', allKoms: 'King of the park', allSprints: 'Tailwind sprinter' })];
+    },
+  },
+  chalten: {
+    kind: 'scene', name: 'Fitz Roy', banner: CAPE,
+    climbs: [{ name: 'Los Glaciares', sub: 'From the park gate up the valley', fromM: 12950, toM: 15950, slackM: 300, minGain: 12, minAvg: 1.2 }],
+    sprints: [{ name: 'Ruta 23', sub: 'The straight line', a: 4000, b: 7500, lengthM: 1000, maxAvg: 2 }, { name: 'Río de las Vueltas', sub: 'Above the river', a: 17500, b: 20500, lengthM: 800, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Los Glaciares');
+      sets.steppe = [['viedma', 'Lago Viedma', 3770], ['gate', 'Los Glaciares', 11300], ['vueltas', 'Río de las Vueltas', 20700], ['bridge', 'Río Fitz Roy', 22800]].map(([i, n, m]) => ctx.atPoint(i, n, m, 90));
+      A.push({ id: 'steppe', name: 'First light', description: 'Ride from Lago Viedma through the park gate to the Río Fitz Roy', icon: 'landmark', criteria: visit('steppe') });
+      if (c) A.push({ id: 'valley', name: 'Closer to the granite', description: 'Climb from the park gate up the valley', icon: 'kom', criteria: c });
+      return [...A, ...japanStage(ctx, 'El Chaltén', 'Ride the Carrera del Granito to the line in El Chaltén'), ...standardAchievements(ctx, { name: 'Fitz Roy', ride: 23, total: [100, 500], firstKom: 'First climber’s prize', allSprints: 'Steppe sprinter' })];
+    },
+  },
+  castillo: {
+    kind: 'scene', name: 'Cerro Castillo', banner: CAPE,
+    climbs: [{ name: 'Cuesta del Diablo', sub: 'Hairpins through the red lenga', fromM: 8600, toM: 15000, slackM: 300 }, { name: 'Villa Cerro Castillo', sub: 'Out of the village', fromM: 300, toM: 2700, slackM: 250 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Cuesta del Diablo');
+      sets.austral = [['arbolito', 'El Arbolito', 8600], ['diablo', 'Cuesta del Diablo lookout', 11200], ['hairpins', 'The hairpins', 12950]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'austral', name: 'Carretera Austral', description: 'Ride from El Arbolito past the Devil’s Slope lookout through the hairpins', icon: 'landmark', criteria: visit('austral') });
+      if (c) { A.push({ id: 'climb', name: 'The Devil’s Slope', description: 'Climb the Cuesta del Diablo', icon: 'kom', criteria: c }); A.push({ id: 'climb-30', name: 'Before the leaves fall', description: 'Climb the Cuesta del Diablo in under 30 minutes', icon: 'kom', criteria: { ...c, maxS: 1800 } }); }
+      return [...A, ...japanStage(ctx, 'Portezuelo Ibáñez', 'Ride the Subida del Diablo to the line on the pass'), ...standardAchievements(ctx, { name: 'Cerro Castillo', ride: 16, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the castle' })];
+    },
+  },
+  ushuaia: {
+    kind: 'scene', name: 'Ushuaia', banner: CAPE,
+    climbs: [{ name: 'Martial', sub: 'Up out of the town', fromM: 2500, toM: 5450, slackM: 250, minAvg: 1.5 }, { name: 'Park gate', sub: 'To Tierra del Fuego', fromM: 7000, toM: 10050, slackM: 250, minAvg: 1.5 }],
+    sprints: [{ name: 'Canal Beagle', sub: 'Along the waterfront', a: 250, b: 1400, lengthM: 500, maxAvg: 2 }, { name: 'Lapataia', sub: 'Over the river', a: 18000, b: 19900, lengthM: 600, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Martial');
+      sets.channel = [['lighthouse', 'The lighthouse', 800], ['kuanip', 'Kuanip bridge', 1610], ['pipo', 'Río Pipo', 6730]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      sets.last = [['train', 'The End of the World train', 8300], ['gate', 'Tierra del Fuego', 9950], ['beavers', 'The beaver dam', 14500], ['lapataia', 'Río Lapataia', 18400], ['bay', 'Bahía Lapataia', 22000]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'channel', name: 'Beagle Channel', description: 'Ride along the waterfront past the lighthouse to the Río Pipo', icon: 'landmark', criteria: visit('channel') });
+      A.push({ id: 'last', name: 'The last road', description: 'Ride past the train, the park gate, the beaver dam and the Río Lapataia to the bay', icon: 'landmark', criteria: visit('last') });
+      if (c) A.push({ id: 'martial', name: 'Snow on the roofs', description: 'Climb out of Ushuaia', icon: 'kom', criteria: c });
+      return [...A, ...japanStage(ctx, 'Bahía Lapataia', 'Ride the Clásica del Fin del Mundo to the line where the road ends'), ...standardAchievements(ctx, { name: 'Ushuaia', ride: 22, total: [100, 500], firstKom: 'First climber’s prize', allKoms: 'King of the south', allSprints: 'Channel sprinter' })];
+    },
+  },
   // [iconic, 17 Dec] the World Classics (the kit hangs on -stage, -climb, -overlooks, -stops, -corners: js/kit/catalog.js)
   stelvio: {
     kind: 'scene', name: 'Stelvio', banner: IT,

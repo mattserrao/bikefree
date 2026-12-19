@@ -1253,130 +1253,6 @@
    ]
   },
   {
-   "id": "fuji",
-   "name": "Mount Fuji",
-   "place": "Fujiyoshida, Yamanashi, Japan",
-   "kits": [
-    "models/nippon/fuji.json"
-   ],
-   "score": {
-    "full": 47,
-    "fresh": 47,
-    "landmarks": 14,
-    "textured": 57,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 38,
-   "km": 26.8,
-   "full": 0.3694029850746269,
-   "longest": 3050.0,
-   "fresh": 0.32276119402985076,
-   "stale": 4700.0,
-   "landmarks": 1.1207722884662858,
-   "landmarkGap": 22050.0,
-   "buildings": 83,
-   "textured": 0.5661399821165981,
-   "looks": 13,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [
-    [
-     20550.0,
-     3050.0
-    ],
-    [
-     14300.0,
-     2750.0
-    ],
-    [
-     6350.0,
-     2550.0
-    ]
-   ],
-   "staleAt": [
-    [
-     14600.0,
-     4700.0
-    ],
-    [
-     4850.0,
-     4050.0
-    ],
-    [
-     20900.0,
-     2700.0
-    ]
-   ],
-   "landmarkAt": [
-    100.0,
-    4200.0,
-    26550.0
-   ]
-  },
-  {
-   "id": "aoraki",
-   "name": "Aoraki / Mount Cook",
-   "place": "Canterbury, New Zealand",
-   "kits": [
-    "models/aotearoa/aoraki.json"
-   ],
-   "score": {
-    "full": 47,
-    "fresh": 62,
-    "landmarks": 4,
-    "textured": 55,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 38,
-   "km": 28.0,
-   "full": 0.37076648841354726,
-   "longest": 2050.0,
-   "fresh": 0.42780748663101603,
-   "stale": 2700.0,
-   "landmarks": 0.357133885613633,
-   "landmarkGap": 27250.0,
-   "buildings": 70,
-   "textured": 0.5519906686929165,
-   "looks": 7,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [
-    [
-     10150.0,
-     2050.0
-    ],
-    [
-     13600.0,
-     1950.0
-    ],
-    [
-     3200.0,
-     1900.0
-    ]
-   ],
-   "staleAt": [
-    [
-     6750.0,
-     2700.0
-    ],
-    [
-     22150.0,
-     2250.0
-    ],
-    [
-     3500.0,
-     2000.0
-    ]
-   ],
-   "landmarkAt": [
-    27250.0
-   ]
-  },
-  {
    "id": "hetchhetchy",
    "name": "Hetch Hetchy · Round the Reservoir",
    "place": "sierra-nevada",
@@ -1622,55 +1498,6 @@
    ]
   },
   {
-   "id": "santorini",
-   "name": "Santorini",
-   "place": "Cyclades, Greece",
-   "kits": [
-    "models/ellada/thira.json",
-    "models/italia/kit.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 82,
-    "landmarks": 6,
-    "textured": 78,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 52,
-   "km": 19.6,
-   "full": 0.9540816326530612,
-   "longest": 400.0,
-   "fresh": 0.5714285714285714,
-   "stale": 2300.0,
-   "landmarks": 0.5109847917665604,
-   "landmarkGap": 19200.0,
-   "buildings": 771,
-   "textured": 0.7821247752687407,
-   "looks": 13,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     1100.0,
-     2300.0
-    ],
-    [
-     15150.0,
-     1700.0
-    ],
-    [
-     10450.0,
-     1350.0
-    ]
-   ],
-   "landmarkAt": [
-    0.0
-   ]
-  },
-  {
    "id": "cipressapoggio",
    "name": "Cipressa e Poggio",
    "place": "Riviera dei Fiori, Liguria, Italy",
@@ -1767,266 +1594,6 @@
     16600.0,
     17000.0,
     17850.0
-   ]
-  },
-  {
-   "id": "merzouga",
-   "name": "Merzouga",
-   "place": "Drâa-Tafilalet, Morocco",
-   "kits": [
-    "models/maghreb/merzouga.json"
-   ],
-   "score": {
-    "full": 60,
-    "fresh": 81,
-    "landmarks": 3,
-    "textured": 31,
-    "looks": 100,
-    "life": 100,
-    "moving": 0
-   },
-   "data": 54,
-   "km": 36.5,
-   "full": 0.46986301369863015,
-   "longest": 1550.0,
-   "fresh": 0.563013698630137,
-   "stale": 2750.0,
-   "landmarks": 0.27417653856208263,
-   "landmarkGap": 36000.0,
-   "buildings": 140,
-   "textured": 0.30700621578070114,
-   "looks": 13,
-   "life": 0.13013698630136986,
-   "moving": 0.0,
-   "emptyAt": [
-    [
-     14350.0,
-     1550.0
-    ],
-    [
-     6450.0,
-     1450.0
-    ],
-    [
-     12550.0,
-     1350.0
-    ]
-   ],
-   "staleAt": [
-    [
-     14750.0,
-     2750.0
-    ],
-    [
-     2550.0,
-     2200.0
-    ],
-    [
-     27700.0,
-     1800.0
-    ]
-   ],
-   "landmarkAt": [
-    150.0
-   ]
-  },
-  {
-   "id": "meteora",
-   "name": "Meteora",
-   "place": "Thessaly, Greece",
-   "kits": [
-    "models/ellada/meteora.json",
-    "models/italia/kit.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 93,
-    "landmarks": 18,
-    "textured": 77,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 55,
-   "km": 13.5,
-   "full": 0.8560885608856088,
-   "longest": 550.0,
-   "fresh": 0.6457564575645757,
-   "stale": 2600.0,
-   "landmarks": 1.4790288837472256,
-   "landmarkGap": 8300.0,
-   "buildings": 947,
-   "textured": 0.7728122415320455,
-   "looks": 8,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     7150.0,
-     2600.0
-    ]
-   ],
-   "landmarkAt": [
-    3200.0,
-    4750.0
-   ]
-  },
-  {
-   "id": "chapmans",
-   "name": "Chapman’s Peak",
-   "place": "Cape Town, South Africa",
-   "kits": [
-    "models/kaap/chapmans.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 64,
-    "landmarks": 0,
-    "textured": 92,
-    "looks": 100,
-    "life": 32,
-    "moving": 0
-   },
-   "data": 55,
-   "km": 30.4,
-   "full": 0.7894736842105263,
-   "longest": 1050.0,
-   "fresh": 0.4440789473684211,
-   "stale": 3150.0,
-   "landmarks": 0.0,
-   "landmarkGap": 30400.0,
-   "buildings": 2389,
-   "textured": 0.9154458413353711,
-   "looks": 7,
-   "life": 0.023026315789473683,
-   "moving": 0.0,
-   "emptyAt": [
-    [
-     4600.0,
-     1050.0
-    ],
-    [
-     3300.0,
-     850.0
-    ]
-   ],
-   "staleAt": [
-    [
-     10950.0,
-     3150.0
-    ],
-    [
-     23950.0,
-     2850.0
-    ],
-    [
-     18400.0,
-     2200.0
-    ]
-   ],
-   "landmarkAt": []
-  },
-  {
-   "id": "crownrange",
-   "name": "Crown Range",
-   "place": "Otago, New Zealand",
-   "kits": [
-    "models/aotearoa/crown.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 74,
-    "landmarks": 23,
-    "textured": 97,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 56,
-   "km": 16.1,
-   "full": 0.7950310559006211,
-   "longest": 900.0,
-   "fresh": 0.515527950310559,
-   "stale": 3450.0,
-   "landmarks": 1.8665010199755374,
-   "landmarkGap": 8150.0,
-   "buildings": 769,
-   "textured": 0.9662945062279171,
-   "looks": 10,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [
-    [
-     13500.0,
-     900.0
-    ]
-   ],
-   "staleAt": [
-    [
-     9700.0,
-     3450.0
-    ],
-    [
-     6650.0,
-     1000.0
-    ]
-   ],
-   "landmarkAt": [
-    0.0,
-    8550.0,
-    10800.0
-   ]
-  },
-  {
-   "id": "atlantic",
-   "name": "Atlantic Road",
-   "place": "Møre og Romsdal, Norway",
-   "kits": [
-    "models/norge/atlanter.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 83,
-    "landmarks": 21,
-    "textured": 86,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 56,
-   "km": 23.4,
-   "full": 0.8933901918976546,
-   "longest": 600.0,
-   "fresh": 0.5756929637526652,
-   "stale": 1500.0,
-   "landmarks": 1.7067749562420498,
-   "landmarkGap": 13650.0,
-   "buildings": 630,
-   "textured": 0.8648807852707247,
-   "looks": 13,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     21050.0,
-     1500.0
-    ],
-    [
-     9500.0,
-     1350.0
-    ],
-    [
-     18250.0,
-     1350.0
-    ]
-   ],
-   "landmarkAt": [
-    2750.0,
-    16700.0,
-    18700.0,
-    21150.0
    ]
   },
   {
@@ -2216,55 +1783,50 @@
    ],
    "score": {
     "full": 100,
-    "fresh": 75,
+    "fresh": 91,
     "landmarks": 40,
-    "textured": 85,
+    "textured": 68,
     "looks": 100,
     "life": 0,
     "moving": 0
    },
    "data": 57,
    "km": 25.1,
-   "full": 0.8369781312127237,
-   "longest": 1100.0,
-   "fresh": 0.5208747514910537,
-   "stale": 1350.0,
+   "full": 0.9781312127236581,
+   "longest": 200.0,
+   "fresh": 0.6322067594433399,
+   "stale": 1800.0,
    "landmarks": 3.184487030475624,
-   "landmarkGap": 5300.0,
-   "buildings": 763,
-   "textured": 0.8514972937150437,
-   "looks": 12,
+   "landmarkGap": 5850.0,
+   "buildings": 781,
+   "textured": 0.6767551264858366,
+   "looks": 11,
    "life": 0.0,
    "moving": 0.0,
-   "emptyAt": [
-    [
-     18200.0,
-     1100.0
-    ]
-   ],
+   "emptyAt": [],
    "staleAt": [
+    [
+     7600.0,
+     1800.0
+    ],
     [
      16500.0,
      1350.0
     ],
     [
-     14400.0,
-     1300.0
-    ],
-    [
-     2050.0,
-     1250.0
+     10700.0,
+     1200.0
     ]
    ],
    "landmarkAt": [
-    3300.0,
-    8850.0,
+    5850.0,
     10050.0,
+    15000.0,
     15850.0,
     16550.0,
     19950.0,
-    21250.0,
-    24350.0
+    20800.0,
+    25100.0
    ]
   },
   {
@@ -2277,46 +1839,50 @@
    ],
    "score": {
     "full": 100,
-    "fresh": 84,
-    "landmarks": 35,
-    "textured": 87,
+    "fresh": 94,
+    "landmarks": 63,
+    "textured": 47,
     "looks": 100,
     "life": 0,
     "moving": 0
    },
    "data": 58,
    "km": 17.8,
-   "full": 0.8543417366946778,
-   "longest": 400.0,
-   "fresh": 0.5798319327731093,
-   "stale": 2050.0,
-   "landmarks": 2.803819367277236,
-   "landmarkGap": 8350.0,
-   "buildings": 228,
-   "textured": 0.86517680980079,
-   "looks": 10,
+   "full": 0.9943977591036415,
+   "longest": 100.0,
+   "fresh": 0.6498599439775911,
+   "stale": 1250.0,
+   "landmarks": 5.046874861099024,
+   "landmarkGap": 5700.0,
+   "buildings": 332,
+   "textured": 0.4713267743231042,
+   "looks": 18,
    "life": 0.0,
    "moving": 0.0,
    "emptyAt": [],
    "staleAt": [
     [
-     15400.0,
-     2050.0
+     7500.0,
+     1250.0
     ],
     [
-     10200.0,
-     1700.0
+     10300.0,
+     1100.0
     ],
     [
-     7400.0,
-     1450.0
+     14550.0,
+     950.0
     ]
    ],
    "landmarkAt": [
-    700.0,
+    450.0,
     850.0,
-    5650.0,
-    14500.0,
+    6850.0,
+    8800.0,
+    9250.0,
+    9350.0,
+    13350.0,
+    15500.0,
     17700.0
    ]
   },
@@ -2370,48 +1936,6 @@
     14050.0,
     19900.0,
     28300.0
-   ]
-  },
-  {
-   "id": "tokyo",
-   "name": "Tokyo",
-   "place": "Tokyo, Japan",
-   "kits": [
-    "models/nippon/tokyo.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 85,
-    "landmarks": 50,
-    "textured": 77,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 59,
-   "km": 7.5,
-   "full": 1.0,
-   "longest": 0,
-   "fresh": 0.5866666666666667,
-   "stale": 2500.0,
-   "landmarks": 4.023872042251942,
-   "landmarkGap": 5550.0,
-   "buildings": 1017,
-   "textured": 0.7716064815040287,
-   "looks": 9,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     4100.0,
-     2500.0
-    ]
-   ],
-   "landmarkAt": [
-    1100.0,
-    1250.0,
-    6950.0
    ]
   },
   {
@@ -2482,6 +2006,58 @@
     10300.0,
     15600.0,
     16250.0
+   ]
+  },
+  {
+   "id": "merzouga",
+   "name": "Merzouga",
+   "place": "Drâa-Tafilalet, Morocco",
+   "kits": [
+    "models/maghreb/merzouga.json",
+    "models/maghreb/sahara.json",
+    "models/fronts/ma.json"
+   ],
+   "score": {
+    "full": 97,
+    "fresh": 94,
+    "landmarks": 10,
+    "textured": 12,
+    "looks": 100,
+    "life": 100,
+    "moving": 0
+   },
+   "data": 59,
+   "km": 36.5,
+   "full": 0.7616438356164383,
+   "longest": 600.0,
+   "fresh": 0.6506849315068494,
+   "stale": 2250.0,
+   "landmarks": 0.8225296156862478,
+   "landmarkGap": 16800.0,
+   "buildings": 174,
+   "textured": 0.12429635361745639,
+   "looks": 18,
+   "life": 0.31095890410958904,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     2550.0,
+     2250.0
+    ],
+    [
+     11300.0,
+     2050.0
+    ],
+    [
+     33800.0,
+     1450.0
+    ]
+   ],
+   "landmarkAt": [
+    150.0,
+    15900.0,
+    19400.0
    ]
   },
   {
@@ -2763,121 +2339,6 @@
    ]
   },
   {
-   "id": "uyuni",
-   "name": "Salar de Uyuni",
-   "place": "Colchani, Potosí, Bolivia",
-   "kits": [
-    "models/andes/uyuni.json",
-    "models/ascenso/kit.json"
-   ],
-   "score": {
-    "full": 62,
-    "fresh": 63,
-    "landmarks": 21,
-    "textured": 94,
-    "looks": 83,
-    "life": 100,
-    "moving": 0
-   },
-   "data": 60,
-   "km": 11.8,
-   "full": 0.4810126582278481,
-   "longest": 1150.0,
-   "fresh": 0.4345991561181435,
-   "stale": 3750.0,
-   "landmarks": 1.690439836455445,
-   "landmarkGap": 11500.0,
-   "buildings": 160,
-   "textured": 0.9381559525894316,
-   "looks": 5,
-   "life": 0.08860759493670886,
-   "moving": 0.0,
-   "emptyAt": [
-    [
-     10450.0,
-     1150.0
-    ],
-    [
-     8250.0,
-     950.0
-    ],
-    [
-     1400.0,
-     850.0
-    ]
-   ],
-   "staleAt": [
-    [
-     7900.0,
-     3750.0
-    ],
-    [
-     1800.0,
-     2000.0
-    ]
-   ],
-   "landmarkAt": [
-    0.0,
-    11700.0
-   ]
-  },
-  {
-   "id": "shimanami",
-   "name": "Shimanami Kaidō",
-   "place": "Ehime, Japan",
-   "kits": [
-    "models/nippon/shima.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 78,
-    "landmarks": 40,
-    "textured": 99,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 60,
-   "km": 28.4,
-   "full": 0.8996478873239436,
-   "longest": 550.0,
-   "fresh": 0.5387323943661971,
-   "stale": 6450.0,
-   "landmarks": 3.170092537789163,
-   "landmarkGap": 6600.0,
-   "buildings": 3429,
-   "textured": 0.9907979938512504,
-   "looks": 12,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     16150.0,
-     6450.0
-    ],
-    [
-     1550.0,
-     1400.0
-    ],
-    [
-     12400.0,
-     1000.0
-    ]
-   ],
-   "landmarkAt": [
-    900.0,
-    4250.0,
-    5050.0,
-    9300.0,
-    13400.0,
-    14650.0,
-    15500.0,
-    17500.0,
-    28200.0
-   ]
-  },
-  {
    "id": "kyoto",
    "name": "Kyoto",
    "place": "Kyoto, Japan",
@@ -2928,6 +2389,106 @@
     10450.0,
     17100.0,
     22300.0
+   ]
+  },
+  {
+   "id": "tokyo",
+   "name": "Tokyo",
+   "place": "Tokyo, Japan",
+   "kits": [
+    "models/nippon/tokyo.json",
+    "models/nippon/machi.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 100,
+    "landmarks": 84,
+    "textured": 34,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 60,
+   "km": 7.5,
+   "full": 1.0,
+   "longest": 0,
+   "fresh": 0.7866666666666666,
+   "stale": 1600.0,
+   "landmarks": 6.706453403753238,
+   "landmarkGap": 5350.0,
+   "buildings": 1210,
+   "textured": 0.33912229809571914,
+   "looks": 24,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     4150.0,
+     1600.0
+    ]
+   ],
+   "landmarkAt": [
+    150.0,
+    650.0,
+    1100.0,
+    1250.0,
+    6750.0
+   ]
+  },
+  {
+   "id": "shimanami",
+   "name": "Shimanami Kaidō",
+   "place": "Ehime, Japan",
+   "kits": [
+    "models/nippon/shima.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 94,
+    "landmarks": 35,
+    "textured": 100,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 61,
+   "km": 28.4,
+   "full": 0.9401408450704225,
+   "longest": 450.0,
+   "fresh": 0.653169014084507,
+   "stale": 3200.0,
+   "landmarks": 2.8178600335903674,
+   "landmarkGap": 7250.0,
+   "buildings": 3637,
+   "textured": 1.0,
+   "looks": 22,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     18200.0,
+     3200.0
+    ],
+    [
+     6900.0,
+     1800.0
+    ],
+    [
+     1600.0,
+     1350.0
+    ]
+   ],
+   "landmarkAt": [
+    900.0,
+    4250.0,
+    6250.0,
+    13800.0,
+    14450.0,
+    15500.0,
+    17350.0,
+    28200.0
    ]
   },
   {
@@ -3152,58 +2713,229 @@
    ]
   },
   {
-   "id": "queenstown",
-   "name": "Queenstown",
-   "place": "Otago, New Zealand",
+   "id": "paine",
+   "name": "Torres del Paine",
+   "place": "Magallanes, Chile",
    "kits": [
-    "models/aotearoa/queens.json"
+    "models/austral/paine.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 92,
+    "landmarks": 40,
+    "textured": 100,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 62,
+   "km": 28.0,
+   "full": 0.9946524064171123,
+   "longest": 50.0,
+   "fresh": 0.6363636363636364,
+   "stale": 2100.0,
+   "landmarks": 3.2126651905570007,
+   "landmarkGap": 7050.0,
+   "buildings": 106,
+   "textured": 1.0,
+   "looks": 14,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     17500.0,
+     2100.0
+    ],
+    [
+     2550.0,
+     1450.0
+    ],
+    [
+     24850.0,
+     1400.0
+    ]
+   ],
+   "landmarkAt": [
+    400.0,
+    5500.0,
+    7050.0,
+    8950.0,
+    16350.0,
+    19750.0,
+    21700.0,
+    24200.0,
+    27250.0
+   ]
+  },
+  {
+   "id": "chalten",
+   "name": "Fitz Roy",
+   "place": "Santa Cruz, Argentina",
+   "kits": [
+    "models/austral/chalten.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 100,
+    "landmarks": 32,
+    "textured": 100,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 62,
+   "km": 23.1,
+   "full": 1.0,
+   "longest": 0,
+   "fresh": 0.7948164146868251,
+   "stale": 1200.0,
+   "landmarks": 2.5947948519058057,
+   "landmarkGap": 8100.0,
+   "buildings": 195,
+   "textured": 1.0,
+   "looks": 19,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     8650.0,
+     1200.0
+    ],
+    [
+     13350.0,
+     1150.0
+    ]
+   ],
+   "landmarkAt": [
+    3650.0,
+    12050.0,
+    16500.0,
+    20600.0,
+    22300.0,
+    22650.0
+   ]
+  },
+  {
+   "id": "fuji",
+   "name": "Mount Fuji",
+   "place": "Fujiyoshida, Yamanashi, Japan",
+   "kits": [
+    "models/nippon/fuji.json"
    ],
    "score": {
     "full": 100,
     "fresh": 82,
-    "landmarks": 17,
-    "textured": 98,
+    "landmarks": 56,
+    "textured": 100,
     "looks": 100,
-    "life": 44,
+    "life": 0,
     "moving": 0
    },
    "data": 63,
-   "km": 21.9,
-   "full": 0.9567198177676538,
-   "longest": 850.0,
-   "fresh": 0.5649202733485194,
-   "stale": 1850.0,
-   "landmarks": 1.3668942987024302,
-   "landmarkGap": 10500.0,
-   "buildings": 2188,
-   "textured": 0.9813210827556273,
-   "looks": 12,
-   "life": 0.03189066059225513,
+   "km": 26.8,
+   "full": 0.7817164179104478,
+   "longest": 1900.0,
+   "fresh": 0.5690298507462687,
+   "stale": 1600.0,
+   "landmarks": 4.483089153865143,
+   "landmarkGap": 5650.0,
+   "buildings": 195,
+   "textured": 1.0,
+   "looks": 22,
+   "life": 0.0,
    "moving": 0.0,
    "emptyAt": [
     [
-     9850.0,
-     850.0
+     3500.0,
+     1900.0
+    ],
+    [
+     6350.0,
+     800.0
     ]
    ],
    "staleAt": [
     [
-     4150.0,
+     3800.0,
+     1600.0
+    ],
+    [
+     21800.0,
+     1550.0
+    ],
+    [
+     6700.0,
+     1450.0
+    ]
+   ],
+   "landmarkAt": [
+    200.0,
+    3150.0,
+    5400.0,
+    7150.0,
+    8950.0,
+    13100.0,
+    13600.0,
+    19550.0,
+    24000.0,
+    25100.0,
+    26250.0,
+    26650.0
+   ]
+  },
+  {
+   "id": "meteora",
+   "name": "Meteora",
+   "place": "Thessaly, Greece",
+   "kits": [
+    "models/ellada/meteora.json",
+    "models/italia/kit.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 100,
+    "landmarks": 83,
+    "textured": 58,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 63,
+   "km": 13.5,
+   "full": 0.940959409594096,
+   "longest": 350.0,
+   "fresh": 0.7084870848708487,
+   "stale": 1850.0,
+   "landmarks": 6.655629976862516,
+   "landmarkGap": 6450.0,
+   "buildings": 1014,
+   "textured": 0.5781898146715231,
+   "looks": 15,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     7900.0,
      1850.0
     ],
     [
-     18500.0,
-     1800.0
-    ],
-    [
-     11450.0,
-     1000.0
+     5450.0,
+     900.0
     ]
    ],
    "landmarkAt": [
     0.0,
-    750.0,
-    10800.0
+    2100.0,
+    2450.0,
+    2600.0,
+    3050.0,
+    3800.0,
+    4700.0,
+    6350.0,
+    13350.0
    ]
   },
   {
@@ -3272,66 +3004,131 @@
    ]
   },
   {
-   "id": "trollstigen",
-   "name": "Trollstigen",
-   "place": "Møre og Romsdal, Norway",
+   "id": "ushuaia",
+   "name": "Ushuaia",
+   "place": "Tierra del Fuego, Argentina",
    "kits": [
-    "models/norge/troll.json"
+    "models/austral/ushuaia.json"
    ],
    "score": {
     "full": 100,
-    "fresh": 84,
-    "landmarks": 71,
-    "textured": 91,
+    "fresh": 92,
+    "landmarks": 50,
+    "textured": 100,
     "looks": 100,
     "life": 0,
     "moving": 0
    },
-   "data": 64,
-   "km": 19.3,
-   "full": 0.8497409326424871,
-   "longest": 950.0,
-   "fresh": 0.5803108808290155,
-   "stale": 1600.0,
-   "landmarks": 5.707653388152107,
-   "landmarkGap": 7100.0,
-   "buildings": 660,
-   "textured": 0.9111196299880112,
-   "looks": 13,
+   "data": 63,
+   "km": 22.3,
+   "full": 0.9888143176733781,
+   "longest": 150.0,
+   "fresh": 0.6353467561521253,
+   "stale": 1700.0,
+   "landmarks": 4.032383478183597,
+   "landmarkGap": 4800.0,
+   "buildings": 536,
+   "textured": 1.0,
+   "looks": 19,
    "life": 0.0,
    "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     15550.0,
+     1700.0
+    ],
+    [
+     2150.0,
+     1550.0
+    ],
+    [
+     20150.0,
+     1450.0
+    ]
+   ],
+   "landmarkAt": [
+    150.0,
+    1500.0,
+    6600.0,
+    8200.0,
+    11500.0,
+    13450.0,
+    17250.0,
+    18200.0,
+    19500.0
+   ]
+  },
+  {
+   "id": "aoraki",
+   "name": "Aoraki / Mount Cook",
+   "place": "Canterbury, New Zealand",
+   "kits": [
+    "models/aotearoa/aoraki.json"
+   ],
+   "score": {
+    "full": 60,
+    "fresh": 69,
+    "landmarks": 53,
+    "textured": 52,
+    "looks": 100,
+    "life": 79,
+    "moving": 38
+   },
+   "data": 64,
+   "km": 28.0,
+   "full": 0.46880570409982175,
+   "longest": 1600.0,
+   "fresh": 0.47593582887700536,
+   "stale": 5700.0,
+   "landmarks": 4.285606627363595,
+   "landmarkGap": 6100.0,
+   "buildings": 83,
+   "textured": 0.5192340092785327,
+   "looks": 11,
+   "life": 0.0570409982174688,
+   "moving": 0.0570409982174688,
    "emptyAt": [
     [
-     12250.0,
+     3200.0,
+     1600.0
+    ],
+    [
+     8400.0,
+     1500.0
+    ],
+    [
+     1450.0,
      950.0
     ]
    ],
    "staleAt": [
     [
-     6800.0,
-     1600.0
+     6450.0,
+     5700.0
     ],
     [
-     4850.0,
-     1300.0
+     17800.0,
+     2000.0
     ],
     [
-     10450.0,
-     1050.0
+     3050.0,
+     1750.0
     ]
    ],
    "landmarkAt": [
-    550.0,
-    1250.0,
-    3200.0,
-    3550.0,
-    4050.0,
-    8400.0,
-    15750.0,
-    16200.0,
-    17150.0,
-    17500.0,
-    19000.0
+    350.0,
+    4850.0,
+    5700.0,
+    12150.0,
+    13250.0,
+    16450.0,
+    19250.0,
+    21500.0,
+    23150.0,
+    24450.0,
+    24800.0,
+    27800.0
    ]
   },
   {
@@ -3378,6 +3175,57 @@
     4050.0,
     4950.0,
     5500.0
+   ]
+  },
+  {
+   "id": "crownrange",
+   "name": "Crown Range",
+   "place": "Otago, New Zealand",
+   "kits": [
+    "models/aotearoa/crown.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 100,
+    "landmarks": 62,
+    "textured": 95,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 65,
+   "km": 16.1,
+   "full": 0.9285714285714286,
+   "longest": 550.0,
+   "fresh": 0.7111801242236024,
+   "stale": 1050.0,
+   "landmarks": 4.9773360532681,
+   "landmarkGap": 4200.0,
+   "buildings": 775,
+   "textured": 0.9459601293423348,
+   "looks": 13,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     6650.0,
+     1050.0
+    ],
+    [
+     9900.0,
+     900.0
+    ]
+   ],
+   "landmarkAt": [
+    0.0,
+    4600.0,
+    7750.0,
+    8550.0,
+    9850.0,
+    10800.0,
+    13100.0,
+    14400.0
    ]
   },
   {
@@ -3446,25 +3294,25 @@
    ],
    "score": {
     "full": 100,
-    "fresh": 88,
+    "fresh": 84,
     "landmarks": 44,
-    "textured": 31,
+    "textured": 28,
     "looks": 100,
     "life": 100,
     "moving": 0
    },
-   "data": 66,
+   "data": 65,
    "km": 14.2,
    "full": 1.0,
    "longest": 0,
-   "fresh": 0.6091549295774648,
+   "fresh": 0.5845070422535211,
    "stale": 2150.0,
    "landmarks": 3.530447925114143,
    "landmarkGap": 3950.0,
-   "buildings": 1402,
-   "textured": 0.30747070090370127,
-   "looks": 15,
-   "life": 0.1267605633802817,
+   "buildings": 1452,
+   "textured": 0.2812622062921635,
+   "looks": 21,
+   "life": 0.23943661971830985,
    "moving": 0.0,
    "emptyAt": [],
    "staleAt": [
@@ -3473,12 +3321,12 @@
      2150.0
     ],
     [
-     2300.0,
-     1650.0
+     1850.0,
+     2100.0
     ],
     [
-     11650.0,
-     1250.0
+     11700.0,
+     1200.0
     ]
    ],
    "landmarkAt": [
@@ -3487,6 +3335,52 @@
     6600.0,
     8300.0,
     12050.0
+   ]
+  },
+  {
+   "id": "castillo",
+   "name": "Cerro Castillo",
+   "place": "Aysén, Chile",
+   "kits": [
+    "models/austral/castillo.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 100,
+    "landmarks": 56,
+    "textured": 100,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 65,
+   "km": 15.7,
+   "full": 1.0,
+   "longest": 0,
+   "fresh": 0.7038216560509554,
+   "stale": 2200.0,
+   "landmarks": 4.466808557622285,
+   "landmarkGap": 4300.0,
+   "buildings": 190,
+   "textured": 1.0,
+   "looks": 16,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     11800.0,
+     2200.0
+    ]
+   ],
+   "landmarkAt": [
+    0.0,
+    1400.0,
+    2300.0,
+    4300.0,
+    5150.0,
+    7050.0,
+    11050.0
    ]
   },
   {
@@ -3600,6 +3494,60 @@
     300.0,
     17500.0,
     25250.0
+   ]
+  },
+  {
+   "id": "santorini",
+   "name": "Santorini",
+   "place": "Cyclades, Greece",
+   "kits": [
+    "models/ellada/thira.json",
+    "models/italia/kit.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 91,
+    "landmarks": 38,
+    "textured": 67,
+    "looks": 100,
+    "life": 56,
+    "moving": 27
+   },
+   "data": 68,
+   "km": 19.6,
+   "full": 0.9005102040816326,
+   "longest": 750.0,
+   "fresh": 0.6301020408163265,
+   "stale": 1300.0,
+   "landmarks": 3.0659087505993625,
+   "landmarkGap": 8350.0,
+   "buildings": 788,
+   "textured": 0.6675936249216753,
+   "looks": 16,
+   "life": 0.04081632653061224,
+   "moving": 0.04081632653061224,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     1100.0,
+     1300.0
+    ],
+    [
+     15600.0,
+     1250.0
+    ],
+    [
+     6350.0,
+     950.0
+    ]
+   ],
+   "landmarkAt": [
+    0.0,
+    4500.0,
+    6300.0,
+    9800.0,
+    18500.0,
+    19450.0
    ]
   },
   {
@@ -3824,6 +3772,58 @@
    ]
   },
   {
+   "id": "atlantic",
+   "name": "Atlantic Road",
+   "place": "Møre og Romsdal, Norway",
+   "kits": [
+    "models/norge/atlanter.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 95,
+    "landmarks": 27,
+    "textured": 79,
+    "looks": 100,
+    "life": 71,
+    "moving": 34
+   },
+   "data": 72,
+   "km": 23.4,
+   "full": 0.9381663113006397,
+   "longest": 600.0,
+   "fresh": 0.6588486140724946,
+   "stale": 1750.0,
+   "landmarks": 2.1334686953025623,
+   "landmarkGap": 13650.0,
+   "buildings": 645,
+   "textured": 0.7856760002442517,
+   "looks": 14,
+   "life": 0.0511727078891258,
+   "moving": 0.0511727078891258,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     13850.0,
+     1750.0
+    ],
+    [
+     18300.0,
+     1300.0
+    ],
+    [
+     5800.0,
+     950.0
+    ]
+   ],
+   "landmarkAt": [
+    2750.0,
+    16700.0,
+    18700.0,
+    20500.0,
+    21150.0
+   ]
+  },
+  {
    "id": "snaefell",
    "name": "Snaefell Mountain",
    "place": "Isle of Man",
@@ -4014,6 +4014,56 @@
    ]
   },
   {
+   "id": "uyuni",
+   "name": "Salar de Uyuni",
+   "place": "Colchani, Potosí, Bolivia",
+   "kits": [
+    "models/andes/uyuni.json",
+    "models/andes/salar.json",
+    "models/ascenso/kit.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 100,
+    "landmarks": 95,
+    "textured": 31,
+    "looks": 100,
+    "life": 100,
+    "moving": 0
+   },
+   "data": 75,
+   "km": 11.8,
+   "full": 0.8312236286919831,
+   "longest": 350.0,
+   "fresh": 0.8354430379746836,
+   "stale": 800.0,
+   "landmarks": 7.606979264049501,
+   "landmarkGap": 3600.0,
+   "buildings": 217,
+   "textured": 0.3144608933767011,
+   "looks": 24,
+   "life": 0.2109704641350211,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     2950.0,
+     800.0
+    ]
+   ],
+   "landmarkAt": [
+    0.0,
+    250.0,
+    900.0,
+    2850.0,
+    3750.0,
+    4900.0,
+    8800.0,
+    10400.0,
+    11650.0
+   ]
+  },
+  {
    "id": "jaizkibel",
    "name": "Jaizkibel",
    "place": "Gipuzkoa, Basque Country, Spain",
@@ -4111,6 +4161,59 @@
     2650.0,
     7550.0,
     8450.0
+   ]
+  },
+  {
+   "id": "queenstown",
+   "name": "Queenstown",
+   "place": "Otago, New Zealand",
+   "kits": [
+    "models/aotearoa/queens.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 100,
+    "landmarks": 57,
+    "textured": 84,
+    "looks": 100,
+    "life": 100,
+    "moving": 0
+   },
+   "data": 77,
+   "km": 21.9,
+   "full": 0.9840546697038725,
+   "longest": 350.0,
+   "fresh": 0.7562642369020501,
+   "stale": 1750.0,
+   "landmarks": 4.5563143290081,
+   "landmarkGap": 5550.0,
+   "buildings": 2296,
+   "textured": 0.8382922265844595,
+   "looks": 26,
+   "life": 0.0774487471526196,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     14800.0,
+     1750.0
+    ],
+    [
+     18700.0,
+     1350.0
+    ]
+   ],
+   "landmarkAt": [
+    0.0,
+    5850.0,
+    8500.0,
+    9800.0,
+    10800.0,
+    13250.0,
+    16650.0,
+    17800.0,
+    20900.0,
+    21500.0
    ]
   },
   {
@@ -4306,6 +4409,132 @@
    "landmarkAt": [
     6900.0,
     11550.0
+   ]
+  },
+  {
+   "id": "trollstigen",
+   "name": "Trollstigen",
+   "place": "Møre og Romsdal, Norway",
+   "kits": [
+    "models/norge/troll.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 82,
+    "landmarks": 58,
+    "textured": 77,
+    "looks": 100,
+    "life": 100,
+    "moving": 74
+   },
+   "data": 84,
+   "km": 19.3,
+   "full": 0.8575129533678757,
+   "longest": 1100.0,
+   "fresh": 0.5673575129533679,
+   "stale": 3450.0,
+   "landmarks": 4.669898226669906,
+   "landmarkGap": 5700.0,
+   "buildings": 750,
+   "textured": 0.7654889794668349,
+   "looks": 13,
+   "life": 0.11139896373056994,
+   "moving": 0.11139896373056994,
+   "emptyAt": [
+    [
+     7900.0,
+     1100.0
+    ],
+    [
+     10100.0,
+     1000.0
+    ]
+   ],
+   "staleAt": [
+    [
+     6000.0,
+     3450.0
+    ],
+    [
+     16400.0,
+     1000.0
+    ],
+    [
+     10500.0,
+     950.0
+    ]
+   ],
+   "landmarkAt": [
+    550.0,
+    1250.0,
+    4050.0,
+    9800.0,
+    15750.0,
+    16200.0,
+    17150.0,
+    17500.0,
+    19050.0
+   ]
+  },
+  {
+   "id": "chapmans",
+   "name": "Chapman’s Peak",
+   "place": "Cape Town, South Africa",
+   "kits": [
+    "models/kaap/chapmans.json",
+    "models/kaap/chapdrive.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 95,
+    "landmarks": 33,
+    "textured": 86,
+    "looks": 100,
+    "life": 100,
+    "moving": 80
+   },
+   "data": 85,
+   "km": 30.4,
+   "full": 0.8601973684210527,
+   "longest": 1100.0,
+   "fresh": 0.6595394736842105,
+   "stale": 2850.0,
+   "landmarks": 2.6332880109867256,
+   "landmarkGap": 7900.0,
+   "buildings": 2475,
+   "textured": 0.856448310835616,
+   "looks": 16,
+   "life": 0.14309210526315788,
+   "moving": 0.12006578947368421,
+   "emptyAt": [
+    [
+     16600.0,
+     1100.0
+    ]
+   ],
+   "staleAt": [
+    [
+     23950.0,
+     2850.0
+    ],
+    [
+     20500.0,
+     1150.0
+    ],
+    [
+     15300.0,
+     1000.0
+    ]
+   ],
+   "landmarkAt": [
+    200.0,
+    4250.0,
+    7200.0,
+    9500.0,
+    17700.0,
+    18850.0,
+    19850.0,
+    27950.0
    ]
   },
   {

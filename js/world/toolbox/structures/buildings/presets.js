@@ -1119,3 +1119,14 @@ Object.assign(STYLE_PRESETS, {
 // [route polish, 18 Dec 2026] where a mapped place of worship is a temple or a mosque, not a church: built as a house of the place (the scene's own
 // models give the famous ones their shape). Kyoto's and Imabari's temples had slate spires.
 for (const k of ['machiya', 'shima', 'toshi', 'tokyo', 'ksour', 'atlas', 'medina', 'gueliz', 'hehuan']) STYLE_PRESETS[k].worship = 'village';
+
+// [patagonia, 18 Dec 2026] estancia: ranches and villages (corrugated iron and weatherboard in strong colours, red and green iron roofs, low against the
+// wind); ushuaia: the harbour town climbing its hill (painted iron and timber, steep bright roofs, two to four floors)
+Object.assign(STYLE_PRESETS, {
+  estancia: { ...STYLE_PRESETS.otago, maxFloors: 2, maxBlockFloors: 2, archetypes: { cottage: 1.2, village: .4, farmhouse: .2, block: .05, shed: .6, chalet: .1, mazot: 0 }, signLocale: 'esp',
+    schemes: [{ wall: '#f0ead8', trim: '#a8342a', frame: '#f6f3ea', accent: '#b4ab98' }, { wall: '#d9b25a', trim: '#5a4430', frame: '#f6f3ea', accent: '#a88a48' }, { wall: '#7fa3a8', trim: '#f0ead8', frame: '#f6f3ea', accent: '#5f8086' }, { wall: '#b5583c', trim: '#f0e6d0', frame: '#f6f3ea', accent: '#8f4630' }, { wall: '#9a7a58', trim: '#3f4a40', frame: '#ece4d0', accent: '#7a6046' }],
+    walls: { lap: .7, boards: .2, rubble: .1 }, roofColors: { seam: ['#a8382c', '#3f6a4c', '#8f9a9c', '#b0482f', '#5f7a86'] }, pitch: 32, porch: .45, ivy: 0, flowerBoxes: .2, stone: '#8f8a80', woodpile: .6, awningColors: ['#a8342a', '#2f6f9a', '#f0e6d0'], dressing: { ...STYLE_PRESETS.otago.dressing, garden: .6, fence: .9, shrubs: .8 } },
+  ushuaia: { ...STYLE_PRESETS.queenstown, maxFloors: 4, maxBlockFloors: 5, signLocale: 'esp', archetypes: { village: 1.2, cottage: .8, farmhouse: 0, block: .4, shed: .1, chalet: .2, mazot: 0 },
+    schemes: [{ wall: '#e8dcc0', trim: '#2f5f7a', frame: '#f6f3ea', accent: '#b4a88c' }, { wall: '#c8683c', trim: '#f0e6d0', frame: '#f6f3ea', accent: '#9a4e2c' }, { wall: '#6f98a8', trim: '#f0ead8', frame: '#f6f3ea', accent: '#547684' }, { wall: '#d8b04a', trim: '#4a3a2c', frame: '#f6f3ea', accent: '#a88838' }, { wall: '#7f9a72', trim: '#f0ead8', frame: '#f6f3ea', accent: '#607a56' }, { wall: '#f0ece2', trim: '#a8342a', frame: '#f6f3ea', accent: '#b8b0a0' }],
+    walls: { lap: .65, render: .25, rubble: .1 }, roofs: { seam: 1 }, forms: { gable: .78, hip: .22 }, roofColors: { seam: ['#a8382c', '#3f6a4c', '#4f6f86', '#8f9a9c', '#6a3a34'] }, pitch: 33, balconies: .3, blockBalconies: .5, shops: .4, awningColors: ['#a8342a', '#2f5f7a', '#f0e6d0'] },
+});

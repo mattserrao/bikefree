@@ -224,6 +224,7 @@ def main():
             if not k: print(f'  river pool {la}, {lo}: no mapped water there'); continue
             m = osm[0] == k; near = ndimage.binary_dilation(m, iterations=2); H[m] = level; H[near & ~m] = np.maximum(H[near & ~m], level + .5)
             cfg.setdefault('lakeLevels', []).append({'lat': la, 'lon': lo, 'level': level})
+        if cfg.get('mapLakes'): map_lakes(rid, cfg, H, pts, south, north, west, east, mlat, mlon)
         ids, lakes = find_lakes(H, cfg, north, west, mlat, mlon, osm, pts)
         finish(rid, cfg, pts, gpx, M, H, north, west, south, east, fnx, fny, mlat, mlon, ids, lakes)
         return
@@ -278,7 +279,8 @@ def coast_sea(rid, cfg, H, LA, LO, north, west, south, east, mlat, mlon):
         draw.line([((p['lon'] - west) * mlon / fm, (north - p['lat']) * mlat / fm) for p in w['geometry']], fill=1, width=2)
     line = np.asarray(img) > 0
     lab, _ = ndimage.label(~line)
-    edge = {'s': lab[-1], 'n': lab[0], 'e': lab[:, -1], 'w': lab[:, 0]}[cfg['coastline']]
+    at = lambda la, lo: lab[int((north - la) * mlat / fm), int((lo - west) * mlon / fm)]
+    edge = np.array([at(*p) for p in cfg['seaPoints']]) if cfg['coastline'] == 'points' else {'s': lab[-1], 'n': lab[0], 'e': lab[:, -1], 'w': lab[:, 0]}[cfg['coastline']]   # ("points": a channel with land on every side of the box)
     n = np.bincount(edge[edge > 0]).argmax()
     sea = lab == n
     if cfg.get('coastlineAll'):   # [norway] fjord arms and sounds cut off by the box's edge or a causeway: every part between the coast's lines that lies at sea level
@@ -297,6 +299,9 @@ def coast_sea(rid, cfg, H, LA, LO, north, west, south, east, mlat, mlon):
     noise = ndimage.gaussian_filter(np.random.default_rng(7).standard_normal(H.shape), 12) * 30
     floor = -(1.2 + np.minimum(offshore * .055 + np.maximum(noise, -1), -cfg['floorM'] - 1.2))
     out = np.where(sea, np.minimum(floor, -.6), np.maximum(H, np.minimum(1.2 + inland * .03, cfg.get('lowLandM', 4))))
+    from region_kit import line as _road   # [region toolbox, 18 Dec] a wrong edge drowns the land: say so here, not in a photo
+    wet = [k * 10 for k, p in enumerate(_road(rid)) if sea[int((north - p[0]) * mlat / fm), int((p[1] - west) * mlon / fm)]]
+    if len(wet) > 60: print(f'  !! the sea covers {len(wet) / 100:.1f} km of the road (from {wet[0]} m): choose another "coastline" edge, or "points" with seaPoints')
     if os.environ.get('BF_SEA_PNG'): Image.fromarray((lab % 200 + 55).astype(np.uint8) * (~sea) + (sea * 20).astype(np.uint8)).save(os.environ['BF_SEA_PNG']); print('  box', north, west, fm)   # (a look at the mask)
     print(f'  coastline: {len(ways)} ways, sea {sea.mean() * 100:.0f}% of the box')
     return out
@@ -335,6 +340,43 @@ def rivers(H, LA, LO, scene, cfg):
     water[inside] = mapped[inside]   # inside the city's box its own (OSM) rivers are the truth
     print(f'  rivers: {water.mean() * 100:.1f}% of the box is water (level {level} m)')
     return water
+
+
+def map_lakes(rid, cfg, H, pts, south, north, west, east, mlat, mlon):
+    """[region toolbox, 18 Dec] terrainBuild.mapLakes: every lake on the map of minLakeHa or more, whole, laid flat at its own height. Where the elevation
+    tiles come from radar (the far south, the Himalaya) a lake is a rough field and find_lakes sees none: Torres del Paine had no lakes at all."""
+    from PIL import ImageDraw
+    import urllib.parse
+    from citylib import net
+    path = ROOT / 'tools' / '.cache' / f'lakes-{rid}.json'; fm = cfg['fineCellM']
+    if not path.exists():
+        q = f'[out:json][timeout:120];(way["natural"="water"]["water"!~"river|stream|canal"]({south:.3f},{west:.3f},{north:.3f},{east:.3f});relation["natural"="water"]["water"!~"river|stream|canal"]({south:.3f},{west:.3f},{north:.3f},{east:.3f}););out geom;'
+        net.download('https://maps.mail.ru/osm/tools/overpass/api/interpreter?' + urllib.parse.urlencode({'data': q}), str(path))
+    def rings(parts):
+        parts, out = [[(p['lon'], p['lat']) for p in g] for g in parts if g and len(g) > 1], []
+        while parts:
+            r = parts.pop()
+            while r[0] != r[-1]:
+                k = next((i for i, p in enumerate(parts) if r[-1] in (p[0], p[-1])), None)
+                if k is None: break
+                p = parts.pop(k); r += (p if p[0] == r[-1] else p[::-1])[1:]
+            if r[0] == r[-1] and len(r) > 3: out.append(r)
+        return out
+    from region_kit import line; R_ = line(rid); ele = [p[2] for p in R_]; road = [(int((north - p[0]) * mlat / fm), int((p[1] - west) * mlon / fm)) for p in R_]; n = 0
+    for e in json.loads(path.read_text())['elements']:
+        outer = rings([e['geometry']]) if e['type'] == 'way' else rings([m.get('geometry') for m in e.get('members', []) if m.get('role') != 'inner'])
+        inner = [] if e['type'] == 'way' else rings([m.get('geometry') for m in e.get('members', []) if m.get('role') == 'inner'])
+        if not outer: continue
+        px = lambda r: [((lo - west) * mlon / fm, (north - la) * mlat / fm) for lo, la in r]; img = Image.new('L', (H.shape[1], H.shape[0]), 0); d = ImageDraw.Draw(img)
+        for r in outer: d.polygon(px(r), fill=1)
+        for r in inner: d.polygon(px(r), fill=0)
+        m = np.asarray(img) > 0
+        if m.sum() * fm * fm / 1e4 < cfg.get('minLakeHa', 4): continue
+        level = float(np.percentile(H[m], 30)); near = ndimage.binary_dilation(m, iterations=6); low = [e_ for e_, (j, i) in zip(ele, road) if 0 <= j < H.shape[0] and 0 <= i < H.shape[1] and near[j, i]]
+        if low: level = min(level, min(low) - 1.5)
+        rim = ndimage.binary_dilation(m, iterations=2) & ~m; H[rim] = np.maximum(H[rim], level + .4); H[m] = level; core = np.argwhere(ndimage.binary_erosion(m, iterations=3) if m.sum() > 400 else m)
+        if len(core): j, i = core[len(core) // 2]; cfg.setdefault('lakeLevels', []).append({'lat': north - (j + .5) * fm / mlat, 'lon': west + (i + .5) * fm / mlon, 'level': level}); n += 1
+    print(f'  lakes from the map: {n} laid flat')
 
 
 def osm_water(rid, cfg, shape, north, west, mlat, mlon, pts):

@@ -341,6 +341,82 @@
 "why": "finish"
 }
 ],
+"castillo": [
+{
+"atM": 60,
+"why": "start"
+},
+{
+"atM": 2220,
+"why": "between"
+},
+{
+"atM": 4370,
+"why": "a sight"
+},
+{
+"atM": 6060,
+"why": "between"
+},
+{
+"atM": 7740,
+"why": "between"
+},
+{
+"atM": 9430,
+"why": "between"
+},
+{
+"atM": 11120,
+"why": "a sight"
+},
+{
+"atM": 12900,
+"why": "longest without anything new"
+},
+{
+"atM": 15520,
+"why": "finish"
+}
+],
+"chalten": [
+{
+"atM": 60,
+"why": "start"
+},
+{
+"atM": 3720,
+"why": "a sight"
+},
+{
+"atM": 6480,
+"why": "between"
+},
+{
+"atM": 9250,
+"why": "longest without anything new"
+},
+{
+"atM": 12910,
+"why": "between"
+},
+{
+"atM": 14740,
+"why": "between"
+},
+{
+"atM": 16570,
+"why": "a sight"
+},
+{
+"atM": 19740,
+"why": "between"
+},
+{
+"atM": 22920,
+"why": "finish"
+}
+],
 "chapmans": [
 {
 "atM": 60,
@@ -1519,6 +1595,44 @@
 "why": "finish"
 }
 ],
+"paine": [
+{
+"atM": 60,
+"why": "start"
+},
+{
+"atM": 4150,
+"why": "between"
+},
+{
+"atM": 8240,
+"why": "between"
+},
+{
+"atM": 12330,
+"why": "between"
+},
+{
+"atM": 16420,
+"why": "a sight"
+},
+{
+"atM": 18550,
+"why": "longest without anything new"
+},
+{
+"atM": 23180,
+"why": "between"
+},
+{
+"atM": 25500,
+"why": "between"
+},
+{
+"atM": 27820,
+"why": "finish"
+}
+],
 "paris": [
 {
 "atM": 60,
@@ -2200,6 +2314,44 @@
 },
 {
 "atM": 19120,
+"why": "finish"
+}
+],
+"ushuaia": [
+{
+"atM": 60,
+"why": "start"
+},
+{
+"atM": 2940,
+"why": "between"
+},
+{
+"atM": 5820,
+"why": "between"
+},
+{
+"atM": 8690,
+"why": "between"
+},
+{
+"atM": 11570,
+"why": "a sight"
+},
+{
+"atM": 13980,
+"why": "between"
+},
+{
+"atM": 16400,
+"why": "longest without anything new"
+},
+{
+"atM": 19570,
+"why": "a sight"
+},
+{
+"atM": 22120,
 "why": "finish"
 }
 ],
