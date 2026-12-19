@@ -4,6 +4,7 @@
 
 | Command | What it says or does |
 |---|---|
+| `node tools/polish/people_light.mjs <id>:<m>,… [--out dir] [--max 1.08]` | Does the crowd light up as you reach it? The same people as cards and as 3D figures at the hand-off (12 m), on their own pixels; fails above 8 %. Before the shared light (`life/figures/person-light.js`) Tokyo jumped by up to 98 % |
 | `node tools/polish/ride_check.mjs <ids…> [--brief]` | What a rider would miss: sights (size, clear air, how long), haze, coloured light, empty and unchanging stretches, bare paving, lone houses. The 16 polished routes went from 3.6 faults to 1.7 |
 | `python3 tools/settle.py <id>` | Moves every placed model to the nearest level, free spot and keeps the moves beside the script. On Patagonia's first build 431 things to look at became 130 |
 | `python3 tools/polish/place_check.py <id>` | What is still in the road, in the air, buried or in another |

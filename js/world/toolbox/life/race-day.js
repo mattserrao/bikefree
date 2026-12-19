@@ -28,6 +28,7 @@ import { roadPaint } from '../effects/road-paint.js';   // [km18, 12 Dec] the sp
 import { Builder, M, box, cyl, cone } from '../core/model-builder.js';
 import { Crowd, CLIP, FIT, randomLook, clipRate, PALETTES } from './figures/people.js';
 import { bakeCrowdAtlas, POSE_OF } from './figures/impostors.js';   // [27 Nov] the crowd as impostor cards
+import { easeToCard, EASE, SWAP_M, PERSON_GLSL, STRIP } from './figures/person-light.js';
 import { CrowdPool, STRIDE, writePerson } from './crowd-pool.js';
 import { staticVehicle, appendToBuilder, PAINTS } from './figures/vehicles.js';
 import { staticCar } from './figures/cars.js';
@@ -107,7 +108,7 @@ function flagAtlas(flags = FLAGS) {
 
 // [australia, 17 Dec 2026] a stretch of crowd or barriers may keep to one side (sides: 'left' | 'right'): beside Sydney's own return lane
 const SIDES = { both: [1, -1], right: [1], left: [-1] };
-function flagMaterial(uTime, map, count = FLAGS.length) {
+function flagMaterial(uTime, map, count = FLAGS.length, card = null) {
   const m = new THREE.MeshStandardMaterial({ map, side: THREE.DoubleSide, roughness: .8 });
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = uTime;
@@ -118,8 +119,9 @@ function flagMaterial(uTime, map, count = FLAGS.length) {
         float wave = sin(uTime * 7. + uv.x * 5. + iPhase) * .12 * uv.x;
         transformed.z += wave; transformed.x += sin(uTime * 2.2 + iPhase) * .25 * (position.y - 1.72);`)
       .replace(anchor('#include <uv_vertex>'), `#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv = vec2((iFlag + uv.x) / ${count}., uv.y);\n#endif`);
+    if (card) { shader.vertexShader = shader.vertexShader.replace(anchor('#include <beginnormal_vertex>'), '#include <beginnormal_vertex>\nbfFigN = objectNormal;'); easeToCard(shader, card); }   // [crowd light, 18 Dec] (a white flag lit up with its fan)
   };
-  m.customProgramCacheKey = () => (count === FLAGS.length ? 'bf-raceday-flags-1' : `bf-raceday-flags-1-${count}`);
+  m.customProgramCacheKey = () => `bf-raceday-flags-2-${count}${card ? '-card' : ''}`;
   return m;
 }
 
@@ -134,7 +136,8 @@ function cardMaterial(uTime, near) {
     shader.uniforms.uTime = uTime; shader.uniforms.uNear = near; shader.uniforms.uCardFar = { value: m.userData.farM ?? 2600 };
     shader.uniforms.uShirts = { value: linearArray(PALETTES.shirts) }; shader.uniforms.uPants = { value: linearArray(PALETTES.pants) }; shader.uniforms.uSkins = { value: linearArray(PALETTES.skin) }; shader.uniforms.uOrange = { value: linearArray(m.userData.fanShirts || ORANGE) };   // ([ascenso polish] raceDay.fanShirts)
     shader.vertexShader = shader.vertexShader
-      .replace(anchor('#include <common>'), '#include <common>\nattribute vec3 aCard; varying vec3 vCard; varying float vCamD;')
+      .replace(anchor('#include <common>'), '#include <common>\nattribute vec3 aCard; varying vec3 vCard; varying float vCamD;\n' + PERSON_GLSL)
+      .replace(anchor('#include <beginnormal_vertex>'), 'vec3 objectNormal = bfPersonNormal(cameraPosition - (modelMatrix * vec4(position, 1.)).xyz);')   // [crowd light, 18 Dec] lit as the cards are, not by which way the strip faces
       .replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvCard = aCard; vCamD = distance((modelMatrix * vec4(position, 1.)).xyz, cameraPosition);');
     shader.fragmentShader = shader.fragmentShader
       .replace(anchor('#include <common>'), `#include <common>
@@ -162,7 +165,9 @@ function cardMaterial(uTime, near) {
           float legs = step(vCard.y, .85) * step(abs(lx), .2);
           if (body + head + arm < .5) discard;
           diffuseColor.rgb = head > .5 ? uSkins[int(min(6., floor(cH(seed + 5.) * 7.)))] : legs > .5 ? uPants[int(min(8., floor(cH(seed + 6.) * 9.)))] : shirt;
-        }`);
+          diffuseColor.rgb *= ${STRIP};
+        }`)
+      .replace(anchor('#include <normal_fragment_begin>'), '#include <normal_fragment_begin>\nnormal = normalize(vNormal);');
   };
   m.customProgramCacheKey = () => 'bf-raceday-cards-3';
   return m;
@@ -281,11 +286,12 @@ export class RaceDay {
     this.atlas = bakeCrowdAtlas(renderer);
     if (this.atlas) {
       this._own(this.atlas);
-      this.pool = new CrowdPool(this.group, { atlas: this.atlas, uTime: uniforms.uTime, near: this.near, capacity: this.poolCap, farM: this.poolR + BUCKET_M, name: 'Crowd (cards)', flags: this.flagTex, flagCount: this.flags.length });
+      this.pool = new CrowdPool(this.group, { atlas: this.atlas, uTime: uniforms.uTime, near: this.near, capacity: this.poolCap, farM: this.poolR + BUCKET_M, name: 'Crowd (cards)', flags: this.flagTex, flagCount: this.flags.length, wear: !!config.cloth && quality !== 'low' && this.frontCap > 0 });
     } else this.frontCap = 0;   // (no renderer to bake with: the crowd cards only)
-    this.nearCrowd = this.frontCap ? new Crowd(this.group, { uTime: uniforms.uTime, name: 'Crowd (front row)', capacity: this.frontCap, nearM: Infinity, shadows: config.shadows !== false, cloth: !!config.cloth && quality !== 'low' }) : null;
+    const card = { near: this.near, ease: this.personEase = { value: new THREE.Vector2(...EASE) } };   // (the front row takes its cards' light where they meet: figures/person-light.js)
+    this.nearCrowd = this.frontCap ? new Crowd(this.group, { uTime: uniforms.uTime, name: 'Crowd (front row)', capacity: this.frontCap, nearM: Infinity, shadows: config.shadows !== false, cloth: !!config.cloth && quality !== 'low', card }) : null;
     // the front row's flags (the cards carry their own in the atlas)
-    this.flagMat = this._own(flagMaterial(uniforms.uTime, this.flagTex, this.flags.length));
+    this.flagMat = this._own(flagMaterial(uniforms.uTime, this.flagTex, this.flags.length, card));
     if (this.frontCap) {
       const fg = this._own(new THREE.PlaneGeometry(.9, .6, 4, 1).translate(.45 - .27, 2.45, .12)), pg = this._own(new THREE.CylinderGeometry(.015, .015, 1.6, 4).translate(-.27, 1.95, .12));
       this.flagIds = new THREE.InstancedBufferAttribute(new Float32Array(this.frontCap), 1); this.flagPh = new THREE.InstancedBufferAttribute(new Float32Array(this.frontCap), 1);
@@ -643,7 +649,7 @@ export class RaceDay {
       b.used = this.frame;
       if (n + b.people.length > this.poolCap) { edge = Math.min(edge, Math.max(0, d)); break; }
       n += b.people.length; blocks.push(b.block);
-      if (d < this.frontR) front.push(b);
+      if (d < this.frontR + SWAP_M) front.push(b);
     }
     this.pool.show(blocks);
     this.peopleCount = n; this.frontBuckets = front;
@@ -673,14 +679,14 @@ export class RaceDay {
     let R = 0;
     if (this.nearCrowd) {
       const list = [];
-      for (const b of this.frontBuckets || []) for (const p of b.people) { const d = Math.hypot(p.x - cam.x, p.y - cam.y, p.z - cam.z); if (d < this.frontR) list.push([d, p]); }
+      for (const b of this.frontBuckets || []) for (const p of b.people) { const d = Math.hypot(p.x - cam.x, p.y - cam.y, p.z - cam.z); if (d < this.frontR + SWAP_M) list.push([d, p]); }
       list.sort((a, b) => a[0] - b[0]);
-      R = list.length > this.frontCap ? (list[this.frontCap - 1][0] + list[this.frontCap][0]) / 2 : this.frontR;
+      R = list.length > this.frontCap ? Math.max(.6, (list[this.frontCap - 1][0] + list[this.frontCap][0]) / 2 - SWAP_M) : this.frontR;
       this.nearCrowd.begin(cam);
       let f = 0;
       const one = new THREE.Vector3(1, 1, 1), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), mtx = new THREE.Matrix4(), pos = new THREE.Vector3();
       for (const [d, p] of list) {
-        if (d >= R) break;
+        if (d >= R + SWAP_M) break;
         this.nearCrowd.add(p.look, p.x, p.y, p.z, p.yaw, p.clip, p.phase, p.rate);
         if (p.clip === CLIP.flag && this.frontFlags) {
           mtx.compose(pos.set(p.x, p.y, p.z), q.setFromAxisAngle(up, p.yaw), one);

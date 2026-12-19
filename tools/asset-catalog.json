@@ -4,7 +4,7 @@
  "counts": {
   "models": 2507,
   "textures": 44,
-  "kits": 286
+  "kits": 287
  },
  "models": [
   {
@@ -41550,6 +41550,17 @@
     "figureStats"
    ],
    "desc": "Toolbox figures: people, cyclists, dogs and strollers in the soft cartoon style, shared by every kit that shows",
+   "mapOwned": false
+  },
+  {
+   "module": "life/figures/person-light.js",
+   "folder": "life",
+   "exports": [
+    "EASE",
+    "PERSON_GLSL",
+    "easeToCard"
+   ],
+   "desc": "One light for a person, however they are drawn. [crowd light, 18 Dec 2026] (owner: \"biking up to the crowd they very jarringly light up … need a universal fix\")",
    "mapOwned": false
   },
   {
