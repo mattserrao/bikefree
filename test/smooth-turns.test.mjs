@@ -138,6 +138,7 @@ const CASES = {
   shimanami: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .006 },
   kyoto: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .006 },
   fuji: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .006 },
+  centralpark: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .006 },   // [central park, 19 Dec]
   tokyo: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .006 },
   santorini: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .006 },
   meteora: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .006 },

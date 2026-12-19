@@ -349751,5 +349751,6 @@
       "jogDeg": 20
     },
     "scene": "routes/scenes/ushuaia.json"
-  }
+  },
+  {"id": "centralpark", "name": "Central Park", "park": "Tavern on the Green → Columbus Circle → Cat Hill → the Reservoir → Harlem Hill → West Drive, New York, United States", "file": "routes/parks/centralpark.gpx", "outAndBack": false, "expectedKm": [9, 10.5], "note": "owner, 19 Dec 2026: the NYC map remade as one route, the full Park Drive loop, counter-clockwise, the line at Tavern on the Green; the road: tools/centralpark_road.py", "routing": {"pois": {"Tavern on the Green": [40.77235, -73.97712], "Columbus Circle": [40.7691, -73.9801], "Grand Army Plaza": [40.7671, -73.9726], "Cat Hill": [40.7765, -73.9673], "The Met": [40.78, -73.965], "Engineers' Gate": [40.7842, -73.9588], "Harlem Hill": [40.7988, -73.9572], "The Dakota": [40.7765, -73.9745]}}, "scene": "routes/scenes/centralpark.json", "lapLoop": true, "raceLaps": 3}
 ]

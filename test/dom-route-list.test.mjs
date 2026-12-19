@@ -21,7 +21,7 @@ test('List replaces the globe and the rows of cards, and is remembered', async (
   $('routesView').querySelector('[data-rview="list"]').click();
   assert.equal($('routeList').hidden, false);
   assert.ok(doc.querySelector('.setup-grid').classList.contains('as-list'));
-  assert.ok(rows().length >= 126, `${rows().length} rows`);
+  assert.ok(rows().length >= 120, `${rows().length} rows`);
   assert.equal(settings.routesView, 'list');
   assert.match($('rlCount').textContent, /^\d+ routes · times at 150 W, 75% of your FTP$/);
   assert.ok(!names().includes('Endless'));
@@ -45,8 +45,8 @@ test('search, a country and a map narrow it', () => {
   const pick = (v) => { const s = $('rlFilter').querySelector('[data-f="region"]'); s.value = v; s.dispatchEvent(new page.window.Event('change', { bubbles: true })); };
   pick('spain');
   assert.deepEqual(names(), ['Angliru', 'Jaizkibel', 'Madrid', 'Sa Calobra']);
-  pick('map:builtin-graph-nyc');
-  assert.equal(rows().length, 4);
+  pick('map:builtin-graph-outwest');
+  assert.equal(rows().length, 11);
   pick('all');
   const q = $('rlFilter').querySelector('.rb-q');
   q.value = 'stelv'; q.dispatchEvent(new page.window.Event('input', { bubbles: true }));
@@ -58,7 +58,7 @@ test('search, a country and a map narrow it', () => {
 });
 
 test('a row picks its route (a scenic one, then a city map\'s); the times follow your FTP', async () => {
-  for (const [id, title] of [['builtin-park-siena', /Siena/], [rows().find((r) => /^builtin-graph-nyc/.test(r.dataset.id)).dataset.id, /./]]) {
+  for (const [id, title] of [['builtin-park-siena', /Siena/], [rows().find((r) => /^builtin-graph-(?!lv)/.test(r.dataset.id)).dataset.id, /./]]) {
     rows().find((r) => r.dataset.id === id).click();
     await page.until(() => page.loading.previewRoute?.itemId === id && !$('pvAside').classList.contains('is-empty'), 8000, id);
     assert.match($('pvTitle').textContent, title);

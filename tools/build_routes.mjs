@@ -234,6 +234,7 @@ const files = [...new Set(['./', 'index.html', 'css/style.css', 'sw-assets.js',
   ...(existsSync(resolve(root, 'routes/home')) ? walk('routes/home').filter((p) => p.endsWith('.webp')) : []),   // ([1.0.2] the home cards' pictures)
   ...(existsSync(resolve(root, 'routes/globe')) ? walk('routes/globe') : []), ...['Line2', 'LineGeometry', 'LineMaterial', 'LineSegments2', 'LineSegmentsGeometry'].map((f) => `vendor/addons/lines/${f}.js`),   // ([globe, 16 Dec] the menu's globe: its shapes and pictures, three's fat lines)
   // built-in city graphs (PGH) aren't catalog entries: hash their data too, so a data-only change makes a new cache
+  ...walk('routes/parks').filter((p) => p.endsWith('-grounds.json')),   // [central park] a park's trees and paths
   ...(existsSync(resolve(root, 'routes/cities')) ? walk('routes/cities') : [])])].sort();
 const hash = createHash('sha256');
 for (const file of files.filter((p) => !['./', 'sw-assets.js'].includes(p))) hash.update(file).update(file === 'routes/parks/index.json' ? index : file === 'routes/cities/index.json' ? cityIndex : file === 'routes/effort.json' ? effortIndex : readFileSync(resolve(root, file)));

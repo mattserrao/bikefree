@@ -27,7 +27,7 @@ async function places() {
   placeIndex = (name) => {
     const n = String(name || '').replace(/^Demo · /, '').replace(' (built-in)', '');
     if (byName.has(n)) return byName.get(n);
-    const head = n.split(' · ')[0];
+    const head = n.split(' · ')[0]; if (head === 'NYC') return 'centralpark';   // [central park, 19 Dec 2026] rides on the old free-ride map count for the route that took its place
     return byCity.get(head) ?? byName.get(head) ?? null;
   };
   return placeIndex;

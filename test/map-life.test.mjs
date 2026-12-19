@@ -14,7 +14,7 @@ import { makeProjection } from '../js/world/toolbox/core/geo.js';
 
 const R = (p) => new URL(`../${p}`, import.meta.url);
 const json = (p) => JSON.parse(readFileSync(R(p), 'utf8'));
-const GRAPH = ['pgh', 'cny', 'skan', 'nyc', 'outwest'], SCENES = ['alpedhuez', 'bigsur', 'goingtothesun', 'hetchhetchy', 'osnabrueck'];
+const GRAPH = ['pgh', 'cny', 'skan', 'outwest'], SCENES = ['alpedhuez', 'bigsur', 'goingtothesun', 'hetchhetchy', 'osnabrueck'];
 
 // the kits from disk (kit-loader.js fetches them)
 const realFetch = globalThis.fetch;
@@ -55,7 +55,7 @@ test('the graph maps\' soundscapes: their sources where they should be', () => {
     const g = new SourceGrid(), n = buildGraphSources(g, { cfg, local, json: heroes, edges: [] });
     assert.ok(n > 5, `${id}: ${n} sources`);
     const kinds = gridKinds(g);
-    const want = { pgh: ['lap', 'horn', 'birds', 'bell', 'ding'], cny: ['lap', 'ducks', 'bell'], skan: ['lap', 'bell', 'ducks'], nyc: ['traffic', 'busker', 'ducks', 'fountain'], outwest: ['cattle', 'ravens'] }[id];
+    const want = { pgh: ['lap', 'horn', 'birds', 'bell', 'ding'], cny: ['lap', 'ducks', 'bell'], skan: ['lap', 'bell', 'ducks'], outwest: ['cattle', 'ravens'] }[id];
     for (const k of want) assert.ok(kinds.has(k), `${id}: ${k}`);
   }
   // PGH's Gateway Clipper berth and the Mon: the river's lap heard at the Point

@@ -9,7 +9,7 @@ test('a place maps to its picture id', () => {
   assert.equal(placeHeroId({ key: 'builtin-park-bigsur' }), 'bigsur');
   assert.equal(placeHeroId({ key: 'endless' }), 'endless');
   assert.equal(placeHeroId({ key: 'mine' }), null);
-  assert.equal(placeHero({ key: 'builtin-graph-nyc' }), `${PLACE_HERO_DIR}nyc.webp`);
+  assert.equal(placeHero({ key: 'builtin-park-centralpark' }), `${PLACE_HERO_DIR}centralpark.webp`);
   assert.equal(placeHero({ key: 'builtin-park-nowhere' }), null);
 });
 

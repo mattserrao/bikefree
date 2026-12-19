@@ -3576,6 +3576,16 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.31.0 — Central Park as one route (branch `centralpark-test`, 19 Dec)
+Owner: "completely remade … a single route instead of a grid", at Tokyo's quality. The free-ride NYC map is gone; Central Park is the whole Park Drive, 9.8 km, three laps to a race.
+- [x] The drive car-free, with a runners' lane and two bike lanes; the line at Tavern on the Green; peak fall, low golden sun.
+- [x] 6,500 trees from the map's woods and points, the park's paths, lakes at their levels, views opened to what lies off the drive.
+- [x] The city from its own outlines (Tokyo's building system, New York styles: prewar, Fifth Avenue, brownstone, Midtown), 16 named towers at their real places.
+- [x] Race day: grandstands, flags and tents at the line, crowds at the park's corners. Segments, achievements, two jerseys. What riders earned on the old map stays.
+- [x] Second pass, the whole lap (owner: "expand on the still weak portions … make this a high quality map"): the mapped rock outcrops, 8,400 shrubs, flowers and reeds, fallen leaves under every tree, the park's stone wall with the avenue round it (taxis, parked cars, awnings), New York apartment fronts, parapets at the real arches, crossings, path mouths through the fences, the Reservoir, Meer and Lake seen from the drive, rowboats, a new Swedish Cottage and Boathouse, calmer reds, smooth lane lines.
+- [x] Owner: "remove parked cars from the course", "stationary spectators only": the team cars and the pedicab gone; nobody walks or runs; people stand behind the kerbs or sit on the benches.
+- [x] Lighter to draw: what moves (taxis, the race motorbike) has a batch of its own; the street's things sorted by ground cells; the skyline one mesh; the park's far ground pieces and far landmarks not drawn; empty levels of placed models skipped on every map.
+
 ## v1.30.0 — The menu's cards turn over; no refresh at start (branch `menu-flip-test`, 19 Dec)
 Owner: "there is a refresh bug on the main page shortly after it loads it refreshes once"; "last ride has a card flip-up animation. I'd like all main menu card clicks to carry this same design language"; "I'd like the last ride to show the route map on the right side"; "rider kit: clicking on items: how to display how to unlock them or show how you included them".
 - [x] The refresh: the account sync reloaded the page at start whenever another device had changed anything. What comes down is now shown in place (`js/app/synced.js`), after every sync. The home is drawn once for several asks, the last ride only when it changes, and Today's ride keeps its place while the routes load.

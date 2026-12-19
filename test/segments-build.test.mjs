@@ -86,7 +86,7 @@ test('the index lists exactly the maps with a segments or achievements file; eve
   assert.deepEqual(index.maps.map((m) => m.id).sort(), [...new Set(files)].sort());
   assert.deepEqual(index, segmentMapsIndex());
   for (const id of [...Object.keys(MAPS), 'longvalley']) assert.ok(index.maps.some((m) => m.id === id), id);
-  for (const id of ['pgh', 'cny', 'skan', 'nyc', 'outwest', 'alpedhuez', 'goingtothesun', 'bigsur', 'hetchhetchy', 'osnabrueck']) assert.ok(index.maps.find((m) => m.id === id).segments > 0, `${id} has segments`);
+  for (const id of ['pgh', 'cny', 'skan', 'centralpark', 'outwest', 'alpedhuez', 'goingtothesun', 'bigsur', 'hetchhetchy', 'osnabrueck']) assert.ok(index.maps.find((m) => m.id === id).segments > 0, `${id} has segments`);
 });
 
 for (const m of index.maps.filter((x) => MAPS[x.id])) {
@@ -113,7 +113,7 @@ test('the reviews\' named climbs are there (or reported dropped): PGH, CNY, SKAN
   assert.ok(names('cny').includes('Devoe Road') && names('cny').includes('Erie Canal TT'));
   assert.ok(names('skan').includes('Glen Haven Road'));
   for (const n of ['US 89 Canyon', 'Hancock Road', 'BLM 48', 'Sand Spring Road']) assert.ok(names('outwest').includes(n), n);
-  for (const n of ['Harlem Hill', 'Cat Hill']) assert.ok(names('nyc').includes(n), n);
+  for (const n of ['Harlem Hill', 'Cat Hill']) assert.ok(names('centralpark').includes(n), n);
   for (const n of ["Alpe d'Huez", 'Col du Noyer', 'Col Bayard', "Col d'Ornon"]) assert.ok(names('alpedhuez').includes(n), n);
   for (const n of ['Logan Pass (west)', 'Logan Pass (east)', 'Lake McDonald']) assert.ok(names('goingtothesun').includes(n), n);
   for (const n of ['Hurricane Point (south)', 'Hurricane Point (north)']) assert.ok(names('bigsur').includes(n), n);
@@ -140,7 +140,7 @@ function ridePath(tracker, path, v = 6) {
   return ev;
 }
 
-for (const id of ['pgh', 'cny', 'skan', 'nyc', 'outwest']) {
+for (const id of ['pgh', 'cny', 'skan', 'outwest']) {
   test(`${id}: each segment ridden along its road is timed (about its length at the speed ridden); ridden backwards, not`, () => {
     const doc = read(`routes/cities/${id}-segments.json`);
     for (const s of doc.segments) {

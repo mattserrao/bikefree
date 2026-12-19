@@ -122,8 +122,6 @@ export async function buildGraphHeroes(world, json) {
   host._materials();
   // (Long Valley: its Blender kits, loaded before the landmarks are built — toolbox/city/kit-loader.js)
   if (json.kits?.length) { const { loadKits } = await import('./toolbox/city/kit-loader.js'); host.kits = await loadKits(host.qualityKey === 'low' ? json.kits.filter((k) => !/pillars/.test(k)) : json.kits); host.disposables.add(host.kits); }   // (Light: the pillars' hero meshes aren't fetched — its pillars are the cheap turned columns)
-  // (NYC's front row: the pre-war co-op kit appended to the park-facing shells — toolbox/landmarks/nyc-frontrow.js)
-  if (world.profile.frontRow && host.kits && json.park?.outline) { const { makeFrontRow } = await import('./toolbox/landmarks/nyc-frontrow.js'); host.frontRow = makeFrontRow(host, world.profile.frontRow, json.park.outline); }
   // [visual rework] any catalogued model on any map: "place" in the heroes JSON (toolbox/city/kit-place.js, ASSETS.md)
   if (json.place?.length && host.kits) {
     const { placeKitAssets } = await import('./toolbox/city/kit-place.js');

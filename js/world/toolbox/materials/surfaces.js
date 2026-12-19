@@ -672,7 +672,7 @@ export function makeLakeWaterMaterial(uniforms, waterColor, shallowColor, treeCo
   return new THREE.ShaderMaterial({
     uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...uniforms, ...PREV,
       bfWater: { value: new THREE.Color(waterColor || '#2f4a4a') }, bfShallow: { value: new THREE.Color(shallowColor || '#6b6a45') },
-      bfTrees: { value: new THREE.Color(treeColor || '#1f3326') } },
+      bfTrees: { value: new THREE.Color(treeColor || '#1f3326') }, bfMirror: { value: 1 } },
     vertexShader: /* glsl */`
       #include <common>
       #include <logdepthbuf_pars_vertex>
@@ -692,7 +692,7 @@ export function makeLakeWaterMaterial(uniforms, waterColor, shallowColor, treeCo
       #include <fog_pars_fragment>
       varying vec3 vBfLake; varying float vBfShore;
       uniform float uTime; uniform vec3 uSunDir; uniform vec3 uSkyTop; uniform vec3 uSkyHorizon;
-      uniform vec3 bfWater; uniform vec3 bfShallow; uniform vec3 bfTrees;
+      uniform vec3 bfWater; uniform vec3 bfShallow; uniform vec3 bfTrees; uniform float bfMirror;
       ${noise}
       ${SSR_GLSL}
       // a wave train's slope: amplitude a (m), wave number k (rad/m), along d, at speed c (m/s)
@@ -719,7 +719,7 @@ export function makeLakeWaterMaterial(uniforms, waterColor, shallowColor, treeCo
         vec4 ssr = bfSSRFar(vBfLake + vec3(0., .05, 0.), normalize(vec3(R.x, max(R.y, .015), R.z)));
         refl = mix(refl, ssr.rgb, ssr.a);
         // a mirror where the scene is found (calm water reflects strongly), the Fresnel's share of the sky elsewhere
-        float k = mix(fresnel, mix(.55, .85, 1. - max(dot(N, V), 0.)), ssr.a);
+        float k = mix(fresnel, mix(.55, .85, 1. - max(dot(N, V), 0.)), ssr.a) * bfMirror;   // [central park] (under a pale low-sun sky a full mirror was all cream: "water": { "mirror": 0–1 })
         float depth = smoothstep(0., 28., -vBfShore);
         vec3 body = mix(bfShallow, bfWater * (.85 + bfFbm(p * .01) * .25), depth);
         vec3 color = mix(body, refl, k);

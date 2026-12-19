@@ -116,10 +116,11 @@ def parse(files, pts, corridor, building_relations=False):
         if 'building' in t:
             continue
         if any(k in t for k in ('landuse', 'natural', 'leisure', 'water')):
-            for wid in refs:
-                if wid in ways:
-                    seen_rel_ways.add(wid)
-                    r = ring(ways[wid][0])
+            # [central park, 19 Dec 2026] an outline mapped in several pieces (The Lake: seven ways) is joined into its rings first; closed ways stay as they are
+            whole = [w for w in refs if w in ways and ways[w][0] and ways[w][0][0] == ways[w][0][-1]]; seen_rel_ways.update(w for w in refs if w in ways)
+            for nds in [ways[w][0] for w in whole] + outer_rings([w for w in refs if w not in whole], ways):
+                if nds:
+                    r = ring(nds)
                     if len(r) >= 4:
                         out['areas'].append({'ring': r, 'tags': {k: v for k, v in t.items() if k in ('landuse', 'natural', 'leisure', 'water', 'wood', 'leaf_type', 'name')}})
     for wid, (refs, t) in ways.items():

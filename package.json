@@ -37,8 +37,6 @@
     "qc:trees": "node tools/qc_tree_road.mjs",
     "qc:all": "node tools/qc.mjs",
     "qc:fix": "node tools/qc_fix.mjs",
-    "qc:nyc": "node tools/qc_map.mjs nyc",
-    "nyc:build": "python3 tools/build_pgh.py --city nyc && python3 tools/nyc_pools.py && python3 tools/pgh_city.py --city nyc && python3 tools/nyc_heroes.py && python3 tools/nyc_detail.py && python3 tools/nyc_alive.py && python3 tools/nyc_sync.py && node tools/pgh_routes.mjs --city nyc --write && node tools/nyc_elevation.mjs --fresh && node tools/qc_pgh.mjs routes/cities/nyc.json --rides 200",
     "skan:routes": "node tools/pgh_routes.mjs --city skan",
     "textures": "python3 tools/make_pbr_sets.py && node tools/build_textures.mjs",
     "gate": "node tools/webgpu_gate.mjs",
@@ -73,5 +71,5 @@
     "us-atlas": "^3.0.1",
     "world-atlas": "^2.0.2"
   },
-  "version": "1.30.0"
+  "version": "1.31.0"
 }

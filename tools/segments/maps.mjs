@@ -191,28 +191,17 @@ export const MAPS = {
     },
   },
 
-  nyc: {
-    kind: 'graph', name: 'Central Park', banner: US,
-    climbs: [
-      { name: 'Harlem Hill', sub: 'West Drive', roads: ['Drive$'], near: [40.7975, -73.9555], radiusM: 450, foot: [40.7977, -73.9543], minGain: 15, minAvg: 2 },
-      { name: 'Cat Hill', sub: 'East Drive', roads: ['^East Drive$'], near: [40.7765, -73.9670], radiusM: 450, foot: [40.7748, -73.9686], minGain: 8, minAvg: 1.5 },
-    ],
-    sprints: [{ name: 'West Drive', sub: 'the Sheep Meadow straight', roads: ['^West Drive$'], near: [40.7735, -73.9775], radiusM: 700, lengthM: 400 }],
+  // [central park, 19 Dec 2026] the route that took the free-ride NYC map's place: its two hills and the straight by Sheep Meadow again, the park's sights as one passes them
+  centralpark: {
+    kind: 'scene', name: 'Central Park', banner: US, retired: 'retired-nyc.json',
+    climbs: [{ name: 'Harlem Hill', sub: 'West Drive', fromM: 5480, toM: 5960, slackM: 60, minGain: 18, minAvg: 3 }, { name: 'Cat Hill', sub: 'East Drive', fromM: 2130, toM: 2960, slackM: 0, minGain: 12, minAvg: 1.5 }],
+    sprints: [{ name: 'West Drive', sub: 'along the Lake', a: 9120, b: 9540, lengthM: 400, maxAvg: 2.5 }],
     achievements(ctx) {
-      const A = [], { sets } = ctx;
-      // the park's own landmarks within reach of its drives and paths (not the skyline)
-      const SKIP = /Tower|Street|One57|Plaza$|Essex|Trump|Deutsche|General Motors|Sherry|Pierre|Solow|Dakota|San Remo|Beresford|El Dorado|Guggenheim|Metropolitan Museum|Reservoir$|Sheep Meadow|Great Lawn/;
-      sets.landmarks = ctx.heroes.landmarks.filter((l) => l.center && !SKIP.test(l.label)).map((l) => ctx.landmark(ctx.slug(l.label), l.label, l.center, { pad: 60, maxRoad: 150 })).filter(Boolean);
-      if (sets.landmarks.length >= 5) A.push({ id: 'landmarks', name: 'Park Explorer', description: `Visit all ${sets.landmarks.length} of Central Park's landmarks`, icon: 'landmark', criteria: visit('landmarks') });
-      for (const [sid, label] of [['bethesda', 'Bethesda Terrace & Fountain'], ['belvedere', 'Belvedere Castle'], ['bow-bridge', 'Bow Bridge']]) {
-        const p = sets.landmarks.find((x) => x.name === label);
-        if (p) { sets[sid] = [p]; A.push({ id: sid, name: label.replace(/ &.*/, ''), description: `Ride to ${label}`, icon: 'landmark', criteria: visit(sid) }); }
-      }
-      // the loop: the park's four corners
-      const corners = [['Columbus Monument', 'Columbus Circle'], ['Pulitzer Fountain', 'Grand Army Plaza'], ["Engineers' Gate", "Engineers' Gate"], ['Blockhouse No. 1', 'Harlem Hill']];
-      sets.loop = corners.map(([label, name]) => { const l = ctx.heroes.landmarks.find((x) => x.label === label); return l && ctx.landmark(`corner-${ctx.slug(name)}`, name, l.center, { pad: 80, maxRoad: 250 }); }).filter(Boolean);
-      if (sets.loop.length === 4) A.push({ id: 'loop', name: 'The Full Loop', description: 'Ride to all four corners of Central Park', icon: 'map', criteria: visit('loop') });
-      return [...A, ...standardAchievements(ctx, { name: 'Central Park', ride: 30, rideKm: 14, total: [100, 500], allKoms: 'Both Hills' })];
+      const A = [], { sets } = ctx, P = [['tavern', 'Tavern on the Green', 110], ['columbus', 'Columbus Circle', 550], ['pond', 'The Pond', 980], ['carousel', 'The Carousel', 1200], ['bethesda', 'Bethesda Terrace', 2045], ['met', 'The Met', 2850], ['engineers', "Engineers' Gate", 3610], ['reservoir', 'The Reservoir', 7900], ['meer', 'Harlem Meer', 5090], ['harlem', 'Harlem Hill', 5790], ['belvedere', 'Belvedere Castle', 8640], ['lake', 'The Lake', 9330]];
+      sets.park = P.map(([id, name, m]) => ctx.atPoint(id, name, m, 80));
+      A.push({ id: 'park', name: 'Once round the park', description: `Ride past ${P.length} sights of Central Park, from Tavern on the Green to the Lake`, icon: 'landmark', criteria: visit('park') });
+      A.push({ id: 'stage', name: 'Park Circuit finisher', description: 'Ride the Park Circuit: three laps of the drive (29 km in one ride)', icon: 'distance', criteria: { type: 'distance', km: 29, scope: 'ride' } });
+      return [...A, ...standardAchievements(ctx, { name: 'Central Park', ride: 44, rideKm: 39, total: [100, 500], allKoms: 'Both Hills', allSprints: 'Central Park sprinter' })];
     },
   },
 

@@ -105,7 +105,7 @@ export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () 
       im.castShadow = k === 0; im.receiveShadow = true; group.add(im); return im;
     });
     // [route polish, 18 Dec] how far off it is still drawn: a house 4 km, a great bridge or a mountain hut's rock more (it was any distance: a model 28 km ahead cost its draw call all the way)
-    const g0 = lods.find(Boolean); g0.boundingSphere || g0.computeBoundingSphere(); const reach = Math.max(4000, g0.boundingSphere.radius * 130);
+    const g0 = lods.find(Boolean); g0.boundingSphere || g0.computeBoundingSphere(); const reach = lodM[2] ?? Math.max(4000, g0.boundingSphere.radius * 130);   // ([central park] placeLodM's third number: past it nothing is drawn, where woods stand between)
     sets.push({ asset, items, meshes, reach });
     // [route polish 4] a building on a slope stands on a stone base, not on air (28 routes had a corner hanging)
     if (trim) { const g = lods[0]; g.boundingBox || g.computeBoundingBox(); const { min, max } = g.boundingBox, w = max.x - min.x, d = max.z - min.z;
@@ -142,7 +142,7 @@ export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () 
         const im = s.meshes[k] || s.meshes.find(Boolean);
         im.setMatrixAt(n[k]++, it.m);
       }
-      s.meshes.forEach((im, k) => { if (!im) return; im.count = n[k]; im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); });
+      s.meshes.forEach((im, k) => { if (!im) return; im.count = n[k]; im.visible = n[k] > 0; if (!n[k]) return; im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); });   // (an empty level costs nothing: it isn't drawn)
     }
   }
   tick(null, true);

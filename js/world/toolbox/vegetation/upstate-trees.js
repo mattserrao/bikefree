@@ -780,6 +780,13 @@ const PARK_SPECIES = {
     greens: ['#5f8a3c', '#68923f', '#577f37'], fall: ['#e9cc46', '#f0d758', '#e4c43c', '#f3de6a'], turn: [.92, 1] },
 };
 
+// [central park, 19 Dec 2026] species of their own for a route's pack (packs/parkland.js): each from a tree above, at peak
+const PEAK_SPECIES = {
+  pelm: ['elm', { trunkR: .4, H: 23, R: 7.6, fork: .36, turn: [.78, .95], fall: ['#cfa23a', '#c08e30', '#d6b04c', '#b07f2e'] }], pplane: ['plane', { trunkR: .4, H: 23, R: 7, fork: .4, turn: [.35, .62] }],
+  ppinoak: ['pinoak', { trunkR: .34, H: 20, R: 5.6, fork: .42, up: .03, turn: [.7, .9] }], predoak: ['redoak', { trunkR: .38, H: 21, R: 6.6, fork: .4, up: .04, turn: [.75, .92], fall: ['#9a4420', '#b4562a', '#8a3a22'] }],
+  psugar: ['sugarmaple', { trunkR: .33, H: 19, R: 5.8, fork: .38, turn: [.82, .97], fall: ['#cb7a2c', '#c06728', '#d69838', '#ad4f22'] }], pscarlet: ['redmaple', { H: 16, R: 4.8, fork: .36, turn: [.85, .98], fall: ['#a83c28', '#b64c2c', '#8f3024', '#c06430'] }],
+  ptupelo: ['tupelo', { H: 15, R: 4.4, turn: [.9, .98], fall: ['#9c3224', '#ad462c', '#862a24', '#ba5a32'] }], pginkgo: ['ginkgo', { H: 17, R: 4.6, fork: .3, turn: [.97, 1] }], plate: ['redoak', { trunkR: .36, H: 20, R: 6, fork: .4, up: .04, turn: [.1, .28], fall: ['#b89a3c', '#a38a38'] }],
+};
 // [km18, 12 Dec] the Valle del Cauca's trees (makeUpstateTrees({ andes: true }); KM 18, Cali's west hills): samán (the
 // rain tree: a short trunk under a vast flat umbrella — the asaderos' shade), guamo (Inga, the coffee shade tree: low,
 // dense, dark), roble andino (Quercus humboldtii, the Andean oak: a tall dark oval, the cloud forest's canopy), encenillo
@@ -1080,13 +1087,13 @@ function muteFall(hex) {
   return '#' + _mc.setHSL(h, _hsl.s * (_hsl.h < .16 ? .58 : .8), Math.min(.6, _hsl.l * 1.04 + .02)).getHexString();
 }
 
-export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, andes = false, italia = false, japan = false, aotearoa = false, norge = false, kaap = false, southern = false, maghreb = false, cordillera = false, austral = false, only = null, limbColour = false, shapes = true, summer = false, fallMute = false, shrubTurn = 1 } = {}) {
+export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, andes = false, italia = false, japan = false, aotearoa = false, norge = false, kaap = false, southern = false, maghreb = false, cordillera = false, austral = false, centralpark = false, only = null, limbColour = false, shapes = true, summer = false, fallMute = false, shrubTurn = 1 } = {}) {
   LIMB_COLOUR = !!limbColour; FALL_MUTE = !!fallMute;
-  try { return makeKit({ oldGrowth, park, bushes, desert, andes, italia, japan, aotearoa, norge, kaap, southern, maghreb, cordillera, austral, only, shapes, summer, shrubTurn }); } finally { LIMB_COLOUR = false; FALL_MUTE = false; }
+  try { return makeKit({ oldGrowth, park, bushes, desert, andes, italia, japan, aotearoa, norge, kaap, southern, maghreb, cordillera, austral, centralpark, only, shapes, summer, shrubTurn }); } finally { LIMB_COLOUR = false; FALL_MUTE = false; }
 }
 
 /** shapes: the main hardwoods in SHAPES forms (false: one each — phones, whose atlas memory is a quarter of a laptop's). */
-function makeKit({ oldGrowth = false, park = false, bushes = false, desert = false, andes = false, italia = false, japan = false, aotearoa = false, norge = false, kaap = false, southern = false, maghreb = false, cordillera = false, austral = false, only = null, shapes: manyShapes = true, summer = false, shrubTurn = 1 } = {}) {
+function makeKit({ oldGrowth = false, park = false, bushes = false, desert = false, andes = false, italia = false, japan = false, aotearoa = false, norge = false, kaap = false, southern = false, maghreb = false, cordillera = false, austral = false, centralpark = false, only = null, shapes: manyShapes = true, summer = false, shrubTurn = 1 } = {}) {
   // [plants phase 0, 27 Nov] `only`: the species a map actually plants (its tree mix, its snag). Every species and shrub
   // built is a row of the impostor atlas, whose memory is fixed, so a row nobody sees costs every tree that is seen
   // its sharpness: Out West built 85 rows and drew ~28 (the upstate hardwoods, conifers and understory never appear)
@@ -1147,6 +1154,12 @@ function makeKit({ oldGrowth = false, park = false, bushes = false, desert = fal
     if (cordillera) Object.assign(species, makeCordilleraForms(want));
     if (southern) Object.assign(species, makeSouthernForms(want));
     if (austral) Object.assign(species, makeAustralForms(want));
+    // [central park, 19 Dec 2026] (owner: "peak fall") the park's trees at their height of colour, one stage each: the limbs high enough to ride under
+    if (centralpark) for (const [name, [from, o]] of Object.entries(PEAK_SPECIES)) {
+      if (!want(name)) continue;
+      const k = Object.keys(PEAK_SPECIES).indexOf(name), q = { ...(PARK_SPECIES[from] || SPECIES[from]), ...o };
+      species[name] = { h: q.H, r: q.R, variants: q.turn.map((turn, v) => [0, 1, 2].map((lod) => grow(6301 + k * 53 + v * 17, varyForm(q, v, 0, k), lod, turn))), turn: q.turn.map(() => 0) };
+    }
     if (kaap) Object.assign(species, makeKaapForms(want));
     if (norge) {
       for (const [name, o] of Object.entries(NORGE_SPECIES)) {
