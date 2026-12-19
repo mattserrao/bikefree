@@ -1744,3 +1744,105 @@ body:has(#rideScreen:not([hidden])) .ach-toasts { top: calc(env(safe-area-inset-
 }
 /* ([globe] the cards' screen-reader words are positioned: without this they ran out of the row and made the Races page 5 screens wide on a phone) */
 .tc-row { position: relative; }
+
+/* [1.26.0, 18 Dec 2026] Routes as one sortable list (js/app/route-list.js): its column headings are the sort buttons */
+.rl-view { width: fit-content; margin: 0 0 -14px; }   /* (the column's own gap is wide: close to what it switches) */
+.route-list .rb-q { border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.rl-sm { display: none; }
+.rl-view button { min-width: 92px; min-height: 36px; font-size: 14px; }
+.setup-grid.as-list #placeMap, .setup-grid.as-list #placePanel, .setup-grid.as-list #routeRows { display: none; }
+.route-list[hidden] { display: none; }
+.rl-count { margin: 0 0 8px; font-size: 12.5px; color: var(--muted); }
+.rl-head, .rl-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 76px 82px 78px 84px; gap: 12px; align-items: center; }
+.rl-head { position: sticky; top: 0; z-index: 3; padding: 6px 12px 6px 8px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.rl-head button { display: inline-flex; gap: 4px; align-items: center; justify-content: flex-end; min-height: 32px; padding: 0; border: 0; background: none; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.rl-head button:hover:not(:disabled) { background: none; color: var(--ink); }
+.rl-head button.on { color: var(--accent-ink); font-weight: 700; }
+.rl-head button[data-sort="az"] { grid-column: 1 / 3; justify-content: flex-start; padding-left: 4px; }
+.rl-head i { font-style: normal; width: 9px; }
+.rl-rows { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; }
+.rl-row { width: 100%; min-height: 60px; padding: 6px 12px 6px 8px; text-align: left; border: 1px solid transparent; border-radius: 12px; background: none; }
+.rl-row:hover { background: var(--hover-2, var(--inset)); }
+.rl-row.on { background: var(--accent-soft); border-color: var(--accent-line); }
+.rl-row .rb-pic { width: 64px; height: 44px; }
+.rl-nums { display: contents; }
+.rl-nums > span { justify-self: end; font-size: 13.5px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink-2); }
+.rl-nums .rl-time { color: var(--ink); font-weight: 600; }
+@media (max-width: 700px) {
+  .rl-view { width: 100%; }
+  .rl-lg { display: none; } .rl-sm { display: inline; }
+  .rl-head { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 -4px; padding: 6px 4px; }
+  .rl-head::-webkit-scrollbar { display: none; }
+  .rl-head button, .rl-head button[data-sort="az"] { flex: none; min-height: 40px; padding: 0 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-2); font-size: 13px; }
+  .rl-head button.on { border-color: var(--accent-line); background: var(--accent-soft); }
+  .rl-head button:not(.on) i { display: none; }
+  .rl-row { grid-template-columns: 64px minmax(0, 1fr); gap: 4px 12px; padding: 8px 6px; min-height: 68px; }
+  .rl-row .rb-pic { grid-row: 1 / 3; height: 50px; }
+  .rl-nums { display: flex; align-items: center; gap: 12px; }
+  .rl-nums > span { font-size: 12.5px; }
+  .rl-nums .rl-time { margin-left: auto; }
+  .route-list .rb-bar { gap: 8px; }
+  .route-list .rb-q { flex-basis: 100%; min-height: 42px; font-size: 16px; }
+}
+/* the open route under its own row (the preview's column is gone here): the row stays under the headings, a tap on it closes it */
+.rl-chev { display: none; }
+@media (max-width: 1080px) {
+  .as-list > .preview { display: none; }
+  .rl-rows { overflow-anchor: none; }
+  .rl-rows > li { min-width: 0; }
+  .rl-row { position: relative; padding-right: 36px; }
+  .rl-chev { display: block; position: absolute; right: 9px; top: 50%; width: 18px; height: 18px; margin-top: -9px; color: var(--muted); transition: transform .15s; }
+  .rl-row.on .rl-chev { transform: rotate(180deg); color: var(--ink); }
+  .rl-row.on, .rl-row.on:hover:not(:disabled) { position: sticky; top: 45px; z-index: 2; background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--bg); }
+  .rl-rows .preview { margin: 6px 0 16px; padding: 14px; }
+  .rl-rows .preview .pv-back { display: none !important; }
+  .rl-rows .preview .pv-go { position: static; z-index: auto; }   /* (a grid item: its z-index would still lift it over the open row) */
+  .rl-rows .preview.rl-loading { position: relative; max-height: 130px; overflow: hidden; }
+  .rl-rows .preview.rl-loading > * { visibility: hidden; }
+  .rl-rows .preview.rl-loading::before { content: "Loading the route…"; position: absolute; inset: 0; display: grid; place-content: center; color: var(--muted); }
+}
+@media (max-width: 700px) { .rl-row { padding-right: 32px; } .rl-row.on, .rl-row.on:hover:not(:disabled) { top: 53px; } .rl-chev { top: 20px; margin-top: 0; right: 7px; } .rl-row .rl-nums { margin-right: -24px; } }
+
+/* [1.26.0] Today's ride: three cards side by side in a row that scrolls a card at a time (js/app/today.js) */
+.hub-cont.hub-today { display: block; position: relative; border-radius: 18px; }
+.hub-cont.hub-today[hidden] { display: none; }
+/* (.td-row's and .td-slide's carousel layout: on the elements themselves, today.js) */
+.td-row { overscroll-behavior-x: contain; scrollbar-width: none; }
+.td-row::-webkit-scrollbar { display: none; }
+.td-slide { display: grid; grid-template-columns: minmax(180px, 38%) minmax(0, 1fr); min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.td-slide .td-img { height: 100%; min-height: 190px; object-fit: cover; }
+.td-slide .td-img:not(.td-noimg) { contain: size; }
+.td-noimg { background: var(--inset); }
+.td-body { display: flex; flex-direction: column; min-width: 0; }
+.td-acts { margin-top: auto; padding-top: 6px; min-height: 42px; }   /* (the buttons at one height on every card, the dots beside them) */
+.td-s .rb-diff { margin-left: 6px; } .td-s > b { color: var(--ink); }
+.td-why { display: flex; align-items: center; gap: 7px; } .td-why .flag { flex: none; width: 24px; height: 16px; border-radius: 3px; overflow: hidden; display: block; } .td-why .flag svg { width: 100%; height: 100%; display: block; }
+.td-stages { margin: 2px 0 6px; padding-left: 20px; font-size: 13px; color: var(--ink-2); display: grid; gap: 2px; }
+.td-sm { display: none; }
+.td-nav { position: absolute; right: 12px; bottom: 18px; display: flex; align-items: center; gap: 2px; }
+.td-nav button { border: 0; background: none; padding: 0; min-height: 32px; min-width: 30px; font-size: 20px; line-height: 1; color: var(--ink-2); }
+.td-dots { display: flex; }
+.td-dots button { min-width: 18px; display: grid; place-content: center; }
+.td-dots button::before { content: ''; width: 7px; height: 7px; border-radius: 4px; background: var(--line-strong, #bbb); transition: width .2s; }
+.td-dots button.on::before { width: 16px; background: var(--accent); }
+@media (max-width: 700px) {
+  /* a phone (owner: "more compact"): the picture a strip on the left, no profile or stage list, the dots on a line of their own */
+  .hub-cont.hub-today .td-slide { grid-template-columns: 112px minmax(0, 1fr); }
+  .td-slide .td-img { height: 100%; min-height: 138px; max-height: none; }
+  .td-body { padding: 11px 12px 10px 13px; gap: 3px; }
+  .td-k { font-size: 10.5px; } .td-k > span, .td-acts .primary > span, .td-lg, .td-prof, .td-stages { display: none; }
+  .td-sm { display: inline; }
+  .td-t { font-size: 17px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .td-s { font-size: 12.5px; line-height: 1.35; } .td-s .rb-diff { display: none; }
+  .td-acts { flex-wrap: nowrap; padding-top: 5px; min-height: 0; gap: 10px; }
+  .td-acts button { white-space: nowrap; min-height: 38px; font-size: 13.5px; padding: 0 12px; } .td-acts .link { padding: 0; }
+  .td-nav { position: static; justify-content: center; border-top: 1px solid var(--line); background: var(--surface); }
+  .td-nav > button { display: none; }   /* (swiped here) */
+  .td-dots button { min-height: 24px; min-width: 26px; }
+}
+/* [1.26.0] (owner: "the bike free top menus should have smaller padding, the active background should be a bit higher because of
+   this, the main activity boxes should have a little bit of the active background above them") */
+header { padding: 10px 0; }
+.hub-bg { top: 57px; height: 407px; }
+.hub { padding-top: 26px; }
+@media (max-width: 860px) { .hub { padding-top: 20px; } }

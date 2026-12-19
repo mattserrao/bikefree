@@ -13,6 +13,7 @@ import { refreshWorkoutList } from './app/workouts-ui.js';
 import { checkRecovery } from './app/summary.js';
 import { renderProfile } from './app/profiles-ui.js';
 import './app/route-options.js';
+import './app/route-list.js';   // [1.26.0] the Routes screen's list view
 import './app/home.js';         // [home, 14 Dec] the home screen above the menu
 import './app/races-view.js';   // [home, 14 Dec] the Races section
 import './app/general-ui.js';   // [home, 14 Dec] the General achievements
@@ -25,6 +26,7 @@ import './app/ach-toast.js';   // [1.4.0] achievement cards
 import './app/velo-choice.js';   // [1.5.0] the velodrome's pick
 import './app/velodrome-ui.js';   // [1.5.0] the velodrome's laps, events, records, calls
 import './app/tours-ui.js';     // [home, 14 Dec] stage races (PR B)
+import './app/today.js';   // [1.26.0] Today's ride: the home screen's three cards
 import './app/preview.js';
 import './app/city-panel.js';
 import './app/route-loading.js';

@@ -8,8 +8,9 @@
 // Rows only select: the one Start button is the screen's own (the route preview, the field panel).
 // (Part of the app: js/app.js imports every module in js/app/.)
 import { drawTrace } from '../views.js';
-import { fmtDist, distUnit, fmtElev, elevUnit, escapeHtml } from './core.js';
-import { routeItems, routeOutline } from './routes-menu.js';
+import { fmtDist, distUnit, fmtElev, elevUnit, escapeHtml, session, steadyWatts } from './core.js';
+import { packGrades, steepestKm, rating, rideTimeS } from '../route-effort.js';   // [1.26.0]
+import { routeItems, routeOutline, routeCache } from './routes-menu.js';
 import { countryOf } from './place-map.js';
 import { PLACE_HEROES } from './place-hero.js';
 import { ROUTE_HEROES } from './route-heroes.js';
@@ -31,11 +32,29 @@ export function routePic(it) {
   return null;
 }
 
-/** Difficulty 1–5 from length and climbing (a mark, not a rule). */
-export function difficulty(km, climb) {
-  if (km == null) return null;
-  const s = km / 25 + (climb || 0) / 450;
-  return Math.max(1, Math.min(5, Math.round(s + 0.6)));
+// [1.26.0] every built-in route's profile (routes/effort.json: tools/build_routes.mjs, js/route-effort.js), by its route id
+let effort = {};
+export async function loadEffort() {
+  try { effort = (await (await fetch('routes/effort.json')).json()).routes || {}; } catch { effort = {}; }   // (without it: no times, difficulty from length and climbing)
+}
+/** A route's packed profile: the baked one, else (your own GPX, loaded) made from its road. */
+const ownProfiles = new WeakMap();
+function profileOf(it) {
+  if (effort[it.routeId]) return { p: effort[it.routeId], lengthM: null };
+  const r = routeCache.get(it.id);
+  if (!r?.grade || r.free || r.endless) return null;
+  if (!ownProfiles.has(r)) { const lengthM = r.lapM || (r.oneWay ? r.turnS : r.total); ownProfiles.set(r, { p: packGrades(r.grade, lengthM), lengthM, climbM: r.lapClimbM ?? r.oneWay?.ascent ?? r.ascent }); }
+  return ownProfiles.get(r);
+}
+/** Minutes to ride a route once at 75 % of FTP (or `watts`), at your weight (kept until either changes); null when its profile isn't known. */
+const timeCache = new WeakMap();
+export function minutesOf(f, watts = steadyWatts()) {
+  if (!f.profile || f.km == null) return null;
+  const params = session.physicsParams(), key = `${watts}|${JSON.stringify(params)}`, c = timeCache.get(f);
+  if (c?.key === key) return c.min;
+  const min = rideTimeS(f.profile, f.km * 1000, { watts, params }) / 60;
+  timeCache.set(f, { key, min });
+  return min;
 }
 const climbKind = (km, climb) => {
   if (km == null || climb == null) return null;
@@ -51,7 +70,7 @@ export function routeFacts() {
 /** One route item's facts (cached until its numbers change). */
 const factCache = new WeakMap();
 export function factOf(it) {
-  const key = `${it.km}|${it.lengthM}|${it.climbM}|${!!it.stats}`, c = factCache.get(it);
+  const key = `${it.km}|${it.lengthM}|${it.climbM}|${!!it.stats}|${!!effort[it.routeId]}|${routeCache.has(it.id)}`, c = factCache.get(it);
   if (c && c.key === key) return c.f;
   const f = factNow(it);
   factCache.set(it, { key, f });
@@ -59,8 +78,10 @@ export function factOf(it) {
 }
 function factNow(it) {
   {
-      const km = it.km ?? (it.lengthM != null ? it.lengthM / 1000 : it.stats?.oneWay ? it.stats.total / 2000 : it.stats?.total != null ? it.stats.total / 1000 : null);
-      const climb = it.climbM ?? it.stats?.oneWay?.ascent ?? it.stats?.ascent ?? null;
+      const own = profileOf(it);
+      const km = it.km ?? (it.lengthM != null ? it.lengthM / 1000 : it.stats?.oneWay ? it.stats.total / 2000 : it.stats?.total != null ? it.stats.total / 1000 : own?.lengthM ? own.lengthM / 1000 : null);
+      const climb = it.climbM ?? it.stats?.oneWay?.ascent ?? it.stats?.ascent ?? own?.climbM ?? null;
+      const steep = own ? steepestKm(own.p) : null, rate = rating(km, climb, steep);
       const country = /\b(CA|California|Montana|Pennsylvania|New York|Utah|Camillus|Skaneateles|Pittsburgh|PGH|CNY|SKAN)\b/.test(`${it.park} ${it.name}`) ? 'United States' : countryOf(`${it.park || ''} ${it.name || ''}`);
       const cc = CC[country] || (country === 'Abroad' ? 'US' : country.slice(0, 2).toUpperCase());
       const [where, ...rest] = String(it.name || '').replace(' (built-in)', '').split(' · ');
@@ -70,7 +91,7 @@ function factNow(it) {
       return { id: it.id, item: it, name: rest.length && it.graph ? rest.join(' · ') : it.name.replace(' (built-in)', ''),
         where: it.graph ? where : (it.park || '').split(',').slice(-2).join(',').trim(),
         group: it.group === 'My routes' ? 'Your routes' : it.graph ? where : 'Scenic routes', cc, km, climb, region,
-        len: lengthKind(km), hills: climbKind(km, climb), diff: difficulty(km, climb), kind, pic: routePic(it) };
+        len: lengthKind(km), hills: climbKind(km, climb), diff: rate?.level ?? null, score: rate?.score ?? null, steep, profile: own?.p || null, kind, pic: routePic(it) };
   }
 }
 
@@ -79,13 +100,13 @@ export const newFilters = (o = {}) => ({ len: 'any', hills: 'any', region: 'all'
 const chips = (name, list, on) => `<div class="rb-chips" data-f="${name}" role="group">${list.map(([v, l]) => `<button type="button" data-v="${v}" class="${v === on ? 'on' : ''}" aria-pressed="${v === on}">${l}</button>`).join('')}</div>`;
 
 /** The filter bar. `region`: show the region chooser (Routes picks it on the map); `search`: a search box; `extra`: HTML at its end. */
-export function filterBarHtml(s, { region = true, search = false, extra = '', sortDefault = 'By area' } = {}) {
+export function filterBarHtml(s, { region = true, search = false, extra = '', sortDefault = 'By area', sort = true, maps = [] } = {}) {
   return `<div class="rb-bar">
     ${search ? `<input type="search" class="rb-q" data-f="q" placeholder="Find a route" value="${escapeHtml(s.q)}" aria-label="Find a route">` : ''}
     ${chips('len', [['any', 'Any length'], ['short', 'Short'], ['medium', 'Medium'], ['long', 'Long']], s.len)}
     ${chips('hills', [['any', 'Any terrain'], ['flat', 'Flat'], ['rolling', 'Rolling'], ['mountain', 'Mountain']], s.hills)}
-    ${region ? `<select class="rb-sel" data-f="region" aria-label="Region">${[['all', 'All regions'], ...Object.entries(REGION_NAMES).filter(([k]) => k !== 'classics')].map(([v, l]) => `<option value="${v}" ${v === s.region ? 'selected' : ''}>${l}</option>`).join('')}</select>` : ''}
-    <select class="rb-sel" data-f="sort" aria-label="Sort">${[['default', sortDefault], ['az', 'A–Z'], ['length', 'Shortest first'], ['climb', 'Least climbing first']].map(([v, l]) => `<option value="${v}" ${v === s.sort ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    ${region ? `<select class="rb-sel" data-f="region" aria-label="Region">${[['all', 'All regions'], ...Object.entries(REGION_NAMES).filter(([k]) => k !== 'classics')].map(([v, l]) => `<option value="${v}" ${v === s.region ? 'selected' : ''}>${l}</option>`).join('')}${maps.length ? `<optgroup label="Maps">${maps.map((m) => `<option value="map:${escapeHtml(m.id)}" ${s.region === `map:${m.id}` ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}</optgroup>` : ''}</select>` : ''}
+    ${sort ? `<select class="rb-sel" data-f="sort" aria-label="Sort">${[['default', sortDefault], ['az', 'A–Z'], ['length', 'Shortest first'], ['climb', 'Least climbing first'], ['diff', 'Easiest first'], ['time', 'Quickest first']].map(([v, l]) => `<option value="${v}" ${v === s.sort ? 'selected' : ''}>${l}</option>`).join('')}</select>` : ''}
     ${extra}</div>`;
 }
 export function bindFilterBar(el, s, onChange) {
@@ -105,12 +126,22 @@ export const filtering = (s) => s.len !== 'any' || s.hills !== 'any' || s.region
 export function passes(f, s) {
   const q = s.q.trim().toLowerCase();
   return (s.len === 'any' || f.len === s.len) && (s.hills === 'any' || f.hills === s.hills)
-    && (s.region === 'all' || f.region === s.region) && (!q || `${f.name} ${f.where} ${f.group}`.toLowerCase().includes(q));
+    && (s.region === 'all' || (s.region.startsWith('map:') ? f.item.baseId === s.region.slice(4) : f.region === s.region)) && (!q || `${f.name} ${f.where} ${f.group}`.toLowerCase().includes(q));
 }
 /** The Routes view's own filters (the map picks the region). */
 export const routesFilter = newFilters();
-/** A sort's comparer on facts, or null for the list's own order. */
-export const sorter = (s) => ({ az: (a, b) => a.name.localeCompare(b.name), length: (a, b) => (a.km ?? 1e9) - (b.km ?? 1e9), climb: (a, b) => (a.climb ?? 1e9) - (b.climb ?? 1e9) }[s.sort] || null);
+/** What each sort goes by ([1.26.0] difficulty and estimated time too). */
+export const SORT_VALUE = { az: (f) => f.name, length: (f) => f.km, climb: (f) => f.climb, diff: (f) => f.score, time: (f) => minutesOf(f) };
+/** A sort's comparer on facts (`s.desc`: the other way round; a route without that number always last), or null for the list's own order. */
+export function sorter(s) {
+  const of = SORT_VALUE[s.sort], way = s.desc ? -1 : 1;
+  if (!of) return null;
+  return (a, b) => {
+    const x = of(a), y = of(b);
+    if (x == null || y == null) return (x == null) - (y == null);
+    return way * (typeof x === 'string' ? x.localeCompare(y) : x - y) || a.name.localeCompare(b.name);
+  };
+}
 /** The routes the bar lets through (facts), sorted ('default': as given). */
 export function applyFilters(list, s) {
   const out = list.filter((f) => passes(f, s));
@@ -119,7 +150,7 @@ export function applyFilters(list, s) {
 }
 
 const HILLS = { flat: 'Flat', rolling: 'Rolling', mountain: 'Mountain' };
-const dots = (n) => (n ? `<span class="rb-diff" title="Difficulty ${n} of 5" aria-label="Difficulty ${n} of 5">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(5 - n)}</span>` : '');
+export const dots = (n) => (n ? `<span class="rb-diff" title="Difficulty ${n} of 5" aria-label="Difficulty ${n} of 5">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(5 - n)}</span>` : '');
 /** One route's row (a button: `cls` and `attrs` for the screen's own wiring; `tag`: its list element). */
 export function rowHtml(f, { on = false, cls = '', attrs = '', tag = 'li', liCls = '', extra = '', laps = 1 } = {}) {
   const n = laps > 1 ? laps : 1;

@@ -3563,6 +3563,19 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.26.0 — Every route in one sortable list (branch `route-list-test`, 18 Dec)
+
+Owner: "add a list-style navigation for all the routes". Answers: a Globe / List switch, all 126 routes with a map filter, times fixed at 75 % of FTP, difficulty that counts steepness and is the same for everyone.
+
+- [x] Routes: a Globe / List switch, the last one remembered (`js/app/route-list.js`). The list's headings sort it: A–Z, length, climbing, difficulty, estimated time; a second tap reverses. Search, length, terrain, region and map filters. The globe's graphics memory is freed while the list shows.
+- [x] Picking a row: on a narrow screen it opens under its own row (the row stays in sight; a tap closes it), on a wide one beside the list.
+- [x] `js/route-effort.js` + `routes/effort.json` (32 KB, written by `npm run routes:build`): each route's grade every 100 m, so times and difficulty need no route loaded. Own GPX routes: made from the loaded road; a planned route has "–" until it's first opened.
+- [x] Difficulty = km / 40 + climb / 500 m + (steepest km − 3 %) / 5; dots at 1, 2, 3.2 and 4.7. The cards, races and tour builder use it too, and can also sort by difficulty and time.
+- [x] The preview's time estimate now assumes 75 % of FTP too (was 65 %); a power you set, or the pacer's, still wins.
+- [x] Home, "Today's ride" (`js/app/today.js`): three cards that turn every 8 s until touched (swipe, arrows, dots). Quick easy spin: a flat route, or laps, of 26–34 min at 60 % of FTP, another each day. The tour under way, else one to start. Somewhere new: a route in a country not ridden yet, up to 75 min, its flag named. On a phone the card is compact (186 px tall). Ride now starts at once, to a finish line (`setRaceStart` with `solo`: your own length and start choices are untouched); See route opens it on Routes.
+- [x] The header is 28 px shorter on every screen; the home's moving background starts right under it, with a strip of it above the cards.
+- [ ] Ride it on the owner's devices; then merge.
+
 ## v1.25.0 — Route polish, deep: batch 2, and a sharp distance (branch `route-polish-b2`, 18 Dec)
 
 - Routes: Queenstown, Tokyo, Lofoten, Sydney, Meteora, Chapman's Peak, reviewed and rebuilt stretch by stretch. 16 of 61 country routes are now polished (project doc `claude/route-polish-list.md`).
