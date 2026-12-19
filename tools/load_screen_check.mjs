@@ -42,16 +42,16 @@ async function run(name) {
   page.on('pageerror', (e) => errors.push((e.stack || e.message).split('\n').slice(0, 4).join(' | ')));
   page.on('console', (m) => { const t = m.text(); if (m.type() === 'error') errors.push(t); else if (/Start ready|Loading screen|Ride anyway|clock runs on/.test(t)) logs.push(t); });
   await page.goto(`${base}/index.html`);
-  await page.click('.ride-tab[data-mode="route"]');
+  await page.locator('.ride-tab[data-mode="route"]').evaluate((b) => b.click());
   const park = !/ /.test(name);
   if (park) {
     const card = `#routeCards .rcard[data-id="builtin-park-${name}"]`;
-    await page.waitForSelector(card);
-    await page.click(card);
-    await page.click('#demoBtn');
+    await page.waitForSelector(card, { state: 'attached' });
+    await page.locator(card).evaluate((b) => b.click());   // (the cards list is hidden behind the globe menu: a mouse can't reach it) [central park, 19 Dec 2026]
+    await page.locator('#demoBtn').evaluate((b) => b.click());
   } else {
     await page.waitForSelector('.city-card');
-    await page.click('#demoBtn');
+    await page.locator('#demoBtn').evaluate((b) => b.click());
     await page.click('.city-card');
     await page.waitForSelector('#cityDlg[open]');
     const row = page.locator('.city-row-btn', { has: page.locator('.cr-name', { hasText: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }) });
@@ -75,7 +75,7 @@ async function run(name) {
     }, 100);
   });
   const t0 = Date.now();
-  if (park) await page.click('#startBtn');
+  if (park) { if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT }); await page.locator('#startBtn').evaluate((b) => b.click()); }
   else await page.locator('#cityList [data-ride]').first().click();
   await page.waitForFunction(() => !document.getElementById('loadScreen').hidden || window.__load.samples.length > 3, null, { timeout: 30000 });
   let cancelled = null;
