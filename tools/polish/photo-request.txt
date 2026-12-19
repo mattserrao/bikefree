@@ -36,3 +36,4 @@ routes: alpedhuez stelvio bigsur glockner machupicchu cocora athens siena haleak
 routes: paine chalten castillo ushuaia both
 routes: paine chalten castillo ushuaia both
 routes: athens athens:5250,10900,21650,24650,26900,28200,39700,40370 athens:40690,41200,41060 both
+routes: centralpark:20,20@60,20@-60,330,560@-50,700,880@-60,980@-70,1200@70,1400,1700@70,2000,2060@80,2400,2850@-80,3600,4300@70,5100@-70,5700,6500,7600,8640@70,9300@-60,9700
