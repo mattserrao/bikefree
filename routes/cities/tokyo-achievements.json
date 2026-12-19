@@ -98,11 +98,11 @@
   {
    "id": "tokyo-ride-44",
    "name": "Big day out in Tokyo",
-   "description": "Ride 44 km in Tokyo in one ride",
+   "description": "Ride 29 km in Tokyo in one ride",
    "icon": "distance",
    "criteria": {
     "type": "distance",
-    "km": 44,
+    "km": 29,
     "scope": "ride"
    }
   },

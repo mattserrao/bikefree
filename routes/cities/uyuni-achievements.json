@@ -64,11 +64,11 @@
   {
    "id": "uyuni-ride-45",
    "name": "Big day out on the Salar de Uyuni",
-   "description": "Ride 45 km in Salar de Uyuni in one ride",
+   "description": "Ride 23 km in Salar de Uyuni in one ride",
    "icon": "distance",
    "criteria": {
     "type": "distance",
-    "km": 45,
+    "km": 23,
     "scope": "ride"
    }
   },

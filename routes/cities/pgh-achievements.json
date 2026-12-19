@@ -482,11 +482,11 @@
   {
    "id": "pgh-ride-40",
    "name": "Big day out in Pittsburgh",
-   "description": "Ride 40 km in Pittsburgh in one ride",
+   "description": "Ride 13 km in Pittsburgh in one ride",
    "icon": "distance",
    "criteria": {
     "type": "distance",
-    "km": 40,
+    "km": 13,
     "scope": "ride"
    }
   },

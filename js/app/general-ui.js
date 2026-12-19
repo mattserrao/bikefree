@@ -8,13 +8,15 @@ import { veloFacts } from './velodrome-ui.js';   // [1.5.0]
 import * as store from '../store.js';
 import { dataStore } from '../data/index.js';
 import { generalStatus } from '../general-achievements.js';
+import { targetsIn } from '../ach-units.js';
 import { goOfGeneral } from './ach-go.js';   // [1.28.0]
-import { $, toast, log, profiles, fmtDist, distUnit, fmtElev, elevUnit, escapeHtml, inUnits } from './core.js';
+import { $, toast, log, profiles, fmtDist, distUnit, fmtElev, elevUnit, escapeHtml, inUnits, imperial } from './core.js';
 import { kitNow } from './kit-ui.js';
 import { achievementToast } from './ach-toast.js';   // [1.4.0]
 
 let docP = null;
-const loadDoc = () => (docP ||= fetch('routes/general-achievements.json').then((r) => (r.ok ? r.json() : null)).catch(() => { docP = null; return null; }));
+/** The General list, its targets in your units ([1.28.1] js/ach-units.js). */
+export const loadDoc = () => (docP ||= fetch('routes/general-achievements.json').then((r) => (r.ok ? r.json() : null)).catch(() => { docP = null; return null; })).then((d) => targetsIn(d, imperial()));
 let placeIndex = null;
 /** Ride name → place (a catalog route's id, a city's id): "CNY · Erie Canal Towpath" → cny. */
 async function places() {

@@ -184,11 +184,11 @@
   {
    "id": "outwest-ride-50",
    "name": "Big day out in Kanab",
-   "description": "Ride 50 km in Kanab in one ride",
+   "description": "Ride 42 km in Kanab in one ride",
    "icon": "distance",
    "criteria": {
     "type": "distance",
-    "km": 50,
+    "km": 42,
     "scope": "ride"
    }
   },
