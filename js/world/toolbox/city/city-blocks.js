@@ -12,6 +12,7 @@
 //   const city = new CityBlocks(parent, plan, { heightAt, cfg, low })        city.dispose()
 import * as THREE from '../../../../vendor/three.js';
 import { anchor } from '../core/shader-patch.js';
+import { releaseAfterUpload } from '../core/release.js';
 
 export const FACADE = { plain: 0, curtain: 1, punched: 2, ribbon: 3, fins: 4, skin: 5, flats: 6 };
 const h01 = (a, b = 0) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
@@ -104,12 +105,12 @@ export function planCity(buildings, index, cfg = {}, toLocal = null, dist = null
 
 // ---------------------------------------------------------------------------------------------------------------- geometry
 class Skin {
-  constructor() { this.p = []; this.n = []; this.c = []; this.t = []; this.f = []; this.b = []; this.g = []; }
-  v(x, y, z, n, c, t, f, b, g) { this.p.push(x, y, z); this.n.push(n[0], n[1], n[2]); this.c.push(c.r, c.g, c.b); this.t.push(t.r, t.g, t.b); this.f.push(f[0], f[1], f[2], f[3]); this.b.push(b[0], b[1], b[2], b[3]); this.g.push(g[0], g[1], g[2], g[3]); }
+  constructor() { this.p = []; this.n = []; this.c = []; this.t = []; this.f = []; this.b = []; this.g = []; this.i = []; }
+  v(x, y, z, n, c, t, f, b, g, seq = true) { if (seq) this.i.push(this.p.length / 3); this.p.push(x, y, z); this.n.push(n[0], n[1], n[2]); this.c.push(c.r, c.g, c.b); this.t.push(t.r, t.g, t.b); this.f.push(f[0], f[1], f[2], f[3]); this.b.push(b[0], b[1], b[2], b[3]); this.g.push(g[0], g[1], g[2], g[3]); }
   /** a wall from a to b (outside on the right hand of a→b in plan), y0–y1; v counted from base */
   wall(ax, az, bx, bz, y0, y1, base, c, t, B, G, u0 = 0, total = 0, Htot = 0) {
     const L = Math.hypot(bx - ax, bz - az); if (L < .05 || y1 - y0 < .05) return; const n = [(bz - az) / L, 0, -(bx - ax) / L], W = total || L, H = Htot || y1 - base, F = (u, y) => [u0 + u, y - base, W, H];
-    const q = [[ax, y0, az, 0], [ax, y1, az, 0], [bx, y1, bz, L], [bx, y0, bz, L]]; for (const i of [0, 1, 2, 0, 2, 3]) { const [x, y, z, u] = q[i]; this.v(x, y, z, n, c, t, F(u, y), B, G); }
+    const q = [[ax, y0, az, 0], [ax, y1, az, 0], [bx, y1, bz, L], [bx, y0, bz, L]]; const o = this.p.length / 3; for (const [x, y, z, u] of q) this.v(x, y, z, n, c, t, F(u, y), B, G, false); this.i.push(o, o + 1, o + 2, o, o + 2, o + 3);
   }
   flat(pts, y, c, up = true) {
     const tri = THREE.ShapeUtils.triangulateShape(pts.map(([x, z]) => new THREE.Vector2(x, z)), []), n = [0, up ? 1 : -1, 0], O = [0, 0, 0, 0];
@@ -123,7 +124,11 @@ class Skin {
     this.wall(a[0], a[1], b[0], b[1], y0, y1, y0, c, c, B, G); if (ends) { this.wall(a0[0], a0[1], a[0], a[1], y0, y1, y0, c, c, B, G); this.wall(b[0], b[1], b0[0], b0[1], y0, y1, y0, c, c, B, G); }
     this.flat([a0, b0, b, a], y1, c); this.flat([a0, b0, b, a], y0, c, false);
   }
-  build() { const g = new THREE.BufferGeometry(), A = (k, a, n) => g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(a), n)); A('position', this.p, 3); A('normal', this.n, 3); A('color', this.c, 3); A('aTrim', this.t, 3); A('aF', this.f, 4); A('aB', this.b, 4); A('aG', this.g, 4); g.computeBoundingSphere(); return g; }
+  build() { const g = new THREE.BufferGeometry(), A = (k, a, n) => g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(a), n)); A('position', this.p, 3); A('aB', this.b, 4);
+    // (packed: 52 bytes a corner, four corners a wall — a phone holds the whole city in about 25 MB)
+    const N = this.p.length / 3, B8 = (k, src, n, f) => { const a = new Uint8Array(N * 4); for (let i = 0; i < N; i++) for (let j = 0; j < n; j++) a[i * 4 + j] = Math.max(0, Math.min(255, Math.round(f(src[i * n + j], j) * 255))); g.setAttribute(k, new THREE.BufferAttribute(a, 4, true)); }, sq = (v) => Math.sqrt(Math.max(0, v) / 1.6);
+    B8('color', this.c, 3, sq); B8('aTrim', this.t, 3, sq); B8('aG', this.g, 4, (v, j) => j === 0 ? v / 12 : j === 3 ? v / 15 : v); const n8 = new Int8Array(N * 4); for (let i = 0; i < N; i++) for (let j = 0; j < 3; j++) n8[i * 4 + j] = Math.round(this.n[i * 3 + j] * 127); g.setAttribute('normal', new THREE.BufferAttribute(n8, 4, true));
+    const uv = new Float32Array(N * 2); for (let i = 0; i < N; i++) { uv[i * 2] = this.f[i * 4]; uv[i * 2 + 1] = this.f[i * 4 + 1]; } g.setAttribute('aF', new THREE.BufferAttribute(uv, 2)); g.setIndex(N > 65535 ? new THREE.BufferAttribute(new Uint32Array(this.i), 1) : new THREE.BufferAttribute(new Uint16Array(this.i), 1)); g.computeBoundingSphere(); return releaseAfterUpload(g); }
 }
 
 const GLSL = `
@@ -152,14 +157,14 @@ export function cityMaterial(cfg = {}, low = false) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .86, metalness: 0 }), sky = cfg.sky || {};
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uCbDusk: { value: cfg.dusk ?? 0 }, uCbTop: { value: new THREE.Color(sky.top || '#3f6fb0') }, uCbHorizon: { value: new THREE.Color(sky.horizon || '#c9d6e4') } });
-    s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute vec3 aTrim; attribute vec4 aF; attribute vec4 aB; attribute vec4 aG; varying vec3 vCt; varying vec4 vF; flat varying vec4 vB; flat varying vec4 vG; varying vec3 vCw; varying vec3 vCn;')
-      .replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvCt = aTrim; vF = aF; vB = aB; vG = aG; vCw = (modelMatrix * vec4(position, 1.)).xyz; vCn = normal;');
-    s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nuniform float uCbDusk; uniform vec3 uCbTop; uniform vec3 uCbHorizon; varying vec3 vCt; varying vec4 vF; flat varying vec4 vB; flat varying vec4 vG; varying vec3 vCw; varying vec3 vCn;\n${GLSL}`)
+    s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute vec4 aTrim; attribute vec2 aF; attribute vec4 aB; attribute vec4 aG; varying vec3 vCt; varying vec2 vF; flat varying vec4 vB; flat varying vec4 vG; varying vec3 vCw; varying vec3 vCn;')
+      .replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvCt = aTrim.rgb * aTrim.rgb * 1.6; vF = aF; vB = aB; vG = aG * vec4(12., 1., 1., 15.); vCw = (modelMatrix * vec4(position, 1.)).xyz; vCn = normal;');
+    s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nuniform float uCbDusk; uniform vec3 uCbTop; uniform vec3 uCbHorizon; varying vec3 vCt; varying vec2 vF; flat varying vec4 vB; flat varying vec4 vG; varying vec3 vCw; varying vec3 vCn;\n${GLSL}`)
       .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
       vec3 cbGlow = vec3(0.); float cbGlass = 0.;
-      { float ty = vB.x, sd = vB.y, fh = vB.z, bw = vB.w, gh = vG.x, lit = vG.y, warm = vG.z, shop = vG.w, u = vF.x, v = vF.y, pu = max(fwidth(u), .002), pv = max(fwidth(v), .002);
-        vec3 wallC = diffuseColor.rgb, N = normalize(vCn), D = normalize(vCw - cameraPosition), T = vec3(-N.z, 0., N.x); float dist = length(vCw - cameraPosition);
-        if (ty < -.5) { diffuseColor.rgb *= .8 + .3 * cb1(floor(vF.xy * .6)); }                                   // a roof: its sheets
+      { float ty = vB.x, sd = vB.y, fh = vB.z, bw = vB.w, gh = vG.x, lit = vG.y, warm = vG.z, shop = floor(vG.w + .5), u = vF.x, v = vF.y, pu = max(fwidth(u), .002), pv = max(fwidth(v), .002);
+        diffuseColor.rgb *= diffuseColor.rgb * 1.6; vec3 wallC = diffuseColor.rgb, N = normalize(vCn), D = normalize(vCw - cameraPosition), T = vec3(-N.z, 0., N.x); float dist = length(vCw - cameraPosition);
+        if (ty < -.5) { diffuseColor.rgb *= .8 + .3 * cb1(floor(vF * .6)); }                                   // a roof: its sheets
         else if (ty > .5) {
           bool ground = v < gh; float y = ground ? v : v - gh, F = ground ? gh : fh, fl = ground ? -1. : floor(y / fh), fv = ground ? v : y - fl * fh, col = floor(u / bw), fu = u - col * bw, id = cb1(vec2(col * 1.7 + sd * 311., fl * 3.1 + sd * 97.)), idf = cb1(vec2(fl, sd * 173.));
           float g = 0., far = smoothstep(.16, .5, max(pu / bw, pv / fh) * 1.15), on; vec3 W = wallC;
@@ -281,13 +286,13 @@ function building(S, N, b, y, low) {
     tower.forEach((a, i) => { const e = tower[(i + 1) % tower.length], L = Math.hypot(e[0] - a[0], e[1] - a[1]), n = Math.max(1, Math.round(L / 3)); S.wall(a[0], a[1], e[0], e[1], y + podium, y + H, y + podium, c2, t, [ty, fract1(sd + .37), f2, L / n], [0, lit, warm * .8, 0]); }); cap(tower, y + H); topPts = tower; yTop = y + H;
   }
   // on the roof: plant behind louvres, a lift tower, a tank; lights over the tall ones
-  const o = box(topPts); if (o && b.kind !== 'small' && (b.near < 170 || H > 60)) {
+  const o = box(topPts); if (o && b.kind !== 'small' && H > 11 && (b.near < 170 || H > 60)) {
     const grey = new THREE.Color('#8b8f91'), pl = (ox, oz, w, d, h, col = grey) => { const x = o.x + o.ux * ox - o.uz * oz, z = o.z + o.uz * ox + o.ux * oz, p = tidy(rect(x, z, o.ux, o.uz, w, d)); if (p.every(([a, e]) => inside(a, e, topPts))) S.prism(p, yTop, yTop + h, col); };
     pl(o.w * (sd - .5) * .25, 0, o.w * .42, o.d * .5, 2.6 + 2.4 * h01(sd, 12)); pl(o.w * .3, o.d * .22, Math.min(5, o.w * .22), Math.min(4, o.d * .25), 4.2, c); if (!low && b.near < 90) pl(-o.w * .32, -o.d * .25, 2.2, 2.2, 3, new THREE.Color('#d8d8d2'));
     if (H > 58) for (const [x, z] of topPts.filter((_, i) => i % 2 === 0)) N.board(x, yTop + 1.4, z, 1, 0, .7, .7, .7, UV.chip(CHIP.red));
   }
   // signs: a stack of upright ones at the wall's end, a name over the roof
-  if (!low && b.near < 46 && K.blades && !(sp && !sp.signs)) for (const w of b.walls) {
+  if (b.near < (low ? 26 : 46) && K.blades && !(sp && !sp.signs)) for (const w of b.walls) {
     if (!w.front || w.party || w.L < 4.5 || h01(w.x * .9, w.z) > K.blades) continue;
     const lux = b.type === 5 || b.A > 420, end = h01(w.z, 3) < .5 ? .5 : w.L - .5, ux = (w.u - w.x) / w.L, uz = (w.w - w.z) / w.L; let yy = y + gh + .6; const n = lux ? 1 : 2 + Math.floor(h01(w.x, 8) * 3);
     for (let k = 0; k < n; k++) { const h = lux ? Math.min(9, H * .24) : 2.6 + 2.2 * h01(w.x, k), ww = lux ? 1.15 : .95; if (yy + h > y + top0 - 2) break; N.board(w.x + ux * end + w.nx * (ww / 2 + .35), yy + h / 2, w.z + uz * end + w.nz * (ww / 2 + .35), ux, uz, ww, h, .28, UV.upright(Math.floor(h01(w.x * .33 + k * 5.1, w.z) * 32))); yy += h + .35; }

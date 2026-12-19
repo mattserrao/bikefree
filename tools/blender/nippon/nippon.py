@@ -38,7 +38,7 @@ from italia import umbrella
 
 SHU, SHU_D, SUMI, KAWARA, KAWARA_D = '#cf3f27', '#a83220', '#2c2a2a', '#5b6166', '#474d52'
 KI, KI_D, KI_L, SHIKKUI, SHIKKUI_D = '#6b4a32', '#4a3324', '#9a7450', '#f1ede2', '#d9d3c4'
-ISHI, ISHI_D, ISHI_L, RENGA, RENGA_D = '#8f8b82', '#75716a', '#a9a59b', '#a4503c', '#8a4232'
+ISHI, ISHI_D, ISHI_L, RENGA, RENGA_D = '#8f8b82', '#75716a', '#a9a59b', '#96584a', '#7d483c'
 KIN, KIN_D, TAKE, TAKE_D, DO = '#d9ab3c', '#b98a2a', '#b7a765', '#8f8049', '#6f9a86'
 LAMP, LAMP_R, LAMP_W, KOKE = '#ffd48a', '#ff6a3c', '#fff0cc', '#6b7f4a'
 G = None                                                    # the lit parts' mesh while a model is being built
@@ -1561,7 +1561,7 @@ KITS = {
     'shima': COMMON + [shiro, yagura, shiromon, gyosen, todai, kuren, chari, teibo, mura, murab, murac, danbata, danbatab, gyoko, gyokob, ikesu, naiko, tanka, feri, gyosenw, uzu, jitensha, jitenshab, hausu, hashito, zosen, jibu, zosenhei, koba, champble, champcolza, taiyo, yashiro, tera, rasen],
     'kyoto': COMMON + [romon, senbon, goju, otorii, nishimon, niomon, kinkaku, takegaki, tsuiji, randen, jinrikisha, chaya, machi, machib, machic, togetsu, yakata, ema],
     'fuji': [f for f in COMMON if f not in (torii, toriiishi, ishigaki, jizo, keitora, basu)] + [fujitorii, gogome, unjo, komitake, ryokinjo, sekkaku, sekkakuiri, osawa, toire, yogan, kokeiwa, zansetsu, hokora, kamoshika, fuketsu, sawa, kokekabe, tozan, dobajo, tachigare, shajo],
-    'tokyo': COMMON + [tokyoeki, tokei, otemon, fujimi, ishigakih, nijubashi, kokkai, tower, vision, gaito, takushi, chika],
+    'tokyo': [tokyoeki, otemon, fujimi, nijubashi, kokkai, tower, chochin, yatai],   # (the streets, shops, lamps and cars are js/world/toolbox/city/city-blocks.js and tokyo-landmarks.js since 19 Dec)
 }
 
 

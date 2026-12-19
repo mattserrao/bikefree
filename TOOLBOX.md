@@ -36,8 +36,13 @@ from `tools/region_kit.py`, which holds what the polished routes taught. One pas
 | 7. Scenes | `plant`, `race`, `town`, `things`, `string`, `stand`, `fill` (no empty stretch, no two alike) | – |
 | 8. Build | `python3 tools/new_region.py build <ids>`: settles the models, bakes ground, lakes and far land, then runs the automatic checks | no fails; each line left is judged |
 | 9. App | `python3 tools/new_region.py check <ids>` | nothing missing: flag, country, globe, tour, pictures, segments, kit |
-| 9b. Crowd | `node tools/polish/people_light.mjs <id>:<m>,…`, one spot in sun and one in shade | no STEP. If there is one, mend `life/figures/person-light.js`, which every route shares, never the route |
+| 9b. Crowd | `people_light.mjs` (one spot in sun, one in shade), `ride_up.mjs` (where the crowd is densest), `built_in.py <ids>` | no STEP, no LIGHTS UP, nothing built in. Mend `life/figures/person-light.js`, which every route shares, never the route |
 | 10. Photos | `polish/score.py` (picks the spots), `bash tools/polish/photos.sh <folder> <ids> both` | looked at once, faults listed, each fixed in the toolbox or on the route |
+
+**A modern city** (Tokyo, 19 Dec 2026): not models along the road but the map's own plan. `cityBlocks` (`city/city-blocks.js`) draws every footprint at its real height with rooms behind lit
+glass; `avenue` (`roadside/avenue.js`) adds the lanes, kerbs, crossings and junctions round the 7 m road; `streetPeople` (`life/street-people.js`) walks the game's figures on the pavements;
+`cityBlocks.landmarks` (`city/tokyo-landmarks.js`) adds signals, lamps, parked cars and what is one of a kind. Never replace a shared tree or figure with a model because it looks wrong on one
+route: mend the shared one.
 
 **What the numbers find**, without a photo: a model in the road, in the air, buried or in another (`settle.py` mends most, `place_check.py` lists the rest);
 a great sight too small, hidden or in haze; stretches with nothing near the road or nothing new; haze and coloured light; bare paving; lone houses in a town;

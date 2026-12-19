@@ -242,7 +242,7 @@ function grow(seed, o, lod, turn, lodScale = 1) {
     // depth: darker inside — [tree-look 30 Nov] fix 3: more so (the Zwift comparison: its crowns dark toward the trunk and
     // underneath, lit on top, so they read round), and the crown's underside a shade darker again
     const top = (c.p.y - cc.y) / radY, under = o.fluff ? 1 : .8 + .2 * Math.min(1, Math.max(0, (top + .7) / 1.05));
-    const { c: hex, out } = c.col, k = new THREE.Color(hex).multiplyScalar(o.petals ? o.bloom * (.93 + out * .09) * (.86 + under * .14) : o.bloom ? o.bloom * (.86 + out * .2) * (.5 + under * .5) : ((lod ? .8 : .72) + out * (lod ? .3 : .38)) * under);   // ([japan] o.bloom: a tree in flower — light comes through it, so no dark heart)
+    const { c: hex, out } = c.col, k = new THREE.Color(hex).multiplyScalar(o.petals ? o.bloom * (.8 + out * .22) * (.74 + under * .26) : o.bloom ? o.bloom * (.86 + out * .2) * (.5 + under * .5) : ((lod ? .8 : .72) + out * (lod ? .3 : .38)) * under);   // ([japan] o.bloom: a tree in flower — light comes through it, so no dark heart)
     // (a leaf cluster's size is a tree's: on a small plant — a shrub, a sapling, a seedling — scaled down with it)
     // ([crowns, 29 Nov] near clusters a fifth larger: fewer, rounder masses — "simpler, softer")
     const size = (lod ? (c.half ?? 2.3 * c.size) * .92 : 1.8 * c.size) * (o.droop ? .9 : 1) * leafScale;
@@ -861,8 +861,8 @@ const ITALIA_SPECIES = {
 const JAPAN_SPECIES = {
   // [tokyo marquee, 19 Dec] one pale pink (petals): the cards' spread of pinks and their shading turned the crown to dark and grey patches, and Tokyo's polish had swapped the tree
   // for a block model rather than mend it; smaller sprays, a slimmer black trunk
-  sakura: { bloom: 1.1, petals: true, leaf: .7, H: 8.8, R: 5.2, fork: .34, trunkR: .18, trunk: '#3d3431', bark: BARK, gnarl: .5, up: .08, flat: true,
-    levels: [[7, .3, 1.0, .5], [5, .3, .75, .28], [4, .35, .6, .14]], greens: ['#fcc6d3', '#fbcdd8', '#fabfce', '#fcd4dd'], fall: ['#fcc6d3', '#fbcdd8'], turn: [0] },
+  sakura: { bloom: 1.06, petals: true, leaf: .7, H: 9.4, R: 5, fork: .42, trunkR: .18, trunk: '#3d3431', bark: BARK, gnarl: .5, up: .08, flat: true,
+    levels: [[7, .3, 1.0, .5], [5, .3, .75, .28], [4, .35, .6, .14]], greens: ['#fccdd9', '#fbd5de', '#fac7d4', '#fcdce4'], fall: ['#fccdd9', '#fbd5de'], turn: [0] },
   yamazakura: { petals: true, bloom: 1.08, leaf: .74, H: 12, R: 4.8, fork: .3, trunkR: .3, trunk: '#5a4a42', bark: BARK, gnarl: .35, up: .05,
     levels: [[5, .4, .85, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#fbd3d8', '#fac9d0', '#ecbfae', '#fbd0d7'], fall: ['#fbd3d8', '#fac9d0'], turn: [0] },
   kusu: { H: 17, R: 8, fork: .24, trunkR: .7, trunk: '#5f554a', bark: BARK, gnarl: .4, up: .03,

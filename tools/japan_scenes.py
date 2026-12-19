@@ -453,7 +453,7 @@ def tokyo():
     edge = lambda a, b, **o: {'fromM': a, 'toM': b, 'edges': False, **o}
     S['road'] = {'markings': 'fr', 'surface': 'fresh', 'tint': [1.5, 1.56, 1.3], 'zones': sorted([{'fromM': 0, 'toM': END, 'surface': 'fresh', 'tone': 1.35, 'warm': 0, 'edges': False}] + [edge(m - 30, m + 30, centre=0, surface='fresh', tone=1.35, warm=0) for m, _, _ in CORNERS], key=lambda z: z['fromM'])}
     S['verge'] = {'markers': {'units': 'km', 'climbs': []}, 'poles': [], 'posts': [], 'debris': [], 'reachM': 1300}
-    S['placeGlow'] = .95; S['placeLodM'] = [110, 4000]; S['streetFurniture'] = False; S['frontRow'] = False
+    S['placeGlow'] = .95; S['placeLodM'] = [110, 4000]; S['streetFurniture'] = False
     av = lambda a, b, l, r, wl=4.2, wr=4.2, by='street', **o: {'fromM': a, 'toM': b, 'left': l, 'right': r, 'walkL': wl, 'walkR': wr, 'beyond': by, **o}
     S['avenue'] = {'asphalt': '#8d918a', 'walk': '#a9a39a', 'kerb': '#b9b5ac', 'stone': '#b5a999', 'stretches': [
         av(0, 325, 7.4, 7.4), av(325, 790, 8, 8, 4.4, 4.4), av(790, 1180, 7.6, 7.6, 4, 3.6), av(1180, 1465, 7.6, 11, 4.4, 5, beyondR='stone'), av(1465, 1675, 7.6, 7.6),
@@ -462,7 +462,7 @@ def tokyo():
         av(5480, 6100, 6.6, 8, 3.2, 4.2, 'none', beyondR='stone'), av(6100, 6500, 6.8, 8, 3.2, 4.2, 'none'), av(6500, 7095, 7.4, 7.4), av(7095, END, 7.4, 7.4)],
         'junctions': [{'atM': m, 'ahead': a, 'back': b, 'r': 18} for m, a, b in CORNERS], 'scramble': 7095, 'crossings': [140, 225, 466, 640, 984, 1330, 1580, 1852, 1966, 2492, 2650, 2862, 4480, 5520, 5830, 6070, 6474, 6650, 6856, 6970, 7290]}
     Q = lambda a, b, kind, **o: {'fromM': a, 'toM': b, 'kind': kind, **o}
-    S['cityBlocks'] = {'dusk': 1, 'chunkM': 280, 'sky': {'top': TOP, 'horizon': HOR}, 'zones': [Q(0, 325, 'ginza'), Q(325, 790, 'hibiya', minM=32, maxM=66), Q(790, 2235, 'marunouchi'), Q(2235, 3000, 'government', side='left'), Q(2235, 3000, 'marunouchi', minM=50, maxM=130), Q(3000, 4035, 'government', minM=10, maxM=26),
+    S['cityBlocks'] = {'dusk': 1, 'chunkM': 280, 'sky': {'top': TOP, 'horizon': HOR}, 'zones': [Q(0, 325, 'ginza'), Q(325, 790, 'hibiya', minM=32, maxM=66), Q(1600, 1800, 'government', side='left', minM=4, maxM=7), Q(790, 2235, 'marunouchi'), Q(2235, 3000, 'government', side='left'), Q(2235, 3000, 'marunouchi', minM=50, maxM=130), Q(3000, 4035, 'government', minM=10, maxM=26),
                        Q(4035, 4960, 'small', side='left'), Q(4035, 4960, 'quarter', minM=20, maxM=44), Q(4960, 6100, 'small', side='left'), Q(4960, 6100, 'government', minM=24, maxM=60), Q(6100, 6790, 'hibiya'), Q(6950, 7095, 'ginza', side='left', minM=22, maxM=27), Q(6790, 7470, 'ginza')],
                        'infill': [{'fromM': a, 'toM': b, 'side': sd, 'lat': l, 'kind': k} for a, b, sd, l, k in ((360, 770, 'left', 13.2, 'pencil'), (360, 770, 'right', 13.2, 'pencil'), (6510, 7070, 'left', 12.4, 'ginza'), (6510, 7070, 'right', 12.4, 'ginza'), (7120, 7465, 'right', 12.4, 'ginza'), (7120, 7465, 'left', 12.4, 'ginza'), (5, 300, 'left', 12.4, 'ginza'), (5, 300, 'right', 12.4, 'ginza'))],
                        # Ginza 4-chōme's four corners, as they look from the crossing (no maker's name on any): the clock store, the round glass tower, the lattice cube, the department store
@@ -479,7 +479,7 @@ def tokyo():
     S['paving'] = [pv(0, 760, 46, '#8d8b88', 'plain'), pv(760, 1180, 46, '#8d8b88', 'plain'), pv(1180, 1470, 100, '#c2b7a4'), pv(1470, OTE + 260, 46, '#9d978d', 'plain'), pv(HBC + 10, END, 46, '#8d8b88', 'plain')]
     S['treeRows'] = [row(340, 770, 9.3, 'both', ('icho0',), 15, scale=.8), row(800, 1160, 8.9, 'both', ('keyaki0',), 18, scale=.5), row(1195, 1450, 9, 'left', ('icho0',), 13, scale=.85), row(1195, 1450, 12.4, 'right', ('icho0',), 15, scale=.8), row(1485, 1655, 8.9, 'both', ('icho0',), 13, scale=.85), row(1695, 2045, 8.9, 'both', ('icho0',), 14, scale=.85), row(2080, 2220, 8.9, 'both', ('icho0',), 13, scale=.8), row(2255, 2985, 9.3, 'right', ('icho0',), 14, scale=.9),
                      row(OTE + 60, TAK - 40, 9.5, 'left', ('shidare0', 'kuromatsu0', 'shidare1', 'kuromatsu1'), 24, scale=.72),
-                     row(TAK + 80, CHI - 60, 9, 'left', e=10), row(TAK + 84, CHI - 60, 8.6, 'right', e=11), row(CHI - 60, CHI + 430, 8.6, 'left', e=8), row(CHI - 55, CHI + 430, 8.4, 'right', e=9), row(CHI - 60, CHI + 430, 16, 'left', e=12),
+                     row(TAK + 80, CHI - 60, 9, 'left', e=10), row(TAK + 84, CHI - 60, 8.6, 'right', e=11), row(CHI - 60, CHI + 430, 9.4, 'left', e=8), row(CHI - 55, CHI + 430, 9.2, 'right', e=9), row(CHI - 60, CHI + 430, 16, 'left', e=12),
                      row(4060, 4950, 9.5, 'right', ('icho0',), 15, scale=.9), row(HAN + 20, SAK - 130, 8.2, 'left', ('sakura0', 'kuromatsu0', 'sakura1', 'kuromatsu1'), 24, scale=.75), row(4965, 5460, 9, 'right', ('keyaki0', 'sakura0', 'kusu0'), 18, scale=.7),
                      row(5500, 6080, 9.5, 'right', ('kuromatsu0', 'kuromatsu1', 'keyaki0'), 17, scale=.85), row(SAK + 90, HBC - 110, 8.9, 'left', ('shidare0', 'kuromatsu1', 'shidare1', 'kuromatsu0'), 24, scale=.72), row(6100, 6480, 9.4, 'right', ('icho0',), 14, scale=.9), row(6510, 6780, 8.9, 'both', ('icho0',), 15, scale=.8), row(6800, 6985, 8.7, 'both', ('icho0',), 17, scale=.62)]
     S['viewLanes'] = [{'fromM': a, 'toM': b, 'widthM': w} for a, b, w in ((EKE + 40, TAK + 320, 30), (CHI - 100, CHI + 420, 22), (4030, HBC - 60, 27))]
@@ -489,12 +489,14 @@ def tokyo():
     S['raceDay']['labels'].update(finish='スタート · フィニッシュ')
     S['raceDay']['paint'] = [{'fromM': a, 'toM': b, 'perKm': 22, 'words': .85} for a, b in ((150, 218), (EKI + 60, EKE - 60), (CHI - 40, CHI + 200), (NIJ - 60, NIJ + 60))]
     S['boards'] = [info(90, '風のクリテリウム|Kaze Criterium', '4 周 · 7.5 km'), info(EKI - 60, '東京駅|Tokyo Station'), info(OTE - 80, '大手門|Ōtemon'), info(CHI - 120, '千鳥ヶ淵|Chidorigafuchi'), info(HAN - 80, '半蔵門|Hanzōmon'), info(SAK - 150, '桜田門|Sakuradamon'), info(NIJ - 80, '二重橋|Nijūbashi'), info(G4 - 160, '銀座四丁目|Ginza 4-chōme')]
-    P = S['place']
+    P = S['place']; L0 = line('tokyo'); ROADY = lambda m: round(L0[m // 10][2], 2)
     from japan_ground import walls
     P += [pinned('jp_tokyoeki', 35.681237, 139.765915, 287, scale=1.12, clearM=160, boxM=[302, 34]), pinned('jp_otemon', 35.68606, 139.76049, 100, clearM=24, boxM=[34, 16], scale=1.35), pinned('jp_fujimi', 35.68215, 139.75985, 120, clearM=16, yAbs=.5), pinned('jp_fujimi', 35.68059, 139.75292, 150, clearM=18, yAbs=2.5),
-          pinned('jp_nijubashi', 35.67925, 139.75480, 25, clearM=20), pinned('jp_otemon', *spot('tokyo', 5786, -29)[:2], 200, clearM=18), pinned('jp_otemon', 35.68376, 139.74564, 270, clearM=14, scale=.7), pinned('jp_otemon', 35.68965, 139.75786, 20, clearM=18), pinned('jp_kokkai', 35.67592, 139.7449, 112, clearM=110, boxM=[208, 60]), pinned('jp_tower', 35.65858, 139.74543, 20, clearM=40)]
+          pinned('jp_nijubashi', *spot('tokyo', 5975, -34.5)[:2], spot('tokyo', 5975, 0)[2], yAbs=ROADY(5975) - 2.95, clearM=20), pinned('jp_otemon', *spot('tokyo', 5975, -63)[:2], spot('tokyo', 5975, 0)[2] + 90, clearM=14, yAbs=ROADY(5975) + .2, scale=.8), pinned('jp_fujimi', *spot('tokyo', 6012, -70)[:2], spot('tokyo', 6012, 0)[2] + 90, clearM=14, yAbs=ROADY(5975) + .4, scale=1.1), pinned('jp_otemon', *spot('tokyo', 5786, -29)[:2], 200, clearM=18), pinned('jp_otemon', 35.68376, 139.74564, 270, clearM=14, scale=.7), pinned('jp_otemon', 35.68965, 139.75786, 20, clearM=18), pinned('jp_kokkai', 35.67592, 139.7449, 112, clearM=110, boxM=[208, 60]), pinned('jp_tower', 35.65858, 139.74543, 20, clearM=40)]
     # the palace's walls along the moats, a white plaster one on them near the gates (tools/japan_ground.py dug the moats)
-    W = walls(); last = None; W = [w for w in W if sum(1 for v in W if math.hypot((v[0] - w[0]) * 111320, (v[1] - w[1]) * 90400) < 26) > 4 and math.hypot((w[0] - spot('tokyo', 2990, -34)[0]) * 111320, (w[1] - spot('tokyo', 2990, -34)[1]) * 90400) > 32]      # (no lone lengths)
+    W = walls(); last = None; GB = spot('tokyo', 5975, -58)
+    W = [w for w in W if math.hypot((w[0] - GB[0]) * 111320, (w[1] - GB[1]) * 90400) > 9]      # (open where the bridge comes in)
+    W = [w for w in W if sum(1 for v in W if math.hypot((v[0] - w[0]) * 111320, (v[1] - w[1]) * 90400) < 26) > 4 and math.hypot((w[0] - spot('tokyo', 2990, -34)[0]) * 111320, (w[1] - spot('tokyo', 2990, -34)[1]) * 90400) > 32]      # (no lone lengths)
     P += [pinned('jp_ishiga', a, b, y, yAbs=round(l + h - 9.5, 2), clearM=2) for a, b, y, l, h, _ in W]; K = math.cos(math.radians(35.68)) * 111320
     for a, b, y, l, h, n in W:
         if n not in ('桔梗濠', '大手濠', '平川濠', '凱旋濠', '乾濠') or math.hypot((a - 35.68606) * 111320, (b - 139.76049) * K) < 21 or last and math.hypot((a - last[0]) * 111320, (b - last[1]) * K) < 11.7: continue

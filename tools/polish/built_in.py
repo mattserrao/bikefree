@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""People and trees built into a placed model near the road: they are pegs and blocks beside the game's own figures and grown trees, and appear with the model's near level.
+[tokyo marquee, 19 Dec 2026] (Tokyo's pavements had 490 pegs and 320 ball-shaped ginkgos in them; the checks of that day counted triangles.)
+
+    python3 tools/polish/built_in.py [route …] [--within 25]        exit 1 when there are any; the remedy: life/street-people.js, raceDay, treeRows
+"""
+import ast, glob, json, os, re, sys
+R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); a = sys.argv[1:]; W = float(a.pop(a.index('--within') + 1)) if '--within' in a else 25; a = [x for x in a if x != '--within']
+FOLK, TREE = re.compile(r'^(person|people|folk|figure|walker|persona|gente)$'), re.compile(r'^(icho|sakura|tree|broadleaf|plane_tree|palm|albero|arbre)$'); has = {}
+for f in glob.glob(os.path.join(R, 'tools/blender/**/*.py'), recursive=True):
+    for n in ast.parse(open(f).read()).body:
+        if isinstance(n, ast.FunctionDef):
+            c = [x.func.id for x in ast.walk(n) if isinstance(x, ast.Call) and isinstance(x.func, ast.Name)]; p, t = sum(bool(FOLK.match(q)) for q in c), sum(bool(TREE.match(q)) for q in c)
+            if (p or t) and not FOLK.match(n.name) and not TREE.match(n.name): has[(os.path.basename(os.path.dirname(f)), n.name)] = ('people ' * bool(p) + 'trees' * bool(t)).strip()
+names = {n: v for (_, n), v in has.items()}; bad = 0
+for f in sorted(glob.glob(os.path.join(R, 'routes/scenes/*.json'))):
+    rid = os.path.basename(f)[:-5]
+    if a and rid not in a: continue
+    s = json.load(open(f)); n = {}
+    if not isinstance(s.get('place'), list): continue
+    for p in s['place']:
+        k = p.get('asset', '').split('_', 1)[-1]
+        if k in names and p.get('lateralM') is not None and p['lateralM'] <= W: n[p['asset']] = n.get(p['asset'], 0) + 1
+    if n: bad += 1; print(f"{rid}: " + ', '.join(f'{k} ×{v} ({names[k.split("_", 1)[-1]]})' for k, v in sorted(n.items(), key=lambda q: -q[1])))
+print(f'{bad} route(s) with people or trees built into models near the road'); sys.exit(1 if bad else 0)

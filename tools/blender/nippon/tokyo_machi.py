@@ -47,7 +47,7 @@ def koka(lod):
     for k in range(3):
         x0, x1 = -12 + k * 8, -4 + k * 8; c = x0 + 4
         for s in (-1, 1):
-            arch_wall(M, s * Y, s, x0, x1, 3.0, 2.2, lod, RENGA if k % 2 else '#9c4a38', '#c98a6a'); bx(M, x0 - .45, x0 + .45, *sorted((s * Y, s * (Y + .3))), -.6, DECK - .6, RENGA_D, skip=('b',))
+            arch_wall(M, s * Y, s, x0, x1, 3.0, 2.2, lod, RENGA if k % 2 else '#8d5245', '#b98f78'); bx(M, x0 - .45, x0 + .45, *sorted((s * Y, s * (Y + .3))), -.6, DECK - .6, RENGA_D, skip=('b',))
             q = s * (Y - 1.0); bxf(M, c - 3, c + 3, q, -.2, 5.2, '#3a2c26', 'y', s, 0)
             if N.G is not None:
                 bxf(N.G, c - 2.6, c + 2.6, q, .9 if k != 1 else .2, 2.5, ('#ffc877', '#ffe2ae', '#ffb866')[k], 'y', s, .05); bxf(N.G, c - 2.2, c + 2.2, q, 2.9, 3.7, ('#ff5a44', '#ffd24a', '#f4f4ff')[k], 'y', s, .06)

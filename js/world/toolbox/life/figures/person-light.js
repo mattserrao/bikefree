@@ -13,7 +13,7 @@
 import { anchor } from '../../core/shader-patch.js';
 import { BLUE_T } from '../../vegetation/blue-noise.js';
 
-export const EASE = [4, 10], CLOSE = .62, SWAP_M = 1.4, LIFT = 1.32, STRIP = .68;   // (CLOSE: the share of the card's light a figure keeps at your elbow; SWAP_M: half the width of the dissolve; LIFT: the painted shade darkens a card that is then lit again: given back, to the average of ten routes; STRIP: the far strip has no painted shade, so its colours take the cards' average)
+export const EASE = [4, 10], CLOSE = .82, SWAP_M = 1.4, LIFT = 1.32, STRIP = .68;   // (CLOSE: the share of the card's light a figure keeps at your elbow; SWAP_M: half the width of the dissolve; LIFT: the painted shade darkens a card that is then lit again: given back, to the average of ten routes; STRIP: the far strip has no painted shade, so its colours take the cards' average)
 
 export const PERSON_GLSL = `
   // light from above and in front, in the person's own frame: what the card atlas has painted in (impostors.js)
