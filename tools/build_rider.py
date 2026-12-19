@@ -54,7 +54,9 @@ PEDX = 0.095                     # cleat / pedal centre, sideways from the bike'
 THIGH, SHIN = 0.445, 0.435
 UPPER, FORE = 0.29, 0.27
 REST_CRANK = math.pi / 2         # right pedal forward (right leg phase 0, left phase pi)
-ANKLE_FROM_PEDAL = V(0, -0.095, 0.085)   # ankle above and behind the pedal spindle (foot at rest pitch)
+CLEAT = V(0, 0.100, -0.076)      # the pedal spindle in the foot's own frame (from the ankle; the sole level)
+# ([1.26.1] the same on both feet: the ankle had stood at one place over the pedal whatever the foot's tilt, so one shoe was
+#  built 33 mm deep under the ankle and the other 70)
 HC = V(0, -0.165, 1.03)          # hip centre (pelvis bone)
 LB = V(0, -0.125, 1.12)          # lumbar (chest bone pivot)
 SIDES = {'R': 1, 'L': -1}
@@ -110,7 +112,7 @@ for side, s in SIDES.items():
     a = REST_CRANK + (0 if side == 'R' else math.pi)
     J['HIP' + side] = HC + V(s * 0.09, 0, 0)
     J['PEDAL' + side] = pedal_at(s, a)
-    J['ANKLE' + side] = J['PEDAL' + side] + ANKLE_FROM_PEDAL
+    J['ANKLE' + side] = J['PEDAL' + side] - rot_x(ankle_pitch(a)) @ CLEAT
     J['KNEE' + side] = ik2(J['HIP' + side], J['ANKLE' + side], THIGH, SHIN, V(0, 1, 0))
     J['TOE' + side] = J['ANKLE' + side] + rot_x(ankle_pitch(a)) @ V(0, 0.2, -0.07)
     J['SH' + side] = lean(V(s * 0.188, 0.235, 1.335), True)   # ([1.5.1] broader shoulders, leaning with the chest)
@@ -326,6 +328,11 @@ class Piece:
 
 
 def new_bm(): return bmesh.new()
+
+
+def outward(bm):
+    """A closed tube's faces turned outwards (which way `tube` winds them depends on its path and its `lateral`)."""
+    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces)); return bm
 
 
 def xform(bm, m):
@@ -934,8 +941,8 @@ bmesh.ops.solidify(bm, geom=list(bm.faces), thickness=0.0022)
 P.add(xform(bm, HEAD_M), Swatch('lens'))
 _top = [visor_pt(c / 24 * 2 - 1, 0.0) for c in range(25)]
 _low = [visor_pt(1, t) for t in (0.0, 0.35, 0.7)] + [visor_pt(1 - c / 24 * 2, 1.0) for c in range(25)] + [visor_pt(-1, t) for t in (0.7, 0.35, 0.0)]
-P.add(xform(tube(_top, 0.0024, 0.0024, 5, 1), HEAD_M), BLACK)      # the brow: a dark line between the shell and the lens
-P.add(xform(tube(_low, 0.0015, 0.0015, 4, 1), HEAD_M), BLACK)      # the lens's edge
+P.add(xform(outward(tube(_top, 0.0024, 0.0024, 5, 1)), HEAD_M), BLACK)      # the brow: a dark line between the shell and the lens
+P.add(xform(outward(tube(_low, 0.0015, 0.0015, 4, 1)), HEAD_M), BLACK)      # the lens's edge
 for s in (-1, 1):
     h = visor_pt(s * 0.97, 0.5)
     P.add(xform(cyl(V(h.x - s * 0.004, h.y, h.z), V(h.x + s * 0.005, h.y, h.z), 0.009, 12), HEAD_M), BLACK)   # the hinges, on its ends
@@ -961,7 +968,11 @@ for side, s in SIDES.items():
          ('cap', (tuple(knee), tuple(knee.lerp(ank, 0.4))), 0.042),
          ('cap', (tuple(knee.lerp(ank, 0.15) + calfback * 0.02), tuple(knee.lerp(ank, 0.5) + calfback * 0.014)), 0.043),   # calf
          ('cap', (tuple(knee.lerp(ank, 0.4)), tuple(knee.lerp(ank, 0.8))), 0.033),
-         ('cap', (tuple(knee.lerp(ank, 0.75)), tuple(ank)), 0.027), ('ball', tuple(ank), 0.029)]
+         ('cap', (tuple(knee.lerp(ank, 0.72)), tuple(ank)), 0.0235),
+         # [1.26.1] (owner: the feet, 5) a slim ankle, not a ball: its two bones, the Achilles down the back, the foot on into the shoe
+         ('ball', tuple(ank + V(s * 0.017, 0.0, 0.0)), 0.0135), ('ball', tuple(ank + V(-s * 0.017, 0.004, 0.004)), 0.0135),
+         ('cap', (tuple(knee.lerp(ank, 0.7) + calfback * 0.013), tuple(ank + calfback * 0.017)), 0.0135),
+         ('cap', (tuple(ank), tuple(ank + rot_x(ankle_pitch(REST_CRANK + (0 if side == 'R' else math.pi))) @ V(0, 0.008, -0.03))), 0.022)]
     THP, SHP = THIGH_P[side], SHIN_P[side]
     P = Piece('leg' + side, cands=['pelvis', 'thigh' + side, 'shin' + side, 'foot' + side], ao='body', smooth_weights=3,
               classify=lambda c, side=side, THP=THP, SHP=SHP: THP if nearest_seg(c, ['thigh' + side, 'shin' + side]) == 'thigh' + side else SHP)
@@ -980,27 +991,135 @@ for side, s in SIDES.items():
     P.add(meta(E, 0.0045, ratio=0.45), Cyl('glove', w, g + V(0, 0.03, 0), V(0, 0, 1)))
 
 # shoes + pedals (rigid, foot bone). Built in the foot's own frame, then posed to the rest ankle.
+# [1.26.1] (owner: "Add shoes … do 1-5") one lofted shoe in place of three blobs on a board: level slices from the sole to an open
+# collar, each the foot's outline at that height (a low round toe, a straight instep, a fitted heel); a sole cut to that outline and
+# turned up at the toe; a tongue; a flat dial on the outer side with its cables over the instep, and a strap over the forefoot.
+SHOE_Z = CLEAT.z + 0.028                 # the upper's lower edge, on the sole (the ankle at 0)
+SHOE_H = 0.050                           # its height at the sides; the heel and the tongue stand a little higher
+SHOE_TOE = 0.168
+SHOE_W = [(-0.070, 0.026), (-0.045, 0.0305), (0.0, 0.0300), (0.04, 0.0315), (0.09, 0.0395), (0.12, 0.0375), (0.148, 0.0290), (0.17, 0.018)]
+
+
+def _round(x): x = min(1.0, max(0.0, x)); return math.sqrt(1 - (1 - x) ** 2)
+
+
+def shoe_top(y):
+    """The upper's height over the sole along the middle: the toe's dome, then the instep's straight line up to the tongue."""
+    if y >= SHOE_TOE: return 0.0
+    if y > 0.108: return 0.034 * max(0.0, 1 - ((y - 0.108) / (SHOE_TOE - 0.108)) ** 2.3) ** 0.55
+    if y > 0.036: return 0.034 + 0.0195 * ((0.108 - y) / 0.072) ** 1.25
+    return 0.0535 + 1.3 * (0.036 - y)
+
+
+def shoe_back(h): return float(np.interp(h, [0, 0.007, 0.015, 0.024, 0.034, 0.042, SHOE_H], [-0.0545, -0.0590, -0.0605, -0.0590, -0.0530, -0.0465, -0.0405]))   # (round at the heel, in to the Achilles)
+def shoe_front(h):
+    lo, hi = -0.02, SHOE_TOE
+    for _ in range(30):
+        m = (lo + hi) / 2
+        if shoe_top(m) > h: lo = m
+        else: hi = m
+    return lo
+
+
+def shoe_lift(y, h=0.0):   # the toe's spring (fading up the shoe), past the cleat
+    return 0.011 * max(0.0, (y - 0.118) / 0.05) ** 1.7 * max(0.0, 1 - h / 0.06)
+
+
+def shoe_half(y, h):
+    """Half the shoe's width at `y` along it and `h` above the sole."""
+    w = np.interp(y, [a for a, _ in SHOE_W], [b for _, b in SHOE_W])
+    q = min(1.0, h / max(shoe_top(y), 1e-5)) if y < SHOE_TOE - 1e-6 else 1.0
+    return w * _round((y - shoe_back(h)) / 0.032) * _round((SHOE_TOE + 0.001 - y) / 0.034) * (1 - q ** 3.2) ** 0.45 * (1 + 0.05 * math.sin(math.pi * min(1, h / 0.034)))
+
+
+def shoe_pt(s, y, q, side, off=0.0):
+    """On the upper: `y` along it, `q` of its height there (1: the middle of the top), `side` 1 outer, -1 inner; `off` outward."""
+    h = q * min(shoe_top(y), 0.075)
+    def at(yy, qq):
+        hh = qq * min(shoe_top(yy), 0.075)
+        return V(shoe_mid(s, yy) + s * side * shoe_half(yy, hh), yy, SHOE_Z + hh + shoe_lift(yy, hh))
+    p = at(y, q)
+    if off:
+        n = (at(y + 0.002, q) - at(y - 0.002, q)).cross(at(y, min(1, q + 0.03)) - at(y, q - 0.03))
+        n.normalize(); n = n if n.dot(V(s * side * 0.6, 0, 0.8)) > 0 else -n
+        p = p + n * off
+    return p
+
+
+def shoe_mid(s, y): return -s * 0.006 * max(0.0, (y - 0.03) / 0.13) ** 1.4   # (the toe a little inward)
+
+
+SHOE_YZ = (-0.085, 0.178, -0.062, 0.030)
+SHOE_COLS = 30
 for side, s in SIDES.items():
     a = REST_CRANK + (0 if side == 'R' else math.pi)
-    Rf = rot_x(ankle_pitch(a)); ank = J['ANKLE' + side]; ped = J['PEDAL' + side]
+    Rf = rot_x(ankle_pitch(a)); ank = J['ANKLE' + side]
     M = Matrix.Translation(ank) @ Rf.to_4x4()
     Minv = Rf.transposed()
     P = Piece('foot' + side, bone='foot' + side, ao='body')
-    shoeP = Side('shoe', -0.075, 0.17, -0.115, 0.03, frame=(ank, Minv))
-    # local frame: ankle at origin, sole at z ~ -0.1, toe at y ~ +0.16
-    cleat = Minv @ (ped - ank)
-    sole_z = cleat.z + 0.022
-    E = [('ball', (0, -0.035, -0.035), 0.044), ('cap', ((0, -0.03, -0.05), (0, 0.11, sole_z + 0.03)), 0.04),
-         ('cap', ((0, 0.08, sole_z + 0.028), (0, 0.15, sole_z + 0.018)), 0.034), ('ball', (0, 0.02, -0.01), 0.038)]
-    bm = meta(E, 0.005, ratio=0.3)
-    for v in bm.verts:
-        v.co.x *= 0.82
-        if v.co.z < sole_z + 0.006: v.co.z = sole_z + 0.006
+    shoeP = Side('shoe', *SHOE_YZ, frame=(ank, Minv))
+    cleat = CLEAT
+    def outline(h, grow=0.0):
+        y0, y1 = shoe_back(h), shoe_front(h); out = []
+        for k in range(SHOE_COLS):
+            t = 2 * math.pi * k / SHOE_COLS; y = (y0 + y1) / 2 + (y1 - y0) / 2 * math.cos(t)
+            g = shoe_half(y, h) + grow * abs(math.sin(t))
+            out.append((shoe_mid(s, y) + (g if math.sin(t) >= 0 else -g), y + grow * math.cos(t)))
+        return out
+    # the upper: slices, closer together over the toe's dome
+    hs = [0, 0.004, 0.009, 0.015, 0.021, 0.026, 0.030, 0.0325, 0.0345, 0.0375, 0.042, 0.046, SHOE_H]
+    bm = new_bm(); rings = []
+    for h in hs:
+        k2 = max(0.0, (h - 0.030) / (SHOE_H - 0.030)) ** 1.4
+        rings.append([bm.verts.new((x, y, SHOE_Z + h + shoe_lift(y, h) + k2 * 0.012 * min(1.0, max(0.0, (-y - 0.008) / 0.030)) ** 1.5))
+                      for x, y in outline(h)])
+    for r0, r1 in zip(rings, rings[1:]):
+        for k in range(SHOE_COLS):
+            n = (k + 1) % SHOE_COLS; bm.faces.new((r0[k], r0[n], r1[n], r1[k]))
+    rim = [v.co.copy() for v in rings[-1]]; inside = [v.co.copy() for v in rings[-2]]
+    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+    if sum(f.normal.dot(f.calc_center_median() - V(0, 0.04, -0.02)) for f in bm.faces) < 0: bmesh.ops.reverse_faces(bm, faces=list(bm.faces))
+    skin = BVHTree.FromBMesh(bm)
+    def lie(p, off, frm=V(0, 0.07, SHOE_Z + 0.005)):
+        """A point over the shoe, laid on the upper as built (its facets, not the curve they stand for), `off` proud of it."""
+        d = (p - V(0, p.y, frm.z)).normalized(); hit = skin.ray_cast(V(0, p.y, frm.z) + d * 0.08, -d)
+        return hit[0] + hit[1].normalized() * off * (1 if hit[1].dot(d) > 0 else -1) if hit[0] is not None else p
     P.add(xform(bm, M), shoeP)
-    P.add(xform(box(V(0, 0.045, sole_z + 0.002), (0.074, 0.245, 0.01), bevel=0.004, segs=2,
-                    shape=lambda v: setattr(v.co, 'x', v.co.x * (0.75 if v.co.y < -0.02 else 1.0))), M), Swatch('sole'))
-    P.add(xform(cyl(V(s * 0.04, 0.0, -0.015), V(s * 0.05, 0.0, -0.015), 0.012, 12), M), BLACK)       # BOA dial
-    P.add(xform(box(cleat + V(0, 0, 0.0145), (0.05, 0.065, 0.006), bevel=0.003), M), Swatch('cleat'))
+    # the collar: a padded edge; the dark lining under it, round the sock
+    P.add(xform(outward(tube(rim + rim[:1], 0.0028, 0.0028, 6, 1, caps=False)), M), Swatch('strap'))
+    bm = new_bm(); bm.faces.new([bm.verts.new(p) for p in inside]); bm.normal_update()
+    if list(bm.faces)[0].normal.z < 0: bmesh.ops.reverse_faces(bm, faces=list(bm.faces))
+    P.add(xform(bm, M), Swatch('strap'))
+    # the sole: the upper's own outline, a little proud of it, its lower edge drawn in
+    bm = new_bm(); rows = []
+    for grow, dz in ((0.0, 0.0006), (0.0016, -0.0008), (0.0014, -0.0055), (-0.0020, -0.0085)):
+        rows.append([bm.verts.new((x, y, SHOE_Z + dz + shoe_lift(y))) for x, y in outline(0, grow)])
+    for r0, r1 in zip(rows, rows[1:]):
+        for k in range(SHOE_COLS):
+            n = (k + 1) % SHOE_COLS; bm.faces.new((r0[k], r1[k], r1[n], r0[n]))
+    for k in range(1, SHOE_COLS // 2):                                   # (its underside: strips across, so the toe's curve holds)
+        a0, b0, a1, b1 = rows[-1][k], rows[-1][-k], rows[-1][(k + 1) % SHOE_COLS], rows[-1][-(k + 1)]
+        if a1 is b1: bm.faces.new((a0, b0, a1))
+        else: bm.faces.new((a0, b0, b1, a1))
+    bm.faces.new((rows[-1][0], rows[-1][-1], rows[-1][1]))
+    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+    P.add(xform(bm, M), Swatch('sole'))
+    # the tongue, over the instep and up past the collar
+    top = lambda y, up: V(shoe_mid(s, y), y, SHOE_Z + shoe_top(y) + up)
+    P.add(xform(outward(tube([lie(top(0.090, 0), -0.0012)] + [lie(top(y, 0), 0.0010) for y in (0.080, 0.070, 0.060, 0.050)] + [V(0, 0.0345, SHOE_Z + 0.0605), V(0, 0.0315, SHOE_Z + 0.0690)],
+                     0.0125, 0.0020, 8, 2)), M), Swatch('strap'))
+    # the cables, from side to side over it, and the dial that winds them, flat on the outer side
+    us = (-1, -0.75, -0.5, -0.25, 0.25, 0.5, 0.75, 1)
+    for y, dy in ((0.084, -0.010), (0.070, -0.010), (0.056, -0.008)):
+        pts = [shoe_pt(s, y + dy * (u + 1) / 2, 1 - 0.26 * abs(u) ** 1.6, 1 if u > 0 else -1) for u in us]; pts = [lie(q, 0.0009 + 0.0032 * max(0.0, 1 - abs(u) * 1.6)) for q, u in zip(pts, us)]
+        P.add(xform(outward(tube(pts, 0.0011, 0.0011, 5, 2)), M), Swatch('alloy'))
+    d0, d1 = shoe_pt(s, 0.046, 0.66, 1), shoe_pt(s, 0.046, 0.66, 1, 0.0052); dn = (d1 - d0).normalized()
+    P.add(xform(cyl(d0 - dn * 0.002, d1, 0.0098, 14, 0.0090), M), BLACK)
+    P.add(xform(cyl(d1, d1 + dn * 0.0008, 0.0060, 12), M), ALLOY)
+    # the forefoot's strap
+    pts = [lie(shoe_pt(s, 0.104 + 0.004 * u, 1 - 0.62 * abs(u) ** 2, 1 if u > 0 else -1), 0.0012) for u in [k / 8 for k in range(-8, 9) if k]]
+    P.add(xform(outward(tube(pts, 0.0062, 0.0016, 8, 1, lateral=V(0, 1, 0))), M), Swatch('strap'))
+    P.add(xform(box(cleat + V(0, 0, 0.0145), (0.05, 0.062, 0.009), bevel=0.003), M), Swatch('cleat'))
     # pedal body under the cleat, spindle back to the crank arm
     P.add(xform(box(cleat + V(0, 0.003, 0.002), (0.062, 0.078, 0.017), bevel=0.005, segs=2), M), BLACK)
     P.add(xform(cyl(cleat + V(-s * 0.02, 0, 0), cleat + V(-s * 0.037, 0, 0), 0.0065, 10), M), ALLOY)
@@ -1173,8 +1292,12 @@ def paint_chain(U, Vv, k):
 
 def paint_shoe(Y, Z, side, k):
     c = fill(Y.shape, k['shoe'])
-    c = mix(c, hexrgb(k['main'] if not k['checks'] else '#ffd21f'), band(Z + 0.18 * (Y - 0.02), -0.07, -0.058, 0.004) * (Y > -0.03))
-    c = mix(c, hexrgb(k['panel']), band(Y, -1, -0.045, 0.006))     # heel cup
+    main = k['main'] if not k['checks'] else '#ffd21f'
+    h = Z - SHOE_Z                                                               # (height over the sole)
+    c = mix(c, hexrgb(k['panel']), band(Y + 0.35 * h, -1, -0.030, 0.0015))        # the heel counter, leaning forward
+    c = mix(c, hexrgb(main), band(Y + 0.35 * h, -0.030, -0.0245, 0.0012))         # a stripe along it
+    for e in (0.122, 0.130, 0.138):                                              # three vents by the toes
+        c = mix(c, c * 0.35, band(Y - 0.25 * h, e, e + 0.0026, 0.0006) * band(h, 0.009, 0.020, 0.001))
     return c
 
 
@@ -1202,7 +1325,7 @@ def screen_decals(img, t, k):
 PAINT = {'torso': paint_torso, 'arm': paint_arm, 'thigh': paint_thigh, 'shin': paint_shin, 'head': paint_head,
          'helmet': paint_helmet, 'glove': paint_glove, 'rim': paint_rim, 'rotor': paint_rotor, 'tape': paint_tape,
          'chain': paint_chain, 'bottle': paint_bottle, 'screen': paint_screen}
-SIDE_PAINT = {'frame': (paint_frame, FRAME_P), 'shoe': (paint_shoe, Side('shoe', -0.075, 0.17, -0.115, 0.03))}
+SIDE_PAINT = {'frame': (paint_frame, FRAME_P), 'shoe': (paint_shoe, Side('shoe', *SHOE_YZ))}
 DECALS = {'torso': text_torso, 'rim': rim_decals, 'bottle': bottle_decals, 'screen': screen_decals}
 
 
@@ -1446,7 +1569,7 @@ def export():
         'bones': [{'name': b, 'pivot': t3(PIVOT[b])} for b in BONES],
         'thigh': THIGH, 'shin': SHIN, 'upperArm': UPPER, 'forearm': FORE, 'crank': CR, 'pedalX': PEDX,
         'restCrank': REST_CRANK, 'wheelRadius': WHEEL_R, 'bb': t3(BB), 'frontHub': t3(FH), 'rearHub': t3(RH),
-        'ankleFromPedal': t3(ANKLE_FROM_PEDAL), 'hc': t3(HC), 'lb': t3(LB), 'nb': t3(NB),
+        'ankleFromPedal': t3(J['ANKLER'] - J['PEDALR']), 'hc': t3(HC), 'lb': t3(LB), 'nb': t3(NB),
         'joints': {k: t3(v) for k, v in J.items()},
         'kneePole': [0, 0, 1], 'elbowPole': {s: t3(ELBOW_POLE[s]) for s in SIDES},
     }

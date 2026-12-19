@@ -3568,17 +3568,12 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 Owner: the visor "extends way higher than intended and covers the helmet instead of ending at the start of helmet shell".
 
 - [x] `tools/build_rider.py`: the visor begins at the shell's front rim, flush with it, and hangs to just above the nose; its ends sit under the hinges at the temples; a thin dark frame; rounded lower corners. The old one stood 9–18 mm off the shell (it allowed for a wall on the shell's outside; solidify adds it inwards).
-- [x] Lens colours darken towards the top (`rider.js`). In `models/rider.json` only the helmet, the trunk and the legs changed: 67,478 triangles in all (was 65,760).
+- [x] Lens colours darken towards the top (`rider.js`). In `models/rider.json` the helmet, the trunk, the legs and the feet changed: 67,668 triangles in all (was 65,760).
 - [x] The jersey's collar and armholes are cut lines, not the triangles' zigzag (`cut_along`); the sleeve no longer spills onto the ribs, and the crease behind the armpit is smooth.
 - [x] Action item (owner, 18 Dec): the shoulder blade bumps on the back. The lats are a long low muscle into the shoulder, not a ball each side, and the back is eased into one surface (`smooth_back`).
 - [x] Action item (owner, 18 Dec): bigger quads. 46 cm round the thigh (was 40), deepest at the front and outside, easing into the same knee.
-- [ ] Action item (owner, 18 Dec): the feet, reviewed; recommendations for the owner to pick from:
-      1. the sole is one flat rectangular board, wider than the shoe at the toe and heel: cut it to the shoe's outline, curved up at the toe;
-      2. the shoe is three blobs with a dip at the instep: one shape, a low toe box, a straight instep, a narrow heel;
-      3. the sock runs into the shoe with no opening: a collar round the ankle and a tongue;
-      4. the dial stands on a peg at the ankle: a flat dial on the tongue or the outer side, with two cables or straps;
-      5. the ankle and the heel are round balls: a slimmer ankle with its two bones, an Achilles line, a fitted heel cup;
-      6. then shoe colours as a kit slot.
+- [x] Action item (owner, 18 Dec: "do 1-5"): new shoes. One lofted upper with a low toe and a fitted heel; a sole cut to its outline and turned up at the toe; an open padded collar and a tongue; a flat dial with three cables, and a forefoot strap; a slimmer ankle. Both shoes are now the same shape (`CLEAT`: the ankle stood at one place over the pedal whatever the foot's tilt, so one was 33 mm deep and the other 70).
+- [ ] Next: shoe colours as a kit slot.
 - [ ] Known, not done: white jerseys show a faint outline of the BIKEFREE print; on the two logo jerseys the plain box round the back logo cuts a step into the side panel.
 
 ## v1.26.0 — Every route in one sortable list (branch `route-list-test`, 18 Dec)

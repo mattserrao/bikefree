@@ -142,3 +142,22 @@ test('[1.26.1] the jersey\'s seams are cut lines: few short zigzags where the sl
   assert.ok(n > 80, `${n} seam points`);
   assert.ok(sharp / n < .08, `${sharp} of ${n} seam points turn sharply`);
 });
+
+test('[1.26.1] the shoes are a pair: the same size, mirrored, the ankle the same way over each pedal', () => {
+  const m = JSON.parse(readFileSync(new URL('../models/rider.json', import.meta.url))), M = m.mesh, J = m.rig.joints;
+  const buf = (k) => { const b = Buffer.from(M[k], 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
+  const pos = new Int16Array(buf('pos')), idx = M.idx32 ? new Uint32Array(buf('idx')) : new Uint16Array(buf('idx'));
+  const far = {};
+  let t = 0;
+  for (const [n, c] of Object.entries(m.parts)) {
+    if (/^foot/.test(n)) {
+      const a = J[`ANKLE${n.at(-1)}`]; let r = 0, w = 0;
+      for (let i = t * 3; i < (t + c) * 3; i++) { const p = [0, 1, 2].map((k) => pos[idx[i] * 3 + k] / 4000 - a[k]); r = Math.max(r, Math.hypot(p[1], p[2])); w = Math.max(w, Math.abs(p[0])); }
+      far[n] = [r, w, c];
+    }
+    t += c;
+  }
+  for (const k of [0, 1, 2]) assert.ok(Math.abs(far.footR[k] - far.footL[k]) < .002, `${far.footR} / ${far.footL}`);
+  const d = ['R', 'L'].map((s) => Math.hypot(...J[`ANKLE${s}`].map((x, k) => x - J[`PEDAL${s}`][k])));
+  assert.ok(Math.abs(d[0] - d[1]) < 1e-3);
+});
