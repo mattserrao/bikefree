@@ -3576,6 +3576,12 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.31.1 — Central Park: trees and shadows (branch `centralpark-feedback-test`, 19 Dec)
+Owner: "pedestrian shadows … let's remove them"; "remove the October rain option"; "trees seem to load in a little late … and they seem a bit flat".
+- [x] No live shadows under people or crowd barriers, on any map; in Central Park the screen's contact shadows off too (a scene's `grade.contact: 0`): the blocky marks on the road were theirs.
+- [x] Central Park without its rain.
+- [x] Its trees (a scene's `trees`): 3D to 60 m each side and 160 m ahead (was 30 and 120), a 1.5 s swap, rounder crowns near and far, a subtle shine. Other maps unchanged until the owner has seen it here.
+
 ## v1.31.0 — Central Park as one route (branch `centralpark-test`, 19 Dec)
 Owner: "completely remade … a single route instead of a grid", at Tokyo's quality. The free-ride NYC map is gone; Central Park is the whole Park Drive, 9.8 km, three laps to a race.
 - [x] The drive car-free, with a runners' lane and two bike lanes; the line at Tavern on the Green; peak fall, low golden sun.

@@ -91,6 +91,9 @@ def centralpark():
         'A race round the whole Park Drive on an October afternoon, three laps of it. From the line at Tavern on the Green down to Columbus Circle and under the towers of Midtown, up Cat Hill behind the Met, along the Reservoir, down to the Harlem Meer, over Harlem Hill, and home on the rolling West Drive under elms and oaks at the height of their colour.',
         20101, ['models/nyc/park.json', 'models/nyc/alive.json', 'models/nyc/museums.json', 'models/nyc/monuments.json', 'models/nyc/finish.json'], light='golden', air='soft',
         palette={'grass': '#93ae55', 'meadow': '#9ab35a', 'rock': '#86817a', 'cliff': '#7b766f', 'cutRock': '#86817a', 'sand': '#b9ae9a', 'water': '#33566a', 'shallowWater': '#5f7a6c', 'forest': '#8a7a38', 'canopy': '#a8742e', 'farTint': '#b9b2a8', 'village': '#9a958c', 'villageAmount': .9, 'farmland': '#7c9a45', 'hay': '#7c9a45', 'turfNeutral': .25})
+    # (owner, 19 Dec: the trees "load in a little late" and "seem a bit flat": 3D ones farther out, a slower swap, rounder crowns, a subtle shine on the leaves; tried here first)
+    S['trees'] = {**S['trees'], 'reach': 3.2, 'corridorM': 60, 'swapS': 1.5, 'sheen': .4, 'nearRound': .85, 'volume': .8, 'note': 'Central Park first'}
+    S['grade'] = {**S.get('grade', {}), 'contact': 0}      # (owner, 19 Dec: the barriers' and people's blocky marks on the road)
     FIN = 60; N = lambda la, lo: near('centralpark', la, lo)
     S['biome'] = 'forest'; S['season'] = 'fall'; S['osm'].update(corridorM=680, tileDeg=.006, buildingRelations=True); S['places'].update(buildingsM=680, footprints=['osm'], trimM=9, powerM=0, lawn=D['outline'])
     S['terrainBuild'].update(padM=3500, lakes=True, osmWater=True, minLakeHa=.3, fineM=700, spotHeights=road_spots('centralpark', ((0, END),), 60), riverPools=[[*geo(*poly(p['ring']).representative_point().coords[0]), LEVEL[p['name']]] for p in D['pools'] if p['name'] in LEVEL]); S['terrainBuild'].pop('mapLakes', None); S['farLand'] = None; S.pop('farLand'); S['water'] = {'lakeReachM': 2500, 'mirror': .42}
@@ -100,7 +103,7 @@ def centralpark():
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.12, 'contrast': .08, 'warm': .12, 'lift': .015, 'sun': 1.08, 'sky': 1.0}}
     S['vista'] = {'rock': {'ribs': 0, 'ledges': 0, 'scree': 0, 'cuts': 0}, 'meadow': {'mottle': .5}, 'forest': {'crowns': .9, 'boost': 1.2}, 'haze': {'strength': .2, 'rangeM': 9000, 'falloffM': 600, 'blue': .4}, 'ridgeInk': {'strength': .1, 'thresh': .22, 'startM': 500}, 'clouds': {'count': 12, 'minM': 6000, 'maxM': 15000, 'spanM': 900}}
     S['atmosphere'] = {'fogNearM': 1500, 'fogFarM': 14000, 'airDensity': .00016, 'airFalloff': .0014}
-    S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Golden afternoon', 'clouds': 'High cloud', 'rain': 'October rain'}}
+    S['weather'] = {'presets': ['clear', 'clouds'], 'labels': {'clear': 'Golden afternoon', 'clouds': 'High cloud'}}
     S['groundMesh'] = {'fineCells': 32, 'easeM': [10, 24], 'riseM': [7.6, 12]}
     S['verge'] = {'markers': {'units': 'km', 'climbs': []}, 'poles': [], 'posts': [], 'debris': [], 'reachM': 1300}; S['streetFurniture'] = False; S['placeGlow'] = .5; S['placeLodM'] = [260, 1200, 1300]; S['placeTrim'] = False
     # the drive: 13 m from kerb to kerb, two bike lanes on the ridden road, the runners' lane on the inside of the loop

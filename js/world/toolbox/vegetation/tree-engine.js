@@ -34,6 +34,7 @@ import { ruleTrees } from './tree-rules.js';   // [tree-look 30 Nov] the world-w
 import { anchor } from '../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
 import { BLUE, BLUE_T, BLUE_GLSL, blueNoiseTexture } from './blue-noise.js';   // [tree-depth 3 Dec] the swap's blue-noise dissolve
 import { packGeometry } from '../core/mesh-builder.js';
+import { HASH_GLSL } from '../materials/glsl-noise.js';
 // ([10 Dec, shader/memory review] the impostor atlases' memory budget on laptops and desktops: 95 MB (was 190), × 1.375
 //  with the depth cards — Long Valley's colour, normal and depth atlases with their mips came to ~260 MB of GPU memory,
 //  the largest single item; half the budget is ~0.71× the texels a side, and the mips still serve the far cards)
@@ -258,7 +259,7 @@ const PETAL_GLSL = `
       { float teR = max(diffuseColor.r, .01), teP = smoothstep(.06, .16, (teR - diffuseColor.g) / teR) * smoothstep(.45, .6, diffuseColor.b / teR) * smoothstep(.04, .12, teR) * uPetalGlow;   // ([tokyo marquee] by the colour's hue, not its brightness: petals in the crown's shade are petals too — they had gone grey)
         vec3 teQ = diffuseColor.rgb / max(1., teR); teQ = mix(teQ, vec3(1., .74, .8) * (.4 + .6 * teQ.r), .2); outgoingLight = mix(outgoingLight, max(outgoingLight, teQ * vec3(1.02, .96, .98) * (.6 + .34 * smoothstep(-.7, .8, dot(normal, (viewMatrix * vec4(0., 1., 0., 0.)).xyz)))), teP); }`;
 
-function leafMaterial(map, a2c = false, opaque = false, taa = false) {
+function leafMaterial(map, a2c = false, opaque = false, taa = false, sheen = 0, round = 0) {
   // alpha to coverage: under MSAA the cut-out edges get the multisample's soft coverage, not a stair-stepped cut (only
   // with MSAA on — see hasMSAA; a plain alpha test without it, and in the impostor atlas's bake)
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, map, alphaTest: .45, alphaToCoverage: a2c, side: THREE.DoubleSide, roughness: .9 });
@@ -285,6 +286,16 @@ function leafMaterial(map, a2c = false, opaque = false, taa = false) {
         { float pV = max(vColor.r, .01), pH = smoothstep(.06, .16, (pV - vColor.g) / pV) * smoothstep(.45, .6, vColor.b / pV) * min(1., uPetalGlow * 4.); vec3 pL = vec3(.2126, .7152, .0722);
           diffuseColor.rgb = mix(diffuseColor.rgb, vColor.rgb * (.5 + .75 * dot(diffuseColor.rgb, pL) / max(dot(vColor.rgb, pL), .01)), pH); }
       #endif`).replace(anchor('#include <opaque_fragment>'), `${PETAL_GLSL}\n#include <opaque_fragment>`);
+    // [central park feedback, 19 Dec 2026] sheen: the clumps' own leaves turned a little each way, so some flash in the sun; light through them when it's behind; depth under and inside the crown
+    if ((sheen > 0 || round > 0) && !opaque) shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${HASH_GLSL}`).replace(anchor('#include <opaque_fragment>'), `
+      #if NUM_DIR_LIGHTS > 0
+        { vec3 shL = directionalLights[0].direction, shV = normalize(vViewPosition), shC = directionalLights[0].color; float shT = dot(diffuseColor.rgb, vec3(.3, .6, .1)); vec2 shQ = floor(vMapUv * 96.); float h1 = hw21(shQ), h2 = hw21(shQ + 17.);
+          vec3 shU = (viewMatrix * vec4(0., 1., 0., 0.)).xyz, shN = normalize(normal + (vec3(h1, h2, fract(h1 * 91.7)) - .5) * .9); float up = dot(normal, shU), lit = smoothstep(-.25, .6, dot(normal, shL));
+          outgoingLight *= mix(1., mix(.56, 1.16, smoothstep(-.7, .7, up * .6 + dot(normal, shL) * .7)), ${round.toFixed(2)});
+          outgoingLight += shC * (pow(max(dot(shN, normalize(shL + shV)), 0.), 26.) * .16 * lit * ${sheen.toFixed(2)});
+          outgoingLight += diffuseColor.rgb * shC * (pow(max(-dot(shV, shL), 0.), 3.) * .5 * ${sheen.toFixed(2)}); }
+      #endif
+      #include <opaque_fragment>`);
     // (the impostor atlas: a leaf that passes the test is fully opaque there, so the cards' edges un-premultiply to
     //  the leaf's own colour — a part-alpha texel had come out brightened: a glowing outline on the far trees)
     // ([tree detail 29 Nov] and in the bake, the clusters drawn apart: a leaf card's soft edge darkened (each cluster
@@ -319,7 +330,7 @@ function leafMaterial(map, a2c = false, opaque = false, taa = false) {
       }
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `tree-engine-leaf-9-${size}${opaque ? '-opaque' : ''}`;
+  m.customProgramCacheKey = () => `tree-engine-leaf-9-${size}${(sheen > 0 || round > 0) && !opaque ? `-s${sheen}r${round}` : ''}${opaque ? '-opaque' : ''}`;
   return billboardLeaves(m);   // (the cards open to whichever camera draws them: leaf-cards.js)
 }
 
@@ -329,7 +340,7 @@ function leafMaterial(map, a2c = false, opaque = false, taa = false) {
  */
 export function corridorAlong(engine, place, p, { back = 30, step = 8 } = {}) {
   if (!engine?.nearM) return null;
-  const ahead = engine.nearM * REACH * (engine.sizeBands ? SIZE_K[1] * RES_K[1] : 1) + CORRIDOR_M + 20, out = corridorAlong._o ||= { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() };
+  const ahead = engine.nearM * engine.reach * (engine.sizeBands ? SIZE_K[1] * RES_K[1] : 1) + engine.corridorM + 20, out = corridorAlong._o ||= { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() };
   const pts = [];
   for (let s = Math.max(0, p - back); s <= p + ahead; s += step) { place(s, out); pts.push(out.pos.x, out.pos.z); }
   return pts;
@@ -337,7 +348,10 @@ export function corridorAlong(engine, place, p, { back = 30, step = 8 } = {}) {
 
 export class TreeEngine {
   // (scene: the world's scene — [tree detail 29 Nov] its environment light, for the atlas's photos)
-  constructor({ renderer, parent, quality = 'balanced', uTime, lights, kit, shadows = false, near = 0, nearMarked = false, scene = null, releaseModels = false, depthCards = false, angles = 0, blue = false, fitCells = false, evenSpecies = false, standShade = 0, thinFar = null, sizeBands = false, steadyFar = false, volume = 0 }) {
+  constructor({ renderer, parent, quality = 'balanced', uTime, lights, kit, shadows = false, near = 0, nearMarked = false, scene = null, releaseModels = false, depthCards = false, angles = 0, blue = false, fitCells = false, evenSpecies = false, standShade = 0, thinFar = null, sizeBands = false, steadyFar = false, volume = 0, reach = 0, corridorM = 0, swapS = 0, sheen = 0, nearRound = 0 }) {
+    // [central park feedback, 19 Dec 2026] a scene's "trees": reach (the 3D trees along the road out to nearM × this; 2.4), corridorM (and this far to each side of it, m; 30), swapS (the swap's dissolve, s; .6),
+    // sheen (0–1: the near leaves catch the sun, and glow against it), nearRound (0–1: the 3D crowns' undersides and shaded sides darker, their sunny side brighter; `volume` does it for the cards)
+    this.reach = reach || REACH; this.corridorM = corridorM || CORRIDOR_M; this.swapS = swapS || FT; this.sheen = +sheen || 0; this.nearRound = +nearRound || 0;
     // [tree-depth 3 Dec] (user: "try 1–4 … only in the CNY map", from the SmartImposter-WebGPU review — Project doc
     // claude/smartimposter-review.md), each off unless a map's profile.trees turns it on; laptops and desktops only
     // (phones keep today's cards and memory):
@@ -383,10 +397,10 @@ export class TreeEngine {
     // [fidelity2] frames resolved by the TAA (desktops): the cards' edges and the swaps' dissolves stochastic in time, so
     // the long, soft dissolves and edges come back without MSAA
     this.taa = !this.msaa && !!renderer?.bfTAA;
-    this.ft = this.msaa || this.taa ? FT : .2; this.tileIn = this.msaa || this.taa ? 1.5 : .35;
+    this.ft = this.msaa || this.taa ? this.swapS : .2; this.tileIn = this.msaa || this.taa ? 1.5 : .35;
     if (this.taa) this.blue = true;
     const wood = (key) => engineMaterial((this.nearM && key === 'w0' ? withBarkDetail : (m) => m)(decorateTreeMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }), { uTime })), uTime, false, key, this.ft, this.blue);
-    const leaves = (key) => engineMaterial(leafMaterial(this.leafTexture, this.msaa, false, this.taa), uTime, true, key, this.ft, this.blue);
+    const leaves = (key) => engineMaterial(leafMaterial(this.leafTexture, this.msaa, false, this.taa, this.sheen, this.nearRound), uTime, true, key, this.ft, this.blue);
     this.mats = [{ wood: wood('w0'), leaves: leaves('l0') }, { wood: wood('w1'), leaves: leaves('l1') }];
     // [test ride 28 Nov] "trees redraw as different colours" at the near band's edge: measured on CNY (the same view
     // drawn all cards, then all grown models), a grown crown came out ~25 % brighter than its own photo card (sRGB,
@@ -875,7 +889,7 @@ export class TreeEngine {
    */
   setCorridor(pts) {
     this.corridor = pts && pts.length >= 4 ? pts : null;
-    if (this.corridor) { let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (let i = 0; i < pts.length; i += 2) { x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i]); z0 = Math.min(z0, pts[i + 1]); z1 = Math.max(z1, pts[i + 1]); } this._cbb = [x0 - CORRIDOR_M - 4, z0 - CORRIDOR_M - 4, x1 + CORRIDOR_M + 4, z1 + CORRIDOR_M + 4]; }
+    if (this.corridor) { let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (let i = 0; i < pts.length; i += 2) { x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i]); z0 = Math.min(z0, pts[i + 1]); z1 = Math.max(z1, pts[i + 1]); } this._cbb = [x0 - this.corridorM - 4, z0 - this.corridorM - 4, x1 + this.corridorM + 4, z1 + this.corridorM + 4]; }
   }
   /** Distance (m, in plan) from (x, z) to the corridor (Infinity outside its box). */
   _corridorD(x, z) {
@@ -941,7 +955,7 @@ export class TreeEngine {
     const iS = this.iS;
     // (the stutter, 23 Nov: every re-sort walked every tree on the map — 65–90 k, every 2.5 m of riding: tens of ms.
     //  A tile wholly past the mid band whose trees are all settled cards is skipped: nothing in it can change)
-    const cor = this.corridor && this.nearM > 0, NBR = cor ? this.nearM * REACH : this.nearM;
+    const cor = this.corridor && this.nearM > 0, NBR = cor ? this.nearM * this.reach : this.nearM;
     // [tree-depth 3 Dec] (idea 5, sizeBands) a tree swaps by its size on screen, not one distance for all: its near band
     // × its height over the map's typical tree (a giant's grown model from farther, a sapling's nearer), × the screen's
     // height over 1080 px (a big screen shows a card's texels from farther) — each within limits. Trees only: the
@@ -968,13 +982,13 @@ export class TreeEngine {
         //  the understory keeps its short ring)
         const NB = (t.e.nearOnly ? this.nearM : NBR) * (sz && !t.e.nearOnly ? Math.min(SIZE_K[1], Math.max(SIZE_K[0], t.h / href)) * resK : 1), dn = d - t.j0 * NB / 90;
         let inBand = NB > 0 && dn < (t.e.nearOnly ? NB * .75 : NB) + (cur === 0 ? HYST : -HYST);
-        if (inBand && cor && !t.e.nearOnly) inBand = this._corridorD(t.x, t.z) < CORRIDOR_M + (cur === 0 ? HYST : -HYST);
+        if (inBand && cor && !t.e.nearOnly) inBand = this._corridorD(t.x, t.z) < this.corridorM + (cur === 0 ? HYST : -HYST);
         if (inBand && this.nearMarked && !t.e.nearOnly && !t.near) inBand = false;   // [osn-v2a]
         const want = hidden ? -1 : inBand ? 0 : t.e.nearOnly ? (TREES_2D ? (d1 < B1 * 1.6 + (cur === 2 ? HYST : -HYST) ? 2 : -1) : d0 < B0 * .8 + (cur === 0 ? HYST : -HYST) ? 0 : -1)
           : TREES_2D ? 2 : d0 < B0 + (cur === 0 ? HYST : -HYST) ? 0 : d1 < B1 + (cur === 1 ? HYST : -HYST) ? 1 : 2;
         if (cur === undefined) { t.tier = want; t.from = -1; t.ts = -1e9; }
         else if (want !== cur) { t.from = cur; t.tier = want; t.ts = now; }
-        const fading = now - t.ts < FT;
+        const fading = now - t.ts < this.swapS;
         // the impostor's state (only written when it changes)
         if (t.ik >= 0 && iS) {
           // ([tree-shadow-lod 28 Nov] 4: a grown model shown in the card's place — the card not drawn, but still casting
@@ -994,11 +1008,11 @@ export class TreeEngine {
         if (inMid) { L[1].push(t); mid++; t._m1 = t.tier === 1 ? (fading ? 2 : 1) : 3; }
       }
       // settled: every tree a card (or none), no dissolve under way — skipped while the tile stays far (after FT)
-      list._settled = allFar ? now + FT : 0;
+      list._settled = allFar ? now + this.swapS : 0;
     }
     if (impDirty) this.impGeo.attributes.iS.needsUpdate = true;
     // dissolves under way: re-sort again once they're done (so the ones dissolved out leave the lists)
-    this._fadeUntil = anyFade ? now + FT + .05 : 0;   // (only when a dissolve is under way: not a re-sort every 0.65 s standing still)
+    this._fadeUntil = anyFade ? now + this.swapS + .05 : 0;   // (only when a dissolve is under way: not a re-sort every 0.65 s standing still)
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), ql = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color();
     this.entries.forEach((e, i) => lists[i].forEach((list, tier) => {
       for (let pi = 0; pi < (e.pools[tier] || []).length; pi++) {

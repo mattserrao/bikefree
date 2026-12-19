@@ -10,7 +10,7 @@
 //   calibrateCards(engine)          measure and set the gains (one batched draw and one read back, behind a frame)
 //   calibrateCards(engine, false)   measure only, with the gains as they are: the residual (card ÷ model) per entry
 import * as THREE from '../../../../vendor/three.js';
-import { REACH } from './tree-engine.js';   // (used at call time only: the cycle is safe)
+// (the engine's own reach)   // (used at call time only: the cycle is safe)
 
 const CELL = 72;            // px: about a roadside tree's size on screen at its swap (~150 m)
 const SIDES = 4;            // the sun behind the camera, to the right, ahead, to the left
@@ -85,7 +85,7 @@ function measure(engine, world = false) {
     chunk.forEach((e, j) => {
       const { half, top, row } = e.imp, size = Math.max(top, half * 2);
       // (seen from where it swaps — the models' detail fades with distance — through a lens that fills the cell with it)
-      const D = Math.max(size * 2, (e.nearOnly ? engine.nearM * .75 : engine.nearM * REACH));
+      const D = Math.max(size * 2, (e.nearOnly ? engine.nearM * .75 : engine.nearM * engine.reach));
       cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(size * .56 / D)); cam.updateProjectionMatrix();
       const temp = [], fades = [];
       for (const im of e.pools[0]) {
