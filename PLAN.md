@@ -3568,9 +3568,10 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 Owner: the visor "extends way higher than intended and covers the helmet instead of ending at the start of helmet shell".
 
 - [x] `tools/build_rider.py`: the visor begins at the shell's front rim, flush with it, and hangs to just above the nose; its ends sit under the hinges at the temples; a thin dark frame; rounded lower corners. The old one stood 9–18 mm off the shell (it allowed for a wall on the shell's outside; solidify adds it inwards).
-- [x] Lens colours darken towards the top (`rider.js`). In `models/rider.json` only the helmet and the trunk changed: 66,928 triangles in all (was 65,760).
+- [x] Lens colours darken towards the top (`rider.js`). In `models/rider.json` only the helmet and the trunk changed: 66,916 triangles in all (was 65,760).
 - [x] The jersey's collar and armholes are cut lines, not the triangles' zigzag (`cut_along`); the sleeve no longer spills onto the ribs, and the crease behind the armpit is smooth.
-- [ ] Known, not done: white jerseys show a faint outline of the BIKEFREE print.
+- [x] Action item (owner, 18 Dec): the shoulder blade bumps on the back. The lats are a long low muscle into the shoulder, not a ball each side, and the back is eased into one surface (`smooth_back`).
+- [ ] Known, not done: white jerseys show a faint outline of the BIKEFREE print; on the two logo jerseys the plain box round the back logo cuts a step into the side panel.
 
 ## v1.26.0 — Every route in one sortable list (branch `route-list-test`, 18 Dec)
 

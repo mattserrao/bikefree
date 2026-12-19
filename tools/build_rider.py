@@ -761,6 +761,15 @@ def trunk_fields(c):
     return neck, min(min(d['pelvis'], d['chest'], d['head']) - arm, hole)
 
 
+def smooth_back(bm, turns=24):
+    """The back between the shorts and the collar eased into one surface (the blobs' seams showed as bumps under the light)."""
+    bm.normal_update()
+    near = []
+    for v in bm.verts:
+        if abs(v.co.x) < 0.175 and v.co.z > 1.1 and v.co.y < NB.y - 0.02 and v.normal.z - 0.5 * v.normal.y > 0.25: near.append(v)
+    for _ in range(turns): bmesh.ops.smooth_vert(bm, verts=near, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+
+
 def smooth_armpits(bm, turns=30):
     """The crease behind each armpit, where the arm's blob meets the ribs, came out of the decimation crumpled: eased flat."""
     near = []
@@ -809,7 +818,12 @@ E += [('ball', (0.058, -0.205, 1.02), 0.083), ('ball', (-0.058, -0.205, 1.02), 0
 for x in (-0.048, 0.048):
     E += [('cap', ((x, -0.155, 1.085), L((x * 1.05, 0.03, 1.21))), 0.095),
           ('cap', (L((x * 1.05, 0.0, 1.2)), L((x * 1.16, 0.185, 1.312))), 0.112)]   # ([rider body] a deeper ribcage; [1.5.1] broader)
-E += [('ball', L((0.116, 0.09, 1.282)), 0.084), ('ball', L((-0.116, 0.09, 1.282)), 0.084),      # lats ([rider body] broader; [1.5.1] again)
+# [1.26.1] (owner: "fix the shoulder blade bumps on the back") the lats were a ball each side, standing out as two lobes with a dip
+# before the shoulder: now a long low muscle from the ribs up into the back of the shoulder, and a flat band across the blades
+for s in (-1, 1):
+    E += [('cap', (L((s * 0.098, 0.045, 1.232)), L((s * 0.128, 0.15, 1.285))), 0.068),
+          ('cap', (L((s * 0.112, 0.135, 1.306)), tuple(J['SH' + ('R' if s > 0 else 'L')] + V(-s * 0.03, -0.028, 0.0))), 0.066)]
+E += [('cap', (L((-0.085, 0.15, 1.338)), L((0.085, 0.15, 1.338))), 0.070),
       ('cap', (L((0, -0.06, 1.2)), L((0, 0.13, 1.33))), 0.072)]                                  # spine/back line
 for s in (-1, 1):
     sh = J['SH' + ('R' if s > 0 else 'L')]; el = J['ELB' + ('R' if s > 0 else 'L')]; wr = J['WR' + ('R' if s > 0 else 'L')]
@@ -828,7 +842,7 @@ E += [('cap', (tuple(_nb0), tuple(_nb1)), 0.06),
       ('cap', (tuple(_nb0 + V(-0.03, 0.03, 0.005)), tuple(_nb1 + V(-0.022, 0.02, 0))), 0.027)]
 P = Piece('trunk', cands=TRUNK_BONES, ao='body', classify=classify_trunk, smooth_weights=3)
 P.add(meta(E, 0.0085, ratio=0.40), SKIN)
-smooth_armpits(P.bm)
+smooth_back(P.bm); smooth_armpits(P.bm)
 for k in (0, 1): cut_along(P.bm, lambda c, k=k: trunk_fields(c)[k])   # the collar, then the armholes
 
 # head (rigid): skull, jaw, cheeks, nose, ears
