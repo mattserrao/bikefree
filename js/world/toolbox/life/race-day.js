@@ -544,7 +544,9 @@ export class RaceDay {
         order.forEach((k, j) => { P.push(c[k][0] + nrm[0] * .02, c[k][1], c[k][2] + nrm[2] * .02); N.push(...nrm); const uu = [u0, u1, u1, u0][mirror ? [1, 0, 3, 2][j] : j]; U.push(mirror ? u0 + u1 - uu : uu, [v0, v0, v1, v1][j]); });
         I.push(b, b + 1, b + 2, b, b + 2, b + 3);
       }
-      for (const a of [-w / 2 - .9, w / 2 + .9]) {   // clear of the verge posts at the road edge
+      const wide = Math.max(w / 2 + .9, (this.cfg.acrossM?.(it.atM) ?? 0) + .7);   // ([tokyo, second pass] on an avenue the posts stand on its pavements, a beam between them)
+      if (wide > w / 2 + 1) { posts.add(box(wide * 2, .22, .22), M(f.x, f.y + top + .12, f.z, 1, 1, 1, Math.atan2(rx, rz) + Math.PI / 2), '#3d4652'); posts.add(box(wide * 2, .1, .1), M(f.x, f.y + top - .34, f.z, 1, 1, 1, Math.atan2(rx, rz) + Math.PI / 2), '#3d4652'); }
+      for (const a of [-wide, wide]) {   // clear of the verge posts at the road edge
         const x = f.x + rx * a, z = f.z + rz * a, y = this.L.heightAt(x, z);
         posts.add(cyl(.12, .14, f.y + top - y + .2, 6), M(x, y, z), it.kind === 'finish' ? '#f2f2f2' : '#3d4652');
       }

@@ -1017,7 +1017,7 @@ def tower(lod):
     for k, (a, b) in enumerate(zip(lv, lv[1:])):
         p, q = half(a), half(b); c = W if k in (5, 8) else O; A = [(-p, -p, a), (p, -p, a), (p, p, a), (-p, p, a)]; B = [(-q, -q, b), (q, -q, b), (q, q, b), (-q, q, b)]
         for i in range(4):
-            j = (i + 1) % 4; t = G if G is not None else M; bar(M, A[i], B[i], 1.9 - a / 190, c, 4); bar(t, A[i], B[j], .7, '#ff8a3c' if t is G else c, 3); bar(t, A[j], B[i], .7, '#ff8a3c' if t is G else c, 3); bar(M, B[i], B[j], .9, c, 4)
+            j = (i + 1) % 4; t = G if G is not None else M; bar(M, A[i], B[i], 1.9 - a / 190, c, 4); bar(t, A[i], B[j], 1.5, '#ff9a48' if t is G else c, 3); bar(t, A[j], B[i], 1.5, '#ff9a48' if t is G else c, 3); t is G and [bar(t, tuple(v * 1.02 for v in A[i][:2]) + (A[i][2],), tuple(v * 1.02 for v in B[i][:2]) + (B[i][2],), 2.4 - a / 190, '#ffb868', 4), bar(t, B[i], B[j], 1.2, '#ffb060', 3)]; bar(M, B[i], B[j], .9, c, 4)
     bx(M, -13, 13, -13, 13, 120, 130, W); bx(M, -13.2, 13.2, -13.2, 13.2, 123, 127, '#4a4f56'); glow(-13.3, 13.3, -13.3, 13.3, 124, 126, '#ffd9a0'); cyl(M, 0, 0, 223, 231, 6, W, 8); glowcyl(0, 0, 225, 229, 6.2, '#ffc67a', 8); cyl(M, 0, 0, 240, 290, 1.6, O, 6, 1); cyl(M, 0, 0, 290, 333, .9, W, 5, .3); return M
 
 
@@ -1561,7 +1561,7 @@ KITS = {
     'shima': COMMON + [shiro, yagura, shiromon, gyosen, todai, kuren, chari, teibo, mura, murab, murac, danbata, danbatab, gyoko, gyokob, ikesu, naiko, tanka, feri, gyosenw, uzu, jitensha, jitenshab, hausu, hashito, zosen, jibu, zosenhei, koba, champble, champcolza, taiyo, yashiro, tera, rasen],
     'kyoto': COMMON + [romon, senbon, goju, otorii, nishimon, niomon, kinkaku, takegaki, tsuiji, randen, jinrikisha, chaya, machi, machib, machic, togetsu, yakata, ema],
     'fuji': [f for f in COMMON if f not in (torii, toriiishi, ishigaki, jizo, keitora, basu)] + [fujitorii, gogome, unjo, komitake, ryokinjo, sekkaku, sekkakuiri, osawa, toire, yogan, kokeiwa, zansetsu, hokora, kamoshika, fuketsu, sawa, kokekabe, tozan, dobajo, tachigare, shajo],
-    'tokyo': [tokyoeki, otemon, fujimi, nijubashi, kokkai, tower, chochin, yatai],   # (the streets, shops, lamps and cars are js/world/toolbox/city/city-blocks.js and tokyo-landmarks.js since 19 Dec)
+    'tokyo': [otemon, fujimi, nijubashi, kokkai, tower, chochin, yatai],   # (the streets, shops, lamps and cars are js/world/toolbox/city/city-blocks.js and tokyo-landmarks.js since 19 Dec)
 }
 
 

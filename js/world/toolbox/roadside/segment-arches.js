@@ -109,8 +109,8 @@ function gantryKit(S) {
       const dx = d.x, dz = d.z;
       const rx = -dz, rz = dx;   // across the road
       const yaw = Math.atan2(dx, dz);
-      const { halfSpan: X, clear, post, beamH, beamD, bannerW, bannerH } = GANTRY;
-      const top = road + clear + beamH;
+      const { clear, post, beamH, beamD, bannerW, bannerH } = GANTRY;
+      const X = Math.max(GANTRY.halfSpan, (a.acrossM || 0) + .6), top = road + clear + beamH;
       const st = bannerStyle(a.kind, a.end);
       // the posts, down to the ground beside the road (or the road's own height where the ground falls away: a deck)
       for (const side of [-1, 1]) {
@@ -211,7 +211,7 @@ export function segmentArchModels(ctx) {
  * hangs a banner (race day's summits and finish) — a finish within 150 m of one is left to it.
  */
 export class SceneSegmentArches {
-  constructor(parent, landscape, doc, { skipM = [] } = {}) {
+  constructor(parent, landscape, doc, { skipM = [], acrossM = null } = {}) {
     this.group = new THREE.Group(); this.group.name = 'Segment gantries'; parent.add(this.group);
     this.dispose_ = [];
     const S = new MeshBuilder(), kit = gantryKit(S);
@@ -227,7 +227,7 @@ export class SceneSegmentArches {
         if (kind === 'finish' && skipM.some((k) => Math.abs(k - m) < 150)) { this.skipped++; continue; }
         const f = landscape.frameAt(Math.max(0, Math.min(end, m)));
         if (!f || !Number.isFinite(f.y)) continue;
-        try { kit.gantry({ seg: s.id, kind: s.kind, end: kind, ...words }, { x: f.x, z: f.z }, { x: f.fx * dir, z: f.fz * dir }, f.y, H); } catch (err) { console.warn(`Segment gantry ${s.name}: ${err.message}`); }
+        try { kit.gantry({ seg: s.id, kind: s.kind, end: kind, acrossM: acrossM?.(m) || 0, ...words }, { x: f.x, z: f.z }, { x: f.fx * dir, z: f.fz * dir }, f.y, H); } catch (err) { console.warn(`Segment gantry ${s.name}: ${err.message}`); }
       }
     }
     this.count = kit.built;

@@ -50,11 +50,11 @@ def koka(lod):
             arch_wall(M, s * Y, s, x0, x1, 3.0, 2.2, lod, RENGA if k % 2 else '#8d5245', '#b98f78'); bx(M, x0 - .45, x0 + .45, *sorted((s * Y, s * (Y + .3))), -.6, DECK - .6, RENGA_D, skip=('b',))
             q = s * (Y - 1.0); bxf(M, c - 3, c + 3, q, -.2, 5.2, '#3a2c26', 'y', s, 0)
             if N.G is not None:
-                bxf(N.G, c - 2.6, c + 2.6, q, .9 if k != 1 else .2, 2.5, ('#ffc877', '#ffe2ae', '#ffb866')[k], 'y', s, .05); bxf(N.G, c - 2.2, c + 2.2, q, 2.9, 3.7, ('#ff5a44', '#ffd24a', '#f4f4ff')[k], 'y', s, .06)
+                pass   # (the rooms in the arches are the city's: tokyo-landmarks.js 'arches')
             if lod < 2:
                 for j in range(5): u = c - 2.4 + j * 1.2; lantern(u, s * (Y + .15), 2.55, .2, '#ff7a44' if j % 2 else '#fff0cc', 2, M, 1.6)
                 for u in (-1.7, 0, 1.7): bx(M, c + u - .3, c + u + .3, *sorted((s * (Y + .7), s * (Y + 1.3))), .68, .74, KI); cyl(M, c + u, s * (Y + 1.0), 0, .68, .09, IRON, 4)
-            if lod == 0: N.kanji(M, ('酒', '山', '月')[k], c + .35 * s, s * (Y - .88), 2.95, .66 * s if s > 0 else .66, '#2a2024', .12) if s > 0 else None
+            if 0: N.kanji(M, ('酒', '山', '月')[k], c + .35 * s, s * (Y - .88), 2.95, .66 * s if s > 0 else .66, '#2a2024', .12) if s > 0 else None
     bx(M, -12, 12, -Y - .35, Y + .35, DECK - .6, DECK - .15, '#cdbfa6'); [bx(M, -12, 12, *sorted((s * (Y - .05), s * (Y + .25))), DECK - .15, DECK + .9, '#b7b1a4') for s in (-1, 1)]; M.face([(-12, -Y, DECK), (12, -Y, DECK), (12, Y, DECK), (-12, Y, DECK)], '#7a7064')
     for s in (-1, 1): bar(M, (0, s * 5.2, DECK), (0, s * 5.2, DECK + 7), .12, '#8a9498', 5)
     bar(M, (0, -5.2, DECK + 6.6), (0, 5.2, DECK + 6.6), .09, '#8a9498', 4); [bar(M, (-12, y, DECK + 5.3), (12, y, DECK + 5.3), .025, IRON, 3) for y in (-2.3, 2.3) if lod == 0]; return M

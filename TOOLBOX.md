@@ -41,7 +41,10 @@ from `tools/region_kit.py`, which holds what the polished routes taught. One pas
 
 **A modern city** (Tokyo, 19 Dec 2026): not models along the road but the map's own plan. `cityBlocks` (`city/city-blocks.js`) draws every footprint at its real height with rooms behind lit
 glass; `avenue` (`roadside/avenue.js`) adds the lanes, kerbs, crossings and junctions round the 7 m road; `streetPeople` (`life/street-people.js`) walks the game's figures on the pavements;
-`cityBlocks.landmarks` (`city/tokyo-landmarks.js`) adds signals, lamps, parked cars and what is one of a kind. Never replace a shared tree or figure with a model because it looks wrong on one
+`cityBlocks.landmarks` (`city/tokyo-landmarks.js`) adds what is one of a kind (the brick station, the clock tower, the bars in the arches). Second pass: the rooms behind the glass are
+path-traced in Blender (`tools/blender/nippon/tokyo_rooms.py` → `models/nippon/city-rooms.webp`, 32 rooms, read by the shader where the eye's ray meets the room); `street` (`city/tokyo-street.js`,
+models `tools/blender/nippon/tokyo_street.py`) stands cars, vending machines, bicycles, planters, lamps and fences along it in **one draw**; `city/street-light.js` lets shops and lamps light the
+ground, walls, cars and people from one small picture of the town (and gives a wet street its reflections); `company` puts riders round you; `lighting.wet` says how rain looks at that hour. Never replace a shared tree or figure with a model because it looks wrong on one
 route: mend the shared one.
 
 **What the numbers find**, without a photo: a model in the road, in the air, buried or in another (`settle.py` mends most, `place_check.py` lists the rest);

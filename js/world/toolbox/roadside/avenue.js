@@ -2,6 +2,7 @@
 // [tokyo marquee, 19 Dec 2026] The game's road is 7 m wide, a country lane's: between a city's buildings it left a gap of bare ground.
 //
 //   "avenue": { "stretches": [{ fromM, toM, "left": hw, "right": hw, "walkL": m, "walkR": m, "beyond": "street" | "stone" | "none" }],   hw: the carriageway's half width on that side
+//                 beyond may also be "lawn" (clipped grass: the ministries' forecourts, the parks) or "gravel" (the palace's raked forecourt) [second pass]
 //               "crossings": [m, …], "junctions": [{ atM, "ahead": m, "back": m }], "scramble": m }
 //
 //   const a = new Avenue(parent, landscape, route, index, cfg, { buildings, low })     a.topAt(s, lat) → y | null · a.profile(s) · a.sites (crossings, for signals) · a.dispose()
@@ -12,7 +13,7 @@ import * as THREE from '../../../../vendor/three.js';
 import { anchor } from '../core/shader-patch.js';
 import { HASH_GLSL } from '../materials/glsl-noise.js';
 
-export const KIND = { asphalt: 0, walk: 1, kerb: 2, stone: 3 }, KERB = .15, ROAD_HALF = 3.5;
+export const KIND = { asphalt: 0, walk: 1, kerb: 2, stone: 3, lawn: 4, gravel: 5 }, KERB = .15, ROAD_HALF = 3.5;
 const inside = (x, z, pts) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [a, b] = pts[i], [d, e] = pts[j]; if ((b > z) !== (e > z) && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
 
 /** The carriageway and pavements at s, eased over 16 m from one stretch to the next. */
@@ -25,25 +26,40 @@ export function avenueProfile(cfg, end) {
 class Surface {
   constructor() { this.p = []; this.n = []; this.k = []; }
   quad(a, b, c, d, kind, la, lb, lc, ld) { const P = [a, b, c, d], L = [la, lb, lc, ld], ux = c[0] - a[0], uy = c[1] - a[1], uz = c[2] - a[2], vx = d[0] - b[0], vy = d[1] - b[1], vz = d[2] - b[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1, f = ny < 0 && Math.abs(ny) > .3 * l ? -1 : 1; nx *= f / l; ny *= f / l; nz *= f / l; for (const i of f < 0 ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) { this.p.push(...P[i]); this.n.push(nx, ny, nz); this.k.push(kind, L[i]); } }
-  mesh(mat, name) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('aK', new THREE.Float32BufferAttribute(this.k, 2)); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.name = name; m.receiveShadow = true; return m; }
+  mesh(mat, name) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('aK', new THREE.Float32BufferAttribute(this.k, 2)); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.name = name; m.receiveShadow = true; m.castShadow = false; m.userData.bake = false; return m; }
 }
 
+/** One asphalt for the ridden road and the lanes beside it (the second review: "two different asphalts, with a hard seam"). */
+const ASPHALT = `
+  vec3 avAsphalt(vec2 w, vec3 base, float fine) { vec3 c = base * (.84 + .2 * vn2(w * .21) + .1 * vn2(w * 1.6)); float g = vn2(w * 26.), st = vn2(w * 61.); c *= 1. + ((g - .5) * .26 + smoothstep(.72, .9, st) * .24 - smoothstep(.28, .1, st) * .16) * fine;
+    float patchE = smoothstep(.64, .66, vn2(w * .06 + 31.)); c *= 1. - .14 * patchE; c *= 1. - .1 * smoothstep(.6, .8, vn2(w * vec2(.5, .09) + 7.)); float seam = abs(fract(vn2(w * .035) * 9.) - .5); c *= 1. - .1 * (1. - smoothstep(.0, .012, seam)) * smoothstep(.55, .62, vn2(w * .04 + 11.)); return c; }`;
+/** The ridden road takes the avenue's asphalt; its paint stays. */
+export function matchRoad(material, cfg) {
+  const prev = material.onBeforeCompile, pk = material.customProgramCacheKey.call(material);
+  material.onBeforeCompile = (s, r) => { prev?.call(material, s, r); s.fragmentShader = s.fragmentShader.replace('(smoothstep(.2, .02, vMapUv.x) + smoothstep(.8, .98, vMapUv.x) + .35)', '0.');   // (the puddles are the whole street's: street-light.js)
+    s.uniforms.uAvA = { value: new THREE.Color(cfg.asphalt || '#5b5f63') };
+    s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nuniform vec3 uAvA;\n${HASH_GLSL}\n${ASPHALT}`)
+      .replace(anchor('#include <roughnessmap_fragment>'), `{ vec2 w = (vec4(-vViewPosition - viewMatrix[3].xyz, 0.) * viewMatrix).xz; float fine = 1. - smoothstep(.02, .09, fwidth(w.x) + fwidth(w.y)), lm = dot(diffuseColor.rgb, vec3(.3, .6, .1)); diffuseColor.rgb = mix(avAsphalt(w, uAvA, fine), vec3(.62, .63, .6), smoothstep(.4, .56, lm)); }\n#include <roughnessmap_fragment>`); };
+  material.customProgramCacheKey = () => `${pk}|av-match`; material.needsUpdate = true;
+}
 function surfaceMaterial(cfg) {
   const m = new THREE.MeshStandardMaterial({ roughness: .92, metalness: 0, side: THREE.DoubleSide }), C = (h) => new THREE.Color(h);
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uAv: { value: [C(cfg.asphalt || '#5b5f63'), C(cfg.walk || '#a8a399'), C(cfg.kerb || '#b4b1aa'), C(cfg.stone || '#b3aa9a')] } });
+    Object.assign(s.uniforms, { uAv: { value: [C(cfg.asphalt || '#5b5f63'), C(cfg.walk || '#a8a399'), C(cfg.kerb || '#b4b1aa'), C(cfg.stone || '#b3aa9a'), C(cfg.lawn || '#5f7d3c'), C(cfg.gravel || '#b9b0a0')] } });
     s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute vec2 aK; flat varying float vK; varying float vL; varying vec3 vAw;').replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvK = aK.x; vL = aK.y; vAw = (modelMatrix * vec4(position, 1.)).xyz;');
-    s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nuniform vec3 uAv[4]; flat varying float vK; varying float vL; varying vec3 vAw;\n${HASH_GLSL}\nfloat avJ(vec2 p, float w) { vec2 q = abs(fract(p) - .5); vec2 e = fwidth(p) + 1e-4; vec2 j = smoothstep(.5 - w - e, .5 - w + e * .2, q); return max(j.x, j.y) * (1. - smoothstep(.25, .7, max(e.x, e.y))); }`)
+    s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nuniform vec3 uAv[6]; flat varying float vK; varying float vL; varying vec3 vAw;\n${HASH_GLSL}\n${ASPHALT}\nfloat avJ(vec2 p, float w) { vec2 q = abs(fract(p) - .5); vec2 e = fwidth(p) + 1e-4; vec2 j = smoothstep(.5 - w - e, .5 - w + e * .2, q); return max(j.x, j.y) * (1. - smoothstep(.25, .7, max(e.x, e.y))); }`)
       .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
       { vec2 w = vAw.xz; float fine = 1. - smoothstep(.02, .09, fwidth(w.x) + fwidth(w.y)); vec3 c;
-        if (vK < .5) { c = uAv[0] * (.86 + .2 * vn2(w * .23) + .1 * vn2(w * 1.7)); c *= 1. + (vn2(w * 22.) - .5) * .34 * fine; c *= 1. - .13 * smoothstep(.62, .8, vn2(w * .11 + 7.)); }
+        if (vK < .5) c = avAsphalt(w, uAv[0], fine);
         else if (vK < 1.5) { vec2 g = mat2(.8, .6, -.6, .8) * w / .4; float id = hw21(floor(g)); c = uAv[1] * (.93 + .12 * id) * (1. - .2 * avJ(g, .02)); c *= .94 + .1 * vn2(w * .5);
           float t = smoothstep(1.05, 1.08, vL) * (1. - smoothstep(1.35, 1.38, vL)); float bump = smoothstep(.36, .2, length(fract(w * 9.) - .5)) * fine; c = mix(c, vec3(.62, .47, .13) * (.82 + .3 * bump), t); }
         else if (vK < 2.5) c = uAv[2] * (.9 + .18 * vn2(w * 3.));
+        else if (vK > 4.5) { float g = vn2(w * 31.), rake = sin((w.x * .8 + w.y * .6) * 21. + 2. * vn2(w * .3)); c = uAv[5] * (.86 + .26 * vn2(w * .5)) * (1. + ((g - .5) * .55 + rake * .06) * fine); }
+        else if (vK > 3.5) { float b = vn2(w * 19.), cl = vn2(w * .33), mow = step(.5, fract(dot(w, vec2(.6, .8)) / 3.2)); c = uAv[4] * (.78 + .34 * cl) * (.94 + .12 * mow); c *= 1. + (b - .5) * .7 * fine; c = mix(c, vec3(.36, .3, .12), .22 * smoothstep(.62, .8, vn2(w * .9))); }
         else { vec2 g = w / vec2(1.2, .6); g.x += .5 * mod(floor(g.y), 2.); float id = hw21(floor(g)); c = uAv[3] * (.9 + .16 * id) * (1. - .22 * avJ(g, .012)); c *= .92 + .14 * vn2(w * .2); }
         diffuseColor.rgb = c; }`);
   };
-  m.customProgramCacheKey = () => 'bf-avenue-1'; return m;
+  m.customProgramCacheKey = () => 'bf-avenue-2'; return m;
 }
 
 export class Avenue {
@@ -71,15 +87,17 @@ export class Avenue {
         S.quad(P(f, sd * A, ya), P(g, sd * B, ya), P(g, sd * C, yb), P(f, sd * D, yb), kind, A - e0, B - e0, C - e0, D - e0); } };
       const top = .1; if (ha > ROAD_HALF + .3) strip(ROAD_HALF - .12, ROAD_HALF - .12, ha, hb, KIND.asphalt, top - .015, top - .03, Math.ceil((ha - ROAD_HALF) / 3));
       if (wa) {
-        strip(ha, hb, ha + .02, hb + .02, KIND.kerb, top - .06, top + KERB); strip(ha, hb, ha + .22, hb + .22, KIND.kerb, top + KERB, top + KERB); strip(ha + .22, hb + .22, ha + wa, hb + wb, by === 'stone' || by === 'none' ? KIND.stone : KIND.walk, top + KERB, top + KERB + .03, Math.max(1, Math.ceil(wa / 2.5)), ha, hb);
-        if (by !== 'none') strip(ha + wa, hb + wb, ha + wa + out, hb + wb + out, by === 'stone' ? KIND.stone : KIND.asphalt, top + KERB + .03, top + KERB + .02, Math.ceil(out / 4), ha, hb); else strip(ha + wa, hb + wb, ha + wa + .25, hb + wb + .25, KIND.kerb, top + KERB + .03, -1.1);
+        strip(ha, hb, ha + .02, hb + .02, KIND.kerb, top - .06, top + KERB); strip(ha, hb, ha + .22, hb + .22, KIND.kerb, top + KERB, top + KERB); strip(ha + .22, hb + .22, ha + wa, hb + wb, by !== 'street' ? KIND.stone : KIND.walk, top + KERB, top + KERB + .03, Math.max(1, Math.ceil(wa / 2.5)), ha, hb);
+        if (by !== 'none') strip(ha + wa, hb + wb, ha + wa + out, hb + wb + out, by === 'stone' ? KIND.stone : by === 'lawn' ? KIND.lawn : by === 'gravel' ? KIND.gravel : KIND.asphalt, top + KERB + .03, top + KERB + .02, Math.ceil(out / 4), ha, hb); else strip(ha + wa, hb + wb, ha + wa + .25, hb + wb + .25, KIND.kerb, top + KERB + .03, -1.1);
       }
     }
     for (const q of this.stubs) { const S = surf(q.j.atM), f = { x: q.x, y: q.y, z: q.z, fx: q.fx, fz: q.fz }, A = (a, l, y) => [q.x + q.fx * a - q.fz * l, q.y + y, q.z + q.fz * a + q.fx * l]; for (let a = 0; a < q.L; a += 4) for (let l = -q.hl; l < q.hr; l += 4) { const a1 = Math.min(q.L, a + 4), l1 = Math.min(q.hr, l + 4), [cx, , cz] = A((a + a1) / 2, (l + l1) / 2, 0), r = road(cx, cz); if (r) { const p = prof(r.s), lim = r.lat < 0 ? p.left : p.right; if (Math.abs(r.lat) < lim - 2.2 && Math.abs(r.lat) > 1.2 || Math.abs(r.lat) <= 1.2) continue; } const Y = (a2, l2) => { const c = A(a2, l2, 0), r2 = road(c[0], c[2]); return [c[0], (r2 && r2.d < 60 ? r2.y + (q.y - r2.y) * Math.min(1, Math.max(0, (Math.abs(r2.lat) - 12) / 30)) : q.y) + .07, c[2]]; }; S.quad(Y(a, l), Y(a1, l), Y(a1, l1), Y(a, l1), KIND.asphalt, 0, 0, 0, 0); }
       for (const [h, sg] of [[q.hl, -1], [q.hr, 1]]) for (let a = 0; a < q.L; a += 4) { const a1 = Math.min(q.L, a + 4), [cx, , cz] = A((a + a1) / 2, sg * (h + 1.5), 0), r = road(cx, cz); if (r) { const p = prof(r.s); if (Math.abs(r.lat) < (r.lat < 0 ? p.left + p.walkL : p.right + p.walkR) + .5) continue; } const y = .25; S.quad(A(a, sg * h, .04), A(a1, sg * h, .04), A(a1, sg * h, y), A(a, sg * h, y), KIND.kerb, 0, 0, 0, 0); S.quad(A(a, sg * h, y), A(a1, sg * h, y), A(a1, sg * (h + 5), y), A(a, sg * (h + 5), y), KIND.walk, 0, 0, 5, 5); } }
     // under each corner, a bed of asphalt out to the kerbs: where the strips of the two legs meet, nothing of the old road's edge shows through
     for (const j of cfg.junctions || []) { const c = F(j.atM), S = surf(j.atM), n = 15, w = 2.4, H = new Map(), h = (a, b) => { const k = `${a},${b}`; let v = H.get(k); if (v === undefined) { const x = c.x + a * w, z = c.z + b * w; H.set(k, v = { x, z, r: road(x, z) }); } return v; };
-      for (let a = -n; a < n; a++) for (let b = -n; b < n; b++) { const Q = [h(a, b), h(a + 1, b), h(a + 1, b + 1), h(a, b + 1)]; if (Q.some((q) => !q.r) || Q.every((q) => Math.abs(q.r.lat) < 2.4)) continue; if (Q.some((q) => { const p = prof(q.r.s); return Math.abs(q.r.lat) > (q.r.lat < 0 ? p.left : p.right) + .15 && !inStub(q.x, q.z); })) continue; const P4 = Q.map((q) => [q.x, q.r.y + .055, q.z]); S.quad(...P4, KIND.asphalt, 0, 0, 0, 0); } }
+      for (let a = -n; a < n; a++) for (let b = -n; b < n; b++) { const Q = [h(a, b), h(a + 1, b), h(a + 1, b + 1), h(a, b + 1)]; if (Q.some((q) => !q.r) || Q.every((q) => Math.abs(q.r.lat) < 2.4)) continue; if (Q.every((q) => { const p = prof(q.r.s), l = Math.abs(q.r.lat); return l > (q.r.lat < 0 ? p.left : p.right) + .5 && l < 46 && !inStub(q.x, q.z, .4); })) { S.quad(...Q.map((q) => [q.x, q.r.y + .235, q.z]), KIND.walk, 9, 9, 9, 9); continue; } if (Q.some((q) => { const p = prof(q.r.s); return Math.abs(q.r.lat) > (q.r.lat < 0 ? p.left : p.right) + .15 && !inStub(q.x, q.z); })) continue; const P4 = Q.map((q) => [q.x, q.r.y + .055, q.z]); S.quad(...P4, KIND.asphalt, 0, 0, 0, 0); } }
+    // lawns laid in a square, a granite edge round each: "lawns": [{ fromM, toM, side, "lat": [from, to] }]
+    for (const q of cfg.lawns || []) { const sd = q.side === 'left' ? -1 : 1, S = surf(q.fromM), y = .34, n = Math.max(2, Math.round((q.toM - q.fromM) / 4)), G = (s, l, u = y) => P(soft[Math.min(soft.length - 1, Math.round(s / step))], sd * l, u), [a, b] = q.lat; for (let i = 0; i < n; i++) { const s0 = q.fromM + (q.toM - q.fromM) * i / n, s1 = q.fromM + (q.toM - q.fromM) * (i + 1) / n; S.quad(G(s0, a), G(s1, a), G(s1, b), G(s0, b), KIND.lawn, 0, 0, 0, 0); for (const l of [a, b]) { S.quad(G(s0, l - .2, y + .03), G(s1, l - .2, y + .03), G(s1, l + .2, y + .03), G(s0, l + .2, y + .03), KIND.kerb, 0, 0, 0, 0); for (const o of [-.2, .2]) S.quad(G(s0, l + o, 0), G(s1, l + o, 0), G(s1, l + o, y + .03), G(s0, l + o, y + .03), KIND.kerb, 0, 0, 0, 0); } } for (const s of [q.fromM, q.toM]) S.quad(G(s, a, 0), G(s, b, 0), G(s, b, y + .03), G(s, a, y + .03), KIND.kerb, 0, 0, 0, 0); }
     this.surface = surfaceMaterial(cfg); for (const [k, S] of chunks) if (S.p.length) this.group.add(S.mesh(this.surface, `Avenue ${k * CH} m`));
     this._paint(cfg, F, P, soft, road, inStub, low);
   }
@@ -87,7 +105,8 @@ export class Avenue {
   /** Lane lines, edge lines, stop lines, zebra crossings, the diamonds before them. */
   _paint(cfg, F, P, soft, road, inStub, low) {
     const v = [], sites = this.sites = [], Y = .135, prof = this.profile, put = (a, b, c, d) => ((c[2] - a[2]) * (b[0] - a[0]) - (c[0] - a[0]) * (b[2] - a[2]) < 0 ? v.push(...a, ...b, ...c, ...a, ...c, ...d) : v.push(...a, ...c, ...b, ...a, ...d, ...c)), near = (s) => (cfg.junctions || []).some((j) => Math.abs(s - j.atM) < (j.r || 16) + 12), cross = [...(cfg.crossings || []), ...(cfg.junctions || []).flatMap((j) => [j.atM - (j.r || 16) - 8, j.atM + (j.r || 16) + 8])].sort((a, b) => a - b), atCross = (s) => cross.some((c) => Math.abs(c - s) < 7.5);
-    const bar = (s0, s1, l0, l1, y = Y) => { const f = F(s0), g = F(s1), p = this.fr[Math.min(this.fr.length - 1, Math.round(s0 / this.step))], q = this.fr[Math.min(this.fr.length - 1, Math.round(s1 / this.step))], a = { ...f, fx: p.fx, fz: p.fz }, b = { ...g, fx: q.fx, fz: q.fz }; put(P(a, l0, y), P(b, l0, y), P(b, l1, y), P(a, l1, y)); };
+    const bar = (s0, s1, l0, l1, y = Math.min(Math.abs(l0), Math.abs(l1)) > ROAD_HALF - .2 ? .091 : Y) => {   // (beside the ridden road the paint lies a few millimetres up: higher, the contact shading put a row of dark specks along it)
+      const f = F(s0), g = F(s1), p = this.fr[Math.min(this.fr.length - 1, Math.round(s0 / this.step))], q = this.fr[Math.min(this.fr.length - 1, Math.round(s1 / this.step))], a = { ...f, fx: p.fx, fz: p.fz }, b = { ...g, fx: q.fx, fz: q.fz }; put(P(a, l0, y), P(b, l0, y), P(b, l1, y), P(a, l1, y)); };
     for (let s = 2; s < this.end - 6; s += 10) { if (near(s + 2) || atCross(s + 2)) continue; const p = prof(s + 2); for (const [h, sg] of [[p.left, -1], [p.right, 1]]) { if (h < 6.2) continue; bar(s, s + 5, sg * ROAD_HALF - .075, sg * ROAD_HALF + .075); if (h > 10) bar(s, s + 5, sg * 6.9 - .075, sg * 6.9 + .075); } }
     for (let s = 0; s < this.end - 5; s += 5) { if (near(s + 2) || atCross(s + 2)) continue; const p = prof(s), q = prof(s + 5); for (const [h, g, sg] of [[p.left, q.left, -1], [p.right, q.right, 1]]) if (h > 6.2) bar(s, s + 5, sg * (h - .5) - .07, sg * (h - .5) + .07); }
     for (const c of cross) { if (c < 4 || c > this.end - 4) continue; const p = prof(c); sites.push({ s: c, left: p.left, right: p.right }); for (let l = -p.left + .5; l < p.right - .4; l += .95) bar(c - 2, c + 2, l, l + .48); for (const d of [-4.2, 3.9]) bar(c + d, c + d + .4, -p.left + .4, p.right - .4); if (!low && p.right > 6 && !near(c - 22) && !near(c + 18)) for (const l of [-5.2, 5.2]) for (const d of l < 0 ? [18] : [-22]) { const f = F(c + d), D = (a, b) => [f.x + f.fx * a - f.fz * (l + b), f.y + Y, f.z + f.fz * a + f.fx * (l + b)]; for (const [A, B, C2, E] of [[[-2, 0], [0, .75], [0, .5], [-1.4, 0]], [[0, .75], [2, 0], [1.4, 0], [0, .5]], [[2, 0], [0, -.75], [0, -.5], [1.4, 0]], [[0, -.75], [-2, 0], [-1.4, 0], [0, -.5]]]) put(D(...A), D(...B), D(...C2), D(...E)); } }
@@ -95,7 +114,7 @@ export class Avenue {
     for (const q of this.stubs) { const A = (a, l) => { const x = q.x + q.fx * a - q.fz * l, z = q.z + q.fz * a + q.fx * l, r = road(x, z); return [x, (r && r.d < 60 ? r.y + (q.y - r.y) * Math.min(1, Math.max(0, (Math.abs(r.lat) - 12) / 30)) : q.y) + Y, z]; }, at = (q.j.r || 16) + Math.max(q.hl, q.hr) + 8; if (at + 3 < q.L) for (let l = -q.hl + .5; l < q.hr - .4; l += .95) put(A(at, l), A(at + 4, l), A(at + 4, l + .48), A(at, l + .48)); if (at + 12 < q.L) for (let a = at + 9; a < q.L - 5; a += 10) put(A(a, -.08), A(a + 5, -.08), A(a + 5, .08), A(a, .08)); }
     if (cfg.scramble) { const a = this.stubs.filter((q) => q.j.atM === cfg.scramble); if (a.length === 2) { const [p, q] = a, o = p.j.r || 16, f = { x: p.x + p.fx * (o + 1), z: p.z + p.fz * (o + 1) }, y = 0; for (const sg of [-1, 1]) { const dx = p.fx - p.fz * sg, dz = p.fz + p.fx * sg, l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l; for (let t = -13; t < 13; t += .95) { const X = (a1, b) => { const x = f.x + ux * a1 - uz * b, z = f.z + uz * a1 + ux * b; return [x, (road(x, z)?.y ?? p.y) + Y, z]; }; put(X(t, -2.2), X(t + .48, -2.2), X(t + .48, 2.2), X(t, 2.2)); } } } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); const n = new Float32Array(v.length); for (let i = 1; i < n.length; i += 3) n[i] = 1; g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); g.computeBoundingSphere();
-    this.paint = new THREE.MeshStandardMaterial({ color: '#cfd0cc', roughness: .8, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -8 }); const m = new THREE.Mesh(g, this.paint); m.name = 'Avenue paint'; m.receiveShadow = true; m.renderOrder = 4; this.group.add(m);
+    this.paint = new THREE.MeshStandardMaterial({ color: '#cfd0cc', roughness: .8, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -8 }); const m = new THREE.Mesh(g, this.paint); m.name = 'Avenue paint'; m.receiveShadow = true; m.userData.bake = false; m.renderOrder = 4; this.group.add(m);
   }
 
   /** The surface's height at s, lat (m right of the centre), or null where the avenue has none. */
