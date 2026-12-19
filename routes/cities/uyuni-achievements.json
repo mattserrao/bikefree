@@ -41,7 +41,7 @@
   },
   {
    "id": "uyuni-stage",
-   "name": "¡Meta!",
+   "name": "Vuelta al Salar finisher",
    "description": "Ride the Vuelta al Salar, out to the monument and back to Colchani (23 km in one ride)",
    "icon": "distance",
    "criteria": {
@@ -52,7 +52,7 @@
   },
   {
    "id": "uyuni-all-sprints",
-   "name": "Embalador",
+   "name": "Embalador: Salar de Uyuni",
    "description": "Complete every sprint in Salar de Uyuni (2)",
    "icon": "sprint",
    "criteria": {
@@ -63,18 +63,18 @@
   },
   {
    "id": "uyuni-ride-45",
-   "name": "Big day out",
-   "description": "Ride 45 km in Salar de Uyuni in one ride",
+   "name": "Big day out on the Salar de Uyuni",
+   "description": "Ride 23 km in Salar de Uyuni in one ride",
    "icon": "distance",
    "criteria": {
     "type": "distance",
-    "km": 45,
+    "km": 23,
     "scope": "ride"
    }
   },
   {
    "id": "uyuni-total-100",
-   "name": "100 km",
+   "name": "100 km on the Salar de Uyuni",
    "description": "Ride 100 km in Salar de Uyuni",
    "icon": "distance",
    "criteria": {
@@ -85,7 +85,7 @@
   },
   {
    "id": "uyuni-total-500",
-   "name": "Regular",
+   "name": "Salar de Uyuni regular",
    "description": "Ride 500 km in Salar de Uyuni",
    "icon": "distance",
    "criteria": {

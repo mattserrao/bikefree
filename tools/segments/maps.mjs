@@ -24,15 +24,16 @@ const JA = { kom: '山岳賞', summit: '頂上', sprint: 'スプリント', fini
 const ES = { kom: 'GPM', summit: 'CUMBRE', sprint: 'EMBALAJE', finish: 'META' };
 const IT = { kom: 'GPM', summit: 'CIMA', sprint: 'VOLATA', finish: 'ARRIVO' };   // [italy] (GPM: gran premio della montagna)   // [km18, 12 Dec] (GPM: gran premio de montaña)
 
-/** The achievements every map gets: segments (first KOM, all KOMs, all sprints) and distance (one ride, in total). */
-export function standardAchievements(ctx, { name, ride = 40, total = [100, 500], firstKom = 'First climb', allKoms = null, allSprints = null }) {
+/** The achievements every map gets: segments (first KOM, all KOMs, all sprints) and distance (one ride, in total).
+ *  rideKm: the one ride's distance where it isn't its id's (ids are kept: [1.28.1] no longer than the map's longest route). */
+export function standardAchievements(ctx, { name, ride = 40, rideKm = ride, total = [100, 500], firstKom = 'First climb', allKoms = null, allSprints = null }) {
   const out = [];
   const climbs = ctx.segments.filter((s) => s.kind === 'climb'), sprints = ctx.segments.filter((s) => s.kind === 'sprint');
   if (climbs.length) out.push({ id: 'first-kom', name: firstKom, description: `Complete any timed climb in ${name}`, icon: 'kom', criteria: { type: 'segments', kind: 'climb', count: 1 } });
   if (climbs.length > 1) out.push({ id: 'all-koms', name: allKoms || `King of ${name}`, description: `Complete every timed climb in ${name} (${climbs.length})`, icon: 'kom', criteria: { type: 'segments', kind: 'climb', all: true } });
   if (sprints.length > 1) out.push({ id: 'all-sprints', name: allSprints || 'Sprinter', description: `Complete every sprint in ${name} (${sprints.length})`, icon: 'sprint', criteria: { type: 'segments', kind: 'sprint', all: true } });
   else if (sprints.length === 1) out.push({ id: 'sprint', name: allSprints || 'Sprinter', description: `Complete the ${sprints[0].name}${/TT$|trial/i.test(sprints[0].name) ? '' : ' sprint'}`, icon: 'sprint', criteria: { type: 'segments', ids: [sprints[0].id] } });
-  out.push({ id: `ride-${ride}`, name: 'Big day out', description: `Ride ${ride} km in ${name} in one ride`, icon: 'distance', criteria: { type: 'distance', km: ride, scope: 'ride' } });
+  out.push({ id: `ride-${ride}`, name: 'Big day out', description: `Ride ${rideKm} km in ${name} in one ride`, icon: 'distance', criteria: { type: 'distance', km: rideKm, scope: 'ride' } });
   for (const km of total) out.push({ id: `total-${km}`, name: km >= 500 ? 'Regular' : `${km} km`, description: `Ride ${km} km in ${name}`, icon: 'distance', criteria: { type: 'distance', km, scope: 'total' } });
   return out;
 }
@@ -55,6 +56,34 @@ function andeanStage(ctx, where, description) { return italianStage(ctx, where, 
 function japanStage(ctx, where, description) { return italianStage(ctx, where, description, 'Finish').map((a) => ({ ...a, name: 'Finish!' })); }
 /** [france] The same for the France row's stages. */
 function frenchStage(ctx, where, description) { return italianStage(ctx, where, description).map((a) => ({ ...a, name: 'Arrivée !' })); }
+
+// [1.28.0] (owner: achievements reviewed — "Big day out" was on 71 maps, "Regular" and "100 km" on 64) a template's name says
+// where: AT (how you say you're there; not listed: "in <name>"), and the race whose line it is.
+const THE = { 'The Atlantic Road': 'the Atlantic Road', "the Alpe d'Huez stage": "Alpe d'Huez", 'Crown Range': 'the Crown Range', 'Milford Road': 'the Milford Road', 'Furka Pass': 'the Furka Pass',
+  'Franschhoek Pass': 'the Franschhoek Pass', 'Swartberg Pass': 'the Swartberg Pass', 'Twelve Apostles': 'the Twelve Apostles', Stelvio: 'the Stelvio', Tremola: 'the Tremola', Angliru: 'the Angliru', Grossglockner: 'the Grossglockner', 'Salar de Uyuni': 'the Salar de Uyuni' };
+const ON = new Set(["the Alpe d'Huez stage", 'KM18', 'Alto de Letras', 'Pico de Águila', 'Death Road', 'Salar de Uyuni', 'Shimanami Kaidō', 'Mount Fuji', 'Jaizkibel', 'Angliru', 'Mont Ventoux', 'Cipressa e Poggio', 'Ghisallo', 'Santorini', 'Mount Olympus',
+  'Crown Range', 'Milford Road', 'The Atlantic Road', 'Trollstigen', 'Dalsnibba', 'Tremola', 'Furka Pass', 'Grossglockner', 'Franschhoek Pass', 'Swartberg Pass', 'Chapman’s Peak', 'Stelvio', 'Haleakalā', 'Wuling Pass', 'Snaefell Mountain', 'Tizi n’Tichka']);
+const BY = new Set(['Aoraki / Mount Cook', 'Machu Picchu', 'Tre Cime', 'Twelve Apostles', 'Cape Point', 'Meteora', 'Falls Creek', 'Fitz Roy', 'Cerro Castillo', 'Sa Calobra']);
+const FINISH = new Set(['Finish!', 'Arrivo!', '¡Meta!', 'Arrivée !']), PRIZE = new Set(['First climb', 'First summit prize', 'First climber’s prize']);
+const OWN_WORD = new Set(['Primer premio de montaña', 'Primo gran premio della montagna', 'Premier col', 'Embalador', 'Esprínter', 'Velocista']);
+/** A map's achievements with the shared names made its own (the ids, and so what's earned, unchanged). */
+export function ownNames(list) {
+  const where = list.map((a) => /^Ride \d+ km in (.+) in one ride$/.exec(a.description)?.[1]).find(Boolean);
+  if (!where) return list;
+  const label = (THE[where] || where).replace(/^the /, ''), at = `${ON.has(where) ? 'on' : BY.has(where) ? 'at' : 'in'} ${THE[where] || where}`;
+  return list.map((a) => {
+    const n = a.name;
+    if (n === 'Big day out' || PRIZE.has(n) || /^\d+ km$/.test(n)) return { ...a, name: `${n} ${at}` };
+    if (n === 'Regular') return { ...a, name: `${label} regular` };
+    if (n === 'Sprinter') return { ...a, name: `${label} sprinter` };
+    if (n === 'Thin air') return { ...a, name: `Thin air ${at}` };
+    if (n === 'King of the mountain') return { ...a, name: `King of ${label}` };
+    if (OWN_WORD.has(n)) return { ...a, name: `${n}: ${label}` };
+    if (!FINISH.has(n)) return a;
+    const race = /^Ride (?:the )?([A-ZÀ-Þ].*?)(?: finale)?(?: to the line|: |, out to)/.exec(a.description)?.[1];
+    return { ...a, name: `${race || label} finisher` };
+  });
+}
 
 export const MAPS = {
   // ---------- Graph maps ----------
@@ -97,7 +126,7 @@ export const MAPS = {
       sets.stadiums = ctx.heroes.stadiums.map((s) => ctx.landmark(`stadium-${ctx.slug(s.name)}`, s.name, ctx.centroid(s.ring), { pad: 120 })).filter(Boolean);
       if (sets.stadiums.length === 2) A.push({ id: 'stadiums', name: 'Game Day', description: 'Ride past PNC Park and Acrisure Stadium', icon: 'landmark', criteria: visit('stadiums') });
       const c = seg(ctx, 'Brosville Street'); if (c) A.push({ id: 'brosville', name: 'Dirty Dozen', description: 'Climb Brosville Street, the steepest timed climb in the city', icon: 'kom', criteria: c });
-      return [...A, ...standardAchievements(ctx, { name: 'Pittsburgh', ride: 40, allKoms: 'King of the Hills' })];
+      return [...A, ...standardAchievements(ctx, { name: 'Pittsburgh', ride: 40, rideKm: 13, allKoms: 'King of the Hills' })];
     },
   },
 
@@ -183,7 +212,7 @@ export const MAPS = {
       const corners = [['Columbus Monument', 'Columbus Circle'], ['Pulitzer Fountain', 'Grand Army Plaza'], ["Engineers' Gate", "Engineers' Gate"], ['Blockhouse No. 1', 'Harlem Hill']];
       sets.loop = corners.map(([label, name]) => { const l = ctx.heroes.landmarks.find((x) => x.label === label); return l && ctx.landmark(`corner-${ctx.slug(name)}`, name, l.center, { pad: 80, maxRoad: 250 }); }).filter(Boolean);
       if (sets.loop.length === 4) A.push({ id: 'loop', name: 'The Full Loop', description: 'Ride to all four corners of Central Park', icon: 'map', criteria: visit('loop') });
-      return [...A, ...standardAchievements(ctx, { name: 'Central Park', ride: 30, total: [100, 500], allKoms: 'Both Hills' })];
+      return [...A, ...standardAchievements(ctx, { name: 'Central Park', ride: 30, rideKm: 14, total: [100, 500], allKoms: 'Both Hills' })];
     },
   },
 
@@ -212,7 +241,7 @@ export const MAPS = {
       }
       const all = heroes.map((l) => ctx.slug(l.label)).filter((s) => sets[s]);
       if (all.length >= 3) A.push({ id: 'all-sights', name: 'Grand Circle', description: `Visit all ${all.length} sights of the Kanab country`, icon: 'map', criteria: visit(...all) });
-      return [...A, ...standardAchievements(ctx, { name: 'Kanab', ride: 50, allKoms: 'Canyon King' })];
+      return [...A, ...standardAchievements(ctx, { name: 'Kanab', ride: 50, rideKm: 42, allKoms: 'Canyon King' })];
     },
   },
 
@@ -333,7 +362,7 @@ export const MAPS = {
       const km18 = seg(ctx, 'KM 18');
       if (km18) {
         A.push({ id: 'km18', name: 'Subí al 18', description: 'Climb KM 18 from Santa Rita to the top', icon: 'kom', criteria: km18 });
-        A.push({ id: 'km18-hour', name: 'Por debajo de la hora', description: 'Climb KM 18 in under an hour', icon: 'kom', criteria: { ...km18, maxS: 3600 } });
+        A.push({ id: 'km18-hour', name: 'KM 18 en menos de una hora', description: 'Climb KM 18 in under an hour', icon: 'kom', criteria: { ...km18, maxS: 3600 } });
         A.push({ id: 'km18-45', name: 'Escarabajo', description: 'Climb KM 18 in under 45 minutes, like the climbers of the Clásica', icon: 'kom', criteria: { ...km18, maxS: 2700 } });
       }
       const fin = sc.raceDay?.finishM; if (fin) { sets.finish = [ctx.atPoint('finish', 'Meta, KM 18', Math.min(fin, ctx.outM - 5), 40)]; A.push({ id: 'stage', name: 'Etapa reina', description: 'Ride the Clásica Farallones queen stage to the line at KM 18', icon: 'distance', criteria: visit('finish') }); }
@@ -364,7 +393,7 @@ export const MAPS = {
       const A = [], { sets } = ctx, c = seg(ctx, 'Alto de Letras');
       sets.nubes = [['padua', 'Padua', 120], ['mesones', 'Mesones', 10640], ['delgaditas', 'Delgaditas', 19160], ['cerrobravo', 'Cerro Bravo', 30580], ['letras', 'Letras', 39150]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
       A.push({ id: 'nubes', name: 'Through the clouds', description: 'Ride from Padua through Mesones, Delgaditas and the cloud to Letras', icon: 'landmark', criteria: visit('nubes') });
-      if (c) { A.push({ id: 'climb', name: 'Escarabajo', description: 'Climb from Delgaditas to the Alto de Letras', icon: 'kom', criteria: c }); A.push({ id: 'climb-90', name: 'Thin air', description: 'Climb from Delgaditas to the Alto de Letras in under 90 minutes', icon: 'kom', criteria: { ...c, maxS: 5400 } }); }
+      if (c) { A.push({ id: 'climb', name: 'Escarabajo de Letras', description: 'Climb from Delgaditas to the Alto de Letras', icon: 'kom', criteria: c }); A.push({ id: 'climb-90', name: 'Thin air', description: 'Climb from Delgaditas to the Alto de Letras in under 90 minutes', icon: 'kom', criteria: { ...c, maxS: 5400 } }); }
       return [...A, ...andeanStage(ctx, 'Alto de Letras', 'Ride the Clásica de las Nubes to the line on the pass'), ...standardAchievements(ctx, { name: 'Alto de Letras', ride: 39, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Letras' })];
     },
   },
@@ -407,7 +436,7 @@ export const MAPS = {
       const top = seg(ctx, 'Pico de Águila');
       if (top) {
         A.push({ id: 'pico', name: 'Subí al Pico', description: 'Climb from Alto Pance to Pico de Águila', icon: 'kom', criteria: top });
-        A.push({ id: 'pico-hour', name: 'Por debajo de la hora', description: 'Climb Pico de Águila in under an hour', icon: 'kom', criteria: { ...top, maxS: 3600 } });
+        A.push({ id: 'pico-hour', name: 'El Pico en menos de una hora', description: 'Climb Pico de Águila in under an hour', icon: 'kom', criteria: { ...top, maxS: 3600 } });
         A.push({ id: 'pico-45', name: 'Águila', description: 'Climb Pico de Águila in under 45 minutes', icon: 'kom', criteria: { ...top, maxS: 2700 } });
       }
       return [...A, ...standardAchievements(ctx, { name: 'Pico de Águila', ride: 14, total: [100, 500], firstKom: 'Primer premio de montaña', allKoms: 'Rey del Pico', allSprints: 'Embalador' })];
@@ -464,7 +493,7 @@ export const MAPS = {
       if (e) A.push({ id: 'espejo-fast', name: 'Sobre el cielo', description: 'Ride the mirror kilometre in under 1:45', icon: 'sprint', criteria: { ...e, maxS: 105 } });
       // (the line is where the ride began: the ride's length says it was reached)
       A.push({ id: 'stage', name: '¡Meta!', description: 'Ride the Vuelta al Salar, out to the monument and back to Colchani (23 km in one ride)', icon: 'distance', criteria: { type: 'distance', km: 23, scope: 'ride' } });
-      return [...A, ...standardAchievements(ctx, { name: 'Salar de Uyuni', ride: 45, total: [100, 500], allSprints: 'Embalador' })];
+      return [...A, ...standardAchievements(ctx, { name: 'Salar de Uyuni', ride: 45, rideKm: 23, total: [100, 500], allSprints: 'Embalador' })];
     },
   },
 
@@ -517,7 +546,7 @@ export const MAPS = {
       sets.meisho = [ctx.atPoint('ginza', 'Ginza', 120, 80), ctx.atPoint('tokyoeki', 'Tokyo Station', 1290, 80), ctx.atPoint('otemon', 'Ōtemon', 2200, 70), ctx.atPoint('chidorigafuchi', 'Chidorigafuchi', 3650, 80), ctx.atPoint('sakuradamon', 'Sakuradamon', 5760, 70), ctx.atPoint('nijubashi', 'Nijūbashi', 5980, 70)];
       A.push({ id: 'meisho', name: 'Tokyo at dusk', description: 'Ride past Ginza, Tokyo Station, Ōtemon, Chidorigafuchi, Sakuradamon and Nijūbashi', icon: 'landmark', criteria: visit('meisho') });
       A.push({ id: 'stage', name: 'Finish!', description: 'Ride the Kaze Criterium: four laps of the circuit (29 km in one ride)', icon: 'distance', criteria: { type: 'distance', km: 29, scope: 'ride' } });
-      return [...A, ...standardAchievements(ctx, { name: 'Tokyo', ride: 44, total: [100, 500], firstKom: 'First summit prize', allSprints: 'City sprinter' })];
+      return [...A, ...standardAchievements(ctx, { name: 'Tokyo', ride: 44, rideKm: 29, total: [100, 500], firstKom: 'First summit prize', allSprints: 'City sprinter' })];
     },
   },
   // [spain, 16 Dec] the Spain row: the climbs and their named ramps, a sprint where the road is flat, the places, the line (the kit
@@ -570,7 +599,7 @@ export const MAPS = {
       sets.postales = [ctx.atPoint('cibeles', 'Cibeles', 140, 80), ctx.atPoint('colon', 'Plaza de Colón', 890, 70), ctx.atPoint('callao', 'Callao', 2710, 60), ctx.atPoint('metropolis', 'Metrópolis', 3400, 70), ctx.atPoint('atocha', 'Atocha', 4990, 70), ctx.atPoint('prado', 'Museo del Prado', 5600, 80)];
       A.push({ id: 'postales', name: 'Postales de Madrid', description: 'Ride past Cibeles, Colón, Callao, the Metrópolis, Atocha and the Prado', icon: 'landmark', criteria: visit('postales') });
       A.push({ id: 'stage', name: '¡Meta!', description: 'Ride the Critérium de los Vientos: four laps of the circuit (24 km in one ride)', icon: 'distance', criteria: { type: 'distance', km: 24, scope: 'ride' } });
-      return [...A, ...standardAchievements(ctx, { name: 'Madrid', ride: 36, total: [100, 500], firstKom: 'Primer premio de montaña', allSprints: 'Esprínter' })];
+      return [...A, ...standardAchievements(ctx, { name: 'Madrid', ride: 36, rideKm: 24, total: [100, 500], firstKom: 'Primer premio de montaña', allSprints: 'Esprínter' })];
     },
   },
 
@@ -737,7 +766,7 @@ export const MAPS = {
       A.push({ id: 'monastiria', name: 'In the air', description: 'Ride past Saint Nicholas, Varlaam, Roussanou and Holy Trinity', icon: 'landmark', criteria: visit('monastiria') });
       if (c) A.push({ id: 'anavasi', name: 'No net needed', description: 'Climb from Kastraki to the high road', icon: 'kom', criteria: c });
       A.push({ id: 'stage', name: 'Finish!', description: 'Ride the Meteora Loop: two laps (26 km in one ride)', icon: 'distance', criteria: { type: 'distance', km: 26, scope: 'ride' } });
-      return [...A, ...standardAchievements(ctx, { name: 'Meteora', ride: 40, total: [100, 500], firstKom: 'First summit prize', allSprints: 'Plateia sprinter' })];
+      return [...A, ...standardAchievements(ctx, { name: 'Meteora', ride: 40, rideKm: 26, total: [100, 500], firstKom: 'First summit prize', allSprints: 'Plateia sprinter' })];
     },
   },
   olympus: {
@@ -764,7 +793,7 @@ export const MAPS = {
       A.push({ id: 'tymvos', name: 'The hundred and ninety-two', description: 'Ride round the Tomb of Marathon', icon: 'landmark', criteria: visit('tymvos') });
       A.push({ id: 'dromos', name: 'The messenger’s road', description: 'Ride past Nea Makri, Rafina, Pallini, Stavros and Vasilissis Sofias', icon: 'landmark', criteria: visit('dromos') });
       A.push({ id: 'marathon', name: 'Nenikēkamen', description: 'Ride the whole marathon road: 42 km in one ride', icon: 'distance', criteria: { type: 'distance', km: 42, scope: 'ride' } });
-      return [...A, ...japanStage(ctx, 'the Panathenaic Stadium', 'Ride the Messenger’s Road to the line in the Panathenaic Stadium'), ...standardAchievements(ctx, { name: 'Athens', ride: 84, total: [200, 1000], firstKom: 'First summit prize', allKoms: 'King of Attica', allSprints: 'Attic sprinter' })];
+      return [...A, ...japanStage(ctx, 'the Panathenaic Stadium', 'Ride the Messenger’s Road to the line in the Panathenaic Stadium'), ...standardAchievements(ctx, { name: 'Athens', ride: 84, rideKm: 42, total: [200, 1000], firstKom: 'First summit prize', allKoms: 'King of Attica', allSprints: 'Attic sprinter' })];
     },
   },
 

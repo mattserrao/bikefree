@@ -70,7 +70,7 @@
   },
   {
    "id": "silverton-stage",
-   "name": "Finish!",
+   "name": "Silver City Sunset Race finisher",
    "description": "Ride the Silver City Sunset Race to the line at the lookout",
    "icon": "distance",
    "criteria": {
@@ -82,7 +82,7 @@
   },
   {
    "id": "silverton-first-kom",
-   "name": "First climber’s prize",
+   "name": "First climber’s prize in Silverton",
    "description": "Complete any timed climb in Silverton",
    "icon": "kom",
    "criteria": {
@@ -104,7 +104,7 @@
   },
   {
    "id": "silverton-ride-31",
-   "name": "Big day out",
+   "name": "Big day out in Silverton",
    "description": "Ride 31 km in Silverton in one ride",
    "icon": "distance",
    "criteria": {
@@ -115,7 +115,7 @@
   },
   {
    "id": "silverton-total-100",
-   "name": "100 km",
+   "name": "100 km in Silverton",
    "description": "Ride 100 km in Silverton",
    "icon": "distance",
    "criteria": {
@@ -126,7 +126,7 @@
   },
   {
    "id": "silverton-total-500",
-   "name": "Regular",
+   "name": "Silverton regular",
    "description": "Ride 500 km in Silverton",
    "icon": "distance",
    "criteria": {

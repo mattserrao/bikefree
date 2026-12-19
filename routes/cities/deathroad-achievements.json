@@ -111,7 +111,7 @@
   },
   {
    "id": "deathroad-stage",
-   "name": "¡Meta!",
+   "name": "Subida de los Yungas finisher",
    "description": "Ride the Subida de los Yungas to the line at Chuspipata",
    "icon": "distance",
    "criteria": {
@@ -123,7 +123,7 @@
   },
   {
    "id": "deathroad-first-kom",
-   "name": "Primer premio de montaña",
+   "name": "Primer premio de montaña: Death Road",
    "description": "Complete any timed climb in Death Road",
    "icon": "kom",
    "criteria": {
@@ -145,7 +145,7 @@
   },
   {
    "id": "deathroad-ride-27",
-   "name": "Big day out",
+   "name": "Big day out on Death Road",
    "description": "Ride 27 km in Death Road in one ride",
    "icon": "distance",
    "criteria": {
@@ -156,7 +156,7 @@
   },
   {
    "id": "deathroad-total-100",
-   "name": "100 km",
+   "name": "100 km on Death Road",
    "description": "Ride 100 km in Death Road",
    "icon": "distance",
    "criteria": {
@@ -167,7 +167,7 @@
   },
   {
    "id": "deathroad-total-500",
-   "name": "Regular",
+   "name": "Death Road regular",
    "description": "Ride 500 km in Death Road",
    "icon": "distance",
    "criteria": {

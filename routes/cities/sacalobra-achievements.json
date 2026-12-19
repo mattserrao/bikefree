@@ -62,7 +62,7 @@
   },
   {
    "id": "sacalobra-stage",
-   "name": "¡Meta!",
+   "name": "Pujada de sa Corbata finisher",
    "description": "Ride the Pujada de sa Corbata to the line at the pass",
    "icon": "distance",
    "criteria": {
@@ -74,7 +74,7 @@
   },
   {
    "id": "sacalobra-first-kom",
-   "name": "Primer premio de montaña",
+   "name": "Primer premio de montaña: Sa Calobra",
    "description": "Complete any timed climb in Sa Calobra",
    "icon": "kom",
    "criteria": {
@@ -96,7 +96,7 @@
   },
   {
    "id": "sacalobra-ride-10",
-   "name": "Big day out",
+   "name": "Big day out at Sa Calobra",
    "description": "Ride 10 km in Sa Calobra in one ride",
    "icon": "distance",
    "criteria": {
@@ -107,7 +107,7 @@
   },
   {
    "id": "sacalobra-total-50",
-   "name": "50 km",
+   "name": "50 km at Sa Calobra",
    "description": "Ride 50 km in Sa Calobra",
    "icon": "distance",
    "criteria": {
@@ -118,7 +118,7 @@
   },
   {
    "id": "sacalobra-total-250",
-   "name": "250 km",
+   "name": "250 km at Sa Calobra",
    "description": "Ride 250 km in Sa Calobra",
    "icon": "distance",
    "criteria": {

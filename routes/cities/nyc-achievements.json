@@ -322,7 +322,7 @@
   },
   {
    "id": "nyc-first-kom",
-   "name": "First climb",
+   "name": "First climb in Central Park",
    "description": "Complete any timed climb in Central Park",
    "icon": "kom",
    "criteria": {
@@ -344,7 +344,7 @@
   },
   {
    "id": "nyc-sprint",
-   "name": "Sprinter",
+   "name": "Central Park sprinter",
    "description": "Complete the West Drive sprint",
    "icon": "sprint",
    "criteria": {
@@ -356,18 +356,18 @@
   },
   {
    "id": "nyc-ride-30",
-   "name": "Big day out",
-   "description": "Ride 30 km in Central Park in one ride",
+   "name": "Big day out in Central Park",
+   "description": "Ride 14 km in Central Park in one ride",
    "icon": "distance",
    "criteria": {
     "type": "distance",
-    "km": 30,
+    "km": 14,
     "scope": "ride"
    }
   },
   {
    "id": "nyc-total-100",
-   "name": "100 km",
+   "name": "100 km in Central Park",
    "description": "Ride 100 km in Central Park",
    "icon": "distance",
    "criteria": {
@@ -378,7 +378,7 @@
   },
   {
    "id": "nyc-total-500",
-   "name": "Regular",
+   "name": "Central Park regular",
    "description": "Ride 500 km in Central Park",
    "icon": "distance",
    "criteria": {

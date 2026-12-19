@@ -83,7 +83,7 @@
   },
   {
    "id": "haleakala-stage",
-   "name": "Finish!",
+   "name": "Haleakalā finisher",
    "description": "Ride to the line at the summit of Haleakalā",
    "icon": "distance",
    "criteria": {
@@ -95,7 +95,7 @@
   },
   {
    "id": "haleakala-first-kom",
-   "name": "First summit prize",
+   "name": "First summit prize on Haleakalā",
    "description": "Complete any timed climb in Haleakalā",
    "icon": "kom",
    "criteria": {
@@ -117,7 +117,7 @@
   },
   {
    "id": "haleakala-ride-17",
-   "name": "Big day out",
+   "name": "Big day out on Haleakalā",
    "description": "Ride 17 km in Haleakalā in one ride",
    "icon": "distance",
    "criteria": {
@@ -128,7 +128,7 @@
   },
   {
    "id": "haleakala-total-100",
-   "name": "100 km",
+   "name": "100 km on Haleakalā",
    "description": "Ride 100 km in Haleakalā",
    "icon": "distance",
    "criteria": {
@@ -139,7 +139,7 @@
   },
   {
    "id": "haleakala-total-500",
-   "name": "Regular",
+   "name": "Haleakalā regular",
    "description": "Ride 500 km in Haleakalā",
    "icon": "distance",
    "criteria": {

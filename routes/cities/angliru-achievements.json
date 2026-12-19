@@ -137,7 +137,7 @@
   },
   {
    "id": "angliru-stage",
-   "name": "¡Meta!",
+   "name": "Subida al Infierno finisher",
    "description": "Ride the Subida al Infierno to the line",
    "icon": "distance",
    "criteria": {
@@ -149,7 +149,7 @@
   },
   {
    "id": "angliru-first-kom",
-   "name": "Primer premio de montaña",
+   "name": "Primer premio de montaña: Angliru",
    "description": "Complete any timed climb in Angliru",
    "icon": "kom",
    "criteria": {
@@ -171,7 +171,7 @@
   },
   {
    "id": "angliru-ride-13",
-   "name": "Big day out",
+   "name": "Big day out on the Angliru",
    "description": "Ride 13 km in Angliru in one ride",
    "icon": "distance",
    "criteria": {
@@ -182,7 +182,7 @@
   },
   {
    "id": "angliru-total-50",
-   "name": "50 km",
+   "name": "50 km on the Angliru",
    "description": "Ride 50 km in Angliru",
    "icon": "distance",
    "criteria": {
@@ -193,7 +193,7 @@
   },
   {
    "id": "angliru-total-250",
-   "name": "250 km",
+   "name": "250 km on the Angliru",
    "description": "Ride 250 km in Angliru",
    "icon": "distance",
    "criteria": {

@@ -153,7 +153,7 @@
   },
   {
    "id": "glockner-stage",
-   "name": "Finish!",
+   "name": "Grossglockner finisher",
    "description": "Ride the high road to the line at the summit",
    "icon": "distance",
    "criteria": {
@@ -165,7 +165,7 @@
   },
   {
    "id": "glockner-first-kom",
-   "name": "First summit prize",
+   "name": "First summit prize on the Grossglockner",
    "description": "Complete any timed climb in Grossglockner",
    "icon": "kom",
    "criteria": {
@@ -187,7 +187,7 @@
   },
   {
    "id": "glockner-sprint",
-   "name": "Sprinter",
+   "name": "Grossglockner sprinter",
    "description": "Complete the Fusch sprint",
    "icon": "sprint",
    "criteria": {
@@ -199,7 +199,7 @@
   },
   {
    "id": "glockner-ride-21",
-   "name": "Big day out",
+   "name": "Big day out on the Grossglockner",
    "description": "Ride 21 km in Grossglockner in one ride",
    "icon": "distance",
    "criteria": {
@@ -210,7 +210,7 @@
   },
   {
    "id": "glockner-total-100",
-   "name": "100 km",
+   "name": "100 km on the Grossglockner",
    "description": "Ride 100 km in Grossglockner",
    "icon": "distance",
    "criteria": {
@@ -221,7 +221,7 @@
   },
   {
    "id": "glockner-total-500",
-   "name": "Regular",
+   "name": "Grossglockner regular",
    "description": "Ride 500 km in Grossglockner",
    "icon": "distance",
    "criteria": {

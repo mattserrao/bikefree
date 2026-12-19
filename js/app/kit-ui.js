@@ -11,7 +11,7 @@ import { EMOTE_ITEMS, KIT_ITEMS, KIT_BY_ID, KIT_SLOTS, DEFAULT_KIT, EARNABLE, ki
 import { setPlayerKit, playerKit } from '../kit/current.js';
 import { levelFor } from '../xp.js';
 import { dataStore } from '../data/index.js';
-import { $, log, profiles, escapeHtml } from './core.js';
+import { inUnits, $, log, profiles, escapeHtml } from './core.js';
 import { myTeam, setTeam, cleanCode } from './team.js';   // [1.3.2] the Team tab
 import { FLAGS, flagHtml } from './flags.js';
 import { countriesRidden } from './general-ui.js';
@@ -177,8 +177,8 @@ function renderGrid() {
   }
   g.innerHTML = KIT_ITEMS.filter((i) => i.slot === slot).map((i) => {
     const got = unlocked.has(i.id), on = choice[slot] === i.id;
-    return `<button type="button" class="kit-item${on ? ' on' : ''}${got ? '' : ' locked'}${i.slot === 'skin' ? ' skin' : ''}" data-id="${i.id}" title="${escapeHtml(got ? i.name : `${i.name} — ${i.how}`)}">` +
-      `<span class="kit-sw${i.slot === 'bike' || i.slot === 'wheelset' || i.slot === 'emote' ? ' drawn' : ''}" style="background:${swatchCss(i)}"></span><span>${escapeHtml(i.name)}</span>${got ? '' : `<span class="lock">🔒 ${escapeHtml(i.how)}</span>`}</button>`;
+    return `<button type="button" class="kit-item${on ? ' on' : ''}${got ? '' : ' locked'}${i.slot === 'skin' ? ' skin' : ''}" data-id="${i.id}" title="${escapeHtml(got ? i.name : `${i.name} — ${inUnits(i.how)}`)}">` +
+      `<span class="kit-sw${i.slot === 'bike' || i.slot === 'wheelset' || i.slot === 'emote' ? ' drawn' : ''}" style="background:${swatchCss(i)}"></span><span>${escapeHtml(i.name)}</span>${got ? '' : `<span class="lock">🔒 ${escapeHtml(inUnits(i.how))}</span>`}</button>`;
   }).join('');
   for (const t of $('kitTabs').querySelectorAll('button')) t.classList.toggle('on', t.dataset.slot === slot);
   const cur = KIT_BY_ID[choice[slot]];
@@ -188,7 +188,7 @@ function renderGrid() {
 
 function pick(id) {
   const it = KIT_BY_ID[id]; if (!it) return;
-  if (!unlocked.has(id)) { $('kitDetail').textContent = `${it.name}: ${it.how}.`; return; }
+  if (!unlocked.has(id)) { $('kitDetail').textContent = `${it.name}: ${inUnits(it.how)}.`; return; }
   if (it.slot === 'emote') { view?.emote(it.emote); $('kitDetail').textContent = `${it.name} · on the ride screen: the 🙌 button or key ${'1234567890-=\\[];\',./'[EMOTE_ITEMS.indexOf(it)]}`; return; }   // ([1.3.1] played, not worn)
   choice = { ...choice, [it.slot]: id };
   storeChoice(choice);

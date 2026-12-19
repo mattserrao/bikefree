@@ -91,3 +91,73 @@ test('[1.3.0] the bike\'s variants: a file each (models/bike), on the rider\'s b
   assert.ok(tt.rig.tt && tt.rig.grip.R.length === 3 && tt.rig.horn.L.length === 3);
   assert.ok(tt.rig.grip.R[2] > m.rig.joints.GR[2], 'the extensions reach further forward than the hoods');
 });
+
+test('[1.26.1] the visor begins at the helmet shell\'s front rim: none of it over the shell, no gap under it', () => {
+  const m = JSON.parse(readFileSync(new URL('../models/rider.json', import.meta.url))), M = m.mesh;
+  const buf = (k) => { const b = Buffer.from(M[k], 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
+  const pos = new Int16Array(buf('pos')), shade = new Uint8Array(buf('shade')), idx = M.idx32 ? new Uint32Array(buf('idx')) : new Uint16Array(buf('idx'));
+  let t = 0;
+  for (const [n, c] of Object.entries(m.parts)) { if (n === 'helmet') break; t += c; }
+  const lens = [], shell = [];
+  for (let i = t * 3; i < (t + m.parts.helmet) * 3; i++) {
+    const v = idx[i], g = shade[v * 2 + 1] / 255, p = [0, 1, 2].map((a) => pos[v * 3 + a] / 4000);
+    if (g >= .97) lens.push(p); else if (g > .7 && g < .8) shell.push(p);
+  }
+  const mid = (l) => l.filter((p) => Math.abs(p[0]) < .02), front = mid(shell).filter((p) => p[2] > .5);
+  const rim = Math.min(...front.map((p) => p[1])), top = Math.max(...mid(lens).map((p) => p[1]));
+  assert.ok(lens.length > 500 && front.length > 5);
+  assert.ok(top <= rim + .001, `the lens's top ${top} m, the shell's rim ${rim} m`);
+  assert.ok(rim - top < .005, 'and right up to it');
+  assert.ok(Math.max(...lens.map((p) => p[2])) <= Math.max(...shell.map((p) => p[2])) + .002, 'not standing off in front of the shell');
+});
+
+test('[1.26.1] the jersey\'s seams are cut lines: few short zigzags where the sleeve meets the body', () => {
+  const m = JSON.parse(readFileSync(new URL('../models/rider.json', import.meta.url))), M = m.mesh;
+  const buf = (k) => { const b = Buffer.from(M[k], 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
+  const pos = new Int16Array(buf('pos')), uv = new Uint16Array(buf('uv')), idx = M.idx32 ? new Uint32Array(buf('idx')) : new Uint16Array(buf('idx'));
+  let t = 0;
+  for (const [n, c] of Object.entries(m.parts)) { if (n === 'trunk') break; t += c; }
+  // a triangle's panel by its place in the atlas: the torso's tile is the wide one; an edge between two panels is a seam
+  const key = (v) => `${pos[v * 3]},${pos[v * 3 + 1]},${pos[v * 3 + 2]}`, edges = new Map();
+  for (let f = t; f < t + m.parts.trunk; f++) {
+    const v = [idx[f * 3], idx[f * 3 + 1], idx[f * 3 + 2]];
+    for (let k = 0; k < 3; k++) {
+      const a = v[k], b = v[(k + 1) % 3], ka = key(a), kb = key(b), e = ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`;
+      const u = ka < kb ? [a, b] : [b, a], at = u.map((x) => [uv[x * 2] / 65535, uv[x * 2 + 1] / 65535]);
+      if (edges.has(e)) edges.get(e).push(at); else edges.set(e, [at]);
+    }
+  }
+  const seam = new Map();   // a seam's points → their neighbours along it
+  for (const [e, l] of edges) {
+    if (l.length !== 2 || Math.hypot(l[0][0][0] - l[1][0][0], l[0][0][1] - l[1][0][1]) < .05) continue;
+    const [a, b] = e.split('|'); for (const [x, y] of [[a, b], [b, a]]) { if (!seam.has(x)) seam.set(x, []); seam.get(x).push(y); }
+  }
+  let sharp = 0, n = 0;
+  for (const [p, nb] of seam) {
+    if (nb.length !== 2 || Number(p.split(',')[1]) < 1.12 * 4000) continue;   // (the collar and the armholes: at the elbow skin meets skin)
+    const P = p.split(',').map(Number), [A, B] = nb.map((q) => q.split(',').map((x, i) => x - P[i]));
+    const cos = (A[0] * B[0] + A[1] * B[1] + A[2] * B[2]) / (Math.hypot(...A) * Math.hypot(...B) || 1);
+    n++; if (cos > -.5) sharp++;   // (a turn of over 60°)
+  }
+  assert.ok(n > 80, `${n} seam points`);
+  assert.ok(sharp / n < .08, `${sharp} of ${n} seam points turn sharply`);
+});
+
+test('[1.26.1] the shoes are a pair: the same size, mirrored, the ankle the same way over each pedal', () => {
+  const m = JSON.parse(readFileSync(new URL('../models/rider.json', import.meta.url))), M = m.mesh, J = m.rig.joints;
+  const buf = (k) => { const b = Buffer.from(M[k], 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
+  const pos = new Int16Array(buf('pos')), idx = M.idx32 ? new Uint32Array(buf('idx')) : new Uint16Array(buf('idx'));
+  const far = {};
+  let t = 0;
+  for (const [n, c] of Object.entries(m.parts)) {
+    if (/^foot/.test(n)) {
+      const a = J[`ANKLE${n.at(-1)}`]; let r = 0, w = 0;
+      for (let i = t * 3; i < (t + c) * 3; i++) { const p = [0, 1, 2].map((k) => pos[idx[i] * 3 + k] / 4000 - a[k]); r = Math.max(r, Math.hypot(p[1], p[2])); w = Math.max(w, Math.abs(p[0])); }
+      far[n] = [r, w, c];
+    }
+    t += c;
+  }
+  for (const k of [0, 1, 2]) assert.ok(Math.abs(far.footR[k] - far.footL[k]) < .002, `${far.footR} / ${far.footL}`);
+  const d = ['R', 'L'].map((s) => Math.hypot(...J[`ANKLE${s}`].map((x, k) => x - J[`PEDAL${s}`][k])));
+  assert.ok(Math.abs(d[0] - d[1]) < 1e-3);
+});

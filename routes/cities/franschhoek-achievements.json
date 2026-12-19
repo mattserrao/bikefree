@@ -76,7 +76,7 @@
   },
   {
    "id": "franschhoek-stage",
-   "name": "Finish!",
+   "name": "Winelands Harvest Classic finisher",
    "description": "Ride the Winelands Harvest Classic to the line by the water",
    "icon": "distance",
    "criteria": {
@@ -88,7 +88,7 @@
   },
   {
    "id": "franschhoek-first-kom",
-   "name": "First climber’s prize",
+   "name": "First climber’s prize on the Franschhoek Pass",
    "description": "Complete any timed climb in Franschhoek Pass",
    "icon": "kom",
    "criteria": {
@@ -110,7 +110,7 @@
   },
   {
    "id": "franschhoek-ride-25",
-   "name": "Big day out",
+   "name": "Big day out on the Franschhoek Pass",
    "description": "Ride 25 km in Franschhoek Pass in one ride",
    "icon": "distance",
    "criteria": {
@@ -121,7 +121,7 @@
   },
   {
    "id": "franschhoek-total-100",
-   "name": "100 km",
+   "name": "100 km on the Franschhoek Pass",
    "description": "Ride 100 km in Franschhoek Pass",
    "icon": "distance",
    "criteria": {
@@ -132,7 +132,7 @@
   },
   {
    "id": "franschhoek-total-500",
-   "name": "Regular",
+   "name": "Franschhoek Pass regular",
    "description": "Ride 500 km in Franschhoek Pass",
    "icon": "distance",
    "criteria": {

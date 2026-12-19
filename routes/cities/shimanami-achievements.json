@@ -72,7 +72,7 @@
   },
   {
    "id": "shimanami-stage",
-   "name": "Finish!",
+   "name": "Harukaze Classic finisher",
    "description": "Ride the Harukaze Classic to the line below Imabari Castle",
    "icon": "distance",
    "criteria": {
@@ -84,7 +84,7 @@
   },
   {
    "id": "shimanami-first-kom",
-   "name": "First summit prize",
+   "name": "First summit prize on Shimanami Kaidō",
    "description": "Complete any timed climb in Shimanami Kaidō",
    "icon": "kom",
    "criteria": {
@@ -117,7 +117,7 @@
   },
   {
    "id": "shimanami-ride-28",
-   "name": "Big day out",
+   "name": "Big day out on Shimanami Kaidō",
    "description": "Ride 28 km in Shimanami Kaidō in one ride",
    "icon": "distance",
    "criteria": {
@@ -128,7 +128,7 @@
   },
   {
    "id": "shimanami-total-100",
-   "name": "100 km",
+   "name": "100 km on Shimanami Kaidō",
    "description": "Ride 100 km in Shimanami Kaidō",
    "icon": "distance",
    "criteria": {
@@ -139,7 +139,7 @@
   },
   {
    "id": "shimanami-total-500",
-   "name": "Regular",
+   "name": "Shimanami Kaidō regular",
    "description": "Ride 500 km in Shimanami Kaidō",
    "icon": "distance",
    "criteria": {

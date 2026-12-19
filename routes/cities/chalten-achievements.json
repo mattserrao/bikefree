@@ -70,7 +70,7 @@
   },
   {
    "id": "chalten-stage",
-   "name": "Finish!",
+   "name": "Carrera del Granito finisher",
    "description": "Ride the Carrera del Granito to the line in El Chaltén",
    "icon": "distance",
    "criteria": {
@@ -82,7 +82,7 @@
   },
   {
    "id": "chalten-first-kom",
-   "name": "First climber’s prize",
+   "name": "First climber’s prize at Fitz Roy",
    "description": "Complete any timed climb in Fitz Roy",
    "icon": "kom",
    "criteria": {
@@ -104,7 +104,7 @@
   },
   {
    "id": "chalten-ride-23",
-   "name": "Big day out",
+   "name": "Big day out at Fitz Roy",
    "description": "Ride 23 km in Fitz Roy in one ride",
    "icon": "distance",
    "criteria": {
@@ -115,7 +115,7 @@
   },
   {
    "id": "chalten-total-100",
-   "name": "100 km",
+   "name": "100 km at Fitz Roy",
    "description": "Ride 100 km in Fitz Roy",
    "icon": "distance",
    "criteria": {
@@ -126,7 +126,7 @@
   },
   {
    "id": "chalten-total-500",
-   "name": "Regular",
+   "name": "Fitz Roy regular",
    "description": "Ride 500 km in Fitz Roy",
    "icon": "distance",
    "criteria": {

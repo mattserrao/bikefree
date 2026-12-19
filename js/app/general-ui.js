@@ -8,12 +8,15 @@ import { veloFacts } from './velodrome-ui.js';   // [1.5.0]
 import * as store from '../store.js';
 import { dataStore } from '../data/index.js';
 import { generalStatus } from '../general-achievements.js';
-import { $, toast, log, profiles, fmtDist, distUnit, fmtElev, elevUnit, escapeHtml, inUnits } from './core.js';
+import { targetsIn } from '../ach-units.js';
+import { goOfGeneral } from './ach-go.js';   // [1.28.0]
+import { $, toast, log, profiles, fmtDist, distUnit, fmtElev, elevUnit, escapeHtml, inUnits, imperial } from './core.js';
 import { kitNow } from './kit-ui.js';
 import { achievementToast } from './ach-toast.js';   // [1.4.0]
 
 let docP = null;
-const loadDoc = () => (docP ||= fetch('routes/general-achievements.json').then((r) => (r.ok ? r.json() : null)).catch(() => { docP = null; return null; }));
+/** The General list, its targets in your units ([1.28.1] js/ach-units.js). */
+export const loadDoc = () => (docP ||= fetch('routes/general-achievements.json').then((r) => (r.ok ? r.json() : null)).catch(() => { docP = null; return null; })).then((d) => targetsIn(d, imperial()));
 let placeIndex = null;
 /** Ride name → place (a catalog route's id, a city's id): "CNY · Erie Canal Towpath" → cny. */
 async function places() {
@@ -90,8 +93,6 @@ export async function countriesRidden() {
   return new Set(f.rides.map((r) => map[r.place]).filter(Boolean));
 }
 
-/** The Achievements panel's General section (cards like a map's). */
-/** [1.5.2] The easiest General achievement not yet earned (the furthest along; then the fewest XP): the home's placeholder. */
 // [1.6.2] (owner: "the app's units everywhere") a milestone's distances and climbs in your units: its name, its words, its
 // progress — "100 km" is 62 mi, Everesting's 8,848 m is 29,029 ft (the metric targets themselves unchanged)
 const dist = (km) => Math.round(Number(fmtDist(km * 1000, 1))).toLocaleString();
@@ -102,30 +103,37 @@ const progressOf = (x) => {
     : x.a.criteria.metric === 'climbM' ? `${elev(x.have)} / ${elev(x.need)} ${elevUnit()}` : `${n(x.have)} / ${n(x.need)}`;
 };
 
-export async function nextGoal() {
+/**
+ * [1.28.0] The n goals to show: what's begun first (the furthest along; `started`: the maps' own, segments-ui.js
+ * startedGoals), then what's not begun, the easiest of each group in turn (a new rider sees five kinds, not five distances).
+ */
+export async function nextGoals(n, started = []) {
   const doc = await loadDoc();
-  if (!doc) return null;
+  if (!doc) return started.slice(0, n);
   const u = profiles.active?.id || 'local';
   const [f, state] = await Promise.all([facts(), dataStore().getAchievements(u).catch(() => [])]);
   const on = new Set(state.filter((s) => s.unlockedAt).map((s) => s.achievementId));
-  const left = generalStatus(doc, f).filter((x) => !x.done && !on.has(x.a.id) && x.need > 0)
-    .sort((x, y) => (y.have / y.need - x.have / x.need) || (x.a.xp - y.a.xp) || (x.need - y.need));
-  const x = left[0]; if (!x) return null;
-  return { name: inUnits(x.a.name), description: inUnits(x.a.description), icon: x.a.icon || 'medal', pct: Math.min(1, x.have / x.need), progress: progressOf(x) };
+  const left = generalStatus(doc, f).filter((x) => !x.done && !on.has(x.a.id) && x.need > 0).sort((x, y) => (x.a.xp - y.a.xp) || (x.need - y.need));
+  const goal = (x) => ({ name: inUnits(x.a.name), description: inUnits(x.a.description), icon: x.a.icon || 'medal', pct: Math.min(1, x.have / x.need), progress: progressOf(x), go: goOfGeneral(x.a, { ridden: new Set(f.rides.map((r) => r.place).filter(Boolean)), doc }) });
+  const begun = [...started, ...left.filter((x) => x.have > 0).map(goal)].sort((x, y) => y.pct - x.pct);
+  const nth = new Map(), fresh = left.filter((x) => !(x.have > 0)).map((x) => { const k = nth.get(x.a.group) || 0; nth.set(x.a.group, k + 1); return { x, k }; }).sort((a, b) => a.k - b.k).map(({ x }) => goal(x));
+  return [...begun, ...fresh].slice(0, n);
 }
 
+/** The Achievements panel's General section (cards like a map's). */
 export async function generalCards() {
   const doc = await loadDoc();
   if (!doc) return null;
   const u = profiles.active?.id || 'local';
   const [f, state] = await Promise.all([facts(), dataStore().getAchievements(u).catch(() => [])]);
   const at = new Map(state.filter((s) => s.unlockedAt).map((s) => [s.achievementId, s.unlockedAt]));
+  const ridden = new Set(f.rides.map((r) => r.place).filter(Boolean));
   const rows = generalStatus(doc, f).map((x) => ({ ...x, on: at.has(x.a.id) || x.done }));
   const fmt = progressOf;   // ([1.6.2] in your units)
   let html = '';
   for (const g of [...new Set(rows.map((x) => x.a.group))]) {
     const list = rows.filter((x) => x.a.group === g).sort((x, y) => (y.on - x.on) || (y.have / y.need - x.have / x.need));
-    html += `<h4 class="ach-group">${escapeHtml(g)}</h4><div class="ach-grid">` + list.map((x) => `<div class="ach${x.on ? ' on' : ''}" data-cat="${catOf(x.a, x.a.group)}"><b>${escapeHtml(inUnits(x.a.name))}</b><span>${escapeHtml(inUnits(x.a.description))}</span>` +
+    html += `<h4 class="ach-group">${escapeHtml(g)}</h4><div class="ach-grid">` + list.map((x) => `<div class="ach${x.on ? ' on' : ''}" data-cat="${catOf(x.a, x.a.group)}"${x.on ? '' : ` data-go="${goOfGeneral(x.a, { ridden, doc })}" role="button" tabindex="0"`}><b>${escapeHtml(inUnits(x.a.name))}</b><span>${escapeHtml(inUnits(x.a.description))}</span>` +
       `<small>${x.on ? `Unlocked${at.get(x.a.id) ? ` ${new Date(at.get(x.a.id)).toLocaleDateString([], { dateStyle: 'medium' })}` : ''}` : fmt(x)}</small>` +
       `${x.on ? '' : `<i class="ach-bar"><i style="width:${Math.round((x.have / x.need) * 100)}%"></i></i>`}</div>`).join('') + '</div>';
   }

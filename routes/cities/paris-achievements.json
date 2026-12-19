@@ -79,7 +79,7 @@
   },
   {
    "id": "paris-stage",
-   "name": "Arrivée !",
+   "name": "Critérium du Soir finisher",
    "description": "Ride the Critérium du Soir to the line on the Champs-Élysées",
    "icon": "distance",
    "criteria": {
@@ -113,7 +113,7 @@
   },
   {
    "id": "paris-ride-16",
-   "name": "Big day out",
+   "name": "Big day out in Paris",
    "description": "Ride 16 km in Paris in one ride",
    "icon": "distance",
    "criteria": {
@@ -124,7 +124,7 @@
   },
   {
    "id": "paris-total-100",
-   "name": "100 km",
+   "name": "100 km in Paris",
    "description": "Ride 100 km in Paris",
    "icon": "distance",
    "criteria": {
@@ -135,7 +135,7 @@
   },
   {
    "id": "paris-total-500",
-   "name": "Regular",
+   "name": "Paris regular",
    "description": "Ride 500 km in Paris",
    "icon": "distance",
    "criteria": {

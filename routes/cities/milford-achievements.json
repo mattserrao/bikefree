@@ -83,7 +83,7 @@
   },
   {
    "id": "milford-stage",
-   "name": "Finish!",
+   "name": "Homer Hill Climb finisher",
    "description": "Ride the Homer Hill Climb to the line beyond the tunnel",
    "icon": "distance",
    "criteria": {
@@ -95,7 +95,7 @@
   },
   {
    "id": "milford-first-kom",
-   "name": "First summit prize",
+   "name": "First summit prize on the Milford Road",
    "description": "Complete any timed climb in Milford Road",
    "icon": "kom",
    "criteria": {
@@ -117,7 +117,7 @@
   },
   {
    "id": "milford-sprint",
-   "name": "Sprinter",
+   "name": "Milford Road sprinter",
    "description": "Complete the Cleddau sprint",
    "icon": "sprint",
    "criteria": {
@@ -129,7 +129,7 @@
   },
   {
    "id": "milford-ride-18",
-   "name": "Big day out",
+   "name": "Big day out on the Milford Road",
    "description": "Ride 18 km in Milford Road in one ride",
    "icon": "distance",
    "criteria": {
@@ -140,7 +140,7 @@
   },
   {
    "id": "milford-total-100",
-   "name": "100 km",
+   "name": "100 km on the Milford Road",
    "description": "Ride 100 km in Milford Road",
    "icon": "distance",
    "criteria": {
@@ -151,7 +151,7 @@
   },
   {
    "id": "milford-total-500",
-   "name": "Regular",
+   "name": "Milford Road regular",
    "description": "Ride 500 km in Milford Road",
    "icon": "distance",
    "criteria": {

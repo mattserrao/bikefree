@@ -76,7 +76,7 @@
   },
   {
    "id": "chicamocha-stage",
-   "name": "¡Meta!",
+   "name": "Clásica del Cañón finisher",
    "description": "Ride the Clásica del Cañón to the line in Aratoca",
    "icon": "distance",
    "criteria": {
@@ -88,7 +88,7 @@
   },
   {
    "id": "chicamocha-first-kom",
-   "name": "First climber’s prize",
+   "name": "First climber’s prize in Chicamocha",
    "description": "Complete any timed climb in Chicamocha",
    "icon": "kom",
    "criteria": {
@@ -110,7 +110,7 @@
   },
   {
    "id": "chicamocha-ride-27",
-   "name": "Big day out",
+   "name": "Big day out in Chicamocha",
    "description": "Ride 27 km in Chicamocha in one ride",
    "icon": "distance",
    "criteria": {
@@ -121,7 +121,7 @@
   },
   {
    "id": "chicamocha-total-100",
-   "name": "100 km",
+   "name": "100 km in Chicamocha",
    "description": "Ride 100 km in Chicamocha",
    "icon": "distance",
    "criteria": {
@@ -132,7 +132,7 @@
   },
   {
    "id": "chicamocha-total-500",
-   "name": "Regular",
+   "name": "Chicamocha regular",
    "description": "Ride 500 km in Chicamocha",
    "icon": "distance",
    "criteria": {

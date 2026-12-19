@@ -35,14 +35,14 @@ export const XP = {
 };
 
 /** [1.2.1] A map achievement's XP from its criteria (100 a sight or a first segment, 250 a named climb, a ride's or a
- *  total's distance, 500 all of a map's segments or sights; `xp` on the achievement wins). */
+ *  total's distance, 500 all of a map's segments or sights, or 500 km — 300 mi — in all; `xp` on the achievement wins). */
 export function achievementXp(a = {}) {
   if (Number.isFinite(a.xp)) return a.xp;
   const c = a.criteria || {};
   switch (c.type) {
     case 'visit': return (c.sets?.length || 1) >= 3 ? 500 : 100;
     case 'segments': return c.all ? 500 : (c.ids?.length || 0) >= 1 || (c.count || 1) >= 3 ? 250 : 100;
-    case 'distance': return c.scope === 'total' && c.km >= 500 ? 500 : 250;
+    case 'distance': return c.scope === 'total' && c.km >= 480 ? 500 : 250;
     default: return XP.achievement;
   }
 }

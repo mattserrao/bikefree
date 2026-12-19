@@ -490,7 +490,7 @@
   },
   {
    "id": "osnabrueck-all-sprints",
-   "name": "Sprinter",
+   "name": "Osnabrück sprinter",
    "description": "Complete every sprint in Osnabrück (3)",
    "icon": "sprint",
    "criteria": {
@@ -501,7 +501,7 @@
   },
   {
    "id": "osnabrueck-ride-28",
-   "name": "Big day out",
+   "name": "Big day out in Osnabrück",
    "description": "Ride 28 km in Osnabrück in one ride",
    "icon": "distance",
    "criteria": {
@@ -512,7 +512,7 @@
   },
   {
    "id": "osnabrueck-total-100",
-   "name": "100 km",
+   "name": "100 km in Osnabrück",
    "description": "Ride 100 km in Osnabrück",
    "icon": "distance",
    "criteria": {
@@ -523,7 +523,7 @@
   },
   {
    "id": "osnabrueck-total-300",
-   "name": "300 km",
+   "name": "300 km in Osnabrück",
    "description": "Ride 300 km in Osnabrück",
    "icon": "distance",
    "criteria": {

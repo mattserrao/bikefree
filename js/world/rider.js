@@ -392,10 +392,11 @@ function riderMaterial(map, kit = null, share = null) {
           if (wS > 0.) lin = mix(lin, bfTo(lin, bfToLin(vec3(.84, .627, .486)), uSk.rgb), wS);
           vec3 O = bfToLin(vec3(.98, .47, .11)), N = bfToLin(vec3(.12, .16, .27)), D = bfToLin(vec3(.07, .075, .08));
           vec3 o = lin;
-          // ([home, 14 Dec] the glasses: the aero visor's lens (the glossiest texels on the helmet), tinted, with a mirror's sheen)
+          // ([home, 14 Dec] the glasses: the visor's lens (the glossiest texels on the helmet), tinted, with a mirror's sheen)
           float lens = (p == 5. || p == 6.) ? step(.97, vShade.y) : 0.;   // (the visor: on the helmet or the head, by its gloss)
           if (lens > .5 && uGl.w > .5) {
             o = uGl.rgb * (1.15 + .5 * clamp(bfLum(lin) / max(bfLum(bfToLin(vec3(.106, .133, .188))), 1e-4), 0., 1.));   // (bright: a mirror lens)
+            o *= mix(1.08, .7, smoothstep(1.425, 1.466, vRest.y));   // ([1.26.1] a graduated tint: darker under the helmet's rim; the lens runs from 1.39 to 1.47 m)
           } else if (p == 6. && uHm.w > .5 && lens < .5) {   // ([home, 14 Dec] a helmet colour of its own: the white shell, its orange
             // stripes a shade darker, its navy trim darker still
             float wW = smoothstep(.72, .82, mx) * (1. - smoothstep(.06, .12, ch));
@@ -461,7 +462,7 @@ function riderMaterial(map, kit = null, share = null) {
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.6, .28, smoothstep(.1, .6, vShade.y));')   // ([vivid] the fabric satin, not matte: Zwift kit catches the light)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= smoothstep(.55, .8, vShade.y);\n#endif');
   };
-  m.customProgramCacheKey = () => 'bf-rider-10';
+  m.customProgramCacheKey = () => 'bf-rider-11';
   return m;
 }
 

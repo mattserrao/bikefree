@@ -83,7 +83,7 @@
   },
   {
    "id": "falls-stage",
-   "name": "Finish!",
+   "name": "High Country Classic finisher",
    "description": "Ride the High Country Classic to the line at Falls Creek",
    "icon": "distance",
    "criteria": {
@@ -95,7 +95,7 @@
   },
   {
    "id": "falls-first-kom",
-   "name": "First summit prize",
+   "name": "First summit prize at Falls Creek",
    "description": "Complete any timed climb in Falls Creek",
    "icon": "kom",
    "criteria": {
@@ -117,7 +117,7 @@
   },
   {
    "id": "falls-sprint",
-   "name": "Sprinter",
+   "name": "Falls Creek sprinter",
    "description": "Complete the Clover Flat sprint",
    "icon": "sprint",
    "criteria": {
@@ -129,7 +129,7 @@
   },
   {
    "id": "falls-ride-29",
-   "name": "Big day out",
+   "name": "Big day out at Falls Creek",
    "description": "Ride 29 km in Falls Creek in one ride",
    "icon": "distance",
    "criteria": {
@@ -140,7 +140,7 @@
   },
   {
    "id": "falls-total-100",
-   "name": "100 km",
+   "name": "100 km at Falls Creek",
    "description": "Ride 100 km in Falls Creek",
    "icon": "distance",
    "criteria": {
@@ -151,7 +151,7 @@
   },
   {
    "id": "falls-total-500",
-   "name": "Regular",
+   "name": "Falls Creek regular",
    "description": "Ride 500 km in Falls Creek",
    "icon": "distance",
    "criteria": {

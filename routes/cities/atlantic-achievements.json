@@ -77,7 +77,7 @@
   },
   {
    "id": "atlantic-stage",
-   "name": "Finish!",
+   "name": "Havrittet finisher",
    "description": "Ride Havrittet to the line on Averøy",
    "icon": "distance",
    "criteria": {
@@ -89,7 +89,7 @@
   },
   {
    "id": "atlantic-first-kom",
-   "name": "First summit prize",
+   "name": "First summit prize on the Atlantic Road",
    "description": "Complete any timed climb in The Atlantic Road",
    "icon": "kom",
    "criteria": {
@@ -111,7 +111,7 @@
   },
   {
    "id": "atlantic-ride-23",
-   "name": "Big day out",
+   "name": "Big day out on the Atlantic Road",
    "description": "Ride 23 km in The Atlantic Road in one ride",
    "icon": "distance",
    "criteria": {
@@ -122,7 +122,7 @@
   },
   {
    "id": "atlantic-total-100",
-   "name": "100 km",
+   "name": "100 km on the Atlantic Road",
    "description": "Ride 100 km in The Atlantic Road",
    "icon": "distance",
    "criteria": {
@@ -133,7 +133,7 @@
   },
   {
    "id": "atlantic-total-500",
-   "name": "Regular",
+   "name": "Atlantic Road regular",
    "description": "Ride 500 km in The Atlantic Road",
    "icon": "distance",
    "criteria": {

@@ -97,7 +97,7 @@
   },
   {
    "id": "athens-stage",
-   "name": "Finish!",
+   "name": "Messenger’s Road finisher",
    "description": "Ride the Messenger’s Road to the line in the Panathenaic Stadium",
    "icon": "distance",
    "criteria": {
@@ -109,7 +109,7 @@
   },
   {
    "id": "athens-first-kom",
-   "name": "First summit prize",
+   "name": "First summit prize in Athens",
    "description": "Complete any timed climb in Athens",
    "icon": "kom",
    "criteria": {
@@ -142,18 +142,18 @@
   },
   {
    "id": "athens-ride-84",
-   "name": "Big day out",
-   "description": "Ride 84 km in Athens in one ride",
+   "name": "Big day out in Athens",
+   "description": "Ride 42 km in Athens in one ride",
    "icon": "distance",
    "criteria": {
     "type": "distance",
-    "km": 84,
+    "km": 42,
     "scope": "ride"
    }
   },
   {
    "id": "athens-total-200",
-   "name": "200 km",
+   "name": "200 km in Athens",
    "description": "Ride 200 km in Athens",
    "icon": "distance",
    "criteria": {
@@ -164,7 +164,7 @@
   },
   {
    "id": "athens-total-1000",
-   "name": "Regular",
+   "name": "Athens regular",
    "description": "Ride 1000 km in Athens",
    "icon": "distance",
    "criteria": {

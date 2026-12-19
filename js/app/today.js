@@ -154,11 +154,11 @@ box.addEventListener('click', (e) => {
   if (b.dataset.td) go(at + Number(b.dataset.td));
   else if (b.dataset.tdTo) go(Number(b.dataset.tdTo));
   else if (b.dataset.todaySee) openRoute(picks[b.dataset.todaySee].f.item);
-  else if (b.dataset.todayTour) startTour(b.dataset.todayTour);
+  else if (b.dataset.todayTour) openTour(b.dataset.todayTour);
   else if (b.dataset.today) rideNow(picks[b.dataset.today]);
 });
-/** The tour's own card, opened: its stages, the field, Start. */
-function startTour(id) {
+/** The tour's own card, opened: its stages, the field, Start ([1.28.0] a tour's goal too). */
+export function openTour(id) {
   setView('races'); showTab('tours');
   requestAnimationFrame(() => { const c = [...document.querySelectorAll('#rvTours .tc-card')].find((x) => x.dataset.tour === id); c?.scrollIntoView?.({ block: 'center' }); c?.click(); });
 }

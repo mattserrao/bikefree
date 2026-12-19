@@ -81,7 +81,7 @@
   },
   {
    "id": "trecime-stage",
-   "name": "Arrivo!",
+   "name": "Arrivo in quota finisher",
    "description": "Ride the Arrivo in quota to the line at the refuge",
    "icon": "distance",
    "criteria": {
@@ -93,7 +93,7 @@
   },
   {
    "id": "trecime-first-kom",
-   "name": "Primo gran premio della montagna",
+   "name": "Primo gran premio della montagna: Tre Cime",
    "description": "Complete any timed climb in Tre Cime",
    "icon": "kom",
    "criteria": {
@@ -115,7 +115,7 @@
   },
   {
    "id": "trecime-ride-7",
-   "name": "Big day out",
+   "name": "Big day out at Tre Cime",
    "description": "Ride 7 km in Tre Cime in one ride",
    "icon": "distance",
    "criteria": {
@@ -126,7 +126,7 @@
   },
   {
    "id": "trecime-total-50",
-   "name": "50 km",
+   "name": "50 km at Tre Cime",
    "description": "Ride 50 km in Tre Cime",
    "icon": "distance",
    "criteria": {
@@ -137,7 +137,7 @@
   },
   {
    "id": "trecime-total-250",
-   "name": "250 km",
+   "name": "250 km at Tre Cime",
    "description": "Ride 250 km in Tre Cime",
    "icon": "distance",
    "criteria": {

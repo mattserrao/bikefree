@@ -150,7 +150,7 @@
   },
   {
    "id": "outwest-first-kom",
-   "name": "First climb",
+   "name": "First climb in Kanab",
    "description": "Complete any timed climb in Kanab",
    "icon": "kom",
    "criteria": {
@@ -172,7 +172,7 @@
   },
   {
    "id": "outwest-all-sprints",
-   "name": "Sprinter",
+   "name": "Kanab sprinter",
    "description": "Complete every sprint in Kanab (2)",
    "icon": "sprint",
    "criteria": {
@@ -183,18 +183,18 @@
   },
   {
    "id": "outwest-ride-50",
-   "name": "Big day out",
-   "description": "Ride 50 km in Kanab in one ride",
+   "name": "Big day out in Kanab",
+   "description": "Ride 42 km in Kanab in one ride",
    "icon": "distance",
    "criteria": {
     "type": "distance",
-    "km": 50,
+    "km": 42,
     "scope": "ride"
    }
   },
   {
    "id": "outwest-total-100",
-   "name": "100 km",
+   "name": "100 km in Kanab",
    "description": "Ride 100 km in Kanab",
    "icon": "distance",
    "criteria": {
@@ -205,7 +205,7 @@
   },
   {
    "id": "outwest-total-500",
-   "name": "Regular",
+   "name": "Kanab regular",
    "description": "Ride 500 km in Kanab",
    "icon": "distance",
    "criteria": {

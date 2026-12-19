@@ -58,7 +58,7 @@ test('achievements: one dropdown; the milestones in your units; the flags labell
   assert.equal($('achJump'), null, 'no "Go to…"');
   assert.ok($('achCat').querySelector('option[value^="place:"]'), 'places in the one dropdown');
   const text = $('achList').textContent;
-  assert.match(text, /\b62 mi\b/, '100 km in miles');
+  assert.match(text, /\b60 mi\b/, '100 km as a round figure in miles');
   assert.match(text, /ft in all/, 'the climbs in feet');
   assert.doesNotMatch(text, /\d km\b/);
   $('achievements').close();

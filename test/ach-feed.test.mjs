@@ -32,3 +32,11 @@ test('the feed: achievements, levels and kit unlocks, newest first; unknown time
   assert.equal(f[1].place, 'Côte des Brumes'); assert.equal(f[1].cat, 'climb');
   assert.equal(f[0].cat, 'kit'); assert.equal(f[2].cat, 'level');
 });
+
+test('[1.28.0] every achievement has a name of its own, across the maps and the General list', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const dir = new URL('../routes/cities/', import.meta.url), by = new Map();
+  const docs = [...readdirSync(dir).filter((f) => f.endsWith('-achievements.json')).map((f) => new URL(f, dir)), new URL('../routes/general-achievements.json', import.meta.url)];
+  for (const f of docs) for (const a of JSON.parse(readFileSync(f, 'utf8')).achievements) by.set(a.name, [...(by.get(a.name) || []), a.id]);
+  assert.deepEqual([...by].filter(([, ids]) => ids.length > 1), []);
+});

@@ -3576,6 +3576,34 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.28.1 — Achievement targets and icons (branch `achievement-targets-test`, 18 Dec)
+Owner: "Yes" (fix all three left from the achievements review).
+- [x] Round milestones in miles, the words and the target together (`js/ach-units.js`): "100 km" is 60 mi, 500 is 300, 1,000 is 600; 25,000 m climbed is 80,000 ft. A little under the metric figure, so what was done stays done. Metric is unchanged.
+- [x] General achievements have icons of their own: rides, places, races, wins, jerseys, team, streaks, workouts, FTP test, kit.
+- [x] "Big day out" is no longer than the map's longest route: PGH 13 km, NYC 14, Out West 42, Uyuni 23, Madrid 24, Tokyo 29, Meteora 26, Athens 42 (ids kept).
+- [x] Pop-ups and the kit's "how to earn" use your units too.
+
+## v1.28.0 — Achievements you can swipe (branch `home-achievements-test`, 18 Dec)
+Owner: "Remove it for now" (the home's Next unlock card); "Review achievements; user should be able to swipe through the list".
+- [x] The Next unlock card is gone from the home screen. Ideas to bring it back as "Ride to earn" (name the ride, its own button, three goals to swipe) are kept for later.
+- [x] The home's Achievements: one row to swipe, full width: the latest five earned, then the five goals nearest done (a map's you've started too). It no longer turns by itself. Arrows with a mouse.
+- [x] The Achievements screen on a phone: each place is a row to swipe. The segment tables are folded.
+- [x] Owner: "Yes" (to goals that open what earns them, and names of their own). A goal card opens its route, race, tour, workout, FTP test, velodrome or kit (`js/app/ach-go.js`); so do the achievements still to do in the Achievements screen.
+- [x] Every one of the 760 achievements has its own name ("Big day out" was on 71 maps, "Regular" and "100 km" on 64 each): `ownNames` in `tools/segments/maps.mjs`. The ids are unchanged, so what's earned stays earned.
+
+## v1.27.1 — The helmet's visor and the jersey's seams (branch `visor-fix-test`, 18 Dec)
+
+Owner: the visor "extends way higher than intended and covers the helmet instead of ending at the start of helmet shell".
+
+- [x] `tools/build_rider.py`: the visor begins at the shell's front rim, flush with it, and hangs to just above the nose; its ends sit under the hinges at the temples; a thin dark frame; rounded lower corners. The old one stood 9–18 mm off the shell (it allowed for a wall on the shell's outside; solidify adds it inwards).
+- [x] Lens colours darken towards the top (`rider.js`). In `models/rider.json` the helmet, the trunk, the legs and the feet changed: 67,668 triangles in all (was 65,760).
+- [x] The jersey's collar and armholes are cut lines, not the triangles' zigzag (`cut_along`); the sleeve no longer spills onto the ribs, and the crease behind the armpit is smooth.
+- [x] Action item (owner, 18 Dec): the shoulder blade bumps on the back. The lats are a long low muscle into the shoulder, not a ball each side, and the back is eased into one surface (`smooth_back`).
+- [x] Action item (owner, 18 Dec): bigger quads. 46 cm round the thigh (was 40), deepest at the front and outside, easing into the same knee.
+- [x] Action item (owner, 18 Dec: "do 1-5"): new shoes. One lofted upper with a low toe and a fitted heel; a sole cut to its outline and turned up at the toe; an open padded collar and a tongue; a flat dial with three cables, and a forefoot strap; a slimmer ankle. Both shoes are now the same shape (`CLEAT`: the ankle stood at one place over the pedal whatever the foot's tilt, so one was 33 mm deep and the other 70).
+- [ ] Next: shoe colours as a kit slot.
+- [ ] Known, not done: white jerseys show a faint outline of the BIKEFREE print; on the two logo jerseys the plain box round the back logo cuts a step into the side panel.
+
 ## v1.26.0 — Every route in one sortable list (branch `route-list-test`, 18 Dec)
 
 Owner: "add a list-style navigation for all the routes". Answers: a Globe / List switch, all 126 routes with a map filter, times fixed at 75 % of FTP, difficulty that counts steepness and is the same for everyone.
@@ -3880,3 +3908,6 @@ crowds in the towns only, the Death Road and Uyuni nearly empty with small finis
       shorts, two frames, helmet, glasses, socks, tyres, tape, gloves, the Inti emote (the tenth: key 0); segments and
       achievements for each route; "Altiplano" for all four; Peru's and Bolivia's flags; a region row on Routes and Tours.
 - [ ] Ride it on the owner's devices; then merge.
+
+## v1.28.2 — One light for the crowd (branch `crowd-light`, 18 Dec)
+Owner: riding up to a crowd, people "very jarringly light up"; a universal fix. A spectator now has one light whether drawn as a card or a 3D figure (`life/figures/person-light.js`): same normal, painted shade, shadow and plain shirt at the hand-off, a 2 m dissolve, then the full 3D light and the stripes ease in. Tokyo: from up to twice as bright at the switch to within 4 %. Check for new regions: `tools/polish/people_light.mjs`.
