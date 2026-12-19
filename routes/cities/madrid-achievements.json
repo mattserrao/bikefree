@@ -98,11 +98,11 @@
   {
    "id": "madrid-ride-36",
    "name": "Big day out in Madrid",
-   "description": "Ride 36 km in Madrid in one ride",
+   "description": "Ride 24 km in Madrid in one ride",
    "icon": "distance",
    "criteria": {
     "type": "distance",
-    "km": 36,
+    "km": 24,
     "scope": "ride"
    }
   },

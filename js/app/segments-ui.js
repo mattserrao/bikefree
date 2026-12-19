@@ -17,6 +17,7 @@ import { swatchCss, kitSeen } from './kit-ui.js';
 import { routeAt } from '../gpx.js';
 import { SegmentTracker, segmentLabel, liveGap, fmtSegTime, fmtGap, segmentMapOf, segmentsOnLine, segmentOnTraversal, timeAt } from '../segments.js';
 import { AchievementTracker } from '../achievements.js';
+import { targetsIn } from '../ach-units.js';
 import { dataStore, createRideJournal } from '../data/index.js';
 import { collectClimbMarkers, MarkerTracker, markerMessage } from '../markers.js';
 import { $, toast, log, profiles, session, settings, imperial, fmtDist, distUnit, escapeHtml, inUnits } from './core.js';
@@ -56,7 +57,7 @@ function loadAchievementsDoc(map) {
   if (!achDocs.has(map)) {
     achDocs.set(map, fetch(`routes/cities/${map}-achievements.json`).then((r) => (r.ok ? r.json() : null)).catch(() => { achDocs.delete(map); return null; }));
   }
-  return achDocs.get(map);
+  return achDocs.get(map).then((d) => targetsIn(d, imperial()));   // ([1.28.1] its distances in your units)
 }
 
 /** The map a route rides on (js/segments.js segmentMapOf: a graph map's id, else its scene's), or null. */
@@ -267,7 +268,7 @@ function unlocked(list) {
   for (const a of list || []) {
     achievementToast(a);   // ([1.4.0] a card with its icon, twice as long)
     log('app', `Achievement unlocked: ${a.name}`, 'ok');
-    if (rideIdNow() != null) { rideJournal.unlock(rideIdNow(), S.achUser || userId(), a.id); noteAchievement(a); }   // (saved with the ride; [features] its XP too)
+    if (rideIdNow() != null) { rideJournal.unlock(rideIdNow(), S.achUser || userId(), a.id); noteAchievement({ ...a, name: inUnits(a.name) }); }   // (saved with the ride; [features] its XP too)
   }
   if (list?.length) saveProgress(true);
 }

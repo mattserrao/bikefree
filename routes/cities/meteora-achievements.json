@@ -96,11 +96,11 @@
   {
    "id": "meteora-ride-40",
    "name": "Big day out at Meteora",
-   "description": "Ride 40 km in Meteora in one ride",
+   "description": "Ride 26 km in Meteora in one ride",
    "icon": "distance",
    "criteria": {
     "type": "distance",
-    "km": 40,
+    "km": 26,
     "scope": "ride"
    }
   },

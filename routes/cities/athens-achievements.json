@@ -143,11 +143,11 @@
   {
    "id": "athens-ride-84",
    "name": "Big day out in Athens",
-   "description": "Ride 84 km in Athens in one ride",
+   "description": "Ride 42 km in Athens in one ride",
    "icon": "distance",
    "criteria": {
     "type": "distance",
-    "km": 84,
+    "km": 42,
     "scope": "ride"
    }
   },

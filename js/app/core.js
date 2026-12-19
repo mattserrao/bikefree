@@ -7,6 +7,7 @@ import { Session } from '../session.js';
 import { loadSettings } from '../settings.js';
 import { Profiles } from '../profiles.js';
 import { VERSION } from '../version.js';
+import { ROUND_MI, ROUND_FT } from '../ach-units.js';   // [1.28.1]
 import { worldSound } from '../world/toolbox/core/sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -66,13 +67,13 @@ const distUnit = () => (imperial() ? 'mi' : 'km');
 const fmtElev = (m) => Math.round(imperial() ? m * 3.28084 : m);
 const elevUnit = () => (imperial() ? 'ft' : 'm');
 /** [1.6.2] (owner: "the app's units everywhere") the distances and climbs written in an achievement's words, in your units:
- *  "Ride 100 km in all" → "Ride 62 mi in all", "Climb 8,848 m" → "Climb 29,029 ft" (metric settings: unchanged). */
+ *  a round milestone's a round one ("Ride 100 km in all" → "Ride 60 mi in all": js/ach-units.js), "Climb 8,848 m" → "Climb 29,029 ft" (metric settings: unchanged). */
 function inUnits(text) {
   const t = String(text ?? '');
   if (!imperial()) return t;
   const num = (n) => Number(String(n).replace(/,/g, ''));
-  return t.replace(/(\d[\d,]*(?:\.\d+)?)\s?km\b/g, (_, n) => `${Math.round(num(n) / 1.609344).toLocaleString()} mi`)
-    .replace(/(\d[\d,]*)\s?m\b/g, (_, n) => `${Math.round(num(n) * 3.28084).toLocaleString()} ft`);
+  return t.replace(/(\d[\d,]*(?:\.\d+)?)\s?km\b/g, (_, n) => `${(ROUND_MI[num(n)] || Math.round(num(n) / 1.609344)).toLocaleString()} mi`)
+    .replace(/(\d[\d,]*)\s?m\b/g, (_, n) => `${(ROUND_FT[num(n)] || Math.round(num(n) * 3.28084)).toLocaleString()} ft`);
 }
 
 function fmtTime(s) {

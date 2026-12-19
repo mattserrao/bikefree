@@ -197,7 +197,8 @@
     "type": "lifetime",
     "metric": "km",
     "value": 100
-   }
+   },
+   "icon": "distance"
   },
   {
    "id": "general-km-500",
@@ -209,7 +210,8 @@
     "type": "lifetime",
     "metric": "km",
     "value": 500
-   }
+   },
+   "icon": "distance"
   },
   {
    "id": "general-km-1000",
@@ -221,7 +223,8 @@
     "type": "lifetime",
     "metric": "km",
     "value": 1000
-   }
+   },
+   "icon": "distance"
   },
   {
    "id": "general-km-5000",
@@ -233,7 +236,8 @@
     "type": "lifetime",
     "metric": "km",
     "value": 5000
-   }
+   },
+   "icon": "distance"
   },
   {
    "id": "general-km-10000",
@@ -245,7 +249,8 @@
     "type": "lifetime",
     "metric": "km",
     "value": 10000
-   }
+   },
+   "icon": "distance"
   },
   {
    "id": "general-everesting",
@@ -257,7 +262,8 @@
     "type": "lifetime",
     "metric": "climbM",
     "value": 8848
-   }
+   },
+   "icon": "kom"
   },
   {
    "id": "general-climb-25k",
@@ -269,7 +275,8 @@
     "type": "lifetime",
     "metric": "climbM",
     "value": 25000
-   }
+   },
+   "icon": "kom"
   },
   {
    "id": "general-climb-100k",
@@ -281,7 +288,8 @@
     "type": "lifetime",
     "metric": "climbM",
     "value": 100000
-   }
+   },
+   "icon": "kom"
   },
   {
    "id": "general-rides-10",
@@ -293,7 +301,8 @@
     "type": "lifetime",
     "metric": "rides",
     "value": 10
-   }
+   },
+   "icon": "wheel"
   },
   {
    "id": "general-rides-50",
@@ -305,7 +314,8 @@
     "type": "lifetime",
     "metric": "rides",
     "value": 50
-   }
+   },
+   "icon": "wheel"
   },
   {
    "id": "general-rides-100",
@@ -317,7 +327,8 @@
     "type": "lifetime",
     "metric": "rides",
     "value": 100
-   }
+   },
+   "icon": "wheel"
   },
   {
    "id": "general-rides-250",
@@ -329,7 +340,8 @@
     "type": "lifetime",
     "metric": "rides",
     "value": 250
-   }
+   },
+   "icon": "wheel"
   },
   {
    "id": "general-countries-2",
@@ -340,7 +352,8 @@
    "criteria": {
     "type": "countries",
     "count": 2
-   }
+   },
+   "icon": "globe"
   },
   {
    "id": "general-countries-4",
@@ -351,7 +364,8 @@
    "criteria": {
     "type": "countries",
     "count": 4
-   }
+   },
+   "icon": "globe"
   },
   {
    "id": "general-region-us",
@@ -362,7 +376,8 @@
    "criteria": {
     "type": "region",
     "region": "US"
-   }
+   },
+   "icon": "globe"
   },
   {
    "id": "general-region-eu",
@@ -373,7 +388,8 @@
    "criteria": {
     "type": "region",
     "region": "EU"
-   }
+   },
+   "icon": "globe"
   },
   {
    "id": "general-region-fr",
@@ -384,7 +400,8 @@
    "criteria": {
     "type": "region",
     "region": "FR"
-   }
+   },
+   "icon": "globe"
   },
   {
    "id": "general-region-it",
@@ -395,7 +412,8 @@
    "criteria": {
     "type": "region",
     "region": "IT"
-   }
+   },
+   "icon": "globe"
   },
   {
    "id": "general-region-co",
@@ -406,7 +424,8 @@
    "criteria": {
     "type": "region",
     "region": "CO"
-   }
+   },
+   "icon": "globe"
   },
   {
    "id": "general-region-condores",
@@ -417,7 +436,8 @@
    "criteria": {
     "type": "region",
     "region": "condores"
-   }
+   },
+   "icon": "globe"
   },
   {
    "id": "general-region-an",
@@ -428,7 +448,8 @@
    "criteria": {
     "type": "region",
     "region": "AN"
-   }
+   },
+   "icon": "globe"
   },
   {
    "id": "general-region-es",
@@ -439,7 +460,8 @@
    "criteria": {
     "type": "region",
     "region": "ES"
-   }
+   },
+   "icon": "globe"
   },
   {
    "id": "general-region-jp",
@@ -450,7 +472,8 @@
    "criteria": {
     "type": "region",
     "region": "JP"
-   }
+   },
+   "icon": "globe"
   },
   {
    "id": "general-region-gr",
@@ -461,7 +484,8 @@
    "criteria": {
     "type": "region",
     "region": "GR"
-   }
+   },
+   "icon": "globe"
   },
   {
    "id": "general-region-nz",
@@ -472,7 +496,8 @@
    "criteria": {
     "type": "region",
     "region": "NZ"
-   }
+   },
+   "icon": "globe"
   },
   {
    "id": "general-region-no",
@@ -483,7 +508,8 @@
    "criteria": {
     "type": "region",
     "region": "NO"
-   }
+   },
+   "icon": "globe"
   },
   {
    "id": "general-region-al",
@@ -494,7 +520,8 @@
    "criteria": {
     "type": "region",
     "region": "AL"
-   }
+   },
+   "icon": "globe"
   },
   {
    "id": "general-region-za",
@@ -505,7 +532,8 @@
    "criteria": {
     "type": "region",
     "region": "ZA"
-   }
+   },
+   "icon": "globe"
   },
   {
    "id": "general-region-au",
@@ -516,7 +544,8 @@
    "criteria": {
     "type": "region",
     "region": "AU"
-   }
+   },
+   "icon": "globe"
   },
   {
    "id": "general-region-ma",
@@ -527,7 +556,8 @@
    "criteria": {
     "type": "region",
     "region": "MA"
-   }
+   },
+   "icon": "globe"
   },
   {
    "id": "general-region-pt",
@@ -538,7 +568,8 @@
    "criteria": {
     "type": "region",
     "region": "PT"
-   }
+   },
+   "icon": "globe"
   },
   {
    "id": "general-region-wc",
@@ -549,7 +580,8 @@
    "criteria": {
     "type": "region",
     "region": "WC"
-   }
+   },
+   "icon": "globe"
   },
   {
    "id": "general-region-all",
@@ -560,7 +592,8 @@
    "criteria": {
     "type": "region",
     "region": "all"
-   }
+   },
+   "icon": "globe"
   },
   {
    "id": "general-race-finish",
@@ -571,7 +604,8 @@
    "criteria": {
     "type": "race",
     "kind": "finish"
-   }
+   },
+   "icon": "flag"
   },
   {
    "id": "general-race-podium",
@@ -582,7 +616,8 @@
    "criteria": {
     "type": "race",
     "kind": "podium"
-   }
+   },
+   "icon": "trophy"
   },
   {
    "id": "general-race-win",
@@ -593,7 +628,8 @@
    "criteria": {
     "type": "race",
     "kind": "win"
-   }
+   },
+   "icon": "trophy"
   },
   {
    "id": "general-race-wins-10",
@@ -605,7 +641,8 @@
     "type": "race",
     "kind": "win",
     "count": 10
-   }
+   },
+   "icon": "trophy"
   },
   {
    "id": "general-race-win-40",
@@ -617,7 +654,8 @@
     "type": "race",
     "kind": "win",
     "minField": 40
-   }
+   },
+   "icon": "trophy"
   },
   {
    "id": "general-race-win-hard",
@@ -629,7 +667,8 @@
     "type": "race",
     "kind": "win",
     "difficulty": "hard"
-   }
+   },
+   "icon": "trophy"
   },
   {
    "id": "general-tour-stage",
@@ -640,7 +679,8 @@
    "criteria": {
     "type": "tour",
     "kind": "stage"
-   }
+   },
+   "icon": "trophy"
   },
   {
    "id": "general-tour-finish",
@@ -651,7 +691,8 @@
    "criteria": {
     "type": "tour",
     "kind": "finish"
-   }
+   },
+   "icon": "flag"
   },
   {
    "id": "general-tour-win",
@@ -662,7 +703,8 @@
    "criteria": {
     "type": "tour",
     "kind": "win"
-   }
+   },
+   "icon": "trophy"
   },
   {
    "id": "general-jersey-lider",
@@ -674,7 +716,8 @@
     "type": "tour",
     "kind": "jersey",
     "jersey": "lider"
-   }
+   },
+   "icon": "jersey"
   },
   {
    "id": "general-jersey-puntos",
@@ -686,7 +729,8 @@
     "type": "tour",
     "kind": "jersey",
     "jersey": "puntos"
-   }
+   },
+   "icon": "jersey"
   },
   {
    "id": "general-jersey-montana",
@@ -698,7 +742,8 @@
     "type": "tour",
     "kind": "jersey",
     "jersey": "montana"
-   }
+   },
+   "icon": "jersey"
   },
   {
    "id": "general-jersey-equipo",
@@ -710,7 +755,8 @@
     "type": "tour",
     "kind": "jersey",
     "jersey": "equipo"
-   }
+   },
+   "icon": "jersey"
   },
   {
    "id": "general-tour-kerbrume-finish",
@@ -722,7 +768,8 @@
     "type": "tour",
     "kind": "finish",
     "tour": "tour-kerbrume"
-   }
+   },
+   "icon": "flag"
   },
   {
    "id": "general-tour-kerbrume-win",
@@ -734,7 +781,8 @@
     "type": "tour",
     "kind": "win",
     "tour": "tour-kerbrume"
-   }
+   },
+   "icon": "trophy"
   },
   {
    "id": "general-tour-pic-finish",
@@ -746,7 +794,8 @@
     "type": "tour",
     "kind": "finish",
     "tour": "tour-pic"
-   }
+   },
+   "icon": "flag"
   },
   {
    "id": "general-tour-pic-win",
@@ -758,7 +807,8 @@
     "type": "tour",
     "kind": "win",
     "tour": "tour-pic"
-   }
+   },
+   "icon": "trophy"
   },
   {
    "id": "general-tour-braise-finish",
@@ -770,7 +820,8 @@
     "type": "tour",
     "kind": "finish",
     "tour": "tour-braise"
-   }
+   },
+   "icon": "flag"
   },
   {
    "id": "general-tour-braise-win",
@@ -782,7 +833,8 @@
     "type": "tour",
     "kind": "win",
     "tour": "tour-braise"
-   }
+   },
+   "icon": "trophy"
   },
   {
    "id": "general-tour-dunes-finish",
@@ -794,7 +846,8 @@
     "type": "tour",
     "kind": "finish",
     "tour": "tour-dunes"
-   }
+   },
+   "icon": "flag"
   },
   {
    "id": "general-tour-dunes-win",
@@ -806,7 +859,8 @@
     "type": "tour",
     "kind": "win",
     "tour": "tour-dunes"
-   }
+   },
+   "icon": "trophy"
   },
   {
    "id": "general-grand-tour-brumes-finish",
@@ -818,7 +872,8 @@
     "type": "tour",
     "kind": "finish",
     "tour": "grand-tour-brumes"
-   }
+   },
+   "icon": "flag"
   },
   {
    "id": "general-grand-tour-brumes-win",
@@ -830,7 +885,8 @@
     "type": "tour",
     "kind": "win",
     "tour": "grand-tour-brumes"
-   }
+   },
+   "icon": "trophy"
   },
   {
    "id": "general-brumes-all",
@@ -848,7 +904,8 @@
      "tour-dunes",
      "grand-tour-brumes"
     ]
-   }
+   },
+   "icon": "trophy"
   },
   {
    "id": "general-grand-jersey",
@@ -860,7 +917,8 @@
     "type": "tour",
     "kind": "anyJersey",
     "tour": "grand-tour-brumes"
-   }
+   },
+   "icon": "jersey"
   },
   {
    "id": "general-domestique",
@@ -871,7 +929,8 @@
    "criteria": {
     "type": "race",
     "kind": "domestique"
-   }
+   },
+   "icon": "team"
   },
   {
    "id": "general-streak-3",
@@ -883,7 +942,8 @@
     "type": "streak",
     "unit": "day",
     "count": 3
-   }
+   },
+   "icon": "streak"
   },
   {
    "id": "general-streak-7",
@@ -895,7 +955,8 @@
     "type": "streak",
     "unit": "day",
     "count": 7
-   }
+   },
+   "icon": "streak"
   },
   {
    "id": "general-streak-4w",
@@ -907,7 +968,8 @@
     "type": "streak",
     "unit": "week",
     "count": 4
-   }
+   },
+   "icon": "streak"
   },
   {
    "id": "general-workout-1",
@@ -918,7 +980,8 @@
    "criteria": {
     "type": "workouts",
     "count": 1
-   }
+   },
+   "icon": "workout"
   },
   {
    "id": "general-workout-10",
@@ -929,7 +992,8 @@
    "criteria": {
     "type": "workouts",
     "count": 10
-   }
+   },
+   "icon": "workout"
   },
   {
    "id": "general-ftp-test",
@@ -939,7 +1003,8 @@
    "group": "Habits & training",
    "criteria": {
     "type": "ftpTest"
-   }
+   },
+   "icon": "gauge"
   },
   {
    "id": "general-kit-10",
@@ -950,7 +1015,8 @@
    "criteria": {
     "type": "kit",
     "count": 10
-   }
+   },
+   "icon": "kit"
   },
   {
    "id": "general-kit-25",
@@ -961,7 +1027,8 @@
    "criteria": {
     "type": "kit",
     "count": 25
-   }
+   },
+   "icon": "kit"
   },
   {
    "id": "general-velo-boards",

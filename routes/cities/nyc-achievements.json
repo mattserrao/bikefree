@@ -357,11 +357,11 @@
   {
    "id": "nyc-ride-30",
    "name": "Big day out in Central Park",
-   "description": "Ride 30 km in Central Park in one ride",
+   "description": "Ride 14 km in Central Park in one ride",
    "icon": "distance",
    "criteria": {
     "type": "distance",
-    "km": 30,
+    "km": 14,
     "scope": "ride"
    }
   },
