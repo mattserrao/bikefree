@@ -91,3 +91,22 @@ test('[1.3.0] the bike\'s variants: a file each (models/bike), on the rider\'s b
   assert.ok(tt.rig.tt && tt.rig.grip.R.length === 3 && tt.rig.horn.L.length === 3);
   assert.ok(tt.rig.grip.R[2] > m.rig.joints.GR[2], 'the extensions reach further forward than the hoods');
 });
+
+test('[1.26.1] the visor begins at the helmet shell\'s front rim: none of it over the shell, no gap under it', () => {
+  const m = JSON.parse(readFileSync(new URL('../models/rider.json', import.meta.url))), M = m.mesh;
+  const buf = (k) => { const b = Buffer.from(M[k], 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
+  const pos = new Int16Array(buf('pos')), shade = new Uint8Array(buf('shade')), idx = M.idx32 ? new Uint32Array(buf('idx')) : new Uint16Array(buf('idx'));
+  let t = 0;
+  for (const [n, c] of Object.entries(m.parts)) { if (n === 'helmet') break; t += c; }
+  const lens = [], shell = [];
+  for (let i = t * 3; i < (t + m.parts.helmet) * 3; i++) {
+    const v = idx[i], g = shade[v * 2 + 1] / 255, p = [0, 1, 2].map((a) => pos[v * 3 + a] / 4000);
+    if (g >= .97) lens.push(p); else if (g > .7 && g < .8) shell.push(p);
+  }
+  const mid = (l) => l.filter((p) => Math.abs(p[0]) < .02), front = mid(shell).filter((p) => p[2] > .5);
+  const rim = Math.min(...front.map((p) => p[1])), top = Math.max(...mid(lens).map((p) => p[1]));
+  assert.ok(lens.length > 500 && front.length > 5);
+  assert.ok(top <= rim + .001, `the lens's top ${top} m, the shell's rim ${rim} m`);
+  assert.ok(rim - top < .005, 'and right up to it');
+  assert.ok(Math.max(...lens.map((p) => p[2])) <= Math.max(...shell.map((p) => p[2])) + .002, 'not standing off in front of the shell');
+});

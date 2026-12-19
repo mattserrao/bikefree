@@ -3563,6 +3563,14 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.26.1 — The helmet's visor (branch `visor-fix-test`, 18 Dec)
+
+Owner: the visor "extends way higher than intended and covers the helmet instead of ending at the start of helmet shell".
+
+- [x] `tools/build_rider.py`: the visor begins at the shell's front rim, flush with it, and hangs to just above the nose; its ends sit under the hinges at the temples; a thin dark frame; rounded lower corners. The old one stood 9–18 mm off the shell (it allowed for a wall on the shell's outside; solidify adds it inwards).
+- [x] Lens colours darken towards the top (`rider.js`). Only the helmet part of `models/rider.json` changed: +686 triangles.
+- [ ] Known, not done: jagged jersey edges at the back of the shoulders and the neck.
+
 ## v1.26.0 — Every route in one sortable list (branch `route-list-test`, 18 Dec)
 
 Owner: "add a list-style navigation for all the routes". Answers: a Globe / List switch, all 126 routes with a map filter, times fixed at 75 % of FTP, difficulty that counts steepness and is the same for everyone.

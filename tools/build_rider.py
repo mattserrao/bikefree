@@ -809,7 +809,7 @@ P.add(meta(HEAD_E, 0.0048, ratio=0.3, smooth=6), HEAD_P)   # ([1.5.1] the bigger
 # helmet: shell with vents (solidified), straps, rear retention dial
 # [1.5.1] (owner: the rider "alien-like"; picked "a closer-fitting helmet, sunglasses, a face") a road helmet in place of the
 # aero shell and its visor: a rounded shell close over the skull, open at the brow and the ears, rows of vents front to
-# back; wraparound sunglasses under its brow (the kit's lens colour), the face showing below
+# back; an eye shield under its rim (the kit's lens colour), the face showing below
 P = Piece('helmet', bone='head', ao='body')
 HELM_C = V(0, 0.398, 1.512)
 bm = new_bm(); bmesh.ops.create_uvsphere(bm, u_segments=36, v_segments=18, radius=1.0)
@@ -848,44 +848,39 @@ for s in (-1, 1):
     P.add(xform(tube([V(s * 0.093, 0.445, 1.472), V(s * 0.091, 0.43, 1.45), J0], 0.0018, 0.0042, 6, 5, lateral=V(0, 1, 0)), HEAD_M), Swatch('strap'))
     P.add(xform(tube([V(s * 0.097, 0.352, 1.462), V(s * 0.094, 0.375, 1.445), J0], 0.0018, 0.0042, 6, 5, lateral=V(0, 1, 0)), HEAD_M), Swatch('strap'))
     P.add(xform(tube([J0, V(s * 0.07, 0.43, 1.405), V(s * 0.03, 0.46, 1.392)], 0.0018, 0.0042, 6, 6, lateral=V(0, 1, 0)), HEAD_M), Swatch('strap'))
-# the visor ([1.5.1] owner: "increase the size of the visor to connect to nearly the top of the helmet"): one curved shield
-# from just above the nose's tip, over the eyes, sweeping up over the shell's front to near its crown — just outside the
-# shell all the way up, so it reads as one piece with the helmet; small hinges at the temples
+# the visor ([1.26.1] owner, 18 Dec: "it extends way higher than intended and covers the helmet instead of ending at the start of
+# helmet shell"): an eye shield that begins at the shell's front rim, flush with it, and hangs from there: over the eyes to just
+# above the nose's tip, easing in towards the cheeks, shallower at the sides, its ends under the hinges at the temples. A dark
+# frame runs round it. (The one before stood 9-18 mm off the shell: it allowed for a 12 mm wall on the shell's outside, but
+# solidify adds that wall inwards — the shell's outer face is the ellipsoid itself.)
 HELM_R, HELM_TILT = V(0.112, 0.142, 0.104), math.radians(10)
-def shell_front(x, z, off=0.0165):   # (outside the shell's 12 mm, which solidify adds outward)
-    """The helmet shell's front surface (y) at (x, z), plus `off` (the shell as built: an ellipsoid tilted 10° about X)."""
-    lo, hi = HELM_C.y, HELM_C.y + 0.25   # (from inside, at the shell's centre line, forward to outside)
-    def inside(y):
-        d = V(x, y, z) - HELM_C
-        q = Matrix.Rotation(-HELM_TILT, 3, 'X') @ d     # (back into the shell's own frame)
-        return (q.x / HELM_R.x) ** 2 + (q.y / HELM_R.y) ** 2 + (q.z / HELM_R.z) ** 2 <= 1
-    if not inside(lo): return None
-    for _ in range(30):
-        m = (lo + hi) / 2
-        if inside(m): lo = m
-        else: hi = m
-    return lo + off
-VZ = [1.462, 1.474, 1.488, 1.502, 1.516, 1.53, 1.545, 1.56, 1.574, 1.588]   # its rows, bottom to top
-VX = 13                                                                      # its columns
-bm = new_bm(); rows = []
-for k, z in enumerate(VZ):
-    t = k / (len(VZ) - 1)
-    half = 0.1 - 0.03 * t ** 1.5                                  # (narrower towards the crown)
-    row = []
-    for c in range(VX):
-        x = (c / (VX - 1) * 2 - 1) * half
-        y = 0.511 + 0.006 * t - 0.075 * (x / 0.1) ** 2            # (wrapping back at the temples)
-        sf = shell_front(x, z)
-        if sf is not None: y = max(y, sf)                         # (never inside the shell: over it, one smooth sweep from the eyes up)
-        row.append(bm.verts.new((x, y, z)))
-    rows.append(row)
-for k in range(len(rows) - 1):
-    for c in range(VX - 1):
-        bm.faces.new((rows[k][c], rows[k][c + 1], rows[k + 1][c + 1], rows[k + 1][c]))
+VIS_AZ, VIS_FRONT, VIS_SIDE = math.radians(75), 0.071, 0.043   # half its sweep; its height at the middle and at the ends
+def visor_pt(k, t, off=0.0):
+    """The visor at k (-1 left end .. 1 right end) and t (0 the shell's rim .. 1 its lower edge), `off` metres outward."""
+    a, m = k * VIS_AZ, abs(k)
+    h = VIS_SIDE + (VIS_FRONT - VIS_SIDE) * (1 - m ** 2.2) - 0.012 * max(0.0, (m - 0.8) / 0.2) ** 2   # (the lower corners rounded)
+    h *= 1 - 0.10 * math.exp(-(k / 0.10) ** 2)                                                      # (a shallow notch over the nose)
+    d = 0.0015 + (h - 0.0015) * t
+    r = Matrix.Rotation(HELM_TILT, 3, 'X') @ V(HELM_R.x * math.sin(a), HELM_R.y * math.cos(a), 0)   # (the shell's rim: its equator, tilted)
+    inw = 0.17 * (d / VIS_FRONT) ** 1.8
+    n = V(math.sin(a), math.cos(a), 0)
+    return HELM_C + V(r.x * (1 - inw * 0.35), r.y * (1 - inw), r.z - d) + n * off
+VIS_COLS, VIS_ROWS = 25, 7
+bm = new_bm()
+rows = [[bm.verts.new(visor_pt(c / (VIS_COLS - 1) * 2 - 1, k / (VIS_ROWS - 1), -0.0012)) for c in range(VIS_COLS)] for k in range(VIS_ROWS)]
+for k in range(VIS_ROWS - 1):
+    for c in range(VIS_COLS - 1):
+        bm.faces.new((rows[k][c], rows[k + 1][c], rows[k + 1][c + 1], rows[k][c + 1]))
+bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
 bmesh.ops.solidify(bm, geom=list(bm.faces), thickness=0.0022)
 P.add(xform(bm, HEAD_M), Swatch('lens'))
+_top = [visor_pt(c / 24 * 2 - 1, 0.0) for c in range(25)]
+_low = [visor_pt(1, t) for t in (0.0, 0.35, 0.7)] + [visor_pt(1 - c / 24 * 2, 1.0) for c in range(25)] + [visor_pt(-1, t) for t in (0.7, 0.35, 0.0)]
+P.add(xform(tube(_top, 0.0024, 0.0024, 5, 1), HEAD_M), BLACK)      # the brow: a dark line between the shell and the lens
+P.add(xform(tube(_low, 0.0015, 0.0015, 4, 1), HEAD_M), BLACK)      # the lens's edge
 for s in (-1, 1):
-    P.add(xform(cyl(V(s * 0.1, 0.44, 1.488), V(s * 0.111, 0.44, 1.488), 0.009, 10), HEAD_M), BLACK)
+    h = visor_pt(s * 0.97, 0.5)
+    P.add(xform(cyl(V(h.x - s * 0.004, h.y, h.z), V(h.x + s * 0.005, h.y, h.z), 0.009, 12), HEAD_M), BLACK)   # the hinges, on its ends
 
 # legs (one blob each, skinned to pelvis/thigh/shin/foot)
 for side, s in SIDES.items():
