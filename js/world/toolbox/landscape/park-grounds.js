@@ -61,6 +61,7 @@ export function planGrounds(data, { toLocal, heightAt, avenue, low }) {
   const out = [], Y = (x, z) => avenue?.bankAt(x, z) ?? heightAt(x, z);
   for (const [a, la, lo, rot, k] of data.rocks || []) { const p = toLocal(la, lo); out.push({ asset: a, x: p.x, y: Math.min(Y(p.x, p.z), Y(p.x + k, p.z), Y(p.x, p.z + k), Y(p.x - k, p.z), Y(p.x, p.z - k)) + .12 * k, z: p.z, rot, scale: k }); }
   (data.shrubs || []).forEach(([a, la, lo, k], i) => { if (low && i % 2) return; const p = toLocal(la, lo); out.push({ asset: a, x: p.x, y: Y(p.x, p.z) - .05, z: p.z, rot: hash(i * 3.1) * 360, scale: k }); });
+  for (const [la, lo, rot, y] of data.boats || []) { const p = toLocal(la, lo); out.push({ asset: 'kobune', x: p.x, y: y + .1, z: p.z, rot, foot: false }); }
   return out;
 }
 

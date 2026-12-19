@@ -144,8 +144,12 @@ def main():
                     x, y = a.x + (b.y - a.y) / L * o + R2.uniform(-.5, .5), a.y - (b.x - a.x) / L * o + R2.uniform(-.5, .5)
                     if not any((x - u) ** 2 + (y - v) ** 2 < r * r * .3 for u, v, r in sights): shrubs.append(['reeds', *ll(x, y), round(R2.uniform(.75, 1.1), 2)])
             t += 1.9
+    boats = []; lake = Polygon([xy(v) for v in next(p for p in D['pools'] if p['name'] == 'The Lake')['ring']]).buffer(-9)      # rowboats out on the Lake
+    for _ in range(900):
+        x0, y0, x1, y1 = lake.bounds; x, y = R2.uniform(x0, x1), R2.uniform(y0, y1)
+        if len(boats) < 22 and lake.contains(Point(x, y)) and dist(x, y) < 330 and all((x - u) ** 2 + (y - v) ** 2 > 400 for u, v in [xy(b[:2]) for b in boats]): boats.append([*ll(x, y), R2.randrange(360), 16.3])
     ring = Polygon([xy(q) for q in D['outline']]).buffer(0).simplify(7); edge = {'ring': [ll(x, y) for x, y in list(ring.exterior.coords)[:-1]], 'gates': [g['at'] for g in D['gates']]}
-    json.dump({'format': 'bikefree-park-1', 'attribution': 'Map data © OpenStreetMap contributors (ODbL)', 'trees': trees, 'paths': [[k, w] for k, w in W], 'rocks': rocks, 'shrubs': shrubs, 'edge': edge}, open(P('routes/parks/centralpark-grounds.json'), 'w'), separators=(',', ':'))
+    json.dump({'format': 'bikefree-park-1', 'attribution': 'Map data © OpenStreetMap contributors (ODbL)', 'trees': trees, 'paths': [[k, w] for k, w in W], 'rocks': rocks, 'shrubs': shrubs, 'boats': boats, 'edge': edge}, open(P('routes/parks/centralpark-grounds.json'), 'w'), separators=(',', ':'))
     from collections import Counter
     print(f"{len(trees)} trees ({rows} in rows, {mapped} mapped), {len(W)} paths, {len(rocks)} rocks, {len(shrubs)} plants {dict(Counter(q[0] for q in shrubs))}, wall of {len(edge['ring'])} corners, {os.path.getsize(P('routes/parks/centralpark-grounds.json')) // 1024} KB")
 

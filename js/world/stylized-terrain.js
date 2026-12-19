@@ -1016,7 +1016,7 @@ export class StylizedTerrain {
     this._timeKey = key;   // ([11 Dec] the moments' and the soundscape's time of day: toolbox/life/map-life.js)
     if (!this.mistOpacity) return;
     const mist = this.config.atmosphere?.lakeMist ?? 0;
-    this.mistOpacity.value = mist * ({ morning: 1, golden: .55 }[key] || 0);
+    this.mistOpacity.value = (this.config.water?.mist ?? 1) * mist * ({ morning: 1, golden: .55 }[key] || 0);
     for (const m of this.mistMeshes || []) m.visible = this.mistOpacity.value > 0;
   }
 

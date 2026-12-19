@@ -15,7 +15,7 @@ PARK = {
     'stone': {'schist1': ('nyc_rock_a', 'pale'), 'schist2': ('nyc_rock_b', 'pale'), 'schist3': ('nyc_rock_c', 'pale'), 'schist4': ('nyc_rock_d', 'pale'), 'schist5': ('nyc_rock_e', 'pale'), 'parapet': ('nyc_parapet', '')},
     'frontrow': {'watertank': ('nyc_fr_tank', '')},
 }
-CITY = ['teamcar', 'motobike', 'bikes', 'cafe', 'cones', 'shokasen', 'planter', 'sedan', 'suv', 'hatch', 'bus', 'shitsugaiki']
+CITY = ['teamcar', 'motobike', 'bikes', 'cafe', 'cones', 'shokasen', 'planter', 'sedan', 'suv', 'hatch', 'bus', 'shitsugaiki', 'kobune']
 b64 = lambda a: base64.b64encode(a.tobytes()).decode()
 
 
@@ -88,7 +88,7 @@ def grown():
     out['fernclump'] = [pack(blades(950, 90, .62, .22, ['#8a7a34', '#a3832f', '#6f7636'], .035, lean=.85)), pack(blades(950, 26, .62, .22, ['#8a7a34', '#a3832f'], .07, lean=.85))]
     out['reeds'] = [pack(blades(951, 110, 1.9, .9, ['#b59a52', '#a58a48', '#8c8a4a', '#c4aa62'], .02, ('#8a6a48', .4, .32, .045), .16)), pack(blades(951, 34, 1.9, .9, ['#b59a52', '#a58a48', '#8c8a4a'], .045, ('#8a6a48', .5, .36, .08), .16))]
     out['fountaingrass'] = [pack(blades(952, 120, .95, .2, ['#b8a45c', '#c9b46c', '#9c9450'], .014, ('#d9c69a', .5, .2, .03), .6)), pack(blades(952, 34, .95, .2, ['#b8a45c', '#c9b46c'], .032, ('#d9c69a', .6, .22, .05), .6))]
-    pile = [[0, .0, 0, 1.05, .36, .85], [.35, .02, .2, .7, .28, .6], [-.4, 0, -.15, .65, .24, .55]]; P = ['#c9782c', '#b55a26', '#d19a3a', '#9a4a28', '#8a5a30']; out['leafpile'] = [pack(leafy(960, pile, P, 620, .13, low=.6)), pack(leafy(960, pile, P, 130, .28, low=.6))]
+    pile = [[0, -.04, 0, 1.15, .27, .95], [.45, -.02, .25, .75, .2, .65], [-.5, -.03, -.2, .7, .18, .6]]; P = ['#a8682c', '#8f4f26', '#b58436', '#7a4428', '#6f4c2c']; out['leafpile'] = [pack(leafy(960, pile, P, 900, .105, low=.7)), pack(leafy(960, pile, P, 260, .17, low=.7))]
     out['canopy'] = [canopy(9), canopy(4)]
     return out
 def canopy(seg):      # an apartment house's awning over the pavement: a barrel of canvas (its colour by house) on brass posts; from the door (z 0) to the kerb (z -4.4)
