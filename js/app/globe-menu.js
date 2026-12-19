@@ -8,6 +8,7 @@
 import * as store from '../store.js';
 import { TOURS } from '../race/tours.js';
 import { HOME, ISLE, AREAS, onIsle, spread, trace } from '../globe/geo.js';
+import { listView } from './route-list.js';   // [1.26.0]
 import { $, log, escapeHtml, fmtDist, distUnit, fmtElev, elevUnit } from './core.js';
 import { places, selectedPlace, setSelectedPlace, setGlobeOn, globeOn, onGlobe, goHome, HOME_PLACE } from './place-map.js';
 import { placeHero } from './place-hero.js';
@@ -205,6 +206,7 @@ async function show(m) {
   if (!globeOn()) return;
   if (!box) makeBox();
   if (m !== mode) { mode = m; region = tour = null; look = ''; flight++; if (m === 'routes') setSelectedPlace(null); }
+  if (m === 'routes' && listView()) { sleepGlobe(); redraw(); return; }   // ([1.26.0] the list view: no globe, nor its graphics memory)
   $(m === 'tours' ? 'tourGlobe' : 'globeBox').append(box);
   if (globe) { globe.resize(); redraw(); return; }
   redraw();
@@ -239,6 +241,7 @@ function sleepGlobe() { flight++; making = null; globe?.dispose(); globe = null;
 function wakeGlobe() { const v = currentView(); if (v === 'routes') show('routes'); else if (v === 'races' && !$('tourGlobe').hidden) show('tours'); }
 document.addEventListener('bf:view', () => { if (currentView() === 'routes') { mode = null; } wakeGlobe(); });
 document.addEventListener('bf:race-tab', wakeGlobe);
+document.addEventListener('bf:routes-view', wakeGlobe);   // ([1.26.0] Globe / List)
 document.addEventListener('bf:ride-open', sleepGlobe);
 document.addEventListener('bf:ride-closed', wakeGlobe);
 document.addEventListener('click', (e) => { if (e.target.closest?.('[data-globe-all]')) { goTo('world'); $(mode === 'tours' ? 'tourGlobe' : 'placeMap').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }); } });

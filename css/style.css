@@ -1166,17 +1166,8 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 .pv-empty svg { width: 40px; height: 40px; opacity: .55; }
 .pv-empty b { font-size: 18px; color: var(--ink-2); }
 .tour-key { display: inline-block; width: 14px; height: 5px; border-radius: 99px; background: var(--attn); vertical-align: middle; }   /* [1.0.2] the key to the stages' climbing bars */
-/* [1.0.2] the home screen: "Today's ride", your next unlock, your last ride, the moving background */
-.hub-cont.hub-today { display: grid; grid-template-columns: minmax(180px, 38%) 1fr; gap: 0; padding: 0; overflow: hidden; align-items: stretch; background: var(--surface); }
-.td-img { width: 100%; height: 100%; min-height: 190px; object-fit: cover; display: block; }
-.td-body { display: grid; gap: 6px; padding: 16px 20px; align-content: center; }
-.td-k { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; color: var(--accent-ink); }
-.td-t { font-size: 22px; letter-spacing: -.01em; line-height: 1.15; }
-.td-s { color: var(--ink-2); font-size: 13px; }
-.td-prof { width: 100%; height: 56px; display: block; }
+/* [1.0.2] the home screen: your next unlock, your last ride, the moving background */
 .td-fill { fill: var(--accent-soft); } .td-line { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
-.td-acts { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-@media (max-width: 700px) { .hub-cont.hub-today { grid-template-columns: 1fr; } .td-img { min-height: 140px; max-height: 180px; } }
 .hub-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .hub-row2:not(:has(> :not([hidden]))) { display: none; }
 /* [1.6.1] no last ride yet: achievements take the row, so the next unlock stays beside the rider kit */
@@ -1628,7 +1619,7 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 @media (max-width: 860px) {
   .hub-side, .hub-main { display: contents; }
   .hub { gap: 16px; }
-  .hub #welcome, .hub #hubCont { order: 0; }   /* (descendants: their columns are display: contents) */
+  .hub #welcome { order: 0; }   /* (descendants: their columns are display: contents) */
   .hub .hub-modes { order: 1; }
   .hub .hub-row2 { order: 3; }
   .hub #hubProfile { order: 4; }
@@ -1744,3 +1735,43 @@ body:has(#rideScreen:not([hidden])) .ach-toasts { top: calc(env(safe-area-inset-
 }
 /* ([globe] the cards' screen-reader words are positioned: without this they ran out of the row and made the Races page 5 screens wide on a phone) */
 .tc-row { position: relative; }
+
+/* [1.26.0, 18 Dec 2026] Routes as one sortable list (js/app/route-list.js): its column headings are the sort buttons */
+.rl-view { width: fit-content; margin: 0 0 -14px; }   /* (the column's own gap is wide: close to what it switches) */
+.route-list .rb-q { border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.rl-sm { display: none; }
+.rl-view button { min-width: 92px; min-height: 36px; font-size: 14px; }
+.setup-grid.as-list #placeMap, .setup-grid.as-list #placePanel, .setup-grid.as-list #routeRows { display: none; }
+.route-list[hidden] { display: none; }
+.rl-count { margin: 0 0 8px; font-size: 12.5px; color: var(--muted); }
+.rl-head, .rl-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 76px 82px 78px 84px; gap: 12px; align-items: center; }
+.rl-head { position: sticky; top: 0; z-index: 3; padding: 6px 12px 6px 8px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.rl-head button { display: inline-flex; gap: 4px; align-items: center; justify-content: flex-end; min-height: 32px; padding: 0; border: 0; background: none; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.rl-head button:hover:not(:disabled) { background: none; color: var(--ink); }
+.rl-head button.on { color: var(--accent-ink); font-weight: 700; }
+.rl-head button[data-sort="az"] { grid-column: 1 / 3; justify-content: flex-start; padding-left: 4px; }
+.rl-head i { font-style: normal; width: 9px; }
+.rl-rows { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; }
+.rl-row { width: 100%; min-height: 60px; padding: 6px 12px 6px 8px; text-align: left; border: 1px solid transparent; border-radius: 12px; background: none; }
+.rl-row:hover { background: var(--hover-2, var(--inset)); }
+.rl-row.on { background: var(--accent-soft); border-color: var(--accent-line); }
+.rl-row .rb-pic { width: 64px; height: 44px; }
+.rl-nums { display: contents; }
+.rl-nums > span { justify-self: end; font-size: 13.5px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink-2); }
+.rl-nums .rl-time { color: var(--ink); font-weight: 600; }
+@media (max-width: 700px) {
+  .rl-view { width: 100%; }
+  .rl-lg { display: none; } .rl-sm { display: inline; }
+  .rl-head { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 -4px; padding: 6px 4px; }
+  .rl-head::-webkit-scrollbar { display: none; }
+  .rl-head button, .rl-head button[data-sort="az"] { flex: none; min-height: 40px; padding: 0 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-2); font-size: 13px; }
+  .rl-head button.on { border-color: var(--accent-line); background: var(--accent-soft); }
+  .rl-head button:not(.on) i { display: none; }
+  .rl-row { grid-template-columns: 64px minmax(0, 1fr); gap: 4px 12px; padding: 8px 6px; min-height: 68px; }
+  .rl-row .rb-pic { grid-row: 1 / 3; height: 50px; }
+  .rl-nums { display: flex; align-items: center; gap: 12px; }
+  .rl-nums > span { font-size: 12.5px; }
+  .rl-nums .rl-time { margin-left: auto; }
+  .route-list .rb-bar { gap: 8px; }
+  .route-list .rb-q { flex-basis: 100%; min-height: 42px; font-size: 16px; }
+}

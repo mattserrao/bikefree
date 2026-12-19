@@ -21,7 +21,7 @@ import { noteTour } from './xp-ui.js';
 import { myTeam } from './team.js';   // [1.3.2]
 import { TEAM_KITS } from '../race/field.js';
 import { onView, setView } from './home.js';
-import { routeAt, wrapDist } from '../gpx.js';   // [1.0.2] the stage's profile on "Today's ride"
+import { routeAt, wrapDist } from '../gpx.js';   // the stages' profiles
 import { loadRouteItem } from './route-loading.js';
 import { PAIR_LABEL } from './devices.js';   // [1.6.2] Start pairs the trainer when there's none
 import { partEditorHtml, fillPartEditors, setPart, LAPS_MAX } from './tour-stage-parts.js';   // [1.6.1] a stage's part of its route
@@ -57,42 +57,24 @@ function stageImage(st) {
 const tourImage = (def) => def.image || def.stages.map(stageImage).find(Boolean) || null;
 const jerseySvg = (j) => `<em class="rc-j rc-${j}"></em>`;
 
-// ---------- the continue bars ----------
+// ---------- the continue bar ----------
+// ([1.26.0] owner, 18 Dec: "remove today's ride from the main menu": on the Races screen only; the home screen's Races card
+//  still says which tour is under way)
 function renderContinue() {
   const t = activeTour();
-  for (const id of ['hubCont', 'rvCont']) {
-    const el = $(id);
-    if (!el) continue;
-    if (!t) { el.hidden = true; el.innerHTML = ''; continue; }
-    const st = t.stages[t.stage], info = stageInfo(st), J = jerseys(t), gc = standings(t, 'gc'), me = gc.findIndex((r) => r.id === 'you');
-    const gap = me > 0 ? ` · ${ord(me + 1)} overall, ${fmtT(gc[me].value - gc[0].value)} down` : me === 0 && t.stage > 0 ? ' · you lead the overall' : '';
-    const worn = Object.entries(J).filter(([j, v]) => v === 'you' && j !== 'equipo').map(([j]) => JERSEYS[j]);
-    // [1.0.2] (owner: "If you have an active tour, it should be on the main page to resume on your next ride") the home
-    // screen's "Today's ride": the stage's picture, its profile, where you stand, and one click to ride it
-    if (id === 'hubCont') {
-      const img = stageImage(st) || tourImage(TOUR_BY_ID[t.id] || t);
-      el.classList.add('hub-today');
-      el.innerHTML = `${img ? `<img class="td-img" src="${escapeHtml(img)}" alt="">` : ''}<div class="td-body">
-        <small class="td-k">Today's ride · ${escapeHtml(t.name)}</small>
-        <b class="td-t">Stage ${t.stage + 1} of ${t.stages.length} · ${escapeHtml(info.name)}</b>
-        <small class="td-s">${info.km != null ? `${fmtDist(info.km * 1000, 1)} ${distUnit()}` : ''}${info.climb != null ? ` · ${fmtElev(info.climb)} ${elevUnit()} climbing` : ''}${gap}${worn.length ? ` · you wear ${worn.join(', ')}` : ''}</small>
-        <svg class="td-prof" id="tdProf" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"></svg>
-        <div class="td-acts"><button type="button" class="primary" data-tour-go ${trainer.connected ? '' : 'data-pair'}>${trainer.connected ? `Ride stage ${t.stage + 1}` : 'Pair your trainer to ride'}</button>
-          <span class="hc-j">${Object.entries(J).filter(([j, v]) => v === 'you' && j !== 'equipo').map(([j]) => jerseySvg(j)).join('')}</span>
-          <button type="button" class="link" data-tour-view>Standings</button></div></div>`;
-      el.hidden = false;
-      drawStageProfile(st, info);
-      continue;
-    }
-    el.innerHTML = `<span class="hc-j">${Object.entries(J).filter(([j, v]) => v === 'you' && j !== 'equipo').map(([j]) => jerseySvg(j)).join('') || jerseySvg('lider')}</span>` +
-      `<div class="hc-t"><b>${t.stage === 0 ? 'Start' : 'Continue'} ${escapeHtml(t.name)} · Stage ${t.stage + 1} of ${t.stages.length}</b>` +
-      `<small>${escapeHtml(info.name)}${info.km != null ? ` · ${fmtDist(info.km * 1000, 1)} ${distUnit()}` : ''}${gap}${worn.length ? ` · you wear ${worn.join(', ')}` : ''}</small></div>` +
-      `<button type="button" class="primary" data-tour-go ${trainer.connected ? '' : 'data-pair'}>${trainer.connected ? `Ride stage ${t.stage + 1}` : 'Pair your trainer'}</button>` +
-      (id === 'rvCont' ? '<button type="button" class="hbtn" data-tour-abandon>Abandon tour</button>' : '');
-    el.hidden = false;
-  }
+  const el = $('rvCont');
+  if (!el) return;
+  if (!t) { el.hidden = true; el.innerHTML = ''; return; }
+  const st = t.stages[t.stage], info = stageInfo(st), J = jerseys(t), gc = standings(t, 'gc'), me = gc.findIndex((r) => r.id === 'you');
+  const gap = me > 0 ? ` · ${ord(me + 1)} overall, ${fmtT(gc[me].value - gc[0].value)} down` : me === 0 && t.stage > 0 ? ' · you lead the overall' : '';
+  const worn = Object.entries(J).filter(([j, v]) => v === 'you' && j !== 'equipo').map(([j]) => JERSEYS[j]);
+  el.innerHTML = `<span class="hc-j">${Object.entries(J).filter(([j, v]) => v === 'you' && j !== 'equipo').map(([j]) => jerseySvg(j)).join('') || jerseySvg('lider')}</span>` +
+    `<div class="hc-t"><b>${t.stage === 0 ? 'Start' : 'Continue'} ${escapeHtml(t.name)} · Stage ${t.stage + 1} of ${t.stages.length}</b>` +
+    `<small>${escapeHtml(info.name)}${info.km != null ? ` · ${fmtDist(info.km * 1000, 1)} ${distUnit()}` : ''}${gap}${worn.length ? ` · you wear ${worn.join(', ')}` : ''}</small></div>` +
+    `<button type="button" class="primary" data-tour-go ${trainer.connected ? '' : 'data-pair'}>${trainer.connected ? `Ride stage ${t.stage + 1}` : 'Pair your trainer'}</button>` +
+    '<button type="button" class="hbtn" data-tour-abandon>Abandon tour</button>';
+  el.hidden = false;
 }
-/** [1.0.2] "Today's ride": the stage's climbing profile (its route loaded; the profile kept for the next time). */
 const profCache = new Map();
 /** A stage's profile as points on a 400 × 60 box (its route loaded once; kept). */
 async function stageProfilePts(st, info) {
@@ -110,10 +92,9 @@ async function stageProfilePts(st, info) {
   } catch { return null; }
 }
 const profPath = (pts) => `<path d="M0,60 L${pts.join(' L')} L400,60 Z" class="td-fill"/><path d="M${pts.join(' L')}" class="td-line"/>`;
-async function drawStageProfile(st, info, svg = null) {
+async function drawStageProfile(st, info, svg) {
   const pts = await stageProfilePts(st, info);
-  const el = svg || $('tdProf');
-  if (pts && el) el.innerHTML = profPath(pts);
+  if (pts && svg) svg.innerHTML = profPath(pts);
 }
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-tour-view]')) { setView('races'); showTab('tours'); return; }

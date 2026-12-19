@@ -13,6 +13,7 @@ import { refreshWorkoutList } from './app/workouts-ui.js';
 import { checkRecovery } from './app/summary.js';
 import { renderProfile } from './app/profiles-ui.js';
 import './app/route-options.js';
+import './app/route-list.js';   // [1.26.0] the Routes screen's list view
 import './app/home.js';         // [home, 14 Dec] the home screen above the menu
 import './app/races-view.js';   // [home, 14 Dec] the Races section
 import './app/general-ui.js';   // [home, 14 Dec] the General achievements

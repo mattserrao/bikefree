@@ -4,7 +4,7 @@ import { saveSettings } from '../settings.js';
 import { isPointToPoint } from '../gpx.js';
 import { profileDistAt } from '../views.js';
 import { legLength, startPosition, stopsForDirection, stopNear, planRide } from '../route-plan.js';
-import { $, settings, trainer, session, imperial, fmtDist, distUnit, fmtElev, elevUnit, fmtTime } from './core.js';
+import { steadyWatts, $, settings, trainer, session, imperial, fmtDist, distUnit, fmtElev, elevUnit, fmtTime } from './core.js';
 import { pacer } from './pacer-ui.js';
 import { raceOptsText } from './race-ui.js';   // [features, 12 Dec]
 import { pvLayout, renderPreview } from './preview.js';
@@ -113,9 +113,9 @@ function fmtPlanTime(sec) {
   const m = Math.max(1, Math.round(sec / 60));
   return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
 }
-/** The steady power the length estimate assumes: your setting, else the pacer's, else 65% of FTP. */
+/** The steady power the length estimate assumes: your setting, else the pacer's, else 75% of FTP (the route list's: core.js steadyWatts). */
 const planWatts = () => (Number(settings.planWatts) > 0 ? Number(settings.planWatts)
-  : pacer.on ? pacer.watts : Math.max(60, Math.round((settings.ftp * 0.65) / 5) * 5));
+  : pacer.on ? pacer.watts : steadyWatts());
 const lengthGoal = () => (raceStart ? { mode: 'open', value: 0 } : { mode: rideLength.mode, value: rideLength.mode === 'open' ? 0 : rideLength[rideLength.mode] });
 /**
  * [workouts on routes, 14 Dec] How far a workout takes you on route `r` from the chosen start: its time at its own average

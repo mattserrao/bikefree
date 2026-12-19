@@ -89,13 +89,16 @@ function readable(hex) {
   const c = (v) => Math.round(v * k).toString(16).padStart(2, '0');
   return `#${c(n >> 16)}${c((n >> 8) & 255)}${c(n & 255)}`;
 }
+/** [1.26.0] (owner, 18 Dec: "75% of FTP") the steady power the route list's times and the preview's estimate assume. */
+const PLAN_SHARE = 0.75;
+const steadyWatts = () => Math.max(60, Math.round((settings.ftp * PLAN_SHARE) / 5) * 5);
 const fmtGrade = (g) => `${(Math.abs(g) < 0.05 ? 0 : g).toFixed(1)}%`;
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 }
 
 export {
-  inUnits,
+  inUnits, steadyWatts,
   $, toast, log, hasBluetooth, settings, profiles, trainer, ride, hrStrap, session, imperial, fmtDist, distUnit,
   fmtElev, elevUnit, fmtTime, readable, fmtGrade, escapeHtml,
 };
