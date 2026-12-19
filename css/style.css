@@ -1806,10 +1806,11 @@ body:has(#rideScreen:not([hidden])) .ach-toasts { top: calc(env(safe-area-inset-
 /* [1.26.0] Today's ride: three cards side by side in a row that scrolls a card at a time (js/app/today.js) */
 .hub-cont.hub-today { display: block; position: relative; border-radius: 18px; }
 .hub-cont.hub-today[hidden] { display: none; }
-.td-row { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+/* (.td-row's and .td-slide's carousel layout: on the elements themselves, today.js) */
+.td-row { overscroll-behavior-x: contain; scrollbar-width: none; }
 .td-row::-webkit-scrollbar { display: none; }
 .td-slide { display: grid; grid-template-columns: minmax(180px, 38%) minmax(0, 1fr); min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
-.td-slide .td-img { height: 100%; min-height: 226px; object-fit: cover; }
+.td-slide .td-img { height: 100%; min-height: 190px; object-fit: cover; }
 .td-slide .td-img:not(.td-noimg) { contain: size; }
 .td-noimg { background: var(--inset); }
 .td-body { display: flex; flex-direction: column; min-width: 0; }
@@ -1817,6 +1818,7 @@ body:has(#rideScreen:not([hidden])) .ach-toasts { top: calc(env(safe-area-inset-
 .td-s .rb-diff { margin-left: 6px; } .td-s > b { color: var(--ink); }
 .td-why { display: flex; align-items: center; gap: 7px; } .td-why .flag { flex: none; width: 24px; height: 16px; border-radius: 3px; overflow: hidden; display: block; } .td-why .flag svg { width: 100%; height: 100%; display: block; }
 .td-stages { margin: 2px 0 6px; padding-left: 20px; font-size: 13px; color: var(--ink-2); display: grid; gap: 2px; }
+.td-sm { display: none; }
 .td-nav { position: absolute; right: 12px; bottom: 18px; display: flex; align-items: center; gap: 2px; }
 .td-nav button { border: 0; background: none; padding: 0; min-height: 32px; min-width: 30px; font-size: 20px; line-height: 1; color: var(--ink-2); }
 .td-dots { display: flex; }
@@ -1824,12 +1826,19 @@ body:has(#rideScreen:not([hidden])) .ach-toasts { top: calc(env(safe-area-inset-
 .td-dots button::before { content: ''; width: 7px; height: 7px; border-radius: 4px; background: var(--line-strong, #bbb); transition: width .2s; }
 .td-dots button.on::before { width: 16px; background: var(--accent); }
 @media (max-width: 700px) {
-  .td-slide { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
-  .td-slide .td-img { height: 130px; min-height: 130px; max-height: none; }
-  .td-body { padding: 13px 16px 50px; }
-  .td-t { font-size: 20px; }
-  .td-prof { height: 40px; }
-  .td-nav { bottom: 8px; }
+  /* a phone (owner: "more compact"): the picture a strip on the left, no profile or stage list, the dots on a line of their own */
+  .hub-cont.hub-today .td-slide { grid-template-columns: 112px minmax(0, 1fr); }
+  .td-slide .td-img { height: 100%; min-height: 138px; max-height: none; }
+  .td-body { padding: 11px 12px 10px 13px; gap: 3px; }
+  .td-k { font-size: 10.5px; } .td-k > span, .td-acts .primary > span, .td-lg, .td-prof, .td-stages { display: none; }
+  .td-sm { display: inline; }
+  .td-t { font-size: 17px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .td-s { font-size: 12.5px; line-height: 1.35; } .td-s .rb-diff { display: none; }
+  .td-acts { flex-wrap: nowrap; padding-top: 5px; min-height: 0; gap: 10px; }
+  .td-acts button { white-space: nowrap; min-height: 38px; font-size: 13.5px; padding: 0 12px; } .td-acts .link { padding: 0; }
+  .td-nav { position: static; justify-content: center; border-top: 1px solid var(--line); background: var(--surface); }
+  .td-nav > button { display: none; }   /* (swiped here) */
+  .td-dots button { min-height: 24px; min-width: 26px; }
 }
 /* [1.26.0] (owner: "the bike free top menus should have smaller padding, the active background should be a bit higher because of
    this, the main activity boxes should have a little bit of the active background above them") */

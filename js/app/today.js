@@ -69,14 +69,15 @@ function profileSvg(f) {
   const lo = Math.min(...pts), hi = Math.max(lo + 30, ...pts), d = pts.map((e, i) => `${i * 5},${(56 - ((e - lo) / (hi - lo)) * 50).toFixed(1)}`).join(' L');
   return `<svg class="td-prof" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0,60 L${d} L400,60 Z" class="td-fill"/><path d="M${d}" class="td-line"/></svg>`;
 }
+const PAIR = 'Pair<span> your trainer</span> to ride';   // (a phone: the short words)
 const img = (src) => (src ? `<img class="td-img" src="${escapeHtml(src)}" alt="" decoding="async">` : '<span class="td-img td-noimg" aria-hidden="true"></span>');
 function routeSlide(kind, kicker, x, line) {
   const { f } = x, m = x.cutM || f.km * 1000 * x.laps, climb = (f.climb || 0) * (x.cutM ? x.cutM / (f.km * 1000) : x.laps);
-  return `${img(f.pic)}<div class="td-body"><small class="td-k">Today's ride · ${kicker}</small>
+  return `${img(f.pic)}<div class="td-body"><small class="td-k"><span>Today's ride · </span>${kicker}</small>
     <b class="td-t">${escapeHtml(f.name)}${x.laps > 1 ? ` · ${x.laps} laps` : ''}</b>
     <small class="td-s"><b>~${fmtPlanTime(x.min * 60)}</b> · ${fmtDist(m, 1)} ${distUnit()} · ${Math.round(fmtElev(climb)).toLocaleString()} ${elevUnit()} ${dots(f.diff)}</small>
     <small class="td-s td-why">${line}</small>${profileSvg(f)}
-    <div class="td-acts"><button type="button" class="primary" data-today="${kind}" ${trainer.connected ? '' : 'data-pair'}>${trainer.connected ? 'Ride now' : 'Pair your trainer to ride'}</button>
+    <div class="td-acts"><button type="button" class="primary" data-today="${kind}" ${trainer.connected ? '' : 'data-pair'}>${trainer.connected ? 'Ride now' : PAIR}</button>
       <button type="button" class="link" data-today-see="${kind}">See route</button></div></div>`;
 }
 let picks = {}, run = 0;
@@ -90,15 +91,18 @@ async function slides() {
   if (t) out.unshift({ key: 'tour', name: 'Continue the tour', html: tourSlide(), after: drawTourSlide });
   else {
     const s = tourToStart();
-    out.push({ key: 'tour', name: 'Start a tour', html: `${img(s.image)}<div class="td-body"><small class="td-k">Today's ride · Start a tour</small><b class="td-t">${escapeHtml(s.name)}</b>
+    out.push({ key: 'tour', name: 'Start a tour', html: `${img(s.image)}<div class="td-body"><small class="td-k"><span>Today's ride · </span>Start a tour</small><b class="td-t">${escapeHtml(s.name)}</b>
       <small class="td-s">${s.stages.length} stages, one a sitting · ${escapeHtml(String(s.where || s.region).split(' · ')[0])}</small><ol class="td-stages">${s.stages.map((x) => `<li>${escapeHtml(x.name)}</li>`).join('')}</ol>
       <div class="td-acts"><button type="button" class="primary" data-today-tour="${escapeHtml(s.id)}">Start this tour</button><button type="button" class="link" data-tour-view>All tours</button></div></div>` });
   }
-  if (fresh) out.push({ key: 'new', name: 'Somewhere new', html: routeSlide('new', 'Somewhere new', fresh, fresh.flag ? `${flagHtml(fresh.flag)} Your first ride here earns the ${escapeHtml(fresh.flag.name)} flag` : `${escapeHtml(fresh.f.where || '')} · it's been a while`) });
+  if (fresh) out.push({ key: 'new', name: 'Somewhere new', html: routeSlide('new', 'Somewhere new', fresh, fresh.flag ? `${flagHtml(fresh.flag)} <span><span class="td-lg">Your first ride here earns</span><span class="td-sm">Earns</span> the ${escapeHtml(fresh.flag.name)} flag</span>` : `${escapeHtml(fresh.f.where || '')} · it's been a while`) });
   return out;
 }
 
 // ---------- the deck ----------
+// (the carousel's own layout travels with its markup: on the owner's phone a new page met the last build's style sheet, still
+//  cached, and the three cards stacked down the screen)
+const ROW = 'display:flex;overflow-x:auto;scroll-snap-type:x mandatory', SLIDE = 'flex:0 0 100%;min-width:0;scroll-snap-align:start';
 const box = $('hubCont');
 let last = '', at = 0, touched = false, over = false, scrolling = 0;
 const row = () => box.querySelector('.td-row');
@@ -119,7 +123,7 @@ export async function renderToday() {
   const me = ++run, list = await slides();
   if (me !== run) return;
   box.hidden = !list.length;
-  const html = !list.length ? '' : `<div class="td-row">${list.map((s) => `<article class="td-slide" data-slide="${s.key}" aria-label="${s.name}">${s.html}</article>`).join('')}</div>
+  const html = !list.length ? '' : `<div class="td-row" style="${ROW}">${list.map((s) => `<article class="td-slide" style="${SLIDE}" data-slide="${s.key}" aria-label="${s.name}">${s.html}</article>`).join('')}</div>
     <div class="td-nav"><button type="button" data-td="-1" aria-label="Previous">‹</button><span class="td-dots">${list.map((s, i) => `<button type="button" data-td-to="${i}" aria-label="${s.name}"></button>`).join('')}</span><button type="button" data-td="1" aria-label="Next">›</button></div>`;
   if (html === last) return;
   const was = box.querySelectorAll('.td-slide')[at]?.dataset.slide;
