@@ -101,8 +101,8 @@ class Song:
         if len(yy)>30*SR: hi=sosfilt(butter(1,2600,'high',fs=SR,output='sos'),yy,axis=0); yy=yy+.45*hi; y=yy[SR:] if loop else yy   # presence
         return master(y,lufs)
 def loud(y):
-    import subprocess; sf.write('/tmp/l.wav',y,SR,subtype='FLOAT')
-    o=subprocess.run(['ffmpeg','-hide_banner','-i','/tmp/l.wav','-af','ebur128=peak=true','-f','null','-'],capture_output=True,text=True).stderr
+    import os, subprocess, tempfile; wav=os.path.join(tempfile.mkdtemp(),'l.wav'); sf.write(wav,y,SR,subtype='FLOAT')
+    o=subprocess.run(['ffmpeg','-hide_banner','-i',wav,'-af','ebur128=peak=true','-f','null','-'],capture_output=True,text=True).stderr
     return float(re.findall(r'I:\s+(-?[\d.]+) LUFS',o)[-1]),float(re.findall(r'Peak:\s+(-?[\d.]+|-inf) dBFS',o)[-1])
 def limit(y,c=.84):
     from scipy.ndimage import minimum_filter1d,uniform_filter1d
