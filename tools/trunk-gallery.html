@@ -1,0 +1,95 @@
+<!doctype html>
+<!-- [trunks v2, 20 Dec 2026] The trunk gallery: every tree kind by region, the old build beside the trunks-v2 build
+     (vegetation/trunks.js), framed on the trunk or the whole tree, with each model's near-tier triangles. For checking
+     a trunk change without riding; nothing here is on a route.
+       tools/trunk-gallery.html                       all regions, old | v2 pairs, whole trees
+       ?region=alps,italy  ?only=spruce,olivo         a few regions or kinds
+       ?view=trunk                                    the camera low on the lower trunk (flare, buttress, limbs, bark)
+       ?mode=v2 | old                                 one build only (no pairs)       ?lod=1   the mid tier
+       ?v=2                                           the variant (age / shape) to show
+     Headless: node tools/snap_trunks.mjs --view trunk --region alps → tools/snapshots/trunks-alps-trunk.jpg -->
+<meta charset="utf-8"><title>Trunk gallery</title>
+<style>html,body{margin:0;background:#c7d3dc;font:12px system-ui,sans-serif;color:#223}canvas{display:block}
+#labels div{position:absolute;text-align:center;pointer-events:none;text-shadow:0 0 3px #fff}
+#labels b{display:block;font-size:13px}#labels .h{position:absolute;left:8px;font-size:15px;font-weight:700;text-align:left}
+#stat{position:fixed;right:8px;top:6px;background:#fffa;padding:3px 7px;border-radius:4px}</style>
+<div id="labels"></div><div id="stat">building…</div>
+<script type="module">
+import * as THREE from '../vendor/three.js';
+import { makeUpstateTrees, makeLeafTexture } from '../js/world/toolbox/vegetation/upstate-trees.js';
+import { makeEndlessTrees } from '../js/world/toolbox/vegetation/endless-trees.js';
+import { withTrunks } from '../js/world/toolbox/vegetation/trunks.js';
+import { decorateTreeMaterial } from '../js/world/toolbox/packs/northern-rockies.js';
+import { billboardLeaves } from '../js/world/toolbox/vegetation/leaf-cards.js';
+import { TRUNK_SPECIES_REGIONS } from '../js/world/toolbox/vegetation/trunk-species.js';
+
+// the regions and their kinds (the kits' names; a kind a kit doesn't build is skipped)
+const REGIONS = {
+  northeast: ['sugarmaple', 'redoak', 'whiteash', 'beech', 'birch', 'willow', 'blackcherry', 'whitepine', 'hemlock', 'spruce', 'snag'],
+  park: ['elm', 'plane', 'tupelo', 'pinoak', 'ginkgo'],
+  alps: ['fir', 'alpspruce', 'summerlarch', 'blackspruce', 'tamarack', 'shorepine'],
+  italy: ['olivo', 'leccio', 'castagno', 'platane', 'cipresso', 'pinodom', 'pino', 'saule'],
+  japan: ['sakura', 'keyaki', 'kusu', 'konara', 'sugi', 'matsu', 'shidare'],
+  norway: ['bjork', 'rogn', 'older', 'furu', 'vinterbjork'],
+  andes: ['saman', 'roble', 'eucalipto', 'guayabo', 'palm', 'treefern', 'yarumo', 'palmacera', 'trupillo', 'cocotero', 'almendro'],
+  newzealand: ['tawhai', 'tawhairiki', 'wiro', 'tikouka', 'rimu', 'poplar'],
+  southafrica: ['bloekom', 'soetdoring', 'silwerboom', 'melkhout'],
+  morocco: ['dattier', 'oranger', 'amandier', 'noyer', 'tamaris', 'genevrier'],
+  australia: ['alpineash', 'redgum', 'snowgum', 'mulga', 'norfolk', 'fig'],
+  patagonia: ['bandera', 'nire'],
+  desert: ['cottonwood', 'rolive', 'gambel', 'selm', 'pinyon', 'juniperTree'],
+  ...TRUNK_SPECIES_REGIONS,
+};
+const q = new URLSearchParams(location.search), lod = +(q.get('lod') || 0), view = q.get('view') || 'tree', mode = q.get('mode') || 'both', vSel = +(q.get('v') || 0);
+const only = q.get('only') ? new Set(q.get('only').split(',')) : null, regions = q.get('region') ? q.get('region').split(',') : Object.keys(REGIONS);
+const wantNames = new Set(regions.flatMap((r) => REGIONS[r] || []).filter((n) => !only || only.has(n)));
+const ALL = { desert: true, andes: true, italia: true, japan: true, aotearoa: true, norge: true, kaap: true, southern: true, maghreb: true, cordillera: true, austral: true, park: true, only: wantNames, shapes: false };
+const build = (m) => withTrunks(m, () => ({ ...makeEndlessTrees({ only: wantNames, shapes: false }).species, ...makeUpstateTrees(ALL).species }));
+const kits = { old: mode !== 'v2' ? build('off') : null, v2: mode !== 'old' ? build('v2') : null };
+const sides = mode === 'both' ? ['old', 'v2'] : [mode];
+
+const W = innerWidth, cellW = view === 'trunk' ? 150 : 120, cellH = view === 'trunk' ? 190 : 230, cols = Math.max(2, Math.floor((W - 20) / cellW) - (Math.floor((W - 20) / cellW) % sides.length));
+const rows = []; for (const r of regions) { const names = (REGIONS[r] || []).filter((n) => wantNames.has(n) && (kits.old?.[n] || kits.v2?.[n])); if (names.length) rows.push([r, names]); }
+let y = 0; const cells = [];
+for (const [r, names] of rows) {
+  y += 26; let c = 0;
+  for (const n of names) for (const sd of sides) { if (c >= cols) { c = 0; y += cellH; } cells.push({ r, n, sd, x: 10 + c * cellW, y }); c++; }
+  y += cellH;
+}
+const H = y + 10;
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setSize(W, H); document.body.prepend(R.domElement);
+R.toneMapping = THREE.NeutralToneMapping; R.setScissorTest(true);
+const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xdfe8f0, 0x6b6452, 1.6)); const sun = new THREE.DirectionalLight(0xfff1dc, 2.6); sun.position.set(-40, 50, 60); scene.add(sun);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(40, 32), new THREE.MeshStandardMaterial({ color: 0x6f7f4a, roughness: 1 })); ground.rotation.x = -Math.PI / 2; scene.add(ground);
+const uTime = { value: 0 };
+const wood = decorateTreeMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }), { uTime });
+const leaves = billboardLeaves(new THREE.MeshStandardMaterial({ vertexColors: true, map: makeLeafTexture(512, true), alphaTest: .45, side: THREE.DoubleSide, roughness: .9 }));
+const group = new THREE.Group(); scene.add(group);
+const cam = new THREE.PerspectiveCamera(30, cellW / cellH, .2, 600);
+const tri = (g) => g ? (g.index ? g.index.count : g.attributes.position.count) / 3 : 0;
+const labels = document.getElementById('labels'); let lastR = null, total = { old: 0, v2: 0 };
+R.setClearColor(0xc7d3dc); R.setScissor(0, 0, W, H); R.setViewport(0, 0, W, H); R.clear();
+for (const cell of cells) {
+  if (cell.r !== lastR) { lastR = cell.r; const h = document.createElement('div'); h.className = 'h'; h.style.top = `${cell.y - 22}px`; h.textContent = cell.r; labels.append(h); }
+  const sp = kits[cell.sd]?.[cell.n]; if (!sp) continue;
+  const t = sp.variants[Math.min(vSel, sp.variants.length - 1)][lod], parts = t.isBufferGeometry ? [[t, wood]] : [[t.wood, wood], [t.leaves, leaves]];
+  group.clear(); let n = 0;
+  for (const [g, m] of parts) if (g) { group.add(new THREE.Mesh(g, m)); n += tri(g); }
+  total[cell.sd] += n;
+  const box = new THREE.Box3().setFromObject(group), hgt = box.max.y, wid = Math.max(box.max.x - box.min.x, box.max.z - box.min.z);
+  if (view === 'trunk') {
+    // (framed on the foot: the width of the wood in the lowest 2.5 m, so a fig and a birch both fill their cell)
+    let w = .5; for (const [g, m] of parts) if (m === wood && g) { const P = g.attributes.position; for (let i = 0; i < P.count; i++) if (P.getY(i) < 2.5) w = Math.max(w, Math.abs(P.getX(i)), Math.abs(P.getZ(i))); }
+    const d = Math.max(3.2, w * 5.2); cam.position.set(d * .35, Math.min(1.4, d * .22), d); cam.lookAt(0, Math.min(2.2, d * .3), 0);
+  }
+  else { const d = Math.max(hgt, wid * 1.2) * 1.9; cam.position.set(d * .35, hgt * .42, d); cam.lookAt(0, hgt * .45, 0); }
+  cam.updateProjectionMatrix();
+  const vy = H - cell.y - cellH; R.setViewport(cell.x, vy, cellW, cellH); R.setScissor(cell.x, vy, cellW, cellH);
+  R.setClearColor(cell.sd === 'v2' ? 0xd4dde4 : 0xc7d3dc); R.clear(); R.render(scene, cam);
+  const l = document.createElement('div'); l.style.left = `${cell.x}px`; l.style.top = `${cell.y + cellH - 30}px`; l.style.width = `${cellW}px`;
+  l.innerHTML = `<b>${cell.n}${mode === 'both' ? ` · ${cell.sd}` : ''}</b>${n} tris`; labels.append(l);
+}
+document.getElementById('stat').textContent = `${cells.length} models · lod ${lod} · near tris ${sides.map((s) => `${s} ${total[s]}`).join(' / ')}${mode === 'both' ? ` (+${((total.v2 / total.old - 1) * 100).toFixed(1)} %)` : ''}`;
+window.done = true;
+</script>

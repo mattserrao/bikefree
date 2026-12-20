@@ -6,15 +6,16 @@
 import * as THREE from '../../../../vendor/three.js';
 import { randomSequence } from '../core/random.js';
 import { Builder, M, cyl, cone, blob } from '../core/model-builder.js';
+import { limbPiece, trunkGeometry, barkKind } from './trunks.js';   // [trunks v2, 20 Dec]
 
 const LEAF = 0, BARK = 1, UP = new THREE.Vector3(0, 1, 0), V = (x, y, z) => new THREE.Vector3(x, y, z);
 const along = (p, d, s = 1) => new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromUnitVectors(UP, d.clone().normalize()), V(s, 1, s));
-function limb(b, p, q, r0, r1, seg, color) { const d = q.clone().sub(p); b.add(cyl(r1, r0, d.length(), seg), along(p, d), color); }
+function limb(b, p, q, r0, r1, seg, color, st = null) { if (st) { const pc = limbPiece(p, q, r0, r1, seg, st); b.add(pc.geometry, pc.matrix, color); return; } const d = q.clone().sub(p); b.add(cyl(r1, r0, d.length(), seg), along(p, d), color); }
 
 export function tikouka(v, lod) {
   const rand = randomSequence(8601 + v * 31), b = new Builder(), H = [6.2, 4.6, 7.4][v % 3], C = ['#7f9a4c', '#8fa85a', '#6c8740', '#a3b268'], K = '#8b8170', heads = [];
-  b.as(BARK); const n = [3, 1, 5][v % 3], fork = V((rand() - .5) * .3, H * (n === 1 ? .82 : .5), (rand() - .5) * .3);
-  limb(b, V(0, -.1, 0), fork, .2, .15, lod ? 5 : 7, K);
+  b.as(barkKind('ridged')); const n = [3, 1, 5][v % 3], fork = V((rand() - .5) * .3, H * (n === 1 ? .82 : .5), (rand() - .5) * .3);
+  limb(b, V(0, -.1, 0), fork, .2, .15, lod ? 5 : 7, K, { style: 'gnarled', lod });
   if (n === 1) heads.push(fork);
   else for (let k = 0; k < n; k++) { const a = k / n * 6.283 + rand() * .5, r = .75 + rand() * .5, e = V(fork.x + Math.cos(a) * r, H * (.78 + rand() * .16), fork.z + Math.sin(a) * r); limb(b, fork, e, .12, .09, lod ? 4 : 5, K); heads.push(e); }
   b.as(LEAF);
@@ -29,7 +30,7 @@ export function tikouka(v, lod) {
 
 export function rimu(v, lod) {
   const rand = randomSequence(8701 + v * 37), b = new Builder(), H = [25, 19][v % 2], R = [3.6, 3][v % 2], G = ['#52652f', '#5f7237', '#465828', '#6d7c40'];
-  b.as(BARK).add(cyl(.14, .5, H * .88, lod === 2 ? 4 : lod ? 5 : 8), M(), '#5d4a3c').as(LEAF);
+  b.as(barkKind('mottled')).add(trunkGeometry(.14, .5, H * .88, lod === 2 ? 4 : lod ? 5 : 8, 'cedar', { lod }), M(), '#5d4a3c').as(LEAF);
   const rows = lod === 2 ? 4 : lod ? 6 : 10, per = lod === 2 ? 1 : lod ? 3 : 5;
   for (let k = 0; k < rows; k++) {
     const t = (k + .5) / rows, r = R * Math.pow(Math.sin(Math.PI * Math.min(.98, .22 + t * .78)), .8), y = H * (.38 + t * .6);
@@ -44,7 +45,7 @@ export function rimu(v, lod) {
 
 export function poplar(v, lod) {
   const rand = randomSequence(8801 + v * 41), b = new Builder(), H = [21, 16][v % 2], R = [1.75, 1.5][v % 2], G = [['#e6b32e', '#f0c548', '#d99f24', '#c9a83a'], ['#d9ae34', '#b9a63e', '#e8c050', '#a8a046']][v % 2];
-  b.as(BARK).add(cyl(.08, .32, H * .85, lod === 2 ? 4 : lod ? 5 : 7), M(), '#7d7464').as(LEAF);
+  b.as(barkKind('ridged')).add(trunkGeometry(.08, .32, H * .85, lod === 2 ? 4 : lod ? 5 : 7, 'oak', { lod, bow: .006 }), M(), '#7d7464').as(LEAF);
   const rows = lod === 2 ? 4 : lod ? 8 : 19, per = lod === 2 ? 1 : lod ? 3 : 7;
   for (let k = 0; k < rows; k++) {   // (upright sprays, small and many: the column's edge is ragged, lit and shaded leaf by leaf)
     const t = (k + .5) / rows, r = R * Math.pow(Math.sin(Math.PI * Math.min(.97, .16 + t * .82)), .7), y = H * (.1 + t * .86), h = H / rows;

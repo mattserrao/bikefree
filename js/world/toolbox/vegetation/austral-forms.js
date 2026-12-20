@@ -6,13 +6,14 @@ import * as THREE from '../../../../vendor/three.js';
 import { randomSequence } from '../core/random.js';
 import { Builder, M, blob } from '../core/model-builder.js';
 import { limb, puffs } from './southern-forms.js';
+import { barkKind } from './trunks.js';   // [trunks v2, 20 Dec]
 
 const LEAF = 0, BARK = 1, V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 export function bandera(v, lod) {
   const rand = randomSequence(19401 + v * 37), b = new Builder(), H = [7.5, 5.8][v % 2], G = ['#4f6a38', '#5d7a42', '#43592f', '#6b864c'], K = ['#8a8072', '#756b5e'], heads = [], seg = lod === 2 ? 4 : lod ? 5 : 7;
   const a = V(0, -.2, 0), c = V(H * .12, H * .34, 0), d = V(H * .34, H * .66, .1);
-  b.as(BARK); limb(b, a, c, .34, .25, seg, K[0]); limb(b, c, d, .25, .13, seg, K[1]);
+  b.as(barkKind('ridged')); limb(b, a, c, .34, .25, seg, K[0], { style: 'gnarled', lod, grounded: true }); limb(b, c, d, .25, .13, seg, K[1]);
   const n = lod === 2 ? 3 : lod ? 5 : 8;
   for (let k = 0; k < n; k++) { const t = k / (n - 1), p = V(c.x + (d.x - c.x) * t, c.y + (d.y - c.y) * t, 0), e = V(p.x + H * (.42 + rand() * .34), p.y + H * (.06 + t * .16), (rand() - .5) * H * .26); if (lod < 2) limb(b, p, e, .1, .03, lod ? 3 : 4, K[k % 2]); heads.push(V(p.x + (e.x - p.x) * .5, p.y + (e.y - p.y) * .6, e.z * .5), e); }
   b.as(LEAF);
@@ -22,8 +23,8 @@ export function bandera(v, lod) {
 
 export function nire(v, lod) {
   const rand = randomSequence(19431 + v * 41), b = new Builder(), H = [5.2, 4][v % 2], G = ['#6c8446', '#7c9452', '#5d743b', '#8c9e5c'], K = ['#6a5f54', '#7c7064', '#5c5248'], heads = [], n = lod === 2 ? 2 : lod ? 3 : 4;
-  b.as(BARK);
-  for (let k = 0; k < n; k++) { const a = k / n * 6.283 + rand() * .8, p = V(Math.cos(a) * .12, -.15, Math.sin(a) * .12), q = V(p.x + Math.cos(a) * H * .2, H * .32, p.z + Math.sin(a) * H * .2), r = V(q.x + Math.cos(a + 1.1) * H * .16, H * .62, q.z + Math.sin(a + 1.1) * H * .16), e = V(r.x + Math.cos(a - .4) * H * .16, H * .84, r.z + Math.sin(a - .4) * H * .16); limb(b, p, q, .15, .11, lod ? 4 : 6, K[k % 3]); limb(b, q, r, .11, .07, lod ? 3 : 5, K[(k + 1) % 3]); if (lod < 2) limb(b, r, e, .07, .03, 3, K[k % 3]); heads.push(r, e); }
+  b.as(barkKind('ridged'));
+  for (let k = 0; k < n; k++) { const a = k / n * 6.283 + rand() * .8, p = V(Math.cos(a) * .12, -.15, Math.sin(a) * .12), q = V(p.x + Math.cos(a) * H * .2, H * .32, p.z + Math.sin(a) * H * .2), r = V(q.x + Math.cos(a + 1.1) * H * .16, H * .62, q.z + Math.sin(a + 1.1) * H * .16), e = V(r.x + Math.cos(a - .4) * H * .16, H * .84, r.z + Math.sin(a - .4) * H * .16); limb(b, p, q, .15, .11, lod ? 4 : 6, K[k % 3], { style: 'gnarled', lod, grounded: true }); limb(b, q, r, .11, .07, lod ? 3 : 5, K[(k + 1) % 3]); if (lod < 2) limb(b, r, e, .07, .03, 3, K[k % 3]); heads.push(r, e); }
   b.as(LEAF); puffs(b, heads, H * .2, lod, G, rand, .48); return b.build();
 }
 

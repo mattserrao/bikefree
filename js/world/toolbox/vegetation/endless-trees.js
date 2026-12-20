@@ -8,6 +8,7 @@ import { Builder, M, blob, cone, cyl, withSmooth } from '../core/model-builder.j
 import { randomSequence } from '../core/random.js';
 import { MOUNTAIN_BUILDERS as MB } from '../packs/northern-rockies.js';
 import { makeUpstateTrees } from './upstate-trees.js';
+import { withTrunks } from './trunks.js';
 
 const C = MB.conifer;
 const LOD3 = (fn) => [0, 1, 2].map((lod) => fn(lod));
@@ -63,6 +64,7 @@ function boulder(seed, s, color) {
 
 /** The endless map's kit: { species, understory } for the tree engine. */
 export function makeEndlessTrees(opts = {}) {
+  if (opts.trunks) { const { trunks, ...rest } = opts; return withTrunks(trunks, () => makeEndlessTrees(rest)); }   // [trunks v2, 20 Dec]
   // ([alp trees] opts.summer: green shrubs; opts.only: the species a map plants — a scene's suite.trees swap grows those,
   //  not all ~30: that was ~45 MB of Alpe d'Huez's heap)
   const kit = makeUpstateTrees(opts);
