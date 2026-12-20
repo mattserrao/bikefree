@@ -119,12 +119,6 @@ def pt_centro(m):
     slab(m, [(-4.8, 1.5, 3.2), (4.8, 1.5, 3.2), (4.8, .1, 3.62), (-4.8, .1, 3.62)], .06); m.l < 2 and [m.bar((x, 1.4, 3.22), (x, .1, 4.2), .022, IRON, 4) for x in (-4.5, 0, 4.5)]
 
 
-def from_shop(m, L, y=0, lit=.2):
-    for o in L:
-        glazing(m, o, y, '#e9e4d6', 0 if o.w > 2 else 1, max(1, round(o.w / 1.5)), lit, False)
-        if m.l < 2: m.box(o.x0 - .1, o.x1 + .1, y - .02, y + .05, o.z - .1, o.z, WHITE, WD, skip='b'); [m.box(x - .07, x + .07, y - .02, y + .05, o.z, o.z1, WHITE, WD, skip='bu') for x in (o.x0, o.x1)]
-
-
 @k(14.4, 12.0, 11.4, 3, 'row', rare=.1)
 def pt_hotel(m):
     """a hotel of three floors: a stone foot, boards above, two gables to the street"""

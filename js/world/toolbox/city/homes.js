@@ -13,7 +13,7 @@
 //
 // Opt-in: a scene without "homes" loads nothing of this. A new region: its models, and a line in HOME_SETS.
 import { loadTown, OldTown } from './old-town.js';
-import { HOME_MODELS } from './home-models.js';
+import { HOME_MODELS, HOME_SET_INFO } from './home-models.js';
 import { planFrontRow, boxOf } from '../roadside/front-row.js';
 
 /** key: the set's own models; kits: its file and the shared ones (yard pieces, farmland); walls: the paints, one a house; trims: [joinery, roof], which go together; native: the countries it belongs to;
@@ -23,6 +23,8 @@ export const HOME_SETS = {
   patagonia: { key: 'pt', native: ['chile', 'argentina'], farm: ['fm_rotoballe', 'fm_muro', 'fm_mulino', 'fm_corral'],
     walls: ['#d8d2c2', '#c9b183', '#7f9aa6', '#a9b59a', '#b9705a', '#d9c98f', '#8c8f8a', '#c4cdd0', '#9c7f62', '#6f8a7a'],
     trims: [['#5a2f26', '#8a3a2e'], ['#2f4a3c', '#3f5f4a'], ['#e6e1d4', '#6f777a'], ['#33506a', '#3f5d78'], ['#6b4a30', '#9a9f9e'], ['#e6e1d4', '#7c3b30']] },
+  // …and every other region, from the scripts (tools/blender/homes/homes_*.py, region()): keyed by name
+  ...Object.fromEntries(Object.entries(HOME_SET_INFO).map(([key, { name, ...i }]) => [name, { key, ...i }])),
 };
 export const setKits = (S) => [S.kit || `models/homes/homes-${S.key}.json`, ...(S.shared || SHARED)];
 export const setKeys = (S) => [S.key, ...(S.sharedKeys || ['yd', 'fm'])];
