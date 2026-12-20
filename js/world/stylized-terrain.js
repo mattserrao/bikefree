@@ -1828,6 +1828,7 @@ export class StylizedTerrain {
       const trees = recordsFromMatrices(this.forest.tile(w.x, w.z, 0), (name) => !!this.kit.assets[name]);   // [blocks] the planting API
       if (this._oneKind) for (const t of trees) {      // [tree pilot] which of its kind's ages a tree is: by its place, so it never changes; the young ones stand together
         let to = this._oneKind.to.get(t.sp) || t.sp; if (!te.kit.species[to]) { if (te.kit.understory[to] || !this._oneKind.other) continue; to = this._oneKind.other; } t.sp = to; const K = te.kit.species[to], n = K?.variants.length || 1; if (n < 2) continue;
+        const by = this.index.nearest(t.x, t.z, 24); if (by && segDist(this.index, by.i, t.x, t.z) < 11) continue;      // (beside the road the grown form, whose crown clears the rider: a young one's, or a broad one's, hung over the lane)
         const r = plantHash(t.x * 1.3 + 7, t.z * .9), young = vnoise(t.x / 38, t.z / 38); t.v = K.stages ? Math.min(n - 1, Math.floor(r * (K.shapes || 1))) * (K.stages > 1 ? K.stages : 1) : n >= 4 ? (r < young * .55 ? 1 : r < .62 ? 0 : r < .82 ? 3 : 2) : Math.floor(r * n);
       }
       plantTile(te, `${w.x}/${w.z}`, trees);
