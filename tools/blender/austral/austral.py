@@ -162,6 +162,34 @@ def needle(M, x, y, z0, h, r, sd, cols, cap=None, capfrom=.8, snow=.25, lean=(0,
             elif flat > ledge or (t < snow * (1 + .5 * math.sin(k * 2.3)) and flat > .28): c = (ICE, ICE_B)[(j + k) % 2]
             poly(M, [q[0], q[1], q[2]], c); poly(M, [q[0], q[2], q[3]], c)
     poly(M, P[-1], cap[0] if cap else cols[0])
+def sculpt(M, x, y, z0, h, r, sd, cols, cap=None, capfrom=.7, tilt=.08, horns=0, wall=1.0, flutes=7, crack=.12, n=30, m=26, squash=1.0, turn=0., lean=(0, 0), ledges=(.42, .58, .8)):
+    """[run 3, 20 Dec 2026] A granite pillar or horn as a sculptor would cut it: walls that stand sheer for most of its height, fluted by vertical cracks, ledges that hold
+    snow, then the top: a cap of another rock whose foot is ragged and dips with its beds (the Cuernos' black sediments), and one or more horns."""
+    R = random.Random(sd); ph = [R.uniform(0, math.tau) for _ in range(4)]; P = []
+    fl = lambda k: 1 - crack * (abs(math.sin(k / n * math.pi * flutes + ph[0])) ** 8) - .05 * math.sin(k / n * math.tau * 3 + ph[1])
+    def top(k):
+        a = k / n * math.tau
+        if not horns: return 1.0
+        return 1 - .16 * (1 - abs(math.cos(a * horns / 2 + ph[2])) ** 3)
+    for j in range(m + 1):
+        t = j / m; s0 = .5 * wall; sheer = (1 - .3 * t) * (1 - max(0, (t - s0) / (1 - s0)) ** 1.05); rr = r * (max(.02, sheer) * (1 + .25 * max(0, 1 - t * 5) ** 2) + .03 * math.sin(t * 9 + ph[3]))
+        lg = any(abs(t - q) < .5 / m for q in ledges); row = []
+        for k in range(n):
+            a = k / n * math.tau + turn; q = max(.02 * r, rr * fl(k) - (.05 * r if lg and math.sin(a * 2 + ph[2] + j) > .35 else 0)); c, s_ = math.cos(a), math.sin(a)
+            row.append((x + lean[0] * t * h + c * q, y + lean[1] * t * h + s_ * q * squash, z0 + h * t * (top(k) if j == m else 1 - (1 - top(k)) * max(0, (t - .8) / .2) ** 2)))
+        P.append(row)
+    for j in range(m):
+        for k in range(n):
+            q = (P[j][k], P[j][(k + 1) % n], P[j + 1][(k + 1) % n], P[j + 1][k]); t = (j + .5) / m; a = (k + .5) / n * math.tau + turn
+            run = math.hypot(q[0][0] - q[3][0], q[0][1] - q[3][1]) / max(.01, abs(q[3][2] - q[0][2])); lit = .5 + .5 * math.cos(a - 3.6)
+            c = cols[min(len(cols) - 1, int(lit * len(cols) * .999))] if len(cols) > 1 else cols[0]
+            if cap and t > capfrom + .05 * math.sin(k * 1.3 + ph[0]) + tilt * math.cos(a - ph[1]): c = cap[(j // 2 + (k % 3 == 0)) % len(cap)]
+            elif run > .8 or (fl(k) < 1 - crack * .6 and t > .85): c = (ICE, ICE_B)[(j + k) % 2]
+            elif fl(k) < 1 - crack * .5: c = '#5f5a55' if not cap or t < capfrom else cap[0]
+            poly(M, [q[0], q[1], q[2]], c); poly(M, [q[0], q[2], q[3]], c)
+    poly(M, P[-1], cap[0] if cap else cols[0])
+
+
 def apron(M, x0, x1, y0, y1, z0, h, sd, cols, nx=22, ny=7):
     """The snow and scree under the towers: a ragged slope rising to the back's middle."""
     R = random.Random(sd); Z = [[z0 + h * (math.sin(math.pi * i / nx) ** .7) * (math.sin(math.pi * j / ny) ** .8) * R.uniform(.72, 1.1) for j in range(ny + 1)] for i in range(nx + 1)]; X = lambda i: x0 + (x1 - x0) * i / nx; Y = lambda j: y0 + (y1 - y0) * j / ny
@@ -176,8 +204,12 @@ def macizopaine(lod):
     """The whole Paine massif on its own ground: the pale Horns under their black caps, the three Towers behind, Almirante Nieto and the ice of Paine Grande."""
     M = new('macizopaine', lod); blk = (SLATE_D, SLATE, '#2c2d33'); pale = ('#d8c6ac', '#c4b095', '#e4d6be', '#b8a388'); C = (PINK, PINK_D, PINK_L, '#b8917a')
     g = massif.ground(M, -50.972, -73.03, 8000, 190, floor=330, peaks=[(-50.9785, -73.0230, 2500, 1300), (-50.9770, -73.0100, 2250, 900), (-50.9575, -73.0020, 2750, 1300), (-50.9915, -73.0964, 3150, 1500)], raised=1.22, snow=1250, lower=[(-50.9740, -72.9560, 3000, .5)], rock=('#77716c', '#6a6560', '#857e78', '#5f5b58'), seed=3)
-    for la, lo, top, r, sd, lean in ((-50.9800, -73.0300, 3700, 800, 31, -.06), (-50.9775, -73.0150, 3500, 700, 32, .1), (-50.9755, -73.0020, 2850, 480, 33, .05)): tower(M, g, la, lo, top, r, sd, pale, cap=blk, capfrom=.7, lean=(lean, 0), sharp=1.5, snow=.03, squash=1)
-    for la, lo, top, r, sd in ((-50.9650, -72.9960, 3900, 420, 21), (-50.9580, -73.0010, 3840, 400, 22), (-50.9505, -73.0060, 3640, 390, 23)): tower(M, g, la, lo, top, r, sd, C, sharp=2.3, squash=.75)
+    # [run 3] the Horns: pale granite walls under black caps whose beds dip to the east, two horns on Cuerno Principal; the Towers: three sheer split pillars (a little taller, as seen)
+    pale = ('#a89a86', '#bfb09a', '#d2c4ac', '#e6dac4'); C = ('#8f7766', '#a8907c', '#bfa690', '#d2baa2'); blk = (SLATE_D, '#2c2d33', SLATE, '#3a3b42')
+    for la, lo, top, r, sd, hn, tn in ((-50.9800, -73.0300, 4100, 820, 31, 2, .3), (-50.9775, -73.0150, 3850, 720, 32, 1, -.2), (-50.9755, -73.0020, 3200, 500, 33, 1, .1)):
+        x, y, z = g.at(la, lo, 260); sculpt(M, x, y, z, top / massif.S - z, r / massif.S, sd, pale, cap=blk, capfrom=.66, tilt=.1, horns=hn, wall=.95, flutes=9, squash=.62, turn=tn)
+    for la, lo, top, r, sd in ((-50.9650, -72.9960, 4300, 400, 21), (-50.9580, -73.0010, 4250, 390, 22), (-50.9505, -73.0060, 4000, 380, 23)):
+        x, y, z = g.at(la, lo, 260); sculpt(M, x, y, z, top / massif.S - z, r / massif.S, sd, C, wall=1.1, flutes=6, crack=.16, squash=.8, ledges=(.3, .5, .7, .86))
     return M
 def macizofitz(lod):
     """Fitz Roy's whole wall on its own ground, and the Torre group's iced needles west of it."""
