@@ -1,7 +1,7 @@
 {
   "format": "bikefree-scene-1",
   "style": "stylized",
-  "trees": {"nearM": 50, "note": "Central Park first", "reach": 3.2, "corridorM": 60, "swapS": 1.5, "sheen": 0.4, "nearRound": 0.85, "volume": 0.8},
+  "trees": {"look": "fine", "nearM": 50, "note": "Central Park first", "reach": 3.2, "corridorM": 60, "swapS": 1.5, "sheen": 0.4, "nearRound": 0.85, "volume": 0.8},
   "effects": {"canopyShade": {}, "grade": {"saturation": 1.12, "contrast": 0.08, "warm": 0.12, "lift": 0.015, "sun": 1.08, "sky": 1.0}},
   "title": "Central Park",
   "region": "New York, United States",

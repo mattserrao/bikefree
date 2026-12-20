@@ -76,7 +76,9 @@ FINISH = {
 
 def apply(rid, S):
     q = FINISH.get(rid)
-    if not q: return S
+    if not q:      # (finished by hand before, or a city: the fine trees only — the owner's word, 20 Dec 2026: "approved")
+        if isinstance(S.get('trees'), dict) and (S.get('suite') or {}).get('trees'): S['trees'] = {'look': 'fine', **S['trees']}
+        return S
     sc, rl = CLIMATE[q['climate']]
     if 'scrub' not in S and 'scrub' not in q['no']:
         S['scrub'] = {**json.loads(json.dumps(sc)), **q['scrub']}
@@ -124,7 +126,7 @@ def script_of(rid):
 def write(rid):
     n = script_of(rid)
     if n: return print(subprocess.run([sys.executable, f'tools/{n}', *([] if n.endswith('_scene.py') else [rid])], cwd=ROOT, capture_output=True, text=True).stdout.strip().split('\n')[-1])
-    p = os.path.join(ROOT, f'routes/scenes/{rid}.json'); S = json.load(open(p)); [S.pop(k, None) for k in ('scrub', 'relief')]; S = apply(rid, S); items = list(S.items())      # (kept by hand: one key a line from now on)
+    p = os.path.join(ROOT, f'routes/scenes/{rid}.json'); S = json.load(open(p)); rid in FINISH and [S.pop(k, None) for k in ('scrub', 'relief')]; S = apply(rid, S); items = list(S.items())      # (kept by hand: one key a line from now on)
     open(p, 'w').write('\n'.join(['{'] + [f'  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' + (',' if i < len(items) - 1 else '') for i, (k, v) in enumerate(items)] + ['}']) + '\n'); print(f'wrote routes/scenes/{rid}.json (by hand)')
 
 
