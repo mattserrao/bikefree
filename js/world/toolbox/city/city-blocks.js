@@ -55,6 +55,9 @@ KINDS.faubourg = { ...EU, mix: [[9.2, .85], [9.1, .15]], walls: ['#9a5a44', '#8f
 KINDS.gueliz = { ...EU, mix: [[9.3, 1]], walls: ['#c98a6a', '#c07c5c', '#d29a7a', '#b87658', '#d6a384', '#c88f72'], minM: 8, maxM: 17, fh: 3.3, shop: .8, foot: '#b9775a', run: [], flat: 1, cornice: .6 };
 KINDS.medina = { ...EU, mix: [[9.4, 1]], walls: ['#c48a6c', '#b87a5c', '#cf9a7c', '#b5765a', '#d2a486', '#c08468'], minM: 5, maxM: 9.5, fh: 3.1, shop: .35, run: [], flat: 1, cornice: 0, awn: 0 };
 const SHUT = ['#24443a', '#3a5a48', '#4a3226', '#2a3f55', '#6b4a30', '#5f6a66', '#7a5a3a', '#2f3a38'];
+// [kyoto finish] a low city: tiled fronts of three and four floors with shops, and between them houses under hipped tile roofs
+KINDS.koto = { mix: [[2, .4], [6, .3], [3, .3]], walls: [...TILE, '#e4ded2', '#c9c0ae', '#a39c8e'], minM: 7, maxM: 14, fh: 3.1, shop: .95, lit: .4, warm: .85, blades: .2 };
+KINDS.kominka = { mix: [[2, 1]], walls: ['#c9b48e', '#b99c74', '#d8ccb4', '#8a7460', '#6b5646', '#e4ded2'], minM: 4.6, maxM: 7.5, fh: 2.8, shop: .55, lit: .4, warm: .95, blades: 0, hip: ['#5d6266', '#54595d', '#6a7074'] };
 const TRIM = ['#2b2f33', '#4a4f53', '#83888a', '#c9c6be', '#5b4a3c', '#1f2a33'];
 
 const typeOf = (mix, r) => { let t = 0; for (const [k, w] of mix) if ((t += w) >= r) return k; return mix[0][0]; };
@@ -402,7 +405,7 @@ function european(S, b, w, { y, gh, fh, floors, n, bw, top0, shop, low, t, roofH
 }
 const AWN = ['#8a2a2a', '#24453a', '#22344a', '#b5862e', '#d8cdb6', '#6b2f3a', '#9a4a2a'];
 /** what the ground floors sell: the rooms' numbers in the sheet (tokyo_rooms.py ROOMS) */
-const SHOPS = { ginza: [0, 1, 6, 7, 8, 13, 0, 6, 1, 5], pencil: [2, 3, 4, 5, 9, 11, 7, 3, 2], marunouchi: [10, 12, 5, 0, 11, 4, 8, 1], hibiya: [10, 5, 12, 3, 11, 4, 0], quarter: [2, 5, 11, 9], government: [12], granvia: [0, 6, 8, 1, 10, 0], haussmann: [5, 4, 0, 6, 5, 10], castizo: [5, 4, 8, 0, 9], salamanca: [0, 8, 1, 5], donostia: [5, 4, 0, 8], faubourg: [5, 4, 10], gueliz: [5, 0, 8, 10], medina: [0, 8, 4] }, SHOP_GLOW = ['#ffdcae', '#ffd09a', '#dcecff', '#ffa860', '#ffe0b8', '#ffc98a', '#ffe6cc', '#ffdca8', '#ffe2bc', '#e4f0ff', '#ffd9a4', '#ffe4c4', '#ffe0b4', '#fff0dc'];
+const SHOPS = { ginza: [0, 1, 6, 7, 8, 13, 0, 6, 1, 5], pencil: [2, 3, 4, 5, 9, 11, 7, 3, 2], marunouchi: [10, 12, 5, 0, 11, 4, 8, 1], hibiya: [10, 5, 12, 3, 11, 4, 0], quarter: [2, 5, 11, 9], government: [12], granvia: [0, 6, 8, 1, 10, 0], haussmann: [5, 4, 0, 6, 5, 10], castizo: [5, 4, 8, 0, 9], salamanca: [0, 8, 1, 5], donostia: [5, 4, 0, 8], faubourg: [5, 4, 10], gueliz: [5, 0, 8, 10], medina: [0, 8, 4], koto: [2, 3, 4, 5, 9, 7], kominka: [5, 7] }, SHOP_GLOW = ['#ffdcae', '#ffd09a', '#dcecff', '#ffa860', '#ffe0b8', '#ffc98a', '#ffe6cc', '#ffdca8', '#ffe2bc', '#e4f0ff', '#ffd9a4', '#ffe4c4', '#ffe0b4', '#fff0dc'];
 const fract1 = (x) => x - Math.floor(x);
 
 /** The far field from a far-city file: its cells as blocks of the same make. */

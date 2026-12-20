@@ -46,7 +46,7 @@ ledges from ten metres to seven kilometres (`materials/rock.js`, pictures from `
 
 **An old town** (Siena, Salento, Cartagena, the Sacred Valley; 19 Dec 2026): one call at the end of a scene script, `old_town(S, [(fromM, toM)], region=…, sun=(height, azimuth), …)` (`tools/old_town.py`), closes
 the street with the region's houses, gives way to churches and squares, darkens the road, clears the verge and sets the low sun with crisp shadows round the rider (`lighting.fine`, `atmosphere/fine-sun.js`). Regions so far:
-`it`, `co` (coffee towns), `santander`, `cartagena`, `barrio`, `valle` (Peru), `euskadi`, `asturias`, `donostia`, `madrid`, `paris`, `montmartre`, `provence`, `nord`, `dauphine`, `station` (a ski village), `medina`, `atlas`. The houses are made in `tools/blender/town/town.py` (the shared walls, doors, windows, roofs, shade) `town_andes.py` and `town_medi.py`; their surfaces (plaster, brick,
+`it`, `co` (coffee towns), `santander`, `cartagena`, `barrio`, `valle` (Peru), `euskadi`, `asturias`, `donostia`, `madrid`, `paris`, `montmartre`, `provence`, `nord`, `dauphine`, `station` (a ski village), `medina`, `atlas`, `kyoto`. The houses are made in `tools/blender/town/town.py` (the shared walls, doors, windows, roofs, shade) `town_andes.py`, `town_medi.py` and `town_asia.py`; their surfaces (plaster, brick,
 stone, adobe, Inca stone, hollow block, zinc …) in `tools/town_textures.py`. A new region is about six houses beside them and one line in `REGIONS`. `python3 tools/polish/look.py` measures a photo against the owner's target picture.
 
 **A modern city** (Tokyo, 19 Dec 2026): not models along the road but the map's own plan. `cityBlocks` (`city/city-blocks.js`) draws every footprint at its real height with rooms behind lit
