@@ -8,6 +8,7 @@ import { scenePacks, PACK_META } from './toolbox/packs/index.js';
 import { normalizeScene, lifeKit } from './toolbox/scene-schema.js';
 import { ForestPlanner, TILE_M, makeClearings } from './toolbox/vegetation/forest.js';
 import { TreeEngine, PETAL_GLOW, packKit } from './toolbox/vegetation/tree-engine.js';
+import { withTrunks } from './toolbox/vegetation/trunks.js';   // [trunks v2, 20 Dec]
 import { makeEndlessTrees } from './toolbox/vegetation/endless-trees.js';   // [suite]
 import { makeUpstateTrees } from './toolbox/vegetation/upstate-trees.js';   // [hetchhetchy] species the common kit lacks
 import { grassCard, grassMaterial, CARD } from './toolbox/landscape/grass-cards.js';   // [suite]
@@ -647,7 +648,7 @@ export class StylizedTerrain {
 
   /** A regional pack's models join the kit: near, far (-lod/-far) and soft ground-cover materials shared by all. */
   _addPack(kit, { make, category, decorateNear }) {
-    const geos = make({ fall: this.config.season === 'fall', smooth: !!this.lookKey });
+    const geos = withTrunks(this.config.trees?.trunks || null, () => make({ fall: this.config.season === 'fall', smooth: !!this.lookKey }));   // ([trunks v2, 20 Dec] the pack's trees on the trunk kit when the scene asks)
     const near = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 });
     // a pack can give its near trees a surface shader (northern-rockies: bark, foliage clumps, aspen flutter, moss)
     if (decorateNear) decorateNear(near, this.uniforms);
@@ -1768,15 +1769,15 @@ export class StylizedTerrain {
     const kit = packKit(this.kit.assets);
     // [suite] the common tree kit (the Endless map's species — grown, not modelled): a scene's suite.trees maps its
     // pack models' names onto them, so the planners keep their names and the engine draws the common species
-    const swap = this.config.suite?.kit === 'common' ? this.config.suite.trees : null, fine = this.config.trees?.look === 'fine';   // [tree pilot, 20 Dec 2026]
+    const swap = this.config.suite?.kit === 'common' ? this.config.suite.trees : null, fine = this.config.trees?.look === 'fine', trunks = this.config.trees?.trunks || null;   // [tree pilot, 20 Dec 2026] ([trunks v2, 20 Dec] "trees": { "trunks": "v2" }: vegetation/trunks.js)
     if (swap) {
       // ([alp trees] green shrubs unless it's fall; only the mapped species; one shape each on a phone, as the free-ride
       //  maps — the grown models are ~24 MB of Alpe d'Huez's heap with every shape)
       const onPhone = typeof navigator !== 'undefined' && PHONE_UA.test(navigator.userAgent || '');
-      const common = makeEndlessTrees({ fine, summer: this.config.season !== 'fall', only: new Set(Object.values(swap)), shapes: !onPhone });
+      const common = makeEndlessTrees({ fine, trunks, summer: this.config.season !== 'fall', only: new Set(Object.values(swap)), shapes: !onPhone });
       // ([hetchhetchy] a species the common kit doesn't grow — the desert kit's ponderosa, its oaks — grown on its own)
       const missing = new Set(Object.values(swap).filter((sp) => !common.species[sp]));
-      if (missing.size) Object.assign(common.species, makeUpstateTrees({ fine, desert: true, andes: true, italia: true, japan: true, aotearoa: true, norge: true, kaap: true, southern: true, maghreb: true, cordillera: true, austral: true, centralpark: true, only: missing }).species);   // ([km18, 12 Dec] andes: the Valle del Cauca's)
+      if (missing.size) Object.assign(common.species, makeUpstateTrees({ fine, trunks, desert: true, andes: true, italia: true, japan: true, aotearoa: true, norge: true, kaap: true, southern: true, maghreb: true, cordillera: true, austral: true, centralpark: true, only: missing }).species);   // ([km18, 12 Dec] andes: the Valle del Cauca's)
       for (const [name, sp] of Object.entries(swap)) {
         // ([tree pilot] one set of pictures a kind, however many of the pack's models stand for it: the room goes to its ages)
         if (fine && common.species[sp]) { const K = this._oneKind ||= { by: new Map(), to: new Map() }, first = K.by.get(sp); if (first) { K.to.set(name, first); delete kit.species[name]; continue; } K.by.set(sp, name); K.to.set(name, name); }
@@ -1797,14 +1798,14 @@ export class StylizedTerrain {
     }
     // [osn-v2a] the route woods' grown species (upstate-trees.js; one form each), as rw_<name>: the scene's own trees keep theirs
     if (this.routeWoods) {
-      const grown = makeUpstateTrees({ only: new Set(this.routeWoods.species), shapes: false });
+      const grown = makeUpstateTrees({ trunks, only: new Set(this.routeWoods.species), shapes: false });
       for (const [name, sp] of Object.entries(grown.species)) { kit.species[`rw_${name}`] = sp; this.routeWoods.stages[name] = sp.variants.length; }
     }
     // [osn-v3] the town trees' grown species (scene streetTrees.engine: town-trees.js), as tt_<name> (elm and plane are
     // the park forms)
     const TE = this.config.streetTrees?.engine;
     if (TE?.mix) {
-      const grown = makeUpstateTrees({ only: new Set(Object.keys(TE.mix)), park: true, shapes: false });
+      const grown = makeUpstateTrees({ trunks, only: new Set(Object.keys(TE.mix)), park: true, shapes: false });
       this._townStages = {};
       if (TE.scatter) this._townScatter = new TownTrees(TE);
       for (const [name, sp] of Object.entries(grown.species)) { kit.species[`tt_${name}`] = sp; this._townStages[`tt_${name}`] = sp.variants.length; }

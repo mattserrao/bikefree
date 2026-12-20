@@ -27,7 +27,9 @@ import { makeAustralForms } from './austral-forms.js';   // [patagonia, 18 Dec]
 import { makeSouthernForms } from './southern-forms.js';   // [australia, 17 Dec]
 import { makeKaapForms } from './kaap-forms.js';   // [south africa, 17 Dec]
 import { makeAotearoaForms } from './aotearoa-forms.js';   // [new zealand, 16 Dec]
-import { makeAndesForms } from './andes-forms.js';   // [km18, 12 Dec]   // (camera-facing leaf clumps: user, 26 Nov)
+import { makeAndesForms } from './andes-forms.js';
+import { TRUNK_GROWN, TRUNK_CONIFERS } from './trunk-species.js';   // [trunks v2, 20 Dec]
+import { trunksV2, stemBase, shapedTube, sweepOf, deadBranches, stemCentre, styleOfKind, withTrunks, KIND, STYLES } from './trunks.js';   // [trunks v2, 20 Dec]   // [km18, 12 Dec]   // (camera-facing leaf clumps: user, 26 Nov)
 
 // surface kinds (decorateTreeMaterial): 0 foliage clumps, 1 bark, 3 plated bark (pine), 4 white bark with eyes (birch),
 // 7 silver deadwood, 8 broadleaf shrub leaves
@@ -86,7 +88,9 @@ function tube(pts, radii, seg) {
 const BEEF = 2;
 function grow(seed, o, lod, turn, lodScale = 1) {
   const rand = randomSequence(seed), H = o.H, R = o.R;
-  const wood = new Builder(); wood.as(o.bark);
+  // [trunks v2, 20 Dec] (trunks.js): a species' v2 bark (o.bark2) and stem style (o.stem); nothing here draws from rand
+  const V2 = trunksV2() && !o.fluff, BK = V2 ? (o.bark2 ?? o.bark) : o.bark, sweep = V2 && !o.dead && !o.stems && lod < 2 ? sweepOf(seed, H, o.sweep ?? .45) : null;
+  const wood = new Builder(); wood.as(BK);
   const clusters = [];   // leaf cluster spots { p, d (outward dir), size }
   const crown = { y: H * (o.fork + (1 - o.fork) * .52), ry: H * (1 - o.fork) * (o.flat ? .42 : .5) };
   const up = new THREE.Vector3(0, 1, 0);
@@ -102,7 +106,7 @@ function grow(seed, o, lod, turn, lodScale = 1) {
   for (let s = 0; s < stems; s++) {
     const a = s * 2.4 + rand(), tilt = stems > 1 ? .12 + rand() * .08 : rand() * .04;
     queue.push({ level: 0, p: new THREE.Vector3(stems > 1 ? Math.cos(a) * .45 : 0, 0, stems > 1 ? Math.sin(a) * .45 : 0), d: new THREE.Vector3(Math.cos(a) * Math.sin(tilt), Math.cos(tilt), Math.sin(a) * Math.sin(tilt)),
-      len: H * (o.leader ? .86 : o.fork + .08) * (stems > 1 ? .95 : 1) * snapped, r: o.trunkR * BEEF * (stems > 1 ? .75 : 1), limb: -1 });
+      len: H * (o.leader ? .86 : o.fork + .08) * (stems > 1 ? .95 : 1) * snapped, r: o.trunkR * BEEF * (stems > 1 ? .75 : 1), limb: -1, stem: s });
   }
   const L = o.levels;   // per level (1..3): [children, start (0–1 up the parent), angle (rad from the parent), length ratio]
   let limbs = 0;   // ([leaf colour by limb] each main limb's id, inherited by every branch off it)
@@ -121,8 +125,27 @@ function grow(seed, o, lod, turn, lodScale = 1) {
       pts.push(p); dirs.push(d.clone());
       radii.push(br.r * Math.max(.06, 1 - (i / sections) * (lv === 0 && !o.leader ? .45 : .9)));
     }
+    // [trunks v2] the trunk swept at its foot (the limbs and crown follow: they grow from these points)
+    if (sweep && lv === 0) for (const q of pts) q.add(sweep(q.y));
     if (lv === 0 && !trunk) trunk = { pts: pts.map((q) => q.clone()), radii: radii.slice(), fork: L ? L[0][1] : 1 };
-    if (lv <= woodLevel) {
+    if (lv <= woodLevel && V2 && lod < 2) {
+      // [trunks v2] the trunk's foot (sunk, flared, buttressed: trunks.js stemBase) and a collar where a limb leaves
+      const keep = lod ? pts.map((_, i) => i).filter((i) => i % 2 === 0 || i === pts.length - 1) : pts.map((_, i) => i);
+      let tp = keep.map((i) => pts[i]), tr = keep.map((i) => radii[i]), shape = null;
+      if (lv === 0) ({ pts: tp, radii: tr, shape } = stemBase(tp, tr, o.stem || styleOfKind(o.bark), lod, seed + (br.stem || 0) * 31));
+      else {
+        tr = tr.slice(); tr[0] *= lv === 1 ? 1.45 : 1.25;
+        if (lv === 1 && !lod) { const q = tp[0].clone().lerp(tp[1], Math.min(.45, br.r * 2.4 / Math.max(.01, tp[1].distanceTo(tp[0])))); tp = [tp[0], q, ...tp.slice(1)]; tr = [tr[0], br.r * 1.04, ...tr.slice(1)]; }
+      }
+      // (the trunk's sides: enough to carry its buttresses — five lobes alias on eight sides; near tier only)
+      const st2 = lv === 0 && !lod ? STYLES[o.stem || styleOfKind(o.bark)] : null, sg = st2 && st2.lobes ? Math.max(seg, Math.min(16, st2.lobes * 2 + 2)) : seg;
+      wood.add(shapedTube(tp, tr, sg, shape), new THREE.Matrix4(), o.trunk);
+      // a broken limb or two on the clean bole below the crown (deadwood, near tier only)
+      if (lv === 0 && !lod && !o.dead && !br.stem && (o.stubs2 ?? .6) > 0) {
+        const n = Math.round((o.stubs2 ?? .6) * (1 + (seed % 3))), y1 = H * Math.max(.18, (L ? L[0][1] : .5) * br.len / H * .9);
+        if (n && y1 > 2.4) { wood.as(DEAD); for (const pc of deadBranches(stemCentre(tp, tr), 1.8, y1, n, Math.min(1.1, H * .05), seed, true)) wood.add(pc.geometry, pc.matrix, '#7e776c'); wood.as(BK); }
+      }
+    } else if (lv <= woodLevel) {
       // (a lower level: every other point of the same branch — the same curve, fewer rings)
       const keep = lod ? pts.map((_, i) => i).filter((i) => i % 2 === 0 || i === pts.length - 1) : null;
       wood.add(keep ? tube(keep.map((i) => pts[i]), keep.map((i) => radii[i]), seg) : tube(pts, radii, seg), new THREE.Matrix4(), o.trunk);
@@ -755,6 +778,31 @@ function shapeOf(o, sh) {
 // [tree pilot, 20 Dec 2026] a scene's "trees": { "look": "fine" }: four ages of a kind in place of two alike — grown, slender and young, old and leaning with a crown open to one side, broad
 let FINE_LOOK = false;
 const ageOf = (o, v) => v === 0 ? o : v === 1 ? { ...shapeOf(o, 1), H: o.H * .72, R: o.R * .56, trunkR: o.trunkR * .5, leaf: (o.leaf ?? 1) * .95 } : v === 2 ? { ...shapeOf(o, 2), H: o.H * 1.02, trunkR: o.trunkR * 1.2, gnarl: o.gnarl * 1.45, lop: .75, fork: Math.max(.16, o.fork - .04) } : { ...o, H: o.H * .9, R: o.R * 1.18, levels: o.levels.map(([n, st, a, l], i) => [n + (i ? 0 : 1), st, a * 1.08, l * 1.08]) };
+// [trunks v2, 20 Dec] each grown species' stem style and bark kind on the shared trunk kit (trunks.js STYLES, KIND); read
+// only while trunks v2 is on, so the kit with it off is the kit it always was
+const V2_STEMS = {
+  sugarmaple: ['plain'], redmaple: ['plain'], redoak: ['oak', 'ridged'], whiteash: ['oak', 'ridged'], blackcherry: ['plain'], beech: ['beech', 'lenticel'],
+  birch: ['birch'], willow: ['willow', 'ridged'], jmaple: ['plain', 'lenticel'], crabapple: ['gnarled', 'ridged'], redbud: ['plain'], fdogwood: ['plain'],
+  serviceberry: ['birch', 'lenticel'], pear: ['plain', 'ridged'], birchclump: ['birch'], snag: ['conifer'],
+  sugarmapleF: ['oak'], beechF: ['beech', 'lenticel'], hickory: ['oak', 'ridged'], basswood: ['oak', 'ridged'],
+  elm: ['oak', 'ridged'], plane: ['oak', 'mottled'], tupelo: ['plain', 'ridged'], pinoak: ['oak', 'ridged'], ginkgo: ['plain', 'ridged'],
+  saman: ['oak', 'ridged'], guamo: ['plain'], roble: ['oak', 'ridged'], encenillo: ['plain'], eucalipto: ['gum', 'mottled'], mango: ['oak'], guayabo: ['gum', 'mottled'],
+  guayacan: ['plain', 'ridged'], gualanday: ['plain', 'ridged'],
+  olivo: ['gnarled', 'ridged'], leccio: ['oak', 'ridged'], roverella: ['oak', 'ridged'], castagno: ['gnarled', 'ridged'], castagnoF: ['oak', 'ridged'], mimosa: ['plain'],
+  faggioF: ['beech', 'lenticel'], aceroF: ['plain'], frassinoF: ['oak', 'ridged'], platane: ['oak', 'mottled'], tilleul: ['oak', 'ridged'], marronnier: ['oak', 'ridged'],
+  avril: ['plain', 'lenticel'], cerisier: ['plain', 'lenticel'],
+  sakura: ['gnarled', 'lenticel'], yamazakura: ['plain', 'lenticel'], kusu: ['oak', 'ridged'], keyaki: ['beech', 'mottled'], konara: ['oak', 'ridged'], momiji: ['plain', 'lenticel'],
+  icho: ['plain', 'ridged'], shidare: ['gnarled', 'lenticel'],
+  tawhai: ['beech', 'lenticel'], tawhairiki: ['beech', 'ridged'], maplegold: ['plain'], maplered: ['plain'], wiro: ['willow', 'ridged'],
+  bjork: ['birch'], rogn: ['plain', 'lenticel'], older: ['plain', 'lenticel'],
+  cottonwood: ['oak', 'ridged'], aash: ['oak', 'ridged'], rolive: ['gnarled', 'ridged'], tamarisk: ['gnarled', 'ridged'], cwillow: ['willow', 'ridged'], gambel: ['gnarled', 'ridged'], selm: ['oak', 'ridged'],
+};
+let V2_STAMPED = false;
+function stampStems() {
+  if (V2_STAMPED) return; V2_STAMPED = true;
+  for (const T of [SPECIES, FOREST_FORMS, PARK_SPECIES, ANDES_SPECIES, ITALIA_SPECIES, JAPAN_SPECIES, AOTEAROA_SPECIES, NORGE_SPECIES, DESERT_SPECIES])
+    for (const [name, o] of Object.entries(T)) { const v = V2_STEMS[name]; if (v) { o.stem = v[0]; if (v[1]) o.bark2 = KIND[v[1]]; } }
+}
 /** The kit: every species' variants in three levels of detail, and the understory pieces. */
 // the city park's trees (NYC's Central Park, user 25 Nov: "Mapped woods + real rows … London planes, elms, oaks, maples,
 // tupelo in peak color"): only for a map that asks (makeUpstateTrees({ park: true })) — each is a row in the impostor atlas
@@ -1090,7 +1138,9 @@ function muteFall(hex) {
   return '#' + _mc.setHSL(h, _hsl.s * (_hsl.h < .16 ? .58 : .8), Math.min(.6, _hsl.l * 1.04 + .02)).getHexString();
 }
 
-export function makeUpstateTrees({ fine = false, oldGrowth = false, park = false, bushes = false, desert = false, andes = false, italia = false, japan = false, aotearoa = false, norge = false, kaap = false, southern = false, maghreb = false, cordillera = false, austral = false, centralpark = false, only = null, limbColour = false, shapes = true, summer = false, fallMute = false, shrubTurn = 1 } = {}) {
+export function makeUpstateTrees({ fine = false, oldGrowth = false, park = false, bushes = false, desert = false, andes = false, italia = false, japan = false, aotearoa = false, norge = false, kaap = false, southern = false, maghreb = false, cordillera = false, austral = false, centralpark = false, only = null, limbColour = false, shapes = true, summer = false, fallMute = false, shrubTurn = 1, trunks = null } = {}) {
+  // [trunks v2, 20 Dec] trunks: 'v2' builds the kit with the shared trunk kit's trunks and limbs (trunks.js); null keeps the caller's
+  if (trunks) return withTrunks(trunks, () => makeUpstateTrees({ fine, oldGrowth, park, bushes, desert, andes, italia, japan, aotearoa, norge, kaap, southern, maghreb, cordillera, austral, centralpark, only, limbColour, shapes, summer, fallMute, shrubTurn }));
   LIMB_COLOUR = !!limbColour; FALL_MUTE = !!fallMute; FINE_LOOK = !!fine;
   try { return makeKit({ oldGrowth, park, bushes, desert, andes, italia, japan, aotearoa, norge, kaap, southern, maghreb, cordillera, austral, centralpark, only, shapes, summer, shrubTurn }); } finally { LIMB_COLOUR = false; FALL_MUTE = false; FINE_LOOK = false; }
 }
@@ -1101,6 +1151,7 @@ function makeKit({ oldGrowth = false, park = false, bushes = false, desert = fal
   // built is a row of the impostor atlas, whose memory is fixed, so a row nobody sees costs every tree that is seen
   // its sharpness: Out West built 85 rows and drew ~28 (the upstate hardwoods, conifers and understory never appear)
   const want = (name) => !only || only.has(name);
+  stampStems();   // ([trunks v2] fields only trunks v2 reads)
   return withSmooth(true, () => {
     const species = {};
     for (const [name, o] of Object.entries(SPECIES)) {
@@ -1110,6 +1161,19 @@ function makeKit({ oldGrowth = false, park = false, bushes = false, desert = fal
       for (let sh = 0; sh < shapes; sh++) { const os = shapeOf(o, sh); o.turn.forEach((turn, v) => { const ov = varyForm(os, v, sh, k); variants.push([0, 1, 2].map((lod) => grow(4001 + k * 37 + v * 7 + sh * 1009, ov, lod, turn))); }); }
       species[name] = { h: o.H, r: o.R, variants, turn: o.turn, wet: !!o.droop, shapes, stages: o.turn.length };
     }
+    // [trunks v2, 20 Dec] the character trees of the trunk kit (trunk-species.js): built when a scene names one, or for
+    // every kit built with trunks v2 on — and always on trunks v2 themselves
+    const v2on = trunksV2(), asked = (name) => (only ? only.has(name) : v2on);   // (read before the build below turns it on)
+    withTrunks('v2', () => {
+      Object.entries(TRUNK_GROWN).forEach(([name, o], k) => {
+        if (!asked(name)) return;
+        species[name] = { h: o.H, r: o.R, variants: o.turn.map((turn, v) => [0, 1, 2].map((lod) => grow(7101 + k * 61 + v * 19, varyForm(o, v, 0, k + 40), lod, turn))), turn: o.turn, stages: o.turn.length };
+      });
+      Object.entries(TRUNK_CONIFERS).forEach(([name, o], k) => {
+        if (!asked(name)) return;
+        species[name] = { h: o.h, r: o.r, variants: [0, 1].map((v) => [0, 1, 2].map((lod) => MOUNTAIN_BUILDERS.conifer(7301 + k * 31 + v, o.make(v), lod))), turn: [0, 0] };
+      });
+    });
     // the forest-grown forms: only where a map has old growth (each variant a row in the impostor atlas)
     if (oldGrowth) for (const [name, o] of Object.entries(FOREST_FORMS)) {
       const k = Object.keys(FOREST_FORMS).indexOf(name);

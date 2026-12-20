@@ -8,13 +8,14 @@ import * as THREE from '../../../../vendor/three.js';
 import { randomSequence } from '../core/random.js';
 import { Builder, M, cyl, cone, blob } from '../core/model-builder.js';
 import { cardArrays, cardGeometry, pushCard } from './leaf-cards.js';
+import { limbPiece, trunkGeometry, barkKind } from './trunks.js';   // [trunks v2, 20 Dec]
 
 const LEAF = 0, BARK = 1;
 
 export function cipresso(v, lod) {
   const rand = randomSequence(9601 + v * 31), b = new Builder(), H = [14, 17, 11][v % 3], R = [1.1, 1.2, 1.25][v % 3];
   const greens = ['#24402b', '#2b4a30', '#1f3826', '#315136'];
-  b.as(BARK).add(cyl(.12, .2, H * .12, lod ? 4 : 6), M(), '#6b5848').as(LEAF);
+  b.as(barkKind('ridged')).add(trunkGeometry(.12, .2, H * .12, lod ? 4 : 6, 'pine', { lod, bow: 0 }), M(), '#6b5848').as(LEAF);
   // the flame: widest a third of the way up, drawn out to a soft point; the silhouette in lapped vertical tufts
   const env = (t) => R * Math.pow(Math.sin(Math.PI * Math.min(1, .12 + t * .86)), .62) * (1 - t * .34);
   if (lod === 2) {
@@ -38,11 +39,12 @@ export function pinodom(v, lod) {
   const rand = randomSequence(9701 + v * 37), b = new Builder(), H = v ? 18 : 15, R = v ? 6.2 : 5.4;
   const greens = ['#3f5d33', '#496a39', '#37522e', '#53733f'];
   const bend = (rand() - .5) * .9, top = new THREE.Vector3(bend, H * .68, (rand() - .5) * .8);
-  const limb = (p, q, r0, r1, seg) => {
+  const limb = (p, q, r0, r1, seg, st = null) => {
+    if (st) { const pc = limbPiece(p, q, r0, r1, seg, st); b.add(pc.geometry, pc.matrix, '#7d5a44'); return; }   // [trunks v2]
     const d = q.clone().sub(p), L = d.length();
     b.add(cyl(r1, r0, L, seg), new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), new THREE.Vector3(1, 1, 1)), '#7d5a44');
   };
-  b.as(BARK); limb(new THREE.Vector3(), top, .42, .28, lod ? 5 : 8);
+  b.as(barkKind('pine')); limb(new THREE.Vector3(), top, .42, .28, lod ? 5 : 8, { style: 'pine', lod, grounded: true });
   const n = lod === 2 ? 4 : lod ? 8 : 15, ribs = lod === 2 ? 0 : lod ? 4 : 7;
   for (let k = 0; k < ribs; k++) { const a = k / ribs * 6.283 + rand() * .4; limb(top, new THREE.Vector3(top.x + Math.cos(a) * R * .62, H * .84, top.z + Math.sin(a) * R * .62), .17, .06, 4); }
   b.as(LEAF);
@@ -59,7 +61,7 @@ export function pinodom(v, lod) {
 //   saule      a pollard willow: a short thick trunk with a knotted head and a ball of upright young shoots
 export function peuplier(v, lod) {
   const rand = randomSequence(9801 + v * 31), b = new Builder(), H = v ? 24 : 20, R = v ? 1.9 : 1.7, greens = ['#6f9a48', '#7ca654', '#638c40', '#86ae5c'];
-  b.as(BARK).add(cyl(.16, .34, H * .3, lod ? 5 : 7), M(), '#7d7466').as(LEAF);
+  b.as(barkKind('ridged')).add(trunkGeometry(.16, .34, H * .3, lod ? 5 : 7, 'oak', { lod, bow: 0 }), M(), '#7d7466').as(LEAF);
   const env = (t) => R * Math.pow(Math.sin(Math.PI * Math.min(1, .1 + t * .86)), .55) * (1 - t * .3);
   if (lod === 2) { for (let k = 0; k < 4; k++) { const t = (k + .5) / 4; b.add(blob(0), M(0, H * (.07 + t * .9), 0, env(t) * 1.05, H * .17, env(t) * 1.05, k), greens[k % 4]); } return b.build(); }
   b.add(cone(R * .62, H * .88, lod ? 5 : 7), M(0, H * .07, 0), greens[2]);
@@ -74,7 +76,7 @@ export function peuplier(v, lod) {
 
 export function saule(v, lod) {
   const rand = randomSequence(9901 + v * 37), b = new Builder(), h = v ? 2.6 : 2.2, greens = ['#8aa566', '#97b072', '#7d985a', '#a3ba80'];
-  b.as(BARK).add(cyl(.42, .5, h, lod ? 5 : 8), M(), '#6f6656').add(blob(lod ? 0 : 1), M(0, h, 0, .72, .5, .72), '#645b4c', .12, rand).as(LEAF);
+  b.as(barkKind('ridged')).add(trunkGeometry(.42, .5, h, lod ? 5 : 8, 'gnarled', { lod, bow: .03 }), M(), '#6f6656').add(blob(lod ? 0 : 1), M(0, h, 0, .72, .5, .72), '#645b4c', .12, rand).as(LEAF);
   const n = lod === 2 ? 3 : lod ? 9 : 22;
   for (let k = 0; k < n; k++) { const a = k * 2.399, d = lod === 2 ? .5 : .35 + rand() * 1.0; b.add(blob(lod ? 0 : 1), M(Math.cos(a) * d, h + .9 + rand() * 1.7 - d * .3, Math.sin(a) * d, lod === 2 ? 1.3 : .55, lod === 2 ? 1.6 : .95, lod === 2 ? 1.3 : .55, rand() * 6), greens[k % 4], .16, rand); }
   return b.build();
@@ -91,7 +93,7 @@ function clumps(spots, c, R, Ry, greens, rand, flat = 1) {
 export function peuplierLeaf(v, lod) {
   if (lod === 2) return peuplier(v, 2);
   const rand = randomSequence(9821 + v * 31), b = new Builder(), H = [22, 25, 17, 20][v % 4], R = [1.8, 2, 1.35, 2.3][v % 4], greens = ['#6f9a48', '#7ca654', '#638c40', '#86ae5c'], spots = [];
-  b.as(BARK).add(cyl(.05, .32, H * .9, lod ? 5 : 8), M(), '#7d7466');
+  b.as(barkKind('ridged')).add(trunkGeometry(.05, .32, H * .9, lod ? 5 : 8, 'oak', { lod, bow: .006 }), M(), '#7d7466');
   const env = (t) => R * Math.pow(Math.sin(Math.PI * Math.min(1, .1 + t * .87)), .6) * (1 - t * .25), rows = lod ? 12 : 30, per = lod ? 3 : 5;
   for (let k = 0; k < rows; k++) { const t = (k + .4) / rows, y = H * (.1 + t * .89), r = env(t) * (.85 + rand() * .35); for (let j = 0; j < per; j++) { const a = j / per * 6.283 + k * 1.3 + rand() * .6, d = r * (.35 + .6 * rand()); spots.push({ p: new THREE.Vector3(Math.cos(a) * d, y + rand() * .5, Math.sin(a) * d), s: (lod ? 1.15 : .72) * (.75 + .5 * rand()) * (.65 + .4 * r / R), up: t, out: d / R }); } }
   return { wood: b.build(), leaves: clumps(spots, new THREE.Vector3(0, H * .52, 0), R, H * .5, greens, rand), trunk: null };
@@ -99,8 +101,8 @@ export function peuplierLeaf(v, lod) {
 /** Black and maritime pine: a plated trunk, bare to past the middle, stubs of old limbs, then a few rising limbs that carry flat plates of needles, open between them. v: grown · leaning · young (leaf nearly to the ground) · broad and flat. */
 export function pino(v, lod) {
   const rand = randomSequence(9951 + v * 41), b = new Builder(), k = v % 4, H = [19, 17, 9, 15][k], R = [4.2, 4.8, 2.3, 5.4][k], from = [.52, .5, .16, .56][k], lean = [.03, .13, .02, .06][k], az = rand() * 6.283, greens = ['#3c5634', '#46623a', '#34492e', '#526e42'], spots = [];
-  const at = (t) => new THREE.Vector3(Math.cos(az) * lean * H * t * t, H * t, Math.sin(az) * lean * H * t * t), limb = (p, q, r0, r1, seg, col) => { const d = q.clone().sub(p), L = d.length(); b.add(cyl(r1, r0, L, seg), new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), new THREE.Vector3(1, 1, 1)), col); };
-  b.as(BARK); const rT = H * .019, N = lod ? 4 : 7; for (let i = 0; i < N; i++) limb(at(i / N * .96), at((i + 1) / N * .96), rT * (1 - i / N * .78), rT * (1 - (i + 1) / N * .78), lod === 2 ? 4 : lod ? 6 : 9, i / N > .5 ? '#9a6446' : '#6b5344');
+  const at = (t) => new THREE.Vector3(Math.cos(az) * lean * H * t * t, H * t, Math.sin(az) * lean * H * t * t), limb = (p, q, r0, r1, seg, col, st = null) => { if (st) { const pc = limbPiece(p, q, r0, r1, seg, st); b.add(pc.geometry, pc.matrix, col); return; } const d = q.clone().sub(p), L = d.length(); b.add(cyl(r1, r0, L, seg), new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), new THREE.Vector3(1, 1, 1)), col); };
+  b.as(barkKind('pine')); const rT = H * .019, N = lod ? 4 : 7; for (let i = 0; i < N; i++) limb(at(i / N * .96), at((i + 1) / N * .96), rT * (1 - i / N * .78), rT * (1 - (i + 1) / N * .78), lod === 2 ? 4 : lod ? 6 : 9, i / N > .5 ? '#9a6446' : '#6b5344', i ? null : { style: 'pine', lod, grounded: true });
   if (!lod && k !== 2) for (let i = 0; i < 7; i++) { const t = .2 + rand() * (from - .2), a = rand() * 6.283, p = at(t); limb(p, new THREE.Vector3(p.x + Math.cos(a) * (.5 + rand()), p.y + .1, p.z + Math.sin(a) * (.5 + rand())), .05, .015, 3, '#7d7064'); }
   const n = lod === 2 ? 5 : k === 2 ? 14 : 11;
   for (let i = 0; i < n; i++) {

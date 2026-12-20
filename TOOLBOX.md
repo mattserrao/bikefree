@@ -208,6 +208,15 @@ js/world/toolbox/
 
 **Trees, the fine look (approved by the owner, 20 Dec 2026; on the Angliru so far):** `"trees": { "look": "fine" }`. Leaves at the crown's edge, four ages of a kind chosen by place (young ones stand together), only the kinds a scene plants photographed for the far cards (about 75 % wider photos from half as much memory again), a poplar in leaves and a real pine (`pino`, for the packs' `blackpine`). `"scrub": { "edge": { "bush": 3, "sapling": 2, "bracken": 3 } }` gives a wood its edge.
 
+**Trunks v2 (20 Dec 2026; in the toolbox, on no route yet):** `"trees": { "trunks": "v2" }` (stylized-terrain scenes; a graph-city profile's `trees.trunks`; in code `withTrunks('v2', () => makeUpstateTrees(…))`). One shared trunk kit, `vegetation/trunks.js`, used by every tree builder (grown broadleaves, the tiered conifers, the 11 regional forms files, the packs):
+- the base: trunks sunk into the ground, a flare into the soil, root buttresses by kind (`STYLES`: plain, oak, beech, birch, willow, conifer, cedar, pine, palm, gum, fig, kapok, gnarled); a palm's swollen foot;
+- limb collars on the grown trees; broken limb stubs on clean boles; conifers get whorls of real limbs under their lowest tiers, dead twigs below the crown, the trunk running on up inside the crown, and a lean of a degree or two;
+- shape variety: a sweep at the foot (grown trees), out-of-round and twisting lobed sections (olives, junipers);
+- regional bark (procedural, no image memory; `decorateTreeMaterial` kinds): 9 mottled/peeling (plane, gum, zelkova, rimu), 10 ringed (palms, Cecropia), 11 deep ridged (oak, ash, chestnut, olive, elm, acacia), 12 smooth with lenticels (beech, cherry, almond). Each grown kind's style and bark: `upstate-trees.js V2_STEMS`; each form names its own (`barkKind('…')`, `{ style, lod }` on its grounded limb).
+- new character trees, `vegetation/trunk-species.js`, built when a scene names them in `suite.trees` (or for every kit with the switch on): `oakOld` (northeast wolf oak), `olivoAntico` (Mediterranean, Morocco), `ceiba` (Andes kapok on plank buttresses), `ghostgum` (Australia), `lenga` (Patagonia), `kauri` (New Zealand), `keyakiOld` (Japan shrine zelkova), `oldspruce` (Alps, Norway), `cedreAtlas` (Morocco).
+- cost: mid tier unchanged (the far models keep their cylinders); near tier about +4 % on broadleaves and +60 triangles a conifer (~+25 %), ~5 % on the near band overall.
+- With it off every kit and pack is byte-identical to before: `test/trunks.test.mjs` holds the digest. Look at it: `tools/trunk-gallery.html` (old | v2 by region, `?view=trunk`, `?region=`, `?only=`), headless `node tools/snap_trunks.mjs --region alps --view trunk`.
+
 **Smoothness rules learned here:** look the land up once for a 4 m square, not for every plant; turn a plant away by its random number before any lookup; let one layer work in a frame; draw a map that follows the rider in parts (`atmosphere/fine-sun.js` draws nine, one a frame).
 
 ### materials

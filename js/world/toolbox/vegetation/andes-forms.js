@@ -13,6 +13,7 @@
 import * as THREE from '../../../../vendor/three.js';
 import { randomSequence } from '../core/random.js';
 import { Builder, M, cyl, blob } from '../core/model-builder.js';
+import { limbPiece, trunkGeometry, barkKind } from './trunks.js';   // [trunks v2, 20 Dec]
 
 const LEAF = 0, BARK = 1;
 
@@ -97,9 +98,9 @@ function lobedDisc(r, n, cup, lobe = .35) {
 export function palm(v, lod) {
   const rand = randomSequence(9101 + v * 17), b = new Builder();
   const H = v ? 11 : 17, bulge = v ? 0 : .08;
-  b.as(BARK).add(cyl(.2, .28 + bulge, H * .5, lod ? 6 : 9), M(), '#9a9890');
+  b.as(barkKind('ringed')).add(trunkGeometry(.2, .28 + bulge, H * .5, lod ? 6 : 9, 'palm', { lod, bow: 0 }), M(), '#9a9890');
   b.add(cyl(.18, .2, H * .4, lod ? 6 : 9), M(0, H * .5, 0), '#a7a59c');
-  if (!v) b.add(cyl(.17, .19, H * .09, lod ? 6 : 8), M(0, H * .9, 0), '#5f7f3a');   // the crownshaft
+  if (!v) b.as(BARK).add(cyl(.17, .19, H * .09, lod ? 6 : 8), M(0, H * .9, 0), '#5f7f3a');   // the crownshaft
   b.as(LEAF);
   const top = H * (v ? .92 : .99), n = lod === 2 ? 6 : lod ? 9 : 14, seg = lod === 2 ? 2 : lod ? 4 : 7;
   const greens = ['#4f7a32', '#5a8637', '#46702d', '#6b8f3e'];
@@ -119,7 +120,7 @@ export function palm(v, lod) {
 export function treefern(v, lod) {
   const rand = randomSequence(9201 + v * 13), b = new Builder();
   const H = v ? 4.5 : 7;
-  b.as(BARK).add(cyl(.17, .24, H, lod ? 5 : 7), M(0, 0, 0, 1, 1, 1, 0, (rand() - .5) * .08, (rand() - .5) * .08), '#3d3329');
+  b.as(barkKind('ridged')).add(trunkGeometry(.17, .24, H, lod ? 5 : 7, 'palm', { lod, bow: .02 }), M(0, 0, 0, 1, 1, 1, 0, (rand() - .5) * .08, (rand() - .5) * .08), '#3d3329');
   if (!lod) b.add(cyl(.26, .2, H * .18, 7), M(0, H * .8, 0), '#5a4a36');   // the old frond bases under the crown
   b.as(LEAF);
   const n = lod === 2 ? 7 : lod ? 10 : 16, seg = lod === 2 ? 2 : lod ? 4 : 6;
@@ -182,14 +183,14 @@ export function platano(v, lod) {
 export function yarumo(v, lod) {
   const rand = randomSequence(9501 + v * 29), b = new Builder();
   const H = v ? 12 : 16;
-  b.as(BARK).add(cyl(.14, .22, H * .62, lod ? 5 : 7), M(), '#b9b6aa');
+  b.as(barkKind('ringed')).add(trunkGeometry(.14, .22, H * .62, lod ? 5 : 7, 'plain', { lod, bow: .015 }), M(), '#b9b6aa');
   const limbs = lod === 2 ? 3 : v ? 4 : 5;
   for (let k = 0; k < limbs; k++) {
     const a = k * 2.399 + rand() * .4, tilt = .35 + rand() * .3, len = H * (.3 + rand() * .12);
     const base = new THREE.Vector3(0, H * (.56 + rand() * .06), 0);
     const d = new THREE.Vector3(Math.cos(a) * Math.sin(tilt), Math.cos(tilt), Math.sin(a) * Math.sin(tilt));
     const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d);
-    b.as(BARK).add(cyl(.06, .1, len, lod ? 4 : 5), new THREE.Matrix4().compose(base, q, new THREE.Vector3(1, 1, 1)), '#b3b0a4');
+    b.as(barkKind('ringed')).add(cyl(.06, .1, len, lod ? 4 : 5), new THREE.Matrix4().compose(base, q, new THREE.Vector3(1, 1, 1)), '#b3b0a4');
     const tip = base.clone().addScaledVector(d, len);
     b.as(LEAF);
     // ([ascenso polish, 12 Dec] Cecropia leaves are 30–60 cm across, in clusters at the limb tips: the 2.5 m discs read
