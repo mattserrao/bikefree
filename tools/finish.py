@@ -49,7 +49,11 @@ def F(climate, light, az=None, *, ground='#8f9674', elev=None, sat=1.0, scrub=No
     return dict(climate=climate, light=light, az=az, ground=ground, elev=elev, sat=sat, scrub=scrub or {}, relief=relief or {}, high=high, trees=trees or {}, haze=haze, no=no, also=also)
 
 
-FINISH = {}
+FINISH = {
+    # Switzerland, Austria, the Dolomites, the Stelvio
+    'stelvio': F('alp', 'morning', high=1900), 'furka': F('alp', 'afternoon', high=1500), 'tremola': F('alp', 'morning', high=1500), 'glockner': F('alp', 'morning', high=1750),
+    'lavaux': F('hills', 'late', ground='#a89a78', scrub={'perHa': 60}), 'trecime': F('alp', 'afternoon', high=1850, relief={'drama': .35, 'gullyM': 360, 'depth': .28}),
+}
 
 
 def apply(rid, S):
