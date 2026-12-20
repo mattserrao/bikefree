@@ -9,12 +9,13 @@ A scene script says WHAT stands near WHICH metre; this finds the exact spot. For
 its own height or hung in the air) it looks along the road (up to 120 m; 8 m in a town), farther out (up to 14 m) and on the other side for ground that
 is level under the whole footprint, off the road, clear of map houses and of the models already set; the nearest good spot wins. A piece of a run (a fence,
 a hedge, a lamp: more than 60 of one model) never moves: it goes where something stands in it or where the ground is too steep for it.
-A spot of which the script is certain: put(…, keep=True) (the mark is taken out of the scene).
+Walls and fences that stand on a steep edge on purpose: name them in KEEP_RUNS. A spot of which the script is certain: put(…, keep=True) (the mark is taken out of the scene).
 The scripts apply the moves themselves (italy_scenes.main), offline; an entry whose metre the script changes is simply no longer moved: run this again.
 """
 import glob, json, math, os, re, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); DIR = os.path.join(HERE, 'sources', 'settle')
 
+KEEP_RUNS = re.compile(r'(klipmuur|takegaki|vigna|wingerd)')      # (dry-stone walls on the drop side, bamboo fences, vines: never left out)
 CAR = re.compile(r'(auto|coche|car|camper|camioneta|ute|bus|bakkie|taxi|moto|kombi|truck|camion)\d*$')
 
 
@@ -124,7 +125,7 @@ def main():
         run = lambda **e: subprocess.run([sys.executable, script, rid], check=True, capture_output=True, text=True, cwd=ROOT, env={**os.environ, **e})
         if '--clear' in sys.argv: os.path.exists(f) and os.remove(f); run(); continue
         run(BIKEFREE_RAW='1'); M, n = solve(rid)
-        if '--dry' not in sys.argv: os.makedirs(DIR, exist_ok=True); open(f, 'w').write('{\n' + ',\n'.join(f'{json.dumps(k)}: {json.dumps(v)}' for k, v in M.items()) + '\n}\n')
+        if '--dry' not in sys.argv: os.makedirs(DIR, exist_ok=True); open(f, 'w').write('{\n' + ',\n'.join(f'{json.dumps(k)}: {json.dumps(v)}' for k, v in M.items() if not (v is None and KEEP_RUNS.search(k))) + '\n}\n')
         run(); print(f'{rid}: ' + ', '.join(f'{v} {k}' for k, v in n.items()))
 
 
