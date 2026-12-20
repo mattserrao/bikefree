@@ -3576,6 +3576,15 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.38.0 — Scenery run 1: the toolbox's finish on 46 landscape routes (PRs #239–#245, 20 Dec)
+
+Owner: "The order is correct to me… Once aligned, begin"; one branch per region, full treatment, colour and time of day may change.
+
+- [x] `tools/finish.py`: a route's scenery from one line (climate, light, what differs); `tools/polish/strip.mjs`: a whole route on one sheet.
+- [x] Alps, Patagonia, United States, Norway, New Zealand, Andes and Colombia, Italy, Greece, Australia, Japan, Taiwan, Isle of Man, the Cape, the Sahara: plants, stones, tufts, cut mountains, fine trees, grey roads; 35 routes in a new light.
+- [x] Fine trees on every other map. Shared fixes: even house walls, broken-block stones, blossom without brown, conifers clear of the lane, single middle line in the US, scattered trees grown again.
+- [x] Mac (M4, High): 13–18 ms a frame, the new scenery about 1 ms of it.
+
 ## v1.37.0 — Scenery: cut mountains, open ground, the fine trees (branches `scenery-shared`, `scenery-spain`, `scenery-france`, `scenery-morocco`, `scenery-southafrica`, `tree-pilot`, 20 Dec)
 
 Owner: "improving landscape, mountains, scenery on these challenging routes"; then "Excellent improvement to trees, approved", "Merge first".
