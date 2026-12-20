@@ -61,5 +61,6 @@
   "boards": [{"atM": 50, "kind": "info", "style": "co", "title": "Vuelta al Salar", "lines": ["Colchani – Monumento – Colchani", "23,7 km"], "side": "right"}, {"atM": 120, "kind": "town", "style": "co", "title": "Colchani", "lines": ["3 665 m.s.n.m."]}, {"atM": 4300, "kind": "info", "style": "co", "title": "Salar de Uyuni", "lines": ["3 656 m.s.n.m."], "side": "right"}],
   "finishView": {"coastM": 24, "brakeMps2": 4, "lane": -0.28, "turnDeg": 70, "side": "left", "swingS": 6, "holdS": 4, "arcM": 9, "arcUpM": 8, "liftM": 24, "summaryDelayS": 30, "pushM": -8, "pitchDeg": -4, "viewDeg": 112, "bearingDeg": 262},
   "roadStub": {"lengthM": 3, "markings": "it"},
-  "qcAccept": [{"check": "heading-jitter", "fromM": 0, "toM": 60, "why": "the village street’s corner at the start, as mapped (ridden at walking pace)"}]
+  "qcAccept": [{"check": "heading-jitter", "fromM": 0, "toM": 60, "why": "the village street’s corner at the start, as mapped (ridden at walking pace)"}],
+  "homes": {"set": "altiplano", "map": true, "seed": 570}
 }

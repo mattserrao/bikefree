@@ -62,6 +62,7 @@
   "finishView": {"coastM": 28, "brakeMps2": 4, "lane": -0.28, "turnDeg": 70, "side": "left", "swingS": 6, "holdS": 4, "arcM": 10, "arcUpM": 8, "liftM": 62, "summaryDelayS": 30, "pushM": 110, "pitchDeg": -14, "viewDeg": 112, "bearingDeg": 334},
   "roadStub": {"lengthM": 2, "markings": "it"},
   "rocks": {"kind": "granite", "amount": 1, "sizeM": 12, "veg": 0.9, "crags": 0.8},
+  "homes": {"set": "sacredvalley", "map": true, "seed": 1162},
   "scrub": {"kinds": {"bracken": 4, "bush": 4}, "perHa": 190, "stones": 0.3, "tufts": 0.8, "tuftTint": [0.5, 0.72, 0.3], "edge": {"bush": 4, "bracken": 4, "sapling": 1}},
   "relief": {"amount": 1, "drama": 0.25, "sharpen": 0.9, "gullyM": 400, "depth": 0.24},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 1.0, "highlights": [0.53, 0.51, 0.48]},
