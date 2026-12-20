@@ -65,6 +65,7 @@
   "sky": {"shafts": 1, "flare": 2},
   "oldTown": {"kit": ["models/town/town-it.json", "models/town/town-things.json"], "seed": 11, "stretches": [{"fromM": 3880, "toM": 4420, "roadM": 3.5, "walkM": 2.9, "slabs": false}, {"fromM": 8790, "toM": 9050, "roadM": 3.5, "walkM": 2.9, "slabs": false}, {"fromM": 11290, "toM": 11650, "roadM": 3.5, "walkM": 2.9, "slabs": false}], "busy": [[4030, 4420]], "bounce": {"color": "#d0ab86", "k": 0.36}, "strings": [[3910, 4400, 28], [8820, 9030, 28], [11320, 11630, 28]]},
   "rocks": {"kind": "bedded", "amount": 0.8, "sizeM": 9, "veg": 0.7, "crags": 0.6},
+  "homes": {"set": "lakes", "map": true, "seed": 851},
   "scrub": {"kinds": {"bracken": 3, "bush": 2, "tussock": 2}, "perHa": 150, "stones": 0.3, "tufts": 0.9, "tuftTint": [0.56, 0.78, 0.3], "edge": {"bush": 3, "sapling": 2, "bracken": 3}},
   "relief": {"amount": 0.9, "drama": 0.25, "sharpen": 0.9, "gullyM": 420, "depth": 0.2}
 }

@@ -68,5 +68,6 @@
   "qcAccept": [{"check": "path-jog", "fromM": 28480, "toM": 28680, "why": "the tightest of the Dadès hairpins, as tight as they are"}],
   "rocks": {"kind": "bedded", "amount": 1.1, "sizeM": 11, "veg": 0.08, "crags": 1.1},
   "scrub": {"kinds": {"thorn": 3, "sage": 3, "karoo": 1}, "perHa": 130, "stones": 1, "tufts": 0.2, "tuftTint": [0.9, 0.74, 0.42]},
-  "relief": {"amount": 1.1, "drama": 0.3, "sharpen": 0.9, "gullyM": 400, "depth": 0.24}
+  "relief": {"amount": 1.1, "drama": 0.3, "sharpen": 0.9, "gullyM": 400, "depth": 0.24},
+  "homes": {"set": "atlas", "map": true, "seed": 513}
 }

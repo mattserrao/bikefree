@@ -66,5 +66,6 @@
   "finishView": {"coastM": 26, "brakeMps2": 2.6, "lane": -0.28, "turnDeg": 70, "side": "right", "swingS": 6, "holdS": 4, "arcM": 8, "arcUpM": 5, "liftM": 14, "summaryDelayS": 30, "pushM": 8, "pitchDeg": -6, "viewDeg": 112, "bearingDeg": 20},
   "rocks": {"kind": "bedded", "amount": 1.1, "sizeM": 10, "veg": 0.3, "crags": 1},
   "scrub": {"kinds": {"karoo": 4, "sage": 3, "thorn": 1}, "perHa": 150, "stones": 0.9, "tufts": 0.4, "tuftTint": [0.9, 0.74, 0.42], "high": {"fromM": 1200, "kinds": {"fynbos": 4, "tussock": 2, "sage": 1}}},
-  "relief": {"amount": 1.1, "drama": 0.3, "sharpen": 1, "gullyM": 420, "depth": 0.24}
+  "relief": {"amount": 1.1, "drama": 0.3, "sharpen": 1, "gullyM": 420, "depth": 0.24},
+  "homes": {"set": "karoo", "map": true, "seed": 977}
 }

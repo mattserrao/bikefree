@@ -61,5 +61,6 @@
   "finishView": {"coastM": 26, "brakeMps2": 4, "lane": -0.28, "turnDeg": 70, "side": "left", "swingS": 6, "holdS": 4, "arcM": 10, "arcUpM": 8, "liftM": 22, "summaryDelayS": 30, "pushM": 20, "pitchDeg": -10, "viewDeg": 112, "bearingDeg": 330},
   "rocks": {"kind": "karst", "amount": 1.1, "sizeM": 10, "veg": 0.3, "crags": 1.2},
   "scrub": {"kinds": {"garrigue": 3, "tussock": 3, "juniper": 1}, "perHa": 170, "stones": 1, "tufts": 0.5, "tuftTint": [0.68, 0.74, 0.42]},
-  "relief": {"amount": 1.1, "drama": 0.25, "sharpen": 0.9, "gullyM": 360, "depth": 0.22}
+  "relief": {"amount": 1.1, "drama": 0.25, "sharpen": 0.9, "gullyM": 360, "depth": 0.22},
+  "homes": {"set": "mallorca", "map": true, "seed": 936}
 }

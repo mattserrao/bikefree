@@ -67,6 +67,7 @@
   "finishView": {"coastM": 26, "brakeMps2": 2.6, "lane": -0.28, "turnDeg": 70, "side": "left", "swingS": 6, "holdS": 4, "arcM": 8, "arcUpM": 4, "liftM": 10, "summaryDelayS": 30, "pushM": 8, "pitchDeg": 2, "viewDeg": 112, "bearingDeg": 272},
   "qcAccept": [{"check": "verge-wall", "fromM": 1900, "toM": 9300, "why": "the ledge and the half-tunnel: rock straight up from the road’s inner edge and a drop off its outer one are what this road is (scene \"ledge\")"}, {"check": "verge-step", "fromM": 1900, "toM": 9300, "why": "the ledge and the half-tunnel: rock straight up from the road’s inner edge and a drop off its outer one are what this road is (scene \"ledge\")"}, {"check": "mesh-coarse", "fromM": 1900, "toM": 9300, "why": "the ledge and the half-tunnel: rock straight up from the road’s inner edge and a drop off its outer one are what this road is (scene \"ledge\")"}],
   "rocks": {"kind": "bedded", "amount": 1.1, "sizeM": 10, "veg": 0.4, "crags": 1},
+  "homes": {"set": "cape", "map": true, "seed": 843},
   "scrub": {"kinds": {"garrigue": 4, "thorn": 2, "tussock": 2, "lavender": 1}, "perHa": 170, "stones": 0.7, "tufts": 0.7, "tuftTint": [0.64, 0.74, 0.38], "edge": {"bush": 3, "holly": 2, "bracken": 1}},
   "relief": {"amount": 0.9, "drama": 0.25, "sharpen": 0.9, "gullyM": 400, "depth": 0.2},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 1.0, "highlights": [0.53, 0.51, 0.48]},
