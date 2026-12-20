@@ -164,10 +164,10 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `au_parkwall` | southern/sydney.json | 328 / 100 | sydney |
 | `au_townhall` | southern/sydney.json | 2210 / 832 | sydney |
 | `au_townhall-glow` | southern/sydney.json | 372 | sydney |
-| `chalet` | town/town-al.json | 6167 / 1923 / 867 | — |
-| `dauphine` | town/town-al.json | 2598 / 1342 / 632 | — |
-| `grange` | town/town-al.json | 975 / 459 / 193 | — |
-| `hotelalp` | town/town-al.json | 8453 / 2923 / 1103 | — |
+| `chalet` | town/town-al.json | 6167 / 1923 / 867 | alpedhuez |
+| `dauphine` | town/town-al.json | 2598 / 1342 / 632 | alpedhuez |
+| `grange` | town/town-al.json | 975 / 459 / 193 | alpedhuez |
+| `hotelalp` | town/town-al.json | 8453 / 2923 / 1103 | alpedhuez |
 | `casona_as` | town/town-as.json | 6609 / 1902 / 920 | angliru |
 | `galeria` | town/town-as.json | 1475 / 628 / 162 | angliru |
 | `horreo` | town/town-as.json | 530 / 424 / 294 | angliru |
@@ -177,11 +177,11 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `humilde` | town/town-ba.json | 1254 / 676 / 196 | picodeaguila, routes/scenes/km18.json, vallesagrado |
 | `ladrillo` | town/town-ba.json | 1706 / 1092 / 364 | picodeaguila, routes/scenes/km18.json, vallesagrado |
 | `muro` | town/town-ba.json | 326 / 290 / 222 | picodeaguila, routes/scenes/km18.json, vallesagrado |
-| `balcones` | town/town-bc.json | 8198 / 3430 / 1404 | jaizkibel, madrid |
-| `cafegran` | town/town-bc.json | 7122 / 4296 / 1440 | jaizkibel, madrid |
-| `ensanche` | town/town-bc.json | 8222 / 5082 / 1926 | jaizkibel, madrid |
-| `granvia` | town/town-bc.json | 9490 / 5674 / 1806 | jaizkibel, madrid |
-| `hotelito` | town/town-bc.json | 9090 / 3822 / 1524 | jaizkibel, madrid |
+| `balcones` | town/town-bc.json | 8198 / 3430 / 1404 | jaizkibel, madrid, paris |
+| `cafegran` | town/town-bc.json | 7122 / 4296 / 1440 | jaizkibel, madrid, paris |
+| `ensanche` | town/town-bc.json | 8222 / 5082 / 1926 | jaizkibel, madrid, paris |
+| `granvia` | town/town-bc.json | 9490 / 5674 / 1806 | jaizkibel, madrid, paris |
+| `hotelito` | town/town-bc.json | 9090 / 3822 / 1524 | jaizkibel, madrid, paris |
 | `balconada` | town/town-co.json | 4045 / 2126 / 878 | chicamocha, cocora, letras |
 | `cafe` | town/town-co.json | 4690 / 1670 / 792 | chicamocha, cocora, letras |
 | `casabaja` | town/town-co.json | 2511 / 1188 / 482 | chicamocha, cocora, letras |
@@ -202,28 +202,28 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `solariega` | town/town-eu.json | 4528 / 2388 / 1158 | angliru, jaizkibel |
 | `taberna` | town/town-eu.json | 3489 / 1948 / 836 | angliru, jaizkibel |
 | `vasca` | town/town-eu.json | 4154 / 2066 / 878 | angliru, jaizkibel |
-| `alta` | town/town-it.json | 7107 / 2512 / 1264 | cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, siena |
-| `arcata` | town/town-it.json | 6174 / 2348 / 1000 | cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, siena |
-| `bottega` | town/town-it.json | 5440 / 1836 / 818 | cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, siena |
-| `giardino` | town/town-it.json | 3948 / 1756 / 484 | cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, siena |
-| `loggia` | town/town-it.json | 5067 / 2098 / 994 | cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, siena |
-| `osteria` | town/town-it.json | 6940 / 2772 / 1054 | cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, siena |
-| `palazzo` | town/town-it.json | 6150 / 3080 / 840 | cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, siena |
-| `portale` | town/town-it.json | 6041 / 2464 / 1280 | cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, siena |
-| `rimessa` | town/town-it.json | 4251 / 1834 / 782 | cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, siena |
-| `stretta` | town/town-it.json | 4701 / 1882 / 862 | cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, siena |
-| `torre` | town/town-it.json | 3494 / 1826 / 754 | cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, siena |
-| `voltone` | town/town-it.json | 3577 / 1310 / 594 | cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, siena |
+| `alta` | town/town-it.json | 7107 / 2512 / 1264 | alpedhuez, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, ventoux |
+| `arcata` | town/town-it.json | 6174 / 2348 / 1000 | alpedhuez, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, ventoux |
+| `bottega` | town/town-it.json | 5440 / 1836 / 818 | alpedhuez, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, ventoux |
+| `giardino` | town/town-it.json | 3948 / 1756 / 484 | alpedhuez, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, ventoux |
+| `loggia` | town/town-it.json | 5067 / 2098 / 994 | alpedhuez, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, ventoux |
+| `osteria` | town/town-it.json | 6940 / 2772 / 1054 | alpedhuez, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, ventoux |
+| `palazzo` | town/town-it.json | 6150 / 3080 / 840 | alpedhuez, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, ventoux |
+| `portale` | town/town-it.json | 6041 / 2464 / 1280 | alpedhuez, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, ventoux |
+| `rimessa` | town/town-it.json | 4251 / 1834 / 782 | alpedhuez, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, ventoux |
+| `stretta` | town/town-it.json | 4701 / 1882 / 862 | alpedhuez, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, ventoux |
+| `torre` | town/town-it.json | 3494 / 1826 / 754 | alpedhuez, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, ventoux |
+| `voltone` | town/town-it.json | 3577 / 1310 / 594 | alpedhuez, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, ventoux |
 | `arcades` | town/town-mc.json | 3384 / 1760 / 728 | — |
 | `dar` | town/town-mc.json | 2156 / 1202 / 660 | — |
 | `jnane` | town/town-mc.json | 2420 / 1072 / 366 | — |
 | `riad` | town/town-mc.json | 2582 / 1504 / 654 | — |
 | `souk` | town/town-mc.json | 1582 / 982 / 286 | — |
 | `tighremt` | town/town-mc.json | 1612 / 808 / 472 | — |
-| `bourgeois` | town/town-nb.json | 2307 / 1532 / 530 | — |
-| `brique` | town/town-nb.json | 1573 / 816 / 298 | — |
-| `estaminet` | town/town-nb.json | 1802 / 914 / 214 | — |
-| `filature` | town/town-nb.json | 2866 / 1900 / 672 | — |
+| `bourgeois` | town/town-nb.json | 2307 / 1532 / 530 | roubaix |
+| `brique` | town/town-nb.json | 1573 / 816 / 298 | roubaix |
+| `estaminet` | town/town-nb.json | 1802 / 914 / 214 | roubaix |
+| `filature` | town/town-nb.json | 2866 / 1900 / 672 | roubaix |
 | `adobe_` | town/town-pe.json | 1667 / 822 / 218 | vallesagrado |
 | `cancha` | town/town-pe.json | 1926 / 804 / 276 | vallesagrado |
 | `casainca` | town/town-pe.json | 3475 / 1320 / 538 | vallesagrado |
@@ -272,19 +272,19 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 
 | id | kit | triangles (LOD 0 / 1 / 2) | used by |
 |---|---|---|---|
-| `bici` | town/town-things.json | 474 / 354 / 354 | angliru, cartagena, chicamocha, cipressapoggio, cocora, ghisallo, jaizkibel, letras, madrid, picodeaguila, routes/scenes/km18.json, siena, vallesagrado |
-| `carreta` | town/town-things.json | 1372 / 610 / 292 | angliru, cartagena, chicamocha, cipressapoggio, cocora, ghisallo, jaizkibel, letras, madrid, picodeaguila, routes/scenes/km18.json, siena, vallesagrado |
-| `cestino` | town/town-things.json | 108 / 72 / 72 | angliru, cartagena, chicamocha, cipressapoggio, cocora, ghisallo, jaizkibel, letras, madrid, picodeaguila, routes/scenes/km18.json, siena, vallesagrado |
-| `ciuffi` | town/town-things.json | 184 / 64 / 20 | angliru, cartagena, chicamocha, cipressapoggio, cocora, ghisallo, jaizkibel, letras, madrid, picodeaguila, routes/scenes/km18.json, siena, vallesagrado |
-| `ciuffo` | town/town-things.json | 52 / 20 / 6 | angliru, cartagena, chicamocha, cipressapoggio, cocora, ghisallo, jaizkibel, letras, madrid, picodeaguila, routes/scenes/km18.json, siena, vallesagrado |
-| `colonnino` | town/town-things.json | 144 / 36 / 36 | angliru, cartagena, chicamocha, cipressapoggio, cocora, ghisallo, jaizkibel, letras, madrid, picodeaguila, routes/scenes/km18.json, siena, vallesagrado |
-| `costales` | town/town-things.json | 441 / 177 / 177 | angliru, cartagena, chicamocha, cipressapoggio, cocora, ghisallo, jaizkibel, letras, madrid, picodeaguila, routes/scenes/km18.json, siena, vallesagrado |
-| `limoni` | town/town-things.json | 836 / 290 / 122 | angliru, cartagena, chicamocha, cipressapoggio, cocora, ghisallo, jaizkibel, letras, madrid, picodeaguila, routes/scenes/km18.json, siena, vallesagrado |
-| `mecedora` | town/town-things.json | 480 / 480 / 480 | angliru, cartagena, chicamocha, cipressapoggio, cocora, ghisallo, jaizkibel, letras, madrid, picodeaguila, routes/scenes/km18.json, siena, vallesagrado |
-| `panca` | town/town-things.json | 32 / 32 / 32 | angliru, cartagena, chicamocha, cipressapoggio, cocora, ghisallo, jaizkibel, letras, madrid, picodeaguila, routes/scenes/km18.json, siena, vallesagrado |
-| `tavolini` | town/town-things.json | 632 / 488 / 488 | angliru, cartagena, chicamocha, cipressapoggio, cocora, ghisallo, jaizkibel, letras, madrid, picodeaguila, routes/scenes/km18.json, siena, vallesagrado |
-| `vasi` | town/town-things.json | 594 / 252 / 132 | angliru, cartagena, chicamocha, cipressapoggio, cocora, ghisallo, jaizkibel, letras, madrid, picodeaguila, routes/scenes/km18.json, siena, vallesagrado |
-| `vespa` | town/town-things.json | 694 / 598 / 598 | angliru, cartagena, chicamocha, cipressapoggio, cocora, ghisallo, jaizkibel, letras, madrid, picodeaguila, routes/scenes/km18.json, siena, vallesagrado |
+| `bici` | town/town-things.json | 474 / 354 / 354 | alpedhuez, angliru, cartagena, chicamocha, cipressapoggio, cocora, ghisallo, jaizkibel, letras, madrid, paris, picodeaguila, roubaix, routes/scenes/km18.json, siena, vallesagrado, ventoux |
+| `carreta` | town/town-things.json | 1372 / 610 / 292 | alpedhuez, angliru, cartagena, chicamocha, cipressapoggio, cocora, ghisallo, jaizkibel, letras, madrid, paris, picodeaguila, roubaix, routes/scenes/km18.json, siena, vallesagrado, ventoux |
+| `cestino` | town/town-things.json | 108 / 72 / 72 | alpedhuez, angliru, cartagena, chicamocha, cipressapoggio, cocora, ghisallo, jaizkibel, letras, madrid, paris, picodeaguila, roubaix, routes/scenes/km18.json, siena, vallesagrado, ventoux |
+| `ciuffi` | town/town-things.json | 184 / 64 / 20 | alpedhuez, angliru, cartagena, chicamocha, cipressapoggio, cocora, ghisallo, jaizkibel, letras, madrid, paris, picodeaguila, roubaix, routes/scenes/km18.json, siena, vallesagrado, ventoux |
+| `ciuffo` | town/town-things.json | 52 / 20 / 6 | alpedhuez, angliru, cartagena, chicamocha, cipressapoggio, cocora, ghisallo, jaizkibel, letras, madrid, paris, picodeaguila, roubaix, routes/scenes/km18.json, siena, vallesagrado, ventoux |
+| `colonnino` | town/town-things.json | 144 / 36 / 36 | alpedhuez, angliru, cartagena, chicamocha, cipressapoggio, cocora, ghisallo, jaizkibel, letras, madrid, paris, picodeaguila, roubaix, routes/scenes/km18.json, siena, vallesagrado, ventoux |
+| `costales` | town/town-things.json | 441 / 177 / 177 | alpedhuez, angliru, cartagena, chicamocha, cipressapoggio, cocora, ghisallo, jaizkibel, letras, madrid, paris, picodeaguila, roubaix, routes/scenes/km18.json, siena, vallesagrado, ventoux |
+| `limoni` | town/town-things.json | 836 / 290 / 122 | alpedhuez, angliru, cartagena, chicamocha, cipressapoggio, cocora, ghisallo, jaizkibel, letras, madrid, paris, picodeaguila, roubaix, routes/scenes/km18.json, siena, vallesagrado, ventoux |
+| `mecedora` | town/town-things.json | 480 / 480 / 480 | alpedhuez, angliru, cartagena, chicamocha, cipressapoggio, cocora, ghisallo, jaizkibel, letras, madrid, paris, picodeaguila, roubaix, routes/scenes/km18.json, siena, vallesagrado, ventoux |
+| `panca` | town/town-things.json | 32 / 32 / 32 | alpedhuez, angliru, cartagena, chicamocha, cipressapoggio, cocora, ghisallo, jaizkibel, letras, madrid, paris, picodeaguila, roubaix, routes/scenes/km18.json, siena, vallesagrado, ventoux |
+| `tavolini` | town/town-things.json | 632 / 488 / 488 | alpedhuez, angliru, cartagena, chicamocha, cipressapoggio, cocora, ghisallo, jaizkibel, letras, madrid, paris, picodeaguila, roubaix, routes/scenes/km18.json, siena, vallesagrado, ventoux |
+| `vasi` | town/town-things.json | 594 / 252 / 132 | alpedhuez, angliru, cartagena, chicamocha, cipressapoggio, cocora, ghisallo, jaizkibel, letras, madrid, paris, picodeaguila, roubaix, routes/scenes/km18.json, siena, vallesagrado, ventoux |
+| `vespa` | town/town-things.json | 694 / 598 / 598 | alpedhuez, angliru, cartagena, chicamocha, cipressapoggio, cocora, ghisallo, jaizkibel, letras, madrid, paris, picodeaguila, roubaix, routes/scenes/km18.json, siena, vallesagrado, ventoux |
 
 ### landmark (118)
 
@@ -3212,7 +3212,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `title` |  | scene title | 77 |
 | `region` |  | region name shown in the app | 78 |
 | `description` |  | one line about the look | 78 |
-| `note` |  | free note for builders | 12 |
+| `note` |  | free note for builders | 11 |
 | `seed` |  | random seed for every scatter | 78 |
 | `biome` |  | forest \| alpine \| coast \| desert \| tropical \| city (informational; presets are by biome) | 77 |
 | `preview` | positionM, camera, time | where the route picker preview looks | 77 |
@@ -3222,13 +3222,13 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `terrainBuild` | padM, coarseM, fineM, fineCellM, lakes, minLakeHa, lakeNames, gpx, rivers, osmWater, coastline, osmCorridorM, box, lat0, lakeLevels, nameRadiusM, bareEarthM, spotHeights, flatten, inland, despikeM, spotReachM, walledRiver, riverPools, moats, levels, coastlineAll, harbours, lakeOffRoadM, seaPoints, seaSpots, lagoonsAtSea, lowLandM, caps, mapLakes | ([region toolbox] mapLakes: every mapped lake laid flat at its own height, for countries whose elevation data is radar; coastline "points" with seaPoints: a channel with land on all sides; [colombia 2] lagoonsAtSea: mapped water stands at sea level; caps [{ b… | 77 |
 | `buildingStyles` | fromM, toM, walls, roofs, trim, stone, pitch, eaveM, blockAreaM2, balconies | map-footprint buildings: wall, roof and shutter colours, stone plinths and roof pitch by stretch | 1 |
 | `buildings` | reachM, chunkM, landmarks | map-footprint buildings: draw reach, stretch size, landmark shapes by name ("tent") | 64 |
-| `buildingKit` | detailM, dressingM, chunkM, reachM, detailReachM, detailBudgetMs, lowKeepM, dusk, cityFacades, styles, style, centre, altstadtM, innerM, overrides, stoneGlassM, why | map-footprint buildings drawn by the building kit (cities: homes, and textured facades for the rest): archetypes, textured walls and roofs, windows, wings, balconies, dormers, chimneys, lean-tos and ground dressing, by regional style per stretch (presets.js);… | 73 |
+| `buildingKit` | detailM, dressingM, chunkM, reachM, detailReachM, detailBudgetMs, lowKeepM, dusk, cityFacades, styles, style, centre, altstadtM, innerM, overrides, stoneGlassM, why | map-footprint buildings drawn by the building kit (cities: homes, and textured facades for the rest): archetypes, textured walls and roofs, windows, wings, balconies, dormers, chimneys, lean-tos and ground dressing, by regional style per stretch (presets.js);… | 72 |
 | `cables` | lifts, power, reachM, move | ski lifts and power lines from the map (places file): pylons, stations, chairs, poles, wires | 63 |
 | `dams` | crestM, lines, centred, crestWidthM, model, modelLengthM, extendM, footprintM | dams from the map (places file), or the scene's own crest lines (lines: [{ name, pts: [[lat, lon], …] }]); concrete walls along the crest; crestM by name; centred: the line is the road over the crest | 2 |
-| `streetFurniture` |  | [route polish 4] country routes: benches, bins, post boxes, café tables … by region on the sidewalks (andenes) — on by itself; false: none | 3 |
+| `streetFurniture` |  | [route polish 4] country routes: benches, bins, post boxes, café tables … by region on the sidewalks (andenes) — on by itself; false: none | 4 |
 | `frontRow` | sets, skip | [route polish 4] country routes: the regions' own Blender houses (models/fronts) in the place of the map's buildings nearest the road — on by itself, by country; sets: other sets ([]: none); skip: [[fromM, toM], …] stretches that keep the map's own buildings | 4 |
 | `heroFronts` | fromM, toM, maxOffM, maxAreaM2, share, assets | [ascenso polish] the map's buildings fronting the road drawn as whole hero houses from the scene's kits (assets: name → [front width, depth] m), scaled, facing the road | 1 |
-| `andenes` | fromM, toM, widthM, frontM, reachM, streetsM, zones, forecourts, maxGrade | [ascenso polish] the street under a roadside town ([km18 feel] forecourts: [[fromM, toM]] gravel fronts, no walk): raised sidewalks on the built side, retaining walls, aprons up to each house front, the first stretch of each side street and stair alley (place… | 51 |
+| `andenes` | fromM, toM, widthM, frontM, reachM, streetsM, zones, forecourts, maxGrade | [ascenso polish] the street under a roadside town ([km18 feel] forecourts: [[fromM, toM]] gravel fronts, no walk): raised sidewalks on the built side, retaining walls, aprons up to each house front, the first stretch of each side street and stair alley (place… | 52 |
 | `placeLodM` |  | [km18 perf] the placed kit models' LOD distances [lod0M, lod1M] (default [180, 600]) | 62 |
 | `roadWalls` | fromM, toM, side, offM, heightM, graffiti, seed | [km18 feel] retaining walls that follow the road between two distances on one side (side −1 the rider's left), graffiti 0–1 painted into the face | 1 |
 | `boards` | atM, kind, side, lateralM, number, alt, title, lines, auto, style, symbol, label | roadside boards in one atlas: bend (numbered hairpins), town / townEnd, col, info (tools/place_boards.py writes towns and cols) | 63 |
@@ -3239,11 +3239,11 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `realHorizon` |  | false: the stylized ground reaches the horizon (no streamed real terrain) | 78 |
 | `reliefM` |  | authored relief height | 1 |
 | `baseElevationM` |  | authored base elevation | 0 |
-| `paving` | fromM, toM, reachM, color, pattern, mesh, cellM | [italy] ([france] pattern sett \| plain too; cellM: the mesh's cell) stretches whose ground is paved out to reachM of the road (an old town, a square, a promenade): stone slabs or brick (pattern) laid by roadside/paving.js in its colour, nothing growing; mesh … | 60 |
+| `paving` | fromM, toM, reachM, color, pattern, mesh, cellM | [italy] ([france] pattern sett \| plain too; cellM: the mesh's cell) stretches whose ground is paved out to reachM of the road (an old town, a square, a promenade): stone slabs or brick (pattern) laid by roadside/paving.js in its colour, nothing growing; mesh … | 61 |
 | `sea` |  | [italy] real-mountain: ground below 0 m is the sea (terrainBuild.coastline bakes it from the mapped coast) | 17 |
 | `coastline` |  | authored coast or a regional scene by the sea: [[lat, lon], …] | 0 |
 | `oceanSide` |  | authored coast: which side the sea is | 18 |
-| `lakes` | name, lat, lon, radiusM, elevationM | authored lakes | 3 |
+| `lakes` | name, lat, lon, radiusM, elevationM | authored lakes | 2 |
 | `rivers` | name, widthM, path, depthM | authored rivers (city scenes: river names) | 11 |
 | `formations` | name, lat, lon, radiusM, heightM, shape, island, color | authored buttes, domes, peaks | 0 |
 | `islands` | name, lat, lon, radiusM, heightM | authored islands | 0 |
@@ -3257,12 +3257,12 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `lakeIslands` | name, lat, lon, lengthM, widthM, heightM, angle, trees | islands in real lakes | 1 |
 | `sites` | name, lat, lon, widthM, lengthM, angle, atRoad, levelM | flat built pads (lodges, car parks, visitor centres): cleared of trees | 7 |
 | `sights` | name, lat, lon, topM, footM, heightM, wideM, minDeg, share, asset | [region toolbox] the place's great sights, named before anything is built: { name, lat, lon, topM (its height above the sea) or heightM, wideM; or asset: a placed model, whose own top counts }. Nothing is drawn from it; ride_check.mjs measures how large, clea… | 6 |
-| `grade` | dof, dofStart, dofFull, bloom, grain, vignette, contact, temperature, highlights, shadows, contrast, saturation | [route polish] overrides of the post chain's own grade (post.js GRADES): dof 0 — no softening of the distance (it starts at 150 m, full at 1.2 km), for a route whose sight is a mountain range | 15 |
+| `grade` | dof, dofStart, dofFull, bloom, grain, vignette, contact, temperature, highlights, shadows, contrast, saturation | [route polish] overrides of the post chain's own grade (post.js GRADES): dof 0 — no softening of the distance (it starts at 150 m, full at 1.2 km), for a route whose sight is a mountain range | 19 |
 | `effects` | water, shoreline, village, frontYards, sky, atmosphere, canopyShade, canopyLight, roadLook, grade, parkFence, leafLitter, parkCurb, parkDecals, parkStone, parkProps, saltFlat | [blocks] the shared graphics effects, as the free-ride maps use them: a key present turns one on, its object holds options; effects the route world can't host (needs) are skipped | 67 |
 | `palette` | alpineScree, desert, turfNeutral, grass, meadow, rock, cliff, water, shallowWater, sand, forest, forestFloor, canopy, snow, ice, scree, cutRock, burn, fireweed, shrub, bluff, argillite, farTint, farTintAmount, hay, farmland, village, villageAmount | 6–10 muted colours (hay, farmland, village: mapped land cover) | 78 |
-| `sky` | shafts, flare, airDensity, airFalloff, airBaseM, airFarM, air | [finish pilot] the post pass's sun: shafts (0.75), flare (1) | 13 |
-| `rocks` | kind, amount, sizeM, veg, color, crags | [shared rocks] what steep ground is made of: kind (karst, bedded, granite, gneiss, schist, volcanic), amount, sizeM, veg (grass on its ledges), crags (the stones standing out of it, toolbox/landscape/crags.js; 0: none) | 53 |
-| `oldTown` | kit, stretches, seed, walls, busy, trims, under, wear, open, strings, things, sky, bounce | [finish pilot] an old street closed on both sides: stretches: [{ fromM, toM, sides?, houses?, roadM (half the road), walkM, gaps: [[fromM, toM, side]], slabs: false keeps the asphalt }] — houses side by side at the back of the pavement (tools/blender/town/tow… | 13 |
+| `sky` | shafts, flare, airDensity, airFalloff, airBaseM, airFarM, air | [finish pilot] the post pass's sun: shafts (0.75), flare (1) | 17 |
+| `rocks` | kind, amount, sizeM, veg, color, crags | [shared rocks] what steep ground is made of: kind (karst, bedded, granite, gneiss, schist, volcanic), amount, sizeM, veg (grass on its ledges), crags (the stones standing out of it, toolbox/landscape/crags.js; 0: none) | 54 |
+| `oldTown` | kit, stretches, seed, walls, busy, trims, under, wear, open, strings, things, sky, bounce | [finish pilot] an old street closed on both sides: stretches: [{ fromM, toM, sides?, houses?, roadM (half the road), walkM, gaps: [[fromM, toM, side]], slabs: false keeps the asphalt }] — houses side by side at the back of the pavement (tools/blender/town/tow… | 17 |
 | `look` |  | cartoon look: "gentle" (the standard) \| "bold" | 6 |
 | `suite` | kit, clouds, trees, treesNote, vergeCards, note | [suite] the common scenery suite (as CNY, SKAN, Endless): kit "common" — no cartoon look, the shared sky dome, surface detail on ground and road, trees: { pack model → common kit species }, vergeCards: { density, tint, flowers } soft grass cards along the ver… | 66 |
 | `timeOfDay` |  | default time: midday \| morning \| afternoon \| golden \| night | 77 |
@@ -3281,7 +3281,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `assets` |  | Blender kit: models/scenery/regional.json or coastal.json | 78 |
 | `extraAssets` |  | more Blender kits merged in | 78 |
 | `kits` |  | a city scene's Blender kits (models/<id>/*.json, bikefree-scenery-1 with LODs), loaded before its heroes: city.kits.get(name), appendKit | 63 |
-| `place` |  | [visual rework] any catalogued model (ASSETS.md) placed by id: [{ asset, lat, lon \| x, z, y, rot, scale }], its kit listed in "kits" | 62 |
+| `place` |  | [visual rework] any catalogued model (ASSETS.md) placed by id: [{ asset, lat, lon \| x, z, y, rot, scale }], its kit listed in "kits" | 63 |
 | `placeGlow` |  | [japan] how bright the placed models' lit parts are (a kit's <asset>-glow meshes: lanterns, signs, shop windows); 1 by default | 17 |
 | `petals` | zones, colors, count, light | [japan] cherry petals on the wind round the rider: zones [{ fromM, toM, k 0–1 }]; off on Light | 5 |
 | `cloudSea` | topM, reliefM, cover, windMps, windDeg, lit, shade, rim, visibilityM, reachM, nearM, power | [iconic] a sea of cloud below a high road: its top (m above the sea), how tall its billows stand, its lit, shaded and sun-side colours; needs farLand (the ground that thins its shores) | 3 |
@@ -3301,12 +3301,12 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `verge` | markers, poles, posts, debris, reachM, rails | mile markers, snow poles, delineators, rockfall | 65 |
 | `signs` | atM, side, label, subtitle, direction, lateralM, kind, symbol | guide, warning, DEC and diamond signs | 77 |
 | `lookouts` | atM, side, widthM, lengthM, style | turnouts / overlooks beside the road (style 'concrete': a poured pad and balustrade; 'asphalt': a car park with painted bays) | 65 |
-| `cityBlocks` | dusk, chunkM, sky, zones, infill, special, landmarks, trains, far, streetLight, areas, sights, reliefM, shadows, skyline, oneSigns | [tokyo marquee] a modern city: every building from its own outline on the map, drawn by one facade shader (rooms behind lit windows); in place of frontRow, buildingKit and farCity; streetLight: how strongly shops and lamps light the street (toolbox/city/stree… | 3 |
+| `cityBlocks` | dusk, chunkM, sky, zones, infill, special, landmarks, trains, far, streetLight, areas, sights, reliefM, shadows, skyline, oneSigns | [tokyo marquee] a modern city: every building from its own outline on the map, drawn by one facade shader (rooms behind lit windows); in place of frontRow, buildingKit and farCity; streetLight: how strongly shops and lamps light the street (toolbox/city/stree… | 4 |
 | `street` | zones, lamps, cars, fences, items, roofs, signals, escort, every, kit | [tokyo, second pass] what stands in a city street, one draw for all: kerbside and wall-side sets by stretch, lamps, parked cars, fences and gates, named things at a metre, rooftop plant; escort: the race motorbike, m ahead (models: tools/blender/nippon/tokyo_… | 2 |
 | `sakura` | rows, carpet, rafts, uplight | [tokyo's park] old cherries in full flower over the road (trees and blossom sheet: tools/blender/nippon/tokyo_sakura.py), petals fallen on road and grass, rafts of them on the water | 1 |
 | `company` |  | [tokyo, second pass] how many riders share the road when no race is on (not on Light) | 2 |
 | `parkGrounds` | file, reachM, treeScale, path, bridle, plaza, drive, leaves, leafDensity, leafReachM, edgeReachM | [central park] a city park's own trees, one by one, and its paths over the lawns (the file: tools/centralpark_park.py) | 1 |
-| `avenue` | stretches, junctions, crossings, scramble, lawns, lawn, gravel, asphalt, walk, kerb, stone, paint, runLine, bankM, chunkM, smooth, leaves, leafFrom, leafTo | [tokyo marquee] the lanes, kerbs, pavements, crossings and junctions beside the ridden road | 3 |
+| `avenue` | stretches, junctions, crossings, scramble, lawns, lawn, gravel, asphalt, walk, kerb, stone, paint, runLine, bankM, chunkM, smooth, leaves, leafFrom, leafTo | [tokyo marquee] the lanes, kerbs, pavements, crossings and junctions beside the ridden road | 4 |
 | `streetPeople` | zones, look, seed | [tokyo marquee] the game's figures walking the pavements: zones [{ fromM, toM, side, per100, jog, walk: [from, to] }], look: randomLook's options | 2 |
 | `farCity` | box, cellM, clearM, file, cores, maxBlocks, tiers, lowBlocks, landmarks, floorM, storeys, keepOut, mansard, walls, dusk | a distant city below the climb: WorldCover blocks (tools/build_far_city.py) and its hills' landmarks | 9 |
 | `viewLanes` | fromM, toM, widthM, lat, lon | [japan] stretches (or a point: lat, lon) where the trees stand back widthM from the road, for a view down it | 38 |
@@ -3314,9 +3314,9 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `roadStub` | lengthM, liftM, path, markings | the road drawn on past a one-way stage's end, its corridor cleared | 49 |
 | `coastRocks` |  | false: no shoreline rocks or sea stacks (an inland road) | 62 |
 | `seaStacks` | atM, offshoreM, widthM, heightM | coast: rocks offshore | 1 |
-| `poles` | side, spacingM, lateralM, fromM, toM, style, where | utility poles with wires, by houses and fields (where "all": all along); style: structures/utility-poles.js | 37 |
+| `poles` | side, spacingM, lateralM, fromM, toM, style, where | utility poles with wires, by houses and fields (where "all": all along); style: structures/utility-poles.js | 36 |
 | `towns` | name, fromM, toM, setbackM, spacingM, skip | villages facing the road (forest-edge layout) | 0 |
-| `camps` |  | lakeside camps, docks and boats | 2 |
+| `camps` |  | lakeside camps, docks and boats | 1 |
 | `bridges` | fromM, toM, name, creek, arch, style, side, halfM, towers, anchors, hangerM, colors, piers, haunchM | bridges by distance; [norway] style "haunch": a box girder deepening to its piers [atM] under steel rails; [japan] style "strait": a great suspension bridge (structures/strait-bridges.js) — towers [{ atM, topM }], anchors [atM]; arch: open-spandrel concrete a… | 66 |
 | `bridgeRanges` | name, fromM, toM, depthM, lateralM | authored bridge decks | 0 |
 | `bridgeColors` | structure, rail | bridge colours (masonry for stone) | 65 |

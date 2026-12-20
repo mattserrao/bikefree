@@ -319,8 +319,8 @@ def paris():
     # [france finish, 19 Dec 2026] the real city from the map (cityBlocks), the avenues' lanes (avenue), Montmartre's and the boulevard's own fronts where they stand at your elbow (old_town)
     S.pop('buildingKit'); S['andenes']['zones'] = []; S['streetFurniture'] = False; S['vista']['haze'].update(strength=.22, rangeM=9000); S['atmosphere']['airDensity'] = .00016; S['road']['tint'] = [1.08, 1.05, .98]
     Q = lambda a, b, kind, **o: {'fromM': a, 'toM': b, 'kind': kind, **o}
-    S['cityBlocks'] = {'dusk': .25, 'streetLight': 0, 'reliefM': 70, 'chunkM': 320, 'sky': {'top': '#4a84c8', 'horizon': '#e4d4bc'}, 'zones': [Q(0, LEPIC, 'haussmann'), Q(LEPIC, LAMARCK + 100, 'castizo', minM=9, maxM=17), Q(LAMARCK + 100, END + 1, 'haussmann')],
-                       'far': {'file': 'routes/scenes/paris-farcity.json', 'kind': 'haussmann', 'storeys': [5, 7], 'floorM': 20, 'maxBlocks': 6000, 'tallM': 12}}
+    S['cityBlocks'] = {'dusk': .25, 'streetLight': 0, 'reliefM': 34, 'chunkM': 260, 'sky': {'top': '#4a84c8', 'horizon': '#e4d4bc'}, 'zones': [Q(0, LEPIC, 'haussmann'), Q(LEPIC, LAMARCK + 100, 'castizo', minM=9, maxM=17), Q(LAMARCK + 100, END + 1, 'haussmann')],
+                       'far': {'file': 'routes/scenes/paris-farcity.json', 'kind': 'haussmann', 'storeys': [5, 7], 'floorM': 20, 'maxBlocks': 1800, 'tallM': 12}}
     av = lambda a, b, l, r_, wl=4, wr=8, bl='stone', br='stone': {'fromM': a, 'toM': b, 'left': l, 'right': r_, 'walkL': wl, 'walkR': wr, 'beyondL': bl, 'beyondR': br}
     S['avenue'] = {'asphalt': '#85817d', 'walk': '#aaa294', 'kerb': '#b9b1a3', 'stone': '#b0a795', 'stretches': [av(0, 430, 9, 5), av(700, 1600, 6.8, 4.4), av(2010, 3180, 6.8, 4.4), av(3260, 3600, 6.8, 4.4), av(7120, 9740, 6.8, 4.4), av(10120, 11900, 9, 5), av(15480, END, 9, 5)], 'junctions': [], 'crossings': [220, 760, 1100, 1420, 2100, 2500, 2860, 3140, 3420, 7260, 7700, 8200, 8700, 9200, 9640, 10300, 10700, 11100, 15700, 15900]}
     BC = REGIONS['paris']['houses']
