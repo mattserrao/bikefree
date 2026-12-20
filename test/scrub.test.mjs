@@ -14,7 +14,8 @@ test('plants, stones and tufts keep off the road, the fields, the water and the 
   for (const make of [(a) => planner(cfg, a), (a) => stonePlanner(cfg, a, '#888888'), (a) => tuftPlanner(cfg, a)]) {
     assert.ok(count(make(at())) > 50, 'something grows on open ground');
     assert.equal(count(make(at()), -4.9, 4.9), 0, 'nothing on the road');
-    assert.equal(count(make(at({ wet: () => true }))), 0); assert.equal(count(make(at({ blocked: () => true }))), 0); assert.equal(count(make(at({ v: { lc: 10 } }))), 0);
+    assert.equal(count(make(at({ wet: () => true }))), 0); assert.equal(count(make(at({ blocked: () => true }))), 0);
+    assert.ok(count(make(at({ v: { lc: 10 } }))) < count(make(at())) * .7, 'among houses only some tufts of the gardens');
   }
 });
 test('the kinds change with height, and stop where the scene says', () => {
