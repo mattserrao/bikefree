@@ -46146,6 +46146,8 @@
     "pinodom",
     "peuplier",
     "saule",
+    "peuplierLeaf",
+    "pino",
     "makeItaliaForms"
    ],
    "desc": "Toolbox vegetation: the two Italian trees the grown-tree recipe can't make. [italy, 15 Dec 2026]",
