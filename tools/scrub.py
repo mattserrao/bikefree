@@ -25,16 +25,18 @@ LAND = {
     'swartberg': (G({'karoo': 4, 'sage': 3, 'thorn': 1}, 150, .9, .4, STRAW, (1200, {'fynbos': 4, 'tussock': 2, 'sage': 1})), M(1.1, .3, 1, 420, .24)),
 }
 
+LIVE = ['sacalobra', 'angliru', 'jaizkibel']      # the routes that have it (their grids cut by tools/relief.py too): a scene script writes it into these only
+
 
 def apply(rid, S):
-    for k, v in zip(('scrub', 'relief'), LAND.get(rid, ())):
+    for k, v in zip(('scrub', 'relief'), LAND.get(rid, ()) if rid in LIVE else ()):
         if v and k not in S: S[k] = v
     return S
 
 
 def main():
-    for rid in sys.argv[1:] or LAND:
+    for rid in sys.argv[1:] or LIVE:
         p = os.path.join(ROOT, f'routes/scenes/{rid}.json'); T = [l for l in open(p).read().split('\n') if not l.startswith(('  "scrub": ', '  "relief": '))]; i = max(k for k, l in enumerate(T) if l.rstrip() == '}') - 1
         new = [f'  "{k}": {json.dumps(v)}' for k, v in zip(('scrub', 'relief'), LAND[rid]) if v]; T[i] = T[i].rstrip().rstrip(',') + ','; T[i + 1:i + 1] = [l + ',' for l in new[:-1]] + new[-1:]; s = '\n'.join(T); json.loads(s); open(p, 'w').write(s)
-    print(len(sys.argv[1:] or LAND), 'scenes')
+    print(len(sys.argv[1:] or LIVE), 'scenes')
 if __name__ == '__main__': main()
