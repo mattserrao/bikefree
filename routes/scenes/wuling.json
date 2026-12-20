@@ -1,7 +1,7 @@
 {
   "format": "bikefree-scene-1",
   "style": "stylized",
-  "trees": {"look": "fine", "nearM": 50, "note": "user, 26 Nov: the Zwift look rolled out (near grown trees, dappled canopy shade, grade)"},
+  "trees": {"look": "fine", "trunks": "v2", "nearM": 50, "note": "user, 26 Nov: the Zwift look rolled out (near grown trees, dappled canopy shade, grade)"},
   "effects": {"canopyShade": {}, "grade": {"saturation": 0.92, "contrast": 0.07, "warm": 0.2, "lift": 0.02, "sun": 1.14, "sky": 0.95}, "sky": {"clouds": 0.22, "glow": 0.42, "burst": 1}},
   "title": "Wuling Pass",
   "region": "Taroko, Taiwan",

@@ -16,7 +16,7 @@
   "assets": "models/scenery/coastal.json",
   "extraAssets": ["models/scenery/regional.json", "models/scenery/dams.json"],
   "roadAlign": {"curve": true},
-  "trees": {"look": "fine", "nearM": 50, "note": "near grown trees, dappled canopy shade (the maps' look)"},
+  "trees": {"look": "fine", "trunks": "v2", "nearM": 50, "note": "near grown trees, dappled canopy shade (the maps' look)"},
   "effects": {"canopyShade": {}, "grade": {"saturation": 0.92, "contrast": 0.07, "warm": 0.2, "lift": 0.02, "sun": 1.14, "sky": 0.95}, "sky": {"clouds": 0.22, "glow": 0.42, "burst": 1}},
   "palette": {"grass": "#6f8a4c", "meadow": "#93a05c", "rock": "#a8a397", "cliff": "#958f83", "snow": "#eef2f3", "water": "#2f6f7c", "shallowWater": "#4d8784", "forest": "#3a5133", "canopy": "#2e4430", "sand": "#b7ab8e", "farTint": "#8b979a", "farTintAmount": 0.3, "scree": "#b3ad9f", "cutRock": "#a29d91", "shrub": "#4f6a3d"},
   "snowLineM": 2900,

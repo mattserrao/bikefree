@@ -6,7 +6,7 @@
   "description": "KM18: the Clásica Farallones' queen stage on Cali's own climb, KM 18: from Santa Rita up the Vía al Mar through the hillside barrios of Terrón Colorado and Vista Hermosa, over the dry west hills with the city below, through El Saladito and the cloud forest of La Elvira to the top at Kilómetro 18 (1,989 m). A morning fog that clears as you climb. Real ground, real houses (Microsoft footprints), drawn in the gentle cartoon look.",
   "seed": 1818,
   "sound": {"note": "race-day crowd and the finish loudspeaker; birdsong in the cloud forest (auto from the blocks)", "base": {"woods": 0.35, "open": 0.25}},
-  "trees": {"look": "fine", "nearM": 50},
+  "trees": {"look": "fine", "trunks": "v2", "nearM": 50},
   "effects": {"canopyShade": {}, "grade": {"saturation": 1.0, "contrast": 0.08, "warm": 0.14, "lift": 0.018, "sun": 1.06, "sky": 0.98}, "sky": {"clouds": 0.22, "glow": 0.42, "burst": 1}},
   "terrain": "real-mountain",
   "roadAlign": {"turns": {"minRadiusM": 25, "maxShiftM": 6}},
