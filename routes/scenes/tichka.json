@@ -67,5 +67,6 @@
   "finishView": {"coastM": 26, "brakeMps2": 2.6, "lane": -0.28, "turnDeg": 70, "side": "left", "swingS": 6, "holdS": 4, "arcM": 8, "arcUpM": 5, "liftM": 14, "summaryDelayS": 30, "pushM": 8, "pitchDeg": -4, "viewDeg": 112, "bearingDeg": 20},
   "rocks": {"kind": "schist", "amount": 1, "sizeM": 10, "veg": 0.2, "crags": 0.9},
   "scrub": {"kinds": {"thorn": 4, "sage": 2, "juniper": 1}, "perHa": 150, "stones": 1, "tufts": 0.3, "tuftTint": [0.9, 0.74, 0.42]},
-  "relief": {"amount": 1.1, "drama": 0.3, "sharpen": 0.9, "gullyM": 440, "depth": 0.24}
+  "relief": {"amount": 1.1, "drama": 0.3, "sharpen": 0.9, "gullyM": 440, "depth": 0.24},
+  "homes": {"set": "atlas", "map": true, "seed": 628}
 }
