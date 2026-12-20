@@ -18497,9 +18497,9 @@
    "kit": "models/homes/homes-fm.json",
    "kind": "building",
    "lods": [
-    3014,
-    866,
-    362
+    3012,
+    864,
+    360
    ],
    "format": "bikefree-town-1",
    "users": [
@@ -18587,9 +18587,9 @@
    "kit": "models/homes/homes-fm.json",
    "kind": "building",
    "lods": [
-    2254,
-    466,
-    74
+    2178,
+    414,
+    38
    ],
    "format": "bikefree-town-1",
    "users": [
@@ -18692,9 +18692,9 @@
    "kit": "models/homes/homes-fm.json",
    "kind": "building",
    "lods": [
-    2774,
-    770,
-    338
+    2772,
+    768,
+    336
    ],
    "format": "bikefree-town-1",
    "users": [
@@ -18767,9 +18767,9 @@
    "kit": "models/homes/homes-fm.json",
    "kind": "building",
    "lods": [
-    306,
-    210,
-    146
+    304,
+    208,
+    144
    ],
    "format": "bikefree-town-1",
    "users": [
@@ -18917,9 +18917,9 @@
    "kit": "models/homes/homes-fm.json",
    "kind": "building",
    "lods": [
-    1930,
-    786,
-    306
+    1928,
+    784,
+    304
    ],
    "format": "bikefree-town-1",
    "users": [

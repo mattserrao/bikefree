@@ -44,19 +44,19 @@ def fm_alberello(m):
 @k(12.0, 12.0, 4.5, 0, 'farm', role='orchard')
 def fm_ulivi(m):
     """two old olive trees on dry ground, a stone wall behind"""
-    ground(m, 12, 12, DRY); tree(m, -3, 1, .2, 3.8, 1.9, ('#7f8a66', '#8f9a74', '#6f7a5a', '#a0a882'), 520, .6, .6, '#6a5e4e'); tree(m, 3.2, -2, .17, 3.2, 1.6, ('#7f8a66', '#8f9a74', '#6f7a5a'), 420, .6, -.4, '#6a5e4e')
+    tree(m, -3, 1, .2, 3.8, 1.9, ('#7f8a66', '#8f9a74', '#6f7a5a', '#a0a882'), 520, .6, .6, '#6a5e4e'); tree(m, 3.2, -2, .17, 3.2, 1.6, ('#7f8a66', '#8f9a74', '#6f7a5a'), 420, .6, -.4, '#6a5e4e')
 
 
 @k(12.0, 5.0, 3.6, 0, 'farm', role='orchard')
 def fm_meli(m):
     """a row of three apple trees, fruit on them"""
-    ground(m, 12, 5, GRASS); [tree(m, x, 0, .1, 3.0, 1.3, ('#4f6a34', '#5d7a3c', '#6a8a42'), 300, .8, 0, '#5a4a3a', '#b5302a') for x in (-4, 0, 4)]
+    [tree(m, x, 0, .1, 3.0, 1.3, ('#4f6a34', '#5d7a3c', '#6a8a42'), 300, .8, 0, '#5a4a3a', '#b5302a') for x in (-4, 0, 4)]
 
 
 @k(12.0, 5.0, 3.2, 0, 'farm', role='orchard')
 def fm_agrumi(m):
     """lemons or oranges: round dark trees, the fruit showing"""
-    ground(m, 12, 5, SOIL); [tree(m, x, 0, .09, 2.6, 1.3, ('#2f4a28', '#3a5a2e', '#466a34'), 340, .9, 0, '#4a3e32', '#e0b52a') for x in (-4, 0, 4)]
+    [tree(m, x, 0, .09, 2.6, 1.3, ('#2f4a28', '#3a5a2e', '#466a34'), 340, .9, 0, '#4a3e32', '#e0b52a') for x in (-4, 0, 4)]
 
 
 @k(10.0, 6.0, .8, 0, 'farm', role='rows')
@@ -139,7 +139,7 @@ def fm_cafe(m):
     for j in range(3):
         y = -2 + 2 * j
         for i in range(5): x = -4 + 2 * i + (j % 2) * .8; m.leaves((70, 30, 8)[m.l], lambda R: (x + R.gauss(0, .45), y + R.gauss(0, .45), .3 + R.uniform(0, 1.4)), ('#2f4a28', '#3a5a2e', '#466a34', '#8a2a20'), .11, (0, 0, .4), .8)
-    for x, y in ((-3, -1), (2.6, 1.2)): banana(m, x, y)
+    banana(m, -2.8, 1.2)
 
 
 def banana(m, x, y, h=4.0):
@@ -152,7 +152,7 @@ def banana(m, x, y, h=4.0):
 @k(6.0, 6.0, 4.5, 0, 'farm', role='orchard')
 def fm_platanos(m):
     """a stand of plantain (the tropics)"""
-    ground(m, 6, 6, '#5a4632'); [banana(m, x, y, h) for x, y, h in ((-1.6, -1, 4.2), (.8, .9, 3.6), (1.9, -1.6, 4.5), (-.4, 2.0, 3.0))]
+    [banana(m, x, y, h) for x, y, h in ((-1.6, -1, 4.2), (.8, .9, 3.6), (1.9, -1.6, 4.5), (-.4, 2.0, 3.0))]
 
 
 @k(10.0, 6.0, 3.2, 0, 'farm', role='crop')
