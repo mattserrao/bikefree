@@ -1,7 +1,8 @@
 // The settings dialog, and redrawing the charts on resize or a theme change.
 // (Part of the app: js/app.js imports every module in js/app/.)
 import { saveSettings, KG_PER_LB } from '../settings.js';
-import { worldSound } from '../world/toolbox/core/sound.js';
+import { sound } from '../sound.js';
+import { applySound } from './sound-ui.js';
 import { $, log, settings, session, imperial } from './core.js';
 import { chosen, showPane } from './route-options.js';
 import { renderPreview } from './preview.js';
@@ -30,7 +31,9 @@ function fillSettings() {
   f.realRatio.value = settings.realRatio;
   f.haptics.checked = settings.haptics;
   f.cobbleShake.checked = !!settings.cobbleShake;
-  f.worldSound.checked = settings.worldSound !== false;
+  for (const k of ['sound', 'menuMusic', 'eventSounds']) f[k].checked = settings[k] !== false;
+  for (const k of ['menuMusicVol', 'eventVol']) f[k].value = settings[k];
+  soundRows();
   f.kmMarkers.checked = settings.kmMarkers !== false;
   f.hillFeel.value = String(settings.hillFeel ?? 50);
   f.startGear.value = settings.startGear;
@@ -38,6 +41,15 @@ function fillSettings() {
   fillPauseGraphics();
 }
 form.elements.difficulty.addEventListener('input', (e) => { $('diffOut').textContent = `${e.target.value}%`; });
+/** [1.32.0] Sound: a volume is dimmed while its sound is off. */
+function soundRows() {
+  const f = form.elements, all = f.sound.checked;
+  f.menuMusic.disabled = f.eventSounds.disabled = !all;
+  f.menuMusicVol.disabled = !all || !f.menuMusic.checked;
+  f.eventVol.disabled = !all || !f.eventSounds.checked;
+}
+// (heard while you drag; saved on release, with the form's other changes)
+for (const k of ['menuMusicVol', 'eventVol']) form.elements[k].addEventListener('input', (e) => sound.configure({ [k]: Number(e.target.value) }));
 function showSetTab(t) {
   for (const b of dlg.querySelectorAll('[data-stab]')) { const on = b.dataset.stab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); }
   for (const p of dlg.querySelectorAll('[data-spane]')) p.hidden = p.dataset.spane !== t;
@@ -47,7 +59,7 @@ dlg.querySelector('.set-tabs').addEventListener('click', (e) => { const b = e.ta
 export function openSettings(tab = 'ride') { fillSettings(); showSetTab(tab); dlg.showModal(); renderDiag(); }
 $('settingsBtn').addEventListener('click', () => openSettings());
 // what the form's own fields hold, applied and saved at once (the Graphics tab saves its own: pause-graphics.js)
-const OWN = new Set(['theme', 'units', 'bike', 'shiftMode', 'difficulty', 'realRatio', 'haptics', 'cobbleShake', 'worldSound', 'kmMarkers', 'hillFeel', 'startGear']);
+const OWN = new Set(['theme', 'units', 'bike', 'shiftMode', 'difficulty', 'realRatio', 'haptics', 'cobbleShake', 'sound', 'menuMusic', 'menuMusicVol', 'eventSounds', 'eventVol', 'kmMarkers', 'hillFeel', 'startGear']);
 function apply(name) {
   const f = form.elements;
   if (name === 'units') {
@@ -65,7 +77,11 @@ function apply(name) {
     realRatio: Math.max(0, Number(f.realRatio.value) || 0),
     haptics: f.haptics.checked,
     cobbleShake: f.cobbleShake.checked,
-    worldSound: f.worldSound.checked,
+    sound: f.sound.checked,
+    menuMusic: f.menuMusic.checked,
+    menuMusicVol: Number(f.menuMusicVol.value),
+    eventSounds: f.eventSounds.checked,
+    eventVol: Number(f.eventVol.value),
     kmMarkers: f.kmMarkers.checked,
     hillFeel: Number(f.hillFeel.value) || 50,
     startGear: Math.min(24, Math.max(1, Math.round(Number(f.startGear.value) || 12))),
@@ -73,7 +89,9 @@ function apply(name) {
   saveSettings(settings);
   if (name === 'theme') window.BFTheme?.set(f.theme.value);
   session.settingsChanged();
-  worldSound.setEnabled(settings.worldSound);
+  applySound(); soundRows();
+  if (name === 'sound' && settings.sound) sound.unlock();   // (turned on by this very click)
+  if (name === 'eventVol' || (name === 'eventSounds' && settings.eventSounds)) sound.cue('segment');   // (how loud that is)
   applyHudPrefs();
   if (name === 'units') { renderRouteCards(); renderWorkoutList(); renderProfile(); showPane(chosen); }
   log('app', `Setting: ${name} (${settings.shiftMode.toUpperCase()} shifting, difficulty ${settings.difficulty}%, hill feel ${settings.hillFeel}%)`);

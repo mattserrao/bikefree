@@ -1,14 +1,11 @@
-// [11 Dec, the maps port] Moving moments and soundscapes on the maps other than Long Valley: the toolbox modules lifted
-// from Long Valley (life/moments.js, core/soundscape.js), their sources (life/sound-sources.js), and every map's and
-// scene's data (profile.moments / profile.soundscape, life.movers / sound) built in node — kits from disk, no Web Audio
-// (the mixer stays silent), so nothing throws at load and each piece is where its data says.
+// [11 Dec, the maps port] Moving moments on the maps other than Long Valley: the toolbox module lifted from Long Valley
+// (life/moments.js), and every map's and scene's data (profile.moments, life.movers) built in node — kits from disk, so
+// nothing throws at load and each piece is where its data says.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from '../vendor/three.js';
 import { along, polyline, lodAt, outAt, openCourse, Moments, BANDS } from '../js/world/toolbox/life/moments.js';
-import { SourceGrid, Soundscape, loopsFor, gridKinds, LOOPS, SHOT, BASE_LOOPS } from '../js/world/toolbox/core/soundscape.js';
-import { buildGraphSources, buildSceneSources, addSource, KIND_R } from '../js/world/toolbox/life/sound-sources.js';
 import { kitFilesFor, kitFileOf } from '../js/world/toolbox/life/map-life.js';
 import { makeProjection } from '../js/world/toolbox/core/geo.js';
 
@@ -31,50 +28,6 @@ test('moments: along a line, back and forth or round; LOD bands; the time of day
   // the most open water: a channel running east
   const c = openCourse((x, z) => Math.abs(z) < 60 && x > -10, { x: 0, z: 0 }, { maxM: 1000 });
   assert.ok(c.dx > .99 && c.run > 900, JSON.stringify(c));
-});
-
-test('soundscape: loops for the kinds present; silent and cheap without Web Audio', () => {
-  for (const k of [...BASE_LOOPS, 'traffic', 'crowd', 'falls']) assert.ok(LOOPS[k], k);
-  for (const k of ['horn', 'raven', 'duck', 'sealion', 'spout', 'train', 'pa', 'cheer', 'moo', 'coyote', 'busker', 'bell', 'cowbell']) assert.ok(SHOT[k], k);
-  const g = new SourceGrid(); g.add('traffic', 0, 0, 200); g.add('vines', 50, 0, 100); g.add('horn', 0, 0, 900);
-  assert.deepEqual(loopsFor(gridKinds(g)).sort(), ['cicadas', 'crickets', 'traffic', 'wind']);
-  const S = new Soundscape({ grid: g, loops: loopsFor(gridKinds(g)) }), cam = new THREE.PerspectiveCamera(); cam.updateMatrixWorld();
-  for (let t = 0; t < 3; t += .1) S.tick(t, cam);
-  S.dispose();
-  // a source by route metre, on its side
-  const g2 = new SourceGrid(), frameAt = (m) => ({ x: 0, z: -m, fx: 0, fz: -1 });   // (north: −z)
-  addSource(g2, { kind: 'bell', atM: 100, side: 1, lateralM: 50 }, { local: null, frameAt, total: 1000 });
-  const b = g2.hear(50, -100).bell; assert.ok(b.l > .99 && b.x === 50, 'side +1 is the right: east, riding north');
-});
-
-test('the graph maps\' soundscapes: their sources where they should be', () => {
-  for (const id of GRAPH) {
-    const map = json(`routes/cities/${id}.json`), heroes = json(`routes/cities/${id}-heroes.json`), cfg = map.profile.soundscape;
-    assert.ok(cfg, `${id}: profile.soundscape`);
-    const proj = makeProjection(map.origin.lat, map.origin.lon), local = (a, o) => proj.toLocal(a, o);
-    const g = new SourceGrid(), n = buildGraphSources(g, { cfg, local, json: heroes, edges: [] });
-    assert.ok(n > 5, `${id}: ${n} sources`);
-    const kinds = gridKinds(g);
-    const want = { pgh: ['lap', 'horn', 'birds', 'bell', 'ding'], cny: ['lap', 'ducks', 'bell'], skan: ['lap', 'bell', 'ducks'], outwest: ['cattle', 'ravens'] }[id];
-    for (const k of want) assert.ok(kinds.has(k), `${id}: ${k}`);
-  }
-  // PGH's Gateway Clipper berth and the Mon: the river's lap heard at the Point
-  const map = json('routes/cities/pgh.json'), proj = makeProjection(map.origin.lat, map.origin.lon), g = new SourceGrid();
-  buildGraphSources(g, { cfg: map.profile.soundscape, local: (a, o) => proj.toLocal(a, o), json: json('routes/cities/pgh-heroes.json') });
-  const q = proj.toLocal(40.4372, -80.0080); assert.ok(g.hear(q.x, q.z).lap?.l > .1, 'the Mon by Station Square');
-});
-
-test('the scenes\' soundscapes: from their blocks and their sound data', () => {
-  for (const id of SCENES) {
-    const sc = json(`routes/scenes/${id}.json`), g = new SourceGrid();
-    const frameAt = (m) => ({ x: m * .7, z: -m * .7, fx: .7071, fz: -.7071 });   // (a straight stand-in route)
-    const proj = makeProjection(sc.origin?.lat ?? 45, sc.origin?.lon ?? 6);
-    const n = buildSceneSources(g, { cfg: sc.sound, scene: sc, local: (a, o) => proj.toLocal(a, o), frameAt, total: 30000 });
-    const k = gridKinds(g);
-    assert.ok(n > 3, `${id}: ${n}`);
-    const want = { alpedhuez: ['cowbells', 'sheep', 'bell', 'crowd', 'pa', 'windy'], bigsur: ['surf', 'sealions', 'whales', 'windy', 'cattle'], goingtothesun: ['falls', 'sluice', 'windy', 'woods'], hetchhetchy: ['falls', 'lap'], osnabrueck: ['bell', 'train', 'crowd', 'pa', 'ducks'] }[id];
-    for (const w of want) assert.ok(k.has(w), `${id}: ${w} (${[...k]})`);
-  }
 });
 
 test('every moment\'s kit exists, in the kit file map-life loads for it', async () => {
@@ -121,5 +74,4 @@ test('Hetch Hetchy has life now; the maps keep their settings in their source co
     for (const k of ['moments', 'soundscape']) assert.deepEqual(src[k], map[k], `${id}: profile.${k} the same in tools/city and routes/cities`);
   }
   assert.deepEqual(json('routes/cities/pgh.json').profile.roadLife.kinds, ['path']);
-  assert.ok(KIND_R.horn > KIND_R.lap);
 });

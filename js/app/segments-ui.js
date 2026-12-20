@@ -10,6 +10,7 @@
 // [11 Dec] Efforts keep split times (js/segments.js timeAt: the live gap follows your best's own pace), and passing a
 // climb's km marker shows a message (js/markers.js; Settings › Climb marker messages).
 // (Part of the app: js/app.js imports every module in js/app/.)
+import { sound } from '../sound.js';
 import { CATEGORIES, catOf, buildFeed, levelTimes } from './ach-feed.js';   // [1.5.2]
 import { ACH_ICONS } from './ach-toast.js';
 import { settled } from './flip.js';
@@ -218,6 +219,7 @@ function onStart(def) {
   document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:segment', { detail: { phase: 'start', def, best: S.live.get(def.id)?.best || null } }));   // ([1.3.2] the PB's ghost: js/app/ghost-ui.js)
   log('app', `Segment: ${segmentLabel(def)}`, 'ok');
   say(`${kindWord(def)} ${def.name} started`);
+  sound.cue('segment');   // [1.32.0]
 }
 
 async function onFinish(ev) {
@@ -234,6 +236,7 @@ async function onFinish(ev) {
     const line = `✓ ${escapeHtml(def.name)} <b>${fmtSegTime(ev.elapsedS)}</b> <small>workout · not a PB</small>`;
     S.result = { segId: def.id, html: `<div class="kom-head"><span class="kom-kind ${def.kind}">${def.kind === 'climb' ? 'KOM' : 'Sprint'}</span>${escapeHtml(def.name)}</div><div class="kom-line"><b>${fmtSegTime(ev.elapsedS)}</b><small>workout · not a PB or leaderboard time</small></div>`, line, until: performance.now() + RESULT_S * 1000, pb: false };
     log('app', `${def.name}: ${fmtSegTime(ev.elapsedS)} (in a workout: not saved as a PB or leaderboard time)`, 'ok');
+    sound.cue('segment-done');   // [1.32.0]
     if (S.ach) unlocked(S.ach.onSegment(def.id, Date.now(), ev.elapsedS));
     return;
   }
@@ -251,6 +254,7 @@ async function onFinish(ev) {
   // ([segments fix, owner: "banner only"] a PB is the banner's: no toast as well)
   // (provisional until the ride is saved: js/data/ride-journal.js; a ride not being recorded keeps nothing)
   const rid = rideIdNow();
+  let heard = false;
   if (rid != null) {
     try {
       rideJournal.addEffort(rid, { userId: userId(), segmentId: def.id, map: def.map, elapsedS: ev.elapsedS, avgW: ev.avgW, lengthM: def.lengthM,
@@ -260,9 +264,21 @@ async function onFinish(ev) {
   if (S.ach) unlocked(S.ach.onSegment(def.id, Date.now(), ev.elapsedS));   // ([km18, 12 Dec] the time, for a timed achievement)
   // [features, 12 Dec] XP: the effort (a first time, a PB, the top time on the segment's leaderboard: the KOM / the win)
   if (rid != null) {
-    const top = demo ? Promise.resolve(false) : dataStore().getLeaderboard(def.id, { limit: 1 }).then((rows) => !!rows?.[0] && String(rows[0].userId) !== String(userId()) && ev.elapsedS < rows[0].elapsedS)   // ([1.2.1] over another profile's time: your own top is a PB).catch(() => false);
+    const top = demo ? Promise.resolve(false) : dataStore().getLeaderboard(def.id, { limit: 1 }).then((rows) => !!rows?.[0] && String(rows[0].userId) !== String(userId()) && ev.elapsedS < rows[0].elapsedS).catch(() => false);   // ([1.2.1] over another profile's time: your own top is a PB; [1.32.0] the catch was inside this comment: no leaderboard, no XP)
+    heard = true; effortSound(r, best, top);
     top.then((t) => { if (t && r.pb) document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:celebrate', { detail: { kind: 'segment-top' } })); return t; }).then((t) => noteEffort({ id: def.id, name: def.name, kind: def.kind, first: !best, pb: r.pb && !!best, top: t && r.pb, map: def.map }));
   }
+  if (!heard) effortSound(r, best, Promise.resolve(false));
+}
+/** [1.32.0] The top time on the segment: its fanfare; else a PB's; else (or the first time over it) that it's done. The
+ *  leaderboard may be online: after 1 s without it, as if it had no answer. */
+function effortSound(r, best, top) {
+  const plain = () => sound.cue(r.pb && best ? 'best' : 'segment-done');
+  if (!r.pb) { plain(); return; }
+  let done = false;
+  const go = () => { if (!done) { done = true; plain(); } };
+  const wait = setTimeout(go, 1000);
+  top.then((t) => { clearTimeout(wait); if (t) { done = true; sound.cue('kom'); } else go(); });
 }
 
 function unlocked(list) {

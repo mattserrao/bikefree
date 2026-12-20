@@ -48,7 +48,7 @@ import { BuildingKit } from './toolbox/structures/buildings/kit.js';
 import { Cables } from './toolbox/structures/cables.js';
 import { Dams } from './toolbox/structures/dam.js';
 import { RaceDay } from './toolbox/life/race-day.js';
-import { sceneLife } from './toolbox/life/map-life.js';   // [11 Dec] moving moments and the soundscape
+import { sceneLife } from './toolbox/life/map-life.js';   // [11 Dec] moving moments
 import { EventDay } from './toolbox/life/event-day.js';   // [osnabrueck] a city on event day
 import { RouteWoods } from './toolbox/vegetation/route-woods.js';
 import { TownTrees } from './toolbox/vegetation/town-trees.js';   // [osn-v3] streetTrees.engine.scatter   // [osn-v2a] a scene's routeWoods: broadleaf woods from the map's land use
@@ -469,7 +469,7 @@ export class StylizedTerrain {
       let m = null; yield { wait: import('./toolbox/life/regional-herds.js').then((x) => { m = x; }) };
       this.herds = new m.RegionalHerds(this.group, this.landscape, this.route, this.index, this.uniforms.uTime, { country: countryKey(this.config), id: (this.config.placesFile || '').split('/').pop(), buildings: [...(this.footprintPlan?.buildings || []), ...frontPlace], low: this.qualityKey === 'low' });
     }
-    // [11 Dec, the maps port] moving moments (life.movers) and the soundscape (`sound`, and what the blocks hold): toolbox/life/map-life.js
+    // [11 Dec, the maps port] moving moments (life.movers): toolbox/life/map-life.js
     try { this.mapLife = sceneLife(this); this.mapLife?.setNight(this._night || 0); } catch (err) { console.warn(`scene life: ${err.message}`); }
     if (this.config.traffic) {
       this.traffic = new HighwayTraffic(this.group, this.route, this.index, this.landscape, this.uniforms, this.qualityKey, this.config.traffic);
@@ -1018,7 +1018,7 @@ export class StylizedTerrain {
 
   /** Morning mist on the lakes, a little at golden hour. */
   setTime(key) {
-    this._timeKey = key;   // ([11 Dec] the moments' and the soundscape's time of day: toolbox/life/map-life.js)
+    this._timeKey = key;   // ([11 Dec] the moments' time of day: toolbox/life/map-life.js)
     if (!this.mistOpacity) return;
     const mist = this.config.atmosphere?.lakeMist ?? 0;
     this.mistOpacity.value = mist * ({ morning: 1, golden: .55 }[key] || 0);

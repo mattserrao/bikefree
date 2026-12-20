@@ -8,6 +8,7 @@
 //     the worlds (js/kit/current.js setPlayerKit → js/world/rider.js setKit)
 // (Part of the app: js/app.js imports it.)
 import { EMOTE_ITEMS, KIT_ITEMS, KIT_BY_ID, KIT_SLOTS, DEFAULT_KIT, EARNABLE, kitFacts, unlockedKit, cleanChoice, resolveKit, newlyUnlocked } from '../kit/catalog.js';
+import { sound } from '../sound.js';
 import { setPlayerKit, playerKit } from '../kit/current.js';
 import { levelFor } from '../xp.js';
 import { dataStore } from '../data/index.js';
@@ -20,6 +21,7 @@ import { levelTimes } from './ach-feed.js';
 import { goLabel, goOfGeneral, goTo } from './ach-go.js';
 import { settled } from './flip.js';
 
+let heardKit = '';
 const userId = () => profiles.active?.id || 'local';
 const KEY = (u) => `bikefree.kit.${u}`;
 
@@ -414,6 +416,7 @@ export async function showKitUnlocks(award) {
     el.innerHTML = `<b>New kit unlocked</b><small class="muted"> · yours once the ride is saved</small>` + fresh.map((i) =>
       `<div class="kit-new"><span class="kit-sw" style="background:${swatchCss(i)}"></span><b>${escapeHtml(i.name)}</b><button type="button" data-wear="${i.id}">Wear it</button></div>`).join('');
     el.hidden = false;
+    const ids = fresh.map((i) => i.id).join(); if (ids !== heardKit) { heardKit = ids; sound.cue('kit'); }   // [1.32.0] (the summary drawn again: once)
   } catch (err) { log('app', `Kit unlocks: ${err?.message || err}`, 'debug'); }
 }
 $('sumKit')?.addEventListener('click', (e) => {

@@ -4,6 +4,7 @@
 // written to the data layer only when the ride is saved — a discarded ride earns nothing, as with the segment efforts.
 // The menu shows the level and total (#xpLine, the profile button), the summary the ride's "+N XP" and its lines.
 // (Part of the app: js/app.js imports every module in js/app/.)
+import { sound } from '../sound.js';
 import { rideAward, levelFor, achievementXp } from '../xp.js';
 import { dataStore, createRideJournal } from '../data/index.js';
 import { $, log, profiles, session, escapeHtml } from './core.js';
@@ -62,9 +63,10 @@ session.addEventListener('tick', () => {
 });
 
 /** The ride is over (js/app/segments-ui.js segmentsRideEnded, after its journal was committed or dropped). */
-export function xpRideEnded() { F = null; refreshXp(); import('./kit-ui.js').then((m) => m.refreshKit()).then(() => import('./general-ui.js')).then((m) => m.checkGeneral({ announce: true })).catch(() => {}); }   // ([home, 14 Dec] and the General achievements)   // ([rider kit] what the saved ride earned)
+export function xpRideEnded() { F = null; levelHeard = false; refreshXp(); import('./kit-ui.js').then((m) => m.refreshKit()).then(() => import('./general-ui.js')).then((m) => m.checkGeneral({ announce: true })).catch(() => {}); }   // ([home, 14 Dec] and the General achievements)   // ([rider kit] what the saved ride earned)
 
 // ---------- The summary ----------
+let levelHeard = false;
 /** The summary's XP block for the ride (and keeps the award in the journal): its "+N XP", the lines, the level. */
 export function xpSummaryHtml(distanceM) {
   const a = currentAward(distanceM);
@@ -77,6 +79,7 @@ export function xpSummaryHtml(distanceM) {
   dataStore().getXp(userId()).then((t) => {
     const el = $('sumXpLevel'); if (!el) return;
     const before = levelFor(t.xp), after = levelFor(t.xp + (a.demo ? 0 : a.xp));
+    if (after.level > before.level && !levelHeard) { levelHeard = true; sound.cue('level'); }   // [1.32.0] (once a ride: the block is drawn again)
     el.innerHTML = levelHtml(after) + (after.level > before.level ? ` <em class="xp-up">Level ${after.level}!</em>` : '');
   }).catch(() => {});
   return html;

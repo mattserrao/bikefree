@@ -7,6 +7,7 @@
 // (js/app/race-ui.js setStageContext) on the same seeded field, scored when its results show; the last stage's ride carries
 // the tour's XP (js/app/xp-ui.js noteTour).
 // (Part of the app: js/app.js imports every module in js/app/.)
+import { sound } from '../sound.js';
 import { TOURS, TOUR_BY_ID, MAX_STAGES, REGIONS } from '../race/tours.js';
 import { PLACE_HEROES } from './place-hero.js';   // [brumes tours] a tour card's picture
 import { KIT_ITEMS } from '../kit/catalog.js';   // [brumes tours] the winner's jersey's name
@@ -150,6 +151,7 @@ function stageDone(tourId, stage, race) {
   if (!t || t.id !== tourId || t.stage !== stage) return;
   const res = race.result();
   const rows = res.rows.map((r) => ({ id: r.id, name: r.isUser ? (profiles.active?.name?.trim() || 'You') : r.name, team: r.team, isUser: r.isUser, finishT: r.time }));
+  const mine = (J) => ['lider', 'puntos', 'montana'].filter((j) => J?.[j] === 'you'), had = t.stage > 0 ? mine(jerseys(t)) : [];
   const sum = scoreStage(t, { rows, checkpoints: race.checkpoints.map((c) => ({ kind: c.kind, cat: c.cat, double: c.double, order: c.order })), fatigue: race.fatigue(), formK: race.formK });
   lastStage = { tour: JSON.parse(JSON.stringify(t)), sum };
   let tourEnd = null;
@@ -169,6 +171,9 @@ function stageDone(tourId, stage, race) {
     d.active = t;
     toast(`Stage ${stage + 1}: ${sum.userPlace ? ord(sum.userPlace) : 'done'} · stage ${t.stage + 1} next`);
   }
+  // [1.32.0] the tour won; else a jersey you didn't have before this stage
+  if (t.done && standings(t, 'gc')[0]?.id === 'you') sound.cue('tour');
+  else if (mine(jerseys(t)).some((j) => !had.includes(j))) sound.cue('jersey');
   save(d);
   log('app', `Tour ${t.name}: stage ${stage + 1} scored (winner ${sum.winnerName})`, 'ok');
   setStageContext(null);

@@ -3576,6 +3576,24 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.32.0 — Menu music and event sounds (branch `music-sound-test`, 19 Dec)
+
+Owner: "Need settings to turn on or off. Need main menu music … All current sound in the game should be removed, its low quality", then
+"No ambient noises on rides for right now", and, after four rounds on a listening page, "Good legs, electronic. That's the one."
+
+- [x] Removed: the synthesized world sound (the subway's trains, the soundscapes on every map and scene). The data's notes of what should be heard
+      where stay, for recordings later.
+- [x] `js/sound.js`: plays the files in `audio/`; the menu's music (its quiet opening once, then a sample-exact loop), events one at a time with the
+      music held down under them. `js/app/sound-ui.js` wires it to the app.
+- [x] Menu music: Good Legs, electronic. From the first click (browsers' rule); fades as a ride loads; silent through the ride.
+- [x] Events the owner kept: race countdown (its GO as you cross the start line), segment start, personal best, achievement, level up, finish, last lap; then KOM (over another rider's time), race win, the podium's
+      music, race attack, last kilometer, tour win, jersey, kit unlocked, segment done, and a small and a big achievement.
+- [x] Fixed on the way: with no leaderboard to ask (offline), a segment's XP was lost.
+- [x] Settings › Sound: all of it on or off; menu music and event sounds each with a switch and a volume.
+- [x] The music and sounds are rendered by `tools/audio/` from CC0 instruments and its own synths.
+- [x] Not in, by the owner's choice: the workout sounds (harder, easier, complete); ride ambience.
+- [ ] Heard on the owner's devices, on a real trainer ride (merged at his word, 19 Dec).
+
 ## v1.31.1 — Central Park: trees and shadows (branch `centralpark-feedback-test`, 19 Dec)
 Owner: "pedestrian shadows … let's remove them"; "remove the October rain option"; "trees seem to load in a little late … and they seem a bit flat".
 - [x] No live shadows under people or crowd barriers, on any map; in Central Park the screen's contact shadows off too (a scene's `grade.contact: 0`): the blocky marks on the road were theirs.
@@ -3644,7 +3662,7 @@ Owner: "add a list-style navigation for all the routes". Answers: a Globe / List
 - [x] The preview's time estimate now assumes 75 % of FTP too (was 65 %); a power you set, or the pacer's, still wins.
 - [x] Home, "Today's ride" (`js/app/today.js`): three cards that turn every 8 s until touched (swipe, arrows, dots). Quick easy spin: a flat route, or laps, of 26–34 min at 60 % of FTP, another each day. The tour under way, else one to start. Somewhere new: a route in a country not ridden yet, up to 75 min, its flag named. On a phone the card is compact (186 px tall). Ride now starts at once, to a finish line (`setRaceStart` with `solo`: your own length and start choices are untouched); See route opens it on Routes.
 - [x] The header is 28 px shorter on every screen; the home's moving background starts right under it, with a strip of it above the cards.
-- [ ] Ride it on the owner's devices; then merge.
+- [ ] Heard on the owner's devices, on a real trainer ride (merged at his word, 19 Dec).
 
 ## v1.25.0 — Route polish, deep: batch 2, and a sharp distance (branch `route-polish-b2`, 18 Dec)
 
@@ -3766,7 +3784,7 @@ no Aboriginal designs; one lap of Sydney at blue hour, finishing by the Opera Ho
       gloves, the kangaroo emote (the eighteenth: key ,); segments and achievements; the flag; on the globe.
 - Not like the real ones: the sea stacks are two thirds taller than life, so they show over the cliff's edge; Sydney's streets are ridden both ways on two lanes and the
   bridge is turned round on at Milsons Point; riders keep right; wind turbines, animals, boats and most towers are placed by hand; race names invented.
-- [ ] Ride it on the owner's devices; then merge.
+- [ ] Heard on the owner's devices, on a real trainer ride (merged at his word, 19 Dec).
 
 ## v1.17.0 — South Africa row (branch `southafrica-test`, on top of `alps-test`, 17 Dec)
 
@@ -3799,7 +3817,7 @@ Grossglockner in early summer between snow walls, a second start at Ferleiten; b
       glasses, socks, tyres, tape, gloves, the yodel emote (the sixteenth: key ;); segments and achievements; two flags; on the globe.
 - Not like the real ones: the mail coach, steam train, snow blowers and alphorn players always stand there; the snow walls are placed by hand;
   some chalets, barns, terraces and boats added; most waterfalls placed where the cliffs have gullies; race names invented.
-- [ ] Ride it on the owner's devices; then merge.
+- [ ] Heard on the owner's devices, on a real trainer ride (merged at his word, 19 Dec).
 
 ## v1.15.0 — Norway row (branch `norway-test`, on top of `newzealand-test`, 17 Dec)
 
@@ -3836,7 +3854,7 @@ left for review.
       glasses, socks, tyres, tape, gloves, the sheepdog whistle emote (the fourteenth: key [); segments and achievements; the flag.
 - Not like the real ones: Aoraki stands 1,650 m taller than it is (a nearer ridge hides it from its own village); riders keep right; the
   falls are placed where the cliffs have gullies, not from a map; some shops, cottages, vineyards and flocks added; race names invented.
-- [ ] Ride it on the owner's devices; then merge.
+- [ ] Heard on the owner's devices, on a real trainer ride (merged at his word, 19 Dec).
 
 ## v1.13.0 — The globe (branch `globe-menu-test`, 16 Dec)
 
@@ -3873,7 +3891,7 @@ Kalambaka, on Olympus's last kilometres and inside the stadium.
 - [x] `tools/qc-clipping.js` waits for the buildings and shows the far ones: it had judged Athens with almost none of its scene.
 - Not like the real ones: no spur to St Stephen's; Meteora's rocks are models on the mapped ground, some invented; the Acropolis is
   larger than life and only clear from the finish view; some churches, windmills and houses added; race and shop names invented.
-- [ ] Ride it on the owner's devices; then merge.
+- [ ] Heard on the owner's devices, on a real trainer ride (merged at his word, 19 Dec).
 
 ## v1.11.0 — Japan row (branch `japan-test`, 16 Dec)
 
@@ -3894,7 +3912,7 @@ Fuji's last kilometres, Tokyo's finish and key marks.
       frames, helmet, glasses, socks, tyres, tape, gloves, the taiko emote (the twelfth: key =); segments and achievements; Japan's flag.
 - Not like the real ones: riders keep to the right (Japan rides on the left); Shimanami's spiral ramps are drawn straight and it starts
   at Hakata beach; torii and the gate tunnel stand nearer the road than they do; trees cleared so the Golden Pavilion shows.
-- [ ] Ride it on the owner's devices; then merge.
+- [ ] Heard on the owner's devices, on a real trainer ride (merged at his word, 19 Dec).
 
 ## v1.10.0 — Spain row (branch `spain-test`, 16 Dec)
 
@@ -3914,7 +3932,7 @@ Angliru true to life; Madrid a golden evening, four laps; crowds on all four, th
       jersey and shorts, two frames, helmet, glasses, socks, tyres, tape, gloves, the ¡Olé! emote (the eleventh: key -); segments and
       achievements for each route; "Cuatro Vientos" for all four; Spain's flag; a region row on Routes and Tours.
 - [x] Menus: the sticky preview panel no longer shows through the route rows; the kit page names the tenth and eleventh emotes' keys (0, -).
-- [ ] Ride it on the owner's devices; then merge.
+- [ ] Heard on the owner's devices, on a real trainer ride (merged at his word, 19 Dec).
 
 ## v1.9.0 — Peru and Bolivia row (branch `peru-bolivia-test`, 15 Dec)
 
@@ -3936,7 +3954,7 @@ crowds in the towns only, the Death Road and Uyuni nearly empty with small finis
 - [x] Tour Vuelta al Altiplano (4 stages, 25 riders); kit: five route jerseys (a new woven pattern, `aguayo`), the winner's jersey and
       shorts, two frames, helmet, glasses, socks, tyres, tape, gloves, the Inti emote (the tenth: key 0); segments and
       achievements for each route; "Altiplano" for all four; Peru's and Bolivia's flags; a region row on Routes and Tours.
-- [ ] Ride it on the owner's devices; then merge.
+- [ ] Heard on the owner's devices, on a real trainer ride (merged at his word, 19 Dec).
 
 ## v1.28.2 — One light for the crowd (branch `crowd-light`, 18 Dec)
 Owner: riding up to a crowd, people "very jarringly light up"; a universal fix. A spectator now has one light whether drawn as a card or a 3D figure (`life/figures/person-light.js`): same normal, painted shade, shadow and plain shirt at the hand-off, a 2 m dissolve, then the full 3D light and the stripes ease in. Tokyo: from up to twice as bright at the switch to within 4 %. Check for new regions: `tools/polish/people_light.mjs`.
