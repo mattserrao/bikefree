@@ -1,7 +1,7 @@
 {
   "format": "bikefree-scene-1",
   "style": "stylized",
-  "trees": {"nearM": 50, "note": "user, 26 Nov: the Zwift look rolled out (near grown trees, dappled canopy shade, grade)"},
+  "trees": {"look": "fine", "nearM": 50, "note": "user, 26 Nov: the Zwift look rolled out (near grown trees, dappled canopy shade, grade)"},
   "effects": {"canopyShade": {}, "grade": {"saturation": 0.92, "contrast": 0.07, "warm": 0.2, "lift": 0.02, "sun": 1.14, "sky": 0.95}, "sky": {"clouds": 0.22, "glow": 0.42, "burst": 1}},
   "title": "Cipressa e Poggio",
   "region": "Riviera dei Fiori, Liguria, Italy",
@@ -64,5 +64,7 @@
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 0.94, "highlights": [0.53, 0.51, 0.48]},
   "sky": {"shafts": 1, "flare": 2},
   "oldTown": {"kit": ["models/town/town-it.json", "models/town/town-things.json"], "seed": 7, "stretches": [{"fromM": 16, "toM": 300, "roadM": 3.5, "walkM": 3.2, "slabs": false}, {"fromM": 5620, "toM": 5940, "roadM": 3.5, "walkM": 3.2, "slabs": false}, {"fromM": 21180, "toM": 21480, "roadM": 3.5, "walkM": 3.2, "slabs": false}, {"fromM": 26040, "toM": 26838, "roadM": 3.5, "walkM": 3.2, "slabs": false}], "busy": [[16, 260], [5620, 5875], [21180, 21423], [26490, 26850]], "bounce": {"color": "#d0ab86", "k": 0.36}, "walls": ["#d8b795", "#e0cba2", "#cf9f8a", "#e6d8b8", "#c9a084", "#dfc4ae", "#d8c08c", "#cbaea0", "#e8dcc6", "#cfae88", "#c8b99f", "#d8ad9a"], "strings": [[46, 280, 28], [5650, 5920, 28], [21210, 21460, 28], [26070, 26818, 28]]},
-  "rocks": {"kind": "bedded", "amount": 0.6, "sizeM": 8, "veg": 0.5, "crags": 0.4}
+  "rocks": {"kind": "bedded", "amount": 0.6, "sizeM": 8, "veg": 0.5, "crags": 0.4},
+  "scrub": {"kinds": {"garrigue": 4, "thorn": 2, "tussock": 2, "lavender": 1}, "perHa": 170, "stones": 0.7, "tufts": 0.7, "tuftTint": [0.64, 0.74, 0.38], "edge": {"bush": 3, "holly": 2, "bracken": 1}},
+  "relief": {"amount": 0.9, "drama": 0.25, "sharpen": 0.9, "gullyM": 400, "depth": 0.2}
 }
