@@ -15,7 +15,7 @@ LAND = {
     'sacalobra': (G({'garrigue': 3, 'tussock': 3, 'juniper': 1}, 170, 1, .5, GREY), M(1.1, .25, .9, 360)),
     'angliru': (G({'gorse': 3, 'heather': 3, 'bracken': 2}, 150, .5, .9, GREEN), M(1, .3, .9, 460, .24)),
     'jaizkibel': (G({'gorse': 4, 'bracken': 3, 'heather': 1}, 150, .35, .9, GREEN), M(.8, .3, .8, 380, .16)),
-    'ventoux': (G({'garrigue': 3, 'lavender': 2, 'juniper': 1, 'tussock': 1}, 150, .8, .6, GREY, (1500, {'thorn': 2, 'tussock': 1}), maxM=1760), M(.8, .2, .7, 460, .18)),
+    'ventoux': (G({'garrigue': 3, 'lavender': 2, 'juniper': 1, 'tussock': 1}, 150, .8, .6, GREY, (1500, {'thorn': 2, 'tussock': 1}), maxM=1720, tuftMaxM=1480), M(.8, .2, .7, 460, .18)),
     'alpedhuez': (G({'garrigue': 2, 'bracken': 2, 'tussock': 2}, 120, .5, .9, GREEN, (1350, {'alpenrose': 3, 'juniper': 2, 'tussock': 2})), M(1, .3, 1, 480, .24)),
     'roubaix': (G({'bracken': 1, 'tussock': 2, 'garrigue': 1}, 45, 0, .9, GREEN), None),
     'dades': (G({'thorn': 3, 'sage': 3, 'karoo': 1}, 130, 1, .2, STRAW), M(1.1, .3, .9, 400, .24)),

@@ -1,7 +1,7 @@
 // Scrub: what grows on open ground past the verge — gorse, heather, garrigue, thorn cushions, tussocks, bracken, fynbos — and the stones lying among it. [scenery, 20 Dec 2026]
 // The verge has its grass and the forest its trees; between and beyond them a hillside was one bare green or brown sheet.
 //
-//   "scrub": { "kinds": { "gorse": 3, "heather": 2 }, "perHa": 130, "size": 1, "stones": 0–1.5, "stoneColor": "#…", "tufts": 0–1.5 (grass near the rider), "tuftTint": [r, g, b], "maxM": (none above), "high": { "fromM": 1500, "kinds": {…} } }
+//   "scrub": { "kinds": { "gorse": 3, "heather": 2 }, "perHa": 130, "size": 1, "stones": 0–1.5, "stoneColor": "#…", "tufts": 0–1.5 (grass near the rider), "tuftTint": [r, g, b], "tuftMaxM", "maxM": (none above), "high": { "fromM": 1500, "kinds": {…} } }
 //
 //   const s = new Scrub(parent, cfg, { terrain facts: see plan() }); s.tick(camera); s.dispose()
 // Three draws at most (GroundCover, ground-cover.js: cells round the camera, planted a few a frame, only those in view sent, each plant shrinking away toward the edge of reach).
@@ -117,7 +117,7 @@ export function tuftPlanner(cfg, at) {
   const o = { d: 0, cell: 0, h: 1, w: 1, tint: [0, 0, 0] }, T = cfg.tuftTint || [.6, .68, .42], m = Math.max(...T), k = cfg.tufts ?? .8, arid = T[0] > T[1], site = sites(at);
   return (x, z) => {
     const n = soft(x / 5.5, z / 5.5) * .6 + soft(x / 19, z / 19 + 8) * .4, p0 = Math.min(1, Math.max(0, n - .24) * 2.6) * k; if (chance(x, z) > p0) return 0; const v = site(x, z), lc = v.lc; if (v.wet || lc === 5 || lc === 10 || lc === 11 || lc === 7 || v.slope > .95) return 0;
-    const p = p0 * (1 - .4 * v.cover); if (p < .05 || chance(x, z) > p || at.road(x, z) < 5 || at.blocked(x, z)) return 0;
+    const p = p0 * (1 - .4 * v.cover); if (p < .05 || chance(x, z) > p || cfg.tuftMaxM && at.heightAt(x, z) > cfg.tuftMaxM + (n - .5) * 160 || at.road(x, z) < 5 || at.blocked(x, z)) return 0;
     // short turf, long grass where it is damp or left, a patch of clover; on dry ground bunches and cheat grass
     const dry = soft(x / 31 + 5, z / 31) - .5, q = (.72 + .34 * n) / m, kind = soft(x / 9 + 60, z / 9) * .7 + hash(x, z, 17) * .3, long = arid ? kind > .4 : kind > .62; o.cell = long ? (arid ? 14 : 13) : !arid && kind < .3 ? 15 : arid ? 14 : 12;
     const s = .8 + .6 * hash(x, z, 8); o.d = p; o.w = (long ? .85 : .72) * s; o.h = (long ? arid ? .55 : .7 : .42) * s * (.7 + n * .6); o.tint[0] = T[0] * q * (1 + dry * .4); o.tint[1] = T[1] * q; o.tint[2] = T[2] * q * (1 - dry * .4); return o;
