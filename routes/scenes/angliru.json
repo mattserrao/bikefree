@@ -63,5 +63,7 @@
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 1.0, "highlights": [0.53, 0.51, 0.48]},
   "sky": {"shafts": 1, "flare": 2},
   "oldTown": {"kit": ["models/town/town-as.json", "models/town/town-eu.json", "models/town/town-things.json"], "trims": [["#5a3a26", "#8a6a4a"], ["#2f5a44", "#c9b890"], ["#6b3a26", "#b08a5a"], ["#3a5a6a", "#d9d2c0"]], "wear": 0.3, "seed": 73, "stretches": [{"fromM": 30, "toM": 470, "roadM": 3.5, "walkM": 2.4, "slabs": false, "houses": ["casona_as", "galeria", "caserioa", "horreo", "casona_as", "estrechaeu", "galeria"]}], "busy": [[30, 260]], "bounce": {"color": "#d0ab86", "k": 0.2}, "walls": ["#ece6d8", "#e0d2b4", "#e6dfd0", "#d9c7a0", "#efe9dc"], "strings": [[60, 450, 28]]},
-  "rocks": {"kind": "karst", "amount": 0.8, "sizeM": 10, "veg": 0.7, "crags": 0.6}
+  "rocks": {"kind": "karst", "amount": 0.8, "sizeM": 10, "veg": 0.7, "crags": 0.6},
+  "scrub": {"kinds": {"gorse": 3, "heather": 3, "bracken": 2}, "perHa": 150, "stones": 0.5, "tufts": 0.9, "tuftTint": [0.56, 0.78, 0.3]},
+  "relief": {"amount": 1, "drama": 0.3, "sharpen": 0.9, "gullyM": 460, "depth": 0.24}
 }
