@@ -324,7 +324,7 @@ def paris():
     av = lambda a, b, l, r_, wl=4, wr=8, bl='stone', br='stone': {'fromM': a, 'toM': b, 'left': l, 'right': r_, 'walkL': wl, 'walkR': wr, 'beyondL': bl, 'beyondR': br}
     S['avenue'] = {'asphalt': '#85817d', 'walk': '#aaa294', 'kerb': '#b9b1a3', 'stone': '#b0a795', 'stretches': [av(0, 430, 9, 5), av(700, 1600, 6.8, 4.4), av(2010, 3180, 6.8, 4.4), av(3260, 3600, 6.8, 4.4), av(7120, 9740, 6.8, 4.4), av(10120, 11900, 9, 5), av(15480, END, 9, 5)], 'junctions': [], 'crossings': [220, 760, 1100, 1420, 2100, 2500, 2860, 3140, 3420, 7260, 7700, 8200, 8700, 9200, 9640, 10300, 10700, 11100, 15700, 15900]}
     BC = REGIONS['paris']['houses']
-    old_town(S, [(LEPIC + 14, 4600), (4960, 5130), (5400, 5790, BC), (6020, 6500, BC, {'walkM': 4})], region='montmartre', seed=13, sun=(19, 262), baked='golden', colours={'top': '#4a84c8', 'horizon': '#e4d4bc', 'sun': '#ffd09a', 'hemiSky': '#e9e6e0', 'hemiGround': '#a3978a'}, hemiI=1.5, sunI=3.1, exposure=1.04, saturation=.97, air=.35, lines=True, bounce=.24,
+    old_town(S, [(LEPIC + 14, 4600), (4960, 5130), (5400, 6520, BC, {'walkM': 4})], region='montmartre', seed=13, sun=(19, 262), baked='golden', colours={'top': '#4a84c8', 'horizon': '#e4d4bc', 'sun': '#ffd09a', 'hemiSky': '#e9e6e0', 'hemiGround': '#a3978a'}, hemiI=1.5, sunI=3.1, exposure=1.04, saturation=.97, air=.35, lines=True, bounce=.24,
              busy=[(LEPIC, 4200), (4480, 5300)], grade={'saturation': .98, 'contrast': .08, 'warm': .08, 'lift': .015, 'sun': 1.12, 'sky': 1.0}, open=[[48.88739, 2.33722, 9], [48.88671, 2.34302, 30]])
     return S
 

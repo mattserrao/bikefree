@@ -202,6 +202,10 @@ export function cityMaterial(cfg = {}, low = false, rooms = null) {
             if (shop > .5) { vec3 fcol = cbFascia(floor(fract(sd * 41.3 + floor(u / 14.4) * .37) * 7.99)); float pier = .22; x0 = pier; x1 = bw - pier; y0 = .28; y1 = gh - 1.15; g = cbBand(fu, x0, x1, pu) * cbBand(fv, y0, y1, pv);
               float m1 = cbBand(fv, gh - 2.1, gh - 2.02, pv) + cbBand(fu, bw * .5 - .03, bw * .5 + .03, pu); g *= 1. - clamp(m1, 0., 1.);
               float fs = cbBand(fv, gh - 1.0, gh - .28, pv); W = mix(W, fcol, fs); W = mix(W, vec3(.09), cbBand(fv, 0., .28, pv)); cbGlow += vec3(1., .86, .62) * cbBand(fv, gh - 1.12, gh - 1.02, pv) * .9 * uCbDusk; on = 1.; }
+            else if (ty > 8.5) {     // [france finish] a house's own ground floor: cut blocks, a barred window or a door to each bay
+              float dr = step(.8, id); x0 = bw * .3; x1 = bw * .7; y0 = mix(1.25, .1, dr); y1 = gh - 1.15; g = cbBand(fu, x0, x1, pu) * cbBand(fv, y0, y1, pv); float cl = 1. - smoothstep(.06, .24, max(pu, pv)); vec3 cut = mix(wallC, vec3(.6, .53, .42), .4);
+              W *= 1. - .2 * smoothstep(.43, .49, abs(fract(v / .5) - .5)) * cl; W = mix(W, cut * 1.05, clamp(cbBand(fu, x0 - .18, x1 + .18, pu) * cbBand(fv, y0 - .14, y1 + .24, pv) - g, 0., 1.) * .85); W = mix(W, cut, cbBand(fv, gh - .34, gh, pv)); W *= 1. - .3 * cbBand(fv, gh - .46, gh - .34, pv);
+              float fr = cbBand(fu, bw * .5 - .05, bw * .5 + .05, pu) + cbBand(fu, x0, x0 + .07, pu) + cbBand(fu, x1 - .07, x1, pu) + cbBand(fv, mix(y0, y1, .68) - .04, mix(y0, y1, .68) + .04, pv) + (1. - dr) * cl * step(.82, fract(u / .16)); fr = clamp(fr, 0., 1.); float pan = dr * step(fv, mix(y0, y1, .68)); W = mix(W, mix(vCt * .9, vec3(.03), step(.5, 1. - dr) * .6), clamp(fr + pan, 0., 1.) * g); g *= (1. - fr) * (1. - pan); on = step(id, lit); }
             else { g = cbBand(fu, bw * .2, bw * .8, pu) * cbBand(fv, .9, gh - .8, pv); x0 = bw * .2; x1 = bw * .8; y0 = .9; y1 = gh - .8; on = step(id, lit * .7); }
           } else if (ty < 1.5) {                                                                               // curtain wall
             float mu = .07, sp = .85; g = cbBand(fu, mu, bw - mu, pu); float sb = cbBand(fv, 0., sp, pv); W = mix(vCt, mix(uCbHorizon, uCbTop, .5) * .22 + wallC * .18, sb * g); g *= 1. - sb; y0 = sp; x0 = mu; x1 = bw - mu;
@@ -262,7 +266,7 @@ export function cityMaterial(cfg = {}, low = false, rooms = null) {
       .replace(anchor('#include <roughnessmap_fragment>'), '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .35, cbGlass);')
       .replace(anchor('#include <emissivemap_fragment>'), '#include <emissivemap_fragment>\ntotalEmissiveRadiance += cbGlow;');
   };
-  m.customProgramCacheKey = () => `bf-city-blocks-4${low ? '-low' : ''}`; return m;
+  m.customProgramCacheKey = () => `bf-city-blocks-5${low ? '-low' : ''}`; return m;
 }
 
 // ---------------------------------------------------------------------------------------------------------------- signs

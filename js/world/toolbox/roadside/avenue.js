@@ -47,8 +47,8 @@ export function matchRoad(material, cfg) {
   material.onBeforeCompile = (s, r) => { prev?.call(material, s, r); s.fragmentShader = s.fragmentShader.replace('(smoothstep(.2, .02, vMapUv.x) + smoothstep(.8, .98, vMapUv.x) + .35)', '0.');   // (the puddles are the whole street's: street-light.js)
     s.uniforms.uAvA = { value: new THREE.Color(cfg.asphalt || '#5b5f63') };
     s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nuniform vec3 uAvA;\n${HASH_GLSL}\n${ASPHALT}`)
-      .replace(anchor('#include <roughnessmap_fragment>'), `{ vec2 w = (vec4(-vViewPosition - viewMatrix[3].xyz, 0.) * viewMatrix).xz; float fine = 1. - smoothstep(.02, .09, fwidth(w.x) + fwidth(w.y)), lm = dot(diffuseColor.rgb, vec3(.3, .6, .1)); diffuseColor.rgb = mix(avAsphalt(w, uAvA, fine), vec3(.62, .63, .6), smoothstep(.4, .56, lm)); }\n#include <roughnessmap_fragment>`); };
-  material.customProgramCacheKey = () => `${pk}|av-match`; material.needsUpdate = true;
+      .replace(anchor('#include <roughnessmap_fragment>'), `{ vec2 w = (vec4(-vViewPosition - viewMatrix[3].xyz, 0.) * viewMatrix).xz; float fine = 1. - smoothstep(.02, .09, fwidth(w.x) + fwidth(w.y)), lm = dot(diffuseColor.rgb, vec3(.3, .6, .1)); vec3 avC = mix(avAsphalt(w, uAvA, fine), vec3(.62, .63, .6), smoothstep(.4, .56, lm)); diffuseColor.rgb = ${s.fragmentShader.includes('float rsSett') ? 'mix(avC, diffuseColor.rgb, rsSett)' : 'avC'}; }\n#include <roughnessmap_fragment>`); };
+  material.customProgramCacheKey = () => `${pk}|av-match2`; material.needsUpdate = true;
 }
 export function surfaceMaterial(cfg) {
   const m = new THREE.MeshStandardMaterial({ roughness: .92, metalness: 0, side: THREE.DoubleSide }), C = (h) => new THREE.Color(h);
