@@ -3576,6 +3576,14 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.35.0 — Spain's streets and the shared rocks (branches `spain-finish`, `shared-rocks`, 19 Dec)
+
+Owner: "a new test branch for Spain, then develop the shared rocks on a test branch"; then "merge 226 and 227".
+
+- [x] Spain: new Blender kits (Basque, Asturian, a city of 1900); Hondarribia, Lezo, Pasaia, San Sebastián, La Vega, the Gran Vía; Madrid from the map's outlines (`cityBlocks` with European fronts).
+- [x] `rocks`: six kinds of rock on steep ground, stones standing out of cuts and cliffs, on 52 routes (`tools/rocks.py`). Darker, ragged road verges everywhere.
+- [ ] Night; frame rate on the owner's Mac and iPhone; a look at each of the 52 routes' rock (about 16 seen).
+
 ## v1.34.0 — Colombia's and the Sacred Valley's streets (branch `colombia-finish`, 19 Dec)
 
 Owner: "ensure the new blender models are going into the games toolbox. Then, perform the same polish steps on the Colombian maps"; then "Merge".
