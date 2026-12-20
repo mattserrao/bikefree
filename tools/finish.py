@@ -83,7 +83,7 @@ HOMES = {r: k for k, rs in {
     'sacredvalley': 'vallesagrado machupicchu', 'altiplano': 'uyuni', 'cape': 'chapmans capepoint franschhoek', 'karoo': 'swartberg', 'flanders': 'roubaix', 'provence': 'ventoux',
     'dauphine': 'alpedhuez', 'tuscany': 'siena', 'liguria': 'cipressapoggio', 'lakes': 'ghisallo', 'mallorca': 'sacalobra', 'basque': 'jaizkibel', 'asturias': 'angliru', 'atlas': 'tichka dades',
     'sahara': 'merzouga'}.items() for r in rs.split()}
-HOMES_ON = {'atlantic', 'castillo', 'chalten', 'dalsnibba', 'furka', 'glockner', 'lavaux', 'lofoten', 'paine', 'roubaix', 'snaefell', 'stelvio', 'trecime', 'tremola', 'trollstigen', 'ushuaia'}      # (the routes switched on so far: one region a branch)
+HOMES_ON = {'aoraki', 'apostles', 'atlantic', 'castillo', 'chalten', 'crownrange', 'dalsnibba', 'falls', 'fuji', 'furka', 'glockner', 'lavaux', 'lofoten', 'milford', 'paine', 'queenstown', 'roubaix', 'shimanami', 'silverton', 'snaefell', 'stelvio', 'trecime', 'tremola', 'trollstigen', 'ushuaia', 'wuling'}      # (the routes switched on so far: one region a branch)
 
 
 def homes(rid, S):

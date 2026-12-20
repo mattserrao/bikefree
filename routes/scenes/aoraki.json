@@ -62,6 +62,7 @@
   "visitors": {"spots": [{"atM": 1262, "side": 1, "lateralM": 10, "radiusM": 6, "count": 4}, {"atM": 5810, "side": 1, "lateralM": 30, "radiusM": 9, "count": 6}, {"atM": 5888, "side": 1, "lateralM": 48, "radiusM": 5, "count": 3}, {"atM": 14122, "side": 1, "lateralM": 10, "radiusM": 7, "count": 4}, {"atM": 15782, "side": 1, "lateralM": 11, "radiusM": 6, "count": 5}, {"atM": 25900, "side": -1, "lateralM": 9, "radiusM": 4, "count": 3}]},
   "finishView": {"coastM": 26, "brakeMps2": 2.6, "lane": -0.28, "turnDeg": 70, "side": "right", "swingS": 6, "holdS": 4, "arcM": 8, "arcUpM": 5, "liftM": 12, "summaryDelayS": 30, "pushM": 8, "pitchDeg": 10, "viewDeg": 112, "bearingDeg": 4},
   "rocks": {"kind": "schist", "amount": 0.9, "sizeM": 11, "veg": 0.5, "crags": 0.6},
+  "homes": {"set": "southisland", "map": true, "seed": 631},
   "scrub": {"kinds": {"tussock": 6, "thorn": 2, "bracken": 1}, "perHa": 190, "stones": 0.6, "tufts": 0.7, "tuftTint": [0.84, 0.74, 0.5], "edge": {"bush": 3, "sapling": 2, "bracken": 3}},
   "relief": {"amount": 1, "drama": 0.3, "sharpen": 1, "gullyM": 440, "depth": 0.24},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 1.0, "highlights": [0.53, 0.51, 0.48]},
