@@ -45,6 +45,8 @@ REGIONS = {
     # [morocco finish] Marrakech and the valleys of the south: rose and ochre earth, studded doors, souk stalls; a stretch may name its walls: ['rempart', 'bastion']
     'medina': {'kit': 'mc', 'houses': ['riad', 'souk', 'dar', 'riad', 'jnane', 'dar', 'souk', 'arcades'], 'walls': ['#c99476', '#bf8768', '#d3a587', '#c68d6c', '#d8b294', '#b98464', '#cda083'], 'trims': [['#2f5a52', '#8a5a36'], ['#5a3826', '#2f5f7a'], ['#26466a', '#8a5a36'], ['#6b4a2c', '#2f5a44'], ['#3f6a5a', '#b5862e']], 'under': {'color': '#b08060', 'surface': 8}, 'wear': .6, 'walkM': 2.4},
     'atlas': {'kit': 'mc', 'houses': ['dar', 'tighremt', 'souk', 'riad', 'dar', 'jnane'], 'walls': ['#c29a78', '#b58a68', '#ceac8a', '#bb8f6c', '#d6bb9c', '#a98062'], 'trims': [['#5a3826', '#3f6a8a'], ['#2f5a52', '#6b4a2c'], ['#6b4a2c', '#2f5f7a'], ['#3f6a8a', '#e0d4c0']], 'under': {'color': '#a87c58', 'surface': 8}, 'wear': .75, 'walkM': 2.2},
+    # [kyoto finish] Kyoto: clay walls, indigo and rust curtains
+    'kyoto': {'kit': 'ky', 'houses': ['machiya', 'ochaya', 'machiya', 'omise', 'machiya', 'kura', 'hei', 'omise', 'kissa'], 'walls': ['#c9b48e', '#b99c74', '#d8ccb4', '#b08a66', '#cfc0a0', '#a98e70', '#ddd4c2'], 'trims': [['#22355a', '#c9402e'], ['#6b2f26', '#c9402e'], ['#2f4f42', '#d9632e'], ['#e0d8c6', '#c9402e'], ['#5a3a5e', '#c9402e'], ['#8a5a2e', '#d9632e']], 'under': {'color': '#9a7a58', 'surface': 8}, 'wear': .12, 'walkM': 1.9},
 }
 
 
