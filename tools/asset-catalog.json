@@ -12,9 +12,9 @@
    "kit": "models/alpen/furka.json",
    "kind": "other",
    "lods": [
-    273,
-    240,
-    174
+    579,
+    498,
+    336
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -261,9 +261,9 @@
    "kit": "models/alpen/furka.json",
    "kind": "other",
    "lods": [
-    1170,
-    532,
-    217
+    1785,
+    257,
+    127
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -347,9 +347,9 @@
    "kit": "models/alpen/furka.json",
    "kind": "other",
    "lods": [
-    503,
-    430,
-    319
+    620,
+    332,
+    256
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -480,9 +480,9 @@
    "kit": "models/alpen/glockner.json",
    "kind": "other",
    "lods": [
-    273,
-    240,
-    174
+    579,
+    498,
+    336
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -742,9 +742,9 @@
    "kit": "models/alpen/glockner.json",
    "kind": "other",
    "lods": [
-    1170,
-    532,
-    217
+    1785,
+    257,
+    127
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -815,9 +815,9 @@
    "kit": "models/alpen/glockner.json",
    "kind": "other",
    "lods": [
-    503,
-    430,
-    319
+    620,
+    332,
+    256
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -976,9 +976,9 @@
    "kit": "models/alpen/gotthard.json",
    "kind": "other",
    "lods": [
-    273,
-    240,
-    174
+    579,
+    498,
+    336
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -1167,9 +1167,9 @@
    "kit": "models/alpen/gotthard.json",
    "kind": "other",
    "lods": [
-    1170,
-    532,
-    217
+    1785,
+    257,
+    127
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -1225,9 +1225,9 @@
    "kit": "models/alpen/gotthard.json",
    "kind": "other",
    "lods": [
-    1266,
-    1028,
-    752
+    1368,
+    1114,
+    806
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -1255,9 +1255,9 @@
    "kit": "models/alpen/gotthard.json",
    "kind": "other",
    "lods": [
-    503,
-    430,
-    319
+    620,
+    332,
+    256
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -1534,9 +1534,9 @@
    "kit": "models/alpen/lavaux.json",
    "kind": "other",
    "lods": [
-    3204,
-    2485,
-    1736
+    3798,
+    2208,
+    1633
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -6120,8 +6120,8 @@
    "kit": "models/austral/castillo.json",
    "kind": "other",
    "lods": [
-    281,
-    216
+    721,
+    416
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -6463,8 +6463,8 @@
    "kit": "models/austral/castillo.json",
    "kind": "other",
    "lods": [
-    488,
-    380
+    840,
+    540
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -6505,8 +6505,8 @@
    "kit": "models/austral/castillo.json",
    "kind": "other",
    "lods": [
-    675,
-    186
+    1023,
+    111
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -6519,8 +6519,8 @@
    "kit": "models/austral/castillo.json",
    "kind": "other",
    "lods": [
-    540,
-    273
+    731,
+    235
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -6615,8 +6615,8 @@
    "kit": "models/austral/chalten.json",
    "kind": "other",
    "lods": [
-    281,
-    216
+    721,
+    416
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -6793,8 +6793,8 @@
    "kit": "models/austral/chalten.json",
    "kind": "other",
    "lods": [
-    895,
-    559
+    1423,
+    799
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -6998,8 +6998,8 @@
    "kit": "models/austral/chalten.json",
    "kind": "other",
    "lods": [
-    488,
-    380
+    840,
+    540
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -7040,8 +7040,8 @@
    "kit": "models/austral/chalten.json",
    "kind": "other",
    "lods": [
-    675,
-    186
+    1023,
+    111
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -7068,8 +7068,8 @@
    "kit": "models/austral/chalten.json",
    "kind": "other",
    "lods": [
-    540,
-    273
+    731,
+    235
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -7191,8 +7191,8 @@
    "kit": "models/austral/paine.json",
    "kind": "other",
    "lods": [
-    281,
-    216
+    721,
+    416
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -7412,8 +7412,8 @@
    "kit": "models/austral/paine.json",
    "kind": "other",
    "lods": [
-    3192,
-    1334
+    3807,
+    1231
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -7480,8 +7480,8 @@
    "kit": "models/austral/paine.json",
    "kind": "other",
    "lods": [
-    488,
-    380
+    840,
+    540
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -7536,8 +7536,8 @@
    "kit": "models/austral/paine.json",
    "kind": "other",
    "lods": [
-    675,
-    186
+    1023,
+    111
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -7550,8 +7550,8 @@
    "kit": "models/austral/paine.json",
    "kind": "other",
    "lods": [
-    717,
-    327
+    892,
+    292
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -7577,8 +7577,8 @@
    "kit": "models/austral/paine.json",
    "kind": "other",
    "lods": [
-    540,
-    273
+    731,
+    235
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -7673,8 +7673,8 @@
    "kit": "models/austral/ushuaia.json",
    "kind": "other",
    "lods": [
-    281,
-    216
+    721,
+    416
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -7960,8 +7960,8 @@
    "kit": "models/austral/ushuaia.json",
    "kind": "other",
    "lods": [
-    344,
-    260
+    696,
+    420
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -7987,8 +7987,8 @@
    "kit": "models/austral/ushuaia.json",
    "kind": "other",
    "lods": [
-    2402,
-    761
+    2965,
+    659
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -8041,8 +8041,8 @@
    "kit": "models/austral/ushuaia.json",
    "kind": "other",
    "lods": [
-    110,
-    110
+    462,
+    270
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -8097,8 +8097,8 @@
    "kit": "models/austral/ushuaia.json",
    "kind": "other",
    "lods": [
-    980,
-    355
+    1278,
+    291
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -8125,8 +8125,8 @@
    "kit": "models/austral/ushuaia.json",
    "kind": "other",
    "lods": [
-    488,
-    380
+    840,
+    540
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -8195,8 +8195,8 @@
    "kit": "models/austral/ushuaia.json",
    "kind": "other",
    "lods": [
-    675,
-    186
+    1023,
+    111
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -8209,8 +8209,8 @@
    "kit": "models/austral/ushuaia.json",
    "kind": "other",
    "lods": [
-    540,
-    273
+    731,
+    235
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -20049,9 +20049,9 @@
    "kit": "models/kaap/capepoint.json",
    "kind": "other",
    "lods": [
-    810,
-    418,
-    186
+    1233,
+    202,
+    110
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -20064,9 +20064,9 @@
    "kit": "models/kaap/capepoint.json",
    "kind": "other",
    "lods": [
-    1068,
-    702,
-    242
+    1368,
+    906,
+    382
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -20107,9 +20107,9 @@
    "kit": "models/kaap/capepoint.json",
    "kind": "other",
    "lods": [
-    2109,
-    1580,
-    695
+    2226,
+    1501,
+    657
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -20197,9 +20197,9 @@
    "kit": "models/kaap/capepoint.json",
    "kind": "other",
    "lods": [
-    1814,
-    982,
-    563
+    2467,
+    668,
+    448
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -21004,9 +21004,9 @@
    "kit": "models/kaap/chapmans.json",
    "kind": "other",
    "lods": [
-    1068,
-    702,
-    242
+    1368,
+    906,
+    382
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -21451,9 +21451,9 @@
    "kit": "models/kaap/franschhoek.json",
    "kind": "other",
    "lods": [
-    810,
-    418,
-    186
+    1233,
+    202,
+    110
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -21760,9 +21760,9 @@
    "kit": "models/kaap/swartberg.json",
    "kind": "other",
    "lods": [
-    320,
-    288,
-    240
+    770,
+    642,
+    450
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -21876,9 +21876,9 @@
    "kit": "models/kaap/swartberg.json",
    "kind": "other",
    "lods": [
-    810,
-    418,
-    186
+    1233,
+    202,
+    110
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -21921,9 +21921,9 @@
    "kit": "models/kaap/swartberg.json",
    "kind": "other",
    "lods": [
-    1068,
-    702,
-    242
+    1368,
+    906,
+    382
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -21979,9 +21979,9 @@
    "kit": "models/kaap/swartberg.json",
    "kind": "other",
    "lods": [
-    3468,
-    2266,
-    465
+    3671,
+    2167,
+    427
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -38084,9 +38084,9 @@
    "kit": "models/southern/apostles.json",
    "kind": "other",
    "lods": [
-    512,
-    512,
-    212
+    684,
+    684,
+    384
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -38249,7 +38249,7 @@
    "kit": "models/southern/apostles.json",
    "kind": "prop",
    "lods": [
-    52
+    31
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -38290,9 +38290,9 @@
    "kit": "models/southern/apostles.json",
    "kind": "rock",
    "lods": [
-    720,
-    380,
-    186
+    1105,
+    181,
+    108
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -38380,9 +38380,9 @@
    "kit": "models/southern/apostles.json",
    "kind": "prop",
    "lods": [
-    327,
-    327,
-    263
+    563,
+    499,
+    371
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -38631,7 +38631,7 @@
    "kit": "models/southern/falls.json",
    "kind": "prop",
    "lods": [
-    52
+    31
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -38758,9 +38758,9 @@
    "kit": "models/southern/falls.json",
    "kind": "rock",
    "lods": [
-    720,
-    380,
-    186
+    1105,
+    181,
+    108
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -38818,9 +38818,9 @@
    "kit": "models/southern/falls.json",
    "kind": "prop",
    "lods": [
-    327,
-    327,
-    263
+    563,
+    499,
+    371
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -39097,7 +39097,7 @@
    "kit": "models/southern/silverton.json",
    "kind": "prop",
    "lods": [
-    52
+    31
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -39153,9 +39153,9 @@
    "kit": "models/southern/silverton.json",
    "kind": "rock",
    "lods": [
-    720,
-    380,
-    186
+    1105,
+    181,
+    108
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -39183,9 +39183,9 @@
    "kit": "models/southern/silverton.json",
    "kind": "other",
    "lods": [
-    3468,
-    2266,
-    465
+    3671,
+    2167,
+    427
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -39228,9 +39228,9 @@
    "kit": "models/southern/silverton.json",
    "kind": "prop",
    "lods": [
-    327,
-    327,
-    263
+    563,
+    499,
+    371
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -39824,9 +39824,9 @@
    "kit": "models/southern/sydney.json",
    "kind": "prop",
    "lods": [
-    327,
+    563,
     null,
-    263
+    371
    ],
    "format": "bikefree-scenery-1",
    "users": [
