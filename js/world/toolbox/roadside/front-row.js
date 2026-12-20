@@ -52,8 +52,8 @@ function frontDepth(pts, o, fx, fz, W, D) {
 
 const SKIP = ['church', 'chapel', 'ruin', 'industrial', 'public', 'greenhouse'], CITY = ['house', 'commercial', 'hotel', 'apartments'];
 
-export function planFrontRow(buildings, index, { sets = [], config = {}, without = null, reachM = 27, heightAt = () => 0, why = null } = {}) {
-  const models = Object.entries(FRONT_MODELS).filter(([n, m]) => sets.includes(m.set) && !without?.test(n)).map(([name, m]) => ({ name, ...m }));
+export function planFrontRow(buildings, index, { sets = [], config = {}, without = null, reachM = 27, heightAt = () => 0, why = null, from = FRONT_MODELS } = {}) {   // (from: another list of models, as city/homes.js has)
+  const models = Object.entries(from).filter(([n, m]) => sets.includes(m.set) && !without?.test(n)).map(([name, m]) => ({ name, ...m }));
   if (!models.length || !buildings?.length) return { keep: buildings || [], place: [] };
   const styles = (config.buildingKit?.styles || []).map(resolveStyle), opt = typeof config.frontRow === 'object' ? config.frontRow : {}, tallest = Math.max(...models.map((m) => m.floors));
   const grid = new Map(), G = 25, cell = (x, z) => `${Math.floor(x / G)},${Math.floor(z / G)}`;
