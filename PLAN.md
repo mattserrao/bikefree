@@ -3576,6 +3576,15 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.34.0 — Colombia's and the Sacred Valley's streets (branch `colombia-finish`, 19 Dec)
+
+Owner: "ensure the new blender models are going into the games toolbox. Then, perform the same polish steps on the Colombian maps"; then "Merge".
+
+- [x] Toolbox: five house kits and one of street furniture (`models/town/`), `tools/old_town.py` with six regions, TOOLBOX.md, ASSETS.md.
+- [x] Town streets on Cocora (Salento), Letras, Chicamocha, Cartagena, KM18, Pico de Águila and Valle Sagrado.
+- [x] Road repair patches without a hard dark outline, on every route.
+- [ ] Night; frame rate on the owner's Mac and iPhone; the countryside of the seven routes. Rain: stopped by the owner.
+
 ## v1.33.0 — Old Italian streets at low sun; every route's own sun (branch `finish-pilot`, 19 Dec)
 
 Owner's picture of an Italian street as "the end graphics finality goal"; on the Siena pilot: "Yes."

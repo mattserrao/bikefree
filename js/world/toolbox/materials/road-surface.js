@@ -320,10 +320,10 @@ ${region ? `            // [route polish 3] the country's own lines (toolbox/reg
             float side = step(.5, hw21(vec2(cellS, 5.1)));
             float x0 = side * lane + hw21(vec2(cellS, 6.3)) * 1.2, x1 = x0 + 1.6 + hw21(vec2(cellS, 7.7)) * (lane - 1.4);
             float inP = smoothstep(p0 - px, p0, s) * (1. - smoothstep(p1, p1 + px, s)) * smoothstep(x0 - px, x0, x) * (1. - smoothstep(x1, x1 + px, x));
-            asphalt = mix(asphalt, asphalt * vec3(.7, .72, .76) * (.92 + hw21(vec2(cellS, 8.1)) * .14), inP);
+            asphalt = mix(asphalt, asphalt * vec3(.82, .83, .85) *   /* ([colombia finish] softer: the outline read as a drawn box) */ (.92 + hw21(vec2(cellS, 8.1)) * .14), inP);
             // the patch's seam: a thin dark rim of sealant
             float rim = max(max(rsLine(s - p0, .08, px), rsLine(s - p1, .08, px)), max(rsLine(x - x0, .08, px), rsLine(x - x1, .08, px)));
-            asphalt *= 1. - rim * .45 * step(p0 - .1, s) * step(s, p1 + .1) * step(x0 - .1, x) * step(x, x1 + .1);
+            asphalt *= 1. - rim * .16 * step(p0 - .1, s) * step(s, p1 + .1) * step(x0 - .1, x) * step(x, x1 + .1);
           }
           // sealed cracks: wandering transverse ones every 6–20 m, and along the centre joint and the edges
           float tc = s / (6. + 14. * (1. - crackK * .7));

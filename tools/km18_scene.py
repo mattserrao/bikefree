@@ -425,6 +425,13 @@ S['suite'] = {
     'vergeCards': {'density': 0.75, 'outM': 8, 'tint': ['#6f9a42', '#7ea64a', '#5f8a3a', '#93a85a'], 'flowers': 0.06},
 }
 
+# [colombia finish, 19 Dec 2026] the barrio's streets closed on both sides: hollow block, bare concrete, painted fronts, roller doors, iron stairs (models/town/town-ba.json)
+import sys; sys.path.insert(0, os.path.join(ROOT, 'tools'))
+from old_town import old_town
+old_town(S, [(1380, 1850), (4290, 4480), (5490, 5870)], seed=18, sun=(24, 100), baked='morning', region='barrio', colours={'top': '#4a80b8', 'horizon': '#c2cdd0', 'sun': '#ffd8a6', 'hemiSky': '#ece6d8', 'hemiGround': '#8a8464'}, hemiI=1.7, sunI=3.0, exposure=1.1, saturation=.94, air=.5,
+           lines=True, strings=False, bounce=.24,
+           grade={'saturation': 1.0, 'contrast': .08, 'warm': .14, 'lift': .018, 'sun': 1.06, 'sky': .98})
+
 # one top-level key per line (the house style of the scene files)
 lines = ['{']
 items = list(S.items())

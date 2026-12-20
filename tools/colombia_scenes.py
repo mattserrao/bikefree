@@ -171,6 +171,9 @@ def chicamocha():
     P += parked(R, [(m, R.choice(('left', 'right'))) for m in (580, 730, 790, 910, 4060, 9680, 9710, PAN - 110, PAN - 100, PAN - 88, PAN + 110, PAN + 122, PAN + 134, MIR - 20, MIR + 22, PIC, PIC + 8, POR - 60, POR - 20, TER + 90, TER + 240, 24730, ARA + 40, ARA + 120, ARA + 260, ARA + 420, ARA + 600, FIN - 320, FIN - 300)])
     S['life'].update(name='Cañón del Chicamocha', birds={'low': 'gallinazo', 'high': 'condor'}, ravens=5, eagles=3)
     S['finishView'] = {**FINISH_VIEW, 'coastM': 22, 'bearingDeg': 250, 'side': 'right', 'pushM': 8, 'liftM': 16, 'pitchDeg': -3, 'arcM': 8, 'arcUpM': 5}
+    # [colombia finish] Pescadero and Aratoca, the white and green towns of Santander, over stone
+    I.old_town(S, [(540, 860), (25890, 26940)], seed=12, sun=(20, 250), baked='golden', region='santander', colours={'top': '#3a72b4', 'horizon': '#d9cdb8', 'sun': '#ffcf94', 'hemiSky': '#ebe2d4', 'hemiGround': '#a88464'}, hemiI=1.6, sunI=3.2, exposure=1.1, saturation=.94, air=.5,
+               lines=True, busy=[(580, 820), (25900, 26070), (26600, 26940)], grade={'saturation': .98, 'contrast': .09, 'warm': .08, 'lift': .015, 'sun': 1.14, 'sky': 1.02})
     S['preview'] = {'positionM': 11940, 'camera': 'chase'}; return S
 
 
@@ -224,6 +227,9 @@ def letras():
     S['life'].update(name='Alto de Letras', birds={'low': 'gallinazo', 'high': 'condor'}, ravens=4, eagles=2, smallBirds={'fromM': 300, 'toM': 24000, 'flocks': 4, 'perFlock': 5, 'hummers': 4, 'scale': 1.7})
     S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'bearingDeg': 178, 'side': 'left', 'pushM': 8, 'liftM': 10, 'pitchDeg': 3, 'arcM': 8, 'arcUpM': 4}
     S['qcAccept'] = [{'check': 'mesh-coarse', 'fromM': 31600, 'toM': 31900, 'why': 'a grassed cut bank 6 m from the road, a metre off the drawn ground (looked at)'}]
+    # [colombia finish] Padua and Delgaditas, streets of painted doors, in the low light of the start
+    I.old_town(S, [(18, 420), (19030, 19262)], seed=8, sun=(21, 112), baked='morning', region='co', colours={'top': '#2f6cb4', 'horizon': '#b9cddb', 'sun': '#ffdcaa', 'hemiSky': '#ebe6da', 'hemiGround': '#8a8a66'}, hemiI=1.75, sunI=3.1, exposure=1.1, saturation=.94, air=.5, lines=True, bounce=.24,
+               busy=[(0, 220), (19015, 19265)], grade={'saturation': .98, 'contrast': .08, 'warm': .1, 'lift': .012, 'sun': 1.1, 'sky': 1.0})
     S['preview'] = {'positionM': 36000, 'camera': 'chase'}; return S
 
 
@@ -246,7 +252,7 @@ def cocora():
     suite(S, .5, 'guadua by the river, wax palms over the pastures, cloud forest on the ridges', .6, ['#7fa648', '#8db252', '#6f963e', '#9ab45c'], .08)
     S['vista'] = {'rock': {'ribs': .4, 'ledges': .3, 'scree': .1, 'cuts': .4}, 'meadow': {'mottle': .9}, 'forest': {'crowns': 1, 'boost': 1.6}, 'haze': {'strength': .6, 'rangeM': 5200, 'falloffM': 900, 'blue': .26}, 'ridgeInk': {'strength': .26, 'thresh': .22, 'startM': 400}, 'clouds': {'count': 32, 'minM': 2600, 'maxM': 13000, 'spanM': 1500}}
     S['atmosphere'] = {'fogNearM': 1600, 'fogFarM': 26000, 'airDensity': .0003, 'airFalloff': .0012}
-    S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Mist lifting', 'clouds': 'Cloud in the palms', 'rain': 'Afternoon rain'}, 'mist': {'fromM': -4000, 'rampM': 300, 'toM': 8600, 'fadeM': 7400, 'amount': .8, 'closeM': 620, 'grey': .5}}
+    S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Mist lifting', 'clouds': 'Cloud in the palms', 'rain': 'Afternoon rain'}, 'mist': {'fromM': 900, 'rampM': 900, 'toM': 8600, 'fadeM': 7400, 'amount': .8, 'closeM': 620, 'grey': .5}}
     w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.22, 'warm': .3, 'pavedM': 6.6, 'centre': .8, 'edges': False, **o}
     S['road'] = {'markings': 'co', 'surface': 'worn', 'zones': [w(0, 640, tone=1.3, warm=.35, centre=0, pavedM=6.6), w(640, 2500, patches=.3), w(2500, 8200, patches=.4), w(8200, END, patches=.3, centre=.7)]}
     S['groundMesh'].update(easeM=[6, 24]); S['switchbacks'] = True; S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .4, 'color': '#8a8676', 'courses': True}
@@ -272,6 +278,9 @@ def cocora():
     P += parked(R, [(m, R.choice(('left', 'right'))) for m in (700, 960, 1330, 2380, 4110, 6990, 8290, 8306, HEB - 20, HEB - 8)], 6.4)
     S['life'].update(name='Valle de Cocora', birds={'low': 'gallinazo', 'high': 'gallinazo'}, ravens=3, eagles=1, smallBirds={'fromM': 600, 'toM': 11000, 'flocks': 5, 'perFlock': 6, 'hummers': 5, 'scale': 1.8})
     S['finishView'] = {**FINISH_VIEW, 'coastM': 22, 'bearingDeg': 75, 'side': 'left', 'pushM': 8, 'liftM': 8, 'pitchDeg': 6, 'arcM': 8, 'arcUpM': 4}
+    # [colombia finish, 19 Dec 2026] Salento as a closed street of painted houses (the owner's finish); the sun low over the valley's head on the way up
+    I.old_town(S, [(40, 606)], seed=5, sun=(17, 106), baked='morning', region='co', colours={'top': '#4a80b8', 'horizon': '#b4c6cc', 'sun': '#ffd9a4', 'hemiSky': '#ece6d8', 'hemiGround': '#8a8a66'}, hemiI=1.75, sunI=3.2, exposure=1.1, saturation=.92, air=.4, lines=True, bounce=.24,
+               busy=[(0, 160)], grade={'saturation': .96, 'contrast': .07, 'warm': .1, 'lift': .016, 'sun': 1.12, 'sky': 1.0})
     S['preview'] = {'positionM': 9400, 'camera': 'chase'}; return S
 
 
@@ -343,6 +352,9 @@ def cartagena():
     S['farCity'] = {'box': [-75.575, 10.385, -75.500, 10.445], 'cellM': 92, 'clearM': 280, 'file': 'routes/scenes/cartagena-farcity.json', 'storeys': [1, 4], 'mansard': False, 'floorM': 3.2, 'maxBlocks': 4200, 'tiers': ['balanced', 'high'], 'lowBlocks': 1200, 'dusk': .35, 'walls': ['#e6dccb', '#e0b86a', '#d08a64', '#c8d0cc', '#e8e4da', '#cfa27c'], 'keepOut': [[10.4226, -75.5390, 260], [10.4196, -75.5250, 420]]}
     S['life'].update(name='Cartagena', birds={'low': 'gallinazo', 'high': 'gallinazo'}, ravens=0, eagles=0, gulls=10, cows=[]); S['life'].pop('smallBirds', None)
     S['finishView'] = {**FINISH_VIEW, 'coastM': 20, 'bearingDeg': 126, 'side': 'right', 'pushM': 4, 'liftM': 7, 'pitchDeg': 12, 'arcM': 7, 'arcUpM': 4}
+    # [colombia finish] Getsemaní and the walled town: houses with stone portals, roofed balconies and barred windows, close on both sides; a clear sunset, not a pink one
+    I.old_town(S, [(496, 592), (5096, 5828), (DIE - 48, FIN - 40)], seed=21, sun=(11, 258), baked='golden', region='cartagena', colours={'top': '#3f6cae', 'horizon': '#d9b49a', 'sun': '#ffc282', 'hemiSky': '#e6dcd2', 'hemiGround': '#a08a74'}, hemiI=1.8, sunI=3.2, exposure=1.12, saturation=.9, air=.35,
+               lines=True, tone=1.0, busy=[(5290, 5490), (DIE - 40, DIE + 260), (FIN - 260, FIN)], open=[[10.420466, -75.545422, 9], [10.42190, -75.55108, 20], [10.42354, -75.55070, 20], [10.42012, -75.54520, 4]], grade={'saturation': .94, 'contrast': .08, 'warm': .04, 'lift': .02, 'sun': 1.12, 'sky': 1.04})
     S['preview'] = {'positionM': 14400, 'camera': 'chase'}; return S
 
 

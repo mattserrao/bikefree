@@ -345,6 +345,7 @@ export class StylizedTerrain {
       this.routeKits = kits;
       if (kits && this.footprintPlan && this.config.heroFronts) {
         const hf = planHeroFronts(this.footprintPlan.buildings, this.route, this.index, this.config.heroFronts, this.config.andenes?.widthM ?? 1.8);
+        if (this.config.oldTown) hf.place = hf.place.filter((h) => !this.config.oldTown.stretches.some((z) => h.s > z.fromM - 5 && h.s < z.toM + 5));   // [colombia finish] (an old street brings its own)
         this.footprintPlan = { ...this.footprintPlan, buildings: hf.keep, heroes: hf.place };
         heroPlace = hf.place;
       }
@@ -387,7 +388,7 @@ export class StylizedTerrain {
     // [finish pilot, 19 Dec 2026] an old street closed on both sides (scene "oldTown"): its houses in place of the map's nearest the road
     if (this.config.oldTown && this.footprintPlan && this.landscape.frameAt) {
       const O = this.config.oldTown; let m = null, K = null; yield { wait: import('./toolbox/city/old-town.js').then(async (x) => { m = x; K = await x.loadTown(O.kit); }).catch((e) => console.warn(`old town: ${e.message}`)) };
-      if (K) { const plan = m.planOldTown(O, { frameAt: (s) => this.landscape.frameAt(s), index: this.index, dist: this.route.dist, K, solid: (this._routePlace || []).filter((q) => q.clearM >= 9 && !q.overRoad).map((q) => ({ x: q.x, z: q.z, r: Math.min(14, q.clearM * .6) })) }); this.footprintPlan = { ...this.footprintPlan, buildings: this.footprintPlan.buildings.filter((b) => !plan.clear(b)) }; this.oldTown = new m.OldTown(this.group, K, plan, { cfg: O, low: this.qualityKey === 'low', sky: { top: this.config.lighting?.tune?.top, horizon: this.config.lighting?.tune?.horizon } }); }
+      if (K) { const plan = m.planOldTown(O, { frameAt: (s) => this.landscape.frameAt(s), index: this.index, dist: this.route.dist, K, solid: (this._routePlace || []).filter((q) => q.clearM >= 9 && !q.overRoad).map((q) => ({ x: q.x, z: q.z, r: Math.min(14, q.clearM * .6) })).concat((O.open || []).map(([la, lo, r]) => ({ ...this.proj.toLocal(la, lo), r }))) }); this.footprintPlan = { ...this.footprintPlan, buildings: this.footprintPlan.buildings.filter((b) => !plan.clear(b)) }; this.oldTown = new m.OldTown(this.group, K, plan, { cfg: O, low: this.qualityKey === 'low', sky: { top: this.config.lighting?.tune?.top, horizon: this.config.lighting?.tune?.horizon } }); }
     }
     const country = this.city || CB || !this.footprintPlan || !this.config.buildingKit ? null : countryKey(this.config);
     if (country && !globalThis.BF_NO_FRONTS) {

@@ -1,10 +1,11 @@
-"""The old town's surfaces: eight tiling pictures, colour on the left, height on the right. [finish pilot, 19 Dec 2026]
+"""The old town's surfaces: twelve tiling pictures, colour on the left, height on the right. [finish pilot, 19 Dec 2026]
 (owner: the picture of an Italian street at low sun as "the end graphics finality goal")
 
     python3 tools/town_textures.py            → models/town/town-surfaces.webp
 
 Each layer is 512 × 512 px and tiles; the colour is a ratio round 0.5 (the house's own colour × 2 × the picture), the height is how far the surface stands out. Read by js/world/toolbox/city/old-town.js.
-Layers: 0 lime plaster · 1 thin Tuscan brick · 2 cut stone blocks · 3 stone grain (surrounds, steps, kerbs) · 4 boards · 5 pantiles · 6 street slabs · 7 iron, cloth, leaves (nearly plain)
+Layers: 0 lime plaster · 1 thin Tuscan brick · 2 cut stone blocks · 3 stone grain (surrounds, steps, kerbs) · 4 boards · 5 pantiles · 6 street slabs · 7 iron, cloth, leaves (nearly plain) · 8 adobe · 9 fitted Inca stone ·
+  10 hollow clay block, roughly laid · 11 corrugated zinc
 """
 import os
 import numpy as np
@@ -82,8 +83,26 @@ def slabs():
 def plain(): g, m = noise(40, 220, .6), noise(3, 20, 1); return tone(.5 + .012 * g + .02 * m), .5 + .03 * g
 
 
+def adobe():
+    a, k = courses(13, 5, .010, 81, .0035, .5, .18, .12); g, m, straw = noise(40, 220, .5), noise(4, 25, 1), noise(20, 200, .5, ax=.25, ay=1.6); p = per(k, 31); v = .47 + .09 * (p - .5) + .03 * m + .02 * g + .02 * straw; c = np.stack([v * 1.06, v * .97, v * .84], -1); mort = np.stack([np.full((N, N), .40) + .02 * g] * 3, -1) * np.array([1.05, .96, .84]); e = np.clip(a - .2 * ss(.8, 2, noise(10, 50, .9)), 0, 1)
+    return c * e[..., None] + mort * (1 - e[..., None]), .25 + .5 * e + .05 * m + .04 * g
+
+
+def inca():
+    d1, d2, k = cells(5, 91, .95, 1.25); w = noise(4, 20, 1) * .02; e = ss(.0, .085, d2 - d1 + w); dome = ss(0, .6, d2 - d1); g, m, pit = noise(40, 220, .5), noise(4, 25, 1), noise(25, 100, .4); p = per(k, 33); v = .5 + .10 * (p - .5) + .03 * m + .022 * g - .06 * ss(1.4, 2.3, pit); c = tone(v, .03 * (p - .5)); return c * (.42 + .58 * e)[..., None], .15 + .35 * e + .4 * dome + .03 * g
+
+
+def hollow():
+    a, k = courses(11, 6, .012, 101, .002, .5, .05, .05); g = noise(40, 220, .5); p, q = per(k, 35), per(k, 36); grooves = .5 + .5 * np.cos(yy * 11 * 5 * 2 * np.pi); v = .47 + .10 * (p - .5) + .02 * g + .018 * grooves; c = np.stack([v * 1.2, v * (.84 + .08 * q), v * (.66 + .1 * q)], -1); blob = np.clip(a - .5 * ss(.6, 1.8, noise(8, 60, .9)), 0, 1); mort = tone(.50 + .04 * g, .01)
+    return c * blob[..., None] + mort * (1 - blob[..., None]), .3 + .4 * a + .03 * grooves * a + .05 * (1 - blob) + .03 * g
+
+
+def zinc():
+    w = np.cos(xx * 14 * 2 * np.pi); m, g, r = noise(2, 14, 1), noise(40, 200, .5), noise(4, 40, 1, ax=1.6, ay=.5); lap = ss(0, .02, yy % .5); v = .5 + .07 * w + .025 * m + .012 * g; c = tone(v); rust = ss(.9, 2.0, r)[..., None] * .7; c = c * (1 - rust) + np.array([.50, .36, .26]) * rust; return c * (.7 + .3 * lap)[..., None], .5 + .3 * w
+
+
 if __name__ == '__main__':
-    out = np.zeros((N * 8, N * 2, 3), np.uint8)
-    for i, f in enumerate((plaster, brick, blocks, grain, boards, pantiles, slabs, plain)):
+    out = np.zeros((N * 12, N * 2, 3), np.uint8)
+    for i, f in enumerate((plaster, brick, blocks, grain, boards, pantiles, slabs, plain, adobe, inca, hollow, zinc)):
         c, h = f(); out[i * N:(i + 1) * N, :N] = np.clip(c, 0, 1) * 255; out[i * N:(i + 1) * N, N:] = (np.clip(h, 0, 1) * 255)[..., None]
     p = os.path.join(ROOT, 'models/town/town-surfaces.webp'); Image.fromarray(out).save(p, quality=86, method=6); print(os.path.getsize(p) // 1024, 'KB')

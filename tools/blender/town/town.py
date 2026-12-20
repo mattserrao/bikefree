@@ -1,7 +1,7 @@
 """Old-town houses with real depth, and what stands in an old street. [finish pilot, 19 Dec 2026]
 (owner's target picture: arches, deep doors and windows with stone surrounds, open shutters, balconies, eaves, pipes, cables, junction boxes, stairs, wall lamps, ivy)
 
-    python3.11 tools/blender/town/town.py [name …]        → models/town/town-it.json
+    python3.11 tools/blender/town/town.py [name …]        → models/town/town-it.json, town-things.json (what stands in any old street)
 
 Axes: Blender's. A house's front is the plane y = 0 looking +Y, its foot at z 0 (walls run 1.6 m below), the middle of the front at x 0; written out as three's (x, z, −y).
 Each corner: position, normal, colour with baked shade (a ray count over the house and the pavement), and four numbers: glow · what paint it takes (0 its own, 1 the wall's, 2 the shutters', 3 the cloth's) ·
@@ -12,7 +12,7 @@ import bpy   # noqa: F401
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-PL, BR, BL, GR, WD, TI, SL, IR = range(8)      # the surfaces
+PL, BR, BL, GR, WD, TI, SL, IR, AD, IN, HO, ZN = range(12)      # the surfaces
 rgb = lambda h: tuple(int(h.lstrip('#')[i:i + 2], 16) / 255 for i in (0, 2, 4))
 STONE, STONE2, IRON, GLASS, ZINC, OAK, DARK, TILE = '#8f8a80', '#7b776f', '#1c1e20', '#1b2126', '#59605f', '#5a3a26', '#141210', '#a5694a'
 Z = Vector((0, 0, 1))
@@ -305,7 +305,8 @@ def recess(m, o, W, col='#ffffff', mat=PL, paint=1):
 
 
 H_ = {}
-def house(W, H, floors): return lambda f: H_.setdefault(f.__name__, (f, W, H, floors)) and f
+META = {}
+def house(W, H, floors, **meta): return lambda f: (META.__setitem__(f.__name__, meta), H_.setdefault(f.__name__, (f, W, H, floors))) and f      # meta: rare (0–1), things [[asset, u, out, turn]]
 
 
 def rows(xs, z, w, h, **k): return [O(x, z, w, h, **k) for x in xs]
@@ -490,6 +491,27 @@ def ciuffi(m):
     for _ in range(n): x, y = R.gauss(0, .5), R.gauss(0, .06); h = R.uniform(.1, .34); d = R.uniform(-.12, .12); e = R.uniform(-.08, .1); w = .012 * (1, 1.7, 3)[m.l]; g = R.uniform(.7, 1.2); c = tuple(min(1, v * g) for v in rgb(R.choice(('#7f8a4a', '#6a7a3c', '#95955a', '#586a34')))); m.face([(x - w, y, 0), (x + w, y, 0), (x + d + w * .3, y + e, h), (x + d - w * .3, y + e, h)], (0, 1, .3), c, ao=.9); m.face([(x - w, y, 0), (x + w, y, 0), (x + d + w * .3, y + e, h), (x + d - w * .3, y + e, h)], (0, -1, .3), c, ao=.9)
 
 
+@thing
+def costales(m):
+    """coffee: four full sacks and an open one"""
+    for x, y, z, a in ((-.45, 0, 0, 1), (.12, .05, 0, 1), (-.18, .02, .5, .92), (.62, .1, 0, .86)): m.ball((x, y, z + .3 * a), .34 * a, '#a98b60', .95, 9 if m.l == 0 else 6, 6 if m.l == 0 else 3, mat=IR); m.bar((x, y, z + .56 * a), (x + .03, y, z + .72 * a), .07 * a, '#97794f', 7, .1 * a)
+    m.bar((.62, .1, .5), (.62, .1, .6), .24, '#a98b60', 9, .27); m.face([(.62 + math.cos(math.tau * i / 9) * .25, .1 + math.sin(math.tau * i / 9) * .25, .585) for i in range(9)], Z, '#4a2c1a')
+@thing
+def mecedora(m):
+    """two rocking chairs by a door"""
+    for x in (-.5, .5):
+        c = '#8a5a34'
+        for s in (-1, 1): m.line([(x + s * .24, -.42 + .84 * i / 6, .02 + .10 * (2 * i / 6 - 1) ** 2) for i in range(7)], .018, c, 5, mat=WD); m.bar((x + s * .24, .2, .05), (x + s * .24, .2, .66), .02, c, 5, mat=WD); m.bar((x + s * .24, -.2, .05), (x + s * .22, -.36, 1.12), .02, c, 5, mat=WD); m.bar((x + s * .24, .24, .65), (x + s * .24, -.28, .68), .022, c, 5, mat=WD)
+        m.box(x - .23, x + .23, -.22, .24, .4, .44, '#c9a15f', WD); [m.box(x - .21, x + .21, -.30 - k * .025, -.28 - k * .025, .56 + k * .14, .65 + k * .14, '#c9a15f', WD) for k in range(4)]
+@thing
+def carreta(m):
+    """a fruit seller's barrow under its awning"""
+    m.box(-.8, .8, -.42, .42, .62, .78, '#ffffff', WD, paint=2); [m.box(x - .03, x + .03, y - .03, y + .03, 0 if x > 0 else .3, 2.1, '#7a5a3c', WD) for x in (-.74, .74) for y in (-.36, .36)]; awning(m, -.95, .95, 2.25, .62, .16, 6); m.face([(-.95, .06, 2.25), (.95, .06, 2.25), (.95, -.5, 2.1), (-.95, -.5, 2.1)], (0, -.2, 1), '#ffffff', IR, 3)
+    for y in (-.46, .46): m.bar((-.5, y - .03, .34), (-.5, y + .03, .34), .33, '#4a3322', 14 if m.l == 0 else 8, caps=True, mat=WD)
+    R = m.r
+    for i in range((46, 18, 6)[m.l]): m.ball((R.uniform(-.7, .7), R.uniform(-.34, .36), R.uniform(.8, .95)), R.uniform(.06, .11), R.choice(('#d9962e', '#c9462e', '#e0bf3a', '#7a9a3a', '#b5532f', '#8f3a4a')), R.uniform(.85, 1.3), 6, 3)
+
+
 # ---------------------------------------------------------------------------------------------- shade and packing
 DIRS = []
 for i in range(40): z = 1 - (i + .5) / 40; z = math.sqrt(z); a = i * 2.39996; r = math.sqrt(max(0, 1 - z * z)); DIRS.append((r * math.cos(a), r * math.sin(a), z))
@@ -518,15 +540,19 @@ def bake(m, street):
 
 def pack(V, I):
     S = 1000 if max(max(abs(c) for c in v[0]) for v in V) < 32 else 500; b = lambda f, x: base64.b64encode(struct.pack(f'<{len(x)}{f}', *x)).decode(); cl = lambda x: max(0, min(255, round(x * 255))); p, n, c, k = [], [], [], []
-    for co, N, col, a, glow, paint, gloss, mat in V: p += [round(co.x * S), round(co.z * S), round(-co.y * S), 0]; n += [round(N.x * 127), round(N.z * 127), round(-N.y * 127), 0]; c += [cl(x) for x in col] + [cl(a)]; k += [cl(glow), paint * 80, cl(gloss), mat * 32 + 16]
+    for co, N, col, a, glow, paint, gloss, mat in V: p += [round(co.x * S), round(co.z * S), round(-co.y * S), 0]; n += [round(N.x * 127), round(N.z * 127), round(-N.y * 127), 0]; c += [cl(x) for x in col] + [cl(a)]; k += [cl(glow), paint * 80, cl(gloss), mat * 16 + 8]
     assert len(V) < 65536; return {'s': S, 'n': len(V), 'p': b('h', p), 'm': b('b', n), 'c': b('B', c), 'k': b('B', k), 'i': b('H', [i for t in I for i in t])}
 
 
-if __name__ == '__main__':
-    F = os.path.join(ROOT, 'models/town/town-it.json'); only = sys.argv[1:]; D = json.load(open(F)) if only and os.path.exists(F) else {'format': 'bikefree-town-1', 'note': 'An Italian old town: tools/blender/town/town.py', 'surfaces': 'models/town/town-surfaces.webp', 'assets': {}}; tot = 0
-    for name, (f, W, H, fl) in H_.items():
+def write(path, names, note, only=()):
+    F = os.path.join(ROOT, path); D = json.load(open(F)) if only and os.path.exists(F) else {'format': 'bikefree-town-1', 'note': note, 'surfaces': 'models/town/town-surfaces.webp', 'assets': {}}
+    for name in names:
         if only and name not in only: continue
-        t = time.time(); L = []; N = []; lamps = []
+        f, W, H, fl = H_[name]; t = time.time(); L = []; N = []; lamps = []
         for l in range(3): m = M(l, sum(map(ord, name))); f(m); lamps = lamps or m.lamps; V, I = bake(m, W > 0); L.append(pack(V, I)); N.append(len(I))
-        D['assets'][name] = {'w': W, 'h': H, 'floors': fl, 'lods': L, 'triangles': N, 'lamps': lamps}; print(f'{name:10s} {N}  {time.time() - t:.0f}s', flush=True)
-    json.dump(D, open(F, 'w'), separators=(',', ':')); print(os.path.getsize(F) // 1024, 'KB')
+        D['assets'][name] = {'w': W, 'h': H, 'floors': fl, 'lods': L, 'triangles': N, 'lamps': lamps, **META.get(name, {})}; print(f'{name:10s} {N}  {time.time() - t:.0f}s', flush=True)
+    json.dump(D, open(F, 'w'), separators=(',', ':')); print(path, os.path.getsize(F) // 1024, 'KB')
+
+
+if __name__ == '__main__':
+    only = sys.argv[1:]; write('models/town/town-it.json', [n for n, h in H_.items() if h[1]], 'An Italian old town: tools/blender/town/town.py', only); write('models/town/town-things.json', [n for n, h in H_.items() if not h[1]], 'What stands in an old street, any country: tools/blender/town/town.py', only)
