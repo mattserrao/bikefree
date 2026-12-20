@@ -41,6 +41,7 @@
   "rocks": {"kind": "granite", "amount": 1, "sizeM": 13, "veg": 0.4, "crags": 0.8},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 1.0, "highlights": [0.53, 0.51, 0.48]},
   "sky": {"shafts": 1, "flare": 2},
+  "sights": [{"name": "Wapama Falls", "lat": 37.957, "lon": -119.75, "heightM": 400, "wideM": 120, "minDeg": 4}, {"name": "Kolana Rock", "lat": 37.94, "lon": -119.74, "heightM": 600, "wideM": 800}],
   "scrub": {"kinds": {"garrigue": 3, "sage": 2, "tussock": 2, "bracken": 1}, "perHa": 140, "stones": 0.9, "tufts": 0.6, "tuftTint": [0.64, 0.74, 0.38], "edge": {"bush": 2, "sapling": 2, "garrigue": 2}},
   "relief": {"amount": 0.8, "drama": 0.25, "sharpen": 0.9, "gullyM": 440, "depth": 0.2}
 }

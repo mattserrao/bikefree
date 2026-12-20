@@ -49,6 +49,7 @@
   "rocks": {"kind": "bedded", "amount": 1, "sizeM": 11, "veg": 0.5, "crags": 0.9},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 1.0, "highlights": [0.53, 0.51, 0.48]},
   "sky": {"shafts": 1, "flare": 2},
+  "sights": [{"name": "Mount Jackson", "lat": 48.617, "lon": -113.668, "topM": 3064, "wideM": 3000}, {"name": "Clements Mountain", "lat": 48.693, "lon": -113.737, "topM": 2670, "wideM": 1500}],
   "scrub": {"kinds": {"bracken": 2, "tussock": 2, "bush": 1}, "perHa": 130, "stones": 0.5, "tufts": 0.9, "tuftTint": [0.56, 0.78, 0.3], "high": {"fromM": 1600, "kinds": {"alpenrose": 4, "juniper": 2, "tussock": 2}}, "edge": {"bush": 3, "sapling": 2, "bracken": 3}},
   "relief": {"amount": 1, "drama": 0.3, "sharpen": 1, "gullyM": 460, "depth": 0.24}
 }

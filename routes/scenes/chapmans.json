@@ -68,6 +68,7 @@
   "qcAccept": [{"check": "verge-wall", "fromM": 1900, "toM": 9300, "why": "the ledge and the half-tunnel: rock straight up from the road’s inner edge and a drop off its outer one are what this road is (scene \"ledge\")"}, {"check": "verge-step", "fromM": 1900, "toM": 9300, "why": "the ledge and the half-tunnel: rock straight up from the road’s inner edge and a drop off its outer one are what this road is (scene \"ledge\")"}, {"check": "mesh-coarse", "fromM": 1900, "toM": 9300, "why": "the ledge and the half-tunnel: rock straight up from the road’s inner edge and a drop off its outer one are what this road is (scene \"ledge\")"}],
   "rocks": {"kind": "bedded", "amount": 1.1, "sizeM": 10, "veg": 0.4, "crags": 1},
   "homes": {"set": "cape", "map": true, "seed": 843},
+  "sights": [{"name": "Chapman's Peak", "lat": -34.08, "lon": 18.36, "topM": 593, "wideM": 1200}, {"name": "The Sentinel", "lat": -34.06, "lon": 18.35, "topM": 331, "wideM": 800}],
   "scrub": {"kinds": {"garrigue": 4, "thorn": 2, "tussock": 2, "lavender": 1}, "perHa": 170, "stones": 0.7, "tufts": 0.7, "tuftTint": [0.64, 0.74, 0.38], "edge": {"bush": 3, "holly": 2, "bracken": 1}},
   "relief": {"amount": 0.9, "drama": 0.25, "sharpen": 0.9, "gullyM": 400, "depth": 0.2},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 1.0, "highlights": [0.53, 0.51, 0.48]},

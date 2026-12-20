@@ -62,6 +62,7 @@
   "routeTrees": [],
   "finishView": {"coastM": 42, "brakeMps2": 3.4, "lane": -0.28, "turnDeg": 70, "side": "left", "swingS": 6, "holdS": 4, "arcM": 8, "arcUpM": 3, "liftM": 4, "summaryDelayS": 30, "pushM": -50, "pitchDeg": 24, "viewDeg": 112, "bearingDeg": 140},
   "homes": {"set": "tuscany", "map": true, "seed": 528},
+  "sights": [{"name": "Torre del Mangia", "lat": 43.318, "lon": 11.3317, "heightM": 102, "wideM": 12, "minDeg": 3}],
   "scrub": {"kinds": {"tussock": 2, "bush": 1, "garrigue": 2}, "perHa": 50, "stones": 0.2, "tufts": 0.8, "tuftTint": [0.64, 0.74, 0.38], "edge": {"bush": 3, "sapling": 2, "bracken": 3}},
   "relief": {"amount": 0.5, "drama": 0.15, "sharpen": 0.6, "gullyM": 380, "depth": 0.12}
 }

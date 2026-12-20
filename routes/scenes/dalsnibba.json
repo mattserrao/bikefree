@@ -64,6 +64,7 @@
   "finishView": {"coastM": 22, "brakeMps2": 4, "lane": -0.28, "turnDeg": 70, "side": "left", "swingS": 6, "holdS": 4, "arcM": 8, "arcUpM": 5, "liftM": 16, "summaryDelayS": 30, "pushM": 26, "pitchDeg": -9, "viewDeg": 112, "bearingDeg": 330},
   "rocks": {"kind": "gneiss", "amount": 1, "sizeM": 13, "veg": 0.4, "crags": 1},
   "homes": {"set": "fjords", "map": true, "seed": 928},
+  "sights": [{"name": "Dalsnibba", "lat": 62.0447, "lon": 7.2722, "topM": 1476, "wideM": 1500}],
   "scrub": {"kinds": {"heather": 4, "bracken": 2, "juniper": 2, "tussock": 1}, "perHa": 170, "stones": 0.8, "tufts": 0.8, "tuftTint": [0.5, 0.72, 0.3], "edge": {"bush": 2, "sapling": 3, "bracken": 3}},
   "relief": {"amount": 1, "drama": 0.25, "sharpen": 0.9, "gullyM": 420, "depth": 0.22},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 1.0, "highlights": [0.53, 0.51, 0.48]},

@@ -105,8 +105,8 @@
         "boost": 1.6
       },
       "haze": {
-        "strength": 0.62,
-        "rangeM": 5500,
+        "strength": 0.22,
+        "rangeM": 14000,
         "falloffM": 900,
         "blue": 0.35
       },
@@ -123,9 +123,9 @@
       }
     },
     "atmosphere": {
-      "fogNearM": 1600,
-      "fogFarM": 21000,
-      "airDensity": 0.00032,
+      "fogNearM": 7000,
+      "fogFarM": 70000,
+      "airDensity": 0.00006,
       "airFalloff": 0.0014,
       "air": 0.35
     },
