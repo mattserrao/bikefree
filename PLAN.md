@@ -3576,6 +3576,14 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.36.0 — France, Morocco, Kyoto, South Africa (branches `france-finish`, `morocco-finish`, `kyoto-finish`, `southafrica-finish`, 20 Dec)
+
+Owner: "proceed to France, then Morocco", "add … Kyoto", "South Africa as an action item"; then "Merge to main".
+
+- [x] Street kits: northern French brick, the Alps, Morocco (with Marrakech's ramparts), Kyoto, the Cape. Town streets on 11 routes; Paris, Marrakech and Kyoto from the map's outlines.
+- [x] Scene scripts start from a frozen template (`tools/sources/alpedhuez-base.json`); Alpe d'Huez has a script of its own (`tools/alpedhuez_finish.py`). `settle.py` never leaves out walls, fences and vines.
+- [ ] The countryside of these routes (only light, rock, verges and better-placed models so far); night; frame rate on the owner's Mac and iPhone; the Koutoubia hidden at km 9.9 of Marrakech.
+
 ## v1.35.0 — Spain's streets and the shared rocks (branches `spain-finish`, `shared-rocks`, 19 Dec)
 
 Owner: "a new test branch for Spain, then develop the shared rocks on a test branch"; then "merge 226 and 227".
