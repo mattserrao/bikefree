@@ -93,8 +93,9 @@
         "cuts": 0.9
       },
       "snow": {
-        "gullies": 0.85,
-        "ledges": 0.6
+        "gullies": 1,
+        "ledges": 0.8,
+        "blanket": 0.8
       },
       "meadow": {
         "mottle": 0.7
@@ -125,7 +126,8 @@
       "fogNearM": 1600,
       "fogFarM": 21000,
       "airDensity": 0.00032,
-      "airFalloff": 0.0014
+      "airFalloff": 0.0014,
+      "air": 0.35
     },
     "weather": {
       "presets": [

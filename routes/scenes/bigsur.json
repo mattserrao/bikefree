@@ -31,6 +31,5 @@
   "rocks": {"kind": "granite", "amount": 0.8, "sizeM": 10, "veg": 0.6, "crags": 0.7},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 0.9, "highlights": [0.53, 0.51, 0.48]},
   "sky": {"shafts": 1, "flare": 2},
-  "scrub": {"kinds": {"sage": 4, "garrigue": 3, "tussock": 3, "lavender": 1}, "perHa": 190, "stones": 0.5, "tufts": 0.7, "tuftTint": [0.84, 0.74, 0.5], "edge": {"bush": 3, "sapling": 2, "bracken": 3}},
-  "relief": {"amount": 0.9, "drama": 0.2, "sharpen": 0.9, "gullyM": 380, "depth": 0.2}
+  "scrub": {"kinds": {"sage": 4, "garrigue": 3, "tussock": 3, "lavender": 1}, "perHa": 190, "stones": 0.5, "tufts": 0.7, "tuftTint": [0.84, 0.74, 0.5], "edge": {"bush": 3, "sapling": 2, "bracken": 3}}
 }
