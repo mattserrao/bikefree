@@ -302,6 +302,10 @@ def sydney():
         k = int((p['atM'] - D) // 10); k = max(0, min(k, len(L) - 2)); la, lo = beside(p['atM'], p['lateralM'] * (1 if p['side'] == 'right' else -1)) if 0 <= k < len(L) - 1 and D <= p['atM'] < END - 11 else (0, 0)
         return any(math.hypot((la - q[0]) * 111320, (lo - q[1]) * 92440) < 8 for i, q in enumerate(L) if abs(i - k) > 12)
     S['place'] = P = [p for p in P if not astray(p)]
+    # [run 2, 20 Dec 2026] the Victorian city between Hyde Park and the Rocks: sandstone fronts closed on both sides, Town Hall left standing in its gap
+    from old_town import old_town
+    old_town(S, [(HYD + 120, TOW - 70), (TOW + 90, 6100)], seed=144, sun=(23, 284), baked='golden', region='sydney', colours={'top': '#2680cc', 'horizon': '#fadcb2', 'sun': '#ffcf94', 'hemiSky': '#f0eee6', 'hemiGround': '#b4ac8c'},
+             hemiI=1.6, sunI=2.6, exposure=1.12, saturation=.94, air=.35, strings=False, lines=True, bounce=.3, reachM=650)
     S.pop('roadStub', None); S['preview'] = {'positionM': 7000, 'camera': 'chase'}; return moved(S, D)
 
 

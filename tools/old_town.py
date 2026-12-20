@@ -50,6 +50,14 @@ REGIONS = {
     # [south africa finish] the Cape: white gables and thatch, iron lace; Simon's Town's seafront; the dry Karoo
     'kaap': {'kit': 'za', 'houses': ['opstal', 'winkel', 'gewel', 'broekie', 'tuinmuur', 'gewel', 'winkel'], 'walls': ['#eeeade', '#e9e3d4', '#f0ece2', '#e6dcc6', '#ece0cc'], 'trims': [['#24503c', '#e9e4d6'], ['#2a3f55', '#e0dccf'], ['#5a2e24', '#7a3a2e'], ['#3a2e26', '#4a6a5a'], ['#24503c', '#5f6f74']], 'wear': .1, 'walkM': 4.6},
     'simonstad': {'kit': 'za', 'houses': ['admiral', 'winkel', 'admiral', 'broekie', 'gewel', 'winkel'], 'walls': ['#ece6d8', '#d9c49a', '#c9d2cc', '#e6cfae', '#dcd8cc', '#cfa98a', '#b9c8cc'], 'trims': [['#24503c', '#f0ece0'], ['#26466a', '#f0ece0'], ['#6b2a26', '#e0dccf'], ['#2f3f46', '#7a9aa0'], ['#5a3a26', '#24503c']], 'wear': .2, 'walkM': 3.4},
+    # [run 2] Athens: the polykatoikia rows of the avenues, white and cream with striped awnings; Marathon and Nea Makri, lower and older
+    'athens': {'kit': 'gr', 'houses': ['polykatoikia5', 'polykatoikia6', 'stenokatoikia', 'kafeneio', 'polykatoikia5', 'megaro', 'stenokatoikia', 'neoklassiko', 'polykatoikia6', 'archontiko'], 'walls': ['#efece4', '#ebe4d4', '#f1eee8', '#e6dccb', '#e9e6de', '#e4d6bc', '#ece6dc', '#ddd7cc'],
+               'trims': [['#3f5a46', '#2f6f9a'], ['#5a4030', '#e9e2d0'], ['#2f4f5a', '#3f7a4a'], ['#6b5a44', '#c9672f'], ['#3a4a52', '#2f5f8a'], ['#4a5a3a', '#e0d9c8']], 'wear': .04, 'walkM': 3.4},
+    'attiki': {'kit': 'gr', 'houses': ['spiti', 'kafeneio', 'stenokatoikia', 'spiti', 'neoklassiko', 'polykatoikia5', 'spiti', 'kafeneio'], 'walls': ['#efe9dc', '#e9dcc0', '#f0ece2', '#e6cfae', '#ece4d2', '#dcc6a4'],
+               'trims': [['#3f6a4a', '#2f6f9a'], ['#5a3a26', '#e9e2d0'], ['#2f5f7a', '#3f7a4a'], ['#6b4a33', '#c9672f']], 'wear': .1, 'walkM': 2.8},
+    # [run 2] Sydney's Victorian city: sandstone, cast-iron balconies, deep green and oxblood paint
+    'sydney': {'kit': 'bc', 'houses': ['ensanche', 'cafegran', 'hotelito', 'balcones', 'granvia', 'ensanche', 'cafegran'], 'walls': ['#d9b98a', '#cfa877', '#e0c49a', '#c99f6e', '#dcc8a2', '#e6d4b0', '#d4b48a'],
+               'trims': [['#24402e', '#6b2a24'], ['#4a2420', '#24402e'], ['#2a3a36', '#c9a24a'], ['#3a2a22', '#e6dcc8']], 'wear': .03, 'walkM': 3.6},
     'karoo': {'kit': 'za', 'houses': ['karoo_', 'broekie', 'gewel', 'karoo_', 'winkel', 'tuinmuur', 'opstal'], 'walls': ['#ece4d2', '#e0cfae', '#f0eadc', '#d9bf9a', '#e6d8c0'], 'trims': [['#24503c', '#7a3a2e'], ['#3a5a7a', '#e0dccf'], ['#5a3a26', '#8a8f90'], ['#6b2f26', '#24503c']], 'wear': .3, 'walkM': 5},
 }
 

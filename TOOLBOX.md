@@ -59,9 +59,58 @@ yard pieces (fence, gate, stone wall, drive, firewood, washing, gas bottles, lup
   "place": [{ "asset": "pt_galpon", "atM": 7300, "side": "left", "offM": 30, "turn": 20 }] }
 ```
 
-`map` puts them in place of the map's buildings near the road (small sheds and L-shaped plans too; the `frontRow` is off there); `villages` builds houses with yards along an empty road; `place` sets one. No route has the field unless its scene says so.
-**A new region:** one file beside `tools/blender/homes/homes_pt.py` (walls, roofs, windows and doors come from `homelib.py`: `vol` is a volume with four walls and its roof, a house is two or three of them), then a line in `HOME_SETS`. `python3 tools/blender/homes/homes_pt.py` builds the set in under a minute.
-**Look:** `npm run gallery:homes`, live at `tools/homes-gallery.html`. **Check:** `npm run check:houses [-- <ids>]` lists, for every route, houses borrowed from another region, one model over and over, and buildings with no model.
+`map` puts them in place of the map's buildings near the road (small sheds and L-shaped plans too; what fits none of them goes on to the `frontRow`); `villages` builds houses with yards along an empty road; `place` sets one. No route has the field unless its scene says so.
+**The sets** (42 regions, 20 Dec 2026; `homes.set` is the name). Each has houses, a house that also stands wall to wall, a barn or shed, the middle of a village (church, shop, café, filling station or the region's own), and pieces that are only its own; yards and fields draw on the shared kits (`homes-yd.json`: hedges, walls, gates, bins, pots, a bench, a kitchen garden · `homes-fm.json`: vines on wires and bush vines, olives, apples, citrus, lavender, maize, cane, quinoa, rice, tea, coffee under plantain, bamboo, date palms, terraces in dry stone and Inca stone, round and square bales, haystacks, hay racks, field walls, earth banks, split rail, prickly pear, a pen, a trough, a windpump, a silo, an old tractor, beehives). Patagonia's set is `pt`, made by `homes_pt.py`.
+
+| Set | Key | Belongs to (countries or routes) | Its fields by default |
+|---|---|---|---|
+| `altiplano` | `ap` | uyuni | `fm_quinoa`, `fm_corral`, `fm_muro` |
+| `asturias` | `at` | angliru | `fm_terraplen`, `fm_meli`, `fm_rotoballe`, `fm_muro` |
+| `atlas` | `ht` | tichka, dades | `fm_fascia`, `fm_mais`, `fm_tuna`, `fm_ulivi` |
+| `attica` | `ah` | athens | `fm_ulivi`, `fm_alberello`, `fm_agrumi`, `fm_muro` |
+| `basque` | `bq` | jaizkibel | `fm_meli`, `fm_terraplen`, `fm_rotoballe`, `fm_staccionata` |
+| `california` | `ca` | bigsur, hetchhetchy | `fm_staccionata`, `fm_rotoballe`, `fm_vigna`, `fm_ulivi` |
+| `cape` | `cw` | chapmans, capepoint, franschhoek | `fm_vigna`, `fm_ulivi`, `fm_muro`, `fm_staccionata` |
+| `caribbean` | `cr` | cartagena | `fm_platanos`, `fm_cana`, `fm_bambu` |
+| `cauca` | `vc` | km18, picodeaguila | `fm_cana`, `fm_platanos`, `fm_mais` |
+| `coffee` | `cf` | cocora, letras | `fm_cafe`, `fm_platanos`, `fm_bambu`, `fm_staccionata` |
+| `cyclades` | `ck` | santorini | `fm_alberello`, `fm_muro`, `fm_ulivi` |
+| `dauphine` | `dp` | alpedhuez | `fm_staccionata`, `fm_rotoballe`, `fm_muro`, `fm_meli` |
+| `dolomites` | `dl` | stelvio, trecime | `fm_hesje`, `fm_staccionata`, `fm_meli`, `fm_rotoballe` |
+| `fjords` | `fj` | trollstigen, dalsnibba, atlantic | `fm_hesje`, `fm_rotoballe`, `fm_staccionata`, `fm_muro` |
+| `flanders` | `nf` | roubaix | `fm_mais`, `fm_rotoballe`, `fm_balle`, `fm_meli` |
+| `greekvillage` | `gm` | meteora, olympus | `fm_ulivi`, `fm_alberello`, `fm_muro`, `fm_balle` |
+| `hawaii` | `hi` | haleakala | `fm_platanos`, `fm_staccionata`, `fm_corral`, `fm_cafe` |
+| `japan` | `jv` | fuji, shimanami | `fm_risaia`, `fm_te`, `fm_bambu`, `fm_staccionata` |
+| `karoo` | `kr` | swartberg | `fm_mulino`, `fm_corral`, `fm_muro`, `fm_staccionata` |
+| `lakes` | `lb` | ghisallo | `fm_vigna`, `fm_meli`, `fm_rotoballe`, `fm_muro` |
+| `lavaux` | `lx` | lavaux | `fm_fascia`, `fm_vigna`, `fm_muro` |
+| `liguria` | `lg` | cipressapoggio | `fm_fascia`, `fm_ulivi`, `fm_agrumi`, `fm_muro` |
+| `lofoten` | `lf` | lofoten | `fm_hesje`, `fm_staccionata`, `fm_rotoballe` |
+| `mallorca` | `ml` | sacalobra | `fm_fascia`, `fm_ulivi`, `fm_agrumi`, `fm_muro` |
+| `manx` | `im` | isleofman, snaefell | `fm_terraplen`, `fm_rotoballe`, `fm_muro`, `fm_balle` |
+| `northeast` | `ne` | usa | `fm_mais`, `fm_rotoballe`, `fm_muro`, `fm_silo`, `fm_meli` |
+| `outback` | `ob` | silverton | `fm_mulino`, `fm_corral`, `fm_staccionata` |
+| `provence` | `pv` | ventoux | `fm_lavanda`, `fm_alberello`, `fm_ulivi`, `fm_vigna`, `fm_muro` |
+| `rockies` | `rk` | goingtothesun | `fm_staccionata`, `fm_rotoballe`, `fm_corral` |
+| `sacredvalley` | `sg` | vallesagrado, machupicchu | `fm_andenes`, `fm_mais`, `fm_quinoa`, `fm_pagliaio`, `fm_corral` |
+| `sahara` | `sh` | merzouga | `fm_palmeral`, `fm_mais`, `fm_muro` |
+| `salzburg` | `sb` | glockner | `fm_hesje`, `fm_staccionata`, `fm_rotoballe`, `fm_meli` |
+| `santander` | `st` | chicamocha | `fm_tuna`, `fm_mais`, `fm_corral`, `fm_muro` |
+| `southisland` | `sz` | newzealand | `fm_rotoballe`, `fm_staccionata`, `fm_corral`, `fm_vigna`, `fm_silo` |
+| `swissalps` | `sw` | furka | `fm_staccionata`, `fm_rotoballe`, `fm_muro`, `fm_hesje` |
+| `sydney` | `sd` | sydney | `fm_agrumi`, `fm_staccionata` |
+| `taiwan` | `tw` | wuling, taiwan | `fm_te`, `fm_bambu`, `fm_fascia`, `fm_meli` |
+| `ticino` | `tc` | tremola | `fm_fascia`, `fm_vigna`, `fm_muro`, `fm_staccionata` |
+| `tuscany` | `ts` | siena | `fm_vigna`, `fm_ulivi`, `fm_rotoballe`, `fm_muro`, `fm_balle` |
+| `victoria` | `vi` | apostles, falls | `fm_rotoballe`, `fm_staccionata`, `fm_silo`, `fm_mulino` |
+| `yungas` | `yg` | deathroad | `fm_fascia`, `fm_platanos`, `fm_cafe` |
+
+**Farmland:** `"fields": [{ "fromM", "toM", "side", "offM": [from, to], "asset"?: [ids], "plotM"?: 70, "crop"?: 0.7, "extras"?: 0.45 }]`: plot by plot along the road, each one crop in rows (or grazing with a few bales), a fence or wall on its edge to the road, now and then a pump, pen or tractor; terraces step with the ground. Without `asset`, the set's own `farm`.
+**Yards** pick each piece by its role (fence, gate, wall, drive, garage, woodshed, shed, greenhouse, wood, washing, bottles, flowers, pots, boat): the set's own first, then the shared kit's.
+**Scripts:** `homes_pt.py`, `homes_sa.py` (South America), `homes_eu.py` (Europe), `homes_world.py` (Africa, Asia, Oceania, the United States), `homes_yard.py`, `homes_farm.py`; `homelib.py` holds `house()` (a house in one call: size, floors, walls, roof, windows by region, extras: balcony, wooden balcony, gallery, veranda, iron lace, porch, stoep, outside stair, string course, quoins, awning, shop, arcade, dome), `church()`, `barn()` (gambrel roofs too), `granary()` (hórreo, raccard, stabbur), `lifted()` (houses on posts) and `region()`, which writes the set's facts to `models/homes/sets.json` and `js/world/toolbox/city/home-models.js`. Run a script with set keys to build only those (`python3 tools/blender/homes/homes_eu.py ts lg`).
+**A new region:** a `region()` line and a few `reg()` lines in the script of its part of the world (or `@model` for what is its own), then run it. `python3 tools/blender/homes/homes_pt.py` builds the set in under a minute.
+**Look:** `npm run gallery:homes`, live at `tools/homes-gallery.html`. **Check:** `npm run check:houses [-- <ids>]` lists, for every route, houses borrowed from another region, one model over and over, and buildings with no model; `-- --sets` shows what each route would get with its own region's set (what fits none of its models goes on to the front row).
 
 **A modern city** (Tokyo, 19 Dec 2026): not models along the road but the map's own plan. `cityBlocks` (`city/city-blocks.js`) draws every footprint at its real height with rooms behind lit
 glass; `avenue` (`roadside/avenue.js`) adds the lanes, kerbs, crossings and junctions round the 7 m road; `streetPeople` (`life/street-people.js`) walks the game's figures on the pavements;

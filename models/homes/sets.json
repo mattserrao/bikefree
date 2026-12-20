@@ -1,0 +1,1524 @@
+{
+ "ah": {
+  "farm": [
+   "fm_ulivi",
+   "fm_alberello",
+   "fm_agrumi",
+   "fm_muro"
+  ],
+  "name": "attica",
+  "native": [
+   "athens"
+  ],
+  "trims": [
+   [
+    "#4a6a5a",
+    "#a5694a"
+   ],
+   [
+    "#8a6a4a",
+    "#a5694a"
+   ],
+   [
+    "#3a4a5a",
+    "#a5694a"
+   ]
+  ],
+  "under": {
+   "color": "#9a9690",
+   "surface": 2
+  },
+  "walls": [
+   "#f2ece0",
+   "#e8dcc8",
+   "#f0e6d0",
+   "#e0d0b8",
+   "#d8d4cc",
+   "#ece0c8"
+  ],
+  "wear": 0.25
+ },
+ "ap": {
+  "farm": [
+   "fm_quinoa",
+   "fm_corral",
+   "fm_muro"
+  ],
+  "name": "altiplano",
+  "native": [
+   "uyuni"
+  ],
+  "trims": [
+   [
+    "#2f5a8a",
+    "#9a9f9e"
+   ],
+   [
+    "#7a2a20",
+    "#9a9f9e"
+   ],
+   [
+    "#4a4a4a",
+    "#8a8f8e"
+   ]
+  ],
+  "under": {
+   "color": "#a08060",
+   "surface": 8
+  },
+  "walls": [
+   "#b8987a",
+   "#a8886a",
+   "#e8e4da",
+   "#c8aa8a"
+  ],
+  "wear": 0.6
+ },
+ "at": {
+  "farm": [
+   "fm_terraplen",
+   "fm_meli",
+   "fm_rotoballe",
+   "fm_muro"
+  ],
+  "name": "asturias",
+  "native": [
+   "angliru"
+  ],
+  "trims": [
+   [
+    "#6b4a30",
+    "#a5694a"
+   ],
+   [
+    "#2e5a3a",
+    "#a5694a"
+   ],
+   [
+    "#f2eee4",
+    "#a5694a"
+   ]
+  ],
+  "under": {
+   "color": "#9a9488",
+   "surface": 2
+  },
+  "walls": [
+   "#f2eee4",
+   "#e8dcc4",
+   "#d8c8a8",
+   "#f0e0c8",
+   "#e0c8b0"
+  ],
+  "wear": 0.3
+ },
+ "bq": {
+  "farm": [
+   "fm_meli",
+   "fm_terraplen",
+   "fm_rotoballe",
+   "fm_staccionata"
+  ],
+  "name": "basque",
+  "native": [
+   "jaizkibel"
+  ],
+  "trims": [
+   [
+    "#7a2a20",
+    "#a5694a"
+   ],
+   [
+    "#2e5a3a",
+    "#a5694a"
+   ],
+   [
+    "#2f4a6a",
+    "#a5694a"
+   ]
+  ],
+  "walls": [
+   "#f6f3ea",
+   "#f4f0e6",
+   "#f2ece0"
+  ],
+  "wear": 0.15
+ },
+ "ca": {
+  "farm": [
+   "fm_staccionata",
+   "fm_rotoballe",
+   "fm_vigna",
+   "fm_ulivi"
+  ],
+  "name": "california",
+  "native": [
+   "bigsur",
+   "hetchhetchy"
+  ],
+  "trims": [
+   [
+    "#4a3424",
+    "#5a5e62"
+   ],
+   [
+    "#2e4a3a",
+    "#7a6a5a"
+   ],
+   [
+    "#f2efe6",
+    "#a5694a"
+   ]
+  ],
+  "walls": [
+   "#e8dcc4",
+   "#c8b898",
+   "#f2ece0",
+   "#b8a080",
+   "#d8c8b0",
+   "#a8b0a0"
+  ],
+  "wear": 0.2
+ },
+ "cf": {
+  "farm": [
+   "fm_cafe",
+   "fm_platanos",
+   "fm_bambu",
+   "fm_staccionata"
+  ],
+  "name": "coffee",
+  "native": [
+   "cocora",
+   "letras"
+  ],
+  "trims": [
+   [
+    "#2f6a9a",
+    "#a5694a"
+   ],
+   [
+    "#c0392b",
+    "#a5694a"
+   ],
+   [
+    "#2e8b57",
+    "#a5694a"
+   ],
+   [
+    "#e0a020",
+    "#a5694a"
+   ],
+   [
+    "#7a3f9a",
+    "#a5694a"
+   ],
+   [
+    "#1f9a9a",
+    "#a5694a"
+   ]
+  ],
+  "walls": [
+   "#f4f1ea",
+   "#f4f1ea",
+   "#f1ece0",
+   "#efe6d0",
+   "#f6efe4"
+  ],
+  "wear": 0.3
+ },
+ "ck": {
+  "farm": [
+   "fm_alberello",
+   "fm_muro",
+   "fm_ulivi"
+  ],
+  "name": "cyclades",
+  "native": [
+   "santorini"
+  ],
+  "trims": [
+   [
+    "#2f6aa8",
+    "#2f6aa8"
+   ],
+   [
+    "#1f5a9a",
+    "#2a5a9a"
+   ],
+   [
+    "#3a8a6a",
+    "#2f6aa8"
+   ],
+   [
+    "#a83a2a",
+    "#2f6aa8"
+   ]
+  ],
+  "under": {
+   "color": "#d8d0c0",
+   "surface": 2
+  },
+  "walls": [
+   "#ffffff",
+   "#fbfbf6",
+   "#ffffff",
+   "#f6f2e6",
+   "#ffffff",
+   "#f2e6d0",
+   "#e8a080"
+  ],
+  "wear": 0.05
+ },
+ "cr": {
+  "farm": [
+   "fm_platanos",
+   "fm_cana",
+   "fm_bambu"
+  ],
+  "name": "caribbean",
+  "native": [
+   "cartagena"
+  ],
+  "trims": [
+   [
+    "#f4f1ea",
+    "#a5694a"
+   ],
+   [
+    "#2f5a8a",
+    "#a5694a"
+   ],
+   [
+    "#2e7a4a",
+    "#9a9f9e"
+   ],
+   [
+    "#8a3a2a",
+    "#a5694a"
+   ]
+  ],
+  "walls": [
+   "#f2c84b",
+   "#e8724a",
+   "#6ab8c8",
+   "#e85a7a",
+   "#8ac86a",
+   "#f0e8d8",
+   "#b87ad8",
+   "#4a9ad8"
+  ],
+  "wear": 0.25
+ },
+ "cw": {
+  "farm": [
+   "fm_vigna",
+   "fm_ulivi",
+   "fm_muro",
+   "fm_staccionata"
+  ],
+  "name": "cape",
+  "native": [
+   "chapmans",
+   "capepoint",
+   "franschhoek"
+  ],
+  "trims": [
+   [
+    "#2e4a3a",
+    "#7a6a50"
+   ],
+   [
+    "#3a3a3a",
+    "#9a9f9e"
+   ],
+   [
+    "#f2eee4",
+    "#5a5e62"
+   ]
+  ],
+  "walls": [
+   "#f6f3ea",
+   "#f4f0e6",
+   "#f2ede2",
+   "#e8e0d0",
+   "#efe6d4"
+  ],
+  "wear": 0.15
+ },
+ "dl": {
+  "farm": [
+   "fm_hesje",
+   "fm_staccionata",
+   "fm_meli",
+   "fm_rotoballe"
+  ],
+  "name": "dolomites",
+  "native": [
+   "stelvio",
+   "trecime"
+  ],
+  "trims": [
+   [
+    "#4a6a3a",
+    "#5a5e62"
+   ],
+   [
+    "#7a2a20",
+    "#5a5e62"
+   ],
+   [
+    "#6b4a30",
+    "#4a4e52"
+   ]
+  ],
+  "walls": [
+   "#f2eee4",
+   "#ece4d2",
+   "#f4f0e6",
+   "#e8dcc4"
+  ],
+  "wear": 0.15
+ },
+ "dp": {
+  "farm": [
+   "fm_staccionata",
+   "fm_rotoballe",
+   "fm_muro",
+   "fm_meli"
+  ],
+  "name": "dauphine",
+  "native": [
+   "alpedhuez"
+  ],
+  "trims": [
+   [
+    "#6b4a30",
+    "#55595f"
+   ],
+   [
+    "#4a5a4a",
+    "#55595f"
+   ],
+   [
+    "#8a8a7a",
+    "#55595f"
+   ]
+  ],
+  "under": {
+   "color": "#9a9488",
+   "surface": 2
+  },
+  "walls": [
+   "#c8c0b0",
+   "#d8d0c0",
+   "#b8b0a0",
+   "#e8e0d0"
+  ],
+  "wear": 0.35
+ },
+ "fj": {
+  "farm": [
+   "fm_hesje",
+   "fm_rotoballe",
+   "fm_staccionata",
+   "fm_muro"
+  ],
+  "name": "fjords",
+  "native": [
+   "trollstigen",
+   "dalsnibba",
+   "atlantic"
+  ],
+  "trims": [
+   [
+    "#f2efe6",
+    "#3a3c3e"
+   ],
+   [
+    "#f2efe6",
+    "#5a2a22"
+   ],
+   [
+    "#2a2a28",
+    "#3a3c3e"
+   ]
+  ],
+  "walls": [
+   "#9a3428",
+   "#f2efe6",
+   "#e8d490",
+   "#a83a2a",
+   "#ece8dd",
+   "#4a4a44",
+   "#d8c088"
+  ],
+  "wear": 0.1
+ },
+ "gm": {
+  "farm": [
+   "fm_ulivi",
+   "fm_alberello",
+   "fm_muro",
+   "fm_balle"
+  ],
+  "name": "greekvillage",
+  "native": [
+   "meteora",
+   "olympus"
+  ],
+  "trims": [
+   [
+    "#6b4a30",
+    "#a5694a"
+   ],
+   [
+    "#3a5a6a",
+    "#a5694a"
+   ],
+   [
+    "#7a2a20",
+    "#a5694a"
+   ]
+  ],
+  "under": {
+   "color": "#a8a090",
+   "surface": 2
+  },
+  "walls": [
+   "#c8bca8",
+   "#b8ac98",
+   "#f2ece0",
+   "#e8dcc8",
+   "#d8c8b0"
+  ],
+  "wear": 0.4
+ },
+ "hi": {
+  "farm": [
+   "fm_platanos",
+   "fm_staccionata",
+   "fm_corral",
+   "fm_cafe"
+  ],
+  "name": "hawaii",
+  "native": [
+   "haleakala"
+  ],
+  "trims": [
+   [
+    "#f2efe6",
+    "#8a3a2e"
+   ],
+   [
+    "#2e4a3a",
+    "#3f5a4a"
+   ],
+   [
+    "#f2efe6",
+    "#9a9f9e"
+   ]
+  ],
+  "walls": [
+   "#f2efe6",
+   "#c8d8c0",
+   "#e8d8a8",
+   "#b8d0d8",
+   "#e8c8b8",
+   "#d8d8d0"
+  ],
+  "wear": 0.2
+ },
+ "ht": {
+  "farm": [
+   "fm_fascia",
+   "fm_mais",
+   "fm_tuna",
+   "fm_ulivi"
+  ],
+  "name": "atlas",
+  "native": [
+   "tichka",
+   "dades"
+  ],
+  "trims": [
+   [
+    "#2f5a8a",
+    "#8a6a4a"
+   ],
+   [
+    "#3a6a4a",
+    "#8a6a4a"
+   ],
+   [
+    "#6a4a30",
+    "#8a6a4a"
+   ]
+  ],
+  "under": {
+   "color": "#a07a58",
+   "surface": 8
+  },
+  "walls": [
+   "#b88a64",
+   "#c8986e",
+   "#a87a58",
+   "#c4a07a",
+   "#9a7050"
+  ],
+  "wear": 0.7
+ },
+ "im": {
+  "farm": [
+   "fm_terraplen",
+   "fm_rotoballe",
+   "fm_muro",
+   "fm_balle"
+  ],
+  "name": "manx",
+  "native": [
+   "isleofman",
+   "snaefell"
+  ],
+  "trims": [
+   [
+    "#2a2a28",
+    "#55595f"
+   ],
+   [
+    "#3f5a3a",
+    "#55595f"
+   ],
+   [
+    "#7a2a20",
+    "#55595f"
+   ]
+  ],
+  "under": {
+   "color": "#8f8a80",
+   "surface": 2
+  },
+  "walls": [
+   "#f6f3ea",
+   "#f2ede2",
+   "#ece4d4",
+   "#dcd4c4"
+  ],
+  "wear": 0.25
+ },
+ "jv": {
+  "farm": [
+   "fm_risaia",
+   "fm_te",
+   "fm_bambu",
+   "fm_staccionata"
+  ],
+  "name": "japan",
+  "native": [
+   "fuji",
+   "shimanami"
+  ],
+  "trims": [
+   [
+    "#3a3a38",
+    "#5a5e62"
+   ],
+   [
+    "#6a4a30",
+    "#3f4a5a"
+   ],
+   [
+    "#e8e4dc",
+    "#4a6a8a"
+   ]
+  ],
+  "walls": [
+   "#e8e4dc",
+   "#d8d0c0",
+   "#c8c0b0",
+   "#f0ece4",
+   "#b8b4ac",
+   "#e0d8c8"
+  ],
+  "wear": 0.1
+ },
+ "kr": {
+  "farm": [
+   "fm_mulino",
+   "fm_corral",
+   "fm_muro",
+   "fm_staccionata"
+  ],
+  "name": "karoo",
+  "native": [
+   "swartberg"
+  ],
+  "trims": [
+   [
+    "#2e4a3a",
+    "#9a9f9e"
+   ],
+   [
+    "#6a2a20",
+    "#8a3a2e"
+   ],
+   [
+    "#3a4a5a",
+    "#9a9f9e"
+   ]
+  ],
+  "under": {
+   "color": "#b8a688",
+   "surface": 8
+  },
+  "walls": [
+   "#f2ede2",
+   "#e8dcc4",
+   "#efe6d4",
+   "#d8c8a8"
+  ],
+  "wear": 0.3
+ },
+ "lb": {
+  "farm": [
+   "fm_vigna",
+   "fm_meli",
+   "fm_rotoballe",
+   "fm_muro"
+  ],
+  "name": "lakes",
+  "native": [
+   "ghisallo"
+  ],
+  "trims": [
+   [
+    "#4a5a3a",
+    "#a5694a"
+   ],
+   [
+    "#6a4a30",
+    "#a5694a"
+   ],
+   [
+    "#3a4a3a",
+    "#8a8a86"
+   ]
+  ],
+  "under": {
+   "color": "#9a9488",
+   "surface": 2
+  },
+  "walls": [
+   "#e8c890",
+   "#e0b888",
+   "#d8b0a0",
+   "#f0e0c0",
+   "#c8b898",
+   "#e8a878"
+  ],
+  "wear": 0.35
+ },
+ "lf": {
+  "farm": [
+   "fm_hesje",
+   "fm_staccionata",
+   "fm_rotoballe"
+  ],
+  "name": "lofoten",
+  "native": [
+   "lofoten"
+  ],
+  "trims": [
+   [
+    "#f2efe6",
+    "#3a3c3e"
+   ],
+   [
+    "#f2efe6",
+    "#2a2a28"
+   ]
+  ],
+  "walls": [
+   "#9a3428",
+   "#a83a2a",
+   "#e8d490",
+   "#f2efe6",
+   "#8a2e24"
+  ],
+  "wear": 0.1
+ },
+ "lg": {
+  "farm": [
+   "fm_fascia",
+   "fm_ulivi",
+   "fm_agrumi",
+   "fm_muro"
+  ],
+  "name": "liguria",
+  "native": [
+   "cipressapoggio"
+  ],
+  "trims": [
+   [
+    "#3f6a3a",
+    "#55595f"
+   ],
+   [
+    "#4a6a4a",
+    "#55595f"
+   ],
+   [
+    "#3a5a4a",
+    "#a5694a"
+   ]
+  ],
+  "under": {
+   "color": "#b8a68a",
+   "surface": 2
+  },
+  "walls": [
+   "#e8b870",
+   "#e0a080",
+   "#f0d490",
+   "#d89070",
+   "#e8c8a0",
+   "#f0b890",
+   "#c8a070"
+  ],
+  "wear": 0.3
+ },
+ "lx": {
+  "farm": [
+   "fm_fascia",
+   "fm_vigna",
+   "fm_muro"
+  ],
+  "name": "lavaux",
+  "native": [
+   "lavaux"
+  ],
+  "trims": [
+   [
+    "#3f5a3a",
+    "#a5694a"
+   ],
+   [
+    "#7a4a2a",
+    "#a5694a"
+   ],
+   [
+    "#4a5a6a",
+    "#a5694a"
+   ]
+  ],
+  "walls": [
+   "#efe6d2",
+   "#e8dcc0",
+   "#f2ead8",
+   "#e0d0b0",
+   "#d8c8a8"
+  ],
+  "wear": 0.25
+ },
+ "ml": {
+  "farm": [
+   "fm_fascia",
+   "fm_ulivi",
+   "fm_agrumi",
+   "fm_muro"
+  ],
+  "name": "mallorca",
+  "native": [
+   "sacalobra"
+  ],
+  "trims": [
+   [
+    "#3f6a3a",
+    "#a5694a"
+   ],
+   [
+    "#4a6a4a",
+    "#a5694a"
+   ],
+   [
+    "#5a7a5a",
+    "#a5694a"
+   ]
+  ],
+  "under": {
+   "color": "#a89880",
+   "surface": 2
+  },
+  "walls": [
+   "#c8b08a",
+   "#d8c09a",
+   "#b8a080",
+   "#e0d0b0"
+  ],
+  "wear": 0.5
+ },
+ "ne": {
+  "farm": [
+   "fm_mais",
+   "fm_rotoballe",
+   "fm_muro",
+   "fm_silo",
+   "fm_meli"
+  ],
+  "name": "northeast",
+  "native": [
+   "usa"
+  ],
+  "trims": [
+   [
+    "#2a2a28",
+    "#4a4e52"
+   ],
+   [
+    "#3f5a3a",
+    "#4a4e52"
+   ],
+   [
+    "#7a2a20",
+    "#5a5e62"
+   ]
+  ],
+  "walls": [
+   "#f2efe6",
+   "#f2efe6",
+   "#e8e0c8",
+   "#c8d0c8",
+   "#d8c0a8",
+   "#b8c4cc",
+   "#e8dcc4"
+  ],
+  "wear": 0.12
+ },
+ "nf": {
+  "farm": [
+   "fm_mais",
+   "fm_rotoballe",
+   "fm_balle",
+   "fm_meli"
+  ],
+  "name": "flanders",
+  "native": [
+   "roubaix"
+  ],
+  "trims": [
+   [
+    "#f2eee4",
+    "#7a3a2a"
+   ],
+   [
+    "#3f4a3a",
+    "#4a4e52"
+   ],
+   [
+    "#6a2a20",
+    "#7a3a2a"
+   ]
+  ],
+  "walls": [
+   "#ffffff",
+   "#f0e8e0",
+   "#ffffff",
+   "#e8e0d8"
+  ],
+  "wear": 0.5
+ },
+ "ob": {
+  "farm": [
+   "fm_mulino",
+   "fm_corral",
+   "fm_staccionata"
+  ],
+  "name": "outback",
+  "native": [
+   "silverton"
+  ],
+  "trims": [
+   [
+    "#f2efe6",
+    "#9a9f9e"
+   ],
+   [
+    "#2e4a3a",
+    "#8a3a2e"
+   ],
+   [
+    "#7a2a20",
+    "#9a9f9e"
+   ]
+  ],
+  "under": {
+   "color": "#a86a50",
+   "surface": 2
+  },
+  "walls": [
+   "#c0745a",
+   "#b8a080",
+   "#d8c8a8",
+   "#a86a50",
+   "#c8b8a0"
+  ],
+  "wear": 0.6
+ },
+ "pv": {
+  "farm": [
+   "fm_lavanda",
+   "fm_alberello",
+   "fm_ulivi",
+   "fm_vigna",
+   "fm_muro"
+  ],
+  "name": "provence",
+  "native": [
+   "ventoux"
+  ],
+  "trims": [
+   [
+    "#6a8a9a",
+    "#a5694a"
+   ],
+   [
+    "#8a9a7a",
+    "#a5694a"
+   ],
+   [
+    "#c8b8a0",
+    "#a5694a"
+   ],
+   [
+    "#5a7a8a",
+    "#a5694a"
+   ]
+  ],
+  "under": {
+   "color": "#b8ac96",
+   "surface": 2
+  },
+  "walls": [
+   "#e0c8a0",
+   "#e8d4b4",
+   "#d8b890",
+   "#f0e0c4",
+   "#c8a888",
+   "#e8c8a8"
+  ],
+  "wear": 0.4
+ },
+ "rk": {
+  "farm": [
+   "fm_staccionata",
+   "fm_rotoballe",
+   "fm_corral"
+  ],
+  "name": "rockies",
+  "native": [
+   "goingtothesun"
+  ],
+  "trims": [
+   [
+    "#2e4a3a",
+    "#3f5a4a"
+   ],
+   [
+    "#7a2a20",
+    "#5a5e62"
+   ],
+   [
+    "#f2efe6",
+    "#5a4433"
+   ]
+  ],
+  "walls": [
+   "#7a5636",
+   "#6a4a30",
+   "#8a6440",
+   "#a8a090"
+  ],
+  "wear": 0.2
+ },
+ "sb": {
+  "farm": [
+   "fm_hesje",
+   "fm_staccionata",
+   "fm_rotoballe",
+   "fm_meli"
+  ],
+  "name": "salzburg",
+  "native": [
+   "glockner"
+  ],
+  "trims": [
+   [
+    "#6b4a30",
+    "#5a5e62"
+   ],
+   [
+    "#3f5a3a",
+    "#7a3a2a"
+   ],
+   [
+    "#7a2a20",
+    "#5a5e62"
+   ]
+  ],
+  "walls": [
+   "#f4f0e6",
+   "#f2ece0",
+   "#ece4d4"
+  ],
+  "wear": 0.12
+ },
+ "sd": {
+  "farm": [
+   "fm_agrumi",
+   "fm_staccionata"
+  ],
+  "name": "sydney",
+  "native": [
+   "sydney"
+  ],
+  "trims": [
+   [
+    "#f2efe6",
+    "#9a4a32"
+   ],
+   [
+    "#2e4a3a",
+    "#7a3a2a"
+   ],
+   [
+    "#3a3a3a",
+    "#5a5e62"
+   ]
+  ],
+  "walls": [
+   "#ffffff",
+   "#f0e0d0",
+   "#e8d8c0",
+   "#f2efe6",
+   "#e8e4dc"
+  ],
+  "wear": 0.25
+ },
+ "sg": {
+  "farm": [
+   "fm_andenes",
+   "fm_mais",
+   "fm_quinoa",
+   "fm_pagliaio",
+   "fm_corral"
+  ],
+  "name": "sacredvalley",
+  "native": [
+   "vallesagrado",
+   "machupicchu"
+  ],
+  "trims": [
+   [
+    "#2f5a8a",
+    "#a5694a"
+   ],
+   [
+    "#2e6a4a",
+    "#a5694a"
+   ],
+   [
+    "#5a3a26",
+    "#a5694a"
+   ]
+  ],
+  "under": {
+   "color": "#a08060",
+   "surface": 8
+  },
+  "walls": [
+   "#b08a68",
+   "#a8805e",
+   "#f2ede2",
+   "#c09a74",
+   "#f0e6d4"
+  ],
+  "wear": 0.5
+ },
+ "sh": {
+  "farm": [
+   "fm_palmeral",
+   "fm_mais",
+   "fm_muro"
+  ],
+  "name": "sahara",
+  "native": [
+   "merzouga"
+  ],
+  "trims": [
+   [
+    "#2f5a8a",
+    "#8a6a4a"
+   ],
+   [
+    "#6a3a20",
+    "#8a6a4a"
+   ]
+  ],
+  "under": {
+   "color": "#a8704a",
+   "surface": 8
+  },
+  "walls": [
+   "#c8885a",
+   "#b8784e",
+   "#d0946a",
+   "#c07a50"
+  ],
+  "wear": 0.8
+ },
+ "st": {
+  "farm": [
+   "fm_tuna",
+   "fm_mais",
+   "fm_corral",
+   "fm_muro"
+  ],
+  "name": "santander",
+  "native": [
+   "chicamocha"
+  ],
+  "trims": [
+   [
+    "#4a3424",
+    "#a5694a"
+   ],
+   [
+    "#2f5a3a",
+    "#a5694a"
+   ],
+   [
+    "#2f4a6a",
+    "#a5694a"
+   ],
+   [
+    "#7a2a20",
+    "#a5694a"
+   ]
+  ],
+  "under": {
+   "color": "#b39a74",
+   "surface": 8
+  },
+  "walls": [
+   "#f4f1ea",
+   "#f2ede2",
+   "#efe9dc"
+  ],
+  "wear": 0.4
+ },
+ "sw": {
+  "farm": [
+   "fm_staccionata",
+   "fm_rotoballe",
+   "fm_muro",
+   "fm_hesje"
+  ],
+  "name": "swissalps",
+  "native": [
+   "furka"
+  ],
+  "trims": [
+   [
+    "#f2eee4",
+    "#7f7b74"
+   ],
+   [
+    "#7a2a20",
+    "#7f7b74"
+   ],
+   [
+    "#3f5a3a",
+    "#6a6660"
+   ]
+  ],
+  "walls": [
+   "#7a5636",
+   "#6a4a30",
+   "#8a6440"
+  ],
+  "wear": 0.2
+ },
+ "sz": {
+  "farm": [
+   "fm_rotoballe",
+   "fm_staccionata",
+   "fm_corral",
+   "fm_vigna",
+   "fm_silo"
+  ],
+  "name": "southisland",
+  "native": [
+   "newzealand"
+  ],
+  "trims": [
+   [
+    "#f2efe6",
+    "#8a3a2e"
+   ],
+   [
+    "#f2efe6",
+    "#3f5a4a"
+   ],
+   [
+    "#2a2a28",
+    "#4a4e52"
+   ],
+   [
+    "#f2efe6",
+    "#9a9f9e"
+   ]
+  ],
+  "walls": [
+   "#f2efe6",
+   "#e8e4d8",
+   "#d8dcd4",
+   "#c8d4d8",
+   "#e8dcc4",
+   "#b8c0b0",
+   "#d8c8a8"
+  ],
+  "wear": 0.1
+ },
+ "tc": {
+  "farm": [
+   "fm_fascia",
+   "fm_vigna",
+   "fm_muro",
+   "fm_staccionata"
+  ],
+  "name": "ticino",
+  "native": [
+   "tremola"
+  ],
+  "trims": [
+   [
+    "#4a3424",
+    "#7f7b74"
+   ],
+   [
+    "#3f5a3a",
+    "#7f7b74"
+   ]
+  ],
+  "walls": [
+   "#a8a090",
+   "#9a9286",
+   "#b0a898",
+   "#f0e8d8"
+  ],
+  "wear": 0.6
+ },
+ "ts": {
+  "farm": [
+   "fm_vigna",
+   "fm_ulivi",
+   "fm_rotoballe",
+   "fm_muro",
+   "fm_balle"
+  ],
+  "name": "tuscany",
+  "native": [
+   "siena"
+  ],
+  "trims": [
+   [
+    "#3f5a3a",
+    "#a5694a"
+   ],
+   [
+    "#5a6a4a",
+    "#a5694a"
+   ],
+   [
+    "#6a4a30",
+    "#a5694a"
+   ],
+   [
+    "#3a4a5a",
+    "#a5694a"
+   ],
+   [
+    "#8a8a7a",
+    "#a5694a"
+   ]
+  ],
+  "under": {
+   "color": "#b98e74",
+   "surface": 1
+  },
+  "walls": [
+   "#d8b98a",
+   "#e0c49a",
+   "#c8a478",
+   "#e8d4b0",
+   "#d0a880",
+   "#c4a88a"
+  ],
+  "wear": 0.45
+ },
+ "tw": {
+  "farm": [
+   "fm_te",
+   "fm_bambu",
+   "fm_fascia",
+   "fm_meli"
+  ],
+  "name": "taiwan",
+  "native": [
+   "wuling",
+   "taiwan"
+  ],
+  "trims": [
+   [
+    "#3a3a38",
+    "#5a7a9a"
+   ],
+   [
+    "#6a6a66",
+    "#9a9f9e"
+   ],
+   [
+    "#2a4a6a",
+    "#5a7a9a"
+   ]
+  ],
+  "under": {
+   "color": "#9a9690",
+   "surface": 2
+  },
+  "walls": [
+   "#e8e4dc",
+   "#d8d4cc",
+   "#c8c4bc",
+   "#e0d8c8",
+   "#b8c8d0",
+   "#d8c8a8"
+  ],
+  "wear": 0.3
+ },
+ "vc": {
+  "farm": [
+   "fm_cana",
+   "fm_platanos",
+   "fm_mais"
+  ],
+  "name": "cauca",
+  "native": [
+   "km18",
+   "picodeaguila"
+  ],
+  "trims": [
+   [
+    "#f0ece0",
+    "#9a9f9e"
+   ],
+   [
+    "#3a3a3a",
+    "#a5694a"
+   ],
+   [
+    "#2f6a9a",
+    "#9a9f9e"
+   ]
+  ],
+  "under": {
+   "color": "#b2704e",
+   "surface": 10
+  },
+  "walls": [
+   "#e8d27a",
+   "#7ab0c8",
+   "#e8a0a0",
+   "#b8d89a",
+   "#f0e8d8",
+   "#e09a5a",
+   "#c8b8e0",
+   "#d8d0c0"
+  ],
+  "wear": 0.2
+ },
+ "vi": {
+  "farm": [
+   "fm_rotoballe",
+   "fm_staccionata",
+   "fm_silo",
+   "fm_mulino"
+  ],
+  "name": "victoria",
+  "native": [
+   "apostles",
+   "falls"
+  ],
+  "trims": [
+   [
+    "#f2efe6",
+    "#8a3a2e"
+   ],
+   [
+    "#2e4a3a",
+    "#3f5a4a"
+   ],
+   [
+    "#f2efe6",
+    "#9a9f9e"
+   ]
+  ],
+  "walls": [
+   "#f2efe6",
+   "#e8e0c8",
+   "#c8d4c8",
+   "#d8c8b0",
+   "#b8c4cc",
+   "#e0d0b8"
+  ],
+  "wear": 0.15
+ },
+ "yg": {
+  "farm": [
+   "fm_fascia",
+   "fm_platanos",
+   "fm_cafe"
+  ],
+  "name": "yungas",
+  "native": [
+   "deathroad"
+  ],
+  "trims": [
+   [
+    "#f0ece0",
+    "#9a9f9e"
+   ],
+   [
+    "#2f5a8a",
+    "#8a3a2e"
+   ],
+   [
+    "#3a5a3a",
+    "#9a9f9e"
+   ]
+  ],
+  "under": {
+   "color": "#b2704e",
+   "surface": 10
+  },
+  "walls": [
+   "#7ab0c8",
+   "#e8d27a",
+   "#f0e8d8",
+   "#b8d89a",
+   "#e8a07a",
+   "#d0c8b8"
+  ],
+  "wear": 0.3
+ }
+}

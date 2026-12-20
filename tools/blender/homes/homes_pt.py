@@ -119,12 +119,6 @@ def pt_centro(m):
     slab(m, [(-4.8, 1.5, 3.2), (4.8, 1.5, 3.2), (4.8, .1, 3.62), (-4.8, .1, 3.62)], .06); m.l < 2 and [m.bar((x, 1.4, 3.22), (x, .1, 4.2), .022, IRON, 4) for x in (-4.5, 0, 4.5)]
 
 
-def from_shop(m, L, y=0, lit=.2):
-    for o in L:
-        glazing(m, o, y, '#e9e4d6', 0 if o.w > 2 else 1, max(1, round(o.w / 1.5)), lit, False)
-        if m.l < 2: m.box(o.x0 - .1, o.x1 + .1, y - .02, y + .05, o.z - .1, o.z, WHITE, WD, skip='b'); [m.box(x - .07, x + .07, y - .02, y + .05, o.z, o.z1, WHITE, WD, skip='bu') for x in (o.x0, o.x1)]
-
-
 @k(14.4, 12.0, 11.4, 3, 'row', rare=.1)
 def pt_hotel(m):
     """a hotel of three floors: a stone foot, boards above, two gables to the street"""
@@ -313,5 +307,8 @@ def pt_parada(m):
     m.face([(-1.95, -1.7, .08), (1.95, -1.7, .08), (1.95, -1.7, 2.15), (-1.95, -1.7, 2.15)], (0, 1, 0), '#b59a74', WD); [m.face([(x, -.1, .08), (x, -1.7, .08), (x, -1.7, 2.15), (x, -.1, 2.15)], (s, 0, 0), '#b59a74', WD) for x, s in ((-1.95, 1), (1.95, -1))]; m.box(-1.7, 1.7, -1.65, -1.2, .48, .55, '#8a6240', WD); [m.box(x - .05, x + .05, -1.6, -1.25, .08, .48, '#8a6240', WD) for x in (-1.4, 1.4)] if m.l < 2 else None
     slab(m, [(-2.3, .25, 2.5), (2.3, .25, 2.5), (2.3, -2.0, 2.15), (-2.3, -2.0, 2.15)]); m.bar((2.5, .2, -.4), (2.5, .2, 2.7), .035, '#8f9593', 6); m.box(2.25, 2.75, .18, .22, 2.2, 2.7, '#3f6a94', IR)
 
+
+ROLES = dict(pt_cerco='fence', pt_portillo='gate', pt_pirca='wall', pt_lena='wood', pt_tendedero='washing', pt_tubos='bottles', pt_lupinos='flowers', pt_huella='drive', pt_bote='boat', pt_garaje='garage', pt_lenera='woodshed', pt_cobertizo='shed', pt_invernadero='greenhouse')
+for n, r in ROLES.items(): T.META[n]['role'] = r
 
 if __name__ == '__main__': write('pt', 'Houses, sheds, yards and village pieces of Patagonia: tools/blender/homes/homes_pt.py', sys.argv[1:]); listed()

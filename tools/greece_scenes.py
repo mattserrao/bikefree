@@ -493,7 +493,12 @@ def athens():
     S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'brakeMps2': 4, 'bearingDeg': 298, 'side': 'left', 'pushM': 4, 'liftM': 44, 'pitchDeg': -5, 'arcM': 10, 'arcUpM': 14, 'clear': {'fromDeg': 120, 'toDeg': 240, 'rM': 340, 'dipDeg': -1}}
     S['sights'] = [{'name': 'The Acropolis', 'lat': 37.97155, 'lon': 23.72620, 'asset': 'gr_akropoli', 'wideM': 800, 'minDeg': 6}, {'name': 'Lycabettus', 'lat': 37.98195, 'lon': 23.74310, 'asset': 'gr_lykavittos', 'wideM': 360}, {'name': 'The marble stadium', 'lat': 37.9686, 'lon': 23.7408, 'heightM': 20, 'wideM': 130, 'minDeg': 8, 'share': .004},
                    {'name': 'The soldiers’ tomb', 'lat': 38.11815, 'lon': 23.97850, 'heightM': 10, 'wideM': 50, 'minDeg': 5, 'share': .004}, {'name': 'Mount Penteli', 'lat': 38.0780, 'lon': 23.8890, 'topM': 1500, 'wideM': 5000}, {'name': 'Mount Hymettus', 'lat': 37.9450, 'lon': 23.8150, 'topM': 1020, 'wideM': 6000}]
-    S['preview'] = {'positionM': MOUTH - 60, 'camera': 'chase'}; return S
+    S['preview'] = {'positionM': MOUTH - 60, 'camera': 'chase'}
+    # [run 2, 20 Dec 2026] the road between its houses: Marathon, Nea Makri and Pikermi lower and older, the city's avenues in polykatoikia rows
+    from old_town import old_town, REGIONS as OT
+    V = OT['attiki']; old_town(S, [(8840, 10340, V['houses'], {'walls': V['walls'], 'walkM': 2.8}), (21200, 22200, V['houses'], {'walls': V['walls'], 'walkM': 2.8}), (26200, 27800, V['houses'], {'walls': V['walls'], 'walkM': 2.8}), (29850, MOUTH - 260)], seed=94, sun=(18, 238), baked='afternoon', region='athens',
+             colours={'top': '#4f86cf', 'horizon': '#f0d8b8', 'sun': '#ffd296', 'hemiSky': '#f1e9e6', 'hemiGround': '#a89680'}, hemiI=1.6, sunI=3.2, exposure=1.08, saturation=.94, air=.4, strings=False, lines=True, bounce=.3, reachM=650)
+    return S
 
 
 SCENES = {'santorini': santorini, 'meteora': meteora, 'olympus': olympus, 'athens': athens}
