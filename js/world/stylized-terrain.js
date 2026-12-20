@@ -383,6 +383,11 @@ export class StylizedTerrain {
       }
       if (light) { light.ground(floorAt); this.streetLight = light.bake(); }
     }
+    // [finish pilot, 19 Dec 2026] an old street closed on both sides (scene "oldTown"): its houses in place of the map's nearest the road
+    if (this.config.oldTown && this.footprintPlan && this.landscape.frameAt) {
+      const O = this.config.oldTown; let m = null, K = null; yield { wait: import('./toolbox/city/old-town.js').then(async (x) => { m = x; K = await x.loadTown(O.kit); }).catch((e) => console.warn(`old town: ${e.message}`)) };
+      if (K) { const plan = m.planOldTown(O, { frameAt: (s) => this.landscape.frameAt(s), index: this.index, dist: this.route.dist, K }); this.footprintPlan = { ...this.footprintPlan, buildings: this.footprintPlan.buildings.filter((b) => !plan.clear(b)) }; this.oldTown = new m.OldTown(this.group, K, plan, { cfg: O, low: this.qualityKey === 'low', sky: { top: this.config.lighting?.tune?.top, horizon: this.config.lighting?.tune?.horizon } }); }
+    }
     const country = this.city || CB || !this.footprintPlan || !this.config.buildingKit ? null : countryKey(this.config);
     if (country && !globalThis.BF_NO_FRONTS) {
       let m = null, kits = null; yield { wait: import('./toolbox/roadside/front-row.js').then((x) => { m = x; }) };
@@ -502,8 +507,9 @@ export class StylizedTerrain {
     this._across = this.avenue ? (s) => { const p = this.avenue.profile(s); return Math.max(p.left, p.right); } : null;
     if (this.config.raceDay && this.landscape.frameAt) this.raceDay = new RaceDay(this.group, this.landscape, this.route, this.index, this.uniforms, { ...this.config.raceDay, ...(countryKey(this.config) ? { cloth: true } : {}), ...(this.avenue ? { acrossM: this._across } : {}) }, this.qualityKey, this.renderer);   // race day (toolbox/life; the renderer bakes the crowd's impostors)
     if (this.raceDay && this.avenue) this.raceDay.setSidewalk(this.avenue);
+    if (this.oldTown?.light && this.raceDay) this.oldTown.light.light(this.raceDay.group, { k: .62, up: .1, wrap: .1, pale: .55 });   // [finish pilot] the lanterns' light on the people too
     if (this.config.streetPeople && this.landscape.frameAt) { let m = null; yield { wait: import('./toolbox/life/street-people.js').then((x) => { m = x; }) }; const crowd = (this.config.raceDay?.crowd || []).filter((c) => (c.perM ?? .3) >= .2); this.streetPeople = new m.StreetPeople(this.group, this.landscape, this.route, this.uniforms.uTime, this.config.streetPeople, this.qualityKey, { wet: this.uniforms.bfWet, spots: this.streetList ? m.peopleSpots(this.streetList, this.avenue, { low: this.qualityKey === 'low', crowdAt: (s) => crowd.some((c) => s >= c.fromM && s <= c.toM) }) : [], avenue: this.avenue, crowdAt: (s) => crowd.some((c) => s >= c.fromM && s < c.toM) }); }
-    if (this.raceDay && this.andenes) this.raceDay.setSidewalk(this.andenes);   // [ascenso polish] the crowd on the walks (the walks are built first)
+    if (this.raceDay && this.andenes) this.raceDay.setSidewalk(this.oldTown ? { topAt: (s, lat) => this.oldTown.topAt(s, lat) ?? this.andenes.topAt(s, lat) } : this.andenes);   // [ascenso polish] the crowd on the walks (the walks are built first)
     if (this.config.visitors && this.landscape.frameAt) this.visitors = new Visitors(this.group, this.landscape, this.route, this.index, this.uniforms, this.config.visitors, this.qualityKey, this.config.lookouts || []);
     if (this.config.mountainRoad) {   // tunnels, masonry guardwalls, arches, waterfalls (toolbox/structures)
       // [13 Dec] guardwalls[].openAtBuildingsM: no rail across a house's front — open where a map building stands within that
@@ -1889,6 +1895,7 @@ export class StylizedTerrain {
     if (this.petals) { const p = camera?.position || camera, hit = p && this.index.nearest(p.x, p.z, 60); this.petals.tick(dt, camera, hit ? this.route.dist[hit.i] : NaN); }   // [japan]
     this.footprints?.step?.();   // [ascenso polish] the building kit's near detail, a slice a frame
     this.furniture?.tick(camera?.position ? camera : { position: camera });
+    this.oldTown?.tick(camera, this.uniforms.bfWet?.value || 0, this._night || 0);   // [finish pilot]
     this.frontRow?.tick(camera?.position ? camera : { position: camera });   // [route polish 4]
     this.placed?.tick(camera?.position ? camera : { position: camera });   // [ascenso polish] the route kit's models: their LOD by distance (camera: a camera or its position)
     this.eventDay?.tick(dt, camera);
@@ -1934,7 +1941,7 @@ export class StylizedTerrain {
     this.lakeMeshes?.forEach((m) => m.geometry.dispose());
     this.lakeMaterial?.dispose(); this.mistMaterial?.dispose();
     this.segmentArches?.dispose(); this.segmentArches = null;
-    this.settlement?.dispose(); this.footprints?.dispose(); this.cityBlocks?.dispose(); this.skyline?.dispose(); this.parkPaths?.dispose(); this.parkEdge?.dispose(); this.leafCarpet?.dispose(); this.avenue?.dispose(); this.streetKit?.dispose(); this.trafficKit?.dispose(); this.grove?.dispose(); this.petalFall?.dispose(); this.streetLight?.dispose(); this.streetPeople?.dispose(); this.scenePeople?.dispose(); this.trains?.dispose(); this.frontRow?.dispose(); this.furniture?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.eventDay?.dispose(); this.hairpinWalls?.dispose();
+    this.settlement?.dispose(); this.oldTown?.dispose(); this.footprints?.dispose(); this.cityBlocks?.dispose(); this.skyline?.dispose(); this.parkPaths?.dispose(); this.parkEdge?.dispose(); this.leafCarpet?.dispose(); this.avenue?.dispose(); this.streetKit?.dispose(); this.trafficKit?.dispose(); this.grove?.dispose(); this.petalFall?.dispose(); this.streetLight?.dispose(); this.streetPeople?.dispose(); this.scenePeople?.dispose(); this.trains?.dispose(); this.frontRow?.dispose(); this.furniture?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.eventDay?.dispose(); this.hairpinWalls?.dispose();
     if (this.clouds) { this.clouds.material.uniforms.map.value.dispose(); this.clouds.material.dispose(); this.clouds.geometry.dispose(); }
     this.peakUniforms?.map.value?.dispose(); this.peakMaterial?.dispose(); this.peakClouds?.geometry.dispose();
     if (this.shadowAsset) { this.shadowAsset.geometry.dispose(); this.shadowAsset.material.map.dispose(); this.shadowAsset.material.dispose(); }

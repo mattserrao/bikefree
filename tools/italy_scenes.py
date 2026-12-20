@@ -216,11 +216,17 @@ def siena():
     R = random.Random(52)
     S = base('siena', 'Siena', 'Crete Senesi, Tuscany, Italy',
              'The white roads’ finale: from Vico d’Arbia over the gravel walls of Colle Pinzuto and Le Tolfe, between cypresses, vines and bare clay hills, then in through the Fontebranda gate and up Via Santa Caterina to '
-             'the Piazza del Campo. Early March: dust, long light and the first green.', 4202)
+             'the Piazza del Campo. An early summer morning: dust, the sun low at the end of the street.', 4202)
     S['roadAlign'] = {'turns': {'minRadiusM': 12, 'maxShiftM': 5, 'marginM': 25}}
     S['sound'] = {'note': 'skylarks over the Crete, the city’s bells, the race-day crowd in the Campo', 'base': {'woods': 0.25, 'open': 0.3}}
-    S['timeOfDay'] = 'midday'; S['lighting'] = {'baked': 'midday', 'sun': {'elev': 25, 'az': 232}, 'windowM': 6000}
-    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 0.9, 'contrast': 0.07, 'warm': 0.85, 'lift': 0.025, 'sun': 1.16, 'sky': 0.9}}
+    S['timeOfDay'] = 'morning'
+    # [finish pilot, 19 Dec 2026] (owner's picture: an Italian street at low sun) the sun up over the roofs at the street's end, warm against a lit, cool shade; its shadows drawn finely in the old town
+    OT = (20950, 21782)
+    S['lighting'] = {'baked': 'morning', 'sun': {'elev': 14, 'az': 71}, 'windowM': 6000, 'shade': [1, .62], 'fine': {'spanM': 170, 'aheadM': 45, 'zones': [[20900, END]]},
+                     'tune': {'elev': 14, 'az': 71, 'top': '#3d6ea8', 'horizon': '#93adc6', 'sun': '#ffc98c', 'hemiSky': '#eadcc6', 'hemiGround': '#8f7c66', 'hemiI': 1.95, 'sunI': 3.5, 'exposure': 1.12}}
+    S['grade'] = {'contact': 0, 'bloom': .12, 'temperature': .02, 'saturation': .84, 'highlights': [.53, .51, .48]}; S['sky'] = {'shafts': 1.0, 'flare': 2}
+    S['oldTown'] = {'kit': 'models/town/town-it.json', 'seed': 4, 'stretches': [{'fromM': OT[0], 'toM': OT[1], 'roadM': 3.5, 'walkM': 2.7, 'gaps': [[21690, 21694, 'left']]}], 'strings': [[21040, 21230, 30], [21300, 21480, 27], [21600, 21770, 25]], 'busy': [[21010, 21060], [21330, 21400], [21620, 21670]], 'bounce': {'color': '#d0ab86', 'k': .36}}
+    S['effects'] = {'canopyShade': {}, 'sky': {'clouds': .22, 'glow': .42, 'burst': 1}, 'grade': {'saturation': 0.9, 'contrast': 0.07, 'warm': 0.85, 'lift': 0.025, 'sun': 1.16, 'sky': 0.9}}
     S['biome'] = 'forest'
     S['palette'] = {'turfNeutral': 1, 'grass': '#8f9452', 'meadow': '#b3a768', 'rock': '#b9a988', 'cliff': '#b8a785', 'snow': '#f1f4f5', 'water': '#5f8f8f', 'shallowWater': '#8fb0a0', 'forest': '#54663c', 'canopy': '#465733', 'sand': '#cdb993',
                     'farTint': '#a5a79c', 'farTintAmount': 0.34, 'ice': '#dfe9ef', 'scree': '#c9b996', 'cutRock': '#bca884', 'burn': '#a6a196', 'fireweed': '#b97cc0', 'shrub': '#5d6d3c', 'hay': '#bfae74', 'farmland': '#a8915f', 'village': '#a8957a', 'villageAmount': 0.7}
@@ -232,7 +238,7 @@ def siena():
         ['erbaverde', 'erbasecca', 'margherita', 'pratino', 'tarassaco', 'erbasecca'], {'roverella': .42, 'cipresso': .26, 'olivo': .22, 'leccio': .1})
     S['vista'] = {'rock': {'ribs': .25, 'ledges': .3, 'scree': .15, 'cuts': .45}, 'meadow': {'mottle': .95}, 'forest': {'crowns': .85, 'boost': 1.4}, 'haze': {'strength': .72, 'rangeM': 4200, 'falloffM': 600, 'blue': .12},
                   'ridgeInk': {'strength': .22, 'thresh': .22, 'startM': 500}, 'clouds': {'count': 16, 'minM': 6000, 'maxM': 15000, 'spanM': 1200}}
-    S['atmosphere'] = {'fogNearM': 1500, 'fogFarM': 19000, 'airDensity': 0.0005, 'airFalloff': 0.0014}
+    S['atmosphere'] = {'fogNearM': 1500, 'fogFarM': 19000, 'air': 0.22, 'airDensity': 0.0005, 'airFalloff': 0.0014}
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Dust and low sun', 'clouds': 'March clouds', 'rain': 'Mud'}}
     S['suite'] = {'kit': 'common', 'note': 'the common suite with the Italian grown trees', 'trees': ITA_TREES, 'clouds': .3, 'vergeCards': {'density': .16, 'outM': 14, 'tint': ['#a3a35a', '#b0a864', '#8f9a50', '#bdb075'], 'flowers': .03}}
     # the two gravel sectors (strada bianca), the lanes of the old town in stone
@@ -244,11 +250,12 @@ def siena():
     S['mountainRoad'].update(guardwalls=[{'fromM': 12000, 'toM': PORTA - 60, 'dropM': 4, 'openAtBuildingsM': 14, 'stones': ITA_STONE}], culverts={'fromM': 0, 'toM': 20000, 'minDepthM': 3.5, 'maxCount': 24})
     S['buildingKit'] = kit([{'fromM': 0, 'toM': 13500, 'preset': 'crete'}, {'fromM': 13500, 'toM': PORTA - 120, 'preset': 'ligure', 'schemes': [{'wall': '#d9b88c', 'trim': '#5b4a38', 'frame': '#efe8da', 'accent': '#b97b58'}, {'wall': '#c98f67', 'trim': '#3f5a46', 'frame': '#efe8da', 'accent': '#e6d6b6'}, {'wall': '#e2cda6', 'trim': '#6b4a33', 'frame': '#efe8da', 'accent': '#c08a64'}], 'walls': {'render': .55, 'brick': .45}, 'roofs': {'canal': 1}, 'flowerBoxes': .15},
                             {'fromM': PORTA - 120, 'preset': 'siena-centro'}], reachM=4000)
-    S['andenes'] = {'fromM': 13500, 'toM': END, 'widthM': 1.4, 'frontM': 30, 'reachM': 900, 'streetsM': 45, 'maxGrade': .3, 'zones': [[13600, PORTA - 700], [PORTA, END]], 'forecourts': []}
+    S['andenes'] = {'fromM': 13500, 'toM': END, 'widthM': 1.4, 'frontM': 30, 'reachM': 900, 'streetsM': 45, 'maxGrade': .3, 'zones': [[13600, PORTA - 700], [OT[1] + 6, END]], 'forecourts': []}
     S['paving'] = [{'fromM': 14000, 'toM': PORTA - 900, 'reachM': 14, 'color': '#a99c88'}, {'fromM': PORTA - 40, 'toM': 21700, 'reachM': 45, 'color': '#a3937d'}, {'fromM': 21700, 'toM': END, 'reachM': 85, 'color': '#b98566', 'pattern': 'brick'}]
-    S['raceDay'] = race(FIN, END, [(0, 220, .5, 2, .6, "Vico d'Arbia"), (PINZUTO - 330, PINZUTO + 120, .9, 3, .9, 'Colle Pinzuto'), (TOLFE - 420, TOLFE + 120, 1.0, 3, .95, 'Le Tolfe'), (PORTA - 160, 21560, .9, 2, .9, 'Via Santa Caterina'), (21560, END, 1.1, 3, .9, 'Piazza del Campo')],
+    S['raceDay'] = race(FIN, END, [(0, 220, .5, 2, .6, "Vico d'Arbia"), (PINZUTO - 330, PINZUTO + 120, .9, 3, .9, 'Colle Pinzuto'), (TOLFE - 420, TOLFE + 120, 1.0, 3, .95, 'Le Tolfe'), (PORTA - 160, PORTA - 6, .9, 2, .9, 'Porta Fontebranda'), (21010, 21060, .4, 1, .8, 'Fontebranda'), (21330, 21400, .4, 1, .8, 'Via Santa Caterina'), (21620, 21670, .4, 1, .8, 'Via Santa Caterina'), (OT[1], END, 1.1, 3, .9, 'Piazza del Campo')],
                         kom=[(PINZUTO, 'Colle Pinzuto'), (TOLFE, 'Le Tolfe')], words=['LE TOLFE', 'POLVERE', 'PINZUTO', 'SIENA ♥'], seed=52,
                         paint=[{'fromM': 0, 'toM': 220, 'perKm': 26, 'words': .85}, {'fromM': TOLFE + 80, 'toM': TOLFE + 300, 'perKm': 24, 'words': .85}, {'fromM': PORTA - 900, 'toM': PORTA - 40, 'perKm': 24, 'words': .85}])
+    S['raceDay']['barriers'] = [{'fromM': 0, 'toM': 260}, {'fromM': OT[1], 'toM': END}]   # (none in the old street: people on its pavement)
     S['raceDay']['flags'] = FLAGS + [['v', '#f4f5f0', '#1a1a1c'], ['h', '#1f7a4a', '#e8a53a'], ['h', '#2a5fa8', '#f4f5f0']]   # (the black and white of the city, two invented neighbourhood banners)
     S['boards'] = [info(60, 'Classica del Tufo', 'Settori bianchi · Siena', '21,9 km all’arrivo'), *town(120, "Vico d'Arbia", 420), *town(3060, 'Pieve a Bozzone', 3500), info(3930, 'Settore 1', 'Colle Pinzuto · 2,4 km', '★★★★'), *town(7380, 'Monteliscai', 7700),
                    info(9930, 'Settore 2', 'Le Tolfe · 1,2 km', '★★★★'), *town(TOLFE + 90, 'Le Tolfe'), *town(13700, 'Siena'), info(17750, 'Centro', 'Porta Fontebranda', '3 km')]

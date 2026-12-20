@@ -41,6 +41,7 @@
 import * as THREE from '../../../../vendor/three.js';
 import { patchShader, anchor } from '../core/shader-patch.js';   // [review 27 Nov]
 import { CANOPY, CANOPY_GLSL } from './canopy-shade.js';
+import { FineSun, FINE_GLSL } from './fine-sun.js';   // [finish pilot, 19 Dec 2026] lighting.fine
 import { SKY_GAP, SKY_GAP_GLSL } from './canopy-light.js';   // [tree-depth 3 Dec] the canopy sky light
 import { SKY_SH, SKY_SH_GLSL } from './environment.js';   // [pixel reads, 4 Dec] the sky's diffuse light as nine numbers
 
@@ -138,6 +139,9 @@ const BAKE_BODY = /* glsl */`
     #endif
     // [zwift-look] under the crowns near the camera the canopy map decides the sun (dappled, sun flecks through the
     // leaves: canopy-shade.js); the bake's crown blobs give way to it there
+    #ifdef BF_SUN_FINE
+    vec2 bfFn = bfFine(w, n); lit = mix(lit, bfFn.y, bfFn.x);   // ([finish pilot] lighting.fine: the sun's own fine map round the rider)
+    #endif
     vec2 cn = bfCanopy(w);
     lit = mix(lit, cn.x, smoothstep(.03, .25, cn.y));
     return vec2(mix(1., lit, bfBakeOn.x), mix(1., ao, bfBakeOn.y));
@@ -318,6 +322,7 @@ export class BakedLighting {
       bfBakeOn: { value: new THREE.Vector4(0, 0, this.opts.aoFadeM, this.opts.cover) },
       bfBakeNear: { value: new THREE.Vector4(0, 0, 0, 0) },   // ([cdb polish 2] High: the live box, see BAKE_BODY)
     };
+    const fineQ = world.qualityKey; if (config.fine && fineQ !== 'low') { this.fine = new FineSun(world, config.fine, fineQ); Object.assign(this.uniforms, this.fine.uniforms); }
     this.nearCast = null;   // ([cdb polish 2] High: a RegExp of the static meshes that cast into the live map near the rider)
     this._empty = empty;
     this.patched = new WeakSet();
@@ -403,7 +408,7 @@ export class BakedLighting {
       // ([route polish, 18 Dec] userData.shadeLift: this much more sky light where no sun falls, a little warmer — a country route's ground went nearly black
       //  under trees and on slopes turned from the sun)
       const lift = +m.userData.shadeLift || 0;
-      let fs = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${vary ? '#define BF_SKY_VARY\nvarying float vBfSky;\n' : ''}${root ? 'varying vec2 vBfRoot;\n' : ''}${BAKE_PARS}${LEAN_PARS}${lean ? SKY_SH_GLSL : ''}`);
+      let fs = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${vary ? '#define BF_SKY_VARY\nvarying float vBfSky;\n' : ''}${root ? 'varying vec2 vBfRoot;\n' : ''}${this.fine && !root ? `#define BF_SUN_FINE\n${FINE_GLSL}` : ''}${BAKE_PARS}${LEAN_PARS}${lean ? SKY_SH_GLSL : ''}`);
       // ([lean light] the environment's specular reflection as its irradiance ÷ π; the lookup table's reads as its fit)
       if (lean) {
         // ([pixel reads, 4 Dec] and the diffuse sky light from its spherical harmonics, not the cube — on a material lit
@@ -431,7 +436,7 @@ export class BakedLighting {
       shader.fragmentShader = fs.replace(anchor('#include <aomap_fragment>'), `${lift ? `{ float bfDk = 1. - smoothstep(0., .1, dot(reflectedLight.directDiffuse, vec3(.3, .59, .11))); reflectedLight.indirectDiffuse *= mix(vec3(1.), vec3(1.14, 1.02, .8) * ${(1 + lift).toFixed(2)}, bfDk); }` : ''} reflectedLight.indirectDiffuse *= bfBaked.y; reflectedLight.indirectSpecular *= bfBaked.y;
           #include <aomap_fragment>`);
     };
-    m.customProgramCacheKey = () => `${prevKey}|bf-baked-7${lean ? `-lean${m.envMap ? '' : '-sh'}` : ''}${m.userData.bakeAtRoot ? '-root' : ''}${m.userData.shadeLift ? `-lift${m.userData.shadeLift}` : ''}`;
+    m.customProgramCacheKey = () => `${prevKey}|bf-baked-7${this.fine ? '-fine' : ''}${lean ? `-lean${m.envMap ? '' : '-sh'}` : ''}${m.userData.bakeAtRoot ? '-root' : ''}${m.userData.shadeLift ? `-lift${m.userData.shadeLift}` : ''}`;
     m.needsUpdate = true;
   }
 
@@ -525,6 +530,7 @@ export class BakedLighting {
     on.x += (sun - on.x) * a; on.y += (ao - on.y) * a;
     if (Math.abs(on.x - sun) < .002) on.x = sun;
     if (Math.abs(on.y - ao) < .002) on.y = ao;
+    if (this.fine) this.fine.tick(this.occluders, this.sunDir, this._sig, this.ready && !this.night && !this.preparing);
   }
 
   _startJob(mode, view = null) {
@@ -777,7 +783,7 @@ export class BakedLighting {
     let worst = 0;
     for (;;) { const t = performance.now(), r = job.next(); worst = Math.max(worst, performance.now() - t); if (r.done) break; }
     if (this.stats) this.stats.worstStepMs = Math.round(worst);   // the longest step (whole passes)
-    const on = this.uniforms.bfBakeOn.value; on.x = this.target.sun; on.y = this.target.ao;
+    const on = this.uniforms.bfBakeOn.value; on.x = this.target.sun; on.y = this.target.ao; this.fine?.tick(this.occluders, this.sunDir, this._sig, !this.night);
     return this.stats;
   }
 
@@ -996,7 +1002,7 @@ export class BakedLighting {
     this._prep?.return(); this._prep = null; this.preparing = false;
     const all = new Set([this._shown, this._orphan, ...[...this._states.values()].map((st) => st.res)].filter(Boolean));   // [F32] every area's bake
     for (const r of all) { r.sun.dispose(); r.ao.dispose(); }
-    this._occMat?.dispose();
+    this._occMat?.dispose(); this.fine?.dispose();
     this._fs?.dispose();
     this._proxy?.rt.dispose(); this._proxy?.geo.dispose();
     this._empty.dispose();
