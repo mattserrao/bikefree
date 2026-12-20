@@ -756,6 +756,8 @@ export class World {
     if (this.stylized && key === 'night') t = { ...t, sunI: .55, hemiI: .42, ...(this.route.scene?.lighting?.night || {}) };   // ([norway] lighting.night: a scene's own moonlight)
     else if (this.stylized) t = { ...t, sunI: key === 'golden' ? 2.5 : 2.1, hemiI: key === 'golden' ? .95 : 1.1,
       ...(key === 'midday' ? { elev: 46, az: 238, top: '#70a9d2', horizon: '#d5e2db', hemiSky: '#e8f0ed', hemiGround: '#9c9d7e', sun: '#fff2d5', exposure: 1.03 } : {}) };
+    // [finish pilot, 19 Dec 2026] the scene's own sun ("lighting.sun") lights the scene and stands in the sky too, not only in the baked shadows (47 routes had the two apart, some by half a turn)
+    const own = this.stylized && this.baked && key === this.baked.time && this.route.scene?.lighting?.sun; if (own) t = { ...t, elev: own.elev ?? t.elev, az: own.az ?? t.az };
     const tune = this.route.scene?.lighting?.tune;   // [osnabrueck] the scene's own take on its baked time
     if (tune && this.stylized && (this.baked ? key === this.baked.time : this.route.scene.rideLight && key === (this.route.scene.timeOfDay || 'midday'))) t = { ...t, ...tune };
     // [zwift-look] a scene's key light (the grade effect: sun ×, sky light ×)

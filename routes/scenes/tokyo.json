@@ -27,7 +27,7 @@
   "verge": {"markers": {"units": "km", "climbs": []}, "poles": [], "posts": [], "debris": [], "reachM": 1300},
   "terrainBuild": {"lakes": true, "padM": 5000, "coarseM": 40, "fineM": 900, "fineCellM": 10, "minLakeHa": 0.4, "osmWater": true},
   "timeOfDay": "midday",
-  "lighting": {"baked": "midday", "sun": {"elev": 9, "az": 262}, "windowM": 5000, "tune": {"top": "#234f96", "horizon": "#e9bd98", "sun": "#ffd2b0", "hemiSky": "#cdd3d2", "hemiGround": "#b8a58f", "hemiI": 1.24, "sunI": 0.35, "exposure": 1.08}, "wet": {"hemi": 0.85, "exposure": 0.97, "top": "#26324c", "horizon": "#7d7f97", "sky": "#aab6d0", "ground": "#6f6a70"}},
+  "lighting": {"baked": "midday", "sun": {"elev": 9, "az": 262}, "windowM": 5000, "tune": {"elev": 46, "az": 238, "top": "#234f96", "horizon": "#e9bd98", "sun": "#ffd2b0", "hemiSky": "#cdd3d2", "hemiGround": "#b8a58f", "hemiI": 1.24, "sunI": 0.35, "exposure": 1.08}, "wet": {"hemi": 0.85, "exposure": 0.97, "top": "#26324c", "horizon": "#7d7f97", "sky": "#aab6d0", "ground": "#6f6a70"}},
   "mountainRoad": {"tunnels": [], "waterfalls": []},
   "bridges": [],
   "signs": [],
