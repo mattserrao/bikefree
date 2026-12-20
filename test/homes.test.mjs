@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { planHomes, HOME_SETS, homeModels, touch, setKits, setKeys } from '../js/world/toolbox/city/homes.js';
+import { planHomes, HOME_SETS, homeModels, touch, setKits, setKeys, homeSet } from '../js/world/toolbox/city/homes.js';
 import { HOME_MODELS } from '../js/world/toolbox/city/home-models.js';
 const xs = Array.from({ length: 401 }, (_, i) => i * 2), zs = xs.map(() => 0), index = { xs, zs, nearest(x, z, r) { const i = Math.max(0, Math.min(400, Math.round(x / 2))), d = Math.hypot(xs[i] - x, z); return d <= r ? { d, i } : null; } };
 const env = { frameAt: (s) => ({ x: s, y: 0, z: 0, fx: 1, fz: 0 }), index, dist: xs }, rect = (h) => ({ x: h.x - h.fx * h.d / 2, z: h.z - h.fz * h.d / 2, ux: -h.fz, uz: h.fx, w: h.w, d: h.d });
@@ -16,8 +16,8 @@ test('every set: its kit on disk, three levels, within the budget; the list is t
     for (const f of S.farm || []) assert.ok(HOME_MODELS[f], f);
   }
 });
-test('no active route has it: the new houses change nothing until a scene asks', () => {
-  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url))) if (f.endsWith('.json')) assert.ok(!('homes' in JSON.parse(readFileSync(new URL(`../routes/scenes/${f}`, import.meta.url)))), f);
+test('a route with houses takes a set that exists (run 2: switched on route by route, tools/finish.py HOMES)', () => {
+  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url))) if (f.endsWith('.json')) { const h = JSON.parse(readFileSync(new URL(`../routes/scenes/${f}`, import.meta.url))).homes; if (h) assert.doesNotThrow(() => homeSet(h), f); }
 });
 test('a village: the middle is there, all off the road and out of each other, the same every time', () => {
   const cfg = { set: 'patagonia', villages: [{ fromM: 100, toM: 600, centre: homeModels('pt', 'centre').map((m) => m.name) }] }, p = planHomes(cfg, env); assert.ok(p.houses.length > 40); assert.deepEqual(p.missed, []);

@@ -62,6 +62,7 @@
   "finishView": {"coastM": 60, "brakeMps2": 4, "lane": -0.28, "turnDeg": 70, "side": "right", "swingS": 6, "holdS": 4, "arcM": 8, "arcUpM": 5, "liftM": 13, "summaryDelayS": 30, "pushM": 6, "pitchDeg": -5, "viewDeg": 112, "bearingDeg": 150},
   "qcAccept": [{"check": "heading-sharp", "fromM": 10400, "toM": 14400, "why": "the two smallest hairpins of the old road, eight metres in radius, as surveyed"}, {"check": "heading-jitter", "fromM": 10400, "toM": 14400, "why": "the two smallest hairpins of the old road, eight metres in radius, as surveyed"}],
   "rocks": {"kind": "granite", "amount": 1, "sizeM": 11, "veg": 0.6, "crags": 0.9},
+  "homes": {"set": "ticino", "map": true, "seed": 756},
   "scrub": {"kinds": {"bracken": 2, "tussock": 2, "bush": 1}, "perHa": 130, "stones": 0.5, "tufts": 0.9, "tuftTint": [0.56, 0.78, 0.3], "high": {"fromM": 1500, "kinds": {"alpenrose": 4, "juniper": 2, "tussock": 2}}, "edge": {"bush": 3, "sapling": 2, "bracken": 3}},
   "relief": {"amount": 1, "drama": 0.3, "sharpen": 1, "gullyM": 460, "depth": 0.24},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 1.0, "highlights": [0.53, 0.51, 0.48]},
