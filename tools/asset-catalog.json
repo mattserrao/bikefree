@@ -4,7 +4,7 @@
  "counts": {
   "models": 2687,
   "textures": 57,
-  "kits": 298
+  "kits": 299
  },
  "models": [
   {
@@ -42360,6 +42360,7 @@
     "js/world/toolbox/landscape/park-grounds.js",
     "js/world/toolbox/landscape/real-terrain.js",
     "js/world/toolbox/landscape/redrock.js",
+    "js/world/toolbox/landscape/scrub.js",
     "js/world/toolbox/life/coast-life.js",
     "js/world/toolbox/life/figures/animals.js",
     "js/world/toolbox/life/figures/rig.js",
@@ -42502,6 +42503,7 @@
     "js/world/toolbox/landscape/park-grounds.js",
     "js/world/toolbox/landscape/real-terrain.js",
     "js/world/toolbox/landscape/redrock.js",
+    "js/world/toolbox/landscape/scrub.js",
     "js/world/toolbox/life/coast-life.js",
     "js/world/toolbox/life/figures/animals.js",
     "js/world/toolbox/life/figures/rig.js",
@@ -42614,6 +42616,7 @@
     "js/world/toolbox/atmosphere/post.js",
     "js/world/toolbox/landscape/grass-cards.js",
     "js/world/toolbox/landscape/ground-cover.js",
+    "js/world/toolbox/landscape/scrub.js",
     "js/world/toolbox/materials/graph-ground.js",
     "js/world/toolbox/materials/lv-trim.js",
     "js/world/toolbox/materials/pbr-sets.js",
@@ -42693,6 +42696,7 @@
     "js/world/toolbox/atmosphere/post.js",
     "js/world/toolbox/landscape/grass-cards.js",
     "js/world/toolbox/landscape/ground-cover.js",
+    "js/world/toolbox/landscape/scrub.js",
     "js/world/toolbox/materials/graph-ground.js",
     "js/world/toolbox/materials/lv-trim.js",
     "js/world/toolbox/materials/pbr-sets.js",
@@ -44609,6 +44613,21 @@
     "mileMarker"
    ],
    "desc": "Upstate New York country-road edges (CNY, SKAN): the cross-section a town highway crew leaves behind, and what",
+   "mapOwned": false
+  },
+  {
+   "module": "landscape/scrub.js",
+   "folder": "landscape",
+   "exports": [
+    "SCRUB",
+    "drawPlants",
+    "REACH",
+    "planner",
+    "stonePlanner",
+    "tuftPlanner",
+    "Scrub"
+   ],
+   "desc": "Scrub: what grows on open ground past the verge — gorse, heather, garrigue, thorn cushions, tussocks, bracken, fynbos — and the stones lying among it. [scenery,",
    "mapOwned": false
   },
   {

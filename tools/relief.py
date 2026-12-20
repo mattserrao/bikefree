@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""The mountains' relief. [scenery, 20 Dec 2026]
+
+The elevation tiles are soft: a 30 m radar picture or a smoothed survey, so a real gullied wall came out as a smooth lump.
+(Owner: "improve landscape, mountains"; "real shape, some drama", peaks up to about a third taller.) This works on the baked
+height grid, so it costs nothing while riding, and trees, crags, sheep and houses all stand on the same ground.
+
+  python3 tools/relief.py <route> [<route> …]        reads the scene's "relief", rewrites routes/scenes/<id>-terrain.grid.bin.gz
+  python3 tools/relief.py <route> --dry              only the numbers
+
+  "relief": { "amount": 0–1.5 (the gullies), "drama": 0–0.35 (how much taller what stands above the road is), "sharpen": 0–1.5 (the real ridges and
+              valleys, stronger), "gullyM": 420 (the widest gullies), "depth": .22 (how deep one is to its width), "clearM": [45, 260] (from no relief to all of it, from the road) }
+
+1. drama: the land above the road's own height near by, taller, from 250 m off the road, easing out again toward the box's edge, where the far land is real.
+2. sharpen: the real shape against its own blur, at 100 and 350 m.
+3. gullies: ribs running down the slope in four sizes, each size steered by the slope the larger ones have made, so they branch.
+Never on the road's strip, on water, at the sea's edge, nor on flat ground (villages, fields, valley floors).
+
+Run again after a change: it starts from the grid as it was before any relief (the header's "relief.from", that file's git blob),
+so nothing is laid on twice. build_terrain_grid.py makes a new grid without relief: commit that one, then run this."""
+import gzip, json, math, subprocess, sys
+from pathlib import Path
+
+import numpy as np
+from scipy import ndimage
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'tools'))
+git = lambda *a, **k: subprocess.run(['git', *a], cwd=ROOT, capture_output=True, check=True, **k).stdout
+ease = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1))
+
+
+def unpack(raw):
+    b = gzip.decompress(raw); n = int.from_bytes(b[4:8], 'little'); head = json.loads(b[8:8 + n]); at = 8 + n + (4 - (8 + n) % 4) % 4
+    rows = lambda k: np.frombuffer(b, '<u2', head[k]['h']['$bin'][1] // 2, at + head[k]['h']['$bin'][0])
+    return head, rows('coarse'), rows('fine')
+
+
+def pack(head, coarse, fine):
+    c, f = coarse.astype('<u2').tobytes(), fine.astype('<u2').tobytes(); head = {**head, 'coarse': {**head['coarse'], 'h': {'$bin': [0, len(c)]}}, 'fine': {**head['fine'], 'h': {'$bin': [len(c), len(f)]}}}
+    j = json.dumps(head, separators=(',', ':'), ensure_ascii=False).encode(); pad = (4 - (8 + len(j)) % 4) % 4
+    return gzip.compress(b'BFTG' + len(j).to_bytes(4, 'little') + j + b'\0' * pad + c + f, 9, mtime=0)
+
+
+undiff = lambda d, n: np.cumsum(d.reshape(-1, n).astype(np.uint32), axis=1).astype(np.uint16)
+diff = lambda a: np.diff(a.astype(np.int64), axis=1, prepend=0).astype(np.uint16)
+
+
+def ribs(H, gy, gx, size, cell, rng):
+    """One size of gullies: in every cell of a grid `size` wide a stripe pattern that runs down the slope there, blended with its neighbours'."""
+    ny, nx = H.shape; g = np.hypot(gx, gy) + 1e-6; ux, uy = (-gy / g).astype(np.float32), (gx / g).astype(np.float32)      # (along the contour)
+    Y, X = np.mgrid[0:ny, 0:nx].astype(np.float32) * (cell / size); Y, X = Y + 3.7, X + 9.1; iy, ix = np.floor(Y).astype(np.int32), np.floor(X).astype(np.int32)
+    J = rng.random((2, int(Y.max()) + 5, int(X.max()) + 5), np.float32); out, W = np.zeros_like(H), np.zeros_like(H)
+    for a in (-1, 0, 1):
+        for b in (-1, 0, 1):
+            dy, dx = Y - (iy + a + J[0][iy + a + 1, ix + b + 1]), X - (ix + b + J[1][iy + a + 1, ix + b + 1]); w = np.maximum(0, 1 - (dx * dx + dy * dy) / 2.25) ** 3
+            out += w * np.cos((dx * ux + dy * uy) * 2 * math.pi); W += w
+    return out / np.maximum(W, 1e-4)
+
+
+def relief(rid, dry=False):
+    S = json.loads((ROOT / f'routes/scenes/{rid}.json').read_text()); cfg = {'amount': 1, 'drama': .25, 'sharpen': .7, 'gullyM': 420, 'depth': .22, 'clearM': [45, 260], **(S.get('relief') or {})}
+    path = ROOT / S['terrainGridFile']; raw = path.read_bytes(); head, _, _ = unpack(raw); src = (head.get('relief') or {}).get('from')
+    if src: raw = git('cat-file', 'blob', src)
+    else: src = git('hash-object', str(path)).decode().strip(); git('cat-file', '-e', src)      # (it must be committed: there is no other copy to start from next time)
+    head, cd, fd = unpack(raw); C, F = head['coarse'], head['fine']; B, R, st, base, scale = F['block'], F['block'] + 1, C['step'], head['base'], head['scale']
+    co, fi = undiff(cd, C['nx']).astype(np.float32) * scale + base, undiff(fd, R).reshape(-1, R, R).astype(np.float32) * scale + base; ny, nx = F['ny'], F['nx']
+    north, west, south, east = (head[k] for k in ('north', 'west', 'south', 'east')); mlat = 111320.; mlon = mlat * math.cos(math.radians((north + south) / 2)); cell = (north - south) * mlat / (ny - 1)
+    # the whole box at the fine step
+    yy, xx = np.minimum(np.arange(ny) / st, C['ny'] - 1), np.minimum(np.arange(nx) / st, C['nx'] - 1); H = ndimage.map_coordinates(co, np.meshgrid(yy, xx, indexing='ij'), order=3, mode='nearest').astype(np.float32); fine = np.zeros((ny, nx), bool)
+    for k, b in enumerate(F['blocks']):
+        j, i = b // F['bnx'] * B, b % F['bnx'] * B; h = fi[k][:ny - j, :nx - i]; H[j:j + h.shape[0], i:i + h.shape[1]] = h; fine[j:j + h.shape[0], i:i + h.shape[1]] = True
+    H0 = H.copy()
+    # the road, its height near by, and how far off it everything is
+    from region_kit import line
+    P = line(rid); road = np.ones((ny, nx), bool); e = np.zeros((ny, nx), np.float32); n = np.zeros((ny, nx), np.float32)
+    for a, b in zip(P, P[1:]):
+        for t in (0, .25, .5, .75):
+            la, lo, el = (a[k] + (b[k] - a[k]) * t for k in range(3)); j, i = int(round((north - la) * mlat / cell)), int(round((lo - west) * mlon / cell))
+            if 0 <= j < ny and 0 <= i < nx: road[j, i] = False; e[j, i] += el; n[j, i] += 1
+    d, (nj, ni) = ndimage.distance_transform_edt(road, return_indices=True); d = (d * cell).astype(np.float32); q = 8
+    near = (e / np.maximum(n, 1))[nj, ni][::q, ::q]; ref = ndimage.zoom(ndimage.gaussian_filter(near, 500 / cell / q), (ny / near.shape[0], nx / near.shape[1]), order=1)[:ny, :nx]
+    ej, ei = np.ogrid[:ny, :nx]; edge = np.minimum(np.minimum(ej, ny - 1 - ej), np.minimum(ei, nx - 1 - ei)).astype(np.float32) * cell
+    far = S.get('farLand'); keep = (ease(200, 3200, edge) if far else 1.)
+    # water and the sea's edge stay as they are
+    wet = np.zeros((ny, nx), bool); L = head.get('lakes')
+    if L:
+        ids = np.repeat(np.array(L['rle'][1::2]) * 0 + np.array(L['rle'][0::2]), L['rle'][1::2]).reshape(L['ny'], L['nx']) > 0
+        wet |= ids[np.minimum((np.arange(ny) * (L['ny'] - 1) / (ny - 1)).round().astype(int), L['ny'] - 1)][:, np.minimum((np.arange(nx) * (L['nx'] - 1) / (nx - 1)).round().astype(int), L['nx'] - 1)]
+    sea = bool(S.get('sea')) or S['terrain'] != 'real-mountain'; wet |= (H < .6) if sea else False
+    dry_ = ease(25, 190, ndimage.distance_transform_edt(~wet) * cell).astype(np.float32) if wet.any() else 1.
+    k = ease(*cfg['clearM'], d) * dry_ * keep
+    H += cfg['drama'] * np.maximum(0, H0 - ref - 12) * ease(250, 1700, d) * dry_ * keep
+    if cfg['sharpen']:
+        for m, g in ((100, .55), (350, .45)): H += np.clip(H0 - ndimage.gaussian_filter(H0, m / cell), -.28 * m, .28 * m) * g * cfg['sharpen'] * k
+    rng = np.random.default_rng(S.get('seed', 1)); size = cfg['gullyM']
+    here = np.clip(1 + .42 * ndimage.zoom(ndimage.gaussian_filter(rng.standard_normal((ny // 16 + 2, nx // 16 + 2)), 4) * 14, (ny / (ny // 16 + 2), nx / (nx // 16 + 2)), order=1)[:ny, :nx], .35, 1.6).astype(np.float32)      # (some faces are cut deep, some hardly)
+    while cfg['amount'] and size >= 48:
+        s = size / cell; g0 = ndimage.gaussian_filter(H, max(1.2, s * .22)); gy, gx = np.gradient(g0, cell); t = np.hypot(gx, gy)
+        r = ribs(H, gy, gx, size, cell, rng); r = np.where(r > 0, r, r * 1.25)                                         # (a gully is cut deeper than a rib stands up)
+        a = size * cfg['depth'] * .5 * cfg['amount'] * ease(.12, .75, t) * (1 if size > 150 else 1 - ease(480, 860, d)) * here * (size / cfg['gullyM']) ** .3 * k; H += r * a; size *= .5
+    if sea: H = np.where(wet, H0, np.maximum(H, np.minimum(H0, .8)))
+    s0, s1 = (np.hypot(*np.gradient(v, cell)) for v in (H0, H)); up = H - H0
+    print(f'{rid}: box {nx}×{ny}; top {H0.max():.0f} → {H.max():.0f} m; change within 45 m of the road {np.abs(up[d < 45]).max():.2f} m; 5–95 % {np.percentile(up, 5):.0f} … {np.percentile(up, 95):.0f} m; slope past 300 m, mean {s0[d > 300].mean():.2f} → {s1[d > 300].mean():.2f}, 99 % {np.percentile(s0[d > 300], 99):.2f} → {np.percentile(s1[d > 300], 99):.2f}')
+    if dry: return H0, H, d, cell
+    u = lambda v: np.clip(np.round((v - base) / scale), 0, 65535).astype(np.uint16); Hp = np.pad(H, ((0, R), (0, R)), mode='edge')
+    nf = u(np.stack([Hp[b // F['bnx'] * B:b // F['bnx'] * B + R, b % F['bnx'] * B:b % F['bnx'] * B + R] for b in F['blocks']])).reshape(-1, R); jj, ii = np.minimum(np.arange(C['ny']) * st, ny - 1), np.minimum(np.arange(C['nx']) * st, nx - 1)
+    out = pack({**head, 'relief': {'from': src, **cfg}}, diff(u(ndimage.uniform_filter(H, 3))[jj][:, ii]), diff(nf)); path.write_bytes(out); print(f'  {len(raw) // 1024} → {len(out) // 1024} KB')
+    return H0, H, d, cell
+
+
+if __name__ == '__main__':
+    for rid in [a for a in sys.argv[1:] if not a.startswith('-')]: relief(rid, '--dry' in sys.argv)

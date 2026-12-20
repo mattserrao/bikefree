@@ -199,6 +199,15 @@ js/world/toolbox/
 
 `groundMesh: { "fineCells": 32 }` draws the ground patches that hold a switchback at 3 m instead of 6 m, so tight hairpins keep the road clear of the ground (QC checks the same mesh).
 
+**Mountains and open ground (20 Dec 2026), for any route on real elevation:**
+
+1. Add one line for the route to `tools/scrub.py` (its plants, stones and grass, and how its mountains are cut), then `python3 tools/scrub.py <id>` and `python3 tools/relief.py <id>`. About a minute a route.
+2. `relief` is baked into the height grid (`tools/relief.py`): real ridges made sharper, gullies that branch down every steep face, land above the road up to a third taller. Nothing within 45 m of the road, on water or on flat ground changes; it costs nothing while riding. The tool starts from the grid as it was committed before any relief, so it can be run again with other numbers. After `build_terrain_grid.py`: commit the new grid first, then run it.
+3. `scrub` (`landscape/scrub.js`): plants in drifts to 190 m (High 270 m), stones, and a meadow of grass near the rider (not on Light). Three draws. Plants: gorse, heather, garrigue, lavender, thorn, tussock, bracken, karoo, fynbos, juniper, alpenrose, sage; a new one is one drawing in `drawPlants` and one line in `SCRUB`.
+4. Look at two or three places to the side of the road (30–50° off), then measure: `node tools/ride_frames.mjs <id> <from>-<to> --cpu --no-draw --quality high --profile`.
+
+**Smoothness rules learned here:** look the land up once for a 4 m square, not for every plant; turn a plant away by its random number before any lookup; let one layer work in a frame; draw a map that follows the rider in parts (`atmosphere/fine-sun.js` draws nine, one a frame).
+
 ### materials
 
 | Module | Scene field | What it does |

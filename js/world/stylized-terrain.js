@@ -391,6 +391,16 @@ export class StylizedTerrain {
       let m = null, K = null; yield { wait: import('./toolbox/landscape/crags.js').then(async (x) => { m = x; K = await x.loadRocks(); }).catch((e) => console.warn(`crags: ${e.message}`)) };
       if (K) { const list = m.planCrags(this.config.rocks, { end: this.route.dist?.at(-1) ?? 0, index: this.index, frameAt: (s) => this.landscape.frameAt(s), heightAt: (x, z) => this.heightAt(x, z), solid: [...(this.footprintPlan?.buildings || []).map((b) => ({ x: b.x, z: b.z, r: b.r || 8 })), ...(this._routePlace || []).map((q) => ({ x: q.x, z: q.z, r: Math.max(3, q.clearM || 0) }))], stretches: this.config.oldTown?.stretches || [], low: this.qualityKey === 'low' }); this.crags = new m.Crags(this.group, K, list, { cfg: this.config.rocks, palette: this.config.palette, low: this.qualityKey === 'low', uniforms: this.rockUniforms }); }
     }
+    // [scenery, 20 Dec 2026] what grows past the verge, and the stones lying in it (toolbox/landscape/scrub.js)
+    if (this.config.scrub && this.landscape.vegetationAt && this.index.nearest) {
+      let m = null; yield { wait: import('./toolbox/landscape/scrub.js').then((x) => { m = x; }).catch((e) => console.warn(`scrub: ${e.message}`)) };
+      if (m) {
+        const C = 16, houses = new Map(), key = (i, j) => i * 100003 + j, streets = (this.config.oldTown?.stretches || []).map((q) => [q.fromM - 20, q.toM + 20]), dist = this.route.dist, L = this.landscape;
+        for (const b of this.footprintPlan?.buildings || []) { const r = (b.r || 8) + 1.5; for (let i = Math.floor((b.x - r) / C); i <= (b.x + r) / C; i++) for (let j = Math.floor((b.z - r) / C); j <= (b.z + r) / C; j++) { const k = key(i, j); (houses.get(k) || houses.set(k, []).get(k)).push([b.x, b.z, r * r]); } }
+        const blocked = (x, z) => { const q = houses.get(key(Math.floor(x / C), Math.floor(z / C))); if (q) for (const [a, b, r] of q) if ((a - x) ** 2 + (b - z) ** 2 < r) return true; if (streets.length) { const h = this.index.nearest(x, z, 60); if (h) { const s = dist[h.i]; for (const [a, b] of streets) if (s > a && s < b) return true; } } return false; }, wet = (x, z) => !!L.isWater?.(x, z, this.heightAt(x, z)) || !!L.pavedAt?.(x, z);
+        this.scrub = new m.Scrub(this.group, this.config.scrub, { road: (x, z) => { const h = this.index.nearest(x, z, 34); return h ? h.d > 20 ? h.d : segDist(this.index, h.i, x, z) : 99; }, vegetationAt: (x, z) => L.vegetationAt(x, z), heightAt: (x, z) => this.heightAt(x, z), cover: (x, z) => this.forest?.cover(x, z) || 0, wet, blocked }, { quality: this.qualityKey, rock: this.config.rocks?.color || this.config.palette.cutRock || this.config.palette.rock, uTime: this.uniforms.uTime, msaa: !!(this.renderer?.bfMSAA ?? this.renderer?.getContextAttributes?.()?.antialias) || this.qualityKey === 'high' });
+      }
+    }
     // [finish pilot, 19 Dec 2026] an old street closed on both sides (scene "oldTown"): its houses in place of the map's nearest the road
     if (this.config.oldTown && this.footprintPlan && this.landscape.frameAt) {
       const O = this.config.oldTown; let m = null, K = null; yield { wait: import('./toolbox/city/old-town.js').then(async (x) => { m = x; K = await x.loadTown(O.kit); }).catch((e) => console.warn(`old town: ${e.message}`)) };
@@ -1082,7 +1092,7 @@ export class StylizedTerrain {
       positions.push(px, y, pz);
       // real ground height here: the ground morphs toward it approaching the hand-off to the far terrain
       realH.push(real ? this._smoothRealHeight(px, pz, y) : y);
-      const coastal = this.inlandAt(px, pz);
+      let v_ = null; const coastal = this.inlandAt(px, pz);
       const patch = .5 + Math.sin(px / 130 + Math.sin(pz / 260)) * Math.cos(pz / 190) * .5;
       c.copy(P.grass).lerp(P.meadow, smoothstep(.15, .9, patch) * .65);
       const hx = this.heightAt(px + 4, pz), hz = this.heightAt(px, pz + 4);
@@ -1092,7 +1102,7 @@ export class StylizedTerrain {
       c.lerp(P.cliff, (1 - smoothstep(20, 85, coastal)) * .65);
       if (this.landscape.mountain) {
         // Glacier: subalpine meadows, dark conifer forest below the treeline, talus and rock on the steep ground
-        const v = this.landscape.vegetationAt(px, pz);
+        const v = v_ = this.landscape.vegetationAt(px, pz);
         c.copy(P.meadow).lerp(P.grass, v.moist).lerp(P.forest, v.forest * .92);
         // mapped land cover: hay meadows, ploughed and mown fields, villages, scree (palette keys are optional)
         if (v.lc === 5 && P.farmland) c.lerp(P.farmland, .55 + .3 * vnoise(px / 60, pz / 60));
@@ -1135,6 +1145,7 @@ export class StylizedTerrain {
       // City bluffs (Mount Washington): the real slope shows through the land-use colour as banded sandstone
       if (regionalColor && P.bluff) c.lerp(P.bluff, smoothstep(.8, 1.6, rise) * (.55 + .3 * Math.sin(y * .9 + px * .01)));
       c.multiplyScalar(.94 + Math.sin(px / 47 + pz / 73) * .035);
+      if (this.config.relief && v_) { const k = smoothstep(.12, .5, rise); c.multiplyScalar(1 + (v_.ridge * .2 - v_.valley * .42) * k); }   // [scenery] the gullies lie in their own shade, the ribs catch the light (tools/relief.py)
       colors.push(c.r, c.g, c.b);
       if (i < S && j < S) {
         const a = j * N + i, b = a + 1, d = a + N, e = d + 1;
@@ -1489,7 +1500,9 @@ export class StylizedTerrain {
     if (slice) yield;
     const packed = {};
     let packedN = 0;
+    const ownGrass = (this.config.scrub?.tufts ?? 0) > 0 && this.qualityKey !== 'low';   // [scenery] the meadow's tufts (landscape/scrub.js) stand in for the packs' broad-bladed grass
     for (const [name, matrices] of Object.entries(lists)) {
+      if (ownGrass && /^(shortgrass|haygrass|adrygrass|pratino|erbaverde|erbasecca)$/.test(name)) continue;
       if (slice && (packedN += matrices.length) > 3000) { packedN = 0; yield; }
       let colors = null;
       if (name !== 'shadow') {
@@ -1904,6 +1917,7 @@ export class StylizedTerrain {
     this.footprints?.step?.();   // [ascenso polish] the building kit's near detail, a slice a frame
     this.furniture?.tick(camera?.position ? camera : { position: camera });
     this.crags?.tick(camera);   // [shared rocks]
+    if (camera) this.scrub?.tick(camera);   // [scenery]
     this.oldTown?.tick(camera, this.uniforms.bfWet?.value || 0, this._night || 0);   // [finish pilot]
     this.frontRow?.tick(camera?.position ? camera : { position: camera });   // [route polish 4]
     this.placed?.tick(camera?.position ? camera : { position: camera });   // [ascenso polish] the route kit's models: their LOD by distance (camera: a camera or its position)
@@ -1950,7 +1964,7 @@ export class StylizedTerrain {
     this.lakeMeshes?.forEach((m) => m.geometry.dispose());
     this.lakeMaterial?.dispose(); this.mistMaterial?.dispose();
     this.segmentArches?.dispose(); this.segmentArches = null;
-    this.settlement?.dispose(); this.oldTown?.dispose(); this.crags?.dispose(); this.footprints?.dispose(); this.cityBlocks?.dispose(); this.skyline?.dispose(); this.parkPaths?.dispose(); this.parkEdge?.dispose(); this.leafCarpet?.dispose(); this.avenue?.dispose(); this.streetKit?.dispose(); this.trafficKit?.dispose(); this.grove?.dispose(); this.petalFall?.dispose(); this.streetLight?.dispose(); this.streetPeople?.dispose(); this.scenePeople?.dispose(); this.trains?.dispose(); this.frontRow?.dispose(); this.furniture?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.eventDay?.dispose(); this.hairpinWalls?.dispose();
+    this.settlement?.dispose(); this.oldTown?.dispose(); this.crags?.dispose(); this.scrub?.dispose(); this.footprints?.dispose(); this.cityBlocks?.dispose(); this.skyline?.dispose(); this.parkPaths?.dispose(); this.parkEdge?.dispose(); this.leafCarpet?.dispose(); this.avenue?.dispose(); this.streetKit?.dispose(); this.trafficKit?.dispose(); this.grove?.dispose(); this.petalFall?.dispose(); this.streetLight?.dispose(); this.streetPeople?.dispose(); this.scenePeople?.dispose(); this.trains?.dispose(); this.frontRow?.dispose(); this.furniture?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.eventDay?.dispose(); this.hairpinWalls?.dispose();
     if (this.clouds) { this.clouds.material.uniforms.map.value.dispose(); this.clouds.material.dispose(); this.clouds.geometry.dispose(); }
     this.peakUniforms?.map.value?.dispose(); this.peakMaterial?.dispose(); this.peakClouds?.geometry.dispose();
     if (this.shadowAsset) { this.shadowAsset.geometry.dispose(); this.shadowAsset.material.map.dispose(); this.shadowAsset.material.dispose(); }
