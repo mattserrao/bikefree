@@ -53,6 +53,8 @@ FINISH = {
     # Switzerland, Austria, the Dolomites, the Stelvio
     'stelvio': F('alp', 'morning', high=1900, snow=.95, scrub={'tuftMaxM': 2450, 'maxM': 2600}), 'furka': F('alp', 'afternoon', high=1500, snow=.8, scrub={'tuftMaxM': 2400}), 'tremola': F('alp', 'morning', high=1500), 'glockner': F('alp', 'morning', high=1750, snow=.85, scrub={'stoneColor': '#85888a', 'tuftMaxM': 2350}),
     'lavaux': F('hills', 'late', ground='#a89a78', scrub={'perHa': 60}), 'trecime': F('alp', 'day', high=1850, elev=38, sat=.94, relief={'drama': .35, 'gullyM': 360, 'depth': .28}),
+    # Patagonia
+    'paine': F('steppe', 'day', snow=.85), 'chalten': F('steppe', 'morning', 60, snow=.85), 'castillo': F('steppe', 'afternoon', 310, snow=.8, high=900), 'ushuaia': F('fjord', 'late', 300, snow=.85),
 }
 
 

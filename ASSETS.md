@@ -428,7 +428,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 
 | id | kit | triangles (LOD 0 / 1 / 2) | used by |
 |---|---|---|---|
-| `al_alphorn` | alpen/furka.json | 273 / 240 / 174 | furka |
+| `al_alphorn` | alpen/furka.json | 579 / 498 / 336 | furka |
 | `al_benk` | alpen/furka.json | 92 / 92 / 92 | furka |
 | `al_bil` | alpen/furka.json | 354 / 258 / 210 | furka |
 | `al_bilb` | alpen/furka.json | 354 / 258 / 210 | furka |
@@ -441,13 +441,13 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `al_eistor` | alpen/furka.json | 614 / 475 / 364 | furka |
 | `al_flaggat` | alpen/furka.json | 236 / 230 / 224 | furka |
 | `al_flaggch` | alpen/furka.json | 188 / 182 / 176 | furka |
-| `al_geroell` | alpen/furka.json | 1170 / 532 / 217 | furka |
+| `al_geroell` | alpen/furka.json | 1785 / 257 / 127 | furka |
 | `al_grandhotel` | alpen/furka.json | 4522 / 4522 / 2818 | furka |
 | `al_grandhotel-glow` | alpen/furka.json | 228 | furka |
 | `al_holz` | alpen/furka.json | 504 / 360 / 288 | furka |
 | `al_kapelle` | alpen/furka.json | 166 / 148 / 121 | furka |
 | `al_kapelle-glow` | alpen/furka.json | 48 | furka |
-| `al_marmot` | alpen/furka.json | 503 / 430 / 319 | furka |
+| `al_marmot` | alpen/furka.json | 620 / 332 / 256 | furka |
 | `al_motorrad` | alpen/furka.json | 402 / 354 / 318 | furka |
 | `al_stadel` | alpen/furka.json | 338 / 302 / 134 | furka |
 | `al_stand` | alpen/furka.json | 322 / 268 / 232 | furka |
@@ -456,7 +456,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `al_tind` | alpen/furka.json | 226 / 102 / 40 | furka |
 | `al_wehrstein` | alpen/furka.json | 78 / 78 / 78 | furka |
 | `al_zaun` | alpen/furka.json | 60 / 56 / 52 | furka |
-| `al_alphorn` | alpen/glockner.json | 273 / 240 / 174 | glockner |
+| `al_alphorn` | alpen/glockner.json | 579 / 498 / 336 | glockner |
 | `al_benk` | alpen/glockner.json | 92 / 92 / 92 | glockner |
 | `al_bil` | alpen/glockner.json | 354 / 258 / 210 | glockner |
 | `al_bilb` | alpen/glockner.json | 354 / 258 / 210 | glockner |
@@ -473,12 +473,12 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `al_fraese` | alpen/glockner.json | 388 / 332 / 290 | glockner |
 | `al_gasthof` | alpen/glockner.json | 1478 / 1478 / 830 | glockner |
 | `al_gasthof-glow` | alpen/glockner.json | 72 | glockner |
-| `al_geroell` | alpen/glockner.json | 1170 / 532 / 217 | glockner |
+| `al_geroell` | alpen/glockner.json | 1785 / 257 / 127 | glockner |
 | `al_holz` | alpen/glockner.json | 504 / 360 / 288 | glockner |
 | `al_kapelle` | alpen/glockner.json | 166 / 148 / 121 | glockner |
 | `al_kapelle-glow` | alpen/glockner.json | 48 | glockner |
 | `al_kehre` | alpen/glockner.json | 110 / 100 / 80 | glockner |
-| `al_marmot` | alpen/glockner.json | 503 / 430 / 319 | glockner |
+| `al_marmot` | alpen/glockner.json | 620 / 332 / 256 | glockner |
 | `al_maut` | alpen/glockner.json | 188 / 188 / 188 | glockner |
 | `al_maut-glow` | alpen/glockner.json | 24 | glockner |
 | `al_motorrad` | alpen/glockner.json | 402 / 354 / 318 | glockner |
@@ -489,7 +489,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `al_steinmann` | alpen/glockner.json | 1216 / 1024 / 832 | glockner |
 | `al_tind` | alpen/glockner.json | 226 / 102 / 40 | glockner |
 | `al_zaun` | alpen/glockner.json | 60 / 56 / 52 | glockner |
-| `al_alphorn` | alpen/gotthard.json | 273 / 240 / 174 | tremola |
+| `al_alphorn` | alpen/gotthard.json | 579 / 498 / 336 | tremola |
 | `al_benk` | alpen/gotthard.json | 92 / 92 / 92 | tremola |
 | `al_bil` | alpen/gotthard.json | 354 / 258 / 210 | tremola |
 | `al_bilb` | alpen/gotthard.json | 354 / 258 / 210 | tremola |
@@ -501,13 +501,13 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `al_chaletb-glow` | alpen/gotthard.json | 48 | tremola |
 | `al_flaggat` | alpen/gotthard.json | 236 / 230 / 224 | tremola |
 | `al_flaggch` | alpen/gotthard.json | 188 / 182 / 176 | tremola |
-| `al_geroell` | alpen/gotthard.json | 1170 / 532 / 217 | tremola |
+| `al_geroell` | alpen/gotthard.json | 1785 / 257 / 127 | tremola |
 | `al_holz` | alpen/gotthard.json | 504 / 360 / 288 | tremola |
 | `al_kapelle` | alpen/gotthard.json | 166 / 148 / 121 | tremola |
 | `al_kapelle-glow` | alpen/gotthard.json | 48 | tremola |
-| `al_kutsche` | alpen/gotthard.json | 1266 / 1028 / 752 | tremola |
+| `al_kutsche` | alpen/gotthard.json | 1368 / 1114 / 806 | tremola |
 | `al_madonna` | alpen/gotthard.json | 138 / 138 / 138 | tremola |
-| `al_marmot` | alpen/gotthard.json | 503 / 430 / 319 | tremola |
+| `al_marmot` | alpen/gotthard.json | 620 / 332 / 256 | tremola |
 | `al_motorrad` | alpen/gotthard.json | 402 / 354 / 318 | tremola |
 | `al_ospizio` | alpen/gotthard.json | 3142 / 3142 / 2098 | tremola |
 | `al_ospizio-glow` | alpen/gotthard.json | 96 | tremola |
@@ -525,7 +525,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `al_bil` | alpen/lavaux.json | 354 / 258 / 210 | lavaux |
 | `al_bilb` | alpen/lavaux.json | 354 / 258 / 210 | lavaux |
 | `al_bus` | alpen/lavaux.json | 374 / 342 / 318 | lavaux |
-| `al_chillon` | alpen/lavaux.json | 3204 / 2485 / 1736 | lavaux |
+| `al_chillon` | alpen/lavaux.json | 3798 / 2208 / 1633 | lavaux |
 | `al_chillon-glow` | alpen/lavaux.json | 84 | lavaux |
 | `al_flaggch` | alpen/lavaux.json | 188 / 182 / 176 | lavaux |
 | `al_kirche` | alpen/lavaux.json | 134 / 134 / 122 | lavaux |
@@ -766,7 +766,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `pt_almacen-glow` | austral/castillo.json | 36 | castillo |
 | `pt_animita` | austral/castillo.json | 114 / 114 | castillo |
 | `pt_animita-glow` | austral/castillo.json | 12 | castillo |
-| `pt_asado` | austral/castillo.json | 281 / 216 | castillo |
+| `pt_asado` | austral/castillo.json | 721 / 416 | castillo |
 | `pt_asado-glow` | austral/castillo.json | 22 | castillo |
 | `pt_auto` | austral/castillo.json | 354 / 210 | castillo |
 | `pt_autobus` | austral/castillo.json | 374 / 318 | castillo |
@@ -791,18 +791,18 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `pt_lenas` | austral/castillo.json | 676 / 160 | castillo |
 | `pt_macizocastillo` | austral/castillo.json | 22956 | castillo |
 | `pt_mesa` | austral/castillo.json | 92 / 92 | castillo |
-| `pt_mirador` | austral/castillo.json | 488 / 380 | castillo |
+| `pt_mirador` | austral/castillo.json | 840 / 540 | castillo |
 | `pt_molino` | austral/castillo.json | 480 / 236 | castillo |
 | `pt_ovejas` | austral/castillo.json | 444 / 336 | castillo |
-| `pt_piedras` | austral/castillo.json | 675 / 186 | castillo |
-| `pt_refugio` | austral/castillo.json | 540 / 273 | castillo |
+| `pt_piedras` | austral/castillo.json | 1023 / 111 | castillo |
+| `pt_refugio` | austral/castillo.json | 731 / 235 | castillo |
 | `pt_refugio-glow` | austral/castillo.json | 36 | castillo |
 | `pt_tranquera` | austral/castillo.json | 480 / 264 | castillo |
 | `pt_tronco` | austral/castillo.json | 252 / 84 | castillo |
 | `pt_alambrado` | austral/chalten.json | 96 / 36 | chalten |
 | `pt_animita` | austral/chalten.json | 114 / 114 | chalten |
 | `pt_animita-glow` | austral/chalten.json | 12 | chalten |
-| `pt_asado` | austral/chalten.json | 281 / 216 | chalten |
+| `pt_asado` | austral/chalten.json | 721 / 416 | chalten |
 | `pt_asado-glow` | austral/chalten.json | 22 | chalten |
 | `pt_auto` | austral/chalten.json | 354 / 210 | chalten |
 | `pt_banderaar` | austral/chalten.json | 270 / 114 | chalten |
@@ -815,7 +815,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `pt_casab-glow` | austral/chalten.json | 12 | chalten |
 | `pt_casac` | austral/chalten.json | 2275 / 616 | chalten |
 | `pt_casac-glow` | austral/chalten.json | 24 | chalten |
-| `pt_cerveceria` | austral/chalten.json | 895 / 559 | chalten |
+| `pt_cerveceria` | austral/chalten.json | 1423 / 799 | chalten |
 | `pt_cerveceria-glow` | austral/chalten.json | 120 | chalten |
 | `pt_condor` | austral/chalten.json | 180 / 180 | chalten |
 | `pt_estancia` | austral/chalten.json | 3086 / 990 | chalten |
@@ -830,11 +830,11 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `pt_lenas` | austral/chalten.json | 676 / 160 | chalten |
 | `pt_macizofitz` | austral/chalten.json | 29924 | chalten |
 | `pt_mesa` | austral/chalten.json | 92 / 92 | chalten |
-| `pt_mirador` | austral/chalten.json | 488 / 380 | chalten |
+| `pt_mirador` | austral/chalten.json | 840 / 540 | chalten |
 | `pt_molino` | austral/chalten.json | 480 / 236 | chalten |
 | `pt_ovejas` | austral/chalten.json | 444 / 336 | chalten |
-| `pt_piedras` | austral/chalten.json | 675 / 186 | chalten |
-| `pt_refugio` | austral/chalten.json | 540 / 273 | chalten |
+| `pt_piedras` | austral/chalten.json | 1023 / 111 | chalten |
+| `pt_refugio` | austral/chalten.json | 731 / 235 | chalten |
 | `pt_refugio-glow` | austral/chalten.json | 36 | chalten |
 | `pt_tranquera` | austral/chalten.json | 480 / 264 | chalten |
 | `pt_tronco` | austral/chalten.json | 252 / 84 | chalten |
@@ -843,7 +843,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `pt_alambrado` | austral/paine.json | 96 / 36 | paine |
 | `pt_animita` | austral/paine.json | 114 / 114 | paine |
 | `pt_animita-glow` | austral/paine.json | 12 | paine |
-| `pt_asado` | austral/paine.json | 281 / 216 | paine |
+| `pt_asado` | austral/paine.json | 721 / 416 | paine |
 | `pt_asado-glow` | austral/paine.json | 22 | paine |
 | `pt_auto` | austral/paine.json | 354 / 210 | paine |
 | `pt_banderacl` | austral/paine.json | 206 / 98 | paine |
@@ -859,26 +859,26 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `pt_galpon` | austral/paine.json | 1908 / 910 | paine |
 | `pt_gaucho` | austral/paine.json | 554 / 434 | paine |
 | `pt_guanacos` | austral/paine.json | 2000 / 1080 | paine |
-| `pt_hosteria` | austral/paine.json | 3192 / 1334 | paine |
+| `pt_hosteria` | austral/paine.json | 3807 / 1231 | paine |
 | `pt_hosteria-glow` | austral/paine.json | 84 | paine |
 | `pt_lenas` | austral/paine.json | 676 / 160 | paine |
 | `pt_macizopaine` | austral/paine.json | 27092 | paine |
 | `pt_mesa` | austral/paine.json | 92 / 92 | paine |
-| `pt_mirador` | austral/paine.json | 488 / 380 | paine |
+| `pt_mirador` | austral/paine.json | 840 / 540 | paine |
 | `pt_molino` | austral/paine.json | 480 / 236 | paine |
 | `pt_muelle` | austral/paine.json | 464 / 104 | paine |
 | `pt_ovejas` | austral/paine.json | 444 / 336 | paine |
-| `pt_piedras` | austral/paine.json | 675 / 186 | paine |
-| `pt_porteria` | austral/paine.json | 717 / 327 | paine |
+| `pt_piedras` | austral/paine.json | 1023 / 111 | paine |
+| `pt_porteria` | austral/paine.json | 892 / 292 | paine |
 | `pt_porteria-glow` | austral/paine.json | 48 | paine |
-| `pt_refugio` | austral/paine.json | 540 / 273 | paine |
+| `pt_refugio` | austral/paine.json | 731 / 235 | paine |
 | `pt_refugio-glow` | austral/paine.json | 36 | paine |
 | `pt_tranquera` | austral/paine.json | 480 / 264 | paine |
 | `pt_tronco` | austral/paine.json | 252 / 84 | paine |
 | `pt_alambrado` | austral/ushuaia.json | 96 / 36 | ushuaia |
 | `pt_animita` | austral/ushuaia.json | 114 / 114 | ushuaia |
 | `pt_animita-glow` | austral/ushuaia.json | 12 | ushuaia |
-| `pt_asado` | austral/ushuaia.json | 281 / 216 | ushuaia |
+| `pt_asado` | austral/ushuaia.json | 721 / 416 | ushuaia |
 | `pt_asado-glow` | austral/ushuaia.json | 22 | ushuaia |
 | `pt_auto` | austral/ushuaia.json | 354 / 210 | ushuaia |
 | `pt_autobus` | austral/ushuaia.json | 374 / 318 | ushuaia |
@@ -899,25 +899,25 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `pt_correo-glow` | austral/ushuaia.json | 24 | ushuaia |
 | `pt_crucero` | austral/ushuaia.json | 378 / 263 | ushuaia |
 | `pt_crucero-glow` | austral/ushuaia.json | 3024 | ushuaia |
-| `pt_estacion` | austral/ushuaia.json | 344 / 260 | ushuaia |
+| `pt_estacion` | austral/ushuaia.json | 696 / 420 | ushuaia |
 | `pt_estacion-glow` | austral/ushuaia.json | 48 | ushuaia |
-| `pt_faro` | austral/ushuaia.json | 2402 / 761 | ushuaia |
+| `pt_faro` | austral/ushuaia.json | 2965 / 659 | ushuaia |
 | `pt_faro-glow` | austral/ushuaia.json | 40 | ushuaia |
 | `pt_farol` | austral/ushuaia.json | 74 / 38 | ushuaia |
 | `pt_farol-glow` | austral/ushuaia.json | 22 | ushuaia |
-| `pt_fin` | austral/ushuaia.json | 110 / 110 | ushuaia |
+| `pt_fin` | austral/ushuaia.json | 462 / 270 | ushuaia |
 | `pt_gaucho` | austral/ushuaia.json | 554 / 434 | ushuaia |
 | `pt_guanacos` | austral/ushuaia.json | 2000 / 1080 | ushuaia |
 | `pt_lenas` | austral/ushuaia.json | 676 / 160 | ushuaia |
-| `pt_lobos` | austral/ushuaia.json | 980 / 355 | ushuaia |
+| `pt_lobos` | austral/ushuaia.json | 1278 / 291 | ushuaia |
 | `pt_mesa` | austral/ushuaia.json | 92 / 92 | ushuaia |
-| `pt_mirador` | austral/ushuaia.json | 488 / 380 | ushuaia |
+| `pt_mirador` | austral/ushuaia.json | 840 / 540 | ushuaia |
 | `pt_muelle` | austral/ushuaia.json | 464 / 104 | ushuaia |
 | `pt_naufragio` | austral/ushuaia.json | 216 / 216 | ushuaia |
 | `pt_ovejas` | austral/ushuaia.json | 444 / 336 | ushuaia |
 | `pt_pasarela` | austral/ushuaia.json | 604 / 244 | ushuaia |
-| `pt_piedras` | austral/ushuaia.json | 675 / 186 | ushuaia |
-| `pt_refugio` | austral/ushuaia.json | 540 / 273 | ushuaia |
+| `pt_piedras` | austral/ushuaia.json | 1023 / 111 | ushuaia |
+| `pt_refugio` | austral/ushuaia.json | 731 / 235 | ushuaia |
 | `pt_refugio-glow` | austral/ushuaia.json | 36 | ushuaia |
 | `pt_tren` | austral/ushuaia.json | 1982 / 914 | ushuaia |
 | `pt_tronco` | austral/ushuaia.json | 252 / 84 | ushuaia |
@@ -1652,15 +1652,15 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `za_hek-glow` | kaap/capepoint.json | 24 | capepoint |
 | `za_kar` | kaap/capepoint.json | 354 / 258 / 210 | capepoint |
 | `za_karb` | kaap/capepoint.json | 354 / 258 / 210 | capepoint |
-| `za_klip` | kaap/capepoint.json | 810 / 418 / 186 | capepoint |
-| `za_kraam` | kaap/capepoint.json | 1068 / 702 / 242 | capepoint |
-| `za_pikkewyn` | kaap/capepoint.json | 2109 / 1580 / 695 | capepoint |
+| `za_klip` | kaap/capepoint.json | 1233 / 202 / 110 | capepoint |
+| `za_kraam` | kaap/capepoint.json | 1368 / 906 / 382 | capepoint |
+| `za_pikkewyn` | kaap/capepoint.json | 2226 / 1501 / 657 | capepoint |
 | `za_reling` | kaap/capepoint.json | 112 / 112 / 64 | capepoint |
 | `za_skuit` | kaap/capepoint.json | 360 / 288 / 216 | capepoint |
 | `za_trembaan` | kaap/capepoint.json | 232 / 232 / 232 | capepoint |
 | `za_vlag` | kaap/capepoint.json | 518 / 512 / 506 | capepoint |
 | `za_volstruis` | kaap/capepoint.json | 444 / 384 / 324 | capepoint |
-| `za_vuurtoring` | kaap/capepoint.json | 1814 / 982 / 563 | capepoint |
+| `za_vuurtoring` | kaap/capepoint.json | 2467 / 668 / 448 | capepoint |
 | `za_vuurtoring-glow` | kaap/capepoint.json | 46 | capepoint |
 | `za_walvis` | kaap/capepoint.json | 342 / 312 / 282 | capepoint |
 | `za_winkel` | kaap/capepoint.json | 962 / 962 / 566 | capepoint |
@@ -1702,7 +1702,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `za_branders` | kaap/chapmans.json | 561 / 432 / 318 | chapmans |
 | `za_kar` | kaap/chapmans.json | 354 / 258 / 210 | chapmans |
 | `za_karb` | kaap/chapmans.json | 354 / 258 / 210 | chapmans |
-| `za_kraam` | kaap/chapmans.json | 1068 / 702 / 242 | chapmans |
+| `za_kraam` | kaap/chapmans.json | 1368 / 906 / 382 | chapmans |
 | `za_net` | kaap/chapmans.json | 110 / 74 / 32 | chapmans |
 | `za_reling` | kaap/chapmans.json | 112 / 112 / 64 | chapmans |
 | `za_rooiwit` | kaap/chapmans.json | 992 / 668 / 446 | chapmans |
@@ -1731,7 +1731,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `za_kelder-glow` | kaap/franschhoek.json | 156 | franschhoek |
 | `za_kerk` | kaap/franschhoek.json | 342 / 342 / 282 | franschhoek |
 | `za_kerk-glow` | kaap/franschhoek.json | 144 | franschhoek |
-| `za_klip` | kaap/franschhoek.json | 810 / 418 / 186 | franschhoek |
+| `za_klip` | kaap/franschhoek.json | 1233 / 202 / 110 | franschhoek |
 | `za_kraam` | kaap/franschhoek.json | 1368 / 906 / 382 | franschhoek |
 | `za_opstal` | kaap/franschhoek.json | 1384 / 1384 / 1324 | franschhoek |
 | `za_opstal-glow` | kaap/franschhoek.json | 72 | franschhoek |
@@ -1751,7 +1751,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `za_bakkie` | kaap/swartberg.json | 418 / 322 / 238 | swartberg |
 | `za_benk` | kaap/swartberg.json | 92 / 92 / 92 | swartberg |
 | `za_bobbejaan` | kaap/swartberg.json | 575 / 530 / 440 | swartberg |
-| `za_donkiekar` | kaap/swartberg.json | 320 / 288 / 240 | swartberg |
+| `za_donkiekar` | kaap/swartberg.json | 770 / 642 / 450 | swartberg |
 | `za_heining` | kaap/swartberg.json | 96 / 96 / 36 | swartberg |
 | `za_kar` | kaap/swartberg.json | 354 / 258 / 210 | swartberg |
 | `za_karb` | kaap/swartberg.json | 354 / 258 / 210 | swartberg |
@@ -1759,14 +1759,14 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `za_karoohuis-glow` | kaap/swartberg.json | 12 | swartberg |
 | `za_kerk` | kaap/swartberg.json | 342 / 342 / 282 | swartberg |
 | `za_kerk-glow` | kaap/swartberg.json | 144 | swartberg |
-| `za_klip` | kaap/swartberg.json | 810 / 418 / 186 | swartberg |
+| `za_klip` | kaap/swartberg.json | 1233 / 202 / 110 | swartberg |
 | `za_klipmuur` | kaap/swartberg.json | 648 / 288 / 84 | swartberg |
 | `za_koedoe` | kaap/swartberg.json | 460 / 442 / 358 | swartberg |
-| `za_kraam` | kaap/swartberg.json | 1068 / 702 / 242 | swartberg |
+| `za_kraam` | kaap/swartberg.json | 1368 / 906 / 382 | swartberg |
 | `za_krans` | kaap/swartberg.json | 226 / 102 / 40 | swartberg |
 | `za_plaashuis` | kaap/swartberg.json | 1044 / 1029 / 1020 | swartberg |
 | `za_plaashuis-glow` | kaap/swartberg.json | 24 | swartberg |
-| `za_ruine` | kaap/swartberg.json | 3468 / 2266 / 465 | swartberg |
+| `za_ruine` | kaap/swartberg.json | 3671 / 2167 / 427 | swartberg |
 | `za_skaap` | kaap/swartberg.json | 540 / 468 / 432 | swartberg |
 | `za_vlag` | kaap/swartberg.json | 518 / 512 / 506 | swartberg |
 | `za_volstruis` | kaap/swartberg.json | 444 / 384 / 324 | swartberg |
@@ -2375,7 +2375,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `mass_face` | rocks/rocks.json | 1500 / 420 / 110 | js/world/toolbox/landscape/crags.js, js/world/toolbox/materials/rock.js |
 | `mass_slab` | rocks/rocks.json | 1500 / 420 / 110 | js/world/toolbox/landscape/crags.js, js/world/toolbox/materials/rock.js |
 | `au_arch` | southern/apostles.json | 1232 / 612 / 260 | apostles |
-| `au_boardwalk` | southern/apostles.json | 512 / 512 / 212 | apostles |
+| `au_boardwalk` | southern/apostles.json | 684 / 684 / 384 | apostles |
 | `au_cockatoo` | southern/apostles.json | 855 / 584 / 310 | apostles |
 | `au_flag` | southern/apostles.json | 790 / 784 / 778 | apostles |
 | `au_hay` | southern/apostles.json | 208 / 128 / 80 | apostles |
@@ -2421,7 +2421,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `au_pub-glow` | southern/silverton.json | 96 | silverton |
 | `au_roadtrain` | southern/silverton.json | 2090 / 1754 / 594 | silverton |
 | `au_roo` | southern/silverton.json | 816 / 712 / 608 | silverton |
-| `au_ruin` | southern/silverton.json | 3468 / 2266 / 465 | silverton |
+| `au_ruin` | southern/silverton.json | 3671 / 2167 / 427 | silverton |
 | `au_spoil` | southern/silverton.json | 252 / 154 / 84 | silverton |
 | `au_turbine` | southern/silverton.json | 174 / 134 / 104 | silverton |
 | `au_ute` | southern/silverton.json | 418 / 322 / 238 | silverton |
@@ -2593,29 +2593,29 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `au_bench` | southern/apostles.json | 92 / 92 / 92 | apostles |
 | `au_fence` | southern/apostles.json | 96 / 96 / 36 | apostles |
 | `au_lamp` | southern/apostles.json | 44 / 32 / 20 | apostles |
-| `au_lamp-glow` | southern/apostles.json | 52 | apostles |
+| `au_lamp-glow` | southern/apostles.json | 31 | apostles |
 | `au_sign` | southern/apostles.json | 52 / 52 / 52 | apostles |
-| `au_stall` | southern/apostles.json | 327 / 327 / 263 | apostles |
+| `au_stall` | southern/apostles.json | 563 / 499 / 371 | apostles |
 | `au_bench` | southern/falls.json | 92 / 92 / 92 | falls |
 | `au_cabin` | southern/falls.json | 406 / 406 / 178 | falls |
 | `au_cabin-glow` | southern/falls.json | 12 | falls |
 | `au_fence` | southern/falls.json | 96 / 96 / 36 | falls |
 | `au_lamp` | southern/falls.json | 44 / 32 / 20 | falls |
-| `au_lamp-glow` | southern/falls.json | 52 | falls |
+| `au_lamp-glow` | southern/falls.json | 31 | falls |
 | `au_sign` | southern/falls.json | 52 / 52 / 52 | falls |
-| `au_stall` | southern/falls.json | 327 / 327 / 263 | falls |
+| `au_stall` | southern/falls.json | 563 / 499 / 371 | falls |
 | `au_bench` | southern/silverton.json | 92 / 92 / 92 | silverton |
 | `au_fence` | southern/silverton.json | 96 / 96 / 36 | silverton |
 | `au_lamp` | southern/silverton.json | 44 / 32 / 20 | silverton |
-| `au_lamp-glow` | southern/silverton.json | 52 | silverton |
+| `au_lamp-glow` | southern/silverton.json | 31 | silverton |
 | `au_sign` | southern/silverton.json | 52 / 52 / 52 | silverton |
-| `au_stall` | southern/silverton.json | 327 / 327 / 263 | silverton |
+| `au_stall` | southern/silverton.json | 563 / 499 / 371 | silverton |
 | `au_bench` | southern/sydney.json | 92 | sydney |
 | `au_brfence` | southern/sydney.json | 120 / 36 | sydney |
 | `au_lamp` | southern/sydney.json | 44 / 20 | sydney |
 | `au_lamp-glow` | southern/sydney.json | 31 | sydney |
 | `au_rail` | southern/sydney.json | 93 / 54 | sydney |
-| `au_stall` | southern/sydney.json | 327 / 263 | sydney |
+| `au_stall` | southern/sydney.json | 563 / 371 | sydney |
 
 ### rock (65)
 
@@ -2681,9 +2681,9 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `outcrop1` | scenery/coastal.json | 99 | alpedhuez, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, jaizkibel, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
 | `rock0` | scenery/coastal.json | 20 | alpedhuez, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, jaizkibel, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
 | `rock1` | scenery/coastal.json | 20 | alpedhuez, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, jaizkibel, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
-| `au_rocks` | southern/apostles.json | 720 / 380 / 186 | apostles |
-| `au_rocks` | southern/falls.json | 720 / 380 / 186 | falls |
-| `au_rocks` | southern/silverton.json | 720 / 380 / 186 | silverton |
+| `au_rocks` | southern/apostles.json | 1105 / 181 / 108 | apostles |
+| `au_rocks` | southern/falls.json | 1105 / 181 / 108 | falls |
+| `au_rocks` | southern/silverton.json | 1105 / 181 / 108 | silverton |
 | `au_bridge` | southern/sydney.json | 27978 | sydney |
 | `au_bridge-glow` | southern/sydney.json | 2256 | sydney |
 
@@ -3273,12 +3273,12 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `lakeIslands` | name, lat, lon, lengthM, widthM, heightM, angle, trees | islands in real lakes | 1 |
 | `sites` | name, lat, lon, widthM, lengthM, angle, atRoad, levelM | flat built pads (lodges, car parks, visitor centres): cleared of trees | 7 |
 | `sights` | name, lat, lon, topM, footM, heightM, wideM, minDeg, share, asset | [region toolbox] the place's great sights, named before anything is built: { name, lat, lon, topM (its height above the sea) or heightM, wideM; or asset: a placed model, whose own top counts }. Nothing is drawn from it; ride_check.mjs measures how large, clea… | 6 |
-| `grade` | dof, dofStart, dofFull, bloom, grain, vignette, contact, temperature, highlights, shadows, contrast, saturation | [route polish] overrides of the post chain's own grade (post.js GRADES): dof 0 — no softening of the distance (it starts at 150 m, full at 1.2 km), for a route whose sight is a mountain range | 32 |
+| `grade` | dof, dofStart, dofFull, bloom, grain, vignette, contact, temperature, highlights, shadows, contrast, saturation | [route polish] overrides of the post chain's own grade (post.js GRADES): dof 0 — no softening of the distance (it starts at 150 m, full at 1.2 km), for a route whose sight is a mountain range | 36 |
 | `effects` | water, shoreline, village, frontYards, sky, atmosphere, canopyShade, canopyLight, roadLook, grade, parkFence, leafLitter, parkCurb, parkDecals, parkStone, parkProps, saltFlat | [blocks] the shared graphics effects, as the free-ride maps use them: a key present turns one on, its object holds options; effects the route world can't host (needs) are skipped | 67 |
 | `palette` | alpineScree, desert, turfNeutral, grass, meadow, rock, cliff, water, shallowWater, sand, forest, forestFloor, canopy, snow, ice, scree, cutRock, burn, fireweed, shrub, bluff, argillite, farTint, farTintAmount, hay, farmland, village, villageAmount | 6–10 muted colours (hay, farmland, village: mapped land cover) | 78 |
-| `sky` | shafts, flare, airDensity, airFalloff, airBaseM, airFarM, air | [finish pilot] the post pass's sun: shafts (0.75), flare (1) | 30 |
-| `scrub` | kinds, perHa, size, reachM, stones, stoneColor, tufts, tuftTint, tuftMaxM, maxM, high, edge | [scenery] what grows on open ground past the verge: kinds { gorse, heather, garrigue, lavender, thorn, tussock, bracken, karoo, fynbos, juniper, alpenrose, sage: weight }, perHa, stones 0–1.5, tufts (grass near the rider) 0–1.5, high { fromM, kinds }, maxM (n… | 17 |
-| `relief` | amount, drama, sharpen, gullyM, depth, clearM | [scenery] how the mountains are cut, baked into the height grid by tools/relief.py: gullies (amount, gullyM, depth), drama (how much taller what stands over the road is), sharpen (the real ridges and valleys), clearM [none, all] from the road | 16 |
+| `sky` | shafts, flare, airDensity, airFalloff, airBaseM, airFarM, air | [finish pilot] the post pass's sun: shafts (0.75), flare (1) | 34 |
+| `scrub` | kinds, perHa, size, reachM, stones, stoneColor, tufts, tuftTint, tuftMaxM, maxM, high, edge | [scenery] what grows on open ground past the verge: kinds { gorse, heather, garrigue, lavender, thorn, tussock, bracken, karoo, fynbos, juniper, alpenrose, sage: weight }, perHa, stones 0–1.5, tufts (grass near the rider) 0–1.5, high { fromM, kinds }, maxM (n… | 21 |
+| `relief` | amount, drama, sharpen, gullyM, depth, clearM | [scenery] how the mountains are cut, baked into the height grid by tools/relief.py: gullies (amount, gullyM, depth), drama (how much taller what stands over the road is), sharpen (the real ridges and valleys), clearM [none, all] from the road | 20 |
 | `rocks` | kind, amount, sizeM, veg, color, crags | [shared rocks] what steep ground is made of: kind (karst, bedded, granite, gneiss, schist, volcanic), amount, sizeM, veg (grass on its ledges), crags (the stones standing out of it, toolbox/landscape/crags.js; 0: none) | 53 |
 | `oldTown` | kit, stretches, seed, walls, busy, trims, under, wear, open, strings, things, sky, bounce | [finish pilot] an old street closed on both sides: stretches: [{ fromM, toM, sides?, houses?, roadM (half the road), walkM, gaps: [[fromM, toM, side]], slabs: false keeps the asphalt }] — houses side by side at the back of the pavement (tools/blender/town/tow… | 24 |
 | `look` |  | cartoon look: "gentle" (the standard) \| "bold" | 6 |
@@ -3424,7 +3424,7 @@ Functions another kit can import instead of drawing the thing again (`tools/blen
 | nippon/tokyo_rooms.py | `lin(h)` `mat(col, rough=.7, metal=0, emit=0, noise=0)` `light(x, y, z, w, d, e, col='#ffffff')` `shell(b, wall, floor, ceil, back=None, skirt='#2a2624')` `tiles(b, R, a, c, n=.6)` `downs(b, nx, ny, e=26, col=WARM, r=.09)` `panels(b, nx, ny, e=36, col=COOL, w=1.2, d=.3)` `shelf(b, R, x0, x1, y0, y1, z0, z1, rows, pal, frame='#8a6a4a', f…)` `person(b, R, x, y, sit=0, face=None, cloth=None)` `mannequin(b, x, y, z, col, skirt=None)` `rack(b, R, x0, x1, y, pal)` `stool(b, x, y, col='#8a5a34', h=.72)` `table(b, x, y, w=.7, d=.7, h=.72, top='#9a6b42', leg='#2b2b2b')` `chair(b, x, y, s=1, col='#3a3f46')` `pendant(b, x, y, z, r=.16, col=WARM, e=24, shade='#2a2c2e', ball=Fa…)` `plant(b, R, x, y, h=1.5, pot='#d8d2c6')` `lantern(b, x, y, z, col='#c0281e')` `desk(b, R, x, y, s=1, w=1.4, person_=True)` `curtain(b, x0, x1, y, col, z0=.02, z1=None)` `art(b, R, x, z, w, h, y=None)` `boutique(b, R)` `jeweller(b, R)` `konbini(b, R)` `izakaya(b, R)` `books(b, R)` `cafe(b, R)` `cosmetics(b, R)` `wagashi(b, R)` `shoes(b, R)` `pharmacy(b, R)` `lobby(b, R, v=0)` `flowers(b, R)` `lobby2(b, R)` `office(v)` `meeting(b, R)` `dining(v)` `flat(v)` `sheers(b, R)` `hotel(v)` `salon(b, R)` `gallery(b, R)` `school(b, R)` `stock(b, R)` `gym(b, R)` `fill(e, i)` `render(i)` `sheet()` |
 | nippon/tokyo_sakura.py | `unit(a)` `grow(seed, reach, low, lean)` `tube(out, pts, rad, seg, col)` `card(out, R, p, size, centre, rr)` `lods(seed, reach, low, lean)` `pack(m)` `trees()` `sheet()` |
 | nippon/tokyo_street.py | `wheel(m, x, y, r, w=.2, rim='#b4b9bc', spokes=5)` `car(m, L, W, prof, belt, zs, wheels, r, paint=1, col='#ffffff',…)` `lights(m, L, W, zf, zr, ip, wide=.34, h=.12, red='#c01414', hf=.13)` `sedan(m)` `hatch(m)` `suv(m)` `taxi(m)` `kei(m)` `truck(m)` `bus(m)` `scooter(m)` `bicycle(m, col='#3a6f8f', lean=0, basket=True)` `jihan(m, k=0)` `jihans(m)` `M(f)` `bikes(m)` `leaves(m, x0, x1, y0, y1, z0, z1, n, cols, seed=1, s=.16, flower=N…)` `planter(m)` `ikegaki(m)` `satsuki(m)` `ueki(m)` `bench(m)` `gardpipe(m)` `bollard(m)` `post(m)` `board(m)` `annai(m)` `busstop(m)` `chika(m)` `lamp(m)` `gaslamp(m)` `signal(m)` `shokasen(m)` `hako(m)` `koban(m)` `cones(m)` `cafe(m)` `izaka(m)` `chochins(m)` `saku(m)` `mon(m)` `toro(m)` `iwa(m)` `funsui(m)` `shitsugaiki(m)` `suiso(m)` `antena(m)` `kanbanhane(m)` `motobike(m)` `teamcar(m)` `bonbori(m)` `chochinretsu(m)` `hanami(m)` `demise(m)` `boathouse(m)` `rowboat(m, c='#f2f0e8', oars=False)` `kobune(m)` `kobune2(m)` `uplight(m)` `meihi(m)` `takegaki(m)` `bake(p, ratio=1.0, shade=None)` `pack(V, T)` `models()` `sheet()` |
-| norge/norge.py | `glow(*a, **k)` `win(M, x, Y, z, w, h, lit=True, s=1, frame=HVT, d=.06)` `door(M, x, Y, w=1, h=2.1, col=ROD_D, s=1)` `name(M, lod)` `boards(M, x0, x1, Y, z0, z1, col, n, s=1)` `bil(lod)` `bilb(lod)` `bobil(lod)` `sau(lod)` `benk(lod)` `flagg(lod)` `postkasse(lod)` `vaffel(lod)` `hus(lod, wall=HVT, roof=SKI, dr=ROD_D, trim=HVT)` `husb(lod)` `husc(lod)` `stabbur(lod)` `naust(lod)` `skigard(lod)` `kyrkje(lod)` `fyr(lod)` `surf(M, R0, R1, n, sd, z=.15)` `holme(lod, r=16, h=4.5, sd=3)` `holmeb(lod)` `brenning(lod)` `skoyte(lod, hullc='#2f5f7a')` `skoyteb(lod)` `gangbru(lod)` `shade(c, k)` `clad(M, x0, x1, y0, y1, z0, z1, col, lod, step=.42)` `rute(M, x, Y, z, w, h, lod, s=1, axis='x', frame=HVT, lit=False,…)` `pipe(M, x, y, z0, z1, w=.75, col='#9a5a48')` `laan(lod, wall=HVT, roof='#4c5254', trim=HVT, dr='#3f5f52', L=16…)` `laanb(lod)` `fjos(lod)` `hustadkyrkje(lod)` `gravlund(lod)` `steingard(lod, n=6.4)` `baller(lod)` `traktor(lod)` `cyl_x(M, x, y, z, r, w, c, n)` `hump(M, cx, cy, rx, ry, h, n, rings, sd, yaw=0, base=-1.2, turf=…)` `murlinje(lod)` `noise(sd)` `svarock(lod)` `skjerrock(lod)` `skjerrockb(lod)` `skum(M, E, n, sd)` `sjohus(lod, wall=ROD)` `naustrad(lod)` `robat(lod)` `kolonne(lod)` `trommel(M, x, L, r, lod, sd, z=None)` `kapitel(lod)` `eldhus(lod)` `svevesti(lod, L=8.0)` `fiskebru(lod, folk=False)` `fiskebrub(lod)` `haholmen(lod)` `stones(M, n, R0, smin, smax, cols, sd, lod)` `varde(lod)` `tog(lod)` `tind(lod)` `tuft(M, x, y, z, s, sd, n=4)` `murhelt(M, H, lod, sd, L=8.2, back=6.5, rise=1.1, lean=.16)` `mur(lod)` `murb(lod)` `murc(lod)` `svaberg(M, L, H, D, lod, sd, turf=.5)` `bergvegg(lod)` `bergveggb(lod)` `blokk(M, x, y, r, sd, lod, moss=.3)` `ur(lod, sd=31, moss=.15, n=26, big=1.5)` `urb(lod)` `tindtopp(M, rings, sd, lod, snow=.3)` `bispen(lod)` `kongen(lod)` `trolltind(lod)` `stigbru(lod)` `skrin(M, pts, z0, z1, n, lod, cols, o=.03)` `senter(lod)` `plattform(lod)` `skilt(lod)` `troll(lod)` `tre(M, x, y, z0, z1, w, col)` `tunet(lod)` `hytterad(lod)` `telt(lod)` `tindesenter(lod)` `stasjon(lod)` `cruise(lod)` `ferje(lod)` `hotell(lod)` `atte(lod)` `bom(lod)` `skywalk(lod)` `hytte(lod)` `snokant(lod)` `rorbu(lod, wall='#b03a2c', sd=2)` `rorbub(lod)` `hjell(lod)` `sjark(lod, c='#2f6f86', sd=2)` `sjarkb(lod)` `brygge(lod)` `snomann(lod)` `spark(lod)` `lykt(lod)` `baal(lod)` `turn(M, S, x, y, yaw=0, z=0, g=None)` `part(fn, *a, **k)` `speil(x, y, w, L, z, sd, c=LYS, k=.5)` `vindu(M, x, Y, z, w, h, lod, s=1, axis='x', lit=True, frame=HVT)` `snotak(M, x0, x1, y0, y1, z, rise, wall, over=.4, along='y')` `hytta(M, W, L, H, wall, lod, rise=2.1, n=2, pier=True, porch=1.6,…)` `dekk(M, x0, x1, y0, y1, z, lod, sd=1, snow=.5)` `lampe(M, x, y, z, lod, h=4.2, arm=.9, sd=1, sea=None, L=13)` `kasser(M, x, y, z, sd, n=6)` `baat(M, x, y, yaw, z, lod, c='#2f6f86', sd=1, L=9.5)` `vik(lod, name_, walls, sd, big)` `rorbuvik(lod)` `gulvik(lod)` `snowhjell(lod)` `snowberg(lod, sd=5, e=((0, 0, 6.5, 3.4, 2.5)` `snowbergb(lod)` `holmsno(lod)` `broyte(lod, sd=4, L=12.0, ende=False)` `broyteb(lod)` `snowgard(lod)` `snowis(lod)` `snowbjork(lod)` `snowplog(lod)` `snownaust(lod)` `stikk(lod)` `snowport(lod)` `surfaces(path)` |
+| norge/norge.py | `glow(*a, **k)` `win(M, x, Y, z, w, h, lit=True, s=1, frame=HVT, d=.06)` `door(M, x, Y, w=1, h=2.1, col=ROD_D, s=1)` `name(M, lod)` `boards(M, x0, x1, Y, z0, z1, col, n, s=1)` `bil(lod)` `bilb(lod)` `bobil(lod)` `sau(lod)` `benk(lod)` `flagg(lod)` `postkasse(lod)` `vaffel(lod)` `hus(lod, wall=HVT, roof=SKI, dr=ROD_D, trim=HVT)` `husb(lod)` `husc(lod)` `stabbur(lod)` `naust(lod)` `skigard(lod)` `kyrkje(lod)` `fyr(lod)` `surf(M, R0, R1, n, sd, z=.15)` `holme(lod, r=16, h=4.5, sd=3)` `holmeb(lod)` `brenning(lod)` `skoyte(lod, hullc='#2f5f7a')` `skoyteb(lod)` `gangbru(lod)` `shade(c, k)` `clad(M, x0, x1, y0, y1, z0, z1, col, lod, step=.42)` `rute(M, x, Y, z, w, h, lod, s=1, axis='x', frame=HVT, lit=False,…)` `pipe(M, x, y, z0, z1, w=.75, col='#9a5a48')` `laan(lod, wall=HVT, roof='#4c5254', trim=HVT, dr='#3f5f52', L=16…)` `laanb(lod)` `fjos(lod)` `hustadkyrkje(lod)` `gravlund(lod)` `steingard(lod, n=6.4)` `baller(lod)` `traktor(lod)` `cyl_x(M, x, y, z, r, w, c, n)` `hump(M, cx, cy, rx, ry, h, n, rings, sd, yaw=0, base=-1.2, turf=…)` `murlinje(lod)` `noise(sd)` `svarock(lod)` `skjerrock(lod)` `skjerrockb(lod)` `skum(M, E, n, sd)` `sjohus(lod, wall=ROD)` `naustrad(lod)` `robat(lod)` `kolonne(lod)` `trommel(M, x, L, r, lod, sd, z=None)` `kapitel(lod)` `eldhus(lod)` `svevesti(lod, L=8.0)` `fiskebru(lod, folk=False)` `fiskebrub(lod)` `haholmen(lod)` `_ball(sub)` `stones(M, n, R0, smin, smax, cols, sd, lod)` `varde(lod)` `tog(lod)` `tind(lod)` `tuft(M, x, y, z, s, sd, n=4)` `murhelt(M, H, lod, sd, L=8.2, back=6.5, rise=1.1, lean=.16)` `mur(lod)` `murb(lod)` `murc(lod)` `svaberg(M, L, H, D, lod, sd, turf=.5)` `bergvegg(lod)` `bergveggb(lod)` `blokk(M, x, y, r, sd, lod, moss=.3)` `ur(lod, sd=31, moss=.15, n=26, big=1.5)` `urb(lod)` `tindtopp(M, rings, sd, lod, snow=.3)` `bispen(lod)` `kongen(lod)` `trolltind(lod)` `stigbru(lod)` `skrin(M, pts, z0, z1, n, lod, cols, o=.03)` `senter(lod)` `plattform(lod)` `skilt(lod)` `troll(lod)` `tre(M, x, y, z0, z1, w, col)` `tunet(lod)` `hytterad(lod)` `telt(lod)` `tindesenter(lod)` `stasjon(lod)` `cruise(lod)` `ferje(lod)` `hotell(lod)` `atte(lod)` `bom(lod)` `skywalk(lod)` `hytte(lod)` `snokant(lod)` `rorbu(lod, wall='#b03a2c', sd=2)` `rorbub(lod)` `hjell(lod)` `sjark(lod, c='#2f6f86', sd=2)` `sjarkb(lod)` `brygge(lod)` `snomann(lod)` `spark(lod)` `lykt(lod)` `baal(lod)` `turn(M, S, x, y, yaw=0, z=0, g=None)` `part(fn, *a, **k)` `speil(x, y, w, L, z, sd, c=LYS, k=.5)` `vindu(M, x, Y, z, w, h, lod, s=1, axis='x', lit=True, frame=HVT)` `snotak(M, x0, x1, y0, y1, z, rise, wall, over=.4, along='y')` `hytta(M, W, L, H, wall, lod, rise=2.1, n=2, pier=True, porch=1.6,…)` `dekk(M, x0, x1, y0, y1, z, lod, sd=1, snow=.5)` `lampe(M, x, y, z, lod, h=4.2, arm=.9, sd=1, sea=None, L=13)` `kasser(M, x, y, z, sd, n=6)` `baat(M, x, y, yaw, z, lod, c='#2f6f86', sd=1, L=9.5)` `vik(lod, name_, walls, sd, big)` `rorbuvik(lod)` `gulvik(lod)` `snowhjell(lod)` `snowberg(lod, sd=5, e=((0, 0, 6.5, 3.4, 2.5)` `snowbergb(lod)` `holmsno(lod)` `broyte(lod, sd=4, L=12.0, ende=False)` `broyteb(lod)` `snowgard(lod)` `snowis(lod)` `snowbjork(lod)` `snowplog(lod)` `snownaust(lod)` `stikk(lod)` `snowport(lod)` `surfaces(path)` |
 | nyc/alive.py | `bench()` `litter(col, lid=None)` `sign()` `citibike(x, y=0, rot=0)` `dock()` `cart(umb, umb2, body='#c9ccce', trim='#2a4f8a')` `wheel(c, r, w, col, spokes=10, hub='#2a2a2a', axis='x')` `carriage()` `horse(coat, mane, legs=False)` `leg(coat, at=(0, 0, 0)` `pedicab()` `parkscart()` `scooter()` `erratic(seed, s, tone)` `leafpile()` `blower()` `hawk()` `pigeon()` `tavern()` `sherman()` `engineers()` `lebow()` `maine()` |
 | nyc/centralpark.py | `carousel()` `tent()` `flags()` `stand()` `house(o, cx, cy, L, W, H, rise, wall, trim, roof, along='x', eave…)` `window(o, R, x, y, z, w, h, face, frame='#efe6d0', glass='#33424a'…)` `cottage()` `boathouse()` |
 | nyc/edges.py | `fluted(base, prof, n, depth, tint, name='fluted')` `lamp()` `rail_run(L=2.4, h=.92)` `hoop_run(L=2.4, h=.55)` |
