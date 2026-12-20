@@ -86,4 +86,4 @@ if __name__ == '__main__':
     out = np.zeros((N * 8, N * 2, 3), np.uint8)
     for i, f in enumerate((plaster, brick, blocks, grain, boards, pantiles, slabs, plain)):
         c, h = f(); out[i * N:(i + 1) * N, :N] = np.clip(c, 0, 1) * 255; out[i * N:(i + 1) * N, N:] = (np.clip(h, 0, 1) * 255)[..., None]
-    p = os.path.join(ROOT, 'models/town/town-surfaces.webp'); Image.fromarray(out).save(p, quality=86, method=6); print(os.path.getsize(p) // 1024, 'KB'); Image.fromarray(out).save('/tmp/surf.png')
+    p = os.path.join(ROOT, 'models/town/town-surfaces.webp'); Image.fromarray(out).save(p, quality=86, method=6); print(os.path.getsize(p) // 1024, 'KB')
