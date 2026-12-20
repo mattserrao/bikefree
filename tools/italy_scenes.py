@@ -21,7 +21,7 @@ import copy, json, math, os, random, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SC = os.path.join(ROOT, 'routes', 'scenes')
-BASE = json.load(open(os.path.join(SC, 'alpedhuez.json')))
+BASE = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sources', 'alpedhuez-base.json')))      # (the template: kept apart from the route itself, which goes its own way)
 KM18 = json.load(open(os.path.join(SC, 'km18.json')))
 
 FLAGS = [['v', '#008c45', '#f4f5f0', '#cd212a']] * 5 + [['h', '#f7d417']]   # the tricolore, a few plain yellow fan flags
