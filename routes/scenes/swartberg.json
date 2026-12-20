@@ -64,7 +64,5 @@
   "sky": {"shafts": 1, "flare": 2},
   "oldTown": {"kit": ["models/town/town-za.json", "models/town/town-things.json"], "trims": [["#24503c", "#7a3a2e"], ["#3a5a7a", "#e0dccf"], ["#5a3a26", "#8a8f90"], ["#6b2f26", "#24503c"]], "wear": 0.3, "seed": 133, "stretches": [{"fromM": 8, "toM": 795, "roadM": 3.5, "walkM": 5, "slabs": false, "houses": ["karoo_", "broekie", "gewel", "karoo_", "winkel", "tuinmuur", "opstal"]}], "busy": [[8, 165]], "bounce": {"color": "#d0ab86", "k": 0.28}, "walls": ["#ece4d2", "#e0cfae", "#f0eadc", "#d9bf9a", "#e6d8c0"]},
   "finishView": {"coastM": 26, "brakeMps2": 2.6, "lane": -0.28, "turnDeg": 70, "side": "right", "swingS": 6, "holdS": 4, "arcM": 8, "arcUpM": 5, "liftM": 14, "summaryDelayS": 30, "pushM": 8, "pitchDeg": -6, "viewDeg": 112, "bearingDeg": 20},
-  "rocks": {"kind": "bedded", "amount": 1.1, "sizeM": 10, "veg": 0.3, "crags": 1},
-  "scrub": {"kinds": {"karoo": 4, "sage": 3, "thorn": 1}, "perHa": 150, "stones": 0.9, "tufts": 0.4, "tuftTint": [0.9, 0.74, 0.42], "high": {"fromM": 1200, "kinds": {"fynbos": 4, "tussock": 2, "sage": 1}}},
-  "relief": {"amount": 1.1, "drama": 0.3, "sharpen": 1, "gullyM": 420, "depth": 0.24}
+  "rocks": {"kind": "bedded", "amount": 1.1, "sizeM": 10, "veg": 0.3, "crags": 1}
 }

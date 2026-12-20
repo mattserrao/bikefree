@@ -66,7 +66,5 @@
   "sky": {"shafts": 1, "flare": 2},
   "oldTown": {"kit": ["models/town/town-za.json", "models/town/town-things.json"], "trims": [["#24503c", "#f0ece0"], ["#26466a", "#f0ece0"], ["#6b2a26", "#e0dccf"], ["#2f3f46", "#7a9aa0"], ["#5a3a26", "#24503c"]], "wear": 0.2, "seed": 131, "stretches": [{"fromM": 8, "toM": 905, "roadM": 3.5, "walkM": 3.4, "slabs": false, "houses": ["admiral", "winkel", "admiral", "broekie", "gewel", "winkel"]}, {"fromM": 3165, "toM": 3400, "roadM": 3.5, "walkM": 3.4, "slabs": false, "houses": ["admiral", "winkel", "admiral", "broekie", "gewel", "winkel"]}, {"fromM": 3775, "toM": 3905, "roadM": 3.5, "walkM": 3.4, "slabs": false, "houses": ["admiral", "winkel", "admiral", "broekie", "gewel", "winkel"]}], "busy": [[8, 160]], "bounce": {"color": "#d0ab86", "k": 0.22}, "walls": ["#ece6d8", "#d9c49a", "#c9d2cc", "#e6cfae", "#dcd8cc", "#cfa98a", "#b9c8cc"]},
   "finishView": {"coastM": 26, "brakeMps2": 2.6, "lane": -0.28, "turnDeg": 70, "side": "right", "swingS": 6, "holdS": 4, "arcM": 8, "arcUpM": 5, "liftM": 12, "summaryDelayS": 30, "pushM": 8, "pitchDeg": 3, "viewDeg": 112, "bearingDeg": 118},
-  "rocks": {"kind": "bedded", "amount": 0.9, "sizeM": 9, "veg": 0.5, "crags": 0.7},
-  "scrub": {"kinds": {"fynbos": 4, "sage": 2, "tussock": 2}, "perHa": 200, "stones": 0.6, "tufts": 0.6, "tuftTint": [0.68, 0.74, 0.42]},
-  "relief": {"amount": 0.9, "drama": 0.25, "sharpen": 0.9, "gullyM": 340, "depth": 0.2}
+  "rocks": {"kind": "bedded", "amount": 0.9, "sizeM": 9, "veg": 0.5, "crags": 0.7}
 }
