@@ -194,7 +194,8 @@ export class OldTown {
       let v = 0, i = 0; const used = [...new Set(list.map((q) => q.asset))]; for (const n of used) for (const g of K.get(n).geos) { v += g.attributes.position.count; i += g.index.count; } if (!list.length) return null;
       const B = new THREE.BatchedMesh(list.length, v, i, M); B.name = name; B.castShadow = cast; B.receiveShadow = true; B.sortObjects = false; B.frustumCulled = false; B.perObjectFrustumCulled = true; B.userData.bake = cast; this.group.add(B);
       const id = new Map(); for (const n of used) id.set(n, K.get(n).geos.map((g) => B.addGeometry(g)));
-      for (const q of list) { q.ids = id.get(q.asset); q.lod = 2; q.mesh = B; q.reach = REACH[q.asset] ? REACH[q.asset] * (low ? .5 : 1) : Infinity; q.i = B.addInstance(q.ids[2]); B.setMatrixAt(q.i, m4.compose(P.set(q.x, q.y, q.z), Q.setFromEuler(E.set(0, q.rot, 0)), S.set(q.sx || q.scale || 1, q.sy || q.scale || 1, q.sz || q.scale || 1))); B.setColorAt(q.i, c.set(q.paint || '#ffffff')); q.on = true; }
+      // ([run 2] cfg.reachM: a long avenue's houses past it are not drawn — Athens's 12 km both sides)
+      for (const q of list) { q.ids = id.get(q.asset); q.lod = 2; q.mesh = B; q.reach = REACH[q.asset] ? REACH[q.asset] * (low ? .5 : 1) : q.paint && cfg.reachM ? cfg.reachM * (low ? .6 : 1) : Infinity; q.i = B.addInstance(q.ids[2]); B.setMatrixAt(q.i, m4.compose(P.set(q.x, q.y, q.z), Q.setFromEuler(E.set(0, q.rot, 0)), S.set(q.sx || q.scale || 1, q.sy || q.scale || 1, q.sz || q.scale || 1))); B.setColorAt(q.i, c.set(q.paint || '#ffffff')); q.on = true; }
       return B;
     };
     this.houses = make(items.filter((q) => q.paint), 'Old town houses', true); this.things = make(items.filter((q) => !q.paint), 'Old town things', false);
@@ -239,7 +240,7 @@ export class OldTown {
     this.material.userData.town.uTnWet.value = wet;
     if (!force && this.t++ % 12) return; const c = camera.position || camera, k = this.low ? .45 : 1;
     for (const q of this.items) {
-      const d = Math.hypot(q.x - c.x, q.z - c.z), on = d < q.reach, f = q.reach < Infinity ? .45 : 1, l = d < LOD_M[0] * k * f ? 0 : d < LOD_M[1] * k * f ? 1 : 2;
+      const d = Math.hypot(q.x - c.x, q.z - c.z), on = d < q.reach, f = q.reach < Infinity && !q.paint ? .45 : 1, l = d < LOD_M[0] * k * f ? 0 : d < LOD_M[1] * k * f ? 1 : 2;
       if (on !== q.on) { q.on = on; q.mesh.setVisibleAt(q.i, on); } if (on && l !== q.lod) { q.lod = l; q.mesh.setGeometryIdAt(q.i, q.ids[l]); }
     }
   }
