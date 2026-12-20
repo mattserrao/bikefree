@@ -1,7 +1,7 @@
 {
   "format": "bikefree-scene-1",
   "style": "stylized",
-  "trees": {"nearM": 50, "note": "user, 26 Nov: the Zwift look rolled out (near grown trees, dappled canopy shade, grade)"},
+  "trees": {"look": "fine", "nearM": 50, "note": "user, 26 Nov: the Zwift look rolled out (near grown trees, dappled canopy shade, grade)"},
   "effects": {"canopyShade": {}, "grade": {"saturation": 0.92, "contrast": 0.07, "warm": 0.2, "lift": 0.02, "sun": 1.14, "sky": 0.95}, "sky": {"clouds": 0.22, "glow": 0.42, "burst": 1}},
   "title": "Ghisallo",
   "region": "Lago di Como, Lombardy, Italy",
@@ -45,7 +45,7 @@
   "hairpinWalls": {"minDropM": 1, "parapetM": 0.6, "color": "#a39b8c"},
   "switchbacks": true,
   "reflectorPosts": false,
-  "suite": {"kit": "common", "note": "user, 25 Nov: the common scenery suite; midday for the mountain views", "trees": {"aspruce0": "alpspruce", "aspruce1": "alpspruce", "aspruce2": "alpspruce", "afir0": "fir", "afir1": "fir", "alarch0": "larch", "alarch1": "larch", "scots0": "ponderosa", "scots1": "ponderosa", "blackpine0": "whitepine", "blackpine1": "whitepine", "arolle0": "shorepine", "arolle1": "shorepine", "beech0": "faggioF", "beech1": "castagnoF", "ash0": "frassinoF", "ash1": "castagno", "walnut0": "redoak", "fieldmaple0": "aceroF", "oak0": "gambel", "hazel": "hazel", "greenalder0": "buckthorn", "greenalder1": "buckthorn", "awillow": "dogwood", "ajuniper": "juniper", "pinmugo0": "krummholz", "pinmugo1": "krummholz", "olivo0": "olivo", "olivo1": "olivo", "leccio0": "leccio", "leccio1": "leccio", "roverella0": "roverella", "roverella1": "roverella", "castagno0": "castagnoF", "castagno1": "castagnoF", "mimosa0": "mimosa", "cipresso0": "cipresso", "cipresso1": "cipresso", "cipresso2": "cipresso", "pinodom0": "pinodom", "pinodom1": "pinodom", "palmizio0": "palm"}, "treesNote": "October: chestnuts half turned, beech and maple in colour; the lake shore’s evergreens", "clouds": 0.35, "vergeCards": {"density": 0.16, "outM": 14, "tint": ["#8d9850", "#a09a56", "#7c8a48", "#b09a5a"], "flowers": 0.02}},
+  "suite": {"kit": "common", "note": "user, 25 Nov: the common scenery suite; midday for the mountain views", "trees": {"aspruce0": "alpspruce", "aspruce1": "alpspruce", "aspruce2": "alpspruce", "afir0": "fir", "afir1": "fir", "alarch0": "larch", "alarch1": "larch", "scots0": "ponderosa", "scots1": "ponderosa", "blackpine0": "pino", "blackpine1": "pino", "arolle0": "shorepine", "arolle1": "shorepine", "beech0": "faggioF", "beech1": "castagnoF", "ash0": "frassinoF", "ash1": "castagno", "walnut0": "redoak", "fieldmaple0": "aceroF", "oak0": "gambel", "hazel": "hazel", "greenalder0": "buckthorn", "greenalder1": "buckthorn", "awillow": "dogwood", "ajuniper": "juniper", "pinmugo0": "krummholz", "pinmugo1": "krummholz", "olivo0": "olivo", "olivo1": "olivo", "leccio0": "leccio", "leccio1": "leccio", "roverella0": "roverella", "roverella1": "roverella", "castagno0": "castagnoF", "castagno1": "castagnoF", "mimosa0": "mimosa", "cipresso0": "cipresso", "cipresso1": "cipresso", "cipresso2": "cipresso", "pinodom0": "pinodom", "pinodom1": "pinodom", "palmizio0": "palm"}, "treesNote": "October: chestnuts half turned, beech and maple in colour; the lake shore’s evergreens", "clouds": 0.35, "vergeCards": {"density": 0.16, "outM": 14, "tint": ["#8d9850", "#a09a56", "#7c8a48", "#b09a5a"], "flowers": 0.02}},
   "description": "The autumn classic’s climb: along the Lario to Bellagio, then up the hairpins through chestnut woods in October colour, over the shelf at Civenna and up the last ramp to the cyclists’ chapel of the Madonna del Ghisallo (754 m).",
   "kits": ["models/italia/kit.json"],
   "placeLodM": [140, 420],
@@ -64,5 +64,7 @@
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 0.92, "highlights": [0.53, 0.51, 0.48]},
   "sky": {"shafts": 1, "flare": 2},
   "oldTown": {"kit": ["models/town/town-it.json", "models/town/town-things.json"], "seed": 11, "stretches": [{"fromM": 3880, "toM": 4420, "roadM": 3.5, "walkM": 2.9, "slabs": false}, {"fromM": 8790, "toM": 9050, "roadM": 3.5, "walkM": 2.9, "slabs": false}, {"fromM": 11290, "toM": 11650, "roadM": 3.5, "walkM": 2.9, "slabs": false}], "busy": [[4030, 4420]], "bounce": {"color": "#d0ab86", "k": 0.36}, "strings": [[3910, 4400, 28], [8820, 9030, 28], [11320, 11630, 28]]},
-  "rocks": {"kind": "bedded", "amount": 0.8, "sizeM": 9, "veg": 0.7, "crags": 0.6}
+  "rocks": {"kind": "bedded", "amount": 0.8, "sizeM": 9, "veg": 0.7, "crags": 0.6},
+  "scrub": {"kinds": {"bracken": 3, "bush": 2, "tussock": 2}, "perHa": 150, "stones": 0.3, "tufts": 0.9, "tuftTint": [0.56, 0.78, 0.3], "edge": {"bush": 3, "sapling": 2, "bracken": 3}},
+  "relief": {"amount": 0.9, "drama": 0.25, "sharpen": 0.9, "gullyM": 420, "depth": 0.2}
 }

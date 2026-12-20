@@ -64,6 +64,10 @@ FINISH = {
     # the Andes and Colombia (the old streets keep their own light)
     'deathroad': F('cloudforest', 'morning', 60, haze={'strength': .34, 'rangeM': 9000, 'blue': .6}, ground='#8c8a66', sat=.94, weather={'mist': {'fromM': 14500, 'rampM': 11500, 'amount': .5, 'closeM': 110, 'grey': .6}}), 'machupicchu': F('cloudforest', 'morning', 72), 'uyuni': F('lava', 'day', no=('light', 'scrub', 'relief')), 'vallesagrado': F('drycanyon', 'late', no=('light',), snow=.6),
     'chicamocha': F('drycanyon', 'late', no=('light',)), 'cocora': F('cloudforest', 'morning', no=('light',)), 'letras': F('paramo', 'morning', no=('light',), snow=.95), 'km18': F('cloudforest', 'morning', no=('light',)), 'picodeaguila': F('cloudforest', 'morning', no=('light',)),
+    # Italy (the old streets keep their light), Greece, Australia
+    'cipressapoggio': F('maquis', 'late', no=('light',)), 'ghisallo': F('eastwoods', 'late', no=('light',)), 'siena': F('hills', 'morning', no=('light',), scrub={'perHa': 50}),
+    'meteora': F('maquis', 'morning', 128, ground='#9c9474'), 'olympus': F('alp', 'morning', 132, high=1500, snow=.75), 'santorini': F('maquis', 'late', 275, ground='#a8997c', trees={}, scrub={'perHa': 90, 'tufts': .35}),
+    'apostles': F('eucalypt', 'afternoon', 292, ground='#a2946c'), 'falls': F('eucalypt', 'morning', 62), 'silverton': F('outback', 'late', 285, ground='#a07a58', sat=.95),
 }
 
 
