@@ -530,7 +530,7 @@ export class BakedLighting {
     on.x += (sun - on.x) * a; on.y += (ao - on.y) * a;
     if (Math.abs(on.x - sun) < .002) on.x = sun;
     if (Math.abs(on.y - ao) < .002) on.y = ao;
-    if (this.fine) this.fine.tick(this.occluders, this.sunDir, this._sig, this.ready && !this.night && !this.preparing);
+    if (this.fine) this.fine.tick(/* (behind the loading screen too: its first draw makes its maps and its shader, ~50 ms) */ this.occluders, this.sunDir, this._sig, (this.ready || this.preparing) && !this.night);
   }
 
   _startJob(mode, view = null) {
