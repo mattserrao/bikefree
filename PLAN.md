@@ -3576,6 +3576,15 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.37.0 — Scenery: cut mountains, open ground, the fine trees (branches `scenery-shared`, `scenery-spain`, `scenery-france`, `scenery-morocco`, `scenery-southafrica`, `tree-pilot`, 20 Dec)
+
+Owner: "improving landscape, mountains, scenery on these challenging routes"; then "Excellent improvement to trees, approved", "Merge first".
+
+- [x] `tools/relief.py`: real ridges sharper, gullies, land above the road up to a third taller, baked into the height grid (10 routes). `landscape/scrub.js` with `tools/scrub.py`: plants, stones and meadow past the verge (11 routes).
+- [x] Trees, `trees.look: "fine"`: approved by the owner for the other routes; on the Angliru so far. Vines in leaf on Franschhoek.
+- [x] The fine sun map is drawn in nine parts, one a frame (it was one long frame every 34 m).
+- [ ] The fine trees on the other routes; relief and scrub on the other mountain routes; frame rate on the owner's Mac (High) and iPhone; night.
+
 ## v1.36.0 — France, Morocco, Kyoto, South Africa (branches `france-finish`, `morocco-finish`, `kyoto-finish`, `southafrica-finish`, 20 Dec)
 
 Owner: "proceed to France, then Morocco", "add … Kyoto", "South Africa as an action item"; then "Merge to main".
