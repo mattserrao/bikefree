@@ -65,6 +65,7 @@
   "qcAccept": [{"check": "road-buried", "fromM": 16833.3, "toM": 16911.8, "why": "eight centimetres at one point of bend 27, under the drawn road’s own lift (looked at: nothing shows)"}],
   "rocks": {"kind": "gneiss", "amount": 1, "sizeM": 12, "veg": 0.5, "crags": 0.9},
   "homes": {"set": "dolomites", "map": true, "seed": 774},
+  "sights": [{"name": "Ortler", "lat": 46.5086, "lon": 10.5447, "topM": 3905, "wideM": 3000}],
   "scrub": {"kinds": {"bracken": 2, "tussock": 2, "bush": 1}, "perHa": 130, "stones": 0.5, "tufts": 0.9, "tuftTint": [0.56, 0.78, 0.3], "high": {"fromM": 1900, "kinds": {"alpenrose": 4, "juniper": 2, "tussock": 2}}, "edge": {"bush": 3, "sapling": 2, "bracken": 3}, "tuftMaxM": 2450, "maxM": 2600},
   "relief": {"amount": 1, "drama": 0.3, "sharpen": 1, "gullyM": 460, "depth": 0.24},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 1.0, "highlights": [0.53, 0.51, 0.48]},

@@ -65,6 +65,7 @@
   "finishView": {"coastM": 26, "brakeMps2": 2.6, "lane": -0.28, "turnDeg": 70, "side": "left", "swingS": 6, "holdS": 4, "arcM": 8, "arcUpM": 4, "liftM": 12, "summaryDelayS": 30, "pushM": 10, "pitchDeg": -4, "viewDeg": 112, "bearingDeg": 20},
   "rocks": {"kind": "schist", "amount": 0.7, "sizeM": 9, "veg": 0.8, "crags": 0.4},
   "homes": {"set": "manx", "map": true, "seed": 842},
+  "sights": [{"name": "Snaefell", "lat": 54.263, "lon": -4.462, "topM": 621, "wideM": 2500}],
   "scrub": {"kinds": {"gorse": 4, "heather": 4, "bracken": 2}, "perHa": 190, "stones": 0.4, "tufts": 0.9, "tuftTint": [0.56, 0.78, 0.3], "edge": {"bush": 3, "sapling": 2, "bracken": 3}},
   "relief": {"amount": 0.7, "drama": 0.25, "sharpen": 0.8, "gullyM": 420, "depth": 0.16},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 1.0, "highlights": [0.53, 0.51, 0.48]},

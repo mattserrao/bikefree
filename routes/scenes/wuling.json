@@ -63,6 +63,7 @@
   "finishView": {"coastM": 60, "brakeMps2": 4, "lane": -0.28, "turnDeg": 70, "side": "left", "swingS": 6, "holdS": 4, "arcM": 8, "arcUpM": 5, "liftM": 18, "summaryDelayS": 30, "pushM": 10, "pitchDeg": -9, "viewDeg": 112, "bearingDeg": 95},
   "rocks": {"kind": "schist", "amount": 0.9, "sizeM": 10, "veg": 0.7, "crags": 0.7},
   "homes": {"set": "taiwan", "map": true, "seed": 662},
+  "sights": [{"name": "Hehuanshan", "lat": 24.14, "lon": 121.27, "topM": 3422, "wideM": 3000}],
   "scrub": {"kinds": {"bracken": 4, "bush": 4}, "perHa": 190, "stones": 0.3, "tufts": 0.8, "tuftTint": [0.5, 0.72, 0.3], "edge": {"bush": 4, "bracken": 4, "sapling": 1}},
   "relief": {"amount": 1, "drama": 0.25, "sharpen": 0.9, "gullyM": 400, "depth": 0.24},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 1.0, "highlights": [0.53, 0.51, 0.48]},

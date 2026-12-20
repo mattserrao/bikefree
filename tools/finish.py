@@ -56,7 +56,7 @@ FINISH = {
     # Patagonia
     'paine': F('steppe', 'day', snow=.85), 'chalten': F('steppe', 'morning', 60, snow=.85), 'castillo': F('steppe', 'afternoon', 310, snow=.8, high=900), 'ushuaia': F('fjord', 'late', 300, snow=.85),
     # the United States
-    'bigsur': F('pacific', 'afternoon', 235, no=('relief',), ground='#9a9c78', elev=36, sat=.9, palette={'meadow': '#b3aa7c', 'grass': '#74824f'}), 'goingtothesun': F('alp', 'morning', 110, high=1600, snow=.8), 'hetchhetchy': F('sierra', 'day', 150, ground='#a09c84', elev=40),
+    'bigsur': F('pacific', 'afternoon', 235, no=('relief',), rocks={'kind': 'granite', 'amount': .8, 'sizeM': 10, 'veg': .6, 'crags': .7, 'clear': [[14950, 15420], [17250, 17600]]}, ground='#9a9c78', elev=36, sat=.9, palette={'meadow': '#b3aa7c', 'grass': '#74824f'}), 'goingtothesun': F('alp', 'morning', 110, high=1600, snow=.8), 'hetchhetchy': F('sierra', 'day', 150, ground='#a09c84', elev=40),
     'haleakala': F('lava', 'morning', 95, ground='#93856f'),
     # Norway, New Zealand (the sun in the north there)
     'atlantic': F('fjord', 'afternoon', 246, snow=.5), 'dalsnibba': F('fjord', 'morning', 118, high=900, snow=.85), 'lofoten': F('fjord', 'day', no=('light',), scrub={'kinds': {'juniper': 3, 'heather': 1}, 'perHa': 45, 'stones': 1.1, 'tufts': 0, 'edge': {}}), 'trollstigen': F('fjord', 'late', 300, snow=.8),
@@ -86,13 +86,54 @@ HOMES = {r: k for k, rs in {
 HOMES_ON = {'alpedhuez', 'angliru', 'aoraki', 'apostles', 'athens', 'atlantic', 'bigsur', 'capepoint', 'cartagena', 'castillo', 'chalten', 'chapmans', 'chicamocha', 'cipressapoggio', 'cocora', 'crownrange', 'dades', 'dalsnibba', 'deathroad', 'falls', 'franschhoek', 'fuji', 'furka', 'ghisallo', 'glockner', 'goingtothesun', 'haleakala', 'hetchhetchy', 'jaizkibel', 'km18', 'lavaux', 'letras', 'lofoten', 'machupicchu', 'merzouga', 'meteora', 'milford', 'olympus', 'paine', 'picodeaguila', 'queenstown', 'roubaix', 'sacalobra', 'santorini', 'shimanami', 'siena', 'silverton', 'snaefell', 'stelvio', 'swartberg', 'tichka', 'trecime', 'tremola', 'trollstigen', 'ushuaia', 'uyuni', 'vallesagrado', 'ventoux', 'wuling'}      # (the routes switched on so far: one region a branch)
 
 
+# [run 3] farmland in the set's own crops, plot by plot (homes.js fields): the famous terraces and the stretches where nothing changes
+FIELDS = {'lavaux': [{'fromM': 11000, 'toM': 11800, 'side': 'right', 'offM': [9, 60]}, {'fromM': 11900, 'toM': 15400, 'side': 'right', 'offM': [9, 60]}, {'fromM': 15500, 'toM': 19100, 'side': 'right', 'offM': [9, 60]}, {'fromM': 19400, 'toM': 20100, 'side': 'right', 'offM': [9, 60]}, {'fromM': 20500, 'toM': 21200, 'side': 'right', 'offM': [9, 60]}, {'fromM': 21300, 'toM': 21700, 'side': 'right', 'offM': [9, 60]}]}      # (the uphill side between Lutry and Rivaz: italy_scenes.uphill)
+
+
 def homes(rid, S):
-    if rid in HOMES_ON and 'homes' not in S and S.get('placesFile'): S['homes'] = {'set': HOMES[rid], 'map': True, 'seed': sum(map(ord, rid))}
+    if rid in HOMES_ON and 'homes' not in S and S.get('placesFile'): S['homes'] = {'set': HOMES[rid], 'map': True, 'seed': sum(map(ord, rid)), **({'fields': FIELDS[rid]} if rid in FIELDS else {})}
     return S
+
+
+# [run 3, 20 Dec 2026] the great sights a rider comes for (scene "sights", measured by tools/polish/ride_check.mjs: how big, how clear, how long in view). From general
+# knowledge, not a survey: topM a summit's height, heightM what stands above its foot, wideM its width. A route's own list in its script wins.
+def g(name, lat, lon, top=None, h=None, w=1500, **k): return {'name': name, 'lat': lat, 'lon': lon, **({'topM': top} if top else {'heightM': h}), 'wideM': w, **k}
+SIGHTS = {
+    'stelvio': [g('Ortler', 46.5086, 10.5447, 3905, w=3000)],
+    'furka': [g('The Rhone Glacier', 46.575, 8.385, 2700, w=1500), g('Galenstock', 46.594, 8.402, 3586, w=2000), g('Hotel Belvédère', 46.5755, 8.3778, h=15, w=40, minDeg=3)],
+    'tremola': [g('Pizzo Lucendro', 46.556, 8.533, 2963)],
+    'glockner': [g('Edelweissspitze', 47.1235, 12.8306, 2571, w=600)],
+    'trecime': [g('Tre Cime di Lavaredo', 46.6186, 12.3027, 2999, w=1500), g('Cadini di Misurina', 46.59, 12.27, 2839, w=2000)],
+    'bigsur': [g('Bixby Creek Bridge', 36.3715, -121.9017, h=85, w=200, minDeg=4), g('Point Sur', 36.3066, -121.9013, h=110, w=300, minDeg=4)],
+    'goingtothesun': [g('Mount Jackson', 48.617, -113.668, 3064, w=3000), g('Clements Mountain', 48.693, -113.737, 2670, w=1500)],
+    'hetchhetchy': [g('Wapama Falls', 37.957, -119.75, h=400, w=120, minDeg=4), g('Kolana Rock', 37.94, -119.74, h=600, w=800)],
+    'haleakala': [g('The summit', 20.7098, -156.2533, 3055, w=600)],
+    'trollstigen': [g('Stigfossen', 62.453, 7.672, h=240, w=60, minDeg=4), g('Bispen', 62.462, 7.64, 1462, w=1200)],
+    'dalsnibba': [g('Dalsnibba', 62.0447, 7.2722, 1476, w=1500)],
+    'atlantic': [g('Storseisundet Bridge', 63.017, 7.355, h=23, w=260, minDeg=3)],
+    'lofoten': [g('Olstind', 67.948, 13.141, 674, w=800), g('Reinebringen', 67.93, 13.07, 448, w=1000)],
+    'aoraki': [g('Aoraki / Mount Cook', -43.5950, 170.1418, 3724, w=4000), g('Mount Sefton', -43.67, 170.05, 3151, w=3000)],
+    'crownrange': [g('The Remarkables', -45.05, 168.81, 2319, w=6000)],
+    'queenstown': [g('The Remarkables', -45.05, 168.81, 2319, w=6000), g('Cecil Peak', -45.1, 168.62, 1978, w=3000), g('Walter Peak', -45.12, 168.55, 1800, w=3000)],
+    'apostles': [g('The Twelve Apostles', -38.665, 143.104, h=45, w=600, minDeg=3), g('Loch Ard Gorge', -38.646, 143.07, h=30, w=200, minDeg=3)],
+    'fuji': [g('Mount Fuji', 35.3606, 138.7274, 3776, w=25000)],
+    'wuling': [g('Hehuanshan', 24.14, 121.27, 3422, w=3000)],
+    'shimanami': [g('Kurushima-Kaikyō Bridge', 34.12, 132.99, h=180, w=4000, minDeg=4)],
+    'snaefell': [g('Snaefell', 54.263, -4.462, 621, w=2500)],
+    'machupicchu': [g('Huayna Picchu', -13.1572, -72.5458, 2720, w=400), g('Putucusi', -13.153, -72.53, 2560, w=600)],
+    'vallesagrado': [g('Ollantaytambo', -13.258, -72.265, h=60, w=300, minDeg=3)],
+    'meteora': [g('Varlaam', 39.7275, 21.6297, h=300, w=300), g('The Great Meteoron', 39.7230, 21.6260, h=320, w=300)],
+    'siena': [g('Torre del Mangia', 43.318, 11.3317, h=102, w=12, minDeg=3)],
+    'ventoux': [g('The summit', 44.1739, 5.2785, 1909, w=3000)],
+    'merzouga': [g('Erg Chebbi', 31.15, -3.99, h=150, w=8000, minDeg=3)],
+    'chapmans': [g("Chapman's Peak", -34.08, 18.36, 593, w=1200), g('The Sentinel', -34.06, 18.35, 331, w=800)],
+    'capepoint': [g('Cape Point lighthouse', -34.3523, 18.4964, h=240, w=200, minDeg=3)],
+}
 
 
 def apply(rid, S):
     S = homes(rid, S)
+    if rid in SIGHTS and not S.get('sights'): S['sights'] = SIGHTS[rid]
     q = FINISH.get(rid)
     if not q:      # (finished by hand before, or a city: the fine trees only — the owner's word, 20 Dec 2026: "approved")
         if isinstance(S.get('trees'), dict) and (S.get('suite') or {}).get('trees'): S['trees'] = {'look': 'fine', 'trunks': 'v2', **S['trees']}
@@ -108,6 +149,11 @@ def apply(rid, S):
                                                  'tune': {'elev': el, 'az': az, 'top': top, 'horizon': hor, 'sun': sun, 'hemiSky': sky, 'hemiGround': q['ground'], 'hemiI': hemi, 'sunI': si, 'exposure': ex}}
         S['grade'] = {'contact': 0, 'bloom': .12, 'temperature': .02, 'saturation': q['sat'], 'highlights': [.53, .51, .48]}; S['sky'] = {'shafts': 1, 'flare': 2}
         S['effects'] = {**(S.get('effects') or {}), 'grade': {'saturation': .92, 'contrast': .07, 'warm': .2, 'lift': .02, 'sun': 1.14, 'sky': .95}, 'sky': {'clouds': .22, 'glow': .42, 'burst': 1}}; S['atmosphere'] = {**(S.get('atmosphere') or {}), 'air': air}
+    # [run 3] the far view stays: fog that began 1.5 km out and thick air hid what people ride to see (ride_check: air3km under .7 on Big Sur, Machu Picchu, Death Road)
+    A = S.get('atmosphere') or {}
+    if 'light' not in q['no'] and (A.get('fogNearM', 99999) < 6000 or A.get('airDensity', 0) > 8e-5):
+        S['atmosphere'] = {**A, 'fogNearM': max(A.get('fogNearM', 0), 7000), 'fogFarM': max(A.get('fogFarM', 0), 70000), 'airDensity': min(A.get('airDensity', 6e-5), 6e-5)}
+        if S.get('vista', {}).get('haze'): S['vista']['haze'] = {**S['vista']['haze'], 'strength': min(S['vista']['haze'].get('strength', .2), .22), 'rangeM': max(S['vista']['haze'].get('rangeM', 0), 14000)}
     if q['haze'] and S.get('vista'): S['vista']['haze'] = {**(S['vista'].get('haze') or {}), **q['haze']}
     if isinstance(S.get('trees'), dict) and S.get('suite', {}).get('trees'):
         S['trees'] = {'look': 'fine', 'trunks': 'v2', **S['trees']}; T = S['suite']['trees']      # (trunks v2: the owner, 20 Dec 2026, "on everywhere")
@@ -144,7 +190,7 @@ def script_of(rid):
 def write(rid):
     n = script_of(rid)
     if n: return print(subprocess.run([sys.executable, f'tools/{n}', *([] if n.endswith('_scene.py') else [rid])], cwd=ROOT, capture_output=True, text=True).stdout.strip().split('\n')[-1])
-    p = os.path.join(ROOT, f'routes/scenes/{rid}.json'); S = json.load(open(p)); rid in FINISH and [S.pop(k, None) for k in ('scrub', 'relief')]; S = apply(rid, S); items = list(S.items())      # (kept by hand: one key a line from now on)
+    p = os.path.join(ROOT, f'routes/scenes/{rid}.json'); S = json.load(open(p)); rid in FINISH and [S.pop(k, None) for k in ('scrub', 'relief')]; S.pop('sights', None); S = apply(rid, S); items = list(S.items())      # (kept by hand: one key a line from now on)
     open(p, 'w').write('\n'.join(['{'] + [f'  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' + (',' if i < len(items) - 1 else '') for i, (k, v) in enumerate(items)] + ['}']) + '\n'); print(f'wrote routes/scenes/{rid}.json (by hand)')
 
 

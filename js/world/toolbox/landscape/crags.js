@@ -25,6 +25,7 @@ export function planCrags(cfg, { end, index, frameAt, heightAt, solid = [], stre
   const grad = (x, z, e) => { const a = heightAt(x + e, z), b = heightAt(x - e, z), c = heightAt(x, z + e), d = heightAt(x, z - e); return [(a - b) / (2 * e), (c - d) / (2 * e)]; };
   const block = new Map(); for (const q of solid) { const k = key(q.x, q.z); block.set(k, [...(block.get(k) || []), q]); } const near = (M, x, z, f) => { const i = Math.floor(x / G), j = Math.floor(z / G); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const q of M.get(`${i + a},${j + b}`) || []) if (f(q)) return true; return false; };
   const LAT = low ? [8.5, 14, 24, 40] : [7.5, 11, 16, 23, 33, 48, 70], STEP = low ? 9 : 5;
+  stretches = [...stretches, ...(cfg.clear || []).map(([fromM, toM]) => ({ fromM, toM }))];      // ([run 3] cfg.clear: [[fromM, toM]] — where a famous view is, no rock stands in it)
   for (let s = 20; s < end - 20; s += STEP) {
     if (stretches.some((q) => s > q.fromM - 25 && s < q.toM + 25)) continue; const f = frameAt(s); if (!f) continue;
     for (const sd of [-1, 1]) LAT.forEach((l0, j) => {
