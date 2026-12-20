@@ -74,7 +74,25 @@ FINISH = {
 }
 
 
+# [run 2, 20 Dec 2026] each route's own house set (models/homes, the building-sets branch's 42 regions): in place of the map's buildings near the road. The big cities keep their blocks
+HOMES = {r: k for k, rs in {
+    'patagonia': 'paine chalten castillo ushuaia', 'dolomites': 'stelvio trecime', 'swissalps': 'furka', 'ticino': 'tremola', 'salzburg': 'glockner', 'lavaux': 'lavaux',
+    'fjords': 'trollstigen dalsnibba atlantic', 'lofoten': 'lofoten', 'southisland': 'aoraki crownrange milford queenstown', 'victoria': 'apostles falls', 'outback': 'silverton',
+    'cyclades': 'santorini', 'greekvillage': 'meteora olympus', 'attica': 'athens', 'manx': 'snaefell', 'taiwan': 'wuling', 'japan': 'fuji shimanami', 'california': 'bigsur hetchhetchy',
+    'rockies': 'goingtothesun', 'hawaii': 'haleakala', 'cauca': 'km18 picodeaguila', 'coffee': 'cocora letras', 'caribbean': 'cartagena', 'santander': 'chicamocha', 'yungas': 'deathroad',
+    'sacredvalley': 'vallesagrado machupicchu', 'altiplano': 'uyuni', 'cape': 'chapmans capepoint franschhoek', 'karoo': 'swartberg', 'flanders': 'roubaix', 'provence': 'ventoux',
+    'dauphine': 'alpedhuez', 'tuscany': 'siena', 'liguria': 'cipressapoggio', 'lakes': 'ghisallo', 'mallorca': 'sacalobra', 'basque': 'jaizkibel', 'asturias': 'angliru', 'atlas': 'tichka dades',
+    'sahara': 'merzouga'}.items() for r in rs.split()}
+HOMES_ON = {'ushuaia', 'paine'}      # (the routes switched on so far: one region a branch)
+
+
+def homes(rid, S):
+    if rid in HOMES_ON and 'homes' not in S and S.get('placesFile'): S['homes'] = {'set': HOMES[rid], 'map': True, 'seed': sum(map(ord, rid))}
+    return S
+
+
 def apply(rid, S):
+    S = homes(rid, S)
     q = FINISH.get(rid)
     if not q:      # (finished by hand before, or a city: the fine trees only — the owner's word, 20 Dec 2026: "approved")
         if isinstance(S.get('trees'), dict) and (S.get('suite') or {}).get('trees'): S['trees'] = {'look': 'fine', 'trunks': 'v2', **S['trees']}
