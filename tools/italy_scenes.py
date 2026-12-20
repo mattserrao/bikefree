@@ -144,6 +144,7 @@ def old_town(S, stretches, *, seed, sun, baked, colours, hemiI=1.95, sunI=3.5, e
     S['timeOfDay'] = baked; S['lighting'] = {**{k: v for k, v in S['lighting'].items() if k == 'windowM'}, 'baked': baked, 'sun': {'elev': elev, 'az': az}, 'shade': [1, .62], 'fine': {'spanM': 170, 'aheadM': 45, 'zones': [[max(0, a - 40), b + 40] for a, b in stretches]},
                                              'tune': {'elev': elev, 'az': az, **colours, 'hemiI': hemiI, 'sunI': sunI, 'exposure': exposure}}
     S['grade'] = {'contact': 0, 'bloom': .12, 'temperature': .02, 'saturation': saturation, 'highlights': [.53, .51, .48]}; S['sky'] = {'shafts': 1, 'flare': 2}
+    S['effects']['grade'] = {'saturation': .92, 'contrast': .07, 'warm': .2, 'lift': .02, 'sun': 1.14, 'sky': .95}
     S['effects']['sky'] = {'clouds': .22, 'glow': .42, 'burst': 1}; S['atmosphere']['air'] = air
     S['oldTown'] = {'kit': 'models/town/town-it.json', 'seed': seed, 'stretches': [{'fromM': a, 'toM': b, 'roadM': 3.5, 'walkM': walkM, **({} if slabs else {'slabs': False})} for a, b in stretches], 'busy': [list(q) for q in busy], 'bounce': {'color': '#d0ab86', 'k': .36}, **({'walls': walls} if walls else {})}
     if strings: S['oldTown']['strings'] = [[a + 30, b - 20, 28] for a, b in stretches if b - a > 90]
@@ -235,8 +236,8 @@ def cipressapoggio():
     S['places']['trimM'] = 5.2
     S['preview'] = {'positionM': 21000, 'camera': 'chase'}
     # [finish pilot] the old streets of San Lorenzo, Cipressa, Poggio and Sanremo's finish, in the low sun of a March afternoon, ahead on the way west
-    old_town(S, [(16, 300), (5620, 5940), (21180, 21480), (26040, 26838)], seed=7, sun=(16, 248), baked='afternoon', colours={'top': '#3d74b4', 'horizon': '#9cb9d2', 'sun': '#ffcb92', 'hemiSky': '#eadfcc', 'hemiGround': '#8f7c66'}, saturation=.94,
-             walls=['#dba878', '#e3c08a', '#d68f74', '#e8d3a6', '#c98a66', '#e0b79a', '#d9b36e', '#cfa08c', '#ead9bd', '#d3a06a', '#c8b394', '#dd9f86'], busy=[(16, 260), (CIPRESSA - 95, CIPRESSA + 160), (POGGIO - 123, POGGIO + 120), (FIN - 300, END)], walkM=3.2)
+    old_town(S, [(16, 300), (5620, 5940), (21180, 21480), (26040, 26838)], seed=7, sun=(16, 248), baked='afternoon', colours={'top': '#4a76aa', 'horizon': '#a6bacb', 'sun': '#ffcb92', 'hemiSky': '#eadfcc', 'hemiGround': '#8f7c66'}, saturation=.94,
+             walls=['#d8b795', '#e0cba2', '#cf9f8a', '#e6d8b8', '#c9a084', '#dfc4ae', '#d8c08c', '#cbaea0', '#e8dcc6', '#cfae88', '#c8b99f', '#d8ad9a'], busy=[(16, 260), (CIPRESSA - 95, CIPRESSA + 160), (POGGIO - 123, POGGIO + 120), (FIN - 300, END)], walkM=3.2)
     for c in S['raceDay']['crowd']:
         if c['name'] in ('Cipressa', 'Il Poggio', 'Via Roma'): c['rows'] = 2
         if c['name'] == 'Cipressa': c['perM'] = .5

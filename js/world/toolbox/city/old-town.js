@@ -141,7 +141,8 @@ export function planOldTown(cfg, { frameAt, index, dist, K, solid = [] }) {
         if (!best) { const a = K.houses.filter((q) => q.name !== 'giardino').reduce((p, q) => (q.w < p.w ? q : p)); if (stop - s < 2.6) { s = stop + .01; continue; } best = { a, e: stop }; }
         const Q = at(best.e, sd, lat), L = Math.hypot(Q.x - P.x, Q.z - P.z) || 1, mx = (P.x + Q.x) / 2, mz = (P.z + Q.z) / 2, y = Math.max(P.y, Q.y) * .35 + Math.min(P.y, Q.y) * .65 + WALK; let nx = (Q.z - P.z) / L, nz = -(Q.x - P.x) / L; const f = frameAt((s + best.e) / 2); if ((f.x - mx) * nx + (f.z - mz) * nz < 0) { nx = -nx; nz = -nz; }
         // (its back never reaches another part of the street)
-        let deep = 1; const D = 10; for (const k of [1, .8, .6, .45]) { deep = k; if (![.35, .7, 1].some((t) => [-.45, 0, .45].some((u) => index.nearest(mx - nx * D * k * t + nz * u * L, mz - nz * D * k * t - nx * u * L, road + 1.2)))) break; }
+        let deep = 0; const D = 12; for (const k of [1, .8, .6, .45, .3]) if (![0, .35, .7, 1].some((t) => [-.48, 0, .48].some((u) => index.nearest(mx - nx * D * k * t + nz * u * L, mz - nz * D * k * t - nx * u * L, road + 1.6)))) { deep = k; break; }
+        if (!deep) { s += 3; continue; }   // (no room in a tight bend: the corner stays open)
         let w = Math.floor(h01(n * 3.1, seed + sd) * paints.length); const prev = last.filter((q) => q.sd === sd).at(-1); if (prev && Math.abs(prev.wall - w) < 2) w = (w + 5) % paints.length;
         houses.push({ asset: best.a.name, x: mx, y, z: mz, rot: Math.atan2(-nx, -nz), sx: L / best.a.w, sy: .95 + .12 * h01(n, 5.5), sz: deep, paint: paints[w], s: (s + best.e) / 2, sd, a: s, b: best.e, nx, nz, L, tx: (Q.x - P.x) / L, tz: (Q.z - P.z) / L }); last.push({ name: best.a.name, sd, s, wall: w }); s = best.e;
       }

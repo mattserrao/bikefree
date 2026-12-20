@@ -2,7 +2,7 @@
   "format": "bikefree-scene-1",
   "style": "stylized",
   "trees": {"nearM": 50, "note": "user, 26 Nov: the Zwift look rolled out (near grown trees, dappled canopy shade, grade)"},
-  "effects": {"canopyShade": {}, "grade": {"saturation": 1.12, "contrast": 0.08, "warm": 0.34, "lift": 0.015, "sun": 1.12, "sky": 0.96}, "sky": {"clouds": 0.22, "glow": 0.42, "burst": 1}},
+  "effects": {"canopyShade": {}, "grade": {"saturation": 0.92, "contrast": 0.07, "warm": 0.2, "lift": 0.02, "sun": 1.14, "sky": 0.95}, "sky": {"clouds": 0.22, "glow": 0.42, "burst": 1}},
   "title": "Cipressa e Poggio",
   "region": "Riviera dei Fiori, Liguria, Italy",
   "seed": 4101,
@@ -27,7 +27,7 @@
   "verge": {"markers": {"units": "km", "locale": "it", "climbs": [{"name": "Cipressa", "fromM": 300, "toM": 5715}, {"name": "Poggio", "fromM": 17600, "toM": 21303}]}, "poles": [], "posts": [], "debris": [], "reachM": 1300},
   "terrainBuild": {"lakes": true, "padM": 7000, "coarseM": 40, "fineM": 900, "fineCellM": 10, "minLakeHa": 3, "osmWater": true, "coastline": "s"},
   "timeOfDay": "afternoon",
-  "lighting": {"windowM": 6000, "baked": "afternoon", "sun": {"elev": 16, "az": 248}, "shade": [1, 0.62], "fine": {"spanM": 170, "aheadM": 45, "zones": [[0, 340], [5580, 5980], [21140, 21520], [26000, 26878]]}, "tune": {"elev": 16, "az": 248, "top": "#3d74b4", "horizon": "#9cb9d2", "sun": "#ffcb92", "hemiSky": "#eadfcc", "hemiGround": "#8f7c66", "hemiI": 1.95, "sunI": 3.5, "exposure": 1.12}},
+  "lighting": {"windowM": 6000, "baked": "afternoon", "sun": {"elev": 16, "az": 248}, "shade": [1, 0.62], "fine": {"spanM": 170, "aheadM": 45, "zones": [[0, 340], [5580, 5980], [21140, 21520], [26000, 26878]]}, "tune": {"elev": 16, "az": 248, "top": "#4a76aa", "horizon": "#a6bacb", "sun": "#ffcb92", "hemiSky": "#eadfcc", "hemiGround": "#8f7c66", "hemiI": 1.95, "sunI": 3.5, "exposure": 1.12}},
   "mountainRoad": {"tunnels": [], "waterfalls": [], "guardwalls": [{"fromM": 700, "toM": 5620, "dropM": 3, "openAtBuildingsM": 14, "stones": ["#a59d8c", "#b3aa97", "#978f7f", "#bdb4a2", "#a39678"]}, {"fromM": 5940, "toM": 9200, "dropM": 3, "openAtBuildingsM": 14, "stones": ["#a59d8c", "#b3aa97", "#978f7f", "#bdb4a2", "#a39678"]}, {"fromM": 12600, "toM": 14300, "style": "wbeam", "dropM": 3, "openAtBuildingsM": 14, "stones": ["#a59d8c", "#b3aa97", "#978f7f", "#bdb4a2", "#a39678"]}, {"fromM": 15400, "toM": 17500, "dropM": 3, "openAtBuildingsM": 14, "stones": ["#a59d8c", "#b3aa97", "#978f7f", "#bdb4a2", "#a39678"]}, {"fromM": 17700, "toM": 21180, "dropM": 3, "openAtBuildingsM": 14, "stones": ["#a59d8c", "#b3aa97", "#978f7f", "#bdb4a2", "#a39678"]}, {"fromM": 21480, "toM": 23000, "dropM": 3, "openAtBuildingsM": 14, "stones": ["#a59d8c", "#b3aa97", "#978f7f", "#bdb4a2", "#a39678"]}], "culverts": {"fromM": 0, "toM": 23000, "minDepthM": 3.5, "maxCount": 30}},
   "bridges": [],
   "signs": [],
@@ -63,5 +63,5 @@
   "roadStub": {"lengthM": 80, "markings": "it"},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 0.94, "highlights": [0.53, 0.51, 0.48]},
   "sky": {"shafts": 1, "flare": 2},
-  "oldTown": {"kit": "models/town/town-it.json", "seed": 7, "stretches": [{"fromM": 16, "toM": 300, "roadM": 3.5, "walkM": 3.2, "slabs": false}, {"fromM": 5620, "toM": 5940, "roadM": 3.5, "walkM": 3.2, "slabs": false}, {"fromM": 21180, "toM": 21480, "roadM": 3.5, "walkM": 3.2, "slabs": false}, {"fromM": 26040, "toM": 26838, "roadM": 3.5, "walkM": 3.2, "slabs": false}], "busy": [[16, 260], [5620, 5875], [21180, 21423], [26490, 26850]], "bounce": {"color": "#d0ab86", "k": 0.36}, "walls": ["#dba878", "#e3c08a", "#d68f74", "#e8d3a6", "#c98a66", "#e0b79a", "#d9b36e", "#cfa08c", "#ead9bd", "#d3a06a", "#c8b394", "#dd9f86"], "strings": [[46, 280, 28], [5650, 5920, 28], [21210, 21460, 28], [26070, 26818, 28]]}
+  "oldTown": {"kit": "models/town/town-it.json", "seed": 7, "stretches": [{"fromM": 16, "toM": 300, "roadM": 3.5, "walkM": 3.2, "slabs": false}, {"fromM": 5620, "toM": 5940, "roadM": 3.5, "walkM": 3.2, "slabs": false}, {"fromM": 21180, "toM": 21480, "roadM": 3.5, "walkM": 3.2, "slabs": false}, {"fromM": 26040, "toM": 26838, "roadM": 3.5, "walkM": 3.2, "slabs": false}], "busy": [[16, 260], [5620, 5875], [21180, 21423], [26490, 26850]], "bounce": {"color": "#d0ab86", "k": 0.36}, "walls": ["#d8b795", "#e0cba2", "#cf9f8a", "#e6d8b8", "#c9a084", "#dfc4ae", "#d8c08c", "#cbaea0", "#e8dcc6", "#cfae88", "#c8b99f", "#d8ad9a"], "strings": [[46, 280, 28], [5650, 5920, 28], [21210, 21460, 28], [26070, 26818, 28]]}
 }

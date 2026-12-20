@@ -279,12 +279,24 @@ def body(m, W, H, D, ops, col='#ffffff', mat=PL, paint=1, base=None, ground=None
     else: wall(m, -W / 2, W / 2, -1.6, H, 0, ops, col, mat, paint, reveal=reveal, splits=splits)
     for x, s in ((-W / 2, -1), (W / 2, 1)): m.face([(x, 0, -1.6), (x, -D, -1.6), (x, -D, H), (x, 0, H)], (s, 0, 0), col, mat, paint)
     m.face([(-W / 2, -D, -1.6), (W / 2, -D, -1.6), (W / 2, -D, H), (-W / 2, -D, H)], (0, -1, 0), col, mat, paint)
+    sides(m, W, H, D)
     if base:
         X = -W / 2; cuts = sorted((o.x0 - .17, o.x1 + .17) for o in ops if o.z < base)
         for a, b in cuts + [(W / 2, W / 2)]:
             if a > X + .02: m.box(X, a, 0, .05, -1.6, base, STONE, BL, skip='bu')
             X = max(X, b)
     for z in string: m.box(-W / 2, W / 2, 0, .085, z - .07, z + .07, STONE, GR, skip='blr'); m.l == 0 and m.box(-W / 2, W / 2, 0, .045, z - .13, z - .07, STONE, GR, skip='blr')
+
+
+def sides(m, W, H, D):
+    """a few shuttered windows on the flanks: where a lane or a square opens beside the house, no blank wall"""
+    for i in range(1, int((H - 1.2) / 3.1)):
+        z = 2.2 + i * 3.1
+        if z + 1.6 > H - .5: break
+        for y in ((-2.6, -D + 2.6) if (i + m.l * 0) % 2 else (-D * .5,)):
+            for s in (-1, 1):
+                x = s * W / 2; q = lambda a, b, c, d, o, col, mat, paint=0, gloss=0: m.face([(x + s * o, y + a, z + c), (x + s * o, y + b, z + c), (x + s * o, y + b, z + d), (x + s * o, y + a, z + d)], (s, 0, 0), col, mat, paint, gloss, ao=.9)
+                q(-.62, .62, -.12, 1.62, .02, STONE, GR); q(-.48, .48, 0, 1.5, .025, GLASS, IR, 0, 1); q(-.48, 0, 0, 1.5, .05, '#ffffff', WD, 2) if i % 2 else None; m.l < 2 and (q(-1.06, -.5, 0, 1.5, .05, '#ffffff', WD, 2), q(.5, 1.06, 0, 1.5, .05, '#ffffff', WD, 2), m.box(x, x + s * .14, y - .7, y + .7, z - .16, z - .08, STONE, GR))
 
 
 def recess(m, o, W, col='#ffffff', mat=PL, paint=1):
