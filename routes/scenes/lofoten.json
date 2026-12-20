@@ -62,6 +62,7 @@
   "boards": [{"atM": 50, "kind": "info", "style": "no", "title": "Nordlysrittet", "lines": ["Reine 25.1 km"], "side": "right"}, {"atM": 170, "kind": "town", "style": "no", "title": "Ramberg", "lines": []}, {"atM": 10080, "kind": "info", "style": "no", "title": "Kåkern bru", "lines": ["Moskenesøya"], "side": "right"}, {"atM": 15820, "kind": "info", "style": "no", "title": "Rasfare", "lines": ["Avalanche area"], "side": "right"}, {"atM": 19740, "kind": "town", "style": "no", "title": "Hamnøy", "lines": []}, {"atM": 21190, "kind": "info", "style": "no", "title": "Sakrisøy", "lines": ["Rorbuer · tørrfisk"], "side": "right"}, {"atM": 24170, "kind": "town", "style": "no", "title": "Reine", "lines": []}],
   "finishView": {"coastM": 26, "brakeMps2": 2.6, "lane": -0.28, "turnDeg": 70, "side": "left", "swingS": 6, "holdS": 4, "arcM": 8, "arcUpM": 4, "liftM": 10, "summaryDelayS": 30, "pushM": 10, "pitchDeg": 9, "viewDeg": 112, "bearingDeg": 318},
   "rocks": {"kind": "granite", "amount": 1, "sizeM": 12, "veg": 0.6, "crags": 0.7},
+  "homes": {"set": "lofoten", "map": true, "seed": 759},
   "scrub": {"kinds": {"juniper": 3, "heather": 1}, "perHa": 45, "stones": 1.1, "tufts": 0, "tuftTint": [0.5, 0.72, 0.3], "edge": {}},
   "relief": {"amount": 1, "drama": 0.25, "sharpen": 0.9, "gullyM": 420, "depth": 0.22}
 }
