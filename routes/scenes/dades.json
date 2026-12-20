@@ -66,5 +66,7 @@
   "oldTown": {"kit": ["models/town/town-mc.json", "models/town/town-things.json"], "trims": [["#5a3826", "#3f6a8a"], ["#2f5a52", "#6b4a2c"], ["#6b4a2c", "#2f5f7a"], ["#3f6a8a", "#e0d4c0"]], "under": {"color": "#a87c58", "surface": 8}, "wear": 0.75, "seed": 152, "stretches": [{"fromM": 10, "toM": 190, "roadM": 3.5, "walkM": 2.2, "slabs": false, "houses": ["dar", "tighremt", "souk", "riad", "dar", "jnane"]}, {"fromM": 15222, "toM": 15405, "roadM": 3.5, "walkM": 2.2, "slabs": false, "houses": ["dar", "tighremt", "souk", "riad", "dar", "jnane"]}, {"fromM": 17555, "toM": 17690, "roadM": 3.5, "walkM": 2.2, "slabs": false, "houses": ["dar", "tighremt", "souk", "riad", "dar", "jnane"]}], "busy": [[10, 190]], "bounce": {"color": "#d0ab86", "k": 0.3}, "walls": ["#c29a78", "#b58a68", "#ceac8a", "#bb8f6c", "#d6bb9c", "#a98062"], "strings": [[40, 170, 28], [15252, 15385, 28], [17585, 17670, 28]]},
   "finishView": {"coastM": 26, "brakeMps2": 2.6, "lane": -0.28, "turnDeg": 70, "side": "right", "swingS": 6, "holdS": 4, "arcM": 8, "arcUpM": 5, "liftM": 20, "summaryDelayS": 30, "pushM": 12, "pitchDeg": -16, "viewDeg": 112, "bearingDeg": 200},
   "qcAccept": [{"check": "path-jog", "fromM": 28480, "toM": 28680, "why": "the tightest of the Dadès hairpins, as tight as they are"}],
-  "rocks": {"kind": "bedded", "amount": 1.1, "sizeM": 11, "veg": 0.08, "crags": 1.1}
+  "rocks": {"kind": "bedded", "amount": 1.1, "sizeM": 11, "veg": 0.08, "crags": 1.1},
+  "scrub": {"kinds": {"thorn": 3, "sage": 3, "karoo": 1}, "perHa": 130, "stones": 1, "tufts": 0.2, "tuftTint": [0.9, 0.74, 0.42]},
+  "relief": {"amount": 1.1, "drama": 0.3, "sharpen": 0.9, "gullyM": 400, "depth": 0.24}
 }
