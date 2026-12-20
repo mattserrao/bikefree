@@ -1444,9 +1444,9 @@
    "kit": "models/alpen/lavaux.json",
    "kind": "other",
    "lods": [
-    273,
-    240,
-    174
+    579,
+    498,
+    336
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -1734,9 +1734,9 @@
    "kit": "models/alpen/lavaux.json",
    "kind": "other",
    "lods": [
-    6122,
-    2666,
-    1058
+    5834,
+    2426,
+    578
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -1749,8 +1749,8 @@
    "kit": "models/alpen/lavaux.json",
    "kind": "other",
    "lods": [
-    626,
-    326,
+    2078,
+    806,
     194
    ],
    "format": "bikefree-scenery-1",

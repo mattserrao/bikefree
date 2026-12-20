@@ -1,0 +1,23 @@
+#!/usr/bin/env node
+// A whole route on one sheet: a small picture every kilometre, ahead, then to the left, then to the right, by turns. [run 1, 20 Dec 2026]
+//   node tools/polish/strip.mjs <id> out.jpg [--every 1000] [--from 300] [--at 500,1200@40,…] [--q balanced] [--cols 4] [--w 480]
+// (the world stays loaded, so a picture costs seconds; what to look for: tools/polish/README.md)
+import { writeFileSync } from 'node:fs';
+import { serve, findChrome } from '../lib/harness.mjs';
+const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(n); if (i < 0) return d; const v = args[i + 1]; args.splice(i, 2); return v; };
+const every = +opt('--every', 1000), from = +opt('--from', 300), at = opt('--at', null), q = opt('--q', 'balanced'), cols = +opt('--cols', 4), W = +opt('--w', 480), H = Math.round(W * 9 / 16), [id, out] = args;
+const { server } = await serve(new URL('../..', import.meta.url).pathname.replace(/\/$/, '')), { chromium } = await import('playwright-core');
+const b = await chromium.launch({ executablePath: findChrome(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await (await b.newContext({ viewport: { width: W, height: H }, serviceWorkers: 'block' })).newPage(); p.setDefaultTimeout(0);
+p.on('pageerror', (e) => console.error('[err]', e.message));
+await p.goto(`http://127.0.0.1:${server.address().port}/tools/world-preview.html?park=${id}&clean=1&quality=${q}&pos=${from}`); await p.waitForFunction(() => window.bfWorld && window.preview, null, { polling: 100 });
+const end = await p.evaluate(() => { const r = bfWorld.route; return r.dist[r.turnIdx || r.dist.length - 1]; }), spots = at ? at.split(',').map((s) => s.split('@').map(Number)) : []; if (!at) for (let m = from, k = 0; m < end - 60; m += every, k++) spots.push([Math.round(m), [null, 42, null, -42][k % 4]]);
+const shots = []; for (const [m, turn] of spots) shots.push(await p.evaluate(async ([m, turn]) => {
+  const w = bfWorld, t = w.terrain, real = w._render, t0 = performance.now(); preview.seek(m); w.stop(); w._render = () => {}; let calm = 0;
+  while (performance.now() - t0 < 60000) { w.renderOnce(); w.stop(); if (w.readiness().ready && !t.forestQueue?.length) { if (++calm > 25) break; } else calm = 0; await new Promise((f) => setTimeout(f, 0)); }
+  w._render = real; for (let i = 0; i < 40; i++) { t.raceDay?.tick(.016, w.camera); t.streetPeople?.tick(.016, w.camera); } const c = w.camera;
+  if (turn != null) { w.rider.group.visible = false; const f = t.landscape.frameAt(m), a = turn * Math.PI / 180; c.position.set(f.x - f.fz * 1.2, f.y + 2.4, f.z + f.fx * 1.2); const dx = f.fx * Math.cos(a) + f.fz * Math.sin(a), dz = f.fz * Math.cos(a) - f.fx * Math.sin(a); c.lookAt(c.position.x + dx * 20, c.position.y + 1.2, c.position.z + dz * 20); c.updateMatrixWorld(); for (const k of ['raceDay', 'streetPeople', 'placed']) t[k]?.tick?.(k === 'placed' ? c : .016, k === 'placed' ? true : c); if (t.scrub) for (let i = 0; i < 300; i++) t.scrub.tick(c); try { t._te?.update?.(c); } catch {} } else w.rider.group.visible = true;
+  w.renderer.shadowMap.needsUpdate = true; w._render(); w.renderer.shadowMap.needsUpdate = true; w.renderer.info.autoReset = false; w.renderer.info.reset(); w._render();
+  const I = { ...w.renderer.info.render }; w.renderer.info.autoReset = true; const k = document.createElement('canvas'), d = w.renderer.domElement; k.width = d.width; k.height = d.height; k.getContext('2d').drawImage(d, 0, 0); return { u: k.toDataURL('image/jpeg', .88), m, turn, calls: I.calls, tris: I.triangles };
+}, [m, turn]));
+const u = await p.evaluate(async ([S, cols, W, H]) => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = cols * W; c.height = Math.ceil(S.length / cols) * H; for (let i = 0; i < S.length; i++) { const im = new Image(); im.src = S[i].u; await im.decode(); const x = (i % cols) * W, y = Math.floor(i / cols) * H; g.drawImage(im, x, y, W, H); const s = `${(S[i].m / 1000).toFixed(1)}${S[i].turn == null ? '' : S[i].turn > 0 ? ' left' : ' right'}`; g.font = 'bold 15px sans-serif'; g.fillStyle = 'rgba(0,0,0,.65)'; g.fillRect(x, y, g.measureText(s).width + 10, 20); g.fillStyle = '#fff'; g.fillText(s, x + 5, y + 15); } return c.toDataURL('image/jpeg', .86); }, [shots, cols, W, H]);
+writeFileSync(out, Buffer.from(u.split(',')[1], 'base64')); const T = shots.map((s) => s.tris / 1e6); console.log(id, shots.length, 'pictures; most', Math.max(...shots.map((s) => s.calls)), 'draws,', Math.max(...T).toFixed(2), 'M triangles at', shots[T.indexOf(Math.max(...T))].m, 'm'); await b.close(); server.close();

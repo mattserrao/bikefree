@@ -502,12 +502,20 @@ def bake(m):
     for p, n, *_ in m.f: i = len(V); V += [tuple(q) for q in p]; T += [(i, i + j, i + j + 1) for j in range(1, len(p) - 1)]
     g = len(V); V += [(-60, -60, 0), (60, -60, 0), (60, 60, 0), (-60, 60, 0)]; T += [(g, g + 1, g + 2), (g, g + 2, g + 3)]
     tree = BVHTree.FromPolygons(V, T); out = []; memo = {}
+    ray = lambda o, t, b, n: 1 - sum(1 - h[3] / 5 for d in _D for h in [tree.ray_cast(o, t * d[0] + b * d[1] + n * d[2], 5.)] if h[0] is not None) / len(_D)
+    isw = lambda p, n, fx: abs(n.z) < .3 and fx in (0, 1, 2, 3) and len(p) == 4 and min((p[1] - p[0]).length, (p[2] - p[1]).length) > .4; plane = lambda q, n: (round(n.x, 1), round(n.y, 1), round(q.dot(n), 1)); ext = {}
+    for p, n, c, cell, fx, st in m.f:
+        if isw(p, n, fx): t = n.cross(Vector((0, 0, 1))).normalized(); ext.setdefault(plane(p[0], n), []).extend(q.dot(t) for q in p)
     for p, n, c, cell, fx, st in m.f:
         s = []
         big = max((a - b).length for a in p for b in p) > .5; t = n.cross(Vector((0, 0, 1)) if abs(n.z) < .9 else Vector((1, 0, 0))).normalized(); b = n.cross(t); mid = sum(p, Vector()) / len(p)
+        wall = isw(p, n, fx)   # (a wall's shade goes by the height alone, the middle of five places along it: its own sills and shutters would darken the strip between two windows)
         for q in p:
             if not big or m.l == 2: s.append((1., 0.)); continue
             o = q + (mid - q) * .04 + n * .04; o.z = max(o.z, .05); k = (round(o.x, 1), round(o.y, 1), round(o.z, 1), round(n.x, 1), round(n.y, 1))
+            if wall:
+                e = ext[plane(q, n)]; lo, hi = min(e), max(e); z = min(max(q.z, .05), 99); k = (*plane(q, n), round(z, 1))
+                if k not in memo: memo[k] = sorted(ray(Vector((0, 0, z)) + t * (lo + (hi - lo) * f) + n * (q.dot(n) + .3), t, b, n) for f in (.1, .3, .5, .7, .9))[2]
             if k not in memo:
                 hit = sum(1 - h[3] / 5 for d in _D for h in [tree.ray_cast(o, t * d[0] + b * d[1] + n * d[2], 5.)] if h[0] is not None) / len(_D); memo[k] = 1 - hit
             s.append((memo[k], max(0., min(.85, .5 * (1 - memo[k]) + (.14 if abs(n.z) < .5 and q.z < .8 else 0.)))))
