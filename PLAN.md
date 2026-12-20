@@ -3576,6 +3576,15 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.39.0 — Runs 2 and 3: towns, house sets, trunks v2, the first sights (PRs #248–#255, 20 Dec)
+
+Owner: "Merge your open PRs … work through 2 and then 3"; build on the other session's house sets and trunks; trunks v2 on everywhere; straight through.
+
+- [x] Building sets (42 regions) and trunks v2 from their branches; trunks v2 on all 66 maps.
+- [x] Athens: Greek town kit (polykatoikia, neoclassical houses, kafeneio) on four stretches; Sydney's sandstone CBD.
+- [x] About 55 routes take their region's own house set (`tools/finish.py HOMES`).
+- [x] Paine sculpted; fog from 7 km on 23 routes; Bixby lookout clear; Lavaux vine fields; 44 sights listed on 29 routes for ride_check.
+
 ## v1.38.0 — Scenery run 1: the toolbox's finish on 46 landscape routes (PRs #239–#245, 20 Dec)
 
 Owner: "The order is correct to me… Once aligned, begin"; one branch per region, full treatment, colour and time of day may change.
