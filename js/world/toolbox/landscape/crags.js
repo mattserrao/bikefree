@@ -31,6 +31,7 @@ export function planCrags(cfg, { end, index, frameAt, heightAt, solid = [], stre
       const r = h01(s * .71 + sd * 3.3, j * 5.1), lat = l0 * (.9 + .25 * h01(s, j + sd * 7)), x = f.x - f.fz * sd * lat + f.fx * (r - .5) * STEP, z = f.z + f.fx * sd * lat + f.fz * (r - .5) * STEP, y = heightAt(x, z); if (!Number.isFinite(y)) return;
       const [gx, gz] = grad(x, z, 3.5), t = Math.hypot(gx, gz), here = soft(s / 60, sd * 2 + 5) * .6 + soft(s / 17, sd * 3 + 9) * .4;      // (they come in groups)
       let kind = null, scale = 1, sink = 0, p = 0;
+      if (t > 1.9 && lat < 13) return;      // (a sheer wall at the road: nothing hangs over the rider)
       if (t > .62) { p = (.2 + .75 * Math.min(1, (t - .62) / .7)) * (here > .42 ? 1 : .3); const big = lat > 14 ? 1 : .5; kind = r < .5 ? FACE : r < .9 ? LONG : TALL; scale = (.55 + .65 * h01(s, j + 20)) * big * (1 + Math.min(.9, lat / 60)); sink = .34; }
       else if (t > .3) { p = .22 * (here > .52 ? 1 : .12); kind = r < .4 ? LONG : r < .8 ? BLOCK : TALL; scale = .3 + .4 * h01(s, j + 30); sink = .42; }
       else if (lat < 30) { const u = heightAt(x - f.fz * sd * 10, z + f.fx * sd * 10) - y; if (u > 5) { p = .2; kind = BLOCK; scale = .2 + .42 * h01(s, j + 40) ** 2; sink = .3; } }
