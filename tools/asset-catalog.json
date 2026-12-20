@@ -40025,7 +40025,9 @@
     867
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "alpedhuez"
+   ],
    "landmark": false
   },
   {
@@ -40038,7 +40040,9 @@
     632
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "alpedhuez"
+   ],
    "landmark": false
   },
   {
@@ -40051,7 +40055,9 @@
     193
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "alpedhuez"
+   ],
    "landmark": false
   },
   {
@@ -40064,7 +40070,9 @@
     1103
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "alpedhuez"
+   ],
    "landmark": false
   },
   {
@@ -40226,7 +40234,8 @@
    "format": "bikefree-town-1",
    "users": [
     "jaizkibel",
-    "madrid"
+    "madrid",
+    "paris"
    ],
    "landmark": false
   },
@@ -40242,7 +40251,8 @@
    "format": "bikefree-town-1",
    "users": [
     "jaizkibel",
-    "madrid"
+    "madrid",
+    "paris"
    ],
    "landmark": false
   },
@@ -40258,7 +40268,8 @@
    "format": "bikefree-town-1",
    "users": [
     "jaizkibel",
-    "madrid"
+    "madrid",
+    "paris"
    ],
    "landmark": false
   },
@@ -40274,7 +40285,8 @@
    "format": "bikefree-town-1",
    "users": [
     "jaizkibel",
-    "madrid"
+    "madrid",
+    "paris"
    ],
    "landmark": false
   },
@@ -40290,7 +40302,8 @@
    "format": "bikefree-town-1",
    "users": [
     "jaizkibel",
-    "madrid"
+    "madrid",
+    "paris"
    ],
    "landmark": false
   },
@@ -40627,10 +40640,13 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "alpedhuez",
     "cipressapoggio",
     "ghisallo",
     "js/world/toolbox/city/old-town.js",
-    "siena"
+    "paris",
+    "siena",
+    "ventoux"
    ],
    "landmark": false
   },
@@ -40645,10 +40661,13 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "alpedhuez",
     "cipressapoggio",
     "ghisallo",
     "js/world/toolbox/city/old-town.js",
-    "siena"
+    "paris",
+    "siena",
+    "ventoux"
    ],
    "landmark": false
   },
@@ -40663,10 +40682,13 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "alpedhuez",
     "cipressapoggio",
     "ghisallo",
     "js/world/toolbox/city/old-town.js",
-    "siena"
+    "paris",
+    "siena",
+    "ventoux"
    ],
    "landmark": false
   },
@@ -40681,10 +40703,13 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "alpedhuez",
     "cipressapoggio",
     "ghisallo",
     "js/world/toolbox/city/old-town.js",
-    "siena"
+    "paris",
+    "siena",
+    "ventoux"
    ],
    "landmark": false
   },
@@ -40699,10 +40724,13 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "alpedhuez",
     "cipressapoggio",
     "ghisallo",
     "js/world/toolbox/city/old-town.js",
-    "siena"
+    "paris",
+    "siena",
+    "ventoux"
    ],
    "landmark": false
   },
@@ -40717,10 +40745,13 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "alpedhuez",
     "cipressapoggio",
     "ghisallo",
     "js/world/toolbox/city/old-town.js",
-    "siena"
+    "paris",
+    "siena",
+    "ventoux"
    ],
    "landmark": false
   },
@@ -40735,10 +40766,13 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "alpedhuez",
     "cipressapoggio",
     "ghisallo",
     "js/world/toolbox/city/old-town.js",
-    "siena"
+    "paris",
+    "siena",
+    "ventoux"
    ],
    "landmark": false
   },
@@ -40753,10 +40787,13 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "alpedhuez",
     "cipressapoggio",
     "ghisallo",
     "js/world/toolbox/city/old-town.js",
-    "siena"
+    "paris",
+    "siena",
+    "ventoux"
    ],
    "landmark": false
   },
@@ -40771,10 +40808,13 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "alpedhuez",
     "cipressapoggio",
     "ghisallo",
     "js/world/toolbox/city/old-town.js",
-    "siena"
+    "paris",
+    "siena",
+    "ventoux"
    ],
    "landmark": false
   },
@@ -40789,10 +40829,13 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "alpedhuez",
     "cipressapoggio",
     "ghisallo",
     "js/world/toolbox/city/old-town.js",
-    "siena"
+    "paris",
+    "siena",
+    "ventoux"
    ],
    "landmark": false
   },
@@ -40807,10 +40850,13 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "alpedhuez",
     "cipressapoggio",
     "ghisallo",
     "js/world/toolbox/city/old-town.js",
-    "siena"
+    "paris",
+    "siena",
+    "ventoux"
    ],
    "landmark": false
   },
@@ -40825,10 +40871,13 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "alpedhuez",
     "cipressapoggio",
     "ghisallo",
     "js/world/toolbox/city/old-town.js",
-    "siena"
+    "paris",
+    "siena",
+    "ventoux"
    ],
    "landmark": false
   },
@@ -40920,7 +40969,9 @@
     530
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "roubaix"
+   ],
    "landmark": false
   },
   {
@@ -40933,7 +40984,9 @@
     298
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "roubaix"
+   ],
    "landmark": false
   },
   {
@@ -40946,7 +40999,9 @@
     214
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "roubaix"
+   ],
    "landmark": false
   },
   {
@@ -40959,7 +41014,9 @@
     672
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "roubaix"
+   ],
    "landmark": false
   },
   {
@@ -41063,6 +41120,7 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "alpedhuez",
     "angliru",
     "cartagena",
     "chicamocha",
@@ -41072,10 +41130,13 @@
     "jaizkibel",
     "letras",
     "madrid",
+    "paris",
     "picodeaguila",
+    "roubaix",
     "routes/scenes/km18.json",
     "siena",
-    "vallesagrado"
+    "vallesagrado",
+    "ventoux"
    ],
    "landmark": false
   },
@@ -41090,6 +41151,7 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "alpedhuez",
     "angliru",
     "cartagena",
     "chicamocha",
@@ -41099,10 +41161,13 @@
     "jaizkibel",
     "letras",
     "madrid",
+    "paris",
     "picodeaguila",
+    "roubaix",
     "routes/scenes/km18.json",
     "siena",
-    "vallesagrado"
+    "vallesagrado",
+    "ventoux"
    ],
    "landmark": false
   },
@@ -41117,6 +41182,7 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "alpedhuez",
     "angliru",
     "cartagena",
     "chicamocha",
@@ -41126,10 +41192,13 @@
     "jaizkibel",
     "letras",
     "madrid",
+    "paris",
     "picodeaguila",
+    "roubaix",
     "routes/scenes/km18.json",
     "siena",
-    "vallesagrado"
+    "vallesagrado",
+    "ventoux"
    ],
    "landmark": false
   },
@@ -41144,6 +41213,7 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "alpedhuez",
     "angliru",
     "cartagena",
     "chicamocha",
@@ -41153,10 +41223,13 @@
     "jaizkibel",
     "letras",
     "madrid",
+    "paris",
     "picodeaguila",
+    "roubaix",
     "routes/scenes/km18.json",
     "siena",
-    "vallesagrado"
+    "vallesagrado",
+    "ventoux"
    ],
    "landmark": false
   },
@@ -41171,6 +41244,7 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "alpedhuez",
     "angliru",
     "cartagena",
     "chicamocha",
@@ -41180,10 +41254,13 @@
     "jaizkibel",
     "letras",
     "madrid",
+    "paris",
     "picodeaguila",
+    "roubaix",
     "routes/scenes/km18.json",
     "siena",
-    "vallesagrado"
+    "vallesagrado",
+    "ventoux"
    ],
    "landmark": false
   },
@@ -41198,6 +41275,7 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "alpedhuez",
     "angliru",
     "cartagena",
     "chicamocha",
@@ -41207,10 +41285,13 @@
     "jaizkibel",
     "letras",
     "madrid",
+    "paris",
     "picodeaguila",
+    "roubaix",
     "routes/scenes/km18.json",
     "siena",
-    "vallesagrado"
+    "vallesagrado",
+    "ventoux"
    ],
    "landmark": false
   },
@@ -41225,6 +41306,7 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "alpedhuez",
     "angliru",
     "cartagena",
     "chicamocha",
@@ -41234,10 +41316,13 @@
     "jaizkibel",
     "letras",
     "madrid",
+    "paris",
     "picodeaguila",
+    "roubaix",
     "routes/scenes/km18.json",
     "siena",
-    "vallesagrado"
+    "vallesagrado",
+    "ventoux"
    ],
    "landmark": false
   },
@@ -41252,6 +41337,7 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "alpedhuez",
     "angliru",
     "cartagena",
     "chicamocha",
@@ -41261,10 +41347,13 @@
     "jaizkibel",
     "letras",
     "madrid",
+    "paris",
     "picodeaguila",
+    "roubaix",
     "routes/scenes/km18.json",
     "siena",
-    "vallesagrado"
+    "vallesagrado",
+    "ventoux"
    ],
    "landmark": false
   },
@@ -41279,6 +41368,7 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "alpedhuez",
     "angliru",
     "cartagena",
     "chicamocha",
@@ -41288,10 +41378,13 @@
     "jaizkibel",
     "letras",
     "madrid",
+    "paris",
     "picodeaguila",
+    "roubaix",
     "routes/scenes/km18.json",
     "siena",
-    "vallesagrado"
+    "vallesagrado",
+    "ventoux"
    ],
    "landmark": false
   },
@@ -41306,6 +41399,7 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "alpedhuez",
     "angliru",
     "cartagena",
     "chicamocha",
@@ -41315,10 +41409,13 @@
     "jaizkibel",
     "letras",
     "madrid",
+    "paris",
     "picodeaguila",
+    "roubaix",
     "routes/scenes/km18.json",
     "siena",
-    "vallesagrado"
+    "vallesagrado",
+    "ventoux"
    ],
    "landmark": false
   },
@@ -41333,6 +41430,7 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "alpedhuez",
     "angliru",
     "cartagena",
     "chicamocha",
@@ -41342,10 +41440,13 @@
     "jaizkibel",
     "letras",
     "madrid",
+    "paris",
     "picodeaguila",
+    "roubaix",
     "routes/scenes/km18.json",
     "siena",
-    "vallesagrado"
+    "vallesagrado",
+    "ventoux"
    ],
    "landmark": false
   },
@@ -41360,6 +41461,7 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "alpedhuez",
     "angliru",
     "cartagena",
     "chicamocha",
@@ -41369,10 +41471,13 @@
     "jaizkibel",
     "letras",
     "madrid",
+    "paris",
     "picodeaguila",
+    "roubaix",
     "routes/scenes/km18.json",
     "siena",
-    "vallesagrado"
+    "vallesagrado",
+    "ventoux"
    ],
    "landmark": false
   },
@@ -41387,6 +41492,7 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "alpedhuez",
     "angliru",
     "cartagena",
     "chicamocha",
@@ -41396,10 +41502,13 @@
     "jaizkibel",
     "letras",
     "madrid",
+    "paris",
     "picodeaguila",
+    "roubaix",
     "routes/scenes/km18.json",
     "siena",
-    "vallesagrado"
+    "vallesagrado",
+    "ventoux"
    ],
    "landmark": false
   }

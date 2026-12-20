@@ -33,6 +33,15 @@ REGIONS = {
     'donostia': {'kit': 'bc', 'houses': ['ensanche', 'cafegran', 'hotelito', 'ensanche', 'balcones'], 'walls': ['#d9c8a4', '#d3c09a', '#dccdae', '#cdb88f', '#e0d4ba'], 'trims': [['#3a2a22', '#e6e0d2'], ['#24433a', '#24433a'], ['#5a2a26', '#8a2f2a'], ['#2a3a4a', '#2f5f86']], 'wear': .1, 'walkM': 3.4},
     'madrid': {'kit': 'bc', 'houses': ['granvia', 'balcones', 'cafegran', 'granvia', 'hotelito', 'balcones', 'ensanche'], 'walls': ['#dccdb0', '#d9b98f', '#e2d6c0', '#cf9f80', '#d8c49c', '#e6dcc8', '#c98f74', '#d3c3a6'], 'trims': [['#3a2a22', '#8a2f2a'], ['#2a3f38', '#2f6a4a'], ['#4a3226', '#b5862e'], ['#22303f', '#24507a']], 'wear': .14, 'walkM': 4},
     'paris': {'kit': 'bc', 'houses': ['ensanche', 'cafegran', 'ensanche', 'hotelito', 'cafegran'], 'walls': ['#ddd3bd', '#d6cab1', '#e2d9c6', '#d0c2a6', '#e6dfd0'], 'trims': [['#24332e', '#8a2a2a'], ['#3a2420', '#2f4f3f'], ['#1f2d3f', '#24486f'], ['#4a2a24', '#b5862e']], 'wear': .06, 'walkM': 4},
+    # Montmartre: lower houses, plaster among the cut stone
+    'montmartre': {'kit': ['bc', 'it'], 'houses': ['balcones', 'hotelito', 'alta', 'balcones', 'bottega', 'stretta', 'cafegran'], 'walls': ['#e4dccb', '#d9cdb5', '#e9e3d6', '#d6c6a8', '#ddd3bd', '#cfc0a4'], 'trims': [['#3f5a50', '#8a2a2a'], ['#5f6a6a', '#2f4f3f'], ['#6b2f26', '#b5862e'], ['#2f4a6a', '#24486f'], ['#7a8a80', '#6b2f3a']], 'wear': .16, 'walkM': 2.6},
+    # Provence: ochre and rose walls, pale blue and grey-green shutters
+    'provence': {'kit': 'it', 'houses': ['bottega', 'stretta', 'osteria', 'alta', 'rimessa', 'giardino', 'stretta', 'loggia'], 'walls': ['#d9b376', '#e0c08a', '#d8a67c', '#e6d3ac', '#cf9a6a', '#e9dcc0', '#d9c19a', '#c98f6a'], 'trims': [['#7f9fae', '#b5862e'], ['#8fa08a', '#8a3a2c'], ['#6f8fa8', '#c9a24a'], ['#a8a890', '#5f7a6a'], ['#8a5a4a', '#6f8fa8'], ['#5f7f86', '#c96a3a']], 'wear': .35, 'walkM': 2.7},
+    # the north: brick terraces
+    'nord': {'kit': 'nb', 'houses': ['brique', 'bourgeois', 'brique', 'estaminet', 'brique', 'bourgeois', 'filature'], 'walls': ['#e6ded0', '#d8cdb8', '#e9e4da'], 'trims': [['#24443a', '#8a2a2a'], ['#2a3f5a', '#2f4f3f'], ['#6b2f26', '#b5862e'], ['#e0dccf', '#24486f'], ['#3a2a22', '#6b2f3a']], 'wear': .2, 'walkM': 2.2},
+    # the valleys under the Écrins, and the ski village at the top
+    'dauphine': {'kit': ['al', 'it'], 'houses': ['dauphine', 'stretta', 'grange', 'dauphine', 'bottega', 'rimessa', 'chalet'], 'walls': ['#ddd2bc', '#d9bf95', '#e6dfd0', '#cfae88', '#d8cdb8', '#c9a27c', '#e2d6c0'], 'trims': [['#5a3a26', '#8a2a2a'], ['#6f7f86', '#2f4f3f'], ['#7a4a30', '#b5862e'], ['#4a6052', '#24486f'], ['#8a6a4a', '#8a3a2c']], 'wear': .3, 'walkM': 2.4},
+    'station': {'kit': 'al', 'houses': ['chalet', 'hotelalp', 'dauphine', 'hotelalp', 'chalet'], 'walls': ['#e6dfd0', '#ddd2bc', '#d8cdb8', '#e9e4da'], 'trims': [['#8a2a24', '#8a2a24'], ['#2f5a44', '#2f5a44'], ['#5a3a26', '#b5862e'], ['#2f4f7a', '#2f4f7a']], 'wear': .1, 'walkM': 2.8},
 }
 
 

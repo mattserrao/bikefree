@@ -212,6 +212,7 @@ export function decorateRoad(material, road, { widthM = 7, repeatM = 24, marks =
     Object.assign(shader.uniforms, uniforms);
     shader.fragmentShader = shader.fragmentShader
       .replace(anchor('#include <common>'), `#include <common>
+        float rsSett = 0.;   // [france finish] how much of it is cobbles (avenue.js matchRoad leaves those alone)
         ${fr ? '#define RS_FR\n        uniform sampler2D rsMarks; uniform vec3 rsMarksDims;' : ''}${de ? '#define RS_DE\n        uniform sampler2D rsMarks; uniform vec3 rsMarksDims;' : ''}
         uniform vec4 rsBaseA; uniform vec4 rsBaseB; uniform vec4 rsBaseC; uniform vec4 rsBaseD;
         uniform vec4 rsSpan[${MAX_ZONES}]; uniform vec4 rsA[${MAX_ZONES}]; uniform vec4 rsB[${MAX_ZONES}]; uniform vec4 rsC[${MAX_ZONES}]; uniform vec4 rsD[${MAX_ZONES}];
@@ -266,6 +267,7 @@ ${HASH_GLSL}
           float narrowed = smoothstep(.05, .2, W0 * .5 - paved);
           paint *= mix(1., keepCentre, centreLine) * (1. - edgeLine * max(narrowed, D.w));   // (D.w: the zone has no edge lines)
           ${region ? 'float rsTown = 0.;' : ''}
+          rsSett = 0.;
           ${fr ? `          {
             // the French markings, in metres (frenchMarkings): white paint on a plain road texture
             float bin = floor(max(s, 0.) / rsMarksDims.z);
@@ -371,7 +373,7 @@ ${region ? `            // [route polish 3] the country's own lines (toolbox/reg
             setCol = mix(setCol, vec3(.035, .033, .03), joint * .9 * nearC);
             setCol = mix(setCol, vec3(.14, .135, .125), (1. - nearC) * .4);
             setCol *= 1. - tracks * .12 * wearK;
-            asphalt = mix(asphalt, setCol * tone, D.z);
+            asphalt = mix(asphalt, setCol * tone, D.z); rsSett = D.z;
             paint *= 1. - D.z;
           }${de ? `
           if (deCode > .5) {

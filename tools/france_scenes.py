@@ -161,6 +161,9 @@ def roubaix():
     S['roadStub'] = {'lengthM': 4, 'markings': 'it'}
     S['places']['trimM'] = 5.2
     S['preview'] = {'positionM': 6900, 'camera': 'chase'}
+    # [france finish, 19 Dec 2026] the villages of the Pévèle and Roubaix's own streets in brick, the sun low behind the race
+    old_town(S, [(215, 385), (520, 610), (1300, 1450), (4290, 4920), (8640, 9680), (10420, 12520), (17350, 18250), (20950, TRACK - 70)], region='nord', seed=59, sun=(21, 232), baked='golden', colours={'top': '#4a86c8', 'horizon': '#dcd8cc', 'sun': '#ffd8a4', 'hemiSky': '#e8e8e6', 'hemiGround': '#929070'}, hemiI=1.6, sunI=3.1, exposure=1.08, saturation=.98, air=.4, lines=True, bounce=.2, strings=False,
+             busy=[(8800, 9700), (11300, 11800), (17400, 17700), (20950, TRACK)], grade={'saturation': 1.0, 'contrast': .08, 'warm': .1, 'lift': .014, 'sun': 1.14, 'sky': 1.0})
     return S
 
 
@@ -228,6 +231,9 @@ def ventoux():
     S['roadStub'] = {'lengthM': 1, 'markings': 'it'}
     S['places']['trimM'] = 5.2
     S['preview'] = {'positionM': 18200, 'camera': 'chase'}
+    # [france finish, 19 Dec 2026] Bédoin, Sainte-Colombe and Saint-Estève in ochre under a morning sun
+    old_town(S, [(10, 232), (3775, 3965), (5030, 5110), (5570, 5780)], region='provence', seed=21, sun=(27, 96), baked='morning', colours={'top': '#3578cc', 'horizon': '#cfdde2', 'sun': '#ffe0b0', 'hemiSky': '#e8ebec', 'hemiGround': '#a39a72'}, hemiI=1.6, sunI=3.1, exposure=1.08, saturation=1.0, air=.35, lines=True, bounce=.26,
+             busy=[(10, 232), (3850, 3965)], grade={'saturation': 1.02, 'contrast': .08, 'warm': .12, 'lift': .012, 'sun': 1.14, 'sky': 1.02})
     return S
 
 
@@ -310,7 +316,20 @@ def paris():
     S['finishView'] = {**FINISH_VIEW, 'coastM': 50, 'bearingDeg': 296, 'side': 'left', 'pushM': 6, 'liftM': 8, 'pitchDeg': 4, 'arcM': 8, 'arcUpM': 4}   # (up the avenue: the Arc against the evening)
     S['roadStub'] = {'lengthM': 4, 'markings': 'it'}
     S['preview'] = {'positionM': 11070, 'camera': 'chase'}
+    # [france finish, 19 Dec 2026] the real city from the map (cityBlocks), the avenues' lanes (avenue), Montmartre's and the boulevard's own fronts where they stand at your elbow (old_town)
+    S.pop('buildingKit'); S['andenes']['zones'] = []; S['streetFurniture'] = False; S['vista']['haze'].update(strength=.22, rangeM=9000); S['atmosphere']['airDensity'] = .00016; S['road']['tint'] = [1.08, 1.05, .98]
+    Q = lambda a, b, kind, **o: {'fromM': a, 'toM': b, 'kind': kind, **o}
+    S['cityBlocks'] = {'dusk': .25, 'streetLight': 0, 'reliefM': 34, 'chunkM': 260, 'sky': {'top': '#4a84c8', 'horizon': '#e4d4bc'}, 'zones': [Q(0, LEPIC, 'haussmann'), Q(LEPIC, LAMARCK + 100, 'castizo', minM=9, maxM=17), Q(LAMARCK + 100, END + 1, 'haussmann')],
+                       'far': {'file': 'routes/scenes/paris-farcity.json', 'kind': 'haussmann', 'storeys': [5, 7], 'floorM': 20, 'maxBlocks': 1800, 'tallM': 12}}
+    av = lambda a, b, l, r_, wl=4, wr=8, bl='stone', br='stone': {'fromM': a, 'toM': b, 'left': l, 'right': r_, 'walkL': wl, 'walkR': wr, 'beyondL': bl, 'beyondR': br}
+    S['avenue'] = {'asphalt': '#85817d', 'walk': '#aaa294', 'kerb': '#b9b1a3', 'stone': '#b0a795', 'stretches': [av(0, 430, 9, 5), av(700, 1600, 6.8, 4.4), av(2010, 3180, 6.8, 4.4), av(3260, 3600, 6.8, 4.4), av(7120, 9740, 6.8, 4.4), av(10120, 11900, 9, 5), av(15480, END, 9, 5)], 'junctions': [], 'crossings': [220, 760, 1100, 1420, 2100, 2500, 2860, 3140, 3420, 7260, 7700, 8200, 8700, 9200, 9640, 10300, 10700, 11100, 15700, 15900]}
+    BC = REGIONS['paris']['houses']
+    old_town(S, [(LEPIC + 14, 4600), (4960, 5130), (5400, 6520, BC, {'walkM': 4})], region='montmartre', seed=13, sun=(19, 262), baked='golden', colours={'top': '#4a84c8', 'horizon': '#e4d4bc', 'sun': '#ffd09a', 'hemiSky': '#e9e6e0', 'hemiGround': '#a3978a'}, hemiI=1.5, sunI=3.1, exposure=1.04, saturation=.97, air=.35, lines=True, bounce=.24,
+             busy=[(LEPIC, 4200), (4480, 5300)], grade={'saturation': .98, 'contrast': .08, 'warm': .08, 'lift': .015, 'sun': 1.12, 'sky': 1.0}, open=[[48.88739, 2.33722, 9], [48.88671, 2.34302, 30]])
     return S
+
+
+from old_town import REGIONS, old_town      # [france finish, 19 Dec 2026]
 
 
 SCENES = {'roubaix': roubaix, 'ventoux': ventoux, 'paris': paris}
