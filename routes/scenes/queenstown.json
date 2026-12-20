@@ -64,6 +64,7 @@
   "streams": [{"name": "Shotover River", "widthM": 30, "minRoadM": 12, "belowRoadM": 4, "color": "#5f8f9c", "path": [[-44.995, 168.759], [-44.9962, 168.7584], [-44.9974, 168.7576], [-44.9986, 168.7574], [-44.9998, 168.7577], [-45.0012, 168.7582], [-45.0024, 168.758], [-45.0036, 168.7572], [-45.0048, 168.756], [-45.006, 168.7555], [-45.0082, 168.756], [-45.011, 168.758]]}],
   "finishView": {"coastM": 26, "brakeMps2": 2.6, "lane": -0.28, "turnDeg": 70, "side": "left", "swingS": 6, "holdS": 4, "arcM": 8, "arcUpM": 4, "liftM": 9, "summaryDelayS": 30, "pushM": 10, "pitchDeg": 2, "viewDeg": 112, "bearingDeg": 196, "clear": {"fromDeg": 130, "toDeg": 260, "rM": 150, "dipDeg": 3, "buildM": 60, "nearDeg": [140, 250]}},
   "rocks": {"kind": "schist", "amount": 0.9, "sizeM": 10, "veg": 0.6, "crags": 0.6},
+  "homes": {"set": "southisland", "map": true, "seed": 1113},
   "scrub": {"kinds": {"tussock": 6, "thorn": 2, "bracken": 1}, "perHa": 190, "stones": 0.6, "tufts": 0.7, "tuftTint": [0.84, 0.74, 0.5], "edge": {"bush": 3, "sapling": 2, "bracken": 3}},
   "relief": {"amount": 1, "drama": 0.3, "sharpen": 1, "gullyM": 440, "depth": 0.24},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 1.0, "highlights": [0.53, 0.51, 0.48]},
