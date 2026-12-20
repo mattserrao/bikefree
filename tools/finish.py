@@ -44,15 +44,15 @@ LIGHT = {
 }
 
 
-def F(climate, light, az=None, *, ground='#8f9674', elev=None, sat=1.0, scrub=None, relief=None, high=None, trees=None, haze=None, no=(), **also):
-    """az: where the sun stands (None: where it is now); ground: the light the ground gives back; high: treeline plants from this height; haze: scene vista.haze; no: 'scrub', 'relief', 'light'; also: whole scene keys."""
-    return dict(climate=climate, light=light, az=az, ground=ground, elev=elev, sat=sat, scrub=scrub or {}, relief=relief or {}, high=high, trees=trees or {}, haze=haze, no=no, also=also)
+def F(climate, light, az=None, *, ground='#8f9674', elev=None, sat=1.0, scrub=None, relief=None, high=None, trees=None, haze=None, snow=None, no=(), **also):
+    """az: where the sun stands (None: where it is now); ground: the light the ground gives back; high: treeline plants from this height; haze: scene vista.haze; snow: how white the tops are (0–1); no: 'scrub', 'relief', 'light'; also: whole scene keys."""
+    return dict(climate=climate, light=light, az=az, ground=ground, elev=elev, sat=sat, scrub=scrub or {}, relief=relief or {}, high=high, trees=trees or {}, haze=haze, snow=snow, no=no, also=also)
 
 
 FINISH = {
     # Switzerland, Austria, the Dolomites, the Stelvio
-    'stelvio': F('alp', 'morning', high=1900), 'furka': F('alp', 'afternoon', high=1500), 'tremola': F('alp', 'morning', high=1500), 'glockner': F('alp', 'morning', high=1750),
-    'lavaux': F('hills', 'late', ground='#a89a78', scrub={'perHa': 60}), 'trecime': F('alp', 'afternoon', high=1850, relief={'drama': .35, 'gullyM': 360, 'depth': .28}),
+    'stelvio': F('alp', 'morning', high=1900, snow=.95, scrub={'tuftMaxM': 2450, 'maxM': 2600}), 'furka': F('alp', 'afternoon', high=1500, snow=.8, scrub={'tuftMaxM': 2400}), 'tremola': F('alp', 'morning', high=1500), 'glockner': F('alp', 'morning', high=1750, snow=.85, scrub={'stoneColor': '#85888a', 'tuftMaxM': 2350}),
+    'lavaux': F('hills', 'late', ground='#a89a78', scrub={'perHa': 60}), 'trecime': F('alp', 'day', high=1850, elev=38, sat=.94, relief={'drama': .35, 'gullyM': 360, 'depth': .28}),
 }
 
 
@@ -75,9 +75,23 @@ def apply(rid, S):
         S['trees'] = {'look': 'fine', **S['trees']}; T = S['suite']['trees']
         for k in ('blackpine0', 'blackpine1'):
             if T.get(k) == 'whitepine': T[k] = 'pino'
+        if T.get('oak0') == 'gambel' and S.get('season') != 'fall': T['oak0'] = 'roverella'      # (a desert oak in its autumn red, in an alpine June)
         T.update(q['trees'])
+    # the asphalt: grey in this light (the old browns and the photo-measured factors of road-balance.js were against the old light)
+    if 'light' not in q['no']:
+        for z in S.get('road', {}).get('zones', []):
+            if z.get('surface') in ('fresh', 'worn', 'alpine', 'patched', 'chipseal', None): z['warm'] = min(z.get('warm', .06), .08); z['tone'] = min(z.get('tone', 1.16), 1.24)
+    # snow: a steeper mountain sheds what lay on its smooth old self; it is held in the gullies and laid over the tops again
+    if q['snow'] and S.get('vista'): S['vista']['snow'] = {**(S['vista'].get('snow') or {}), 'gullies': 1, 'ledges': .8, 'blanket': q['snow']}
     for k, v in q['also'].items(): S[k] = {**S[k], **v} if isinstance(v, dict) and isinstance(S.get(k), dict) else v
     return S
+
+
+def balance():
+    """A finished route's road needs no factor of its own."""
+    import re
+    p = os.path.join(ROOT, 'js/world/toolbox/road-balance.js'); T = open(p).read().split('\n'); names = {json.load(open(os.path.join(ROOT, f'routes/scenes/{r}.json'))).get(k) for r, q in FINISH.items() if 'light' not in q['no'] for k in ('title', 'region')}
+    keep = [l for l in T if not ((m := re.match(r'  "([^"]+)": \[', l)) and m[1] in names)]; len(keep) < len(T) and (open(p, 'w').write('\n'.join(keep)), print(f'road-balance.js: {len(T) - len(keep)} factors gone'))
 
 
 def script_of(rid):
@@ -98,6 +112,6 @@ if __name__ == '__main__':
     ids = [a for a in sys.argv[1:] if not a.startswith('-')]
     for rid in ids:
         if rid not in FINISH: sys.exit(f'{rid}: give it a line in FINISH first')
-        write(rid)
+        write(rid); balance()
         if '--scene' not in sys.argv and json.load(open(os.path.join(ROOT, f'routes/scenes/{rid}.json'))).get('relief'): import relief; relief.relief(rid)
     if '--scene' not in sys.argv: subprocess.run(['node', 'tools/polish/ride_check.mjs', *ids, '--brief'], cwd=ROOT)

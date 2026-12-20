@@ -30,7 +30,7 @@ export const rockGround = (vk) => /* glsl */`
             vec4 r = rkFace(bfFd, rkGx, rkGy); float far = 1. - smoothstep(4500., 7000., bfDistance);
             float is = ${vk ? 'max(vkRock * (1. - vkScreeMask), bfCliff) * (1. - vkSnowAll)' : 'bfCliff'} * (1. - smoothstep(.5, .8, bfSnow));
             // where the slope is only steep the rock breaks through the turf, in ribs along its beds
-            float out_ = smoothstep(.07, .2, bfSl2) * smoothstep(.5, .62, r.z * .34 + bfPatches * .42 + bfSl2 * .55) * (1. - is) * min(1., rkP.w) * (1. - smoothstep(.5, .8, bfSnow)); diffuseColor.rgb = mix(diffuseColor.rgb, bfStone, out_ * .9); is = max(is, out_);
+            float out_ = smoothstep(.07, .2, bfSl2) * smoothstep(.5, .62, r.z * .34 + bfPatches * .42 + bfSl2 * .55) * (1. - is) * min(1., rkP.w) * (1. - smoothstep(.5, .8, bfSnow))${vk ? ' * (1. - vkSnowAll)' : ''}; diffuseColor.rgb = mix(diffuseColor.rgb, bfStone, out_ * .9); is = max(is, out_);
             float k = is * min(1.2, rkP.w) * far; diffuseColor.rgb *= mix(1., clamp(r.z, .28, 1.75), min(1., k));
             float ledge = smoothstep(.60, .72, r.w) * rkP.z * is * (1. - smoothstep(.62, .85, bfSlope)) * (1. - smoothstep(bfSnowLine - 400., bfSnowLine, bp.y)); diffuseColor.rgb = mix(diffuseColor.rgb, bfGrassCol * (.55 + .5 * r.z), ledge * .75);
             rkN = r.xy * k * (1. - ledge * .6); rkK = k; }

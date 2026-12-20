@@ -22,6 +22,7 @@ by tools/alps_scenes.py ("kits", "place"). Origin: the foot's centre on the grou
 """
 import math, os, random, sys
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, B)
 for d in ('norge', 'aotearoa', 'ellada', 'nippon', 'espana', 'france', 'italia'): sys.path.insert(0, os.path.join(B, d))
 from france import K, bar, bx, cyl, gable, hip, dome, seg, DARK, GLASS, IRON
 import espana as ES
@@ -280,6 +281,8 @@ def chillon(lod):
     return M
 
 
+from vines import hedge
+REB = ('#5d7534', '#667f38', '#718b3e', '#7c9444', '#8a9648')
 def rebe(lod, w=24):
     """A vine terrace, 24 m along x: a dry stone wall 2.2 m high, above it four rows of vines in leaf on their stakes, stone steps at one end."""
     M = K.Mesh(f'rebe-{lod}'); R = random.Random(21); n = (30, 14, 6)[lod]
@@ -288,15 +291,14 @@ def rebe(lod, w=24):
         for j in range((5, 3, 2)[lod]): m = (5, 3, 2)[lod]; z0, z1 = -1 + 3.2 * j / m, -1 + 3.2 * (j + 1) / m; bx(M, x0 + .01, x1 - .01, -.6, -.04 - .05 * j + R.uniform(0, .06), z0, z1 - .02, R.choice(('#a8a08c', '#988f7c', '#b5ad98', '#8c8474')))
     M.face([(-w / 2, -.5, 2.2), (w / 2, -.5, 2.2), (w / 2, -10, 3.2), (-w / 2, -10, 3.2)], '#8f7f5c')
     for r in range(4):
-        y = -1.8 - 2.2 * r; z = 2.3 + .11 * (-y); [bx(M, x - .04, x + .04, y - .04, y + .04, z - .3, z + 1.5, HOLZ_L) for x in range(-11, 12, 2 if lod < 2 else 5)]; m = (24, 12, 6)[lod]; q = w / m
-        for k in range(m): x = -w / 2 + w * (k + .5) / m + R.uniform(-.1, .1); c = R.choice(('#667f38', '#718b3e', '#5d7534', '#7c9444', '#8a9648')); h = R.uniform(1.0, 1.35); dome(M, x, y + R.uniform(-.08, .08), z + .22, [(q * .34, 0), (q * .58, h * .35), (q * .5, h * .75), (0, h)], c, (6, 5, 4)[lod])
+        y = -1.8 - 2.2 * r; z = 2.3 + .11 * (-y); [bx(M, x - .04, x + .04, y - .04, y + .04, z - .3, z + 1.5, HOLZ_L) for x in range(-11, 12, 2 if lod < 2 else 5)]; hedge(M, -w / 2, w / 2, y, lod, R, (15, 5, 0)[lod], bx, z, REB)      # (leaves, not balls: tools/blender/vines.py)
     [bx(M, w / 2 - 1.2, w / 2, -.2 + .28 * (7 - k) - .3, -.2 + .28 * (7 - k), -.6, .28 * k + .2, STE_L) for k in range(8)]; return M
 
 
 def rebef(lod):
     """A vine terrace for the hill above, 50 m along x, light enough for hundreds: a wall and three rows in long clumps."""
     M = K.Mesh(f'rebef-{lod}'); R = random.Random(31); n = (10, 6, 4)[lod]; [bx(M, -25 + 50 * k / n, -25 + 50 * (k + 1) / n, -.6, 0, -3, 1.9 + R.uniform(-.08, .08), R.choice(('#a8a08c', '#988f7c', '#b5ad98'))) for k in range(n)]; M.face([(-25, -.5, 1.9), (25, -.5, 1.9), (25, -9.5, 2.8), (-25, -9.5, 2.8)], '#86804e')
-    for r in range(3): y = -2 - 2.8 * r; z = 2 + .1 * -y; m = (14, 7, 4)[lod]; [bx(M, -25 + 50 * (k + .04) / m, -25 + 50 * (k + .96) / m, y - .45, y + .45, z, z + R.uniform(1, 1.35), R.choice(('#667f38', '#718b3e', '#5d7534', '#7c9444'))) for k in range(m)]
+    for r in range(3): y = -2 - 2.8 * r; z = 2 + .1 * -y; hedge(M, -25, 25, y, lod, R, (4, 1, 0)[lod], bx, z - .3, REB)
     return M
 
 
