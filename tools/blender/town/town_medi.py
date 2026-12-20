@@ -405,6 +405,30 @@ def jnane(m):
             for (p, q, w0, w1) in zip(P, P[1:], (.15, 1, .8), (1, .8, .05)): m.face([(p[0] - s[0] * w0, p[1] - s[1] * w0, p[2] - .12 * w0), (q[0] - s[0] * w1, q[1] - s[1] * w1, q[2] - .12 * w1), q, p], (0, 0, 1), '#5d7440', IR, smooth=[Z] * 4); m.face([(p[0] + s[0] * w0, p[1] + s[1] * w0, p[2] - .12 * w0), (q[0] + s[0] * w1, q[1] + s[1] * w1, q[2] - .12 * w1), q, p], (0, 0, 1), '#6f864c', IR, smooth=[Z] * 4)
 
 
+
+@kit('mc', 11.6, 7.6, 1)
+def rempart(m):
+    """twelve metres of the red ramparts: packed earth in lifts a metre high, the holes the scaffolding left, merlons"""
+    W, H, D = 11.6, 7.6, 2.4; R = m.r; n = 8 if m.l == 0 else 4
+    wall(m, -W / 2, W / 2, -1.6, H, 0, [], EARTH, PL, 1, splits=[.6, 1.7, 2.8, 3.9, 5.0, 6.1]); m.face([(-W / 2, -D, -1.6), (W / 2, -D, -1.6), (W / 2, -D, H), (-W / 2, -D, H)], (0, -1, 0), EARTH, PL, 1); [m.face([(x, 0, -1.6), (x, -D, -1.6), (x, -D, H), (x, 0, H)], (q, 0, 0), EARTH, PL, 1) for x, q in ((-W / 2, -1), (W / 2, 1))]; m.face([(-W / 2, 0, H), (W / 2, 0, H), (W / 2, -D, H), (-W / 2, -D, H)], (0, 0, 1), EARTH, PL, 1)
+    if m.l < 2:
+        for j, z in enumerate((1.15, 2.25, 3.35, 4.45, 5.55, 6.65)):
+            for i in range(n):
+                x = -W / 2 + (i + .5 + .25 * (j % 2)) * W / n + R.uniform(-.12, .12)
+                if abs(x) < W / 2 - .2 and R.random() < .86: m.box(x - .08, x + .08, .001, .012, z - .08, z + .08, '#241a14', IR, skip='blrtu')
+    k = 11
+    for i in range(k if m.l < 2 else 6): q = k if m.l < 2 else 6; x = -W / 2 + (i + .5) * W / q; w = W / q * .6; m.box(x - w / 2, x + w / 2, -.5, 0, H, H + .62, EARTH, PL, skip='u', paint=1); m.l < 2 and m.face([(x - w / 2, 0, H + .62), (x + w / 2, 0, H + .62), (x, -.1, H + .95), (x, -.1, H + .95)][:3], (0, 1, .3), EARTH, PL, 1)
+    m.l < 2 and m.face([(-W / 2, .55, 0), (W / 2, .55, 0), (W / 2, 0, .75), (-W / 2, 0, .75)], (0, 1, 1), '#e0cdb8', AD, 1)
+
+
+@kit('mc', 6.4, 9.8, 1, rare=.5)
+def bastion(m):
+    """one of the wall's square towers, standing forward of it"""
+    W, H, D = 6.4, 9.8, 5; y = .9; wall(m, -W / 2 + .3, W / 2 - .3, -1.6, H, y, [], EARTH, PL, 1, splits=[1.2, 3.2, 5.2, 7.2]); [m.face([(x, y, -1.6), (x, -D, -1.6), (x, -D, H), (x, y, H)], (q, 0, 0), EARTH, PL, 1) for x, q in ((-W / 2 + .3, -1), (W / 2 - .3, 1))]; m.face([(-W / 2 + .3, y, H), (W / 2 - .3, y, H), (W / 2 - .3, -D, H), (-W / 2 + .3, -D, H)], (0, 0, 1), EARTH, PL, 1)
+    m.box(-W / 2 + .2, W / 2 - .2, -D, y + .08, H - 1.1, H - .9, '#f0e6dc', PL, skip='b', paint=1); [m.box(x - .42, x + .42, y - .5, y, H, H + .8, EARTH, PL, skip='u', paint=1) for x in (-2.4, -.8, .8, 2.4)]
+    if m.l < 2: [m.box(x - .08, x + .08, y, y + .012, z - .08, z + .08, '#241a14', IR, skip='blrtu') for z in (1.2, 2.3, 3.4, 4.5, 5.6, 6.7, 7.8) for x in (-2, -.7, .7, 2)]; m.box(-.13, .13, y, y + .012, 5.9, 6.9, '#241a14', IR, skip='blrtu'); m.leaves(60, lambda R: (R.gauss(0, .5), -1.5 + R.gauss(0, .5), H + 1.0 + R.gauss(0, .12)), ('#6b5640', '#8a7050', '#57452f'), .34, (0, .2, 1))
+
+
 NOTE = {'eu': 'A town of the Basque coast', 'as': 'An Asturian village', 'bc': 'A city of 1900', 'nb': 'The north of France', 'al': 'The Alps of the Dauphiné', 'mc': 'Morocco'}
 if __name__ == '__main__':
     for k in sys.argv[1:] or SETS: T.write(f'models/town/town-{k}.json', SETS[k], f'{NOTE[k]}: tools/blender/town/town_medi.py')
