@@ -65,5 +65,7 @@
   "sky": {"shafts": 1, "flare": 2},
   "oldTown": {"kit": ["models/town/town-mc.json", "models/town/town-things.json"], "trims": [["#5a3826", "#3f6a8a"], ["#2f5a52", "#6b4a2c"], ["#6b4a2c", "#2f5f7a"], ["#3f6a8a", "#e0d4c0"]], "under": {"color": "#a87c58", "surface": 8}, "wear": 0.75, "seed": 153, "stretches": [{"fromM": 10, "toM": 190, "roadM": 3.5, "walkM": 2.2, "slabs": false, "houses": ["dar", "tighremt", "souk", "riad", "dar", "jnane"]}, {"fromM": 11385, "toM": 11490, "roadM": 3.5, "walkM": 2.2, "slabs": false, "houses": ["dar", "tighremt", "souk", "riad", "dar", "jnane"]}, {"fromM": 15530, "toM": 15940, "roadM": 3.5, "walkM": 2.2, "slabs": false, "houses": ["dar", "tighremt", "souk", "riad", "dar", "jnane"]}, {"fromM": 17275, "toM": 17490, "roadM": 3.5, "walkM": 2.2, "slabs": false, "houses": ["dar", "tighremt", "souk", "riad", "dar", "jnane"]}], "busy": [[10, 190], [15640, 15860]], "bounce": {"color": "#d0ab86", "k": 0.26}, "walls": ["#c29a78", "#b58a68", "#ceac8a", "#bb8f6c", "#d6bb9c", "#a98062"], "strings": [[40, 170, 28], [11415, 11470, 28], [15560, 15920, 28], [17305, 17470, 28]]},
   "finishView": {"coastM": 26, "brakeMps2": 2.6, "lane": -0.28, "turnDeg": 70, "side": "left", "swingS": 6, "holdS": 4, "arcM": 8, "arcUpM": 5, "liftM": 14, "summaryDelayS": 30, "pushM": 8, "pitchDeg": -4, "viewDeg": 112, "bearingDeg": 20},
-  "rocks": {"kind": "schist", "amount": 1, "sizeM": 10, "veg": 0.2, "crags": 0.9}
+  "rocks": {"kind": "schist", "amount": 1, "sizeM": 10, "veg": 0.2, "crags": 0.9},
+  "scrub": {"kinds": {"thorn": 4, "sage": 2, "juniper": 1}, "perHa": 150, "stones": 1, "tufts": 0.3, "tuftTint": [0.9, 0.74, 0.42]},
+  "relief": {"amount": 1.1, "drama": 0.3, "sharpen": 0.9, "gullyM": 440, "depth": 0.24}
 }

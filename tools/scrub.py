@@ -25,7 +25,7 @@ LAND = {
     'swartberg': (G({'karoo': 4, 'sage': 3, 'thorn': 1}, 150, .9, .4, STRAW, (1200, {'fynbos': 4, 'tussock': 2, 'sage': 1})), M(1.1, .3, 1, 420, .24)),
 }
 
-LIVE = ['sacalobra', 'angliru', 'jaizkibel', 'ventoux', 'alpedhuez', 'roubaix']      # the routes that have it (their grids cut by tools/relief.py too): a scene script writes it into these only
+LIVE = ['sacalobra', 'angliru', 'jaizkibel', 'ventoux', 'alpedhuez', 'roubaix', 'dades', 'tichka']      # the routes that have it (their grids cut by tools/relief.py too): a scene script writes it into these only
 
 
 def apply(rid, S):
