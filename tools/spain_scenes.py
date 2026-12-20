@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import italy_scenes as I
 from italy_scenes import FINISH_VIEW, ITA_CROWNS, ITA_TREES, SC, kit, med_vegetation, put, walls
 from france_scenes import col, info, pinned, road_spots, town
+from old_town import REGIONS, old_town
 
 ES, NARANJA = ['h', '#b8202c', '#f0b81e', '#f0b81e', '#b8202c'], ['h', '#ff7a1a']
 WORDS = ['¡VAMOS!', '¡VENGA!', '¡VENGA, VENGA!', '¡ÁNIMO!', '¡DALE!', 'A TOPE', '¡ARRIBA!', 'SIN MIEDO', 'VAMOS LOLA', 'VENGA CHEMA', 'ÁNIMO NURIA', 'PIERNAS', '¡OLÉ!', 'YA ESTÁ']
@@ -111,6 +112,13 @@ def jaizkibel():
     P += parked(R, CARS, [(m, R.choice(('left', 'right'))) for m in (430, 620, 840, 1240, GUADA + 30, GUADA + 40, ALTO + 190, ALTO + 202, KANT + 20, 17300, 17700, 18100, 18900, 21260, 21900, 22200, 24000, 24250, 24600, 24900, 25150)])
     S['life'].update(eagles=3, sheep=[{'atM': 8600, 'radiusM': 240, 'count': 26, 'lateralM': 90}, {'atM': 11400, 'radiusM': 260, 'count': 24, 'lateralM': 100}], cows=[{'atM': 3100, 'radiusM': 200, 'count': 8, 'lateralM': 90}])
     S['finishView'] = {**FINISH_VIEW, 'coastM': 30, 'bearingDeg': 250, 'side': 'left', 'pushM': 4, 'liftM': 7, 'pitchDeg': 0, 'arcM': 8, 'arcUpM': 4}
+    # [spain finish, 19 Dec 2026] Hondarribia and Lezo in painted timber, Pasaia's quay, San Sebastián's sandstone blocks; the sun of a late afternoon, ahead along the Zurriola
+    CITY = REGIONS['donostia']; BC = CITY['houses']; EU_ = ['vasca', 'marinera', 'solariega', 'taberna', 'estrechaeu', 'vasca', 'marinera', 'taberna']; VIL = ['caserioa', 'vasca', 'estrechaeu', 'taberna']; dono = {'walls': CITY['walls'], 'walkM': 3.6}
+    S['treeRows'] = [q for q in S['treeRows'] if not (q['fromM'] < 700 or 22800 < q['fromM'] < 25200)]
+    old_town(S, [(14, 470, EU_), (18545, 18760, VIL), (20590, 21190, EU_, {'sides': ['left'], 'walkM': 3}), (22870, 23330, BC, dono), (23430, 24480, BC, dono), (25370, 26150, BC, {**dono, 'sides': ['left']}), (26342, FIN - 6, BC, dono)], region='euskadi', kit=['eu', 'bc'], seed=71, sun=(27, 246), baked='afternoon',
+             colours={'top': '#3f7cc4', 'horizon': '#cbd9df', 'sun': '#ffe0b4', 'hemiSky': '#e6eaec', 'hemiGround': '#8f9468'}, hemiI=1.7, sunI=3.0, exposure=1.1, saturation=.96, air=.35, lines=True, bounce=.2, strings=False,
+             busy=[(0, 260), (18545, 18600), (21060, 21200), (23230, 23620), (25690, 26150), (26342, FIN)], grade={'saturation': 1.0, 'contrast': .08, 'warm': .12, 'lift': .012, 'sun': 1.12, 'sky': 1.0})
+    S['oldTown']['strings'] = [[40, 450, 26], [18570, 18740, 28]]
     S['preview'] = {'positionM': 8700, 'camera': 'chase'}
     return S
 
@@ -127,7 +135,7 @@ def sacalobra():
     S['osm'].update(corridorM=1300); S['places'].update(buildingsM=300)
     S['terrainBuild'].update(coastline='n', padM=8000, spotHeights=road_spots('sacalobra', ((6650, 6850), (8300, 10080))), spotReachM=80)
     S['sound'] = {'note': 'small waves on the shingle, goat bells off the rock, swifts; applause at the pass', 'base': {'woods': .25, 'open': .25}}
-    S['timeOfDay'] = 'midday'; S['lighting'] = {'baked': 'midday', 'sun': {'elev': 46, 'az': 118}, 'windowM': 6000, 'tune': {'top': '#2f7fd2', 'horizon': '#cfe4ee', 'sun': '#fff1d8'}}
+    S['timeOfDay'] = 'midday'; S['lighting'] = {'baked': 'morning', 'sun': {'elev': 34, 'az': 112}, 'windowM': 6000, 'tune': {'top': '#2f7fd2', 'horizon': '#cfe4ee', 'sun': '#fff1d8'}}
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.12, 'contrast': .09, 'warm': .3, 'lift': .01, 'sun': 1.15, 'sky': 1.04}}
     S['biome'] = 'coast'
     S['palette'] = {**S['palette'], 'grass': '#a39b68', 'meadow': '#b1a674', 'rock': '#cfc9ba', 'cliff': '#c9bda2', 'cutRock': '#c6b492', 'scree': '#d2cab8', 'sand': '#d8cdb2', 'water': '#136f92', 'shallowWater': '#3fb0b4', 'forest': '#4a6237', 'canopy': '#3f552f', 'shrub': '#66733c', 'hay': '#b5a86a', 'farmland': '#a39c60', 'village': '#b3a68a', 'villageAmount': .6, 'farTint': '#9db3c4', 'farTintAmount': .32, 'alpineScree': 2, 'turfNeutral': 1}
@@ -227,6 +235,9 @@ def angliru():
     S['life'].update(eagles=4, ravens=7, cows=[{'atM': 5800, 'radiusM': 200, 'count': 10, 'lateralM': 80}, {'atM': 12500, 'radiusM': 240, 'count': 14, 'lateralM': 80}], sheep=[{'atM': 8900, 'radiusM': 220, 'count': 18, 'lateralM': 90}])
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'brakeMps2': 4, 'bearingDeg': 12, 'side': 'left', 'pushM': 10, 'liftM': 16, 'pitchDeg': -4, 'arcM': 10, 'arcUpM': 8}
     S['preview'] = {'positionM': 10420, 'camera': 'chase'}
+    # [spain finish, 19 Dec 2026] La Vega's street: stone, galleries, a granary; the low sun of early morning
+    old_town(S, [(30, 470)], region='asturias', seed=73, sun=(26, 122), baked='morning', colours={'top': '#4a8ad0', 'horizon': '#d3dde0', 'sun': '#ffe2b8', 'hemiSky': '#e6ebee', 'hemiGround': '#8a9468'}, hemiI=1.6, sunI=3.0, exposure=1.08, saturation=1.0, air=.4, lines=True, bounce=.2,
+             busy=[(30, 260)], grade={'saturation': 1.02, 'contrast': .08, 'warm': .1, 'lift': .012, 'sun': 1.14, 'sky': 1.0})
     return S
 
 
@@ -280,6 +291,18 @@ def madrid():
     S['farCity'] = {'box': [-3.722, 40.398, -3.672, 40.436], 'cellM': 84, 'clearM': 198, 'file': 'routes/scenes/madrid-farcity.json', 'storeys': [4, 8], 'mansard': False, 'floorM': 600, 'maxBlocks': 5200, 'tiers': ['balanced', 'high'], 'lowBlocks': 1400,
                     'walls': ['#e0cfae', '#d9b59c', '#e6dac2', '#c9906f', '#dfc7a2'], 'keepOut': [[40.4138, -3.6835, 620], [40.4170, -3.6835, 520], [40.4113, -3.6905, 230], [40.4075, -3.6905, 210], [40.4189, -3.6919, 110], [40.4235, -3.6897, 130], [40.4253, -3.6893, 110], [40.4200, -3.6887, 110], [40.4139, -3.6918, 160], [40.4209, -3.6945, 110]]}
     S['life'] = {'kit': 'wildlife', 'name': 'Madrid', 'ravens': 5, 'eagles': 0, 'moments': []}
+    # [spain finish, 19 Dec 2026] the real city from the map (cityBlocks, as Tokyo's), the boulevards' real lanes (avenue), the Gran Vía's own fronts where you ride past them (old_town)
+    S.pop('buildingKit'); S['andenes']['zones'] = []; S['streetFurniture'] = False
+    Q = lambda a, b, kind, **o: {'fromM': a, 'toM': b, 'kind': kind, **o}
+    S['cityBlocks'] = {'dusk': .3, 'streetLight': 0, 'reliefM': 70, 'chunkM': 300, 'sky': {'top': '#4a80c4', 'horizon': '#e6d2b8'},
+                       'zones': [Q(0, ALCW, 'salamanca'), Q(ALCW, ALCE, 'granvia'), Q(ALCE, 4900, 'salamanca'), Q(4900, 5160, 'castizo', minM=18, maxM=24), Q(5160, END + 1, 'salamanca')], 'far': {'file': 'routes/scenes/madrid-farcity.json', 'kind': 'castizo', 'storeys': [4, 8], 'floorM': 600, 'maxBlocks': 5200, 'tallM': 30}}
+    av = lambda a, b, l, r, wl=3.6, wr=3.6, bl='stone', br='stone': {'fromM': a, 'toM': b, 'left': l, 'right': r, 'walkL': wl, 'walkR': wr, 'beyondL': bl, 'beyondR': br}
+    OUT, BACK = (1975, 2635), (2790, 3475)
+    S['avenue'] = {'asphalt': '#837f7c', 'walk': '#aaa193', 'kerb': '#b5ada0', 'stone': '#b0a694', 'stretches': [av(0, 70, 7, 4.2), av(250, 790, 7, 4.2, 3, 4), av(1010, 1480, 7, 4.2, 3, 4), av(1740, OUT[0], 8, 4.2, 4, 3.4), av(*OUT, 8, 3.5, 0, 0, 'none', 'none'), av(OUT[1], BACK[0], 8, 6, 0, 4, 'none'), av(*BACK, 8, 3.5, 0, 0, 'none', 'none'), av(BACK[1], 3790, 8, 4.2, 4, 3.4), av(3960, 4870, 7, 4.2, 3, 4), av(5125, END, 7, 4.2, 3, 4)],
+                   'junctions': [], 'crossings': [300, 520, 760, 1060, 1300, 1460, 1800, 2010, 2200, 2420, 2610, 2830, 3010, 3240, 3440, 4000, 4280, 4560, 4840, 5200, 5480, 5800, 6030]}
+    MA = REGIONS['madrid']['houses']; S['vista']['haze'].update(strength=.22, rangeM=9000); S['atmosphere']['airDensity'] = .00016; S['road']['tint'] = [1.12, 1.06, .96]
+    old_town(S, [(*OUT, MA, {'sides': ['right'], 'walkM': 3.8}), (*BACK, MA, {'sides': ['right'], 'walkM': 3.8})], region='madrid', seed=74, sun=(17, 268), baked='golden', colours={'top': '#4a80c4', 'horizon': '#e6d2b8', 'sun': '#ffcf94', 'hemiSky': '#e9e2d8', 'hemiGround': '#a8927a'}, hemiI=1.45, sunI=3.1, exposure=1.02, saturation=.98, air=.35, lines=True, bounce=.24, strings=False,
+             busy=[(1975, 2320), (2580, 2635), (2790, 2840), (3120, 3475)], grade={'saturation': .98, 'contrast': .08, 'warm': .08, 'lift': .016, 'sun': 1.12, 'sky': 1.0})
     S['finishView'] = {**FINISH_VIEW, 'coastM': 40, 'bearingDeg': 8, 'side': 'left', 'pushM': 8, 'liftM': 7, 'pitchDeg': 3, 'arcM': 8, 'arcUpM': 4}
     S.pop('roadStub')
     S['preview'] = {'positionM': 2000, 'camera': 'chase'}

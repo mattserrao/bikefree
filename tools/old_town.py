@@ -4,9 +4,9 @@
     from old_town import old_town
     old_town(S, [(40, 606)], region='co', seed=5, sun=(17, 106), baked='morning', colours={…})      # last, just before "return S": it takes the scene's own things out of the way
 
-region: one of REGIONS below (which Blender kit, wall colours, pairs of paint, what shows under fallen plaster). stretches: (fromM, toM) or (fromM, toM, [house names]).
+region: one of REGIONS below (which Blender kit, wall colours, pairs of paint, what shows under fallen plaster). stretches: (fromM, toM), (fromM, toM, [house names]) or (fromM, toM, names or None, {walkM, walls, sides, gaps …}).
 sun: (height, azimuth) in degrees, best 12–24° high and within 40° of the way the street runs. The kits: tools/blender/town/ → models/town/. Drawn by js/world/toolbox/city/old-town.js. A new region: add its houses to
-tools/blender/town/town_andes.py (or a file beside it) and a line here.
+tools/blender/town/town_andes.py or town_medi.py and a line here.
 """
 CAL = ['#ece6d8', '#f0eadc', '#e4dccc', '#ede2cc', '#e2e2da', '#f1e6d0', '#e6dcc4', '#e9e6e0']      # limewash
 REGIONS = {
@@ -26,21 +26,28 @@ REGIONS = {
     # the Sacred Valley: Inca stone at the foot, adobe and lime above
     'valle': {'kit': ['pe', 'ba'], 'houses': ['casainca', 'adobe_', 'posada', 'chicheria', 'celeste', 'cancha'], 'walls': ['#e9e2d2', '#d9b98a', '#e6dcc8', '#c99a6a', '#dfd2ba', '#d0a884', '#ece6da', '#c8a27a'],
               'trims': [['#2a5f9a', '#2a5f9a'], ['#2f6f86', '#8a3a2c'], ['#3a6a4a', '#3a6a4a'], ['#5a3a26', '#8a3a2c'], ['#3f7aa8', '#e6dcc8'], ['#6b4a33', '#6b4a33']], 'under': {'color': '#b08c68', 'surface': 8}, 'wear': .75, 'walkM': 2.5},
+    # [spain finish] the Basque coast: white walls, timber and balconies in one strong paint
+    'euskadi': {'kit': 'eu', 'walls': ['#efe9dc', '#e9e2d2', '#f1ece2', '#e6dcc6', '#ece4d6', '#e2d9c4'], 'trims': [['#8a2a24', '#c9463a'], ['#24563e', '#d9d2c0'], ['#1f4a78', '#d9d2c0'], ['#6b2f26', '#2f6a4a'], ['#2f5f5a', '#c9463a'], ['#7a3a22', '#d9b04a']], 'wear': .12, 'walkM': 2.6},
+    'asturias': {'kit': ['as', 'eu'], 'houses': ['casona_as', 'galeria', 'caserioa', 'horreo', 'casona_as', 'estrechaeu', 'galeria'], 'walls': ['#ece6d8', '#e0d2b4', '#e6dfd0', '#d9c7a0', '#efe9dc'], 'trims': [['#5a3a26', '#8a6a4a'], ['#2f5a44', '#c9b890'], ['#6b3a26', '#b08a5a'], ['#3a5a6a', '#d9d2c0']], 'wear': .3, 'walkM': 2.4},
+    # a city of 1900: San Sebastián in sandstone, Madrid in stone, ochre and rose, Paris in cream stone
+    'donostia': {'kit': 'bc', 'houses': ['ensanche', 'cafegran', 'hotelito', 'ensanche', 'balcones'], 'walls': ['#d9c8a4', '#d3c09a', '#dccdae', '#cdb88f', '#e0d4ba'], 'trims': [['#3a2a22', '#e6e0d2'], ['#24433a', '#24433a'], ['#5a2a26', '#8a2f2a'], ['#2a3a4a', '#2f5f86']], 'wear': .1, 'walkM': 3.4},
+    'madrid': {'kit': 'bc', 'houses': ['granvia', 'balcones', 'cafegran', 'granvia', 'hotelito', 'balcones', 'ensanche'], 'walls': ['#dccdb0', '#d9b98f', '#e2d6c0', '#cf9f80', '#d8c49c', '#e6dcc8', '#c98f74', '#d3c3a6'], 'trims': [['#3a2a22', '#8a2f2a'], ['#2a3f38', '#2f6a4a'], ['#4a3226', '#b5862e'], ['#22303f', '#24507a']], 'wear': .14, 'walkM': 4},
+    'paris': {'kit': 'bc', 'houses': ['ensanche', 'cafegran', 'ensanche', 'hotelito', 'cafegran'], 'walls': ['#ddd3bd', '#d6cab1', '#e2d9c6', '#d0c2a6', '#e6dfd0'], 'trims': [['#24332e', '#8a2a2a'], ['#3a2420', '#2f4f3f'], ['#1f2d3f', '#24486f'], ['#4a2a24', '#b5862e']], 'wear': .06, 'walkM': 4},
 }
 
 
 def old_town(S, stretches, *, seed, sun, baked, colours, hemiI=1.95, sunI=3.5, exposure=1.12, saturation=.9, air=.3, strings=True, region=None, walls=None, busy=(), slabs=False, walkM=None, kit=None, tone=.92, lines=False, grade=None, bounce=.36, **town):
     """[finish pilot, 19 Dec 2026] The old street and its low light, as on Siena: stretches [(fromM, toM)] closed on both sides by the town houses; the scene's own things, pavements and trees there give way. A stretch may name its houses: (fromM, toM, [names]).
     kit: which of models/town/town-<kit>.json (a list: several); town: anything else of scene "oldTown" (trims, under, wear …)."""
-    g = REGIONS[region or 'it']; kit = kit or g['kit']; walls = walls or g.get('walls'); walkM = walkM or g.get('walkM', 2.9); town = {**{k: g[k] for k in ('trims', 'under', 'wear') if k in g}, **town}; names = g.get('houses'); stretches = [(*q[:2], q[2] if len(q) > 2 else names) if names or len(q) > 2 else q for q in stretches]
-    own = {(q[0], q[1]): q[2] for q in stretches if len(q) > 2}; stretches = [(q[0], q[1]) for q in stretches]
+    g = REGIONS[region or 'it']; kit = kit or g['kit']; walls = walls or g.get('walls'); walkM = walkM or g.get('walkM', 2.9); town = {**{k: g[k] for k in ('trims', 'under', 'wear') if k in g}, **town}; names = g.get('houses'); stretches = [(*q[:2], (q[2] if len(q) > 2 else None) or names, *q[3:]) if names or len(q) > 2 else q for q in stretches]
+    own = {(q[0], q[1]): {**({'houses': q[2]} if q[2] else {}), **(q[3] if len(q) > 3 else {})} for q in stretches if len(q) > 2}; stretches = [(q[0], q[1]) for q in stretches]
     inside = lambda m: any(a - 4 <= m <= b + 4 for a, b in stretches); elev, az = sun
     S['timeOfDay'] = baked; S['lighting'] = {**{k: v for k, v in S['lighting'].items() if k == 'windowM'}, 'baked': baked, 'sun': {'elev': elev, 'az': az}, 'shade': [1, .62], 'fine': {'spanM': 170, 'aheadM': 45, 'zones': [[max(0, a - 40), b + 40] for a, b in stretches]},
                                              'tune': {'elev': elev, 'az': az, **colours, 'hemiI': hemiI, 'sunI': sunI, 'exposure': exposure}}
     S['grade'] = {'contact': 0, 'bloom': .12, 'temperature': .02, 'saturation': saturation, 'highlights': [.53, .51, .48]}; S['sky'] = {'shafts': 1, 'flare': 2}
     S['effects']['grade'] = grade or {'saturation': .92, 'contrast': .07, 'warm': .2, 'lift': .02, 'sun': 1.14, 'sky': .95}
     S['effects']['sky'] = {'clouds': .22, 'glow': .42, 'burst': 1}; S['atmosphere']['air'] = air
-    S['oldTown'] = {'kit': [f'models/town/town-{k}.json' for k in ([kit] if isinstance(kit, str) else kit)] + ['models/town/town-things.json'], **town, 'seed': seed, 'stretches': [{'fromM': a, 'toM': b, 'roadM': 3.5, 'walkM': walkM, **({} if slabs else {'slabs': False}), **({'houses': own[a, b]} if (a, b) in own else {})} for a, b in stretches], 'busy': [list(q) for q in busy], 'bounce': {'color': '#d0ab86', 'k': bounce}, **({'walls': walls} if walls else {})}
+    S['oldTown'] = {'kit': [f'models/town/town-{k}.json' for k in ([kit] if isinstance(kit, str) else kit)] + ['models/town/town-things.json'], **town, 'seed': seed, 'stretches': [{'fromM': a, 'toM': b, 'roadM': 3.5, 'walkM': walkM, **({} if slabs else {'slabs': False}), **own.get((a, b), {})} for a, b in stretches], 'busy': [list(q) for q in busy], 'bounce': {'color': '#d0ab86', 'k': bounce}, **({'walls': walls} if walls else {})}
     if strings: S['oldTown']['strings'] = [[a + 30, b - 20, 28] for a, b in stretches if b - a > 90]
     S['place'] = [p for p in S['place'] if not ('atM' in p and inside(p['atM']) and abs(p.get('lateralM', 0)) < 18 and not p.get('overRoad'))]
     S['mountainRoad']['guardwalls'] = [{**g, 'fromM': a, 'toM': b} for g in S['mountainRoad'].get('guardwalls', []) for a, b in cut(g['fromM'], g['toM'], stretches)]
