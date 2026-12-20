@@ -59,5 +59,6 @@
   "boards": [{"atM": 60, "kind": "info", "title": "Classique du Géant", "lines": ["Mont Ventoux", "21,3 km · 1 580 m"], "side": "right"}, {"atM": 90, "kind": "town", "title": "Bédoin"}, {"atM": 800, "kind": "townEnd", "title": "Bédoin", "side": "left"}, {"atM": 3720, "kind": "town", "title": "Sainte-Colombe"}, {"atM": 4120, "kind": "townEnd", "title": "Sainte-Colombe", "side": "left"}, {"atM": 4980, "kind": "town", "title": "Les Bruns"}, {"atM": 5610, "kind": "info", "title": "Saint-Estève", "lines": ["Mont Ventoux 15,6 km", "Pente moyenne 8,8 %"], "side": "right"}, {"atM": 15040, "kind": "info", "title": "Chalet Reynard", "lines": ["alt. 1 417 m", "Sommet 6 km"], "side": "right"}, {"atM": 20580, "kind": "col", "title": "Col des Tempêtes", "alt": 1841, "side": "left"}, {"atM": 21290, "kind": "col", "title": "Mont Ventoux", "alt": 1909, "side": "left"}],
   "finishView": {"coastM": 60, "brakeMps2": 2.6, "lane": -0.28, "turnDeg": 70, "side": "left", "swingS": 6, "holdS": 4, "arcM": 8, "arcUpM": 4, "liftM": 3, "summaryDelayS": 30, "pushM": -24, "pitchDeg": 16, "viewDeg": 112, "bearingDeg": 316},
   "sites": [{"name": "Chalet Reynard", "lat": 44.1524, "lon": 5.31871, "widthM": 52, "lengthM": 70, "angle": -71, "levelM": 1429.0}],
-  "roadStub": {"lengthM": 1, "markings": "it"}
+  "roadStub": {"lengthM": 1, "markings": "it"},
+  "rocks": {"kind": "bedded", "amount": 0.8, "sizeM": 8, "veg": 0.3, "crags": 0.6}
 }

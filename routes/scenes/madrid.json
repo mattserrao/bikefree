@@ -44,6 +44,7 @@
   "switchbacks": false,
   "reflectorPosts": false,
   "suite": {"kit": "common", "note": "user, 25 Nov: the common scenery suite; midday for the mountain views", "trees": {"olivo0": "olivo", "olivo1": "olivo", "leccio0": "leccio", "leccio1": "leccio", "roverella0": "roverella", "roverella1": "roverella", "castagno0": "castagno", "castagno1": "castagno", "mimosa0": "mimosa", "cipresso0": "cipresso", "cipresso1": "cipresso", "cipresso2": "cipresso", "pinodom0": "pinodom", "pinodom1": "pinodom", "palmizio0": "palm", "platane0": "platane", "platane1": "platane", "marronnier0": "marronnier", "tilleul0": "tilleul", "hazel": "hazel"}, "treesNote": "the avenues’ planes and horse chestnuts, cedars and cypress in the gardens", "clouds": 0.3, "vergeCards": {"density": 0.1, "outM": 8, "tint": ["#86a052", "#95aa5c"], "flowers": 0.02}},
+  "rocks": {"kind": "gneiss", "amount": 1, "sizeM": 11, "veg": 0.6, "crags": 0.8},
   "description": "The last stage: four laps of the finishing circuit. Up the Paseo del Prado round Cibeles, out along Recoletos to the great flag at Colón, back and up the Gran Vía to the lights of Callao, down again past the Metrópolis dome and the Prado to Atocha. A gold September evening, the whole city on the barriers.",
   "kits": ["models/espana/madrid.json"],
   "placeLodM": [140, 420],

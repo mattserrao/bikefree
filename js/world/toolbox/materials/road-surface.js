@@ -470,6 +470,7 @@ ${region ? `          {
           float shoulder = smoothstep(pe - px, pe + px, abs(xc)) * narrowed${de ? ' * 0.' : ''};
           float grit2 = mix(.5, vn2(vec2(x, s) * 18.) * .6 + vn2(vec2(x, s) * 43.) * .4, 1. - smoothstep(.008, .03, px));
           vec3 gravelCol = ${region ? 'mix(vec3(.27, .24, .19), rsSoil * .72, .7)' : 'vec3(.27, .24, .19)'} * (.82 + grit2 * .36 + vn2(vec2(x * 2., s * .3)) * .1);
+          gravelCol *= mix(1., .58 + .3 * vn2(vec2(x * 3.1, s * .7)), smoothstep(pe + .1, pe + .75, abs(xc) + (vn2(vec2(s * .55, sign(xc) * 7.)) - .5) * .7));   // [shared rocks] (no pale band: dust at the paving's edge, darker earth beyond it)
           asphalt = mix(asphalt, gravelCol, shoulder);
           if (gv < -1.01) {   // [peru-bolivia] an earth road: brown dirt, two beaten tracks, stones proud of it, weeds down the crown and at the edges; wear: how wet it is
             float near = 1. - smoothstep(.008, .035, px), wet = clamp(wearK, 0., 1.);

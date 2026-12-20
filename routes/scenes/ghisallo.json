@@ -63,5 +63,6 @@
   "roadStub": {"lengthM": 80, "markings": "it", "path": [[45.924172, 9.267553], [45.924109, 9.267515], [45.923939, 9.267372], [45.923759, 9.267217]]},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 0.92, "highlights": [0.53, 0.51, 0.48]},
   "sky": {"shafts": 1, "flare": 2},
-  "oldTown": {"kit": ["models/town/town-it.json", "models/town/town-things.json"], "seed": 11, "stretches": [{"fromM": 3880, "toM": 4420, "roadM": 3.5, "walkM": 2.9, "slabs": false}, {"fromM": 8790, "toM": 9050, "roadM": 3.5, "walkM": 2.9, "slabs": false}, {"fromM": 11290, "toM": 11650, "roadM": 3.5, "walkM": 2.9, "slabs": false}], "busy": [[4030, 4420]], "bounce": {"color": "#d0ab86", "k": 0.36}, "strings": [[3910, 4400, 28], [8820, 9030, 28], [11320, 11630, 28]]}
+  "oldTown": {"kit": ["models/town/town-it.json", "models/town/town-things.json"], "seed": 11, "stretches": [{"fromM": 3880, "toM": 4420, "roadM": 3.5, "walkM": 2.9, "slabs": false}, {"fromM": 8790, "toM": 9050, "roadM": 3.5, "walkM": 2.9, "slabs": false}, {"fromM": 11290, "toM": 11650, "roadM": 3.5, "walkM": 2.9, "slabs": false}], "busy": [[4030, 4420]], "bounce": {"color": "#d0ab86", "k": 0.36}, "strings": [[3910, 4400, 28], [8820, 9030, 28], [11320, 11630, 28]]},
+  "rocks": {"kind": "bedded", "amount": 0.8, "sizeM": 9, "veg": 0.7, "crags": 0.6}
 }

@@ -34,6 +34,7 @@ export class ForestPlanner {
     //   { everyM, lengthM, reachM (corridor: shore + road distance), keep (share of trees left standing) }
     this.bareBelowM = v.bareBelowM ?? null; this.offPaving = !!v.offPaving;
     this.maxSlope = v.maxSlope;   // [iconic]
+    this.noStones = !!config.rocks && config.rocks.crags !== 0;
     this.windows = v.windows && route ? { everyM: 900, lengthM: 170, reachM: 260, keep: .1, ...v.windows } : null;
     this.species = Object.entries(v.species || { maple: .45, spruce: .2, hemlock: .12, birch: .13, whitepine: .1 });
     this.edge = { mown: v.edge?.mownM ?? 9, shrub: v.edge?.shrubM ?? 13 };
@@ -141,6 +142,7 @@ export class ForestPlanner {
     const e = new THREE.Euler(0, 0, 0, 'YXZ');
     const R0 = this.roles, rocky = new Set([R0.stone, ...(R0.talus || [])]);
     const add = (name, x, y, z, k, rot, ky = k, tilt = 0, tiltDir = 0) => {
+      if (this.noStones && name === R0.stone) return;   // [shared rocks] (the crags bring better ones)
       // [iconic] vegetation.maxSlope: no plant on a face steeper than this (rise over run, over 3 m); loose rock may lie there
       if (this.maxSlope && !rocky.has(name) && Math.hypot(this.heightAt(x + 1.5, z) - this.heightAt(x - 1.5, z), this.heightAt(x, z + 1.5) - this.heightAt(x, z - 1.5)) / 3 > this.maxSlope) return;
       if (tilt) { e.set(Math.cos(tiltDir) * tilt, rot, Math.sin(tiltDir) * tilt); q.setFromEuler(e); } else q.setFromAxisAngle(up, rot);

@@ -165,10 +165,7 @@ def sacalobra():
     P += [pinned('es_nus', 39.832019, 2.815954, 44, yAbs=655.9), pinned('es_barcoll', 39.83199, 2.81628, 224, clearM=14, boxM=[16, 12]), put('es_torre', 1010, 'left', 70, clearM=8), put('es_chiringuito', 128, 'right', 11, clearM=7, unlessBuilt=3), put('es_chiringuito', 1560, 'left', 12, clearM=7, unlessBuilt=5)]
     P += [put('es_llaut', m, sd, l, rot=r, clearM=4, unlessBuilt=2) for m, sd, l, r in ((24, 'right', 8, 20), (32, 'right', 8.4, 35), (96, 'right', 12, 15), (103, 'right', 12.5, 30))]
     P += [put('es_autocar', m, sd, 7.2, facing='along', rot=0 if sd == 'right' else 180, clearM=6, unlessBuilt=3) for m, sd in ((520, 'left'), (534, 'left'), (FIN - 185, 'right'))]
-    for m in range(1500, FIN - 100, 34):                                  # the fluted rock at the road's edge, more and bigger the higher it goes
-        if R.random() < .3 + .55 * m / END: s = up(m) if R.random() < .75 else opp[up(m)]; P.append(put('es_lapiaz', m, s, round(R.uniform(11.5, 19), 1), rot=R.randrange(0, 360, 20), clearM=4, unlessBuilt=6, scale=round(R.uniform(.7, 1.25), 2)))
-    for m in range(2100, FIN - 160, 150):
-        if R.random() < .62: P.append(put('es_aguja', m, up(m), round(R.uniform(23, 42), 1), rot=R.randrange(0, 360, 20), clearM=9, unlessBuilt=10, scale=round(R.uniform(.7, 1.3), 2)))
+    # ([shared rocks, 19 Dec 2026] the fluted rock at the road's edge: S['rocks'], tools/rocks.py; only the two needles at the gap stay)
     P += [put('es_aguja', GAP, sd, 15.5, rot=r, clearM=8, scale=1.0) for sd, r in (('left', 40), ('right', 160))]
     P += [put('es_cabras', m, up(m), l, clearM=5, unlessBuilt=4) for m, l in ((2700, 11), (4100, 12), (5700, 11), (7200, 11), (8350, 11), (9200, 12))]
     P += walls('sacalobra', ((300, 900), (1100, 1500), (2600, 3200), (3500, 4700), (4900, 5300)), R, 5.4)

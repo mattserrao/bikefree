@@ -387,5 +387,6 @@
       1.6
     ],
     "color": "#cdd3df"
-  }
+  },
+  "rocks": {"kind": "granite", "amount": 1, "sizeM": 13, "veg": 0.4, "crags": 0.8}
 }
