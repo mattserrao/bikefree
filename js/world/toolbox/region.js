@@ -25,7 +25,7 @@ export const REGIONS = {
   australia:   { tint: [1.24, 1.03, .80], lines: { open: [3, 9], town: [3, 9], warn: [3, 9], solid: 2, col: W, barred: W, edge: { dash: null, col: W }, w: [.1, .15] } },
   southafrica: { tint: [1.24, 1.04, .83], lines: { open: [4.5, 7.5], town: [3, 6], warn: [4.5, 1.5], solid: 1, col: W, barred: W, edge: { dash: null, col: Y }, w: [.1, .1] } },
   morocco:     { tint: [1.38, 1.10, .80], lines: { open: [3, 10], town: [1.5, 5], warn: [3, 1.33], solid: 1, col: W, barred: W, edge: null, w: [.12, .15] } },
-  usa:         { tint: [1.10, 1.00, .88], lines: { open: [3, 9], town: [3, 9], warn: [3, 9], solid: 2, col: Y, barred: Y, edge: { dash: null, col: W }, w: [.1, .1], always: true } },   // (always: a park road's double yellow all along)
+  usa:         { tint: [1.10, 1.00, .88], lines: { open: [3, 9], town: [3, 9], warn: [3, 9], solid: 1, col: Y, barred: Y, edge: { dash: null, col: W }, w: [.1, .1] } },   // (the owner's rule: in the country only the middle line; it was a park road's double yellow all along)
   taiwan:      { tint: [1.12, 1.02, .88], lines: { open: [4, 6], town: [4, 6], warn: [4, 6], solid: 2, col: Y, barred: Y, edge: { dash: null, col: W }, w: [.1, .12] } },
   isleofman:   { tint: [1.08, 1.0, .90], lines: { open: [3, 6], town: [2, 4], warn: [4, 2], solid: 2, col: W, barred: W, edge: null, w: [.1, .1] } },
   colombia:    { tint: [1.14, 1.02, .88], lines: { open: [4.5, 7.5], town: [3, 5], warn: [4.5, 7.5], solid: 2, col: Y, barred: Y, edge: { dash: null, col: W }, w: [.12, .12] } },
