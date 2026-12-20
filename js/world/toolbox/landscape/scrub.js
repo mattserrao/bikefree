@@ -1,7 +1,7 @@
 // Scrub: what grows on open ground past the verge — gorse, heather, garrigue, thorn cushions, tussocks, bracken, fynbos — and the stones lying among it. [scenery, 20 Dec 2026]
 // The verge has its grass and the forest its trees; between and beyond them a hillside was one bare green or brown sheet.
 //
-//   "scrub": { "kinds": { "gorse": 3, "heather": 2 }, "perHa": 130, "size": 1, "stones": 0–1.5, "stoneColor": "#…", "tufts": 0–1.5 (grass near the rider), "tuftTint": [r, g, b], "tuftMaxM", "maxM": (none above), "high": { "fromM": 1500, "kinds": {…} } }
+//   "scrub": { "kinds": { "gorse": 3, "heather": 2 }, "perHa": 130, "size": 1, "stones": 0–1.5, "stoneColor": "#…", "tufts": 0–1.5 (grass near the rider), "tuftTint": [r, g, b], "tuftMaxM", "maxM": (none above), "edge": {…} (a wood's edge: bush, sapling, holly, bracken), "high": { "fromM": 1500, "kinds": {…} } }
 //
 //   const s = new Scrub(parent, cfg, { terrain facts: see plan() }); s.tick(camera); s.dispose()
 // Three draws at most (GroundCover, ground-cover.js: cells round the camera, planted a few a frame, only those in view sent, each plant shrinking away toward the edge of reach).
@@ -15,8 +15,9 @@ import { WIND, WIND_GLSL } from '../atmosphere/wind.js';
 export const SCRUB = {
   gorse: [0, 1.7, 1.15], heather: [1, 1.15, .5], garrigue: [2, 1.5, 1.05], lavender: [3, .8, .55], thorn: [4, 1, .52], tussock: [5, .9, .8],
   bracken: [6, 1.5, .85], karoo: [7, 1.05, .7], fynbos: [8, 1.35, 1.25], juniper: [9, 2.3, .85], alpenrose: [10, 1.3, .65], sage: [11, 1.1, .75],
+  bush: [16, 2.5, 2], sapling: [17, 1.9, 3.1], holly: [9, 1.8, 1.9],
 };
-const CELLS = 16, CW = 256, H = 256;
+const CELLS = 18, CW = 256, H = 256;
 const rnd = (s) => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
 const hash = (x, z, k) => { const s = Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453; return s - Math.floor(s); };
 const soft = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (hash(i, j, 1) * (1 - a) + hash(i + 1, j, 1) * a) * (1 - b) + (hash(i, j + 1, 1) * (1 - a) + hash(i + 1, j + 1, 1) * a) * b; };
@@ -45,7 +46,7 @@ export function drawPlants() {
   cushion(3, { n: 620, a: [104, 116, 92], b: [146, 152, 122], dl: 24, dw: 2.2, lobes: 4, lean: 1.1, wild: .5, flowers: 260, f: [134, 112, 176], spike: 9 });
   cushion(4, { n: 1000, a: [112, 108, 70], b: [166, 156, 104], dl: 10, dw: 2, lobes: 3, w: .95, lean: 1.3, wild: 1.2, flowers: 60, f: [206, 184, 90], fr: 2.4 });
   { g.save(); g.beginPath(); g.rect(5 * CW + 8, 0, CW - 16, H); g.clip(); const r = rnd(7), cx = 5.5 * CW; for (let k = 0; k < 260; k++) { const a = (r() + r() - 1) * 1.15, L = H * (.4 + .55 * r()) * Math.cos(a * .9), x = cx + a * 14, c = css(mix([126, 118, 62], [178, 160, 104], r()), .52 + .5 * r()); g.strokeStyle = c; g.lineWidth = 2.2; g.beginPath(); g.moveTo(x, H); g.quadraticCurveTo(x + a * L * .25, H - L * .85, x + a * L * .62, H - L * (.95 - .35 * Math.abs(a))); g.stroke(); } g.restore(); }
-  { g.save(); g.beginPath(); g.rect(6 * CW + 8, 0, CW - 16, H); g.clip(); const r = rnd(19), cx = 6.5 * CW; for (let k = 0; k < 30; k++) { const a = (r() - .5) * 2.4, L = H * (.55 + .4 * r()), c0 = mix([70, 98, 44], [136, 138, 62], r()), d = .55 + .5 * (k / 30); let px = cx + a * 12, py = H; for (let t = 0; t < 1; t += .045) { const x = cx + a * 12 + a * L * .3 * t * (1 + t * .5), y = H - L * (t - .38 * t * t * Math.abs(a)); g.strokeStyle = css(c0, d * (.6 + .5 * t)); g.lineWidth = 2.4; g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke(); const q = 27 * Math.sin(Math.PI * (.12 + t * .88)); for (const s of [-1, 1]) { g.lineWidth = 4.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + s * q, y + q * .25 - 4); g.stroke(); } px = x; py = y; } } g.restore(); }
+  { g.save(); g.beginPath(); g.rect(6 * CW + 8, 0, CW - 16, H); g.clip(); const r = rnd(19), cx = 6.5 * CW; for (let k = 0; k < 30; k++) { const a = (r() - .5) * 2.4, L = H * (.55 + .4 * r()), c0 = mix([70, 98, 44], [136, 138, 62], r()), d = .55 + .5 * (k / 30); let px = cx + a * 12, py = H; for (let t = 0; t < 1; t += .045) { const x = cx + a * 12 + a * L * .3 * t * (1 + t * .5), y = H - L * (t - .38 * t * t * Math.abs(a)); g.strokeStyle = css(c0, d * (.42 + .42 * t)); g.lineWidth = 2.4; g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke(); const q = 27 * Math.sin(Math.PI * (.12 + t * .88)); for (const s of [-1, 1]) { g.lineWidth = 4.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + s * q, y + q * .25 - 4); g.stroke(); } px = x; py = y; } } g.restore(); }
   { g.save(); g.beginPath(); g.rect(7 * CW + 8, 0, CW - 16, H); g.clip(); const r = rnd(29), cx = 7.5 * CW; const twig = (x, y, a, L, w) => { const X = x + Math.cos(a) * L, Y = y + Math.sin(a) * L; g.strokeStyle = css([98, 82, 66], .8 + .4 * r()); g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); if (w < 2.2) for (let k = 0; k < 7; k++) { g.fillStyle = css(mix([96, 104, 74], [150, 146, 108], r()), .6 + .5 * (1 - Y / H) + .15 * r()); g.beginPath(); g.ellipse(X + (r() - .5) * 26, Y + (r() - .5) * 24, 5.2, 3.2, r() * 3, 0, 7); g.fill(); } if (L > 9) for (let k = 0; k < 3; k++) twig(X, Y, a + (r() - .5) * 1.35, L * (.66 + .14 * r()), w * .66); }; for (let k = 0; k < 6; k++) twig(cx + (k - 2.5) * 7, H, -Math.PI / 2 + (k - 2.5) * .38, 30 + 13 * r(), 4.4); g.restore(); }
   cushion(8, { n: 800, a: [74, 92, 56], b: [128, 138, 84], dl: 20, dw: 4.2, lobes: 5, lean: .6, wild: 1, flowers: 26, f: [214, 138, 128], fr: 8 });
   cushion(9, { n: 1100, a: [36, 58, 38], b: [70, 92, 58], dl: 15, dw: 3, lobes: 8, h: .8, lean: 1.3, wild: 1 });
@@ -56,6 +57,11 @@ export function drawPlants() {
     for (let k = 0; k < n; k++) { const u = (r() + r() - 1), x = cx + u * CW * .3, L = H * (lo + (hi - lo) * r()) * (1 - .45 * u * u), a = u * spread * .62 + (r() - .5) * .45, d = .5 + .55 * (k / n); g.strokeStyle = css(mix([136, 150, 112], [206, 206, 168], r()), d); g.lineWidth = lw * (.7 + .6 * r()); g.beginPath(); g.moveTo(x, H); g.quadraticCurveTo(x + a * L * .2, H - L * .6, x + a * L * .75, H - L); g.stroke();
       if (o.heads && r() < o.heads) { g.fillStyle = css([226, 208, 164], d); g.beginPath(); g.ellipse(x + a * L * .75, H - L, 2.6, 10, a * .6, 0, 7); g.fill(); } if (o.flowers && r() < o.flowers) { g.fillStyle = o.f[(r() * o.f.length) | 0]; g.beginPath(); g.arc(x + a * L * .75, H - L, 4.6, 0, 7); g.fill(); } } g.restore(); };
   grass(12, 330, .22, .62, 1, 2); grass(13, 230, .4, .97, .7, 1.9, { heads: .16 }); grass(14, 260, .3, .86, 1.5, 1.8, { heads: .1 }); grass(15, 290, .2, .6, 1, 2, { flowers: .07, f: ['#fbf6ea', '#f4d257', '#e9a9c4', '#fbf6ea'] });
+  // 16, 17, a leafy bush (hazel, bramble) and a young tree: twigs with leaves along them
+  const twigs = (cell, list, leafL, a, b) => { const r = rnd(307 + cell); g.save(); g.beginPath(); g.rect(cell * CW + 6, 0, CW - 12, H); g.clip(); for (const [x, y, an, len, d] of list(r, cell * CW + CW / 2)) { g.strokeStyle = css([92, 76, 60], d); g.lineWidth = 2.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(an) * len, y + Math.sin(an) * len); g.stroke(); for (let t = .15; t <= 1.01; t += .12) for (const sd of [-1, 1]) { const L = leafL * (.75 + .5 * r()), X = x + Math.cos(an) * len * t, Y = y + Math.sin(an) * len * t; g.save(); g.translate(X, Y); g.rotate(an + sd * (.9 - .4 * t) + (r() - .5) * .5); g.fillStyle = css(mix(a, b, r()), d * (.85 + .3 * r()) * (.75 + .4 * (1 - Y / H))); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(L * .45, -L * .4, L, 0); g.quadraticCurveTo(L * .45, L * .4, 0, 0); g.fill(); g.restore(); } } g.restore(); };
+  twigs(16, (r, cx) => Array.from({ length: 96 }, (_, k) => { const u = (r() + r() - 1), v = r() * (1 - Math.abs(u) ** 2.5) * .78; return [cx + u * CW * .36, H - 8 - v * H * .92, -Math.PI / 2 + u * 1.5 + (r() - .5) * 1.1, 24 + r() * 16, .42 + .6 * k / 96]; }), 15, [70, 98, 44], [122, 142, 70]);
+  g.strokeStyle = '#6e6152'; g.lineWidth = 5; g.beginPath(); g.moveTo(17.5 * CW, H); g.quadraticCurveTo(17.52 * CW, H * .5, 17.49 * CW, H * .12); g.stroke();
+  twigs(17, (r, cx) => Array.from({ length: 78 }, (_, k) => { const t = .16 + .8 * r(), w = Math.sin(Math.PI * Math.min(1, .2 + t * .78)) ** .8, u = r() * 2 - 1; return [cx + u * w * CW * .22, H - t * H * .9, -Math.PI / 2 + u * 1.1 + (r() - .5) * .8, 20 + 16 * r(), .44 + .6 * k / 78]; }), 14, [78, 108, 48], [134, 154, 78]);
   return cv;
 }
 let picture = null;
@@ -94,14 +100,15 @@ const chance = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7 + 3 * 74.7) 
 
 /** What stands at (x, z). `at`: { road(x, z) metres to the road's line (99: far), vegetationAt, heightAt, cover(x, z) 0–1 forest, wet(x, z) water or paving, blocked(x, z) a house or a town street } — pure. */
 export function planner(cfg, at) {
-  const set = (K) => { const L = Object.entries(K || {}).filter(([k]) => SCRUB[k]), sum = L.reduce((a, [, w]) => a + w, 0) || 1; return L.map(([k, w]) => [k, w / sum]); }, low = set(cfg.kinds), high = cfg.high ? set(cfg.high.kinds) : null, o = { d: 0, cell: 0, h: 1, w: 1, tint: [1, 1, 1] }, size = cfg.size ?? 1, site = sites(at);
+  const set = (K) => { const L = Object.entries(K || {}).filter(([k]) => SCRUB[k]), sum = L.reduce((a, [, w]) => a + w, 0) || 1; return L.map(([k, w]) => [k, w / sum]); }, low = set(cfg.kinds), high = cfg.high ? set(cfg.high.kinds) : null, edge = cfg.edge ? set(cfg.edge) : null, o = { d: 0, cell: 0, h: 1, w: 1, tint: [1, 1, 1] }, size = cfg.size ?? 1, site = sites(at);
   return (x, z) => {
     // it comes in drifts of one kind, thick in some places, nothing in others
-    const drift = soft(x / 46, z / 46) * .62 + soft(x / 15 + 40, z / 15) * .38; let p = Math.max(0, Math.min(1, (drift - .32) * 2.8)); if (chance(x, z) > p * 1.7) return 0;
-    const v = site(x, z), lc = v.lc; if (v.wet || lc === 5 && hash(x, z, 21) > .2 || lc === 10 || lc === 11 || lc === 9 || lc === 12 || v.slope > 1.15 || v.ice) return 0;
+    const drift = soft(x / 46, z / 46) * .62 + soft(x / 15 + 40, z / 15) * .38; let p = Math.max(0, Math.min(1, (drift - .32) * 2.8)); if (chance(x, z) > (edge ? 1 : p * 1.7)) return 0;
+    // (a wood's edge: where its cover thins from closed to open, and along the road under the trees: bushes and young trees, thick)
+    const v = site(x, z), lc = v.lc, rr = edge && v.cover > .15 ? at.road(x, z) : 99, rim = !edge || v.cover < .12 ? 0 : Math.max(Math.max(0, 1 - Math.abs(v.cover - .4) / .34), rr > 7 && rr < 20 ? Math.min(.85, v.cover * 1.2) * (1 - Math.abs(rr - 12) / 14) : 0); if (edge) p = Math.max(p * .65, rim * (.45 + drift)); if (v.wet || lc === 5 && hash(x, z, 21) > .2 || lc === 10 || lc === 11 || lc === 9 || lc === 12 || v.slope > 1.15 || v.ice) return 0;
     const d = at.road(x, z); if (d < 6.8 || at.blocked(x, z)) return 0; const y = at.heightAt(x, z); if (cfg.maxM && y > cfg.maxM) return 0;
     p *= (1 - v.cover * .45) * (lc === 4 || lc === 13 ? .75 : 1) * (lc === 6 ? 1.35 : 1) * (.75 + .5 * Math.min(1, v.slope * 1.6)); if (d < 11) p *= .5;
-    if (p < .04) return 0; const L = high && y + (drift - .5) * 160 > cfg.high.fromM ? high : low; let t = soft(x / 34 + 91, z / 34 - 17) * .72 + hash(x, z, 6) * .28, k = 0; while (k < L.length - 1 && (t -= L[k][1]) > 0) k++; if (!L.length) return 0;
+    if (p < .04) return 0; const L = rim > .25 && hash(x, z, 31) < rim ? edge : high && y + (drift - .5) * 160 > cfg.high.fromM ? high : low; let t = soft(x / 34 + 91, z / 34 - 17) * .72 + hash(x, z, 6) * .28, k = 0; while (k < L.length - 1 && (t -= L[k][1]) > 0) k++; if (!L.length) return 0;
     const [cell, w, h] = SCRUB[L[k][0]], s = size * (.85 + .8 * hash(x, z, 8) ** 2), tone = .82 + .34 * hash(x, z, 12), dry = (soft(x / 70 - 9, z / 70) - .5) * .3; o.d = Math.min(1, p); o.cell = cell; o.w = w * s; o.h = h * s; o.tint[0] = tone * (1 + dry); o.tint[1] = tone; o.tint[2] = tone * (1 - dry); return o;
   };
 }

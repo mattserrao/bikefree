@@ -752,6 +752,9 @@ function shapeOf(o, sh) {
   return { ...o, H: o.H * .88, R: o.R * 1.15, flat: true, up: o.up * .6, lop: .5, lopA: 1.3 + o.H, levels: o.levels.map(([n, st, a, l], i) => [n + (i ? 0 : 1), st, a * (i ? 1.05 : 1.15), l * (i ? 1 : 1.08)]) };
 }
 
+// [tree pilot, 20 Dec 2026] a scene's "trees": { "look": "fine" }: four ages of a kind in place of two alike — grown, slender and young, old and leaning with a crown open to one side, broad
+let FINE_LOOK = false;
+const ageOf = (o, v) => v === 0 ? o : v === 1 ? { ...shapeOf(o, 1), H: o.H * .72, R: o.R * .56, trunkR: o.trunkR * .5, leaf: (o.leaf ?? 1) * .95 } : v === 2 ? { ...shapeOf(o, 2), H: o.H * 1.02, trunkR: o.trunkR * 1.2, gnarl: o.gnarl * 1.45, lop: .75, fork: Math.max(.16, o.fork - .04) } : { ...o, H: o.H * .9, R: o.R * 1.18, levels: o.levels.map(([n, st, a, l], i) => [n + (i ? 0 : 1), st, a * 1.08, l * 1.08]) };
 /** The kit: every species' variants in three levels of detail, and the understory pieces. */
 // the city park's trees (NYC's Central Park, user 25 Nov: "Mapped woods + real rows … London planes, elms, oaks, maples,
 // tupelo in peak color"): only for a map that asks (makeUpstateTrees({ park: true })) — each is a row in the impostor atlas
@@ -1087,9 +1090,9 @@ function muteFall(hex) {
   return '#' + _mc.setHSL(h, _hsl.s * (_hsl.h < .16 ? .58 : .8), Math.min(.6, _hsl.l * 1.04 + .02)).getHexString();
 }
 
-export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, andes = false, italia = false, japan = false, aotearoa = false, norge = false, kaap = false, southern = false, maghreb = false, cordillera = false, austral = false, centralpark = false, only = null, limbColour = false, shapes = true, summer = false, fallMute = false, shrubTurn = 1 } = {}) {
-  LIMB_COLOUR = !!limbColour; FALL_MUTE = !!fallMute;
-  try { return makeKit({ oldGrowth, park, bushes, desert, andes, italia, japan, aotearoa, norge, kaap, southern, maghreb, cordillera, austral, centralpark, only, shapes, summer, shrubTurn }); } finally { LIMB_COLOUR = false; FALL_MUTE = false; }
+export function makeUpstateTrees({ fine = false, oldGrowth = false, park = false, bushes = false, desert = false, andes = false, italia = false, japan = false, aotearoa = false, norge = false, kaap = false, southern = false, maghreb = false, cordillera = false, austral = false, centralpark = false, only = null, limbColour = false, shapes = true, summer = false, fallMute = false, shrubTurn = 1 } = {}) {
+  LIMB_COLOUR = !!limbColour; FALL_MUTE = !!fallMute; FINE_LOOK = !!fine;
+  try { return makeKit({ oldGrowth, park, bushes, desert, andes, italia, japan, aotearoa, norge, kaap, southern, maghreb, cordillera, austral, centralpark, only, shapes, summer, shrubTurn }); } finally { LIMB_COLOUR = false; FALL_MUTE = false; FINE_LOOK = false; }
 }
 
 /** shapes: the main hardwoods in SHAPES forms (false: one each — phones, whose atlas memory is a quarter of a laptop's). */
@@ -1130,9 +1133,9 @@ function makeKit({ oldGrowth = false, park = false, bushes = false, desert = fal
       for (const [name, o] of Object.entries(ITALIA_SPECIES)) {
         if (!want(name)) continue;
         const k = Object.keys(ITALIA_SPECIES).indexOf(name);
-        species[name] = { h: o.H, r: o.R, variants: [0, 1].map((v) => [0, 1, 2].map((lod) => grow(5501 + k * 53 + v * 17, varyForm(o, v, 0, k), lod, 0))), turn: [0, 0] };
+        species[name] = { h: o.H, r: o.R, variants: (FINE_LOOK ? [0, 1, 2, 3] : [0, 1]).map((v) => [0, 1, 2].map((lod) => grow(5501 + k * 53 + v * 17, FINE_LOOK ? varyForm(ageOf(o, v), v, 0, k) : varyForm(o, v, 0, k), lod, 0))), turn: FINE_LOOK ? [0, 0, 0, 0] : [0, 0] };
       }
-      Object.assign(species, makeItaliaForms(want));
+      Object.assign(species, makeItaliaForms(want, FINE_LOOK));
     }
     if (japan) {
       for (const [name, o] of Object.entries(JAPAN_SPECIES)) {
@@ -1248,7 +1251,7 @@ function makeKit({ oldGrowth = false, park = false, bushes = false, desert = fal
  * The leaf-cluster texture: four clusters (one per quarter), each a spray of small pointed leaves in light greys
  * (vertex colour tints them by species and season), a little darker toward the middle, on transparent ground.
  */
-export function makeLeafTexture(size = 512) {
+export function makeLeafTexture(size = 512, fine = false) {
   // [vegetation] painterly clusters (fidelity plan, step 6): fewer, larger leaves that merge into one soft mass, lit
   // from above (a light top, a shaded underside) with little leaf-to-leaf contrast and no midribs — the old 130 small
   // leaves a quadrant, each its own shade with a dark rib, read as single-pixel noise once photographed into the
@@ -1256,7 +1259,17 @@ export function makeLeafTexture(size = 512) {
   // (two squares tall since 27 Nov: the leaf clusters below, the desert shrubs' pictures above — leaf-cards.js LEAF_V)
   const cv = document.createElement('canvas'); cv.width = size; cv.height = size * 2;
   const g = cv.getContext('2d'), rand = randomSequence(777), h = size / 2;
-  for (let q = 0; q < 4; q++) {
+  // [tree pilot, 20 Dec 2026] fine: each cluster a handful of twigs, the leaves half as large and set along them, the twigs at the rim running out past the mass — a crown's
+  // edge is leaves against the sky, not a scalloped cloud. Shade by the twig (its place in the mass), only a little by the leaf: no pixel noise far off (the fault of the 130 loose leaves before)
+  if (fine) for (let q = 0; q < 4; q++) {
+    const cx = (q % 2) * h + h / 2, cy = size + Math.floor(q / 2) * h + h / 2; g.save(); g.beginPath(); g.rect(cx - h / 2 + 2, cy - h / 2 + 2, h - 4, h - 4); g.clip();
+    const leaf = (x, y, a, L, v, w) => { g.save(); g.translate(x, y); g.rotate(a); const c = Math.round(255 * Math.min(1, v)); g.fillStyle = `rgb(${c},${c},${c})`; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(L * .45, -L * w, L, 0); g.quadraticCurveTo(L * .45, L * w, 0, 0); g.fill(); g.restore(); };
+    const twigs = []; for (let k = 0; k < 34; k++) { const back = k < 13, r = Math.pow(rand(), .6) * h * (back ? .2 : .27), a = k * 2.39996 + rand() * .8; twigs.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r * .9, a: a + (rand() - .5) * .9, len: h * (.15 + rand() * .1), back, lit: rand() }); }
+    twigs.sort((p, o2) => (o2.back - p.back) || p.y - o2.y);
+    for (const t of twigs) { const up = 1 - (t.y - cy + h / 2) / h, v0 = t.back ? .46 + .14 * t.lit : (.72 + .34 * up) * (.8 + .34 * t.lit), n = 9; for (let i = 0; i <= n; i++) { const f = i / n, x = t.x + Math.cos(t.a) * t.len * f, y = t.y + Math.sin(t.a) * t.len * f, L = h * (.083 - .02 * f) * (.85 + rand() * .3); for (const sd of i === n ? [0] : [-1, 1]) leaf(x, y, t.a + sd * (.95 - .3 * f) + (rand() - .5) * .4, L, v0 * (.95 + .08 * rand()), .34); } }
+    g.restore();
+  }
+  else for (let q = 0; q < 4; q++) {
     const ox = (q % 2) * h, oy = size + Math.floor(q / 2) * h;
     // [tree-look 30 Nov] fix 2 — a cluster with depth (the near crowns read as flat cut-outs, one tone to the edge): a
     // back layer of leaves in shade first, a little wider and lower, so the lit leaves in front lie over darker ones and

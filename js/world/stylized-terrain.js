@@ -14,7 +14,7 @@ import { grassCard, grassMaterial, CARD } from './toolbox/landscape/grass-cards.
 import { MeshBuilder } from './toolbox/core/mesh-builder.js';   // [suite]
 import { planTreeRows } from './toolbox/vegetation/tree-rows.js';   // [france]
 import { recordsFromMatrices, plantTile } from './toolbox/vegetation/planting.js';   // [blocks]
-import { TREE_RULES, keepTree } from './toolbox/vegetation/tree-rules.js';   // [tree-look 30 Nov]
+import { TREE_RULES, keepTree, plantHash } from './toolbox/vegetation/tree-rules.js';   // [tree-look 30 Nov]
 import { GroundBlocks, InstancePool, packMatrices, proxyGroup } from './toolbox/core/pools.js';
 import { Subway } from './toolbox/structures/subway.js';   // [subway]
 import { MountainRoad } from './toolbox/structures/mountain-road.js';
@@ -1768,19 +1768,31 @@ export class StylizedTerrain {
     const kit = packKit(this.kit.assets);
     // [suite] the common tree kit (the Endless map's species — grown, not modelled): a scene's suite.trees maps its
     // pack models' names onto them, so the planners keep their names and the engine draws the common species
-    const swap = this.config.suite?.kit === 'common' ? this.config.suite.trees : null;
+    const swap = this.config.suite?.kit === 'common' ? this.config.suite.trees : null, fine = this.config.trees?.look === 'fine';   // [tree pilot, 20 Dec 2026]
     if (swap) {
       // ([alp trees] green shrubs unless it's fall; only the mapped species; one shape each on a phone, as the free-ride
       //  maps — the grown models are ~24 MB of Alpe d'Huez's heap with every shape)
       const onPhone = typeof navigator !== 'undefined' && PHONE_UA.test(navigator.userAgent || '');
-      const common = makeEndlessTrees({ summer: this.config.season !== 'fall', only: new Set(Object.values(swap)), shapes: !onPhone });
+      const common = makeEndlessTrees({ fine, summer: this.config.season !== 'fall', only: new Set(Object.values(swap)), shapes: !onPhone });
       // ([hetchhetchy] a species the common kit doesn't grow — the desert kit's ponderosa, its oaks — grown on its own)
       const missing = new Set(Object.values(swap).filter((sp) => !common.species[sp]));
-      if (missing.size) Object.assign(common.species, makeUpstateTrees({ desert: true, andes: true, italia: true, japan: true, aotearoa: true, norge: true, kaap: true, southern: true, maghreb: true, cordillera: true, austral: true, centralpark: true, only: missing }).species);   // ([km18, 12 Dec] andes: the Valle del Cauca's)
+      if (missing.size) Object.assign(common.species, makeUpstateTrees({ fine, desert: true, andes: true, italia: true, japan: true, aotearoa: true, norge: true, kaap: true, southern: true, maghreb: true, cordillera: true, austral: true, centralpark: true, only: missing }).species);   // ([km18, 12 Dec] andes: the Valle del Cauca's)
       for (const [name, sp] of Object.entries(swap)) {
+        // ([tree pilot] one set of pictures a kind, however many of the pack's models stand for it: the room goes to its ages)
+        if (fine && common.species[sp]) { const K = this._oneKind ||= { by: new Map(), to: new Map() }, first = K.by.get(sp); if (first) { K.to.set(name, first); delete kit.species[name]; continue; } K.by.set(sp, name); K.to.set(name, name); }
         if (common.species[sp]) kit.species[name] = common.species[sp];
         // ([alp trees] an understory piece too — a pack's shrub onto a grown one: Alpe d'Huez's hazel, alder, willow)
         else if (common.understory?.[sp] && kit.understory[name]) kit.understory[name] = common.understory[sp];
+      }
+    }
+    // [tree pilot, 20 Dec 2026] only what the scene plants, in its season: the photos' picture was shared by some 190 rows, most never drawn (palms and cactus on the Angliru, every maple's
+    // autumn), so each tree had 119 px. What is left gets the room: about twice as sharp from the same memory
+    if (fine) {
+      const words = new Set((JSON.stringify([((Z) => [Z.bands, Z.alpine, Z.broadleaf, Z.conifer, Z.town, Z.roles, Z.high].map((v) => v && typeof v === 'object' && !Array.isArray(v) ? [Object.keys(v).filter((k) => typeof v[k] === 'number'), Object.values(v)] : v))(this.config.vegetation?.zones || {}), this.config.treeRows || [], this.config.vegetation?.trees || [], this.config.vegetation?.species || {}, this.config.streetTrees || {}]).match(/[A-Za-z]+\d*/g) || []).map((w) => w.replace(/\d+$/, ''))), K = this._oneKind;
+      const used = new Set(); for (const [name, to] of K?.to || []) if (words.has(name.replace(/\d+$/, ''))) used.add(to); for (const name of Object.keys(kit.species)) if (words.has(name.replace(/\d+$/, ''))) used.add(K?.to.get(name) || name);
+      if (used.size > 2) {
+        for (const [name, sp] of Object.entries(kit.species)) { if (!used.has(name)) { delete kit.species[name]; continue; } if (sp.stages > 1 && this.config.season !== 'fall') kit.species[name] = { ...sp, variants: sp.variants.filter((_, i) => i % sp.stages === 0), turn: sp.turn.slice(0, 1), stages: 1 }; }
+        const stand = [...used].find((n) => /beech|roverella|castagno|leccio/.test(n)) || [...used][0]; this._oneKind ||= { by: new Map(), to: new Map() }; this._oneKind.other = stand;
       }
     }
     // [osn-v2a] the route woods' grown species (upstate-trees.js; one form each), as rw_<name>: the scene's own trees keep theirs
@@ -1800,7 +1812,7 @@ export class StylizedTerrain {
     // ([zwift-look] a scene's near band — "trees": { "nearM" } — its trees inside it drawn as their grown models)
     const phone = typeof navigator !== 'undefined' && PHONE_UA.test(navigator.userAgent || '');   // ([review 27 Nov] W15: graph/device.js)
     PETAL_GLOW.value = this.config.vegetation?.petalGlow ?? 0;   // [japan] blossom keeps its light in the shade
-    this._te = new TreeEngine({ renderer: this.renderer, parent: this.group, quality: this.qualityKey, uTime: this.uniforms.uTime, lights, kit, shadows: !!this.quality.shadows, ...(({ reach, corridorM, swapS, sheen, nearRound, volume }) => (phone || this.qualityKey === 'low' ? { swapS, volume, nearRound } : { reach, corridorM, swapS, sheen, nearRound, volume }))(this.config.trees || {}), near: (phone ? .6 : 1) * (this.config.trees?.nearM || this.config.routeWoods?.nearM || 0), nearMarked: !this.config.trees?.nearM && !!this.config.routeWoods?.nearM, scene: this.scene, releaseModels: true });   // ([vivid routes] the cards baked under the sky's light, as the maps')
+    this._te = new TreeEngine({ renderer: this.renderer, parent: this.group, quality: this.qualityKey, uTime: this.uniforms.uTime, lights, kit, shadows: !!this.quality.shadows, ...(({ reach, corridorM, swapS, sheen, nearRound, volume }) => (phone || this.qualityKey === 'low' ? { swapS, volume, nearRound } : { reach, corridorM, swapS, sheen, nearRound, volume }))(this.config.trees || {}), fine, ...(fine && !phone && this.qualityKey !== 'low' ? { fitCells: true, evenSpecies: true } : {}), near: (phone ? .6 : 1) * (this.config.trees?.nearM || this.config.routeWoods?.nearM || 0), nearMarked: !this.config.trees?.nearM && !!this.config.routeWoods?.nearM, scene: this.scene, releaseModels: true });   // ([vivid routes] the cards baked under the sky's light, as the maps')
     // [france, 15 Dec] planted rows beside the road (an avenue's planes, the North's poplars)
     if (this.config.treeRows?.length) for (const [key, list] of Object.entries(planTreeRows(this.config.treeRows, this.route, this.index, (x, z) => this.avenue?.groundAt(x, z) ?? this.heightAt(x, z), this.footprintPlan?.buildings))) plantTile(this._te, key, list.filter((t) => kit.species[t.sp]));
     this._plantPark();
@@ -1814,6 +1826,10 @@ export class StylizedTerrain {
     if (te) {
       // the engine draws every tier itself: the planner's full (near-tier) stand, once per tile
       const trees = recordsFromMatrices(this.forest.tile(w.x, w.z, 0), (name) => !!this.kit.assets[name]);   // [blocks] the planting API
+      if (this._oneKind) for (const t of trees) {      // [tree pilot] which of its kind's ages a tree is: by its place, so it never changes; the young ones stand together
+        let to = this._oneKind.to.get(t.sp) || t.sp; if (!te.kit.species[to]) { if (te.kit.understory[to] || !this._oneKind.other) continue; to = this._oneKind.other; } t.sp = to; const K = te.kit.species[to], n = K?.variants.length || 1; if (n < 2) continue;
+        const r = plantHash(t.x * 1.3 + 7, t.z * .9), young = vnoise(t.x / 38, t.z / 38); t.v = K.stages ? Math.min(n - 1, Math.floor(r * (K.shapes || 1))) * (K.stages > 1 ? K.stages : 1) : n >= 4 ? (r < young * .55 ? 1 : r < .62 ? 0 : r < .82 ? 3 : 2) : Math.floor(r * n);
+      }
       plantTile(te, `${w.x}/${w.z}`, trees);
       return { x: w.x * TILE_M, z: w.z * TILE_M, size: TILE_M, tier: w.tier, engine: true, lists: {}, group: new THREE.Group() };
     }
