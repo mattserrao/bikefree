@@ -11,7 +11,8 @@ export const DEFAULT_SETTINGS = {
   realRatio: 0,           // 0 = auto-estimate from the trainer
   haptics: true,
   cobbleShake: false,     // [5 Dec, Kerbrume] the camera shakes a little on cobbles, setts and pavé (off by default)
-  worldSound: true,       // ambience in the 3D world (the subway's trains, escalators, chimes): quiet; off = silent
+  // [1.32.0] sound (js/sound.js): all of it; the menu's music and the events' sounds, each on or off with its volume (0–100)
+  sound: true, menuMusic: true, menuMusicVol: 60, eventSounds: true, eventVol: 70,
   kmMarkers: true,        // [11 Dec] a message as you pass a climb's km marker ("PIC DES BRUMES · 3 km to the top · 8.2 %")
   startGear: 12,
   ftp: 200,               // watts, for % FTP workouts
@@ -42,6 +43,7 @@ export const DEFAULT_SETTINGS = {
 const NUMERIC = {
   riderKg: [20, 300], bikeKg: [1, 100], difficulty: [50, 150], hillFeel: [0, 100], realRatio: [0, 6],
   startGear: [1, 24, true], ftp: [30, 2000, true],
+  menuMusicVol: [0, 100, true], eventVol: [0, 100, true],
 };
 /** Coerce and clamp the numeric settings in place (see NUMERIC). @returns the same object */
 export function sanitizeSettings(s) {
@@ -60,6 +62,7 @@ export function loadSettings() {
     const stored = raw ? JSON.parse(raw) : {};
     const s = sanitizeSettings({ ...DEFAULT_SETTINGS, ...(stored && typeof stored === 'object' ? stored : {}) });
     s.gfx = { ...DEFAULT_SETTINGS.gfx, ...(s.gfx || {}) };
+    delete s.worldSound;   // [1.32.0] (the old synthesized ambience's switch)
     // v0.13: 'midday' was the old default, so a saved 'midday' becomes "Route's default" once.
     if (!s.timeAuto) { if (s.worldTime === 'midday') s.worldTime = 'auto'; s.timeAuto = true; }
     // 18 Nov: the minimap zooms in and follows you by default, so a saved 'course' (the old default) becomes 'follow' once.

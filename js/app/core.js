@@ -8,7 +8,6 @@ import { loadSettings } from '../settings.js';
 import { Profiles } from '../profiles.js';
 import { VERSION } from '../version.js';
 import { ROUND_MI, ROUND_FT } from '../ach-units.js';   // [1.28.1]
-import { worldSound } from '../world/toolbox/core/sound.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -52,7 +51,6 @@ if (!hasBluetooth) for (const id of ['rideBtn', 'hrBtn']) $(id).disabled = true;
 
 // ---------- Core objects ----------
 const settings = loadSettings();
-worldSound.setEnabled(settings.worldSound !== false);   // [subway sound] Settings → World sounds (on, quiet)
 // The active rider's weight drives the physics.
 const profiles = new Profiles(localStorage, settings.riderKg, settings.ftp);
 settings.riderKg = profiles.active.weightKg;

@@ -4,7 +4,7 @@
  "counts": {
   "models": 2603,
   "textures": 51,
-  "kits": 300
+  "kits": 296
  },
  "models": [
   {
@@ -39832,6 +39832,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "cipressapoggio",
+    "ghisallo",
     "js/world/toolbox/city/old-town.js",
     "siena"
    ],
@@ -39846,6 +39848,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "cipressapoggio",
+    "ghisallo",
     "js/world/toolbox/city/old-town.js",
     "siena"
    ],
@@ -39860,6 +39864,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "cipressapoggio",
+    "ghisallo",
     "js/world/toolbox/city/old-town.js",
     "siena"
    ],
@@ -39874,6 +39880,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "cipressapoggio",
+    "ghisallo",
     "js/world/toolbox/city/old-town.js",
     "siena"
    ],
@@ -39888,6 +39896,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "cipressapoggio",
+    "ghisallo",
     "js/world/toolbox/city/old-town.js",
     "siena"
    ],
@@ -39902,6 +39912,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "cipressapoggio",
+    "ghisallo",
     "js/world/toolbox/city/old-town.js",
     "siena"
    ],
@@ -39916,6 +39928,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "cipressapoggio",
+    "ghisallo",
     "js/world/toolbox/city/old-town.js",
     "siena"
    ],
@@ -39930,6 +39944,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "cipressapoggio",
+    "ghisallo",
     "js/world/toolbox/city/old-town.js",
     "siena"
    ],
@@ -39944,6 +39960,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "cipressapoggio",
+    "ghisallo",
     "js/world/toolbox/city/old-town.js",
     "siena"
    ],
@@ -39958,6 +39976,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "cipressapoggio",
+    "ghisallo",
     "js/world/toolbox/city/old-town.js",
     "siena"
    ],
@@ -39972,6 +39992,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "cipressapoggio",
+    "ghisallo",
     "js/world/toolbox/city/old-town.js",
     "siena"
    ],
@@ -39986,6 +40008,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "cipressapoggio",
+    "ghisallo",
     "js/world/toolbox/city/old-town.js",
     "siena"
    ],
@@ -40000,6 +40024,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "cipressapoggio",
+    "ghisallo",
     "js/world/toolbox/city/old-town.js",
     "siena"
    ],
@@ -40014,6 +40040,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "cipressapoggio",
+    "ghisallo",
     "js/world/toolbox/city/old-town.js",
     "siena"
    ],
@@ -40028,6 +40056,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "cipressapoggio",
+    "ghisallo",
     "js/world/toolbox/city/old-town.js",
     "siena"
    ],
@@ -40042,6 +40072,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "cipressapoggio",
+    "ghisallo",
     "js/world/toolbox/city/old-town.js",
     "siena"
    ],
@@ -40056,6 +40088,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "cipressapoggio",
+    "ghisallo",
     "js/world/toolbox/city/old-town.js",
     "siena"
    ],
@@ -40070,6 +40104,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "cipressapoggio",
+    "ghisallo",
     "js/world/toolbox/city/old-town.js",
     "siena"
    ],
@@ -40084,6 +40120,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "cipressapoggio",
+    "ghisallo",
     "js/world/toolbox/city/old-town.js",
     "siena"
    ],
@@ -40098,6 +40136,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "cipressapoggio",
+    "ghisallo",
     "js/world/toolbox/city/old-town.js",
     "siena"
    ],
@@ -40112,6 +40152,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "cipressapoggio",
+    "ghisallo",
     "js/world/toolbox/city/old-town.js",
     "siena"
    ],
@@ -40126,6 +40168,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "cipressapoggio",
+    "ghisallo",
     "js/world/toolbox/city/old-town.js",
     "siena"
    ],
@@ -41913,44 +41957,6 @@
    "mapOwned": false
   },
   {
-   "module": "core/sound.js",
-   "folder": "core",
-   "exports": [
-    "noiseLoop",
-    "toneLoop",
-    "worldSound"
-   ],
-   "desc": "World sound: a tiny Web Audio mixer for ambience in the 3D world (the subway first: trains arriving and leaving,",
-   "mapOwned": false
-  },
-  {
-   "module": "core/soundscape.js",
-   "folder": "core",
-   "exports": [
-    "SOUND_CELL_M",
-    "fall",
-    "windPush",
-    "windBedLevel",
-    "clockHour",
-    "KEY_HOUR",
-    "bellCount",
-    "bellsAt",
-    "hours",
-    "panOf",
-    "SourceGrid",
-    "resample",
-    "LOOPS",
-    "SHOT",
-    "BASE_LOOPS",
-    "LOOP_OF",
-    "loopsFor",
-    "gridKinds",
-    "Soundscape"
-   ],
-   "desc": "The soundscape (lifted from Long Valley's, 11 Dec 2026 — landmarks/longvalley/soundscape.js is now its sources): synthesized,",
-   "mapOwned": false
-  },
-  {
    "module": "effects/atmosphere.js",
    "folder": "effects",
    "exports": [
@@ -42356,15 +42362,6 @@
    "folder": "landmarks",
    "exports": [],
    "desc": "Long Valley's timed segments' gantries (lv_segarches, placed by tools/longvalley/placements/segment_arches.py): the",
-   "mapOwned": true
-  },
-  {
-   "module": "landmarks/longvalley/soundscape.js",
-   "folder": "landmarks",
-   "exports": [
-    "soundscapeModels"
-   ],
-   "desc": "Long Valley — the soundscape (11 Dec 2026; owner: \"all four families, synthesized, positional … sparse and tasteful\").",
    "mapOwned": true
   },
   {
@@ -43117,7 +43114,7 @@
     "graphLife",
     "sceneLife"
    ],
-   "desc": "The moving moments and the soundscape on the maps and scenes other than Long Valley (11 Dec 2026, the maps port) —",
+   "desc": "The moving moments on the maps and scenes other than Long Valley (11 Dec 2026, the maps port) — data-driven: a graph",
    "mapOwned": false
   },
   {
@@ -43224,20 +43221,6 @@
     "SmallBirds"
    ],
    "desc": "Toolbox life: small birds near the rider — little flocks hopping across the road between the treetops and",
-   "mapOwned": false
-  },
-  {
-   "module": "life/sound-sources.js",
-   "folder": "life",
-   "exports": [
-    "KIND_R",
-    "addSource",
-    "buildGraphSources",
-    "buildSceneSources",
-    "graphSampler",
-    "baseSampler"
-   ],
-   "desc": "The soundscape's sources for the maps and scenes other than Long Valley (11 Dec 2026, the maps port: the reviews' sound",
    "mapOwned": false
   },
   {

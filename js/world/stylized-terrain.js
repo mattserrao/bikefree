@@ -48,7 +48,7 @@ import { BuildingKit } from './toolbox/structures/buildings/kit.js';
 import { Cables } from './toolbox/structures/cables.js';
 import { Dams } from './toolbox/structures/dam.js';
 import { RaceDay } from './toolbox/life/race-day.js';
-import { sceneLife } from './toolbox/life/map-life.js';   // [11 Dec] moving moments and the soundscape
+import { sceneLife } from './toolbox/life/map-life.js';   // [11 Dec] moving moments
 import { EventDay } from './toolbox/life/event-day.js';   // [osnabrueck] a city on event day
 import { RouteWoods } from './toolbox/vegetation/route-woods.js';
 import { TownTrees } from './toolbox/vegetation/town-trees.js';   // [osn-v3] streetTrees.engine.scatter   // [osn-v2a] a scene's routeWoods: broadleaf woods from the map's land use
@@ -189,6 +189,7 @@ export class StylizedTerrain {
       this._routePlace = this._routePlace.filter((q) => !q.unlessBuilt || !B.some((b) => Math.abs(b.x - q.x) < 40 && Math.abs(b.z - q.z) < 40 && Math.hypot(b.x - q.x, b.z - q.z) < b.r + q.unlessBuilt));
     }
     // [japan] viewLanes: [{ fromM, toM, widthM }] — the wood stands this far back from the road's centre, so the mountain at its end is seen
+    if (this.footprintPlan) for (const v of this.config.oldTown?.stretches || []) for (let m = v.fromM; m <= v.toM; m += 8) { const f = roadFrame(this.route, routeIndex, m, 0); (this.footprintPlan.clearings ||= []).push({ x: f.position.x, z: f.position.z, r: 19 }); }   // [finish pilot] (no trees where an old street's houses stand)
     if (this.footprintPlan) for (const v of this.config.viewLanes || []) if (v.lat != null) { const q = this.proj.toLocal(v.lat, v.lon); this.footprintPlan.clearings.push({ x: q.x, z: q.z, r: v.widthM || 13 }); } else this.route.dist.forEach((d, i) => { if (d < v.fromM || d > v.toM) return; const q = this.proj.toLocal(this.route.lat[i], this.route.lon[i]); this.footprintPlan.clearings.push({ x: q.x, z: q.z, r: v.widthM || 13 }); });
     if (this.footprintPlan && this._routePlace.length) {
       const cut = this._routePlace.filter((q) => q.clearM);
@@ -386,7 +387,7 @@ export class StylizedTerrain {
     // [finish pilot, 19 Dec 2026] an old street closed on both sides (scene "oldTown"): its houses in place of the map's nearest the road
     if (this.config.oldTown && this.footprintPlan && this.landscape.frameAt) {
       const O = this.config.oldTown; let m = null, K = null; yield { wait: import('./toolbox/city/old-town.js').then(async (x) => { m = x; K = await x.loadTown(O.kit); }).catch((e) => console.warn(`old town: ${e.message}`)) };
-      if (K) { const plan = m.planOldTown(O, { frameAt: (s) => this.landscape.frameAt(s), index: this.index, dist: this.route.dist, K }); this.footprintPlan = { ...this.footprintPlan, buildings: this.footprintPlan.buildings.filter((b) => !plan.clear(b)) }; this.oldTown = new m.OldTown(this.group, K, plan, { cfg: O, low: this.qualityKey === 'low', sky: { top: this.config.lighting?.tune?.top, horizon: this.config.lighting?.tune?.horizon } }); }
+      if (K) { const plan = m.planOldTown(O, { frameAt: (s) => this.landscape.frameAt(s), index: this.index, dist: this.route.dist, K, solid: (this._routePlace || []).filter((q) => q.clearM >= 9 && !q.overRoad).map((q) => ({ x: q.x, z: q.z, r: Math.min(14, q.clearM * .6) })) }); this.footprintPlan = { ...this.footprintPlan, buildings: this.footprintPlan.buildings.filter((b) => !plan.clear(b)) }; this.oldTown = new m.OldTown(this.group, K, plan, { cfg: O, low: this.qualityKey === 'low', sky: { top: this.config.lighting?.tune?.top, horizon: this.config.lighting?.tune?.horizon } }); }
     }
     const country = this.city || CB || !this.footprintPlan || !this.config.buildingKit ? null : countryKey(this.config);
     if (country && !globalThis.BF_NO_FRONTS) {
@@ -474,7 +475,7 @@ export class StylizedTerrain {
       let m = null; yield { wait: import('./toolbox/life/regional-herds.js').then((x) => { m = x; }) };
       this.herds = new m.RegionalHerds(this.group, this.landscape, this.route, this.index, this.uniforms.uTime, { country: countryKey(this.config), id: (this.config.placesFile || '').split('/').pop(), buildings: [...(this.footprintPlan?.buildings || []), ...frontPlace], low: this.qualityKey === 'low' });
     }
-    // [11 Dec, the maps port] moving moments (life.movers) and the soundscape (`sound`, and what the blocks hold): toolbox/life/map-life.js
+    // [11 Dec, the maps port] moving moments (life.movers): toolbox/life/map-life.js
     try { this.mapLife = sceneLife(this); this.mapLife?.setNight(this._night || 0); } catch (err) { console.warn(`scene life: ${err.message}`); }
     if (this.config.traffic) {
       this.traffic = new HighwayTraffic(this.group, this.route, this.index, this.landscape, this.uniforms, this.qualityKey, this.config.traffic);
@@ -1024,7 +1025,7 @@ export class StylizedTerrain {
 
   /** Morning mist on the lakes, a little at golden hour. */
   setTime(key) {
-    this._timeKey = key;   // ([11 Dec] the moments' and the soundscape's time of day: toolbox/life/map-life.js)
+    this._timeKey = key;   // ([11 Dec] the moments' time of day: toolbox/life/map-life.js)
     if (!this.mistOpacity) return;
     const mist = this.config.atmosphere?.lakeMist ?? 0;
     this.mistOpacity.value = mist * ({ morning: 1, golden: .55 }[key] || 0);

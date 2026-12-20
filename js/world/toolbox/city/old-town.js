@@ -4,7 +4,7 @@
 //   "oldTown": { "stretches": [{ "fromM", "toM", "sides": ["left","right"], "roadM": 3.5, "walkM": 3, "gaps": [[fromM, toM, "left"]], "houses": [names] }], "seed": 1, "strings": [[fromM, toM, everyM]], "things": true }
 //
 //   const K = await loadTown('models/town/town-it.json')
-//   const plan = planOldTown(cfg, { frameAt, index, dist, K })              pure: { houses, things, walks, strings, clear(b) } — clear: the map's buildings that stand where the new ones do
+//   const plan = planOldTown(cfg, { frameAt, index, dist, K, solid = [] })              pure: { houses, things, walks, strings, clear(b) } — clear: the map's buildings that stand where the new ones do
 //   const town = new OldTown(parent, K, plan, { cfg, low, sky })      town.tick(camera) · town.topAt(s, lat) (the pavement's top, for the people on it) · town.dispose()
 //
 // All houses and things: one BatchedMesh, three levels of detail. All walls share one material: eight tiling surfaces in one texture array, worn by place (damp at the foot, streaks under the eaves, plaster fallen from the brick).
@@ -115,18 +115,20 @@ export function townMaterial(tex, { sky = {}, bounce = '#c79b6a', bounceK = .12 
 /** the walls: limewash and earth colours, greyed by age — no two neighbours alike */
 const WALLS = ['#d3b98f', '#c4a07a', '#d9c9ac', '#b3a48e', '#c99a66', '#d6b795', '#b9b1a1', '#cda48a', '#a89a84', '#dbc08d', '#c2917a', '#cfc6b3'];
 
-export function planOldTown(cfg, { frameAt, index, dist, K }) {
-  const houses = [], things = [], walks = [], strings = [], seed = cfg.seed ?? 1; let n = 0;
+export function planOldTown(cfg, { frameAt, index, dist, K, solid = [] }) {
+  const houses = [], things = [], walks = [], strings = [], seed = cfg.seed ?? 1, paints = cfg.walls || WALLS; let n = 0;
   const at = (s, sd, lat) => { const g = frameAt(s), a = frameAt(Math.max(0, s - 3)), b = frameAt(s + 3), L = Math.hypot(b.x - a.x, b.z - a.z) || 1, f = { x: g.x, y: g.y, z: g.z, fx: (b.x - a.x) / L, fz: (b.z - a.z) / L };   // (its way eased over 6 m: a kink in the route's line would fold the kerb)
     return { x: f.x - f.fz * sd * lat, y: f.y + ROAD_Y, z: f.z + f.fx * sd * lat, fx: f.fx, fz: f.fz }; };
   const last = [];
   for (const z of cfg.stretches || []) {
     const road = z.roadM ?? 3.5, walk = z.walkM ?? 3, lat = road + walk, gaps = (z.gaps || []).map(([a, b, side]) => [a, b, side === 'left' ? -1 : 1]);
     for (const sd of (z.sides || ['left', 'right']).map((q) => (q === 'left' ? -1 : 1))) {
-      walks.push({ fromM: z.fromM, toM: z.toM, sd, road, walk });
+      walks.push({ fromM: z.fromM, toM: z.toM, sd, road, walk, slabs: z.slabs !== false });
       const G = gaps.filter((g) => g[2] === sd); let s = z.fromM;
       while (s < z.toM - 3) {
         const g = G.find(([a, b]) => s >= a - 1 && s < b); if (g) { s = g[1]; continue; }
+        // (a church, a fountain, a landmark of the scene's own keeps its place: a little square before it)
+        { const c = at(s + 4, sd, lat + 5); if (solid.some((q) => Math.hypot(q.x - c.x, q.z - c.z) < q.r + 7)) { s += 2; continue; } }
         const stop = Math.min(z.toM, ...G.filter(([a]) => a > s).map(([a]) => a)), P = at(s, sd, lat);
         const reach = (w) => { let e = s; for (let q = s + .25; q <= z.toM + 30; q += .25) { const p = at(q, sd, lat); e = q; if (Math.hypot(p.x - P.x, p.z - P.z) >= w) break; } return e; };
         let best = null; n++;
@@ -140,8 +142,8 @@ export function planOldTown(cfg, { frameAt, index, dist, K }) {
         const Q = at(best.e, sd, lat), L = Math.hypot(Q.x - P.x, Q.z - P.z) || 1, mx = (P.x + Q.x) / 2, mz = (P.z + Q.z) / 2, y = Math.max(P.y, Q.y) * .35 + Math.min(P.y, Q.y) * .65 + WALK; let nx = (Q.z - P.z) / L, nz = -(Q.x - P.x) / L; const f = frameAt((s + best.e) / 2); if ((f.x - mx) * nx + (f.z - mz) * nz < 0) { nx = -nx; nz = -nz; }
         // (its back never reaches another part of the street)
         let deep = 1; const D = 10; for (const k of [1, .8, .6, .45]) { deep = k; if (![.35, .7, 1].some((t) => [-.45, 0, .45].some((u) => index.nearest(mx - nx * D * k * t + nz * u * L, mz - nz * D * k * t - nx * u * L, road + 1.2)))) break; }
-        let w = Math.floor(h01(n * 3.1, seed + sd) * WALLS.length); const prev = last.filter((q) => q.sd === sd).at(-1); if (prev && Math.abs(prev.wall - w) < 2) w = (w + 5) % WALLS.length;
-        houses.push({ asset: best.a.name, x: mx, y, z: mz, rot: Math.atan2(-nx, -nz), sx: L / best.a.w, sy: .95 + .12 * h01(n, 5.5), sz: deep, paint: WALLS[w], s: (s + best.e) / 2, sd, a: s, b: best.e, nx, nz, L, tx: (Q.x - P.x) / L, tz: (Q.z - P.z) / L }); last.push({ name: best.a.name, sd, s, wall: w }); s = best.e;
+        let w = Math.floor(h01(n * 3.1, seed + sd) * paints.length); const prev = last.filter((q) => q.sd === sd).at(-1); if (prev && Math.abs(prev.wall - w) < 2) w = (w + 5) % paints.length;
+        houses.push({ asset: best.a.name, x: mx, y, z: mz, rot: Math.atan2(-nx, -nz), sx: L / best.a.w, sy: .95 + .12 * h01(n, 5.5), sz: deep, paint: paints[w], s: (s + best.e) / 2, sd, a: s, b: best.e, nx, nz, L, tx: (Q.x - P.x) / L, tz: (Q.z - P.z) / L }); last.push({ name: best.a.name, sd, s, wall: w }); s = best.e;
       }
     }
   }
@@ -194,7 +196,7 @@ export class OldTown {
     const done = new Set();
     for (const w of plan.walks) {
       const r = w.road, e = r + w.walk; strip(w.fromM, w.toM, [[r, .015, -1, 0, C, .6, 3], [r, WALK, -1, 0, C, .9, 3], [r, WALK, 0, 1, C, 1, 3], [r + .3, WALK + .004, 0, 1, C, 1, 3], [r + .3, WALK + .004, 0, 1, W, 1, 6], [e - .6, WALK + .02, 0, 1, W, 1, 6], [e - .6, WALK + .02, 0, 1, W, 1, 6], [e + .6, WALK + .03, 0, 1, W, .5, 6]], w.sd); this.tops.push(w);
-      const k = `${w.fromM}|${w.toM}`; if (done.has(k)) continue; done.add(k);
+      const k = `${w.fromM}|${w.toM}`; if (!w.slabs || done.has(k)) continue; done.add(k);   // (slabs: false — the route's own asphalt stays)
       for (const sd of [-1, 1]) strip(w.fromM, w.toM, [[0, .035, 0, 1, R, 1, 6], [r - .5, .022, 0, 1, R, 1, 6], [r - .5, .022, 0, 1, R, 1, 6], [r, .014, 0, 1, R, .62, 6], [r, .014, 0, 1, R, .62, 6], [r + .5, .012, 0, 1, R, .6, 6]   /* (on under the pavement: no gap at the kerb in a tight bend) */], sd);
     }
     if (!idx.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 4)); g.setAttribute('aC', new THREE.Float32BufferAttribute(col, 4)); g.setAttribute('aK', new THREE.Float32BufferAttribute(kk, 4)); g.setAttribute('aU', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeBoundingSphere();

@@ -5,6 +5,7 @@
 // (place, gaps, the riders round you, a Drafting cue), the minimap's dots, and the placings in the summary (XP: js/app/xp-ui.js).
 // A race keeps to its course: on a network route the turns are locked to the plan (session.turnsLocked).
 // (Part of the app: js/app.js imports every module in js/app/.)
+import { sound, COUNTDOWN_S } from '../sound.js';
 import { TICK_MS } from '../session.js';
 import { saveSettings } from '../settings.js';
 import { wrapDist, routeAt } from '../gpx.js';
@@ -148,6 +149,25 @@ export const raceState = () => (R ? { ctx: !!R.ctx, scored: !!R.scored, resultsS
  *  export the .fit"] The summary opens this long after you cross the line (the riders round you cross meanwhile). */
 export const RESULTS_AFTER_S = 7;
 
+/** [1.32.0] The countdown, timed so its GO lands as you roll over the start line; the bell as you start a race's last lap. */
+const ATTACK_GAP_S = 45, LAST_KM = 1000;
+function raceSounds() {
+  const s = session.routeRidden, v = session.speedMps;
+  if (!R.counted) {
+    if (race.phase !== 'neutral') { R.counted = true; sound.cue('countdown', { now: true, from: COUNTDOWN_S }); }   // (already over it: GO alone)
+    else if (v > 1) {
+      // (still getting up to speed: how long the line is away at the speed you'll average to it)
+      R.gain = .7 * (R.gain || 0) + .3 * Math.max(0, Math.min(1.5, (v - (R.vWas ?? v)) / (TICK_MS / 1000)));
+      const eta = (race.startLineM - s) / (v + R.gain * COUNTDOWN_S / 2);
+      if (eta <= COUNTDOWN_S) { R.counted = true; sound.cue('countdown', { now: true, from: Math.max(0, COUNTDOWN_S - eta) }); }
+    }
+    R.vWas = v;
+  }
+  // the last kilometer (of a race longer than that by half)
+  if (!R.lastKm && race.phase === 'race' && race.user.finishT == null && race.finishM - race.startLineM > LAST_KM * 1.5 && s >= race.finishM - LAST_KM) { R.lastKm = true; sound.cue('last-km'); }
+  const laps = raceStartNow()?.laps || R.route.raceLaps || 1, lap = session.routeFinishM == null && laps > 1 ? race.finishM / laps : 0;
+  if (lap && !R.bell && race.phase === 'race' && race.user.finishT == null && s >= race.finishM - lap) { R.bell = true; if (!session.route.velodrome) sound.cue('lap'); }
+}
 // the race's step: as the pacer's (js/app/pacer-ui.js), the same fixed steps as the session, after them
 session.addEventListener('tick', (e) => {
   if (!race) return;
@@ -158,13 +178,17 @@ session.addEventListener('tick', (e) => {
   const n = race.user.finishT != null ? steps : runSteps;
   for (let i = 0; i < n; i++) race.step(dt, { s: session.routeRidden, v: session.speedMps, power: session.power });
   session.draft = race.userDraft;
+  raceSounds();
   for (const ev of race.takeEvents()) {
     log('app', `Race: ${ev.text}`, ev.kind === 'finish' || ev.kind === 'win' ? 'ok' : 'info');
     if (ev.kind !== 'start' && ev.kind !== 'finish') toast(ev.text);
+    // [1.32.0] a rival attacks or goes clear: heard at most every ATTACK_GAP_S, and not once you've finished
+    if ((ev.kind === 'attack' || ev.kind === 'break') && race.user.finishT == null && race.t - (R.attackAt ?? -1e9) > ATTACK_GAP_S) { R.attackAt = race.t; sound.cue('attack'); }
   }
   if (!R.finishedNoted && race.user.finishT != null) {
     R.finishedNoted = true;
     const res = race.result();
+    sound.cue(res.place === 1 ? 'win' : 'finish');   // [1.32.0]
     noteRace({ place: res.place, field: res.field, difficulty: race.difficulty, role: res.role === 'domestique' ? 'domestique' : null, leaderPlace: res.leaderPlace,
       ...(R.ctx ? { stage: R.ctx.stage, tourId: R.ctx.tourId } : {}) });
     toast(`Race finished: ${ordinal(res.place)} of ${res.field}${res.place === 1 ? ' — you win!' : ''}`);

@@ -61,7 +61,7 @@ export async function checkGeneral({ announce = false } = {}) {
   const fresh = generalStatus(doc, f).filter((x) => x.done && !have.has(x.a.id));
   for (const x of fresh) {
     try { await dataStore().unlockAchievement(u, x.a.id, { at: Date.now() }); } catch (err) { log('app', `Achievement: ${err?.message || err}`, 'debug'); continue; }
-    if (announce) achievementToast({ name: x.a.name, description: x.a.description, icon: x.a.icon || 'medal' });   // ([1.4.0])
+    if (announce) achievementToast({ name: x.a.name, description: x.a.description, icon: x.a.icon || 'medal', xp: x.a.xp });   // ([1.4.0])
   }
   await payGeneral(u, doc, generalStatus(doc, f).filter((x) => x.done || have.has(x.a.id)).map((x) => x.a));
   if (fresh.length) { log('app', `General achievements: ${fresh.map((x) => x.a.name).join(', ')}`, 'ok'); document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:home')); }

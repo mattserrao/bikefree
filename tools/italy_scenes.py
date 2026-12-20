@@ -138,6 +138,33 @@ def med_vegetation(bands, town_mix, grasses, cover, woods, **o):
     }
 
 
+def old_town(S, stretches, *, seed, sun, baked, colours, hemiI=1.95, sunI=3.5, exposure=1.12, saturation=.9, air=.3, strings=True, walls=None, busy=(), slabs=False, walkM=2.9):
+    """[finish pilot, 19 Dec 2026] The old street and its low light, as on Siena: stretches [(fromM, toM)] closed on both sides by the town houses; the scene's own things, pavements and trees there give way."""
+    inside = lambda m: any(a - 4 <= m <= b + 4 for a, b in stretches); elev, az = sun
+    S['timeOfDay'] = baked; S['lighting'] = {**{k: v for k, v in S['lighting'].items() if k == 'windowM'}, 'baked': baked, 'sun': {'elev': elev, 'az': az}, 'shade': [1, .62], 'fine': {'spanM': 170, 'aheadM': 45, 'zones': [[max(0, a - 40), b + 40] for a, b in stretches]},
+                                             'tune': {'elev': elev, 'az': az, **colours, 'hemiI': hemiI, 'sunI': sunI, 'exposure': exposure}}
+    S['grade'] = {'contact': 0, 'bloom': .12, 'temperature': .02, 'saturation': saturation, 'highlights': [.53, .51, .48]}; S['sky'] = {'shafts': 1, 'flare': 2}
+    S['effects']['sky'] = {'clouds': .22, 'glow': .42, 'burst': 1}; S['atmosphere']['air'] = air
+    S['oldTown'] = {'kit': 'models/town/town-it.json', 'seed': seed, 'stretches': [{'fromM': a, 'toM': b, 'roadM': 3.5, 'walkM': walkM, **({} if slabs else {'slabs': False})} for a, b in stretches], 'busy': [list(q) for q in busy], 'bounce': {'color': '#d0ab86', 'k': .36}, **({'walls': walls} if walls else {})}
+    if strings: S['oldTown']['strings'] = [[a + 30, b - 20, 28] for a, b in stretches if b - a > 90]
+    S['place'] = [p for p in S['place'] if not ('atM' in p and inside(p['atM']) and abs(p.get('lateralM', 0)) < 18 and not p.get('overRoad'))]
+    S['mountainRoad']['guardwalls'] = [{**g, 'fromM': a, 'toM': b} for g in S['mountainRoad'].get('guardwalls', []) for a, b in cut(g['fromM'], g['toM'], stretches)]
+    S['andenes']['zones'] = [[a, b] for q in S['andenes']['zones'] for a, b in cut(*q, stretches, 6)]
+    Z = []
+    for z in S['road']['zones']:      # (in the old street: the whole width, darker, no repairs)
+        for a, b in cut(z['fromM'], z['toM'], stretches): Z.append({**z, 'fromM': a, 'toM': b})
+        for a, b in stretches:
+            lo, hi = max(a, z['fromM']), min(b, z['toM'])
+            if hi > lo: Z.append({**{k: v for k, v in z.items() if k not in ('pavedM', 'centre', 'patches')}, 'fromM': lo, 'toM': hi, 'surface': 'fresh', 'tone': .92, 'warm': .1})
+    S['road']['zones'] = sorted(Z, key=lambda z: z['fromM'])
+
+
+def cut(a, b, holes, pad=0):
+    out = [(a, b)]
+    for c, d in holes: out = [q for x, y in out for q in ((x, min(y, c - pad)), (max(x, d + pad), y)) if q[1] - q[0] > 1]
+    return out
+
+
 # ====================================================================================== Cipressa e Poggio
 def cipressapoggio():
     END = 26850; FIN = END - 60; CIPRESSA, POGGIO = 5715, 21303
@@ -207,6 +234,12 @@ def cipressapoggio():
     S['roadStub'] = {'lengthM': 80, 'markings': 'it'}
     S['places']['trimM'] = 5.2
     S['preview'] = {'positionM': 21000, 'camera': 'chase'}
+    # [finish pilot] the old streets of San Lorenzo, Cipressa, Poggio and Sanremo's finish, in the low sun of a March afternoon, ahead on the way west
+    old_town(S, [(16, 300), (5620, 5940), (21180, 21480), (26040, 26838)], seed=7, sun=(16, 248), baked='afternoon', colours={'top': '#3d74b4', 'horizon': '#9cb9d2', 'sun': '#ffcb92', 'hemiSky': '#eadfcc', 'hemiGround': '#8f7c66'}, saturation=.94,
+             walls=['#dba878', '#e3c08a', '#d68f74', '#e8d3a6', '#c98a66', '#e0b79a', '#d9b36e', '#cfa08c', '#ead9bd', '#d3a06a', '#c8b394', '#dd9f86'], busy=[(16, 260), (CIPRESSA - 95, CIPRESSA + 160), (POGGIO - 123, POGGIO + 120), (FIN - 300, END)], walkM=3.2)
+    for c in S['raceDay']['crowd']:
+        if c['name'] in ('Cipressa', 'Il Poggio', 'Via Roma'): c['rows'] = 2
+        if c['name'] == 'Cipressa': c['perM'] = .5
     return S
 
 
@@ -339,6 +372,8 @@ def ghisallo():
     S['roadStub'] = {'lengthM': 80, 'markings': 'it', 'path': [[45.924172, 9.267553], [45.924109, 9.267515], [45.923939, 9.267372], [45.923759, 9.267217]]}
     S['places']['trimM'] = 5.2
     S['preview'] = {'positionM': 7000, 'camera': 'chase'}
+    # [finish pilot] Bellagio, Guello and Civenna as old streets, in the low sun of an October afternoon
+    old_town(S, [(3880, 4420), (8790, 9050), (11290, 11650)], seed=11, sun=(18, 234), baked='afternoon', colours={'top': '#3d6ea8', 'horizon': '#9ab0c4', 'sun': '#ffc88e', 'hemiSky': '#eadcc6', 'hemiGround': '#8f7c66'}, saturation=.92, air=.35, busy=[(BELLAGIO - 150, BELLAGIO + 240)])
     return S
 
 
