@@ -788,5 +788,6 @@
     ],
     "ravens": 4,
     "eagles": 1
-  }
+  },
+  "rocks": {"kind": "bedded", "amount": 1, "sizeM": 11, "veg": 0.5, "crags": 0.9}
 }

@@ -66,5 +66,6 @@
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 0.94, "highlights": [0.53, 0.51, 0.48]},
   "sky": {"shafts": 1, "flare": 2},
   "oldTown": {"kit": ["models/town/town-ba.json", "models/town/town-things.json"], "trims": [["#3a5f7a", "#e0dccf"], ["#4a5a50", "#c9463a"], ["#6b2f26", "#d9b04a"], ["#2f6a5a", "#e0dccf"], ["#5a5f66", "#3a5f7a"], ["#8a4a2c", "#4a5a50"]], "under": {"color": "#b8876a", "surface": 10}, "wear": 0.6, "seed": 18, "stretches": [{"fromM": 1380, "toM": 1850, "roadM": 3.5, "walkM": 2.3, "slabs": false}, {"fromM": 4290, "toM": 4480, "roadM": 3.5, "walkM": 2.3, "slabs": false}, {"fromM": 5490, "toM": 5870, "roadM": 3.5, "walkM": 2.3, "slabs": false}], "busy": [], "bounce": {"color": "#d0ab86", "k": 0.24}, "walls": ["#d9cfae", "#8fae9a", "#d9a884", "#e6dcc4", "#a9b8c0", "#d9b96a", "#c98f7a", "#e2d6c0", "#9ab0a0", "#d0c4b0"]},
-  "paving": [{"fromM": 1380, "toM": 1850, "reachM": 13, "color": "#a09584", "pattern": "slab"}, {"fromM": 4290, "toM": 4480, "reachM": 13, "color": "#a09584", "pattern": "slab"}, {"fromM": 5490, "toM": 5870, "reachM": 13, "color": "#a09584", "pattern": "slab"}]
+  "paving": [{"fromM": 1380, "toM": 1850, "reachM": 13, "color": "#a09584", "pattern": "slab"}, {"fromM": 4290, "toM": 4480, "reachM": 13, "color": "#a09584", "pattern": "slab"}, {"fromM": 5490, "toM": 5870, "reachM": 13, "color": "#a09584", "pattern": "slab"}],
+  "rocks": {"kind": "volcanic", "amount": 0.5, "sizeM": 8, "veg": 0.9, "crags": 0.3}
 }

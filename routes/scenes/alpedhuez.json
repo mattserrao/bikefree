@@ -2188,5 +2188,6 @@
       ],
       "flowers": 0.05
     }
-  }
+  },
+  "rocks": {"kind": "gneiss", "amount": 1, "sizeM": 11, "veg": 0.6, "crags": 0.8}
 }

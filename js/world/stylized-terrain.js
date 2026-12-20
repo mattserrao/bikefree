@@ -53,6 +53,7 @@ import { EventDay } from './toolbox/life/event-day.js';   // [osnabrueck] a city
 import { RouteWoods } from './toolbox/vegetation/route-woods.js';
 import { TownTrees } from './toolbox/vegetation/town-trees.js';   // [osn-v3] streetTrees.engine.scatter   // [osn-v2a] a scene's routeWoods: broadleaf woods from the map's land use
 import { HairpinWalls } from './toolbox/structures/hairpin-walls.js';
+import { rockUniforms } from './toolbox/materials/rock.js';   // [shared rocks]
 import { matchRoad } from './toolbox/roadside/avenue.js';
 import { Boards } from './toolbox/roadside/boards.js';
 import { sceneIdOf } from '../segments.js';   // [11 Dec, segments on every map] the route's segments file
@@ -298,7 +299,7 @@ export class StylizedTerrain {
       this._fieldTex = tex;   // (freed in dispose())
       return { tex, box: [fr.x0, fr.z0, fr.cell] };
     })();
-    this.groundMaterial = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr(), { noCut, ...(fields ? { fields } : {}) });
+    this.groundMaterial = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr(), { ...(this.config.rocks ? { rocks: this.rockUniforms = rockUniforms(this.config.rocks, this.qualityKey === 'low') } : {}), noCut, ...(fields ? { fields } : {}) });
     if (countryKey(this.config)) this.groundMaterial.userData.shadeLift = .85;   // ([route polish, 18 Dec] baked-light.js)
     this._makeOcean();
     if (due()) yield;
@@ -384,6 +385,11 @@ export class StylizedTerrain {
         if (light) for (const q of list) { if (q.asset === 'lamp') light.spot(q.x, q.z, 15, '#ffe0b0', .95); else if (q.asset === 'gaslamp') light.spot(q.x, q.z, 10, '#ffd49a', .95); else if (q.asset === 'jihans') light.spot(q.x, q.z, 6, '#dfeeff', .9); else if (q.asset === 'busstop' || q.asset === 'chika' || q.asset === 'koban') light.spot(q.x, q.z, 8, '#fff0d4', .9); else if (q.asset === 'chochins' || q.asset === 'izaka') light.spot(q.x, q.z, 6, '#ff8a50', .7); else if (q.asset === 'funsui') light.spot(q.x, q.z, 16, '#cfefff', .7); else if (q.asset === 'toro' || q.asset === 'mon') light.spot(q.x, q.z, 6, '#ffd08a', .5); }
       }
       if (light) { light.ground(floorAt); this.streetLight = light.bake(); }
+    }
+    // [shared rocks, 19 Dec 2026] stones standing out of the steep ground beside the road (toolbox/landscape/crags.js)
+    if (this.config.rocks && this.config.rocks.crags !== 0 && this.landscape.frameAt) {
+      let m = null, K = null; yield { wait: import('./toolbox/landscape/crags.js').then(async (x) => { m = x; K = await x.loadRocks(); }).catch((e) => console.warn(`crags: ${e.message}`)) };
+      if (K) { const list = m.planCrags(this.config.rocks, { end: this.route.dist?.at(-1) ?? 0, index: this.index, frameAt: (s) => this.landscape.frameAt(s), heightAt: (x, z) => this.heightAt(x, z), solid: [...(this.footprintPlan?.buildings || []).map((b) => ({ x: b.x, z: b.z, r: b.r || 8 })), ...(this._routePlace || []).map((q) => ({ x: q.x, z: q.z, r: Math.max(3, q.clearM || 0) }))], stretches: this.config.oldTown?.stretches || [], low: this.qualityKey === 'low' }); this.crags = new m.Crags(this.group, K, list, { cfg: this.config.rocks, palette: this.config.palette, low: this.qualityKey === 'low', uniforms: this.rockUniforms }); }
     }
     // [finish pilot, 19 Dec 2026] an old street closed on both sides (scene "oldTown"): its houses in place of the map's nearest the road
     if (this.config.oldTown && this.footprintPlan && this.landscape.frameAt) {
@@ -1897,6 +1903,7 @@ export class StylizedTerrain {
     if (this.petals) { const p = camera?.position || camera, hit = p && this.index.nearest(p.x, p.z, 60); this.petals.tick(dt, camera, hit ? this.route.dist[hit.i] : NaN); }   // [japan]
     this.footprints?.step?.();   // [ascenso polish] the building kit's near detail, a slice a frame
     this.furniture?.tick(camera?.position ? camera : { position: camera });
+    this.crags?.tick(camera);   // [shared rocks]
     this.oldTown?.tick(camera, this.uniforms.bfWet?.value || 0, this._night || 0);   // [finish pilot]
     this.frontRow?.tick(camera?.position ? camera : { position: camera });   // [route polish 4]
     this.placed?.tick(camera?.position ? camera : { position: camera });   // [ascenso polish] the route kit's models: their LOD by distance (camera: a camera or its position)
@@ -1943,7 +1950,7 @@ export class StylizedTerrain {
     this.lakeMeshes?.forEach((m) => m.geometry.dispose());
     this.lakeMaterial?.dispose(); this.mistMaterial?.dispose();
     this.segmentArches?.dispose(); this.segmentArches = null;
-    this.settlement?.dispose(); this.oldTown?.dispose(); this.footprints?.dispose(); this.cityBlocks?.dispose(); this.skyline?.dispose(); this.parkPaths?.dispose(); this.parkEdge?.dispose(); this.leafCarpet?.dispose(); this.avenue?.dispose(); this.streetKit?.dispose(); this.trafficKit?.dispose(); this.grove?.dispose(); this.petalFall?.dispose(); this.streetLight?.dispose(); this.streetPeople?.dispose(); this.scenePeople?.dispose(); this.trains?.dispose(); this.frontRow?.dispose(); this.furniture?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.eventDay?.dispose(); this.hairpinWalls?.dispose();
+    this.settlement?.dispose(); this.oldTown?.dispose(); this.crags?.dispose(); this.footprints?.dispose(); this.cityBlocks?.dispose(); this.skyline?.dispose(); this.parkPaths?.dispose(); this.parkEdge?.dispose(); this.leafCarpet?.dispose(); this.avenue?.dispose(); this.streetKit?.dispose(); this.trafficKit?.dispose(); this.grove?.dispose(); this.petalFall?.dispose(); this.streetLight?.dispose(); this.streetPeople?.dispose(); this.scenePeople?.dispose(); this.trains?.dispose(); this.frontRow?.dispose(); this.furniture?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.eventDay?.dispose(); this.hairpinWalls?.dispose();
     if (this.clouds) { this.clouds.material.uniforms.map.value.dispose(); this.clouds.material.dispose(); this.clouds.geometry.dispose(); }
     this.peakUniforms?.map.value?.dispose(); this.peakMaterial?.dispose(); this.peakClouds?.geometry.dispose();
     if (this.shadowAsset) { this.shadowAsset.geometry.dispose(); this.shadowAsset.material.map.dispose(); this.shadowAsset.material.dispose(); }

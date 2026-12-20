@@ -63,5 +63,6 @@
   "preview": {"positionM": 8163, "camera": "chase"},
   "roadStub": {"lengthM": 60},
   "farCity": {"box": [-76.575, 3.33, -76.46, 3.5], "cellM": 135, "clearM": 1500, "file": "routes/scenes/picodeaguila-farcity.json", "cores": [[3.4516, -76.532, 2500], [3.472, -76.53, 1800], [3.375, -76.535, 2500]], "maxBlocks": 6000, "tiers": ["balanced", "high"], "lowBlocks": 1500, "landmarks": [{"kind": "cristo", "lat": 3.4363944, "lon": -76.5651167, "heightM": 26}, {"kind": "cruces", "lat": 3.467405, "lon": -76.544266, "heightM": 26}]},
-  "farLand": {"file": "routes/scenes/picodeaguila-far.json", "nearM": 8000, "holeM": 5000, "visibilityM": 120000}
+  "farLand": {"file": "routes/scenes/picodeaguila-far.json", "nearM": 8000, "holeM": 5000, "visibilityM": 120000},
+  "rocks": {"kind": "volcanic", "amount": 0.5, "sizeM": 8, "veg": 0.9, "crags": 0.3}
 }

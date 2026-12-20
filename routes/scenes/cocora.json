@@ -65,5 +65,6 @@
   "finishView": {"coastM": 22, "brakeMps2": 2.6, "lane": -0.28, "turnDeg": 70, "side": "left", "swingS": 6, "holdS": 4, "arcM": 8, "arcUpM": 4, "liftM": 8, "summaryDelayS": 30, "pushM": 8, "pitchDeg": 6, "viewDeg": 112, "bearingDeg": 75},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 0.92, "highlights": [0.53, 0.51, 0.48]},
   "sky": {"shafts": 1, "flare": 2},
-  "oldTown": {"kit": ["models/town/town-co.json", "models/town/town-things.json"], "trims": [["#1f5a9c", "#d9a632"], ["#a8322a", "#2f6f4a"], ["#2c6e4c", "#cf7a30"], ["#1f7a78", "#b8402e"], ["#7a3a2c", "#3a74a0"], ["#c9692a", "#24597a"]], "wear": 0.12, "seed": 5, "stretches": [{"fromM": 39.9, "toM": 604.2, "roadM": 3.5, "walkM": 2.6, "slabs": false}], "busy": [[0, 160]], "bounce": {"color": "#d0ab86", "k": 0.24}, "walls": ["#ece6d8", "#f0eadc", "#e4dccc", "#ede2cc", "#e2e2da", "#f1e6d0", "#e6dcc4", "#e9e6e0"], "strings": [[70, 586, 28]]}
+  "oldTown": {"kit": ["models/town/town-co.json", "models/town/town-things.json"], "trims": [["#1f5a9c", "#d9a632"], ["#a8322a", "#2f6f4a"], ["#2c6e4c", "#cf7a30"], ["#1f7a78", "#b8402e"], ["#7a3a2c", "#3a74a0"], ["#c9692a", "#24597a"]], "wear": 0.12, "seed": 5, "stretches": [{"fromM": 39.9, "toM": 604.2, "roadM": 3.5, "walkM": 2.6, "slabs": false}], "busy": [[0, 160]], "bounce": {"color": "#d0ab86", "k": 0.24}, "walls": ["#ece6d8", "#f0eadc", "#e4dccc", "#ede2cc", "#e2e2da", "#f1e6d0", "#e6dcc4", "#e9e6e0"], "strings": [[70, 586, 28]]},
+  "rocks": {"kind": "schist", "amount": 0.5, "sizeM": 9, "veg": 0.9, "crags": 0.3}
 }

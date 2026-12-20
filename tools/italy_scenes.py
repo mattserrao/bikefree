@@ -21,7 +21,7 @@ import copy, json, math, os, random, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SC = os.path.join(ROOT, 'routes', 'scenes')
-BASE = json.load(open(os.path.join(SC, 'alpedhuez.json')))
+BASE = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sources', 'alpedhuez-base.json')))      # (the template: kept apart from the route itself, which goes its own way)
 KM18 = json.load(open(os.path.join(SC, 'km18.json')))
 
 FLAGS = [['v', '#008c45', '#f4f5f0', '#cd212a']] * 5 + [['h', '#f7d417']]   # the tricolore, a few plain yellow fan flags
@@ -408,7 +408,7 @@ SCENES = {'cipressapoggio': cipressapoggio, 'siena': siena, 'ghisallo': ghisallo
 
 def main():
     for rid in (sys.argv[1:] or SCENES):
-        from settle import apply; S = apply(rid, SCENES[rid]())      # [region toolbox] the exact spots tools/settle.py found
+        from settle import apply; import rocks; S = rocks.apply(rid, apply(rid, SCENES[rid]()))      # [region toolbox] the exact spots tools/settle.py found
         items = list(S.items())
         out = ['{'] + [f'  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' + (',' if i < len(items) - 1 else '') for i, (k, v) in enumerate(items)] + ['}']
         path = os.path.join(SC, f'{rid}.json')

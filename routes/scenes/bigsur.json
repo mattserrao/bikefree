@@ -249,5 +249,6 @@
     "baked": "golden",
     "windowM": 6000
   },
-  "timeOfDay": "golden"
+  "timeOfDay": "golden",
+  "rocks": {"kind": "granite", "amount": 0.8, "sizeM": 10, "veg": 0.6, "crags": 0.7}
 }

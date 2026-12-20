@@ -6,6 +6,7 @@ import { vistaGroundGLSL, vistaCanopyGLSL } from '../atmosphere/vista.js';
 import { SURFACE, SURFACE_SUN, SURFACE_GLSL, SURFACE_A, SURFACE_A_ON } from './surface-detail.js';   // [suite]
 import { HASH_GLSL, TEX_NOISE_GLSL, NOISE_TEX, FBM_TEX_GLSL, fbmTexture } from './glsl-noise.js';
 import { countryKey } from '../region.js';   // [route polish 3]
+import { ROCK_GROUND_NORMAL, ROCK_PARS, rockGround } from './rock.js';   // [shared rocks]
 import { PBR_GLSL, GROUND_PBR, ROCK_PBR, PBR_HEX } from './pbr-sets.js';   // [fidelity2] turf and rock near the camera on the route maps
 import { REFLECT as PREV, REFLECT_GLSL as SSR_GLSL } from '../atmosphere/reflect-probe.js';   // [visual rework] the cube capture (High) replaces the screen-space reflections   // [hh water] the lakes mirror last frame's picture (no second render)   // [review 27 Nov] the shared sin-free hash and value noise
 
@@ -48,7 +49,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
   // [osn-v2e] opts.fields { tex, box: (x0, z0, cell) }: the scene's fields drawn in their crops' rows (stylized-terrain.js
   // from the landscape's fieldRaster: scene `fields`); none: the shader is unchanged
   const fields = opts.fields || null;
-  material.customProgramCacheKey = () => `bf-ground-pbr2-vista-${!!vk}-${!!vkCanopy}-${vkAttr}-${sd}-tn2${opts.noCut ? '-nocut' : ''}${litter ? '-litter' : ''}${meadow ? '-meadow' : ''}${desert ? '-desert' : ''}${fields ? '-fields' : ''}${palette.turfNeutral ? `-turf${palette.turfNeutral}` : ''}`;
+  material.customProgramCacheKey = () => `bf-ground-pbr2-vista-${!!vk}-${!!vkCanopy}-${vkAttr}-${sd}-tn2${opts.noCut ? '-nocut' : ''}${litter ? '-litter' : ''}${meadow ? '-meadow' : ''}${desert ? '-desert' : ''}${fields ? '-fields' : ''}${opts.rocks ? '-rocks1' : ''}${palette.turfNeutral ? `-turf${palette.turfNeutral}` : ''}`;
   // [subway] holes in the ground (a station's escalator shaft opening): up to 4 rectangles, each {a: (centre x, z,
   // along x, z), b: (half length, half width, on, 0)}, set by the kit that draws what is under them
   const holes = material.userData.holes = { a: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) }, b: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) } };
@@ -57,6 +58,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
     if (opts.noCut) shader.defines = { ...(shader.defines || {}), BF_NOCUT: '' };   // (no discard: opts.noCut above)
     if (fields) { shader.uniforms.bfFieldTex = { value: fields.tex }; shader.uniforms.bfFieldBox = { value: new THREE.Vector3(...fields.box) }; }   // [osn-v2e]
     if (vk) Object.assign(shader.uniforms, vk.uniforms);
+    if (opts.rocks) Object.assign(shader.uniforms, opts.rocks);
     if (vkAttr) {
       // vista kit: road-cut depth (x) and fire scar (y) per vertex
       shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute vec2 aVk; varying vec2 vVk;')
@@ -124,7 +126,8 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
         ${PBR_GLSL}
         uniform sampler2D uGPA, uGPN, uRPA, uRPN; uniform float uGPOn, uRPOn; uniform vec3 uGPMean, uRPMean;
         float bfPw = 0.; vec3 bfPn = vec3(0., 0., 1.); float bfPr = 1.;
-        ${vk ? vk.pars : ''}`)
+        ${vk ? vk.pars : ''}
+        ${opts.rocks ? ROCK_PARS : ''}`)
       .replace(anchor('#include <clipping_planes_fragment>'), `#include <clipping_planes_fragment>
         #ifndef BF_NOCUT
         for (int i = 0; i < 4; i++) {
@@ -174,6 +177,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
         // ([route-perf] what the normal and the lights read, set by the colour below: declared up front)
         float bfRk = 0., bfRh = 0.;
         ${vk ? vk.decl : ''}
+        ${opts.rocks ? 'vec2 rkN = vec2(0.); float rkK = 0.;' : ''}
         // [hh rock] a steep face of the height field is long, thin triangles running up the slope: the vertex colours
         // (grass here, rock there) smear along them into stripes. On the steep ground near by, the colour is decided
         // here, per pixel, from the slope and a face-plane noise, instead
@@ -255,6 +259,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
         #endif
         float bfStraw = ${meadow ? '1. - smoothstep(.92, 1.1, diffuseColor.g / max(diffuseColor.r, .001))' : '0.'};   // ([region toolbox, 18 Dec] straw ground stays straw: the meadow's lush half and the turf picture turned the steppe green)
         ${vk ? vk.color : ''}
+        ${opts.rocks ? rockGround(!!vk) : ''}
         ${desert ? `{
           float dk = (1. - bfCliff) * (1. - smoothstep(500., 1500., bfDistance));
           if (dk > .01) {
@@ -297,7 +302,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
         // [hh rock] near cliffs (within ~300 m): the rock's own structure on the face — slabs, joints, sheet
         // edges and water stains — in colour here and in the light below, so a steep face built from a few long
         // triangles reads as rock, not as a smooth smeared wall
-        bfRk = bfCliff * (1. - smoothstep(160., 320., bfDistance));
+        bfRk = bfCliff * (1. - smoothstep(160., 320., bfDistance))${opts.rocks ? ' * (1. - .7 * min(1., rkK))' : ''};
         bfRh = 0.;   // the relief's height (m-ish); its slope comes from the screen-space derivatives below
         if (bfRk > .01) {
           #define BF_RELIEF(q) bfFaceRelief(q)
@@ -440,6 +445,7 @@ ${palette.turfNeutral ? `              vec3 tr = t.albedo / m; tr = mix(tr, vec3
       `);
     shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <normal_fragment_maps>'), `#include <normal_fragment_maps>
       ${vk ? vk.normal : ''}
+      ${opts.rocks ? ROCK_GROUND_NORMAL : ''}
       {
         // [hh rock] the face relief tilts the normal: a bump from its screen-space derivatives (Mikkelsen's surface
         // gradient), one relief sample a pixel instead of three a projection
