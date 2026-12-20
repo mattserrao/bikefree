@@ -408,7 +408,7 @@ SCENES = {'cipressapoggio': cipressapoggio, 'siena': siena, 'ghisallo': ghisallo
 
 def main():
     for rid in (sys.argv[1:] or SCENES):
-        from settle import apply; import rocks, scrub; S = scrub.apply(rid, rocks.apply(rid, apply(rid, SCENES[rid]())))      # [region toolbox] the exact spots tools/settle.py found
+        from settle import apply; import rocks, scrub, finish; S = finish.apply(rid, scrub.apply(rid, rocks.apply(rid, apply(rid, SCENES[rid]()))))      # [region toolbox] the exact spots tools/settle.py found
         items = list(S.items())
         out = ['{'] + [f'  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' + (',' if i < len(items) - 1 else '') for i, (k, v) in enumerate(items)] + ['}']
         path = os.path.join(SC, f'{rid}.json')

@@ -464,9 +464,36 @@ def haholmen(lod):
 
 
 # ---------------------------------------------------------------- Trollstigen
+def _ball(sub):
+    """A ball of 20 (sub 0) or 80 triangles: (points, faces)."""
+    g = (1 + 5 ** .5) / 2; V = [(-1, g, 0), (1, g, 0), (-1, -g, 0), (1, -g, 0), (0, -1, g), (0, 1, g), (0, -1, -g), (0, 1, -g), (g, 0, -1), (g, 0, 1), (-g, 0, -1), (-g, 0, 1)]
+    F = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)]
+    for _ in range(sub):
+        mid, G2 = {}, []
+        def m(a, b):
+            k = (min(a, b), max(a, b))
+            if k not in mid: mid[k] = len(V); V.append(tuple((p + q) / 2 for p, q in zip(V[a], V[b])))
+            return mid[k]
+        for a, b, c in F: x, y, z = m(a, b), m(b, c), m(c, a); G2 += [(a, x, z), (b, y, x), (c, z, y), (x, y, z)]
+        F = G2
+    L = lambda p: math.sqrt(sum(q * q for q in p)); return [tuple(q / L(p) for q in p) for p in V], F
+
+
 def stones(M, n, R0, smin, smax, cols, sd, lod):
-    R = random.Random(sd)
-    for k in range(n): a, d = R.uniform(0, math.tau), R0 * math.sqrt(R.random()); s = R.uniform(smin, smax); dome(M, math.cos(a) * d, math.sin(a) * d, 0, [(s * .9, -.4 * s), (s, .15 * s), (s * .7, .55 * s), (0, .78 * s)], cols[k % len(cols)], (7, 6, 5)[lod])
+    """Broken blocks in a ring: a ball cut by a few planes, its top in the sun's tone. [scenery run 1: they were five-sided domes]"""
+    R = random.Random(sd); V, F = _ball(1 if lod == 0 else 0)
+    for k in range(n):
+        a, d = R.uniform(0, math.tau), R0 * math.sqrt(R.random()); s = R.uniform(smin, smax); x, y = math.cos(a) * d, math.sin(a) * d; Q = random.Random(sd * 977 + k); c = cols[k % len(cols)]; c = K.rgb(c) if isinstance(c, str) else c
+        P = []
+        for _ in range(7): q = [Q.gauss(0, 1) for _ in range(3)]; l = math.sqrt(sum(t * t for t in q)); P.append(([t / l for t in q], Q.uniform(.62, .92)))
+        P.append(((Q.uniform(-.25, .25), Q.uniform(-.25, .25), .95), Q.uniform(.5, .75))); yaw = Q.uniform(0, math.tau); cy, sy = math.cos(yaw), math.sin(yaw); kx, ky, kz = Q.uniform(.95, 1.3), Q.uniform(.75, 1), Q.uniform(.7, .95); pts = []
+        for v in V:
+            r = min([1.1] + [h / max(.05, sum(g * t for g, t in zip(q, v))) for q, h in P if sum(g * t for g, t in zip(q, v)) > .05]); X, Y, Z = v[0] * r * kx * s, v[1] * r * ky * s, v[2] * r * kz * s
+            pts.append((x + X * cy - Y * sy, y + X * sy + Y * cy, max(-.45 * s, Z + .12 * s)))
+        for f in F:
+            A, B, C = (pts[i] for i in f); u, w = [q - p for p, q in zip(A, B)], [q - p for p, q in zip(A, C)]; N = (u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]); l = math.sqrt(sum(t * t for t in N)); zc = (A[2] + B[2] + C[2]) / 3
+            if l < 1e-6 or zc < -.35 * s: continue
+            t = .9 + .13 * N[2] / l + Q.uniform(-.05, .05) - (.12 if zc < .12 * s else 0); M.face([A, B, C], tuple(min(1, q * t) for q in c))
 
 
 def varde(lod):

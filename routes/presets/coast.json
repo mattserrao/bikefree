@@ -20,8 +20,8 @@
       "models/scenery/regional.json"
     ],
     "palette": {
-      "grass": "#76804f",
-      "meadow": "#c9b077",
+      "grass": "#74824f",
+      "meadow": "#b3aa7c",
       "rock": "#9c9482",
       "cliff": "#b7ab92",
       "water": "#2e8395",
@@ -29,7 +29,8 @@
       "forest": "#4a5a35"
     },
     "vegetation": {
-      "density": 1.3
+      "density": 1.3,
+      "rocks": false
     },
     "post": true,
     "biome": "coast",

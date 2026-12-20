@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""A route to the toolbox's finish in one command. [run 1, 20 Dec 2026]
+
+    python3 tools/finish.py <route> [<route> …]        writes the scene (its script's, or the file itself), cuts the mountains, says what the checks say
+    python3 tools/finish.py <route> --scene            only the scene
+
+One line a route in FINISH: its climate, its light, and what differs. The climate brings the plants past the verge and how the land is cut; the light brings sun,
+shade, sky and colour; every route gets the fine trees. Then:  node tools/polish/strip.mjs <route> out.jpg  (a picture a kilometre) and put right by hand what is wrong.
+A new map: its rock in tools/rocks.py, one line here. Fields: js/world/toolbox/landscape/scrub.js, tools/relief.py, js/world/toolbox/atmosphere/.
+The scene scripts call apply() themselves (italy_scenes.main); what a script sets on purpose for scrub, relief or rocks wins, light and trees are set here.
+"""
+import json, os, subprocess, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
+from scrub import G, M, GREEN, GREY, STRAW
+
+EDGE = {'bush': 3, 'sapling': 2, 'bracken': 3}
+OLIVE, MOSS, TAN = (.64, .74, .38), (.5, .72, .3), (.84, .74, .5)
+# a climate: plants (scrub), the land's cut (relief)
+CLIMATE = {
+    'alp': (G({'bracken': 2, 'tussock': 2, 'bush': 1}, 130, .5, .9, GREEN, (1600, {'alpenrose': 4, 'juniper': 2, 'tussock': 2}), edge=EDGE), M(1, .3, 1, 460, .24)),
+    'fjord': (G({'heather': 4, 'bracken': 2, 'juniper': 2, 'tussock': 1}, 170, .8, .8, MOSS, edge={'bush': 2, 'sapling': 3, 'bracken': 3}), M(1, .25, .9, 420, .22)),
+    'tussockland': (G({'tussock': 6, 'thorn': 2, 'bracken': 1}, 190, .6, .7, TAN, edge=EDGE), M(1, .3, 1, 440, .24)),
+    'rainforest': (G({'bracken': 4, 'bush': 3, 'holly': 1}, 190, .5, .8, MOSS, edge={'bush': 3, 'bracken': 5, 'sapling': 2}), M(1.1, .3, 1, 420, .25)),
+    'steppe': (G({'thorn': 4, 'tussock': 4, 'sage': 1}, 190, .6, .6, STRAW, edge=EDGE), M(1, .3, 1, 480, .22)),
+    'maquis': (G({'garrigue': 4, 'thorn': 2, 'tussock': 2, 'lavender': 1}, 170, .7, .7, OLIVE, edge={'bush': 3, 'holly': 2, 'bracken': 1}), M(.9, .25, .9, 400, .2)),
+    'cloudforest': (G({'bracken': 4, 'bush': 4}, 190, .3, .8, MOSS, edge={'bush': 4, 'bracken': 4, 'sapling': 1}), M(1, .25, .9, 400, .24)),
+    'drycanyon': (G({'thorn': 3, 'karoo': 3, 'sage': 2}, 160, .9, .4, STRAW, edge={'bush': 2, 'karoo': 2}), M(1.1, .3, 1, 420, .24)),
+    'paramo': (G({'tussock': 5, 'bush': 1, 'bracken': 1}, 180, .4, .8, TAN, edge=EDGE), M(.9, .25, .9, 420, .2)),
+    'sierra': (G({'garrigue': 3, 'sage': 2, 'tussock': 2, 'bracken': 1}, 140, .9, .6, OLIVE, edge={'bush': 2, 'sapling': 2, 'garrigue': 2}), M(.8, .25, .9, 440, .2)),
+    'pacific': (G({'sage': 4, 'garrigue': 3, 'tussock': 3, 'lavender': 1}, 190, .5, .7, TAN, edge=EDGE), M(.9, .2, .9, 380, .2)),
+    'outback': (G({'karoo': 4, 'sage': 4, 'tussock': 2}, 170, .9, .4, STRAW), M(.8, .25, .9, 420, .2)),
+    'eucalypt': (G({'tussock': 4, 'bracken': 2, 'garrigue': 2}, 150, .5, .8, OLIVE, edge={'bush': 2, 'bracken': 4, 'sapling': 2}), M(.8, .25, .8, 420, .18)),
+    'lava': (G({'thorn': 2, 'tussock': 2, 'sage': 2}, 60, 1.4, .15, STRAW), M(.6, .1, .7, 420, .14)),
+    'moor': (G({'gorse': 4, 'heather': 4, 'bracken': 2}, 190, .4, .9, GREEN, edge=EDGE), M(.7, .25, .8, 420, .16)),
+    'eastwoods': (G({'bracken': 3, 'bush': 2, 'tussock': 2}, 150, .3, .9, GREEN, edge=EDGE), M(.9, .25, .9, 420, .2)),
+    'hills': (G({'tussock': 2, 'bush': 1, 'garrigue': 2}, 80, .2, .8, OLIVE, edge=EDGE), M(.5, .15, .6, 380, .12)),
+}
+# a light: name of the bake, sun's height, sky, horizon, sun, sky's light, strengths (sky, sun), exposure, haze of the air
+LIGHT = {
+    'morning': ('morning', 27, '#3f80cc', '#d3dfe4', '#ffe4bc', '#e8edf0', 1.55, 2.9, 1.08, .35),
+    'day': ('midday', 46, '#3577c6', '#d2e0e8', '#fff0d6', '#e9eef2', 1.6, 2.6, 1.06, .3),
+    'afternoon': ('afternoon', 28, '#3f7cc6', '#dfe0da', '#ffe0b2', '#e9edf0', 1.55, 2.9, 1.08, .35),
+    'late': ('afternoon', 19, '#4a80c2', '#e6dccb', '#ffd6a2', '#e8ebf0', 1.6, 3.1, 1.1, .4),
+}
+
+
+def F(climate, light, az=None, *, ground='#8f9674', elev=None, sat=1.0, scrub=None, relief=None, high=None, trees=None, haze=None, snow=None, no=(), **also):
+    """az: where the sun stands (None: where it is now); ground: the light the ground gives back; high: treeline plants from this height; haze: scene vista.haze; snow: how white the tops are (0–1); no: 'scrub', 'relief', 'light'; also: whole scene keys."""
+    return dict(climate=climate, light=light, az=az, ground=ground, elev=elev, sat=sat, scrub=scrub or {}, relief=relief or {}, high=high, trees=trees or {}, haze=haze, snow=snow, no=no, also=also)
+
+
+FINISH = {
+    # Switzerland, Austria, the Dolomites, the Stelvio
+    'stelvio': F('alp', 'morning', high=1900, snow=.95, scrub={'tuftMaxM': 2450, 'maxM': 2600}), 'furka': F('alp', 'afternoon', high=1500, snow=.8, scrub={'tuftMaxM': 2400}), 'tremola': F('alp', 'morning', high=1500), 'glockner': F('alp', 'morning', high=1750, snow=.85, scrub={'stoneColor': '#85888a', 'tuftMaxM': 2350}),
+    'lavaux': F('hills', 'late', ground='#a89a78', scrub={'perHa': 60}), 'trecime': F('alp', 'day', high=1850, elev=38, sat=.94, relief={'drama': .35, 'gullyM': 360, 'depth': .28}),
+    # Patagonia
+    'paine': F('steppe', 'day', snow=.85), 'chalten': F('steppe', 'morning', 60, snow=.85), 'castillo': F('steppe', 'afternoon', 310, snow=.8, high=900), 'ushuaia': F('fjord', 'late', 300, snow=.85),
+    # the United States
+    'bigsur': F('pacific', 'afternoon', 235, no=('relief',), ground='#9a9c78', elev=36, sat=.9, palette={'meadow': '#b3aa7c', 'grass': '#74824f'}), 'goingtothesun': F('alp', 'morning', 110, high=1600, snow=.8), 'hetchhetchy': F('sierra', 'day', 150, ground='#a09c84', elev=40),
+    'haleakala': F('lava', 'morning', 95, ground='#93856f'),
+    # Norway, New Zealand (the sun in the north there)
+    'atlantic': F('fjord', 'afternoon', 246, snow=.5), 'dalsnibba': F('fjord', 'morning', 118, high=900, snow=.85), 'lofoten': F('fjord', 'day', no=('light',), scrub={'kinds': {'juniper': 3, 'heather': 1}, 'perHa': 45, 'stones': 1.1, 'tufts': 0, 'edge': {}}), 'trollstigen': F('fjord', 'late', 300, snow=.8),
+    'aoraki': F('tussockland', 'day', 30, snow=1.2, snowLineM=1500), 'crownrange': F('tussockland', 'afternoon', 318, snow=.8), 'milford': F('rainforest', 'day', 335, snow=.75), 'queenstown': F('tussockland', 'afternoon', 330, snow=.85),
+    # the Andes and Colombia (the old streets keep their own light)
+    'deathroad': F('cloudforest', 'morning', 60, haze={'strength': .34, 'rangeM': 9000, 'blue': .6}, ground='#8c8a66', sat=.94, weather={'mist': {'fromM': 14500, 'rampM': 11500, 'amount': .5, 'closeM': 110, 'grey': .6}}), 'machupicchu': F('cloudforest', 'morning', 72), 'uyuni': F('lava', 'day', no=('light', 'scrub', 'relief')), 'vallesagrado': F('drycanyon', 'late', no=('light',), snow=.6),
+    'chicamocha': F('drycanyon', 'late', no=('light',)), 'cocora': F('cloudforest', 'morning', no=('light',)), 'letras': F('paramo', 'morning', no=('light',), snow=.95), 'km18': F('cloudforest', 'morning', no=('light',)), 'picodeaguila': F('cloudforest', 'morning', no=('light',)),
+    # Italy (the old streets keep their light), Greece, Australia
+    'cipressapoggio': F('maquis', 'late', no=('light',)), 'ghisallo': F('eastwoods', 'late', no=('light',)), 'siena': F('hills', 'morning', no=('light',), scrub={'perHa': 50}),
+    'meteora': F('maquis', 'morning', 128, ground='#9c9474'), 'olympus': F('alp', 'morning', 132, high=1500, snow=.75), 'santorini': F('maquis', 'late', 275, ground='#a8997c', trees={}, scrub={'perHa': 90, 'tufts': .35}),
+    'apostles': F('eucalypt', 'afternoon', 292, ground='#a2946c'), 'falls': F('eucalypt', 'morning', 62), 'silverton': F('outback', 'late', 285, ground='#a07a58', sat=.95),
+    # Japan, Taiwan, the Isle of Man, the Cape, the Sahara
+    'fuji': F('eastwoods', 'morning', 112, snow=1), 'shimanami': F('eastwoods', 'day', 140), 'wuling': F('cloudforest', 'afternoon', 255), 'snaefell': F('moor', 'afternoon', 235, ground='#8c9468'),
+    'chapmans': F('maquis', 'late', 285, ground='#a0927a'), 'merzouga': F('outback', 'late', ground='#b08a5c', sat=.95, scrub={'perHa': 30, 'stones': .25, 'tufts': .12, 'edge': {}}, no=('relief',)),
+}
+
+
+def apply(rid, S):
+    q = FINISH.get(rid)
+    if not q:      # (finished by hand before, or a city: the fine trees only — the owner's word, 20 Dec 2026: "approved")
+        if isinstance(S.get('trees'), dict) and (S.get('suite') or {}).get('trees'): S['trees'] = {'look': 'fine', **S['trees']}
+        return S
+    sc, rl = CLIMATE[q['climate']]
+    if 'scrub' not in S and 'scrub' not in q['no']:
+        S['scrub'] = {**json.loads(json.dumps(sc)), **q['scrub']}
+        if q['high'] and 'high' in S['scrub']: S['scrub']['high']['fromM'] = q['high']
+    if 'relief' not in S and 'relief' not in q['no']: S['relief'] = {**rl, **q['relief']}
+    if 'light' not in q['no']:
+        baked, el, top, hor, sun, sky, hemi, si, ex, air = LIGHT[q['light']]; L = S.get('lighting') or {}; el = q['elev'] or el; az = q['az'] if q['az'] is not None else (L.get('sun') or {}).get('az', 140)
+        S['timeOfDay'] = baked; S['lighting'] = {'windowM': 6000, **{k: v for k, v in L.items() if k in ('windowM', 'fine')}, 'baked': baked, 'sun': {'elev': el, 'az': az}, 'shade': [1, .62],
+                                                 'tune': {'elev': el, 'az': az, 'top': top, 'horizon': hor, 'sun': sun, 'hemiSky': sky, 'hemiGround': q['ground'], 'hemiI': hemi, 'sunI': si, 'exposure': ex}}
+        S['grade'] = {'contact': 0, 'bloom': .12, 'temperature': .02, 'saturation': q['sat'], 'highlights': [.53, .51, .48]}; S['sky'] = {'shafts': 1, 'flare': 2}
+        S['effects'] = {**(S.get('effects') or {}), 'grade': {'saturation': .92, 'contrast': .07, 'warm': .2, 'lift': .02, 'sun': 1.14, 'sky': .95}, 'sky': {'clouds': .22, 'glow': .42, 'burst': 1}}; S['atmosphere'] = {**(S.get('atmosphere') or {}), 'air': air}
+    if q['haze'] and S.get('vista'): S['vista']['haze'] = {**(S['vista'].get('haze') or {}), **q['haze']}
+    if isinstance(S.get('trees'), dict) and S.get('suite', {}).get('trees'):
+        S['trees'] = {'look': 'fine', **S['trees']}; T = S['suite']['trees']
+        for k in ('blackpine0', 'blackpine1'):
+            if T.get(k) == 'whitepine': T[k] = 'pino'
+        if T.get('oak0') == 'gambel' and S.get('season') != 'fall': T['oak0'] = 'roverella'      # (a desert oak in its autumn red, in an alpine June)
+        T.update(q['trees'])
+    # the asphalt: grey in this light (the old browns and the photo-measured factors of road-balance.js were against the old light)
+    if 'light' not in q['no']:
+        for z in S.get('road', {}).get('zones', []):
+            if z.get('surface') in ('fresh', 'worn', 'alpine', 'patched', 'chipseal', None): z['warm'] = min(z.get('warm', .06), .08); z['tone'] = min(z.get('tone', 1.16), 1.24)
+    # snow: a steeper mountain sheds what lay on its smooth old self; it is held in the gullies and laid over the tops again
+    if q['snow'] and S.get('vista'): S['vista']['snow'] = {**(S['vista'].get('snow') or {}), 'gullies': 1, 'ledges': .8, 'blanket': q['snow']}
+    if S.get('assets') == 'models/scenery/coastal.json' and S.get('vegetation', {}).get('layout') != 'forest-edge': S['vegetation'] = {**S.get('vegetation', {}), 'rocks': False}      # (that kit's faceted stones)
+    if S.get('rocks'): S.pop('cliffRocks', None)      # (the shared rocks stand there)
+    for k, v in q['also'].items(): S[k] = {**S[k], **v} if isinstance(v, dict) and isinstance(S.get(k), dict) else v
+    return S
+
+
+def balance():
+    """A finished route's road needs no factor of its own."""
+    import re
+    p = os.path.join(ROOT, 'js/world/toolbox/road-balance.js'); T = open(p).read().split('\n'); names = {json.load(open(os.path.join(ROOT, f'routes/scenes/{r}.json'))).get(k) for r, q in FINISH.items() if 'light' not in q['no'] for k in ('title', 'region')}
+    keep = [l for l in T if not ((m := re.match(r'  "([^"]+)": \[', l)) and m[1] in names)]; len(keep) < len(T) and (open(p, 'w').write('\n'.join(keep)), print(f'road-balance.js: {len(T) - len(keep)} factors gone'))
+
+
+def script_of(rid):
+    import re
+    for n in sorted(os.listdir(os.path.join(ROOT, 'tools'))):
+        if n.endswith('_scenes.py') and re.search(rf"['\"]{rid}['\"]\s*:\s*\w+", open(os.path.join(ROOT, 'tools', n)).read()): return n
+    return {'km18': 'km18_scene.py', 'picodeaguila': 'picodeaguila_scene.py'}.get(rid)
+
+
+def write(rid):
+    n = script_of(rid)
+    if n: return print(subprocess.run([sys.executable, f'tools/{n}', *([] if n.endswith('_scene.py') else [rid])], cwd=ROOT, capture_output=True, text=True).stdout.strip().split('\n')[-1])
+    p = os.path.join(ROOT, f'routes/scenes/{rid}.json'); S = json.load(open(p)); rid in FINISH and [S.pop(k, None) for k in ('scrub', 'relief')]; S = apply(rid, S); items = list(S.items())      # (kept by hand: one key a line from now on)
+    open(p, 'w').write('\n'.join(['{'] + [f'  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' + (',' if i < len(items) - 1 else '') for i, (k, v) in enumerate(items)] + ['}']) + '\n'); print(f'wrote routes/scenes/{rid}.json (by hand)')
+
+
+if __name__ == '__main__':
+    ids = [a for a in sys.argv[1:] if not a.startswith('-')]
+    for rid in ids:
+        if rid not in FINISH: sys.exit(f'{rid}: give it a line in FINISH first')
+        write(rid); balance()
+        if '--scene' not in sys.argv and json.load(open(os.path.join(ROOT, f'routes/scenes/{rid}.json'))).get('relief'): import relief; relief.relief(rid)
+    if '--scene' not in sys.argv: subprocess.run(['node', 'tools/polish/ride_check.mjs', *ids, '--brief'], cwd=ROOT)

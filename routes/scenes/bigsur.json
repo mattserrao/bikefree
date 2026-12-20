@@ -2,253 +2,34 @@
   "format": "bikefree-scene-1",
   "style": "stylized",
   "sound": {"note": "the surf along the shore, gulls, sea lions at the stacks, a whale's blow, wind at Hurricane Point (the coast and stacks auto)", "base": {"open": 0.3}, "sources": [{"kind": "windy", "atM": 17600, "r": 1200, "gain": 1}, {"kind": "whales", "atM": 20000, "side": 1, "lateralM": 1500, "r": 2200, "gain": 0.8}, {"kind": "ravens", "atM": 17600, "r": 900, "gain": 0.5}]},
-  "trees": { "nearM": 50, "note": "user, 26 Nov: the Zwift look rolled out (near grown trees, dappled canopy shade, grade)" },
-  "effects": {"canopyShade": {}, "grade": {"saturation": 1.1, "contrast": 0.08, "warm": 0.25, "lift": 0.015, "sun": 1.1, "sky": 0.92}},
+  "trees": {"look": "fine", "nearM": 50, "note": "user, 26 Nov: the Zwift look rolled out (near grown trees, dappled canopy shade, grade)"},
+  "effects": {"canopyShade": {}, "grade": {"saturation": 0.92, "contrast": 0.07, "warm": 0.2, "lift": 0.02, "sun": 1.14, "sky": 0.95}, "sky": {"clouds": 0.22, "glow": 0.42, "burst": 1}},
   "region": "california-coast",
   "terrain": "real-coast",
   "terrainGridFile": "routes/scenes/bigsur-terrain.grid.bin.gz",
   "description": "Real coastal landform (elevation around the route, bundled) with stylized materials, vegetation and life.",
   "assets": "models/scenery/coastal.json",
   "seed": 1101,
-  "palette": {
-    "grass": "#76804f",
-    "meadow": "#c9b077",
-    "rock": "#9c9482",
-    "cliff": "#b7ab92",
-    "water": "#2e8395",
-    "sand": "#d8c8a2",
-    "forest": "#4a5a35"
-  },
-  "preview": {
-    "positionM": 15420,
-    "camera": "chase",
-    "time": "midday"
-  },
-  "roadside": [
-    {
-      "fromM": 14800,
-      "toM": 16600,
-      "side": "ocean"
-    },
-    {
-      "fromM": 17200,
-      "toM": 18500,
-      "side": "ocean"
-    }
-  ],
-  "signs": [
-    {
-      "atM": 15445,
-      "side": "ocean",
-      "label": "BIXBY CREEK BRIDGE",
-      "subtitle": "HIGHWAY 1 · BIG SUR"
-    },
-    {
-      "atM": 15190,
-      "side": "ocean",
-      "label": "COASTAL OVERLOOK",
-      "subtitle": "PACIFIC COAST · BIG SUR"
-    },
-    {
-      "atM": 15870,
-      "side": "inland",
-      "direction": "return",
-      "label": "BIXBY CREEK BRIDGE",
-      "subtitle": "CALIFORNIA HIGHWAY 1"
-    },
-    {
-      "atM": 14470,
-      "side": "ocean",
-      "label": "ROCKY CREEK BRIDGE",
-      "subtitle": "HIGHWAY 1 · BIG SUR"
-    },
-    {
-      "atM": 17300,
-      "side": "ocean",
-      "label": "HURRICANE POINT",
-      "subtitle": "ELEV 550 FT · VISTA POINT",
-      "lateralM": 6.9
-    },
-    {
-      "atM": 23450,
-      "side": "ocean",
-      "label": "POINT SUR",
-      "subtitle": "STATE HISTORIC PARK · LIGHTHOUSE"
-    },
-    {
-      "atM": 20900,
-      "side": "inland",
-      "label": "LITTLE SUR RIVER",
-      "subtitle": "CALIFORNIA HIGHWAY 1"
-    }
-  ],
-  "lookouts": [
-    {
-      "atM": 15230,
-      "side": "ocean",
-      "widthM": 10,
-      "lengthM": 36
-    },
-    {
-      "atM": 17420,
-      "side": "ocean",
-      "widthM": 10,
-      "lengthM": 40
-    }
-  ],
-  "seaStacks": [
-    {
-      "atM": 15590,
-      "offshoreM": 58,
-      "widthM": 13,
-      "heightM": 23
-    },
-    {
-      "atM": 17350,
-      "offshoreM": 95,
-      "widthM": 20,
-      "heightM": 29
-    },
-    {
-      "atM": 18500,
-      "offshoreM": 55,
-      "widthM": 9,
-      "heightM": 15
-    }
-  ],
-  "bridges": [
-    {
-      "fromM": 200,
-      "toM": 250
-    },
-    {
-      "fromM": 2020,
-      "toM": 2105,
-      "name": "Malpaso Creek Bridge",
-      "creek": {
-        "name": "Malpaso Creek",
-        "widthM": 3
-      }
-    },
-    {
-      "fromM": 5255,
-      "toM": 5310
-    },
-    {
-      "fromM": 7680,
-      "toM": 7770,
-      "name": "Garrapata Creek Bridge",
-      "creek": {
-        "name": "Garrapata Creek",
-        "widthM": 4
-      }
-    },
-    {
-      "fromM": 9905,
-      "toM": 10000
-    },
-    {
-      "fromM": 14530,
-      "toM": 14690,
-      "name": "Rocky Creek Bridge",
-      "arch": true,
-      "creek": {
-        "name": "Rocky Creek",
-        "widthM": 3
-      }
-    },
-    {
-      "fromM": 15600,
-      "toM": 15828,
-      "name": "Bixby Creek Bridge",
-      "arch": true,
-      "creek": {
-        "name": "Bixby Creek",
-        "widthM": 5,
-        "upstreamM": 700
-      }
-    },
-    {
-      "fromM": 20975,
-      "toM": 21075,
-      "name": "Little Sur River Bridge",
-      "creek": {
-        "name": "Little Sur River",
-        "widthM": 9
-      }
-    },
-    {
-      "fromM": 25440,
-      "toM": 25495
-    }
-  ],
+  "palette": {"grass": "#74824f", "meadow": "#b3aa7c", "rock": "#9c9482", "cliff": "#b7ab92", "water": "#2e8395", "sand": "#d8c8a2", "forest": "#4a5a35"},
+  "preview": {"positionM": 15420, "camera": "chase", "time": "midday"},
+  "roadside": [{"fromM": 14800, "toM": 16600, "side": "ocean"}, {"fromM": 17200, "toM": 18500, "side": "ocean"}],
+  "signs": [{"atM": 15445, "side": "ocean", "label": "BIXBY CREEK BRIDGE", "subtitle": "HIGHWAY 1 · BIG SUR"}, {"atM": 15190, "side": "ocean", "label": "COASTAL OVERLOOK", "subtitle": "PACIFIC COAST · BIG SUR"}, {"atM": 15870, "side": "inland", "direction": "return", "label": "BIXBY CREEK BRIDGE", "subtitle": "CALIFORNIA HIGHWAY 1"}, {"atM": 14470, "side": "ocean", "label": "ROCKY CREEK BRIDGE", "subtitle": "HIGHWAY 1 · BIG SUR"}, {"atM": 17300, "side": "ocean", "label": "HURRICANE POINT", "subtitle": "ELEV 550 FT · VISTA POINT", "lateralM": 6.9}, {"atM": 23450, "side": "ocean", "label": "POINT SUR", "subtitle": "STATE HISTORIC PARK · LIGHTHOUSE"}, {"atM": 20900, "side": "inland", "label": "LITTLE SUR RIVER", "subtitle": "CALIFORNIA HIGHWAY 1"}],
+  "lookouts": [{"atM": 15230, "side": "ocean", "widthM": 10, "lengthM": 36}, {"atM": 17420, "side": "ocean", "widthM": 10, "lengthM": 40}],
+  "seaStacks": [{"atM": 15590, "offshoreM": 58, "widthM": 13, "heightM": 23}, {"atM": 17350, "offshoreM": 95, "widthM": 20, "heightM": 29}, {"atM": 18500, "offshoreM": 55, "widthM": 9, "heightM": 15}],
+  "bridges": [{"fromM": 200, "toM": 250}, {"fromM": 2020, "toM": 2105, "name": "Malpaso Creek Bridge", "creek": {"name": "Malpaso Creek", "widthM": 3}}, {"fromM": 5255, "toM": 5310}, {"fromM": 7680, "toM": 7770, "name": "Garrapata Creek Bridge", "creek": {"name": "Garrapata Creek", "widthM": 4}}, {"fromM": 9905, "toM": 10000}, {"fromM": 14530, "toM": 14690, "name": "Rocky Creek Bridge", "arch": true, "creek": {"name": "Rocky Creek", "widthM": 3}}, {"fromM": 15600, "toM": 15828, "name": "Bixby Creek Bridge", "arch": true, "creek": {"name": "Bixby Creek", "widthM": 5, "upstreamM": 700}}, {"fromM": 20975, "toM": 21075, "name": "Little Sur River Bridge", "creek": {"name": "Little Sur River", "widthM": 9}}, {"fromM": 25440, "toM": 25495}],
   "realHorizon": false,
-  "terrainBuild": {
-    "padM": 9000,
-    "coarseM": 40,
-    "fineM": 900,
-    "fineCellM": 10
-  },
-  "extraAssets": [
-    "models/scenery/regional.json"
-  ],
-  "vegetation": {
-    "density": 1.3
-  },
-  "traffic": {
-    "perMinute": 4
-  },
-  "life": {
-    "movers": [{"kind": "gliders", "kit": "mv_condor", "label": "condors at Hurricane Point", "center": {"atM": 17600, "side": 1, "lateralM": 200}, "count": 3, "alt": [50, 140], "r": [70, 160], "speed": 11, "bank": 0.35, "bob": 20, "spread": 120, "followGround": true, "band": "bird", "when": "day"}, {"kind": "spouts", "kit": "mv_whale", "label": "whales", "center": {"atM": 20000, "side": 1, "lateralM": 1500}, "r": 900, "count": 2, "cycleS": 50}],
-    "lighthouses": [
-      {
-        "name": "Point Sur Lighthouse",
-        "lat": 36.3064,
-        "lon": -121.9014
-      }
-    ],
-    "cattle": [
-      {
-        "lat": 36.315,
-        "lon": -121.886,
-        "radiusM": 700,
-        "count": 34
-      }
-    ]
-  },
-  "atmosphere": { "airDensity": 0.0006, "airFalloff": 0.0035 },
+  "terrainBuild": {"padM": 9000, "coarseM": 40, "fineM": 900, "fineCellM": 10},
+  "extraAssets": ["models/scenery/regional.json"],
+  "vegetation": {"density": 1.3, "rocks": false},
+  "traffic": {"perMinute": 4},
+  "life": {"movers": [{"kind": "gliders", "kit": "mv_condor", "label": "condors at Hurricane Point", "center": {"atM": 17600, "side": 1, "lateralM": 200}, "count": 3, "alt": [50, 140], "r": [70, 160], "speed": 11, "bank": 0.35, "bob": 20, "spread": 120, "followGround": true, "band": "bird", "when": "day"}, {"kind": "spouts", "kit": "mv_whale", "label": "whales", "center": {"atM": 20000, "side": 1, "lateralM": 1500}, "r": 900, "count": 2, "cycleS": 50}], "lighthouses": [{"name": "Point Sur Lighthouse", "lat": 36.3064, "lon": -121.9014}], "cattle": [{"lat": 36.315, "lon": -121.886, "radiusM": 700, "count": 34}]},
+  "atmosphere": {"airDensity": 0.0006, "airFalloff": 0.0035, "air": 0.35},
   "post": true,
-  "suite": {
-    "kit": "common",
-    "note": "user, 25 Nov: the common scenery suite (as CNY, SKAN, Endless); golden light over the sea",
-    "clouds": 0.3,
-    "trees": {
-      "cypress0": "cypress",
-      "cypress1": "cypress",
-      "cypress2": "cypress",
-      "pine0": "shorepine",
-      "pine1": "shorepine",
-      "fir0": "fir",
-      "fir1": "fir",
-      "broadleaf0": "redoak",
-      "broadleaf1": "redoak"
-    },
-    "vergeCards": {
-      "density": 0.75,
-      "outM": 9,
-      "tint": [
-        "#b9a565",
-        "#a89a58",
-        "#c2ae6e",
-        "#8f9452"
-      ],
-      "flowers": 0.03
-    }
-  },
-  "lighting": {
-    "baked": "golden",
-    "windowM": 6000
-  },
-  "timeOfDay": "golden",
-  "rocks": {"kind": "granite", "amount": 0.8, "sizeM": 10, "veg": 0.6, "crags": 0.7}
+  "suite": {"kit": "common", "note": "user, 25 Nov: the common scenery suite (as CNY, SKAN, Endless); golden light over the sea", "clouds": 0.3, "trees": {"cypress0": "cypress", "cypress1": "cypress", "cypress2": "cypress", "pine0": "shorepine", "pine1": "shorepine", "fir0": "fir", "fir1": "fir", "broadleaf0": "redoak", "broadleaf1": "redoak"}, "vergeCards": {"density": 0.75, "outM": 9, "tint": ["#b9a565", "#a89a58", "#c2ae6e", "#8f9452"], "flowers": 0.03}},
+  "lighting": {"windowM": 6000, "baked": "afternoon", "sun": {"elev": 36, "az": 235}, "shade": [1, 0.62], "tune": {"elev": 36, "az": 235, "top": "#3f7cc6", "horizon": "#dfe0da", "sun": "#ffe0b2", "hemiSky": "#e9edf0", "hemiGround": "#9a9c78", "hemiI": 1.55, "sunI": 2.9, "exposure": 1.08}},
+  "timeOfDay": "afternoon",
+  "rocks": {"kind": "granite", "amount": 0.8, "sizeM": 10, "veg": 0.6, "crags": 0.7},
+  "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 0.9, "highlights": [0.53, 0.51, 0.48]},
+  "sky": {"shafts": 1, "flare": 2},
+  "scrub": {"kinds": {"sage": 4, "garrigue": 3, "tussock": 3, "lavender": 1}, "perHa": 190, "stones": 0.5, "tufts": 0.7, "tuftTint": [0.84, 0.74, 0.5], "edge": {"bush": 3, "sapling": 2, "bracken": 3}}
 }

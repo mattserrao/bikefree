@@ -131,6 +131,19 @@ a road under water (the terrain bake says so); draws and triangles. Lakes that r
 **What they can't find**, so look at the photos for these first: the shape of a mountain against its neighbours; the colour of ground and trees; whether a famous
 sight that is "in view" is more than a few pixels of pale stone (give the sight its model, `asset`, so that its real height counts). `polish/photo_stats.py` rates pictures by detail and colour, not beauty: don't rank routes by it.
 
+### The scenery in one line (scenery run 1, 20 Dec 2026)
+
+`tools/finish.py` holds a table, one line a route: `'aoraki': F('tussockland', 'day', 30, snow=1.2)`. The **climate** (alp, fjord, tussockland, rainforest, steppe, maquis,
+cloudforest, drycanyon, paramo, sierra, pacific, outback, eucalypt, lava, moor, eastwoods, hills) brings the plants past the verge and how the land is cut; the **light** (morning, day,
+afternoon, late) brings sun, shade, sky and colour; `no=('light',)` leaves what a street already has. A new map: its terrain grid, its rock in `tools/rocks.py`, a line here,
+`python3 tools/finish.py <id>`, then `node tools/polish/strip.mjs <id> out.jpg` and put right what the sheet shows. Learned on 46 routes:
+
+- Warm light makes far snow cream: a white mountain wants `day`. A cut mountain sheds its snow: `snow=.8` to `1.2` lays it back.
+- Haze and `weather.mist` over about .6 wash a valley out to flat white in clear light.
+- A sea gorge or creek mouth that a test guards keeps its land: `no=('relief',)`.
+- Snow on the ground: `tufts: 0`, few plants, more stones.
+- Far from the old light, old correction factors (road zones' `warm` and `tone`, `road-balance.js`) are wrong: the tool caps or removes them.
+
 ## The standard for new routes
 
 Decided 16 Nov 2026. Every biome preset already has it:

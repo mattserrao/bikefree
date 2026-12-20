@@ -433,6 +433,7 @@ old_town(S, [(1380, 1850), (4290, 4480), (5490, 5870)], seed=18, sun=(24, 100), 
            grade={'saturation': 1.0, 'contrast': .08, 'warm': .14, 'lift': .018, 'sun': 1.06, 'sky': .98})
 
 import rocks; S = rocks.apply('km18', S)      # [shared rocks]
+import finish; [S.pop(k, None) for k in ('scrub', 'relief')]; S = finish.apply('km18', S)      # [scenery run 1]
 # one top-level key per line (the house style of the scene files)
 lines = ['{']
 items = list(S.items())

@@ -1272,7 +1272,7 @@ export class StylizedTerrain {
         return;
       }
       if (te && !swapped) {
-        const sp = name.replace(/-lod$/, ''), e = te.index.get(`${sp}:0`);
+        const sp0 = name.replace(/-lod$/, ''), sp = this._oneKind?.to.get(sp0) || sp0, e = te.index.get(`${sp}:0`);   // ([scenery run 1] the kind's one set of pictures, as the forest's: the scattered trees fell back to the pack's faceted models)
         // (the engine applies the rules — tree-rules.js; here only whether this one goes, for its shadow)
         if (e) { dropped = e.box.max.y * height >= TREE_RULES.smallM && !keepTree(x, z); engineTrees.push({ x, y, z, sp, v: 0, s: width, sy: height, rot: turn }); return; }
       }
@@ -1797,6 +1797,7 @@ export class StylizedTerrain {
     if (fine) {
       const words = new Set((JSON.stringify([((Z) => [Z.bands, Z.alpine, Z.broadleaf, Z.conifer, Z.town, Z.roles, Z.high].map((v) => v && typeof v === 'object' && !Array.isArray(v) ? [Object.keys(v).filter((k) => typeof v[k] === 'number'), Object.values(v)] : v))(this.config.vegetation?.zones || {}), this.config.treeRows || [], this.config.vegetation?.trees || [], this.config.vegetation?.species || {}, this.config.streetTrees || {}]).match(/[A-Za-z]+\d*/g) || []).map((w) => w.replace(/\d+$/, ''))), K = this._oneKind;
       const used = new Set(); for (const [name, to] of K?.to || []) if (words.has(name.replace(/\d+$/, ''))) used.add(to); for (const name of Object.keys(kit.species)) if (words.has(name.replace(/\d+$/, ''))) used.add(K?.to.get(name) || name);
+      if (!this.forest && swap) for (const name of Object.keys(swap)) used.add(K?.to.get(name) || name);      // (scattered trees only: the coast's and the canyon's scatter plants every kind of the map)
       if (used.size > 2) {
         for (const [name, sp] of Object.entries(kit.species)) { if (!used.has(name)) { delete kit.species[name]; continue; } if (sp.stages > 1 && this.config.season !== 'fall') kit.species[name] = { ...sp, variants: sp.variants.filter((_, i) => i % sp.stages === 0), turn: sp.turn.slice(0, 1), stages: 1 }; }
         const stand = [...used].find((n) => /beech|roverella|castagno|leccio/.test(n)) || [...used][0]; this._oneKind ||= { by: new Map(), to: new Map() }; this._oneKind.other = stand;
@@ -1833,6 +1834,11 @@ export class StylizedTerrain {
     if (te) {
       // the engine draws every tier itself: the planner's full (near-tier) stand, once per tile
       const trees = recordsFromMatrices(this.forest.tile(w.x, w.z, 0), (name) => !!this.kit.assets[name]);   // [blocks] the planting API
+      if (this.config.trees?.look === 'fine') for (const t of trees) {      // [scenery run 1] a conifer's lowest branches reach the ground: one beside the road is narrow enough to keep clear of the rider's lane
+        const sp = this.config.suite?.trees?.[t.sp] || t.sp; if (!/spruce|fir|cedar|hemlock|sugi|hinoki|hemlock|larch/.test(sp)) continue;
+        const h = this.index.nearest(t.x, t.z, 14); if (!h) continue; const d = segDist(this.index, h.i, t.x, t.z), e = te.index.get(`${this._oneKind?.to.get(t.sp) || t.sp}:0`), R = (e?.box.max.x || 0) * t.s;
+        if (R > d - 4.2) { const k = Math.max(.35, (d - 4.2) / R); t.s *= k; t.sy *= Math.max(.7, k); }
+      }
       if (this._oneKind) for (const t of trees) {      // [tree pilot] which of its kind's ages a tree is: by its place, so it never changes; the young ones stand together
         let to = this._oneKind.to.get(t.sp) || t.sp; if (!te.kit.species[to]) { if (te.kit.understory[to] || !this._oneKind.other) continue; to = this._oneKind.other; } t.sp = to; const K = te.kit.species[to], n = K?.variants.length || 1; if (n < 2) continue;
         const by = this.index.nearest(t.x, t.z, 24); if (by && segDist(this.index, by.i, t.x, t.z) < 11) continue;      // (beside the road the grown form, whose crown clears the rider: a young one's, or a broad one's, hung over the lane)

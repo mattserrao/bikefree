@@ -1,7 +1,7 @@
 {
   "format": "bikefree-scene-1",
   "style": "stylized",
-  "trees": {"nearM": 50, "note": "user, 26 Nov: the Zwift look rolled out (near grown trees, dappled canopy shade, grade)"},
+  "trees": {"look": "fine", "nearM": 50, "note": "user, 26 Nov: the Zwift look rolled out (near grown trees, dappled canopy shade, grade)"},
   "effects": {"saltFlat": {"levelM": 3657.16, "trackFromM": 4500, "wet": [11590, 15040], "reachM": 40000, "color": "#e6dccb"}, "grade": {"saturation": 1.06, "contrast": 0.06, "warm": 0.12, "lift": 0.01, "sun": 1.06, "sky": 1.0}},
   "title": "Salar de Uyuni",
   "region": "Colchani, Potosí, Bolivia",

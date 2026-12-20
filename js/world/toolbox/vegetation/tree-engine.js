@@ -256,7 +256,7 @@ export const CANOPY_TRANS = .4;
 //  the leaves' shading turned it grey. A map's scene sets it (vegetation.petalGlow, 0–1); only pale pink leaves take it. 0: none)
 export const PETAL_GLOW = { value: 0 };
 const PETAL_GLSL = `
-      { float teR = max(diffuseColor.r, .01), teP = smoothstep(.06, .16, (teR - diffuseColor.g) / teR) * smoothstep(.45, .6, diffuseColor.b / teR) * smoothstep(.04, .12, teR) * uPetalGlow;   // ([tokyo marquee] by the colour's hue, not its brightness: petals in the crown's shade are petals too — they had gone grey)
+      { float teR = max(diffuseColor.r, .01), teP = smoothstep(.06, .16, (teR - diffuseColor.g) / teR) * smoothstep(.22, .36, diffuseColor.b / teR) * smoothstep(.04, .12, teR) * uPetalGlow;   // ([tokyo marquee] by the colour's hue, not its brightness: petals in the crown's shade are petals too — they had gone grey)
         vec3 teQ = diffuseColor.rgb / max(1., teR); teQ = mix(teQ, vec3(1., .74, .8) * (.4 + .6 * teQ.r), .2); outgoingLight = mix(outgoingLight, max(outgoingLight, teQ * vec3(1.02, .96, .98) * (.6 + .34 * smoothstep(-.7, .8, dot(normal, (viewMatrix * vec4(0., 1., 0., 0.)).xyz)))), teP); }`;
 
 function leafMaterial(map, a2c = false, opaque = false, taa = false, sheen = 0, round = 0) {
@@ -283,7 +283,7 @@ function leafMaterial(map, a2c = false, opaque = false, taa = false, sheen = 0, 
       // [tokyo marquee, 19 Dec] petals keep their own hue: the leaf photos are green, and green over pink is grey (half of every cherry's crown)
       .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
       #if defined(USE_COLOR) || defined(USE_COLOR_ALPHA)
-        { float pV = max(vColor.r, .01), pH = smoothstep(.06, .16, (pV - vColor.g) / pV) * smoothstep(.45, .6, vColor.b / pV) * min(1., uPetalGlow * 4.); vec3 pL = vec3(.2126, .7152, .0722);
+        { float pV = max(vColor.r, .01), pH = smoothstep(.06, .16, (pV - vColor.g) / pV) * smoothstep(.22, .36, vColor.b / pV) * min(1., uPetalGlow * 4.); vec3 pL = vec3(.2126, .7152, .0722);
           diffuseColor.rgb = mix(diffuseColor.rgb, vColor.rgb * (.5 + .75 * dot(diffuseColor.rgb, pL) / max(dot(vColor.rgb, pL), .01)), pH); }
       #endif`).replace(anchor('#include <opaque_fragment>'), `${PETAL_GLSL}\n#include <opaque_fragment>`);
     // [central park feedback, 19 Dec 2026] sheen: the clumps' own leaves turned a little each way, so some flash in the sun; light through them when it's behind; depth under and inside the crown

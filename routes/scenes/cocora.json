@@ -1,7 +1,7 @@
 {
   "format": "bikefree-scene-1",
   "style": "stylized",
-  "trees": {"nearM": 50, "note": "user, 26 Nov: the Zwift look rolled out (near grown trees, dappled canopy shade, grade)"},
+  "trees": {"look": "fine", "nearM": 50, "note": "user, 26 Nov: the Zwift look rolled out (near grown trees, dappled canopy shade, grade)"},
   "effects": {"canopyShade": {}, "grade": {"saturation": 0.96, "contrast": 0.07, "warm": 0.1, "lift": 0.016, "sun": 1.12, "sky": 1.0}, "sky": {"clouds": 0.22, "glow": 0.42, "burst": 1}},
   "title": "Valle de Cocora",
   "region": "Salento, Quindío, Colombia",
@@ -66,5 +66,7 @@
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 0.92, "highlights": [0.53, 0.51, 0.48]},
   "sky": {"shafts": 1, "flare": 2},
   "oldTown": {"kit": ["models/town/town-co.json", "models/town/town-things.json"], "trims": [["#1f5a9c", "#d9a632"], ["#a8322a", "#2f6f4a"], ["#2c6e4c", "#cf7a30"], ["#1f7a78", "#b8402e"], ["#7a3a2c", "#3a74a0"], ["#c9692a", "#24597a"]], "wear": 0.12, "seed": 5, "stretches": [{"fromM": 39.9, "toM": 604.2, "roadM": 3.5, "walkM": 2.6, "slabs": false}], "busy": [[0, 160]], "bounce": {"color": "#d0ab86", "k": 0.24}, "walls": ["#ece6d8", "#f0eadc", "#e4dccc", "#ede2cc", "#e2e2da", "#f1e6d0", "#e6dcc4", "#e9e6e0"], "strings": [[70, 586, 28]]},
-  "rocks": {"kind": "schist", "amount": 0.5, "sizeM": 9, "veg": 0.9, "crags": 0.3}
+  "rocks": {"kind": "schist", "amount": 0.5, "sizeM": 9, "veg": 0.9, "crags": 0.3},
+  "scrub": {"kinds": {"bracken": 4, "bush": 4}, "perHa": 190, "stones": 0.3, "tufts": 0.8, "tuftTint": [0.5, 0.72, 0.3], "edge": {"bush": 4, "bracken": 4, "sapling": 1}},
+  "relief": {"amount": 1, "drama": 0.25, "sharpen": 0.9, "gullyM": 400, "depth": 0.24}
 }
