@@ -167,6 +167,7 @@ old_town(S, [(7075, 7235), (12120, 12250)], seed=27, sun=(24, 104), baked='morni
            lines=True, strings=False, bounce=.24,
            grade={'saturation': 1.0, 'contrast': .08, 'warm': .14, 'lift': .018, 'sun': 1.06, 'sky': .98})
 
+import finish; [S.pop(k, None) for k in ('scrub', 'relief')]; S = finish.apply('picodeaguila', S)      # [scenery run 1]
 items = list(S.items())
 lines = ['{'] + [f'  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' + (',' if i < len(items) - 1 else '') for i, (k, v) in enumerate(items)] + ['}']
 open(PATH, 'w').write('\n'.join(lines) + '\n')
