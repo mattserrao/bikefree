@@ -56,7 +56,7 @@ FINISH = {
     # Patagonia
     'paine': F('steppe', 'day', snow=.85), 'chalten': F('steppe', 'morning', 60, snow=.85), 'castillo': F('steppe', 'afternoon', 310, snow=.8, high=900), 'ushuaia': F('fjord', 'late', 300, snow=.85),
     # the United States
-    'bigsur': F('pacific', 'afternoon', 235, no=('relief',), ground='#9a9c78', elev=36, sat=.9, palette={'meadow': '#b3aa7c', 'grass': '#74824f'}), 'goingtothesun': F('alp', 'morning', 110, high=1600, snow=.8), 'hetchhetchy': F('sierra', 'day', 150, ground='#a09c84', elev=40),
+    'bigsur': F('pacific', 'afternoon', 235, no=('relief',), rocks={'kind': 'granite', 'amount': .8, 'sizeM': 10, 'veg': .6, 'crags': .7, 'clear': [[14950, 15420], [17250, 17600]]}, ground='#9a9c78', elev=36, sat=.9, palette={'meadow': '#b3aa7c', 'grass': '#74824f'}), 'goingtothesun': F('alp', 'morning', 110, high=1600, snow=.8), 'hetchhetchy': F('sierra', 'day', 150, ground='#a09c84', elev=40),
     'haleakala': F('lava', 'morning', 95, ground='#93856f'),
     # Norway, New Zealand (the sun in the north there)
     'atlantic': F('fjord', 'afternoon', 246, snow=.5), 'dalsnibba': F('fjord', 'morning', 118, high=900, snow=.85), 'lofoten': F('fjord', 'day', no=('light',), scrub={'kinds': {'juniper': 3, 'heather': 1}, 'perHa': 45, 'stones': 1.1, 'tufts': 0, 'edge': {}}), 'trollstigen': F('fjord', 'late', 300, snow=.8),
@@ -86,8 +86,12 @@ HOMES = {r: k for k, rs in {
 HOMES_ON = {'alpedhuez', 'angliru', 'aoraki', 'apostles', 'athens', 'atlantic', 'bigsur', 'capepoint', 'cartagena', 'castillo', 'chalten', 'chapmans', 'chicamocha', 'cipressapoggio', 'cocora', 'crownrange', 'dades', 'dalsnibba', 'deathroad', 'falls', 'franschhoek', 'fuji', 'furka', 'ghisallo', 'glockner', 'goingtothesun', 'haleakala', 'hetchhetchy', 'jaizkibel', 'km18', 'lavaux', 'letras', 'lofoten', 'machupicchu', 'merzouga', 'meteora', 'milford', 'olympus', 'paine', 'picodeaguila', 'queenstown', 'roubaix', 'sacalobra', 'santorini', 'shimanami', 'siena', 'silverton', 'snaefell', 'stelvio', 'swartberg', 'tichka', 'trecime', 'tremola', 'trollstigen', 'ushuaia', 'uyuni', 'vallesagrado', 'ventoux', 'wuling'}      # (the routes switched on so far: one region a branch)
 
 
+# [run 3] farmland in the set's own crops, plot by plot (homes.js fields): the famous terraces and the stretches where nothing changes
+FIELDS = {'lavaux': [{'fromM': 11000, 'toM': 11800, 'side': 'right', 'offM': [9, 60]}, {'fromM': 11900, 'toM': 15400, 'side': 'right', 'offM': [9, 60]}, {'fromM': 15500, 'toM': 19100, 'side': 'right', 'offM': [9, 60]}, {'fromM': 19400, 'toM': 20100, 'side': 'right', 'offM': [9, 60]}, {'fromM': 20500, 'toM': 21200, 'side': 'right', 'offM': [9, 60]}, {'fromM': 21300, 'toM': 21700, 'side': 'right', 'offM': [9, 60]}]}      # (the uphill side between Lutry and Rivaz: italy_scenes.uphill)
+
+
 def homes(rid, S):
-    if rid in HOMES_ON and 'homes' not in S and S.get('placesFile'): S['homes'] = {'set': HOMES[rid], 'map': True, 'seed': sum(map(ord, rid))}
+    if rid in HOMES_ON and 'homes' not in S and S.get('placesFile'): S['homes'] = {'set': HOMES[rid], 'map': True, 'seed': sum(map(ord, rid)), **({'fields': FIELDS[rid]} if rid in FIELDS else {})}
     return S
 
 
@@ -108,6 +112,11 @@ def apply(rid, S):
                                                  'tune': {'elev': el, 'az': az, 'top': top, 'horizon': hor, 'sun': sun, 'hemiSky': sky, 'hemiGround': q['ground'], 'hemiI': hemi, 'sunI': si, 'exposure': ex}}
         S['grade'] = {'contact': 0, 'bloom': .12, 'temperature': .02, 'saturation': q['sat'], 'highlights': [.53, .51, .48]}; S['sky'] = {'shafts': 1, 'flare': 2}
         S['effects'] = {**(S.get('effects') or {}), 'grade': {'saturation': .92, 'contrast': .07, 'warm': .2, 'lift': .02, 'sun': 1.14, 'sky': .95}, 'sky': {'clouds': .22, 'glow': .42, 'burst': 1}}; S['atmosphere'] = {**(S.get('atmosphere') or {}), 'air': air}
+    # [run 3] the far view stays: fog that began 1.5 km out and thick air hid what people ride to see (ride_check: air3km under .7 on Big Sur, Machu Picchu, Death Road)
+    A = S.get('atmosphere') or {}
+    if 'light' not in q['no'] and (A.get('fogNearM', 99999) < 6000 or A.get('airDensity', 0) > 8e-5):
+        S['atmosphere'] = {**A, 'fogNearM': max(A.get('fogNearM', 0), 7000), 'fogFarM': max(A.get('fogFarM', 0), 70000), 'airDensity': min(A.get('airDensity', 6e-5), 6e-5)}
+        if S.get('vista', {}).get('haze'): S['vista']['haze'] = {**S['vista']['haze'], 'strength': min(S['vista']['haze'].get('strength', .2), .22), 'rangeM': max(S['vista']['haze'].get('rangeM', 0), 14000)}
     if q['haze'] and S.get('vista'): S['vista']['haze'] = {**(S['vista'].get('haze') or {}), **q['haze']}
     if isinstance(S.get('trees'), dict) and S.get('suite', {}).get('trees'):
         S['trees'] = {'look': 'fine', 'trunks': 'v2', **S['trees']}; T = S['suite']['trees']      # (trunks v2: the owner, 20 Dec 2026, "on everywhere")
