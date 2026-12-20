@@ -218,18 +218,31 @@ def kelder(lod):
     bx(M, -5, 5, 8, 8.3, -1, 4.3, WIT); glow(-2.6, -2.3, 8.35, 8.6, 2.4, 2.9, LYS); glow(2.3, 2.6, 8.35, 8.6, 2.4, 2.9, LYS); [glow(*sorted((s * 5, s * 5.04)), y - .3, y + .3, 2.2, 3.4, LYS) for s in (-1, 1) for y in (-11, -7, -3, 1, 5)]; win(M, 0, 8.3, 5.6, .9, 1.2, True); return M
 
 
+LOOF = ('#5f7d30', '#6f8a38', '#7d9642', '#8aa24a', '#a39a44')
+def hedge(M, x0, x1, y, lod, R, per):
+    """[tree pilot, 20 Dec 2026] a row of vines in leaf: a thin dark heart, and over it leaves of their own, each at its own angle, with shoots standing out of the top (they were folded boxes)."""
+    n = max(1, round((x1 - x0) / (2.4, 4, 12)[lod]))
+    for k in range(n):
+        a, b = x0 + (x1 - x0) * k / n, x0 + (x1 - x0) * (k + 1) / n; w, t = (.12, 1.15) if lod < 2 else (.34, 1.4); bx(M, a, b, y - w, y + w, .5, t + R.uniform(-.06, .08), ('#56722d', '#56722d', '#66823a')[lod])
+    if lod == 2: return
+    for k in range(round((x1 - x0) * per)):
+        x = R.uniform(x0, x1); u = R.random(); z = .48 + .95 * u ** .8 + (R.uniform(.05, .4) if R.random() < .12 else 0); s = R.choice((-1, 1)); d = s * (.1 + .24 * math.sin(math.pi * min(1, .15 + u * .8))) * R.uniform(.7, 1.2); L = (.29, .46)[lod] * R.uniform(.8, 1.3)
+        yaw, tip = R.uniform(-.9, .9), R.uniform(-.5, .45); ux, uy, uz = math.cos(yaw), math.sin(yaw) * s, 0.; vx, vy, vz = -math.sin(yaw) * .3, s * math.cos(tip) * .55, -.8 + tip * .4; c = LOOF[min(4, int(u * 3.2 + R.random() * 1.4))]; p = (x, y + d, z)
+        q = [(p[0] + (ux * a + vx * b) * L, p[1] + (uy * a + vy * b) * L, p[2] + (uz * a + vz * b) * L) for a, b in ((0, -.6), (.62, 0), (0, .85), (-.62, 0))]; M.face(q if s > 0 else q[::-1], c)
+
+
 def vine(M, x0, x1, y, n, R, lod, post=True):
     post and [bx(M, x - .05, x + .05, y - .05, y + .05, -.4, 1.6, HOUT) for x in ([x0 + (x1 - x0) * k / 5 for k in range(6)] if lod < 2 else (x0, x1))]; lod < 2 and [bar(M, (x0, y, z), (x1, y, z), .012, SINK, 3) for z in (.9, 1.45)]
-    for k in range(n): a = x0 + (x1 - x0) * k / n; b = x0 + (x1 - x0) * (k + .97) / n; c = R.choice(('#6f8a38', '#7d9642', '#627d32', '#94a04a', '#b0a24a')); dome(M, (a + b) / 2, y + R.uniform(-.05, .05), R.uniform(.45, .55), [((b - a) * .42, 0), ((b - a) * .56, .35), ((b - a) * .5, .85), (0, R.uniform(1.15, 1.35))], c, (6, 5, 4)[lod])
+    hedge(M, x0, x1, y, lod, R, (15, 5, 0)[lod])
 def wingerd(lod, w=24):
     """Six rows of trellised vines, 24 m along x and 12 m deep, a red rose at each row's end, grapes under the leaves."""
-    M = K.Mesh(f'wingerd-{lod}'); R = random.Random(5); n = (22, 12, 6)[lod]; M.face([(-w / 2, .8, .04), (w / 2, .8, .04), (w / 2, -12.4, .04), (-w / 2, -12.4, .04)][::-1], '#a58c66')
-    for r in range(6): y = -2.3 * r; vine(M, -w / 2, w / 2, y, n, R, lod); lod < 2 and [dome(M, s * (w / 2 + .3), y, .5, [(.12, 0), (.2, .2), (0, .42)], ROOI, 5) for s in (-1, 1)]; lod < 1 and [dome(M, -w / 2 + 1.1 * k + .5, y + .16, .5, [(0, 0), (.08, .1), (.1, .22), (0, .28)], '#4a2348', 4) for k in range(20)]
+    M = K.Mesh(f'wingerd-{lod}'); R = random.Random(5); M.face([(-w / 2, .8, .04), (w / 2, .8, .04), (w / 2, -12.4, .04), (-w / 2, -12.4, .04)][::-1], '#a58c66')
+    for r in range(6): y = -2.3 * r; vine(M, -w / 2, w / 2, y, 0, R, lod); lod < 2 and [dome(M, s * (w / 2 + .3), y, .5, [(.12, 0), (.2, .2), (0, .42)], ROOI, 5) for s in (-1, 1)]; lod < 1 and [dome(M, -w / 2 + 1.1 * k + .5, y + .2, .42, [(0, 0), (.08, .1), (.1, .22), (0, .28)], '#4a2348', 4) for k in range(20)]
     return M
 def wingerdf(lod):
     """A block of vines for the slopes, 50 m along x and 22 m deep: long hedges of leaf, light enough for hundreds."""
-    M = K.Mesh(f'wingerdf-{lod}'); R = random.Random(6); m = (10, 5, 2)[lod]; M.face([(-25, 1, .02), (25, 1, .02), (25, -21.5, .02), (-25, -21.5, .02)][::-1], '#a58c66')
-    for r in range((9, 9, 5)[lod]): y = -2.4 * r * (1 if lod < 2 else 1.9); [bx(M, -25 + 50 * k / m, -25 + 50 * (k + .985) / m, y - .42, y + .42, -.3, 1.3 + R.uniform(-.1, .15), R.choice(('#6f8a38', '#7d9642', '#627d32', '#8a9a46', '#a89f4a'))) for k in range(m)]
+    M = K.Mesh(f'wingerdf-{lod}'); R = random.Random(6); M.face([(-25, 1, .02), (25, 1, .02), (25, -21.5, .02), (-25, -21.5, .02)][::-1], '#a58c66')
+    for r in range((9, 9, 5)[lod]): y = -2.4 * r * (1 if lod < 2 else 1.9); hedge(M, -25, 25, y, lod, R, (4, 1, 0)[lod])
     return M
 
 

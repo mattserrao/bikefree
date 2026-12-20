@@ -235,6 +235,7 @@ def angliru():
     # [spain finish, 19 Dec 2026] La Vega's street: stone, galleries, a granary; the low sun of early morning
     old_town(S, [(30, 470)], region='asturias', seed=73, sun=(26, 122), baked='morning', colours={'top': '#4a8ad0', 'horizon': '#d3dde0', 'sun': '#ffe2b8', 'hemiSky': '#e6ebee', 'hemiGround': '#8a9468'}, hemiI=1.6, sunI=3.0, exposure=1.08, saturation=1.0, air=.4, lines=True, bounce=.2,
              busy=[(30, 260)], grade={'saturation': 1.02, 'contrast': .08, 'warm': .1, 'lift': .012, 'sun': 1.14, 'sky': 1.0})
+    S['trees'] = {'look': 'fine', **S['trees']}; S['suite']['trees'].update({'blackpine0': 'pino', 'blackpine1': 'pino'})      # [tree pilot, 20 Dec 2026] this route only, until the owner says so
     return S
 
 

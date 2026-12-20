@@ -21466,9 +21466,9 @@
    "kit": "models/kaap/franschhoek.json",
    "kind": "other",
    "lods": [
-    1068,
-    702,
-    242
+    1368,
+    906,
+    382
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -21612,8 +21612,8 @@
    "kit": "models/kaap/franschhoek.json",
    "kind": "other",
    "lods": [
-    580,
-    452,
+    860,
+    732,
     356
    ],
    "format": "bikefree-scenery-1",
@@ -21685,9 +21685,9 @@
    "kit": "models/kaap/franschhoek.json",
    "kind": "other",
    "lods": [
-    8618,
-    2954,
-    1010
+    8642,
+    2594,
+    290
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -21700,9 +21700,9 @@
    "kit": "models/kaap/franschhoek.json",
    "kind": "other",
    "lods": [
-    1082,
-    542,
-    122
+    5870,
+    2198,
+    242
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -46146,6 +46146,8 @@
     "pinodom",
     "peuplier",
     "saule",
+    "peuplierLeaf",
+    "pino",
     "makeItaliaForms"
    ],
    "desc": "Toolbox vegetation: the two Italian trees the grown-tree recipe can't make. [italy, 15 Dec 2026]",

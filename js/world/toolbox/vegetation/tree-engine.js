@@ -348,7 +348,7 @@ export function corridorAlong(engine, place, p, { back = 30, step = 8 } = {}) {
 
 export class TreeEngine {
   // (scene: the world's scene — [tree detail 29 Nov] its environment light, for the atlas's photos)
-  constructor({ renderer, parent, quality = 'balanced', uTime, lights, kit, shadows = false, near = 0, nearMarked = false, scene = null, releaseModels = false, depthCards = false, angles = 0, blue = false, fitCells = false, evenSpecies = false, standShade = 0, thinFar = null, sizeBands = false, steadyFar = false, volume = 0, reach = 0, corridorM = 0, swapS = 0, sheen = 0, nearRound = 0 }) {
+  constructor({ renderer, parent, quality = 'balanced', uTime, lights, kit, shadows = false, near = 0, nearMarked = false, scene = null, releaseModels = false, depthCards = false, angles = 0, blue = false, fitCells = false, evenSpecies = false, standShade = 0, thinFar = null, sizeBands = false, steadyFar = false, volume = 0, reach = 0, corridorM = 0, swapS = 0, sheen = 0, nearRound = 0, fine = false }) {
     // [central park feedback, 19 Dec 2026] a scene's "trees": reach (the 3D trees along the road out to nearM × this; 2.4), corridorM (and this far to each side of it, m; 30), swapS (the swap's dissolve, s; .6),
     // sheen (0–1: the near leaves catch the sun, and glow against it), nearRound (0–1: the 3D crowns' undersides and shaded sides darker, their sunny side brighter; `volume` does it for the cards)
     this.reach = reach || REACH; this.corridorM = corridorM || CORRIDOR_M; this.swapS = swapS || FT; this.sheen = +sheen || 0; this.nearRound = +nearRound || 0;
@@ -373,7 +373,7 @@ export class TreeEngine {
     //   thinFar     — [start m, end m, share dropped by the end]: the far forest thinned, each tree by its own hash (idea 4);
     //   sizeBands   — the near band by the tree's size (and the screen's), not one distance for all (idea 5);
     //   evenSpecies — the kinds' photos brought part-way to one brightness (idea 6)
-    this.fitCells = !!fitCells; this.evenSpecies = !!evenSpecies; this.standShade = +standShade || 0;
+    this.fine = !!fine; this.fitCells = !!fitCells; this.evenSpecies = !!evenSpecies; this.standShade = +standShade || 0;
     this.thinFar = Array.isArray(thinFar) && thinFar.length === 3 ? thinFar : null; this.sizeBands = !!sizeBands;
     this.steadyFar = !!steadyFar;
     this.volume = +volume || 0;   // [Long Valley visual pass, 9 Dec] (?look=photo) cards shaded as round crowns: impostor-material.js   // ([flashing, 8 Dec] far cards: their coverage from the photo's own (mip) alpha, not the sharpened edge — impostor-material.js)
@@ -389,7 +389,7 @@ export class TreeEngine {
     const [b0, b1] = BANDS[quality] || BANDS.balanced;
     this.b0 = b0; this.b1 = b1;
     this.group = new THREE.Group(); this.group.name = 'Trees (tree engine)'; parent.add(this.group);
-    this.leafTexture = makeLeafTexture(quality === 'low' ? 256 : 512);
+    this.leafTexture = makeLeafTexture(quality === 'low' ? 256 : fine ? 1024 : 512, !!fine);   // ([tree pilot] fine: a scene's trees.look)
     // materials: per tier, wood and leaves; the near tier also for the understory (fading out at the near end)
     // without MSAA (Light: every phone) the screen-door dissolves read as speckle round the trees' edges (user, 23 Nov:
     // "speckled tree edges"): far shorter there — a swap in 0.2 s, a new tile's cards in 0.35 s
@@ -487,10 +487,10 @@ export class TreeEngine {
       // plant a quarter), laid on shelves by height. The memory: colour (× sC²), normals (half the colour), and with
       // `shape` the RG8 shape atlas at full size — all with their mipmaps — within one budget
       const bytesPer = shape ? 4 * sC * sC + 4 * sC * sC / 4 + 2 : this.depthCards && !mobile ? 4 + 1 + .5 : mobile ? 4 : 5;
-      const budgetB = (mobile ? 56e6 : ATLAS_B_DESKTOP * (this.depthCards ? 1.375 : 1.25)) / 1.34;
+      const budgetB = (mobile ? 56e6 : ATLAS_B_DESKTOP * (this.depthCards ? 1.375 : 1.25) * (this.fine ? 1.5 : 1)) / 1.34;   // ([tree pilot] fine: larger photos, as a kind's doubles are gone)
       const areaOf = (e) => small(e) ? .25 : 1, A = list.reduce((a, e) => a + areaOf(e), 0);
       let base = Math.sqrt(budgetB / bytesPer / (ANGLES * Math.max(1, A)));
-      base = Math.min(base, (CELL_2D[quality] || 192) * 1.15);
+      base = Math.min(base, (CELL_2D[quality] || 192) * (this.fine ? 1.6 : 1.15));
       for (let tries = 0; tries < 20; tries++, base *= .96) {
         const r8 = (v) => Math.max(16, Math.round(v / 8) * 8);
         for (const e of list) {
