@@ -50,8 +50,7 @@ export class FineSun {
     if (gone < this.o.spanM * .2 && !sunMoved && (this.sig === sig || t - this._t < 2500)) return;
     if (!this._wanted(c.position)) { K.x = 0; this.at = null; return; }
     const j = this._plan(sunDir, x, y, z); this.at = { x, z }; this.sig = sig; this._t = t; (this._sun ||= new THREE.Vector3()).copy(sunDir);
-    if (K.x && gone < this.o.spanM * .6) { this._job = j; return; }      // (a map to read meanwhile: this one a part a frame)
-    for (; j.k < PARTS * PARTS; j.k++) this._part(occluders, j); this._swap(j); K.x = 1;
+    this._job = j;      // (a part a frame, the first one too: where a town's stretch begins it was drawn whole, one long frame. The baked map serves until it is there)
   }
   /** Where the next map looks from. */
   _plan(sunDir, x, y, z) {
@@ -74,6 +73,6 @@ export class FineSun {
     R.setClearColor(0xffffff, 1); R.setRenderTarget(T); R.clear(true, true, false); R.render(scene, cam);
     R.setRenderTarget(prev.target); R.setClearColor(prev.cc, prev.ca); for (const o of occluders) o.layers.disable(LAYER); scene.overrideMaterial = prev.override; scene.fog = prev.fog; scene.background = prev.bg; R.shadowMap.enabled = prev.sm; R.autoClear = prev.ac; scene.matrixWorldAutoUpdate = prev.mw;
   }
-  _swap(j) { [this.rt, this.next] = [this.next, this.rt]; const U = this.uniforms; U.bfFineM.value.copy(j.M); U.bfFineMap.value = this.rt.texture; U.bfFineK.value.z = .07 / j.far; this.count++; }
+  _swap(j) { [this.rt, this.next] = [this.next, this.rt]; const U = this.uniforms; U.bfFineM.value.copy(j.M); U.bfFineMap.value = this.rt.texture; U.bfFineK.value.z = .07 / j.far; U.bfFineK.value.x = 1; this.count++; }
   dispose() { this.rt?.dispose(); this.next?.dispose(); this.mat.dispose(); this.empty.dispose(); }
 }
