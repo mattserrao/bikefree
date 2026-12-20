@@ -85,32 +85,39 @@ function stoneGeometry() {
 function stoneMaterial() { const m = new THREE.MeshStandardMaterial({ roughness: .97, metalness: 0, flatShading: true }); m.userData.bakeAtRoot = true; m.onBeforeCompile = (s) => coverFade(s, m); m.customProgramCacheKey = () => 'bf-scrub-stone-1'; return m; }
 
 export const REACH = { low: 110, balanced: 190, high: 270, ultra: 320 };
-/** What stands at (x, z). `at`: { road(x, z) metres to the road's line (99: far), vegetationAt, heightAt, cover(x, z) 0–1 forest, blocked(x, z) } — pure. */
+/** What the land is like, looked up once for every 4 m (the lookups are the dear part: a tuft in every half metre asks). */
+function sites(at) {
+  if (at.site) return at.site; const M = new Map(), G = 4;
+  return (at.site = (x, z) => { const i = Math.floor(x / G), j = Math.floor(z / G), k = i * 100003 + j; let q = M.get(k); if (!q) { if (M.size > 24000) M.clear(); const a = (i + .5) * G, b = (j + .5) * G, v = at.vegetationAt(a, b); q = { lc: v.lc || 0, slope: v.slope, ice: v.ice || 0, cover: at.cover(a, b), wet: at.wet(a, b) }; M.set(k, q); } return q; });
+}
+const chance = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7 + 3 * 74.7) * 43758.5453; return s - Math.floor(s); };      // (ground-cover.js tests a plant against this: asked first here, most are turned away before any lookup)
+
+/** What stands at (x, z). `at`: { road(x, z) metres to the road's line (99: far), vegetationAt, heightAt, cover(x, z) 0–1 forest, wet(x, z) water or paving, blocked(x, z) a house or a town street } — pure. */
 export function planner(cfg, at) {
-  const set = (K) => { const L = Object.entries(K || {}).filter(([k]) => SCRUB[k]), sum = L.reduce((a, [, w]) => a + w, 0) || 1; return L.map(([k, w]) => [k, w / sum]); }, low = set(cfg.kinds), high = cfg.high ? set(cfg.high.kinds) : null, o = { d: 0, cell: 0, h: 1, w: 1, tint: [1, 1, 1] }, size = cfg.size ?? 1;
+  const set = (K) => { const L = Object.entries(K || {}).filter(([k]) => SCRUB[k]), sum = L.reduce((a, [, w]) => a + w, 0) || 1; return L.map(([k, w]) => [k, w / sum]); }, low = set(cfg.kinds), high = cfg.high ? set(cfg.high.kinds) : null, o = { d: 0, cell: 0, h: 1, w: 1, tint: [1, 1, 1] }, size = cfg.size ?? 1, site = sites(at);
   return (x, z) => {
-    const d = at.road(x, z); if (d < 6.8 || at.blocked(x, z)) return 0;
-    const v = at.vegetationAt(x, z), lc = v.lc || 0; if (lc === 5 && hash(x, z, 21) > .2 || lc === 10 || lc === 11 || lc === 9 || lc === 12 || v.slope > 1.15 || v.ice) return 0;
-    const y = at.heightAt(x, z); if (cfg.maxM && y > cfg.maxM) return 0;
     // it comes in drifts of one kind, thick in some places, nothing in others
-    const drift = soft(x / 46, z / 46) * .62 + soft(x / 15 + 40, z / 15) * .38, woods = at.cover(x, z), pasture = lc === 4 || lc === 13 ? .75 : 1, wild = lc === 6 ? 1.35 : 1; let p = Math.max(0, Math.min(1, (drift - .32) * 2.8)) * (1 - woods * .45) * pasture * wild * (.75 + .5 * Math.min(1, v.slope * 1.6)); if (d < 11) p *= .5;
+    const drift = soft(x / 46, z / 46) * .62 + soft(x / 15 + 40, z / 15) * .38; let p = Math.max(0, Math.min(1, (drift - .32) * 2.8)); if (chance(x, z) > p * 1.7) return 0;
+    const v = site(x, z), lc = v.lc; if (v.wet || lc === 5 && hash(x, z, 21) > .2 || lc === 10 || lc === 11 || lc === 9 || lc === 12 || v.slope > 1.15 || v.ice) return 0;
+    const d = at.road(x, z); if (d < 6.8 || at.blocked(x, z)) return 0; const y = at.heightAt(x, z); if (cfg.maxM && y > cfg.maxM) return 0;
+    p *= (1 - v.cover * .45) * (lc === 4 || lc === 13 ? .75 : 1) * (lc === 6 ? 1.35 : 1) * (.75 + .5 * Math.min(1, v.slope * 1.6)); if (d < 11) p *= .5;
     if (p < .04) return 0; const L = high && y + (drift - .5) * 160 > cfg.high.fromM ? high : low; let t = soft(x / 34 + 91, z / 34 - 17) * .72 + hash(x, z, 6) * .28, k = 0; while (k < L.length - 1 && (t -= L[k][1]) > 0) k++; if (!L.length) return 0;
     const [cell, w, h] = SCRUB[L[k][0]], s = size * (.85 + .8 * hash(x, z, 8) ** 2), tone = .82 + .34 * hash(x, z, 12), dry = (soft(x / 70 - 9, z / 70) - .5) * .3; o.d = Math.min(1, p); o.cell = cell; o.w = w * s; o.h = h * s; o.tint[0] = tone * (1 + dry); o.tint[1] = tone; o.tint[2] = tone * (1 - dry); return o;
   };
 }
 /** The stones: on steeper and higher ground more, in spills. */
 export function stonePlanner(cfg, at, color) {
-  const o = { d: 0, cell: 0, h: 1, w: 1, tint: [0, 0, 0] }, c = new THREE.Color(color), k = cfg.stones ?? .5;
-  return (x, z) => { const d = at.road(x, z); if (d < 5.4 || at.blocked(x, z)) return 0; const v = at.vegetationAt(x, z), lc = v.lc || 0; if (lc === 5 || lc === 10 || lc === 11 || v.slope > 1.3) return 0;
-    const spill = soft(x / 21 + 7, z / 21) * .6 + soft(x / 7, z / 7 + 3) * .4, p = Math.max(0, spill - .42) * 2.6 * (.35 + Math.min(1, v.slope * 1.8) + (lc === 7 || lc === 8 ? .6 : 0)) * k * (1 - at.cover(x, z) * .6); if (p < .03) return 0;
+  const o = { d: 0, cell: 0, h: 1, w: 1, tint: [0, 0, 0] }, c = new THREE.Color(color), k = cfg.stones ?? .5, site = sites(at);
+  return (x, z) => { const spill = soft(x / 21 + 7, z / 21) * .6 + soft(x / 7, z / 7 + 3) * .4; if (spill < .42 || chance(x, z) > (spill - .42) * 2.6 * 2 * k) return 0; const v = site(x, z), lc = v.lc; if (v.wet || lc === 5 || lc === 10 || lc === 11 || v.slope > 1.3) return 0; const d = at.road(x, z); if (d < 5.4 || at.blocked(x, z)) return 0;
+    const p = Math.max(0, spill - .42) * 2.6 * (.35 + Math.min(1, v.slope * 1.8) + (lc === 7 || lc === 8 ? .6 : 0)) * k * (1 - v.cover * .6); if (p < .03) return 0;
     const s = .22 + 1.05 * hash(x, z, 8) ** 4 * (d < 9 ? .5 : 1), q = .78 + .4 * hash(x, z, 12); o.d = Math.min(1, p); o.w = s * 1.1; o.h = s * (.7 + .5 * hash(x, z, 15)); o.tint[0] = c.r * q; o.tint[1] = c.g * q; o.tint[2] = c.b * q; return o; };
 }
 const TUFT = { balanced: [44, 3.4], high: [58, 4.4], ultra: [64, 5] };
 export function tuftPlanner(cfg, at) {
-  const o = { d: 0, cell: 0, h: 1, w: 1, tint: [0, 0, 0] }, T = cfg.tuftTint || [.6, .68, .42], m = Math.max(...T), k = cfg.tufts ?? .8, arid = T[0] > T[1];
+  const o = { d: 0, cell: 0, h: 1, w: 1, tint: [0, 0, 0] }, T = cfg.tuftTint || [.6, .68, .42], m = Math.max(...T), k = cfg.tufts ?? .8, arid = T[0] > T[1], site = sites(at);
   return (x, z) => {
-    const d = at.road(x, z); if (d < 5 || at.blocked(x, z)) return 0; const v = at.vegetationAt(x, z), lc = v.lc || 0; if (lc === 5 || lc === 10 || lc === 11 || lc === 7 || v.slope > .95) return 0;
-    const n = soft(x / 5.5, z / 5.5) * .6 + soft(x / 19, z / 19 + 8) * .4, p = Math.min(1, Math.max(0, n - .24) * 2.6) * k * (1 - .4 * at.cover(x, z)); if (p < .05) return 0;
+    const n = soft(x / 5.5, z / 5.5) * .6 + soft(x / 19, z / 19 + 8) * .4, p0 = Math.min(1, Math.max(0, n - .24) * 2.6) * k; if (chance(x, z) > p0) return 0; const v = site(x, z), lc = v.lc; if (v.wet || lc === 5 || lc === 10 || lc === 11 || lc === 7 || v.slope > .95) return 0;
+    const p = p0 * (1 - .4 * v.cover); if (p < .05 || chance(x, z) > p || at.road(x, z) < 5 || at.blocked(x, z)) return 0;
     // short turf, long grass where it is damp or left, a patch of clover; on dry ground bunches and cheat grass
     const dry = soft(x / 31 + 5, z / 31) - .5, q = (.72 + .34 * n) / m, kind = soft(x / 9 + 60, z / 9) * .7 + hash(x, z, 17) * .3, long = arid ? kind > .4 : kind > .62; o.cell = long ? (arid ? 14 : 13) : !arid && kind < .3 ? 15 : arid ? 14 : 12;
     const s = .8 + .6 * hash(x, z, 8); o.d = p; o.w = (long ? .85 : .72) * s; o.h = (long ? arid ? .55 : .7 : .42) * s * (.7 + n * .6); o.tint[0] = T[0] * q * (1 + dry * .4); o.tint[1] = T[1] * q; o.tint[2] = T[2] * q * (1 - dry * .4); return o;
@@ -122,8 +129,9 @@ export class Scrub {
     this.layers = []; const low = quality === 'low', R = (cfg.reachM || 1) * REACH[quality], has = Object.keys(cfg.kinds || {}).length || cfg.high, f = (o) => this.layers.push(new GroundCover({ parent, sliceMs: low ? .5 : .8, ...o }));
     if (has && cfg.perHa !== 0) f({ material: plantMaterial(msaa), geometry: plantGeometry(), isGrass: planner(cfg, at), heightAt: at.heightAt, density: (cfg.perHa ?? 130) / 1e4 * 5.5 * (low ? .6 : 1), radius: R, depthSort: false, fade: { from: R * .72 }, name: 'Scrub' });
     if ((cfg.stones ?? .5) > 0) f({ material: stoneMaterial(), geometry: stoneGeometry(), isGrass: stonePlanner(cfg, at, cfg.stoneColor || rock), heightAt: at.heightAt, density: low ? .025 : .055, radius: R * .5, depthSort: false, fade: { from: R * .32 }, name: 'Scrub stones' });
-    if ((cfg.tufts ?? .8) > 0 && TUFT[quality]) f({ material: plantMaterial(msaa, uTime), geometry: plantGeometry(), isGrass: tuftPlanner(cfg, at), heightAt: at.heightAt, density: TUFT[quality][1], radius: TUFT[quality][0], name: 'Meadow tufts' });
+    if ((cfg.tufts ?? .8) > 0 && TUFT[quality]) f({ material: plantMaterial(msaa, uTime), geometry: plantGeometry(), isGrass: tuftPlanner(cfg, at), heightAt: at.heightAt, density: TUFT[quality][1], radius: TUFT[quality][0], fade: { thin: [TUFT[quality][0] * .35, TUFT[quality][0] * .95] }, name: 'Meadow tufts' });
   }
-  tick(camera) { const p = camera.position || camera; let n = this._n = (this._n || 0) + 1; this.layers.forEach((l, i) => { if (!l._at || l._job || (n + i) % 2 === 0) l.tick(p, undefined, camera.matrixWorld ? camera : null); }); }
+  /** One layer a frame, so no two are planted or rewritten in the same one (all at once the first time, behind the loading screen). */
+  tick(camera) { const p = camera.position || camera, n = this._n = (this._n || 0) + 1, L = this.layers; L.forEach((l, i) => { if (!l._at || n % L.length === i) l.tick(p, undefined, camera.matrixWorld ? camera : null); }); }
   dispose() { for (const l of this.layers) l.dispose(); this.layers = []; }
 }

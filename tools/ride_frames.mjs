@@ -33,6 +33,8 @@ const time = opt('--time', null), cam = opt('--cam', null);
 // [ascenso polish, 12 Dec] --profile: time the world's per-frame work by method (tick, update, cull, refresh, build,
 // make…, plan…, plant…) on the terrain and every system it holds, and list the top ones in each frame over 25 ms
 const profile = (() => { const i = args.indexOf('--profile'); if (i < 0) return false; args.splice(i, 1); return true; })();
+// [scenery, 20 Dec 2026] --cpu: the page's own work only, without waiting for the (software) GPU after each step
+const cpuOnly = (() => { const i = args.indexOf('--cpu'); if (i < 0) return false; args.splice(i, 1); return true; })();
 const noDraw = (() => { const i = args.indexOf('--no-draw'); if (i < 0) return false; args.splice(i, 1); return true; })();   // skip drawing the scene (a software GPU takes seconds a frame)
 const rebake = (opt('--rebake', '') || '').split(',').filter(Boolean).map(Number);   // force a re-bake at these metres (as a streamed chunk would)
 const chrome = opt('--chrome', findChrome());
@@ -58,7 +60,7 @@ for (const [from, to] of stretches) {
   const q = new URLSearchParams({ park, clean: '1', quality, pos: String(from), ...(time ? { time } : {}), ...(cam ? { cam } : {}) });
   await page.goto(`${base}/tools/world-preview.html?${q}`);
   await page.waitForFunction(() => window.bfWorld, null, { polling: 50 });
-  const run = await page.evaluate(async ({ from, to, mpf, dtRide, rebake, noDraw, profile }) => {
+  const run = await page.evaluate(async ({ from, to, mpf, dtRide, rebake, noDraw, profile, cpuOnly }) => {
     const forced = new Set();
     const w = window.bfWorld, gl = w.renderer.getContext();
     // wait for the GPU (gl.finish only flushes in Chrome): a 1-pixel read from a tiny target of our own
@@ -66,7 +68,7 @@ for (const [from, to] of stretches) {
     { const pt = gl.getParameter(gl.TEXTURE_BINDING_2D), pr = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING);
       gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindTexture(gl.TEXTURE_2D, pt);
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, pr); }
-    const sync = () => { const pr = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, pr); };
+    const sync = cpuOnly ? () => {} : () => { const pr = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, pr); };
     w.stop();
     if (noDraw) w._render = () => { w.perf?.end(performance.now()); };
     let pos = from;
@@ -140,7 +142,7 @@ for (const [from, to] of stretches) {
       if (!riding && performance.now() - t0 > 600000) break;
     }
     return { frames, loadMs, stats: w.baked?.stats || null, bakes: w.baked?.bakes || 0, history: w.baked?.history || null };
-  }, { from, to, mpf, dtRide, rebake, noDraw, profile });
+  }, { from, to, mpf, dtRide, rebake, noDraw, profile, cpuOnly });
   await page.close();
   const load = run.frames.filter((f) => !f.ride), ride = run.frames.filter((f) => f.ride);
   const bk = ride.filter((f) => f.baking);
