@@ -13,6 +13,8 @@
 | `python3 tools/polish/facts.py <id>` | What really stands at each metre |
 | `python3 tools/polish/models.py <kit> out.jpg name…` | Pictures of models without a browser |
 | `bash tools/polish/photos.sh <folder> <ids> both` | Nine photos a route, Balanced and Light, from GitHub: about five minutes. Once, at the end |
+| `python3 tools/finish.py <id>` | A route's scenery from one line (climate, light, what differs): plants, stones, tufts, cut mountains, fine trees, hour of the day, snow, grey road |
+| `node tools/polish/strip.mjs <id> out.jpg [--every 3000] [--at m@turn,…] [--q low]` | A whole route on one sheet, with its highest draws and triangles; one to two minutes |
 
 To polish an old route this way: name its sights in its script, run the checks, fix what they say, photograph once.
 

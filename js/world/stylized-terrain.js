@@ -1827,6 +1827,11 @@ export class StylizedTerrain {
     if (te) {
       // the engine draws every tier itself: the planner's full (near-tier) stand, once per tile
       const trees = recordsFromMatrices(this.forest.tile(w.x, w.z, 0), (name) => !!this.kit.assets[name]);   // [blocks] the planting API
+      if (this.config.trees?.look === 'fine') for (const t of trees) {      // [scenery run 1] a conifer's lowest branches reach the ground: one beside the road is narrow enough to keep clear of the rider's lane
+        const sp = this.config.suite?.trees?.[t.sp] || t.sp; if (!/spruce|fir|cedar|hemlock|sugi|hinoki|hemlock|larch/.test(sp)) continue;
+        const h = this.index.nearest(t.x, t.z, 14); if (!h) continue; const d = segDist(this.index, h.i, t.x, t.z), e = te.index.get(`${this._oneKind?.to.get(t.sp) || t.sp}:0`), R = (e?.box.max.x || 0) * t.s;
+        if (R > d - 4.2) { const k = Math.max(.35, (d - 4.2) / R); t.s *= k; t.sy *= Math.max(.7, k); }
+      }
       if (this._oneKind) for (const t of trees) {      // [tree pilot] which of its kind's ages a tree is: by its place, so it never changes; the young ones stand together
         let to = this._oneKind.to.get(t.sp) || t.sp; if (!te.kit.species[to]) { if (te.kit.understory[to] || !this._oneKind.other) continue; to = this._oneKind.other; } t.sp = to; const K = te.kit.species[to], n = K?.variants.length || 1; if (n < 2) continue;
         const by = this.index.nearest(t.x, t.z, 24); if (by && segDist(this.index, by.i, t.x, t.z) < 11) continue;      // (beside the road the grown form, whose crown clears the rider: a young one's, or a broad one's, hung over the lane)

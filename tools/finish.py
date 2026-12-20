@@ -68,12 +68,17 @@ FINISH = {
     'cipressapoggio': F('maquis', 'late', no=('light',)), 'ghisallo': F('eastwoods', 'late', no=('light',)), 'siena': F('hills', 'morning', no=('light',), scrub={'perHa': 50}),
     'meteora': F('maquis', 'morning', 128, ground='#9c9474'), 'olympus': F('alp', 'morning', 132, high=1500, snow=.75), 'santorini': F('maquis', 'late', 275, ground='#a8997c', trees={}, scrub={'perHa': 90, 'tufts': .35}),
     'apostles': F('eucalypt', 'afternoon', 292, ground='#a2946c'), 'falls': F('eucalypt', 'morning', 62), 'silverton': F('outback', 'late', 285, ground='#a07a58', sat=.95),
+    # Japan, Taiwan, the Isle of Man, the Cape, the Sahara
+    'fuji': F('eastwoods', 'morning', 112, snow=1), 'shimanami': F('eastwoods', 'day', 140), 'wuling': F('cloudforest', 'afternoon', 255), 'snaefell': F('moor', 'afternoon', 235, ground='#8c9468'),
+    'chapmans': F('maquis', 'late', 285, ground='#a0927a'), 'merzouga': F('outback', 'late', ground='#b08a5c', sat=.95, scrub={'perHa': 30, 'stones': .25, 'tufts': .12, 'edge': {}}, no=('relief',)),
 }
 
 
 def apply(rid, S):
     q = FINISH.get(rid)
-    if not q: return S
+    if not q:      # (finished by hand before, or a city: the fine trees only — the owner's word, 20 Dec 2026: "approved")
+        if isinstance(S.get('trees'), dict) and (S.get('suite') or {}).get('trees'): S['trees'] = {'look': 'fine', **S['trees']}
+        return S
     sc, rl = CLIMATE[q['climate']]
     if 'scrub' not in S and 'scrub' not in q['no']:
         S['scrub'] = {**json.loads(json.dumps(sc)), **q['scrub']}
@@ -121,7 +126,7 @@ def script_of(rid):
 def write(rid):
     n = script_of(rid)
     if n: return print(subprocess.run([sys.executable, f'tools/{n}', *([] if n.endswith('_scene.py') else [rid])], cwd=ROOT, capture_output=True, text=True).stdout.strip().split('\n')[-1])
-    p = os.path.join(ROOT, f'routes/scenes/{rid}.json'); S = json.load(open(p)); [S.pop(k, None) for k in ('scrub', 'relief')]; S = apply(rid, S); items = list(S.items())      # (kept by hand: one key a line from now on)
+    p = os.path.join(ROOT, f'routes/scenes/{rid}.json'); S = json.load(open(p)); rid in FINISH and [S.pop(k, None) for k in ('scrub', 'relief')]; S = apply(rid, S); items = list(S.items())      # (kept by hand: one key a line from now on)
     open(p, 'w').write('\n'.join(['{'] + [f'  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' + (',' if i < len(items) - 1 else '') for i, (k, v) in enumerate(items)] + ['}']) + '\n'); print(f'wrote routes/scenes/{rid}.json (by hand)')
 
 
