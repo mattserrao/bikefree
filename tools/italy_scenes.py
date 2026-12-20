@@ -138,32 +138,7 @@ def med_vegetation(bands, town_mix, grasses, cover, woods, **o):
     }
 
 
-def old_town(S, stretches, *, seed, sun, baked, colours, hemiI=1.95, sunI=3.5, exposure=1.12, saturation=.9, air=.3, strings=True, walls=None, busy=(), slabs=False, walkM=2.9):
-    """[finish pilot, 19 Dec 2026] The old street and its low light, as on Siena: stretches [(fromM, toM)] closed on both sides by the town houses; the scene's own things, pavements and trees there give way."""
-    inside = lambda m: any(a - 4 <= m <= b + 4 for a, b in stretches); elev, az = sun
-    S['timeOfDay'] = baked; S['lighting'] = {**{k: v for k, v in S['lighting'].items() if k == 'windowM'}, 'baked': baked, 'sun': {'elev': elev, 'az': az}, 'shade': [1, .62], 'fine': {'spanM': 170, 'aheadM': 45, 'zones': [[max(0, a - 40), b + 40] for a, b in stretches]},
-                                             'tune': {'elev': elev, 'az': az, **colours, 'hemiI': hemiI, 'sunI': sunI, 'exposure': exposure}}
-    S['grade'] = {'contact': 0, 'bloom': .12, 'temperature': .02, 'saturation': saturation, 'highlights': [.53, .51, .48]}; S['sky'] = {'shafts': 1, 'flare': 2}
-    S['effects']['grade'] = {'saturation': .92, 'contrast': .07, 'warm': .2, 'lift': .02, 'sun': 1.14, 'sky': .95}
-    S['effects']['sky'] = {'clouds': .22, 'glow': .42, 'burst': 1}; S['atmosphere']['air'] = air
-    S['oldTown'] = {'kit': 'models/town/town-it.json', 'seed': seed, 'stretches': [{'fromM': a, 'toM': b, 'roadM': 3.5, 'walkM': walkM, **({} if slabs else {'slabs': False})} for a, b in stretches], 'busy': [list(q) for q in busy], 'bounce': {'color': '#d0ab86', 'k': .36}, **({'walls': walls} if walls else {})}
-    if strings: S['oldTown']['strings'] = [[a + 30, b - 20, 28] for a, b in stretches if b - a > 90]
-    S['place'] = [p for p in S['place'] if not ('atM' in p and inside(p['atM']) and abs(p.get('lateralM', 0)) < 18 and not p.get('overRoad'))]
-    S['mountainRoad']['guardwalls'] = [{**g, 'fromM': a, 'toM': b} for g in S['mountainRoad'].get('guardwalls', []) for a, b in cut(g['fromM'], g['toM'], stretches)]
-    S['andenes']['zones'] = [[a, b] for q in S['andenes']['zones'] for a, b in cut(*q, stretches, 6)]
-    Z = []
-    for z in S['road']['zones']:      # (in the old street: the whole width, darker, no repairs)
-        for a, b in cut(z['fromM'], z['toM'], stretches): Z.append({**z, 'fromM': a, 'toM': b})
-        for a, b in stretches:
-            lo, hi = max(a, z['fromM']), min(b, z['toM'])
-            if hi > lo: Z.append({**{k: v for k, v in z.items() if k not in ('pavedM', 'centre', 'patches')}, 'fromM': lo, 'toM': hi, 'surface': 'fresh', 'tone': .92, 'warm': .1})
-    S['road']['zones'] = sorted(Z, key=lambda z: z['fromM'])
-
-
-def cut(a, b, holes, pad=0):
-    out = [(a, b)]
-    for c, d in holes: out = [q for x, y in out for q in ((x, min(y, c - pad)), (max(x, d + pad), y)) if q[1] - q[0] > 1]
-    return out
+from old_town import old_town, cut   # (the old streets and their low light, shared by every region)
 
 
 # ====================================================================================== Cipressa e Poggio
@@ -259,7 +234,7 @@ def siena():
     S['lighting'] = {'baked': 'morning', 'sun': {'elev': 14, 'az': 71}, 'windowM': 6000, 'shade': [1, .62], 'fine': {'spanM': 170, 'aheadM': 45, 'zones': [[20900, END]]},
                      'tune': {'elev': 14, 'az': 71, 'top': '#3d6ea8', 'horizon': '#93adc6', 'sun': '#ffc98c', 'hemiSky': '#eadcc6', 'hemiGround': '#8f7c66', 'hemiI': 1.95, 'sunI': 3.5, 'exposure': 1.12}}
     S['grade'] = {'contact': 0, 'bloom': .12, 'temperature': .02, 'saturation': .84, 'highlights': [.53, .51, .48]}; S['sky'] = {'shafts': 1.0, 'flare': 2}
-    S['oldTown'] = {'kit': 'models/town/town-it.json', 'seed': 4, 'stretches': [{'fromM': OT[0], 'toM': OT[1], 'roadM': 3.5, 'walkM': 2.7, 'gaps': [[21690, 21694, 'left']]}], 'strings': [[21040, 21230, 30], [21300, 21480, 27], [21600, 21770, 25]], 'busy': [[21010, 21060], [21330, 21400], [21620, 21670]], 'bounce': {'color': '#d0ab86', 'k': .36}}
+    S['oldTown'] = {'kit': ['models/town/town-it.json', 'models/town/town-things.json'], 'seed': 4, 'stretches': [{'fromM': OT[0], 'toM': OT[1], 'roadM': 3.5, 'walkM': 2.7, 'gaps': [[21690, 21694, 'left']]}], 'strings': [[21040, 21230, 30], [21300, 21480, 27], [21600, 21770, 25]], 'busy': [[21010, 21060], [21330, 21400], [21620, 21670]], 'bounce': {'color': '#d0ab86', 'k': .36}}
     S['effects'] = {'canopyShade': {}, 'sky': {'clouds': .22, 'glow': .42, 'burst': 1}, 'grade': {'saturation': 0.9, 'contrast': 0.07, 'warm': 0.85, 'lift': 0.025, 'sun': 1.16, 'sky': 0.9}}
     S['biome'] = 'forest'
     S['palette'] = {'turfNeutral': 1, 'grass': '#8f9452', 'meadow': '#b3a768', 'rock': '#b9a988', 'cliff': '#b8a785', 'snow': '#f1f4f5', 'water': '#5f8f8f', 'shallowWater': '#8fb0a0', 'forest': '#54663c', 'canopy': '#465733', 'sand': '#cdb993',

@@ -15,14 +15,15 @@ import { StreetLight } from './street-light.js';
 
 const bytes = (t, T) => { const b = Uint8Array.from(atob(t), (c) => c.charCodeAt(0)); return new T(b.buffer); };
 const h01 = (a, b = 0) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
-const N = 512, LAYERS = 8, ROAD_Y = .12, WALK = .13;   // (the road's mesh lies 0.12 m over the route's own line: the pavement's top is WALK above that)
+const N = 512, LAYERS = 12, ROAD_Y = .12, WALK = .13;   // (the road's mesh lies 0.12 m over the route's own line: the pavement's top is WALK above that)
 /** how far a thing is drawn (m) */
 const REACH = { tavolini: 150, vasi: 90, limoni: 130, cestino: 90, panca: 110, colonnino: 120, vespa: 130, bici: 100, ciuffo: 45, ciuffi: 55 };
 const LOD_M = [34, 95];
 
+/** path: one kit, or a list of them (a region's houses and town-things.json) */
 export async function loadTown(path = 'models/town/town-it.json') {
-  const at = (p) => new URL(`../../../../${p}`, import.meta.url), d = await (await fetch(at(path))).json(), out = new Map();
-  for (const [name, a] of Object.entries(d.assets)) out.set(name, { name, w: a.w, h: a.h, floors: a.floors, lamps: a.lamps || [], geos: a.lods.map((L) => {
+  const at = (p) => new URL(`../../../../${p}`, import.meta.url), list = await Promise.all([path].flat().map(async (p) => (await fetch(at(p))).json())), out = new Map(), d = { surfaces: list[0].surfaces };
+  for (const { assets } of list) for (const [name, a] of Object.entries(assets)) out.set(name, { name, w: a.w, h: a.h, floors: a.floors, lamps: a.lamps || [], rare: a.rare, things: a.things, geos: a.lods.map((L) => {
     const P = bytes(L.p, Int16Array), p = new Float32Array(L.n * 3), g = new THREE.BufferGeometry(); for (let i = 0; i < L.n; i++) for (let j = 0; j < 3; j++) p[i * 3 + j] = P[i * 4 + j] / L.s;
     g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(bytes(L.m, Int8Array), 4, true)); g.setAttribute('aC', new THREE.BufferAttribute(bytes(L.c, Uint8Array), 4, true)); g.setAttribute('aK', new THREE.BufferAttribute(bytes(L.k, Uint8Array), 4, true)); g.setAttribute('aU', new THREE.BufferAttribute(new Float32Array(L.n * 2), 2));
     g.setIndex(new THREE.BufferAttribute(bytes(L.i, Uint16Array), 1)); g.computeBoundingBox(); g.computeBoundingSphere(); return g;
@@ -43,17 +44,27 @@ const V_HEAD = /* glsl */`
 const F_HEAD = /* glsl */`
   ${HASH_GLSL}
   precision highp sampler2DArray;
-  uniform sampler2DArray uTnTex; uniform vec3 uTnTop; uniform vec3 uTnHor; uniform vec3 uTnBounce; uniform float uTnWet;
+  uniform sampler2DArray uTnTex; uniform vec3 uTnTop; uniform vec3 uTnHor; uniform vec3 uTnBounce; uniform float uTnWet; uniform float uTnWear; uniform float uTnDirt;
   varying vec4 vTc; varying vec4 vTk; varying vec3 vTp; flat varying vec3 vTn; varying vec3 vTw; flat varying float vTs; flat varying float vTy; varying vec2 vTu; varying float vTr;
-  const float TN_SIZE[8] = float[8](3.1, 1.75, 2.4, 1.5, 1.15, 2.1, 2.7, 1.);
-  vec3 tnBump = vec3(0.); float tnWear = 0.;`;
+  const float TN_SIZE[12] = float[12](3.1, 1.75, 2.4, 1.5, 1.15, 2.1, 2.7, 1., 1.9, 2.8, 2.2, 2.0);
+  uniform vec4 uTnUnder;   // what shows where plaster has fallen: its colour, its surface
+  vec3 tnBump = vec3(0.); float tnWear = 0.;
+  // a lit room behind glass: a warm glow; a shop's (the brighter ones) has its shelves and what stands on them
+  vec3 tnRoom(float lit) {
+    vec2 q = vTp.xy + vTs * 37.; vec3 c = vec3(1., .56, .22) * .42 * (.45 + .75 * vn2(q * vec2(1.6, 1.1))); if (lit < .74) return c;
+    float y = fract(vTp.y / .46) * .46, row = floor(vTp.y / .46), w = .13 + .1 * hw21(vec2(row, vTs * 91.)), i = floor(q.x / w), h = .10 + .24 * hw21(vec2(i, row + 7.)); float f = fract(q.x / w);
+    c *= mix(.62, 1.25, smoothstep(.2, 2.8, vTp.y)); if (y < .035) return c * .22; if (y < h && f > .08 && f < .9 && hw21(vec2(i, row)) > .18) c = mix(c, mix(vec3(.30, .06, .04), mix(vec3(.05, .13, .12), vec3(.36, .22, .06), hw21(vec2(row, i))), hw21(vec2(i + 3., row))), .62) * (.6 + .5 * f); return c;
+  }`;
 const PAL = /* glsl */`
-  vec3 tnShut(float r) { return r < .24 ? vec3(.070, .105, .078) : r < .42 ? vec3(.135, .085, .055) : r < .58 ? vec3(.145, .185, .195) : r < .74 ? vec3(.17, .20, .145) : r < .88 ? vec3(.085, .105, .125) : vec3(.23, .205, .165); }
-  vec3 tnCloth(float r) { return r < .3 ? vec3(.36, .055, .045) : r < .55 ? vec3(.06, .16, .11) : r < .8 ? vec3(.46, .26, .08) : vec3(.09, .14, .24); }`;
+  uniform vec3 uTnTrim[12]; uniform float uTnTrims;   // a scene's own pairs of paint: doors and frames, rails and bands
+  vec3 tnShut(float r) { if (uTnTrims > .5) return uTnTrim[int(min(r * uTnTrims, uTnTrims - 1.)) * 2]; return r < .24 ? vec3(.070, .105, .078) : r < .42 ? vec3(.135, .085, .055) : r < .58 ? vec3(.145, .185, .195) : r < .74 ? vec3(.17, .20, .145) : r < .88 ? vec3(.085, .105, .125) : vec3(.23, .205, .165); }
+  vec3 tnCloth(float r) { if (uTnTrims > .5) return uTnTrim[int(min(r * uTnTrims, uTnTrims - 1.)) * 2 + 1]; return r < .3 ? vec3(.36, .055, .045) : r < .55 ? vec3(.06, .16, .11) : r < .8 ? vec3(.46, .26, .08) : vec3(.09, .14, .24); }`;
 
-export function townMaterial(tex, { sky = {}, bounce = '#c79b6a', bounceK = .12 } = {}) {
+const TRIMS = Array.from({ length: 12 }, () => new THREE.Color());
+export function townMaterial(tex, { sky = {}, bounce = '#c79b6a', bounceK = .12, trims = null, under = null, wear = 1 } = {}) {
   const m = new THREE.MeshStandardMaterial({ roughness: .88, metalness: 0 });
-  m.userData.town = { uTnTex: { value: tex }, uTnTop: { value: new THREE.Color(sky.top || '#3f6fb0') }, uTnHor: { value: new THREE.Color(sky.horizon || '#d8cdb8') }, uTnBounce: { value: new THREE.Color(bounce).multiplyScalar(bounceK) }, uTnWet: { value: 0 } };
+  m.userData.town = { uTnTex: { value: tex }, uTnTop: { value: new THREE.Color(sky.top || '#3f6fb0') }, uTnHor: { value: new THREE.Color(sky.horizon || '#d8cdb8') }, uTnBounce: { value: new THREE.Color(bounce).multiplyScalar(bounceK) }, uTnWet: { value: 0 }, uTnWear: { value: (1 - wear) * .3 }, uTnDirt: { value: .25 + .75 * wear },
+    uTnTrim: { value: trims ? TRIMS.map((c, i) => new THREE.Color(trims[Math.floor(i / 2) % trims.length][i % 2])) : TRIMS }, uTnTrims: { value: trims ? Math.min(6, trims.length) : 0 }, uTnUnder: { value: (() => { const c = new THREE.Color(under?.color || '#ada498'); return under ? new THREE.Vector4(c.r, c.g, c.b, under.surface ?? 1) : new THREE.Vector4(.42, .37, .33, 1); })() } };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, m.userData.town);
     s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), `#include <common>\n${V_HEAD}\n${PAL}`)
@@ -61,7 +72,7 @@ export function townMaterial(tex, { sky = {}, bounce = '#c79b6a', bounceK = .12 
         vTc = vec4(pow(aC.rgb, vec3(2.2)), aC.a); vTk = aK; vTp = position; vTn = normal.xyz; vTu = aU; vTs = 0.; vTy = 0.; vTr = 0.;
         #ifdef USE_BATCHING
         { mat4 tM = getBatchingMatrix(getIndirectIndex(gl_DrawID)); vec4 tC = vec4(getBatchingColor(getIndirectIndex(gl_DrawID))); vTs = fract(tM[3].x * .0713 + tM[3].z * .1319); vTy = tM[3].y; float tP = aK.g * 255. / 80.;
-          if (tP > .5 && tP < 1.5) vTc.rgb *= tC.rgb; else if (tP > 1.5 && tP < 2.5) vTc.rgb *= tnShut(fract(vTs * 7.31)); else if (tP > 2.5) vTc.rgb *= tnCloth(fract(vTs * 11.7)); }
+          if (tP > .5 && tP < 1.5) vTc.rgb *= tC.rgb; else if (tP > 1.5 && tP < 2.5) vTc.rgb *= tnShut(fract(vTs * 7.31)); else if (tP > 2.5) vTc.rgb *= tnCloth(uTnTrims > .5 ? fract(vTs * 7.31) : fract(vTs * 11.7)); }
         #endif`)
       .replace(anchor('#include <project_vertex>'), `#include <project_vertex>
         #ifdef USE_BATCHING
@@ -75,21 +86,22 @@ export function townMaterial(tex, { sky = {}, bounce = '#c79b6a', bounceK = .12 
         #ifdef USE_COLOR
         #undef USE_COLOR
         #endif
-        int L = int(vTk.a * 255. / 32.); vec3 an = abs(vTn); float sz = TN_SIZE[L], dist = length(vTw - cameraPosition);
+        int L = int(vTk.a * 255. / 16.); vec3 an = abs(vTn); float sz = TN_SIZE[L], dist = length(vTw - cameraPosition);
         bool ground = L == 6 && vTu.x != 0.; vec2 uv = ground ? vTu : an.y > .72 && L != 5 ? vTp.xz : an.z >= an.x ? vec2(vTp.x, -vTp.y) : an.x > .72 || L != 5 ? vec2(vTp.z, -vTp.y) : vec2(vTp.z, vTp.x);
-        if (L == 5) uv = an.x > .8 ? vec2(vTp.z, -vTp.y) : vec2(vTp.x, vTp.z * (vTn.z < 0. ? -1. : 1.) / max(.3, an.y));
+        if (L == 5 || L == 11 && an.y > .2) uv = an.x > .8 ? vec2(vTp.z, -vTp.y) : vec2(vTp.x, vTp.z * (vTn.z < 0. ? -1. : 1.) / max(.3, an.y));
         uv = uv / sz + (ground ? vec2(0.) : vec2(vTs * 7.3, vTs * 3.1));
         vec4 t = texture(uTnTex, vec3(uv, float(L))); vec3 c = vTc.rgb, k = t.rgb * 2.; k *= k; float h = t.a, y = vTp.y; float lay = float(L); vec2 buv = uv;
-        bool wall = L <= 2 && an.y < .5;
+        bool wall = (L <= 2 || L >= 8 && L < 11) && an.y < .5;
         if (wall) {      // weather: by the place on the house, different on each
           vec2 q = vec2(an.z > an.x ? vTp.x : vTp.z, y) + vTs * 91.; float big = vn2(q * .33) * .6 + vn2(q * 1.1) * .28 + vn2(q * 3.7) * .12;
           if (L == 0) {  // plaster fallen away, the brick under it; most at the foot, some houses more than others
-            float low = 1. - smoothstep(.1, 2.6, y), th = .735 - .17 * low - .09 * vTs, gone = smoothstep(th, th + .018, big + (h - .6) * .12);
-            if (gone > 0.) { vec2 b2 = uv * sz / TN_SIZE[1]; vec4 b = texture(uTnTex, vec3(b2, 1.)); vec3 bk = b.rgb * 2.; bk *= bk; c = mix(c, vec3(.42, .37, .33) * mix(vec3(1.), vTc.rgb * 2., .35), gone); k = mix(k, bk, gone); h = mix(h, b.a * .5 - .25, gone); if (gone > .5) { lay = 1.; buv = b2; } k *= 1. - .5 * smoothstep(0., .5, gone) * (1. - smoothstep(.5, 1., gone)); }
+            float low = 1. - smoothstep(.1, 2.6, y), th = .735 - .17 * low - .09 * vTs + uTnWear, gone = smoothstep(th, th + .018, big + (h - .6) * .12);
+            if (gone > 0.) { vec2 b2 = uv * sz / TN_SIZE[int(uTnUnder.w)]; vec4 b = texture(uTnTex, vec3(b2, uTnUnder.w)); vec3 bk = b.rgb * 2.; bk *= bk; c = mix(c, uTnUnder.rgb * mix(vec3(1.), vTc.rgb * 2., .35), gone); k = mix(k, bk, gone); h = mix(h, b.a * .5 - .25, gone); if (gone > .5) { lay = uTnUnder.w; buv = b2; } k *= 1. - .5 * smoothstep(0., .5, gone) * (1. - smoothstep(.5, 1., gone)); }
           }
-          float tone = vn2(q * vec2(.21, .13) + 40.), streak = vn2(vec2(q.x * 5.2, q.y * .32)) * .6 + vn2(vec2(q.x * 13., q.y * .5)) * .4;
+          vec3 clean = c; float tone = vn2(q * vec2(.21, .13) + 40.), streak = vn2(vec2(q.x * 5.2, q.y * .32)) * .6 + vn2(vec2(q.x * 13., q.y * .5)) * .4;
           c *= .92 + .18 * tone; c *= 1. - .22 * smoothstep(.5, .82, streak) * (.35 + .65 * vn2(q * .5 + 9.));
           float damp = (1. - smoothstep(.05, 1.15 + .7 * vn2(q * .9), y)); c = mix(c, c * vec3(.46, .47, .43), damp * .8); c *= 1. - .16 * smoothstep(.6, .8, big);
+          c = mix(clean, c, uTnDirt);
         }
         if (ground) { float g = vn2(vTw.xz * .35) * .6 + vn2(vTw.xz * 1.6) * .4; c *= .8 + .42 * g; float wear = smoothstep(.45, .9, vn2(vTw.xz * vec2(.9, .9) + 31.)); k = mix(k, vec3(dot(k, vec3(.33))), .2); tnWear = wear; }
         diffuseColor.rgb = c * mix(vec3(1.), k, L == 7 ? .35 : 1.) * mix(1., vTc.a, .55);
@@ -104,7 +116,7 @@ export function townMaterial(tex, { sky = {}, bounce = '#c79b6a', bounceK = .12 
       .replace(anchor('#include <roughnessmap_fragment>'), '#include <roughnessmap_fragment>\nroughnessFactor = vTk.b > .02 ? mix(.6, .12, vTk.b) : vTu.x != 0. ? mix(.86, .55, tnWear) : .92;\nif (uTnWet > 0. && vTn.y > .5) { roughnessFactor *= 1. - .6 * uTnWet; diffuseColor.rgb *= 1. - .4 * uTnWet; }')
       .replace(anchor('#include <aomap_fragment>'), `#include <aomap_fragment>
         { vec3 wn = (vec4(normal, 0.) * viewMatrix).xyz; float tAo = vTc.a; reflectedLight.indirectDiffuse *= tAo * mix(vec3(1.08, 1.02, .88), vec3(1.16, 1.03, .84), smoothstep(.3, .9, wn.y)); reflectedLight.indirectSpecular *= tAo * tAo; reflectedLight.indirectDiffuse += diffuseColor.rgb * uTnBounce * tAo * (.65 - .35 * wn.y); }`)
-      .replace(anchor('#include <emissivemap_fragment>'), '#include <emissivemap_fragment>\nif (vTk.r > .01) totalEmissiveRadiance += (vTk.b > .6 ? vec3(1., .56, .22) * .42 * (.45 + .75 * vn2(vTp.xy * vec2(1.6, 1.1) + vTs * 50.)) : vTc.rgb * 5.) * vTk.r;')
+      .replace(anchor('#include <emissivemap_fragment>'), '#include <emissivemap_fragment>\nif (vTk.r > .01) totalEmissiveRadiance += (vTk.b > .6 ? tnRoom(vTk.r) : vTc.rgb * 5.) * vTk.r;')
       .replace(anchor('#include <opaque_fragment>'), `if (vTk.b > .6 && vTk.b > vTk.r * .9) { vec3 V = normalize(vTw - cameraPosition), Nw = normalize((vec4(normal, 0.) * viewMatrix).xyz), R = reflect(V, Nw + (vec3(hw21(floor(vTp.xy * 1.4) + vTs), hw21(floor(vTp.yx * 1.4) - vTs), .5) - .5) * .03); float f = .06 + .94 * pow(1. - clamp(dot(-V, Nw), 0., 1.), 4.);
         vec3 c = mix(uTnHor, uTnTop, smoothstep(.1, .8, R.y)); float roofs = .30 + .12 * vn2(vec2(atan(R.x, R.z) * 9., 1.)); c = mix(vec3(.045, .04, .038), c, smoothstep(roofs - .03, roofs + .03, R.y)); outgoingLight += c * f * .85 * vTc.a; }\n#include <opaque_fragment>`);
   };
@@ -135,16 +147,16 @@ export function planOldTown(cfg, { frameAt, index, dist, K, solid = [] }) {
         for (const a of K.houses) {
           if (z.houses && !z.houses.includes(a.name)) continue; const near = last.filter((q) => q.sd === sd).slice(-5).findIndex((q) => q.name === a.name), far = last.some((q) => q.sd !== sd && q.name === a.name && Math.abs(q.s - s) < 26);
           const sx = .95 + .12 * h01(n, a.w + seed), e = reach(a.w * sx); if (e > stop + 1.5) continue;
-          const rare = a.name === 'giardino' ? .55 : a.name === 'torre' ? .4 : a.name === 'palazzo' ? .2 : a.name === 'voltone' ? .45 : a.name === 'rimessa' ? .15 : 0, left = stop - e, score = h01(n * 1.7 + seed * 13.1, a.w * 3.3 + a.h) - (near >= 0 ? 2 + near : 0) - (far ? .8 : 0) - rare - (left > .4 && left < 5 ? .6 : 0);
+          const rare = a.rare ?? (a.name === 'giardino' ? .55 : a.name === 'torre' ? .4 : a.name === 'palazzo' ? .2 : a.name === 'voltone' ? .45 : a.name === 'rimessa' ? .15 : 0), left = stop - e, score = h01(n * 1.7 + seed * 13.1, a.w * 3.3 + a.h) - (near >= 0 ? 2 + near : 0) - (far ? .8 : 0) - rare - (left > .4 && left < 5 ? .6 : 0);
           if (!best || score > best.score) best = { a, e, score };
         }
-        if (!best) { const a = K.houses.filter((q) => q.name !== 'giardino').reduce((p, q) => (q.w < p.w ? q : p)); if (stop - s < 2.6) { s = stop + .01; continue; } best = { a, e: stop }; }
+        if (!best) { const a = K.houses.filter((q) => q.name !== 'giardino' && (!z.houses || z.houses.includes(q.name))).reduce((p, q) => (q.w < p.w ? q : p)); if (stop - s < 2.6) { s = stop + .01; continue; } best = { a, e: stop }; }
         const Q = at(best.e, sd, lat), L = Math.hypot(Q.x - P.x, Q.z - P.z) || 1, mx = (P.x + Q.x) / 2, mz = (P.z + Q.z) / 2, y = Math.max(P.y, Q.y) * .35 + Math.min(P.y, Q.y) * .65 + WALK; let nx = (Q.z - P.z) / L, nz = -(Q.x - P.x) / L; const f = frameAt((s + best.e) / 2); if ((f.x - mx) * nx + (f.z - mz) * nz < 0) { nx = -nx; nz = -nz; }
         // (its back never reaches another part of the street)
         let deep = 0; const D = 12; for (const k of [1, .8, .6, .45, .3]) if (![0, .35, .7, 1].some((t) => [-.48, 0, .48].some((u) => index.nearest(mx - nx * D * k * t + nz * u * L, mz - nz * D * k * t - nx * u * L, road + 1.6)))) { deep = k; break; }
         if (!deep) { s += 3; continue; }   // (no room in a tight bend: the corner stays open)
         let w = Math.floor(h01(n * 3.1, seed + sd) * paints.length); const prev = last.filter((q) => q.sd === sd).at(-1); if (prev && Math.abs(prev.wall - w) < 2) w = (w + 5) % paints.length;
-        houses.push({ asset: best.a.name, x: mx, y, z: mz, rot: Math.atan2(-nx, -nz), sx: L / best.a.w, sy: .95 + .12 * h01(n, 5.5), sz: deep, paint: paints[w], s: (s + best.e) / 2, sd, a: s, b: best.e, nx, nz, L, tx: (Q.x - P.x) / L, tz: (Q.z - P.z) / L }); last.push({ name: best.a.name, sd, s, wall: w }); s = best.e;
+        houses.push({ asset: best.a.name, x: mx, y, z: mz, rot: Math.atan2(-nx, -nz), sx: L / best.a.w, sy: .96 + .1 * h01(n, 5.5), sz: deep, paint: paints[w], s: (s + best.e) / 2, sd, a: s, b: best.e, nx, nz, L, tx: (Q.x - P.x) / L, tz: (Q.z - P.z) / L }); last.push({ name: best.a.name, sd, s, wall: w }); s = best.e;
       }
     }
   }
@@ -155,7 +167,8 @@ export function planOldTown(cfg, { frameAt, index, dist, K, solid = [] }) {
   if (cfg.things !== false) for (const h of houses) {
     const r = h01(h.x, h.z), q = h01(h.z, h.x), busy = (cfg.busy || []).some(([a, b]) => h.s > a && h.s < b);
     for (let i = 0; i < Math.round(h.L * .9); i++) { const t = h01(h.x + i * 3.1, h.z); put(t < .75 ? 'ciuffi' : 'ciuffo', h, t < .4 ? h01(i, h.x) - .5 : h01(i, h.z) - .5, .06, 0, { scale: .7 + .7 * h01(i, 9) }); }
-    if (h.asset === 'osteria' && !busy) { put('tavolini', h, -.22, 1.05); put('tavolini', h, .25, 1.05, .06); put('limoni', h, -.46, .55); }
+    const own = K.get(h.asset)?.things; if (own) { if (!busy) for (const [a, u, out, turn = 0] of own) if (h01(h.x + u * 9, h.z) < .8) put(a, h, u, out, turn); }
+    else if (h.asset === 'osteria' && !busy) { put('tavolini', h, -.22, 1.05); put('tavolini', h, .25, 1.05, .06); put('limoni', h, -.46, .55); }
     else if (h.asset === 'bottega' && !busy) { put('vasi', h, .48, .4); r < .6 && put('bici', h, .3, .42, Math.PI / 2 + .04); }
     else if (h.asset === 'arcata' && !busy) { r < .6 ? put('tavolini', h, .24, .8) : put('limoni', h, 0, .5); }
     else if (r < .24) put('vespa', h, q < .5 ? -.36 : .34, busy ? .5 : .62, Math.PI / 2 + .12 * (q - .5));
@@ -176,7 +189,7 @@ export function planOldTown(cfg, { frameAt, index, dist, K, solid = [] }) {
 export class OldTown {
   constructor(parent, K, plan, { cfg = {}, low = false, sky = {} } = {}) {
     this.group = new THREE.Group(); this.group.name = 'Old town'; parent.add(this.group); this.low = low; this.plan = plan; this.t = 0;
-    const M = this.material = townMaterial(K.tex, { sky: { ...sky, ...cfg.sky }, bounce: cfg.bounce?.color, bounceK: cfg.bounce?.k }), items = this.items = [...plan.houses, ...plan.things].filter((q) => K.get(q.asset));
+    const M = this.material = townMaterial(K.tex, { sky: { ...sky, ...cfg.sky }, bounce: cfg.bounce?.color, bounceK: cfg.bounce?.k, trims: cfg.trims, under: cfg.under, wear: cfg.wear }), items = this.items = [...plan.houses, ...plan.things].filter((q) => K.get(q.asset));
     const c = new THREE.Color(), m4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), P = new THREE.Vector3(), make = (list, name, cast) => {
       let v = 0, i = 0; const used = [...new Set(list.map((q) => q.asset))]; for (const n of used) for (const g of K.get(n).geos) { v += g.attributes.position.count; i += g.index.count; } if (!list.length) return null;
       const B = new THREE.BatchedMesh(list.length, v, i, M); B.name = name; B.castShadow = cast; B.receiveShadow = true; B.sortObjects = false; B.frustumCulled = false; B.perObjectFrustumCulled = true; B.userData.bake = cast; this.group.add(B);
@@ -191,7 +204,7 @@ export class OldTown {
   /** The pavements, their kerbs, and the street's slabs between them. */
   _walks(plan) {
     const pos = [], nor = [], col = [], kk = [], uv = [], idx = [], at = plan.at, W = new THREE.Color('#8f8473'), C = new THREE.Color('#80776a'), R = new THREE.Color('#5c5548'); this.tops = [];
-    const vert = (x, y, z, n, c, ao, mat, u, v) => { pos.push(x, y, z); nor.push(...n, 0); col.push(Math.pow(c.r, 1 / 2.2), Math.pow(c.g, 1 / 2.2), Math.pow(c.b, 1 / 2.2), ao); kk.push(0, 0, 0, (mat * 32 + 16) / 255); uv.push(u, v); return pos.length / 3 - 1; };
+    const vert = (x, y, z, n, c, ao, mat, u, v) => { pos.push(x, y, z); nor.push(...n, 0); col.push(Math.pow(c.r, 1 / 2.2), Math.pow(c.g, 1 / 2.2), Math.pow(c.b, 1 / 2.2), ao); kk.push(0, 0, 0, (mat * 16 + 8) / 255); uv.push(u, v); return pos.length / 3 - 1; };
     // profile: [lateral, height, normal (out, up), colour, shade, surface, v of the surface]
     const strip = (from, to, prof, sd) => { let prev = null; const K = Math.max(1, Math.ceil((to - from) / 1.5)); for (let i = 0; i <= K; i++) { const s = from + (to - from) * i / K, row = prof.map(([lat, h, no, nu, c, ao, mat]) => { const p = at(s, sd, lat); return vert(p.x, p.y + h, p.z, [-p.fz * sd * no, nu, p.fx * sd * no], c, ao, mat, s + .001, lat * sd + 40); }); if (prev) for (let j = 0; j < row.length - 1; j += 2) { const [a, b, d, e] = [prev[j], prev[j + 1], row[j], row[j + 1]]; sd > 0 ? idx.push(a, b, d, b, e, d) : idx.push(a, d, b, b, d, e); } prev = row; } };
     const done = new Set();
@@ -212,8 +225,8 @@ export class OldTown {
   }
   _strings(plan) {
     if (!plan.strings.length) return; const pos = [], nor = [], col = [], kk = [], idx = [];
-    const tube = (a, b, r, c, glow) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(...d) || 1, s = [-d[2] / L, 0, d[0] / L], o = pos.length / 3; for (const p of [a, b]) for (const [x, y] of [[1, -.5], [-1, -.5], [0, 1]]) { pos.push(p[0] + s[0] * x * r, p[1] + y * r, p[2] + s[2] * x * r); nor.push(s[0] * x, y, s[2] * x, 0); col.push(...c, 1); kk.push(glow, 0, 0, 240 / 255); } for (let i = 0; i < 3; i++) { const j = (i + 1) % 3; idx.push(o + i, o + j, o + 3 + i, o + j, o + 3 + j, o + 3 + i, o + i, o + 3 + i, o + j, o + j, o + 3 + i, o + 3 + j); } };
-    const bulb = (p, r) => { const o = pos.length / 3; for (const n of [[0, 1, 0], [1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1], [0, -1, 0]]) { pos.push(p[0] + n[0] * r, p[1] + n[1] * r * 1.25, p[2] + n[2] * r); nor.push(...n, 0); col.push(1, .86, .62, 1); kk.push(1, 0, 0, 240 / 255); } for (let i = 1; i < 5; i++) { const j = i % 4 + 1; idx.push(o, o + j, o + i, o + 5, o + i, o + j); } };
+    const tube = (a, b, r, c, glow) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(...d) || 1, s = [-d[2] / L, 0, d[0] / L], o = pos.length / 3; for (const p of [a, b]) for (const [x, y] of [[1, -.5], [-1, -.5], [0, 1]]) { pos.push(p[0] + s[0] * x * r, p[1] + y * r, p[2] + s[2] * x * r); nor.push(s[0] * x, y, s[2] * x, 0); col.push(...c, 1); kk.push(glow, 0, 0, 120 / 255); } for (let i = 0; i < 3; i++) { const j = (i + 1) % 3; idx.push(o + i, o + j, o + 3 + i, o + j, o + 3 + j, o + 3 + i, o + i, o + 3 + i, o + j, o + j, o + 3 + i, o + 3 + j); } };
+    const bulb = (p, r) => { const o = pos.length / 3; for (const n of [[0, 1, 0], [1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1], [0, -1, 0]]) { pos.push(p[0] + n[0] * r, p[1] + n[1] * r * 1.25, p[2] + n[2] * r); nor.push(...n, 0); col.push(1, .86, .62, 1); kk.push(1, 0, 0, 120 / 255); } for (let i = 1; i < 5; i++) { const j = i % 4 + 1; idx.push(o, o + j, o + i, o + 5, o + i, o + j); } };
     for (const [x0, y0, z0, x1, y1, z1] of plan.strings) { const L = Math.hypot(x1 - x0, z1 - z0), n = this.low ? 8 : 18, sag = L * .085, at = (t) => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t - sag * 4 * t * (1 - t), z0 + (z1 - z0) * t]; for (let i = 0; i < n; i++) tube(at(i / n), at((i + 1) / n), .011, [.09, .085, .08], 0); const k = Math.round(L / .48); for (let i = 1; i < k; i++) { const p = at(i / k); p[1] -= .05; bulb(p, .05); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 4)); g.setAttribute('aC', new THREE.Float32BufferAttribute(col, 4)); g.setAttribute('aK', new THREE.Float32BufferAttribute(kk, 4)); g.setAttribute('aU', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); g.setIndex(idx); g.computeBoundingSphere();
     const m = this.strings = new THREE.Mesh(g, this.material); m.name = 'Old town lights'; m.userData.bake = false; this.group.add(m);

@@ -175,6 +175,10 @@ def vallesagrado():
     S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'brakeMps2': 4.2, 'bearingDeg': 335, 'side': 'right', 'pushM': 58, 'liftM': 13, 'pitchDeg': 8, 'arcM': 8, 'arcUpM': 4}   # (up at the terraces)
     S['roadStub'] = {'lengthM': 3, 'markings': 'it'}
     S['buildingKit']['styles'][1]['maxFloors'] = 2
+    # [colombia finish, 19 Dec 2026] Urubamba, Yanahuara and Ollantaytambo: Inca stone at the foot, adobe and limewash over it, blue balconies; the afternoon sun down the valley ahead
+    S['effects'] = dict(S['effects']); TOWN = ['casainca', 'adobe_', 'posada', 'chicheria', 'celeste', 'cancha']
+    I.old_town(S, [(16, 820, TOWN + ['ladrillo', 'azulejo']), (8790, 9260), (18356, 19150)], seed=31, sun=(21, 292), baked='afternoon', region='valle', colours={'top': '#2f6ab0', 'horizon': '#b4c8d6', 'sun': '#ffd09a', 'hemiSky': '#e8e2d6', 'hemiGround': '#948468'}, hemiI=1.7, sunI=3.2, exposure=1.1, saturation=.94, air=.45,
+               lines=True, busy=[(0, 260), (8800, 9200), (18310, 18770)], grade={'saturation': .98, 'contrast': .08, 'warm': .12, 'lift': .01, 'sun': 1.14, 'sky': 1.02})
     S['preview'] = {'positionM': 6100, 'camera': 'chase'}
     return S
 

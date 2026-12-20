@@ -51,6 +51,7 @@ for (const file of walk('models').filter((p) => p.endsWith('.json') && !p.endsWi
   const base = new Map();
   for (const [name, part] of Object.entries(assets)) {
     const m = name.match(/^(.*?)(?:-lod(\d?))?$/), id = m[1], lod = m[2] === undefined ? 0 : +(m[2] || 1);   // ('-lod' alone: LOD 1)
+    if (Array.isArray(part.triangles)) { base.set(id, { id, kit: file, kind: d.format === 'bikefree-town-1' ? part.w ? 'building' : 'furniture' : kindOf(id), lods: part.triangles, format: d.format, users }); continue; }   // [colombia finish] (the old towns' kits: three levels in one entry)
     const tris = typeof part.triangles === 'number' ? part.triangles : part.lods ? null : null;
     const e = base.get(id) || { id, kit: file, kind: kindOf(id), lods: [], format: d.format, users };
     e.lods[lod] = tris ?? (Array.isArray(part.lods) ? part.lods.length : null);
