@@ -128,12 +128,12 @@ export function townMaterial(tex, { sky = {}, bounce = '#c79b6a', bounceK = .12,
 const WALLS = ['#d3b98f', '#c4a07a', '#d9c9ac', '#b3a48e', '#c99a66', '#d6b795', '#b9b1a1', '#cda48a', '#a89a84', '#dbc08d', '#c2917a', '#cfc6b3'];
 
 export function planOldTown(cfg, { frameAt, index, dist, K, solid = [] }) {
-  const houses = [], things = [], walks = [], strings = [], seed = cfg.seed ?? 1, paints = cfg.walls || WALLS; let n = 0;
+  const houses = [], things = [], walks = [], strings = [], seed = cfg.seed ?? 1, PAINTS = cfg.walls || WALLS; let n = 0;
   const at = (s, sd, lat) => { const g = frameAt(s), a = frameAt(Math.max(0, s - 3)), b = frameAt(s + 3), L = Math.hypot(b.x - a.x, b.z - a.z) || 1, f = { x: g.x, y: g.y, z: g.z, fx: (b.x - a.x) / L, fz: (b.z - a.z) / L };   // (its way eased over 6 m: a kink in the route's line would fold the kerb)
     return { x: f.x - f.fz * sd * lat, y: f.y + ROAD_Y, z: f.z + f.fx * sd * lat, fx: f.fx, fz: f.fz }; };
   const last = [];
   for (const z of cfg.stretches || []) {
-    const road = z.roadM ?? 3.5, walk = z.walkM ?? 3, lat = road + walk, gaps = (z.gaps || []).map(([a, b, side]) => [a, b, side === 'left' ? -1 : 1]);
+    const paints = z.walls || PAINTS, road = z.roadM ?? 3.5, walk = z.walkM ?? 3, lat = road + walk, gaps = (z.gaps || []).map(([a, b, side]) => [a, b, side === 'left' ? -1 : 1]);
     for (const sd of (z.sides || ['left', 'right']).map((q) => (q === 'left' ? -1 : 1))) {
       walks.push({ fromM: z.fromM, toM: z.toM, sd, road, walk, slabs: z.slabs !== false });
       const G = gaps.filter((g) => g[2] === sd); let s = z.fromM;
