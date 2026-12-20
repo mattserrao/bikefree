@@ -47,6 +47,10 @@ REGIONS = {
     'atlas': {'kit': 'mc', 'houses': ['dar', 'tighremt', 'souk', 'riad', 'dar', 'jnane'], 'walls': ['#c29a78', '#b58a68', '#ceac8a', '#bb8f6c', '#d6bb9c', '#a98062'], 'trims': [['#5a3826', '#3f6a8a'], ['#2f5a52', '#6b4a2c'], ['#6b4a2c', '#2f5f7a'], ['#3f6a8a', '#e0d4c0']], 'under': {'color': '#a87c58', 'surface': 8}, 'wear': .75, 'walkM': 2.2},
     # [kyoto finish] Kyoto: clay walls, indigo and rust curtains
     'kyoto': {'kit': 'ky', 'houses': ['machiya', 'ochaya', 'machiya', 'omise', 'machiya', 'kura', 'hei', 'omise', 'kissa'], 'walls': ['#c9b48e', '#b99c74', '#d8ccb4', '#b08a66', '#cfc0a0', '#a98e70', '#ddd4c2'], 'trims': [['#22355a', '#c9402e'], ['#6b2f26', '#c9402e'], ['#2f4f42', '#d9632e'], ['#e0d8c6', '#c9402e'], ['#5a3a5e', '#c9402e'], ['#8a5a2e', '#d9632e']], 'under': {'color': '#9a7a58', 'surface': 8}, 'wear': .12, 'walkM': 1.9},
+    # [south africa finish] the Cape: white gables and thatch, iron lace; Simon's Town's seafront; the dry Karoo
+    'kaap': {'kit': 'za', 'houses': ['opstal', 'winkel', 'gewel', 'broekie', 'tuinmuur', 'gewel', 'winkel'], 'walls': ['#eeeade', '#e9e3d4', '#f0ece2', '#e6dcc6', '#ece0cc'], 'trims': [['#24503c', '#e9e4d6'], ['#2a3f55', '#e0dccf'], ['#5a2e24', '#7a3a2e'], ['#3a2e26', '#4a6a5a'], ['#24503c', '#5f6f74']], 'wear': .1, 'walkM': 4.6},
+    'simonstad': {'kit': 'za', 'houses': ['admiral', 'winkel', 'admiral', 'broekie', 'gewel', 'winkel'], 'walls': ['#ece6d8', '#d9c49a', '#c9d2cc', '#e6cfae', '#dcd8cc', '#cfa98a', '#b9c8cc'], 'trims': [['#24503c', '#f0ece0'], ['#26466a', '#f0ece0'], ['#6b2a26', '#e0dccf'], ['#2f3f46', '#7a9aa0'], ['#5a3a26', '#24503c']], 'wear': .2, 'walkM': 3.4},
+    'karoo': {'kit': 'za', 'houses': ['karoo_', 'broekie', 'gewel', 'karoo_', 'winkel', 'tuinmuur', 'opstal'], 'walls': ['#ece4d2', '#e0cfae', '#f0eadc', '#d9bf9a', '#e6d8c0'], 'trims': [['#24503c', '#7a3a2e'], ['#3a5a7a', '#e0dccf'], ['#5a3a26', '#8a8f90'], ['#6b2f26', '#24503c']], 'wear': .3, 'walkM': 5},
 }
 
 
