@@ -8,7 +8,6 @@ export const ROAD_BALANCE = {
   "Chapman’s Peak": [0.88, 1.1, 1.02],
   "Chicamocha": [1.13, 1.14, 1.05],
   "Lofoten": [1.8, 1.16, 1.05],
-  "Machu Picchu": [0.99, 0.99, 1.08],
   "Marrakech": [0.9, 1.06, 1.06],
   "Mount Fuji": [1.02, 1.02, 0.86],
   "Mount Olympus": [1.01, 1.01, 0.9],
