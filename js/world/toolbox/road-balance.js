@@ -29,5 +29,4 @@ export const ROAD_BALANCE = {
   "Trollstigen": [1.23, 1.05, 0.91],
   "Twelve Apostles": [1.19, 1.24, 1.46],
   "Wuling Pass": [1.01, 1.01, 0.93],
-  "california-coast": [1.67, 1.8, 1.8],
 };

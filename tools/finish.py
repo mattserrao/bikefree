@@ -55,6 +55,9 @@ FINISH = {
     'lavaux': F('hills', 'late', ground='#a89a78', scrub={'perHa': 60}), 'trecime': F('alp', 'day', high=1850, elev=38, sat=.94, relief={'drama': .35, 'gullyM': 360, 'depth': .28}),
     # Patagonia
     'paine': F('steppe', 'day', snow=.85), 'chalten': F('steppe', 'morning', 60, snow=.85), 'castillo': F('steppe', 'afternoon', 310, snow=.8, high=900), 'ushuaia': F('fjord', 'late', 300, snow=.85),
+    # the United States
+    'bigsur': F('pacific', 'afternoon', 235, ground='#9a9c78', elev=36, sat=.9, palette={'meadow': '#b3aa7c', 'grass': '#74824f'}), 'goingtothesun': F('alp', 'morning', 110, high=1600, snow=.8), 'hetchhetchy': F('sierra', 'day', 150, ground='#a09c84', elev=40),
+    'haleakala': F('lava', 'morning', 95, ground='#93856f'),
 }
 
 
@@ -85,6 +88,8 @@ def apply(rid, S):
             if z.get('surface') in ('fresh', 'worn', 'alpine', 'patched', 'chipseal', None): z['warm'] = min(z.get('warm', .06), .08); z['tone'] = min(z.get('tone', 1.16), 1.24)
     # snow: a steeper mountain sheds what lay on its smooth old self; it is held in the gullies and laid over the tops again
     if q['snow'] and S.get('vista'): S['vista']['snow'] = {**(S['vista'].get('snow') or {}), 'gullies': 1, 'ledges': .8, 'blanket': q['snow']}
+    if S.get('assets') == 'models/scenery/coastal.json' and S.get('vegetation', {}).get('layout') != 'forest-edge': S['vegetation'] = {**S.get('vegetation', {}), 'rocks': False}      # (that kit's faceted stones)
+    if S.get('rocks'): S.pop('cliffRocks', None)      # (the shared rocks stand there)
     for k, v in q['also'].items(): S[k] = {**S[k], **v} if isinstance(v, dict) and isinstance(S.get(k), dict) else v
     return S
 

@@ -3228,7 +3228,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `title` |  | scene title | 77 |
 | `region` |  | region name shown in the app | 78 |
 | `description` |  | one line about the look | 78 |
-| `note` |  | free note for builders | 11 |
+| `note` |  | free note for builders | 8 |
 | `seed` |  | random seed for every scatter | 78 |
 | `biome` |  | forest \| alpine \| coast \| desert \| tropical \| city (informational; presets are by biome) | 77 |
 | `preview` | positionM, camera, time | where the route picker preview looks | 77 |
@@ -3237,7 +3237,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `terrainGridFile` |  | real height grid (tools/build_terrain_grid.py) | 77 |
 | `terrainBuild` | padM, coarseM, fineM, fineCellM, lakes, minLakeHa, lakeNames, gpx, rivers, osmWater, coastline, osmCorridorM, box, lat0, lakeLevels, nameRadiusM, bareEarthM, spotHeights, flatten, inland, despikeM, spotReachM, walledRiver, riverPools, moats, levels, coastlineAll, harbours, lakeOffRoadM, seaPoints, seaSpots, lagoonsAtSea, lowLandM, caps, mapLakes | ([region toolbox] mapLakes: every mapped lake laid flat at its own height, for countries whose elevation data is radar; coastline "points" with seaPoints: a channel with land on all sides; [colombia 2] lagoonsAtSea: mapped water stands at sea level; caps [{ b… | 77 |
 | `buildingStyles` | fromM, toM, walls, roofs, trim, stone, pitch, eaveM, blockAreaM2, balconies | map-footprint buildings: wall, roof and shutter colours, stone plinths and roof pitch by stretch | 1 |
-| `buildings` | reachM, chunkM, landmarks | map-footprint buildings: draw reach, stretch size, landmark shapes by name ("tent") | 64 |
+| `buildings` | reachM, chunkM, landmarks | map-footprint buildings: draw reach, stretch size, landmark shapes by name ("tent") | 63 |
 | `buildingKit` | detailM, dressingM, chunkM, reachM, detailReachM, detailBudgetMs, lowKeepM, dusk, cityFacades, styles, style, centre, altstadtM, innerM, overrides, stoneGlassM, why | map-footprint buildings drawn by the building kit (cities: homes, and textured facades for the rest): archetypes, textured walls and roofs, windows, wings, balconies, dormers, chimneys, lean-tos and ground dressing, by regional style per stretch (presets.js);… | 70 |
 | `cables` | lifts, power, reachM, move | ski lifts and power lines from the map (places file): pylons, stations, chairs, poles, wires | 63 |
 | `dams` | crestM, lines, centred, crestWidthM, model, modelLengthM, extendM, footprintM | dams from the map (places file), or the scene's own crest lines (lines: [{ name, pts: [[lat, lon], …] }]); concrete walls along the crest; crestM by name; centred: the line is the road over the crest | 2 |
@@ -3259,7 +3259,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `sea` |  | [italy] real-mountain: ground below 0 m is the sea (terrainBuild.coastline bakes it from the mapped coast) | 17 |
 | `coastline` |  | authored coast or a regional scene by the sea: [[lat, lon], …] | 0 |
 | `oceanSide` |  | authored coast: which side the sea is | 18 |
-| `lakes` | name, lat, lon, radiusM, elevationM | authored lakes | 2 |
+| `lakes` | name, lat, lon, radiusM, elevationM | authored lakes | 0 |
 | `rivers` | name, widthM, path, depthM | authored rivers (city scenes: river names) | 11 |
 | `formations` | name, lat, lon, radiusM, heightM, shape, island, color | authored buttes, domes, peaks | 0 |
 | `islands` | name, lat, lon, radiusM, heightM | authored islands | 0 |
@@ -3273,12 +3273,12 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `lakeIslands` | name, lat, lon, lengthM, widthM, heightM, angle, trees | islands in real lakes | 1 |
 | `sites` | name, lat, lon, widthM, lengthM, angle, atRoad, levelM | flat built pads (lodges, car parks, visitor centres): cleared of trees | 7 |
 | `sights` | name, lat, lon, topM, footM, heightM, wideM, minDeg, share, asset | [region toolbox] the place's great sights, named before anything is built: { name, lat, lon, topM (its height above the sea) or heightM, wideM; or asset: a placed model, whose own top counts }. Nothing is drawn from it; ride_check.mjs measures how large, clea… | 6 |
-| `grade` | dof, dofStart, dofFull, bloom, grain, vignette, contact, temperature, highlights, shadows, contrast, saturation | [route polish] overrides of the post chain's own grade (post.js GRADES): dof 0 — no softening of the distance (it starts at 150 m, full at 1.2 km), for a route whose sight is a mountain range | 36 |
+| `grade` | dof, dofStart, dofFull, bloom, grain, vignette, contact, temperature, highlights, shadows, contrast, saturation | [route polish] overrides of the post chain's own grade (post.js GRADES): dof 0 — no softening of the distance (it starts at 150 m, full at 1.2 km), for a route whose sight is a mountain range | 39 |
 | `effects` | water, shoreline, village, frontYards, sky, atmosphere, canopyShade, canopyLight, roadLook, grade, parkFence, leafLitter, parkCurb, parkDecals, parkStone, parkProps, saltFlat | [blocks] the shared graphics effects, as the free-ride maps use them: a key present turns one on, its object holds options; effects the route world can't host (needs) are skipped | 67 |
 | `palette` | alpineScree, desert, turfNeutral, grass, meadow, rock, cliff, water, shallowWater, sand, forest, forestFloor, canopy, snow, ice, scree, cutRock, burn, fireweed, shrub, bluff, argillite, farTint, farTintAmount, hay, farmland, village, villageAmount | 6–10 muted colours (hay, farmland, village: mapped land cover) | 78 |
-| `sky` | shafts, flare, airDensity, airFalloff, airBaseM, airFarM, air | [finish pilot] the post pass's sun: shafts (0.75), flare (1) | 34 |
-| `scrub` | kinds, perHa, size, reachM, stones, stoneColor, tufts, tuftTint, tuftMaxM, maxM, high, edge | [scenery] what grows on open ground past the verge: kinds { gorse, heather, garrigue, lavender, thorn, tussock, bracken, karoo, fynbos, juniper, alpenrose, sage: weight }, perHa, stones 0–1.5, tufts (grass near the rider) 0–1.5, high { fromM, kinds }, maxM (n… | 21 |
-| `relief` | amount, drama, sharpen, gullyM, depth, clearM | [scenery] how the mountains are cut, baked into the height grid by tools/relief.py: gullies (amount, gullyM, depth), drama (how much taller what stands over the road is), sharpen (the real ridges and valleys), clearM [none, all] from the road | 20 |
+| `sky` | shafts, flare, airDensity, airFalloff, airBaseM, airFarM, air | [finish pilot] the post pass's sun: shafts (0.75), flare (1) | 38 |
+| `scrub` | kinds, perHa, size, reachM, stones, stoneColor, tufts, tuftTint, tuftMaxM, maxM, high, edge | [scenery] what grows on open ground past the verge: kinds { gorse, heather, garrigue, lavender, thorn, tussock, bracken, karoo, fynbos, juniper, alpenrose, sage: weight }, perHa, stones 0–1.5, tufts (grass near the rider) 0–1.5, high { fromM, kinds }, maxM (n… | 25 |
+| `relief` | amount, drama, sharpen, gullyM, depth, clearM | [scenery] how the mountains are cut, baked into the height grid by tools/relief.py: gullies (amount, gullyM, depth), drama (how much taller what stands over the road is), sharpen (the real ridges and valleys), clearM [none, all] from the road | 24 |
 | `rocks` | kind, amount, sizeM, veg, color, crags | [shared rocks] what steep ground is made of: kind (karst, bedded, granite, gneiss, schist, volcanic), amount, sizeM, veg (grass on its ledges), crags (the stones standing out of it, toolbox/landscape/crags.js; 0: none) | 53 |
 | `oldTown` | kit, stretches, seed, walls, busy, trims, under, wear, open, strings, things, sky, bounce | [finish pilot] an old street closed on both sides: stretches: [{ fromM, toM, sides?, houses?, roadM (half the road), walkM, gaps: [[fromM, toM, side]], slabs: false keeps the asphalt }] — houses side by side at the back of the pavement (tools/blender/town/tow… | 24 |
 | `look` |  | cartoon look: "gentle" (the standard) \| "bold" | 6 |
@@ -3311,7 +3311,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `streetDressing` | why | [osn pass 2] the Altstadt's autumn street dressing: leaf drifts on kerbs and steps, lime trees on the Domhof, benches, bollards, cycle racks | 1 |
 | `packs` |  | procedural regional packs: northeast \| northern-rockies | 75 |
 | `vegetation` | maxSlope, coverBands, bareAboveM, bareKeep, bareBelowM, offRoad, offPaving, layout, species, trees, shrubs, cover, edge, canopyM, treeScale, coverScale, density, treeDensity, forestDensity, sliceScatter, vergeDensity, treelineM, rich, coverBoost, tierKeep, windows, yardTrees, zones, rocks, petalGlow, rockTint | planting: (maxSlope: nothing rooted on a face steeper than this rise over run) (rockTint: false — a desert pack's rocks keep their own colour, not the palette's over it) (petalGlow 0–1: blossom keeps its light in the shade) (rocks: false — no scattered rocks … | 78 |
-| `water` | style, lakeReachM, nearRouteM, mirror | "lake" style: ripples and treeline reflection, no surf | 78 |
+| `water` | style, lakeReachM, nearRouteM, mirror | "lake" style: ripples and treeline reflection, no surf | 77 |
 | `road` | surface, zones, markings, trail, centre, edges, pavedM, stretches, shoulder, coPassing, tint, soil, lines | road surface by stretch: ([km18 feel] coPassing [[fromM, toM]], markings co: double continuous yellow except on these stretches) (shoulder: { keep: ["sett", "paving"], minPavedM, hideRidden, pathCurbs } — "de": those stretches keep the pavement strip, paved t… | 76 |
 | `brickStreets` | osm, minGrade, classes, minLengthM, style, pedestrian | city: brick-paved streets — the ones OSM tags brick, sett or paving stones, and steep residential streets (minGrade); style "sett": light grey small setts instead of red brick; pedestrian: true — every pedestrian street too | 11 |
 | `roadAlign` | curve, streets, bankM, turns | smooth the route (curve: Catmull-Rom centre line; turns: { minRadiusM, maxShiftM, marginM, stepDeg } eases too-tight turns and cuts the road finer there) and, in a city, street profiles | 76 |
@@ -3332,7 +3332,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `roadStub` | lengthM, liftM, path, markings | the road drawn on past a one-way stage's end, its corridor cleared | 49 |
 | `coastRocks` |  | false: no shoreline rocks or sea stacks (an inland road) | 62 |
 | `seaStacks` | atM, offshoreM, widthM, heightM | coast: rocks offshore | 1 |
-| `poles` | side, spacingM, lateralM, fromM, toM, style, where | utility poles with wires, by houses and fields (where "all": all along); style: structures/utility-poles.js | 36 |
+| `poles` | side, spacingM, lateralM, fromM, toM, style, where | utility poles with wires, by houses and fields (where "all": all along); style: structures/utility-poles.js | 35 |
 | `towns` | name, fromM, toM, setbackM, spacingM, skip | villages facing the road (forest-edge layout) | 0 |
 | `camps` |  | lakeside camps, docks and boats | 1 |
 | `bridges` | fromM, toM, name, creek, arch, style, side, halfM, towers, anchors, hangerM, colors, piers, haunchM | bridges by distance; [norway] style "haunch": a box girder deepening to its piers [atM] under steel rails; [japan] style "strait": a great suspension bridge (structures/strait-bridges.js) — towers [{ atM, topM }], anchors [atM]; arch: open-spandrel concrete a… | 66 |
@@ -3347,7 +3347,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `shaderWarm` |  | [osn-v5] true: while riding, compile the programs of streamed-in scenery ahead with compileAsync (core/shader-warm.js) instead of at their first draw | 1 |
 | `levelPads` |  | [osn-v5] [{ lat, lon, ring: [[east, north] m], y?, padM? }]: ground levelled under a hero's outline (to y, else the mean of its corners) and eased back over padM (not within 5-9 m of the route's road), so a rigid kit piece stands level on a slope | 1 |
 | `reflectorPosts` |  | false: no white reflector posts every 90 m (the verge kit has the road's own delineators) | 63 |
-| `cliffRocks` | fromM, toM, everyM, reachM, minSlope, density, scale, color | outcrops set into the steep faces beside the road (a height field draws a sheer face as a few smooth triangles): every everyM, out to reachM, where steeper than minSlope | 1 |
+| `cliffRocks` | fromM, toM, everyM, reachM, minSlope, density, scale, color | outcrops set into the steep faces beside the road (a height field draws a sheer face as a few smooth triangles): every everyM, out to reachM, where steeper than minSlope | 0 |
 | `switchbacks` |  | real terrain: one bank between close legs of a switchback, the inside of tight turns at the lower level (Alpe d'Huez) | 63 |
 | `hairpinWalls` | minDropM, parapetM, color, skip, courses | dry-stone retaining walls under the upper leg of close switchbacks | 34 |
 | `groundMesh` | fineCells, easeM, riseM, fineRoad, fineRanges, pathsInBank, pathsInBankWhy | cells across the finest 96 m ground patch (16 = 6 m; 32 = 3 m for hairpin roads); a city: only along fineRanges [{fromM, toM, why}] of the route (a road cut into a steep hillside); pathsInBank: a city's paths and sidewalks beside the route's road (past its sh… | 66 |

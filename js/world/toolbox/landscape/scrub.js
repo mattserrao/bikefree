@@ -94,7 +94,7 @@ export const REACH = { low: 110, balanced: 190, high: 270, ultra: 320 };
 /** What the land is like, looked up once for every 4 m (the lookups are the dear part: a tuft in every half metre asks). */
 function sites(at) {
   if (at.site) return at.site; const M = new Map(), G = 4;
-  return (at.site = (x, z) => { const i = Math.floor(x / G), j = Math.floor(z / G), k = i * 100003 + j; let q = M.get(k); if (!q) { if (M.size > 24000) M.clear(); const a = (i + .5) * G, b = (j + .5) * G, v = at.vegetationAt(a, b); q = { lc: v.lc || 0, slope: v.slope, ice: v.ice || 0, cover: at.cover(a, b), wet: at.wet(a, b) }; M.set(k, q); } return q; });
+  return (at.site = (x, z) => { const i = Math.floor(x / G), j = Math.floor(z / G), k = i * 100003 + j; let q = M.get(k); if (!q) { if (M.size > 24000) M.clear(); const a = (i + .5) * G, b = (j + .5) * G, v = at.vegetationAt(a, b); q = { lc: v.lc || 0, slope: v.slope ?? Math.hypot(at.heightAt(a + 3, b) - at.heightAt(a - 3, b), at.heightAt(a, b + 3) - at.heightAt(a, b - 3)) / 6, ice: v.ice || 0, cover: at.cover(a, b), wet: at.wet(a, b) }; M.set(k, q); } return q; });
 }
 const chance = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7 + 3 * 74.7) * 43758.5453; return s - Math.floor(s); };      // (ground-cover.js tests a plant against this: asked first here, most are turned away before any lookup)
 
