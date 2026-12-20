@@ -29,7 +29,7 @@ import { makeKaapForms } from './kaap-forms.js';   // [south africa, 17 Dec]
 import { makeAotearoaForms } from './aotearoa-forms.js';   // [new zealand, 16 Dec]
 import { makeAndesForms } from './andes-forms.js';
 import { TRUNK_GROWN, TRUNK_CONIFERS } from './trunk-species.js';   // [trunks v2, 20 Dec]
-import { trunksV2, stemBase, shapedTube, sweepOf, deadBranches, stemCentre, styleOfKind, withTrunks, KIND, STYLES } from './trunks.js';   // [trunks v2, 20 Dec]   // [km18, 12 Dec]   // (camera-facing leaf clumps: user, 26 Nov)
+import { trunksV2, stemBase, shapedTube, sweepOf, deadBranches, stemCentre, styleOfKind, withTrunks, KIND, STYLES, sidesFor, windBend } from './trunks.js';   // [trunks v2, 20 Dec]   // [km18, 12 Dec]   // (camera-facing leaf clumps: user, 26 Nov)
 
 // surface kinds (decorateTreeMaterial): 0 foliage clumps, 1 bark, 3 plated bark (pine), 4 white bark with eyes (birch),
 // 7 silver deadwood, 8 broadleaf shrub leaves
@@ -89,7 +89,7 @@ const BEEF = 2;
 function grow(seed, o, lod, turn, lodScale = 1) {
   const rand = randomSequence(seed), H = o.H, R = o.R;
   // [trunks v2, 20 Dec] (trunks.js): a species' v2 bark (o.bark2) and stem style (o.stem); nothing here draws from rand
-  const V2 = trunksV2() && !o.fluff, BK = V2 ? (o.bark2 ?? o.bark) : o.bark, sweep = V2 && !o.dead && !o.stems && lod < 2 ? sweepOf(seed, H, o.sweep ?? .45) : null;
+  const V2 = trunksV2() && !o.fluff, BK = V2 ? (o.bark2 ?? o.bark) : o.bark, sweep = V2 && !o.dead && !o.stems && lod < 2 ? sweepOf(seed, H, o.sweep ?? .3) : null, bend = V2 && !o.dead ? windBend(seed, H, o.bend ?? .08) : null;   // ([clean pass] the bend: every lod, so the swap never moves the crown)
   const wood = new Builder(); wood.as(BK);
   const clusters = [];   // leaf cluster spots { p, d (outward dir), size }
   const crown = { y: H * (o.fork + (1 - o.fork) * .52), ry: H * (1 - o.fork) * (o.flat ? .42 : .5) };
@@ -127,6 +127,7 @@ function grow(seed, o, lod, turn, lodScale = 1) {
     }
     // [trunks v2] the trunk swept at its foot (the limbs and crown follow: they grow from these points)
     if (sweep && lv === 0) for (const q of pts) q.add(sweep(q.y));
+    if (bend && lv === 0) for (const q of pts) q.add(bend(q.y));   // ([clean pass] wind growth: the limbs and crown follow)
     if (lv === 0 && !trunk) trunk = { pts: pts.map((q) => q.clone()), radii: radii.slice(), fork: L ? L[0][1] : 1 };
     if (lv <= woodLevel && V2 && lod < 2) {
       // [trunks v2] the trunk's foot (sunk, flared, buttressed: trunks.js stemBase) and a collar where a limb leaves
@@ -138,11 +139,11 @@ function grow(seed, o, lod, turn, lodScale = 1) {
         if (lv === 1 && !lod) { const q = tp[0].clone().lerp(tp[1], Math.min(.45, br.r * 2.4 / Math.max(.01, tp[1].distanceTo(tp[0])))); tp = [tp[0], q, ...tp.slice(1)]; tr = [tr[0], br.r * 1.04, ...tr.slice(1)]; }
       }
       // (the trunk's sides: enough to carry its buttresses — five lobes alias on eight sides; near tier only)
-      const st2 = lv === 0 && !lod ? STYLES[o.stem || styleOfKind(o.bark)] : null, sg = st2 && st2.lobes ? Math.max(seg, Math.min(16, st2.lobes * 2 + 2)) : seg;
+      const st2 = lv === 0 && !lod ? STYLES[o.stem || styleOfKind(o.bark)] : null, sg = st2 ? sidesFor(st2, seg, 0) : seg;
       wood.add(shapedTube(tp, tr, sg, shape), new THREE.Matrix4(), o.trunk);
       // a broken limb or two on the clean bole below the crown (deadwood, near tier only)
-      if (lv === 0 && !lod && !o.dead && !br.stem && (o.stubs2 ?? .6) > 0) {
-        const n = Math.round((o.stubs2 ?? .6) * (1 + (seed % 3))), y1 = H * Math.max(.18, (L ? L[0][1] : .5) * br.len / H * .9);
+      if (lv === 0 && !lod && !o.dead && !br.stem && (o.stubs2 ?? 0) > 0) {   // ([clean pass] off unless a kind asks: stray sticks read as noise)
+        const n = Math.round((o.stubs2 ?? 0) * (1 + (seed % 3))), y1 = H * Math.max(.18, (L ? L[0][1] : .5) * br.len / H * .9);
         if (n && y1 > 2.4) { wood.as(DEAD); for (const pc of deadBranches(stemCentre(tp, tr), 1.8, y1, n, Math.min(1.1, H * .05), seed, true)) wood.add(pc.geometry, pc.matrix, '#7e776c'); wood.as(BK); }
       }
     } else if (lv <= woodLevel) {

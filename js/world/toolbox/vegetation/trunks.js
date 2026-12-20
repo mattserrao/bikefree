@@ -47,21 +47,25 @@ export const barkKind = (name, old = 1) => MODE === 2 ? (KIND[name] ?? old) : ol
  *   bulb    a palm's or bottle tree's swollen foot (× radius over the lowest ~1.2 m)
  */
 export const STYLES = {
-  plain: { flare: .5, flareH: 1, lobes: 5, lobe: .16, lobeH: .8, sharp: 2, oval: .05, bow: .018, sink: .4 },
-  oak: { flare: .75, flareH: 1.2, lobes: 6, lobe: .26, lobeH: 1.1, sharp: 2, oval: .07, bow: .022, sink: .45 },
-  beech: { flare: .65, flareH: 1.2, lobes: 4, lobe: .24, lobeH: 1.2, sharp: 1.5, oval: .04, bow: .01, sink: .4 },
-  birch: { flare: .25, flareH: .55, lobes: 3, lobe: .08, lobeH: .4, sharp: 2, oval: .04, bow: .03, sink: .3 },
-  willow: { flare: .75, flareH: 1.1, lobes: 5, lobe: .26, lobeH: 1.2, sharp: 2, oval: .1, bow: .04, sink: .45 },
-  conifer: { flare: .62, flareH: .9, lobes: 5, lobe: .2, lobeH: .8, sharp: 2.5, oval: .04, bow: .01, sink: .4 },
-  cedar: { flare: .85, flareH: 1.5, lobes: 7, lobe: .32, lobeH: 1.8, sharp: 3, oval: .05, bow: .008, sink: .5 },
-  pine: { flare: .42, flareH: .75, lobes: 4, lobe: .12, lobeH: .5, sharp: 2, oval: .05, bow: .02, sink: .35 },
+  // [clean pass, owner 20 Dec: "clean work rather than accuracy … a nice root flare and bend in the trunk"] soft, wide
+  // feet with few, round lobes (each carried by three or more sides, so none reads as a wedge), and a bend in the stem
+  plain: { flare: .45, flareH: 1, lobes: 4, lobe: .1, lobeH: .8, sharp: 1, oval: .04, bow: .03, sink: .4 },
+  oak: { flare: .6, flareH: 1.2, lobes: 4, lobe: .14, lobeH: 1, sharp: 1.2, oval: .05, bow: .035, sink: .45 },
+  beech: { flare: .55, flareH: 1.2, lobes: 4, lobe: .12, lobeH: 1.1, sharp: 1, oval: .03, bow: .02, sink: .4 },
+  birch: { flare: .22, flareH: .55, lobes: 0, lobe: 0, lobeH: .4, sharp: 1, oval: .03, bow: .04, sink: .3 },
+  willow: { flare: .6, flareH: 1.1, lobes: 4, lobe: .14, lobeH: 1.1, sharp: 1, oval: .06, bow: .05, sink: .45 },
+  conifer: { flare: .5, flareH: .9, lobes: 0, lobe: 0, lobeH: .7, sharp: 1, oval: .03, bow: .015, sink: .4 },
+  cedar: { flare: .75, flareH: 1.4, lobes: 5, lobe: .18, lobeH: 1.5, sharp: 1.4, oval: .04, bow: .01, sink: .5 },
+  pine: { flare: .35, flareH: .75, lobes: 0, lobe: 0, lobeH: .5, sharp: 1, oval: .04, bow: .03, sink: .35 },
   palm: { flare: .35, flareH: .5, lobes: 0, lobe: 0, lobeH: 1, sharp: 1, oval: .02, bow: .03, sink: .35, bulb: .28 },
-  gum: { flare: .6, flareH: 1.3, lobes: 4, lobe: .2, lobeH: 1.4, sharp: 2, oval: .09, bow: .035, sink: .45 },
-  fig: { flare: .95, flareH: 2.2, lobes: 7, lobe: .6, lobeH: 2.6, sharp: 4, oval: .06, bow: .01, sink: .5 },
-  kapok: { flare: .7, flareH: 2.6, lobes: 6, lobe: .9, lobeH: 3.4, sharp: 6, oval: .03, bow: .005, sink: .5 },
-  gnarled: { flare: .5, flareH: 1, lobes: 5, lobe: .26, lobeH: 4, sharp: 1.6, twist: .55, oval: .14, bow: .06, sink: .4 },
+  gum: { flare: .5, flareH: 1.3, lobes: 3, lobe: .12, lobeH: 1.3, sharp: 1, oval: .06, bow: .05, sink: .45 },
+  fig: { flare: .9, flareH: 2, lobes: 5, lobe: .3, lobeH: 2.2, sharp: 1.6, oval: .04, bow: .05, sink: .5 },
+  kapok: { flare: .7, flareH: 2.4, lobes: 5, lobe: .45, lobeH: 3, sharp: 2, oval: .03, bow: .01, sink: .5 },
+  gnarled: { flare: .45, flareH: 1, lobes: 3, lobe: .16, lobeH: 3, sharp: 1, twist: .35, oval: .1, bow: .07, sink: .4 },
   none: { flare: 0, flareH: 1, lobes: 0, lobe: 0, lobeH: 1, sharp: 1, oval: 0, bow: 0, sink: .3 },
 };
+/** [clean pass] Sides a grounded stem needs near the camera: three or more per lobe (at least ten with lobes), seven without. */
+export const sidesFor = (st, seg, lod) => lod ? seg : st.lobes && st.lobe ? Math.max(seg, 10, Math.min(16, st.lobes * 3)) : Math.max(seg, 7);
 /** The stem style for an old bark kind (the default when a species names none). */
 export const styleOfKind = (kind) => ({ 2: 'cedar', 3: 'pine', 4: 'birch', 7: 'pine', 9: 'gum', 10: 'palm', 11: 'oak', 12: 'beech' })[kind] || 'plain';
 
@@ -74,11 +78,11 @@ export function hash01(...n) {
 }
 
 /** The section multiplier of a style at height y above the ground (m; negative below it) and angle a round the stem. */
-export function sectionAt(st, y, a, phase = 0, base = 1) {
+export function sectionAt(st, y, a, phase = 0, base = 1, lod = 0) {
   const yy = Math.max(0, y);
   let m = 1 + st.flare * Math.exp(-yy / st.flareH);
   if (st.bulb) m *= 1 + st.bulb * Math.exp(-yy * yy / 1.1);
-  if (st.lobes && st.lobe) {
+  if (st.lobes && st.lobe && !lod) {   // (the mid tier: the flare alone — its few sides would make the lobes wedges)
     const l = st.lobe * Math.exp(-yy / st.lobeH), c = Math.max(0, Math.cos(st.lobes * (a + phase + (st.twist || 0) * yy)));
     // (a flange's height in metres grows with the trunk's size only up to a point: a small tree's are small)
     m *= 1 + l * Math.min(1, base * 2.2) * (Math.pow(c, st.sharp) - .25);
@@ -124,7 +128,7 @@ export function shapedTube(pts, radii, seg, shape = null) {
  * put). A limb: an optional collar where it leaves its parent. o: { style, bow, crook, collar, lod, rings, phase }.
  */
 export function stemGeometry(p, q, r0, r1, seg, o = {}) {
-  const st = STYLES[o.style || 'plain'] || STYLES.plain, d = q.clone().sub(p), L = d.length(), u = d.clone().divideScalar(L || 1);
+  const st0 = STYLES[o.style || 'plain'] || STYLES.plain, st = r0 < .15 ? { ...st0, lobes: 0, lobe: 0, flare: st0.flare * .6 } : st0, d = q.clone().sub(p), L = d.length(), u = d.clone().divideScalar(L || 1);   // (a thin stem: a soft flare only, at its own sides)
   const grounded = o.grounded ?? (p.y <= .06 && u.y > .6), lod = o.lod || 0;
   const side = Math.abs(u.y) < .9 ? new THREE.Vector3(0, 1, 0).cross(u).normalize() : new THREE.Vector3(1, 0, 0).cross(u).normalize(), side2 = u.clone().cross(side);
   const ha = hash01(p.x, p.y, p.z, q.x, q.y, q.z, r0), phase = o.phase ?? ha * 6.283;
@@ -136,7 +140,7 @@ export function stemGeometry(p, q, r0, r1, seg, o = {}) {
     const sink = st.sink / Math.max(.3, u.y);
     // (the mid tier and lean builds, o.groundRing false: no ring at the ground itself — the sunk ring carries the flare)
     ss.push(-sink); if (!lod && o.groundRing !== false) ss.push(0);
-    if (!lod) for (const f of [.45, 1.3]) if (f * st.flareH < L * .45) ss.push(f * st.flareH / Math.max(.3, u.y));
+    if (!lod) for (const f of [.3, .75, 1.6]) if (f * st.flareH < L * .45) ss.push(f * st.flareH / Math.max(.3, u.y));
     if (st.lobe && st.lobeH > 2 && !lod) for (const f of [.45, .75]) if (st.lobeH * f > ss[ss.length - 1] + .5 && st.lobeH * f < L * .6) ss.push(st.lobeH * f);
     ss.sort((a, b) => a - b);
   } else ss.push(0);
@@ -157,9 +161,9 @@ export function stemGeometry(p, q, r0, r1, seg, o = {}) {
   // (the section eases back to round at the top ring: whatever continues the stem there — the next piece of a palm's or
   //  pine's trunk, the crown — meets a round end, with no crack)
   const ease = (i) => { const t = Math.min(1, Math.max(0, ss[i] / L)); return 1 - Math.min(1, Math.max(0, (t - .72) / .28)) ** 2; };
-  const shape = grounded && st !== STYLES.none ? (i, a) => 1 + (sectionAt(st, ys[i] - Math.max(0, p.y), a, phase, r0) - 1) * (ss[i] < L * .5 ? 1 : ease(i))
+  const shape = grounded && st0 !== STYLES.none ? (i, a) => 1 + (sectionAt(st, ys[i] - Math.max(0, p.y), a, phase, r0, lod) - 1) * (ss[i] < L * .5 ? 1 : ease(i))
     : st.oval ? (i, a) => 1 + st.oval * .6 * Math.cos(2 * (a - phase)) * ease(i) : null;
-  const g = shapedTube(pts, radii, seg, shape);
+  const g = shapedTube(pts, radii, grounded && r0 >= .15 ? sidesFor(st, seg, lod) : seg, shape);
   g.userData.stem = { pts, radii };
   return g;
 }
@@ -234,9 +238,9 @@ export function stemBase(pts, radii, style, lod, seed) {
   const out = [p0.clone().add(new THREE.Vector3(0, -st.sink, 0))], rr = [radii[0]];
   if (lod) {   // (the mid tier: the foot moved down into the ground, no ring added — the same cost as before)
     const pr = pts.map((q) => q.clone()); pr[0] = out[0];
-    return { pts: pr, radii, shape: st === STYLES.none ? null : (i, a) => sectionAt(st, pr[i].y - y0, a, hash01(seed, 3) * 6.283, radii[0]) };
+    return { pts: pr, radii, shape: st === STYLES.none ? null : (i, a) => sectionAt(st, pr[i].y - y0, a, hash01(seed, 3) * 6.283, radii[0], 1) };
   }
-  const marks = lod ? [] : [.45, 1.3];
+  const marks = lod ? [] : [.3, .75, 1.6];
   let j = 1;
   for (const f of [0, ...marks.map((m) => m * st.flareH)]) {
     const y = y0 + f;
@@ -258,6 +262,15 @@ export function sweepOf(seed, H, chance = .45) {
   if (hash01(seed, 21) > chance) return null;
   const amt = (.18 + hash01(seed, 22) * .4) * Math.min(1.4, H / 18), az = hash01(seed, 23) * 6.283, sH = Math.min(3.2, H * .16);
   return (y) => { const f = Math.max(0, 1 - Math.max(0, y) / sH); return new THREE.Vector3(Math.cos(az), 0, Math.sin(az)).multiplyScalar(amt * (f * f - 1)); };
+}
+
+/**
+ * [clean pass] Wind growth: a grown stem bending away from the prevailing wind — nothing at the foot, the lean building
+ * up the trunk (offset ∝ height^1.6), so the crown sits a little downwind of the foot. Returns offset(y) or null.
+ */
+export function windBend(seed, H, amt = .045) {
+  const k = amt * (.5 + hash01(seed, 31)) * H, az = hash01(seed, 32) * 6.283, top = H * .9;
+  return (y) => { const t = Math.max(0, Math.min(1.2, y / top)); return new THREE.Vector3(Math.cos(az), 0, Math.sin(az)).multiplyScalar(k * Math.pow(t, 1.6)); };
 }
 
 /** A small seeded tilt (radians, up to maxDeg) and its azimuth: a tree's lean. */

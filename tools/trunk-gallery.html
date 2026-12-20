@@ -78,7 +78,11 @@ for (const cell of cells) {
   for (const [g, m] of parts) if (g) { group.add(new THREE.Mesh(g, m)); n += tri(g); }
   total[cell.sd] += n;
   const box = new THREE.Box3().setFromObject(group), hgt = box.max.y, wid = Math.max(box.max.x - box.min.x, box.max.z - box.min.z);
-  if (view === 'trunk') { const f = Math.min(1, Math.max(.45, hgt / 18)); cam.position.set(2.6 * f, 1.1, 7.5 * f); cam.lookAt(0, 1.7 * f, 0); }   // (the lowest ~4 m: the foot, flare, buttresses, first limbs)
+  if (view === 'trunk') {
+    // (framed on the foot: the width of the wood in the lowest 2.5 m, so a fig and a birch both fill their cell)
+    let w = .5; for (const [g, m] of parts) if (m === wood && g) { const P = g.attributes.position; for (let i = 0; i < P.count; i++) if (P.getY(i) < 2.5) w = Math.max(w, Math.abs(P.getX(i)), Math.abs(P.getZ(i))); }
+    const d = Math.max(3.2, w * 5.2); cam.position.set(d * .35, Math.min(1.4, d * .22), d); cam.lookAt(0, Math.min(2.2, d * .3), 0);
+  }
   else { const d = Math.max(hgt, wid * 1.2) * 1.9; cam.position.set(d * .35, hgt * .42, d); cam.lookAt(0, hgt * .45, 0); }
   cam.updateProjectionMatrix();
   const vy = H - cell.y - cellH; R.setViewport(cell.x, vy, cellW, cellH); R.setScissor(cell.x, vy, cellW, cellH);

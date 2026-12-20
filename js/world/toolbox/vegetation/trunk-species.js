@@ -39,7 +39,7 @@ export const TRUNK_GROWN = {
 // conifer() options (packs/northern-rockies.js), built with trunks v2
 export const TRUNK_CONIFERS = {
   oldspruce: { h: 30, r: 3.4, make: (v) => ({ H: 28 + v * 4, R: 3.2 + v * .3, colors: ['#25412f', '#2d4b37', '#345440'], trunk: '#4d3b2e', trunkBase: .62, trunkTop: .16, trunkH: .55,
-    stem: 'cedar', droop: .55, jag: .3, seg: 7, layers: 10, crown: .14, top: v === 1 ? 'broken' : 'leader', stubs: 4, lichen: true, under: 6, limbTiers: 3, leanDeg: 3 }) },
+    stem: 'cedar', droop: .55, jag: .3, seg: 7, layers: 10, crown: .14, top: v === 1 ? 'broken' : 'leader', stubs: 4, deadTwigs: 5, lichen: true, under: 6, limbTiers: 3, leanDeg: 3 }) },
   cedreAtlas: { h: 22, r: 7, make: (v) => ({ H: 20 + v * 3, R: 6.4 + v * .6, colors: ['#3e5a48', '#46634f', '#365242'], trunk: '#5f5348', bark: PLATED, trunkBase: .75, trunkTop: .3, trunkH: .5,
     stem: 'oak', droop: .02, jag: .55, seg: 8, layers: 5, crown: .3, taper: .42, tierH: .4, top: 'fork', lopsided: true, under: 4, limbTiers: 3, leanDeg: 2 }) },
 };

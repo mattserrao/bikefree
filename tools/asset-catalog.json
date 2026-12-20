@@ -46393,6 +46393,7 @@
     "KIND",
     "barkKind",
     "STYLES",
+    "sidesFor",
     "styleOfKind",
     "hash01",
     "sectionAt",
@@ -46405,6 +46406,7 @@
     "stemCentre",
     "stemBase",
     "sweepOf",
+    "windBend",
     "leanOf",
     "tiltGeometry"
    ],

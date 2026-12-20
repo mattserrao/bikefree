@@ -115,13 +115,13 @@ function coniferV2(seed, o, lod) {
     b.add(cone(R * 1.02, H * (1 - crown), 6), M(0, H * crown, 0), o.colors[0]); return b.build();
   }
   // the trunk: up to the old height, and on (thin) to three-quarters of the tree inside the crown, where limbs leave it
-  const th = H * Math.max(o.trunkH ?? .45, .72), rTop = Math.max(.04, tt * .6);
-  const g = stemGeometry(V(0, 0, 0), V(0, th, 0), tb, rTop, lod ? 4 : style === 'cedar' ? 12 : 6, { style, lod, bow: 0, rings: 1, groundRing: false });   // (straight: the lean is the tree's tilt; one ring inside the crown)
+  const th = H * Math.max(o.trunkH ?? .45, o.top === 'broken' ? .86 : .72), rTop = Math.max(.04, tt * .6);   // ([clean pass] a broken top's snag grows out of the trunk, not out of the air)
+  const g = stemGeometry(V(0, 0, 0), V(0, th, 0), tb, rTop, lod ? 4 : 6, { style, lod, bow: lod ? 0 : .012 + hash01(seed, 5) * .012, rings: lod ? 1 : 2, groundRing: false });   // ([clean pass] a gentle bend the tiers ride along, near tier; the mid tier straight)
   b.as(bk).add(g, new THREE.Matrix4(), o.trunk);
   const at = stemCentre(g.userData.stem.pts, g.userData.stem.radii), ofs = (y) => { if (y >= th) return { x: 0, z: 0 }; const c = at(y); return c; };
   if (o.stubs && !lod) stubs(b, rand, o.stubs, H * .03, H * crown + 1, R * .45, tb * .8);
   // dead lower twigs below and just under the lowest tiers (the forest's shaded-out branches)
-  if (!lod) { const y1 = Math.max(2, H * crown + 1.2), n = Math.min(6, 2 + Math.round(H * crown * .8)); b.as(DEAD); for (const pc of deadBranches(at, .7, y1, n, R * .5, seed)) b.add(pc.geometry, pc.matrix, '#8a8378'); }
+  if (!lod && o.deadTwigs) { const y1 = Math.max(2, H * crown + 1.2), n = Math.min(6, o.deadTwigs); /* [clean pass] only where a kind asks: oldspruce */ b.as(DEAD); for (const pc of deadBranches(at, .7, y1, n, R * .5, seed)) b.add(pc.geometry, pc.matrix, '#8a8378'); }
   b.as(0);
   const layers = lod ? 4 : (o.layers ?? 9), seg = lod ? 5 : (o.seg ?? 7);
   const top = o.top === 'broken' ? .84 : 1, droop = o.droop ?? .22;
@@ -584,8 +584,8 @@ ${HASH_GLSL}
           // [trunks v2] smooth with lenticels (beech, cherry, almond, silver tree): faint mottling and short dark
           // horizontal dashes
           vec2 lcell = vec2(floor(tA * 4.), floor(vTO.y / .22)), llc = vec2(fract(tA * 4.) - .5, fract(vTO.y / .22) - .5);
-          float len = step(hw21(lcell), .6) * (1. - smoothstep(.04, .09, abs(llc.y))) * (1. - smoothstep(.15, .35, abs(llc.x + (hw21(lcell + 5.) - .5) * .3)));
-          diffuseColor.rgb *= (1. - len * .35 * tFine) * (.94 + vn2(vec2(tA * 3., vTO.y * .6)) * .12);
+          float len = step(hw21(lcell), .45) * (1. - smoothstep(.04, .09, abs(llc.y))) * (1. - smoothstep(.15, .35, abs(llc.x + (hw21(lcell + 5.) - .5) * .3)));
+          diffuseColor.rgb *= (1. - len * .18 * tFine) * (.94 + vn2(vec2(tA * 3., vTO.y * .6)) * .12);
           diffuseColor.rgb *= mix(.7, 1., smoothstep(-.1, .5, vTO.y));
         }`)
       .replace(anchor('#include <normal_fragment_maps>'), `#include <normal_fragment_maps>

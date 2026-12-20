@@ -3208,7 +3208,7 @@ Map-owned modules (built for one map; their pieces are still usable through thei
 | `vegetation/tree-rows.js` | `planTreeRows` | [france, 15 Dec 2026] Planted rows beside a route's road (scene "treeRows": [{ fromM, toM, everyM, lateralM, sides, species, |
 | `vegetation/tree-rules.js` | `TREE_RULES` `GIANT` `plantHash` `keepTree` `growOf` `ruleTree` … | Toolbox vegetation: the world-wide planting rules (user, 30 Nov 2026 — tree-look-test: "increase the size of trees by |
 | `vegetation/trunk-species.js` | `TRUNK_GROWN` `TRUNK_CONIFERS` `TRUNK_SPECIES_REGIONS` `TRUNK_SPECIES_HOME` | Toolbox vegetation: new kinds that show off the shared trunk kit (trunks v2; owner, 20 Dec 2026: "available for use" |
-| `vegetation/trunks.js` | `withTrunks` `trunksV2` `KIND` `barkKind` `STYLES` `styleOfKind` … | Toolbox vegetation: the shared trunk kit (trunks v2; owner, 20 Dec 2026: "improve the believability and variation of |
+| `vegetation/trunks.js` | `withTrunks` `trunksV2` `KIND` `barkKind` `STYLES` `sidesFor` … | Toolbox vegetation: the shared trunk kit (trunks v2; owner, 20 Dec 2026: "improve the believability and variation of |
 | `vegetation/upstate-trees.js` | `angledBush` `makeUpstateTrees` `makeLeafTexture` `fallVariant` `pickVariant` | Toolbox vegetation: upstate New York trees (CNY, SKAN; user, 22 Nov 2026: "redo trees in the Going-to-the-Sun |
 
 ## Registries

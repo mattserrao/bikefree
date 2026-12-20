@@ -9,7 +9,7 @@
 import * as THREE from '../../../../vendor/three.js';
 import { randomSequence } from '../core/random.js';
 import { Builder, M, cyl, cone, blob } from '../core/model-builder.js';
-import { limbPiece, trunkGeometry, barkKind } from './trunks.js';   // [trunks v2, 20 Dec]
+import { limbPiece, trunkGeometry, barkKind, trunksV2 } from './trunks.js';   // [trunks v2, 20 Dec]
 
 const LEAF = 0, BARK = 1, UP = new THREE.Vector3(0, 1, 0), V = (x, y, z) => new THREE.Vector3(x, y, z);
 export function limb(b, p, q, r0, r1, seg, color, st = null) {
@@ -74,7 +74,7 @@ export function norfolk(v, lod) {
 
 export function fig(v, lod) {
   const rand = randomSequence(9251 + v * 53), b = new Builder(), H = [15, 12][v % 2], R = [11, 8.5][v % 2], G = ['#3a5430', '#456238', '#304827', '#527044'], seg = lod === 2 ? 4 : lod ? 5 : 8;
-  b.as(barkKind('lenticel')); limb(b, V(0, -.2, 0), V(0, H * .3, 0), 1.15, .8, seg, '#8a8274', { style: 'fig', lod }); if (lod < 2) for (let k = 0; k < (lod ? 5 : 8); k++) { const a = k * .785 + rand() * .3; b.add(cone(.55, 2.6, 3), M(Math.cos(a) * 1.15, -.3, Math.sin(a) * 1.15, .4, 1, 1.5, -a, 0, 0), '#7e7668', .08, rand); limb(b, V(0, H * .27, 0), V(Math.cos(a) * R * .55, H * .58, Math.sin(a) * R * .55), .4, .14, lod ? 3 : 5, '#8a8274'); }
+  b.as(barkKind('lenticel')); limb(b, V(0, -.2, 0), V(0, H * .3, 0), 1.15, .8, seg, '#8a8274', { style: 'fig', lod, bow: .06, rings: 3 }); if (lod < 2) for (let k = 0; k < (lod ? 5 : 8); k++) { const a = k * .785 + rand() * .3; if (trunksV2()) { rand(); } else b.add(cone(.55, 2.6, 3), M(Math.cos(a) * 1.15, -.3, Math.sin(a) * 1.15, .4, 1, 1.5, -a, 0, 0), '#7e7668', .08, rand); /* [clean pass] v2: the stem's own flare in place of the spike cones */ limb(b, V(0, H * .27, 0), V(Math.cos(a) * R * .55, H * .58, Math.sin(a) * R * .55), .4, .14, lod ? 3 : 5, '#8a8274', trunksV2() && !lod ? { collar: true, lod, rings: 2 } : null); }
   b.as(LEAF); const m = lod === 2 ? 6 : lod ? 15 : 44;
   for (let k = 0; k < m; k++) { const a = k * 2.399, t = Math.sqrt((k + .5) / m), d = t * R * .86, s = R * (lod === 2 ? .5 : lod ? .33 : .2 + rand() * .05); b.add(blob(lod ? 0 : 1), M(Math.cos(a) * d, H * (.86 - t * t * .4), Math.sin(a) * d, s, s * .62, s, rand() * 6), G[k % 4], .13, rand); }
   return b.build();
