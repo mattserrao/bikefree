@@ -15,8 +15,11 @@ import town as T
 from town import AD, BL, BR, GLASS, GR, IN, IR, IRON, O, OAK, PL, SL, STONE, STONE2, WD, ZINC, ZN, Z, Vector, glazing, rgb, rows   # noqa: F401
 W_, WHITE, CONC, SOOT = '#ffffff', '#ece8dd', '#8d8a82', '#2a2927'
 # a wall's stuff: colour, surface, paint, how it is laid (None: one sheet; a number: lapped courses that high; 'sh': shingles)
+ROOF = {'tin': (W_, ZN, 3, .09), 'shingle': ('#6f5c49', WD, 0, .09), 'tile': ('#a5694a', T.TI, 0, .1), 'slate': ('#55595f', SL, 0, .08), 'kawara': ('#5a5e62', T.TI, 0, .12), 'thatch': ('#8f7a52', WD, 0, .38),
+        'stone': ('#857f76', BL, 0, .16), 'turf': ('#5f6a3a', IR, 0, .3), 'paint': (W_, IR, 3, .08), 'flat': (CONC, GR, 0, .1)}
 KIND = {'zinc': (W_, ZN, 1, None), 'board': (W_, WD, 1, None), 'lap': (W_, IR, 1, .2), 'shingle': ('#8a7560', IR, 0, 'sh'), 'plaster': (W_, PL, 1, None), 'stone': ('#9a9488', IN, 0, None), 'block': ('#9d968a', BL, 0, None),
-        'brick': ('#b98e74', BR, 0, None), 'wood': ('#8a6240', WD, 0, None), 'dark': ('#5a4433', WD, 0, None), 'concrete': (CONC, GR, 0, None), 'iron': ('#a3a8a8', ZN, 0, None)}
+        'brick': ('#b98e74', BR, 0, None), 'wood': ('#8a6240', WD, 0, None), 'dark': ('#5a4433', WD, 0, None), 'concrete': (CONC, GR, 0, None), 'iron': ('#a3a8a8', ZN, 0, None), 'adobe': ('#b08a68', AD, 0, None), 'white': (W_, PL, 1, None), 'lime': ('#f2efe6', PL, 0, None), 'rubble': ('#9a9286', BL, 0, None), 'inca': ('#8f8a80', IN, 0, None),
+        'hollow': ('#b2704e', T.HO, 0, None), 'log': ('#7a5636', IR, 0, .26), 'redboard': ('#9a4436', IR, 0, .2), 'whiteboard': ('#ece8dd', IR, 0, .2), 'paintboard': (W_, IR, 1, .2), 'cedar': ('#8a6a4a', IR, 0, 'sh'), 'timber': ('#7a5a3a', WD, 0, None)}
 
 
 @contextmanager
@@ -86,6 +89,7 @@ def skin(m, w, line, ops, kind, z0=-1.2):
 
 
 def slab(m, P, t=.09, col=W_, mat=ZN, paint=3, edge=WHITE, under='#8a7256', ep=0):
+    if mat == WD and t > .2: edge = col
     """a roof's plane: its corners as seen from above (any order that goes round), thick, its edge boards and the boards seen from below"""
     P = [Vector(p) for p in P]; n = (P[1] - P[0]).cross(P[2] - P[0]).normalized(); n = -n if n.z < 0 else n; up = [p + n * t for p in P]
     m.face(up, n, col, mat, paint); m.face(P, -n, under, WD)
@@ -93,27 +97,31 @@ def slab(m, P, t=.09, col=W_, mat=ZN, paint=3, edge=WHITE, under='#8a7256', ep=0
     if m.l < 2: [m.face([a, b, b + n * t, a + n * t], ((a + b) / 2 - c) - n * ((a + b) / 2 - c).dot(n), edge, WD, ep) for a, b in zip(P, P[1:] + P[:1])]
 
 
-def roof(m, box, H, h, axis='x', out=.45, gab=.3, kind='tin', edge=WHITE, ep=0, hip=0):
+def roof(m, box, H, h, axis='x', out=.45, gab=.3, kind='tin', edge=WHITE, ep=0, hip=0, rc=None):
     """a pitched roof over a volume. axis: the way its ridge runs; hip: how far the ridge is drawn in at each end; kind tin | shingle | tile"""
-    x0, x1, y0, y1 = box; col, mat, paint = {'tin': (W_, ZN, 3), 'shingle': ('#6f5c49', WD, 0), 'tile': ('#a5694a', T.TI, 0)}[kind]; k = dict(col=col, mat=mat, paint=paint, edge=edge, ep=ep)
+    x0, x1, y0, y1 = box; col, mat, paint, t = ROOF[kind]; col = rc or col; k = dict(col=col, mat=mat, paint=paint, edge=edge, ep=ep, t=t, under=col if kind in ('thatch', 'turf') else '#8a7256')
     if axis == 'x': half, cm = (y1 - y0) / 2, (y0 + y1) / 2; F = lambda u, v, z: (u, cm + v, z); a, b = x0, x1
     else: half, cm = (x1 - x0) / 2, (x0 + x1) / 2; F = lambda u, v, z: (cm + v, u, z); a, b = y0, y1
     s = h / half; e = H - out * s; g = gab if not hip else out; A, B = a - g, b + g; Ra, Rb = (A, B) if not hip else (a + hip, b - hip)
     for q in (1, -1): slab(m, [F(A, q * (half + out), e), F(B, q * (half + out), e), F(Rb, 0, H + h), F(Ra, 0, H + h)], **k)
     if hip:
         for u, r in ((A, Ra), (B, Rb)): slab(m, [F(u, half + out, e), F(u, -half - out, e), F(r, 0, H + h)], **k)
+    if kind == 'turf' and m.l < 2:
+        def at(R): u, v = R.uniform(A, B), R.uniform(-half - out, half + out); return F(u, v, e + k['t'] + (H + h - e) * (1 - abs(v) / (half + out)) + .02)
+        m.leaves(int((B - A) * half * 6), at, ('#5f6a3a', '#6f7a40', '#55602f', '#7f8a4a'), .22, (0, 0, 1), .5)
     if m.l < 2 and kind == 'tin':
         for q in (1, -1): m.face([F(Ra, 0, H + h + .15), F(Rb, 0, H + h + .15), F(Rb, q * .2, H + h + .15 - .2 * s), F(Ra, q * .2, H + h + .15 - .2 * s)], F(0, q * s, 1) if 0 else (0, q * s, 1) if axis == 'x' else (q * s, 0, 1), W_, IR, 3, .15)
     if m.l == 0:       # gutters and what they run into
         for q in (1, -1): p0, p1 = F(A + .05, q * (half + out + .05), e + .02), F(B - .05, q * (half + out + .05), e + .02); m.bar(p0, p1, .05, ZINC, 5, gloss=.3)
 
 
-def vol(m, box, H, kind='zinc', ops=None, h=0, axis='x', base=.35, corner=None, z0=-1.2, gk=None, skip='', bk=CONC, **r):
+def vol(m, box, H, kind='zinc', ops=None, h=0, axis='x', base=.35, corner=None, z0=-1.2, gk=None, skip='', bk=CONC, mono=0, **r):
     """a volume: four walls with their openings (ops {'f': […], 'b': …}), gables, its foot, its roof. Returns the openings' sides for dressing"""
     ops = ops or {}; x0, x1, y0, y1 = box; W, D = x1 - x0, y1 - y0
     for k in 'fblr':
         if k in skip: continue
         w = W if k in 'fb' else D; g = h and not r.get('hip') and ((axis == 'x') == (k in 'lr')); line = [(-w / 2, H), (0, H + h), (w / 2, H)] if g else [(-w / 2, H), (w / 2, H)]
+        if mono: line = {'f': [(-w / 2, H), (w / 2, H)], 'b': [(-w / 2, H + mono), (w / 2, H + mono)], 'r': [(-w / 2, H), (w / 2, H + mono)], 'l': [(-w / 2, H + mono), (w / 2, H)]}[k]
         with side(m, box, k):
             o = ops.get(k, [])
             if g and gk:       # the gable in another stuff
@@ -125,7 +133,9 @@ def vol(m, box, H, kind='zinc', ops=None, h=0, axis='x', base=.35, corner=None, 
                 X = -w / 2 - .04
                 for a, b in sorted((q.x0, q.x1) for q in o if q.z < base) + [(w / 2 + .04, 0)]: a > X + .02 and m.box(X, a, 0, .045, z0, base, bk, BL if bk != CONC else GR, skip='bu'); X = b
             if corner and m.l < 2: [m.box(s * (w / 2 - .07) - .085, s * (w / 2 - .07) + .085, 0, .05, max(base or 0, z0), H - .02, corner, WD, skip='bu') for s in (-1, 1)]
-    if h: roof(m, box, H, h, axis, **r)
+    rk = r.pop('rk', 'tin')
+    if h: roof(m, box, H, h, axis, kind=rk, **r)
+    if mono: o = r.get('out', .35); slab(m, [(x0 - o, y1 + o, H - o * mono / D), (x1 + o, y1 + o, H - o * mono / D), (x1 + o, y0 - o, H + mono + o * mono / D), (x0 - o, y0 - o, H + mono + o * mono / D)], **{k: v for k, v in (('col', ROOF[rk][0] if not r.get('rc') else r['rc']), ('mat', ROOF[rk][1]), ('paint', ROOF[rk][2]), ('edge', r.get('edge', WHITE)))})
 
 
 def win(m, o, trim=WHITE, tp=0, bars=1, leaf=2, frame='#e6e1d4', lit=None, b=.11, head=.0, curtain=True):
@@ -174,7 +184,8 @@ def letters(m, x0, x1, y, z0, z1, col='#efe4c2', glow=.1, seed=3):
 
 SET = {}
 def kit(k, W, D, H, floors, cls, **meta):
-    """cls: house · row (wall to wall too) · out (shed, barn) · centre (one to a village) · yard (what stands round a house)"""
+    """cls: house · row (wall to wall too) · out (shed, barn) · centre (one to a village) · yard (what stands round a house) · farm (fields, rows, walls along them)
+    role (yards and farms): fence gate wall drive garage woodshed shed greenhouse wood washing bottles flowers boat pots bench · vines orchard crop terrace hay paddy tea rows pen fieldfence"""
     def add(f): T.H_[f.__name__] = (f, W, H, floors); SET.setdefault(k, []).append(f.__name__); T.META[f.__name__] = {'d': D, 'cls': cls, **meta}; return f
     return add
 
@@ -199,5 +210,154 @@ def listed():
         '// out (shed, barn) · centre (one to a village) · yard (what stands round a house); ell: an L-shaped plan; rare: 0 often … 1 seldom; tri: triangles by distance.', 'export const HOME_MODELS = {']
     for f in sorted(os.listdir(D)):
         if f.endswith('.json'):
-            for n, a in json.load(open(os.path.join(D, f)))['assets'].items(): out.append(f"  {n}: " + json.dumps({'set': f[6:-5], 'cls': a['cls'], 'w': a['w'], 'd': a['d'], 'h': a['h'], 'floors': a['floors'], **({'ell': 1} if a.get('ell') else {}), 'rare': a.get('rare', .05), 'tri': a['triangles']}) + ',')
+            for n, a in json.load(open(os.path.join(D, f)))['assets'].items(): out.append(f"  {n}: " + json.dumps({'set': f[6:-5], 'cls': a['cls'], 'w': a['w'], 'd': a['d'], 'h': a['h'], 'floors': a['floors'], **({'ell': 1} if a.get('ell') else {}), **({'role': a['role']} if a.get('role') else {}), 'rare': a.get('rare', .05), 'tri': a['triangles']}) + ',')
     open(os.path.join(T.ROOT, 'js/world/toolbox/city/home-models.js'), 'w').write('\n'.join(out) + '\n};\n')
+
+
+# ============================================================================================ one call for most houses
+def flat(m, box, H, par=.55, col=None, kind='plaster'):
+    """a flat roof behind a low parapet, its coping, a drain"""
+    x0, x1, y0, y1 = box; c, mat, paint, _ = KIND[kind]; c = col or c; m.face([(x0, y0, H + .05), (x1, y0, H + .05), (x1, y1, H + .05), (x0, y1, H + .05)], Z, CONC, GR)
+    for a, b, q, r in ((x0, x1, y1 - .22, y1), (x0, x1, y0, y0 + .22), (x0, x0 + .22, y0, y1), (x1 - .22, x1, y0, y1)): m.box(a, b, q, r, H, H + par, c, mat, paint=paint, skip='u')
+    m.l < 2 and m.box(x0 - .04, x1 + .04, y1 - .26, y1 + .04, H + par, H + par + .06, '#d8d2c4', GR)
+
+
+def openings(w, n, z, ww, wh, d, skip=(), margin=.9):
+    if n <= 0: return []
+    S = (w - 2 * margin) / n; return [O(-w / 2 + margin + S * (i + .5), z, ww, wh, d=d) for i in range(n) if not any(abs(-w / 2 + margin + S * (i + .5) - a) < b for a, b in skip)]
+
+
+def dress(m, o, ws, trim, tp, sur, lit=None):
+    """a window in its region's way"""
+    if ws == 'shutter': T.window(m, o, 0, True, lit, sur, b=.13)
+    elif ws == 'plainsh': T.surround(m, o, 0, .1, .03, col=sur); glazing(m, o, 0, '#e8e2d2', 1, 2); T.shutters(m, o, 0, 'flat', False)
+    elif ws == 'frame': T.surround(m, o, 0, .12, .04, col=sur); glazing(m, o, 0, '#e8e2d2', 2, 2, lit if lit is not None else (.8 if m.r.random() < .15 else 0))
+    elif ws in ('deep', 'grille'):
+        glazing(m, o, 0, trim, 1, 2 if o.w > .9 else 1, .8 if m.r.random() < .12 else 0)
+        if ws == 'grille' and m.l < 2: [m.bar((o.x0 + o.w * i / 5, .02, o.z), (o.x0 + o.w * i / 5, .02, o.z1), .012, IRON, 4) for i in range(1, 5)]
+    elif ws == 'sash': win(m, o, trim, tp, 3, 2, head=1)
+    else: win(m, o, trim, tp, 1 if ws == 'case' else 0, 2)
+
+
+def house(m, W, D, floors=1, fh=2.9, wall='plaster', ground=None, roof_='gable', axis='x', pitch=.55, out=.45, gab=.3, rk='tile', rc=None, win_=None, ws='shutter', ww=1.0, wh=1.35, dx=0, dw=1.0, door='panel',
+          dc=OAK, trim=WHITE, tp=0, sur=STONE, base=.35, bk=CONC, corner=None, gk=None, wd=None, y=0, hip=0, extras=(), H=None, chim=(), side_win=None, back_win=None, mono=.0, par=.55, edge=WHITE, ep=0, gw=False, steps=0):
+    """a house: W along its front, D deep, floors of fh; win_ windows on the front per floor (a number, or a list from the ground up); ws: their way (shutter · plainsh · frame · deep · grille · sash · case · board);
+    extras: chimney balcony wbalcony veranda porch gallery stoep stair dome arcade band quoins flowers awning shop"""
+    B = (-W / 2, W / 2, y - D, y); H = H or floors * fh; d = wd or (.3 if wall in ('rubble', 'stone', 'adobe', 'inca', 'lime', 'white') else .12)
+    half = (D if axis == 'x' else W) / 2; h = 0 if roof_ in ('flat', 'mono') else pitch * half
+    nf = win_ if win_ is not None else max(1, round((W - 1.6) / 2.6)); nf = nf if isinstance(nf, (list, tuple)) else [nf] * floors; ns = side_win if side_win is not None else max(0, round((D - 2.4) / 3.4)); nb = back_win if back_win is not None else nf
+    door_o = O(dx, .16 if base else .02, dw, 2.2 if dw < 1.3 else 2.6, rise=dw / 2 if door == 'arch' else 0, d=max(d, .14) if door != 'arch' else max(d, .3), door=1)
+    P = {k: [] for k in 'fblr'}
+    for i in range(floors):
+        z = .95 if i == 0 else i * fh + .82; hh = wh if i < floors - 1 or floors == 1 else wh * .92
+        P['f'] += openings(W, nf[i] if i < len(nf) else nf[-1], z, ww, hh, d, [(dx, dw / 2 + ww / 2 + .35)] if i == 0 else ())
+        P['b'] += openings(W, (nb[i] if isinstance(nb, (list, tuple)) else nb) if i or not isinstance(nb, (list, tuple)) else nb[0], z, ww, hh, d)
+        for k in 'lr': P[k] += openings(D, ns, z, ww * .9, hh, d)
+    if 'shop' in extras: P['f'] = [o for o in P['f'] if o.z > 1.5] + [O(x, .45, min(2.4, W / 3), 2.15, d=.2, door=1) for x in (-W / 3.4, W / 3.4) if abs(x - dx) > dw]
+    if 'arcade' in extras: P['f'] = [o for o in P['f'] if o.z > 1.5] + [O(-W / 2 + W * (i + .5) / max(2, round(W / 3.2)), 0, W / max(2, round(W / 3.2)) - .7, 3.2, W / max(2, round(W / 3.2)) / 2 - .35, d=2.0, door=1) for i in range(max(2, round(W / 3.2)))]; door_o = None
+    if door_o: P['f'].append(door_o)
+    kw = dict(out=out, gab=gab, rk=rk, rc=rc, hip=hip, edge=edge, ep=ep)
+    if roof_ == 'hip' and not hip: kw['hip'] = min(W, D) / 2 * .98 if axis == 'x' else min(W, D) / 2 * .98
+    if roof_ == 'pyramid': kw['hip'] = (W if axis == 'x' else D) / 2 - .01
+    if ground and floors > 1:
+        lo = {k: [o for o in L if o.z < fh] for k, L in P.items()}; up = {k: [o for o in L if o.z >= fh] for k, L in P.items()}
+        vol(m, B, fh, ground, lo, base=base, bk=bk, corner=corner); vol(m, B, H, wall, up, h=h, axis=axis, base=0, z0=fh, corner=corner, gk=gk, mono=mono if roof_ == 'mono' else 0, **kw)
+    else: vol(m, B, H, wall, P, h=h, axis=axis, base=base, bk=bk, corner=corner, gk=gk, mono=mono if roof_ == 'mono' else 0, **kw)
+    if roof_ == 'flat': flat(m, B, H, par, kind=wall if wall in KIND else 'plaster')
+    for k, L in P.items():
+        with side(m, B, k):
+            for o in L:
+                if o.k.get('door') and o.w > 1.6 and o.rise: T.recess(m, o, W, '#ffffff', PL, 1); T.surround(m, o, 0, .3, .06, sur, sill=False, key=True); continue
+                if o.k.get('door') and o.w > 1.6: from_shop(m, [o]) if 'shop' in extras else None; continue
+                if o.k.get('door'):
+                    if door == 'arch': T.surround(m, o, 0, .2, .06, sur, sill=False, key=True); T.door(m, o, 0, dc, True)
+                    elif door == 'board': entry(m, o, trim, tp, 2 if dc == W_ else 0, False, steps, dc)
+                    else: entry(m, o, trim, tp, 2 if dc == W_ else 0, True, steps, dc)
+                    continue
+                dress(m, o, ws, trim, tp, sur)
+                if 'flowers' in extras and m.l < 2 and o.z < 4 and k == 'f' and m.r.random() < .6: T.flowerbox(m, o.x, .2, o.z + .02, o.w)
+    if gw and h > 1.6 and m.l < 2:
+        for k in ('lr' if axis == 'x' else 'fb'):
+            with side(m, B, k): o = O(0, H + .25, .7, min(1.0, h * .45), d=.08); m.face([(o.x0, .03, o.z), (o.x1, .03, o.z), (o.x1, .03, o.z1), (o.x0, .03, o.z1)], (0, 1, 0), GLASS, IR, 0, 1); m.box(o.x0 - .08, o.x1 + .08, 0, .05, o.z - .08, o.z1 + .08, trim, WD, skip='b') if m.l == 0 else None
+    for e in extras: EXTRA.get(e, lambda *a: None)(m, dict(W=W, D=D, H=H, h=h, floors=floors, fh=fh, B=B, P=P, axis=axis, wall=wall, trim=trim, tp=tp, sur=sur, dx=dx, y=y, rk=rk, rc=rc))
+    for cx, cy in chim: chimney(m, cx, cy, H, H + h + .6, 'plaster' if wall in ('plaster', 'white', 'lime') else 'brick' if wall == 'brick' else 'stone' if wall in ('stone', 'rubble', 'inca') else 'brick', .3)
+    return B, P
+
+
+def _balcony(m, c):
+    if c['floors'] < 2: return
+    for i in range(1, c['floors']):
+        with side(m, c['B'], 'f'): [T.balcony(m, o.x, o.z - .02, o.w + .8, 0, .7) for o in c['P']['f'] if abs(o.z - (i * c['fh'] + .82)) < .1 and abs(o.x) < c['W'] * .3][:1]
+
+
+def _wbalcony(m, c):
+    W, D, fh = c['W'], c['D'], c['fh']
+    for i in range(1, c['floors']):
+        z = i * fh; m.box(-W / 2, W / 2, c['y'], c['y'] + 1.3, z - .12, z, '#6b4f36', WD); rail(m, -W / 2 + .05, W / 2 - .05, c['y'] + 1.25, z, 1.0, '#7a5c40', .14)
+        if m.l < 2: [m.line([(x, c['y'] + .02, z - .9), (x, c['y'] + 1.2, z - .14)], .05, '#5f4632', 4, mat=WD) for x in (-W / 2 + .3, W / 2 - .3)]
+
+
+def _gallery(m, c):
+    _wbalcony(m, c); W, D, fh = c['W'], c['D'], c['fh']
+    for k in 'lr':
+        with side(m, c['B'], k): z = fh; m.box(-D / 2, D / 2, 0, 1.0, z - .12, z, '#6b4f36', WD); rail(m, -D / 2 + .05, D / 2 - .05, .95, z, 1.0, '#7a5c40', .14)
+
+
+def _veranda(m, c, d=2.2, lace_=False, h=2.6):
+    W, y = c['W'], c['y']; slab(m, [(-W / 2 - .1, y + d + .2, h - .05), (W / 2 + .1, y + d + .2, h - .05), (W / 2 + .1, y, h + .45), (-W / 2 - .1, y, h + .45)], .06, W_ if c['rk'] == 'tin' else ROOF[c['rk']][0], ROOF[c['rk']][1], 3 if c['rk'] == 'tin' else 0)
+    m.box(-W / 2, W / 2, y, y + d, -.5, .3, '#8a7a66', GR, skip='u'); n = max(2, round(W / 2.6))
+    for i in range(n + 1): x = -W / 2 + .15 + (W - .3) * i / n; m.box(x - .07, x + .07, y + d - .15, y + d - .01, .3, h - .05, c['trim'], WD, skip='u', paint=c['tp'])
+    lace_ and lace(m, -W / 2, W / 2, y + d - .08, h - .1, int(W * 3), .14, c['trim'])
+
+
+def _porch(m, c):
+    x, y = c['dx'], c['y']; slab(m, [(x - 1.2, y + 1.5, 2.55), (x + 1.2, y + 1.5, 2.55), (x + 1.2, y, 2.85), (x - 1.2, y, 2.85)], .06, ROOF[c['rk']][0] if not c['rc'] else c['rc'], ROOF[c['rk']][1], ROOF[c['rk']][2]); [m.box(q - .06, q + .06, y + 1.3, y + 1.42, 0, 2.55, c['trim'], WD, skip='u', paint=c['tp']) for q in (x - 1.05, x + 1.05)]; m.box(x - 1.2, x + 1.2, y, y + 1.5, -.5, .18, CONC, GR, skip='u')
+
+
+def _stoep(m, c): W, y = c['W'], c['y']; m.box(-W / 2, W / 2, y, y + 1.8, -.8, .38, '#8f857a', BL, skip='bu'); m.box(-W / 2 - .02, W / 2 + .02, y, y + 1.85, .38, .43, '#a59a8a', GR, skip='bu')
+
+
+def _stair(m, c):
+    """an outside stair up the side to the upper floor's door"""
+    if c['floors'] < 2: return
+    fh, D = c['fh'], c['D']
+    with side(m, c['B'], 'r'):
+        n = 12; [m.box(-D / 2 + .2 + i * .28, -D / 2 + .48 + i * .28, 0, 1.0, -.3, fh * (i + 1) / n, W_ if c['wall'] in ('white', 'plaster', 'lime') else '#9a9286', PL if c['wall'] in ('white', 'plaster', 'lime') else BL, paint=1 if c['wall'] in ('white', 'plaster') else 0, skip='u') for i in range(n)]
+        m.box(-D / 2 + .2, -D / 2 + .2 + 12 * .28, .9, 1.02, fh * .1, fh + .9, W_, PL, paint=1); m.box(-D / 2 + 3.6, -D / 2 + 4.8, 0, 1.0, -.3, fh, W_, PL, paint=1); o = O(-D / 2 + 4.2, fh + .02, .9, 2.0, d=.15); entry(m, o, WHITE, 0, 2, False)
+
+
+def _band(m, c):
+    for i in range(1, c['floors']):
+        for k in 'fblr':
+            w = c['W'] if k in 'fb' else c['D']
+            with side(m, c['B'], k): m.box(-w / 2 - .02, w / 2 + .02, 0, .07, i * c['fh'] - .1, i * c['fh'] + .08, c['sur'], GR, skip='b')
+
+
+def _quoins(m, c):
+    if m.l == 2: return
+    for k in 'fb':
+        with side(m, c['B'], k):
+            for s in (-1, 1):
+                for j in range(int(c['H'] / .55)): z = .3 + j * .55; a, b = sorted((s * c['W'] / 2, s * (c['W'] / 2 - (.55 if j % 2 else .35)))); m.box(a, b, 0, .04, z, z + .5, c['sur'], GR, skip='b')
+
+
+def _awning(m, c):
+    with side(m, c['B'], 'f'): T.awning(m, -c['W'] / 2 + .3, c['W'] / 2 - .3, 3.25, 1.4, .5)
+
+
+def _dome(m, c):
+    """a white dome on a drum, a cross; blue if the trims say so"""
+    W, D, H, y = c['W'], c['D'], c['H'], c['y']; cx, cy = 0, y - D / 2; r = min(W, D) * .32; n = 14 if m.l == 0 else 8
+    m.bar((cx, cy, H - .2), (cx, cy, H + .9), r, W_, n, mat=PL, paint=1); k = 5 if m.l == 0 else 3
+    for j in range(k):
+        a, b = math.pi / 2 * j / k, math.pi / 2 * (j + 1) / k
+        for i in range(n): t, u = math.tau * i / n, math.tau * (i + 1) / n; P = lambda t, a: (cx + math.cos(t) * r * math.cos(a), cy + math.sin(t) * r * math.cos(a), H + .9 + r * math.sin(a)); m.face([P(t, a), P(u, a), P(u, b), P(t, b)], (math.cos((t + u) / 2), math.sin((t + u) / 2), math.sin(a)), W_, PL, 3)
+    m.box(-.03, .03, cy - .03, cy + .03, H + .9 + r, H + 1.9 + r, IRON); m.box(-.25, .25, cy - .03, cy + .03, H + 1.55 + r, H + 1.62 + r, IRON)
+
+
+EXTRA = {'balcony': _balcony, 'wbalcony': _wbalcony, 'gallery': _gallery, 'veranda': _veranda, 'lace': lambda m, c: _veranda(m, c, 2.3, True), 'porch': _porch, 'stoep': _stoep, 'stair': _stair, 'band': _band, 'quoins': _quoins, 'awning': _awning, 'dome': _dome}
+
+
+def bell(m, x, y, H, w=1.6, h=2.2, col=W_, paint=1):
+    """a bell gable on a roof's end"""
+    m.box(x - w / 2, x + w / 2, y - .35, y, H, H + h, col, PL, paint=paint); o = O(x, H + .4, w * .5, h * .55, w * .25, d=.4); m.face([(o.x0, y - .36, o.z), (o.x1, y - .36, o.z), (o.x1, y - .36, o.z1), (o.x0, y - .36, o.z1)], (0, 1, 0), '#2a2622'); m.l < 2 and m.ball((x, y - .18, H + .9), .22, '#6f5a3a', 1.2, 8, 4, gloss=.4)

@@ -314,4 +314,7 @@ def pt_parada(m):
     slab(m, [(-2.3, .25, 2.5), (2.3, .25, 2.5), (2.3, -2.0, 2.15), (-2.3, -2.0, 2.15)]); m.bar((2.5, .2, -.4), (2.5, .2, 2.7), .035, '#8f9593', 6); m.box(2.25, 2.75, .18, .22, 2.2, 2.7, '#3f6a94', IR)
 
 
+ROLES = dict(pt_cerco='fence', pt_portillo='gate', pt_pirca='wall', pt_lena='wood', pt_tendedero='washing', pt_tubos='bottles', pt_lupinos='flowers', pt_huella='drive', pt_bote='boat', pt_garaje='garage', pt_lenera='woodshed', pt_cobertizo='shed', pt_invernadero='greenhouse')
+for n, r in ROLES.items(): T.META[n]['role'] = r
+
 if __name__ == '__main__': write('pt', 'Houses, sheds, yards and village pieces of Patagonia: tools/blender/homes/homes_pt.py', sys.argv[1:]); listed()
