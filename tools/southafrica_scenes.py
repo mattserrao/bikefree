@@ -67,6 +67,9 @@ def lamps(a, b, step=42, lat=5.8): return [put('za_lamp', m, ('left', 'right')[k
 
 
 # ====================================================================================== Cape Point
+from old_town import old_town      # [south africa finish, 20 Dec 2026]
+
+
 def capepoint():
     END = (len(line('capepoint')) - 1) * 10; FIN = END - 60; R = random.Random(131); BOU, MIL, SMI, GATE, BUF = 1650, 5710, 10030, 11720, 18700
     S = base('capepoint', 'Cape Point', 'Western Cape, South Africa',
@@ -109,6 +112,9 @@ def capepoint():
     P += [put('za_kraam', m, sd, 12, clearM=6, unlessBuilt=3) for m, sd in ((70, 'left'), (BOU + 100, 'right'), (FIN - 110, 'left'))] + [put('za_vlag', m, sd, 8, unlessBuilt=2) for m, sd in ((22, 'right'), (200, 'left'), (GATE - 20, 'left'), (FIN - 26, 'right'), (FIN - 140, 'left'))] + [put('za_benk', m, sd, 9.5, unlessBuilt=2) for m, sd in ((MIL, 'left'), (12560, 'left'), (BUF + 30, 'right'), (FIN - 200, 'right'))]
     P += parked(R, [(m, R.choice(('left', 'right'))) for m in (130, 142, 310, 480, 640, 820, BOU - 40, BOU - 28, 2700, 3900, MIL + 60, MIL + 72, 8100, SMI + 10, SMI + 22, SMI + 34, 12580, 15070, BUF + 60, BUF + 72, FIN - 250, FIN - 238, FIN - 226)])
     S['life'] = {'kit': 'wildlife', 'name': 'Cape Point', 'ravens': 2, 'eagles': 1, 'gulls': 10, 'moments': []}
+    # [south africa finish, 20 Dec 2026] Simon's Town's main street under its iron lace, the morning sun off the bay
+    old_town(S, [(8, 905), (3165, 3400), (3775, 3905)], region='simonstad', seed=131, sun=(27, 66), baked='morning', colours={'top': '#2c74c6', 'horizon': '#d2e0e6', 'sun': '#ffe2b4', 'hemiSky': '#e8eff4', 'hemiGround': '#a39c80'}, hemiI=1.6, sunI=3.0, exposure=1.08, saturation=.98, air=.35, lines=True, bounce=.22, strings=False,
+             busy=[(8, 160)], grade={'saturation': 1.0, 'contrast': .08, 'warm': .1, 'lift': .012, 'sun': 1.12, 'sky': 1.0})
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'bearingDeg': 118, 'side': 'right', 'pushM': 8, 'liftM': 12, 'pitchDeg': 3, 'arcM': 8, 'arcUpM': 5}
     S['preview'] = {'positionM': 16000, 'camera': 'chase'}; return S
 
@@ -153,6 +159,10 @@ def franschhoek():
     P += parked(R, [(m, R.choice(('left', 'right'))) for m in (110, 122, 210, 300, 450, 520, 610, 690, 1000, 1700, CAB + 10, FERM - 10, FERM + 2, 5360, NEK - 130, NEK - 118, NEK + 30, 12900, 16060, 20400, FIN - 300, FIN - 288)])
     lake = NO.water('franschhoek', ((22500, END - 60),), (60, 900), 18, 200, step=100, lo=100, hi=309, q0=40); P += [pinned('za_skuit', a, b, R.randrange(360), yAbs=307.6) for a, b, *_ in lake[:5]]
     S['life'] = {'kit': 'wildlife', 'name': 'Franschhoek', 'ravens': 4, 'eagles': 2, 'moments': []}
+    # [south africa finish, 20 Dec 2026] Huguenot Street: gables, verandas and oaks, the sun low over the vineyards
+    old_town(S, [(8, 765)], region='kaap', seed=132, sun=(21, 298), baked='afternoon', colours={'top': '#3a74bc', 'horizon': '#ecdcc0', 'sun': '#ffd59c', 'hemiSky': '#ebebe8', 'hemiGround': '#a39468'}, hemiI=1.6, sunI=3.0, exposure=1.07, saturation=.98, air=.35, lines=True, bounce=.24, strings=False,
+             busy=[(8, 180)], grade={'saturation': 1.0, 'contrast': .08, 'warm': .1, 'lift': .012, 'sun': 1.12, 'sky': 1.0})
+    S['treeRows'] = [N.row(205, 750, 5.4, 'both', ('roverella0', 'roverella1'), 40, scale=.78)] + S['treeRows']
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'bearingDeg': 200, 'side': 'right', 'pushM': 8, 'liftM': 13, 'pitchDeg': 0, 'arcM': 8, 'arcUpM': 5}
     S['preview'] = {'positionM': 1800, 'camera': 'chase'}; return S
 
@@ -195,6 +205,9 @@ def swartberg():
     P += fences(R, [(1800, 2260, 'right'), (2560, 3440, 'right'), (3560, SKO, 'left'), (4900, 5560, 'left'), (5700, 7100, 'right')]) + [put('za_kraam', m, sd, 11.5, clearM=6, unlessBuilt=3) for m, sd in ((70, 'right'), (TEE + 30, up(TEE)), (FIN - 110, 'right'))] + [put('za_vlag', m, sd, 7.8, unlessBuilt=2) for m, sd in ((22, 'left'), (230, 'right'), (FIN - 26, 'right'), (FIN - 130, 'left'))] + [put('za_benk', m, dn(m), 8, unlessBuilt=2) for m in (TEE - 10, TEE + 14)]
     P += parked(R, [(m, R.choice(('left', 'right'))) for m in (110, 170, 290, 420, 580, 760, 980, 1400, TOL + 30, TOL + 42, FIN - 230, FIN - 218, FIN - 206)], kinds=('za_bakkie', 'za_kar', 'za_bakkie', 'za_karb'))
     S['life'] = {'kit': 'wildlife', 'name': 'Swartberg', 'ravens': 5, 'eagles': 3, 'moments': []}
+    # [south africa finish, 20 Dec 2026] Prince Albert's Church Street: flat roofs, vines and stoeps in the long light
+    old_town(S, [(8, 795)], region='karoo', seed=133, sun=(27, 312), baked='afternoon', colours={'top': '#2468b8', 'horizon': '#e8d8be', 'sun': '#ffdcae', 'hemiSky': '#e8ecf0', 'hemiGround': '#ac8664'}, hemiI=1.55, sunI=3.0, exposure=1.07, saturation=.98, air=.35, lines=True, bounce=.28, strings=False,
+             busy=[(8, 165)], grade={'saturation': 1.0, 'contrast': .08, 'warm': .08, 'lift': .012, 'sun': 1.12, 'sky': 1.0})
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'bearingDeg': 20, 'side': 'right', 'pushM': 8, 'liftM': 14, 'pitchDeg': -6, 'arcM': 8, 'arcUpM': 5}
     S['preview'] = {'positionM': 12000, 'camera': 'chase'}; return S
 
