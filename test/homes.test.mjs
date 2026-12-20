@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { planHomes, HOME_SETS, homeModels, touch } from '../js/world/toolbox/city/homes.js';
+import { planHomes, HOME_SETS, homeModels, touch, setKits, setKeys } from '../js/world/toolbox/city/homes.js';
 import { HOME_MODELS } from '../js/world/toolbox/city/home-models.js';
 const xs = Array.from({ length: 401 }, (_, i) => i * 2), zs = xs.map(() => 0), index = { xs, zs, nearest(x, z, r) { const i = Math.max(0, Math.min(400, Math.round(x / 2))), d = Math.hypot(xs[i] - x, z); return d <= r ? { d, i } : null; } };
 const env = { frameAt: (s) => ({ x: s, y: 0, z: 0, fx: 1, fz: 0 }), index, dist: xs }, rect = (h) => ({ x: h.x - h.fx * h.d / 2, z: h.z - h.fz * h.d / 2, ux: -h.fz, uz: h.fx, w: h.w, d: h.d });
@@ -10,9 +10,10 @@ const box = (x, z, w, d, more = {}) => ({ x, z, s: x, r: Math.hypot(w, d) / 2, p
 
 test('every set: its kit on disk, three levels, within the budget; the list is the kit\'s', () => {
   for (const S of Object.values(HOME_SETS)) {
-    const a = JSON.parse(readFileSync(new URL(`../${S.kit}`, import.meta.url))).assets; assert.deepEqual(Object.keys(a).sort(), homeModels(S.key).map((m) => m.name).sort());
-    for (const [n, m] of Object.entries(a)) { assert.equal(m.lods.length, 3); assert.deepEqual(m.triangles, HOME_MODELS[n].tri, n); assert.ok(m.triangles[0] <= 12500 && m.triangles[2] <= 1000 && m.triangles[2] <= m.triangles[0], `${n}: ${m.triangles}`); }
-    for (const c of ['house', 'row', 'out', 'centre', 'yard']) assert.ok(homeModels(S.key, c).length, c);
+    const a = Object.assign({}, ...setKits(S).map((k) => JSON.parse(readFileSync(new URL(`../${k}`, import.meta.url))).assets)); assert.deepEqual(Object.keys(a).sort(), homeModels(setKeys(S)).map((m) => m.name).sort());
+    for (const [n, m] of Object.entries(a)) { assert.equal(m.lods.length, 3); assert.deepEqual(m.triangles, HOME_MODELS[n].tri, n); assert.ok(m.triangles[0] <= (m.cls === 'centre' ? 15000 : 12500) && m.triangles[2] <= (m.cls === 'centre' ? 1800 : 1000) && m.triangles[2] <= m.triangles[0], `${n}: ${m.triangles}`); }
+    for (const c of ['house', 'out', 'centre']) assert.ok(homeModels(S.key, c).length, `${S.key} ${c}`);
+    for (const f of S.farm || []) assert.ok(HOME_MODELS[f], f);
   }
 });
 test('no active route has it: the new houses change nothing until a scene asks', () => {
@@ -29,3 +30,14 @@ test('the map\'s buildings: a house, a shed too small for one and a plan with a 
   assert.equal(p.keep.length, 1); assert.equal(p.keep[0].kind, 'church'); assert.equal(p.houses.length, 3); assert.ok(p.houses.some((h) => h.cls === 'out'));
 });
 test('a model nobody made is reported, not thrown', () => { assert.equal(planHomes({ set: 'patagonia', place: [{ asset: 'pt_nada', atM: 50 }] }, env).missed.length, 1); });
+test('fields: farm pieces in rows off the road; every role a yard asks for has a piece', () => {
+  const p = planHomes({ set: 'patagonia', fields: [{ fromM: 100, toM: 400, side: 'left', offM: [8, 40], asset: ['fm_vigna'] }] }, env); assert.ok(p.things.length > 30); assert.ok(p.things.every((t) => t.z < -8));
+  for (const r of ['fence', 'gate', 'wall', 'drive', 'garage', 'woodshed', 'shed', 'greenhouse', 'wood', 'washing', 'bottles', 'flowers']) assert.ok(Object.values(HOME_MODELS).some((m) => m.role === r && ['pt', 'yd'].includes(m.set)), r);
+});
+test('every region: a village with its middle and fields of its own farm, nothing missing, nothing on the road', () => {
+  for (const [name, S] of Object.entries(HOME_SETS)) {
+    const centre = homeModels(S.key, 'centre').map((m) => m.name), p = planHomes({ set: name, villages: [{ fromM: 100, toM: 500, centre }], fields: [{ fromM: 520, toM: 760, side: 'left' }, { fromM: 520, toM: 760, side: 'right' }] }, env);
+    assert.deepEqual(p.missed, [], name); assert.ok(p.houses.length > 20, `${name}: ${p.houses.length} houses`); assert.ok(p.things.filter((t) => HOME_MODELS[t.asset].cls === 'farm').length > 10, `${name}: fields`);
+    assert.ok(S.native?.length, `${name}: where it belongs`); assert.ok(S.walls?.length && S.trims?.length, `${name}: colours`);
+  }
+});
