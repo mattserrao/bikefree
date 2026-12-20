@@ -6,7 +6,7 @@
   "description": "Pico de Águila: a weekend climb out of Cali — from Alto Pance along the Pance road, past the Ecoparque and the river parks to La Vorágine, then up the narrow road by El Banqueo to the hamlet under the peak (1,662 m). Morning fog in the valley that clears as you climb.",
   "seed": 2604,
   "sound": {"note": "a weekend morning: birdsong along the Río Pance, tienda music and motos at La Vorágine, the cloud forest above", "base": {"woods": 0.4, "open": 0.25}},
-  "trees": {"look": "fine", "nearM": 50},
+  "trees": {"look": "fine", "trunks": "v2", "nearM": 50},
   "effects": {"canopyShade": {}, "grade": {"saturation": 1.0, "contrast": 0.08, "warm": 0.14, "lift": 0.018, "sun": 1.06, "sky": 0.98}, "sky": {"clouds": 0.22, "glow": 0.42, "burst": 1}},
   "terrain": "real-mountain",
   "roadAlign": {"turns": {"minRadiusM": 25, "maxShiftM": 8}},

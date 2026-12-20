@@ -49,6 +49,20 @@ the street with the region's houses, gives way to churches and squares, darkens 
 `it`, `co` (coffee towns), `santander`, `cartagena`, `barrio`, `valle` (Peru), `euskadi`, `asturias`, `donostia`, `madrid`, `paris`, `montmartre`, `provence`, `nord`, `dauphine`, `station` (a ski village), `medina`, `atlas`, `kyoto`, `kaap`, `simonstad`, `karoo`. The houses are made in `tools/blender/town/town.py` (the shared walls, doors, windows, roofs, shade) `town_andes.py`, `town_medi.py`, `town_asia.py` and `town_cape.py`; their surfaces (plaster, brick,
 stone, adobe, Inca stone, hollow block, zinc …) in `tools/town_textures.py`. A new region is about six houses beside them and one line in `REGIONS`. `python3 tools/polish/look.py` measures a photo against the owner's target picture.
 
+**A region's own houses, standing free** (Patagonia first; 20 Dec 2026): `"homes"` (`city/homes.js`), in the old streets' finish but with four real walls, so they can stand alone. A set holds houses, houses that also stand wall to wall, sheds and barns,
+yard pieces (fence, gate, stone wall, drive, firewood, washing, gas bottles, lupins, boat) and the middle of a village (church, school, filling station, bakery, bus shelter). Three ways to use it, freely mixed:
+
+```json
+"homes": { "set": "patagonia",
+  "map": true,
+  "villages": [{ "fromM": 5000, "toM": 5400, "setbackM": 11, "centre": ["pt_iglesia", "pt_escuela"] }],
+  "place": [{ "asset": "pt_galpon", "atM": 7300, "side": "left", "offM": 30, "turn": 20 }] }
+```
+
+`map` puts them in place of the map's buildings near the road (small sheds and L-shaped plans too; the `frontRow` is off there); `villages` builds houses with yards along an empty road; `place` sets one. No route has the field unless its scene says so.
+**A new region:** one file beside `tools/blender/homes/homes_pt.py` (walls, roofs, windows and doors come from `homelib.py`: `vol` is a volume with four walls and its roof, a house is two or three of them), then a line in `HOME_SETS`. `python3 tools/blender/homes/homes_pt.py` builds the set in under a minute.
+**Look:** `npm run gallery:homes`, live at `tools/homes-gallery.html`. **Check:** `npm run check:houses [-- <ids>]` lists, for every route, houses borrowed from another region, one model over and over, and buildings with no model.
+
 **A modern city** (Tokyo, 19 Dec 2026): not models along the road but the map's own plan. `cityBlocks` (`city/city-blocks.js`) draws every footprint at its real height with rooms behind lit
 glass; `avenue` (`roadside/avenue.js`) adds the lanes, kerbs, crossings and junctions round the 7 m road; `streetPeople` (`life/street-people.js`) walks the game's figures on the pavements;
 `cityBlocks.landmarks` (`city/tokyo-landmarks.js`) adds what is one of a kind (the brick station, the clock tower, the bars in the arches). Second pass: the rooms behind the glass are
@@ -220,6 +234,16 @@ js/world/toolbox/
 4. Look at two or three places to the side of the road (30–50° off), then measure: `node tools/ride_frames.mjs <id> <from>-<to> --cpu --no-draw --quality high --profile`.
 
 **Trees, the fine look (approved by the owner, 20 Dec 2026; on the Angliru so far):** `"trees": { "look": "fine" }`. Leaves at the crown's edge, four ages of a kind chosen by place (young ones stand together), only the kinds a scene plants photographed for the far cards (about 75 % wider photos from half as much memory again), a poplar in leaves and a real pine (`pino`, for the packs' `blackpine`). `"scrub": { "edge": { "bush": 3, "sapling": 2, "bracken": 3 } }` gives a wood its edge.
+
+**Trunks v2 (20 Dec 2026; in the toolbox, on no route yet):** `"trees": { "trunks": "v2" }` (stylized-terrain scenes; a graph-city profile's `trees.trunks`; in code `withTrunks('v2', () => makeUpstateTrees(…))`). One shared trunk kit, `vegetation/trunks.js`, used by every tree builder (grown broadleaves, the tiered conifers, the 11 regional forms files, the packs):
+- the base: trunks sunk into the ground, a flare into the soil, root buttresses by kind (`STYLES`: plain, oak, beech, birch, willow, conifer, cedar, pine, palm, gum, fig, kapok, gnarled); a palm's swollen foot;
+- limb collars on the grown trees; broken limb stubs on clean boles; conifers get whorls of real limbs under their lowest tiers, dead twigs below the crown, the trunk running on up inside the crown, and a lean of a degree or two;
+- shape variety: a sweep at the foot (grown trees), out-of-round and twisting lobed sections (olives, junipers);
+- regional bark (procedural, no image memory; `decorateTreeMaterial` kinds): 9 mottled/peeling (plane, gum, zelkova, rimu), 10 ringed (palms, Cecropia), 11 deep ridged (oak, ash, chestnut, olive, elm, acacia), 12 smooth with lenticels (beech, cherry, almond). Each grown kind's style and bark: `upstate-trees.js V2_STEMS`; each form names its own (`barkKind('…')`, `{ style, lod }` on its grounded limb).
+- new character trees, `vegetation/trunk-species.js`, built when a scene names them in `suite.trees` (or for every kit with the switch on): `oakOld` (northeast wolf oak), `olivoAntico` (Mediterranean, Morocco), `ceiba` (Andes kapok on plank buttresses), `ghostgum` (Australia), `lenga` (Patagonia), `kauri` (New Zealand), `keyakiOld` (Japan shrine zelkova), `oldspruce` (Alps, Norway), `cedreAtlas` (Morocco).
+- clean pass (owner, 20 Dec: "clean work rather than accuracy … a nice root flare and bend in the trunk (wind growth)"): soft feet with few round lobes, each carried by 3+ sides (`sidesFor`); lobes on the near tier only; thin stems get a soft flare alone; no spike cones under the fig; no stray stubs or twigs unless a kind asks (`stubs2`, `deadTwigs`); grown trunks bend downwind as they rise (`windBend`, `o.bend`), conifers bow gently.
+- cost: mid tier unchanged (the far models keep their cylinders); near tier about +7 % on broadleaves and +60–70 triangles a conifer (~+24 %).
+- With it off every kit and pack is byte-identical to before: `test/trunks.test.mjs` holds the digest. Look at it: `tools/trunk-gallery.html` (old | v2 by region, `?view=trunk`, `?region=`, `?only=`), headless `node tools/snap_trunks.mjs --region alps --view trunk`.
 
 **Smoothness rules learned here:** look the land up once for a 4 m square, not for every plant; turn a plant away by its random number before any lookup; let one layer work in a frame; draw a map that follows the rider in parts (`atmosphere/fine-sun.js` draws nine, one a frame).
 

@@ -1,7 +1,7 @@
 {
   "format": "bikefree-scene-1",
   "style": "stylized",
-  "trees": {"look": "fine", "nearM": 50, "note": "user, 26 Nov: the Zwift look rolled out (near grown trees, dappled canopy shade, grade)"},
+  "trees": {"look": "fine", "trunks": "v2", "nearM": 50, "note": "user, 26 Nov: the Zwift look rolled out (near grown trees, dappled canopy shade, grade)"},
   "effects": {"canopyShade": {}, "sky": {"clouds": 0.22, "glow": 0.42, "burst": 1}, "grade": {"saturation": 0.9, "contrast": 0.07, "warm": 0.85, "lift": 0.025, "sun": 1.16, "sky": 0.9}},
   "title": "Siena",
   "region": "Crete Senesi, Tuscany, Italy",

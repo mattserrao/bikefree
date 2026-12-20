@@ -7,16 +7,18 @@
 import * as THREE from '../../../../vendor/three.js';
 import { randomSequence } from '../core/random.js';
 import { Builder, M, cyl, cone, blob } from '../core/model-builder.js';
+import { limbPiece, trunkGeometry, barkKind } from './trunks.js';   // [trunks v2, 20 Dec]
 
 const LEAF = 0, BARK = 1, UP = new THREE.Vector3(0, 1, 0), V = (x, y, z) => new THREE.Vector3(x, y, z);
-function limb(b, p, q, r0, r1, seg, color) {
+function limb(b, p, q, r0, r1, seg, color, st = null) {
+  if (st) { const pc = limbPiece(p, q, r0, r1, seg, st); b.add(pc.geometry, pc.matrix, color); return; }   // [trunks v2] (st: a grounded stem's style and lod)
   const d = q.clone().sub(p), L = d.length();
   b.add(cyl(r1, r0, L, seg), new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromUnitVectors(UP, d.normalize()), V(1, 1, 1)), color);
 }
 
 export function sugi(v, lod) {
   const rand = randomSequence(8101 + v * 31), b = new Builder(), H = [24, 29, 19][v % 3], R = [2.5, 2.8, 2.3][v % 3], low = .26 + rand() * .08, G = ['#2f4d33', '#385a3a', '#294530', '#43653f'];
-  b.as(BARK).add(cyl(.1, .42, H * .9, lod === 2 ? 4 : lod ? 5 : 8), M(), '#7a4f3a').as(LEAF);
+  b.as(barkKind('cedar')).add(trunkGeometry(.1, .42, H * .9, lod === 2 ? 4 : lod ? 5 : 8, 'cedar', { lod }), M(), '#7a4f3a').as(LEAF);
   const env = (t) => R * Math.pow(1 - t, .72) * Math.min(1, .55 + t * 3);
   const rows = lod === 2 ? 4 : lod ? 7 : 12, per = lod === 2 ? 1 : lod ? 3 : 5;
   for (let k = 0; k < rows; k++) {
@@ -31,8 +33,8 @@ export function sugi(v, lod) {
 export function matsu(v, lod) {
   const rand = randomSequence(8201 + v * 37), b = new Builder(), H = [13, 7.5, 9.5][v % 3], R = [3.6, 4.2, 4.6][v % 3], bark = v ? '#51463c' : '#a8664a', G = ['#3f6038', '#4a6d40', '#365330', '#587a48'];
   const a0 = rand() * 6.28, P = [0, .3, .55, .8, .97].map((t, i) => V(Math.cos(a0) * H * .13 * Math.sin(t * 3.4) + (i ? (rand() - .5) * .5 : 0), H * t, Math.sin(a0) * H * .1 * Math.sin(t * 4.1 + .4)));
-  b.as(BARK); const seg = lod === 2 ? 4 : lod ? 5 : 7, r = v ? .34 : .3;
-  for (let i = 0; i < 4; i++) limb(b, P[i], P[i + 1], r * (1 - i * .2), r * (1 - (i + 1) * .2), seg, bark);
+  b.as(barkKind('pine')); const seg = lod === 2 ? 4 : lod ? 5 : 7, r = v ? .34 : .3;
+  for (let i = 0; i < 4; i++) limb(b, P[i], P[i + 1], r * (1 - i * .2), r * (1 - (i + 1) * .2), seg, bark, i ? null : { style: 'pine', lod, grounded: true });
   const pads = lod === 2 ? 5 : lod ? 10 : 19;   // ([tokyo marquee] more, smaller, ragged clouds of needles: eleven smooth discs read as plates)
   for (let k = 0; k < pads; k++) {
     const t = .42 + .58 * (k + .5) / pads, i = Math.min(3, Math.floor(t * 4)), q = P[i].clone().lerp(P[i + 1], t * 4 - i), a = k * 2.399 + a0, d = R * (1.08 - t * .8), e = V(q.x + Math.cos(a) * d, H * t + .4, q.z + Math.sin(a) * d), s = R * (.5 - t * .16) * (lod === 2 ? .95 : lod ? .8 : .66);
@@ -59,7 +61,7 @@ export function madake(v, lod) {
 const lift = (g, k) => { const c = g.attributes.color; for (let i = 0; i < c.count; i++) if (c.getX(i) > .45) c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k); return g; };
 export function shidare(v, lod) {
   const rand = randomSequence(8401 + v * 43), b = new Builder(), H = v ? 10 : 7.5, R = v ? 5 : 3.8, K = ['#f2b9c9', '#f7ccd8', '#eba6ba', '#fadfe6'];
-  b.as(BARK); limb(b, V(0, 0, 0), V(.2, H * .55, -.1), .36, .22, lod ? 5 : 8, '#4f443e');
+  b.as(barkKind('lenticel')); limb(b, V(0, 0, 0), V(.2, H * .55, -.1), .36, .22, lod ? 5 : 8, '#4f443e', { style: 'gnarled', lod });
   const n = lod === 2 ? 5 : lod ? 9 : 16;
   for (let k = 0; k < n; k++) {
     const a = k * 2.399 + rand() * .3, d = R * (.35 + .65 * Math.sqrt((k + .5) / n)), y = H * (1 - .22 * (d / R) ** 2), e = V(Math.cos(a) * d, y, Math.sin(a) * d);

@@ -1,7 +1,7 @@
 {
   "format": "bikefree-scene-1",
   "style": "stylized",
-  "trees": {"look": "fine", "nearM": 50, "note": "user, 26 Nov: the Zwift look rolled out (near grown trees, dappled canopy shade, grade)"},
+  "trees": {"look": "fine", "trunks": "v2", "nearM": 50, "note": "user, 26 Nov: the Zwift look rolled out (near grown trees, dappled canopy shade, grade)"},
   "effects": {"canopyShade": {}, "grade": {"saturation": 0.98, "contrast": 0.08, "warm": 0.08, "lift": 0.016, "sun": 1.12, "sky": 1.0}, "sky": {"clouds": 0.22, "glow": 0.42, "burst": 1}},
   "title": "Madrid",
   "region": "Madrid, Spain",

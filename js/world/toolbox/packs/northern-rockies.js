@@ -8,11 +8,13 @@ import { randomSequence } from '../core/random.js';
 import { PACK_META } from './meta.js';
 import { Builder, M, cyl, cone, blob, withSmooth } from '../core/model-builder.js';
 import { HASH_GLSL } from '../materials/glsl-noise.js';   // [review 27 Nov] the shared sin-free hash and value noise
-import { anchor } from '../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
+import { anchor } from '../core/shader-patch.js';
+import { trunksV2, trunkGeometry, stemGeometry, stemCentre, whorlLimbs, deadBranches, leanOf, tiltGeometry, hash01 } from '../vegetation/trunks.js';   // [trunks v2, 20 Dec]   // [review 27 Nov] T8: a missing shader anchor throws
 
 // lod 0 near, 1 mid, 2 far (one or two primitives)
 // Surface kinds (aTree), drawn by decorateTreeMaterial: 0 foliage, 1 bark, 2 cedar bark, 3 pine bark,
-// 4 aspen bark, 5 aspen leaves, 6 lichen, 7 silver deadwood, 8 broadleaf shrub leaves
+// 4 aspen bark, 5 aspen leaves, 6 lichen, 7 silver deadwood, 8 broadleaf shrub leaves; [trunks v2] 9 mottled,
+// 10 ringed, 11 ridged, 12 smooth with lenticels (vegetation/trunks.js KIND)
 const BARK = 1, CEDAR = 2, PINE = 3, ASPEN = 4, ASPENLEAF = 5, LICHEN = 6, DEAD = 7, LEAF = 8;
 
 /**
@@ -58,6 +60,7 @@ function stubs(b, rand, n, y0, y1, len, r0 = .12) {
  * 'nod' (hemlock) | 'broken' | 'fork', lichen, stubs (dead lower limbs).
  */
 function conifer(seed, o, lod) {
+  if (trunksV2()) return tiltGeometry(coniferV2(seed, o, lod), leanOf(seed, o.leanDeg ?? 2.5));
   const rand = randomSequence(seed), b = new Builder(), H = o.H, R = o.R;
   b.as(o.bark || BARK).add(cyl(o.trunkTop ?? .1, o.trunkBase ?? .34, H * (o.trunkH ?? .45), lod ? 4 : 7), M(), o.trunk);
   if (o.flare && !lod) for (let k = 0; k < 4; k++) { const a = k * 1.57 + rand() * .4; b.add(cone(o.trunkBase * .55, 1.6, 3), M(Math.cos(a) * o.trunkBase * .7, 0, Math.sin(a) * o.trunkBase * .7, 1, 1, 1, -a, 0, .25), o.trunk); }
@@ -93,6 +96,67 @@ function conifer(seed, o, lod) {
   }
   return b.build();
 }
+
+/**
+ * [trunks v2, 20 Dec] The same conifer on the shared trunk kit (vegetation/trunks.js): the same tiers from the same
+ * draws, but a trunk sunk into the ground with its flare and root buttresses (cedars, big spruces: tall flanges), a
+ * gentle bow the tiers ride along, the trunk running on up inside the crown, whorls of real limbs under the lowest
+ * tiers (drooping on spruces and hemlocks, level on pines, rising at the tips on firs), dead twigs below the crown, and
+ * the whole tree leaning a degree or two (conifer() tilts it). Near tier only for the limbs and twigs.
+ */
+function coniferV2(seed, o, lod) {
+  const rand = randomSequence(seed), b = new Builder(), H = o.H, R = o.R, V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const tb = o.trunkBase ?? .34, tt = o.trunkTop ?? .1, crown = o.crown ?? .06, bk = o.bark || BARK;
+  const style = o.stem || (o.flare || bk === CEDAR ? 'cedar' : bk === PINE ? 'pine' : 'conifer');
+  // (the old flare cones' draws, so every tier after them is the tier it was)
+  if (o.flare && !lod) for (let k = 0; k < 4; k++) rand();
+  if (lod === 2) {
+    b.as(bk).add(cyl(tt, tb, H * (o.trunkH ?? .45), 4), M(), o.trunk).as(0);
+    b.add(cone(R * 1.02, H * (1 - crown), 6), M(0, H * crown, 0), o.colors[0]); return b.build();
+  }
+  // the trunk: up to the old height, and on (thin) to three-quarters of the tree inside the crown, where limbs leave it
+  const th = H * Math.max(o.trunkH ?? .45, o.top === 'broken' ? .86 : .72), rTop = Math.max(.04, tt * .6);   // ([clean pass] a broken top's snag grows out of the trunk, not out of the air)
+  const g = stemGeometry(V(0, 0, 0), V(0, th, 0), tb, rTop, lod ? 4 : 6, { style, lod, bow: lod ? 0 : .012 + hash01(seed, 5) * .012, rings: lod ? 1 : 2, groundRing: false });   // ([clean pass] a gentle bend the tiers ride along, near tier; the mid tier straight)
+  b.as(bk).add(g, new THREE.Matrix4(), o.trunk);
+  const at = stemCentre(g.userData.stem.pts, g.userData.stem.radii), ofs = (y) => { if (y >= th) return { x: 0, z: 0 }; const c = at(y); return c; };
+  if (o.stubs && !lod) stubs(b, rand, o.stubs, H * .03, H * crown + 1, R * .45, tb * .8);
+  // dead lower twigs below and just under the lowest tiers (the forest's shaded-out branches)
+  if (!lod && o.deadTwigs) { const y1 = Math.max(2, H * crown + 1.2), n = Math.min(6, o.deadTwigs); /* [clean pass] only where a kind asks: oldspruce */ b.as(DEAD); for (const pc of deadBranches(at, .7, y1, n, R * .5, seed)) b.add(pc.geometry, pc.matrix, '#8a8378'); }
+  b.as(0);
+  const layers = lod ? 4 : (o.layers ?? 9), seg = lod ? 5 : (o.seg ?? 7);
+  const top = o.top === 'broken' ? .84 : 1, droop = o.droop ?? .22;
+  for (let k = 0; k < layers; k++) {
+    const t = k / layers;
+    if (t > top - .05) break;
+    // (o.taper: how much the tiers narrow up the tree — .86 a spire; less, the Atlas cedar's wide flat tables)
+    const r = R * (1 - t * (o.taper ?? .86)) * (.86 + rand() * .28), h = H * (1 - crown) * (1.55 / layers) * (o.tierH ?? 1);   // (tierH: thinner, flatter tiers)
+    const y = H * (crown + t * (1 - crown) * .9), lean = o.lopsided ? r * .18 : 0, c = ofs(y);
+    const col = o.colors[k % o.colors.length];
+    b.add(whorl(r, h, seg, droop, o.jag ?? .35, rand), M(lean + c.x, y, (rand() - .5) * r * .08 + c.z, 1, 1, 1, rand() * 6.28), col);
+    // (the lowest tiers with real limbs under them: no solid underside hiding them — its draw kept)
+    const limbed = !lod && k < (o.limbTiers ?? 2) && y < th;
+    if (!lod && k < (o.under ?? 4)) { const ur = rand() * 6.28; if (!limbed) b.add(underside(r * .96, droop, seg), M(lean + c.x, y + .02, c.z, 1, 1, 1, ur), shade(col, .55)); }
+    // real limbs under the lowest tiers, where the low chase camera sees into the tree
+    if (limbed) {
+      b.as(bk); for (const pc of whorlLimbs(c.x + lean * .5, y - .12 - droop * r * .1, c.z, at(y).r, r * .88, droop, 4, seed + k)) b.add(pc.geometry, pc.matrix, o.trunk); b.as(0);
+    }
+    if (o.lichen && !lod && k < 4) {
+      b.as(LICHEN);
+      for (let j = 0; j < 3; j++) { const a = rand() * 6.28, d = r * (.35 + rand() * .4); b.add(cone(.05, .35 + rand() * .3, 3), M(Math.cos(a) * d + c.x, y - .35 - droopY(o, r), Math.sin(a) * d + c.z, 1, 1, 1, rand() * 3, Math.PI), '#8c977f'); }
+      b.as(0);
+    }
+  }
+  if (o.top === 'broken') {
+    b.as(DEAD).add(cyl(.03, .1, H * .14, 4), M(0, H * .84, 0, 1, 1, 1, 0, .08, .05), '#9a948a');
+  } else if (o.top === 'fork') {
+    for (const sd of [-1, 1]) b.add(cone(R * .22, H * .14, lod ? 4 : 6), M(sd * R * .12, H * .9, 0, 1, 1, 1, 0, 0, sd * .25), o.colors[0]);
+  } else if (o.top === 'nod') {
+    b.add(cone(R * .16, H * .07, 5), M(R * .08, H * .955, 0, 1, 1, 1, 0, 0, -.5), o.colors[1]);
+  } else {
+    b.add(cone(R * .1, H * .08, 5), M(0, H * .94, 0), o.colors[1]);
+  }
+  return b.build();
+}
 const droopY = (o, r) => (o.droop ?? .22) * r * .6;
 
 // western red cedar: broad, drooping sprays, a flared and buttressed red trunk; variant 2 has a candelabra top
@@ -111,7 +175,7 @@ const subalpineFir = (v, lod) => conifer(1501 + v, { H: 15 + v * 3, R: 1.35 + v 
 function lodgepole(v, lod) {
   // lodgepole pine: a tall straight pole that has shed its lower limbs (stubs), a short tufted crown
   const rand = randomSequence(1601 + v), b = new Builder(), H = 22 + v * 4;
-  b.as(PINE).add(cyl(.12, .3, H * .92, lod ? 4 : 6), M(), '#7a5c42').as(0);
+  b.as(PINE).add(lod < 2 ? trunkGeometry(.12, .3, H * .92, lod ? 4 : 6, 'pine', { lod }) : cyl(.12, .3, H * .92, 4), M(), '#7a5c42').as(0);
   if (lod === 2) { b.add(blob(0), M(0, H * .8, 0, 1.9, H * .22, 1.9), '#3a5733'); return b.build(); }
   if (!lod) stubs(b, rand, 9, H * .15, H * .6, 1.1, .22);
   b.as(0);
@@ -127,7 +191,7 @@ function larch(variant, lod, fall) {
   // western larch: tall and open, short soft tufts along a long trunk with plated bark (gold in October)
   const rand = randomSequence(1701 + variant), b = new Builder(), H = 32 + variant * 5, R = 2.6;
   const leaf = fall ? ['#d2a53a', '#ddb54a', '#c3922e'] : ['#58783f', '#638346', '#4f6f3b'];
-  b.as(PINE).add(cyl(.18, .52, H * .92, lod ? 4 : 6), M(), '#8a5434').as(0);
+  b.as(PINE).add(lod < 2 ? trunkGeometry(.18, .52, H * .92, lod ? 4 : 6, 'conifer', { lod }) : cyl(.18, .52, H * .92, 4), M(), '#8a5434').as(0);
   if (lod === 2) { b.add(cone(R, H * .62, 5), M(0, H * .36, 0), leaf[0]); return b.build(); }
   if (!lod) stubs(b, rand, 6, H * .1, H * .34, 1.3, .4);
   b.as(0);
@@ -143,7 +207,7 @@ function aspen(variant, lod, fall) {
   // quaking aspen: a slim white trunk (dark eyes drawn by the shader), a small round crown that shimmers
   const rand = randomSequence(1801 + variant), b = new Builder(), H = 14 + variant * 3;
   const leaf = fall ? ['#e4c047', '#ecd062', '#d9a936'] : ['#6a8c4d', '#749652', '#5f8247'];
-  b.as(ASPEN).add(cyl(.1, .16, H * .75, lod ? 4 : 6), M(), '#e2dfd2');
+  b.as(ASPEN).add(lod < 2 ? trunkGeometry(.1, .16, H * .75, lod ? 4 : 6, 'birch', { lod, bow: .025 }) : cyl(.1, .16, H * .75, 4), M(), '#e2dfd2');
   if (!lod) for (let k = 0; k < 3; k++) { const a = rand() * 6.28; b.add(cyl(.03, .06, 2.2, 3), M(Math.cos(a) * .08, H * (.5 + k * .08), Math.sin(a) * .08, 1, 1, 1, -a, 0, .7), '#d6d2c4'); }
   b.as(ASPENLEAF);
   if (lod === 2) { b.add(blob(0), M(0, H * .74, 0, 2.2, 3.4, 2.2), leaf[0]); return b.build(); }
@@ -204,7 +268,7 @@ function krummholz(variant) {
 function snag(variant, lod) {
   // a fire-killed conifer: a silver, bark-shed trunk, charcoal at the foot, a few broken stubs, a snapped top
   const rand = randomSequence(1901 + variant), b = new Builder(), H = 20 + variant * 6;
-  b.add(cyl(.12, .42, H, lod ? 4 : 6), M(), variant ? '#a7a39a' : '#9c978d');
+  b.add(lod < 2 ? trunkGeometry(.12, .42, H, lod ? 4 : 6, 'conifer', { lod }) : cyl(.12, .42, H, 4), M(), variant ? '#a7a39a' : '#9c978d');
   b.add(cyl(.38, .44, .9 + variant * .5, lod ? 4 : 6), M(), '#4a4440');            // charred base
   if (lod === 2) return b.build();
   const stubs = lod ? 3 : 9;
@@ -494,6 +558,35 @@ ${HASH_GLSL}
           // silver deadwood: weathered, checked with fine cracks
           float f = vn2(vec2(tA * 22., vTO.y * .3));
           diffuseColor.rgb *= mix(1., .82 + f * .3, tFine);
+        } else if (vTK > 8.5 && vTK < 9.5) {
+          // [trunks v2, 20 Dec] mottled and peeling (plane, gum, zelkova, rimu): patches of fresh pale bark among older
+          // olive-grey, a thin dark lip where a plate has lifted, the foot darker
+          float m = vn2(vec2(tA * 2.6, vTO.y * .55)) * .7 + vn2(vec2(tA * 5.3 + 7., vTO.y * 1.3)) * .3;
+          float pv = smoothstep(.42, .5, m), lip = 1. - smoothstep(0., .035, abs(m - .46));
+          vec3 tMot = mix(diffuseColor.rgb * vec3(.78, .8, .72), diffuseColor.rgb * vec3(1.3, 1.28, 1.18), pv) * (1. - lip * .35);
+          diffuseColor.rgb = mix(diffuseColor.rgb, tMot, .25 + .75 * tFine);
+          diffuseColor.rgb *= mix(.68, 1., smoothstep(-.1, .6, vTO.y));
+        } else if (vTK > 9.5 && vTK < 10.5) {
+          // [trunks v2] ringed (palms, Cecropia): the scars old fronds leave, a band every ~16 cm, a little wavy
+          float rg = fract(vTO.y / .16 + vn2(vec2(tA * 1.5, vTO.y * .3)) * .4);
+          float sc = smoothstep(0., .12, rg) * (1. - smoothstep(.55, .78, rg));
+          diffuseColor.rgb *= mix(1., .72 + sc * .36, .2 + .8 * tFine);
+          diffuseColor.rgb *= mix(.74, 1., smoothstep(-.1, .5, vTO.y));
+        } else if (vTK > 10.5 && vTK < 11.5) {
+          // [trunks v2] deep ridged (oak, ash, chestnut, olive, elm, acacia): ridges that weave and split round dark
+          // fissures; moss in the cracks low on the trunk
+          float w = vn2(vec2(tA * 2., vTO.y * .25)) * 1.6, f = vn2(vec2(tA * 7. + w, vTO.y * .32));
+          float fis = 1. - smoothstep(.06, .2, abs(f - .5));
+          diffuseColor.rgb *= mix(1., (1.08 + (vn2(vec2(tA * 14., vTO.y * 2.)) - .5) * .16) * (1. - fis * .62), .15 + .85 * tFine);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.17, .19, .12), fis * (1. - smoothstep(.2, 1.4, vTO.y)) * .35);
+          diffuseColor.rgb *= mix(.62, 1., smoothstep(-.1, .55, vTO.y));
+        } else if (vTK > 11.5 && vTK < 12.5) {
+          // [trunks v2] smooth with lenticels (beech, cherry, almond, silver tree): faint mottling and short dark
+          // horizontal dashes
+          vec2 lcell = vec2(floor(tA * 4.), floor(vTO.y / .22)), llc = vec2(fract(tA * 4.) - .5, fract(vTO.y / .22) - .5);
+          float len = step(hw21(lcell), .45) * (1. - smoothstep(.04, .09, abs(llc.y))) * (1. - smoothstep(.15, .35, abs(llc.x + (hw21(lcell + 5.) - .5) * .3)));
+          diffuseColor.rgb *= (1. - len * .18 * tFine) * (.94 + vn2(vec2(tA * 3., vTO.y * .6)) * .12);
+          diffuseColor.rgb *= mix(.7, 1., smoothstep(-.1, .5, vTO.y));
         }`)
       .replace(anchor('#include <normal_fragment_maps>'), `#include <normal_fragment_maps>
         if ((vTK < .5 || (vTK > 4.5 && vTK < 5.5) || (vTK > 7.5 && vTK < 8.5)) && tPx < .5) {
@@ -519,7 +612,7 @@ ${HASH_GLSL}
           #endif
         }`);
   };
-  material.customProgramCacheKey = () => `${prevKey}|bf-glacier-trees-3`;
+  material.customProgramCacheKey = () => `${prevKey}|bf-glacier-trees-4`;
   return material;
 }
 

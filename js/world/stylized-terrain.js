@@ -8,6 +8,7 @@ import { scenePacks, PACK_META } from './toolbox/packs/index.js';
 import { normalizeScene, lifeKit } from './toolbox/scene-schema.js';
 import { ForestPlanner, TILE_M, makeClearings } from './toolbox/vegetation/forest.js';
 import { TreeEngine, PETAL_GLOW, packKit } from './toolbox/vegetation/tree-engine.js';
+import { withTrunks } from './toolbox/vegetation/trunks.js';   // [trunks v2, 20 Dec]
 import { makeEndlessTrees } from './toolbox/vegetation/endless-trees.js';   // [suite]
 import { makeUpstateTrees } from './toolbox/vegetation/upstate-trees.js';   // [hetchhetchy] species the common kit lacks
 import { grassCard, grassMaterial, CARD } from './toolbox/landscape/grass-cards.js';   // [suite]
@@ -191,6 +192,7 @@ export class StylizedTerrain {
     }
     // [japan] viewLanes: [{ fromM, toM, widthM }] — the wood stands this far back from the road's centre, so the mountain at its end is seen
     if (this.footprintPlan) for (const v of this.config.oldTown?.stretches || []) for (let m = v.fromM; m <= v.toM; m += 8) { const f = roadFrame(this.route, routeIndex, m, 0); (this.footprintPlan.clearings ||= []).push({ x: f.position.x, z: f.position.z, r: 19 }); }   // [finish pilot] (no trees where an old street's houses stand)
+    if (this.config.homes && this.footprintPlan) { const clear = (m, lat, r) => { const f = roadFrame(this.route, routeIndex, m, lat); (this.footprintPlan.clearings ||= []).push({ x: f.position.x, z: f.position.z, r }); }; for (const v of this.config.homes.villages || []) for (let m = v.fromM; m <= v.toM; m += 8) clear(m, 0, (v.setbackM ?? 11) + 10); for (const p of this.config.homes.place || []) clear(p.atM, (p.side === 'left' ? -1 : 1) * ((p.offM ?? 12) + 5), 11); }   // [building sets]
     if (this.footprintPlan) for (const v of this.config.viewLanes || []) if (v.lat != null) { const q = this.proj.toLocal(v.lat, v.lon); this.footprintPlan.clearings.push({ x: q.x, z: q.z, r: v.widthM || 13 }); } else this.route.dist.forEach((d, i) => { if (d < v.fromM || d > v.toM) return; const q = this.proj.toLocal(this.route.lat[i], this.route.lon[i]); this.footprintPlan.clearings.push({ x: q.x, z: q.z, r: v.widthM || 13 }); });
     if (this.footprintPlan && this._routePlace.length) {
       const cut = this._routePlace.filter((q) => q.clearM);
@@ -352,7 +354,7 @@ export class StylizedTerrain {
       }
     }
     // [route polish 4, 17 Dec] country routes: the regions' own houses in the place of the map's buildings nearest the road (toolbox/roadside/front-row.js)
-    let frontPlace = [];
+    let frontPlace = [], homePlace = [];
     // [tokyo marquee, 19 Dec 2026] "cityBlocks": a modern city, every building from its own outline on the map (toolbox/city/city-blocks.js), in place of the front row, the building kit and the far city's boxes
     const CB = !this.city && this.footprintPlan && this.config.cityBlocks;
     if (CB) {
@@ -406,8 +408,13 @@ export class StylizedTerrain {
       const O = this.config.oldTown; let m = null, K = null; yield { wait: import('./toolbox/city/old-town.js').then(async (x) => { m = x; K = await x.loadTown(O.kit); }).catch((e) => console.warn(`old town: ${e.message}`)) };
       if (K) { const plan = m.planOldTown(O, { frameAt: (s) => this.landscape.frameAt(s), index: this.index, dist: this.route.dist, K, solid: (this._routePlace || []).filter((q) => q.clearM >= 9 && !q.overRoad).map((q) => ({ x: q.x, z: q.z, r: Math.min(14, q.clearM * .6) })).concat((O.open || []).map(([la, lo, r]) => ({ ...this.proj.toLocal(la, lo), r }))) }); this.footprintPlan = { ...this.footprintPlan, buildings: this.footprintPlan.buildings.filter((b) => !plan.clear(b)) }; this.oldTown = new m.OldTown(this.group, K, plan, { cfg: O, low: this.qualityKey === 'low', sky: { top: this.config.lighting?.tune?.top, horizon: this.config.lighting?.tune?.horizon } }); }
     }
+    // [building sets, 20 Dec 2026] a region's free-standing houses, sheds, yards and village pieces (scene "homes"; no route has it unless its scene says so)
+    if (this.config.homes && this.landscape.frameAt) {
+      const C = this.config.homes; let m = null, K = null; yield { wait: import('./toolbox/city/homes.js').then(async (x) => { m = x; K = await x.loadHomes(C); }).catch((e) => console.warn(`homes: ${e.message}`)) };
+      if (K) { const plan = m.planHomes(C, { frameAt: (s) => this.landscape.frameAt(s), index: this.index, dist: this.route.dist, heightAt: (x, z) => this.heightAt(x, z), buildings: this.footprintPlan?.buildings || [], config: this.config, solid: (this._routePlace || []).filter((q) => q.clearM >= 3).map((q) => ({ x: q.x, z: q.z, r: q.clearM * .7 })) }); if (this.footprintPlan) this.footprintPlan = { ...this.footprintPlan, buildings: plan.keep }; this.homes = m.makeHomes(this.group, K, plan, { cfg: C, low: this.qualityKey === 'low', sky: { top: this.config.lighting?.tune?.top, horizon: this.config.lighting?.tune?.horizon } }); homePlace = plan.houses.map((h) => ({ x: h.x - h.fx * h.d / 2, z: h.z - h.fz * h.d / 2, s: h.s, r: Math.hypot(h.w, h.d) / 2, w: h.w, d: h.d, fx: h.fx, fz: h.fz })); }
+    }
     const country = this.city || CB || !this.footprintPlan || !this.config.buildingKit ? null : countryKey(this.config);
-    if (country && !globalThis.BF_NO_FRONTS) {
+    if (country && this.config.homes?.map !== true && !globalThis.BF_NO_FRONTS) {
       let m = null, kits = null; yield { wait: import('./toolbox/roadside/front-row.js').then((x) => { m = x; }) };
       const id = (this.config.placesFile || '').split('/').pop(), sets = m.frontSets(country, id, this.config);
       if (sets.length) yield { wait: import('./toolbox/city/kit-loader.js').then(({ loadKits }) => loadKits(sets.map((n) => `models/fronts/${n}.json`))).then((k) => { kits = k; }, () => {}) };
@@ -417,6 +424,7 @@ export class StylizedTerrain {
         this.frontRow = new m.FrontRow(this.group, kits, frontPlace, { heightAt: (x, z) => this.heightAt(x, z), trim: !!this.surfaceSheet, night: this.config.buildingKit.dusk || 0, low: this.qualityKey === 'low', reachM: this.config.buildingKit.reachM });
       }
     }
+    frontPlace = frontPlace.concat(homePlace);   // (pavements, herds and street furniture know the houses, whichever kit they came from)
     // [ascenso polish, 12 Dec] a far city below the climb (toolbox/landmarks/far-city.js): its blocks file loaded beside the
     // build, never holding it up (a stalled fetch held the whole kit job once: no buildings, no crowd)
     // ([13 Dec] farCity.lowBlocks: on Light, an even sample of that many blocks — Cali is the view of the climb, and 1,500
@@ -647,7 +655,7 @@ export class StylizedTerrain {
 
   /** A regional pack's models join the kit: near, far (-lod/-far) and soft ground-cover materials shared by all. */
   _addPack(kit, { make, category, decorateNear }) {
-    const geos = make({ fall: this.config.season === 'fall', smooth: !!this.lookKey });
+    const geos = withTrunks(this.config.trees?.trunks || null, () => make({ fall: this.config.season === 'fall', smooth: !!this.lookKey }));   // ([trunks v2, 20 Dec] the pack's trees on the trunk kit when the scene asks)
     const near = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 });
     // a pack can give its near trees a surface shader (northern-rockies: bark, foliage clumps, aspen flutter, moss)
     if (decorateNear) decorateNear(near, this.uniforms);
@@ -1768,15 +1776,15 @@ export class StylizedTerrain {
     const kit = packKit(this.kit.assets);
     // [suite] the common tree kit (the Endless map's species — grown, not modelled): a scene's suite.trees maps its
     // pack models' names onto them, so the planners keep their names and the engine draws the common species
-    const swap = this.config.suite?.kit === 'common' ? this.config.suite.trees : null, fine = this.config.trees?.look === 'fine';   // [tree pilot, 20 Dec 2026]
+    const swap = this.config.suite?.kit === 'common' ? this.config.suite.trees : null, fine = this.config.trees?.look === 'fine', trunks = this.config.trees?.trunks || null;   // [tree pilot, 20 Dec 2026] ([trunks v2, 20 Dec] "trees": { "trunks": "v2" }: vegetation/trunks.js)
     if (swap) {
       // ([alp trees] green shrubs unless it's fall; only the mapped species; one shape each on a phone, as the free-ride
       //  maps — the grown models are ~24 MB of Alpe d'Huez's heap with every shape)
       const onPhone = typeof navigator !== 'undefined' && PHONE_UA.test(navigator.userAgent || '');
-      const common = makeEndlessTrees({ fine, summer: this.config.season !== 'fall', only: new Set(Object.values(swap)), shapes: !onPhone });
+      const common = makeEndlessTrees({ fine, trunks, summer: this.config.season !== 'fall', only: new Set(Object.values(swap)), shapes: !onPhone });
       // ([hetchhetchy] a species the common kit doesn't grow — the desert kit's ponderosa, its oaks — grown on its own)
       const missing = new Set(Object.values(swap).filter((sp) => !common.species[sp]));
-      if (missing.size) Object.assign(common.species, makeUpstateTrees({ fine, desert: true, andes: true, italia: true, japan: true, aotearoa: true, norge: true, kaap: true, southern: true, maghreb: true, cordillera: true, austral: true, centralpark: true, only: missing }).species);   // ([km18, 12 Dec] andes: the Valle del Cauca's)
+      if (missing.size) Object.assign(common.species, makeUpstateTrees({ fine, trunks, desert: true, andes: true, italia: true, japan: true, aotearoa: true, norge: true, kaap: true, southern: true, maghreb: true, cordillera: true, austral: true, centralpark: true, only: missing }).species);   // ([km18, 12 Dec] andes: the Valle del Cauca's)
       for (const [name, sp] of Object.entries(swap)) {
         // ([tree pilot] one set of pictures a kind, however many of the pack's models stand for it: the room goes to its ages)
         if (fine && common.species[sp]) { const K = this._oneKind ||= { by: new Map(), to: new Map() }, first = K.by.get(sp); if (first) { K.to.set(name, first); delete kit.species[name]; continue; } K.by.set(sp, name); K.to.set(name, name); }
@@ -1798,14 +1806,14 @@ export class StylizedTerrain {
     }
     // [osn-v2a] the route woods' grown species (upstate-trees.js; one form each), as rw_<name>: the scene's own trees keep theirs
     if (this.routeWoods) {
-      const grown = makeUpstateTrees({ only: new Set(this.routeWoods.species), shapes: false });
+      const grown = makeUpstateTrees({ trunks, only: new Set(this.routeWoods.species), shapes: false });
       for (const [name, sp] of Object.entries(grown.species)) { kit.species[`rw_${name}`] = sp; this.routeWoods.stages[name] = sp.variants.length; }
     }
     // [osn-v3] the town trees' grown species (scene streetTrees.engine: town-trees.js), as tt_<name> (elm and plane are
     // the park forms)
     const TE = this.config.streetTrees?.engine;
     if (TE?.mix) {
-      const grown = makeUpstateTrees({ only: new Set(Object.keys(TE.mix)), park: true, shapes: false });
+      const grown = makeUpstateTrees({ trunks, only: new Set(Object.keys(TE.mix)), park: true, shapes: false });
       this._townStages = {};
       if (TE.scatter) this._townScatter = new TownTrees(TE);
       for (const [name, sp] of Object.entries(grown.species)) { kit.species[`tt_${name}`] = sp; this._townStages[`tt_${name}`] = sp.variants.length; }
@@ -1941,6 +1949,7 @@ export class StylizedTerrain {
     this.furniture?.tick(camera?.position ? camera : { position: camera });
     this.crags?.tick(camera);   // [shared rocks]
     if (camera) this.scrub?.tick(camera);   // [scenery]
+    this.homes?.tick(camera, this.uniforms.bfWet?.value || 0, this._night || 0);
     this.oldTown?.tick(camera, this.uniforms.bfWet?.value || 0, this._night || 0);   // [finish pilot]
     this.frontRow?.tick(camera?.position ? camera : { position: camera });   // [route polish 4]
     this.placed?.tick(camera?.position ? camera : { position: camera });   // [ascenso polish] the route kit's models: their LOD by distance (camera: a camera or its position)
@@ -1987,7 +1996,7 @@ export class StylizedTerrain {
     this.lakeMeshes?.forEach((m) => m.geometry.dispose());
     this.lakeMaterial?.dispose(); this.mistMaterial?.dispose();
     this.segmentArches?.dispose(); this.segmentArches = null;
-    this.settlement?.dispose(); this.oldTown?.dispose(); this.crags?.dispose(); this.scrub?.dispose(); this.footprints?.dispose(); this.cityBlocks?.dispose(); this.skyline?.dispose(); this.parkPaths?.dispose(); this.parkEdge?.dispose(); this.leafCarpet?.dispose(); this.avenue?.dispose(); this.streetKit?.dispose(); this.trafficKit?.dispose(); this.grove?.dispose(); this.petalFall?.dispose(); this.streetLight?.dispose(); this.streetPeople?.dispose(); this.scenePeople?.dispose(); this.trains?.dispose(); this.frontRow?.dispose(); this.furniture?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.eventDay?.dispose(); this.hairpinWalls?.dispose();
+    this.settlement?.dispose(); this.oldTown?.dispose(); this.homes?.dispose(); this.crags?.dispose(); this.scrub?.dispose(); this.footprints?.dispose(); this.cityBlocks?.dispose(); this.skyline?.dispose(); this.parkPaths?.dispose(); this.parkEdge?.dispose(); this.leafCarpet?.dispose(); this.avenue?.dispose(); this.streetKit?.dispose(); this.trafficKit?.dispose(); this.grove?.dispose(); this.petalFall?.dispose(); this.streetLight?.dispose(); this.streetPeople?.dispose(); this.scenePeople?.dispose(); this.trains?.dispose(); this.frontRow?.dispose(); this.furniture?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.eventDay?.dispose(); this.hairpinWalls?.dispose();
     if (this.clouds) { this.clouds.material.uniforms.map.value.dispose(); this.clouds.material.dispose(); this.clouds.geometry.dispose(); }
     this.peakUniforms?.map.value?.dispose(); this.peakMaterial?.dispose(); this.peakClouds?.geometry.dispose();
     if (this.shadowAsset) { this.shadowAsset.geometry.dispose(); this.shadowAsset.material.map.dispose(); this.shadowAsset.material.dispose(); }

@@ -77,7 +77,7 @@ FINISH = {
 def apply(rid, S):
     q = FINISH.get(rid)
     if not q:      # (finished by hand before, or a city: the fine trees only — the owner's word, 20 Dec 2026: "approved")
-        if isinstance(S.get('trees'), dict) and (S.get('suite') or {}).get('trees'): S['trees'] = {'look': 'fine', **S['trees']}
+        if isinstance(S.get('trees'), dict) and (S.get('suite') or {}).get('trees'): S['trees'] = {'look': 'fine', 'trunks': 'v2', **S['trees']}
         return S
     sc, rl = CLIMATE[q['climate']]
     if 'scrub' not in S and 'scrub' not in q['no']:
@@ -92,7 +92,7 @@ def apply(rid, S):
         S['effects'] = {**(S.get('effects') or {}), 'grade': {'saturation': .92, 'contrast': .07, 'warm': .2, 'lift': .02, 'sun': 1.14, 'sky': .95}, 'sky': {'clouds': .22, 'glow': .42, 'burst': 1}}; S['atmosphere'] = {**(S.get('atmosphere') or {}), 'air': air}
     if q['haze'] and S.get('vista'): S['vista']['haze'] = {**(S['vista'].get('haze') or {}), **q['haze']}
     if isinstance(S.get('trees'), dict) and S.get('suite', {}).get('trees'):
-        S['trees'] = {'look': 'fine', **S['trees']}; T = S['suite']['trees']
+        S['trees'] = {'look': 'fine', 'trunks': 'v2', **S['trees']}; T = S['suite']['trees']      # (trunks v2: the owner, 20 Dec 2026, "on everywhere")
         for k in ('blackpine0', 'blackpine1'):
             if T.get(k) == 'whitepine': T[k] = 'pino'
         if T.get('oak0') == 'gambel' and S.get('season') != 'fall': T['oak0'] = 'roverella'      # (a desert oak in its autumn red, in an alpine June)
