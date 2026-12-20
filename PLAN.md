@@ -3576,6 +3576,16 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.33.0 — Old Italian streets at low sun; every route's own sun (branch `finish-pilot`, 19 Dec)
+
+Owner's picture of an Italian street as "the end graphics finality goal"; on the Siena pilot: "Yes."
+
+- [x] `oldTown` (js/world/toolbox/city/old-town.js; tools/blender/town/town.py, tools/town_textures.py): 12 houses with real depth, a closed street,
+      pavement, lanterns, strings of lights. Siena (km 20.95 to the Campo), Cipressa e Poggio (four streets), Ghisallo (three).
+- [x] `lighting.fine` (fine-sun.js): crisp sun shadows round the rider, not on Light. `effects.sky.burst`: the low sun's rays.
+- [x] `lighting.sun` lights the scene and stands in the sky, not only in the baked shadows: 47 routes had the two apart. Tokyo keeps its set sun.
+- [ ] Frame rate on the owner's Mac and iPhone; the hairpin in Poggio (km 21.4); the countryside of the three routes.
+
 ## v1.32.0 — Menu music and event sounds (branch `music-sound-test`, 19 Dec)
 
 Owner: "Need settings to turn on or off. Need main menu music … All current sound in the game should be removed, its low quality", then
