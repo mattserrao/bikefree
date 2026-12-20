@@ -42,6 +42,9 @@ REGIONS = {
     # the valleys under the Écrins, and the ski village at the top
     'dauphine': {'kit': ['al', 'it'], 'houses': ['dauphine', 'stretta', 'grange', 'dauphine', 'bottega', 'rimessa', 'chalet'], 'walls': ['#ddd2bc', '#d9bf95', '#e6dfd0', '#cfae88', '#d8cdb8', '#c9a27c', '#e2d6c0'], 'trims': [['#5a3a26', '#8a2a2a'], ['#6f7f86', '#2f4f3f'], ['#7a4a30', '#b5862e'], ['#4a6052', '#24486f'], ['#8a6a4a', '#8a3a2c']], 'wear': .3, 'walkM': 2.4},
     'station': {'kit': 'al', 'houses': ['chalet', 'hotelalp', 'dauphine', 'hotelalp', 'chalet'], 'walls': ['#e6dfd0', '#ddd2bc', '#d8cdb8', '#e9e4da'], 'trims': [['#8a2a24', '#8a2a24'], ['#2f5a44', '#2f5a44'], ['#5a3a26', '#b5862e'], ['#2f4f7a', '#2f4f7a']], 'wear': .1, 'walkM': 2.8},
+    # [morocco finish] Marrakech and the valleys of the south: rose and ochre earth, studded doors, souk stalls; a stretch may name its walls: ['rempart', 'bastion']
+    'medina': {'kit': 'mc', 'houses': ['riad', 'souk', 'dar', 'riad', 'jnane', 'dar', 'souk', 'arcades'], 'walls': ['#c99476', '#bf8768', '#d3a587', '#c68d6c', '#d8b294', '#b98464', '#cda083'], 'trims': [['#2f5a52', '#8a5a36'], ['#5a3826', '#2f5f7a'], ['#26466a', '#8a5a36'], ['#6b4a2c', '#2f5a44'], ['#3f6a5a', '#b5862e']], 'under': {'color': '#b08060', 'surface': 8}, 'wear': .6, 'walkM': 2.4},
+    'atlas': {'kit': 'mc', 'houses': ['dar', 'tighremt', 'souk', 'riad', 'dar', 'jnane'], 'walls': ['#c29a78', '#b58a68', '#ceac8a', '#bb8f6c', '#d6bb9c', '#a98062'], 'trims': [['#5a3826', '#3f6a8a'], ['#2f5a52', '#6b4a2c'], ['#6b4a2c', '#2f5f7a'], ['#3f6a8a', '#e0d4c0']], 'under': {'color': '#a87c58', 'surface': 8}, 'wear': .75, 'walkM': 2.2},
 }
 
 

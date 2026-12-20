@@ -219,6 +219,9 @@ def dades():
     P += [put('ma_stall', m, sd, 11.5, clearM=4, unlessBuilt=2) for m, sd in ((80, 'left'), (430, 'right'), (OUD, up(OUD)), (FIN - 30, 'left'))] + [put('ma_pottery', m, sd, 11.5, clearM=4, unlessBuilt=2) for m, sd in ((120, 'right'), (ARB - 100, 'left'), (SIN, 'right'))] + [put('ma_flag', m, sd, 7.6, unlessBuilt=2) for m, sd in ((26, 'right'), (200, 'left'), (FIN - 24, 'right'), (FIN + 10, 'left'))]
     P += lamps(30, 700, 44) + parked(R, [(m, R.choice(('left', 'right'))) for m in (150, 210, 300, 390, 520, 660, 7900, 11050, 15740, 16900, SIN - 20, SIN - 8, 18180, 24520, 25010, 26060)], kinds=CARS + ('ma_quatre',))
     S['life'] = {'kit': 'wildlife', 'name': 'Vallée du Dadès', 'ravens': 4, 'eagles': 2, 'moments': []}
+    # [morocco finish, 19 Dec 2026] the villages of the gorge in their own earth, the morning sun low on the red walls
+    old_town(S, [(10, 190), (15222, 15405), (17555, 17690)], region='atlas', seed=152, sun=(27, 124), baked='morning', colours={'top': '#2f74c4', 'horizon': '#ecdcc4', 'sun': '#ffddae', 'hemiSky': '#ece8e2', 'hemiGround': '#b08c70'}, hemiI=1.5, sunI=2.9, exposure=1.06, saturation=.96, air=.35, lines=True, bounce=.3, busy=[(10, 190)],
+             grade={'saturation': .98, 'contrast': .08, 'warm': .06, 'lift': .012, 'sun': 1.12, 'sky': 1.0})
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'bearingDeg': 200, 'side': 'right', 'pushM': 12, 'liftM': 20, 'pitchDeg': -16, 'arcM': 8, 'arcUpM': 5}
     S['qcAccept'] = [{'check': 'path-jog', 'fromM': 28480, 'toM': 28680, 'why': 'the tightest of the Dadès hairpins, as tight as they are'}]
     S['preview'] = {'positionM': 17100, 'camera': 'chase'}; return S
@@ -260,6 +263,9 @@ def tichka():
     P += things('ma_goats', [(m, up(m), 14) for m in (1900, 7400, 16900, 22000, 24600, 29000)], 6) + things('ma_donkey', [(m, 'right', 8) for m in (1200, 5800, 11300, 15200)], 3, facing='along') + [put('ma_lorry', 12780, 'right', 9.5, facing='along', clearM=5, unlessBuilt=2), put('ma_coach', TAD + 110, 'right', 9.5, facing='along', clearM=6, unlessBuilt=2), put('ma_coach', FIN - 290, 'right', 10, facing='along', clearM=6, unlessBuilt=2)] + bornes(2000, 30000)
     P += [put('ma_flag', m, sd, 7.8, unlessBuilt=2) for m, sd in ((24, 'right'), (TAD, 'left'), (FIN - 26, 'right'), (FIN - 26, 'left'))] + lamps(TAD - 120, TAD + 180, 40) + parked(R, [(m, R.choice(('left', 'right'))) for m in (110, 180, 11450, 11462, TAD - 60, TAD - 20, TAD + 40, TAD + 150, 20240, MIR + 10, MIR - 8, 27470, FIN - 260, FIN - 248, FIN - 236)], kinds=CARS + ('ma_lorry',))
     S['life'] = {'kit': 'wildlife', 'name': 'Haut Atlas', 'ravens': 5, 'eagles': 2, 'moments': []}
+    # [morocco finish, 19 Dec 2026] Zerkten, Taddert and the hamlets under the pass
+    old_town(S, [(10, 190), (11385, 11490), (15530, 15940), (17275, 17490)], region='atlas', seed=153, sun=(29, 138), baked='morning', colours={'top': '#2468bc', 'horizon': '#d4e2ea', 'sun': '#ffe6c0', 'hemiSky': '#eceef0', 'hemiGround': '#b59a7c'}, hemiI=1.55, sunI=2.9, exposure=1.07, saturation=.98, air=.35, lines=True, bounce=.26, busy=[(10, 190), (15640, 15860)],
+             grade={'saturation': 1.0, 'contrast': .08, 'warm': .08, 'lift': .012, 'sun': 1.12, 'sky': 1.0})
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'bearingDeg': 20, 'side': 'left', 'pushM': 8, 'liftM': 14, 'pitchDeg': -4, 'arcM': 8, 'arcUpM': 5}
     S['preview'] = {'positionM': 23000, 'camera': 'chase'}; return S
 
@@ -319,9 +325,26 @@ def marrakech():
     P += [put('ma_rugs', m, sd, 11, clearM=4, unlessBuilt=1.5) for m, sd in ((DOU + 90, 'left'), (KHE + 80, 'right'), (DEB - 30, 'left'), (AGN - 100, 'left'), (10120, 'right'))] + [put('ma_caleche', m, 'right', 8.8, facing='along', clearM=2, unlessBuilt=1) for m in (210, 222, 234, 2060, 4400, 6900, 8800, 10080)] + [put('ma_donkey', m, 'right', 8.6, facing='along', clearM=2, unlessBuilt=1) for m in (3600, 4900, 6300)] + [put('ma_taxi', m, 'right', 8.4, facing='along', clearM=2, unlessBuilt=1) for m in (1720, 1727, 1734, 2240, 3480, 5860, 7780, 9620)] + [put('ma_fountain', 300, 'left', 20, clearM=4, unlessBuilt=2), put('ma_fountain', 10050, 'left', 24, clearM=4, unlessBuilt=2)]
     P += [put('ma_lantern', m, sd, 5.9, unlessBuilt=.4) for a, b, st in ((16, NKO - 20, 28), (NKO + 60, 3000, 40), (KHE - 120, KHE + 160, 28), (3600, DEB - 100, 44), (DEB - 80, AYL + 120, 32), (AYL + 160, 9300, 46), (9330, END - 10, 28)) for m in every(a, b, st) for sd in ('left', 'right') if abs(m - 2440) > 9 and abs(m - 5100) > 9] + [put('ma_flag', m, sd, 7.6, unlessBuilt=1) for m, sd in ((30, 'right'), (30, 'left'), (DOU + 10, 'right'), (KHE + 20, 'left'), (AGN, 'left'), (10300, 'left'), (10400, 'right'))]
     S['farCity'] = {'box': [-8.045, 31.590, -7.945, 31.665], 'cellM': 88, 'clearM': 260, 'file': 'routes/scenes/marrakech-farcity.json', 'storeys': [1, 4], 'mansard': False, 'floorM': 3.2, 'maxBlocks': 4600, 'tiers': ['balanced', 'high'], 'lowBlocks': 1300, 'dusk': .4, 'walls': ['#c97c5e', '#d68e6c', '#bf6f54', '#dca284', '#b8664c', '#cf8a68'], 'keepOut': [[31.6238, -7.9940, 190], [31.6133, -8.0217, 420], [31.6060, -7.9830, 900]]}
+    # [morocco finish, 19 Dec 2026] the red walls at your right hand where the road runs beside them, the medina's lanes closed by its houses, the new town from the map (cityBlocks)
+    S.pop('buildingKit'); S['andenes']['zones'] = []; S['streetFurniture'] = False; S['vista']['haze'].update(strength=.3)
+    Q = lambda a, b, kind, **o: {'fromM': a, 'toM': b, 'kind': kind, **o}
+    S['cityBlocks'] = {'dusk': .45, 'streetLight': 0, 'reliefM': 50, 'chunkM': 320, 'sky': {'top': '#4a74bc', 'horizon': '#efcba4'}, 'zones': [Q(0, NKO - 60, 'medina'), Q(NKO - 60, 3000, 'gueliz'), Q(3000, END + 1, 'medina')],
+                       'far': {'file': 'routes/scenes/marrakech-farcity.json', 'kind': 'medina', 'storeys': [1, 4], 'floorM': 3.2, 'maxBlocks': 3000, 'tallM': 6}}
+    RED, ALLEY = ['rempart', 'rempart', 'bastion'], ['riad', 'souk', 'dar', 'riad', 'jnane', 'dar', 'souk']; wall = {'sides': ['right'], 'walkM': 8.5, 'walls': ['#b98d74', '#b4866e', '#bf947b']}; BY = ((905, 1530), (3040, 3290), (4165, 4960), (5080, 5680), (5800, 6390))
+    L_ = line('marrakech'); K = 111320 * math.cos(math.radians(31.62))
+    def beside(q):      # (the map's own lengths of wall behind the ones at the road)
+        n = min(range(0, len(L_)), key=lambda i: (L_[i][0] - q['lat']) ** 2 * 111000 ** 2 + ((L_[i][1] - q['lon']) * K) ** 2); d = math.hypot((L_[n][0] - q['lat']) * 111000, (L_[n][1] - q['lon']) * K); return d < 75 and any(a - 20 < n * 10 < b + 20 for a, b in BY)
+    S['place'] = [q for q in S['place'] if not (q['asset'] in ('ma_rampart', 'ma_tower', 'ma_storks') and 'lat' in q and beside(q))]; rows = S['treeRows']
+    old_town(S, [(a, b, RED, wall) for a, b in BY] + [(8395, 8520, ALLEY), (8620, 9010, ALLEY), (9160, 9400, ALLEY), (9600, 10070, ALLEY)], region='medina', seed=154, sun=(12, 256), baked='golden', colours={'top': '#4a74bc', 'horizon': '#efcba4', 'sun': '#ffc88e', 'hemiSky': '#e6e0dc', 'hemiGround': '#ad8468'}, hemiI=1.6, sunI=2.8, exposure=1.08, saturation=.92, air=.4, lines=True, bounce=.3, strings=False,
+             busy=[(5000, 5200), (8395, 8460)], grade={'saturation': .92, 'contrast': .07, 'warm': .0, 'lift': .018, 'sun': 1.1, 'sky': 1.0})
+    S['oldTown']['strings'] = [[8640, 8990, 24], [9620, 10050, 24]]
+    S['treeRows'] = S['treeRows'] + [N.row(a + 12, b - 10, 8.6, 'right', ('dattier0', 'dattier1', 'oranger0'), 17, scale=.9) for a, b in BY] + [N.row(a, b, 9, 'left', ('dattier0', 'olivo0', 'dattier1', 'oranger1'), 13) for a, b in BY]
     S['life'] = {'kit': 'wildlife', 'name': 'Marrakech', 'ravens': 0, 'eagles': 0, 'gulls': 0, 'moments': []}
     S['finishView'] = {**FINISH_VIEW, 'coastM': 40, 'bearingDeg': 222, 'side': 'left', 'pushM': 8, 'liftM': 6, 'pitchDeg': 9, 'arcM': 8, 'arcUpM': 4}
     S.pop('roadStub', None); S['preview'] = {'positionM': 4700, 'camera': 'chase'}; return S
+
+
+from old_town import old_town      # [morocco finish, 19 Dec 2026]
 
 
 SCENES = {'merzouga': merzouga, 'dades': dades, 'tichka': tichka, 'marrakech': marrakech}
