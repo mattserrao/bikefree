@@ -55,7 +55,7 @@ def buildingish(d, n):
     if False: return m.get('cls') not in ('yard', 'farm')
     if n.endswith(('-lod1', '-lod2', '-lod3', '-glow')): return False
     import re
-    if re.search(r'(auto|coche|car|camion|bus|moto|truck|taxi|vaca|cabra|oveja|horse|caballo|perro|dog|cow|sheep|goat|tree|arbol|palm|flag|bandera|sign|cartel|letrero|lamp|poste|pole|bench|banco|fuente|statue|cross|cruz|rock|roca|pena|outcrop|crag|boulder|stone|muro|wall|tapia|fence|cerca|valla|reja|boat|barco|bici|bike|kiosk)', n, re.I): return False
+    if re.search(r'(auto|coche|car|camion|bus|moto|truck|taxi|vaca|cabra|oveja|horse|caballo|perro|dog|cow|sheep|goat|tree|arbol|palm|flag|bandera|sign|cartel|letrero|lamp|poste|pole|bench|banco|fuente|statue|cross|cruz|rock|roca|pena|outcrop|crag|boulder|stone|muro|wall|tapia|fence|cerca|valla|reja|boat|barco|bici|bike|kiosk|muelle|pier|dock|jetty|quai|bridge|puente|gate)', n, re.I): return False
     T, N = levels(d, n)[0][1:]; P = T.reshape(-1, 3); s = np.ptp(P, 0)
     return s[1] > 2.4 and min(s[0], s[2]) > 2.5 and walls_top(T, N) is not None
 
