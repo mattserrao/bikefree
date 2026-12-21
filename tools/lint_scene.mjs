@@ -65,6 +65,14 @@ export function lintScene(scene, name = 'scene') {
     if (!id) errors.push(`${name}: unknown pack "${p}"${suggest(p, Object.entries(PACK_META).flatMap(([k, m]) => [k, ...m.aliases]))} — packs: ${Object.keys(PACK_META).join(', ')}`);
     else if (id !== p) warnings.push(`${name}: pack "${p}" is now called "${id}"`);
   }
+  // ([floating rocks, 21 Dec] a race's flags: each [direction or pattern, colours…]. Glockner's German race words had gone in among them:
+  // the flag atlas threw, the whole ground build stopped, and the rocks were left standing in the sky)
+  for (const k of ['raceDay', 'eventDay']) {
+    const fl = scene[k]?.flags;
+    if (Array.isArray(fl)) fl.forEach((f, i) => {
+      if (!Array.isArray(f) || typeof f[0] !== 'string' || f.slice(1).some((c) => typeof c !== 'string' || !/^#[0-9a-f]{6}$/i.test(c))) errors.push(`${name}: ${k}.flags[${i}] should be [direction or pattern, '#rrggbb'…], not ${JSON.stringify(f).slice(0, 60)}`);
+    });
+  }
   if (scene.format && scene.format !== 'bikefree-scene-1') errors.push(`${name}: format must be "bikefree-scene-1"`);
   if (scene.style && !['stylized', 'wireframe'].includes(scene.style)) errors.push(`${name}: style must be "stylized" or "wireframe"`);
   if (scene.life?.kit && !['wildlife', 'coast'].includes(scene.life.kit)) errors.push(`${name}: life.kit must be "wildlife" or "coast"`);
