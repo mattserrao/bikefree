@@ -390,7 +390,7 @@ def dalsnibba():
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'A cool clear morning', 'clouds': 'Cloud in the fjord', 'rain': 'Sleet at the top'}}
     S['farLand'] = {'file': 'routes/scenes/dalsnibba-far.json', 'nearM': 9400, 'holeM': 6800, 'visibilityM': 110000}; S['water'] = {'lakeReachM': 5000}
     w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.24, 'warm': .05, **o}
-    S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [w(0, 700, surface='fresh', tone=1.1, pavedM=6.2, centre=.4), w(700, TOLL, pavedM=6.4, centre=.85, patches=.25), w(TOLL, END, pavedM=5.8, centre=0, patches=.35)]}
+    S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [w(0, 700, surface='fresh', tone=1.1, warm=.01, pavedM=6.2, centre=.4), w(700, TOLL, pavedM=6.4, centre=.85, patches=.25), w(TOLL, END, pavedM=5.8, centre=0, patches=.35)]}
     S['groundMesh'].update(easeM=[7, 26], fineRoad=True); S['switchbacks'] = True; S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .6, 'color': '#868a8b'}
     S['verge']['markers']['climbs'] = [{'name': 'Dalsnibba', 'fromM': 100, 'toM': FIN}]; S['verge']['debris'] = [{'fromM': 11000, 'toM': 19400, 'density': .35}]
     S['mountainRoad'].update(waterfalls=falls('dalsnibba', ((300, 9500),), R, n=20, reach=(220, 1200), gap=320), guardwalls=[{'fromM': 900, 'toM': TOLL, 'dropM': 3, 'openAtBuildingsM': 14}, {'fromM': TOLL + 60, 'toM': FIN - 90, 'dropM': 2.5}], culverts={'fromM': 900, 'toM': END, 'minDepthM': 2, 'maxCount': 50}, chevrons={'fromM': 700, 'chevronDeg': 55},

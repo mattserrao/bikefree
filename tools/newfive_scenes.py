@@ -117,6 +117,7 @@ def amalfi():
     old_town(S, [(20, 520), (PRA - 160, PRA + 160), (AMA - 260, AMA + 200, None, {'sides': ['left']}), (END - 520, END - 90)], region='costiera', seed=71, sun=(26, 232), baked='golden',
              colours={'top': '#3a7cc8', 'horizon': '#d6dde0', 'sun': '#ffd9a6', 'hemiSky': '#ebe6dc', 'hemiGround': '#a89878'}, hemiI=1.7, sunI=3.2, exposure=1.1, saturation=.96, air=.3, lines=True, bounce=.28)
     S['finishView'].update(bearingDeg=150, liftM=20, pushM=10)
+    S['rocks'] = {**S['rocks'], 'kind': 'karst'}   # ([visual review, 21 Dec] the coast's cut limestone in ribs: bedded smeared as streaks on the cut faces)
     return S
 
 
