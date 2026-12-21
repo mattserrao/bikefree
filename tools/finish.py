@@ -131,12 +131,29 @@ SIGHTS = {
 }
 
 
+# [batch 4, fog-and-air] the hand-kept country routes the air rule did not reach (ride_check air3km .25–.61): the far view
+# opened, the place's mood kept — a softer step than the finished routes' (their own light was tuned with the haze in it).
+#   rid: (fogNearM, fogFarM, airDensity, haze strength, haze rangeM) — floors for the distances, ceilings for the thickness
+AIR_SOFT = {r: (4500, 45000, 1.4e-4, .36, 10000) for r in ('ventoux', 'alpedhuez', 'km18', 'picodeaguila', 'cocora', 'cipressapoggio', 'siena', 'ghisallo', 'sacalobra')}
+AIR_SOFT['sacalobra'] = (5500, 55000, 1e-4, .3, 12000)      # (by the sea, the air low and thick: a little more)
+AIR_SOFT['roubaix'] = (3200, 32000, 2.2e-4, .5, 7000)      # (the north's grey morning stays grey, but the next village shows)
+
+
+def air_soft(S, near, far, dens, hs, hr):
+    A = S.get('atmosphere') or {}
+    S['atmosphere'] = {**A, 'fogNearM': max(A.get('fogNearM', 0), near), 'fogFarM': max(A.get('fogFarM', 0), far), 'airDensity': min(A.get('airDensity', dens), dens)}
+    H = (S.get('vista') or {}).get('haze')
+    if H: S['vista']['haze'] = {**H, 'strength': min(H.get('strength', hs), hs), 'rangeM': max(H.get('rangeM', 0), hr)}
+    return S
+
+
 def apply(rid, S):
     S = homes(rid, S)
     if rid in SIGHTS and not S.get('sights'): S['sights'] = SIGHTS[rid]
     q = FINISH.get(rid)
     if not q:      # (finished by hand before, or a city: the fine trees only — the owner's word, 20 Dec 2026: "approved")
         if isinstance(S.get('trees'), dict) and (S.get('suite') or {}).get('trees'): S['trees'] = {'look': 'fine', 'trunks': 'v2', **S['trees']}
+        if rid in AIR_SOFT: S = air_soft(S, *AIR_SOFT[rid])
         return S
     sc, rl = CLIMATE[q['climate']]
     if 'scrub' not in S and 'scrub' not in q['no']:
@@ -154,6 +171,7 @@ def apply(rid, S):
     if 'light' not in q['no'] and (A.get('fogNearM', 99999) < 6000 or A.get('airDensity', 0) > 8e-5):
         S['atmosphere'] = {**A, 'fogNearM': max(A.get('fogNearM', 0), 7000), 'fogFarM': max(A.get('fogFarM', 0), 70000), 'airDensity': min(A.get('airDensity', 6e-5), 6e-5)}
         if S.get('vista', {}).get('haze'): S['vista']['haze'] = {**S['vista']['haze'], 'strength': min(S['vista']['haze'].get('strength', .2), .22), 'rangeM': max(S['vista']['haze'].get('rangeM', 0), 14000)}
+    elif rid in AIR_SOFT: S = air_soft(S, *AIR_SOFT[rid])      # (a light kept by hand: the softer step)
     if q['haze'] and S.get('vista'): S['vista']['haze'] = {**(S['vista'].get('haze') or {}), **q['haze']}
     if isinstance(S.get('trees'), dict) and S.get('suite', {}).get('trees'):
         S['trees'] = {'look': 'fine', 'trunks': 'v2', **S['trees']}; T = S['suite']['trees']      # (trunks v2: the owner, 20 Dec 2026, "on everywhere")
