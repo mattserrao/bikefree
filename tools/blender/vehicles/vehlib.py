@@ -29,10 +29,10 @@ def rgb(h): return tuple(int(h.lstrip('#')[i:i + 2], 16) / 255 for i in (0, 2, 4
 
 class Parts:
     """A vehicle as parts: each a bmesh with one colour, smooth (a body: shared corners) or flat (trim)."""
-    def __init__(s, name): s.name, s.parts = name, []
+    def __init__(s, name): s.name, s.parts, s.axle = name, [], None
 
     def add(s, bm, col, smooth=False):
-        s.parts.append((bm, col, smooth)); return bm
+        s.parts.append((bm, col, smooth, s.axle)); return bm
 
     def box(s, x0, x1, y0, y1, z0, z1, col, bevel=0, seg=1, smooth=False):
         bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
@@ -61,10 +61,11 @@ class Parts:
     def shift(s, frm, dx=0, dy=0, dz=0):
         M = Matrix.Translation((dx, dy, dz))
         for bm, *_ in s.parts[frm:]: bm.transform(M)
+        s.parts[frm:] = [(b, c, sm, None if a is None else (a[0] + dz, a[1] + dy)) for b, c, sm, a in s.parts[frm:]]
 
     def objects(s):
         out = []
-        for i, (bm, col, smooth) in enumerate(s.parts):
+        for i, (bm, col, smooth, _a) in enumerate(s.parts):
             me = bpy.data.meshes.new(f'{s.name}{i}'); bm.to_mesh(me); bm.free()
             o = bpy.data.objects.new(f'{s.name}{i}', me); bpy.context.collection.objects.link(o)
             c = rgb(col) if isinstance(col, str) else col; o['tint'] = list(c); o['flat'] = not smooth
@@ -89,8 +90,9 @@ def export(path, assets, note=''):
 def wheel(m, x, y, r, lod, w=.21, rim=RIM, spokes=5, well=True):
     """a tyre with its rim and hub on the side x (+ right, − left), its arch's dark well behind it"""
     L = LOD[lod]; s = 1 if x > 0 else -1; n = L['ws']
-    if well and lod < 2: m.cyl((x - s * (w + .14), y, r + .015), (x - s * .02, y, r + .015), r + .06, WELL, n, caps=False, smooth=False)
-    m.cyl((x - s * w, y, r), (x, y, r), r, TYRE, n)
+    m.axle = None
+    if well and lod < 2: m.cyl((x - s * (w + .14), y, r + .055), (x - s * .02, y, r + .055), r + .055, WELL, n, caps=False, smooth=False)   # (its foot at the ground, not under it)
+    m.axle = (r, y); m.cyl((x - s * w, y, r), (x, y, r), r, TYRE, n)
     if lod < 2:
         m.cyl((x - s * .03, y, r), (x + s * .008, y, r), r * .68, rim, n)
         if L['fine']: m.cyl((x, y, r), (x + s * .012, y, r), r * .5, '#5c6064' if rim != BLACK else '#2a2c2e', n)
@@ -99,6 +101,7 @@ def wheel(m, x, y, r, lod, w=.21, rim=RIM, spokes=5, well=True):
                 a = k / spokes * tau
                 m.mesh([(x + s * .014, y + math.cos(a + d) * q, r + math.sin(a + d) * q) for d, q in ((-.3, r * .14), (-.16, r * .6), (.16, r * .6), (.3, r * .14))], [(0, 1, 2, 3)], rim)
             m.cyl((x + s * .01, y, r), (x + s * .03, y, r), r * .16, rim, 10)
+    m.axle = None   # (the wheel's parts done: what follows doesn't turn)
 
 
 def arch(m, x, y, r, lod, col, depth=.06):
@@ -229,7 +232,7 @@ def suv(m, lod, paint='#4a5a48', L=4.55, W=1.85, rim=RIM, spare=False, rack=Fals
         for y in (-1.4, -.6, .25): m.box(-W / 2 + .16, W / 2 - .16, y * k, y * k + .05, 1.78, 1.82, BLACK)
 
 
-def pickup(m, lod, paint='#d8d9d6', L=5.3, W=1.86, rim=RIM, bed='#3a3c3e', double=False, load=None):
+def pickup(m, lod, paint='#d8d9d6', L=5.3, W=1.86, rim=RIM, bed='#3a3c3e', double=False, load=None, bumper=BLACK, grille=BLACK, boxy=0):
     """a pickup ('ute', 'bakkie', 'camioneta'): a cab and an open load bed"""
     k = L / 5.3; cab_back = (-.35 if double else .15) * k
     top = car(m, lod, L, W, [(y * k, z) for y, z in ((-2.65, .78), (-2.6, 1.04), (cab_back / k - .06, 1.04), (cab_back / k + .02, 1.72), (.95, 1.78), (1.45, 1.22), (2.25, 1.08), (2.6, .92), (2.65, .66))],
@@ -239,7 +242,7 @@ def pickup(m, lod, paint='#d8d9d6', L=5.3, W=1.86, rim=RIM, bed='#3a3c3e', doubl
     if lod < 2:
         m.box(-W / 2 + .1, W / 2 - .1, -L / 2 + .12, cab_back - .1, 1.0, 1.06, bed)
         for s in (1, -1): m.box(*sorted((s * (W / 2 - .02), s * (W / 2 - .1))), -L / 2 + .06, cab_back - .05, 1.06, 1.12, paint)
-    fittings(m, lod, L, W, .8, .82, top, wide=.34, h=.14, hr=.26, mirror_y=(cab_back / k + .75) * k, mirror_z=1.16, rear_bar=True)
+    fittings(m, lod, L, W, .8, .82, top, wide=.34, h=.14, hr=.26, mirror_y=(cab_back / k + .75) * k, mirror_z=1.16, rear_bar=True, bumper=bumper, grille=grille)
     if load and lod < 2: load(m, lod, -L / 2 + .2, cab_back - .15, W - .3)
 
 
@@ -377,3 +380,44 @@ def ape(m, lod, paint='#4f7f9a', bed='#9c9a90'):
     for s in (1, -1): m.box(*sorted((s * .62, s * .56)), -1.35, .22, .55, .95, bed)
     m.box(-.62, .62, -1.35, -1.29, .55, .95, bed)
     if lod < 2: m.ball((0, 1.08, .52), .1, LAMP, sq=(1.2, .5, 1)); m.box(-.12, .12, 1.12, 1.14, .3, .42, PLATE)
+
+
+# --------------------------------------------------------------------------------------------- the game's own vehicles (js/world/toolbox/life/figures/vehicle-data.js)
+PAINT = '#fe01fe'   # the instance's paint: a build marks it with this colour, the export writes part 0 (white, tinted in the shader)
+PART_OF = {PAINT: 0, GLASS: 2, LAMP: 10, RED: 11}
+
+
+def mesh_data(m):
+    """A Parts as one indexed mesh in the game's axes (Blender x, y, z → three −x, z, y: Y up, the nose +Z): positions, normals, sRGB colours,
+    and per corner (part, wheel, axle height, axle z) as vehicles.js's aVeh"""
+    P, N, C, A, I, seen = [], [], [], [], [], {}
+    for bm, col, smooth, axle in m.parts:
+        bm = bm.copy(); bmesh.ops.triangulate(bm, faces=bm.faces); bm.normal_update()
+        hexc = col.lower() if isinstance(col, str) else '#%02x%02x%02x' % tuple(int(v * 255) for v in col)
+        part = PART_OF.get(hexc, 1); c = (255, 255, 255) if part == 0 else tuple(int(v * 255 + .5) for v in rgb(hexc)); a = (part, 1 if axle else 0, *(axle or (0, 0)))
+        for f in bm.faces:
+            for v in f.verts:
+                n = v.normal if smooth else f.normal; q = (round(-v.co.x, 3), round(v.co.z, 3), round(v.co.y, 3)); nn = (round(-n.x, 2), round(n.z, 2), round(n.y, 2))
+                k = (q, nn, c, a)
+                if k not in seen: seen[k] = len(P); P.append(q); N.append(nn); C.append(c); A.append(a)
+                I.append(seen[k])
+        bm.free()
+    return P, N, C, A, I
+
+
+def write_js(path, models):
+    """models: kind → (lod0 Parts, lod1, lod2). Positions int16 (mm), normals int8, colours uint8, aVeh as int16 (part, wheel, axle y mm, axle z mm), index uint16."""
+    import base64, json, struct
+    b64 = lambda fmt, vals: base64.b64encode(struct.pack('<%d%s' % (len(vals), fmt), *vals)).decode()
+    out, stats = {}, {}
+    for kind, levels in models.items():
+        out[kind] = []
+        for l, m in enumerate(levels):
+            P, N, C, A, I = mesh_data(m)
+            assert len(P) < 65535, f'{kind} {l}: {len(P)} corners'
+            out[kind].append({'p': b64('h', [int(round(v * 1000)) for q in P for v in q]), 'n': b64('b', [max(-127, min(127, int(round(v * 127)))) for q in N for v in q]), 'c': b64('B', [v for q in C for v in q]),
+                              'a': b64('h', [int(v) if i < 2 else int(round(v * 1000)) for q in A for i, v in enumerate(q)]), 'i': b64('H', I), 'tris': len(I) // 3})
+            stats[f'{kind}-{l}'] = len(I) // 3
+    full = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), path)
+    with open(full, 'w') as f: f.write('// GENERATED by tools/blender/vehicles/shared.py: do not edit. The shared vehicles (vehicle library, plan V1/V2), three levels each: see cars.js, vehicles.js.\nexport const VEHICLE_DATA = ' + json.dumps(out, separators=(',', ':')) + ';\n')
+    print(f'  {path}: ' + ', '.join(f'{k} {v}' for k, v in stats.items()) + f' tris · {os.path.getsize(full) / 1e6:.2f} MB')

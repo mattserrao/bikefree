@@ -10,6 +10,7 @@ import * as THREE from '../../../../../vendor/three.js';
 import { posedFigure, CLIP, randomLook, FIT } from './people.js';
 import { nightGlowShader } from '../../materials/night-glow.js';
 import { anchor } from '../../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
+import { vehicleModel } from './vehicle-models.js';   // [plan V2, 21 Dec] the kinds modelled with the vehicle library (motorbikes and the Red Jammer keep their builders: they carry riders)
 
 export const VEHICLE_KINDS = ['sedan', 'hatch', 'suv', 'pickup', 'van', 'taxi', 'bus', 'rv', 'camper', 'moto', 'jammer'];
 // length in metres (traffic spacing) and default paint, where a kind has one
@@ -334,7 +335,8 @@ function vehicleGeometry(kind, lod = 'hi') {
   const key = `${kind}|${lod}`;
   if (!CACHE.has(key)) {
     let seed = 4242 + kind.length * 97; const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    const M = new VehBuilder(lod === 'lo'); BUILD[kind](M, { rand }); CACHE.set(key, M.geometry());
+    const g = kind === 'moto' || kind === 'jammer' ? null : vehicleModel(kind, lod === 'lo' || lod === 'far' ? 2 : 0, 'aVeh');
+    if (g) CACHE.set(key, g); else { const M = new VehBuilder(lod === 'lo'); BUILD[kind](M, { rand }); CACHE.set(key, M.geometry()); }
   }
   return CACHE.get(key);
 }
