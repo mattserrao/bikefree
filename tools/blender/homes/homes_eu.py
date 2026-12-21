@@ -320,6 +320,43 @@ reg('im', 'shop', 'centre', 8, 10, floors=2, fh=3.0, win_=[0, 2], extras=('shop'
 @model('im', 'chapel', 'centre', 8, 14, 11)
 def _(m): church(m, 8, 14, 'lime', 'slate', tower='bell', sur='#c8c0b0', dc='#2a2a28', pitch=.8)
 
+# ---------------------------------------------------------------------------------------------- the Pyrenees (the Tourmalet) [toolbox regions, 21 Dec 2026]
+region('py', 'pyrenees', native=['tourmalet'], walls=['#8f8a80', '#9a9488', '#a8a296', '#e8e2d4', '#857f76'], trims=[['#4a3a2a', SLATE], ['#5a6a5a', SLATE], ['#7a3a2a', SLATE], ['#8a8a7a', SLATE]], farm=['fm_staccionata', 'fm_rotoballe', 'fm_muro', 'fm_meli'], wear=.35, under={'color': '#8f8a80', 'surface': 2})
+PY = dict(wall='rubble', rk='slate', ws='case', trim='#4a3a2a', tp=2, sur='#a8a296', door='board', dc='#4a3a2a', base=0, pitch=.95, out=.35, gab=.25, axis='y')
+reg('py', 'maison', 'house', 10, 9, floors=2, fh=2.8, win_=[2, 3], _d=PY)
+reg('py', 'ferme', 'house', 13, 11, floors=2, fh=2.9, win_=[2, 3], dw=2.4, chim=((3, -4),), _d=PY)
+reg('py', 'chaulee', 'house', 9, 9, floors=2, fh=2.8, win_=[2, 2], _d={**PY, 'wall': 'lime', 'sur': '#e8e2d4'})
+reg('py', 'bourg', 'row', 8, 11, floors=3, fh=2.8, win_=[1, 2, 2], extras=('balcony',), _d={**PY, 'wall': 'plaster', 'ws': 'plainsh', 'sur': '#e0dace'})
+reg('py', 'grange', 'out', 9, 8, win_=0, side_win=0, back_win=0, dw=2.8, role='shed', _d={**PY, 'pitch': 1.05})
+@model('py', 'eglise', 'centre', 10, 18, 22)
+def _(m): church(m, 10, 18, 'rubble', 'slate', tower='front', th=16, spire=7, sur='#a8a296', dc='#4a3a2a', pitch=.9)
+reg('py', 'auberge', 'centre', 12, 10, floors=3, fh=2.9, win_=[2, 4, 4], extras=('awning', 'shop'), _d={**PY, 'wall': 'plaster', 'ws': 'plainsh', 'sur': '#e0dace'})
+
+# ---------------------------------------------------------------------------------------------- the Southern Carpathians (the Transfăgărășan's north foot) [toolbox regions, 21 Dec 2026]
+region('ro', 'carpathia', native=['transfagarasan'], walls=['#e8d8a8', '#a8c0d0', '#d8e0c0', '#f0e4d0', '#e0c8a8', '#c8d0d8'], trims=[['#5a4030', TILE], ['#3f5a3a', TILE], ['#6a3a2a', TILE], ['#4a5a6a', TILE]], farm=['fm_staccionata', 'fm_rotoballe', 'fm_pagliaio', 'fm_meli', 'fm_mais'], wear=.3, under={'color': '#b8ac96', 'surface': 2})
+RO = dict(wall='plaster', rk='tile', ws='case', trim='#5a4030', tp=2, sur='#f2ece0', door='panel', dc='#5a4030', base=.5, bk='#9a9488', pitch=.85, out=.4, gab=.35, axis='y')
+reg('ro', 'casa', 'house', 8, 13, floors=1, fh=3.0, win_=[2], extras=('band',), _d=RO)
+reg('ro', 'gospodarie', 'house', 9, 15, floors=2, fh=2.9, win_=[2, 2], _d=RO)
+reg('ro', 'sat', 'row', 8, 12, floors=1, fh=3.1, win_=[2], extras=('band',), _d=RO)
+reg('ro', 'cabana', 'house', 9, 8, floors=2, fh=2.7, ground='rubble', wall='timber', win_=[2, 2], extras=('wbalcony',), _d={k: v for k, v in RO.items() if k != 'wall'} | {'rk': 'shingle', 'pitch': .7})
+@model('ro', 'sura', 'out', 10, 8, 7.5, role='shed')
+def _(m): barn(m, 10, 8, 3.6, 'timber', 'tile', pitch=.8)
+@model('ro', 'biserica', 'centre', 10, 20, 26)
+def _(m): church(m, 10, 20, 'lime', 'tile', tower='front', th=20, spire=8, sur='#e8e2d4', dc='#5a4030', tcol='#5a6a6a', pitch=.7)
+reg('ro', 'magazin', 'centre', 10, 10, floors=1, fh=3.2, win_=[0], extras=('shop', 'awning'), _d={**RO, 'axis': 'x'})
+
+# ---------------------------------------------------------------------------------------------- Campania (the Amalfi Coast) [toolbox regions, 21 Dec 2026]
+region('cm', 'campania', native=['amalfi'], walls=['#f2e0b0', '#f0c8a0', '#f6f0e0', '#e8b8a0', '#f4d8c0', '#ffffff', '#e8d0a0'], trims=[['#3f6a3a', TILE], ['#2f5a7a', TILE], ['#6a4a30', TILE], ['#f2efe6', TILE]], farm=['fm_fascia', 'fm_agrumi', 'fm_vigna', 'fm_muro'], wear=.25, under={'color': '#c8b8a0', 'surface': 2})
+CM = dict(wall='plaster', roof_='flat', ws='shutter', sur='#f6f0e0', door='arch', dc='#3f6a3a', base=.3, bk='#c8bca8', par=.4)
+reg('cm', 'casa', 'house', 9, 8, floors=2, fh=3.0, win_=[2, 2], extras=('balcony',), _d=CM)
+reg('cm', 'villa', 'house', 12, 10, floors=3, fh=3.2, win_=[2, 3, 3], extras=('balcony', 'band'), _d=CM)
+reg('cm', 'volta', 'house', 8, 8, H=4.4, win_=1, extras=('dome',), _d=CM)
+reg('cm', 'scala', 'row', 7, 10, floors=3, fh=3.0, win_=[1, 2, 2], extras=('balcony',), _d=CM)
+reg('cm', 'limonaia', 'out', 8, 6, H=2.6, win_=0, side_win=0, back_win=0, door='board', role='shed', _d={**CM, 'wall': 'rubble', 'sur': '#b8ac96'})
+@model('cm', 'chiesa', 'centre', 11, 20, 22)
+def _(m): church(m, 11, 20, 'white', 'tile', tower='side', th=17, dome=True, sur='#f6f0e0', dc='#3f6a3a', pitch=.3)
+reg('cm', 'bottega', 'centre', 9, 10, floors=2, fh=3.2, win_=[0, 2], extras=('shop', 'awning'), _d=CM)
+
 if __name__ == '__main__':
     only = sys.argv[1:]; NOTE = 'tools/blender/homes/homes_eu.py'
     for k in INFO:

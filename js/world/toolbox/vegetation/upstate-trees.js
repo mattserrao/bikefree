@@ -796,12 +796,14 @@ const V2_STEMS = {
   icho: ['plain', 'ridged'], shidare: ['gnarled', 'lenticel'],
   tawhai: ['beech', 'lenticel'], tawhairiki: ['beech', 'ridged'], maplegold: ['plain'], maplered: ['plain'], wiro: ['willow', 'ridged'],
   bjork: ['birch'], rogn: ['plain', 'lenticel'], older: ['plain', 'lenticel'],
+  carballo: ['oak', 'ridged'], alcornoque: ['gnarled', 'ridged'], prinari: ['gnarled', 'ridged'], paltin: ['plain', 'ridged'], knotwilg: ['willow', 'ridged'], peuplier: ['plain', 'ridged'],
+  tuliptree: ['plain', 'ridged'], sycamoreA: ['oak', 'mottled'], blackwalnut: ['oak', 'ridged'], blackoak: ['oak', 'ridged'], liveoak: ['gnarled', 'ridged'],   // [toolbox regions]
   cottonwood: ['oak', 'ridged'], aash: ['oak', 'ridged'], rolive: ['gnarled', 'ridged'], tamarisk: ['gnarled', 'ridged'], cwillow: ['willow', 'ridged'], gambel: ['gnarled', 'ridged'], selm: ['oak', 'ridged'],
 };
 let V2_STAMPED = false;
 function stampStems() {
   if (V2_STAMPED) return; V2_STAMPED = true;
-  for (const T of [SPECIES, FOREST_FORMS, PARK_SPECIES, ANDES_SPECIES, ITALIA_SPECIES, JAPAN_SPECIES, AOTEAROA_SPECIES, NORGE_SPECIES, DESERT_SPECIES])
+  for (const T of [SPECIES, FOREST_FORMS, PARK_SPECIES, ANDES_SPECIES, ITALIA_SPECIES, JAPAN_SPECIES, AOTEAROA_SPECIES, NORGE_SPECIES, DESERT_SPECIES, REGION_SPECIES])
     for (const [name, o] of Object.entries(T)) { const v = V2_STEMS[name]; if (v) { o.stem = v[0]; if (v[1]) o.bark2 = KIND[v[1]]; } }
 }
 /** The kit: every species' variants in three levels of detail, and the understory pieces. */
@@ -995,6 +997,34 @@ const DESERT_SPECIES = {
     levels: [[5, .45, .8, .46], [4, .35, .7, .26], [3, .35, .6, .13]],
     greens: ['#56773a', '#5f803f'], fall: ['#b9a84a', '#c6b553', '#a8a04a'], turn: [.5] },
 };
+// [toolbox regions, 21 Dec 2026] the grown broadleaves of the regions that borrowed another's (makeUpstateTrees({ regional: true }); packs
+// iberia, hellas, carpathia, lowland, appalachia, sierra): the Atlantic oak of the Basque coast, Asturias and Flanders; the cork oak; the
+// Greek hills' kermes oak; the Carpathian sycamore; Flanders' pollard willow and Lombardy poplar; Pennsylvania's tulip tree, sycamore and
+// black walnut; California's black oak and coast live oak. The conifers are endless-trees.js EXTRA's (greekfir, aleppo, uncinata, sequoia …)
+const REGION_SPECIES = {
+  carballo: { H: 18, R: 7, fork: .32, trunkR: .5, trunk: '#5a5046', bark: BARK, gnarl: .55, up: .02,
+    levels: [[6, .35, .95, .46], [4, .35, .72, .26], [3, .35, .6, .13]], greens: ['#4f7236', '#5a7d3c', '#466830'], fall: ['#a8803f', '#b58b45'], turn: [0] },
+  alcornoque: { H: 10, R: 5.5, fork: .26, trunkR: .4, trunk: '#9a5e3e', bark: BARK, gnarl: .65, up: .01, stems: 2,
+    levels: [[5, .35, .95, .46], [4, .35, .72, .26], [3, .35, .6, .13]], greens: ['#3e5a34', '#47643a', '#36502e'], fall: ['#3e5a34', '#47643a'], turn: [0] },
+  prinari: { H: 5, R: 3, fork: .2, trunkR: .16, trunk: '#5a4e44', bark: BARK, gnarl: .7, up: .02, stems: 3,
+    levels: [[5, .35, .9, .45], [4, .35, .7, .25], [3, .35, .6, .12]], greens: ['#3f5a32', '#4a6638', '#365030'], fall: ['#3f5a32', '#4a6638'], turn: [0] },
+  paltin: { H: 20, R: 7, fork: .36, trunkR: .46, trunk: '#7a7064', bark: BARK, gnarl: .25, up: .05,
+    levels: [[6, .35, .9, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#4f7a38', '#5a843e', '#477034'], fall: ['#c9a23a', '#d4ae44'], turn: [0] },
+  knotwilg: { leaf: .7, H: 6.5, R: 3.2, fork: .55, trunkR: .45, trunk: '#6a6052', bark: BARK, gnarl: .3, up: .3,
+    levels: [[14, .92, .35, .42], [3, .3, .4, .2], [2, .4, .4, .1]], greens: ['#8aa070', '#94a87a', '#7f966a'], fall: ['#b8b05a'], turn: [0] },
+  peuplier: { leaf: .7, H: 24, R: 2.2, fork: .1, trunkR: .4, trunk: '#6f6a60', bark: BARK, leader: true, gnarl: .15, up: .25,
+    levels: [[12, .1, .18, .3], [3, .3, .3, .12], [2, .4, .4, .06]], greens: ['#5f8840', '#6a9248', '#557c3a'], fall: ['#d8c040'], turn: [0] },
+  tuliptree: { H: 32, R: 5.5, fork: .6, trunkR: .55, trunk: '#6b6459', bark: PLATED, leader: true, gnarl: .15, up: .1,
+    levels: [[7, .58, .6, .25], [4, .3, .62, .15], [3, .35, .6, .085]], greens: ['#5f8a3c', '#6a9444', '#558034'], fall: ['#d9b83a', '#e4c44a'], turn: [0] },
+  sycamoreA: { H: 26, R: 8, fork: .35, trunkR: .55, trunk: '#d8d2c2', bark: WHITE, gnarl: .45, up: .03,
+    levels: [[6, .35, .9, .46], [4, .35, .72, .26], [3, .35, .6, .13]], greens: ['#6a8a42', '#74944a', '#5f803c'], fall: ['#b89a4a'], turn: [0] },
+  blackwalnut: { leaf: .8, H: 22, R: 7, fork: .4, trunkR: .48, trunk: '#3e3630', bark: PLATED, gnarl: .35, up: .03,
+    levels: [[5, .4, .85, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#7a9a48', '#86a452', '#6f8f40'], fall: ['#c9b84a'], turn: [0] },
+  blackoak: { H: 20, R: 7.5, fork: .32, trunkR: .5, trunk: '#3f3832', bark: BARK, gnarl: .5, up: .03,
+    levels: [[6, .35, .95, .46], [4, .35, .72, .26], [3, .35, .6, .13]], greens: ['#5a7a3a', '#66843f', '#4f7034'], fall: ['#b8823a'], turn: [0] },
+  liveoak: { H: 12, R: 8, fork: .22, trunkR: .5, trunk: '#4f463e', bark: BARK, gnarl: .8, up: -.02, stems: 2, flat: true,
+    levels: [[6, .3, 1.0, .5], [4, .35, .75, .28], [3, .35, .6, .14]], greens: ['#3d5530', '#465e36', '#36502c'], fall: ['#3d5530', '#465e36'], turn: [0] },
+};
 // [shrub style, 27 Nov] faceted (flat-shaded, a shade per facet, ragged lumps): the kit is built smooth for the grown
 // trees' leaf clumps, and these read as bunches of balls ("circular balls … not the desired style")
 const desertConifer = (seed, o, lod) => withSmooth(false, () => desertConiferBody(seed, o, lod));
@@ -1139,15 +1169,15 @@ function muteFall(hex) {
   return '#' + _mc.setHSL(h, _hsl.s * (_hsl.h < .16 ? .58 : .8), Math.min(.6, _hsl.l * 1.04 + .02)).getHexString();
 }
 
-export function makeUpstateTrees({ fine = false, oldGrowth = false, park = false, bushes = false, desert = false, andes = false, italia = false, japan = false, aotearoa = false, norge = false, kaap = false, southern = false, maghreb = false, cordillera = false, austral = false, centralpark = false, only = null, limbColour = false, shapes = true, summer = false, fallMute = false, shrubTurn = 1, trunks = null } = {}) {
+export function makeUpstateTrees({ fine = false, oldGrowth = false, park = false, bushes = false, desert = false, andes = false, italia = false, japan = false, aotearoa = false, norge = false, kaap = false, southern = false, maghreb = false, cordillera = false, austral = false, centralpark = false, regional = false, only = null, limbColour = false, shapes = true, summer = false, fallMute = false, shrubTurn = 1, trunks = null } = {}) {
   // [trunks v2, 20 Dec] trunks: 'v2' builds the kit with the shared trunk kit's trunks and limbs (trunks.js); null keeps the caller's
-  if (trunks) return withTrunks(trunks, () => makeUpstateTrees({ fine, oldGrowth, park, bushes, desert, andes, italia, japan, aotearoa, norge, kaap, southern, maghreb, cordillera, austral, centralpark, only, limbColour, shapes, summer, fallMute, shrubTurn }));
+  if (trunks) return withTrunks(trunks, () => makeUpstateTrees({ fine, oldGrowth, park, bushes, desert, andes, italia, japan, aotearoa, norge, kaap, southern, maghreb, cordillera, austral, centralpark, regional, only, limbColour, shapes, summer, fallMute, shrubTurn }));
   LIMB_COLOUR = !!limbColour; FALL_MUTE = !!fallMute; FINE_LOOK = !!fine;
-  try { return makeKit({ oldGrowth, park, bushes, desert, andes, italia, japan, aotearoa, norge, kaap, southern, maghreb, cordillera, austral, centralpark, only, shapes, summer, shrubTurn }); } finally { LIMB_COLOUR = false; FALL_MUTE = false; FINE_LOOK = false; }
+  try { return makeKit({ oldGrowth, park, bushes, desert, andes, italia, japan, aotearoa, norge, kaap, southern, maghreb, cordillera, austral, centralpark, regional, only, shapes, summer, shrubTurn }); } finally { LIMB_COLOUR = false; FALL_MUTE = false; FINE_LOOK = false; }
 }
 
 /** shapes: the main hardwoods in SHAPES forms (false: one each — phones, whose atlas memory is a quarter of a laptop's). */
-function makeKit({ oldGrowth = false, park = false, bushes = false, desert = false, andes = false, italia = false, japan = false, aotearoa = false, norge = false, kaap = false, southern = false, maghreb = false, cordillera = false, austral = false, centralpark = false, only = null, shapes: manyShapes = true, summer = false, shrubTurn = 1 } = {}) {
+function makeKit({ oldGrowth = false, park = false, bushes = false, desert = false, andes = false, italia = false, japan = false, aotearoa = false, norge = false, kaap = false, southern = false, maghreb = false, cordillera = false, austral = false, centralpark = false, regional = false, only = null, shapes: manyShapes = true, summer = false, shrubTurn = 1 } = {}) {
   // [plants phase 0, 27 Nov] `only`: the species a map actually plants (its tree mix, its snag). Every species and shrub
   // built is a row of the impostor atlas, whose memory is fixed, so a row nobody sees costs every tree that is seen
   // its sharpness: Out West built 85 rows and drew ~28 (the upstate hardwoods, conifers and understory never appear)
@@ -1236,6 +1266,11 @@ function makeKit({ oldGrowth = false, park = false, bushes = false, desert = fal
         species[name] = { h: o.H, r: o.R, variants: [0, 1].map((v) => [0, 1, 2].map((lod) => grow(6101 + k * 53 + v * 17, varyForm(o, v, 0, k), lod, 0))), turn: [0, 0] };
       }
       Object.assign(species, makeNorgeForms(want));
+    }
+    if (regional) for (const [name, o] of Object.entries(REGION_SPECIES)) {   // [toolbox regions, 21 Dec]
+      if (!want(name)) continue;
+      const k = Object.keys(REGION_SPECIES).indexOf(name);
+      species[name] = { h: o.H, r: o.R, variants: (FINE_LOOK ? [0, 1, 2, 3] : [0, 1]).map((v) => [0, 1, 2].map((lod) => grow(6501 + k * 53 + v * 17, FINE_LOOK ? varyForm(ageOf(o, v), v, 0, k) : varyForm(o, v, 0, k), lod, 0))), turn: FINE_LOOK ? [0, 0, 0, 0] : [0, 0] };
     }
     if (desert) {
       for (const [name, o] of Object.entries(DESERT_SPECIES)) {

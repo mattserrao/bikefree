@@ -1784,7 +1784,7 @@ export class StylizedTerrain {
       const common = makeEndlessTrees({ fine, trunks, summer: this.config.season !== 'fall', only: new Set(Object.values(swap)), shapes: !onPhone });
       // ([hetchhetchy] a species the common kit doesn't grow — the desert kit's ponderosa, its oaks — grown on its own)
       const missing = new Set(Object.values(swap).filter((sp) => !common.species[sp]));
-      if (missing.size) Object.assign(common.species, makeUpstateTrees({ fine, trunks, desert: true, andes: true, italia: true, japan: true, aotearoa: true, norge: true, kaap: true, southern: true, maghreb: true, cordillera: true, austral: true, centralpark: true, only: missing }).species);   // ([km18, 12 Dec] andes: the Valle del Cauca's)
+      if (missing.size) Object.assign(common.species, makeUpstateTrees({ fine, trunks, desert: true, andes: true, italia: true, japan: true, aotearoa: true, norge: true, kaap: true, southern: true, maghreb: true, cordillera: true, austral: true, centralpark: true, regional: true, only: missing }).species);   // ([km18, 12 Dec] andes: the Valle del Cauca's)
       for (const [name, sp] of Object.entries(swap)) {
         // ([tree pilot] one set of pictures a kind, however many of the pack's models stand for it: the room goes to its ages)
         if (fine && common.species[sp]) { const K = this._oneKind ||= { by: new Map(), to: new Map() }, first = K.by.get(sp); if (first) { K.to.set(name, first); delete kit.species[name]; continue; } K.by.set(sp, name); K.to.set(name, name); }

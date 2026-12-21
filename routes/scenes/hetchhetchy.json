@@ -22,7 +22,7 @@
   "snowLineM": 2900,
   "treelineM": 2700,
   "vegetation": {"density": 1.0, "rocks": false},
-  "suite": {"kit": "common", "note": "Sierra mixed conifer and oak round Hetch Hetchy: ponderosa pine (the desert kit's), sugar pine (white pine), incense cedar (hemlock), California black oak (red oak), canyon live oak (Gambel oak)", "clouds": 0.25, "trees": {"fir0": "ponderosa", "fir1": "whitepine", "pine0": "ponderosa", "pine1": "hemlock", "broadleaf0": "redoak", "broadleaf1": "gambel"}, "vergeCards": {"density": 0.75, "outM": 8, "tint": ["#7f9a4e", "#8fa357", "#6f8a45", "#9aa35c"], "flowers": 0.06}},
+  "suite": {"kit": "common", "note": "Sierra mixed conifer and oak round Hetch Hetchy: ponderosa pine (the desert kit's), sugar pine (white pine), incense cedar (hemlock), California black oak (red oak), canyon live oak (Gambel oak)", "clouds": 0.25, "trees": {"fir0": "incense", "fir1": "sugarpine", "pine0": "ponderosa", "pine1": "incense", "broadleaf0": "blackoak", "broadleaf1": "liveoak"}, "vergeCards": {"density": 0.75, "outM": 8, "tint": ["#7f9a4e", "#8fa357", "#6f8a45", "#9aa35c"], "flowers": 0.06}},
   "timeOfDay": "midday",
   "lighting": {"windowM": 6000, "baked": "midday", "sun": {"elev": 40, "az": 150}, "shade": [1, 0.62], "tune": {"elev": 40, "az": 150, "top": "#3577c6", "horizon": "#d2e0e8", "sun": "#fff0d6", "hemiSky": "#e9eef2", "hemiGround": "#a09c84", "hemiI": 1.6, "sunI": 2.6, "exposure": 1.06}},
   "post": true,
@@ -44,5 +44,6 @@
   "sights": [{"name": "Wapama Falls", "lat": 37.957, "lon": -119.75, "heightM": 400, "wideM": 120, "minDeg": 4}, {"name": "Kolana Rock", "lat": 37.94, "lon": -119.74, "heightM": 600, "wideM": 800}],
   "scrub": {"kinds": {"garrigue": 3, "sage": 2, "tussock": 2, "bracken": 1}, "perHa": 140, "stones": 0.9, "tufts": 0.6, "tuftTint": [0.64, 0.74, 0.38], "edge": {"bush": 2, "sapling": 2, "garrigue": 2}},
   "relief": {"amount": 0.8, "drama": 0.25, "sharpen": 0.9, "gullyM": 440, "depth": 0.2},
-  "treeRows": [{"fromM": 6500, "toM": 9200, "lateralM": 9, "latToM": 70, "everyM": 5, "species": ["pine0", "pine1", "fir0"], "gap": 0.25}, {"fromM": 13300, "toM": 15800, "lateralM": 9, "latToM": 70, "everyM": 6, "species": ["broadleaf0", "broadleaf1", "pine0"], "gap": 0.25}, {"fromM": 24300, "toM": 27100, "lateralM": 9, "latToM": 70, "everyM": 5, "species": ["pine0", "fir0", "fir1"], "gap": 0.25}]
+  "treeRows": [{"fromM": 6500, "toM": 9200, "lateralM": 9, "latToM": 70, "everyM": 5, "species": ["pine0", "pine1", "fir0"], "gap": 0.25}, {"fromM": 13300, "toM": 15800, "lateralM": 9, "latToM": 70, "everyM": 6, "species": ["broadleaf0", "broadleaf1", "pine0"], "gap": 0.25}, {"fromM": 24300, "toM": 27100, "lateralM": 9, "latToM": 70, "everyM": 5, "species": ["pine0", "fir0", "fir1"], "gap": 0.25}],
+  "packs": []
 }

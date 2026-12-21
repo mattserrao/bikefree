@@ -3577,40 +3577,30 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
 ## v1.40.0 — Toolbox regions: fill the missing regions and biomes (branch `toolbox-regions-test`, 21 Dec)
-From the toolbox review of main (21 Dec): routes borrowing another region's plants or houses, routes with none, and
-regions and biomes the toolbox lacks.
+From the toolbox review of main (21 Dec): routes borrowing another region's plants or houses, routes with none, and regions the toolbox
+lacked. Owner's choices: groups A, B, C; wire into the routes; skip the city home sets; Pittsburgh yes, Osnabrück no.
 
-**A. Plant packs** (routes now borrow `alps` / `italia` / `france`)
-- [ ] A1 `iberia` pack: Basque and Asturian beech/oak, Balearic holm oak and scrub, Castilian dry plain → jaizkibel, angliru, sacalobra, madrid
-- [ ] A2 `hellas` pack: Aegean scrub, Greek fir, plane, cypress, olive → santorini, meteora, olympus, athens
-- [ ] A3 `pyrenees` pack → tourmalet
-- [ ] A4 `carpathia` pack → transfagarasan
-- [ ] A5 icefields onto the existing `northern-rockies` pack (now `alps`)
-- [ ] A6 `lowland` pack: poplar rows, pollard willows, hedges → roubaix, flanders
-- [ ] A7 `appalachia` pack → the 10 Pittsburgh routes (now `alps`)
-- [ ] A8 `sierra` pack: giant sequoia, sugar pine, incense cedar, oak woodland → hetchhetchy, bigsur (now no pack)
+**A. Plant packs** (were borrowing `alps` / `italia` / `france`). Seven new packs, 18 new grown kinds, wired by `tools/region_swap.py`
+- [x] A1 `iberia` → jaizkibel, angliru, sacalobra, madrid
+- [x] A2 `hellas` → santorini, meteora, olympus, athens
+- [x] A3 `pyrenees` → tourmalet (no larch, arolla or spruce now: silver fir, mountain pine, Scots pine, beech)
+- [x] A4 `carpathia` → transfagarasan
+- [x] A5 icefields onto `northern-rockies` (alps dropped)
+- [x] A6 `lowland` → roubaix, flanders (pollard willows, Atlantic oak)
+- [x] A7 `appalachia` → the 10 Pittsburgh routes (alps dropped)
+- [x] A8 grown trees for Big Sur (coast redwood, coast live oak) and Hetch Hetchy (incense cedar, sugar pine, black oak, live oak); `sierra` pack in the toolbox
 
 **B. Home sets** (`homes.set`)
-- [ ] B1 `pyrenees` set → tourmalet (borrows dauphine)
-- [ ] B2 `carpathia` set → transfagarasan (borrows salzburg)
-- [ ] B3 `campania` set → amalfi (borrows liguria)
-- [ ] B4 `canadianrockies` set → icefields (borrows rockies)
-- [ ] B5 wire the sets that exist but no route uses: `california` → bigsur, hetchhetchy; `rockies` → goingtothesun; `sydney` → sydney
-- [ ] B6 city routes with no set: paris, madrid, marrakech, tokyo, kyoto, pittsburgh, centralpark
+- [x] B1 `pyrenees` → tourmalet · [x] B2 `carpathia` → transfagarasan · [x] B3 `campania` → amalfi · [x] B4 `canadianrockies` → icefields
+- [x] B5 `sydney` → sydney; `california` villages at Carmel Highlands and Big Sur Village; `rockies` villages at Apgar, Lake McDonald Lodge, Rising Sun and St. Mary. Hetch Hetchy: no settlement on the road, none placed
+- [—] B6 city routes: skipped (owner)
 
 **C. Old-town regions** (`tools/old_town.py` REGIONS)
-- [ ] C1 Greece, Norway, Swiss/Austrian Alps, Pyrenees, Mallorca, Romania, Patagonia, Australia, New Zealand, Taiwan, Hawaii, Isle of Man, US small town
+- [x] C1 13 new regions: cyclades, horio, mallorca, pyrenees, tirol, manx, taiwan, and on the new weatherboard kit (`town_timber.py`, `wb`) fjord, kiwi, bush, mainstreet, paniolo, austral
+- [x] Tourmalet's two old streets (Luz, Barèges) on `pyrenees`
+- [ ] Other routes: waiting on the owner — `old_town()` also resets a route's light and grade
 
-**D. Endless biomes** (`landscape/biomes.js`, six now)
-- [ ] D1 tropical rainforest / cloud forest
-- [ ] D2 Mediterranean scrub
-- [ ] D3 savanna / steppe grassland
-- [ ] D4 high plateau (puna / páramo)
-- [ ] D5 wetland / rice terraces
-- [ ] D6 temperate rainforest (fjord / Patagonian)
-
-**E. Planned region**
-- [ ] E1 Vietnam kit (pack, home set, old town) ahead of its routes
+**D, E** (endless biomes, Vietnam kit): not in this branch (owner)
 
 ## v1.39.0 — Runs 2 and 3: towns, house sets, trunks v2, the first sights (PRs #248–#255, 20 Dec)
 

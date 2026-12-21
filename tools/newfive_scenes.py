@@ -118,6 +118,7 @@ def amalfi():
              colours={'top': '#3a7cc8', 'horizon': '#d6dde0', 'sun': '#ffd9a6', 'hemiSky': '#ebe6dc', 'hemiGround': '#a89878'}, hemiI=1.7, sunI=3.2, exposure=1.1, saturation=.96, air=.3, lines=True, bounce=.28)
     S['finishView'].update(bearingDeg=150, liftM=20, pushM=10)
     S['rocks'] = {**S['rocks'], 'kind': 'karst', 'cutFace': .9}   # ([visual review, 21 Dec] the coast's cut limestone in ribs: bedded smeared as streaks on the cut faces)
+    S['homes'] = {**S.get('homes', {'map': True, 'seed': 7}), 'set': 'campania'}      # [toolbox regions, 21 Dec 2026] the region's own houses (tools/blender/homes)
     return S
 
 
@@ -143,9 +144,10 @@ def tourmalet():
     IT.fill(S, [(300, BAR - 300, [('fr_mas', 18, 10), ('fr_ruches', 10, 4), ('fr_borie', 14, 6)]), (BAR + 300, SUP - 300, [('fr_borie', 14, 6), ('fr_stele', 7, 3), ('fr_jalon', 6, 2)]),
                 (SUP + 300, END - 200, [('fr_jalon', 6, 2), ('fr_borie', 14, 6), ('fr_stele', 7, 3)])], 220)
     S.setdefault('andenes', {'zones': []})      # ([still rough] Luz's street and Barèges's one street)
-    old_town(S, [(20, 420), (BAR - 260, BAR + 180)], region='dauphine', seed=72, sun=(30, 140), baked='morning',
+    old_town(S, [(20, 420), (BAR - 260, BAR + 180)], region='pyrenees', seed=72, sun=(30, 140), baked='morning',
              colours={'top': '#3578cc', 'horizon': '#cfdde2', 'sun': '#ffe0b0', 'hemiSky': '#e8ebec', 'hemiGround': '#8f9a72'}, hemiI=1.65, sunI=3.1, exposure=1.08, saturation=.98, air=.3, lines=True, bounce=.26)
     S['finishView'].update(bearingDeg=80, liftM=12)
+    S['homes'] = {**S.get('homes', {'map': True, 'seed': 7}), 'set': 'pyrenees'}      # [toolbox regions, 21 Dec 2026] the region's own houses (tools/blender/homes)
     return S
 
 
@@ -188,7 +190,7 @@ def transfagarasan():
         'then out above the trees, where the road folds itself into the famous ladder of hairpins on a bare green wall and climbs to the tunnel’s mouth by the glacier lake of Bâlea at 2,034 m.', 30004,
         [sight('The Bâlea cirque and its hairpins', 45.6080, 24.6130, 2300, 2000), sight('Negoiu', 45.5870, 24.5600, 2535, 2400)], stone='#9f9a90', preview=CAS + 4000)
     S['sound'] = {'note': 'the Bâlea river beside the road, cowbells in the valley, wind and choughs on the hairpins, motorbikes and a horn at the lake', 'base': {'woods': .45, 'open': .3}}
-    S['homes'] = {'set': 'salzburg', 'map': True, 'seed': 41}
+    S['homes'] = {'set': 'carpathia', 'map': True, 'seed': 41}      # [toolbox regions, 21 Dec 2026] (was Salzburg's)
     climbs(S, ('Transfăgărășan', 6000, END - 40))
     S['road']['markings'] = 'fr'; zones(S, (CAS, END, {'surface': 'worn', 'tone': 1.16, 'patches': .4}))
     S['mountainRoad'].update(guardwalls=[{'fromM': 9000, 'toM': END - 200, 'style': 'wbeam', 'dropM': 3, 'openAtBuildingsM': 14}], chevrons={'fromM': CAS, 'chevronDeg': 50})
@@ -217,7 +219,8 @@ def icefields():
         [sight('Mount Hector', 51.5750, -116.2580, 3394, 3000), sight('Crowfoot Mountain and its glacier', 51.6430, -116.4230, 3050, 2600),
          sight('Mount Temple', 51.3510, -116.2060, 3544, 3000)], stone='#a29e94', preview=BOW + 300, paved=7.2)
     S['relief'] = {**S['relief'], 'drama': .1}      # (at .3 the valley's walls hid Mount Hector and Mount Temple)
-    S['homes'] = {'set': 'rockies', 'map': True, 'seed': 77}; S['terrainBuild'].update(mapLakes=True, minLakeHa=3)      # (the map's lakes laid flat below the road: Bow Lake was found as a basin over the shore road)
+    S['homes'] = {'set': 'canadianrockies', 'map': True, 'seed': 77};      # [toolbox regions] (was the US Rockies')
+    S['terrainBuild'].update(mapLakes=True, minLakeHa=3)      # (the map's lakes laid flat below the road: Bow Lake was found as a basin over the shore road)
     S['sound'] = {'note': 'wind in the pines, the Bow river, ravens; a camper van, a tour bus at the lake; snowmelt at the summit', 'base': {'woods': .45, 'open': .4}}
     climbs(S, ('Bow Summit', LOD + 200, END - 40))
     S['road']['markings'] = 'us'
