@@ -25,6 +25,8 @@ import kaap as ZA
 import colombia as CO
 import andes as AN
 from kaap import poly
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); from sculpt import sculpt as _sculpt
+def sculpt(M, *a, **k): _sculpt(lambda p, c: poly(M, p, c), *a, **k)
 sys.path.insert(0, B); import massif
 
 WHT, CRM, RED, RED_D, GRN, GRN_D, BLU, OCH, RST = '#f2eee2', '#e6d8b4', '#a8382c', '#7d2a22', '#3f6a4c', '#2f5039', '#5f8ea2', '#d2a548', '#b0563a'
@@ -162,34 +164,6 @@ def needle(M, x, y, z0, h, r, sd, cols, cap=None, capfrom=.8, snow=.25, lean=(0,
             elif flat > ledge or (t < snow * (1 + .5 * math.sin(k * 2.3)) and flat > .28): c = (ICE, ICE_B)[(j + k) % 2]
             poly(M, [q[0], q[1], q[2]], c); poly(M, [q[0], q[2], q[3]], c)
     poly(M, P[-1], cap[0] if cap else cols[0])
-def sculpt(M, x, y, z0, h, r, sd, cols, cap=None, capfrom=.7, tilt=.08, horns=0, wall=1.0, flutes=7, crack=.12, n=30, m=26, squash=1.0, turn=0., lean=(0, 0), ledges=(.42, .58, .8)):
-    """[run 3, 20 Dec 2026] A granite pillar or horn as a sculptor would cut it: walls that stand sheer for most of its height, fluted by vertical cracks, ledges that hold
-    snow, then the top: a cap of another rock whose foot is ragged and dips with its beds (the Cuernos' black sediments), and one or more horns."""
-    R = random.Random(sd); ph = [R.uniform(0, math.tau) for _ in range(4)]; P = []
-    fl = lambda k: 1 - crack * (abs(math.sin(k / n * math.pi * flutes + ph[0])) ** 8) - .05 * math.sin(k / n * math.tau * 3 + ph[1])
-    def top(k):
-        a = k / n * math.tau
-        if not horns: return 1.0
-        return 1 - .16 * (1 - abs(math.cos(a * horns / 2 + ph[2])) ** 3)
-    for j in range(m + 1):
-        t = j / m; s0 = .5 * wall; sheer = (1 - .3 * t) * (1 - max(0, (t - s0) / (1 - s0)) ** 1.05); rr = r * (max(.02, sheer) * (1 + .25 * max(0, 1 - t * 5) ** 2) + .03 * math.sin(t * 9 + ph[3]))
-        lg = any(abs(t - q) < .5 / m for q in ledges); row = []
-        for k in range(n):
-            a = k / n * math.tau + turn; q = max(.02 * r, rr * fl(k) - (.05 * r if lg and math.sin(a * 2 + ph[2] + j) > .35 else 0)); c, s_ = math.cos(a), math.sin(a)
-            row.append((x + lean[0] * t * h + c * q, y + lean[1] * t * h + s_ * q * squash, z0 + h * t * (top(k) if j == m else 1 - (1 - top(k)) * max(0, (t - .8) / .2) ** 2)))
-        P.append(row)
-    for j in range(m):
-        for k in range(n):
-            q = (P[j][k], P[j][(k + 1) % n], P[j + 1][(k + 1) % n], P[j + 1][k]); t = (j + .5) / m; a = (k + .5) / n * math.tau + turn
-            run = math.hypot(q[0][0] - q[3][0], q[0][1] - q[3][1]) / max(.01, abs(q[3][2] - q[0][2])); lit = .5 + .5 * math.cos(a - 3.6)
-            c = cols[min(len(cols) - 1, int(lit * len(cols) * .999))] if len(cols) > 1 else cols[0]
-            if cap and t > capfrom + .05 * math.sin(k * 1.3 + ph[0]) + tilt * math.cos(a - ph[1]): c = cap[(j // 2 + (k % 3 == 0)) % len(cap)]
-            elif run > .8 or (fl(k) < 1 - crack * .6 and t > .85): c = (ICE, ICE_B)[(j + k) % 2]
-            elif fl(k) < 1 - crack * .5: c = '#5f5a55' if not cap or t < capfrom else cap[0]
-            poly(M, [q[0], q[1], q[2]], c); poly(M, [q[0], q[2], q[3]], c)
-    poly(M, P[-1], cap[0] if cap else cols[0])
-
-
 def apron(M, x0, x1, y0, y1, z0, h, sd, cols, nx=22, ny=7):
     """The snow and scree under the towers: a ragged slope rising to the back's middle."""
     R = random.Random(sd); Z = [[z0 + h * (math.sin(math.pi * i / nx) ** .7) * (math.sin(math.pi * j / ny) ** .8) * R.uniform(.72, 1.1) for j in range(ny + 1)] for i in range(nx + 1)]; X = lambda i: x0 + (x1 - x0) * i / nx; Y = lambda j: y0 + (y1 - y0) * j / ny
