@@ -190,6 +190,25 @@ function barrierTexture() {
   return t;
 }
 
+/** [race-day boards, 21 Dec 2026] (owner: "race day barriers: new options for solid coloured ones with the bikefree logo") A board barrier atlas: a cell per
+ *  colour (256 × 128 px a 2.4 m × 1.2 m panel), each a solid board with the game's wordmark, "bike" in white and "free" in the board's light tint, a
+ *  darker kick-band at the foot. Opaque: the panels read as solid boards, as at a big race's finish. */
+export const BOARD_COLORS = ['#2563eb', '#e8622c', '#18a36a', '#1d2430'];
+function boardTexture(colors = BOARD_COLORS) {
+  const n = colors.length, c = document.createElement('canvas'); c.width = 256; c.height = 128 * n; const x = c.getContext('2d');
+  colors.forEach((col, i) => {
+    const y0 = i * 128, base = new THREE.Color(col), dark = base.clone().multiplyScalar(.62), light = base.clone().lerp(new THREE.Color('#ffffff'), .62);
+    x.fillStyle = col; x.fillRect(0, y0, 256, 128);
+    x.fillStyle = `#${dark.getHexString()}`; x.fillRect(0, y0 + 112, 256, 16); x.fillRect(0, y0, 256, 6);   // the kick-band and the top edge
+    x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(0, y0, 3, 128); x.fillRect(253, y0, 3, 128);                 // the joints between boards
+    x.font = '700 50px -apple-system, "Segoe UI", Inter, Roboto, system-ui, sans-serif'; x.textBaseline = 'middle';
+    const w1 = x.measureText('bike').width, w2 = x.measureText('free').width, x0 = 128 - (w1 + w2) / 2, ym = y0 + 58;
+    x.fillStyle = '#ffffff'; x.fillText('bike', x0, ym); x.fillStyle = `#${light.getHexString()}`; x.fillText('free', x0 + w1, ym);
+  });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+
 /** Banner atlas: 512×128 cells — kilometres to go, the red flame, the finish, the summit banners. */
 function bannerTexture(texts, labels = {}) {   // ([km18, 12 Dec] labels: { finish, flamme } in the race's language)
   const c = document.createElement('canvas'); c.width = 1024; c.height = 128 * Math.ceil(texts.length / 2);
@@ -445,7 +464,7 @@ export class RaceDay {
           // ([route polish 4] and the panels there cross each other: the owner's note on Tokyo's corner — kept to the panels that run along the road, clear of its bend)
           const dx = B.x - A.x, dz = B.z - A.z, len = Math.hypot(dx, dz); if (len < 1.5 || len > 3.3 || (dx * a.fx + dz * a.fz) / len < .93 || (dx * b.fx + dz * b.fz) / len < .93) continue;
           let cut = false; for (let q = -36; q <= 36 && !cut; q += 3) { const c = F(s + q); cut = Math.min(Math.hypot(c.x - A.x, c.z - A.z), Math.hypot(c.x - B.x, c.z - B.z)) < lat - .3; } if (cut) continue;
-          const R = runs[side] ||= [], row = R.length && s - R[R.length - 1].end < 3 ? R[R.length - 1] : (R.push({ list: [] }), R[R.length - 1]); row.end = s; row.list.push({ A, B, ya: Math.max(this.L.heightAt(A.x, A.z), a.y + .05), yb: Math.max(this.L.heightAt(B.x, B.z), b.y + .05), key: Math.floor(s / CARD_CHUNK_M) });
+          const R = runs[side] ||= [], row = R.length && s - R[R.length - 1].end < 3 ? R[R.length - 1] : (R.push({ list: [] }), R[R.length - 1]); row.end = s; row.list.push({ A, B, ya: Math.max(this.L.heightAt(A.x, A.z), a.y + .05), yb: Math.max(this.L.heightAt(B.x, B.z), b.y + .05), key: Math.floor(s / CARD_CHUNK_M) , side, style: r.style || this.cfg.barrierStyle || 'vauban', cell: Math.floor(s / 2.5 / (r.run || this.cfg.boardRun || 3)) % (this.cfg.boardColors || BOARD_COLORS).length});
         }
       }
       for (const row of Object.values(runs).flat()) if (row.list.length > 3) for (const p of row.list) (by.get(p.key) || by.set(p.key, []).get(p.key)).push(p);   // ([route polish 4] no lone panel left standing in a corner)
@@ -453,17 +472,22 @@ export class RaceDay {
     // [triangle audit, 27 Nov] a panel is one cut-out quad (a barrier drawn in a texture, alpha-tested), not 11 boxes
     const H = 1.2, tex = this._own(barrierTexture());
     const mat = this._own(new THREE.MeshStandardMaterial({ map: tex, alphaTest: .5, side: THREE.DoubleSide, metalness: .5, roughness: .45 }));
-    for (const [key, list] of by) {
+    // ([race-day boards] style 'boards': solid branded boards, a colour every `boardRun` panels (scene raceDay.barrierStyle / boardColors / boardRun, or a stretch's own style / run))
+    const NB = (this.cfg.boardColors || BOARD_COLORS).length, btex = this._own(boardTexture(this.cfg.boardColors || BOARD_COLORS));
+    const bmat = this._own(new THREE.MeshStandardMaterial({ map: btex, side: THREE.DoubleSide, metalness: 0, roughness: .7 }));
+    const split = new Map(); for (const [key, list] of by) for (const p of list) { const k = `${key}|${p.style === 'boards' ? 'b' : 'v'}`; (split.get(k) || split.set(k, []).get(k)).push(p); }
+    for (const [skey, list] of split) {
+      const key = +skey.split('|')[0], boards = skey.endsWith('|b');
       const P = [], U = [], I = [];
       for (const p of list) {
         const b = P.length / 3;
         P.push(p.A.x, p.ya, p.A.z, p.B.x, p.yb, p.B.z, p.B.x, p.yb + H, p.B.z, p.A.x, p.ya + H, p.A.z);
-        U.push(0, 0, 1, 0, 1, 1, 0, 1);
+        if (boards) { const v0 = 1 - (p.cell + 1) / NB, v1 = 1 - p.cell / NB, [u0, u1] = p.side > 0 ? [1, 0] : [0, 1]; U.push(u0, v0, u1, v0, u1, v1, u0, v1); }   // (the right-hand boards face the road with their back: their mark flipped to read) else U.push(0, 0, 1, 0, 1, 1, 0, 1);
         I.push(b, b + 1, b + 2, b, b + 2, b + 3);
       }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); g.computeBoundingSphere();
-      const mesh = new THREE.Mesh(g, mat);
-      mesh.name = `Crowd barriers ${(key * CARD_CHUNK_M / 1000).toFixed(0)} km`; mesh.castShadow = false;   // (owner, 19 Dec 2026: their thin bars fell on the road as blocks)
+      const mesh = new THREE.Mesh(g, boards ? bmat : mat);
+      mesh.name = `Crowd ${boards ? 'boards' : 'barriers'} ${(key * CARD_CHUNK_M / 1000).toFixed(0)} km`; mesh.castShadow = false;   // (owner, 19 Dec 2026: their thin bars fell on the road as blocks)
      
       this._chunk(mesh, 'camps', g);
     }

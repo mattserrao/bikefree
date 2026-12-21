@@ -189,7 +189,7 @@ export const FISH_HAND = [-.06, 1.08, .34];
 export const CLIPS = [
   { name: 'idle', seconds: 5, pose(P, t) {
     stand(P, t);
-    for (const s of [1, -1]) armAngles(P, s, 3 + 2 * Math.sin(TAU * t + s), 7, 12);
+    for (const s of [1, -1]) armAngles(P, s, 5 + 2 * Math.sin(TAU * t + s), 10 + s * 1.5, 20 + 3 * Math.sin(TAU * t + s * 2));   // ([people plan P4, 21 Dec] looser: the arms off the body, the elbows softly bent)
   } },
   { name: 'look', seconds: 8, pose(P, t) {
     // hands behind the back, looking around slowly
@@ -319,6 +319,27 @@ export const CLIPS = [
     P.set(2, (-8 + 5 * Math.sin(th)) * deg, 30 * deg * Math.sin(th + 1), 0);
     P.set(3, -45 * deg, 30 * deg * Math.sin(th * 8), 0);
     for (const b of [4, 5, 6, 7]) P.set(b, 0, 0, 0);
+  } },
+  // [people plan P4, 21 Dec 2026] (owner: "stance and motion" awkward) more ways to stand, appended (the clips' numbers stay): people.js mixes them among those idling
+  { name: 'idle-hip', seconds: 7, pose(P, t) {
+    // the weight on one leg, the other knee soft, the hip out, the shoulders the other way
+    stand(P, t, { sway: .006, height: .912, width: .1, feetZ: [.06, -.05], headYaw: 9, lean: -1 }); P.pelvis([.03, .912, 0], 0, 4 * deg, -4.5 * deg); P.set(BONE.CHEST, -1 * deg, -3 * deg, 3.5 * deg);
+    for (const s of [1, -1]) armAngles(P, s, 4 + 2 * Math.sin(TAU * t + s), 9, 22);
+  } },
+  { name: 'pockets', seconds: 6, pose(P, t) {
+    // hands in the trouser pockets, elbows out
+    stand(P, t, { sway: .012, headYaw: 8, lean: -1.5 });
+    for (const s of [1, -1]) arm(P, s, P.at(BONE.PELVIS, [s * .135, .87, .05]), V(s * .9, -.2, -.45));
+  } },
+  { name: 'crossed', seconds: 7, pose(P, t) {
+    // arms folded on the chest
+    stand(P, t, { sway: .01, headYaw: 7, lean: -2, nod: -2 });
+    arm(P, 1, P.at(BONE.CHEST, [-.08, 1.17, .17]), V(.8, -.5, .1)); arm(P, -1, P.at(BONE.CHEST, [.09, 1.2, .2]), V(-.8, -.45, .1));
+  } },
+  { name: 'hips', seconds: 6, pose(P, t) {
+    // hands on the hips, elbows wide: watching the road
+    stand(P, t, { sway: .008, headYawFn: (u) => 14 * Math.sin(TAU * u), lean: 1 });
+    for (const s of [1, -1]) arm(P, s, P.at(BONE.PELVIS, [s * .16, .99, .0]), V(s * .9, .1, -.5));
   } },
 ];
 export const CLIP = Object.fromEntries(CLIPS.map((c, i) => [c.name, i]));
