@@ -409,8 +409,10 @@ def olympus():
     def add(asset, m, sd, l, c=6, **q):
         if room(m, sd): P.append(put(asset, m, sd, l, clearM=c, unlessBuilt=6, **q)); busy.append((m, sd, c)); return True
     # ---- where the road is cut into the mountain: limestone banks, two or three together
+    # ([route QC, 20 Dec 2026] off: the hand-made limestone banks read as green-and-white striped ramps leaning out of the slope (km 6.3, 7.3);
+    #  the shared crags (scene "rocks") stand on the cut banks now)
     n = 0
-    for m in range(4760, END - 420, 10):
+    for m in range(4760, 4760 if True else END - 420, 10):
         sd = 'right' if LIE.rise(m, 14) > LIE.rise(m, -14) else 'left'; g = 1 if sd == 'right' else -1
         if min(LIE.rise(q, g * 14) for q in (m - 6, m, m + 22)) < 4.6 or W['clearing'][0] < m < W['clearing'][1] or n > m - 10 or 6880 < m < 7060: continue
         for k in range(R.choice((1, 2, 2))):
