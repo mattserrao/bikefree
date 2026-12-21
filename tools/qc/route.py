@@ -56,6 +56,7 @@ def one(rid, a):
     if '--no-photos' not in a:
         ev = a[a.index('--every') + 1] if '--every' in a else '1000'
         add('strip', ['node', 'tools/polish/strip.mjs', rid, os.path.join(D, 'strip.jpg'), '--every', ev, '--w', '400'], lambda o, c: (0, o.strip().splitlines()[-1:]), 1800)
+        n = re.search(r'(\d+) pictures', open(os.path.join(D, 'strip.txt')).read()); add('black', ['python3', 'tools/qc/black_frames.py', os.path.join(D, 'strip.jpg'), n.group(1) if n else '999'], lambda o, c: (int(c != 0), o.strip().splitlines()[-1:]))
     S = [f'# QC: {rid}  ({time.strftime("%Y-%m-%d %H:%M")})', '', '| check | count | status | time |', '|---|---|---|---|']
     S += [f'| {n} | {k} | {"fail" if c else "ok"} | {t:.0f} s |' for n, k, c, t, _ in rows]; S += ['', f'Kits checked for roofs: {", ".join(K)}', '']
     for n, k, c, t, first in rows:
