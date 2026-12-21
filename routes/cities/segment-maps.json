@@ -73,6 +73,11 @@
   {"id":"chalten","name":"Fitz Roy","kind":"scene","segments":3,"achievements":8},
   {"id":"castillo","name":"Cerro Castillo","kind":"scene","segments":2,"achievements":9},
   {"id":"ushuaia","name":"Ushuaia","kind":"scene","segments":4,"achievements":10},
-  {"id":"centralpark","name":"Central Park","kind":"scene","segments":3,"achievements":8}
+  {"id":"centralpark","name":"Central Park","kind":"scene","segments":3,"achievements":8},
+  {"id":"amalfi","name":"Amalfi Coast","kind":"scene","segments":2,"achievements":9},
+  {"id":"tourmalet","name":"Col du Tourmalet","kind":"scene","segments":2,"achievements":10},
+  {"id":"flanders","name":"Flemish Ardennes","kind":"scene","segments":6,"achievements":9},
+  {"id":"transfagarasan","name":"Transfăgărășan","kind":"scene","segments":2,"achievements":9},
+  {"id":"icefields","name":"Icefields Parkway","kind":"scene","segments":3,"achievements":9}
  ]
 }

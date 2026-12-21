@@ -87,6 +87,13 @@ export const TOURS = [
   { id: 'tour-world-classics', name: 'Tour of the World Classics', where: 'The Isle of Man, the Stelvio, Taiwan and Maui · four roads every cyclist knows by name', region: 'World Classics', image: 'routes/places/stelvio.webp', field: { size: 30, mode: 'teams' },
     stages: [{ item: 'builtin-park-snaefell', name: 'Snaefell Mountain', sub: 'Over the mountain from Ramsey, and a very fast run down to Douglas' }, { item: 'builtin-park-stelvio', name: 'Stelvio', sub: 'The queen stage: 1,840 m up, forty-eight hairpins' },
       { item: 'builtin-park-wuling', name: 'Wuling Pass', sub: 'Short, steep and very high, out of the trees and over the clouds' }, { item: 'builtin-park-haleakala', name: 'Haleakalā', sub: 'The last climb, to the sunrise at 10,000 feet' }] },
+  // [new routes, 20 Dec 2026] the new roads in Europe, one tour (a tour has four stages): the cobbles of Flanders, the Costiera, the Carpathians, the Pyrenees' giant
+  { id: 'tour-new-roads', name: 'Tour of New Roads', where: 'Flanders, the Amalfi Coast, the Transfăgărășan and the Tourmalet · four new roads in Europe', region: 'World Classics', image: 'routes/places/amalfi.webp', field: { size: 30, mode: 'teams' },
+    stages: [{ item: 'builtin-park-flanders', name: 'Flemish Ardennes', sub: 'The Kwaremont, the Paterberg and the Koppenberg' }, { item: 'builtin-park-amalfi', name: 'Amalfi Coast', sub: 'Over the sea and up to Ravello' },
+      { item: 'builtin-park-transfagarasan', name: 'Transfăgărășan', sub: 'Up the ladder of hairpins to Bâlea Lac' }, { item: 'builtin-park-tourmalet', name: 'Col du Tourmalet', sub: 'The queen stage, last: the giant from Luz' }] },
+  // [new routes, 20 Dec 2026] the Rockies, both sides of the border: the Icefields Parkway, then Going-to-the-Sun
+  { id: 'tour-rockies', name: 'Rockies tour', where: 'Alberta and Montana · two roads between the glaciers', region: 'Canada', image: 'routes/places/icefields.webp', field: { size: 25, mode: 'teams' },
+    stages: [{ item: 'builtin-park-icefields', name: 'Icefields Parkway', sub: 'Lake Louise to Bow Summit, between the icefields' }, { item: 'builtin-park-goingtothesun', name: 'Going-to-the-Sun Road', sub: 'Over Logan Pass' }] },
   // [france, 15 Dec] (owner: "Alp is stage 3, and a flat, fast finish is stage 4"; "1. Ventoux 2. Include Montmartre 3. Yes. Keep it"
   // — the Alpine tour stays beside it) the cobbles, the white mountain, the 21 bends, Paris
   { id: 'tour-legendes', name: 'Tour des Légendes', where: 'France · cobbles, two mountains and Paris', region: 'France', image: 'routes/places/paris.webp', field: { size: 30, mode: 'teams' },
