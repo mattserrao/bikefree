@@ -158,6 +158,7 @@ def dirt(o, amount=0.45):
 def _triangles(objs, ratio):
     """Joined, decimated (ratio), triangulated geometry of objs: lists of (x, y, z), (nx, ny, nz), (r, g, b) per corner."""
     P, N, C = [], [], []
+    objs = [x for o in objs for x in (o if isinstance(o, (list, tuple)) else [o])]   # ([vehicles plan V3] a vehicle library model is a list of objects)
     dg = bpy.context.evaluated_depsgraph_get()
     for o in objs:
         if ratio < 0.999:
@@ -309,6 +310,19 @@ def trim_pass(name, P, N, C, bvh=None):
     return C2, TR, bvh
 
 
+def _splice(full, out, stats):
+    """([vehicles plan V3, 21 Dec] BIKEFREE_ONLY, a regex of asset names: only those replaced in the kit already written,
+    the rest left as they are — their QC'd backs and all)"""
+    only = os.environ.get('BIKEFREE_ONLY')
+    if not only or not os.path.exists(full): return out, stats
+    import re as _re; keep = json.load(open(full)); rx = _re.compile(only)
+    base = lambda k: k.split('-lod')[0].split('-glow')[0]
+    hit = [k for k in out['assets'] if rx.fullmatch(base(k))]
+    for k in [k for k in keep['assets'] if rx.fullmatch(base(k))]: del keep['assets'][k]   # (an old glow or level the new one hasn't, gone too)
+    for k in hit: keep['assets'][k] = out['assets'][k]
+    return keep, {k: v for k, v in stats.items() if k in hit}
+
+
 def export(path, assets, lods=(1.0, .35, .1), scale=50, note=''):
     """Write the kit: each asset (name → [objects]) as <name>, <name>-lod1, <name>-lod2 (decimated). Returns stats.
     Colours are sRGB 0..1 (as authored with rgb()); the loader converts to linear."""
@@ -324,6 +338,7 @@ def export(path, assets, lods=(1.0, .35, .1), scale=50, note=''):
             stats[key] = len(P) // 3
     full = os.path.join(ROOT, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
+    out, stats = _splice(full, out, stats)
     json.dump(out, open(full, 'w'), separators=(',', ':'))
     print(f'  kit {path}: ' + ', '.join(f'{k} {v}' for k, v in stats.items()) + f' tris · {os.path.getsize(full) / 1e6:.2f} MB')
     return stats
@@ -441,6 +456,7 @@ def export_lods(path, assets, scale=50, note=''):
             stats[key] = len(P) // 3
     full = os.path.join(ROOT, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
+    out, stats = _splice(full, out, stats)
     json.dump(out, open(full, 'w'), separators=(',', ':'))
     print(f'  kit {path}: ' + ', '.join(f'{k} {v}' for k, v in stats.items()) + f' tris · {os.path.getsize(full) / 1e6:.2f} MB')
     return stats

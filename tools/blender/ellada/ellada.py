@@ -1237,7 +1237,10 @@ def main():
         G = None
         K.export_lods(f'models/ellada/{kit}.json', assets, scale=50, note=f'The Greece row ({kit}) — tools/blender/ellada/ellada.py')
         if kit == 'meteora':   # (the rocks and small things: the near level to 600 m, then the far one — a draw call less each, a third of the file)
-            p = f'models/ellada/{kit}.json'; d = json.load(open(p)); [d['assets'].pop(f'gr_{f.__name__}-lod1') for f in fns if f not in (xenodochio, taverna, elies, naos, rockf, rockg)]; json.dump(d, open(p, 'w'), separators=(',', ':'))
+            p = f'models/ellada/{kit}.json'; d = json.load(open(p)); [d['assets'].pop(f'gr_{f.__name__}-lod1', None) for f in fns if f not in (xenodochio, taverna, elies, naos, rockf, rockg)]; json.dump(d, open(p, 'w'), separators=(',', ':'))
+
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'vehicles')); import regional; regional.swap(globals())   # ([vehicles plan V3, 21 Dec] this region's vehicles from the vehicle library: tools/blender/vehicles/regional.py)
 
 
 if __name__ == '__main__': main()

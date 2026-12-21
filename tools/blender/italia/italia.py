@@ -557,4 +557,7 @@ def main():
     K.export_lods('models/italia/kit.json', assets, scale=50, note='The Italy slice: Siena, the Ghisallo, the Dolomite refuge, the Riviera and the country between — tools/blender/italia/italia.py')
 
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'vehicles')); import regional; regional.swap(globals())   # ([vehicles plan V3, 21 Dec] this region's vehicles from the vehicle library: tools/blender/vehicles/regional.py)
+
+
 if __name__ == '__main__': main()   # (tools/blender/france/france.py builds on the helpers above)
