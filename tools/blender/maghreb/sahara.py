@@ -181,8 +181,10 @@ def built():
         mix = lambda q, w: '#%02x%02x%02x' % tuple(int(int(q[i:i + 2], 16) * w) for i in (1, 3, 5)); W = [r.uniform(.94, 1.04) for _ in range(n)]
         for k in range(n):
             a, b = -6.05 + 12.1 * k / n, -6.05 + 12.1 * (k + 1) / n; p, q = hh[k], hh[k + 1]
-            for s in (1, -1): poly(M, [(a, s * .42, -.6), (b, s * .42, -.6), (b, s * .36, .45 + .12 * math.sin(k + 1)), (a, s * .36, .45 + .12 * math.sin(k))], mix(E_D, W[k])); poly(M, [(a, s * .36, .45 + .12 * math.sin(k)), (b, s * .36, .45 + .12 * math.sin(k + 1)), (b, s * .22, q), (a, s * .22, p)], mix(E, W[k]))
-            poly(M, [(a, .22, p), (b, .22, q), (b, -.22, q), (a, -.22, p)], E_L)
+            # ([route QC, 20 Dec 2026] each side one upright plane (the foot's band painted darker): with the old taper every metre's faces were bent
+            #  out of plane and the game's flat shading drew them as hard facets; the waves of the top and its rounded cap stay)
+            for s in (1, -1): poly(M, [(a, s * .38, -.6), (b, s * .38, -.6), (b, s * .38, .45), (a, s * .38, .45)], mix(E_D, W[k])); poly(M, [(a, s * .38, .45), (b, s * .38, .45), (b, s * .38, q - .08), (a, s * .38, p - .08)], mix(E, W[k])); poly(M, [(a, s * .38, p - .08), (b, s * .38, q - .08), (b, s * .2, q), (a, s * .2, p)], mix(E, W[k] * .97))
+            poly(M, [(a, .2, p), (b, .2, q), (b, -.2, q), (a, -.2, p)], E_L)
         return M
     def haima(lod):
         """A camp under the dunes: three white tents on carpets, lanterns, cushions round a fire."""
