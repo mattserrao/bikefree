@@ -231,6 +231,17 @@ def _(m):
     [m.box(x - .05, x + .05, -.05, .05, -.5, 1.05, WHITE, WD, skip='u') for x in (-1.45, 0)]; [m.box(-1.5, 1.5, -.02, .02, z, z + .07, WHITE, WD) for z in (.25, .78)]; n = (20, 10, 0)[m.l]
     for i in range(n): x = -1.5 + 3 * (i + .5) / n; w = .045 * (1 if n == 20 else 1.8); [m.face([(x - w, y, .06), (x + w, y, .06), (x + w, y, 1.0), (x, y, 1.08), (x - w, y, 1.0)], (0, s, 0), WHITE, WD) for y, s in ((.04, 1), (.02, -1))]
 
+# ---------------------------------------------------------------------------------------------- the Canadian Rockies (the Icefields Parkway) [toolbox regions, 21 Dec 2026]
+region('cn', 'canadianrockies', native=['icefields'], walls=['#6a4a30', '#7a5636', '#8a8478', '#5a4433', '#e8e0d0'], trims=[['#2e4a3a', '#3a3e42'], ['#7a2a20', '#3a3e42'], ['#f2efe6', '#4a4e52']], farm=['fm_staccionata', 'fm_rotoballe', 'fm_corral'], wear=.15)
+CN = dict(wall='timber', ground='stone', rk='shingle', rc='#3a3e42', ws='case', trim='#2e4a3a', tp=2, door='board', dc=W_, base=.8, bk='#8f8a80', pitch=.8, out=1.0, gab=.8, axis='y')
+reg('cn', 'cabin', 'house', 8, 7, win_=2, extras=('porch',), chim=((-3.8, -3.5),), _d={**CN, 'wall': 'log', 'ground': None})
+reg('cn', 'chalet', 'house', 11, 10, floors=2, fh=2.9, win_=[2, 3], extras=('wbalcony',), _d=CN)
+reg('cn', 'lodge', 'centre', 22, 14, floors=3, fh=3.0, win_=[4, 6, 6], extras=('wbalcony',), _d={**CN, 'pitch': .85, 'out': 1.3})
+reg('cn', 'warden', 'house', 10, 9, win_=3, extras=('porch',), _d={**CN, 'wall': 'paintboard', 'trim': '#2e4a3a', 'ground': None, 'pitch': .6})
+reg('cn', 'station', 'centre', 12, 9, win_=0, extras=('shop', 'porch'), _d={**CN, 'wall': 'paintboard', 'trim': '#f2efe6', 'tp': 0, 'ground': None, 'rk': 'tin', 'pitch': .4})
+@model('cn', 'shed', 'out', 7, 6, 5, role='shed')
+def _(m): barn(m, 7, 6, 3.0, 'timber', 'shingle', pitch=.8)
+
 if __name__ == '__main__':
     only = sys.argv[1:]; NOTE = 'tools/blender/homes/homes_world.py'
     for k in INFO:

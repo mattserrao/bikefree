@@ -63,22 +63,53 @@ REGIONS = {
     'sydney': {'kit': 'bc', 'houses': ['ensanche', 'cafegran', 'hotelito', 'balcones', 'granvia', 'ensanche', 'cafegran'], 'walls': ['#d9b98a', '#cfa877', '#e0c49a', '#c99f6e', '#dcc8a2', '#e6d4b0', '#d4b48a'],
                'trims': [['#24402e', '#6b2a24'], ['#4a2420', '#24402e'], ['#2a3a36', '#c9a24a'], ['#3a2a22', '#e6dcc8']], 'wear': .03, 'walkM': 3.6},
     'karoo': {'kit': 'za', 'houses': ['karoo_', 'broekie', 'gewel', 'karoo_', 'winkel', 'tuinmuur', 'opstal'], 'walls': ['#ece4d2', '#e0cfae', '#f0eadc', '#d9bf9a', '#e6d8c0'], 'trims': [['#24503c', '#7a3a2e'], ['#3a5a7a', '#e0dccf'], ['#5a3a26', '#8a8f90'], ['#6b2f26', '#24503c']], 'wear': .3, 'walkM': 5},
+    # [toolbox regions, 21 Dec 2026] the regions the toolbox lacked: composed from the kits there are (paints and which houses), and the weatherboard
+    # towns of the new world and the north (tools/blender/town/town_timber.py, kit "wb")
+    'cyclades': {'kit': ['gr', 'mc'], 'houses': ['spiti', 'dar', 'kafeneio', 'dar', 'spiti', 'jnane'], 'walls': ['#ffffff', '#fbfaf4', '#f6f2e6', '#ffffff', '#f2ece0'],
+                 'trims': [['#2f6aa8', '#2f6aa8'], ['#1f5a9a', '#e0dccf'], ['#3a8a6a', '#2f6aa8'], ['#a83a2a', '#2f6aa8']], 'under': {'color': '#d8d0c0', 'surface': 2}, 'wear': .05, 'walkM': 2.2},
+    'horio': {'kit': ['gr', 'it'], 'houses': ['spiti', 'archontiko', 'kafeneio', 'stretta', 'spiti', 'rimessa', 'neoklassiko'], 'walls': ['#c8bca8', '#b8ac98', '#f2ece0', '#e8dcc8', '#d8c8b0'],
+              'trims': [['#6b4a30', '#7a3a2a'], ['#3a5a6a', '#6b4a30'], ['#7a2a20', '#5a3a26']], 'under': {'color': '#a8a090', 'surface': 2}, 'wear': .4, 'walkM': 2.4},
+    'mallorca': {'kit': ['it', 'eu'], 'houses': ['stretta', 'bottega', 'alta', 'solariega', 'rimessa', 'osteria'], 'walls': ['#c8b08a', '#d8c09a', '#b8a080', '#e0d0b0', '#cfb48e'],
+                 'trims': [['#3f6a3a', '#5a3a26'], ['#4a6a4a', '#6b4a30'], ['#5a7a5a', '#5a3a26']], 'under': {'color': '#a89880', 'surface': 2}, 'wear': .5, 'walkM': 2.4},
+    'pyrenees': {'kit': ['al', 'it'], 'houses': ['grange', 'dauphine', 'stretta', 'bottega', 'dauphine', 'rimessa'], 'walls': ['#a8a296', '#9a9488', '#e8e2d4', '#b8b0a2', '#d8d0c0'],
+                 'trims': [['#4a3a2a', '#5a6a5a'], ['#5a6a5a', '#4a3a2a'], ['#7a3a2a', '#6b4a30']], 'under': {'color': '#8f8a80', 'surface': 2}, 'wear': .35, 'walkM': 2.4},
+    'tirol': {'kit': 'al', 'houses': ['chalet', 'hotelalp', 'chalet', 'dauphine', 'grange', 'hotelalp'], 'walls': ['#f4f0e6', '#f2ece0', '#ece4d4', '#f6f2e8'],
+              'trims': [['#6b4a30', '#7a2a20'], ['#3f5a3a', '#6b4a30'], ['#7a2a20', '#3f5a3a']], 'wear': .12, 'walkM': 2.8},
+    'manx': {'kit': 'im', 'houses': ['terrace', 'bwaane', 'siop', 'terrace', 'thie_oast', 'terrace', 'chapel', 'siop', 'bwaane'], 'walls': ['#f6f3ea', '#f2ede2', '#ece4d4', '#e8dcc0', '#dfe6e2', '#f0e0d0', '#e2e6ec'],      # (tools/blender/town/town_manx.py)
+             'trims': [['#2a2a28', '#3f5a3a'], ['#3f5a3a', '#2a2a28'], ['#7a2a20', '#2a2a28']], 'under': {'color': '#8f8a80', 'surface': 2}, 'wear': .25, 'walkM': 2.2},
+    'taiwan': {'kit': ['gr', 'ba'], 'houses': ['stenokatoikia', 'polykatoikia5', 'ladrillo', 'escalera', 'stenokatoikia', 'azulejo'], 'walls': ['#e8e4dc', '#d8d4cc', '#c8c4bc', '#e0d8c8', '#b8c8d0'],
+               'trims': [['#3a3a38', '#5a7a9a'], ['#6a6a66', '#9a9f9e'], ['#2a4a6a', '#5a7a9a']], 'under': {'color': '#9a9690', 'surface': 2}, 'wear': .3, 'walkM': 2.4},
+    'fjord': {'kit': 'wb', 'houses': ['fjordhus', 'fjordhus', 'cottage', 'fjordhus', 'kirke', 'gablehouse'], 'walls': ['#9a3428', '#f2efe6', '#e8d490', '#a83a2a', '#ece8dd', '#d8c088'],
+              'trims': [['#f2efe6', '#3a3c3e'], ['#f2efe6', '#5a2a22'], ['#2a2a28', '#3a3c3e']], 'wear': .08, 'walkM': 2.2},
+    'kiwi': {'kit': 'wb', 'houses': ['cottage', 'gablehouse', 'falsefront', 'hotel', 'cottage', 'kirke', 'falsefront'], 'walls': ['#f2efe6', '#e8e4d8', '#d8dcd4', '#c8d4d8', '#e8dcc4', '#b8c0b0'],
+             'trims': [['#2a2a28', '#8a3a2e'], ['#3f5a4a', '#f2efe6'], ['#7a2a20', '#9a9f9e']], 'wear': .1, 'walkM': 2.6},
+    'bush': {'kit': 'wb', 'houses': ['cottage', 'hotel', 'falsefront', 'cottage', 'gablehouse', 'falsefront'], 'walls': ['#f2ead8', '#e8dcc0', '#d8d0bc', '#f0e8d8', '#c8d4c8', '#e0d0b8'],
+             'trims': [['#2e4a3a', '#a8aca8'], ['#7a2a20', '#3f5a4a'], ['#2a2a28', '#8a3a2e']], 'under': {'color': '#a86a50', 'surface': 2}, 'wear': .3, 'walkM': 3.0},
+    'mainstreet': {'kit': ['wb', 'nb'], 'houses': ['falsefront', 'gablehouse', 'brique', 'cottage', 'falsefront', 'kirke', 'estaminet'], 'walls': ['#f2efe6', '#e8e0c8', '#c8d0c8', '#d8c0a8', '#b8c4cc'],
+                   'trims': [['#2a2a28', '#4a4e52'], ['#3f5a3a', '#f2efe6'], ['#7a2a20', '#4a4e52']], 'wear': .12, 'walkM': 3.0},
+    'paniolo': {'kit': 'wb', 'houses': ['falsefront', 'cottage', 'falsefront', 'gablehouse', 'cottage'], 'walls': ['#f2efe6', '#c8d8c0', '#e8d8a8', '#b8d0d8', '#e8c8b8', '#d8d8d0'],
+                'trims': [['#f2efe6', '#8a3a2e'], ['#2e4a3a', '#3f5a4a'], ['#f2efe6', '#9a9f9e']], 'wear': .2, 'walkM': 2.6},
+    'austral': {'kit': 'wb', 'houses': ['cottage', 'gablehouse', 'falsefront', 'fjordhus', 'kirke', 'cottage'], 'walls': ['#e8c04a', '#c84a3a', '#5a8ab0', '#f2efe6', '#8ab06a', '#e0a070'],
+                'trims': [['#f2efe6', '#9a9f9e'], ['#2a2a28', '#8a3a2e'], ['#f2efe6', '#3a3c3e']], 'wear': .25, 'walkM': 2.4},
 }
 
 
-def old_town(S, stretches, *, seed, sun, baked, colours, hemiI=1.95, sunI=3.5, exposure=1.12, saturation=.9, air=.3, strings=True, region=None, walls=None, busy=(), slabs=False, walkM=None, kit=None, tone=.92, lines=False, grade=None, bounce=.36, **town):
+def old_town(S, stretches, *, seed, sun, baked, colours, hemiI=1.95, sunI=3.5, exposure=1.12, saturation=.9, air=.3, strings=True, region=None, walls=None, busy=(), slabs=False, walkM=None, kit=None, tone=.92, lines=False, grade=None, bounce=.36, light=True, **town):
     """[finish pilot, 19 Dec 2026] The old street and its low light, as on Siena: stretches [(fromM, toM)] closed on both sides by the town houses; the scene's own things, pavements and trees there give way. A stretch may name its houses: (fromM, toM, [names]).
-    kit: which of models/town/town-<kit>.json (a list: several); town: anything else of scene "oldTown" (trims, under, wear …)."""
+    kit: which of models/town/town-<kit>.json (a list: several); town: anything else of scene "oldTown" (trims, under, wear …).
+    light=False [toolbox regions, 21 Dec 2026]: the houses and the street only — the route keeps its own time of day, light and grade."""
     g = REGIONS[region or 'it']; kit = kit or g['kit']; walls = walls or g.get('walls'); walkM = walkM or g.get('walkM', 2.9); town = {**{k: g[k] for k in ('trims', 'under', 'wear') if k in g}, **town}; names = g.get('houses'); stretches = [(*q[:2], (q[2] if len(q) > 2 else None) or names, *q[3:]) if names or len(q) > 2 else q for q in stretches]
     own = {(q[0], q[1]): {**({'houses': q[2]} if q[2] else {}), **(q[3] if len(q) > 3 else {})} for q in stretches if len(q) > 2}; stretches = [(q[0], q[1]) for q in stretches]
     inside = lambda m: any(a - 4 <= m <= b + 4 for a, b in stretches); elev, az = sun
-    S['timeOfDay'] = baked; S['lighting'] = {**{k: v for k, v in S['lighting'].items() if k == 'windowM'}, 'baked': baked, 'sun': {'elev': elev, 'az': az}, 'shade': [1, .62], 'fine': {'spanM': 170, 'aheadM': 45, 'zones': [[max(0, a - 40), b + 40] for a, b in stretches]},
-                                             'tune': {'elev': elev, 'az': az, **colours, 'hemiI': hemiI, 'sunI': sunI, 'exposure': exposure}}
-    S['grade'] = {'contact': 0, 'bloom': .12, 'temperature': .02, 'saturation': saturation, 'highlights': [.53, .51, .48]}; S['sky'] = {'shafts': 1, 'flare': 2}
-    S['effects']['grade'] = grade or {'saturation': .92, 'contrast': .07, 'warm': .2, 'lift': .02, 'sun': 1.14, 'sky': .95}
-    S['effects']['sky'] = {'clouds': .22, 'glow': .42, 'burst': 1}; S['atmosphere']['air'] = air
+    if light:
+        S['timeOfDay'] = baked; S['lighting'] = {**{k: v for k, v in S['lighting'].items() if k == 'windowM'}, 'baked': baked, 'sun': {'elev': elev, 'az': az}, 'shade': [1, .62], 'fine': {'spanM': 170, 'aheadM': 45, 'zones': [[max(0, a - 40), b + 40] for a, b in stretches]},
+                                                 'tune': {'elev': elev, 'az': az, **colours, 'hemiI': hemiI, 'sunI': sunI, 'exposure': exposure}}
+        S['grade'] = {'contact': 0, 'bloom': .12, 'temperature': .02, 'saturation': saturation, 'highlights': [.53, .51, .48]}; S['sky'] = {'shafts': 1, 'flare': 2}
+        S['effects']['grade'] = grade or {'saturation': .92, 'contrast': .07, 'warm': .2, 'lift': .02, 'sun': 1.14, 'sky': .95}
+        S['effects']['sky'] = {'clouds': .22, 'glow': .42, 'burst': 1}; S['atmosphere']['air'] = air
     S['oldTown'] = {'kit': [f'models/town/town-{k}.json' for k in ([kit] if isinstance(kit, str) else kit)] + ['models/town/town-things.json'], **town, 'seed': seed, 'stretches': [{'fromM': a, 'toM': b, 'roadM': 3.5, 'walkM': walkM, **({} if slabs else {'slabs': False}), **own.get((a, b), {})} for a, b in stretches], 'busy': [list(q) for q in busy], 'bounce': {'color': '#d0ab86', 'k': bounce}, **({'walls': walls} if walls else {})}
     if strings: S['oldTown']['strings'] = [[a + 30, b - 20, 28] for a, b in stretches if b - a > 90]
+    S.setdefault('andenes', {}).setdefault('zones', []); S.setdefault('mountainRoad', {}); S.setdefault('place', [])      # [toolbox regions] (a route with no terraces, mountain road or placed models yet)
     S['place'] = [p for p in S['place'] if not ('atM' in p and inside(p['atM']) and abs(p.get('lateralM', 0)) < 18 and not p.get('overRoad'))]
     S['mountainRoad']['guardwalls'] = [{**g, 'fromM': a, 'toM': b} for g in S['mountainRoad'].get('guardwalls', []) for a, b in cut(g['fromM'], g['toM'], stretches)]
     old = S.get('paving') or []; S['paving'] = sorted([{**q, 'fromM': a, 'toM': b} for q in old for a, b in cut(q['fromM'], q['toM'], stretches)] + [{'fromM': a, 'toM': b, 'reachM': max([13] + [q['reachM'] for q in old if q['fromM'] < b and q['toM'] > a]), 'color': '#a09584', 'pattern': 'slab'} for a, b in stretches], key=lambda q: q['fromM'])   # (paved ground under the houses: no verge flowers come up through the pavement)
@@ -92,6 +123,23 @@ def old_town(S, stretches, *, seed, sun, baked, colours, hemiI=1.95, sunI=3.5, e
             if hi > lo and z.get('surface') == 'cobble': Z.append({**z, 'fromM': lo, 'toM': hi}); continue      # (a stone street stays one)
             if hi > lo: Z.append({**{k: v for k, v in z.items() if k not in (('pavedM', 'patches') if lines else ('pavedM', 'centre', 'patches'))}, 'fromM': lo, 'toM': hi, 'surface': 'fresh', 'tone': tone, 'warm': .1})
     S['road']['zones'] = sorted(Z, key=lambda z: z['fromM'])
+
+
+# [toolbox regions, 21 Dec 2026] old streets added to routes that had none, in the route's own light (owner: "follow your suggestions"): the stretches where the
+# map's buildings line the road (counted from the footprint plan). The rows' scene writer calls towns() last (tools/italy_scenes.py main).
+TOWNS = {
+    'meteora': ('horio', [(20, 950), (1500, 2450), (12850, 13480)]),      # Kalambaka, Kastraki, Kalambaka again at the lap's end
+    'olympus': ('horio', [(100, 500)]),                                     # Litochoro
+    'glockner': ('tirol', [(20, 700)]),                                     # Fusch
+    'furka': ('tirol', [(20, 300)]),                                        # Oberwald
+    'snaefell': ('manx', [(20, 1100), (20100, 21100)]),                     # Ramsey, Onchan
+}
+
+
+def towns(rid, S):
+    if rid in TOWNS and not S.get('oldTown'):
+        region, st = TOWNS[rid]; old_town(S, st, region=region, seed=sum(map(ord, rid)) % 97, sun=(0, 0), baked='', colours={}, light=False)
+    return S
 
 
 def cut(a, b, holes, pad=0):

@@ -270,6 +270,83 @@
   ],
   "wear": 0.05
  },
+ "cm": {
+  "farm": [
+   "fm_fascia",
+   "fm_agrumi",
+   "fm_vigna",
+   "fm_muro"
+  ],
+  "name": "campania",
+  "native": [
+   "amalfi"
+  ],
+  "trims": [
+   [
+    "#3f6a3a",
+    "#a5694a"
+   ],
+   [
+    "#2f5a7a",
+    "#a5694a"
+   ],
+   [
+    "#6a4a30",
+    "#a5694a"
+   ],
+   [
+    "#f2efe6",
+    "#a5694a"
+   ]
+  ],
+  "under": {
+   "color": "#c8b8a0",
+   "surface": 2
+  },
+  "walls": [
+   "#f2e0b0",
+   "#f0c8a0",
+   "#f6f0e0",
+   "#e8b8a0",
+   "#f4d8c0",
+   "#ffffff",
+   "#e8d0a0"
+  ],
+  "wear": 0.25
+ },
+ "cn": {
+  "farm": [
+   "fm_staccionata",
+   "fm_rotoballe",
+   "fm_corral"
+  ],
+  "name": "canadianrockies",
+  "native": [
+   "icefields"
+  ],
+  "trims": [
+   [
+    "#2e4a3a",
+    "#3a3e42"
+   ],
+   [
+    "#7a2a20",
+    "#3a3e42"
+   ],
+   [
+    "#f2efe6",
+    "#4a4e52"
+   ]
+  ],
+  "walls": [
+   "#6a4a30",
+   "#7a5636",
+   "#8a8478",
+   "#5a4433",
+   "#e8e0d0"
+  ],
+  "wear": 0.15
+ },
  "cr": {
   "farm": [
    "fm_platanos",
@@ -1008,6 +1085,48 @@
   ],
   "wear": 0.4
  },
+ "py": {
+  "farm": [
+   "fm_staccionata",
+   "fm_rotoballe",
+   "fm_muro",
+   "fm_meli"
+  ],
+  "name": "pyrenees",
+  "native": [
+   "tourmalet"
+  ],
+  "trims": [
+   [
+    "#4a3a2a",
+    "#55595f"
+   ],
+   [
+    "#5a6a5a",
+    "#55595f"
+   ],
+   [
+    "#7a3a2a",
+    "#55595f"
+   ],
+   [
+    "#8a8a7a",
+    "#55595f"
+   ]
+  ],
+  "under": {
+   "color": "#8f8a80",
+   "surface": 2
+  },
+  "walls": [
+   "#8f8a80",
+   "#9a9488",
+   "#a8a296",
+   "#e8e2d4",
+   "#857f76"
+  ],
+  "wear": 0.35
+ },
  "rk": {
   "farm": [
    "fm_staccionata",
@@ -1039,6 +1158,50 @@
    "#a8a090"
   ],
   "wear": 0.2
+ },
+ "ro": {
+  "farm": [
+   "fm_staccionata",
+   "fm_rotoballe",
+   "fm_pagliaio",
+   "fm_meli",
+   "fm_mais"
+  ],
+  "name": "carpathia",
+  "native": [
+   "transfagarasan"
+  ],
+  "trims": [
+   [
+    "#5a4030",
+    "#a5694a"
+   ],
+   [
+    "#3f5a3a",
+    "#a5694a"
+   ],
+   [
+    "#6a3a2a",
+    "#a5694a"
+   ],
+   [
+    "#4a5a6a",
+    "#a5694a"
+   ]
+  ],
+  "under": {
+   "color": "#b8ac96",
+   "surface": 2
+  },
+  "walls": [
+   "#e8d8a8",
+   "#a8c0d0",
+   "#d8e0c0",
+   "#f0e4d0",
+   "#e0c8a8",
+   "#c8d0d8"
+  ],
+  "wear": 0.3
  },
  "sb": {
   "farm": [

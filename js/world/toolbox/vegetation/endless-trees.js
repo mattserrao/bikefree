@@ -26,6 +26,15 @@ const EXTRA = {
   shorepine: { h: 12, r: 2.6, make: (v) => LOD3((lod) => C(7701 + v, { H: 10 + v * 2, R: 2.4, colors: ['#33502f', '#3d5a35', '#2e4a2b'], trunk: '#5b4232', trunkBase: .3, droop: .05, jag: .7, seg: 6, layers: 6, crown: .3, top: 'nod', lopsided: true }, lod)) },
   pinyon: { h: 7, r: 2.4, make: (v) => LOD3((lod) => C(7801 + v, { H: 6 + v * 1.5, R: 2.3, colors: ['#4a5f3c', '#536a43', '#425635'], trunk: '#6a5240', trunkBase: .28, droop: 0, jag: .8, seg: 6, layers: 5, crown: .45, top: 'nod', lopsided: v === 1 }, lod)) },
   juniperTree: { h: 5, r: 2, make: (v) => LOD3((lod) => C(7901 + v, { H: 4.5 + v, R: 1.9, colors: ['#5d735a', '#687e62', '#536850'], trunk: '#7a6450', trunkBase: .3, droop: 0, jag: .9, seg: 5, layers: 5, crown: .5, top: 'fork', lopsided: true }, lod)) },
+  // [toolbox regions, 21 Dec 2026] the conifers of the regions that borrowed another's: Greek fir (Olympus, Meteora), Aleppo pine (the Aegean, Mallorca), the Pyrenees'
+  // mountain pine, the Sierra's giant sequoia, sugar pine and incense cedar, and Big Sur's coast redwood
+  greekfir: { h: 18, r: 2.6, make: (v) => LOD3((lod) => C(9101 + v, { H: 16 + v * 3, R: 2.5 + v * .2, colors: ['#24402e', '#2b4834', '#30503a'], trunk: '#5a4a3e', trunkBase: .3, droop: .12, jag: .3, seg: 6, layers: 10, crown: .04, top: 'leader' }, lod)) },
+  aleppo: { h: 13, r: 3.4, make: (v) => LOD3((lod) => C(9201 + v, { H: 12 + v * 2, R: 3.3, colors: ['#5a7442', '#64804a', '#50683c'], trunk: '#7a6a5a', trunkBase: .3, trunkH: .55, droop: 0, jag: .8, seg: 6, layers: 5, crown: .5, top: 'nod', lopsided: true }, lod)) },
+  uncinata: { h: 14, r: 2, make: (v) => LOD3((lod) => C(9301 + v, { H: 12 + v * 3, R: 1.9 + v * .2, colors: ['#2c4430', '#334c36', '#283e2c'], trunk: '#5a4a3e', trunkBase: .26, droop: .05, jag: .5, seg: 6, layers: 8, crown: .1, top: 'leader' }, lod)) },
+  sequoia: { h: 48, r: 5, make: (v) => LOD3((lod) => C(9401 + v, { H: 44 + v * 6, R: 4.8 + v * .4, colors: ['#3a5a34', '#44663a', '#35522f'], trunk: '#8a4a2e', trunkBase: 1.6, trunkTop: .5, trunkH: .6, flare: true, droop: .05, jag: .55, seg: 8, layers: 9, crown: .45, top: 'nod' }, lod)) },
+  redwood: { h: 50, r: 4, make: (v) => LOD3((lod) => C(9501 + v, { H: 46 + v * 6, R: 3.8 + v * .3, colors: ['#2e4a2e', '#365434', '#2a442a'], trunk: '#7a3e28', trunkBase: 1.2, trunkTop: .3, trunkH: .55, flare: true, droop: .2, jag: .4, seg: 8, layers: 12, crown: .35, top: 'leader' }, lod)) },
+  sugarpine: { h: 40, r: 5, make: (v) => LOD3((lod) => C(9601 + v, { H: 36 + v * 5, R: 4.8, colors: ['#3e5a3c', '#46643f', '#36503a'], trunk: '#6a5440', trunkBase: .8, trunkH: .55, droop: 0, jag: .9, seg: 7, layers: 7, crown: .4, top: 'fork', lopsided: true }, lod)) },
+  incense: { h: 26, r: 3.4, make: (v) => LOD3((lod) => C(9701 + v, { H: 24 + v * 3, R: 3.3, colors: ['#4e6e34', '#58783a', '#46642f'], trunk: '#8a4e32', trunkBase: .55, droop: .2, jag: .35, seg: 7, layers: 11, crown: .1, top: 'leader' }, lod)) },
 };
 
 function cypress(seed, v, lod) {

@@ -43,7 +43,7 @@
   "sea": true,
   "oceanSide": "right",
   "format": "bikefree-scene-1",
-  "homes": {"set": "liguria", "map": true, "seed": 91},
+  "homes": {"set": "campania", "map": true, "seed": 91},
   "life": {"kit": "coast", "name": "Campania"},
   "verge": {"markers": {"units": "km", "locale": "it", "climbs": [{"name": "Positano", "fromM": 0, "toM": 1500}, {"name": "Ravello", "fromM": 17670, "toM": 23180}]}, "poles": [], "posts": [], "debris": [], "reachM": 1300},
   "mountainRoad": {"tunnels": [], "waterfalls": [], "guardwalls": [{"fromM": 600, "toM": 6210, "dropM": 3, "openAtBuildingsM": 14}, {"fromM": 6530, "toM": 16260, "dropM": 3, "openAtBuildingsM": 14}, {"fromM": 17870, "toM": 22720, "dropM": 3, "openAtBuildingsM": 14}]},

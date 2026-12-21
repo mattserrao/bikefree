@@ -3576,6 +3576,39 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.40.0 — Toolbox regions: fill the missing regions and biomes (branch `toolbox-regions-test`, 21 Dec)
+From the toolbox review of main (21 Dec): routes borrowing another region's plants or houses, routes with none, and regions the toolbox
+lacked. Owner's choices: groups A, B, C; wire into the routes; skip the city home sets; Pittsburgh yes, Osnabrück no.
+
+**A. Plant packs** (were borrowing `alps` / `italia` / `france`). Seven new packs, 18 new grown kinds, wired by `tools/region_swap.py`
+- [x] A1 `iberia` → jaizkibel, angliru, sacalobra, madrid
+- [x] A2 `hellas` → santorini, meteora, olympus, athens
+- [x] A3 `pyrenees` → tourmalet (no larch, arolla or spruce now: silver fir, mountain pine, Scots pine, beech)
+- [x] A4 `carpathia` → transfagarasan
+- [x] A5 icefields onto `northern-rockies` (alps dropped)
+- [x] A6 `lowland` → roubaix, flanders (pollard willows, Atlantic oak)
+- [x] A7 `appalachia` → the 10 Pittsburgh routes (alps dropped)
+- [x] A8 grown trees for Big Sur (coast redwood, coast live oak) and Hetch Hetchy (incense cedar, sugar pine, black oak, live oak); `sierra` pack in the toolbox
+
+**B. Home sets** (`homes.set`)
+- [x] B1 `pyrenees` → tourmalet · [x] B2 `carpathia` → transfagarasan · [x] B3 `campania` → amalfi · [x] B4 `canadianrockies` → icefields
+- [x] B5 `sydney` → sydney; `california` villages at Carmel Highlands and Big Sur Village; `rockies` villages at Apgar, Lake McDonald Lodge, Rising Sun and St. Mary. Hetch Hetchy: no settlement on the road, none placed
+- [—] B6 city routes: skipped (owner)
+
+**C. Old-town regions** (`tools/old_town.py` REGIONS)
+- [x] C1 13 new regions: cyclades, horio, mallorca, pyrenees, tirol, manx, taiwan, and on the new weatherboard kit (`town_timber.py`, `wb`) fjord, kiwi, bush, mainstreet, paniolo, austral
+- [x] Tourmalet's two old streets (Luz, Barèges) on `pyrenees`
+- [x] Old streets added in each route's own light (`old_town(light=False)`, `TOWNS` in tools/old_town.py): Meteora (Kalambaka, Kastraki), Olympus (Litochoro),
+  Glockner (Fusch), Furka (Oberwald), Snaefell (Ramsey, Onchan). Owner chose from the comparison shots; Haleakalā has no town on its road;
+  Queenstown, Crown Range, El Chaltén and Ushuaia left as they are; Lofoten, Dalsnibba, Trollstigen, Silverton, Falls and Santorini skipped
+
+**Follow-ups** (owner: "fix the remaining identified issues", 21 Dec)
+- [x] Snaefell's streets: their own Manx kit in Blender (`town_manx.py`, `im`: whitewashed cottage, terrace with a canted bay and net curtains, terrace with shop, pub, Methodist chapel) in place of the Basque and Nord houses
+- [x] Transfăgărășan: four more Carpathian models (Saxon courtyard farm with its barn, a large village house, a long stable, a small block); houses from other regions 15 % → under 3 %
+- [x] The desert oak's autumn red in summer on Alpe d'Huez, Angliru, Athens, Jaizkibel, Tourmalet and Ventoux: downy oak (finish.py's rule now runs for routes finished by hand too); Ghisallo, an autumn route, keeps it
+
+**D, E** (endless biomes, Vietnam kit): not in this branch (owner)
+
 ## v1.39.0 — Runs 2 and 3: towns, house sets, trunks v2, the first sights (PRs #248–#255, 20 Dec)
 
 Owner: "Merge your open PRs … work through 2 and then 3"; build on the other session's house sets and trunks; trunks v2 on everywhere; straight through.
