@@ -1317,50 +1317,105 @@
    ]
   },
   {
-   "id": "sacalobra",
-   "name": "Sa Calobra",
-   "place": "Escorca, Mallorca, Spain",
+   "id": "amalfi",
+   "name": "Amalfi Coast",
+   "place": "Campania, Italy",
    "kits": [
-    "models/espana/calobra.json",
     "models/italia/kit.json"
    ],
    "score": {
     "full": 100,
-    "fresh": 69,
-    "landmarks": 37,
-    "textured": 17,
-    "looks": 100,
+    "fresh": 41,
+    "landmarks": 11,
+    "textured": 100,
+    "looks": 33,
     "life": 0,
     "moving": 0
    },
-   "data": 46,
-   "km": 10.0,
-   "full": 0.9751243781094527,
-   "longest": 100.0,
-   "fresh": 0.47761194029850745,
-   "stale": 4100.0,
-   "landmarks": 2.98798206349496,
-   "landmarkGap": 6950.0,
-   "buildings": 78,
-   "textured": 0.16818228615397593,
-   "looks": 8,
+   "data": 41,
+   "km": 23.2,
+   "full": 1.0,
+   "longest": 0,
+   "fresh": 0.28448275862068967,
+   "stale": 5250.0,
+   "landmarks": 0.8637385777262587,
+   "landmarkGap": 10350.0,
+   "buildings": 1382,
+   "textured": 0.9987553636862123,
+   "looks": 2,
    "life": 0.0,
    "moving": 0.0,
    "emptyAt": [],
    "staleAt": [
     [
-     3200.0,
-     4100.0
+     11000.0,
+     5250.0
     ],
     [
-     8950.0,
-     800.0
+     1600.0,
+     4450.0
+    ],
+    [
+     18550.0,
+     4200.0
     ]
    ],
    "landmarkAt": [
-    900.0,
-    8250.0,
-    9200.0
+    10350.0,
+    17350.0
+   ]
+  },
+  {
+   "id": "kyoto",
+   "name": "Kyoto",
+   "place": "Kyoto, Japan",
+   "kits": [
+    "models/nippon/kyoto.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 79,
+    "landmarks": 33,
+    "textured": 0,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 45,
+   "km": 22.7,
+   "full": 1.0,
+   "longest": 0,
+   "fresh": 0.5494505494505495,
+   "stale": 2250.0,
+   "landmarks": 2.6421913334613745,
+   "landmarkGap": 6200.0,
+   "buildings": 10206,
+   "textured": 0.0,
+   "looks": 13,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     12600.0,
+     2250.0
+    ],
+    [
+     8400.0,
+     2050.0
+    ],
+    [
+     6200.0,
+     1550.0
+    ]
+   ],
+   "landmarkAt": [
+    0.0,
+    3850.0,
+    5400.0,
+    10450.0,
+    17100.0,
+    22300.0
    ]
   },
   {
@@ -1388,7 +1443,7 @@
    "landmarks": 1.7085487649053035,
    "landmarkGap": 14800.0,
    "buildings": 56,
-   "textured": 0.3955194893052354,
+   "textured": 0.3958734155166544,
    "looks": 10,
    "life": 0.0,
    "moving": 0.0,
@@ -1416,6 +1471,61 @@
     1350.0,
     16600.0,
     17450.0
+   ]
+  },
+  {
+   "id": "paris",
+   "name": "Paris",
+   "place": "Paris, France",
+   "kits": [
+    "models/france/paris.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 67,
+    "landmarks": 62,
+    "textured": 0,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 47,
+   "km": 16.2,
+   "full": 0.9969135802469136,
+   "longest": 50.0,
+   "fresh": 0.4660493827160494,
+   "stale": 2450.0,
+   "landmarks": 4.944771433079143,
+   "landmarkGap": 4250.0,
+   "buildings": 3822,
+   "textured": 0.0,
+   "looks": 15,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     1000.0,
+     2450.0
+    ],
+    [
+     7650.0,
+     1850.0
+    ],
+    [
+     10350.0,
+     1650.0
+    ]
+   ],
+   "landmarkAt": [
+    350.0,
+    3450.0,
+    4250.0,
+    4750.0,
+    9700.0,
+    12000.0,
+    13150.0,
+    14550.0
    ]
   },
   {
@@ -1498,6 +1608,57 @@
    ]
   },
   {
+   "id": "sacalobra",
+   "name": "Sa Calobra",
+   "place": "Escorca, Mallorca, Spain",
+   "kits": [
+    "models/espana/calobra.json",
+    "models/italia/kit.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 55,
+    "landmarks": 37,
+    "textured": 73,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 52,
+   "km": 10.0,
+   "full": 0.7960199004975125,
+   "longest": 650.0,
+   "fresh": 0.3781094527363184,
+   "stale": 4000.0,
+   "landmarks": 2.98798206349496,
+   "landmarkGap": 7000.0,
+   "buildings": 45,
+   "textured": 0.7304989021031207,
+   "looks": 7,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     3300.0,
+     4000.0
+    ],
+    [
+     1500.0,
+     1150.0
+    ],
+    [
+     8950.0,
+     850.0
+    ]
+   ],
+   "landmarkAt": [
+    850.0,
+    8250.0,
+    9200.0
+   ]
+  },
+  {
    "id": "cipressapoggio",
    "name": "Cipressa e Poggio",
    "place": "Riviera dei Fiori, Liguria, Italy",
@@ -1521,8 +1682,8 @@
    "stale": 1700.0,
    "landmarks": 0.0,
    "landmarkGap": 26850.0,
-   "buildings": 4667,
-   "textured": 0.9808994718455183,
+   "buildings": 4664,
+   "textured": 0.9811129731262329,
    "looks": 5,
    "life": 0.0,
    "moving": 0.0,
@@ -1594,6 +1755,60 @@
     16600.0,
     17000.0,
     17850.0
+   ]
+  },
+  {
+   "id": "icefields",
+   "name": "Icefields Parkway",
+   "place": "Alberta, Canada",
+   "kits": [
+    "models/alpen/glockner.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 35,
+    "landmarks": 21,
+    "textured": 32,
+    "looks": 33,
+    "life": 100,
+    "moving": 53
+   },
+   "data": 53,
+   "km": 42.3,
+   "full": 0.9905437352245863,
+   "longest": 150.0,
+   "fresh": 0.23995271867612294,
+   "stale": 6600.0,
+   "landmarks": 1.6551188681305609,
+   "landmarkGap": 7850.0,
+   "buildings": 60,
+   "textured": 0.31929295767452553,
+   "looks": 2,
+   "life": 0.07919621749408984,
+   "moving": 0.07919621749408984,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     26000.0,
+     6600.0
+    ],
+    [
+     19500.0,
+     5500.0
+    ],
+    [
+     2650.0,
+     5200.0
+    ]
+   ],
+   "landmarkAt": [
+    7850.0,
+    13050.0,
+    18850.0,
+    25350.0,
+    33000.0,
+    35550.0,
+    40350.0
    ]
   },
   {
@@ -1724,54 +1939,49 @@
    ]
   },
   {
-   "id": "athens",
-   "name": "Athens",
-   "place": "Marathon to Athens, Greece",
+   "id": "madrid",
+   "name": "Madrid",
+   "place": "Madrid, Spain",
    "kits": [
-    "models/ellada/athina.json",
-    "models/italia/kit.json"
+    "models/espana/madrid.json"
    ],
    "score": {
     "full": 100,
-    "fresh": 92,
-    "landmarks": 9,
-    "textured": 95,
+    "fresh": 100,
+    "landmarks": 100,
+    "textured": 0,
     "looks": 100,
     "life": 0,
     "moving": 0
    },
    "data": 57,
-   "km": 42.1,
-   "full": 0.9952550415183867,
-   "longest": 150.0,
-   "fresh": 0.6358244365361803,
-   "stale": 2500.0,
-   "landmarks": 0.7118555339930095,
-   "landmarkGap": 36950.0,
-   "buildings": 4528,
-   "textured": 0.9532916962550742,
+   "km": 6.1,
+   "full": 1.0,
+   "longest": 0,
+   "fresh": 0.7213114754098361,
+   "stale": 750.0,
+   "landmarks": 19.714705938044595,
+   "landmarkGap": 500.0,
+   "buildings": 719,
+   "textured": 0.0,
    "looks": 15,
    "life": 0.0,
    "moving": 0.0,
    "emptyAt": [],
-   "staleAt": [
-    [
-     1750.0,
-     2500.0
-    ],
-    [
-     34600.0,
-     1900.0
-    ],
-    [
-     6450.0,
-     1300.0
-    ]
-   ],
+   "staleAt": [],
    "landmarkAt": [
     0.0,
-    4600.0,
-    41850.0
+    600.0,
+    1500.0,
+    1850.0,
+    2250.0,
+    2650.0,
+    2900.0,
+    3350.0,
+    3700.0,
+    4050.0,
+    4950.0,
+    5500.0
    ]
   },
   {
@@ -1827,6 +2037,52 @@
     19950.0,
     20800.0,
     25100.0
+   ]
+  },
+  {
+   "id": "tokyo",
+   "name": "Tokyo",
+   "place": "Tokyo, Japan",
+   "kits": [
+    "models/nippon/tokyo.json",
+    "models/nippon/machi.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 84,
+    "landmarks": 33,
+    "textured": 90,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 58,
+   "km": 7.5,
+   "full": 1.0,
+   "longest": 0,
+   "fresh": 0.58,
+   "stale": 1450.0,
+   "landmarks": 2.682581361501295,
+   "landmarkGap": 4900.0,
+   "buildings": 999,
+   "textured": 0.9030055673460664,
+   "looks": 7,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     3350.0,
+     1450.0
+    ],
+    [
+     6550.0,
+     950.0
+    ]
+   ],
+   "landmarkAt": [
+    650.0,
+    5850.0
    ]
   },
   {
@@ -1936,6 +2192,113 @@
     14050.0,
     19900.0,
     28300.0
+   ]
+  },
+  {
+   "id": "flanders",
+   "name": "Flemish Ardennes",
+   "place": "East Flanders, Belgium",
+   "kits": [
+    "models/france/nord.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 54,
+    "landmarks": 11,
+    "textured": 81,
+    "looks": 100,
+    "life": 42,
+    "moving": 20
+   },
+   "data": 58,
+   "km": 33.0,
+   "full": 0.9969742813918305,
+   "longest": 50.0,
+   "fresh": 0.3751891074130106,
+   "stale": 4850.0,
+   "landmarks": 0.9090166838343329,
+   "landmarkGap": 19950.0,
+   "buildings": 1590,
+   "textured": 0.8144647137723761,
+   "looks": 7,
+   "life": 0.030257186081694403,
+   "moving": 0.030257186081694403,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     25850.0,
+     4850.0
+    ],
+    [
+     4700.0,
+     4350.0
+    ],
+    [
+     14150.0,
+     3250.0
+    ]
+   ],
+   "landmarkAt": [
+    50.0,
+    12350.0,
+    32600.0
+   ]
+  },
+  {
+   "id": "athens",
+   "name": "Athens",
+   "place": "Marathon to Athens, Greece",
+   "kits": [
+    "models/ellada/athina.json",
+    "models/ellada/attiki.json",
+    "models/italia/kit.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 100,
+    "landmarks": 24,
+    "textured": 92,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 59,
+   "km": 42.1,
+   "full": 1.0,
+   "longest": 0,
+   "fresh": 0.7212336892052195,
+   "stale": 2000.0,
+   "landmarks": 1.8982814239813586,
+   "landmarkGap": 15750.0,
+   "buildings": 4527,
+   "textured": 0.919221459114176,
+   "looks": 21,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     31450.0,
+     2000.0
+    ],
+    [
+     34600.0,
+     1900.0
+    ],
+    [
+     37150.0,
+     1850.0
+    ]
+   ],
+   "landmarkAt": [
+    0.0,
+    4600.0,
+    12250.0,
+    28300.0,
+    39000.0,
+    39550.0,
+    40300.0,
+    41850.0
    ]
   },
   {
@@ -2068,26 +2431,26 @@
     "models/maghreb/dades.json"
    ],
    "score": {
-    "full": 90,
+    "full": 89,
     "fresh": 90,
-    "landmarks": 21,
-    "textured": 13,
+    "landmarks": 17,
+    "textured": 15,
     "looks": 100,
     "life": 100,
     "moving": 0
    },
    "data": 59,
    "km": 29.2,
-   "full": 0.702054794520548,
+   "full": 0.6986301369863014,
    "longest": 900.0,
-   "fresh": 0.6215753424657534,
-   "stale": 2350.0,
-   "landmarks": 1.714334012685066,
+   "fresh": 0.625,
+   "stale": 2850.0,
+   "landmarks": 1.3714672101480527,
    "landmarkGap": 14050.0,
-   "buildings": 194,
-   "textured": 0.1345955504655174,
+   "buildings": 181,
+   "textured": 0.1464025120719038,
    "looks": 14,
-   "life": 0.136986301369863,
+   "life": 0.125,
    "moving": 0.0,
    "emptyAt": [
     [
@@ -2097,24 +2460,23 @@
    ],
    "staleAt": [
     [
-     12550.0,
-     2350.0
+     12050.0,
+     2850.0
     ],
     [
-     2700.0,
-     1900.0
+     2800.0,
+     1700.0
     ],
     [
-     27500.0,
-     1450.0
+     20050.0,
+     1350.0
     ]
    ],
    "landmarkAt": [
-    500.0,
+    550.0,
     14900.0,
     22550.0,
-    25050.0,
-    28950.0
+    25050.0
    ]
   },
   {
@@ -2169,61 +2531,6 @@
    ]
   },
   {
-   "id": "paris",
-   "name": "Paris",
-   "place": "Paris, France",
-   "kits": [
-    "models/france/paris.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 72,
-    "landmarks": 62,
-    "textured": 85,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 60,
-   "km": 16.2,
-   "full": 0.9969135802469136,
-   "longest": 50.0,
-   "fresh": 0.5,
-   "stale": 2450.0,
-   "landmarks": 4.944771433079143,
-   "landmarkGap": 4250.0,
-   "buildings": 3828,
-   "textured": 0.8507706754839807,
-   "looks": 16,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     1000.0,
-     2450.0
-    ],
-    [
-     7650.0,
-     1850.0
-    ],
-    [
-     10350.0,
-     1650.0
-    ]
-   ],
-   "landmarkAt": [
-    350.0,
-    3450.0,
-    4250.0,
-    4750.0,
-    9700.0,
-    12000.0,
-    13150.0,
-    14550.0
-   ]
-  },
-  {
    "id": "chicamocha",
    "name": "Chicamocha",
    "place": "Aratoca, Santander, Colombia",
@@ -2233,7 +2540,7 @@
    ],
    "score": {
     "full": 100,
-    "fresh": 91,
+    "fresh": 93,
     "landmarks": 28,
     "textured": 100,
     "looks": 100,
@@ -2244,13 +2551,13 @@
    "km": 27.0,
    "full": 0.8964879852125693,
    "longest": 450.0,
-   "fresh": 0.634011090573013,
+   "fresh": 0.6414048059149723,
    "stale": 1600.0,
    "landmarks": 2.21986934533359,
    "landmarkGap": 9550.0,
-   "buildings": 807,
+   "buildings": 619,
    "textured": 1.0,
-   "looks": 21,
+   "looks": 16,
    "life": 0.0,
    "moving": 0.0,
    "emptyAt": [],
@@ -2260,12 +2567,12 @@
      1600.0
     ],
     [
-     2600.0,
-     1300.0
-    ],
-    [
      8550.0,
      1000.0
+    ],
+    [
+     5500.0,
+     950.0
     ]
    ],
    "landmarkAt": [
@@ -2298,11 +2605,11 @@
    "km": 39.4,
    "full": 0.8527918781725888,
    "longest": 550.0,
-   "fresh": 0.5456852791878173,
+   "fresh": 0.5469543147208121,
    "stale": 3600.0,
    "landmarks": 3.3030951435730875,
    "landmarkGap": 14150.0,
-   "buildings": 378,
+   "buildings": 286,
    "textured": 1.0,
    "looks": 24,
    "life": 0.0,
@@ -2336,104 +2643,6 @@
     34800.0,
     38650.0,
     39000.0
-   ]
-  },
-  {
-   "id": "kyoto",
-   "name": "Kyoto",
-   "place": "Kyoto, Japan",
-   "kits": [
-    "models/nippon/kyoto.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 91,
-    "landmarks": 33,
-    "textured": 99,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 60,
-   "km": 22.7,
-   "full": 1.0,
-   "longest": 0,
-   "fresh": 0.6285714285714286,
-   "stale": 1900.0,
-   "landmarks": 2.6421913334613745,
-   "landmarkGap": 6200.0,
-   "buildings": 10228,
-   "textured": 0.9932060270537058,
-   "looks": 15,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     8550.0,
-     1900.0
-    ],
-    [
-     6200.0,
-     1550.0
-    ],
-    [
-     12600.0,
-     1450.0
-    ]
-   ],
-   "landmarkAt": [
-    0.0,
-    4150.0,
-    5400.0,
-    10450.0,
-    17100.0,
-    22300.0
-   ]
-  },
-  {
-   "id": "tokyo",
-   "name": "Tokyo",
-   "place": "Tokyo, Japan",
-   "kits": [
-    "models/nippon/tokyo.json",
-    "models/nippon/machi.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 100,
-    "landmarks": 84,
-    "textured": 34,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 60,
-   "km": 7.5,
-   "full": 1.0,
-   "longest": 0,
-   "fresh": 0.7866666666666666,
-   "stale": 1600.0,
-   "landmarks": 6.706453403753238,
-   "landmarkGap": 5350.0,
-   "buildings": 1210,
-   "textured": 0.33912229809571914,
-   "looks": 24,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     4150.0,
-     1600.0
-    ]
-   ],
-   "landmarkAt": [
-    150.0,
-    650.0,
-    1100.0,
-    1250.0,
-    6750.0
    ]
   },
   {
@@ -2501,7 +2710,7 @@
    ],
    "score": {
     "full": 76,
-    "fresh": 54,
+    "fresh": 53,
     "landmarks": 12,
     "textured": 92,
     "looks": 100,
@@ -2512,12 +2721,12 @@
    "km": 21.3,
    "full": 0.5971896955503513,
    "longest": 1800.0,
-   "fresh": 0.3747072599531616,
+   "fresh": 0.36768149882903983,
    "stale": 4400.0,
    "landmarks": 0.9385340158499531,
    "landmarkGap": 15050.0,
-   "buildings": 889,
-   "textured": 0.9210831194449584,
+   "buildings": 887,
+   "textured": 0.9219846934402649,
    "looks": 7,
    "life": 0.04918032786885246,
    "moving": 0.04918032786885246,
@@ -2541,8 +2750,8 @@
      4400.0
     ],
     [
-     6100.0,
-     3550.0
+     6050.0,
+     3600.0
     ],
     [
      16700.0,
@@ -2628,9 +2837,9 @@
    "stale": 1350.0,
    "landmarks": 2.6987153375048925,
    "landmarkGap": 6550.0,
-   "buildings": 812,
+   "buildings": 707,
    "textured": 1.0,
-   "looks": 20,
+   "looks": 14,
    "life": 0.0,
    "moving": 0.0,
    "emptyAt": [],
@@ -2647,69 +2856,64 @@
    ]
   },
   {
-   "id": "tichka",
-   "name": "Tizi n’Tichka",
-   "place": "High Atlas, Morocco",
+   "id": "franschhoek",
+   "name": "Franschhoek Pass",
+   "place": "Western Cape, South Africa",
    "kits": [
-    "models/maghreb/tichka.json"
+    "models/kaap/franschhoek.json"
    ],
    "score": {
-    "full": 78,
-    "fresh": 70,
-    "landmarks": 24,
-    "textured": 63,
+    "full": 69,
+    "fresh": 89,
+    "landmarks": 25,
+    "textured": 90,
     "looks": 100,
-    "life": 100,
+    "life": 63,
     "moving": 0
    },
    "data": 62,
-   "km": 31.0,
-   "full": 0.6119162640901772,
-   "longest": 1400.0,
-   "fresh": 0.4863123993558776,
-   "stale": 3350.0,
-   "landmarks": 1.9346232911908428,
-   "landmarkGap": 14350.0,
-   "buildings": 181,
-   "textured": 0.634707755249943,
-   "looks": 12,
-   "life": 0.15619967793880837,
+   "km": 25.0,
+   "full": 0.5389221556886228,
+   "longest": 1350.0,
+   "fresh": 0.6167664670658682,
+   "stale": 3400.0,
+   "landmarks": 1.9971471165372765,
+   "landmarkGap": 14550.0,
+   "buildings": 562,
+   "textured": 0.9000726415503644,
+   "looks": 10,
+   "life": 0.04590818363273453,
    "moving": 0.0,
    "emptyAt": [
     [
-     4300.0,
-     1400.0
+     14000.0,
+     1350.0
     ],
     [
-     26200.0,
-     1150.0
-    ],
-    [
-     29200.0,
-     1150.0
+     20600.0,
+     900.0
     ]
    ],
    "staleAt": [
     [
-     21800.0,
-     3350.0
+     8300.0,
+     3400.0
     ],
     [
-     25850.0,
-     3050.0
+     5200.0,
+     1500.0
     ],
     [
-     3800.0,
-     1900.0
+     17700.0,
+     1050.0
     ]
    ],
    "landmarkAt": [
-    200.0,
-    8050.0,
-    10250.0,
-    12750.0,
-    15850.0,
-    30500.0
+    50.0,
+    800.0,
+    2100.0,
+    16950.0,
+    21700.0
    ]
   },
   {
@@ -2721,7 +2925,7 @@
    ],
    "score": {
     "full": 100,
-    "fresh": 92,
+    "fresh": 95,
     "landmarks": 40,
     "textured": 100,
     "looks": 100,
@@ -2732,7 +2936,7 @@
    "km": 28.0,
    "full": 0.9946524064171123,
    "longest": 50.0,
-   "fresh": 0.6363636363636364,
+   "fresh": 0.6559714795008913,
    "stale": 2100.0,
    "landmarks": 3.2126651905570007,
    "landmarkGap": 7050.0,
@@ -2939,68 +3143,68 @@
    ]
   },
   {
-   "id": "franschhoek",
-   "name": "Franschhoek Pass",
-   "place": "Western Cape, South Africa",
+   "id": "tichka",
+   "name": "Tizi n’Tichka",
+   "place": "High Atlas, Morocco",
    "kits": [
-    "models/kaap/franschhoek.json"
+    "models/maghreb/tichka.json"
    ],
    "score": {
-    "full": 71,
-    "fresh": 90,
-    "landmarks": 25,
-    "textured": 89,
+    "full": 77,
+    "fresh": 77,
+    "landmarks": 20,
+    "textured": 68,
     "looks": 100,
-    "life": 69,
+    "life": 100,
     "moving": 0
    },
    "data": 63,
-   "km": 25.0,
-   "full": 0.5528942115768463,
-   "longest": 1250.0,
-   "fresh": 0.6207584830339321,
-   "stale": 3400.0,
-   "landmarks": 1.9971471165372765,
-   "landmarkGap": 14600.0,
-   "buildings": 567,
-   "textured": 0.8863811977349499,
-   "looks": 10,
-   "life": 0.0499001996007984,
+   "km": 31.0,
+   "full": 0.6038647342995169,
+   "longest": 1400.0,
+   "fresh": 0.5362318840579711,
+   "stale": 3050.0,
+   "landmarks": 1.6121860759923692,
+   "landmarkGap": 14450.0,
+   "buildings": 169,
+   "textured": 0.6814902606622407,
+   "looks": 12,
+   "life": 0.13526570048309178,
    "moving": 0.0,
    "emptyAt": [
     [
-     14000.0,
-     1250.0
+     4300.0,
+     1400.0
     ],
     [
-     20600.0,
-     1000.0
+     29150.0,
+     1200.0
     ],
     [
-     8600.0,
-     850.0
+     26200.0,
+     1150.0
     ]
    ],
    "staleAt": [
     [
-     8300.0,
-     3400.0
+     25800.0,
+     3050.0
     ],
     [
-     5200.0,
-     1500.0
+     22900.0,
+     2200.0
     ],
     [
-     17700.0,
-     1050.0
+     3700.0,
+     2000.0
     ]
    ],
    "landmarkAt": [
-    50.0,
-    800.0,
-    2100.0,
-    17000.0,
-    21650.0
+    8200.0,
+    10400.0,
+    12750.0,
+    15800.0,
+    30500.0
    ]
   },
   {
@@ -3012,7 +3216,7 @@
    ],
    "score": {
     "full": 100,
-    "fresh": 92,
+    "fresh": 91,
     "landmarks": 50,
     "textured": 100,
     "looks": 100,
@@ -3023,11 +3227,11 @@
    "km": 22.3,
    "full": 0.9888143176733781,
    "longest": 150.0,
-   "fresh": 0.6353467561521253,
+   "fresh": 0.6286353467561522,
    "stale": 1700.0,
    "landmarks": 4.032383478183597,
    "landmarkGap": 4800.0,
-   "buildings": 536,
+   "buildings": 533,
    "textured": 1.0,
    "looks": 19,
    "life": 0.0,
@@ -3132,52 +3336,6 @@
    ]
   },
   {
-   "id": "madrid",
-   "name": "Madrid",
-   "place": "Madrid, Spain",
-   "kits": [
-    "models/espana/madrid.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 100,
-    "landmarks": 100,
-    "textured": 58,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 65,
-   "km": 6.1,
-   "full": 1.0,
-   "longest": 0,
-   "fresh": 0.7213114754098361,
-   "stale": 750.0,
-   "landmarks": 19.714705938044595,
-   "landmarkGap": 500.0,
-   "buildings": 725,
-   "textured": 0.577762464648524,
-   "looks": 15,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [],
-   "staleAt": [],
-   "landmarkAt": [
-    0.0,
-    600.0,
-    1500.0,
-    1850.0,
-    2250.0,
-    2650.0,
-    2900.0,
-    3350.0,
-    3700.0,
-    4050.0,
-    4950.0,
-    5500.0
-   ]
-  },
-  {
    "id": "crownrange",
    "name": "Crown Range",
    "place": "Otago, New Zealand",
@@ -3236,35 +3394,31 @@
     "models/kaap/capepoint.json"
    ],
    "score": {
-    "full": 86,
-    "fresh": 69,
+    "full": 81,
+    "fresh": 67,
     "landmarks": 5,
-    "textured": 98,
+    "textured": 99,
     "looks": 100,
     "life": 100,
     "moving": 0
    },
    "data": 65,
    "km": 24.4,
-   "full": 0.6748466257668712,
-   "longest": 850.0,
-   "fresh": 0.48057259713701433,
+   "full": 0.6319018404907976,
+   "longest": 1150.0,
+   "fresh": 0.4662576687116564,
    "stale": 2800.0,
    "landmarks": 0.4094263887491379,
-   "landmarkGap": 12550.0,
-   "buildings": 860,
-   "textured": 0.9780825864127833,
-   "looks": 9,
+   "landmarkGap": 12600.0,
+   "buildings": 853,
+   "textured": 0.9934226454113549,
+   "looks": 7,
    "life": 0.12678936605316973,
    "moving": 0.0,
    "emptyAt": [
     [
-     21950.0,
-     850.0
-    ],
-    [
      4200.0,
-     800.0
+     1150.0
     ]
    ],
    "staleAt": [
@@ -3273,16 +3427,16 @@
      2800.0
     ],
     [
-     21550.0,
-     2150.0
+     21500.0,
+     2250.0
     ],
     [
-     6250.0,
-     1700.0
+     3750.0,
+     1850.0
     ]
    ],
    "landmarkAt": [
-    11600.0
+    11550.0
    ]
   },
   {
@@ -3294,7 +3448,7 @@
    ],
    "score": {
     "full": 100,
-    "fresh": 84,
+    "fresh": 83,
     "landmarks": 44,
     "textured": 28,
     "looks": 100,
@@ -3305,12 +3459,12 @@
    "km": 14.2,
    "full": 1.0,
    "longest": 0,
-   "fresh": 0.5845070422535211,
+   "fresh": 0.5774647887323944,
    "stale": 2150.0,
    "landmarks": 3.530447925114143,
    "landmarkGap": 3950.0,
-   "buildings": 1452,
-   "textured": 0.2812622062921635,
+   "buildings": 1450,
+   "textured": 0.2813307705519339,
    "looks": 21,
    "life": 0.23943661971830985,
    "moving": 0.0,
@@ -3357,11 +3511,11 @@
    "km": 15.7,
    "full": 1.0,
    "longest": 0,
-   "fresh": 0.7038216560509554,
+   "fresh": 0.697452229299363,
    "stale": 2200.0,
    "landmarks": 4.466808557622285,
    "landmarkGap": 4300.0,
-   "buildings": 190,
+   "buildings": 187,
    "textured": 1.0,
    "looks": 16,
    "life": 0.0,
@@ -3404,11 +3558,11 @@
    "km": 16.7,
    "full": 1.0,
    "longest": 0,
-   "fresh": 0.826865671641791,
+   "fresh": 0.8208955223880597,
    "stale": 950.0,
    "landmarks": 5.389080725750205,
-   "landmarkGap": 5150.0,
-   "buildings": 2639,
+   "landmarkGap": 4850.0,
+   "buildings": 2523,
    "textured": 1.0,
    "looks": 23,
    "life": 0.0,
@@ -3422,7 +3576,7 @@
    ],
    "landmarkAt": [
     0.0,
-    5200.0,
+    4900.0,
     6050.0,
     6250.0,
     7950.0,
@@ -3457,7 +3611,7 @@
    "landmarks": 1.283341392366634,
    "landmarkGap": 16900.0,
    "buildings": 883,
-   "textured": 0.9624539201320923,
+   "textured": 0.9624464260616986,
    "looks": 12,
    "life": 0.11858974358974358,
    "moving": 0.0,
@@ -3495,6 +3649,52 @@
     17500.0,
     25250.0
    ]
+  },
+  {
+   "id": "transfagarasan",
+   "name": "Transfăgărășan",
+   "place": "Sibiu, Romania",
+   "kits": [
+    "models/alpen/glockner.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 37,
+    "landmarks": 0,
+    "textured": 87,
+    "looks": 50,
+    "life": 100,
+    "moving": 96
+   },
+   "data": 67,
+   "km": 30.7,
+   "full": 0.9723127035830619,
+   "longest": 250.0,
+   "fresh": 0.254071661237785,
+   "stale": 10550.0,
+   "landmarks": 0.0,
+   "landmarkGap": 30700.0,
+   "buildings": 289,
+   "textured": 0.8672153190520198,
+   "looks": 3,
+   "life": 0.14332247557003258,
+   "moving": 0.14332247557003258,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     6850.0,
+     10550.0
+    ],
+    [
+     1800.0,
+     4050.0
+    ],
+    [
+     24400.0,
+     3100.0
+    ]
+   ],
+   "landmarkAt": []
   },
   {
    "id": "santorini",
@@ -3551,6 +3751,113 @@
    ]
   },
   {
+   "id": "centralpark",
+   "name": "Central Park",
+   "place": "New York, United States",
+   "kits": [
+    "models/nyc/park.json",
+    "models/nyc/alive.json",
+    "models/nyc/museums.json",
+    "models/nyc/monuments.json",
+    "models/nyc/finish.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 84,
+    "landmarks": 100,
+    "textured": 51,
+    "looks": 100,
+    "life": 42,
+    "moving": 0
+   },
+   "data": 68,
+   "km": 9.7,
+   "full": 1.0,
+   "longest": 0,
+   "fresh": 0.5846153846153846,
+   "stale": 2250.0,
+   "landmarks": 14.3739505199092,
+   "landmarkGap": 1100.0,
+   "buildings": 385,
+   "textured": 0.5101734634578525,
+   "looks": 19,
+   "life": 0.03076923076923077,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     6250.0,
+     2250.0
+    ],
+    [
+     4100.0,
+     1500.0
+    ]
+   ],
+   "landmarkAt": [
+    0.0,
+    500.0,
+    800.0,
+    1900.0,
+    2650.0,
+    3250.0,
+    5100.0,
+    5300.0,
+    6500.0,
+    7450.0,
+    7850.0,
+    8500.0,
+    8950.0,
+    9700.0
+   ]
+  },
+  {
+   "id": "marrakech",
+   "name": "Marrakech",
+   "place": "Marrakech, Morocco",
+   "kits": [
+    "models/maghreb/marrakech.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 100,
+    "landmarks": 84,
+    "textured": 0,
+    "looks": 100,
+    "life": 100,
+    "moving": 0
+   },
+   "data": 69,
+   "km": 10.4,
+   "full": 1.0,
+   "longest": 0,
+   "fresh": 0.7019230769230769,
+   "stale": 1650.0,
+   "landmarks": 6.761052158384903,
+   "landmarkGap": 3750.0,
+   "buildings": 2364,
+   "textured": 0.0,
+   "looks": 10,
+   "life": 0.24519230769230768,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     4100.0,
+     1650.0
+    ]
+   ],
+   "landmarkAt": [
+    0.0,
+    1700.0,
+    5750.0,
+    7150.0,
+    8250.0,
+    9850.0,
+    10250.0
+   ]
+  },
+  {
    "id": "roubaix",
    "name": "Roubaix",
    "place": "Pévèle, Nord, France",
@@ -3570,7 +3877,7 @@
    "km": 22.5,
    "full": 0.8866666666666667,
    "longest": 900.0,
-   "fresh": 0.5977777777777777,
+   "fresh": 0.5933333333333334,
    "stale": 3150.0,
    "landmarks": 1.777889755933003,
    "landmarkGap": 8200.0,
@@ -3604,6 +3911,71 @@
     6900.0,
     13450.0,
     21900.0
+   ]
+  },
+  {
+   "id": "swartberg",
+   "name": "Swartberg Pass",
+   "place": "Western Cape, South Africa",
+   "kits": [
+    "models/kaap/swartberg.json"
+   ],
+   "score": {
+    "full": 74,
+    "fresh": 94,
+    "landmarks": 30,
+    "textured": 92,
+    "looks": 100,
+    "life": 100,
+    "moving": 0
+   },
+   "data": 70,
+   "km": 20.6,
+   "full": 0.5752427184466019,
+   "longest": 2900.0,
+   "fresh": 0.6480582524271845,
+   "stale": 1900.0,
+   "landmarks": 2.4295130102028915,
+   "landmarkGap": 13800.0,
+   "buildings": 506,
+   "textured": 0.9240333639691505,
+   "looks": 10,
+   "life": 0.08495145631067962,
+   "moving": 0.0,
+   "emptyAt": [
+    [
+     10100.0,
+     2900.0
+    ],
+    [
+     16100.0,
+     1550.0
+    ],
+    [
+     14450.0,
+     1250.0
+    ]
+   ],
+   "staleAt": [
+    [
+     11100.0,
+     1900.0
+    ],
+    [
+     16400.0,
+     1250.0
+    ],
+    [
+     14800.0,
+     900.0
+    ]
+   ],
+   "landmarkAt": [
+    300.0,
+    1900.0,
+    4600.0,
+    18700.0,
+    20000.0
    ]
   },
   {
@@ -3666,67 +4038,6 @@
    ]
   },
   {
-   "id": "swartberg",
-   "name": "Swartberg Pass",
-   "place": "Western Cape, South Africa",
-   "kits": [
-    "models/kaap/swartberg.json"
-   ],
-   "score": {
-    "full": 85,
-    "fresh": 91,
-    "landmarks": 30,
-    "textured": 90,
-    "looks": 100,
-    "life": 100,
-    "moving": 0
-   },
-   "data": 71,
-   "km": 20.6,
-   "full": 0.662621359223301,
-   "longest": 1550.0,
-   "fresh": 0.633495145631068,
-   "stale": 1750.0,
-   "landmarks": 2.4295130102028915,
-   "landmarkGap": 7500.0,
-   "buildings": 515,
-   "textured": 0.8966931593399684,
-   "looks": 10,
-   "life": 0.08495145631067962,
-   "moving": 0.0,
-   "emptyAt": [
-    [
-     16100.0,
-     1550.0
-    ],
-    [
-     14800.0,
-     900.0
-    ]
-   ],
-   "staleAt": [
-    [
-     11500.0,
-     1750.0
-    ],
-    [
-     16400.0,
-     1250.0
-    ],
-    [
-     14800.0,
-     900.0
-    ]
-   ],
-   "landmarkAt": [
-    300.0,
-    1900.0,
-    4550.0,
-    10850.0,
-    18700.0
-   ]
-  },
-  {
    "id": "vallesagrado",
    "name": "Valle Sagrado",
    "place": "Urubamba, Cusco, Peru",
@@ -3737,24 +4048,24 @@
    "score": {
     "full": 100,
     "fresh": 100,
-    "landmarks": 6,
+    "landmarks": 0,
     "textured": 99,
     "looks": 67,
     "life": 100,
     "moving": 31
    },
-   "data": 72,
+   "data": 71,
    "km": 19.3,
    "full": 0.9870466321243523,
    "longest": 150.0,
-   "fresh": 0.7435233160621761,
+   "fresh": 0.7305699481865285,
    "stale": 1100.0,
-   "landmarks": 0.5192673332970414,
-   "landmarkGap": 18250.0,
-   "buildings": 4288,
-   "textured": 0.9923950985230633,
+   "landmarks": 0.0,
+   "landmarkGap": 19300.0,
+   "buildings": 4339,
+   "textured": 0.9894708714625977,
    "looks": 4,
-   "life": 0.18652849740932642,
+   "life": 0.17098445595854922,
    "moving": 0.046632124352331605,
    "emptyAt": [],
    "staleAt": [
@@ -3767,9 +4078,7 @@
      850.0
     ]
    ],
-   "landmarkAt": [
-    18250.0
-   ]
+   "landmarkAt": []
   },
   {
    "id": "atlantic",
@@ -3847,9 +4156,9 @@
    "stale": 2650.0,
    "landmarks": 2.2237010044147736,
    "landmarkGap": 9650.0,
-   "buildings": 933,
-   "textured": 0.9556306938806362,
-   "looks": 12,
+   "buildings": 916,
+   "textured": 0.9613156714173737,
+   "looks": 11,
    "life": 0.38222222222222224,
    "moving": 0.0,
    "emptyAt": [],
@@ -3876,6 +4185,54 @@
    ]
   },
   {
+   "id": "tourmalet",
+   "name": "Col du Tourmalet",
+   "place": "Hautes-Pyrénées, France",
+   "kits": [
+    "models/france/ventoux.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 47,
+    "landmarks": 7,
+    "textured": 95,
+    "looks": 83,
+    "life": 100,
+    "moving": 69
+   },
+   "data": 72,
+   "km": 18.7,
+   "full": 0.9946666666666667,
+   "longest": 50.0,
+   "fresh": 0.328,
+   "stale": 5050.0,
+   "landmarks": 0.5336091622834916,
+   "landmarkGap": 12700.0,
+   "buildings": 947,
+   "textured": 0.9500240785612785,
+   "looks": 5,
+   "life": 0.104,
+   "moving": 0.104,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     11300.0,
+     5050.0
+    ],
+    [
+     1250.0,
+     3850.0
+    ],
+    [
+     8500.0,
+     1850.0
+    ]
+   ],
+   "landmarkAt": [
+    5750.0
+   ]
+  },
+  {
    "id": "picodeaguila",
    "name": "Pico de Águila",
    "place": "Cali, Valle del Cauca, Colombia",
@@ -3899,8 +4256,8 @@
    "stale": 2150.0,
    "landmarks": 1.4566095307634943,
    "landmarkGap": 5500.0,
-   "buildings": 700,
-   "textured": 0.9981507241008291,
+   "buildings": 699,
+   "textured": 0.9983861572398515,
    "looks": 5,
    "life": 0.07272727272727272,
    "moving": 0.07272727272727272,
@@ -3982,7 +4339,7 @@
    ],
    "score": {
     "full": 100,
-    "fresh": 87,
+    "fresh": 84,
     "landmarks": 9,
     "textured": 97,
     "looks": 83,
@@ -3993,12 +4350,12 @@
    "km": 13.5,
    "full": 0.9518518518518518,
    "longest": 650.0,
-   "fresh": 0.6037037037037037,
-   "stale": 1450.0,
+   "fresh": 0.5851851851851851,
+   "stale": 1500.0,
    "landmarks": 0.7433813465794497,
    "landmarkGap": 13350.0,
-   "buildings": 982,
-   "textured": 0.9720983463804539,
+   "buildings": 979,
+   "textured": 0.9730993210040304,
    "looks": 5,
    "life": 0.07037037037037037,
    "moving": 0.07037037037037037,
@@ -4006,7 +4363,7 @@
    "staleAt": [
     [
      7450.0,
-     1450.0
+     1500.0
     ]
    ],
    "landmarkAt": [
@@ -4040,7 +4397,7 @@
    "landmarks": 7.606979264049501,
    "landmarkGap": 3600.0,
    "buildings": 217,
-   "textured": 0.3144608933767011,
+   "textured": 0.31449885729090726,
    "looks": 24,
    "life": 0.2109704641350211,
    "moving": 0.0,
@@ -4061,60 +4418,6 @@
     8800.0,
     10400.0,
     11650.0
-   ]
-  },
-  {
-   "id": "jaizkibel",
-   "name": "Jaizkibel",
-   "place": "Gipuzkoa, Basque Country, Spain",
-   "kits": [
-    "models/espana/vasco.json",
-    "models/italia/kit.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 71,
-    "landmarks": 28,
-    "textured": 89,
-    "looks": 100,
-    "life": 100,
-    "moving": 42
-   },
-   "data": 76,
-   "km": 26.4,
-   "full": 0.9149338374291115,
-   "longest": 450.0,
-   "fresh": 0.4914933837429111,
-   "stale": 3150.0,
-   "landmarks": 2.270094775912731,
-   "landmarkGap": 17000.0,
-   "buildings": 1466,
-   "textured": 0.8902030404768153,
-   "looks": 12,
-   "life": 0.0831758034026465,
-   "moving": 0.062381852551984876,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     10500.0,
-     3150.0
-    ],
-    [
-     18800.0,
-     2500.0
-    ],
-    [
-     22200.0,
-     2300.0
-    ]
-   ],
-   "landmarkAt": [
-    200.0,
-    900.0,
-    1950.0,
-    3950.0,
-    21300.0,
-    25950.0
    ]
   },
   {
@@ -4263,6 +4566,63 @@
    ]
   },
   {
+   "id": "jaizkibel",
+   "name": "Jaizkibel",
+   "place": "Gipuzkoa, Basque Country, Spain",
+   "kits": [
+    "models/espana/vasco.json",
+    "models/italia/kit.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 69,
+    "landmarks": 42,
+    "textured": 90,
+    "looks": 100,
+    "life": 100,
+    "moving": 42
+   },
+   "data": 78,
+   "km": 26.4,
+   "full": 0.9035916824196597,
+   "longest": 400.0,
+   "fresh": 0.4782608695652174,
+   "stale": 3200.0,
+   "landmarks": 3.4051421638690957,
+   "landmarkGap": 10650.0,
+   "buildings": 1454,
+   "textured": 0.9042458546603521,
+   "looks": 12,
+   "life": 0.07372400756143667,
+   "moving": 0.062381852551984876,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     10500.0,
+     3200.0
+    ],
+    [
+     18800.0,
+     2500.0
+    ],
+    [
+     22200.0,
+     2250.0
+    ]
+   ],
+   "landmarkAt": [
+    200.0,
+    900.0,
+    1950.0,
+    3950.0,
+    6850.0,
+    7450.0,
+    10300.0,
+    21300.0,
+    25950.0
+   ]
+  },
+  {
    "id": "angliru",
    "name": "Angliru",
    "place": "Riosa, Asturias, Spain",
@@ -4272,23 +4632,23 @@
    ],
    "score": {
     "full": 100,
-    "fresh": 58,
+    "fresh": 69,
     "landmarks": 19,
-    "textured": 86,
+    "textured": 88,
     "looks": 100,
     "life": 100,
     "moving": 100
    },
-   "data": 80,
+   "data": 82,
    "km": 13.1,
-   "full": 0.9961832061068703,
-   "longest": 50.0,
-   "fresh": 0.40458015267175573,
+   "full": 0.9885496183206107,
+   "longest": 150.0,
+   "fresh": 0.48091603053435117,
    "stale": 3350.0,
    "landmarks": 1.5322570744280182,
    "landmarkGap": 9700.0,
-   "buildings": 220,
-   "textured": 0.8594585986769504,
+   "buildings": 215,
+   "textured": 0.8810065397769736,
    "looks": 7,
    "life": 0.1717557251908397,
    "moving": 0.1717557251908397,
@@ -4299,8 +4659,8 @@
      3350.0
     ],
     [
-     2200.0,
-     3050.0
+     2950.0,
+     2300.0
     ],
     [
      10750.0,
@@ -4310,56 +4670,6 @@
    "landmarkAt": [
     0.0,
     10100.0
-   ]
-  },
-  {
-   "id": "marrakech",
-   "name": "Marrakech",
-   "place": "Marrakech, Morocco",
-   "kits": [
-    "models/maghreb/marrakech.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 82,
-    "landmarks": 84,
-    "textured": 93,
-    "looks": 100,
-    "life": 100,
-    "moving": 0
-   },
-   "data": 80,
-   "km": 10.4,
-   "full": 1.0,
-   "longest": 0,
-   "fresh": 0.5673076923076923,
-   "stale": 1650.0,
-   "landmarks": 6.761052158384903,
-   "landmarkGap": 3750.0,
-   "buildings": 2373,
-   "textured": 0.9261473232216864,
-   "looks": 12,
-   "life": 0.2932692307692308,
-   "moving": 0.0,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     4100.0,
-     1650.0
-    ],
-    [
-     2350.0,
-     1100.0
-    ]
-   ],
-   "landmarkAt": [
-    0.0,
-    1700.0,
-    5750.0,
-    7150.0,
-    8250.0,
-    9750.0,
-    10250.0
    ]
   },
   {
@@ -4599,7 +4909,7 @@
    ],
    "score": {
     "full": 100,
-    "fresh": 93,
+    "fresh": 92,
     "landmarks": 82,
     "textured": 99,
     "looks": 100,
@@ -4610,7 +4920,7 @@
    "km": 16.8,
    "full": 0.9910979228486647,
    "longest": 150.0,
-   "fresh": 0.6468842729970327,
+   "fresh": 0.6409495548961425,
    "stale": 1300.0,
    "landmarks": 6.535474993788679,
    "landmarkGap": 4800.0,
@@ -4630,8 +4940,8 @@
      1150.0
     ],
     [
-     10650.0,
-     950.0
+     3400.0,
+     1000.0
     ]
    ],
    "landmarkAt": [

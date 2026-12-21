@@ -37,6 +37,44 @@
 "why": "finish"
 }
 ],
+"amalfi": [
+{
+"atM": 60,
+"why": "start"
+},
+{
+"atM": 2650,
+"why": "between"
+},
+{
+"atM": 5240,
+"why": "between"
+},
+{
+"atM": 7830,
+"why": "between"
+},
+{
+"atM": 10420,
+"why": "a sight"
+},
+{
+"atM": 13620,
+"why": "longest without anything new"
+},
+{
+"atM": 17420,
+"why": "a sight"
+},
+{
+"atM": 20220,
+"why": "between"
+},
+{
+"atM": 23020,
+"why": "finish"
+}
+],
 "angliru": [
 {
 "atM": 60,
@@ -376,6 +414,44 @@
 },
 {
 "atM": 15520,
+"why": "finish"
+}
+],
+"centralpark": [
+{
+"atM": 60,
+"why": "start"
+},
+{
+"atM": 560,
+"why": "a sight"
+},
+{
+"atM": 980,
+"why": "a sight"
+},
+{
+"atM": 2100,
+"why": "a sight"
+},
+{
+"atM": 2850,
+"why": "a sight"
+},
+{
+"atM": 4300,
+"why": "between"
+},
+{
+"atM": 5750,
+"why": "a sight"
+},
+{
+"atM": 8600,
+"why": "a sight"
+},
+{
+"atM": 9600,
 "why": "finish"
 }
 ],
@@ -759,6 +835,44 @@
 "why": "finish"
 }
 ],
+"flanders": [
+{
+"atM": 60,
+"why": "start"
+},
+{
+"atM": 6240,
+"why": "between"
+},
+{
+"atM": 9330,
+"why": "between"
+},
+{
+"atM": 12420,
+"why": "a sight"
+},
+{
+"atM": 16380,
+"why": "between"
+},
+{
+"atM": 20350,
+"why": "between"
+},
+{
+"atM": 24310,
+"why": "between"
+},
+{
+"atM": 28280,
+"why": "longest without anything new"
+},
+{
+"atM": 32820,
+"why": "finish"
+}
+],
 "franschhoek": [
 {
 "atM": 60,
@@ -1060,6 +1174,44 @@
 },
 {
 "atM": 28820,
+"why": "finish"
+}
+],
+"icefields": [
+{
+"atM": 60,
+"why": "start"
+},
+{
+"atM": 7920,
+"why": "a sight"
+},
+{
+"atM": 16670,
+"why": "between"
+},
+{
+"atM": 21040,
+"why": "between"
+},
+{
+"atM": 25420,
+"why": "a sight"
+},
+{
+"atM": 29300,
+"why": "longest without anything new"
+},
+{
+"atM": 34860,
+"why": "between"
+},
+{
+"atM": 40420,
+"why": "a sight"
+},
+{
+"atM": 42120,
 "why": "finish"
 }
 ],
@@ -2203,6 +2355,82 @@
 "why": "finish"
 }
 ],
+"tourmalet": [
+{
+"atM": 60,
+"why": "start"
+},
+{
+"atM": 2940,
+"why": "between"
+},
+{
+"atM": 5820,
+"why": "a sight"
+},
+{
+"atM": 7820,
+"why": "between"
+},
+{
+"atM": 9820,
+"why": "between"
+},
+{
+"atM": 11820,
+"why": "between"
+},
+{
+"atM": 13820,
+"why": "longest without anything new"
+},
+{
+"atM": 16170,
+"why": "between"
+},
+{
+"atM": 18520,
+"why": "finish"
+}
+],
+"transfagarasan": [
+{
+"atM": 60,
+"why": "start"
+},
+{
+"atM": 3080,
+"why": "between"
+},
+{
+"atM": 6090,
+"why": "between"
+},
+{
+"atM": 9110,
+"why": "between"
+},
+{
+"atM": 12120,
+"why": "longest without anything new"
+},
+{
+"atM": 16720,
+"why": "between"
+},
+{
+"atM": 21320,
+"why": "between"
+},
+{
+"atM": 25920,
+"why": "between"
+},
+{
+"atM": 30520,
+"why": "finish"
+}
+],
 "trecime": [
 {
 "atM": 60,
@@ -2506,6 +2734,5 @@
 "atM": 14020,
 "why": "finish"
 }
-],
- "centralpark": [{"atM": 60, "why": "start"}, {"atM": 560, "why": "a sight"}, {"atM": 980, "why": "a sight"}, {"atM": 2100, "why": "a sight"}, {"atM": 2850, "why": "a sight"}, {"atM": 4300, "why": "between"}, {"atM": 5750, "why": "a sight"}, {"atM": 8600, "why": "a sight"}, {"atM": 9600, "why": "finish"}]
+]
 }

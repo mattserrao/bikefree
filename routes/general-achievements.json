@@ -111,6 +111,13 @@
    "chalten",
    "castillo",
    "ushuaia"
+  ],
+  "NR": [
+   "amalfi",
+   "tourmalet",
+   "flanders",
+   "transfagarasan",
+   "icefields"
   ]
  },
  "countries": {
@@ -185,7 +192,12 @@
   "paine": "CL",
   "chalten": "AR",
   "castillo": "CL",
-  "ushuaia": "AR"
+  "ushuaia": "AR",
+  "amalfi": "IT",
+  "tourmalet": "FR",
+  "flanders": "BE",
+  "transfagarasan": "RO",
+  "icefields": "CA"
  },
  "achievements": [
   {
@@ -581,6 +593,18 @@
    "criteria": {
     "type": "region",
     "region": "WC"
+   },
+   "icon": "globe"
+  },
+  {
+   "id": "general-region-nr",
+   "xp": 250,
+   "name": "New roads",
+   "description": "Ride the Amalfi Coast, the Tourmalet, the Flemish Ardennes, the Transfăgărășan and the Icefields Parkway",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "NR"
    },
    "icon": "globe"
   },

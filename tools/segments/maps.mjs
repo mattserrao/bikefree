@@ -22,6 +22,8 @@ const DACH = { kom: 'GIPFEL', summit: 'GIPFEL', sprint: 'SPRINT', finish: 'ZIEL'
 const LEMAN = { kom: 'SOMMET', summit: 'SOMMET', sprint: 'SPRINT', finish: 'ARRIVÉE' };
 const JA = { kom: '山岳賞', summit: '頂上', sprint: 'スプリント', finish: 'フィニッシュ' };
 const ES = { kom: 'GPM', summit: 'CUMBRE', sprint: 'EMBALAJE', finish: 'META' };
+const NLB = { kom: 'KOM', summit: 'TOP', sprint: 'SPRINT', finish: 'AANKOMST' };   // [new routes] Flanders
+const ROB = { kom: 'KOM', summit: 'VÂRF', sprint: 'SPRINT', finish: 'SOSIRE' };   // [new routes] Romania
 const IT = { kom: 'GPM', summit: 'CIMA', sprint: 'VOLATA', finish: 'ARRIVO' };   // [italy] (GPM: gran premio della montagna)   // [km18, 12 Dec] (GPM: gran premio de montaña)
 
 /** The achievements every map gets: segments (first KOM, all KOMs, all sprints) and distance (one ride, in total).
@@ -1082,6 +1084,68 @@ export const MAPS = {
       A.push({ id: 'last', name: 'The last road', description: 'Ride past the train, the park gate, the beaver dam and the Río Lapataia to the bay', icon: 'landmark', criteria: visit('last') });
       if (c) A.push({ id: 'martial', name: 'Snow on the roofs', description: 'Climb out of Ushuaia', icon: 'kom', criteria: c });
       return [...A, ...japanStage(ctx, 'Bahía Lapataia', 'Ride the Clásica del Fin del Mundo to the line where the road ends'), ...standardAchievements(ctx, { name: 'Ushuaia', ride: 22, total: [100, 500], firstKom: 'First climber’s prize', allKoms: 'King of the south', allSprints: 'Channel sprinter' })];
+    },
+  },
+  // [new routes, 20 Dec 2026] five new roads (tools/newfive_scenes.py); the kit hangs on -stage and on each route's named achievements (js/kit/catalog.js)
+  amalfi: {
+    kind: 'scene', name: 'Amalfi Coast', banner: IT,
+    climbs: [{ name: 'Above Positano', sub: 'Round the bay and up the cliffs', fromM: 900, toM: 5300, slackM: 300, minGain: 40, minAvg: 1.2 }, { name: 'Ravello', sub: 'Up through the lemon terraces', fromM: 17600, toM: 23200, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Ravello');
+      sets.costiera = [['positano', 'Positano', 300], ['furore', 'Fiordo di Furore', 10400], ['amalfi', 'Amalfi', 16660], ['atrani', 'Atrani', 17470]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'costiera', name: 'La Costiera', description: 'Ride from Positano over the Fiordo di Furore to Amalfi and Atrani', icon: 'landmark', criteria: visit('costiera') });
+      if (c) { A.push({ id: 'ravello', name: 'Above the gulf', description: 'Climb from Atrani to Ravello', icon: 'kom', criteria: c }); A.push({ id: 'ravello-25', name: 'Limoncello earned', description: 'Climb to Ravello in under 25 minutes', icon: 'kom', criteria: { ...c, maxS: 1500 } }); }
+      return [...A, ...italianStage(ctx, 'Ravello', 'Ride the Giro della Costiera to the line in Ravello'), ...standardAchievements(ctx, { name: 'Amalfi Coast', ride: 24, total: [100, 500], firstKom: 'First climber’s prize', allKoms: 'King of the Costiera' })];
+    },
+  },
+  tourmalet: {
+    kind: 'scene', name: 'Col du Tourmalet', banner: FR,
+    climbs: [{ name: 'Col du Tourmalet', sub: 'The giant of the Pyrenees, from Luz', fromM: 0, toM: 18700, slackM: 300 }, { name: 'Barèges to the col', sub: 'Out of the trees to 2,115 m', fromM: 7230, toM: 18700, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Col du Tourmalet'), b = seg(ctx, 'Barèges to the col');
+      sets.geant = [['luz', 'Luz-Saint-Sauveur', 200], ['bareges', 'Barèges', 7230], ['super', 'Super-Barèges', 11160]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'geant', name: 'Up the Bastan', description: 'Ride from Luz-Saint-Sauveur through Barèges to Super-Barèges', icon: 'landmark', criteria: visit('geant') });
+      if (c) { A.push({ id: 'climb', name: 'Le Géant', description: 'Climb the Col du Tourmalet from Luz-Saint-Sauveur', icon: 'kom', criteria: c }); A.push({ id: 'climb-90', name: 'Octave Lapize', description: 'Climb the Tourmalet in under 90 minutes', icon: 'kom', criteria: { ...c, maxS: 5400 } }); }
+      if (b) A.push({ id: 'bareges', name: 'Above the trees', description: 'Climb from Barèges to the col', icon: 'kom', criteria: b });
+      return [...A, ...frenchStage(ctx, 'Col du Tourmalet', 'Ride to the line on the Col du Tourmalet'), ...standardAchievements(ctx, { name: 'Col du Tourmalet', ride: 19, total: [100, 500], firstKom: 'First climber’s prize', allKoms: 'King of the Pyrenees' })];
+    },
+  },
+  flanders: {
+    kind: 'scene', name: 'Flemish Ardennes', banner: NLB,
+    climbs: [{ name: 'Oude Kwaremont', sub: '2.2 km of cobbles', fromM: 10800, toM: 12500, slackM: 250, minAvg: 2 }, { name: 'Paterberg', sub: 'The cobbled wall', fromM: 13000, toM: 13850, slackM: 200 },
+      { name: 'Koppenberg', sub: 'So steep the crowd walks beside you', fromM: 18400, toM: 19650, slackM: 200 },
+      { name: 'Taaienberg', sub: 'Up the gutter', fromM: 24400, toM: 25850, slackM: 200 }],
+    sprints: [{ name: 'The Scheldt', sub: 'Flat out along the river', a: 2000, b: 9000, lengthM: 800, maxAvg: 1.5 }, { name: 'Oudenaarde Markt', sub: 'Back into town', a: 28500, b: 32800, lengthM: 600, maxAvg: 1.5 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, k = seg(ctx, 'Koppenberg');
+      sets.hellingen = [['kwaremont', 'Oude Kwaremont', 12400], ['paterberg', 'Paterberg', 13780], ['koppenberg', 'Koppenberg', 19600], ['taaienberg', 'Taaienberg', 25800]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'hellingen', name: 'De Ronde', description: 'Ride over the Oude Kwaremont, the Paterberg, the Koppenberg and the Taaienberg', icon: 'landmark', criteria: visit('hellingen') });
+      if (k) A.push({ id: 'koppenberg', name: 'Feet on the pedals', description: 'Climb the Koppenberg', icon: 'kom', criteria: k });
+      return [...A, ...japanStage(ctx, 'Oudenaarde', 'Ride the loop of the Flemish hills back to Oudenaarde'), ...standardAchievements(ctx, { name: 'Flemish Ardennes', ride: 33, total: [100, 500], firstKom: 'First helling', allKoms: 'Flandrien', allSprints: 'Kasseien sprinter' })];
+    },
+  },
+  transfagarasan: {
+    kind: 'scene', name: 'Transfăgărășan', banner: ROB,
+    climbs: [{ name: 'Transfăgărășan', sub: 'From Cârțișoara to Bâlea Lac', fromM: 3000, toM: 30650, slackM: 300 }, { name: 'The hairpins', sub: 'The ladder up the Bâlea cirque', fromM: 22970, toM: 30650, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Transfăgărășan'), h = seg(ctx, 'The hairpins');
+      sets.drum = [['cartisoara', 'Cârțișoara', 200], ['cascada', 'Bâlea Cascadă', 22970], ['lac', 'Bâlea Lac', 30600]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'drum', name: 'The best road in the world', description: 'Ride from Cârțișoara past the waterfall to Bâlea Lac', icon: 'landmark', criteria: visit('drum') });
+      if (c) A.push({ id: 'climb', name: 'Over the Făgăraș', description: 'Climb the Transfăgărășan from the valley', icon: 'kom', criteria: c });
+      if (h) A.push({ id: 'hairpins', name: 'The ladder', description: 'Climb the hairpins from Bâlea Cascadă to the lake', icon: 'kom', criteria: h });
+      return [...A, ...japanStage(ctx, 'Bâlea Lac', 'Ride to the line by the glacier lake at 2,034 m'), ...standardAchievements(ctx, { name: 'Transfăgărășan', ride: 31, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the Carpathians' })];
+    },
+  },
+  icefields: {
+    kind: 'scene', name: 'Icefields Parkway', banner: US,
+    climbs: [{ name: 'Out of Lake Louise', sub: 'Up the Bow valley', fromM: 5000, toM: 12500, slackM: 300, minAvg: 1.2 }, { name: 'Bow Summit', sub: 'Over Peyto Lake', fromM: 36500, toM: 42250, slackM: 300, minAvg: 1.2 }],
+    sprints: [{ name: 'Bow Valley', sub: 'Between the icefields', a: 13000, b: 30000, lengthM: 1000, maxAvg: 1.5 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Bow Summit');
+      sets.glaciers = [['hector', 'Hector Lake', 18950], ['crowfoot', 'Crowfoot Glacier', 33120], ['bowlake', 'Bow Lake', 35560]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'glaciers', name: 'Between the icefields', description: 'Ride past Hector Lake and the Crowfoot Glacier to Bow Lake', icon: 'landmark', criteria: visit('glaciers') });
+      if (c) A.push({ id: 'summit', name: 'Peyto blue', description: 'Climb from Bow Lake to Bow Summit', icon: 'kom', criteria: c });
+      return [...A, ...japanStage(ctx, 'Bow Summit', 'Ride the Icefields Parkway to the line on Bow Summit'), ...standardAchievements(ctx, { name: 'Icefields Parkway', ride: 42, total: [100, 500], firstKom: 'First climb', allKoms: 'King of the Rockies', allSprints: 'Parkway sprinter' })];
     },
   },
   // [iconic, 17 Dec] the World Classics (the kit hangs on -stage, -climb, -overlooks, -stops, -corners: js/kit/catalog.js)
