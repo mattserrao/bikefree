@@ -3576,6 +3576,42 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.40.0 — Toolbox regions: fill the missing regions and biomes (branch `toolbox-regions-test`, 21 Dec)
+From the toolbox review of main (21 Dec): routes borrowing another region's plants or houses, routes with none, and
+regions and biomes the toolbox lacks.
+
+**A. Plant packs** (routes now borrow `alps` / `italia` / `france`)
+- [ ] A1 `iberia` pack: Basque and Asturian beech/oak, Balearic holm oak and scrub, Castilian dry plain → jaizkibel, angliru, sacalobra, madrid
+- [ ] A2 `hellas` pack: Aegean scrub, Greek fir, plane, cypress, olive → santorini, meteora, olympus, athens
+- [ ] A3 `pyrenees` pack → tourmalet
+- [ ] A4 `carpathia` pack → transfagarasan
+- [ ] A5 icefields onto the existing `northern-rockies` pack (now `alps`)
+- [ ] A6 `lowland` pack: poplar rows, pollard willows, hedges → roubaix, flanders
+- [ ] A7 `appalachia` pack → the 10 Pittsburgh routes (now `alps`)
+- [ ] A8 `sierra` pack: giant sequoia, sugar pine, incense cedar, oak woodland → hetchhetchy, bigsur (now no pack)
+
+**B. Home sets** (`homes.set`)
+- [ ] B1 `pyrenees` set → tourmalet (borrows dauphine)
+- [ ] B2 `carpathia` set → transfagarasan (borrows salzburg)
+- [ ] B3 `campania` set → amalfi (borrows liguria)
+- [ ] B4 `canadianrockies` set → icefields (borrows rockies)
+- [ ] B5 wire the sets that exist but no route uses: `california` → bigsur, hetchhetchy; `rockies` → goingtothesun; `sydney` → sydney
+- [ ] B6 city routes with no set: paris, madrid, marrakech, tokyo, kyoto, pittsburgh, centralpark
+
+**C. Old-town regions** (`tools/old_town.py` REGIONS)
+- [ ] C1 Greece, Norway, Swiss/Austrian Alps, Pyrenees, Mallorca, Romania, Patagonia, Australia, New Zealand, Taiwan, Hawaii, Isle of Man, US small town
+
+**D. Endless biomes** (`landscape/biomes.js`, six now)
+- [ ] D1 tropical rainforest / cloud forest
+- [ ] D2 Mediterranean scrub
+- [ ] D3 savanna / steppe grassland
+- [ ] D4 high plateau (puna / páramo)
+- [ ] D5 wetland / rice terraces
+- [ ] D6 temperate rainforest (fjord / Patagonian)
+
+**E. Planned region**
+- [ ] E1 Vietnam kit (pack, home set, old town) ahead of its routes
+
 ## v1.39.0 — Runs 2 and 3: towns, house sets, trunks v2, the first sights (PRs #248–#255, 20 Dec)
 
 Owner: "Merge your open PRs … work through 2 and then 3"; build on the other session's house sets and trunks; trunks v2 on everywhere; straight through.
