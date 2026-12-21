@@ -1095,4 +1095,7 @@ def main():
     K.export_lods('models/ascenso/kit.json', assets, scale=50, note='Ascenso (KM 18, Cali): barrio houses, landmarks, the summit stands and the race furniture — tools/blender/ascenso/ascenso.py')
 
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'vehicles')); import regional; regional.swap(globals())   # ([vehicles plan V3, 21 Dec] this region's vehicles from the vehicle library: tools/blender/vehicles/regional.py)
+
 main()
+

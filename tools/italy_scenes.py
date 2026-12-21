@@ -295,7 +295,8 @@ def ghisallo():
              'The autumn classic’s climb: along the Lario to Bellagio, then up the hairpins through chestnut woods in October colour, over the shelf at Civenna and up the last ramp to the cyclists’ chapel of the Madonna del Ghisallo (754 m).', 4303)
     S['terrainBuild'].update(lakeNames=[['Lago di Como', 45.99, 9.25]], nameRadiusM=9000, minLakeHa=20, lakeLevels=[{'lat': 45.975, 'lon': 9.225, 'level': 189, 'belowM': 60, 'aboveM': 1.5}])   # (the tiles' own level; the real one is 198 m)
     S['sound'] = {'note': 'water on the lake wall, the chapel’s bells, dry leaves, the race-day crowd', 'base': {'woods': 0.4, 'open': 0.2}}
-    S['ledge'] = [{'fromM': 200, 'toM': 1150, 'benchM': 4.5, 'wall': 1.7, 'wallM': 16, 'drop': 1.3, 'dropM': 12}]   # ([route QC, 21 Dec] Lezzeno's lake road: the cliff on the hill side, the lake side falling away — the map's coarse ground had the road in a trench between two walls, a spike at km 0.3)
+    S['groundMesh'] = {'fineCells': 48}   # ([CI, 21 Dec] the ledge's cut and drop need the finer ground: at 32 the road edge was buried and the carve jagged — npm run qc)
+    S['ledge'] = [{'fromM': 200, 'toM': 1150, 'benchM': 7, 'wall': 1.7, 'wallM': 16, 'drop': 1.3, 'dropM': 12}]   # ([route QC, 21 Dec] Lezzeno's lake road: the cliff on the hill side, the lake side falling away — the map's coarse ground had the road in a trench between two walls, a spike at km 0.3)
     S['season'] = 'fall'
     S['timeOfDay'] = 'midday'; S['lighting'] = {'baked': 'midday', 'sun': {'elev': 30, 'az': 214}, 'windowM': 6000}
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.12, 'contrast': 0.08, 'warm': 0.5, 'lift': 0.015, 'sun': 1.12, 'sky': 0.92}}

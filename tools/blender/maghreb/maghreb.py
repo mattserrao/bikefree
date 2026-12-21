@@ -324,4 +324,7 @@ def main():
         if kit == 'merzouga': earth(f'models/maghreb/{kit}.json', KL.TRIM_OVERRIDE)
 
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'vehicles')); import regional; regional.swap(globals())   # ([vehicles plan V3, 21 Dec] this region's vehicles from the vehicle library: tools/blender/vehicles/regional.py)
+
+
 if __name__ == '__main__': main()

@@ -16,6 +16,7 @@
 // colour, 2 glass, 10 headlight, 11 tail light).
 import * as THREE from '../../../../../vendor/three.js';
 import { VehBuilder, PART } from './vehicles.js';
+import { vehicleModel } from './vehicle-models.js';   // [plan V2, 21 Dec] the kinds modelled with the vehicle library
 import { nightGlowShader } from '../../materials/night-glow.js';
 import { HASH_GLSL } from '../../materials/glsl-noise.js';   // [review 27 Nov] the shared sin-free hash and value noise
 import { anchor } from '../../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
@@ -307,7 +308,7 @@ const CACHE = new Map();
 export function carGeometry(kind, lod = 'hi', { rack = false } = {}) {
   if (!SPECS[kind]) kind = 'sedan';
   const key = `${kind}|${lod}|${rack ? 1 : 0}`;
-  if (!CACHE.has(key)) CACHE.set(key, build(kind, lod, { rack }));
+  if (!CACHE.has(key)) CACHE.set(key, (lod === 'far' ? null : vehicleModel(rack && ['hatch', 'wagon', 'suv'].includes(kind) ? `${kind}+rack` : kind, lod === 'hi' ? 0 : 2, 'aCar', kind === 'farmtruck' ? 2 : 0)) || build(kind, lod, { rack }));   // (each level at about its old cost: 'hi' the library's near model, 'lo' its far one (~270, the old ~250), 'far' the old 60-triangle silhouette)
   return CACHE.get(key);
 }
 export function disposeCarGeometries() { for (const g of CACHE.values()) g.dispose(); CACHE.clear(); STATIC.forEach((g) => g.dispose()); STATIC.clear(); }

@@ -12,10 +12,10 @@ that passes the building's footprint at a height between the top of the walls an
 
 Prints one line a model: share of such rays at each level, and where (front / back / sides / ridge). --pic draws the worst ones
 with the leaks marked red. Exit status 1 when any model is over the limit (0.4 % of its rays)."""
-import base64, ctypes, glob, json, math, os, subprocess, sys
+import base64, ctypes, glob, json, math, os, subprocess, sys, tempfile
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); SO = '/tmp/qc_rays.so'
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); SO = os.path.join(tempfile.gettempdir(), 'qc_rays.so')   # (the system's temp folder, not a hard-coded /tmp: test/tools-pipeline P10)
 if not os.path.exists(SO) or os.path.getmtime(SO) < os.path.getmtime(os.path.join(HERE, 'rays.c')):
     subprocess.check_call(['gcc', '-O3', '-march=native', '-ffast-math', '-shared', '-fPIC', os.path.join(HERE, 'rays.c'), '-o', SO])
 LIB = ctypes.CDLL(SO); F = ctypes.POINTER(ctypes.c_float)

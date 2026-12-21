@@ -541,10 +541,22 @@ const BODY_V = `${GLSL_COMMON.slice(0, GLSL_COMMON.indexOf('void figSkin')).repl
     if (!wardCorner()) { figHide = 1.; figP = vec3(0.); figN = vec3(0., 1., 0.); return; }
     figHide = 0.; vec3 p = wardP, n = wardN;
     float fr = fract(uTime * iAnim.z + iAnim.y) * ${FRAMES}.0, f0 = floor(fr), a = fr - f0; int clip = int(iAnim.x + .5), r0 = clip * ${FRAMES} + int(f0), r1 = clip * ${FRAMES} + int(mod(f0 + 1., ${FRAMES}.0));
+    // [people plan P2] the build (people.js buildOf): shoulders, belly and hips shaped in the rest pose, a stoop after the pose
+    float bw = iAnim.w, bSh = mod(bw, 10.) / 9., bBe = mod(floor(bw / 10.), 10.) / 9., bSt = mod(floor(bw / 100.), 10.) / 9., bHi = mod(floor(bw / 1000.), 10.) / 9.;
+    if (bw > .5) {
+      float S = mix(.93, 1.08, bSh), sx = sign(p.x);
+      if (wardB.x == 2) p.x *= mix(1., S, smoothstep(1.24, 1.4, p.y));
+      if (wardB.x >= 4 && wardB.x <= 7) p.x += sx * (S - 1.) * .2;
+      if (wardB.x == 1 || wardB.x == 2) { float bb = exp(-pow((p.y - 1.06) / .13, 2.)); p.z += bBe * .06 * bb * clamp(p.z / .07 + .5, 0., 1.); p.x *= 1. + bBe * .07 * bb; }
+      float hw = mix(.95, 1.08, bHi); if (wardB.x == 1 || wardB.x == 8 || wardB.x == 11) p.x *= mix(1., hw, exp(-pow((p.y - .9) / .12, 2.)));
+    }
     vec4 q; vec3 t; figBone(wardB.x, r0, r1, a, q, t); vec3 P = figRot(q, p) + t, N = figRot(q, n), neck = figRot(q, vec3(0., ${PERSON.pivot[3][1].toFixed(3)}, 0.)) + t;
-    float h = iLook.x, g = iLook.y, kid = clamp((.93 - h) / .33, 0., 1.); if (wardB.x == 3 && kid > 0.) P = neck + (P - neck) * (1. + .5 * kid);
+    float h = iLook.x, g = iLook.y, kid = clamp((.93 - h) / .33, 0., 1.); if (wardB.x == 3) P = neck + (P - neck) * mix(.9, 1.5, kid);   // [vehicles and people plan, step 4] a grown-up's head a tenth smaller (the reference: about 7½ heads tall); a child's bigger
     if (wardW < .996) { vec4 q2; vec3 t2; figBone(wardB.y, r0, r1, a, q2, t2); P = mix(figRot(q2, p) + t2, P, wardW); N = mix(figRot(q2, n), N, wardW); }
-    float gz = mix(1., g, .6); figP = vec3(P.x * g, P.y * h, P.z * gz); figN = normalize(vec3(N.x / g, N.y / h, N.z / gz));
+    if (bSt > 0. && bw > .5) { float up = smoothstep(1.0, 1.62, P.y); P.z += bSt * .085 * up * up; P.y -= bSt * .035 * smoothstep(1.35, 1.65, P.y); }   // a stoop: the shoulders and head forward and down
+    { float L = 1. + .05 * (1. - kid), Hh = .93; P.y = (P.y < Hh ? P.y * L : P.y + Hh * (L - 1.)) / (1. + Hh * (L - 1.) / 1.72); }   // [step 4] longer legs, the same height: the hips a little higher, the trunk a little shorter
+    float hd = wardB.x == 3 ? 1. : 0., gx = mix(g, 1. + (g - 1.) * .2, hd), gz = mix(mix(1., g, .6), 1., hd);   // (girth no longer widens the head)
+    figP = vec3(P.x * gx, P.y * h, P.z * gz); figN = normalize(vec3(N.x / gx, N.y / h, N.z / gz));
   #ifdef FIG_NEAR
     { float nd = distance((modelMatrix * instanceMatrix * vec4(0., 0., 0., 1.)).xyz, uNear.xyz);
     #if FIG_NEAR == 1
@@ -621,14 +633,16 @@ export function randomLook(rand, opts = {}) {
   }
   if (bits & FIT.JACKET && bits & FIT.SKIRT) bits &= ~FIT.JACKET;
   if (opts.rod) bits |= FIT.ROD;
+  const grey = !kid && rand() < .12;   // ([step 4] chosen first: an elder's grey hair is never a ponytail — it read as a crest)
   {
     const r2 = rand();
-    const style = longHair ? (r2 < .3 ? HAIR_STYLE.BUN : HAIR_STYLE.SHORT) : r2 < .16 ? HAIR_STYLE.PONYTAIL : r2 < .26 ? HAIR_STYLE.CURLY : r2 < .36 ? HAIR_STYLE.BUZZ : r2 < .42 ? HAIR_STYLE.BUN : HAIR_STYLE.SHORT;
+    let style = longHair ? (r2 < .3 ? HAIR_STYLE.BUN : HAIR_STYLE.SHORT) : r2 < .16 ? HAIR_STYLE.PONYTAIL : r2 < .26 ? HAIR_STYLE.CURLY : r2 < .36 ? HAIR_STYLE.BUZZ : r2 < .42 ? HAIR_STYLE.BUN : HAIR_STYLE.SHORT;
+    if (grey && style === HAIR_STYLE.PONYTAIL) style = HAIR_STYLE.SHORT;
     // (a bun with long hair: the long hair put up — the long part goes)
     if (longHair && style === HAIR_STYLE.BUN) bits &= ~FIT.LONG_HAIR;
     bits += style * FIT.STYLE;
   }
-  const grey = !kid && rand() < .12, bald = !kid && !longHair && rand() < .06;
+  const bald = !kid && !longHair && rand() < .06;
   const hair = bald ? 7 : grey ? 5 + Math.floor(rand() * 2) : opts.hairs ? pick(rand, opts.hairs) : cyclist ? Math.floor(rand() * 5) : pick(rand, [0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 4, 4, 3]);   // ([tokyo marquee] opts.hairs: which of the colours, most common repeated)
   const shirts = opts.shirts || PALETTES.shirts;
   const lower = skirt ? (opts.skirtCols || PALETTES.skirts) : (bits & FIT.LONG_PANTS) ? (opts.pants || PALETTES.pants) : (opts.shorts || PALETTES.shorts);
@@ -651,10 +665,23 @@ export function clipRate(clip, speed = 0, look = null) {
 // ---------------------------------------------------------------- crowds
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), _up = new THREE.Vector3(0, 1, 0), _o = new THREE.Vector3();
 const _qr = new THREE.Quaternion(), _fz = new THREE.Vector3(0, 0, 1);   // [7.5] a cyclist's lean (roll about its forward axis)
+// [people plan P2/P4, 21 Dec 2026] (owner: "one body stretched taller or wider"; "stance and motion" awkward) each person's build, from their look:
+//  shoulders, belly, hips, a stoop (the old) or a slouch, packed as digits 0–9 into iAnim.w (the shader shapes the body by them); and those who stand
+//  about stand in different ways (the plain idle, the weight on one hip, hands in pockets, arms crossed, hands on hips)
+const STANDS = () => [CLIP.idle, CLIP['idle-hip'], CLIP.pockets, CLIP.idle, CLIP.crossed, CLIP['idle-hip'], CLIP.hips, CLIP.pockets];
+export function buildOf(look) {
+  const r = (k) => { const v = Math.sin(look.h * 127.1 + look.g * 311.7 + (look.bits || 0) * .71 + (look.hair || 0) * 17.3 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
+  const kid = look.h < .86, fem = ((look.bits || 0) & (FIT.SKIRT | FIT.LONG_HAIR)) !== 0, old = look.hair >= 5 && look.hair < 7;
+  if (kid) return 2 + 10 * Math.round(r(2) * 2) + 1000 * 3;
+  const sh = fem ? .2 + .35 * r(1) : .45 + .55 * r(1), bel = Math.min(1, Math.max(0, (look.g - .98) * 3.2 + r(2) * .35 - .12)), hip = fem ? .55 + .45 * r(3) : .15 + .35 * r(3), st = old ? .55 + .45 * r(4) : r(4) < .3 ? r(5) * .35 : 0;
+  const d = (v) => Math.round(Math.min(1, Math.max(0, v)) * 9);
+  return d(sh) + 10 * d(bel) + 100 * d(st) + 1000 * d(hip);
+}
 function writeFig(im, i, look, clip, phase, rate) {
+  if (clip === CLIP.idle && !look.forced) { const S = STANDS(), k = Math.floor((phase * 7.31 + look.h * 13.7 + look.g * 5.3) % 1 * S.length); clip = S[k]; }
   const at = im.geometry.attributes; if (at.iWear) { const w = dress(look); at.iWear.setXYZW(i, ...wearOf(look)); if (w.shirt !== look.shirt || w.pants !== look.pants) look = { ...look, shirt: w.shirt, pants: w.pants }; }
   at.iA.setXYZ(i, look.shirt.r, look.shirt.g, look.shirt.b); at.iB.setXYZ(i, look.pants.r, look.pants.g, look.pants.b); at.iC.setXYZ(i, look.skin.r, look.skin.g, look.skin.b);
-  at.iAnim.setXYZW(i, clip, phase, rate, 0); at.iLook.setXYZW(i, look.h, look.g, look.bits, look.hair);
+  at.iAnim.setXYZW(i, clip, phase, rate, look.h ? buildOf(look) : 0); at.iLook.setXYZW(i, look.h, look.g, look.bits, look.hair);
 }
 const DOG_LOOK = { h: 1, g: 1, bits: 0, hair: 0 };
 
@@ -754,6 +781,9 @@ export const hairColor = (look) => (look.hair >= 7 ? look.skin.clone().multiplyS
  * long or short trousers and sleeves by its own look. Bake with FIT.SLEEVES | FIT.LONG_PANTS. Everything else
  * (shoes, eyes, props) weighs nothing: it draws dark.)
  */
+// [vehicles and people plan, step 4] the shader's proportions (figSkin), for the figures baked on the CPU (a motorbike's rider, the stand-ins)
+const headScale = (kid) => .9 + .6 * kid;
+const legsY = (y, kid) => { const L = 1 + .05 * (1 - kid), Hh = .93; return (y < Hh ? y * L : y + Hh * (L - 1)) / (1 + Hh * (L - 1) / 1.72); };
 export function posedFigure(look, clip, { frame = 0, lod = 'lo', geometry = null, channels = false, plain = false } = {}) {
   if (!geometry && !plain) return posedBody(look, clip, frame, lod === 'lo' ? 'mid' : lod, channels);
   const src = geometry || plainPerson(lod), f = clipFloats();
@@ -769,10 +799,10 @@ export function posedFigure(look, clip, { frame = 0, lod = 'lo', geometry = null
     const b0 = Math.round(S.getX(i)), b1 = Math.round(S.getY(i)), w = S.getZ(i);
     v.fromBufferAttribute(P, i); n.fromBufferAttribute(N, i);
     bone(b0); const p0 = v.clone().applyQuaternion(qv).add(tv), n0 = n.clone().applyQuaternion(qv);
-    if (b0 === 3 && kid > 0) { const neck = new THREE.Vector3(0, PERSON.pivot[3][1], 0).applyQuaternion(qv).add(tv); p0.sub(neck).multiplyScalar(1 + .5 * kid).add(neck); }
+    if (b0 === 3) { const neck = new THREE.Vector3(0, PERSON.pivot[3][1], 0).applyQuaternion(qv).add(tv); p0.sub(neck).multiplyScalar(headScale(kid)).add(neck); }
     if (w < .999) { bone(b1); p0.lerp(v.clone().applyQuaternion(qv).add(tv), 1 - w); n0.lerp(n.clone().applyQuaternion(qv), 1 - w); }
     keep[i] = pos.length / 3;
-    pos.push(p0.x * look.g, p0.y * look.h, p0.z * gz); n0.normalize(); nor.push(n0.x, n0.y, n0.z);
+    pos.push(p0.x * look.g, legsY(p0.y, kid) * look.h, p0.z * gz); n0.normalize(); nor.push(n0.x, n0.y, n0.z);
     let mk = [Mk.getX(i), Mk.getY(i), Mk.getZ(i), Mk.getW(i)];
     if ((sel === SEL.FOREARM && !(bits & FIT.SLEEVES)) || (sel === SEL.SHIN && !(bits & FIT.LONG_PANTS)) || (sel === SEL.THIGH && (bits & FIT.SKIRT))) mk = [0, 0, 1, 0];
     if (channels) {
@@ -803,9 +833,9 @@ function posedBody(look, clip, frame, lod, channels) {
   const kid = Math.max(0, Math.min(1, (.93 - look.h) / .33)), gz = 1 + (look.g - 1) * .6, bone = (b) => { const o = (row * BONES + b) * 7; qv.set(f[o], f[o + 1], f[o + 2], f[o + 3]).normalize(); tv.set(f[o + 4], f[o + 5], f[o + 6]); }, hair = hairColor(look);
   const idx = walkBody(look, LEVEL[lod] ?? 1, (c, w) => {
     v.set(c.x, c.y, c.z); n.set(c.nx, c.ny, c.nz); bone(c.b0); p0.copy(v).applyQuaternion(qv).add(tv); n0.copy(n).applyQuaternion(qv);
-    if (c.b0 === 3 && kid > 0) { neck.set(0, PERSON.pivot[3][1], 0).applyQuaternion(qv).add(tv); p0.sub(neck).multiplyScalar(1 + .5 * kid).add(neck); }
+    if (c.b0 === 3) { neck.set(0, PERSON.pivot[3][1], 0).applyQuaternion(qv).add(tv); p0.sub(neck).multiplyScalar(headScale(kid)).add(neck); }
     if (c.w < .996) { bone(c.b1); v.applyQuaternion(qv).add(tv); n.applyQuaternion(qv); p0.lerp(v, 1 - c.w); n0.lerp(n, 1 - c.w); }
-    pos.push(p0.x * look.g, p0.y * look.h, p0.z * gz); n0.normalize(); nor.push(n0.x, n0.y, n0.z);
+    pos.push(p0.x * look.g, legsY(p0.y, kid) * look.h, p0.z * gz); n0.normalize(); nor.push(n0.x, n0.y, n0.z);
     const [P, S, K, L] = c.m, of = c.piece === 'TOP' || (c.piece === 'TAIL' && tailOfShirt(w.tail)) ? 0 : c.piece === 'LEGS' || c.piece === 'TAIL' ? 1 : c.piece === 'HEAD' || c.piece === 'HAND' ? 2 : c.piece === 'HAIR' || c.piece === 'HAT' ? 3 : 4;
     if (channels) { const limb = of === 0 && c.piece === 'TOP' && c.b0 >= 4 && c.b0 <= 7 && c.y < 1.14, shin = of === 1 && c.piece === 'LEGS' && c.y < .53; ca.push(of === 0 && !limb ? P : 0, of === 1 && !shin ? P : 0, K + (of === 2 ? P * .6 : 0), of === 3 ? P : c.piece === 'HEAD' ? S : 0); cb.push(0, shin ? P : 0, limb ? P : 0, L + (of === 4 ? .12 * P : c.piece === 'TOP' ? S * .4 : 0)); return; }
     const A = [w.shirt, w.pants, look.skin, c.piece === 'HAT' ? w.accent : hair, c.piece === 'SHOE' ? w.shoes : w.accent][of], Q = c.piece === 'HEAD' ? hair : w.accent; for (const k of ['r', 'g', 'b']) ca.push((A[k] * P * (of === 2 && c.piece === 'HEAD' ? .6 : 1) + Q[k] * S + look.skin[k] * K + L) * c.ao);

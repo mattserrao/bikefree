@@ -20,8 +20,9 @@ test('people stay inside their triangle budgets', () => {
 
 test('vehicles stay inside their triangle budgets', () => {
   const hi = vehicleStats('hi'), lo = vehicleStats('lo');
-  for (const k of ['sedan', 'hatch', 'suv', 'pickup', 'van', 'taxi', 'camper']) assert.ok(hi[k] <= 800, `${k}: ${hi[k]}`);
-  for (const k of ['sedan', 'hatch', 'suv']) assert.ok(lo[k] < 200, `parked ${k}: ${lo[k]}`);
+  // ([vehicles and people plan, 21 Dec] the vehicle library's models: up to about 3,000 near (owner's choice), under 320 at the far level)
+  for (const k of ['sedan', 'hatch', 'suv', 'pickup', 'van', 'taxi', 'camper']) assert.ok(hi[k] <= 3300, `${k}: ${hi[k]}`);
+  for (const k of ['sedan', 'hatch', 'suv']) assert.ok(lo[k] < 320, `parked ${k}: ${lo[k]}`);
   assert.strictEqual(Object.keys(hi).length, VEHICLE_KINDS.length);
 });
 

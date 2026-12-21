@@ -401,7 +401,7 @@ def masts(lod):
 def marquee(lod): M = K.Mesh(f'marquee-{lod}'); bx(M, -6, 6, -3.5, 3.5, 0, 2.5, '#f4f2ea'); bx(M, -5.6, 5.6, 3.5, 3.52, .1, 2.3, '#3a3a36'); gable(M, -6, 6, -3.5, 3.5, 2.5, 2.2, .3, '#fbfaf4', '#f4f2ea', 'x'); [bx(M, x - 1, x + 1, 3.7, 4.3, .75, .82, HOLZ_L) for x in (-4, 0, 4)]; [person(M, x, 3.4, 0, c, n=seg(lod, 7, 6, 4)) for x, c in ((-4.2, GRN_), (-.4, TRAM_R), (3.8, '#2f5f8a'))]; [person(M, x, 5, 0, c, n=seg(lod, 7, 6, 4)) for x, c in ((-3.5, '#e8862c'), (.5, '#6a4f8a'), (1.2, '#d8b24a'), (4.4, '#3a3f44'))]; return M
 def ices(lod):
     """An ice-cream van, pink and cream, a cone on the roof, a queue."""
-    M = ES.furgo(lod); M.name = f'ices-{lod}'; recol(M, {'#e6e1d4': '#f6e6ea', '#8c3a30': '#e07a9a'}); bx(M, .95, .99, -1.6, .6, 1.2, 1.95, DARK); bx(M, .95, 1.4, -1.7, .7, 1.95, 2.02, '#e07a9a'); cyl(M, 0, -.6, 2.05, 2.9, .05, '#d8a04a', 7, .34); dome(M, 0, -.6, 2.9, [(.36, 0), (.36, .2), (.2, .45), (0, .55)], '#fbf4ec', 8); [person(M, 1.9 + .7 * k, -.6 + .1 * k, 0, c, n=seg(lod, 7, 6, 4)) for k, c in enumerate((TRAM_R, '#2f5f8a', '#4a7a5a', '#d8b24a'))]; return M
+    M = getattr(ES.furgo, 'orig', ES.furgo)(lod); M.name = f'ices-{lod}'; recol(M, {'#e6e1d4': '#f6e6ea', '#8c3a30': '#e07a9a'}); bx(M, .95, .99, -1.6, .6, 1.2, 1.95, DARK); bx(M, .95, 1.4, -1.7, .7, 1.95, 2.02, '#e07a9a'); cyl(M, 0, -.6, 2.05, 2.9, .05, '#d8a04a', 7, .34); dome(M, 0, -.6, 2.9, [(.36, 0), (.36, .2), (.2, .45), (0, .55)], '#fbf4ec', 8); [person(M, 1.9 + .7 * k, -.6 + .1 * k, 0, c, n=seg(lod, 7, 6, 4)) for k, c in enumerate((TRAM_R, '#2f5f8a', '#4a7a5a', '#d8b24a'))]; return M
 def flagm(lod):
     """The island's flag: three running legs on red, in the wind."""
     M = K.Mesh(f'flagm-{lod}'); cyl(M, 0, 0, 0, 8, .06, '#f4f2ea', seg(lod, 8, 6, 4), .04); L, H, z0 = 3.2, 1.9, 5.9; w = lambda x: .24 * math.sin(x * 2.2) * x / L; n = 12
@@ -448,6 +448,9 @@ def main():
             if g.f: assets[f'{p}_{f.__name__}-glow'] = ([g.obj()],)
         A.G = NO.G = None
         K.export_lods(f'models/icone/{kit}.json', assets, scale=50, note=f'The World Classics row ({kit}) — tools/blender/icone/icone.py')
+
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'vehicles')); import regional; regional.swap(globals())   # ([vehicles plan V3, 21 Dec] this region's vehicles from the vehicle library: tools/blender/vehicles/regional.py)
 
 
 if __name__ == '__main__': main()

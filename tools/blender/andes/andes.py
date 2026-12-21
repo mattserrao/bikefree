@@ -647,8 +647,13 @@ KITS = {
 def main():
     for kit, fns in KITS.items():
         if len(sys.argv) > 1 and kit not in sys.argv[1:]: continue
+        import re; only = os.environ.get('BIKEFREE_ONLY'); fns = [f for f in fns if not only or re.fullmatch(only, f'an_{f.__name__}')]   # ([vehicles plan V3] a vehicles-only rebuild need not draw the rest, nor fetch its map)
+        if not fns: continue
         assets = {f'an_{f.__name__}': tuple([f(l).obj()] for l in range(3)) for f in fns}
         K.export_lods(f'models/andes/{kit}.json', assets, scale=50, note=f'The Peru and Bolivia row ({kit}) — tools/blender/andes/andes.py')
+
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'vehicles')); import regional; regional.swap(globals())   # ([vehicles plan V3, 21 Dec] this region's vehicles from the vehicle library: tools/blender/vehicles/regional.py)
 
 
 if __name__ == '__main__': main()

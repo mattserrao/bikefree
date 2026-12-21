@@ -46,15 +46,35 @@ def torso(p, fem=0, belly=0):
     return melt(.035, d, ell(q, (.066, 1.275, .076), (.06, .06, .046))) if fem else melt(.04, d, ell(q, (.07, 1.31, .062), (.075, .055, .045)))
 def arm(p): q = MIR(p); return melt(.03, cone(q, (.180, 1.368, -.004), (.2, 1.26, 0), .050, .045), cone(q, (.2, 1.28, 0), (.205, 1.13, -.004), .044, .035), cone(q, (.205, 1.13, -.004), (.209, 1.06, .004), .035, .038), cone(q, (.209, 1.06, .004), (.215, .895, .004), .037, .024))
 def legs(p): q = MIR(p); return melt(.035, cone(q, (.086, .9, -.004), (.097, .52, .004), .087, .053), ell(q, (.097, .505, .012), (.052, .06, .052)), ell(q, (.1, .375, -.016), (.05, .14, .054)), cone(q, (.1, .4, -.004), (.1, .1, -.006), .046, .033))
-def head(p):
-    q = MIR(p)
-    d = melt(.035, ell(p, (0, 1.668, -.012), (.0765, .093, .098)), ell(p, (0, 1.603, .02), (.056, .062, .068)), ell(p, (0, 1.556, .056), (.026, .022, .026)), ell(q, (.042, 1.618, .05), (.026, .026, .03)))
-    d = melt(.012, d, ell(q, (.03, 1.670, .081), (.026, .008, .011)))                                                    # the brow
-    d = -smin(-d, ell(q, (.0325, 1.648, .105), (.02, .013, .022)), .012); d = np.minimum(d, ell(q, (.0315, 1.647, .0785), (.0155, .0125, .0125)))   # sockets, eyes
-    d = melt(.012, d, cone(p, (0, 1.66, .088), (0, 1.626, .108), .0075, .0115), ell(q, (.011, 1.62, .096), (.0085, .0075, .01)))                     # the nose
-    d = melt(.008, d, ell(p, (0, 1.5915, .0815), (.023, .0055, .011)), ell(p, (0, 1.581, .080), (.019, .006, .011)))                                     # the lips
-    d = melt(.008, d, ell(q, (.079, 1.638, -.006), (.011, .031, .019)))                                                   # ears
-    return melt(.03, d, cone(p, (0, 1.42, -.014), (0, 1.57, -.016), .053, .047))
+# [vehicles and people plan, P1/P3, 21 Dec 2026] (owner: "people still are awkward and a bit strange"; his choice: softer, simpler faces) every head cut its own shape:
+#   sk the skull's size, fw / fl the face's width and length, jaw, chin (out and down), ck the cheeks, ns the nose, br the brow, ea the ears, fy the face's height on the skull
+HEAD_SHAPE = {
+    'man':     dict(),
+    'stubble': dict(jaw=1.03),
+    'beard':   dict(jaw=1.06, chin=1.05),
+    'man_b':   dict(fw=1.1, jaw=1.16, ck=1.22, fl=.95, ns=1.08),
+    'woman':   dict(fw=.96, jaw=.88, chin=.84, ck=1.06, ns=.84, br=.6, ea=.92),
+    'woman_b': dict(fw=1.04, jaw=1.0, chin=.9, ck=1.2, ns=.9, br=.6, fl=.96),
+    'elder':   dict(ck=.78, ns=1.16, ea=1.2, br=1.1, jaw=.96, fl=1.03),
+    'elder_w': dict(fw=.96, jaw=.88, chin=.86, ck=.84, ns=1.06, br=.7, ea=1.1),
+    'teen':    dict(fw=.95, jaw=.88, chin=.86, ns=.84, br=.7, fl=.95, fy=.004),
+    'child':   dict(fw=.88, fl=.84, jaw=.8, chin=.72, ck=1.12, ns=.64, br=.45, ea=.92, fy=.012),
+}
+def head_of(cut='man'):
+    g = {'sk': 1, 'fw': 1, 'fl': 1, 'jaw': 1, 'chin': 1, 'ck': 1, 'ns': 1, 'br': 1, 'ea': 1, 'fy': 0, **HEAD_SHAPE.get(cut, {})}
+    sk, fw, fl, jaw, chin, ck, ns, br, ea, fy = (g[k] for k in ('sk', 'fw', 'fl', 'jaw', 'chin', 'ck', 'ns', 'br', 'ea', 'fy'))
+    F = lambda y: 1.64 + (y - 1.64) * fl + fy          # a face feature's height, the face lengthened or shortened about the eyes
+    def f(p):
+        q = MIR(p)
+        d = melt(.035, ell(p, (0, 1.668, -.012), (.0765 * sk, .093 * sk, .098 * sk)), ell(p, (0, F(1.603), .02), (.056 * fw * jaw, .062 * fl, .068)), ell(p, (0, F(1.556) - .004 * (chin - 1), .056 + .01 * (chin - 1)), (.026 * jaw * chin, .022 * chin, .026 * chin)), ell(q, (.042 * fw, F(1.618), .05), (.026 * ck, .026 * ck, .03 * ck)))
+        d = melt(.012, d, ell(q, (.03 * fw, F(1.671), .081), (.026, .006 * br, .009 * br)))                                                    # the brow, softer
+        d = -smin(-d, ell(q, (.0325 * fw, F(1.649), .112), (.017, .010, .016)), .014)   # shallow sockets: no eyeballs (their bulge caught the sky as a white ring)
+        d = melt(.012, d, cone(p, (0, F(1.66), .088), (0, F(1.626) - .002 * (ns - 1), .102 + .006 * ns), .0068 * ns, .0108 * ns), ell(q, (.0105 * ns, F(1.62), .095), (.0082 * ns, .0072 * ns, .0095 * ns)))                     # the nose
+        d = melt(.008, d, ell(p, (0, F(1.5915), .0815), (.022 * jaw ** .5, .005, .011)), ell(p, (0, F(1.582), .080), (.018 * jaw ** .5, .0055, .011)))                                     # the lips
+        d = melt(.008, d, ell(q, (.079 * fw ** .5, 1.638, -.006), (.011 * ea, .031 * ea, .019 * ea)))                                                   # ears
+        return melt(.03, d, cone(p, (0, 1.42, -.014), (0, 1.57, -.016), .053, .047))
+    return f
+head = head_of('man')
 def hand(p): q = MIR(p); return melt(.014, ell(q, (.2165, .842, .006), (.0155, .042, .036)), cone(q, (.217, .815, .006), (.211, .772, .020), .0165, .013), cone(q, (.2165, .815, -.014), (.212, .780, -.002), .0145, .0125), cone(q, (.211, .852, .028), (.204, .815, .046), .0115, .0095), cone(q, (.215, .9, .004), (.216, .85, .004), .023, .022))
 
 # ---------------------------------------------------------------------------------------------------------------- the wardrobe
@@ -98,7 +118,7 @@ TAILS = {
     'robe':    dict(of='shirt', rings=[(1.02, .152, .12, 0), (.90, .178, .142, -.006), (.66, .186, .154, 0), (.38, .196, .17, 0), (.12, .21, .19, 0)], fold=.007, n=7),
     'pollera': dict(of='pants', rings=[(1.02, .142, .105, 0), (.93, .205, .168, -.008), (.80, .258, .228, -.004), (.64, .282, .258, 0), (.47, .294, .272, 0)], fold=.014, n=16),
 }
-HEADS = ['man', 'woman', 'beard', 'elder', 'child', 'stubble']
+HEADS = ['man', 'woman', 'beard', 'elder', 'child', 'stubble', 'man_b', 'woman_b', 'elder_w', 'teen']
 HAIRS = ['short', 'side', 'bob', 'long', 'tail', 'bun', 'curly', 'afro', 'buzz', 'bald']
 HATS = {   # rings from the brim's edge (or the rim) up: (radius x, radius z, y, z), bill = how far the front goes out
     'cap':     dict(r=[(.089, .108, 1.668, -.006), (.093, .112, 1.690, -.006), (.089, .107, 1.728, -.008), (.07, .085, 1.765, -.012), (.035, .045, 1.783, -.014)], bill=.075),
@@ -116,7 +136,7 @@ BAGS = ['pack', 'tote']
 T = {}
 for k, n in enumerate(TOPS): T['TOP', n] = (k % 6 * 340, k // 6 * 320, 340, 320)
 for k, n in enumerate(LEGS): T['LEGS', n] = (k * 256, 960, 256, 320)
-for k, n in enumerate(HEADS): T['HEAD', n] = (k * 256, 1280, 256, 256)
+for k, n in enumerate(HEADS): T['HEAD', n] = (k * 192, 1280, 192, 256) if k < 8 else (1360 + (k - 8) * 192, 640, 192, 256)   # ([P1] ten heads: eight on their row, two in the tops' spare corner)
 for k, n in enumerate(TAILS): T['TAIL', n] = (k * 256, 1536, 256, 192)
 for k, n in enumerate(HATS): T['HAT', n] = (k * 256, 1728, 256, 128)
 for k, n in enumerate(HAIRS): T['HAIR', n] = (k % 10 * 192, 1856, 192, 128)
@@ -235,8 +255,9 @@ def hair_solid(n):
         elif n == 'afro': d = ell(p, (0, 1.69, -.022), (.128, .125, .13))
         elif n == 'curly': d = ell(p, (0, 1.684, -.022), (.104, .108, .116)) - .008 * (noise(p * 46) - .5)
         else: d = cap(p, .007)
-        if n == 'side': d = melt(.02, d, ell(p, (.022, 1.742, .03), (.06, .03, .062)))
-        if n == 'short': d = melt(.02, d, ell(p, (0, 1.742, .028), (.058, .026, .06)))
+        if n not in ('buzz', 'curly', 'afro'): d = d - .0026 * (noise(p * 30) - .5) - .0012 * (noise(p * 75) - .5)   # ([P3] clumps: the outline isn't a helmet's)
+        if n == 'side': d = melt(.02, d, ell(p, (.022, 1.736, .03), (.062, .02, .062)))
+        if n == 'short': d = melt(.02, d, ell(p, (0, 1.735, .03), (.06, .018, .058)))   # ([P3] a lower quiff: the old one rose into a crest)
         if n == 'bob': d = melt(.03, d, ell(p, (0, 1.625, -.034), (.098, .088, .088)))
         if n == 'long': d = melt(.03, d, ell(p, (0, 1.62, -.04), (.096, .1, .084)), cone(p, (0, 1.6, -.07), (0, 1.42, -.112), .075, .055), ell(q, (.07, 1.55, -.03), (.028, .09, .04)))
         if n == 'tail': d = melt(.02, d, cone(p, (0, 1.70, -.115), (0, 1.63, -.152), .02, .026), cone(p, (0, 1.63, -.152), (0, 1.5, -.15), .026, .012))
@@ -428,7 +449,7 @@ def place(N, cut):
     k = N.kind
     if k == 'TOP': return place_top(N, TOPS[cut])
     if k == 'LEGS': return place_legs(N, LEGS[cut])
-    if k == 'HEAD': return place_fan(N, head, HC, head_skin)
+    if k == 'HEAD': return place_fan(N, head_of(cut), HC, head_skin)
     if k == 'HAIR': return place_hair(N, cut)
     if k == 'TAIL': return place_tail(N, TAILS[cut])
     if k == 'HAT': return place_hat(N, HATS[cut])
@@ -464,17 +485,26 @@ def detail(piece, cut, how0):
     if piece == 'LEGS': c = LEGS[cut]; hip, leg = leg_solid(c); return (lambda p, reg: (hip if reg == 'hip' else leg)(p) - folds_legs(c, p, reg) * (1 - mat_legs(c, p, reg)[2]) + .002 * mat_legs(c, p, reg)[4]), lambda p, reg: mat_legs(c, p, reg)
     return None, None
 def paint_head(cut, p, n):
-    x, y, z = p[:, 0], p[:, 1], p[:, 2]; ax = np.abs(x); front = z > .02; m = len(x); my = y - 6.5 * np.minimum(ax, .025) ** 2; P = np.zeros(m); S = np.zeros(m); K = np.ones(m); L = np.zeros(m); fem = cut == 'woman'; sh = np.ones(m)
-    ex, ey = (ax - .0315) / .0142, (y - 1.6468 + .0008 * ((ax - .0315) / .0142)) / (.0056 if not fem else .0062); e = ex ** 2 + (ey + .35 * ex * np.abs(ex) * .0) ** 2; eye = front & (e < 1); iris = eye & (np.hypot(ax - .0312, y - 1.6474) < .0071); lid = front & (np.abs(np.sqrt(e) - 1.08) < .16 + (.14 if fem else 0)) & (ey > -.15)
-    K = np.where(eye, 0, K); L = np.where(eye, .52, L); L = np.where(iris, .045, L); L = np.where(iris & (np.hypot(ax - .0290, y - 1.6502) < .0017), .7, L); K = np.where(lid, .42, K); L = np.where(lid, .03, L)
-    sh = np.where(eye, sh * (1 - .55 * ss(.0, 1., ey)), sh)
-    by = 1.6695 + .09 * np.minimum(ax - .012, .022) - .26 * np.maximum(0, ax - .036); b = front & (np.abs(y - by) < (.0026 if fem else .0038) * (1 - .5 * ss(.03, .052, ax))) & (ax > .011) & (ax < .052); S = np.where(b, .6, S); K = np.where(b, .4, K)
-    P += 1.0 * front * np.clip(1.3 - np.hypot(x / .0235, (my - 1.5856) / .0092), 0, 1) * (1.0 if fem else .7); P += .30 * bell(np.hypot(ax - .045, y - 1.612), 0, .02) * front + .22 * front * bell(np.hypot(x, y - 1.623), 0, .015) + .3 * (ax > .078) * bell(y, 1.64, .03); sh *= 1 - .55 * front * bell(my - 1.5862, 0, .0013) * (ax < .025)
-    sh *= 1 - .5 * front * bell(np.hypot(ax - .0085, (y - 1.6165) * 1.5), 0, .0038)
+    """[P1, 21 Dec] softer, simpler faces (owner): small dark eyes with no whites, irises or glints, light brows, the mouth at rest, a touch of colour on the cheeks"""
+    g = {'fw': 1, 'fl': 1, 'fy': 0, 'br': 1, **HEAD_SHAPE.get(cut, {})}; fw, fl, fy = g['fw'], g['fl'], g['fy']; F = lambda y: 1.64 + (y - 1.64) * fl + fy
+    x, y, z = p[:, 0], p[:, 1], p[:, 2]; ax = np.abs(x); front = z > .02; m = len(x); P = np.zeros(m); S = np.zeros(m); K = np.ones(m); L = np.zeros(m); sh = np.ones(m)
+    fem = cut in ('woman', 'woman_b', 'elder_w'); kid = cut in ('child', 'teen'); old = cut in ('elder', 'elder_w')
+    ex, ey = (ax - .0318 * fw) / (.0094 if not kid else .0098), (y - F(1.6472)) / (.0066 if not fem else .007)
+    e = ex ** 2 + ey ** 2; eye = front & (e < 1)
+    sh = sh * (1 - .86 * front * ss(1.05, .55, np.sqrt(e)))                                               # the eye: one soft dark oval, the skin itself darkened (no white, no ring)
+    sh = np.where(front & (e >= 1) & (e < 2.6) & (ey > 0), sh * (1 - .16 * (1 - (e - 1) / 1.6)), sh)       # the lid's shadow above it
+    if fem: sh = sh * (1 - .4 * front * (np.abs(np.sqrt(e) - 1.08) < .2) * (ey > .15))   # a lash line
+    by = F(1.6705) + .035 * np.minimum(ax - .012, .02) - .22 * np.maximum(0, ax - .04)   # a gentle arch (the old slope down to the middle read as a frown)
+    b = front & (np.abs(y - by) < (.0019 if fem else .0024 if not kid else .0018) * (1 - .5 * ss(.03, .052, ax))) & (ax > .013) & (ax < .05); S = np.where(b, .42 if not old else .25, S); K = np.where(b, .58, K)
+    my = y - 2.0 * np.minimum(ax, .02) ** 2
+    P += front * np.clip(1.3 - np.hypot(x / (.021 if not kid else .017), (my - F(1.5856)) / .0085), 0, 1) * (.75 if fem else .35)                 # the lips: a little colour, no line of a smirk
+    sh *= 1 - .32 * front * bell(my - F(1.5862), 0, .0011) * (ax < .019)                                                                        # where they meet
+    P += .26 * bell(np.hypot(ax - .045 * fw, y - F(1.612)), 0, .02) * front * (1.3 if kid else 1) + .16 * front * bell(np.hypot(x, y - F(1.623)), 0, .015) + .3 * (ax > .078) * bell(y, 1.64, .03)
+    sh *= 1 - .38 * front * bell(np.hypot(ax - .0085, (y - F(1.6165)) * 1.5), 0, .0036)                                                          # under the nose
     line = 1.712 - .9 * np.maximum(0, ax - .035); hairy = ss(-.006, .010, np.maximum(y - line, np.minimum(-z - .004 + .0 * y, y - 1.575))); S = np.maximum(S, hairy * .92); K = K * (1 - hairy * .92)
     if cut in ('beard', 'stubble'):
-        bz = front * 1.0 * ss(1.623, 1.607, y + .012 * 0 + .30 * np.maximum(0, .03 - ax) * 0) * ss(1.522, 1.535, y) + (ax > .05) * ss(1.65, 1.63, y) * (z > -.005) * ss(1.53, 1.545, y) * (z <= .02); mouth = np.hypot(x / .025, (y - 1.586) / .0095) < 1; bz = np.clip(bz, 0, 1) * (~mouth) * (1 - (np.hypot(x / .03, (y - 1.622) / .012) < 1)); k = .88 if cut == 'beard' else .3; S = np.maximum(S, bz * k); K = K * (1 - bz * k)
-    if cut == 'elder': sh *= 1 - .16 * (noise(np.stack([x * 60, y * 240, z * 60], -1)) > .62) * (front) * (np.abs(y - 1.70) < .02) - .22 * front * bell(np.abs(ax - .028 - (1.62 - y) * .45), 0, .003) * (y < 1.625) * (y > 1.585) - .2 * front * bell(np.hypot(ax - .05, y - 1.645), .012, .003) * (ax > .05)
+        bz = front * 1.0 * ss(1.623, 1.607, y) * ss(1.522, 1.535, y) + (ax > .05) * ss(1.65, 1.63, y) * (z > -.005) * ss(1.53, 1.545, y) * (z <= .02); mouth = np.hypot(x / .025, (y - 1.586) / .0095) < 1; bz = np.clip(bz, 0, 1) * (~mouth) * (1 - (np.hypot(x / .03, (y - 1.622) / .012) < 1)); k = .88 if cut == 'beard' else .28; S = np.maximum(S, bz * k); K = K * (1 - bz * k)
+    if old: sh *= 1 - .13 * (noise(np.stack([x * 60, y * 240, z * 60], -1)) > .62) * (front) * (np.abs(y - F(1.70)) < .02) - .18 * front * bell(np.abs(ax - .028 - (F(1.62) - y) * .45), 0, .003) * (y < F(1.625)) * (y > F(1.585)) - .16 * front * bell(np.hypot(ax - .05, y - F(1.645)), .012, .003) * (ax > .05)
     return P, S, K, L, sh
 
 def region(how):
@@ -506,7 +536,7 @@ def bake(sheet_n, sheet_m):
                 s0 = (lambda a: a(q))(lambda a: solid(a, reg)); smooth = 0
                 e = .010; hollow = np.clip((f(q + g * e) - e) / e, -1, 0); shade[m] = np.clip(1 + .9 * hollow - .35 * np.clip(M[4], 0, 1), .35, 1.05)
         elif piece == 'HEAD':
-            q = onto(head, p, n); g = grad(head, q, .0012); bad = (g * n).sum(1) < .2; g[bad] = n[bad]; hn = g; cP, cS, cK, cL, shade = paint_head(cut, q, g); e = .012; shade = shade * np.clip(1 + .8 * np.clip((head(q + g * e) - e) / e, -1, 0), .4, 1)
+            H_ = head_of(cut); q = onto(H_, p, n); g = grad(H_, q, .0012); bad = (g * n).sum(1) < .2; g[bad] = n[bad]; hn = g; cP, cS, cK, cL, shade = paint_head(cut, q, g); e = .012; shade = shade * np.clip(1 + .8 * np.clip((H_(q + g * e) - e) / e, -1, 0), .4, 1)
         elif piece == 'HAND': q = onto(hand, p, n); hn = grad(hand, q, .0012); cP[:] = 0; cK[:] = 1; v = MIR(q); shade = 1 - .45 * np.maximum.reduce([bell(v[:, 2] - k - (.8 - v[:, 1]) * .25, 0, .0022) for k in (-.008, .006, .02)]) * (v[:, 1] < .815)
         elif piece == 'HAIR':
             if cut not in ('curly', 'afro'): a = np.arctan2(p[:, 0], -p[:, 2] + .02); st = noise(np.stack([a * 26, p[:, 1] * 9, p[:, 1] * 0 + 1], -1)) * .6 + noise(np.stack([a * 60, p[:, 1] * 14, p[:, 1] * 0 + 4], -1)) * .4
