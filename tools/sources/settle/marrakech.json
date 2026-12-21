@@ -13,16 +13,5 @@
 "ma_fountain|300|left|20": [300, "left", 25],
 "ma_taxi|1734|right|8.4": null,
 "ma_taxi|1727|right|8.4": null,
-"ma_taxi|1720|right|8.4": null,
-"ma_lantern|408|left|5.9": null,
-"ma_lantern|408|right|5.9": null,
-"ma_lantern|436|left|5.9": null,
-"ma_lantern|436|right|5.9": null,
-"ma_lantern|464|right|5.9": null,
-"ma_lantern|3776|right|5.9": null,
-"ma_lantern|6452|right|5.9": null,
-"ma_lantern|6498|right|5.9": null,
-"ma_lantern|6544|right|5.9": null,
-"ma_lantern|6682|right|5.9": null,
-"ma_lantern|6728|right|5.9": null
+"ma_taxi|1720|right|8.4": null
 }

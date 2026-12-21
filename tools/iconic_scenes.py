@@ -158,7 +158,7 @@ EN = {'finish': 'FINISH', 'flamme': 'LAST KM', 'km': '{n} KM TO GO', 'start': 'S
 
 
 # ====================================================================================== Haleakalā
-SUN, USA, SEA, MAILE = ['h', '#f2c24a', '#e8862c', '#c8445a'], ['h', '#b22234', '#f3efe4', '#2f3f78'], ['h', '#2f6f9a', '#f3efe4', '#f2c24a'], ['h', '#4a7a5a', '#f3efe4', '#4a7a5a']
+SUN, USA, SEA, MAILE = ['h', '#f2c24a', '#e8862c', '#c8445a'], ['us'], ['h', '#2f6f9a', '#f3efe4', '#f2c24a'], ['h', '#4a7a5a', '#f3efe4', '#4a7a5a']
 def haleakala():
     rid = 'haleakala'; L = line(rid); END = (len(L) - 1) * 10; FIN = END - 60; R = random.Random(171); HQ, HAL, LEL, KAL, VIS = 1470, 7030, 11440, 13120, 16600
     S = island(rid, 'Haleakalā', 'Maui, Hawaii, United States',
@@ -260,7 +260,7 @@ def wuling():
 
 
 # ====================================================================================== Snaefell Mountain
-MAN, FELL, GORSE = ['h', '#cf142b', '#f4f2ea', '#cf142b'], ['h', '#a8569a', '#f4f2ea', '#4a7a5a'], ['h', '#f2c81e', '#2f5f44', '#f2c81e']
+MAN, FELL, GORSE = ['im'], ['h', '#a8569a', '#f4f2ea', '#4a7a5a'], ['h', '#f2c81e', '#2f5f44', '#f2c81e']
 def turn(rid, m, w=40):
     """Which way the road bends at m: 'left' or 'right' (the inside of the corner)."""
     P = line(rid); n = len(P) - 1; k = math.cos(math.radians(P[0][0])); h = lambda i: math.atan2((P[i + 1][1] - P[i][1]) * k, P[i + 1][0] - P[i][0]); d = sum((h(i) - h(i - 1) + math.pi) % math.tau - math.pi for i in every(max(1, (m - w) // 10), min(n - 1, (m + w) // 10) + 1)); return 'right' if d > 0 else 'left'   # (summed along: a hairpin turns past half a circle)

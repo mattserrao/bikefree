@@ -19,7 +19,7 @@ ROCKS = {
     'trollstigen': R('gneiss', 1.1, 13, .5, 1), 'dalsnibba': R('gneiss', 1, 13, .4, 1), 'lofoten': R('granite', 1, 12, .6, .7), 'atlantic': R('gneiss', .9, 10, .6, .5), 'aoraki': R('schist', .9, 11, .5, .6), 'crownrange': R('schist', .8, 10, .6, .5), 'queenstown': R('schist', .9, 10, .6, .6), 'milford': R('granite', 1.1, 14, .6, 1),
     'fuji': R('volcanic', .7, 9, .7, .4), 'santorini': R('volcanic', 1, 10, .2, .7), 'olympus': R('bedded', .9, 10, .6, .7), 'meteora': R('granite', .9, 15, .4, .5),
     # South America
-    'deathroad': R('schist', 1.1, 10, .9, .8), 'machupicchu': R('granite', 1, 12, .9, .8), 'vallesagrado': R('bedded', .8, 10, .5, .5), 'km18': R('volcanic', .5, 8, .9, .3), 'picodeaguila': R('volcanic', .5, 8, .9, .3), 'chicamocha': R('bedded', 1.1, 10, .35, .9), 'letras': R('schist', .6, 9, .9, .4), 'cocora': R('schist', .5, 9, .9, .3),
+    'deathroad': R('gneiss', 1.1, 13, .6, .8), 'machupicchu': R('granite', 1, 12, .9, .8), 'vallesagrado': R('bedded', .8, 10, .5, .5), 'km18': R('volcanic', .5, 8, .9, .3), 'picodeaguila': R('volcanic', .5, 8, .9, .3), 'chicamocha': R('bedded', 1.1, 10, .35, .9), 'letras': R('schist', .6, 9, .9, .4), 'cocora': R('schist', .5, 9, .9, .3),
     'paine': R('granite', 1, 13, .4, .7), 'chalten': R('granite', 1, 13, .4, .6), 'castillo': R('volcanic', 1, 12, .4, .6), 'ushuaia': R('schist', .9, 10, .7, .6),
     # Africa, Australia, the United States
     'dades': R('bedded', 1.1, 11, .08, 1.1), 'tichka': R('schist', 1, 10, .2, .9), 'chapmans': R('bedded', 1.1, 10, .4, 1), 'swartberg': R('bedded', 1.1, 10, .3, 1), 'franschhoek': R('bedded', .9, 10, .5, .7), 'capepoint': R('bedded', .9, 9, .5, .7),

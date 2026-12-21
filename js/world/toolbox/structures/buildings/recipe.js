@@ -253,7 +253,7 @@ export function* planBuildingsJob(plan, config, index, opts = {}, tierIndex = nu
       // ([cdb polish 2, 12 Dec] review item 28, "blank windowless gables and long grey walls" over a lower neighbour) each party
       //  wall's neighbour's storeys — its recipe's if planned already, else read from its tags — so the wall above its roof can
       //  have windows (assemble.js body / gable); null: unknown, blank as before
-      if (style.partyWindows) R.partyNb = [0, 1, 2, 3].map((i) => {
+      if (style.partyWindows ?? true) R.partyNb = [0, 1, 2, 3].map((i) => {
         if (!P0[i]) return null;
         const r = R.rects[0], n2 = i === 0 ? [-r.vx, -r.vz] : i === 2 ? [r.vx, r.vz] : i === 1 ? [r.ux, r.uz] : [-r.ux, -r.uz];
         const out = (i % 2 === 0 ? r.hv : r.hu) + .7, x = r.cx + n2[0] * out, z = r.cz + n2[1] * out;

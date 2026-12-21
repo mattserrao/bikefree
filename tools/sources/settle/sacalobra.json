@@ -1,6 +1,4 @@
 {
-"es_aguja|2240|right|15.5": null,
-"es_aguja|2240|left|15.5": null,
 "es_autocar|9865|right|7.2": null,
 "es_autocar|534|left|7.2": [524, "left", 7.2],
 "es_autocar|520|left|7.2": [540, "left", 7.2],
@@ -30,9 +28,5 @@
 "es_mojon|4000|right|4.6": [4000, "right", 5.6],
 "es_mojon|3000|right|4.6": [3000, "right", 5.6],
 "es_mojon|2000|right|4.6": [2000, "right", 5.6],
-"es_mojon|1000|right|4.6": [1000, "right", 5.6],
-"it_muretto|438.0|right|5.4": null,
-"it_muretto|450.0|right|5.4": null,
-"it_muretto|474.0|right|5.4": null,
-"it_muretto|3002.0|right|5.4": null
+"es_mojon|1000|right|4.6": [1000, "right", 5.6]
 }

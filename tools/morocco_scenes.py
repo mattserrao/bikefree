@@ -330,6 +330,7 @@ def marrakech():
     Q = lambda a, b, kind, **o: {'fromM': a, 'toM': b, 'kind': kind, **o}
     S['cityBlocks'] = {'dusk': .45, 'streetLight': 0, 'reliefM': 50, 'chunkM': 320, 'sky': {'top': '#4a74bc', 'horizon': '#efcba4'}, 'zones': [Q(0, NKO - 60, 'medina'), Q(NKO - 60, 3000, 'gueliz'), Q(3000, END + 1, 'medina')],
                        'far': {'file': 'routes/scenes/marrakech-farcity.json', 'kind': 'medina', 'storeys': [1, 4], 'floorM': 3.2, 'maxBlocks': 3000, 'tallM': 6}}
+    S['cityBlocks']['infill'] = [{'fromM': 5000, 'toM': 5600, 'side': 'left', 'kind': 'medina'}]   # ([route QC, 21 Dec] outside Bab Doukkala the map had nothing: the quarter's low houses)
     RED, ALLEY = ['rempart', 'rempart', 'bastion'], ['riad', 'souk', 'dar', 'riad', 'jnane', 'dar', 'souk']; wall = {'sides': ['right'], 'walkM': 8.5, 'walls': ['#b98d74', '#b4866e', '#bf947b']}; BY = ((905, 1530), (3040, 3290), (4165, 4960), (5080, 5680), (5800, 6390))
     L_ = line('marrakech'); K = 111320 * math.cos(math.radians(31.62))
     def beside(q):      # (the map's own lengths of wall behind the ones at the road)

@@ -15,7 +15,7 @@ The scripts apply the moves themselves (italy_scenes.main), offline; an entry wh
 import glob, json, math, os, re, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); DIR = os.path.join(HERE, 'sources', 'settle')
 
-KEEP_RUNS = re.compile(r'(klipmuur|takegaki|vigna|wingerd)')      # (dry-stone walls on the drop side, bamboo fences, vines: never left out)
+KEEP_RUNS = re.compile(r'(klipmuur|takegaki|vigna|wingerd|bejuco|helecho|vine|ivy|fern|wehrstein|paracarr|bollard|guard|borne|mojon|reflector|marker|parapet|pretil|snokant|stange|snowpole|brøyte|broyte|marcador|saku|tuft|tussock|briar|scrub|heather|gorse|broom|flax|grass|flower|shrub|bush|ampeli|danbata|maiz|quinua|crop|mur|vegg|wall|toichos|tapia|klip|lamp|rail|lampione|farol|lykt|laterne|lantern|lantaarn|neve|snow|schnee|bank|kerb|block|bale|silver|sword|geroell|scree|rebe|vigne|cabra|goat|sau|sheep|oveja|cerca|hedge|seto|tind|muur|reling|rockkrans|graniet|palmrock|villa)')      # (dry-stone walls on the drop side, bamboo fences, vines: never left out)
 CAR = re.compile(r'(auto|coche|car|camper|camioneta|ute|bus|bakkie|taxi|moto|kombi|truck|camion)\d*$')
 
 
@@ -76,7 +76,7 @@ def solve(rid):
         sh = shape(q['asset']); s = g.get('scale') or 1
         if not sh or not isinstance(s, (int, float)): continue
         r = max(sh[1] - sh[0], sh[3] - sh[2]) * s / 2
-        if q.get('atM') is None or q.get('yAbs') is not None or q.get('keep') or q.get('overRoad') or (q.get('y') or 0) > 3 or r > 40: add(g['x'], g['z'], r * .8, i); continue
+        if q.get('atM') is None or q.get('yAbs') is not None or q.get('keep') or q.get('overRoad') or (q.get('y') or 0) > 3 or (q.get('y') or 0) < 0 or r > 40: add(g['x'], g['z'], r * .8, i); continue
         (runs if used[q['asset']] > 60 else todo).append((r, i))
     def box(q, g, sh, s, m, sd, lat):
         x, z, y, fx, fz = at(m); x0, z0, y0, gx, gz = at(q['atM']); sg = 1 if sd == 'right' else -1; X, Z = x - fz * lat * sg, z + fx * lat * sg
@@ -107,14 +107,15 @@ def solve(rid):
                         if add_ >= best[0]: continue
                         v, X, Z = cost(q, g, sh, s, r, m, sd, l)
                         if v + add_ < best[0] - 1e-6: best = (v + add_, round(m, 1), sd, round(l, 2), X, Z)
-        if best[0] > 9 and not tn: moves[KEY[i]] = None; n['left out'] += 1; continue
+        if best[0] > 9 and not tn and (used[q['asset']] <= 2 or q.get('pinned')): best = (c0, m0, q['side'], l0, *cost(q, g, sh, s, r, m0, q['side'], l0)[1:])      # (a one-off is a landmark the script means: no better ground, so it stays where it was — QC, 21 Dec: Stelvio had lost the Tibet hut and the fort)
+        elif best[0] > 9 and not tn: moves[KEY[i]] = None; n['left out'] += 1; continue
         add(best[4], best[5], r * .8, i)
         if best[1:4] != (m0, q['side'], l0): moves[KEY[i]] = list(best[1:4]); n['moved'] += 1
         else: n['good where it was'] += 1
         if best[0] > 3: n['no good ground'] += 1
-    for r, i in runs:
+    for r, i in runs:      # (a run the script lays along the road edge — snow banks, kerbs, road blocks — stands there on purpose: only one on the asphalt itself is left out; it was 4.6 m, which took Stelvio's snow banks and Snaefell's kerbs, QC 21 Dec)
         q, g = place[i], W['PL'][i]; sh, s = shape(q['asset']), g.get('scale') or 1; X, Z, y, C = box(q, g, sh, s, q['atM'], q['side'], q['lateralM']); hs = [h(*c) for c in C]
-        if any(v != v for v in hs) or max(hs) - min(hs) > max(1.0, .3 * r) or min(float(np.hypot(RP[:, 0] - a, RP[:, 1] - b).min()) for a, b in C) < 4.6 or any(math.hypot(a - X, b - Z) < rr + r * .5 for a, b, rr, o in close(X, Z)): moves[KEY[i]] = None; n['left out'] += 1
+        if any(v != v for v in hs) or max(hs) - min(hs) > max(1.0, .3 * r) or min(float(np.hypot(RP[:, 0] - a, RP[:, 1] - b).min()) for a, b in C) < 2.6 or any(math.hypot(a - X, b - Z) < rr + r * .5 for a, b, rr, o in close(X, Z)): moves[KEY[i]] = None; n['left out'] += 1
     return moves, n
 
 

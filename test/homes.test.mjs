@@ -8,10 +8,11 @@ const xs = Array.from({ length: 401 }, (_, i) => i * 2), zs = xs.map(() => 0), i
 const env = { frameAt: (s) => ({ x: s, y: 0, z: 0, fx: 1, fz: 0 }), index, dist: xs }, rect = (h) => ({ x: h.x - h.fx * h.d / 2, z: h.z - h.fz * h.d / 2, ux: -h.fz, uz: h.fx, w: h.w, d: h.d });
 const box = (x, z, w, d, more = {}) => ({ x, z, s: x, r: Math.hypot(w, d) / 2, pts: [[x - w / 2, z - d / 2], [x + w / 2, z - d / 2], [x + w / 2, z + d / 2], [x - w / 2, z + d / 2]], levels: 0, kind: 'house', height: 0, name: '', ...more });
 
+// ([route QC, 20 Dec 2026] far level 1000 → 1100 for a house: its roof keeps its edges and ridge at every level, so it has no slot open to the sky)
 test('every set: its kit on disk, three levels, within the budget; the list is the kit\'s', () => {
   for (const S of Object.values(HOME_SETS)) {
     const a = Object.assign({}, ...setKits(S).map((k) => JSON.parse(readFileSync(new URL(`../${k}`, import.meta.url))).assets)); assert.deepEqual(Object.keys(a).sort(), homeModels(setKeys(S)).map((m) => m.name).sort());
-    for (const [n, m] of Object.entries(a)) { assert.equal(m.lods.length, 3); assert.deepEqual(m.triangles, HOME_MODELS[n].tri, n); assert.ok(m.triangles[0] <= (m.cls === 'centre' ? 15000 : 12500) && m.triangles[2] <= (m.cls === 'centre' ? 1800 : 1000) && m.triangles[2] <= m.triangles[0], `${n}: ${m.triangles}`); }
+    for (const [n, m] of Object.entries(a)) { assert.equal(m.lods.length, 3); assert.deepEqual(m.triangles, HOME_MODELS[n].tri, n); assert.ok(m.triangles[0] <= (m.cls === 'centre' ? 15000 : 12500) && m.triangles[2] <= (m.cls === 'centre' ? 1800 : 1100) && m.triangles[2] <= m.triangles[0], `${n}: ${m.triangles}`); }
     for (const c of ['house', 'out', 'centre']) assert.ok(homeModels(S.key, c).length, `${S.key} ${c}`);
     for (const f of S.farm || []) assert.ok(HOME_MODELS[f], f);
   }

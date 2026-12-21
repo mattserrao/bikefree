@@ -176,7 +176,7 @@ def centralpark():
     pin('nyc_belvedere', 'Belvedere Castle', 0, clearM=26)
     def facing_road(asset, label, m, turn=0, **o):      # (a model's front, −z, turned to the drive at metre m)
         la, lo = at[label]; a, b, _ = line('centralpark')[m // 10]; pin(asset, label, math.degrees(math.atan2((b - lo) * math.cos(math.radians(la)), a - la)) + 180 + turn, **o)      # (the NYC kits face +z)
-    facing_road('nyc_tavern', 'Tavern on the Green', 110, clearM=30); facing_road('nyc_maine', 'USS Maine Monument', 560, clearM=12); facing_road('nyc_sherman', 'Sherman Monument', 1010, clearM=8, scale=1.4); facing_road('nyc_engineers', "Engineers' Gate", 3610, clearM=6); facing_road('nyc_lebow', 'Fred Lebow', 3600, clearM=3)
+    facing_road('nyc_tavern', 'Tavern on the Green', 110, clearM=30, y=-.7); facing_road('nyc_maine', 'USS Maine Monument', 560, clearM=12); facing_road('nyc_sherman', 'Sherman Monument', 1010, clearM=8, scale=1.4); facing_road('nyc_engineers', "Engineers' Gate", 3610, clearM=6); facing_road('nyc_lebow', 'Fred Lebow', 3600, clearM=3)   # ([route QC] Tavern: y −0.7, its low corner had stood 0.7 m off the ground)
     facing_road('cp_boathouse', 'Loeb Boathouse', 2200, clearM=20)
     facing_road('cp_cottage', 'Swedish Cottage', 8700, clearM=13)
     facing_road('cp_carousel', 'Friedsam Memorial Carousel', 1200, clearM=19)
