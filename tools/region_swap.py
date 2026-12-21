@@ -58,6 +58,7 @@ SWAPS = {
     'icefields': dict(add=['northern-rockies'], drop=['alps'], names=ROCKIES, zones='northern-rockies'),
     'roubaix': dict(add=['lowland'], names=LOWLAND, zones='lowland'),
     'flanders': dict(add=['lowland'], names=LOWLAND, zones='lowland'),
+    'alpedhuez': dict(suite={'oak0': 'roverella'}),      # (hand-kept: the desert oak's autumn red in midsummer; finish.py does it for the rows)
     'bigsur': dict(suite={'broadleaf0': 'liveoak', 'broadleaf1': 'liveoak', 'fir0': 'redwood', 'fir1': 'redwood'},
                    homes={'set': 'california', 'seed': 92, 'villages': [{'fromM': 120, 'toM': 700, 'setbackM': 12}, {'fromM': 32600, 'toM': 33300, 'setbackM': 12, 'centre': ['ca_store', 'ca_chapel']}]}),
     'goingtothesun': dict(homes={'set': 'rockies', 'seed': 51, 'villages': [{'fromM': 80, 'toM': 420, 'setbackM': 13, 'sheds': .3}, {'fromM': 13150, 'toM': 13500, 'setbackM': 14, 'centre': ['rk_lodge'], 'sheds': .2},
@@ -124,7 +125,7 @@ def main():
     if '--list' in sys.argv:
         for rid, q in SWAPS.items(): print(f"{rid}: packs +{q.get('add', [])} -{q.get('drop', [])}; {len(q.get('names', {}))} names; suite {q.get('suite', {})}")
         return
-    ids = [a for a in sys.argv[1:] if not a.startswith('-')] or ['bigsur', 'hetchhetchy', 'goingtothesun'] + [r for r in SWAPS if r.startswith('pittsburgh')]
+    ids = [a for a in sys.argv[1:] if not a.startswith('-')] or ['alpedhuez', 'bigsur', 'hetchhetchy', 'goingtothesun'] + [r for r in SWAPS if r.startswith('pittsburgh')]
     for rid in ids:
         path = os.path.join(SC, f'{rid}.json'); raw = open(path).read(); S = json.loads(raw)
         S = apply(rid, S)

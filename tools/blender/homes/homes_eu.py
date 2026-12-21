@@ -344,6 +344,13 @@ def _(m): barn(m, 10, 8, 3.6, 'timber', 'tile', pitch=.8)
 @model('ro', 'biserica', 'centre', 10, 20, 26)
 def _(m): church(m, 10, 20, 'lime', 'tile', tower='front', th=20, spire=8, sur='#e8e2d4', dc='#5a4030', tcol='#5a6a6a', pitch=.7)
 reg('ro', 'magazin', 'centre', 10, 10, floors=1, fh=3.2, win_=[0], extras=('shop', 'awning'), _d={**RO, 'axis': 'x'})
+@model('ro', 'curte', 'house', 18, 9, 8, ell=1)
+def _(m):
+    """a Saxon farm round its yard: the house to the street, the timber barn back along the yard [toolbox regions, 21 Dec]"""
+    house(m, 12, 9, floors=1, fh=3.1, win_=3, extras=('band',), **{**RO, 'axis': 'x'}); B = (6, 12, -18, 0); vol(m, B, 3.8, 'timber', {'f': [O(0, .02, 2.8, 3.0, d=.2, door=1)], 'l': openings(18, 3, 1.8, .8, .6, .2)}, h=2.8, axis='y', out=.4, gab=.2, rk='tile', rc='#9a4a32', base=.4, bk='#8a8478')
+reg('ro', 'conac', 'house', 15, 12, floors=2, fh=3.1, win_=[4, 5], extras=('band', 'quoins'), _d={**RO, 'axis': 'x', 'pitch': .7})
+reg('ro', 'grajd', 'out', 16, 9, wall='timber', ground='rubble', rk='tile', win_=0, side_win=0, back_win=0, dw=3.2, door='board', pitch=.75, base=.4, role='shed')
+reg('ro', 'bloc', 'row', 20, 11, floors=3, fh=2.8, win_=[5, 5, 5], rare=.25, _d={**RO, 'axis': 'x', 'pitch': .35, 'ws': 'plainsh', 'sur': '#e8e4dc'})
 
 # ---------------------------------------------------------------------------------------------- Campania (the Amalfi Coast) [toolbox regions, 21 Dec 2026]
 region('cm', 'campania', native=['amalfi'], walls=['#f2e0b0', '#f0c8a0', '#f6f0e0', '#e8b8a0', '#f4d8c0', '#ffffff', '#e8d0a0'], trims=[['#3f6a3a', TILE], ['#2f5a7a', TILE], ['#6a4a30', TILE], ['#f2efe6', TILE]], farm=['fm_fascia', 'fm_agrumi', 'fm_vigna', 'fm_muro'], wear=.25, under={'color': '#c8b8a0', 'surface': 2})

@@ -75,7 +75,7 @@ REGIONS = {
                  'trims': [['#4a3a2a', '#5a6a5a'], ['#5a6a5a', '#4a3a2a'], ['#7a3a2a', '#6b4a30']], 'under': {'color': '#8f8a80', 'surface': 2}, 'wear': .35, 'walkM': 2.4},
     'tirol': {'kit': 'al', 'houses': ['chalet', 'hotelalp', 'chalet', 'dauphine', 'grange', 'hotelalp'], 'walls': ['#f4f0e6', '#f2ece0', '#ece4d4', '#f6f2e8'],
               'trims': [['#6b4a30', '#7a2a20'], ['#3f5a3a', '#6b4a30'], ['#7a2a20', '#3f5a3a']], 'wear': .12, 'walkM': 2.8},
-    'manx': {'kit': ['eu', 'nb'], 'houses': ['marinera', 'vasca', 'brique', 'estaminet', 'marinera', 'solariega'], 'walls': ['#f6f3ea', '#f2ede2', '#ece4d4', '#dcd4c4', '#e8e0d0'],
+    'manx': {'kit': 'im', 'houses': ['terrace', 'bwaane', 'siop', 'terrace', 'thie_oast', 'terrace', 'chapel', 'siop', 'bwaane'], 'walls': ['#f6f3ea', '#f2ede2', '#ece4d4', '#e8dcc0', '#dfe6e2', '#f0e0d0', '#e2e6ec'],      # (tools/blender/town/town_manx.py)
              'trims': [['#2a2a28', '#3f5a3a'], ['#3f5a3a', '#2a2a28'], ['#7a2a20', '#2a2a28']], 'under': {'color': '#8f8a80', 'surface': 2}, 'wear': .25, 'walkM': 2.2},
     'taiwan': {'kit': ['gr', 'ba'], 'houses': ['stenokatoikia', 'polykatoikia5', 'ladrillo', 'escalera', 'stenokatoikia', 'azulejo'], 'walls': ['#e8e4dc', '#d8d4cc', '#c8c4bc', '#e0d8c8', '#b8c8d0'],
                'trims': [['#3a3a38', '#5a7a9a'], ['#6a6a66', '#9a9f9e'], ['#2a4a6a', '#5a7a9a']], 'under': {'color': '#9a9690', 'surface': 2}, 'wear': .3, 'walkM': 2.4},

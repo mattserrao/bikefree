@@ -3602,6 +3602,11 @@ lacked. Owner's choices: groups A, B, C; wire into the routes; skip the city hom
   Glockner (Fusch), Furka (Oberwald), Snaefell (Ramsey, Onchan). Owner chose from the comparison shots; Haleakalā has no town on its road;
   Queenstown, Crown Range, El Chaltén and Ushuaia left as they are; Lofoten, Dalsnibba, Trollstigen, Silverton, Falls and Santorini skipped
 
+**Follow-ups** (owner: "fix the remaining identified issues", 21 Dec)
+- [x] Snaefell's streets: their own Manx kit in Blender (`town_manx.py`, `im`: whitewashed cottage, terrace with a canted bay and net curtains, terrace with shop, pub, Methodist chapel) in place of the Basque and Nord houses
+- [x] Transfăgărășan: four more Carpathian models (Saxon courtyard farm with its barn, a large village house, a long stable, a small block); houses from other regions 15 % → under 3 %
+- [x] The desert oak's autumn red in summer on Alpe d'Huez, Angliru, Athens, Jaizkibel, Tourmalet and Ventoux: downy oak (finish.py's rule now runs for routes finished by hand too); Ghisallo, an autumn route, keeps it
+
 **D, E** (endless biomes, Vietnam kit): not in this branch (owner)
 
 ## v1.39.0 — Runs 2 and 3: towns, house sets, trunks v2, the first sights (PRs #248–#255, 20 Dec)

@@ -160,6 +160,8 @@ def apply(rid, S):
     q = FINISH.get(rid)
     if not q:      # (finished by hand before, or a city: the fine trees only — the owner's word, 20 Dec 2026: "approved")
         if isinstance(S.get('trees'), dict) and (S.get('suite') or {}).get('trees'): S['trees'] = {'look': 'fine', 'trunks': 'v2', **S['trees']}
+        T = (S.get('suite') or {}).get('trees') or {}
+        if T.get('oak0') == 'gambel' and S.get('season') != 'fall': T['oak0'] = 'roverella'      # [toolbox regions, 21 Dec] (the same as below, for the routes finished by hand: the desert oak's autumn red in summer)
         if rid in AIR_SOFT: S = air_soft(S, *AIR_SOFT[rid])
         return S
     sc, rl = CLIMATE[q['climate']]
