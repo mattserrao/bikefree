@@ -28,7 +28,7 @@ from japan_scenes import line, near
 from newzealand_scenes import falls, row, suite
 from citylib import dem
 
-NO, KNIT, SEA, SNOW = ['no'], ['h', '#1f2f5c', '#f2c24a', '#1f2f5c'], ['h', '#2f6f86', '#f2efe6', '#2f6f86'], ['h', '#dbe6f0', '#1f3f66', '#dbe6f0']
+NO, KNIT, SEA, SNOW = ['no'], ['h', '#1f2f5c', '#a5342a', '#1f2f5c'], ['h', '#2f6f86', '#f2efe6', '#2f6f86'], ['h', '#dbe6f0', '#1f3f66', '#dbe6f0']
 WORDS = ['HEIA!', 'HEIA HEIA!', 'KOM IGJEN!', 'STÅ PÅ!', 'OPP OPP OPP', 'BRA!', 'SNART FRAMME', 'GO ON!', 'HEIA INGRID', 'HEIA LARS', 'KLATRE!', 'TØFT!']
 CARS = ('no_bil', 'no_bilb', 'no_bobil', 'no_bil')
 TREES = {'bjork0': 'bjork', 'bjork1': 'bjork', 'rogn0': 'rogn', 'older0': 'older', 'furu0': 'furu', 'furu1': 'furu', 'furu2': 'furu', 'vinterbjork0': 'vinterbjork', 'vinterbjork1': 'vinterbjork'}

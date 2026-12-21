@@ -84,7 +84,7 @@ def jaizkibel():
     S['water'] = {'lakeReachM': 3000}
     w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.24, 'warm': .12, **o}
     S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [w(0, 900, patches=.2), w(900, GUADA, pavedM=6.6), w(GUADA, KANT, patches=.35, pavedM=6.2, centre=.7), w(KANT, LEZO, patches=.3, pavedM=6.4, centre=.8), w(LEZO, MIRA, surface='fresh', tone=1.16), w(MIRA, END, surface='fresh', tone=1.15, warm=.08)]}
-    S['bridges'] = [{'fromM': 26168, 'toM': 26336, 'name': 'Puente de la Zurriola'}]; S['bridgeColors'] = {'structure': '#cfc5ad', 'rail': '#ded5bf'}
+    S['bridges'] = [{'fromM': 26168, 'toM': 26336, 'name': 'Puente de la Zurriola', 'style': 'haunch'}]; S['bridgeColors'] = {'structure': '#bdb6a6', 'rail': '#7f8388'}   # ([visual review, 21 Dec] steel rails: the tall pale parapets read as glass slabs)
     S['verge']['markers']['climbs'] = [{'name': 'Jaizkibel', 'fromM': 2300, 'toM': ALTO}]
     S['mountainRoad'].update(guardwalls=[{'fromM': 2400, 'toM': KANT, 'style': 'wbeam', 'dropM': 4, 'openAtBuildingsM': 14}, {'fromM': KANT, 'toM': 17900, 'dropM': 3, 'openAtBuildingsM': 14, 'stones': ['#b5a682', '#a89974', '#c2b391']}], culverts={'fromM': 1500, 'toM': 18000, 'minDepthM': 3, 'maxCount': 24}, chevrons={'fromM': 2000, 'chevronDeg': 55})
     S['groundMesh'].update(easeM=[9, 34], fineRoad=True)
