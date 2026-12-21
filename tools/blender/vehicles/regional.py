@@ -52,10 +52,10 @@ def salt(m, lod, y0, y1, w):
             m.box(j * w * .3 - .26, j * w * .3 + .26, y - .27, y + .27, 1.0, 1.0 + .3 + .22 * ((i * 3 + j) % 2), '#eeebe4')
 
 
-def crates(m, lod, y0, y1, w, cols=('#c98a3a', '#7a9a4a', '#b85a3a', '#d8c08a')):
+def crates(m, lod, y0, y1, w, cols=('#c98a3a', '#7a9a4a', '#b85a3a', '#d8c08a'), z=1.04):
     k, y = 0, y0 + .32
     while y < y1 - .3:
-        for j in (-1, 1): m.box(j * w * .25 - .3, j * w * .25 + .3, y - .27, y + .27, 1.04, 1.04 + .44 + .1 * ((k + j) % 2), cols[(k + j) % len(cols)], bevel=.02 if lod == 0 else 0)
+        for j in (-1, 1): m.box(j * w * .25 - .3, j * w * .25 + .3, y - .27, y + .27, z, z + .44 + .1 * ((k + j) % 2), cols[(k + j) % len(cols)], bevel=.02 if lod == 0 else 0)
         y += .62; k += 1
 
 
@@ -105,6 +105,15 @@ def three_in_file(fn, gap):
             n0 = len(m.parts); fn(m, lod, k); m.shift(n0, dy=-k * gap)
     return f
 
+
+def scooters_in_row(paints, gap=.8):
+    """scooters parked side by side, each on its stand leaning a little, a helmet on every other seat"""
+    def f(m, lod):
+        for k, c in enumerate(paints):
+            n0 = len(m.parts); V.scooter(m, lod, paint=c)
+            if k % 2 == 0 and lod < 2: m.ball((0, -.35, .86), .14, ('#f3efe4', '#2a2c2e', '#d8432f')[k % 3], sq=(1, 1.1, .85), sub=2 if lod == 0 else 1)
+            m.shift(n0, dx=(k - (len(paints) - 1) / 2) * gap)
+    return f
 
 def bikes_in_row(n, paints, gap=.9):
     def f(m, lod):
@@ -172,6 +181,7 @@ T = {
         'carn': lambda m, l: V.hatch(m, l, paint='#b8bfc4', L=4.0, W=1.7),
         'carr': lambda m, l: V.sedan(m, l, paint='#a8322c', L=4.4, W=1.74),
         'camperm': lambda m, l: (V.van(m, l, paint='#5f9aa8', L=4.6, W=1.8, high=True), stripe(m, l, 1.8, -2.1, 1.1, 1.2, 2.2, '#f2efe6')),
+        'scooters': scooters_in_row(('#d8432f', '#f3efe4', '#2f7a74', '#3a3f44', '#f0c23a')),   # ([step 3] Wuling's five scooters in a row)
     },
     'kaap': {   # South Africa: a white saloon, a blue one, the bakkie
         'kar': lambda m, l: V.sedan(m, l, paint='#e8e6df', L=4.5, W=1.76),
@@ -204,6 +214,7 @@ T = {
         'camion': lambda m, l: (V.truck(m, l, cab='#2f6a3a', body='flat', body_col='#c8452e', L=7.6), tarp_load(m, l, -3.7, 1.7, 2.2, 1.0, 1.9, '#3f4a8a')),
         'minibus': lambda m, l: (V.van(m, l, paint='#e9e6df', L=5.2, W=1.9, high=True, stripe='#c8282e'), stripe(m, l, 1.9, -2.4, 1.6, 1.2, 1.28, '#2f6aa8'), luggage(m, l, -2.0, 1.0, 1.7, 2.27, ('#c8452e', '#3f6f3a', '#d8a83a', '#5a3a7a'))),
         'bus': lambda m, l: V.bus(m, l, body='#f2f2ee', band='#2f7a4a', L=10.5, coach=True, roof='#e6e6e0'),
+        'mototaxi': lambda m, l: V.mototaxi(m, l, paint='#b3262e', canopy='#b3262e'),   # ([step 3] the Sacred Valley's red mototaxi)
     },
     'salar': {
         'jeeps': three_in_file(lambda m, l, k: (V.suv(m, l, paint=('#e8e6e0', '#d8d2c2', '#b8c0c4')[k], L=4.9, W=1.94, spare=True), luggage(m, l, -1.7, .7, 1.7, 1.78)), 6.2),
@@ -215,10 +226,13 @@ T = {
     },
     'italia': {   # Italy: the small boxy utility car (cream)
         'utilitaria': lambda m, l: V.hatch(m, l, paint='#d9cfb4', L=3.4, W=1.5),
+        'vespa': lambda m, l: V.scooter(m, l, paint='#9fc5b4', seat='#5b3a28'),   # ([step 3] the local specials)
+        'ape': lambda m, l: (V.ape(m, l, paint='#7f9f6c'), crates(m, l, -1.3, .15, 1.1, ('#e08a2a', '#d8432a', '#7fa042', '#e8c23a'), z=.55)),
     },
     'france': {   # France: a small rounded old car, a ribbed old van
         'voiture': lambda m, l: V.hatch(m, l, paint='#8aa3a8', L=3.8, W=1.56),
         'fourgon': lambda m, l: (V.van(m, l, paint='#a8b0b0', L=4.3, W=1.9, high=True, windows=False), ribs(m, l, 1.9, -2.0, 1.0, .6, 1.9, '#a8b0b0')),
+        'tracteur': lambda m, l: V.tractor(m, l, paint='#2f6fae'),   # ([step 3] the Nord's blue tractor by the beet clamp)
     },
 }
 

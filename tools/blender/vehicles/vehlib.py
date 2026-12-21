@@ -325,17 +325,25 @@ def scooter(m, lod, paint='#7fb7a8', seat=BLACK, rider=False):
     for y in (-.55, .58): m.cyl((-.05, y, .2), (.05, y, .2), .2, TYRE, ws); (lod < 2) and m.cyl((-.055, y, .2), (.055, y, .2), .11, RIM, ws)
     # the body: the rear swell (a squashed ball), the floor, the leg shield (a curved sheet) and the front mudguard
     m.ball((0, -.38, .45), .3, paint, sq=(.85, 1.35, .78), sub=2 if fine else 1)
-    m.box(-.15, .15, -.12, .32, .22, .3, paint, bevel=.04 if fine else 0)
-    n = 6 if fine else 3; V, F = [], []
+    m.box(-.15, .15, -.12, .36, .2, .3, paint, bevel=.04 if fine else 0)                                       # the floor
+    # the leg shield: a curved panel 5 cm thick, from the floor's front edge up to the steering head
+    n = 6 if fine else 3; V = []
     for k in range(n + 1):
-        a = -.75 + 1.5 * k / n; x = math.sin(a) * .26; y = .34 + (1 - math.cos(a)) * .1
-        V += [(x, y, .24), (x * .92, y + .08, .95)]
-    F = [(2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1) for k in range(n)]; m.mesh(V, F, paint, smooth=True); m.mesh([(x + .0, y - .015, z) for x, y, z in V], [f[::-1] for f in F], paint, smooth=True)
-    m.box(-.09, .09, .5, .7, .22, .42, paint, bevel=.04 if fine else 0)
-    m.box(-.13, .13, -.62, -.08, .64, .74, seat, bevel=.05 if fine else 0, seg=2 if fine else 1, smooth=fine)
-    m.cyl((0, .5, .9), (0, .56, 1.08), .03, '#2a2c2e', 6); m.box(-.32, .32, .5, .6, 1.06, 1.12, '#2a2c2e')
-    m.ball((0, .62, 1.06), .075, paint, sq=(1.2, .9, 1)); m.cyl((0, .66, 1.06), (0, .69, 1.06), .055, LAMP, 10)
-    if fine: m.box(-.07, .07, -.86, -.8, .52, .6, RED); [m.ball((s * .32, .55, 1.09), .025, BLACK) for s in (1, -1)]
+        a = -.8 + 1.6 * k / n; x = math.sin(a) * .27; dy = (1 - math.cos(a)) * .09
+        V += [(x, .36 + dy, .22), (x * .62, .47 + dy * .6, 1.0), (x * .95, .31 + dy, .22), (x * .58, .42 + dy * .6, 1.0)]   # outer foot, outer top, inner foot, inner top
+    F = []
+    for k in range(n):
+        o = 4 * k; q = o + 4
+        F += [(o, q, q + 1, o + 1), (o + 2, o + 3, q + 3, q + 2), (o + 1, q + 1, q + 3, o + 3), (o, o + 2, q + 2, q)]
+    F += [(0, 1, 3, 2), (4 * n, 4 * n + 2, 4 * n + 3, 4 * n + 1)]
+    m.mesh(V, [f[::-1] for f in F], paint, smooth=fine)
+    m.box(-.09, .09, .5, .72, .2, .42, paint, bevel=.04 if fine else 0)                                        # the front mudguard
+    m.cyl((0, .62, .3), (0, .48, .98), .03, '#2a2c2e', 6)                                                       # the fork and the steering column
+    m.box(-.13, .13, -.62, -.1, .6, .7, seat, bevel=.05 if fine else 0, seg=2 if fine else 1, smooth=fine)     # the seat, on the body
+    m.cyl((0, .44, .96), (0, .5, 1.1), .06, paint, 8)                                                          # the headset
+    m.box(-.32, .32, .46, .56, 1.06, 1.12, '#2a2c2e')                                                           # the bars
+    m.ball((0, .56, 1.08), .08, paint, sq=(1.2, .9, 1)); m.cyl((0, .6, 1.08), (0, .64, 1.08), .055, LAMP, 10)   # the headlamp in its cowl
+    if fine: m.box(-.06, .06, -.8, -.74, .5, .57, RED); [m.ball((s * .32, .51, 1.09), .025, BLACK) for s in (1, -1)]
 
 
 def moto(m, lod, paint='#b32a24', tank_col=None):
@@ -380,6 +388,32 @@ def ape(m, lod, paint='#4f7f9a', bed='#9c9a90'):
     for s in (1, -1): m.box(*sorted((s * .62, s * .56)), -1.35, .22, .55, .95, bed)
     m.box(-.62, .62, -1.35, -1.29, .55, .95, bed)
     if lod < 2: m.ball((0, 1.08, .52), .1, LAMP, sq=(1.2, .5, 1)); m.box(-.12, .12, 1.12, 1.14, .3, .42, PLATE)
+
+
+def tractor(m, lod, paint='#2f6fae', trim='#e8e4da', cab=True):
+    """a farm tractor: the big treaded rear wheels under their mudguards, the small front pair, a long bonnet, the cab (or a roll bar), the stack"""
+    fine = LOD[lod]['fine']; ws = LOD[lod]['ws'] + (4 if fine else 0)
+    for s in (1, -1):
+        m.cyl((s * .58, -.85, .78), (s * .95, -.85, .78), .78, TYRE, ws); (lod < 2) and m.cyl((s * .955, -.85, .78), (s * .96, -.85, .78), .3, trim, ws)
+        if fine:   # the tread: lugs round the rear tyres
+            for k in range(14):
+                a = k / 14 * math.tau; y, z = -.85 + math.cos(a) * .79, .78 + math.sin(a) * .79
+                m.box(*sorted((s * .6, s * .93)), y - .05, y + .05, z - .05, z + .05, TYRE) if False else m.cyl((s * .6, y, z), (s * .93, y, z), .05, TYRE, 4, smooth=False)
+        m.cyl((s * .48, 1.3, .42), (s * .7, 1.3, .42), .42, TYRE, max(8, ws - 4)); (lod < 2) and m.cyl((s * .705, 1.3, .42), (s * .71, 1.3, .42), .22, trim, max(8, ws - 4))
+        m.box(*sorted((s * .55, s * 1.0)), -1.55, -.2, 1.62, 1.68, paint, bevel=.03 if fine else 0)                        # the rear mudguards
+    m.box(-.42, .42, -1.1, .2, .55, 1.15, '#3a3d40', bevel=.05 if fine else 0)                                           # the transmission
+    m.box(-.36, .36, .1, 1.85, .7, 1.42, paint, bevel=.12 if fine else .04, seg=3 if fine else 1, smooth=fine)           # the bonnet
+    m.box(-.32, .32, 1.85, 1.9, .78, 1.34, '#2a2c2e'); (lod < 2) and [m.cyl((s * .2, 1.9, 1.2), (s * .2, 1.93, 1.2), .07, LAMP, 10) for s in (1, -1)]
+    m.cyl((.22, .9, 1.4), (.22, .9, 2.35), .045, '#2a2c2e', 8)                                                             # the stack
+    m.box(-.3, .3, -1.05, -.6, 1.15, 1.5, '#2a2c2e', bevel=.04 if fine else 0)                                            # the seat
+    if cab:
+        for x in (-.62, .62):
+            for y in (-1.45, -.1): m.cyl((x, y, 1.62), (x, y, 2.7), .035, '#2a2c2e', 6)
+        m.box(-.6, .6, -1.43, -.12, 1.7, 2.65, GLASS); m.box(-.68, .68, -1.55, 0, 2.65, 2.78, trim, bevel=.04 if fine else 0)
+        m.box(-.18, .18, -.25, -.12, 1.5, 1.95, '#2a2c2e')
+    else:
+        for s in (1, -1): m.cyl((s * .55, -1.4, 1.62), (s * .55, -1.4, 2.5), .04, '#2a2c2e', 6)
+        m.cyl((-.55, -1.4, 2.5), (.55, -1.4, 2.5), .04, '#2a2c2e', 6); m.cyl((0, -.2, 1.45), (0, -.4, 1.75), .03, '#2a2c2e', 6); m.box(-.18, .18, -.45, -.38, 1.72, 1.78, '#2a2c2e')
 
 
 # --------------------------------------------------------------------------------------------- the game's own vehicles (js/world/toolbox/life/figures/vehicle-data.js)
