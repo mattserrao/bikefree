@@ -295,6 +295,7 @@ def ghisallo():
              'The autumn classic’s climb: along the Lario to Bellagio, then up the hairpins through chestnut woods in October colour, over the shelf at Civenna and up the last ramp to the cyclists’ chapel of the Madonna del Ghisallo (754 m).', 4303)
     S['terrainBuild'].update(lakeNames=[['Lago di Como', 45.99, 9.25]], nameRadiusM=9000, minLakeHa=20, lakeLevels=[{'lat': 45.975, 'lon': 9.225, 'level': 189, 'belowM': 60, 'aboveM': 1.5}])   # (the tiles' own level; the real one is 198 m)
     S['sound'] = {'note': 'water on the lake wall, the chapel’s bells, dry leaves, the race-day crowd', 'base': {'woods': 0.4, 'open': 0.2}}
+    S['ledge'] = [{'fromM': 200, 'toM': 1150, 'benchM': 4.5, 'wall': 1.7, 'wallM': 16, 'drop': 1.3, 'dropM': 12}]   # ([route QC, 21 Dec] Lezzeno's lake road: the cliff on the hill side, the lake side falling away — the map's coarse ground had the road in a trench between two walls, a spike at km 0.3)
     S['season'] = 'fall'
     S['timeOfDay'] = 'midday'; S['lighting'] = {'baked': 'midday', 'sun': {'elev': 30, 'az': 214}, 'windowM': 6000}
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.12, 'contrast': 0.08, 'warm': 0.5, 'lift': 0.015, 'sun': 1.12, 'sky': 0.92}}
@@ -330,6 +331,7 @@ def ghisallo():
     S['paving'] = [{'fromM': a, 'toM': b, 'reachM': r, 'color': '#a89e8d'} for a, b, r in ((3550, 4700, 16), (8800, 9250, 12), (10950, 11450, 12), (FIN - 70, END, 20))]
     S['raceDay'] = race(FIN, END, [(0, 220, .5, 2, .6, 'Lungolago'), (BELLAGIO - 150, BELLAGIO + 260, .6, 2, .7, 'Bellagio'), (6300, 6900, .5, 2, .85, 'I tornanti'), (CIVENNA - 130, CIVENNA + 150, .5, 2, .75, 'Civenna'), (FIN - 900, FIN - 250, .6, 2, .85, 'Ultimo chilometro'), (FIN - 250, END, 1.1, 3, .9, 'Madonna del Ghisallo')],
                         kom=[(FIN - 90, 'Madonna del Ghisallo')], words=['GHISALLO ♥', 'SUONA LE CAMPANE', 'FOGLIE MORTE'], seed=63)
+    S['raceDay']['crowd'][0]['sides'] = 'left'   # ([route QC] the lake road's cliff is on the right: the start's fans along the lake wall only)
     S['boards'] = [info(60, 'Classica delle Foglie', 'Il Ghisallo', '13,4 km all’arrivo'), *town(3480, 'Bellagio', 5500), info(CLIMB - 60, 'Madonna del Ghisallo', '8,7 km', 'm 754 s.l.m.'), *town(8760, 'Guello', 9350), *town(10850, 'Civenna', 11600), *town(12950, 'Magreglio'),
                    {'atM': FIN + 12, 'kind': 'col', 'style': 'it', 'title': 'Colle del Ghisallo', 'alt': 754, 'side': 'left'}]
     P = S['place']

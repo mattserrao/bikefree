@@ -144,7 +144,8 @@ function ccwUp(P) { let s = 0; for (let i = 0; i < P.length; i++) { const a = P[
 function groundOf(R, L, p, q, gv, lo) {
   if (!R.fit) return gv - lo;
   const n = outN(p, q), at = (t) => { const x = p[0] + (q[0] - p[0]) * t, z = p[1] + (q[1] - p[1]) * t; return Math.max(L.heightAt(x + n[0] * .4, z + n[1] * .4), L.heightAt(x + n[0] * 1.6, z + n[1] * 1.6)) - lo; };
-  let a = at(0), b = at(1); for (const t of [.25, .5, .75]) { const over = at(t) - (a + (b - a) * t); if (over > 0) { a += over; b += over; } }
+  let a = at(0), b = at(1); const a0 = a, b0 = b; for (const t of [.25, .5, .75]) { const over = at(t) - (a + (b - a) * t); if (over > 0) { a += over; b += over; } }
+  if (a - a0 > 1.2) { a = a0 + 1.2; b = b0 + 1.2; }   // ([route QC, 21 Dec] a bump along a long wall lifted its whole ground line over every window — Sydney km 8.3's 100 m blank wall: a bump hides the windows behind it by itself)
   const qz = (v) => Math.max(0, Math.min(127, Math.round(v * 4)));
   return -(1 + Math.max(0, Math.min(511, Math.round((gv - lo) * 20))) + 512 * qz(a) + 65536 * qz(b));
 }
@@ -220,11 +221,11 @@ function frontMid(r, i, out = .3) {
 }
 
 /** [colombia 2] Which windows a wall p → q may have: none on one under 2.7 m or with the ground over its first storey; none on the ground floor where the ground outside is over the sills. */
-function tidyWall(L, p, q, len, gv, fh) {
+function tidyWall(L, p, q, len, gv, fh, floors = 1) {
   if (len < 2.7) return { none: true };
   const nx = (q[1] - p[1]) / len * .5, nz = -(q[0] - p[0]) / len * .5; let g = -Infinity;
   for (const t of [.06, .35, .65, .94]) for (const s of [-1, 1]) g = Math.max(g, L.heightAt(p[0] + (q[0] - p[0]) * t + nx * s, p[1] + (q[1] - p[1]) * t + nz * s));
-  return { none: g > gv + fh + .5, noGround: g > gv + .55 };
+  return { none: g > gv + fh * Math.max(1, floors - 1) + .5, noGround: g > gv + .55 };   // ([route QC, 21 Dec] a bank over the ground floor only: the storeys above keep their windows — Sydney km 8.3's long blank wall)
 }
 
 /** The walls of rect r (k = 0: the main block). */
@@ -256,7 +257,9 @@ function body(ctx, r, k) {
       if (R.flowerBoxes && !barn && (isFront || i % 2 === R.front % 2)) flags |= F.FLOWERS;
       if (R.shop && isFront && !barn) flags |= F.SHOP;
       if (barn) flags |= F.BARN;
-      if (isBack || (!isFront && i % 2 === 1 && R.archetype !== 'chalet')) flags |= F.SPARSE;
+      const toward = R.toRoad && (((sg.p[0] + sg.q[0]) / 2 - r.cx) * R.toRoad.x + ((sg.p[1] + sg.q[1]) / 2 - r.cz) * R.toRoad.z) > .25 * sl;   // ([route QC, 21 Dec] owner's list: "plain white blocks" — a side or back wall the rider faces keeps all its windows)
+      if (R.archetype === 'works' && !isFront) flags |= F.SPARSE;   // ([route QC] works keep a few windows round the sides: no white boxes in the view, Lavaux km 9.3)
+      if (!toward && (isBack || (!isFront && i % 2 === 1 && R.archetype !== 'chalet'))) flags |= F.SPARSE;
       if (R.ivy && (R.seed * 13.7 % 1) < .5 + (i === 2 ? .3 : 0) && i === Math.floor(R.seed * 4)) flags |= F.IVY;
       if ((R.plinth > 1 && R.archetype !== 'chalet') || R.archetype === 'mazot') flags |= F.NOGROUND;
       if (R.parts.stair && isFront && !barn) flags |= F.UPPERDOOR;
@@ -267,9 +270,9 @@ function body(ctx, r, k) {
       if (R.fit && !bb.n) flags = (flags & ~(F.SOLID | F.SHOP)) | DOOR_ONLY;
       // [colombia 2, 17 Dec] style.tidyWindows (owner: windows cut by the ground or chopped at a building's edge): a wall too narrow for a whole window has none, and
       //  where the ground outside stands over the sills, that storey's are left out
-      const tidy = R.style.tidyWindows && !R.fit && !barn ? tidyWall(ctx.L, sg.p, sg.q, sl, gv, fh) : null;
+      const tidy = R.style.tidyWindows && !R.fit && !barn ? tidyWall(ctx.L, sg.p, sg.q, sl, gv, fh, R.floors) : null;
       if (tidy?.noGround) flags |= F.NOGROUND;
-      const winOn = !party && !(R.fit && !bb.n && (!isFront || sl < 1.6)) && !(R.archetype === 'works' && !isFront) && R.archetype !== 'ruin' && !tidy?.none;
+      const winOn = !party && !(R.fit && !bb.n && (!isFront || sl < 1.6)) && R.archetype !== 'ruin' && !tidy?.none;
       const packed = ws + 16 * (R.parts.stair && isFront && !barn ? bb.n - 1 : doorBay) + 256 * flags;
       const win = winOn ? [fh, bb.w, gz, packed] : [0, 0, gv - lo, 0];
       w.set({ win, L: sl });

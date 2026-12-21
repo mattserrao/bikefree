@@ -29,7 +29,7 @@
   "timeOfDay": "afternoon",
   "lighting": {"windowM": 5000, "baked": "afternoon", "sun": {"elev": 28, "az": 246}, "shade": [1, 0.62], "tune": {"elev": 28, "az": 246, "top": "#3f7cc6", "horizon": "#dfe0da", "sun": "#ffe0b2", "hemiSky": "#e9edf0", "hemiGround": "#8f9674", "hemiI": 1.55, "sunI": 2.9, "exposure": 1.08}},
   "mountainRoad": {"tunnels": [], "waterfalls": [{"name": "Falls 1", "lat": 46.56302, "lon": 8.379818, "upM": 232, "downM": 178, "widthM": 10.2, "wetM": 18, "bold": 0.97, "liftM": 2.5}, {"name": "Falls 2", "lat": 46.572077, "lon": 8.363033, "upM": 271, "downM": 416, "widthM": 11.3, "wetM": 19, "bold": 0.93, "liftM": 2.5}, {"name": "Falls 3", "lat": 46.554956, "lon": 8.354481, "upM": 272, "downM": 89, "widthM": 10.1, "wetM": 15, "bold": 0.78, "liftM": 2.5}, {"name": "Falls 4", "lat": 46.55513, "lon": 8.36375, "upM": 315, "downM": 209, "widthM": 9.9, "wetM": 19, "bold": 0.85, "liftM": 2.5}, {"name": "Falls 5", "lat": 46.565051, "lon": 8.360309, "upM": 166, "downM": 126, "widthM": 8.3, "wetM": 23, "bold": 0.79, "liftM": 2.5}], "guardwalls": [{"fromM": 1100, "toM": 13180, "style": "wbeam", "dropM": 4, "openAtBuildingsM": 14}, {"fromM": 15920, "toM": 16450, "dropM": 3, "openAtBuildingsM": 14}], "culverts": {"fromM": 1100, "toM": 13600, "minDepthM": 2, "maxCount": 34}, "chevrons": {"fromM": 700, "chevronDeg": 55}},
-  "bridges": [{"fromM": 4255, "toM": 4300}, {"fromM": 4880, "toM": 4945}],
+  "bridges": [{"fromM": 4255, "toM": 4300, "style": "haunch"}, {"fromM": 4880, "toM": 4945, "style": "haunch"}],
   "signs": [],
   "lookouts": [],
   "preview": {"positionM": 13450, "camera": "chase"},
