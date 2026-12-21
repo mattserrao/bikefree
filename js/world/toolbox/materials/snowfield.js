@@ -10,15 +10,16 @@
 // Off unless the scene asks:  "snowfield": { "amount": 0–1, "dirt": "#…" }. Cost: snowy pixels within NEAR_M only —
 // one cellular lookup (3 × 3) and three value noises. Draws unchanged; one program variant per scene that asks.
 
+import { HASH_GLSL } from './glsl-noise.js';   // (hw22/vn2, guarded: the ground shader has it already)
 export const NEAR_M = 220;
 
 /** GLSL functions (once, beside the ground shader's own). */
 export const SNOWFIELD_PARS = /* glsl */`
+  ${HASH_GLSL}
   uniform float bfSnowfield; uniform vec3 bfSnowDirt;
-  vec2 sfHash(vec2 p) { p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
   float sfCups(vec2 p) {
-    vec2 i = floor(p), f = fract(p); float d1 = 8.;
-    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)), r = g + sfHash(i + g) - f; d1 = min(d1, dot(r, r)); }
+    vec2 c = floor(p), u = fract(p); float d1 = 8.;   // (cellular, not value noise)
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)), r = g + hw22(c + g) - u; d1 = min(d1, dot(r, r)); }
     return sqrt(d1);
   }`;
 

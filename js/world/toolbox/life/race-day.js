@@ -471,8 +471,8 @@ export class RaceDay {
     const bmat = this._own(new THREE.MeshStandardMaterial({ map: btex, side: THREE.DoubleSide, metalness: 0, roughness: .7 }));
     // ([visual review, 21 Dec 2026] a board's back is its plain frame colour: seen from behind (Roubaix's avenue boards from the velodrome) the message read mirrored)
     bmat.onBeforeCompile = (sh) => {
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aRoadN; varying vec3 vRoadN; varying vec3 vBW;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvRoadN = aRoadN; vBW = (modelMatrix * vec4(transformed, 1.)).xyz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRoadN; varying vec3 vBW;').replace('#include <map_fragment>', '#include <map_fragment>\nif (dot(vRoadN, cameraPosition - vBW) < 0.) diffuseColor.rgb = vec3(.16, .17, .19);');
+      sh.vertexShader = sh.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute vec3 aRoadN; varying vec3 vRoadN; varying vec3 vBW;').replace(anchor('#include <worldpos_vertex>'), '#include <worldpos_vertex>\nvRoadN = aRoadN; vBW = (modelMatrix * vec4(transformed, 1.)).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vRoadN; varying vec3 vBW;').replace(anchor('#include <map_fragment>'), '#include <map_fragment>\nif (dot(vRoadN, cameraPosition - vBW) < 0.) diffuseColor.rgb = vec3(.16, .17, .19);');
     };
     bmat.customProgramCacheKey = () => 'board-back';
     const split = new Map(); for (const [key, list] of by) for (const p of list) { const k = `${key}|${p.style === 'boards' ? 'b' : 'v'}`; (split.get(k) || split.set(k, []).get(k)).push(p); }

@@ -11,20 +11,21 @@
 // Off unless the scene asks:  "rocks": { …, "cutFace": 0–1 }  (how strong; Amalfi, Angliru, Sa Calobra, Tremola, Chapman's).
 // Cost: on steep pixels within FAR_M only — two cellular lookups (3 × 3) and two value noises. Draws unchanged.
 
+import { HASH_GLSL } from './glsl-noise.js';   // (hw21/hw22/vn2: the ground shader includes HASH_GLSL before this chunk; included again here, guarded)
 export const FAR_M = 140;
 
 /** GLSL: the functions (once, with the ground shader's other functions). */
 export const CLIFF_FACE_PARS = /* glsl */`
+  ${HASH_GLSL}
   uniform float bfCutFace;
-  vec2 cfHash(vec2 p) { p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
   // cellular: (distance to the nearest centre, to the second, the nearest cell's id)
   vec3 cfCells(vec2 p) {
     vec2 i = floor(p), f = fract(p); float d1 = 8., d2 = 8., id = 0.;
     for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-      vec2 g = vec2(float(x), float(y)), o = cfHash(i + g), r = g + o * .9 - f; float d = dot(r, r);
-      if (d < d1) { d2 = d1; d1 = d; id = dot(i + g, vec2(7.13, 3.71)); } else if (d < d2) d2 = d;
+      vec2 g = vec2(float(x), float(y)), o = hw22(i + g), r = g + o * .9 - f; float d = dot(r, r);
+      if (d < d1) { d2 = d1; d1 = d; id = hw21(i + g + 41.); } else if (d < d2) d2 = d;
     }
-    return vec3(sqrt(d1), sqrt(d2), fract(sin(id) * 951.7));
+    return vec3(sqrt(d1), sqrt(d2), id);
   }
   // the face's shade (a multiplier round 1) at q (metres: across, up), and how much of a joint is here (0–1)
   vec2 cfFace(vec2 q, float bedded) {
