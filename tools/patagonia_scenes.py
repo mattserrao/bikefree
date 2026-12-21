@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from region_kit import *
 
 CL, AR, SKY, WOOL = ['cl'], ['ar'], ['h', '#75aadb', '#f7f4ea', '#75aadb'], ['h', '#3f6a4c', '#d2a548', '#3f6a4c']
-SP = {'lenga0': 'tawhairiki', 'lenga1': 'tawhairiki', 'lengaroja0': 'maplered', 'lengaroja1': 'maplered', 'lengaoro0': 'maplegold', 'lengaoro1': 'maplegold', 'coihue0': 'tawhai', 'coihue1': 'tawhai', 'alamo0': 'poplar', 'alamo1': 'poplar', 'bandera0': 'bandera', 'bandera1': 'bandera', 'nire0': 'nire', 'nire1': 'nire'}
+SP = {'lenga0': 'tawhairiki', 'lenga1': 'tawhairiki', 'lengaroja0': 'maplered', 'lengaroja1': 'maplegold', 'lengaoro0': 'maplegold', 'lengaoro1': 'maplegold', 'coihue0': 'tawhai', 'coihue1': 'tawhai', 'alamo0': 'poplar', 'alamo1': 'poplar', 'bandera0': 'bandera', 'bandera1': 'bandera', 'nire0': 'nire', 'nire1': 'nire'}
 PT = Region('austral', board='pat', south=True, cars=('pt_camioneta', 'pt_auto', 'pt_camioneta', 'pt_camper'), trees=SP,
     words=['VAMOS!', 'DALE DALE DALE', 'FUERZA!', 'ARRIBA!', 'CON GANAS', 'VIENTO A FAVOR', 'PEDALEÁ!', 'GRANDE!', 'NO AFLOJES', 'ÚLTIMO ESFUERZO', 'VAMOS NICO', 'DALE CAMI'],
     shirts=['#75aadb', '#f7f4ea', '#c0281e', '#1f3f78', '#d2a548'], flags=[AR, CL], labels={'finish': 'META', 'flamme': 'ÚLTIMO KM', 'km': 'FALTAN {n} KM', 'start': 'LARGADA'},

@@ -27,7 +27,7 @@
   "verge": {"markers": {"units": "km", "locale": "it", "climbs": []}, "poles": [], "posts": [], "debris": [], "reachM": 1300},
   "terrainBuild": {"lakes": true, "padM": 8000, "coarseM": 40, "fineM": 900, "fineCellM": 10, "minLakeHa": 3, "osmWater": true},
   "timeOfDay": "morning",
-  "lighting": {"baked": "morning", "sun": {"elev": 14, "az": 71}, "windowM": 6000, "shade": [1, 0.62], "fine": {"spanM": 170, "aheadM": 45, "zones": [[20900, 21895]]}, "tune": {"elev": 14, "az": 71, "top": "#3d6ea8", "horizon": "#93adc6", "sun": "#ffc98c", "hemiSky": "#eadcc6", "hemiGround": "#8f7c66", "hemiI": 1.95, "sunI": 3.5, "exposure": 1.12}},
+  "lighting": {"baked": "morning", "sun": {"elev": 14, "az": 71}, "windowM": 6000, "shade": [1, 0.62], "fine": {"spanM": 170, "aheadM": 45, "zones": [[20900, 21895]]}, "tune": {"elev": 14, "az": 71, "top": "#3d6ea8", "horizon": "#93adc6", "sun": "#ffdcb0", "hemiSky": "#eadcc6", "hemiGround": "#8f7c66", "hemiI": 1.95, "sunI": 3.5, "exposure": 1.12}},
   "mountainRoad": {"tunnels": [], "waterfalls": [], "guardwalls": [{"fromM": 12000, "toM": 20870, "dropM": 4, "openAtBuildingsM": 14, "stones": ["#a59d8c", "#b3aa97", "#978f7f", "#bdb4a2", "#a39678"]}], "culverts": {"fromM": 0, "toM": 20000, "minDepthM": 3.5, "maxCount": 24}},
   "bridges": [],
   "signs": [],

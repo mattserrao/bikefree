@@ -20,7 +20,7 @@ export class Builder {
   add(geometry, matrix, color, jitter = 0, rand = this.rand) {
     // smooth: crowns and rocks (icosahedra) take unit-sphere normals, cylinders and cones keep their own
     // round normals; boxes and roofs keep hard edges because their source normals are already per face
-    const smooth = SMOOTH && (geometry.userData.sphere || !!geometry.index);
+    const smooth = SMOOTH && (geometry.userData.sphere || !!geometry.index) || !!geometry.userData.keepNormals;   // ([visual review, 21 Dec] keepNormals: a part that brings its own soft normals, a conifer tier)
     if (smooth && geometry.userData.sphere) {
       const p = geometry.attributes.position, n = new Float32Array(p.count * 3), v = new THREE.Vector3();
       for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); n.set([v.x, v.y, v.z], i * 3); }

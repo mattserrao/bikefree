@@ -44,7 +44,7 @@
   "groundMesh": {"fineCells": 32, "easeM": [8, 28], "fineRoad": true},
   "switchbacks": false,
   "reflectorPosts": false,
-  "suite": {"kit": "common", "note": "the common suite with Magallanes, Chile’s grown trees", "trees": {"lenga0": "tawhairiki", "lenga1": "tawhairiki", "lengaroja0": "maplered", "lengaroja1": "maplered", "lengaoro0": "maplegold", "lengaoro1": "maplegold", "coihue0": "tawhai", "coihue1": "tawhai", "alamo0": "poplar", "alamo1": "poplar", "bandera0": "bandera", "bandera1": "bandera", "nire0": "nire", "nire1": "nire"}, "treesNote": "", "clouds": 0.3, "vergeCards": {"density": 0.3, "outM": 11, "tint": ["#c4ae6c", "#d2bc7c", "#b09a5c", "#bcae74"], "flowers": 0.03}},
+  "suite": {"kit": "common", "note": "the common suite with Magallanes, Chile’s grown trees", "trees": {"lenga0": "tawhairiki", "lenga1": "tawhairiki", "lengaroja0": "maplered", "lengaroja1": "maplegold", "lengaoro0": "maplegold", "lengaoro1": "maplegold", "coihue0": "tawhai", "coihue1": "tawhai", "alamo0": "poplar", "alamo1": "poplar", "bandera0": "bandera", "bandera1": "bandera", "nire0": "nire", "nire1": "nire"}, "treesNote": "", "clouds": 0.3, "vergeCards": {"density": 0.3, "outM": 11, "tint": ["#c4ae6c", "#d2bc7c", "#b09a5c", "#bcae74"], "flowers": 0.03}},
   "description": "Into the park with the wind behind you, for once. Golden steppe first, with guanacos watching from the fences, then Lake Sarmiento, blue as ink inside its white shore. Past the rangers’ gate the road starts to roll, and over every rise there is more of it: the black-tipped Horns, the pink Towers, hanging ice, lakes of three different blues. It ends where the boats leave, on the shore of Lake Pehoé.",
   "kits": ["models/austral/paine.json"],
   "placeLodM": [90, 280],

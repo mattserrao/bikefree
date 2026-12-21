@@ -232,7 +232,7 @@ def siena():
     # [finish pilot, 19 Dec 2026] (owner's picture: an Italian street at low sun) the sun up over the roofs at the street's end, warm against a lit, cool shade; its shadows drawn finely in the old town
     OT = (20950, 21782)
     S['lighting'] = {'baked': 'morning', 'sun': {'elev': 14, 'az': 71}, 'windowM': 6000, 'shade': [1, .62], 'fine': {'spanM': 170, 'aheadM': 45, 'zones': [[20900, END]]},
-                     'tune': {'elev': 14, 'az': 71, 'top': '#3d6ea8', 'horizon': '#93adc6', 'sun': '#ffc98c', 'hemiSky': '#eadcc6', 'hemiGround': '#8f7c66', 'hemiI': 1.95, 'sunI': 3.5, 'exposure': 1.12}}
+                     'tune': {'elev': 14, 'az': 71, 'top': '#3d6ea8', 'horizon': '#93adc6', 'sun': '#ffdcb0', 'hemiSky': '#eadcc6', 'hemiGround': '#8f7c66', 'hemiI': 1.95, 'sunI': 3.5, 'exposure': 1.12}}
     S['grade'] = {'contact': 0, 'bloom': .12, 'temperature': .02, 'saturation': .84, 'highlights': [.53, .51, .48]}; S['sky'] = {'shafts': 1.0, 'flare': 2}
     S['oldTown'] = {'kit': ['models/town/town-it.json', 'models/town/town-things.json'], 'seed': 4, 'stretches': [{'fromM': OT[0], 'toM': OT[1], 'roadM': 3.5, 'walkM': 2.7, 'gaps': [[21690, 21694, 'left']]}], 'strings': [[21040, 21230, 30], [21300, 21480, 27], [21600, 21770, 25]], 'busy': [[21010, 21060], [21330, 21400], [21620, 21670]], 'bounce': {'color': '#d0ab86', 'k': .36}}
     S['effects'] = {'canopyShade': {}, 'sky': {'clouds': .22, 'glow': .42, 'burst': 1}, 'grade': {'saturation': 0.9, 'contrast': 0.07, 'warm': 0.85, 'lift': 0.025, 'sun': 1.16, 'sky': 0.9}}
