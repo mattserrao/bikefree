@@ -272,7 +272,11 @@ def bus(m, lod, body='#e6e2d6', band=None, L=11.5, W=2.5, H=3.1, coach=False, ro
     axles = (h - 2.35, -h + (2.9 if coach else 2.6)) + ((-h + 1.55,) if coach and L > 11 else ())
     top = car(m, lod, L, W, prof, [(-h, belt), (h, belt)], .34, axles, .5, body, tumble=.03, plan=.04, round_=.22, pillars=pil, rim=rim, wheel_w=.3, sill=skirt, glass=windows_col)
     if band and lod < 2:
-        for sd in (1, -1): m.box(*sorted((sd * (W / 2 - .004), sd * (W / 2 + .012))), -h + .25, h - .25, .55, belt - .12, band)
+        cuts = sorted((a - .7, a + .7) for a in axles); ys, y = [], -h + .25   # (broken at the wheel arches: across them it fought the arch for the same place)
+        for a0, a1 in cuts: ys += [(y, a0)] if a0 > y + .1 else []; y = max(y, a1)
+        ys += [(y, h - .25)]
+        for sd in (1, -1):
+            for y0, y1 in ys: m.box(*sorted((sd * (W / 2 - .004), sd * (W / 2 + .012))), y0, y1, .55, belt - .12, band)
     # the windscreen down the whole nose, the destination board above it, the rear window; the door on the kerb side (+x)
     m.box(-W / 2 + .12, W / 2 - .12, h - .01, h + .022, 1.0 if not coach else 1.15, H - .45 if not coach else H - .7, windows_col, bevel=.06 if fine else 0)
     if lod < 2:

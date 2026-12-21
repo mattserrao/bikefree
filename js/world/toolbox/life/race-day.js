@@ -20,7 +20,8 @@
 //     "kom": [ { "atM": 4800, "title": "Col Bayard" } ],
 //     "kmToGo": [10, 5, 4, 3, 2], "flammeRouge": true, "finishM": 126960, "helicopter": true
 //   }
-import { boardAtlas } from './race-boards.js';
+import { boardAtlas, countryOf } from './race-boards.js';
+import { dressFor } from './regional-dress.js';
 import * as THREE from '../../../../vendor/three.js';
 import { releaseAfterUpload } from '../core/release.js';   // [alp memory]
 import { randomSequence } from '../core/random.js';
@@ -283,7 +284,7 @@ export class RaceDay {
         this.perches.push({ s: pc.atM, x, y: oy + up, z, yaw });
       }
     }
-    this.cache = 0; this.look = config.look || null;   // ([tokyo marquee] raceDay.look: randomLook's options — a place's own clothes)
+    this.cache = 0; this.ownLook = !!config.look; this.look = config.look || dressFor(countryOf(config.place?.region || ''));   // ([vehicles and people plan, step 4] else the country's own dress: regional-dress.js)   // ([tokyo marquee] raceDay.look: randomLook's options — a place's own clothes)
     const Q = { low: [1500, 160, 0, 10], balanced: [4000, 250, 110, 26], high: [6000, 320, 190, 34], ultra: [8000, 380, 240, 40] }[quality] || [4000, 250, 110, 26];   // [people v2] (the light figure costs a quarter of the old one: the change from a card comes at 26 m, not 12)
     [this.poolCap, this.poolR, this.frontCap, this.frontR] = [Q[0], config.peopleReachM ?? Q[1], Q[2], Q[3]];
     this.reach.people = this.poolR;
@@ -627,7 +628,7 @@ export class RaceDay {
           const yaw = Math.atan2(p.fz * side, -p.fx * side) + (rand() - .5) * .9;   // facing the road
           const orange = rand() < (c.orange ?? 0), flag = rand() < (c.flags ?? .08), mood = rand() < (c.cheer ?? .55) ? (rand() < .7 ? 1 : 2) : 0;
           const look = randomLook(rand, { kids: .1, caps: .25, packs: .12, skirts: .1, ...this.look, ...(orange ? { shirt: this.fanShirts[people.length % this.fanShirts.length] } : {}) });
-          if (orange && rand() < .5 && !this.look) look.pants = new THREE.Color('#ff8c1a');
+          if (orange && rand() < .5 && !this.ownLook) look.pants = new THREE.Color('#ff8c1a');
           const table = MOODS[mood] || MOODS[0], clip = flag ? CLIP.flag : table[Math.floor(rand() * table.length)];
           if (clip === CLIP.photo) look.bits |= FIT.PROP;
           if (flag) { look.h = 1; look.g = 1; look.kid = false; }   // the flag's pole is built for an adult's raised hand

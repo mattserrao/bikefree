@@ -22,7 +22,15 @@ export class StreetPeople {
     const rand = randomSequence(cfg.seed ?? 77), list = this.list = [];
     for (const z of this.zones) for (const side of z.side ? [z.side === 'left' ? -1 : 1] : [-1, 1]) { const n = Math.round((z.toM - z.fromM) / 100 * z.per100);
       for (let i = 0; i < n; i++) { const s0 = z.fromM + rand() * (z.toM - z.fromM), stand = rand() < .16, dir = rand() < .5 ? 1 : -1, v = 1.05 + rand() * .5, off = (z.walk?.[0] ?? 1.7) + rand() * ((z.walk?.[1] ?? 4.4) - (z.walk?.[0] ?? 1.7)), pair = !stand && rand() < .3, phase = rand();
-        for (let k = 0; k <= (pair ? 1 : 0); k++) { const look = randomLook(rand, { kids: .05, caps: .04, packs: .16, skirts: .24, jackets: .4, hoodies: .05, beanies: 0, ...cfg.look }); list.push({ s0, side, dir, v, off: off + k * .62, lag: k * .12, stand, look, phase: (phase + k * .37) % 1, clip: stand ? (rand() < .5 ? CLIP.look : CLIP.idle) : CLIP.walk, z, yaw: rand() * 6.28 }); } } }
+        // [vehicles and people plan, step 4] who walks together: a couple, friends, a parent with a child or two (one skin, the children a step behind); who stands together: two or three talking, turned to each other
+        const base = { kids: .05, caps: .04, packs: .16, skirts: .24, jackets: .4, hoodies: .05, beanies: 0, ...cfg.look }, chat = stand && rand() < .45, kind = pair ? (rand() < .3 ? 'family' : 'couple') : chat ? 'chat' : 'one';
+        const n2 = kind === 'family' ? 2 + (rand() < .4 ? 1 : 0) : kind === 'couple' ? 2 : kind === 'chat' ? 2 + (rand() < .35 ? 1 : 0) : 1, a0 = rand() * 6.28; let first = null;
+        for (let k = 0; k < n2; k++) {
+          const child = kind === 'family' && k > 0, look = randomLook(rand, kind === 'one' ? base : { ...base, kids: child ? 1 : 0, ...(child ? { skin: ['#' + first.skin.getHexString()], ...(first.hair < 5 ? { hairs: [first.hair] } : {}) } : {}) }); first ||= look;
+          let ds = 0, doff = k * .62, face = false;
+          if (child) { doff = k * .52; } else if (kind === 'chat') { const a = a0 + k / n2 * 6.2832; ds = Math.cos(a) * .55; doff = .55 + Math.sin(a) * .55; face = true; }
+          list.push({ s0, ds, trail: child ? .35 : 0, side, dir, v, off: off + doff, stand, look, phase: (phase + k * .37) % 1, clip: stand ? (kind === 'chat' ? (k === 2 && rand() < .5 ? CLIP.idle : CLIP.chat) : rand() < .5 ? CLIP.look : CLIP.idle) : CLIP.walk, z, yaw: rand() * 6.28, face: face ? [-ds, -(doff - .55)] : null });
+        } } }
     for (const z of this.zones) if (z.jog) for (let i = 0; i < Math.round((z.toM - z.fromM) / 100 * z.jog); i++) { const side = z.side === 'left' ? -1 : z.side === 'right' ? 1 : rand() < .5 ? 1 : -1; list.push({ s0: z.fromM + rand() * (z.toM - z.fromM), side, dir: rand() < .8 ? 1 : -1, v: 2.6 + rand() * .9, off: 1.5 + rand() * 1.1, lag: 0, stand: false, look: randomLook(rand, { kids: 0, caps: .3, packs: 0, skirts: 0, jackets: 0, sporty: true, ...cfg.look, shorts: cfg.look?.shorts, shirts: ['#e8532e', '#2f9fd0', '#f4f5f0', '#d8d23a', '#e05a8a', '#23262c'] }), phase: rand(), clip: CLIP.jog, z }); }
     this.fixed = spots.map((q) => ({ ...q, look: randomLook(rand, { kids: .03, caps: .05, packs: .12, skirts: .24, jackets: .45, ...cfg.look }), phase: rand() })); for (const p of this.fixed) p.rate = clipRate(p.clip) * (.8 + p.phase * .4);
     this.wet = wet; this.umbrellas = null;
@@ -36,9 +44,10 @@ export class StreetPeople {
       let d = Math.abs(p.s0 - s1); d = Math.min(d, this.end - d); if (d > R + 85) continue;
       // to and fro: 80 m out, turn, 80 m back
       let s = p.s0, dir = p.dir; if (!p.stand) { const w = (this.t * p.v + p.phase * 320) % 320; s = p.s0 + p.dir * (w < 160 ? w - 80 : 240 - w); dir = w < 160 ? p.dir : -p.dir; }
+      s += (p.ds || 0) - dir * (p.trail || 0);   // (a child a step behind, whichever way they walk)
       if (s < p.z.fromM + 2 || s > p.z.toM - 2 || s < 1 || s > this.end - 1 || this.crowdAt?.(s)) continue;
       const pr = this.A?.profile(s), f = this.L.frameAt(s), lat = p.side * ((p.side < 0 ? pr?.left : pr?.right) ?? 5) + p.side * p.off, y = this.A?.topAt(s, lat) ?? this.L.heightAt(f.x - f.fz * lat, f.z + f.fx * lat), x = f.x - f.fz * lat, z = f.z + f.fx * lat, q = Math.hypot(x - cam.x, z - cam.z); if (q > R) continue;
-      near.push([q, p, x, y, z, p.stand ? p.yaw : Math.atan2(f.fx * dir, f.fz * dir)]);
+      near.push([q, p, x, y, z, p.face ? Math.atan2(p.face[0] * f.fx - p.face[1] * p.side * f.fz, p.face[0] * f.fz + p.face[1] * p.side * f.fx) : p.stand ? p.yaw : Math.atan2(f.fx * dir, f.fz * dir)]);   // (a group talking: each turned to its middle)
     }
     for (const p of this.fixed) { const q = Math.hypot(p.x - cam.x, p.z - cam.z); if (q <= R) near.push([q, p, p.x, p.y, p.z, p.yaw]); }
     near.sort((a, b) => a[0] - b[0]); if (near.length > this.cap) this.near.value.w = Math.max(20, near[this.cap - 1][0] - 2);   // (more than the pool holds: they dissolve in nearer, never pop)
