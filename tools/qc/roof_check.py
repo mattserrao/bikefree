@@ -42,13 +42,17 @@ def mesh_kit(a, S):
 def levels(d, n):
     """[(level, triangles, normals)] of one model in either kind of file"""
     A = d['assets']
+    if isinstance(A[n], list): return [(l, *mesh(x)) for l, x in enumerate(A[n])]  # bikefree-street-1: the asset is its lods
     if 'lods' in A[n]: return [(l, *mesh(x)) for l, x in enumerate(A[n]['lods'])]
     S = d.get('positionScale', 1); return [(l, *mesh_kit(A[k], S)) for l, k in enumerate([n, n + '-lod1', n + '-lod2']) if k in A]
 
 def buildingish(d, n):
     """a model a rider sees as a building (walls and a roof over them); kits carry no class, so: tall and wide enough, with walls"""
     m = d['assets'][n]
-    if 'lods' in m: return m.get('cls') not in ('yard', 'farm')
+    if isinstance(m, list): m = {'lods': m}
+    if 'lods' in m and not n.endswith('-glow') and not __import__('re').search(r'(lamp|bench|sign|tree|fence|rail|bin|hydrant|pole|flag)', n, 2): return m.get('cls') not in ('yard', 'farm')
+    if 'lods' in m: return False
+    if False: return m.get('cls') not in ('yard', 'farm')
     if n.endswith(('-lod1', '-lod2', '-lod3', '-glow')): return False
     import re
     if re.search(r'(auto|coche|car|camion|bus|moto|truck|taxi|vaca|cabra|oveja|horse|caballo|perro|dog|cow|sheep|goat|tree|arbol|palm|flag|bandera|sign|cartel|letrero|lamp|poste|pole|bench|banco|fuente|statue|cross|cruz|rock|roca|pena|outcrop|crag|boulder|stone|muro|wall|tapia|fence|cerca|valla|reja|boat|barco|bici|bike|kiosk)', n, re.I): return False
