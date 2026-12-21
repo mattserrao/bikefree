@@ -309,7 +309,7 @@ export class StylizedTerrain {
     this._makeShadows();
     this._makeRoadside();
     const assets = loadSceneryAssets(this.config.assets, { uniforms: this.uniforms, extraPaths: this.config.extraAssets });
-    const failed = (err) => { this.stats.loading = 0; this.stats.errors++; opts.onError?.(err); };
+    const failed = (err) => { this.stats.loading = 0; this.stats.errors++; this.lastError = String(err?.stack || err).slice(0, 600); opts.onError?.(err); };   // (lastError: [visual review] what broke, for the tools)
     if (!opts.deferred) {
       // (straight through, as drain() would, but settling any wait the build yields: [osnabrueck] a city's scene kits)
       this.ready = assets.then(async (kit) => {
