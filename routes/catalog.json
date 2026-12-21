@@ -374784,11 +374784,11 @@
         ]
       ],
       "profile_opts": {
-        "smooth_m": 100,
-        "cliff_m": 100,
+        "smooth_m": 40,
+        "cliff_m": 60,
         "bridge_m": 260,
-        "gauss_m": 90,
-        "max_grade": 20,
+        "gauss_m": 35,
+        "max_grade": 22,
         "flat_end_m": 60
       },
       "pois": {
@@ -380563,7 +380563,8 @@
       "jogDeg": 20
     },
     "scene": "routes/scenes/flanders.json",
-    "lapLoop": true
+    "lapLoop": true,
+    "maxGradePct": 23
   },
   {
     "id": "transfagarasan",

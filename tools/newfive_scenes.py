@@ -20,6 +20,7 @@ import copy, json, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from region_kit import *
 from region_kit import Region
+from old_town import old_town
 
 KEEP = ('assets', 'extraAssets', 'kits', 'packs', 'atmosphere', 'biome', 'bridgeColors', 'buildingKit', 'buildings', 'cables', 'coastRocks', 'effects', 'grade', 'groundMesh', 'lighting', 'osm',
         'palette', 'places', 'placeLodM', 'post', 'realHorizon', 'reflectorPosts', 'roadAlign', 'roadStub', 'rocks', 'scrub', 'relief', 'sky', 'snowLineM', 'treelineM', 'style', 'suite', 'switchbacks',
@@ -33,6 +34,7 @@ def from_template(rid, tid, title, region, desc, seed, sights, **o):
     S.update(title=title, region=region, description=desc, seed=seed, sights=list(sights), terrainGridFile=f'routes/scenes/{rid}-terrain.grid.bin.gz', placesFile=f'routes/scenes/{rid}-places.bin.gz',
              farLand={'file': f'routes/scenes/{rid}-far.json', 'nearM': 8200, 'holeM': 5200, 'visibilityM': 120000}, bridges=[], lookouts=[], signs=[], place=[], boards=[], paving=[])
     S['places'] = {k: v for k, v in S.get('places', {}).items() if k != 'none'}
+    S['terrainBuild'] = {k: v for k, v in S.get('terrainBuild', {}).items() if k != 'lakeNames'}      # (the template's own lakes' names)
     S['mountainRoad'] = {'tunnels': [], 'waterfalls': []}
     S['verge'] = {**S.get('verge', {}), 'markers': {**S.get('verge', {}).get('markers', {'units': 'km'}), 'climbs': []}, 'poles': [], 'posts': [], 'debris': []}
     S['life'] = {k: v for k, v in S.get('life', {}).items() if k not in ('moments', 'movers', 'name')}; S['life']['name'] = region.split(',')[0]
@@ -111,6 +113,9 @@ def amalfi():
     P += [put('it_gozzo', m, 'right', 18 + k * 3, rot=70 + k * 12, unlessBuilt=4) for k, m in enumerate((AMA - 120, AMA - 100, AMA - 84))] + [put('it_ombrelloni', AMA - 60, 'right', 30, facing='along', rot=90, clearM=10, unlessBuilt=8)]
     IT.fill(S, [(600, PRA - 300, [('it_vaso', 6, 2), ('it_edicola', 7, 3), ('it_muretto', 7, 4), ('it_panchina', 6, 2)]), (PRA + 300, AMA - 400, [('it_muretto', 7, 4), ('it_vaso', 6, 2), ('it_croce', 7, 3), ('it_utilitaria', 6, 3)]),
                 (ATR + 300, RAV - 400, [('it_vigna', 14, 8), ('it_muretto', 7, 4), ('it_ape', 6, 3), ('it_fontana', 8, 4)])], 180)
+    S.setdefault('andenes', {'zones': []})      # ([still rough, 21 Dec] the old streets: Positano, Praiano, Amalfi (its inland side: the harbour is the other), Ravello)
+    old_town(S, [(20, 520), (PRA - 160, PRA + 160), (AMA - 260, AMA + 200, None, {'sides': ['left']}), (END - 520, END - 90)], region='costiera', seed=71, sun=(26, 232), baked='golden',
+             colours={'top': '#3a7cc8', 'horizon': '#d6dde0', 'sun': '#ffd9a6', 'hemiSky': '#ebe6dc', 'hemiGround': '#a89878'}, hemiI=1.7, sunI=3.2, exposure=1.1, saturation=.96, air=.3, lines=True, bounce=.28)
     S['finishView'].update(bearingDeg=150, liftM=20, pushM=10)
     return S
 
@@ -136,6 +141,9 @@ def tourmalet():
     P = S['place']
     IT.fill(S, [(300, BAR - 300, [('fr_mas', 18, 10), ('fr_ruches', 10, 4), ('fr_borie', 14, 6)]), (BAR + 300, SUP - 300, [('fr_borie', 14, 6), ('fr_stele', 7, 3), ('fr_jalon', 6, 2)]),
                 (SUP + 300, END - 200, [('fr_jalon', 6, 2), ('fr_borie', 14, 6), ('fr_stele', 7, 3)])], 220)
+    S.setdefault('andenes', {'zones': []})      # ([still rough] Luz's street and Barèges's one street)
+    old_town(S, [(20, 420), (BAR - 260, BAR + 180)], region='dauphine', seed=72, sun=(30, 140), baked='morning',
+             colours={'top': '#3578cc', 'horizon': '#cfdde2', 'sun': '#ffe0b0', 'hemiSky': '#e8ebec', 'hemiGround': '#8f9a72'}, hemiI=1.65, sunI=3.1, exposure=1.08, saturation=.98, air=.3, lines=True, bounce=.26)
     S['finishView'].update(bearingDeg=80, liftM=12)
     return S
 
@@ -164,6 +172,9 @@ def flanders():
     P += [put('fr_calvaire', m, sd, 7, clearM=3) for m, sd in ((4200, 'right'), (9200, 'left'), (16200, 'right'), (21000, 'left'), (28000, 'right'))]
     IT.fill(S, [(400, KW - 200, [('fr_cense', 24, 14), ('fr_betteraves', 30, 10), ('fr_ballots', 16, 6), ('fr_moulinnord', 40, 12)]),
                 (KW1 + 200, END - 2000, [('fr_cense', 24, 14), ('fr_champble', 30, 10), ('fr_ballots', 16, 6), ('fr_tracteur', 12, 5), ('fr_champcolza', 30, 10), ('fr_calvaire', 7, 3)])], 200)
+    S.setdefault('andenes', {'zones': []})      # ([still rough] Oudenaarde: out of the Markt, and back into it)
+    old_town(S, [(20, 900), (END - 1500, END - 60)], region='nord', seed=73, sun=(22, 228), baked='golden',
+             colours={'top': '#4a86c8', 'horizon': '#dcd8cc', 'sun': '#ffd8a4', 'hemiSky': '#e8e8e6', 'hemiGround': '#929070'}, hemiI=1.6, sunI=3.1, exposure=1.08, saturation=.98, air=.4, lines=True, bounce=.26)
     S['finishView'].update(bearingDeg=20, liftM=10)
     return S
 
@@ -185,8 +196,13 @@ def transfagarasan():
                                       crowd(FIN - 250, END, 1.3, 3, .96, 'Bâlea Lac')], ['BÂLEA', 'FĂGĂRAȘ', 'HAI HAI'], 30004, kom=[(END - 40, 'Bâlea Lac')])
     S['boards'] = boards(RO, ('info', 60, 'Transfăgărășan', (f'Bâlea Lac {END / 1000:.1f} km',)), ('town', 120, 'Cârțișoara', ()), ('info', 6000, 'DN7C', ('Bâlea Lac 25 km',)), ('info', CAS - 200, 'Bâlea Cascadă', ()),
                          ('col', END - 30, 'Bâlea Lac', 2034))
-    IT.fill(S, [(400, 6000, [('al_stadel', 22, 10), ('al_holz', 10, 4), ('al_zaun', 9, 3), ('al_brunnen', 8, 3)]), (6000, CAS - 300, [('al_holz', 10, 4), ('al_benk', 7, 3), ('al_kapelle', 14, 6)]),
-                (CAS + 300, END - 200, [('al_steinmann', 9, 3), ('al_geroell', 10, 4), ('al_benk', 7, 3), ('al_motorrad', 6, 3)])], 200)
+    S['kits'] = S.get('kits', []) + ['models/newfive/romania.json']      # ([still rough] Romania's own things: crosses, haystacks, plank fences, a cart, the stalls)
+    S['place'] += [put('ro_taraba', m, sd, 7, facing='along', clearM=3) for m, sd in ((CAS - 60, 'right'), (CAS + 40, 'left'), (END - 260, 'right'), (END - 200, 'left'))] + [put('ro_troita', m, sd, 6, clearM=2) for m, sd in ((700, 'right'), (6000, 'left'), (14000, 'right'), (CAS + 200, 'left'))]
+    IT.fill(S, [(600, 6000, [('ro_capita', 18, 10), ('ro_gard', 8, 3), ('ro_poarta', 9, 3), ('ro_fantana', 8, 3), ('ro_caruta', 7, 3), ('ro_troita', 6, 2)]), (6000, CAS - 300, [('al_holz', 10, 4), ('al_benk', 7, 3), ('al_holz', 12, 4)]),
+                (CAS + 300, END - 200, [('al_steinmann', 9, 3), ('al_geroell', 10, 4), ('al_geroell', 12, 4), ('ro_stana', 18, 8), ('al_motorrad', 6, 3)])], 200)
+    S.setdefault('andenes', {'zones': []})      # ([still rough] Cârțișoara's street of painted gable ends)
+    old_town(S, [(20, 520)], region='saxon', seed=74, sun=(28, 150), baked='morning',
+             colours={'top': '#3578cc', 'horizon': '#cfdde2', 'sun': '#ffe0b0', 'hemiSky': '#e8ebec', 'hemiGround': '#8f9a72'}, hemiI=1.65, sunI=3.1, exposure=1.08, saturation=.98, air=.3, lines=True, bounce=.26)
     S['finishView'].update(bearingDeg=170, liftM=14)
     return S
 
@@ -199,6 +215,7 @@ def icefields():
         'Hector Lake through the trees, the Crowfoot Glacier hanging over the road, Bow Lake turquoise under its glacier and the red roof of the lodge, then the climb to Bow Summit over Peyto Lake.', 30005,
         [sight('Mount Hector', 51.5750, -116.2580, 3394, 3000), sight('Crowfoot Mountain and its glacier', 51.6430, -116.4230, 3050, 2600),
          sight('Mount Temple', 51.3510, -116.2060, 3544, 3000)], stone='#a29e94', preview=BOW + 300, paved=7.2)
+    S['relief'] = {**S['relief'], 'drama': .1}      # (at .3 the valley's walls hid Mount Hector and Mount Temple)
     S['homes'] = {'set': 'rockies', 'map': True, 'seed': 77}; S['terrainBuild'].update(mapLakes=True, minLakeHa=3)      # (the map's lakes laid flat below the road: Bow Lake was found as a basin over the shore road)
     S['sound'] = {'note': 'wind in the pines, the Bow river, ravens; a camper van, a tour bus at the lake; snowmelt at the summit', 'base': {'woods': .45, 'open': .4}}
     climbs(S, ('Bow Summit', LOD + 200, END - 40))
@@ -214,7 +231,11 @@ def icefields():
     S['viewLanes'] = open_view((7000, 8200, 40), (12500, 13600, 40), (HEC - 900, HEC + 700, 44), (24500, 26000, 40), (CRO - 1600, CRO + 600, 50), (BOW - 900, LOD + 300, 50), (39500, END, 40))   # (the valley opens in turn: a chapter each)
     S['lookouts'] += [{'atM': m, 'side': sd, 'widthM': 10, 'lengthM': 40, 'style': 'asphalt'} for m, sd in ((8000, 'right'), (13200, 'left'), (25500, 'right'), (40500, 'left'))]
     S['place'] += [put('al_bobil', m + 8, sd, 8.5, facing='along', clearM=3) for m, sd in ((8000, 'right'), (HEC, 'left'), (25500, 'right'), (CRO, 'left'), (40500, 'left'))] + [put('al_bus', BOW + 60, 'right', 9, facing='along', clearM=4)]
-    IT.fill(S, [(400, BOW - 300, [('al_holz', 10, 4), ('al_geroell', 11, 4), ('al_benk', 7, 3), ('al_steinmann', 9, 3), ('al_bobil', 7, 4)]), (BOW + 300, END - 200, [('al_geroell', 10, 4), ('al_steinmann', 9, 3), ('al_bobil', 7, 4)])], 180)
+    S['kits'] = S.get('kits', []) + ['models/newfive/canada.json']      # ([still rough] the park's own things: brown signs, red chairs, picnic tables, bear bins, log rails, canoes)
+    for m, sd in ((8000, 'right'), (13200, 'left'), (HEC, 'left'), (25500, 'right'), (CRO, 'left'), (40500, 'left')):
+        S['place'] += [put('ca_panou', m - 6, sd, 13, clearM=2), put('ca_masa', m + 14, sd, 14, rot=20, clearM=2), put('ca_cos', m + 22, sd, 9, clearM=1), put('ca_gard', m, sd, 15.5, facing='along', clearM=1)]
+    S['place'] += [put('ca_semn', 260, 'right', 7, clearM=3), put('ca_scaune', BOW + 20, 'left', 16, clearM=3), put('ca_canoe', LOD - 40, 'left', 18, facing='along', clearM=3), put('ca_cabana', 22000, 'right', 30, clearM=10), put('ca_cabana', LOD + 30, 'left', 34, clearM=10)]
+    IT.fill(S, [(400, BOW - 300, [('al_holz', 10, 4), ('al_geroell', 11, 4), ('ca_gard', 9, 3), ('ca_masa', 12, 4), ('al_bobil', 7, 4)]), (BOW + 300, END - 200, [('al_geroell', 10, 4), ('ca_gard', 9, 3), ('al_bobil', 7, 4)])], 260)
     S['finishView'].update(bearingDeg=300, liftM=14)
     return S
 

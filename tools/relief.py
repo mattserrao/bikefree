@@ -9,7 +9,8 @@ height grid, so it costs nothing while riding, and trees, crags, sheep and house
   python3 tools/relief.py <route> --dry              only the numbers
 
   "relief": { "amount": 0–1.5 (the gullies), "drama": 0–0.35 (how much taller what stands above the road is), "sharpen": 0–1.5 (the real ridges and
-              valleys, stronger), "gullyM": 420 (the widest gullies), "depth": .22 (how deep one is to its width), "clearM": [45, 260] (from no relief to all of it, from the road) }
+              valleys, stronger), "gullyM": 420 (the widest gullies), "depth": .22 (how deep one is to its width), "clearM": [45, 260] (from no relief to all of it, from the road),
+              "peaks": [{lat, lon, scale ≤ 1.5, radiusM}] (a named sight made taller above its own foot) }
 
 1. drama: the land above the road's own height near by, taller, from 250 m off the road, easing out again toward the box's edge, where the far land is real.
 2. sharpen: the real shape against its own blur, at 100 and 350 m.
@@ -91,6 +92,10 @@ def relief(rid, dry=False):
     dry_ = ease(25, 190, ndimage.distance_transform_edt(~wet) * cell).astype(np.float32) if wet.any() else 1.
     k = ease(*cfg['clearM'], d) * dry_ * keep
     H += cfg['drama'] * np.maximum(0, H0 - ref - 12) * ease(250, 1700, d) * dry_ * keep
+    for pk in cfg.get('peaks', []):      # ([still rough, 21 Dec] a named sight that reads small: what it stands above its own foot, up to 1.5× — the owner's rule for sights)
+        j, i = (north - pk['lat']) * mlat / cell, (pk['lon'] - west) * mlon / cell; R = pk.get('radiusM', 1800); sc = min(1.5, pk.get('scale', 1.3))
+        Y, X = np.ogrid[:ny, :nx]; r = np.hypot(Y - j, X - i) * cell; foot = ndimage.gaussian_filter(H0, R / cell / 2)
+        H += (sc - 1) * np.maximum(0, H0 - foot) * (1 - ease(R * .45, R, r)) * ease(250, 900, d) * dry_ * keep
     if cfg['sharpen']:
         for m, g in ((100, .55), (350, .45)): H += np.clip(H0 - ndimage.gaussian_filter(H0, m / cell), -.28 * m, .28 * m) * g * cfg['sharpen'] * k
     rng = np.random.default_rng(S.get('seed', 1)); size = cfg['gullyM']
