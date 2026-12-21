@@ -36,9 +36,5 @@
 "it_edicola|3230|left|5.8": [3230, "left", 6.8],
 "it_lampione|21720|right|4.5": [21720, "right", 5.5],
 "it_lampione|21420|right|4.5": [21420, "right", 5.5],
-"it_lampione|21150|right|4.5": [21150, "right", 5.5],
-"it_muretto|2596.0|left|5.4": null,
-"it_muretto|11280.0|right|5.4": null,
-"it_muretto|11286.0|right|5.4": null,
-"it_muretto|11292.0|right|5.4": null
+"it_lampione|21150|right|4.5": [21150, "right", 5.5]
 }
