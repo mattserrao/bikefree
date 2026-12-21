@@ -531,7 +531,7 @@ export class StylizedTerrain {
     // [people v2] what is worn here: by the place, the height, and whether it rains when they come out
     setClimate(climateOf(this.config, this.uniforms.bfWet?.value ?? 0)); setSheets({ half: this.qualityKey === 'low' });
     this._across = this.avenue ? (s) => { const p = this.avenue.profile(s); return Math.max(p.left, p.right); } : null;
-    if (this.config.raceDay && this.landscape.frameAt) this.raceDay = new RaceDay(this.group, this.landscape, this.route, this.index, this.uniforms, { ...this.config.raceDay, ...(countryKey(this.config) ? { cloth: true } : {}), ...(this.avenue ? { acrossM: this._across } : {}) }, this.qualityKey, this.renderer);   // race day (toolbox/life; the renderer bakes the crowd's impostors)
+    if (this.config.raceDay && this.landscape.frameAt) this.raceDay = new RaceDay(this.group, this.landscape, this.route, this.index, this.uniforms, { ...this.config.raceDay, place: { title: this.config.title, region: this.config.region }, townAt: this._townAt(), ...(countryKey(this.config) ? { cloth: true } : {}), ...(this.avenue ? { acrossM: this._across } : {}) }, this.qualityKey, this.renderer);   // race day (toolbox/life; the renderer bakes the crowd's impostors)
     if (this.raceDay && this.avenue) this.raceDay.setSidewalk(this.avenue);
     if (this.oldTown?.light && this.raceDay) this.oldTown.light.light(this.raceDay.group, { k: .62, up: .1, wrap: .1, pale: .55 });   // [finish pilot] the lanterns' light on the people too
     if (this.config.streetPeople && this.landscape.frameAt) { let m = null; yield { wait: import('./toolbox/life/street-people.js').then((x) => { m = x; }) }; const crowd = (this.config.raceDay?.crowd || []).filter((c) => (c.perM ?? .3) >= .2); this.streetPeople = new m.StreetPeople(this.group, this.landscape, this.route, this.uniforms.uTime, this.config.streetPeople, this.qualityKey, { wet: this.uniforms.bfWet, spots: this.streetList ? m.peopleSpots(this.streetList, this.avenue, { low: this.qualityKey === 'low', crowdAt: (s) => crowd.some((c) => s >= c.fromM && s <= c.toM) }) : [], avenue: this.avenue, crowdAt: (s) => crowd.some((c) => s >= c.fromM && s < c.toM) }); }
@@ -1829,6 +1829,19 @@ export class StylizedTerrain {
   }
   /** [central park] The park's own trees into the engine, once both are there. */
   _plantPark() { if (!this._te || !this._parkTiles) return; const T = this._parkTiles; this._parkTiles = null; for (const [key, list] of Object.entries(T)) plantTile(this._te, key, list.filter((t) => this._te.kit?.species ? this._te.kit.species[t.sp] : true)); }
+
+  /** ([race-day boards, 21 Dec] owner: barriers where the people are, the countryside open) Is metre s of the ride in a town? Five or more of the map's
+   *  buildings within 80 m of the road there, or one of the scene's old-town stretches. */
+  _townAt() {
+    const B = this.footprintPlan?.buildings || [], G = 80, grid = new Map(); for (const b of B) { const k = `${Math.floor(b.x / G)},${Math.floor(b.z / G)}`; (grid.get(k) || grid.set(k, []).get(k)).push(b); }
+    const zones = [...(this.config.oldTown?.stretches || []), ...(this.config.andenes?.zones || [])];
+    return (s) => {
+      if (zones.some((z) => s >= (z.fromM ?? z[0]) && s <= (z.toM ?? z[1]))) return true;
+      const f = this.landscape.frameAt?.(s); if (!f) return false; let n = 0;
+      for (let i = Math.floor((f.x - G) / G); i <= Math.floor((f.x + G) / G); i++) for (let j = Math.floor((f.z - G) / G); j <= Math.floor((f.z + G) / G); j++) for (const b of grid.get(`${i},${j}`) || []) if (Math.hypot(b.x - f.x, b.z - f.z) < 80) n++;
+      return n >= 5;
+    };
+  }
 
   _makeForestTile(w) {
     const te = this._treeEngine();
