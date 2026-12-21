@@ -87,3 +87,13 @@ test('road surface: unused zone slots end the shader\'s zone loop (w = 0), so th
   assert.equal(span[0].w, 1, 'the zone is on');
   assert.ok(span.slice(1).every((v) => v.w === 0), 'every unused slot is off');
 });
+
+// [floating rocks, 21 Dec] a race's flags are [direction or pattern, colours…]: Glockner's German race words among them had stopped the whole
+// ground build (the flag atlas threw), and its rocks hung in the sky over the snow walls
+test('lint: a race flag that is not [direction, colours…] is an error', async () => {
+  const { lintScene } = await import('../tools/lint_scene.mjs');
+  const base = { raceDay: { flags: [['h', '#c8102e', '#f7f6f1', '#c8102e'], ['at']] } };
+  assert.equal(lintScene(base, 's').errors.filter((e) => e.includes('flags')).length, 0);
+  const bad = { raceDay: { flags: [['h', '#c8102e'], { finish: 'ZIEL' }, ['v', 'red']] } };
+  assert.equal(lintScene(bad, 's').errors.filter((e) => e.includes('flags')).length, 2);
+});
