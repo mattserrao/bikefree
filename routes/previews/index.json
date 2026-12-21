@@ -1,8 +1,8 @@
 {
  "format": "bikefree-previews-1",
  "size": "480x270",
- "images": 216,
- "bytes": 3796344,
+ "images": 211,
+ "bytes": 3713974,
  "routes": {
   "alpedhuez": [
    {
@@ -33,21 +33,21 @@
     "caption": "Start · Positano",
     "role": "start",
     "atM": 20,
-    "v": "5715ea0c"
+    "v": "db4b6da0"
    },
    {
     "file": "amalfi-17400-atrani.webp",
     "caption": "Highlight · Atrani",
     "role": "highlight",
     "atM": 17402,
-    "v": "8185acdb"
+    "v": "65f61cf2"
    },
    {
     "file": "amalfi-23070.webp",
     "caption": "Summit · Ravello",
     "role": "highlight",
     "atM": 23070,
-    "v": "a14e051f"
+    "v": "b0017368"
    }
   ],
   "angliru": [
@@ -56,21 +56,21 @@
     "caption": "Start · La Vega",
     "role": "start",
     "atM": 20,
-    "v": "8ce654c0"
+    "v": "05b99698"
    },
    {
     "file": "angliru-5550.webp",
     "caption": "Highlight · Viapará",
     "role": "highlight",
     "atM": 5550,
-    "v": "4bb92688"
+    "v": "b944e626"
    },
    {
     "file": "angliru-10400.webp",
     "caption": "Climb · Cueña les Cabres, 24 %",
     "role": "climb",
     "atM": 10400,
-    "v": "77429878"
+    "v": "3eee2a13"
    }
   ],
   "aoraki": [
@@ -102,21 +102,21 @@
     "caption": "Start · Princetown",
     "role": "start",
     "atM": 20,
-    "v": "25fadc72"
+    "v": "0f8a034f"
    },
    {
     "file": "apostles-6340.webp",
     "caption": "Highlight · Twelve Apostles",
     "role": "highlight",
     "atM": 6340,
-    "v": "7a95ab2a"
+    "v": "9581f283"
    },
    {
     "file": "apostles-9840.webp",
     "caption": "Highlight · Loch Ard Gorge",
     "role": "highlight",
     "atM": 9840,
-    "v": "a00a6c58"
+    "v": "6d72f932"
    }
   ],
   "athens": [
@@ -148,21 +148,21 @@
     "caption": "Start · Hustadvika",
     "role": "start",
     "atM": 20,
-    "v": "20c6a37f"
+    "v": "ce38f981"
    },
    {
     "file": "atlantic-19890.webp",
     "caption": "Highlight · Storseisundet",
     "role": "highlight",
     "atM": 19890,
-    "v": "e003f13a"
+    "v": "d9b08a68"
    },
    {
     "file": "atlantic-6960.webp",
     "caption": "Highlight · Farstad",
     "role": "highlight",
     "atM": 6960,
-    "v": "a0ef090c"
+    "v": "cf578707"
    }
   ],
   "bigsur": [
@@ -171,21 +171,21 @@
     "caption": "Start · Big Sur",
     "role": "start",
     "atM": 20,
-    "v": "b6e3d61b"
+    "v": "39982008"
    },
    {
     "file": "bigsur-15390-bixby-creek-bridge.webp",
     "caption": "Highlight · Bixby Creek Bridge",
     "role": "highlight",
     "atM": 15393,
-    "v": "32255e24"
+    "v": "377b3e8d"
    },
    {
     "file": "bigsur-20850.webp",
     "caption": "Highlight · Little Sur River",
     "role": "highlight",
     "atM": 20850,
-    "v": "1a5fc2c4"
+    "v": "fba9e794"
    }
   ],
   "capepoint": [
@@ -217,21 +217,21 @@
     "caption": "Start · La Torre del Reloj",
     "role": "start",
     "atM": 20,
-    "v": "55079bf0"
+    "v": "d9fabb81"
    },
    {
     "file": "cartagena-5430.webp",
     "caption": "Highlight · La Trinidad",
     "role": "highlight",
     "atM": 5430,
-    "v": "f9998ea5"
+    "v": "b5475d04"
    },
    {
     "file": "cartagena-9180.webp",
     "caption": "Highlight · El Laguito",
     "role": "highlight",
     "atM": 9180,
-    "v": "ec853496"
+    "v": "94c686bd"
    }
   ],
   "castillo": [
@@ -240,21 +240,14 @@
     "caption": "Start · Villa Cerro Castillo",
     "role": "start",
     "atM": 20,
-    "v": "941915ba"
+    "v": "3201dcbd"
    },
    {
     "file": "castillo-11270.webp",
     "caption": "Highlight · Cuesta del Diablo",
     "role": "highlight",
     "atM": 11270,
-    "v": "563c3477"
-   },
-   {
-    "file": "castillo-15530.webp",
-    "caption": "Highlight · Portezuelo Ibáñez",
-    "role": "highlight",
-    "atM": 15530,
-    "v": "e6d23899"
+    "v": "4db7ca6c"
    }
   ],
   "centralpark": [
@@ -263,21 +256,21 @@
     "caption": "Start · Finish",
     "role": "start",
     "atM": 20,
-    "v": "1e8fb2d2"
+    "v": "66f2c5b7"
    },
    {
     "file": "centralpark-1400.webp",
     "caption": "Highlight · The Mall",
     "role": "highlight",
     "atM": 1400,
-    "v": "f9b0d340"
+    "v": "ca99e037"
    },
    {
     "file": "centralpark-5800.webp",
     "caption": "Climb · Harlem Hill, 7 %",
     "role": "climb",
     "atM": 5800,
-    "v": "849403d0"
+    "v": "e7cfb824"
    }
   ],
   "chalten": [
@@ -286,21 +279,21 @@
     "caption": "Start · Ruta 23",
     "role": "start",
     "atM": 20,
-    "v": "33308181"
+    "v": "2022d55d"
    },
    {
     "file": "chalten-23110.webp",
     "caption": "Highlight · Finish",
     "role": "highlight",
     "atM": 23110,
-    "v": "017b8617"
+    "v": "342aa53e"
    },
    {
     "file": "chalten-10370.webp",
     "caption": "Climb · Parque Nacional, 7 %",
     "role": "climb",
     "atM": 10370,
-    "v": "d39ff429"
+    "v": "d55fa9c3"
    }
   ],
   "chapmans": [
@@ -309,21 +302,21 @@
     "caption": "Start · Noordhoek",
     "role": "start",
     "atM": 20,
-    "v": "5cc29e00"
+    "v": "96b86c9c"
    },
    {
     "file": "chapmans-4410.webp",
     "caption": "Highlight · Chapman’s Peak",
     "role": "highlight",
     "atM": 4410,
-    "v": "f9ee5050"
+    "v": "22052265"
    },
    {
     "file": "chapmans-13570.webp",
     "caption": "Climb · Suikerbossie, 8 %",
     "role": "climb",
     "atM": 13570,
-    "v": "bcfbe58c"
+    "v": "43c3993b"
    }
   ],
   "chicamocha": [
@@ -447,21 +440,21 @@
     "caption": "Start · Geiranger",
     "role": "start",
     "atM": 20,
-    "v": "e5c6ba10"
+    "v": "43d7a74f"
    },
    {
     "file": "dalsnibba-3730.webp",
     "caption": "Highlight · Flydalsjuvet",
     "role": "highlight",
     "atM": 3730,
-    "v": "202f67f2"
+    "v": "c4bfa013"
    },
    {
     "file": "dalsnibba-18150.webp",
     "caption": "Climb · Dalsnibba, 14 %",
     "role": "climb",
     "atM": 18150,
-    "v": "e80286b5"
+    "v": "d7f825a3"
    }
   ],
   "deathroad": [
@@ -516,21 +509,21 @@
     "caption": "Start · Oudenaarde",
     "role": "start",
     "atM": 20,
-    "v": "c1834fab"
+    "v": "79be2ac9"
    },
    {
     "file": "flanders-12050.webp",
     "caption": "Highlight · Oude Kwaremont",
     "role": "highlight",
     "atM": 12050,
-    "v": "ce9e2808"
+    "v": "c1e3a6e0"
    },
    {
     "file": "flanders-18760.webp",
     "caption": "Climb · Koppenberg, 16 %",
     "role": "climb",
     "atM": 18760,
-    "v": "20a5899c"
+    "v": "f9a4ade7"
    }
   ],
   "franschhoek": [
@@ -624,21 +617,21 @@
     "caption": "Start · Fusch",
     "role": "start",
     "atM": 20,
-    "v": "97c7486a"
+    "v": "df185f56"
    },
    {
     "file": "glockner-10750.webp",
     "caption": "Highlight · Kehre 4",
     "role": "highlight",
     "atM": 10750,
-    "v": "de8d841d"
+    "v": "9c8a591c"
    },
    {
     "file": "glockner-20330.webp",
     "caption": "Climb · Fuscher Törl, 12 %",
     "role": "climb",
     "atM": 20330,
-    "v": "4bbba8a6"
+    "v": "a6b6e50a"
    }
   ],
   "goingtothesun": [
@@ -647,21 +640,14 @@
     "caption": "Start · Apgar",
     "role": "start",
     "atM": 20,
-    "v": "3b66c6fc"
-   },
-   {
-    "file": "goingtothesun-47250.webp",
-    "caption": "Summit · Logan Pass",
-    "role": "highlight",
-    "atM": 47250,
-    "v": "2d9b607b"
+    "v": "4246a67e"
    },
    {
     "file": "goingtothesun-38090.webp",
     "caption": "Climb · 8 %",
     "role": "climb",
     "atM": 38090,
-    "v": "35859b2f"
+    "v": "e69b03ba"
    }
   ],
   "haleakala": [
@@ -693,21 +679,14 @@
     "caption": "Start · O'Shaughnessy Dam",
     "role": "start",
     "atM": 20,
-    "v": "5f5583e0"
+    "v": "4f5ea32b"
    },
    {
     "file": "hetchhetchy-3250.webp",
     "caption": "Highlight · Tueeulala Falls",
     "role": "highlight",
     "atM": 3250,
-    "v": "dc646dbc"
-   },
-   {
-    "file": "hetchhetchy-16350.webp",
-    "caption": "Highlight · Head of the reservoir",
-    "role": "highlight",
-    "atM": 16350,
-    "v": ""
+    "v": "7d0b39c3"
    }
   ],
   "icefields": [
@@ -739,21 +718,14 @@
     "caption": "Start · Hondarribia",
     "role": "start",
     "atM": 20,
-    "v": "f1d0e23d"
+    "v": "5acd0dd3"
    },
    {
     "file": "jaizkibel-4100.webp",
     "caption": "Highlight · Guadalupe",
     "role": "highlight",
     "atM": 4100,
-    "v": "e1919421"
-   },
-   {
-    "file": "jaizkibel-9670.webp",
-    "caption": "Highlight · Jaizkibel",
-    "role": "highlight",
-    "atM": 9670,
-    "v": "8e7768ee"
+    "v": "5e3ac834"
    }
   ],
   "km18": [
@@ -785,21 +757,14 @@
     "caption": "Start · Fushimi Inari",
     "role": "start",
     "atM": 20,
-    "v": "af78db70"
+    "v": "3f3c98a8"
    },
    {
     "file": "kyoto-4330.webp",
     "caption": "Highlight · Gion",
     "role": "highlight",
     "atM": 4330,
-    "v": "06bf2aff"
-   },
-   {
-    "file": "kyoto-15020.webp",
-    "caption": "Highlight · Kinkaku-ji",
-    "role": "highlight",
-    "atM": 15020,
-    "v": "c693cf1c"
+    "v": "dce880ff"
    }
   ],
   "lavaux": [
@@ -854,21 +819,21 @@
     "caption": "Start · Ramberg",
     "role": "start",
     "atM": 20,
-    "v": "6b13b801"
+    "v": "56d63a18"
    },
    {
     "file": "lofoten-21370.webp",
     "caption": "Highlight · Sakrisøy",
     "role": "highlight",
     "atM": 21370,
-    "v": "01ba893f"
+    "v": "379a436e"
    },
    {
     "file": "lofoten-25060.webp",
     "caption": "Highlight · Reine",
     "role": "highlight",
     "atM": 25060,
-    "v": "92373835"
+    "v": "ef394cda"
    }
   ],
   "machupicchu": [
@@ -900,21 +865,21 @@
     "caption": "Start · Meta",
     "role": "start",
     "atM": 20,
-    "v": "c9c56c42"
+    "v": "2e79fa9f"
    },
    {
     "file": "madrid-930.webp",
     "caption": "Highlight · Colón",
     "role": "highlight",
     "atM": 930,
-    "v": "481605e6"
+    "v": "3d1e7f8f"
    },
    {
     "file": "madrid-2170.webp",
     "caption": "Highlight · Gran Vía",
     "role": "highlight",
     "atM": 2170,
-    "v": "df7c4068"
+    "v": "372a8f77"
    }
   ],
   "marrakech": [
@@ -923,21 +888,21 @@
     "caption": "Start · La Koutoubia",
     "role": "start",
     "atM": 20,
-    "v": "16f2092e"
+    "v": "2d19d43c"
    },
    {
     "file": "marrakech-1680.webp",
     "caption": "Highlight · Bab Doukkala",
     "role": "highlight",
     "atM": 1680,
-    "v": "2f600bf5"
+    "v": "47ff51f5"
    },
    {
     "file": "marrakech-4700.webp",
     "caption": "Highlight · Bab Debbagh",
     "role": "highlight",
     "atM": 4700,
-    "v": "280e838d"
+    "v": "a0086983"
    }
   ],
   "merzouga": [
@@ -1061,21 +1026,21 @@
     "caption": "Start · Lago Sarmiento",
     "role": "start",
     "atM": 20,
-    "v": "f0a5719c"
+    "v": "dffb58c4"
    },
    {
     "file": "paine-9170.webp",
     "caption": "Highlight · Sarmiento gate",
     "role": "highlight",
     "atM": 9170,
-    "v": "1af605c5"
+    "v": "0909c9b9"
    },
    {
     "file": "paine-13790.webp",
     "caption": "Climb · Laguna de los Cisnes, 9 %",
     "role": "climb",
     "atM": 13790,
-    "v": "4cbe05bb"
+    "v": "952e6757"
    }
   ],
   "paris": [
@@ -1084,21 +1049,21 @@
     "caption": "Start · Champs-Élysées",
     "role": "start",
     "atM": 20,
-    "v": "c3f20783"
+    "v": "3d666681"
    },
    {
     "file": "paris-3790.webp",
     "caption": "Highlight · Rue Lepic",
     "role": "highlight",
     "atM": 3790,
-    "v": "95d780dd"
+    "v": "b4ebcc50"
    },
    {
     "file": "paris-9790.webp",
     "caption": "Highlight · Arc de Triomphe",
     "role": "highlight",
     "atM": 9790,
-    "v": "eba2180f"
+    "v": "20e65947"
    }
   ],
   "pgh-allegheny-east-end": [
@@ -1205,21 +1170,21 @@
     "caption": "Start · Roubaix",
     "role": "start",
     "atM": 20,
-    "v": "faa8f2df"
+    "v": "fba22434"
    },
    {
     "file": "roubaix-2570.webp",
     "caption": "Highlight · Secteur de Camphin",
     "role": "highlight",
     "atM": 2570,
-    "v": "f6dc45b2"
+    "v": "1adfaa00"
    },
    {
     "file": "roubaix-6950.webp",
     "caption": "Highlight · Carrefour de l’Arbre",
     "role": "highlight",
     "atM": 6950,
-    "v": "c2ca0b57"
+    "v": "57986394"
    }
   ],
   "sacalobra": [
@@ -1228,21 +1193,21 @@
     "caption": "Start · Port de Sa Calobra",
     "role": "start",
     "atM": 20,
-    "v": "bec8cf6f"
+    "v": "f1fa2157"
    },
    {
     "file": "sacalobra-8050.webp",
     "caption": "Highlight · Sa Volta Llarga",
     "role": "highlight",
     "atM": 8050,
-    "v": "d5493a4e"
+    "v": "affdbfe4"
    },
    {
     "file": "sacalobra-3060.webp",
     "caption": "Climb · 13 %",
     "role": "climb",
     "atM": 3060,
-    "v": "e02cb378"
+    "v": "2a40bb5f"
    }
   ],
   "santorini": [
@@ -1297,21 +1262,21 @@
     "caption": "Start · Siena",
     "role": "start",
     "atM": 20,
-    "v": "f364fc29"
+    "v": "7b1bad0c"
    },
    {
     "file": "siena-4350.webp",
     "caption": "Highlight · Colle Pinzuto",
     "role": "highlight",
     "atM": 4350,
-    "v": "99f48584"
+    "v": "2f94b29a"
    },
    {
     "file": "siena-10870.webp",
     "caption": "Climb · Le Tolfe, 13 %",
     "role": "climb",
     "atM": 10870,
-    "v": "7652c42e"
+    "v": "74a9e223"
    }
   ],
   "silverton": [
@@ -1320,21 +1285,21 @@
     "caption": "Start · Broken Hill",
     "role": "start",
     "atM": 20,
-    "v": "cf88db78"
+    "v": "369e89f1"
    },
    {
     "file": "silverton-30840.webp",
     "caption": "Highlight · Mundi Mundi",
     "role": "highlight",
     "atM": 30840,
-    "v": "45160ff5"
+    "v": "23c597e2"
    },
    {
     "file": "silverton-4080.webp",
     "caption": "Highlight · Kangaroos",
     "role": "highlight",
     "atM": 4080,
-    "v": "d1ff052e"
+    "v": "00f1ee50"
    }
   ],
   "snaefell": [
@@ -1343,21 +1308,21 @@
     "caption": "Start · Ramsey",
     "role": "start",
     "atM": 20,
-    "v": "3d763620"
+    "v": "48867fe0"
    },
    {
     "file": "snaefell-11430.webp",
     "caption": "Highlight · The Bungalow",
     "role": "highlight",
     "atM": 11430,
-    "v": "e5d265de"
+    "v": "bef21a57"
    },
    {
     "file": "snaefell-2980.webp",
     "caption": "Climb · The Gooseneck, 9 %",
     "role": "climb",
     "atM": 2980,
-    "v": "67bb25ce"
+    "v": "73a78541"
    }
   ],
   "stelvio": [
@@ -1366,21 +1331,21 @@
     "caption": "Start · Prato allo Stelvio",
     "role": "start",
     "atM": 20,
-    "v": "1e604cd7"
+    "v": "8136afeb"
    },
    {
     "file": "stelvio-14580.webp",
     "caption": "Highlight · Weisser Knott",
     "role": "highlight",
     "atM": 14580,
-    "v": "4c21a04a"
+    "v": "1812c9b6"
    },
    {
     "file": "stelvio-23890.webp",
     "caption": "Highlight · Passo dello Stelvio",
     "role": "highlight",
     "atM": 23890,
-    "v": "d7b3dfbc"
+    "v": "7105d380"
    }
   ],
   "swartberg": [
@@ -1420,6 +1385,13 @@
     "role": "highlight",
     "atM": 2660,
     "v": "9184d3d4"
+   },
+   {
+    "file": "sydney-7070.webp",
+    "caption": "Highlight · Harbour Bridge",
+    "role": "highlight",
+    "atM": 7070,
+    "v": "371d30c3"
    }
   ],
   "tichka": [
@@ -1451,21 +1423,21 @@
     "caption": "Start · Finish",
     "role": "start",
     "atM": 20,
-    "v": "e457eeff"
+    "v": "886e303c"
    },
    {
     "file": "tokyo-1240.webp",
     "caption": "Highlight · Tokyo Station",
     "role": "highlight",
     "atM": 1240,
-    "v": "b798d825"
+    "v": "32c127c2"
    },
    {
     "file": "tokyo-3530.webp",
     "caption": "Highlight · Chidorigafuchi",
     "role": "highlight",
     "atM": 3530,
-    "v": "99cc7156"
+    "v": "888acb90"
    }
   ],
   "tourmalet": [
@@ -1543,21 +1515,21 @@
     "caption": "Start · Airolo",
     "role": "start",
     "atM": 20,
-    "v": "1267dda2"
+    "v": "7a1b61f0"
    },
    {
     "file": "tremola-5480.webp",
     "caption": "Highlight · Motto Bartola",
     "role": "highlight",
     "atM": 5480,
-    "v": "167d4d2a"
+    "v": "2e2e84d1"
    },
    {
     "file": "tremola-10160.webp",
     "caption": "Highlight · Tremola",
     "role": "highlight",
     "atM": 10160,
-    "v": "b1eba21e"
+    "v": "868c45a4"
    }
   ],
   "trollstigen": [
@@ -1566,21 +1538,21 @@
     "caption": "Start · Åndalsnes",
     "role": "start",
     "atM": 20,
-    "v": "78aaf400"
+    "v": "961ea882"
    },
    {
     "file": "trollstigen-9980.webp",
     "caption": "Highlight · Trollstigen camping",
     "role": "highlight",
     "atM": 9980,
-    "v": "d2c1aa70"
+    "v": "c8f51b76"
    },
    {
     "file": "trollstigen-16460.webp",
     "caption": "Climb · Stigfossen, 11 %",
     "role": "climb",
     "atM": 16460,
-    "v": "6ccf2fda"
+    "v": "a74ec316"
    }
   ],
   "ushuaia": [
@@ -1589,21 +1561,14 @@
     "caption": "Start · Waterfront",
     "role": "start",
     "atM": 20,
-    "v": "d153712a"
+    "v": "fa389315"
    },
    {
     "file": "ushuaia-8360.webp",
     "caption": "Highlight · The train",
     "role": "highlight",
     "atM": 8360,
-    "v": "0acb9bb6"
-   },
-   {
-    "file": "ushuaia-14360.webp",
-    "caption": "Highlight · Castorera",
-    "role": "highlight",
-    "atM": 14360,
-    "v": "307c0b65"
+    "v": "1f106df5"
    }
   ],
   "uyuni": [
@@ -1674,21 +1639,21 @@
     "caption": "Start · Guanyuan",
     "role": "start",
     "atM": 20,
-    "v": "4b6b3c81"
+    "v": "1ceebe14"
    },
    {
     "file": "wuling-4140.webp",
     "caption": "Highlight · Dayuling",
     "role": "highlight",
     "atM": 4140,
-    "v": "21f835d5"
+    "v": "88b17fff"
    },
    {
     "file": "wuling-13540.webp",
     "caption": "Climb · 武嶺|Wuling, 13 %",
     "role": "climb",
     "atM": 13540,
-    "v": "42d9a2a7"
+    "v": "725d2158"
    }
   ]
  }

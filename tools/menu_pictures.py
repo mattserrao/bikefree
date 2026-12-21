@@ -31,7 +31,7 @@ def save(img, out):
 
 def render(rid, spot):
     tmp = os.path.join(tempfile.gettempdir(), f'menu-{rid}.jpg')
-    subprocess.run(['node', 'tools/polish/strip.mjs', rid, tmp, '--at', spot, '--w', '1280', '--cols', '1', '--q', 'high'], cwd=ROOT, check=True)
+    subprocess.run(['node', 'tools/polish/strip.mjs', rid, tmp, '--at', spot, '--w', '1280', '--cols', '1', '--q', 'high', '--bare'], cwd=ROOT, check=True)
     return Image.open(tmp)
 
 

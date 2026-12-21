@@ -8,7 +8,7 @@
 //   node tools/build_previews.mjs --park pittsburgh-oakland   # every picture drawn in one world
 //   node tools/build_previews.mjs --plan          # no rendering: re-pick the spots, rewrite the manifests
 //   node tools/build_previews.mjs --check         # report missing / stale pictures and changed picks (exit 1)
-//   options: --limit <n> (stop after n worlds: run it again for the rest — under flock, the lock is released
+//   options: --skip <regex> (worlds left as they are: --skip ^pittsburgh), --limit <n> (stop after n worlds: run it again for the rest — under flock, the lock is released
 //            between runs), --software (no GPU), --quality low|balanced|high, --chrome <path>
 //
 // The spots: tools/preview_spots.mjs (start, highlight, a climb or a second highlight; hand picks in
@@ -39,7 +39,8 @@ const DIR = 'routes/previews', INDEX = `${DIR}/index.json`, RENDERS = `${DIR}/re
 const args = process.argv.slice(2);
 const opt = (name, dflt) => { const i = args.indexOf(name); if (i < 0) return dflt; const v = args[i + 1]; args.splice(i, 2); return v; };
 const flag = (name) => { const i = args.indexOf(name); if (i < 0) return false; args.splice(i, 1); return true; };
-const only = opt('--only', null), parkOnly = opt('--park', null), limit = Number(opt('--limit', Infinity));
+const only = opt('--only', null), parkOnly = opt('--park', null), skip = new RegExp(opt('--skip', '^$')),   // ([menu pictures, 21 Dec] --skip <regex of worlds>: leave those as they are)
+   limit = Number(opt('--limit', Infinity));
 const quality = opt('--quality', 'high');   // ([menu pictures, 21 Dec] the pictures at the High setting: the trees, crowds and near detail riders see)
 const check = flag('--check'), planOnly = flag('--plan'), staleOnly = flag('--stale'), software = flag('--software');
 const chrome = opt('--chrome', findChrome());
@@ -115,7 +116,7 @@ if (check) {
 }
 
 // ---------- choose what to render ----------
-let todo = [...images.keys()].filter((f) => (!only || images.get(f).routes.includes(only)) && (!parkOnly || images.get(f).render.park === parkOnly) && (!staleOnly || stateOf(f) !== 'ok'));
+let todo = [...images.keys()].filter((f) => (!only || images.get(f).routes.includes(only)) && (!parkOnly || images.get(f).render.park === parkOnly) && (!staleOnly || stateOf(f) !== 'ok') && !skip.test(images.get(f).render.park));
 if (planOnly) todo = [];
 const byPark = new Map();
 for (const f of todo) { const k = images.get(f).render.park; if (!byPark.has(k)) byPark.set(k, []); byPark.get(k).push(f); }

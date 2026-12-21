@@ -28,44 +28,44 @@
    "s": 17400,
    "subject": "Atrani",
    "frac": 0.245,
-   "inputs": "690c820bbbf4aa96",
-   "sha": "8185acdb03702d5eb71b13b6471e91a96979f8b9df48fdf6cc370a8cf5698bb4",
-   "bytes": 15146
+   "inputs": "cf9ed5b9246b2ee8",
+   "sha": "65f61cf2d89665269ea095b3a5d4246e68cdaa7baedb5112afecb1d514df7a87",
+   "bytes": 14942
   },
   "amalfi-20.webp": {
    "park": "amalfi",
    "s": 20,
-   "inputs": "888c90eb1e196409",
-   "sha": "5715ea0c3880316bd266fa41fa5d61f43a0e168b992975f6b76f070a5f59a891",
-   "bytes": 24274
+   "inputs": "6220786af7a3392a",
+   "sha": "db4b6da08940639f2cc8134b92c6673ec49f811b928d905c399f25cf7a12a4fe",
+   "bytes": 24234
   },
   "amalfi-23070.webp": {
    "park": "amalfi",
    "s": 23070,
-   "inputs": "5489912aeabc516a",
-   "sha": "a14e051f3116da3a82b8b73646017f377471d98e8f6f1998477b1e95acdbed3a",
-   "bytes": 27412
+   "inputs": "fedf6a1fc4245f67",
+   "sha": "b00173684bc1d98f922c72c4ae7117173c3b543c1e22ee261e15cba183e79f46",
+   "bytes": 24368
   },
   "angliru-10400.webp": {
    "park": "angliru",
    "s": 10400,
-   "inputs": "0afd30f49d492628",
-   "sha": "77429878bb30ee4fe01e92527e0b87f8fea13135f54c6ebca352436f4d2c44b3",
-   "bytes": 17836
+   "inputs": "e874c96ccc28696e",
+   "sha": "3eee2a131b80b8b60e4319fd2fdfbd4c995327995a13059d0e01936bfef23f29",
+   "bytes": 17736
   },
   "angliru-20.webp": {
    "park": "angliru",
    "s": 20,
-   "inputs": "abd30902f3c251aa",
-   "sha": "8ce654c0f726b1e1e495fbd575c655899ee4f37eceb98c052083c2079171971f",
-   "bytes": 21622
+   "inputs": "9acb41acd31edaaa",
+   "sha": "05b996988413f643e98db9c278f46479423096127ec7e0b5857095b51fcd728f",
+   "bytes": 21416
   },
   "angliru-5550.webp": {
    "park": "angliru",
    "s": 5550,
-   "inputs": "557150de90ca91d7",
-   "sha": "4bb92688e193dcc06b669d8dab1417ad7ab693078c825faf3f0e33e11ed647f9",
-   "bytes": 17266
+   "inputs": "b150b9780708e605",
+   "sha": "b944e626b248b44abc130b34b8a81aa7b1bf08333c2ac52ac29a25b021c9f8b6",
+   "bytes": 17114
   },
   "aoraki-11470.webp": {
    "park": "aoraki",
@@ -91,23 +91,23 @@
   "apostles-20.webp": {
    "park": "apostles",
    "s": 20,
-   "inputs": "09f22d253cd2915c",
-   "sha": "25fadc72a2ab80a41bcc367eea076eeac9b9ee63848b1718a43916d87e9580a4",
-   "bytes": 20092
+   "inputs": "b805ced5ec1e3b47",
+   "sha": "0f8a034f40a785e1d8256d7e8f6078b5e0d26761857feac8004032ee3b770e1b",
+   "bytes": 19934
   },
   "apostles-6340.webp": {
    "park": "apostles",
    "s": 6340,
-   "inputs": "28d1edb9f53edd25",
-   "sha": "7a95ab2a651b73e154e315f0bd22d3403c65620b3d496712dfc553fc6f8cec48",
-   "bytes": 14990
+   "inputs": "d149b9507ccc561d",
+   "sha": "9581f283b9bd74086bf38558c0f9dc809e7e452f774055f387597c45738ea18f",
+   "bytes": 14870
   },
   "apostles-9840.webp": {
    "park": "apostles",
    "s": 9840,
-   "inputs": "3ca69d0a860ed065",
-   "sha": "a00a6c5806a751f2da7dde95db9958d471f508a0578da21618685544bd9848c3",
-   "bytes": 12046
+   "inputs": "3c0fd0401ba148e3",
+   "sha": "6d72f93274145dd0b4ddb62f58f8fbacc1cb488af9d25d1b83b4daf003d0e358",
+   "bytes": 11954
   },
   "athens-20.webp": {
    "park": "athens",
@@ -133,46 +133,46 @@
   "atlantic-19890.webp": {
    "park": "atlantic",
    "s": 19890,
-   "inputs": "9b30c5b84edcdc2d",
-   "sha": "e003f13a1b608f3ebe0eda0d86ff54664277e9d81d1933813518f5035fb862f5",
-   "bytes": 16440
+   "inputs": "23645dfe9ba6239c",
+   "sha": "d9b08a687b5277edf85301d5502eb131117e306906f5e9a896e062416bd14fc5",
+   "bytes": 16296
   },
   "atlantic-20.webp": {
    "park": "atlantic",
    "s": 20,
-   "inputs": "7f56a07ed501dfb4",
-   "sha": "20c6a37f66ddc590b3c313f1b8795ccb4d388b8960d882b6356795dcc6b36ef3",
-   "bytes": 17896
+   "inputs": "7c809aaa8845f2c1",
+   "sha": "ce38f981ee13bd0f689ddf91881c57281db15c8ddbd0717bbf9ce709a4b8dd25",
+   "bytes": 17760
   },
   "atlantic-6960.webp": {
    "park": "atlantic",
    "s": 6960,
-   "inputs": "bd6f1fdc46aa5d8e",
-   "sha": "a0ef090c04bbebd800c91a8f3d7e2f389b9783a864feef1ba30cc75e8b0eb2ac",
-   "bytes": 15894
+   "inputs": "94956311f00ac898",
+   "sha": "cf5787074571d9534e0e6f8d8ff012fe68f13ee8a3203240e68125d4bce3ee73",
+   "bytes": 15792
   },
   "bigsur-15390-bixby-creek-bridge.webp": {
    "park": "bigsur",
    "s": 15390,
    "subject": "Bixby Creek Bridge",
    "frac": 0.24,
-   "inputs": "9e2134904ad9b0d7",
-   "sha": "32255e24df614d0d42c07ad457b5eae3026c30acd258ab951371dbed1ee31427",
-   "bytes": 12182
+   "inputs": "6a8080549796cbdb",
+   "sha": "377b3e8d99dadec8be6e6842f3e3bd2b9be0de4c0b0d4af9696266171a4b3123",
+   "bytes": 12558
   },
   "bigsur-20.webp": {
    "park": "bigsur",
    "s": 20,
-   "inputs": "7ea51986b31341ae",
-   "sha": "b6e3d61bce90e931541e8cd315fa2ddd5ca55bddaa44429d47e738097a80dd7a",
-   "bytes": 20118
+   "inputs": "c33d2f336f4e8b20",
+   "sha": "39982008699fa0041fb3341899d191bd76753731732e9ec6c1df16c8a924fe90",
+   "bytes": 20126
   },
   "bigsur-20850.webp": {
    "park": "bigsur",
    "s": 20850,
-   "inputs": "4e16214762277bbc",
-   "sha": "1a5fc2c45c12eec6184ad3d87bb3e931d59cc2f560574503a6314176a03715ef",
-   "bytes": 16402
+   "inputs": "b9c11fccbff421c1",
+   "sha": "fba9e7946c5f653a30f209f0bda81d51ffb48a7402b0be5793c12f7474bb84d5",
+   "bytes": 16168
   },
   "capepoint-12650.webp": {
    "park": "capepoint",
@@ -198,107 +198,100 @@
   "cartagena-20.webp": {
    "park": "cartagena",
    "s": 20,
-   "inputs": "5869e6af14b65cb4",
-   "sha": "55079bf07a5930e4e068428598fa51840ff8c00ef20359663ff39a5caf307c96",
-   "bytes": 16670
+   "inputs": "4db5c2532b7ccf9f",
+   "sha": "d9fabb810718db0e967b1476aff11907d9bf41db57faa5bdbe9becc80f2ac9c7",
+   "bytes": 16662
   },
   "cartagena-5430.webp": {
    "park": "cartagena",
    "s": 5430,
-   "inputs": "a2a413497a26c01d",
-   "sha": "f9998ea56f180b753f1f3219170cf71b7b8b1c02559be5efa404e37fe667134e",
-   "bytes": 20968
+   "inputs": "8ccf4830667724bb",
+   "sha": "b5475d049f557324e4c4855ea39e630d5bb7b370101eaa6620a7e53ceedfc4d3",
+   "bytes": 21060
   },
   "cartagena-9180.webp": {
    "park": "cartagena",
    "s": 9180,
-   "inputs": "f7a24d9ccab9b587",
-   "sha": "ec853496e6edf903e7cb2b623d8831df22bdb6deb710ae5a462d1417306f9aac",
-   "bytes": 12544
+   "inputs": "a716057bee78cee3",
+   "sha": "94c686bdc87785c47b2366c633c69e60752c43ba4da30386ad291c420bdc12f2",
+   "bytes": 12446
   },
   "castillo-11270.webp": {
    "park": "castillo",
    "s": 11270,
-   "inputs": "3e67d066d509ed8a",
-   "sha": "563c34775aaa19b4c40be863057dd625ab621be1b47167ba1ee9e41163c0c524",
-   "bytes": 14588
-  },
-  "castillo-15530.webp": {
-   "park": "castillo",
-   "s": 15530,
-   "inputs": "c65300d98fa869e9",
-   "sha": "e6d23899c3c201cc5318a0d87acea29133ac147e60d4f1b1ee70a3efa6a68936",
-   "bytes": 20178
+   "inputs": "ccea5f2d9df81bba",
+   "sha": "4db7ca6c5a31f65aa6d6e7f6e9527341fca9d0997f315f0d4ee1b8df082126f1",
+   "bytes": 14672
   },
   "castillo-20.webp": {
    "park": "castillo",
    "s": 20,
-   "inputs": "a8c97c987796b5bd",
-   "sha": "941915ba6eca0d97a9d09c956f50d1638b9dc5afb12137c20c8d127bb84672d0",
-   "bytes": 23102
+   "inputs": "72d57edb9ab59976",
+   "sha": "3201dcbd91a9eab9701b833066d6b9e574165c385f28cfc48b55e123523db30b",
+   "bytes": 23070
   },
   "centralpark-1400.webp": {
    "park": "centralpark",
    "s": 1400,
-   "inputs": "f454af734aa665ff",
-   "sha": "f9b0d3409a59de0610bdf6caa6fac676e2464ba90feca5e009f6de9c5d7392ec",
-   "bytes": 17264
+   "inputs": "46a48e48836bd3cc",
+   "sha": "ca99e03766b7453ea0dbabb937c23e4fa8a738dbde97dc419b7b129edb9c8fd7",
+   "bytes": 16238
   },
   "centralpark-20.webp": {
    "park": "centralpark",
    "s": 20,
-   "inputs": "161cf1736cae79d8",
-   "sha": "1e8fb2d246faa6aaaf6e4bab3abbc404e6b54abac3978bfa9a66562a243966fa",
-   "bytes": 22716
+   "inputs": "970005b76ab4d355",
+   "sha": "66f2c5b756638a5687961b5b06e5e6263a384740d390ef0c1b4a97110f6ea03a",
+   "bytes": 23020
   },
   "centralpark-5800.webp": {
    "park": "centralpark",
    "s": 5800,
-   "inputs": "1064430bfe905eb2",
-   "sha": "849403d0a2316d8d48b02d28d96e4ea0312ce0e8645f14f6dc38fe0f44583344",
-   "bytes": 18974
+   "inputs": "2a006ea0ea5f9cbc",
+   "sha": "e7cfb82462ad47728c6d80068a76c99c1cc3901a85fff22978498a10c2d2afbf",
+   "bytes": 17514
   },
   "chalten-10370.webp": {
    "park": "chalten",
    "s": 10370,
-   "inputs": "a992a793bdc30e92",
-   "sha": "d39ff429bc9a976fb8115a885781ee0f1c32721258b78b7299c99b539772e470",
-   "bytes": 12740
+   "inputs": "52d1793e06062a3c",
+   "sha": "d55fa9c368483d546fb935540c5be6a2322d95ea89ed423e2d352c0452e83203",
+   "bytes": 12224
   },
   "chalten-20.webp": {
    "park": "chalten",
    "s": 20,
-   "inputs": "1bcf02f80a503238",
-   "sha": "33308181a5456f9f16d2a2e505b8935a586c4eb9661e728776d0c2c2dc3426fc",
-   "bytes": 16678
+   "inputs": "b06a4a1d911e6b36",
+   "sha": "2022d55df732a263587aa0370eeef11cde5bc56e85e32f75843a87f84483270a",
+   "bytes": 16488
   },
   "chalten-23110.webp": {
    "park": "chalten",
    "s": 23110,
-   "inputs": "c36ebcc99209e303",
-   "sha": "017b861780675892589d856ac836a42d0e84badee80409ead2b220df908381e8",
-   "bytes": 17402
+   "inputs": "0ccc73cf3a96b5d3",
+   "sha": "342aa53ecc9d41d2c38af94ca1910c92196912b4a2107150b4b57493d1472a38",
+   "bytes": 17174
   },
   "chapmans-13570.webp": {
    "park": "chapmans",
    "s": 13570,
-   "inputs": "9a770721a9f21725",
-   "sha": "bcfbe58c1309e709e4e9fba8107b12d6011a4ee2b997d9da943890d5b9e9c8d2",
-   "bytes": 14320
+   "inputs": "c8ac5d022b617eb9",
+   "sha": "43c3993b6241a06b5b7b18eaf9b89488f025c9ee95526a2ad753ebffa9d62c40",
+   "bytes": 14634
   },
   "chapmans-20.webp": {
    "park": "chapmans",
    "s": 20,
-   "inputs": "245e1193e9f61966",
-   "sha": "5cc29e0032161a0cb5013ff15fba28154d65766d209b80608356178634a9f82b",
-   "bytes": 17988
+   "inputs": "71a01b3081a0a086",
+   "sha": "96b86c9c96300f632101acfc60c56f5d7cc7e77fa2f8b0ff34f3156ed86b2ce1",
+   "bytes": 18108
   },
   "chapmans-4410.webp": {
    "park": "chapmans",
    "s": 4410,
-   "inputs": "dfd389028169ac8f",
-   "sha": "f9ee505020a8265b4c2aad239e44975b00047e2123bf5dac3362373c5650ed99",
-   "bytes": 16154
+   "inputs": "b1a8d802fa304e13",
+   "sha": "22052265493a5506865d8d0e1c6d221dfcefb0ecba431ddf812a0051f2b9d2fe",
+   "bytes": 18076
   },
   "chicamocha-13300.webp": {
    "park": "chicamocha",
@@ -408,23 +401,23 @@
   "dalsnibba-18150.webp": {
    "park": "dalsnibba",
    "s": 18150,
-   "inputs": "e72609758d0075fc",
-   "sha": "e80286b5f9e37084a72e94a2b6a4ee764110aeb24d1d381548ffb740630e3970",
-   "bytes": 13386
+   "inputs": "c4b832828bb5cd07",
+   "sha": "d7f825a31c3834a83b4877aeb9a904c4825f0dee88cb095e3ca2abda38de2ac8",
+   "bytes": 13368
   },
   "dalsnibba-20.webp": {
    "park": "dalsnibba",
    "s": 20,
-   "inputs": "221d3f2ccc091395",
-   "sha": "e5c6ba10342d4746a552ff749aadc3a13de6e063fd0325341f25253996f18565",
-   "bytes": 22506
+   "inputs": "2d86d1369cb6b3e3",
+   "sha": "43d7a74fc03f7930b9d9a5006e53111c99a1c859c99b579d649a70ff1998eeea",
+   "bytes": 21954
   },
   "dalsnibba-3730.webp": {
    "park": "dalsnibba",
    "s": 3730,
-   "inputs": "7aa04d3dd1ef72bc",
-   "sha": "202f67f2c0dff134001ba272ce4e30149a89175dcc6ec0b7a311e56c0868243d",
-   "bytes": 15048
+   "inputs": "400e7578e1229a9a",
+   "sha": "c4bfa01351c9271d9717bb6cfb3346e0d55ffeeed6d89a1bcc9eeaa3219840fb",
+   "bytes": 15320
   },
   "deathroad-20.webp": {
    "park": "deathroad",
@@ -473,23 +466,23 @@
   "flanders-12050.webp": {
    "park": "flanders",
    "s": 12050,
-   "inputs": "1054fbbc1e1d51d5",
-   "sha": "ce9e28083669a9e5427fe41e525155b3df82704de4bb4074ab54bd2552a05389",
-   "bytes": 17792
+   "inputs": "ba2bb63eda8ba127",
+   "sha": "c1e3a6e03d30ff6adb24407a4474b1ab8c4de6905717a39578bcce8e7ba4379b",
+   "bytes": 17526
   },
   "flanders-18760.webp": {
    "park": "flanders",
    "s": 18760,
-   "inputs": "9130983cecf8be1c",
-   "sha": "20a5899cc98e469816edcccd341102b0cae18de35984f9afab76682d6f93df0c",
-   "bytes": 12542
+   "inputs": "0885b25bd99e23eb",
+   "sha": "f9a4ade7e723ae13a7e3d774645fc96b17f3533bde68ee9ea548126be801f20f",
+   "bytes": 12466
   },
   "flanders-20.webp": {
    "park": "flanders",
    "s": 20,
-   "inputs": "dbc075d39b446977",
-   "sha": "c1834fabf9297a189a2632fc8ec6f09e2f4caade0b224c008e1c047d465bd803",
-   "bytes": 24564
+   "inputs": "6867f2aaaa9bc398",
+   "sha": "79be2ac9a356623f0505c97850befcb7b1985f82edddf4802176748569c79bed",
+   "bytes": 24600
   },
   "franschhoek-20.webp": {
    "park": "franschhoek",
@@ -571,44 +564,37 @@
   "glockner-10750.webp": {
    "park": "glockner",
    "s": 10750,
-   "inputs": "b923596b26e63d05",
-   "sha": "de8d841def98e7269b778a35800e2eb61bade264ad92f2ff3c1d4e2f3407336f",
-   "bytes": 16512
+   "inputs": "f78fc3c4b306f094",
+   "sha": "9c8a591c3486de188460cc4742d831b7d9ad48f847f296f807490d2c594bec4a",
+   "bytes": 16226
   },
   "glockner-20.webp": {
    "park": "glockner",
    "s": 20,
-   "inputs": "be4148957bd09b91",
-   "sha": "97c7486a089c3cf536d7a4c8d4c1b4e2b32d37b3a4ba143a6b49d61958500f2f",
-   "bytes": 19016
+   "inputs": "a1db65d15c977274",
+   "sha": "df185f56947515d04cf303d7b59f3df24b3e1f2d727d69ca5bc7271ceca457de",
+   "bytes": 23518
   },
   "glockner-20330.webp": {
    "park": "glockner",
    "s": 20330,
-   "inputs": "79fc7dda5b4b8831",
-   "sha": "4bbba8a6a39a394eede5495c78412669f988d98da14abedd5e0f57f85e5f4a02",
-   "bytes": 11614
+   "inputs": "a8f0e3bd1e6f9a3c",
+   "sha": "a6b6e50a75e2dd88c2074dcd41dc8d49d3a230a3d3b19e074ed06cac5428da76",
+   "bytes": 15402
   },
   "goingtothesun-20.webp": {
    "park": "goingtothesun",
    "s": 20,
-   "inputs": "e5228a094b028e8c",
-   "sha": "3b66c6fc157c70bee7389fb453cf42b8c6ccacef1e1fbae5ab9470904ab6df9a",
-   "bytes": 18188
+   "inputs": "5fdc9d6fbf937299",
+   "sha": "4246a67ec758d9959fb7f9954fbd5c8fa9012979c643b89120b9b314e2084fa2",
+   "bytes": 17950
   },
   "goingtothesun-38090.webp": {
    "park": "goingtothesun",
    "s": 38090,
-   "inputs": "50046ec26efaf3e6",
-   "sha": "35859b2fe8b6a69b5a11f9620df2d511fe4ba0937027a926d1060f248f5accda",
-   "bytes": 17854
-  },
-  "goingtothesun-47250.webp": {
-   "park": "goingtothesun",
-   "s": 47250,
-   "inputs": "963fda826e968ccf",
-   "sha": "2d9b607b3f734c5e1e9d512f87fb583fa8c5c7b2818d0c633a1d98d423a171c6",
-   "bytes": 15716
+   "inputs": "3e4e35dad4ea8855",
+   "sha": "e69b03bacd167c58ca6362d313e0ca36c97d195fb8e49668693e2891f0ed7f18",
+   "bytes": 16660
   },
   "haleakala-17030.webp": {
    "park": "haleakala",
@@ -634,16 +620,16 @@
   "hetchhetchy-20.webp": {
    "park": "hetchhetchy",
    "s": 20,
-   "inputs": "b2fefd9b871384a5",
-   "sha": "5f5583e0abd46d4214acb41201e390865b45ffd6909a3d659030a793880033b1",
-   "bytes": 22938
+   "inputs": "094284f7b88c3239",
+   "sha": "4f5ea32baed8f2789f57a56c08db452e4b423dabcf3ff58314bab0d810f1b43d",
+   "bytes": 23860
   },
   "hetchhetchy-3250.webp": {
    "park": "hetchhetchy",
    "s": 3250,
-   "inputs": "6404b2f988d34955",
-   "sha": "dc646dbc432f65185d87c2d0181ea23c0e5df0a83c1c3de8729563d8cd7efeba",
-   "bytes": 18396
+   "inputs": "cd179581772329ae",
+   "sha": "7d0b39c399b62e8f5bb8b05865e7cbbe85820bcfcc08d238d84797a153b6d6af",
+   "bytes": 24012
   },
   "icefields-11300.webp": {
    "park": "icefields",
@@ -669,23 +655,16 @@
   "jaizkibel-20.webp": {
    "park": "jaizkibel",
    "s": 20,
-   "inputs": "ab9e1b22b6bd264f",
-   "sha": "f1d0e23d6130ae28e596cbd4bc0681acbd2cc4217d47374f1bce234e4b4ce0d9",
-   "bytes": 25876
+   "inputs": "0fa2ad82e5155e1b",
+   "sha": "5acd0dd3f2473631d0871216123be2ebceb488c1fb9091bf7ec7a7253d702108",
+   "bytes": 25844
   },
   "jaizkibel-4100.webp": {
    "park": "jaizkibel",
    "s": 4100,
-   "inputs": "0bde12ed46168de1",
-   "sha": "e1919421480c8a2690b8bad6b888a3f9e01ea1fcb17a0955a2f4187c442f82a6",
-   "bytes": 13196
-  },
-  "jaizkibel-9670.webp": {
-   "park": "jaizkibel",
-   "s": 9670,
-   "inputs": "51283c9318a4081f",
-   "sha": "8e7768eedf2761b4f29423c069094ff82fb2a05634fc4f51aa73248586023ddf",
-   "bytes": 17662
+   "inputs": "3f9fb9382d09e3be",
+   "sha": "5e3ac8345817c121dc32237a9cf20e417ab19e593895cdd97ec39e3b31f890ba",
+   "bytes": 13188
   },
   "km18-20.webp": {
    "park": "km18",
@@ -708,26 +687,19 @@
    "sha": "747666fa0a2a9a1e69125a93a790c2dc026958567d747e4504c8264844363bb4",
    "bytes": 17882
   },
-  "kyoto-15020.webp": {
-   "park": "kyoto",
-   "s": 15020,
-   "inputs": "3c2ec4baf060dd4e",
-   "sha": "c693cf1cee0aa25328a85bf5de2efb96043747c567cb08f44116c1f3f679d225",
-   "bytes": 21362
-  },
   "kyoto-20.webp": {
    "park": "kyoto",
    "s": 20,
-   "inputs": "94d08a92513c5385",
-   "sha": "af78db707f68c6b1f14245cf63d132c058faa749f81af2a40a6f36ccd9bdc6b1",
-   "bytes": 15046
+   "inputs": "8f3f7e0247d7c8d0",
+   "sha": "3f3c98a888692baeb7d0c9e966620f347327f65bbaf2bb6b84559bb7cdfb29ad",
+   "bytes": 15044
   },
   "kyoto-4330.webp": {
    "park": "kyoto",
    "s": 4330,
-   "inputs": "b87f598dcc2ba8e7",
-   "sha": "06bf2affa1185f0f032e1c9a5e25f875f469885b83eb493a0609337f068a8c0a",
-   "bytes": 14846
+   "inputs": "d62b6ad9bb394b26",
+   "sha": "dce880ff0aa9dcfcd6b8f410c4727422b91a028bc30b31efa44b0ef4055c6514",
+   "bytes": 14838
   },
   "lavaux-20.webp": {
    "park": "lavaux",
@@ -774,23 +746,23 @@
   "lofoten-20.webp": {
    "park": "lofoten",
    "s": 20,
-   "inputs": "b40f24d2622ce65b",
-   "sha": "6b13b801556cf8bfc635a6816c3c8fa42092a4221c993ab4440776a410bf0a40",
-   "bytes": 18456
+   "inputs": "562c7ca82820b3af",
+   "sha": "56d63a182d0bcf2840b03606b1fe62f8e5d74dd6ff1c9718e1e6bffb0f00945a",
+   "bytes": 18314
   },
   "lofoten-21370.webp": {
    "park": "lofoten",
    "s": 21370,
-   "inputs": "8a26b476584339c9",
-   "sha": "01ba893f387794a3cb629e05a2ef5130e59611152d551253706ecabe623d8283",
-   "bytes": 11132
+   "inputs": "21910abb9f16ff27",
+   "sha": "379a436e25c902862b0eff0c2c57f3145d768ed8c6cccab3a3b8c7498b8b7b1e",
+   "bytes": 11336
   },
   "lofoten-25060.webp": {
    "park": "lofoten",
    "s": 25060,
-   "inputs": "72cac5b542267dbd",
-   "sha": "92373835757965968c58b545430e447463aabaadebebf5927b0c71644fdf7b40",
-   "bytes": 22644
+   "inputs": "d793932434fc31fd",
+   "sha": "ef394cda73e66115f50133d52145b7e3a2e39012f553efc01ab33cd386c94411",
+   "bytes": 22522
   },
   "machupicchu-1720.webp": {
    "park": "machupicchu",
@@ -816,44 +788,44 @@
   "madrid-20.webp": {
    "park": "madrid",
    "s": 20,
-   "inputs": "dec46a3411a4214f",
-   "sha": "c9c56c421fdc1d18812be320536d44ad0743e8d61a9016ae335c80f3e3eb9b4d",
-   "bytes": 15340
+   "inputs": "dfac3ec869febb02",
+   "sha": "2e79fa9fd399031d058bf645e04c275f72cd87d49923685123b39a9ad1e153fa",
+   "bytes": 15426
   },
   "madrid-2170.webp": {
    "park": "madrid",
    "s": 2170,
-   "inputs": "e91748dab5a341e3",
-   "sha": "df7c4068ad7f10c58af93e51bafa9ee8b2a55eb6f7f1b4afbdfc1c3465820150",
-   "bytes": 29182
+   "inputs": "ce5e7fe7f94087e4",
+   "sha": "372a8f77c688d63a9e827564fb4813a6d26e17c9517f13aa35c7014f79dca787",
+   "bytes": 27918
   },
   "madrid-930.webp": {
    "park": "madrid",
    "s": 930,
-   "inputs": "85b7280d7cce1efe",
-   "sha": "481605e6efb856a87039cea7f8e9e000bd07c4c18a6beba9b58addeabe0b901c",
-   "bytes": 15166
+   "inputs": "3ce81e9167e1d041",
+   "sha": "3d1e7f8f83c4679103a6af0b0b8fac91b0ec9ad4813177c20fa0a4524073b812",
+   "bytes": 15124
   },
   "marrakech-1680.webp": {
    "park": "marrakech",
    "s": 1680,
-   "inputs": "d4ae68ef75b3cb56",
-   "sha": "2f600bf539c44f6e99bd126f23c0fbdc3f8598efa6c97f1856b2f8c9e5d544e3",
-   "bytes": 15148
+   "inputs": "f7cfa8c79ff92de7",
+   "sha": "47ff51f50224074fea5ae48989d5632d2031899d52324a1a946c25b1688f4814",
+   "bytes": 18514
   },
   "marrakech-20.webp": {
    "park": "marrakech",
    "s": 20,
-   "inputs": "f703816bcc593ac6",
-   "sha": "16f2092ebc1ec6d9a4b8ef114eff25ba94652f1b3490adb10c11de4e2d908bc7",
-   "bytes": 13438
+   "inputs": "23a8fc0de6e4fcb6",
+   "sha": "2d19d43c9da04606dceea3bf32888e35d9935e3499600c54c60d3eebdc30051b",
+   "bytes": 13334
   },
   "marrakech-4700.webp": {
    "park": "marrakech",
    "s": 4700,
-   "inputs": "94964882cf0f3f1b",
-   "sha": "280e838d7f67df1a989424fa55a1261e69ca6082bff5991531939296656e2376",
-   "bytes": 14572
+   "inputs": "8379babf3fb2796f",
+   "sha": "a00869831b41f18f009b69a85d723b0a9872c982eaed2610312e6bf719e697df",
+   "bytes": 14796
   },
   "merzouga-14580.webp": {
    "park": "merzouga",
@@ -965,44 +937,44 @@
   "paine-13790.webp": {
    "park": "paine",
    "s": 13790,
-   "inputs": "ac8d7f08dc981d3e",
-   "sha": "4cbe05bb25f6b4c4d796423ec36be5586f9f7e1cae721af54344c15897041f78",
-   "bytes": 13438
+   "inputs": "51996b77adc045b6",
+   "sha": "952e6757e819e3f9148decd3a087238e9aa7da9c8d3de0072177e85a22b8b8bf",
+   "bytes": 13194
   },
   "paine-20.webp": {
    "park": "paine",
    "s": 20,
-   "inputs": "9661f9b80f6f5a11",
-   "sha": "f0a5719c8288550a7907b14f2896eba1d9fe08c3c85135afe53f59ae56b8462d",
-   "bytes": 18952
+   "inputs": "c4b6a51cd02fea55",
+   "sha": "dffb58c457fa16c8d441ab0a5b8cb44101741e4100b122c879215ec1f872d7bf",
+   "bytes": 18778
   },
   "paine-9170.webp": {
    "park": "paine",
    "s": 9170,
-   "inputs": "03562ecc270df7c1",
-   "sha": "1af605c58ed13c173326b09d6f2f8f6658e4eb1dff186b025d995aca48b792e4",
-   "bytes": 10660
+   "inputs": "cb55f9b13a98c13f",
+   "sha": "0909c9b9b4bf978b979eb0405f96bc29f07edd62aee48dfc861aa66b97925617",
+   "bytes": 10748
   },
   "paris-20.webp": {
    "park": "paris",
    "s": 20,
-   "inputs": "1e4c5c97f1f8ad81",
-   "sha": "c3f2078338b9a5dac068ff2b49d8c9cb216e2a0568b248d4d238bff78c17e50a",
-   "bytes": 18280
+   "inputs": "f115e3e79cc4366f",
+   "sha": "3d666681ea10c83bfd36d21f9f3aaa75924850ab6baa2ecfcc080d703df8ed06",
+   "bytes": 18238
   },
   "paris-3790.webp": {
    "park": "paris",
    "s": 3790,
-   "inputs": "2e923599e8eecfbe",
-   "sha": "95d780dd5a65c6eb69a14025835c8ce44d3e5a92cd98d69e286a6c5319cea1b8",
-   "bytes": 26358
+   "inputs": "daae83b822b7e6c1",
+   "sha": "b4ebcc50455c3bae0f2e33280eacbffdef2c715119ee3fbbd47c23cdb1b82c38",
+   "bytes": 26312
   },
   "paris-9790.webp": {
    "park": "paris",
    "s": 9790,
-   "inputs": "ec99bcc6590fb5c6",
-   "sha": "eba2180fc888b0b4e90b1af71d5d4459a039a702421758f9c5391fa3ab9a1ca2",
-   "bytes": 10802
+   "inputs": "589258d40188f1ac",
+   "sha": "20e65947ad8664e59b6a92101670b5e9d11a6e217011569119f067d1f8f55cd0",
+   "bytes": 11212
   },
   "picodeaguila-10440-puente-de-la-quebrada.webp": {
    "park": "picodeaguila",
@@ -1072,44 +1044,44 @@
   "roubaix-20.webp": {
    "park": "roubaix",
    "s": 20,
-   "inputs": "18192f5caa83ef2c",
-   "sha": "faa8f2df831e1cee757cf7e6911c4750e42fcdc943fcc4f09cfc01122599b9b5",
-   "bytes": 18212
+   "inputs": "8ada9591668fecae",
+   "sha": "fba2243421faba457b9eeda355a16eb1a6c0691f10e2d8035beb34ab801a02d9",
+   "bytes": 18300
   },
   "roubaix-2570.webp": {
    "park": "roubaix",
    "s": 2570,
-   "inputs": "e47faa07e2458c41",
-   "sha": "f6dc45b2d0e939a0ee9f132d6efebdc74a1a979b8b9b85f49523057c0c839ccd",
-   "bytes": 17474
+   "inputs": "56c0a1b282d8bdc1",
+   "sha": "1adfaa00e0a4b3d0d56e309884888f8e9c433ab45c69e172e90f5d4955cf820d",
+   "bytes": 17758
   },
   "roubaix-6950.webp": {
    "park": "roubaix",
    "s": 6950,
-   "inputs": "657b5273f00a419c",
-   "sha": "c2ca0b578fd0a89fd9a48bd2e97f0e17c4768ee0aed175bc617218d3fda73137",
-   "bytes": 14248
+   "inputs": "2dc140b7132afc92",
+   "sha": "579863948c452eb209881e3896bf5b22dfba4ae979e9f004b002f7bc2ae7b6dd",
+   "bytes": 14152
   },
   "sacalobra-20.webp": {
    "park": "sacalobra",
    "s": 20,
-   "inputs": "a166a2301882f63a",
-   "sha": "bec8cf6f13a938c55786e87fc09a04f4d7322f4810d9297bd731a13c959a322e",
-   "bytes": 23244
+   "inputs": "c154db5b38da2e9e",
+   "sha": "f1fa2157160ca42657c3cb69c6e4715ba13f1d102cf8596de78d50aea043430e",
+   "bytes": 23032
   },
   "sacalobra-3060.webp": {
    "park": "sacalobra",
    "s": 3060,
-   "inputs": "4c05be72f614fd1b",
-   "sha": "e02cb378f80e353d33bb7ab308a480f4de6284beb681326dbe5ac841b5a7efb7",
-   "bytes": 17442
+   "inputs": "c306740f0e42532d",
+   "sha": "2a40bb5f25e77ba164fcfb0c1f6be2fafc485f3448bfa6a6f4ca06ad26bc4b5d",
+   "bytes": 16922
   },
   "sacalobra-8050.webp": {
    "park": "sacalobra",
    "s": 8050,
-   "inputs": "1d8dc21768e03cf1",
-   "sha": "d5493a4ec9cf18a069d5fa57dcd4099feba23dfd58da9e150f86a5318e7cad28",
-   "bytes": 16904
+   "inputs": "dc871fe62e080fc6",
+   "sha": "affdbfe499001c70ba847df830dc48bacbd4dc8bb0d35774cfc3f07e00b5c71e",
+   "bytes": 17246
   },
   "santorini-10930.webp": {
    "park": "santorini",
@@ -1156,86 +1128,86 @@
   "siena-10870.webp": {
    "park": "siena",
    "s": 10870,
-   "inputs": "a2220eac0865b2ef",
-   "sha": "7652c42e41050d50e3f1833ca3b3def20190b5bd2d66e61cbf422e6af48bccf2",
-   "bytes": 14064
+   "inputs": "bae283f5ddc8dde5",
+   "sha": "74a9e223becfa926f1d16bf3d17036617bd71316bf5389362a52cff93afa80ef",
+   "bytes": 14582
   },
   "siena-20.webp": {
    "park": "siena",
    "s": 20,
-   "inputs": "5911ea469c0fa793",
-   "sha": "f364fc2946989425eb3a431b5e347aa1501d215d6c42aed8ae88b4bfc0693509",
-   "bytes": 17048
+   "inputs": "73aba143c07a757a",
+   "sha": "7b1bad0c9b1d687fbe4b093901aa5f3c1544df331dfe799cc120d35c09631d47",
+   "bytes": 17028
   },
   "siena-4350.webp": {
    "park": "siena",
    "s": 4350,
-   "inputs": "4ba5070f6ed4d2f7",
-   "sha": "99f4858421a164f775c6cba663145b8a9c7dbd1d63d1a4e4bffd942526441979",
-   "bytes": 16500
+   "inputs": "8b2e938379633102",
+   "sha": "2f94b29a25bdb68eb4bfb72ded5040ecb98f7aa634af84a28c058eccce9c79aa",
+   "bytes": 16312
   },
   "silverton-20.webp": {
    "park": "silverton",
    "s": 20,
-   "inputs": "eb4881b251cd9a81",
-   "sha": "cf88db78f6717f1fd2410b6e1d57cbd69b4aab53533e3a390e11aea558c28cef",
-   "bytes": 16284
+   "inputs": "a559a1b98322cc2c",
+   "sha": "369e89f19e910933fe9e1a6019b2204843f1e304136897df6855f5ad978bf40a",
+   "bytes": 16314
   },
   "silverton-30840.webp": {
    "park": "silverton",
    "s": 30840,
-   "inputs": "1774ea9e7392c9ee",
-   "sha": "45160ff5824103d06ca4009d47f005050eaef727141f45824a04ed8c4007d7fd",
-   "bytes": 14204
+   "inputs": "65f7bf4e4ea1b3de",
+   "sha": "23c597e2f45416b47b2f64c45146d404aba21058a4c6608c3af131b4861bc6fb",
+   "bytes": 14164
   },
   "silverton-4080.webp": {
    "park": "silverton",
    "s": 4080,
-   "inputs": "ae858ae988923694",
-   "sha": "d1ff052e8db7ac41ff2ccacea220944d2ce0e444e12906fd6d588e8f2ffbcb46",
-   "bytes": 11528
+   "inputs": "93ac213666502862",
+   "sha": "00f1ee5046c49a1cca57e2580a0354a0354cc6558e60b710e9f24a614c30da43",
+   "bytes": 11318
   },
   "snaefell-11430.webp": {
    "park": "snaefell",
    "s": 11430,
-   "inputs": "04b35bd23540f0f8",
-   "sha": "e5d265dee098b886d0757dc5b2dc64eb935237939430e8464263c134e8df1352",
-   "bytes": 15756
+   "inputs": "f7326f53984db0c5",
+   "sha": "bef21a5700ce8628b62e2ebf02986c92b23fc40b3904574ed80d077b15bc1802",
+   "bytes": 15600
   },
   "snaefell-20.webp": {
    "park": "snaefell",
    "s": 20,
-   "inputs": "2a23fd3c32fa514e",
-   "sha": "3d7636207997ebd87a39bbc84656840a3e296fcd52b782c549e38945188ec566",
-   "bytes": 15350
+   "inputs": "9dbc36d104f376e1",
+   "sha": "48867fe090c858fa391eb84f70e03484e9469258c7a03dfaace990876a7b8b5b",
+   "bytes": 15274
   },
   "snaefell-2980.webp": {
    "park": "snaefell",
    "s": 2980,
-   "inputs": "9519897e8264fe22",
-   "sha": "67bb25ced393b5f14777f04d891effebfe947456043f17b99f2fdcf662a122c6",
-   "bytes": 11974
+   "inputs": "72a3d420c86e74e7",
+   "sha": "73a78541b730c0ccfba2715834dd05920ce933d7e48d9ebddcbcf981d3a474ee",
+   "bytes": 12010
   },
   "stelvio-14580.webp": {
    "park": "stelvio",
    "s": 14580,
-   "inputs": "35638bb491666aa2",
-   "sha": "4c21a04ab31679911b0421889baab7289d541d17039f9399201be581bf0de2c0",
-   "bytes": 20640
+   "inputs": "7abc59072e26c686",
+   "sha": "1812c9b666b18223eaab7026861b5365508a886a063cc55203f0c0af5df44a24",
+   "bytes": 21548
   },
   "stelvio-20.webp": {
    "park": "stelvio",
    "s": 20,
-   "inputs": "c8598812a2607dee",
-   "sha": "1e604cd748541086287fed03ee9f02a549ea662017613087d4ee3f27904ed191",
-   "bytes": 22254
+   "inputs": "b8073dd38fafa956",
+   "sha": "8136afeb6fc0d403d0bb50ff64699ec941d9813343dbfa751356eae490373ab8",
+   "bytes": 22824
   },
   "stelvio-23890.webp": {
    "park": "stelvio",
    "s": 23890,
-   "inputs": "c679bea28ceeeda3",
-   "sha": "d7b3dfbc89798576040553fb35c2f1ae87473f6301a7c9a0cce3b2fbfe7c5fd7",
-   "bytes": 11154
+   "inputs": "e622e19142e7fea9",
+   "sha": "7105d380ebbf338bd1d0007279fd7c7b652126800557f656ddee464d69efedfa",
+   "bytes": 16184
   },
   "swartberg-11610.webp": {
    "park": "swartberg",
@@ -1272,6 +1244,13 @@
    "sha": "9184d3d40e71361754d0288da11ba583e1937cea6d1845af40cbd162c01aa904",
    "bytes": 16570
   },
+  "sydney-7070.webp": {
+   "park": "sydney",
+   "s": 7070,
+   "inputs": "4a949fc1457f37fb",
+   "sha": "371d30c3a723d5cde8dccb084e356c48f1e19f39a504919ef94a35581503d50a",
+   "bytes": 15136
+  },
   "tichka-15810.webp": {
    "park": "tichka",
    "s": 15810,
@@ -1296,23 +1275,23 @@
   "tokyo-1240.webp": {
    "park": "tokyo",
    "s": 1240,
-   "inputs": "9225d9c9ebe0552a",
-   "sha": "b798d8252a71a51e499e35a4ef515c0bed41765a53741c7fe9652734f8192cfa",
-   "bytes": 25954
+   "inputs": "be36ac3490f51e1b",
+   "sha": "32c127c2e63ef041cebd614a650441031cde27e0542fdd27555fb0f564226fbf",
+   "bytes": 26344
   },
   "tokyo-20.webp": {
    "park": "tokyo",
    "s": 20,
-   "inputs": "99b362a74c41af77",
-   "sha": "e457eeff97f97103964fd8ed357352ad7eb619a2e8bba37cf86fc1b2f4a34853",
-   "bytes": 23192
+   "inputs": "ebc40d29ea7ff4db",
+   "sha": "886e303ca4ab0e2104135661a2bf5135c7255d7ff49a0a71bdd3b7cfa98f28ed",
+   "bytes": 23288
   },
   "tokyo-3530.webp": {
    "park": "tokyo",
    "s": 3530,
-   "inputs": "61ed659688f7fdbf",
-   "sha": "99cc71569305513a160d117609aa53dff1188499be43443dce43abfa891449a8",
-   "bytes": 16164
+   "inputs": "a31b5bbf36581a01",
+   "sha": "888acb90b212043a430d20beb21e7cf9dacdbeb576c93a92f71f4e750d78dded",
+   "bytes": 15464
   },
   "tourmalet-11240.webp": {
    "park": "tourmalet",
@@ -1380,65 +1359,58 @@
   "tremola-10160.webp": {
    "park": "tremola",
    "s": 10160,
-   "inputs": "8c5f35bde9c30752",
-   "sha": "b1eba21e129fad372016c0792a25197337b0b7edad120bcbe1941e73796faea1",
-   "bytes": 13786
+   "inputs": "38ae6f5ce1692050",
+   "sha": "868c45a495567d4d8bc56e8cc92aac94aa2ca70aba55fa5e20cb738dfb9e831b",
+   "bytes": 14644
   },
   "tremola-20.webp": {
    "park": "tremola",
    "s": 20,
-   "inputs": "6e01c2ec0a407c03",
-   "sha": "1267dda2a8549d6fedcf20d15b01660e765b265b67fa15907d6f700834da2a23",
-   "bytes": 21538
+   "inputs": "87c66753faf47faf",
+   "sha": "7a1b61f0c1a622793c66962a0c417e17eed58fa6514ff799ad44ad53de992ca0",
+   "bytes": 21514
   },
   "tremola-5480.webp": {
    "park": "tremola",
    "s": 5480,
-   "inputs": "468939081a796a3b",
-   "sha": "167d4d2ae6b031d519316bcffde964333cf7a47eea6cee59b92e3ecf6c898a40",
-   "bytes": 17534
+   "inputs": "4796b08641a4abca",
+   "sha": "2e2e84d18e6554066eb66366c13ec3bb277f0e2773695f43acf1e1aca21a6f0e",
+   "bytes": 16978
   },
   "trollstigen-16460.webp": {
    "park": "trollstigen",
    "s": 16460,
-   "inputs": "35b6885dc1a54839",
-   "sha": "6ccf2fda9da391c4cb1f0c0a2507f25780121f9579c445e076aa732f7833cee1",
-   "bytes": 14148
+   "inputs": "f8b9fb161932bf25",
+   "sha": "a74ec316c93ae37f71f621cea29f33e5236d9ef7f20e3b1305001c9f39670dab",
+   "bytes": 14076
   },
   "trollstigen-20.webp": {
    "park": "trollstigen",
    "s": 20,
-   "inputs": "3d08789e5207a573",
-   "sha": "78aaf400881ab2a1715b900f9f20c064f1f30e6ba75163a648258b21445d4ae7",
-   "bytes": 14966
+   "inputs": "940af8c66baf775a",
+   "sha": "961ea8823d3153609d29b86bf6cdd0795c4f906906b3d3310756dda7da5d0641",
+   "bytes": 14962
   },
   "trollstigen-9980.webp": {
    "park": "trollstigen",
    "s": 9980,
-   "inputs": "38dd083e27587a34",
-   "sha": "d2c1aa7068c9bac296c4054b4ea2f33d458650655720f14fd61f9314133a7b2c",
-   "bytes": 15268
-  },
-  "ushuaia-14360.webp": {
-   "park": "ushuaia",
-   "s": 14360,
-   "inputs": "5bfcdbadf51e90a0",
-   "sha": "307c0b65d1ad239dc71b3bf973daadd00333164ae627a90a6f0c60b4e5f4871e",
-   "bytes": 20984
+   "inputs": "37b522d7fb3896f2",
+   "sha": "c8f51b7698d6adf6f11c54e165a8b670627d36af567ee2985e01974fa21396b2",
+   "bytes": 15880
   },
   "ushuaia-20.webp": {
    "park": "ushuaia",
    "s": 20,
-   "inputs": "0b793337b621b1b6",
-   "sha": "d153712a89a53c4f9887d893bbc38df31652818edb06a956a0cf833c23d014ce",
-   "bytes": 18208
+   "inputs": "cedca72ac6341fd9",
+   "sha": "fa389315e8c1d8853a1a3528cbf98266cebdc4d4ab44e4566f560f8799b0bb5e",
+   "bytes": 18184
   },
   "ushuaia-8360.webp": {
    "park": "ushuaia",
    "s": 8360,
-   "inputs": "646df277648a5894",
-   "sha": "0acb9bb6a12389ceda2b18afca49b94f4513f5b8c2ab3d0a7a5c37f98210ea46",
-   "bytes": 11588
+   "inputs": "2ea3b8d1f88e76b2",
+   "sha": "1f106df5e1bb9c0fa32a781a5609d7b9ee40f71fe6c898165b831b2272ca8526",
+   "bytes": 11804
   },
   "uyuni-11770.webp": {
    "park": "uyuni",
@@ -1499,29 +1471,29 @@
   "wuling-13540.webp": {
    "park": "wuling",
    "s": 13540,
-   "inputs": "1c9186edf9008d9c",
-   "sha": "42d9a2a7727591976839ebc57d348c4b1b12264804ce765781852fa21979aaef",
-   "bytes": 14822
+   "inputs": "d51af9a3acfb442c",
+   "sha": "725d2158a36fdb4fc074956ca4d1602582e2e70a511da86e739d185fab6008e6",
+   "bytes": 14706
   },
   "wuling-20.webp": {
    "park": "wuling",
    "s": 20,
-   "inputs": "869bd0745ea639d4",
-   "sha": "4b6b3c81623822b278e39fbb289e0893435661840a842b4e64f5f2e04273dae8",
-   "bytes": 19760
+   "inputs": "43cf4143aaa9c7c1",
+   "sha": "1ceebe14928080635cd8765b47c4f22dddf8b4db66001dad91a26efa37374021",
+   "bytes": 19874
   },
   "wuling-4140.webp": {
    "park": "wuling",
    "s": 4140,
-   "inputs": "06caa0122ed62455",
-   "sha": "21f835d53d55b9bc744883cf58087fd1fafd4799050613f0b14bb3f000e7701e",
-   "bytes": 19370
+   "inputs": "487c089dd3bd43a2",
+   "sha": "88b17fffc177be402d93dc59a4ba42ac6de61c7901eca41fae9ace402603debc",
+   "bytes": 18694
   }
  },
  "checks": {
   "amalfi-10400-fiordo-di-furore.webp": {
    "park": "amalfi",
-   "world": "019103053782b2b4",
+   "world": "95c8c1895210c0a7",
    "ok": false,
    "frac": 0.104,
    "seen": "0/3",
@@ -1529,21 +1501,21 @@
   },
   "amalfi-17400-atrani.webp": {
    "park": "amalfi",
-   "world": "019103053782b2b4",
+   "world": "95c8c1895210c0a7",
    "ok": true,
    "frac": 0.245,
    "seen": "1/3"
   },
   "bigsur-15390-bixby-creek-bridge.webp": {
    "park": "bigsur",
-   "world": "0ea0ef974fdf60dc",
+   "world": "a259c61c134e1e52",
    "ok": true,
    "frac": 0.24,
    "seen": "3/3"
   },
   "castillo-4350-estero-parada.webp": {
    "park": "castillo",
-   "world": "3ae1da35099c12c4",
+   "world": "a4868ba6b816c5ba",
    "ok": false,
    "frac": 0.025,
    "seen": "3/3",
@@ -1556,57 +1528,17 @@
    "frac": 0.365,
    "seen": "2/3"
   },
-  "goingtothesun-44250-triple-arches.webp": {
-   "park": "goingtothesun",
-   "world": "79bb4910a84c76f8",
-   "ok": false,
-   "frac": 0.073,
-   "seen": "3/3",
-   "why": "too small (7 % of the frame)"
-  },
-  "goingtothesun-53230-siyeh-creek-bridge.webp": {
-   "park": "goingtothesun",
-   "world": "79bb4910a84c76f8",
-   "ok": false,
-   "frac": 0.035,
-   "seen": "3/3",
-   "why": "too small (3 % of the frame)"
-  },
   "goingtothesun-59330-baring-creek-bridge.webp": {
    "park": "goingtothesun",
-   "world": "79bb4910a84c76f8",
+   "world": "0716cf6375030a3a",
    "ok": false,
    "frac": 0.119,
    "seen": "3/3",
    "why": "too small (12 % of the frame)"
   },
-  "hetchhetchy-12950-north-shore-bridge.webp": {
-   "park": "hetchhetchy",
-   "world": "911b4bd453c6f29b",
-   "ok": false,
-   "frac": 0.186,
-   "seen": "3/3",
-   "why": "too small (19 % of the frame)"
-  },
-  "hetchhetchy-16430-tuolumne-river-bridge.webp": {
-   "park": "hetchhetchy",
-   "world": "911b4bd453c6f29b",
-   "ok": false,
-   "frac": 0.083,
-   "seen": "3/3",
-   "why": "too small (8 % of the frame)"
-  },
-  "hetchhetchy-26890-south-shore-bridge.webp": {
-   "park": "hetchhetchy",
-   "world": "911b4bd453c6f29b",
-   "ok": false,
-   "frac": 0.089,
-   "seen": "1/3",
-   "why": "too small (9 % of the frame)"
-  },
   "hetchhetchy-3520-wapama-falls-bridges.webp": {
    "park": "hetchhetchy",
-   "world": "911b4bd453c6f29b",
+   "world": "5f03ada83c85d367",
    "ok": false,
    "frac": 0.049,
    "seen": "3/3",
@@ -1614,7 +1546,7 @@
   },
   "hetchhetchy-9980-rancheria-creek-bridge.webp": {
    "park": "hetchhetchy",
-   "world": "911b4bd453c6f29b",
+   "world": "5f03ada83c85d367",
    "ok": false,
    "frac": 0.055,
    "seen": "3/3",
@@ -1622,7 +1554,7 @@
   },
   "jaizkibel-26020-puente-de-la-zurriola.webp": {
    "park": "jaizkibel",
-   "world": "2cfedf2db25eaa3e",
+   "world": "7c62554d8b00853a",
    "ok": false,
    "frac": 0.029,
    "seen": "3/3",
@@ -1630,19 +1562,11 @@
   },
   "kyoto-10460-kamo-ohashi.webp": {
    "park": "kyoto",
-   "world": "5efd21e70038dd76",
+   "world": "bd7f539e14e61b78",
    "ok": false,
    "frac": 0.032,
    "seen": "3/3",
    "why": "too small (3 % of the frame)"
-  },
-  "kyoto-22280-togetsukyo.webp": {
-   "park": "kyoto",
-   "world": "5efd21e70038dd76",
-   "ok": false,
-   "frac": 0.097,
-   "seen": "1/3",
-   "why": "too small (10 % of the frame)"
   },
   "osnabrueck-2220-eversburg-landwehr-bank-and-ditch.webp": {
    "park": "osnabrueck",
@@ -1700,17 +1624,9 @@
   },
   "ushuaia-17330-rio-ovando.webp": {
    "park": "ushuaia",
-   "world": "f6702c3b3a25e701",
+   "world": "ab275229af5ac14e",
    "ok": false,
    "frac": 0.036,
-   "seen": "3/3",
-   "why": "too small (4 % of the frame)"
-  },
-  "ushuaia-18290-rio-lapataia.webp": {
-   "park": "ushuaia",
-   "world": "f6702c3b3a25e701",
-   "ok": false,
-   "frac": 0.041,
    "seen": "3/3",
    "why": "too small (4 % of the frame)"
   }
