@@ -133,7 +133,7 @@ def furka():
     S['groundMesh'].update(easeM=[7, 26], fineRoad=True); S['switchbacks'] = True; S['hairpinWalls'] = {'courses': True, 'minDropM': 1, 'parapetM': .5, 'color': '#96918a'}
     S['verge']['markers']['climbs'] = [{'name': 'Furka', 'fromM': GLE, 'toM': FIN}]
     S['mountainRoad'].update(waterfalls=falls('furka', ((3000, 13600),), R, n=9, reach=(200, 1300), gap=420, wide=(6, 13)), guardwalls=[{'fromM': 1100, 'toM': 13180, 'style': 'wbeam', 'dropM': 4, 'openAtBuildingsM': 14}, {'fromM': 15920, 'toM': FIN - 120, 'dropM': 3, 'openAtBuildingsM': 14}], culverts={'fromM': 1100, 'toM': 13600, 'minDepthM': 2, 'maxCount': 34}, chevrons={'fromM': 700, 'chevronDeg': 55})
-    S['bridges'] = [{'fromM': a, 'toM': b} for a, b in ((4255, 4300), (4880, 4945))]; S['bridgeColors'] = {'structure': '#9c978c', 'rail': '#a8a49a'}
+    S['bridges'] = [{'fromM': a, 'toM': b, 'style': 'haunch'} for a, b in ((4255, 4300), (4880, 4945))]; S['bridgeColors'] = {'structure': '#9c978c', 'rail': '#a8a49a'}   # ([route QC, 21 Dec] the open balustrade read as a flat slab on the pass: a steel-railed girder, as the Swiss build them)
     S['buildingKit'] = kit([{'preset': 'goms'}], reachM=4000)
     S['andenes'] = {'fromM': 0, 'toM': 600, 'widthM': 1.5, 'frontM': 24, 'reachM': 600, 'streetsM': 34, 'maxGrade': .3, 'zones': [[0, 260]], 'forecourts': []}
     S['paving'] = [{'fromM': 0, 'toM': 90, 'reachM': 14, 'color': '#aca698', 'pattern': 'slab'}, {'fromM': GLE - 70, 'toM': GLE + 60, 'reachM': 16, 'color': '#aca698', 'pattern': 'plain'}, {'fromM': BEL - 60, 'toM': BEL + 70, 'reachM': 16, 'color': '#aca698', 'pattern': 'plain'}, {'fromM': FIN - 90, 'toM': END, 'reachM': 20, 'color': '#aca698', 'pattern': 'plain'}]
