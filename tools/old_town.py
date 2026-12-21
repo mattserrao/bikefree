@@ -125,6 +125,23 @@ def old_town(S, stretches, *, seed, sun, baked, colours, hemiI=1.95, sunI=3.5, e
     S['road']['zones'] = sorted(Z, key=lambda z: z['fromM'])
 
 
+# [toolbox regions, 21 Dec 2026] old streets added to routes that had none, in the route's own light (owner: "follow your suggestions"): the stretches where the
+# map's buildings line the road (counted from the footprint plan). The rows' scene writer calls towns() last (tools/italy_scenes.py main).
+TOWNS = {
+    'meteora': ('horio', [(20, 950), (1500, 2450), (12850, 13480)]),      # Kalambaka, Kastraki, Kalambaka again at the lap's end
+    'olympus': ('horio', [(100, 500)]),                                     # Litochoro
+    'glockner': ('tirol', [(20, 700)]),                                     # Fusch
+    'furka': ('tirol', [(20, 300)]),                                        # Oberwald
+    'snaefell': ('manx', [(20, 1100), (20100, 21100)]),                     # Ramsey, Onchan
+}
+
+
+def towns(rid, S):
+    if rid in TOWNS and not S.get('oldTown'):
+        region, st = TOWNS[rid]; old_town(S, st, region=region, seed=sum(map(ord, rid)) % 97, sun=(0, 0), baked='', colours={}, light=False)
+    return S
+
+
 def cut(a, b, holes, pad=0):
     out = [(a, b)]
     for c, d in holes: out = [q for x, y in out for q in ((x, min(y, c - pad)), (max(x, d + pad), y)) if q[1] - q[0] > 1]

@@ -3598,7 +3598,9 @@ lacked. Owner's choices: groups A, B, C; wire into the routes; skip the city hom
 **C. Old-town regions** (`tools/old_town.py` REGIONS)
 - [x] C1 13 new regions: cyclades, horio, mallorca, pyrenees, tirol, manx, taiwan, and on the new weatherboard kit (`town_timber.py`, `wb`) fjord, kiwi, bush, mainstreet, paniolo, austral
 - [x] Tourmalet's two old streets (Luz, Barèges) on `pyrenees`
-- [ ] Other routes: waiting on the owner — `old_town()` also resets a route's light and grade
+- [x] Old streets added in each route's own light (`old_town(light=False)`, `TOWNS` in tools/old_town.py): Meteora (Kalambaka, Kastraki), Olympus (Litochoro),
+  Glockner (Fusch), Furka (Oberwald), Snaefell (Ramsey, Onchan). Owner chose from the comparison shots; Haleakalā has no town on its road;
+  Queenstown, Crown Range, El Chaltén and Ushuaia left as they are; Lofoten, Dalsnibba, Trollstigen, Silverton, Falls and Santorini skipped
 
 **D, E** (endless biomes, Vietnam kit): not in this branch (owner)
 
