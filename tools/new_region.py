@@ -45,7 +45,7 @@ def check(ids):
         if i not in park: no(i, 'no road', 'routes/catalog.json, then python3 tools/build_park_routes.py ' + i); continue
         s = json.loads(read(f'routes/scenes/{i}.json') or '{}')
         for f, how in ((f'routes/scenes/{i}.json', 'the scene script'), (f'routes/scenes/{i}-places.bin.gz', 'python3 tools/build_places.py ' + i), (f'routes/scenes/{i}-terrain.grid.bin.gz', 'python3 tools/build_terrain_grid.py ' + i), (f'routes/scenes/{i}-far.json', f'python3 tools/far_terrain_route.py {i} --snow a,b --cellM 300'),
-                       (f'routes/places/{i}.webp', 'the menu picture, 640 × 360, from a good photo'), (f'tools/sources/settle/{i}.json', 'python3 tools/settle.py ' + i)):
+                       (f'routes/places/{i}.webp', 'the menu picture: a spot in tools/menu-pictures.json, then python3 tools/menu_pictures.py ' + i), (f'tools/sources/settle/{i}.json', 'python3 tools/settle.py ' + i)):
             if not os.path.exists(f): no(i, f'no {f}', how)
         if not s.get('sights'): no(i, 'no sights named', 'scene(sights=[sight(…)])')
         for k in s.get('kits', []):

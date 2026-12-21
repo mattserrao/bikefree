@@ -17,7 +17,7 @@ test('every listed picture is in the repo, and small', () => {
   for (const id of PLACE_HEROES) {
     const f = new URL(`../${PLACE_HERO_DIR}${id}.webp`, import.meta.url);
     assert.ok(existsSync(f), `${id}.webp`);
-    assert.ok(statSync(f).size < 60 * 1024, `${id}.webp under 60 KB`);
+    assert.ok(statSync(f).size < 100 * 1024, `${id}.webp under 100 KB`);   // ([menu pictures, 21 Dec] 960 × 540 at the High setting: tools/menu_pictures.py)
   }
 });
 
