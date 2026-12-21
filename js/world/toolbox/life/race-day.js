@@ -451,8 +451,12 @@ export class RaceDay {
 
   _barriers(F) {
     // metal crowd barriers ("Vauban"): 2.5 m panels on both sides, in grey, merged per 2 km
-    const by = new Map();
-    for (const r of this.cfg.barriers || []) {
+    const by = new Map(), mode = this.cfg.barrierStyle || 'mixed';
+    // ([race-day boards, 21 Dec] owner: boards not everywhere, metal barriers in places too; his choice: alternate by crowd stretch) 'mixed': the start's and
+    //  finish's barriers are boards, and the crowd stretches get barriers too, boards and metal by turns; 'boards' or 'vauban': every barrier the one kind, as written
+    const stretches = (this.cfg.barriers || []).map((r) => ({ ...r, style: r.style || (mode === 'mixed' ? 'boards' : mode) }));
+    if (mode === 'mixed') { let k = 0; for (const c of this.cfg.crowd || []) { if (c.barrier === false || stretches.some((r) => c.fromM < r.toM && c.toM > r.fromM)) continue; stretches.push({ fromM: c.fromM, toM: c.toM, sides: c.sides, style: k++ % 2 ? 'vauban' : 'boards' }); } }
+    for (const r of stretches) {
       const runs = {};
       for (let s = r.fromM; s < Math.min(r.toM, this.end - 1); s += 2.5) {
         const a = F(s), b = F(s + 2.4);
@@ -464,7 +468,7 @@ export class RaceDay {
           // ([route polish 4] and the panels there cross each other: the owner's note on Tokyo's corner — kept to the panels that run along the road, clear of its bend)
           const dx = B.x - A.x, dz = B.z - A.z, len = Math.hypot(dx, dz); if (len < 1.5 || len > 3.3 || (dx * a.fx + dz * a.fz) / len < .93 || (dx * b.fx + dz * b.fz) / len < .93) continue;
           let cut = false; for (let q = -36; q <= 36 && !cut; q += 3) { const c = F(s + q); cut = Math.min(Math.hypot(c.x - A.x, c.z - A.z), Math.hypot(c.x - B.x, c.z - B.z)) < lat - .3; } if (cut) continue;
-          const R = runs[side] ||= [], row = R.length && s - R[R.length - 1].end < 3 ? R[R.length - 1] : (R.push({ list: [] }), R[R.length - 1]); row.end = s; row.list.push({ A, B, ya: Math.max(this.L.heightAt(A.x, A.z), a.y + .05), yb: Math.max(this.L.heightAt(B.x, B.z), b.y + .05), key: Math.floor(s / CARD_CHUNK_M) , side, style: r.style || this.cfg.barrierStyle || 'vauban', cell: Math.floor(s / 2.5 / (r.run || this.cfg.boardRun || 3)) % (this.cfg.boardColors || BOARD_COLORS).length});
+          const R = runs[side] ||= [], row = R.length && s - R[R.length - 1].end < 3 ? R[R.length - 1] : (R.push({ list: [] }), R[R.length - 1]); row.end = s; row.list.push({ A, B, ya: Math.max(this.L.heightAt(A.x, A.z), a.y + .05), yb: Math.max(this.L.heightAt(B.x, B.z), b.y + .05), key: Math.floor(s / CARD_CHUNK_M) , side, style: r.style, cell: Math.floor(s / 2.5 / (r.run || this.cfg.boardRun || 3)) % (this.cfg.boardColors || BOARD_COLORS).length});
         }
       }
       for (const row of Object.values(runs).flat()) if (row.list.length > 3) for (const p of row.list) (by.get(p.key) || by.set(p.key, []).get(p.key)).push(p);   // ([route polish 4] no lone panel left standing in a corner)
@@ -482,11 +486,18 @@ export class RaceDay {
       for (const p of list) {
         const b = P.length / 3;
         P.push(p.A.x, p.ya, p.A.z, p.B.x, p.yb, p.B.z, p.B.x, p.yb + H, p.B.z, p.A.x, p.ya + H, p.A.z);
-        if (boards) { const v0 = 1 - (p.cell + 1) / NB, v1 = 1 - p.cell / NB, [u0, u1] = p.side > 0 ? [1, 0] : [0, 1]; U.push(u0, v0, u1, v0, u1, v1, u0, v1); }   // (the right-hand boards face the road with their back: their mark flipped to read) else U.push(0, 0, 1, 0, 1, 1, 0, 1);
+        // (the right-hand boards face the road with their back: their mark flipped to read)
+        if (boards) { const v0 = 1 - (p.cell + 1) / NB, v1 = 1 - p.cell / NB, [u0, u1] = p.side > 0 ? [1, 0] : [0, 1]; U.push(u0, v0, u1, v0, u1, v1, u0, v1); } else U.push(0, 0, 1, 0, 1, 1, 0, 1);
         I.push(b, b + 1, b + 2, b, b + 2, b + 3);
       }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); g.computeBoundingSphere();
       const mesh = new THREE.Mesh(g, boards ? bmat : mat);
+      if (boards) {   // ([race-day boards] owner: "need bollards on both sides so they feel connected to the ground"; his choice: round posts at the joints) a slim round post at every joint, a little over the board, on a small round foot
+        const post = new THREE.CylinderGeometry(.045, .05, H + .14, 10).translate(0, (H + .14) / 2, 0), foot = new THREE.CylinderGeometry(.13, .15, .05, 12).translate(0, .025, 0), cap = new THREE.SphereGeometry(.055, 10, 6).translate(0, H + .14, 0);
+        const seen = new Set(), at = []; for (const p of list) for (const [Q, y] of [[p.A, p.ya], [p.B, p.yb]]) { const k = `${Math.round(Q.x * 4)},${Math.round(Q.z * 4)}`; if (!seen.has(k)) { seen.add(k); at.push([Q.x, y, Q.z]); } }
+        const parts = [post, foot, cap], pm = this._own(new THREE.MeshStandardMaterial({ color: '#2b2f33', metalness: .4, roughness: .5 }));
+        for (const pg of parts) { const im = new THREE.InstancedMesh(pg, pm, at.length); const M = new THREE.Matrix4(); at.forEach(([x, y, z], i) => im.setMatrixAt(i, M.makeTranslation(x, y - .02, z))); im.computeBoundingSphere(); im.name = `Board posts ${(key * CARD_CHUNK_M / 1000).toFixed(0)} km`; this._chunk(im, 'camps', pg); }
+      }
       mesh.name = `Crowd ${boards ? 'boards' : 'barriers'} ${(key * CARD_CHUNK_M / 1000).toFixed(0)} km`; mesh.castShadow = false;   // (owner, 19 Dec 2026: their thin bars fell on the road as blocks)
      
       this._chunk(mesh, 'camps', g);
