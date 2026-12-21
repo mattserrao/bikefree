@@ -284,6 +284,7 @@ def siena():
     S['finishView'] = {**FINISH_VIEW, 'coastM': 42, 'brakeMps2': 3.4, 'bearingDeg': 140, 'side': 'left', 'pushM': -50, 'liftM': 4, 'pitchDeg': 24, 'arcM': 8, 'arcUpM': 3}   # (back across the Campo: the palace and its tower)
     S['places']['trimM'] = 5.0
     S['preview'] = {'positionM': 10900, 'camera': 'chase'}
+    S['treeRows'] = S.get('treeRows', []) + [{'fromM': 15500, 'toM': 16100, 'lateralM': 11, 'everyM': 13, 'species': ['cipresso0', 'cipresso1', 'leccio0'], 'gap': .3}]   # ([visual review, 21 Dec] Vico Alto's cypresses and holm oaks)
     return S
 
 
