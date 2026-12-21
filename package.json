@@ -57,7 +57,10 @@
     "outwest:country": "${BLENDER_PY:-blender --background --python} tools/blender/outwest/country.py && python3 tools/outwest/country.py && python3 tools/outwest/landforms.py && python3 tools/qc_emptiness.py --map outwest",
     "longvalley:build:noblender": "python3 tools/longvalley/world.py && node tools/build_map.mjs longvalley --offline",
     "scenes:check": "python3 tools/check_scene_scripts.py",
-    "check": "node tools/build_network.mjs --check && node tools/build_routes.mjs --check && python3 tools/build_stadiums.py --check && python3 tools/check_scene_scripts.py"
+    "check": "node tools/build_network.mjs --check && node tools/build_routes.mjs --check && python3 tools/build_stadiums.py --check && python3 tools/check_scene_scripts.py",
+    "qc:route": "python3 tools/qc/route.py",
+    "qc:roofs": "python3 tools/qc/roof_check.py",
+    "qc:backs": "python3 tools/qc/two_sided.py"
   },
   "devDependencies": {
     "@garmin/fitsdk": "^21.221.0",

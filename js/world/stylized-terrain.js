@@ -7,7 +7,7 @@ import { makeGroundMaterial, setGroundHandoff, makeSeaMaterial, makeLakeWaterMat
 import { scenePacks, PACK_META } from './toolbox/packs/index.js';
 import { normalizeScene, lifeKit } from './toolbox/scene-schema.js';
 import { ForestPlanner, TILE_M, makeClearings } from './toolbox/vegetation/forest.js';
-import { TreeEngine, PETAL_GLOW, packKit } from './toolbox/vegetation/tree-engine.js';
+import { TreeEngine, PETAL_GLOW, packKit, laneFit } from './toolbox/vegetation/tree-engine.js';
 import { withTrunks } from './toolbox/vegetation/trunks.js';   // [trunks v2, 20 Dec]
 import { makeEndlessTrees } from './toolbox/vegetation/endless-trees.js';   // [suite]
 import { makeUpstateTrees } from './toolbox/vegetation/upstate-trees.js';   // [hetchhetchy] species the common kit lacks
@@ -1844,6 +1844,11 @@ export class StylizedTerrain {
         let to = this._oneKind.to.get(t.sp) || t.sp; if (!te.kit.species[to]) { if (te.kit.understory[to] || !this._oneKind.other) continue; to = this._oneKind.other; } t.sp = to; const K = te.kit.species[to], n = K?.variants.length || 1; if (n < 2) continue;
         const by = this.index.nearest(t.x, t.z, 24); if (by && segDist(this.index, by.i, t.x, t.z) < 11) continue;      // (beside the road the grown form, whose crown clears the rider: a young one's, or a broad one's, hung over the lane)
         const r = plantHash(t.x * 1.3 + 7, t.z * .9), young = vnoise(t.x / 38, t.z / 38); t.v = K.stages ? Math.min(n - 1, Math.floor(r * (K.shapes || 1))) * (K.stages > 1 ? K.stages : 1) : n >= 4 ? (r < young * .55 ? 1 : r < .62 ? 0 : r < .82 ? 3 : 2) : Math.floor(r * n);
+      }
+      for (let i = trees.length - 1; i >= 0; i--) {      // [route QC, 20 Dec 2026] nothing of a tree below 5.2 m within 4 m of the road's middle: its real limbs (trunks v2), not its crown's table size, decide (KM18: low saman and oak limbs across the lane)
+        const t = trees[i], h = this.index.nearest(t.x, t.z, 22); if (!h) continue; const d = segDist(this.index, h.i, t.x, t.z), e = te.index.get(`${t.sp}:${t.v || 0}`); if (!e) continue;
+        const k = laneFit(e, d, t.s, t.sy ?? t.s); if (k >= 1) continue;
+        if (k < .55) { trees.splice(i, 1); continue; } t.s *= k; t.sy = (t.sy ?? t.s / k) * Math.max(.8, k);
       }
       plantTile(te, `${w.x}/${w.z}`, trees);
       return { x: w.x * TILE_M, z: w.z * TILE_M, size: TILE_M, tier: w.tier, engine: true, lists: {}, group: new THREE.Group() };

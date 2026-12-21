@@ -42,7 +42,7 @@ def shape(a):
     return seen[a]
 for g in W['PL']:
     S = shape(g['asset'])
-    if not S: continue
+    if not S or 'x' not in g: continue      # ([route QC] a model the world did not place: off the map)
     lo, hi, low = S; s = g.get('scale') or 1; s = s if isinstance(s, (int, float)) else max(s); t = math.radians(g.get('rot') or 0); m, off = metre(g['x'], g['z'])
     turn = lambda u, v: (g['x'] + s * (u * math.cos(t) + v * math.sin(t)), g['z'] + s * (-u * math.sin(t) + v * math.cos(t)))
     xy = np.array([turn(u, v) for u, _, v in low]); near = np.hypot(P[:, 0][:, None] - xy[:, 0], P[:, 1][:, None] - xy[:, 1]).min()
