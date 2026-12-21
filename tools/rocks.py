@@ -27,8 +27,13 @@ ROCKS = {
 }
 
 
+# [visual review, round 3, 21 Dec 2026] the cut-face shader (js/world/toolbox/materials/cliff-face.js) where the road's cuts are tall and close
+CUT_FACE = {'angliru': {'cutFace': .9}, 'sacalobra': {'cutFace': .8}, 'tremola': {'cutFace': .8}, 'chapmans': {'cutFace': .9}}
+
+
 def apply(rid, S):
     if rid in ROCKS and 'rocks' not in S: S['rocks'] = ROCKS[rid]
+    if rid in CUT_FACE and S.get('rocks'): S['rocks'] = {**S['rocks'], **CUT_FACE[rid]}
     return S
 
 

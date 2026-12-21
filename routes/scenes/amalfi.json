@@ -23,7 +23,7 @@
   "reflectorPosts": false,
   "roadAlign": {"turns": {"minRadiusM": 11, "maxShiftM": 5, "marginM": 25}},
   "roadStub": {"lengthM": 80, "markings": "it"},
-  "rocks": {"kind": "karst", "amount": 0.6, "sizeM": 8, "veg": 0.5, "crags": 0.4},
+  "rocks": {"kind": "karst", "amount": 0.6, "sizeM": 8, "veg": 0.5, "crags": 0.4, "cutFace": 0.9},
   "scrub": {"kinds": {"garrigue": 4, "thorn": 2, "tussock": 2, "lavender": 1}, "perHa": 170, "stones": 0.7, "tufts": 0.7, "tuftTint": [0.64, 0.74, 0.38], "edge": {"bush": 3, "holly": 2, "bracken": 1}},
   "relief": {"amount": 0.9, "drama": 0.25, "sharpen": 0.9, "gullyM": 400, "depth": 0.2},
   "sky": {"shafts": 1, "flare": 2},
