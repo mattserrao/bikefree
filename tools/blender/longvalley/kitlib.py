@@ -23,7 +23,7 @@ and glass stay plain) — and the export writes, per asset, `trim` (one byte a v
 box projection in metres, 16-bit, `uvScale` of them to the metre: the dominant axis of the face's normal — Y: (x, z), X: (z, y),
 Z: (x, y), in the kit's Y-up frame — which the shader divides by the cell's tile size). A kit without them loads as before.
 """
-import base64, json, math, os, random, struct
+import base64, json, math, os, random, struct, sys
 
 import bpy   # (first: the bpy module brings bmesh and mathutils with it)
 import bmesh
@@ -246,6 +246,8 @@ def export(path, assets, lods=(1.0, .35, .1), scale=50, note='', granite_as=None
             key = name if k == 0 else f'{name}-lod{k}'
             out['assets'][key] = _pack(P, N, C, scale, T, UV)
             stats[key] = len(P) // 3
+    # [route QC, 20 Dec 2026] a back for every face a rider can see from behind (awnings from below, signs and flags from behind, slots under roofs)
+    sys.path.insert(0, os.path.join(ROOT, 'tools/qc')); import two_sided; two_sided.fix_kit(out)
     full = os.path.join(ROOT, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
     json.dump(out, open(full, 'w'), separators=(',', ':'))

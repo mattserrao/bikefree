@@ -346,6 +346,26 @@ export function corridorAlong(engine, place, p, { back = 30, step = 8 } = {}) {
   return pts;
 }
 
+/** [route QC, 20 Dec 2026] A model's reach: the farthest any of its vertices stands from the trunk, in bins of half a metre of height (model units),
+ *  up to 12 m. A broad tree's low limbs (trunks v2: the saman, the oak) reach far wider than its crown's table size says. */
+export function lowReach(geos, binM = .5, n = 24) {
+  const r = new Float32Array(n);
+  for (const g of geos) {
+    const p = g?.attributes?.position; if (!p) continue;
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i), b = Math.floor(y / binM); if (b < 0 || b >= n) continue; const d = Math.hypot(p.getX(i), p.getZ(i)); if (d > r[b]) r[b] = d; }
+  }
+  return r;
+}
+
+/** How much a tree at d m from the road's middle must shrink (1: not at all; 0: it can't stand there) so that nothing of it below 5.2 m comes
+ *  within 4 m of the middle (the lane and the rider's shoulder). s, sy: its scale across and up. */
+export function laneFit(e, d, s, sy, clearM = 4, headM = 5.2) {
+  if (!e?.reach) return 1; let k = 1; const room = d - clearM;
+  if (room <= 0) return 0;
+  for (let b = 0; b < e.reach.length; b++) { if ((b * .5) * sy >= headM) break; const R = e.reach[b] * s; if (R > room) k = Math.min(k, room / R); }
+  return k;
+}
+
 export class TreeEngine {
   // (scene: the world's scene — [tree detail 29 Nov] its environment light, for the atlas's photos)
   constructor({ renderer, parent, quality = 'balanced', uTime, lights, kit, shadows = false, near = 0, nearMarked = false, scene = null, releaseModels = false, depthCards = false, angles = 0, blue = false, fitCells = false, evenSpecies = false, standShade = 0, thinFar = null, sizeBands = false, steadyFar = false, volume = 0, reach = 0, corridorM = 0, swapS = 0, sheen = 0, nearRound = 0, fine = false }) {
@@ -453,6 +473,7 @@ export class TreeEngine {
         const b = new THREE.Box3(); for (const g of [t.wood, t.leaves]) if (g) { if (!g.boundingBox) g.computeBoundingBox(); b.union(g.boundingBox); } e.box = b;   // (kept from before a release: a rebuilt engine — setQuality — reuses the released models)
         // ([zwift-look] the crown's own box — its leaves — for the canopy shade: crownsNear)
         if (t.leaves) { if (!t.leaves.boundingBox) t.leaves.computeBoundingBox(); e.leafBox = t.leaves.boundingBox.clone(); }
+        e.reach = lowReach([t.wood, t.leaves]);   // ([route QC, 20 Dec 2026] how far its wood and leaves reach out at each height: a tree beside the road is kept out of the lane by it)
       }
     });
     e.i = this.entries.length; this.entries.push(e); this.index.set(key, e);

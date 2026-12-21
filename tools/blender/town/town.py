@@ -194,7 +194,14 @@ def eaves(m, W, H, D, out=.75, pitch=.32, raft=.5, gutter=True, col=TILE):
     """a low tiled roof falling to the street, its rafters and boards seen from below, half-round tiles at its edge"""
     x0, x1 = -W / 2 - .02, W / 2 + .02; P = lambda y, t=0: H + .1 + (out - y) * pitch + t; mid = -D / 2; m.face([(x0, out, P(out)), (x1, out, P(out)), (x1, mid, P(mid)), (x0, mid, P(mid))], (0, pitch, 1), '#ffffff' if 0 else col, TI)
     m.face([(x0, -D - .3, P(out) + .1), (x1, -D - .3, P(out) + .1), (x1, mid, P(mid)), (x0, mid, P(mid))], (0, -pitch, 1), col, TI); m.face([(x0, out, P(out) - .06), (x1, out, P(out) - .06), (x1, -.02, P(0) - .06), (x0, -.02, P(0) - .06)], (0, 0, -1), '#7a5a44', WD)
-    for x, s in ((x0, -1), (x1, 1)): m.face([(x, 0, H - .02), (x, -D, H - .02), (x, -D, P(out)), (x, mid, P(mid)), (x, 0, P(0))], (s, 0, 0), '#ffffff', PL, 1); m.face([(x, out, P(out) - .06), (x, out, P(out) + .03), (x, 0, P(0) + .03), (x, 0, P(0) - .06)], (s, 0, 0), '#6b4a36', WD)
+    zb = P(mid) + (P(out) + .1 - P(mid)) * (D / 2) / (D / 2 + .3)
+    for x, s in ((x0, -1), (x1, 1)): m.face([(x, 0, H - .02), (x, -D, H - .02), (x, -D, zb), (x, mid, P(mid)), (x, 0, P(0))], (s, 0, 0), '#ffffff', PL, 1); m.face([(x, out, P(out) - .06), (x, out, P(out) + .03), (x, 0, P(0) + .03), (x, 0, P(0) - .06)], (s, 0, 0), '#6b4a36', WD)
+    # [route QC, 20 Dec 2026] the roof sits 0.3 m over the walls' top: close the band between (front, under the eave's boards; back, under the slope),
+    # and give the back's overhang its underside. Before, a slot ran the whole width at both, and from the road the roof looked lifted off the house
+    # (Chicamocha: Pescadero, Aratoca), with the sky through it from a road above; the gables now reach the back slope too
+    m.face([(x0, 0, H - .02), (x1, 0, H - .02), (x1, 0, P(0) - .05), (x0, 0, P(0) - .05)], (0, 1, 0), '#ffffff', PL, 1)
+    m.face([(x0, -D, H - .02), (x1, -D, H - .02), (x1, -D, zb), (x0, -D, zb)], (0, -1, 0), '#ffffff', PL, 1)
+    m.face([(x0, -D, zb - .01), (x1, -D, zb - .01), (x1, -D - .3, P(out) + .09), (x0, -D - .3, P(out) + .09)], (0, 0, -1), '#7a5a44', WD)
     if m.l == 2: m.box(x0, x1, out - .03, out, P(out) - .08, P(out) + .03, '#6b4a36', WD, skip='b'); return
     n = round(W / raft)
     for i in range(n + 1 if m.l == 0 else 0):
@@ -541,7 +548,13 @@ def bake(m, street):
 def pack(V, I):
     S = 1000 if max(max(abs(c) for c in v[0]) for v in V) < 32 else 500; b = lambda f, x: base64.b64encode(struct.pack(f'<{len(x)}{f}', *x)).decode(); cl = lambda x: max(0, min(255, round(x * 255))); p, n, c, k = [], [], [], []
     for co, N, col, a, glow, paint, gloss, mat in V: p += [round(co.x * S), round(co.z * S), round(-co.y * S), 0]; n += [round(N.x * 127), round(N.z * 127), round(-N.y * 127), 0]; c += [cl(x) for x in col] + [cl(a)]; k += [cl(glow), paint * 80, cl(gloss), mat * 16 + 8]
-    assert len(V) < 65536; return {'s': S, 'n': len(V), 'p': b('h', p), 'm': b('b', n), 'c': b('B', c), 'k': b('B', k), 'i': b('H', [i for t in I for i in t])}
+    assert len(V) < 65536; out = {'s': S, 'n': len(V), 'p': b('h', p), 'm': b('b', n), 'c': b('B', c), 'k': b('B', k), 'i': b('H', [i for t in I for i in t])}
+    backs(out); return out
+
+
+def backs(lod):
+    """[route QC, 20 Dec 2026] a back for every face a rider can see from behind (a slot under a roof, an awning from below): tools/qc/two_sided.py"""
+    sys.path.insert(0, os.path.join(ROOT, 'tools/qc')); import two_sided; two_sided.fix_lod(lod)
 
 
 def write(path, names, note, only=()):

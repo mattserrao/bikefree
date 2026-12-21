@@ -94,7 +94,20 @@ def slab(m, P, t=.09, col=W_, mat=ZN, paint=3, edge=WHITE, under='#8a7256', ep=0
     P = [Vector(p) for p in P]; n = (P[1] - P[0]).cross(P[2] - P[0]).normalized(); n = -n if n.z < 0 else n; up = [p + n * t for p in P]
     m.face(up, n, col, mat, paint); m.face(P, -n, under, WD)
     c = sum(P, Vector()) / len(P)
-    if m.l < 2: [m.face([a, b, b + n * t, a + n * t], ((a + b) / 2 - c) - n * ((a + b) / 2 - c).dot(n), edge, WD, ep) for a, b in zip(P, P[1:] + P[:1])]
+    # (every level: without its edges a far roof is two sheets with a slot between them, open to the sky under the eaves [route QC, 20 Dec 2026])
+    [m.face([a, b, b + n * t, a + n * t], ((a + b) / 2 - c) - n * ((a + b) / 2 - c).dot(n), edge, WD, ep) for a, b in zip(P, P[1:] + P[:1])]
+
+
+def ridge(m, F, Ra, Rb, z, s, t, col, mat, paint, hip=None):
+    """[route QC, 20 Dec 2026] ridge tiles over the line where two slopes meet. Each slope's top lies t above its underside, so the two tops stop short
+    of each other at the ridge and leave a slit open to the sky; seen from a road above (Chicamocha) the roof looks cut in two. A low cap closes it,
+    at every level of detail; on a hip roof the four hips get one too."""
+    c = math.sqrt(1 + s * s); top = z + t * c; w = max(.16, t * 1.6); lift = .025
+    for q in (1, -1): m.face([F(Ra - .04, q * w, top - s * w + lift * .4), F(Rb + .04, q * w, top - s * w + lift * .4), F(Rb + .04, 0, top + lift), F(Ra - .04, 0, top + lift)], (0, 0, 1), col, mat, paint)
+    if hip:
+        A, B, v, e = hip
+        for r, u in ((Ra, A), (Rb, B)):
+            for q in (1, -1): m.bar(F(r, 0, top), F(u, q * v, e + t * c), max(.08, t * .9), col, 4, mat=mat, paint=paint)
 
 
 def roof(m, box, H, h, axis='x', out=.45, gab=.3, kind='tin', edge=WHITE, ep=0, hip=0, rc=None):
@@ -106,6 +119,7 @@ def roof(m, box, H, h, axis='x', out=.45, gab=.3, kind='tin', edge=WHITE, ep=0, 
     for q in (1, -1): slab(m, [F(A, q * (half + out), e), F(B, q * (half + out), e), F(Rb, 0, H + h), F(Ra, 0, H + h)], **k)
     if hip:
         for u, r in ((A, Ra), (B, Rb)): slab(m, [F(u, half + out, e), F(u, -half - out, e), F(r, 0, H + h)], **k)
+    ridge(m, F, Ra, Rb, H + h, s, k['t'], col, mat, paint, hip and (A, B, half + out, e))
     if kind == 'turf' and m.l < 2:
         def at(R): u, v = R.uniform(A, B), R.uniform(-half - out, half + out); return F(u, v, e + k['t'] + (H + h - e) * (1 - abs(v) / (half + out)) + .02)
         m.leaves(int((B - A) * half * 6), at, ('#5f6a3a', '#6f7a40', '#55602f', '#7f8a4a'), .22, (0, 0, 1), .5)
@@ -440,6 +454,7 @@ def church(m, W, D, wall='white', rk='tile', rc=None, tower='front', th=None, sp
         tp = {'f': [d if tower == 'front' else O(0, 1.4, .5, 1.1, .25, d=.25), O(0, th * .55, .55, 1.2, .27, d=.25)]}; bel = O(0, th - 2.2, tw * .4, 1.6, tw * .2, d=.5)
         if belfry: tp = {k: tp.get(k, []) + [bel] for k in 'fblr'}
         vol(m, TB, th, tk, tp, base=base)
+        m.face([(TB[0], TB[2], th - .03), (TB[1], TB[2], th - .03), (TB[1], TB[3], th - .03), (TB[0], TB[3], th - .03)], (0, 0, -1), '#3a342c', IR)      # the belfry's ceiling (from below, through its arches, the sky showed) [route QC]
         for k, L in tp.items():
             with side(m, TB, k):
                 for o in L:
