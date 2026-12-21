@@ -42,6 +42,12 @@ export function planCrags(cfg, { end, index, frameAt, heightAt, solid = [], stre
       if (near(block, x, z, (q) => Math.hypot(q.x - x, q.z - z) < (q.r || 4) + R * .9) || near(taken, x, z, (q) => Math.hypot(q.x - x, q.z - z) < (q.R + R) * .62)) return;
       const steep = Math.min(1.1, Math.atan(t)), rot = t > .12 ? Math.atan2(-gx, -gz) : r * 6.28, q = { asset: `${fam}_${kind}`, x, y: y + H * scale * (.5 - sink) - (t > .62 ? 0 : t * D * scale * .18), z, rot: rot + (h01(x, z) - .5) * .5, tilt: t > .62 ? -(Math.PI / 2 - steep) * .62 : Math.atan(t) * .5, scale, s, R, tone: .84 + .3 * h01(z, x), flip: h01(x, 3) < .5 ? -1 : 1 };
       if (t > .62) { const L = D * scale * .3; q.x += gx / t * L; q.z += gz / t * L; const y2 = heightAt(q.x, q.z); if (Number.isFinite(y2)) q.y = (y + y2) / 2 + H * scale * .08; }      // (its back goes into the hill)
+      { // [route QC, 20 Dec 2026] never above the lowest ground under it: on a sharpened slope the drawn ground (a mesh of cells) lies below the
+        // heights read at its middle, and the stone hung metres in the air (KM18 km 8.3, 12.3, 16.3). Its foot goes to the ground's lowest point
+        // round it; the uphill side runs into the hill, as an outcrop does
+        let lo = Infinity; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; for (const k of [.45, .9]) { const g = heightAt(q.x + Math.cos(a) * R * k, q.z + Math.sin(a) * R * k); if (Number.isFinite(g)) lo = Math.min(lo, g); } }
+        const top = lo + H * scale * (.5 - sink * .6); if (Number.isFinite(lo) && q.y > top) q.y = top;
+      }
       out.push(q); const k = key(x, z); taken.set(k, [...(taken.get(k) || []), q]);
     });
   }
