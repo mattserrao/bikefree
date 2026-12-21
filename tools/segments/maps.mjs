@@ -1106,7 +1106,7 @@ export const MAPS = {
       sets.geant = [['luz', 'Luz-Saint-Sauveur', 200], ['bareges', 'Barèges', 7230], ['super', 'Super-Barèges', 11160]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
       A.push({ id: 'geant', name: 'Up the Bastan', description: 'Ride from Luz-Saint-Sauveur through Barèges to Super-Barèges', icon: 'landmark', criteria: visit('geant') });
       if (c) { A.push({ id: 'climb', name: 'Le Géant', description: 'Climb the Col du Tourmalet from Luz-Saint-Sauveur', icon: 'kom', criteria: c }); A.push({ id: 'climb-90', name: 'Octave Lapize', description: 'Climb the Tourmalet in under 90 minutes', icon: 'kom', criteria: { ...c, maxS: 5400 } }); }
-      if (b) A.push({ id: 'bareges', name: 'Above the trees', description: 'Climb from Barèges to the col', icon: 'kom', criteria: b });
+      if (b) A.push({ id: 'bareges', name: 'Out of Barèges', description: 'Climb from Barèges to the col', icon: 'kom', criteria: b });
       return [...A, ...frenchStage(ctx, 'Col du Tourmalet', 'Ride to the line on the Col du Tourmalet'), ...standardAchievements(ctx, { name: 'Col du Tourmalet', ride: 19, total: [100, 500], firstKom: 'First climber’s prize', allKoms: 'King of the Pyrenees' })];
     },
   },
@@ -1121,7 +1121,7 @@ export const MAPS = {
       sets.hellingen = [['kwaremont', 'Oude Kwaremont', 12400], ['paterberg', 'Paterberg', 13780], ['koppenberg', 'Koppenberg', 19600], ['taaienberg', 'Taaienberg', 25800]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
       A.push({ id: 'hellingen', name: 'De Ronde', description: 'Ride over the Oude Kwaremont, the Paterberg, the Koppenberg and the Taaienberg', icon: 'landmark', criteria: visit('hellingen') });
       if (k) A.push({ id: 'koppenberg', name: 'Feet on the pedals', description: 'Climb the Koppenberg', icon: 'kom', criteria: k });
-      return [...A, ...japanStage(ctx, 'Oudenaarde', 'Ride the loop of the Flemish hills back to Oudenaarde'), ...standardAchievements(ctx, { name: 'Flemish Ardennes', ride: 33, total: [100, 500], firstKom: 'First helling', allKoms: 'Flandrien', allSprints: 'Kasseien sprinter' })];
+      return [...A, ...japanStage(ctx, 'Oudenaarde', 'Ride the loop of the Flemish hills back to Oudenaarde'), ...standardAchievements(ctx, { name: 'Flemish Ardennes', ride: 33, total: [100, 500], firstKom: 'First helling', allKoms: 'King of the Flemish hills', allSprints: 'Kasseien sprinter' })];
     },
   },
   transfagarasan: {

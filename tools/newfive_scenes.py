@@ -96,6 +96,7 @@ def amalfi():
     S['sound'] = {'note': 'the sea far below, scooters and bus horns in the bends, church bells, the crowds of Amalfi', 'base': {'woods': .2, 'open': .35}}
     climbs(S, ('Positano', 0, 1500), ('Ravello', ATR + 200, END - 60))
     S['road']['markings'] = 'it'; zones(S, (0, 600, {'surface': 'fresh', 'tone': 1.15}), (AMA - 300, ATR + 200, {'surface': 'patched', 'tone': 1.25, 'warm': .14}), (RAV - 500, END, {'surface': 'fresh', 'tone': 1.15}))
+    S['qcAccept'] = [{'check': 'path-jog', 'fromM': 18000, 'toM': 18250, 'why': 'the turn out of Atrani’s square onto the Ravello road, as mapped (looked at: a corner, no kink)'}]
     S['bridges'] = [{'fromM': 10480, 'toM': 10570, 'name': 'Fiordo di Furore'}, {'fromM': 17510, 'toM': 17630, 'name': 'Atrani'}]      # (the fjord's bridge and the viaduct over Atrani's beach, where the sea is under the road)
     S['mountainRoad'].update(guardwalls=[{'fromM': 600, 'toM': AMA - 400, 'dropM': 3, 'openAtBuildingsM': 14}, {'fromM': ATR + 400, 'toM': RAV - 400, 'dropM': 3, 'openAtBuildingsM': 14}])
     S['raceDay'] = IT.race(FIN, END, [crowd(0, 220, .6, 2, .85, 'Positano'), crowd(PRA - 80, PRA + 80, .4, 2, .8, 'Praiano'), crowd(AMA - 150, AMA + 150, .8, 2, .9, 'Amalfi'), crowd(FIN - 300, END, 1.2, 3, .95, 'Ravello')],
@@ -126,6 +127,7 @@ def tourmalet():
     climbs(S, ('Col du Tourmalet', 0, END - 40))
     S['road']['markings'] = 'fr'; zones(S, (BAR - 250, BAR + 300, {'surface': 'patched', 'tone': 1.2}), (FIN - 300, END, {'surface': 'fresh', 'tone': 1.1}))
     S['mountainRoad'].update(guardwalls=[{'fromM': 900, 'toM': BAR - 300, 'dropM': 3, 'openAtBuildingsM': 14}, {'fromM': BAR + 400, 'toM': END - 200, 'style': 'wbeam', 'dropM': 3, 'openAtBuildingsM': 14}], chevrons={'fromM': BAR, 'chevronDeg': 50})
+    S['qcAccept'] = [{'check': 'path-jog', 'fromM': 7000, 'toM': 7250, 'why': 'the bend through Barèges’ street, as mapped'}]
     S['verge']['poles'] = [{'fromM': SUP - 500, 'toM': END - 100, 'spacingM': 40}]
     S['raceDay'] = FR.race(FIN, END, [crowd(0, 220, .6, 2, .85, 'Luz-Saint-Sauveur'), crowd(BAR - 120, BAR + 120, .6, 2, .9, 'Barèges'), crowd(SUP - 60, SUP + 80, .5, 2, .9, 'Super-Barèges'),
                                       crowd(END - 2000, END - 800, .7, 2, .92, 'Last bends'), crowd(FIN - 260, END, 1.4, 3, .97, 'Col du Tourmalet')], ['GÉANT', 'TOURMALET', 'PYRÉNÉES ♥'], 30002, kom=[(END - 40, 'Col du Tourmalet')])
@@ -208,6 +210,7 @@ def icefields():
                          ('info', BOW - 300, 'Bow Lake', ()), ('info', LOD + 200, 'Bow Summit', ('Peyto Lake 6 km',)), ('col', END - 30, 'Bow Summit', 2069))
     S['lookouts'] = [{'atM': m, 'side': 'left', 'widthM': 10, 'lengthM': 46, 'style': 'asphalt'} for m in (HEC,)] + [{'atM': CRO, 'side': 'lake', 'widthM': 10, 'lengthM': 46, 'style': 'asphalt'}]
     S['bridges'] = [{'fromM': 35660, 'toM': 35730, 'name': 'Bow River'}]
+    S['qcAccept'] = [{'check': 'lake-side', 'fromM': 33000, 'toM': 33250, 'why': 'the Crowfoot Glacier lookout faces the glacier, not Bow Lake'}]
     S['viewLanes'] = open_view((7000, 8200, 40), (12500, 13600, 40), (HEC - 900, HEC + 700, 44), (24500, 26000, 40), (CRO - 1600, CRO + 600, 50), (BOW - 900, LOD + 300, 50), (39500, END, 40))   # (the valley opens in turn: a chapter each)
     S['lookouts'] += [{'atM': m, 'side': sd, 'widthM': 10, 'lengthM': 40, 'style': 'asphalt'} for m, sd in ((8000, 'right'), (13200, 'left'), (25500, 'right'), (40500, 'left'))]
     S['place'] += [put('al_bobil', m + 8, sd, 8.5, facing='along', clearM=3) for m, sd in ((8000, 'right'), (HEC, 'left'), (25500, 'right'), (CRO, 'left'), (40500, 'left'))] + [put('al_bus', BOW + 60, 'right', 9, facing='along', clearM=4)]
