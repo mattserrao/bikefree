@@ -89,13 +89,5 @@
 "it_vespa|4889.6|right|5.5": [4893.6, "right", 5.5],
 "it_vespa|4888|right|5.5": [4884, "right", 5.5],
 "it_vespa|339.6|right|5.5": [343.6, "right", 5.5],
-"it_vespa|338|right|5.5": [342, "right", 5.5],
-"it_lampione|10385|left|5.1": null,
-"it_lampione|10475|left|5.1": null,
-"it_lampione|10745|left|5.1": null,
-"it_lampione|11195|left|5.1": null,
-"it_lampione|14720|left|5.1": null,
-"it_lampione|14990|left|5.1": null,
-"it_lampione|25890|left|5.1": null,
-"it_lampione|25935|left|5.1": null
+"it_vespa|338|right|5.5": [342, "right", 5.5]
 }
