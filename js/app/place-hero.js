@@ -1,5 +1,6 @@
 // [menu-map] Each place's picture (user, 1 Dec: the menu's right-hand side "should show the preview image for the map in
-// the area that currently shows the route's path"): one 640×360 WebP per place, rendered from the app's own 3D world
+// the area that currently shows the route's path"): one WebP per place (the scenic routes 960×540 at the High setting since 21 Dec: tools/menu_pictures.py and its spots,
+// tools/menu-pictures.json; the others 640×360), rendered from the app's own 3D world
 // (tools/snap_pgh.mjs for the road-graph cities, tools/snap_scene.mjs for the scenic routes, tools/snap_endless.mjs) and
 // kept in routes/places/. The place's map — on the left, where the US map was — shows its routes; this shows the place.
 export const PLACE_HERO_DIR = 'routes/places/';

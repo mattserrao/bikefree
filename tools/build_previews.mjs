@@ -26,7 +26,7 @@ import { serve, findChrome } from './lib/harness.mjs';
 
 export const SIZE = { width: 480, height: 270 };
 export const RENDER = {
-  version: 2,   // bump to re-render everything (a camera or encoding change)
+  version: 3,   // bump to re-render everything (a camera or encoding change) ([menu pictures, 21 Dec] 3: drawn at the High setting)
   scale: 2,     // drawn at 960×540, scaled down (sharper edges than drawing small)
   webp: 0.72,
   time: 'midday', weather: 'clear',
@@ -40,7 +40,7 @@ const args = process.argv.slice(2);
 const opt = (name, dflt) => { const i = args.indexOf(name); if (i < 0) return dflt; const v = args[i + 1]; args.splice(i, 2); return v; };
 const flag = (name) => { const i = args.indexOf(name); if (i < 0) return false; args.splice(i, 1); return true; };
 const only = opt('--only', null), parkOnly = opt('--park', null), limit = Number(opt('--limit', Infinity));
-const quality = opt('--quality', 'balanced');
+const quality = opt('--quality', 'high');   // ([menu pictures, 21 Dec] the pictures at the High setting: the trees, crowds and near detail riders see)
 const check = flag('--check'), planOnly = flag('--plan'), staleOnly = flag('--stale'), software = flag('--software');
 const chrome = opt('--chrome', findChrome());
 
@@ -63,7 +63,7 @@ const inputsOf = (render) => sha(JSON.stringify({ world: worldOf(render.park), r
 // subjects the renderer found out of view or hidden (checks): the picker skips those spots while their world is unchanged
 const renders = readJson(RENDERS, { images: {}, checks: {} });
 renders.checks ||= {};
-for (const [f, c] of Object.entries(renders.checks)) if (c.world !== worldOf(c.park)) delete renders.checks[f];
+for (const [f, c] of Object.entries(renders.checks)) if (!src.item(c.park) || c.world !== worldOf(c.park)) delete renders.checks[f];   // (a route since taken out of the catalog: its checks go — Yosemite's had stopped the tool)
 src.rejected = new Set(Object.entries(renders.checks).filter(([, c]) => !c.ok).map(([f]) => f));
 const plans = planRoutes(src);   // always the whole menu: the manifests list every route
 const images = new Map();        // file → { render, routes }
@@ -147,8 +147,14 @@ async function renderPark(park, files) {
   const first = images.get(files[0]).render;
   const q = new URLSearchParams({ park, clean: '1', quality, pos: String(first.s ?? 0), time: RENDER.time, weather: RENDER.weather });
   const tp = Date.now();
+  const ready = () => window.bfWorld?.terrain && (window.bfWorld.terrain.kit || !window.bfWorld.stylized) && window.bfWorld._camInit && window.bfWorld.rider?.triangles;
   await page.goto(`${base}/tools/world-preview.html?${q}`);
-  await page.waitForFunction(() => window.bfWorld?.terrain && (window.bfWorld.terrain.kit || !window.bfWorld.stylized) && window.bfWorld._camInit && window.bfWorld.rider?.triangles, null, { timeout: 240000, polling: 500 });
+  try { await page.waitForFunction(ready, null, { timeout: 240000, polling: 500 }); } catch (e) {
+    // ([menu pictures, 21 Dec] Pittsburgh's whole city doesn't come up at High in software GL within 4 minutes: that world at Balanced, as before)
+    if (quality === 'balanced') throw e;
+    console.log(`  ${park}: not ready at ${quality} in 240 s — drawn at balanced`); q.set('quality', 'balanced');
+    await page.goto(`${base}/tools/world-preview.html?${q}`); await page.waitForFunction(ready, null, { timeout: 480000, polling: 500 });
+  }
   await page.evaluate(async (cam) => { const pose = await import('/js/world/pose.js'); pose.CAMERAS.postcard = cam; window.bfWorld.camKey = 'postcard'; window.bfWorld._camInit = false; }, RENDER.camera);
   console.log(`  ${park}: world ready in ${Math.round((Date.now() - tp) / 1000)} s`);
   for (const file of files) {

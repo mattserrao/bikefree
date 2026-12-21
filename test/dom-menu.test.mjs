@@ -15,7 +15,7 @@ const cnyFirst = json('routes/cities/cny-presets.json')[0];
 const cnyShots = [{ file: 'cny-a-20.webp', caption: 'Start · Erie Canal', role: 'start', atM: 20 }, { file: 'cny-a-900.webp', caption: 'Climb · Hill Road, 8 %', role: 'climb', atM: 900 }];
 const page = await bootApp({ files: {
   'routes/cities/index.json': { ...cities, cities: cities.cities.filter((c) => c.id === 'cny') },
-  'routes/previews/index.json': { ...previews, routes: { ...previews.routes, [cnyFirst.id]: cnyShots } },
+  'routes/previews/index.json': { ...previews, routes: { ...previews.routes, [cnyFirst.id]: cnyShots, goingtothesun: undefined } },   // ([menu pictures, 21 Dec] every scenic route has pictures now: Going-to-the-Sun's taken out here, for the route with none)
 } });
 const { $, document } = page;
 after(() => page.restore());
@@ -88,7 +88,7 @@ test('route pictures: a route with pictures shows its strip (riding order, lazy)
   assert.equal($('shotCount').textContent, '1 of 3');
   $('shotClose').click();
   assert.ok(!$('shotDlg').open);
-  // Going-to-the-Sun has none: the strip goes
+  // Going-to-the-Sun has none (in this test's manifest): the strip goes
   await pick('builtin-park-goingtothesun');
   assert.ok(box.hidden, 'a route with no pictures shows none');
   assert.equal(box.innerHTML, '');
