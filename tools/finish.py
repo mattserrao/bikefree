@@ -135,8 +135,10 @@ SIGHTS = {
 # opened, the place's mood kept — a softer step than the finished routes' (their own light was tuned with the haze in it).
 #   rid: (fogNearM, fogFarM, airDensity, haze strength, haze rangeM) — floors for the distances, ceilings for the thickness
 AIR_SOFT = {r: (4500, 45000, 1.4e-4, .36, 10000) for r in ('ventoux', 'alpedhuez', 'km18', 'picodeaguila', 'cocora', 'cipressapoggio', 'siena', 'ghisallo', 'sacalobra')}
-AIR_SOFT['sacalobra'] = (5500, 55000, 1e-4, .3, 12000)      # (by the sea, the air low and thick: a little more)
-AIR_SOFT['roubaix'] = (3200, 32000, 2.2e-4, .5, 7000)      # (the north's grey morning stays grey, but the next village shows)
+AIR_SOFT['sacalobra'] = (5500, 55000, 1e-4, .2, 12000)      # (by the sea, the air low and thick: a little more)
+AIR_SOFT['roubaix'] = (3200, 32000, 2.2e-4, .34, 7000)      # (the north's grey morning stays grey, but the next village shows)
+# [visual review, 21 Dec 2026] (owner: clearer air in the cities: a thing 3 km off keeps two thirds of itself)
+AIR_SOFT.update({'tokyo': (2200, 13000, 1.1e-4, .3, 7000), 'kyoto': (2200, 24000, 2e-4, .2, 7000), 'centralpark': (2600, 14000, 1e-4, .2, 9000)})
 
 
 def air_soft(S, near, far, dens, hs, hr):
@@ -147,7 +149,12 @@ def air_soft(S, near, far, dens, hs, hr):
     return S
 
 
+# [visual review, round 3, 21 Dec 2026] snowfields near the road (js/world/toolbox/materials/snowfield.js) on the snowy passes
+SNOWFIELD = {'stelvio': {'amount': 1}, 'glockner': {'amount': 1}}
+
+
 def apply(rid, S):
+    if rid in SNOWFIELD: S['snowfield'] = SNOWFIELD[rid]
     S = homes(rid, S)
     if rid in SIGHTS and not S.get('sights'): S['sights'] = SIGHTS[rid]
     q = FINISH.get(rid)

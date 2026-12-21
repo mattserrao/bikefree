@@ -4,7 +4,7 @@
  "counts": {
   "models": 3081,
   "textures": 57,
-  "kits": 307
+  "kits": 309
  },
  "models": [
   {
@@ -927,9 +927,9 @@
    "kit": "models/alpen/glockner.json",
    "kind": "other",
    "lods": [
-    192,
-    120,
-    72
+    631,
+    168,
+    48
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -40363,6 +40363,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "bigsur",
     "outwest"
    ],
    "landmark": false
@@ -40378,6 +40379,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "bigsur",
     "outwest"
    ],
    "landmark": false
@@ -40393,6 +40395,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "bigsur",
     "outwest"
    ],
    "landmark": false
@@ -40408,6 +40411,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "bigsur",
     "outwest"
    ],
    "landmark": false
@@ -40423,6 +40427,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "bigsur",
     "outwest"
    ],
    "landmark": false
@@ -40438,6 +40443,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "bigsur",
     "outwest"
    ],
    "landmark": false
@@ -48000,12 +48006,14 @@
     "js/world/toolbox/life/figures/rig.js",
     "js/world/toolbox/life/wildlife.js",
     "js/world/toolbox/map-profile.js",
+    "js/world/toolbox/materials/cliff-face.js",
     "js/world/toolbox/materials/graph-ground.js",
     "js/world/toolbox/materials/graph-road.js",
     "js/world/toolbox/materials/lv-trim.js",
     "js/world/toolbox/materials/pbr-sets.js",
     "js/world/toolbox/materials/road-surface.js",
     "js/world/toolbox/materials/rock.js",
+    "js/world/toolbox/materials/snowfield.js",
     "js/world/toolbox/materials/surfaces.js",
     "js/world/toolbox/packs/alps.js",
     "js/world/toolbox/packs/andes.js",
@@ -48151,12 +48159,14 @@
     "js/world/toolbox/life/figures/rig.js",
     "js/world/toolbox/life/wildlife.js",
     "js/world/toolbox/map-profile.js",
+    "js/world/toolbox/materials/cliff-face.js",
     "js/world/toolbox/materials/graph-ground.js",
     "js/world/toolbox/materials/graph-road.js",
     "js/world/toolbox/materials/lv-trim.js",
     "js/world/toolbox/materials/pbr-sets.js",
     "js/world/toolbox/materials/road-surface.js",
     "js/world/toolbox/materials/rock.js",
+    "js/world/toolbox/materials/snowfield.js",
     "js/world/toolbox/materials/surfaces.js",
     "js/world/toolbox/packs/alps.js",
     "js/world/toolbox/packs/andes.js",
@@ -50766,6 +50776,17 @@
    "mapOwned": false
   },
   {
+   "module": "materials/cliff-face.js",
+   "folder": "materials",
+   "exports": [
+    "FAR_M",
+    "CLIFF_FACE_PARS",
+    "cliffFaceColor"
+   ],
+   "desc": "Cut-face rock: what a road cut looks like from the saddle. [visual review, round 3, 21 Dec 2026]",
+   "mapOwned": false
+  },
+  {
    "module": "materials/glsl-noise.js",
    "folder": "materials",
    "exports": [
@@ -50935,6 +50956,18 @@
     "ROCK_GROUND_NORMAL"
    ],
    "desc": "The shared rock: what steep ground, road cuts and the crags standing on them are made of. [shared rocks, 19 Dec 2026]",
+   "mapOwned": false
+  },
+  {
+   "module": "materials/snowfield.js",
+   "folder": "materials",
+   "exports": [
+    "NEAR_M",
+    "SNOWFIELD_PARS",
+    "MID_M",
+    "snowfieldColor"
+   ],
+   "desc": "Snowfields near the road: what a summer snowfield looks like from the saddle. [visual review, round 3, 21 Dec 2026]",
    "mapOwned": false
   },
   {
