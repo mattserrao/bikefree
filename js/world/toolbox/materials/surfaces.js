@@ -7,7 +7,8 @@ import { SURFACE, SURFACE_SUN, SURFACE_GLSL, SURFACE_A, SURFACE_A_ON } from './s
 import { HASH_GLSL, TEX_NOISE_GLSL, NOISE_TEX, FBM_TEX_GLSL, fbmTexture } from './glsl-noise.js';
 import { countryKey } from '../region.js';   // [route polish 3]
 import { ROCK_GROUND_NORMAL, ROCK_PARS, rockGround } from './rock.js';   // [shared rocks]
-import { CLIFF_FACE_PARS, cliffFaceColor } from './cliff-face.js';   // [visual review, round 3] cut-face rock
+import { CLIFF_FACE_PARS, cliffFaceColor } from './cliff-face.js';
+import { SNOWFIELD_PARS, snowfieldColor } from './snowfield.js';   // [visual review, round 3] snowfields near the road   // [visual review, round 3] cut-face rock
 import { PBR_GLSL, GROUND_PBR, ROCK_PBR, PBR_HEX } from './pbr-sets.js';   // [fidelity2] turf and rock near the camera on the route maps
 import { REFLECT as PREV, REFLECT_GLSL as SSR_GLSL } from '../atmosphere/reflect-probe.js';   // [visual rework] the cube capture (High) replaces the screen-space reflections   // [hh water] the lakes mirror last frame's picture (no second render)   // [review 27 Nov] the shared sin-free hash and value noise
 
@@ -38,7 +39,8 @@ const groundNoise = `${HASH_GLSL}${TEX_NOISE_GLSL}${FBM_TEX_GLSL}${NOISE_FNS}`;
 export function makeGroundMaterial(palette, config = {}, farUniform = null, canopyUniform = null, uniforms = {}, vista = null, vkAttr = false, opts = {}) {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .98, side: THREE.DoubleSide });
   const canopy = !!canopyUniform;
-  const cutFace = +(config.rocks?.cutFace || 0);   // ([visual review, round 3] the cut-face shader, materials/cliff-face.js; off unless the scene asks)
+  const cutFace = +(config.rocks?.cutFace || 0);
+  const snowfield = +(config.snowfield?.amount || 0);   // ([visual review, round 3] materials/snowfield.js; off unless the scene asks)   // ([visual review, round 3] the cut-face shader, materials/cliff-face.js; off unless the scene asks)
   // vista kit (js/world/toolbox/atmosphere/vista.js): mountain faces, snow, meadows and canopy that hold up at a distance
   const vk = vistaGroundGLSL(vista, palette, vkAttr), vkCanopy = canopy ? vistaCanopyGLSL(vista, vkAttr) : null;
   // [suite] the common scenery suite's ground: the shared surface detail (turf on the grass, stone dust on the rock)
@@ -51,7 +53,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
   // [osn-v2e] opts.fields { tex, box: (x0, z0, cell) }: the scene's fields drawn in their crops' rows (stylized-terrain.js
   // from the landscape's fieldRaster: scene `fields`); none: the shader is unchanged
   const fields = opts.fields || null;
-  material.customProgramCacheKey = () => `bf-ground-pbr2-${cutFace ? 'cf-' : ''}vista-${!!vk}-${!!vkCanopy}-${vkAttr}-${sd}-tn2${opts.noCut ? '-nocut' : ''}${litter ? '-litter' : ''}${meadow ? '-meadow' : ''}${desert ? '-desert' : ''}${fields ? '-fields' : ''}${opts.rocks ? '-rocks1' : ''}${palette.turfNeutral ? `-turf${palette.turfNeutral}` : ''}`;
+  material.customProgramCacheKey = () => `bf-ground-pbr2-${cutFace ? 'cf-' : ''}${snowfield ? 'sf-' : ''}vista-${!!vk}-${!!vkCanopy}-${vkAttr}-${sd}-tn2${opts.noCut ? '-nocut' : ''}${litter ? '-litter' : ''}${meadow ? '-meadow' : ''}${desert ? '-desert' : ''}${fields ? '-fields' : ''}${opts.rocks ? '-rocks1' : ''}${palette.turfNeutral ? `-turf${palette.turfNeutral}` : ''}`;
   // [subway] holes in the ground (a station's escalator shaft opening): up to 4 rectangles, each {a: (centre x, z,
   // along x, z), b: (half length, half width, on, 0)}, set by the kit that draws what is under them
   const holes = material.userData.holes = { a: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) }, b: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) } };
@@ -93,6 +95,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
     shader.uniforms.bfGrassCol = { value: new THREE.Color(palette.grass || '#6f8a4c') };
     shader.uniforms.bfSnowLine = { value: config.snowLineM || 1000000 };
     if (cutFace) shader.uniforms.bfCutFace = { value: cutFace };
+    if (snowfield) { shader.uniforms.bfSnowfield = { value: snowfield }; shader.uniforms.bfSnowDirt = { value: new THREE.Color(config.snowfield.dirt || '#8d857a') }; }
     // Glacier: the cliffs show the park's rock formations — red and green argillite, grey limestone above, the dark sill
     const formations = config.terrain === 'real-mountain' && palette.argillite;
     if (formations) {
@@ -131,7 +134,8 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
         float bfPw = 0.; vec3 bfPn = vec3(0., 0., 1.); float bfPr = 1.;
         ${vk ? vk.pars : ''}
         ${opts.rocks ? ROCK_PARS : ''}
-        ${cutFace ? CLIFF_FACE_PARS : ''}`)
+        ${cutFace ? CLIFF_FACE_PARS : ''}
+        ${snowfield ? SNOWFIELD_PARS : ''}`)
       .replace(anchor('#include <clipping_planes_fragment>'), `#include <clipping_planes_fragment>
         #ifndef BF_NOCUT
         for (int i = 0; i < 4; i++) {
@@ -266,6 +270,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
         ${vk ? vk.color : ''}
         ${opts.rocks ? rockGround(!!vk) : ''}
         ${cutFace ? cliffFaceColor(config.rocks?.lichen) : ''}
+        ${snowfield ? snowfieldColor(vk ? 'max(bfSnow, vkSnowAll)' : 'bfSnow') : ''}
         ${desert ? `{
           float dk = (1. - bfCliff) * (1. - smoothstep(500., 1500., bfDistance));
           if (dk > .01) {

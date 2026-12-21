@@ -149,7 +149,12 @@ def air_soft(S, near, far, dens, hs, hr):
     return S
 
 
+# [visual review, round 3, 21 Dec 2026] snowfields near the road (js/world/toolbox/materials/snowfield.js) on the snowy passes
+SNOWFIELD = {'stelvio': {'amount': 1}, 'glockner': {'amount': 1}}
+
+
 def apply(rid, S):
+    if rid in SNOWFIELD: S['snowfield'] = SNOWFIELD[rid]
     S = homes(rid, S)
     if rid in SIGHTS and not S.get('sights'): S['sights'] = SIGHTS[rid]
     q = FINISH.get(rid)
