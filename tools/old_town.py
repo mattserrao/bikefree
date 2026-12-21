@@ -94,19 +94,22 @@ REGIONS = {
 }
 
 
-def old_town(S, stretches, *, seed, sun, baked, colours, hemiI=1.95, sunI=3.5, exposure=1.12, saturation=.9, air=.3, strings=True, region=None, walls=None, busy=(), slabs=False, walkM=None, kit=None, tone=.92, lines=False, grade=None, bounce=.36, **town):
+def old_town(S, stretches, *, seed, sun, baked, colours, hemiI=1.95, sunI=3.5, exposure=1.12, saturation=.9, air=.3, strings=True, region=None, walls=None, busy=(), slabs=False, walkM=None, kit=None, tone=.92, lines=False, grade=None, bounce=.36, light=True, **town):
     """[finish pilot, 19 Dec 2026] The old street and its low light, as on Siena: stretches [(fromM, toM)] closed on both sides by the town houses; the scene's own things, pavements and trees there give way. A stretch may name its houses: (fromM, toM, [names]).
-    kit: which of models/town/town-<kit>.json (a list: several); town: anything else of scene "oldTown" (trims, under, wear …)."""
+    kit: which of models/town/town-<kit>.json (a list: several); town: anything else of scene "oldTown" (trims, under, wear …).
+    light=False [toolbox regions, 21 Dec 2026]: the houses and the street only — the route keeps its own time of day, light and grade."""
     g = REGIONS[region or 'it']; kit = kit or g['kit']; walls = walls or g.get('walls'); walkM = walkM or g.get('walkM', 2.9); town = {**{k: g[k] for k in ('trims', 'under', 'wear') if k in g}, **town}; names = g.get('houses'); stretches = [(*q[:2], (q[2] if len(q) > 2 else None) or names, *q[3:]) if names or len(q) > 2 else q for q in stretches]
     own = {(q[0], q[1]): {**({'houses': q[2]} if q[2] else {}), **(q[3] if len(q) > 3 else {})} for q in stretches if len(q) > 2}; stretches = [(q[0], q[1]) for q in stretches]
     inside = lambda m: any(a - 4 <= m <= b + 4 for a, b in stretches); elev, az = sun
-    S['timeOfDay'] = baked; S['lighting'] = {**{k: v for k, v in S['lighting'].items() if k == 'windowM'}, 'baked': baked, 'sun': {'elev': elev, 'az': az}, 'shade': [1, .62], 'fine': {'spanM': 170, 'aheadM': 45, 'zones': [[max(0, a - 40), b + 40] for a, b in stretches]},
-                                             'tune': {'elev': elev, 'az': az, **colours, 'hemiI': hemiI, 'sunI': sunI, 'exposure': exposure}}
-    S['grade'] = {'contact': 0, 'bloom': .12, 'temperature': .02, 'saturation': saturation, 'highlights': [.53, .51, .48]}; S['sky'] = {'shafts': 1, 'flare': 2}
-    S['effects']['grade'] = grade or {'saturation': .92, 'contrast': .07, 'warm': .2, 'lift': .02, 'sun': 1.14, 'sky': .95}
-    S['effects']['sky'] = {'clouds': .22, 'glow': .42, 'burst': 1}; S['atmosphere']['air'] = air
+    if light:
+        S['timeOfDay'] = baked; S['lighting'] = {**{k: v for k, v in S['lighting'].items() if k == 'windowM'}, 'baked': baked, 'sun': {'elev': elev, 'az': az}, 'shade': [1, .62], 'fine': {'spanM': 170, 'aheadM': 45, 'zones': [[max(0, a - 40), b + 40] for a, b in stretches]},
+                                                 'tune': {'elev': elev, 'az': az, **colours, 'hemiI': hemiI, 'sunI': sunI, 'exposure': exposure}}
+        S['grade'] = {'contact': 0, 'bloom': .12, 'temperature': .02, 'saturation': saturation, 'highlights': [.53, .51, .48]}; S['sky'] = {'shafts': 1, 'flare': 2}
+        S['effects']['grade'] = grade or {'saturation': .92, 'contrast': .07, 'warm': .2, 'lift': .02, 'sun': 1.14, 'sky': .95}
+        S['effects']['sky'] = {'clouds': .22, 'glow': .42, 'burst': 1}; S['atmosphere']['air'] = air
     S['oldTown'] = {'kit': [f'models/town/town-{k}.json' for k in ([kit] if isinstance(kit, str) else kit)] + ['models/town/town-things.json'], **town, 'seed': seed, 'stretches': [{'fromM': a, 'toM': b, 'roadM': 3.5, 'walkM': walkM, **({} if slabs else {'slabs': False}), **own.get((a, b), {})} for a, b in stretches], 'busy': [list(q) for q in busy], 'bounce': {'color': '#d0ab86', 'k': bounce}, **({'walls': walls} if walls else {})}
     if strings: S['oldTown']['strings'] = [[a + 30, b - 20, 28] for a, b in stretches if b - a > 90]
+    S.setdefault('andenes', {}).setdefault('zones', []); S.setdefault('mountainRoad', {}); S.setdefault('place', [])      # [toolbox regions] (a route with no terraces, mountain road or placed models yet)
     S['place'] = [p for p in S['place'] if not ('atM' in p and inside(p['atM']) and abs(p.get('lateralM', 0)) < 18 and not p.get('overRoad'))]
     S['mountainRoad']['guardwalls'] = [{**g, 'fromM': a, 'toM': b} for g in S['mountainRoad'].get('guardwalls', []) for a, b in cut(g['fromM'], g['toM'], stretches)]
     old = S.get('paving') or []; S['paving'] = sorted([{**q, 'fromM': a, 'toM': b} for q in old for a, b in cut(q['fromM'], q['toM'], stretches)] + [{'fromM': a, 'toM': b, 'reachM': max([13] + [q['reachM'] for q in old if q['fromM'] < b and q['toM'] > a]), 'color': '#a09584', 'pattern': 'slab'} for a, b in stretches], key=lambda q: q['fromM'])   # (paved ground under the houses: no verge flowers come up through the pavement)
