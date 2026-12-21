@@ -264,7 +264,7 @@ def kyoto():
     Z = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'fresh', 'tone': 1.15, 'warm': .06, **o}
     S['road'] = {'markings': 'fr', 'surface': 'fresh', 'zones': [Z(0, 1500, surface='worn', tone=1.2, pavedM=5.8, centre=0), Z(1500, KIN_ + 100), Z(KIN_ + 100, BAM - 200, pavedM=6.4, centre=.9), Z(BAM - 200, N(35.0176, 135.6768)[0], surface='worn', tone=1.3, warm=.15, pavedM=4.2, centre=0, edges=False), Z(N(35.0176, 135.6768)[0], END, pavedM=6.6, centre=.8)]}
     S['verge'] = {'markers': {'units': 'km', 'climbs': []}, 'poles': [], 'posts': [], 'debris': [], 'reachM': 1300}
-    S['bridges'] = [{'fromM': 10595, 'toM': 10745, 'name': 'Kamo-Ōhashi'}, {'fromM': T0, 'toM': T1, 'name': 'Togetsukyō'}]; S['bridgeColors'] = {'structure': '#8a7a68', 'rail': '#6b4a32'}
+    S['bridges'] = [{'fromM': 10595, 'toM': 10745, 'name': 'Kamo-Ōhashi', 'style': 'haunch'}, {'fromM': T0, 'toM': T1, 'name': 'Togetsukyō', 'style': 'haunch'}]; S['bridgeColors'] = {'structure': '#9a968d', 'rail': '#4b3b2d'}   # ([visual review, 21 Dec] slim dark rails on a grey deck, not thick brown slabs)
     S['groundMesh'].update(fineRoad=True)
     S['poles'] = {'side': 'left', 'spacingM': 38, 'lateralM': 5.9, 'toM': 2000}
     S['buildingKit'] = kit([{'fromM': 0, 'toM': 1900, 'preset': 'machiya'}, {'fromM': 1900, 'toM': YAS - 500, 'preset': 'toshi', 'maxFloors': 5, 'blades': .25, 'archetypes': {'block': .5, 'village': 1, 'cottage': .6}, 'roofs': {'flat': .5, 'tile': .5}, 'forms': {'flat': .5, 'gable': .5}}, {'fromM': YAS - 500, 'toM': HEI + 300, 'preset': 'machiya'},
