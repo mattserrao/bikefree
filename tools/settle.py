@@ -15,7 +15,7 @@ The scripts apply the moves themselves (italy_scenes.main), offline; an entry wh
 import glob, json, math, os, re, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); DIR = os.path.join(HERE, 'sources', 'settle')
 
-KEEP_RUNS = re.compile(r'(klipmuur|takegaki|vigna|wingerd|bejuco|helecho|vine|ivy|fern|wehrstein|paracarr|bollard|guard|borne|mojon|reflector|marker|parapet|pretil)')      # (dry-stone walls on the drop side, bamboo fences, vines: never left out)
+KEEP_RUNS = re.compile(r'(klipmuur|takegaki|vigna|wingerd|bejuco|helecho|vine|ivy|fern|wehrstein|paracarr|bollard|guard|borne|mojon|reflector|marker|parapet|pretil|snokant|stange|snowpole|brøyte|broyte|marcador)')      # (dry-stone walls on the drop side, bamboo fences, vines: never left out)
 CAR = re.compile(r'(auto|coche|car|camper|camioneta|ute|bus|bakkie|taxi|moto|kombi|truck|camion)\d*$')
 
 
