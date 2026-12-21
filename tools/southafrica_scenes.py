@@ -27,7 +27,8 @@ from france_scenes import pinned, road_spots
 from japan_scenes import line
 
 ZA, PRO, SEE, STOF = ['za'], ['h', '#e2849a', '#f7f4ea', '#2f5f4a'], ['h', '#2f6f9a', '#f7f4ea', '#f2b92e'], ['h', '#c17c56', '#f7f4ea', '#4f8f92']
-WORDS = ['GO GO GO!', 'LEKKER!', 'KOM BOET!', 'SHARP SHARP', 'YOU BEAUTY', 'BREK BEEN!', 'TRAP!', 'NOG ’N BERG', 'SHOSHOLOZA', 'EISH!', 'VAMOS BRU', 'HAAIBO!', 'BRAAI AFTER']
+# ([route QC] 'YOU BEAUTY' was Australian: 'MOOI SO!', Afrikaans for well done)
+WORDS = ['GO GO GO!', 'LEKKER!', 'KOM BOET!', 'SHARP SHARP', 'MOOI SO!', 'BREK BEEN!', 'TRAP!', 'NOG ’N BERG', 'SHOSHOLOZA', 'EISH!', 'VAMOS BRU', 'HAAIBO!', 'BRAAI AFTER']
 CARS = ('za_kar', 'za_karb', 'za_bakkie', 'za_kar')
 TREES = {**ITA_TREES, 'bloekom0': 'bloekom', 'bloekom1': 'bloekom', 'soetdoring0': 'soetdoring', 'soetdoring1': 'soetdoring', 'silwerboom0': 'silwerboom', 'silwerboom1': 'silwerboom', 'melkhout0': 'melkhout', 'melkhout1': 'melkhout'}
 CROWNS = {**ITA_CROWNS, 'bloekom': [5, 10], 'soetdoring': [3.6, 2.6], 'silwerboom': [1.8, 2], 'melkhout': [4.2, 2.2]}
