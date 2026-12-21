@@ -20,7 +20,7 @@
   "reflectorPosts": false,
   "roadAlign": {"turns": {"minRadiusM": 11, "maxShiftM": 6, "marginM": 25}},
   "rocks": {"kind": "gneiss", "amount": 1, "sizeM": 11, "veg": 0.6, "crags": 0.8},
-  "scrub": {"kinds": {"garrigue": 2, "bracken": 2, "tussock": 2}, "perHa": 120, "stones": 0.5, "tufts": 0.9, "tuftTint": [0.56, 0.78, 0.3], "high": {"fromM": 1350, "kinds": {"rhodo": 3, "juniper": 2, "tussock": 2}}},
+  "scrub": {"kinds": {"garrigue": 2, "bracken": 2, "tussock": 2}, "perHa": 120, "stones": 0.5, "tufts": 0.9, "tuftTint": [0.56, 0.78, 0.3], "high": {"fromM": 1350, "kinds": {"alpenrose": 3, "juniper": 2, "tussock": 2}}},
   "relief": {"amount": 1, "drama": 0.3, "sharpen": 1, "gullyM": 480, "depth": 0.24},
   "sky": {"shafts": 1, "flare": 2},
   "snowLineM": 2750,

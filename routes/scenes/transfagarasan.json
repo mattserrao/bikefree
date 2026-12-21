@@ -24,7 +24,7 @@
   "roadAlign": {"turns": {"minRadiusM": 10, "maxShiftM": 4, "marginM": 25}},
   "roadStub": {"lengthM": 4, "markings": "it"},
   "rocks": {"kind": "schist", "amount": 1, "sizeM": 11, "veg": 0.5, "crags": 0.9},
-  "scrub": {"kinds": {"bracken": 2, "tussock": 2, "bush": 1}, "perHa": 130, "stones": 0.5, "tufts": 0.9, "tuftTint": [0.56, 0.78, 0.3], "high": {"fromM": 1750, "kinds": {"smirdar": 4, "juniper": 2, "tussock": 2}}, "edge": {"bush": 3, "sapling": 2, "bracken": 3}, "stoneColor": "#85888a", "tuftMaxM": 2350},
+  "scrub": {"kinds": {"bracken": 2, "tussock": 2, "bush": 1}, "perHa": 130, "stones": 0.5, "tufts": 0.9, "tuftTint": [0.56, 0.78, 0.3], "high": {"fromM": 1750, "kinds": {"alpenrose": 4, "juniper": 2, "tussock": 2}}, "edge": {"bush": 3, "sapling": 2, "bracken": 3}, "stoneColor": "#85888a", "tuftMaxM": 2350},
   "relief": {"amount": 1, "drama": 0.3, "sharpen": 1, "gullyM": 460, "depth": 0.24},
   "sky": {"shafts": 1, "flare": 2},
   "snowLineM": 2180,

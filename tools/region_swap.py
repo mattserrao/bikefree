@@ -69,7 +69,7 @@ SWAPS = {
 }
 # a renamed tree's crown in the zones' "crowns" ([radius, crown foot] in metres), where it differs from the kind it replaced
 CROWNS = {'prinari': [3, .8], 'pefko': [3.4, 5], 'pinocarrasco': [3.4, 5], 'elatos': [2.6, 2], 'carballo': [6.5, 4], 'eik': [6.5, 4], 'knotwilg': [3.2, 3], 'pincrochet': [1.9, 1.5], 'sapin': [2.8, 2]}
-FIELDS = ('vegetation', 'treeRows', 'scrub', 'streetTrees')
+FIELDS = ('vegetation', 'treeRows', 'streetTrees')      # (not "scrub": its kinds are the scrub kit's, vegetation/scrub.js)
 VARIANTS = 2      # every [toolbox regions] pack tree has two (0, 1)
 
 
