@@ -469,18 +469,26 @@ export class RaceDay {
     const atlas = boardAtlas(this.cfg.place || {}, (f) => flagAtlas([f]).image, this.cfg.boardColors || null), NB = atlas.n, btex = this._own(new THREE.CanvasTexture(atlas.canvas)); btex.colorSpace = THREE.SRGBColorSpace; btex.anisotropy = 8;
     const cellOf = (run) => (run % 2 === 0 || !atlas.messages ? (run / 2 | 0) % atlas.logos : atlas.logos + ((run - 1) / 2 | 0) % atlas.messages);
     const bmat = this._own(new THREE.MeshStandardMaterial({ map: btex, side: THREE.DoubleSide, metalness: 0, roughness: .7 }));
+    // ([visual review, 21 Dec 2026] a board's back is its plain frame colour: seen from behind (Roubaix's avenue boards from the velodrome) the message read mirrored)
+    bmat.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aRoadN; varying vec3 vRoadN; varying vec3 vBW;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvRoadN = aRoadN; vBW = (modelMatrix * vec4(transformed, 1.)).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRoadN; varying vec3 vBW;').replace('#include <map_fragment>', '#include <map_fragment>\nif (dot(vRoadN, cameraPosition - vBW) < 0.) diffuseColor.rgb = vec3(.16, .17, .19);');
+    };
+    bmat.customProgramCacheKey = () => 'board-back';
     const split = new Map(); for (const [key, list] of by) for (const p of list) { const k = `${key}|${p.style === 'boards' ? 'b' : 'v'}`; (split.get(k) || split.set(k, []).get(k)).push(p); }
     for (const [skey, list] of split) {
       const key = +skey.split('|')[0], boards = skey.endsWith('|b');
-      const P = [], U = [], I = [];
+      const P = [], U = [], I = [], RN = [];
       for (const p of list) {
         const b = P.length / 3;
         P.push(p.A.x, p.ya, p.A.z, p.B.x, p.yb, p.B.z, p.B.x, p.yb + H, p.B.z, p.A.x, p.ya + H, p.A.z);
+        { const ex = p.B.x - p.A.x, ez = p.B.z - p.A.z, l = Math.hypot(ex, ez) || 1, nx = ez / l * p.side, nz = -ex / l * p.side; for (let k = 0; k < 4; k++) RN.push(nx, 0, nz); }   // (toward the road)
         // (the right-hand boards face the road with their back: their mark flipped to read)
         if (boards) { const cl = cellOf(p.cell), v0 = 1 - (cl + 1) / NB, v1 = 1 - cl / NB, [u0, u1] = p.side > 0 ? [1, 0] : [0, 1]; U.push(u0, v0, u1, v0, u1, v1, u0, v1); } else U.push(0, 0, 1, 0, 1, 1, 0, 1);
         I.push(b, b + 1, b + 2, b, b + 2, b + 3);
       }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); g.computeBoundingSphere();
+      if (boards) g.setAttribute('aRoadN', new THREE.Float32BufferAttribute(RN, 3));
       const mesh = new THREE.Mesh(g, boards ? bmat : mat);
       if (boards) {   // ([race-day boards] owner: "need bollards on both sides so they feel connected to the ground"; his choice: round posts at the joints) a slim round post at every joint, a little over the board, on a small round foot
         const post = new THREE.CylinderGeometry(.045, .05, H + .14, 10).translate(0, (H + .14) / 2, 0), foot = new THREE.CylinderGeometry(.13, .15, .05, 12).translate(0, .025, 0), cap = new THREE.SphereGeometry(.055, 10, 6).translate(0, H + .14, 0);
