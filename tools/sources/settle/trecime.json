@@ -1,0 +1,14 @@
+{
+"it_malga|2950|right|42": [2960, "left", 42],
+"it_malga|3300|left|34": [3180, "right", 34],
+"it_utilitaria|700|left|5.9": [710, "left", 6.9],
+"it_utilitaria|690|left|5.9": [670, "left", 6.9],
+"it_vaso|611|left|5.6": [611, "left", 6.6],
+"it_staccionata|1406.0|right|5.93": null,
+"it_staccionata|1412.0|right|6.05": null,
+"it_staccionata|1712.0|right|5.97": null,
+"it_staccionata|1718.0|right|5.87": null,
+"it_staccionata|1724.0|right|5.84": null,
+"it_staccionata|1730.0|right|5.9": null,
+"it_staccionata|1736.0|right|6.03": null
+}
