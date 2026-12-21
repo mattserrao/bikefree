@@ -34,11 +34,5 @@
 "es_coche|5452|right|5.9": null,
 "es_coche|5440|left|5.9": null,
 "es_coche|900|right|5.9": [900, "right", 6.9],
-"es_coche|560|right|5.9": [560, "right", 6.9],
-"it_muretto|554.0|left|5.2": null,
-"it_muretto|1700.0|right|5.2": null,
-"it_muretto|1754.0|right|5.2": null,
-"it_muretto|1760.0|right|5.2": null,
-"it_muretto|4512.0|right|5.2": null,
-"it_muretto|4518.0|right|5.2": null
+"es_coche|560|right|5.9": [560, "right", 6.9]
 }

@@ -38,7 +38,6 @@
 "nz_cutstack|5840|right|11": null,
 "nz_cutstack|5560|right|11": null,
 "nz_woolshedb|10010|right|27": [9975, "right", 27],
-"nz_woolshedb|8650|left|27": [8555, "right", 41],
 "nz_woolshed|10900|right|32": [10805, "right", 32],
 "nz_cutstack|6136|right|9": null,
 "nz_saddle|16012|right|13.5": [16022, "right", 13.5],
@@ -67,9 +66,6 @@
 "nz_rockstack|9240|right|22": [9290, "right", 27],
 "nz_rockstack|6496|right|15": [6516, "right", 15],
 "nz_rockstack|11460|left|15": [11390, "left", 15],
-"nz_hipi|9850|right|14": [9860, "right", 14],
-"nz_hipi|9450|right|18": [9450, "left", 18],
-"nz_hipi|8760|left|13": [8760, "right", 13],
 "nz_cottageb|9110|left|15": [9040, "left", 15],
 "nz_cottage|160|right|13": [168, "right", 13],
 "nz_cottageb|133|left|13": [125, "left", 13],
@@ -97,13 +93,5 @@
 "nz_waka|4820|right|5.9": [4820, "right", 6.9],
 "nz_waka|3000|left|5.9": [3000, "left", 6.9],
 "nz_waka|560|left|5.9": [560, "left", 6.9],
-"nz_waka|300|left|5.9": [296, "left", 5.9],
-"nz_hedge|253|left|10.4": null,
-"nz_hedge|270|left|10.4": null,
-"nz_hedge|287|left|10.4": null,
-"nz_hedge|729|left|10.4": null,
-"nz_hedge|763|left|10.4": null,
-"nz_hedge|1035|left|10.4": null,
-"nz_hedge|1086|left|10.4": null,
-"nz_hedge|1205|right|10.4": null
+"nz_waka|300|left|5.9": [296, "left", 5.9]
 }

@@ -3,16 +3,5 @@
 "es_metro|3990|right|10.4": [4000, "right", 10.4],
 "es_metro|620|right|10.4": [610, "right", 10.4],
 "es_taxi|1486.5|right|9.2": null,
-"es_taxi|1480|right|9.2": null,
-"es_farolam|3966|right|5.9": null,
-"es_farolam|4110|right|5.9": null,
-"es_farolam|4146|right|5.9": null,
-"es_farolam|4378|right|5.9": null,
-"es_farolam|4414|right|5.9": null,
-"es_farolam|4702|right|5.9": null,
-"es_farolam|4810|right|5.9": null,
-"es_farolam|3558|right|5.3": null,
-"es_farolam|3590|right|5.3": null,
-"es_farolam|3622|right|5.3": null,
-"es_farolam|3654|right|5.3": null
+"es_taxi|1480|right|9.2": null
 }
