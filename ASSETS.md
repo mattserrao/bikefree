@@ -67,23 +67,23 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 
 | id | kit | triangles (LOD 0 / 1 / 2) | used by |
 |---|---|---|---|
-| `nz_woolshed` | aotearoa/aoraki.json | 890 / 858 / 466 | aoraki |
+| `nz_woolshed` | aotearoa/aoraki.json | 1021 / 989 / 597 | aoraki |
 | `nz_schistwall` | aotearoa/crown.json | 1632 / 744 / 24 | crownrange |
-| `nz_shop` | aotearoa/crown.json | 230 / 230 / 230 | crownrange |
-| `nz_shopb` | aotearoa/crown.json | 230 / 230 / 230 | crownrange |
-| `nz_shopc` | aotearoa/crown.json | 230 / 230 / 230 | crownrange |
-| `nz_woolshed` | aotearoa/crown.json | 890 / 858 / 466 | crownrange |
-| `nz_woolshedb` | aotearoa/crown.json | 1762 / 1278 / 830 | crownrange |
-| `nz_homer` | aotearoa/milford.json | 1108 / 612 / 336 | milford |
+| `nz_shop` | aotearoa/crown.json | 239 / 239 / 239 | crownrange |
+| `nz_shopb` | aotearoa/crown.json | 239 / 239 / 239 | crownrange |
+| `nz_shopc` | aotearoa/crown.json | 238 / 238 / 238 | crownrange |
+| `nz_woolshed` | aotearoa/crown.json | 1021 / 989 / 597 | crownrange |
+| `nz_woolshedb` | aotearoa/crown.json | 2183 / 1583 / 1044 | crownrange |
+| `nz_homer` | aotearoa/milford.json | 1162 / 637 / 344 | milford |
 | `nz_homer-glow` | aotearoa/milford.json | 36 | milford |
 | `nz_schistwall` | aotearoa/queens.json | 1632 / 744 / 24 | queenstown |
-| `nz_shop` | aotearoa/queens.json | 230 / 230 / 230 | queenstown |
-| `nz_shopb` | aotearoa/queens.json | 230 / 230 / 230 | queenstown |
-| `nz_shopc` | aotearoa/queens.json | 230 / 230 / 230 | queenstown |
-| `nz_woolshedb` | aotearoa/queens.json | 1762 / 830 | queenstown |
-| `gr_spititown` | ellada/meteora.json | 1618 / 32 | meteora |
+| `nz_shop` | aotearoa/queens.json | 239 / 239 / 239 | queenstown |
+| `nz_shopb` | aotearoa/queens.json | 239 / 239 / 239 | queenstown |
+| `nz_shopc` | aotearoa/queens.json | 238 / 238 / 238 | queenstown |
+| `nz_woolshedb` | aotearoa/queens.json | 2183 / 1044 | queenstown |
+| `gr_spititown` | ellada/meteora.json | 1706 / 35 | meteora |
 | `gr_spititown-glow` | ellada/meteora.json | 12 | meteora |
-| `fr_wallace` | france/paris.json | 186 / 144 / 123 | paris |
+| `fr_wallace` | france/paris.json | 230 / 172 / 147 | paris |
 | `fr_au_shop` | fronts/au.json | 1244 / 354 / 90 | — |
 | `fr_sy_cornerblock_r` | fronts/sydney.json | 4377 / 1577 / 195 | — |
 | `fr_sy_narrow` | fronts/sydney.json | 2648 / 752 / 114 | — |
@@ -91,49 +91,49 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `fr_sy_warehouse` | fronts/sydney.json | 9054 / 1260 / 312 | — |
 | `ah_apothiki` | homes/homes-ah.json | 302 / 168 / 118 | — |
 | `ah_ekklisia` | homes/homes-ah.json | 3122 / 1670 / 366 | — |
-| `ah_keramidi` | homes/homes-ah.json | 1586 / 1270 / 350 | — |
+| `ah_keramidi` | homes/homes-ah.json | 1622 / 1306 / 422 | — |
 | `ah_magazi` | homes/homes-ah.json | 2916 / 2354 / 526 | — |
 | `ah_monokatoikia` | homes/homes-ah.json | 3740 / 2798 / 562 | — |
-| `ah_neoklassiko` | homes/homes-ah.json | 4710 / 3492 / 514 | — |
+| `ah_neoklassiko` | homes/homes-ah.json | 4746 / 3528 / 578 | — |
 | `ah_periptero` | homes/homes-ah.json | 108 / 108 / 48 | — |
 | `ah_polykatoikia` | homes/homes-ah.json | 8976 / 6254 / 836 | — |
-| `ap_adobe` | homes/homes-ap.json | 386 / 230 / 100 | — |
+| `ap_adobe` | homes/homes-ap.json | 386 / 230 / 108 | — |
 | `ap_dos` | homes/homes-ap.json | 1636 / 1400 / 370 | — |
-| `ap_iglesia` | homes/homes-ap.json | 4124 / 2540 / 660 | — |
-| `ap_paja` | homes/homes-ap.json | 334 / 186 / 92 | — |
-| `ap_sal` | homes/homes-ap.json | 566 / 374 / 156 | — |
+| `ap_iglesia` | homes/homes-ap.json | 4130 / 2546 / 682 | — |
+| `ap_paja` | homes/homes-ap.json | 338 / 190 / 112 | — |
+| `ap_sal` | homes/homes-ap.json | 570 / 378 / 176 | — |
 | `ap_tapial` | homes/homes-ap.json | 22 / 22 / 22 | — |
-| `ap_tienda` | homes/homes-ap.json | 658 / 516 / 174 | — |
-| `at_aldea` | homes/homes-at.json | 2772 / 2152 / 428 | — |
-| `at_capilla` | homes/homes-at.json | 2488 / 1504 / 292 | — |
-| `at_casa` | homes/homes-at.json | 2444 / 1876 / 422 | — |
-| `at_casona` | homes/homes-at.json | 3808 / 3302 / 672 | — |
-| `at_chigre` | homes/homes-at.json | 2906 / 2276 / 482 | — |
-| `at_cuadra` | homes/homes-at.json | 844 / 326 / 104 | — |
-| `at_horreo` | homes/homes-at.json | 256 / 170 / 136 | — |
-| `bq_borda` | homes/homes-bq.json | 232 / 88 / 54 | — |
-| `bq_caserio` | homes/homes-bq.json | 7876 / 5968 / 942 | — |
-| `bq_eliza` | homes/homes-bq.json | 4814 / 2630 / 668 | — |
-| `bq_etxea` | homes/homes-bq.json | 3986 / 2916 / 606 | — |
+| `ap_tienda` | homes/homes-ap.json | 658 / 516 / 182 | — |
+| `at_aldea` | homes/homes-at.json | 2776 / 2156 / 448 | — |
+| `at_capilla` | homes/homes-at.json | 2492 / 1508 / 312 | — |
+| `at_casa` | homes/homes-at.json | 2448 / 1880 / 442 | — |
+| `at_casona` | homes/homes-at.json | 3844 / 3338 / 744 | — |
+| `at_chigre` | homes/homes-at.json | 2910 / 2280 / 502 | — |
+| `at_cuadra` | homes/homes-at.json | 848 / 330 / 124 | — |
+| `at_horreo` | homes/homes-at.json | 260 / 174 / 156 | — |
+| `bq_borda` | homes/homes-bq.json | 236 / 92 / 74 | — |
+| `bq_caserio` | homes/homes-bq.json | 7880 / 5972 / 962 | — |
+| `bq_eliza` | homes/homes-bq.json | 4820 / 2636 / 690 | — |
+| `bq_etxea` | homes/homes-bq.json | 3990 / 2920 / 626 | — |
 | `bq_fronton` | homes/homes-bq.json | 40 / 40 / 40 | — |
-| `bq_herria` | homes/homes-bq.json | 5816 / 4142 / 704 | — |
-| `bq_sagardotegi` | homes/homes-bq.json | 3630 / 2922 / 516 | — |
-| `ca_barn` | homes/homes-ca.json | 1524 / 596 / 182 | — |
-| `ca_chapel` | homes/homes-ca.json | 7694 / 2822 / 572 | — |
-| `ca_craftsman` | homes/homes-ca.json | 3192 / 1712 / 370 | — |
-| `ca_mission` | homes/homes-ca.json | 1404 / 914 / 338 | — |
-| `ca_ranch` | homes/homes-ca.json | 1852 / 1544 / 390 | — |
-| `ca_redwood` | homes/homes-ca.json | 9976 / 2670 / 428 | — |
-| `ca_store` | homes/homes-ca.json | 6820 / 1396 / 328 | — |
-| `cf_balcon` | homes/homes-cf.json | 3654 / 2788 / 588 | — |
-| `cf_bareque` | homes/homes-cf.json | 1950 / 1006 / 236 | — |
-| `cf_casa` | homes/homes-cf.json | 1490 / 1274 / 296 | — |
-| `cf_esquina` | homes/homes-cf.json | 3776 / 2886 / 550 | — |
-| `cf_finca` | homes/homes-cf.json | 1780 / 1428 / 400 | — |
+| `bq_herria` | homes/homes-bq.json | 5820 / 4146 / 724 | — |
+| `bq_sagardotegi` | homes/homes-bq.json | 3634 / 2926 / 536 | — |
+| `ca_barn` | homes/homes-ca.json | 1528 / 600 / 202 | — |
+| `ca_chapel` | homes/homes-ca.json | 7700 / 2828 / 618 | — |
+| `ca_craftsman` | homes/homes-ca.json | 3196 / 1716 / 398 | — |
+| `ca_mission` | homes/homes-ca.json | 1408 / 918 / 366 | — |
+| `ca_ranch` | homes/homes-ca.json | 1888 / 1580 / 462 | — |
+| `ca_redwood` | homes/homes-ca.json | 9980 / 2674 / 448 | — |
+| `ca_store` | homes/homes-ca.json | 6824 / 1400 / 356 | — |
+| `cf_balcon` | homes/homes-cf.json | 3658 / 2792 / 608 | — |
+| `cf_bareque` | homes/homes-cf.json | 1954 / 1010 / 264 | — |
+| `cf_casa` | homes/homes-cf.json | 1494 / 1278 / 316 | — |
+| `cf_esquina` | homes/homes-cf.json | 3780 / 2890 / 570 | — |
+| `cf_finca` | homes/homes-cf.json | 1816 / 1464 / 472 | — |
 | `cf_guadua` | homes/homes-cf.json | 80 / 68 / 44 | — |
-| `cf_iglesia` | homes/homes-cf.json | 4914 / 2788 / 634 | — |
-| `cf_secadero` | homes/homes-cf.json | 838 / 218 / 118 | — |
-| `cf_tienda` | homes/homes-cf.json | 3072 / 2326 / 504 | — |
+| `cf_iglesia` | homes/homes-cf.json | 4920 / 2794 / 680 | — |
+| `cf_secadero` | homes/homes-cf.json | 842 / 222 / 138 | — |
+| `cf_tienda` | homes/homes-cf.json | 3076 / 2330 / 524 | — |
 | `ck_diplo` | homes/homes-ck.json | 2398 / 2006 / 568 | — |
 | `ck_ekklisia` | homes/homes-ck.json | 1534 / 902 / 332 | — |
 | `ck_kafeneio` | homes/homes-ck.json | 1266 / 990 / 290 | — |
@@ -142,42 +142,42 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `ck_skala` | homes/homes-ck.json | 2930 / 2186 / 446 | — |
 | `ck_tholos` | homes/homes-ck.json | 1480 / 962 / 342 | — |
 | `cr_azotea` | homes/homes-cr.json | 1236 / 1024 / 282 | — |
-| `cr_balcon` | homes/homes-cr.json | 3832 / 2878 / 554 | — |
-| `cr_bodega` | homes/homes-cr.json | 396 / 286 / 120 | — |
-| `cr_casita` | homes/homes-cr.json | 1536 / 1244 / 330 | — |
-| `cr_iglesia` | homes/homes-cr.json | 4872 / 2802 / 660 | — |
+| `cr_balcon` | homes/homes-cr.json | 3836 / 2882 / 574 | — |
+| `cr_bodega` | homes/homes-cr.json | 396 / 286 / 128 | — |
+| `cr_casita` | homes/homes-cr.json | 1540 / 1248 / 358 | — |
+| `cr_iglesia` | homes/homes-cr.json | 4878 / 2808 / 682 | — |
 | `cr_kiosco` | homes/homes-cr.json | 1234 / 990 / 290 | — |
-| `cr_madera` | homes/homes-cr.json | 1700 / 908 / 264 | — |
-| `cw_kelder` | homes/homes-cw.json | 1350 / 780 / 266 | — |
-| `cw_kerk` | homes/homes-cw.json | 4910 / 2788 / 634 | — |
-| `cw_opstal` | homes/homes-cw.json | 2440 / 1860 / 494 | — |
-| `cw_padstal` | homes/homes-cw.json | 1238 / 984 / 298 | — |
-| `cw_villa` | homes/homes-cw.json | 3156 / 2562 / 518 | — |
-| `cw_vissershuis` | homes/homes-cw.json | 1326 / 1040 / 274 | — |
+| `cr_madera` | homes/homes-cr.json | 1704 / 912 / 292 | — |
+| `cw_kelder` | homes/homes-cw.json | 1354 / 784 / 286 | — |
+| `cw_kerk` | homes/homes-cw.json | 4916 / 2794 / 680 | — |
+| `cw_opstal` | homes/homes-cw.json | 2444 / 1864 / 514 | — |
+| `cw_padstal` | homes/homes-cw.json | 1242 / 988 / 326 | — |
+| `cw_villa` | homes/homes-cw.json | 3156 / 2562 / 526 | — |
+| `cw_vissershuis` | homes/homes-cw.json | 1330 / 1044 / 302 | — |
 | `cw_werf` | homes/homes-cw.json | 78 / 78 / 22 | — |
-| `cw_woning` | homes/homes-cw.json | 1818 / 1346 / 384 | — |
-| `dl_bildstock` | homes/homes-dl.json | 70 / 50 / 34 | — |
-| `dl_casa` | homes/homes-dl.json | 6952 / 4324 / 798 | — |
-| `dl_chiesa` | homes/homes-dl.json | 4696 / 2798 / 658 | — |
-| `dl_hotel` | homes/homes-dl.json | 14322 / 9012 / 1320 | — |
-| `dl_maso` | homes/homes-dl.json | 8820 / 5162 / 780 | — |
-| `dl_stadel` | homes/homes-dl.json | 556 / 208 / 124 | — |
-| `dl_stube` | homes/homes-dl.json | 5712 / 2908 / 488 | — |
-| `dp_auberge` | homes/homes-dp.json | 5618 / 4656 / 924 | — |
-| `dp_chalet` | homes/homes-dp.json | 5320 / 3768 / 586 | — |
-| `dp_eglise` | homes/homes-dp.json | 4138 / 2340 / 602 | — |
-| `dp_ferme` | homes/homes-dp.json | 3640 / 2778 / 582 | — |
-| `dp_grange` | homes/homes-dp.json | 312 / 88 / 54 | — |
-| `dp_maison` | homes/homes-dp.json | 2504 / 2020 / 382 | — |
-| `dp_village` | homes/homes-dp.json | 4026 / 3266 / 592 | — |
-| `fj_enebolig` | homes/homes-fj.json | 3204 / 1764 / 362 | — |
-| `fj_hus` | homes/homes-fj.json | 5760 / 3112 / 478 | — |
-| `fj_hytte` | homes/homes-fj.json | 1454 / 726 / 162 | — |
-| `fj_kirke` | homes/homes-fj.json | 9750 / 3478 / 604 | — |
-| `fj_laave` | homes/homes-fj.json | 4340 / 1608 / 314 | — |
-| `fj_landhandel` | homes/homes-fj.json | 6916 / 3322 / 530 | — |
-| `fj_stabbur` | homes/homes-fj.json | 756 / 288 / 88 | — |
-| `fj_sveitser` | homes/homes-fj.json | 7672 / 3752 / 546 | — |
+| `cw_woning` | homes/homes-cw.json | 1822 / 1350 / 404 | — |
+| `dl_bildstock` | homes/homes-dl.json | 74 / 54 / 54 | — |
+| `dl_casa` | homes/homes-dl.json | 6956 / 4328 / 818 | — |
+| `dl_chiesa` | homes/homes-dl.json | 4702 / 2804 / 704 | — |
+| `dl_hotel` | homes/homes-dl.json | 14326 / 9016 / 1340 | — |
+| `dl_maso` | homes/homes-dl.json | 8824 / 5166 / 800 | — |
+| `dl_stadel` | homes/homes-dl.json | 560 / 212 / 144 | — |
+| `dl_stube` | homes/homes-dl.json | 5716 / 2912 / 508 | — |
+| `dp_auberge` | homes/homes-dp.json | 5622 / 4660 / 944 | — |
+| `dp_chalet` | homes/homes-dp.json | 5324 / 3772 / 606 | — |
+| `dp_eglise` | homes/homes-dp.json | 4144 / 2346 / 648 | — |
+| `dp_ferme` | homes/homes-dp.json | 3644 / 2782 / 602 | — |
+| `dp_grange` | homes/homes-dp.json | 316 / 92 / 74 | — |
+| `dp_maison` | homes/homes-dp.json | 2508 / 2024 / 402 | — |
+| `dp_village` | homes/homes-dp.json | 4030 / 3270 / 612 | — |
+| `fj_enebolig` | homes/homes-fj.json | 3208 / 1768 / 390 | — |
+| `fj_hus` | homes/homes-fj.json | 5764 / 3116 / 506 | — |
+| `fj_hytte` | homes/homes-fj.json | 1458 / 730 / 182 | — |
+| `fj_kirke` | homes/homes-fj.json | 9756 / 3484 / 650 | — |
+| `fj_laave` | homes/homes-fj.json | 4344 / 1612 / 334 | — |
+| `fj_landhandel` | homes/homes-fj.json | 6920 / 3326 / 550 | — |
+| `fj_stabbur` | homes/homes-fj.json | 760 / 292 / 108 | — |
+| `fj_sveitser` | homes/homes-fj.json | 7676 / 3756 / 566 | — |
 | `fm_abbeveratoio` | homes/homes-fm.json | 12 / 12 / 12 | js/world/toolbox/city/homes.js |
 | `fm_agrumi` | homes/homes-fm.json | 3012 / 864 / 360 | js/world/toolbox/city/homes.js |
 | `fm_alberello` | homes/homes-fm.json | 1038 / 226 / 58 | js/world/toolbox/city/homes.js |
@@ -209,244 +209,244 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `fm_tuna` | homes/homes-fm.json | 360 / 180 / 36 | js/world/toolbox/city/homes.js |
 | `fm_ulivi` | homes/homes-fm.json | 1928 / 784 / 304 | js/world/toolbox/city/homes.js |
 | `fm_vigna` | homes/homes-fm.json | 1302 / 422 / 70 | js/world/toolbox/city/homes.js |
-| `gm_apothiki` | homes/homes-gm.json | 324 / 172 / 52 | — |
-| `gm_archontiko` | homes/homes-gm.json | 5398 / 3914 / 650 | — |
-| `gm_chorio` | homes/homes-gm.json | 3252 / 2420 / 406 | — |
-| `gm_ekklisia` | homes/homes-gm.json | 3984 / 2376 / 660 | — |
-| `gm_kafeneio` | homes/homes-gm.json | 3336 / 2524 / 484 | — |
-| `gm_petrino` | homes/homes-gm.json | 940 / 760 / 198 | — |
-| `gm_spiti` | homes/homes-gm.json | 2424 / 1836 / 382 | — |
-| `hi_barn` | homes/homes-hi.json | 2864 / 848 / 182 | — |
-| `hi_church` | homes/homes-hi.json | 7698 / 2826 / 572 | — |
-| `hi_plantation` | homes/homes-hi.json | 2276 / 1374 / 370 | — |
-| `hi_ranch` | homes/homes-hi.json | 2440 / 1464 / 360 | — |
-| `hi_single` | homes/homes-hi.json | 1732 / 928 / 264 | — |
-| `hi_store` | homes/homes-hi.json | 2976 / 1458 / 342 | — |
+| `gm_apothiki` | homes/homes-gm.json | 328 / 176 / 72 | — |
+| `gm_archontiko` | homes/homes-gm.json | 5434 / 3950 / 714 | — |
+| `gm_chorio` | homes/homes-gm.json | 3256 / 2424 / 426 | — |
+| `gm_ekklisia` | homes/homes-gm.json | 3990 / 2382 / 682 | — |
+| `gm_kafeneio` | homes/homes-gm.json | 3340 / 2528 / 504 | — |
+| `gm_petrino` | homes/homes-gm.json | 944 / 764 / 218 | — |
+| `gm_spiti` | homes/homes-gm.json | 2428 / 1840 / 402 | — |
+| `hi_barn` | homes/homes-hi.json | 2868 / 852 / 202 | — |
+| `hi_church` | homes/homes-hi.json | 7704 / 2832 / 618 | — |
+| `hi_plantation` | homes/homes-hi.json | 2312 / 1410 / 442 | — |
+| `hi_ranch` | homes/homes-hi.json | 2476 / 1500 / 432 | — |
+| `hi_single` | homes/homes-hi.json | 1736 / 932 / 292 | — |
+| `hi_store` | homes/homes-hi.json | 2980 / 1462 / 370 | — |
 | `ht_dar` | homes/homes-ht.json | 916 / 700 / 210 | — |
 | `ht_hanout` | homes/homes-ht.json | 808 / 622 / 212 | — |
 | `ht_ighrem` | homes/homes-ht.json | 422 / 228 / 118 | — |
 | `ht_jamaa` | homes/homes-ht.json | 1942 / 1374 / 444 | — |
 | `ht_tighremt` | homes/homes-ht.json | 3222 / 2260 / 698 | — |
 | `ht_tigmmi` | homes/homes-ht.json | 2194 / 1884 / 370 | — |
-| `im_byre` | homes/homes-im.json | 840 / 326 / 104 | — |
-| `im_chapel` | homes/homes-im.json | 2958 / 1788 / 324 | — |
-| `im_cottage` | homes/homes-im.json | 1290 / 1026 / 284 | — |
-| `im_farmhouse` | homes/homes-im.json | 2996 / 2496 / 594 | — |
-| `im_shop` | homes/homes-im.json | 2262 / 1886 / 436 | — |
-| `im_terrace` | homes/homes-im.json | 1880 / 1496 / 308 | — |
-| `im_villa` | homes/homes-im.json | 2982 / 2444 / 558 | — |
+| `im_byre` | homes/homes-im.json | 844 / 330 / 124 | — |
+| `im_chapel` | homes/homes-im.json | 2962 / 1792 / 344 | — |
+| `im_cottage` | homes/homes-im.json | 1294 / 1030 / 304 | — |
+| `im_farmhouse` | homes/homes-im.json | 3000 / 2500 / 622 | — |
+| `im_shop` | homes/homes-im.json | 2266 / 1890 / 456 | — |
+| `im_terrace` | homes/homes-im.json | 1884 / 1500 / 328 | — |
+| `im_villa` | homes/homes-im.json | 3018 / 2480 / 622 | — |
 | `jv_hei` | homes/homes-jv.json | 264 / 264 / 36 | — |
-| `jv_heya` | homes/homes-jv.json | 1980 / 1578 / 358 | — |
-| `jv_jinja` | homes/homes-jv.json | 394 / 246 / 152 | — |
-| `jv_jutaku` | homes/homes-jv.json | 5432 / 2784 / 416 | — |
+| `jv_heya` | homes/homes-jv.json | 1980 / 1578 / 366 | — |
+| `jv_jinja` | homes/homes-jv.json | 398 / 250 / 172 | — |
+| `jv_jutaku` | homes/homes-jv.json | 5436 / 2788 / 436 | — |
 | `jv_konbini` | homes/homes-jv.json | 1434 / 1084 / 298 | — |
-| `jv_kura` | homes/homes-jv.json | 470 / 270 / 104 | — |
-| `jv_minka` | homes/homes-jv.json | 1384 / 1124 / 286 | — |
-| `jv_noka` | homes/homes-jv.json | 2716 / 2204 / 484 | — |
-| `kr_kerk` | homes/homes-kr.json | 5444 / 3064 / 658 | — |
-| `kr_opstal` | homes/homes-kr.json | 1816 / 1460 / 404 | — |
-| `kr_platdak` | homes/homes-kr.json | 1450 / 1178 / 276 | — |
-| `kr_skeerhok` | homes/homes-kr.json | 1540 / 602 / 188 | — |
-| `kr_stoep` | homes/homes-kr.json | 1690 / 1352 / 366 | — |
-| `kr_winkel` | homes/homes-kr.json | 1316 / 1028 / 298 | — |
-| `lb_albergo` | homes/homes-lb.json | 12334 / 7726 / 1402 | — |
-| `lb_casa` | homes/homes-lb.json | 5188 / 2750 / 572 | — |
-| `lb_cascina` | homes/homes-lb.json | 5140 / 2880 / 766 | — |
-| `lb_chiesa` | homes/homes-lb.json | 5262 / 3018 / 690 | — |
-| `lb_loggia` | homes/homes-lb.json | 5442 / 2834 / 612 | — |
-| `lb_rustico` | homes/homes-lb.json | 344 / 186 / 92 | — |
-| `lb_villa` | homes/homes-lb.json | 10212 / 6138 / 840 | — |
-| `lf_brygge` | homes/homes-lf.json | 6434 / 3030 / 488 | — |
+| `jv_kura` | homes/homes-jv.json | 474 / 274 / 124 | — |
+| `jv_minka` | homes/homes-jv.json | 1420 / 1160 / 350 | — |
+| `jv_noka` | homes/homes-jv.json | 2752 / 2240 / 556 | — |
+| `kr_kerk` | homes/homes-kr.json | 5450 / 3070 / 704 | — |
+| `kr_opstal` | homes/homes-kr.json | 1852 / 1496 / 476 | — |
+| `kr_platdak` | homes/homes-kr.json | 1450 / 1178 / 284 | — |
+| `kr_skeerhok` | homes/homes-kr.json | 1544 / 606 / 208 | — |
+| `kr_stoep` | homes/homes-kr.json | 1694 / 1356 / 394 | — |
+| `kr_winkel` | homes/homes-kr.json | 1320 / 1032 / 326 | — |
+| `lb_albergo` | homes/homes-lb.json | 12370 / 7762 / 1466 | — |
+| `lb_casa` | homes/homes-lb.json | 5192 / 2754 / 592 | — |
+| `lb_cascina` | homes/homes-lb.json | 5144 / 2884 / 786 | — |
+| `lb_chiesa` | homes/homes-lb.json | 5268 / 3024 / 736 | — |
+| `lb_loggia` | homes/homes-lb.json | 5446 / 2838 / 632 | — |
+| `lb_rustico` | homes/homes-lb.json | 348 / 190 / 112 | — |
+| `lb_villa` | homes/homes-lb.json | 10248 / 6174 / 904 | — |
+| `lf_brygge` | homes/homes-lf.json | 6438 / 3034 / 508 | — |
 | `lf_hjell` | homes/homes-lf.json | 1164 / 1164 / 120 | — |
-| `lf_hus` | homes/homes-lf.json | 6326 / 3226 / 538 | — |
-| `lf_naust` | homes/homes-lf.json | 984 / 276 / 94 | — |
-| `lf_rorbu` | homes/homes-lf.json | 2372 / 1050 / 212 | — |
-| `lg_alta` | homes/homes-lg.json | 6464 / 3758 / 828 | — |
-| `lg_bottega` | homes/homes-lg.json | 5402 / 2984 / 712 | — |
-| `lg_casa` | homes/homes-lg.json | 4780 / 2530 / 616 | — |
-| `lg_chiesa` | homes/homes-lg.json | 5412 / 3082 / 690 | — |
-| `lg_contadina` | homes/homes-lg.json | 4134 / 1988 / 582 | — |
-| `lg_magazzino` | homes/homes-lg.json | 302 / 166 / 80 | — |
-| `lg_villa` | homes/homes-lg.json | 10172 / 6186 / 956 | — |
-| `lx_caveau` | homes/homes-lx.json | 4434 / 2224 / 512 | — |
-| `lx_maison` | homes/homes-lx.json | 6054 / 3404 / 656 | — |
-| `lx_pressoir` | homes/homes-lx.json | 1004 / 414 / 164 | — |
-| `lx_temple` | homes/homes-lx.json | 4262 / 2496 / 602 | — |
-| `lx_vigneron` | homes/homes-lx.json | 6504 / 3840 / 768 | — |
-| `lx_villa` | homes/homes-lx.json | 7120 / 4198 / 768 | — |
-| `ml_casa` | homes/homes-ml.json | 2326 / 1748 / 430 | — |
-| `ml_caseta` | homes/homes-ml.json | 238 / 126 / 40 | — |
-| `ml_celler` | homes/homes-ml.json | 2834 / 2156 / 472 | — |
-| `ml_esglesia` | homes/homes-ml.json | 5172 / 2912 / 724 | — |
+| `lf_hus` | homes/homes-lf.json | 6330 / 3230 / 558 | — |
+| `lf_naust` | homes/homes-lf.json | 988 / 280 / 114 | — |
+| `lf_rorbu` | homes/homes-lf.json | 2376 / 1054 / 232 | — |
+| `lg_alta` | homes/homes-lg.json | 6468 / 3762 / 848 | — |
+| `lg_bottega` | homes/homes-lg.json | 5406 / 2988 / 732 | — |
+| `lg_casa` | homes/homes-lg.json | 4784 / 2534 / 636 | — |
+| `lg_chiesa` | homes/homes-lg.json | 5418 / 3088 / 736 | — |
+| `lg_contadina` | homes/homes-lg.json | 4138 / 1992 / 602 | — |
+| `lg_magazzino` | homes/homes-lg.json | 302 / 166 / 88 | — |
+| `lg_villa` | homes/homes-lg.json | 10208 / 6222 / 1020 | — |
+| `lx_caveau` | homes/homes-lx.json | 4438 / 2228 / 532 | — |
+| `lx_maison` | homes/homes-lx.json | 6058 / 3408 / 676 | — |
+| `lx_pressoir` | homes/homes-lx.json | 1008 / 418 / 184 | — |
+| `lx_temple` | homes/homes-lx.json | 4268 / 2502 / 648 | — |
+| `lx_vigneron` | homes/homes-lx.json | 6508 / 3844 / 788 | — |
+| `lx_villa` | homes/homes-lx.json | 7156 / 4234 / 832 | — |
+| `ml_casa` | homes/homes-ml.json | 2330 / 1752 / 458 | — |
+| `ml_caseta` | homes/homes-ml.json | 238 / 126 / 48 | — |
+| `ml_celler` | homes/homes-ml.json | 2838 / 2160 / 492 | — |
+| `ml_esglesia` | homes/homes-ml.json | 5178 / 2918 / 746 | — |
 | `ml_moli` | homes/homes-ml.json | 142 / 106 / 70 | — |
-| `ml_poble` | homes/homes-ml.json | 3406 / 2668 / 532 | — |
-| `ml_possessio` | homes/homes-ml.json | 4048 / 3286 / 740 | — |
-| `ne_barn` | homes/homes-ne.json | 4368 / 1574 / 296 | — |
-| `ne_capecod` | homes/homes-ne.json | 4632 / 1720 / 352 | — |
-| `ne_church` | homes/homes-ne.json | 12306 / 4198 / 628 | — |
-| `ne_colonial` | homes/homes-ne.json | 11060 / 4736 / 836 | — |
-| `ne_farmhouse` | homes/homes-ne.json | 8312 / 3420 / 608 | — |
+| `ml_poble` | homes/homes-ml.json | 3410 / 2672 / 552 | — |
+| `ml_possessio` | homes/homes-ml.json | 4052 / 3290 / 760 | — |
+| `ne_barn` | homes/homes-ne.json | 4368 / 1574 / 328 | — |
+| `ne_capecod` | homes/homes-ne.json | 4636 / 1724 / 380 | — |
+| `ne_church` | homes/homes-ne.json | 12312 / 4204 / 674 | — |
+| `ne_colonial` | homes/homes-ne.json | 11064 / 4740 / 856 | — |
+| `ne_farmhouse` | homes/homes-ne.json | 8316 / 3424 / 636 | — |
 | `ne_picket` | homes/homes-ne.json | 164 / 104 / 44 | — |
-| `ne_store` | homes/homes-ne.json | 7286 / 3584 / 568 | — |
-| `ne_victorian` | homes/homes-ne.json | 6822 / 3502 / 532 | — |
-| `nf_bourgeoise` | homes/homes-nf.json | 2516 / 2094 / 536 | — |
-| `nf_eglise` | homes/homes-nf.json | 5272 / 2868 / 658 | — |
-| `nf_estaminet` | homes/homes-nf.json | 2290 / 1872 / 460 | — |
-| `nf_ferme` | homes/homes-nf.json | 2318 / 1692 / 554 | — |
-| `nf_hangar` | homes/homes-nf.json | 330 / 130 / 92 | — |
-| `nf_maison` | homes/homes-nf.json | 1482 / 1162 / 320 | — |
-| `nf_rangee` | homes/homes-nf.json | 1824 / 1532 / 386 | — |
-| `ob_church` | homes/homes-ob.json | 2882 / 1696 / 324 | — |
-| `ob_iron` | homes/homes-ob.json | 1486 / 1222 / 356 | — |
-| `ob_miner` | homes/homes-ob.json | 770 / 590 / 196 | — |
-| `ob_pub` | homes/homes-ob.json | 4052 / 3284 / 794 | — |
-| `ob_shed` | homes/homes-ob.json | 868 / 370 / 144 | — |
-| `ob_stone` | homes/homes-ob.json | 1492 / 1232 / 354 | — |
+| `ne_store` | homes/homes-ne.json | 7290 / 3588 / 596 | — |
+| `ne_victorian` | homes/homes-ne.json | 6826 / 3506 / 560 | — |
+| `nf_bourgeoise` | homes/homes-nf.json | 2552 / 2130 / 600 | — |
+| `nf_eglise` | homes/homes-nf.json | 5278 / 2874 / 704 | — |
+| `nf_estaminet` | homes/homes-nf.json | 2294 / 1876 / 480 | — |
+| `nf_ferme` | homes/homes-nf.json | 2326 / 1700 / 594 | — |
+| `nf_hangar` | homes/homes-nf.json | 334 / 134 / 112 | — |
+| `nf_maison` | homes/homes-nf.json | 1486 / 1166 / 340 | — |
+| `nf_rangee` | homes/homes-nf.json | 1828 / 1536 / 406 | — |
+| `ob_church` | homes/homes-ob.json | 2886 / 1700 / 344 | — |
+| `ob_iron` | homes/homes-ob.json | 1490 / 1226 / 384 | — |
+| `ob_miner` | homes/homes-ob.json | 774 / 594 / 224 | — |
+| `ob_pub` | homes/homes-ob.json | 4088 / 3320 / 866 | — |
+| `ob_shed` | homes/homes-ob.json | 872 / 374 / 164 | — |
+| `ob_stone` | homes/homes-ob.json | 1528 / 1268 / 426 | — |
 | `ob_tank` | homes/homes-ob.json | 82 / 42 / 42 | — |
 | `pt_bote` | homes/homes-pt.json | 283 / 171 / 171 | — |
-| `pt_centro` | homes/homes-pt.json | 6818 / 2976 / 498 | — |
+| `pt_centro` | homes/homes-pt.json | 6822 / 2980 / 526 | — |
 | `pt_cerco` | homes/homes-pt.json | 164 / 104 / 48 | — |
-| `pt_chalet` | homes/homes-pt.json | 3164 / 2472 / 524 | — |
-| `pt_chapa` | homes/homes-pt.json | 1638 / 1432 / 414 | — |
-| `pt_cobertizo` | homes/homes-pt.json | 178 / 134 / 64 | — |
-| `pt_ele` | homes/homes-pt.json | 2050 / 1724 / 526 | — |
-| `pt_escuela` | homes/homes-pt.json | 2510 / 1978 / 482 | — |
-| `pt_estancia` | homes/homes-pt.json | 4636 / 2986 / 814 | — |
-| `pt_galpon` | homes/homes-pt.json | 2204 / 1856 / 494 | — |
-| `pt_garaje` | homes/homes-pt.json | 428 / 340 / 126 | — |
-| `pt_hotel` | homes/homes-pt.json | 9060 / 5548 / 812 | — |
+| `pt_chalet` | homes/homes-pt.json | 3168 / 2476 / 544 | — |
+| `pt_chapa` | homes/homes-pt.json | 1646 / 1440 / 454 | — |
+| `pt_cobertizo` | homes/homes-pt.json | 182 / 138 / 84 | — |
+| `pt_ele` | homes/homes-pt.json | 2058 / 1732 / 574 | — |
+| `pt_escuela` | homes/homes-pt.json | 2518 / 1986 / 522 | — |
+| `pt_estancia` | homes/homes-pt.json | 4672 / 3022 / 886 | — |
+| `pt_galpon` | homes/homes-pt.json | 2212 / 1864 / 534 | — |
+| `pt_garaje` | homes/homes-pt.json | 432 / 344 / 146 | — |
+| `pt_hotel` | homes/homes-pt.json | 9072 / 5560 / 880 | — |
 | `pt_huella` | homes/homes-pt.json | 156 / 66 / 20 | — |
-| `pt_iglesia` | homes/homes-pt.json | 6090 / 2936 / 526 | — |
+| `pt_iglesia` | homes/homes-pt.json | 6094 / 2940 / 570 | — |
 | `pt_invernadero` | homes/homes-pt.json | 498 / 258 / 74 | — |
-| `pt_larga` | homes/homes-pt.json | 3126 / 1876 / 472 | — |
-| `pt_lena` | homes/homes-pt.json | 1316 / 105 / 36 | — |
-| `pt_lenera` | homes/homes-pt.json | 2945 / 248 / 94 | — |
+| `pt_larga` | homes/homes-pt.json | 3134 / 1884 / 512 | — |
+| `pt_lena` | homes/homes-pt.json | 1316 / 105 / 44 | — |
+| `pt_lenera` | homes/homes-pt.json | 2945 / 248 / 102 | — |
 | `pt_lupinos` | homes/homes-pt.json | 860 / 368 / 128 | — |
-| `pt_obra` | homes/homes-pt.json | 2176 / 1892 / 470 | — |
-| `pt_panaderia` | homes/homes-pt.json | 1688 / 1238 / 352 | — |
-| `pt_parada` | homes/homes-pt.json | 170 / 156 / 108 | — |
-| `pt_pionero` | homes/homes-pt.json | 4848 / 3602 / 866 | — |
+| `pt_obra` | homes/homes-pt.json | 2180 / 1896 / 490 | — |
+| `pt_panaderia` | homes/homes-pt.json | 1692 / 1242 / 380 | — |
+| `pt_parada` | homes/homes-pt.json | 170 / 156 / 116 | — |
+| `pt_pionero` | homes/homes-pt.json | 4892 / 3646 / 978 | — |
 | `pt_pirca` | homes/homes-pt.json | 100 / 60 / 20 | — |
 | `pt_portillo` | homes/homes-pt.json | 296 / 296 / 92 | — |
 | `pt_surtidor` | homes/homes-pt.json | 1620 / 1374 / 402 | — |
-| `pt_tejuela` | homes/homes-pt.json | 7300 / 2242 / 572 | — |
+| `pt_tejuela` | homes/homes-pt.json | 7308 / 2250 / 620 | — |
 | `pt_tendedero` | homes/homes-pt.json | 168 / 84 / 72 | — |
 | `pt_tubos` | homes/homes-pt.json | 228 / 152 / 152 | — |
-| `pv_bastide` | homes/homes-pv.json | 5436 / 4200 / 768 | — |
+| `pv_bastide` | homes/homes-pv.json | 5472 / 4236 / 832 | — |
 | `pv_borie` | homes/homes-pv.json | 122 / 82 / 62 | — |
-| `pv_cabanon` | homes/homes-pv.json | 238 / 126 / 40 | — |
-| `pv_cave` | homes/homes-pv.json | 2540 / 2090 / 508 | — |
-| `pv_chapelle` | homes/homes-pv.json | 2426 / 1424 / 292 | — |
-| `pv_mas` | homes/homes-pv.json | 3522 / 2780 / 722 | — |
-| `pv_village` | homes/homes-pv.json | 3426 / 2708 / 572 | — |
-| `rk_barn` | homes/homes-rk.json | 4140 / 1526 / 296 | — |
-| `rk_cabin` | homes/homes-rk.json | 1928 / 1078 / 296 | — |
-| `rk_chalet` | homes/homes-rk.json | 3098 / 2346 / 472 | — |
-| `rk_lodge` | homes/homes-rk.json | 8922 / 6418 / 952 | — |
-| `rk_ranch` | homes/homes-rk.json | 3554 / 1946 / 442 | — |
-| `rk_station` | homes/homes-rk.json | 2322 / 1136 / 284 | — |
-| `sb_haus` | homes/homes-sb.json | 5402 / 2896 / 582 | — |
-| `sb_hof` | homes/homes-sb.json | 11820 / 6966 / 936 | — |
-| `sb_kapelle` | homes/homes-sb.json | 2090 / 1220 / 260 | — |
-| `sb_kirche` | homes/homes-sb.json | 4336 / 2496 / 602 | — |
-| `sb_pension` | homes/homes-sb.json | 13840 / 8856 / 1320 | — |
-| `sb_stadl` | homes/homes-sb.json | 756 / 576 / 226 | — |
-| `sb_zuhaus` | homes/homes-sb.json | 6788 / 4360 / 798 | — |
-| `sd_church` | homes/homes-sd.json | 4710 / 2600 / 626 | — |
-| `sd_fibro` | homes/homes-sd.json | 2578 / 1398 / 314 | — |
-| `sd_garage` | homes/homes-sd.json | 170 / 106 / 80 | — |
-| `sd_semi` | homes/homes-sd.json | 1824 / 1490 / 390 | — |
-| `sd_shop` | homes/homes-sd.json | 2704 / 2252 / 534 | — |
-| `sd_terrace` | homes/homes-sd.json | 3542 / 2684 / 502 | — |
-| `sd_walkup` | homes/homes-sd.json | 6218 / 4806 / 904 | — |
-| `sg_adobe` | homes/homes-sg.json | 558 / 370 / 156 | — |
-| `sg_balcon` | homes/homes-sg.json | 1952 / 1308 / 344 | — |
-| `sg_blanca` | homes/homes-sg.json | 2510 / 2066 / 424 | — |
-| `sg_casona` | homes/homes-sg.json | 3160 / 2222 / 550 | — |
-| `sg_chicha` | homes/homes-sg.json | 740 / 536 / 238 | — |
-| `sg_ichu` | homes/homes-sg.json | 334 / 186 / 92 | — |
-| `sg_iglesia` | homes/homes-sg.json | 5726 / 3324 / 756 | — |
+| `pv_cabanon` | homes/homes-pv.json | 238 / 126 / 48 | — |
+| `pv_cave` | homes/homes-pv.json | 2544 / 2094 / 528 | — |
+| `pv_chapelle` | homes/homes-pv.json | 2430 / 1428 / 312 | — |
+| `pv_mas` | homes/homes-pv.json | 3526 / 2784 / 742 | — |
+| `pv_village` | homes/homes-pv.json | 3430 / 2712 / 592 | — |
+| `rk_barn` | homes/homes-rk.json | 4140 / 1526 / 328 | — |
+| `rk_cabin` | homes/homes-rk.json | 1932 / 1082 / 324 | — |
+| `rk_chalet` | homes/homes-rk.json | 3102 / 2350 / 492 | — |
+| `rk_lodge` | homes/homes-rk.json | 8926 / 6422 / 972 | — |
+| `rk_ranch` | homes/homes-rk.json | 3558 / 1950 / 470 | — |
+| `rk_station` | homes/homes-rk.json | 2326 / 1140 / 312 | — |
+| `sb_haus` | homes/homes-sb.json | 5406 / 2900 / 602 | — |
+| `sb_hof` | homes/homes-sb.json | 11824 / 6970 / 956 | — |
+| `sb_kapelle` | homes/homes-sb.json | 2094 / 1224 / 280 | — |
+| `sb_kirche` | homes/homes-sb.json | 4342 / 2502 / 648 | — |
+| `sb_pension` | homes/homes-sb.json | 13844 / 8860 / 1340 | — |
+| `sb_stadl` | homes/homes-sb.json | 760 / 580 / 246 | — |
+| `sb_zuhaus` | homes/homes-sb.json | 6792 / 4364 / 818 | — |
+| `sd_church` | homes/homes-sd.json | 4716 / 2606 / 672 | — |
+| `sd_fibro` | homes/homes-sd.json | 2582 / 1402 / 342 | — |
+| `sd_garage` | homes/homes-sd.json | 170 / 106 / 88 | — |
+| `sd_semi` | homes/homes-sd.json | 1860 / 1526 / 462 | — |
+| `sd_shop` | homes/homes-sd.json | 2704 / 2252 / 542 | — |
+| `sd_terrace` | homes/homes-sd.json | 3546 / 2688 / 530 | — |
+| `sd_walkup` | homes/homes-sd.json | 6254 / 4842 / 968 | — |
+| `sg_adobe` | homes/homes-sg.json | 562 / 374 / 176 | — |
+| `sg_balcon` | homes/homes-sg.json | 1956 / 1312 / 364 | — |
+| `sg_blanca` | homes/homes-sg.json | 2514 / 2070 / 444 | — |
+| `sg_casona` | homes/homes-sg.json | 3196 / 2258 / 614 | — |
+| `sg_chicha` | homes/homes-sg.json | 744 / 540 / 266 | — |
+| `sg_ichu` | homes/homes-sg.json | 338 / 190 / 112 | — |
+| `sg_iglesia` | homes/homes-sg.json | 5732 / 3330 / 778 | — |
 | `sg_pirca` | homes/homes-sg.json | 142 / 38 / 22 | — |
 | `sh_auberge` | homes/homes-sh.json | 4178 / 3276 / 674 | — |
 | `sh_dar` | homes/homes-sh.json | 1170 / 744 / 234 | — |
 | `sh_hanout` | homes/homes-sh.json | 1176 / 746 / 266 | — |
 | `sh_ksar` | homes/homes-sh.json | 2326 / 1808 / 350 | — |
 | `sh_saguia` | homes/homes-sh.json | 90 / 42 / 10 | — |
-| `sh_zriba` | homes/homes-sh.json | 604 / 258 / 116 | — |
-| `st_casa` | homes/homes-st.json | 1498 / 1202 / 296 | — |
-| `st_esquina` | homes/homes-st.json | 4064 / 3224 / 644 | — |
-| `st_establo` | homes/homes-st.json | 420 / 246 / 136 | — |
-| `st_finca` | homes/homes-st.json | 2068 / 1664 / 440 | — |
-| `st_iglesia` | homes/homes-st.json | 5344 / 2890 / 692 | — |
-| `st_larga` | homes/homes-st.json | 1926 / 1538 / 432 | — |
-| `st_tapia` | homes/homes-st.json | 34 / 34 / 18 | — |
-| `st_tienda` | homes/homes-st.json | 1262 / 984 / 272 | — |
-| `sw_chalet` | homes/homes-sw.json | 7092 / 4266 / 628 | — |
-| `sw_gasthaus` | homes/homes-sw.json | 10312 / 6360 / 912 | — |
-| `sw_haus` | homes/homes-sw.json | 3800 / 2310 / 436 | — |
-| `sw_kapelle` | homes/homes-sw.json | 2510 / 1504 / 292 | — |
-| `sw_raccard` | homes/homes-sw.json | 654 / 276 / 136 | — |
-| `sw_stall` | homes/homes-sw.json | 756 / 576 / 226 | — |
-| `sz_bach` | homes/homes-sz.json | 2082 / 1208 / 258 | — |
-| `sz_bungalow` | homes/homes-sz.json | 1630 / 1270 / 328 | — |
-| `sz_church` | homes/homes-sz.json | 8106 / 2934 / 572 | — |
-| `sz_lodge` | homes/homes-sz.json | 5306 / 4012 / 842 | — |
-| `sz_schist` | homes/homes-sz.json | 1160 / 936 / 262 | — |
-| `sz_store` | homes/homes-sz.json | 3304 / 1650 / 346 | — |
-| `sz_villa` | homes/homes-sz.json | 3050 / 1854 / 422 | — |
-| `sz_woolshed` | homes/homes-sz.json | 1540 / 602 / 188 | — |
-| `tc_casa` | homes/homes-tc.json | 2982 / 2050 / 492 | — |
-| `tc_chiesa` | homes/homes-tc.json | 4202 / 2450 / 626 | — |
-| `tc_grotto` | homes/homes-tc.json | 564 / 372 / 150 | — |
-| `tc_rustico` | homes/homes-tc.json | 1214 / 934 / 316 | — |
-| `tc_stalla` | homes/homes-tc.json | 228 / 88 / 54 | — |
-| `tc_villa` | homes/homes-tc.json | 5930 / 3068 / 592 | — |
-| `ts_bottega` | homes/homes-ts.json | 4804 / 2452 / 548 | — |
-| `ts_casetta` | homes/homes-ts.json | 3148 / 1338 / 376 | — |
-| `ts_colombaia` | homes/homes-ts.json | 6160 / 3636 / 924 | — |
-| `ts_colonica` | homes/homes-ts.json | 5608 / 3200 / 888 | — |
-| `ts_fienile` | homes/homes-ts.json | 386 / 198 / 92 | — |
-| `ts_paese` | homes/homes-ts.json | 6024 / 3398 / 648 | — |
-| `ts_pietra` | homes/homes-ts.json | 4584 / 2382 / 576 | — |
-| `ts_pieve` | homes/homes-ts.json | 5212 / 2912 / 724 | — |
-| `tw_dian` | homes/homes-tw.json | 2550 / 2038 / 502 | — |
-| `tw_gongliao` | homes/homes-tw.json | 796 / 342 / 128 | — |
-| `tw_loufang` | homes/homes-tw.json | 5118 / 3700 / 594 | — |
-| `tw_miao` | homes/homes-tw.json | 1768 / 1384 / 370 | — |
-| `tw_sanheyuan` | homes/homes-tw.json | 2224 / 1608 / 606 | — |
-| `tw_toutian` | homes/homes-tw.json | 4928 / 3582 / 636 | — |
+| `sh_zriba` | homes/homes-sh.json | 608 / 262 / 136 | — |
+| `st_casa` | homes/homes-st.json | 1502 / 1206 / 316 | — |
+| `st_esquina` | homes/homes-st.json | 4068 / 3228 / 664 | — |
+| `st_establo` | homes/homes-st.json | 424 / 250 / 156 | — |
+| `st_finca` | homes/homes-st.json | 2104 / 1700 / 512 | — |
+| `st_iglesia` | homes/homes-st.json | 5350 / 2896 / 714 | — |
+| `st_larga` | homes/homes-st.json | 1930 / 1542 / 460 | — |
+| `st_tapia` | homes/homes-st.json | 34 / 34 / 34 | — |
+| `st_tienda` | homes/homes-st.json | 1266 / 988 / 292 | — |
+| `sw_chalet` | homes/homes-sw.json | 7096 / 4270 / 648 | — |
+| `sw_gasthaus` | homes/homes-sw.json | 10316 / 6364 / 932 | — |
+| `sw_haus` | homes/homes-sw.json | 3804 / 2314 / 456 | — |
+| `sw_kapelle` | homes/homes-sw.json | 2514 / 1508 / 312 | — |
+| `sw_raccard` | homes/homes-sw.json | 658 / 280 / 156 | — |
+| `sw_stall` | homes/homes-sw.json | 760 / 580 / 246 | — |
+| `sz_bach` | homes/homes-sz.json | 2082 / 1208 / 274 | — |
+| `sz_bungalow` | homes/homes-sz.json | 1634 / 1274 / 356 | — |
+| `sz_church` | homes/homes-sz.json | 8112 / 2940 / 618 | — |
+| `sz_lodge` | homes/homes-sz.json | 5310 / 4016 / 862 | — |
+| `sz_schist` | homes/homes-sz.json | 1164 / 940 / 282 | — |
+| `sz_store` | homes/homes-sz.json | 3308 / 1654 / 374 | — |
+| `sz_villa` | homes/homes-sz.json | 3086 / 1890 / 494 | — |
+| `sz_woolshed` | homes/homes-sz.json | 1544 / 606 / 208 | — |
+| `tc_casa` | homes/homes-tc.json | 2986 / 2054 / 512 | — |
+| `tc_chiesa` | homes/homes-tc.json | 4208 / 2456 / 672 | — |
+| `tc_grotto` | homes/homes-tc.json | 568 / 376 / 178 | — |
+| `tc_rustico` | homes/homes-tc.json | 1218 / 938 / 336 | — |
+| `tc_stalla` | homes/homes-tc.json | 232 / 92 / 74 | — |
+| `tc_villa` | homes/homes-tc.json | 5966 / 3104 / 656 | — |
+| `ts_bottega` | homes/homes-ts.json | 4808 / 2456 / 568 | — |
+| `ts_casetta` | homes/homes-ts.json | 3152 / 1342 / 404 | — |
+| `ts_colombaia` | homes/homes-ts.json | 6232 / 3708 / 1052 | — |
+| `ts_colonica` | homes/homes-ts.json | 5644 / 3236 / 952 | — |
+| `ts_fienile` | homes/homes-ts.json | 390 / 202 / 112 | — |
+| `ts_paese` | homes/homes-ts.json | 6028 / 3402 / 668 | — |
+| `ts_pietra` | homes/homes-ts.json | 4588 / 2386 / 596 | — |
+| `ts_pieve` | homes/homes-ts.json | 5218 / 2918 / 746 | — |
+| `tw_dian` | homes/homes-tw.json | 2550 / 2038 / 510 | — |
+| `tw_gongliao` | homes/homes-tw.json | 796 / 342 / 136 | — |
+| `tw_loufang` | homes/homes-tw.json | 5118 / 3700 / 602 | — |
+| `tw_miao` | homes/homes-tw.json | 1772 / 1388 / 398 | — |
+| `tw_sanheyuan` | homes/homes-tw.json | 2236 / 1620 / 666 | — |
+| `tw_toutian` | homes/homes-tw.json | 4928 / 3582 / 644 | — |
 | `vc_bloque` | homes/homes-vc.json | 1284 / 1072 / 282 | — |
-| `vc_capilla` | homes/homes-vc.json | 4624 / 2820 / 692 | — |
+| `vc_capilla` | homes/homes-vc.json | 4630 / 2826 / 714 | — |
 | `vc_dos` | homes/homes-vc.json | 2574 / 1926 / 394 | — |
-| `vc_estadero` | homes/homes-vc.json | 524 / 360 / 172 | — |
-| `vc_finca` | homes/homes-vc.json | 1746 / 1394 / 378 | — |
-| `vc_garaje` | homes/homes-vc.json | 184 / 98 / 72 | — |
-| `vc_lata` | homes/homes-vc.json | 546 / 434 / 132 | — |
+| `vc_estadero` | homes/homes-vc.json | 528 / 364 / 192 | — |
+| `vc_finca` | homes/homes-vc.json | 1782 / 1430 / 450 | — |
+| `vc_garaje` | homes/homes-vc.json | 184 / 98 / 80 | — |
+| `vc_lata` | homes/homes-vc.json | 546 / 434 / 140 | — |
 | `vc_reja` | homes/homes-vc.json | 208 / 208 / 24 | — |
 | `vc_tienda` | homes/homes-vc.json | 1262 / 1036 / 294 | — |
-| `vi_aframe` | homes/homes-vi.json | 474 / 258 / 106 | — |
-| `vi_brickveneer` | homes/homes-vi.json | 1666 / 1362 / 356 | — |
-| `vi_church` | homes/homes-vi.json | 3402 / 1960 / 356 | — |
-| `vi_dairy` | homes/homes-vi.json | 1506 / 602 / 188 | — |
-| `vi_federation` | homes/homes-vi.json | 1926 / 1542 / 422 | — |
-| `vi_store` | homes/homes-vi.json | 3304 / 1650 / 346 | — |
-| `vi_weatherboard` | homes/homes-vi.json | 2574 / 1546 / 354 | — |
+| `vi_aframe` | homes/homes-vi.json | 478 / 262 / 126 | — |
+| `vi_brickveneer` | homes/homes-vi.json | 1702 / 1398 / 428 | — |
+| `vi_church` | homes/homes-vi.json | 3406 / 1964 / 376 | — |
+| `vi_dairy` | homes/homes-vi.json | 1510 / 606 / 208 | — |
+| `vi_federation` | homes/homes-vi.json | 1962 / 1578 / 494 | — |
+| `vi_store` | homes/homes-vi.json | 3308 / 1654 / 374 | — |
+| `vi_weatherboard` | homes/homes-vi.json | 2610 / 1582 / 426 | — |
 | `yd_alambre` | homes/homes-yd.json | 48 / 48 / 30 | js/world/toolbox/city/homes.js |
 | `yd_banco` | homes/homes-yd.json | 48 / 48 / 48 | js/world/toolbox/city/homes.js |
 | `yd_cubos` | homes/homes-yd.json | 96 / 96 / 48 | js/world/toolbox/city/homes.js |
 | `yd_huerta` | homes/homes-yd.json | 772 / 192 / 42 | js/world/toolbox/city/homes.js |
 | `yd_macetas` | homes/homes-yd.json | 594 / 252 / 132 | js/world/toolbox/city/homes.js |
 | `yd_murete` | homes/homes-yd.json | 22 / 22 / 22 | js/world/toolbox/city/homes.js |
-| `yd_perro` | homes/homes-yd.json | 80 / 60 / 36 | js/world/toolbox/city/homes.js |
+| `yd_perro` | homes/homes-yd.json | 84 / 64 / 56 | js/world/toolbox/city/homes.js |
 | `yd_piedra` | homes/homes-yd.json | 100 / 60 / 20 | js/world/toolbox/city/homes.js |
 | `yd_seto` | homes/homes-yd.json | 770 / 146 / 18 | js/world/toolbox/city/homes.js |
 | `yd_verja` | homes/homes-yd.json | 188 / 188 / 68 | js/world/toolbox/city/homes.js |
-| `yg_capilla` | homes/homes-yg.json | 2950 / 1792 / 324 | — |
-| `yg_choza` | homes/homes-yg.json | 334 / 186 / 92 | — |
-| `yg_ladrillo` | homes/homes-yg.json | 1654 / 1398 / 360 | — |
-| `yg_madera` | homes/homes-yg.json | 1684 / 920 / 284 | — |
-| `yg_pintada` | homes/homes-yg.json | 1404 / 1156 / 334 | — |
-| `yg_tienda` | homes/homes-yg.json | 1920 / 996 / 272 | — |
+| `yg_capilla` | homes/homes-yg.json | 2954 / 1796 / 344 | — |
+| `yg_choza` | homes/homes-yg.json | 338 / 190 / 112 | — |
+| `yg_ladrillo` | homes/homes-yg.json | 1658 / 1402 / 380 | — |
+| `yg_madera` | homes/homes-yg.json | 1688 / 924 / 312 | — |
+| `yg_pintada` | homes/homes-yg.json | 1408 / 1160 / 362 | — |
+| `yg_tienda` | homes/homes-yg.json | 1924 / 1000 / 292 | — |
 | `wu_block` | icone/wuling.json | 252 / 252 / 252 | wuling |
 | `lv_lparapet` | longvalley/country-life2.json | 324 / 72 / 24 | longvalley |
 | `lv_lparapet_end` | longvalley/country-life2.json | 128 / 128 / 128 | longvalley |
@@ -474,14 +474,14 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `lv_lockhouse` | longvalley/valley.json | 1666 / 562 / 286 | longvalley |
 | `ma_wall` | maghreb/dades.json | 108 / 72 / 36 | dades |
 | `ma_wall` | maghreb/tichka.json | 108 / 72 / 36 | tichka |
-| `jp_tanka` | nippon/shima.json | 267 | shimanami |
+| `jp_tanka` | nippon/shima.json | 377 | shimanami |
 | `nyc_fr_awning` | nyc/frontrow.json | 48 / 28 / 16 | — |
 | `nyc_fr_bulkhead` | nyc/frontrow.json | 24 / 12 / 4 | — |
 | `nyc_fr_cornice` | nyc/frontrow.json | 96 / 48 / 16 | — |
 | `nyc_fr_tank` | nyc/frontrow.json | 280 / 140 / 52 | — |
 | `parapet` | nyc/park-street.json | — | centralpark, js/world/toolbox/city/tokyo-street.js |
 | `watertank` | nyc/park-street.json | — | centralpark, js/world/toolbox/city/tokyo-street.js |
-| `pk_blockhouse` | nyc/park.json | 87 | centralpark |
+| `pk_blockhouse` | nyc/park.json | 107 | centralpark |
 | `nyc_parapet` | nyc/stone.json | 168 / 56 / 14 | js/world/toolbox/effects/park-road-detail.js |
 | `os_altstadt_giebel_846` | osnabrueck/altstadt.json | 758 / 266 / 33 | osnabrueck |
 | `os_altstadt_giebel_847` | osnabrueck/altstadt.json | 758 / 266 / 33 | osnabrueck |
@@ -514,20 +514,20 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `bed_block` | rocks/rocks.json | 1500 / 420 / 110 | js/world/toolbox/landscape/crags.js, js/world/toolbox/materials/rock.js |
 | `blade_block` | rocks/rocks.json | 1500 / 420 / 110 | js/world/toolbox/landscape/crags.js, js/world/toolbox/materials/rock.js |
 | `mass_block` | rocks/rocks.json | 1500 / 420 / 110 | js/world/toolbox/landscape/crags.js, js/world/toolbox/materials/rock.js |
-| `au_powerhouse` | southern/falls.json | 274 / 266 / 254 | falls |
+| `au_powerhouse` | southern/falls.json | 314 / 298 / 274 | falls |
 | `au_powerhouse-glow` | southern/falls.json | 96 | falls |
 | `au_ironhouse` | southern/silverton.json | 774 / 762 / 252 | silverton |
 | `au_ironhouse-glow` | southern/silverton.json | 12 | silverton |
-| `au_tank` | southern/silverton.json | 366 / 240 / 177 | silverton |
-| `au_parkwall` | southern/sydney.json | 328 / 100 | sydney |
-| `au_townhall` | southern/sydney.json | 2210 / 832 | sydney |
+| `au_tank` | southern/silverton.json | 452 / 293 / 224 | silverton |
+| `au_parkwall` | southern/sydney.json | 343 / 100 | sydney |
+| `au_townhall` | southern/sydney.json | 2309 / 879 | sydney |
 | `au_townhall-glow` | southern/sydney.json | 372 | sydney |
 | `chalet` | town/town-al.json | 6167 / 1923 / 867 | alpedhuez, tourmalet, transfagarasan |
-| `dauphine` | town/town-al.json | 2598 / 1342 / 632 | alpedhuez, tourmalet, transfagarasan |
+| `dauphine` | town/town-al.json | 2604 / 1348 / 638 | alpedhuez, tourmalet, transfagarasan |
 | `grange` | town/town-al.json | 975 / 459 / 193 | alpedhuez, tourmalet, transfagarasan |
 | `hotelalp` | town/town-al.json | 8453 / 2923 / 1103 | alpedhuez, tourmalet, transfagarasan |
-| `casona_as` | town/town-as.json | 6609 / 1902 / 920 | angliru |
-| `galeria` | town/town-as.json | 1475 / 628 / 162 | angliru |
+| `casona_as` | town/town-as.json | 6615 / 1908 / 926 | angliru |
+| `galeria` | town/town-as.json | 1481 / 634 / 168 | angliru |
 | `horreo` | town/town-as.json | 530 / 424 / 294 | angliru |
 | `azulejo` | town/town-ba.json | 2048 / 1144 / 484 | picodeaguila, routes/scenes/km18.json, vallesagrado |
 | `escalera` | town/town-ba.json | 1314 / 946 / 354 | picodeaguila, routes/scenes/km18.json, vallesagrado |
@@ -540,27 +540,27 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `ensanche` | town/town-bc.json | 8222 / 5082 / 1926 | jaizkibel, madrid, paris, sydney |
 | `granvia` | town/town-bc.json | 9490 / 5674 / 1806 | jaizkibel, madrid, paris, sydney |
 | `hotelito` | town/town-bc.json | 9090 / 3822 / 1524 | jaizkibel, madrid, paris, sydney |
-| `balconada` | town/town-co.json | 4045 / 2126 / 878 | chicamocha, cocora, letras |
-| `cafe` | town/town-co.json | 4690 / 1670 / 792 | chicamocha, cocora, letras |
-| `casabaja` | town/town-co.json | 2511 / 1188 / 482 | chicamocha, cocora, letras |
-| `corredor` | town/town-co.json | 2505 / 1174 / 410 | chicamocha, cocora, letras |
-| `estrecha` | town/town-co.json | 4252 / 1162 / 532 | chicamocha, cocora, letras |
+| `balconada` | town/town-co.json | 4051 / 2132 / 884 | chicamocha, cocora, letras |
+| `cafe` | town/town-co.json | 4696 / 1676 / 798 | chicamocha, cocora, letras |
+| `casabaja` | town/town-co.json | 2517 / 1194 / 488 | chicamocha, cocora, letras |
+| `corredor` | town/town-co.json | 2511 / 1180 / 416 | chicamocha, cocora, letras |
+| `estrecha` | town/town-co.json | 4258 / 1168 / 538 | chicamocha, cocora, letras |
 | `solar` | town/town-co.json | 1136 / 544 / 258 | chicamocha, cocora, letras |
-| `tienda` | town/town-co.json | 1358 / 362 / 264 | chicamocha, cocora, letras |
-| `ventanales` | town/town-co.json | 2952 / 1566 / 800 | chicamocha, cocora, letras |
-| `accesoria` | town/town-ct.json | 1466 / 630 / 280 | cartagena |
-| `azul` | town/town-ct.json | 2723 / 1376 / 610 | cartagena |
-| `casona` | town/town-ct.json | 7011 / 1854 / 792 | cartagena |
-| `hotel` | town/town-ct.json | 7101 / 2598 / 1010 | cartagena |
+| `tienda` | town/town-co.json | 1364 / 368 / 270 | chicamocha, cocora, letras |
+| `ventanales` | town/town-co.json | 2958 / 1572 / 806 | chicamocha, cocora, letras |
+| `accesoria` | town/town-ct.json | 1472 / 636 / 286 | cartagena |
+| `azul` | town/town-ct.json | 2729 / 1382 / 616 | cartagena |
+| `casona` | town/town-ct.json | 7017 / 1860 / 798 | cartagena |
+| `hotel` | town/town-ct.json | 7107 / 2604 / 1016 | cartagena |
 | `patio` | town/town-ct.json | 1914 / 1138 / 638 | cartagena |
-| `rosada` | town/town-ct.json | 5369 / 1578 / 644 | cartagena |
+| `rosada` | town/town-ct.json | 5375 / 1584 / 650 | cartagena |
 | `caserioa` | town/town-eu.json | 1813 / 1013 / 505 | angliru, jaizkibel |
-| `estrechaeu` | town/town-eu.json | 1446 / 862 / 330 | angliru, jaizkibel |
-| `marinera` | town/town-eu.json | 3682 / 2010 / 920 | angliru, jaizkibel |
-| `solariega` | town/town-eu.json | 4528 / 2388 / 1158 | angliru, jaizkibel |
-| `taberna` | town/town-eu.json | 3489 / 1948 / 836 | angliru, jaizkibel |
-| `vasca` | town/town-eu.json | 4154 / 2066 / 878 | angliru, jaizkibel |
-| `archontiko` | town/town-gr.json | 5527 / 1672 / 758 | athens |
+| `estrechaeu` | town/town-eu.json | 1452 / 868 / 336 | angliru, jaizkibel |
+| `marinera` | town/town-eu.json | 3688 / 2016 / 926 | angliru, jaizkibel |
+| `solariega` | town/town-eu.json | 4534 / 2394 / 1164 | angliru, jaizkibel |
+| `taberna` | town/town-eu.json | 3495 / 1954 / 842 | angliru, jaizkibel |
+| `vasca` | town/town-eu.json | 4160 / 2072 / 884 | angliru, jaizkibel |
+| `archontiko` | town/town-gr.json | 5533 / 1678 / 764 | athens |
 | `kafeneio` | town/town-gr.json | 3400 / 1328 / 222 | athens |
 | `megaro` | town/town-gr.json | 8124 / 3030 / 1062 | athens |
 | `neoklassiko` | town/town-gr.json | 3278 / 1303 / 556 | athens |
@@ -568,18 +568,18 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `polykatoikia6` | town/town-gr.json | 11796 / 3864 / 1208 | athens |
 | `spiti` | town/town-gr.json | 2580 / 810 / 278 | athens |
 | `stenokatoikia` | town/town-gr.json | 4902 / 1728 / 534 | athens |
-| `alta` | town/town-it.json | 7107 / 2512 / 1264 | alpedhuez, amalfi, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, tourmalet, transfagarasan, ventoux |
-| `arcata` | town/town-it.json | 6174 / 2348 / 1000 | alpedhuez, amalfi, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, tourmalet, transfagarasan, ventoux |
-| `bottega` | town/town-it.json | 5440 / 1836 / 818 | alpedhuez, amalfi, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, tourmalet, transfagarasan, ventoux |
+| `alta` | town/town-it.json | 7113 / 2518 / 1270 | alpedhuez, amalfi, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, tourmalet, transfagarasan, ventoux |
+| `arcata` | town/town-it.json | 6180 / 2354 / 1006 | alpedhuez, amalfi, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, tourmalet, transfagarasan, ventoux |
+| `bottega` | town/town-it.json | 5446 / 1842 / 824 | alpedhuez, amalfi, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, tourmalet, transfagarasan, ventoux |
 | `giardino` | town/town-it.json | 3948 / 1756 / 484 | alpedhuez, amalfi, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, tourmalet, transfagarasan, ventoux |
-| `loggia` | town/town-it.json | 5067 / 2098 / 994 | alpedhuez, amalfi, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, tourmalet, transfagarasan, ventoux |
-| `osteria` | town/town-it.json | 6940 / 2772 / 1054 | alpedhuez, amalfi, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, tourmalet, transfagarasan, ventoux |
-| `palazzo` | town/town-it.json | 6150 / 3080 / 840 | alpedhuez, amalfi, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, tourmalet, transfagarasan, ventoux |
-| `portale` | town/town-it.json | 6041 / 2464 / 1280 | alpedhuez, amalfi, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, tourmalet, transfagarasan, ventoux |
-| `rimessa` | town/town-it.json | 4251 / 1834 / 782 | alpedhuez, amalfi, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, tourmalet, transfagarasan, ventoux |
-| `stretta` | town/town-it.json | 4701 / 1882 / 862 | alpedhuez, amalfi, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, tourmalet, transfagarasan, ventoux |
+| `loggia` | town/town-it.json | 5073 / 2104 / 1000 | alpedhuez, amalfi, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, tourmalet, transfagarasan, ventoux |
+| `osteria` | town/town-it.json | 6946 / 2778 / 1060 | alpedhuez, amalfi, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, tourmalet, transfagarasan, ventoux |
+| `palazzo` | town/town-it.json | 6156 / 3086 / 846 | alpedhuez, amalfi, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, tourmalet, transfagarasan, ventoux |
+| `portale` | town/town-it.json | 6047 / 2470 / 1286 | alpedhuez, amalfi, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, tourmalet, transfagarasan, ventoux |
+| `rimessa` | town/town-it.json | 4257 / 1840 / 788 | alpedhuez, amalfi, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, tourmalet, transfagarasan, ventoux |
+| `stretta` | town/town-it.json | 4707 / 1888 / 868 | alpedhuez, amalfi, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, tourmalet, transfagarasan, ventoux |
 | `torre` | town/town-it.json | 3494 / 1826 / 754 | alpedhuez, amalfi, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, tourmalet, transfagarasan, ventoux |
-| `voltone` | town/town-it.json | 3577 / 1310 / 594 | alpedhuez, amalfi, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, tourmalet, transfagarasan, ventoux |
+| `voltone` | town/town-it.json | 3583 / 1316 / 600 | alpedhuez, amalfi, cipressapoggio, ghisallo, js/world/toolbox/city/old-town.js, paris, siena, tourmalet, transfagarasan, ventoux |
 | `hei` | town/town-ky.json | 3292 / 1306 / 486 | kyoto |
 | `kissa` | town/town-ky.json | 1618 / 946 / 352 | kyoto |
 | `kura` | town/town-ky.json | 1142 / 308 / 96 | kyoto |
@@ -594,16 +594,16 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `riad` | town/town-mc.json | 2582 / 1504 / 654 | dades, marrakech, tichka |
 | `souk` | town/town-mc.json | 1582 / 982 / 286 | dades, marrakech, tichka |
 | `tighremt` | town/town-mc.json | 1612 / 808 / 472 | dades, marrakech, tichka |
-| `bourgeois` | town/town-nb.json | 2307 / 1532 / 530 | flanders, roubaix |
-| `brique` | town/town-nb.json | 1573 / 816 / 298 | flanders, roubaix |
-| `estaminet` | town/town-nb.json | 1802 / 914 / 214 | flanders, roubaix |
+| `bourgeois` | town/town-nb.json | 2313 / 1538 / 536 | flanders, roubaix |
+| `brique` | town/town-nb.json | 1579 / 822 / 304 | flanders, roubaix |
+| `estaminet` | town/town-nb.json | 1808 / 920 / 220 | flanders, roubaix |
 | `filature` | town/town-nb.json | 2866 / 1900 / 672 | flanders, roubaix |
-| `adobe_` | town/town-pe.json | 1667 / 822 / 218 | vallesagrado |
+| `adobe_` | town/town-pe.json | 1673 / 828 / 224 | vallesagrado |
 | `cancha` | town/town-pe.json | 1926 / 804 / 276 | vallesagrado |
-| `casainca` | town/town-pe.json | 3475 / 1320 / 538 | vallesagrado |
-| `celeste` | town/town-pe.json | 3467 / 1262 / 462 | vallesagrado |
-| `chicheria` | town/town-pe.json | 1365 / 648 / 204 | vallesagrado |
-| `posada` | town/town-pe.json | 6356 / 2002 / 656 | vallesagrado |
+| `casainca` | town/town-pe.json | 3481 / 1326 / 544 | vallesagrado |
+| `celeste` | town/town-pe.json | 3473 / 1268 / 468 | vallesagrado |
+| `chicheria` | town/town-pe.json | 1371 / 654 / 210 | vallesagrado |
+| `posada` | town/town-pe.json | 6362 / 2008 / 662 | vallesagrado |
 | `admiral` | town/town-za.json | 5024 / 1496 / 326 | capepoint, franschhoek, swartberg |
 | `broekie` | town/town-za.json | 3102 / 962 / 290 | capepoint, franschhoek, swartberg |
 | `gewel` | town/town-za.json | 1160 / 764 / 274 | capepoint, franschhoek, swartberg |
@@ -616,12 +616,12 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 
 | id | kit | triangles (LOD 0 / 1 / 2) | used by |
 |---|---|---|---|
-| `al_pedalo` | alpen/lavaux.json | 372 / 340 / 324 | lavaux |
-| `nz_boatshed` | aotearoa/milford.json | 58 / 58 / 58 | milford |
-| `nz_beachboats` | aotearoa/queens.json | 990 / 530 | queenstown |
-| `nz_boathouse` | aotearoa/queens.json | 1594 / 386 | queenstown |
-| `nz_marinaboat` | aotearoa/queens.json | 3788 / 1676 | queenstown |
-| `za_havenpier` | kaap/chapdrive.json | 3038 | chapmans |
+| `al_pedalo` | alpen/lavaux.json | 436 / 376 / 356 | lavaux |
+| `nz_boatshed` | aotearoa/milford.json | 66 / 66 / 66 | milford |
+| `nz_beachboats` | aotearoa/queens.json | 1284 / 754 | queenstown |
+| `nz_boathouse` | aotearoa/queens.json | 1894 / 455 | queenstown |
+| `nz_marinaboat` | aotearoa/queens.json | 4328 / 1943 | queenstown |
+| `za_havenpier` | kaap/chapdrive.json | 3231 | chapmans |
 | `mv_canalboat` | life/boats.json | 1084 / 378 / 150 | js/world/toolbox/life/map-life.js |
 | `mv_riverboat` | life/boats.json | 2180 / 758 / 258 | js/world/toolbox/life/map-life.js |
 | `mv_rowboat` | life/boats.json | 344 / 112 / 44 | js/world/toolbox/life/map-life.js |
@@ -638,15 +638,15 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `lv_jetty` | longvalley/valley.json | 920 / 340 / 120 | longvalley |
 | `ma_pierres` | maghreb/sahara.json | 1980 / 480 / 108 | merzouga |
 | `boathouse` | nippon/tokyo-street.json | — | js/world/toolbox/city/tokyo-street.js |
-| `nyc_dock` | nyc/alive.json | 1824 / 712 / 272 | centralpark, js/world/toolbox/effects/park-props.js, js/world/toolbox/life/road-life.js |
-| `cp_boathouse` | nyc/finish.json | 3878 / 2422 / 1442 | centralpark |
-| `pk_boathouse` | nyc/park.json | 779 | centralpark |
-| `sk_pierre` | nyc/skyline.json | 44 / 20 / 10 | centralpark, js/world/toolbox/city/skyline.js |
+| `nyc_dock` | nyc/alive.json | 1855 / 714 / 272 | centralpark, js/world/toolbox/effects/park-props.js, js/world/toolbox/life/road-life.js |
+| `cp_boathouse` | nyc/finish.json | 3888 / 2432 / 1442 | centralpark |
+| `pk_boathouse` | nyc/park.json | 851 | centralpark |
+| `sk_pierre` | nyc/skyline.json | 58 / 20 / 10 | centralpark, js/world/toolbox/city/skyline.js |
 | `nyc_pier` | nyc/stone.json | 60 / 20 / 5 | js/world/toolbox/effects/park-road-detail.js |
 | `os_ends_jetty` | osnabrueck/ends.json | 484 / 172 / 70 | osnabrueck |
 | `os_ends_pedalo` | osnabrueck/ends.json | 260 / 98 / 30 | osnabrueck |
-| `au_jetty` | southern/apostles.json | 524 / 380 / 308 | apostles |
-| `au_pier` | southern/sydney.json | 604 / 164 | sydney |
+| `au_jetty` | southern/apostles.json | 541 / 397 / 325 | apostles |
+| `au_pier` | southern/sydney.json | 627 / 172 | sydney |
 | `au_pier-glow` | southern/sydney.json | 104 | sydney |
 
 ### furniture (13)
@@ -671,15 +671,15 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 
 | id | kit | triangles (LOD 0 / 1 / 2) | used by |
 |---|---|---|---|
-| `al_belvedere` | alpen/furka.json | 3662 / 3662 / 2294 | furka |
+| `al_belvedere` | alpen/furka.json | 3702 / 3702 / 2334 | furka |
 | `al_belvedere-glow` | alpen/furka.json | 168 | furka |
-| `al_brunnen` | alpen/furka.json | 88 / 88 / 88 | furka |
-| `al_brunnen` | alpen/glockner.json | 88 / 88 / 88 | glockner, icefields, transfagarasan |
-| `al_brunnen` | alpen/gotthard.json | 88 / 88 / 88 | tremola |
-| `al_brunnen` | alpen/lavaux.json | 88 / 88 / 88 | lavaux |
+| `al_brunnen` | alpen/furka.json | 102 / 102 / 102 | furka |
+| `al_brunnen` | alpen/glockner.json | 102 / 102 / 102 | glockner, icefields, transfagarasan |
+| `al_brunnen` | alpen/gotthard.json | 102 / 102 / 102 | tremola |
+| `al_brunnen` | alpen/lavaux.json | 102 / 102 / 102 | lavaux |
 | `an_monumento` | andes/uyuni.json | 652 / 488 / 412 | uyuni |
-| `nz_church` | aotearoa/crown.json | 306 / 306 / 306 | crownrange |
-| `nz_gate` | aotearoa/milford.json | 130 / 130 / 130 | milford |
+| `nz_church` | aotearoa/crown.json | 330 / 330 / 330 | crownrange |
+| `nz_gate` | aotearoa/milford.json | 142 / 142 / 142 | milford |
 | `gr_taverna` | ellada/athina.json | 2292 / 2136 / 600 | athens |
 | `gr_taverna-glow` | ellada/athina.json | 84 | athens |
 | `gr_taverna` | ellada/meteora.json | 2292 / 2136 / 600 | meteora |
@@ -691,12 +691,12 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `fr_gr_taverna` | fronts/gr.json | 1526 / 292 / 42 | — |
 | `sf_fountain` | fronts/street.json | 58 / 58 / 58 | js/world/stylized-terrain.js, js/world/toolbox/city/street-models.js, js/world/toolbox/roadside/street-furniture.js |
 | `sf_kiosk_paris` | fronts/street.json | 193 / 82 / 82 | js/world/stylized-terrain.js, js/world/toolbox/city/street-models.js, js/world/toolbox/roadside/street-furniture.js |
-| `ha_gate` | icone/haleakala.json | 850 / 850 / 82 | haleakala |
+| `ha_gate` | icone/haleakala.json | 860 / 860 / 92 | haleakala |
 | `ha_gate-glow` | icone/haleakala.json | 24 | haleakala |
 | `sn_gatem` | icone/snaefell.json | 72 / 72 / 72 | snaefell |
 | `sn_tower` | icone/snaefell.json | 1428 / 1428 / 228 | snaefell |
-| `al_brunnen` | icone/stelvio.json | 88 / 88 / 88 | stelvio |
-| `za_monument` | kaap/franschhoek.json | 1254 / 852 / 555 | franschhoek |
+| `al_brunnen` | icone/stelvio.json | 102 / 102 / 102 | stelvio |
+| `za_monument` | kaap/franschhoek.json | 1755 / 1228 / 800 | franschhoek |
 | `lv_lighthouse` | longvalley/coast.json | 3180 | js/world/toolbox/city/kit-loader.js, js/world/toolbox/city/kit-place.js, longvalley |
 | `lv_lfieldgate` | longvalley/country-life2.json | 464 / 132 / 96 | longvalley |
 | `lv_fort` | longvalley/high.json | 9348 / 3193 / 900 | longvalley |
@@ -714,34 +714,34 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `lv_fountain` | longvalley/valley.json | 140 / 50 / 22 | longvalley |
 | `lv_gate_hi` | longvalley/valley.json | 336 / 112 / 56 | longvalley |
 | `lv_gate_lo` | longvalley/valley.json | 336 / 112 / 56 | longvalley |
-| `ma_fountain` | maghreb/marrakech.json | 120 / 120 / 120 | marrakech |
+| `ma_fountain` | maghreb/marrakech.json | 142 / 142 / 142 | marrakech |
 | `ma_tower` | maghreb/marrakech.json | 636 / 636 / 396 | marrakech |
-| `jp_tower` | nippon/tokyo.json | 715 / 715 / 715 | tokyo |
+| `jp_tower` | nippon/tokyo.json | 837 / 837 / 837 | tokyo |
 | `jp_tower-glow` | nippon/tokyo.json | 1074 | tokyo |
 | `nyc_lebow` | nyc/alive.json | 140 / 56 / 20 | centralpark, js/world/toolbox/effects/park-props.js, js/world/toolbox/life/road-life.js |
-| `nyc_maine` | nyc/alive.json | 742 / 304 / 165 | centralpark, js/world/toolbox/effects/park-props.js, js/world/toolbox/life/road-life.js |
-| `nyc_sherman` | nyc/alive.json | 731 / 291 / 113 | centralpark, js/world/toolbox/effects/park-props.js, js/world/toolbox/life/road-life.js |
-| `nyc_tavern` | nyc/alive.json | 1146 / 398 / 204 | centralpark, js/world/toolbox/effects/park-props.js, js/world/toolbox/life/road-life.js |
-| `nyc_belvedere` | nyc/monuments.json | 7484 / 3792 / 1159 | centralpark |
-| `nyc_needle` | nyc/monuments.json | 568 / 357 / 206 | centralpark |
-| `nyc_gugg` | nyc/museums.json | 1744 / 977 / 422 | centralpark |
-| `nyc_met` | nyc/museums.json | 4166 / 2267 / 902 | centralpark |
-| `pk_belvedere` | nyc/park.json | 1186 | centralpark |
-| `pk_bethesda` | nyc/park.json | 6042 | centralpark |
-| `pk_gate` | nyc/park.json | 380 | centralpark |
-| `pk_maine` | nyc/park.json | 560 | centralpark |
-| `sk_beresford` | nyc/skyline.json | 154 / 70 / 70 | centralpark, js/world/toolbox/city/skyline.js |
-| `sk_central_park_tower` | nyc/skyline.json | 70 / 60 / 10 | centralpark, js/world/toolbox/city/skyline.js |
-| `sk_dakota` | nyc/skyline.json | 114 / 34 / 34 | centralpark, js/world/toolbox/city/skyline.js |
+| `nyc_maine` | nyc/alive.json | 831 / 354 / 229 | centralpark, js/world/toolbox/effects/park-props.js, js/world/toolbox/life/road-life.js |
+| `nyc_sherman` | nyc/alive.json | 734 / 294 / 116 | centralpark, js/world/toolbox/effects/park-props.js, js/world/toolbox/life/road-life.js |
+| `nyc_tavern` | nyc/alive.json | 1162 / 416 / 220 | centralpark, js/world/toolbox/effects/park-props.js, js/world/toolbox/life/road-life.js |
+| `nyc_belvedere` | nyc/monuments.json | 9080 / 6728 / 2096 | centralpark |
+| `nyc_needle` | nyc/monuments.json | 572 / 519 / 359 | centralpark |
+| `nyc_gugg` | nyc/museums.json | 2367 / 1608 / 651 | centralpark |
+| `nyc_met` | nyc/museums.json | 5129 / 3696 / 1656 | centralpark |
+| `pk_belvedere` | nyc/park.json | 1243 | centralpark |
+| `pk_bethesda` | nyc/park.json | 6824 | centralpark |
+| `pk_gate` | nyc/park.json | 400 | centralpark |
+| `pk_maine` | nyc/park.json | 701 | centralpark |
+| `sk_beresford` | nyc/skyline.json | 197 / 70 / 70 | centralpark, js/world/toolbox/city/skyline.js |
+| `sk_central_park_tower` | nyc/skyline.json | 72 / 64 / 10 | centralpark, js/world/toolbox/city/skyline.js |
+| `sk_dakota` | nyc/skyline.json | 156 / 34 / 34 | centralpark, js/world/toolbox/city/skyline.js |
 | `sk_dbc` | nyc/skyline.json | 106 / 106 / 46 | centralpark, js/world/toolbox/city/skyline.js |
-| `sk_eldorado` | nyc/skyline.json | 144 / 64 / 64 | centralpark, js/world/toolbox/city/skyline.js |
-| `sk_essex` | nyc/skyline.json | 74 / 64 / 10 | centralpark, js/world/toolbox/city/skyline.js |
+| `sk_eldorado` | nyc/skyline.json | 220 / 64 / 64 | centralpark, js/world/toolbox/city/skyline.js |
+| `sk_essex` | nyc/skyline.json | 82 / 72 / 10 | centralpark, js/world/toolbox/city/skyline.js |
 | `sk_gm` | nyc/skyline.json | 68 / 34 / 34 | centralpark, js/world/toolbox/city/skyline.js |
 | `sk_one57` | nyc/skyline.json | 60 / 50 / 10 | centralpark, js/world/toolbox/city/skyline.js |
-| `sk_park432` | nyc/skyline.json | 90 / 90 / 10 | centralpark, js/world/toolbox/city/skyline.js |
-| `sk_plaza` | nyc/skyline.json | 140 / 30 / 10 | centralpark, js/world/toolbox/city/skyline.js |
-| `sk_san_remo` | nyc/skyline.json | 226 / 66 / 46 | centralpark, js/world/toolbox/city/skyline.js |
-| `sk_sherry` | nyc/skyline.json | 54 / 30 / 10 | centralpark, js/world/toolbox/city/skyline.js |
+| `sk_park432` | nyc/skyline.json | 122 / 122 / 10 | centralpark, js/world/toolbox/city/skyline.js |
+| `sk_plaza` | nyc/skyline.json | 226 / 30 / 10 | centralpark, js/world/toolbox/city/skyline.js |
+| `sk_san_remo` | nyc/skyline.json | 302 / 70 / 46 | centralpark, js/world/toolbox/city/skyline.js |
+| `sk_sherry` | nyc/skyline.json | 64 / 30 / 10 | centralpark, js/world/toolbox/city/skyline.js |
 | `sk_solow` | nyc/skyline.json | 10 / 10 / 10 | centralpark, js/world/toolbox/city/skyline.js |
 | `sk_trump_intl` | nyc/skyline.json | 40 / 40 / 10 | centralpark, js/world/toolbox/city/skyline.js |
 | `sk_w111` | nyc/skyline.json | 100 / 100 / 10 | centralpark, js/world/toolbox/city/skyline.js |
@@ -781,310 +781,310 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `os_schoeller_tower` | osnabrueck/schoeller.json | 962 / 418 / 322 | osnabrueck |
 | `os_schoeller_yard` | osnabrueck/schoeller.json | 354 / 214 / 98 | osnabrueck |
 | `ow_ranchgate` | outwest/country.json | 588 / 204 / 180 | outwest |
-| `au_church` | southern/silverton.json | 96 / 84 / 84 | silverton |
+| `au_church` | southern/silverton.json | 119 / 107 / 107 | silverton |
 | `au_church-glow` | southern/silverton.json | 72 | silverton |
-| `au_cathedral` | southern/sydney.json | 2486 / 662 | sydney |
+| `au_cathedral` | southern/sydney.json | 2587 / 717 | sydney |
 | `au_cathedral-glow` | southern/sydney.json | 526 | sydney |
-| `au_tavern` | southern/sydney.json | 2906 / 412 | sydney |
+| `au_tavern` | southern/sydney.json | 2916 / 422 | sydney |
 | `au_tavern-glow` | southern/sydney.json | 152 | sydney |
-| `au_tower` | southern/sydney.json | 420 / 204 | sydney |
+| `au_tower` | southern/sydney.json | 532 / 255 | sydney |
 | `au_tower-glow` | southern/sydney.json | 92 | sydney |
 
 ### other (2046)
 
 | id | kit | triangles (LOD 0 / 1 / 2) | used by |
 |---|---|---|---|
-| `al_alphorn` | alpen/furka.json | 579 / 498 / 336 | furka |
+| `al_alphorn` | alpen/furka.json | 288 / 253 / 191 | furka |
 | `al_benk` | alpen/furka.json | 92 / 92 / 92 | furka |
-| `al_bil` | alpen/furka.json | 354 / 258 / 210 | furka |
-| `al_bilb` | alpen/furka.json | 354 / 258 / 210 | furka |
-| `al_bobil` | alpen/furka.json | 388 / 292 / 196 | furka |
+| `al_bil` | alpen/furka.json | 382 / 286 / 239 | furka |
+| `al_bilb` | alpen/furka.json | 382 / 286 / 239 | furka |
+| `al_bobil` | alpen/furka.json | 394 / 298 / 204 | furka |
 | `al_bus` | alpen/furka.json | 374 / 342 / 318 | furka |
-| `al_chalet` | alpen/furka.json | 1072 / 1000 / 580 | furka |
+| `al_chalet` | alpen/furka.json | 1163 / 1064 / 607 | furka |
 | `al_chalet-glow` | alpen/furka.json | 48 | furka |
-| `al_chaletb` | alpen/furka.json | 1072 / 1000 / 580 | furka |
+| `al_chaletb` | alpen/furka.json | 1156 / 1057 / 606 | furka |
 | `al_chaletb-glow` | alpen/furka.json | 48 | furka |
-| `al_eistor` | alpen/furka.json | 614 / 475 / 364 | furka |
-| `al_flaggat` | alpen/furka.json | 236 / 230 / 224 | furka |
-| `al_flaggch` | alpen/furka.json | 188 / 182 / 176 | furka |
-| `al_geroell` | alpen/furka.json | 1785 / 257 / 127 | furka |
-| `al_grandhotel` | alpen/furka.json | 4522 / 4522 / 2818 | furka |
+| `al_eistor` | alpen/furka.json | 796 / 625 / 481 | furka |
+| `al_flaggat` | alpen/furka.json | 239 / 233 / 227 | furka |
+| `al_flaggch` | alpen/furka.json | 193 / 186 / 181 | furka |
+| `al_geroell` | alpen/furka.json | 1785 / 322 / 143 | furka |
+| `al_grandhotel` | alpen/furka.json | 4568 / 4568 / 2864 | furka |
 | `al_grandhotel-glow` | alpen/furka.json | 228 | furka |
-| `al_holz` | alpen/furka.json | 504 / 360 / 288 | furka |
-| `al_kapelle` | alpen/furka.json | 166 / 148 / 121 | furka |
+| `al_holz` | alpen/furka.json | 688 / 544 / 465 | furka |
+| `al_kapelle` | alpen/furka.json | 207 / 183 / 150 | furka |
 | `al_kapelle-glow` | alpen/furka.json | 48 | furka |
-| `al_marmot` | alpen/furka.json | 620 / 332 / 256 | furka |
+| `al_marmot` | alpen/furka.json | 635 / 344 / 267 | furka |
 | `al_motorrad` | alpen/furka.json | 402 / 354 / 318 | furka |
-| `al_stadel` | alpen/furka.json | 338 / 302 / 134 | furka |
-| `al_stand` | alpen/furka.json | 322 / 268 / 232 | furka |
+| `al_stadel` | alpen/furka.json | 403 / 360 / 178 | furka |
+| `al_stand` | alpen/furka.json | 416 / 344 / 286 | furka |
 | `al_stand-glow` | alpen/furka.json | 12 | furka |
-| `al_steinmann` | alpen/furka.json | 1216 / 1024 / 832 | furka |
-| `al_tind` | alpen/furka.json | 226 / 102 / 40 | furka |
+| `al_steinmann` | alpen/furka.json | 1218 / 1026 / 834 | furka |
+| `al_tind` | alpen/furka.json | 289 / 104 / 40 | furka |
 | `al_wehrstein` | alpen/furka.json | 78 / 78 / 78 | furka |
-| `al_zaun` | alpen/furka.json | 60 / 56 / 52 | furka |
-| `al_alphorn` | alpen/glockner.json | 579 / 498 / 336 | glockner, icefields, transfagarasan |
+| `al_zaun` | alpen/furka.json | 68 / 62 / 59 | furka |
+| `al_alphorn` | alpen/glockner.json | 288 / 253 / 191 | glockner, icefields, transfagarasan |
 | `al_benk` | alpen/glockner.json | 92 / 92 / 92 | glockner, icefields, transfagarasan |
-| `al_bil` | alpen/glockner.json | 354 / 258 / 210 | glockner, icefields, transfagarasan |
-| `al_bilb` | alpen/glockner.json | 354 / 258 / 210 | glockner, icefields, transfagarasan |
-| `al_bobil` | alpen/glockner.json | 388 / 292 / 196 | glockner, icefields, transfagarasan |
+| `al_bil` | alpen/glockner.json | 382 / 286 / 239 | glockner, icefields, transfagarasan |
+| `al_bilb` | alpen/glockner.json | 382 / 286 / 239 | glockner, icefields, transfagarasan |
+| `al_bobil` | alpen/glockner.json | 394 / 298 / 204 | glockner, icefields, transfagarasan |
 | `al_bus` | alpen/glockner.json | 374 / 342 / 318 | glockner, icefields, transfagarasan |
-| `al_chalet` | alpen/glockner.json | 1072 / 1000 / 580 | glockner, icefields, transfagarasan |
+| `al_chalet` | alpen/glockner.json | 1163 / 1064 / 607 | glockner, icefields, transfagarasan |
 | `al_chalet-glow` | alpen/glockner.json | 48 | glockner, icefields, transfagarasan |
-| `al_chaletb` | alpen/glockner.json | 1072 / 1000 / 580 | glockner, icefields, transfagarasan |
+| `al_chaletb` | alpen/glockner.json | 1156 / 1057 / 606 | glockner, icefields, transfagarasan |
 | `al_chaletb-glow` | alpen/glockner.json | 48 | glockner, icefields, transfagarasan |
-| `al_edelweiss` | alpen/glockner.json | 1008 / 720 / 528 | glockner, icefields, transfagarasan |
+| `al_edelweiss` | alpen/glockner.json | 1029 / 741 / 549 | glockner, icefields, transfagarasan |
 | `al_edelweiss-glow` | alpen/glockner.json | 96 | glockner, icefields, transfagarasan |
-| `al_flaggat` | alpen/glockner.json | 236 / 230 / 224 | glockner, icefields, transfagarasan |
-| `al_flaggch` | alpen/glockner.json | 188 / 182 / 176 | glockner, icefields, transfagarasan |
-| `al_fraese` | alpen/glockner.json | 388 / 332 / 290 | glockner, icefields, transfagarasan |
-| `al_gasthof` | alpen/glockner.json | 1478 / 1478 / 830 | glockner, icefields, transfagarasan |
+| `al_flaggat` | alpen/glockner.json | 239 / 233 / 227 | glockner, icefields, transfagarasan |
+| `al_flaggch` | alpen/glockner.json | 193 / 186 / 181 | glockner, icefields, transfagarasan |
+| `al_fraese` | alpen/glockner.json | 507 / 427 / 363 | glockner, icefields, transfagarasan |
+| `al_gasthof` | alpen/glockner.json | 1543 / 1543 / 873 | glockner, icefields, transfagarasan |
 | `al_gasthof-glow` | alpen/glockner.json | 72 | glockner, icefields, transfagarasan |
-| `al_geroell` | alpen/glockner.json | 1785 / 257 / 127 | glockner, icefields, transfagarasan |
-| `al_holz` | alpen/glockner.json | 504 / 360 / 288 | glockner, icefields, transfagarasan |
-| `al_kapelle` | alpen/glockner.json | 166 / 148 / 121 | glockner, icefields, transfagarasan |
+| `al_geroell` | alpen/glockner.json | 1785 / 322 / 143 | glockner, icefields, transfagarasan |
+| `al_holz` | alpen/glockner.json | 688 / 544 / 465 | glockner, icefields, transfagarasan |
+| `al_kapelle` | alpen/glockner.json | 207 / 183 / 150 | glockner, icefields, transfagarasan |
 | `al_kapelle-glow` | alpen/glockner.json | 48 | glockner, icefields, transfagarasan |
 | `al_kehre` | alpen/glockner.json | 110 / 100 / 80 | glockner, icefields, transfagarasan |
-| `al_marmot` | alpen/glockner.json | 620 / 332 / 256 | glockner, icefields, transfagarasan |
-| `al_maut` | alpen/glockner.json | 188 / 188 / 188 | glockner, icefields, transfagarasan |
+| `al_marmot` | alpen/glockner.json | 635 / 344 / 267 | glockner, icefields, transfagarasan |
+| `al_maut` | alpen/glockner.json | 217 / 217 / 217 | glockner, icefields, transfagarasan |
 | `al_maut-glow` | alpen/glockner.json | 24 | glockner, icefields, transfagarasan |
 | `al_motorrad` | alpen/glockner.json | 402 / 354 / 318 | glockner, icefields, transfagarasan |
-| `al_snokant` | alpen/glockner.json | 96 / 60 / 36 | glockner, icefields, transfagarasan |
-| `al_stadel` | alpen/glockner.json | 338 / 302 / 134 | glockner, icefields, transfagarasan |
-| `al_stand` | alpen/glockner.json | 322 / 268 / 232 | glockner, icefields, transfagarasan |
+| `al_snokant` | alpen/glockner.json | 192 / 120 / 72 | glockner, icefields, transfagarasan |
+| `al_stadel` | alpen/glockner.json | 403 / 360 / 178 | glockner, icefields, transfagarasan |
+| `al_stand` | alpen/glockner.json | 416 / 344 / 286 | glockner, icefields, transfagarasan |
 | `al_stand-glow` | alpen/glockner.json | 12 | glockner, icefields, transfagarasan |
-| `al_steinmann` | alpen/glockner.json | 1216 / 1024 / 832 | glockner, icefields, transfagarasan |
-| `al_tind` | alpen/glockner.json | 226 / 102 / 40 | glockner, icefields, transfagarasan |
-| `al_zaun` | alpen/glockner.json | 60 / 56 / 52 | glockner, icefields, transfagarasan |
-| `al_alphorn` | alpen/gotthard.json | 579 / 498 / 336 | tremola |
+| `al_steinmann` | alpen/glockner.json | 1218 / 1026 / 834 | glockner, icefields, transfagarasan |
+| `al_tind` | alpen/glockner.json | 289 / 104 / 40 | glockner, icefields, transfagarasan |
+| `al_zaun` | alpen/glockner.json | 68 / 62 / 59 | glockner, icefields, transfagarasan |
+| `al_alphorn` | alpen/gotthard.json | 288 / 253 / 191 | tremola |
 | `al_benk` | alpen/gotthard.json | 92 / 92 / 92 | tremola |
-| `al_bil` | alpen/gotthard.json | 354 / 258 / 210 | tremola |
-| `al_bilb` | alpen/gotthard.json | 354 / 258 / 210 | tremola |
-| `al_bobil` | alpen/gotthard.json | 388 / 292 / 196 | tremola |
+| `al_bil` | alpen/gotthard.json | 382 / 286 / 239 | tremola |
+| `al_bilb` | alpen/gotthard.json | 382 / 286 / 239 | tremola |
+| `al_bobil` | alpen/gotthard.json | 394 / 298 / 204 | tremola |
 | `al_bus` | alpen/gotthard.json | 374 / 342 / 318 | tremola |
-| `al_chalet` | alpen/gotthard.json | 1072 / 1000 / 580 | tremola |
+| `al_chalet` | alpen/gotthard.json | 1163 / 1064 / 607 | tremola |
 | `al_chalet-glow` | alpen/gotthard.json | 48 | tremola |
-| `al_chaletb` | alpen/gotthard.json | 1072 / 1000 / 580 | tremola |
+| `al_chaletb` | alpen/gotthard.json | 1156 / 1057 / 606 | tremola |
 | `al_chaletb-glow` | alpen/gotthard.json | 48 | tremola |
-| `al_flaggat` | alpen/gotthard.json | 236 / 230 / 224 | tremola |
-| `al_flaggch` | alpen/gotthard.json | 188 / 182 / 176 | tremola |
-| `al_geroell` | alpen/gotthard.json | 1785 / 257 / 127 | tremola |
-| `al_holz` | alpen/gotthard.json | 504 / 360 / 288 | tremola |
-| `al_kapelle` | alpen/gotthard.json | 166 / 148 / 121 | tremola |
+| `al_flaggat` | alpen/gotthard.json | 239 / 233 / 227 | tremola |
+| `al_flaggch` | alpen/gotthard.json | 193 / 186 / 181 | tremola |
+| `al_geroell` | alpen/gotthard.json | 1785 / 322 / 143 | tremola |
+| `al_holz` | alpen/gotthard.json | 688 / 544 / 465 | tremola |
+| `al_kapelle` | alpen/gotthard.json | 207 / 183 / 150 | tremola |
 | `al_kapelle-glow` | alpen/gotthard.json | 48 | tremola |
-| `al_kutsche` | alpen/gotthard.json | 1368 / 1114 / 806 | tremola |
-| `al_madonna` | alpen/gotthard.json | 138 / 138 / 138 | tremola |
-| `al_marmot` | alpen/gotthard.json | 620 / 332 / 256 | tremola |
+| `al_kutsche` | alpen/gotthard.json | 1583 / 1343 / 1006 | tremola |
+| `al_madonna` | alpen/gotthard.json | 147 / 147 / 147 | tremola |
+| `al_marmot` | alpen/gotthard.json | 635 / 344 / 267 | tremola |
 | `al_motorrad` | alpen/gotthard.json | 402 / 354 / 318 | tremola |
-| `al_ospizio` | alpen/gotthard.json | 3142 / 3142 / 2098 | tremola |
+| `al_ospizio` | alpen/gotthard.json | 3152 / 3152 / 2108 | tremola |
 | `al_ospizio-glow` | alpen/gotthard.json | 96 | tremola |
-| `al_rustico` | alpen/gotthard.json | 682 / 346 / 130 | tremola |
+| `al_rustico` | alpen/gotthard.json | 690 / 354 / 138 | tremola |
 | `al_rustico-glow` | alpen/gotthard.json | 24 | tremola |
-| `al_stadel` | alpen/gotthard.json | 338 / 302 / 134 | tremola |
-| `al_stand` | alpen/gotthard.json | 322 / 268 / 232 | tremola |
+| `al_stadel` | alpen/gotthard.json | 403 / 360 / 178 | tremola |
+| `al_stand` | alpen/gotthard.json | 416 / 344 / 286 | tremola |
 | `al_stand-glow` | alpen/gotthard.json | 12 | tremola |
-| `al_steinmann` | alpen/gotthard.json | 1216 / 1024 / 832 | tremola |
-| `al_tind` | alpen/gotthard.json | 226 / 102 / 40 | tremola |
+| `al_steinmann` | alpen/gotthard.json | 1218 / 1026 / 834 | tremola |
+| `al_tind` | alpen/gotthard.json | 289 / 104 / 40 | tremola |
 | `al_wehrstein` | alpen/gotthard.json | 78 / 78 / 78 | tremola |
-| `al_zaun` | alpen/gotthard.json | 60 / 56 / 52 | tremola |
-| `al_alphorn` | alpen/lavaux.json | 579 / 498 / 336 | lavaux |
+| `al_zaun` | alpen/gotthard.json | 68 / 62 / 59 | tremola |
+| `al_alphorn` | alpen/lavaux.json | 288 / 253 / 191 | lavaux |
 | `al_benk` | alpen/lavaux.json | 92 / 92 / 92 | lavaux |
-| `al_bil` | alpen/lavaux.json | 354 / 258 / 210 | lavaux |
-| `al_bilb` | alpen/lavaux.json | 354 / 258 / 210 | lavaux |
+| `al_bil` | alpen/lavaux.json | 382 / 286 / 239 | lavaux |
+| `al_bilb` | alpen/lavaux.json | 382 / 286 / 239 | lavaux |
 | `al_bus` | alpen/lavaux.json | 374 / 342 / 318 | lavaux |
-| `al_chillon` | alpen/lavaux.json | 3798 / 2208 / 1633 | lavaux |
+| `al_chillon` | alpen/lavaux.json | 4300 / 2437 / 1794 | lavaux |
 | `al_chillon-glow` | alpen/lavaux.json | 84 | lavaux |
-| `al_flaggch` | alpen/lavaux.json | 188 / 182 / 176 | lavaux |
-| `al_kirche` | alpen/lavaux.json | 134 / 134 / 122 | lavaux |
+| `al_flaggch` | alpen/lavaux.json | 193 / 186 / 181 | lavaux |
+| `al_kirche` | alpen/lavaux.json | 159 / 159 / 140 | lavaux |
 | `al_kirche-glow` | alpen/lavaux.json | 96 | lavaux |
-| `al_palace` | alpen/lavaux.json | 2130 / 1592 / 1106 | lavaux |
+| `al_palace` | alpen/lavaux.json | 2245 / 1694 / 1184 | lavaux |
 | `al_palace-glow` | alpen/lavaux.json | 504 | lavaux |
-| `al_quai` | alpen/lavaux.json | 394 / 286 / 136 | lavaux |
-| `al_rebe` | alpen/lavaux.json | 5834 / 2426 / 578 | lavaux |
-| `al_rebef` | alpen/lavaux.json | 2078 / 806 / 194 | lavaux |
-| `al_rebhaus` | alpen/lavaux.json | 615 / 597 / 585 | lavaux |
+| `al_quai` | alpen/lavaux.json | 406 / 291 / 141 | lavaux |
+| `al_rebe` | alpen/lavaux.json | 7559 / 3156 / 580 | lavaux |
+| `al_rebef` | alpen/lavaux.json | 2888 / 1053 / 196 | lavaux |
+| `al_rebhaus` | alpen/lavaux.json | 678 / 643 / 619 | lavaux |
 | `al_rebhaus-glow` | alpen/lavaux.json | 48 | lavaux |
-| `al_segel` | alpen/lavaux.json | 324 / 252 / 180 | lavaux |
-| `al_stand` | alpen/lavaux.json | 322 / 268 / 232 | lavaux |
+| `al_segel` | alpen/lavaux.json | 416 / 328 / 232 | lavaux |
+| `al_stand` | alpen/lavaux.json | 416 / 344 / 286 | lavaux |
 | `al_stand-glow` | alpen/lavaux.json | 12 | lavaux |
-| `al_zug` | alpen/lavaux.json | 220 / 220 / 220 | lavaux |
+| `al_zug` | alpen/lavaux.json | 222 / 222 / 222 | lavaux |
 | `al_zug-glow` | alpen/lavaux.json | 324 | lavaux |
-| `an_bejucos` | andes/machu.json | 826 / 290 / 96 | machupicchu |
+| `an_bejucos` | andes/machu.json | 983 / 357 / 126 | machupicchu |
 | `an_bus` | andes/machu.json | 568 / 472 / 304 | machupicchu |
-| `an_ciudadela` | andes/machu.json | 10770 / 10770 / 3762 | machupicchu |
-| `an_ciudadelab` | andes/machu.json | 7682 / 7682 / 3012 | machupicchu |
-| `an_ciudadelac` | andes/machu.json | 11376 / 11376 / 4062 | machupicchu |
-| `an_ingreso` | andes/machu.json | 562 / 554 / 130 | machupicchu |
+| `an_ciudadela` | andes/machu.json | 12210 / 12210 / 4184 | machupicchu |
+| `an_ciudadelab` | andes/machu.json | 8322 / 8322 / 3227 | machupicchu |
+| `an_ciudadelac` | andes/machu.json | 13159 / 13159 / 4722 | machupicchu |
+| `an_ingreso` | andes/machu.json | 630 / 612 / 147 | machupicchu |
 | `an_llamas` | andes/machu.json | 1648 / 1264 / 816 | machupicchu |
 | `an_mototaxi` | andes/machu.json | 290 / 254 / 218 | machupicchu |
-| `an_muroinca` | andes/machu.json | 124 / 122 / 22 | machupicchu |
-| `an_puente` | andes/machu.json | 508 / 508 / 412 | machupicchu |
+| `an_muroinca` | andes/machu.json | 144 / 141 / 30 | machupicchu |
+| `an_puente` | andes/machu.json | 518 / 518 / 422 | machupicchu |
 | `an_puesto` | andes/machu.json | 332 / 252 / 84 | machupicchu |
-| `an_acopio` | andes/salar.json | 1049 / 404 | uyuni |
-| `an_calvario` | andes/salar.json | 569 / 190 | uyuni |
-| `an_campamento` | andes/salar.json | 492 / 128 | uyuni |
-| `an_cantera` | andes/salar.json | 718 / 160 | uyuni |
+| `an_acopio` | andes/salar.json | 1604 / 567 | uyuni |
+| `an_calvario` | andes/salar.json | 757 / 294 | uyuni |
+| `an_campamento` | andes/salar.json | 593 / 169 | uyuni |
+| `an_cantera` | andes/salar.json | 917 / 160 | uyuni |
 | `an_cardones` | andes/salar.json | 736 / 243 | uyuni |
-| `an_casamural` | andes/salar.json | 443 / 104 | uyuni |
-| `an_casasal` | andes/salar.json | 1009 / 108 | uyuni |
-| `an_chatarra` | andes/salar.json | 466 / 258 | uyuni |
-| `an_corral` | andes/salar.json | 2315 / 1012 | uyuni |
-| `an_fotos` | andes/salar.json | 872 / 428 | uyuni |
-| `an_isla` | andes/salar.json | 12483 / 3488 / 630 | uyuni |
+| `an_casamural` | andes/salar.json | 452 / 105 | uyuni |
+| `an_casasal` | andes/salar.json | 1156 / 108 | uyuni |
+| `an_chatarra` | andes/salar.json | 605 / 275 | uyuni |
+| `an_corral` | andes/salar.json | 2571 / 1165 | uyuni |
+| `an_fotos` | andes/salar.json | 1194 / 594 | uyuni |
+| `an_isla` | andes/salar.json | 15311 / 4073 / 853 | uyuni |
 | `an_jeeps` | andes/salar.json | 954 / 480 | uyuni |
-| `an_letras` | andes/salar.json | 610 / 350 | uyuni |
-| `an_llamota` | andes/salar.json | 630 / 154 | uyuni |
-| `an_mercado` | andes/salar.json | 2227 / 296 | uyuni |
+| `an_letras` | andes/salar.json | 736 / 436 | uyuni |
+| `an_llamota` | andes/salar.json | 807 / 196 | uyuni |
+| `an_mercado` | andes/salar.json | 2257 / 313 | uyuni |
 | `an_ojos` | andes/salar.json | 1616 / 430 | uyuni |
-| `an_palacio` | andes/salar.json | 3286 / 528 | uyuni |
-| `an_patio` | andes/salar.json | 2211 / 203 | uyuni |
-| `an_picnic` | andes/salar.json | 836 / 362 | uyuni |
-| `an_salineros` | andes/salar.json | 667 / 126 | uyuni |
-| `an_taller` | andes/salar.json | 954 / 366 | uyuni |
-| `an_tapial` | andes/salar.json | 304 / 152 | uyuni |
-| `an_tienda` | andes/salar.json | 1691 / 136 | uyuni |
+| `an_palacio` | andes/salar.json | 4028 / 587 | uyuni |
+| `an_patio` | andes/salar.json | 2237 / 208 | uyuni |
+| `an_picnic` | andes/salar.json | 1322 / 482 | uyuni |
+| `an_salineros` | andes/salar.json | 706 / 126 | uyuni |
+| `an_taller` | andes/salar.json | 1194 / 441 | uyuni |
+| `an_tapial` | andes/salar.json | 307 / 152 | uyuni |
+| `an_tienda` | andes/salar.json | 1753 / 136 | uyuni |
 | `an_tunupa` | andes/salar.json | 1100 | uyuni |
 | `an_adobes` | andes/uyuni.json | 298 / 298 / 68 | uyuni |
-| `an_banderas` | andes/uyuni.json | 1106 / 1070 / 332 | uyuni |
+| `an_banderas` | andes/uyuni.json | 1113 / 1078 / 337 | uyuni |
 | `an_bloques` | andes/uyuni.json | 138 / 78 / 30 | uyuni |
 | `an_camioneta` | andes/uyuni.json | 546 / 456 / 366 | uyuni |
 | `an_camionsal` | andes/uyuni.json | 556 / 448 / 340 | uyuni |
-| `an_flamencos` | andes/uyuni.json | 1254 / 1034 / 588 | uyuni |
-| `an_hotelsal` | andes/uyuni.json | 514 / 310 / 123 | uyuni |
-| `an_iglesia` | andes/uyuni.json | 530 / 446 / 347 | uyuni |
+| `an_flamencos` | andes/uyuni.json | 1258 / 1038 / 591 | uyuni |
+| `an_hotelsal` | andes/uyuni.json | 522 / 318 / 131 | uyuni |
+| `an_iglesia` | andes/uyuni.json | 632 / 529 / 410 | uyuni |
 | `an_llamas` | andes/uyuni.json | 1648 / 1264 / 816 | uyuni |
 | `an_mesasal` | andes/uyuni.json | 168 / 96 / 72 | uyuni |
 | `an_montones` | andes/uyuni.json | 816 / 600 / 384 | uyuni |
 | `an_puesto` | andes/uyuni.json | 332 / 252 / 84 | uyuni |
-| `an_vagon` | andes/uyuni.json | 930 / 802 / 578 | uyuni |
+| `an_vagon` | andes/uyuni.json | 934 / 806 / 582 | uyuni |
 | `an_adobes` | andes/valle.json | 298 / 298 / 68 | vallesagrado |
 | `an_alpacas` | andes/valle.json | 1940 / 1460 / 1020 | vallesagrado |
-| `an_apacheta` | andes/valle.json | 345 / 345 / 143 | vallesagrado |
-| `an_chicha` | andes/valle.json | 82 / 62 / 52 | vallesagrado |
-| `an_colcas` | andes/valle.json | 1652 / 532 / 472 | vallesagrado |
-| `an_fortaleza` | andes/valle.json | 6718 / 6718 / 2364 | vallesagrado |
-| `an_iglesia` | andes/valle.json | 530 / 446 / 347 | vallesagrado |
+| `an_apacheta` | andes/valle.json | 359 / 359 / 169 | vallesagrado |
+| `an_chicha` | andes/valle.json | 83 / 63 / 53 | vallesagrado |
+| `an_colcas` | andes/valle.json | 1687 / 556 / 495 | vallesagrado |
+| `an_fortaleza` | andes/valle.json | 8955 / 8955 / 3221 | vallesagrado |
+| `an_iglesia` | andes/valle.json | 632 / 529 / 410 | vallesagrado |
 | `an_llamas` | andes/valle.json | 1648 / 1264 / 816 | vallesagrado |
-| `an_maiz` | andes/valle.json | 1104 / 72 / 40 | vallesagrado |
+| `an_maiz` | andes/valle.json | 2144 / 144 / 80 | vallesagrado |
 | `an_minibus` | andes/valle.json | 470 / 374 / 326 | vallesagrado |
 | `an_mototaxi` | andes/valle.json | 290 / 254 / 218 | vallesagrado |
-| `an_muroinca` | andes/valle.json | 124 / 122 / 22 | vallesagrado |
-| `an_portada` | andes/valle.json | 218 / 214 / 56 | vallesagrado |
+| `an_muroinca` | andes/valle.json | 144 / 141 / 30 | vallesagrado |
+| `an_portada` | andes/valle.json | 238 / 221 / 58 | vallesagrado |
 | `an_puesto` | andes/valle.json | 332 / 252 / 84 | vallesagrado |
-| `an_quinua` | andes/valle.json | 1136 / 80 / 40 | vallesagrado |
-| `an_tren` | andes/valle.json | 3470 / 2766 / 406 | vallesagrado |
-| `an_apacheta` | andes/yungas.json | 345 / 345 / 143 | deathroad |
-| `an_bejucos` | andes/yungas.json | 826 / 290 / 96 | deathroad |
+| `an_quinua` | andes/valle.json | 2130 / 155 / 80 | vallesagrado |
+| `an_tren` | andes/valle.json | 3479 / 2775 / 408 | vallesagrado |
+| `an_apacheta` | andes/yungas.json | 359 / 359 / 169 | deathroad |
+| `an_bejucos` | andes/yungas.json | 983 / 357 / 126 | deathroad |
 | `an_camion` | andes/yungas.json | 698 / 626 / 410 | deathroad |
-| `an_choza` | andes/yungas.json | 316 / 260 / 128 | deathroad |
-| `an_izquierda` | andes/yungas.json | 70 / 70 / 70 | deathroad |
+| `an_choza` | andes/yungas.json | 321 / 262 / 130 | deathroad |
+| `an_izquierda` | andes/yungas.json | 72 / 72 / 72 | deathroad |
 | `an_minibus` | andes/yungas.json | 470 / 374 / 326 | deathroad |
-| `an_mirador` | andes/yungas.json | 434 / 254 / 254 | deathroad |
-| `an_piedras` | andes/yungas.json | 240 / 135 / 60 | deathroad |
-| `an_tranca` | andes/yungas.json | 140 / 140 / 140 | deathroad |
-| `nz_airfield` | aotearoa/aoraki.json | 1436 / 1306 / 912 | aoraki |
-| `nz_cairn` | aotearoa/aoraki.json | 1616 / 852 / 150 | aoraki |
-| `nz_camper` | aotearoa/aoraki.json | 388 / 292 / 196 | aoraki |
-| `nz_centre` | aotearoa/aoraki.json | 1668 / 1650 / 1237 | aoraki |
+| `an_mirador` | andes/yungas.json | 459 / 256 / 256 | deathroad |
+| `an_piedras` | andes/yungas.json | 393 / 248 / 119 | deathroad |
+| `an_tranca` | andes/yungas.json | 151 / 151 / 151 | deathroad |
+| `nz_airfield` | aotearoa/aoraki.json | 1874 / 1656 / 1172 | aoraki |
+| `nz_cairn` | aotearoa/aoraki.json | 1616 / 852 / 177 | aoraki |
+| `nz_camper` | aotearoa/aoraki.json | 394 / 298 / 204 | aoraki |
+| `nz_centre` | aotearoa/aoraki.json | 1816 / 1792 / 1371 | aoraki |
 | `nz_haki` | aotearoa/aoraki.json | 142 / 92 / 54 | aoraki |
-| `nz_hipi` | aotearoa/aoraki.json | 540 / 468 / 432 | aoraki |
-| `nz_hut` | aotearoa/aoraki.json | 382 / 370 / 160 | aoraki |
-| `nz_kawhe` | aotearoa/aoraki.json | 720 / 660 / 408 | aoraki |
-| `nz_kea` | aotearoa/aoraki.json | 440 / 386 / 292 | aoraki |
-| `nz_layby` | aotearoa/aoraki.json | 548 / 286 / 274 | aoraki |
-| `nz_lodge` | aotearoa/aoraki.json | 3646 / 3534 / 1614 | aoraki |
-| `nz_lupins` | aotearoa/aoraki.json | 9796 / 1512 / 55 | aoraki |
-| `nz_motel` | aotearoa/aoraki.json | 888 / 456 / 424 | aoraki |
-| `nz_motelb` | aotearoa/aoraki.json | 382 / 382 / 382 | aoraki |
-| `nz_mtlodge` | aotearoa/aoraki.json | 1722 / 1722 / 1002 | aoraki |
+| `nz_hipi` | aotearoa/aoraki.json | 669 / 568 / 521 | aoraki |
+| `nz_hut` | aotearoa/aoraki.json | 398 / 386 / 176 | aoraki |
+| `nz_kawhe` | aotearoa/aoraki.json | 761 / 701 / 423 | aoraki |
+| `nz_kea` | aotearoa/aoraki.json | 510 / 454 / 344 | aoraki |
+| `nz_layby` | aotearoa/aoraki.json | 580 / 318 / 304 | aoraki |
+| `nz_lodge` | aotearoa/aoraki.json | 3691 / 3574 / 1638 | aoraki |
+| `nz_lupins` | aotearoa/aoraki.json | 9881 / 1581 / 66 | aoraki |
+| `nz_motel` | aotearoa/aoraki.json | 928 / 497 / 461 | aoraki |
+| `nz_motelb` | aotearoa/aoraki.json | 392 / 392 / 392 | aoraki |
+| `nz_mtlodge` | aotearoa/aoraki.json | 1766 / 1766 / 1032 | aoraki |
 | `nz_picnic` | aotearoa/aoraki.json | 92 / 92 / 92 | aoraki |
 | `nz_pouaka` | aotearoa/aoraki.json | 144 / 144 / 144 | aoraki |
-| `nz_scrub` | aotearoa/aoraki.json | 1792 / 1119 / 24 | aoraki |
-| `nz_taiapa` | aotearoa/aoraki.json | 126 / 114 / 36 | aoraki |
-| `nz_tarn` | aotearoa/aoraki.json | 1920 / 972 / 352 | aoraki |
-| `nz_tussock` | aotearoa/aoraki.json | 2220 / 832 / 28 | aoraki |
-| `nz_unwin` | aotearoa/aoraki.json | 424 / 424 / 212 | aoraki |
+| `nz_scrub` | aotearoa/aoraki.json | 1799 / 1120 / 24 | aoraki |
+| `nz_taiapa` | aotearoa/aoraki.json | 126 / 115 / 36 | aoraki |
+| `nz_tarn` | aotearoa/aoraki.json | 2170 / 1055 / 425 | aoraki |
+| `nz_tussock` | aotearoa/aoraki.json | 2402 / 971 / 33 | aoraki |
+| `nz_unwin` | aotearoa/aoraki.json | 440 / 440 / 228 | aoraki |
 | `nz_ute` | aotearoa/aoraki.json | 418 / 322 / 238 | aoraki |
-| `nz_waka` | aotearoa/aoraki.json | 354 / 258 / 210 | aoraki |
-| `nz_wakab` | aotearoa/aoraki.json | 354 / 258 / 210 | aoraki |
-| `nz_beltstack` | aotearoa/crown.json | 610 / 325 / 46 | crownrange |
-| `nz_briar` | aotearoa/crown.json | 1800 / 640 / 42 | crownrange |
-| `nz_camper` | aotearoa/crown.json | 388 / 292 / 196 | crownrange |
-| `nz_cottage` | aotearoa/crown.json | 370 / 370 / 170 | crownrange |
-| `nz_cottageb` | aotearoa/crown.json | 370 / 370 / 170 | crownrange |
-| `nz_cutstack` | aotearoa/crown.json | 772 / 336 / 80 | crownrange |
-| `nz_golfgreen` | aotearoa/crown.json | 1119 / 699 / 365 | crownrange |
+| `nz_waka` | aotearoa/aoraki.json | 382 / 286 / 239 | aoraki |
+| `nz_wakab` | aotearoa/aoraki.json | 382 / 286 / 239 | aoraki |
+| `nz_beltstack` | aotearoa/crown.json | 861 / 476 / 88 | crownrange |
+| `nz_briar` | aotearoa/crown.json | 1839 / 666 / 42 | crownrange |
+| `nz_camper` | aotearoa/crown.json | 394 / 298 / 204 | crownrange |
+| `nz_cottage` | aotearoa/crown.json | 442 / 442 / 178 | crownrange |
+| `nz_cottageb` | aotearoa/crown.json | 442 / 442 / 178 | crownrange |
+| `nz_cutstack` | aotearoa/crown.json | 1446 / 633 / 160 | crownrange |
+| `nz_golfgreen` | aotearoa/crown.json | 1295 / 825 / 426 | crownrange |
 | `nz_haki` | aotearoa/crown.json | 142 / 92 / 54 | crownrange |
 | `nz_hay` | aotearoa/crown.json | 208 / 128 / 80 | crownrange |
-| `nz_hipi` | aotearoa/crown.json | 540 / 468 / 432 | crownrange |
-| `nz_kawhe` | aotearoa/crown.json | 720 / 660 / 408 | crownrange |
+| `nz_hipi` | aotearoa/crown.json | 669 / 568 / 521 | crownrange |
+| `nz_kawhe` | aotearoa/crown.json | 761 / 701 / 423 | crownrange |
 | `nz_picnic` | aotearoa/crown.json | 92 / 92 / 92 | crownrange |
 | `nz_pouaka` | aotearoa/crown.json | 144 / 144 / 144 | crownrange |
-| `nz_pub` | aotearoa/crown.json | 1344 / 852 / 396 | crownrange |
-| `nz_saddle` | aotearoa/crown.json | 700 / 424 / 265 | crownrange |
-| `nz_taiapa` | aotearoa/crown.json | 126 / 114 / 36 | crownrange |
-| `nz_tuft` | aotearoa/crown.json | 1104 / 480 / 40 | crownrange |
+| `nz_pub` | aotearoa/crown.json | 1387 / 895 / 396 | crownrange |
+| `nz_saddle` | aotearoa/crown.json | 804 / 486 / 293 | crownrange |
+| `nz_taiapa` | aotearoa/crown.json | 126 / 115 / 36 | crownrange |
+| `nz_tuft` | aotearoa/crown.json | 1261 / 588 / 40 | crownrange |
 | `nz_ute` | aotearoa/crown.json | 418 / 322 / 238 | crownrange |
-| `nz_vineyard` | aotearoa/crown.json | 2370 / 830 / 288 | crownrange |
-| `nz_waka` | aotearoa/crown.json | 354 / 258 / 210 | crownrange |
-| `nz_wakab` | aotearoa/crown.json | 354 / 258 / 210 | crownrange |
-| `nz_camper` | aotearoa/milford.json | 388 / 292 / 196 | milford |
-| `nz_crag` | aotearoa/milford.json | 226 / 102 / 40 | milford |
-| `nz_cragb` | aotearoa/milford.json | 226 / 102 / 40 | milford |
-| `nz_cruise` | aotearoa/milford.json | 302 / 250 / 176 | milford |
+| `nz_vineyard` | aotearoa/crown.json | 3798 / 1419 / 288 | crownrange |
+| `nz_waka` | aotearoa/crown.json | 382 / 286 / 239 | crownrange |
+| `nz_wakab` | aotearoa/crown.json | 382 / 286 / 239 | crownrange |
+| `nz_camper` | aotearoa/milford.json | 394 / 298 / 204 | milford |
+| `nz_crag` | aotearoa/milford.json | 307 / 132 / 42 | milford |
+| `nz_cragb` | aotearoa/milford.json | 229 / 109 / 53 | milford |
+| `nz_cruise` | aotearoa/milford.json | 348 / 290 / 215 | milford |
 | `nz_cruise-glow` | aotearoa/milford.json | 576 | milford |
 | `nz_haki` | aotearoa/milford.json | 142 / 92 / 54 | milford |
-| `nz_hipi` | aotearoa/milford.json | 540 / 468 / 432 | milford |
-| `nz_hut` | aotearoa/milford.json | 358 / 346 / 136 | milford |
+| `nz_hipi` | aotearoa/milford.json | 669 / 568 / 521 | milford |
+| `nz_hut` | aotearoa/milford.json | 374 / 362 / 152 | milford |
 | `nz_hut-glow` | aotearoa/milford.json | 24 | milford |
-| `nz_kawhe` | aotearoa/milford.json | 600 / 540 / 288 | milford |
+| `nz_kawhe` | aotearoa/milford.json | 641 / 581 / 305 | milford |
 | `nz_kawhe-glow` | aotearoa/milford.json | 120 | milford |
 | `nz_kayaks` | aotearoa/milford.json | 264 / 216 / 168 | milford |
-| `nz_kea` | aotearoa/milford.json | 440 / 386 / 292 | milford |
-| `nz_mosslog` | aotearoa/milford.json | 392 / 330 / 248 | milford |
+| `nz_kea` | aotearoa/milford.json | 510 / 454 / 344 | milford |
+| `nz_mosslog` | aotearoa/milford.json | 450 / 378 / 290 | milford |
 | `nz_picnic` | aotearoa/milford.json | 92 / 92 / 92 | milford |
 | `nz_pouaka` | aotearoa/milford.json | 144 / 144 / 144 | milford |
-| `nz_taiapa` | aotearoa/milford.json | 126 / 114 / 36 | milford |
-| `nz_terminal` | aotearoa/milford.json | 184 / 168 / 152 | milford |
+| `nz_taiapa` | aotearoa/milford.json | 126 / 115 / 36 | milford |
+| `nz_terminal` | aotearoa/milford.json | 200 / 184 / 168 | milford |
 | `nz_terminal-glow` | aotearoa/milford.json | 192 | milford |
 | `nz_ute` | aotearoa/milford.json | 418 / 322 / 238 | milford |
-| `nz_waka` | aotearoa/milford.json | 354 / 258 / 210 | milford |
-| `nz_wakab` | aotearoa/milford.json | 354 / 258 / 210 | milford |
-| `nz_wharf` | aotearoa/milford.json | 624 / 540 / 122 | milford |
+| `nz_waka` | aotearoa/milford.json | 382 / 286 / 239 | milford |
+| `nz_wakab` | aotearoa/milford.json | 382 / 286 / 239 | milford |
+| `nz_wharf` | aotearoa/milford.json | 632 / 546 / 129 | milford |
 | `nz_wharf-glow` | aotearoa/milford.json | 36 | milford |
-| `nz_briarg` | aotearoa/queens.json | 1800 / 640 / 42 | queenstown |
+| `nz_briarg` | aotearoa/queens.json | 1841 / 666 / 42 | queenstown |
 | `nz_busker` | aotearoa/queens.json | 44 / 44 / 44 | queenstown |
-| `nz_camper` | aotearoa/queens.json | 388 / 292 / 196 | queenstown |
-| `nz_cottage` | aotearoa/queens.json | 370 / 370 / 170 | queenstown |
-| `nz_cottageb` | aotearoa/queens.json | 370 / 370 / 170 | queenstown |
-| `nz_golfgreen` | aotearoa/queens.json | 1119 / 365 | queenstown |
-| `nz_gondola` | aotearoa/queens.json | 864 | queenstown |
+| `nz_camper` | aotearoa/queens.json | 394 / 298 / 204 | queenstown |
+| `nz_cottage` | aotearoa/queens.json | 442 / 442 / 178 | queenstown |
+| `nz_cottageb` | aotearoa/queens.json | 442 / 442 / 178 | queenstown |
+| `nz_golfgreen` | aotearoa/queens.json | 1295 / 426 | queenstown |
+| `nz_gondola` | aotearoa/queens.json | 872 | queenstown |
 | `nz_haki` | aotearoa/queens.json | 142 / 92 / 54 | queenstown |
 | `nz_hay` | aotearoa/queens.json | 208 / 128 / 80 | queenstown |
-| `nz_hipi` | aotearoa/queens.json | 540 / 468 / 432 | queenstown |
-| `nz_hotelq` | aotearoa/queens.json | 1976 / 1000 | queenstown |
-| `nz_jet` | aotearoa/queens.json | 408 / 384 / 200 | queenstown |
-| `nz_jetliner` | aotearoa/queens.json | 1192 / 304 | queenstown |
-| `nz_kawhe` | aotearoa/queens.json | 720 / 660 / 408 | queenstown |
-| `nz_lakehotel` | aotearoa/queens.json | 2098 / 840 | queenstown |
-| `nz_lupins` | aotearoa/queens.json | 1512 / 55 | queenstown |
+| `nz_hipi` | aotearoa/queens.json | 669 / 568 / 521 | queenstown |
+| `nz_hotelq` | aotearoa/queens.json | 2042 / 1035 | queenstown |
+| `nz_jet` | aotearoa/queens.json | 440 / 408 / 216 | queenstown |
+| `nz_jetliner` | aotearoa/queens.json | 1422 / 421 | queenstown |
+| `nz_kawhe` | aotearoa/queens.json | 761 / 701 / 423 | queenstown |
+| `nz_lakehotel` | aotearoa/queens.json | 2226 / 861 | queenstown |
+| `nz_lupins` | aotearoa/queens.json | 1581 / 66 | queenstown |
 | `nz_picnic` | aotearoa/queens.json | 92 / 92 / 92 | queenstown |
 | `nz_pouaka` | aotearoa/queens.json | 144 / 144 / 144 | queenstown |
-| `nz_pub` | aotearoa/queens.json | 1344 / 396 | queenstown |
-| `nz_raupo` | aotearoa/queens.json | 1396 / 84 | queenstown |
-| `nz_shelterbelt` | aotearoa/queens.json | 1176 / 434 | queenstown |
-| `nz_shingle` | aotearoa/queens.json | 1418 / 84 | queenstown |
-| `nz_steamer` | aotearoa/queens.json | 2838 / 808 | queenstown |
-| `nz_stpeters` | aotearoa/queens.json | 2559 / 551 | queenstown |
-| `nz_strip` | aotearoa/queens.json | 1512 / 546 | queenstown |
-| `nz_taiapa` | aotearoa/queens.json | 126 / 114 / 36 | queenstown |
-| `nz_tuftg` | aotearoa/queens.json | 480 / 40 | queenstown |
+| `nz_pub` | aotearoa/queens.json | 1387 / 396 | queenstown |
+| `nz_raupo` | aotearoa/queens.json | 1432 / 96 | queenstown |
+| `nz_shelterbelt` | aotearoa/queens.json | 1347 / 491 | queenstown |
+| `nz_shingle` | aotearoa/queens.json | 2121 / 143 | queenstown |
+| `nz_steamer` | aotearoa/queens.json | 3151 / 900 | queenstown |
+| `nz_stpeters` | aotearoa/queens.json | 2672 / 629 | queenstown |
+| `nz_strip` | aotearoa/queens.json | 1525 / 584 | queenstown |
+| `nz_taiapa` | aotearoa/queens.json | 126 / 115 / 36 | queenstown |
+| `nz_tuftg` | aotearoa/queens.json | 588 / 40 | queenstown |
 | `nz_ute` | aotearoa/queens.json | 418 / 322 / 238 | queenstown |
-| `nz_vinesg` | aotearoa/queens.json | 2370 / 830 / 288 | queenstown |
-| `nz_waka` | aotearoa/queens.json | 354 / 258 / 210 | queenstown |
-| `nz_wakab` | aotearoa/queens.json | 354 / 258 / 210 | queenstown |
-| `nz_wharf` | aotearoa/queens.json | 1380 / 440 | queenstown |
-| `nz_winery` | aotearoa/queens.json | 3216 / 346 | queenstown |
-| `nz_yachts` | aotearoa/queens.json | 528 / 222 | queenstown |
+| `nz_vinesg` | aotearoa/queens.json | 3798 / 1419 / 288 | queenstown |
+| `nz_waka` | aotearoa/queens.json | 382 / 286 / 239 | queenstown |
+| `nz_wakab` | aotearoa/queens.json | 382 / 286 / 239 | queenstown |
+| `nz_wharf` | aotearoa/queens.json | 1474 / 488 | queenstown |
+| `nz_winery` | aotearoa/queens.json | 3373 / 399 | queenstown |
+| `nz_yachts` | aotearoa/queens.json | 660 / 280 | queenstown |
 | `as_arco` | ascenso/kit.json | 216 / 216 / 60 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
 | `as_auto` | ascenso/kit.json | 132 / 132 / 84 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
 | `as_balaustrada` | ascenso/kit.json | 1216 / 268 / 76 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
@@ -1092,645 +1092,645 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `as_bomba` | ascenso/kit.json | 358 / 310 / 250 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
 | `as_bomberos` | ascenso/kit.json | 1892 / 336 / 176 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
 | `as_carro` | ascenso/kit.json | 332 / 284 / 108 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
-| `as_casa0` | ascenso/kit.json | 1980 / 402 / 136 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
-| `as_casa1` | ascenso/kit.json | 2576 / 530 / 208 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
-| `as_casa2` | ascenso/kit.json | 1488 / 374 / 136 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
-| `as_casa3` | ascenso/kit.json | 736 / 210 / 94 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
-| `as_casa4` | ascenso/kit.json | 3048 / 602 / 184 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
-| `as_casa5` | ascenso/kit.json | 1260 / 342 / 184 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
-| `as_casa6` | ascenso/kit.json | 2588 / 634 / 172 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
-| `as_casa7` | ascenso/kit.json | 1070 / 314 / 190 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
+| `as_casa0` | ascenso/kit.json | 1984 / 407 / 136 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
+| `as_casa1` | ascenso/kit.json | 2583 / 530 / 208 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
+| `as_casa2` | ascenso/kit.json | 1492 / 378 / 136 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
+| `as_casa3` | ascenso/kit.json | 763 / 214 / 98 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
+| `as_casa4` | ascenso/kit.json | 3052 / 610 / 184 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
+| `as_casa5` | ascenso/kit.json | 1271 / 347 / 184 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
+| `as_casa6` | ascenso/kit.json | 2588 / 640 / 172 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
+| `as_casa7` | ascenso/kit.json | 1083 / 318 / 194 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
 | `as_cerca` | ascenso/kit.json | 1176 / 396 / 72 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
-| `as_escuela` | ascenso/kit.json | 6122 / 1114 / 362 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
-| `as_frutas` | ascenso/kit.json | 940 / 340 / 292 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
+| `as_escuela` | ascenso/kit.json | 6126 / 1118 / 366 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
+| `as_frutas` | ascenso/kit.json | 944 / 344 / 296 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
 | `as_fx_antena` | ascenso/kit.json | 24 / 18 / 0 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
-| `as_fx_balcon` | ascenso/kit.json | 48 / 32 / 12 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
-| `as_fx_escalera` | ascenso/kit.json | 252 / 156 / 156 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
+| `as_fx_balcon` | ascenso/kit.json | 48 / 39 / 12 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
+| `as_fx_escalera` | ascenso/kit.json | 252 / 186 / 186 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
 | `as_fx_puerta` | ascenso/kit.json | 48 / 12 / 12 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
-| `as_fx_reja` | ascenso/kit.json | 252 / 44 / 12 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
+| `as_fx_reja` | ascenso/kit.json | 252 / 48 / 12 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
 | `as_fx_shutter` | ascenso/kit.json | 216 / 24 / 24 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
 | `as_fx_tanque` | ascenso/kit.json | 84 / 32 / 32 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
-| `as_fx_tejadillo` | ascenso/kit.json | 62 / 4 / 4 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
-| `as_galpon` | ascenso/kit.json | 1804 / 460 / 148 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
-| `as_gruta` | ascenso/kit.json | 165 / 153 / 41 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
-| `as_iglesia` | ascenso/kit.json | 389 / 389 / 77 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
+| `as_fx_tejadillo` | ascenso/kit.json | 66 / 8 / 8 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
+| `as_galpon` | ascenso/kit.json | 1808 / 464 / 152 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
+| `as_gruta` | ascenso/kit.json | 170 / 158 / 46 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
+| `as_iglesia` | ascenso/kit.json | 401 / 401 / 86 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
 | `as_llantas` | ascenso/kit.json | 1320 / 700 / 200 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
-| `as_mesas` | ascenso/kit.json | 1064 / 236 / 216 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
+| `as_mesas` | ascenso/kit.json | 1072 / 244 / 216 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
 | `as_mirador` | ascenso/kit.json | 2802 / 798 / 176 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
 | `as_moto` | ascenso/kit.json | 100 / 84 / 84 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
 | `as_mulata` | ascenso/kit.json | 84 / 84 / 84 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
 | `as_podio` | ascenso/kit.json | 156 / 156 / 48 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
-| `as_puente` | ascenso/kit.json | 1978 / 1210 / 666 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
+| `as_puente` | ascenso/kit.json | 2012 / 1244 / 692 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
 | `as_resalto` | ascenso/kit.json | 10 / 10 / 10 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
-| `as_restaurante` | ascenso/kit.json | 4160 / 444 / 164 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
+| `as_restaurante` | ascenso/kit.json | 4170 / 454 / 174 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
 | `as_toldo` | ascenso/kit.json | 188 / 188 / 116 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
 | `as_torre` | ascenso/kit.json | 860 / 164 / 164 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
-| `as_torre_at` | ascenso/kit.json | 996 / 612 / 228 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
+| `as_torre_at` | ascenso/kit.json | 1020 / 636 / 228 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
 | `as_valla` | ascenso/kit.json | 216 / 144 / 72 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
 | `pt_alambrado` | austral/castillo.json | 96 / 36 | castillo |
-| `pt_almacen` | austral/castillo.json | 980 / 572 | castillo |
+| `pt_almacen` | austral/castillo.json | 1067 / 659 | castillo |
 | `pt_almacen-glow` | austral/castillo.json | 36 | castillo |
-| `pt_animita` | austral/castillo.json | 114 / 114 | castillo |
+| `pt_animita` | austral/castillo.json | 164 / 164 | castillo |
 | `pt_animita-glow` | austral/castillo.json | 12 | castillo |
-| `pt_asado` | austral/castillo.json | 721 / 416 | castillo |
+| `pt_asado` | austral/castillo.json | 333 / 268 | castillo |
 | `pt_asado-glow` | austral/castillo.json | 22 | castillo |
 | `pt_auto` | austral/castillo.json | 354 / 210 | castillo |
 | `pt_autobus` | austral/castillo.json | 374 / 318 | castillo |
 | `pt_banderacl` | austral/castillo.json | 206 / 98 | castillo |
 | `pt_camioneta` | austral/castillo.json | 418 / 238 | castillo |
-| `pt_camper` | austral/castillo.json | 388 / 196 | castillo |
-| `pt_casa` | austral/castillo.json | 2267 / 616 | castillo |
+| `pt_camper` | austral/castillo.json | 394 / 204 | castillo |
+| `pt_casa` | austral/castillo.json | 2323 / 636 | castillo |
 | `pt_casa-glow` | austral/castillo.json | 24 | castillo |
-| `pt_casab` | austral/castillo.json | 2179 / 592 | castillo |
+| `pt_casab` | austral/castillo.json | 2280 / 612 | castillo |
 | `pt_casab-glow` | austral/castillo.json | 12 | castillo |
-| `pt_casac` | austral/castillo.json | 2275 / 616 | castillo |
+| `pt_casac` | austral/castillo.json | 2424 / 625 | castillo |
 | `pt_casac-glow` | austral/castillo.json | 24 | castillo |
-| `pt_condor` | austral/castillo.json | 180 / 180 | castillo |
-| `pt_estancia` | austral/castillo.json | 3086 / 990 | castillo |
+| `pt_condor` | austral/castillo.json | 222 / 222 | castillo |
+| `pt_estancia` | austral/castillo.json | 3950 / 1211 | castillo |
 | `pt_estancia-glow` | austral/castillo.json | 48 | castillo |
-| `pt_farol` | austral/castillo.json | 74 / 38 | castillo |
+| `pt_farol` | austral/castillo.json | 93 / 49 | castillo |
 | `pt_farol-glow` | austral/castillo.json | 22 | castillo |
-| `pt_galpon` | austral/castillo.json | 1908 / 910 | castillo |
-| `pt_gaucho` | austral/castillo.json | 554 / 434 | castillo |
-| `pt_guanacos` | austral/castillo.json | 2000 / 1080 | castillo |
-| `pt_iglesia` | austral/castillo.json | 528 / 348 | castillo |
-| `pt_lenas` | austral/castillo.json | 676 / 160 | castillo |
-| `pt_macizocastillo` | austral/castillo.json | 22956 | castillo |
+| `pt_galpon` | austral/castillo.json | 2363 / 1213 | castillo |
+| `pt_gaucho` | austral/castillo.json | 671 / 529 | castillo |
+| `pt_guanacos` | austral/castillo.json | 2189 / 1214 | castillo |
+| `pt_iglesia` | austral/castillo.json | 548 / 368 | castillo |
+| `pt_lenas` | austral/castillo.json | 1270 / 250 | castillo |
+| `pt_macizocastillo` | austral/castillo.json | 22957 | castillo |
 | `pt_mesa` | austral/castillo.json | 92 / 92 | castillo |
-| `pt_mirador` | austral/castillo.json | 840 / 540 | castillo |
-| `pt_molino` | austral/castillo.json | 480 / 236 | castillo |
+| `pt_mirador` | austral/castillo.json | 488 / 380 | castillo |
+| `pt_molino` | austral/castillo.json | 495 / 248 | castillo |
 | `pt_ovejas` | austral/castillo.json | 444 / 336 | castillo |
-| `pt_piedras` | austral/castillo.json | 1023 / 111 | castillo |
-| `pt_refugio` | austral/castillo.json | 731 / 235 | castillo |
+| `pt_piedras` | austral/castillo.json | 1728 / 122 | castillo |
+| `pt_refugio` | austral/castillo.json | 848 / 256 | castillo |
 | `pt_refugio-glow` | austral/castillo.json | 36 | castillo |
-| `pt_tranquera` | austral/castillo.json | 480 / 264 | castillo |
-| `pt_tronco` | austral/castillo.json | 252 / 84 | castillo |
+| `pt_tranquera` | austral/castillo.json | 543 / 327 | castillo |
+| `pt_tronco` | austral/castillo.json | 395 / 142 | castillo |
 | `pt_alambrado` | austral/chalten.json | 96 / 36 | chalten |
-| `pt_animita` | austral/chalten.json | 114 / 114 | chalten |
+| `pt_animita` | austral/chalten.json | 164 / 164 | chalten |
 | `pt_animita-glow` | austral/chalten.json | 12 | chalten |
-| `pt_asado` | austral/chalten.json | 721 / 416 | chalten |
+| `pt_asado` | austral/chalten.json | 333 / 268 | chalten |
 | `pt_asado-glow` | austral/chalten.json | 22 | chalten |
 | `pt_auto` | austral/chalten.json | 354 / 210 | chalten |
 | `pt_banderaar` | austral/chalten.json | 270 / 114 | chalten |
 | `pt_camioneta` | austral/chalten.json | 418 / 238 | chalten |
-| `pt_camper` | austral/chalten.json | 388 / 196 | chalten |
-| `pt_capilla` | austral/chalten.json | 1925 / 516 | chalten |
-| `pt_casa` | austral/chalten.json | 2267 / 616 | chalten |
+| `pt_camper` | austral/chalten.json | 394 / 204 | chalten |
+| `pt_capilla` | austral/chalten.json | 2092 / 534 | chalten |
+| `pt_casa` | austral/chalten.json | 2323 / 636 | chalten |
 | `pt_casa-glow` | austral/chalten.json | 24 | chalten |
-| `pt_casab` | austral/chalten.json | 2179 / 592 | chalten |
+| `pt_casab` | austral/chalten.json | 2280 / 612 | chalten |
 | `pt_casab-glow` | austral/chalten.json | 12 | chalten |
-| `pt_casac` | austral/chalten.json | 2275 / 616 | chalten |
+| `pt_casac` | austral/chalten.json | 2424 / 625 | chalten |
 | `pt_casac-glow` | austral/chalten.json | 24 | chalten |
-| `pt_cerveceria` | austral/chalten.json | 1423 / 799 | chalten |
+| `pt_cerveceria` | austral/chalten.json | 906 / 570 | chalten |
 | `pt_cerveceria-glow` | austral/chalten.json | 120 | chalten |
-| `pt_condor` | austral/chalten.json | 180 / 180 | chalten |
-| `pt_estancia` | austral/chalten.json | 3086 / 990 | chalten |
+| `pt_condor` | austral/chalten.json | 222 / 222 | chalten |
+| `pt_estancia` | austral/chalten.json | 3950 / 1211 | chalten |
 | `pt_estancia-glow` | austral/chalten.json | 48 | chalten |
-| `pt_farol` | austral/chalten.json | 74 / 38 | chalten |
+| `pt_farol` | austral/chalten.json | 93 / 49 | chalten |
 | `pt_farol-glow` | austral/chalten.json | 22 | chalten |
-| `pt_galpon` | austral/chalten.json | 1908 / 910 | chalten |
-| `pt_gaucho` | austral/chalten.json | 554 / 434 | chalten |
-| `pt_guanacos` | austral/chalten.json | 2000 / 1080 | chalten |
-| `pt_hostel` | austral/chalten.json | 2831 / 932 | chalten |
+| `pt_galpon` | austral/chalten.json | 2363 / 1213 | chalten |
+| `pt_gaucho` | austral/chalten.json | 671 / 529 | chalten |
+| `pt_guanacos` | austral/chalten.json | 2189 / 1214 | chalten |
+| `pt_hostel` | austral/chalten.json | 3185 / 990 | chalten |
 | `pt_hostel-glow` | austral/chalten.json | 48 | chalten |
-| `pt_lenas` | austral/chalten.json | 676 / 160 | chalten |
-| `pt_macizofitz` | austral/chalten.json | 29924 | chalten |
+| `pt_lenas` | austral/chalten.json | 1270 / 250 | chalten |
+| `pt_macizofitz` | austral/chalten.json | 29926 | chalten |
 | `pt_mesa` | austral/chalten.json | 92 / 92 | chalten |
-| `pt_mirador` | austral/chalten.json | 840 / 540 | chalten |
-| `pt_molino` | austral/chalten.json | 480 / 236 | chalten |
+| `pt_mirador` | austral/chalten.json | 488 / 380 | chalten |
+| `pt_molino` | austral/chalten.json | 495 / 248 | chalten |
 | `pt_ovejas` | austral/chalten.json | 444 / 336 | chalten |
-| `pt_piedras` | austral/chalten.json | 1023 / 111 | chalten |
-| `pt_refugio` | austral/chalten.json | 731 / 235 | chalten |
+| `pt_piedras` | austral/chalten.json | 1728 / 122 | chalten |
+| `pt_refugio` | austral/chalten.json | 848 / 256 | chalten |
 | `pt_refugio-glow` | austral/chalten.json | 36 | chalten |
-| `pt_tranquera` | austral/chalten.json | 480 / 264 | chalten |
-| `pt_tronco` | austral/chalten.json | 252 / 84 | chalten |
-| `pt_visitantes` | austral/chalten.json | 1536 / 1105 | chalten |
+| `pt_tranquera` | austral/chalten.json | 543 / 327 | chalten |
+| `pt_tronco` | austral/chalten.json | 395 / 142 | chalten |
+| `pt_visitantes` | austral/chalten.json | 1676 / 1231 | chalten |
 | `pt_visitantes-glow` | austral/chalten.json | 132 | chalten |
 | `pt_alambrado` | austral/paine.json | 96 / 36 | paine |
-| `pt_animita` | austral/paine.json | 114 / 114 | paine |
+| `pt_animita` | austral/paine.json | 164 / 164 | paine |
 | `pt_animita-glow` | austral/paine.json | 12 | paine |
-| `pt_asado` | austral/paine.json | 721 / 416 | paine |
+| `pt_asado` | austral/paine.json | 333 / 268 | paine |
 | `pt_asado-glow` | austral/paine.json | 22 | paine |
 | `pt_auto` | austral/paine.json | 354 / 210 | paine |
 | `pt_banderacl` | austral/paine.json | 206 / 98 | paine |
 | `pt_camioneta` | austral/paine.json | 418 / 238 | paine |
-| `pt_camper` | austral/paine.json | 388 / 196 | paine |
-| `pt_casa` | austral/paine.json | 2267 / 616 | paine |
+| `pt_camper` | austral/paine.json | 394 / 204 | paine |
+| `pt_casa` | austral/paine.json | 2323 / 636 | paine |
 | `pt_casa-glow` | austral/paine.json | 24 | paine |
-| `pt_catamaran` | austral/paine.json | 144 / 132 | paine |
-| `pt_condor` | austral/paine.json | 180 / 180 | paine |
-| `pt_estancia` | austral/paine.json | 3086 / 990 | paine |
+| `pt_catamaran` | austral/paine.json | 170 / 149 | paine |
+| `pt_condor` | austral/paine.json | 222 / 222 | paine |
+| `pt_estancia` | austral/paine.json | 3950 / 1211 | paine |
 | `pt_estancia-glow` | austral/paine.json | 48 | paine |
-| `pt_flamencos` | austral/paine.json | 1254 / 588 | paine |
-| `pt_galpon` | austral/paine.json | 1908 / 910 | paine |
-| `pt_gaucho` | austral/paine.json | 554 / 434 | paine |
-| `pt_guanacos` | austral/paine.json | 2000 / 1080 | paine |
-| `pt_hosteria` | austral/paine.json | 3807 / 1231 | paine |
+| `pt_flamencos` | austral/paine.json | 1258 / 591 | paine |
+| `pt_galpon` | austral/paine.json | 2363 / 1213 | paine |
+| `pt_gaucho` | austral/paine.json | 671 / 529 | paine |
+| `pt_guanacos` | austral/paine.json | 2189 / 1214 | paine |
+| `pt_hosteria` | austral/paine.json | 4462 / 1389 | paine |
 | `pt_hosteria-glow` | austral/paine.json | 84 | paine |
-| `pt_lenas` | austral/paine.json | 676 / 160 | paine |
-| `pt_macizopaine` | austral/paine.json | 43172 | paine |
+| `pt_lenas` | austral/paine.json | 1270 / 250 | paine |
+| `pt_macizopaine` | austral/paine.json | 43176 | paine |
 | `pt_mesa` | austral/paine.json | 92 / 92 | paine |
-| `pt_mirador` | austral/paine.json | 840 / 540 | paine |
-| `pt_molino` | austral/paine.json | 480 / 236 | paine |
-| `pt_muelle` | austral/paine.json | 464 / 104 | paine |
+| `pt_mirador` | austral/paine.json | 488 / 380 | paine |
+| `pt_molino` | austral/paine.json | 495 / 248 | paine |
+| `pt_muelle` | austral/paine.json | 464 / 106 | paine |
 | `pt_ovejas` | austral/paine.json | 444 / 336 | paine |
-| `pt_piedras` | austral/paine.json | 1023 / 111 | paine |
-| `pt_porteria` | austral/paine.json | 892 / 292 | paine |
+| `pt_piedras` | austral/paine.json | 1728 / 122 | paine |
+| `pt_porteria` | austral/paine.json | 979 / 314 | paine |
 | `pt_porteria-glow` | austral/paine.json | 48 | paine |
-| `pt_refugio` | austral/paine.json | 731 / 235 | paine |
+| `pt_refugio` | austral/paine.json | 848 / 256 | paine |
 | `pt_refugio-glow` | austral/paine.json | 36 | paine |
-| `pt_tranquera` | austral/paine.json | 480 / 264 | paine |
-| `pt_tronco` | austral/paine.json | 252 / 84 | paine |
+| `pt_tranquera` | austral/paine.json | 543 / 327 | paine |
+| `pt_tronco` | austral/paine.json | 395 / 142 | paine |
 | `pt_alambrado` | austral/ushuaia.json | 96 / 36 | ushuaia |
-| `pt_animita` | austral/ushuaia.json | 114 / 114 | ushuaia |
+| `pt_animita` | austral/ushuaia.json | 164 / 164 | ushuaia |
 | `pt_animita-glow` | austral/ushuaia.json | 12 | ushuaia |
-| `pt_asado` | austral/ushuaia.json | 721 / 416 | ushuaia |
+| `pt_asado` | austral/ushuaia.json | 333 / 268 | ushuaia |
 | `pt_asado-glow` | austral/ushuaia.json | 22 | ushuaia |
 | `pt_auto` | austral/ushuaia.json | 354 / 210 | ushuaia |
 | `pt_autobus` | austral/ushuaia.json | 374 / 318 | ushuaia |
 | `pt_banderaar` | austral/ushuaia.json | 270 / 114 | ushuaia |
 | `pt_camioneta` | austral/ushuaia.json | 418 / 238 | ushuaia |
-| `pt_camper` | austral/ushuaia.json | 388 / 196 | ushuaia |
-| `pt_casa` | austral/ushuaia.json | 2267 / 616 | ushuaia |
+| `pt_camper` | austral/ushuaia.json | 394 / 204 | ushuaia |
+| `pt_casa` | austral/ushuaia.json | 2323 / 636 | ushuaia |
 | `pt_casa-glow` | austral/ushuaia.json | 24 | ushuaia |
-| `pt_casab` | austral/ushuaia.json | 2179 / 592 | ushuaia |
+| `pt_casab` | austral/ushuaia.json | 2280 / 612 | ushuaia |
 | `pt_casab-glow` | austral/ushuaia.json | 12 | ushuaia |
-| `pt_casac` | austral/ushuaia.json | 2275 / 616 | ushuaia |
+| `pt_casac` | austral/ushuaia.json | 2424 / 625 | ushuaia |
 | `pt_casac-glow` | austral/ushuaia.json | 24 | ushuaia |
-| `pt_casona` | austral/ushuaia.json | 2635 / 886 | ushuaia |
+| `pt_casona` | austral/ushuaia.json | 3004 / 971 | ushuaia |
 | `pt_casona-glow` | austral/ushuaia.json | 24 | ushuaia |
-| `pt_castorera` | austral/ushuaia.json | 975 / 315 | ushuaia |
-| `pt_condor` | austral/ushuaia.json | 180 / 180 | ushuaia |
-| `pt_correo` | austral/ushuaia.json | 406 / 250 | ushuaia |
+| `pt_castorera` | austral/ushuaia.json | 1291 / 374 | ushuaia |
+| `pt_condor` | austral/ushuaia.json | 222 / 222 | ushuaia |
+| `pt_correo` | austral/ushuaia.json | 414 / 258 | ushuaia |
 | `pt_correo-glow` | austral/ushuaia.json | 24 | ushuaia |
-| `pt_crucero` | austral/ushuaia.json | 378 / 263 | ushuaia |
+| `pt_crucero` | austral/ushuaia.json | 446 / 297 | ushuaia |
 | `pt_crucero-glow` | austral/ushuaia.json | 3024 | ushuaia |
-| `pt_estacion` | austral/ushuaia.json | 696 / 420 | ushuaia |
+| `pt_estacion` | austral/ushuaia.json | 352 / 268 | ushuaia |
 | `pt_estacion-glow` | austral/ushuaia.json | 48 | ushuaia |
-| `pt_faro` | austral/ushuaia.json | 2965 / 659 | ushuaia |
+| `pt_faro` | austral/ushuaia.json | 3218 / 807 | ushuaia |
 | `pt_faro-glow` | austral/ushuaia.json | 40 | ushuaia |
-| `pt_farol` | austral/ushuaia.json | 74 / 38 | ushuaia |
+| `pt_farol` | austral/ushuaia.json | 93 / 49 | ushuaia |
 | `pt_farol-glow` | austral/ushuaia.json | 22 | ushuaia |
-| `pt_fin` | austral/ushuaia.json | 462 / 270 | ushuaia |
-| `pt_gaucho` | austral/ushuaia.json | 554 / 434 | ushuaia |
-| `pt_guanacos` | austral/ushuaia.json | 2000 / 1080 | ushuaia |
-| `pt_lenas` | austral/ushuaia.json | 676 / 160 | ushuaia |
-| `pt_lobos` | austral/ushuaia.json | 1278 / 291 | ushuaia |
+| `pt_fin` | austral/ushuaia.json | 120 / 120 | ushuaia |
+| `pt_gaucho` | austral/ushuaia.json | 671 / 529 | ushuaia |
+| `pt_guanacos` | austral/ushuaia.json | 2189 / 1214 | ushuaia |
+| `pt_lenas` | austral/ushuaia.json | 1270 / 250 | ushuaia |
+| `pt_lobos` | austral/ushuaia.json | 1926 / 443 | ushuaia |
 | `pt_mesa` | austral/ushuaia.json | 92 / 92 | ushuaia |
-| `pt_mirador` | austral/ushuaia.json | 840 / 540 | ushuaia |
-| `pt_muelle` | austral/ushuaia.json | 464 / 104 | ushuaia |
-| `pt_naufragio` | austral/ushuaia.json | 216 / 216 | ushuaia |
+| `pt_mirador` | austral/ushuaia.json | 488 / 380 | ushuaia |
+| `pt_muelle` | austral/ushuaia.json | 464 / 106 | ushuaia |
+| `pt_naufragio` | austral/ushuaia.json | 256 / 256 | ushuaia |
 | `pt_ovejas` | austral/ushuaia.json | 444 / 336 | ushuaia |
 | `pt_pasarela` | austral/ushuaia.json | 604 / 244 | ushuaia |
-| `pt_piedras` | austral/ushuaia.json | 1023 / 111 | ushuaia |
-| `pt_refugio` | austral/ushuaia.json | 731 / 235 | ushuaia |
+| `pt_piedras` | austral/ushuaia.json | 1730 / 125 | ushuaia |
+| `pt_refugio` | austral/ushuaia.json | 848 / 256 | ushuaia |
 | `pt_refugio-glow` | austral/ushuaia.json | 36 | ushuaia |
-| `pt_tren` | austral/ushuaia.json | 1982 / 914 | ushuaia |
-| `pt_tronco` | austral/ushuaia.json | 252 / 84 | ushuaia |
-| `pt_velero` | austral/ushuaia.json | 160 / 160 | ushuaia |
+| `pt_tren` | austral/ushuaia.json | 2269 / 1112 | ushuaia |
+| `pt_tronco` | austral/ushuaia.json | 395 / 142 | ushuaia |
+| `pt_velero` | austral/ushuaia.json | 207 / 207 | ushuaia |
 | `co_bandera` | colombia/cartagena.json | 190 / 112 / 58 | cartagena |
-| `co_bovedas` | colombia/cartagena.json | 1812 / 1812 / 996 | cartagena |
+| `co_bovedas` | colombia/cartagena.json | 1812 / 1812 / 1004 | cartagena |
 | `co_bovedas-glow` | colombia/cartagena.json | 48 | cartagena |
-| `co_canon` | colombia/cartagena.json | 168 / 120 / 96 | cartagena |
+| `co_canon` | colombia/cartagena.json | 280 / 199 / 159 | cartagena |
 | `co_carpas` | colombia/cartagena.json | 256 / 256 / 256 | cartagena |
-| `co_castillo` | colombia/cartagena.json | 7996 / 5098 / 3306 | cartagena |
-| `co_catedral` | colombia/cartagena.json | 2714 / 1340 / 917 | cartagena |
-| `co_claver` | colombia/cartagena.json | 3168 / 1812 / 1344 | cartagena |
+| `co_castillo` | colombia/cartagena.json | 9767 / 5625 / 3540 | cartagena |
+| `co_catedral` | colombia/cartagena.json | 2899 / 1387 / 955 | cartagena |
+| `co_claver` | colombia/cartagena.json | 3484 / 1956 / 1440 | cartagena |
 | `co_coche` | colombia/cartagena.json | 404 / 276 / 212 | cartagena |
 | `co_coche-glow` | colombia/cartagena.json | 24 | cartagena |
-| `co_colonial0` | colombia/cartagena.json | 3208 / 1538 / 574 | cartagena |
+| `co_colonial0` | colombia/cartagena.json | 3318 / 1601 / 590 | cartagena |
 | `co_colonial0-glow` | colombia/cartagena.json | 36 | cartagena |
-| `co_colonial1` | colombia/cartagena.json | 3020 / 1406 / 538 | cartagena |
+| `co_colonial1` | colombia/cartagena.json | 3131 / 1472 / 555 | cartagena |
 | `co_colonial1-glow` | colombia/cartagena.json | 48 | cartagena |
-| `co_colonial2` | colombia/cartagena.json | 3164 / 1522 / 574 | cartagena |
+| `co_colonial2` | colombia/cartagena.json | 3299 / 1585 / 592 | cartagena |
 | `co_colonial2-glow` | colombia/cartagena.json | 36 | cartagena |
-| `co_colonial3` | colombia/cartagena.json | 2526 / 1202 / 586 | cartagena |
+| `co_colonial3` | colombia/cartagena.json | 2591 / 1221 / 604 | cartagena |
 | `co_colonial3-glow` | colombia/cartagena.json | 48 | cartagena |
-| `co_colonial4` | colombia/cartagena.json | 4370 / 2178 / 786 | cartagena |
+| `co_colonial4` | colombia/cartagena.json | 4528 / 2278 / 805 | cartagena |
 | `co_colonial4-glow` | colombia/cartagena.json | 60 | cartagena |
-| `co_colonial5` | colombia/cartagena.json | 3444 / 1598 / 586 | cartagena |
+| `co_colonial5` | colombia/cartagena.json | 3584 / 1669 / 603 | cartagena |
 | `co_colonial5-glow` | colombia/cartagena.json | 48 | cartagena |
-| `co_farol` | colombia/cartagena.json | 96 / 84 / 72 | cartagena |
+| `co_farol` | colombia/cartagena.json | 124 / 112 / 100 | cartagena |
 | `co_farol-glow` | colombia/cartagena.json | 64 | cartagena |
-| `co_fruta` | colombia/cartagena.json | 4730 / 2870 / 1196 | cartagena |
+| `co_fruta` | colombia/cartagena.json | 4740 / 2879 / 1204 | cartagena |
 | `co_frutera` | colombia/cartagena.json | 1326 / 794 / 452 | cartagena |
-| `co_garita` | colombia/cartagena.json | 354 / 242 / 186 | cartagena |
-| `co_lancha` | colombia/cartagena.json | 188 / 188 / 188 | cartagena |
-| `co_macetas` | colombia/cartagena.json | 2520 / 1310 / 550 | cartagena |
-| `co_manga0` | colombia/cartagena.json | 982 / 934 / 526 | cartagena |
+| `co_garita` | colombia/cartagena.json | 388 / 264 / 202 | cartagena |
+| `co_lancha` | colombia/cartagena.json | 215 / 215 / 215 | cartagena |
+| `co_macetas` | colombia/cartagena.json | 2535 / 1330 / 572 | cartagena |
+| `co_manga0` | colombia/cartagena.json | 1032 / 984 / 576 | cartagena |
 | `co_manga0-glow` | colombia/cartagena.json | 48 | cartagena |
-| `co_manga1` | colombia/cartagena.json | 982 / 934 / 526 | cartagena |
+| `co_manga1` | colombia/cartagena.json | 1032 / 984 / 576 | cartagena |
 | `co_manga1-glow` | colombia/cartagena.json | 48 | cartagena |
-| `co_mesas` | colombia/cartagena.json | 312 / 285 / 267 | cartagena |
-| `co_muelle` | colombia/cartagena.json | 156 / 156 / 156 | cartagena |
-| `co_muralla` | colombia/cartagena.json | 186 / 126 / 100 | cartagena |
-| `co_obleas` | colombia/cartagena.json | 4730 / 2870 / 1196 | cartagena |
-| `co_reloj` | colombia/cartagena.json | 2550 / 2280 / 1776 | cartagena |
+| `co_mesas` | colombia/cartagena.json | 376 / 351 / 330 | cartagena |
+| `co_muelle` | colombia/cartagena.json | 230 / 230 / 230 | cartagena |
+| `co_muralla` | colombia/cartagena.json | 245 / 155 / 104 | cartagena |
+| `co_obleas` | colombia/cartagena.json | 4740 / 2879 / 1204 | cartagena |
+| `co_reloj` | colombia/cartagena.json | 2603 / 2313 / 1809 | cartagena |
 | `co_reloj-glow` | colombia/cartagena.json | 88 | cartagena |
 | `co_renaultb` | colombia/cartagena.json | 354 / 258 / 210 | cartagena |
 | `co_taxi` | colombia/cartagena.json | 366 / 270 / 222 | cartagena |
-| `co_torre0` | colombia/cartagena.json | 924 / 324 / 228 | cartagena |
+| `co_torre0` | colombia/cartagena.json | 934 / 334 / 228 | cartagena |
 | `co_torre0-glow` | colombia/cartagena.json | 720 | cartagena |
-| `co_torre1` | colombia/cartagena.json | 744 / 276 / 216 | cartagena |
+| `co_torre1` | colombia/cartagena.json | 754 / 276 / 216 | cartagena |
 | `co_torre1-glow` | colombia/cartagena.json | 720 | cartagena |
-| `co_torre2` | colombia/cartagena.json | 600 / 252 / 240 | cartagena |
+| `co_torre2` | colombia/cartagena.json | 610 / 252 / 240 | cartagena |
 | `co_torre2-glow` | colombia/cartagena.json | 720 | cartagena |
-| `co_torre3` | colombia/cartagena.json | 1092 / 372 / 228 | cartagena |
+| `co_torre3` | colombia/cartagena.json | 1102 / 382 / 228 | cartagena |
 | `co_torre3-glow` | colombia/cartagena.json | 720 | cartagena |
-| `co_torre4` | colombia/cartagena.json | 468 / 216 / 228 | cartagena |
+| `co_torre4` | colombia/cartagena.json | 478 / 216 / 228 | cartagena |
 | `co_torre4-glow` | colombia/cartagena.json | 720 | cartagena |
-| `co_trinidad` | colombia/cartagena.json | 1970 / 1100 / 821 | cartagena |
-| `co_velero` | colombia/cartagena.json | 160 / 160 / 160 | cartagena |
+| `co_trinidad` | colombia/cartagena.json | 2103 / 1146 / 858 | cartagena |
+| `co_velero` | colombia/cartagena.json | 207 / 207 / 207 | cartagena |
 | `co_bandera` | colombia/chicamocha.json | 190 / 112 / 58 | chicamocha |
 | `co_cabra` | colombia/chicamocha.json | 120 / 104 / 72 | chicamocha |
 | `co_cabras` | colombia/chicamocha.json | 552 / 480 / 336 | chicamocha |
 | `co_camion` | colombia/chicamocha.json | 836 / 644 / 548 | chicamocha |
 | `co_camioneta` | colombia/chicamocha.json | 418 / 322 / 238 | chicamocha |
-| `co_cercaviva` | colombia/chicamocha.json | 58 / 58 / 58 | chicamocha |
+| `co_cercaviva` | colombia/chicamocha.json | 65 / 65 / 65 | chicamocha |
 | `co_chiva` | colombia/chicamocha.json | 1270 / 1142 / 692 | chicamocha |
-| `co_condor` | colombia/chicamocha.json | 180 / 180 / 180 | chicamocha |
-| `co_estacion` | colombia/chicamocha.json | 244 / 229 / 220 | chicamocha |
+| `co_condor` | colombia/chicamocha.json | 222 / 222 / 222 | chicamocha |
+| `co_estacion` | colombia/chicamocha.json | 319 / 289 / 271 | chicamocha |
 | `co_estacion-glow` | colombia/chicamocha.json | 36 | chicamocha |
-| `co_fonda` | colombia/chicamocha.json | 1924 / 1564 / 544 | chicamocha |
+| `co_fonda` | colombia/chicamocha.json | 1995 / 1602 / 564 | chicamocha |
 | `co_fonda-glow` | colombia/chicamocha.json | 24 | chicamocha |
-| `co_fruta` | colombia/chicamocha.json | 4730 / 2870 / 1196 | chicamocha |
-| `co_iglesiapiedra` | colombia/chicamocha.json | 1966 / 1046 / 754 | chicamocha |
-| `co_mirador` | colombia/chicamocha.json | 490 / 454 / 436 | chicamocha |
+| `co_fruta` | colombia/chicamocha.json | 4740 / 2879 / 1204 | chicamocha |
+| `co_iglesiapiedra` | colombia/chicamocha.json | 2071 / 1063 / 771 | chicamocha |
+| `co_mirador` | colombia/chicamocha.json | 524 / 478 / 454 | chicamocha |
 | `co_mojon` | colombia/chicamocha.json | 36 / 36 / 36 | chicamocha |
 | `co_muropiedra` | colombia/chicamocha.json | 396 / 252 / 108 | chicamocha |
-| `co_obleas` | colombia/chicamocha.json | 4730 / 2870 / 1196 | chicamocha |
-| `co_parador` | colombia/chicamocha.json | 2056 / 1636 / 544 | chicamocha |
+| `co_obleas` | colombia/chicamocha.json | 4740 / 2879 / 1204 | chicamocha |
+| `co_parador` | colombia/chicamocha.json | 2163 / 1677 / 564 | chicamocha |
 | `co_parador-glow` | colombia/chicamocha.json | 24 | chicamocha |
 | `co_pena` | colombia/chicamocha.json | 4535 / 2891 / 1622 | chicamocha |
 | `co_renault` | colombia/chicamocha.json | 354 / 258 / 210 | chicamocha |
 | `co_renaultb` | colombia/chicamocha.json | 354 / 258 / 210 | chicamocha |
-| `co_solar0` | colombia/chicamocha.json | 764 / 500 / 500 | chicamocha |
+| `co_solar0` | colombia/chicamocha.json | 853 / 529 / 529 | chicamocha |
 | `co_solar0-glow` | colombia/chicamocha.json | 24 | chicamocha |
-| `co_solar1` | colombia/chicamocha.json | 1444 / 1012 / 832 | chicamocha |
+| `co_solar1` | colombia/chicamocha.json | 1523 / 1069 / 889 | chicamocha |
 | `co_solar1-glow` | colombia/chicamocha.json | 36 | chicamocha |
-| `co_solar2` | colombia/chicamocha.json | 740 / 500 / 500 | chicamocha |
+| `co_solar2` | colombia/chicamocha.json | 791 / 530 / 530 | chicamocha |
 | `co_solar2-glow` | colombia/chicamocha.json | 24 | chicamocha |
-| `co_solar3` | colombia/chicamocha.json | 1684 / 1156 / 928 | chicamocha |
+| `co_solar3` | colombia/chicamocha.json | 1771 / 1214 / 986 | chicamocha |
 | `co_solar3-glow` | colombia/chicamocha.json | 48 | chicamocha |
-| `co_solar4` | colombia/chicamocha.json | 860 / 572 / 572 | chicamocha |
+| `co_solar4` | colombia/chicamocha.json | 936 / 600 / 600 | chicamocha |
 | `co_solar4-glow` | colombia/chicamocha.json | 24 | chicamocha |
-| `co_tapia` | colombia/chicamocha.json | 848 / 560 / 560 | chicamocha |
+| `co_tapia` | colombia/chicamocha.json | 929 / 580 / 580 | chicamocha |
 | `co_tapia-glow` | colombia/chicamocha.json | 12 | chicamocha |
-| `co_tapiab` | colombia/chicamocha.json | 800 / 560 / 560 | chicamocha |
+| `co_tapiab` | colombia/chicamocha.json | 848 / 579 / 579 | chicamocha |
 | `co_tapiab-glow` | colombia/chicamocha.json | 12 | chicamocha |
-| `co_tapiac` | colombia/chicamocha.json | 1108 / 604 / 604 | chicamocha |
+| `co_tapiac` | colombia/chicamocha.json | 1189 / 638 / 638 | chicamocha |
 | `co_tapiac-glow` | colombia/chicamocha.json | 12 | chicamocha |
-| `co_tejar` | colombia/chicamocha.json | 852 / 372 / 276 | chicamocha |
-| `co_toro` | colombia/chicamocha.json | 5186 / 3326 / 1652 | chicamocha |
+| `co_tejar` | colombia/chicamocha.json | 954 / 506 / 410 | chicamocha |
+| `co_toro` | colombia/chicamocha.json | 5262 / 3402 / 1726 | chicamocha |
 | `co_vacas` | colombia/chicamocha.json | 312 / 264 / 168 | chicamocha |
 | `co_bandera` | colombia/cocora.json | 190 / 112 / 58 | cocora |
 | `co_caballos` | colombia/cocora.json | 544 / 496 / 448 | cocora |
-| `co_calle0` | colombia/cocora.json | 752 / 500 / 500 | cocora |
+| `co_calle0` | colombia/cocora.json | 803 / 528 / 528 | cocora |
 | `co_calle0-glow` | colombia/cocora.json | 24 | cocora |
-| `co_calle1` | colombia/cocora.json | 1408 / 1000 / 832 | cocora |
+| `co_calle1` | colombia/cocora.json | 1499 / 1058 / 890 | cocora |
 | `co_calle1-glow` | colombia/cocora.json | 36 | cocora |
-| `co_calle2` | colombia/cocora.json | 872 / 572 / 572 | cocora |
+| `co_calle2` | colombia/cocora.json | 958 / 603 / 603 | cocora |
 | `co_calle2-glow` | colombia/cocora.json | 24 | cocora |
-| `co_calle3` | colombia/cocora.json | 1504 / 1036 / 832 | cocora |
+| `co_calle3` | colombia/cocora.json | 1596 / 1090 / 886 | cocora |
 | `co_calle3-glow` | colombia/cocora.json | 36 | cocora |
-| `co_calle4` | colombia/cocora.json | 728 / 500 / 500 | cocora |
+| `co_calle4` | colombia/cocora.json | 798 / 531 / 531 | cocora |
 | `co_calle4-glow` | colombia/cocora.json | 24 | cocora |
-| `co_calle5` | colombia/cocora.json | 1684 / 1156 / 928 | cocora |
+| `co_calle5` | colombia/cocora.json | 1771 / 1214 / 986 | cocora |
 | `co_calle5-glow` | colombia/cocora.json | 48 | cocora |
 | `co_camion` | colombia/cocora.json | 836 / 644 / 548 | cocora |
 | `co_camioneta` | colombia/cocora.json | 418 / 322 / 238 | cocora |
 | `co_cantinas` | colombia/cocora.json | 518 / 368 / 268 | cocora |
-| `co_cercaviva` | colombia/cocora.json | 58 / 58 / 58 | cocora |
+| `co_cercaviva` | colombia/cocora.json | 65 / 65 / 65 | cocora |
 | `co_chiva` | colombia/cocora.json | 1270 / 1142 / 692 | cocora |
-| `co_elda` | colombia/cocora.json | 222 / 222 / 222 | cocora |
-| `co_finca` | colombia/cocora.json | 1856 / 1400 / 668 | cocora |
+| `co_elda` | colombia/cocora.json | 232 / 232 / 232 | cocora |
+| `co_finca` | colombia/cocora.json | 1928 / 1445 / 668 | cocora |
 | `co_finca-glow` | colombia/cocora.json | 48 | cocora |
-| `co_fincab` | colombia/cocora.json | 1736 / 1352 / 668 | cocora |
+| `co_fincab` | colombia/cocora.json | 1800 / 1399 / 668 | cocora |
 | `co_fincab-glow` | colombia/cocora.json | 48 | cocora |
-| `co_fincac` | colombia/cocora.json | 1796 / 1376 / 668 | cocora |
+| `co_fincac` | colombia/cocora.json | 1861 / 1422 / 668 | cocora |
 | `co_fincac-glow` | colombia/cocora.json | 48 | cocora |
-| `co_fonda` | colombia/cocora.json | 1924 / 1564 / 544 | cocora |
+| `co_fonda` | colombia/cocora.json | 1995 / 1602 / 564 | cocora |
 | `co_fonda-glow` | colombia/cocora.json | 24 | cocora |
-| `co_fruta` | colombia/cocora.json | 4730 / 2870 / 1196 | cocora |
-| `co_guadual` | colombia/cocora.json | 412 / 364 / 340 | cocora |
-| `co_iglesiasalento` | colombia/cocora.json | 1354 / 754 / 550 | cocora |
+| `co_fruta` | colombia/cocora.json | 4740 / 2879 / 1204 | cocora |
+| `co_guadual` | colombia/cocora.json | 584 / 517 / 495 | cocora |
+| `co_iglesiasalento` | colombia/cocora.json | 1454 / 779 / 568 | cocora |
 | `co_mojon` | colombia/cocora.json | 36 / 36 / 36 | cocora |
 | `co_muropiedra` | colombia/cocora.json | 396 / 252 / 108 | cocora |
-| `co_obleas` | colombia/cocora.json | 4730 / 2870 / 1196 | cocora |
-| `co_parador` | colombia/cocora.json | 2056 / 1636 / 544 | cocora |
+| `co_obleas` | colombia/cocora.json | 4740 / 2879 / 1204 | cocora |
+| `co_parador` | colombia/cocora.json | 2163 / 1677 / 564 | cocora |
 | `co_parador-glow` | colombia/cocora.json | 24 | cocora |
-| `co_plaza` | colombia/cocora.json | 248 / 248 / 248 | cocora |
-| `co_portadafinca` | colombia/cocora.json | 102 / 102 / 102 | cocora |
+| `co_plaza` | colombia/cocora.json | 270 / 270 / 270 | cocora |
+| `co_portadafinca` | colombia/cocora.json | 112 / 112 / 112 | cocora |
 | `co_renault` | colombia/cocora.json | 354 / 258 / 210 | cocora |
 | `co_renaultb` | colombia/cocora.json | 354 / 258 / 210 | cocora |
-| `co_truchera` | colombia/cocora.json | 2080 / 1636 / 544 | cocora |
+| `co_truchera` | colombia/cocora.json | 2219 / 1678 / 563 | cocora |
 | `co_truchera-glow` | colombia/cocora.json | 24 | cocora |
 | `co_vacas` | colombia/cocora.json | 312 / 264 / 168 | cocora |
-| `co_willys` | colombia/cocora.json | 894 / 750 / 526 | cocora |
-| `co_willysb` | colombia/cocora.json | 608 / 464 / 392 | cocora |
-| `co_willysc` | colombia/cocora.json | 894 / 750 / 526 | cocora |
-| `co_antenas` | colombia/letras.json | 296 / 296 / 104 | letras |
+| `co_willys` | colombia/cocora.json | 938 / 785 / 563 | cocora |
+| `co_willysb` | colombia/cocora.json | 629 / 485 / 412 | cocora |
+| `co_willysc` | colombia/cocora.json | 938 / 785 / 563 | cocora |
+| `co_antenas` | colombia/letras.json | 311 / 311 / 110 | letras |
 | `co_bandera` | colombia/letras.json | 190 / 112 / 58 | letras |
-| `co_calle0` | colombia/letras.json | 752 / 500 / 500 | letras |
+| `co_calle0` | colombia/letras.json | 803 / 528 / 528 | letras |
 | `co_calle0-glow` | colombia/letras.json | 24 | letras |
-| `co_calle1` | colombia/letras.json | 1408 / 1000 / 832 | letras |
+| `co_calle1` | colombia/letras.json | 1499 / 1058 / 890 | letras |
 | `co_calle1-glow` | colombia/letras.json | 36 | letras |
-| `co_calle2` | colombia/letras.json | 872 / 572 / 572 | letras |
+| `co_calle2` | colombia/letras.json | 958 / 603 / 603 | letras |
 | `co_calle2-glow` | colombia/letras.json | 24 | letras |
-| `co_calle3` | colombia/letras.json | 1504 / 1036 / 832 | letras |
+| `co_calle3` | colombia/letras.json | 1596 / 1090 / 886 | letras |
 | `co_calle3-glow` | colombia/letras.json | 36 | letras |
-| `co_calle5` | colombia/letras.json | 1684 / 1156 / 928 | letras |
+| `co_calle5` | colombia/letras.json | 1771 / 1214 / 986 | letras |
 | `co_calle5-glow` | colombia/letras.json | 48 | letras |
 | `co_camion` | colombia/letras.json | 836 / 644 / 548 | letras |
 | `co_camioneta` | colombia/letras.json | 418 / 322 / 238 | letras |
 | `co_cantinas` | colombia/letras.json | 518 / 368 / 268 | letras |
-| `co_cercaviva` | colombia/letras.json | 58 / 58 / 58 | letras |
+| `co_cercaviva` | colombia/letras.json | 65 / 65 / 65 | letras |
 | `co_chiva` | colombia/letras.json | 1270 / 1142 / 692 | letras |
-| `co_condor` | colombia/letras.json | 180 / 180 / 180 | letras |
+| `co_condor` | colombia/letras.json | 222 / 222 / 222 | letras |
 | `co_derrumbe` | colombia/letras.json | 1140 / 608 / 266 | letras |
-| `co_elda` | colombia/letras.json | 222 / 222 / 222 | letras |
-| `co_establo` | colombia/letras.json | 174 / 174 / 174 | letras |
-| `co_finca` | colombia/letras.json | 1856 / 1400 / 668 | letras |
+| `co_elda` | colombia/letras.json | 232 / 232 / 232 | letras |
+| `co_establo` | colombia/letras.json | 184 / 184 / 184 | letras |
+| `co_finca` | colombia/letras.json | 1928 / 1445 / 668 | letras |
 | `co_finca-glow` | colombia/letras.json | 48 | letras |
-| `co_fincab` | colombia/letras.json | 1736 / 1352 / 668 | letras |
+| `co_fincab` | colombia/letras.json | 1800 / 1399 / 668 | letras |
 | `co_fincab-glow` | colombia/letras.json | 48 | letras |
-| `co_fincac` | colombia/letras.json | 1796 / 1376 / 668 | letras |
+| `co_fincac` | colombia/letras.json | 1861 / 1422 / 668 | letras |
 | `co_fincac-glow` | colombia/letras.json | 48 | letras |
-| `co_fonda` | colombia/letras.json | 1924 / 1564 / 544 | letras |
+| `co_fonda` | colombia/letras.json | 1995 / 1602 / 564 | letras |
 | `co_fonda-glow` | colombia/letras.json | 24 | letras |
-| `co_fruta` | colombia/letras.json | 4730 / 2870 / 1196 | letras |
-| `co_iglesiapadua` | colombia/letras.json | 1354 / 754 / 550 | letras |
+| `co_fruta` | colombia/letras.json | 4740 / 2879 / 1204 | letras |
+| `co_iglesiapadua` | colombia/letras.json | 1454 / 779 / 568 | letras |
 | `co_letrero` | colombia/letras.json | 96 / 96 / 96 | letras |
 | `co_mojon` | colombia/letras.json | 36 / 36 / 36 | letras |
 | `co_muropiedra` | colombia/letras.json | 396 / 252 / 108 | letras |
-| `co_obleas` | colombia/letras.json | 4730 / 2870 / 1196 | letras |
-| `co_parador` | colombia/letras.json | 2056 / 1636 / 544 | letras |
+| `co_obleas` | colombia/letras.json | 4740 / 2879 / 1204 | letras |
+| `co_parador` | colombia/letras.json | 2163 / 1677 / 564 | letras |
 | `co_parador-glow` | colombia/letras.json | 24 | letras |
-| `co_paradorb` | colombia/letras.json | 2164 / 1684 / 544 | letras |
+| `co_paradorb` | colombia/letras.json | 2262 / 1721 / 563 | letras |
 | `co_paradorb-glow` | colombia/letras.json | 24 | letras |
-| `co_portadafinca` | colombia/letras.json | 102 / 102 / 102 | letras |
+| `co_portadafinca` | colombia/letras.json | 112 / 112 / 112 | letras |
 | `co_renault` | colombia/letras.json | 354 / 258 / 210 | letras |
 | `co_renaultb` | colombia/letras.json | 354 / 258 / 210 | letras |
 | `co_vacas` | colombia/letras.json | 312 / 264 / 168 | letras |
-| `gr_afetiria` | ellada/athina.json | 1468 / 877 / 451 | athens |
-| `gr_agrotiko` | ellada/athina.json | 450 / 354 / 306 | athens |
-| `gr_akropoli` | ellada/athina.json | 6638 / 4987 / 2330 | athens |
+| `gr_afetiria` | ellada/athina.json | 1475 / 877 / 451 | athens |
+| `gr_agrotiko` | ellada/athina.json | 500 / 403 / 352 | athens |
+| `gr_akropoli` | ellada/athina.json | 6860 / 5129 / 2412 | athens |
 | `gr_akropoli-glow` | ellada/athina.json | 264 | athens |
-| `gr_amaxi` | ellada/athina.json | 354 / 258 / 210 | athens |
-| `gr_amaxib` | ellada/athina.json | 354 / 258 / 210 | athens |
-| `gr_ekklisiab` | ellada/athina.json | 178 / 160 / 146 | athens |
+| `gr_amaxi` | ellada/athina.json | 382 / 286 / 239 | athens |
+| `gr_amaxib` | ellada/athina.json | 382 / 286 / 239 | athens |
+| `gr_ekklisiab` | ellada/athina.json | 187 / 167 / 151 | athens |
 | `gr_ekklisiab-glow` | ellada/athina.json | 12 | athens |
-| `gr_elies` | ellada/athina.json | 5088 / 2328 / 528 | athens |
-| `gr_evzonos` | ellada/athina.json | 248 / 194 / 158 | athens |
-| `gr_fanari` | ellada/athina.json | 60 / 48 / 36 | athens |
+| `gr_elies` | ellada/athina.json | 5286 / 2555 / 591 | athens |
+| `gr_evzonos` | ellada/athina.json | 304 / 244 / 198 | athens |
+| `gr_fanari` | ellada/athina.json | 62 / 50 / 38 | athens |
 | `gr_fanari-glow` | ellada/athina.json | 156 | athens |
 | `gr_floga` | ellada/athina.json | 200 / 125 / 80 | athens |
 | `gr_floga-glow` | ellada/athina.json | 94 | athens |
 | `gr_leoforeio` | ellada/athina.json | 508 / 412 / 196 | athens |
-| `gr_lykavittos` | ellada/athina.json | 2490 / 1504 / 726 | athens |
+| `gr_lykavittos` | ellada/athina.json | 2624 / 1619 / 869 | athens |
 | `gr_lykavittos-glow` | ellada/athina.json | 48 | athens |
-| `gr_megaro` | ellada/athina.json | 566 / 530 / 350 | athens |
+| `gr_megaro` | ellada/athina.json | 574 / 538 / 358 | athens |
 | `gr_megaro-glow` | ellada/athina.json | 84 | athens |
 | `gr_metro` | ellada/athina.json | 70 / 70 / 70 | athens |
 | `gr_metro-glow` | ellada/athina.json | 12 | athens |
-| `gr_naos` | ellada/athina.json | 764 / 668 / 460 | athens |
+| `gr_naos` | ellada/athina.json | 877 / 776 / 553 | athens |
 | `gr_periptero` | ellada/athina.json | 204 / 156 / 108 | athens |
 | `gr_periptero-glow` | ellada/athina.json | 12 | athens |
-| `gr_pithoi` | ellada/athina.json | 448 / 304 / 208 | athens |
+| `gr_pithoi` | ellada/athina.json | 488 / 330 / 229 | athens |
 | `gr_proskynitari` | ellada/athina.json | 138 / 117 / 103 | athens |
 | `gr_proskynitari-glow` | ellada/athina.json | 12 | athens |
-| `gr_simaia` | ellada/athina.json | 254 / 140 / 62 | athens |
-| `gr_stadio` | ellada/athina.json | 36210 / 10486 / 1796 | athens |
-| `gr_stili` | ellada/athina.json | 170 / 118 / 92 | athens |
+| `gr_simaia` | ellada/athina.json | 260 / 146 / 68 | athens |
+| `gr_stadio` | ellada/athina.json | 37649 / 11027 / 2014 | athens |
+| `gr_stili` | ellada/athina.json | 204 / 141 / 92 | athens |
 | `gr_taxi` | ellada/athina.json | 366 / 270 / 222 | athens |
-| `gr_tymvos` | ellada/athina.json | 674 / 446 / 300 | athens |
-| `gr_ampelia` | ellada/attiki.json | 4224 / 1968 / 680 | athens |
-| `gr_dromeis` | ellada/attiki.json | 1592 / 1128 / 944 | athens |
-| `gr_elaiotriveio` | ellada/attiki.json | 701 / 487 / 302 | athens |
+| `gr_tymvos` | ellada/athina.json | 712 / 471 / 321 | athens |
+| `gr_ampelia` | ellada/attiki.json | 4244 / 1971 / 680 | athens |
+| `gr_dromeis` | ellada/attiki.json | 1759 / 1266 / 1074 | athens |
+| `gr_elaiotriveio` | ellada/attiki.json | 1009 / 597 / 368 | athens |
 | `gr_elaiotriveio-glow` | ellada/attiki.json | 24 | athens |
-| `gr_kentro` | ellada/attiki.json | 1797 / 933 / 468 | athens |
-| `gr_ktima` | ellada/attiki.json | 921 / 616 / 293 | athens |
+| `gr_kentro` | ellada/attiki.json | 2733 / 1424 / 696 | athens |
+| `gr_ktima` | ellada/attiki.json | 1158 / 761 / 370 | athens |
 | `gr_ktima-glow` | ellada/attiki.json | 12 | athens |
-| `gr_laiki` | ellada/attiki.json | 876 / 552 / 390 | athens |
-| `gr_mnimeio` | ellada/attiki.json | 424 / 328 / 268 | athens |
-| `gr_pyrgos` | ellada/attiki.json | 516 / 360 / 108 | athens |
+| `gr_laiki` | ellada/attiki.json | 894 / 570 / 408 | athens |
+| `gr_mnimeio` | ellada/attiki.json | 495 / 395 / 333 | athens |
+| `gr_pyrgos` | ellada/attiki.json | 526 / 370 / 108 | athens |
 | `gr_pyrgos-glow` | ellada/attiki.json | 312 | athens |
 | `gr_sintrivani` | ellada/attiki.json | 720 / 480 / 321 | athens |
 | `gr_venzinadiko` | ellada/attiki.json | 228 / 228 / 228 | athens |
 | `gr_venzinadiko-glow` | ellada/attiki.json | 24 | athens |
-| `gr_xenia` | ellada/attiki.json | 1460 / 848 / 152 | athens |
+| `gr_xenia` | ellada/attiki.json | 2005 / 1214 / 155 | athens |
 | `gr_xenia-glow` | ellada/attiki.json | 12 | athens |
-| `gr_agrotiko` | ellada/meteora.json | 450 / 306 | meteora |
-| `gr_amaxi` | ellada/meteora.json | 354 / 210 | meteora |
-| `gr_amaxib` | ellada/meteora.json | 354 / 210 | meteora |
-| `gr_dichty` | ellada/meteora.json | 152 / 102 | meteora |
-| `gr_elies` | ellada/meteora.json | 5088 / 2328 / 528 | meteora |
-| `gr_magazia` | ellada/meteora.json | 3026 / 72 | meteora |
+| `gr_agrotiko` | ellada/meteora.json | 500 / 352 | meteora |
+| `gr_amaxi` | ellada/meteora.json | 382 / 239 | meteora |
+| `gr_amaxib` | ellada/meteora.json | 382 / 239 | meteora |
+| `gr_dichty` | ellada/meteora.json | 183 / 132 | meteora |
+| `gr_elies` | ellada/meteora.json | 5286 / 2555 / 591 | meteora |
+| `gr_magazia` | ellada/meteora.json | 3124 / 78 | meteora |
 | `gr_magazia-glow` | ellada/meteora.json | 72 | meteora |
-| `gr_mandilas` | ellada/meteora.json | 5292 / 1036 | meteora |
-| `gr_megalo` | ellada/meteora.json | 6227 / 3325 | meteora |
+| `gr_mandilas` | ellada/meteora.json | 5600 / 1161 | meteora |
+| `gr_megalo` | ellada/meteora.json | 7258 / 4022 | meteora |
 | `gr_megalo-glow` | ellada/meteora.json | 732 | meteora |
-| `gr_naos` | ellada/meteora.json | 764 / 668 / 460 | meteora |
-| `gr_nikolaos` | ellada/meteora.json | 5243 / 1467 | meteora |
+| `gr_naos` | ellada/meteora.json | 877 / 776 / 553 | meteora |
+| `gr_nikolaos` | ellada/meteora.json | 5294 / 1647 | meteora |
 | `gr_nikolaos-glow` | ellada/meteora.json | 336 | meteora |
-| `gr_pagkoi` | ellada/meteora.json | 1368 / 312 | meteora |
-| `gr_pithoi` | ellada/meteora.json | 448 / 208 | meteora |
-| `gr_plateia` | ellada/meteora.json | 1151 / 732 | meteora |
+| `gr_pagkoi` | ellada/meteora.json | 1475 / 320 | meteora |
+| `gr_pithoi` | ellada/meteora.json | 488 / 229 | meteora |
+| `gr_plateia` | ellada/meteora.json | 1319 / 843 | meteora |
 | `gr_poulman` | ellada/meteora.json | 508 / 196 | meteora |
 | `gr_proskynitari` | ellada/meteora.json | 138 / 103 | meteora |
 | `gr_proskynitari-glow` | ellada/meteora.json | 12 | meteora |
-| `gr_rousanou` | ellada/meteora.json | 6876 / 1930 | meteora |
+| `gr_rousanou` | ellada/meteora.json | 7187 / 2148 | meteora |
 | `gr_rousanou-glow` | ellada/meteora.json | 432 | meteora |
-| `gr_simaia` | ellada/meteora.json | 254 / 62 | meteora |
-| `gr_skalia` | ellada/meteora.json | 5090 / 483 | meteora |
-| `gr_stefanos` | ellada/meteora.json | 5132 / 2742 | meteora |
+| `gr_simaia` | ellada/meteora.json | 260 / 68 | meteora |
+| `gr_skalia` | ellada/meteora.json | 5978 / 569 | meteora |
+| `gr_stefanos` | ellada/meteora.json | 6117 / 3409 | meteora |
 | `gr_stefanos-glow` | ellada/meteora.json | 552 | meteora |
-| `gr_triada` | ellada/meteora.json | 3003 / 1736 | meteora |
+| `gr_triada` | ellada/meteora.json | 3581 / 2152 | meteora |
 | `gr_triada-glow` | ellada/meteora.json | 276 | meteora |
-| `gr_varlaam` | ellada/meteora.json | 4688 / 2712 | meteora |
+| `gr_varlaam` | ellada/meteora.json | 5345 / 3182 | meteora |
 | `gr_varlaam-glow` | ellada/meteora.json | 444 | meteora |
-| `gr_xenodochio` | ellada/meteora.json | 4560 / 3480 / 56 | meteora |
+| `gr_xenodochio` | ellada/meteora.json | 4822 / 3723 / 58 | meteora |
 | `gr_xenodochio-glow` | ellada/meteora.json | 60 | meteora |
-| `gr_xoklisi` | ellada/meteora.json | 190 / 148 | meteora |
-| `gr_agriogida` | ellada/olympos.json | 360 / 312 / 216 | olympus |
-| `gr_agrotiko` | ellada/olympos.json | 450 / 354 / 306 | olympus |
-| `gr_amaxi` | ellada/olympos.json | 354 / 258 / 210 | olympus |
-| `gr_amaxib` | ellada/olympos.json | 354 / 258 / 210 | olympus |
-| `gr_archontiko` | ellada/olympos.json | 2041 / 1465 / 741 | olympus |
-| `gr_archontikob` | ellada/olympos.json | 2812 / 1690 / 663 | olympus |
-| `gr_asvesti` | ellada/olympos.json | 1381 / 574 / 144 | olympus |
-| `gr_asvestib` | ellada/olympos.json | 1589 / 664 / 176 | olympus |
-| `gr_elies` | ellada/olympos.json | 5088 / 2328 / 528 | olympus |
-| `gr_katafygio` | ellada/olympos.json | 1629 / 1337 / 1001 | olympus |
-| `gr_kormoi` | ellada/olympos.json | 287 / 218 / 100 | olympus |
-| `gr_koryfes` | ellada/olympos.json | 1160 / 1044 / 928 | olympus |
-| `gr_lithoi` | ellada/olympos.json | 576 / 237 / 45 | olympus |
-| `gr_mantri` | ellada/olympos.json | 648 / 365 / 174 | olympus |
-| `gr_monidion` | ellada/olympos.json | 2956 / 1999 / 881 | olympus |
+| `gr_xoklisi` | ellada/meteora.json | 213 / 165 | meteora |
+| `gr_agriogida` | ellada/olympos.json | 452 / 386 / 269 | olympus |
+| `gr_agrotiko` | ellada/olympos.json | 500 / 403 / 352 | olympus |
+| `gr_amaxi` | ellada/olympos.json | 382 / 286 / 239 | olympus |
+| `gr_amaxib` | ellada/olympos.json | 382 / 286 / 239 | olympus |
+| `gr_archontiko` | ellada/olympos.json | 2044 / 1468 / 745 | olympus |
+| `gr_archontikob` | ellada/olympos.json | 2913 / 1756 / 676 | olympus |
+| `gr_asvesti` | ellada/olympos.json | 2313 / 966 / 285 | olympus |
+| `gr_asvestib` | ellada/olympos.json | 2698 / 1145 / 349 | olympus |
+| `gr_elies` | ellada/olympos.json | 5286 / 2555 / 591 | olympus |
+| `gr_katafygio` | ellada/olympos.json | 1739 / 1422 / 1069 | olympus |
+| `gr_kormoi` | ellada/olympos.json | 344 / 296 / 142 | olympus |
+| `gr_koryfes` | ellada/olympos.json | 1993 / 1815 / 1509 | olympus |
+| `gr_lithoi` | ellada/olympos.json | 673 / 246 / 45 | olympus |
+| `gr_mantri` | ellada/olympos.json | 754 / 446 / 217 | olympus |
+| `gr_monidion` | ellada/olympos.json | 3026 / 2074 / 935 | olympus |
 | `gr_monidion-glow` | ellada/olympos.json | 144 | olympus |
-| `gr_moularia` | ellada/olympos.json | 240 / 208 / 192 | olympus |
-| `gr_naos` | ellada/olympos.json | 764 / 668 / 460 | olympus |
-| `gr_pigi` | ellada/olympos.json | 295 / 208 / 111 | olympus |
-| `gr_pithoi` | ellada/olympos.json | 448 / 304 / 208 | olympus |
-| `gr_prionia` | ellada/olympos.json | 1154 / 1000 / 626 | olympus |
+| `gr_moularia` | ellada/olympos.json | 345 / 322 / 256 | olympus |
+| `gr_naos` | ellada/olympos.json | 877 / 776 / 553 | olympus |
+| `gr_pigi` | ellada/olympos.json | 356 / 252 / 139 | olympus |
+| `gr_pithoi` | ellada/olympos.json | 488 / 330 / 229 | olympus |
+| `gr_prionia` | ellada/olympos.json | 1228 / 1063 / 640 | olympus |
 | `gr_proskynitari` | ellada/olympos.json | 138 / 117 / 103 | olympus |
 | `gr_proskynitari-glow` | ellada/olympos.json | 12 | olympus |
-| `gr_pylon` | ellada/olympos.json | 204 / 200 / 192 | olympus |
-| `gr_rema` | ellada/olympos.json | 1687 / 1165 / 279 | olympus |
-| `gr_simaia` | ellada/olympos.json | 254 / 140 / 62 | olympus |
-| `gr_sparta` | ellada/olympos.json | 1610 / 551 / 177 | olympus |
-| `gr_xerolithia` | ellada/olympos.json | 785 / 263 / 44 | olympus |
-| `gr_xoklisi` | ellada/olympos.json | 190 / 166 / 148 | olympus |
-| `gr_xyla` | ellada/olympos.json | 616 / 440 / 352 | olympus |
-| `gr_agrotiko` | ellada/thira.json | 450 / 354 / 306 | santorini |
-| `gr_amaxi` | ellada/thira.json | 354 / 258 / 210 | santorini |
-| `gr_amaxib` | ellada/thira.json | 354 / 258 / 210 | santorini |
-| `gr_ampeli` | ellada/thira.json | 1278 / 360 / 72 | santorini |
-| `gr_bougainvillea` | ellada/thira.json | 3008 / 578 / 138 | santorini |
-| `gr_ekklisia` | ellada/thira.json | 1352 / 1076 / 672 | santorini |
+| `gr_pylon` | ellada/olympos.json | 228 / 220 / 208 | olympus |
+| `gr_rema` | ellada/olympos.json | 2024 / 1462 / 396 | olympus |
+| `gr_simaia` | ellada/olympos.json | 260 / 146 / 68 | olympus |
+| `gr_sparta` | ellada/olympos.json | 1633 / 719 / 199 | olympus |
+| `gr_xerolithia` | ellada/olympos.json | 917 / 302 / 54 | olympus |
+| `gr_xoklisi` | ellada/olympos.json | 213 / 186 / 165 | olympus |
+| `gr_xyla` | ellada/olympos.json | 616 / 440 / 366 | olympus |
+| `gr_agrotiko` | ellada/thira.json | 500 / 403 / 352 | santorini |
+| `gr_amaxi` | ellada/thira.json | 382 / 286 / 239 | santorini |
+| `gr_amaxib` | ellada/thira.json | 382 / 286 / 239 | santorini |
+| `gr_ampeli` | ellada/thira.json | 1356 / 360 / 72 | santorini |
+| `gr_bougainvillea` | ellada/thira.json | 3052 / 608 / 178 | santorini |
+| `gr_ekklisia` | ellada/thira.json | 1435 / 1155 / 703 | santorini |
 | `gr_ekklisia-glow` | ellada/thira.json | 72 | santorini |
-| `gr_ekklisiab` | ellada/thira.json | 178 / 160 / 146 | santorini |
+| `gr_ekklisiab` | ellada/thira.json | 186 / 168 / 150 | santorini |
 | `gr_ekklisiab-glow` | ellada/thira.json | 12 | santorini |
-| `gr_gaidouri` | ellada/thira.json | 240 / 208 / 192 | santorini |
-| `gr_geitonia` | ellada/thira.json | 6756 / 2509 / 1236 | santorini |
+| `gr_gaidouri` | ellada/thira.json | 318 / 257 / 235 | santorini |
+| `gr_geitonia` | ellada/thira.json | 7003 / 2663 / 1365 | santorini |
 | `gr_geitonia-glow` | ellada/thira.json | 152 | santorini |
-| `gr_geitoniab` | ellada/thira.json | 2724 / 850 / 386 | santorini |
+| `gr_geitoniab` | ellada/thira.json | 2796 / 904 / 444 | santorini |
 | `gr_geitoniab-glow` | ellada/thira.json | 80 | santorini |
-| `gr_gourounes` | ellada/thira.json | 516 / 516 / 516 | santorini |
-| `gr_kaiki` | ellada/thira.json | 146 / 122 / 98 | santorini |
-| `gr_kaldera` | ellada/thira.json | 7438 / 2965 / 1567 | santorini |
+| `gr_gourounes` | ellada/thira.json | 519 / 519 / 519 | santorini |
+| `gr_kaiki` | ellada/thira.json | 181 / 150 / 118 | santorini |
+| `gr_kaldera` | ellada/thira.json | 7533 / 3062 / 1657 | santorini |
 | `gr_kaldera-glow` | ellada/thira.json | 120 | santorini |
-| `gr_kampana` | ellada/thira.json | 355 / 319 / 279 | santorini |
-| `gr_kanava` | ellada/thira.json | 4760 / 1967 / 407 | santorini |
+| `gr_kampana` | ellada/thira.json | 427 / 372 / 314 | santorini |
+| `gr_kanava` | ellada/thira.json | 4840 / 2012 / 423 | santorini |
 | `gr_kanava-glow` | ellada/thira.json | 88 | santorini |
-| `gr_kantina` | ellada/thira.json | 516 / 468 / 172 | santorini |
+| `gr_kantina` | ellada/thira.json | 558 / 510 / 172 | santorini |
 | `gr_kantina-glow` | ellada/thira.json | 12 | santorini |
-| `gr_limani` | ellada/thira.json | 4904 / 3984 / 770 | santorini |
+| `gr_limani` | ellada/thira.json | 4915 / 3985 / 770 | santorini |
 | `gr_limani-glow` | ellada/thira.json | 148 | santorini |
-| `gr_mylos` | ellada/thira.json | 294 / 258 / 126 | santorini |
+| `gr_mylos` | ellada/thira.json | 334 / 286 / 150 | santorini |
 | `gr_mylos-glow` | ellada/thira.json | 12 | santorini |
-| `gr_oia` | ellada/thira.json | 14498 / 5463 / 2760 | santorini |
+| `gr_oia` | ellada/thira.json | 14786 / 5698 / 2936 | santorini |
 | `gr_oia-glow` | ellada/thira.json | 296 | santorini |
-| `gr_pezoula` | ellada/thira.json | 870 / 260 / 72 | santorini |
-| `gr_pithoi` | ellada/thira.json | 448 / 304 / 208 | santorini |
-| `gr_plio` | ellada/thira.json | 3978 / 2614 / 836 | santorini |
+| `gr_pezoula` | ellada/thira.json | 993 / 342 / 98 | santorini |
+| `gr_pithoi` | ellada/thira.json | 488 / 330 / 229 | santorini |
+| `gr_plio` | ellada/thira.json | 4364 / 2882 / 978 | santorini |
 | `gr_plio-glow` | ellada/thira.json | 132 | santorini |
 | `gr_proskynitari` | ellada/thira.json | 138 / 117 / 103 | santorini |
 | `gr_proskynitari-glow` | ellada/thira.json | 12 | santorini |
-| `gr_simaia` | ellada/thira.json | 254 / 140 / 62 | santorini |
+| `gr_simaia` | ellada/thira.json | 260 / 146 / 68 | santorini |
 | `gr_toichos` | ellada/thira.json | 22 / 22 / 22 | santorini |
-| `es_cabana` | espana/angliru.json | 211 / 211 / 54 | angliru |
-| `es_capilla` | espana/angliru.json | 83 / 83 / 68 | angliru |
-| `es_caseria` | espana/angliru.json | 332 / 332 / 165 | angliru |
+| `es_cabana` | espana/angliru.json | 350 / 350 / 64 | angliru |
+| `es_capilla` | espana/angliru.json | 99 / 99 / 84 | angliru |
+| `es_caseria` | espana/angliru.json | 342 / 342 / 175 | angliru |
 | `es_coche` | espana/angliru.json | 354 / 258 / 210 | angliru |
 | `es_cocheb` | espana/angliru.json | 354 / 258 / 210 | angliru |
-| `es_fuente` | espana/angliru.json | 86 / 86 / 86 | angliru |
-| `es_furgo` | espana/angliru.json | 360 / 264 / 216 | angliru |
-| `es_horreo` | espana/angliru.json | 1901 / 1325 / 349 | angliru |
-| `es_salto` | espana/angliru.json | 96 / 96 / 96 | angliru |
-| `es_sidreria` | espana/angliru.json | 528 / 474 / 282 | angliru |
-| `es_torreon` | espana/angliru.json | 956 / 716 / 270 | angliru |
+| `es_fuente` | espana/angliru.json | 90 / 90 / 90 | angliru |
+| `es_furgo` | espana/angliru.json | 363 / 267 / 219 | angliru |
+| `es_horreo` | espana/angliru.json | 1911 / 1335 / 349 | angliru |
+| `es_salto` | espana/angliru.json | 97 / 97 / 97 | angliru |
+| `es_sidreria` | espana/angliru.json | 528 / 474 / 283 | angliru |
+| `es_torreon` | espana/angliru.json | 1374 / 1061 / 441 | angliru |
 | `es_vacas` | espana/angliru.json | 312 / 264 / 168 | angliru |
-| `es_aguja` | espana/calobra.json | 441 / 294 / 105 | sacalobra |
+| `es_aguja` | espana/calobra.json | 461 / 338 / 115 | sacalobra |
 | `es_autocar` | espana/calobra.json | 504 / 408 / 192 | sacalobra |
-| `es_barcoll` | espana/calobra.json | 416 / 416 / 265 | sacalobra |
+| `es_barcoll` | espana/calobra.json | 509 / 509 / 304 | sacalobra |
 | `es_cabras` | espana/calobra.json | 360 / 312 / 216 | sacalobra |
-| `es_chiringuito` | espana/calobra.json | 930 / 930 / 246 | sacalobra |
+| `es_chiringuito` | espana/calobra.json | 1043 / 1043 / 307 | sacalobra |
 | `es_coche` | espana/calobra.json | 354 / 258 / 210 | sacalobra |
 | `es_cocheb` | espana/calobra.json | 354 / 258 / 210 | sacalobra |
-| `es_furgo` | espana/calobra.json | 360 / 264 / 216 | sacalobra |
-| `es_lapiaz` | espana/calobra.json | 819 / 546 / 90 | sacalobra |
-| `es_llaut` | espana/calobra.json | 237 / 177 / 141 | sacalobra |
-| `es_mojon` | espana/calobra.json | 41 / 41 / 37 | sacalobra |
-| `es_nus` | espana/calobra.json | 742 / 652 / 156 | sacalobra |
-| `es_torre` | espana/calobra.json | 240 / 162 / 78 | sacalobra |
-| `es_atocha` | espana/madrid.json | 1535 / 1267 / 386 | madrid |
-| `es_bandera` | espana/madrid.json | 182 / 134 / 86 | madrid |
-| `es_biblioteca` | espana/madrid.json | 892 / 820 / 456 | madrid |
-| `es_capitol` | espana/madrid.json | 1757 / 1262 / 635 | madrid |
-| `es_cibeles` | espana/madrid.json | 1585 / 1463 / 774 | madrid |
+| `es_furgo` | espana/calobra.json | 363 / 267 / 219 | sacalobra |
+| `es_lapiaz` | espana/calobra.json | 960 / 638 / 105 | sacalobra |
+| `es_llaut` | espana/calobra.json | 305 / 211 / 165 | sacalobra |
+| `es_mojon` | espana/calobra.json | 54 / 54 / 46 | sacalobra |
+| `es_nus` | espana/calobra.json | 772 / 670 / 166 | sacalobra |
+| `es_torre` | espana/calobra.json | 364 / 244 / 100 | sacalobra |
+| `es_atocha` | espana/madrid.json | 1760 / 1449 / 462 | madrid |
+| `es_bandera` | espana/madrid.json | 198 / 150 / 102 | madrid |
+| `es_biblioteca` | espana/madrid.json | 919 / 847 / 471 | madrid |
+| `es_capitol` | espana/madrid.json | 2964 / 2186 / 1107 | madrid |
+| `es_cibeles` | espana/madrid.json | 1730 / 1571 / 903 | madrid |
 | `es_coche` | espana/madrid.json | 354 / 258 / 210 | madrid |
 | `es_cocheb` | espana/madrid.json | 354 / 258 / 210 | madrid |
-| `es_colon` | espana/madrid.json | 616 / 526 / 295 | madrid |
-| `es_farolam` | espana/madrid.json | 104 / 86 / 68 | madrid |
-| `es_furgo` | espana/madrid.json | 360 / 264 / 216 | madrid |
-| `es_metro` | espana/madrid.json | 106 / 106 / 106 | madrid |
-| `es_metropolis` | espana/madrid.json | 1752 / 1452 / 583 | madrid |
-| `es_neptuno` | espana/madrid.json | 878 / 758 / 392 | madrid |
-| `es_palacio` | espana/madrid.json | 3778 / 3778 / 2284 | madrid |
-| `es_prado` | espana/madrid.json | 1806 / 1752 / 662 | madrid |
-| `es_puerta` | espana/madrid.json | 1086 / 894 / 456 | madrid |
-| `es_quiosco` | espana/madrid.json | 432 / 432 / 252 | madrid |
+| `es_colon` | espana/madrid.json | 649 / 576 / 324 | madrid |
+| `es_farolam` | espana/madrid.json | 118 / 102 / 82 | madrid |
+| `es_furgo` | espana/madrid.json | 363 / 267 / 219 | madrid |
+| `es_metro` | espana/madrid.json | 116 / 116 / 116 | madrid |
+| `es_metropolis` | espana/madrid.json | 2056 / 1679 / 703 | madrid |
+| `es_neptuno` | espana/madrid.json | 1012 / 878 / 495 | madrid |
+| `es_palacio` | espana/madrid.json | 4081 / 4081 / 2553 | madrid |
+| `es_prado` | espana/madrid.json | 1833 / 1779 / 662 | madrid |
+| `es_puerta` | espana/madrid.json | 1152 / 952 / 476 | madrid |
+| `es_quiosco` | espana/madrid.json | 454 / 454 / 274 | madrid |
 | `es_taxi` | espana/madrid.json | 374 / 278 / 230 | madrid |
-| `es_telefonica` | espana/madrid.json | 6606 / 6606 / 3718 | madrid |
+| `es_telefonica` | espana/madrid.json | 6621 / 6621 / 3733 | madrid |
 | `es_terraza` | espana/madrid.json | 888 / 888 / 152 | madrid |
-| `es_almiar` | espana/vasco.json | 356 / 236 / 176 | jaizkibel |
+| `es_almiar` | espana/vasco.json | 392 / 238 / 181 | jaizkibel |
 | `es_barandilla` | espana/vasco.json | 694 / 214 / 118 | jaizkibel |
-| `es_caserio` | espana/vasco.json | 628 / 532 / 161 | jaizkibel |
+| `es_caserio` | espana/vasco.json | 636 / 540 / 172 | jaizkibel |
 | `es_coche` | espana/vasco.json | 354 / 258 / 210 | jaizkibel |
 | `es_cocheb` | espana/vasco.json | 354 / 258 / 210 | jaizkibel |
-| `es_farola` | espana/vasco.json | 186 / 180 / 174 | jaizkibel |
-| `es_fronton` | espana/vasco.json | 160 / 160 / 100 | jaizkibel |
-| `es_furgo` | espana/vasco.json | 360 / 264 / 216 | jaizkibel |
-| `es_guadalupe` | espana/vasco.json | 490 / 490 / 435 | jaizkibel |
-| `es_iglesia` | espana/vasco.json | 546 / 534 / 517 | jaizkibel |
-| `es_kursaal` | espana/vasco.json | 600 / 312 / 120 | jaizkibel |
+| `es_farola` | espana/vasco.json | 213 / 207 / 201 | jaizkibel |
+| `es_fronton` | espana/vasco.json | 162 / 162 / 102 | jaizkibel |
+| `es_furgo` | espana/vasco.json | 363 / 267 / 219 | jaizkibel |
+| `es_guadalupe` | espana/vasco.json | 502 / 502 / 447 | jaizkibel |
+| `es_iglesia` | espana/vasco.json | 659 / 643 / 623 | jaizkibel |
+| `es_kursaal` | espana/vasco.json | 618 / 327 / 120 | jaizkibel |
 | `es_ovejas` | espana/vasco.json | 444 / 372 / 336 | jaizkibel |
-| `es_pescador` | espana/vasco.json | 1068 / 860 / 193 | jaizkibel |
-| `es_pescadorb` | espana/vasco.json | 1068 / 860 / 193 | jaizkibel |
-| `es_pescadorc` | espana/vasco.json | 1068 / 860 / 193 | jaizkibel |
-| `es_pintxos` | espana/vasco.json | 518 / 428 / 172 | jaizkibel |
-| `es_pottokas` | espana/vasco.json | 300 / 260 / 240 | jaizkibel |
-| `es_torreon` | espana/vasco.json | 956 / 716 / 270 | jaizkibel |
-| `es_traineras` | espana/vasco.json | 528 / 312 / 240 | jaizkibel |
+| `es_pescador` | espana/vasco.json | 1249 / 1045 / 201 | jaizkibel |
+| `es_pescadorb` | espana/vasco.json | 1249 / 1045 / 201 | jaizkibel |
+| `es_pescadorc` | espana/vasco.json | 1249 / 1045 / 201 | jaizkibel |
+| `es_pintxos` | espana/vasco.json | 532 / 441 / 188 | jaizkibel |
+| `es_pottokas` | espana/vasco.json | 412 / 346 / 312 | jaizkibel |
+| `es_torreon` | espana/vasco.json | 1374 / 1061 / 441 | jaizkibel |
+| `es_traineras` | espana/vasco.json | 732 / 456 / 348 | jaizkibel |
 | `fr_ballots` | france/nord.json | 396 / 252 / 180 | flanders, roubaix |
-| `fr_betteraves` | france/nord.json | 1180 / 452 / 140 | flanders, roubaix |
+| `fr_betteraves` | france/nord.json | 1381 / 522 / 203 | flanders, roubaix |
 | `fr_calvaire` | france/nord.json | 110 / 110 / 110 | flanders, roubaix |
-| `fr_cense` | france/nord.json | 568 / 568 / 448 | flanders, roubaix |
-| `fr_champble` | france/nord.json | 1232 / 104 / 40 | flanders, roubaix |
-| `fr_champcolza` | france/nord.json | 1168 / 88 / 40 | flanders, roubaix |
-| `fr_champlabour` | france/nord.json | 456 / 120 / 40 | flanders, roubaix |
-| `fr_eglise` | france/nord.json | 382 / 382 / 349 | flanders, roubaix |
-| `fr_estaminet` | france/nord.json | 690 / 690 / 270 | flanders, roubaix |
-| `fr_fourgon` | france/nord.json | 688 / 592 / 208 | flanders, roubaix |
-| `fr_moulinnord` | france/nord.json | 832 / 832 / 220 | flanders, roubaix |
-| `fr_paveor` | france/nord.json | 60 / 60 / 48 | flanders, roubaix |
+| `fr_cense` | france/nord.json | 616 / 616 / 496 | flanders, roubaix |
+| `fr_champble` | france/nord.json | 2202 / 157 / 64 | flanders, roubaix |
+| `fr_champcolza` | france/nord.json | 2167 / 172 / 80 | flanders, roubaix |
+| `fr_champlabour` | france/nord.json | 540 / 168 / 56 | flanders, roubaix |
+| `fr_eglise` | france/nord.json | 403 / 403 / 370 | flanders, roubaix |
+| `fr_estaminet` | france/nord.json | 777 / 777 / 288 | flanders, roubaix |
+| `fr_fourgon` | france/nord.json | 694 / 599 / 212 | flanders, roubaix |
+| `fr_moulinnord` | france/nord.json | 874 / 874 / 265 | flanders, roubaix |
+| `fr_paveor` | france/nord.json | 70 / 70 / 58 | flanders, roubaix |
 | `fr_tracteur` | france/nord.json | 350 / 278 / 206 | flanders, roubaix |
-| `fr_tribune` | france/nord.json | 4050 / 210 / 210 | flanders, roubaix |
-| `fr_velodrome` | france/nord.json | 3572 / 2072 / 776 | flanders, roubaix |
-| `fr_voiture` | france/nord.json | 406 / 310 / 214 | flanders, roubaix |
-| `fr_arc` | france/paris.json | 3940 / 3808 / 448 | paris |
+| `fr_tribune` | france/nord.json | 4074 / 234 / 234 | flanders, roubaix |
+| `fr_velodrome` | france/nord.json | 3622 / 2104 / 816 | flanders, roubaix |
+| `fr_voiture` | france/nord.json | 433 / 337 / 244 | flanders, roubaix |
+| `fr_arc` | france/paris.json | 4292 / 4148 / 448 | paris |
 | `fr_balustrade` | france/paris.json | 490 / 266 / 54 | paris |
 | `fr_carrousel` | france/paris.json | 948 / 780 / 648 | paris |
-| `fr_colonne` | france/paris.json | 320 / 236 / 152 | paris |
-| `fr_eiffel` | france/paris.json | 4278 / 4278 / 2198 | paris |
-| `fr_fontaine` | france/paris.json | 721 / 577 / 361 | paris |
-| `fr_fourgon` | france/paris.json | 688 / 592 / 208 | paris |
-| `fr_grandpalais` | france/paris.json | 3834 / 2038 / 527 | paris |
-| `fr_guichet` | france/paris.json | 2076 / 1956 / 924 | paris |
-| `fr_kiosque` | france/paris.json | 482 / 482 / 266 | paris |
-| `fr_louvre` | france/paris.json | 2036 / 2036 / 740 | paris |
-| `fr_metro` | france/paris.json | 388 / 388 / 220 | paris |
-| `fr_moulin` | france/paris.json | 594 / 594 / 159 | paris |
-| `fr_moulinrouge` | france/paris.json | 838 / 820 / 201 | paris |
-| `fr_obelisque` | france/paris.json | 2520 / 1368 / 60 | paris |
-| `fr_pavillon` | france/paris.json | 956 / 956 / 380 | paris |
-| `fr_pyramide` | france/paris.json | 860 / 620 / 76 | paris |
-| `fr_reverbere` | france/paris.json | 82 / 70 / 58 | paris |
-| `fr_sacrecoeur` | france/paris.json | 3234 / 2352 / 1189 | paris |
-| `fr_terrasse` | france/paris.json | 1372 / 1282 / 262 | paris |
-| `fr_voiture` | france/paris.json | 406 / 310 / 214 | paris |
+| `fr_colonne` | france/paris.json | 404 / 301 / 196 | paris |
+| `fr_eiffel` | france/paris.json | 4576 / 4576 / 2502 | paris |
+| `fr_fontaine` | france/paris.json | 736 / 595 / 375 | paris |
+| `fr_fourgon` | france/paris.json | 694 / 599 / 212 | paris |
+| `fr_grandpalais` | france/paris.json | 3937 / 2134 / 545 | paris |
+| `fr_guichet` | france/paris.json | 2136 / 2012 / 946 | paris |
+| `fr_kiosque` | france/paris.json | 491 / 491 / 275 | paris |
+| `fr_louvre` | france/paris.json | 2056 / 2056 / 750 | paris |
+| `fr_metro` | france/paris.json | 411 / 411 / 243 | paris |
+| `fr_moulin` | france/paris.json | 630 / 630 / 191 | paris |
+| `fr_moulinrouge` | france/paris.json | 987 / 959 / 262 | paris |
+| `fr_obelisque` | france/paris.json | 2582 / 1430 / 60 | paris |
+| `fr_pavillon` | france/paris.json | 972 / 972 / 390 | paris |
+| `fr_pyramide` | france/paris.json | 888 / 638 / 93 | paris |
+| `fr_reverbere` | france/paris.json | 100 / 88 / 76 | paris |
+| `fr_sacrecoeur` | france/paris.json | 4041 / 3048 / 1469 | paris |
+| `fr_terrasse` | france/paris.json | 1557 / 1425 / 385 | paris |
+| `fr_voiture` | france/paris.json | 433 / 337 / 244 | paris |
 | `fr_borie` | france/ventoux.json | 504 / 192 / 138 | tourmalet, ventoux |
-| `fr_fourgon` | france/ventoux.json | 688 / 592 / 208 | tourmalet, ventoux |
+| `fr_fourgon` | france/ventoux.json | 694 / 599 / 212 | tourmalet, ventoux |
 | `fr_jalon` | france/ventoux.json | 65 / 65 / 35 | tourmalet, ventoux |
 | `fr_lavande` | france/ventoux.json | 2544 / 848 / 176 | tourmalet, ventoux |
-| `fr_mas` | france/ventoux.json | 390 / 390 / 259 | tourmalet, ventoux |
-| `fr_observatoire` | france/ventoux.json | 1314 / 1218 / 762 | tourmalet, ventoux |
-| `fr_reynard` | france/ventoux.json | 938 / 938 / 284 | tourmalet, ventoux |
+| `fr_mas` | france/ventoux.json | 425 / 425 / 294 | tourmalet, ventoux |
+| `fr_observatoire` | france/ventoux.json | 1496 / 1370 / 867 | tourmalet, ventoux |
+| `fr_reynard` | france/ventoux.json | 1017 / 1017 / 292 | tourmalet, ventoux |
 | `fr_ruches` | france/ventoux.json | 336 / 336 / 336 | tourmalet, ventoux |
-| `fr_stele` | france/ventoux.json | 319 / 319 / 84 | tourmalet, ventoux |
-| `fr_terrasse` | france/ventoux.json | 1372 / 1282 / 262 | tourmalet, ventoux |
-| `fr_voiture` | france/ventoux.json | 406 / 310 / 214 | tourmalet, ventoux |
+| `fr_stele` | france/ventoux.json | 321 / 321 / 84 | tourmalet, ventoux |
+| `fr_terrasse` | france/ventoux.json | 1557 / 1425 / 385 | tourmalet, ventoux |
+| `fr_voiture` | france/ventoux.json | 433 / 337 / 244 | tourmalet, ventoux |
 | `fr_al_bauernhaus` | fronts/al.json | 6112 / 974 / 114 | — |
 | `fr_al_chalet` | fronts/al.json | 5176 / 920 / 92 | — |
 | `fr_al_gasthof` | fronts/al.json | 10790 / 1710 / 154 | — |
@@ -1798,12 +1798,12 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `fr_jp_noka` | fronts/jp.json | 883 / 238 / 50 | — |
 | `fr_jp_pencil` | fronts/jp.json | 2666 / 482 / 164 | — |
 | `fr_jp_shoten` | fronts/jp.json | 1348 / 400 / 90 | — |
-| `fr_ma_adobe` | fronts/ma.json | 580 / 96 / 76 | merzouga |
-| `fr_ma_dar` | fronts/ma.json | 1302 / 306 / 76 | merzouga |
-| `fr_ma_hanout` | fronts/ma.json | 1684 / 314 / 140 | merzouga |
-| `fr_ma_imara` | fronts/ma.json | 5119 / 1328 / 150 | merzouga |
-| `fr_ma_kasbah` | fronts/ma.json | 1250 / 560 / 120 | merzouga |
-| `fr_ma_rokn_r` | fronts/ma.json | 3804 / 1021 / 109 | merzouga |
+| `fr_ma_adobe` | fronts/ma.json | 622 / 96 / 76 | merzouga |
+| `fr_ma_dar` | fronts/ma.json | 1316 / 306 / 76 | merzouga |
+| `fr_ma_hanout` | fronts/ma.json | 1688 / 318 / 142 | merzouga |
+| `fr_ma_imara` | fronts/ma.json | 5207 / 1395 / 150 | merzouga |
+| `fr_ma_kasbah` | fronts/ma.json | 1255 / 560 / 120 | merzouga |
+| `fr_ma_rokn_r` | fronts/ma.json | 3911 / 1079 / 120 | merzouga |
 | `fr_ma_zanqa` | fronts/ma.json | 1001 / 174 / 70 | merzouga |
 | `fr_md_balcones` | fronts/madrid.json | 7002 / 1348 / 134 | — |
 | `fr_md_esquina_r` | fronts/madrid.json | 12234 / 2322 / 235 | — |
@@ -1867,194 +1867,194 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `fr_za_villa` | fronts/za.json | 1102 / 246 / 170 | — |
 | `ha_aacrag` | icone/haleakala.json | 226 / 102 / 40 | haleakala |
 | `ha_aacragb` | icone/haleakala.json | 226 / 102 / 40 | haleakala |
-| `ha_aid` | icone/haleakala.json | 223 / 223 / 223 | haleakala |
+| `ha_aid` | icone/haleakala.json | 233 / 233 / 233 | haleakala |
 | `ha_bus` | icone/haleakala.json | 348 / 252 / 204 | haleakala |
 | `ha_car` | icone/haleakala.json | 354 / 258 / 210 | haleakala |
 | `ha_carb` | icone/haleakala.json | 354 / 258 / 210 | haleakala |
-| `ha_feather` | icone/haleakala.json | 28 / 28 / 28 | haleakala |
-| `ha_hq` | icone/haleakala.json | 2202 / 2202 / 1098 | haleakala |
+| `ha_feather` | icone/haleakala.json | 46 / 46 / 46 | haleakala |
+| `ha_hq` | icone/haleakala.json | 2225 / 2225 / 1121 | haleakala |
 | `ha_hq-glow` | icone/haleakala.json | 24 | haleakala |
 | `ha_kalahaku` | icone/haleakala.json | 1428 / 1428 / 132 | haleakala |
-| `ha_nene` | icone/haleakala.json | 224 / 200 / 112 | haleakala |
-| `ha_obs` | icone/haleakala.json | 1990 / 1594 / 790 | haleakala |
+| `ha_nene` | icone/haleakala.json | 254 / 232 / 137 | haleakala |
+| `ha_obs` | icone/haleakala.json | 2261 / 1820 / 922 | haleakala |
 | `ha_silver` | icone/haleakala.json | 1306 / 756 / 404 | haleakala |
-| `ha_silverb` | icone/haleakala.json | 1735 / 879 / 379 | haleakala |
-| `ha_suv` | icone/haleakala.json | 360 / 264 / 216 | haleakala |
-| `ha_suvb` | icone/haleakala.json | 360 / 264 / 216 | haleakala |
-| `ha_ulaula` | icone/haleakala.json | 576 / 500 / 392 | haleakala |
+| `ha_silverb` | icone/haleakala.json | 1761 / 905 / 419 | haleakala |
+| `ha_suv` | icone/haleakala.json | 363 / 267 / 219 | haleakala |
+| `ha_suvb` | icone/haleakala.json | 363 / 267 / 219 | haleakala |
+| `ha_ulaula` | icone/haleakala.json | 615 / 540 / 416 | haleakala |
 | `ha_visitor` | icone/haleakala.json | 3476 / 3476 / 932 | haleakala |
 | `ha_visitor-glow` | icone/haleakala.json | 84 | haleakala |
-| `ha_watch` | icone/haleakala.json | 728 / 546 / 364 | haleakala |
+| `ha_watch` | icone/haleakala.json | 758 / 589 / 390 | haleakala |
 | `sn_bales` | icone/snaefell.json | 252 / 252 / 84 | snaefell |
-| `sn_camperm` | icone/snaefell.json | 388 / 292 / 196 | snaefell |
+| `sn_camperm` | icone/snaefell.json | 394 / 298 / 204 | snaefell |
 | `sn_carm` | icone/snaefell.json | 354 / 258 / 210 | snaefell |
 | `sn_carn` | icone/snaefell.json | 354 / 258 / 210 | snaefell |
 | `sn_carr` | icone/snaefell.json | 354 / 258 / 210 | snaefell |
-| `sn_cottage` | icone/snaefell.json | 282 / 282 / 282 | snaefell |
+| `sn_cottage` | icone/snaefell.json | 290 / 290 / 290 | snaefell |
 | `sn_cottage-glow` | icone/snaefell.json | 24 | snaefell |
 | `sn_crag` | icone/snaefell.json | 226 / 102 / 40 | snaefell |
 | `sn_dry` | icone/snaefell.json | 972 / 900 / 84 | snaefell |
-| `sn_flagm` | icone/snaefell.json | 178 / 172 / 166 | snaefell |
-| `sn_halt` | icone/snaefell.json | 182 / 182 / 182 | snaefell |
+| `sn_flagm` | icone/snaefell.json | 181 / 175 / 169 | snaefell |
+| `sn_halt` | icone/snaefell.json | 190 / 190 / 190 | snaefell |
 | `sn_halt-glow` | icone/snaefell.json | 12 | snaefell |
-| `sn_ices` | icone/snaefell.json | 455 / 359 / 311 | snaefell |
-| `sn_inn` | icone/snaefell.json | 1180 / 1180 / 820 | snaefell |
+| `sn_ices` | icone/snaefell.json | 460 / 364 / 317 | snaefell |
+| `sn_inn` | icone/snaefell.json | 1199 / 1199 / 839 | snaefell |
 | `sn_inn-glow` | icone/snaefell.json | 60 | snaefell |
 | `sn_kerb` | icone/snaefell.json | 24 / 24 / 24 | snaefell |
-| `sn_loaghtan` | icone/snaefell.json | 360 / 312 / 288 | snaefell |
-| `sn_marquee` | icone/snaefell.json | 70 / 70 / 70 | snaefell |
-| `sn_marshal` | icone/snaefell.json | 46 / 46 / 46 | snaefell |
-| `sn_masts` | icone/snaefell.json | 546 / 474 / 384 | snaefell |
+| `sn_loaghtan` | icone/snaefell.json | 455 / 386 / 344 | snaefell |
+| `sn_marquee` | icone/snaefell.json | 78 / 78 / 78 | snaefell |
+| `sn_marshal` | icone/snaefell.json | 54 / 54 / 54 | snaefell |
+| `sn_masts` | icone/snaefell.json | 689 / 606 / 509 | snaefell |
 | `sn_masts-glow` | icone/snaefell.json | 60 | snaefell |
-| `sn_mile` | icone/snaefell.json | 38 / 38 / 38 | snaefell |
-| `sn_phone` | icone/snaefell.json | 260 / 246 / 225 | snaefell |
+| `sn_mile` | icone/snaefell.json | 46 / 46 / 46 | snaefell |
+| `sn_phone` | icone/snaefell.json | 298 / 276 / 248 | snaefell |
 | `sn_sheep` | icone/snaefell.json | 480 / 416 / 384 | snaefell |
-| `sn_stands` | icone/snaefell.json | 8662 / 2554 / 1418 | snaefell |
-| `sn_tram` | icone/snaefell.json | 1330 / 982 / 770 | snaefell |
-| `al_alphorn` | icone/stelvio.json | 273 / 240 / 174 | stelvio |
+| `sn_stands` | icone/snaefell.json | 8681 / 2573 / 1437 | snaefell |
+| `sn_tram` | icone/snaefell.json | 1411 / 1057 / 840 | snaefell |
+| `al_alphorn` | icone/stelvio.json | 306 / 268 / 201 | stelvio |
 | `al_benk` | icone/stelvio.json | 92 / 92 / 92 | stelvio |
-| `al_bil` | icone/stelvio.json | 354 / 258 / 210 | stelvio |
-| `al_bilb` | icone/stelvio.json | 354 / 258 / 210 | stelvio |
-| `al_bobil` | icone/stelvio.json | 388 / 292 / 196 | stelvio |
+| `al_bil` | icone/stelvio.json | 382 / 286 / 239 | stelvio |
+| `al_bilb` | icone/stelvio.json | 382 / 286 / 239 | stelvio |
+| `al_bobil` | icone/stelvio.json | 394 / 298 / 204 | stelvio |
 | `al_bus` | icone/stelvio.json | 374 / 342 / 318 | stelvio |
-| `al_chalet` | icone/stelvio.json | 1072 / 1000 / 580 | stelvio |
+| `al_chalet` | icone/stelvio.json | 1160 / 1064 / 609 | stelvio |
 | `al_chalet-glow` | icone/stelvio.json | 48 | stelvio |
-| `al_chaletb` | icone/stelvio.json | 1072 / 1000 / 580 | stelvio |
+| `al_chaletb` | icone/stelvio.json | 1157 / 1060 / 605 | stelvio |
 | `al_chaletb-glow` | icone/stelvio.json | 48 | stelvio |
-| `al_flaggat` | icone/stelvio.json | 236 / 230 / 224 | stelvio |
-| `al_flaggch` | icone/stelvio.json | 188 / 182 / 176 | stelvio |
-| `al_fraese` | icone/stelvio.json | 388 / 332 / 290 | stelvio |
-| `al_gasthof` | icone/stelvio.json | 1478 / 1478 / 830 | stelvio |
+| `al_flaggat` | icone/stelvio.json | 239 / 233 / 227 | stelvio |
+| `al_flaggch` | icone/stelvio.json | 193 / 186 / 181 | stelvio |
+| `al_fraese` | icone/stelvio.json | 507 / 427 / 363 | stelvio |
+| `al_gasthof` | icone/stelvio.json | 1543 / 1543 / 876 | stelvio |
 | `al_gasthof-glow` | icone/stelvio.json | 72 | stelvio |
-| `al_geroell` | icone/stelvio.json | 1170 / 532 / 217 | stelvio |
-| `al_holz` | icone/stelvio.json | 504 / 360 / 288 | stelvio |
-| `al_kapelle` | icone/stelvio.json | 166 / 148 / 121 | stelvio |
+| `al_geroell` | icone/stelvio.json | 1255 / 566 / 224 | stelvio |
+| `al_holz` | icone/stelvio.json | 688 / 544 / 465 | stelvio |
+| `al_kapelle` | icone/stelvio.json | 202 / 180 / 147 | stelvio |
 | `al_kapelle-glow` | icone/stelvio.json | 48 | stelvio |
-| `al_madonna` | icone/stelvio.json | 138 / 138 / 138 | stelvio |
-| `al_marmot` | icone/stelvio.json | 503 / 430 / 319 | stelvio |
-| `al_maut` | icone/stelvio.json | 188 / 188 / 188 | stelvio |
+| `al_madonna` | icone/stelvio.json | 147 / 147 / 147 | stelvio |
+| `al_marmot` | icone/stelvio.json | 512 / 439 / 326 | stelvio |
+| `al_maut` | icone/stelvio.json | 217 / 217 / 217 | stelvio |
 | `al_maut-glow` | icone/stelvio.json | 24 | stelvio |
 | `al_motorrad` | icone/stelvio.json | 402 / 354 / 318 | stelvio |
-| `al_stadel` | icone/stelvio.json | 338 / 302 / 134 | stelvio |
-| `al_stand` | icone/stelvio.json | 322 / 268 / 232 | stelvio |
+| `al_stadel` | icone/stelvio.json | 407 / 359 / 179 | stelvio |
+| `al_stand` | icone/stelvio.json | 423 / 346 / 285 | stelvio |
 | `al_stand-glow` | icone/stelvio.json | 12 | stelvio |
-| `al_steinmann` | icone/stelvio.json | 1216 / 1024 / 832 | stelvio |
-| `al_tind` | icone/stelvio.json | 226 / 102 / 40 | stelvio |
+| `al_steinmann` | icone/stelvio.json | 1218 / 1026 / 834 | stelvio |
+| `al_tind` | icone/stelvio.json | 289 / 104 / 40 | stelvio |
 | `al_wehrstein` | icone/stelvio.json | 78 / 78 / 78 | stelvio |
-| `al_zaun` | icone/stelvio.json | 60 / 56 / 52 | stelvio |
-| `ic_forte` | icone/stelvio.json | 2598 / 2586 / 900 | stelvio |
-| `ic_franzen` | icone/stelvio.json | 2974 / 2974 / 1702 | stelvio |
+| `al_zaun` | icone/stelvio.json | 68 / 62 / 59 | stelvio |
+| `ic_forte` | icone/stelvio.json | 2616 / 2603 / 904 | stelvio |
+| `ic_franzen` | icone/stelvio.json | 3046 / 3046 / 1753 | stelvio |
 | `ic_franzen-glow` | icone/stelvio.json | 156 | stelvio |
-| `ic_maglie` | icone/stelvio.json | 239 / 239 / 239 | stelvio |
+| `ic_maglie` | icone/stelvio.json | 249 / 249 / 249 | stelvio |
 | `ic_maglie-glow` | icone/stelvio.json | 12 | stelvio |
-| `ic_neve` | icone/stelvio.json | 342 / 144 / 54 | stelvio |
-| `ic_neveb` | icone/stelvio.json | 342 / 144 / 54 | stelvio |
-| `ic_nevec` | icone/stelvio.json | 342 / 144 / 54 | stelvio |
-| `ic_passhotel` | icone/stelvio.json | 4078 / 4078 / 2390 | stelvio |
+| `ic_neve` | icone/stelvio.json | 630 / 288 / 108 | stelvio |
+| `ic_neveb` | icone/stelvio.json | 630 / 287 / 108 | stelvio |
+| `ic_nevec` | icone/stelvio.json | 611 / 285 / 108 | stelvio |
+| `ic_passhotel` | icone/stelvio.json | 4086 / 4086 / 2398 | stelvio |
 | `ic_passhotel-glow` | icone/stelvio.json | 156 | stelvio |
-| `ic_passhotelb` | icone/stelvio.json | 4894 / 4894 / 2930 | stelvio |
+| `ic_passhotelb` | icone/stelvio.json | 4902 / 4902 / 2938 | stelvio |
 | `ic_passhotelb-glow` | icone/stelvio.json | 180 | stelvio |
-| `ic_passhotelc` | icone/stelvio.json | 3262 / 3262 / 1850 | stelvio |
+| `ic_passhotelc` | icone/stelvio.json | 3270 / 3270 / 1858 | stelvio |
 | `ic_passhotelc-glow` | icone/stelvio.json | 132 | stelvio |
 | `ic_stele` | icone/stelvio.json | 132 / 132 / 132 | stelvio |
-| `ic_tibet` | icone/stelvio.json | 1436 / 1088 / 656 | stelvio |
-| `ic_tornante` | icone/stelvio.json | 74 / 74 / 74 | stelvio |
-| `ic_turm` | icone/stelvio.json | 378 / 370 / 328 | stelvio |
+| `ic_tibet` | icone/stelvio.json | 1906 / 1444 / 868 | stelvio |
+| `ic_tornante` | icone/stelvio.json | 84 / 84 / 84 | stelvio |
+| `ic_turm` | icone/stelvio.json | 422 / 414 / 356 | stelvio |
 | `ic_turm-glow` | icone/stelvio.json | 96 | stelvio |
-| `wu_bannr` | icone/wuling.json | 36 / 36 / 36 | wuling |
-| `wu_cafe` | icone/wuling.json | 430 / 430 / 394 | wuling |
+| `wu_bannr` | icone/wuling.json | 42 / 42 / 42 | wuling |
+| `wu_cafe` | icone/wuling.json | 514 / 514 / 454 | wuling |
 | `wu_cafe-glow` | icone/wuling.json | 60 | wuling |
-| `wu_coach` | icone/wuling.json | 348 / 252 / 204 | wuling |
-| `wu_deck` | icone/wuling.json | 164 / 164 / 164 | wuling |
-| `wu_kar` | icone/wuling.json | 354 / 258 / 210 | wuling |
-| `wu_karb` | icone/wuling.json | 354 / 258 / 210 | wuling |
-| `wu_lodge` | icone/wuling.json | 3564 / 3564 / 876 | wuling |
+| `wu_coach` | icone/wuling.json | 351 / 255 / 207 | wuling |
+| `wu_deck` | icone/wuling.json | 167 / 167 / 167 | wuling |
+| `wu_kar` | icone/wuling.json | 382 / 286 / 239 | wuling |
+| `wu_karb` | icone/wuling.json | 382 / 286 / 239 | wuling |
+| `wu_lodge` | icone/wuling.json | 3620 / 3620 / 908 | wuling |
 | `wu_lodge-glow` | icone/wuling.json | 300 | wuling |
-| `wu_mast` | icone/wuling.json | 121 / 121 / 121 | wuling |
+| `wu_mast` | icone/wuling.json | 142 / 142 / 142 | wuling |
 | `wu_mast-glow` | icone/wuling.json | 12 | wuling |
 | `wu_memo` | icone/wuling.json | 68 / 68 / 68 | wuling |
 | `wu_shimen` | icone/wuling.json | 226 / 102 / 40 | wuling |
 | `wu_shimenb` | icone/wuling.json | 226 / 102 / 40 | wuling |
-| `wu_shrine` | icone/wuling.json | 419 / 339 / 279 | wuling |
+| `wu_shrine` | icone/wuling.json | 492 / 380 / 300 | wuling |
 | `wu_shrine-glow` | icone/wuling.json | 36 | wuling |
-| `wu_station` | icone/wuling.json | 2504 / 2504 / 560 | wuling |
+| `wu_station` | icone/wuling.json | 2520 / 2520 / 576 | wuling |
 | `wu_station-glow` | icone/wuling.json | 60 | wuling |
 | `wu_stone` | icone/wuling.json | 196 / 196 / 196 | wuling |
 | `wu_taxi` | icone/wuling.json | 366 / 270 / 222 | wuling |
-| `wu_tea` | icone/wuling.json | 538 / 398 / 328 | wuling |
+| `wu_tea` | icone/wuling.json | 589 / 445 / 360 | wuling |
 | `wu_tea-glow` | icone/wuling.json | 12 | wuling |
 | `wu_truck` | icone/wuling.json | 362 / 298 / 266 | wuling |
 | `it_ape` | italia/kit.json | 444 / 444 / 348 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
-| `it_cabine` | italia/kit.json | 192 / 192 / 192 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
-| `it_chiesa` | italia/kit.json | 546 / 486 / 431 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
-| `it_ciclista` | italia/kit.json | 766 / 638 / 626 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
-| `it_cime` | italia/kit.json | 1666 / 1666 / 1666 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
-| `it_croce` | italia/kit.json | 70 / 70 / 32 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
-| `it_edicola` | italia/kit.json | 150 / 150 / 75 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
-| `it_fontana` | italia/kit.json | 88 / 88 / 88 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
-| `it_ghisallo` | italia/kit.json | 508 / 358 / 250 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
-| `it_gozzo` | italia/kit.json | 216 / 144 / 96 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
-| `it_malga` | italia/kit.json | 198 / 198 / 42 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
-| `it_mangia` | italia/kit.json | 3068 / 3068 / 670 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
-| `it_muretto` | italia/kit.json | 970 / 346 / 12 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
-| `it_ombrelloni` | italia/kit.json | 732 / 732 / 252 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
+| `it_cabine` | italia/kit.json | 240 / 240 / 240 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
+| `it_chiesa` | italia/kit.json | 588 / 516 / 461 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
+| `it_ciclista` | italia/kit.json | 826 / 697 / 685 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
+| `it_cime` | italia/kit.json | 3109 / 3109 / 3109 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
+| `it_croce` | italia/kit.json | 79 / 79 / 40 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
+| `it_edicola` | italia/kit.json | 164 / 164 / 85 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
+| `it_fontana` | italia/kit.json | 90 / 90 / 90 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
+| `it_ghisallo` | italia/kit.json | 606 / 413 / 305 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
+| `it_gozzo` | italia/kit.json | 248 / 164 / 108 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
+| `it_malga` | italia/kit.json | 206 / 206 / 50 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
+| `it_mangia` | italia/kit.json | 3772 / 3772 / 877 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
+| `it_muretto` | italia/kit.json | 998 / 380 / 12 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
+| `it_ombrelloni` | italia/kit.json | 816 / 816 / 252 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
 | `it_panchina` | italia/kit.json | 132 / 132 / 132 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
-| `it_porta` | italia/kit.json | 492 / 492 / 392 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
-| `it_rifugio` | italia/kit.json | 2454 / 2454 / 862 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
-| `it_serra` | italia/kit.json | 572 / 332 / 132 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
-| `it_staccionata` | italia/kit.json | 76 / 36 / 36 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
-| `it_tavolini` | italia/kit.json | 642 / 606 / 150 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
-| `it_utilitaria` | italia/kit.json | 398 / 398 / 398 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
-| `it_vaso` | italia/kit.json | 576 / 228 / 111 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
-| `it_vespa` | italia/kit.json | 294 / 230 / 230 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
-| `it_vigna` | italia/kit.json | 1960 / 630 / 180 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
-| `it_villa` | italia/kit.json | 2600 / 1937 / 685 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
+| `it_porta` | italia/kit.json | 568 / 568 / 424 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
+| `it_rifugio` | italia/kit.json | 2484 / 2484 / 879 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
+| `it_serra` | italia/kit.json | 584 / 342 / 142 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
+| `it_staccionata` | italia/kit.json | 93 / 42 / 42 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
+| `it_tavolini` | italia/kit.json | 656 / 615 / 163 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
+| `it_utilitaria` | italia/kit.json | 415 / 415 / 415 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
+| `it_vaso` | italia/kit.json | 690 / 302 / 145 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
+| `it_vespa` | italia/kit.json | 296 / 232 / 232 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
+| `it_vigna` | italia/kit.json | 2131 / 758 / 180 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
+| `it_villa` | italia/kit.json | 2927 / 2094 / 685 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
 | `za_bakkie` | kaap/capepoint.json | 418 / 322 / 238 | capepoint |
 | `za_benk` | kaap/capepoint.json | 92 / 92 / 92 | capepoint |
-| `za_bobbejaan` | kaap/capepoint.json | 575 / 530 / 440 | capepoint |
-| `za_bontebok` | kaap/capepoint.json | 464 / 440 / 392 | capepoint |
+| `za_bobbejaan` | kaap/capepoint.json | 628 / 582 / 485 | capepoint |
+| `za_bontebok` | kaap/capepoint.json | 587 / 548 / 469 | capepoint |
 | `za_heining` | kaap/capepoint.json | 96 / 96 / 36 | capepoint |
-| `za_hek` | kaap/capepoint.json | 210 / 210 / 210 | capepoint |
+| `za_hek` | kaap/capepoint.json | 270 / 270 / 270 | capepoint |
 | `za_hek-glow` | kaap/capepoint.json | 24 | capepoint |
-| `za_kar` | kaap/capepoint.json | 354 / 258 / 210 | capepoint |
-| `za_karb` | kaap/capepoint.json | 354 / 258 / 210 | capepoint |
-| `za_klip` | kaap/capepoint.json | 1233 / 202 / 110 | capepoint |
-| `za_kraam` | kaap/capepoint.json | 1368 / 906 / 382 | capepoint |
-| `za_pikkewyn` | kaap/capepoint.json | 2226 / 1501 / 657 | capepoint |
+| `za_kar` | kaap/capepoint.json | 382 / 286 / 239 | capepoint |
+| `za_karb` | kaap/capepoint.json | 382 / 286 / 239 | capepoint |
+| `za_klip` | kaap/capepoint.json | 1275 / 271 / 153 | capepoint |
+| `za_kraam` | kaap/capepoint.json | 1089 / 717 / 253 | capepoint |
+| `za_pikkewyn` | kaap/capepoint.json | 2244 / 1518 / 665 | capepoint |
 | `za_reling` | kaap/capepoint.json | 112 / 112 / 64 | capepoint |
-| `za_skuit` | kaap/capepoint.json | 360 / 288 / 216 | capepoint |
-| `za_trembaan` | kaap/capepoint.json | 232 / 232 / 232 | capepoint |
+| `za_skuit` | kaap/capepoint.json | 456 / 360 / 264 | capepoint |
+| `za_trembaan` | kaap/capepoint.json | 244 / 244 / 244 | capepoint |
 | `za_vlag` | kaap/capepoint.json | 518 / 512 / 506 | capepoint |
-| `za_volstruis` | kaap/capepoint.json | 444 / 384 / 324 | capepoint |
-| `za_vuurtoring` | kaap/capepoint.json | 2467 / 668 / 448 | capepoint |
+| `za_volstruis` | kaap/capepoint.json | 481 / 424 / 371 | capepoint |
+| `za_vuurtoring` | kaap/capepoint.json | 2797 / 825 / 576 | capepoint |
 | `za_vuurtoring-glow` | kaap/capepoint.json | 46 | capepoint |
-| `za_walvis` | kaap/capepoint.json | 342 / 312 / 282 | capepoint |
-| `za_winkel` | kaap/capepoint.json | 962 / 962 / 566 | capepoint |
+| `za_walvis` | kaap/capepoint.json | 460 / 407 / 371 | capepoint |
+| `za_winkel` | kaap/capepoint.json | 970 / 970 / 574 | capepoint |
 | `za_winkel-glow` | kaap/capepoint.json | 48 | capepoint |
-| `za_winkelb` | kaap/capepoint.json | 962 / 962 / 566 | capepoint |
+| `za_winkelb` | kaap/capepoint.json | 970 / 970 / 574 | capepoint |
 | `za_winkelb-glow` | kaap/capepoint.json | 48 | capepoint |
-| `za_wrak` | kaap/capepoint.json | 258 / 222 / 152 | capepoint |
-| `za_hotela` | kaap/chapdrive.json | 906 / 394 | chapmans |
+| `za_wrak` | kaap/capepoint.json | 420 / 366 / 244 | capepoint |
+| `za_hotela` | kaap/chapdrive.json | 1090 / 452 | chapmans |
 | `za_hotela-glow` | kaap/chapdrive.json | 10 | chapmans |
-| `za_hotelb` | kaap/chapdrive.json | 1404 / 780 | chapmans |
+| `za_hotelb` | kaap/chapdrive.json | 1596 / 808 | chapmans |
 | `za_hotelb-glow` | kaap/chapdrive.json | 36 | chapmans |
 | `za_kramat` | kaap/chapdrive.json | 360 / 220 | chapmans |
 | `za_paviljoen` | kaap/chapdrive.json | 352 / 352 | chapmans |
-| `za_perdekamp` | kaap/chapdrive.json | 928 / 732 / 36 | chapmans |
-| `za_perdekampb` | kaap/chapdrive.json | 64 / 64 / 36 | chapmans |
-| `za_speelplek` | kaap/chapdrive.json | 800 / 288 | chapmans |
-| `za_strooka` | kaap/chapdrive.json | 508 / 392 | chapmans |
+| `za_perdekamp` | kaap/chapdrive.json | 1040 / 838 / 41 | chapmans |
+| `za_perdekampb` | kaap/chapdrive.json | 72 / 72 / 41 | chapmans |
+| `za_speelplek` | kaap/chapdrive.json | 879 / 292 | chapmans |
+| `za_strooka` | kaap/chapdrive.json | 513 / 397 | chapmans |
 | `za_strooka-glow` | kaap/chapdrive.json | 6 | chapmans |
-| `za_strookb` | kaap/chapdrive.json | 504 / 392 | chapmans |
+| `za_strookb` | kaap/chapdrive.json | 509 / 397 | chapmans |
 | `za_strookb-glow` | kaap/chapdrive.json | 10 | chapmans |
-| `za_strookc` | kaap/chapdrive.json | 462 / 354 | chapmans |
+| `za_strookc` | kaap/chapdrive.json | 470 / 361 | chapmans |
 | `za_strookc-glow` | kaap/chapdrive.json | 8 | chapmans |
-| `za_tolhekarch` | kaap/chapdrive.json | 536 / 480 | chapmans |
-| `za_tuinmuur` | kaap/chapdrive.json | 1513 / 394 / 192 | chapmans |
+| `za_tolhekarch` | kaap/chapdrive.json | 556 / 496 | chapmans |
+| `za_tuinmuur` | kaap/chapdrive.json | 1687 / 456 / 215 | chapmans |
 | `za_tuinmuur-glow` | kaap/chapdrive.json | 24 | chapmans |
-| `za_tuinmuurb` | kaap/chapdrive.json | 1054 / 302 / 189 | chapmans |
+| `za_tuinmuurb` | kaap/chapdrive.json | 1124 / 368 / 216 | chapmans |
 | `za_tuinmuurb-glow` | kaap/chapdrive.json | 24 | chapmans |
-| `za_tuinmuurc` | kaap/chapdrive.json | 925 / 386 / 201 | chapmans |
+| `za_tuinmuurc` | kaap/chapdrive.json | 1020 / 433 / 218 | chapmans |
 | `za_tuinmuurc-glow` | kaap/chapdrive.json | 24 | chapmans |
 | `za_villaa` | kaap/chapdrive.json | 702 / 510 / 292 | chapmans |
 | `za_villaa-glow` | kaap/chapdrive.json | 4 | chapmans |
@@ -2064,79 +2064,79 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `za_villac-glow` | kaap/chapdrive.json | 6 | chapmans |
 | `za_bakkie` | kaap/chapmans.json | 418 / 322 / 238 | chapmans |
 | `za_benk` | kaap/chapmans.json | 92 / 92 / 92 | chapmans |
-| `za_bobbejaan` | kaap/chapmans.json | 575 / 530 / 440 | chapmans |
-| `za_branders` | kaap/chapmans.json | 561 / 432 / 318 | chapmans |
-| `za_kar` | kaap/chapmans.json | 354 / 258 / 210 | chapmans |
-| `za_karb` | kaap/chapmans.json | 354 / 258 / 210 | chapmans |
-| `za_kraam` | kaap/chapmans.json | 1368 / 906 / 382 | chapmans |
-| `za_net` | kaap/chapmans.json | 110 / 74 / 32 | chapmans |
+| `za_bobbejaan` | kaap/chapmans.json | 628 / 582 / 485 | chapmans |
+| `za_branders` | kaap/chapmans.json | 677 / 523 / 393 | chapmans |
+| `za_kar` | kaap/chapmans.json | 382 / 286 / 239 | chapmans |
+| `za_karb` | kaap/chapmans.json | 382 / 286 / 239 | chapmans |
+| `za_kraam` | kaap/chapmans.json | 1089 / 717 / 253 | chapmans |
+| `za_net` | kaap/chapmans.json | 122 / 86 / 43 | chapmans |
 | `za_reling` | kaap/chapmans.json | 112 / 112 / 64 | chapmans |
-| `za_rooiwit` | kaap/chapmans.json | 992 / 668 / 446 | chapmans |
+| `za_rooiwit` | kaap/chapmans.json | 1034 / 698 / 470 | chapmans |
 | `za_rooiwit-glow` | kaap/chapmans.json | 34 | chapmans |
 | `za_sambreel` | kaap/chapmans.json | 144 / 144 / 144 | chapmans |
-| `za_skip` | kaap/chapmans.json | 2375 / 863 / 503 | chapmans |
-| `za_skuit` | kaap/chapmans.json | 360 / 288 / 216 | chapmans |
-| `za_stadion` | kaap/chapmans.json | 912 / 504 / 304 | chapmans |
+| `za_skip` | kaap/chapmans.json | 2398 / 886 / 517 | chapmans |
+| `za_skuit` | kaap/chapmans.json | 456 / 360 / 264 | chapmans |
+| `za_stadion` | kaap/chapmans.json | 1680 / 926 / 560 | chapmans |
 | `za_stadion-glow` | kaap/chapmans.json | 96 | chapmans |
-| `za_treiler` | kaap/chapmans.json | 278 / 242 / 218 | chapmans |
+| `za_treiler` | kaap/chapmans.json | 320 / 276 / 244 | chapmans |
 | `za_treiler-glow` | kaap/chapmans.json | 36 | chapmans |
-| `za_treilerb` | kaap/chapmans.json | 278 / 242 / 218 | chapmans |
+| `za_treilerb` | kaap/chapmans.json | 320 / 276 / 244 | chapmans |
 | `za_treilerb-glow` | kaap/chapmans.json | 36 | chapmans |
 | `za_vlag` | kaap/chapmans.json | 518 / 512 / 506 | chapmans |
-| `za_woonstel` | kaap/chapmans.json | 776 / 680 / 476 | chapmans |
+| `za_woonstel` | kaap/chapmans.json | 804 / 689 / 476 | chapmans |
 | `za_woonstel-glow` | kaap/chapmans.json | 108 | chapmans |
-| `za_woonstelb` | kaap/chapmans.json | 976 / 856 / 610 | chapmans |
+| `za_woonstelb` | kaap/chapmans.json | 1025 / 873 / 625 | chapmans |
 | `za_woonstelb-glow` | kaap/chapmans.json | 144 | chapmans |
 | `za_bakkie` | kaap/franschhoek.json | 418 / 322 / 238 | franschhoek |
 | `za_benk` | kaap/franschhoek.json | 92 / 92 / 92 | franschhoek |
-| `za_bobbejaan` | kaap/franschhoek.json | 575 / 530 / 440 | franschhoek |
+| `za_bobbejaan` | kaap/franschhoek.json | 628 / 582 / 485 | franschhoek |
 | `za_heining` | kaap/franschhoek.json | 96 / 96 / 36 | franschhoek |
-| `za_kar` | kaap/franschhoek.json | 354 / 258 / 210 | franschhoek |
-| `za_karb` | kaap/franschhoek.json | 354 / 258 / 210 | franschhoek |
-| `za_kelder` | kaap/franschhoek.json | 244 / 244 / 184 | franschhoek |
+| `za_kar` | kaap/franschhoek.json | 382 / 286 / 239 | franschhoek |
+| `za_karb` | kaap/franschhoek.json | 382 / 286 / 239 | franschhoek |
+| `za_kelder` | kaap/franschhoek.json | 259 / 259 / 198 | franschhoek |
 | `za_kelder-glow` | kaap/franschhoek.json | 156 | franschhoek |
-| `za_kerk` | kaap/franschhoek.json | 342 / 342 / 282 | franschhoek |
+| `za_kerk` | kaap/franschhoek.json | 354 / 354 / 295 | franschhoek |
 | `za_kerk-glow` | kaap/franschhoek.json | 144 | franschhoek |
-| `za_klip` | kaap/franschhoek.json | 1233 / 202 / 110 | franschhoek |
-| `za_kraam` | kaap/franschhoek.json | 1368 / 906 / 382 | franschhoek |
-| `za_opstal` | kaap/franschhoek.json | 1384 / 1384 / 1324 | franschhoek |
+| `za_klip` | kaap/franschhoek.json | 1275 / 271 / 153 | franschhoek |
+| `za_kraam` | kaap/franschhoek.json | 1089 / 717 / 253 | franschhoek |
+| `za_opstal` | kaap/franschhoek.json | 1392 / 1392 / 1332 | franschhoek |
 | `za_opstal-glow` | kaap/franschhoek.json | 72 | franschhoek |
-| `za_plaashuis` | kaap/franschhoek.json | 1044 / 1029 / 1020 | franschhoek |
+| `za_plaashuis` | kaap/franschhoek.json | 1044 / 1029 / 1033 | franschhoek |
 | `za_plaashuis-glow` | kaap/franschhoek.json | 24 | franschhoek |
-| `za_poort` | kaap/franschhoek.json | 464 / 464 / 368 | franschhoek |
-| `za_skaap` | kaap/franschhoek.json | 540 / 468 / 432 | franschhoek |
-| `za_skuit` | kaap/franschhoek.json | 360 / 288 / 216 | franschhoek |
+| `za_poort` | kaap/franschhoek.json | 471 / 471 / 372 | franschhoek |
+| `za_skaap` | kaap/franschhoek.json | 669 / 568 / 521 | franschhoek |
+| `za_skuit` | kaap/franschhoek.json | 456 / 360 / 264 | franschhoek |
 | `za_trekker` | kaap/franschhoek.json | 350 / 278 / 206 | franschhoek |
-| `za_trem` | kaap/franschhoek.json | 860 / 732 / 356 | franschhoek |
+| `za_trem` | kaap/franschhoek.json | 630 / 496 / 402 | franschhoek |
 | `za_trem-glow` | kaap/franschhoek.json | 48 | franschhoek |
-| `za_vate` | kaap/franschhoek.json | 1008 / 648 / 468 | franschhoek |
+| `za_vate` | kaap/franschhoek.json | 1164 / 794 / 574 | franschhoek |
 | `za_vlag` | kaap/franschhoek.json | 518 / 512 / 506 | franschhoek |
-| `za_windpomp` | kaap/franschhoek.json | 480 / 332 / 236 | franschhoek |
-| `za_wingerd` | kaap/franschhoek.json | 8642 / 2594 / 290 | franschhoek |
-| `za_wingerdf` | kaap/franschhoek.json | 5870 / 2198 / 242 | franschhoek |
+| `za_windpomp` | kaap/franschhoek.json | 495 / 344 / 248 | franschhoek |
+| `za_wingerd` | kaap/franschhoek.json | 11413 / 3863 / 290 | franschhoek |
+| `za_wingerdf` | kaap/franschhoek.json | 8312 / 2959 / 242 | franschhoek |
 | `za_bakkie` | kaap/swartberg.json | 418 / 322 / 238 | swartberg |
 | `za_benk` | kaap/swartberg.json | 92 / 92 / 92 | swartberg |
-| `za_bobbejaan` | kaap/swartberg.json | 575 / 530 / 440 | swartberg |
-| `za_donkiekar` | kaap/swartberg.json | 770 / 642 / 450 | swartberg |
+| `za_bobbejaan` | kaap/swartberg.json | 628 / 582 / 485 | swartberg |
+| `za_donkiekar` | kaap/swartberg.json | 432 / 386 / 319 | swartberg |
 | `za_heining` | kaap/swartberg.json | 96 / 96 / 36 | swartberg |
-| `za_kar` | kaap/swartberg.json | 354 / 258 / 210 | swartberg |
-| `za_karb` | kaap/swartberg.json | 354 / 258 / 210 | swartberg |
+| `za_kar` | kaap/swartberg.json | 382 / 286 / 239 | swartberg |
+| `za_karb` | kaap/swartberg.json | 382 / 286 / 239 | swartberg |
 | `za_karoohuis` | kaap/swartberg.json | 878 / 878 / 878 | swartberg |
 | `za_karoohuis-glow` | kaap/swartberg.json | 12 | swartberg |
-| `za_kerk` | kaap/swartberg.json | 342 / 342 / 282 | swartberg |
+| `za_kerk` | kaap/swartberg.json | 354 / 354 / 295 | swartberg |
 | `za_kerk-glow` | kaap/swartberg.json | 144 | swartberg |
-| `za_klip` | kaap/swartberg.json | 1233 / 202 / 110 | swartberg |
+| `za_klip` | kaap/swartberg.json | 1275 / 271 / 153 | swartberg |
 | `za_klipmuur` | kaap/swartberg.json | 648 / 288 / 84 | swartberg |
-| `za_koedoe` | kaap/swartberg.json | 460 / 442 / 358 | swartberg |
-| `za_kraam` | kaap/swartberg.json | 1368 / 906 / 382 | swartberg |
-| `za_krans` | kaap/swartberg.json | 226 / 102 / 40 | swartberg |
-| `za_plaashuis` | kaap/swartberg.json | 1044 / 1029 / 1020 | swartberg |
+| `za_koedoe` | kaap/swartberg.json | 581 / 548 / 437 | swartberg |
+| `za_kraam` | kaap/swartberg.json | 1089 / 717 / 253 | swartberg |
+| `za_krans` | kaap/swartberg.json | 227 / 102 / 40 | swartberg |
+| `za_plaashuis` | kaap/swartberg.json | 1044 / 1029 / 1033 | swartberg |
 | `za_plaashuis-glow` | kaap/swartberg.json | 24 | swartberg |
-| `za_ruine` | kaap/swartberg.json | 3671 / 2167 / 427 | swartberg |
-| `za_skaap` | kaap/swartberg.json | 540 / 468 / 432 | swartberg |
+| `za_ruine` | kaap/swartberg.json | 4134 / 2476 / 434 | swartberg |
+| `za_skaap` | kaap/swartberg.json | 669 / 568 / 521 | swartberg |
 | `za_vlag` | kaap/swartberg.json | 518 / 512 / 506 | swartberg |
-| `za_volstruis` | kaap/swartberg.json | 444 / 384 / 324 | swartberg |
-| `za_windpomp` | kaap/swartberg.json | 480 / 332 / 236 | swartberg |
+| `za_volstruis` | kaap/swartberg.json | 481 / 424 / 371 | swartberg |
+| `za_windpomp` | kaap/swartberg.json | 495 / 344 / 248 | swartberg |
 | `mv_balloon_a` | life/air.json | 3932 / 1348 / 458 | js/world/toolbox/life/map-life.js |
 | `mv_balloon_b` | life/air.json | 3932 / 1348 / 458 | js/world/toolbox/life/map-life.js |
 | `mv_condor` | life/air.json | 324 / 120 / 120 | js/world/toolbox/life/map-life.js |
@@ -2200,134 +2200,134 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `lv_dtomb_plain` | longvalley/desert-tombs.json | 456 / 152 / 52 | longvalley |
 | `lv_dtomb_step` | longvalley/desert-tombs.json | 1838 / 598 / 239 | longvalley |
 | `ma_borne` | maghreb/dades.json | 72 / 56 / 40 | dades |
-| `ma_donkey` | maghreb/dades.json | 366 / 318 / 270 | dades |
-| `ma_fingers` | maghreb/dades.json | 4148 / 2822 / 1026 | dades |
-| `ma_flag` | maghreb/dades.json | 238 / 208 / 186 | dades |
-| `ma_inn` | maghreb/dades.json | 2142 / 2142 / 1726 | dades |
+| `ma_donkey` | maghreb/dades.json | 417 / 363 / 305 | dades |
+| `ma_fingers` | maghreb/dades.json | 4297 / 2909 / 1060 | dades |
+| `ma_flag` | maghreb/dades.json | 239 / 209 / 188 | dades |
+| `ma_inn` | maghreb/dades.json | 2274 / 2274 / 1858 | dades |
 | `ma_inn-glow` | maghreb/dades.json | 108 | dades |
-| `ma_kar` | maghreb/dades.json | 354 / 258 / 210 | dades |
-| `ma_karb` | maghreb/dades.json | 354 / 258 / 210 | dades |
+| `ma_kar` | maghreb/dades.json | 382 / 286 / 239 | dades |
+| `ma_karb` | maghreb/dades.json | 382 / 286 / 239 | dades |
 | `ma_kasbah` | maghreb/dades.json | 2346 / 2346 / 1514 | dades |
 | `ma_kasbah-glow` | maghreb/dades.json | 48 | dades |
 | `ma_kasbahb` | maghreb/dades.json | 2346 / 2346 / 1514 | dades |
 | `ma_kasbahb-glow` | maghreb/dades.json | 48 | dades |
-| `ma_ksar` | maghreb/dades.json | 4092 / 4092 / 1524 | dades |
+| `ma_ksar` | maghreb/dades.json | 4092 / 4092 / 1531 | dades |
 | `ma_ksar-glow` | maghreb/dades.json | 252 | dades |
-| `ma_lantern` | maghreb/dades.json | 82 / 70 / 58 | dades |
+| `ma_lantern` | maghreb/dades.json | 98 / 86 / 74 | dades |
 | `ma_lantern-glow` | maghreb/dades.json | 48 | dades |
-| `ma_lorry` | maghreb/dades.json | 492 / 420 / 252 | dades |
-| `ma_maison` | maghreb/dades.json | 266 / 266 / 194 | dades |
+| `ma_lorry` | maghreb/dades.json | 580 / 497 / 308 | dades |
+| `ma_maison` | maghreb/dades.json | 290 / 290 / 194 | dades |
 | `ma_maison-glow` | maghreb/dades.json | 12 | dades |
-| `ma_maisonb` | maghreb/dades.json | 250 / 250 / 194 | dades |
+| `ma_maisonb` | maghreb/dades.json | 272 / 272 / 194 | dades |
 | `ma_maisonb-glow` | maghreb/dades.json | 12 | dades |
-| `ma_maisonc` | maghreb/dades.json | 274 / 274 / 194 | dades |
+| `ma_maisonc` | maghreb/dades.json | 304 / 304 / 194 | dades |
 | `ma_maisonc-glow` | maghreb/dades.json | 12 | dades |
-| `ma_mosque` | maghreb/dades.json | 574 / 574 / 558 | dades |
+| `ma_mosque` | maghreb/dades.json | 579 / 579 / 561 | dades |
 | `ma_mosque-glow` | maghreb/dades.json | 90 | dades |
 | `ma_pise` | maghreb/dades.json | 156 / 156 / 108 | dades |
-| `ma_pottery` | maghreb/dades.json | 1766 / 1674 / 1117 | dades |
+| `ma_pottery` | maghreb/dades.json | 1794 / 1696 / 1133 | dades |
 | `ma_quatre` | maghreb/dades.json | 418 / 322 / 238 | dades |
-| `ma_rugs` | maghreb/dades.json | 721 / 721 / 241 | dades |
+| `ma_rugs` | maghreb/dades.json | 756 / 756 / 276 | dades |
 | `ma_taxi` | maghreb/dades.json | 366 / 270 / 222 | dades |
 | `ma_babmar` | maghreb/marrakech.json | 1756 / 1732 / 1640 | marrakech |
 | `ma_babmar-glow` | maghreb/marrakech.json | 12 | marrakech |
-| `ma_caleche` | maghreb/marrakech.json | 396 / 332 / 300 | marrakech |
-| `ma_donkey` | maghreb/marrakech.json | 366 / 318 / 270 | marrakech |
-| `ma_flag` | maghreb/marrakech.json | 238 / 208 / 186 | marrakech |
-| `ma_kar` | maghreb/marrakech.json | 354 / 258 / 210 | marrakech |
-| `ma_koutoubia` | maghreb/marrakech.json | 6320 / 5936 / 4932 | marrakech |
+| `ma_caleche` | maghreb/marrakech.json | 480 / 416 / 384 | marrakech |
+| `ma_donkey` | maghreb/marrakech.json | 417 / 363 / 305 | marrakech |
+| `ma_flag` | maghreb/marrakech.json | 239 / 209 / 188 | marrakech |
+| `ma_kar` | maghreb/marrakech.json | 382 / 286 / 239 | marrakech |
+| `ma_koutoubia` | maghreb/marrakech.json | 6332 / 5949 / 4944 | marrakech |
 | `ma_koutoubia-glow` | maghreb/marrakech.json | 156 | marrakech |
-| `ma_lantern` | maghreb/marrakech.json | 82 / 70 / 58 | marrakech |
+| `ma_lantern` | maghreb/marrakech.json | 98 / 86 / 74 | marrakech |
 | `ma_lantern-glow` | maghreb/marrakech.json | 48 | marrakech |
 | `ma_marabout` | maghreb/marrakech.json | 756 / 660 / 612 | marrakech |
 | `ma_menara` | maghreb/marrakech.json | 170 / 170 / 170 | marrakech |
 | `ma_menara-glow` | maghreb/marrakech.json | 66 | marrakech |
-| `ma_mosque` | maghreb/marrakech.json | 574 / 574 / 558 | marrakech |
+| `ma_mosque` | maghreb/marrakech.json | 579 / 579 / 561 | marrakech |
 | `ma_mosque-glow` | maghreb/marrakech.json | 90 | marrakech |
 | `ma_palace` | maghreb/marrakech.json | 322 / 322 / 298 | marrakech |
 | `ma_palace-glow` | maghreb/marrakech.json | 206 | marrakech |
-| `ma_pottery` | maghreb/marrakech.json | 1766 / 1674 / 1117 | marrakech |
+| `ma_pottery` | maghreb/marrakech.json | 1794 / 1696 / 1133 | marrakech |
 | `ma_rampart` | maghreb/marrakech.json | 1032 / 312 / 216 | marrakech |
-| `ma_rugs` | maghreb/marrakech.json | 721 / 721 / 241 | marrakech |
-| `ma_storks` | maghreb/marrakech.json | 269 / 227 / 185 | marrakech |
+| `ma_rugs` | maghreb/marrakech.json | 756 / 756 / 276 | marrakech |
+| `ma_storks` | maghreb/marrakech.json | 274 / 234 / 188 | marrakech |
 | `ma_taxi` | maghreb/marrakech.json | 366 / 270 / 222 | marrakech |
-| `ma_auberge` | maghreb/merzouga.json | 3202 / 3202 / 2346 | merzouga |
+| `ma_auberge` | maghreb/merzouga.json | 3244 / 3244 / 2388 | merzouga |
 | `ma_auberge-glow` | maghreb/merzouga.json | 130 | merzouga |
 | `ma_bab` | maghreb/merzouga.json | 1828 / 1812 / 1660 | merzouga |
 | `ma_borne` | maghreb/merzouga.json | 72 / 56 / 40 | merzouga |
 | `ma_camels` | maghreb/merzouga.json | 414 / 354 / 294 | merzouga |
 | `ma_caravan` | maghreb/merzouga.json | 1028 / 880 / 732 | merzouga |
-| `ma_donkey` | maghreb/merzouga.json | 366 / 318 / 270 | merzouga |
-| `ma_flag` | maghreb/merzouga.json | 238 / 208 / 186 | merzouga |
-| `ma_fossils` | maghreb/merzouga.json | 2126 / 1944 / 1327 | merzouga |
-| `ma_kar` | maghreb/merzouga.json | 354 / 258 / 210 | merzouga |
-| `ma_karb` | maghreb/merzouga.json | 354 / 258 / 210 | merzouga |
+| `ma_donkey` | maghreb/merzouga.json | 417 / 363 / 305 | merzouga |
+| `ma_flag` | maghreb/merzouga.json | 239 / 209 / 188 | merzouga |
+| `ma_fossils` | maghreb/merzouga.json | 2281 / 2057 / 1408 | merzouga |
+| `ma_kar` | maghreb/merzouga.json | 382 / 286 / 239 | merzouga |
+| `ma_karb` | maghreb/merzouga.json | 382 / 286 / 239 | merzouga |
 | `ma_kasbah` | maghreb/merzouga.json | 2346 / 2346 / 1514 | merzouga |
 | `ma_kasbah-glow` | maghreb/merzouga.json | 48 | merzouga |
-| `ma_ksar` | maghreb/merzouga.json | 4092 / 4092 / 1524 | merzouga |
+| `ma_ksar` | maghreb/merzouga.json | 4092 / 4092 / 1531 | merzouga |
 | `ma_ksar-glow` | maghreb/merzouga.json | 252 | merzouga |
-| `ma_lantern` | maghreb/merzouga.json | 82 / 70 / 58 | merzouga |
+| `ma_lantern` | maghreb/merzouga.json | 98 / 86 / 74 | merzouga |
 | `ma_lantern-glow` | maghreb/merzouga.json | 48 | merzouga |
-| `ma_lorry` | maghreb/merzouga.json | 492 / 420 / 252 | merzouga |
-| `ma_maison` | maghreb/merzouga.json | 266 / 266 / 194 | merzouga |
+| `ma_lorry` | maghreb/merzouga.json | 580 / 497 / 308 | merzouga |
+| `ma_maison` | maghreb/merzouga.json | 290 / 290 / 194 | merzouga |
 | `ma_maison-glow` | maghreb/merzouga.json | 12 | merzouga |
-| `ma_maisonb` | maghreb/merzouga.json | 250 / 250 / 194 | merzouga |
+| `ma_maisonb` | maghreb/merzouga.json | 272 / 272 / 194 | merzouga |
 | `ma_maisonb-glow` | maghreb/merzouga.json | 12 | merzouga |
-| `ma_maisonc` | maghreb/merzouga.json | 274 / 274 / 194 | merzouga |
+| `ma_maisonc` | maghreb/merzouga.json | 304 / 304 / 194 | merzouga |
 | `ma_maisonc-glow` | maghreb/merzouga.json | 12 | merzouga |
-| `ma_mosque` | maghreb/merzouga.json | 574 / 574 / 558 | merzouga |
+| `ma_mosque` | maghreb/merzouga.json | 579 / 579 / 561 | merzouga |
 | `ma_mosque-glow` | maghreb/merzouga.json | 90 | merzouga |
 | `ma_pise` | maghreb/merzouga.json | 156 / 156 / 108 | merzouga |
-| `ma_pottery` | maghreb/merzouga.json | 1766 / 1674 / 1117 | merzouga |
+| `ma_pottery` | maghreb/merzouga.json | 1794 / 1696 / 1133 | merzouga |
 | `ma_quatre` | maghreb/merzouga.json | 418 / 322 / 238 | merzouga |
 | `ma_taxi` | maghreb/merzouga.json | 366 / 270 / 222 | merzouga |
-| `ma_well` | maghreb/merzouga.json | 144 / 120 / 108 | merzouga |
-| `ma_chateau` | maghreb/sahara.json | 560 / 446 / 257 | merzouga |
-| `ma_dalle` | maghreb/sahara.json | 974 / 458 / 182 | merzouga |
-| `ma_dar` | maghreb/sahara.json | 590 / 590 / 420 | merzouga |
+| `ma_well` | maghreb/merzouga.json | 204 / 140 / 127 | merzouga |
+| `ma_chateau` | maghreb/sahara.json | 681 / 529 / 325 | merzouga |
+| `ma_dalle` | maghreb/sahara.json | 1360 / 746 / 295 | merzouga |
+| `ma_dar` | maghreb/sahara.json | 624 / 624 / 420 | merzouga |
 | `ma_dar-glow` | maghreb/sahara.json | 12 | merzouga |
-| `ma_darh` | maghreb/sahara.json | 734 / 734 / 552 | merzouga |
+| `ma_darh` | maghreb/sahara.json | 778 / 778 / 552 | merzouga |
 | `ma_darh-glow` | maghreb/sahara.json | 24 | merzouga |
-| `ma_dunebarkhan` | maghreb/sahara.json | 1924 / 336 / 80 | merzouga |
-| `ma_dunestar` | maghreb/sahara.json | 3618 / 1050 | merzouga |
-| `ma_dunestarb` | maghreb/sahara.json | 3752 / 1120 | merzouga |
-| `ma_gara` | maghreb/sahara.json | 440 | merzouga |
-| `ma_haima` | maghreb/sahara.json | 281 / 281 / 281 | merzouga |
+| `ma_dunebarkhan` | maghreb/sahara.json | 3294 / 336 / 80 | merzouga |
+| `ma_dunestar` | maghreb/sahara.json | 3689 / 1087 | merzouga |
+| `ma_dunestarb` | maghreb/sahara.json | 3940 / 1213 | merzouga |
+| `ma_gara` | maghreb/sahara.json | 876 | merzouga |
+| `ma_haima` | maghreb/sahara.json | 423 / 423 / 423 | merzouga |
 | `ma_haima-glow` | maghreb/sahara.json | 36 | merzouga |
 | `ma_khettara` | maghreb/sahara.json | 800 / 500 / 300 | merzouga |
-| `ma_mur` | maghreb/sahara.json | 360 / 200 / 100 | merzouga |
-| `ma_ruine` | maghreb/sahara.json | 1502 / 1082 / 590 | merzouga |
-| `ma_souk` | maghreb/sahara.json | 2803 / 2603 / 1552 | merzouga |
+| `ma_mur` | maghreb/sahara.json | 504 / 280 / 140 | merzouga |
+| `ma_ruine` | maghreb/sahara.json | 1771 / 1291 / 712 | merzouga |
+| `ma_souk` | maghreb/sahara.json | 3051 / 2851 / 1552 | merzouga |
 | `ma_souk-glow` | maghreb/sahara.json | 48 | merzouga |
 | `ma_borne` | maghreb/tichka.json | 72 / 56 / 40 | tichka |
-| `ma_coach` | maghreb/tichka.json | 374 / 342 / 318 | tichka |
-| `ma_donkey` | maghreb/tichka.json | 366 / 318 / 270 | tichka |
-| `ma_flag` | maghreb/tichka.json | 238 / 208 / 186 | tichka |
-| `ma_hut` | maghreb/tichka.json | 322 / 322 / 258 | tichka |
+| `ma_coach` | maghreb/tichka.json | 410 / 374 / 346 | tichka |
+| `ma_donkey` | maghreb/tichka.json | 417 / 363 / 305 | tichka |
+| `ma_flag` | maghreb/tichka.json | 239 / 209 / 188 | tichka |
+| `ma_hut` | maghreb/tichka.json | 449 / 449 / 350 | tichka |
 | `ma_hut-glow` | maghreb/tichka.json | 36 | tichka |
-| `ma_kar` | maghreb/tichka.json | 354 / 258 / 210 | tichka |
-| `ma_karb` | maghreb/tichka.json | 354 / 258 / 210 | tichka |
+| `ma_kar` | maghreb/tichka.json | 382 / 286 / 239 | tichka |
+| `ma_karb` | maghreb/tichka.json | 382 / 286 / 239 | tichka |
 | `ma_kasbah` | maghreb/tichka.json | 2346 / 2346 / 1514 | tichka |
 | `ma_kasbah-glow` | maghreb/tichka.json | 48 | tichka |
-| `ma_ksar` | maghreb/tichka.json | 4092 / 4092 / 1524 | tichka |
+| `ma_ksar` | maghreb/tichka.json | 4092 / 4092 / 1531 | tichka |
 | `ma_ksar-glow` | maghreb/tichka.json | 252 | tichka |
-| `ma_lantern` | maghreb/tichka.json | 82 / 70 / 58 | tichka |
+| `ma_lantern` | maghreb/tichka.json | 98 / 86 / 74 | tichka |
 | `ma_lantern-glow` | maghreb/tichka.json | 48 | tichka |
-| `ma_lorry` | maghreb/tichka.json | 492 / 420 / 252 | tichka |
-| `ma_maison` | maghreb/tichka.json | 266 / 266 / 194 | tichka |
+| `ma_lorry` | maghreb/tichka.json | 580 / 497 / 308 | tichka |
+| `ma_maison` | maghreb/tichka.json | 290 / 290 / 194 | tichka |
 | `ma_maison-glow` | maghreb/tichka.json | 12 | tichka |
-| `ma_maisonb` | maghreb/tichka.json | 250 / 250 / 194 | tichka |
+| `ma_maisonb` | maghreb/tichka.json | 272 / 272 / 194 | tichka |
 | `ma_maisonb-glow` | maghreb/tichka.json | 12 | tichka |
-| `ma_maisonc` | maghreb/tichka.json | 274 / 274 / 194 | tichka |
+| `ma_maisonc` | maghreb/tichka.json | 304 / 304 / 194 | tichka |
 | `ma_maisonc-glow` | maghreb/tichka.json | 12 | tichka |
 | `ma_marabout` | maghreb/tichka.json | 756 / 660 / 612 | tichka |
-| `ma_minerals` | maghreb/tichka.json | 739 / 739 / 398 | tichka |
-| `ma_mosque` | maghreb/tichka.json | 574 / 574 / 558 | tichka |
+| `ma_minerals` | maghreb/tichka.json | 758 / 758 / 417 | tichka |
+| `ma_mosque` | maghreb/tichka.json | 579 / 579 / 561 | tichka |
 | `ma_mosque-glow` | maghreb/tichka.json | 90 | tichka |
 | `ma_pise` | maghreb/tichka.json | 156 / 156 / 108 | tichka |
-| `ma_pottery` | maghreb/tichka.json | 1766 / 1674 / 1117 | tichka |
-| `ma_rugs` | maghreb/tichka.json | 721 / 721 / 241 | tichka |
-| `ma_summit` | maghreb/tichka.json | 660 / 660 / 372 | tichka |
+| `ma_pottery` | maghreb/tichka.json | 1794 / 1696 / 1133 | tichka |
+| `ma_rugs` | maghreb/tichka.json | 756 / 756 / 276 | tichka |
+| `ma_summit` | maghreb/tichka.json | 667 / 667 / 379 | tichka |
 | `ma_summit-glow` | maghreb/tichka.json | 72 | tichka |
 | `ma_taxi` | maghreb/tichka.json | 366 / 270 / 222 | tichka |
 | `ca_cabana` | newfive/canada.json | 266 / 146 | icefields |
@@ -2346,146 +2346,146 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `ro_stana` | newfive/romania.json | 98 / 98 | transfagarasan |
 | `ro_taraba` | newfive/romania.json | 260 / 260 | transfagarasan |
 | `ro_troita` | newfive/romania.json | 80 / 80 | transfagarasan |
-| `jp_chochin` | nippon/fuji.json | 708 / 492 / 348 | fuji |
+| `jp_chochin` | nippon/fuji.json | 882 / 674 / 506 | fuji |
 | `jp_chochin-glow` | nippon/fuji.json | 1008 | fuji |
-| `jp_dobajo` | nippon/fuji.json | 2188 / 1028 | fuji |
-| `jp_fujitorii` | nippon/fuji.json | 316 / 276 / 182 | fuji |
-| `jp_fuketsu` | nippon/fuji.json | 1172 / 844 | fuji |
-| `jp_gogome` | nippon/fuji.json | 6976 / 2692 / 1592 | fuji |
+| `jp_dobajo` | nippon/fuji.json | 3232 / 1540 | fuji |
+| `jp_fujitorii` | nippon/fuji.json | 356 / 302 / 199 | fuji |
+| `jp_fuketsu` | nippon/fuji.json | 1291 / 919 | fuji |
+| `jp_gogome` | nippon/fuji.json | 7257 / 2749 / 1647 | fuji |
 | `jp_gogome-glow` | nippon/fuji.json | 694 | fuji |
 | `jp_hanami` | nippon/fuji.json | 149 / 84 / 84 | fuji |
-| `jp_hokora` | nippon/fuji.json | 1076 / 892 | fuji |
-| `jp_jihan` | nippon/fuji.json | 732 / 420 / 108 | fuji |
-| `jp_kamoshika` | nippon/fuji.json | 582 / 450 | fuji |
-| `jp_kei` | nippon/fuji.json | 334 / 238 / 190 | fuji |
-| `jp_kokeiwa` | nippon/fuji.json | 632 / 502 / 125 | fuji |
-| `jp_kokekabe` | nippon/fuji.json | 412 | fuji |
-| `jp_kuruma` | nippon/fuji.json | 338 / 242 / 194 | fuji |
-| `jp_nobori` | nippon/fuji.json | 228 / 228 / 84 | fuji |
-| `jp_osawa` | nippon/fuji.json | 1709 / 813 | fuji |
+| `jp_hokora` | nippon/fuji.json | 1141 / 950 | fuji |
+| `jp_jihan` | nippon/fuji.json | 744 / 436 / 117 | fuji |
+| `jp_kamoshika` | nippon/fuji.json | 589 / 458 | fuji |
+| `jp_kei` | nippon/fuji.json | 356 / 259 / 210 | fuji |
+| `jp_kokeiwa` | nippon/fuji.json | 739 / 566 / 132 | fuji |
+| `jp_kokekabe` | nippon/fuji.json | 444 | fuji |
+| `jp_kuruma` | nippon/fuji.json | 367 / 271 / 222 | fuji |
+| `jp_nobori` | nippon/fuji.json | 240 / 240 / 96 | fuji |
+| `jp_osawa` | nippon/fuji.json | 1881 / 922 | fuji |
 | `jp_osawa-glow` | nippon/fuji.json | 458 | fuji |
-| `jp_ryokinjo` | nippon/fuji.json | 894 / 894 / 786 | fuji |
+| `jp_ryokinjo` | nippon/fuji.json | 916 / 916 / 789 | fuji |
 | `jp_ryokinjo-glow` | nippon/fuji.json | 144 | fuji |
-| `jp_sawa` | nippon/fuji.json | 1653 / 813 | fuji |
-| `jp_sekkaku` | nippon/fuji.json | 122 | fuji |
-| `jp_sekkakuiri` | nippon/fuji.json | 318 | fuji |
+| `jp_sawa` | nippon/fuji.json | 2174 / 1019 | fuji |
+| `jp_sekkaku` | nippon/fuji.json | 164 | fuji |
+| `jp_sekkakuiri` | nippon/fuji.json | 320 | fuji |
 | `jp_shajo` | nippon/fuji.json | 1227 / 603 | fuji |
-| `jp_tachigare` | nippon/fuji.json | 582 / 300 | fuji |
-| `jp_toire` | nippon/fuji.json | 148 | fuji |
-| `jp_toro` | nippon/fuji.json | 264 / 192 / 156 | fuji |
-| `jp_tozan` | nippon/fuji.json | 874 | fuji |
-| `jp_unjo` | nippon/fuji.json | 3843 / 1015 | fuji |
-| `jp_yatai` | nippon/fuji.json | 621 / 549 / 204 | fuji |
+| `jp_tachigare` | nippon/fuji.json | 733 / 378 | fuji |
+| `jp_toire` | nippon/fuji.json | 175 | fuji |
+| `jp_toro` | nippon/fuji.json | 308 / 228 / 187 | fuji |
+| `jp_tozan` | nippon/fuji.json | 1120 | fuji |
+| `jp_unjo` | nippon/fuji.json | 4030 / 1096 | fuji |
+| `jp_yatai` | nippon/fuji.json | 652 / 577 / 230 | fuji |
 | `jp_yatai-glow` | nippon/fuji.json | 348 | fuji |
-| `jp_yogan` | nippon/fuji.json | 385 / 240 / 75 | fuji |
-| `jp_zansetsu` | nippon/fuji.json | 98 | fuji |
+| `jp_yogan` | nippon/fuji.json | 481 / 311 / 96 | fuji |
+| `jp_zansetsu` | nippon/fuji.json | 103 | fuji |
 | `jp_basu` | nippon/kyoto.json | 508 / 412 / 196 | kyoto |
 | `jp_basu-glow` | nippon/kyoto.json | 24 | kyoto |
 | `jp_chaya` | nippon/kyoto.json | 171 / 171 / 129 | kyoto |
-| `jp_chochin` | nippon/kyoto.json | 708 / 492 / 348 | kyoto |
+| `jp_chochin` | nippon/kyoto.json | 882 / 674 / 506 | kyoto |
 | `jp_chochin-glow` | nippon/kyoto.json | 1008 | kyoto |
-| `jp_ema` | nippon/kyoto.json | 610 / 322 / 214 | kyoto |
-| `jp_goju` | nippon/kyoto.json | 2726 / 2157 / 1519 | kyoto |
+| `jp_ema` | nippon/kyoto.json | 638 / 350 / 242 | kyoto |
+| `jp_goju` | nippon/kyoto.json | 3689 / 2766 / 1877 | kyoto |
 | `jp_hanami` | nippon/kyoto.json | 149 / 84 / 84 | kyoto |
-| `jp_ishigaki` | nippon/kyoto.json | 84 / 86 / 10 | kyoto |
-| `jp_jihan` | nippon/kyoto.json | 732 / 420 / 108 | kyoto |
+| `jp_ishigaki` | nippon/kyoto.json | 168 / 172 / 20 | kyoto |
+| `jp_jihan` | nippon/kyoto.json | 744 / 436 / 117 | kyoto |
 | `jp_jihan-glow` | nippon/kyoto.json | 4 | kyoto |
-| `jp_jinrikisha` | nippon/kyoto.json | 424 / 328 / 184 | kyoto |
-| `jp_jizo` | nippon/kyoto.json | 606 / 426 / 366 | kyoto |
-| `jp_kei` | nippon/kyoto.json | 334 / 238 / 190 | kyoto |
+| `jp_jinrikisha` | nippon/kyoto.json | 424 / 330 / 185 | kyoto |
+| `jp_jizo` | nippon/kyoto.json | 644 / 458 / 398 | kyoto |
+| `jp_kei` | nippon/kyoto.json | 356 / 259 / 210 | kyoto |
 | `jp_kei-glow` | nippon/kyoto.json | 48 | kyoto |
-| `jp_keitora` | nippon/kyoto.json | 450 / 354 / 306 | kyoto |
+| `jp_keitora` | nippon/kyoto.json | 500 / 403 / 352 | kyoto |
 | `jp_keitora-glow` | nippon/kyoto.json | 48 | kyoto |
-| `jp_kinkaku` | nippon/kyoto.json | 1344 / 1100 / 864 | kyoto |
-| `jp_kuruma` | nippon/kyoto.json | 338 / 242 / 194 | kyoto |
+| `jp_kinkaku` | nippon/kyoto.json | 1693 / 1351 / 970 | kyoto |
+| `jp_kuruma` | nippon/kyoto.json | 367 / 271 / 222 | kyoto |
 | `jp_kuruma-glow` | nippon/kyoto.json | 48 | kyoto |
-| `jp_machi` | nippon/kyoto.json | 504 / 438 / 222 | kyoto |
+| `jp_machi` | nippon/kyoto.json | 556 / 492 / 249 | kyoto |
 | `jp_machi-glow` | nippon/kyoto.json | 90 | kyoto |
-| `jp_machib` | nippon/kyoto.json | 456 / 414 / 210 | kyoto |
+| `jp_machib` | nippon/kyoto.json | 510 / 467 / 237 | kyoto |
 | `jp_machib-glow` | nippon/kyoto.json | 90 | kyoto |
-| `jp_machic` | nippon/kyoto.json | 432 / 330 / 162 | kyoto |
+| `jp_machic` | nippon/kyoto.json | 488 / 383 / 189 | kyoto |
 | `jp_machic-glow` | nippon/kyoto.json | 90 | kyoto |
-| `jp_niomon` | nippon/kyoto.json | 1714 / 1384 / 692 | kyoto |
-| `jp_nishimon` | nippon/kyoto.json | 1594 / 1198 / 646 | kyoto |
+| `jp_niomon` | nippon/kyoto.json | 1952 / 1535 / 740 | kyoto |
+| `jp_nishimon` | nippon/kyoto.json | 2141 / 1552 / 758 | kyoto |
 | `jp_nishimon-glow` | nippon/kyoto.json | 168 | kyoto |
-| `jp_nobori` | nippon/kyoto.json | 228 / 228 / 84 | kyoto |
-| `jp_otorii` | nippon/kyoto.json | 316 / 276 / 182 | kyoto |
-| `jp_randen` | nippon/kyoto.json | 380 / 380 / 236 | kyoto |
+| `jp_nobori` | nippon/kyoto.json | 240 / 240 / 96 | kyoto |
+| `jp_otorii` | nippon/kyoto.json | 360 / 306 / 200 | kyoto |
+| `jp_randen` | nippon/kyoto.json | 387 / 387 / 243 | kyoto |
 | `jp_randen-glow` | nippon/kyoto.json | 12 | kyoto |
-| `jp_romon` | nippon/kyoto.json | 1470 / 1182 / 490 | kyoto |
+| `jp_romon` | nippon/kyoto.json | 1723 / 1351 / 563 | kyoto |
 | `jp_romon-glow` | nippon/kyoto.json | 168 | kyoto |
 | `jp_senbon` | nippon/kyoto.json | 1000 / 760 / 380 | kyoto |
-| `jp_takegaki` | nippon/kyoto.json | 486 / 186 / 90 | kyoto |
+| `jp_takegaki` | nippon/kyoto.json | 497 / 197 / 95 | kyoto |
 | `jp_togetsu` | nippon/kyoto.json | 102 / 102 / 102 | kyoto |
-| `jp_torii` | nippon/kyoto.json | 292 / 252 / 158 | kyoto |
-| `jp_toriiishi` | nippon/kyoto.json | 292 / 252 / 158 | kyoto |
-| `jp_toro` | nippon/kyoto.json | 264 / 192 / 156 | kyoto |
+| `jp_torii` | nippon/kyoto.json | 314 / 268 / 169 | kyoto |
+| `jp_toriiishi` | nippon/kyoto.json | 308 / 268 / 168 | kyoto |
+| `jp_toro` | nippon/kyoto.json | 308 / 228 / 187 | kyoto |
 | `jp_toro-glow` | nippon/kyoto.json | 24 | kyoto |
-| `jp_tsuiji` | nippon/kyoto.json | 172 / 100 / 64 | kyoto |
+| `jp_tsuiji` | nippon/kyoto.json | 193 / 110 / 74 | kyoto |
 | `jp_yakata` | nippon/kyoto.json | 456 / 348 / 276 | kyoto |
 | `jp_yakata-glow` | nippon/kyoto.json | 504 | kyoto |
-| `jp_yatai` | nippon/kyoto.json | 621 / 549 / 204 | kyoto |
+| `jp_yatai` | nippon/kyoto.json | 652 / 577 / 230 | kyoto |
 | `jp_yatai-glow` | nippon/kyoto.json | 348 | kyoto |
-| `jp_boto` | nippon/machi.json | 280 / 220 | tokyo |
+| `jp_boto` | nippon/machi.json | 355 / 290 | tokyo |
 | `jp_densha` | nippon/machi.json | 240 / 156 | tokyo |
 | `jp_densha-glow` | nippon/machi.json | 132 | tokyo |
-| `jp_dobei` | nippon/machi.json | 200 | tokyo |
-| `jp_gado` | nippon/machi.json | 782 / 374 | tokyo |
+| `jp_dobei` | nippon/machi.json | 226 | tokyo |
+| `jp_gado` | nippon/machi.json | 784 / 376 | tokyo |
 | `jp_gado-glow` | nippon/machi.json | 16 | tokyo |
-| `jp_hakucho` | nippon/machi.json | 390 / 246 | tokyo |
-| `jp_ishiga` | nippon/machi.json | 112 / 38 | tokyo |
-| `jp_koka` | nippon/machi.json | 1590 / 210 | tokyo |
+| `jp_hakucho` | nippon/machi.json | 401 / 265 | tokyo |
+| `jp_ishiga` | nippon/machi.json | 224 / 76 | tokyo |
+| `jp_koka` | nippon/machi.json | 2021 / 303 | tokyo |
 | `jp_koka-glow` | nippon/machi.json | 1170 | tokyo |
 | `jp_saku` | nippon/machi.json | 348 / 60 | tokyo |
 | `jp_basu` | nippon/shima.json | 508 / 412 / 196 | shimanami |
 | `jp_basu-glow` | nippon/shima.json | 24 | shimanami |
 | `jp_champble` | nippon/shima.json | 292 | shimanami |
 | `jp_champcolza` | nippon/shima.json | 292 | shimanami |
-| `jp_chari` | nippon/shima.json | 1096 / 840 / 472 | shimanami |
-| `jp_chochin` | nippon/shima.json | 708 / 492 / 348 | shimanami |
+| `jp_chari` | nippon/shima.json | 1117 / 873 / 487 | shimanami |
+| `jp_chochin` | nippon/shima.json | 882 / 674 / 506 | shimanami |
 | `jp_chochin-glow` | nippon/shima.json | 1008 | shimanami |
-| `jp_danbata` | nippon/shima.json | 2950 / 330 | shimanami |
-| `jp_danbatab` | nippon/shima.json | 3262 / 474 | shimanami |
-| `jp_feri` | nippon/shima.json | 219 | shimanami |
-| `jp_gyoko` | nippon/shima.json | 6123 / 2099 | shimanami |
-| `jp_gyokob` | nippon/shima.json | 2833 / 1007 | shimanami |
-| `jp_gyosen` | nippon/shima.json | 321 / 273 / 157 | shimanami |
-| `jp_gyosenw` | nippon/shima.json | 306 | shimanami |
+| `jp_danbata` | nippon/shima.json | 3341 / 359 | shimanami |
+| `jp_danbatab` | nippon/shima.json | 3654 / 511 | shimanami |
+| `jp_feri` | nippon/shima.json | 323 | shimanami |
+| `jp_gyoko` | nippon/shima.json | 6436 / 2302 | shimanami |
+| `jp_gyokob` | nippon/shima.json | 3086 / 1145 | shimanami |
+| `jp_gyosen` | nippon/shima.json | 467 / 379 / 196 | shimanami |
+| `jp_gyosenw` | nippon/shima.json | 490 | shimanami |
 | `jp_hanami` | nippon/shima.json | 149 / 84 / 84 | shimanami |
 | `jp_hashito` | nippon/shima.json | 68 | shimanami |
-| `jp_hausu` | nippon/shima.json | 2456 / 174 | shimanami |
-| `jp_ikesu` | nippon/shima.json | 585 | shimanami |
-| `jp_ishigaki` | nippon/shima.json | 84 / 86 / 10 | shimanami |
-| `jp_jibu` | nippon/shima.json | 398 | shimanami |
-| `jp_jihan` | nippon/shima.json | 732 / 420 / 108 | shimanami |
+| `jp_hausu` | nippon/shima.json | 2905 / 228 | shimanami |
+| `jp_ikesu` | nippon/shima.json | 657 | shimanami |
+| `jp_ishigaki` | nippon/shima.json | 168 / 172 / 20 | shimanami |
+| `jp_jibu` | nippon/shima.json | 493 | shimanami |
+| `jp_jihan` | nippon/shima.json | 744 / 436 / 117 | shimanami |
 | `jp_jitensha` | nippon/shima.json | 210 / 34 | shimanami |
 | `jp_jitenshab` | nippon/shima.json | 210 / 34 | shimanami |
-| `jp_jizo` | nippon/shima.json | 606 / 426 / 366 | shimanami |
-| `jp_kei` | nippon/shima.json | 334 / 238 / 190 | shimanami |
-| `jp_keitora` | nippon/shima.json | 450 / 354 / 306 | shimanami |
-| `jp_koba` | nippon/shima.json | 745 / 169 | shimanami |
-| `jp_kuren` | nippon/shima.json | 230 / 230 / 230 | shimanami |
-| `jp_kuruma` | nippon/shima.json | 338 / 242 / 194 | shimanami |
-| `jp_mura` | nippon/shima.json | 2462 / 530 | shimanami |
-| `jp_murab` | nippon/shima.json | 3266 / 478 | shimanami |
-| `jp_murac` | nippon/shima.json | 2531 / 308 | shimanami |
-| `jp_naiko` | nippon/shima.json | 219 | shimanami |
-| `jp_nobori` | nippon/shima.json | 228 / 228 / 84 | shimanami |
-| `jp_rasen` | nippon/shima.json | 1578 / 317 | shimanami |
-| `jp_shiro` | nippon/shima.json | 2388 / 2292 / 436 | shimanami |
-| `jp_shiromon` | nippon/shima.json | 700 / 604 / 284 | shimanami |
-| `jp_taiyo` | nippon/shima.json | 980 | shimanami |
+| `jp_jizo` | nippon/shima.json | 644 / 458 / 398 | shimanami |
+| `jp_kei` | nippon/shima.json | 356 / 259 / 210 | shimanami |
+| `jp_keitora` | nippon/shima.json | 500 / 403 / 352 | shimanami |
+| `jp_koba` | nippon/shima.json | 844 / 233 | shimanami |
+| `jp_kuren` | nippon/shima.json | 260 / 260 / 260 | shimanami |
+| `jp_kuruma` | nippon/shima.json | 367 / 271 / 222 | shimanami |
+| `jp_mura` | nippon/shima.json | 2786 / 609 | shimanami |
+| `jp_murab` | nippon/shima.json | 3724 / 552 | shimanami |
+| `jp_murac` | nippon/shima.json | 2874 / 374 | shimanami |
+| `jp_naiko` | nippon/shima.json | 321 | shimanami |
+| `jp_nobori` | nippon/shima.json | 240 / 240 / 96 | shimanami |
+| `jp_rasen` | nippon/shima.json | 1712 / 375 | shimanami |
+| `jp_shiro` | nippon/shima.json | 2808 / 2648 / 542 | shimanami |
+| `jp_shiromon` | nippon/shima.json | 895 / 733 / 322 | shimanami |
+| `jp_taiyo` | nippon/shima.json | 1191 | shimanami |
 | `jp_teibo` | nippon/shima.json | 358 / 178 / 22 | shimanami |
-| `jp_tera` | nippon/shima.json | 2344 / 574 | shimanami |
-| `jp_todai` | nippon/shima.json | 338 / 212 / 107 | shimanami |
-| `jp_torii` | nippon/shima.json | 292 / 252 / 158 | shimanami |
-| `jp_toriiishi` | nippon/shima.json | 292 / 252 / 158 | shimanami |
-| `jp_toro` | nippon/shima.json | 264 / 192 / 156 | shimanami |
-| `jp_uzu` | nippon/shima.json | 82 | shimanami |
-| `jp_yagura` | nippon/shima.json | 1096 / 892 / 176 | shimanami |
-| `jp_yashiro` | nippon/shima.json | 2502 / 778 | shimanami |
-| `jp_yatai` | nippon/shima.json | 621 / 549 / 204 | shimanami |
-| `jp_zosen` | nippon/shima.json | 2550 / 779 | shimanami |
+| `jp_tera` | nippon/shima.json | 2836 / 654 | shimanami |
+| `jp_todai` | nippon/shima.json | 416 / 262 / 140 | shimanami |
+| `jp_torii` | nippon/shima.json | 314 / 268 / 169 | shimanami |
+| `jp_toriiishi` | nippon/shima.json | 308 / 268 / 168 | shimanami |
+| `jp_toro` | nippon/shima.json | 308 / 228 / 187 | shimanami |
+| `jp_uzu` | nippon/shima.json | 87 | shimanami |
+| `jp_yagura` | nippon/shima.json | 1350 / 1060 / 224 | shimanami |
+| `jp_yashiro` | nippon/shima.json | 2999 / 838 | shimanami |
+| `jp_yatai` | nippon/shima.json | 652 / 577 / 230 | shimanami |
+| `jp_zosen` | nippon/shima.json | 2838 / 896 | shimanami |
 | `jp_zosenhei` | nippon/shima.json | 336 | shimanami |
 | `annai` | nippon/tokyo-street.json | — | js/world/toolbox/city/tokyo-street.js |
 | `antena` | nippon/tokyo-street.json | — | js/world/toolbox/city/tokyo-street.js |
@@ -2529,170 +2529,170 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `truck` | nippon/tokyo-street.json | — | js/world/toolbox/city/tokyo-street.js |
 | `ueki` | nippon/tokyo-street.json | — | js/world/toolbox/city/tokyo-street.js |
 | `uplight` | nippon/tokyo-street.json | — | js/world/toolbox/city/tokyo-street.js |
-| `jp_chochin` | nippon/tokyo.json | 708 / 492 / 348 | tokyo |
+| `jp_chochin` | nippon/tokyo.json | 882 / 674 / 506 | tokyo |
 | `jp_chochin-glow` | nippon/tokyo.json | 1008 | tokyo |
-| `jp_fujimi` | nippon/tokyo.json | 1592 / 1280 / 248 | tokyo |
-| `jp_kokkai` | nippon/tokyo.json | 736 / 736 / 452 | tokyo |
+| `jp_fujimi` | nippon/tokyo.json | 1914 / 1490 / 316 | tokyo |
+| `jp_kokkai` | nippon/tokyo.json | 775 / 775 / 475 | tokyo |
 | `jp_kokkai-glow` | nippon/tokyo.json | 100 | tokyo |
-| `jp_nijubashi` | nippon/tokyo.json | 1586 / 290 / 242 | tokyo |
+| `jp_nijubashi` | nippon/tokyo.json | 1754 / 418 / 332 | tokyo |
 | `jp_nijubashi-glow` | nippon/tokyo.json | 114 | tokyo |
-| `jp_otemon` | nippon/tokyo.json | 700 / 604 / 284 | tokyo |
-| `jp_yatai` | nippon/tokyo.json | 621 / 549 / 204 | tokyo |
+| `jp_otemon` | nippon/tokyo.json | 895 / 733 / 322 | tokyo |
+| `jp_yatai` | nippon/tokyo.json | 652 / 577 / 230 | tokyo |
 | `jp_yatai-glow` | nippon/tokyo.json | 348 | tokyo |
 | `no_baller` | norge/atlanter.json | 864 / 416 | atlantic |
 | `no_benk` | norge/atlanter.json | 92 | atlantic |
-| `no_bil` | norge/atlanter.json | 354 / 210 | atlantic |
-| `no_bobil` | norge/atlanter.json | 388 / 196 | atlantic |
-| `no_brenning` | norge/atlanter.json | 1292 / 108 | atlantic |
-| `no_eldhus` | norge/atlanter.json | 484 | atlantic |
-| `no_fiskebru` | norge/atlanter.json | 252 / 144 | atlantic |
-| `no_fiskebrub` | norge/atlanter.json | 793 | atlantic |
-| `no_fjos` | norge/atlanter.json | 1886 / 474 | atlantic |
-| `no_flagg` | norge/atlanter.json | 184 | atlantic |
-| `no_fyr` | norge/atlanter.json | 528 / 328 | atlantic |
+| `no_bil` | norge/atlanter.json | 382 / 239 | atlantic |
+| `no_bobil` | norge/atlanter.json | 394 / 204 | atlantic |
+| `no_brenning` | norge/atlanter.json | 1329 / 121 | atlantic |
+| `no_eldhus` | norge/atlanter.json | 621 | atlantic |
+| `no_fiskebru` | norge/atlanter.json | 253 / 145 | atlantic |
+| `no_fiskebrub` | norge/atlanter.json | 808 | atlantic |
+| `no_fjos` | norge/atlanter.json | 2121 / 548 | atlantic |
+| `no_flagg` | norge/atlanter.json | 189 | atlantic |
+| `no_fyr` | norge/atlanter.json | 616 / 372 | atlantic |
 | `no_fyr-glow` | norge/atlanter.json | 76 | atlantic |
-| `no_haholmen` | norge/atlanter.json | 3542 / 734 | atlantic |
-| `no_hustadkyrkje` | norge/atlanter.json | 2944 / 1400 | atlantic |
-| `no_kapitel` | norge/atlanter.json | 352 / 160 | atlantic |
-| `no_kolonne` | norge/atlanter.json | 80 / 32 | atlantic |
-| `no_laan` | norge/atlanter.json | 2484 / 552 | atlantic |
-| `no_laanb` | norge/atlanter.json | 2484 / 552 | atlantic |
-| `no_naustrad` | norge/atlanter.json | 1090 / 498 | atlantic |
-| `no_robat` | norge/atlanter.json | 186 | atlantic |
-| `no_sau` | norge/atlanter.json | 480 / 384 | atlantic |
-| `no_sjohus` | norge/atlanter.json | 1325 / 517 | atlantic |
-| `no_skoyte` | norge/atlanter.json | 278 / 218 | atlantic |
+| `no_haholmen` | norge/atlanter.json | 4052 / 953 | atlantic |
+| `no_hustadkyrkje` | norge/atlanter.json | 3408 / 1494 | atlantic |
+| `no_kapitel` | norge/atlanter.json | 561 / 250 | atlantic |
+| `no_kolonne` | norge/atlanter.json | 152 / 60 | atlantic |
+| `no_laan` | norge/atlanter.json | 2656 / 594 | atlantic |
+| `no_laanb` | norge/atlanter.json | 2615 / 593 | atlantic |
+| `no_naustrad` | norge/atlanter.json | 1307 / 538 | atlantic |
+| `no_robat` | norge/atlanter.json | 232 | atlantic |
+| `no_sau` | norge/atlanter.json | 600 / 463 | atlantic |
+| `no_sjohus` | norge/atlanter.json | 1456 / 535 | atlantic |
+| `no_skoyte` | norge/atlanter.json | 320 / 244 | atlantic |
 | `no_skoyte-glow` | norge/atlanter.json | 36 | atlantic |
-| `no_stabbur` | norge/atlanter.json | 292 / 118 | atlantic |
-| `no_steingard` | norge/atlanter.json | 270 / 12 | atlantic |
+| `no_stabbur` | norge/atlanter.json | 300 / 126 | atlantic |
+| `no_steingard` | norge/atlanter.json | 316 / 12 | atlantic |
 | `no_svevesti` | norge/atlanter.json | 502 / 116 | atlantic |
-| `no_traktor` | norge/atlanter.json | 934 / 466 | atlantic |
-| `no_vaffel` | norge/atlanter.json | 234 | atlantic |
+| `no_traktor` | norge/atlanter.json | 1095 / 555 | atlantic |
+| `no_vaffel` | norge/atlanter.json | 273 | atlantic |
 | `no_vaffel-glow` | norge/atlanter.json | 120 | atlantic |
-| `no_atte` | norge/geiranger.json | 152 / 152 / 152 | dalsnibba |
+| `no_atte` | norge/geiranger.json | 233 / 233 / 233 | dalsnibba |
 | `no_atte-glow` | norge/geiranger.json | 10 | dalsnibba |
 | `no_benk` | norge/geiranger.json | 92 / 92 / 92 | dalsnibba |
-| `no_bil` | norge/geiranger.json | 354 / 258 / 210 | dalsnibba |
-| `no_bilb` | norge/geiranger.json | 354 / 258 / 210 | dalsnibba |
-| `no_bobil` | norge/geiranger.json | 388 / 292 / 196 | dalsnibba |
-| `no_bom` | norge/geiranger.json | 188 / 188 / 188 | dalsnibba |
+| `no_bil` | norge/geiranger.json | 382 / 286 / 239 | dalsnibba |
+| `no_bilb` | norge/geiranger.json | 382 / 286 / 239 | dalsnibba |
+| `no_bobil` | norge/geiranger.json | 394 / 298 / 204 | dalsnibba |
+| `no_bom` | norge/geiranger.json | 216 / 216 / 216 | dalsnibba |
 | `no_bom-glow` | norge/geiranger.json | 12 | dalsnibba |
-| `no_cruise` | norge/geiranger.json | 378 / 317 / 263 | dalsnibba |
+| `no_cruise` | norge/geiranger.json | 446 / 360 / 297 | dalsnibba |
 | `no_cruise-glow` | norge/geiranger.json | 3024 | dalsnibba |
-| `no_ferje` | norge/geiranger.json | 120 / 120 / 120 | dalsnibba |
+| `no_ferje` | norge/geiranger.json | 141 / 141 / 141 | dalsnibba |
 | `no_ferje-glow` | norge/geiranger.json | 264 | dalsnibba |
-| `no_flagg` | norge/geiranger.json | 184 / 178 / 132 | dalsnibba |
-| `no_hotell` | norge/geiranger.json | 2596 / 2596 / 1792 | dalsnibba |
+| `no_flagg` | norge/geiranger.json | 189 / 183 / 137 | dalsnibba |
+| `no_hotell` | norge/geiranger.json | 2665 / 2665 / 1842 | dalsnibba |
 | `no_hotell-glow` | norge/geiranger.json | 600 | dalsnibba |
-| `no_hus` | norge/geiranger.json | 680 / 308 / 308 | dalsnibba |
+| `no_hus` | norge/geiranger.json | 697 / 325 / 325 | dalsnibba |
 | `no_hus-glow` | norge/geiranger.json | 60 | dalsnibba |
-| `no_husb` | norge/geiranger.json | 680 / 308 / 308 | dalsnibba |
+| `no_husb` | norge/geiranger.json | 697 / 325 / 325 | dalsnibba |
 | `no_husb-glow` | norge/geiranger.json | 60 | dalsnibba |
-| `no_husc` | norge/geiranger.json | 680 / 308 / 308 | dalsnibba |
+| `no_husc` | norge/geiranger.json | 697 / 325 / 325 | dalsnibba |
 | `no_husc-glow` | norge/geiranger.json | 60 | dalsnibba |
-| `no_hytte` | norge/geiranger.json | 770 / 770 / 352 | dalsnibba |
+| `no_hytte` | norge/geiranger.json | 826 / 826 / 369 | dalsnibba |
 | `no_hytte-glow` | norge/geiranger.json | 72 | dalsnibba |
-| `no_naust` | norge/geiranger.json | 110 / 102 / 94 | dalsnibba |
-| `no_sau` | norge/geiranger.json | 480 / 416 / 384 | dalsnibba |
-| `no_skigard` | norge/geiranger.json | 168 / 136 / 104 | dalsnibba |
-| `no_skoyteb` | norge/geiranger.json | 278 / 242 / 218 | dalsnibba |
+| `no_naust` | norge/geiranger.json | 118 / 110 / 102 | dalsnibba |
+| `no_sau` | norge/geiranger.json | 600 / 508 / 463 | dalsnibba |
+| `no_skigard` | norge/geiranger.json | 189 / 155 / 124 | dalsnibba |
+| `no_skoyteb` | norge/geiranger.json | 320 / 276 / 244 | dalsnibba |
 | `no_skoyteb-glow` | norge/geiranger.json | 36 | dalsnibba |
 | `no_skywalk` | norge/geiranger.json | 300 / 300 / 204 | dalsnibba |
-| `no_snokant` | norge/geiranger.json | 96 / 60 / 36 | dalsnibba |
-| `no_stabbur` | norge/geiranger.json | 292 / 292 / 118 | dalsnibba |
-| `no_tind` | norge/geiranger.json | 226 / 102 / 40 | dalsnibba |
-| `no_vaffel` | norge/geiranger.json | 234 / 234 / 234 | dalsnibba |
+| `no_snokant` | norge/geiranger.json | 192 / 120 / 72 | dalsnibba |
+| `no_stabbur` | norge/geiranger.json | 300 / 300 / 126 | dalsnibba |
+| `no_tind` | norge/geiranger.json | 231 / 102 / 40 | dalsnibba |
+| `no_vaffel` | norge/geiranger.json | 273 / 273 / 273 | dalsnibba |
 | `no_vaffel-glow` | norge/geiranger.json | 120 | dalsnibba |
-| `no_varde` | norge/geiranger.json | 1216 / 1024 / 832 | dalsnibba |
-| `no_baal` | norge/lofoten.json | 616 / 418 | lofoten |
+| `no_varde` | norge/geiranger.json | 1218 / 1026 / 834 | dalsnibba |
+| `no_baal` | norge/lofoten.json | 657 / 459 | lofoten |
 | `no_baal-glow` | norge/lofoten.json | 76 | lofoten |
-| `no_bil` | norge/lofoten.json | 354 / 210 | lofoten |
-| `no_bilb` | norge/lofoten.json | 354 / 210 | lofoten |
-| `no_broyte` | norge/lofoten.json | 240 / 12 | lofoten |
+| `no_bil` | norge/lofoten.json | 382 / 239 | lofoten |
+| `no_bilb` | norge/lofoten.json | 382 / 239 | lofoten |
+| `no_broyte` | norge/lofoten.json | 267 / 20 | lofoten |
 | `no_broyteb` | norge/lofoten.json | 240 / 12 | lofoten |
-| `no_flagg` | norge/lofoten.json | 184 | lofoten |
-| `no_fyr` | norge/lofoten.json | 528 / 328 | lofoten |
+| `no_flagg` | norge/lofoten.json | 189 | lofoten |
+| `no_fyr` | norge/lofoten.json | 616 / 372 | lofoten |
 | `no_fyr-glow` | norge/lofoten.json | 76 | lofoten |
-| `no_gulvik` | norge/lofoten.json | 5649 / 2671 | lofoten |
+| `no_gulvik` | norge/lofoten.json | 6208 / 2850 | lofoten |
 | `no_gulvik-glow` | norge/lofoten.json | 1062 | lofoten |
 | `no_holmsno` | norge/lofoten.json | 1351 / 120 | lofoten |
-| `no_kyrkje` | norge/lofoten.json | 276 / 264 | lofoten |
+| `no_kyrkje` | norge/lofoten.json | 298 / 278 | lofoten |
 | `no_kyrkje-glow` | norge/lofoten.json | 132 | lofoten |
-| `no_lykt` | norge/lofoten.json | 64 / 40 | lofoten |
+| `no_lykt` | norge/lofoten.json | 82 / 49 | lofoten |
 | `no_lykt-glow` | norge/lofoten.json | 12 | lofoten |
-| `no_rorbu` | norge/lofoten.json | 555 / 255 | lofoten |
+| `no_rorbu` | norge/lofoten.json | 674 / 276 | lofoten |
 | `no_rorbu-glow` | norge/lofoten.json | 126 | lofoten |
-| `no_rorbub` | norge/lofoten.json | 565 / 265 | lofoten |
+| `no_rorbub` | norge/lofoten.json | 685 / 285 | lofoten |
 | `no_rorbub-glow` | norge/lofoten.json | 118 | lofoten |
-| `no_rorbuvik` | norge/lofoten.json | 6581 / 2989 | lofoten |
+| `no_rorbuvik` | norge/lofoten.json | 7209 / 3210 | lofoten |
 | `no_rorbuvik-glow` | norge/lofoten.json | 1234 | lofoten |
-| `no_sjark` | norge/lofoten.json | 278 / 108 | lofoten |
+| `no_sjark` | norge/lofoten.json | 321 / 136 | lofoten |
 | `no_sjark-glow` | norge/lofoten.json | 122 | lofoten |
-| `no_sjarkb` | norge/lofoten.json | 290 / 108 | lofoten |
+| `no_sjarkb` | norge/lofoten.json | 333 / 136 | lofoten |
 | `no_sjarkb-glow` | norge/lofoten.json | 122 | lofoten |
-| `no_skoyte` | norge/lofoten.json | 278 / 218 | lofoten |
+| `no_skoyte` | norge/lofoten.json | 320 / 244 | lofoten |
 | `no_skoyte-glow` | norge/lofoten.json | 36 | lofoten |
-| `no_snomann` | norge/lofoten.json | 406 / 226 | lofoten |
+| `no_snomann` | norge/lofoten.json | 408 / 229 | lofoten |
 | `no_snowberg` | norge/lofoten.json | 537 / 58 | lofoten |
 | `no_snowbergb` | norge/lofoten.json | 222 / 34 | lofoten |
-| `no_snowbjork` | norge/lofoten.json | 2464 / 504 | lofoten |
-| `no_snowgard` | norge/lofoten.json | 1143 / 843 | lofoten |
+| `no_snowbjork` | norge/lofoten.json | 2700 / 634 | lofoten |
+| `no_snowgard` | norge/lofoten.json | 1297 / 926 | lofoten |
 | `no_snowgard-glow` | norge/lofoten.json | 246 | lofoten |
-| `no_snowhjell` | norge/lofoten.json | 3474 / 1033 | lofoten |
+| `no_snowhjell` | norge/lofoten.json | 4862 / 1421 | lofoten |
 | `no_snowhjell-glow` | norge/lofoten.json | 12 | lofoten |
-| `no_snowis` | norge/lofoten.json | 1288 / 136 | lofoten |
+| `no_snowis` | norge/lofoten.json | 1843 / 204 | lofoten |
 | `no_snowis-glow` | norge/lofoten.json | 384 | lofoten |
-| `no_snownaust` | norge/lofoten.json | 672 / 447 | lofoten |
+| `no_snownaust` | norge/lofoten.json | 798 / 484 | lofoten |
 | `no_snownaust-glow` | norge/lofoten.json | 78 | lofoten |
-| `no_snowplog` | norge/lofoten.json | 422 / 278 | lofoten |
+| `no_snowplog` | norge/lofoten.json | 519 / 349 | lofoten |
 | `no_snowplog-glow` | norge/lofoten.json | 100 | lofoten |
-| `no_snowport` | norge/lofoten.json | 804 / 324 | lofoten |
+| `no_snowport` | norge/lofoten.json | 1446 / 491 | lofoten |
 | `no_snowport-glow` | norge/lofoten.json | 12 | lofoten |
-| `no_spark` | norge/lofoten.json | 228 / 228 | lofoten |
+| `no_spark` | norge/lofoten.json | 235 / 235 | lofoten |
 | `no_stikk` | norge/lofoten.json | 25 / 7 | lofoten |
-| `no_vaffel` | norge/lofoten.json | 234 | lofoten |
+| `no_vaffel` | norge/lofoten.json | 273 | lofoten |
 | `no_vaffel-glow` | norge/lofoten.json | 120 | lofoten |
 | `no_baller` | norge/troll.json | 864 / 416 | trollstigen |
 | `no_benk` | norge/troll.json | 92 | trollstigen |
-| `no_bergvegg` | norge/troll.json | 878 / 24 | trollstigen |
-| `no_bil` | norge/troll.json | 354 / 210 | trollstigen |
-| `no_bilb` | norge/troll.json | 354 / 210 | trollstigen |
-| `no_bispen` | norge/troll.json | 998 | trollstigen |
-| `no_bobil` | norge/troll.json | 388 / 196 | trollstigen |
-| `no_fjos` | norge/troll.json | 1886 / 474 | trollstigen |
-| `no_flagg` | norge/troll.json | 184 | trollstigen |
-| `no_hytterad` | norge/troll.json | 1252 / 468 | trollstigen |
-| `no_kongen` | norge/troll.json | 838 | trollstigen |
-| `no_laan` | norge/troll.json | 2484 / 552 | trollstigen |
-| `no_mur` | norge/troll.json | 754 / 20 | trollstigen |
-| `no_murb` | norge/troll.json | 1190 / 20 | trollstigen |
-| `no_murc` | norge/troll.json | 1962 / 28 | trollstigen |
+| `no_bergvegg` | norge/troll.json | 1490 / 48 | trollstigen |
+| `no_bil` | norge/troll.json | 382 / 239 | trollstigen |
+| `no_bilb` | norge/troll.json | 382 / 239 | trollstigen |
+| `no_bispen` | norge/troll.json | 1001 | trollstigen |
+| `no_bobil` | norge/troll.json | 394 / 204 | trollstigen |
+| `no_fjos` | norge/troll.json | 2121 / 548 | trollstigen |
+| `no_flagg` | norge/troll.json | 189 | trollstigen |
+| `no_hytterad` | norge/troll.json | 1580 / 638 | trollstigen |
+| `no_kongen` | norge/troll.json | 991 | trollstigen |
+| `no_laan` | norge/troll.json | 2656 / 594 | trollstigen |
+| `no_mur` | norge/troll.json | 1091 / 40 | trollstigen |
+| `no_murb` | norge/troll.json | 1807 / 40 | trollstigen |
+| `no_murc` | norge/troll.json | 3079 / 56 | trollstigen |
 | `no_murlinje` | norge/troll.json | 1 / 8 | trollstigen |
-| `no_plattform` | norge/troll.json | 495 / 83 | trollstigen |
-| `no_sau` | norge/troll.json | 480 / 384 | trollstigen |
-| `no_senter` | norge/troll.json | 1478 / 292 | trollstigen |
-| `no_skigard` | norge/troll.json | 168 / 104 | trollstigen |
-| `no_skilt` | norge/troll.json | 237 | trollstigen |
-| `no_stabbur` | norge/troll.json | 292 / 118 | trollstigen |
-| `no_stasjon` | norge/troll.json | 950 / 304 | trollstigen |
-| `no_steingard` | norge/troll.json | 270 / 12 | trollstigen |
-| `no_stigbru` | norge/troll.json | 2444 / 340 | trollstigen |
-| `no_telt` | norge/troll.json | 546 | trollstigen |
-| `no_tindesenter` | norge/troll.json | 174 / 46 | trollstigen |
-| `no_tog` | norge/troll.json | 220 | trollstigen |
+| `no_plattform` | norge/troll.json | 506 / 83 | trollstigen |
+| `no_sau` | norge/troll.json | 600 / 463 | trollstigen |
+| `no_senter` | norge/troll.json | 1673 / 360 | trollstigen |
+| `no_skigard` | norge/troll.json | 189 / 124 | trollstigen |
+| `no_skilt` | norge/troll.json | 240 | trollstigen |
+| `no_stabbur` | norge/troll.json | 300 / 126 | trollstigen |
+| `no_stasjon` | norge/troll.json | 1056 / 323 | trollstigen |
+| `no_steingard` | norge/troll.json | 316 / 12 | trollstigen |
+| `no_stigbru` | norge/troll.json | 2475 / 342 | trollstigen |
+| `no_telt` | norge/troll.json | 682 | trollstigen |
+| `no_tindesenter` | norge/troll.json | 234 / 49 | trollstigen |
+| `no_tog` | norge/troll.json | 222 | trollstigen |
 | `no_tog-glow` | norge/troll.json | 324 | trollstigen |
-| `no_troll` | norge/troll.json | 2459 / 1004 | trollstigen |
-| `no_trolltind` | norge/troll.json | 600 | trollstigen |
-| `no_tunet` | norge/troll.json | 1518 / 476 | trollstigen |
-| `no_ur` | norge/troll.json | 3312 / 78 | trollstigen |
-| `no_urb` | norge/troll.json | 2764 / 39 | trollstigen |
-| `no_vaffel` | norge/troll.json | 234 | trollstigen |
+| `no_troll` | norge/troll.json | 3183 / 1163 | trollstigen |
+| `no_trolltind` | norge/troll.json | 850 | trollstigen |
+| `no_tunet` | norge/troll.json | 1763 / 610 | trollstigen |
+| `no_ur` | norge/troll.json | 3326 / 78 | trollstigen |
+| `no_urb` | norge/troll.json | 2787 / 39 | trollstigen |
+| `no_vaffel` | norge/troll.json | 273 | trollstigen |
 | `no_vaffel-glow` | norge/troll.json | 120 | trollstigen |
-| `no_varde` | norge/troll.json | 1216 / 832 | trollstigen |
+| `no_varde` | norge/troll.json | 1218 / 834 | trollstigen |
 | `cp_carousel` | nyc/finish.json | 6900 / 3450 / 1592 | centralpark |
-| `cp_cottage` | nyc/finish.json | 1700 / 1316 / 1060 | centralpark |
+| `cp_cottage` | nyc/finish.json | 1710 / 1320 / 1060 | centralpark |
 | `cp_flags` | nyc/finish.json | 360 / 240 / 160 | centralpark |
-| `cp_stand` | nyc/finish.json | 600 / 302 / 100 | centralpark |
+| `cp_stand` | nyc/finish.json | 604 / 306 / 104 | centralpark |
 | `asters` | nyc/park-street.json | — | centralpark, js/world/toolbox/city/tokyo-street.js |
 | `azalea` | nyc/park-street.json | — | centralpark, js/world/toolbox/city/tokyo-street.js |
 | `barberry` | nyc/park-street.json | — | centralpark, js/world/toolbox/city/tokyo-street.js |
@@ -2726,16 +2726,16 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `pk_carousel` | nyc/park.json | 228 | centralpark |
 | `pk_cherryhill` | nyc/park.json | 358 | centralpark |
 | `pk_columbus` | nyc/park.json | 416 | centralpark |
-| `pk_conservatory` | nyc/park.json | 2384 | centralpark |
-| `pk_cottage` | nyc/park.json | 216 | centralpark |
-| `pk_dairy` | nyc/park.json | 1855 | centralpark |
-| `pk_dana` | nyc/park.json | 52 | centralpark |
-| `pk_delacorte` | nyc/park.json | 1810 | centralpark |
-| `pk_gapstow` | nyc/park.json | 1760 | centralpark |
+| `pk_conservatory` | nyc/park.json | 2518 | centralpark |
+| `pk_cottage` | nyc/park.json | 237 | centralpark |
+| `pk_dairy` | nyc/park.json | 2839 | centralpark |
+| `pk_dana` | nyc/park.json | 88 | centralpark |
+| `pk_delacorte` | nyc/park.json | 3272 | centralpark |
+| `pk_gapstow` | nyc/park.json | 2487 | centralpark |
 | `pk_imagine` | nyc/park.json | 620 | centralpark |
-| `pk_obelisk` | nyc/park.json | 100 | centralpark |
-| `pk_pulitzer` | nyc/park.json | 640 | centralpark |
-| `pk_wollman` | nyc/park.json | 654 | centralpark |
+| `pk_obelisk` | nyc/park.json | 108 | centralpark |
+| `pk_pulitzer` | nyc/park.json | 652 | centralpark |
+| `pk_wollman` | nyc/park.json | 903 | centralpark |
 | `ow_bales` | outwest/country-props.json | 312 / 312 / 312 | outwest |
 | `ow_mailboxes` | outwest/country-props.json | 388 / 108 / 60 | outwest |
 | `ow_headframe` | outwest/country-sites.json | 680 / 228 / 108 | outwest |
@@ -2756,103 +2756,103 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `mass_dome` | rocks/rocks.json | 1500 / 420 / 110 | js/world/toolbox/landscape/crags.js, js/world/toolbox/materials/rock.js |
 | `mass_face` | rocks/rocks.json | 1500 / 420 / 110 | js/world/toolbox/landscape/crags.js, js/world/toolbox/materials/rock.js |
 | `mass_slab` | rocks/rocks.json | 1500 / 420 / 110 | js/world/toolbox/landscape/crags.js, js/world/toolbox/materials/rock.js |
-| `au_arch` | southern/apostles.json | 1232 / 612 / 260 | apostles |
-| `au_boardwalk` | southern/apostles.json | 684 / 684 / 384 | apostles |
-| `au_cockatoo` | southern/apostles.json | 855 / 584 / 310 | apostles |
+| `au_arch` | southern/apostles.json | 1412 / 770 / 343 | apostles |
+| `au_boardwalk` | southern/apostles.json | 516 / 516 / 216 | apostles |
+| `au_cockatoo` | southern/apostles.json | 861 / 590 / 315 | apostles |
 | `au_flag` | southern/apostles.json | 790 / 784 / 778 | apostles |
 | `au_hay` | southern/apostles.json | 208 / 128 / 80 | apostles |
-| `au_heli` | southern/apostles.json | 187 / 165 / 132 | apostles |
-| `au_kar` | southern/apostles.json | 354 / 258 / 210 | apostles |
-| `au_karb` | southern/apostles.json | 354 / 258 / 210 | apostles |
+| `au_heli` | southern/apostles.json | 224 / 196 / 174 | apostles |
+| `au_kar` | southern/apostles.json | 382 / 286 / 239 | apostles |
+| `au_karb` | southern/apostles.json | 382 / 286 / 239 | apostles |
 | `au_pub` | southern/apostles.json | 1292 / 1292 / 680 | apostles |
 | `au_pub-glow` | southern/apostles.json | 96 | apostles |
-| `au_roo` | southern/apostles.json | 816 / 712 / 608 | apostles |
-| `au_stack` | southern/apostles.json | 462 / 207 / 75 | apostles |
-| `au_stackb` | southern/apostles.json | 924 / 414 / 150 | apostles |
-| `au_stackc` | southern/apostles.json | 1386 / 621 / 225 | apostles |
-| `au_surfclub` | southern/apostles.json | 216 / 216 / 216 | apostles |
+| `au_roo` | southern/apostles.json | 882 / 773 / 657 | apostles |
+| `au_stack` | southern/apostles.json | 493 / 228 / 88 | apostles |
+| `au_stackb` | southern/apostles.json | 966 / 469 / 159 | apostles |
+| `au_stackc` | southern/apostles.json | 1595 / 681 / 281 | apostles |
+| `au_surfclub` | southern/apostles.json | 221 / 221 / 221 | apostles |
 | `au_surfclub-glow` | southern/apostles.json | 72 | apostles |
-| `au_surfers` | southern/apostles.json | 561 / 432 / 318 | apostles |
+| `au_surfers` | southern/apostles.json | 677 / 523 / 393 | apostles |
 | `au_ute` | southern/apostles.json | 418 / 322 / 238 | apostles |
 | `au_van` | southern/apostles.json | 388 / 292 / 196 | apostles |
-| `au_cockatoo` | southern/falls.json | 855 / 584 / 310 | falls |
+| `au_cockatoo` | southern/falls.json | 861 / 590 / 315 | falls |
 | `au_flag` | southern/falls.json | 790 / 784 / 778 | falls |
-| `au_kar` | southern/falls.json | 354 / 258 / 210 | falls |
-| `au_karb` | southern/falls.json | 354 / 258 / 210 | falls |
-| `au_koala` | southern/falls.json | 454 / 414 / 374 | falls |
-| `au_lift` | southern/falls.json | 113 / 107 / 101 | falls |
-| `au_lodge` | southern/falls.json | 916 / 916 / 916 | falls |
+| `au_kar` | southern/falls.json | 382 / 286 / 239 | falls |
+| `au_karb` | southern/falls.json | 382 / 286 / 239 | falls |
+| `au_koala` | southern/falls.json | 559 / 513 / 467 | falls |
+| `au_lift` | southern/falls.json | 114 / 108 / 102 | falls |
+| `au_lodge` | southern/falls.json | 948 / 948 / 948 | falls |
 | `au_lodge-glow` | southern/falls.json | 144 | falls |
-| `au_lodgeb` | southern/falls.json | 1528 / 1528 / 1528 | falls |
+| `au_lodgeb` | southern/falls.json | 1560 / 1560 / 1560 | falls |
 | `au_lodgeb-glow` | southern/falls.json | 228 | falls |
-| `au_logs` | southern/falls.json | 504 / 360 / 288 | falls |
-| `au_roo` | southern/falls.json | 816 / 712 / 608 | falls |
+| `au_logs` | southern/falls.json | 688 / 544 / 465 | falls |
+| `au_roo` | southern/falls.json | 882 / 773 / 657 | falls |
 | `au_snowpole` | southern/falls.json | 80 / 65 / 50 | falls |
 | `au_ute` | southern/falls.json | 418 / 322 / 238 | falls |
 | `au_van` | southern/falls.json | 388 / 292 / 196 | falls |
 | `au_camel` | southern/silverton.json | 276 / 236 / 196 | silverton |
-| `au_emu` | southern/silverton.json | 516 / 456 / 396 | silverton |
+| `au_emu` | southern/silverton.json | 563 / 496 / 440 | silverton |
 | `au_flag` | southern/silverton.json | 790 / 784 / 778 | silverton |
-| `au_galah` | southern/silverton.json | 950 / 584 / 310 | silverton |
-| `au_headframe` | southern/silverton.json | 734 / 506 / 350 | silverton |
-| `au_hotel` | southern/silverton.json | 534 / 522 / 510 | silverton |
+| `au_galah` | southern/silverton.json | 958 / 586 / 314 | silverton |
+| `au_headframe` | southern/silverton.json | 808 / 589 / 416 | silverton |
+| `au_hotel` | southern/silverton.json | 554 / 542 / 530 | silverton |
 | `au_hotel-glow` | southern/silverton.json | 24 | silverton |
-| `au_kar` | southern/silverton.json | 354 / 258 / 210 | silverton |
-| `au_karb` | southern/silverton.json | 354 / 258 / 210 | silverton |
+| `au_kar` | southern/silverton.json | 382 / 286 / 239 | silverton |
+| `au_karb` | southern/silverton.json | 382 / 286 / 239 | silverton |
 | `au_pub` | southern/silverton.json | 1292 / 1292 / 680 | silverton |
 | `au_pub-glow` | southern/silverton.json | 96 | silverton |
-| `au_roadtrain` | southern/silverton.json | 2090 / 1754 / 594 | silverton |
-| `au_roo` | southern/silverton.json | 816 / 712 / 608 | silverton |
-| `au_ruin` | southern/silverton.json | 3671 / 2167 / 427 | silverton |
+| `au_roadtrain` | southern/silverton.json | 2598 / 2150 / 878 | silverton |
+| `au_roo` | southern/silverton.json | 882 / 773 / 657 | silverton |
+| `au_ruin` | southern/silverton.json | 4134 / 2476 / 434 | silverton |
 | `au_spoil` | southern/silverton.json | 252 / 154 / 84 | silverton |
-| `au_turbine` | southern/silverton.json | 174 / 134 / 104 | silverton |
+| `au_turbine` | southern/silverton.json | 228 / 183 / 149 | silverton |
 | `au_ute` | southern/silverton.json | 418 / 322 / 238 | silverton |
 | `au_van` | southern/silverton.json | 388 / 292 / 196 | silverton |
-| `au_windpump` | southern/silverton.json | 480 / 332 / 236 | silverton |
-| `au_arcade` | southern/sydney.json | 10014 / 2558 | sydney |
+| `au_windpump` | southern/silverton.json | 495 / 344 / 248 | silverton |
+| `au_arcade` | southern/sydney.json | 10246 / 2696 | sydney |
 | `au_arcade-glow` | southern/sydney.json | 1672 | sydney |
-| `au_bond` | southern/sydney.json | 1770 / 266 | sydney |
+| `au_bond` | southern/sydney.json | 1800 / 294 | sydney |
 | `au_bond-glow` | southern/sydney.json | 324 | sydney |
 | `au_bus` | southern/sydney.json | 374 / 318 | sydney |
-| `au_civic` | southern/sydney.json | 1770 / 782 | sydney |
+| `au_civic` | southern/sydney.json | 1808 / 810 | sydney |
 | `au_civic-glow` | southern/sydney.json | 168 | sydney |
-| `au_cockatoo` | southern/sydney.json | 855 / 310 | sydney |
-| `au_ferry` | southern/sydney.json | 404 / 202 | sydney |
+| `au_cockatoo` | southern/sydney.json | 861 / 315 | sydney |
+| `au_ferry` | southern/sydney.json | 492 / 246 | sydney |
 | `au_ferry-glow` | southern/sydney.json | 720 | sydney |
 | `au_flag` | southern/sydney.json | 790 | sydney |
-| `au_ibis` | southern/sydney.json | 291 / 228 | sydney |
-| `au_kar` | southern/sydney.json | 354 / 210 | sydney |
-| `au_karb` | southern/sydney.json | 354 / 210 | sydney |
-| `au_liner` | southern/sydney.json | 378 / 263 | sydney |
+| `au_ibis` | southern/sydney.json | 295 / 235 | sydney |
+| `au_kar` | southern/sydney.json | 382 / 239 | sydney |
+| `au_karb` | southern/sydney.json | 382 / 239 | sydney |
+| `au_liner` | southern/sydney.json | 446 / 297 | sydney |
 | `au_liner-glow` | southern/sydney.json | 3024 | sydney |
-| `au_office` | southern/sydney.json | 516 / 276 | sydney |
+| `au_office` | southern/sydney.json | 526 / 276 | sydney |
 | `au_office-glow` | southern/sydney.json | 666 | sydney |
-| `au_officeb` | southern/sydney.json | 516 / 276 | sydney |
+| `au_officeb` | southern/sydney.json | 526 / 278 | sydney |
 | `au_officeb-glow` | southern/sydney.json | 870 | sydney |
-| `au_officec` | southern/sydney.json | 504 / 264 | sydney |
+| `au_officec` | southern/sydney.json | 514 / 264 | sydney |
 | `au_officec-glow` | southern/sydney.json | 474 | sydney |
-| `au_opera` | southern/sydney.json | 508 | sydney |
+| `au_opera` | southern/sydney.json | 557 | sydney |
 | `au_opera-glow` | southern/sydney.json | 9546 | sydney |
-| `au_store` | southern/sydney.json | 3290 / 720 | sydney |
+| `au_store` | southern/sydney.json | 3440 / 838 | sydney |
 | `au_store-glow` | southern/sydney.json | 564 | sydney |
 | `au_terr` | southern/sydney.json | 2014 / 634 | sydney |
 | `au_terr-glow` | southern/sydney.json | 42 | sydney |
 | `au_wharf` | southern/sydney.json | 512 | sydney |
 | `au_wharf-glow` | southern/sydney.json | 36 | sydney |
-| `au_yacht` | southern/sydney.json | 324 / 180 | sydney |
+| `au_yacht` | southern/sydney.json | 424 / 245 | sydney |
 
 ### prop (153)
 
 | id | kit | triangles (LOD 0 / 1 / 2) | used by |
 |---|---|---|---|
-| `al_lampe` | alpen/lavaux.json | 74 / 62 / 50 | lavaux |
+| `al_lampe` | alpen/lavaux.json | 80 / 68 / 56 | lavaux |
 | `al_lampe-glow` | alpen/lavaux.json | 104 | lavaux |
-| `nz_lamp` | aotearoa/crown.json | 98 / 80 / 62 | crownrange |
-| `nz_lamp` | aotearoa/queens.json | 98 / 80 / 62 | queenstown |
+| `nz_lamp` | aotearoa/crown.json | 112 / 89 / 69 | crownrange |
+| `nz_lamp` | aotearoa/queens.json | 112 / 89 / 69 | queenstown |
 | `nz_market` | aotearoa/queens.json | 640 / 496 / 352 | queenstown |
-| `nz_wirefence` | aotearoa/queens.json | 418 / 208 / 66 | queenstown |
-| `as_kiosko` | ascenso/kit.json | 376 / 124 / 124 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
-| `gr_ypostego` | ellada/olympos.json | 451 / 428 / 328 | olympus |
+| `nz_wirefence` | aotearoa/queens.json | 419 / 209 / 73 | queenstown |
+| `as_kiosko` | ascenso/kit.json | 397 / 145 / 145 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
+| `gr_ypostego` | ellada/olympos.json | 512 / 488 / 359 | olympus |
 | `sf_bench_blue` | fronts/street.json | 168 / 72 / 72 | js/world/stylized-terrain.js, js/world/toolbox/city/street-models.js, js/world/toolbox/roadside/street-furniture.js |
 | `sf_bench_paris` | fronts/street.json | 204 / 72 / 72 | js/world/stylized-terrain.js, js/world/toolbox/city/street-models.js, js/world/toolbox/roadside/street-furniture.js |
 | `sf_bench_steel` | fronts/street.json | 168 / 72 / 72 | js/world/stylized-terrain.js, js/world/toolbox/city/street-models.js, js/world/toolbox/roadside/street-furniture.js |
@@ -2874,12 +2874,12 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `ha_sign` | icone/haleakala.json | 1152 / 1152 / 144 | haleakala |
 | `sn_benchm` | icone/snaefell.json | 92 / 92 / 92 | snaefell |
 | `wu_bencht` | icone/wuling.json | 36 / 36 / 36 | wuling |
-| `wu_scooters` | icone/wuling.json | 630 / 590 / 550 | wuling |
-| `it_lampione` | italia/kit.json | 86 / 86 / 86 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
+| `wu_scooters` | icone/wuling.json | 697 / 658 / 623 | wuling |
+| `it_lampione` | italia/kit.json | 92 / 92 / 92 | amalfi, angliru, athens, cipressapoggio, ghisallo, jaizkibel, meteora, olympus, sacalobra, santorini, siena, trecime, ventoux |
 | `za_lamp` | kaap/capepoint.json | 42 / 36 / 30 | capepoint |
 | `za_lamp-glow` | kaap/capepoint.json | 12 | capepoint |
-| `za_apostelpeaka` | kaap/chapdrive.json | 1272 | chapmans |
-| `za_apostelpeakb` | kaap/chapdrive.json | 1266 | chapmans |
+| `za_apostelpeaka` | kaap/chapdrive.json | 2463 | chapmans |
+| `za_apostelpeakb` | kaap/chapdrive.json | 2451 | chapmans |
 | `za_lamp` | kaap/chapmans.json | 42 / 36 / 30 | chapmans |
 | `za_lamp-glow` | kaap/chapmans.json | 12 | chapmans |
 | `lv_stall1` | longvalley/coast.json | 176 | js/world/toolbox/city/kit-loader.js, js/world/toolbox/city/kit-place.js, longvalley |
@@ -2905,16 +2905,16 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `kb_os_west_shopsign` | longvalley/kerbrume.json | 76 | longvalley |
 | `kb_os_west_tent` | longvalley/kerbrume.json | 1448 | longvalley |
 | `lv_cross` | longvalley/valley.json | 112 / 40 / 18 | longvalley |
-| `ma_stall` | maghreb/dades.json | 1766 / 1674 / 1117 | dades |
-| `ma_tent` | maghreb/dades.json | 426 / 330 / 282 | dades |
+| `ma_stall` | maghreb/dades.json | 1794 / 1696 / 1133 | dades |
+| `ma_tent` | maghreb/dades.json | 556 / 396 / 332 | dades |
 | `ma_tent-glow` | maghreb/dades.json | 12 | dades |
-| `ma_foodstall` | maghreb/marrakech.json | 208 / 208 / 144 | marrakech |
+| `ma_foodstall` | maghreb/marrakech.json | 224 / 224 / 147 | marrakech |
 | `ma_foodstall-glow` | maghreb/marrakech.json | 48 | marrakech |
-| `ma_stall` | maghreb/marrakech.json | 1766 / 1674 / 1117 | marrakech |
-| `ma_stall` | maghreb/merzouga.json | 1766 / 1674 / 1117 | merzouga |
-| `ma_tent` | maghreb/merzouga.json | 426 / 330 / 282 | merzouga |
+| `ma_stall` | maghreb/marrakech.json | 1794 / 1696 / 1133 | marrakech |
+| `ma_stall` | maghreb/merzouga.json | 1794 / 1696 / 1133 | merzouga |
+| `ma_tent` | maghreb/merzouga.json | 556 / 396 / 332 | merzouga |
 | `ma_tent-glow` | maghreb/merzouga.json | 12 | merzouga |
-| `ma_stall` | maghreb/tichka.json | 1766 / 1674 / 1117 | tichka |
+| `ma_stall` | maghreb/tichka.json | 1794 / 1696 / 1133 | tichka |
 | `bench` | nippon/tokyo-street.json | — | js/world/toolbox/city/tokyo-street.js |
 | `bikes` | nippon/tokyo-street.json | — | js/world/toolbox/city/tokyo-street.js |
 | `bollard` | nippon/tokyo-street.json | — | js/world/toolbox/city/tokyo-street.js |
@@ -2937,8 +2937,8 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `nyc_cart_pretzel` | nyc/alive.json | 196 / 84 / 42 | centralpark, js/world/toolbox/effects/park-props.js, js/world/toolbox/life/road-life.js |
 | `nyc_engineers` | nyc/alive.json | 208 / 76 / 32 | centralpark, js/world/toolbox/effects/park-props.js, js/world/toolbox/life/road-life.js |
 | `nyc_parkscart` | nyc/alive.json | 1216 / 496 / 184 | centralpark, js/world/toolbox/effects/park-props.js, js/world/toolbox/life/road-life.js |
-| `nyc_pedicab` | nyc/alive.json | 896 / 360 / 160 | centralpark, js/world/toolbox/effects/park-props.js, js/world/toolbox/life/road-life.js |
-| `nyc_scooter` | nyc/alive.json | 852 / 352 / 128 | centralpark, js/world/toolbox/effects/park-props.js, js/world/toolbox/life/road-life.js |
+| `nyc_pedicab` | nyc/alive.json | 908 / 404 / 199 | centralpark, js/world/toolbox/effects/park-props.js, js/world/toolbox/life/road-life.js |
+| `nyc_scooter` | nyc/alive.json | 863 / 374 / 158 | centralpark, js/world/toolbox/effects/park-props.js, js/world/toolbox/life/road-life.js |
 | `nyc_sign` | nyc/alive.json | 120 / 40 / 20 | centralpark, js/world/toolbox/effects/park-props.js, js/world/toolbox/life/road-life.js |
 | `nyc_fence_hoop` | nyc/edges.json | 396 / 198 / 66 | js/world/toolbox/effects/park-fence.js |
 | `nyc_fence_post` | nyc/edges.json | 40 / 20 / 6 | js/world/toolbox/effects/park-fence.js |
@@ -2976,35 +2976,35 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `au_fence` | southern/apostles.json | 96 / 96 / 36 | apostles |
 | `au_lamp` | southern/apostles.json | 44 / 32 / 20 | apostles |
 | `au_lamp-glow` | southern/apostles.json | 31 | apostles |
-| `au_sign` | southern/apostles.json | 52 / 52 / 52 | apostles |
-| `au_stall` | southern/apostles.json | 563 / 499 / 371 | apostles |
+| `au_sign` | southern/apostles.json | 53 / 53 / 53 | apostles |
+| `au_stall` | southern/apostles.json | 328 / 328 / 263 | apostles |
 | `au_bench` | southern/falls.json | 92 / 92 / 92 | falls |
-| `au_cabin` | southern/falls.json | 406 / 406 / 178 | falls |
+| `au_cabin` | southern/falls.json | 414 / 414 / 186 | falls |
 | `au_cabin-glow` | southern/falls.json | 12 | falls |
 | `au_fence` | southern/falls.json | 96 / 96 / 36 | falls |
 | `au_lamp` | southern/falls.json | 44 / 32 / 20 | falls |
 | `au_lamp-glow` | southern/falls.json | 31 | falls |
-| `au_sign` | southern/falls.json | 52 / 52 / 52 | falls |
-| `au_stall` | southern/falls.json | 563 / 499 / 371 | falls |
+| `au_sign` | southern/falls.json | 53 / 53 / 53 | falls |
+| `au_stall` | southern/falls.json | 328 / 328 / 263 | falls |
 | `au_bench` | southern/silverton.json | 92 / 92 / 92 | silverton |
 | `au_fence` | southern/silverton.json | 96 / 96 / 36 | silverton |
 | `au_lamp` | southern/silverton.json | 44 / 32 / 20 | silverton |
 | `au_lamp-glow` | southern/silverton.json | 31 | silverton |
-| `au_sign` | southern/silverton.json | 52 / 52 / 52 | silverton |
-| `au_stall` | southern/silverton.json | 563 / 499 / 371 | silverton |
+| `au_sign` | southern/silverton.json | 53 / 53 / 53 | silverton |
+| `au_stall` | southern/silverton.json | 328 / 328 / 263 | silverton |
 | `au_bench` | southern/sydney.json | 92 | sydney |
 | `au_brfence` | southern/sydney.json | 120 / 36 | sydney |
 | `au_lamp` | southern/sydney.json | 44 / 20 | sydney |
 | `au_lamp-glow` | southern/sydney.json | 31 | sydney |
-| `au_rail` | southern/sydney.json | 93 / 54 | sydney |
-| `au_stall` | southern/sydney.json | 563 / 371 | sydney |
+| `au_rail` | southern/sydney.json | 99 / 60 | sydney |
+| `au_stall` | southern/sydney.json | 328 / 263 | sydney |
 
 ### rock (65)
 
 | id | kit | triangles (LOD 0 / 1 / 2) | used by |
 |---|---|---|---|
 | `nz_rockstack` | aotearoa/crown.json | 837 / 591 / 210 | crownrange |
-| `nz_oldbridge` | aotearoa/queens.json | 2528 / 640 | queenstown |
+| `nz_oldbridge` | aotearoa/queens.json | 2615 / 729 | queenstown |
 | `nz_rockstack` | aotearoa/queens.json | 837 / 210 | queenstown |
 | `gr_rocka` | ellada/meteora.json | 5340 / 905 | meteora |
 | `gr_rockb` | ellada/meteora.json | 3771 / 650 | meteora |
@@ -3039,8 +3039,8 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `pG` | longvalley/pillars.json | 3 | longvalley |
 | `pH` | longvalley/pillars.json | 3 | longvalley |
 | `lv_liftbridge` | longvalley/valley.json | 540 / 180 / 90 | longvalley |
-| `ma_duneridge` | maghreb/sahara.json | 1224 | merzouga |
-| `ma_duneridgeb` | maghreb/sahara.json | 1224 | merzouga |
+| `ma_duneridge` | maghreb/sahara.json | 1630 | merzouga |
+| `ma_duneridgeb` | maghreb/sahara.json | 1884 | merzouga |
 | `no_skjerrock` | norge/atlanter.json | 410 / 112 | atlantic |
 | `no_skjerrockb` | norge/atlanter.json | 162 / 79 | atlantic |
 | `no_svarock` | norge/atlanter.json | 859 / 79 | atlantic |
@@ -3050,7 +3050,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `erratic1` | nyc/park-street.json | — | centralpark, js/world/toolbox/city/tokyo-street.js |
 | `erratic2` | nyc/park-street.json | — | centralpark, js/world/toolbox/city/tokyo-street.js |
 | `erratic3` | nyc/park-street.json | — | centralpark, js/world/toolbox/city/tokyo-street.js |
-| `pk_bowbridge` | nyc/park.json | 9996 | centralpark |
+| `pk_bowbridge` | nyc/park.json | 16055 | centralpark |
 | `nyc_rock_a` | nyc/stone.json | 1280 / 448 / 128 | js/world/toolbox/effects/park-road-detail.js |
 | `nyc_rock_b` | nyc/stone.json | 1280 / 448 / 128 | js/world/toolbox/effects/park-road-detail.js |
 | `nyc_rock_c` | nyc/stone.json | 1280 / 448 / 128 | js/world/toolbox/effects/park-road-detail.js |
@@ -3059,37 +3059,37 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `os_ends_megalith` | osnabrueck/ends.json | 1520 / 608 / 158 | osnabrueck |
 | `os_ends_quarry` | osnabrueck/ends.json | 3072 / 1228 / 368 | osnabrueck |
 | `bridge` | scenery/coastal.json | 3828 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, flanders, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, icefields, jaizkibel, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
-| `outcrop0` | scenery/coastal.json | 99 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, flanders, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, icefields, jaizkibel, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
-| `outcrop1` | scenery/coastal.json | 99 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, flanders, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, icefields, jaizkibel, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
+| `outcrop0` | scenery/coastal.json | 180 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, flanders, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, icefields, jaizkibel, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
+| `outcrop1` | scenery/coastal.json | 182 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, flanders, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, icefields, jaizkibel, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
 | `rock0` | scenery/coastal.json | 20 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, flanders, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, icefields, jaizkibel, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
 | `rock1` | scenery/coastal.json | 20 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, flanders, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, icefields, jaizkibel, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
 | `au_rocks` | southern/apostles.json | 1105 / 181 / 108 | apostles |
 | `au_rocks` | southern/falls.json | 1105 / 181 / 108 | falls |
 | `au_rocks` | southern/silverton.json | 1105 / 181 / 108 | silverton |
-| `au_bridge` | southern/sydney.json | 27978 | sydney |
+| `au_bridge` | southern/sydney.json | 28589 | sydney |
 | `au_bridge-glow` | southern/sydney.json | 2256 | sydney |
 
 ### structure (18)
 
 | id | kit | triangles (LOD 0 / 1 / 2) | used by |
 |---|---|---|---|
-| `al_dampfbahn` | alpen/furka.json | 1409 / 1050 / 917 | furka |
-| `al_dampfer` | alpen/lavaux.json | 370 / 304 / 256 | lavaux |
+| `al_dampfbahn` | alpen/furka.json | 1591 / 1206 / 1028 | furka |
+| `al_dampfer` | alpen/lavaux.json | 536 / 434 / 362 | lavaux |
 | `al_dampfer-glow` | alpen/lavaux.json | 792 | lavaux |
-| `an_helechos` | andes/machu.json | 756 / 240 / 96 | machupicchu |
-| `an_barbecho` | andes/valle.json | 424 / 112 / 40 | vallesagrado |
-| `an_helechos` | andes/yungas.json | 756 / 240 / 96 | deathroad |
-| `as_andamio` | ascenso/kit.json | 276 / 276 / 132 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
-| `pt_portal` | austral/chalten.json | 468 / 436 | chalten |
-| `gr_nosokomeio` | ellada/attiki.json | 596 / 536 / 356 | athens |
+| `an_helechos` | andes/machu.json | 900 / 311 / 120 | machupicchu |
+| `an_barbecho` | andes/valle.json | 472 / 120 / 48 | vallesagrado |
+| `an_helechos` | andes/yungas.json | 900 / 311 / 120 | deathroad |
+| `as_andamio` | ascenso/kit.json | 278 / 278 / 134 | cartagena, chicamocha, cocora, deathroad, js/world/toolbox/roadside/route-place.js, letras, machupicchu, picodeaguila, routes/scenes/km18.json, uyuni, vallesagrado |
+| `pt_portal` | austral/chalten.json | 552 / 502 | chalten |
+| `gr_nosokomeio` | ellada/attiki.json | 622 / 554 / 373 | athens |
 | `gr_nosokomeio-glow` | ellada/attiki.json | 108 | athens |
-| `wu_portal` | icone/wuling.json | 1483 / 1463 / 147 | wuling |
+| `wu_portal` | icone/wuling.json | 1562 / 1522 / 186 | wuling |
 | `lv_kom` | longvalley/high.json | 5536 / 1924 / 576 | longvalley |
 | `lv_portal` | longvalley/high.json | 3756 / 1303 / 405 | longvalley |
 | `lv_tunnelportal` | longvalley/valley.json | 1260 / 436 / 230 | longvalley |
-| `jp_komitake` | nippon/fuji.json | 696 / 564 / 436 | fuji |
+| `jp_komitake` | nippon/fuji.json | 881 / 692 / 474 | fuji |
 | `os_ends_echo` | osnabrueck/ends.json | 192 / 76 / 22 | osnabrueck |
-| `dam-oshaughnessy` | scenery/dams.json | 11082 | hetchhetchy |
+| `dam-oshaughnessy` | scenery/dams.json | 11198 | hetchhetchy |
 | `viaduct` | scenery/regional.json | 1104 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, flanders, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, icefields, jaizkibel, js/world/toolbox/scene-schema.js, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
 
 ### vegetation (44)
@@ -3097,8 +3097,8 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | id | kit | triangles (LOD 0 / 1 / 2) | used by |
 |---|---|---|---|
 | `al_palme` | alpen/lavaux.json | 160 / 136 / 116 | lavaux |
-| `nz_hedge` | aotearoa/crown.json | 1630 / 784 / 208 | crownrange |
-| `nz_hedge` | aotearoa/queens.json | 784 / 208 | queenstown |
+| `nz_hedge` | aotearoa/crown.json | 1850 / 920 / 208 | crownrange |
+| `nz_hedge` | aotearoa/queens.json | 920 / 208 | queenstown |
 | `sf_planter` | fronts/street.json | 96 / 117 / 117 | js/world/stylized-terrain.js, js/world/toolbox/city/street-models.js, js/world/toolbox/roadside/street-furniture.js |
 | `sf_planter_wood` | fronts/street.json | 96 / 117 / 117 | js/world/stylized-terrain.js, js/world/toolbox/city/street-models.js, js/world/toolbox/roadside/street-furniture.js |
 | `za_palmrock` | kaap/chapdrive.json | 864 / 410 / 177 | chapmans |
@@ -3127,10 +3127,10 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `lupine` | scenery/coastal.json | 352 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, flanders, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, icefields, jaizkibel, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
 | `pine0` | scenery/coastal.json | 1752 / 672 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, flanders, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, icefields, jaizkibel, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
 | `pine1` | scenery/coastal.json | 1752 / 672 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, flanders, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, icefields, jaizkibel, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
-| `poppy` | scenery/coastal.json | 75 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, flanders, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, icefields, jaizkibel, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
+| `poppy` | scenery/coastal.json | 110 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, flanders, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, icefields, jaizkibel, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
 | `shrub0` | scenery/coastal.json | 100 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, flanders, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, icefields, jaizkibel, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
 | `shrub1` | scenery/coastal.json | 100 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, flanders, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, icefields, jaizkibel, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
-| `succulent` | scenery/coastal.json | 27 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, flanders, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, icefields, jaizkibel, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
+| `succulent` | scenery/coastal.json | 51 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, flanders, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, icefields, jaizkibel, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
 | `alpineflowers` | scenery/regional.json | 196 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, flanders, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, icefields, jaizkibel, js/world/toolbox/scene-schema.js, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
 | `broadleaf0` | scenery/regional.json | 960 / 420 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, flanders, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, icefields, jaizkibel, js/world/toolbox/scene-schema.js, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
 | `broadleaf1` | scenery/regional.json | 960 / 420 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, flanders, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, icefields, jaizkibel, js/world/toolbox/scene-schema.js, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
@@ -3139,7 +3139,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `fir1` | scenery/regional.json | 1944 / 504 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, flanders, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, icefields, jaizkibel, js/world/toolbox/scene-schema.js, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
 | `palm0` | scenery/regional.json | 300 / 234 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, flanders, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, icefields, jaizkibel, js/world/toolbox/scene-schema.js, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
 | `sage` | scenery/regional.json | 120 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, flanders, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, icefields, jaizkibel, js/world/toolbox/scene-schema.js, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
-| `yucca` | scenery/regional.json | 33 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, flanders, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, icefields, jaizkibel, js/world/toolbox/scene-schema.js, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
+| `yucca` | scenery/regional.json | 64 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bigsur, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, falls, flanders, franschhoek, fuji, furka, ghisallo, glockner, goingtothesun, haleakala, hetchhetchy, icefields, jaizkibel, js/world/toolbox/scene-schema.js, kyoto, lavaux, letras, lofoten, machupicchu, madrid, marrakech, merzouga, meteora, milford, olympus, osnabrueck, paine, paris, pgh (old), picodeaguila, queenstown, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, snaefell, stelvio, swartberg, sydney, tichka, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, ventoux, wuling |
 
 ## Textures
 
@@ -3665,13 +3665,13 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `sky` | shafts, flare, airDensity, airFalloff, airBaseM, airFarM, air | [finish pilot] the post pass's sun: shafts (0.75), flare (1) | 66 |
 | `scrub` | kinds, perHa, size, reachM, stones, stoneColor, tufts, tuftTint, tuftMaxM, maxM, high, edge | [scenery] what grows on open ground past the verge: kinds { gorse, heather, garrigue, lavender, thorn, tussock, bracken, karoo, fynbos, juniper, alpenrose, sage: weight }, perHa, stones 0–1.5, tufts (grass near the rider) 0–1.5, high { fromM, kinds }, maxM (n… | 61 |
 | `relief` | amount, drama, sharpen, gullyM, depth, clearM | [scenery] how the mountains are cut, baked into the height grid by tools/relief.py: gullies (amount, gullyM, depth), drama (how much taller what stands over the road is), sharpen (the real ridges and valleys), clearM [none, all] from the road | 57 |
-| `rocks` | kind, amount, sizeM, veg, color, crags | [shared rocks] what steep ground is made of: kind (karst, bedded, granite, gneiss, schist, volcanic), amount, sizeM, veg (grass on its ledges), crags (the stones standing out of it, toolbox/landscape/crags.js; 0: none) | 57 |
+| `rocks` | kind, amount, sizeM, veg, color, crags, clear | [shared rocks] what steep ground is made of: kind (karst, bedded, granite, gneiss, schist, volcanic), amount, sizeM, veg (grass on its ledges), crags (the stones standing out of it, toolbox/landscape/crags.js; 0: none) | 57 |
 | `homes` | set, kit, place, villages, fields, map, yards, walls, trims, seed, wear, skip | [building sets] a region's own free-standing houses, sheds, yards and village pieces (tools/blender/homes, models/homes): set: patagonia; place: [{ asset, atM, side, offM, turn?, paint? }]; villages: [{ fromM, toM, sides?, setbackM?, houses?, centre?: [ids], … | 61 |
-| `oldTown` | kit, stretches, seed, walls, busy, trims, under, wear, open, strings, things, sky, bounce | [finish pilot] an old street closed on both sides: stretches: [{ fromM, toM, sides?, houses?, roadM (half the road), walkM, gaps: [[fromM, toM, side]], slabs: false keeps the asphalt }] — houses side by side at the back of the pavement (tools/blender/town/tow… | 30 |
+| `oldTown` | kit, stretches, seed, walls, busy, trims, under, wear, open, strings, things, sky, bounce, reachM | [finish pilot] an old street closed on both sides: stretches: [{ fromM, toM, sides?, houses?, roadM (half the road), walkM, gaps: [[fromM, toM, side]], slabs: false keeps the asphalt }] — houses side by side at the back of the pavement (tools/blender/town/tow… | 30 |
 | `look` |  | cartoon look: "gentle" (the standard) \| "bold" | 6 |
 | `suite` | kit, clouds, trees, treesNote, vergeCards, note | [suite] the common scenery suite (as CNY, SKAN, Endless): kit "common" — no cartoon look, the shared sky dome, surface detail on ground and road, trees: { pack model → common kit species }, vergeCards: { density, tint, flowers } soft grass cards along the ver… | 71 |
 | `timeOfDay` |  | default time: midday \| morning \| afternoon \| golden \| night | 82 |
-| `trees` | nearM, look, reach, corridorM, swapS, sheen, nearRound, volume, note | [zwift-look] the near band: trees within nearM m drawn as their grown models, cards beyond (0: cards all the way in) | 83 |
+| `trees` | nearM, look, reach, corridorM, swapS, sheen, nearRound, volume, trunks, note | [zwift-look] the near band: trees within nearM m drawn as their grown models, cards beyond (0: cards all the way in) | 83 |
 | `lighting` | baked, sun, cellM, marginM, reachM, maxTexels, windowM, windowMoveM, tune, wet, night, shade, fine | fixed sun with baked shadows/AO: { "baked": "midday" }; [finish pilot] fine: { spanM, aheadM, zones: [[fromM, toM]] } — crisp sun shadows round the rider there (fine-sun.js; not on Light); tune: { elev, az, top, horizon, sun, hemiSky, hemiGround, sunI, hemiI,… | 82 |
 | `post` |  | hero post chain: bloom, grade, vignette | 82 |
 | `atmosphere` | fogNearM, fogFarM, fogFarRealM, lakeMist, air, airDensity, airFalloff, airFarM, haze, hazeM, hazeBaseM | fog distances and lake mist; haze: how much of the morning's low valley haze (1), hazeM its depth; [fidelity 2] the post air (pipeline.js drawFrame): air (strength, 0.35 on routes), airDensity, airFalloff (1 / scale height, m), airFarM | 72 |
@@ -3711,7 +3711,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `sakura` | rows, carpet, rafts, uplight | [tokyo's park] old cherries in full flower over the road (trees and blossom sheet: tools/blender/nippon/tokyo_sakura.py), petals fallen on road and grass, rafts of them on the water | 1 |
 | `company` |  | [tokyo, second pass] how many riders share the road when no race is on (not on Light) | 2 |
 | `parkGrounds` | file, reachM, treeScale, path, bridle, plaza, drive, leaves, leafDensity, leafReachM, edgeReachM | [central park] a city park's own trees, one by one, and its paths over the lawns (the file: tools/centralpark_park.py) | 1 |
-| `avenue` | stretches, junctions, crossings, scramble, lawns, lawn, gravel, asphalt, walk, kerb, stone, paint, runLine, bankM, chunkM, smooth, leaves, leafFrom, leafTo | [tokyo marquee] the lanes, kerbs, pavements, crossings and junctions beside the ridden road | 4 |
+| `avenue` | stretches, junctions, crossings, scramble, lawns, lawn, gravel, asphalt, walk, kerb, stone, paint, runLine, bankM, chunkM, smooth, leaves, leafFrom, leafTo, banks | [tokyo marquee] the lanes, kerbs, pavements, crossings and junctions beside the ridden road | 4 |
 | `streetPeople` | zones, look, seed | [tokyo marquee] the game's figures walking the pavements: zones [{ fromM, toM, side, per100, jog, walk: [from, to] }], look: randomLook's options | 2 |
 | `farCity` | box, cellM, clearM, file, cores, maxBlocks, tiers, lowBlocks, landmarks, floorM, storeys, keepOut, mansard, walls, dusk | a distant city below the climb: WorldCover blocks (tools/build_far_city.py) and its hills' landmarks | 9 |
 | `viewLanes` | fromM, toM, widthM, lat, lon | [japan] stretches (or a point: lat, lon) where the trees stand back widthM from the road, for a view down it | 39 |
@@ -3738,7 +3738,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `switchbacks` |  | real terrain: one bank between close legs of a switchback, the inside of tight turns at the lower level (Alpe d'Huez) | 68 |
 | `hairpinWalls` | minDropM, parapetM, color, skip, courses | dry-stone retaining walls under the upper leg of close switchbacks | 34 |
 | `groundMesh` | fineCells, easeM, riseM, fineRoad, fineRanges, pathsInBank, pathsInBankWhy | cells across the finest 96 m ground patch (16 = 6 m; 32 = 3 m for hairpin roads); a city: only along fineRanges [{fromM, toM, why}] of the route (a road cut into a steep hillside); pathsInBank: a city's paths and sidewalks beside the route's road (past its sh… | 71 |
-| `raceDay` | look, crowd, camps, barriers, kom, kmToGo, flammeRouge, finishM, helicopter, noCrowd, paint, paintWords, spray, paintSeed, paintInks, paintLogos, paintClean, fanShirts, labels, flags, startM, peopleReachM, cardReachM, campReachM, banners, perches | race day: crowds, flags, camper vans, barriers, banners, finish gantry, TV helicopter (no traffic); banners: false — no banners or finish gantry | 67 |
+| `raceDay` | look, crowd, camps, barriers, kom, kmToGo, flammeRouge, finishM, helicopter, noCrowd, paint, paintWords, spray, paintSeed, paintInks, paintLogos, paintClean, fanShirts, labels, flags, startM, peopleReachM, cardReachM, campReachM, banners, perches, fromM | race day: crowds, flags, camper vans, barriers, banners, finish gantry, TV helicopter (no traffic); banners: false — no banners or finish gantry | 67 |
 | `eventDay` | name, taglines, startM, crowd, banners, kmBoards, closures, marshals, peopleReachM, cardReachM, crowdFromM, flags, barriers, camps | [osnabrueck] a city on event day (taglines: the three event-banner lines under the name, e.g. place, distance, motto — shared code carries no city words): crowd-control barriers across every side street the route meets (red-white boards, closed signs and hi-v… | 1 |
 | `visitors` | spots, lookouts, walking, kids, dogs, strollers | people at overlooks and sites | 6 |
 | `extrasFile` |  | [osn pass 4] OSM features the Hauptbahnhof, Schlossgarten and Schoeller-east heroes place (tools/osnabrueck/extras_osm.py): loaded into scene.extras | 1 |
@@ -3753,7 +3753,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `riverfront` | maxGapM, spans, waterSteps | river walls, steps, trails | 10 |
 | `riverFlow` |  | river flow directions | 10 |
 | `qcAccept` |  | course QC warnings reviewed and accepted: [{check, fromM, toM, why}] (reported as info) | 23 |
-| `ledge` | fromM, toM, benchM, wall, wallM, drop, dropM | [peru-bolivia] a road cut into a cliff: the ground rises straight from its inner edge and falls from its outer one | 2 |
+| `ledge` | fromM, toM, benchM, wall, wallM, drop, dropM | [peru-bolivia] a road cut into a cliff: the ground rises straight from its inner edge and falls from its outer one | 3 |
 | `rideLight` | fromM, toM, to | [peru-bolivia] the light eased to another along the ride (metres ridden): to: { elev, az, top, horizon, sun, sunI, hemiSky, hemiGround, hemiI, exposure }; live light only | 2 |
 | `treeRows` | fromM, toM, everyM, lateralM, sides, species, scale, gap, rows, rowM, latToM | [france] planted rows beside a route scene's road (an avenue's planes, poplars): species are the pack's tree names; never in a road or a house | 38 |
 | `routeTrees` | fromM, toM, spacingM, offsetM, sides | street trees along the route | 11 |
@@ -3762,7 +3762,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `lamps` | clearHeroesM, why, unlit | [osn-g] a city's lamp posts: clearHeroesM — none on a hero's plan or within this of its walls (the heroes list their plans: out.plans); [osn-v2a] unlit: [{ fromM, toM, why }] — no route lamps along these stretches (OSM lit=no: park and forest paths) | 1 |
 | `routeWoods` | areasFile, areas, stretches, reachM, cellM, vergeM, pathHalfM, keep, views, mix, turn, crowdVerge, floor, nearM, note | [osn-v2a] broadleaf woods along a route's park and forest paths from the map's land use (wood dense, the park lighter, never on open land), the water's edge alder and willow with view windows, tunnel stretches whose crowns meet over the path; grown models nea… | 1 |
 | `glasshouses` | name, origin, yawDeg, seed, pathM, padM, floorDropM, walkM, gardenM, doorM, panelM, ribM, frameM, footprint, gardenBox, rooms, partitions, themes, plazas, features, art | conservatories the route rides through (city): glass rooms (barrel ranges, a domed palm court) in their own u/v frame, doors where the route crosses a wall, the floor following the path, themed instanced planting in peak bloom, hanging glass art, water; the g… | 1 |
-| `heroes` | model, name, lat, lon, heightM, bodyM, radiusM, rebuilt, traced, turnDeg, halfM, annex, wintergarden, obelisk, who, faceLat, faceLon, scale, yawDeg, lengthM, drape, nudgeMaxM, pieceTris, dy | landmark buildings | 11 |
+| `heroes` | model, name, lat, lon, heightM, bodyM, radiusM, rebuilt, traced, turnDeg, halfM, annex, wintergarden, obelisk, who, faceLat, faceLon, scale, yawDeg, lengthM, drape, nudgeMaxM, pieceTris, dy, axisDeg, widthM, look, frontDeg, parts, headingDeg, stoves, points, furnaces | landmark buildings | 11 |
 | `hotspots` | name, lat, lon, radiusM | busy places (more people) | 10 |
 | `overlooks` | fromM, toM, count, spacingM, toward, look | city overlooks | 2 |
 | `views` | name, atM, rangeM, cam, look | named views | 11 |
@@ -3790,7 +3790,7 @@ Functions another kit can import instead of drawing the thing again (`tools/blen
 | fronts/frontlib.py | `rgb(h)` `shade(h, k)` `opening(F, S, k, u, z, fl)` `oct8(m, c, r, col)` `flowerbox(F, u0, u1, z, o=.06)` `railing(F, S, u0, u1, z, o, ends=True, o0=0)` `balcony(F, S, u0, u1, z, dep=.95)` `shopfront(F, S, u0, u1, z, H)` `facade(F, S, rows, z0=0, top=None, foot=1.0)` `body(m, W, D, S, front, side='', back='', left=None, x=0, y=0, H…)` `slab(m, a, b, c, d, n, col, cell, fx, t=.14, edge=None)` `gable(m, W, D, H, pitch, S, over=.45, axis='x', col='#b5593a', ce…)` `hip(m, W, D, H, pitch, over=.5, col='#b5593a', cell='pantile', …)` `flat(m, W, D, H, S, par=.7, col='#a9a498', x=0, y=0, cap=None, t…)` `shed(m, W, D, H, rise, S, over=.4, col='#8d9492', cell=0, fx=4, …)` `mansard(m, W, D, H, S, col='#5d6870', h=2.6, inn=.9, n=4, zinc='#8f…)` `chimney(m, x, y, z0, z1, col='#b4674a', w=.6, cell='brick', pot=True)` `veranda(m, x0, x1, y0, dep, z, rise=.5, n=4, roof='#8d9492', post='…)` `steps(m, x, y, n=3, w=1.6, col='#b8b0a0', d=.3, h=.17)` `dormer(m, x, yw, zb, w=1.5, h=1.3, S=DEF, col='#b5593a', cell='pan…)` `ac(m, x, y, z, n=(0, 1, 0)` `pipe(m, x, y, z1, col='#8d9088')` `dish(m, x, y, z)` `tank(m, x, y, z, col='#2e3236', r=.6, h=1.3)` `pots(m, xs, y, z=0)` `gridwall(F, S, z0, nf, nb, fh=3.4, pier=.5, span=.9, glass='#5b7383'…)` `ring(pts)` `rect(W, D, x=0, y=0)` `cutrect(W, D, cut, x=0, y=0)` `faces(m, pts)` `inset(pts, d)` `lid(m, pts, z, col='#a9a498', par=.8, S=DEF, cap=None, t=.25)` `capped(m, pts, z, rise, inn, col, cell='pantile', over=.45, top=.5…)` `cbody(m, W, D, cut, S, front, corner, side, back='', y=0, foot=1.…)` `tower(m, W, D, floors, S, bays=(6, 5)` `flip(fn)` `bake(m)` `export(path, builds, note='')` |
 | fronts/fronts.py | `model(st, name, W, D, floors, cls='house', tints=()` `st(**k)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `dutch(m, x, y, H, w, h, S, n=(0, 1, 0)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `corners(m, W, D, H, c='#fbf9f2', x=0, y=0)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `chalet(m, W, D, lo, up, side, H, pitch=.42, roof='#7d6a58', cell='…)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `irimoya(m, W, D, H, S, x=0, y=0, p=.5, over=.9, col=KAW)` `skirt(m, W, D, z, d=1.2, p=.42, x=0, y=0, col=KAW, sides='fblr')` `boards(m, F, L, z0, z1, c=JW, skip=()` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `sign_tower(m, x, y0, y1, z0, z1, cs)` `_(m)` `_(m)` `merlons(m, W, D, H, c, x=0, y=0, big=True)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `corner(st_, name, W, D, floors, cls, tints, w=1.)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `build(names)` `sheet(names)` |
 | fronts/street.py | `item(fn)` `cyl(m, x, y, z0, z1, r, col, n=8, cap=True)` `dome(m, x, y, z, r, col, h=.6, n=8)` `plant(m, x, y, z, r, flower=None)` `wheel(m, x, y, r, t=.03, col='#23262a', hub='#9aa0a4')` `bench(m, W, slat, leg, back=True, arms=True, iron=False)` `bench_wood(m)` `bench_paris(m)` `bench_steel(m)` `bench_stone(m)` `bench_blue(m)` `bin_green(m)` `bin_hoop(m)` `bin_grey(m)` `bins_wheelie(m)` `bollards(m)` `bollards_iron(m)` `bollards_stone(m)` `cabinet(m)` `aboard(m)` `meter(m)` `rack(m)` `post_red(m)` `post_round(m)` `post_yellow(m)` `post_drum(m)` `shelter(m)` `bench_(m)` `shelter_wood(m)` `stop(m)` `kiosk_paris(m)` `column(m)` `kiosk(m)` `vending(m)` `stall(m)` `rugs(m)` `cafe(m, top, leg, chair, shade_=None, sets=2)` `cafe_bistro(m)` `cafe_white(m)` `cafe_red(m)` `cafe_blue(m)` `scooter(m, c='#b8452f')` `scooter_green(m)` `bike(m, c='#3f5f7a')` `planter(m)` `planter_wood(m)` `pots_clay(m)` `pots_japan(m)` `tubs_olive(m)` `fountain(m)` `run()` |
-| homes/homelib.py | `moved(m, f, turn)` `side(m, box, k)` `clip(P, top)` `skin(m, w, line, ops, kind, z0=-1.2)` `slab(m, P, t=.09, col=W_, mat=ZN, paint=3, edge=WHITE, under='#8…)` `roof(m, box, H, h, axis='x', out=.45, gab=.3, kind='tin', edge=W…)` `vol(m, box, H, kind='zinc', ops=None, h=0, axis='x', base=.35, …)` `win(m, o, trim=WHITE, tp=0, bars=1, leaf=2, frame='#e6e1d4', li…)` `entry(m, o, trim=WHITE, tp=0, paint=2, glass=True, steps=0, col=W_)` `flue(m, x, y, z0, z1, r=.085)` `chimney(m, x, y, z0, z1, kind='brick', s=.36)` `rail(m, x0, x1, y, z, h=.95, col=WHITE, every=.14, mat=WD, paint…)` `lace(m, x0, x1, y, z, n, d=.2, col=WHITE)` `letters(m, x0, x1, y, z0, z1, col='#efe4c2', glow=.1, seed=3)` `kit(k, W, D, H, floors, cls, **meta)` `write(k, note, only=()` `region(key, name, **info)` `listed()` `flat(m, box, H, par=.55, col=None, kind='plaster')` `openings(w, n, z, ww, wh, d, skip=()` `dress(m, o, ws, trim, tp, sur, lit=None)` `house(m, W, D, lift=0, floors=1, fh=2.9, wall='plaster', ground=N…)` `_balcony(m, c)` `_wbalcony(m, c)` `_gallery(m, c)` `_veranda(m, c, d=2.2, lace_=False, h=2.6)` `_porch(m, c)` `_stoep(m, c)` `_stair(m, c)` `_band(m, c)` `_quoins(m, c)` `_awning(m, c)` `_dome(m, c)` `bell(m, x, y, H, w=1.6, h=2.2, col=W_, paint=1)` `reg(key, name, cls, W, D, fn=None, rare=.05, role=None, ell=0, …)` `model(key, name, cls, W, D, H, floors=1, **meta)` `gambrel(m, box, H, h1, h2, axis='x', out=.35, rk='tin', rc=None, ed…)` `barn(m, W, D, H=4.2, kind='redboard', rk='tin', rc=None, door=Tr…)` `skin_g(m, B, k, W, H, h1, h2, kind)` `church(m, W, D, wall='white', rk='tile', rc=None, tower='front', t…)` `lifted(m, L, W, D, fn, posts=None, col='#6b5a48', mat=WD, y=0)` `granary(m, W, D, H, L=1.2, kind='timber', rk='slate', rc=None, ston…)` `shopfront(W, z=.4)` `from_shop(m, L, y=0, lit=.2)` |
+| homes/homelib.py | `moved(m, f, turn)` `side(m, box, k)` `clip(P, top)` `skin(m, w, line, ops, kind, z0=-1.2)` `slab(m, P, t=.09, col=W_, mat=ZN, paint=3, edge=WHITE, under='#8…)` `ridge(m, F, Ra, Rb, z, s, t, col, mat, paint, hip=None)` `roof(m, box, H, h, axis='x', out=.45, gab=.3, kind='tin', edge=W…)` `vol(m, box, H, kind='zinc', ops=None, h=0, axis='x', base=.35, …)` `win(m, o, trim=WHITE, tp=0, bars=1, leaf=2, frame='#e6e1d4', li…)` `entry(m, o, trim=WHITE, tp=0, paint=2, glass=True, steps=0, col=W_)` `flue(m, x, y, z0, z1, r=.085)` `chimney(m, x, y, z0, z1, kind='brick', s=.36)` `rail(m, x0, x1, y, z, h=.95, col=WHITE, every=.14, mat=WD, paint…)` `lace(m, x0, x1, y, z, n, d=.2, col=WHITE)` `letters(m, x0, x1, y, z0, z1, col='#efe4c2', glow=.1, seed=3)` `kit(k, W, D, H, floors, cls, **meta)` `write(k, note, only=()` `region(key, name, **info)` `listed()` `flat(m, box, H, par=.55, col=None, kind='plaster')` `openings(w, n, z, ww, wh, d, skip=()` `dress(m, o, ws, trim, tp, sur, lit=None)` `house(m, W, D, lift=0, floors=1, fh=2.9, wall='plaster', ground=N…)` `_balcony(m, c)` `_wbalcony(m, c)` `_gallery(m, c)` `_veranda(m, c, d=2.2, lace_=False, h=2.6)` `_porch(m, c)` `_stoep(m, c)` `_stair(m, c)` `_band(m, c)` `_quoins(m, c)` `_awning(m, c)` `_dome(m, c)` `bell(m, x, y, H, w=1.6, h=2.2, col=W_, paint=1)` `reg(key, name, cls, W, D, fn=None, rare=.05, role=None, ell=0, …)` `model(key, name, cls, W, D, H, floors=1, **meta)` `gambrel(m, box, H, h1, h2, axis='x', out=.35, rk='tin', rc=None, ed…)` `barn(m, W, D, H=4.2, kind='redboard', rk='tin', rc=None, door=Tr…)` `skin_g(m, B, k, W, H, h1, h2, kind)` `church(m, W, D, wall='white', rk='tile', rc=None, tower='front', t…)` `lifted(m, L, W, D, fn, posts=None, col='#6b5a48', mat=WD, y=0)` `granary(m, W, D, H, L=1.2, kind='timber', rk='slate', rc=None, ston…)` `shopfront(W, z=.4)` `from_shop(m, L, y=0, lit=.2)` |
 | homes/homes_eu.py | `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `frame_(W, H)` `_(m)` `_(m)` `galeria(W, fh)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `tents(W, H)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` `_(m)` |
 | homes/homes_farm.py | `ground(m, w, d, col=SOIL, z=.02)` `tree(m, x, y, trunk, h, r, cols, n=260, sq=.8, lean=0, tcol='#5a…)` `fm_vigna(m)` `fm_alberello(m)` `fm_ulivi(m)` `fm_meli(m)` `fm_agrumi(m)` `fm_lavanda(m)` `fm_mais(m)` `fm_rotoballe(m)` `fm_balle(m)` `fm_pagliaio(m)` `fm_hesje(m)` `fm_risaia(m)` `fm_te(m)` `fm_cafe(m)` `banana(m, x, y, h=4.0)` `fm_platanos(m)` `fm_cana(m)` `fm_fascia(m)` `fm_andenes(m)` `fm_quinoa(m)` `fm_tuna(m)` `fm_terraplen(m)` `fm_staccionata(m)` `fm_muro(m)` `fm_corral(m)` `fm_abbeveratoio(m)` `fm_mulino(m)` `fm_silo(m)` `fm_trattore(m)` `fm_arnie(m)` `fm_bambu(m)` `fm_palmeral(m)` |
 | homes/homes_pt.py | `porch(m, x, w, d, H=2.3, h=.7, kind='zinc', wins=True, y=0)` `wins(m, box, ops, **kw)` `pt_chapa(m)` `pt_pionero(m)` `pt_larga(m)` `pt_tejuela(m)` `pt_chalet(m)` `pt_obra(m)` `pt_ele(m)` `pt_estancia(m)` `pt_centro(m)` `pt_hotel(m)` `pt_galpon(m)` `pt_garaje(m)` `pt_lenera(m)` `logs(m, x0, x1, y, z0, z1, deep=.9, r=.085)` `pt_cobertizo(m)` `pt_invernadero(m)` `pt_cerco(m)` `pt_portillo(m)` `pt_pirca(m)` `pt_lena(m)` `pt_tendedero(m)` `pt_tubos(m)` `pt_lupinos(m)` `pt_huella(m)` `pt_bote(m)` `pt_iglesia(m)` `pt_escuela(m)` `pt_surtidor(m)` `pt_panaderia(m)` `pt_parada(m)` |
@@ -3847,7 +3847,7 @@ Functions another kit can import instead of drawing the thing again (`tools/blen
 | rocks/rocks.py | `ball(level=6)` `rock(kind, W, D, H, seed, planes=16, lean=.0)` `pack(V, F, size)` |
 | southern/harbour.py | `lit(M)` `ro(s, Y, d)` `wall(M, x0, x1, y0, y1, z0, z1, cols=CO, h=1.7, lod=0, r=None)` `pane(M, axis, at, s, u, z, w, h, on, frame=CRM, rnd=False, lod=0…)` `lace(M, axis, at, u0, u1, z, h, col, lod, up=False, step=.36)` `mix(a, b, t)` `shell(M, c, yaw, H, W, L, back, lod)` `opera(lod)` `deck(x)` `bridge(lod)` `brfence(lod)` `store(lod, n=5, w=7.2)` `bond(lod)` `tavern(lod)` `terr(lod, n=4, w=5.4)` `pier(lod)` `arcade(lod)` `civic(lod)` `parkwall(lod)` `cathedral(lod)` `townhall(lod)` `levels(path)` |
 | southern/southern.py | `glow(*a, **k)` `win(M, x, Y, z, w, h, lit=False, s=1, frame=WHT)` `veranda(M, x0, x1, Y, d, z, n, roof=TIN, post=WHT, floor=WOOD, rise…)` `kar(lod)` `karb(lod)` `ute(lod)` `van(lod)` `bench(lod)` `fence(lod)` `rocks(lod)` `sign(lod)` `flag(lod)` `stall(lod)` `roo(lod)` `stack(lod, H=45, R=11, sd=1, M=None, x=0, y=0)` `stackb(lod)` `stackc(lod)` `arch(lod)` `boardwalk(lod)` `heli(lod)` `cows(lod)` `hay(lod)` `pub(lod, C='#f0e6cc', T=GREEN)` `surfclub(lod)` `jetty(lod)` `surfers(lod)` `hotel(lod)` `headframe(lod)` `spoil(lod)` `emu(lod)` `windpump(lod)` `turbine(lod)` `roadtrain(lod)` `tank(lod)` `ruin(lod)` `church(lod)` `camel(lod)` `ironhouse(lod)` `lodge(lod, w=9, f=3, C='#8a6a4a', R='#4a5654')` `lodgeb(lod)` `powerhouse(lod)` `snowpole(lod)` `koala(lod)` `logs(lod)` `cabin(lod)` `birds(M, spots, body, crest, n)` `cockatoo(lod)` `galah(lod)` `ibis(lod)` `lift(lod)` `ferry(lod)` `wharf(lod)` `tower(lod)` `office(lod, H=118, w=17, d=15, C='#54707e', L='#8fa6b0', crown=True)` `officeb(lod)` `officec(lod)` `lamp(lod)` `rail(lod)` `yacht(lod)` `liner(lod)` `bus(lod)` |
-| town/town.py | `arc(w, rise, n)` `pointed(w, rise, n)` `wall(m, x0, x1, z0, z1, y, ops, col, mat, paint, step=1.3, revea…)` `surround(m, o, y, b=.15, p=.05, col=STONE, sill=True, key=False, foo…)` `glazing(m, o, y, frame='#cfc8b8', bars=2, leaf=2, lit=.0, curtain=T…)` `shutters(m, o, y, how=None, louvre=True, b=.15)` `window(m, o, y, sh=True, lit=None, sur=STONE, louvre=True, how=Non…)` `flowerbox(m, x, y, z, w, cols=('#b53a3a', '#c9575f', '#d98aa0')` `door(m, o, y, col=OAK, studs=False, glass=False, paint=0)` `balcony(m, x, z, w, y, dp=.85, plants=True)` `eaves(m, W, H, D, out=.75, pitch=.32, raft=.5, gutter=True, col=T…)` `chimney(m, x, y, z, h=1.3)` `downpipe(m, x, H, out=.75)` `cables(m, W, z, box=None, drop=None)` `lamp(m, x, z, r=.72)` `ivy(m, x0, x1, z0, z1, n=420, cols=('#4a6233', '#3d5429', '#5d7…)` `awning(m, x0, x1, z, dp=1.5, drop=.55, stripes=8)` `pot(m, x, y, r=.26, h=.42, tall=.9, cols=('#4f6a38', '#5d7a42',…)` `steps(m, x, w, n=4, y=0, tread=.3, rise=.165, side=True, col=STON…)` `body(m, W, H, D, ops, col='#ffffff', mat=PL, paint=1, base=None,…)` `sides(m, W, H, D)` `recess(m, o, W, col='#ffffff', mat=PL, paint=1)` `house(W, H, floors, **meta)` `rows(xs, z, w, h, **k)` `arcata(m)` `portale(m)` `torre(m)` `bottega(m)` `palazzo(m)` `stretta(m)` `loggia(m)` `osteria(m)` `alta(m)` `rimessa(m)` `voltone(m)` `giardino(m)` `thing(f)` `tavolini(m)` `vasi(m)` `limoni(m)` `cestino(m)` `panca(m)` `colonnino(m)` `vespa(m)` `bici(m)` `ciuffo(m)` `ciuffi(m)` `costales(m)` `mecedora(m)` `carreta(m)` `bake(m, street)` `pack(V, I)` `write(path, names, note, only=()` |
+| town/town.py | `arc(w, rise, n)` `pointed(w, rise, n)` `wall(m, x0, x1, z0, z1, y, ops, col, mat, paint, step=1.3, revea…)` `surround(m, o, y, b=.15, p=.05, col=STONE, sill=True, key=False, foo…)` `glazing(m, o, y, frame='#cfc8b8', bars=2, leaf=2, lit=.0, curtain=T…)` `shutters(m, o, y, how=None, louvre=True, b=.15)` `window(m, o, y, sh=True, lit=None, sur=STONE, louvre=True, how=Non…)` `flowerbox(m, x, y, z, w, cols=('#b53a3a', '#c9575f', '#d98aa0')` `door(m, o, y, col=OAK, studs=False, glass=False, paint=0)` `balcony(m, x, z, w, y, dp=.85, plants=True)` `eaves(m, W, H, D, out=.75, pitch=.32, raft=.5, gutter=True, col=T…)` `chimney(m, x, y, z, h=1.3)` `downpipe(m, x, H, out=.75)` `cables(m, W, z, box=None, drop=None)` `lamp(m, x, z, r=.72)` `ivy(m, x0, x1, z0, z1, n=420, cols=('#4a6233', '#3d5429', '#5d7…)` `awning(m, x0, x1, z, dp=1.5, drop=.55, stripes=8)` `pot(m, x, y, r=.26, h=.42, tall=.9, cols=('#4f6a38', '#5d7a42',…)` `steps(m, x, w, n=4, y=0, tread=.3, rise=.165, side=True, col=STON…)` `body(m, W, H, D, ops, col='#ffffff', mat=PL, paint=1, base=None,…)` `sides(m, W, H, D)` `recess(m, o, W, col='#ffffff', mat=PL, paint=1)` `house(W, H, floors, **meta)` `rows(xs, z, w, h, **k)` `arcata(m)` `portale(m)` `torre(m)` `bottega(m)` `palazzo(m)` `stretta(m)` `loggia(m)` `osteria(m)` `alta(m)` `rimessa(m)` `voltone(m)` `giardino(m)` `thing(f)` `tavolini(m)` `vasi(m)` `limoni(m)` `cestino(m)` `panca(m)` `colonnino(m)` `vespa(m)` `bici(m)` `ciuffo(m)` `ciuffi(m)` `costales(m)` `mecedora(m)` `carreta(m)` `bake(m, street)` `pack(V, I)` `backs(lod)` `write(path, names, note, only=()` |
 | town/town_andes.py | `kit(k, W, H, floors, **meta)` `frame(m, o, y, b=.13, p=.05, sill=True, col=W_, paint=3, hood=Fal…)` `porton(m, o, y, lit=None, half=False, leafs=2, postigo=True)` `ventana(m, o, y, bars=False, **k)` `reja(m, o, y, out=.0, col=IRON, paint=0)` `zocalo(m, W, ops, h=.85, line=True, mat=PL, col=W_, paint=3)` `canasto(m, x, y, z, r=.2, cols=('#c9463a', '#d98aa0', '#e8c23a', '#…)` `balcon(m, x0, x1, z, dp=1.0, top=None, style='x', post=2.0, roof=F…)` `alero(m, W, H, D, out=1.15, pitch=.42)` `casabaja(m)` `balconada(m)` `cafe(m)` `tienda(m)` `ventanales(m)` `corredor(m)` `estrecha(m)` `solar(m)` `enredadera(m, x, z0, z1, n=320, y=.1)` `oriel(m, x, z=.75, w=1.5, h=2.4, dp=.45)` `casona(m)` `rosada(m)` `accesoria(m)` `hotel(m)` `azul(m)` `patio(m)` `losa(m, W, z, D, out=.35)` `columnas(m, W, z0, z1, xs)` `varillas(m, W, H, D, n=3)` `tanque(m, x, y, z)` `ropa(m, x0, x1, y, z)` `cortina(m, o, y, open_=0.)` `vano(m, o, y, grille=True, lit=None)` `puerta(m, o, y)` `ladrillo(m)` `granero(m)` `escalera(m)` `humilde(m)` `azulejo(m)` `muro(m)` `toritos(m, z, y)` `cumbre(H, D, out, pitch)` `inca(m, W, ops, h, batter=.16)` `dintel(m, o, y)` `casainca(m)` `adobe_(m)` `posada(m)` `chicheria(m)` `celeste(m)` `cancha(m)` |
 | town/town_asia.py | `kit(k, W, H, floors, **meta)` `roof(m, W, z, y0, y1, pitch=.42, col=KAWARA, rows=True, over=.12)` `top(m, W, H, D, out=.95, pitch=.42)` `koshi(m, x0, x1, z0, z1, y=.12, step=.085, col=SUMI, lit=.4, base…)` `mushiko(m, x0, x1, z0, z1)` `noren(m, x0, x1, z, h=.75, y=.35, n=4, paint=2)` `inuyarai(m, x0, x1, h=.95, out=.5)` `chochin(m, x, y, z, r=.2, red=False)` `sudare(m, x0, x1, z0, z1, y=.16)` `amado(m, o, lit=0)` `frame(m, W, H, D, ops, zmid)` `machiya(m)` `omise(m)` `ochaya(m)` `kura(m)` `hei(m)` `kissa(m)` |
 | town/town_cape.py | `kit(k, W, H, floors, **meta)` `gable(m, x, w, H, h, y=.06, style=0, depth=.45, window=True)` `pitched(m, W, H, D, col=THATCH, mat=WD, out=.45, h=2.9, ends=LIME)` `sash(m, o, y=0, sh=True)` `stoep(m, W, d=1.7, h=.36, gap=None, col=STEEN)` `lace(m, x0, x1, y, z0, z1, posts, roof=None, rail=False, d=0)` `sink(m, x0, x1, y0, y1, z0, z1)` `opstal(m)` `gewel(m)` `broekie(m)` `winkel(m)` `admiral(m)` `karoo_(m)` `tuinmuur(m)` |
