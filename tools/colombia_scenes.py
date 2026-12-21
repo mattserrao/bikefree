@@ -354,7 +354,7 @@ def cartagena():
     S['life'].update(name='Cartagena', birds={'low': 'gallinazo', 'high': 'gallinazo'}, ravens=0, eagles=0, gulls=10, cows=[]); S['life'].pop('smallBirds', None)
     S['finishView'] = {**FINISH_VIEW, 'coastM': 20, 'bearingDeg': 126, 'side': 'right', 'pushM': 4, 'liftM': 7, 'pitchDeg': 12, 'arcM': 7, 'arcUpM': 4}
     # [colombia finish] Getsemaní and the walled town: houses with stone portals, roofed balconies and barred windows, close on both sides; a clear sunset, not a pink one
-    I.old_town(S, [(496, 592), (5096, 5828), (DIE - 48, FIN - 40)], seed=21, sun=(11, 258), baked='golden', region='cartagena', colours={'top': '#3f6cae', 'horizon': '#d9b49a', 'sun': '#ffc282', 'hemiSky': '#e6dcd2', 'hemiGround': '#a08a74'}, hemiI=1.8, sunI=3.2, exposure=1.12, saturation=.9, air=.35,
+    I.old_town(S, [(496, 592), (5096, 5828), (DIE - 48, FIN - 40)], seed=21, sun=(11, 258), baked='golden', region='cartagena', colours={'top': '#3f6cae', 'horizon': '#d9b49a', 'sun': '#ffd9ad', 'hemiSky': '#e6dcd2', 'hemiGround': '#a08a74'}, hemiI=1.8, sunI=3.2, exposure=1.12, saturation=.9, air=.35,
                lines=True, tone=1.0, busy=[(5290, 5490), (DIE - 40, DIE + 260), (FIN - 260, FIN)], open=[[10.420466, -75.545422, 9], [10.42190, -75.55108, 20], [10.42354, -75.55070, 20], [10.42012, -75.54520, 4]], grade={'saturation': .94, 'contrast': .08, 'warm': .04, 'lift': .02, 'sun': 1.12, 'sky': 1.04})
     S['preview'] = {'positionM': 14400, 'camera': 'chase'}; return S
 

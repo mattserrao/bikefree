@@ -27,7 +27,7 @@
   "verge": {"markers": {"units": "km", "locale": "it", "climbs": []}, "poles": [], "posts": [], "debris": [], "reachM": 1300},
   "terrainBuild": {"lakes": true, "padM": 8000, "coarseM": 40, "fineM": 900, "fineCellM": 10, "minLakeHa": 3, "osmWater": true},
   "timeOfDay": "morning",
-  "lighting": {"baked": "morning", "sun": {"elev": 14, "az": 71}, "windowM": 6000, "shade": [1, 0.62], "fine": {"spanM": 170, "aheadM": 45, "zones": [[20900, 21895]]}, "tune": {"elev": 14, "az": 71, "top": "#3d6ea8", "horizon": "#93adc6", "sun": "#ffc98c", "hemiSky": "#eadcc6", "hemiGround": "#8f7c66", "hemiI": 1.95, "sunI": 3.5, "exposure": 1.12}},
+  "lighting": {"baked": "morning", "sun": {"elev": 14, "az": 71}, "windowM": 6000, "shade": [1, 0.62], "fine": {"spanM": 170, "aheadM": 45, "zones": [[20900, 21895]]}, "tune": {"elev": 14, "az": 71, "top": "#3d6ea8", "horizon": "#93adc6", "sun": "#ffdcb0", "hemiSky": "#eadcc6", "hemiGround": "#8f7c66", "hemiI": 1.95, "sunI": 3.5, "exposure": 1.12}},
   "mountainRoad": {"tunnels": [], "waterfalls": [], "guardwalls": [{"fromM": 12000, "toM": 20870, "dropM": 4, "openAtBuildingsM": 14, "stones": ["#a59d8c", "#b3aa97", "#978f7f", "#bdb4a2", "#a39678"]}], "culverts": {"fromM": 0, "toM": 20000, "minDepthM": 3.5, "maxCount": 24}},
   "bridges": [],
   "signs": [],
@@ -64,5 +64,4 @@
   "homes": {"set": "tuscany", "map": true, "seed": 528},
   "sights": [{"name": "Torre del Mangia", "lat": 43.318, "lon": 11.3317, "heightM": 102, "wideM": 12, "minDeg": 3}],
   "scrub": {"kinds": {"tussock": 2, "bush": 1, "garrigue": 2}, "perHa": 50, "stones": 0.2, "tufts": 0.8, "tuftTint": [0.64, 0.74, 0.38], "edge": {"bush": 3, "sapling": 2, "bracken": 3}},
-  "relief": {"amount": 0.5, "drama": 0.15, "sharpen": 0.6, "gullyM": 380, "depth": 0.12}
-}
+  "relief": {"amount": 0.5, "drama": 0.15, "sharpen": 0.6, "gullyM": 380, "depth": 0.12}, "treeRows": [{"fromM": 15500, "toM": 16100, "lateralM": 11, "everyM": 13, "species": ["cipresso0", "cipresso1", "leccio0"], "gap": 0.3}]}

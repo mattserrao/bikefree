@@ -252,12 +252,27 @@ def fraese(lod):
 
 
 def snokant(lod, h=3.4):
-    """A ploughed snow wall, 6.3 m along x and 3.4 m high: a sheer cut face with its winter's layers, a rounded top."""
-    M = K.Mesh(f'snokant-{lod}'); n = (8, 5, 3)[lod]; R = random.Random(12); H = [h + R.uniform(-.3, .3) for _ in range(n + 1)]; H[-1] = H[0]; Z = (-.4, .9, 1.5, 2.3)
+    """A ploughed snow wall, 6.3 m along x and 3.4 m high: a sheer cut face with its winter's layers, a rounded top.
+    [visual review, 21 Dec 2026] (owner: "blank white slabs" at Glockner km 16-20): the face is fluted by the blower's bites (each strip set
+    back a little, so it catches the light in columns), the winter's snowfalls show as eight bands from blue-grey old snow at the foot to
+    fresh white under the lip, with thin grey dust lines between some, and the top is lumpy and overhangs a hand's width."""
+    M = K.Mesh(f'snokant-{lod}'); n = (12, 6, 3)[lod]; R = random.Random(12); H = [h + R.uniform(-.35, .3) for _ in range(n + 1)]; H[-1] = H[0]
+    Y = [R.uniform(-.05, .14) for _ in range(n + 1)]; Y[-1] = Y[0]
+    bands = 8 if lod == 0 else (4 if lod == 1 else 2)
+    tone = ['#b9c8d6', '#c9d6e2', '#d6e1ea', '#cfd9e2', '#dfe8ef', '#e6eef4', '#eef3f7', SNO]
+    dust = '#9aa1a3'
     for k in range(n):
-        x0, x1 = -3.15 + 6.3 * k / n, -3.15 + 6.3 * (k + 1) / n; h0, h1 = H[k], H[k + 1]
-        for i, c in enumerate((SNO_B, '#d3dfe9', '#e6eef5', SNO)): a, b0, b1 = Z[i], (h0 if i == 3 else Z[i + 1]), (h1 if i == 3 else Z[i + 1]); M.face([(x0, 0, a), (x1, 0, a), (x1, 0, b1), (x0, 0, b0)][::-1], c)
-        for y0, y1, d0, d1 in ((0, -1.6, 0, .1), (-1.6, -5.4, .1, -2.1)): M.face([(x0, y0, h0 + d0), (x1, y0, h1 + d0), (x1, y1, h1 + d1), (x0, y1, h0 + d1)][::-1], SNO)
+        x0, x1 = -3.15 + 6.3 * k / n, -3.15 + 6.3 * (k + 1) / n; h0, h1 = H[k], H[k + 1]; y0, y1 = Y[k], Y[k + 1]
+        zs = [-.4 + (min(h0, h1) - .2 + .4) * b / bands for b in range(bands)]
+        for b in range(bands):
+            a = zs[b]; top = b == bands - 1; c = tone[round(b * (len(tone) - 1) / max(1, bands - 1))]
+            b0, b1 = (h0, h1) if top else (zs[b + 1], zs[b + 1])
+            M.face([(x0, y0, a), (x1, y1, a), (x1, y1, b1), (x0, y0, b0)][::-1], c)
+            if lod == 0 and b in (1, 3, 5) and not top: M.face([(x0, y0 - .005, b0 - .03), (x1, y1 - .005, b1 - .03), (x1, y1 - .005, b1 + .01), (x0, y0 - .005, b0 + .01)][::-1], dust)
+        lip = .12 if lod < 2 else 0
+        for ya, yb, d0, d1, c in ((min(y0, y1) - lip, -1.6, .06, .14, '#f4f7fa'), (-1.6, -5.4, .14, -2.1, SNO)):
+            M.face([(x0, ya if c != SNO else ya, h0 + d0), (x1, ya, h1 + d0), (x1, yb, h1 + d1 + (R.uniform(-.05, .08) if lod == 0 else 0)), (x0, yb, h0 + d1)][::-1], c)
+        if lip: M.face([(x0, y0, h0), (x1, y1, h1), (x1, min(y0, y1) - lip, h1 + .06), (x0, min(y0, y1) - lip, h0 + .06)][::-1], '#eef3f7')
     return M
 
 

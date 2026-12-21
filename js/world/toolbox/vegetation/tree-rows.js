@@ -11,12 +11,27 @@ const inside = (pts, x, z) => {
   return c;
 };
 
-export function planTreeRows(rows, route, index, heightAt, buildings = [], { tileM = 192, clearM = 4.6 } = {}) {
+// [visual review, 21 Dec 2026] a row with "ring": [[lat, lon], …] is a plot, not a row: trees on a grid of spacingM (jittered) inside the
+// mapped lawn, clear of every road and house (owner: "on the real lawns" — the Kōkyo Gaien's black pines). Needs opts.toLocal.
+export function planTreeRows(rows, route, index, heightAt, buildings = [], { tileM = 192, clearM = 4.6, toLocal = null } = {}) {
   const tiles = {}, taken = new Set(), end = (route.turnS || route.total) - 1;
   const grid = new Map();
   for (const b of buildings) if (b.pts) for (let i = Math.floor((b.x - b.r) / 60); i <= Math.floor((b.x + b.r) / 60); i++) for (let j = Math.floor((b.z - b.r) / 60); j <= Math.floor((b.z + b.r) / 60); j++) { const k = `${i},${j}`; (grid.get(k) || grid.set(k, []).get(k)).push(b); }
   const built = (x, z) => (grid.get(`${Math.floor(x / 60)},${Math.floor(z / 60)}`) || []).some((b) => inside(b.pts, x, z));
   rows.forEach((w, n) => {
+    if (w.ring) {
+      if (!toLocal) return; const R = randomSequence(8100 + n * 17), sp = w.species || ['platane0'], pts = w.ring.map(([la, lo]) => { const q = toLocal(la, lo); return [q.x, q.z]; }), S = w.spacingM || 9, edge = w.edgeM ?? 1.5;
+      const xs = pts.map((q) => q[0]), zs = pts.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+      const toEdge = (x, z) => { let d = 1e9; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [ax, az] = pts[j], [bx, bz] = pts[i], ex = bx - ax, ez = bz - az, l = ex * ex + ez * ez || 1, u = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / l)); d = Math.min(d, Math.hypot(x - ax - ex * u, z - az - ez * u)); } return d; };
+      for (let x = x0 + S / 2; x < x1; x += S) for (let z = z0 + S / 2; z < z1; z += S) {
+        const a = R(), b = R(), c = R(), px = x + (a - .5) * S * .7, pz = z + (b - .5) * S * .7; if (c < (w.gap || 0)) continue;
+        if (!inside(pts, px, pz) || toEdge(px, pz) < edge || index.nearest(px, pz, clearM + 1) || built(px, pz)) continue;
+        const spot = `${Math.round(px / 5)},${Math.round(pz / 5)}`; if (taken.has(spot)) continue; taken.add(spot);
+        const s = (w.scale || 1) * (.85 + a * .3);
+        (tiles[`row:${Math.floor(px / tileM)},${Math.floor(pz / tileM)}`] ||= []).push({ x: px, y: heightAt(px, pz) - .05, z: pz, sp: sp[Math.floor(c * 7.3 * sp.length) % sp.length], v: 0, s, sy: s * (w.squat ?? 1) * (.95 + b * .1), rot: c * 6.283 });
+      }
+      return;
+    }
     const R = randomSequence(8100 + n * 17), sp = w.species || ['platane0'], every = w.everyM || 12, sides = w.sides === 'left' ? [-1] : w.sides === 'right' ? [1] : [-1, 1];
     for (let m = w.fromM; m <= Math.min(end, w.toM); m += every) for (const sg of sides) for (let r = 0; r < (w.rows || 1); r++) {
       const a = R(), b = R(), c = R(); if (a < (w.gap || 0)) continue;

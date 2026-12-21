@@ -209,7 +209,7 @@ def haleakala():
 
 
 # ====================================================================================== Wuling Pass
-DAWN, AZUL, MEI, BAM = ['h', '#2f7a74', '#f3efe4', '#2f7a74'], ['h', '#3f7fae', '#f3efe4', '#d8432f'], ['h', '#e88fb0', '#f3efe4', '#b5342a'], ['h', '#8fa04c', '#f3efe4', '#2f7a74']
+DAWN, AZUL, MEI, BAM = ['h', '#2f7a74', '#f3efe4', '#2f7a74'], ['h', '#3f7fae', '#f3efe4', '#d8432f'], ['h', '#e88fb0', '#f3efe4', '#b5342a'], ['h', '#e88fb0', '#f3efe4', '#8fa04c']
 def wuling():
     rid = 'wuling'; L = line(rid); END = (len(L) - 1) * 10; FIN = END - 60; R = random.Random(181); DAY, RED, NOR, XIA, KEN, SHI, HEH = 4070, 7080, 8720, 9220, 11470, 12400, 12820
     S = island(rid, 'Wuling Pass', 'Taroko, Taiwan',
@@ -300,7 +300,7 @@ def snaefell():
     info, town, alt = sign('im')
     C = ((HAIR, 34), (2500, 22), (GOO, 34), (8400, 20), (VER, 20), (BUN - 90, 22), (WIN, 34), (15600, 20), (KEP, 34), (KAT, 20), (CREG, 40), (BRA, 28), (HIL, 30), (CRO, 22), (SIG, 30), (BED, 24), (GOV, 26))
     S['raceDay'] = AL.race(FIN, END, [(0, 160, .9, 2, .84, 'Ramsey'), (HAIR - 70, HAIR + 70, 1.0, 2, .9, 'Ramsey Hairpin'), (GOO - 70, GOO + 70, .9, 2, .9, 'The Gooseneck'), (GUT - 30, GUT + 40, .3, 1, .88, 'Guthrie’s'), (BOX - 30, BOX + 40, .4, 2, .88, 'Mountain Box'), (BUN - 120, BUN + 120, 1.0, 2, .93, 'The Bungalow'), (TOP - 40, TOP + 40, .4, 2, .92, 'The top'), (WIN - 50, WIN + 50, .5, 2, .88, 'Windy Corner'), (KEP - 40, KEP + 40, .5, 2, .88, 'Keppel Gate'), (CREG - 130, CREG + 110, 1.2, 3, .95, 'Creg-ny-Baa'), (BRA - 40, BRA + 40, .4, 2, .88, 'Brandish'), (HIL - 60, HIL + 60, .7, 2, .9, 'Hillberry'), (SIG - 50, SIG + 50, .7, 2, .9, 'Signpost Corner'), (GOV - 60, GOV + 60, .8, 2, .92, 'Governor’s Bridge'), (FIN - 420, FIN - 120, 1.2, 3, .96, 'Glencrutchery Road'), (FIN - 120, END, 1.5, 3, .99, 'The Grandstand')],
-                           ['CREG-NY-BAA', 'GO ON LAD', 'GO ON LASS', 'ELLAN VANNIN', 'WATCH THE SHEEP', 'DIG IN', 'THREE LEGS!', 'ALLEZ ALLEZ', 'HOLD ON TIGHT', 'TRAA DY LIOOAR', 'FLAT OUT', 'HELLO FAIRIES', 'YESSIR'], 191, [MAN, GORSE, MAN, FELL, SEA], EN, kom=[(GOO, 'The Gooseneck'), (TOP, 'Snaefell Mountain')])
+                           ['CREG-NY-BAA', 'GO ON LAD', 'GO ON LASS', 'ELLAN VANNIN', 'WATCH THE SHEEP', 'DIG IN', 'THREE LEGS!', 'ALLEZ ALLEZ', 'HOLD ON TIGHT', 'TRAA DY LIOOAR', 'FLAT OUT', 'HELLO FAIRIES', 'YESSIR'], 191, [GORSE, FELL, SEA], EN, kom=[(GOO, 'The Gooseneck'), (TOP, 'Snaefell Mountain')])
     S['raceDay']['fanShirts'] = ['#cf142b', '#f4f2ea', '#2f5f44', '#f2c81e', '#a8569a']
     S['boards'] = [info(60, 'The Mountain Road', 'Douglas 14 miles'), town(HAIR - 110, 'Ramsey Hairpin'), town(GOO - 110, 'The Gooseneck'), town(GUT - 90, 'Guthrie’s'), town(BOX - 90, 'Mountain Box'), town(HUT - 80, 'The Black Hut'), town(VER - 100, 'The Verandah'), alt(BUN - 140, 'The Bungalow', 414, side='right'), alt(TOP - 60, 'The top of the road', 424), town(WIN - 110, 'Windy Corner'), town(KEP - 100, 'Keppel Gate'), town(KAT - 60, 'Kate’s Cottage'), town(CREG - 180, 'Creg-ny-Baa'), town(BRA - 110, 'Brandish'), town(HIL - 110, 'Hillberry'), town(CRO - 80, 'Cronk-ny-Mona'), town(SIG - 100, 'Signpost Corner'), town(BED - 70, 'Bedstead'), town(GOV - 100, 'Governor’s Bridge'), info(FIN - 440, 'Grandstand', '¼ mile')]
     P = S['place']; up, dn = hill(rid); T = {m: turn(rid, m) for m, _ in C}

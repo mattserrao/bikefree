@@ -19,7 +19,8 @@ export const COUNTRIES = {
   Argentina: { name: 'ARGENTINA', colors: ['#75aadb', '#f2efe6', '#f2b21c', '#1d2430'], flag: ['ar'], cheers: ['¡VAMOS ARGENTINA!', '¡AGUANTE!', '¡DALE, DALE!', '¡FUERZA!'] },
   Colombia: { name: 'COLOMBIA', colors: ['#f2c818', '#003893', '#ce1126', '#1d2430'], flag: ['co'], cheers: ['¡VAMOS COLOMBIA!', '¡QUÉ VIVA COLOMBIA!', '¡DALE, DALE!', '¡ÁNIMO!'] },
   Greece: { name: 'ΕΛΛΑΔΑ', colors: ['#0d5eaf', '#f2efe6', '#1d2430', '#2f6f9a'], flag: ['gr'], cheers: ['ΠΑΜΕ ΕΛΛΑΔΑ', 'ΕΛΑ!', 'ΠΑΜΕ!', 'ΜΠΡΑΒΟ!'] },
-  'Isle of Man': { name: 'ELLAN VANNIN', colors: ['#cf142b', '#f2efe6', '#1d2430', '#2f5f44'], flag: ['im'], cheers: ['ELLAN VANNIN', 'TRAA DY LIOOAR', 'GO ON!', 'DIG IN!'] },
+  'Isle of Man': { name: 'ELLAN VANNIN', colors: ['#cf142b', '#f2efe6', '#1d2430', '#2f5f44'], flag: null,   // (visual review, 21 Dec: owner — no Manx emblem on the boards; drawn small it read as a swastika)
+    cheers: ['ELLAN VANNIN', 'TRAA DY LIOOAR', 'GO ON!', 'DIG IN!'] },
   Japan: { name: '日本', colors: ['#bc002d', '#f2efe6', '#1f2a4a', '#1d2430'], flag: ['jp'], cheers: ['がんばれ！', '頑張れ日本', 'ファイト！', 'いけいけ！'] },
   Morocco: { name: 'المغرب', colors: ['#c1272d', '#006233', '#f2efe6', '#1d2430'], flag: ['ma'], cheers: ['DIMA MAGHRIB', 'YALLA!', 'ALLEZ LE MAROC', 'يلا'] },
   'New Zealand': { name: 'AOTEAROA', colors: ['#1d2430', '#f2efe6', '#00247d', '#cc142b'], flag: ['nz'], cheers: ['KIA KAHA', 'KIA KAHA AOTEAROA', 'GO KIWIS', 'CHUR!'] },

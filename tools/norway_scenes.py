@@ -28,7 +28,7 @@ from japan_scenes import line, near
 from newzealand_scenes import falls, row, suite
 from citylib import dem
 
-NO, KNIT, SEA, SNOW = ['no'], ['h', '#a5342a', '#f2efe6', '#1f2f5c'], ['h', '#2f6f86', '#f2efe6', '#2f6f86'], ['h', '#dbe6f0', '#1f3f66', '#dbe6f0']
+NO, KNIT, SEA, SNOW = ['no'], ['h', '#1f2f5c', '#a5342a', '#1f2f5c'], ['h', '#2f6f86', '#f2efe6', '#2f6f86'], ['h', '#dbe6f0', '#1f3f66', '#dbe6f0']
 WORDS = ['HEIA!', 'HEIA HEIA!', 'KOM IGJEN!', 'STÅ PÅ!', 'OPP OPP OPP', 'BRA!', 'SNART FRAMME', 'GO ON!', 'HEIA INGRID', 'HEIA LARS', 'KLATRE!', 'TØFT!']
 CARS = ('no_bil', 'no_bilb', 'no_bobil', 'no_bil')
 TREES = {'bjork0': 'bjork', 'bjork1': 'bjork', 'rogn0': 'rogn', 'older0': 'older', 'furu0': 'furu', 'furu1': 'furu', 'furu2': 'furu', 'vinterbjork0': 'vinterbjork', 'vinterbjork1': 'vinterbjork'}
@@ -389,8 +389,8 @@ def dalsnibba():
     S['atmosphere'] = {'fogNearM': 14000, 'fogFarM': 160000, 'airDensity': .000015, 'airFalloff': .0018, 'haze': .06}
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'A cool clear morning', 'clouds': 'Cloud in the fjord', 'rain': 'Sleet at the top'}}
     S['farLand'] = {'file': 'routes/scenes/dalsnibba-far.json', 'nearM': 9400, 'holeM': 6800, 'visibilityM': 110000}; S['water'] = {'lakeReachM': 5000}
-    w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.14, 'warm': .01, **o}
-    S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [w(0, 700, surface='fresh', tone=1.1, pavedM=6.2, centre=.4), w(700, TOLL, pavedM=6.4, centre=.85, patches=.25), w(TOLL, END, pavedM=5.8, centre=0, patches=.35)]}
+    w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.24, 'warm': .05, **o}
+    S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [w(0, 700, surface='fresh', tone=1.1, warm=.01, pavedM=6.2, centre=.4), w(700, TOLL, pavedM=6.4, centre=.85, patches=.25), w(TOLL, END, pavedM=5.8, centre=0, patches=.35)]}
     S['groundMesh'].update(easeM=[7, 26], fineRoad=True); S['switchbacks'] = True; S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .6, 'color': '#868a8b'}
     S['verge']['markers']['climbs'] = [{'name': 'Dalsnibba', 'fromM': 100, 'toM': FIN}]; S['verge']['debris'] = [{'fromM': 11000, 'toM': 19400, 'density': .35}]
     S['mountainRoad'].update(waterfalls=falls('dalsnibba', ((300, 9500),), R, n=20, reach=(220, 1200), gap=320), guardwalls=[{'fromM': 900, 'toM': TOLL, 'dropM': 3, 'openAtBuildingsM': 14}, {'fromM': TOLL + 60, 'toM': FIN - 90, 'dropM': 2.5}], culverts={'fromM': 900, 'toM': END, 'minDepthM': 2, 'maxCount': 50}, chevrons={'fromM': 700, 'chevronDeg': 55},

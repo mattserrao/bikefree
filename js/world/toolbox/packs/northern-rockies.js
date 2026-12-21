@@ -23,17 +23,24 @@ const BARK = 1, CEDAR = 2, PINE = 3, ASPEN = 4, ASPENLEAF = 5, LICHEN = 6, DEAD 
  * chase camera: the shaded inside of the tree).
  */
 function whorl(r, h, seg, droop, jag, rand) {
-  const n = seg * 2, pos = [0, h, 0], idx = [];
+  // [visual review, 21 Dec 2026] a tier in two rings, not one fan: a soft shoulder of foliage half way out (raised, a little
+  // lumpy) and the jagged tips beyond, with normals bent toward the tier's own dome, so a near spruce reads as a mass of
+  // needles in light and shade instead of a stack of flat-faceted paper stars (owner: "flat-cone conifers", Fuji, Furka, GTTS)
+  const n = seg * 2, pos = [0, h, 0], idx = [], mid = [];
   for (let i = 0; i < n; i++) {
     const a = i / n * Math.PI * 2 + (rand() - .5) * .2, tip = i % 2 === 0;
     const rr = r * (tip ? 1 + (rand() - .5) * .22 : 1 - jag * (.8 + rand() * .4));
     const y = tip ? -droop * r * (.6 + rand() * .6) : -droop * r * .15 + h * .08;
     pos.push(Math.cos(a) * rr, y, Math.sin(a) * rr);
+    const am = a + Math.PI / n, rm = r * (.5 + rand() * .1); mid.push(Math.cos(am) * rm, h * (.42 + rand() * .1) - droop * r * .2, Math.sin(am) * rm);
   }
-  for (let i = 0; i < n; i++) idx.push(0, 1 + ((i + 1) % n), 1 + i);
+  pos.push(...mid);
+  for (let i = 0; i < n; i++) { const o = 1 + i, o2 = 1 + ((i + 1) % n), m = 1 + n + i; idx.push(0, 1 + n + ((i + 1) % n), m, m, o2, o, m, 1 + n + ((i + 1) % n), o2); }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-  return g;
+  const N = g.attributes.normal, P = g.attributes.position, cy = -r * .6;
+  for (let i = 0; i < N.count; i++) { const x = P.getX(i), y = P.getY(i) - cy, z = P.getZ(i), l = Math.hypot(x, y, z) || 1, k = .6; const nx = N.getX(i) * (1 - k) + x / l * k, ny = N.getY(i) * (1 - k) + y / l * k, nz = N.getZ(i) * (1 - k) + z / l * k, m = Math.hypot(nx, ny, nz) || 1; N.setXYZ(i, nx / m, ny / m, nz / m); }
+  g.userData.keepNormals = true; return g;
 }
 function underside(r, droop, seg) {
   const n = seg * 2, pos = [0, -droop * r * .25, 0], idx = [];
@@ -69,7 +76,7 @@ function conifer(seed, o, lod) {
   if (lod === 2) { b.add(cone(R * 1.02, H * (1 - crown), 6), M(0, H * crown, 0), o.colors[0]); return b.build(); }
   if (o.stubs && !lod) stubs(b, rand, o.stubs, H * .03, H * crown + 1, R * .45, (o.trunkBase ?? .34) * .8);
   b.as(0);
-  const layers = lod ? 4 : (o.layers ?? 9), seg = lod ? 5 : (o.seg ?? 7);
+  const layers = lod ? 4 : Math.round((o.layers ?? 9) * 1.5), seg = lod ? 5 : (o.seg ?? 7) + 3;   // ([visual review, 21 Dec] near: half again as many, finer tiers, more tips: a feathered spire, not a stack of skirts)
   const top = o.top === 'broken' ? .84 : 1;
   for (let k = 0; k < layers; k++) {
     const t = k / layers;
@@ -123,7 +130,7 @@ function coniferV2(seed, o, lod) {
   // dead lower twigs below and just under the lowest tiers (the forest's shaded-out branches)
   if (!lod && o.deadTwigs) { const y1 = Math.max(2, H * crown + 1.2), n = Math.min(6, o.deadTwigs); /* [clean pass] only where a kind asks: oldspruce */ b.as(DEAD); for (const pc of deadBranches(at, .7, y1, n, R * .5, seed)) b.add(pc.geometry, pc.matrix, '#8a8378'); }
   b.as(0);
-  const layers = lod ? 4 : (o.layers ?? 9), seg = lod ? 5 : (o.seg ?? 7);
+  const layers = lod ? 4 : Math.round((o.layers ?? 9) * 1.5), seg = lod ? 5 : (o.seg ?? 7) + 3;   // ([visual review, 21 Dec] near: half again as many, finer tiers, more tips: a feathered spire, not a stack of skirts)
   const top = o.top === 'broken' ? .84 : 1, droop = o.droop ?? .22;
   for (let k = 0; k < layers; k++) {
     const t = k / layers;

@@ -77,11 +77,11 @@ def beds(z, sd=0, z0=1.6):
 def krans(lod, H, sd, W=14.):
     S = Soup(); R = random.Random(sd); f = noise(sd); n = (18, 8, 3)[lod]; zs = [-2.2, 0., 1.5]; z = 1.5
     while z < H: z += R.choice((.3, .45, .6, .9, 1.5)) * (1, 1.8, 3.4)[lod]; zs.append(min(z, H))
-    X, C = [], []; off = [R.uniform(-.28, .34) for _ in zs]; cr = [R.uniform(-.42, .42) if k % 3 else R.uniform(-.9, -.4) for k in range(60)]
+    X, C = [], []; off = [R.uniform(-.12, .16) for _ in zs]; cr = [R.uniform(-.25, .25) if k % 3 else R.uniform(-.5, -.2) for k in range(60)]   # ([visual review, round 3] smaller steps between the beds and between the columns: it read as a staircase of boxes)
     for i in range(n + 1):
-        u = i / n; x = (u - .5) * W; e = max(0, abs(u - .5) * 2 - .7) / .3; top = H * (1 + .2 * f(x * .5, 3)); dip = .35 * math.sin(x * .33 + sd) + .25 * math.sin(x * .9 + sd * 2); row, col = [], []; block = cr[int(u * 9.99)]
+        u = i / n; x = (u - .5) * W; e = max(0, abs(u - .5) * 2 - .7) / .3; top = H * (1 + .2 * f(x * .5, 3)); dip = .35 * math.sin(x * .33 + sd) + .25 * math.sin(x * .9 + sd * 2); row, col = [], []; bu = u * 9.99; b0 = int(bu); bt = (bu - b0) ** 2 * (3 - 2 * (bu - b0)); block = cr[b0] * (1 - bt) + cr[b0 + 1] * bt   # (the columns ease into each other)
         for k, z in enumerate(zs):
-            zz = min(z + dip * .8 * min(1, max(0, z - 1.5) / 3), top); lean = .8 - max(0, zz) * .16 - .9 * e ** 2.2 + .5 * f(x, zz * .8) + (block if zz > 1.4 else block * .4)
+            zz = min(z + dip * .8 * min(1, max(0, z - 1.5) / 3), top); lean = .8 - max(0, zz) * .16 - .9 * e ** 2.2 + .5 * f(x, zz * .8) + .22 * f(x * 2.1 + 4, zz * 1.9) + (block if zz > 1.4 else block * .4)
             o = off[k] if zz > 1.4 else .25
             if k and k < len(zs) - 1 and zz > 1.4: row.append((x, lean + o, zz)); row.append((x, lean + off[k + 1 if k + 1 < len(off) else k] - .12, zz + (.12 if z < top else 0)))
             else: row.append((x, lean + o, zz))

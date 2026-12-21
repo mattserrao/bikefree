@@ -259,7 +259,7 @@ function body(ctx, r, k) {
       if (barn) flags |= F.BARN;
       const toward = R.toRoad && (((sg.p[0] + sg.q[0]) / 2 - r.cx) * R.toRoad.x + ((sg.p[1] + sg.q[1]) / 2 - r.cz) * R.toRoad.z) > .25 * sl;   // ([route QC, 21 Dec] owner's list: "plain white blocks" — a side or back wall the rider faces keeps all its windows)
       if (R.archetype === 'works' && !isFront) flags |= F.SPARSE;   // ([route QC] works keep a few windows round the sides: no white boxes in the view, Lavaux km 9.3)
-      if (!toward && (isBack || (!isFront && i % 2 === 1 && R.archetype !== 'chalet'))) flags |= F.SPARSE;
+      if (!toward && (isBack && R.archetype !== 'block' || (!isFront && i % 2 === 1 && R.archetype !== 'chalet' && R.archetype !== 'block'))) flags |= F.SPARSE;   // ([visual review, 21 Dec] blocks keep every wall's windows: their sides and backs stand in the view as white boxes — Dalsnibba's start, Jaizkibel, Cartagena, Siena)
       if (R.ivy && (R.seed * 13.7 % 1) < .5 + (i === 2 ? .3 : 0) && i === Math.floor(R.seed * 4)) flags |= F.IVY;
       if ((R.plinth > 1 && R.archetype !== 'chalet') || R.archetype === 'mazot') flags |= F.NOGROUND;
       if (R.parts.stair && isFront && !barn) flags |= F.UPPERDOOR;

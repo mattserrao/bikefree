@@ -60,6 +60,7 @@ async function settleAndShoot({ pos, yaw = 0, draw }) {
   if (!draw) return { ready };
   const cam = w.camera, q0 = cam.quaternion.clone(), rider = w.rider.group;   // (yaw: the head turned, the rider out of the picture)
   if (yaw) { cam.quaternion.premultiply(q0.clone().setFromAxisAngle({ x: 0, y: 1, z: 0 }, yaw * Math.PI / 180)); cam.updateMatrixWorld(true); rider.visible = false; }
+  const U = w.terrain?.uniforms?.uTime; if (U) U.value += 3;   // ([visual review, 21 Dec] as strip.mjs: the stopped clock left trees mid-swap, speckled "ghosts" (Big Sur km 11, 19.9))
   w.renderer.info.autoReset = false;
   for (let k = 0; k < 8; k++) { w.renderer.shadowMap.needsUpdate = true; w.renderer.info.reset(); w._render(); }
   const url = w.renderer.domElement.toDataURL('image/jpeg', .86), i = w.renderer.info.render, m = w.renderer.info.memory;   // (read in the same task as the draw)

@@ -16,6 +16,18 @@ LIFTED = set()   # [people v2] models whose pegs are out and whose places the ga
 for f in glob.glob(os.path.join(R, 'models/*/*.json')):
     m = re.search(r'"lifted":\[([^\]]*)\]', open(f).read()); LIFTED |= set(re.findall(r'"([^"]+)"', m[1])) if m else set()
 names = {n: v for (_, n), v in has.items()}; bad = 0
+# [visual review, 21 Dec 2026] a builder is looked up in its own kit's folder (andes' mirador has no people, colombia's has), and vehicles that
+# vehicles/regional.py now builds (regional.swap) carry none: before this, 7 of 8 routes reported were other kits' namesakes or rebuilt cars
+SWAPPED = set(re.findall(r"^\s+'([a-z0-9]+)':\s*lambda", open(os.path.join(R, 'tools/blender/vehicles/regional.py')).read(), re.M))
+KIT = {}
+for f in glob.glob(os.path.join(R, 'models/*/*.json')):
+    for k in re.findall(r'"([a-z]+_[a-z0-9]+)":\s*\{"position"', open(f).read()): KIT.setdefault(k, os.path.basename(os.path.dirname(f)))
+def built(asset):
+    k = asset.split('_', 1)[-1]
+    if k in SWAPPED: return None
+    d = KIT.get(asset)
+    if d and any(dd == d for dd, _ in has) : return has.get((d, k))
+    return names.get(k)
 for f in sorted(glob.glob(os.path.join(R, 'routes/scenes/*.json'))):
     rid = os.path.basename(f)[:-5]
     if a and rid not in a: continue
@@ -23,6 +35,6 @@ for f in sorted(glob.glob(os.path.join(R, 'routes/scenes/*.json'))):
     if not isinstance(s.get('place'), list): continue
     for p in s['place']:
         k = p.get('asset', '').split('_', 1)[-1]
-        if k in names and p['asset'] not in LIFTED and p.get('lateralM') is not None and p['lateralM'] <= W: n[p['asset']] = n.get(p['asset'], 0) + 1
-    if n: bad += 1; print(f"{rid}: " + ', '.join(f'{k} ×{v} ({names[k.split("_", 1)[-1]]})' for k, v in sorted(n.items(), key=lambda q: -q[1])))
+        if built(p.get('asset', '')) and p['asset'] not in LIFTED and p.get('lateralM') is not None and p['lateralM'] <= W: n[p['asset']] = n.get(p['asset'], 0) + 1
+    if n: bad += 1; print(f"{rid}: " + ', '.join(f'{k} ×{v} ({built(k)})' for k, v in sorted(n.items(), key=lambda q: -q[1])))
 print(f'{bad} route(s) with people or trees built into models near the road'); sys.exit(1 if bad else 0)
