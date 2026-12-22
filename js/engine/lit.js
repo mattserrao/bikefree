@@ -10,25 +10,26 @@ export const G = {
   uTime: { value: 0 }, uHeight: { value: null }, uSlope: { value: null }, uLight: { value: null }, uShore: { value: null },
   uAlb: { value: null }, uNrm: { value: null }, uNoise: { value: null }, uSky: { value: null }, uSunDir: { value: SUN }, uSunCol: { value: new THREE.Color() },
   uCam: { value: new THREE.Vector3() }, uCentre: { value: new THREE.Vector2() }, uRider: { value: new THREE.Vector3() }, uClouds: { value: null }, uSkyAmb: { value: new THREE.Color() },
-  uWin: { value: new THREE.Vector2() }, uFarH: { value: null }, uFarI: { value: null }, uFarO: { value: new THREE.Vector4(0, 0, 1, 0) }, uCover: { value: null }, uSea: { value: 0 }, uWinR: { value: 1980 },   // (the window's middle; the far land; ground cover; the sea's level)
+  uWin: { value: new THREE.Vector4() }, uFarN: { value: new THREE.Vector4(0, 0, 1, 0) }, uFarH: { value: null }, uFarI: { value: null }, uFarO: { value: new THREE.Vector4(0, 0, 1, 0) }, uCover: { value: null }, uSea: { value: 0 }, uWinR: { value: 240 },   // (the window's box; the far land, and its finer middle: corner, cell, size; ground cover; the sea's level)
   uSkyTurn: { value: 0 }, uLamp: { value: new THREE.Vector4(0, 1, 0, 0) }, uNight: { value: 0 }, uMist: { value: new THREE.Vector4(0, 0, 0, 34) }, uShade: { value: 0 }, uWaterC: { value: new THREE.Color(.0045, .030, .038) }, uShoal: { value: new THREE.Color(.004, .050, .046) }, uBed: { value: new THREE.Color(.05, .048, .046) },   // (uShade: how far the shade's blue is taken back, as the eye does)
   uVeg: { value: new THREE.Vector3(1, 1, 1) }, uLook: { value: new THREE.Vector4(0, 0, 1, 0) },   // (the look's: clean, wet, haze, storm)
 };
 
 export const COMMON = /* glsl */`
 #define PI2x 6.28318530718
-uniform float uTime; uniform sampler2D uSlope, uLight, uShore, uNoise, uSky, uFarI, uCover; uniform highp sampler2D uHeight, uFarH; uniform vec4 uFarO; uniform vec2 uWin; uniform float uSea, uWinR; uniform highp sampler2DArray uAlb, uNrm;
+uniform float uTime; uniform sampler2D uSlope, uLight, uShore, uNoise, uSky, uFarI, uCover; uniform highp sampler2D uHeight, uFarH; uniform vec4 uFarO, uFarN, uWin; uniform float uSea, uWinR; uniform highp sampler2DArray uAlb, uNrm;
 uniform vec3 uSunDir, uSunCol, uCam, uRider, uSkyAmb; uniform vec2 uCentre; uniform vec3 uVeg; uniform vec4 uLook; uniform float uShade; uniform vec4 uLamp, uMist;
 vec2 fieldUV(vec2 p){ return (p + ${HALF}. + 1.) / ${FIELD}.; }
 float hash12(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 vec2 hash22(vec2 p){ vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
-bool offWin(vec2 p){ vec2 q = abs(p - uWin); return max(q.x, q.y) > uWinR; }
-float inWin(vec2 p){ vec2 q = abs(p - uWin); return smoothstep(uWinR, uWinR - min(240., uWinR * .35), max(q.x, q.y)); }
+bool offWin(vec2 p){ vec4 q = vec4(p - uWin.xy, uWin.zw - p); return min(min(q.x, q.y), min(q.z, q.w)) < 0.; }
+float inWin(vec2 p){ vec4 q = vec4(p - uWin.xy, uWin.zw - p); return smoothstep(0., uWinR, min(min(q.x, q.y), min(q.z, q.w))); }
 float hAt(ivec2 i){ return texelFetch(uHeight, i & 2047, 0).r; }
-float farLand(vec2 p){ vec2 g = (p - uFarO.xy) / uFarO.z, f = fract(g); ivec2 i = ivec2(floor(g)), m = textureSize(uFarH, 0) - 1;
-#define FH(a, b) texelFetch(uFarH, clamp(i + ivec2(a, b), ivec2(0), m), 0).r
-  return mix(mix(FH(0, 0), FH(1, 0), f.x), mix(FH(0, 1), FH(1, 1), f.x), f.y); }
-vec2 farUV(vec2 p){ return ((p - uFarO.xy) / uFarO.z + .5) / vec2(textureSize(uFarH, 0)); }
+// the far land (its middle part has finer cells), each cell two flat halves as the ground's mesh has them: what keeps the one clear of the road keeps the other
+float farLand(vec2 p){ vec4 o = uFarN; vec2 g = (p - o.xy) / o.z; int k = 1024; if (min(g.x, g.y) < 0. || max(g.x, g.y) >= o.w - 1.) { o = uFarO; g = (p - o.xy) / o.z; k = 0; } g = clamp(g, vec2(0.), vec2(o.w - 1.001)); vec2 f = fract(g); ivec2 i = ivec2(floor(g)) + ivec2(k, 0);
+#define FH(a, b) texelFetch(uFarH, i + ivec2(a, b), 0).r
+  float b = FH(1, 0), c = FH(0, 1); return f.x + f.y < 1. ? FH(0, 0) * (1. - f.x - f.y) + b * f.x + c * f.y : FH(1, 1) * (f.x + f.y - 1.) + c * (1. - f.x) + b * (1. - f.y); }
+vec2 farUV(vec2 p){ return ((p - uFarO.xy) / uFarO.z + .5) / uFarO.w; }
 float landLin(vec2 p){ if (offWin(p)) return farLand(p); vec2 g = (p + ${HALF}.) / 2., f = fract(g); ivec2 i = ivec2(floor(g)); return mix(mix(hAt(i), hAt(i + ivec2(1, 0)), f.x), mix(hAt(i + ivec2(0, 1)), hAt(i + ivec2(1)), f.x), f.y); }
 vec4 cub(float t){ return .5 * vec4(-t + 2. * t * t - t * t * t, 2. - 5. * t * t + 3. * t * t * t, t + 4. * t * t - 3. * t * t * t, -t * t + t * t * t); }
 float land(vec2 p){ float kw = inWin(p); if (kw <= 0.) return farLand(p); vec2 g = (p + ${HALF}.) / 2., f = fract(g); ivec2 i = ivec2(floor(g)); vec4 a = cub(f.x), b = cub(f.y); float r = 0.;

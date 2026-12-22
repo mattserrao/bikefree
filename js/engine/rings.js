@@ -19,3 +19,11 @@ export const RING = /* glsl */`
 vec2 ringAt(vec3 g){ float c = g.y; vec2 o = floor(uCentre / (2. * c)) * 2. * c, p = o + g.xz * c; float r = max(abs(p.x - uCentre.x), abs(p.y - uCentre.y)) / (${M / 2}. * c);
   vec2 odd = fract(g.xz * .5) * 2.; return p - odd * c * smoothstep(.72, .93, r); }`;
 
+/** GLSL: the ground's own: every corner stays where its grid has it, and only its height melts into the wider ring's. c: the cell; gAt: the land as cells of c m have it (land-worker.js: the road is over it in each). */
+export const RISE = /* glsl */`
+float gAt(vec2 p, float c){
+  if (c > 48.) { ivec2 i = clamp(ivec2(round((p - uFarO.xy) / uFarO.z)), ivec2(0), ivec2(int(uFarO.w) - 1)); return texelFetch(uFarH, i, 0).r; }
+  if (c < 3.) return land(p); float k = inWin(p); if (k <= 0.) return farLand(p); int l = c < 6. ? 1 : c < 12. ? 2 : c < 24. ? 3 : 4; ivec2 i = (ivec2(round((p + 2048.) * .5)) >> l) & (2047 >> l);
+  float r = texelFetch(uHeight, ivec2(l < 2 ? 0 : l < 3 ? 1024 : l < 4 ? 1536 : 1792, 2048) + i, 0).r; return k < 1. ? mix(farLand(p), r, k) : r; }
+vec3 riseAt(vec3 g){ float c = g.y; vec2 o = floor(uCentre / (2. * c)) * 2. * c, p = o + g.xz * c; float r = max(abs(p.x - uCentre.x), abs(p.y - uCentre.y)) / (${M / 2}. * c), s = smoothstep(.68, .88, r), y = gAt(p, c);
+  if (s > 0.) { vec2 d = fract(g.xz * .5) * vec2(2., -2.) * c; float w = d.x == 0. && d.y == 0. ? gAt(p, 2. * c) : .5 * (gAt(p + d, 2. * c) + gAt(p - d, 2. * c)); y = mix(y, w, s); } return vec3(p.x, y, p.y); }`;

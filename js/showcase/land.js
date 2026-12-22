@@ -31,7 +31,7 @@ export async function loadLand() {
   G.uSlope.value = tex(slope, N, N, THREE.RGBAFormat, THREE.HalfFloatType, { ...mip, ...WRAP });
   G.uLight.value = tex(light, N, N, THREE.RGBAFormat, THREE.UnsignedByteType, { ...mip, ...WRAP });
   G.uShore.value = tex(sh, 512, 512, THREE.RedFormat, THREE.HalfFloatType, WRAP);
-  G.uFarH.value = tex(new Float32Array(4).fill(-50), 2, 2, THREE.RedFormat, THREE.FloatType, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); G.uFarI.value = tex(new Uint8Array(16).fill(255), 2, 2, THREE.RGBAFormat, THREE.UnsignedByteType); G.uFarO.value.set(-20000, -20000, 40000, 0); G.uWin.value.set(0, 0); G.uSea.value = 0;
+  G.uFarH.value = tex(new Float32Array(4).fill(-50), 2, 2, THREE.RedFormat, THREE.FloatType, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); G.uFarI.value = tex(new Uint8Array(16).fill(255), 2, 2, THREE.RGBAFormat, THREE.UnsignedByteType); G.uFarO.value.set(-20000, -20000, 40000, 2); G.uFarN.value.set(0, 0, 1, 0); G.uWin.value.set(-1980, -1980, 1980, 1980); G.uWinR.value = 240; G.uSea.value = 0;
   G.uClouds.value = tex(cl, 4096, 1024, THREE.RGBAFormat, THREE.UnsignedByteType, { ...mip, wrapS: THREE.RepeatWrapping });
   const cub = (t) => [.5 * (-t + 2 * t * t - t ** 3), .5 * (2 - 5 * t * t + 3 * t ** 3), .5 * (t + 4 * t * t - 3 * t ** 3), .5 * (-t * t + t ** 3)];
   const heightAt = (x, z) => { const gx = (x + HALF) / 2, gz = (z + HALF) / 2, i = Math.floor(gx), j = Math.floor(gz), a = cub(gx - i), b = cub(gz - j); let r = 0;

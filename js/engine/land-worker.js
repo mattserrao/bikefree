@@ -31,6 +31,8 @@ function detail(x, z, h, gx, gz, big) {
   return d;
 }
 function roadSegs(x0, z0, x1, z1, r) { const out = [], C = 64, seen = new Set(); for (let i = Math.floor((x0 - r) / C); i <= Math.floor((x1 + r) / C); i++) for (let j = Math.floor((z0 - r) / C); j <= Math.floor((z1 + r) / C); j++) for (const k of segGrid.get(i * 65536 + j) || []) if (!seen.has(k)) { seen.add(k); out.push(k); } return out; }
+/** The road's height on piece k beside (x, z). */
+const segAt = (k, x, z) => { const a = k * 4, dx = seg[a + 2] - seg[a], dz = seg[a + 3] - seg[a + 1], t = Math.max(0, Math.min(1, ((x - seg[a]) * dx + (z - seg[a + 1]) * dz) / (dx * dx + dz * dz || 1))); return segY[k * 2] + (segY[k * 2 + 1] - segY[k * 2]) * t; };
 const segD2 = (k, x, z) => { const a = k * 4, ax = seg[a], az = seg[a + 1], dx = seg[a + 2] - ax, dz = seg[a + 3] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), u = ax + dx * t - x, v = az + dz * t - z; return u * u + v * v; };
 
 function light(x, z, h, o, k) {                                             // the sun past the land, and how much sky is open
@@ -40,38 +42,77 @@ function light(x, z, h, o, k) {                                             // t
   o[k] = 255 * ss(-1, 1, vis); o[k + 1] = 255 * sky / 8;
 }
 
-const N = 128, C = 2;
-function tile(ti, tj) {
-  const x0 = ti * 256 - 2048, z0 = tj * 256 - 2048, segs = roadSegs(x0, z0, x0 + 256, z0 + 256, 48), near = segs.length > 0, near0 = near, W = N + 2, H = new Float32Array(N * N), full = new Float32Array(W * W), info = new Uint16Array(N * N * 4), road = new Float32Array(W * W).fill(40), lay = near0 ? new Float32Array(W * W).fill(NaN) : null;
+const N = 128, C = 2, W = N + 2, GN = 37, S = 8, MN = 34;
+const cub = (t) => [.5 * (-t + 2 * t * t - t ** 3), .5 * (2 - 5 * t * t + 3 * t ** 3), .5 * (t + 4 * t * t - 3 * t ** 3), .5 * (-t * t + t ** 3)], K = [0, .25, .5, .75].map(cub);
+/** A tile's own land, any one place of it on demand (the tiles beside it ask for places too): i, j count 2 m cells from 1 at its corner. */
+class Patch {
+  constructor(ti, tj) { this.x0 = ti * 256 - 2048; this.z0 = tj * 256 - 2048; const { x0, z0 } = this; this.segs = roadSegs(x0, z0, x0 + 256, z0 + 256, 48); this.near = this.segs.length > 0; this.H = new Float32Array(W * W).fill(NaN); this.road = new Float32Array(W * W).fill(this.near ? NaN : 40); this.lay = this.near ? new Float32Array(W * W).fill(NaN) : null; this.g = new Float32Array(GN * GN).fill(NaN); this.mask = new Float32Array(MN * MN).fill(NaN); this.wet = new Float32Array(MN * MN); this.veg = []; }
+  /** m to the road's middle (40: that or more); lay: the height of the bank beside it. */
+  dist(i, j) { const k = j * W + i; let r = this.road[k]; if (r === r) return r; const x = this.x0 + (i - 1) * C, z = this.z0 + (j - 1) * C; let d = 1600, b = -1; for (const q of this.segs) { const e = segD2(q, x, z); if (e < d) { d = e; b = q; } } r = this.road[k] = Math.sqrt(d); if (b >= 0 && d < 121) this.lay[k] = segAt(b, x, z) + .12 - (segT[b] ? kerb : bank)(r) - under(r); return r; }
   // the landscape itself: every cell by the road, every 8 m elsewhere (its own data is 10 m) with a smooth curve between
-  if (near) { for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) { const x = x0 + (i - 1) * C, z = z0 + (j - 1) * C; let d = 1600, b = -1; for (const k of segs) { const q = segD2(k, x, z); if (q < d) { d = q; b = k; } } road[j * W + i] = Math.sqrt(d); if (b >= 0 && d < 121) { const a = b * 4, dx = seg[a + 2] - seg[a], dz = seg[a + 3] - seg[a + 1], t = Math.max(0, Math.min(1, ((x - seg[a]) * dx + (z - seg[a + 1]) * dz) / (dx * dx + dz * dz || 1))); lay[j * W + i] = segY[b * 2] + (segY[b * 2 + 1] - segY[b * 2]) * t + .12 - (segT[b] ? kerb : bank)(road[j * W + i]) - under(road[j * W + i]); } } }
-  const G = 37, S = 8, g = new Float32Array(G * G); for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const x = x0 + (i - 2) * S, z = z0 + (j - 2) * S; g[j * G + i] = near ? L.heightAt(x, z) : base(x, z); }
-  const cub = (t) => [.5 * (-t + 2 * t * t - t ** 3), .5 * (2 - 5 * t * t + 3 * t ** 3), .5 * (t + 4 * t * t - 3 * t ** 3), .5 * (-t * t + t ** 3)], K = [0, .25, .5, .75].map(cub);
-  const smooth = (i, j) => { const a = i + 7, b = j + 7, gi = a >> 2, gj = b >> 2, u = K[a & 3], v = K[b & 3]; let r = 0; for (let m = 0; m < 4; m++) { const q = (gj - 1 + m) * G + gi - 1; r += v[m] * (u[0] * g[q] + u[1] * g[q + 1] + u[2] * g[q + 2] + u[3] * g[q + 3]); } return r; };   // (grid index 2 is x0; i = 1 is x0)
+  _g(q) { let v = this.g[q]; if (v === v) return v; const x = this.x0 + (q % GN - 2) * S, z = this.z0 + (Math.floor(q / GN) - 2) * S; return this.g[q] = this.near ? L.heightAt(x, z) : base(x, z); }
+  smooth(i, j) { const a = i + 7, b = j + 7, gi = a >> 2, gj = b >> 2, u = K[a & 3], v = K[b & 3]; let r = 0; for (let m = 0; m < 4; m++) { if (!v[m]) continue; const q = (gj - 1 + m) * GN + gi - 1; r += v[m] * (u[0] ? u[0] * this._g(q) + u[1] * this._g(q + 1) + u[2] * this._g(q + 2) + u[3] * this._g(q + 3) : this._g(q + 1)); } return r; }   // (grid index 2 is x0; i = 1 is x0)
+  _m(k) { let m = this.mask[k]; if (m === m) return m; const x = this.x0 + (k % MN - 1) * 8 + 3, z = this.z0 + (Math.floor(k / MN) - 1) * 8 + 3, v = this.veg[k] = L.vegetationAt ? L.vegetationAt(x, z) : { forest: 0, scrub: .3 }, d = L.shore ? L.shore.sample(x, z) ?? 300 : 300;
+    m = ss(4, 26, Math.abs(d)); if (v.lc === 10) m *= .12; else if (v.lc === 5 || v.lc === 13 || v.lc === 4) m *= .4;
+    const b = houses.get(Math.floor(x / 32) * 65536 + Math.floor(z / 32)); if (b) for (const [bx, bz, br] of b) m *= ss(br + 3, br + 22, Math.hypot(bx - x, bz - z)); return this.mask[k] = m; }
+  lerpM(i, j) { const u = Math.max(0, Math.min(32.99, (i * 2 + 3) / 8)), v = Math.max(0, Math.min(32.99, (j * 2 + 3) / 8)), a = u | 0, b = v | 0, p = u - a, q = v - b, k = b * MN + a; return (this._m(k) * (1 - p) + this._m(k + 1) * p) * (1 - q) + (this._m(k + MN) * (1 - p) + this._m(k + MN + 1) * p) * q; }
+  h(i, j) {
+    const k = j * W + i; let h = this.H[k]; if (h === h) return h; const x = this.x0 + (i - 1) * C, z = this.z0 + (j - 1) * C, d = this.dist(i, j); h = d < 40 ? L.heightAt(x, z) : this.smooth(i, j); if (d > 3.6 && d < 11 && this.lay[k] > h && h > this.lay[k] - 1.05) h += (this.lay[k] - h) * ss(11, 9, d);
+    const c = ss(O.clear0, O.clear1, d), m = c > 0 ? this.lerpM(i, j) * c : 0; if (m > .004) { const i1 = Math.min(W - 1, i + 4), i0 = Math.max(0, i - 4), j1 = Math.min(W - 1, j + 4), j0 = Math.max(0, j - 4), gx = (this.smooth(i1, j) - this.smooth(i0, j)) / ((i1 - i0) * C), gz = (this.smooth(i, j1) - this.smooth(i, j0)) / ((j1 - j0) * C); h += detail(x, z, h, gx, gz, false) * m; }
+    this.H[k] = h; return this.H[k];
+  }
+}
+const patches = new Map(), patch = (ti, tj) => { const key = ti * 65536 + tj; let p = patches.get(key); if (p) return p; if (patches.size > 48) patches.delete(patches.keys().next().value); patches.set(key, p = new Patch(ti, tj)); return p; };
+/** The land at a place of the 2 m lattice (counted from −2048 m), whichever tile it is in. */
+const rawAt = (gi, gj) => patch(gi >> 7, gj >> 7).h((gi & 127) + 1, (gj & 127) + 1);
+
+// ---------- nothing laid on the land is ever under it ----------
+// What is laid (the road; the lanes, pavements and paths beside it) as points: x, y, z. Each grid the ground is drawn with (2 m
+// cells by the rider, 4, 8, 16, 32 and 64 m further off) bridges over a cut or a shelf in its own way, so each has its own
+// heights: a corner is let down just as far as the point under its triangles needs.
+class Laid { constructor() { this.p = []; this.g = new Map(); } add(x, y, z) { const k = Math.floor(x / 64) * 65536 + Math.floor(z / 64), n = this.p.length; this.p.push(x, y, z); (this.g.get(k) || this.g.set(k, []).get(k)).push(n); } }
+let fineLaid = null, farLaid = null;
+const CLEAR = { 2: .08, 4: .12, 8: .2, 16: .35, 32: .6, 64: 1 };
+/** How far each corner (i0 … i0 + nx, j0 … j0 + nz) of the lattice with cells of c m goes down; at(i, j): the land there. ox: the lattice's origin. */
+function letDown(set, c, i0, j0, nx, nz, at, ox = 0, oz = ox) {
+  const D = new Float32Array(nx * nz), m = CLEAR[c], P = set.p, X0 = ox + (i0 - 1) * c, X1 = ox + (i0 + nx) * c, Z0 = oz + (j0 - 1) * c, Z1 = oz + (j0 + nz) * c, put = (i, j, e, w) => { i -= i0; j -= j0; if (w > 0 && i >= 0 && j >= 0 && i < nx && j < nz) { const k = j * nx + i, v = e * w; if (v > D[k]) D[k] = v; } };
+  const cell = (list) => { for (const q of list) { const x = P[q], y = P[q + 1] - m, z = P[q + 2]; if (x <= X0 || x >= X1 || z <= Z0 || z >= Z1) continue; const u = (x - ox) / c, v = (z - oz) / c, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, h1 = at(i + 1, j), h2 = at(i, j + 1);
+    if (a + b < 1) { const w = 1 - a - b, e = w * at(i, j) + a * h1 + b * h2 - y; if (e > 0) { const t = e / (w * w + a * a + b * b); put(i, j, t, w); put(i + 1, j, t, a); put(i, j + 1, t, b); } } else { const w = a + b - 1, e = w * at(i + 1, j + 1) + (1 - a) * h2 + (1 - b) * h1 - y; if (e > 0) { const t = e / (w * w + (1 - a) ** 2 + (1 - b) ** 2); put(i + 1, j + 1, t, w); put(i, j + 1, t, 1 - a); put(i + 1, j, t, 1 - b); } }
+    if (c === 2) { const w = [(1 - a) * (1 - b), a * (1 - b), (1 - a) * b, a * b], e = w[0] * at(i, j) + w[1] * h1 + w[2] * h2 + w[3] * at(i + 1, j + 1) - y; if (e > 0) { const t = e / (w[0] ** 2 + w[1] ** 2 + w[2] ** 2 + w[3] ** 2); put(i, j, t, w[0]); put(i + 1, j, t, w[1]); put(i, j + 1, t, w[2]); put(i + 1, j + 1, t, w[3]); } } } };   // (by the rider the cells are curved, not two flat halves)
+  const A0 = Math.floor(X0 / 64), A1 = Math.floor(X1 / 64), B0 = Math.floor(Z0 / 64), B1 = Math.floor(Z1 / 64); if ((A1 - A0) * (B1 - B0) > set.g.size) for (const list of set.g.values()) cell(list); else for (let a = A0; a <= A1; a++) for (let b = B0; b <= B1; b++) { const l = set.g.get(a * 65536 + b); if (l) cell(l); } return D;
+}
+/** faces: three corners each, of what is laid beside the road (land.js laidFaces). */
+function layDown(n, faces) {
+  fineLaid = new Laid(); farLaid = new Laid(); const both = (x, y, z) => { fineLaid.add(x, y, z); farLaid.add(x, y, z); };
+  for (let k = 0; k < n; k++) { const a = k * 4, dx = seg[a + 2] - seg[a], dz = seg[a + 3] - seg[a + 1], l = Math.hypot(dx, dz); if (!(l > 0)) continue; const m = Math.max(1, Math.ceil(l / 2)); for (let q = 0; q < m; q++) { const t = q / m, y = segY[k * 2] + (segY[k * 2 + 1] - segY[k * 2]) * t + .12; for (const d of [-3.45, -1.75, 0, 1.75, 3.45]) both(seg[a] + dx * t - dz / l * d, y - .015 * Math.abs(d), seg[a + 1] + dz * t + dx / l * d); } }
+  if (!faces?.length) return; const seen = [new Map(), new Map()], once = (m, r, x, y, z) => { const k = Math.floor(x / r) * 1048576 + Math.floor(z / r), v = m.get(k); if (v !== undefined && v <= y + .04) return false; m.set(k, y); return true; };
+  for (let f = 0; f < faces.length; f += 9) { const [ax, ay, az, bx, by, bz, cx, cy, cz] = faces.subarray(f, f + 9), m = Math.max(1, Math.ceil(Math.max(Math.hypot(bx - ax, bz - az), Math.hypot(cx - ax, cz - az), Math.hypot(cx - bx, cz - bz)) / 1.2)); for (let i = 0; i <= m; i++) for (let j = 0; j <= m - i; j++) { const u = i / m, v = j / m, w = 1 - u - v, x = ax * w + bx * u + cx * v, y = ay * w + by * u + cy * v, z = az * w + bz * u + cz * v; if (once(seen[0], .5, x, y, z)) fineLaid.add(x, y, z); if (once(seen[1], 2, x, y, z)) farLaid.add(x, y, z); } }
+}
+
+function tile(ti, tj) {
+  const T = patch(ti, tj), x0 = T.x0, z0 = T.z0, H = new Float32Array(N * N), full = new Float32Array(W * W), info = new Uint16Array(N * N * 4), I0 = ti * N, J0 = tj * N;
   // 8 m: light, shoreline, cover
-  const M = 32, li = new Uint8Array(M * M * 4), sh = new Uint16Array(M * M), cv = new Uint8Array(M * M * 4), mask = new Float32Array(34 * 34), wet = new Float32Array(34 * 34);
-  for (let j = 0; j < 34; j++) for (let i = 0; i < 34; i++) {
-    const x = x0 + (i - 1) * 8 + 3, z = z0 + (j - 1) * 8 + 3, h = base(x, z), v = L.vegetationAt ? L.vegetationAt(x, z) : { forest: 0, scrub: .3 }, d = L.shore ? L.shore.sample(x, z) ?? 300 : 300, k = j * 34 + i;
-    let m = ss(4, 26, Math.abs(d)); if (v.lc === 10) m *= .12; else if (v.lc === 5 || v.lc === 13 || v.lc === 4) m *= .4;
-    const b = houses.get(Math.floor(x / 32) * 65536 + Math.floor(z / 32)); if (b) for (const [bx, bz, br] of b) m *= ss(br + 3, br + 22, Math.hypot(bx - x, bz - z));
-    mask[k] = m; const ring = (base(x + 26, z) + base(x - 26, z) + base(x, z + 26) + base(x, z - 26)) / 4; wet[k] = Math.max(0, Math.min(1, (ring - h) / 7 + (v.valley || 0) * .35));
+  const M = 32, li = new Uint8Array(M * M * 4), sh = new Uint16Array(M * M), cv = new Uint8Array(M * M * 4), wet = T.wet;
+  for (let j = 0; j < MN; j++) for (let i = 0; i < MN; i++) {
+    const x = x0 + (i - 1) * 8 + 3, z = z0 + (j - 1) * 8 + 3, h = base(x, z), k = j * MN + i; T._m(k); const v = T.veg[k], d = L.shore ? L.shore.sample(x, z) ?? 300 : 300;
+    const ring = (base(x + 26, z) + base(x - 26, z) + base(x, z + 26) + base(x, z - 26)) / 4; wet[k] = Math.max(0, Math.min(1, (ring - h) / 7 + (v.valley || 0) * .35));
     if (i > 0 && j > 0 && i < 33 && j < 33) { const q = (j - 1) * M + i - 1; light(x, z, h, li, q * 4); sh[q] = F16(Math.max(-300, Math.min(300, d))); cv[q * 4] = 255 * (v.forest || 0); cv[q * 4 + 1] = 255 * (v.moist ?? .5); cv[q * 4 + 2] = 255 * Math.max(v.lc === 7 || v.lc === 8 ? .9 : 0, v.alpine || 0, 0); cv[q * 4 + 3] = v.lc === 10 || L.pavedAt?.(x, z) ? 255 : v.lc === 5 ? 170 : v.lc === 4 || v.lc === 13 ? 100 : 0; if (v.ice) cv[q * 4 + 2] = 255; }
   }
   const lerp = (A, i, j) => { const u = Math.max(0, Math.min(32.99, (i * 2 + 3) / 8)), v = Math.max(0, Math.min(32.99, (j * 2 + 3) / 8)), a = u | 0, b = v | 0, p = u - a, q = v - b, k = b * 34 + a; return (A[k] * (1 - p) + A[k + 1] * p) * (1 - q) + (A[k + 34] * (1 - p) + A[k + 35] * p) * q; };
-  for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) {
-    const x = x0 + (i - 1) * C, z = z0 + (j - 1) * C, k = j * W + i, d = road[k]; let h = d < 40 ? L.heightAt(x, z) : smooth(i, j); if (d > 3.6 && d < 11 && lay[k] > h && h > lay[k] - 1.05) h += (lay[k] - h) * ss(11, 9, d);
-    const m = lerp(mask, i, j) * ss(O.clear0, O.clear1, d); if (m > .004) { const gx = (smooth(Math.min(W - 1, i + 4), j) - smooth(Math.max(0, i - 4), j)) / ((Math.min(W - 1, i + 4) - Math.max(0, i - 4)) * C), gz = (smooth(i, Math.min(W - 1, j + 4)) - smooth(i, Math.max(0, j - 4))) / ((Math.min(W - 1, j + 4) - Math.max(0, j - 4)) * C); h += detail(x, z, h, gx, gz, false) * m; }
-    full[k] = h;
-  }
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = (j + 1) * W + i + 1, q = j * N + i; H[q] = full[k]; info[q * 4] = F16((full[k + 1] - full[k - 1]) / 4); info[q * 4 + 1] = F16((full[k + W] - full[k - W]) / 4); info[q * 4 + 2] = F16(lerp(wet, i + 1, j + 1)); info[q * 4 + 3] = F16(Math.min(40, road[k]) / 40); }
-  return { H, info, li, sh, cv };
+  const D = letDown(fineLaid, 2, I0 - 1, J0 - 1, W, W, rawAt, -2048); for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) { const k = j * W + i; full[k] = (i && j && i <= N && j <= N ? T.h(i, j) : rawAt(I0 + i - 1, J0 + j - 1)) - D[k]; }
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = (j + 1) * W + i + 1, q = j * N + i; H[q] = full[k]; info[q * 4] = F16((full[k + 1] - full[k - 1]) / 4); info[q * 4 + 1] = F16((full[k + W] - full[k - W]) / 4); info[q * 4 + 2] = F16(lerp(wet, i + 1, j + 1)); info[q * 4 + 3] = F16(Math.min(40, T.dist(i + 1, j + 1)) / 40); }
+  // the same land for the ground's wider cells further off: 4, 8, 16 and 32 m, one after the other
+  const wide = new Float32Array(5440); let o = 0; for (let l = 1; l < 5; l++) { const n = N >> l, e = letDown(farLaid, C << l, I0 >> l, J0 >> l, n, n, (i, j) => rawAt(i << l, j << l), -2048); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) wide[o + j * n + i] = Math.min(H[(j << l) * N + (i << l)], T.h((i << l) + 1, (j << l) + 1) - e[j * n + i]); o += n * n; }
+  return { H, wide, info, li, sh, cv };
 }
-function farField(cx, cz) {                                                 // 32 km square, 32 m cells; its light and cover every 64 m
-  const n = 1024, c = 64, x0 = Math.round(cx / 2048) * 2048 - n * c / 2, z0 = Math.round(cz / 2048) * 2048 - n * c / 2, B = new Float32Array(n * n), H = new Float32Array(n * n), m = 512, I = new Uint8Array(m * m * 4);
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) B[j * n + i] = base(x0 + i * c, z0 + j * c);
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i, h = B[k], gx = (B[j * n + Math.min(n - 1, i + 1)] - B[j * n + Math.max(0, i - 1)]) / (2 * c), gz = (B[Math.min(n - 1, j + 1) * n + i] - B[Math.max(0, j - 1) * n + i]) / (2 * c); H[k] = h > sea + 2 ? h + detail(x0 + i * c, z0 + j * c, h, gx, gz, true) * .8 : h; }
+function farField(cx, cz) {                                                 // 64 km square, 64 m cells, and its middle 16 km again with 32 m cells; its light and cover every 128 m
+  const n = 1024, c = 64, x0 = Math.round(cx / 2048) * 2048 - n * c / 2, z0 = Math.round(cz / 2048) * 2048 - n * c / 2, m = 512, I = new Uint8Array(m * m * 4), n2 = 512, x2 = x0 + (n * c - n2 * 32) / 2, z2 = z0 + (n * c - n2 * 32) / 2;
+  const grid = (n, c, x0, z0) => { const B = new Float32Array(n * n), H = new Float32Array(n * n), r = 64 / c; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) B[j * n + i] = base(x0 + i * c, z0 + j * c);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i, h = B[k], gx = (B[j * n + Math.min(n - 1, i + r)] - B[j * n + Math.max(0, i - r)]) / 128, gz = (B[Math.min(n - 1, j + r) * n + i] - B[Math.max(0, j - r) * n + i]) / 128; H[k] = h > sea + 2 ? h + detail(x0 + i * c, z0 + j * c, h, gx, gz, true) * .8 : h; }
+    const at = (i, j) => H[Math.max(0, Math.min(n - 1, j)) * n + Math.max(0, Math.min(n - 1, i))], D = letDown(farLaid, c, 0, 0, n, n, at, x0, z0); for (let k = 0; k < H.length; k++) H[k] -= D[k]; return H; };
+  const H = grid(n, c, x0, z0), H2 = grid(n2, 32, x2, z2);
   const o = [0, 0]; for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) { const x = x0 + (i * 2 + .5) * c, z = z0 + (j * 2 + .5) * c, h = base(x, z), k = (j * m + i) * 4; light(x, z, h, o, 0); I[k] = o[0]; I[k + 1] = o[1]; const v = L.vegetationAt(x, z); I[k + 2] = 255 * (v.forest || 0); I[k + 3] = 255 * Math.max(v.lc === 7 || v.lc === 8 ? .9 : 0, v.alpine || 0, v.ice || 0); }
-  return { H, I, x0, z0, n, c };
+  return { H, H2, I, x0, z0, n, c, x2, z2, n2 };
 }
 
 globalThis.onmessage = ({ data: m }) => {
@@ -80,13 +121,13 @@ globalThis.onmessage = ({ data: m }) => {
       const route = { ...m.route, scene: m.scene }, proj = makeProjection(m.origin[0], m.origin[1]), index = makeRouteIndex(route, proj); O = m.opts; P = proj; sun = m.sun; sea = m.sea;
       L = makeRealCoastLandscape(m.scene, proj, index, route); T = L.terrain; const [dr, di] = denseRoad(route, index), n = dr.dist.length - 1; seg = new Float64Array(n * 4); segY = new Float32Array(n * 2); segT = new Uint8Array(n); const towns = m.opts.towns || [], half = route.turnS || 1e12; segGrid = new Map();
       for (let k = 0; k < n; k++) { seg.set([di.xs[k], di.zs[k], di.xs[k + 1], di.zs[k + 1]], k * 4); const s = dr.dist[k], t = s > half ? 2 * half - s : s; segT[k] = towns.some(([a, b]) => t >= a - 6 && t <= b + 6) ? 1 : 0; segY[k * 2] = dr.ele[k]; segY[k * 2 + 1] = dr.ele[k + 1]; const key = Math.floor(di.xs[k] / 64) * 65536 + Math.floor(di.zs[k] / 64); (segGrid.get(key) || segGrid.set(key, []).get(key)).push(k); }
-      houses = new Map(); for (let i = 0; i < m.houses.length; i += 3) { const [x, z, r] = m.houses.subarray(i, i + 3), R = r + 22; for (let a = Math.floor((x - R) / 32); a <= Math.floor((x + R) / 32); a++) for (let b = Math.floor((z - R) / 32); b <= Math.floor((z + R) / 32); b++) { const key = a * 65536 + b; (houses.get(key) || houses.set(key, []).get(key)).push([x, z, r]); } }
+      layDown(dr.turnIdx || n, m.faces); patches.clear(); houses = new Map(); for (let i = 0; i < m.houses.length; i += 3) { const [x, z, r] = m.houses.subarray(i, i + 3), R = r + 22; for (let a = Math.floor((x - R) / 32); a <= Math.floor((x + R) / 32); a++) for (let b = Math.floor((z - R) / 32); b <= Math.floor((z + R) / 32); b++) { const key = a * 65536 + b; (houses.get(key) || houses.set(key, []).get(key)).push([x, z, r]); } }
       if (m.farLand) { const f = m.farLand, H = new Int16Array(Uint8Array.from(atob(f.h), (c) => c.charCodeAt(0)).buffer), n = f.n, ky = 110540, kx = 111320 * Math.cos((f.center[0] * Math.PI) / 180), low = m.scene.sea;
         far = (x, z) => { const { lat, lon } = proj.toLatLon(x, z), u = Math.max(0, Math.min(n - 1.001, ((lon - f.center[1]) * kx) / f.cellM + (n - 1) / 2)), v = Math.max(0, Math.min(n - 1.001, (n - 1) / 2 - ((lat - f.center[0]) * ky) / f.cellM)), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * n + i, h = f.base + (H[k] * (1 - a) + H[k + 1] * a) * (1 - b) + (H[k + n] * (1 - a) + H[k + n + 1] * a) * b; return low && h < 3 ? -40 : h; }; }
       let top = -1e9; for (let i = 0; i < 90; i++) for (let j = 0; j < 90; j++) top = Math.max(top, T.at(T.x0 + (T.x1 - T.x0) * i / 89, T.z0 + (T.z1 - T.z0) * j / 89)); O.top = top + 300;
       postMessage({ t: 'ready' });
     } else if (m.t === 'sun') { sun = m.sun; }
-    else if (m.t === 'tile') { const r = tile(m.i, m.j); postMessage({ t: 'tile', i: m.i, j: m.j, v: m.v, ...r }, [r.H.buffer, r.info.buffer, r.li.buffer, r.sh.buffer, r.cv.buffer]); }
-    else if (m.t === 'far') { const r = farField(m.x, m.z); postMessage({ t: 'far', v: m.v, ...r }, [r.H.buffer, r.I.buffer]); }
-  } catch (err) { postMessage({ t: 'error', message: `${err.message} ${(err.stack || '').split('\n')[1] || ''}`, of: m.t }); }
+    else if (m.t === 'tile') { const r = tile(m.i, m.j); postMessage({ t: 'tile', i: m.i, j: m.j, v: m.v, ...r }, [r.H.buffer, r.wide.buffer, r.info.buffer, r.li.buffer, r.sh.buffer, r.cv.buffer]); }
+    else if (m.t === 'far') { const r = farField(m.x, m.z); postMessage({ t: 'far', v: m.v, ...r }, [r.H.buffer, r.H2.buffer, r.I.buffer]); }
+  } catch (err) { postMessage({ t: 'error', message: `${err.message} ${(err.stack || '').split('\n')[1] || ''}`, of: m.t, i: m.i, j: m.j }); }
 };
