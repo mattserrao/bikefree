@@ -4,6 +4,7 @@
 import * as THREE from '../../vendor/three.js';
 import { G, lit, COMMON } from './lit.js';
 import { kindOf } from './species.js';
+import { FORMS, CROWNS_MORE, BARK_MORE } from './more-trees.js';
 import { ruleTrees } from '../world/toolbox/vegetation/tree-rules.js';
 import { lowReach } from '../world/toolbox/vegetation/tree-engine.js';
 
@@ -50,8 +51,9 @@ const CROWNS = {
   gum: { bare: .42, env: (t) => Math.sin(Math.PI * (.16 + .72 * t)) ** .6, clumps: 16, per: 36, spray: 'fine', size: .34, bend: .07, trunk: .017, flat: .7 }, weep: { bare: .22, env: (t) => Math.sin(Math.PI * (.22 + .68 * t)) ** .5, clumps: 17, per: 40, spray: 'fine', size: .30, bend: .08, trunk: .028, weep: 1 },
 };
 const BARK = { birch: ['#cfcac0', '#4c463f'], pine: ['#8a5a3c', '#5b4638'], umbrella: ['#7c5a45', '#4a3a31'], gum: ['#b7a892', '#7f6b57'], spire: ['#6b564a', '#40352e'], palm: ['#b9b1a2', '#847a6c'], cactus: ['#4f6b3a', '#6f8650'], bamboo: ['#8f9a4a', '#6b7a34'], snag: ['#a49a8e', '#6e665d'], acacia: ['#6b5b4c', '#443a32'], low: ['#7a6e60', '#4c443c'], column: ['#6f6156', '#453c35'] };
+Object.assign(CROWNS, CROWNS_MORE); Object.assign(BARK, BARK_MORE);
 function grow(form, H, R, seed, detail, bloom) {
-  const r = rng(seed * 977 + 13), g = new Grow(), near = detail === 0, S = near ? 8 : 5; const C = CROWNS[form];
+  const r = rng(seed * 977 + 13), g = new Grow(), near = detail === 0, S = near ? 8 : 5; const C = CROWNS[form]; if (FORMS[form]) { FORMS[form](g, { H, R, r, detail, along, trunkLine, SPRAY }); return g.geo(); }
   if (C) {
     const spray = SPRAY[bloom ? 'bloom' : C.spray], y0 = H * C.bare, ch = H - y0, line = trunkLine(H * (C.flat ? .92 : .86), C.bend, r), tr = Math.max(.07, H * C.trunk); g.tube(line, line.map((_, i) => tr * (1 - .82 * (i / 8) ** 1.1)), near ? 10 : 6, .55, near ? .95 : .5, H);
     const blobs = [], N = C.clumps; for (let k = 0; k < N; k++) { const t = k === N - 1 ? .86 : ((k + .5) / N) ** .85 * .9, a = k * 2.39996 + r() * .5, e = C.env(t) * R * (.80 + .34 * r()), br = R * (.26 + .20 * r()) * (C.flat ? .92 : 1) * (.72 + .28 * C.env(t)), d = k === N - 1 ? 0 : Math.max(0, e - br * .72) * (.75 + .3 * r()), c = along(line, (y0 + ch * t) / (H * .9)); blobs.push([v3(c.x + Math.cos(a) * d, y0 + ch * t * .93 + br * .1, c.z + Math.sin(a) * d), br, a, t]); }

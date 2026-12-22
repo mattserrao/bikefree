@@ -1,5 +1,6 @@
 // Every kind of tree the routes plant: its form (trees.js), height and reach in metres, and its leaves' colour (linear), as
 // the classic kit grew them.
+import { KINDS, KIND_ALIAS } from './more-trees.js';
 export const SPECIES = {
   sugarmaple: ['round', 22, 6.5, [0.071, 0.172, 0.035]],
   redmaple: ['round', 18, 5.2, [0.078, 0.179, 0.038]],
@@ -145,5 +146,6 @@ export const SPECIES = {
 /** Names the routes and packs use for a kind above. */
 const ALIAS = [[/^(castano|castagno)/, 'castagno'], [/^(aspruce|molid|espruce|gran)/, 'spruce'], [/^(afir|abete|sapin|brad|elatos|subfir|fir|douglas)/, 'hemlock'], [/^(alarch|larch|zada)/, 'larch'], [/^(arolle|lodgepole|pincrochet)/, 'spruce'], [/^(scots|pinsylv|pine)/, 'furu'], [/^blackpine/, 'pinodom'], [/^(pefko|pinocarrasco)/, 'pefko'], [/^(haya|hetre|fag|beech)/, 'beech'], [/^(coihue|lenga|tawhai$)/, 'tawhai'], [/^lengaoro/, 'maplegold'], [/^lengaroja/, 'maplered'], [/^(ash|frassino|whiteash)/, 'whiteash'], [/^(fieldmaple|acero|sugar$|sugar\d)/, 'tilleul'], [/^(oak|eik|encina)/, 'roverella'], [/^walnut/, 'noyer'], [/^ponga/, 'treefern'], [/^sarro/, 'treefern'], [/^palmizio/, 'palm'], [/^palma/, 'palm'], [/^alamo/, 'goldpoplar'], [/^aspen/, 'birch'], [/^redcedar/, 'juniper'], [/^cypress/, 'cipresso'], [/^(spruce|hemlock)/, 'spruce'], [/^joshua|^yucca/, 'tikouka'], [/^saguaro|^cactus/, 'cardon'], [/^broadleaf|^maple/, 'tilleul']];
 SPECIES.larch = ['spire', 19, 3.2, [.095, .165, .035]]; SPECIES.pefko = ['pine', 11, 4.2, [.075, .125, .030]];
+Object.assign(SPECIES, KINDS); ALIAS.push(...KIND_ALIAS);   // (the new regions' trees, and Big Sur's redwoods: more-trees.js)
 /** A planted name → [kind, its row], or null. */
 export function kindOf(name) { const n = name.replace(/^(rw|tt)_/, ''), b = n.replace(/\d+$/, ''); if (SPECIES[n]) return [n, SPECIES[n]]; if (SPECIES[b]) return [b, SPECIES[b]]; for (const [re, k] of ALIAS) if (re.test(n)) return [k, SPECIES[k]]; return null; }
