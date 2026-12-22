@@ -97,6 +97,7 @@ export function renderPlaceMap(cards, cities) {
   const sp = selectedPlace(), atHome = !globe && !!sp && sp.key === HOME_PLACE, flat = !!sp && !onGlobe(sp);
   root.hidden = !sp && !globe;
   const box = document.getElementById('globeBox'); if (box) box.hidden = !globe || flat;
+  const strip = document.getElementById('globeStrip'); if (strip) strip.hidden = !globe || flat;
   const to = document.getElementById('pmBackTo'); if (to) to.textContent = globe ? 'All places' : 'Côte des Brumes';
   root.classList.toggle('at-home', atHome); root.classList.toggle('has-place', flat);
   const back = document.getElementById('pmBack'); if (back) back.hidden = atHome || (!home && !globe);

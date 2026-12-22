@@ -117,6 +117,7 @@
         <button type="button" role="tab" data-rtab="tours" aria-selected="true" class="on">Tours</button><button type="button" role="tab" data-rtab="single" aria-selected="false">Single race</button><button type="button" role="tab" data-rtab="build" aria-selected="false">Create a tour</button>
       </div>
       <div class="rv-pane globe-box" data-rpane="tours" id="tourGlobe"></div>   <!-- ([globe, 16 Dec] the same globe, the tours' lines on it) -->
+      <div class="gl-strip" data-rpane="tours" id="tourStrip" role="group" aria-label="Jump to"></div>
       <div class="rv-pane" data-rpane="tours" id="rvTours"></div>
       <div class="rv-pane" data-rpane="single" id="rvSingle" hidden>
         <div class="rv-two">
@@ -144,6 +145,7 @@
           <input type="file" id="gpxFile" accept=".gpx,application/gpx+xml" hidden>   <!-- ("Add a GPX route": the card in Your routes) -->
           <!-- [globe, 16 Dec] the world's countries and their routes (js/app/globe-menu.js puts the globe in here, or in tourGlobe) -->
           <div class="globe-box" id="globeBox" hidden></div>
+          <div class="gl-strip" id="globeStrip" role="group" aria-label="Jump to" hidden></div>   <!-- [globe declutter, 22 Dec] the continents, or the countries of the one you're in -->
           <!-- [menu-map] a picked place: its own map in the same space (a city: its streets and routes, tap a line; a route: its line) -->
           <div class="pm-place" id="pmPlace" hidden>
             <div class="pm-bar"><button type="button" class="pm-back" id="pmBack"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="pmBackTo">Côte des Brumes</span></button><div class="pm-title"><b id="pmName"></b><span class="muted" id="pmSub"></span></div></div>

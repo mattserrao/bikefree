@@ -4081,3 +4081,20 @@ with a little falling, the line under the great tree, a holiday crowd with cheer
 - [x] Menus: climbs, sprints, 10 achievements, the Christmas Jumper; Three Rivers now for the four bridges. The PGH map's data and free ride removed; its 13 achievements stay with who earned them; old rides count for the new route.
 - [x] Second pass (owner: "Proceed with 1-17", 21 Dec): deeper dusk with lit towers; Grandview opened to the city with three platforms; cars in a lane of their own on slimmer home streets; homes with dormers, bays, porches and stronger colours; five district building kinds, lamp banners and light colours; mills, coal cranes and a holiday train along the Ohio; towboats, both inclines and sledges moving (`street.movers`, `city/street-movers.js`); bridge rails in one piece (`avenue.rails`); the rink's ice raised; the Tour of Lights and its jersey; landmarks as gzipped binary, 1.7 → 0.67 MB on the wire, 12.9 → 5.6 MB in memory.
 - [ ] Owner's ride; a real phone.
+
+## v1.43.0 — The globe, decluttered (branch `globe-declutter-test`, 22 Dec)
+Owner: "Examine the globe for navigation of routes. This is becoming cluttered as we've added routes" (22 countries' labels, nine of them
+over Europe). Tried first in a test artifact; owner: "Layout is good", "Alps" fine, Hawaii in Oceania.
+
+- [x] **Routes, a level at a time** (`js/app/globe-menu.js`): the world's continents → a continent's countries → a country's routes → a
+      route. Labels: flags, name, number of routes (no photos); only the level's own. A country with one route opens it. Zooming by
+      hand, ‹ and the breadcrumb go one level at a time.
+- [x] **A row of buttons under the globe**: the continents and the home island; inside a continent, its countries. Its own "Home
+      island" button is gone from the Routes globe.
+- [x] **Search on the globe**: a route, a country, a continent or a city map; the filters come off when a result is taken.
+- [x] **Cards** (`js/app/route-carousels.js`): below as before, now continent by continent, the one-route countries sharing a row.
+- [x] **Drawing** (`js/globe/globe.js`): spots framed to the view's own shape, other continents faint, labels clear of the zoom buttons.
+- A new region goes in a continent: `js/globe/geo.js` CONTINENTS (`test/globe.test.mjs` says so when it's missing).
+- [x] **Tours the same** (owner: "Yes, same on the tours globe"): continents → countries → a tour; the row, with World Classics and the home
+      island; the search finds tours. A country with one tour opens it; zooming out from a stage shows the whole tour.
+- [ ] A real phone.

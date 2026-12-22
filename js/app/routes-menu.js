@@ -11,7 +11,7 @@ import { drawCityThumb, openCity, renderCity, renderCityMap, city, showCityInlin
 import { loadRouteItem, previewSelectedRoute, routePicked, setRoutePicked } from './route-loading.js';
 import { workoutCache } from './workouts-ui.js';
 import { renderPlaceMap, onPlace, selectedPlace, setSelectedPlace, places, onGlobe, HOME_PLACE } from './place-map.js';   // [place map]
-import { syncGlobe, globeRegion } from './globe-menu.js';   // [globe]
+import { syncGlobe, globeRows } from './globe-menu.js';   // [globe]
 import { renderCarousels } from './route-carousels.js';   // [france, 15 Dec] the regions' rows
 import { placeHero } from './place-hero.js';   // [menu-map]
 import { drawTerrainMap } from './terrain-map.js';   // [1.1.0]
@@ -167,7 +167,7 @@ function renderRouteCards() {
   routeCards = groupCityItems(routeItems);
   // [place map] the map's pins from the same cards; the list below shows the picked place's
   renderPlaceMap(routeCards, graphCities);
-  renderCarousels(places(), HOME_PLACE, graphCityOf(HOME_PLACE)?.groups, routePicked() ? selectedRouteId : null, selectedPlace()?.key, globeRegion());
+  renderCarousels(places(), HOME_PLACE, graphCityOf(HOME_PLACE)?.groups, routePicked() ? selectedRouteId : null, selectedPlace()?.key, globeRows());
   syncGlobe();
   renderRouteList();   // [1.26.0] the list view
   const place = selectedPlace();

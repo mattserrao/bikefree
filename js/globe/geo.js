@@ -21,6 +21,20 @@ export function onIsle(u, v) {
 /** The island's areas (graph-cities.json "groups") on its painted map: where a tour's stage there is pinned. */
 export const AREAS = { 'Grands tours': [0.12, 0.7], 'Côte et canal': [0.21, 0.55], Kerbrume: [0.28, 0.44], 'Pic des Brumes': [0.74, 0.12], 'Lande et gorges': [0.53, 0.62], 'Île de Braise': [0.075, 0.86], 'Les dunes': [0.32, 0.15] };
 
+/**
+ * [globe declutter, 22 Dec 2026] The Routes globe's first step: the continents, each with where its label sits on the globe and its
+ * regions (js/app/route-browser.js REGION_NAMES), in the order their buttons and cards come. A new region goes in here too.
+ */
+export const CONTINENTS = {
+  europe: { name: 'Europe', at: [49, 12], regions: ['italy', 'france', 'spain', 'alps', 'greece', 'norway', 'belgium', 'romania', 'mannin'] },
+  namerica: { name: 'North America', at: [45, -101], regions: ['us', 'canada'] },
+  samerica: { name: 'South America', at: [-13, -62], regions: ['colombia', 'andes', 'patagonia'] },
+  africa: { name: 'Africa', at: [5, 19], regions: ['morocco', 'safrica'] },
+  asia: { name: 'Asia', at: [36, 112], regions: ['japan', 'taiwan'] },
+  oceania: { name: 'Oceania', at: [-27, 142], regions: ['australia', 'nz', 'hawaii'] },
+};
+export const continentOf = (region) => Object.keys(CONTINENTS).find((c) => CONTINENTS[c].regions.includes(region)) || null;
+
 /** Whether [la, lo] is inside a part's outlines (even–odd: the holes too). part.rings: start, count, …; deg: lon, lat, … */
 export function inRings(part, deg, la, lo) {
   let inside = false;

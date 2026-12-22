@@ -149,3 +149,11 @@ test('[1.0.2] your last ride (its numbers; Ride it again picks its route)', asyn
   $('homeLink').click();
   assert.deepEqual(page.errors.map(String), []);
 });
+
+test('[globe declutter] the rows by continent: one-route countries share a row, the unnamed rows follow', async () => {
+  const { rowsByContinent } = await import('../js/app/route-carousels.js');
+  const row = (key, n) => ({ key, name: key, cards: Array.from({ length: n }, (_, i) => ({ id: `${key}${i}` })) });
+  const out = rowsByContinent([row('france', 5), row('belgium', 1), row('romania', 1), row('taiwan', 1), row('japan', 4), row('canada', 0), row('mine', 0)],
+    [{ name: 'Europe', regions: ['france', 'belgium', 'romania'] }, { name: 'Asia', regions: ['japan', 'taiwan'] }, { name: 'North America', regions: ['canada'] }]);
+  assert.deepEqual(out.map((r) => [r.key, r.name, r.cards.length]), [['france', 'france', 5], ['belgium romania', 'More of Europe', 2], ['japan', 'japan', 4], ['taiwan', 'taiwan', 1], ['mine', 'mine', 0]]);
+});
