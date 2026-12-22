@@ -112,6 +112,42 @@
   ],
   "wear": 0.3
  },
+ "bo": {
+  "farm": [
+   "fm_staccionata",
+   "fm_corral",
+   "fm_agrumi"
+  ],
+  "name": "bogota",
+  "native": [
+   "patios"
+  ],
+  "trims": [
+   [
+    "#3a2a20",
+    "#8a4a34"
+   ],
+   [
+    "#e8e0d0",
+    "#7a4030"
+   ],
+   [
+    "#2f4a3a",
+    "#8a4a34"
+   ]
+  ],
+  "under": {
+   "color": "#a86a50",
+   "surface": 1
+  },
+  "walls": [
+   "#f2ece0",
+   "#e8dcc8",
+   "#f0e4d0",
+   "#d8c8b0"
+  ],
+  "wear": 0.15
+ },
  "bq": {
   "farm": [
    "fm_meli",
@@ -532,6 +568,56 @@
   ],
   "wear": 0.1
  },
+ "gc": {
+  "farm": [
+   "fm_zoco",
+   "fm_fascia",
+   "fm_platanos",
+   "fm_muro",
+   "fm_tuna"
+  ],
+  "name": "canaries",
+  "native": [
+   "teide",
+   "masca",
+   "timanfaya"
+  ],
+  "trims": [
+   [
+    "#2f6a45",
+    "#a5694a"
+   ],
+   [
+    "#2f6a45",
+    "#a5694a"
+   ],
+   [
+    "#3a7a52",
+    "#a5694a"
+   ],
+   [
+    "#2f6aa0",
+    "#a5694a"
+   ],
+   [
+    "#6a4a30",
+    "#a5694a"
+   ]
+  ],
+  "under": {
+   "color": "#4a4440",
+   "surface": 2
+  },
+  "walls": [
+   "#ffffff",
+   "#fbfaf4",
+   "#ffffff",
+   "#f8f5ea",
+   "#ffffff",
+   "#f6efdc"
+  ],
+  "wear": 0.08
+ },
  "gm": {
   "farm": [
    "fm_ulivi",
@@ -570,6 +656,45 @@
    "#d8c8b0"
   ],
   "wear": 0.4
+ },
+ "hg": {
+  "farm": [
+   "fm_mais",
+   "fm_mais",
+   "fm_fascia",
+   "fm_muro",
+   "fm_risaia"
+  ],
+  "name": "hagiang",
+  "native": [
+   "mapileng"
+  ],
+  "trims": [
+   [
+    "#4a3424",
+    "#5a5a58"
+   ],
+   [
+    "#5a4030",
+    "#5a5a58"
+   ],
+   [
+    "#3a4a50",
+    "#6a6660"
+   ]
+  ],
+  "under": {
+   "color": "#a87a48",
+   "surface": 8
+  },
+  "walls": [
+   "#c8985a",
+   "#b8864c",
+   "#d0a468",
+   "#c08e54",
+   "#b07e48"
+  ],
+  "wear": 0.45
  },
  "hi": {
   "farm": [
@@ -1339,6 +1464,42 @@
   ],
   "wear": 0.8
  },
+ "sm": {
+  "farm": [
+   "fm_staccionata"
+  ],
+  "name": "summerhaven",
+  "native": [
+   "lemmon"
+  ],
+  "trims": [
+   [
+    "#2e4a3a",
+    "#3f5a4a"
+   ],
+   [
+    "#e8e0cc",
+    "#7a3428"
+   ],
+   [
+    "#6a2a20",
+    "#5a5e62"
+   ],
+   [
+    "#e8e0cc",
+    "#4a5a5e"
+   ]
+  ],
+  "walls": [
+   "#7a5636",
+   "#8a6440",
+   "#5f4a38",
+   "#6a6a5a",
+   "#9a7a56",
+   "#5a6a5e"
+  ],
+  "wear": 0.15
+ },
  "st": {
   "farm": [
    "fm_tuna",
@@ -1529,6 +1690,48 @@
   ],
   "wear": 0.45
  },
+ "tu": {
+  "farm": [
+   "fm_corral",
+   "fm_tuna",
+   "fm_muro"
+  ],
+  "name": "tucson",
+  "native": [
+   "lemmon"
+  ],
+  "trims": [
+   [
+    "#3f6a6a",
+    "#a5694a"
+   ],
+   [
+    "#6a4030",
+    "#a5694a"
+   ],
+   [
+    "#2f5a7a",
+    "#a5694a"
+   ],
+   [
+    "#5a4a3a",
+    "#a5694a"
+   ]
+  ],
+  "under": {
+   "color": "#a8805a",
+   "surface": 8
+  },
+  "walls": [
+   "#c8a07a",
+   "#d8b48c",
+   "#b88a64",
+   "#c49a78",
+   "#e0c8a4",
+   "#a87a5a"
+  ],
+  "wear": 0.1
+ },
  "tw": {
   "farm": [
    "fm_te",
@@ -1645,6 +1848,59 @@
    "#e0d0b8"
   ],
   "wear": 0.15
+ },
+ "vn": {
+  "farm": [
+   "fm_risaia",
+   "fm_risaia",
+   "fm_platanos",
+   "fm_bambu",
+   "fm_mais"
+  ],
+  "name": "vietnam",
+  "native": [
+   "hanoi",
+   "ninhbinh",
+   "haivan"
+  ],
+  "trims": [
+   [
+    "#3f6a5a",
+    "#9a4a36"
+   ],
+   [
+    "#5a3a28",
+    "#9a4a36"
+   ],
+   [
+    "#e8e4da",
+    "#3f6a8a"
+   ],
+   [
+    "#2f5a6a",
+    "#9a4a36"
+   ],
+   [
+    "#6a4a30",
+    "#5a7a5a"
+   ]
+  ],
+  "under": {
+   "color": "#9a8f84",
+   "surface": 2
+  },
+  "walls": [
+   "#f0dca0",
+   "#e8c878",
+   "#f4f0e4",
+   "#b8d4d0",
+   "#f0c8b0",
+   "#c8d8b8",
+   "#e8e0d0",
+   "#a8c4d8",
+   "#f4e4c0"
+  ],
+  "wear": 0.4
  },
  "yg": {
   "farm": [

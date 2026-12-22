@@ -17,3 +17,12 @@ test('the prepared roads: a country each, and none in the app yet', () => {
   assert.equal(new Set(next.map((r) => r.id)).size, next.length);
   for (const r of next) { if (now.has(r.id)) continue; const key = countryKey({ region: r.park }); assert.ok(key && REGIONS[key], `${r.id}: no road paint for "${r.park}"`); assert.ok(r.routing.legs[0].waypoints.length > 50 && [1, 2, 3].includes(r.batch)); if (r.lapLoop) assert.deepEqual(r.routing.legs[0].waypoints[0], r.routing.legs[0].waypoints.at(-1)); }
 });
+
+test('the first batch has its house sets and landmarks: every piece whole, none too heavy, in game units', () => {
+  const sets = JSON.parse(readFileSync(new URL('../models/homes/sets.json', import.meta.url))), ids = new Set(Object.values(sets).flatMap((s) => s.native || []));
+  for (const id of ['patios', 'teide', 'masca', 'timanfaya', 'lemmon', 'ninhbinh', 'haivan', 'mapileng', 'hanoi']) assert.ok(ids.has(id), `${id}: a house set`);
+  for (const [kit, pre] of [['canarias', 'gk_'], ['vietnam', 'vk_'], ['lemmon', 'lm_'], ['patios', 'pk_']]) {
+    const { assets } = JSON.parse(readFileSync(new URL(`../models/nextregions/${kit}.json`, import.meta.url)));
+    for (const [n, a] of Object.entries(assets)) { assert.ok(n.startsWith(pre), n); assert.ok(a.triangles > 10 && a.triangles < 8000, `${n}: ${a.triangles}`); if (!n.endsWith('-lod1')) assert.ok(assets[`${n}-lod1`].triangles <= a.triangles, n); }
+  }
+});

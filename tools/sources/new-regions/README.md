@@ -20,4 +20,8 @@ Nothing here shows in the app. Plan and build order: the Project doc `claude/new
 - **Look at any of it on a finished route:** `node tools/showcase/rshoot.mjs "silverton&dress=savanna" out.jpg:s=6000`; trees side by side:
   `… rshoot.mjs merzouga --line 'out.jpg::saguaro,drago::{"s":3000}'`; animals: `node tools/snap_figures.mjs --views wild`.
 - **Animals and herds:** `figures/animals-more.js`, `regional-herds.js` (by country, and hellsgate, timanfaya, lemmon). **Road paint:** `region.js`.
-- **Still to do per region:** house sets, hero models, plant packs for Classic (phones), flags, globe places, segments, kit, tours.
+- **House sets** (`"homes": { "set": … }`, `tools/blender/homes/homes_new.py`; look: `node tools/snap_homes.mjs --set canaries`): `canaries` (teide, masca, timanfaya; for Masca place
+  `gc_masca`, `gc_piedra`, `gc_pajar`), `vietnam` (plains and coast), `hagiang` (mapileng), `tucson` and `summerhaven` (the foot and the top of lemmon), `bogota` (patios). Wine pits: field piece `fm_zoco`.
+- **Landmarks** (`"kits": ["models/nextregions/<canarias|vietnam|lemmon|patios>.json"]`, `tools/blender/nextregions/nextregions.py`: its head lists every piece; look: `python3 tools/polish/models.py`).
+  The toll plaza spans the road: `{ "asset": "pk_peaje", "side": "right", "lateralM": 0, "facing": "along", "overRoad": true, "clearM": 12 }`. Teide itself is the survey's own ground; the cinder cones are extras for where the land is flat.
+- **Still to do per region:** batch 2 and 3 house sets and landmarks, plant packs for Classic (phones), flags, globe places, segments, kit, tours.
