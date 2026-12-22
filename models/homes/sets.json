@@ -1309,6 +1309,50 @@
   ],
   "wear": 0.5
  },
+ "mn": {
+  "farm": [
+   "fm_muro",
+   "fm_muro",
+   "fm_fascia",
+   "fm_corral"
+  ],
+  "name": "boka",
+  "native": [
+   "kotor",
+   "Montenegro"
+  ],
+  "trims": [
+   [
+    "#2f5a40",
+    "#a8623f"
+   ],
+   [
+    "#3a5a4a",
+    "#a8623f"
+   ],
+   [
+    "#2f4f5f",
+    "#a8623f"
+   ],
+   [
+    "#5a3a28",
+    "#a8623f"
+   ],
+   [
+    "#4a6a50",
+    "#a8623f"
+   ]
+  ],
+  "walls": [
+   "#efe6d4",
+   "#e8d8b8",
+   "#f2ead8",
+   "#e6cfa8",
+   "#ecdccc",
+   "#e0d4bc"
+  ],
+  "wear": 0.3
+ },
  "ne": {
   "farm": [
    "fm_mais",
@@ -1894,6 +1938,53 @@
    "#c07a50"
   ],
   "wear": 0.8
+ },
+ "sl": {
+  "farm": [
+   "fm_te",
+   "fm_te"
+  ],
+  "name": "teacountry",
+  "native": [
+   "nuwaraeliya"
+  ],
+  "trims": [
+   [
+    "#2f5a44",
+    "#a8452f"
+   ],
+   [
+    "#7a2f26",
+    "#8f8f8a"
+   ],
+   [
+    "#2f4f7a",
+    "#a0522f"
+   ],
+   [
+    "#5a3a26",
+    "#7f9088"
+   ],
+   [
+    "#e8e4d8",
+    "#8a3a2e"
+   ],
+   [
+    "#3a6a5a",
+    "#98a09c"
+   ]
+  ],
+  "walls": [
+   "#f2efe4",
+   "#e4ecd8",
+   "#f3dfc0",
+   "#cfe0dc",
+   "#f0cfc0",
+   "#dfe4ee",
+   "#f4e8a8",
+   "#ece6da"
+  ],
+  "wear": 0.3
  },
  "sm": {
   "farm": [
