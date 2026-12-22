@@ -4,7 +4,7 @@
  "counts": {
   "models": 3188,
   "textures": 57,
-  "kits": 320
+  "kits": 321
  },
  "models": [
   {
@@ -49533,6 +49533,7 @@
     "js/app/terrain-map.js",
     "js/engine/adopt.js",
     "js/engine/ground.js",
+    "js/engine/land-kinds.js",
     "js/engine/land.js",
     "js/engine/lit.js",
     "js/engine/place.js",
@@ -49705,6 +49706,7 @@
     "js/app/terrain-map.js",
     "js/engine/adopt.js",
     "js/engine/ground.js",
+    "js/engine/land-kinds.js",
     "js/engine/land.js",
     "js/engine/lit.js",
     "js/engine/place.js",
@@ -49865,6 +49867,7 @@
     "icefields",
     "jaizkibel",
     "js/engine/ground.js",
+    "js/engine/land-kinds.js",
     "js/engine/lit.js",
     "js/engine/place.js",
     "js/engine/routes.js",
@@ -49957,6 +49960,7 @@
     "icefields",
     "jaizkibel",
     "js/engine/ground.js",
+    "js/engine/land-kinds.js",
     "js/engine/lit.js",
     "js/engine/place.js",
     "js/engine/routes.js",
@@ -52007,6 +52011,15 @@
     "EventDay"
    ],
    "desc": "Event day in a city (Osnabrück first, work package C, 2 Dec 2026): the roads closed for a ride through town.",
+   "mapOwned": false
+  },
+  {
+   "module": "life/figures/animals-more.js",
+   "folder": "life",
+   "exports": [
+    "moreAnimals"
+   ],
+   "desc": "The new regions' animals (22 Dec 2026), built like the rest (animals.js): Kenya's giraffe, warthog, Cape buffalo and gazelle, the",
    "mapOwned": false
   },
   {

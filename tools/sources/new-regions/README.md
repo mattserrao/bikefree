@@ -1,0 +1,23 @@
+# The next 22 routes: what is ready (22 Dec 2026)
+
+Nothing here shows in the app. Plan and build order: the Project doc `claude/new-regions-plan-2026-12-22.md`.
+
+- **`catalog.json`**: 21 entries in the format of `routes/catalog.json`, each with its traced road (`batch` 1–3 is ours: drop it). To start one,
+  move its entry over, then `python3 tools/build_park_routes.py <id>`. All pass `qc_course.mjs --gpx` with 0 fails. London still needs its trace.
+- **Kinks to ease (warnings):** Masca 1.9, 2.4 and 21.1 km · Iten 27.7 · Avenue of the Giants 4.3 · Hardknott 18.2 and 19.3.
+- **Iceland:** the open terrain reads about 62 m too high there. Measure it at the shore and take it off road and land alike.
+- **Trees:** `js/engine/more-trees.js`. **Land:** `js/engine/land-kinds.js`: start a route's `ENGINE_ROUTES` entry from `LANDS`:
+  | Route | LANDS | Trees |
+  |---|---|---|
+  | timanfaya, teide (crater) | lava | cardonero, drago; pinocanario below the rim |
+  | lemmon | sonora | saguaro, paloverde, ocotillo → liveoak → ponderosa → hemlock by height |
+  | ninhbinh | rice + `towers` | areca, cocotero, platano, guadua |
+  | vik, jokulsarlon, dynjandi | moss (+ `ice` at the lagoon) | dwarfbirch |
+  | hellsgate, iten (valley) | savanna | umbrellathorn, fevertree, euphorbia |
+  | giants | redwoods | giantredwood, redwood |
+  | rastro | (tropical) | yarumo, treefern, palm; araucaria on top |
+  | buttertubs, bealach, hardknott | moor | hawthorn, rowan, birch |
+- **Look at any of it on a finished route:** `node tools/showcase/rshoot.mjs "silverton&dress=savanna" out.jpg:s=6000`; trees side by side:
+  `… rshoot.mjs merzouga --line 'out.jpg::saguaro,drago::{"s":3000}'`; animals: `node tools/snap_figures.mjs --views wild`.
+- **Animals and herds:** `figures/animals-more.js`, `regional-herds.js` (by country, and hellsgate, timanfaya, lemmon). **Road paint:** `region.js`.
+- **Still to do per region:** house sets, hero models, plant packs for Classic (phones), flags, globe places, segments, kit, tours.
