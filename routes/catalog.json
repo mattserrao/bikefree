@@ -390817,5 +390817,76 @@
       "jogDeg": 20
     },
     "scene": "routes/scenes/icefields.json"
+  },
+  {
+    "id": "pghchristmas",
+    "name": "Pittsburgh",
+    "park": "PPG Place → Clemente Bridge → Mount Washington → South Side → Oakland → the Strip → Market Square, Pittsburgh, United States",
+    "file": "routes/parks/pghchristmas.gpx",
+    "outAndBack": false,
+    "expectedKm": [
+      27.5,
+      29.5
+    ],
+    "note": "owner, 21 Dec 2026: the PGH map remade as one route, at Christmas; the line under the tree on PPG Place; the road: tools/pittsburgh_road.py",
+    "routing": {
+      "pois": {
+        "PPG Place": [
+          40.43971,
+          -80.00303
+        ],
+        "Clemente Bridge": [
+          40.4457,
+          -80.0033
+        ],
+        "The stadiums": [
+          40.4475,
+          -80.013
+        ],
+        "West End Bridge": [
+          40.4464,
+          -80.027
+        ],
+        "Station Square": [
+          40.4335,
+          -80.006
+        ],
+        "Grandview Avenue": [
+          40.4364,
+          -80.0156
+        ],
+        "South Side Slopes": [
+          40.4214,
+          -79.9821
+        ],
+        "East Carson Street": [
+          40.4287,
+          -79.978
+        ],
+        "Birmingham Bridge": [
+          40.433,
+          -79.9735
+        ],
+        "Oakland": [
+          40.444,
+          -79.954
+        ],
+        "Bloomfield Bridge": [
+          40.46,
+          -79.9525
+        ],
+        "The Strip": [
+          40.452,
+          -79.9835
+        ],
+        "Market Square": [
+          40.4407,
+          -80.0026
+        ]
+      }
+    },
+    "scene": "routes/scenes/pghchristmas.json",
+    "lapLoop": true,
+    "raceLaps": 1
   }
 ]
