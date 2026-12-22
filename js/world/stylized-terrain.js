@@ -1067,6 +1067,14 @@ export class StylizedTerrain {
     for (const m of this.mistMeshes || []) m.visible = this.mistOpacity.value > 0;
   }
 
+  /** The floor's colour in the mapped woods (treeRows plots with "ground"), or null. */
+  _woodFloor(x, z) {
+    if (this._woods === undefined) { const C = 14, set = new Map(); for (const w of this.config.treeRows || []) if (w.ring && w.ground) { const col = new THREE.Color(w.ground), P = w.ring.map(([a, b]) => this.proj.toLocal(a, b)), zs = P.map((p) => p.z), z1 = Math.max(...zs);
+      for (let r = Math.floor(Math.min(...zs) / C); r <= z1 / C; r++) { const zc = (r + .5) * C, X = []; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (P[i].z > zc !== P[j].z > zc) X.push(P[i].x + (zc - P[i].z) / (P[j].z - P[i].z) * (P[j].x - P[i].x)); X.sort((a, b) => a - b); for (let i = 0; i + 1 < X.length; i += 2) for (let q = Math.round(X[i] / C); q < Math.round(X[i + 1] / C); q++) set.set(`${q},${r}`, col); } }
+      this._woods = set.size ? { C, set } : null; }
+    return this._woods ? this._woods.set.get(`${Math.floor(x / this._woods.C)},${Math.floor(z / this._woods.C)}`) || null : null;
+  }
+
   _makeLandmarks() {
     for (const landmark of this.landscape.landmarks) {
       const asset = this.kit.assets[landmark.asset];
@@ -1130,6 +1138,8 @@ export class StylizedTerrain {
         else if (v.lc === 7 && P.rock) c.lerp(P.rock, .55);
         // [colombia 2, 17 Dec] vegetation.zones.high.ground: the turf's colour above that height (the páramo's straw and peat)
         const HG = this.config.vegetation?.zones?.high; if (HG?.ground) c.lerp(this._highGround ||= new THREE.Color(HG.ground), smoothstep(-(HG.overM || 80), HG.overM || 80, y - HG.aboveM + (vnoise(px / 40, pz / 40) - .5) * 60) * (.62 + .3 * vnoise(px / 23, pz / 23)));
+        // [pittsburgh, 21 Dec 2026] a wood's own floor under the trees of a treeRows plot with "ground": bare twigs and leaves through the snow
+        const wd = this._woodFloor(px, pz); if (wd) c.lerp(wd, .45 + .4 * vnoise(px / 19, pz / 19));
         c.lerp(P.rock, smoothstep(.5, 1.2, rise) * .7);
         // ([italy] palette.alpineScree 0–1: pale broken rock through the turf above the treeline — the Dolomites)
         if (P.scree && this.config.palette.alpineScree) c.lerp(P.scree, Math.min(1, this.config.palette.alpineScree) * smoothstep(-150, 220, y - (this.config.treelineM ?? 1950)) * smoothstep(.3 - Math.max(0, this.config.palette.alpineScree - 1) * .6, .62 - Math.max(0, this.config.palette.alpineScree - 1) * .6, vnoise(px / 62, pz / 62) * .6 + vnoise(px / 17, pz / 17) * .4 + rise * .25));
@@ -1153,7 +1163,7 @@ export class StylizedTerrain {
       }
       if (this.forest) {
         const cover = this.forest.cover(px, pz);
-        canopy.push(cover);
+        canopy.push(this._woods && this._woodFloor(px, pz) ? 1 : cover);
         if (floor) c.lerp(floor, cover * .75);
       }
       const paved = this.landscape.pavedAt?.(px, pz);   // [italy] a town's paving

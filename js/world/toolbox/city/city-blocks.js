@@ -125,6 +125,7 @@ export function planCity(buildings, index, cfg = {}, toLocal = null, dist = null
     const r = beside(index, b.x, b.z) || { lat: 0, i: 0 }, s = at(r.i), zn = zoneAt(s, r.lat), sd = h01(b.x * .37, b.z * .73), sp = specials.find((q) => inside(q.x, q.z, pts) || Math.hypot(q.x - b.x, q.z - b.z) < (q.r || 4));
     const area = areas.find((a) => inside(b.x, b.z, a.pts)); if (area?.drop || area?.minA && A < area.minA) continue;
     let kind = area?.kind || zn.kind; if (kind === 'ginza' && near > 30) kind = 'pencil'; const bk = KINDS[kind]?.back; if (bk && !sp && near > bk[1] && A < bk[2]) kind = bk[0]; if (A < 45 && !sp) { if (near < 34 && ['ginza', 'pencil', 'hibiya', 'marunouchi'].includes(kind)) continue; kind = 'small'; }   // (the map's sheds on a city pavement are subway stairs and kiosks)
+    if (cfg.open?.some((q) => s > q.fromM && s < q.toM && (q.side === 'left') === (r.lat < 0) && near < (q.outM || 90) && !sp)) continue;   // ([pittsburgh] the open side of a street with a view: no houses there)
     // (an old street's own houses stand here: scene "oldTown")
     if (cfg.fronts?.some((q) => s > q.fromM - 2 && s < q.toM + 2 && (q.sides || ['left', 'right']).includes(r.lat < 0 ? 'left' : 'right') && near < (q.roadM ?? 3.5) + (q.walkM ?? 3) + (q.clearM ?? 8))) continue;
     const K = KINDS[sp?.style || kind], said = b.height > 3 ? b.height : b.levels > 0 ? b.levels * K.fh + 1.5 : 0, size = Math.min(1, Math.sqrt(A) / (kind === 'marunouchi' ? 60 : 26));

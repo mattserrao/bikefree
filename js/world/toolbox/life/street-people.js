@@ -49,7 +49,8 @@ export class StreetPeople {
       const pr = this.A?.profile(s), f = this.L.frameAt(s), lat = p.side * ((p.side < 0 ? pr?.left : pr?.right) ?? 5) + p.side * p.off, y = this.A?.topAt(s, lat) ?? this.L.heightAt(f.x - f.fz * lat, f.z + f.fx * lat), x = f.x - f.fz * lat, z = f.z + f.fx * lat, q = Math.hypot(x - cam.x, z - cam.z); if (q > R) continue;
       near.push([q, p, x, y, z, p.face ? Math.atan2(p.face[0] * f.fx - p.face[1] * p.side * f.fz, p.face[0] * f.fz + p.face[1] * p.side * f.fx) : p.stand ? p.yaw : Math.atan2(f.fx * dir, f.fz * dir)]);   // (a group talking: each turned to its middle)
     }
-    for (const p of this.fixed) { const q = Math.hypot(p.x - cam.x, p.z - cam.z); if (q <= R) near.push([q, p, p.x, p.y, p.z, p.yaw]); }
+    for (const p of this.fixed) { if (p.ring) { const a = p.phase * 6.2832 + this.t * p.ring.v / p.ring.r; p.x = p.ring.x + Math.cos(a) * p.ring.r; p.z = p.ring.z + Math.sin(a) * p.ring.r; p.yaw = -a; }   // ([pittsburgh] skaters, round and round the ice)
+      const q = Math.hypot(p.x - cam.x, p.z - cam.z); if (q <= R) near.push([q, p, p.x, p.y, p.z, p.yaw]); }
     near.sort((a, b) => a[0] - b[0]); if (near.length > this.cap) this.near.value.w = Math.max(20, near[this.cap - 1][0] - 2);   // (more than the pool holds: they dissolve in nearer, never pop)
     for (const [, p, x, y, z, yaw] of near) { if (n++ >= this.cap) break; this.crowd.add(p.look, x, y, z, yaw, p.clip, p.phase, p.rate); }
     this.crowd.end(); this.count = Math.min(n, this.cap); this._umbrellas(near);
@@ -81,6 +82,11 @@ export function peopleSpots(list, A, { low = false, crowdAt = null } = {}) {
     if (q.asset === 'busstop') { for (let i = 0; i < 2 + Math.floor(r * 3); i++) at(q, -1.5 + i * .85, -.5 - .3 * h(i, r), (h(q.x, i) - .5) * .9, [CLIP.idle, CLIP.phone, CLIP.look][i % 3]); at(q, -1.1, .32, 0, CLIP.sit, { seat: 1 }); }
     if (q.asset === 'izaka') for (const [x, z, t] of [[-1.5, -.35, -1.3], [-.4, -.75, .4], [.3, .55, 2.6], [1.45, .3, 1.5]]) if (h(q.x + x, q.z) < .8) at(q, x, z, t, h(x, q.x) < .6 ? CLIP.idle : CLIP.look);
     if (q.asset === 'jihans' && r < .55) at(q, -.6 + r, -.95, Math.PI, CLIP.idle); if (q.asset === 'annai' && r < .8) { at(q, -.3, -1.1, Math.PI, CLIP.look); at(q, .45, -1.2, Math.PI + .3, CLIP.phone); } if (q.asset === 'koban') at(q, 1.4, -2.6, 0, CLIP.look);
+    // [pittsburgh, 21 Dec 2026] the Christmas market: a seller in each chalet and shoppers at its counter; hands held out to a fire; skaters on the ice
+    if (/^chalet/.test(q.asset)) { if (r < .7) at(q, .3, .2, 0, CLIP.idle); for (const [x, z, t] of [[-.8, -1.75, 3.0], [.05, -1.9, 3.3], [.9, -1.7, 2.8]]) if (h(q.x + x, q.z) < .5) at(q, x, z, t, [CLIP.look, CLIP.idle, CLIP.chat][Math.floor(h(x, q.x) * 2.99)]); }
+    if (q.asset === 'firepit') for (let i = 0; i < 4; i++) { const a = i * 1.57 + r * 6; if (h(q.x, i) < .8) at(q, Math.cos(a) * 1.15, Math.sin(a) * 1.15, Math.atan2(Math.cos(a), Math.sin(a)), i % 2 ? CLIP.chat : CLIP.idle); }
+    if (q.asset === 'nativity') for (const [x, t] of [[-1.2, 3.1], [-.5, 3.2], [1, 2.9]]) at(q, x, -3.4, t, CLIP.look);
+    if (q.asset === 'rink') for (let i = 0; i < (low ? 8 : 20); i++) out.push({ x: q.x, y: q.y + .1, z: q.z, yaw: 0, clip: i % 5 ? CLIP.look : CLIP.idle, ring: { x: q.x, z: q.z, r: 4.2 + 6.2 * h(i, 3), v: 1.9 + 1.6 * h(i, 7) } });
     if (q.asset === 'signal' && r < .62) for (let i = 0; i < 1 + Math.floor(r * 6); i++) { const a = q.rot * Math.PI / 180; out.push({ x: q.x + Math.cos(a) * (.9 + .5 * h(i, r)) + Math.sin(a) * (1.1 + i * .62), y: q.y, z: q.z - Math.sin(a) * (.9 + .5 * h(i, r)) + Math.cos(a) * (1.1 + i * .62), yaw: a - Math.PI / 2, clip: [CLIP.idle, CLIP.phone, CLIP.idle, CLIP.look][i % 4] }); }
   }
   return out.filter((p) => { const r = A?.road(p.x, p.z); return !r || !(crowdAt?.(r.s) && Math.abs(r.lat) < 11); });

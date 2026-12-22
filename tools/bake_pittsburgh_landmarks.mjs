@@ -38,7 +38,7 @@ function pack(id, meshes, glows, { yAbs = false, claims = [], least = 0 } = {}) 
       const t = { p: [], n: [], c: null, k: 0, sd: 0 }; for (let j = 0; j < 3; j++) { v.fromBufferAttribute(P, i + j).applyMatrix4(m.matrixWorld); n.fromBufferAttribute(N, i + j).applyMatrix3(nm).normalize(); t.p.push([v.x, v.y, v.z]); t.n.push([n.x, n.y, n.z]); lo = [Math.min(lo[0], v.x), Math.min(lo[1], v.z)]; hi = [Math.max(hi[0], v.x), Math.max(hi[1], v.z)]; }
       if (least) { const [a, b, c] = t.p, d = (q, r) => Math.hypot(q[0] - r[0], q[1] - r[1], q[2] - r[2]), e = [d(a, b), d(b, c), d(c, a)].sort((x, y) => x - y); if (e[0] < least) continue; }      // (a bridge seen from afar: its thin lacing left out)
       t.c = C ? [C.getX(i), C.getY(i), C.getZ(i)] : [base.r, base.g, base.b];
-      if (BL && Math.abs(t.n[0][1]) < .3 && BL.getW(i) < .5) { t.k = STYLE[Math.round(BL.getX(i)) % 16] ?? 2; t.sd = (BL.getY(i) / 100) % 1; }
+      if (BL && Math.abs(t.n[0][1]) < .3 && BL.getW(i) < .5) { t.k = id === 'ppg-place' ? 4 : STYLE[Math.round(BL.getX(i)) % 16] ?? 2; t.sd = (BL.getY(i) / 100) % 1; }
       if (GL) { t.k = -3; const q = [GL.getX(i), GL.getY(i), GL.getZ(i)], b = Math.max(...q, .01); t.c = q.map((x) => x / b); }
       T.push(t);
     }

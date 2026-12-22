@@ -185,15 +185,11 @@ def gifts(far):
 def bauble(col):
     def f(far): m = M(45); s = 18 if not far else 9; m.ball(0, 1.05, 0, 1.05, col, s, .06, .95); m.lathe(0, 2.05, 0, [(.17, 0), (.17, .16), (.02, .18)], 8, GOLD, gloss=.8); m.ring(0, 2.32, 0, .12, .025, 10, GOLD); m.lathe(0, 0, 0, [(1.2, 0), (.8, .1), (.01, .22)], 14, SNOW); return m
     return f
-def snowbank(far):      # what the plough left at the kerb: a low broken ridge, 3.2 m of it, grey at the road side
-    m = M(51); n = 9 if not far else 4; X = np.linspace(-1.62, 1.62, n); V, C = [], []
-    for i, x in enumerate(X):
-        q = i / (n - 1) * 6.28318; h = .3 + .07 * np.sin(q) + .05 * np.sin(2 * q + 1); w = .44 + .05 * np.sin(q + 2); e = 0
-        for z, y, c in ((-w, -.05, '#c3c8d3'), (-w * .55, h * .62, '#e2e7f0'), (-.02, h + e, '#f0f4fb'), (w * .6, h * .55, '#e9eef7'), (w * 1.1, -.05, '#dfe5ef')): V.append((x, y, z)); C.append(rgb(c))
-    V = np.array(V); I = [k for i in range(n - 1) for j in range(4) for k in (i * 5 + j, i * 5 + j + 1, (i + 1) * 5 + j, i * 5 + j + 1, (i + 1) * 5 + j + 1, (i + 1) * 5 + j)]; N = np.zeros_like(V)
-    for t in range(0, len(I), 3): a, b, c = V[I[t]], V[I[t + 1]], V[I[t + 2]]; q = np.cross(b - a, c - a); q = q if q[1] > 0 else -q; N[I[t]] += q; N[I[t + 1]] += q; N[I[t + 2]] += q
-    N = N / np.linalg.norm(N, axis=1, keepdims=True); N[:5] = N[-5:] = (N[:5] + N[-5:]) / 2      # (each piece runs on into the next)
-    a, b, c = V[I[0]], V[I[1]], V[I[2]]; I = I if np.cross(b - a, c - a)[1] > 0 else [k for t in range(0, len(I), 3) for k in (I[t], I[t + 2], I[t + 1])]; m.add(V, N, np.array(C), I); return m
+def deckrail(far):      # a road bridge's side: a concrete kerb with snow on it, steel posts and three rails; 4 m of it
+    m = M(59); m.box(0, 0, 0, 4.02, .42, .34, '#a9a8a6'); m.box(0, .42, 0, 4.02, .07, .36, SNOW); g = '#5d666c'
+    for x in (-1.5, .5): m.box(x, .45, 0, .09, .78, .11, g)
+    for y in ((.68, .9, 1.16) if not far else (.8, 1.16)): m.box(0, y, 0, 4.02, .06, .08, g)
+    m.box(0, 1.22, 0, 4.02, .025, .09, SNOW); return m
 def snowheap(far):
     m = M(52); s = 14 if not far else 7
     for x, z, r, h in ((0, 0, 1.25, .95), (.8, .2, .8, .55), (-.75, -.1, .85, .6), (.1, -.6, .7, .4)): m.lathe(x, -.08, z, [(r, 0, '#c9cfda'), (r * .8, h * .45, '#e3e8f2'), (r * .42, h * .86, SNOW), (.01, h, SNOW)], s, SNOW)
@@ -257,7 +253,7 @@ def main():
     for i, (n, H, sp) in enumerate((('baretree1', 9.5, .62), ('baretree2', 8.2, .75), ('baretree3', 11.5, .56))): A[n] = baretree(n, 70 + i * 7, H, sp)
     A['spruce1'] = spruce('spruce1', 81, 5.2, 1.55, 8); A['spruce2'] = spruce('spruce2', 82, 8.5, 2.3, 10); A['spruce3'] = spruce('spruce3', 83, 3.0, .95, 6); A['greattree'] = spruce('greattree', 84, 20, 5.2, 17, ornaments=150)
     for k in range(3): A[f'chalet{k + 1}'] = two(chalet(k))
-    for n, f in (('xarch', arch), ('snowman', snowman), ('nutcracker', nutcracker), ('candycane', candycane), ('gifts', gifts), ('bauble1', bauble('#b3202a')), ('bauble2', bauble('#d8a63a')), ('snowbank', snowbank), ('snowheap', snowheap), ('firepit', firepit), ('nativity', nativity), ('rink', rink), ('towboat', towboat), ('reindeer', reindeer), ('frontsteps', frontsteps)): A[n] = two(f)
+    for n, f in (('xarch', arch), ('snowman', snowman), ('nutcracker', nutcracker), ('candycane', candycane), ('gifts', gifts), ('bauble1', bauble('#b3202a')), ('bauble2', bauble('#d8a63a')), ('deckrail', deckrail), ('snowheap', snowheap), ('firepit', firepit), ('nativity', nativity), ('rink', rink), ('towboat', towboat), ('reindeer', reindeer), ('frontsteps', frontsteps)): A[n] = two(f)
     for n in ('sedan', 'suv', 'hatch', 'shokasen', 'motobike', 'bikes', 'cafe'): A[n] = borrowed(T['assets'], n, .92) if n != 'motobike' else T['assets'][n]
     for n in ('parkbench', 'pretzels', 'hotdogs', 'carriage', 'horse', 'watertank'): A[n] = borrowed(C, n, .9)
     for n in ('greattree', 'spruce1', 'spruce2'): GLOW[n] = [{'greattree': 22}.get(n, 5), '#ffd9a0', {'greattree': 1.2}.get(n, .5)]

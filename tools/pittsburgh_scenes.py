@@ -71,27 +71,28 @@ def pghchristmas():
     TOP, HOR = '#4d7cbc', '#f4cfa6'
     S['timeOfDay'] = 'midday'; S['lighting'] = {'baked': 'midday', 'sun': {'elev': 8, 'az': 238}, 'windowM': 5000, 'shade': [.6, .45], 'tune': {'elev': 8, 'az': 238, 'top': TOP, 'horizon': HOR, 'sun': '#ffd0a4', 'hemiSky': '#d5dcea', 'hemiGround': '#b9b2b0', 'hemiI': 1.42, 'sunI': .85, 'exposure': 1.12}}
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.04, 'contrast': .08, 'warm': 0, 'lift': .012, 'sun': 1.0, 'sky': 1.0}}; S['grade'] = {**S.get('grade', {}), 'contact': 0}
-    S['palette'] = {**S['palette'], 'grass': '#e6ecf4', 'meadow': '#edf2f8', 'rock': '#7d7a78', 'cliff': '#6f6a68', 'cutRock': '#7d7874', 'scree': '#b9c0ca', 'sand': '#d3d8e0', 'water': '#2f4a68', 'shallowWater': '#5a728c', 'snow': '#f4f7fc', 'ice': '#d4e6f0', 'forest': '#a9a7ac', 'canopy': '#8f8a90', 'forestFloor': '#e2e7ef', 'shrub': '#c6cad2', 'hay': '#e8edf4',
+    S['palette'] = {**S['palette'], 'grass': '#e6ecf4', 'meadow': '#edf2f8', 'rock': '#6e778c', 'cliff': '#646c82', 'cutRock': '#6c7488', 'scree': '#b9c0ca', 'sand': '#d3d8e0', 'water': '#2f4a68', 'shallowWater': '#5a728c', 'snow': '#f4f7fc', 'ice': '#d4e6f0', 'forest': '#a9a7ac', 'canopy': '#8f8a90', 'forestFloor': '#e2e7ef', 'shrub': '#c6cad2', 'hay': '#e8edf4',
                     'farmland': '#e6ecf3', 'village': '#dfe4ec', 'villageAmount': .4, 'farTint': '#b9a9bc', 'farTintAmount': .34, 'alpineScree': .1, 'turfNeutral': 1}
     PG.plant(S, [{'mix': {'vintereik': .84, 'snogran': .1, 'vinterbjork': .06}}], {'vintereik': .8, 'snogran': .2}, {'vintereik': .9, 'snogran': .1}, canopyM=14, forestDensity=.9, vergeDensity=.2, coverBoost=.6, offPaving=True, windows={'everyM': 420, 'lengthM': 180, 'reachM': 300, 'downhill': True, 'downhillM': 260, 'keep': .1, 'atLengthM': 220})
     S['vegetation']['zones']['flowers'] = {k: ['frostgress'] * 2 for k in ('valley', 'subalpine', 'alpine', 'east', 'creek')}
     S['suite']['treesNote'] = 'bare woods on the hillsides, snow on every limb'; S['suite']['clouds'] = .22; S['suite']['vergeCards'] = {'density': 0, 'outM': 11, 'tint': list(PG.tint), 'flowers': 0}
-    S['treeRows'] = [{'ring': r, 'spacingM': 9.5, 'edgeM': 2, 'species': ['vintereik0', 'vintereik1', 'vintereik2', 'vintereik0', 'vintereik1', 'snogran0', 'vintereik2'], 'scale': 1.0, 'fromM': 0, 'toM': END} for r in json.load(open(os.path.join(ROOT, 'tools/sources/pittsburgh-places.json')))['woods']]
-    S['vista'] = {'rock': {'ribs': .3, 'ledges': .5, 'scree': 0, 'cuts': .3}, 'snow': {'gullies': .5, 'ledges': .6, 'blanket': .9}, 'meadow': {'mottle': .1}, 'forest': {'crowns': .3, 'boost': .7}, 'haze': {'strength': .26, 'rangeM': 9000, 'falloffM': 700, 'blue': .3}, 'ridgeInk': {'strength': .12, 'thresh': .22, 'startM': 500}, 'clouds': {'count': 10, 'minM': 7000, 'maxM': 16000, 'spanM': 1300}}
-    S['atmosphere'] = {'fogNearM': 2200, 'fogFarM': 22000, 'airDensity': .0001, 'airFalloff': .0014}
+    S['snowLineM'] = 5000; S['palette']['canopy'] = '#9a8f8d'      # (the ground's own colour is the snow: the height shader's would whiten the woods and the rock too)
+    S['treeRows'] = [{'ring': r, 'spacingM': 7.4, 'ground': '#837d8a', 'edgeM': 2, 'species': ['vintereik0', 'vintereik1', 'vintereik2', 'vintereik0', 'vintereik1', 'snogran0', 'vintereik2'], 'scale': 1.0, 'fromM': 0, 'toM': END} for r in json.load(open(os.path.join(ROOT, 'tools/sources/pittsburgh-places.json')))['woods']]
+    S['vista'] = {'rock': {'ribs': .15, 'ledges': .25, 'scree': 0, 'cuts': 0}, 'snow': {'gullies': 0, 'ledges': 0}, 'meadow': {'mottle': .1}, 'forest': {'crowns': .3, 'boost': .7}, 'haze': {'strength': .14, 'rangeM': 12000, 'falloffM': 700, 'blue': .3}, 'ridgeInk': {'strength': .12, 'thresh': .22, 'startM': 500}, 'clouds': {'count': 10, 'minM': 7000, 'maxM': 16000, 'spanM': 1300}}
+    S['atmosphere'] = {'fogNearM': 2200, 'fogFarM': 22000, 'airDensity': .00005, 'airFalloff': .0014}
     S['weather'] = {'presets': ['clear', 'clouds', 'snow'], 'labels': {'clear': 'Sunset on fresh snow', 'clouds': 'Snow clouds', 'snow': 'Snow'}}
     S['groundMesh'] = {'fineCells': 32, 'easeM': [9, 20], 'fineRoad': True}
     S['verge'] = {'markers': {'units': 'km', 'climbs': []}, 'poles': [], 'posts': [], 'debris': [], 'reachM': 1300, 'rails': False}; S['streetFurniture'] = False; S['placeGlow'] = 1.2; S['placeLodM'] = [160, 700]; S['placeTrim'] = False
     # ---- the road: ploughed to the asphalt, wet with salt; the market and the plaza on stone
     sett = lambda a, b: {'fromM': a, 'toM': b, 'surface': 'sett', 'tone': 1.0, 'warm': 0, 'edges': False, 'centre': 0}
-    S['road'] = {'markings': 'co', 'surface': 'worn', 'tint': [1.12, 1.12, 1.14], 'zones': [sett(0, 104), {'fromM': 104, 'toM': at('Market Square') - 5, 'surface': 'worn', 'tone': 1.08, 'warm': 0, 'edges': False, 'patches': .25}, sett(at('Market Square') - 5, END)]}
+    S['road'] = {'markings': 'co', 'surface': 'worn', 'tint': [1.28, 1.14, .96], 'zones': [sett(0, 104), {'fromM': 104, 'toM': at('Market Square') - 5, 'surface': 'worn', 'tone': 1.08, 'warm': 0, 'edges': False, 'patches': .25}, sett(at('Market Square') - 5, END)]}
     CORNERS = [(at(n, k), 0, 0) for n, k in ()]
-    S['avenue'] = {'asphalt': '#7f8186', 'walk': '#a7a49e', 'kerb': '#a9a7a2', 'stone': '#a8998c', 'snow': 1, 'lawn': '#eef2f7', 'smooth': True, 'chunkM': 420, 'stretches': [{'fromM': a, 'toM': b, 'left': l, 'right': r, 'walkL': wl, 'walkR': wr, 'beyond': by} for a, b, _, l, r, wl, wr, by, _ in Z], 'crossings': [], 'junctions': []}
+    S['avenue'] = {'asphalt': '#7f8186', 'walk': '#a7a49e', 'kerb': '#a9a7a2', 'stone': '#a8998c', 'snow': 1, 'snowbank': 1, 'lawn': '#eef2f7', 'smooth': True, 'chunkM': 420, 'stretches': [{'fromM': a, 'toM': b, 'left': l, 'right': r, 'walkL': wl, 'walkR': wr, 'beyond': by, **({'beyondL': 'none'} if d == 'view' else {})} for a, b, _, l, r, wl, wr, by, d in Z], 'crossings': [], 'junctions': []}
     S['bridges'] = [{'fromM': a, 'toM': b, 'name': n, 'style': 'placed', 'halfM': 9} for n, (a, b) in B.items()]
     # ---- the city
     S['cityBlocks'] = {'dusk': .95, 'streetLight': .8, 'snow': 1, 'festive': 1, 'reliefM': 42, 'chunkM': 640, 'oneSigns': True, 'shadows': False, 'sky': {'top': TOP, 'horizon': HOR}, 'boards': 'en',
                        'zones': [{'fromM': a, 'toM': b, 'kind': f'pgh-{k}'} for a, b, k, *_ in Z if k != 'none'], 'otherwise': 'pgh-home', 'baked': {'file': 'models/pittsburgh/landmarks.json'}}
-    S['cityBlocks']['lightCellM'] = 5
+    S['cityBlocks']['open'] = [{'fromM': at('Grandview Avenue') - 30, 'toM': at('Wyoming Street') - 300, 'side': 'left', 'outM': 90}]; S['cityBlocks']['lightCellM'] = 5
     # ---- what stands in the streets (tools/pittsburgh_kit.py), by how each stretch is dressed
     z = lambda a, b, **o: {'fromM': a, 'toM': b, **o}; it = lambda asset, m, sd='right', **o: {'asset': asset, 'atM': m, 'side': sd, **o}; BOTH = (('left', 4), ('right', 5)); CAR = ['#8f1f28', '#23262c', '#c9ccce', '#2c3b60', '#5f6b52', '#e9ebea', '#6b4a34']
     lamps, every, fences, items, rows = [], [], [], [], []
@@ -101,7 +102,7 @@ def pghchristmas():
         elif d in ('homes', 'slopes', 'view', 'plain', 'river', 'climb'): lamps.append(z(a, b, kind='pghlamp', everyM={'view': 34, 'homes': 52, 'slopes': 52, 'climb': 46}.get(d, 60), side='right' if d in ('climb',) else None)); lamps[-1] = {k: v for k, v in lamps[-1].items() if v is not None}
         for sd, W in BOTH:
             h, w = (l, wl) if sd == 'left' else (r, wr)
-            if d != 'bridge' and d != 'plaza': fences.append(z(a + 6, b - 6, side=sd, asset='snowbank', stepM=3.15, back=round(-w + .32, 2)))
+            if d == 'bridge' and a != B['clemente'][0]: fences.append(z(a - 14, b + 14, side=sd, asset='deckrail', stepM=4, back=.12))
             if d == 'main':
                 every += [z(a + 9, b - 6, assets=['baretree1', 'baretree2', 'baretree1'], side=sd, lat=round(h + .95, 2), everyM=17, r=.9, turn=360, scales=[.72, .9]), z(a + 14, b - 6, assets=['gifts', 'spruce3', 'bauble1', 'spruce3', 'parkbench', 'nutcracker', 'spruce3', 'candycane', 'shokasen', 'snowheap', 'bauble2', 'parkbench'], side=sd, lat=round(h + 1.1, 2), everyM=26, r=1.0, scales=[.8, 1])]
             elif d in ('homes', 'slopes'):
@@ -126,7 +127,7 @@ def pghchristmas():
     WK = {'plaza': 26, 'main': 9, 'homes': 2.2, 'slopes': 2, 'view': 6}
     S['streetPeople'] = {'seed': 212, 'look': LOOK, 'zones': [z(a, b, per100=WK[d] if kind not in ('tower', 'downtown', 'main') or d != 'main' else 13, walk=[1.2, max(1.7, min(wl, wr) - .5)]) for a, b, kind, l, r, wl, wr, by, d in Z if d in WK and b - a > 30]}
     S['buildingKit'] = kit([{'preset': 'pittsburgh-rowhouse'}]); S['lookouts'] = []; S['paving'] = []; S['company'] = 5
-    S['raceDay'] = PG.race(FIN, END, [(0, 100, 1.1, 3, .95, 'Finish'), (END - 150, END, 1.1, 3, .95, 'Market Square')], ['PGH ♥', 'YINZ GOT THIS', 'MCARDLE', 'GRANDVIEW', 'ALMOST HOME'], 2112, start=None)
+    S['raceDay'] = PG.race(FIN, END, [(0, 100, 1.1, 3, .95, 'Finish'), (END - 76, END, 1.1, 3, .95, 'Market Square')], ['PGH ♥', 'YINZ GOT THIS', 'MCARDLE', 'GRANDVIEW', 'ALMOST HOME'], 2112, start=None)
     S['raceDay'].update(fromM=0, kmToGo=[], look=LOOK, flammeRouge=False, barriers=[{'fromM': 0, 'toM': 100}, {'fromM': END - 70, 'toM': END}])
     i = PG.info; S['boards'] = [i(at('P J McArdle Roadway') - 60, 'McArdle Roadway', '1.5 km · 5.9 %'), i(at('Grandview Avenue') + 40, 'Grandview Avenue')]
     S['life'].update(eagles=0, ravens=0)
