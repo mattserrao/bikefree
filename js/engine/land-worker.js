@@ -4,10 +4,10 @@
 import { makeRealCoastLandscape } from '../world/toolbox/landscape/real-terrain.js';
 import { makeProjection } from '../world/geo.js';
 import { makeRouteIndex } from '../world/toolbox/core/geo.js';
-import { bank, under } from './shoulder.js';
+import { bank, kerb, under } from './shoulder.js';
 import { denseRoad } from '../world/toolbox/core/road-align.js';
 
-let L = null, T = null, P = null, sun = [0, 1, 0], seg = null, segY = null, segGrid = null, houses = null, far = null, O = null, sea = -1e9;
+let L = null, T = null, P = null, sun = [0, 1, 0], seg = null, segY = null, segT = null, segGrid = null, houses = null, far = null, O = null, sea = -1e9;
 const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const F16 = (() => { const f = new Float32Array(1), u = new Uint32Array(f.buffer); return (v) => { f[0] = v; const x = u[0], s = (x >>> 16) & 0x8000, e = ((x >>> 23) & 255) - 112; if (e <= 0) return s; if (e > 30) return s | 0x7bff; return s | (e << 10) | ((x >>> 13) & 1023); }; })();
 const hash = (i, j) => { let h = (i * 374761393 + j * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return h ^ (h >>> 16); };
@@ -44,7 +44,7 @@ const N = 128, C = 2;
 function tile(ti, tj) {
   const x0 = ti * 256 - 2048, z0 = tj * 256 - 2048, segs = roadSegs(x0, z0, x0 + 256, z0 + 256, 48), near = segs.length > 0, near0 = near, W = N + 2, H = new Float32Array(N * N), full = new Float32Array(W * W), info = new Uint16Array(N * N * 4), road = new Float32Array(W * W).fill(40), lay = near0 ? new Float32Array(W * W).fill(NaN) : null;
   // the landscape itself: every cell by the road, every 8 m elsewhere (its own data is 10 m) with a smooth curve between
-  if (near) { for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) { const x = x0 + (i - 1) * C, z = z0 + (j - 1) * C; let d = 1600, b = -1; for (const k of segs) { const q = segD2(k, x, z); if (q < d) { d = q; b = k; } } road[j * W + i] = Math.sqrt(d); if (b >= 0 && d < 121) { const a = b * 4, dx = seg[a + 2] - seg[a], dz = seg[a + 3] - seg[a + 1], t = Math.max(0, Math.min(1, ((x - seg[a]) * dx + (z - seg[a + 1]) * dz) / (dx * dx + dz * dz || 1))); lay[j * W + i] = segY[b * 2] + (segY[b * 2 + 1] - segY[b * 2]) * t + .12 - bank(road[j * W + i]) - under(road[j * W + i]); } } }
+  if (near) { for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) { const x = x0 + (i - 1) * C, z = z0 + (j - 1) * C; let d = 1600, b = -1; for (const k of segs) { const q = segD2(k, x, z); if (q < d) { d = q; b = k; } } road[j * W + i] = Math.sqrt(d); if (b >= 0 && d < 121) { const a = b * 4, dx = seg[a + 2] - seg[a], dz = seg[a + 3] - seg[a + 1], t = Math.max(0, Math.min(1, ((x - seg[a]) * dx + (z - seg[a + 1]) * dz) / (dx * dx + dz * dz || 1))); lay[j * W + i] = segY[b * 2] + (segY[b * 2 + 1] - segY[b * 2]) * t + .12 - (segT[b] ? kerb : bank)(road[j * W + i]) - under(road[j * W + i]); } } }
   const G = 37, S = 8, g = new Float32Array(G * G); for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const x = x0 + (i - 2) * S, z = z0 + (j - 2) * S; g[j * G + i] = near ? L.heightAt(x, z) : base(x, z); }
   const cub = (t) => [.5 * (-t + 2 * t * t - t ** 3), .5 * (2 - 5 * t * t + 3 * t ** 3), .5 * (t + 4 * t * t - 3 * t ** 3), .5 * (-t * t + t ** 3)], K = [0, .25, .5, .75].map(cub);
   const smooth = (i, j) => { const a = i + 7, b = j + 7, gi = a >> 2, gj = b >> 2, u = K[a & 3], v = K[b & 3]; let r = 0; for (let m = 0; m < 4; m++) { const q = (gj - 1 + m) * G + gi - 1; r += v[m] * (u[0] * g[q] + u[1] * g[q + 1] + u[2] * g[q + 2] + u[3] * g[q + 3]); } return r; };   // (grid index 2 is x0; i = 1 is x0)
@@ -78,8 +78,8 @@ globalThis.onmessage = ({ data: m }) => {
   try {
     if (m.t === 'init') {
       const route = { ...m.route, scene: m.scene }, proj = makeProjection(m.origin[0], m.origin[1]), index = makeRouteIndex(route, proj); O = m.opts; P = proj; sun = m.sun; sea = m.sea;
-      L = makeRealCoastLandscape(m.scene, proj, index, route); T = L.terrain; const [dr, di] = denseRoad(route, index), n = dr.dist.length - 1; seg = new Float64Array(n * 4); segY = new Float32Array(n * 2); const towns = m.opts.towns || [], half = route.turnS || 1e12; segGrid = new Map();
-      for (let k = 0; k < n; k++) { seg.set([di.xs[k], di.zs[k], di.xs[k + 1], di.zs[k + 1]], k * 4); const s = dr.dist[k], t = s > half ? 2 * half - s : s; segY[k * 2] = towns.some(([a, b]) => t >= a - 6 && t <= b + 6) ? NaN : dr.ele[k]; segY[k * 2 + 1] = dr.ele[k + 1]; const key = Math.floor(di.xs[k] / 64) * 65536 + Math.floor(di.zs[k] / 64); (segGrid.get(key) || segGrid.set(key, []).get(key)).push(k); }
+      L = makeRealCoastLandscape(m.scene, proj, index, route); T = L.terrain; const [dr, di] = denseRoad(route, index), n = dr.dist.length - 1; seg = new Float64Array(n * 4); segY = new Float32Array(n * 2); segT = new Uint8Array(n); const towns = m.opts.towns || [], half = route.turnS || 1e12; segGrid = new Map();
+      for (let k = 0; k < n; k++) { seg.set([di.xs[k], di.zs[k], di.xs[k + 1], di.zs[k + 1]], k * 4); const s = dr.dist[k], t = s > half ? 2 * half - s : s; segT[k] = towns.some(([a, b]) => t >= a - 6 && t <= b + 6) ? 1 : 0; segY[k * 2] = dr.ele[k]; segY[k * 2 + 1] = dr.ele[k + 1]; const key = Math.floor(di.xs[k] / 64) * 65536 + Math.floor(di.zs[k] / 64); (segGrid.get(key) || segGrid.set(key, []).get(key)).push(k); }
       houses = new Map(); for (let i = 0; i < m.houses.length; i += 3) { const [x, z, r] = m.houses.subarray(i, i + 3), R = r + 22; for (let a = Math.floor((x - R) / 32); a <= Math.floor((x + R) / 32); a++) for (let b = Math.floor((z - R) / 32); b <= Math.floor((z + R) / 32); b++) { const key = a * 65536 + b; (houses.get(key) || houses.set(key, []).get(key)).push([x, z, r]); } }
       if (m.farLand) { const f = m.farLand, H = new Int16Array(Uint8Array.from(atob(f.h), (c) => c.charCodeAt(0)).buffer), n = f.n, ky = 110540, kx = 111320 * Math.cos((f.center[0] * Math.PI) / 180), low = m.scene.sea;
         far = (x, z) => { const { lat, lon } = proj.toLatLon(x, z), u = Math.max(0, Math.min(n - 1.001, ((lon - f.center[1]) * kx) / f.cellM + (n - 1) / 2)), v = Math.max(0, Math.min(n - 1.001, (n - 1) / 2 - ((lat - f.center[0]) * ky) / f.cellM)), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * n + i, h = f.base + (H[k] * (1 - a) + H[k + 1] * a) * (1 - b) + (H[k + n] * (1 - a) + H[k + n + 1] * a) * b; return low && h < 3 ? -40 : h; }; }
