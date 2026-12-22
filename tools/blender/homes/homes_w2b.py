@@ -9,7 +9,7 @@ from homes_new import less, dark, posts_gate, gwin
 from homes_new3 import n3, shift, stack, pots, fieldwall, bellcote, ends, ROOF as _R
 for q in ('sl', 'mn'): SET.pop(q, None)
 KEYS = ('sl', 'mn')
-KIND['cal'] = (W_, IR, 1, None); KIND['chalk'] = ('#efe9da', IR, 0, None); KIND['redbrick'] = ('#a85a42', BR, 0, None); KIND['boka'] = ('#cbbd9f', BL, 0, None); KIND['karst'] = ('#b9b3a4', BL, 0, None)
+KIND['cal'] = (W_, IR, 1, None); KIND['chalk'] = ('#efe9da', IR, 0, None); KIND['redbrick'] = ('#a85a42', BR, 0, None); KIND['boka'] = ('#c3bdae', BL, 0, None); KIND['karst'] = ('#b2b0a8', BL, 0, None)
 ROOF['ptin'] = (W_, ZN, 3, .09); ROOF['coppi'] = ('#b4694a', T.TI, 0, .13); ROOF['oldcoppi'] = ('#a0664a', T.TI, 0, .13); ROOF['slab'] = ('#a39d90', BL, 0, .16)
 
 # ---------------------------------------------------------------------------------------------- Sri Lanka's hill country (Ramboda, Labookellie, Nuwara Eliya)
@@ -85,7 +85,7 @@ def _(m): m.box(-1.5, 1.5, -.14, .14, -.4, .95, W_, PL, paint=1, skip='u'); m.bo
 exec(posts_gate('sl', '#e8e4d8', 'PL', 1.5, '#4a5a50'))
 
 # ---------------------------------------------------------------------------------------------- the Bay of Kotor and the karst above it (Škaljari, Kotor, Njeguši)
-region('mn', 'boka', native=['kotor', 'Montenegro'], walls=['#efe6d4', '#e8d8b8', '#f2ead8', '#e6cfa8', '#ecdccc', '#e0d4bc'],
+region('mn', 'boka', native=['kotor', 'Montenegro'], walls=['#ece7da', '#ddd5c4', '#efeadf', '#e2d3b8', '#e9dfd2', '#d8d1c2'],
        trims=[['#2f5a40', '#a8623f'], ['#3a5a4a', '#a8623f'], ['#2f4f5f', '#a8623f'], ['#5a3a28', '#a8623f'], ['#4a6a50', '#a8623f']], farm=['fm_muro', 'fm_muro', 'fm_fascia', 'fm_corral'], wear=.3)
 MN = dict(wall='boka', rk='coppi', ws='plainsh', trim=W_, tp=2, door='board', dc=W_, base=0, sur='#ddd2b8', pitch=.48, out=.25, gab=.1, ww=.95, wh=1.35, wd=.3, edge='#b8a888')
 NJ = {**MN, 'wall': 'karst', 'rk': 'oldcoppi', 'sur': '#cfc8b8', 'ws': 'deep', 'trim': '#6a5644', 'dc': '#5a4030', 'ww': .75, 'wh': .95, 'pitch': .6, 'out': .15}

@@ -20,6 +20,8 @@ export const KINDS = {
   araucaria: ['araucaria', 25, 6.2, [.030, .062, .028]], areca: ['palm', 13, 2.3, [.062, .130, .026]],
   // Sri Lanka's tea country: silver oak (grevillea), tall and thin, ferny leaves with a silver back
   silveroak: ['grevillea', 21, 2.7, [.105, .160, .085]],
+  // the Bay of Kotor: downy oak and hornbeam kept low by wind and goats; the plateau's beech
+  maquisoak: ['low', 5.2, 3.1, [.052, .076, .036]], karstbeech: ['round', 13, 5, [.050, .092, .030]],
   // Britain, Iceland
   rowan: ['round', 8.5, 3.2, [.105, .175, .042]], hawthorn: ['hawthorn', 5.4, 3.0, [.070, .130, .034]], dwarfbirch: ['low', 1.7, 1.2, [.110, .180, .050]],
 };

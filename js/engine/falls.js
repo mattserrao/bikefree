@@ -6,7 +6,7 @@ import * as THREE from '../../vendor/three.js';
 import { G as LIT, lit, SURF } from './lit.js';
 
 // The water's outline, foot to lip: [height, how far it stands out toward the road, half its width], metres. tools/blender/nextregions/nextregions2.py reads this line.
-export const FALLS = {"skogafoss": [[0, 3.6, 13.2], [12, 3.1, 12.9], [30, 2.3, 12.6], [46, 1.4, 12.3], [57, 0.3, 12.1], [60, -2.2, 12.0], [60.3, -9, 11.5]], "dynjandi": [[0, 19, 30], [9, 17, 30.5], [10.5, 14, 30], [24, 11.5, 29], [25.5, 8.5, 28], [40, 6, 26.5], [41.5, 3, 25.5], [56, 0.5, 23.5], [57.5, -2.5, 22.5], [71, -5, 20.5], [72.5, -7.5, 19.5], [85, -10, 17.5], [86.5, -12, 16.5], [97, -14.5, 15.2], [99, -18, 14.6], [99.4, -26, 14]], "ramboda": [[0, 9, 6.4], [17, 7.6, 5.8], [18.5, 5, 5.4], [40, 3.4, 4.7], [41.5, 0.6, 4.3], [66, -1.2, 3.5], [68, -4.5, 3.2], [82, -6.5, 2.7], [83.4, -9, 2.5], [84, -17, 2.4]]};
+export const FALLS = {"skogafoss": [[0, 3.6, 13.2], [12, 3.1, 12.9], [30, 2.3, 12.6], [46, 1.4, 12.3], [57, 0.3, 12.1], [60, -2.2, 12.0], [60.3, -9, 11.5]], "dynjandi": [[0, 19, 30], [9, 17, 30.5], [10.5, 14, 30], [24, 11.5, 29], [25.5, 8.5, 28], [40, 6, 26.5], [41.5, 3, 25.5], [56, 0.5, 23.5], [57.5, -2.5, 22.5], [71, -5, 20.5], [72.5, -7.5, 19.5], [85, -10, 17.5], [86.5, -12, 16.5], [97, -14.5, 15.2], [99, -18, 14.6], [99.4, -26, 14]], "ramboda": [[0, 9, 13], [17, 7.6, 12], [18.5, 5, 11], [40, 3.4, 9.6], [41.5, 0.6, 9], [66, -1.2, 7.6], [68, -4.5, 7], [82, -6.5, 6.2], [83.4, -9, 5.8], [84, -17, 5.6]]};
 
 const NOISE = /* glsl */`
 float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -52,7 +52,7 @@ function puffs(list, rnd) {
   const g = geo(P, UV, F, S, I); g.boundingSphere.radius += Math.max(...list.map((o) => o.rise + o.r * 3)); return g;
 }
 /** The rock a fall comes over: a rounded headland, its face broken into ledges and columns, open where the water runs. aT: height (0–1), wet, ledge. */
-const ROCKS = { skogafoss: { X: 92, bowl: 15, cheek: .22, back: 90 }, dynjandi: { X: 118, bowl: 8, cheek: .55, back: 110 }, ramboda: { X: 66, bowl: 10, cheek: .34, back: 95 } };
+const ROCKS = { skogafoss: { X: 92, bowl: 15, cheek: .22, back: 90 }, dynjandi: { X: 118, bowl: 8, cheek: .55, back: 110 }, ramboda: { X: 84, bowl: 9, cheek: .5, back: 95 } };
 function headland(kind, rnd) {
   const O = FALLS[kind], { X, bowl, cheek, back } = ROCKS[kind], H = O.at(-1)[0], nx = 170, nz = 72, nb = 14, ph = Array.from({ length: 8 }, () => rnd() * 6.283), P = [], T = [], I = [], S = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   const prof = (h) => { for (let i = 1; i < O.length; i++) if (h <= O[i][0]) { const [a, p, w] = O[i - 1], [b, q, v] = O[i], t = (h - a) / (b - a); return [p + (q - p) * t, w + (v - w) * t]; } return O.at(-1).slice(1); };

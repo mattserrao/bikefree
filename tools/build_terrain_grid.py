@@ -152,6 +152,7 @@ def main():
         P = np.array(q['points'], float); X, Y = P[:, 1] * mlon, P[:, 0] * mlat; best = np.full(H.shape, 1e9); lim = np.full(H.shape, 1e9)
         for x, y, e, nx, ny in zip(X, Y, P[:, 2], P[:, 3], P[:, 4]):
             dx, dy = LO * mlon - x, LA * mlat - y; out = dx * nx + dy * ny; d = np.hypot(dx, dy); m = (d < best) & (out > 1) & (out < q['outM']); best[m] = d[m]; lim[m] = (e - .6 - np.maximum(0, out - 9) * q['slope'])[m]
+        if q.get('maxCutM'): lim = np.maximum(lim, H - q['maxCutM'] * np.clip(2 - 2 * best / q['outM'], 0, 1))   # [new regions 2] (a shoulder shaved off, never a pit dug: at most this deep, less towards the far edge)
         n0 = int((H > lim).sum()); H = np.minimum(H, lim); print(f'  opened to the view: {n0} cells')
     if cfg.get('spotHeights'): H = dem.to_spots(H, LA, LO, cfg['spotHeights'], cfg.get('spotReachM', 420))
     if cfg.get('walledRiver'): H = dem.walled_river(H, LA, LO, cfg['walledRiver'])

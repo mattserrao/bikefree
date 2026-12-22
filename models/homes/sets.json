@@ -1344,12 +1344,12 @@
    ]
   ],
   "walls": [
-   "#efe6d4",
-   "#e8d8b8",
-   "#f2ead8",
-   "#e6cfa8",
-   "#ecdccc",
-   "#e0d4bc"
+   "#ece7da",
+   "#ddd5c4",
+   "#efeadf",
+   "#e2d3b8",
+   "#e9dfd2",
+   "#d8d1c2"
   ],
   "wear": 0.3
  },

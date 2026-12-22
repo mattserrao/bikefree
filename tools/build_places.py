@@ -303,7 +303,7 @@ def main():
         ring = b['ring']
         la = sum(p[0] for p in ring[:-1]) / max(1, len(ring) - 1)
         lo = sum(p[1] for p in ring[:-1]) / max(1, len(ring) - 1)
-        s, d = idx.near(la, lo, 3)
+        s, d = idx.near(la, lo, cfg.get('reachCells', 3))      # (cells of 200 m: 3 finds the road up to 600–800 m off)
         # [peru-bolivia] "none": [[lat, lon, radiusM]]: no buildings there (ruins drawn by a kit of their own)
         if not b.get('extra') and any(math.hypot((la - a) * 111320, (lo - b) * 111320 * math.cos(math.radians(a))) < c for a, b, c in cfg.get('none', [])): continue
         if s is None or d > cfg['buildingsM']:

@@ -57,10 +57,10 @@ export const ENGINE_ROUTES = {
   // [new regions 2, 22 Dec 2026]
   hunza: {},
   songkul: {},
-  nuwaraeliya: { green: .97, rockKind: 'gneiss', trees: { eucalipto0: 'silveroak', eucalipto1: 'silveroak' }, falls: [{ kind: 'ramboda', atM: 1060, side: 62 }], noPlace: (q) => q.asset === 'te_rows', look: { fill: 1.65, veg: [.98, 1, .9] },
-    ground: { turf: '#4c6a2b', dry: '#647638', wood: '#2f4d22', soil: '#6d4b34', rock: '#6b6a5f', rock2: '#5b5d4e', wall: '#98907f', town: [.66, .05], kind: { tea: 1 } }, under: { grass: 1, tall: 1.15, shrub: .6, sage: 0, fern: 1.1, flower: .45, stones: .3, more: ['tea'], flowerC: ['#e8a02c', '#c8568a', '#f0ece0'] } },
-  kotor: { green: .56, rockKind: 'karst', look: { sun: [24, 276], fill: 1.6, veg: [.98, .94, .92] }, ground: { turf: '#626a38', dry: '#85804f', wood: '#3c5228', soil: '#8a7f6c', rock: '#a5a296', rock2: '#b2ada0', scree: '#b5b0a3', wall: '#c2bba9', stain: .75, town: [.5, .14], sand: '#a49b84' },
-    under: { grass: .75, tall: .95, shrub: 1.0, sage: 1.15, fern: .05, flower: .6, stones: 1.5, shrubC: ['#35491f', '#66743a'], sageC: ['#66704a', '#9a9c70'], flowerC: ['#d9b83a', '#a86ab0', '#f0ece0'] } },
+  nuwaraeliya: { green: .98, rockKind: 'granite', trees: { eucalipto0: 'silveroak', eucalipto1: 'silveroak' }, falls: [{ kind: 'ramboda', atM: 1742, side: -52 }, { kind: 'ramboda', atM: 330, side: -40, scale: .78 }], noPlace: (q) => q.asset === 'te_rows', look: { sun: [20, 96], fill: 1.65, veg: [.98, 1, .9], haze: 1.2, mist: 2.8 },
+    ground: { turf: '#4a672a', dry: '#61733a', wood: '#2f4d22', soil: '#5f4735', rock: '#64635a', rock2: '#565a4c', wall: '#98907f', town: [.66, .05], stain: .7, steep0: 1.12, steep1: 1.75, kind: { tea: 1, teaC: '#4a7426', teaC2: '#7a9c37' } }, under: { grass: 1, tall: 1.15, shrub: .7, sage: 0, fern: 1.4, flower: .45, stones: .3, more: ['tea'], flowerC: ['#e8a02c', '#c8568a', '#f0ece0'] } },
+  kotor: { sea: { calm: .22, water: '#0b2f52', shoal: '#1d5a63' }, green: .30, rockKind: 'karst', trees: { roverella0: 'maquisoak', roverella1: 'maquisoak', beech0: 'karstbeech', beech1: 'karstbeech' }, look: { sun: [22, 278], fill: 1.6, veg: [.9, .9, .94], haze: .8, sat: 1.02, lo: [.97, .99, 1.05], hi: [1, 1, 1.01] }, ground: { turf: '#5f653f', dry: '#7f8068', wood: '#3a5029', soil: '#7f848b', rock: '#878c93', rock2: '#989ca1', scree: '#969ca3', wall: '#8f9499', wallM: 3.4, stain: .8, town: [.5, .14], sand: '#a49b84' },
+    under: { grass: .75, tall: .95, shrub: 1.2, sage: 1.25, fern: .05, flower: .6, stones: 1.8, shrubC: ['#35491f', '#66743a'], sageC: ['#66704a', '#9a9c70'], flowerC: ['#d9b83a', '#a86ab0', '#f0ece0'] } },
   jebeljais: {},
   denali: {},
 };

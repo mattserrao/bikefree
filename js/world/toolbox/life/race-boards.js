@@ -30,6 +30,8 @@ export const COUNTRIES = {
   'South Africa': { name: 'SOUTH AFRICA', colors: ['#007a4d', '#ffb612', '#de3831', '#1d2430'], flag: ['za'], cheers: ['MOOI SO!', 'LEKKER!', 'GO SOUTH AFRICA', 'JY KAN!'] },
   Taiwan: { name: '台灣', colors: ['#d81e05', '#000095', '#f2efe6', '#1d2430'], flag: null, cheers: ['台灣加油', '加油！', '加油加油', 'JIA YOU!'] },
   'United States': { name: 'USA', colors: ['#b22234', '#3c3b6e', '#f2efe6', '#1d2430'], flag: ['us'], cheers: ['GO USA', 'U-S-A!', 'LET’S GO!', 'DIG DEEP'] },
+  'Sri Lanka': { name: 'SRI LANKA', colors: ['#8d153a', '#ffbe29', '#00534e', '#1d2430'], flag: ['lk'], cheers: ['JAYAWEWA!', 'GO SRI LANKA', 'HILL COUNTRY', 'KEEP GOING!'] },
+  Montenegro: { name: 'CRNA GORA', colors: ['#c40308', '#d3ae3b', '#1f4f7a', '#1d2430'], flag: ['me'], cheers: ['IDEMO!', 'AJDE, AJDE!', 'BRAVO!', 'GORE!'] },
   Australia: { name: 'AUSTRALIA', colors: ['#00843d', '#ffcd00', '#012169', '#1d2430'], flag: ['au'], cheers: ['AUSSIE AUSSIE AUSSIE', 'C’MON AUSSIE', 'GO HARD!', 'GOOD ON YA!'] },
 };
 const ALIAS = { 'French Alps': 'France', USA: 'United States', 'U.S.A.': 'United States' };
