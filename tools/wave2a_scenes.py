@@ -29,14 +29,14 @@ def hunza():
     S['sound'] = {'note': 'poplar leaves, water in the channels, a truck’s horn far off, wind along the lake; at Passu almost nothing', 'base': {'woods': .15, 'open': .45}}
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'October, high and clear', 'clouds': 'Cloud on the Karakoram', 'rain': 'A front from the west'}}
     S['snowLineM'] = 4550; S['treelineM'] = 3500
-    S['palette'].update(grass='#a3925f', meadow='#ad9a66', rock='#8f8274', cliff='#7f7368', cutRock='#96897a', scree='#978b7c', sand='#b3a898', water='#23a7b3', shallowWater='#6fd0cf', forest='#8a7c3c', canopy='#a08a3a', farmland='#a89a4e', shrub='#8f8458', hay='#c8ac62', village='#ab9c86', farTint='#a3b3c6', alpineScree=.9, turfNeutral=.8)
+    S['palette'].update(grass='#9d8f66', meadow='#a7986e', rock='#8a8178', cliff='#79726b', cutRock='#928a80', scree='#948b80', sand='#b3a898', water='#23a7b3', shallowWater='#6fd0cf', forest='#8a7c3c', canopy='#a08a3a', farmland='#a89a4e', shrub='#8f8458', hay='#c8ac62', village='#ab9c86', farTint='#a3b3c6', alpineScree=.9, turfNeutral=.8)
     S['timeOfDay'] = 'afternoon'; S['lighting'] = {'windowM': 6000, 'baked': 'afternoon', 'sun': {'elev': 34, 'az': 226}, 'shade': [1, .62], 'tune': {'elev': 34, 'az': 226, 'top': '#1f62b8', 'horizon': '#cfe0ec', 'sun': '#fff0d4', 'hemiSky': '#e6ecf4', 'hemiGround': '#a8987f', 'hemiI': 1.5, 'sunI': 3.0, 'exposure': 1.06}}
     S['atmosphere'].update(fogNearM=16000, fogFarM=170000, haze=.06, airDensity=1.2e-5); S['vista']['rock'] = {'ribs': 1.2, 'ledges': .6, 'scree': .7, 'cuts': .7}; S['vista']['snow'] = {'gullies': 1.1, 'ledges': .9, 'blanket': 1}
-    S['terrainBuild'].update(mapLakes=True, osmWater=True, minLakeHa=2, padM=9000, mapLakeLevels={'Attabad lake': 2409.5})      # (the lake is younger than the survey)
-    S['relief'] = {'amount': 1.1, 'drama': 0, 'sharpen': 1.1, 'gullyM': 420, 'depth': .26, 'spires': [{'box': [36.500, 74.880, 36.562, 74.975], 'aboveM': 3700, 'spacingM': 330, 'riseM': [130, 430], 'slope': 1.9, 'seed': 7}]}
+    S['terrainBuild'].update(mapLakes=True, osmWater=True, minLakeHa=2, padM=9000, mapLakeLevels={'Attabad lake': 2417})      # (the lake is younger than the survey)
+    S['relief'] = {'lakeBedM': 7, 'amount': 1.1, 'drama': 0, 'sharpen': 1.1, 'gullyM': 420, 'depth': .26, 'spires': [{'box': [36.500, 74.880, 36.562, 74.975], 'aboveM': 3700, 'spacingM': 300, 'riseM': [240, 680], 'slope': 2.35, 'seed': 7}]}
     S['rocks'] = {**S['rocks'], 'kind': 'schist', 'amount': 1.1, 'veg': .04, 'crags': .9}; S['scrub'] = {'kinds': {'sage': 4, 'thorn': 2}, 'perHa': 60, 'stones': 1.3, 'tufts': .15, 'tuftTint': [.86, .76, .5]}
     S['places'].update(buildingsM=900, trimM=5.6); S['homes'] = {'set': 'hunza', 'map': True, 'seed': 33, 'place': [{'asset': 'hz_jamat', 'atM': GUL + 160, 'side': 'left', 'offM': 40}, {'asset': 'hz_dukan', 'atM': GUL + 60, 'side': 'right', 'offM': 12}, {'asset': 'hz_dukan', 'atM': SHI + 40, 'side': 'left', 'offM': 12}, {'asset': 'hz_sarai', 'atM': PA2 - 420, 'side': 'left', 'offM': 20}]}
-    S['frontRow'] = {'sets': []}; S['poles'] = {'side': 'right', 'spacingM': 52, 'lateralM': 7.2}
+    S['buildingKit']['styles'] = [{'preset': 'ksour'}]; S['frontRow'] = {'sets': []}; S['poles'] = {'side': 'right', 'spacingM': 52, 'lateralM': 7.2}
     V = S['vegetation']; V.update(treeScale=[.8, 1.2], forestDensity=.85, canopyM=15, coverBoost=.5, vergeDensity=.35); Z = V['zones']
     Z['bands'] = [{'mix': {'poplar': .46, 'maplegold': .34, 'maplered': .08, 'wiro': .12}, 'wet': {'wiro': .55, 'poplar': .45}}]; Z['town'] = {'poplar': .45, 'maplegold': .45, 'maplered': .1}; Z['broadleaf'] = {'maplegold': .6, 'poplar': .4}; Z['conifer'] = {'poplar': 1}; Z['alpine'] = {'wiro': 1}
     S['suite']['treesNote'] = 'Lombardy poplars gone gold in rows, apricots orange, willows along the channels; nothing grows where no water is led'
@@ -61,14 +61,15 @@ def hunza():
     P += [pinned('kk_pul', 36.42382, 74.88254, 328, yAbs=2438, scale=1.1, clearM=0), pinned('kk_pul', 36.44755, 74.90053, 57, yAbs=2452, scale=1.3, clearM=0)]
     # the last kilometre of the two glaciers over the road
     P += [pinned('kk_gilas', 36.4583, 74.8650, 97, yAbs=2700, scale=10, clearM=0)]
+    P += [pinned('kk_gilas', 36.4161, 74.8717, 93, yAbs=2578, scale=10, clearM=0)]
     P += [put('kk_burj', 9010, 'left', 62, clearM=12, unlessBuilt=8), put('kk_burj', 22950, 'left', 58, clearM=12, unlessBuilt=8)]
     P += [put(('kk_truck', 'kk_truckb')[k % 2], m, sd, 7.2, facing='along', rot=180 if sd == 'right' else 0, clearM=4, unlessBuilt=3) for k, (m, sd) in enumerate(((700, 'right'), (3700, 'right'), (7750, 'left'), (GUL + 270, 'right'), (10150, 'right'), (12650, 'right'), (15600, 'left'), (18300, 'left'), (20750, 'right'), (PAS + 330, 'right'), (25320, 'left'), (26800, 'left'), (28300, 'left')))]
     P += [put('kk_jeep', m, sd, 7, facing='along', rot=rt, clearM=3) for m, sd, rt in ((520, 'right', 170), (SHI + 130, 'left', 8), (GUL + 40, 'left', 0), (HUS + 75, 'right', 175), (TOP - 70, 'left', 5), (25190, 'left', 10), (25205, 'left', -5), (FIN - 190, 'right', 180))]
     P += [put('kk_mile', m, 'left', 5.1, unlessBuilt=.5) for m in every(1000, 29001, 1000)] + [put('kk_cairn', m, sd, 8, clearM=2) for m, sd in ((TOP - 10, 'right'), (18900, 'right'), (27700, 'left'))]
     P += [put('kk_gabion', m + d, 'right', 6.6, clearM=0) for m in (2500, 15150, 19400) for d in (-9, -3, 3, 9)]
     PK.fill(S, [(700, 3400, [('kk_bench', 6.5, 2), ('kk_cairn', 7.5, 2), ('kk_gabion', 7, 3)]), (3600, 5100, [('kk_khubani', 9, 3), ('kk_chai', 8, 2)]), (6950, 10700, [('kk_khubani', 9, 3), ('kk_chai', 8, 2), ('kk_dukan', 8, 3)]), (11200, 14500, [('kk_khubani', 9, 3), ('kk_bench', 6.5, 2), ('kk_gabion', 7, 3)]), (14600, 21300, [('kk_cairn', 8, 2), ('kk_gabion', 7, 3), ('kk_jeep', 7, 3)]), (21500, 26400, [('kk_khubani', 9, 3), ('kk_bench', 6.5, 2), ('kk_chai', 8, 2)]), (26500, END - 250, [('kk_cairn', 8, 2), ('kk_gabion', 7, 3)])], 260)
-    S['streams'] = [{'name': 'Hunza River', 'path': HUNZA_RIVER, 'widthM': 34, 'minRoadM': 16, 'belowRoadM': 4, 'color': '#8fa39c'}]
-    S['viewLanes'] = open_view((0, 3500, 60), (12950, 13150, 60), (TOP - 200, TOP + 700, 60), (24950, 25700, 40), (26300, END, 60))
+    S['streams'] = [{'name': 'Hunza River', 'path': HUNZA_RIVER, 'widthM': 34, 'minRoadM': 16, 'belowRoadM': 4, 'color': '#7f918c'}]
+    S['viewLanes'] = open_view((0, 3500, 60), (12740, 13150, 60), (14420, 14560, 60), (19800, 20200, 40), (20800, 21550, 40), (TOP - 200, TOP + 700, 60), (24950, 25700, 40), (26300, END, 60))
     S['paving'] = [pave(0, 60, 11, '#a39a8c', 'plain'), pave(GUL - 40, GUL + 220, 11, '#a39a8c', 'plain'), pave(FIN - 120, END, 14, '#a39a8c', 'plain')]
     S['lookouts'] = [{'atM': m, 'side': sd, 'widthM': 10, 'lengthM': 44, 'style': 'gravel'} for m, sd in ((TOP - 45, 'left'), (25170, 'left'))]
     S['finishView'].update(bearingDeg=66, liftM=14, pitchDeg=9, pushM=8, side='right')
@@ -90,10 +91,10 @@ def songkul():
     S['lighting'] = {'windowM': 5000, 'baked': 'morning', 'sun': {'elev': 40, 'az': 212}, 'shade': [1, .62], 'tune': {'elev': 40, 'az': 212, 'top': '#2a70c4', 'horizon': '#d4e4ee', 'sun': '#fff2dc', 'hemiSky': '#eaeff4', 'hemiGround': '#94a070', 'hemiI': 1.6, 'sunI': 3.0, 'exposure': 1.07}}
     S['atmosphere'].update(fogNearM=14000, fogFarM=160000, haze=.07, airDensity=2e-5); S['vista']['clouds'] = {'count': 16, 'minM': 6000, 'maxM': 22000, 'spanM': 1800}; S['effects']['sky'] = {'clouds': .34, 'glow': .42, 'burst': 1}
     S['terrainBuild'].update(mapLakes=True, osmWater=True, minLakeHa=20, padM=9000)
-    S['relief'] = {'amount': .9, 'drama': .12, 'sharpen': .9, 'gullyM': 420, 'depth': .20}
+    S['relief'] = {'lakeBedM': 7, 'amount': .9, 'drama': .12, 'sharpen': .9, 'gullyM': 420, 'depth': .20}
     S['rocks'] = {**S['rocks'], 'kind': 'schist', 'amount': .7, 'veg': .5, 'crags': .6}; S['scrub'] = {**S['scrub'], 'kinds': {'tussock': 3, 'juniper': 1}, 'perHa': 60, 'stones': .5, 'high': {'fromM': 2600, 'kinds': {'tussock': 3}}, 'tuftTint': [.62, .80, .34], 'tuftMaxM': 3400}
     S['places'].update(buildingsM=900, trimM=5.4); S['homes'] = {'set': 'naryn', 'map': True, 'seed': 34, 'villages': [{'fromM': HER - 420, 'toM': HER + 60, 'setbackM': 14, 'everyM': 60}]}; S['frontRow'] = {'sets': []}; S.pop('poles', None)
-    V = S['vegetation']; V.update(treeScale=[.85, 1.35], forestDensity=.9, vergeDensity=.6, coverBoost=1.2); Z = V['zones']; Z.update(dryBelowM=0, bareAboveM=2980)
+    V = S['vegetation']; V.update(bareAboveM=2950, bareKeep=0, treeScale=[.85, 1.35], forestDensity=.9, vergeDensity=.6, coverBoost=1.2); Z = V['zones']; Z.update(dryBelowM=0, bareAboveM=2980)
     Z['bands'] = [{'maxM': 2920, 'mix': {'molid': 1}, 'wet': {'molid': .7, 'zada': .3}}, {'mix': {'molid': 1}}]; Z['alpine'] = {'molid': 1}; Z['conifer'] = {'molid': 1}; Z['broadleaf'] = {'molid': 1}; Z['town'] = {'paltin': .5, 'ash': .5}
     S['suite']['treesNote'] = 'Schrenk’s spruce, tall, narrow and dark, on the shaded slopes only; no tree above 2,900 m'
     S['treeRows'] = [row(HER - 420, HER - 60, 9, 'both', ('ash0', 'paltin0'), 26)]
@@ -112,15 +113,17 @@ def songkul():
     # the pass and the balcony over the bends
     P += [put('sk_ashuu', PASS + 6, 'right', 10, clearM=4), put('sk_cairn', PASS + 26, 'right', 9, clearM=2), put('sk_cairn', PASS + 34, 'right', 13, clearM=2), put('sk_cairn', PASS - 30, 'left', 9, clearM=2), put('sk_at', PASS + 60, 'right', 15, clearM=5, rot=-20)]
     P += things('sk_cairn', [(VIEW - 14, 'right', 8), (9120, 'right', 7), (12050, 'right', 7)], 2)
+    P += things('sk_vagon', [(10450, 'left', 9), (13050, 'right', 10)], 5) + things('sk_at', [(9080, 'right', 11), (VIEW + 6, 'left', 13)], 4) + things('sk_dasturkon', [(9104, 'right', 8), (14040, 'left', 8)], 2) + things('sk_boz', [(9120, 'right', 12), (14060, 'left', 12), (VIEW - 26, 'left', 13)], 4)
     # summer camps on the steppe, each its own: (metre, side, how far off, yurts)
     def camp(m, sd, far, n, *extra):
         for k in range(n): P.append(put(('sk_boz', 'sk_boz', 'sk_boz2')[k % 3], m + (k - (n - 1) / 2) * 13, sd, far + (k % 2) * 7, clearM=5, rot=R.choice((-14, 0, 10, 18))))
         for a, dm, dl in extra: P.append(put(a, m + dm, sd, far + dl, clearM=9 if a == 'sk_kashaa' else 3, rot=R.choice((-10, 0, 12))))
     camp(3900, 'left', 26, 1, ('sk_bak', 9, -4), ('sk_tezek', -9, 0))
     camp(18950, 'right', 24, 2, ('sk_at', 24, -6), ('sk_tezek', -18, 2))
-    camp(20450, 'left', 34, 3, ('sk_kashaa', 40, 6), ('sk_bak', 14, -8), ('sk_dasturkon', -4, -9))
+    camp(20450, 'left', 24, 3, ('sk_kashaa', 40, 6), ('sk_bak', 14, -8), ('sk_dasturkon', -4, -9))
     camp(22700, 'right', 22, 2, ('sk_kerege', -26, 0), ('sk_at', 22, -4), ('sk_ural', 4, -9))
-    camp(25300, 'left', 40, 4, ('sk_kashaa', -48, 2), ('sk_tezek', 32, 0), ('sk_at', 8, -16))
+    camp(19700, 'left', 20, 2, ('sk_dasturkon', 0, -8)); camp(21600, 'right', 20, 3, ('sk_tezek', 26, 0)); camp(23700, 'left', 22, 3, ('sk_at', -30, -6), ('sk_bak', 26, -4)); camp(26450, 'left', 22, 2, ('sk_vagon', 28, 0)); camp(28500, 'left', 20, 3, ('sk_kerege', 32, 2), ('sk_dasturkon', 0, -8)); camp(29900, 'left', 24, 3, ('sk_at', 30, -8), ('sk_tezek', -26, 0))
+    camp(25300, 'left', 26, 4, ('sk_kashaa', -48, 2), ('sk_tezek', 32, 0), ('sk_at', 8, -16))
     camp(27600, 'right', 26, 2, ('sk_bak', 16, -4), ('sk_kashaa', 44, 8))
     # the shore: the big camps on both sides of the last bends
     camp(CAMP, 'left', 24, 4, ('sk_at', 34, -8), ('sk_dasturkon', 6, -9), ('sk_bak', -30, -4)); camp(CAMP + 40, 'right', 22, 3, ('sk_kashaa', -46, 10), ('sk_tezek', 26, 2))
@@ -128,7 +131,7 @@ def songkul():
     P += [put('sk_kazyk', m, sd, 4.9, unlessBuilt=.5) for m in every(HP + 100, PASS, 100) for sd in ('right',)] + [put('sk_kazyk', m, 'left', 4.9, unlessBuilt=.5) for m in every(PASS + 200, 30001, 200)]
     KG.fill(S, [(300, 1400, [('sk_cairn', 8, 2), ('sk_tezek', 12, 3)]), (2100, HP - 200, [('sk_at1', 12, 3), ('sk_cairn', 8, 2), ('sk_bak', 10, 3)]), (HP + 200, PASS - 300, [('sk_cairn', 7, 2)]), (PASS + 300, 30000, [('sk_at1', 14, 3), ('sk_cairn', 9, 2), ('sk_at1', 20, 3), ('sk_tezek', 14, 3), ('sk_at1', 11, 3)])], 420)
     S['viewLanes'] = open_view((HP, PASS, 60)); S['paving'] = []
-    S['streams'] = [{'name': 'The valley’s stream', 'path': KURTKA, 'widthM': 9, 'minRoadM': 14, 'belowRoadM': 2, 'color': '#8fb0b0'}, {'name': 'Song-Kul’s river', 'path': STEPPE_RIVER, 'widthM': 8, 'minRoadM': 14, 'belowRoadM': 1.5, 'color': '#7fa8b8'}]
+    S['streams'] = [{'name': 'The valley’s stream', 'path': KURTKA, 'widthM': 5, 'minRoadM': 16, 'belowRoadM': 2, 'color': '#54777a'}, {'name': 'Song-Kul’s river', 'path': STEPPE_RIVER, 'widthM': 8, 'minRoadM': 14, 'belowRoadM': 1.5, 'color': '#4f7f92'}]
     S['finishView'].update(bearingDeg=12, liftM=11, pitchDeg=-3, pushM=10, side='left')
     return S
 

@@ -12,7 +12,7 @@ height grid, so it costs nothing while riding, and trees, crags, sheep and house
               valleys, stronger), "gullyM": 420 (the widest gullies), "depth": .22 (how deep one is to its width), "clearM": [45, 260] (from no relief to all of it, from the road),
               "peaks": [{lat, lon, scale ≤ 1.5, radiusM}] (a named sight made taller above its own foot),
               "spires": [{box: [south, west, north, east], aboveM, spacingM, riseM: [least, most], slope, seed}] (a wall of rock needles the survey has rounded: a pointed, ribbed spire on every
-              crest and rib in the box above aboveM, spacingM apart — the Passu Cones) }
+              crest and rib in the box above aboveM, spacingM apart — the Passu Cones), "lakeBedM": 7 (how deep the bed of a lake laid flat from the map goes) }
 
 1. drama: the land above the road's own height near by, taller, from 250 m off the road, easing out again toward the box's edge, where the far land is real.
 2. sharpen: the real shape against its own blur, at 100 and 350 m.
@@ -119,6 +119,7 @@ def relief(rid, dry=False):
         r = ribs(H, gy, gx, size, cell, rng); r = np.where(r > 0, r, r * 1.25)                                         # (a gully is cut deeper than a rib stands up)
         a = size * cfg['depth'] * .5 * cfg['amount'] * ease(.12, .75, t) * (1 if size > 150 else 1 - ease(480, 860, d)) * here * (size / cfg['gullyM']) ** .3 * k; H += r * a; size *= .5
     if sea: H = np.where(wet, H0, np.maximum(H, np.minimum(H0, .8)))
+    if cfg.get('lakeBedM') and L: H = np.where(wet, H0 - np.minimum(cfg['lakeBedM'], .06 * np.maximum(0, ndimage.distance_transform_edt(wet) * cell - 12)), H).astype(np.float32)      # (a lake laid flat from the map lies in its own ground: far off, where the land is drawn coarsely, it broke through the water)
     s0, s1 = (np.hypot(*np.gradient(v, cell)) for v in (H0, H)); up = H - H0
     print(f'{rid}: box {nx}×{ny}; top {H0.max():.0f} → {H.max():.0f} m; change within 45 m of the road {np.abs(up[d < 45]).max():.2f} m; 5–95 % {np.percentile(up, 5):.0f} … {np.percentile(up, 95):.0f} m; slope past 300 m, mean {s0[d > 300].mean():.2f} → {s1[d > 300].mean():.2f}, 99 % {np.percentile(s0[d > 300], 99):.2f} → {np.percentile(s1[d > 300], 99):.2f}')
     if dry: return H0, H, d, cell
