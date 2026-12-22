@@ -40,6 +40,7 @@ class PropSet {
   dispose() { for (const { m } of this.lods) { m.geometry.dispose(); m.dispose(); } this.mat.dispose(); this.depth.dispose(); }
 }
 
+const WHEELS = /_(waka(b)?|ute|camper[a-z]?|camioneta|auto|bobil|bil(b)?|car[rnm]|kar(b)?|taxi|bakkie|kuruma|kei|coche(b)?|furgo|fourgon|voiture|amaxi(b)?|agrotiko|utilitaria|ape|quatre|renault(b)?|willys[a-z]?|suv(b)?|van|jeeps|minibus)$/;
 /** Old kit herds → the breeds that take their places (figures/animals.js, made smooth by beasts.js). */
 const HERD = { nz_hipi: ['sheep'], pt_ovejas: ['sheep'], es_ovejas: ['sheep'], sn_sheep: ['sheep'], za_skaap: ['sheep'], sn_loaghtan: ['sheepSuffolk'], no_sau: ['sheep', 'sheepSuffolk'], co_cabra: ['goatWhite', 'goatBrown'], co_cabras: ['goatWhite', 'goatBrown'], es_cabras: ['goatBrown', 'goatWhite'], ma_goats: ['goatBrown', 'goatWhite'], gr_agriogida: ['goatBrown'], pt_guanacos: ['vicuna'], an_llamas: ['llama', 'llamaBrown'], an_alpacas: ['alpaca'], ma_camels: ['dromedary'], au_camel: ['dromedary'], au_roo: ['kangaroo'], au_emu: ['emu'], za_volstruis: ['ostrich'], za_bontebok: ['springbok'], co_vacas: ['zebu'], es_vacas: ['jersey'], au_cows: ['angus'], es_pottokas: ['ponyBay'], co_caballos: ['ponyBay', 'ponyChestnut'] };
 
@@ -74,8 +75,16 @@ export class Props {
     if (kits?.sets && !this.seen.has(kits)) { this.seen.add(kits); for (const s of kits.sets) { const names = [].concat(RECIPES.of[s.asset] || []); if (!names.length) continue; const spots = s.items.map((it) => { const e = it.m.elements, k = Math.hypot(e[8], e[9], e[10]); return { x: it.x, y: it.y, z: it.z, a: Math.atan2(e[8], e[10]), s: k, seed: seed(it) }; }); for (const n of names) this._add(n, spots, s.meshes.find(Boolean).geometry); const keep = RECIPES.keep[s.asset]; if (keep) s.meshes.forEach((m) => { if (m) { m.geometry = keepParts(m.geometry, keep); m.computeBoundingSphere(); } }); else s.reach = -1; } this._herds(kits.sets); swapCars(kits.sets, loadKits).catch(() => {}); kits.tick(this.world.view || this.world.camera, true); }
     for (const T of [te.homes, te.oldTown]) if (T?.items && !this.seen.has(T)) { this.seen.add(T); const by = {}; for (const q of T.items) if (HOMES[q.asset]) { (by[q.asset] ||= []).push(q); q.reach = -1; q.on = false; q.mesh.setVisibleAt(q.i, false); } for (const [a, l] of Object.entries(by)) for (const n of [].concat(HOMES[a])) this._add(n, l.map((q) => ({ x: q.x, y: q.y, z: q.z, a: q.rot, s: q.scale || 1, seed: seed(q) }))); }
   }
+  /** Parked vehicles stand on the ground that is drawn, level with it: set once each, when the land under one is in. */
+  _park(p) {
+    const T = this.world.terrain.placed, land = this.world.land; if (!T?.sets || !land?.has) return; let n = 0; const U = new THREE.Vector3(), F = new THREE.Vector3(), S = new THREE.Vector3(), h = (x, z) => { const r = land.roadDist(x, z); return land.linAt(x, z) + (land.verge && r < 6.4 ? land.verge(r, x, z) : 0); };
+    for (const s of T.sets) { if (!WHEELS.test(s.asset)) continue; const b = (s.box ||= (() => { const g = s.meshes.find(Boolean).geometry; g.boundingBox || g.computeBoundingBox(); return g.boundingBox; })());
+      for (const it of s.items) { if (it.parked || !it.ground || Math.hypot(it.x - p.x, it.z - p.z) > 320 || !land.has(it.x, it.z)) continue; it.parked = true; const e = it.m.elements, k = Math.hypot(e[8], e[9], e[10]), a = Math.atan2(e[8], e[10]), c = Math.cos(a), q = Math.sin(a), w = (b.max.x - b.min.x) * .4 * k, l = (b.max.z - b.min.z) * .32 * k, at = (x, z) => h(it.x + c * x + q * z, it.z - q * x + c * z), y = [at(w, l), at(-w, l), at(w, -l), at(-w, -l)], m = y.reduce((u, v) => u + v) / 4; if (Math.max(...y) - Math.min(...y) > 1.6 || Math.abs(m - it.y) > 2.5) continue;
+        F.set(q * 2 * l, (y[0] + y[1] - y[2] - y[3]) / 2, c * 2 * l).normalize(); S.set(c * 2 * w, (y[0] + y[2] - y[1] - y[3]) / 2, -q * 2 * w).normalize(); U.crossVectors(F, S).normalize(); S.crossVectors(U, F); it.m.makeBasis(S, U, F).scale(new THREE.Vector3(k, k, k)).setPosition(it.x, m + .015, it.z); n++; } }
+    if (n) T.tick(this.world.view || this.world.camera, true);
+  }
   update(p, d, tan, dens = 1) {
-    this._take(); if (!this.sets.length) return; const f = Math.hypot(d.x, d.z) || 1, fx = d.x / f, fz = d.z / f, L = this.last, k = (.55 + .45 * dens) * (this.world.eased ? .7 : 1);
+    this._take(); if ((this.n = (this.n || 0) + 1) % 30 === 1 || this.world._preload) this._park(p); if (!this.sets.length) return; const f = Math.hypot(d.x, d.z) || 1, fx = d.x / f, fz = d.z / f, L = this.last, k = (.55 + .45 * dens) * (this.world.eased ? .7 : 1);
     if (L && L.k === k && Math.hypot(p.x - L.x, p.z - L.z) < 2.5 && Math.abs(p.y - L.y) < 4 && fx * L.fx + fz * L.fz > .9985) return; this.last = { x: p.x, y: p.y, z: p.z, fx, fz, k };
     for (const s of this.sets) s.update(p, fx, fz, tan, k);
   }
