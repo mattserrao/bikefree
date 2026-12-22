@@ -3,6 +3,7 @@ import { cutRouteRibbon, junctionPlan } from './toolbox/city/junction-mesh.js'; 
 import * as THREE from '../../vendor/three.js';
 import { inView } from './toolbox/core/in-view.js';
 import { chunkAlong } from './toolbox/core/chunk-mesh.js';
+import { MOBILE, phoneLook } from './graph/device.js';
 import { createRenderer, pixelRatioFor, QualityGovernor, teardownWorld, cutoutsLast } from './render-core.js';
 import { litMaterial } from './toolbox/materials/lit.js';
 import { resolveMapDefinition } from './toolbox/map-definition.js';
@@ -38,7 +39,7 @@ import { CourseArches } from './toolbox/roadside/course-arches.js';
 import { GhostRider } from './toolbox/life/ghost-rider.js';   // [1.3.2] your best, beside you
 import { runSlice, due } from './toolbox/core/jobs.js';   // [F30] areas built in frame slices on the ride
 
-installHaze();   // valley haze in the fog chunks: before any material compiles
+installHaze({ phone: MOBILE });   // valley haze in the fog chunks: before any material compiles
 import { wrapDist } from '../gpx.js';
 const ROUTE_HIGH_PR = 1.5;   // [route-perf] High's pixel-ratio cap on route scenes (Ultra: the tier's 2)
 export { setGeometryRelease, releaseStats } from './toolbox/core/release.js';   // [F399] (the app turns it on)
@@ -248,10 +249,12 @@ export class World {
     // neutral one (no saturation, contrast, warmth or light change of its own) so the vivid layer still applies
     const VIVID_ONLY = { saturation: 1, contrast: 0, lift: 0, warm: 0, sun: 1, sky: 1, neutral: { exposure: 1, saturation: 1 } };
     if (this.stylized && fx && !fx.grade) fx.grade = VIVID_ONLY;
+    this.phoneGrade = this.stylized && phoneLook('grade');   // [mobile quality] (toolbox/effects/grade.js)
     this.effects = this.stylized && fx ? installEffects(this, fx) : null;
     if (this.suite) loadSurfaceDetail(this.renderer);
     // [fidelity2] the turf and rock PBR sets on the ground near the camera (surfaces.js; not on Light)
-    if (this.stylized && this.qualityKey !== 'low') import('./toolbox/materials/pbr-sets.js').then(({ loadPbrSets, GROUND_PBR, ROCK_PBR }) => loadPbrSets(this.renderer, ['turf', 'rock']).then((t) => {
+    // ([mobile quality, 21 Dec] phones too: the shader read their neutral stand-ins already; ~6 MB of compressed textures)
+    if (this.stylized && (this.qualityKey !== 'low' || phoneLook('ground'))) import('./toolbox/materials/pbr-sets.js').then(({ loadPbrSets, GROUND_PBR, ROCK_PBR }) => loadPbrSets(this.renderer, ['turf', 'rock']).then((t) => {
       if (this.disposed) return;
       for (const [k, U] of [['turf', GROUND_PBR], ['rock', ROCK_PBR]]) if (t[k]) { U.albedo.value = t[k].albedo; U.nra.value = t[k].nra; U.on.value = 1; if (t[k].mean) U.mean.value.copy(t[k].mean); }
     })).catch((e) => console.warn(`ground textures: ${e.message}`));   // [suite] the shared detail tile (ground, road)
@@ -602,7 +605,8 @@ export class World {
   setRaceSource(fn) { this.raceSource = fn; }
   /** [tokyo, second pass, 19 Dec] A scene's "company": how many riders share the road when no race is on — a small bunch round you, some just ahead, some behind, drifting a few metres (not on Light). */
   _company(dt) {
-    const n = this.route?.scene?.company; if (!n || this.qualityKey === 'low' || this.path || this.gfx?.noRiders || this.pacerSource?.()) return null;
+    const all = this.route?.scene?.company, n = this.qualityKey === 'low' ? Math.min(3, all || 0) : all;   // ([mobile quality] three on a phone)
+    if (!n || (this.qualityKey === 'low' && !phoneLook('company')) || this.path || this.gfx?.noRiders || this.pacerSource?.()) return null;
     const K = this._comp ||= { t: 0, v: 0, s: this.s, list: Array.from({ length: n }, (_, i) => ({ id: `company-${i}`, gap: [11, 15, 20, -8, 27, -13, 33][i % 7], x: [-.2, -1.7, -.9, -1.5, .2, .1, -1.2][i % 7], hue: [205, 115, 330, 255, 30, 160, 0][i % 7], light: [1, .9, .95, 1, 1.1, .95, .7][i % 7], w: .05 + .013 * i, a: i * 2.1, kit: botKit(((q) => () => (q = (q * 16807) % 2147483647) / 2147483647)(977 + i * 5501)) })) };
     const total = this.route.total; let d = this.s - K.s; if (this.route.closed) { if (d > total / 2) d -= total; if (d < -total / 2) d += total; } K.s = this.s; K.t += dt; if (dt > 0 && Math.abs(d) < 40) K.v += (Math.max(0, d / dt) - K.v) * Math.min(1, dt * 2);
     return K.list.map((r) => { const p = this.s + r.gap + 3.5 * Math.sin(K.t * r.w + r.a); return { id: r.id, pos: this.route.closed ? ((p % total) + total) % total : Math.max(0, Math.min(total, p)), x: r.x, speed: K.v, cadence: K.v > 1 ? 84 + r.a : 0, grade: 0, power: 210, ftp: 270, hue: r.hue, light: r.light, kit: r.kit }; });
@@ -726,7 +730,7 @@ export class World {
    *  frame); Ultra keeps the tier's 2. × the governor's scale. */
   _pixelRatio(scale = this.governor?.scale ?? 1) {
     const C = this.renderer?.domElement?.parentElement, pr = pixelRatioFor(this.qualityKey, scale, C?.clientWidth, C?.clientHeight);
-    return this.qualityKey === 'high' && scale <= 1 ? Math.min(pr, ROUTE_HIGH_PR * scale) : pr;   // ([res, 14 Dec] above 100 %: the user's choice, to the screen's pixels)
+    return this.qualityKey === 'high' && scale <= 1 && !MOBILE_UA ? Math.min(pr, ROUTE_HIGH_PR * scale) : pr;   // ([res, 14 Dec] above 100 %: the user's choice, to the screen's pixels)
   }
 
   setQuality(key) {
@@ -886,6 +890,11 @@ export class World {
   _frame(now) {
     if (!this.running) return;
     this._raf = requestAnimationFrame(this._frame);
+    // [mobile quality, 21 Dec] the frame-rate cap (More graphics; phones: 30), as on the maps: it had done nothing on a route.
+    // Not behind the loader, whose work is done a slice a frame
+    const cap = this._preload || this.baked?.preparing ? 0 : this.gfx?.fps || 0;
+    if (cap && now - (this._lastDraw || 0) < 1000 / cap - 2) return;
+    this._lastDraw = now;
     this._frames = (this._frames || 0) + 1;
     this.perf?.begin(now);
     if ((this._frames % 60) === 31) cutoutsLast(this.scene);   // ([render wave 3, S7] the cut-out cards after the solid scenery)
@@ -1276,7 +1285,7 @@ export class World {
     this.perf?.end(performance.now());
   }
   /** [render wave 4] More graphics' settings that reach a route scene: TAA and motion blur (the rest are the free-ride maps'). */
-  setGfx(g = {}) { this.gfx = { ...g }; this.governor?.setForced(this.gfx.autoRes === false ? this.gfx.res : null); }   // ([res, 4 Dec] a fixed resolution: auto off — onScale applies it)
+  setGfx(g = {}) { this.gfx = { ...g }; this.governor?.setTarget(this.gfx.fps || 0); this.governor?.setForced(this.gfx.autoRes === false ? this.gfx.res : null); }   // ([res, 4 Dec] a fixed resolution: auto off — onScale applies it)
   /** The scene to the canvas (through the post pass where there is one). */
   _draw() {
     this._drewOnce = true;

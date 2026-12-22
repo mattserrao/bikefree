@@ -3271,7 +3271,7 @@ Map-owned modules (built for one map; their pieces are still usable through thei
 | `atmosphere/canopy-shade.js` | `CANOPY` `CANOPY_GLSL` `CanopyShade` | Canopy shade: dappled sunlight under the trees near the rider (user, 25 Nov 2026 — the Zwift reference, "dappled |
 | `atmosphere/environment.js` | `SKY_SH` `SKY_SH_GLSL` `SkyEnvironment` | Toolbox: the sky as environment light (fidelity plan, step 4). The world's own sky dome (sky-dome.js: its gradient, |
 | `atmosphere/fine-sun.js` | `FINE_GLSL` `FineSun` | A fine picture of the sun's shadows round the rider: balconies, shutters, wires and roof edges fall on the walls and the road as they really would. [finish pilo |
-| `atmosphere/haze.js` | `HAZE` `AERIAL` `AERIAL_COLOR` `installHaze` | Valley haze: the scene's distance fog gains a height term, so the air thickens low in the valleys and |
+| `atmosphere/haze.js` | `HAZE` `AERIAL` `AERIAL_COLOR` `PHONE_AIR` `PHONE_AIR_COLOR` `installHaze` | Valley haze: the scene's distance fog gains a height term, so the air thickens low in the valleys and |
 | `atmosphere/look.js` | `LOOKS` `Look` | Cartoon look (lean cartoon style guide, 16 Nov 2026; direction chosen: gentle, midday). |
 | `atmosphere/post.js` | `POST_TIERS` `SHARPEN` `DOF` `VIGNETTE_K` `GRADES` `gradeFor` … | The frame pipeline (visual rework, 6 Dec 2026): one quality post stack for every map, paid for by what the rework |
 | `atmosphere/reflect-probe.js` | `REFLECT` `REFLECT_GLSL` `ReflectProbe` `reflectOff` | Reflections (visual rework, 6 Dec 2026): water, lakes and the wet road reflect a small cube capture of the world round |
@@ -3354,7 +3354,7 @@ Map-owned modules (built for one map; their pieces are still usable through thei
 | `effects/cloud-sea.js` | `CloudSea` | Toolbox effect: a sea of cloud below a mountain road. [iconic, 17 Dec 2026] (owner: Haleakalā "sunrise above the clouds", Wuling "late sun over a sea of cloud") |
 | `effects/coast-life.js` | `coastLife` | [Long Valley visual pass, 9 Dec 2026] Life on the coast and in the towns (user chose "sailboats at sea, gulls, chimney |
 | `effects/front-yards.js` | `frontYards` | Front yards on the building kit's houses (toolbox/city/front-yards.js): picket fences and hedges on the front lot |
-| `effects/grade.js` | `NEUTRAL_RETUNE` `VIVID` `grade` | The colour grade and key light (user, 25 Nov 2026 — the Zwift reference: "saturated warm palette, strong sun/shade |
+| `effects/grade.js` | `NEUTRAL_RETUNE` `VIVID` `PHONE_EXPOSURE` `grade` | The colour grade and key light (user, 25 Nov 2026 — the Zwift reference: "saturated warm palette, strong sun/shade |
 | `effects/index.js` | `EFFECTS` `NEEDS` `installEffects` | The graphics effects: each is its own module, switched on per map by the graph JSON's "effects" block, e.g. |
 | `effects/lava-clock.js` | `LAVA` | The lava's shared clock (7 Dec 2026, Long Valley's Île de Braise): the volcano's eruption cycle, read by the ground |
 | `effects/leaf-litter.js` | `leafLitter` | Fall leaves on the grass (user, 25 Nov 2026 — the Zwift reference: "textured grass with fall leaf litter"): the |

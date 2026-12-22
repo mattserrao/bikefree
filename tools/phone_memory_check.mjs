@@ -19,7 +19,7 @@ import { serve, findChrome } from './lib/harness.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2), opt = (k, d) => { const i = argv.indexOf(k); if (i < 0) return d; const v = argv[i + 1]; argv.splice(i, 2); return v; };
 const SCENE = opt('--scene', null), MAP = opt('--map', null), HEAP = Number(opt('--heap', 600)), BUDGET = Number(opt("--budget", 1300));
-const ROUTE = argv[0] || 'lv-loop';
+const ROUTE = argv[0] || 'lv-loop';   // (no --map: Côte des Brumes, opened as a place first)
 
 const { server } = await serve(ROOT);
 const { chromium } = await import('playwright-core');
@@ -35,9 +35,9 @@ page.on('pageerror', (e) => errors.push(e.message.slice(0, 200)));
 page.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) errors.push(m.text().slice(0, 200)); });
 await page.goto(`http://127.0.0.1:${server.address().port}/index.html`);
 const t0 = Date.now();
-await page.click('.ride-tab[data-mode="route"]');
-if (MAP) {
-  await page.evaluate((m) => document.querySelector(`#routeCarousels [data-place="builtin-graph-${m}"]`).click(), MAP); await page.waitForTimeout(1500);
+await page.evaluate(() => document.querySelector('.ride-tab[data-mode="route"]').click());   // (a phone's menu keeps the tabs out of sight)
+if (MAP || !SCENE) {
+  await page.evaluate((m) => document.querySelector(`#routeCarousels [data-place="builtin-graph-${m}"]`).click(), MAP || 'longvalley'); await page.waitForTimeout(1500);
 }
 if (SCENE) {
   await page.evaluate((id) => document.querySelector(`#routeCarousels [data-place="builtin-park-${id}"]`).click(), SCENE); await page.waitForTimeout(1500);
@@ -46,7 +46,7 @@ if (SCENE) {
 } else {
   await page.evaluate((r) => document.querySelector(`.city-row-btn[data-id="builtin-graph-${r}"]`).click(), ROUTE);
   await page.evaluate(() => document.getElementById('demoBtn').click());
-  if (MAP) await page.evaluate(() => document.querySelector('#cityList [data-ride]').click()); else await page.click('#startBtn');
+  if (MAP) await page.evaluate(() => document.querySelector('#cityList [data-ride]').click()); else await page.evaluate(() => document.getElementById('startBtn').click());
 }
 let ready = false, heap = null, tier = null;
 for (let i = 0; i < Number(process.env.PMC_WAIT || 600) && !crashed; i++) {
@@ -69,5 +69,6 @@ console.log(`${SCENE || MAP || 'longvalley'} / ${SCENE ? 'scene' : ROUTE}: ${cra
 console.log(`  renderer peak ${renderer} MB (budget ${BUDGET}) · GPU process peak ${gpu} MB · heap after load ${heap ?? '–'} MB`);
 if (!ready && !crashed) console.log(`  load screen: ${await page.evaluate(() => (document.getElementById('loadScreen')?.innerText || '').replace(/\s+/g, ' ').slice(0, 160)).catch(() => '?')} · title ${await page.evaluate(() => document.getElementById('previewTitle')?.textContent || document.title).catch(() => '?')}`);
 if (errors.length) console.log(`  ${errors.length} page errors: ${errors.slice(0, 3).join(' | ')}`);
+if (process.env.PMC_SHOT) await page.screenshot({ path: process.env.PMC_SHOT }).catch(() => {});
 await browser.close().catch(() => {}); server.close();
 process.exitCode = crashed || !ready || renderer > BUDGET ? 1 : 0;

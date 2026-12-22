@@ -10,6 +10,7 @@
 // look gentle|bold|current (default: the scene's own look; current = no cartoon).
 // No @metres = the scene's preview spot.
 // --post <js>: run after the frame on the world (w) with THREE (T), its result printed as '  eval: <json>'.
+// --phone: as an iPhone held upright draws it (use with --quality low).
 // Options: --out <dir> (default tools/snapshots), --quality low|balanced|high, --size 1280x720, --dpr 2 (a Retina screen),
 // --arches 22350:START:Avalanche Creek,47310:FINISH:Logan Pass (the start / finish arches),
 // --path e1+,e3+ (a route with a ride network: follow that path through its junctions; @metres along the path),
@@ -33,8 +34,9 @@ const quality = opt('--quality', 'balanced');
 const arches = opt('--arches', null);   // course arches: <startM>[:TITLE[:sub]][,<finishM>[:TITLE[:sub]]] (js/world/toolbox/roadside/course-arches.js)
 const pathKeys = opt('--path', null);   // a ride network's path (e1+,e3+): @metres are then path metres (js/network.js)
 const areaId = opt('--area', null);     // a city of areas (PLAN 5.4): draw this area (while it covers the spot), not the one the path would pick
-const [width, height] = opt('--size', '1280x720').split('x').map(Number);
-const dpr = Number(opt('--dpr', '1'));   // device pixel ratio (2 = a Retina screen: the canvas renders at twice the size)
+const phone = flag('--phone');   // [mobile quality] as an iPhone 15 held upright draws it: its user agent, a touch screen, 393 × 793 at 3× (with --quality low: what phones get)
+const [width, height] = opt('--size', phone ? '393x793' : '1280x720').split('x').map(Number);
+const dpr = Number(opt('--dpr', phone ? '3' : '1'));   // device pixel ratio (2 = a Retina screen: the canvas renders at twice the size)
 const software = flag('--software');
 const breakdown = flag('--breakdown');   // list draw calls by object
 const png = flag('--png');
@@ -73,7 +75,7 @@ catch { console.error('Needs playwright-core: npm install'); server.close(); pro
 const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: '127.0.0.1,localhost' } : undefined;   // tile downloads behind a proxy
 const browser = await chromium.launch({ executablePath: chrome, proxy,
   args: [...(software ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--ignore-gpu-blocklist', '--enable-gpu']), '--enable-precise-memory-info', ...(process.env.SNAP_GC ? ['--js-flags=--expose-gc'] : [])] });
-const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: dpr });
+const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: dpr, ...(phone ? { isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' } : {}) });
 // [toolbox] --fingerprint: a seeded Math.random and a clock that only moves when asked, so two builds of the
 // same scene are byte-identical (water, weather and traffic otherwise depend on wall time)
 if (fingerprint) await page.addInitScript(() => {

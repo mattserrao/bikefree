@@ -14,8 +14,15 @@ export const HAZE = { x: 0, y: 80, z: 0 };
 export const AERIAL = { x: 8000, y: 0, z: 900, w: 0 };
 export const AERIAL_COLOR = { r: .66, g: .76, b: .86 };
 
+// [mobile quality, 21 Dec 2026] The post pass's air, for phones, which have no post pass (js/world/phone-looks.js sets it each
+// frame): PHONE_AIR = {x: density per m (0: off), y: strength, z: height falloff per m, w: base height}, the haze's colour, its
+// colour toward the sun (screen colours: this chunk runs after the tone mapping) and the sun's direction in view space.
+// Compiled in on phones and tablets only: a laptop's shaders are as they were.
+export const PHONE_AIR = { x: 0, y: 1, z: 0, w: 0 };
+export const PHONE_AIR_COLOR = { r: .7, g: .76, b: .84 }, PHONE_AIR_SUN = { r: 1, g: .9, b: .75 }, PHONE_AIR_DIR = { x: 0, y: 1, z: 0 };
+
 let installed = false;
-export function installHaze() {
+export function installHaze({ phone = false } = {}) {
   if (installed) return;
   installed = true;
   const C = THREE.ShaderChunk;
@@ -30,6 +37,19 @@ export function installHaze() {
     + '\t// aerial perspective: layered ridges, paler and bluer with distance, the low air thicker than the tops\n'
     + '\tif ( bfAerial.y > 0.0 ) gl_FragColor.rgb = mix( gl_FragColor.rgb, bfAerialColor, bfAerial.y * ( 1.0 - exp( - vFogDepth / bfAerial.x ) ) * exp( - max( vFogWorldY - bfAerial.w, 0.0 ) / bfAerial.z ) );\n'
     + '\tgl_FragColor.rgb = mix(');
-  for (const shader of Object.values(THREE.ShaderLib)) Object.assign(shader.uniforms, { bfHaze: { value: HAZE }, bfAerial: { value: AERIAL }, bfAerialColor: { value: AERIAL_COLOR } });
-  Object.assign(THREE.UniformsLib.fog, { bfHaze: { value: HAZE }, bfAerial: { value: AERIAL }, bfAerialColor: { value: AERIAL_COLOR } });
+  if (phone) {
+    C.fog_pars_vertex = C.fog_pars_vertex.replace('varying float vFogWorldY;', 'varying float vFogWorldY;\n\tvarying vec3 vFogV;');
+    C.fog_vertex = C.fog_vertex.replace('\n#endif', '\n\tvFogV = mvPosition.xyz;\n#endif');
+    C.fog_pars_fragment = C.fog_pars_fragment.replace('varying float vFogWorldY;', 'varying float vFogWorldY;\n\tvarying vec3 vFogV;\n\tuniform vec4 bfPAir;\n\tuniform vec3 bfPAirC, bfPAirS, bfPAirD;');
+    C.fog_fragment = C.fog_fragment.replace('\tgl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor',
+      '\tif ( bfPAir.x > 0.0 ) {\n'
+      + '\t\tfloat bfPd = length( vFogV ), bfPh = exp( - bfPAir.z * max( 0.5 * ( vFogWorldY + cameraPosition.y ) - bfPAir.w, 0.0 ) );\n'
+      + '\t\tfloat bfPm = max( dot( vFogV, bfPAirD ) / max( bfPd, 0.001 ), 0.0 ), bfP8 = bfPm * bfPm; bfP8 *= bfP8; bfP8 *= bfP8;\n'
+      + '\t\tgl_FragColor.rgb = mix( gl_FragColor.rgb, mix( bfPAirC, bfPAirS, bfP8 * 0.75 ), ( 1.0 - exp( - bfPAir.x * bfPd * bfPh ) ) * bfPAir.y );\n'
+      + '\t}\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor');
+  }
+  const U = () => ({ bfHaze: { value: HAZE }, bfAerial: { value: AERIAL }, bfAerialColor: { value: AERIAL_COLOR },
+    ...(phone ? { bfPAir: { value: PHONE_AIR }, bfPAirC: { value: PHONE_AIR_COLOR }, bfPAirS: { value: PHONE_AIR_SUN }, bfPAirD: { value: PHONE_AIR_DIR } } : {}) });
+  for (const shader of Object.values(THREE.ShaderLib)) Object.assign(shader.uniforms, U());
+  Object.assign(THREE.UniformsLib.fog, U());
 }

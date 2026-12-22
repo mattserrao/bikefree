@@ -7,6 +7,7 @@
 //     in the drops, knees in, pedals level when coasting)
 //   - what triggers them: grade + effort (see POSTURE_RULES)
 import * as THREE from '../../vendor/three.js';
+import { MOBILE } from './graph/device.js';
 
 const MODEL_URL = new URL('../../models/rider.json', import.meta.url);
 const atlasUrl = (file) => new URL(`../../models/${file}`, import.meta.url);
@@ -502,13 +503,26 @@ function loadVariant(name) {
     }).catch((err) => { delete VARIANTS[name]; throw err; });
 }
 let geometry = null;
+/** [mobile quality, 21 Dec] The light model (models/rider-lod.json, tools/build_rider_lod.mjs): ~15 k triangles, a second
+ *  index list over the same corners — no more vertex memory, every kit and pose as it is. Null if it can't be loaded. */
+let lodGeometry = null, lodP = null;
+function loadLod() {
+  return (lodP ||= fetch(new URL('../../models/rider-lod.json', import.meta.url)).then((r) => (r.ok ? r.json() : null)).then((d) => {
+    if (!d || d.format !== 'bikefree-rider-lod-1' || d.verts !== geometry.attributes.position.count) return null;
+    const g = lodGeometry = new THREE.BufferGeometry();
+    for (const [k, a] of Object.entries(geometry.attributes)) g.setAttribute(k, a);
+    g.setIndex(new THREE.BufferAttribute(new Uint16Array(b64(d.idx)), 1));
+    g.boundingSphere = geometry.boundingSphere; g.userData = geometry.userData;
+    return g;
+  }).catch(() => { lodP = null; return null; }));
+}
 const atlases = {};
 const LOADED = new Set();      // the atlases' textures, as they load (disposeRiderAssets)
 
 /** [review 27 Nov] The model's shared parts (the skinned geometry, the kit atlases) off the GPU: a world's teardown
  *  (render-core.js teardownWorld). The CPU copies stay — the next world uploads them to its own renderer. */
 export function disposeRiderAssets() {
-  geometry?.dispose();
+  geometry?.dispose(); lodGeometry?.dispose();
   for (const t of LOADED) t.dispose();
 }
 
@@ -561,6 +575,7 @@ function limbRotation(restFrameT, dir, n, out) {
  * Load the model. Resolves to {group, update(pos, fwd, crank, speed, dt, effort), setPosture, posture, triangles}.
  * opts.jersey = 'checker' dresses the rider as the pacer (yellow-and-black kit, black bike with yellow accents).
  * opts.kitHue (degrees) / opts.kitLight: the kit in another colour (the other riders on the road).
+ * opts.lod: the light model (~15 k triangles, not 68 k); on a phone or tablet the other riders always get it.
  * effort = {grade (%), power (W), ftp (W), cadence (rpm)} picks the posture; omit it to stay seated.
  */
 export async function loadRider(opts = {}) {
@@ -572,6 +587,7 @@ export async function loadRider(opts = {}) {
   const map = await loadAtlas(checker ? data.atlas.pacer : data.atlas.rider);
   const kit = opts.kitHue != null ? { hue: opts.kitHue, light: opts.kitLight ?? 1 } : null;   // ([render wave 1, S2] turned in the shader)
   if (!geometry) { geometry = buildGeometry(data.mesh); tagParts(geometry, data.parts); }
+  const light = opts.lod || (opts.lod == null && kit && MOBILE) ? await loadLod() : null, geo = light || geometry;
 
   const R = data.rig;
   const v = (a) => new THREE.Vector3().fromArray(a);
@@ -584,7 +600,7 @@ export async function loadRider(opts = {}) {
   });
   const B = Object.fromEntries(bones.map((b) => [b.name, b]));
   const inverses = R.bones.map((b) => new THREE.Matrix4().makeTranslation(-b.pivot[0], -b.pivot[1], -b.pivot[2]));
-  const mesh = new THREE.SkinnedMesh(geometry, riderMaterial(map, kit));
+  const mesh = new THREE.SkinnedMesh(geo, riderMaterial(map, kit));
   mesh.name = checker ? 'pacer-body' : 'rider-body';
   mesh.frustumCulled = false;
   // [user 7 Dec: "the bike's shadows full shadows, not AO or a drop shadow"] the rider and bike cast into the sun's live
@@ -792,6 +808,8 @@ export async function loadRider(opts = {}) {
   const shadow = group.children[1];
   return {
     group, mesh, update,
+    /** [mobile quality] the shape that casts this rider's shadow on a phone (phone-looks.js): the light model, null until it's in. */
+    castGeometry: () => lodGeometry || (MOBILE ? void loadLod() : null),
     /** [review 27 Nov] This rider's own GPU parts: its material, bone texture and ground shadow (the geometry and the
      *  atlases are shared by every rider: disposeRiderAssets). */
     dispose() {
@@ -800,7 +818,7 @@ export async function loadRider(opts = {}) {
       mesh.material.dispose(); mesh.skeleton?.dispose();
       shadow.geometry.dispose(); shadow.material.map?.dispose(); shadow.material.dispose();
     },
-    triangles: data.mesh.tris,
+    triangles: geo.index.count / 3,
     /**
      * [7.5] Lean the bike and rider into a turn: radians, + to the rider's right. The whole model (bike, rider, the
      * pedalling) rolls about the tyres' contact line (the model's ground line along its length), so the wheels stay

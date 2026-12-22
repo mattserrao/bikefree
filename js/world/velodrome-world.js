@@ -159,7 +159,7 @@ export class VelodromeWorld {
   _frame(now) {
     if (!this.running) return;
     this._raf = requestAnimationFrame(this._frame);
-    const cap = this.gfx?.fps || 0;
+    const cap = this._preload ? 0 : this.gfx?.fps || 0;   // (not behind the loader)
     if (cap && now - (this._lastDraw || 0) < 1000 / cap - 2) return;
     this._lastDraw = now; this._frames = (this._frames || 0) + 1;
     this.perf?.begin(now);
