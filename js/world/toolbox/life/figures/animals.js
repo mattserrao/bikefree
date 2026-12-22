@@ -14,6 +14,7 @@
 import * as THREE from '../../../../../vendor/three.js';
 import { VehBuilder } from './vehicles.js';
 import { vhash } from '../../core/random.js';
+import { moreAnimals } from './animals-more.js';
 import { HASH_GLSL } from '../../materials/glsl-noise.js';   // [review 27 Nov] the shared sin-free hash and value noise
 import { anchor } from '../../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
 
@@ -339,6 +340,7 @@ export const ANIMALS = {
   gooseShore: { build: (M) => goose(M, { swim: false }), walk: 0.3, peck: true },
   duckPekin: { build: (M) => duck(M), walk: 0.15, swim: true },
   duckMallard: { build: (M) => duck(M, { body: '#8a7a64', head: '#1f5a3a', bill: '#d8c040' }), walk: 0.15, swim: true },
+  ...moreAnimals(P, { cow, deer, horse }),   // (the new regions')
 };
 
 const CACHE = new Map();
@@ -427,7 +429,10 @@ export function animalMaterial(kind, uTime) {
         ${HASH_GLSL}`)
       .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
         float ap = mod(vAnimPart, 10.);
-        if (vAnimPart > 19.5) {   // ([route polish 5] a zebra's: rings round the barrel and the legs, slanting back over the haunch)
+        if (vAnimPart > 29.5) {   // a giraffe's: brown patches with pale seams
+          vec3 gp = vAnimP * vec3(4.6, 4.6, 4.6) + vn3(vAnimP * 4.) * .5, gi = floor(gp), gf = fract(gp); float g1 = 9., g2 = 9.; for (int a = -1; a < 2; a++) for (int b = -1; b < 2; b++) for (int c = -1; c < 2; c++) { vec3 o = vec3(a, b, c), q = o + .5 + .42 * sin(6.283 * vec3(vn3((gi + o) * 1.7 + .3), vn3((gi + o) * 2.3 + 5.1), vn3((gi + o) * 1.9 + 9.7))) - gf; float d = dot(q, q); if (d < g1) { g2 = g1; g1 = d; } else if (d < g2) g2 = d; }
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.235, .095, .030), smoothstep(.10, .17, sqrt(g2) - sqrt(g1)));
+        } else if (vAnimPart > 19.5) {   // ([route polish 5] a zebra's: rings round the barrel and the legs, slanting back over the haunch)
           float zs = ap < .5 ? vAnimP.z * 46. + (vAnimP.y - 1.2) * 14. * smoothstep(0., -.7, vAnimP.z) : vAnimP.y * 62.; zs += vn3(vAnimP * 5.) * 3.;
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.03, .027, .025), smoothstep(-.1, .35, sin(zs)));
         } else if (vAnimPart > 9.5) {   // a Holstein's coat: black patches, the legs' lower half and the belly mostly white

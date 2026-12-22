@@ -23,17 +23,23 @@ const REGION = {
   argentina: [{ k: ['vicuna'], n: [5, 10], w: 1.6 }, { k: ['sheep'], n: [8, 14], w: 1.4 }, { k: ['ponyBay', 'ponyChestnut'], n: [3, 5], w: .7 }],
   peru: [{ k: ['llama', 'llamaBrown'], n: [4, 7], w: 1.5 }, { k: ['alpaca'], n: [6, 11], w: 1.5 }, { k: ['sheep'], n: [7, 12] }, { k: ['donkey'], n: [2, 3], w: .5 }],
   bolivia: [{ k: ['llama', 'llamaBrown'], n: [5, 9], w: 1.5 }, { k: ['vicuna'], n: [4, 7], above: 3000, w: 1.4 }, { k: ['donkey'], n: [2, 3], w: .4 }],
+  // the new regions (22 Dec 2026)
+  kenya: [{ k: ['zebra'], n: [5, 10], w: 2 }, { k: ['gazelle'], n: [6, 12], w: 1.6 }, { k: ['giraffe'], n: [2, 5], w: 1.3, near: 22 }, { k: ['warthog'], n: [2, 5] }, { k: ['buffalo'], n: [4, 8], w: .8, near: 24 }],
+  rwanda: [{ k: ['ankole'], n: [3, 6], w: 1.4 }, { k: ['goatBrown', 'goatWhite'], n: [4, 8] }], vietnam: [{ k: ['waterbuffalo'], n: [2, 5], w: 2 }, { k: ['duckPekin'], n: [8, 14], below: 60 }, { k: ['goatBrown'], n: [4, 7], above: 300 }],
+  iceland: [{ k: ['sheep', 'sheepSuffolk'], n: [4, 8], w: 1.6 }, { k: ['icehorse', 'ponyBay', 'ponyGrey'], n: [4, 9], w: 1.6 }, { k: ['puffin'], n: [10, 18], below: 60, w: .6, near: 10 }], brazil: [{ k: ['zebu'], n: [5, 9] }, { k: ['ponyBay'], n: [2, 4], w: .6 }],
+  britain: [{ k: ['sheep', 'sheepSuffolk'], n: [8, 14], w: 2.4 }, { k: ['highland'], n: [3, 6], w: .7 }, { k: ['holstein'], n: [5, 9], below: 250 }],
   colombia: [{ k: ['zebu'], n: [5, 9], w: 1.6 }, { k: ['ponyBay', 'ponyChestnut'], n: [2, 4] }, { k: ['donkeyBrown'], n: [1, 2], w: .5 }],
 };
 /** …and by route, where the country's list doesn't fit. */
 const ROUTE = {
   merzouga: [{ k: ['dromedary', 'dromedarySaddle'], n: [4, 8], w: 3 }, { k: ['goatBrown'], n: [5, 9] }], silverton: [{ k: ['kangarooRed'], n: [4, 8], w: 2 }, { k: ['emu'], n: [3, 6], w: 1.8 }, { k: ['goatBrown', 'goatWhite'], n: [5, 9] }],
+  hellsgate: [{ k: ['zebra'], n: [6, 12], w: 2.4 }, { k: ['giraffe'], n: [2, 5], w: 1.8, near: 22 }, { k: ['gazelle'], n: [6, 12], w: 1.6 }, { k: ['warthog'], n: [2, 5], w: 1.2 }, { k: ['buffalo'], n: [4, 9], near: 24 }], timanfaya: [{ k: ['dromedarySaddle'], n: [8, 14], w: 1 }], lemmon: [{ k: ['muleDeer'], n: [2, 5] }],
   capepoint: [{ k: ['ostrich'], n: [3, 6], w: 1.4 }, { k: ['zebra'], n: [3, 5] }, { k: ['springbok'], n: [4, 7] }, { k: ['penguin'], n: [10, 18], below: 12, w: 1.5, near: 12 }], swartberg: [{ k: ['ostrich'], n: [5, 10], w: 2 }, { k: ['springbok'], n: [5, 9] }, { k: ['sheep'], n: [8, 12] }],
   sacalobra: [{ k: ['goatBrown'], n: [4, 8], w: 2 }, { k: ['sheep'], n: [6, 10] }], santorini: [{ k: ['donkey', 'donkeyBrown'], n: [2, 4], w: 2 }, { k: ['goatWhite'], n: [4, 7] }], lofoten: [{ k: ['sheep', 'sheepSuffolk'], n: [5, 10] }, { k: ['reindeer'], n: [3, 6], w: .6 }],
   roubaix: [{ k: ['charolais', 'holstein'], n: [5, 9], w: 2 }, { k: ['ponyGrey', 'ponyBay'], n: [2, 4] }, { k: ['sheep'], n: [7, 12] }], falls: [{ k: ['kangaroo'], n: [4, 8], w: 2 }, { k: ['angus'], n: [4, 8] }, { k: ['emu'], n: [2, 4], w: .6 }],
   paris: [], madrid: [], tokyo: [], sydney: [], marrakech: [{ k: ['dromedarySaddle'], n: [3, 4] }, { k: ['donkey'], n: [2, 3] }],
 };
-const SIZE = { penguin: .7, dromedary: 2.6, dromedarySaddle: 2.6 };
+const SIZE = { giraffe: 3.4, buffalo: 1.9, ankole: 2, waterbuffalo: 1.8, highland: 1.8, puffin: .5, penguin: .7, dromedary: 2.6, dromedarySaddle: 2.6 };
 export const herdsFor = (country, id = '') => ROUTE[Object.keys(ROUTE).find((k) => String(id).startsWith(k))] || REGION[country] || [];
 
 /** Where they stand (pure): [{ s, kinds: [...], list: [{ kind, x, y, z, yaw, walk, radius }] }]. */
