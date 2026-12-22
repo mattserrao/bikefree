@@ -34,11 +34,11 @@ export function gradeColor(g) {
  * selector). finishAt: route metres of a chequered finish line, labelled endLabel. ticks: route metres of named stops. Returns the layout, so a pointer
  * x can be turned back into route metres (profileDistAt).
  */
-export function drawProfile(canvas, route, pos, { metric = false, compact = false, ahead = 805, span = null, selection = null, finishAt = null, ticks = null, endLabel = null, eleRange = null, bands = null } = {}) {
+export function drawProfile(canvas, route, pos, { metric = false, compact = false, ahead = 805, span = null, selection = null, finishAt = null, ticks = null, endLabel = null, eleRange = null, bands = null, inset = 0 } = {}) {
   const { ctx, w, h } = setup(canvas);
   if (!route) return null;
   // compact: the ride-screen strip — no axis labels, the stretch just ahead is brightest.
-  const padL = compact ? 0 : 40, padB = compact ? 0 : 18, padT = compact ? 10 : 8, padR = compact ? 0 : 8;
+  const padL = compact ? inset : 40, padB = compact ? 0 : 18, padT = compact ? 10 : 8, padR = compact ? inset : 8;   // (inset: a phone's strip, so the dot and the finish flag aren't cut by the screen's edge)
   const pw = w - padL - padR, ph = h - padT - padB;
   // eleRange [min, max]: the height scale of the stretch drawn (a network path's, js/network.js profileView),
   // else the whole route's

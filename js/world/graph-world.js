@@ -1024,7 +1024,7 @@ export class GraphWorld {
     if (!this.running) return;
     this._raf = requestAnimationFrame(this._frame);
     // a frame-rate cap (the graphics menu; battery saver: 30): skip the display's frames between ours
-    const cap = this._saving ? 30 : this.gfx?.fps || 0;
+    const cap = this._preload ? 0 : this._saving ? 30 : this.gfx?.fps || 0;   // (not behind the loader)
     if (cap && now - (this._lastDraw || 0) < 1000 / cap - 2) return;
     this._lastDraw = now;
     this._frames = (this._frames || 0) + 1;

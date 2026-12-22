@@ -34,7 +34,7 @@ export const KIT_ITEMS = [
     a: '#2c6e49', b: '#173d29', p: '#f2b134', pattern: 'fade' },
   { id: 'jersey-bixby', slot: 'jersey', name: 'Bixby Coast', how: 'Cross Bixby Bridge on Big Sur', unlock: [{ type: 'achievement', ids: ['bigsur-bixby'] }],
     a: '#1f6f8b', b: '#123f50', p: '#f2efe6', pattern: 'panel' },
-  { id: 'jersey-three-rivers', slot: 'jersey', name: 'Three Rivers', how: 'Ride the Three Rivers loop in Pittsburgh', unlock: [{ type: 'achievement', ids: ['pgh-three-rivers', 'pgh-three-rivers-ride'] }],
+  { id: 'jersey-three-rivers', slot: 'jersey', name: 'Three Rivers', how: 'Cross all four bridges of Pittsburgh in one ride', unlock: [{ type: 'achievement', ids: ['pghchristmas-bridges', 'pgh-three-rivers', 'pgh-three-rivers-ride'] }],
     a: '#111214', b: '#111214', p: '#f5b800', pattern: 'hoops' },
   // ---------- jerseys: Colombia ([home, 14 Dec] owner: "Pico + Colombia jerseys")
   { id: 'jersey-aguila', slot: 'jersey', name: 'Águila', how: 'Reach the top of Pico de Águila', unlock: [{ type: 'achievement', ids: ['picodeaguila-pico'] }],
@@ -153,6 +153,8 @@ export const KIT_ITEMS = [
   { id: 'jersey-protea', slot: 'jersey', name: 'Protea', how: 'Ride all four routes in South Africa', unlock: [{ type: 'achievement', ids: ['general-region-za'] }],
     a: '#234a39', b: '#17332a', p: '#e8899f', q: '#f6e6da', pattern: 'protea' },
   // ---------- jerseys: New York and the United States ([central park, 19 Dec 2026])
+  { id: 'jersey-pghchristmas', slot: 'jersey', name: 'Christmas Jumper', how: 'Ride the whole Christmas lap of Pittsburgh', unlock: [{ type: 'achievement', ids: ['pghchristmas-stage'] }],
+    a: '#a81f2b', b: '#1f5a38', p: '#f4f1e8', pattern: 'knit' },   // [pittsburgh, 21 Dec 2026]
   { id: 'jersey-centralpark', slot: 'jersey', name: 'October in the Park', how: 'Ride three laps of Central Park', unlock: [{ type: 'achievement', ids: ['centralpark-stage'] }],
     a: '#24513a', b: '#1a3a2a', p: '#e8762d', q: '#e9c646', pattern: 'sash' },
   { id: 'jersey-usa', slot: 'jersey', name: 'Coast to coast', how: 'Ride every route and city in the United States', unlock: [{ type: 'achievement', ids: ['general-region-us'] }],
@@ -258,6 +260,7 @@ export const KIT_ITEMS = [
   { id: 'jersey-tour-kaze', slot: 'jersey', name: 'Kaze champion', how: 'Win the Kaze Tour', unlock: [{ type: 'tour', kind: 'win', tour: 'kaze-tour' }], a: '#1f2c5c', b: '#141a38', p: '#8fb4dc', q: '#f0c8d4', pattern: 'seigaiha' },   // [japan]
   { id: 'jersey-tour-gods', slot: 'jersey', name: 'Champion of the Gods', how: 'Win the Tour of the Gods', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-of-the-gods' }], a: '#24306a', b: '#171f48', p: '#e0b84c', q: '#f4efe0', pattern: 'meandros' },   // [greece]
   { id: 'jersey-tour-cloud', slot: 'jersey', name: 'Champion of the Long White Cloud', how: 'Win the Tour of the Long White Cloud', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-long-white-cloud' }], a: '#2f7a66', b: '#1c4a3e', p: '#f4f7f5', q: '#9fd0c0', pattern: 'fern' },   // [new zealand]
+  { id: 'jersey-tour-lights', slot: 'jersey', name: 'Champion of Lights', how: 'Win the Tour of Lights', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-of-lights' }], a: '#1b2a4a', b: '#e0b04a', p: '#f4e6b8', q: '#b3202a', pattern: 'polka' },   // [pittsburgh]
   { id: 'jersey-tour-fjords', slot: 'jersey', name: 'Champion of the Fjords', how: 'Win the Tour of the Fjords', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-of-the-fjords' }], a: '#f4f1e8', b: '#1f2f5c', p: '#1f2f5c', q: '#a5342a', pattern: 'knit' },   // [norway]
   { id: 'jersey-tour-passes', slot: 'jersey', name: 'Champion of the High Passes', how: 'Win the Tour of the High Passes', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-high-passes' }], a: '#d8232a', b: '#8f1218', p: '#f7f6f1', q: '#f0c84a', pattern: 'edelweiss' },   // [alps]
   { id: 'jersey-tour-cape', slot: 'jersey', name: 'Champion of the Cape', how: 'Win the Cape Tour', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-cape' }], a: '#1f5f80', b: '#123c54', p: '#e8899f', q: '#f6e6da', pattern: 'protea' },   // [south africa]

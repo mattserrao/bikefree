@@ -91,7 +91,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
     // v0.11.2: x inner radius, y band, z on — beyond the hand-off the real far terrain takes over
     shader.uniforms.bfFar = farUniform || { value: new THREE.Vector4(1500, 400, 0, 0) };
     shader.uniforms.bfRock = { value: new THREE.Color(palette.rock) };
-    shader.uniforms.bfSoil = { value: new THREE.Color('#a59370') };
+    shader.uniforms.bfSoil = { value: new THREE.Color(palette.steepSoil || '#a59370') };
     shader.uniforms.bfGrassCol = { value: new THREE.Color(palette.grass || '#6f8a4c') };
     shader.uniforms.bfSnowLine = { value: config.snowLineM || 1000000 };
     if (cutFace) shader.uniforms.bfCutFace = { value: cutFace };

@@ -3576,6 +3576,23 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.42.0 — Mobile quality (branch `mobile-quality-test`, 21 Dec)
+Owner: "need to achieve higher quality on mobile devices" (iPhone screenshot: overlapping panels, a blocky picture); "Phones should
+target 30fps. Proceed on steps 1-4". Laptops draw as before.
+
+- [x] **Ride screen, phone upright** (`js/app/hud-layout.js`, `css/style.css`): the grade a fourth number in the top bar; the race and
+      the segment a line each (tap the race for its panel, the demo chip for its slider); the buttons at the lower right; what's
+      ahead under the profile. On its side: the chips in a row, the race shorter. `node tools/phone_hud_check.mjs`: six moments at four
+      sizes, no overlaps; the top panels end 23 % down in a stage race on a climb (393 px; were 44 %).
+- [x] **Sharpness** (`render-core.js`): phones draw at 2× (was 1×: 3 × 3 blocks), to 1.4 MP, multisampled; auto resolution on, no lower
+      than 1.2×; 30 fps cap (the cap now works on routes: it only had on maps). Saved phone settings move once (`phoneSharp`).
+- [x] **Race riders:** `models/rider-lod.json` (15 k triangles, was 68 k; `tools/build_rider_lod.mjs`) for the others on phones and
+      Light; 12 of them, was 8. Santorini with a 30-rider bunch: 0.52 M triangles (0.90 M on the owner's phone before).
+- [x] **Look without a post pass** (`js/world/phone-looks.js`, `haze.js`, `grade.js`): the air's haze, a warm sky glow, the rider's own
+      shadow, the turf and rock textures, three company riders, the laptop's final colours (routes). Switches: `?phone=-haze,-glow,-cast,-ground,-company,-grade`.
+- [x] Checks: phone memory (renderer peak): Santorini 651 MB, Côte des Brumes 1,022 MB; targeted tests; the laptop's Santorini still matches main but for film grain.
+- [ ] Owner's iPhone 15: Santorini race, Tokyo, Côte des Brumes, ten minutes each — fps, heat, no reload.
+
 ## v1.40.0 — Toolbox regions: fill the missing regions and biomes (branch `toolbox-regions-test`, 21 Dec)
 From the toolbox review of main (21 Dec): routes borrowing another region's plants or houses, routes with none, and regions the toolbox
 lacked. Owner's choices: groups A, B, C; wire into the routes; skip the city home sets; Pittsburgh yes, Osnabrück no.
@@ -4053,3 +4070,14 @@ crowds in the towns only, the Death Road and Uyuni nearly empty with small finis
 
 ## v1.28.2 — One light for the crowd (branch `crowd-light`, 18 Dec)
 Owner: riding up to a crowd, people "very jarringly light up"; a universal fix. A spectator now has one light whether drawn as a card or a 3D figure (`life/figures/person-light.js`): same normal, painted shade, shadow and plain shirt at the hand-off, a 2 m dissolve, then the full 3D light and the stripes ease in. Tokyo: from up to twice as bright at the switch to within 4 %. Check for new regions: `tools/polish/people_light.mjs`.
+
+## v1.41.0 — Pittsburgh at Christmas: the PGH map remade as one route (branch `pittsburgh-christmas-test`, 21 Dec)
+Owner: "remade as a route same as Central Park was"; the long route, through the Christmas market by PPG Place; winter/Christmas the whole way; "a ground-up build optimized for the route rather than a grid". Sunset, fresh snow
+with a little falling, the line under the great tree, a holiday crowd with cheering only near the finish, the old map removed and what was earned kept.
+- [x] Road (`tools/pittsburgh_road.py`): one lap, 28.9 km / 400 m; four bridges, McArdle Roadway, Grandview ridden east (toward the skyline), the South Side Slopes, Carson Street, Oakland, Bloomfield, the Strip, Grant Street, the market. Course QC strict: clean.
+- [x] The old map's landmarks, stadiums, inclines and bridges baked once (`tools/bake_pittsburgh_landmarks.mjs`), drawn by the city's facade shader (`cityBlocks.baked`).
+- [x] Christmas kit (`tools/pittsburgh_kit.py`): chalets, great tree, rink, lit street trees, lamps with wreaths, snowmen, crèche, bridge rails, snowy cars.
+- [x] Toolbox, each behind a scene field: `festive` (strings of lights), `cityBlocks` snow / festive / boards "en" / open / Pittsburgh building kinds, `avenue` snow / snowbank, `petals.snow`, `treeRows.ground` (a wood's floor), winter oak and snowy spruce, skaters, sellers and shoppers.
+- [x] Menus: climbs, sprints, 10 achievements, the Christmas Jumper; Three Rivers now for the four bridges. The PGH map's data and free ride removed; its 13 achievements stay with who earned them; old rides count for the new route.
+- [x] Second pass (owner: "Proceed with 1-17", 21 Dec): deeper dusk with lit towers; Grandview opened to the city with three platforms; cars in a lane of their own on slimmer home streets; homes with dormers, bays, porches and stronger colours; five district building kinds, lamp banners and light colours; mills, coal cranes and a holiday train along the Ohio; towboats, both inclines and sledges moving (`street.movers`, `city/street-movers.js`); bridge rails in one piece (`avenue.rails`); the rink's ice raised; the Tour of Lights and its jersey; landmarks as gzipped binary, 1.7 → 0.67 MB on the wire, 12.9 → 5.6 MB in memory.
+- [ ] Owner's ride; a real phone.

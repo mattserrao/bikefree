@@ -303,7 +303,9 @@ function renderRaceHud(now = performance.now()) {
     last = k;
   }
   const stageLine = R?.ctx ? `<div class="rc-note">${escapeHtml(R.ctx.name)} · stage ${R.ctx.stage + 1} of ${R.ctx.stages}${race.checkpoints.length ? ` · ${race.checkpoints.filter((c) => c.kind === 'climb').length} climbs, ${race.checkpoints.some((c) => c.kind === 'sprint') ? 'a sprint' : 'no sprint'}` : ''}</div>` : '';
-  box.innerHTML = stageLine + `<div class="rc-pos"><b>${me.place} / ${st.length}</b><small>${done ? `finished · ${fmtRaceGap(race.user.finishT, '')}` : `${fmtDist(Math.max(0, race.finishM - session.routeRidden), 1)} ${distUnit()} to go`}</small></div>` +
+  // ([mobile quality, 21 Dec] a phone's one line: the place, the gaps, the leader; a tap opens the rest — hud-layout.js)
+  const mini = `<div class="rc-mini"><b>${me.place}<i>/${st.length}</i></b>${done ? `<span>finished · ${fmtRaceGap(race.user.finishT, '')}</span>` : `${ahead ? `<span>▲ ${fmtRaceGap(gapTo(ahead), '')}</span>` : ''}${behind ? `<span>▼ ${fmtRaceGap(gapTo(behind), '')}</span>` : ''}${i > 0 ? `<span>leader ${fmtRaceGap(me.gapS)}</span>` : '<span>leading</span>'}`}<em aria-hidden="true"></em></div>`;
+  box.innerHTML = mini + stageLine + `<div class="rc-pos"><b>${me.place} / ${st.length}</b><small>${done ? `finished · ${fmtRaceGap(race.user.finishT, '')}` : `${fmtDist(Math.max(0, race.finishM - session.routeRidden), 1)} ${distUnit()} to go`}</small></div>` +
     `<div class="rc-gaps">${ahead ? `<small>ahead</small><b>${fmtRaceGap(gapTo(ahead), '−')}</b>` : ''}${behind ? `<small>behind</small><b>${fmtRaceGap(gapTo(behind))}</b>` : ''}${i > 0 ? `<small>leader</small><b>${fmtRaceGap(me.gapS)}</b>` : ''}</div>` +
     `<ol>${rows.join('')}</ol>`;
   box.hidden = false;

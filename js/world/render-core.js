@@ -38,6 +38,7 @@ export const shadowRadiusFor = (key, soft) => (key === 'high' ? soft : 0);
 import { disposeAnimalGeometries } from './toolbox/life/figures/animals.js';
 import { disposeVehicleGeometries } from './toolbox/life/figures/vehicles.js';
 import { disposeRiderAssets } from './rider.js';
+import { MOBILE } from './graph/device.js';
 
 /** The tier table. pixelRatio caps the device's; samples: MSAA of the offscreen targets; shadowMap: live map px. */
 export const TIERS = {
@@ -54,11 +55,18 @@ export const tierAtLeast = (key, min) => TIER_KEYS.indexOf(key) >= TIER_KEYS.ind
  *  supports it") 100 % draws at most 1920 × 1080's pixels (by area, so an ultrawide gets the same count), and never more
  *  than the screen's own pixels or the tier's pixel ratio; above 100 % (Settings → Resolution) up to the screen's own. */
 export const MAX_START_PX = 1920 * 1080;
+/** [mobile quality, 21 Dec 2026] (owner: "need to achieve higher quality on mobile devices"; "Phones should target 30fps") a
+ *  phone's screen is 3× and Light drew it at 1×: a ninth of its pixels, in 3 × 3 blocks. Phones and tablets draw at 2× on
+ *  every tier, to PHONE_PX pixels on a phone-sized screen (an iPhone 15 upright: 1.25 M), with a smoothed canvas, and auto
+ *  resolution goes no lower than 60 % of that (1.2×). A frame has 1/30 s (the cap: settings.js). */
+export const PHONE_PR = 2, PHONE_PX = 1.4e6, PHONE_FLOOR = .6;
+const phoneSized = (w, h) => w * h < 6e5;
 const cssSize = (w, h) => [w || globalThis.window?.innerWidth || 1920, h || globalThis.window?.innerHeight || 1080];
 /** The pixel ratio 100 % means here: the tier's, the screen's, and 1920 × 1080's pixels at the most. */
 export function basePixelRatio(key, cssW, cssH) {
   const [w, h] = cssSize(cssW, cssH), dpr = (globalThis.window?.devicePixelRatio) || 1;
-  return Math.min(dpr, tierOf(key).pixelRatio, Math.sqrt(MAX_START_PX / Math.max(1, w * h)));
+  const tier = MOBILE ? Math.max(PHONE_PR, tierOf(key).pixelRatio) : tierOf(key).pixelRatio;
+  return Math.min(dpr, tier, Math.sqrt((MOBILE && phoneSized(w, h) ? PHONE_PX : MAX_START_PX) / Math.max(1, w * h)));
 }
 /** How far above 100 % this screen goes (its own pixels): 1 on a 1080p monitor. */
 export function maxResScale(key, cssW, cssH) {
@@ -97,9 +105,11 @@ export function msaaFor(pixelRatio, base = 4) { return base > 2 && pixelRatio >=
 export function createRenderer({ container, quality = 'balanced', antialias, postMSAA = false, reversedDepth = false, logDepth = false }) {
   const tier = tierOf(quality);
   const renderer = new THREE.WebGLRenderer({
-    antialias: antialias ?? tier.antialias, powerPreference: 'high-performance',
+    antialias: MOBILE || (antialias ?? tier.antialias), powerPreference: 'high-performance',
     ...(reversedDepth ? { reversedDepthBuffer: true } : {}), ...(logDepth ? { logarithmicDepthBuffer: true } : {}),
   });
+  // ([mobile quality] a phone's canvas is always multisampled — no post pass to smooth the edges, and its tiles do it cheaply —
+  //  but its cut-outs keep the plain alpha test: iPhones dither alpha to coverage, so bfMSAA stays what the caller asked)
   renderer.bfMSAA = !!(antialias ?? tier.antialias) || !!postMSAA;
   // [fidelity2] frames resolved by the post pass's TAA (pipeline.js: desktops, not Light): cut-outs then use a temporal
   // stochastic edge (a hashed coverage that changes every frame) the TAA blends soft — what alpha to coverage did under MSAA
@@ -192,7 +202,8 @@ export const HORIZON_LEVEL = 6;
 /** The resolutions the More graphics menu offers when auto resolution is off. */
 export const RES_CHOICES = [2, 1.75, 1.5, 1.25, 1, .9, .8, .7, .6, .5];   // ([res, 14 Dec] above 1: only up to the screen's own pixels, pause-graphics.js resOptions)
 export class QualityGovernor {
-  constructor({ quality = 'balanced', onScale = () => {}, onLevel = () => {}, enabled = !AUTOMATED } = {}) {
+  constructor({ quality = 'balanced', onScale = () => {}, onLevel = () => {}, enabled = !AUTOMATED, floor = MOBILE ? PHONE_FLOOR : 0 } = {}) {
+    this.floor = floor;   // ([mobile quality] the lowest render scale the ladder goes to)
     this.tierMs = tierOf(quality).frameMs; this.capMs = 0; this.onScale = onScale; this.onLevel = onLevel; this.enabled = enabled;
     this.level = 0; this.avg = 0; this.since = 0; this.frames = 0;
     // [flash fix 27 Nov] how long a level must hold before the next step back up is tried (s). From the frame interval
@@ -202,7 +213,7 @@ export class QualityGovernor {
     this.hold = 15; this._betterAt = -Infinity; this.t = 0;
   }
   get budget() { return Math.max(this.tierMs, this.capMs); }
-  get scale() { return this.forced ?? RES_LADDER[this.level]; }
+  get scale() { return this.forced ?? Math.max(this.floor, RES_LADDER[this.level]); }
   /** A fixed render scale (0.5 up; above 1 to the screen's pixels), or null: the ladder decides. Calls onScale when the scale changes. */
   setForced(scale) {
     const f = scale == null || !(scale > 0) ? null : Math.max(.5, Math.min(4, +scale));   // ([res, 14 Dec] above 1: the screen's own pixels cap it, pixelRatioFor)

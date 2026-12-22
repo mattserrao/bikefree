@@ -80,8 +80,12 @@ export function loadSettings() {
     // 11 Dec (user: "by default, auto resolution adjustment unchecked. Resolution starts at 100%"): set once — a saved
     // auto resolution goes off at 100 %; turning it back on after that is kept
     if (!s.resFixed) { s.gfx.autoRes = false; s.gfx.res = 1; s.resFixed = true; }
+    // [mobile quality, 21 Dec 2026] (owner: "Phones should target 30fps") a phone draws at 2× now (render-core.js PHONE_PR),
+    // capped at a steady 30 fps, with auto resolution as its safety net — set once; a choice made after that is kept
+    if (!s.phoneSharp) { if (isPhone()) Object.assign(s.gfx, { fps: 30, autoRes: true, res: 1 }); s.phoneSharp = true; }
     // [1.4.0] the velodrome is the workouts' and the FTP test's home: the old default scenery (Going-to-the-Sun) moves there
     // once; a choice made after that is kept
+    if (s.scenery === 'builtin-graph-pgh') s.scenery = 'builtin-park-pghchristmas';   // [pittsburgh, 21 Dec 2026]
     if (s.scenery === 'builtin-graph-nyc') s.scenery = 'builtin-park-centralpark';   // [central park, 19 Dec 2026]
     if (!s.veloHome) { if (s.scenery === 'builtin-park-goingtothesun') s.scenery = 'builtin-velodrome'; s.veloHome = true; }
     if (s.worldQuality === 'ultra') s.worldQuality = 'high';   // [visual rework, 6 Dec] Ultra folded into High (its PBR trims and look are High's now)

@@ -10,6 +10,7 @@
 //   split toning (fidelity plan step 4, "the LUT grade" — analytic, so no 3D texture and no extra pass): the shadows
 //   tinted one way, the highlights another, by luminance (e.g. Out West: violet shade, amber light — a moody desert)
 import * as THREE from '../../../../vendor/three.js';
+import { gradeFor } from '../atmosphere/post.js';
 
 const ORIG = THREE.ShaderChunk.tonemapping_pars_fragment;
 const DEFAULT = 'vec3 CustomToneMapping( vec3 color ) { return color; }';
@@ -29,8 +30,23 @@ export const NEUTRAL_RETUNE = { exposure: 1.22, saturation: .88 };
  */
 export const VIVID = { foliage: .3, lime: .22, contrast: .1, lift: .35 };
 
+/** [mobile quality, 21 Dec 2026] What the laptop's post pass does to the finished picture (post.js buildGradeLUT: white balance,
+ *  lift / gain, contrast, saturation, split toning), as the same sums in the tone mapping: phones have no post pass, and their
+ *  sky and roads came out colder and flatter than the laptop's. Its exposure (1.25, eased by the auto exposure) as ×1.15. */
+export const PHONE_EXPOSURE = 1.15;
+function phoneChunk(p) {
+  const v3 = (a) => `vec3( ${a.map(f).join(', ')} )`, wb = [1 + p.temperature * .5 + p.tint * .1, 1 - p.tint * .3, 1 - p.temperature * .5 + p.tint * .1].map((v) => v ** (1 / 2.2));
+  const half = (a) => a.map((v) => (v - .5) * p.split * .35);
+  return `
+    { g = clamp( g * ${v3(wb)}, 0., 1. ); g = g * ${v3(p.gain)} + ${v3(p.lift)} * ( 1. - g );
+      vec3 lo = .5 * pow( 2. * clamp( g, 0., .5 ), vec3( ${f(p.contrast)} ) ), hi = 1. - .5 * pow( 2. * ( 1. - clamp( g, .5, 1. ) ), vec3( ${f(p.contrast)} ) );
+      g = mix( lo, hi, step( .5, g ) );
+      float pl = dot( g, vec3( .2126, .7152, .0722 ) ); g = mix( vec3( pl ), g, ${f(p.saturation)} );
+      g += ${v3(half(p.shadows))} * ( 1. - pl ) * ( 1. - pl ) + ${v3(half(p.highlights))} * pl * pl; }`;
+}
+
 /** The grade's GLSL (a CustomToneMapping that runs the base curve first). */
-function gradeChunk({ saturation = 1.15, contrast = .16, warm = .4, lift = .015, shadows = null, highlights = null, split = .5 } = {}) {
+function gradeChunk({ saturation = 1.15, contrast = .16, warm = .4, lift = .015, shadows = null, highlights = null, split = .5, phone = null } = {}) {
   const v3 = (a) => `vec3( ${a.map(f).join(', ')} )`;
   const tone = shadows || highlights ? `{ float sl = smoothstep( .0, ${f(split)}, l ), sh = 1. - sl;
     g *= mix( vec3( 1. ), ${v3(shadows || [1, 1, 1])}, sh * .9 ) * mix( vec3( 1. ), ${v3(highlights || [1, 1, 1])}, sl * smoothstep( ${f(split)}, 1., l + .3 ) ); }` : '';
@@ -48,7 +64,7 @@ function gradeChunk({ saturation = 1.15, contrast = .16, warm = .4, lift = .015,
     g = mix( g, g * g * ( 3. - 2. * g ), ${f(contrast)} );
     g = g * ( 1. - ${f(lift)} ) + ${f(lift)};
     g *= 1. + ${f(warm)} * vec3( .035, .008, -.045 ) * smoothstep( .15, .9, l + .2 );
-    ${tone}
+    ${tone}${phone ? phoneChunk(phone) : ''}
     return clamp( pow( max( g, vec3( 0. ) ), vec3( 2.2 ) ), 0., 1. );
   }`;
 }
@@ -65,6 +81,9 @@ export const grade = {
       opts = { ...opts, saturation: (opts.saturation ?? 1.15) * n.saturation, exposure: (opts.exposure ?? 1) * n.exposure };
     }
     opts = { ...opts, contrast: (opts.contrast ?? .16) + VIVID.contrast, lift: (opts.lift ?? .015) * VIVID.lift };   // ([vivid])
+    // ([mobile quality] the scene's own time and grade, as drawFrame gives them to the post pass)
+    const sc = world.route?.scene;
+    if (world.phoneGrade) opts = { ...opts, exposure: (opts.exposure ?? 1) * PHONE_EXPOSURE, phone: gradeFor(world.baked?.time || 'midday', sc?.grade || sc?.sky?.grade) };
     THREE.ShaderChunk.tonemapping_pars_fragment = ORIG.replace(DEFAULT, gradeChunk(opts));
     r.toneMapping = THREE.CustomToneMapping;
     world.lightTune = { sun: opts.sun ?? 1.12, sky: opts.sky ?? .9, exposure: opts.exposure ?? 1 };
