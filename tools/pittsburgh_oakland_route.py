@@ -97,12 +97,12 @@ if __name__ == '__main__':
                     i = j
                 else: i += 1
     add([q[:2] for q in X[:i0]], [(n, i) for n, i in old['streets'] if i < i0 and n != 'Federal Street'], ele=[q[2] for q in X[:i0]]); decks += [d for d in old['decks'] if d[1] <= i0]
+    while dist(a[-1], det[0]) < 34: a.pop(); ba.pop()
     add(a, sa, ba)
     def bez(p0, p1, q0, q1, n=14):      # from q0 (coming from p0) to p1's direction at q1
         u = [q0[k] - p0[k] for k in (0, 1)]; v = [p1[k] - q1[k] for k in (0, 1)]; m = dist(q0, q1) * .42; L, L2 = math.hypot(u[0] * KY, u[1] * KX), math.hypot(v[0] * KY, v[1] * KX); c1 = [q0[k] + u[k] / L * m for k in (0, 1)]; c2 = [q1[k] - v[k] / L2 * m for k in (0, 1)]
         return [[(1 - t) ** 3 * q0[k] + 3 * (1 - t) ** 2 * t * c1[k] + 3 * (1 - t) * t * t * c2[k] + t ** 3 * q1[k] for k in (0, 1)] for t in [x / n for x in range(1, n)]]
     # under the glass: off Panther Hollow Road in one bend, the old path, then from the front doors straight on to Schenley Drive northwards
-    while dist(a[-1], det[0]) < 34: a.pop(); ba.pop()
     k0 = next(i for i in range(len(det)) if dist(det[i], (40.43793, -79.94706)) > 30); z0 = H(*a[-1]); w = bez(a[-2], det[k0 + 6], a[-1], det[k0]); add(w, ele=[z0 + (det[k0][2] - z0) * (i + 1) / 14 for i in range(13)])
     cut = min(range(900, len(det)), key=lambda i: dist(det[i], (40.43882, -79.94704)))
     add([q[:2] for q in det[k0:cut]], [('Phipps Conservatory', 0)], ele=[q[2] for q in det[k0:cut]]); add(bez(det[cut - 12], b[1], det[cut - 1], b[0]), ele=[det[cut][2] + (H(*b[0]) - det[cut][2]) * (i + 1) / 14 for i in range(13)]); add(b, sb, bb)

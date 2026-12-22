@@ -21,15 +21,15 @@
    {
     "id": "hotmetal",
     "name": "Hot Metal Bridge",
-    "lat": 40.428393,
-    "lon": -79.960485,
+    "lat": 40.428062,
+    "lon": -79.961061,
     "r": 60
    },
    {
     "id": "smithfield",
     "name": "Smithfield Street Bridge",
-    "lat": 40.434658,
-    "lon": -80.00231,
+    "lat": 40.435148,
+    "lon": -80.001984,
     "r": 60
    }
   ],
@@ -37,15 +37,15 @@
    {
     "id": "pitt",
     "name": "The Cathedral of Learning",
-    "lat": 40.445561,
-    "lon": -79.953192,
+    "lat": 40.445562,
+    "lon": -79.95319,
     "r": 90
    },
    {
     "id": "cmu",
     "name": "Carnegie Mellon",
-    "lat": 40.442441,
-    "lon": -79.943648,
+    "lat": 40.442439,
+    "lon": -79.94365,
     "r": 90
    }
   ],
@@ -53,8 +53,8 @@
    {
     "id": "phipps",
     "name": "Phipps Conservatory",
-    "lat": 40.439389,
-    "lon": -79.948409,
+    "lat": 40.438889,
+    "lon": -79.948121,
     "r": 70
    }
   ]
