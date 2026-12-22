@@ -58,26 +58,26 @@ test('a data file is fetched once, then served from the data cache', async () =>
 
 test('a new deploy keeps unchanged data and refetches only what changed', async () => {
   const caches = makeCaches();
-  const v1 = loadSW({ 'routes/scenes/zion.json': 'aaa', 'routes/cities/pgh.json': 'bbb' }, 'r1', caches);
+  const v1 = loadSW({ 'routes/scenes/zion.json': 'aaa', 'routes/cities/cny.json': 'bbb' }, 'r1', caches);
   await v1.activate();
   await v1.fetchUrl('routes/scenes/zion.json');
-  await v1.fetchUrl('routes/cities/pgh.json');
+  await v1.fetchUrl('routes/cities/cny.json');
   // deploy: new app revision; zion unchanged, pgh rebuilt
-  const v2 = loadSW({ 'routes/scenes/zion.json': 'aaa', 'routes/cities/pgh.json': 'ccc' }, 'r2', caches);
+  const v2 = loadSW({ 'routes/scenes/zion.json': 'aaa', 'routes/cities/cny.json': 'ccc' }, 'r2', caches);
   await v2.activate();
   const keys = [...caches.store.get('bikefree-data-v1').keys()];
   assert.deepEqual(keys, [`${SCOPE}routes/scenes/zion.json?h=aaa`], 'the stale pgh copy is dropped on activate');
   await v2.fetchUrl('routes/scenes/zion.json');
-  await v2.fetchUrl('routes/cities/pgh.json');
-  assert.deepEqual(v2.fetched, [`${SCOPE}routes/cities/pgh.json`]);
+  await v2.fetchUrl('routes/cities/cny.json');
+  assert.deepEqual(v2.fetched, [`${SCOPE}routes/cities/cny.json`]);
 });
 
 test('sw-assets.js lists the catalog\'s scenes and the city graphs with hashes', () => {
   const ctx = { self: {} };
   vm.runInNewContext(readFileSync(new URL('../sw-assets.js', import.meta.url), 'utf8'), ctx);
   const data = ctx.self.BIKEFREE_DATA_FILES;
-  for (const p of ['routes/scenes/bigsur.json', 'routes/cities/pgh.json', 'routes/cities/skan.json', 'models/rider.json']) {
+  for (const p of ['routes/scenes/bigsur.json', 'routes/cities/cny.json', 'routes/cities/skan.json', 'models/rider.json']) {
     assert.match(data[p] || '', /^[0-9a-f]{10}$/, p);
   }
-  assert.ok(!ctx.self.BIKEFREE_APP_FILES.includes('routes/cities/pgh.json'), 'big data is not precached');
+  assert.ok(!ctx.self.BIKEFREE_APP_FILES.includes('routes/cities/cny.json'), 'big data is not precached');
 });

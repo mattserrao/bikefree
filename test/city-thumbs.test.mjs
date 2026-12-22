@@ -27,7 +27,7 @@ test('every graph city has a small thumbnail with a line for each of its preset 
     for (const pr of presets) assert.ok(c.thumb.routes[pr.id]?.length > 3, `${c.id}: ${pr.id}`);
   }
   assert.ok(read('routes/cities/index.json').length < 440_000, 'the thumbnails stay small (vs ~2 MB of graphs)');
-  assert.ok(cities.find((c) => c.id === 'pgh').thumb.water?.length > 0, 'PGH: its rivers');
+  assert.ok(!cities.some((c) => c.id === 'pgh'));   // ([pittsburgh, 21 Dec 2026] a route now: routes/parks/pghchristmas.gpx)
 });
 
 test('thumbLines: the roads, the undrawn box, and the selected route last', () => {

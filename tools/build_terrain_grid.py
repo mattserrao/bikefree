@@ -147,6 +147,12 @@ def main():
     # [peru-bolivia] a flat the model ripples (a salt pan): all ground below `fromM` goes to `level`, easing back to the model by `toM`
     if cfg.get('flatten'): F = cfg['flatten']; q = np.clip((H - F['fromM']) / (F['toM'] - F['fromM']), 0, 1); H = F['level'] * (1 - q) + H * q
     for k in cfg.get('caps', []): b = k['box']; m = (LA > b[0]) & (LO > b[1]) & (LA < b[2]) & (LO < b[3]); H = np.where(m, np.minimum(H, k['m'] + np.maximum(0, H - k['m']) * .02), H)   # [colombia 2] a flat city whose towers the elevation model took for hills: the ground in the box no higher than this
+    # [pittsburgh] a side with a view: the ground beside the road no higher than the road, falling away from it: [[[lat, lon, ele], …] along the edge, out to m, slope]
+    for q in cfg.get('openSides', []):
+        P = np.array(q['points'], float); X, Y = P[:, 1] * mlon, P[:, 0] * mlat; best = np.full(H.shape, 1e9); lim = np.full(H.shape, 1e9)
+        for x, y, e, nx, ny in zip(X, Y, P[:, 2], P[:, 3], P[:, 4]):
+            dx, dy = LO * mlon - x, LA * mlat - y; out = dx * nx + dy * ny; d = np.hypot(dx, dy); m = (d < best) & (out > 1) & (out < q['outM']); best[m] = d[m]; lim[m] = (e - .6 - np.maximum(0, out - 9) * q['slope'])[m]
+        n0 = int((H > lim).sum()); H = np.minimum(H, lim); print(f'  opened to the view: {n0} cells')
     if cfg.get('spotHeights'): H = dem.to_spots(H, LA, LO, cfg['spotHeights'], cfg.get('spotReachM', 420))
     if cfg.get('walledRiver'): H = dem.walled_river(H, LA, LO, cfg['walledRiver'])
     if cfg.get('rivers'):

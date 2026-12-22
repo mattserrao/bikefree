@@ -86,7 +86,7 @@ test('the index lists exactly the maps with a segments or achievements file; eve
   assert.deepEqual(index.maps.map((m) => m.id).sort(), [...new Set(files)].sort());
   assert.deepEqual(index, segmentMapsIndex());
   for (const id of [...Object.keys(MAPS), 'longvalley']) assert.ok(index.maps.some((m) => m.id === id), id);
-  for (const id of ['pgh', 'cny', 'skan', 'centralpark', 'outwest', 'alpedhuez', 'goingtothesun', 'bigsur', 'hetchhetchy', 'osnabrueck']) assert.ok(index.maps.find((m) => m.id === id).segments > 0, `${id} has segments`);
+  for (const id of ['pghchristmas', 'cny', 'skan', 'centralpark', 'outwest', 'alpedhuez', 'goingtothesun', 'bigsur', 'hetchhetchy', 'osnabrueck']) assert.ok(index.maps.find((m) => m.id === id).segments > 0, `${id} has segments`);
 });
 
 for (const m of index.maps.filter((x) => MAPS[x.id])) {
@@ -107,9 +107,9 @@ for (const m of index.maps.filter((x) => MAPS[x.id])) {
   });
 }
 
-test('the reviews\' named climbs are there (or reported dropped): PGH, CNY, SKAN, Out West, NYC, the Alpe, Going-to-the-Sun, Big Sur', () => {
+test('the reviews\' named climbs are there (or reported dropped): Pittsburgh, CNY, SKAN, Out West, NYC, the Alpe, Going-to-the-Sun, Big Sur', () => {
   const names = (id) => read(`routes/cities/${id}-segments.json`).segments.map((s) => s.name);
-  for (const n of ['Brosville Street', 'Greenleaf Street', 'Dagmar Avenue', 'Pioneer Avenue', 'Crane Avenue', 'P J McArdle Roadway', 'South 18th Street', 'East Sycamore Street', 'Eliza Furnace Trail', 'North Shore Trail']) assert.ok(names('pgh').includes(n), n);
+  for (const n of ['McArdle Roadway', 'Oneida Street', 'Fifth Avenue']) assert.ok(names('pghchristmas').includes(n), n);
   assert.ok(names('cny').includes('Devoe Road') && names('cny').includes('Erie Canal TT'));
   assert.ok(names('skan').includes('Glen Haven Road'));
   for (const n of ['US 89 Canyon', 'Hancock Road', 'BLM 48', 'Sand Spring Road']) assert.ok(names('outwest').includes(n), n);
@@ -121,7 +121,7 @@ test('the reviews\' named climbs are there (or reported dropped): PGH, CNY, SKAN
   assert.ok(alpe.lengthM > 12500 && alpe.lengthM < 14500 && alpe.avgGradePct > 7.5, `${alpe.lengthM} m ${alpe.avgGradePct} %`);
   const ach = read('routes/cities/alpedhuez-achievements.json');
   assert.equal(ach.sets.virages.length, 21);
-  assert.ok(read('routes/cities/pgh-achievements.json').sets.bridges.length >= 12);
+  assert.ok(read('routes/cities/pghchristmas-achievements.json').retired.length >= 12);
 });
 
 // ---------- Riding them ----------
@@ -140,7 +140,7 @@ function ridePath(tracker, path, v = 6) {
   return ev;
 }
 
-for (const id of ['pgh', 'cny', 'skan', 'outwest']) {
+for (const id of ['cny', 'skan', 'outwest']) {
   test(`${id}: each segment ridden along its road is timed (about its length at the speed ridden); ridden backwards, not`, () => {
     const doc = read(`routes/cities/${id}-segments.json`);
     for (const s of doc.segments) {
@@ -209,7 +209,7 @@ test('segmentMapOf: a graph map\'s id (its own routes and free rides), a park ro
 // ---------- The gantries ----------
 test('the gantries: banner words from the file (US, German, French without), two per segment; on a scene\'s route frame, the race-day banners kept', async () => {
   const { archesFromSegments, bannerTexts, SceneSegmentArches } = await import('../js/world/toolbox/roadside/segment-arches.js');
-  const pgh = read('routes/cities/pgh-segments.json');
+  const pgh = read('routes/cities/pghchristmas-segments.json');
   const arches = archesFromSegments(pgh);
   assert.equal(arches.length, pgh.segments.length * 2);
   const climb = arches.find((a) => a.kind === 'climb' && a.end === 'finish'), sprint = arches.find((a) => a.kind === 'sprint' && a.end === 'finish');
