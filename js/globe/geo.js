@@ -29,7 +29,7 @@ export const CONTINENTS = {
   europe: { name: 'Europe', at: [49, 12], regions: ['italy', 'france', 'spain', 'alps', 'greece', 'norway', 'belgium', 'romania', 'mannin'] },
   namerica: { name: 'North America', at: [45, -101], regions: ['us', 'canada'] },
   samerica: { name: 'South America', at: [-13, -62], regions: ['colombia', 'andes', 'patagonia'] },
-  africa: { name: 'Africa', at: [5, 19], regions: ['morocco', 'safrica'] },
+  africa: { name: 'Africa', at: [5, 19], regions: ['canaries', 'morocco', 'safrica'] },
   asia: { name: 'Asia', at: [36, 112], regions: ['japan', 'taiwan'] },
   oceania: { name: 'Oceania', at: [-27, 142], regions: ['australia', 'nz', 'hawaii'] },
 };

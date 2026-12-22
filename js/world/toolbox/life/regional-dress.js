@@ -15,7 +15,7 @@ const SUMMER = { shirts: ['#f4f2ea', '#2f4f7a', '#e8d8b8', '#7fb3d5', '#c0392b',
 const ALPINE = { shirts: ['#c0392b', '#2e86c1', '#27ae60', '#f1c40f', '#34495e', '#ecf0f1', '#e67e22', '#5d6d7e'], skin: SKIN.light, hairs: FAIR_HAIR, jackets: .5, hoodies: .12, beanies: .12, caps: .15, skirts: .08 };
 
 const DRESS = {
-  Italy: SUMMER, Spain: SUMMER, Greece: { ...SUMMER, shirts: ['#f4f2ea', '#2f6aa8', '#e8d8b8', '#1b1b1b', '#7fb3d5', '#c0392b'] },
+  Italy: SUMMER, Spain: SUMMER, 'Canary Islands': SUMMER, Greece: { ...SUMMER, shirts: ['#f4f2ea', '#2f6aa8', '#e8d8b8', '#1b1b1b', '#7fb3d5', '#c0392b'] },
   France: { ...SUMMER, shirts: ['#f4f2ea', '#2f4f7a', '#1b1b1b', '#c0392b', '#e8d8b8', '#7fb3d5', '#f1c40f'], caps: .15 },
   Switzerland: ALPINE, Austria: ALPINE, Norway: { ...ALPINE, shirts: ['#c0392b', '#1c2a4a', '#2e86c1', '#ecf0f1', '#27ae60', '#f1c40f'], jackets: .6 }, Canada: ALPINE,
   Belgium: { shirts: ['#f1c40f', '#1b1b1b', '#c0392b', '#2e86c1', '#ecf0f1', '#5d6d7e'], skin: SKIN.light, hairs: FAIR_HAIR, jackets: .55, hoodies: .15, beanies: .1, caps: .15 },

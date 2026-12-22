@@ -95,6 +95,11 @@
    "falls",
    "sydney"
   ],
+  "IC": [
+   "teide",
+   "masca",
+   "timanfaya"
+  ],
   "MA": [
    "merzouga",
    "dades",
@@ -145,6 +150,9 @@
   "chicamocha": "CO",
   "letras": "CO",
   "patios": "CO",
+  "teide": "IC",
+  "masca": "IC",
+  "timanfaya": "IC",
   "cocora": "CO",
   "cartagena": "CO",
   "vallesagrado": "PE",
@@ -571,6 +579,18 @@
    "criteria": {
     "type": "region",
     "region": "MA"
+   },
+   "icon": "globe"
+  },
+  {
+   "id": "general-region-ic",
+   "xp": 250,
+   "name": "Fire islands",
+   "description": "Ride all three routes in the Canary Islands",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "IC"
    },
    "icon": "globe"
   },

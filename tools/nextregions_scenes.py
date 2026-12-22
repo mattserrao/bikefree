@@ -3,9 +3,10 @@
 and still good in Classic. House sets, landmarks, trees and land were made first: tools/sources/new-regions/README.md.
 
   patios   Alto de Patios   Bogotá, Colombia   from letras (the Cordillera's plants, light and road)
+  teide, masca, timanfaya   Tenerife and Lanzarote, Canary Islands   from haleakala, with the islands' own plants (packs/canaria.js)
 
   python3 tools/build_park_routes.py <id>; BIKEFREE_RECORD=1 python3 tools/nextregions_scenes.py <id>; python3 tools/fetch_osm_corridor.py <id>; python3 tools/fetch_open_landdata.py <id>; python3 tools/new_region.py build <id>
-Names of races are invented. Far land snow: patios 9000,9000"""
+Names of races are invented. Far land snow: patios 9000,9000; teide 9000,9000; masca 9000,9000; timanfaya 9000,9000"""
 from newfive_scenes import *
 from newfive_scenes import from_template, region, crowd, boards, climbs, zones
 
@@ -67,5 +68,80 @@ def patios():
     return S
 
 
-SCENES = {'patios': patios}
+# ====================================================================================== the Canary Islands
+CAN = region('es', ['¡VAMOS!', '¡ÁNIMO!', 'CANARIAS ♥', 'AUPA', 'VENGA VENGA', '¡DALE!'], ['#f2efe6', '#1f6fb8', '#f6c800', '#d8352a'], [['v', '#f2f2ee', '#1f7ac0', '#fcd116'], ['h', '#aa151b', '#f1bf00', '#f1bf00', '#aa151b']],
+             {'finish': 'META', 'flamme': 'ÚLTIMO KM', 'km': 'A {n} KM', 'start': 'SALIDA'}, ('it_utilitaria', 'it_utilitaria', 'it_vespa'), 'canaria')
+SOL = {'top': '#2468bc', 'horizon': '#d3e3f0', 'sun': '#fff2dc', 'hemiSky': '#eceff4', 'hemiGround': '#a39c8c', 'hemiI': 1.3, 'sunI': 1.3, 'exposure': 1.1}
+
+
+def island(rid, title, where, desc, seed, sights, bands, sun, homes=41, tune=None, **o):
+    """What the three island roads share: lava, dry scrub, white houses, a clear Atlantic light."""
+    S, END, FIN, R = from_template(rid, 'haleakala', title, f'{where}, Canary Islands', desc, seed, sights, stone='#8f8478', **o)
+    S['kits'] = ['models/nextregions/canarias.json', 'models/italia/kit.json']; S['packs'] = ['canaria', 'pacific', 'italia', 'alps', 'france']; S['homes'] = {'set': 'canaries', 'map': True, 'seed': homes}; S['frontRow'] = {'sets': []}
+    S['buildingKit'] = kit([{'preset': 'kyklades'}]); S['snowLineM'] = 9000; S['treelineM'] = 2100; S['timeOfDay'] = 'morning'; S['terrainBuild'].pop('inland', None)
+    S['lighting'] = {'baked': 'morning', 'sun': {'elev': sun[0], 'az': sun[1]}, 'windowM': 6000, 'tune': {**SOL, **(tune or {})}}; S['atmosphere'].update(fogNearM=9000, fogFarM=110000, airDensity=.00004, haze=.12)
+    V = S['vegetation']; V.pop('coverBands', None); V.update(cover=['aulaga', 'tabaiba', 'cerrillo', 'codeso', 'aulaga', 'margaritaC'], forestDensity=.6, coverBoost=1.3, vergeDensity=.6)
+    Z = V['zones']; Z.update(pack='canaria', bands=bands, town={'palmizio': .6, 'drago': .4}, broadleaf={'pinocanario': 1}, conifer={'pinocanario': 1}, alpine={'pinocanario': 1}, under=['aulaga', 'tabaiba', 'codeso', 'cerrillo'], grasses={k: [['aulaga', .6], ['cerrillo', 1]] for k in ('east', 'alpine', 'subalpine', 'valley')})
+    Z['crowns'] = {'pinocanario': [4.6, 7], 'drago': [3.6, 3], 'cardonero': [1.5, .4], 'palmizio': [3.2, 7]}
+    Z['roles'].update(snag=['pinocanario0', 'pinocanario1'], regrowth=['pinocanario0', 'pinocanario1'], fireweed='tajinaste', stone='malpais0', creekShrub='retama', dryShrub='tabaiba', moistShrub=['codeso', 'retama'], krummholz=['retama', 'codeso'], chute=['retama', 'tabaiba'], talus=['malpais0', 'malpais1'], openPlant=['tabaiba', 'retama'], dryPlant='aulaga', log=['malpais0', 'malpais0'], stump='malpais0', moss='codeso', branch='aulaga', giants='pinocanario', broadCrowns='drago')
+    Z['swap'] = {'alpineflowers': 'tajinaste', 'sage': 'aulaga', 'shrub0': 'tabaiba', 'shrub1': 'retama', 'rock0': 'malpais0', 'rock1': 'malpais1', 'outcrop0': 'malpais0', 'outcrop1': 'malpais1', 'fern': 'codeso', 'grass': 'cerrillo', 'beargrass': 'aulaga', 'paintbrush': 'tajinaste', 'glacierlily': 'margaritaC', 'huckleberry': 'codeso', 'lupine': 'tajinaste'}
+    S['suite'] = {'kit': 'common', 'note': 'the common suite; the engine grows the islands’ own trees', 'trees': {'palmizio0': 'palm'}, 'treesNote': 'Canary pine, dragon tree, cardón, palm', 'clouds': .2, 'vergeCards': {'density': .2, 'outM': 11, 'tint': ['#9a9058', '#a89c62', '#86804c', '#b0a068'], 'flowers': .02}}
+    S['palette'] = {**S['palette'], 'grass': '#7d7350', 'meadow': '#8a7f58', 'rock': '#5a4c46', 'cliff': '#554842', 'cutRock': '#6a5448', 'scree': '#4a3f3a', 'sand': '#4b4240', 'shrub': '#7a7a4c', 'forest': '#465f34', 'canopy': '#3f562e', 'water': '#1c6a92', 'shallowWater': '#3f9ab0'}
+    S['rocks'] = {'kind': 'volcanic', 'amount': .9, 'sizeM': 9, 'veg': .15, 'crags': .7}; S['road']['markings'] = 'es'
+    return S, END, FIN, R
+
+
+def teide():
+    BOC, UCA, ROQ = 14890, 17460, 21540
+    S, END, FIN, R = island('teide', 'Teide', 'Tenerife', 'Up Spain’s highest mountain, out of the white village of Vilaflor. Fifteen kilometres of Canary pine standing in black cinders, then the trees stop and the road drops into another planet: '
+        'the floor of a crater ten miles across, rivers of brown and black lava, the leaning Roque Cinchado, and the cone of Teide filling the sky all the way to the cable car at 2,300 metres.', 32011,
+        [sight('Teide', 28.2724, -16.6425, 3715, 3500), sight('Roque Cinchado', 28.2243, -16.6310, heightM=27, wideM=20, minDeg=2)], [{'maxM': 2080, 'mix': {'pinocanario': 1}}, {'mix': {'pinocanario': 1}}], (38, 122), preview=BOC + 2600)
+    S['vegetation']['bareAboveM'] = 2090; S['vegetation']['bareKeep'] = .03; S['treelineM'] = 2100
+    S['sound'] = {'note': 'wind in the long needles, a blue chaffinch, then nothing at all but the tyres and the wind on the lava', 'base': {'woods': .35, 'open': .3}}
+    climbs(S, ('Vilaflor – El Retamar', 0, 12000), ('To the cable car', 19000, END - 40)); zones(S, (0, 900, {'surface': 'worn', 'tone': 1.1, 'edges': True}), (BOC, END, {'surface': 'fresh', 'tone': 1.0, 'edges': True, 'centre': 1}))
+    S['mountainRoad'].update(guardwalls=[{'fromM': 900, 'toM': BOC - 200, 'dropM': 3, 'openAtBuildingsM': 12, 'stones': ['#5a4c46', '#4a3f3a', '#6a5a50']}])
+    S['raceDay'] = CAN.race(FIN, END, [crowd(0, 200, .6, 2, .85, 'Vilaflor'), crowd(BOC - 60, BOC + 80, .3, 2, .85, 'Boca Tauce'), crowd(ROQ - 120, ROQ + 160, .6, 2, .9, 'Roques de García'), crowd(FIN - 250, END, 1.2, 3, .96, 'El teleférico')], ['TEIDE', 'VILAFLOR', '3715'], 32011, kom=[(12000, 'El Retamar'), (END - 60, 'Teide')])
+    S['boards'] = boards(CAN, ('info', 60, 'Vuelta al Volcán', (f'Teleférico {END / 1000:.1f} km',)), ('town', 90, 'Vilaflor', ()), ('info', 9000, 'Parque Nacional', ('del Teide',)), ('info', BOC - 200, 'Boca Tauce', ('2 050 m',)), ('info', ROQ - 300, 'Roques de García', ('Parador',)), ('col', FIN - 30, 'Teleférico del Teide', 2300))
+    P = S['place']
+    P += [put('gk_cinchado', ROQ + 90, 'left', 62, clearM=16), put('gk_catedralroca', ROQ - 60, 'left', 105, clearM=26), put('gk_roques', ROQ + 230, 'left', 88, facing='along', clearM=22), put('gk_dedo', ROQ - 190, 'left', 58, clearM=9), put('gk_teleferico', FIN - 20, 'right', 34, clearM=22), put('gk_pilona', FIN - 60, 'left', 120, clearM=8), put('gk_mirador', ROQ + 10, 'right', 15, clearM=8), put('gk_mirador', 8200, 'left', 14, clearM=8)]
+    P += [put('gk_dedo', m, sd, l, clearM=9, rot=r) for m, sd, l, r in ((16400, 'right', 48, 40), (18600, 'left', 70, 200), (19300, 'right', 60, 110), (23200, 'left', 52, 300))] + CAN.parked(R, [(ROQ - 30, 'right'), (ROQ + 40, 'right'), (FIN - 150, 'right'), (FIN - 190, 'right'), (8240, 'left')])
+    S['viewLanes'] = open_view((12300, 13200, 60), (BOC - 300, END, 700)); return S
+
+
+def masca():
+    CHE, MAS, POR, PAL, BUE = 1430, 5160, 14380, 15540, 21000
+    S, END, FIN, R = island('masca', 'Masca', 'Tenerife', 'The road that should not be there. Over a windy col from Santiago del Teide, then down a wall of rock in bends as tight as a stair to the stone houses of Masca, hung on a knife-edge above the ocean. '
+        'Up again and over the Teno mountains, round one green ravine after another, and a long run through El Palmar to the sea at Buenavista. Late sun on the cliffs.', 32012,
+        [sight('Masca on its ridge', 28.3045, -16.8410, heightM=80, wideM=300), sight('The gorge to the sea', 28.2960, -16.8480, 700, 900)], [{'maxM': 420, 'mix': {'cardonero': .6, 'drago': .1, 'palmizio': .3}}, {'maxM': 900, 'mix': {'palmizio': .5, 'cardonero': .3, 'drago': .2}}, {'mix': {'pinocanario': .6, 'palmizio': .4}}], (24, 262),
+        tune={'sun': '#ffe2b4', 'horizon': '#e6dccb'}, preview=MAS - 700)
+    S['sea'] = True; S['oceanSide'] = 'left'; S['timeOfDay'] = 'golden'; S['lighting']['baked'] = 'golden'; S['vegetation'].update(forestDensity=.22, coverBoost=1.8)
+    S['palette'].update(grass='#7f8a4c', meadow='#8c9454', shrub='#66793c'); S['roadAlign'] = {'turns': {'minRadiusM': 9, 'maxShiftM': 6, 'marginM': 25}}; S['switchbacks'] = True
+    S['sound'] = {'note': 'a horn before each blind bend, goats, a guitar from a terrace in Masca, wind up the gorge', 'base': {'woods': .15, 'open': .35}}
+    climbs(S, ('Degollada de Cherfe', 60, CHE), ('Out of Masca', MAS + 200, 11200)); zones(S, (0, END, {'surface': 'worn', 'tone': 1.14, 'pavedM': 5.6, 'centre': 0, 'edges': True}))
+    ST = ['#6a5448', '#7a6456', '#5a4a40']; S['mountainRoad'].update(guardwalls=[{'fromM': 900, 'toM': POR - 300, 'dropM': 2.5, 'openAtBuildingsM': 10, 'stones': ST}], chevrons={'fromM': CHE, 'chevronDeg': 70}); S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .5, 'color': '#6a5448'}
+    S['homes']['villages'] = [{'fromM': MAS - 420, 'toM': MAS - 60, 'setbackM': 7, 'houses': ['gc_masca', 'gc_piedra', 'gc_casita']}]; S['homes']['place'] = [{'asset': a, 'atM': m, 'side': sd, 'offM': o, 'turn': t} for a, m, sd, o, t in (('gc_masca', MAS + 40, 'right', 10, 0), ('gc_piedra', MAS + 80, 'right', 12, 8), ('gc_pajar', MAS + 130, 'left', 12, 0), ('gc_pajar', 8000, 'right', 16, 20))]
+    S['raceDay'] = CAN.race(FIN, END, [crowd(0, 180, .5, 2, .85, 'Santiago del Teide'), crowd(CHE - 60, CHE + 60, .6, 2, .9, 'Cherfe'), crowd(MAS - 200, MAS + 60, .6, 2, .92, 'Masca'), crowd(POR - 60, POR + 80, .3, 2, .85, 'Las Portelas'), crowd(FIN - 250, END, 1.1, 3, .95, 'Buenavista')], ['MASCA', 'TENO', 'BUENAVISTA'], 32012, kom=[(CHE, 'Degollada de Cherfe'), (11200, 'Baracán')])
+    S['boards'] = boards(CAN, ('info', 60, 'Clásica de Teno', (f'Buenavista {END / 1000:.1f} km',)), ('town', 90, 'Santiago del Teide', ()), ('col', CHE - 20, 'Cherfe', 1040), ('info', CHE + 60, 'Masca', ('Curvas peligrosas',)), ('town', MAS - 480, 'Masca', ()), ('town', POR - 200, 'Las Portelas', ()), ('town', PAL, 'El Palmar', ()), ('town', BUE, 'Buenavista del Norte', ()))
+    P = S['place']; P += [put('gk_mirador', m, sd, 11, clearM=7) for m, sd in ((2830, 'left'), (7600, 'left'), (10900, 'right'))] + CAN.parked(R, [(CHE - 30, 'right'), (CHE + 20, 'right'), (MAS - 120, 'left'), (15600, 'right'), (18300, 'left')])
+    S['homes']['fields'] = [{'fromM': POR + 300, 'toM': 19800, 'side': sd, 'offM': [10, 48]} for sd in ('left', 'right')]
+    S['viewLanes'] = open_view((CHE - 60, MAS + 300, 80), (7200, 8200, 60)); S['finishView'].update(bearingDeg=200); return S
+
+
+def timanfaya():
+    FIRE, CAM, CTR, MAN, GER, GE2, UGA = 5880, 4750, 11360, 14010, 32860, 38400, 39300
+    S, END, FIN, R = island('timanfaya', 'Lanzarote', 'Lanzarote', 'A lap of the island that burned for six years. From white Yaiza straight across the lava sea of Timanfaya, black and brown to the horizon with the Fire Mountains red on the left; through the low white villages round Mancha Blanca, '
+        'and back down La Geria, where every vine grows in its own pit of black ash behind a half-moon of stones. Few climbs, no trees, and always the wind.', 32013,
+        [sight('Montañas del Fuego', 29.0060, -13.7530, 510, 2200), sight('La Geria', 28.9720, -13.7070, heightM=60, wideM=800)], [{'mix': {'palmizio': .7, 'cardonero': .3}}], (50, 160), preview=FIRE + 1200)
+    S['vegetation']['zones'].update(broadleaf={'palmizio': 1}, conifer={'palmizio': 1}, alpine={'palmizio': 1}); S['vegetation'].update(forestDensity=.02, coverBoost=.8, vergeDensity=.35, bareAboveM=9000); S['road']['zones'][0].update(edges=True, centre=1, pavedM=6.6, surface='fresh', tone=.95)
+    S['sound'] = {'note': 'the trade wind, tyres on smooth tarmac, camel bells at the foot of the Fire Mountains, a cockerel in Yaiza', 'base': {'woods': .05, 'open': .5}}
+    climbs(S, ('Montañas del Fuego', 1200, 6200)); zones(S, (0, END, {'surface': 'fresh', 'tone': .98, 'edges': True, 'centre': 1, 'pavedM': 6.8}))
+    S['homes']['fields'] = [{'fromM': a, 'toM': b, 'side': sd, 'offM': [9, 70], 'asset': ['fm_zoco'], 'crop': .92} for a, b in ((GER - 900, GE2),) for sd in ('left', 'right')] + [{'fromM': 26000, 'toM': 28200, 'side': sd, 'offM': [10, 46], 'asset': ['fm_zoco']} for sd in ('left', 'right')]
+    S['homes']['place'] = [{'asset': a, 'atM': m, 'side': sd, 'offM': 22} for a, m, sd in (('gc_bodega', 33900, 'right'), ('gc_bodega', 35600, 'left'), ('gc_bodega', 37200, 'right'), ('gc_aljibe', 29900, 'left'), ('gc_gofio', 15600, 'right'))]
+    S['raceDay'] = CAN.race(FIN, END, [crowd(0, 220, .7, 2, .88, 'Yaiza'), crowd(FIRE - 80, FIRE + 80, .3, 2, .85, 'Timanfaya'), crowd(MAN - 60, MAN + 100, .4, 2, .88, 'Mancha Blanca'), crowd(35500, 35700, .4, 2, .88, 'La Geria'), crowd(FIN - 260, END, 1.1, 3, .95, 'Yaiza')], ['LANZAROTE', 'TIMANFAYA', 'LA GERIA ♥'], 32013, kom=[(6200, 'Montañas del Fuego')])
+    S['boards'] = boards(CAN, ('info', 60, 'Vuelta de Fuego', (f'{END / 1000:.1f} km',)), ('info', 2600, 'Parque Nacional', ('de Timanfaya',)), ('info', CTR - 200, 'Centro de Visitantes', ()), ('town', MAN - 300, 'Mancha Blanca', ()), ('town', 14900, 'La Vegueta', ()), ('town', 22300, 'Tiagua', ()), ('info', GER, 'La Geria', ('Bodegas',)), ('town', UGA - 200, 'Uga', ()), ('town', END - 500, 'Yaiza', ()))
+    P = S['place']; P += [put('gk_cono', 8600, 'left', 620, clearM=170), put('gk_conoroto', 10300, 'right', 520, clearM=130), put('gk_conoroto', 30800, 'left', 560, clearM=130), put('gk_mirador', 35000, 'left', 13, clearM=8), put('gk_mirador', FIRE + 400, 'right', 13, clearM=8)] + CAN.parked(R, [(CAM, 'left'), (CAM + 40, 'left'), (CTR, 'right'), (MAN + 60, 'left'), (33950, 'left'), (35640, 'right')])
+    return S
+
+
+SCENES = {'patios': patios, 'teide': teide, 'masca': masca, 'timanfaya': timanfaya}
 if __name__ == '__main__': IT.main(SCENES)

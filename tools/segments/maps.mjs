@@ -353,6 +353,41 @@ export const MAPS = {
       return [...A, ...andeanStage(ctx, 'Aratoca', 'Ride the Clásica del Cañón to the line in Aratoca'), ...standardAchievements(ctx, { name: 'Chicamocha', ride: 27, total: [100, 500], firstKom: 'First climber’s prize', allKoms: 'King of the canyon', allSprints: 'Canyon sprinter' })];
     },
   },
+  // [new regions, 22 Dec 2026] the Canary Islands
+  teide: {
+    kind: 'scene', name: 'Teide', banner: ES,
+    climbs: [{ name: 'Through the pines', sub: 'Vilaflor → El Retamar', fromM: 100, toM: 11900, slackM: 300 }, { name: 'To the cable car', sub: 'Across the crater', fromM: 19000, toM: 24850, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Through the pines'), h = seg(ctx, 'To the cable car');
+      sets.caldera = [['vilaflor', 'Vilaflor', 150], ['tauce', 'Boca Tauce', 14890], ['roques', 'Roques de García', 21540], ['teleferico', 'The cable car', 24800]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'caldera', name: 'Another planet', description: 'Ride from Vilaflor across the crater to the cable car', icon: 'landmark', criteria: visit('caldera') });
+      if (c) { A.push({ id: 'pinar', name: 'El pinar', description: 'Climb through the pines from Vilaflor to El Retamar', icon: 'kom', criteria: c }); A.push({ id: 'pinar-60', name: 'Winter training', description: 'Climb from Vilaflor to El Retamar in under an hour', icon: 'kom', criteria: { ...c, maxS: 3600 } }); }
+      if (h) A.push({ id: 'climb', name: 'Under the cone', description: 'Climb the last kilometres to the cable car', icon: 'kom', criteria: h });
+      return [...A, ...andeanStage(ctx, 'Teide', 'Ride the Vuelta al Volcán to the line at the cable car'), ...standardAchievements(ctx, { name: 'Teide', ride: 25, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the Volcano' })];
+    },
+  },
+  masca: {
+    kind: 'scene', name: 'Masca', banner: ES,
+    climbs: [{ name: 'Out of Masca', sub: 'The ravine → the ridge', fromM: 5300, toM: 11150, slackM: 300 }, { name: 'Cherfe', sub: 'Santiago → the windy col', fromM: 80, toM: 1430, slackM: 150 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Out of Masca');
+      sets.teno = [['santiago', 'Santiago del Teide', 120], ['cherfe', 'Cherfe', 1430], ['masca', 'Masca', 5100], ['portelas', 'Las Portelas', 14380], ['buenavista', 'Buenavista', 21600]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'teno', name: 'The road that should not be there', description: 'Ride from Santiago over Cherfe and through Masca to the sea at Buenavista', icon: 'landmark', criteria: visit('teno') });
+      if (c) A.push({ id: 'climb', name: 'Out of the ravine', description: 'Climb out of Masca to the ridge', icon: 'kom', criteria: c });
+      return [...A, ...andeanStage(ctx, 'Masca', 'Ride the Clásica de Teno to the line in Buenavista'), ...standardAchievements(ctx, { name: 'Masca', ride: 22, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Teno' })];
+    },
+  },
+  timanfaya: {
+    kind: 'scene', name: 'Lanzarote', banner: ES,
+    climbs: [{ name: 'Fire Mountains', sub: 'Yaiza → the lava sea', fromM: 1200, toM: 6100, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Fire Mountains');
+      sets.vuelta = [['fuego', 'Montañas del Fuego', 5880], ['blanca', 'Mancha Blanca', 14010], ['geria', 'La Geria', 35000], ['uga', 'Uga', 39300]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'vuelta', name: 'Lap of fire', description: 'Ride past the Fire Mountains, Mancha Blanca, La Geria and Uga', icon: 'landmark', criteria: visit('vuelta') });
+      if (c) A.push({ id: 'climb', name: 'Hot tarmac', description: 'Climb from Yaiza into the lava', icon: 'kom', criteria: c });
+      return [...A, ...andeanStage(ctx, 'Lanzarote', 'Finish the Vuelta de Fuego in Yaiza'), ...standardAchievements(ctx, { name: 'Lanzarote', ride: 42, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the Fire Mountains' })];
+    },
+  },
   // [new regions, 22 Dec 2026] Bogotá's own climb
   patios: {
     kind: 'scene', name: 'Alto de Patios', banner: ES,

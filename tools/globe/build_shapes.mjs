@@ -21,6 +21,7 @@ const polys={};const put=(k,p)=>(polys[k]??=[]).push(p);
 const area=r=>{let a=0;for(let i=0,j=r.length-1;i<r.length;j=i++)a+=(r[j][0]-r[i][0])*(r[j][1]+r[i][1]);return Math.abs(a/2)};
 for(const f of F){const k=of[f.id];const P=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
  for(const p of P){if(area(unwrap(p[0]))<(k?0.008:0.02))continue;const c=p[0].reduce((s,q)=>[s[0]+q[0]/p[0].length,s[1]+q[1]/p[0].length],[0,0]);const b=box[k];
+  if(k==='spain'&&c[0]<-13&&c[0]>-19&&c[1]<30){put('canaries',p);continue}   // ([new regions] the Canary Islands too)
   if(k==='us'&&c[0]<-154&&c[0]>-161&&c[1]>18&&c[1]<23){put('hawaii',p);continue}   // ([iconic] Hawaii is a region of its own on the menu)
   put(k&&(!b||(c[0]>b[0]&&c[0]<b[2]&&c[1]>b[1]&&c[1]<b[3]))?k:'land',p);}}
 for(const k in polys)polys[k]=polys[k].map(p=>{const q=p.map(unwrap);for(const r of q.slice(1)){const d=Math.round((q[0][0][0]-r[0][0])/360)*360;r.forEach(a=>a[0]+=d)}return q});

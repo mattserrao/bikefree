@@ -8,7 +8,7 @@
 // (`image`); the Tours tab groups them by `region`.
 const LV = (preset, name, sub, laps) => ({ item: `builtin-graph-${preset}`, name, ...(sub ? { sub } : {}), ...(laps > 1 ? { laps } : {}) });   // ([1.0.2] laps: a short circuit ridden more than once)
 const LV_IMG = (preset) => `routes/places/longvalley/${preset}.webp`;
-export const REGIONS = ['Côte des Brumes', 'Italy', 'Colombia', 'Peru and Bolivia', 'Spain', 'Japan', 'Greece', 'New Zealand', 'Norway', 'Switzerland and Austria', 'South Africa', 'Australia', 'Patagonia', 'Morocco', 'World Classics', 'France', 'United States'];
+export const REGIONS = ['Côte des Brumes', 'Italy', 'Colombia', 'Peru and Bolivia', 'Spain', 'Japan', 'Greece', 'New Zealand', 'Norway', 'Switzerland and Austria', 'South Africa', 'Australia', 'Patagonia', 'Morocco', 'Canary Islands', 'World Classics', 'France', 'United States'];
 export const TOURS = [
   { id: 'tour-kerbrume', name: 'Tour de Kerbrume', where: 'Côte des Brumes · the cobbles', region: 'Côte des Brumes', image: LV_IMG('lv-kerbrume-classic'), field: { size: 25, mode: 'teams' },
     stages: [LV('lv-kerbrume-circuit', 'Circuit de Kerbrume', 'Three laps of the cobbled circuit', 3), LV('lv-kerbrume-sprint', 'Sprint de Kerbrume'), LV('lv-kerbrume-classic', 'Classique de Kerbrume', 'The cobbled classic')] },
@@ -80,6 +80,10 @@ export const TOURS = [
     stages: [{ item: 'builtin-park-castillo', name: 'Cerro Castillo', sub: 'The mountain stage: the Devil’s Slope in red lenga' }, { item: 'builtin-park-paine', name: 'Torres del Paine', sub: 'Wind, guanacos and three blue lakes' },
       { item: 'builtin-park-chalten', name: 'Fitz Roy', sub: 'Straight at the granite as the sun comes up' }, { item: 'builtin-park-ushuaia', name: 'Ushuaia', sub: 'To the board where the road ends' }] },
   // [morocco, 17 Dec] the dunes, the gorge, the pass, the red walls
+  // [new regions, 22 Dec 2026] three stages on two islands, all of it lava
+  { id: 'tour-fire-islands', name: 'Tour of the Fire Islands', where: 'Lanzarote and Tenerife · a lava sea, the Masca ravine and the crater of Teide', region: 'Canary Islands', image: 'routes/places/teide.webp', field: { size: 30, mode: 'teams' },
+    stages: [{ item: 'builtin-park-timanfaya', name: 'Lanzarote', sub: 'A windy lap of the Fire Mountains and the wine pits of La Geria' }, { item: 'builtin-park-masca', name: 'Masca', sub: 'Down the wall, up the other side, and on to the sea' },
+      { item: 'builtin-park-teide', name: 'Teide', sub: 'The queen stage: through the pines and across the crater' }] },
   { id: 'tour-atlas', name: 'Tour de l’Atlas', where: 'Morocco · the dunes of Erg Chebbi, the Dadès Gorge, the High Atlas and the walls of Marrakech', region: 'Morocco', image: 'routes/places/dades.webp', field: { size: 30, mode: 'teams' },
     stages: [{ item: 'builtin-park-merzouga', name: 'Merzouga', sub: 'Flat and windy over the gravel to the dunes' }, { item: 'builtin-park-dades', name: 'Dadès Gorge', sub: 'A thousand kasbahs, then the hairpins' },
       { item: 'builtin-park-tichka', name: 'Tizi n’Tichka', sub: 'The mountain stage: over the High Atlas at 2,205 m' }, { item: 'builtin-park-marrakech', name: 'Marrakech', sub: 'Two laps of the red walls at sunset' }] },

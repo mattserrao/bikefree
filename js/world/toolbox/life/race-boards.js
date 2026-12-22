@@ -22,6 +22,7 @@ export const COUNTRIES = {
   'Isle of Man': { name: 'ELLAN VANNIN', colors: ['#cf142b', '#f2efe6', '#1d2430', '#2f5f44'], flag: null,   // (visual review, 21 Dec: owner — no Manx emblem on the boards; drawn small it read as a swastika)
     cheers: ['ELLAN VANNIN', 'TRAA DY LIOOAR', 'GO ON!', 'DIG IN!'] },
   Japan: { name: '日本', colors: ['#bc002d', '#f2efe6', '#1f2a4a', '#1d2430'], flag: ['jp'], cheers: ['がんばれ！', '頑張れ日本', 'ファイト！', 'いけいけ！'] },
+  'Canary Islands': { name: 'CANARIAS', colors: ['#0768a9', '#fcd116', '#1d2430', '#f2f2ee'], flag: ['v', '#f2f2ee', '#0768a9', '#fcd116'], cheers: ['¡VAMOS!', '¡ÁNIMO!', '¡VENGA, VENGA!', '¡CANARIAS!'] },
   Morocco: { name: 'المغرب', colors: ['#c1272d', '#006233', '#f2efe6', '#1d2430'], flag: ['ma'], cheers: ['DIMA MAGHRIB', 'YALLA!', 'ALLEZ LE MAROC', 'يلا'] },
   'New Zealand': { name: 'AOTEAROA', colors: ['#1d2430', '#f2efe6', '#00247d', '#cc142b'], flag: ['nz'], cheers: ['KIA KAHA', 'KIA KAHA AOTEAROA', 'GO KIWIS', 'CHUR!'] },
   Norway: { name: 'NORGE', colors: ['#ba0c2f', '#00205b', '#f2efe6', '#1d2430'], flag: ['no'], cheers: ['HEIA NORGE!', 'HEIA HEIA', 'STÅ PÅ!', 'KOM IGJEN!'] },

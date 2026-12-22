@@ -202,6 +202,15 @@ export const KIT_ITEMS = [
   // ---------- jerseys: Morocco ([morocco, 17 Dec] one for each route, one for all four; the star tiling is invented, in blue, green and saffron)
   { id: 'jersey-erg', slot: 'jersey', name: 'Erg Chebbi', how: 'Finish at Merzouga', unlock: [{ type: 'achievement', ids: ['merzouga-stage'] }],
     a: '#f0b45c', b: '#a8562a', p: '#d9823c', pattern: 'fade' },
+  // [new regions, 22 Dec 2026] the Canary Islands
+  { id: 'jersey-lava', slot: 'jersey', name: 'Fire Mountains', how: 'Finish the lap of Lanzarote', unlock: [{ type: 'achievement', ids: ['timanfaya-stage'] }],
+    a: '#2b2624', b: '#b5522e', p: '#e0a03a', pattern: 'fade' },
+  { id: 'jersey-volcan', slot: 'jersey', name: 'El Volcán', how: 'Finish at the Teide cable car', unlock: [{ type: 'achievement', ids: ['teide-stage'] }],
+    a: '#c98a4a', b: '#5a4034', p: '#f0d9a8', pattern: 'fade' },
+  { id: 'jersey-barranco', slot: 'jersey', name: 'Barranco', how: 'Finish at Buenavista', unlock: [{ type: 'achievement', ids: ['masca-stage'] }],
+    a: '#3f6b52', b: '#d8c49a', p: '#8a5a44', pattern: 'fade' },
+  { id: 'jersey-canarias', slot: 'jersey', name: 'Canarias', how: 'Ride all three routes in the Canary Islands', unlock: [{ type: 'achievement', ids: ['general-region-ic'] }],
+    a: '#f2f2ee', b: '#0768a9', p: '#fcd116', pattern: 'fade' },
   { id: 'jersey-roses', slot: 'jersey', name: 'Valley of roses', how: 'Finish above the Dadès hairpins', unlock: [{ type: 'achievement', ids: ['dades-stage', 'dades-lacets'] }],
     a: '#d8718c', b: '#8f3a50', p: '#f6dcd8', pattern: 'sash' },
   { id: 'jersey-adrar', slot: 'jersey', name: 'High Atlas', how: 'Reach the Tizi n’Tichka', unlock: [{ type: 'achievement', ids: ['tichka-stage', 'tichka-climb'] }],
@@ -443,6 +452,8 @@ export const KIT_ITEMS = [
   { id: 'socks-notro', slot: 'socks', name: 'Firebush', how: 'Ride the Carretera Austral through the hairpins', unlock: [{ type: 'achievement', ids: ['castillo-austral'] }], color: '#e2482a' },   // [patagonia]
   { id: 'socks-menthe', slot: 'socks', name: 'Mint tea', how: 'Ride through Taddert and Imouzzer', unlock: [{ type: 'achievement', ids: ['tichka-villages'] }], color: '#4f9a5a' },   // [morocco]
   { id: 'socks-cardon', slot: 'socks', name: 'Cactus', how: 'Climb the wall of the Chicamocha', unlock: [{ type: 'achievement', ids: ['chicamocha-climb'] }], color: '#3f6f4a' },   // [colombia 2]
+  { id: 'socks-pinar', slot: 'socks', name: 'Canary pine', how: 'Climb from Vilaflor to El Retamar', unlock: [{ type: 'achievement', ids: ['teide-pinar'] }], color: '#4f7a3f' },   // [new regions]
+  { id: 'socks-zoco', slot: 'socks', name: 'Wine pit', how: 'Ride through La Geria on the lap of Lanzarote', unlock: [{ type: 'achievement', ids: ['timanfaya-vuelta'] }], color: '#5a2436' },   // [new regions]
   { id: 'socks-azalea', slot: 'socks', name: 'Rhododendron', how: 'Ride through Dayuling and Xiaofengkou to the Hehuan lodge', unlock: [{ type: 'achievement', ids: ['wuling-stops'] }], color: '#e07a9e' },   // [iconic]
   // ---------- [1.3.0] the bike's shape (models/bike: looks only, the same ride)
   { id: 'bike-road', slot: 'bike', name: 'Road', how: 'Your first bike', unlock: [{ type: 'default' }], shape: 'road' },
@@ -519,6 +530,7 @@ export const KIT_ITEMS = [
   { id: 'gloves-cockatoo', slot: 'gloves', name: 'Cockatoo', how: 'Ride through Bogong and Howmans Gap', unlock: [{ type: 'achievement', ids: ['falls-valley'] }], color: '#f6f2e4' },   // [australia]
   { id: 'gloves-guanaco', slot: 'gloves', name: 'Guanaco', how: 'Ride along the Beagle Channel', unlock: [{ type: 'achievement', ids: ['ushuaia-channel'] }], color: '#b8793f' },   // [patagonia]
   { id: 'gloves-babouche', slot: 'gloves', name: 'Yellow slippers', how: 'Finish at Merzouga', unlock: [{ type: 'achievement', ids: ['merzouga-stage'] }], color: '#f2c84a' },   // [morocco]
+  { id: 'gloves-cardonal', slot: 'gloves', name: 'Cardón', how: 'Climb out of Masca', unlock: [{ type: 'achievement', ids: ['masca-climb'] }], color: '#6a8a4c' },   // [new regions]
   { id: 'gloves-lulo', slot: 'gloves', name: 'Lulo juice', how: 'Climb the Alto de Patios from Calle 85', unlock: [{ type: 'achievement', ids: ['patios-climb'] }], color: '#8fae3a' },   // [new regions]
   { id: 'gloves-paramo', slot: 'gloves', name: 'Cold hands', how: 'Climb from Delgaditas to the Alto de Letras', unlock: [{ type: 'achievement', ids: ['letras-climb'] }], color: '#8fac9c' },   // [colombia 2]
   { id: 'gloves-straw', slot: 'gloves', name: 'Straw bale', how: 'Finish in Douglas', unlock: [{ type: 'achievement', ids: ['snaefell-stage'] }], color: '#d0b060' },   // [iconic]
