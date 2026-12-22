@@ -1,8 +1,8 @@
 // Does a tree look the same as a near model and as a far card? node tools/showcase/tree_lod.mjs <route> 2300,8000 [--looks own,bright,golden,rain] [--pics folder] [--q high]
 // Each place (the leafiest within 1.5 km of it) is drawn with the hand-over moved out and in, and the tree pixels round it (95–165 m; 34–66 m for the two near models) are compared:
 // their light (linear, contact shade included) and the picture's own colours. "blocks": how far 40-pixel patches stray (middle, 9 in 10).
-import fs from 'node:fs'; import { serve, findChrome } from '../lib/harness.mjs'; import { chromium } from 'playwright-core';
-const slots = ['/tmp/strips-slot0', '/tmp/strips-slot1'], alive = (d) => { try { process.kill(+fs.readFileSync(`${d}/pid`, 'utf8'), 0); return true; } catch { try { return Date.now() - fs.statSync(d).mtimeMs < 4000; } catch { return false; } } }; let slot = null;
+import fs from 'node:fs'; import os from 'node:os'; import { serve, findChrome } from '../lib/harness.mjs'; import { chromium } from 'playwright-core';
+const slots = [0, 1].map((i) => `${os.tmpdir()}/strips-slot${i}`), alive = (d) => { try { process.kill(+fs.readFileSync(`${d}/pid`, 'utf8'), 0); return true; } catch { try { return Date.now() - fs.statSync(d).mtimeMs < 4000; } catch { return false; } } }; let slot = null;
 while (!slot) { for (const d of slots) { if (fs.existsSync(d) && !alive(d)) fs.rmSync(d, { recursive: true, force: true }); try { fs.mkdirSync(d); fs.writeFileSync(`${d}/pid`, String(process.pid)); slot = d; break; } catch { /* taken */ } } if (!slot) await new Promise((r) => setTimeout(r, 700)); }
 process.on('exit', () => fs.rmSync(slot, { recursive: true, force: true })); for (const q of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(q, () => process.exit(1));
 const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i < 0 ? d : A.splice(i, 2)[1]; }, looks = opt('--looks', 'own,bright,golden,rain').split(','), pics = opt('--pics', ''), q = opt('--q', 'high'), [id, at] = A, places = at.split(',').map(Number), { server } = await serve(process.cwd());
