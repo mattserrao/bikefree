@@ -4,7 +4,7 @@ import * as THREE from '../../vendor/three.js';
 
 const C = (h) => new THREE.Color(h), hex = (c) => `#${c.getHexString()}`, mix = (a, b, k) => hex(C(a).lerp(C(b), k));
 /** The routes' palettes were mixed for a flatter light: deeper and a little fuller for this one. */
-const deep = (h, k = .62, sat = 1.12) => { const c = C(h), l = { h: 0, s: 0, l: 0 }; c.getHSL(l); c.setHSL(l.h, Math.min(1, l.s * sat), l.l); c.multiplyScalar(k); return hex(c); };
+const deep = (h, k = .62, sat = 1.12) => { const c = C(h), l = { h: 0, s: 0, l: 0 }; c.getHSL(l); c.setHSL(l.h, Math.min(Math.max(.50, l.s * .72), l.s * sat), l.l); c.multiplyScalar(k); return hex(c); };
 const ROCK = { bedded: 1, granite: 2, schist: 3, gneiss: 3, karst: 4, volcanic: 0 };
 export const SKIES = { 'low-fair': 9, 'low-clear': 14, 'mid-fair': 20, 'mid-broken': 20, 'morning-fair': 28, 'morning-high': 28, 'high-fair': 40, 'high-clear': 48, 'high-broken': 40 };
 const skyFor = (el, mood) => { if (mood === 'broken') return el < 30 ? 'mid-broken' : 'high-broken'; if (mood === 'clear') return el < 17 ? 'low-clear' : el < 34 ? 'morning-high' : 'high-clear'; return el < 12 ? 'low-fair' : el < 24 ? 'mid-fair' : el < 34 ? 'morning-fair' : 'high-fair'; };

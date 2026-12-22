@@ -1,7 +1,7 @@
 // A route's race day in the engine's kit: the crowds, barriers, start, summits and finish stand where the route's own
 // raceDay has them, in its country's colours and cheers.
 import { makeRace } from './race.js';
-import { bank, kerb } from './shoulder.js';
+import { bank } from './shoulder.js';
 import { COUNTRIES, countryOf, BLUE } from '../world/toolbox/life/race-boards.js';
 import { flagAtlas } from '../world/toolbox/life/race-day.js';
 
@@ -14,7 +14,7 @@ export function routeRace(world, scene) {
   const G = 24, grid = new Map(); for (const b of T.footprintPlan?.buildings || []) { const r = b.r || 8; for (let i = Math.floor((b.x - r) / G); i <= Math.floor((b.x + r) / G); i++) for (let j = Math.floor((b.z - r) / G); j <= Math.floor((b.z + r) / G); j++) { const k = `${i},${j}`; (grid.get(k) || grid.set(k, []).get(k)).push(b); } }
   const inPoly = (b, x, z) => { const P = b.pts || b.points || b.poly || b.ring; if (!P?.length) return Math.hypot(b.x - x, b.z - z) < (b.r || 8) * .7; let o = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = Array.isArray(P[i]) ? P[i] : [P[i].x, P[i].z], [xj, zj] = Array.isArray(P[j]) ? P[j] : [P[j].x, P[j].z]; if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) o = !o; } return o; };
   const housed = (x, z) => (grid.get(`${Math.floor(x / G)},${Math.floor(z / G)}`) || []).some((b) => inPoly(b, x, z));
-  const roadY = (x, z) => { const h = index.nearest(x, z, 14); return h && h.d < 10.5 ? { y: route.ele[h.i] + .12, d: h.d } : null; }, land = { heightAt: (x, z) => { const r = roadY(x, z), g = T.heightAt(x, z); if (!r) return g; const y = r.y - (world.land.town(x, z) ? kerb : bank)(r.d); return g > y - 1.1 ? Math.max(y, Math.min(g, r.y + 1)) : r.d < 5.5 ? y : g; } };
+  const roadY = (x, z) => { const h = index.nearest(x, z, 14); return h && h.d < 10.5 ? { y: route.ele[h.i] + .12, d: h.d } : null; }, land = { heightAt: (x, z) => { const r = roadY(x, z), g = T.heightAt(x, z); if (!r) return g; const town = world.land.town(x, z); if (town && r.d > 3.9) return Math.max(r.y + .05, Math.min(g, r.y + .5)); const y = r.y - bank(r.d); return g > y - 1.1 ? Math.max(y, Math.min(g, r.y + 1)) : r.d < 5.5 ? y : g; } };
   const off = (s) => (C.noCrowd || []).some((q) => s >= q.fromM && s <= q.toM) || (scene.mountainRoad?.tunnels || []).some((q) => s >= q.fromM - 8 && s <= q.toM + 8) || (scene.bridges || []).some((q) => s >= q.fromM - 4 && s <= q.toM + 4);
   const old = [...(scene.oldTown?.stretches || []), ...(scene.andenes?.zones || [])], zones = [], add = (a, b1, fenced, per, rows, sides, lat) => { const b = Math.min(b1, total - 1); let s0 = null; for (let s = a; s < b + 6; s += 6) { const ok = s <= b && !off(s); if (ok && s0 == null) s0 = s; if (!ok && s0 != null) { for (const side of [-1, 1]) if (!sides || (side < 0 ? 'left' : 'right') === sides) zones.push([s0, Math.min(s, b), side, fenced, per, rows, lat && lat[side < 0 ? 0 : 1]]); s0 = null; } } };
   const fences = [...(C.barriers || [])], big = (c) => c.barrier === true || (c.perM ?? 0) >= .7 || (c.rows ?? 0) >= 3 || (C.kom || []).some((k) => k.atM >= c.fromM - 60 && k.atM <= c.toM + 60) || old.some((o) => o.fromM < c.toM && o.toM > c.fromM); for (const c of C.crowd || []) if (c.barrier !== false && c.toM - c.fromM < 3000 && big(c) && !fences.some((f) => c.fromM < f.toM && c.toM > f.fromM)) fences.push(c);

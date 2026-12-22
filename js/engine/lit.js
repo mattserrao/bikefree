@@ -72,7 +72,7 @@ export function lit(mat, o = {}) {
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         { float occ = ao * bfOpen; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, vec3(dot(reflectedLight.indirectDiffuse, vec3(.3, .59, .11))) * (material.diffuseColor / max(dot(material.diffuseColor, vec3(.3, .59, .11)), 1e-3)) * vec3(.96, 1., 1.10), uShade); reflectedLight.indirectDiffuse *= occ; reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, vec3(dot(reflectedLight.indirectSpecular, vec3(.3, .59, .11))) * vec3(.97, 1., 1.06), uShade * .8); reflectedLight.directSpecular *= bfGloss; reflectedLight.indirectSpecular *= bfGloss * clamp(pow(occ + .15, 1. + 2. * (1. - material.roughness)), 0., 1.);
           vec3 Lv = normalize((viewMatrix * vec4(uSunDir, 0.)).xyz); float back = max(dot(-normal, Lv), 0.) * .7 + .3 * pow(max(dot(normalize(vViewPosition), -Lv), 0.), 4.);
-          reflectedLight.directDiffuse += mix(bfLit, bfRaw, uShade * .6) * thru * back * RECIPROCAL_PI;
+          reflectedLight.directDiffuse += mix(bfLit, bfRaw, uShade * .28) * thru * back * RECIPROCAL_PI;
           // the sunlit ground's light coming back up under things
           reflectedLight.indirectDiffuse += material.diffuseColor * uSunCol * bfSun * .018 * max(0., .55 - .45 * inverseTransformDirection(normal, viewMatrix).y) * ao; }`)
       .replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb = air(gl_FragColor.rgb, vW);');

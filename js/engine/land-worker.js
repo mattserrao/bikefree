@@ -25,9 +25,9 @@ function gully(x, z, gx, gz, w, oct) {
 const base = (x, z) => { const h = T.at(x, z); if (!far || (x > T.x0 + 300 && x < T.x1 - 300 && z > T.z0 + 300 && z < T.z1 - 300)) return h; const k = Math.min(ss(0, 300, x - T.x0), ss(0, 300, T.x1 - x), ss(0, 300, z - T.z0), ss(0, 300, T.z1 - z)); return h * k + far(x, z) * (1 - k); };
 /** The worn-in detail at a place, before the masks: g the slope there. */
 function detail(x, z, h, gx, gz, big) {
-  const sl = Math.hypot(gx, gz), st = ss(.12, .75, sl), A = O.wear; let d = (gully(x, z, gx, gz, 190, big ? 2 : 4) - .22) * (3 + 15 * st) * A * ss(.05, .3, sl);
+  const sl = Math.hypot(gx, gz), st = ss(.12, .75, sl), A = O.wear * (1 - .55 * ss(O.snow - 100, O.snow + 150, h)); let d = (gully(x, z, gx, gz, 190, big ? 2 : 4) - .22) * (3 + 15 * st) * A * ss(.05, .3, sl);
   if (!big) { d += (vn(x / 23, z / 23) - .5) * 1.5 * (.35 + st) * O.rough + (vn(x / 7.3, z / 7.3) - .5) * .55 * (.3 + st) * O.rough; }
-  if (O.ledge > 0) { const S = O.ledgeM * (1 + .3 * vn(x / 310, z / 310)), y = (h + d) / S + (vn(x / 90, z / 90) - .5) * .8, f = y - Math.floor(y), t = ss(.30, .70, f); d += (t - f) * S * .85 * O.ledge * ss(.45, .95, sl); }
+  if (O.ledge > 0) { const S = O.ledgeM * (1 + .3 * vn(x / 310, z / 310)), y = (h + d) / S + (vn(x / 90, z / 90) - .5) * .8, f = y - Math.floor(y), t = ss(.30, .70, f); d += (t - f) * S * .85 * O.ledge * ss(.45, .95, sl) * (1 - .9 * ss(O.snow - 160, O.snow + 60, h)); }
   return d;
 }
 function roadSegs(x0, z0, x1, z1, r) { const out = [], C = 64, seen = new Set(); for (let i = Math.floor((x0 - r) / C); i <= Math.floor((x1 + r) / C); i++) for (let j = Math.floor((z0 - r) / C); j <= Math.floor((z1 + r) / C); j++) for (const k of segGrid.get(i * 65536 + j) || []) if (!seen.has(k)) { seen.add(k); out.push(k); } return out; }
