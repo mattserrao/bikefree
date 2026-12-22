@@ -13,19 +13,20 @@ const F16 = (() => { const f = new Float32Array(1), u = new Uint32Array(f.buffer
 const hash = (i, j) => { let h = (i * 374761393 + j * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return h ^ (h >>> 16); };
 const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), H = (a, b) => (hash(a, b) & 65535) / 65535; return (H(i, j) * (1 - u) + H(i + 1, j) * u) * (1 - v) + (H(i, j + 1) * (1 - u) + H(i + 1, j + 1) * u) * v; };
 /** Gullies and spurs that run straight down the slope (gx, gz), at wavelength w and finer. → about −1 … 1, spurs up */
+const SN = new Float32Array(5121), EX = new Float32Array(2050); for (let i = 0; i < 5121; i++) SN[i] = Math.sin(i / 4096 * 2 * Math.PI); for (let i = 0; i < 2050; i++) EX[i] = Math.exp(-2 * i / 256);   // (sine, and e^−2x to x = 8: this is where a tile's time goes)
 function gully(x, z, gx, gz, w, oct) {
   let dx = gz, dz = -gx, a = .5, f = 1 / w, r = 0, hx = 0, hz = 0; const l = Math.hypot(dx, dz) || 1, k = Math.min(1, l * 1.4) / l * 1.5; dx *= k; dz *= k;
   for (let o = 0; o < oct; o++) {
-    const X = x * f, Z = z * f, i = Math.floor(X), j = Math.floor(Z), ux = dx + hz * .9, uz = dz - hx * .9; let va = 0, vx = 0, vz = 0, wa = 0;
-    for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) { const h = hash(i + c, j + b), px = X - i - c - (h & 255) / 512, pz = Z - j - b - ((h >>> 8) & 255) / 512, e = Math.exp(-2 * (px * px + pz * pz)), m = (px * ux + pz * uz) * 6.2832; wa += e; va += Math.cos(m) * e; const s = -Math.sin(m) * e; vx += s * ux; vz += s * uz; }
-    r += (va / wa) * a; hx += (vx / wa) * a; hz += (vz / wa) * a; a *= .46; f *= 2.03;
+    const X = x * f, Z = z * f, i = Math.floor(X), j = Math.floor(Z), ux = dx + hz * .9, uz = dz - hx * .9; let va = 0, vs = 0, wa = 0;
+    for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) { const h = hash(i + c, j + b), px = X - i - c - (h & 255) / 512, pz = Z - j - b - ((h >>> 8) & 255) / 512, d = (px * px + pz * pz) * 256; if (d >= 2048) continue; const n = d | 0, e = EX[n] + (EX[n + 1] - EX[n]) * (d - n), m = (px * ux + pz * uz) * 4096, q = Math.floor(m), g = m - q, u = q & 4095; wa += e; va += (SN[u + 1024] + (SN[u + 1025] - SN[u + 1024]) * g) * e; vs -= (SN[u] + (SN[u + 1] - SN[u]) * g) * e; }
+    r += (va / wa) * a; hx += (vs * ux / wa) * a; hz += (vs * uz / wa) * a; a *= .46; f *= 2.03;
   }
   return r;
 }
 const base = (x, z) => { const h = T.at(x, z); if (!far || (x > T.x0 + 300 && x < T.x1 - 300 && z > T.z0 + 300 && z < T.z1 - 300)) return h; const k = Math.min(ss(0, 300, x - T.x0), ss(0, 300, T.x1 - x), ss(0, 300, z - T.z0), ss(0, 300, T.z1 - z)); return h * k + far(x, z) * (1 - k); };
 /** The worn-in detail at a place, before the masks: g the slope there. */
 function detail(x, z, h, gx, gz, big) {
-  const sl = Math.hypot(gx, gz), st = ss(.12, .75, sl), A = O.wear * (1 - .55 * ss(O.snow - 100, O.snow + 150, h)); let d = (gully(x, z, gx, gz, 190, big ? 2 : 4) - .22) * (3 + 15 * st) * A * ss(.05, .3, sl);
+  const sl = Math.hypot(gx, gz), st = ss(.12, .75, sl), A = O.wear * (1 - .55 * ss(O.snow - 100, O.snow + 150, h)); const k = (3 + 15 * st) * A * ss(.05, .3, sl); let d = k > .01 ? (gully(x, z, gx, gz, 190, big ? 2 : 4) - .22) * k : 0;
   if (!big) { d += (vn(x / 23, z / 23) - .5) * 1.5 * (.35 + st) * O.rough + (vn(x / 7.3, z / 7.3) - .5) * .55 * (.3 + st) * O.rough; }
   if (O.ledge > 0) { const S = O.ledgeM * (1 + .3 * vn(x / 310, z / 310)), y = (h + d) / S + (vn(x / 90, z / 90) - .5) * .8, f = y - Math.floor(y), t = ss(.30, .70, f); d += (t - f) * S * .85 * O.ledge * ss(.45, .95, sl) * (1 - .9 * ss(O.snow - 160, O.snow + 60, h)); }
   return d;
@@ -46,9 +47,11 @@ const N = 128, C = 2, W = N + 2, GN = 37, S = 8, MN = 34;
 const cub = (t) => [.5 * (-t + 2 * t * t - t ** 3), .5 * (2 - 5 * t * t + 3 * t ** 3), .5 * (t + 4 * t * t - 3 * t ** 3), .5 * (-t * t + t ** 3)], K = [0, .25, .5, .75].map(cub);
 /** A tile's own land, any one place of it on demand (the tiles beside it ask for places too): i, j count 2 m cells from 1 at its corner. */
 class Patch {
-  constructor(ti, tj) { this.x0 = ti * 256 - 2048; this.z0 = tj * 256 - 2048; const { x0, z0 } = this; this.segs = roadSegs(x0, z0, x0 + 256, z0 + 256, 48); this.near = this.segs.length > 0; this.H = new Float32Array(W * W).fill(NaN); this.road = new Float32Array(W * W).fill(this.near ? NaN : 40); this.lay = this.near ? new Float32Array(W * W).fill(NaN) : null; this.g = new Float32Array(GN * GN).fill(NaN); this.mask = new Float32Array(MN * MN).fill(NaN); this.wet = new Float32Array(MN * MN); this.veg = []; }
+  constructor(ti, tj) { this.x0 = ti * 256 - 2048; this.z0 = tj * 256 - 2048; const { x0, z0 } = this; this.segs = roadSegs(x0, z0, x0 + 256, z0 + 256, 48); this.near = this.segs.length > 0; this.H = new Float32Array(W * W).fill(NaN); this.road = new Float32Array(W * W).fill(this.near ? NaN : 40); this.lay = this.near ? new Float32Array(W * W).fill(NaN) : null; this.g = new Float32Array(GN * GN).fill(NaN); this.mask = new Float32Array(MN * MN).fill(NaN); this.wet = new Float32Array(MN * MN); this.veg = []; this.by = []; }
+  /** The road's pieces that can be within 40 m of a cell: worked out once for each block of 16 by 16. */
+  _by(i, j) { const k = (j >> 4) * 9 + (i >> 4); let l = this.by[k]; if (l) return l; const x = this.x0 + ((i >> 4) * 16 + 7) * C, z = this.z0 + ((j >> 4) * 16 + 7) * C; l = this.by[k] = this.segs.filter((q) => segD2(q, x, z) < 4100); return l; }
   /** m to the road's middle (40: that or more); lay: the height of the bank beside it. */
-  dist(i, j) { const k = j * W + i; let r = this.road[k]; if (r === r) return r; const x = this.x0 + (i - 1) * C, z = this.z0 + (j - 1) * C; let d = 1600, b = -1; for (const q of this.segs) { const e = segD2(q, x, z); if (e < d) { d = e; b = q; } } r = this.road[k] = Math.sqrt(d); if (b >= 0 && d < 121) this.lay[k] = segAt(b, x, z) + .12 - (segT[b] ? kerb : bank)(r) - under(r); return r; }
+  dist(i, j) { const k = j * W + i; let r = this.road[k]; if (r === r) return r; const x = this.x0 + (i - 1) * C, z = this.z0 + (j - 1) * C; let d = 1600, b = -1; for (const q of this._by(i, j)) { const e = segD2(q, x, z); if (e < d) { d = e; b = q; } } r = this.road[k] = Math.sqrt(d); if (b >= 0 && d < 121) this.lay[k] = segAt(b, x, z) + .12 - (segT[b] ? kerb : bank)(r) - under(r); return r; }
   // the landscape itself: every cell by the road, every 8 m elsewhere (its own data is 10 m) with a smooth curve between
   _g(q) { let v = this.g[q]; if (v === v) return v; const x = this.x0 + (q % GN - 2) * S, z = this.z0 + (Math.floor(q / GN) - 2) * S; return this.g[q] = this.near ? L.heightAt(x, z) : base(x, z); }
   smooth(i, j) { const a = i + 7, b = j + 7, gi = a >> 2, gj = b >> 2, u = K[a & 3], v = K[b & 3]; let r = 0; for (let m = 0; m < 4; m++) { if (!v[m]) continue; const q = (gj - 1 + m) * GN + gi - 1; r += v[m] * (u[0] ? u[0] * this._g(q) + u[1] * this._g(q + 1) + u[2] * this._g(q + 2) + u[3] * this._g(q + 3) : this._g(q + 1)); } return r; }   // (grid index 2 is x0; i = 1 is x0)
@@ -105,14 +108,15 @@ function tile(ti, tj) {
   const wide = new Float32Array(5440); let o = 0; for (let l = 1; l < 5; l++) { const n = N >> l, e = letDown(farLaid, C << l, I0 >> l, J0 >> l, n, n, (i, j) => rawAt(i << l, j << l), -2048); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) wide[o + j * n + i] = Math.min(H[(j << l) * N + (i << l)], T.h((i << l) + 1, (j << l) + 1) - e[j * n + i]); o += n * n; }
   return { H, wide, info, li, sh, cv };
 }
-function farField(cx, cz) {                                                 // 64 km square, 64 m cells, and its middle 16 km again with 32 m cells; its light and cover every 128 m
-  const n = 1024, c = 64, x0 = Math.round(cx / 2048) * 2048 - n * c / 2, z0 = Math.round(cz / 2048) * 2048 - n * c / 2, m = 512, I = new Uint8Array(m * m * 4), n2 = 512, x2 = x0 + (n * c - n2 * 32) / 2, z2 = z0 + (n * c - n2 * 32) / 2;
-  const grid = (n, c, x0, z0) => { const B = new Float32Array(n * n), H = new Float32Array(n * n), r = 64 / c; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) B[j * n + i] = base(x0 + i * c, z0 + j * c);
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i, h = B[k], gx = (B[j * n + Math.min(n - 1, i + r)] - B[j * n + Math.max(0, i - r)]) / 128, gz = (B[Math.min(n - 1, j + r) * n + i] - B[Math.max(0, j - r) * n + i]) / 128; H[k] = h > sea + 2 ? h + detail(x0 + i * c, z0 + j * c, h, gx, gz, true) * .8 : h; }
-    const at = (i, j) => H[Math.max(0, Math.min(n - 1, j)) * n + Math.max(0, Math.min(n - 1, i))], D = letDown(farLaid, c, 0, 0, n, n, at, x0, z0); for (let k = 0; k < H.length; k++) H[k] -= D[k]; return H; };
-  const H = grid(n, c, x0, z0), H2 = grid(n2, 32, x2, z2);
-  const o = [0, 0]; for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) { const x = x0 + (i * 2 + .5) * c, z = z0 + (j * 2 + .5) * c, h = base(x, z), k = (j * m + i) * 4; light(x, z, h, o, 0); I[k] = o[0]; I[k + 1] = o[1]; const v = L.vegetationAt(x, z); I[k + 2] = 255 * (v.forest || 0); I[k + 3] = 255 * Math.max(v.lc === 7 || v.lc === 8 ? .9 : 0, v.alpine || 0, v.ice || 0); }
-  return { H, H2, I, x0, z0, n, c, x2, z2, n2 };
+/** A tile's light alone (another sun). */
+function lightTile(ti, tj) { const M = 32, li = new Uint8Array(M * M * 4), x0 = ti * 256 - 2048 + 3, z0 = tj * 256 - 2048 + 3; for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) { const x = x0 + i * 8, z = z0 + j * 8; light(x, z, base(x, z), li, (j * M + i) * 4); } return li; }
+/** The far land, a strip at a time, so that no tile waits long behind it: 64 km square with 64 m cells (strips 0–15), its middle 16 km again with 32 m cells (16–23), its light and cover every 128 m (24–31). x0, z0: its corner. */
+function farStrip(x0, z0, k) {
+  const big = k < 16, n = big ? 1024 : 512; if (k > 23) { const I = new Uint8Array(512 * 64 * 4), o = [0, 0], j0 = (k - 24) * 64; for (let j = 0; j < 64; j++) for (let i = 0; i < n; i++) { const x = x0 + (i * 2 + .5) * 64, z = z0 + ((j + j0) * 2 + .5) * 64, h = base(x, z), q = (j * n + i) * 4; light(x, z, h, o, 0); I[q] = o[0]; I[q + 1] = o[1]; const v = L.vegetationAt(x, z); I[q + 2] = 255 * (v.forest || 0); I[q + 3] = 255 * Math.max(v.lc === 7 || v.lc === 8 ? .9 : 0, v.alpine || 0, v.ice || 0); } return I; }
+  const c = big ? 64 : 32, r = 64 / c, e = r + 1, X = big ? x0 : x0 + 24576, Z = big ? z0 : z0 + 24576, j0 = (big ? k : k - 16) * 64, w = n + 2 * e, B = new Float32Array(w * (64 + 2 * e)), v = n + 2, H = new Float32Array(v * 66), out = new Float32Array(n * 64);
+  for (let j = 0; j < 64 + 2 * e; j++) for (let i = 0; i < w; i++) B[j * w + i] = base(X + (i - e) * c, Z + (j0 + j - e) * c);
+  for (let j = 0; j < 66; j++) for (let i = 0; i < v; i++) { const q = (j + r) * w + i + r, h = B[q]; H[j * v + i] = h > sea + 2 ? h + detail(X + (i - 1) * c, Z + (j0 + j - 1) * c, h, (B[q + r] - B[q - r]) / 128, (B[q + r * w] - B[q - r * w]) / 128, true) * .8 : h; }
+  const D = letDown(farLaid, c, 0, j0, n, 64, (i, j) => H[(j - j0 + 1) * v + i + 1], X, Z); for (let j = 0; j < 64; j++) for (let i = 0; i < n; i++) out[j * n + i] = H[(j + 1) * v + i + 1] - D[j * n + i]; return out;
 }
 
 globalThis.onmessage = ({ data: m }) => {
@@ -128,6 +132,7 @@ globalThis.onmessage = ({ data: m }) => {
       postMessage({ t: 'ready' });
     } else if (m.t === 'sun') { sun = m.sun; }
     else if (m.t === 'tile') { const r = tile(m.i, m.j); postMessage({ t: 'tile', i: m.i, j: m.j, v: m.v, ...r }, [r.H.buffer, r.wide.buffer, r.info.buffer, r.li.buffer, r.sh.buffer, r.cv.buffer]); }
-    else if (m.t === 'far') { const r = farField(m.x, m.z); postMessage({ t: 'far', v: m.v, ...r }, [r.H.buffer, r.H2.buffer, r.I.buffer]); }
-  } catch (err) { postMessage({ t: 'error', message: `${err.message} ${(err.stack || '').split('\n')[1] || ''}`, of: m.t, i: m.i, j: m.j }); }
+    else if (m.t === 'light') { const li = lightTile(m.i, m.j); postMessage({ t: 'light', i: m.i, j: m.j, v: m.v, li }, [li.buffer]); }
+    else if (m.t === 'far') { const d = farStrip(m.x0, m.z0, m.k); postMessage({ t: 'far', job: m.job, k: m.k, d }, [d.buffer]); }
+  } catch (err) { postMessage({ t: 'error', message: `${err.message} ${(err.stack || '').split('\n')[1] || ''}`, of: m.t, i: m.i, j: m.j, job: m.job, k: m.k }); }
 };
