@@ -10,21 +10,21 @@ export const G = {
   uTime: { value: 0 }, uHeight: { value: null }, uSlope: { value: null }, uLight: { value: null }, uShore: { value: null },
   uAlb: { value: null }, uNrm: { value: null }, uNoise: { value: null }, uSky: { value: null }, uSunDir: { value: SUN }, uSunCol: { value: new THREE.Color() },
   uCam: { value: new THREE.Vector3() }, uCentre: { value: new THREE.Vector2() }, uRider: { value: new THREE.Vector3() }, uClouds: { value: null }, uSkyAmb: { value: new THREE.Color() },
-  uWin: { value: new THREE.Vector4() }, uFarN: { value: new THREE.Vector4(0, 0, 1, 0) }, uFarH: { value: null }, uFarI: { value: null }, uFarO: { value: new THREE.Vector4(0, 0, 1, 0) }, uCover: { value: null }, uSea: { value: 0 }, uMid: { value: new THREE.Vector2() }, uHere: { value: new Float32Array(256) },   // (the box round the rider where the fine land is whole; its middle and the weights at its tiles' corners, land.js _melt; the far land, and its finer middle: corner, cell, size; ground cover; the sea's level)
+  uWin: { value: new THREE.Vector4() }, uFarN: { value: new THREE.Vector4(0, 0, 1, 0) }, uFarH: { value: null }, uFarI: { value: null }, uFarO: { value: new THREE.Vector4(0, 0, 1, 0) }, uCover: { value: null }, uSea: { value: 0 }, uLandMid: { value: new THREE.Vector2() }, uHere: { value: new Float32Array(256) },   // (the box round the rider where the fine land is whole; its middle and the weights at its tiles' corners, land.js _melt; the far land, and its finer middle: corner, cell, size; ground cover; the sea's level)
   uSkyTurn: { value: 0 }, uLamp: { value: new THREE.Vector4(0, 1, 0, 0) }, uNight: { value: 0 }, uMist: { value: new THREE.Vector4(0, 0, 0, 34) }, uShade: { value: 0 }, uWaterC: { value: new THREE.Color(.0045, .030, .038) }, uShoal: { value: new THREE.Color(.004, .050, .046) }, uBed: { value: new THREE.Color(.05, .048, .046) },   // (uShade: how far the shade's blue is taken back, as the eye does)
   uVeg: { value: new THREE.Vector3(1, 1, 1) }, uLook: { value: new THREE.Vector4(0, 0, 1, 0) },   // (the look's: clean, wet, haze, storm)
 };
 
 export const COMMON = /* glsl */`
 #define PI2x 6.28318530718
-uniform float uTime; uniform sampler2D uSlope, uLight, uShore, uNoise, uSky, uFarI, uCover; uniform highp sampler2D uHeight, uFarH; uniform vec4 uFarO, uFarN, uWin; uniform float uSea; uniform vec2 uMid; uniform vec4 uHere[64]; uniform highp sampler2DArray uAlb, uNrm;
+uniform float uTime; uniform sampler2D uSlope, uLight, uShore, uNoise, uSky, uFarI, uCover; uniform highp sampler2D uHeight, uFarH; uniform vec4 uFarO, uFarN, uWin; uniform float uSea; uniform vec2 uLandMid; uniform vec4 uHere[64]; uniform highp sampler2DArray uAlb, uNrm;
 uniform vec3 uSunDir, uSunCol, uCam, uRider, uSkyAmb; uniform vec2 uCentre; uniform vec3 uVeg; uniform vec4 uLook; uniform float uShade; uniform vec4 uLamp, uMist;
 vec2 fieldUV(vec2 p){ return (p + ${HALF}. + 1.) / ${FIELD}.; }
 float hash12(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 vec2 hash22(vec2 p){ vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
 float cornerW(ivec2 i){ i &= 15; int k = i.y * 16 + i.x; return uHere[k >> 2][k & 3]; }
 /** How much of the fine land is there (0: only the far land), whichever tiles have come in. */
-float here(vec2 p){ vec4 q = vec4(p - uWin.xy, uWin.zw - p); if (min(min(q.x, q.y), min(q.z, q.w)) >= 0.) return 1.; vec2 m = abs(p - uMid); if (max(m.x, m.y) >= 2048.) return 0.;
+float here(vec2 p){ vec4 q = vec4(p - uWin.xy, uWin.zw - p); if (min(min(q.x, q.y), min(q.z, q.w)) >= 0.) return 1.; vec2 m = abs(p - uLandMid); if (max(m.x, m.y) >= 2048.) return 0.;
   vec2 g = (p + 2048.) / 256., f = fract(g); ivec2 i = ivec2(floor(g)); return mix(mix(cornerW(i), cornerW(i + ivec2(1, 0)), f.x), mix(cornerW(i + ivec2(0, 1)), cornerW(i + ivec2(1)), f.x), f.y); }
 bool offWin(vec2 p){ return here(p) <= 0.; }
 float inWin(vec2 p){ return smoothstep(0., .35, here(p)); }

@@ -64,7 +64,7 @@ export class LandWindow {
   _melt(x, z, dt, snap) {
     const { ci, cj, w, wk } = this, W = G.uWin.value; let moved = false, ring = REACH; for (let j = -REACH; j < REACH; j++) for (let i = -REACH; i < REACH; i++) if (!this._got(ci + i, cj + j)) ring = Math.min(ring, Math.max(i < 0 ? -i - 1 : i, j < 0 ? -j - 1 : j)); this.ring = ring; if (this.farReady && ring >= 2) this.once = true;
     for (let j = -7; j <= 8; j++) for (let i = -7; i <= 8; i++) { const a = ci + i, b = cj + j, k = ((b & 15) << 4) | (a & 15), key = KEY(a, b), o = w[k]; if (wk[k] !== key) { wk[k] = key; w[k] = 0; } if (i > 7 || j > 7 || !this._got(a, b) || !this._got(a - 1, b) || !this._got(a, b - 1) || !this._got(a - 1, b - 1)) w[k] = 0; else if (w[k] < 1) w[k] = snap ? 1 : Math.min(1, w[k] + dt); if (w[k] !== o) moved = true; }
-    G.uMid.value.set(ci * TILE - 2048, cj * TILE - 2048);
+    G.uLandMid.value.set(ci * TILE - 2048, cj * TILE - 2048);
     // the box round the rider where all of it shows: there the shaders need not look the weights up
     const a = Math.floor((x + 2048) / TILE), b = Math.floor((z + 2048) / TILE); if (!moved && a === this.ea && b === this.eb && ci === this.ec && cj === this.ed) return; this.ea = a; this.eb = b; this.ec = ci; this.ed = cj;
     const full = (i, j) => Math.abs(i - ci) < 8 && Math.abs(j - cj) < 8 && w[((j & 15) << 4) | (i & 15)] >= 1, span = (i0, i1, j0, j1) => { for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (!full(i, j)) return false; return true; }; if (!span(a, a + 1, b, b + 1)) { W.set(0, 0, -1, -1); return; }
@@ -72,7 +72,7 @@ export class LandWindow {
     W.set(q[0] * TILE - 2048, q[1] * TILE - 2048, q[2] * TILE - 2048, q[3] * TILE - 2048);
   }
   /** The weight at a place, as the shaders have it: 0 the far land, 1 the fine. */
-  shown(x, z) { if (Math.max(Math.abs(x - G.uMid.value.x), Math.abs(z - G.uMid.value.y)) >= 2048) return 0; const u = (x + 2048) / TILE, v = (z + 2048) / TILE, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, w = (i, j) => this.w[((j & 15) << 4) | (i & 15)], k = Math.min(1, ((w(i, j) * (1 - a) + w(i + 1, j) * a) * (1 - b) + (w(i, j + 1) * (1 - a) + w(i + 1, j + 1) * a) * b) / .35); return k * k * (3 - 2 * k); }
+  shown(x, z) { if (Math.max(Math.abs(x - G.uLandMid.value.x), Math.abs(z - G.uLandMid.value.y)) >= 2048) return 0; const u = (x + 2048) / TILE, v = (z + 2048) / TILE, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, w = (i, j) => this.w[((j & 15) << 4) | (i & 15)], k = Math.min(1, ((w(i, j) * (1 - a) + w(i + 1, j) * a) * (1 - b) + (w(i, j + 1) * (1 - a) + w(i + 1, j + 1) * a) * b) / .35); return k * k * (3 - 2 * k); }
   get ready() { return !!this.farReady && (this.once || this.ring >= 2); }
   get progress() { const J = this.farJob; return Math.min(1, (this.farReady ? .3 : J ? .3 * (1 - J.left / 32) : 0) + .7 * Math.min(1, this.have.size / 16)); }
   _gl(t) { return this.r.properties.get(t).__webglTexture; }
