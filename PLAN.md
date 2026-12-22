@@ -3576,7 +3576,7 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
-## v1.41.0 — Mobile quality (branch `mobile-quality-test`, 21 Dec)
+## v1.42.0 — Mobile quality (branch `mobile-quality-test`, 21 Dec)
 Owner: "need to achieve higher quality on mobile devices" (iPhone screenshot: overlapping panels, a blocky picture); "Phones should
 target 30fps. Proceed on steps 1-4". Laptops draw as before.
 
