@@ -42,19 +42,19 @@ function vineRow(lod, { y0 = .62, y1 = 1.62, w = .26, fruit = 0, stake = 1.95, r
   const B = new Build(), cy = (y0 + y1) / 2, hy = (y1 - y0) / 2;
   if (lod === 3) { mass(B, 1, 4, y0 - .1, y1 + .12, w * 1.35, 0); return B; } if (lod === 2) { mass(B, 7, 6, y0 - .04, y1 + .08, w * 1.25, .16); return B; }
   mass(B, lod ? 12 : 24, lod ? 7 : 9, y0 + .06, y1 - .02, w * .84, .22);
-  const n = lod ? 200 : 680, L0 = lod ? .27 : .165;
+  const n = lod ? 200 : 1080, L0 = lod ? .27 : .138;
   for (let k = 0; k < n; k++) {
     const x = -HALF + ROW * (k + r()) / n, a = -.95 + (Math.PI + 1.9) * r(), o = v3(0, Math.sin(a), Math.cos(a)), g = 1 + .22 * lump(x, o.y * 2, o.z * 2) + (r() - .35) * .22, at = v3(x, cy + o.y * hy * g, o.z * w * g * (1 + .25 * r())), nor = v3((r() - .5) * .7, o.y * .8 + .25, o.z).normalize();
     const yaw = (r() - .5) * 2.2, dir = v3(Math.sin(yaw), -.75 + o.y * .7 + r() * .3, o.z * .5 + (r() - .5) * .5).normalize(), sd = v3().crossVectors(dir, nor).normalize(); at.addScaledVector(dir, -L0 * .4); (lod ? plain : broad)(B, at, dir, sd, L0 * (.75 + .5 * r()), .35 + .6 * (o.y * .5 + .5) * (.7 + .3 * r()), r(), nor, lod ? .5 : undefined);
   }
   for (let k = 0, m = lod ? 14 : 34; k < m; k++) {   // shoots standing out of the top
-    const x = -HALF + ROW * (k + .2 + .6 * r()) / m, z = (r() - .5) * w * .8, H = .16 + .34 * r() ** 2, lx = (r() - .5) * .3, lz = (r() - .5) * .3, j = lod ? 2 : 4;
-    for (let i = 0; i < j; i++) { const t = (i + 1) / j, at = v3(x + lx * t, y1 - .06 + H * t, z + lz * t), a = i * 2.4 + k, dir = v3(Math.cos(a), .35 - .5 * (1 - t), Math.sin(a)).normalize(); (lod ? plain : broad)(B, at, dir, v3().crossVectors(dir, UP).normalize(), (lod ? .21 : .14) * (1.15 - .5 * t), .85 + .15 * t, .35 + .65 * r(), v3(dir.x * .4, 1, dir.z * .4).normalize(), lod ? .5 : undefined); }
+    const x = -HALF + ROW * (k + .2 + .6 * r()) / m, z = (r() - .5) * w * .8, H = .16 + .34 * r() ** 2, lx = (r() - .5) * .3, lz = (r() - .5) * .3, j = lod ? 2 : 5; if (!lod) rod(B, v3(x, y1 - .15, z), v3(x + lx, y1 - .06 + H, z + lz), .006, 3, 1, .5, .003);
+    for (let i = 0; i < j; i++) { const t = (i + 1) / j, at = v3(x + lx * t, y1 - .06 + H * t, z + lz * t), a = i * 2.4 + k, dir = v3(Math.cos(a), .35 - .5 * (1 - t), Math.sin(a)).normalize(); (lod ? plain : broad)(B, at, dir, v3().crossVectors(dir, UP).normalize(), (lod ? .21 : .115) * (1.15 - .5 * t), .85 + .15 * t, .35 + .65 * r(), v3(dir.x * .4, 1, dir.z * .4).normalize(), lod ? .5 : undefined); }
   }
   for (let k = 0; k < 10; k++) { const x = -HALF + .6 + 1.2 * k, b = (r() - .5) * .09, c = (r() - .5) * .07; tube(B, lod ? [v3(x, -.25, 0), v3(x + b, y0 + .16, c)] : [v3(x, -.25, 0), v3(x + b * 1.4, .28, c), v3(x + b * .4, y0 + .16, 0)], (t) => .042 - .012 * t + (t < .1 ? .012 : 0), lod ? 3 : 5, 2, { cap: false, tone: .1, t0: .45, t1: .55 }); }
-  for (let k = 0; k <= 3; k++) post(B, -HALF + ROW * k / 3 + (k ? k === 3 ? -.05 : 0 : .05), 0, -.6, stake, k % 3 ? .032 : .045, .75 + .2 * r());
+  for (let k = 0; k < 3; k++) post(B, -HALF + ROW * (k + .5) / 3, 0, -.6, stake, .036, .75 + .2 * r());
   if (!lod) for (const y of [y0 - .02, y1 + .05]) for (const s of [-1, 1]) rod(B, v3(-HALF, y, .035 * s), v3(HALF, y, .035 * s), .0045, 3, 3);
-  if (!lod && fruit) for (let k = 0; k < 20; k++) { const x = -HALF + ROW * (k + r()) / 20, s = k % 2 ? 1 : -1, c = v3(x, y0 + .10 + .12 * r(), s * w * (.78 + .2 * r())), tone = r(); for (const [y, q, m] of [[.05, .052, 5], [-.02, .045, 5], [-.085, .028, 4]]) tube(B, [c.clone().setY(c.y + y - .045), c.clone().setY(c.y + y), c.clone().setY(c.y + y + .045)], (t) => (t === .5 ? q : q * .45), m, 4, { cap: true, tone, t0: .7, t1: 1 }); }
+  if (!lod && fruit) for (let k = 0; k < 20; k++) { const x = -HALF + ROW * (k + r()) / 20, s = k % 2 ? 1 : -1, c = v3(x, y0 + .19 + .12 * r(), s * w * (.84 + .2 * r())), tone = r(); for (const [y, q, m] of [[.05, .052, 5], [-.02, .045, 5], [-.085, .028, 4]]) tube(B, [c.clone().setY(c.y + y - .045), c.clone().setY(c.y + y), c.clone().setY(c.y + y + .045)], (t) => (t === .5 ? q : q * .45), m, 4, { cap: true, tone, t0: .7, t1: 1 }); }
   return B;
 }
 /** pal: [shade, light, turned, how much has turned, fruit] */
@@ -187,7 +187,7 @@ const BOULDERS = (key, is, grow_ = 1.05) => ({ key, title: 'boulders', shader: '
 const pick = (l, r) => l[Math.floor(r() * l.length) % l.length];
 /** Rows along x at each z of zs, from x0 to x1, in 12 m lengths. */
 const rowKids = (x0, x1, zs, along = 'x') => ({ r }) => zs.flatMap((z) => { const n = Math.max(1, Math.round((x1 - x0) / ROW)), L = (x1 - x0) / n, hue = r(), out = []; for (let i = 0; i < n; i++) { const c = x0 + L * (i + .5), flip = r() < .5 ? Math.PI : 0; out.push({ x: along === 'x' ? c : z, z: along === 'x' ? z : c, a: flip + (along === 'x' ? 0 : Math.PI / 2), sx: L / ROW, sy: .95 + .1 * r(), t: [r(), hue * .6 + .4 * r(), r(), 0] }); } return out; });
-const VINE = (key, pal, zs, x0, x1, o = {}) => ({ key, title: 'vines', shader: `vine-${o.pal || key}`, drape: 'row', sway: .035, r: 6, dist: [20, 62, 300], reach: o.reach || 6000, lods: () => [0, 1, 2, 3].map((k) => vineRow(k, { fruit: pal[4] ? 1 : 0, ...o.row })), surface: leafy(pal, o), kids: rowKids(x0, x1, zs, o.along) });
+const VINE = (key, pal, zs, x0, x1, o = {}) => ({ key, title: 'vines', shader: `vine-${o.pal || key}`, drape: 'row', sway: .035, r: 6, dist: [15, 58, 300], reach: o.reach || 6000, lods: () => [0, 1, 2, 3].map((k) => vineRow(k, { fruit: pal[4] ? 1 : 0, ...o.row })), surface: leafy(pal, o), kids: rowKids(x0, x1, zs, o.along) });
 const GREEN = ['#2f4a1a', '#6d8c34', '#9c9640', .10, '#8c9a4a'], CAPE = ['#3a5722', '#7a963a', '#a89a3c', .1, '#3a2145'], TUSCAN = ['#3b5524', '#7f9640', '#a8963e', .18, '#3a2145'], OTAGO = ['#6f6426', '#b8963a', '#94502a', .31], LAKES = ['#3d5a26', '#7b9440', '#b09a40', .16], NOV = ['#7d6428', '#c49a3c', '#96502a', .32], PUMICE = ['#4a6030', '#8a9a4c', '#a8984c', .15];
 const range = (a, step, n) => Array.from({ length: n }, (_, i) => a + step * i);
 const wallKids = (L, H) => ({ r, slope }) => { const g = slope(0, 8); if (g < .10) return []; const n = Math.round(L / 6), out = []; for (let i = 0; i < n; i++) out.push({ x: -L / 2 + 6 * (i + .5) * (L / 6 / n), z: 0, sx: L / 6 / n, sy: Math.min(1.25, .7 + g * .9), t: [r(), r(), r(), 0] }); return out; };
