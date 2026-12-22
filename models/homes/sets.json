@@ -851,6 +851,55 @@
   ],
   "wear": 0.7
  },
+ "hz": {
+  "farm": [
+   "fm_fascia",
+   "fm_meli",
+   "fm_mais",
+   "fm_muro",
+   "fm_pagliaio"
+  ],
+  "name": "hunza",
+  "native": [
+   "hunza"
+  ],
+  "trims": [
+   [
+    "#6b4a30",
+    "#7f8f92"
+   ],
+   [
+    "#3f6f8a",
+    "#8a4a38"
+   ],
+   [
+    "#4f7a5c",
+    "#5f7f6a"
+   ],
+   [
+    "#e4ddcc",
+    "#5a7a90"
+   ],
+   [
+    "#7a3f2c",
+    "#8c9294"
+   ]
+  ],
+  "under": {
+   "color": "#a08a70",
+   "surface": 8
+  },
+  "walls": [
+   "#c8ae8c",
+   "#bfa27c",
+   "#d6c2a2",
+   "#b89874",
+   "#cdb898",
+   "#e4dac6",
+   "#d9cdb8"
+  ],
+  "wear": 0.4
+ },
  "ih": {
   "farm": [
    "fm_rullur",
@@ -1378,6 +1427,48 @@
    "#e8e0d8"
   ],
   "wear": 0.5
+ },
+ "nr": {
+  "farm": [
+   "fm_pagliaio",
+   "fm_staccionata",
+   "fm_corral"
+  ],
+  "name": "naryn",
+  "native": [
+   "songkul"
+  ],
+  "trims": [
+   [
+    "#3f7fb4",
+    "#8c9290"
+   ],
+   [
+    "#4a8cc0",
+    "#7f8688"
+   ],
+   [
+    "#3a74a8",
+    "#8a5a48"
+   ],
+   [
+    "#5a98c4",
+    "#949a98"
+   ]
+  ],
+  "under": {
+   "color": "#b49a78",
+   "surface": 8
+  },
+  "walls": [
+   "#f1eee4",
+   "#ece8dc",
+   "#f4f1ea",
+   "#e6e6de",
+   "#dfe6e6",
+   "#ede4d0"
+  ],
+  "wear": 0.3
  },
  "ob": {
   "farm": [

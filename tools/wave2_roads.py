@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""[new regions 2, 22 Dec 2026] Six roads' catalog entries from traced lines (OpenStreetMap data, ODbL): python3 tools/wave2_roads.py <folder with <id>_final.json, [[lat, lon], …]>, then python3 tools/build_park_routes.py <ids>."""
+"""[new regions 2, 22 Dec 2026] Six roads' catalog entries from traced lines (OpenStreetMap data, ODbL): python3 tools/wave2_roads.py <folder with <id>_final.json, [[lat, lon], …]>, then python3 tools/build_park_routes.py <ids>.
+Song-Kul runs on past the first trace's end (4.7 km short of the water) along the M-082 and the camps' road to the south shore: OpenStreetMap ways 352620397, 1305886003 (the bridge), 1305886002, 27278607, 1243453194, 1243453086, 1243452922; the lake is relation 15576907."""
 import json, math, sys
 D = lambda a, b: math.hypot((a[0] - b[0]) * 111320, (a[1] - b[1]) * 111320 * math.cos(math.radians(a[0])))
 R = {   # id: name, park, cut to km, steepest %, height smoothing m, bridges/tunnel bridging m, places
  'hunza': ('Hunza', 'Attabad Lake → Gulmit → Passu → the Passu Cones, Hunza, Pakistan', None, 10, 160, 200, {'Attabad Lake': (36.3225, 74.8774), 'Gulmit': (36.3842, 74.8654), 'Hussaini': (36.4209, 74.8794), 'Passu': (36.4855, 74.8807), 'Passu Cones': (36.5033, 74.8898)}),
- 'songkul': ('Song-Kul', 'Naryn valley → the Moldo-Ashuu hairpins → Song-Kul lake, Naryn, Kyrgyzstan', None, 11, 120, 60, {'The bridge': (41.6061, 75.0499), 'The first hairpins': (41.6589, 75.0107), 'Moldo-Ashuu': (41.6714, 75.0376), 'Song-Kul': (41.7063, 75.071)}),
+ 'songkul': ('Song-Kul', 'Naryn valley → the Moldo-Ashuu hairpins → the yurts at Song-Kul lake, Naryn, Kyrgyzstan', None, 11, 120, 60, {'The bridge': (41.6061, 75.0499), 'The first hairpins': (41.6589, 75.0107), 'Moldo-Ashuu': (41.6714, 75.0376), 'Song-Kul': (41.7582, 75.1282)}),
  'nuwaraeliya': ('Tea Country', 'Ramboda → Labookellie → Nuwara Eliya, Central Province, Sri Lanka', None, 11, 140, 60, {'Ramboda': (7.0516, 80.6992), 'Labookellie': (7.0203, 80.7256), 'The top': (6.9886, 80.7509), 'Nuwara Eliya': (6.9753, 80.7668)}),
  'jebeljais': ('Jebel Jais', 'Wadi Bih → the Jebel Jais hairpins → the top of the road, Ras Al Khaimah, United Arab Emirates', None, 10, 140, 100, {'The wadi': (25.8945, 56.1143), 'The first hairpins': (25.9099, 56.1402), 'The top': (25.9449, 56.1641)}),
  'denali': ('Denali Park Road', 'Teklanika → Sable Pass → East Fork → Pretty Rocks → Polychrome Overlook, Denali National Park, Alaska, United States', 26850, 9, 120, 160, {'Teklanika': (63.6693, -149.5775), 'Sable Pass': (63.554, -149.671), 'East Fork': (63.559, -149.7944), 'Pretty Rocks': (63.5363, -149.817), 'Polychrome Overlook': (63.5352, -149.8303)}),

@@ -37390,9 +37390,9 @@
   {
     "id": "songkul",
     "name": "Song-Kul",
-    "park": "Naryn valley \u2192 the Moldo-Ashuu hairpins \u2192 Song-Kul lake, Naryn, Kyrgyzstan",
-    "km": 26.1,
-    "climbM": 1107,
+    "park": "Naryn valley \u2192 the Moldo-Ashuu hairpins \u2192 the yurts at Song-Kul lake, Naryn, Kyrgyzstan",
+    "km": 31.1,
+    "climbM": 1126,
     "file": "routes/parks/songkul.gpx",
     "oneWay": true
   },
