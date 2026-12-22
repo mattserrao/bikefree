@@ -12,7 +12,9 @@
    "cny",
    "skan",
    "centralpark",
-   "outwest"
+   "outwest",
+   "lemmon",
+   "giants"
   ],
   "EU": [
    "alpedhuez",
@@ -124,6 +126,32 @@
    "flanders",
    "transfagarasan",
    "icefields"
+  ],
+  "VN": [
+   "ninhbinh",
+   "haivan",
+   "mapileng",
+   "hanoi"
+  ],
+  "IS": [
+   "vik",
+   "dynjandi",
+   "jokulsarlon"
+  ],
+  "EA": [
+   "hellsgate",
+   "iten",
+   "kigali"
+  ],
+  "BX": [
+   "rio",
+   "rastro"
+  ],
+  "GB": [
+   "buttertubs",
+   "hardknott",
+   "bealach",
+   "london"
   ]
  },
  "countries": {
@@ -207,7 +235,26 @@
   "tourmalet": "FR",
   "flanders": "BE",
   "transfagarasan": "RO",
-  "icefields": "CA"
+  "icefields": "CA",
+  "lemmon": "US",
+  "windypoint": "US",
+  "giants": "US",
+  "ninhbinh": "VN",
+  "haivan": "VN",
+  "mapileng": "VN",
+  "hanoi": "VN",
+  "vik": "IS",
+  "dynjandi": "IS",
+  "jokulsarlon": "IS",
+  "hellsgate": "KE",
+  "iten": "KE",
+  "kigali": "RW",
+  "rio": "BX",
+  "rastro": "BX",
+  "buttertubs": "GB",
+  "hardknott": "GB",
+  "bealach": "GB",
+  "london": "GB"
  },
  "achievements": [
   {
@@ -591,6 +638,66 @@
    "criteria": {
     "type": "region",
     "region": "IC"
+   },
+   "icon": "globe"
+  },
+  {
+   "id": "general-region-vn",
+   "xp": 250,
+   "name": "Dragon",
+   "description": "Ride all four routes in Vietnam",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "VN"
+   },
+   "icon": "globe"
+  },
+  {
+   "id": "general-region-is",
+   "xp": 250,
+   "name": "Fire and ice",
+   "description": "Ride all three routes in Iceland",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "IS"
+   },
+   "icon": "globe"
+  },
+  {
+   "id": "general-region-ea",
+   "xp": 250,
+   "name": "Rift Valley",
+   "description": "Ride all three routes in Kenya and Rwanda",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "EA"
+   },
+   "icon": "globe"
+  },
+  {
+   "id": "general-region-bx",
+   "xp": 250,
+   "name": "Samba",
+   "description": "Ride both routes in Brazil",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "BX"
+   },
+   "icon": "globe"
+  },
+  {
+   "id": "general-region-gb",
+   "xp": 250,
+   "name": "The Isles",
+   "description": "Ride all four routes in Britain",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "GB"
    },
    "icon": "globe"
   },

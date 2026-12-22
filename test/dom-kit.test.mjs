@@ -52,7 +52,7 @@ test('[1.3.0] the bike\'s tabs: frame shapes and wheels drawn, the default worn,
   const { renderFlags, FLAGS } = await import('../js/app/flags.js');
   await renderFlags();
   assert.equal($('pdFlags').querySelectorAll('.flag').length, FLAGS.length);
-  assert.match($('pdFlags').textContent, /Countries ridden · \d of 26/);
+  assert.match($('pdFlags').textContent, /Countries ridden · \d of 32/);
   assert.deepEqual(page.errors.map(String).filter((e) => !/WebGLRenderer/.test(e)), [], '(the 3D preview has no WebGL here)');
 });
 
@@ -94,7 +94,7 @@ test('[1.3.2] the Team tab: your team\'s name and code (letters only, three), yo
   assert.equal(myTeam().jersey, 'jersey-schoeller');
   assert.ok($('kitGrid').querySelector('[data-team-jersey="jersey-schoeller"]').classList.contains('on'));
   const flags = [...$('kitGrid').querySelectorAll('[data-team-flag]')];
-  assert.equal(flags.length, 27, 'none and the twenty-six');
+  assert.equal(flags.length, 33, 'none and the thirty-two');
   assert.ok(flags.slice(1).every((b) => b.disabled), 'no flag earned yet');
   const { raceTeam } = await import('../js/app/team.js');
   assert.equal(raceTeam().kit.jersey.logo, 'schoeller');

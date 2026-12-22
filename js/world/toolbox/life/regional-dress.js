@@ -8,6 +8,7 @@ const SKIN = {
   andes: ['#a06c4c', '#bd8a69', '#83543a', '#a87a58'],
   mixed: ['#dcb193', '#bd8a69', '#83543a', '#a06c4c', '#593a2a', '#d0a081'],
   north_africa: ['#bd8a69', '#a06c4c', '#d0a081', '#83543a'],
+  east_africa: ['#593a2a', '#6a4632', '#4a2f22', '#7a5038'],
   east_asia: ['#e8c4a8', '#dcb193', '#e0bba2', '#d4ad8e'],
 };
 const DARK_HAIR = [0, 0, 0, 1, 1], FAIR_HAIR = [1, 2, 2, 3, 4, 4], MID_HAIR = [0, 1, 1, 2, 2, 4];
@@ -21,6 +22,12 @@ const DRESS = {
   Belgium: { shirts: ['#f1c40f', '#1b1b1b', '#c0392b', '#2e86c1', '#ecf0f1', '#5d6d7e'], skin: SKIN.light, hairs: FAIR_HAIR, jackets: .55, hoodies: .15, beanies: .1, caps: .15 },
   'Isle of Man': { shirts: ['#c8102e', '#1c2a4a', '#ecf0f1', '#27ae60', '#5d6d7e'], skin: SKIN.light, hairs: FAIR_HAIR, jackets: .6, hoodies: .15, beanies: .08 },
   Peru: { shirts: ['#c8102e', '#e84393', '#e67e22', '#16a085', '#2e86c1', '#8e44ad', '#f1c40f'], skirtCols: ['#c8102e', '#e84393', '#2e86c1', '#16a085', '#8e44ad', '#1b1b1b'], skirts: .42, longHair: .6, skin: SKIN.andes, hairs: [0, 0, 0, 1], caps: .35, jackets: .3, hoodies: .1, sleeves: .75 },
+  Vietnam: { shirts: ['#f4f2ea', '#da251d', '#2f6aa8', '#e8d8b8', '#5d6d7e', '#ffcd00', '#7fb3a0'], skin: SKIN.east_asia, hairs: DARK_HAIR, caps: .3, jackets: .1, sleeves: .25, skirts: .1 },
+  Iceland: { shirts: ['#02529c', '#dc1e35', '#ecf0f1', '#34495e', '#e67e22', '#5d6d7e'], skin: SKIN.light, hairs: FAIR_HAIR, jackets: .7, hoodies: .15, beanies: .35, caps: .05 },
+  Kenya: { shirts: ['#bb0000', '#006600', '#1a1a1a', '#f4f2ea', '#f1c40f', '#2e86c1', '#e67e22'], skin: SKIN.east_africa, hairs: [0], caps: .3, jackets: .15, sleeves: .2, skirts: .25 },
+  Rwanda: { shirts: ['#00a1de', '#fad201', '#20603d', '#f4f2ea', '#c0392b', '#e67e22'], skin: SKIN.east_africa, hairs: [0], caps: .25, jackets: .1, sleeves: .2, skirts: .3 },
+  Brazil: { shirts: ['#fedd00', '#009739', '#f4f2ea', '#2e86c1', '#e67e22', '#c0392b'], skin: SKIN.mixed, hairs: DARK_HAIR, caps: .35, jackets: .03, sleeves: .1, skirts: .2 },
+  Britain: { shirts: ['#c8102e', '#1c2a4a', '#ecf0f1', '#27ae60', '#5d6d7e', '#f1c40f'], skin: ['#e0bba2', '#dcb193', '#d0a081', '#e8c8ae', '#a06c4c', '#6a4632'], hairs: FAIR_HAIR, jackets: .5, hoodies: .15, beanies: .08, caps: .12 },
   Colombia: { shirts: ['#fcd116', '#003893', '#ce1126', '#ecf0f1', '#27ae60', '#e67e22', '#f5b7b1'], skin: SKIN.mixed, hairs: DARK_HAIR, caps: .35, jackets: .05, sleeves: .2, skirts: .15 },
   Morocco: { shirts: ['#f4f2ea', '#e8d8b8', '#8a6a4a', '#5d6d7e', '#3a5f8a', '#c0392b', '#7a3a2a'], skirtCols: ['#f4f2ea', '#e8d8b8', '#8a6a4a', '#3a5f8a', '#5d4e37'], skirts: .35, skin: SKIN.north_africa, hairs: DARK_HAIR, sleeves: .8, caps: .15, jackets: .05 },
   Japan: { shirts: ['#f4f2ea', '#1c2a4a', '#5d6d7e', '#1b1b1b', '#e8d8b8', '#7fb3d5', '#a3c585'], pants: ['#1c2833', '#1b1b1b', '#5d4e37', '#7f8c8d', '#283747'], skin: SKIN.east_asia, hairs: [0, 0, 0, 0, 1, 1, 2], caps: .12, jackets: .35, packs: .2, skirts: .2 },

@@ -11,7 +11,7 @@ let w=JSON.parse(fs.readFileSync('node_modules/world-atlas/countries-50m.json'))
 w=simplify(presimplify(w),0.0012);
 const w1=JSON.parse(fs.readFileSync('node_modules/world-atlas/countries-110m.json'));
 const F=feature(w,w.objects.countries).features.filter(f=>f.id!=='010').concat(feature(w1,w1.objects.countries).features.filter(f=>f.id==='010'));
-const R={us:['840'],france:['250'],italy:['380'],spain:['724'],japan:['392'],colombia:['170'],andes:['604','068'],
+const R={us:['840'],iceland:['352'],eafrica:['404','646'],brazil:['076'],france:['250'],italy:['380'],spain:['724'],japan:['392'],colombia:['170'],andes:['604','068'],
  nz:['554'],vietnam:['704'],morocco:['504'],patagonia:['152','032'],australia:['036'],norway:['578'],alps:['756','040'],britain:['826'],safrica:['710'],greece:['300'],taiwan:['158'],mannin:['833'],belgium:['056'],romania:['642'],canada:['124']};
 const box={greece:[19,34,30,42.5],france:[-6,41,10,52],spain:[-10,35.5,5,44.5],norway:[4,57,32,72],nz:[165,-48,180,-34],britain:[-9,49,3,61.5],safrica:[15,-36,34,-21],patagonia:[-80,-57,-53,-17],australia:[110,-45,155,-10]};
 const of=Object.fromEntries(Object.entries(R).flatMap(([k,l])=>l.map(i=>[i,k])));

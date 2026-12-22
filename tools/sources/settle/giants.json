@@ -1,0 +1,15 @@
+{
+"rw_stamm|25790|right|22": [25670, "right", 36],
+"rw_steg|25670|right|26": [25635, "right", 26],
+"rw_hoehle|29900|right|11": [29890, "left", 11],
+"rw_hoehle|10900|right|11": [11020, "left", 11],
+"rw_tor|13770|left|16": [13650, "left", 16],
+"rw_wurzel|25830|right|22": [25710, "right", 22],
+"rw_stumpf|35200|right|12": [35150, "right", 12],
+"rw_stumpf|24200|left|12": [24200, "right", 12],
+"rw_stumpf|8000|right|12": [7905, "left", 12],
+"it_utilitaria|13410|right|5.9": [13410, "right", 6.9],
+"it_utilitaria|25730|left|5.9": [25730, "left", 6.9],
+"it_utilitaria|25700|left|5.9": [25700, "left", 6.9],
+"rw_picknick|12000|left|12": [12010, "left", 12]
+}

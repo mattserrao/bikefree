@@ -26,11 +26,11 @@ export const AREAS = { 'Grands tours': [0.12, 0.7], 'Côte et canal': [0.21, 0.5
  * regions (js/app/route-browser.js REGION_NAMES), in the order their buttons and cards come. A new region goes in here too.
  */
 export const CONTINENTS = {
-  europe: { name: 'Europe', at: [49, 12], regions: ['italy', 'france', 'spain', 'alps', 'greece', 'norway', 'belgium', 'romania', 'mannin'] },
+  europe: { name: 'Europe', at: [49, 12], regions: ['italy', 'france', 'spain', 'alps', 'greece', 'norway', 'belgium', 'romania', 'britain', 'mannin', 'iceland'] },
   namerica: { name: 'North America', at: [45, -101], regions: ['us', 'canada'] },
-  samerica: { name: 'South America', at: [-13, -62], regions: ['colombia', 'andes', 'patagonia'] },
-  africa: { name: 'Africa', at: [5, 19], regions: ['canaries', 'morocco', 'safrica'] },
-  asia: { name: 'Asia', at: [36, 112], regions: ['japan', 'taiwan'] },
+  samerica: { name: 'South America', at: [-13, -62], regions: ['colombia', 'brazil', 'andes', 'patagonia'] },
+  africa: { name: 'Africa', at: [5, 19], regions: ['canaries', 'morocco', 'eafrica', 'safrica'] },
+  asia: { name: 'Asia', at: [36, 112], regions: ['japan', 'taiwan', 'vietnam'] },
   oceania: { name: 'Oceania', at: [-27, 142], regions: ['australia', 'nz', 'hawaii'] },
 };
 export const continentOf = (region) => Object.keys(CONTINENTS).find((c) => CONTINENTS[c].regions.includes(region)) || null;
