@@ -39,18 +39,24 @@ export function skyTable(W = 128, Hh = 64) {
 export const SKY_GLSL = /* glsl */`
 uniform sampler2D uClouds;
 vec3 skyFull(vec3 d, float lod){ vec3 s = skyLut(d); if (d.y < 0.) return s; float el = asin(clamp(d.y, 0., 1.)); vec2 uv = vec2(atan(d.z, d.x) / PI2x + uTime * .0000035, sqrt(el / 1.5707963)); uv.y = clamp(uv.y, .001, .999);
-  vec3 c = textureLod(uClouds, uv, lod).rgb; vec3 lit = uSunCol * (c.r * c.r * 6. / 3.14159 * .62) + uSkyAmb * c.g * .92; float far = exp(-max(0., 1200. / max(d.y, .02) - 2500.) * .0000165);
+  vec3 c = textureLod(uClouds, uv, lod).rgb; float dim = 1. - .72 * uLook.w * smoothstep(-.35, .75, -dot(normalize(d.xz + 1e-5), normalize(uSunDir.xz))); vec3 lit = dim * uSunCol * (c.r * c.r * 6. / 3.14159 * .62) + uSkyAmb * c.g * .92; float far = exp(-max(0., 1200. / max(d.y, .02) - 2500.) * .0000165);
   return s * (1. - c.b) + mix(s * c.b, lit, far); }`;
 
-export function makeSky(renderer) {
+/** The table, the sun's colour and the sky's average, for where the sun is now. */
+export function lightSky() {
+  G.uSky.value?.dispose();
   G.uSky.value = skyTable(); G.uSunCol.value.copy(sunColour());
   { const h = G.uSky.value.image.data, f = THREE.DataUtils.fromHalfFloat; let r = 0, g = 0, b = 0, w = 0; for (let j = 8; j < 64; j++) for (let i = 0; i < 128; i++) { const q = (j * 128 + i) * 4, k = j; r += f(h[q]) * k; g += f(h[q + 1]) * k; b += f(h[q + 2]) * k; w += k; } G.uSkyAmb.value.setRGB(r / w, g / w, b / w); }
+}
+export function makeSky(renderer) {
+  lightSky();
   const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { ...G, uDisc: { value: 1 }, uGround: { value: 0 } },
     vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww; }',
     fragmentShader: `${COMMON}${SKY_GLSL} varying vec3 vD; uniform float uDisc, uGround;
       void main(){ vec3 d = normalize(vD); vec3 c = skyFull(vec3(d.x, max(d.y, 0.), d.z), 0.); float mu = dot(d, uSunDir);
         float el = asin(clamp(d.y, 0., 1.)); float cov = textureLod(uClouds, vec2(atan(d.z, d.x) / PI2x + uTime * .0000035, sqrt(el / 1.5707963)), 0.).b;
-        c += uDisc * uSunCol * (smoothstep(.99994, .99997, mu) * 60. + .9 * pow(max(mu, 0.), 900.) + .10 * pow(max(mu, 0.), 60.)) * (1. - cov * .96);
+        c += uDisc * uSunCol * (smoothstep(.99994, .99997, mu) * 60. + .9 * pow(max(mu, 0.), 900.) + .10 * pow(max(mu, 0.), 60.)) * pow(1. - cov * .98, 3.);
+        if (uLook.y > .5 && uGround < .5) { float a = degrees(acos(clamp(-mu, -1., 1.))), k = (a - 40.4) / 2.2, k2 = (53. - a) / 3.4; vec3 b1 = clamp(1.5 - abs(vec3(k) * 4. - vec3(3.3, 2., .7)), 0., 1.) * step(0., k) * step(k, 1.), b2 = clamp(1.5 - abs(vec3(k2) * 4. - vec3(3.3, 2., .7)), 0., 1.) * step(0., k2) * step(k2, 1.); c += uSunCol * (b1 * .030 + b2 * .007 + .004 * smoothstep(40.4, 36., a)) * smoothstep(-.01, .03, d.y) * smoothstep(.62, .25, d.y); }
         if (uGround > .5 && d.y < 0.) c = mix(c, vec3(.030, .050, .045) * (uSunCol * .32 + uSkyAmb) , smoothstep(0., -.08, d.y));
         if (uCam.y < -1.5 && uGround < .5) c = vec3(.006, .085, .115) * uSkyAmb.g * 1.6;
         gl_FragColor = vec4(c, 1.); }` });

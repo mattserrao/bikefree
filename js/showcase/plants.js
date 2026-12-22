@@ -34,7 +34,7 @@ class Patch {
       vpars: `attribute vec4 aP, aQ; attribute vec2 aG; attribute vec3 aT; varying vec3 vT; varying vec3 vI; ${WIND}`,
       vnormal: '{ float c = cos(aQ.x), s = sin(aQ.x); objectNormal.xz = mat2(c, s, -s, c) * objectNormal.xz; }',
       vertex: /* glsl */`{ vT = aT; vI = aQ.yzw; float e = smoothstep(${S} * .5, ${S} * .41, max(abs(aP.x - uCentre.x), abs(aP.z - uCentre.y))), s = aP.w * e, c = cos(aQ.x), n = sin(aQ.x); vec3 t = transformed * s; t.xz = mat2(c, n, -n, c) * t.xz; t += blow(aP.xz + t.xz, min(aT.x, 1.), ${o.wind.toFixed(2)} * s); t.y += dot(t.xz, aG); transformed = aP.xyz + t; }`,
-      pars: 'varying vec3 vT, vI;', surface: o.surface, twoSided: true });
+      pars: 'varying vec3 vT, vI;', surface: `${o.surface}\nif (vT.x < 1.5) { alb *= uVeg; thru *= uVeg; } rough = mix(rough, .3, uLook.y * .6);`, twoSided: true });
     const m = this.mesh = new THREE.Mesh(g, mat); m.name = o.title; m.frustumCulled = false; m.receiveShadow = true;
   }
   update(cx, cz, cam, fwd, tan) {

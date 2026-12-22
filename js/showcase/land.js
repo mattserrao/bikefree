@@ -12,7 +12,7 @@ async function grid(name, n, lo, hi) {
   for (let j = 0; j < n; j++) { let v = 0; for (let i = 0; i < n; i++) { const q = j * n + i, d = (b[q] << 8) | b[q + m]; if (i === 0) { first = (first + d) & 65535; v = first; } else v = (v + d) & 65535; out[q] = lo + v * k; } }
   return out;
 }
-async function grey(name, w, h) {                                           // a grey picture's bytes
+export async function grey(name, w, h) {                                           // a grey picture's bytes
   const bmp = await createImageBitmap(await (await fetch(at(name))).blob(), { colorSpaceConversion: 'none' }), c = new OffscreenCanvas(w, h), x = c.getContext('2d', { willReadFrequently: true });
   x.drawImage(bmp, 0, 0); bmp.close(); return x.getImageData(0, 0, w, h).data;
 }
@@ -36,7 +36,9 @@ export async function loadLand() {
     for (let m = 0; m < 4; m++) for (let k = 0; k < 4; k++) r += a[k] * b[m] * h[Math.max(0, Math.min(N - 1, j + m - 1)) * N + Math.max(0, Math.min(N - 1, i + k - 1))]; return r; };
   const cellOf = (x, z, n, s) => Math.max(0, Math.min(n - 1, Math.floor((z + HALF) / s))) * n + Math.max(0, Math.min(n - 1, Math.floor((x + HALF) / s)));
   const linAt = (x, z) => { const gx = (x + HALF) / 2, gz = (z + HALF) / 2, i = Math.max(0, Math.min(N - 2, Math.floor(gx))), j = Math.max(0, Math.min(N - 2, Math.floor(gz))), u = gx - i, v = gz - j, q = j * N + i; return (h[q] * (1 - u) + h[q + 1] * u) * (1 - v) + (h[q + N] * (1 - u) + h[q + N + 1] * u) * v; };
-  return { heightAt, linAt, shoreAt: (x, z) => shore[cellOf(x, z, 512, 8)], roadDist: (x, z) => light[cellOf(x, z, N, 2) * 4 + 3] / 255 * 40, wetAt: (x, z) => light[cellOf(x, z, N, 2) * 4 + 2] / 255,
+  /** Another look's sun and clouds (looks.js): their bytes swapped in. */
+  const relight = async (key) => { const [a, b] = key === 'morning' ? [L, C] : await Promise.all([grey(`sun-${key}.webp`, N, N), grey(`clouds-${key}.webp`, 4096, 3072)]); for (let i = 0; i < N * N; i++) light[i * 4] = a[i * 4]; for (let c = 0; c < 3; c++) for (let i = 0, o = c * 4096 * 1024 * 4; i < 4096 * 1024; i++) cl[i * 4 + c] = b[o + i * 4]; G.uLight.value.needsUpdate = true; G.uClouds.value.needsUpdate = true; };
+  return { relight, heightAt, linAt, shoreAt: (x, z) => shore[cellOf(x, z, 512, 8)], roadDist: (x, z) => light[cellOf(x, z, N, 2) * 4 + 3] / 255 * 40, wetAt: (x, z) => light[cellOf(x, z, N, 2) * 4 + 2] / 255,
     slopeAt: (x, z) => Math.hypot(heightAt(x + 1, z) - heightAt(x - 1, z), heightAt(x, z + 1) - heightAt(x, z - 1)) / 2,
     dispose() { for (const k of ['uHeight', 'uSlope', 'uLight', 'uShore', 'uClouds']) { G[k].value?.dispose(); G[k].value = null; } } };
 }
@@ -74,7 +76,7 @@ export function makeGround() {
       if (max(abs(p.x), abs(p.y)) > 2030.) { road = 40.; wet = 0.; sh = -300.; }
       float h = vW.y;
       Surf t = flatS(p, 2.6, 2.); float dry = clamp(nb.r * 1.5 - .35 + h / 700. - wet * .5, 0., 1.);
-      t.a *= mix(vec3(.80, 1., .72), vec3(1.55, 1.25, .95), dry) * (.75 + .5 * nz.r);
+      t.a *= uVeg * mix(vec3(.80, 1., .72), vec3(1.55, 1.25, .95), dry) * (.75 + .5 * nz.r);
       // slopes further off carry scrub and forest, seen from above
       float bush = smoothstep(.40, .62, nb.g + wet * .5 + smoothstep(260., 60., h) * .10 - smoothstep(180., 330., h) * .6) * smoothstep(20., 60., sh) * smoothstep(5., 24., road);
       if (bush > .01) { Surf c = flatS(p, 34., 5.); float k = bush * smoothstep(45., 130., far); c.n.xy *= 1.2; t = mixS(t, c, k); }
@@ -108,16 +110,18 @@ export function makeRoad() {
       pos.set([r.x - r.hz * d, y, r.z + r.hx * d], q * 3); const lx = -(bank + .012 * Math.sign(d)) - Math.sign(d) * edge * .8; const v = new THREE.Vector3(-r.hx * r.grade + r.hz * lx, 1, -r.hz * r.grade - r.hx * lx).normalize(); nor.set([v.x, v.y, v.z], q * 3); uv.set([s, d], q * 2); } }
   const mat = lit(new THREE.MeshStandardMaterial({ roughness: 1 }), { key: 'road', vpars: 'varying vec2 vR;', vertex: 'vR = uv;', pars: `varying vec2 vR; ${SURF}`,
     surface: /* glsl */`{ vec2 p = vW.xz; float s = vR.x, d = vR.y, far = distance(vW, uCam); vec4 nz = texture2D(uNoise, p / 23.), nf = texture2D(uNoise, p / 5.3), nl = texture2D(uNoise, vec2(s / 190., d / 60.));
-      Surf a = flatS(p, 1.5, 4.); float track = exp(-pow((abs(d) - 1.55) / .5, 2.)); a.a *= mix(1.35, .92, track * .7) * (.80 + .42 * nl.r); a.a += .012 * nz.g; a.n.xy *= mix(1., .6, track); a.r -= track * .10;
+      Surf a = flatS(p, 1.5, 4.); float track = exp(-pow((abs(d) - 1.55) / .5, 2.)); a.a *= mix(1.35, .92, track * .7) * (.80 + .42 * nl.r); a.a += .012 * nz.g; a.a = mix(a.a, vec3(.098, .099, .104) * (.86 + .28 * nl.r), uLook.x * .62); a.n.xy *= mix(1., .6, track); a.r -= track * .10;
       // repairs, cracks, sand blown over it
-      float patchy = smoothstep(.61, .625, texture2D(uNoise, vec2(floor(s / 7.), floor(d / 1.7 + 9.)) * .137).r); a.a *= mix(1., .68, patchy * .8);
-      float ck = texture2D(uNoise, p / 6.1).b * smoothstep(.56, .70, nz.r); a.a *= 1. - .42 * smoothstep(.45, .8, ck); a.r += .1 * ck;
+      float patchy = (1. - uLook.x) * smoothstep(.61, .625, texture2D(uNoise, vec2(floor(s / 7.), floor(d / 1.7 + 9.)) * .137).r); a.a *= mix(1., .68, patchy * .8);
+      float ck = texture2D(uNoise, p / 6.1).b * smoothstep(.56, .70, nz.r) * (1. - uLook.x); a.a *= 1. - .42 * smoothstep(.45, .8, ck); a.r += .1 * ck;
       Surf g = flatS(p, 1.7, 3.); float e = abs(d) + (nz.r - .5) * .75 + (nf.g - .5) * .55; float gw = smoothstep(3.22, 3.5, e + (g.h - a.h) * .2);
       float dust = smoothstep(2.0, 3.5, e) * .5 * nz.g + smoothstep(.56, .74, nz.g) * .28 * smoothstep(10., 5., vW.y - 4.); a.a = mix(a.a, vec3(.050, .046, .044), dust);
       // paint: a worn dashed middle, solid edges
-      float aa = max(fwidth(d), .004), mid = (1. - smoothstep(.055, .055 + aa, abs(d))) * step(fract(s / 9.), .36), side = 1. - smoothstep(.05, .05 + aa, abs(abs(d) - 2.98)); float worn = smoothstep(.30, .52, nf.r * .55 + a.h * .75 + .02) * (.72 + .28 * nz.r);
-      float start = step(abs(s - 0.) , .0); float paint = max(mid, side) * worn; a.a = mix(a.a, vec3(.66, .65, .61), paint * .93); a.r = mix(a.r, .55, paint); a.n.xy *= 1. - .6 * paint;
+      float aa = max(fwidth(d), .004), mid = (1. - smoothstep(.055, .055 + aa, abs(d))) * step(fract(s / 9.), .36), side = 1. - smoothstep(.05, .05 + aa, abs(abs(d) - 2.98)); float worn = smoothstep(.30 - .4 * uLook.x, .52 - .4 * uLook.x, nf.r * .55 + a.h * .75 + .02) * (.72 + .28 * nz.r);
+      float se = min(s, ${LINE.total.toFixed(2)} - s), fin = step(se, .62) * step(abs(d), 3.2), ck2 = mod(floor(s / .31 + 40.) + floor(d / .31 + 40.), 2.); float paint = max(mid, side) * worn * (1. - fin); a.a = mix(a.a, mix(vec3(.03), vec3(.68), ck2), fin * .95); a.a = mix(a.a, vec3(.66, .65, .61), paint * .93); a.r = mix(a.r, .55, paint); a.n.xy *= 1. - .6 * paint;
       a = mixS(a, g, gw); float damp = smoothstep(.60, .74, nl.g + nz.r * .18) * (1. - gw); a.a *= 1. - .45 * damp; a.r = mix(a.r, .38, damp * smoothstep(.72, .35, a.h)); a.n.xy *= 1. - .7 * damp;
+      // after rain: the whole road dark and glossy, standing water in the hollows and the wheel tracks
+      float pool = uLook.y * smoothstep(.465, .56, nl.g * .55 + nz.r * .35 + track * .10 - a.h * .06 + .02) * (1. - gw); a.a *= mix(1., .70, uLook.y * (1. - .4 * paint)); a.r = mix(a.r, .30, uLook.y * .85); a.r = mix(a.r, .045, pool); a.n.xy *= 1. - .96 * pool;
       alb = a.a; nW = bend(nW, a.n); rough = a.r; ao = a.o; }` });
   const P = 24;                                                             // cut into lengths, so only what is in sight is drawn
   for (let c = 0; c < P; c++) { const i0 = Math.floor((c * n) / P), i1 = Math.floor(((c + 1) * n) / P), g = new THREE.BufferGeometry(), a = i0 * W, b = (i1 + 1) * W, idx = [];

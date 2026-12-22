@@ -11,21 +11,21 @@ const BLUR = `precision highp float; varying vec2 vUv; uniform sampler2D uT; uni
 const DOWN = `precision highp float; varying vec2 vUv; uniform sampler2D uT; uniform vec2 uD; uniform float uFirst; vec3 S(float x, float y){ vec3 c = textureLod(uT, vUv + vec2(x, y) * uD, 0.).rgb; return uFirst > .5 ? min(c, vec3(160.)) / (1. + dot(min(c, vec3(160.)), vec3(.02))) : c; }
   void main(){ vec3 c = S(0., 0.) * .125 + (S(-1., -1.) + S(1., -1.) + S(-1., 1.) + S(1., 1.)) * .125 + (S(-2., 0.) + S(2., 0.) + S(0., -2.) + S(0., 2.)) * .0625 + (S(-2., -2.) + S(2., -2.) + S(-2., 2.) + S(2., 2.)) * .03125; gl_FragColor = vec4(max(c, 0.), 1.); }`;
 const UP = `precision highp float; varying vec2 vUv; uniform sampler2D uT, uB; uniform vec2 uD; vec3 S(float x, float y){ return textureLod(uT, vUv + vec2(x, y) * uD, 0.).rgb; } void main(){ vec3 c = S(0., 0.) * .25 + (S(-1., 0.) + S(1., 0.) + S(0., -1.) + S(0., 1.)) * .125 + (S(-1., -1.) + S(1., -1.) + S(-1., 1.) + S(1., 1.)) * .0625; gl_FragColor = vec4(mix(textureLod(uB, vUv, 0.).rgb, c, .62), 1.); }`;
-const FINAL = `precision highp float; varying vec2 vUv; uniform sampler2D uT, uAO, uBloom; uniform vec2 uPx; uniform float uExp, uTime;
+const FINAL = `precision highp float; varying vec2 vUv; uniform sampler2D uT, uAO, uBloom; uniform vec2 uPx; uniform float uExp, uTime, uSat, uCon; uniform vec3 uLo, uHi;
   vec3 tone(vec3 x){ const float P = 1., a = 1.02, m = .22, l = .36, c = 1.32, b = 0.; float l0 = (P - m) * l / a, S0 = m + l0, S1 = m + a * l0, C2 = a * P / (P - S1); vec3 w0 = 1. - smoothstep(0., m, x), w2 = step(m + l0, x), w1 = 1. - w0 - w2; return (m * pow(x / m, vec3(c)) + b) * w0 + (m + a * (x - m)) * w1 + (P - (P - S1) * exp(-C2 / P * (x - S0))) * w2; }
   void main(){ vec3 c = textureLod(uT, vUv, 0.).rgb; vec3 n = textureLod(uT, vUv + vec2(0., uPx.y), 0.).rgb, s = textureLod(uT, vUv - vec2(0., uPx.y), 0.).rgb, e = textureLod(uT, vUv + vec2(uPx.x, 0.), 0.).rgb, w = textureLod(uT, vUv - vec2(uPx.x, 0.), 0.).rgb;
     vec3 q = c / (1. + c), av = (n / (1. + n) + s / (1. + s) + e / (1. + e) + w / (1. + w)) * .25; q = clamp(q + clamp((q - av) * .38, -.035, .035), 0., .9999); c = q / (1. - q);
     float ao = textureLod(uAO, vUv, 0.).r, lum = dot(c, vec3(.2126, .7152, .0722)); c *= mix(vec3(1.), pow(vec3(ao), vec3(1.0, .98, .94)), .88); vec3 bl = textureLod(uBloom, vUv, 0.).rgb; c = mix(c, bl, .055); c *= uExp;
     // warm light, cool shade; a little of a highlight's colour spills to white
-    float L = dot(c, vec3(.2126, .7152, .0722)); c = mix(c * vec3(.965, .995, 1.06), c * vec3(1.035, 1., .955), smoothstep(.04, .55, L)); c = max(vec3(0.), mix(vec3(L), c, 1.10)); float pk = max(c.r, max(c.g, c.b)); c = mix(c, vec3(pk), smoothstep(1.2, 9., pk) * .55);
-    c = tone(c); vec2 v = vUv - .5; c *= 1. - dot(v, v) * .34; c = mix(c * 12.92, 1.055 * pow(max(c, vec3(.0031308)), vec3(1. / 2.4)) - .055, step(.0031308, c));
+    float L = dot(c, vec3(.2126, .7152, .0722)); c = mix(c * uLo, c * uHi, smoothstep(.04, .55, L)); c = max(vec3(0.), mix(vec3(L), c, uSat)); float pk = max(c.r, max(c.g, c.b)); c = mix(c, vec3(pk), smoothstep(1.2, 9., pk) * .55);
+    c = tone(c); c = mix(c, c * c * (3. - 2. * c), (uCon - 1.) * 4.); vec2 v = vUv - .5; c *= 1. - dot(v, v) * .34; c = mix(c * 12.92, 1.055 * pow(max(c, vec3(.0031308)), vec3(1. / 2.4)) - .055, step(.0031308, c));
     c += (fract(52.9829189 * fract(dot(gl_FragCoord.xy + uTime * 60., vec2(.06711056, .00583715)))) - .5) / 200.; gl_FragColor = vec4(c, 1.); }`;
 
 export class Picture {
   constructor(renderer, { samples = 4 } = {}) {
     this.r = renderer; this.samples = samples; this.scene = new THREE.Scene(); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.scene.add(this.quad);
     const m = (fragmentShader, u) => new THREE.ShaderMaterial({ vertexShader: V, fragmentShader, uniforms: Object.fromEntries(Object.entries(u).map(([k, v]) => [k, { value: v }])), depthTest: false, depthWrite: false }), v2 = () => new THREE.Vector2();
-    this.m = { ao: m(AO, { uDepth: null, uPx: v2(), uTan: v2(), uN: 1, uF: 1 }), blur: m(BLUR, { uT: null, uD: v2() }), down: m(DOWN, { uT: null, uD: v2(), uFirst: 0 }), up: m(UP, { uT: null, uB: null, uD: v2() }), final: m(FINAL, { uT: null, uAO: null, uBloom: null, uPx: v2(), uExp: .4, uTime: 0 }) };
+    this.m = { ao: m(AO, { uDepth: null, uPx: v2(), uTan: v2(), uN: 1, uF: 1 }), blur: m(BLUR, { uT: null, uD: v2() }), down: m(DOWN, { uT: null, uD: v2(), uFirst: 0 }), up: m(UP, { uT: null, uB: null, uD: v2() }), final: m(FINAL, { uT: null, uAO: null, uBloom: null, uPx: v2(), uExp: .4, uTime: 0, uSat: 1.1, uCon: 1, uLo: new THREE.Vector3(1, 1, 1), uHi: new THREE.Vector3(1, 1, 1) }) };
   }
   setSize(w, h) {
     w = Math.max(4, Math.round(w)); h = Math.max(4, Math.round(h)); if (this.w === w && this.h === h) return; this.free(); this.w = w; this.h = h;

@@ -13,11 +13,13 @@ import { PerfMonitor } from '../world/perf.js';
 import { roadAt, LINE, CHAPTERS } from './course.js';
 import { G, SUN, lit } from './lit.js';
 import { makeTextures } from './textures.js';
-import { makeSky } from './sky.js';
+import { makeSky, lightSky } from './sky.js';
+import { LOOKS, DEFAULT_LOOK } from './looks.js';
 import { loadLand, makeGround, makeRoad } from './land.js';
 import { makeOcean } from './ocean.js';
 import { makePlants, makePalms } from './plants.js';
 import { makeRocks, makeTunnels, makeGulls } from './rocks.js';
+import { makeRace } from './race.js';
 import { Picture } from './post.js';
 
 const LANE_M = 7, RIDER_LANE = .17, PACER_LANE = .36;
@@ -27,7 +29,7 @@ const pose = () => ({ pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: 
 export class ShowcaseWorld {
   constructor(container, base, opts = {}) {
     this.container = container; this.route = base; this.log = opts.log || (() => {}); this.path = null; this.areaSet = null;
-    this.qualityKey = LEVEL[opts.quality] ? opts.quality : 'high'; this.startQuality = this.qualityKey; this.weatherKey = 'clear'; this.timeKey = 'morning';
+    this.qualityKey = LEVEL[opts.quality] ? opts.quality : 'high'; this.startQuality = this.qualityKey; this.weatherKey = 'clear'; this.timeKey = DEFAULT_LOOK;
     this.p = 0; this.crank = 0; this.t = 0; this.running = false; this.gfx = {}; this.k = base.trackScale || 1; this.camKey = DEFAULT_CAMERA;
     this.renderer = createRenderer({ container, quality: this.qualityKey, antialias: false }); this.renderer.info.autoReset = true;
     const L = LEVEL[this.qualityKey], R = this.renderer; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
@@ -46,9 +48,11 @@ export class ShowcaseWorld {
   }
   async _build() {
     this.land = await loadLand(); if (this.disposed) return; this.steps.land = 1;
-    this.env = this.sky.environment(); this.scene.environment = this.env.texture; this.scene.add(this.sky.mesh); this.steps.sky = 1;
+    const ask = new URLSearchParams(globalThis.location?.search || '').get('look'), first = LOOKS[ask] ? ask : this._want || DEFAULT_LOOK; await this._relight(first); if (this.disposed) return;
+    this.scene.add(this.sky.mesh); this.steps.sky = 1;
     this.ocean = makeOcean(this.renderer); const px = this.tex.noisePx, W = (v) => ((Math.floor(v * 512) % 512) + 512) % 512; this.plants = makePlants(this.land, (x, z, o) => { const q = (W(z) * 512 + W(x)) * 4; for (let c = 0; c < 4; c++) o[c] = px[q + c] / 255; }); this.plants.density(this.dens);
     this.scene.add(makeGround(), makeRoad(), this.ocean.mesh, this.plants.group, makePalms(this.land), makeRocks(this.land), makeGulls(), makeTunnels());
+    if (new URLSearchParams(globalThis.location?.search || '').get('race') !== '0') { this.race = makeRace(this.land); this.race.share(this.dens); this.scene.add(this.race.group); }
     this.built = true;
   }
 
@@ -65,10 +69,17 @@ export class ShowcaseWorld {
   get loading() { return this.built ? 0 : 1; }
   weatherOptions() { return [{ key: 'clear', label: 'Trade winds' }]; }
   setWeather() { this.weatherKey = 'clear'; }
-  timeOptions() { return [{ key: 'morning', label: 'Morning' }]; }
-  setTimeOfDay() { this.timeKey = 'morning'; }
+  timeOptions() { return Object.entries(LOOKS).map(([key, l]) => ({ key, label: l.label })); }
+  /** The look (looks.js): the pause menu's time of day, or ?look= in the address. */
+  setTimeOfDay(key) { if (!LOOKS[key]) return; this._want = key; if (this.built && key !== this.timeKey) this._relight(key).catch((err) => this.log('3d', `Look: ${err.message}`, 'error')); }
+  async _relight(key) {
+    const l = LOOKS[key], el = (l.sun[2] * Math.PI) / 180; if (key !== DEFAULT_LOOK || this.built) await this.land.relight(key); if (this.disposed) return; this.timeKey = key;
+    SUN.set(l.sun[0], 0, l.sun[1]).normalize().multiplyScalar(Math.cos(el)).setY(Math.sin(el)); G.uVeg.value.fromArray(l.veg); G.uLook.value.set(l.clean, l.wet, l.haze, l.storm); lightSky(); this.sun.color.copy(G.uSunCol.value); this.sun.position.copy(SUN); RIDER_RIM.value.setRGB(...G.uSunCol.value.toArray().map((v) => v * .05));
+    const U = this.pic.m.final.uniforms; U.uSat.value = l.sat; U.uCon.value = l.con; U.uLo.value.fromArray(l.lo); U.uHi.value.fromArray(l.hi); this.look = l;
+    const home = this.sky.mesh.parent, old = this.env; this.env = this.sky.environment(); home?.add(this.sky.mesh); this.scene.environment = this.env.texture; old?.dispose();
+  }
   setQuality(key) {
-    this.qualityKey = LEVEL[key] ? key : this.qualityKey; const L = LEVEL[this.qualityKey]; this.governor.setQuality(this.qualityKey); this.dens = L.dens; this.plants?.density(L.dens);
+    this.qualityKey = LEVEL[key] ? key : this.qualityKey; const L = LEVEL[this.qualityKey]; this.governor.setQuality(this.qualityKey); this.dens = L.dens; this.plants?.density(L.dens); this.race?.share(L.dens);
     if (this.sun.shadow.mapSize.x !== L.shadow) { this.sun.shadow.mapSize.set(L.shadow, L.shadow); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; } if (this.pic.samples !== L.samples) { this.pic.samples = L.samples; this.pic.free(); } this._resize();
   }
   setGfx(g = {}) { this.gfx = { ...g }; this.governor.setTarget(this.gfx.fps || 0); this.governor.setForced(this.gfx.autoRes === false ? this.gfx.res : null); }
@@ -119,11 +130,11 @@ export class ShowcaseWorld {
   }
   _draw() {
     const c = this.view || this.camera; c.updateMatrixWorld(); G.uCam.value.copy(c.position); G.uTime.value = this.t; const d = this._cd ||= new THREE.Vector3(); c.getWorldDirection(d); G.uCentre.value.set(c.position.x + d.x * 11, c.position.z + d.z * 11); G.uRider.value.copy(this.rider.group.position);
-    this.plants.update(G.uCentre.value.x, G.uCentre.value.y, c.position, d, Math.tan((c.fov * Math.PI) / 360) * c.aspect); this.ocean.update(this.t + 200); this.pic.m.final.uniforms.uExp.value = this.exposure ?? .30; this.pic.render(this.scene, c, this.t); this.steps.first = this.steps.rider;
+    this.plants.update(G.uCentre.value.x, G.uCentre.value.y, c.position, d, Math.tan((c.fov * Math.PI) / 360) * c.aspect); this.race?.update(c.position, d, Math.tan((c.fov * Math.PI) / 360) * c.aspect); this.ocean.update(this.t + 200); this.pic.m.final.uniforms.uExp.value = this.exposure ?? this.look?.exp ?? .30; this.pic.render(this.scene, c, this.t); this.steps.first = this.steps.rider;
   }
   _resize() { const w = this.container.clientWidth || 1, h = this.container.clientHeight || 1, r = this.renderer; r.setPixelRatio(pixelRatioFor(this.qualityKey, this.governor?.scale ?? 1, w, h)); r.setSize(w, h, false); this.pic.setSize(w * r.getPixelRatio(), h * r.getPixelRatio()); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); if (this.steps?.first && !this.disposed) this._draw(); }
   dispose() {
-    this.stop(); this.disposed = true; this._kitOff?.(); this._ro?.disconnect(); this.ghost?.dispose(); this.raceRiders?.dispose(); this.rider?.dispose?.(); this.pacer?.dispose?.(); this.ocean?.dispose(); this.sky?.dispose(); this.tex?.dispose(); this.env?.dispose(); this.pic?.dispose(); this.land?.dispose(); this.perf?.dispose?.(); this.sun?.dispose(); teardownWorld(this.renderer, this.scene);
+    this.stop(); this.disposed = true; this._kitOff?.(); this._ro?.disconnect(); this.ghost?.dispose(); this.raceRiders?.dispose(); this.rider?.dispose?.(); this.pacer?.dispose?.(); this.ocean?.dispose(); this.race?.dispose(); this.sky?.dispose(); this.tex?.dispose(); this.env?.dispose(); this.pic?.dispose(); this.land?.dispose(); this.perf?.dispose?.(); this.sun?.dispose(); teardownWorld(this.renderer, this.scene);
   }
 }
 export { CHAPTERS, LINE };
