@@ -21,7 +21,7 @@ static float dens(float x,float y,float z,int fine){float h=(y-BASE)/(TOP-BASE);
  float c=tex(A,x/21000+.31f,.37f,z/21000+.17f)*.62f+tex(A,x/7600+.1f,.71f,z/7600+.4f)*.38f;float cov=DC+c+.13f*isl-.30f*(1-ss(2200,8000,r));
  float top=.22f+1.9f*cl(cov-.50f,0,.45f),pr=ss(0,.07f,h)*(1-ss(top*.55f,top,h));float s=(tex(A,x/3300,y/2600,z/3300)*.6f+tex(A,x/1450+.3f,y/1300,z/1450)*.4f);
  float d=cl((cov-.52f)*4.2f,0,1)*pr;d=d-(1-s)*.62f*(1-.35f*d);if(d<=0)return 0;
- if(fine){float e=tex(B,x/820,y/820,z/820)*.6f+tex(B,x/270,y/270,z/270)*.4f;d-=(1-e)*.52f*(1-cl(d*1.3f,0,1)*.62f);if(d<=0)return 0;}
+ if(fine){float e=tex(B,x/820,y/820,z/820)*.6f+tex(B,x/270,y/270,z/270)*.4f;d-=(1-e)*.52f*(1-cl(d*1.3f,0,1)*.62f);d-=.018f*(cov<.56f);if(d<=0)return 0;}
  return cl(d*3.2f,0,1);}
 int main(int c,char**v){int W=4096,H=1024;A=malloc(G*G*G*4);B=malloc(G*G*G*4);
  #pragma omp parallel for

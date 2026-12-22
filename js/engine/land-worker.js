@@ -1,0 +1,92 @@
+// The land, made in the background. This worker builds the route's own landscape (the same heights the houses, walls and
+// bridges stand on: toolbox/landscape/real-terrain.js) and hands back tiles 256 m square with 2 m cells: the real shape,
+// with gullies, ledges and rough ground worn into it wherever nothing is built, plus sun, sky, shoreline and cover.
+import { makeRealCoastLandscape } from '../world/toolbox/landscape/real-terrain.js';
+import { makeProjection } from '../world/geo.js';
+import { makeRouteIndex } from '../world/toolbox/core/geo.js';
+import { denseRoad } from '../world/toolbox/core/road-align.js';
+
+let L = null, T = null, P = null, sun = [0, 1, 0], seg = null, segGrid = null, houses = null, far = null, O = null, sea = -1e9;
+const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const F16 = (() => { const f = new Float32Array(1), u = new Uint32Array(f.buffer); return (v) => { f[0] = v; const x = u[0], s = (x >>> 16) & 0x8000, e = ((x >>> 23) & 255) - 112; if (e <= 0) return s; if (e > 30) return s | 0x7bff; return s | (e << 10) | ((x >>> 13) & 1023); }; })();
+const hash = (i, j) => { let h = (i * 374761393 + j * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return h ^ (h >>> 16); };
+const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), H = (a, b) => (hash(a, b) & 65535) / 65535; return (H(i, j) * (1 - u) + H(i + 1, j) * u) * (1 - v) + (H(i, j + 1) * (1 - u) + H(i + 1, j + 1) * u) * v; };
+/** Gullies and spurs that run straight down the slope (gx, gz), at wavelength w and finer. → about −1 … 1, spurs up */
+function gully(x, z, gx, gz, w, oct) {
+  let dx = gz, dz = -gx, a = .5, f = 1 / w, r = 0, hx = 0, hz = 0; const l = Math.hypot(dx, dz) || 1, k = Math.min(1, l * 1.4) / l * 1.5; dx *= k; dz *= k;
+  for (let o = 0; o < oct; o++) {
+    const X = x * f, Z = z * f, i = Math.floor(X), j = Math.floor(Z), ux = dx + hz * .9, uz = dz - hx * .9; let va = 0, vx = 0, vz = 0, wa = 0;
+    for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) { const h = hash(i + c, j + b), px = X - i - c - (h & 255) / 512, pz = Z - j - b - ((h >>> 8) & 255) / 512, e = Math.exp(-2 * (px * px + pz * pz)), m = (px * ux + pz * uz) * 6.2832; wa += e; va += Math.cos(m) * e; const s = -Math.sin(m) * e; vx += s * ux; vz += s * uz; }
+    r += (va / wa) * a; hx += (vx / wa) * a; hz += (vz / wa) * a; a *= .46; f *= 2.03;
+  }
+  return r;
+}
+const base = (x, z) => { const h = T.at(x, z); if (!far || (x > T.x0 + 300 && x < T.x1 - 300 && z > T.z0 + 300 && z < T.z1 - 300)) return h; const k = Math.min(ss(0, 300, x - T.x0), ss(0, 300, T.x1 - x), ss(0, 300, z - T.z0), ss(0, 300, T.z1 - z)); return h * k + far(x, z) * (1 - k); };
+/** The worn-in detail at a place, before the masks: g the slope there. */
+function detail(x, z, h, gx, gz, big) {
+  const sl = Math.hypot(gx, gz), st = ss(.12, .75, sl), A = O.wear; let d = (gully(x, z, gx, gz, 190, big ? 2 : 4) - .22) * (3 + 15 * st) * A * ss(.05, .3, sl);
+  if (!big) { d += (vn(x / 23, z / 23) - .5) * 1.5 * (.35 + st) * O.rough + (vn(x / 7.3, z / 7.3) - .5) * .55 * (.3 + st) * O.rough; }
+  if (O.ledge > 0) { const S = O.ledgeM * (1 + .3 * vn(x / 310, z / 310)), y = (h + d) / S + (vn(x / 90, z / 90) - .5) * .8, f = y - Math.floor(y), t = ss(.30, .70, f); d += (t - f) * S * .85 * O.ledge * ss(.45, .95, sl); }
+  return d;
+}
+function roadSegs(x0, z0, x1, z1, r) { const out = [], C = 64, seen = new Set(); for (let i = Math.floor((x0 - r) / C); i <= Math.floor((x1 + r) / C); i++) for (let j = Math.floor((z0 - r) / C); j <= Math.floor((z1 + r) / C); j++) for (const k of segGrid.get(i * 65536 + j) || []) if (!seen.has(k)) { seen.add(k); out.push(k); } return out; }
+const segD2 = (k, x, z) => { const a = k * 4, ax = seg[a], az = seg[a + 1], dx = seg[a + 2] - ax, dz = seg[a + 3] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), u = ax + dx * t - x, v = az + dz * t - z; return u * u + v * v; };
+
+function light(x, z, h, o, k) {                                             // the sun past the land, and how much sky is open
+  let vis = 1; const f = Math.hypot(sun[0], sun[2]) || 1, sx = sun[0] / f, sz = sun[2] / f, te = sun[1] / f;
+  for (let t = 14; t < 9000 && vis > -1; t *= 1.17) { const e = (h + 2 + t * te - base(x + sx * t, z + sz * t)) / (t * .03 + 1.5); if (e < vis) vis = e; if (h + t * te > O.top) break; }
+  let sky = 0; for (let a = 0; a < 8; a++) { const c = Math.cos(a * .7854 + .3), s = Math.sin(a * .7854 + .3); let m = 0; for (let t = 18; t < 700; t *= 1.9) m = Math.max(m, (base(x + c * t, z + s * t) - h) / t); sky += 1 / (1 + m * m); }
+  o[k] = 255 * ss(-1, 1, vis); o[k + 1] = 255 * sky / 8;
+}
+
+const N = 128, C = 2;
+function tile(ti, tj) {
+  const x0 = ti * 256 - 2048, z0 = tj * 256 - 2048, W = N + 2, H = new Float32Array(N * N), full = new Float32Array(W * W), info = new Uint16Array(N * N * 4), road = new Float32Array(W * W).fill(40);
+  const segs = roadSegs(x0, z0, x0 + 256, z0 + 256, 48), near = segs.length > 0;
+  // the landscape itself: every cell by the road, every 8 m elsewhere (its own data is 10 m) with a smooth curve between
+  if (near) { for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) { const x = x0 + (i - 1) * C, z = z0 + (j - 1) * C; let d = 1600; for (const k of segs) { const q = segD2(k, x, z); if (q < d) d = q; } road[j * W + i] = Math.sqrt(d); } }
+  const G = 37, S = 8, g = new Float32Array(G * G); for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const x = x0 + (i - 2) * S, z = z0 + (j - 2) * S; g[j * G + i] = near ? L.heightAt(x, z) : base(x, z); }
+  const cub = (t) => [.5 * (-t + 2 * t * t - t ** 3), .5 * (2 - 5 * t * t + 3 * t ** 3), .5 * (t + 4 * t * t - 3 * t ** 3), .5 * (-t * t + t ** 3)], K = [0, .25, .5, .75].map(cub);
+  const smooth = (i, j) => { const a = i + 7, b = j + 7, gi = a >> 2, gj = b >> 2, u = K[a & 3], v = K[b & 3]; let r = 0; for (let m = 0; m < 4; m++) { const q = (gj - 1 + m) * G + gi - 1; r += v[m] * (u[0] * g[q] + u[1] * g[q + 1] + u[2] * g[q + 2] + u[3] * g[q + 3]); } return r; };   // (grid index 2 is x0; i = 1 is x0)
+  // 8 m: light, shoreline, cover
+  const M = 32, li = new Uint8Array(M * M * 4), sh = new Uint16Array(M * M), cv = new Uint8Array(M * M * 4), mask = new Float32Array(34 * 34), wet = new Float32Array(34 * 34);
+  for (let j = 0; j < 34; j++) for (let i = 0; i < 34; i++) {
+    const x = x0 + (i - 1) * 8 + 3, z = z0 + (j - 1) * 8 + 3, h = base(x, z), v = L.vegetationAt ? L.vegetationAt(x, z) : { forest: 0, scrub: .3 }, d = L.shore ? L.shore.sample(x, z) ?? 300 : 300, k = j * 34 + i;
+    let m = ss(4, 26, Math.abs(d)); if (v.lc === 10) m *= .12; else if (v.lc === 5 || v.lc === 13 || v.lc === 4) m *= .4;
+    const b = houses.get(Math.floor(x / 32) * 65536 + Math.floor(z / 32)); if (b) for (const [bx, bz, br] of b) m *= ss(br + 3, br + 22, Math.hypot(bx - x, bz - z));
+    mask[k] = m; const ring = (base(x + 26, z) + base(x - 26, z) + base(x, z + 26) + base(x, z - 26)) / 4; wet[k] = Math.max(0, Math.min(1, (ring - h) / 7 + (v.valley || 0) * .35));
+    if (i > 0 && j > 0 && i < 33 && j < 33) { const q = (j - 1) * M + i - 1; light(x, z, h, li, q * 4); sh[q] = F16(Math.max(-300, Math.min(300, d))); cv[q * 4] = 255 * (v.forest || 0); cv[q * 4 + 1] = 255 * (v.moist ?? .5); cv[q * 4 + 2] = 255 * Math.max(v.lc === 7 || v.lc === 8 ? .9 : 0, v.alpine || 0, 0); cv[q * 4 + 3] = v.lc === 10 || L.pavedAt?.(x, z) ? 255 : v.lc === 5 ? 170 : v.lc === 4 || v.lc === 13 ? 100 : 0; if (v.ice) cv[q * 4 + 2] = 255; }
+  }
+  const lerp = (A, i, j) => { const u = Math.max(0, Math.min(32.99, (i * 2 + 3) / 8)), v = Math.max(0, Math.min(32.99, (j * 2 + 3) / 8)), a = u | 0, b = v | 0, p = u - a, q = v - b, k = b * 34 + a; return (A[k] * (1 - p) + A[k + 1] * p) * (1 - q) + (A[k + 34] * (1 - p) + A[k + 35] * p) * q; };
+  for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) {
+    const x = x0 + (i - 1) * C, z = z0 + (j - 1) * C, k = j * W + i, d = road[k]; let h = d < 40 ? L.heightAt(x, z) : smooth(i, j);
+    const m = lerp(mask, i, j) * ss(O.clear0, O.clear1, d); if (m > .004) { const gx = (smooth(Math.min(W - 1, i + 4), j) - smooth(Math.max(0, i - 4), j)) / ((Math.min(W - 1, i + 4) - Math.max(0, i - 4)) * C), gz = (smooth(i, Math.min(W - 1, j + 4)) - smooth(i, Math.max(0, j - 4))) / ((Math.min(W - 1, j + 4) - Math.max(0, j - 4)) * C); h += detail(x, z, h, gx, gz, false) * m; }
+    full[k] = h;
+  }
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = (j + 1) * W + i + 1, q = j * N + i; H[q] = full[k]; info[q * 4] = F16((full[k + 1] - full[k - 1]) / 4); info[q * 4 + 1] = F16((full[k + W] - full[k - W]) / 4); info[q * 4 + 2] = F16(lerp(wet, i + 1, j + 1)); info[q * 4 + 3] = F16(Math.min(40, road[k]) / 40); }
+  return { H, info, li, sh, cv };
+}
+function farField(cx, cz) {                                                 // 32 km square, 32 m cells; its light and cover every 64 m
+  const n = 1024, c = 32, x0 = Math.round(cx / 2048) * 2048 - n * c / 2, z0 = Math.round(cz / 2048) * 2048 - n * c / 2, B = new Float32Array(n * n), H = new Float32Array(n * n), m = 512, I = new Uint8Array(m * m * 4);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) B[j * n + i] = base(x0 + i * c, z0 + j * c);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i, h = B[k], gx = (B[j * n + Math.min(n - 1, i + 1)] - B[j * n + Math.max(0, i - 1)]) / 64, gz = (B[Math.min(n - 1, j + 1) * n + i] - B[Math.max(0, j - 1) * n + i]) / 64; H[k] = h > sea + 2 ? h + detail(x0 + i * c, z0 + j * c, h, gx, gz, true) * .8 : h; }
+  const o = [0, 0]; for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) { const x = x0 + (i * 2 + .5) * c, z = z0 + (j * 2 + .5) * c, h = base(x, z), k = (j * m + i) * 4; light(x, z, h, o, 0); I[k] = o[0]; I[k + 1] = o[1]; const v = L.vegetationAt(x, z); I[k + 2] = 255 * (v.forest || 0); I[k + 3] = 255 * Math.max(v.lc === 7 || v.lc === 8 ? .9 : 0, v.alpine || 0, v.ice || 0); }
+  return { H, I, x0, z0, n, c };
+}
+
+globalThis.onmessage = ({ data: m }) => {
+  try {
+    if (m.t === 'init') {
+      const route = { ...m.route, scene: m.scene }, proj = makeProjection(m.origin[0], m.origin[1]), index = makeRouteIndex(route, proj); O = m.opts; P = proj; sun = m.sun; sea = m.sea;
+      L = makeRealCoastLandscape(m.scene, proj, index, route); T = L.terrain; const [dr, di] = denseRoad(route, index), n = dr.dist.length - 1; seg = new Float64Array(n * 4); segGrid = new Map();
+      for (let k = 0; k < n; k++) { seg.set([di.xs[k], di.zs[k], di.xs[k + 1], di.zs[k + 1]], k * 4); const key = Math.floor(di.xs[k] / 64) * 65536 + Math.floor(di.zs[k] / 64); (segGrid.get(key) || segGrid.set(key, []).get(key)).push(k); }
+      houses = new Map(); for (let i = 0; i < m.houses.length; i += 3) { const [x, z, r] = m.houses.subarray(i, i + 3), R = r + 22; for (let a = Math.floor((x - R) / 32); a <= Math.floor((x + R) / 32); a++) for (let b = Math.floor((z - R) / 32); b <= Math.floor((z + R) / 32); b++) { const key = a * 65536 + b; (houses.get(key) || houses.set(key, []).get(key)).push([x, z, r]); } }
+      if (m.farLand) { const f = m.farLand, H = new Int16Array(Uint8Array.from(atob(f.h), (c) => c.charCodeAt(0)).buffer), n = f.n, ky = 110540, kx = 111320 * Math.cos((f.center[0] * Math.PI) / 180), low = m.scene.sea;
+        far = (x, z) => { const { lat, lon } = proj.toLatLon(x, z), u = Math.max(0, Math.min(n - 1.001, ((lon - f.center[1]) * kx) / f.cellM + (n - 1) / 2)), v = Math.max(0, Math.min(n - 1.001, (n - 1) / 2 - ((lat - f.center[0]) * ky) / f.cellM)), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * n + i, h = f.base + (H[k] * (1 - a) + H[k + 1] * a) * (1 - b) + (H[k + n] * (1 - a) + H[k + n + 1] * a) * b; return low && h < 3 ? -40 : h; }; }
+      let top = -1e9; for (let i = 0; i < 90; i++) for (let j = 0; j < 90; j++) top = Math.max(top, T.at(T.x0 + (T.x1 - T.x0) * i / 89, T.z0 + (T.z1 - T.z0) * j / 89)); O.top = top + 300;
+      postMessage({ t: 'ready' });
+    } else if (m.t === 'sun') { sun = m.sun; }
+    else if (m.t === 'tile') { const r = tile(m.i, m.j); postMessage({ t: 'tile', i: m.i, j: m.j, v: m.v, ...r }, [r.H.buffer, r.info.buffer, r.li.buffer, r.sh.buffer, r.cv.buffer]); }
+    else if (m.t === 'far') { const r = farField(m.x, m.z); postMessage({ t: 'far', v: m.v, ...r }, [r.H.buffer, r.I.buffer]); }
+  } catch (err) { postMessage({ t: 'error', message: `${err.message} ${(err.stack || '').split('\n')[1] || ''}`, of: m.t }); }
+};
