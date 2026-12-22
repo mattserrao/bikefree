@@ -16,8 +16,6 @@ test('CNY and SKAN rules are the defaults; PGH pins the city preset (with the ot
     const p = mapProfile(graph(id));
     assert.equal(p.light, 'golden-upstate'); assert.equal(p.roads, 'worn'); assert.equal(p.dressing, 'country'); assert.equal(p.life, 'cyclists');
   }
-  const pgh = mapProfile(graph('pgh'));
-  assert.equal(pgh.light, 'golden-upstate'); assert.equal(pgh.dressing, 'city');   // (user, 26 Nov: PGH's lighting matches the other maps) assert.equal(pgh.life, 'none');
   // SKAN pins what it drew before the profiles (no visual change): its lakefront rule, home classes and styles
   const skan = mapProfile(graph('skan'));
   assert.equal(skan.hideInWater, true); assert.equal(skan.classifyHomes, 'by-neighbours');
@@ -27,7 +25,7 @@ test('CNY and SKAN rules are the defaults; PGH pins the city preset (with the ot
 });
 
 test('graph maps lint clean against the shared schema', () => {
-  for (const id of ['pgh', 'cny', 'skan']) assert.deepEqual(lintGraphMap(graph(id), { presets: PROFILE_PRESETS, effects: EFFECT_NAMES }), [], id);
+  for (const id of ['cny', 'skan']) assert.deepEqual(lintGraphMap(graph(id), { presets: PROFILE_PRESETS, effects: EFFECT_NAMES }), [], id);
   assert.ok(lintGraphMap({ profile: 'nope' }, { presets: PROFILE_PRESETS, effects: EFFECT_NAMES }).length);
   assert.ok(lintGraphMap({ effects: { glitter: {} } }, { presets: PROFILE_PRESETS, effects: EFFECT_NAMES }).length);
 });

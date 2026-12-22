@@ -1,0 +1,83 @@
+{
+ "note": "What the free-ride PGH map gave (removed 21 Dec 2026 for the Pittsburgh route): shown to riders who earned it, never offered again",
+ "achievements": [
+  {
+   "id": "pgh-bridges",
+   "name": "City of Bridges",
+   "description": "Ride over all 16 of Pittsburgh's rideable river and valley bridges",
+   "icon": "bridge"
+  },
+  {
+   "id": "pgh-three-rivers",
+   "name": "Three Rivers",
+   "description": "Cross the Allegheny, the Monongahela and the Ohio",
+   "icon": "river"
+  },
+  {
+   "id": "pgh-three-rivers-ride",
+   "name": "Three Rivers in a Day",
+   "description": "Cross the Allegheny, the Monongahela and the Ohio in one ride",
+   "icon": "river"
+  },
+  {
+   "id": "pgh-inclines",
+   "name": "Up the Inclines",
+   "description": "Ride up to the tops of both inclines on Mount Washington",
+   "icon": "landmark"
+  },
+  {
+   "id": "pgh-grandview",
+   "name": "Grandview",
+   "description": "Pass every overlook on Grandview Avenue (14)",
+   "icon": "view"
+  },
+  {
+   "id": "pgh-stadiums",
+   "name": "Game Day",
+   "description": "Ride past PNC Park and Acrisure Stadium",
+   "icon": "landmark"
+  },
+  {
+   "id": "pgh-brosville",
+   "name": "Dirty Dozen",
+   "description": "Climb Brosville Street, the steepest timed climb in the city",
+   "icon": "kom"
+  },
+  {
+   "id": "pgh-first-kom",
+   "name": "First climb in Pittsburgh",
+   "description": "Complete any timed climb in Pittsburgh",
+   "icon": "kom"
+  },
+  {
+   "id": "pgh-all-koms",
+   "name": "King of the Hills",
+   "description": "Complete every timed climb in Pittsburgh (8)",
+   "icon": "kom"
+  },
+  {
+   "id": "pgh-all-sprints",
+   "name": "Pittsburgh sprinter",
+   "description": "Complete every sprint in Pittsburgh (2)",
+   "icon": "sprint"
+  },
+  {
+   "id": "pgh-ride-40",
+   "name": "Big day out in Pittsburgh",
+   "description": "Ride 13 km in Pittsburgh in one ride",
+   "icon": "distance"
+  },
+  {
+   "id": "pgh-total-100",
+   "name": "100 km in Pittsburgh",
+   "description": "Ride 100 km in Pittsburgh",
+   "icon": "distance"
+  },
+  {
+   "id": "pgh-total-500",
+   "name": "Pittsburgh regular",
+   "description": "Ride 500 km in Pittsburgh",
+   "icon": "distance"
+  }
+ ]
+}

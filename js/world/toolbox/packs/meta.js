@@ -204,13 +204,13 @@ export const PACK_META = {
     region: 'Møre og Romsdal and Lofoten, Norway',
     firstUsedBy: 'atlantic',
     description: 'Downy birch, rowan, grey alder, Scots pine; juniper, willow, heather, bilberry; meadow grass, lyme grass, cotton grass, fireweed, harebells, buttercups, bracken; gneiss and smooth shore rock; for winter, bare birches, frosted grass and snow drifts.',
-    variants: { bjork: 2, rogn: 1, older: 1, furu: 3, vinterbjork: 2 },
+    variants: { bjork: 2, rogn: 1, older: 1, furu: 3, vinterbjork: 2, vintereik: 3, snogran: 2 },
     flowerZones: {
       valley: ['smorblomst', 'geitrams', 'blaklokke'], subalpine: ['blaklokke', 'myrull'], alpine: ['myrull'], east: ['smorblomst'], creek: ['myrull', 'geitrams'],
     },
     groundcover: ['gress', 'eng', 'strandrug', 'bregne', 'myrull', 'geitrams', 'blaklokke', 'smorblomst', 'frostgress', 'sno0', 'lyng', 'blabar'],
     models: {
-      trees: lods(['bjork0', 'bjork1', 'rogn0', 'older0', 'furu0', 'furu1', 'furu2', 'vinterbjork0', 'vinterbjork1']),
+      trees: lods(['bjork0', 'bjork1', 'rogn0', 'older0', 'furu0', 'furu1', 'furu2', 'vinterbjork0', 'vinterbjork1', 'vintereik0', 'vintereik1', 'vintereik2', 'snogran0', 'snogran1']),
       shrubs: ['einer', 'vier', 'lyng', 'blabar'],
       grasses: ['gress', 'eng', 'strandrug', 'bregne', 'frostgress'],
       flowers: ['myrull', 'geitrams', 'blaklokke', 'smorblomst'],

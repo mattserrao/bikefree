@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from citylib import net, osm_source, provenance  # noqa: E402
 UA = {'User-Agent': 'bikefree-route-builder/0.13 (personal project)'}
 TILE = 0.02
-MAPS = ['pgh', 'cny', 'skan', 'outwest']
+MAPS = ['cny', 'skan', 'outwest']
 QUICK = {'burger', 'pizza', 'chicken', 'sandwich', 'hot_dog', 'fried_chicken', 'donut', 'ice_cream', 'mexican'}
 
 

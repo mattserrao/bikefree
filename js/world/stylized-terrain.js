@@ -362,7 +362,9 @@ export class StylizedTerrain {
       const toLocal = (la, lo) => this.proj.toLocal(la, lo), heightAt = (x, z) => this.heightAt(x, z), low = this.qualityKey === 'low';
       // [central park, 19 Dec 2026] named towers at their real places (toolbox/city/skyline.js), in place of the map's plain ones
       let sky = null; if (CB.skyline) { yield { wait: import('./toolbox/city/skyline.js').then((x) => x.loadSkyline(CB.skyline, { toLocal, heightAt, low, lit: .5 * (CB.dusk || 0) })).then((x) => { sky = x; }, (e) => console.warn(`skyline: ${e.message}`)) }; if (sky) { sky.add(this.group); this.skyline = sky; } }
-      const plan = m.planCity(sky ? this.footprintPlan.buildings.filter((b) => !sky.covers(b.x, b.z)) : this.footprintPlan.buildings, this.index, this.config.oldTown ? { ...CB, fronts: this.config.oldTown.stretches } : CB, toLocal, this.route.dist);
+      // [pittsburgh, 21 Dec 2026] landmarks and bridges from one baked file, drawn with the city's own walls (toolbox/city/baked-landmarks.js); the map's own buildings there go first, or their neighbours keep a blank wall towards them
+      let BK = null; if (CB.baked) yield { wait: import('./toolbox/city/baked-landmarks.js').then((x) => x.loadBaked({ snow: CB.snow, ...CB.baked }, { toLocal })).then((x) => { BK = x; }, (e) => console.warn(`landmarks: ${e.message}`)) };
+      const plan = m.planCity(this.footprintPlan.buildings.filter((b) => !sky?.covers(b.x, b.z) && !BK?.covers(b.x, b.z)), this.index, this.config.oldTown ? { ...CB, fronts: this.config.oldTown.stretches } : CB, toLocal, this.route.dist);
       this.footprintPlan = { ...this.footprintPlan, buildings: plan.map((b) => ({ x: b.x, z: b.z, pts: b.pts, s: b.s, r: Math.max(...b.pts.map(([x, z]) => Math.hypot(x - b.x, z - b.z))), kind: 'commercial', levels: 0, height: b.H, name: b.name })) };
       // the avenue first: what stands beside the road stands on it, not on the ground 0.6 m under it
       if (this.config.avenue && this.landscape.frameAt) { let a = null; yield { wait: import('./toolbox/roadside/avenue.js').then((x) => { a = x; }) }; this.avenue = new a.Avenue(this.group, this.landscape, this.route, this.index, this.config.avenue, { buildings: this.footprintPlan.buildings, low }); }
@@ -370,8 +372,9 @@ export class StylizedTerrain {
       if (this.config.parkGrounds) { let g = null, G = null; yield { wait: import('./toolbox/landscape/park-grounds.js').then(async (x) => { g = x; G = await x.loadGrounds(this.config.parkGrounds); }).catch((e) => { G = null; console.warn(`park grounds: ${e.message}`); }) }; if (G) { const o = { toLocal, heightAt, index: this.index, low, avenue: this.avenue }; this._grounds = { g, G, o }; if (G.edge) this.parkEdge = new g.ParkEdge(this.group, G, this.config.parkGrounds, { ...o, buildings: this.footprintPlan.buildings }); this.parkPaths = new g.ParkPaths(this.group, G, this.config.parkGrounds, o); this._parkTiles = G.treeTiles(o); this._plantPark(); } }
       const floorAt = (x, z) => this.avenue?.groundAt(x, z) ?? heightAt(x, z), crowded = (s) => (this.config.raceDay?.crowd || []).some((c) => (c.perM ?? .3) >= .2 && s > c.fromM - 4 && s < c.toM + 4);
       // [tokyo, second pass] the street's own light (toolbox/city/street-light.js): shop fronts, signs, lamps
-      let light = null; if (CB.dusk && CB.streetLight !== 0) { let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (let i = 0; i < this.index.xs.length; i++) { x0 = Math.min(x0, this.index.xs[i]); x1 = Math.max(x1, this.index.xs[i]); z0 = Math.min(z0, this.index.zs[i]); z1 = Math.max(z1, this.index.zs[i]); } light = new SL.StreetLight({ x0: x0 - 90, z0: z0 - 90, x1: x1 + 90, z1: z1 + 90 }, { cellM: low ? 3.5 : 2.5, k: CB.streetLight ?? 1 }); }
+      let light = null; if (CB.dusk && CB.streetLight !== 0) { let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (let i = 0; i < this.index.xs.length; i++) { x0 = Math.min(x0, this.index.xs[i]); x1 = Math.max(x1, this.index.xs[i]); z0 = Math.min(z0, this.index.zs[i]); z1 = Math.max(z1, this.index.zs[i]); } light = new SL.StreetLight({ x0: x0 - 90, z0: z0 - 90, x1: x1 + 90, z1: z1 + 90 }, { cellM: CB.lightCellM ? CB.lightCellM * (low ? 1.4 : 1) : low ? 3.5 : 2.5, k: CB.streetLight ?? 1, ...(CB.lightHighM ? { y0: CB.lightHighM[0], highM: CB.lightHighM[1] } : {}) }); }
       let extra = null; if (CB.landmarks) { let lm = null; yield { wait: import('./toolbox/city/tokyo-landmarks.js').then((x) => { lm = x; }) }; extra = (chunk, K) => lm.build(chunk, K, { toLocal, heightAt: floorAt, low, light, list: CB.landmarks.map((q) => q.kind === 'arches' ? { ...q, spots: (this._routePlace || []).filter((b) => b.asset === 'jp_koka').map((b) => ({ x: b.x, z: b.z, y: b.yAbs ?? 0, fx: Math.cos((b.rot || 0) * Math.PI / 180), fz: -Math.sin((b.rot || 0) * Math.PI / 180) })) } : q.kind === 'stands' ? { ...q, look: this.config.streetPeople?.look, spots: (this._routePlace || []).filter((b) => b.asset === 'cp_stand').map((b) => ({ x: b.x, z: b.z, rot: b.rot || 0 })) } : q.kind === 'boaters' ? { ...q, look: this.config.streetPeople?.look, boats: (this._routePlace || []).filter((b) => b.asset === 'jp_boto').map((b) => ({ x: b.x, z: b.z, y: b.yAbs ?? 0, rot: b.rot || 0 })) } : q), avenue: this.avenue, frameAt: (s) => this.landscape.frameAt(s), crowdAt: crowded }); }
+      if (BK) { const own = extra; extra = (chunk, K) => { own?.(chunk, K); BK.add(chunk, K, { heightAt, low, near: (x, z) => this.index.nearest(x, z, 4000)?.d ?? 1e9 }); }; }
       this.cityBlocks = new m.CityBlocks(this.group, plan, { heightAt: floorAt, cfg: CB, low, extra, light, rooms: m.roomSheet(low, this.renderer), far: data && m.farBlocks(data, CB.far, toLocal, heightAt, { step: low ? 3 : 1, sights: plan.sights }) });
       // [tokyo's park] old cherries over the road and the water, and their petals (toolbox/vegetation/sakura-grove.js)
       if (this.config.sakura && this.avenue) {
@@ -385,6 +388,15 @@ export class StylizedTerrain {
         if (this.config.street.escort) { this._moto = { asset: 'motobike', x: 0, y: -50, z: 0, rot: 0, paint: '#f4f5f4' }; if (!this.parkEdge) list.push(this._moto); }
         this.streetKit = new SK.StreetKit(this.group, kitData, list, { low, sky: CB.sky }); this.streetList = list; if (this.parkEdge) this.trafficKit = new SK.StreetKit(this.group, kitData, [...this.parkEdge.moving, ...(this._moto ? [this._moto] : [])], { low, sky: CB.sky, name: 'Traffic' });   // (what moves has a batch of its own: a batch sends every thing's place again when one of them moves)
         if (light) for (const q of list) { if (q.asset === 'lamp') light.spot(q.x, q.z, 15, '#ffe0b0', .95); else if (q.asset === 'gaslamp') light.spot(q.x, q.z, 10, '#ffd49a', .95); else if (q.asset === 'jihans') light.spot(q.x, q.z, 6, '#dfeeff', .9); else if (q.asset === 'busstop' || q.asset === 'chika' || q.asset === 'koban') light.spot(q.x, q.z, 8, '#fff0d4', .9); else if (q.asset === 'chochins' || q.asset === 'izaka') light.spot(q.x, q.z, 6, '#ff8a50', .7); else if (q.asset === 'funsui') light.spot(q.x, q.z, 16, '#cfefff', .7); else if (q.asset === 'toro' || q.asset === 'mon') light.spot(q.x, q.z, 6, '#ffd08a', .5); }
+      }
+      // [pittsburgh, 21 Dec 2026] what goes by itself beside the road: a train, towboats, an incline's cars, sledges (toolbox/city/street-movers.js)
+      if (SK && kitData && this.config.street.movers?.length && this.landscape.frameAt) { let mv = null; yield { wait: import('./toolbox/city/street-movers.js').then((x) => { mv = x; }) }; this.movers = new mv.StreetMovers(this.group, SK.StreetKit, kitData, this.config.street.movers, { frameAt: (s) => this.landscape.frameAt(s), heightAt: floorAt, toLocal, low, sky: CB.sky }); }
+      // [pittsburgh, 21 Dec 2026] strings of lights the whole way (toolbox/city/festive.js, toolbox/atmosphere/festive-lights.js)
+      if (this.config.festive && this.landscape.frameAt) {
+        let P = null, L = null; yield { wait: Promise.all([import('./toolbox/city/festive.js').then((x) => { P = x; }), import('./toolbox/atmosphere/festive-lights.js').then((x) => { L = x; })]) }; const E = this.config.festive;
+        const strings = P.planFestive({ ...E, trees: (E.trees || []).map((t) => { const q = toLocal(t.lat, t.lon); return { ...t, at: [q.x, t.y ?? heightAt(q.x, q.z), q.z] }; }) }, { plan, list: this.streetList || [], kit: kitData || {}, baked: BK, frameAt: (s) => this.landscape.frameAt(s), avenue: this.avenue, end: this.route.dist.at(-1), low });
+        this.festive = new L.FestiveLights(this.group, strings, { low, k: E.k ?? 1 });
+        if (light && kitData?.glow) for (const q of this.streetList || []) { const g = kitData.glow[q.asset]; if (g) light.spot(q.x, q.z, g[0], g[1], g[2]); }
       }
       if (light) { light.ground(floorAt); this.streetLight = light.bake(); }
     }
@@ -602,7 +614,7 @@ export class StylizedTerrain {
     for (const m of mats) matchRoad(m, this.config.avenue); if (world.weather) world.weather._wetRoad({ isGroup: true, children: [{ material: this.avenue.surface }] }); if (!L) return;
     for (const m of mats) L.surface(m, wet); L.surface(this.avenue.surface, wet); L.light(this.avenue.paint, { k: .8, up: .05 }); L.light(this.cityBlocks.group, { k: .62, up: .17 });
     if (this.grove) { L.light(this.grove.group, { k: .55, up: .07 }); L.light(this.petalFall.material, { k: .8, up: .1 }); }
-    if (this.streetKit) L.light(this.streetKit.group, { k: .72, up: .12 }); for (const g of [this.raceDay?.group, this.streetPeople?.group]) if (g) L.light(g, { k: .62, up: .1, wrap: .1, pale: .55 }); if (this.streetPeople) this.streetPeople.light = (o) => L.light(o, { k: .7, up: .1 }); for (const g of [this.placed?.group, this.verge?.group, this.boards?.group]) if (g) L.light(g, { k: .7, up: .14 });
+    if (this.streetKit) L.light(this.streetKit.group, { k: .72, up: .12 }); if (this.movers) L.light(this.movers.group, { k: .6, up: .12 }); for (const g of [this.raceDay?.group, this.streetPeople?.group]) if (g) L.light(g, { k: .62, up: .1, wrap: .1, pale: .55 }); if (this.streetPeople) this.streetPeople.light = (o) => L.light(o, { k: .7, up: .1 }); for (const g of [this.placed?.group, this.verge?.group, this.boards?.group]) if (g) L.light(g, { k: .7, up: .14 });
   }
   /** [11 Dec, segments on every map] The timed segments' gantries (toolbox/roadside/segment-arches.js) from the route's
    *  segments file (routes/cities/<scene>-segments.json, tools/segments/build_segments.mjs), when it has one — built
@@ -1057,6 +1069,14 @@ export class StylizedTerrain {
     for (const m of this.mistMeshes || []) m.visible = this.mistOpacity.value > 0;
   }
 
+  /** The floor's colour in the mapped woods (treeRows plots with "ground"), or null. */
+  _woodFloor(x, z) {
+    if (this._woods === undefined) { const C = 14, set = new Map(); for (const w of this.config.treeRows || []) if (w.ring && w.ground) { const col = new THREE.Color(w.ground), P = w.ring.map(([a, b]) => this.proj.toLocal(a, b)), zs = P.map((p) => p.z), z1 = Math.max(...zs);
+      for (let r = Math.floor(Math.min(...zs) / C); r <= z1 / C; r++) { const zc = (r + .5) * C, X = []; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (P[i].z > zc !== P[j].z > zc) X.push(P[i].x + (zc - P[i].z) / (P[j].z - P[i].z) * (P[j].x - P[i].x)); X.sort((a, b) => a - b); for (let i = 0; i + 1 < X.length; i += 2) for (let q = Math.round(X[i] / C); q < Math.round(X[i + 1] / C); q++) set.set(`${q},${r}`, col); } }
+      this._woods = set.size ? { C, set } : null; }
+    return this._woods ? this._woods.set.get(`${Math.floor(x / this._woods.C)},${Math.floor(z / this._woods.C)}`) || null : null;
+  }
+
   _makeLandmarks() {
     for (const landmark of this.landscape.landmarks) {
       const asset = this.kit.assets[landmark.asset];
@@ -1120,6 +1140,8 @@ export class StylizedTerrain {
         else if (v.lc === 7 && P.rock) c.lerp(P.rock, .55);
         // [colombia 2, 17 Dec] vegetation.zones.high.ground: the turf's colour above that height (the páramo's straw and peat)
         const HG = this.config.vegetation?.zones?.high; if (HG?.ground) c.lerp(this._highGround ||= new THREE.Color(HG.ground), smoothstep(-(HG.overM || 80), HG.overM || 80, y - HG.aboveM + (vnoise(px / 40, pz / 40) - .5) * 60) * (.62 + .3 * vnoise(px / 23, pz / 23)));
+        // [pittsburgh, 21 Dec 2026] a wood's own floor under the trees of a treeRows plot with "ground": bare twigs and leaves through the snow
+        const wd = this._woodFloor(px, pz); if (wd) c.lerp(wd, .45 + .4 * vnoise(px / 19, pz / 19));
         c.lerp(P.rock, smoothstep(.5, 1.2, rise) * .7);
         // ([italy] palette.alpineScree 0–1: pale broken rock through the turf above the treeline — the Dolomites)
         if (P.scree && this.config.palette.alpineScree) c.lerp(P.scree, Math.min(1, this.config.palette.alpineScree) * smoothstep(-150, 220, y - (this.config.treelineM ?? 1950)) * smoothstep(.3 - Math.max(0, this.config.palette.alpineScree - 1) * .6, .62 - Math.max(0, this.config.palette.alpineScree - 1) * .6, vnoise(px / 62, pz / 62) * .6 + vnoise(px / 17, pz / 17) * .4 + rise * .25));
@@ -1143,7 +1165,7 @@ export class StylizedTerrain {
       }
       if (this.forest) {
         const cover = this.forest.cover(px, pz);
-        canopy.push(cover);
+        canopy.push(this._woods && this._woodFloor(px, pz) ? 1 : cover);
         if (floor) c.lerp(floor, cover * .75);
       }
       const paved = this.landscape.pavedAt?.(px, pz);   // [italy] a town's paving
@@ -1960,8 +1982,8 @@ export class StylizedTerrain {
     this.smallBirds?.tick(dt, camera);
     this.visitors?.tick(dt, camera);
     { const w = (this.uniforms.bfWet?.value ?? 0) > .25 ? 1 : 0; if (climate().wet !== w && (climate().wet > .25 ? 1 : 0) !== w) setClimate(climateOf(this.config, w)); }   // (it came on to rain: coats, hoods)
-    this.raceDay?.tick(dt, camera); this.streetPeople?.tick(dt, camera); this.scenePeople?.tick(camera); this.trains?.tick(dt); this.streetKit?.tick(dt, camera); if (this.parkEdge) { this.trafficKit?.tick(dt, camera); this.parkEdge.tick(dt, this.trafficKit, camera); this._cullPark(camera); } this._escort(dt, camera); this.grove?.tick(dt, this.camera?.getWorldDirection ? this.camera : camera); this.petalFall?.tick(dt);
-    this.aurora?.tick(dt, camera);
+    this.raceDay?.tick(dt, camera); this.streetPeople?.tick(dt, camera); this.scenePeople?.tick(camera); this.trains?.tick(dt); this.streetKit?.tick(dt, camera); this.movers?.tick(dt, camera); if (this.parkEdge) { this.trafficKit?.tick(dt, camera); this.parkEdge.tick(dt, this.trafficKit, camera); this._cullPark(camera); } this._escort(dt, camera); this.grove?.tick(dt, this.camera?.getWorldDirection ? this.camera : camera); this.petalFall?.tick(dt);
+    this.aurora?.tick(dt, camera); this.festive?.tick(dt, camera, this.renderer?.domElement?.height); if (this.festive && !this.parkEdge) this._cullPark(camera);
     if (this.petals) { const p = camera?.position || camera, hit = p && this.index.nearest(p.x, p.z, 60); this.petals.tick(dt, camera, hit ? this.route.dist[hit.i] : NaN); }   // [japan]
     this.footprints?.step?.();   // [ascenso polish] the building kit's near detail, a slice a frame
     this.furniture?.tick(camera?.position ? camera : { position: camera });
@@ -2014,7 +2036,7 @@ export class StylizedTerrain {
     this.lakeMeshes?.forEach((m) => m.geometry.dispose());
     this.lakeMaterial?.dispose(); this.mistMaterial?.dispose();
     this.segmentArches?.dispose(); this.segmentArches = null;
-    this.settlement?.dispose(); this.oldTown?.dispose(); this.homes?.dispose(); this.crags?.dispose(); this.scrub?.dispose(); this.footprints?.dispose(); this.cityBlocks?.dispose(); this.skyline?.dispose(); this.parkPaths?.dispose(); this.parkEdge?.dispose(); this.leafCarpet?.dispose(); this.avenue?.dispose(); this.streetKit?.dispose(); this.trafficKit?.dispose(); this.grove?.dispose(); this.petalFall?.dispose(); this.streetLight?.dispose(); this.streetPeople?.dispose(); this.scenePeople?.dispose(); this.trains?.dispose(); this.frontRow?.dispose(); this.furniture?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.eventDay?.dispose(); this.hairpinWalls?.dispose();
+    this.settlement?.dispose(); this.oldTown?.dispose(); this.homes?.dispose(); this.crags?.dispose(); this.scrub?.dispose(); this.footprints?.dispose(); this.cityBlocks?.dispose(); this.festive?.dispose(); this.skyline?.dispose(); this.parkPaths?.dispose(); this.parkEdge?.dispose(); this.leafCarpet?.dispose(); this.avenue?.dispose(); this.streetKit?.dispose(); this.movers?.dispose(); this.trafficKit?.dispose(); this.grove?.dispose(); this.petalFall?.dispose(); this.streetLight?.dispose(); this.streetPeople?.dispose(); this.scenePeople?.dispose(); this.trains?.dispose(); this.frontRow?.dispose(); this.furniture?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.eventDay?.dispose(); this.hairpinWalls?.dispose();
     if (this.clouds) { this.clouds.material.uniforms.map.value.dispose(); this.clouds.material.dispose(); this.clouds.geometry.dispose(); }
     this.peakUniforms?.map.value?.dispose(); this.peakMaterial?.dispose(); this.peakClouds?.geometry.dispose();
     if (this.shadowAsset) { this.shadowAsset.geometry.dispose(); this.shadowAsset.material.map.dispose(); this.shadowAsset.material.dispose(); }
