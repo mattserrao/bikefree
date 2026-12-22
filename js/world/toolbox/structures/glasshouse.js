@@ -225,7 +225,11 @@ export function* buildGlasshousesJob(city) {
   if (!specs.length) return null;
   const out = { frames: [], meshes: [] };
   const uTime = city.uniforms?.uTime || { value: 0 };
-  for (const spec of specs) out.frames.push(yield* buildOneJob(city, spec, out, uTime));
+  for (const spec of specs) {
+    // [pittsburgh showcase, 22 Dec 2026] "look": "winter": the light show, a builder of its own (glasshouse-winter.js)
+    if (spec.look === 'winter') { let m = null; yield { wait: import('./glasshouse-winter.js').then((x) => { m = x; }) }; out.frames.push(yield* m.buildWinter(city, spec, out, uTime)); } else out.frames.push(yield* buildOneJob(city, spec, out, uTime));
+  }
+  const ticks = out.frames.map((f) => f.tick).filter(Boolean); if (ticks.length) out.tick = (dt, camera, h) => { for (const t of ticks) t(dt, camera, h); };
   const domes = out.frames.flatMap((f) => f.domes || []);
   /** [F111] How far (m) the chase camera looks up at (x, z): up into a dome when the rider is under it. */
   out.lookUp = (x, z) => domeLookUp(domes, x, z);

@@ -363,6 +363,7 @@ export class StylizedTerrain {
       // [central park, 19 Dec 2026] named towers at their real places (toolbox/city/skyline.js), in place of the map's plain ones
       let sky = null; if (CB.skyline) { yield { wait: import('./toolbox/city/skyline.js').then((x) => x.loadSkyline(CB.skyline, { toLocal, heightAt, low, lit: .5 * (CB.dusk || 0) })).then((x) => { sky = x; }, (e) => console.warn(`skyline: ${e.message}`)) }; if (sky) { sky.add(this.group); this.skyline = sky; } }
       // [pittsburgh, 21 Dec 2026] landmarks and bridges from one baked file, drawn with the city's own walls (toolbox/city/baked-landmarks.js); the map's own buildings there go first, or their neighbours keep a blank wall towards them
+      if (CB.downtown) { const q = toLocal(...CB.downtown.at); CB.downtown.xz = [q.x, q.z]; }      // (the part of the city dressed as a downtown: city-blocks.js townlights)
       let BK = null; if (CB.baked) yield { wait: import('./toolbox/city/baked-landmarks.js').then((x) => x.loadBaked({ snow: CB.snow, ...CB.baked }, { toLocal })).then((x) => { BK = x; }, (e) => console.warn(`landmarks: ${e.message}`)) };
       const plan = m.planCity(this.footprintPlan.buildings.filter((b) => !sky?.covers(b.x, b.z) && !BK?.covers(b.x, b.z) && !this.landscape.sheltered?.(b.x, b.z, 10)), this.index, this.config.oldTown ? { ...CB, fronts: this.config.oldTown.stretches } : CB, toLocal, this.route.dist);
       this.footprintPlan = { ...this.footprintPlan, buildings: plan.map((b) => ({ x: b.x, z: b.z, pts: b.pts, s: b.s, r: Math.max(...b.pts.map(([x, z]) => Math.hypot(x - b.x, z - b.z))), kind: 'commercial', levels: 0, height: b.H, name: b.name })) };
@@ -376,6 +377,8 @@ export class StylizedTerrain {
       let extra = null; if (CB.landmarks) { let lm = null; yield { wait: import('./toolbox/city/tokyo-landmarks.js').then((x) => { lm = x; }) }; extra = (chunk, K) => lm.build(chunk, K, { toLocal, heightAt: floorAt, low, light, list: CB.landmarks.map((q) => q.kind === 'arches' ? { ...q, spots: (this._routePlace || []).filter((b) => b.asset === 'jp_koka').map((b) => ({ x: b.x, z: b.z, y: b.yAbs ?? 0, fx: Math.cos((b.rot || 0) * Math.PI / 180), fz: -Math.sin((b.rot || 0) * Math.PI / 180) })) } : q.kind === 'stands' ? { ...q, look: this.config.streetPeople?.look, spots: (this._routePlace || []).filter((b) => b.asset === 'cp_stand').map((b) => ({ x: b.x, z: b.z, rot: b.rot || 0 })) } : q.kind === 'boaters' ? { ...q, look: this.config.streetPeople?.look, boats: (this._routePlace || []).filter((b) => b.asset === 'jp_boto').map((b) => ({ x: b.x, z: b.z, y: b.yAbs ?? 0, rot: b.rot || 0 })) } : q), avenue: this.avenue, frameAt: (s) => this.landscape.frameAt(s), crowdAt: crowded }); }
       if (BK) { const own = extra; extra = (chunk, K) => { own?.(chunk, K); BK.add(chunk, K, { heightAt, low, near: (x, z) => this.index.nearest(x, z, 4000)?.d ?? 1e9 }); }; }
       this.cityBlocks = new m.CityBlocks(this.group, plan, { heightAt: floorAt, cfg: CB, low, extra, light, rooms: m.roomSheet(low, this.renderer), far: data && m.farBlocks(data, CB.far, toLocal, heightAt, { step: low ? 3 : 1, sights: plan.sights }) });
+      // [pittsburgh showcase, 22 Dec 2026] the lit city mirrored in its rivers (toolbox/city/river-lights.js)
+      if (CB.riverLights && this.lakeMaterial) { let r = null; yield { wait: import('./toolbox/city/river-lights.js').then((x) => { r = x; }) }; this.riverMap = r.riverLights(this.lakeMaterial, { plan, baked: BK, level: CB.riverLights.level, toLocal, cfg: CB.riverLights }); }
       // [tokyo's park] old cherries over the road and the water, and their petals (toolbox/vegetation/sakura-grove.js)
       if (this.config.sakura && this.avenue) {
         let g = null, G = null; yield { wait: import('./toolbox/vegetation/sakura-grove.js').then(async (x) => { g = x; G = await x.loadGrove(); }).catch((e) => { G = null; console.warn(`cherry grove: ${e.message}`); }) };
@@ -401,7 +404,7 @@ export class StylizedTerrain {
       // [pittsburgh showcase, 22 Dec 2026] a conservatory the road goes through (toolbox/structures/glasshouse.js), its lamps and domes lit after dark
       if (this.config.glasshouses?.length) {
         let g = null, M = null; yield { wait: Promise.all([import('./toolbox/structures/glasshouse.js').then((x) => { g = x; }), import('./toolbox/city/materials.js').then((x) => { M = x; })]) };
-        const night = { value: CB.dusk || 0 }, own = (o) => { (this._glassOwn ||= []).push(o); return o; }, H = { route: this.route, index: this.index, landscape: this.landscape, D: { proj: this.proj }, group: this.group, uniforms: this.uniforms, night, own, qualityKey: this.qualityKey };
+        const night = { value: CB.dusk || 0 }, own = (o) => { (this._glassOwn ||= []).push(o); return o; }, H = { route: this.route, index: this.index, landscape: this.landscape, D: { proj: this.proj }, group: this.group, uniforms: this.uniforms, night, own, qualityKey: this.qualityKey, light };
         H.addGlows = (list, name) => { const geo = own(new THREE.PlaneGeometry(1, 1)), col = new Float32Array(list.length * 3), c = new THREE.Color(), im = new THREE.InstancedMesh(geo, H.glowMaterial ||= own(M.cityGlowMaterial(night)), list.length), m = new THREE.Matrix4(), q0 = new THREE.Quaternion(); list.forEach((e, i) => { im.setMatrixAt(i, m.compose(new THREE.Vector3(e.x, e.y, e.z), q0, new THREE.Vector3(e.size || 3, e.size || 3, e.size || 3))); c.set(e.color || '#ffe2b0').toArray(col, i * 3); if (light && (e.size || 3) < 5) light.spot(e.x, e.z, 9, e.color, .8); }); geo.setAttribute('aGlow', new THREE.InstancedBufferAttribute(col, 3)); im.computeBoundingSphere(); im.name = name; im.renderOrder = 5; this.group.add(im); return im; };
         this.glasshouses = yield* g.buildGlasshousesJob(H);
       }
@@ -1864,7 +1867,7 @@ export class StylizedTerrain {
   _engineTrees() {
     const te = this.config.engine2.trees(this); this._te = te; if (this.routeWoods) for (const n of this.routeWoods.species) this.routeWoods.stages[n] = 1;
     const TE = this.config.streetTrees?.engine; if (TE?.mix) { this._townStages = Object.fromEntries(Object.keys(TE.mix).map((n) => [`tt_${n}`, 1])); if (TE.scatter) this._townScatter = new TownTrees(TE); }
-    if (this.config.treeRows?.length) for (const [key, list] of Object.entries(planTreeRows(this.config.treeRows, this.route, this.index, (x, z) => this.avenue?.groundAt(x, z) ?? this.heightAt(x, z), this.footprintPlan?.buildings, { toLocal: (la, lo) => this.proj.toLocal(la, lo) }))) plantTile(te, key, list.filter((t) => te.kit.species[t.sp]));
+    if (this.config.treeRows?.length) for (const [key, list] of Object.entries(planTreeRows(this.config.treeRows, this.route, this.index, (x, z) => this.avenue?.groundAt(x, z) ?? this.heightAt(x, z), this.footprintPlan?.buildings, { toLocal: (la, lo) => this.proj.toLocal(la, lo), ...(this.config.treeTileM ? { tileM: this.config.treeTileM } : {}) }))) plantTile(te, key, list.filter((t) => te.kit.species[t.sp]));
     this._plantPark(); return te;
   }
   /** [central park] The park's own trees into the engine, once both are there. */
@@ -2001,7 +2004,7 @@ export class StylizedTerrain {
     this.visitors?.tick(dt, camera);
     { const w = (this.uniforms.bfWet?.value ?? 0) > .25 ? 1 : 0; if (climate().wet !== w && (climate().wet > .25 ? 1 : 0) !== w) setClimate(climateOf(this.config, w)); }   // (it came on to rain: coats, hoods)
     this.raceDay?.tick(dt, camera); this.streetPeople?.tick(dt, camera); this.scenePeople?.tick(camera); this.trains?.tick(dt); this.streetKit?.tick(dt, camera); this.movers?.tick(dt, camera); if (this.parkEdge) { this.trafficKit?.tick(dt, camera); this.parkEdge.tick(dt, this.trafficKit, camera); this._cullPark(camera); } this._escort(dt, camera); this.grove?.tick(dt, this.camera?.getWorldDirection ? this.camera : camera); this.petalFall?.tick(dt);
-    this.aurora?.tick(dt, camera); this.festive?.tick(dt, camera, this.renderer?.domElement?.height); if (this.festive && !this.parkEdge) this._cullPark(camera);
+    this.aurora?.tick(dt, camera); this.festive?.tick(dt, camera, this.renderer?.domElement?.height); this.glasshouses?.tick?.(dt, this.camera || camera, this.renderer?.domElement?.height); if (this.festive && !this.parkEdge) this._cullPark(camera);
     if (this.petals) { const p = camera?.position || camera, hit = p && this.index.nearest(p.x, p.z, 60); this.petals.tick(dt, camera, hit ? this.route.dist[hit.i] : NaN); }   // [japan]
     this.footprints?.step?.();   // [ascenso polish] the building kit's near detail, a slice a frame
     this.furniture?.tick(camera?.position ? camera : { position: camera });
@@ -2051,7 +2054,7 @@ export class StylizedTerrain {
     this.landmarkGeometries.forEach((g) => g.dispose()); this.landmarkGeometries.clear();
     this.surf?.geometry.dispose(); this.surf?.material.dispose(); this.landmarks?.dispose(); this.shoreTexture?.dispose(); this.bridges?.dispose(); this.traffic?.dispose(); this.life?.dispose(); this.herds?.dispose(); this.mapLife?.dispose();
     this.ocean?.geometry.dispose(); this.ocean?.material.dispose();   // ([F30] ?.: a build released half way)
-    this.lakeMeshes?.forEach((m) => m.geometry.dispose());
+    this.lakeMeshes?.forEach((m) => m.geometry.dispose()); this.riverMap?.dispose();
     this.lakeMaterial?.dispose(); this.mistMaterial?.dispose();
     this.segmentArches?.dispose(); this.segmentArches = null;
     this.settlement?.dispose(); this.oldTown?.dispose(); this.homes?.dispose(); this.crags?.dispose(); this.scrub?.dispose(); this.footprints?.dispose(); this.cityBlocks?.dispose(); for (const o of this._glassOwn || []) o.dispose?.(); this.festive?.dispose(); this.skyline?.dispose(); this.parkPaths?.dispose(); this.parkEdge?.dispose(); this.leafCarpet?.dispose(); this.avenue?.dispose(); this.streetKit?.dispose(); this.movers?.dispose(); this.trafficKit?.dispose(); this.grove?.dispose(); this.petalFall?.dispose(); this.streetLight?.dispose(); this.streetPeople?.dispose(); this.scenePeople?.dispose(); this.trains?.dispose(); this.frontRow?.dispose(); this.furniture?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.eventDay?.dispose(); this.hairpinWalls?.dispose();

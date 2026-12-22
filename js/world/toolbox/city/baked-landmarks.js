@@ -32,7 +32,7 @@ export async function loadBaked(cfg, { toLocal }) {
         for (let j = 0; j < 3; j++) {
           const o = i9 + j * 3, on = q.n1 ? i * 3 : o, oc = q.c1 ? i * 3 : o, x = P[o] / q.s * k, y = P[o + 1] / q.s * k, z = P[o + 2] / q.s * k, n = [N[on] / 127, N[on + 1] / 127, N[on + 2] / 127]; c.setRGB(C[oc] / 255, C[oc + 1] / 255, C[oc + 2] / 255, THREE.SRGBColorSpace);
           if (cfg.snow && plain && !lit && n[1] > .5) c.lerp(snow, Math.min(1, (n[1] - .5) * 3));
-          if (w) { const [ty, sd, ux, uz, u0, W, v0, H] = w, [fh, bw] = BAY[ty] || BAY[2], n1 = Math.max(1, Math.round(W * k / bw)); S.v(q.x + x, y0 + y, q.z + z, n, c, dark, [(x / k * ux + z / k * uz - u0) * k, (y / k - v0) * k, W * k, H * k], [ty, sd, fh, W * k / n1], [0, .5, .7, 0]); }
+          if (w) { const [ty, sd, ux, uz, u0, W, v0, H] = w, [fh, bw] = BAY[ty] || BAY[2], n1 = Math.max(1, Math.round(W * k / bw)); S.v(q.x + x, y0 + y, q.z + z, n, c, dark, [(x / k * ux + z / k * uz - u0) * k, (y / k - v0) * k, W * k, H * k], [ty, sd, fh, W * k / n1], [0, cfg.lit ?? .5, .7, 0]); }
           else S.v(q.x + x, y0 + y, q.z + z, n, c, dark, [q.x + x, q.z + z, 1, 1], lit ? [-3, 0, 1, 1] : [0, 0, 1, 1], [0, 0, 0, 0]);
         }
       }
