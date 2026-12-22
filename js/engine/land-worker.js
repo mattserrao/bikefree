@@ -7,7 +7,7 @@ import { makeRouteIndex } from '../world/toolbox/core/geo.js';
 import { bank, kerb, under } from './shoulder.js';
 import { denseRoad } from '../world/toolbox/core/road-align.js';
 
-let L = null, T = null, P = null, sun = [0, 1, 0], seg = null, segY = null, segT = null, segGrid = null, houses = null, city = false, far = null, O = null, sea = -1e9;
+let L = null, T = null, P = null, sun = [0, 1, 0], seg = null, segY = null, segT = null, segGrid = null, houses = null, crowd = null, city = false, far = null, O = null, sea = -1e9;
 const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const F16 = (() => { const f = new Float32Array(1), u = new Uint32Array(f.buffer); return (v) => { f[0] = v; const x = u[0], s = (x >>> 16) & 0x8000, e = ((x >>> 23) & 255) - 112; if (e <= 0) return s; if (e > 30) return s | 0x7bff; return s | (e << 10) | ((x >>> 13) & 1023); }; })();
 const hash = (i, j) => { let h = (i * 374761393 + j * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return h ^ (h >>> 16); };
@@ -101,7 +101,7 @@ function tile(ti, tj) {
   for (let j = 0; j < MN; j++) for (let i = 0; i < MN; i++) {
     const x = x0 + (i - 1) * 8 + 3, z = z0 + (j - 1) * 8 + 3, h = base(x, z), k = j * MN + i; T._m(k); const v = T.veg[k], d = L.shore ? L.shore.sample(x, z) ?? 300 : 300;
     const ring = (base(x + 26, z) + base(x - 26, z) + base(x, z + 26) + base(x, z - 26)) / 4; wet[k] = Math.max(0, Math.min(1, (ring - h) / 7 + (v.valley || 0) * .35));
-    if (i > 0 && j > 0 && i < 33 && j < 33) { const q = (j - 1) * M + i - 1; light(x, z, h, li, q * 4); sh[q] = F16(Math.max(-300, Math.min(300, d))); cv[q * 4] = 255 * (v.forest || 0); cv[q * 4 + 1] = 255 * (v.moist ?? .5); cv[q * 4 + 2] = 255 * bareAt(v); cv[q * 4 + 3] = L.pavedAt?.(x, z) || (v.lc === 10 && (city || houses.get(Math.floor(x / 32) * 65536 + Math.floor(z / 32))?.some(([bx, bz, br]) => Math.hypot(bx - x, bz - z) < br + 15) || T.segs.some((k) => segT[k] && segD2(k, x, z) < 900))) ? 255 :   /* (the maps call a road through open country built-up: only by houses is it) */ v.lc === 5 ? 170 : v.lc === 4 || v.lc === 13 ? 100 : 0; }
+    if (i > 0 && j > 0 && i < 33 && j < 33) { const q = (j - 1) * M + i - 1; light(x, z, h, li, q * 4); sh[q] = F16(Math.max(-300, Math.min(300, d))); cv[q * 4] = 255 * (v.forest || 0); cv[q * 4 + 1] = 255 * (v.moist ?? .5); cv[q * 4 + 2] = 255 * bareAt(v); cv[q * 4 + 3] = L.pavedAt?.(x, z) || (v.lc === 10 && (city || crowd.get(Math.floor(x / 32) * 65536 + Math.floor(z / 32)) > 2 || houses.get(Math.floor(x / 32) * 65536 + Math.floor(z / 32))?.some(([bx, bz, br]) => Math.hypot(bx - x, bz - z) < br + 15) || T.segs.some((k) => segT[k] && segD2(k, x, z) < 900))) ? 255 :   /* (the maps call a road through open country built-up: only by a house, or among a few, is it) */ v.lc === 5 ? 170 : v.lc === 4 || v.lc === 13 ? 100 : 0; }
   }
   const lerp = (A, i, j) => { const u = Math.max(0, Math.min(32.99, (i * 2 + 3) / 8)), v = Math.max(0, Math.min(32.99, (j * 2 + 3) / 8)), a = u | 0, b = v | 0, p = u - a, q = v - b, k = b * 34 + a; return (A[k] * (1 - p) + A[k + 1] * p) * (1 - q) + (A[k + 34] * (1 - p) + A[k + 35] * p) * q; };
   const D = letDown(fineLaid, 2, I0 - 1, J0 - 1, W, W, rawAt, -2048); for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) { const k = j * W + i; full[k] = (i && j && i <= N && j <= N ? T.h(i, j) : rawAt(I0 + i - 1, J0 + j - 1)) - D[k]; }
