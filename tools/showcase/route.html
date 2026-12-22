@@ -3,7 +3,8 @@
 // A route in the engine on its own: ?route=amalfi&s=metres&q=high&look=own&classic. window.shot({ s, eye, at, fov }) draws one frame.
 import { buildCatalogRoute, loadRouteScene } from '../../js/routes.js'; import * as THREE from '../../vendor/three.js';
 const P = new URLSearchParams(location.search), id = P.get('route') || 'amalfi', it = (await (await fetch('../../routes/parks/index.json')).json()).find((x) => x.id === id), route = buildCatalogRoute(await (await fetch(`../../${it.file}`)).text(), { ...it, routeId: id });
-route.id ||= id; await loadRouteScene(route); const { EngineWorld } = await import('../../js/engine/world.js'), { adoptStats } = await import('../../js/engine/adopt.js');
+route.id ||= id; await loadRouteScene(route); if (P.get('dress')) { const { ENGINE_ROUTES } = await import('../../js/engine/routes.js'), { LANDS } = await import('../../js/engine/land-kinds.js'), extra = P.has('own') ? JSON.parse(P.get('own')) : {}; ENGINE_ROUTES[id] = { ...LANDS[P.get('dress')], ...extra }; if (extra.trees) window.dressTrees = extra.trees; }   // (&dress=lava: the route in another kind of land, land-kinds.js)
+const { EngineWorld } = await import('../../js/engine/world.js'), { adoptStats } = await import('../../js/engine/adopt.js');
 let s = +P.get('s') || 60; const w = window.w = new EngineWorld(document.getElementById('w'), route, { quality: P.get('q') || 'high', log: (...a) => console.log('[log]', ...a) }); w.setSource(() => ({ pos: s, speed: P.has('ride') ? 9 : 0, cadence: 85, power: 210, ftp: 230, grade: 0, riding: true })); w.setCamera('close'); w._preload = true; w.start(); if (P.has('ride')) setInterval(() => { s += .9; }, 100);
 await w.ready2; window.ad = adoptStats; window.viewerReady = true;
 const settle = async (n = 400) => { for (let k = 0; k < n; k++) { w.renderOnce2(); if (w.land.ring >= (w.wantRing ?? 4) && w.land.ready && !w.land.up.length) break; await new Promise((r) => setTimeout(r, 60)); } };

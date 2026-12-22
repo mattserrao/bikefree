@@ -3,6 +3,7 @@
 import * as THREE from '../../vendor/three.js';
 import { SURF } from './lit.js';
 import { TINT } from './ground.js';
+import { MORE } from './land-kinds.js';
 import { Patch, Build, tuft, shrub, agave, flowers, leaf, rng, ss } from './plants.js';
 
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z), UP = v3(0, 1, 0);
@@ -30,5 +31,6 @@ export function makeUnder(land, noise, U, p, place) {
   const F = (p.flowerC || ['#e2b52a', '#c9577e', '#efeae0']).map(C); add({ name: 'flower', title: 'Engine flowers', uniforms: uni, pars: gp, build: flowers(r), count: 5200 * p.flower, span: 96, seed: 5, wind: .10, where: (c) => { read(c); c.s = 1 + .9 * c.r; return c.near * c.ok * c.turf * woody(c) * ss(4.9, 6, c.road) * ss(.44, .56, c.nz[3]) * ss(24, 8, c.road); }, surface: `vec3 f = vI.y > .55 ? ${F[0]} : vI.y > .25 ? ${F[1]} : ${F[2]}; alb = vT.x > 1.5 ? f * (.8 + .4 * vT.z) : mix(cTurf, vec3(.05, .09, .025), .6); nW = normalize(mix(nW, vec3(0., 1., 0.), .5)); rough = .8; bfGloss = .2; thru = alb * .45;` });
   const stoneS = `{ Surf q = stone(vW * 1.9, nW, distance(vW, uCam)); alb = q.a * (.75 + .5 * vI.y); nW = q.n; rough = q.r; ao = q.o * (.35 + .65 * smoothstep(.1, .5, vT.x)); }`, sp = `${SURF}${TINT}`;
   for (const [i, [n, span, s0, s1, near]] of [[2600, 90, .10, .30, 4.2], [1500, 280, .35, 1.7, 6.5]].entries()) add({ name: `stone${i}`, title: i ? 'Engine boulders' : 'Engine stones', shadow: !!i, build: stoneShape(r, i), count: n * p.stones, span, seed: 8 + i, wind: 0, road: near - .4, uniforms: uni, pars: sp, where: (c) => { read(c); c.s = s0 + (s1 - s0) * c.r ** 3; if (i) c.s *= .6 + .5 * ss(8, 20, c.road); return ss(near, near + 1.5, c.road) * (c.h < U._sea ? 0 : 1) * (1 - c.built) * (1 - c.crop) * ss(1.6, 1.1, c.sl) * (.16 + .84 * ss(.45, .68, c.nz[3] * .5 + c.nb[2] * .2 + c.sl * .35 + c.bare * .3)); }, surface: stoneS });
+  for (const n of p.more || []) for (const o of MORE[n]({ read, uni, pars: gp, place, plot, nm, sp, C, noise211: (c) => noise(c.x / 211, c.z / 211, nm) }, r)) add(o);   // (the new regions' own: land-kinds.js)
   return { group, list, turn: 0, first: 3, update(cx, cz, cam, fwd, tan) { this.turn++; if (this.first > 0) this.first--; list.forEach((q, i) => { if (this.first || (i + this.turn) % 2) q.update(cx, cz, cam, fwd, tan * 1.04); }); }, density(k) { for (const q of list) q.share = k; }, dispose() { for (const q of list) { q.mesh.geometry.dispose(); q.mesh.material.dispose(); q.depth?.dispose(); } } };
 }
