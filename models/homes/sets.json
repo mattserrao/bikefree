@@ -530,6 +530,46 @@
   ],
   "wear": 0.35
  },
+ "ds": {
+  "farm": [
+   "fm_muro",
+   "fm_muro",
+   "fm_rotoballe",
+   "fm_terraplen"
+  ],
+  "name": "dales",
+  "native": [
+   "buttertubs"
+  ],
+  "trims": [
+   [
+    "#f2f0ea",
+    "#8a8272"
+   ],
+   [
+    "#3a5a6a",
+    "#8a8272"
+   ],
+   [
+    "#4a6a4a",
+    "#7a7468"
+   ],
+   [
+    "#7a2a2a",
+    "#8a8272"
+   ],
+   [
+    "#2f3a40",
+    "#7a7468"
+   ]
+  ],
+  "walls": [
+   "#a8a08c",
+   "#b4ac98",
+   "#989080"
+  ],
+  "wear": 0.2
+ },
  "fj": {
   "farm": [
    "fm_hesje",
@@ -730,6 +770,47 @@
    "#d8d8d0"
   ],
   "wear": 0.2
+ },
+ "hl": {
+  "farm": [
+   "fm_muro",
+   "fm_terraplen",
+   "fm_rotoballe",
+   "fm_corral"
+  ],
+  "name": "highland",
+  "native": [
+   "bealach"
+  ],
+  "trims": [
+   [
+    "#2f3a40",
+    "#55595f"
+   ],
+   [
+    "#3a5a7a",
+    "#55595f"
+   ],
+   [
+    "#7a2a2a",
+    "#55595f"
+   ],
+   [
+    "#2f5a4a",
+    "#55595f"
+   ],
+   [
+    "#f2f0ea",
+    "#8a3a2e"
+   ]
+  ],
+  "walls": [
+   "#f6f4ee",
+   "#f6f4ee",
+   "#f2eee2",
+   "#eef0ee"
+  ],
+  "wear": 0.1
  },
  "ht": {
   "farm": [
@@ -1083,6 +1164,81 @@
   ],
   "wear": 0.3
  },
+ "lk": {
+  "farm": [
+   "fm_muro",
+   "fm_muro",
+   "fm_terraplen",
+   "fm_rotoballe"
+  ],
+  "name": "lakeland",
+  "native": [
+   "hardknott"
+  ],
+  "trims": [
+   [
+    "#f2f0ea",
+    "#5a656a"
+   ],
+   [
+    "#2f3a40",
+    "#5a656a"
+   ],
+   [
+    "#3a5a4a",
+    "#5a656a"
+   ],
+   [
+    "#5a2a2a",
+    "#5a656a"
+   ]
+  ],
+  "walls": [
+   "#6f757a",
+   "#7a8084",
+   "#646a70"
+  ],
+  "wear": 0.2
+ },
+ "ln": {
+  "farm": [
+   "fm_staccionata"
+  ],
+  "name": "london",
+  "native": [
+   "london"
+  ],
+  "trims": [
+   [
+    "#1e2226",
+    "#55595f"
+   ],
+   [
+    "#22384a",
+    "#55595f"
+   ],
+   [
+    "#5a1e22",
+    "#55595f"
+   ],
+   [
+    "#1e3a2e",
+    "#55595f"
+   ],
+   [
+    "#f2f0ea",
+    "#55595f"
+   ]
+  ],
+  "walls": [
+   "#f4f1e8",
+   "#f0ece0",
+   "#b8a47c",
+   "#e8e4d8",
+   "#a8583e"
+  ],
+  "wear": 0.05
+ },
  "lx": {
   "farm": [
    "fm_fascia",
@@ -1346,6 +1502,50 @@
   ],
   "wear": 0.35
  },
+ "rj": {
+  "farm": [
+   "fm_platanos",
+   "fm_bambu",
+   "fm_agrumi"
+  ],
+  "name": "rio",
+  "native": [
+   "rio"
+  ],
+  "trims": [
+   [
+    "#4a3a2e",
+    "#a8553c"
+   ],
+   [
+    "#e8e4da",
+    "#a8553c"
+   ],
+   [
+    "#3a4a52",
+    "#8a4a38"
+   ],
+   [
+    "#5a6a5a",
+    "#a8553c"
+   ]
+  ],
+  "under": {
+   "color": "#b0694a",
+   "surface": 10
+  },
+  "walls": [
+   "#f2ece0",
+   "#e8dcc4",
+   "#d8e0dc",
+   "#f0d8b8",
+   "#e8c8b0",
+   "#c8d4d8",
+   "#f4f0e8",
+   "#e0d0a8"
+  ],
+  "wear": 0.2
+ },
  "rk": {
   "farm": [
    "fm_staccionata",
@@ -1548,6 +1748,48 @@
    "#ece4d4"
   ],
   "wear": 0.12
+ },
+ "sc": {
+  "farm": [
+   "fm_mais",
+   "fm_vigna",
+   "fm_corral",
+   "fm_staccionata",
+   "fm_rotoballe"
+  ],
+  "name": "santacatarina",
+  "native": [
+   "rastro"
+  ],
+  "trims": [
+   [
+    "#f0ece0",
+    "#a8553c"
+   ],
+   [
+    "#4a3424",
+    "#8a4a38"
+   ],
+   [
+    "#3a5a4a",
+    "#a8553c"
+   ],
+   [
+    "#7a2a20",
+    "#7a7268"
+   ]
+  ],
+  "walls": [
+   "#c8a878",
+   "#e8dcc0",
+   "#7aa0a8",
+   "#d8b070",
+   "#b8c8a8",
+   "#c87a5a",
+   "#e8e4d8",
+   "#a88a6a"
+  ],
+  "wear": 0.3
  },
  "sd": {
   "farm": [

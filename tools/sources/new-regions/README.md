@@ -2,8 +2,8 @@
 
 Nothing here shows in the app. Plan and build order: the Project doc `claude/new-regions-plan-2026-12-22.md`.
 
-- **`catalog.json`**: 21 entries in the format of `routes/catalog.json`, each with its traced road (`batch` 1–3 is ours: drop it). To start one,
-  move its entry over, then `python3 tools/build_park_routes.py <id>`. All pass `qc_course.mjs --gpx` with 0 fails. London still needs its trace.
+- **`catalog.json`**: 22 entries in the format of `routes/catalog.json`, each with its traced road (`batch` 1–3 is ours: drop it). To start one,
+  move its entry over, then `python3 tools/build_park_routes.py <id>`. All pass `qc_course.mjs --gpx` with 0 fails. London is an out-and-back of 11.6 km a lap that turns round Trinity Square and the palace memorial.
 - **Kinks to ease (warnings):** Masca 1.9, 2.4 and 21.1 km · Iten 27.7 · Avenue of the Giants 4.3 · Hardknott 18.2 and 19.3.
 - **Iceland:** the open terrain reads about 62 m too high there. Measure it at the shore and take it off road and land alike.
 - **Trees:** `js/engine/more-trees.js`. **Land:** `js/engine/land-kinds.js`: start a route's `ENGINE_ROUTES` entry from `LANDS`:
@@ -30,4 +30,8 @@ Nothing here shows in the app. Plan and build order: the Project doc `claude/new
   A kit's plain green gets the engine's leaf surface: keep it for things that grow.
 - **Waterfalls and steam** (`js/engine/falls.js`), in the route's `ENGINE_ROUTES` entry: `falls: [{ kind: 'skogafoss' | 'dynjandi', atM, side }]`, `steam: [{ atM, side, h, w }]` (side in metres, minus is left). For Classic also put `il_skogafoss` / `il_dynjandi`
   in the scene's `place` at the same spot; the engine leaves that piece out and draws its own rock.
-- **Still to do per region:** batch 3 house sets and landmarks, plant packs for Classic (phones), flags, globe places, segments, kit, tours.
+- **Batch 3 house sets** (`tools/blender/homes/homes_new3.py`): `rio`, `santacatarina` (rastro), `dales` (buttertubs), `lakeland` (hardknott), `highland` (bealach), `london`. Dry stone walls there are laid stone by stone (`fieldwall`).
+- **Batch 3 landmarks** (`models/nextregions/<brasil|britain|london>.json`, `tools/blender/nextregions/nextregions3.py`). Through the road: `gb_grid`, `ld_admiralty`. `scale: 10`: `bz_acucar`, `bz_irmaos`, `bz_corcovado`.
+  `bz_paredao` and `gb_buttress` are faces only: set their backs into a slope. Along the road: `bz_calcadao` (12 m a piece), `bz_mureta` (8 m), `gb_kerb` (6 m). Vehicles and `ld_flag`: `facing: 'along'`. `ld_towerbridge` is 240 m along x.
+  Corcovado has no statue (still in copyright); the City's glass towers are made up.
+- **Still to do per region:** plant packs for Classic (phones), flags, globe places, segments, kit, tours.
