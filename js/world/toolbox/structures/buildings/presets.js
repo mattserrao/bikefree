@@ -287,6 +287,37 @@ export const STYLE_PRESETS = {
     sundial: 0, shops: .1, ivy: .15, age: [.2, .7], upkeep: [.7, 1], stone: '#c2b8a4',
     dressing: { steps: 1, shrubs: .8, bins: .3, bench: 0, pots: .6, garden: .5, fence: .5, laundry: 0, dish: .15, hay: 0, bikes: 0, trough: 0 },
   },
+  // [new regions, 22 Dec 2026] Bogotá under its eastern hills: apartment towers and town houses in red-brown brick, flat roofs, balconies, planting
+  'bogota-chico': { shrubForm: 'tropical',
+    archetypes: { block: 1, cottage: .5, village: .3, shed: .05, farmhouse: 0, chalet: 0, mazot: 0 },
+    schemes: [
+      { wall: '#a8644a', trim: '#e8e0d0', frame: '#3a3430', accent: '#d8c8b0' },
+      { wall: '#9a5a42', trim: '#f2ece0', frame: '#e9e6df', accent: '#c8b8a0' },
+      { wall: '#b47456', trim: '#3a2a20', frame: '#3a3430', accent: '#e0d4c0' },
+      { wall: '#efe8da', trim: '#8a4a34', frame: '#3a3430', accent: '#a8644a' },
+    ],
+    walls: { brick: .86, render: .14 }, plinth: .4, gable: {}, barn: { brick: 1 },
+    roofs: { flat: .8, canal: .2 }, forms: { hip: .3, gable: .2, flat: .5 }, pitch: 20, pitchJitter: 3, eaveM: .4, rakeM: .3, blockShops: false, blockWindows: 'sash', signLocale: 'es',
+    windows: 'sash', shutters: 0, surrounds: .1, lintels: .3, quoins: 0, flowerBoxes: .35, genoise: 0,
+    balconies: .5, blockBalconies: .75, balconyStyle: 'concrete', galleries: 0, dormers: 0, chimneys: .1, solar: .03, leanTo: 0, garage: .4, porch: .2, frontPorch: .05, stair: 0, woodpile: 0,
+    sundial: 0, shops: .15, ivy: .2, age: [.15, .6], upkeep: [.75, 1], stone: '#b8a898',
+    dressing: { steps: 1, shrubs: .9, bins: .3, bench: .05, pots: .6, garden: .5, fence: .4, laundry: 0, dish: .1, hay: 0, bikes: .1, trough: 0 },
+  },
+  // the hill above: fewer, walled brick houses in the eucalyptus, clay tiles
+  'bogota-cerros': { shrubForm: 'tropical',
+    archetypes: { cottage: 1, block: .5, village: .3, shed: .15, farmhouse: 0, chalet: 0, mazot: 0 },
+    schemes: [
+      { wall: '#a8644a', trim: '#3a2a20', frame: '#e9e6df', accent: '#d8c8b0' },
+      { wall: '#f0e8d8', trim: '#5a3a2a', frame: '#e9e6df', accent: '#a8644a' },
+      { wall: '#b0705a', trim: '#e8e0d0', frame: '#3a3430', accent: '#d8c8b0' },
+    ],
+    walls: { brick: .7, render: .3 }, plinth: .5, gable: {}, barn: { brick: 1 },
+    roofs: { canal: .7, flat: .3 }, forms: { gable: .5, hip: .4, flat: .1 }, pitch: 24, pitchJitter: 4, eaveM: .6, rakeM: .4, blockShops: false, blockWindows: 'sash', signLocale: 'es',
+    windows: 'farm', shutters: 0, surrounds: .1, lintels: .2, quoins: 0, flowerBoxes: .3, genoise: 0,
+    balconies: .3, blockBalconies: .6, balconyStyle: 'concrete', galleries: .1, dormers: 0, chimneys: .35, solar: .03, leanTo: .1, garage: .3, porch: .3, frontPorch: .15, stair: .1, woodpile: .1,
+    sundial: 0, shops: .05, ivy: .25, age: [.2, .8], upkeep: [.6, 1], stone: '#a89a88',
+    dressing: { steps: 1, shrubs: .8, bins: .3, bench: .1, pots: .6, garden: .6, fence: .5, laundry: .05, dish: .15, hay: 0, bikes: .1, trough: 0 },
+  },
   // the veredas along the Vía al Mar (El Saladito, La Elvira's roadside): one or two storeys, whitewash or bare brick,
   // a corredor on wooden posts, zinc or clay-tile roofs; the roadside tiendas and fruit stands
   'valle-vereda': { shrubForm: 'tropical',   /* [km18 realism] */

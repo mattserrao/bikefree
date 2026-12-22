@@ -37,6 +37,7 @@
   "condores": [
    "chicamocha",
    "letras",
+   "patios",
    "cocora",
    "cartagena"
   ],
@@ -143,6 +144,7 @@
   "picodeaguila": "CO",
   "chicamocha": "CO",
   "letras": "CO",
+  "patios": "CO",
   "cocora": "CO",
   "cartagena": "CO",
   "vallesagrado": "PE",

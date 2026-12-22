@@ -78,6 +78,7 @@
   {"id":"flanders","name":"Flemish Ardennes","kind":"scene","segments":6,"achievements":9},
   {"id":"transfagarasan","name":"Transfăgărășan","kind":"scene","segments":2,"achievements":9},
   {"id":"icefields","name":"Icefields Parkway","kind":"scene","segments":3,"achievements":9},
-  {"id":"pghchristmas","name":"Pittsburgh","kind":"scene","segments":6,"achievements":10}
+  {"id":"pghchristmas","name":"Pittsburgh","kind":"scene","segments":6,"achievements":10},
+  {"id":"patios","name":"Alto de Patios","kind":"scene","segments":2,"achievements":10}
  ]
 }

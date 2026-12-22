@@ -213,6 +213,8 @@ export const KIT_ITEMS = [
   // ---------- jerseys: Colombia's second set ([colombia 2, 17 Dec] owner: "Wax palm and misty green; Canyon red and cactus")
   { id: 'jersey-canon', slot: 'jersey', name: 'Canyon', how: 'Finish in Aratoca', unlock: [{ type: 'achievement', ids: ['chicamocha-stage'] }],
     a: '#c4613a', b: '#6f2e20', p: '#2f5a3c', q: '#e2a066', pattern: 'cardon' },
+  { id: 'jersey-cerros', slot: 'jersey', name: 'Los Cerros', how: 'Finish at the Alto de Patios', unlock: [{ type: 'achievement', ids: ['patios-stage'] }],   // [new regions, 22 Dec 2026] Bogotá: brick, eucalyptus, morning
+    a: '#a8583c', b: '#f2e8d8', p: '#3f6b52', pattern: 'fade' },
   { id: 'jersey-niebla', slot: 'jersey', name: 'Through the clouds', how: 'Reach the Alto de Letras', unlock: [{ type: 'achievement', ids: ['letras-stage', 'letras-climb'] }],
     a: '#e6ece6', b: '#4f7363', p: '#8fac9c', pattern: 'fade' },
   { id: 'jersey-palma', slot: 'jersey', name: 'Wax palm', how: 'Finish among the wax palms', unlock: [{ type: 'achievement', ids: ['cocora-stage'] }],
@@ -517,6 +519,7 @@ export const KIT_ITEMS = [
   { id: 'gloves-cockatoo', slot: 'gloves', name: 'Cockatoo', how: 'Ride through Bogong and Howmans Gap', unlock: [{ type: 'achievement', ids: ['falls-valley'] }], color: '#f6f2e4' },   // [australia]
   { id: 'gloves-guanaco', slot: 'gloves', name: 'Guanaco', how: 'Ride along the Beagle Channel', unlock: [{ type: 'achievement', ids: ['ushuaia-channel'] }], color: '#b8793f' },   // [patagonia]
   { id: 'gloves-babouche', slot: 'gloves', name: 'Yellow slippers', how: 'Finish at Merzouga', unlock: [{ type: 'achievement', ids: ['merzouga-stage'] }], color: '#f2c84a' },   // [morocco]
+  { id: 'gloves-lulo', slot: 'gloves', name: 'Lulo juice', how: 'Climb the Alto de Patios from Calle 85', unlock: [{ type: 'achievement', ids: ['patios-climb'] }], color: '#8fae3a' },   // [new regions]
   { id: 'gloves-paramo', slot: 'gloves', name: 'Cold hands', how: 'Climb from Delgaditas to the Alto de Letras', unlock: [{ type: 'achievement', ids: ['letras-climb'] }], color: '#8fac9c' },   // [colombia 2]
   { id: 'gloves-straw', slot: 'gloves', name: 'Straw bale', how: 'Finish in Douglas', unlock: [{ type: 'achievement', ids: ['snaefell-stage'] }], color: '#d0b060' },   // [iconic]
   // ---------- [1.3.1] emotes (not worn: unlocked to play — js/app/emotes-ui.js, keys 1–7; js/world/rider.js EMOTES)

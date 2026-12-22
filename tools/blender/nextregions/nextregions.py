@@ -7,7 +7,7 @@ Two levels of detail. From general knowledge of the places, not from a survey. N
   vietnam   vk_haivan (the pass's brick gate), vk_bunker (a pillbox), vk_tranquoc (the eleven-storey brick stupa), vk_thaprua (the turtle tower), vk_thehuc (the red bridge, 45 m along x), vk_cotco (the flag tower),
             vk_xemay, vk_xemayhang (a scooter; one loaded high), vk_xemay5 (five parked), vk_thuyen (a sampan), vk_cotdien (a power pole and its tangle), vk_moc (a kilometre stone), vk_ganh (shoulder baskets), vk_denlong (lanterns over the street)
   lemmon    lm_hoodoos (Windy Point's spires), lm_hoodoo1, lm_hoodoo2, lm_roca (a balanced boulder), lm_pretil (8 m of stone guard wall), lm_mirador (the overlook), lm_torre (a stone fire lookout), lm_domos (the sky centre), lm_silla (the ski lift's top)
-  patios    pk_peaje (the toll plaza: the road runs through under its roof; place it with lateralM 0, facing 'along', overRoad), pk_torre1 … 4 (brick towers for the far city), pk_arepas, pk_jugos (stalls), pk_baranda (6 m of viewpoint rail), pk_bicis (a rack of bikes)
+  patios    pk_peaje (the toll plaza: the road runs through under its roof; place it with lateralM 0, facing 'along', overRoad), pk_torre1 … 4 (brick towers), pk_ciudad1 … 3 (800 m squares of the far city, for the plain below; many, by lat and lon), pk_arepas, pk_jugos (stalls), pk_baranda (6 m of viewpoint rail), pk_bicis (a rack of bikes)
 
     python3 tools/blender/nextregions/nextregions.py [kit]        (pip install bpy)        look: python3 tools/polish/models.py models/nextregions/canarias.json out.jpg gk_cinchado,40,10 …
 """
@@ -303,6 +303,25 @@ def tower(lod, name, W, D, n, col, bands, crown, sd):
                 Q(-L / 2, L / 2, i * fh - .1, i * fh + .14, bands, .08)
             elif i % 2 == 0: Q(-L / 2 + 1, L / 2 - 1, i * fh + .9, i * fh + 2.5, '#4a4a4c', .06)
     return M
+def ciudad(lod, name, sd, tall):
+    """a square of the far city, 800 m on a side, for a plain seen from the hill: blocks with streets between, brick and white, some towers, trees along the streets; three faces a box from afar"""
+    M = new(name, lod); R = random.Random(sd); st, W = 80, 400; low = ('#b0705a', '#a8644a', '#d8cdb8', '#e8e2d4', '#c49a80', '#9a8a7c', '#c8c2b6', '#8a5a48')
+    M.quad((-W, -W, .3), (W, -W, .3), (W, W, .3), (-W, W, .3), '#7d7c74')
+    for i in range(10):
+        for j in range(10):
+            x, y = -W + st * (i + .5), -W + st * (j + .5); w = st / 2 - 7
+            if R.random() < .06: M.quad((x - w, y - w, .8), (x + w, y - w, .8), (x + w, y + w, .8), (x - w, y + w, .8), '#4f6a34'); (lod < 2) and [dome(M, x + R.uniform(-26, 26), y + R.uniform(-26, 26), 1, [(4, 0), (6, 4), (4, 9), (0, 11)], '#3f5a2c', 5) for _ in range(3)]; continue
+            nx, ny = (3, 2) if lod < 2 else (1, 1)
+            for a in range(nx):
+                for b in range(ny):
+                    x0, x1 = x - w + 2 * w * a / nx, x - w + 2 * w * (a + 1) / nx - 1.5; y0, y1 = y - w + 2 * w * b / ny, y - w + 2 * w * (b + 1) / ny - 1.5; h = R.uniform(5, 13); c = R.choice(low)
+                    if R.random() < tall * (1 if nx > 1 else 2.2): h = R.uniform(24, 72); s = R.uniform(.25, .4); mx, my = (x0 + x1) / 2, (y0 + y1) / 2; bx(M, x0, x1, y0, y1, -14, 6, c, skip=('b',)); x0, x1, y0, y1 = mx - w * s, mx + w * s, my - w * s, my + w * s; c = R.choice(('#a8644a', '#9a5a42', '#b87a5a', '#e4ddd0', '#8f9aa0', '#d0c8ba'))
+                    bx(M, x0, x1, y0, y1, -14, h, c, skip=('b',)); M.quad((x0, y0, h + .05), (x1, y0, h + .05), (x1, y1, h + .05), (x0, y1, h + .05), R.choice(('#9a9890', '#a89c90', '#8a8680', '#a8705a')))
+                    if h > 20 and lod < 2: [bx(M, x0 - .3, x1 + .3, y0 - .3, y1 + .3, z, z + 1.2, '#4a5056', skip=('b', 't')) for z in range(8, int(h) - 2, 40)]
+    return M
+ciudad1 = lambda l: ciudad(l, 'ciudad1', 11, .04)
+ciudad2 = lambda l: ciudad(l, 'ciudad2', 12, .06)
+ciudad3 = lambda l: ciudad(l, 'ciudad3', 13, .01)
 torre1 = lambda l: tower(l, 'torre1', 20, 18, 22, '#a8644a', '#c8b8a0', 6, 1)
 torre2 = lambda l: tower(l, 'torre2', 26, 14, 14, '#b47252', '#d8ccb8', 4, 2)
 torre3 = lambda l: tower(l, 'torre3', 18, 18, 30, '#9a5a42', '#b8a890', 9, 3)
@@ -327,7 +346,7 @@ def bicis(lod):
 KITS = {'canarias': ('gk', dict(cinchado=cinchado, catedralroca=catedral, roques=roques, dedo=dedo, cono=cono, conoroto=conoroto, teleferico=teleferico, pilona=pilona, domos=domos, mirador=mirador, salinas=salinas)),
         'vietnam': ('vk', dict(haivan=haivan, bunker=bunker, tranquoc=tranquoc, thaprua=thaprua, thehuc=thehuc, cotco=cotco, xemay=xemay, xemayhang=xemayhang, xemay5=xemay5, thuyen=thuyen, cotdien=cotdien, moc=moc, ganh=ganh, denlong=denlong)),
         'lemmon': ('lm', dict(hoodoos=hoodoos, hoodoo1=hoodoo1, hoodoo2=hoodoo2, roca=roca, pretil=pretil, mirador=lmirador, torre=torre, domos=ldomos, silla=silla)),
-        'patios': ('pk', dict(peaje=peaje, torre1=torre1, torre2=torre2, torre3=torre3, torre4=torre4, arepas=arepas, jugos=jugos, baranda=baranda, bicis=bicis))}
+        'patios': ('pk', dict(peaje=peaje, torre1=torre1, torre2=torre2, torre3=torre3, torre4=torre4, ciudad1=ciudad1, ciudad2=ciudad2, ciudad3=ciudad3, arepas=arepas, jugos=jugos, baranda=baranda, bicis=bicis))}
 
 
 def main():

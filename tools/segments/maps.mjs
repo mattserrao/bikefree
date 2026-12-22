@@ -353,6 +353,19 @@ export const MAPS = {
       return [...A, ...andeanStage(ctx, 'Aratoca', 'Ride the Clásica del Cañón to the line in Aratoca'), ...standardAchievements(ctx, { name: 'Chicamocha', ride: 27, total: [100, 500], firstKom: 'First climber’s prize', allKoms: 'King of the canyon', allSprints: 'Canyon sprinter' })];
     },
   },
+  // [new regions, 22 Dec 2026] Bogotá's own climb
+  patios: {
+    kind: 'scene', name: 'Alto de Patios', banner: ES,
+    climbs: [{ name: 'Alto de Patios', sub: 'Calle 85 → the toll', fromM: 860, toM: 7420, slackM: 200 }, { name: 'The eastern hills', sub: 'Carrera 2 → San Luis', fromM: 2140, toM: 6880, slackM: 200 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Alto de Patios'), h = seg(ctx, 'The eastern hills');
+      sets.domingo = [['septima', 'Carrera Séptima', 120], ['mirador', 'The look-out', 3310], ['sanluis', 'San Luis', 6900], ['cafes', 'The cafés', 7300]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'domingo', name: 'Sunday in Bogotá', description: 'Ride from the Séptima past the look-out and San Luis to the cafés at the top', icon: 'landmark', criteria: visit('domingo') });
+      if (c) { A.push({ id: 'climb', name: 'Rolo', description: 'Climb the Alto de Patios from Calle 85', icon: 'kom', criteria: c }); A.push({ id: 'climb-30', name: 'Before work', description: 'Climb the Alto de Patios in under 30 minutes', icon: 'kom', criteria: { ...c, maxS: 1800 } }); }
+      if (h) A.push({ id: 'cerros', name: 'Los cerros', description: 'Climb the eastern hills from Carrera 2 to San Luis', icon: 'kom', criteria: h });
+      return [...A, ...andeanStage(ctx, 'Alto de Patios', 'Ride the Clásica de los Cerros to the line before the toll'), ...standardAchievements(ctx, { name: 'Alto de Patios', ride: 8, total: [50, 250], firstKom: 'First summit prize', allKoms: 'King of Patios' })];
+    },
+  },
   letras: {
     kind: 'scene', name: 'Alto de Letras', banner: ES,
     climbs: [{ name: 'Alto de Letras', sub: 'Delgaditas → the pass', fromM: 19160, toM: 39285, slackM: 300 }, { name: 'Padua – Delgaditas', sub: 'The coffee and the pastures', fromM: 0, toM: 19120, slackM: 300 }, { name: 'El páramo', sub: 'The last bends in the sun', fromM: 32950, toM: 39285, slackM: 300 }],
