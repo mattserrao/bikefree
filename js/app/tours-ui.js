@@ -16,7 +16,7 @@ import { $, toast, log, settings, profiles, trainer, fmtDist, distUnit, fmtElev,
 import { raceSetup, setStageContext } from './race-ui.js';
 import { raceRoutes, startRaceOn, fieldHtml, bindField, onRaceTab, showTab } from './races-view.js';
 import { wireRows, bindRows } from './route-carousels.js';
-import { syncGlobe, tourRegion, regionOfTour, showTour } from './globe-menu.js';   // [globe]
+import { syncGlobe, tourView, regionOfTour, showTour } from './globe-menu.js';   // [globe]
 import { newFilters, filterBarHtml, bindFilterBar, applyFilters, rowHtml, drawRowTraces } from './route-browser.js';   // [1.1.0] the tour builder's routes
 import { noteTour } from './xp-ui.js';
 import { myTeam } from './team.js';   // [1.3.2]
@@ -306,9 +306,9 @@ function renderTours() {
       <div class="tc-arr"><button type="button" data-dir="-1" aria-label="Back">‹</button><button type="button" data-dir="1" aria-label="More">›</button></div></div>
     <div class="tc-row" tabindex="0">${extra}${defs.map((d) => `<button type="button" class="tc-card${d.grand ? ' grand' : ''}" data-tour="${escapeHtml(d.id)}">${cardFront(d)}</button>`).join('')}</div></section>`;
   const brumes = TOURS.filter((d) => d.region === 'Côte des Brumes'), more = TOURS.filter((d) => d.region !== 'Côte des Brumes');
-  // ([globe, 16 Dec] the countries' first, then the home island's; a region looked at on the globe: its own only)
-  const at = tourRegion(), here = at && TOURS.filter((d) => regionOfTour(d) === at);
-  box.innerHTML = here ? row(here[0]?.region || '', here) + '<p class="gl-all"><button type="button" class="hbtn" data-globe-all>Show every region</button></p>'
+  // ([globe, 16 Dec] the countries' first, then the home island's; a continent or region looked at on the globe: its own only)
+  const at = tourView(), here = at && at.regions.flatMap((k) => TOURS.filter((d) => regionOfTour(d) === k));
+  box.innerHTML = here ? row(at.name, here) + '<p class="gl-all"><button type="button" class="hbtn" data-globe-all>Show every region</button></p>'
     : row('Around the world', more) + row('Côte des Brumes · home island', brumes)
     + row('Your tours', myTours(), '<button type="button" class="tc-card tc-new" data-tf-create><span>+</span><b>Create a tour</b><small>1–4 stages on any routes</small></button>');
   wireRows(box);   // (js/app/route-carousels.js: the Routes rows' too)

@@ -4095,5 +4095,6 @@ over Europe). Tried first in a test artifact; owner: "Layout is good", "Alps" fi
 - [x] **Cards** (`js/app/route-carousels.js`): below as before, now continent by continent, the one-route countries sharing a row.
 - [x] **Drawing** (`js/globe/globe.js`): spots framed to the view's own shape, other continents faint, labels clear of the zoom buttons.
 - A new region goes in a continent: `js/globe/geo.js` CONTINENTS (`test/globe.test.mjs` says so when it's missing).
-- [ ] The Tours globe still shows every country at once (left as it was): the same step if the owner wants it.
+- [x] **Tours the same** (owner: "Yes, same on the tours globe"): continents → countries → a tour; the row, with World Classics and the home
+      island; the search finds tours. A country with one tour opens it; zooming out from a stage shows the whole tour.
 - [ ] A real phone.

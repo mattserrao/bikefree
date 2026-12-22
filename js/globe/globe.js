@@ -109,12 +109,10 @@ export async function createGlobe({ canvas, labels, light = false, onRegion = ()
 
   // ---------- the camera ----------
   const V = { lat: 30, lon: -30, alt: 3, tilt: 0 }, vel = { x: 0, y: 0 }, off = { y: 0 };
-  let W = 1, H = 1, padT = 56, padB = 16, fly = null, dirty = true, idle = 0, level = 'world', featured = new Set(), region = new Set(), faded = new Set(), hover = null, groupOf = (k) => k, stepped = false, baseAlt = 0, held = 0, raf = 0, dead = false, shown = true;
+  let W = 1, H = 1, padT = 56, padB = 16, fly = null, dirty = true, idle = 0, level = 'world', featured = new Set(), region = new Set(), faded = new Set(), hover = null, groupOf = (k) => k, baseAlt = 0, held = 0, raf = 0, dead = false, shown = true;
   const focal = () => H / 2 / Math.tan((cam.fov / 2) * RAD);
   const room = () => Math.min(W, H - padT - padB);
   const worldAlt = () => cl(Math.sqrt(1 + (focal() / (room() * 0.47)) ** 2) - 1, 1.2, 7);
-  /** How high to fly so a circle of `deg` (radius, at the globe's centre) fits with room for its labels. */
-  const fitAlt = (deg) => cl((Math.tan(deg * RAD) * focal()) / Math.max(60, room() / 2 - 44), 0.12, 2.2);
   /** Where to look, and how high, so these spots and their labels fill the view's own shape; at least `minDeg` round the middle. */
   function fitSpots(spots, minDeg) {
     const la = spots.map((s) => s[0]), lo = spots.map((s) => lonTo(spots[0][1], s[1])), [a0, a1, o0, o1] = [Math.min(...la), Math.max(...la), Math.min(...lo), Math.max(...lo)];
@@ -141,7 +139,7 @@ export async function createGlobe({ canvas, labels, light = false, onRegion = ()
   let pins = [], lastP = 0;
   const tmp = new T.Vector3();
   const div = (c) => { const d = document.createElement('div'); d.className = c; return d; };
-  /** pins: [{ key, at: [lat, lon], html, cls, label, region, far, flat, onPick }] (flat: sits on its land, no spot and line) */
+  /** pins: [{ key, at: [lat, lon], html, cls, label, region, flat, onPick }] (flat: sits on its land, no spot and line) */
   function setPins(list) {
     const old = new Map(pins.map((p) => [p.key, p]));
     pins = list.map((n) => {
@@ -163,7 +161,7 @@ export async function createGlobe({ canvas, labels, light = false, onRegion = ()
     const live = [];
     for (const p of pins) {
       tmp.copy(p.v).project(cam); p.ax = ((tmp.x + 1) / 2) * W; p.ay = ((1 - tmp.y) / 2) * H;
-      const ok = p.v.dot(cam.position) > (p.flat ? 0.3 * cam.position.length() : 1.03) && !(p.far && V.alt < 0.75) && p.ax > -20 && p.ax < W + 20 && p.ay > 10 && p.ay < H + 10;
+      const ok = p.v.dot(cam.position) > (p.flat ? 0.3 * cam.position.length() : 1.03) && p.ax > -20 && p.ax < W + 20 && p.ay > 10 && p.ay < H + 10;
       p.el.style.visibility = ok ? '' : 'hidden'; p.tk.style.visibility = p.ld.style.visibility = ok && !p.flat ? '' : 'hidden';
       if (ok) live.push(p); else p.x = null;
     }
@@ -271,9 +269,9 @@ export async function createGlobe({ canvas, labels, light = false, onRegion = ()
     if (performance.now() < held) return;   // (just stepped a level: the flight there first)
     const w = worldAlt(); fly = null; idle = 0; dirty = true;
     V.alt = cl(V.alt * f, 0.1, w * 1.1); V.tilt = 42 * cl(1 - V.alt / 0.9, 0, 1);
-    // (stepped: world, continent, region, one at a time, from how high the level itself is seen)
-    const out = level !== 'world' && V.alt > (stepped ? Math.min(w, baseAlt * 1.5) : w * 0.72), into = level !== 'region' && V.alt < (level === 'continent' ? baseAlt * 0.55 : w * (stepped ? 0.6 : 0.32));
-    if ((out || into) && stepped) held = performance.now() + 900;
+    // (world, continent, region, one at a time, from how high the level itself is seen)
+    const out = level !== 'world' && V.alt > Math.min(w, baseAlt * 1.5), into = level !== 'region' && V.alt < (level === 'continent' ? baseAlt * 0.55 : w * 0.6);
+    if (out || into) held = performance.now() + 900;
     if (out) onZoomOut(); else if (into) onZoomIn(V.lat, V.lon);
   }
   const on = (type, fn, o) => canvas.addEventListener(type, fn, o);
@@ -351,13 +349,11 @@ export async function createGlobe({ canvas, labels, light = false, onRegion = ()
     setPins, setLine, setRibbon, theme, resize, zoom, flyTo,
     /** The countries that can be ridden, those being looked at, those drawn faint, and what lights up together under the mouse. */
     setRegions(keys, at = [], faint = [], group = (k) => k) { featured = new Set(keys); region = new Set(at); faded = new Set(faint); groupOf = group; dirty = true; },
-    /** 'world' | 'continent' | 'region': what a drag, a zoom and the idle turn do. `steps`: zooming by hand goes a level at a time (Routes). */
-    setLevel(l, steps = false) { level = l; stepped = steps; canvas.style.touchAction = l === 'world' ? 'pan-y' : 'none'; },   // (the whole world: a finger up or down scrolls the page)
+    /** 'world' | 'continent' | 'region': what a drag, a zoom (by hand: a level at a time) and the idle turn do. */
+    setLevel(l) { level = l; canvas.style.touchAction = l === 'world' ? 'pan-y' : 'none'; },   // (the whole world: a finger up or down scrolls the page)
     setPad(top, bottom) { padT = top; padB = bottom; dirty = true; },
     /** Back to the whole world, turned to [lat, lon] (or left where it is). */
-    world(at = null, ms = 1500) { flyTo(cl((at?.[0] ?? V.lat) * 0.75, -12, 34), at?.[1] ?? V.lon, worldAlt(), 0, ms); },
-    /** A circle of `deg` round a spot. */
-    frame(at, deg, tilt = 0, ms) { flyTo(at[0], at[1], fitAlt(deg), tilt, ms); },
+    world(at = null, ms = 1500) { baseAlt = worldAlt(); flyTo(cl((at?.[0] ?? V.lat) * 0.75, -12, 34), at?.[1] ?? V.lon, worldAlt(), 0, ms); },
     /** These spots, framed (the Routes globe's continents and regions). */
     fit(spots, { tilt = 0, minDeg = 3 } = {}) { if (!(W > 1)) resize(); const f = fitSpots(spots, minDeg); baseAlt = f.alt; flyTo(...f.at, f.alt, tilt); },
     route(at) { baseAlt = 0.3; flyTo(at[0], at[1], 0.2, 42, 1200); },
