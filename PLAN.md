@@ -4082,6 +4082,17 @@ with a little falling, the line under the great tree, a holiday crowd with cheer
 - [x] Second pass (owner: "Proceed with 1-17", 21 Dec): deeper dusk with lit towers; Grandview opened to the city with three platforms; cars in a lane of their own on slimmer home streets; homes with dormers, bays, porches and stronger colours; five district building kinds, lamp banners and light colours; mills, coal cranes and a holiday train along the Ohio; towboats, both inclines and sledges moving (`street.movers`, `city/street-movers.js`); bridge rails in one piece (`avenue.rails`); the rink's ice raised; the Tour of Lights and its jersey; landmarks as gzipped binary, 1.7 → 0.67 MB on the wire, 12.9 → 5.6 MB in memory.
 - [ ] Owner's ride; a real phone.
 
+## v1.44.0 — The scenic routes in a new engine (branch `engine-test`, 22 Dec)
+
+Asked: the showcase island's graphics (Isla Ceniza) made into a shared engine, the land loaded as you ride, every scenic route rebuilt in it, then polished and checked.
+
+- **js/engine/**: light, sky, sea, ground, road, trees, undergrowth, race kit and new models (vines, hedges, animals, gardens) for the 71 scenic routes, on their own roads, houses, segments and finishes. Isla Ceniza is a route too.
+- **Land** in 256 m tiles made on the computer in background workers, along the road ahead first; the ground is kept under the road in every size of cell, so a late tile never covers it (`tools/showcase/road_dip.mjs`: 0 on all 71).
+- **Settings > Display > Scenery on scenic routes**: New (the default on computers) or Classic. Phones are always Classic. If the new one cannot start, Classic loads.
+- Not in it: Osnabrück, Pittsburgh, free-ride maps, Endless, the velodrome.
+- Checked: eight views on each route, rides in the app (Tourmalet, Central Park, Death Road, Stelvio, Kyoto), targeted tests. Not measured: the frame rate on a real graphics card.
+- More: the project's `claude/engine-routes-2026-12-22.md` and `claude/engine-final-pass-plan-2026-12-22.md`.
+
 ## v1.43.0 — The globe, decluttered (branch `globe-declutter-test`, 22 Dec)
 Owner: "Examine the globe for navigation of routes. This is becoming cluttered as we've added routes" (22 countries' labels, nine of them
 over Europe). Tried first in a test artifact; owner: "Layout is good", "Alps" fine, Hawaii in Oceania.
