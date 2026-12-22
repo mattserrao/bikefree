@@ -3,7 +3,7 @@
 // past ~110 m each is a card photographed from eight sides with its shape (normals), so it takes the same sun as the rest.
 import * as THREE from '../../vendor/three.js';
 import { G, SUN, lit, COMMON } from './lit.js';
-import { kindOf } from './species.js';
+import { SPECIES, kindOf } from './species.js';
 import { ruleTrees } from '../world/toolbox/vegetation/tree-rules.js';
 import { lowReach } from '../world/toolbox/vegetation/tree-engine.js';
 
@@ -124,7 +124,7 @@ export class EngineTrees {
   /** A planted name's kind, grown the first time it is asked for. */
   _entry(name, v) {
     const key = `${name}:${v}`; let e = this.entries.get(key); if (e !== undefined) return e;
-    const to = this.swap[name] || name, k = kindOf(to) || kindOf(name); if (!k) { this.entries.set(key, null); return null; }
+    const to = this.swap[name] || name, k = name === 'serviceberry' && this.packs.serviceberry ? ['berryshrub', SPECIES.berryshrub] : kindOf(to) || kindOf(name); if (!k) { this.entries.set(key, null); return null; }
     const [kind, [form, H0, R0, col, bloom]] = k, pack = !this.swap[name] && this.packs[`${name}-lod`] ? this.packs[name]?.geometry : null; if (pack && !pack.boundingBox) pack.computeBoundingBox?.(); const pb = pack?.boundingBox, H = pb ? Math.max(3, pb.max.y) : H0, R = pb ? Math.max(pb.max.x, pb.max.z, R0 / H0 * H * .8) : R0, id = `${kind}/${H.toFixed(1)}/${v % 2}`; this.shapes ||= new Map();
     e = this.shapes.get(id); if (!e) { const seed = [...kind].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 9973 + v * 101, geo = grow(form, H, R, seed, 0, bloom); e = { id, kind, form, bloom, H, Rr: R, col, seed, geo, geo1: grow(form, H, R, seed, 1, bloom), reach: lowReach([geo]), row: -1, box: { min: v3(-R, 0, -R), max: v3(R, H, R) } }; const b = geo.boundingBox.clone().union(e.geo1.boundingBox); e.w = Math.hypot(Math.max(b.max.x, -b.min.x), Math.max(b.max.z, -b.min.z)) * .92; e.top = b.max.y * 1.01; this.shapes.set(id, e); }
     this.entries.set(key, e); return e;
