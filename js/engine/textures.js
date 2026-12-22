@@ -1,6 +1,7 @@
 // The engine's surface textures, drawn on the graphics card as the ride loads (nothing to download): basalt, black sand,
 // turf, gravel, asphalt and forest from above, each a height field first, its colour, normals, roughness and hollows after.
 import * as THREE from '../../vendor/three.js';
+import { buildAhead } from '../world/toolbox/core/shader-gate.js';
 
 const LIB = /* glsl */`
 precision highp float; varying vec2 vUv;
@@ -59,8 +60,9 @@ void main(){ vec2 e = vec2(1. / 1024., 0.); float a = texture2D(uH, vUv - e.xy).
   gl_FragColor = vec4(n.xy * .5 + .5, r, clamp(ao, .12, 1.)); }`;
 const NOISE = /* glsl */`${LIB} void main(){ vec4 c = cell(warp(vUv, 8, .06, 4), 14, 5, .95), d = cell(warp(vUv, 16, .03, 7), 37, 9, .95); float lace = (1. - smoothstep(.0, .16, c.y)) * .7 + (1. - smoothstep(0., .2, d.y)) * .55; gl_FragColor = vec4(fbm(vUv, 4, 6, 1), fbm(vUv, 8, 6, 31), clamp(lace * (.5 + fbm(vUv, 20, 4, 3)), 0., 1.), fbm(vUv, 32, 5, 61)); }`;
 
-/** Draws them all. → { alb, nrm (texture arrays), noise, dispose() } */
-export function makeTextures(renderer, S = 1024, { kind = 0, layers = 6 } = {}) {
+/** Draws them all. → { alb, nrm (texture arrays), noise, noisePx, dispose() }. later: the textures are there at once but drawn when their shaders
+ *  are built, and the noise read back without waiting on the graphics card: noisePx and the pictures are there once `ready` (a promise) is kept. */
+export function makeTextures(renderer, S = 1024, { kind = 0, layers = 6, later = false } = {}) {
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), scene = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; scene.add(quad);
   const mat = (fragmentShader, uniforms = {}) => new THREE.ShaderMaterial({ vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader, uniforms, depthTest: false, depthWrite: false });
   const opt = { depthBuffer: false, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter };
@@ -68,9 +70,8 @@ export function makeTextures(renderer, S = 1024, { kind = 0, layers = 6 } = {}) 
   const A = arr(), N = arr(), noise = new THREE.WebGLRenderTarget(512, 512, opt);
   const L = { value: 0 }, Kd = { value: kind }, H = { value: hrt.texture }, K = { value: 1 }, mh = mat(HEIGHT, { uLayer: L, uKind: Kd }), ma = mat(ALBEDO, { uLayer: L, uH: H, uKind: Kd }), mn = mat(NORMAL, { uLayer: L, uH: H, uK: K }), mo = mat(NOISE);
   const draw = (m, t, l) => { quad.material = m; renderer.setRenderTarget(t, l); renderer.render(scene, cam); };
-  const keep = renderer.getRenderTarget();
-  [24, 12, 9, 14, 3.2, 30, 16, 13, 6, 18].slice(0, layers).forEach((k, i) => { L.value = i; K.value = (k * S) / 1024; draw(mh, hrt); draw(ma, A, i); draw(mn, N, i); });
-  draw(mo, noise); renderer.setRenderTarget(keep);
-  for (const m of [mh, ma, mn, mo]) m.dispose(); hrt.dispose(); quad.geometry.dispose();
-  return { alb: A.texture, nrm: N.texture, noise: noise.texture, noisePx: (() => { const b = new Uint8Array(512 * 512 * 4); renderer.readRenderTargetPixels(noise, 0, 0, 512, 512, b); return b; })(), dispose() { A.dispose(); N.dispose(); noise.dispose(); } };
+  const paint = () => { const keep = renderer.getRenderTarget(); [24, 12, 9, 14, 3.2, 30, 16, 13, 6, 18].slice(0, layers).forEach((k, i) => { L.value = i; K.value = (k * S) / 1024; draw(mh, hrt); draw(ma, A, i); draw(mn, N, i); }); draw(mo, noise); renderer.setRenderTarget(keep); };
+  const tidy = () => { for (const m of [mh, ma, mn, mo]) m.dispose(); hrt.dispose(); quad.geometry.dispose(); }, px = new Uint8Array(512 * 512 * 4), out = { alb: A.texture, nrm: N.texture, noise: noise.texture, noisePx: px, ready: Promise.resolve(), dispose() { this.gone = true; A.dispose(); N.dispose(); noise.dispose(); } };
+  if (!later) { paint(); tidy(); renderer.readRenderTargetPixels(noise, 0, 0, 512, 512, px); return out; }
+  for (const t of [A, N, noise]) renderer.initRenderTarget(t); out.ready = (async () => { await buildAhead(renderer, scene, cam, quad, [mh, ma, mn, mo], hrt).wait(); if (out.gone) return; paint(); tidy(); await renderer.readRenderTargetPixelsAsync(noise, 0, 0, 512, 512, px); })(); return out;
 }
