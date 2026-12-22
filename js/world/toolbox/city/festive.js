@@ -10,12 +10,12 @@ const pick = (L, r) => { for (const [k, w] of L) if ((r -= w) <= 0) return k; re
 const SHARE = { baretree1: .62, baretree2: .62, baretree3: .5, spruce1: .8, spruce2: .85, spruce3: .8 };
 
 export function planFestive(cfg, { plan = [], list = [], kit = {}, baked = null, frameAt, avenue = null, end = 0, low = false }) {
-  const out = [], zone = (s) => (cfg.zones || []).find((z) => s >= z.fromM && s < z.toM)?.dress || 'homes';
+  const out = [], zoneAt = (s) => (cfg.zones || []).find((z) => s >= z.fromM && s < z.toM), zone = (s) => (cfg.zones || []).find((z) => s >= z.fromM && s < z.toM)?.dress || 'homes';
   // ---- houses and shops near the road, eaves and gables; the hillsides beyond, a porch lamp here and there
   for (const b of plan) {
-    if (!b.lines?.length) continue; const r = h01(b.x * .17, b.z * .29), homes = /home|row|overlook/.test(b.kind), town = /market|main|shops|strip|downtown|shore|uptown/.test(b.kind);
+    if (!b.lines?.length) continue; const r = h01(b.x * .17, b.z * .29), homes = /home|row|overlook/.test(b.kind), town = /market|main|shops|strip|downtown|shore|uptown|south|bloom|hall|campus|law/.test(b.kind);
     if (b.near < (low ? 30 : 46)) {
-      if (r > (homes ? .74 : town ? .82 : .4) || b.H > 34) continue; const scheme = pick(homes ? HOME : SHOP, h01(b.z * .41, b.x * .13)), tw = h01(b.x, 7) < .3 ? .7 : .2;
+      if (r > (homes ? .74 : town ? .82 : .4) || b.H > 34) continue; const own = zoneAt(b.s ?? -1)?.eaves, scheme = own && h01(b.z * .41, 5) < .6 ? own : pick(homes ? HOME : SHOP, h01(b.z * .41, b.x * .13)), tw = h01(b.x, 7) < .3 ? .7 : .2;
       for (const [p, q] of b.lines) { const L = Math.hypot(q[0] - p[0], q[2] - p[2]); if (L > 60) continue; out.push({ pts: [p, q], every: b.near < 20 ? .4 : .75, scheme, size: .085, twinkle: tw }); }
     } else if (homes && b.near < 260 && r < (cfg.far ?? .5) && b.lines.length) {
       const q = b.lines[Math.floor(r * 97) % b.lines.length], c = h01(b.x, 3); if (c < .45) out.push({ pts: q, every: low ? 2.4 : 1.2, scheme: pick(HOME, h01(b.z, 9)), size: .15, twinkle: .3 }); else out.push({ at: [(q[0][0] + q[1][0]) / 2, b.y + 2.4, (q[0][2] + q[1][2]) / 2], size: .24, colors: ['#ffc98a'], twinkle: 0 });
@@ -24,14 +24,14 @@ export function planFestive(cfg, { plan = [], list = [], kit = {}, baked = null,
   // ---- what each thing in the street is strung with (the kit says how, in the thing's own metres)
   for (const q of list) {
     const T = kit.strings?.[q.asset]; if (!T || SHARE[q.asset] != null && h01(q.x, q.z) > SHARE[q.asset] * (/main|plaza/.test(zone(q.s ?? 0)) ? 1.3 : 1)) continue;
-    const a = (q.rot || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), k = q.scale || 1, tree = /tree|spruce/.test(q.asset), scheme = q.scheme || (q.asset === 'greattree' ? 'multi' : /baretree/.test(q.asset) ? (h01(q.z, 5) < .8 ? 'warm' : 'ice') : tree ? pick(HOME, h01(q.x, 4)) : /chalet/.test(q.asset) ? pick([['warm', .7], ['multi', .3]], h01(q.x, 6)) : 'warm');
+    const a = (q.rot || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), k = q.scale || 1, tree = /tree|spruce/.test(q.asset), scheme = q.scheme || (q.asset === 'greattree' ? 'multi' : /baretree/.test(q.asset) ? (zoneAt(q.s ?? -1)?.trees && h01(q.z, 5) < .55 ? zoneAt(q.s ?? -1).trees : h01(q.z, 5) < .8 ? 'warm' : 'ice') : tree ? pick(HOME, h01(q.x, 4)) : /chalet/.test(q.asset) ? pick([['warm', .7], ['multi', .3]], h01(q.x, 6)) : 'warm');
     for (const t of T) { if (low && t.every < .2 && !/greattree|xarch/.test(q.asset)) continue; out.push({ pts: t.pts.map(([x, y, z]) => [q.x + (x * c + z * s) * k, q.y + y * k, q.z + (z * c - x * s) * k]), every: (t.every || .3) * (tree && q.asset !== 'greattree' ? 1.35 : 1) * k * (low ? 1.5 : 1), size: (t.size || .07) * (1), sag: (t.sag || 0) * k, scheme, twinkle: tree ? .5 : .15 }); }
   }
   // ---- over the street and along the bridges
   const at = (s, lat, up) => { const f = frameAt(Math.max(0, Math.min(end - .5, s))); return [f.x - f.fz * lat, f.y + up, f.z + f.fx * lat]; };
   for (const z of cfg.zones || []) {
     if (z.dress === 'main') for (let s = z.fromM + 14; s < z.toM - 8; s += z.everyM || 34) {
-      const p = avenue?.profile(s) || { left: 6, right: 6 }, a = -(p.left + 1.2), b = p.right + 1.2, up = 7.2, k = Math.round(s / 34), scheme = ['warm', 'gold', 'warm', 'redgreen'][((k % 4) + 4) % 4]; if (cfg.clear?.some(([x, y]) => s > x && s < y)) continue;
+      const p = avenue?.profile(s) || { left: 6, right: 6 }, a = -(p.left + 1.2), b = p.right + 1.2, up = 7.2, k = Math.round(s / 34), SC = z.schemes || ['warm', 'gold', 'warm', 'redgreen'], scheme = SC[((k % SC.length) + SC.length) % SC.length]; if (cfg.clear?.some(([x, y]) => s > x && s < y)) continue;
       for (const [d, sag] of [[0, 1.5], [.0, .6]]) out.push({ pts: [at(s + d, a, up), at(s + d, b, up)], every: .42, size: .09, sag, scheme, twinkle: .1 });
       const m = (a + b) / 2, st = []; for (let i = 0; i <= 10; i++) { const r = i % 2 ? .34 : .85, t = Math.PI / 2 + i * Math.PI / 5; st.push(at(s, m + Math.cos(t) * r, up - 1.35 + Math.sin(t) * r)); } out.push({ pts: st, every: .13, size: .1, scheme: 'gold', twinkle: .05 });      // (a star over the crown of the road)
     }

@@ -8,7 +8,7 @@
 import * as THREE from '../../../../vendor/three.js';
 import { releaseAfterUpload } from '../core/release.js';
 
-export const SCHEMES = { warm: ['#ffc06a'], multi: ['#ff3a2a', '#35e05a', '#4a7dff', '#ffb52e', '#ff5ab4'], redgreen: ['#ff3426', '#2fd85a'], ice: ['#9fd0ff', '#eaf4ff'], gold: ['#ffcf5a', '#ffe6a8'], candy: ['#ff3426', '#fff2e6'] };
+export const SCHEMES = { warm: ['#ffc06a'], multi: ['#ff3a2a', '#35e05a', '#4a7dff', '#ffb52e', '#ff5ab4'], redgreen: ['#ff3426', '#2fd85a'], ice: ['#9fd0ff', '#eaf4ff'], gold: ['#ffcf5a', '#ffe6a8'], candy: ['#ff3426', '#fff2e6'], tricolor: ['#2fd85a', '#fff2e6', '#ff3426'], bluegold: ['#4a86ff', '#ffc640'], blue: ['#5a96ff'] };
 const CELL = 340, h01 = (a) => { const s = Math.sin(a * 12.9898 + 4.1) * 43758.5453; return s - Math.floor(s); };
 
 /** The bulbs of a list of strings: { n, p, c, a } a: size, phase, twinkle */

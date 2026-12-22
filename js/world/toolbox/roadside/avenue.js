@@ -14,7 +14,7 @@ import * as THREE from '../../../../vendor/three.js';
 import { anchor } from '../core/shader-patch.js';
 import { HASH_GLSL } from '../materials/glsl-noise.js';
 
-export const KIND = { asphalt: 0, walk: 1, kerb: 2, stone: 3, lawn: 4, gravel: 5 }, KERB = .15, ROAD_HALF = 3.5;
+export const KIND = { asphalt: 0, walk: 1, kerb: 2, stone: 3, lawn: 4, gravel: 5, steel: 6 }, KERB = .15, ROAD_HALF = 3.5;
 const inside = (x, z, pts) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [a, b] = pts[i], [d, e] = pts[j]; if ((b > z) !== (e > z) && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
 
 /** The carriageway and pavements at s, eased over 16 m from one stretch to the next. */
@@ -61,8 +61,9 @@ export function surfaceMaterial(cfg) {
       { vec2 w = vAw.xz; float fine = 1. - smoothstep(.02, .09, fwidth(w.x) + fwidth(w.y)); vec3 c;
         if (vK < .5) c = avAsphalt(w, uAv[0], fine);
         else if (vK < 1.5) { vec2 g = mat2(.8, .6, -.6, .8) * w / .4; float id = hw21(floor(g)); c = uAv[1] * (.93 + .12 * id) * (1. - .2 * avJ(g, .02)); c *= .94 + .1 * vn2(w * .5);
-          float t = smoothstep(1.05, 1.08, vL) * (1. - smoothstep(1.35, 1.38, vL)); float bump = smoothstep(.36, .2, length(fract(w * 9.) - .5)) * fine; c = mix(c, vec3(.62, .47, .13) * (.82 + .3 * bump), t); }
+          float t = ${cfg.snow ? '0.' : '1.'} * smoothstep(1.05, 1.08, vL) * (1. - smoothstep(1.35, 1.38, vL)); float bump = smoothstep(.36, .2, length(fract(w * 9.) - .5)) * fine; c = mix(c, vec3(.62, .47, .13) * (.82 + .3 * bump), t); }
         else if (vK < 2.5) c = uAv[2] * (.9 + .18 * vn2(w * 3.));
+        else if (vK > 5.5) c = vec3(.1, .115, .13);
         else if (vK > 4.5) { float g = vn2(w * 31.), rake = sin((w.x * .8 + w.y * .6) * 21. + 2. * vn2(w * .3)); c = uAv[5] * (.86 + .26 * vn2(w * .5)) * (1. + ((g - .5) * .55 + rake * .06) * fine); }
         else if (vK > 3.5) { float b = vn2(w * 19.), cl = vn2(w * .33), mow = step(.5, fract(dot(w, vec2(.6, .8)) / 3.2)); c = uAv[4] * (.78 + .34 * cl) * (.94 + .12 * mow); c *= 1. + (b - .5) * .7 * fine; c = mix(c, vec3(.36, .3, .12), .22 * smoothstep(.62, .8, vn2(w * .9))); }
         else { vec2 g = w / vec2(1.2, .6); g.x += .5 * mod(floor(g.y), 2.); float id = hw21(floor(g)); c = uAv[3] * (.9 + .16 * id) * (1. - .22 * avJ(g, .012)); c *= .92 + .14 * vn2(w * .2); }
@@ -71,7 +72,7 @@ export function surfaceMaterial(cfg) {
           vec3 lc = b < .34 ? vec3(.5, .22, .05) : b < .62 ? vec3(.56, .36, .08) : b < .84 ? vec3(.34, .1, .04) : vec3(.27, .16, .07); c = mix(c, mix(lc * (.8 + .4 * hw21(id + 7.)), vec3(.42, .22, .06), smoothstep(.8, 2.2, px)), mix(leaf, lw * .55, smoothstep(.8, 2.2, px))); }` : ''}
         diffuseColor.rgb = c; }`);
   };
-  m.customProgramCacheKey = () => `bf-avenue-3${cfg.upright ? 'u' : ''}${cfg.leaves ? `l${cfg.leaves}|${cfg.leafFrom}|${cfg.leafTo}` : ''}`; return m;
+  m.customProgramCacheKey = () => `bf-avenue-4${cfg.snow ? 's' : ''}${cfg.upright ? 'u' : ''}${cfg.leaves ? `l${cfg.leaves}|${cfg.leafFrom}|${cfg.leafTo}` : ''}`; return m;
 }
 
 export class Avenue {
@@ -99,6 +100,10 @@ export class Avenue {
       const strip = (l0, m0, l1, m1, kind, y0, y1, n = 1, e0 = 0, e1 = 0, Y = null) => { for (let k = 0; k < n; k++) { const t = k / n, u = (k + 1) / n, A = l0 + (l1 - l0) * t, B = m0 + (m1 - m0) * t, C = m0 + (m1 - m0) * u, D = l0 + (l1 - l0) * u, ya = y0 + (y1 - y0) * t, yb = y0 + (y1 - y0) * u;
         const mx = (A + B + C + D) / 4, cx = (f.x + g.x) / 2 - (f.fz + g.fz) / 2 * sd * mx, cz = (f.z + g.z) / 2 + (f.fx + g.fx) / 2 * sd * mx, r = road(cx, cz); if (!r || Math.abs(r.lat) < mx - .9 && Math.abs(r.k - i) > 4) continue; const st = kind !== KIND.asphalt && inStub(cx, cz); if (st) continue;
         S.quad(P(f, sd * A, Y ? Y[0] : ya), P(g, sd * B, Y ? Y[1] : ya), P(g, sd * C, Y ? Y[2] : yb), P(f, sd * D, Y ? Y[3] : yb), kind, A - e0, B - e0, C - e0, D - e0, cfg.leaves && kind === KIND.kerb); } };
+      // [pittsburgh, 21 Dec 2026] "rails": a road bridge's side, one running piece: a kerb with snow on it, posts, three steel rails
+      if (cfg.rails?.some((q) => f.s >= q.fromM - .1 && f.s < q.toM && (!q.side || (q.side === 'left') === (sd < 0)))) { const V = (l, a, b, kd) => strip(ha + l, hb + l, ha + l, hb + l, kd, 0, 0, 1, 0, 0, [a, a, b, b]);
+        V(-.08, -.05, .42, KIND.kerb); strip(ha - .08, hb - .08, ha + .3, hb + .3, KIND.lawn, 0, 0, 1, 0, 0, [.47, .47, .45, .45]); V(-.08, .42, .47, KIND.lawn); V(.3, -1.4, .45, KIND.kerb); for (const y of [.68, .9, 1.14]) V(.1, y, y + .07, KIND.steel);
+        const x = P(f, sd * (ha + .1)), t = .055; S.quad([x[0] - f.fx * t, x[1] + .44, x[2] - f.fz * t], [x[0] + f.fx * t, x[1] + .44, x[2] + f.fz * t], [x[0] + f.fx * t, x[1] + 1.24, x[2] + f.fz * t], [x[0] - f.fx * t, x[1] + 1.24, x[2] - f.fz * t], KIND.steel, 0, 0, 0, 0); }
       const top = .1; if (ha > ROAD_HALF + .3) strip(ROAD_HALF - .12, ROAD_HALF - .12, ha, hb, KIND.asphalt, top - .015, top - .03, Math.ceil((ha - ROAD_HALF) / 3));
       if (wa) {
         strip(ha, hb, ha + .02, hb + .02, KIND.kerb, top - .06, top + KERB); strip(ha, hb, ha + .22, hb + .22, KIND.kerb, top + KERB, top + KERB); strip(ha + .22, hb + .22, ha + wa, hb + wb, by !== 'street' ? KIND.stone : KIND.walk, top + KERB, top + KERB + .03, Math.max(1, Math.ceil(wa / 2.5)), ha, hb);

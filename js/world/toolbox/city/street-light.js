@@ -13,15 +13,16 @@ import { HASH_GLSL } from '../materials/glsl-noise.js';
 
 const MAX = 5;   // the brightest the picture holds; stored by its square root
 const GLSL = `
-  uniform sampler2D uSlMap; uniform vec4 uSlBox; uniform float uSlK; uniform float uSlY;
-  vec4 slTex(vec2 w) { vec2 u = (w - uSlBox.xy) * uSlBox.zw; vec4 t = texture2D(uSlMap, u); vec2 e = smoothstep(vec2(0.), vec2(.02), u) * smoothstep(vec2(0.), vec2(.02), 1. - u); return vec4(t.rgb * t.rgb * ${MAX.toFixed(1)} * uSlK * e.x * e.y, t.a * 64. + uSlY); }`;
+  uniform sampler2D uSlMap; uniform vec4 uSlBox; uniform float uSlK; uniform float uSlY; uniform float uSlH;
+  vec4 slTex(vec2 w) { vec2 u = (w - uSlBox.xy) * uSlBox.zw; vec4 t = texture2D(uSlMap, u); vec2 e = smoothstep(vec2(0.), vec2(.02), u) * smoothstep(vec2(0.), vec2(.02), 1. - u); return vec4(t.rgb * t.rgb * ${MAX.toFixed(1)} * uSlK * e.x * e.y, t.a * uSlH + uSlY); }`;
 const WORLD = `(vec4(-vViewPosition - viewMatrix[3].xyz, 0.) * viewMatrix).xyz`;
 
 export class StreetLight {
-  constructor({ x0, z0, x1, z1 }, { cellM = 2.5, k = 1, y0 = 0 } = {}) {   // y0: the lowest ground (the picture holds 64 m above it)
+  constructor({ x0, z0, x1, z1 }, { cellM = 2.5, k = 1, y0 = 0, highM = 64 } = {}) {   // highM: how far above y0 the picture reaches
+      // y0: the lowest ground (the picture holds 64 m above it)
     this.x0 = x0; this.z0 = z0; this.c = cellM; this.w = Math.min(2048, Math.ceil((x1 - x0) / cellM)); this.h = Math.min(2048, Math.ceil((z1 - z0) / cellM));
     this.buf = new Float32Array(this.w * this.h * 3); this.y = new Uint8Array(this.w * this.h); this.done = new WeakSet(); this.mats = [];
-    this.u = { uSlMap: { value: null }, uSlBox: { value: new THREE.Vector4(x0, z0, 1 / (this.w * cellM), 1 / (this.h * cellM)) }, uSlK: { value: k }, uSlY: { value: y0 } }; this.y0 = y0; this._c = new THREE.Color(); this.count = 0;
+    this.u = { uSlMap: { value: null }, uSlBox: { value: new THREE.Vector4(x0, z0, 1 / (this.w * cellM), 1 / (this.h * cellM)) }, uSlK: { value: k }, uSlY: { value: y0 }, uSlH: { value: highM } }; this.high = highM; this.y0 = y0; this._c = new THREE.Color(); this.count = 0;
   }
   _rgb(col) { return typeof col === 'string' ? this._c.set(col) : col; }
   /** a pool of light: full in the middle, gone at r */
@@ -36,7 +37,7 @@ export class StreetLight {
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = this.x0 + (i + .5) * c - ax, z = this.z0 + (j + .5) * c - az, u = x * ux + z * uz, v = x * nx + z * nz; if (v < -c || v > reach) continue; const side = Math.max(0, -u, u - L), f = (1 - Math.max(0, v) / reach) ** 1.6 * Math.max(0, 1 - side / (2 + Math.max(0, v) * .6)) * p; if (f <= 0) continue; const o = (j * w + i) * 3; buf[o] += q.r * f; buf[o + 1] += q.g * f; buf[o + 2] += q.b * f; }
   }
   /** the ground's height, so light stays at the foot of things */
-  ground(heightAt) { const { w, h, c } = this, S = 4; for (let j = 0; j < h; j += S) for (let i = 0; i < w; i += S) { let lit = false; for (let b = 0; b < S && !lit; b++) for (let a = 0; a < S; a++) if (this.buf[(Math.min(h - 1, j + b) * w + Math.min(w - 1, i + a)) * 3] > .004) { lit = true; break; } const y = lit ? heightAt(this.x0 + (i + S / 2) * c, this.z0 + (j + S / 2) * c) : 0, v = Math.max(0, Math.min(255, Math.round((Number.isFinite(y) ? y - this.y0 : 0) * 255 / 64))); for (let b = 0; b < S; b++) for (let a = 0; a < S; a++) if (j + b < h && i + a < w) this.y[(j + b) * w + i + a] = v; } }
+  ground(heightAt) { const { w, h, c } = this, S = 4; for (let j = 0; j < h; j += S) for (let i = 0; i < w; i += S) { let lit = false; for (let b = 0; b < S && !lit; b++) for (let a = 0; a < S; a++) if (this.buf[(Math.min(h - 1, j + b) * w + Math.min(w - 1, i + a)) * 3] > .004) { lit = true; break; } const y = lit ? heightAt(this.x0 + (i + S / 2) * c, this.z0 + (j + S / 2) * c) : 0, v = Math.max(0, Math.min(255, Math.round((Number.isFinite(y) ? y - this.y0 : 0) * 255 / this.high))); for (let b = 0; b < S; b++) for (let a = 0; a < S; a++) if (j + b < h && i + a < w) this.y[(j + b) * w + i + a] = v; } }
   bake() {
     const { w, h, buf } = this, d = new Uint8Array(w * h * 4); for (let i = 0; i < w * h; i++) { for (let k = 0; k < 3; k++) d[i * 4 + k] = Math.round(Math.sqrt(Math.min(1, buf[i * 3 + k] / MAX)) * 255); d[i * 4 + 3] = this.y[i]; }
     const t = this.tex = new THREE.DataTexture(d, w, h, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; this.u.uSlMap.value = t; this.buf = null; return this;
