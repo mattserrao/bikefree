@@ -30,7 +30,7 @@ const RESOLVE = `${HEAD} uniform sampler2D uS; uniform int uC; layout(location =
 
 /** bay.calm (0–1): a landlocked bay's water: that much of the open sea's waves, and no surf. bay.water, bay.shoal: its colours (hex). */
 export function makeOcean(renderer, bay = {}) {
-  const quiet = (g) => (bay.calm == null ? g : g.replace(/float calm = mix\(/, `float calm = ${bay.calm.toFixed(3)} * mix(`).replace(/vec4 (b|br) = roller\(([^;]*)\);/, 'vec4 $1 = vec4(0.);'));
+  const quiet = (g) => (bay.calm == null ? g : g.replace(/float calm = mix\(/, `float calm = ${bay.calm.toFixed(3)} * mix(`).replace(/vec4 (b|br) = roller\(([^;]*)\);/, 'vec4 $1 = vec4(0.);').replace('vec3(.42, .39, .30)', 'vec3(.07, .10, .115)'));   // (and a dark bottom: no pale reef)
   const S = spectrum(), scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; scene.add(quad);
   const m = (fragmentShader, uniforms) => new THREE.ShaderMaterial({ vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader, uniforms, depthTest: false, depthWrite: false });
   const o = { type: THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false }, rt = [0, 1].map(() => new THREE.WebGLRenderTarget(N * 3, N, o));

@@ -111,7 +111,7 @@ export function makeIce(list, seed = 9) {
 /** What a route asks for beyond the ground, set down by the metre: towers and ice as [{ atM, side (metres off the road, − left), h, w | s, tall, y }]. */
 export function makeMore(world, U, TINT) {
   const own = world.own, put = (o) => { const g = world.at(o.atM, o.side); return { ...o, x: g.x, z: g.z, y: o.y ?? world.terrain.heightAt(g.x, g.z) }; }, G = new THREE.Group(); G.name = 'Engine more'; if (own.towers) G.add(makeTowers(own.towers.map(put), U, TINT)); if (own.ice) G.add(makeIce(own.ice.map(put)));
-  if (own.falls || own.steam) { const face = (o) => { const p = put(o), r = world.at(o.atM, 0); return { ...p, turn: Math.atan2(p.x - r.x, p.z - r.z) }; }; G.add(makeFalls(own.falls?.map(face), own.steam?.map(put), rng(21), U, TINT)); } return G;
+  if (own.falls || own.steam) { const face = (o) => { const p = put(o), r = world.at(o.faceM ?? o.atM, 0); return { ...p, turn: Math.atan2(p.x - r.x, p.z - r.z) }; }; G.add(makeFalls(own.falls?.map(face), own.steam?.map(put), rng(21), U, TINT)); } return G;
 }
 
 // ---------- starting points ----------

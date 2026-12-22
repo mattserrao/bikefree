@@ -90,7 +90,7 @@ export class EngineWorld extends World {
   _mist(p, dt) {
     const L = this.land, W = this.full.weather?.mist, l = this.look2; if (!(this._mt > 0)) { this._mt = 1; let lo = 1e9; for (let r = 300; r < 1700; r += 200) for (let a = 0; a < 12; a++) { const x = p.x + Math.cos(a * .5236 + r) * r, z = p.z + Math.sin(a * .5236 + r) * r; if (L.has(x, z)) lo = Math.min(lo, L.linAt(x, z)); } this._floor = lo < 1e8 ? lo : p.y - 200; }
     this._mt -= dt; const s = this.s, bank = W && s > W.fromM ? Math.min(1, (s - W.fromM) / (W.rampM || 1200)) * (W.toM && s > W.toM ? Math.max(0, 1 - (s - W.toM) / (W.fadeM || 1200)) : 1) * W.amount : 0, V = G.uMist.value, k = this._mv && !this.frozen ? Math.min(1, dt * .25) : 1, deep = Math.max(0, Math.min(1, (p.y - this._floor - 25) / 120)); this._mv = 1;
-    V.x += (bank * (l.night ? .3 : 1) * .0021 - V.x) * k; V.y += ((l.mist ?? 0) * deep * .0011 - V.y) * k; V.z += (this._floor + 12 - V.z) * k; V.w = 34;
+    V.x += (bank * (l.night ? .3 : 1) * .0021 - V.x) * k; V.y += ((l.mist ?? 0) * deep * .0011 - V.y) * k; V.z += (this._floor + 12 - V.z) * k; V.w = l.mistH ?? 34;
   }
   /** The noise the shaders read, for the planting: (u, v, out) → four channels 0–1. */
   _noise() { const px = this.tex.noisePx, N = Math.round(Math.sqrt(px.length / 4)); return (u, v, o) => { const x = (((u % 1) + 1) % 1) * N - .5, y = (((v % 1) + 1) % 1) * N - .5, i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, I = (i + N) % N, J = (j + N) % N, I1 = (I + 1) % N, J1 = (J + 1) % N; for (let c = 0; c < 4; c++) o[c] = ((px[(J * N + I) * 4 + c] * (1 - a) + px[(J * N + I1) * 4 + c] * a) * (1 - b) + (px[(J1 * N + I) * 4 + c] * (1 - a) + px[(J1 * N + I1) * 4 + c] * a) * b) / 255; return o; }; }

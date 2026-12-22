@@ -1,5 +1,5 @@
 // Moving water and steam for the engine: waterfalls that stand before a rock model, and steam from the ground (22 Dec 2026).
-// A route's ENGINE_ROUTES entry: falls: [{ kind: 'skogafoss' | 'dynjandi' | 'ramboda', atM, side (metres off the road, − left), scale }], steam: [{ atM, side, h, w }].
+// A route's ENGINE_ROUTES entry: falls: [{ kind: 'skogafoss' | 'dynjandi' | 'ramboda', atM, side (metres off the road, − left), scale, faceM (the metre of the road it looks towards: its own) }], steam: [{ atM, side, h, w }].
 // The Classic world has its own piece for each (models/nextregions/island.json: il_skogafoss, il_dynjandi; tea.json: te_falls for ramboda; rock and still white water in one): place it in the scene
 // at the same atM and lateralM, facing the road. A route with falls leaves those pieces out here (world.js) and draws the rock from the engine's own stone and moss.
 import * as THREE from '../../vendor/three.js';
