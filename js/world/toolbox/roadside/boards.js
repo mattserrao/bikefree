@@ -108,10 +108,10 @@ function drawBoard(ctx, x, y, b) {
     const bg = k === 'col' ? '#6b3f22' : k === 'town' ? '#f7f6f1' : '#0e5f45', fg = k === 'town' ? '#16181a' : '#f7f6f1'; ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = fg; ctx.lineWidth = 4; ctx.strokeRect(7, 7, W - 14, H - 14); ctx.textAlign = 'center'; ctx.fillStyle = fg;
     const t = b.title || '', L = (k === 'col' ? [b.alt ? `${Math.round(b.alt * 3.28084).toLocaleString('en')} ft · ${b.alt} m` : '', ...(b.lines || [])] : b.lines || []).filter(Boolean).slice(0, 2);
     ctx.font = `bold ${t.length > 20 ? 19 : t.length > 13 ? 24 : 31}px sans-serif`; ctx.fillText(t, W / 2, L.length ? (L.length > 1 ? 38 : 46) : H / 2, W - 28); ctx.font = '600 18px sans-serif'; L.forEach((l, i) => ctx.fillText(l, W / 2, (L.length > 1 ? 68 : 86) + i * 25, W - 26));
-  } else if (b.style === 'ma') {
+  } else if (b.style === 'ma' || b.style === 'ae') {   // (ae: the Emirates, the same with white on green)
     // [morocco, 17 Dec] Morocco's signs, Arabic over French ("العربية|Français"): white on blue (directions), black on white in a red edge (a town), white on brown (a sight, a pass)
-    const bg = k === 'col' ? '#6b4426' : k === 'town' ? '#f7f6f1' : '#1f55a0', fg = k === 'town' ? '#16181a' : '#f7f6f1', [ar, fr] = (b.title || '').includes('|') ? b.title.split('|') : ['', b.title || '']; ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = k === 'town' ? '#c1272d' : fg; ctx.lineWidth = k === 'town' ? 8 : 4; ctx.strokeRect(7, 7, W - 14, H - 14); ctx.textAlign = 'center'; ctx.fillStyle = fg;
+    const bg = k === 'col' ? '#6b4426' : k === 'town' ? '#f7f6f1' : b.style === 'ae' ? '#0f6a48' : '#1f55a0', fg = k === 'town' ? '#16181a' : '#f7f6f1', [ar, fr] = (b.title || '').includes('|') ? b.title.split('|') : ['', b.title || '']; ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = k === 'town' ? (b.style === 'ae' ? '#0f6a48' : '#c1272d') : fg; ctx.lineWidth = k === 'town' ? 8 : 4; ctx.strokeRect(7, 7, W - 14, H - 14); ctx.textAlign = 'center'; ctx.fillStyle = fg;
     const L = (k === 'col' ? [b.alt ? `${b.alt.toLocaleString('en').replace(',', ' ')} m` : '', ...(b.lines || [])] : b.lines || []).filter(Boolean).slice(0, 1), n = (ar ? 1 : 0) + 1 + L.length, y0 = H / 2 - (n - 1) * 17;
     if (ar) { ctx.font = `bold ${ar.length > 16 ? 22 : 28}px sans-serif`; ctx.fillText(ar, W / 2, y0, W - 28); } ctx.font = `bold ${fr.length > 18 ? 20 : fr.length > 12 ? 24 : 29}px sans-serif`; ctx.fillText(fr, W / 2, y0 + (ar ? 34 : 0), W - 28);
     ctx.font = '600 18px sans-serif'; L.forEach((l) => ctx.fillText(l, W / 2, y0 + (n - 1) * 33, W - 26));

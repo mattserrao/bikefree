@@ -20,6 +20,8 @@ export const KINDS = {
   araucaria: ['araucaria', 25, 6.2, [.030, .062, .028]], areca: ['palm', 13, 2.3, [.062, .130, .026]],
   // Britain, Iceland
   rowan: ['round', 8.5, 3.2, [.105, .175, .042]], hawthorn: ['hawthorn', 5.4, 3.0, [.070, .130, .034]], dwarfbirch: ['low', 1.7, 1.2, [.110, .180, .050]],
+  // the Emirates, Alaska
+  ghaf: ['round', 9.5, 5.2, [.088, .132, .052]], blackspruce: ['spire', 12.5, 1.7, [.030, .054, .026]], goldaspen: ['birch', 9, 2.8, [.52, .36, .045]],
 };
 export const KIND_ALIAS = [[/^redwood/, 'redwood'], [/^sequoia/, 'sequoia']];
 /**
