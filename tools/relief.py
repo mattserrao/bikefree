@@ -62,14 +62,27 @@ def ribs(H, gy, gx, size, cell, rng):
 
 
 def spires(H, sp, cell, north, west, mlat, mlon, d):
-    """[Hunza, 22 Dec 2026] needles where the real crests are: on each local top of the softened land (so they stand in the mountain's own rows), as tall as its place in the row, with sharp ribs down to the wall below."""
+    """[Hunza, 22 Dec 2026] needles where the real crests are: on local tops of the softened land (so they stand in the mountain's own rows), in clusters with gaps between, some slim and tall, some stumps; ribs run from each tip
+    down the wall, and the wall under them is cut by gullies that start between two tips."""
     R = np.random.default_rng(sp.get('seed', 1)); s, w, n, e = sp['box']; j0, j1, i0, i1 = int((north - n) * mlat / cell), int((north - s) * mlat / cell), int((w - west) * mlon / cell), int((e - west) * mlon / cell)
-    B = H[j0:j1, i0:i1].copy(); g = ndimage.gaussian_filter(B, 45 / cell); far = ndimage.gaussian_filter(B, 420 / cell); gap = max(3, int(sp.get('spacingM', 320) / cell)); crest = g - far      # (a rib stands out from the wall round it)
-    T = np.argwhere((crest == ndimage.maximum_filter(crest, gap)) & (g > sp['aboveM']) & (crest > sp.get('standM', 24))); out = B.copy(); lo, hi = sp.get('riseM', (140, 420)); Y, X = np.mgrid[0:B.shape[0], 0:B.shape[1]].astype(np.float32); top = g[tuple(T.T)].max() if len(T) else 1; reach = int(1500 / cell)
+    B = H[j0:j1, i0:i1].copy(); g = ndimage.gaussian_filter(B, 45 / cell); far = ndimage.gaussian_filter(B, 420 / cell); gap = max(3, int(sp.get('spacingM', 320) / cell)); crest = g - far + ndimage.gaussian_filter(R.standard_normal(B.shape), 60 / cell) * 60 / cell * 6      # (a rib stands out from the wall round it; the noise breaks an even spacing)
+    T = [tuple(t) for t in np.argwhere((crest == ndimage.maximum_filter(crest, gap)) & (g > sp['aboveM']) & (g - far > sp.get('standM', 20)))]; lo, hi = sp.get('riseM', (140, 420)); Y, X = np.mgrid[0:B.shape[0], 0:B.shape[1]].astype(np.float32); top = max((g[t] for t in T), default=1); reach = int(1700 / cell); out = B.copy()
+    gro = ndimage.gaussian_filter(R.standard_normal(B.shape), 520 / cell); gro /= gro.std(); S_ = []      # (where they crowd)
     for j, i in T:
-        up = lo + (hi - lo) * np.clip((g[j, i] - sp['aboveM']) / max(1, top - sp['aboveM']), 0, 1) ** .7 * R.uniform(.62, 1.12); sl = sp.get('slope', 1.9) * R.uniform(.85, 1.2); a0, a1 = max(0, j - reach), max(0, i - reach); q = (slice(a0, j + reach), slice(a1, i + reach)); y, x = (Y[q] - j) * cell, (X[q] - i) * cell
-        th, r = np.arctan2(y, x), np.hypot(x, y); f = 1 + .30 * np.abs(np.sin(th * 1.5 + R.uniform(0, 6.3))) + .16 * np.abs(np.sin(th * 4 + R.uniform(0, 6.3))) + .05 * np.sin(th * 11 + r / 60); out[q] = np.maximum(out[q], g[j, i] + up - sl * f * r)
-    edge = np.minimum(np.minimum(Y, B.shape[0] - 1 - Y), np.minimum(X, B.shape[1] - 1 - X)) * cell; k = ease(0, 500, edge) * ease(500, 1300, d[j0:j1, i0:i1]); H = H.copy(); H[j0:j1, i0:i1] = B + (out - B) * k; print(f"  spires: {len(T)}, up to {(out - B).max():.0f} m"); return H
+        c = gro[j, i]
+        if c < -.45 and R.random() < .6: continue
+        hgt = np.clip((g[j, i] - sp['aboveM']) / max(1, top - sp['aboveM']), 0, 1) ** .6; up = lo + (hi - lo) * hgt * np.clip(.52 + .30 * c + R.normal(0, .20), .10, 1.15); slim = R.uniform(1.3, 1.9) if up < .45 * hi else R.uniform(2.1, 3.0); S_.append((j, i, up, slim))
+        for _ in range(R.integers(0, 3) if c > 0 else 0):      # its lesser neighbours, close by on the same crest
+            a, q = R.uniform(0, 6.283), R.uniform(70, 150) / cell; u, v = int(j + math.sin(a) * q), int(i + math.cos(a) * q)
+            if 0 <= u < B.shape[0] and 0 <= v < B.shape[1] and g[u, v] > g[j, i] - 130: S_.append((u, v, up * R.uniform(.45, .85), R.uniform(1.9, 2.7)))
+    for j, i, up, sl in S_:
+        a0, a1 = max(0, j - reach), max(0, i - reach); q = (slice(a0, j + reach), slice(a1, i + reach)); y, x = (Y[q] - j) * cell, (X[q] - i) * cell; tip = g[j, i] + up; lean = R.uniform(-.18, .18, 2); r = np.hypot(x, y); th = np.arctan2(y, x) + .0011 * r * R.choice((-1, 1)); k = R.integers(3, 6)
+        f = .78 + .34 * np.abs(np.sin(th * k / 2 + R.uniform(0, 6.3))) ** .8 + .20 * np.abs(np.sin(th * (k + 2) / 2 + R.uniform(0, 6.3))) + lean[0] * np.cos(th) + lean[1] * np.sin(th); fall = sl * r * f / (1 + r / 1500) + .25 * np.maximum(0, r - 200)      # (steep at the tip, easing into the wall)
+        out[q] = np.maximum(out[q], tip - fall)
+    # gullies down the whole wall, deepest just under the tips
+    for size, dp in ((300, .26), (150, .30), (84, .26)):
+        g0 = ndimage.gaussian_filter(out, size * .20 / cell); gy, gx = np.gradient(g0, cell); t = np.hypot(gx, gy); r = ribs(out.astype(np.float32), gy.astype(np.float32), gx.astype(np.float32), size, cell, R); out = out + np.where(r > 0, r * .6, r * 1.3) * size * dp * .5 * ease(.35, 1.0, t) * ease(sp['aboveM'] - 1100, sp['aboveM'], g)
+    edge = np.minimum(np.minimum(Y, B.shape[0] - 1 - Y), np.minimum(X, B.shape[1] - 1 - X)) * cell; k = ease(0, 700, edge) * ease(500, 1300, d[j0:j1, i0:i1]); H = H.copy(); H[j0:j1, i0:i1] = B + (out - B) * k; print(f"  spires: {len(S_)}, up to {(out - B).max():.0f} m"); return H
 
 
 def relief(rid, dry=False):

@@ -380,10 +380,10 @@ export const MAPS = {
   },
   songkul: {
     kind: 'scene', name: 'Song-Kul', banner: US,
-    climbs: [{ name: "Moldo-Ashuu", sub: 'The whole climb from the valley', fromM: 2000, toM: 18030, slackM: 300 }, { name: "The hairpins", sub: 'The ladder up the Moldo-Ashuu wall', fromM: 7200, toM: 18030, slackM: 300 }],
+    climbs: [{ name: "Moldo-Ashuu", sub: 'The whole climb from the valley', fromM: 2000, toM: 17700, slackM: 300 }, { name: "The hairpins", sub: 'The ladder up the Moldo-Ashuu wall', fromM: 7200, toM: 17700, slackM: 300 }],
     achievements(ctx) {
       const A = [], { sets } = ctx, c = seg(ctx, "Moldo-Ashuu");
-      sets.jailoo = [['bridge', "The bridge", 100], ['hairpins', "The first hairpins", 7198], ['pass', "Moldo-Ashuu", 18032], ['lake', "Song-Kul", 30850]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      sets.jailoo = [['bridge', "The bridge", 100], ['hairpins', "The first hairpins", 7198], ['pass', "Moldo-Ashuu", 17700], ['lake', "Song-Kul", 30850]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
       A.push({ id: 'jailoo', name: "To the summer pasture", description: 'Ride from the valley over the pass and across the high steppe to the shore of Song-Kul', icon: 'landmark', criteria: visit('jailoo') });
       if (c) { A.push({ id: 'climb', name: "Three thousand metres", description: 'Climb the Moldo-Ashuu from the valley', icon: 'kom', criteria: c }); A.push({ id: 'climb-75', name: "Before the storm", description: 'Climb the Moldo-Ashuu from the valley in under 75 minutes', icon: 'kom', criteria: { ...c, maxS: 4500 } }); }
       return [...A, ...japanStage(ctx, 'Song-Kul', 'Ride over the Moldo-Ashuu to the line by the yurts on the lake’s shore'), ...standardAchievements(ctx, { name: 'Song-Kul', ride: 31, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the Tian Shan' })];

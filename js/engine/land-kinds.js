@@ -31,6 +31,21 @@ export const KIND_GLSL = /* glsl */`
           Surf w; w.a = mix(vec3(.026, .030, .018), vec3(.055, .045, .026), nz.r * .6); w.h = 0.; w.r = .07; w.o = 1.; w.n = normalize(vec3((texture2D(uNoise, p / 7. + uTime * .012).rg - .5) * .035, 1.)); Surf q = tint(flatS(p, 1.1, 2.), 2., rc * (.75 + .4 * texture2D(uNoise, p / 5.).g), .5); q = mixS(w, q, leafy_); Surf b = tint(flatS(p, 1.4, 2.), 2., mix(cTurf, cSoil, .25 + .3 * nz.g), .5); b.n.y += .25 * (1. - wide); q = mixS(q, b, bank * (1. - wide * .6)); s = mixS(s, q, rk); s.n = normalize(mix(s.n, q.n, rk)); nWk = mix(nWk, 1., rk * (1. - bank) * (1. - .7 * leafy_)); } }
       }`;
 
+/** ground.rugged: { rock 0–1, south 0–1, cleft: metres below the snow line where snow lies in the gullies }. Big bare walls far off: gullies of three sizes down the fall of the slope, colour in drifts, pale fans of scree
+ *  at the foot, in place of the rock's tile (which repeats there as a plaid); grass on slopes that face the sun goes to straw. */
+export const RUG_PARS = `uniform vec4 uRug;
+  vec4 rugA(float u, float h, vec2 p){ float w = (texture2D(uNoise, vec2(p.x + p.y, h) / 1900.).r - .5) * 150. + (texture2D(uNoise, vec2(p.x - p.y, h * 2.) / 420.).b - .5) * 34.; u += w; return vec4(texture2D(uNoise, vec2(u / 610., h / 6200. + .3)).g, texture2D(uNoise, vec2(u / 187. + .37, h / 2300.)).r, texture2D(uNoise, vec2(u / 58. + .71, h / 640.)).a, texture2D(uNoise, vec2(u / 21., h / 200.)).r); }`;
+export const rugUniforms = (p) => (p.rugged ? { uRug: { value: new THREE.Vector4(p.rugged.rock ?? 1, p.rugged.south ?? 0, p.rugged.cleft ?? 0, p.rugged.fan ?? 1) } } : {});
+export const RUG_GLSL = /* glsl */`
+      { vec4 A = rugA(p.x, h, p), B = rugA(p.y + 517., h, p); float wx = smoothstep(.34, .66, g.x * g.x / max(dot(g, g), 1e-4) + (nm.r - .5) * .25); vec4 R4 = mix(A, B, wx); float a1 = R4.x, a2 = R4.y, a3 = R4.z, a4 = R4.w;
+        float gul = a1 * .30 + a2 * .34 + a3 * .22 + a4 * .14, cut_ = smoothstep(.40, .60, gul), kf = uRug.x * smoothstep(70., 420., far), steep_ = smoothstep(.42, .80, slm);
+        vec4 d1 = texture2D(uNoise, p / 2300. + h / 9000.), d2 = texture2D(uNoise, p / 640. + h / 2600.); vec3 rc = mix(cRock, cRock2, smoothstep(.36, .64, d1.r * .6 + d2.g * .4)); rc = mix(rc, rc * vec3(1.13, 1.0, .86), smoothstep(.50, .66, d1.g) * .8); rc = mix(rc, rc * vec3(.86, .92, 1.02), smoothstep(.54, .70, d2.b) * .7);
+        rc *= mix(.60, 1.24, cut_) * (.90 + .24 * texture2D(uNoise, p / 97. + h / 150.).a);
+        float fan = uRug.w * smoothstep(.80, .60, slm) * smoothstep(.30, .46, slm) * smoothstep(.44, .60, a1 * .45 + a2 * .35 + d2.r * .20); vec3 fc = mix(cScree, cSoil, .30) * (.84 + .34 * a3); rc = mix(rc, fc, fan * .8);
+        float kr = max(rock, fan * (1. - wood) * .6) * kf; s.a = mix(s.a, rc, kr * .92); n = normalize(mix(n, nW, kr * .80)); s.o = mix(s.o, mix(.72, 1., cut_), kr * .7);
+        if (uRug.y > 0.) { float sun = smoothstep(.10, .55, nW.z) * (1. - rock) * (1. - wood) * smoothstep(4.6, 7., road); s.a = mix(s.a, cDry * vec3(1.34, 1.16, .92) * (.72 + .5 * nz.r) * (.8 + .35 * a3), sun * uRug.y * (.45 + .55 * smoothstep(.35, .60, nm.b * .5 + a2 * .5))); }
+        if (uRug.z > 0.) { float cs = smoothstep(uSnow.x - uRug.z, uSnow.x + 260., h + (d2.r - .5) * 300.) * smoothstep(.47, .38, gul) * smoothstep(3.4, 1.6, slm); s.a = mix(s.a, vec3(.72, .77, .84), cs * .95); s.r = mix(s.r, .55, cs); } }`;
+
 // ---------- what grows on it ----------
 function lupin(r) { const B = new Build(); for (let k = 0; k < 7; k++) { const a = k * GOLD + r(), d = .05 + .20 * Math.sqrt(k / 7), h = .42 + .28 * r(), o = v3(Math.cos(a) * d, 0, Math.sin(a) * d), c = r(); for (let j = 0; j < 7; j++) { const b = j * 2.1 + a, y = h * (.52 + .48 * (j / 7)), dir = v3(Math.cos(b), .35, Math.sin(b)).normalize(); leaf(B, o.clone().setY(y), dir, v3(-Math.sin(b), 0, Math.cos(b)), .062 * (1.25 - j / 9), .030, 2, c, v3(dir.x * .5, .8, dir.z * .5).normalize()); } for (let j = 0; j < 5; j++) { const b = j * 1.257 + a, dir = v3(Math.cos(b), .45, Math.sin(b)).normalize(); leaf(B, o.clone().setY(h * .22), dir, v3(-Math.sin(b), 0, Math.cos(b)), .17, .022, .5, c, UP); } } return B; }
 /** A slab of broken lava crust: a flat lump, torn into points and hollows. */

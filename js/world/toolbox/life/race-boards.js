@@ -31,6 +31,8 @@ export const COUNTRIES = {
   Taiwan: { name: '台灣', colors: ['#d81e05', '#000095', '#f2efe6', '#1d2430'], flag: null, cheers: ['台灣加油', '加油！', '加油加油', 'JIA YOU!'] },
   'United States': { name: 'USA', colors: ['#b22234', '#3c3b6e', '#f2efe6', '#1d2430'], flag: ['us'], cheers: ['GO USA', 'U-S-A!', 'LET’S GO!', 'DIG DEEP'] },
   Australia: { name: 'AUSTRALIA', colors: ['#00843d', '#ffcd00', '#012169', '#1d2430'], flag: ['au'], cheers: ['AUSSIE AUSSIE AUSSIE', 'C’MON AUSSIE', 'GO HARD!', 'GOOD ON YA!'] },
+  Pakistan: { name: 'PAKISTAN', colors: ['#0f6b3c', '#f2efe6', '#e07a2c', '#1f8f9a'], flag: ['pk'], cheers: ['SHABASH!', 'CHALO CHALO', 'ZABARDAST!', 'SHABASH SHABASH'] },
+  Kyrgyzstan: { name: 'КЫРГЫЗСТАН', colors: ['#d8262c', '#f2c818', '#f2efe6', '#2f6f9a'], flag: ['kg'], cheers: ['АЛГА!', 'АЛГА, АЛГА!', 'АЗАМАТ!', 'ALGA!'] },
 };
 const ALIAS = { 'French Alps': 'France', USA: 'United States', 'U.S.A.': 'United States' };
 

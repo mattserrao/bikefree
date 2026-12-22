@@ -18,8 +18,8 @@ export const KINDS = {
   umbrellathorn: ['thorn', 9, 7.2, [.092, .135, .036]], fevertree: ['fever', 16, 7.5, [.125, .185, .050]], euphorbia: ['candelabra', 9, 3.4, [.060, .108, .040]],
   // Brazil, Vietnam
   araucaria: ['araucaria', 25, 6.2, [.030, .062, .028]], areca: ['palm', 13, 2.3, [.062, .130, .026]],
-  // the Tian Shan's spruce, tall, narrow, almost black; Hunza's apricots in October
-  tianshan: ['spire', 27, 2.15, [.021, .044, .022]], apricot: ['round', 8.5, 4.0, [.50, .185, .026]],
+  // the Tian Shan's spruce, tall, narrow, almost black; Hunza's poplars and apricots in October
+  tianshan: ['spire', 27, 2.15, [.021, .044, .022]], lombardy: ['column', 21, 1.32, [.50, .345, .040]], apricot: ['round', 8.5, 4.0, [.50, .185, .026]],
   // Britain, Iceland
   rowan: ['round', 8.5, 3.2, [.105, .175, .042]], hawthorn: ['hawthorn', 5.4, 3.0, [.070, .130, .034]], dwarfbirch: ['low', 1.7, 1.2, [.110, .180, .050]],
 };

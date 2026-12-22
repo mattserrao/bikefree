@@ -4,7 +4,7 @@ Same helpers, axes and rules as nextregions.py beside it: +Y is the front, a pie
   hunza    kk_pul (the rope-and-plank bridge, 180 m along x, its ends at z 0), kk_tunnel (the last tunnel's mouth: the road starts in it), kk_parapet (8 m of white blocks and rails along the drop), kk_gabion (6 m of wire baskets), kk_truck, kk_truckb (cargo trucks, tall prow, plain
            bright panels), kk_jeep, kk_naav (a wooden lake boat), kk_ghat (a landing stage), kk_dukan (dried fruit at the roadside), kk_chai (rope beds and a kettle), kk_khubani (apricots drying on trays), kk_drishya (the viewpoint's rail), kk_board (a green sign, blank), kk_mile (a kilometre stone), kk_khamba (a power pole),
            kk_burj (a watch-house of stone and timber on its rock), kk_gilas (a glacier's tongue at a tenth of its size, grey with rubble, rising 235 m with its valley: place with scale 10 and yAbs the ground's height at its snout), kk_cairn, kk_bench
-  songkul  sk_boz (a white felt yurt, a plain red strip), sk_boz2 (a grey one, its stovepipe), sk_kerege (a yurt going up: lattice, roof poles, ring), sk_vagon (the herder's blue and white wagon), sk_kashaa (a round corral, 18 m), sk_at (four saddled horses at a rail), sk_at1 (one saddled horse), sk_koprue (a plank bridge's rails and
+  songkul  sk_boz (a white felt yurt, a plain red strip), sk_boz2 (a grey one, its stovepipe), sk_kerege (a yurt going up: lattice, roof poles, ring), sk_vagon (the herder's blue and white wagon), sk_kashaa (a round corral, 18 m), sk_at (four saddled horses at a rail), sk_at1 (one saddled horse), sk_chabandes (three herders on horseback), sk_tash, sk_tash2 (broken outcrops), sk_shagyl, sk_shagyl2 (15 m of a stream's stones and gravel, along x), sk_koprue (a plank bridge's rails and
            beams, 14 m along y: the road runs through), sk_ashuu (the pass's marker), sk_dasturkon (a low table laid out on the grass), sk_tezek (a stack of dried fuel under a sheet), sk_gaz (an old blue lorry), sk_ural (a motorcycle and sidecar), sk_bak (a churn, a trough, a wash stand), sk_board (a blue sign, blank), sk_kazyk (a wooden road post), sk_cairn, sk_aara (beehives)
 
     python3 tools/blender/nextregions/nextregions_w2a.py [kit]        look: python3 tools/polish/models.py models/nextregions/hunza.json out.jpg kk_truck,40,10 …
@@ -236,6 +236,28 @@ def at_(lod):
     for x, a, c, m, cl in ((-2.7, 1.45, '#7a4a2c', '#241a14', '#a83a2c'), (-1.0, 1.62, '#4a3226', '#1c1612', '#3f6f94'), (.95, 1.5, '#b8b2a8', '#6a665e', '#8a5a34'), (2.6, 1.66, '#9a5a30', '#c8a070', '#a83a2c')): h = horse(M, x, .1, a, c, lod, cloth=cl, mane=m); bar(M, h, (h[0] + .1, 2.0, 1.17), .012, '#5a4a38', 3)
     return M
 def at1(lod): M = new('at1', lod); horse(M, 0, 0, .3, '#7a4a2c', lod, graze=.9); return M
+def chabandes(lod):
+    """three herders come on horseback to watch: plain coats and caps"""
+    M = new('chabandes', lod); n = L2(lod, 9, 6)
+    for x, y, a, c, m, coat, cap, cl in ((-2.5, .3, 1.35, '#7a4a2c', '#241a14', '#3a4f6a', '#e8e2d2', '#8a5a34'), (.2, -.4, 1.62, '#b0a898', '#6a665e', '#6a4030', '#2f3438', '#3f6f94'), (2.8, .4, 1.85, '#5a3626', '#1c1612', '#5f6a48', '#e8e2d2', '#a83a2c')):
+        horse(M, x, y, a, c, lod, cloth=cl, mane=m); u = lambda f, s, z: (x + f * math.cos(a) - s * math.sin(a), y + f * math.sin(a) + s * math.cos(a), z); cone_(M, u(-.06, 0, 1.40), u(-.04, 0, 1.72), .19, .20, coat, n); cone_(M, u(-.04, 0, 1.72), u(-.02, 0, 2.02), .20, .10, coat, n); cone_(M, u(-.01, 0, 2.02), u(0, 0, 2.10), .06, .06, '#b88a68', 6)
+        hx, hy, hz = u(.01, 0, 2.08); dome(M, hx, hy, hz, [(.06, 0), (.105, .07), (.11, .14), (.09, .21)], '#b88a68', n); dome(M, hx, hy, hz + .17, [(.13, 0), (.12, .06), (.08, .13), (0, .15)], cap, n)
+        for s in (-1, 1): cone_(M, u(-.04, s * .10, 1.46), u(.26, s * .33, 1.20), .10, .075, '#3a3630', 6); cone_(M, u(.26, s * .33, 1.20), u(.16, s * .37, .76), .075, .06, '#2a2420', 6); cone_(M, u(-.02, s * .20, 1.92), u(.10, s * .27, 1.62), .065, .055, coat, 6); cone_(M, u(.10, s * .27, 1.62), u(.32, s * .09, 1.52), .05, .04, coat, 6)
+    return M
+def shagyl_(name, sd):
+    def f(lod):
+        """15 m of a stream's edge, along x: stones on both sides, low bars of pale gravel"""
+        M = new(name, lod); R = random.Random(sd); boulders(M, [(R.uniform(-7.5, 7.5), s * R.uniform(1.3, 3.0), r) for s in (-1, 1) for r in ((.62, .45, .38, .3, .26, .22) if lod < 2 else (.55, .4))] + [(R.uniform(-7, 7), R.uniform(-.9, .9), R.uniform(.18, .34)) for _ in range(L2(lod, 3, 1))], ('#8f887c', '#a39b8c', '#7d776d', '#b0a897'), sd, 2)
+        for s, x, L_, w in ((-1, -3.5, 5, 1.3), (1, 2.5, 6, 1.6), (-1, 5, 3.4, 1.0)): k = L2(lod, 10, 6); P = [(x + L_ * .5 * math.cos(tau * i / k) * R.uniform(.85, 1.1), s * 2.2 + w * math.sin(tau * i / k) * R.uniform(.8, 1.1)) for i in range(k)]; [M.face([(*P[i], -.35), (*P[(i + 1) % k], -.35), (x, s * 2.2, .26)], R.choice(('#b8ae9a', '#c2b8a4', '#aea48f'))) for i in range(k)]
+        return M
+    return f
+def tash_(name, sd, big):
+    def f(lod):
+        """a broken outcrop: a few big angular blocks, smaller ones fallen round them"""
+        M = new(name, lod); R = random.Random(sd); C = ('#8b8478', '#9b9386', '#7b7469')
+        for x, y, r, h in big: rock(M, x, y, [(-.8, r * 1.15), (h * .25, r), (h * .7, r * .86), (h, r * .5)], [(h * .5, R.choice(C)), (99, R.choice(C))], R.random(), 13 if lod < 2 else 8, 2 if lod < 2 else 1, .16, R.uniform(.65, .95), R.uniform(0, 6), (R.uniform(-.12, .12), R.uniform(-.1, .1)), .05, 4, .2, ragged=.3, sides=5)
+        boulders(M, [(R.uniform(-5.5, 5.5), R.uniform(-3.5, 3.5), R.uniform(.25, .8)) for _ in range(L2(lod, 12, 5))], C, sd + 1, lod); return M
+    return f
 def koprue(lod):
     M = new('koprue', lod); R = random.Random(3)
     for s in (-1, 1): bar(M, (s * 3.5, -7, -.3), (s * 3.5, 7, -.3), .24, '#6a5440', L2(lod, 8, 5)); [bx(M, s * 3.55 - .09, s * 3.55 + .09, y - .09, y + .09, -.5, 1.05, '#7a6450') for y in (-6.6, -3.3, 0, 3.3, 6.6)]; [bar(M, (s * 3.55, -6.9, z), (s * 3.55, 6.9, z), .07, '#9a8468', L2(lod, 6, 4)) for z in (.5, .98)]; bx(M, s * 3.2 - .12, s * 3.2 + .12, -7, 7, .02, .2, '#8a7458')
@@ -263,7 +285,7 @@ def aara(lod): M = new('aara', lod); [(bx(M, x - .28, x + .28, y - .25, y + .25,
 
 
 KITS = {'hunza': ('kk', dict(pul=pul, tunnel=tunnel, parapet=parapet, gabion=gabion, truck=truck, truckb=truckb, jeep=jeep, naav=naav, ghat=ghat, dukan=dukan, chai=chai, khubani=khubani, drishya=drishya, board=lambda l: board_('board', l, '#1f6a4a'), mile=mile, khamba=khamba, burj=burj, gilas=gilas, cairn=lambda l: cairn_('cairn', l), bench=bench)),
-        'songkul': ('sk', dict(boz=boz, boz2=boz2, kerege=kerege, vagon=vagon, kashaa=kashaa, at=at_, at1=at1, koprue=koprue, ashuu=ashuu, dasturkon=dasturkon, tezek=tezek, gaz=gaz, ural=ural, bak=bak, board=lambda l: board_('sboard', l, '#2f6aa8'), kazyk=kazyk, cairn=lambda l: cairn_('scairn', l), aara=aara))}
+        'songkul': ('sk', dict(boz=boz, boz2=boz2, kerege=kerege, vagon=vagon, kashaa=kashaa, at=at_, at1=at1, chabandes=chabandes, tash=tash_('tash', 5, ((-1.4, 0, 1.7, 2.6), (1.6, .5, 1.3, 1.9), (.2, -1.6, 1.0, 1.3))), tash2=tash_('tash2', 9, ((0, 0, 2.4, 3.8), (3.0, .8, 1.5, 2.2), (-2.9, -.4, 1.6, 2.5), (1.2, 2.4, 1.0, 1.2))), shagyl=shagyl_('shagyl', 3), shagyl2=shagyl_('shagyl2', 8), koprue=koprue, ashuu=ashuu, dasturkon=dasturkon, tezek=tezek, gaz=gaz, ural=ural, bak=bak, board=lambda l: board_('sboard', l, '#2f6aa8'), kazyk=kazyk, cairn=lambda l: cairn_('scairn', l), aara=aara))}
 
 
 def main():

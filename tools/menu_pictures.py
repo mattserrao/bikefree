@@ -7,7 +7,8 @@ happened in game. These should be higher detail now")
     python3 tools/menu_pictures.py amalfi sydney    just these
 
 Each picture's spot is kept in tools/menu-pictures.json: { "<id>": "<metres>" } for the chase camera behind the rider, or
-"<metres>@<lat>:<lon>" to stand on the road there and look at a landmark (the rider hidden). Drawn at 1280 × 720 at the
+"<metres>@<lat>:<lon>" to stand on the road there and look at a landmark (the rider hidden), or "engine:<a spot as
+tools/showcase/rshoot.mjs reads it>" for a picture from the new engine. Drawn at 1280 × 720 at the
 High setting (tools/polish/strip.mjs, which waits for the trees, the crowds and the near detail), then scaled to
 960 × 540 WebP: sharp on a laptop's preview pane, under 100 KB (test/place-hero.test.mjs).
 """
@@ -30,6 +31,8 @@ def save(img, out):
 
 
 def render(rid, spot):
+    if spot.startswith('engine:'):      # ([new regions 2, 22 Dec 2026] "engine:s=25200,eye=…,at=…,fov=…": drawn by the new engine, tools/showcase/rshoot.mjs)
+        tmp = os.path.join(tempfile.gettempdir(), f'menu-{rid}.jpg'); subprocess.run(['node', 'tools/showcase/rshoot.mjs', rid, f'{tmp}:{spot[7:]}', '--size', '1280x720'], cwd=ROOT, check=True); return Image.open(tmp)
     tmp = os.path.join(tempfile.gettempdir(), f'menu-{rid}.jpg')
     subprocess.run(['node', 'tools/polish/strip.mjs', rid, tmp, '--at', spot, '--w', '1280', '--cols', '1', '--q', 'high', '--bare'], cwd=ROOT, check=True)
     return Image.open(tmp)

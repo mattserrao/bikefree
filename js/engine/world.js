@@ -34,7 +34,7 @@ const REPLACED = /^(Sky dome|Ground( |$)|Ground cover|Far terrain|Trees|Forest|V
 const drop = ['effects', 'grade', 'rocks', 'scrub', 'raceDay', 'farLand', 'coastRocks', 'shaderWarm', 'snowfield', 'look'];
 
 function trimmed(route) {
-  const s = route.scene, lean = { ...s, engine2: { trees: (t) => new EngineTrees(t, { dens: 1, swap: own.swap }) }, realHorizon: false, lighting: { ...(s.lighting || {}), baked: false, tune: undefined }, weather: { presets: ['clear'], labels: { clear: 'Clear' } } }; if (Array.isArray(lean.place)) lean.place = lean.place.filter((q) => q.asset !== 'sn_flagm');   // (the Isle of Man's emblem: small, it reads as something else — visual review, 21 Dec)
+  const s = route.scene, lean = { ...s, engine2: { trees: (t) => new EngineTrees(t, { dens: 1, swap: own.swap, topM: own.treeTopM }) }, realHorizon: false, lighting: { ...(s.lighting || {}), baked: false, tune: undefined }, weather: { presets: ['clear'], labels: { clear: 'Clear' } } }; if (Array.isArray(lean.place)) lean.place = lean.place.filter((q) => q.asset !== 'sn_flagm');   // (the Isle of Man's emblem: small, it reads as something else — visual review, 21 Dec)
   const own = ENGINE_ROUTES[route.id] || {}; if (own.stubM && lean.roadStub) lean.roadStub = { ...lean.roadStub, lengthM: own.stubM, path: undefined }; if (own.falls && lean.place) lean.place = lean.place.filter((q) => !/^il_(skogafoss|dynjandi)$/.test(q.asset)); if (own.noPlace && lean.place) lean.place = lean.place.filter((q) => !own.noPlace(q));
   for (const k of ['oldTown', 'homes']) if (lean[k]) lean[k] = { ...lean[k], wear: (lean[k].wear ?? .2) * .4, weeds: false };   // (mixed for a flatter light)
   for (const k of drop) delete lean[k];
