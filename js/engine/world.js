@@ -17,6 +17,7 @@ import { Picture } from './post.js';
 import { looksFor, groundFor, underFor } from './place.js';
 import { ENGINE_ROUTES } from './routes.js';
 import { adopt } from './adopt.js';
+import { nearOnly } from './split.js';
 import { makeUnder } from './under.js';
 import { under as beside, kerb, townStretches } from './shoulder.js';
 import { routeRace } from './route-race.js';
@@ -93,7 +94,7 @@ export class EngineWorld extends World {
     if (!this.engine || !this.land) return; const c = this.view || this.camera, dt = Math.min(.1, (performance.now() - (this._lastDraw || performance.now())) / 1000); this._lastDraw = performance.now(); this.t += this.frozen ? 0 : dt; c.updateMatrixWorld(); const p = c.position, d = this._cd ||= new THREE.Vector3(); c.getWorldDirection(d);
     this.land.update(p.x, p.z, dt, this._preload || !this.land.settled ? 8 : 1); if (dt > 0 && !this.frozen && !this._preload) this._ease(dt); this._dn = (this._dn || 0) + 1; if (this._dn % 5 === 1 || !this.land.settled) { this._hide(); adopt(this); }
     if (!this.land.ready || !this.steps2.dress) return; if (!this.land.settled) { this.land.settled = true; this.pic.adapt = 1; } else this.pic.adapt = .05;
-    const f = Math.hypot(d.x, d.z) || 1; G.uCam.value.copy(p); G.uTime.value = this.t; G.uCentre.value.set(p.x + (d.x / f) * 11, p.z + (d.z / f) * 11); G.uRider.value.copy(this.rider.group.position); if (this.under) { const f2 = Math.hypot(d.x, d.z) || 1, tan = Math.tan((c.fov * Math.PI) / 360) * c.aspect; this.race2?.update(p, d, tan * 1.15); this.under.update(p.x + (d.x / f2) * 11, p.z + (d.z / f2) * 11, p, d, tan * 1.15); } this._tickRoute?.(c, d, dt); this.ocean?.update(this.t + 200); const te = this.terrain._te; if (te?.frame) { te.land = this.land; te.frame(c, d, this._preload || this._drawn2 < 3 ? 40 : 2); }
+    const f = Math.hypot(d.x, d.z) || 1; G.uCam.value.copy(p); G.uTime.value = this.t; G.uCentre.value.set(p.x + (d.x / f) * 11, p.z + (d.z / f) * 11); G.uRider.value.copy(this.rider.group.position); if (this.under) { const f2 = Math.hypot(d.x, d.z) || 1, tan = Math.tan((c.fov * Math.PI) / 360) * c.aspect; this.race2?.update(p, d, tan * 1.15); if (this.road2) nearOnly(this.road2.children, p, 2300); this.under.update(p.x + (d.x / f2) * 11, p.z + (d.z / f2) * 11, p, d, tan * 1.15); } this._tickRoute?.(c, d, dt); this.ocean?.update(this.t + 200); const te = this.terrain._te; if (te?.frame) { te.land = this.land; te.frame(c, d, this._preload || this._drawn2 < 3 ? 40 : 2); }
     const w = this.container.clientWidth || 1, h = this.container.clientHeight || 1, pr = this.renderer.getPixelRatio(); this.pic.setSize(w * pr, h * pr); this.pic.render(this.scene, c, this.t); this._drewOnce = true; this.steps2.land = 1; this._drawn2 = (this._drawn2 || 0) + 1;
   }
   readiness() { const r = super.readiness(); if (!this.engine) return r; const add = (key, label, p) => ({ key, label, p, done: p >= 1 }), steps = [...r.steps.filter((s) => s.key !== 'light' && s.key !== 'ground'), add('land', 'Shaping the land', this.steps2.land ? 1 : Math.min(.95, this.land?.progress || 0)), add('light', 'Light', this.steps2.sky)]; return { ready: steps.every((s) => s.done), failed: r.failed || !!this.failed2, progress: steps.reduce((a, s) => a + s.p, 0) / steps.length, steps }; }

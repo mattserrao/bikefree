@@ -3,6 +3,7 @@
 // card. They turn to follow you and cheer harder as you come by.
 import * as THREE from '../../vendor/three.js';
 import { lit, G } from './lit.js';
+import { splitInstances, nearOnly } from './split.js';
 
 const rng = (s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const V = (x, y, z) => new THREE.Vector3(x, y, z), FONT = '-apple-system, "Segoe UI", Inter, Roboto, system-ui, sans-serif';
@@ -51,7 +52,8 @@ export function makeRace(land, course, race) {
     const g = new THREE.BoxGeometry(2.40, .98, .035, 1, 1, 1), m = at(p, y + .60, p.a + (side > 0 ? -Math.PI / 2 : Math.PI / 2)); m.multiply(new THREE.Matrix4().makeRotationX(-Math.asin(p.grade) * 0 - .06)); kit(s).add(g, m, `b${(k * 7 + (r() < .12 ? 1 : 0)) % nBoards}`); feet.push([p, y, side]); } }
   const M = new THREE.Matrix4(), post = new THREE.InstancedMesh(new THREE.CylinderGeometry(.022, .022, 1.12, 7), steel, feet.length * 2), foot = new THREE.InstancedMesh(new THREE.BoxGeometry(.62, .025, .07), steel, feet.length * 2), rail = new THREE.InstancedMesh(new THREE.CylinderGeometry(.024, .024, 2.42, 7).rotateX(Math.PI / 2), steel, feet.length);
   feet.forEach(([p, y], i) => { for (const e of [-1, 1]) { post.setMatrixAt(i * 2 + (e > 0 ? 1 : 0), at(p, y + .56, p.a, 0, e * 1.17)); foot.setMatrixAt(i * 2 + (e > 0 ? 1 : 0), at(p, y + .02, p.a, 0, e * 1.0)); } rail.setMatrixAt(i, at(p, y + 1.115)); });
-  for (const m of [post, foot, rail]) { m.castShadow = m.receiveShadow = true; m.name = 'Barrier frames'; m.computeBoundingSphere(); out.add(m); }
+  const far = [], kits = [];
+  for (const m of [post, foot, rail]) { m.castShadow = m.receiveShadow = true; m.name = 'Barrier frames'; if (!m.count) continue; const parts = splitInstances(m, 240); m.dispose(); for (const q of parts) { q.castShadow = m === post; out.add(q); far.push(q); } }
   // gantries
   const gantry = (s, beam, col) => { const p = place(s, 0), K = kit(s), y = p.y; for (const e of [-1, 1]) { const q = place(s, e * 5.05), g0 = Math.min(land.heightAt(q.x, q.z), y) - .3; K.add(new THREE.CapsuleGeometry(.36, 5.9 + y - g0, 6, 18), at(q, (y + 5.9 + g0) / 2 + .1, p.a), col); K.add(new THREE.CylinderGeometry(.62, .66, .5, 20), at(q, g0 + .45, p.a), 'white'); } K.add(new THREE.BoxGeometry(11.1, 1.42, .55), at(p, y + 6.05, p.a + Math.PI), beam); K.add(new THREE.CapsuleGeometry(.17, 11.0, 4, 12).rotateZ(Math.PI / 2), at(p, y + 6.82, p.a), 'white'); K.add(new THREE.CapsuleGeometry(.12, 11.0, 4, 12).rotateZ(Math.PI / 2), at(p, y + 5.30, p.a), col); };
   R.gantries.forEach((g, i) => gantry(g.s, `g${Math.min(i, 1)}`, g.pillar || 'blue'));
@@ -65,9 +67,9 @@ export function makeRace(land, course, race) {
   const pole = new THREE.InstancedMesh(new THREE.CylinderGeometry(.8, 1, 1, 8).translate(0, .5, 0), white, poles.length); poles.forEach(([p, y, h, , b], i) => pole.setMatrixAt(i, M.makeScale(b, h, b).setPosition(p.x, y - .1, p.z))); pole.castShadow = true; pole.name = 'Poles'; pole.computeBoundingSphere(); out.add(pole);
   for (const [s, d, c] of R.tents) { const p = place(s, d), y = land.heightAt(p.x, p.z), w = 2.3, H = 2.5, K = kit(s), P = [], I = [], U = []; const ring = [[w, H], [w * .62, H + .55], [w * .25, H + 1.35], [.04, H + 2.2]]; ring.forEach(([q, h]) => { for (let k = 0; k <= 32; k++) { const a = (k / 32) * 6.28318 + Math.PI / 4, m = Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))), e = q > 1 ? 1 / m : 1 + (1 / m - 1) * q / w; P.push(Math.cos(a) * q * e, h, Math.sin(a) * q * e); U.push(.5, .5); } }); for (let j = 0; j < 3; j++) for (let k = 0; k < 32; k++) { const q = j * 33 + k; I.push(q, q + 33, q + 1, q + 1, q + 33, q + 34); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); K.add(g, at(p, y), c); K.add(new THREE.BoxGeometry(w * 2.02, .28, w * 2.02), at(p, y + H - .1), c); for (const a of [-1, 1]) for (const b of [-1, 1]) K.add(new THREE.CylinderGeometry(.05, .05, H + .4, 8), at(p, y + H / 2 - .2, p.a, a * w * .97, b * w * .97), 'white'); K.add(new THREE.BoxGeometry(3.2, .9, .7), at(p, y + .45, p.a, 1.2, 0), 'b0'); }
-  for (const [k, K] of chunks) if (K.p.length) out.add(K.mesh(cloth, `Race kit ${k}`));
+  for (const [k, K] of chunks) if (K.p.length) { const q = K.mesh(cloth, `Race kit ${k}`); out.add(q); kits.push(q); }
   if (R.paint.length) out.add(roadPaint()); const crowd = makeCrowd(land, course); out.add(crowd.group);
-  return { group: out, update: crowd.update, share: crowd.share, dispose() { map.dispose(); } };
+  return { group: out, update(cam, fwd, tan) { nearOnly(far, cam, 170); nearOnly(kits, cam, 900); crowd.update(cam, fwd, tan); }, share: crowd.share, dispose() { map.dispose(); } };
 }
 function roadPaint() {
   const [c, x] = canvas(1024, 1024), g = new THREE.BufferGeometry(), P = [], N = [], U = [], I = []; x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
@@ -150,7 +152,7 @@ function makeCrowd(land, course) {
   for (const near of [1, 0, 2]) for (let k = 0; k < 4; k++) { const g = person(k, near === 1), cap = near === 1 ? 90 : near === 2 ? 160 : 420, A = [['aP', 4], ['aQ', 4], ['aC', 3], ['aD', 3]].map(([n, w]) => { const b = new THREE.InstancedBufferAttribute(new Float32Array(cap * w), w); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, b); return b; }), m = new THREE.Mesh(g, near === 2 ? ghost : M); m.frustumCulled = false; m.receiveShadow = true; m.castShadow = near === 2; m.customDepthMaterial = D; m.name = ['Spectators', 'Spectators near', 'Spectators, their shadows'][near]; g.instanceCount = 0; group.add(m); pools.push({ g, A, cap, n: 0 }); }
   const state = { group, amount: 1, share(k) { state.amount = k; }, update(cam, fwd, tan) {
     const L = Math.hypot(fwd.x, fwd.z) || 1, fx = fwd.x / L, fz = fwd.z / L; for (const p of pools) p.n = 0;
-    for (const e of all) { const x = e.x - cam.x, z = e.z - cam.z, f = x * fx + z * fz; if (f < -3 || f > 430 || e.seed > state.amount || Math.abs(x * -fz + z * fx) > (f + 2) * tan + 2.5) continue; const d = x * x + z * z; e.on = d < (e.on ? 26 * 26 : 24 * 24) ? 1 : 0; const lod = [pools[(e.on ? 0 : 4) + e.kind]]; if (lod[0].n >= lod[0].cap) lod[0] = pools[4 + e.kind]; if (d < 55 * 55) lod.push(pools[8 + e.kind]); for (const p of lod) { if (p.n >= p.cap) continue; const i = p.n++, [a, b, c, g] = p.A; a.setXYZW(i, e.x, e.y, e.z, e.h); b.setXYZW(i, e.a, e.mood, e.seed, e.w); c.setXYZ(i, e.top.r, e.top.g, e.top.b); g.setXYZ(i, e.leg.r, e.leg.g, e.leg.b); } }
+    for (const e of all) { const x = e.x - cam.x, z = e.z - cam.z, f = x * fx + z * fz; if (f < -3 || f > 430 || e.seed > state.amount * (f > 210 ? .4 : f > 110 ? .7 : 1) || Math.abs(x * -fz + z * fx) > (f + 2) * tan + 2.5) continue; const d = x * x + z * z; e.on = d < (e.on ? 26 * 26 : 24 * 24) ? 1 : 0; const lod = [pools[(e.on ? 0 : 4) + e.kind]]; if (lod[0].n >= lod[0].cap) lod[0] = pools[4 + e.kind]; if (d < 55 * 55) lod.push(pools[8 + e.kind]); for (const p of lod) { if (p.n >= p.cap) continue; const i = p.n++, [a, b, c, g] = p.A; a.setXYZW(i, e.x, e.y, e.z, e.h); b.setXYZW(i, e.a, e.mood, e.seed, e.w); c.setXYZ(i, e.top.r, e.top.g, e.top.b); g.setXYZ(i, e.leg.r, e.leg.g, e.leg.b); } }
     for (const p of pools) { p.g.instanceCount = p.n; for (const a of p.A) { a.clearUpdateRanges(); a.addUpdateRange(0, p.n * a.itemSize); a.needsUpdate = p.n > 0; } } }, count: all.length };
   return state;
 }
