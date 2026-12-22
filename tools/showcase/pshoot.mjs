@@ -1,8 +1,8 @@
 // Pictures of placed models in the engine, from the road's side of them: node tools/showcase/pshoot.mjs lavaux out.jpg:a=al_rebe,n=0,d=6,h=1.7 (a: model, or m: any mesh's name; n: 0 the nearest to the road; near=metres: nearest that place; d: how far off; h: eye height; turn: degrees round it)
 // Also takes rshoot's spots: node tools/showcase/rshoot.mjs amalfi out.jpg:s=700 … (eye=s/d/h,at=s/d/h,fov=)  [--size 1280x720] [--q high] [--look own] [--eval js]
-import fs from 'node:fs'; import { serve, findChrome } from '../lib/harness.mjs'; import { chromium } from 'playwright-core';
+import fs from 'node:fs'; import os from 'node:os'; import { serve, findChrome } from '../lib/harness.mjs'; import { chromium } from 'playwright-core';
 // two pictures at a time on one machine: a slot is a folder with its owner's process number
-const slots = ['/tmp/strips-slot0', '/tmp/strips-slot1'], alive = (d) => { try { process.kill(+fs.readFileSync(`${d}/pid`, 'utf8'), 0); return true; } catch { try { return Date.now() - fs.statSync(d).mtimeMs < 4000; } catch { return false; } } }; let slot = null;
+const slots = [0, 1].map((i) => `${os.tmpdir()}/strips-slot${i}`), alive = (d) => { try { process.kill(+fs.readFileSync(`${d}/pid`, 'utf8'), 0); return true; } catch { try { return Date.now() - fs.statSync(d).mtimeMs < 4000; } catch { return false; } } }; let slot = null;
 while (!slot) { for (const d of slots) { if (fs.existsSync(d) && !alive(d)) fs.rmSync(d, { recursive: true, force: true }); try { fs.mkdirSync(d); fs.writeFileSync(`${d}/pid`, String(process.pid)); slot = d; break; } catch { /* taken */ } } if (!slot) await new Promise((r) => setTimeout(r, 1500)); }
 process.on('exit', () => fs.rmSync(slot, { recursive: true, force: true })); for (const q of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(q, () => process.exit(1));
 const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i < 0 ? d : A.splice(i, 2)[1]; }, [W, H] = opt('--size', '1280x720').split('x').map(Number), q = opt('--q', 'high'), look = opt('--look', 'own'), ev = opt('--eval', ''), id = A.shift(), { server } = await serve(process.cwd());
