@@ -80,7 +80,7 @@ export function lit(mat, o = {}) {
         ${o.twoSided ? 'if (!gl_FrontFacing) nW = -nW;' : ''}\n${o.surface}\ndiffuseColor.rgb = alb;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metal;')
       .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(nW, 0.)).xyz);');
-    else { f = f.replace('#include <map_fragment>', 'vec3 thru = vec3(0.); float ao = 1.;\n#include <map_fragment>'); if (o.after) f = f.replace('#include <color_fragment>', `#include <color_fragment>\n${o.after}`); if (o.normal) f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${o.normal}`); }
+    else { f = f.replace('float bfGloss = 1.;', 'float bfGloss = 1.; vec3 thru = vec3(0.); float ao = 1.;'); if (o.after) f = f.replace('#include <color_fragment>', `#include <color_fragment>\n${o.after}`); if (o.normal) f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${o.normal}`); }
     // a model whose own shader already names one of the shared things keeps one of them
     if (prev) { const seen = new Set(); f = f.replace(/\buniform\s+(?:highp |mediump |lowp )?(\w+)\s+([\w, ]+);/g, (all, t, names) => { const keep = names.split(',').map((q) => q.trim()).filter((q) => { if (!(q in G)) return true; if (seen.has(q)) return false; seen.add(q); return true; }); return keep.length ? `uniform ${/sampler2DArray|uHeight|uFarH/.test(all) ? 'highp ' : ''}${t} ${keep.join(', ')};` : ''; }); }
     sh.fragmentShader = f;
