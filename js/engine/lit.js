@@ -11,14 +11,14 @@ export const G = {
   uAlb: { value: null }, uNrm: { value: null }, uNoise: { value: null }, uSky: { value: null }, uSunDir: { value: SUN }, uSunCol: { value: new THREE.Color() },
   uCam: { value: new THREE.Vector3() }, uCentre: { value: new THREE.Vector2() }, uRider: { value: new THREE.Vector3() }, uClouds: { value: null }, uSkyAmb: { value: new THREE.Color() },
   uWin: { value: new THREE.Vector2() }, uFarH: { value: null }, uFarI: { value: null }, uFarO: { value: new THREE.Vector4(0, 0, 1, 0) }, uCover: { value: null }, uSea: { value: 0 }, uWinR: { value: 1980 },   // (the window's middle; the far land; ground cover; the sea's level)
-  uSkyTurn: { value: 0 }, uLamp: { value: new THREE.Vector4(0, 1, 0, 0) }, uNight: { value: 0 }, uShade: { value: 0 }, uWaterC: { value: new THREE.Color(.0045, .030, .038) }, uShoal: { value: new THREE.Color(.004, .050, .046) }, uBed: { value: new THREE.Color(.05, .048, .046) },   // (uShade: how far the shade's blue is taken back, as the eye does)
+  uSkyTurn: { value: 0 }, uLamp: { value: new THREE.Vector4(0, 1, 0, 0) }, uNight: { value: 0 }, uMist: { value: new THREE.Vector4(0, 0, 0, 34) }, uShade: { value: 0 }, uWaterC: { value: new THREE.Color(.0045, .030, .038) }, uShoal: { value: new THREE.Color(.004, .050, .046) }, uBed: { value: new THREE.Color(.05, .048, .046) },   // (uShade: how far the shade's blue is taken back, as the eye does)
   uVeg: { value: new THREE.Vector3(1, 1, 1) }, uLook: { value: new THREE.Vector4(0, 0, 1, 0) },   // (the look's: clean, wet, haze, storm)
 };
 
 export const COMMON = /* glsl */`
 #define PI2x 6.28318530718
 uniform float uTime; uniform sampler2D uSlope, uLight, uShore, uNoise, uSky, uFarI, uCover; uniform highp sampler2D uHeight, uFarH; uniform vec4 uFarO; uniform vec2 uWin; uniform float uSea, uWinR; uniform highp sampler2DArray uAlb, uNrm;
-uniform vec3 uSunDir, uSunCol, uCam, uRider, uSkyAmb; uniform vec2 uCentre; uniform vec3 uVeg; uniform vec4 uLook; uniform float uShade; uniform vec4 uLamp;
+uniform vec3 uSunDir, uSunCol, uCam, uRider, uSkyAmb; uniform vec2 uCentre; uniform vec3 uVeg; uniform vec4 uLook; uniform float uShade; uniform vec4 uLamp, uMist;
 vec2 fieldUV(vec2 p){ return (p + ${HALF}. + 1.) / ${FIELD}.; }
 float hash12(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 vec2 hash22(vec2 p){ vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
@@ -45,7 +45,11 @@ vec3 air(vec3 c, vec3 w){
   float a = exp(-k1 * max(y0, 0.)) * (abs(dy) > .5 ? (1. - exp(-k1 * dy)) / (k1 * dy) : 1.), b = exp(-k2 * max(y0, 0.)) * (abs(dy) > .5 ? (1. - exp(-k2 * dy)) / (k2 * dy) : 1.);
   vec3 od = uLook.z * L * (vec3(.000040, .000062, .000112) * a + vec3(.000085) * b); vec3 T = exp(-od);
   vec3 s = skyLut(normalize(vec3(d.x, max(d.y, .012) , d.z)));
-  return c * T + s * (1. - T);
+  c = c * T + s * (1. - T);
+  // mist (uMist): a bank's thickness; the valley layer's thickness, its floor and its height
+  if (uMist.x + uMist.y > 0.) { float Hm = uMist.w, m0 = uCam.y - uMist.z, m = uMist.x * L; if (uMist.y > 0.) { float e0 = exp(-max(m0, 0.) / Hm), e1 = exp(-max(w.y - uMist.z, 0.) / Hm), wisp = .45 + 1.1 * texture2D(uNoise, w.xz / 1900. + uTime * .0006).r; m += uMist.y * wisp * L * (abs(dy) > 1. ? Hm * abs(e0 - e1) / abs(dy) : e0); }
+    float f = 1. - exp(-m); vec3 fog = uSkyAmb * 1.05 + uSunCol * (.030 + .10 * pow(max(dot(d, uSunDir), 0.), 6.)); c = mix(c, mix(vec3(dot(fog, vec3(.3, .59, .11))), fog, .6), f); }
+  return c;
 }`;
 
 const LIGHTS = THREE.ShaderChunk.lights_fragment_begin.replace('getSunLightInfo( sunLight, directLight );', 'getSunLightInfo( sunLight, directLight ); directLight.color *= bfSun; bfRaw = directLight.color;')
