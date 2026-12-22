@@ -7,7 +7,7 @@ if len(sys.argv)>3 and ',' in sys.argv[3]: P=[int(float(q)) for q in sys.argv[3]
 else:
     a=float(sys.argv[3]) if len(sys.argv)>3 else 40;b=float(sys.argv[4]) if len(sys.argv)>4 else L-60
     P=[int(a+(b-a)*k/(n-1)) for k in range(n)]
-r=subprocess.run(['node','tools/showcase/rshoot.mjs',i,*[f'/tmp/strips/k_{i}_{k}.jpg:s={p}' for k,p in enumerate(P)],'--size','640x360'],cwd=ROOT,capture_output=True,text=True,timeout=590)
+r=subprocess.run(['node','tools/showcase/rshoot.mjs',i,*[f'/tmp/strips/k_{i}_{k}.jpg:s={p}' for k,p in enumerate(P)],'--size','640x360'],cwd=ROOT,capture_output=True,text=True,timeout=3000)
 print('\n'.join(l[:400] for l in r.stdout.split('\n') if 'rror' in l or '[page]' in l)[:1500])
 c=3 if len(P)>8 else 2;W=1980//c if c==3 else 800;W=560 if c==3 else 800;H=W*9//16;o=Image.new('RGB',(W*c,H*((len(P)+c-1)//c)))
 for k,p in enumerate(P):
