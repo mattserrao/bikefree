@@ -2,7 +2,7 @@
 Built on the other rows' helpers (kitlib: Z up, metres, real scale, vertex colours). Origin: the foot's centre on the ground; the front faces +Y (a piece along the road runs along x).
 Two levels of detail. From general knowledge of the places, not from a survey. Nothing here is on a route yet. Lettering is left blank.
 
-  canarias  gk_cinchado (Teide's top-heavy rock, 27 m), gk_catedral (the tall cluster beside it), gk_roques (a wall of fins), gk_dedo (one pinnacle), gk_cono (a cinder cone with its crater, 330 m across),
+  canarias  gk_cinchado (Teide's top-heavy rock, 27 m), gk_catedralroca (the tall cluster beside it), gk_roques (a wall of fins), gk_dedo (one pinnacle), gk_cono (a cinder cone with its crater, 330 m across),
             gk_conoroto (a smaller one, breached), gk_teleferico (the cable car's lower station), gk_pilona (a pylon), gk_domos (the observatory's white domes), gk_mirador (a lava-stone viewpoint), gk_salinas (salt pans)
   vietnam   vk_haivan (the pass's brick gate), vk_bunker (a pillbox), vk_tranquoc (the eleven-storey brick stupa), vk_thaprua (the turtle tower), vk_thehuc (the red bridge, 45 m along x), vk_cotco (the flag tower),
             vk_xemay, vk_xemayhang (a scooter; one loaded high), vk_xemay5 (five parked), vk_thuyen (a sampan), vk_cotdien (a power pole and its tangle), vk_moc (a kilometre stone), vk_ganh (shoulder baskets), vk_denlong (lanterns over the street)
@@ -324,7 +324,7 @@ def bicis(lod):
     return M
 
 
-KITS = {'canarias': ('gk', dict(cinchado=cinchado, catedral=catedral, roques=roques, dedo=dedo, cono=cono, conoroto=conoroto, teleferico=teleferico, pilona=pilona, domos=domos, mirador=mirador, salinas=salinas)),
+KITS = {'canarias': ('gk', dict(cinchado=cinchado, catedralroca=catedral, roques=roques, dedo=dedo, cono=cono, conoroto=conoroto, teleferico=teleferico, pilona=pilona, domos=domos, mirador=mirador, salinas=salinas)),
         'vietnam': ('vk', dict(haivan=haivan, bunker=bunker, tranquoc=tranquoc, thaprua=thaprua, thehuc=thehuc, cotco=cotco, xemay=xemay, xemayhang=xemayhang, xemay5=xemay5, thuyen=thuyen, cotdien=cotdien, moc=moc, ganh=ganh, denlong=denlong)),
         'lemmon': ('lm', dict(hoodoos=hoodoos, hoodoo1=hoodoo1, hoodoo2=hoodoo2, roca=roca, pretil=pretil, mirador=lmirador, torre=torre, domos=ldomos, silla=silla)),
         'patios': ('pk', dict(peaje=peaje, torre1=torre1, torre2=torre2, torre3=torre3, torre4=torre4, arepas=arepas, jugos=jugos, baranda=baranda, bicis=bicis))}

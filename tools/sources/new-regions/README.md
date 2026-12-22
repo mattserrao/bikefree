@@ -24,4 +24,10 @@ Nothing here shows in the app. Plan and build order: the Project doc `claude/new
   `gc_masca`, `gc_piedra`, `gc_pajar`), `vietnam` (plains and coast), `hagiang` (mapileng), `tucson` and `summerhaven` (the foot and the top of lemmon), `bogota` (patios). Wine pits: field piece `fm_zoco`.
 - **Landmarks** (`"kits": ["models/nextregions/<canarias|vietnam|lemmon|patios>.json"]`, `tools/blender/nextregions/nextregions.py`: its head lists every piece; look: `python3 tools/polish/models.py`).
   The toll plaza spans the road: `{ "asset": "pk_peaje", "side": "right", "lateralM": 0, "facing": "along", "overRoad": true, "clearM": 12 }`. Teide itself is the survey's own ground; the cinder cones are extras for where the land is flat.
-- **Still to do per region:** batch 2 and 3 house sets and landmarks, plant packs for Classic (phones), flags, globe places, segments, kit, tours.
+- **Batch 2 house sets** (`tools/blender/homes/homes_new2.py`): `iceland`, `riftvalley` (iten, hellsgate), `kigali`, `redwoodtown` (giants). White hay bales: field piece `fm_rullur`.
+- **Batch 2 landmarks** (`models/nextregions/<island|afrika|redwoods>.json`, `tools/blender/nextregions/nextregions2.py`). Through the road (`lateralM: 0, facing: 'along', overRoad: true`): `il_hengibru`, `il_bru`, `af_lango`, `af_tao`. `il_tunga` wants `scale: 10`.
+  Walls, rails, pipes, logs and pole lines run along the road with the default facing; `facing: 'along'` turns them across it.
+  A kit's plain green gets the engine's leaf surface: keep it for things that grow.
+- **Waterfalls and steam** (`js/engine/falls.js`), in the route's `ENGINE_ROUTES` entry: `falls: [{ kind: 'skogafoss' | 'dynjandi', atM, side }]`, `steam: [{ atM, side, h, w }]` (side in metres, minus is left). For Classic also put `il_skogafoss` / `il_dynjandi`
+  in the scene's `place` at the same spot; the engine leaves that piece out and draws its own rock.
+- **Still to do per region:** batch 3 house sets and landmarks, plant packs for Classic (phones), flags, globe places, segments, kit, tours.

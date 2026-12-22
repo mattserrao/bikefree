@@ -11,6 +11,11 @@ dark = lambda c, k: '#' + ''.join(f'{min(255, round(int(c[i:i + 2], 16) * k)):02
 less = lambda d, *k: {a: b for a, b in d.items() if a not in k}
 
 
+def posts_gate(k, c, mat, h, leaf):
+    """the source of a set's own yard gate, for exec in a region's script: two piers and a leaf"""
+    return f"@model('{k}', 'puerta', 'yard', 3.4, .4, {h + .2}, role='gate')\ndef _(m): [m.box(s * 1.45 - .2, s * 1.45 + .2, -.2, .2, -.4, {h}, '{c}', {mat}, skip='u') for s in (-1, 1)]; [m.box(-1.2, 1.2, -.04, .04, z, z + .12, '{leaf}', WD) for z in (.2, .6, 1.0)]; [m.box(x - .05, x + .05, -.05, .05, .15, 1.15, '{leaf}', WD) for x in (-1.1, 0, 1.1)]; m.l < 2 and m.line([(-1.1, .06, .25), (1.1, .06, 1.05)], .035, '{leaf}', 4, mat=WD)\n"
+
+
 def swept(m, box, H, h, out=1.2, lift=.7, ridge=.45, rk='tile', rc=None, axis='x', horns=True, sag=1.5):
     """a roof of the East: hipped, hollow in its slope, its four corners swept up, a ridge with turned ends. ridge: the ridge's share of the length"""
     x0, x1, y0, y1 = box; x0 -= out; x1 += out; y0 -= out; y1 += out; col, mat, paint, _ = ROOF[rk]; col = rc or col; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; hx, hy = (x1 - x0) / 2, (y1 - y0) / 2

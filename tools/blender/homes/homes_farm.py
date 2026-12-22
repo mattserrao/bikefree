@@ -295,4 +295,12 @@ def fm_zoco(m):
         m.leaves((110, 130, 120)[m.l], lambda R: (x + R.gauss(0, .5), y + R.gauss(0, .5), .2 + abs(R.gauss(0, .22))), ('#6f9a3a', '#7fa844', '#5d8632'), .17, (0, 0, 1), .6)
 
 
+@k(12.0, 8.0, 1.5, 0, 'farm', role='hay')
+def fm_rullur(m):
+    """hay in white plastic: round bales left where the machine dropped them (Iceland)"""
+    n = (14, 9, 6)[m.l]; R = m.r
+    for x, y, a in ((-4.2, -1.6, .2), (-1.0, 1.8, 1.2), (2.4, -2.2, .5), (4.6, 1.4, 1.9)):
+        c = R.choice(('#eceeec', '#eceeec', '#dfe6e2', '#b8d0b8')); d = Vector((math.cos(a), math.sin(a), 0)) * .62; o = Vector((x, y, .68)); m.bar(o - d, o + d, .7, c, n, caps=True, gloss=.35)
+
+
 if __name__ == '__main__': write('fm', 'Farmland pieces for any region: tools/blender/homes/homes_farm.py', sys.argv[1:]); listed()

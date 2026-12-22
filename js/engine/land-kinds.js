@@ -6,6 +6,7 @@
 import * as THREE from '../../vendor/three.js';
 import { lit, SURF } from './lit.js';
 import { Build, tuft, shrub, leaf, rng, ss } from './plants.js';
+import { makeFalls } from './falls.js';
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = v3(0, 1, 0), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), GOLD = 2.39996;
 
@@ -79,7 +80,8 @@ export function makeIce(list, seed = 9) {
 }
 /** What a route asks for beyond the ground, set down by the metre: towers and ice as [{ atM, side (metres off the road, − left), h, w | s, tall, y }]. */
 export function makeMore(world, U, TINT) {
-  const own = world.own, put = (o) => { const g = world.at(o.atM, o.side); return { ...o, x: g.x, z: g.z, y: o.y ?? world.terrain.heightAt(g.x, g.z) }; }, G = new THREE.Group(); G.name = 'Engine more'; if (own.towers) G.add(makeTowers(own.towers.map(put), U, TINT)); if (own.ice) G.add(makeIce(own.ice.map(put))); return G;
+  const own = world.own, put = (o) => { const g = world.at(o.atM, o.side); return { ...o, x: g.x, z: g.z, y: o.y ?? world.terrain.heightAt(g.x, g.z) }; }, G = new THREE.Group(); G.name = 'Engine more'; if (own.towers) G.add(makeTowers(own.towers.map(put), U, TINT)); if (own.ice) G.add(makeIce(own.ice.map(put)));
+  if (own.falls || own.steam) { const face = (o) => { const p = put(o), r = world.at(o.atM, 0); return { ...p, turn: Math.atan2(p.x - r.x, p.z - r.z) }; }; G.add(makeFalls(own.falls?.map(face), own.steam?.map(put), rng(21), U, TINT)); } return G;
 }
 
 // ---------- starting points ----------

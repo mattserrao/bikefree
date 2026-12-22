@@ -18,11 +18,17 @@ test('the prepared roads: a country each, and none in the app yet', () => {
   for (const r of next) { if (now.has(r.id)) continue; const key = countryKey({ region: r.park }); assert.ok(key && REGIONS[key], `${r.id}: no road paint for "${r.park}"`); assert.ok(r.routing.legs[0].waypoints.length > 50 && [1, 2, 3].includes(r.batch)); if (r.lapLoop) assert.deepEqual(r.routing.legs[0].waypoints[0], r.routing.legs[0].waypoints.at(-1)); }
 });
 
-test('the first batch has its house sets and landmarks: every piece whole, none too heavy, in game units', () => {
+test('batches 1 and 2 have their house sets and landmarks: every piece whole, none too heavy, in game units', () => {
   const sets = JSON.parse(readFileSync(new URL('../models/homes/sets.json', import.meta.url))), ids = new Set(Object.values(sets).flatMap((s) => s.native || []));
-  for (const id of ['patios', 'teide', 'masca', 'timanfaya', 'lemmon', 'ninhbinh', 'haivan', 'mapileng', 'hanoi']) assert.ok(ids.has(id), `${id}: a house set`);
-  for (const [kit, pre] of [['canarias', 'gk_'], ['vietnam', 'vk_'], ['lemmon', 'lm_'], ['patios', 'pk_']]) {
+  for (const id of ['patios', 'teide', 'masca', 'timanfaya', 'lemmon', 'ninhbinh', 'haivan', 'mapileng', 'hanoi', 'vik', 'dynjandi', 'jokulsarlon', 'hellsgate', 'iten', 'kigali', 'giants']) assert.ok(ids.has(id), `${id}: a house set`);
+  for (const [kit, pre] of [['canarias', 'gk_'], ['vietnam', 'vk_'], ['lemmon', 'lm_'], ['patios', 'pk_'], ['island', 'il_'], ['afrika', 'af_'], ['redwoods', 'rw_']]) {
     const { assets } = JSON.parse(readFileSync(new URL(`../models/nextregions/${kit}.json`, import.meta.url)));
     for (const [n, a] of Object.entries(assets)) { assert.ok(n.startsWith(pre), n); assert.ok(a.triangles > 10 && a.triangles < 8000, `${n}: ${a.triangles}`); if (!n.endsWith('-lod1')) assert.ok(assets[`${n}-lod1`].triangles <= a.triangles, n); }
   }
+});
+
+test('waterfalls and steam build, and a route that asks for none gets nothing', async () => {
+  const { makeFalls, FALLS } = await import('../js/engine/falls.js'), rnd = () => .5; assert.equal(makeFalls(undefined, undefined, rnd, {}, '').children.length, 0);
+  const g = makeFalls(Object.keys(FALLS).map((kind) => ({ kind, x: 0, y: 0, z: 0, turn: 0 })), [{ x: 0, y: 0, z: 0, h: 12 }], rnd, {}, ''); let n = 0; g.traverse((o) => { if (o.isMesh) { n++; for (const v of o.geometry.attributes.position.array) assert.ok(Number.isFinite(v), o.name); } }); assert.equal(n, 7);
+  for (const O of Object.values(FALLS)) for (let i = 1; i < O.length; i++) assert.ok(O[i][0] > O[i - 1][0] && O[i][1] < O[i - 1][1]);
 });
