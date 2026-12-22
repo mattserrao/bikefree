@@ -21,6 +21,10 @@ const REGION_OF = { FR: 'france', IT: 'italy', CO: 'colombia', PE: 'andes', BO: 
 // ([globe, 16 Dec] the countries first; Côte des Brumes the home island, after them)
 export const REGION_NAMES = { france: 'France', italy: 'Italy', colombia: 'Colombia', andes: 'Peru and Bolivia', spain: 'Spain', japan: 'Japan', greece: 'Greece', nz: 'New Zealand', norway: 'Norway', alps: 'Switzerland and Austria', safrica: 'South Africa', australia: 'Australia', patagonia: 'Patagonia', morocco: 'Morocco', hawaii: 'Hawaii', taiwan: 'Taiwan', mannin: 'Isle of Man', belgium: 'Belgium', romania: 'Romania', canada: 'Canada', classics: 'World Classics', us: 'United States', brumes: 'Côte des Brumes', other: 'Other', mine: 'Your routes' };
 
+/** A region's short name (the Routes globe, its buttons and its rows of cards), and its countries' codes (js/app/flags.js). */
+export const regionLabel = (k) => (k === 'alps' ? 'Alps' : REGION_NAMES[k]);
+export const regionCodes = (k) => ({ hawaii: ['US'], brumes: ['BR'] }[k] || Object.keys(REGION_OF).filter((c) => REGION_OF[c] === k));
+
 /** A route's picture: its own (a preset's), its scenic route's, else its map's; null when it has none. */
 export function routePic(it) {
   if (it.preset) {

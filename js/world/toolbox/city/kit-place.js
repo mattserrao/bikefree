@@ -146,5 +146,5 @@ export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () 
     }
   }
   tick(null, true);
-  return { group, tick, founded, count: sets.reduce((a, s) => a + s.items.length, 0), missing, dispose() { for (const s of sets) for (const im of s.meshes) im?.dispose(); for (const im of glows) im.dispose(); glowMat?.dispose(); if (!material) mat.dispose(); } };
+  return { group, tick, founded, sets, count: sets.reduce((a, s) => a + s.items.length, 0), missing, dispose() { for (const s of sets) for (const im of s.meshes) im?.dispose(); for (const im of glows) im.dispose(); glowMat?.dispose(); if (!material) mat.dispose(); } };
 }

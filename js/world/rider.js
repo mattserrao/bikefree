@@ -516,6 +516,8 @@ function loadLod() {
     return g;
   }).catch(() => { lodP = null; return null; }));
 }
+/** The light model's shape, for whoever draws a rider far off or only his shadow (js/engine/adopt.js). → a geometry over the same corners, or null */
+export const riderLight = () => (geometry ? loadLod() : Promise.resolve(null));
 const atlases = {};
 const LOADED = new Set();      // the atlases' textures, as they load (disposeRiderAssets)
 

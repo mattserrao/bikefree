@@ -5,7 +5,8 @@
 // (Part of the app: js/app.js imports every module in js/app/.)
 import { $, fmtDist, distUnit, fmtElev, elevUnit, escapeHtml } from './core.js';
 import { shortName } from '../city-routes.js';
-import { factOf, passes, routesFilter, sorter, filtering, drawRowTraces, REGION_NAMES } from './route-browser.js';
+import { factOf, passes, routesFilter, sorter, filtering, drawRowTraces, REGION_NAMES, regionLabel, regionCodes } from './route-browser.js';
+import { flagRow } from './flags.js';
 import { placeHero } from './place-hero.js';
 
 /** A row's arrows: shown when it scrolls, each off at its end. */
@@ -17,7 +18,7 @@ export function wireRows(box) {
   }
 }
 /** One row's HTML: its title, a note, the arrows and the cards. */
-export const rowSection = (title, note, cards, attrs = '') => `<section class="tc-region" ${attrs}><div class="tc-rh"><h3>${escapeHtml(title)}</h3><small>${escapeHtml(note)}</small>
+export const rowSection = (title, note, cards, attrs = '', flags = '') => `<section class="tc-region" ${attrs}><div class="tc-rh"><h3>${escapeHtml(title)}</h3>${flags}<small>${escapeHtml(note)}</small>
       <div class="tc-arr"><button type="button" data-dir="-1" aria-label="Back">‹</button><button type="button" data-dir="1" aria-label="More">›</button></div></div>
     <div class="tc-row" tabindex="0">${cards}</div></section>`;
 /** The arrows' clicks and the arrow keys on a row; true when the event was a row's. */
@@ -66,13 +67,28 @@ const cardHtml = (c) => `<button type="button" class="tc-card" data-place="${esc
 const ADD = '<button type="button" class="tc-card tc-new" data-add-gpx><span>+</span><b>Add a GPX route</b><small>From Strava, Komoot, Garmin …</small></button>';
 
 let last = '';
+/**
+ * [globe declutter, 22 Dec 2026] The rows as the globe shows the world: continent by continent, the regions with a single route
+ * sharing one row ("More of Europe"). conts: [{ name, regions }] (js/app/globe-menu.js); rows it doesn't name follow as they were.
+ */
+export function rowsByContinent(rows, conts) {
+  const by = new Map(rows.map((r) => [r.key, r])), out = [];
+  for (const c of conts) {
+    const l = c.regions.map((k) => by.get(k)).filter((r) => r?.cards.length), one = l.filter((r) => r.cards.length === 1), share = one.length > 1;
+    out.push(...l.filter((r) => !share || !one.includes(r)));
+    if (share) out.push({ key: one.map((r) => r.key).join(' '), name: one.length === l.length ? c.name : `More of ${c.name}`, codes: one.flatMap((r) => regionCodes(r.key)), cards: one.flatMap((r) => r.cards) });
+    for (const k of c.regions) by.delete(k);
+  }
+  return [...out, ...by.values()];
+}
+
 /** Draw the rows into #routeCarousels (kept as they are, with their scrolling, when only the picked route changed). */
-export function renderCarousels(places, homeKey, groups, selectedId, selectedKey, only = null) {   // ([globe] only: the region looked at)
+export function renderCarousels(places, homeKey, groups, selectedId, selectedKey, view = null) {   // ([globe] view: the continents to go by, and the regions looked at — `only` — if not the world's)
   const box = $('routeCarousels');
   if (!box) return;
-  const rows = carouselRows(places, homeKey, groups).filter((r) => !only || r.key === only);
-  const html = rows.filter((r) => r.cards.length || (r.key === 'mine' && !filtering(routesFilter))).map((r) => rowSection(r.name, r.key === 'mine' ? 'GPX files you add' : `${r.cards.length} ${r.cards.some((c) => c.badge) ? 'place' : 'route'}${r.cards.length === 1 ? '' : 's'}`,
-    r.cards.map(cardHtml).join('') + (r.key === 'mine' ? ADD : ''), `data-region="${r.key}"`)).join('')
+  const only = view?.only, all = carouselRows(places, homeKey, groups).filter((r) => !only || only.includes(r.key)), rows = view ? rowsByContinent(all, view.conts) : all;
+  const html = rows.filter((r) => r.cards.length || (r.key === 'mine' && !filtering(routesFilter))).map((r) => rowSection(REGION_NAMES[r.key] ? regionLabel(r.key) : r.name, r.key === 'mine' ? 'GPX files you add' : `${r.cards.length} ${r.cards.some((c) => c.badge) ? 'place' : 'route'}${r.cards.length === 1 ? '' : 's'}`,
+    r.cards.map(cardHtml).join('') + (r.key === 'mine' ? ADD : ''), `data-region="${r.key}"`, flagRow(r.codes || regionCodes(r.key)))).join('')
     + (only ? '<p class="gl-all"><button type="button" class="hbtn" data-globe-all>Show every region</button></p>' : '');
   if (html !== last) {
     const at = new Map([...box.querySelectorAll('.tc-region')].map((s) => [s.dataset.region, s.querySelector('.tc-row').scrollLeft]));

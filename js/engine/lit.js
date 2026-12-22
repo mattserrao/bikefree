@@ -10,25 +10,30 @@ export const G = {
   uTime: { value: 0 }, uHeight: { value: null }, uSlope: { value: null }, uLight: { value: null }, uShore: { value: null },
   uAlb: { value: null }, uNrm: { value: null }, uNoise: { value: null }, uSky: { value: null }, uSunDir: { value: SUN }, uSunCol: { value: new THREE.Color() },
   uCam: { value: new THREE.Vector3() }, uCentre: { value: new THREE.Vector2() }, uRider: { value: new THREE.Vector3() }, uClouds: { value: null }, uSkyAmb: { value: new THREE.Color() },
-  uWin: { value: new THREE.Vector2() }, uFarH: { value: null }, uFarI: { value: null }, uFarO: { value: new THREE.Vector4(0, 0, 1, 0) }, uCover: { value: null }, uSea: { value: 0 }, uWinR: { value: 1980 },   // (the window's middle; the far land; ground cover; the sea's level)
+  uWin: { value: new THREE.Vector4() }, uFarN: { value: new THREE.Vector4(0, 0, 1, 0) }, uFarH: { value: null }, uFarI: { value: null }, uFarO: { value: new THREE.Vector4(0, 0, 1, 0) }, uCover: { value: null }, uSea: { value: 0 }, uLandMid: { value: new THREE.Vector2() }, uHere: { value: new Float32Array(256) },   // (the box round the rider where the fine land is whole; its middle and the weights at its tiles' corners, land.js _melt; the far land, and its finer middle: corner, cell, size; ground cover; the sea's level)
   uSkyTurn: { value: 0 }, uLamp: { value: new THREE.Vector4(0, 1, 0, 0) }, uNight: { value: 0 }, uMist: { value: new THREE.Vector4(0, 0, 0, 34) }, uShade: { value: 0 }, uWaterC: { value: new THREE.Color(.0045, .030, .038) }, uShoal: { value: new THREE.Color(.004, .050, .046) }, uBed: { value: new THREE.Color(.05, .048, .046) },   // (uShade: how far the shade's blue is taken back, as the eye does)
   uVeg: { value: new THREE.Vector3(1, 1, 1) }, uLook: { value: new THREE.Vector4(0, 0, 1, 0) },   // (the look's: clean, wet, haze, storm)
 };
 
 export const COMMON = /* glsl */`
 #define PI2x 6.28318530718
-uniform float uTime; uniform sampler2D uSlope, uLight, uShore, uNoise, uSky, uFarI, uCover; uniform highp sampler2D uHeight, uFarH; uniform vec4 uFarO; uniform vec2 uWin; uniform float uSea, uWinR; uniform highp sampler2DArray uAlb, uNrm;
+uniform float uTime; uniform sampler2D uSlope, uLight, uShore, uNoise, uSky, uFarI, uCover; uniform highp sampler2D uHeight, uFarH; uniform vec4 uFarO, uFarN, uWin; uniform float uSea; uniform vec2 uLandMid; uniform vec4 uHere[64]; uniform highp sampler2DArray uAlb, uNrm;
 uniform vec3 uSunDir, uSunCol, uCam, uRider, uSkyAmb; uniform vec2 uCentre; uniform vec3 uVeg; uniform vec4 uLook; uniform float uShade; uniform vec4 uLamp, uMist;
 vec2 fieldUV(vec2 p){ return (p + ${HALF}. + 1.) / ${FIELD}.; }
 float hash12(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 vec2 hash22(vec2 p){ vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
-bool offWin(vec2 p){ vec2 q = abs(p - uWin); return max(q.x, q.y) > uWinR; }
-float inWin(vec2 p){ vec2 q = abs(p - uWin); return smoothstep(uWinR, uWinR - min(240., uWinR * .35), max(q.x, q.y)); }
+float cornerW(ivec2 i){ i &= 15; int k = i.y * 16 + i.x; return uHere[k >> 2][k & 3]; }
+/** How much of the fine land is there (0: only the far land), whichever tiles have come in. */
+float here(vec2 p){ vec4 q = vec4(p - uWin.xy, uWin.zw - p); if (min(min(q.x, q.y), min(q.z, q.w)) >= 0.) return 1.; vec2 m = abs(p - uLandMid); if (max(m.x, m.y) >= 2048.) return 0.;
+  vec2 g = (p + 2048.) / 256., f = fract(g); ivec2 i = ivec2(floor(g)); return mix(mix(cornerW(i), cornerW(i + ivec2(1, 0)), f.x), mix(cornerW(i + ivec2(0, 1)), cornerW(i + ivec2(1)), f.x), f.y); }
+bool offWin(vec2 p){ return here(p) <= 0.; }
+float inWin(vec2 p){ return smoothstep(0., .35, here(p)); }
 float hAt(ivec2 i){ return texelFetch(uHeight, i & 2047, 0).r; }
-float farLand(vec2 p){ vec2 g = (p - uFarO.xy) / uFarO.z, f = fract(g); ivec2 i = ivec2(floor(g)), m = textureSize(uFarH, 0) - 1;
-#define FH(a, b) texelFetch(uFarH, clamp(i + ivec2(a, b), ivec2(0), m), 0).r
-  return mix(mix(FH(0, 0), FH(1, 0), f.x), mix(FH(0, 1), FH(1, 1), f.x), f.y); }
-vec2 farUV(vec2 p){ return ((p - uFarO.xy) / uFarO.z + .5) / vec2(textureSize(uFarH, 0)); }
+// the far land (its middle part has finer cells), each cell two flat halves as the ground's mesh has them: what keeps the one clear of the road keeps the other
+float farLand(vec2 p){ vec4 o = uFarN; vec2 g = (p - o.xy) / o.z; int k = 1024; if (min(g.x, g.y) < 0. || max(g.x, g.y) >= o.w - 1.) { o = uFarO; g = (p - o.xy) / o.z; k = 0; } g = clamp(g, vec2(0.), vec2(o.w - 1.001)); vec2 f = fract(g); ivec2 i = ivec2(floor(g)) + ivec2(k, 0);
+#define FH(a, b) texelFetch(uFarH, i + ivec2(a, b), 0).r
+  float b = FH(1, 0), c = FH(0, 1); return f.x + f.y < 1. ? FH(0, 0) * (1. - f.x - f.y) + b * f.x + c * f.y : FH(1, 1) * (f.x + f.y - 1.) + c * (1. - f.x) + b * (1. - f.y); }
+vec2 farUV(vec2 p){ return ((p - uFarO.xy) / uFarO.z + .5) / uFarO.w; }
 float landLin(vec2 p){ if (offWin(p)) return farLand(p); vec2 g = (p + ${HALF}.) / 2., f = fract(g); ivec2 i = ivec2(floor(g)); return mix(mix(hAt(i), hAt(i + ivec2(1, 0)), f.x), mix(hAt(i + ivec2(0, 1)), hAt(i + ivec2(1)), f.x), f.y); }
 vec4 cub(float t){ return .5 * vec4(-t + 2. * t * t - t * t * t, 2. - 5. * t * t + 3. * t * t * t, t + 4. * t * t - 3. * t * t * t, -t * t + t * t * t); }
 float land(vec2 p){ float kw = inWin(p); if (kw <= 0.) return farLand(p); vec2 g = (p + ${HALF}.) / 2., f = fract(g); ivec2 i = ivec2(floor(g)); vec4 a = cub(f.x), b = cub(f.y); float r = 0.;
@@ -69,12 +74,15 @@ export function lit(mat, o = {}) {
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n${o.vnormal || ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${o.vertex || ''}`)
       .replace('#include <fog_vertex>', '#include <fog_vertex>\n{ vec4 q = vec4(transformed, 1.);\n#ifdef USE_BATCHING\nq = batchingMatrix * q;\n#endif\n#ifdef USE_INSTANCING\nq = instanceMatrix * q;\n#endif\nvW = (modelMatrix * q).xyz; }');
-    let f = sh.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON}\nvarying vec3 vW; vec3 bfLit = vec3(0.), bfRaw = vec3(0.); float bfGloss = 1.;\n${o.pars || ''}`)
+    let f = sh.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON}\nvarying vec3 vW; vec3 bfLit = vec3(0.), bfRaw = vec3(0.); float bfGloss = 1., bfRock = 0.;\n${o.pars || ''}`)
       .replace('#include <lights_fragment_begin>', `float bfSun = 1., bfOpen = 1.; { vec4 L = lightAt(vW.xz); float up = vW.y - landLin(vW.xz), k = clamp(up / 14., 0., 1.);
           bfSun = mix(L.r, max(L.r, smoothstep(0., .35, L.r)), k); bfOpen = mix(L.g, 1., k * .6); ${o.ground ? '' : 'if (up < -3. && vW.y > uSea + 20.) { bfSun = 0.; bfOpen = .16; }'} bfSun *= cloudShade(vW.xz); }
         ${LIGHTS}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-        { float occ = ao * bfOpen; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, vec3(dot(reflectedLight.indirectDiffuse, vec3(.3, .59, .11))) * (material.diffuseColor / max(dot(material.diffuseColor, vec3(.3, .59, .11)), 1e-3)) * vec3(.96, 1., 1.10), uShade); reflectedLight.indirectDiffuse *= occ; reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, vec3(dot(reflectedLight.indirectSpecular, vec3(.3, .59, .11))) * vec3(.97, 1., 1.06), uShade * .8); reflectedLight.directSpecular *= bfGloss; reflectedLight.indirectSpecular *= bfGloss * clamp(pow(occ + .15, 1. + 2. * (1. - material.roughness)), 0., 1.);
+        { float occ = ao * bfOpen;
+          // rock in the shade (bfRock 0–1): more of the open sky and of the sunlit land opposite reaches it, so its shape reads; none where the sun is on it
+          float shK = bfRock > 0. ? bfRock * (1. - smoothstep(.1, 1., dot(reflectedLight.directDiffuse, vec3(.3, .59, .11)) / max(dot(reflectedLight.indirectDiffuse, vec3(.3, .59, .11)) * occ, 1e-4))) * (uLamp.z > 0. ? .3 : 1.) : 0.; shK *= mix(.42, 1.1, smoothstep(.34, .10, dot(material.diffuseColor, vec3(.3, .59, .11)))); occ = mix(occ, sqrt(occ), min(shK * .75, 1.));   // (dark rock needs it, pale rock hardly)
+          reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, vec3(dot(reflectedLight.indirectDiffuse, vec3(.3, .59, .11))) * (material.diffuseColor / max(dot(material.diffuseColor, vec3(.3, .59, .11)), 1e-3)) * vec3(.96, 1., 1.10), uShade); reflectedLight.indirectDiffuse *= occ * (1. + 1.15 * shK); reflectedLight.indirectDiffuse += material.diffuseColor * uSunCol * .016 * shK * occ; reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, vec3(dot(reflectedLight.indirectSpecular, vec3(.3, .59, .11))) * vec3(.97, 1., 1.06), uShade * .8); reflectedLight.directSpecular *= bfGloss; reflectedLight.indirectSpecular *= bfGloss * clamp(pow(occ + .15, 1. + 2. * (1. - material.roughness)), 0., 1.);
           vec3 Lv = normalize((viewMatrix * vec4(uSunDir, 0.)).xyz); float back = max(dot(-normal, Lv), 0.) * .7 + .3 * pow(max(dot(normalize(vViewPosition), -Lv), 0.), 4.);
           reflectedLight.directDiffuse += mix(bfLit, bfRaw, uShade * .28) * thru * back * RECIPROCAL_PI;
           // the bike's lamp after dark (uLamp: heading x, z, strength)
@@ -86,7 +94,7 @@ export function lit(mat, o = {}) {
         ${o.twoSided ? 'if (!gl_FrontFacing) nW = -nW;' : ''}\n${o.surface}\ndiffuseColor.rgb = alb;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metal;')
       .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(nW, 0.)).xyz);');
-    else { f = f.replace('float bfGloss = 1.;', 'float bfGloss = 1.; vec3 thru = vec3(0.); float ao = 1.;'); if (o.after) f = f.replace('#include <color_fragment>', `#include <color_fragment>\n${o.after}`); if (o.late) f = f.replace('#include <alphatest_fragment>', `${o.late}\n#include <alphatest_fragment>`); if (o.normal) f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${o.normal}`); }
+    else { f = f.replace('float bfGloss = 1., bfRock = 0.;', 'float bfGloss = 1., bfRock = 0.; vec3 thru = vec3(0.); float ao = 1.;'); if (o.after) f = f.replace('#include <color_fragment>', `#include <color_fragment>\n${o.after}`); if (o.late) f = f.replace('#include <alphatest_fragment>', `${o.late}\n#include <alphatest_fragment>`); if (o.normal) f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${o.normal}`); }
     // a model whose own shader already names one of the shared things keeps one of them
     if (prev) { const seen = new Set(); f = f.replace(/\buniform\s+(?:highp |mediump |lowp )?(\w+)\s+([\w, ]+);/g, (all, t, names) => { const keep = names.split(',').map((q) => q.trim()).filter((q) => { if (!(q in G)) return true; if (seen.has(q)) return false; seen.add(q); return true; }); return keep.length ? `uniform ${/sampler2DArray|uHeight|uFarH/.test(all) ? 'highp ' : ''}${t} ${keep.join(', ')};` : ''; }); }
     sh.fragmentShader = f;

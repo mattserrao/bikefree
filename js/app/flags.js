@@ -35,6 +35,8 @@ export const FLAGS = [
   // (invented: the coast's mist over the sea, a white wave, its lighthouse's gold light)
   { code: 'BR', name: 'Côte des Brumes', svg: '<rect width="30" height="20" fill="#1d3f66"/><rect width="30" height="9" fill="#9fb4c8"/><path d="M0 11 q4 -3 7.5 0 t7.5 0 t7.5 0 t7.5 0 v2 q-4 -3 -7.5 0 t-7.5 0 t-7.5 0 t-7.5 0z" fill="#eef1f4"/><circle cx="23" cy="5" r="2.2" fill="#e6b422"/>' },
 ];
+/** Small flags in a row, decoration beside a name ([globe declutter] the Routes globe's labels, its buttons, the rows of cards). */
+export const flagRow = (codes) => { const l = codes.map((c) => FLAGS.find((f) => f.code === c)).filter(Boolean); return l.length ? `<span class="fl-row" aria-hidden="true">${l.map((f) => `<svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice">${f.svg}</svg>`).join('')}</span>` : ''; };
 /** A ride's place (a city or catalog route's id) → its flag's code (undefined: none). */
 export const PLACE_FLAG = { longvalley: 'BR' };
 

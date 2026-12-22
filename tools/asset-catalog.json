@@ -51657,7 +51657,9 @@
     212
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "js/engine/kit-parts.js"
+   ],
    "landmark": false
   },
   {
@@ -51670,7 +51672,9 @@
     248
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "js/engine/kit-parts.js"
+   ],
    "landmark": false
   },
   {
@@ -51683,7 +51687,9 @@
     296
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "js/engine/kit-parts.js"
+   ],
    "landmark": false
   },
   {
@@ -51696,7 +51702,9 @@
     236
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "js/engine/kit-parts.js"
+   ],
    "landmark": false
   },
   {
@@ -51709,7 +51717,9 @@
     312
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "js/engine/kit-parts.js"
+   ],
    "landmark": false
   },
   {
@@ -51722,7 +51732,9 @@
     256
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "js/engine/kit-parts.js"
+   ],
    "landmark": false
   },
   {
@@ -51735,7 +51747,9 @@
     212
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "js/engine/kit-parts.js"
+   ],
    "landmark": false
   },
   {
@@ -51748,7 +51762,9 @@
     276
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "js/engine/kit-parts.js"
+   ],
    "landmark": false
   },
   {
@@ -51761,7 +51777,9 @@
     296
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "js/engine/kit-parts.js"
+   ],
    "landmark": false
   },
   {
@@ -51774,7 +51792,9 @@
     276
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "js/engine/kit-parts.js"
+   ],
    "landmark": false
   },
   {
@@ -51787,7 +51807,9 @@
     308
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "js/engine/kit-parts.js"
+   ],
    "landmark": false
   },
   {
@@ -51800,7 +51822,9 @@
     236
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "js/engine/kit-parts.js"
+   ],
    "landmark": false
   }
  ],
@@ -52295,6 +52319,8 @@
     "js/engine/land.js",
     "js/engine/lit.js",
     "js/engine/place.js",
+    "js/engine/prop-models.js",
+    "js/engine/props.js",
     "js/engine/routes.js",
     "js/engine/world.js",
     "js/kit/catalog.js",
@@ -52469,6 +52495,8 @@
     "js/engine/land.js",
     "js/engine/lit.js",
     "js/engine/place.js",
+    "js/engine/prop-models.js",
+    "js/engine/props.js",
     "js/engine/routes.js",
     "js/engine/world.js",
     "js/kit/catalog.js",
@@ -54787,6 +54815,7 @@
    "exports": [
     "ANIMALS",
     "animalGeometry",
+    "animalParts",
     "disposeAnimalGeometries",
     "animalStats",
     "animalMaterial",
