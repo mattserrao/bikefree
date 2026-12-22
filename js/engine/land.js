@@ -7,7 +7,7 @@ const N = 2048, TN = 128, TILE = 256, REACH = 7;                              //
 export class LandWindow {
   constructor(renderer, setup, onError) {
     this.r = renderer; this.h = new Float32Array(N * N); this.road = new Uint8Array(N * N).fill(255); this.wet = new Uint8Array(N * N); this.cover = new Uint8Array(512 * 512 * 4); this.shore = new Uint16Array(512 * 512);
-    this.have = new Map(); this.want = []; this.v = 1; this.queue = []; this.up = []; this.busy = 0; this.R = 0; this.fresh = 0; this.onError = onError;
+    this.have = new Map(); this.stale = new Set(); this.want = []; this.v = 1; this.queue = []; this.up = []; this.busy = 0; this.R = 0; this.fresh = 0; this.onError = onError;
     const rep = { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping }, tex = (a, n, f, t, o) => { const x = new THREE.DataTexture(a, n, n, f, t); Object.assign(x, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, ...o }); x.needsUpdate = true; renderer.initTexture(x); x.image.data = null; x.onUpdate = null; return x; }, mip = { ...rep, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 8 };
     this.tex = { height: tex(new Float32Array(N * N), N, THREE.RedFormat, THREE.FloatType, { ...rep, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), info: tex(new Uint16Array(N * N * 4), N, THREE.RGBAFormat, THREE.HalfFloatType, mip),
       light: tex(new Uint8Array(512 * 512 * 4).fill(255), 512, THREE.RGBAFormat, THREE.UnsignedByteType, rep), shore: tex(new Uint16Array(512 * 512), 512, THREE.RedFormat, THREE.HalfFloatType, rep), cover: tex(new Uint8Array(512 * 512 * 4), 512, THREE.RGBAFormat, THREE.UnsignedByteType, rep) };
@@ -20,7 +20,7 @@ export class LandWindow {
     if (this.gone) return;
     if (m.t === 'error') { this.onError(`${m.of}: ${m.message}`); w.free = true; return; }
     w.free = true;
-    if (m.t === 'far') { this.farBusy = false; if (m.v === this.v) { this.farData = m; this.farH.image.data = m.H; this.farH.needsUpdate = true; this.farI.image.data = m.I; this.farI.needsUpdate = true; G.uFarH.value = this.farH; G.uFarI.value = this.farI; G.uFarO.value.set(m.x0, m.z0, m.c, 0); this.farReady = true; this.farAt = [m.x0 + 16384, m.z0 + 16384]; } }
+    if (m.t === 'far') { this.farBusy = false; if (m.v === this.v) { this.farData = m; this.farH.image.data = m.H; this.farH.needsUpdate = true; this.farI.image.data = m.I; this.farI.needsUpdate = true; G.uFarH.value = this.farH; G.uFarI.value = this.farI; G.uFarO.value.set(m.x0, m.z0, m.c, 0); this.farReady = true; this.farAt = [m.x0 + m.n * m.c / 2, m.z0 + m.n * m.c / 2]; } }
     else if (m.t === 'tile') { this.busy--; const key = `${m.i},${m.j}`; this.pend?.delete(key); if (m.v === this.v) this.up.push([key, m]); }
     this._pump();
   }
@@ -33,7 +33,7 @@ export class LandWindow {
     if ((!this.farAt || Math.max(Math.abs(x - this.farAt[0]), Math.abs(z - this.farAt[1])) > 5000) && !this.farBusy && !this.farNext) this.farNext = [x, z];
     if (ci !== this.ci || cj !== this.cj || this.dirty) {
       this.ci = ci; this.cj = cj; this.dirty = false; this.pend ||= new Set(); this.queue.length = 0; const q = [];
-      for (let j = -REACH; j < REACH; j++) for (let i = -REACH; i < REACH; i++) { const a = ci + i, b = cj + j, key = `${a},${b}`; if (this.have.get(((b & 15) << 4) | (a & 15)) === key || this.pend.has(key) || this.up.some(([k]) => k === key)) continue; q.push([a, b, Math.hypot((a + .5) * TILE - 2048 - x, (b + .5) * TILE - 2048 - z)]); }
+      for (let j = -REACH; j < REACH; j++) for (let i = -REACH; i < REACH; i++) { const a = ci + i, b = cj + j, key = `${a},${b}`; if ((this.have.get(((b & 15) << 4) | (a & 15)) === key && !this.stale.has(key)) || this.pend.has(key) || this.up.some(([k]) => k === key)) continue; q.push([a, b, Math.hypot((a + .5) * TILE - 2048 - x, (b + .5) * TILE - 2048 - z)]); }
       this.queue = q.sort((a, b) => a[2] - b[2]);
     }
     let n = 0; while (this.up.length && n++ < budget) { const [key, m] = this.up.shift(); if (Math.abs(m.i + .5 - this.ci) <= 8 && Math.abs(m.j + .5 - this.cj) <= 8) this._put(key, m); }
@@ -42,13 +42,14 @@ export class LandWindow {
     let ring = REACH; for (let j = -REACH; j < REACH; j++) for (let i = -REACH; i < REACH; i++) { const a = this.ci + i, b = this.cj + j; if (this.have.get(((b & 15) << 4) | (a & 15)) !== `${a},${b}`) ring = Math.min(ring, Math.max(i < 0 ? -i - 1 : i, j < 0 ? -j - 1 : j)); }
     this.ring = ring; const wx = this.ci * TILE - 2048, wz = this.cj * TILE - 2048, goal = Math.max(0, ring * TILE - 24);
     if (G.uWin.value.x !== wx || G.uWin.value.y !== wz) { const d = Math.max(Math.abs(wx - G.uWin.value.x), Math.abs(wz - G.uWin.value.y)); G.uWin.value.set(wx, wz); G.uWinR.value = Math.max(0, Math.min(goal, G.uWinR.value - d)); }
+    if (G.uWinR.value < 330) G.uWinR.value = Math.min(goal, 330);   // (the ground under the rider is always the fine one, however slow the frames)
     G.uWinR.value = goal < G.uWinR.value ? goal : Math.min(goal, G.uWinR.value + (this.settled ? 160 * dt : 1e6)); this._pump();
   }
   get ready() { return !!this.farReady && this.ring >= 2; }
   get progress() { return Math.min(1, (this.farReady ? .3 : 0) + .7 * Math.min(1, this.have.size / 16)); }
   _gl(t) { return this.r.properties.get(t).__webglTexture; }
   _put(key, m) {
-    const gl = this.r.getContext(), st = this.r.state, X = (m.i & 15) * TN, Z = (m.j & 15) * TN; this.have.set(((m.j & 15) << 4) | (m.i & 15), key); this.fresh++;
+    const gl = this.r.getContext(), st = this.r.state, X = (m.i & 15) * TN, Z = (m.j & 15) * TN; this.have.set(((m.j & 15) << 4) | (m.i & 15), key); this.stale.delete(key); this.fresh++;
     for (let j = 0; j < TN; j++) { const o = (Z + j) * N + X; this.h.set(m.H.subarray(j * TN, (j + 1) * TN), o); for (let i = 0; i < TN; i++) { const q = (j * TN + i) * 4; this.road[o + i] = THREE.DataUtils.fromHalfFloat(m.info[q + 3]) * 255; this.wet[o + i] = THREE.DataUtils.fromHalfFloat(m.info[q + 2]) * 255; } }
     const x = X / 4, z = Z / 4; for (let j = 0; j < 32; j++) { this.cover.set(m.cv.subarray(j * 128, j * 128 + 128), ((z + j) * 512 + x) * 4); this.shore.set(m.sh.subarray(j * 32, j * 32 + 32), (z + j) * 512 + x); }
     const flip = gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL), pre = gl.getParameter(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL), al = gl.getParameter(gl.UNPACK_ALIGNMENT); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
@@ -57,8 +58,8 @@ export class LandWindow {
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, flip); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, pre); gl.pixelStorei(gl.UNPACK_ALIGNMENT, al); this.mips = true; this.mipWait ||= 0;
   }
   _mip() { const gl = this.r.getContext(); this.r.state.bindTexture(gl.TEXTURE_2D, this._gl(this.tex.info)); gl.generateMipmap(gl.TEXTURE_2D); }
-  /** Another sun: everything's light is worked out again, nearest first. */
-  setSun(d) { for (const w of this.workers) w.postMessage({ t: 'sun', sun: d }); this.v++; this.have.clear(); this.up.length = 0; this.pend?.clear(); this.farAt = null; this.farReady = false; this.dirty = true; this.settled = false; G.uWinR.value = 0; }
+  /** Another sun: everything's light is worked out again, nearest first; the ground stays where it is meanwhile. */
+  setSun(d) { for (const w of this.workers) w.postMessage({ t: 'sun', sun: d }); this.v++; this.stale = new Set(this.have.values()); this.up.length = 0; this.pend?.clear(); this.farAt = null; this.dirty = true; }
   // ---------- questions the plants and the people ask ----------
   _tile(x, z) { const a = Math.floor((x + 2048) / TILE), b = Math.floor((z + 2048) / TILE); return this.have.get(((b & 15) << 4) | (a & 15)) === `${a},${b}`; }
   has(x, z) { return this._tile(x, z); }

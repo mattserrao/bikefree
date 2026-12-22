@@ -23,7 +23,7 @@ vec2 fieldUV(vec2 p){ return (p + ${HALF}. + 1.) / ${FIELD}.; }
 float hash12(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 vec2 hash22(vec2 p){ vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
 bool offWin(vec2 p){ vec2 q = abs(p - uWin); return max(q.x, q.y) > uWinR; }
-float inWin(vec2 p){ vec2 q = abs(p - uWin); return smoothstep(uWinR, uWinR - 240., max(q.x, q.y)); }
+float inWin(vec2 p){ vec2 q = abs(p - uWin); return smoothstep(uWinR, uWinR - min(240., uWinR * .35), max(q.x, q.y)); }
 float hAt(ivec2 i){ return texelFetch(uHeight, i & 2047, 0).r; }
 float farLand(vec2 p){ vec2 g = (p - uFarO.xy) / uFarO.z, f = fract(g); ivec2 i = ivec2(floor(g)), m = textureSize(uFarH, 0) - 1;
 #define FH(a, b) texelFetch(uFarH, clamp(i + ivec2(a, b), ivec2(0), m), 0).r

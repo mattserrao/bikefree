@@ -67,9 +67,9 @@ function tile(ti, tj) {
   return { H, info, li, sh, cv };
 }
 function farField(cx, cz) {                                                 // 32 km square, 32 m cells; its light and cover every 64 m
-  const n = 1024, c = 32, x0 = Math.round(cx / 2048) * 2048 - n * c / 2, z0 = Math.round(cz / 2048) * 2048 - n * c / 2, B = new Float32Array(n * n), H = new Float32Array(n * n), m = 512, I = new Uint8Array(m * m * 4);
+  const n = 1024, c = 64, x0 = Math.round(cx / 2048) * 2048 - n * c / 2, z0 = Math.round(cz / 2048) * 2048 - n * c / 2, B = new Float32Array(n * n), H = new Float32Array(n * n), m = 512, I = new Uint8Array(m * m * 4);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) B[j * n + i] = base(x0 + i * c, z0 + j * c);
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i, h = B[k], gx = (B[j * n + Math.min(n - 1, i + 1)] - B[j * n + Math.max(0, i - 1)]) / 64, gz = (B[Math.min(n - 1, j + 1) * n + i] - B[Math.max(0, j - 1) * n + i]) / 64; H[k] = h > sea + 2 ? h + detail(x0 + i * c, z0 + j * c, h, gx, gz, true) * .8 : h; }
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i, h = B[k], gx = (B[j * n + Math.min(n - 1, i + 1)] - B[j * n + Math.max(0, i - 1)]) / (2 * c), gz = (B[Math.min(n - 1, j + 1) * n + i] - B[Math.max(0, j - 1) * n + i]) / (2 * c); H[k] = h > sea + 2 ? h + detail(x0 + i * c, z0 + j * c, h, gx, gz, true) * .8 : h; }
   const o = [0, 0]; for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) { const x = x0 + (i * 2 + .5) * c, z = z0 + (j * 2 + .5) * c, h = base(x, z), k = (j * m + i) * 4; light(x, z, h, o, 0); I[k] = o[0]; I[k + 1] = o[1]; const v = L.vegetationAt(x, z); I[k + 2] = 255 * (v.forest || 0); I[k + 3] = 255 * Math.max(v.lc === 7 || v.lc === 8 ? .9 : 0, v.alpine || 0, v.ice || 0); }
   return { H, I, x0, z0, n, c };
 }
