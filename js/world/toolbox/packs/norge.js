@@ -7,14 +7,14 @@ import { withSmooth, Builder, M, blob } from '../core/model-builder.js';
 import { randomSequence } from '../core/random.js';
 import { broadleaf, mound, grass, flower, boulder } from './italia.js';
 import { lupin, ferns } from './aotearoa.js';
-import { furu, vinterbjork } from '../vegetation/norge-forms.js';
+import { furu, vinterbjork, vintereik, snogran } from '../vegetation/norge-forms.js';
 
 const BROAD = {
   bjork: { H: 11, R: 3, fork: .36, trunkR: .16, trunk: '#e6e2d6', colors: ['#7f9f4a', '#8fae56'] },
   rogn: { H: 7, R: 2.6, fork: .3, trunkR: .12, trunk: '#7c776c', colors: ['#5f8640', '#b8482a'] },
   older: { H: 9, R: 3, fork: .28, trunkR: .16, trunk: '#6f6a60', colors: ['#567a3c', '#648a46'] },
 };
-const FORMS = { furu, vinterbjork };
+const FORMS = { furu, vinterbjork, vintereik, snogran };
 
 /** A drift of snow: a low smooth swell, blue in its hollow. */
 function drift(seed, r) {
