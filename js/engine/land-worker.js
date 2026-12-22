@@ -7,7 +7,7 @@ import { makeRouteIndex } from '../world/toolbox/core/geo.js';
 import { bank, kerb, under } from './shoulder.js';
 import { denseRoad } from '../world/toolbox/core/road-align.js';
 
-let L = null, T = null, P = null, sun = [0, 1, 0], seg = null, segY = null, segT = null, segGrid = null, houses = null, far = null, O = null, sea = -1e9;
+let L = null, T = null, P = null, sun = [0, 1, 0], seg = null, segY = null, segT = null, segGrid = null, houses = null, city = false, far = null, O = null, sea = -1e9;
 const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const F16 = (() => { const f = new Float32Array(1), u = new Uint32Array(f.buffer); return (v) => { f[0] = v; const x = u[0], s = (x >>> 16) & 0x8000, e = ((x >>> 23) & 255) - 112; if (e <= 0) return s; if (e > 30) return s | 0x7bff; return s | (e << 10) | ((x >>> 13) & 1023); }; })();
 const hash = (i, j) => { let h = (i * 374761393 + j * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return h ^ (h >>> 16); };
@@ -40,6 +40,8 @@ function light(x, z, h, o, k) {                                             // t
   o[k] = 255 * ss(-1, 1, vis); o[k + 1] = 255 * sky / 8;
 }
 
+/** How bare the land is: its cover says so, or (where that is not known) its height above the trees. Pasture, heath and wood above the treeline stay green. */
+const bareAt = (v) => Math.max(v.lc === 7 || v.lc === 8 ? .9 : 0, v.ice ? 1 : 0, (v.alpine || 0) * (v.lc ? .15 : 1));
 const N = 128, C = 2;
 function tile(ti, tj) {
   const x0 = ti * 256 - 2048, z0 = tj * 256 - 2048, segs = roadSegs(x0, z0, x0 + 256, z0 + 256, 48), near = segs.length > 0, near0 = near, W = N + 2, H = new Float32Array(N * N), full = new Float32Array(W * W), info = new Uint16Array(N * N * 4), road = new Float32Array(W * W).fill(40), lay = near0 ? new Float32Array(W * W).fill(NaN) : null;
@@ -55,7 +57,7 @@ function tile(ti, tj) {
     let m = ss(4, 26, Math.abs(d)); if (v.lc === 10) m *= .12; else if (v.lc === 5 || v.lc === 13 || v.lc === 4) m *= .4;
     const b = houses.get(Math.floor(x / 32) * 65536 + Math.floor(z / 32)); if (b) for (const [bx, bz, br] of b) m *= ss(br + 3, br + 22, Math.hypot(bx - x, bz - z));
     mask[k] = m; const ring = (base(x + 26, z) + base(x - 26, z) + base(x, z + 26) + base(x, z - 26)) / 4; wet[k] = Math.max(0, Math.min(1, (ring - h) / 7 + (v.valley || 0) * .35));
-    if (i > 0 && j > 0 && i < 33 && j < 33) { const q = (j - 1) * M + i - 1; light(x, z, h, li, q * 4); sh[q] = F16(Math.max(-300, Math.min(300, d))); cv[q * 4] = 255 * (v.forest || 0); cv[q * 4 + 1] = 255 * (v.moist ?? .5); cv[q * 4 + 2] = 255 * Math.max(v.lc === 7 || v.lc === 8 ? .9 : 0, v.alpine || 0, 0); cv[q * 4 + 3] = v.lc === 10 || L.pavedAt?.(x, z) ? 255 : v.lc === 5 ? 170 : v.lc === 4 || v.lc === 13 ? 100 : 0; if (v.ice) cv[q * 4 + 2] = 255; }
+    if (i > 0 && j > 0 && i < 33 && j < 33) { const q = (j - 1) * M + i - 1; light(x, z, h, li, q * 4); sh[q] = F16(Math.max(-300, Math.min(300, d))); cv[q * 4] = 255 * (v.forest || 0); cv[q * 4 + 1] = 255 * (v.moist ?? .5); cv[q * 4 + 2] = 255 * bareAt(v); cv[q * 4 + 3] = L.pavedAt?.(x, z) || (v.lc === 10 && (city || b?.some(([bx, bz, br]) => Math.hypot(bx - x, bz - z) < br + 15) || segs.some((k) => segT[k] && segD2(k, x, z) < 900))) ? 255 :   /* (the maps call a road through open country built-up: only by houses is it) */ v.lc === 5 ? 170 : v.lc === 4 || v.lc === 13 ? 100 : 0; }
   }
   const lerp = (A, i, j) => { const u = Math.max(0, Math.min(32.99, (i * 2 + 3) / 8)), v = Math.max(0, Math.min(32.99, (j * 2 + 3) / 8)), a = u | 0, b = v | 0, p = u - a, q = v - b, k = b * 34 + a; return (A[k] * (1 - p) + A[k + 1] * p) * (1 - q) + (A[k + 34] * (1 - p) + A[k + 35] * p) * q; };
   for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) {
@@ -70,14 +72,14 @@ function farField(cx, cz) {                                                 // 3
   const n = 1024, c = 64, x0 = Math.round(cx / 2048) * 2048 - n * c / 2, z0 = Math.round(cz / 2048) * 2048 - n * c / 2, B = new Float32Array(n * n), H = new Float32Array(n * n), m = 512, I = new Uint8Array(m * m * 4);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) B[j * n + i] = base(x0 + i * c, z0 + j * c);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i, h = B[k], gx = (B[j * n + Math.min(n - 1, i + 1)] - B[j * n + Math.max(0, i - 1)]) / (2 * c), gz = (B[Math.min(n - 1, j + 1) * n + i] - B[Math.max(0, j - 1) * n + i]) / (2 * c); H[k] = h > sea + 2 ? h + detail(x0 + i * c, z0 + j * c, h, gx, gz, true) * .8 : h; }
-  const o = [0, 0]; for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) { const x = x0 + (i * 2 + .5) * c, z = z0 + (j * 2 + .5) * c, h = base(x, z), k = (j * m + i) * 4; light(x, z, h, o, 0); I[k] = o[0]; I[k + 1] = o[1]; const v = L.vegetationAt(x, z); I[k + 2] = 255 * (v.forest || 0); I[k + 3] = 255 * Math.max(v.lc === 7 || v.lc === 8 ? .9 : 0, v.alpine || 0, v.ice || 0); }
+  const o = [0, 0]; for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) { const x = x0 + (i * 2 + .5) * c, z = z0 + (j * 2 + .5) * c, h = base(x, z), k = (j * m + i) * 4; light(x, z, h, o, 0); I[k] = o[0]; I[k + 1] = o[1]; const v = L.vegetationAt(x, z); I[k + 2] = 255 * (v.forest || 0); I[k + 3] = 255 * bareAt(v); }
   return { H, I, x0, z0, n, c };
 }
 
 globalThis.onmessage = ({ data: m }) => {
   try {
     if (m.t === 'init') {
-      const route = { ...m.route, scene: m.scene }, proj = makeProjection(m.origin[0], m.origin[1]), index = makeRouteIndex(route, proj); O = m.opts; P = proj; sun = m.sun; sea = m.sea;
+      const route = { ...m.route, scene: m.scene }, proj = makeProjection(m.origin[0], m.origin[1]), index = makeRouteIndex(route, proj); O = m.opts; city = !!m.scene.cityBlocks; P = proj; sun = m.sun; sea = m.sea;
       L = makeRealCoastLandscape(m.scene, proj, index, route); T = L.terrain; const [dr, di] = denseRoad(route, index), n = dr.dist.length - 1; seg = new Float64Array(n * 4); segY = new Float32Array(n * 2); segT = new Uint8Array(n); const towns = m.opts.towns || [], half = route.turnS || 1e12; segGrid = new Map();
       for (let k = 0; k < n; k++) { seg.set([di.xs[k], di.zs[k], di.xs[k + 1], di.zs[k + 1]], k * 4); const s = dr.dist[k], t = s > half ? 2 * half - s : s; segT[k] = towns.some(([a, b]) => t >= a - 6 && t <= b + 6) ? 1 : 0; segY[k * 2] = dr.ele[k]; segY[k * 2 + 1] = dr.ele[k + 1]; const key = Math.floor(di.xs[k] / 64) * 65536 + Math.floor(di.zs[k] / 64); (segGrid.get(key) || segGrid.set(key, []).get(key)).push(k); }
       houses = new Map(); for (let i = 0; i < m.houses.length; i += 3) { const [x, z, r] = m.houses.subarray(i, i + 3), R = r + 22; for (let a = Math.floor((x - R) / 32); a <= Math.floor((x + R) / 32); a++) for (let b = Math.floor((z - R) / 32); b <= Math.floor((z + R) / 32); b++) { const key = a * 65536 + b; (houses.get(key) || houses.set(key, []).get(key)).push([x, z, r]); } }

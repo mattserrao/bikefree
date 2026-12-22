@@ -166,7 +166,7 @@ export function planOldTown(cfg, { frameAt, index, dist, K, solid = [] }) {
   const put = (asset, h, u, out, rot = 0, o = {}) => { const c = Math.cos(h.rot), q = Math.sin(h.rot), lx = u * h.L, dx = c * lx - q * out, dz = -q * lx - c * out, ds = dx * h.tx + dz * h.tz; things.push({ asset, x: h.x + dx, z: h.z + dz, y: frameAt(Math.max(0, h.s + ds)).y + ROAD_Y + WALK + .02, rot: h.rot + rot, scale: o.scale || 1, s: h.s + ds }); };
   if (cfg.things !== false) for (const h of houses) {
     const r = h01(h.x, h.z), q = h01(h.z, h.x), busy = (cfg.busy || []).some(([a, b]) => h.s > a && h.s < b);
-    for (let i = 0; i < Math.round(h.L * .9); i++) { const t = h01(h.x + i * 3.1, h.z); put(t < .75 ? 'ciuffi' : 'ciuffo', h, t < .4 ? h01(i, h.x) - .5 : h01(i, h.z) - .5, .06, 0, { scale: .7 + .7 * h01(i, 9) }); }
+    if (cfg.weeds !== false) for (let i = 0; i < Math.round(h.L * .9); i++) { const t = h01(h.x + i * 3.1, h.z); put(t < .75 ? 'ciuffi' : 'ciuffo', h, t < .4 ? h01(i, h.x) - .5 : h01(i, h.z) - .5, .06, 0, { scale: .7 + .7 * h01(i, 9) }); }
     const own = K.get(h.asset)?.things; if (own) { if (!busy) for (const [a, u, out, turn = 0] of own) if (h01(h.x + u * 9, h.z) < .8) put(a, h, u, out, turn); }
     else if (h.asset === 'osteria' && !busy) { put('tavolini', h, -.22, 1.05); put('tavolini', h, .25, 1.05, .06); put('limoni', h, -.46, .55); }
     else if (h.asset === 'bottega' && !busy) { put('vasi', h, .48, .4); r < .6 && put('bici', h, .3, .42, Math.PI / 2 + .04); }
@@ -177,7 +177,7 @@ export function planOldTown(cfg, { frameAt, index, dist, K, solid = [] }) {
     else if (r < .68) put('bici', h, q < .5 ? .36 : -.36, .36, Math.PI / 2 + .05);
     else if (r < .76) put('cestino', h, -.46, .4);
   }
-  for (const z of cfg.stretches || []) { const lat = road(z); for (const sd of [-1, 1]) for (let s = z.fromM + 1; s < z.toM; s += 1.1 + 2.6 * h01(s, sd)) { const p = at(s, sd, lat - .02); things.push({ asset: 'ciuffi', x: p.x, y: p.y + .01, z: p.z, rot: Math.atan2(-p.fz * sd, p.fx * sd), scale: .45 + .5 * h01(s, 4), s }); }
+  if (cfg.weeds !== false) for (const z of cfg.stretches || []) { const lat = road(z); for (const sd of [-1, 1]) for (let s = z.fromM + 1; s < z.toM; s += 1.1 + 2.6 * h01(s, sd)) { const p = at(s, sd, lat - .02); things.push({ asset: 'ciuffi', x: p.x, y: p.y + .01, z: p.z, rot: Math.atan2(-p.fz * sd, p.fx * sd), scale: .45 + .5 * h01(s, 4), s }); }
     for (const [a, b, side] of z.gaps || []) { const sd = side === 'left' ? -1 : 1; for (let s = a + .8; s < b; s += 1.5) { const p = at(s, sd, lat + .35); things.push({ asset: 'colonnino', x: p.x, y: p.y + WALK, z: p.z, rot: 0, scale: 1, s }); } } }
   // strings of lights from house to house
   for (const [a, b, every = 24] of cfg.strings || []) for (let s = a, i = 0; s < b; s += every * (.8 + .4 * h01(s, 3)), i++) { const z = cfg.stretches.find((q) => s >= q.fromM && s <= q.toM); if (!z) continue; const lat = road(z) + (z.walkM ?? 3) - .05, d = (h01(s, 8) - .5) * 7, p = at(s, -1, lat), q = at(Math.min(z.toM, Math.max(z.fromM, s + d)), 1, lat); strings.push([p.x, p.y + 6.1 + h01(s, 1) * .8, p.z, q.x, q.y + 6.1 + h01(s, 2) * .8, q.z]); }

@@ -13,7 +13,7 @@ export function tuft(blades, segs, spread, wide, r) {
     for (let s = 0; s <= segs; s++) { const t = s / segs, y = h * t * (1 - lean * .35 * t), o = lean * h * t * t, ww = w * (1 - t ** 1.7) * .5, P = (e) => v3(x + fx * o - fz * ww * e, y, z + fz * o + fx * ww * e); if (s === segs) { const e = B.v(P(0), n, 1, 0, c); B.tri(q[0], q[1], e); } else { const nq = [B.v(P(-1), n, t, -1, c), B.v(P(1), n, t, 1, c)]; if (s) { B.tri(q[0], q[1], nq[0]); B.tri(q[1], nq[1], nq[0]); } q = nq; } } }
   return B; }
 export function leaf(B, at, dir, side, L, w, t, c, nor) { const mid = at.clone().addScaledVector(dir, L * .5).addScaledVector(UP, L * .08), tip = at.clone().addScaledVector(dir, L), a = B.v(at, nor, t, 0, c), b = B.v(mid.clone().addScaledVector(side, w), nor, t, 1, c), d = B.v(mid.clone().addScaledVector(side, -w), nor, t, -1, c), e = B.v(tip, nor, t, 0, c); B.tri(a, b, e); B.tri(a, e, d); }
-export function shrub(r, n = 190) { const B = new Build(); for (let k = 0; k < n; k++) { const a = r() * 6.283, y = r() ** .8, rad = Math.sqrt(Math.max(0, 1 - y * y * .9)) * (.62 + .38 * r()) * (.85 + .3 * Math.sin(a * 3 + y * 5)), p = v3(Math.cos(a) * rad * .62, y * .82 + .03, Math.sin(a) * rad * .62), o = p.clone().setY(p.y - .1).normalize(), d = o.clone().addScaledVector(v3(r() - .5, r() * .6, r() - .5), 1.1).normalize(), s = v3().crossVectors(d, UP).normalize(); leaf(B, p, d, s, .17 + r() * .10, .042 + r() * .02, .25 + .75 * Math.min(1, rad * .6 + y * .6), r(), o.lerp(d, .25).normalize()); } return B; }
+export function shrub(r, n = 190, wide = 1) { const B = new Build(); for (let k = 0; k < n; k++) { const a = r() * 6.283, y = r() ** .8, rad = Math.sqrt(Math.max(0, 1 - y * y * .9)) * (.62 + .38 * r()) * (.85 + .3 * Math.sin(a * 3 + y * 5)), p = v3(Math.cos(a) * rad * .62, y * .82 + .03, Math.sin(a) * rad * .62), o = p.clone().setY(p.y - .1).normalize(), d = o.clone().addScaledVector(v3(r() - .5, r() * .6, r() - .5), 1.1).normalize(), s = v3().crossVectors(d, UP).normalize(); leaf(B, p, d, s, .17 + r() * .10, (.042 + r() * .02) * wide, .25 + .75 * Math.min(1, rad * .6 + y * .6), r(), o.lerp(d, .25).normalize()); } return B; }
 export function agave(r) { const B = new Build(); for (let k = 0; k < 30; k++) { const a = k * 2.39996, e = 1.35 - (k / 30) * 1.2, L = .62 + .3 * (k / 30), c = r(), f = v3(Math.cos(a), 0, Math.sin(a)), s = v3(-f.z, 0, f.x); let q = null; for (let i = 0; i <= 4; i++) { const t = i / 4, w = [.05, .085, .078, .045, 0][i], up = Math.sin(e), ou = Math.cos(e), p = f.clone().multiplyScalar(.05 + L * t * ou).setY(.04 + L * t * up - t * t * .16 * ou), n = f.clone().multiplyScalar(-up).setY(ou + .25).normalize(), nq = [B.v(p.clone().addScaledVector(s, -w).setY(p.y + w * .5), n.clone().addScaledVector(s, .6).normalize(), t, -1, c), B.v(p, n, t, 0, c), B.v(p.clone().addScaledVector(s, w).setY(p.y + w * .5), n.clone().addScaledVector(s, -.6).normalize(), t, 1, c)]; if (q) for (let j = 0; j < 2; j++) { B.tri(q[j], q[j + 1], nq[j]); B.tri(q[j + 1], nq[j + 1], nq[j]); } q = nq; } } return B; }
 export function flowers(r) { const B = new Build(); for (let k = 0; k < 26; k++) { const a = r() * 6.283, d = Math.sqrt(r()) * .5, p = v3(Math.cos(a) * d, .10 + r() * .13, Math.sin(a) * d), c = r(); if (k < 15) { for (let j = 0; j < 5; j++) { const b = j * 1.2566 + a, dir = v3(Math.cos(b), .32, Math.sin(b)).normalize(); leaf(B, p, dir, v3(-Math.sin(b), 0, Math.cos(b)), .042, .014, 2, c, v3(0, 1, 0)); } } else for (let j = 0; j < 4; j++) { const b = r() * 6.283, dir = v3(Math.cos(b), .5, Math.sin(b)).normalize(); leaf(B, p.clone().setY(.02), dir, v3(-Math.sin(b), 0, Math.cos(b)), .16, .02, .6, c, v3(0, 1, 0)); } } return B; }
 
@@ -21,7 +21,7 @@ const WIND = /* glsl */`vec3 blow(vec2 p, float t, float k){ float g = texture2D
 /**
  * A patch of plants that follows the camera: `count` plants on a square `span` m wide that wraps round as you ride. Each is
  * set on the ground (or left out) once, when it comes into the square; only those in view go to the graphics card.
- * o: { build, count, span, where(c, w) → the share kept (0–1), setting c.s its size; wind, surface, seed, ahead }
+ * o: { build, count, span, where(c, w) → the share kept (0–1), setting c.s its size; wind, surface, seed, ahead, far: { build, from } (the same plant with fewer triangles, past `from` m) }
  */
 export class Patch {
   constructor(o, land, noise) {
@@ -33,12 +33,17 @@ export class Patch {
       vpars: `attribute vec4 aP, aQ; attribute vec2 aG; attribute vec3 aT; varying vec3 vT; varying vec3 vI; ${WIND}`,
       vnormal: '{ float c = cos(aQ.x), s = sin(aQ.x); objectNormal.xz = mat2(c, s, -s, c) * objectNormal.xz; }',
       vertex: /* glsl */`{ vT = aT; vI = aQ.yzw; float e = smoothstep(${S} * .5, ${S} * .41, max(abs(aP.x - uCentre.x), abs(aP.z - uCentre.y))), s = aP.w * e, c = cos(aQ.x), n = sin(aQ.x); vec3 t = transformed * s; t.xz = mat2(c, n, -n, c) * t.xz; t += blow(aP.xz + t.xz, min(aT.x, 1.), ${o.wind.toFixed(2)} * s); t.y += dot(t.xz, aG); transformed = aP.xyz + t; }`,
-      uniforms: o.uniforms, pars: `varying vec3 vT, vI; ${o.pars || ''}`, surface: `${o.surface}\nif (vT.x < 1.5) { alb *= uVeg; thru *= uVeg; } rough = mix(rough, .3, uLook.y * .6);`, twoSided: true });
+      uniforms: o.uniforms, pars: `varying vec3 vT, vI; ${o.pars || ''}`, surface: `${o.surface}\n${o.stone ? '' : 'if (vT.x < 1.5) { alb *= uVeg; thru *= uVeg; }'} rough = mix(rough, .3, uLook.y * .6);`, twoSided: true });
     if (o.shadow) { const d = this.depth = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }); d.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, G); sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${COMMON}\nattribute vec4 aP, aQ; attribute vec2 aG; attribute vec3 aT;`).replace('#include <begin_vertex>', `#include <begin_vertex>\n{ float e = smoothstep(${S} * .5, ${S} * .41, max(abs(aP.x - uCentre.x), abs(aP.z - uCentre.y))), c = cos(aQ.x), n = sin(aQ.x); vec3 t = transformed * aP.w * e; t.xz = mat2(c, n, -n, c) * t.xz; t.y += dot(t.xz, aG); transformed = aP.xyz + t; }`); }; d.customProgramCacheKey = () => `pd-${o.name}`; }
+    // the same plants further off, on a lighter shape
+    if (o.far) { const h = this.g2 = o.far.build.geo(new THREE.InstancedBufferGeometry()); this.B = [4, 4, 2].map((w, i) => { const b = new THREE.InstancedBufferAttribute(new Float32Array(n * w), w); b.setUsage(THREE.DynamicDrawUsage); h.setAttribute(['aP', 'aQ', 'aG'][i], b); return b; }); }
     const m = this.mesh = new THREE.Mesh(g, mat); m.name = o.title; m.frustumCulled = false; m.receiveShadow = true; if (this.depth) { m.castShadow = true; m.customDepthMaterial = this.depth; }
+    if (this.g2) { const f = this.mesh2 = new THREE.Mesh(this.g2, mat); f.name = o.title; f.frustumCulled = false; f.receiveShadow = true; f.castShadow = m.castShadow; if (this.depth) f.customDepthMaterial = this.depth; m.add(f); }
+    // a loose ball of leaves throws the same shade with half of them
+    if (this.depth && o.thinShade) for (const q of [m, this.mesh2]) if (q) { q.onBeforeShadow = () => { q.geometry.drawRange.count = Math.floor(q.geometry.index.count * o.thinShade / 3) * 3; }; q.onAfterShadow = () => { q.geometry.drawRange.count = Infinity; }; }
   }
   update(cx, cz, cam, fwd, tan) {
-    const { rnd, cell, d, k, n, o, land, noise } = this, S = o.span, P = this.A[0].array, Q = this.A[1].array, Gr = this.A[2].array, half = S / 2, c = this.c ||= {}; let v = 0;
+    const { rnd, cell, d, k, n, o, land, noise } = this, S = o.span, P = this.A[0].array, Q = this.A[1].array, Gr = this.A[2].array, half = S / 2, c = this.c ||= {}, B = this.B, P2 = B?.[0].array, Q2 = B?.[1].array, G2 = B?.[2].array, from = B ? o.far.from ** 2 : 1e12; let v = 0, v2 = 0;
     const L = Math.hypot(fwd.x, fwd.z) || 1, fx = fwd.x / L, fz = fwd.z / L, keep = this.share;
     for (let i = 0; i < n; i++) {
       const q = i * 4, bx = rnd[q] * S, bz = rnd[q + 1] * S, i0 = Math.floor((cx - bx) / S + .5), j0 = Math.floor((cz - bz) / S + .5), D = i * 10;
@@ -55,9 +60,11 @@ export class Patch {
       }
       if (rnd[q + 2] >= k[i] * keep) continue;
       const x = d[D] - cam.x, z = d[D + 2] - cam.z, f = x * fx + z * fz; if (f < -2 || Math.abs(x * -fz + z * fx) > (f + 2) * tan + 2.5 || Math.abs(d[D] - cx) > half || Math.abs(d[D + 2] - cz) > half) continue;
+      if (x * x + z * z > from) { const w = v2 * 4; P2[w] = d[D]; P2[w + 1] = d[D + 1]; P2[w + 2] = d[D + 2]; P2[w + 3] = d[D + 3]; Q2[w] = d[D + 4]; Q2[w + 1] = d[D + 5]; Q2[w + 2] = d[D + 6]; Q2[w + 3] = d[D + 7]; G2[v2 * 2] = d[D + 8]; G2[v2 * 2 + 1] = d[D + 9]; v2++; continue; }
       const w = v * 4; P[w] = d[D]; P[w + 1] = d[D + 1]; P[w + 2] = d[D + 2]; P[w + 3] = d[D + 3]; Q[w] = d[D + 4]; Q[w + 1] = d[D + 5]; Q[w + 2] = d[D + 6]; Q[w + 3] = d[D + 7]; Gr[v * 2] = d[D + 8]; Gr[v * 2 + 1] = d[D + 9]; v++;
     }
     this.g.instanceCount = v; for (const a of this.A) { a.clearUpdateRanges(); a.addUpdateRange(0, v * a.itemSize); a.needsUpdate = v > 0; }
+    if (B) { this.g2.instanceCount = v2; for (const a of B) { a.clearUpdateRanges(); a.addUpdateRange(0, v2 * a.itemSize); a.needsUpdate = v2 > 0; } }
   }
 }
 export const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
