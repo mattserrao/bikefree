@@ -113,9 +113,9 @@ const inShade = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#includ
 
 export class EngineTrees {
   /** terrain: the route's (StylizedTerrain); env: { group, quality, near } */
-  constructor(terrain, { dens = 1, near = 1 } = {}) {
+  constructor(terrain, { dens = 1, near = 1, as = null } = {}) {
     this.t = terrain; this.R = terrain.renderer; this.group = new THREE.Group(); this.group.name = 'Engine trees'; terrain.scene.add(this.group); this.dens = dens; this.tiles = new Map(); this.cards = new Map(); this.entries = new Map(); this.rows = 0; this.spray = sprays(); this.n0 = 48 * near; this.n1 = 120 * near; this.stats = {}; this.time = 0; this.warm = []; this.stale = new Set();
-    const packs = this.packs = terrain.kit?.assets || {}; this.swap = terrain.config.suite?.kit === 'common' ? terrain.config.suite.trees || {} : {};
+    const packs = this.packs = terrain.kit?.assets || {}; this.swap = terrain.config.suite?.kit === 'common' ? terrain.config.suite.trees || {} : {}; if (as) this.swap = { ...this.swap, ...as };   // (as: a route's own { planted name: kind }, routes.js `trees`)
     const get = (key) => { const [name, v] = String(key).split(':'); return this._entry(name, +v || 0); }; this.index = { get, has: (k) => !!get(k) };
     this.kit = { understory: {}, species: new Proxy({}, { get: (_, n) => { if (typeof n !== 'string') return undefined; const e = this._entry(n, 0); return e && { h: e.H, r: e.Rr, variants: [0, 1], stages: 1, turn: [0] }; }, has: (_, n) => typeof n === 'string' && !!this._entry(n, 0) }) }; void packs;
     // the cards' pictures: a row a tree, taken in one sharp strip and copied into the album (which grows when a route has more kinds)

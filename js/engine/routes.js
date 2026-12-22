@@ -57,8 +57,10 @@ export const ENGINE_ROUTES = {
   // [new regions 2, 22 Dec 2026]
   hunza: {},
   songkul: {},
-  nuwaraeliya: {},
-  kotor: {},
+  nuwaraeliya: { green: .97, rockKind: 'gneiss', trees: { eucalipto0: 'silveroak', eucalipto1: 'silveroak' }, falls: [{ kind: 'ramboda', atM: 1060, side: 62 }], noPlace: (q) => q.asset === 'te_rows', look: { fill: 1.65, veg: [.98, 1, .9] },
+    ground: { turf: '#4c6a2b', dry: '#647638', wood: '#2f4d22', soil: '#6d4b34', rock: '#6b6a5f', rock2: '#5b5d4e', wall: '#98907f', town: [.66, .05], kind: { tea: 1 } }, under: { grass: 1, tall: 1.15, shrub: .6, sage: 0, fern: 1.1, flower: .45, stones: .3, more: ['tea'], flowerC: ['#e8a02c', '#c8568a', '#f0ece0'] } },
+  kotor: { green: .56, rockKind: 'karst', look: { sun: [24, 276], fill: 1.6, veg: [.98, .94, .92] }, ground: { turf: '#626a38', dry: '#85804f', wood: '#3c5228', soil: '#8a7f6c', rock: '#a5a296', rock2: '#b2ada0', scree: '#b5b0a3', wall: '#c2bba9', stain: .75, town: [.5, .14], sand: '#a49b84' },
+    under: { grass: .75, tall: .95, shrub: 1.0, sage: 1.15, fern: .05, flower: .6, stones: 1.5, shrubC: ['#35491f', '#66743a'], sageC: ['#66704a', '#9a9c70'], flowerC: ['#d9b83a', '#a86ab0', '#f0ece0'] } },
   jebeljais: {},
   denali: {},
 };
