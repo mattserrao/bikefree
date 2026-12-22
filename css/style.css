@@ -1791,6 +1791,23 @@ body:has(#rideScreen:not([hidden])) .ach-toasts { top: calc(env(safe-area-inset-
   .globe:has(.gl-chip:not([hidden])) .gl-zoom { bottom: auto; top: 12px; grid-auto-flow: column; } .globe:has(.gl-chip:not([hidden])) .gl-zoom button + button { border-top: 0; border-left: 1px solid var(--line); }
   .globe:has(.gl-chip:not([hidden])) .gl-crumb { max-width: calc(100% - 124px); }
 }
+.fl-row { display: inline-flex; gap: 3px; flex: none; } .fl-row svg { width: 21px; height: 14px; border-radius: 3px; display: block; box-shadow: 0 0 0 1px rgba(0,0,0,.14); }
+/* [globe declutter, 22 Dec 2026] Routes: continents, then countries, then routes; labels with flags and a count, a row of
+   buttons under the globe, a search on it (Tours keeps its own labels) */
+.gp-pin.rt { padding: 5px 13px; } .gp-pin.rt > span:first-child { padding-left: 0; } .gp-pin.rt small { display: inline; font-variant-numeric: tabular-nums; }
+.gp-pin.big { min-height: 42px; padding: 6px 15px; font-size: 15px; }
+.gl-strip { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 4px; margin: 10px -2px 0; min-width: 0; } .gl-strip::-webkit-scrollbar { display: none; }
+.gl-strip button { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; border-radius: 999px; background: var(--surface); font-weight: 600; white-space: nowrap; }
+.gl-strip small { font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.gl-strip button.on, .gl-strip button.on:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); } .gl-strip .on small { color: inherit; opacity: .8; }
+.gl-find { position: absolute; right: 12px; top: 12px; z-index: 5; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: var(--surface); display: grid; place-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.14); } .gl-find:hover:not(:disabled) { background: var(--raised); }
+.globe:has(.gl-find:not([hidden])) .gl-crumb { max-width: calc(100% - 80px); }
+.gl-search { position: absolute; inset: 12px 12px auto; z-index: 6; max-height: calc(100% - 24px); display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-pop); }
+.gl-search form { display: flex; gap: 6px; padding: 8px; } .gl-search input { flex: 1; min-width: 0; min-height: 44px; font-size: 16px; } .gl-search form button { min-width: 44px; min-height: 44px; padding: 0; font-size: 20px; }
+.gl-hits { overflow-y: auto; } .gl-hits p { margin: 0; padding: 8px 16px 18px; color: var(--muted); }
+.gl-hits button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; border: 0; border-radius: 0; text-align: left; font-size: 15px; } .gl-hits small { margin-left: auto; text-align: right; color: var(--muted); }
+@media (max-width: 640px) { .route-rows .tc-rh h3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; } .route-rows .tc-rh .fl-row { flex: 0 99 auto; min-width: 0; overflow: hidden; padding: 1px; } .route-rows .tc-arr { flex: none; } }   /* (a long heading: the flags give way, then the name, never the arrows) */
+@media (max-width: 640px) { .gp-pin.big { padding: 5px 12px; } .globe:has(.gl-chip.narrow-only:not([hidden])) .gl-zoom { display: none; } }   /* (a phone's picked route: pinch) */
 /* ([globe] the cards' screen-reader words are positioned: without this they ran out of the row and made the Races page 5 screens wide on a phone) */
 .tc-row { position: relative; }
 
