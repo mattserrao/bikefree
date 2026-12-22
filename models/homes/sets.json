@@ -771,6 +771,50 @@
   ],
   "wear": 0.2
  },
+ "hj": {
+  "farm": [
+   "hj_nakhl"
+  ],
+  "name": "hajar",
+  "native": [
+   "jebeljais"
+  ],
+  "trims": [
+   [
+    "#6a4a30",
+    "#a89c88"
+   ],
+   [
+    "#3f6a68",
+    "#a89c88"
+   ],
+   [
+    "#8a5a3a",
+    "#a89c88"
+   ],
+   [
+    "#4a5a68",
+    "#a89c88"
+   ],
+   [
+    "#e6e0d2",
+    "#a89c88"
+   ]
+  ],
+  "under": {
+   "color": "#a89a84",
+   "surface": 8
+  },
+  "walls": [
+   "#e8dfcc",
+   "#d9c8a8",
+   "#efe8da",
+   "#cdb898",
+   "#e2d2b8",
+   "#d8d2c4"
+  ],
+  "wear": 0.12
+ },
  "hl": {
   "farm": [
    "fm_muro",

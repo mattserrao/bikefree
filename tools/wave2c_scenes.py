@@ -10,7 +10,7 @@ Names of races are invented. Far land snow: jebeljais 9000,9000; denali 1950,250
 from newfive_scenes import *
 from newfive_scenes import from_template, region, crowd, boards, climbs, zones
 
-AE = region('ae', ['YALLA!', 'YALLA YALLA', 'GO GO GO!', 'ALLEZ!', 'JAIS ♥', 'MABROUK'], ['#00732f', '#f4f2ec', '#c8202a', '#1d2430', '#e8623a'], [['h', '#00732f', '#f7f6f1', '#1a1a1a'], ['h', '#c8202a', '#f7f6f1', '#c8202a']],
+AE = region('ae', ['YALLA!', 'YALLA YALLA', 'GO GO GO!', 'ALLEZ!', 'JAIS ♥', 'MABROUK'], ['#00732f', '#f4f2ec', '#c8202a', '#1d2430', '#e8623a'], [['h', '#00732f', '#f7f6f1', '#1a1a1a'], ['h', '#e8623a', '#f7f6f1', '#1d2430']],
             {'finish': 'FINISH', 'flamme': 'LAST KM', 'km': '{n} KM TO GO', 'start': 'START'}, ('ae_suv', 'ae_pickup', 'ae_suvb'), 'maghreb')
 AK = region('us', ['GO GO GO!', 'KEEP GOING', 'NICE CLIMB', 'DENALI ♥', 'ALMOST THERE', 'HEY BEAR!'], ['#a8322a', '#e0a23a', '#2f5a4a', '#f2efe6'], [['h', '#1d3a6a', '#1d3a6a', '#f2c230']],
             {'finish': 'FINISH', 'flamme': 'LAST KM', 'km': '{n} KM TO GO', 'start': 'START'}, ('dn_bus',), 'northern-rockies')
@@ -21,7 +21,7 @@ def jebeljais():
     HAIR, UP, DECK, ZIP = 5100, 19500, 25330, 26080
     S, END, FIN, R = from_template('jebeljais', 'dades', 'Jebel Jais', 'Ras Al Khaimah, United Arab Emirates',
         'The road to the roof of the Emirates. Along the gravel floor of a wadi among acacias, ghaf trees and small palm gardens, then up: twenty-two kilometres of new, perfectly smooth asphalt '
-        'in sweeping bends across bare grey and ochre rock, bed upon bed of it, with hardly a plant in sight. Past the viewing decks and the zip line’s tower to where the road ends, at 1,749 metres, over ridge behind blue ridge.', 32021,
+        'in sweeping bends across bare grey and ochre rock, bed upon bed of it, with hardly a plant in sight. Past the viewing decks and the zip line’s tower to where the road ends, at 1,740 metres, over ridge behind blue ridge.', 32021,
         [sight('The layered wall over the first hairpins', 25.9185, 56.1445, heightM=300, wideM=900), sight('The ridges north of the top', 25.9720, 56.1760, heightM=300, wideM=2500)], stone='#a59a8a', preview=15600, paved=6.9)
     S['kits'] = ['models/nextregions/emirates.json']
     S['sound'] = {'note': 'tyres on new asphalt, wind over bare rock, a goat bell somewhere above, a motorbike far down the bends; doves and bulbuls in the palm gardens', 'base': {'woods': .1, 'open': .42}}
@@ -48,9 +48,9 @@ def jebeljais():
     LAY = [(6120, 'left'), (9300, 'left'), (12700, 'right'), (15700, 'right'), (18900, 'right'), (21350, 'right'), (23900, 'right')]      # (pull-ins on the drop side, each with a steel shade)
     S['lookouts'] = [{'atM': m, 'side': 'inland' if sd == 'left' else 'right', 'widthM': 11, 'lengthM': 52, 'style': 'asphalt'} for m, sd in LAY] + [{'atM': DECK, 'side': 'right', 'widthM': 26, 'lengthM': 120, 'style': 'asphalt'}, {'atM': ZIP, 'side': 'right', 'widthM': 14, 'lengthM': 50, 'style': 'asphalt'}]
     S['raceDay'] = AE.race(FIN, END, [crowd(0, 160, .5, 2, .85, 'The wadi'), crowd(HAIR + 60, HAIR + 200, .4, 2, .88, 'First hairpin'), crowd(DECK - 110, DECK + 120, .7, 2, .92, 'The viewing decks'), crowd(FIN - 260, FIN - 90, .9, 2, .95, 'Last bends'), crowd(FIN - 90, END, 1.4, 3, .98, 'The top')],
-                           ['JEBEL JAIS', '1749 M', 'ROOF OF THE UAE'], 32021, kom=[(FIN - 20, 'Jebel Jais')])
+                           ['JEBEL JAIS', '1740 M', 'ROOF OF THE UAE'], 32021, kom=[(FIN - 20, 'Jebel Jais')])
     S['boards'] = boards(AE, ('info', 60, 'سباق القمم|Tour of the Peaks', (f'Jebel Jais {FIN / 1000:.1f} km',)), ('info', 1220, 'وادي البيح|Wadi Bih', ()), ('info', HAIR - 180, 'جبل جيس|Jebel Jais', ('22 km',)), *[('info', m, 'جبل جيس|Jebel Jais', (f'{round((FIN - m) / 1000)} km',)) for m in (9780, 14780, 19780)],
-                         ('col', DECK - 260, 'منصة المشاهدة|Viewing Deck Park', 1610), ('col', FIN - 30, 'جبل جيس|Jebel Jais', 1749))
+                         ('col', DECK - 260, 'منصة المشاهدة|Viewing Deck Park', 1610), ('col', FIN - 30, 'جبل جيس|Jebel Jais', 1740))
     P = S['place']
     # the viewing decks: the terraces hung out over the drop, their sails and kiosks
     P += [put('ae_deckpark', DECK, 'right', 34, pinned=True, clearM=30, keep=True)] + [put('ae_kiosk', DECK + d, 'right', 13, clearM=4, rot=r, keep=True) for d, r in ((-44, 0), (-34, 0), (40, 6))] + [put('ae_kioskb', DECK - 24, 'right', 13.5, clearM=4, keep=True)] + [put('ae_sail', DECK + 24, 'right', 14, clearM=6, keep=True)]
