@@ -49520,6 +49520,7 @@
     "js/world/endless-world.js",
     "js/world/graph-city.js",
     "js/world/graph-world.js",
+    "js/world/graph/device.js",
     "js/world/graph/tile-builder.js",
     "js/world/rider.js",
     "js/world/stylized-terrain.js",
@@ -49681,6 +49682,7 @@
     "js/world/endless-world.js",
     "js/world/graph-city.js",
     "js/world/graph-world.js",
+    "js/world/graph/device.js",
     "js/world/graph/tile-builder.js",
     "js/world/rider.js",
     "js/world/stylized-terrain.js",
@@ -49828,6 +49830,7 @@
     "jaizkibel",
     "js/world/graph-city.js",
     "js/world/graph-world.js",
+    "js/world/graph/device.js",
     "js/world/stylized-terrain.js",
     "js/world/toolbox/atmosphere/post.js",
     "js/world/toolbox/landscape/grass-cards.js",
@@ -49913,6 +49916,7 @@
     "jaizkibel",
     "js/world/graph-city.js",
     "js/world/graph-world.js",
+    "js/world/graph/device.js",
     "js/world/stylized-terrain.js",
     "js/world/toolbox/atmosphere/post.js",
     "js/world/toolbox/landscape/grass-cards.js",
@@ -50207,6 +50211,8 @@
     "HAZE",
     "AERIAL",
     "AERIAL_COLOR",
+    "PHONE_AIR",
+    "PHONE_AIR_COLOR",
     "installHaze"
    ],
    "desc": "Valley haze: the scene's distance fog gains a height term, so the air thickens low in the valleys and",
@@ -51056,6 +51062,7 @@
    "exports": [
     "NEUTRAL_RETUNE",
     "VIVID",
+    "PHONE_EXPOSURE",
     "grade"
    ],
    "desc": "The colour grade and key light (user, 25 Nov 2026 — the Zwift reference: \"saturated warm palette, strong sun/shade",

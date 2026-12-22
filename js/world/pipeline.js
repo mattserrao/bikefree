@@ -7,6 +7,8 @@ import { PostFX, gradeFor, SHARPEN } from './toolbox/atmosphere/post.js';
 import { ReflectProbe, reflectOff } from './toolbox/atmosphere/reflect-probe.js';
 import { BLUE_T } from './toolbox/vegetation/blue-noise.js';
 import { snapShadowBox } from './render-core.js';
+import { MOBILE } from './graph/device.js';
+import { phoneLooks, disposePhoneLooks } from './phone-looks.js';
 
 const UA = globalThis.navigator?.userAgent || '';
 export const MOBILE_DEVICE = /iPhone|iPad|iPod|Android|Mobile/.test(UA) || (/Macintosh/.test(UA) && (globalThis.navigator?.maxTouchPoints || 0) > 1);
@@ -151,6 +153,8 @@ export function drawFrame(world, { time = 'midday', sky = {}, baseY = 0, overcas
   // off): elsewhere the bike's own shadow is drawn
   const sunCasts = !!(r.shadowMap.enabled && world.sun?.castShadow);
   for (const who of [world.rider, world.pacer]) { const b = who?.group?.getObjectByName?.('rider-ground-shadow'); if (b) b.visible = !sunCasts || sky.grade?.contact === 0; }   // ([central park, 19 Dec 2026] nor where a scene has no contact shadows: the oval alone holds the bike to the road there)
+  // ([mobile quality, 21 Dec] a phone: the air, the glow round a low sun and the rider's shadow without a post pass)
+  if (!post && MOBILE) phoneLooks(world, { time, overcast, density: sky.airDensity ?? 4.5e-4, falloff: sky.airFalloff ?? 1 / 220, baseY: sky.airBaseM ?? baseY - 5, strength: sky.air ?? 1, shafts: sky.shafts ?? .75 });
   if (!post) { BLUE_T.value = 0; reflectOff(); world._probe?.dispose(); world._probe = null; r.setRenderTarget(null); r.render(scene, camera); return; }
   // the stipples (blue-noise dissolves, cut-out edges) step each frame: the TAA blends them smooth
   BLUE_T.value = (BLUE_T.value + .6180339887) % 1;
@@ -210,4 +214,4 @@ export function drawFrame(world, { time = 'midday', sky = {}, baseY = 0, overcas
 }
 
 /** The world's teardown: the post pass and the reflection capture. */
-export function disposeFrame(world) { world._farSun?.shadow.dispose(); world._farSun = null; world.post?.dispose(); world.post = null; world._probe?.dispose(); world._probe = null; reflectOff(); }
+export function disposeFrame(world) { disposePhoneLooks(world); world._farSun?.shadow.dispose(); world._farSun = null; world.post?.dispose(); world.post = null; world._probe?.dispose(); world._probe = null; reflectOff(); }

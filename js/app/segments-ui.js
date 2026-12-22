@@ -148,7 +148,7 @@ function bannerHtml(def, elapsedS, frac, best, loaded = true) {
   const gap = liveGap(best, frac, elapsedS);
   const toGo = Math.max(0, def.lengthM * (1 - frac));
   const pct = Math.max(0, Math.min(100, frac * 100)), ghost = ghostFrac(best, elapsedS);
-  return `<div class="kom-head"><span class="kom-kind ${def.kind}">${def.kind === 'climb' ? 'KOM' : 'Sprint'}</span>${escapeHtml(segmentLabel(def, { imperial: imperial() }).split(' · ').slice(1).join(' · '))}</div>
+  return `<div class="kom-head"><span class="kom-kind ${def.kind}">${def.kind === 'climb' ? 'KOM' : 'Sprint'}</span><span class="kom-name">${escapeHtml(segmentLabel(def, { imperial: imperial() }).split(' · ').slice(1).join(' · '))}</span></div>
     <div class="kom-line"><b>${fmtSegTime(elapsedS)}</b>${gap == null ? (!loaded ? '<small>&nbsp;</small>' : best ? `<small>best ${fmtSegTime(best.elapsedS)}</small>` : '<small>first attempt</small>') : `<small class="${gap <= 0 ? 'ahead' : 'behind'}">${fmtGap(gap)} vs best</small>`}<small>${fmtDist(toGo, 1)} ${distUnit()} to go</small></div>
     <div class="kom-bar"><i style="width:${pct.toFixed(1)}%"></i>${ghost == null ? '' : `<b class="kom-ghost" style="left:${(ghost * 100).toFixed(1)}%" title="Your best"></b>`}</div>`;
 }
@@ -189,7 +189,7 @@ function renderBanner() {
     // ([menu review] a segment coming up: its name and how far, from 800 m out; [segments fix] counting down the last 100 m)
     const near = S.soon.inM <= COUNT_M, step = imperial() ? 10 / 3.28084 : 10;
     const count = near ? `${imperial() ? Math.ceil(S.soon.inM * 3.28084 / 10) * 10 : Math.ceil(S.soon.inM / 10) * 10} ${imperial() ? 'ft' : 'm'}` : null;
-    const html = `<div class="kom-head">${kindTag(S.soon)}${escapeHtml(S.soon.name)}</div>` +
+    const html = `<div class="kom-head">${kindTag(S.soon)}<span class="kom-name">${escapeHtml(S.soon.name)}</span></div>` +
       (near ? `<div class="kom-count">${S.soon.inM < step / 2 ? 'GO' : count}</div>` : '') +
       `<div class="kom-line"><small>${near ? 'to the start' : `starts in ${fmtDist(S.soon.inM, 1)} ${distUnit()}`}</small>${S.soon.best ? `<small>best ${fmtSegTime(S.soon.best)}</small>` : ''}</div>`;
     setBanner(el, `glass kom-banner soon${near ? ' near' : ''}`, html);
@@ -207,7 +207,7 @@ function resultHtml(def, r) {
   const parts = [];
   if (r.deltaBest != null) parts.push(`<small class="${r.deltaBest <= 0 ? 'ahead' : 'behind'}">${fmtGap(r.deltaBest)} vs best</small>`);
   if (r.deltaLast != null) parts.push(`<small class="${r.deltaLast <= 0 ? 'ahead' : 'behind'}">${fmtGap(r.deltaLast)} vs last</small>`);
-  return `<div class="kom-head"><span class="kom-kind ${def.kind}">${def.kind === 'climb' ? 'KOM' : 'Sprint'}</span>${escapeHtml(def.name)}${r.pb && r.deltaBest != null ? ' <em class="kom-pb">PB</em>' : ''}</div>
+  return `<div class="kom-head"><span class="kom-kind ${def.kind}">${def.kind === 'climb' ? 'KOM' : 'Sprint'}</span><span class="kom-name">${escapeHtml(def.name)}</span>${r.pb && r.deltaBest != null ? ' <em class="kom-pb">PB</em>' : ''}</div>
     <div class="kom-line"><b>${fmtSegTime(r.elapsedS)}</b>${parts.join('') || '<small>first attempt</small>'}${r.avgW ? `<small>${Math.round(r.avgW)} W</small>` : ''}</div>`;
 }
 
@@ -234,7 +234,7 @@ async function onFinish(ev) {
   if (session.inWorkout) {
     S.rideEfforts.push({ def, elapsedS: ev.elapsedS, avgW: ev.avgW, deltaBest: null, deltaLast: null, pb: false, first: false, demo, workout: true, pos: session.mode === 'route' ? session.routePos : null });
     const line = `✓ ${escapeHtml(def.name)} <b>${fmtSegTime(ev.elapsedS)}</b> <small>workout · not a PB</small>`;
-    S.result = { segId: def.id, html: `<div class="kom-head"><span class="kom-kind ${def.kind}">${def.kind === 'climb' ? 'KOM' : 'Sprint'}</span>${escapeHtml(def.name)}</div><div class="kom-line"><b>${fmtSegTime(ev.elapsedS)}</b><small>workout · not a PB or leaderboard time</small></div>`, line, until: performance.now() + RESULT_S * 1000, pb: false };
+    S.result = { segId: def.id, html: `<div class="kom-head"><span class="kom-kind ${def.kind}">${def.kind === 'climb' ? 'KOM' : 'Sprint'}</span><span class="kom-name">${escapeHtml(def.name)}</span></div><div class="kom-line"><b>${fmtSegTime(ev.elapsedS)}</b><small>workout · not a PB or leaderboard time</small></div>`, line, until: performance.now() + RESULT_S * 1000, pb: false };
     log('app', `${def.name}: ${fmtSegTime(ev.elapsedS)} (in a workout: not saved as a PB or leaderboard time)`, 'ok');
     sound.cue('segment-done');   // [1.32.0]
     if (S.ach) unlocked(S.ach.onSegment(def.id, Date.now(), ev.elapsedS));
@@ -319,7 +319,7 @@ function onTick() {
         // ([menu review] not gone without a word: a line for a few seconds; a ride's restart says nothing)
         if (ev.reason !== 'reset') {
           const why = ev.reason === 'back' ? 'Turned back' : 'Left the segment';
-          S.result = { segId: ev.seg.id, html: `<div class="kom-head">${kindTag(ev.seg)}${escapeHtml(ev.seg.name)}</div><div class="kom-line"><small>${why} · not timed</small></div>`,
+          S.result = { segId: ev.seg.id, html: `<div class="kom-head">${kindTag(ev.seg)}<span class="kom-name">${escapeHtml(ev.seg.name)}</span></div><div class="kom-line"><small>${why} · not timed</small></div>`,
             line: `${escapeHtml(ev.seg.name)} · not timed`, until: performance.now() + 3500, pb: false, left: true };
           say(`${ev.seg.name}: ${why.toLowerCase()}, not timed`);
         }

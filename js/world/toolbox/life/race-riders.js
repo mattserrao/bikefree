@@ -22,7 +22,8 @@ const RIDER_LANE_FRAC = 0.22;   // the rider's own line (× road width right of 
 // ([1.4.0] owner: "half the riders are the “modern” rider model, half are the older model. They need to be on the modern
 //  model" — 3 on Balanced left most of a bunch in view as the figure: every rider in the bunch on the model now, the figure
 //  only for the ones far up or down the road)
-export const RACE_NEAR = { low: 8, balanced: 16, high: 20, ultra: 24 };
+// ([mobile quality, 21 Dec] Light: 12 of the light model, 15 k triangles each, for less than three of the full one)
+export const RACE_NEAR = { low: 12, balanced: 16, high: 20, ultra: 24 };
 export const RACE_SHADOWS = { low: false, balanced: false, high: true, ultra: true };
 const NEAR_M = 140, HYST = 10;
 /** [1.3.2] Name plates over the nearest riders: how many, how far, how big (m) and how high over the road. */
@@ -47,7 +48,7 @@ export class RaceRiders {
     }
     this.state = new Map();  // rider id → { ps, crank, phase, look, pos, fwd, sf, near }
     for (let i = 0; i < (loadRider ? Math.min(near, capacity) : 0); i++) {   // ([1.4.0] no more models than riders)
-      loadRider({ kitHue: 0, kitLight: 1 }).then((m) => {
+      loadRider({ kitHue: 0, kitLight: 1, ...(world.qualityKey === 'low' ? { lod: true } : {}) }).then((m) => {
         if (this.disposed) { m.dispose(); return; }
         m.group.name = `Race rider ${i + 1}`; m.group.visible = false; world.scene.add(m.group);
         if (!shadows) m.mesh.castShadow = false;   // (its contact shadow stays: rider.js makeShadow)

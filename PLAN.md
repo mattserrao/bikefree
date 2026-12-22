@@ -3576,6 +3576,23 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.42.0 — Mobile quality (branch `mobile-quality-test`, 21 Dec)
+Owner: "need to achieve higher quality on mobile devices" (iPhone screenshot: overlapping panels, a blocky picture); "Phones should
+target 30fps. Proceed on steps 1-4". Laptops draw as before.
+
+- [x] **Ride screen, phone upright** (`js/app/hud-layout.js`, `css/style.css`): the grade a fourth number in the top bar; the race and
+      the segment a line each (tap the race for its panel, the demo chip for its slider); the buttons at the lower right; what's
+      ahead under the profile. On its side: the chips in a row, the race shorter. `node tools/phone_hud_check.mjs`: six moments at four
+      sizes, no overlaps; the top panels end 23 % down in a stage race on a climb (393 px; were 44 %).
+- [x] **Sharpness** (`render-core.js`): phones draw at 2× (was 1×: 3 × 3 blocks), to 1.4 MP, multisampled; auto resolution on, no lower
+      than 1.2×; 30 fps cap (the cap now works on routes: it only had on maps). Saved phone settings move once (`phoneSharp`).
+- [x] **Race riders:** `models/rider-lod.json` (15 k triangles, was 68 k; `tools/build_rider_lod.mjs`) for the others on phones and
+      Light; 12 of them, was 8. Santorini with a 30-rider bunch: 0.52 M triangles (0.90 M on the owner's phone before).
+- [x] **Look without a post pass** (`js/world/phone-looks.js`, `haze.js`, `grade.js`): the air's haze, a warm sky glow, the rider's own
+      shadow, the turf and rock textures, three company riders, the laptop's final colours (routes). Switches: `?phone=-haze,-glow,-cast,-ground,-company,-grade`.
+- [x] Checks: phone memory (renderer peak): Santorini 651 MB, Côte des Brumes 1,022 MB; targeted tests; the laptop's Santorini still matches main but for film grain.
+- [ ] Owner's iPhone 15: Santorini race, Tokyo, Côte des Brumes, ten minutes each — fps, heat, no reload.
+
 ## v1.40.0 — Toolbox regions: fill the missing regions and biomes (branch `toolbox-regions-test`, 21 Dec)
 From the toolbox review of main (21 Dec): routes borrowing another region's plants or houses, routes with none, and regions the toolbox
 lacked. Owner's choices: groups A, B, C; wire into the routes; skip the city home sets; Pittsburgh yes, Osnabrück no.

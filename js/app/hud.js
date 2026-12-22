@@ -200,7 +200,7 @@ function renderHud() {
     lastProfileDraw = now;
     lastProfileKey = pv?.key ?? '';
     const c = $('hudProfile');
-    if (pv) drawProfile(c, session.route, session.routePos, { metric: !imperial(), compact: true, span: pv.span, eleRange: pv.eleRange,
+    if (pv) drawProfile(c, session.route, session.routePos, { metric: !imperial(), compact: true, inset: c.clientWidth <= 600 ? 12 : 0, span: pv.span, eleRange: pv.eleRange,
       finishAt: session.routeFinishM != null ? session.routeStart + session.routeFinishM : null, bands: segmentBands(session.route, session.routePos) });
     else if (session.inWorkout) drawWorkout(c, session.workout, session.workoutT, settings.ftp, session.workoutBias, { compact: true });
     else c.getContext('2d').clearRect(0, 0, c.width, c.height);
