@@ -57,6 +57,7 @@ def pghoakland():
     S, END, FIN, R = PG.scene(ID, 'Pittsburgh: Oakland', 'Pittsburgh, United States',
         'Blue hour, the week before Christmas, and every window in the city is lit. Over two of the yellow Three Sisters bridges and under the towers of Grant Street, out along Forbes to the Cathedral of Learning, through Carnegie Mellon’s campus and right through the glass rooms of Phipps Conservatory; then down to the river, across the Hot Metal Bridge, the length of East Carson Street, and home over Smithfield Street to the market in Market Square and the great tree on PPG Place.',
         22121, [], light='evening', air='clear', snow=(-330, 160), clouds=8)
+    END = round(road_.lap()[1])      # (the kit counts 10 m a point; this road's points stand 9.9 m apart)
     S['title'] = 'Pittsburgh: Oakland'; FIN = 60; Z = stretches(END); N = lambda la, lo: near(ID, la, lo)
     S['biome'] = 'forest'; S['season'] = 'winter'; S['packs'] = ['norge', 'alps']; S['people'] = {'tempC': -2}
     S['osm'].update(corridorM=420, tileDeg=.011, buildingRelations=True); S['places'].update(buildingsM=250, footprints=['osm'], trimM=8.4, powerM=0)

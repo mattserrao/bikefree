@@ -106,13 +106,14 @@ def apply(S, api):
         s += 4.75; k += 1
     items += [it('mk_gate', m0 - 7, 'right', lat=0, face='along', r=.1), it('xarch', m1 + 4, 'right', lat=0, face='along', r=.1), it('mk_pyramid', bend + 3, 'right', lat=11.6, r=3)] + [it('nutcracker', q, sd, lat=5.1, r=.5, scale=1.25) for q in (m0 - 12, m1 + 2) for sd in ('left', 'right')] + [it('dt_orb', bend - 6, 'right', lat=9, r=1.4, scale=.7), it('mk_table', bend + 9, 'right', lat=7, r=.6), it('mk_table', bend + 6.5, 'right', lat=6.2, r=.6)]
     items += [it('mk_canopy', q, 'right', lat=0, face='along', r=.1) for q in range(m0 + 12, int(m1) - 4, 15)]
+    items += [it('mk_canopy', q, 'right', lat=0, face='along', r=.1) for q in (LAP - 40, LAP - 26, LAP - 12, 14)]      # (and on past the glass towers to the line: the last corner had stood in the dark)
     P = S['streetPeople']['zones']; P[:] = [q for q in P if not (q['fromM'] >= m0 - 6 or q['fromM'] == 0)]
     for a, b, n in ((m0 - 4, m1, 70),): [folk(a, b, sd, n, .5, 1.5) for sd in ('left', 'right')]
     folk(20, 96, 'right', 60, 4, 17); folk(20, 96, 'left', 30, 1, 5)
     for q in items:
         if q['asset'] in ('greattree', 'rink') and q['atM'] < 100: q['lat'] = 21.5; q['atM'] = 58; q.update({'scale': 1.5} if q['asset'] == 'greattree' else {})
     items += [it('dt_cone', m, sd, lat=q, r=2, scale=.6) for m, sd, q in ((30, 'right', 13), (92, 'right', 15), (86, 'right', 41), (36, 'right', 40))] + [it('mk_hut', 80, 'right', lat=12.5, r=2.4, scale=.85), it('dt_star', 42, 'right', lat=13, r=1.5, scale=.8)] + [it('mk_table', 74 + k * 2.6, 'right', lat=10.5 + k % 2, r=.6) for k in range(3)]
-    RD = S['raceDay']; RD['tentSide'] = 'left'; RD['crowd'][1].update(fromM=round(m1 + 8), toM=round(LAP)); RD['barriers'][1].update(fromM=round(m1 + 10), toM=round(LAP)); RD['paint'][1].update(fromM=round(m1 + 8), toM=round(LAP))
+    RD = S['raceDay']; RD['tentSide'] = 'left'; RD['crowd'][1].update(fromM=round(m1 + 8), toM=round(LAP)); RD['barriers'][1:] = [z(round(m1 + 10), round(LAP - 22)), z(round(LAP - 22), round(LAP), sides='left')]; RD['paint'][1].update(fromM=round(m1 + 8), toM=round(LAP))
 
 
 SPAN = (18181.4, 18261.3, 18341.2)      # Smithfield Street's piers and portals

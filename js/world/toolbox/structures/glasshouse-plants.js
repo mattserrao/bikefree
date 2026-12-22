@@ -200,6 +200,7 @@ export class PlantField {
     const p = camera?.position; if (!p) return; const e = camera.matrixWorld.elements, l = this.last, fx = -e[8], fy = -e[9], fz = -e[10]; if (l && Math.hypot(p.x - l[0], p.y - l[1], p.z - l[2]) < 1.2 && fx * l[3] + fy * l[4] + fz * l[5] > .9994 && l[6] === camera.fov) return;
     this.last = [p.x, p.y, p.z, fx, fy, fz, camera.fov]; camera.updateMatrixWorld?.(); const F = this._f ||= new THREE.Frustum(); F.setFromProjectionMatrix((this._m ||= new THREE.Matrix4()).multiplyMatrices(camera.projectionMatrix, (this._i ||= new THREE.Matrix4()).copy(camera.matrixWorld).invert())); this.sort(p, F, this.far ?? 1);
   }
+  hide() { this.last = null; for (const S of this.sets) for (const m of [S.near, S.far]) { m.count = 0; m.visible = false; } }
   sort(p, F, k) {
     const pl = F?.planes;
     for (const S of this.sets) {

@@ -2,7 +2,7 @@
 """[pittsburgh showcase, 22 Dec 2026] Where the South Side's hills are lived on, and where its streets have a gap: read off the map once, kept beside this file (southside_sites.json) for southside.py.
   python3 tools/pghoakland/southside_sites.py      needs the map's caches (tools/.cache/osm-pghoakland, open-pghoakland: tools/fetch_osm_corridor.py, fetch_open_landdata.py) and the built terrain
 hills: the real houses beyond the mapped streets, on ground the rider can see: [model, east m, up m (over the sea), south m, turn degrees] from the road at `at`; lamps: street lamps on their streets.
-gaps: [from, to, side, front m from the road's middle] where no house stands at the pavement. cross: [metre, side] where a street leaves."""
+gaps: [from, to, side, front m from the road's middle] where no house stands at the pavement. cross: [metre, side] where a street leaves. tracks: the inclines' lamps."""
 import gzip, json, math, os, re, struct
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); P = lambda *a: os.path.join(ROOT, *a); OUT = P('tools/pghoakland/southside_sites.json')
@@ -69,6 +69,11 @@ def main():
             a, c = float(np.interp(s, L, x)), float(np.interp(s, L, z)); y = float(M.ground(a, c)); d = np.hypot(M.R[:, 0] - a, M.R[:, 1] - c).min()
             if y < 233 or not 60 < d < 1300 or any(math.hypot(a - i, c - j) < 30 for i, j in last) or not seen(a, c, y + 7): continue
             last.append((a, c)); lamps.append([round(a - ox, 1), round(y, 1), round(c - oz, 1)])
+    # ---- both inclines' tracks, a lamp each side every 9 m of the climb (the cars run on the straight line from end to end)
+    tracks = []
+    for q in json.load(open(P('tools/sources/pittsburgh-places.json')))['inclines']:
+        (x0, x1), (z0, z1) = M.xy(*np.array([q['path'][0], q['path'][-1]]).T); y0, y1 = float(M.ground(x0, z0)), float(M.ground(x1, z1)); L = math.hypot(x1 - x0, z1 - z0); n = int(math.hypot(L, y1 - y0) / 9)
+        tracks += [[round(x0 + (x1 - x0) * i / n - (z1 - z0) / L * o - ox, 1), round(y0 + (y1 - y0) * i / n, 1), round(z0 + (z1 - z0) * i / n + (x1 - x0) / L * o - oz, 1)] for i in range(n + 1) for o in (-2.6, 6.8)]
     # ---- the streets: gaps in the fronts, and where a side street leaves
     SG = np.concatenate([np.concatenate([a[:-1], a[1:]], 1) for p, _ in streets_ for a in [np.stack(M.xy(*np.array(p).T), 1)]]); V = SG[:, 2:] - SG[:, :2]
     def lane(x, z): t = np.clip(((x - SG[:, 0]) * V[:, 0] + (z - SG[:, 1]) * V[:, 1]) / ((V ** 2).sum(1) + 1e-9), 0, 1); return np.hypot(SG[:, 0] + V[:, 0] * t - x, SG[:, 1] + V[:, 1] * t - z).min()
@@ -85,7 +90,7 @@ def main():
                 if run is not None and (not free or s - run >= 40 and (a > b or s > 5660)):
                     if s - run >= 7: y = float(np.mean([M.ground(*M.pt(q, sd * (h + 13))) - M.ground(*M.pt(q, 0)) for q in (run + 2, (run + s) / 2, s - 2)])); gaps.append([run, s, sd, f, round(y, 1)])
                     run = s if free else None
-    json.dump({'at': AT, 'hills': hills, 'lamps': lamps, 'gaps': gaps, 'cross': cross}, open(OUT, 'w'), separators=(',', ':')); print(len(houses), 'houses seen,', len(hills), 'kept,', len(lamps), 'lamps,', len(gaps), 'gaps,', sum(g[1] - g[0] for g in gaps), 'm,', len(cross), 'side streets'); return gaps, cross
+    json.dump({'at': AT, 'hills': hills, 'lamps': lamps, 'tracks': tracks, 'gaps': gaps, 'cross': cross}, open(OUT, 'w'), separators=(',', ':')); print(len(houses), 'houses seen,', len(hills), 'kept,', len(lamps), 'lamps,', len(gaps), 'gaps,', sum(g[1] - g[0] for g in gaps), 'm,', len(cross), 'side streets'); return gaps, cross
 
 
 if __name__ == '__main__':

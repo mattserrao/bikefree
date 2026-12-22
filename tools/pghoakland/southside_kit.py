@@ -44,6 +44,8 @@ for k, c in enumerate(('#8f4a3c', '#c9c4b8', '#5f7488', '#b08a5a', '#a35a48', '#
     STRINGS[n] = [one(0, 2.3, -D / 2 - .7, .26)] + ([{'pts': [[-W / 2 - .3, H - .2, q * (D / 2 + .4)], [0, H + rise, q * (D / 2 + .4)], [W / 2 + .3, H - .2, q * (D / 2 + .4)]], 'every': 1.3, 'size': .16} for q in (-1, 1)] if k in (1, 4) else [])
 def hilllamp(far): m = M(210); m.rod((0, 0, 0), (0, 6, 0), .08, .06, 4, IRON); m.ball(0, 6.1, 0, .3, '#fff0d0', 5, 1); return m
 A['hilllamp'] = two(hilllamp); SEEN['hilllamp'] = 600; FOOT['hilllamp'] = 0; STRINGS['hilllamp'] = [one(0, 6.1, 0, .42)]
+def tracklamp(far): m = M(212); m.rod((0, -5, 0), (0, 4.4, 0), .07, .05, 4, IRON); m.ball(0, 4.5, 0, .24, '#ffe2a8', 5, 1); return m
+A['tracklamp'] = two(tracklamp); SEEN['tracklamp'] = 1200; FOOT['tracklamp'] = 0; STRINGS['tracklamp'] = [one(0, 4.5, 0, .5)]      # (an incline's track, seen from across the river)
 def sidelamp(far):      # a side street's plain lamp: an arm, a warm head
     m = M(211); m.lathe(0, 0, 0, [(.16, 0), (.1, .3), (.07, 6), (.05, 6.4)], 6 if not far else 4, IRON); m.rod((0, 6.2, 0), (0, 6.75, -1.3), .045, .04, 4, IRON); m.box(0, 6.62, -1.5, .3, .12, .7, IRON, snow=.05); m.box(0, 6.56, -1.5, .24, .06, .6, '#fff0cf', glow=1); return m
 A['sidelamp'] = two(sidelamp); SEEN['sidelamp'] = 380; FOOT['sidelamp'] = .3; GLOW['sidelamp'] = [15, '#ffcf94', .95]; STRINGS['sidelamp'] = [one(0, 6.45, -1.5, .3)]

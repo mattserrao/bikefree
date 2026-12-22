@@ -24,7 +24,7 @@ def apply(S, api):
     S['winterTrees'] = True; S['treeTileM'] = 640      # (the whole lap's mapped woods: bare oaks and spruces, in tiles large enough to be few draws)
     T.setdefault('kits', []).append('models/pittsburgh/southside.json')
     # ---- the hills: the map's own houses across the valley and up the Slopes, lit; a lamp on each bend of their streets
-    T['items'].append(it('-hills', D['at'], lat=0, y=0, yaw=0, r=.01, parts=[[f'hill{k}', x, y, s, r] for k, x, y, s, r in D['hills']] + [['hilllamp', x, y, s] for x, y, s in D['lamps']]))
+    T['items'].append(it('hilllamp', D['at'], lat=0, y=0, yaw=0, r=.01, parts=[[f'hill{k}', x, y, s, r] for k, x, y, s, r in D['hills']] + [['hilllamp', x, y, s] for x, y, s in D['lamps']] + [['tracklamp', x, y, s] for x, y, s in D['tracks']]))
     # ---- whose houses: each stretch its own kind, and a wide outline cut into the narrow fronts that stand there
     C['zones'] = lay(C['zones'], [z(a, b, kind=f'pgh-{k}') for a, b, k in ((UPTOWN, 4020, 'uptown'), (4020, 4480, 'row'), (4480, 4920, 'law'), (4920, 5330, 'row'), (5330, VALLEY, 'bloom'), (CARSON, CARSON + 520, 'south'), (CARSON + 520, CARSON + 820, 'bloom'), (CARSON + 820, CARSON + 1330, 'south'), (CARSON + 1330, CARSON + 1690, 'law'), (CARSON + 1690, 16900, 'south'), (16900, STATION, 'main'), (STATION, END_ - 60, 'main'))])
     C['split'] = [z(UPTOWN, VALLEY, widthM=6.6), z(BATES - 160, BATES + 420, widthM=6.4), z(CARSON - 200, STATION, widthM=7.4), z(STATION, END_ - 60, widthM=13)]
