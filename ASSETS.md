@@ -2928,17 +2928,17 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `au_wharf` | southern/sydney.json | 512 | sydney |
 | `au_wharf-glow` | southern/sydney.json | 36 | sydney |
 | `au_yacht` | southern/sydney.json | 424 / 245 | sydney |
-| `vx_ape` | vehicles/style.json | 444 / 244 / 212 | — |
-| `vx_bus` | vehicles/style.json | 3288 / 1628 / 248 | — |
-| `vx_hatch` | vehicles/style.json | 3076 / 1412 / 296 | — |
-| `vx_moto` | vehicles/style.json | 616 / 292 / 236 | — |
-| `vx_mototaxi` | vehicles/style.json | 688 / 392 / 312 | — |
-| `vx_pickup` | vehicles/style.json | 3100 / 1436 / 256 | — |
-| `vx_sedan` | vehicles/style.json | 3040 / 1376 / 276 | — |
-| `vx_suv` | vehicles/style.json | 3240 / 1536 / 296 | — |
-| `vx_taxi` | vehicles/style.json | 3148 / 1388 / 276 | — |
-| `vx_truck` | vehicles/style.json | 3112 / 1676 / 308 | — |
-| `vx_van` | vehicles/style.json | 3064 / 1400 / 236 | — |
+| `vx_ape` | vehicles/style.json | 444 / 244 / 212 | js/engine/kit-parts.js |
+| `vx_bus` | vehicles/style.json | 3288 / 1628 / 248 | js/engine/kit-parts.js |
+| `vx_hatch` | vehicles/style.json | 3076 / 1412 / 296 | js/engine/kit-parts.js |
+| `vx_moto` | vehicles/style.json | 616 / 292 / 236 | js/engine/kit-parts.js |
+| `vx_mototaxi` | vehicles/style.json | 688 / 392 / 312 | js/engine/kit-parts.js |
+| `vx_pickup` | vehicles/style.json | 3100 / 1436 / 256 | js/engine/kit-parts.js |
+| `vx_sedan` | vehicles/style.json | 3040 / 1376 / 276 | js/engine/kit-parts.js |
+| `vx_suv` | vehicles/style.json | 3240 / 1536 / 296 | js/engine/kit-parts.js |
+| `vx_taxi` | vehicles/style.json | 3148 / 1388 / 276 | js/engine/kit-parts.js |
+| `vx_truck` | vehicles/style.json | 3112 / 1676 / 308 | js/engine/kit-parts.js |
+| `vx_van` | vehicles/style.json | 3064 / 1400 / 236 | js/engine/kit-parts.js |
 
 ### prop (169)
 
@@ -3112,7 +3112,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `au_lamp-glow` | southern/sydney.json | 31 | sydney |
 | `au_rail` | southern/sydney.json | 99 / 60 | sydney |
 | `au_stall` | southern/sydney.json | 328 / 263 | sydney |
-| `vx_scooter` | vehicles/style.json | 584 / 268 / 212 | — |
+| `vx_scooter` | vehicles/style.json | 584 / 268 / 212 | js/engine/kit-parts.js |
 
 ### rock (65)
 
@@ -3276,14 +3276,14 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | textures/ktx2/asphalt-patched-nra.ktx2 | 313 | — |
 | textures/ktx2/asphalt-worn-albedo.ktx2 | 307 | js/world/toolbox/materials/pbr-sets.js |
 | textures/ktx2/asphalt-worn-nra.ktx2 | 317 | js/world/toolbox/materials/pbr-sets.js |
-| textures/ktx2/cobble-albedo.ktx2 | 138 | centralpark, flanders, glockner, js/app/ride-screen.js, js/app/settings-ui.js, js/kit/catalog.js |
-| textures/ktx2/cobble-nra.ktx2 | 109 | centralpark, flanders, glockner, js/app/ride-screen.js, js/app/settings-ui.js, js/kit/catalog.js |
-| textures/ktx2/concrete-albedo.ktx2 | 265 | chapmans, cny, js/world/graph-bridges.js, js/world/graph-world.js, js/world/graph/tile-builder.js, js/world/toolbox/city/city.js |
-| textures/ktx2/concrete-nra.ktx2 | 185 | chapmans, cny, js/world/graph-bridges.js, js/world/graph-world.js, js/world/graph/tile-builder.js, js/world/toolbox/city/city.js |
+| textures/ktx2/cobble-albedo.ktx2 | 138 | centralpark, flanders, glockner, js/app/ride-screen.js, js/app/settings-ui.js, js/engine/ground.js |
+| textures/ktx2/cobble-nra.ktx2 | 109 | centralpark, flanders, glockner, js/app/ride-screen.js, js/app/settings-ui.js, js/engine/ground.js |
+| textures/ktx2/concrete-albedo.ktx2 | 265 | chapmans, cny, js/engine/adopt.js, js/world/graph-bridges.js, js/world/graph-world.js, js/world/graph/tile-builder.js |
+| textures/ktx2/concrete-nra.ktx2 | 185 | chapmans, cny, js/engine/adopt.js, js/world/graph-bridges.js, js/world/graph-world.js, js/world/graph/tile-builder.js |
 | textures/ktx2/dirt-path-albedo.ktx2 | 216 | — |
 | textures/ktx2/dirt-path-nra.ktx2 | 219 | — |
-| textures/ktx2/gravel-albedo.ktx2 | 352 | alpedhuez, angliru, cny, goingtothesun, hetchhetchy, js/kit/catalog.js |
-| textures/ktx2/gravel-nra.ktx2 | 332 | alpedhuez, angliru, cny, goingtothesun, hetchhetchy, js/kit/catalog.js |
+| textures/ktx2/gravel-albedo.ktx2 | 352 | alpedhuez, angliru, cny, goingtothesun, hetchhetchy, js/engine/ground.js |
+| textures/ktx2/gravel-nra.ktx2 | 332 | alpedhuez, angliru, cny, goingtothesun, hetchhetchy, js/engine/ground.js |
 | textures/ktx2/leaf-litter-albedo.ktx2 | 335 | js/world/toolbox/effects/index.js |
 | textures/ktx2/leaf-litter-nra.ktx2 | 309 | js/world/toolbox/effects/index.js |
 | textures/ktx2/lv-cloud.ktx2 | 228 | js/world/toolbox/materials/lv-trim.js, longvalley |
@@ -3525,7 +3525,7 @@ Map-owned modules (built for one map; their pieces are still usable through thei
 | `life/coast-life.js` | `birdGeometry` `birdMaterial` `CoastLife` | Toolbox: coast life kit, the default "life" on real-coast scenes (or "life": { "kit": "coast" }). |
 | `life/crowd-pool.js` | `STRIDE` `writePerson` `CrowdPool` | A crowd pool (race-day crowds plan, 27 Nov): one draw for a crowd of impostor cards (life/figures/impostors.js). |
 | `life/event-day.js` | `EventDay` | Event day in a city (Osnabrück first, work package C, 2 Dec 2026): the roads closed for a ride through town. |
-| `life/figures/animals.js` | `ANIMALS` `animalGeometry` `disposeAnimalGeometries` `animalStats` `animalMaterial` `Herds` | Toolbox figures: farm animals (CNY, SKAN; user, 23 Nov 2026: "Animal models - farmland"). Chose: dairy cows |
+| `life/figures/animals.js` | `ANIMALS` `animalGeometry` `animalParts` `disposeAnimalGeometries` `animalStats` `animalMaterial` … | Toolbox figures: farm animals (CNY, SKAN; user, 23 Nov 2026: "Animal models - farmland"). Chose: dairy cows |
 | `life/figures/cars.js` | `CAR_KINDS` `CAR_INFO` `PALETTES` `pickCar` `carGeometry` `disposeCarGeometries` … | Toolbox figures: the shared parked-car kit (every map). Realistic, rounded cars built as lofts: the lower body is |
 | `life/figures/climate.js` | `climateOf` | What the weather is like where a map is, for what its people wear. [people v2, 19 Dec 2026] (owner: "Clothes by region and weather", on every map) |
 | `life/figures/clips.js` | `FRAMES` `BONES` `CLIP_META` `CLIP_DATA` | Generated by npm run figures from rig.js. Do not edit. |
@@ -3545,7 +3545,7 @@ Map-owned modules (built for one map; their pieces are still usable through thei
 | `life/park-life.js` | `ParkLife` | Central Park's life round the drive (NYC alive pass, user 5 Dec 2026: items 6–12), on a map whose profile asks |
 | `life/population.js` | `PEDESTRIANS` `CYCLIST_SHARE` `OLD_STYLE_CYCLISTS` `cyclists` `pedestrians` | One place for how many people are about (user, 27 Nov: "remove all pedestrians. Reduce cyclists by 50%"). |
 | `life/race-boards.js` | `BLUE` `COUNTRIES` `countryOf` `boardAtlas` | Race-day boards that belong to their place: the route's name, its region, its country's flag and the country's own cheers, in the country's colours |
-| `life/race-day.js` | `RaceDay` | Race day: the road as it is when the Tour comes through — closed to traffic and lined with people. Crowds by |
+| `life/race-day.js` | `flagAtlas` `RaceDay` | Race day: the road as it is when the Tour comes through — closed to traffic and lined with people. Crowds by |
 | `life/race-riders.js` | `RACE_NEAR` `RACE_SHADOWS` `PLATES` `RaceRiders` | A race's field in the 3D world ([features, 12 Dec 2026], owner: "bots must be cheap (instanced/LOD figures; physics at |
 | `life/regional-dress.js` | `dressFor` | What a place's people wear: randomLook's options by country. [vehicles and people plan, step 4, 21 Dec 2026] |
 | `life/regional-herds.js` | `herdsFor` `planHerds` `RegionalHerds` | The regions' own animals along a country route. [route polish 5, 17 Dec 2026 — the owner: "Animals that fit the region"; 37 routes had nothing moving] |

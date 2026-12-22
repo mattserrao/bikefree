@@ -19,6 +19,7 @@ import { openSummary } from './summary.js';
 import { prepareRace, raceRidersFor, raceDots, currentRace, raceCall } from './race-ui.js';
 import { preparePractice, practiceRidersFor, practiceDots, currentPractice, practiceCall } from './practice-ui.js';   // [1.6.0] Team Practice   // [features, 12 Dec] races against bots
 import { ghostNow } from './ghost-ui.js';   // [1.3.2] the ghost
+import { engineFor } from '../engine/routes.js';   // [engine]
 import { showTips } from './load-tips.js';   // [1.4.0] tips while it loads
 
 // ---------- Start and finish arches in the 3D world ----------
@@ -436,8 +437,10 @@ async function openWorld(route) {
     //  measures the heap this way; ?keepGeometry=1 keeps it)
     (await import('../world/toolbox/core/release.js')).setGeometryRelease(!new URLSearchParams(location.search).has('keepGeometry'));
     if (base.velodrome) WorldClass = (await import('../world/velodrome-world.js')).VelodromeWorld;   // [1.4.0] the indoor arena
+    else if (base.showcase) WorldClass = (await import('../showcase/world.js')).ShowcaseWorld;   // [showcase] Isla Ceniza: its own renderer
     else if (base.graph) WorldClass = (await import('../world/graph-world.js')).GraphWorld;   // [pgh] a free-ride road graph: its own light world
     else if (base.endless) WorldClass = (await import('../world/endless-world.js')).EndlessWorld;   // [endless] generated as you ride
+    else if (engineFor(base, settings)) WorldClass = (await import('../engine/world.js')).EngineWorld;   // [engine] the scenic routes in the new engine (js/engine/routes.js; Settings: Scenery)
     else {
       worldModule = worldModule || await import('../world/world.js');
       // [F399] static city meshes keep no CPU copy once on the GPU (~300 MB less on a Pittsburgh start); ?keepGeometry=1 keeps it
@@ -452,7 +455,11 @@ async function openWorld(route) {
   if (world) { world.dispose(); world = null; }
   resetDegraded();   // [review 27 Nov] (a new world: its own note)
   try {
-    world = new WorldClass($('worldView'), base, { log, quality: settings.worldQuality, path: route.netRide || null });
+    try { world = new WorldClass($('worldView'), base, { log, quality: settings.worldQuality, path: route.netRide || null }); }
+    catch (err) {   // [engine] the new engine did not start here: the route's classic world
+      if (WorldClass.name !== 'EngineWorld') throw err; log('3d', `New scenery could not start (${err.message}): classic scenery`, 'warn'); $('worldView').querySelectorAll('canvas').forEach((c) => c.remove());
+      world = new (await import('../world/world.js')).World($('worldView'), base, { log, quality: settings.worldQuality, path: route.netRide || null });
+    }
   } catch (err) {
     log('3d', `3D view needs WebGL: ${err.message}`, 'error');
     document.body.classList.add('no-world');

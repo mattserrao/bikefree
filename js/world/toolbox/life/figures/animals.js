@@ -344,8 +344,14 @@ export const ANIMALS = {
 const CACHE = new Map();
 /** A breed's geometry (shared; disposeAnimalGeometries()). */
 export function animalGeometry(kind) {
-  if (!CACHE.has(kind)) { const M = new AnimalBuilder(); (ANIMALS[kind] || ANIMALS.holstein).build(M); CACHE.set(kind, M.geometry()); }
+  if (!CACHE.has(kind)) { const M = new AnimalBuilder(); (ANIMALS[kind] || ANIMALS.holstein).build(M); const g = M.geometry(); g.userData.kind = kind; CACHE.set(kind, g); }
   return CACHE.get(kind);
+}
+/** The blobs and rods a breed is built of, in order (js/engine/beasts.js makes one smooth body of them): [{ c, r, pitch } | { a, b, r }, + color, part, wheel]. */
+export function animalParts(kind) {
+  const M = new AnimalBuilder(), out = [], own = () => ({ color: M.st.color, part: M.st.part, wheel: M.st.wheel });
+  M.blob = (c, r, pitch = 0) => { out.push({ c, r, pitch, ...own() }); return M; }; M.rod = (a, b, r) => { out.push({ a, b, r, ...own() }); return M; }; M.shadow = () => M;
+  (ANIMALS[kind] || ANIMALS.holstein).build(M); return out;
 }
 export function disposeAnimalGeometries() { for (const g of CACHE.values()) g.dispose(); CACHE.clear(); }
 export function animalStats() { return Object.fromEntries(Object.keys(ANIMALS).map((k) => [k, animalGeometry(k).index.count / 3])); }

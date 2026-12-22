@@ -33,6 +33,7 @@ class FakeWorld {
 }
 
 export class World extends FakeWorld {}
+export class EngineWorld extends FakeWorld {}
 export class GraphWorld extends FakeWorld {}
 export class EndlessWorld extends FakeWorld {}
 export function setGeometryRelease() {}

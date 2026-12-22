@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Showcase viewer</title><style>html,body,#w{margin:0;height:100%;background:#000}canvas{width:100%;height:100%;display:block}</style><div id="w"></div>
+<script type="module">
+// The showcase world on its own (no menu, no trainer): ?s=metres&q=high&cam=close. window.shot({s, t, eye, at}) draws one frame.
+import { makeShowcaseRoute } from '../../js/showcase/course.js'; import { ShowcaseWorld } from '../../js/showcase/world.js'; import * as THREE from '../../vendor/three.js';
+const P = new URLSearchParams(location.search), route = await makeShowcaseRoute(), w = window.w = new ShowcaseWorld(document.getElementById('w'), route, { quality: P.get('q') || 'high', log: (...a) => console.log(...a) });
+let s = +P.get('s') || 60; w.setSource(() => ({ pos: s, speed: P.has('ride') ? 9 : 0, cadence: 85, power: 210, ftp: 230, grade: 0, riding: true })); if (P.get('cam')) w.setCamera(P.get('cam'));
+await w.ready; if (P.has('ride')) { w.start(); setInterval(() => { s += .9; }, 100); }
+window.shot = (o) => { if (o.s != null) { s = o.s; w.p = s; w._camInit = false; } w.t = o.t ?? 20; w.exposure = o.exp; w.view = null; if (o.eye) { const c = w.view = w.camera.clone(); c.position.set(...o.eye); c.lookAt(...o.at); if (o.fov) { c.fov = o.fov; c.updateProjectionMatrix(); } } w.crank = 1.1; w.renderOnce(); return { ...w.pic.info, readiness: w.readiness() }; };
+window.placeAt = (x, d, h = 1.7) => { const o = w._place(x / w.k, d / 7, { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() }); return [o.pos.x, Math.max(o.pos.y, w.heightAt(o.pos.x, o.pos.z)) + h, o.pos.z]; };
+window.viewerReady = true;
+</script>
+<script type="module">window.count = () => { const o = {}; window.w.scene.traverse((m) => { if (!m.isMesh) return; const g = m.geometry, n = ((g.index?.count ?? g.attributes.position.count) / 3) * (m.count ?? (g.isInstancedBufferGeometry ? g.instanceCount : 1)); o[m.name || m.parent?.name || '?'] = Math.round((o[m.name || m.parent?.name || '?'] || 0) + n / 1000); }); return o; };</script>
+<script type="module">window.cpu = () => { const w = window.w, c = w.camera, d = { x: .9, z: .3 }; let a = []; for (let i = 0; i < 60; i++) { const t = performance.now(); w.plants.update(c.position.x + i * .2, c.position.z, c.position, d, 1); a.push(performance.now() - t); } a.sort((x, y) => x - y); return { median: a[30], worst: a[59] }; };</script>

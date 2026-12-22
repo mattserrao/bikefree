@@ -17,7 +17,7 @@ const FAKE_WORLD = new URL('fake-world.mjs', import.meta.url).href;
 registerHooks({
   resolve(specifier, context, next) {
     const r = next(specifier, context);
-    return /\/js\/world\/(world|graph-world|endless-world)\.js$/.test(r.url) ? { ...r, url: FAKE_WORLD, shortCircuit: true } : r;
+    return /\/js\/(world\/(world|graph-world|endless-world)|engine\/world)\.js$/.test(r.url) ? { ...r, url: FAKE_WORLD, shortCircuit: true } : r;
   },
 });
 

@@ -46,6 +46,14 @@ async function loadRouteItemNow(item) {
     routeCache.set(item.id, route);
     return route;
   }
+  if (item.showcase) {
+    // [showcase] an invented volcanic island (js/showcase/course.js); its world and renderer: js/showcase/world.js
+    const { makeShowcaseRoute } = await import('../showcase/course.js');
+    const route = await makeShowcaseRoute({ id: item.routeId, name: item.name });
+    route.note = item.note;
+    routeCache.set(item.id, route);
+    return route;
+  }
   if (item.endless) {
     // [endless] generated as you ride (js/endless/course.js); its world: js/world/endless-world.js
     const { makeEndlessRoute } = await import('../endless/course.js');

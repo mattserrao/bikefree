@@ -1299,6 +1299,7 @@ export class StylizedTerrain {
         // (the engine applies the rules — tree-rules.js; here only whether this one goes, for its shadow)
         if (e) { dropped = e.box.max.y * height >= TREE_RULES.smallM && !keepTree(x, z); engineTrees.push({ x, y, z, sp, v: 0, s: width, sy: height, rot: turn }); return; }
       }
+      if (this.config.engine2) return;
       q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn);
       p.set(x, y, z); scale.set(width, height, width);
       (lists[name] ||= []).push(matrix.compose(p, q, scale).clone());
@@ -1579,7 +1580,8 @@ export class StylizedTerrain {
       want.patches.set(`${x}/${z}/${size}`, { x, z, size, d });
     };
     const size = 1536, ix = Math.floor(cx / size), iz = Math.floor(cz / size);
-    const ring = this.farOn ? 2 : 5;   // with the real far terrain on, the stylized ground only needs ~3 km
+    const ring = this.config.engine2 ? -1 : this.farOn ? 2 : 5;   // [engine] js/engine draws the ground and what grows on it: only the trees are planned here
+      // with the real far terrain on, the stylized ground only needs ~3 km
     for (let x = ix - ring; x <= ix + ring; x++) for (let z = iz - ring; z <= iz + ring; z++) visit(x * size, z * size, size);
     this._cullFar(cx, cz);
     this.clouds.position.set(cx, 0, cz);   // the sky travels with you
@@ -1591,13 +1593,13 @@ export class StylizedTerrain {
         want.scatter.set(`${x}/${z}/${detailed}`, { x, z, detailed, d });
       }
       // ground cover: a circle of small tiles around the camera, full near, thinned in the outer ring
-      const T = COVER_TILE_M, tx = Math.floor(cx / T), tz = Math.floor(cz / T), r = Math.ceil(COVER_RANGE_M / T);
+      if (!this.config.engine2) { const T = COVER_TILE_M, tx = Math.floor(cx / T), tz = Math.floor(cz / T), r = Math.ceil(COVER_RANGE_M / T);
       for (let x = tx - r; x <= tx + r; x++) for (let z = tz - r; z <= tz + r; z++) {
         const d = Math.hypot(Math.max(x * T - cx, 0, cx - (x + 1) * T), Math.max(z * T - cz, 0, cz - (z + 1) * T));
         if (d > COVER_RANGE_M) continue;
         const thin = d > COVER_FULL_M;
         want.cover.set(`${x}/${z}/${thin}`, { x, z, d, thin });
-      }
+      } }
       if (this.forestLayout) want.forest = this._planForestTiles(cx, cz);
       want.far = this._planFarTrees(cx, cz);
     }
@@ -1794,6 +1796,7 @@ export class StylizedTerrain {
   _treeEngine() {
     if (this._te !== undefined) return this._te;
     if (!this.renderer) return (this._te = null);
+    if (this.config.engine2) return (this._te = this._engineTrees());   // [engine, 21 Dec 2026] js/engine/trees.js: the same planting, its own trees
     const lights = { hemi: this.scene.children.find((o) => o.isHemisphereLight), sun: this.scene.children.find((o) => o.isDirectionalLight) };
     const kit = packKit(this.kit.assets);
     // [suite] the common tree kit (the Endless map's species — grown, not modelled): a scene's suite.trees maps its
@@ -1848,6 +1851,13 @@ export class StylizedTerrain {
     if (this.config.treeRows?.length) for (const [key, list] of Object.entries(planTreeRows(this.config.treeRows, this.route, this.index, (x, z) => this.avenue?.groundAt(x, z) ?? this.heightAt(x, z), this.footprintPlan?.buildings, { toLocal: (la, lo) => this.proj.toLocal(la, lo) }))) plantTile(this._te, key, list.filter((t) => kit.species[t.sp]));
     this._plantPark();
     return this._te;
+  }
+  /** [engine] The new engine's trees behind the planners' calls (engine2: { trees(terrain) }). */
+  _engineTrees() {
+    const te = this.config.engine2.trees(this); this._te = te; if (this.routeWoods) for (const n of this.routeWoods.species) this.routeWoods.stages[n] = 1;
+    const TE = this.config.streetTrees?.engine; if (TE?.mix) { this._townStages = Object.fromEntries(Object.keys(TE.mix).map((n) => [`tt_${n}`, 1])); if (TE.scatter) this._townScatter = new TownTrees(TE); }
+    if (this.config.treeRows?.length) for (const [key, list] of Object.entries(planTreeRows(this.config.treeRows, this.route, this.index, (x, z) => this.avenue?.groundAt(x, z) ?? this.heightAt(x, z), this.footprintPlan?.buildings, { toLocal: (la, lo) => this.proj.toLocal(la, lo) }))) plantTile(te, key, list.filter((t) => te.kit.species[t.sp]));
+    this._plantPark(); return te;
   }
   /** [central park] The park's own trees into the engine, once both are there. */
   _plantPark() { if (!this._te || !this._parkTiles) return; const T = this._parkTiles; this._parkTiles = null; for (const [key, list] of Object.entries(T)) plantTile(this._te, key, list.filter((t) => this._te.kit?.species ? this._te.kit.species[t.sp] : true)); }

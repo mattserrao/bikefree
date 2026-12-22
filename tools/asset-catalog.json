@@ -48900,7 +48900,9 @@
     212
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "js/engine/kit-parts.js"
+   ],
    "landmark": false
   },
   {
@@ -48913,7 +48915,9 @@
     248
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "js/engine/kit-parts.js"
+   ],
    "landmark": false
   },
   {
@@ -48926,7 +48930,9 @@
     296
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "js/engine/kit-parts.js"
+   ],
    "landmark": false
   },
   {
@@ -48939,7 +48945,9 @@
     236
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "js/engine/kit-parts.js"
+   ],
    "landmark": false
   },
   {
@@ -48952,7 +48960,9 @@
     312
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "js/engine/kit-parts.js"
+   ],
    "landmark": false
   },
   {
@@ -48965,7 +48975,9 @@
     256
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "js/engine/kit-parts.js"
+   ],
    "landmark": false
   },
   {
@@ -48978,7 +48990,9 @@
     212
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "js/engine/kit-parts.js"
+   ],
    "landmark": false
   },
   {
@@ -48991,7 +49005,9 @@
     276
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "js/engine/kit-parts.js"
+   ],
    "landmark": false
   },
   {
@@ -49004,7 +49020,9 @@
     296
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "js/engine/kit-parts.js"
+   ],
    "landmark": false
   },
   {
@@ -49017,7 +49035,9 @@
     276
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "js/engine/kit-parts.js"
+   ],
    "landmark": false
   },
   {
@@ -49030,7 +49050,9 @@
     308
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "js/engine/kit-parts.js"
+   ],
    "landmark": false
   },
   {
@@ -49043,7 +49065,9 @@
     236
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "js/engine/kit-parts.js"
+   ],
    "landmark": false
   }
  ],
@@ -49125,6 +49149,8 @@
     "glockner",
     "js/app/ride-screen.js",
     "js/app/settings-ui.js",
+    "js/engine/ground.js",
+    "js/engine/lit.js",
     "js/kit/catalog.js",
     "js/race/tours.js",
     "js/settings.js",
@@ -49154,6 +49180,8 @@
     "glockner",
     "js/app/ride-screen.js",
     "js/app/settings-ui.js",
+    "js/engine/ground.js",
+    "js/engine/lit.js",
     "js/kit/catalog.js",
     "js/race/tours.js",
     "js/settings.js",
@@ -49180,6 +49208,7 @@
    "users": [
     "chapmans",
     "cny",
+    "js/engine/adopt.js",
     "js/world/graph-bridges.js",
     "js/world/graph-world.js",
     "js/world/graph/tile-builder.js",
@@ -49225,6 +49254,7 @@
    "users": [
     "chapmans",
     "cny",
+    "js/engine/adopt.js",
     "js/world/graph-bridges.js",
     "js/world/graph-world.js",
     "js/world/graph/tile-builder.js",
@@ -49283,8 +49313,13 @@
     "cny",
     "goingtothesun",
     "hetchhetchy",
+    "js/engine/ground.js",
+    "js/engine/lit.js",
+    "js/engine/routes.js",
+    "js/engine/textures.js",
     "js/kit/catalog.js",
     "js/race/tours.js",
+    "js/showcase/land.js",
     "js/world/graph-city.js",
     "js/world/graph-world.js",
     "js/world/graph/tile-builder.js",
@@ -49331,8 +49366,13 @@
     "cny",
     "goingtothesun",
     "hetchhetchy",
+    "js/engine/ground.js",
+    "js/engine/lit.js",
+    "js/engine/routes.js",
+    "js/engine/textures.js",
     "js/kit/catalog.js",
     "js/race/tours.js",
+    "js/showcase/land.js",
     "js/world/graph-city.js",
     "js/world/graph-world.js",
     "js/world/graph/tile-builder.js",
@@ -49515,8 +49555,20 @@
     "index",
     "jaizkibel",
     "js/app/terrain-map.js",
+    "js/engine/adopt.js",
+    "js/engine/ground.js",
+    "js/engine/land.js",
+    "js/engine/lit.js",
+    "js/engine/place.js",
+    "js/engine/prop-models.js",
+    "js/engine/props.js",
+    "js/engine/routes.js",
+    "js/engine/world.js",
     "js/kit/catalog.js",
     "js/race/tours.js",
+    "js/showcase/land.js",
+    "js/showcase/rocks.js",
+    "js/showcase/world.js",
     "js/world/endless-world.js",
     "js/world/graph-city.js",
     "js/world/graph-world.js",
@@ -49677,8 +49729,20 @@
     "index",
     "jaizkibel",
     "js/app/terrain-map.js",
+    "js/engine/adopt.js",
+    "js/engine/ground.js",
+    "js/engine/land.js",
+    "js/engine/lit.js",
+    "js/engine/place.js",
+    "js/engine/prop-models.js",
+    "js/engine/props.js",
+    "js/engine/routes.js",
+    "js/engine/world.js",
     "js/kit/catalog.js",
     "js/race/tours.js",
+    "js/showcase/land.js",
+    "js/showcase/rocks.js",
+    "js/showcase/world.js",
     "js/world/endless-world.js",
     "js/world/graph-city.js",
     "js/world/graph-world.js",
@@ -49828,6 +49892,12 @@
     "haleakala",
     "icefields",
     "jaizkibel",
+    "js/engine/ground.js",
+    "js/engine/lit.js",
+    "js/engine/place.js",
+    "js/engine/routes.js",
+    "js/engine/textures.js",
+    "js/engine/under.js",
     "js/world/graph-city.js",
     "js/world/graph-world.js",
     "js/world/graph/device.js",
@@ -49914,6 +49984,12 @@
     "haleakala",
     "icefields",
     "jaizkibel",
+    "js/engine/ground.js",
+    "js/engine/lit.js",
+    "js/engine/place.js",
+    "js/engine/routes.js",
+    "js/engine/textures.js",
+    "js/engine/under.js",
     "js/world/graph-city.js",
     "js/world/graph-world.js",
     "js/world/graph/device.js",
@@ -51967,6 +52043,7 @@
    "exports": [
     "ANIMALS",
     "animalGeometry",
+    "animalParts",
     "disposeAnimalGeometries",
     "animalStats",
     "animalMaterial",
@@ -52254,6 +52331,7 @@
    "module": "life/race-day.js",
    "folder": "life",
    "exports": [
+    "flagAtlas",
     "RaceDay"
    ],
    "desc": "Race day: the road as it is when the Tour comes through — closed to traffic and lined with people. Crowds by",

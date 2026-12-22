@@ -1,6 +1,6 @@
 // The settings dialog, and redrawing the charts on resize or a theme change.
 // (Part of the app: js/app.js imports every module in js/app/.)
-import { saveSettings, KG_PER_LB } from '../settings.js';
+import { saveSettings, KG_PER_LB, isPhone } from '../settings.js';
 import { sound } from '../sound.js';
 import { applySound } from './sound-ui.js';
 import { $, log, settings, session, imperial } from './core.js';
@@ -31,6 +31,7 @@ function fillSettings() {
   f.realRatio.value = settings.realRatio;
   f.haptics.checked = settings.haptics;
   f.cobbleShake.checked = !!settings.cobbleShake;
+  if (f.engine) { f.engine.value = settings.engine === 'classic' ? 'classic' : 'new'; f.engine.closest('label').hidden = isPhone(); }   // [engine]
   for (const k of ['sound', 'menuMusic', 'eventSounds']) f[k].checked = settings[k] !== false;
   for (const k of ['menuMusicVol', 'eventVol']) f[k].value = settings[k];
   soundRows();
@@ -59,7 +60,7 @@ dlg.querySelector('.set-tabs').addEventListener('click', (e) => { const b = e.ta
 export function openSettings(tab = 'ride') { fillSettings(); showSetTab(tab); dlg.showModal(); renderDiag(); }
 $('settingsBtn').addEventListener('click', () => openSettings());
 // what the form's own fields hold, applied and saved at once (the Graphics tab saves its own: pause-graphics.js)
-const OWN = new Set(['theme', 'units', 'bike', 'shiftMode', 'difficulty', 'realRatio', 'haptics', 'cobbleShake', 'sound', 'menuMusic', 'menuMusicVol', 'eventSounds', 'eventVol', 'kmMarkers', 'hillFeel', 'startGear']);
+const OWN = new Set(['theme', 'units', 'bike', 'shiftMode', 'difficulty', 'realRatio', 'haptics', 'cobbleShake', 'engine', 'sound', 'menuMusic', 'menuMusicVol', 'eventSounds', 'eventVol', 'kmMarkers', 'hillFeel', 'startGear']);
 function apply(name) {
   const f = form.elements;
   if (name === 'units') {
@@ -77,6 +78,7 @@ function apply(name) {
     realRatio: Math.max(0, Number(f.realRatio.value) || 0),
     haptics: f.haptics.checked,
     cobbleShake: f.cobbleShake.checked,
+    engine: f.engine?.value === 'classic' ? 'classic' : 'new',
     sound: f.sound.checked,
     menuMusic: f.menuMusic.checked,
     menuMusicVol: Number(f.menuMusicVol.value),

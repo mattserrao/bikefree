@@ -221,7 +221,7 @@ function renderHud() {
   $('restartBtn').hidden = session.mode !== 'route' || !session.route || !!session.raceCalls || !!window.bikefree?.race;   // ([1.1.0] a route ride, not a race)
   // [1.6.2] (review) the real-world maps' data credits, not on the invented Côte des Brumes, the velodrome or Endless
   const r = session.mode === 'route' ? session.route : null, sc = String(settings.scenery || '');
-  $('pauseCredit').hidden = r ? !!(r.velodrome || r.endless || r.endlessRide || /fictional|Côte des Brumes/i.test(`${r.park || ''} ${r.name || ''}`)) : /longvalley|velodrome|endless/.test(sc);
+  $('pauseCredit').hidden = r ? !!(r.velodrome || r.showcase || r.endless || r.endlessRide || /fictional|Côte des Brumes/i.test(`${r.park || ''} ${r.name || ''}`)) : /longvalley|velodrome|endless/.test(sc);
 }
 
 // Turn prompt (network routes): the next junction's ways on, about 15 s before it; ◀ ▶ / A D to choose.
