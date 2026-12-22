@@ -131,7 +131,7 @@ def pghoakland():
     S['glasshouses'] = [phipps()]
     S['buildingKit'] = kit([{'preset': 'pittsburgh-rowhouse'}]); S['lookouts'] = []; S['paving'] = []; S['company'] = 5
     S['raceDay'] = PG.race(FIN, END, [(0, 100, .8, 2, .95, 'Finish'), (END - 76, END, 1.1, 3, .95, 'Market Square')], ['PGH ♥', 'YINZ GOT THIS', 'HAIL TO PITT', 'TARTANS', 'ALMOST HOME'], 2212, start=None)
-    S['raceDay'].update(fromM=0, kmToGo=[], look=LOOK, flammeRouge=False, barriers=[{'fromM': 0, 'toM': 100}, {'fromM': END - 70, 'toM': END}])
+    S['raceDay'].update(winter=True, fromM=0, kmToGo=[], look=LOOK, flammeRouge=False, barriers=[{'fromM': 0, 'toM': 100}, {'fromM': END - 70, 'toM': END}])
     S['boards'] = []
     S['life'].update(eagles=0, ravens=0)
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'brakeMps2': 3.0, 'side': 'right', 'lane': .2, 'bearingDeg': 200, 'pushM': 8, 'liftM': 5, 'pitchDeg': -4, 'arcM': 8, 'arcUpM': 4}

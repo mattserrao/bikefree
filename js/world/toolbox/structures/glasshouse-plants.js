@@ -5,6 +5,7 @@
 //
 // Every leaf is a real blade: palms have divided fronds, monstera its holes, poinsettias two rings of bracts. The blades' normals lean up and out of the plant, so a clump is shaded as one soft thing.
 // A plant close to the rider is drawn whole, one further off from a lighter model, small ones not at all past their reach: the lists are sorted again as the camera moves (a few thousand plants, under a millisecond).
+import { anchor } from '../core/shader-patch.js';
 import * as THREE from '../../../../vendor/three.js';
 import { randomSequence } from '../core/random.js';
 
@@ -173,10 +174,10 @@ export function winterPlants() { const out = {}; for (const [k, m] of Object.ent
 export function plantMaterial() {
   const m = new THREE.MeshStandardMaterial({ roughness: .62, metalness: 0, side: THREE.DoubleSide });
   m.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aPaint; varying vec3 vPaint;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvPaint = aPaint.rgb * aPaint.rgb;\n#ifdef USE_INSTANCING_COLOR\nvPaint *= mix(vec3(1.), instanceColor.xyz, aPaint.a);\n#endif`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPaint;').replace('#include <color_fragment>', 'diffuseColor.rgb = vPaint;');
+    s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute vec4 aPaint; varying vec3 vPaint;').replace(anchor('#include <begin_vertex>'), `#include <begin_vertex>\nvPaint = aPaint.rgb * aPaint.rgb;\n#ifdef USE_INSTANCING_COLOR\nvPaint *= mix(vec3(1.), instanceColor.xyz, aPaint.a);\n#endif`);
+    s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vPaint;').replace(anchor('#include <color_fragment>'), 'diffuseColor.rgb = vPaint;');
     // (both faces of a leaf are lit as the one: a frond seen from below is not a black shape against the lit roof)
-    s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n#ifdef DOUBLE_SIDED\nnormal *= faceDirection; nonPerturbedNormal = normal;\n#endif');
+    s.fragmentShader = s.fragmentShader.replace(anchor('#include <normal_fragment_begin>'), '#include <normal_fragment_begin>\n#ifdef DOUBLE_SIDED\nnormal *= faceDirection; nonPerturbedNormal = normal;\n#endif');
   };
   m.customProgramCacheKey = () => 'conservatory-plant-1'; return m;
 }

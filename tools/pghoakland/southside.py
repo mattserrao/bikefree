@@ -66,3 +66,5 @@ def apply(S, api):
     F['zones'] = lay(F['zones'], [Q(4190, 4700, 'main', ['multi', 'warm'], 'multi', 'warm', everyM=46), Q(5330, 5590, 'main', ['tricolor', 'warm'], 'tricolor', 'warm', everyM=40), Q(BATES + 425, HOT[0] - 20, 'main', ['warm', 'gold'], 'warm', 'warm', everyM=62), Q(CARSON + 90, CARSON + 700, 'main', ['warm', 'gold', 'warm'], 'warm', 'warm'), Q(CARSON + 700, CARSON + 1330, 'main', ['redgreen', 'multi'], 'multi', 'warm', everyM=30), Q(CARSON + 1330, CARSON + 1900, 'main', ['ice', 'blue', 'ice'], 'ice', 'ice', everyM=38), Q(CARSON + 1900, STATION, 'main', ['warm', 'redgreen', 'gold'], 'gold', 'warm'), Q(STATION, END_ - 60, 'main', ['gold'], 'gold', 'gold', everyM=52)])
     # ---- people out for the evening
     S['streetPeople']['zones'] = [{**q, 'per100': 19} if CARSON <= q['fromM'] < STATION else q for q in S['streetPeople']['zones']]
+    # the foot and bike bridge beside the Hot Metal Bridge shows the rider only its blank side, right at the elbow: the river and the skyline are worth more
+    S['cityBlocks']['baked']['skip'] += ['bridge-hot-metal-bike-pedestrian-bridge']
