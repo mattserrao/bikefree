@@ -39,7 +39,7 @@ export function skyTable(W = 128, Hh = 64) {
 export const SKY_GLSL = /* glsl */`
 uniform sampler2D uClouds; uniform float uSkyTurn;
 vec3 skyFull(vec3 d, float lod){ vec3 s = skyLut(d); if (d.y < 0.) return s; float el = asin(clamp(d.y, 0., 1.)); vec2 uv = vec2(atan(d.z, d.x) / PI2x + uSkyTurn + uTime * .0000035, sqrt(el / 1.5707963)); uv.y = clamp(uv.y, .001, .999);
-  vec3 c = textureLod(uClouds, uv, lod).rgb; float dim = 1. - .72 * uLook.w * smoothstep(-.35, .75, -dot(normalize(d.xz + 1e-5), normalize(uSunDir.xz))); vec3 lit = dim * uSunCol * (c.r * c.r * 6. / 3.14159 * .62) + uSkyAmb * c.g * .92; float far = exp(-max(0., 1200. / max(d.y, .02) - 2500.) * .0000165);
+  vec2 px = vec2(.6 / 4096., .6 / 1024.); vec3 c = (textureLod(uClouds, uv + px, lod).rgb + textureLod(uClouds, uv - px, lod).rgb + textureLod(uClouds, uv + vec2(px.x, -px.y), lod).rgb + textureLod(uClouds, uv + vec2(-px.x, px.y), lod).rgb) * .25; { float k = smoothstep(.10, .92, c.b); c.rg *= mix(.8, 1., k); c.b = k; } float dim = 1. - .72 * uLook.w * smoothstep(-.35, .75, -dot(normalize(d.xz + 1e-5), normalize(uSunDir.xz))); vec3 lit = dim * uSunCol * (c.r * c.r * 6. / 3.14159 * .62) + uSkyAmb * c.g * .92; float far = exp(-max(0., 1200. / max(d.y, .02) - 2500.) * .0000165);
   return s * (1. - c.b) + mix(s * c.b, lit, far); }`;
 
 /** The table, the sun's colour and the sky's average, for where the sun is now. */

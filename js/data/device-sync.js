@@ -14,7 +14,7 @@
 // Plain fetch to PostgREST (supabase/sync.sql); no SDK. Not during a ride (js/app/account-ui.js decides when).
 
 export const SYNC = { linkKey: 'bikefree.account.v1', me: '@me', ridesPage: 200 };
-export const DEVICE_SETTINGS = ['worldQuality', 'gfx', 'hudSize', 'minimap', 'minimapView', 'realRatio', 'fpsCounter', 'bugFinder', 'haptics'];
+export const DEVICE_SETTINGS = ['worldQuality', 'engine', 'gfx', 'hudSize', 'minimap', 'minimapView', 'realRatio', 'fpsCounter', 'bugFinder', 'haptics'];
 const PER_PROFILE = ['bikefree.kit.', 'bikefree.kitSeen.', 'bikefree.team.', 'bikefree.ghost.', 'bikefree.velodrome.', 'bikefree.tours.v1.'];
 const DATA = 'bikefree.data.v1.';
 const NOT_DATA = new Set(['bikefree.data.v1.pending', 'bikefree.data.v1.queue', 'bikefree.data.v1.effortKeys', 'bikefree.data.v1.achievementUsers', 'bikefree.data.v1.profiles']);

@@ -10,6 +10,7 @@ export const DEFAULT_SETTINGS = {
   hillFeel: 50,           // % of the road grade the trainer passes on (Zwift's trainer difficulty; 25/50/75/100)
   realRatio: 0,           // 0 = auto-estimate from the trainer
   haptics: true,
+  engine: 'new',          // [engine, 21 Dec 2026] how the scenic routes are drawn on a computer: new (js/engine) | classic; phones: always classic
   cobbleShake: false,     // [5 Dec, Kerbrume] the camera shakes a little on cobbles, setts and pavé (off by default)
   // [1.32.0] sound (js/sound.js): all of it; the menu's music and the events' sounds, each on or off with its volume (0–100)
   sound: true, menuMusic: true, menuMusicVol: 60, eventSounds: true, eventVol: 70,
