@@ -54,6 +54,13 @@ export const ENGINE_ROUTES = {
   franschhoek: { ground: { turf: '#637040', dry: '#7c7a4a', town: [.62, 0] }, under: { fern: 0, sage: .9, shrub: .8, sageC: ['#5f6b48', '#98a074'], flowerC: ['#e0a02c', '#d0577e', '#efe8dc'] } },
   falls: { ground: { turf: '#5b6c3d', town: [.62, 0] }, look: { fill: 1.55 }, under: { fern: 1.2, shrub: .8 } },
   uyuni: { ground: { turf: '#d8d2c4', dry: '#d2c9b6', soil: '#cfc8ba', rock: '#8d6a52', green: 0, salt: 1, beach: 0 }, under: { grass: 0, sage: 0, shrub: 0, flower: 0, stones: 0 }, road: { tone: 1.12, hard: () => false } },
+  // [new regions 2, 22 Dec 2026]
+  hunza: {},
+  songkul: {},
+  nuwaraeliya: {},
+  kotor: {},
+  jebeljais: {},
+  denali: {},
 };
 /** Not redrawn here: the city ride-throughs with builders of their own (Pittsburgh is being remade on its own branch). */
 export const CLASSIC_ONLY = { has: (id) => /^(osnabrueck|pittsburgh|pgh)/.test(id) };

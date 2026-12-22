@@ -28,6 +28,11 @@ const REGION = {
   rwanda: [{ k: ['ankole'], n: [3, 6], w: 1.4 }, { k: ['goatBrown', 'goatWhite'], n: [4, 8] }], vietnam: [{ k: ['waterbuffalo'], n: [2, 5], w: 2 }, { k: ['duckPekin'], n: [8, 14], below: 60 }, { k: ['goatBrown'], n: [4, 7], above: 300 }],
   iceland: [{ k: ['sheep', 'sheepSuffolk'], n: [4, 8], w: 1.6 }, { k: ['icehorse', 'ponyBay', 'ponyGrey'], n: [4, 9], w: 1.6 }, { k: ['puffin'], n: [10, 18], below: 60, w: .6, near: 10 }], brazil: [{ k: ['zebu'], n: [5, 9] }, { k: ['ponyBay'], n: [2, 4], w: .6 }],
   britain: [{ k: ['sheep', 'sheepSuffolk'], n: [8, 14], w: 2.4 }, { k: ['highland'], n: [3, 6], w: .7 }, { k: ['holstein'], n: [5, 9], below: 250 }],
+  // [new regions 2, 22 Dec 2026]
+  pakistan: [{ k: ['goatBrown', 'goatWhite'], n: [6, 12], w: 2 }, { k: ['sheep'], n: [7, 12] }, { k: ['donkey', 'donkeyBrown'], n: [1, 3], w: .5 }, { k: ['jersey'], n: [2, 4], w: .6 }],
+  kyrgyzstan: [{ k: ['ponyBay', 'ponyChestnut', 'ponyGrey'], n: [5, 11], w: 2.4 }, { k: ['sheep'], n: [12, 20], w: 2 }, { k: ['goatBrown'], n: [4, 8], w: .7 }, { k: ['brownSwiss'], n: [4, 8], w: .8 }],
+  srilanka: [{ k: ['zebu'], n: [2, 4] }, { k: ['goatBrown'], n: [3, 6], w: .7 }], emirates: [{ k: ['goatBrown', 'goatWhite'], n: [5, 10], w: 2 }, { k: ['donkeyBrown', 'donkey'], n: [2, 4] }, { k: ['dromedary'], n: [3, 6], below: 420, w: 1.2 }],
+  montenegro: [{ k: ['goatBrown', 'goatWhite'], n: [5, 10], w: 1.6 }, { k: ['sheep'], n: [8, 14], above: 700 }, { k: ['donkey', 'donkeyBrown'], n: [2, 3], w: .6 }],
   colombia: [{ k: ['zebu'], n: [5, 9], w: 1.6 }, { k: ['ponyBay', 'ponyChestnut'], n: [2, 4] }, { k: ['donkeyBrown'], n: [1, 2], w: .5 }],
 };
 /** …and by route, where the country's list doesn't fit. */
@@ -37,6 +42,7 @@ const ROUTE = {
   capepoint: [{ k: ['ostrich'], n: [3, 6], w: 1.4 }, { k: ['zebra'], n: [3, 5] }, { k: ['springbok'], n: [4, 7] }, { k: ['penguin'], n: [10, 18], below: 12, w: 1.5, near: 12 }], swartberg: [{ k: ['ostrich'], n: [5, 10], w: 2 }, { k: ['springbok'], n: [5, 9] }, { k: ['sheep'], n: [8, 12] }],
   sacalobra: [{ k: ['goatBrown'], n: [4, 8], w: 2 }, { k: ['sheep'], n: [6, 10] }], santorini: [{ k: ['donkey', 'donkeyBrown'], n: [2, 4], w: 2 }, { k: ['goatWhite'], n: [4, 7] }], lofoten: [{ k: ['sheep', 'sheepSuffolk'], n: [5, 10] }, { k: ['reindeer'], n: [3, 6], w: .6 }],
   roubaix: [{ k: ['charolais', 'holstein'], n: [5, 9], w: 2 }, { k: ['ponyGrey', 'ponyBay'], n: [2, 4] }, { k: ['sheep'], n: [7, 12] }], falls: [{ k: ['kangaroo'], n: [4, 8], w: 2 }, { k: ['angus'], n: [4, 8] }, { k: ['emu'], n: [2, 4], w: .6 }],
+  denali: [{ k: ['reindeer'], n: [5, 12], w: 2.4 }],
   paris: [], madrid: [], tokyo: [], sydney: [], marrakech: [{ k: ['dromedarySaddle'], n: [3, 4] }, { k: ['donkey'], n: [2, 3] }],
 };
 const SIZE = { giraffe: 3.4, buffalo: 1.9, ankole: 2, waterbuffalo: 1.8, highland: 1.8, puffin: .5, penguin: .7, dromedary: 2.6, dromedarySaddle: 2.6 };
