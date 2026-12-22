@@ -11,7 +11,7 @@ export const G = {
   uAlb: { value: null }, uNrm: { value: null }, uNoise: { value: null }, uSky: { value: null }, uSunDir: { value: SUN }, uSunCol: { value: new THREE.Color() },
   uCam: { value: new THREE.Vector3() }, uCentre: { value: new THREE.Vector2() }, uRider: { value: new THREE.Vector3() }, uClouds: { value: null }, uSkyAmb: { value: new THREE.Color() },
   uWin: { value: new THREE.Vector2() }, uFarH: { value: null }, uFarI: { value: null }, uFarO: { value: new THREE.Vector4(0, 0, 1, 0) }, uCover: { value: null }, uSea: { value: 0 }, uWinR: { value: 1980 },   // (the window's middle; the far land; ground cover; the sea's level)
-  uSkyTurn: { value: 0 }, uShade: { value: 0 }, uWaterC: { value: new THREE.Color(.0045, .030, .038) }, uShoal: { value: new THREE.Color(.004, .050, .046) }, uBed: { value: new THREE.Color(.05, .048, .046) },   // (uShade: how far the shade's blue is taken back, as the eye does)
+  uSkyTurn: { value: 0 }, uNight: { value: 0 }, uShade: { value: 0 }, uWaterC: { value: new THREE.Color(.0045, .030, .038) }, uShoal: { value: new THREE.Color(.004, .050, .046) }, uBed: { value: new THREE.Color(.05, .048, .046) },   // (uShade: how far the shade's blue is taken back, as the eye does)
   uVeg: { value: new THREE.Vector3(1, 1, 1) }, uLook: { value: new THREE.Vector4(0, 0, 1, 0) },   // (the look's: clean, wet, haze, storm)
 };
 
@@ -65,12 +65,12 @@ export function lit(mat, o = {}) {
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n${o.vnormal || ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${o.vertex || ''}`)
       .replace('#include <fog_vertex>', '#include <fog_vertex>\n{ vec4 q = vec4(transformed, 1.);\n#ifdef USE_BATCHING\nq = batchingMatrix * q;\n#endif\n#ifdef USE_INSTANCING\nq = instanceMatrix * q;\n#endif\nvW = (modelMatrix * q).xyz; }');
-    let f = sh.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON}\nvarying vec3 vW; vec3 bfLit = vec3(0.);\n${o.pars || ''}`)
+    let f = sh.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON}\nvarying vec3 vW; vec3 bfLit = vec3(0.); float bfGloss = 1.;\n${o.pars || ''}`)
       .replace('#include <lights_fragment_begin>', `float bfSun = 1., bfOpen = 1.; { vec4 L = lightAt(vW.xz); float up = vW.y - landLin(vW.xz), k = clamp(up / 14., 0., 1.);
           bfSun = mix(L.r, max(L.r, smoothstep(0., .35, L.r)), k); bfOpen = mix(L.g, 1., k * .6); ${o.ground ? '' : 'if (up < -3. && vW.y > uSea + 20.) { bfSun = 0.; bfOpen = .16; }'} bfSun *= cloudShade(vW.xz); }
         ${LIGHTS}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-        { float occ = ao * bfOpen; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, vec3(dot(reflectedLight.indirectDiffuse, vec3(.3, .59, .11))) * (material.diffuseColor / max(dot(material.diffuseColor, vec3(.3, .59, .11)), 1e-3)) * vec3(.96, 1., 1.10), uShade); reflectedLight.indirectDiffuse *= occ; reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, vec3(dot(reflectedLight.indirectSpecular, vec3(.3, .59, .11))) * vec3(.97, 1., 1.06), uShade * .8); reflectedLight.indirectSpecular *= clamp(pow(occ + .15, 1. + 2. * (1. - material.roughness)), 0., 1.);
+        { float occ = ao * bfOpen; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, vec3(dot(reflectedLight.indirectDiffuse, vec3(.3, .59, .11))) * (material.diffuseColor / max(dot(material.diffuseColor, vec3(.3, .59, .11)), 1e-3)) * vec3(.96, 1., 1.10), uShade); reflectedLight.indirectDiffuse *= occ; reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, vec3(dot(reflectedLight.indirectSpecular, vec3(.3, .59, .11))) * vec3(.97, 1., 1.06), uShade * .8); reflectedLight.directSpecular *= bfGloss; reflectedLight.indirectSpecular *= bfGloss * clamp(pow(occ + .15, 1. + 2. * (1. - material.roughness)), 0., 1.);
           vec3 Lv = normalize((viewMatrix * vec4(uSunDir, 0.)).xyz); float back = max(dot(-normal, Lv), 0.) * .7 + .3 * pow(max(dot(normalize(vViewPosition), -Lv), 0.), 4.);
           reflectedLight.directDiffuse += bfLit * thru * back * RECIPROCAL_PI;
           // the sunlit ground's light coming back up under things
@@ -82,7 +82,7 @@ export function lit(mat, o = {}) {
       .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(nW, 0.)).xyz);');
     else { f = f.replace('#include <map_fragment>', 'vec3 thru = vec3(0.); float ao = 1.;\n#include <map_fragment>'); if (o.after) f = f.replace('#include <color_fragment>', `#include <color_fragment>\n${o.after}`); if (o.normal) f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${o.normal}`); }
     // a model whose own shader already names one of the shared things keeps one of them
-    if (prev) { const seen = new Set(); f = f.replace(/^[ \t]*uniform\s+(?:highp |mediump |lowp )?(\w+)\s+([\w, ]+);/gm, (all, t, names) => { const keep = names.split(',').map((q) => q.trim()).filter((q) => { if (!(q in G)) return true; if (seen.has(q)) return false; seen.add(q); return true; }); return keep.length ? `uniform ${/sampler2DArray|uHeight|uFarH/.test(all) ? 'highp ' : ''}${t} ${keep.join(', ')};` : ''; }); }
+    if (prev) { const seen = new Set(); f = f.replace(/\buniform\s+(?:highp |mediump |lowp )?(\w+)\s+([\w, ]+);/g, (all, t, names) => { const keep = names.split(',').map((q) => q.trim()).filter((q) => { if (!(q in G)) return true; if (seen.has(q)) return false; seen.add(q); return true; }); return keep.length ? `uniform ${/sampler2DArray|uHeight|uFarH/.test(all) ? 'highp ' : ''}${t} ${keep.join(', ')};` : ''; }); }
     sh.fragmentShader = f;
   };
   const k0 = mat.customProgramCacheKey?.bind(mat);

@@ -49,7 +49,7 @@ export class Patch {
           if (c.road > (o.road ?? 3.9) && c.h > (land.lo ?? 2.4) && c.h < (land.hi ?? 310)) {
             const gx = (land.linAt(x + 1.5, z) - land.linAt(x - 1.5, z)) / 3, gz = (land.linAt(x, z + 1.5) - land.linAt(x, z - 1.5)) / 3; c.sl = Math.hypot(gx, gz); c.wet = land.wetAt(x, z); c.r = rnd[q + 3]; noise(x / 61, z / 61, c.nz ||= [0, 0, 0, 0]); noise(x / 730, z / 730, c.nb ||= [0, 0, 0, 0]);
             c.open = ss(4.1, 5.4, c.road) * ss(1.35, .95, c.sl) * ss(3.6, 5.2, c.h + c.nz[0] * 1.6 - .8) * ss(300, 190, c.h); c.s = 1; c.x = x; c.z = z; k[i] = o.where(c);
-            d[D] = x; d[D + 1] = c.h - .03 + (land.verge && c.road < 5.6 ? land.verge(c.road) : 0); d[D + 2] = z; d[D + 3] = c.s * (.45 + .55 * ss(0, .3, k[i] - rnd[q + 2])); d[D + 4] = c.r * 6.2832; d[D + 5] = rnd[q + 2]; d[D + 6] = (c.r * 7.31) % 1; d[D + 7] = c.dry ?? Math.max(0, Math.min(1, c.nb[0] * 1.5 - .35 + c.h / 700 - c.wet * .5)); d[D + 8] = gx; d[D + 9] = gz;
+            d[D] = x; d[D + 1] = c.h - .03 + (land.verge && c.road < 5.6 ? land.verge(c.road, x, z) : 0); d[D + 2] = z; d[D + 3] = c.s * (.45 + .55 * ss(0, .3, k[i] - rnd[q + 2])); d[D + 4] = c.r * 6.2832; d[D + 5] = rnd[q + 2]; d[D + 6] = (c.r * 7.31) % 1; d[D + 7] = c.dry ?? Math.max(0, Math.min(1, c.nb[0] * 1.5 - .35 + c.h / 700 - c.wet * .5)); d[D + 8] = gx; d[D + 9] = gz;
           }
         }
       }

@@ -112,7 +112,7 @@ export const SPECIES = {
   rogn: ['round', 7, 2.6, [0.113, 0.18, 0.04]],
   older: ['round', 9, 3, [0.077, 0.159, 0.037]],
   furu: ['pine', 17, 3.3, [0.045, 0.075, 0.03]],
-  vinterbjork: ['round', 6, 1.8, [0.1, 0.08, 0.07]],
+  vinterbjork: ['snag', 6, 1.8, [0.1, 0.08, 0.07]],
   carballo: ['round', 18, 7, [0.067, 0.141, 0.031]],
   alcornoque: ['low', 10, 5.5, [0.04, 0.084, 0.028]],
   prinari: ['low', 5, 3, [0.04, 0.081, 0.026]],
