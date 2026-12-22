@@ -7,7 +7,7 @@ import { makeRouteIndex } from '../world/toolbox/core/geo.js';
 import { bank, kerb, under } from './shoulder.js';
 import { denseRoad } from '../world/toolbox/core/road-align.js';
 
-let L = null, T = null, P = null, sun = [0, 1, 0], seg = null, segY = null, segT = null, segGrid = null, houses = null, far = null, O = null, sea = -1e9;
+let L = null, T = null, P = null, sun = [0, 1, 0], seg = null, segY = null, segT = null, segGrid = null, houses = null, city = false, far = null, O = null, sea = -1e9;
 const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const F16 = (() => { const f = new Float32Array(1), u = new Uint32Array(f.buffer); return (v) => { f[0] = v; const x = u[0], s = (x >>> 16) & 0x8000, e = ((x >>> 23) & 255) - 112; if (e <= 0) return s; if (e > 30) return s | 0x7bff; return s | (e << 10) | ((x >>> 13) & 1023); }; })();
 const hash = (i, j) => { let h = (i * 374761393 + j * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return h ^ (h >>> 16); };
@@ -43,6 +43,8 @@ function light(x, z, h, o, k) {                                             // t
   o[k] = 255 * ss(-1, 1, vis); o[k + 1] = 255 * sky / 8;
 }
 
+/** How bare the land is: its cover says so, or (where that is not known) its height above the trees. Pasture, heath and wood above the treeline stay green. */
+const bareAt = (v) => Math.max(v.lc === 7 || v.lc === 8 ? .9 : 0, v.ice ? 1 : 0, (v.alpine || 0) * (v.lc ? .15 : 1));
 const N = 128, C = 2, W = N + 2, GN = 37, S = 8, MN = 34;
 const cub = (t) => [.5 * (-t + 2 * t * t - t ** 3), .5 * (2 - 5 * t * t + 3 * t ** 3), .5 * (t + 4 * t * t - 3 * t ** 3), .5 * (-t * t + t ** 3)], K = [0, .25, .5, .75].map(cub);
 /** A tile's own land, any one place of it on demand (the tiles beside it ask for places too): i, j count 2 m cells from 1 at its corner. */
@@ -99,7 +101,7 @@ function tile(ti, tj) {
   for (let j = 0; j < MN; j++) for (let i = 0; i < MN; i++) {
     const x = x0 + (i - 1) * 8 + 3, z = z0 + (j - 1) * 8 + 3, h = base(x, z), k = j * MN + i; T._m(k); const v = T.veg[k], d = L.shore ? L.shore.sample(x, z) ?? 300 : 300;
     const ring = (base(x + 26, z) + base(x - 26, z) + base(x, z + 26) + base(x, z - 26)) / 4; wet[k] = Math.max(0, Math.min(1, (ring - h) / 7 + (v.valley || 0) * .35));
-    if (i > 0 && j > 0 && i < 33 && j < 33) { const q = (j - 1) * M + i - 1; light(x, z, h, li, q * 4); sh[q] = F16(Math.max(-300, Math.min(300, d))); cv[q * 4] = 255 * (v.forest || 0); cv[q * 4 + 1] = 255 * (v.moist ?? .5); cv[q * 4 + 2] = 255 * Math.max(v.lc === 7 || v.lc === 8 ? .9 : 0, v.alpine || 0, 0); cv[q * 4 + 3] = v.lc === 10 || L.pavedAt?.(x, z) ? 255 : v.lc === 5 ? 170 : v.lc === 4 || v.lc === 13 ? 100 : 0; if (v.ice) cv[q * 4 + 2] = 255; }
+    if (i > 0 && j > 0 && i < 33 && j < 33) { const q = (j - 1) * M + i - 1; light(x, z, h, li, q * 4); sh[q] = F16(Math.max(-300, Math.min(300, d))); cv[q * 4] = 255 * (v.forest || 0); cv[q * 4 + 1] = 255 * (v.moist ?? .5); cv[q * 4 + 2] = 255 * bareAt(v); cv[q * 4 + 3] = L.pavedAt?.(x, z) || (v.lc === 10 && (city || houses.get(Math.floor(x / 32) * 65536 + Math.floor(z / 32))?.some(([bx, bz, br]) => Math.hypot(bx - x, bz - z) < br + 15) || T.segs.some((k) => segT[k] && segD2(k, x, z) < 900))) ? 255 :   /* (the maps call a road through open country built-up: only by houses is it) */ v.lc === 5 ? 170 : v.lc === 4 || v.lc === 13 ? 100 : 0; }
   }
   const lerp = (A, i, j) => { const u = Math.max(0, Math.min(32.99, (i * 2 + 3) / 8)), v = Math.max(0, Math.min(32.99, (j * 2 + 3) / 8)), a = u | 0, b = v | 0, p = u - a, q = v - b, k = b * 34 + a; return (A[k] * (1 - p) + A[k + 1] * p) * (1 - q) + (A[k + 34] * (1 - p) + A[k + 35] * p) * q; };
   const D = letDown(fineLaid, 2, I0 - 1, J0 - 1, W, W, rawAt, -2048); for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) { const k = j * W + i; full[k] = (i && j && i <= N && j <= N ? T.h(i, j) : rawAt(I0 + i - 1, J0 + j - 1)) - D[k]; }
@@ -112,7 +114,7 @@ function tile(ti, tj) {
 function lightTile(ti, tj) { const M = 32, li = new Uint8Array(M * M * 4), x0 = ti * 256 - 2048 + 3, z0 = tj * 256 - 2048 + 3; for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) { const x = x0 + i * 8, z = z0 + j * 8; light(x, z, base(x, z), li, (j * M + i) * 4); } return li; }
 /** The far land, a strip at a time, so that no tile waits long behind it: 64 km square with 64 m cells (strips 0–15), its middle 16 km again with 32 m cells (16–23), its light and cover every 128 m (24–31). x0, z0: its corner. */
 function farStrip(x0, z0, k) {
-  const big = k < 16, n = big ? 1024 : 512; if (k > 23) { const I = new Uint8Array(512 * 64 * 4), o = [0, 0], j0 = (k - 24) * 64; for (let j = 0; j < 64; j++) for (let i = 0; i < n; i++) { const x = x0 + (i * 2 + .5) * 64, z = z0 + ((j + j0) * 2 + .5) * 64, h = base(x, z), q = (j * n + i) * 4; light(x, z, h, o, 0); I[q] = o[0]; I[q + 1] = o[1]; const v = L.vegetationAt(x, z); I[q + 2] = 255 * (v.forest || 0); I[q + 3] = 255 * Math.max(v.lc === 7 || v.lc === 8 ? .9 : 0, v.alpine || 0, v.ice || 0); } return I; }
+  const big = k < 16, n = big ? 1024 : 512; if (k > 23) { const I = new Uint8Array(512 * 64 * 4), o = [0, 0], j0 = (k - 24) * 64; for (let j = 0; j < 64; j++) for (let i = 0; i < n; i++) { const x = x0 + (i * 2 + .5) * 64, z = z0 + ((j + j0) * 2 + .5) * 64, h = base(x, z), q = (j * n + i) * 4; light(x, z, h, o, 0); I[q] = o[0]; I[q + 1] = o[1]; const v = L.vegetationAt(x, z); I[q + 2] = 255 * (v.forest || 0); I[q + 3] = 255 * bareAt(v); } return I; }
   const c = big ? 64 : 32, r = 64 / c, e = r + 1, X = big ? x0 : x0 + 24576, Z = big ? z0 : z0 + 24576, j0 = (big ? k : k - 16) * 64, w = n + 2 * e, B = new Float32Array(w * (64 + 2 * e)), v = n + 2, H = new Float32Array(v * 66), out = new Float32Array(n * 64);
   for (let j = 0; j < 64 + 2 * e; j++) for (let i = 0; i < w; i++) B[j * w + i] = base(X + (i - e) * c, Z + (j0 + j - e) * c);
   for (let j = 0; j < 66; j++) for (let i = 0; i < v; i++) { const q = (j + r) * w + i + r, h = B[q]; H[j * v + i] = h > sea + 2 ? h + detail(X + (i - 1) * c, Z + (j0 + j - 1) * c, h, (B[q + r] - B[q - r]) / 128, (B[q + r * w] - B[q - r * w]) / 128, true) * .8 : h; }
@@ -122,7 +124,7 @@ function farStrip(x0, z0, k) {
 globalThis.onmessage = ({ data: m }) => {
   try {
     if (m.t === 'init') {
-      const route = { ...m.route, scene: m.scene }, proj = makeProjection(m.origin[0], m.origin[1]), index = makeRouteIndex(route, proj); O = m.opts; P = proj; sun = m.sun; sea = m.sea;
+      const route = { ...m.route, scene: m.scene }, proj = makeProjection(m.origin[0], m.origin[1]), index = makeRouteIndex(route, proj); O = m.opts; city = !!m.scene.cityBlocks; P = proj; sun = m.sun; sea = m.sea;
       L = makeRealCoastLandscape(m.scene, proj, index, route); T = L.terrain; const [dr, di] = denseRoad(route, index), n = dr.dist.length - 1; seg = new Float64Array(n * 4); segY = new Float32Array(n * 2); segT = new Uint8Array(n); const towns = m.opts.towns || [], half = route.turnS || 1e12; segGrid = new Map();
       for (let k = 0; k < n; k++) { seg.set([di.xs[k], di.zs[k], di.xs[k + 1], di.zs[k + 1]], k * 4); const s = dr.dist[k], t = s > half ? 2 * half - s : s; segT[k] = towns.some(([a, b]) => t >= a - 6 && t <= b + 6) ? 1 : 0; segY[k * 2] = dr.ele[k]; segY[k * 2 + 1] = dr.ele[k + 1]; const key = Math.floor(di.xs[k] / 64) * 65536 + Math.floor(di.zs[k] / 64); (segGrid.get(key) || segGrid.set(key, []).get(key)).push(k); }
       layDown(dr.turnIdx || n, m.faces); patches.clear(); houses = new Map(); for (let i = 0; i < m.houses.length; i += 3) { const [x, z, r] = m.houses.subarray(i, i + 3), R = r + 22; for (let a = Math.floor((x - R) / 32); a <= Math.floor((x + R) / 32); a++) for (let b = Math.floor((z - R) / 32); b <= Math.floor((z + R) / 32); b++) { const key = a * 65536 + b; (houses.get(key) || houses.set(key, []).get(key)).push([x, z, r]); } }
