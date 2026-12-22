@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { xyz, toLatLon, lonTo, spread, inRings, trace, gradeColour, onIsle, ISLE, AREAS } from '../js/globe/geo.js';
+import { xyz, toLatLon, lonTo, spread, inRings, trace, gradeColour, onIsle, ISLE, AREAS, CONTINENTS, continentOf } from '../js/globe/geo.js';
 import { TOURS } from '../js/race/tours.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url));
@@ -43,4 +43,14 @@ test('a route\'s ribbon: one lap or the way out, evenly sampled; its colour the 
   const t = trace(r); assert.equal(t.length, 161); assert.equal(t[160][2], 1000);
   assert.equal(trace({ ...r, turnS: 5000 })[160][2], 500); assert.equal(trace({ lat: [1] }), null);
   assert.equal(gradeColour(t, 80), '#dc4437', '10 %');
+});
+
+// [globe declutter, 22 Dec 2026]
+test('every region with a plate is in one continent, and the continents name no other', () => {
+  const names = [...read('js/app/route-browser.js').toString().match(/REGION_NAMES = \{([^}]+)\}/)[1].matchAll(/(\w+): '/g)].map((m) => m[1]);
+  const listed = Object.values(CONTINENTS).flatMap((c) => c.regions), menu = names.filter((k) => !['classics', 'brumes', 'other', 'mine'].includes(k));
+  assert.deepEqual([...listed].sort(), [...menu].sort(), 'a new region goes in a continent (js/globe/geo.js CONTINENTS)');
+  assert.equal(new Set(listed).size, listed.length);
+  for (const k of listed) assert.ok(head.parts[k], k);
+  assert.equal(continentOf('hawaii'), 'oceania', 'the owner\'s choice'); assert.equal(continentOf('brumes'), null);
 });

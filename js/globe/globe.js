@@ -109,12 +109,17 @@ export async function createGlobe({ canvas, labels, light = false, onRegion = ()
 
   // ---------- the camera ----------
   const V = { lat: 30, lon: -30, alt: 3, tilt: 0 }, vel = { x: 0, y: 0 }, off = { y: 0 };
-  let W = 1, H = 1, padT = 56, padB = 16, fly = null, dirty = true, idle = 0, level = 'world', featured = new Set(), region = null, hover = null, raf = 0, dead = false, shown = true;
+  let W = 1, H = 1, padT = 56, padB = 16, fly = null, dirty = true, idle = 0, level = 'world', featured = new Set(), region = new Set(), faded = new Set(), hover = null, groupOf = (k) => k, baseAlt = 0, held = 0, raf = 0, dead = false, shown = true;
   const focal = () => H / 2 / Math.tan((cam.fov / 2) * RAD);
   const room = () => Math.min(W, H - padT - padB);
   const worldAlt = () => cl(Math.sqrt(1 + (focal() / (room() * 0.47)) ** 2) - 1, 1.2, 7);
-  /** How high to fly so a circle of `deg` (radius, at the globe's centre) fits with room for its labels. */
-  const fitAlt = (deg) => cl((Math.tan(deg * RAD) * focal()) / Math.max(60, room() / 2 - 44), 0.12, 2.2);
+  /** Where to look, and how high, so these spots and their labels fill the view's own shape; at least `minDeg` round the middle. */
+  function fitSpots(spots, minDeg) {
+    const la = spots.map((s) => s[0]), lo = spots.map((s) => lonTo(spots[0][1], s[1])), [a0, a1, o0, o1] = [Math.min(...la), Math.max(...la), Math.min(...lo), Math.max(...lo)];
+    const at = [(a0 + a1) / 2, (o0 + o1) / 2], dy = Math.max(minDeg, (a1 - a0) / 2), dx = Math.max(minDeg, (o1 - o0) / 2) * Math.cos(at[0] * RAD);
+    const need = (d, half) => { const r = Math.min(d, 75) * RAD; return (Math.sin(r) * focal()) / Math.max(60, half) - 1 + Math.cos(r); };
+    return { at, alt: cl(Math.max(need(dx, W / 2 - 62), need(dy, (H - padT - padB) / 2 - 40)), 0.16, worldAlt() * 0.82) };
+  }
   function flyTo(lat, lon, alt, tilt = 0, ms = 1500) {
     const from = { ...V }, to = { lat: cl(lat, -78, 78), lon: lonTo(from.lon, lon), alt, tilt };
     const a = xyz(from.lat, from.lon), b = xyz(lat, lon), ang = Math.acos(cl(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1)) / RAD;
@@ -134,7 +139,7 @@ export async function createGlobe({ canvas, labels, light = false, onRegion = ()
   let pins = [], lastP = 0;
   const tmp = new T.Vector3();
   const div = (c) => { const d = document.createElement('div'); d.className = c; return d; };
-  /** pins: [{ key, at: [lat, lon], html, cls, label, region, far, onPick }] */
+  /** pins: [{ key, at: [lat, lon], html, cls, label, region, flat, onPick }] (flat: sits on its land, no spot and line) */
   function setPins(list) {
     const old = new Map(pins.map((p) => [p.key, p]));
     pins = list.map((n) => {
@@ -156,8 +161,8 @@ export async function createGlobe({ canvas, labels, light = false, onRegion = ()
     const live = [];
     for (const p of pins) {
       tmp.copy(p.v).project(cam); p.ax = ((tmp.x + 1) / 2) * W; p.ay = ((1 - tmp.y) / 2) * H;
-      const ok = p.v.dot(cam.position) > 1.03 && !(p.far && V.alt < 0.75) && p.ax > -20 && p.ax < W + 20 && p.ay > 10 && p.ay < H + 10;
-      p.el.style.visibility = p.tk.style.visibility = p.ld.style.visibility = ok ? '' : 'hidden';
+      const ok = p.v.dot(cam.position) > (p.flat ? 0.3 * cam.position.length() : 1.03) && p.ax > -20 && p.ax < W + 20 && p.ay > 10 && p.ay < H + 10;
+      p.el.style.visibility = ok ? '' : 'hidden'; p.tk.style.visibility = p.ld.style.visibility = ok && !p.flat ? '' : 'hidden';
       if (ok) live.push(p); else p.x = null;
     }
     for (const p of live) {   // (near others: the lower ones hang under their spot, the rest stand over it)
@@ -165,15 +170,18 @@ export async function createGlobe({ canvas, labels, light = false, onRegion = ()
       for (const q of live) if (Math.hypot(q.ax - p.ax, (q.ay - p.ay) * 1.4) < 150) { n++; my += q.ay; mx += q.ax; }
       p.dn = n > 1 && p.ay > my / n + (p.dn ? -5 : 5);
       p.tx = p.ax - p.w / 2 + (n > 1 ? (p.ax - mx / n) * 0.9 : 0); p.ty = p.dn ? p.ay + 14 : p.ay - p.h - 14;
+      if (p.flat) { p.tx = p.ax - p.w / 2; p.ty = p.ay - p.h / 2; }
     }
     const lo = 6, hi = W - 6, tp = padT, bt = H - 6;
-    for (let k = 0; k < 44; k++) {
+    for (let k = 0; k < 60; k++) {
       for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
         const a = live[i], b = live[j], ox = Math.min(a.tx + a.w, b.tx + b.w) - Math.max(a.tx, b.tx) + 6, oy = Math.min(a.ty + a.h, b.ty + b.h) - Math.max(a.ty, b.ty) + 6;
         if (ox <= 0 || oy <= 0) continue;
-        if (oy < ox * 0.8) { const s = (a.ay <= b.ay ? -1 : 1) * oy * 0.26; a.ty += s; b.ty -= s; } else { const s = (a.ax <= b.ax ? -1 : 1) * ox * 0.26; a.tx += s; b.tx -= s; }
+        if (k > 18 || oy < ox * 0.8) { const s = (a.ay <= b.ay ? -1 : 1) * oy * 0.26; a.ty += s; b.ty -= s; } else { const s = (a.ax <= b.ax ? -1 : 1) * ox * 0.26; a.tx += s; b.tx -= s; }
       }
-      for (const p of live) { p.tx = cl(p.tx, lo, Math.max(lo, hi - p.w)); p.ty = cl(p.ty, tp, Math.max(tp, bt - p.h)); }
+      for (const p of live) { p.tx = cl(p.tx, lo, Math.max(lo, hi - p.w)); p.ty = cl(p.ty, tp, Math.max(tp, bt - p.h));
+        const zx = p.tx + p.w - (W - 62), zy = p.ty + p.h - (H - 108);   // (clear of the zoom buttons)
+        if (padB < 40 && zx > 0 && zy > 0) { if (zy < zx) p.ty -= zy; else p.tx -= zx; } }
     }
     const now = performance.now(), q = calm ? 1 : 1 - Math.exp(-Math.min(120, now - lastP) * 0.016);
     lastP = now;
@@ -247,6 +255,7 @@ export async function createGlobe({ canvas, labels, light = false, onRegion = ()
   // ---------- the hand: drag, pinch, tap ----------
   const ptr = new Map(), ray = new T.Raycaster(), ball = new T.Sphere(new T.Vector3(), 1.004);
   let moved = 0, pinch = 0, lastT = 0;
+  const here = (k) => level === 'region' && region.has(k);
   function hit(x, y) {
     ray.setFromCamera(new T.Vector2((x / W) * 2 - 1, 1 - (y / H) * 2), cam);
     const p = ray.ray.intersectSphere(ball, new T.Vector3());
@@ -257,15 +266,19 @@ export async function createGlobe({ canvas, labels, light = false, onRegion = ()
     return null;
   }
   function zoom(f) {
+    if (performance.now() < held) return;   // (just stepped a level: the flight there first)
     const w = worldAlt(); fly = null; idle = 0; dirty = true;
     V.alt = cl(V.alt * f, 0.1, w * 1.1); V.tilt = 42 * cl(1 - V.alt / 0.9, 0, 1);
-    if (level !== 'world' && V.alt > w * 0.72) onZoomOut(); else if (level === 'world' && V.alt < w * 0.32) onZoomIn(V.lat, V.lon);
+    // (world, continent, region, one at a time, from how high the level itself is seen)
+    const out = level !== 'world' && V.alt > Math.min(w, baseAlt * 1.5), into = level !== 'region' && V.alt < (level === 'continent' ? baseAlt * 0.55 : w * 0.6);
+    if (out || into) held = performance.now() + 900;
+    if (out) onZoomOut(); else if (into) onZoomIn(V.lat, V.lon);
   }
   const on = (type, fn, o) => canvas.addEventListener(type, fn, o);
   on('pointerdown', (e) => { canvas.setPointerCapture?.(e.pointerId); ptr.set(e.pointerId, [e.offsetX, e.offsetY]); moved = ptr.size > 1 ? 99 : 0; fly = null; vel.x = vel.y = 0; idle = 0; pinch = 0; });
   on('pointermove', (e) => {
     const p = ptr.get(e.pointerId);
-    if (!p) { if (e.pointerType === 'mouse') { const h = hit(e.offsetX, e.offsetY); if (h !== hover) { hover = h; canvas.style.cursor = h && h !== region ? 'pointer' : ''; dirty = true; } } return; }
+    if (!p) { if (e.pointerType === 'mouse') { const h = hit(e.offsetX, e.offsetY), g = h && groupOf(h); if (g !== hover) { hover = g; canvas.style.cursor = h && !here(h) ? 'pointer' : ''; dirty = true; } } return; }
     const dx = e.offsetX - p[0], dy = e.offsetY - p[1];
     ptr.set(e.pointerId, [e.offsetX, e.offsetY]); moved += Math.abs(dx) + Math.abs(dy);
     if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom(pinch / d); pinch = d; return; }
@@ -275,7 +288,7 @@ export async function createGlobe({ canvas, labels, light = false, onRegion = ()
   const up = (e) => {
     if (!ptr.delete(e.pointerId)) return;
     pinch = 0; if (performance.now() - lastT > 60) vel.x = vel.y = 0;
-    if (e.type === 'pointerup' && moved < 8) { vel.x = vel.y = 0; const h = hit(e.offsetX, e.offsetY); if (h && h !== region) onRegion(h); }
+    if (e.type === 'pointerup' && moved < 8) { vel.x = vel.y = 0; const h = hit(e.offsetX, e.offsetY); if (h && !here(h)) onRegion(h); }
   };
   on('pointerup', up); on('pointercancel', up); on('pointerleave', () => { hover = null; dirty = true; });
   on('wheel', (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoom(Math.exp(cl(e.deltaY, -40, 40) * 0.008)); }, { passive: false });   // (a plain wheel scrolls the page; a pinch on a trackpad is ctrl + wheel)
@@ -299,9 +312,10 @@ export async function createGlobe({ canvas, labels, light = false, onRegion = ()
     const q = 1 - Math.exp(-dt * 0.008), oy = (padB - padT) / 2;
     if (Math.abs(oy - off.y) > 0.5) { off.y += (oy - off.y) * q; dirty = true; }
     for (const [k, p] of Object.entries(plates)) {
-      const f = k !== 'land' && featured.has(k) ? 1 : 0, hot = !f ? 0 : region === k ? 0.2 : hover === k ? 1 : 0, L = 0.002 + f * 0.011 * (1 + hot * 0.7) * cl(V.alt * 1.1, 0.12, 1);
+      const f = k !== 'land' && featured.has(k) ? (faded.has(k) ? 0.22 : 1) : 0, hot = !f ? 0 : region.has(k) ? 0.2 : hover && (hover === k || hover === groupOf(k)) ? 1 : 0, L = 0.002 + f * 0.011 * (1 + hot * 0.7) * cl(V.alt * 1.1, 0.12, 1);
       if (Math.abs(L - p.lift) > 1e-5 || Math.abs(hot - p.hot) > 0.01) { p.lift += (L - p.lift) * q * 1.4; p.hot += (hot - p.hot) * q * 1.4; dirty = true; }
-      p.u.lift.value = p.lift; p.u.hot.value = p.hot; p.u.feat.value = f;
+      p.u.lift.value = p.lift; p.u.hot.value = p.hot;
+      p.f ??= f; if (Math.abs(f - p.f) > 0.004) { p.f += (f - p.f) * q * 1.4; dirty = true; } p.u.feat.value = p.f;
     }
     if (rib.children.length) {
       if (grow < 1 && !fly) { grow = Math.min(1, grow + dt / 1300); dirty = true; }
@@ -333,16 +347,16 @@ export async function createGlobe({ canvas, labels, light = false, onRegion = ()
 
   return {
     setPins, setLine, setRibbon, theme, resize, zoom, flyTo,
-    /** The countries that can be ridden, and the one being looked at. */
-    setRegions(keys, at = null) { featured = new Set(keys); region = at; dirty = true; },
-    /** 'world' | 'region' | 'route': what a drag, a zoom out and the idle turn do. */
+    /** The countries that can be ridden, those being looked at, those drawn faint, and what lights up together under the mouse. */
+    setRegions(keys, at = [], faint = [], group = (k) => k) { featured = new Set(keys); region = new Set(at); faded = new Set(faint); groupOf = group; dirty = true; },
+    /** 'world' | 'continent' | 'region': what a drag, a zoom (by hand: a level at a time) and the idle turn do. */
     setLevel(l) { level = l; canvas.style.touchAction = l === 'world' ? 'pan-y' : 'none'; },   // (the whole world: a finger up or down scrolls the page)
     setPad(top, bottom) { padT = top; padB = bottom; dirty = true; },
     /** Back to the whole world, turned to [lat, lon] (or left where it is). */
-    world(at = null, ms = 1500) { flyTo(cl((at?.[0] ?? V.lat) * 0.75, -12, 34), at?.[1] ?? V.lon, worldAlt(), 0, ms); },
-    /** A circle of `deg` round a spot. */
-    frame(at, deg, tilt = 0, ms) { flyTo(at[0], at[1], fitAlt(deg), tilt, ms); },
-    route(at) { flyTo(at[0], at[1], 0.2, 42, 1200); },
+    world(at = null, ms = 1500) { baseAlt = worldAlt(); flyTo(cl((at?.[0] ?? V.lat) * 0.75, -12, 34), at?.[1] ?? V.lon, worldAlt(), 0, ms); },
+    /** These spots, framed (the Routes globe's continents and regions). */
+    fit(spots, { tilt = 0, minDeg = 3 } = {}) { if (!(W > 1)) resize(); const f = fitSpots(spots, minDeg); baseAlt = f.alt; flyTo(...f.at, f.alt, tilt); },
+    route(at) { baseAlt = 0.3; flyTo(at[0], at[1], 0.2, 42, 1200); },
     start(at) { V.lat = cl(at[0] * 0.75, -12, 34); V.lon = at[1] - 40; V.alt = worldAlt() * 1.3; flyTo(V.lat, at[1], worldAlt(), 0, 1500); },
     get drawn() { return gl.info.render; },
     dispose() {
