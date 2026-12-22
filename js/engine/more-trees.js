@@ -21,7 +21,7 @@ export const KINDS = {
   // Britain, Iceland
   rowan: ['round', 8.5, 3.2, [.105, .175, .042]], hawthorn: ['hawthorn', 5.4, 3.0, [.070, .130, .034]], dwarfbirch: ['low', 1.7, 1.2, [.110, .180, .050]],
   // the Emirates, Alaska
-  ghaf: ['round', 9.5, 5.2, [.088, .132, .052]], blackspruce: ['spire', 12.5, 1.7, [.030, .054, .026]], goldaspen: ['birch', 9, 2.8, [.52, .36, .045]],
+  ghaf: ['acacia', 9, 5.4, [.098, .124, .056]], blackspruce: ['taiga', 12, 1.15, [.034, .054, .027]],
 };
 export const KIND_ALIAS = [[/^redwood/, 'redwood'], [/^sequoia/, 'sequoia']];
 /**
@@ -69,6 +69,12 @@ function parasol(g, { H, R, r, detail, SPRAY }, { stems, split, layers, leaf, si
 
 /** form → (g: the growing mesh, o: { H, R, r (random), detail 0 near · 1 middle · 2 for the card, along, trunkLine, SPRAY }) */
 export const FORMS = {
+  // a black spruce: a thin pole with short drooping boughs of uneven length, gaps in it, and a tufted top
+  taiga(g, { H, R, r, detail, along, trunkLine, SPRAY }) {
+    const line = trunkLine(H * .99, .014, r, 8), n = [150, 54, 110][detail], ph = r() * 9; g.tube(line, line.map((_, i) => H * .0095 * (1 - .82 * i / 8) + .01), detail === 0 ? 8 : 5, .7, .5, H);
+    for (let k = 0; k < n; k++) { const u = (k + r()) / n, t = .07 + .91 * u, wob = .62 + .30 * Math.sin(u * 19 + ph) + .22 * Math.sin(u * 47 + ph * 2), top = Math.exp(-(((t - .93) / .045) ** 2)), L = R * Math.max(.16, (1.04 - .78 * t) * wob * (.65 + .6 * r()) + .26 * top), a = k * GOLD + (r() - .5), d = v3(Math.cos(a), -.42 + .55 * t + (r() - .5) * .3, Math.sin(a)).normalize(), p = along(line, t), ln = v3(d.x * .85, .6, d.z * .85).normalize(); for (const q of [.5, -.5]) g.bough(p, d, L, L * (detail === 1 ? .46 : .34), SPRAY.needle, ln, .36 + .5 * t * r() + .1, r(), H, .20 * (1 - t), q + (r() - .5) * .5); }
+    const p = line.at(-1); for (let k = 0; k < 2; k++) g.card(v3(p.x, H * .985, p.z), v3(Math.cos(k * 1.57), 0, Math.sin(k * 1.57)), H * .022, 1.57, SPRAY.needle, UP, 1, .6, H, 1.1);
+  },
   thorn: (g, o) => parasol(g, o, { stems: 4, split: .20, layers: [[.90, 1, .070, 1]], leaf: 1500, size: o.R * .085, rad: o.H * .026 }),
   fever: (g, o) => parasol(g, o, { stems: 5, split: .30, layers: [[.90, .74, .085, .34], [.76, 1, .080, .42], [.62, .80, .070, .24]], leaf: 1900, size: o.R * .088, rad: o.H * .020 }),
   redwood(g, { H, R, r, detail, along, trunkLine, SPRAY }) {

@@ -21,7 +21,7 @@ test('the prepared roads: a country each, and none in the app yet', () => {
 test('all three batches have their house sets and landmarks: every piece whole, none too heavy, in game units', () => {
   const sets = JSON.parse(readFileSync(new URL('../models/homes/sets.json', import.meta.url))), ids = new Set(Object.values(sets).flatMap((s) => s.native || []));
   for (const id of ['patios', 'teide', 'masca', 'timanfaya', 'lemmon', 'ninhbinh', 'haivan', 'mapileng', 'hanoi', 'vik', 'dynjandi', 'jokulsarlon', 'hellsgate', 'iten', 'kigali', 'giants', 'rio', 'rastro', 'buttertubs', 'hardknott', 'bealach', 'london']) assert.ok(ids.has(id), `${id}: a house set`);
-  for (const [kit, pre] of [['canarias', 'gk_'], ['vietnam', 'vk_'], ['lemmon', 'lm_'], ['patios', 'pk_'], ['island', 'il_'], ['afrika', 'af_'], ['redwoods', 'rw_'], ['brasil', 'bz_'], ['britain', 'gb_'], ['london', 'ld_']]) {
+  for (const [kit, pre] of [['canarias', 'gk_'], ['vietnam', 'vk_'], ['lemmon', 'lm_'], ['patios', 'pk_'], ['island', 'il_'], ['afrika', 'af_'], ['redwoods', 'rw_'], ['brasil', 'bz_'], ['britain', 'gb_'], ['london', 'ld_'], ['emirates', 'ae_'], ['denali', 'dn_']]) {
     const { assets } = JSON.parse(readFileSync(new URL(`../models/nextregions/${kit}.json`, import.meta.url)));
     for (const [n, a] of Object.entries(assets)) { assert.ok(n.startsWith(pre), n); assert.ok(a.triangles > 10 && a.triangles < 8400, `${n}: ${a.triangles}`); if (!n.endsWith('-lod1')) assert.ok(assets[`${n}-lod1`].triangles <= a.triangles, n); }
   }

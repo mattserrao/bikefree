@@ -209,6 +209,7 @@ export const HOME_MODELS = {
   hj_ghurfa: {"set": "hj", "cls": "house", "w": 5.6, "d": 4.8, "h": 3.0, "floors": 1, "rare": 0.05, "tri": [344, 228, 78]},
   hj_terrace: {"set": "hj", "cls": "house", "w": 12, "d": 7, "h": 5.4, "floors": 1, "rare": 0.05, "tri": [766, 524, 214]},
   hj_majlis: {"set": "hj", "cls": "house", "w": 8, "d": 6.5, "h": 4.3, "floors": 1, "rare": 0.05, "tri": [632, 514, 240]},
+  hj_masjid: {"set": "hj", "cls": "centre", "w": 13, "d": 12, "h": 12.5, "floors": 1, "rare": 0.05, "tri": [1790, 1380, 540]},
   hj_makhzan: {"set": "hj", "cls": "out", "w": 5, "d": 4, "h": 2.9, "floors": 1, "role": "shed", "rare": 0.05, "tri": [114, 56, 48]},
   hj_zariba: {"set": "hj", "cls": "out", "w": 6, "d": 4.5, "h": 2.2, "floors": 1, "role": "woodshed", "rare": 0.05, "tri": [136, 112, 100]},
   hj_sur: {"set": "hj", "cls": "yard", "w": 3, "d": 0.5, "h": 1.2, "floors": 1, "role": "wall", "rare": 0.05, "tri": [430, 130, 10]},

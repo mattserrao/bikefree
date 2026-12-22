@@ -111,7 +111,7 @@ def stones(M, x0, x1, y, z0, z1, sd, cols, w, h, lod, batter=0., gap=.03, proud=
 def gabion(lod):
     M = new('gabion', lod); M.quad((-4, -1.5, -.6), (4, -1.5, -.6), (4, -1.5, 3), (-4, -1.5, 3), '#8f877b')
     for k, (y, z0, z1) in enumerate(((.5, -.6, 1.0), (.0, 1.0, 2.0), (-.5, 2.0, 3.0))):
-        stones(M, -4, 4, y, z0, z1, 5 + k, HAJ, .34, .26, lod, 0, .02, .05); M.quad((4, y, z1), (-4, y, z1), (-4, y - 1, z1), (4, y - 1, z1), '#a39a8c'); [M.quad(*[(s * 4, a, b) for a, b in ((-1.5, z0), (y, z0), (y, z1), (-1.5, z1))][::s], '#8f877b') for s in (-1, 1)]
+        stones(M, -4, 4, y, z0, z1, 5 + k, ('#97928a', '#a0988b', '#8c857b', '#a69e90', '#928b80'), .34, .26, lod, 0, .02, .05); M.quad((4, y, z1), (-4, y, z1), (-4, y - 1, z1), (4, y - 1, z1), '#a39a8c'); [M.quad(*[(s * 4, a, b) for a, b in ((-1.5, z0), (y, z0), (y, z1), (-1.5, z1))][::s], '#8f877b') for s in (-1, 1)]
         if lod < 2: [bar(M, (x, y + .09, z0), (x, y + .09, z1 + .01), .016, '#b4b8ba', 3) for x in (-4, -2, 0, 2, 4)]; [bar(M, (-4, y + .09, z), (4, y + .09, z), .016, '#b4b8ba', 3) for z in (max(z0, 0), z1)]
     return M
 def retain(lod):

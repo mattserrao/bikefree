@@ -60,6 +60,14 @@ def _(m):
 def _(m):
     """a sitting room by the gate: wide windows, a bench along the front under a light roof"""
     with off(m, 0, -2): house(m, 8, 4.5, H=3.2, win_=2, side_win=1, back_win=0, **{**BLK, 'ww': 1.5, 'wh': 1.35}); porch(m, 8, 2, 2.7, 0, 3); m.box(-3.6, -1.2, .1, .7, .16, .58, '#d8cfbc', GR); m.box(1.2, 3.6, .1, .7, .16, .58, '#d8cfbc', GR)
+@model('hj', 'masjid', 'centre', 13, 12, 12.5)
+def _(m):
+    """the village's prayer house: a plain cream hall with a shaded front, one low dome, one slim square tower"""
+    with off(m, 0, -2.2): house(m, 10, 9.4, H=4.0, win_=[2], side_win=3, back_win=0, dw=1.3, **{**BLK, 'wh': 1.6}); porch(m, 9.4, 2.1, 3.3, 0, 5)
+    n = n3(m, 20, 12, 8); R_ = [(2.3, 4.6), (2.25, 5.3), (1.9, 6.1), (1.25, 6.8), (.45, 7.15), (.05, 7.25)]; m.bar((0, -7, 4.0), (0, -7, 4.6), 2.45, W_, n, 2.45, PL, paint=1)
+    for (r0, z0), (r1, z1) in zip(R_, R_[1:]): m.bar((0, -7, z0), (0, -7, z1), r0, '#efe8d8', n, r1, PL)
+    x = 5.6; m.box(x - .95, x + .95, -11.4, -9.5, -.6, 9.4, W_, PL, paint=1); m.box(x - 1.15, x + 1.15, -11.6, -9.3, 9.4, 9.65, '#d8cfbc', GR); m.box(x - .7, x + .7, -11.15, -9.75, 9.65, 11.2, W_, PL, paint=1); m.bar((x, -10.45, 11.2), (x, -10.45, 12.2), .75, '#efe8d8', n3(m, 12, 8, 6), .06, PL)
+    m.l < 2 and [m.box(x - .22, x + .22, -9.52, -9.46, z, z + 1.1, '#2a2622', IR) for z in (3.0, 6.0)]; tank_(m, -3.6, -10.6, 4.05)
 @model('hj', 'makhzan', 'out', 5, 4, 2.9, role='shed')
 def _(m):
     vol(m, (-2.5, 2.5, -4, 0), 2.4, 'block', {'f': [O(0, .02, 1.8, 1.95, d=.12, door=1)]}, base=0); m.face([(-.9, -.1, .02), (.9, -.1, .02), (.9, -.1, 1.97), (-.9, -.1, 1.97)], (0, 1, 0), W_, IR, 2); slab(m, [(-2.8, .4, 2.42), (2.8, .4, 2.42), (2.8, -4.3, 2.75), (-2.8, -4.3, 2.75)], .06, '#b4b6b2', ZN, 0)

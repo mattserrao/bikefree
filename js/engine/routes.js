@@ -59,12 +59,12 @@ export const ENGINE_ROUTES = {
   songkul: {},
   nuwaraeliya: {},
   kotor: {},
-  jebeljais: { green: .08, rockKind: 'bedded', trees: { tamaris0: 'umbrellathorn', tamaris1: 'umbrellathorn', genevrier0: 'ghaf', genevrier1: 'ghaf' }, look: { veg: [1, .92, .80], fill: 1.45 }, road: { tone: .78 },
-    ground: { turf: '#8a7a5a', dry: '#9c8766', soil: '#957f66', rock: '#8d867c', rock2: '#9a8468', wall: '#a3988a', town: [.05, .1], ledge: .6, ledgeM: 19, strata: { amount: 1, bedM: 26, colors: ['#97928a', '#a98d69', '#7b6a5d', '#bcae98'], dip: [.035, -.05] } },
-    under: { grass: .10, tall: .8, shrub: .05, sage: .35, fern: 0, flower: .02, stones: 1.5, shrubC: ['#4c5a34', '#7d8350'], sageC: ['#6f6c4c', '#a19a72'] } },
-  denali: { green: .72, rockKind: 'volcanic', trees: { espruce0: 'blackspruce', espruce1: 'blackspruce', subfir0: 'blackspruce', subfir1: 'blackspruce', lodgepole0: 'blackspruce', lodgepole1: 'blackspruce', aspen0: 'goldaspen', aspen1: 'goldaspen' }, look: { veg: [1, .94, .90], fill: 1.5 },
-    ground: { turf: '#6b5a2c', dry: '#86683a', soil: '#6d5a48', rock: '#77726c', rock2: '#6a6059', wood: '#2f3d2a', gravel: '#a2988a', scrubC: '#7c2c1e', tundra: { amount: 1, poly: [-12500, 14700, 4600] } },
-    under: { grass: .55, tall: .9, shrub: .06, sage: .10, fern: 0, flower: .15, stones: .7, shrubC: ['#4a4a22', '#8a6a2a'], sageC: ['#7a6a44', '#b09a66'], flowerC: ['#c9577e', '#e2b52a', '#f0ece0'], more: ['tundra'] } },
+  jebeljais: { green: .08, rockKind: 'granite', trees: { tamaris0: 'umbrellathorn', tamaris1: 'umbrellathorn', genevrier0: 'ghaf', genevrier1: 'ghaf' }, look: { sun: [21, 118], veg: [1, .92, .80], fill: 1.75, haze: 2.1, sat: 1.02, lo: [.95, .99, 1.09], hi: [1, 1, 1.01] }, road: { tone: .80 },
+    ground: { turf: '#85796a', dry: '#938570', wood: '#857a6a', soil: '#8c7c69', rock: '#8a857d', rock2: '#8f8475', wall: '#a3988a', town: [.05, .1], wear: .42, rough: .7, rockM: 3.4, ledge: .7, ledgeM: 19, strata: { amount: 1, bedM: 26, colors: ['#8f8c86', '#9c8b72', '#756b63', '#b0a798'], dip: [.035, -.05] } },
+    under: { grass: .10, tall: .8, shrub: .05, sage: .35, fern: 0, flower: .02, stones: 1.5, stoneSl: .8, shrubC: ['#4c5a34', '#7d8350'], sageC: ['#6f6c4c', '#a19a72'] } },
+  denali: { green: .72, rockKind: 'volcanic', trees: { espruce0: 'blackspruce', espruce1: 'blackspruce', espruce2: 'blackspruce', subfir0: 'blackspruce', subfir1: 'blackspruce', subfir2: 'blackspruce', lodgepole0: 'blackspruce', lodgepole1: 'blackspruce', aspen0: 'blackspruce', aspen1: 'blackspruce' }, look: { veg: [1, .94, .90], fill: 1.5 }, road: { fine: true, tone: 1.36 },
+    ground: { turf: '#6b5a2c', dry: '#86683a', soil: '#6d5a48', rock: '#77726c', rock2: '#6a6059', wood: '#2f3d2a', gravel: '#aa9f8c', scrubC: '#7c2c1e', tundra: { amount: 1, poly: [-6600, 7000, 4800] } },
+    under: { grass: .55, tall: .9, shrub: .06, sage: .10, fern: 0, flower: .02, stones: .7, shrubC: ['#4a4a22', '#8a6a2a'], sageC: ['#7a6a44', '#b09a66'], flowerC: ['#c9577e', '#e2b52a', '#f0ece0'], more: ['tundra'] } },
 };
 /** Not redrawn here: the city ride-throughs with builders of their own (Pittsburgh is being remade on its own branch). */
 export const CLASSIC_ONLY = { has: (id) => /^(osnabrueck|pittsburgh|pgh)/.test(id) };
