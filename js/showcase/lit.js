@@ -1,0 +1,97 @@
+// The showcase's one light: every solid thing here is a MeshStandardMaterial dressed by lit(). It adds, to three's own sun
+// and sky light: the land's far shadow and open sky (baked, js/showcase/data), drifting cloud shadow, light through
+// leaves, and the air between the eye and the thing. surface(): GLSL that fills in the material before the light.
+import * as THREE from '../../vendor/three.js';
+
+export const FIELD = 4096, HALF = 2048, CELL = 2;
+export const SUN = new THREE.Vector3(.7236, 0, .5557).normalize().multiplyScalar(Math.cos((24 * Math.PI) / 180)).setY(Math.sin((24 * Math.PI) / 180));
+/** Uniforms every material shares (one object each: set once, seen everywhere). */
+export const G = {
+  uTime: { value: 0 }, uHeight: { value: null }, uSlope: { value: null }, uLight: { value: null }, uShore: { value: null },
+  uAlb: { value: null }, uNrm: { value: null }, uNoise: { value: null }, uSky: { value: null }, uSunDir: { value: SUN }, uSunCol: { value: new THREE.Color() },
+  uCam: { value: new THREE.Vector3() }, uCentre: { value: new THREE.Vector2() }, uRider: { value: new THREE.Vector3() }, uClouds: { value: null }, uSkyAmb: { value: new THREE.Color() },
+};
+
+export const COMMON = /* glsl */`
+#define PI2x 6.28318530718
+uniform float uTime; uniform sampler2D uSlope, uLight, uShore, uNoise, uSky; uniform highp sampler2D uHeight; uniform highp sampler2DArray uAlb, uNrm;
+uniform vec3 uSunDir, uSunCol, uCam, uRider, uSkyAmb; uniform vec2 uCentre;
+vec2 fieldUV(vec2 p){ return (p + ${HALF}. + 1.) / ${FIELD}.; }
+float hash12(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+vec2 hash22(vec2 p){ vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
+float hAt(ivec2 i){ return texelFetch(uHeight, clamp(i, ivec2(0), ivec2(2047)), 0).r; }
+float landLin(vec2 p){ vec2 g = (p + ${HALF}.) / 2., f = fract(g); ivec2 i = ivec2(floor(g)); return mix(mix(hAt(i), hAt(i + ivec2(1, 0)), f.x), mix(hAt(i + ivec2(0, 1)), hAt(i + ivec2(1)), f.x), f.y); }
+vec4 cub(float t){ return .5 * vec4(-t + 2. * t * t - t * t * t, 2. - 5. * t * t + 3. * t * t * t, t + 4. * t * t - 3. * t * t * t, -t * t + t * t * t); }
+float land(vec2 p){ vec2 g = (p + ${HALF}.) / 2., f = fract(g); ivec2 i = ivec2(floor(g)); vec4 a = cub(f.x), b = cub(f.y); float r = 0.;
+  for (int j = 0; j < 4; j++) r += b[j] * dot(a, vec4(hAt(i + ivec2(-1, j - 1)), hAt(i + ivec2(0, j - 1)), hAt(i + ivec2(1, j - 1)), hAt(i + ivec2(2, j - 1)))); return r; }
+float shoreAt(vec2 p){ return texture2D(uShore, fieldUV(p)).r; }
+float cloudShade(vec2 p){ vec2 q = p / 2600. + uTime * vec2(-.0011, .0006); float n = texture2D(uNoise, q).r * .65 + texture2D(uNoise, q * 3.1 + .37).r * .35; float near = smoothstep(120., 700., distance(p, uCam.xz)); return mix(1., .30, smoothstep(.53, .66, n) * near); }
+vec3 skyLut(vec3 d){ float e = sqrt(clamp(d.y, 0., 1.)); return texture2D(uSky, vec2(atan(d.z, d.x) / PI2x, .5 / 64. + e * 63. / 64.)).rgb; }
+vec3 air(vec3 c, vec3 w){
+  vec3 v = w - uCam; float L = length(v);
+  if (uCam.y < -1.5) { vec3 Tw = exp(-L * vec3(.085, .026, .021)); return c * Tw + vec3(.006, .085, .115) * uSkyAmb.g * 1.6 * (1. - Tw); }                 // under the reef
+  vec3 d = v / max(L, 1e-3);
+  float k1 = .00115, k2 = .012, y0 = uCam.y, dy = v.y;                                        // clean air, and the sea's haze low down
+  float a = exp(-k1 * max(y0, 0.)) * (abs(dy) > .5 ? (1. - exp(-k1 * dy)) / (k1 * dy) : 1.), b = exp(-k2 * max(y0, 0.)) * (abs(dy) > .5 ? (1. - exp(-k2 * dy)) / (k2 * dy) : 1.);
+  vec3 od = L * (vec3(.000040, .000062, .000112) * a + vec3(.000085) * b); vec3 T = exp(-od);
+  vec3 s = skyLut(normalize(vec3(d.x, max(d.y, .012) , d.z)));
+  return c * T + s * (1. - T);
+}`;
+
+const LIGHTS = THREE.ShaderChunk.lights_fragment_begin.replace('getSunLightInfo( sunLight, directLight );', 'getSunLightInfo( sunLight, directLight ); directLight.color *= bfSun;')
+  .replace(/(getSunShadow\([^;]*;\s*#endif)/, '$1\n bfLit = directLight.color;');
+if (!LIGHTS.includes('bfLit =')) console.warn('showcase: the sun patch did not take');
+
+/**
+ * Dress a standard material. o: { surface (GLSL: may set alb, nW (world normal), rough, metal, ao, thru (light through it), sunK),
+ * pars, vpars, vertex (GLSL after begin_vertex: may change transformed / vNw), uniforms, key }
+ */
+export function lit(mat, o = {}) {
+  const prev = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, r) => {
+    prev?.call(mat, sh, r);
+    Object.assign(sh.uniforms, G, o.uniforms || {});
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${o.vcommon ? COMMON : ''}\nvarying vec3 vW;\n${o.vpars || ''}`)
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n${o.vnormal || ''}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${o.vertex || ''}`)
+      .replace('#include <fog_vertex>', '#include <fog_vertex>\n{ vec4 q = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nq = instanceMatrix * q;\n#endif\nvW = (modelMatrix * q).xyz; }');
+    let f = sh.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON}\nvarying vec3 vW; vec3 bfLit = vec3(0.);\n${o.pars || ''}`)
+      .replace('#include <lights_fragment_begin>', `float bfSun = 1., bfOpen = 1.; { vec2 fu = fieldUV(vW.xz); vec4 L = texture2D(uLight, fu); float up = vW.y - landLin(vW.xz), k = clamp(up / 14., 0., 1.);
+          bfSun = mix(L.r, max(L.r, smoothstep(0., .35, L.r)), k); bfOpen = mix(L.g, 1., k * .6); if (up < -3. && vW.y > 20.) { bfSun = 0.; bfOpen = .16; } if (max(abs(vW.x), abs(vW.z)) > 2040.) { bfSun = 1.; bfOpen = 1.; } bfSun *= cloudShade(vW.xz); }
+        ${LIGHTS}`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        { float occ = ao * bfOpen; reflectedLight.indirectDiffuse *= occ; reflectedLight.indirectSpecular *= clamp(pow(occ + .15, 1. + 2. * (1. - material.roughness)), 0., 1.);
+          vec3 Lv = normalize((viewMatrix * vec4(uSunDir, 0.)).xyz); float back = max(dot(-normal, Lv), 0.) * .7 + .3 * pow(max(dot(normalize(vViewPosition), -Lv), 0.), 4.);
+          reflectedLight.directDiffuse += bfLit * thru * back * RECIPROCAL_PI;
+          // the sunlit ground's light coming back up under things
+          reflectedLight.indirectDiffuse += material.diffuseColor * uSunCol * bfSun * .018 * max(0., .55 - .45 * inverseTransformDirection(normal, viewMatrix).y) * ao; }`)
+      .replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb = air(gl_FragColor.rgb, vW);');
+    if (o.surface) f = f.replace('#include <map_fragment>', `vec3 alb = diffuseColor.rgb, nW = normalize(inverseTransformDirection(normalize(vNormal), viewMatrix)), thru = vec3(0.); float rough = roughness, metal = metalness, ao = 1.;
+        ${o.twoSided ? 'if (!gl_FrontFacing) nW = -nW;' : ''}\n${o.surface}\ndiffuseColor.rgb = alb;`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metal;')
+      .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(nW, 0.)).xyz);');
+    else f = f.replace('#include <map_fragment>', 'vec3 thru = vec3(0.); float ao = 1.;\n#include <map_fragment>');
+    sh.fragmentShader = f;
+  };
+  const k0 = mat.customProgramCacheKey?.bind(mat);
+  mat.customProgramCacheKey = () => `sc:${o.key || ''}:${prev && k0 ? k0() : ''}`;
+  return mat;
+}
+
+/** Texture layers (js/showcase/textures.js) and the reads that use them. */
+export const LAYER = { rock: 0, sand: 1, turf: 2, gravel: 3, asphalt: 4, canopy: 5 };
+export const SURF = /* glsl */`
+struct Surf { vec3 a; float h; vec3 n; float r; float o; };
+Surf readS(vec2 uv, float l){ vec4 a = texture(uAlb, vec3(uv, l)), b = texture(uNrm, vec3(uv, l)); Surf s; s.a = a.rgb * a.rgb; s.h = a.a; vec2 q = b.xy * 2. - 1.; s.n = vec3(q, sqrt(max(.05, 1. - dot(q, q)))); s.r = b.z; s.o = b.w; return s; }
+Surf mixS(Surf x, Surf y, float t){ x.a = mix(x.a, y.a, t); x.h = mix(x.h, y.h, t); x.n = mix(x.n, y.n, t); x.r = mix(x.r, y.r, t); x.o = mix(x.o, y.o, t); return x; }
+// flat ground: n is (x, z, up); two turned copies so the tile never shows
+Surf flatS(vec2 p, float m, float l){ Surf a = readS(p / m, l); vec2 q = mat2(.8, .6, -.6, .8) * p / (m * 2.7) + .37; Surf b = readS(q, l); b.n.xy = mat2(.8, -.6, .6, .8) * b.n.xy; float t = smoothstep(.35, .65, texture2D(uNoise, p / 37.).g); return mixS(a, b, t * .75); }
+vec3 bend(vec3 nW, vec3 t){ return normalize(vec3(nW.x + t.x * nW.y, nW.y * t.z, nW.z + t.y * nW.y)); }
+// steep rock: the two best of three projections; returns the world normal in .n
+Surf triS(vec3 p, vec3 nW, float m, float l){ vec3 w = pow(abs(nW), vec3(5.)); w /= w.x + w.y + w.z; Surf s; s.a = vec3(0.); s.h = 0.; s.n = vec3(0.); s.r = 0.; s.o = 0.;
+  if (w.x > .06) { Surf q = readS(p.zy / m, l); vec3 n = vec3(nW.x, nW.y + q.n.y, nW.z + q.n.x); s.a += q.a * w.x; s.h += q.h * w.x; s.n += normalize(n) * w.x; s.r += q.r * w.x; s.o += q.o * w.x; }
+  if (w.y > .06) { Surf q = readS(p.xz / m, l); vec3 n = vec3(nW.x + q.n.x, nW.y, nW.z + q.n.y); s.a += q.a * w.y; s.h += q.h * w.y; s.n += normalize(n) * w.y; s.r += q.r * w.y; s.o += q.o * w.y; }
+  if (w.z > .06) { Surf q = readS(p.xy / m, l); vec3 n = vec3(nW.x + q.n.x, nW.y + q.n.y, nW.z); s.a += q.a * w.z; s.h += q.h * w.z; s.n += normalize(n) * w.z; s.r += q.r * w.z; s.o += q.o * w.z; }
+  float t = 1. / max(.2, (w.x > .06 ? w.x : 0.) + (w.y > .06 ? w.y : 0.) + (w.z > .06 ? w.z : 0.)); s.a *= t; s.h *= t; s.r *= t; s.o *= t; s.n = normalize(s.n); return s; }
+Surf rockS(vec3 p, vec3 nW, float far){ Surf a = triS(p, nW, 2.6, 0.), b = triS(p + 3.1, nW, 13., 0.); float k = clamp(far / 70., 0., 1.); a.a = mix(a.a * (.55 + b.h * .9), b.a, k); a.n = normalize(mix(a.n + (b.n - nW) * .8, b.n, k)); a.o *= mix(.55 + .45 * b.o, 1., k * .5); a.r = mix(a.r, b.r, k); return a; }
+`;

@@ -1,0 +1,64 @@
+// The showcase's sky: sunlight scattered through real air (worked out once into a small table for the ride's fixed sun), the
+// clouds marched offline (tools/showcase/clouds.c), the sun's disc, and the light all of it casts (the environment map).
+import * as THREE from '../../vendor/three.js';
+import { G, SUN, COMMON } from './lit.js';
+
+const RAY = [5.8e-6, 13.5e-6, 33.1e-6], OZ = [.65e-6, 1.88e-6, .085e-6], MIE = 7.5e-6, HR = 8000, HM = 1300, RE = 6371000, RA = 6431000, E = 21;
+const len = (oy, dy) => { const b = oy * dy; return -b + Math.sqrt(b * b - oy * oy + RA * RA); };
+function depth(y, mu) {                                                    // [air, haze, ozone] along a ray to space
+  const L = len(y, mu), n = 10, o = [0, 0, 0];
+  for (let i = 0; i < n; i++) { const t = L * ((i + .5) / n) ** 2, dt = (L * (2 * i + 1)) / (n * n), h = Math.sqrt(y * y + t * t + 2 * y * t * mu) - RE; o[0] += Math.exp(-h / HR) * dt; o[1] += Math.exp(-h / HM) * dt; o[2] += Math.max(0, 1 - Math.abs(h - 25000) / 15000) * dt; }
+  return o;
+}
+const through = (o, c) => Math.exp(-(RAY[c] * o[0] + MIE * 1.1 * o[1] + OZ[c] * o[2]));
+/** The sun's colour at the sea. */
+export function sunColour() { const o = depth(RE + 20, SUN.y); return new THREE.Color(...[0, 1, 2].map((c) => through(o, c) * E)); }
+export function skyTable(W = 128, Hh = 64) {
+  const px = new Float32Array(W * Hh * 4), r0 = RE + 20;
+  for (let j = 0; j < Hh; j++) {
+    const e = j / (Hh - 1), dy = Math.max(.0008, e * e), hz = Math.sqrt(1 - dy * dy);
+    for (let i = 0; i < W; i++) {
+      const a = ((i + .5) / W) * Math.PI * 2, dx = Math.cos(a) * hz, dz = Math.sin(a) * hz, mu = dx * SUN.x + dy * SUN.y + dz * SUN.z;
+      const pr = .0597 * (1 + mu * mu), g = .78, pm = .1194 * ((1 - g * g) * (1 + mu * mu)) / ((2 + g * g) * (1 + g * g - 2 * g * mu) ** 1.5);
+      const L = Math.min(len(r0, dy), 400000), n = 22, od = [0, 0, 0], sum = [0, 0, 0];
+      for (let k = 0; k < n; k++) {
+        const t = L * ((k + .5) / n) ** 2, dt = (L * (2 * k + 1)) / (n * n), y = Math.sqrt(r0 * r0 + t * t + 2 * r0 * t * dy), h = y - RE, mus = (r0 * SUN.y + t * mu) / y;
+        const R = Math.exp(-h / HR), M = Math.exp(-h / HM); od[0] += R * dt; od[1] += M * dt; od[2] += Math.max(0, 1 - Math.abs(h - 25000) / 15000) * dt;
+        const s = depth(y, mus);
+        for (let c = 0; c < 3; c++) { const T = through([od[0] + s[0], od[1] + s[1], od[2] + s[2]], c), Tv = through(od, c); sum[c] += dt * (T * (RAY[c] * R * pr + MIE * M * pm) + Tv * (RAY[c] * R + MIE * M) * .024 * (.6 + SUN.y)); }
+      }
+      const q = (j * W + i) * 4; for (let c = 0; c < 3; c++) px[q + c] = sum[c] * E; px[q + 3] = 1;
+    }
+  }
+  const t = new THREE.DataTexture(px, W, Hh, THREE.RGBAFormat, THREE.FloatType); const h = new Uint16Array(px.length); for (let i = 0; i < h.length; i++) h[i] = THREE.DataUtils.toHalfFloat(px[i]);
+  t.image.data = h; t.type = THREE.HalfFloatType; t.wrapS = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
+  return t;
+}
+
+/** The sky as a function of direction, clouds and all (the sky itself, and what the sea reflects). lod softens the clouds. */
+export const SKY_GLSL = /* glsl */`
+uniform sampler2D uClouds;
+vec3 skyFull(vec3 d, float lod){ vec3 s = skyLut(d); if (d.y < 0.) return s; float el = asin(clamp(d.y, 0., 1.)); vec2 uv = vec2(atan(d.z, d.x) / PI2x + uTime * .0000035, sqrt(el / 1.5707963)); uv.y = clamp(uv.y, .001, .999);
+  vec3 c = textureLod(uClouds, uv, lod).rgb; vec3 lit = uSunCol * (c.r * c.r * 6. / 3.14159 * .62) + uSkyAmb * c.g * .92; float far = exp(-max(0., 1200. / max(d.y, .02) - 2500.) * .0000165);
+  return s * (1. - c.b) + mix(s * c.b, lit, far); }`;
+
+export function makeSky(renderer) {
+  G.uSky.value = skyTable(); G.uSunCol.value.copy(sunColour());
+  { const h = G.uSky.value.image.data, f = THREE.DataUtils.fromHalfFloat; let r = 0, g = 0, b = 0, w = 0; for (let j = 8; j < 64; j++) for (let i = 0; i < 128; i++) { const q = (j * 128 + i) * 4, k = j; r += f(h[q]) * k; g += f(h[q + 1]) * k; b += f(h[q + 2]) * k; w += k; } G.uSkyAmb.value.setRGB(r / w, g / w, b / w); }
+  const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { ...G, uDisc: { value: 1 }, uGround: { value: 0 } },
+    vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww; }',
+    fragmentShader: `${COMMON}${SKY_GLSL} varying vec3 vD; uniform float uDisc, uGround;
+      void main(){ vec3 d = normalize(vD); vec3 c = skyFull(vec3(d.x, max(d.y, 0.), d.z), 0.); float mu = dot(d, uSunDir);
+        float el = asin(clamp(d.y, 0., 1.)); float cov = textureLod(uClouds, vec2(atan(d.z, d.x) / PI2x + uTime * .0000035, sqrt(el / 1.5707963)), 0.).b;
+        c += uDisc * uSunCol * (smoothstep(.99994, .99997, mu) * 60. + .9 * pow(max(mu, 0.), 900.) + .10 * pow(max(mu, 0.), 60.)) * (1. - cov * .96);
+        if (uGround > .5 && d.y < 0.) c = mix(c, vec3(.030, .050, .045) * (uSunCol * .32 + uSkyAmb) , smoothstep(0., -.08, d.y));
+        if (uCam.y < -1.5 && uGround < .5) c = vec3(.006, .085, .115) * uSkyAmb.g * 1.6;
+        gl_FragColor = vec4(c, 1.); }` });
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), mat); mesh.name = 'Sky'; mesh.frustumCulled = false; mesh.renderOrder = -5;
+  /** The light the sky casts, once the clouds are in. */
+  const environment = () => {
+    const pm = new THREE.PMREMGenerator(renderer), s = new THREE.Scene(); mat.uniforms.uDisc.value = 0; mat.uniforms.uGround.value = 1; s.add(mesh);
+    const rt = pm.fromScene(s, 0, .1, 10); mat.uniforms.uDisc.value = 1; mat.uniforms.uGround.value = 0; s.remove(mesh); pm.dispose(); return rt;
+  };
+  return { mesh, environment, dispose() { mesh.geometry.dispose(); mat.dispose(); G.uSky.value?.dispose(); } };
+}

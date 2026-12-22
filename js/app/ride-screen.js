@@ -436,6 +436,7 @@ async function openWorld(route) {
     //  measures the heap this way; ?keepGeometry=1 keeps it)
     (await import('../world/toolbox/core/release.js')).setGeometryRelease(!new URLSearchParams(location.search).has('keepGeometry'));
     if (base.velodrome) WorldClass = (await import('../world/velodrome-world.js')).VelodromeWorld;   // [1.4.0] the indoor arena
+    else if (base.showcase) WorldClass = (await import('../showcase/world.js')).ShowcaseWorld;   // [showcase] Isla Ceniza: its own renderer
     else if (base.graph) WorldClass = (await import('../world/graph-world.js')).GraphWorld;   // [pgh] a free-ride road graph: its own light world
     else if (base.endless) WorldClass = (await import('../world/endless-world.js')).EndlessWorld;   // [endless] generated as you ride
     else {

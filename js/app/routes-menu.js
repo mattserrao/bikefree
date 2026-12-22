@@ -30,6 +30,10 @@ const ENDLESS_ROUTE = { id: 'builtin-endless', routeId: 'endless', kind: 'route'
 // laps as a route, and the default scenery for the FTP test and the workouts
 const VELODROME_ITEM = { id: 'builtin-velodrome', routeId: 'velodrome', kind: 'route', name: 'Velodrome', park: 'Indoor arena · 1 km wooden figure 8', group: 'Scenic routes — 3D',
   velodrome: true, stage: 'production', tags: ['flat'], outline: velodromeOutline(12), note: 'An indoor arena: a 1 km wooden figure 8, banked in both bends, one straight over the other on a bridge — flat to ride all the way round. The home of the FTP test and the workouts.' };
+// [showcase] the graphics showcase (js/showcase/): an invented volcanic island, drawn by its own renderer
+const SHOWCASE_ITEM = { id: 'builtin-showcase', routeId: 'showcase', kind: 'route', name: 'Isla Ceniza', park: SHOWCASE_PARK, group: 'Scenic routes — 3D',
+  showcase: true, stage: 'production', tags: ['varied'], outline: showcaseOutline(60), note: 'Graphics showcase, first look: a loop round a volcanic island. The first 1.4 km, the black-sand coast, is finished; the rest is a rough draft.' };
+import { showcaseOutline, SHOWCASE_PARK } from '../showcase/course.js';
 let routeItems = [];
 import { velodromeOutline } from '../velodrome/track.js';
 let parkItems = null;
@@ -98,7 +102,7 @@ async function refreshRouteList(selectId) {
   const [library, parks] = await Promise.all([store.listLibrary('route').catch(() => []), loadParks(), loadIdeas()]);
   const mine = library.map((r) => ({ ...r, group: 'My routes' }));
   // a city loop with a network is listed as its presets (the loop itself is one of them); it stays a scenery choice
-  routeItems = [VELODROME_ITEM, ENDLESS_ROUTE, ...parks, ...netItems, ...mine];   // (Demo Hills off the list — user, 25 Nov: "The other maps should be removed"; its files stay for the tests)
+  routeItems = [SHOWCASE_ITEM, VELODROME_ITEM, ENDLESS_ROUTE, ...parks, ...netItems, ...mine];   // (Demo Hills off the list — user, 25 Nov: "The other maps should be removed"; its files stay for the tests)
   if (selectId || !routeItems.some((r) => r.id === selectedRouteId)) selectedRouteId = selectId || defaultRouteId(routeItems);
   // The list shows straight from the catalog (PLAN 7.11): a park's numbers and outline are baked into it
   // (tools/build_routes.mjs), so no GPX or scenery is fetched first. Scenery loads when a ride starts (openWorld).

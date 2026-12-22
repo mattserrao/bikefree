@@ -85,7 +85,7 @@ function factNow(it) {
       const country = /\b(CA|California|Montana|Pennsylvania|New York|Utah|Camillus|Skaneateles|Pittsburgh|PGH|CNY|SKAN)\b/.test(`${it.park} ${it.name}`) ? 'United States' : countryOf(`${it.park || ''} ${it.name || ''}`);
       const cc = CC[country] || (country === 'Abroad' ? 'US' : country.slice(0, 2).toUpperCase());
       const [where, ...rest] = String(it.name || '').replace(' (built-in)', '').split(' · ');
-      const region = it.group === 'My routes' || it.custom ? 'mine' : it.baseId === 'builtin-graph-longvalley' ? 'brumes' : it.velodrome || it.endless ? 'other' : country === 'Hawaii' ? 'hawaii' : REGION_OF[cc] || 'other';
+      const region = it.group === 'My routes' || it.custom ? 'mine' : it.baseId === 'builtin-graph-longvalley' ? 'brumes' : it.velodrome || it.endless || it.showcase ? 'other' : country === 'Hawaii' ? 'hawaii' : REGION_OF[cc] || 'other';
       const tags = new Set(it.tags || []);
       const kind = tags.has('out-and-back') ? 'Out & back' : tags.has('loop') || tags.has('laps') ? 'Loop' : it.stats?.oneWay ? 'Point to point' : null;
       return { id: it.id, item: it, name: rest.length && it.graph ? rest.join(' · ') : it.name.replace(' (built-in)', ''),
