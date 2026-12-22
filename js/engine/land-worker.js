@@ -4,7 +4,7 @@
 import { makeRealCoastLandscape } from '../world/toolbox/landscape/real-terrain.js';
 import { makeProjection } from '../world/geo.js';
 import { makeRouteIndex } from '../world/toolbox/core/geo.js';
-import { bank } from './shoulder.js';
+import { bank, under } from './shoulder.js';
 import { denseRoad } from '../world/toolbox/core/road-align.js';
 
 let L = null, T = null, P = null, sun = [0, 1, 0], seg = null, segY = null, segGrid = null, houses = null, far = null, O = null, sea = -1e9;
@@ -44,7 +44,7 @@ const N = 128, C = 2;
 function tile(ti, tj) {
   const x0 = ti * 256 - 2048, z0 = tj * 256 - 2048, segs = roadSegs(x0, z0, x0 + 256, z0 + 256, 48), near = segs.length > 0, near0 = near, W = N + 2, H = new Float32Array(N * N), full = new Float32Array(W * W), info = new Uint16Array(N * N * 4), road = new Float32Array(W * W).fill(40), lay = near0 ? new Float32Array(W * W).fill(NaN) : null;
   // the landscape itself: every cell by the road, every 8 m elsewhere (its own data is 10 m) with a smooth curve between
-  if (near) { for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) { const x = x0 + (i - 1) * C, z = z0 + (j - 1) * C; let d = 1600, b = -1; for (const k of segs) { const q = segD2(k, x, z); if (q < d) { d = q; b = k; } } road[j * W + i] = Math.sqrt(d); if (b >= 0 && d < 121) { const a = b * 4, dx = seg[a + 2] - seg[a], dz = seg[a + 3] - seg[a + 1], t = Math.max(0, Math.min(1, ((x - seg[a]) * dx + (z - seg[a + 1]) * dz) / (dx * dx + dz * dz || 1))); lay[j * W + i] = segY[b * 2] + (segY[b * 2 + 1] - segY[b * 2]) * t + .12 - bank(road[j * W + i]); } } }
+  if (near) { for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) { const x = x0 + (i - 1) * C, z = z0 + (j - 1) * C; let d = 1600, b = -1; for (const k of segs) { const q = segD2(k, x, z); if (q < d) { d = q; b = k; } } road[j * W + i] = Math.sqrt(d); if (b >= 0 && d < 121) { const a = b * 4, dx = seg[a + 2] - seg[a], dz = seg[a + 3] - seg[a + 1], t = Math.max(0, Math.min(1, ((x - seg[a]) * dx + (z - seg[a + 1]) * dz) / (dx * dx + dz * dz || 1))); lay[j * W + i] = segY[b * 2] + (segY[b * 2 + 1] - segY[b * 2]) * t + .12 - bank(road[j * W + i]) - under(road[j * W + i]); } } }
   const G = 37, S = 8, g = new Float32Array(G * G); for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const x = x0 + (i - 2) * S, z = z0 + (j - 2) * S; g[j * G + i] = near ? L.heightAt(x, z) : base(x, z); }
   const cub = (t) => [.5 * (-t + 2 * t * t - t ** 3), .5 * (2 - 5 * t * t + 3 * t ** 3), .5 * (t + 4 * t * t - 3 * t ** 3), .5 * (-t * t + t ** 3)], K = [0, .25, .5, .75].map(cub);
   const smooth = (i, j) => { const a = i + 7, b = j + 7, gi = a >> 2, gj = b >> 2, u = K[a & 3], v = K[b & 3]; let r = 0; for (let m = 0; m < 4; m++) { const q = (gj - 1 + m) * G + gi - 1; r += v[m] * (u[0] * g[q] + u[1] * g[q + 1] + u[2] * g[q + 2] + u[3] * g[q + 3]); } return r; };   // (grid index 2 is x0; i = 1 is x0)

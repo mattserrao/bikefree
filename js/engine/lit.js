@@ -48,7 +48,7 @@ vec3 air(vec3 c, vec3 w){
   return c * T + s * (1. - T);
 }`;
 
-const LIGHTS = THREE.ShaderChunk.lights_fragment_begin.replace('getSunLightInfo( sunLight, directLight );', 'getSunLightInfo( sunLight, directLight ); directLight.color *= bfSun;')
+const LIGHTS = THREE.ShaderChunk.lights_fragment_begin.replace('getSunLightInfo( sunLight, directLight );', 'getSunLightInfo( sunLight, directLight ); directLight.color *= bfSun; bfRaw = directLight.color;')
   .replace(/(getSunShadow\([^;]*;\s*#endif)/, '$1\n bfLit = directLight.color;');
 if (!LIGHTS.includes('bfLit =')) console.warn('showcase: the sun patch did not take');
 
@@ -65,14 +65,14 @@ export function lit(mat, o = {}) {
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n${o.vnormal || ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${o.vertex || ''}`)
       .replace('#include <fog_vertex>', '#include <fog_vertex>\n{ vec4 q = vec4(transformed, 1.);\n#ifdef USE_BATCHING\nq = batchingMatrix * q;\n#endif\n#ifdef USE_INSTANCING\nq = instanceMatrix * q;\n#endif\nvW = (modelMatrix * q).xyz; }');
-    let f = sh.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON}\nvarying vec3 vW; vec3 bfLit = vec3(0.); float bfGloss = 1.;\n${o.pars || ''}`)
+    let f = sh.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON}\nvarying vec3 vW; vec3 bfLit = vec3(0.), bfRaw = vec3(0.); float bfGloss = 1.;\n${o.pars || ''}`)
       .replace('#include <lights_fragment_begin>', `float bfSun = 1., bfOpen = 1.; { vec4 L = lightAt(vW.xz); float up = vW.y - landLin(vW.xz), k = clamp(up / 14., 0., 1.);
           bfSun = mix(L.r, max(L.r, smoothstep(0., .35, L.r)), k); bfOpen = mix(L.g, 1., k * .6); ${o.ground ? '' : 'if (up < -3. && vW.y > uSea + 20.) { bfSun = 0.; bfOpen = .16; }'} bfSun *= cloudShade(vW.xz); }
         ${LIGHTS}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         { float occ = ao * bfOpen; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, vec3(dot(reflectedLight.indirectDiffuse, vec3(.3, .59, .11))) * (material.diffuseColor / max(dot(material.diffuseColor, vec3(.3, .59, .11)), 1e-3)) * vec3(.96, 1., 1.10), uShade); reflectedLight.indirectDiffuse *= occ; reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, vec3(dot(reflectedLight.indirectSpecular, vec3(.3, .59, .11))) * vec3(.97, 1., 1.06), uShade * .8); reflectedLight.directSpecular *= bfGloss; reflectedLight.indirectSpecular *= bfGloss * clamp(pow(occ + .15, 1. + 2. * (1. - material.roughness)), 0., 1.);
           vec3 Lv = normalize((viewMatrix * vec4(uSunDir, 0.)).xyz); float back = max(dot(-normal, Lv), 0.) * .7 + .3 * pow(max(dot(normalize(vViewPosition), -Lv), 0.), 4.);
-          reflectedLight.directDiffuse += bfLit * thru * back * RECIPROCAL_PI;
+          reflectedLight.directDiffuse += mix(bfLit, bfRaw, uShade * .6) * thru * back * RECIPROCAL_PI;
           // the sunlit ground's light coming back up under things
           reflectedLight.indirectDiffuse += material.diffuseColor * uSunCol * bfSun * .018 * max(0., .55 - .45 * inverseTransformDirection(normal, viewMatrix).y) * ao; }`)
       .replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb = air(gl_FragColor.rgb, vW);');
