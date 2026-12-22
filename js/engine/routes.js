@@ -8,8 +8,8 @@ export const ENGINE_ROUTES = {
   snaefell: { green: .98, ground: { turf: '#40591f', dry: '#5d6630' }, under: { shrub: .5, sage: .7, grass: 1.1, sageC: ['#5a4a4e', '#7c6470'] } },
   uyuni: { ground: { turf: '#d8d2c4', dry: '#d2c9b6', soil: '#cfc8ba', rock: '#8d6a52', green: 0, salt: 1, beach: 0 }, under: { grass: 0, sage: 0, shrub: 0, flower: 0, stones: 0 } },
 };
-/** Not redrawn: a city by night-and-day hand work of its own. */
-export const CLASSIC_ONLY = new Set(['osnabrueck']);
+/** Not redrawn here: the city ride-throughs with builders of their own (Pittsburgh is being remade on its own branch). */
+export const CLASSIC_ONLY = { has: (id) => /^(osnabrueck|pittsburgh)/.test(id) };
 /** Whether this ride is drawn by the engine: on computers, unless the rider chose Classic (Settings, the pause menu, or ?engine=classic). */
 export function engineFor(route, settings) {
   const id = route?.id, ask = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('engine'); } catch { return null; } })(), ua = globalThis.navigator?.userAgent || '', phone = /iPhone|iPad|iPod|Android|Mobile/.test(ua) || (/Macintosh/.test(ua) && (globalThis.navigator?.maxTouchPoints || 0) > 1);

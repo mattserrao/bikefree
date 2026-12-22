@@ -3211,14 +3211,14 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | textures/ktx2/asphalt-patched-nra.ktx2 | 313 | — |
 | textures/ktx2/asphalt-worn-albedo.ktx2 | 307 | js/world/toolbox/materials/pbr-sets.js |
 | textures/ktx2/asphalt-worn-nra.ktx2 | 317 | js/world/toolbox/materials/pbr-sets.js |
-| textures/ktx2/cobble-albedo.ktx2 | 138 | centralpark, flanders, glockner, js/app/ride-screen.js, js/app/settings-ui.js, js/kit/catalog.js |
-| textures/ktx2/cobble-nra.ktx2 | 109 | centralpark, flanders, glockner, js/app/ride-screen.js, js/app/settings-ui.js, js/kit/catalog.js |
+| textures/ktx2/cobble-albedo.ktx2 | 138 | centralpark, flanders, glockner, js/app/ride-screen.js, js/app/settings-ui.js, js/engine/ground.js |
+| textures/ktx2/cobble-nra.ktx2 | 109 | centralpark, flanders, glockner, js/app/ride-screen.js, js/app/settings-ui.js, js/engine/ground.js |
 | textures/ktx2/concrete-albedo.ktx2 | 265 | chapmans, cny, js/world/graph-bridges.js, js/world/graph-world.js, js/world/graph/tile-builder.js, js/world/toolbox/city/city.js |
 | textures/ktx2/concrete-nra.ktx2 | 185 | chapmans, cny, js/world/graph-bridges.js, js/world/graph-world.js, js/world/graph/tile-builder.js, js/world/toolbox/city/city.js |
 | textures/ktx2/dirt-path-albedo.ktx2 | 216 | — |
 | textures/ktx2/dirt-path-nra.ktx2 | 219 | — |
-| textures/ktx2/gravel-albedo.ktx2 | 352 | alpedhuez, angliru, cny, goingtothesun, hetchhetchy, js/kit/catalog.js |
-| textures/ktx2/gravel-nra.ktx2 | 332 | alpedhuez, angliru, cny, goingtothesun, hetchhetchy, js/kit/catalog.js |
+| textures/ktx2/gravel-albedo.ktx2 | 352 | alpedhuez, angliru, cny, goingtothesun, hetchhetchy, js/engine/ground.js |
+| textures/ktx2/gravel-nra.ktx2 | 332 | alpedhuez, angliru, cny, goingtothesun, hetchhetchy, js/engine/ground.js |
 | textures/ktx2/leaf-litter-albedo.ktx2 | 335 | js/world/toolbox/effects/index.js |
 | textures/ktx2/leaf-litter-nra.ktx2 | 309 | js/world/toolbox/effects/index.js |
 | textures/ktx2/lv-cloud.ktx2 | 228 | js/world/toolbox/materials/lv-trim.js, longvalley |
@@ -3476,7 +3476,7 @@ Map-owned modules (built for one map; their pieces are still usable through thei
 | `life/park-life.js` | `ParkLife` | Central Park's life round the drive (NYC alive pass, user 5 Dec 2026: items 6–12), on a map whose profile asks |
 | `life/population.js` | `PEDESTRIANS` `CYCLIST_SHARE` `OLD_STYLE_CYCLISTS` `cyclists` `pedestrians` | One place for how many people are about (user, 27 Nov: "remove all pedestrians. Reduce cyclists by 50%"). |
 | `life/race-boards.js` | `BLUE` `COUNTRIES` `countryOf` `boardAtlas` | Race-day boards that belong to their place: the route's name, its region, its country's flag and the country's own cheers, in the country's colours |
-| `life/race-day.js` | `RaceDay` | Race day: the road as it is when the Tour comes through — closed to traffic and lined with people. Crowds by |
+| `life/race-day.js` | `flagAtlas` `RaceDay` | Race day: the road as it is when the Tour comes through — closed to traffic and lined with people. Crowds by |
 | `life/race-riders.js` | `RACE_NEAR` `RACE_SHADOWS` `PLATES` `RaceRiders` | A race's field in the 3D world ([features, 12 Dec 2026], owner: "bots must be cheap (instanced/LOD figures; physics at |
 | `life/regional-dress.js` | `dressFor` | What a place's people wear: randomLook's options by country. [vehicles and people plan, step 4, 21 Dec 2026] |
 | `life/regional-herds.js` | `herdsFor` `planHerds` `RegionalHerds` | The regions' own animals along a country route. [route polish 5, 17 Dec 2026 — the owner: "Animals that fit the region"; 37 routes had nothing moving] |
