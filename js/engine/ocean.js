@@ -1,9 +1,9 @@
-// The showcase's sea: three bands of waves worked out on the graphics card every frame (an FFT ocean), swell that stands up
+// The engine's sea: three bands of waves worked out on the graphics card every frame (an FFT ocean), swell that stands up
 // and breaks on the beaches, foam that lives where the water folds, and colour from the depth of water under it.
 import * as THREE from '../../vendor/three.js';
 import { G, COMMON } from './lit.js';
 import { SKY_GLSL } from './sky.js';
-import { ringGeometry, RING } from './land.js';
+import { ringGeometry, RING } from './rings.js';
 
 const N = 256, SIZE = [257, 61, 14.3], CUT = [[0, 6.2831 / 61 * 4], [6.2831 / 61 * 4, 6.2831 / 14.3 * 4], [6.2831 / 14.3 * 4, 1e9]], WIND = Math.atan2(-.62, -.78);
 function spectrum() {
@@ -51,19 +51,19 @@ export function makeOcean(renderer) {
     return vec4(A * crest, A * crest * crest * 1.35 * (1. - .8 * brk), foam, brk); }`;
   const mat = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: true, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     vertexShader: `${COMMON}${RING} uniform sampler2D uW[3]; ${SURF} varying vec3 vW; varying vec2 vP; varying float vUp;
-      void main(){ vec2 p = ringAt(position); vP = p; float r = distance(p, uCam.xz), sd = max(abs(p.x), abs(p.y)) > 2030. ? -300. : shoreAt(p); float dep = max(0., -(max(abs(p.x), abs(p.y)) > 2030. ? -50. : landLin(p)));
+      void main(){ vec2 p = ringAt(position); vP = p; float r = distance(p, uCam.xz), sd = shoreAt(p); float dep = max(0., uSea - landLin(p));
         float calm = mix(.10, 1., smoothstep(.6, 11., dep)); vec3 d = textureLod(uW[0], p / ${SIZE[0].toFixed(2)}, 0.).xyz * calm * smoothstep(3200., 900., r) + textureLod(uW[1], p / ${SIZE[1].toFixed(2)}, 0.).xyz * calm * smoothstep(420., 120., r) + textureLod(uW[2], p / ${SIZE[2].toFixed(2)}, 0.).xyz * smoothstep(70., 20., r) * calm;
         vec4 b = roller(p, sd, uTime); vec2 g = vec2(shoreAt(p + vec2(9., 0.)) - shoreAt(p - vec2(9., 0.)), shoreAt(p + vec2(0., 9.)) - shoreAt(p - vec2(0., 9.))); g = sd < -299. ? vec2(0.) : normalize(g + 1e-5);
-        float run = .20 + .30 * sin(uTime * .766 + texture2D(uNoise, p / 170.).g * 11.) ; vec3 q = vec3(p.x, 0., p.y) + d; q.y += b.x + run * smoothstep(-26., -4., sd); q.xz += g * b.y; vUp = d.y + b.x; vW = q; gl_Position = projectionMatrix * viewMatrix * vec4(q, 1.); }`,
+        float run = .20 + .30 * sin(uTime * .766 + texture2D(uNoise, p / 170.).g * 11.) ; vec3 q = vec3(p.x, uSea, p.y) + d; q.y += b.x + run * smoothstep(-26., -4., sd); q.xz += g * b.y; vUp = d.y + b.x; vW = q; gl_Position = projectionMatrix * viewMatrix * vec4(q, 1.); }`,
     fragmentShader: `${COMMON}${SKY_GLSL} uniform sampler2D uW[3], uD[3]; ${SURF} varying vec3 vW; varying vec2 vP; varying float vUp;
       float D(float nh, float a){ float x = nh * nh * (a - 1.) + 1.; return a / (3.14159 * x * x); }
-      void main(){ vec3 V = uCam - vW; float R = length(V); V /= R; bool out_ = max(abs(vW.x), abs(vW.z)) > 2030.; float ground = out_ ? -50. : landLin(vW.xz), dep = max(0., vW.y - ground), still = max(0., -ground), sd = out_ ? -300. : shoreAt(vP);
+      void main(){ vec3 V = uCam - vW; float R = length(V); V /= R; float ground = landLin(vW.xz), dep = max(0., vW.y - ground), still = max(0., uSea - ground), sd = shoreAt(vP);
         float calm = mix(.16, 1., smoothstep(.4, 9., still)); vec4 a = texture2D(uD[0], vP / ${SIZE[0].toFixed(2)}), b = texture2D(uD[1], vP / ${SIZE[1].toFixed(2)}), c = texture2D(uD[2], vP / ${SIZE[2].toFixed(2)}); vec4 c2 = texture2D(uD[2], mat2(.8, .6, -.6, .8) * vP / 5.3 + uTime * .01);
         vec2 s = a.xy * calm + b.xy * calm + (c.xy + c2.xy * .5) * mix(.45, 1., calm); vec3 geo = normalize(cross(dFdy(vW), dFdx(vW))); if (geo.y < 0.) geo = -geo; vec4 br = roller(vP, sd, uTime);
         float surf = smoothstep(-95., -60., sd) * smoothstep(400., 120., R); vec3 n = normalize(vec3(-s.x, 1., -s.y)); n = normalize(mix(n, normalize(geo + vec3(-b.x - c.x, 0., -b.y - c.y) * .5), surf * .85)); if (dot(n, V) < .02) n = normalize(n + V * (.03 - dot(n, V)));
         float var = max(0., a.w - dot(a.xy, a.xy)) + max(0., b.w - dot(b.xy, b.xy)) + max(0., c.w - dot(c.xy, c.xy)) + .0012; float alpha2 = clamp(var * 1.6, .0012, .09);
         float nv = max(dot(n, V), .02), F = .02 + .98 * pow(1. - nv, 5.) / (1. + 9. * sqrt(alpha2)); vec3 r = reflect(-V, n); r.y = abs(r.y); r = normalize(r + vec3(0., sqrt(alpha2) * .35, 0.)); vec3 refl = skyFull(r, 2.5 + sqrt(alpha2) * 14.);
-        float sun = cloudShade(vW.xz) * (out_ ? 1. : texture2D(uLight, fieldUV(vW.xz)).r); vec3 Hh = normalize(V + uSunDir); float nl = max(dot(n, uSunDir), 0.); vec3 glint = uSunCol * sun * D(max(dot(n, Hh), 0.), alpha2) * F * nl / (4. * max(nv * .8 + .12, .15)); glint = min(glint, vec3(60.));
+        float sun = cloudShade(vW.xz) * lightAt(vW.xz).r; vec3 Hh = normalize(V + uSunDir); float nl = max(dot(n, uSunDir), 0.); vec3 glint = uSunCol * sun * D(max(dot(n, Hh), 0.), alpha2) * F * nl / (4. * max(nv * .8 + .12, .15)); glint = min(glint, vec3(60.));
         // what is under it: black sand in the shallows, pale reef further out, then blue
         float path = dep / max(.30, nv * .7 + .28); vec3 ab = vec3(.38, .075, .050), T = exp(-ab * path); vec4 nb = texture2D(uNoise, vW.xz / 210.); vec3 bed = mix(vec3(.05, .048, .046), vec3(.42, .39, .30), smoothstep(26., 75., -sd + nb.r * 50. - 25.)); bed = mix(bed, vec3(.06, .065, .035), smoothstep(.50, .62, nb.g) * smoothstep(20., 60., -sd));
         float caust = smoothstep(.2, .9, texture2D(uNoise, vW.xz / 9. + uTime * vec2(.013, .008)).b + texture2D(uNoise, vW.xz / 7. - uTime * vec2(.011, .006)).b); vec3 Ld = uSunCol * uSunDir.y * sun * .318 + uSkyAmb; bed *= Ld * (1. + caust * 1.1 * smoothstep(12., 1., dep)) * exp(-ab * dep * 1.2);

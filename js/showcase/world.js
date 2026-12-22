@@ -11,17 +11,25 @@ import { RaceRiders, RACE_NEAR } from '../world/toolbox/life/race-riders.js';
 import { leanAlong, stepLean } from '../world/toolbox/core/road-frame.js';
 import { PerfMonitor } from '../world/perf.js';
 import { roadAt, LINE, CHAPTERS } from './course.js';
-import { G, SUN, lit } from './lit.js';
-import { makeTextures } from './textures.js';
-import { makeSky, lightSky } from './sky.js';
+import { G, SUN, lit } from '../engine/lit.js';
+import { makeTextures } from '../engine/textures.js';
+import { makeSky, lightSky } from '../engine/sky.js';
 import { LOOKS, DEFAULT_LOOK } from './looks.js';
 import { loadLand, makeGround, makeRoad } from './land.js';
-import { makeOcean } from './ocean.js';
-import { makePlants, makePalms } from './plants.js';
+import { makeOcean } from '../engine/ocean.js';
+import { makePlants, makePalms } from '../engine/plants.js';
 import { makeRocks, makeTunnels, makeGulls } from './rocks.js';
-import { makeRace } from './race.js';
-import { Picture } from './post.js';
+import { makeRace } from '../engine/race.js';
+import { COURSE, RACE } from './race-day.js';
+import { Picture } from '../engine/post.js';
 
+/** Where Isla Ceniza's palms stand. */
+function palmSpots(land) {
+  let k = 77; const r = () => { k |= 0; k = (k + 0x6D2B79F5) | 0; let t = Math.imul(k ^ (k >>> 15), 1 | k); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, q = {}, spots = [];
+  const groups = [[60, -11, 5], [150, -13, 6], [215, 15, 3], [262, -10, 4], [335, 17, 4], [400, -14, 7], [470, 14, 2], [520, -11, 4], [610, -13, 6], [690, 15, 3], [760, -12, 6], [840, -11, 4], [1590, -11, 6], [1680, 14, 4], [1790, -13, 6], [1900, 16, 4], [2010, -12, 5], [2130, 14, 3], [11600, -11, 5], [11500, 14, 4], [11380, -13, 6], [11200, -12, 4]];
+  for (const [s, d, n] of groups) for (let k = 0; k < n; k++) { roadAt(s + (r() - .5) * 34, q); const e = d + Math.sign(d) * (r() * 13 - 3), x = q.x - q.hz * e, z = q.z + q.hx * e; if (Math.abs(e) < 7.5 || land.heightAt(x, z) < 2.6 || land.slopeAt(x, z) > .8) continue; spots.push([x, land.heightAt(x, z) - .15, z, r() * 6.283, .85 + r() * .4, Math.min(6, Math.floor((s > 6000 ? 0 : s / 340)))]); }
+  return spots;
+}
 const LANE_M = 7, RIDER_LANE = .17, PACER_LANE = .36;
 export const LEVEL = { low: { samples: 0, shadow: 1024, dens: .35 }, balanced: { samples: 4, shadow: 2048, dens: .75 }, high: { samples: 4, shadow: 3072, dens: 1 } };
 const pose = () => ({ pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() });
@@ -51,8 +59,8 @@ export class ShowcaseWorld {
     const ask = new URLSearchParams(globalThis.location?.search || '').get('look'), first = LOOKS[ask] ? ask : this._want || DEFAULT_LOOK; await this._relight(first); if (this.disposed) return;
     this.scene.add(this.sky.mesh); this.steps.sky = 1;
     this.ocean = makeOcean(this.renderer); const px = this.tex.noisePx, W = (v) => ((Math.floor(v * 512) % 512) + 512) % 512; this.plants = makePlants(this.land, (x, z, o) => { const q = (W(z) * 512 + W(x)) * 4; for (let c = 0; c < 4; c++) o[c] = px[q + c] / 255; }); this.plants.density(this.dens);
-    this.scene.add(makeGround(), makeRoad(), this.ocean.mesh, this.plants.group, makePalms(this.land), makeRocks(this.land), makeGulls(), makeTunnels());
-    if (new URLSearchParams(globalThis.location?.search || '').get('race') !== '0') { this.race = makeRace(this.land); this.race.share(this.dens); this.scene.add(this.race.group); }
+    this.scene.add(makeGround(), makeRoad(), this.ocean.mesh, this.plants.group, makePalms(palmSpots(this.land)), makeRocks(this.land), makeGulls(), makeTunnels());
+    if (new URLSearchParams(globalThis.location?.search || '').get('race') !== '0') { this.race = makeRace(this.land, COURSE, RACE); this.race.share(this.dens); this.scene.add(this.race.group); }
     this.built = true;
   }
 

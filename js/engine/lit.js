@@ -1,5 +1,5 @@
-// The showcase's one light: every solid thing here is a MeshStandardMaterial dressed by lit(). It adds, to three's own sun
-// and sky light: the land's far shadow and open sky (baked, js/showcase/data), drifting cloud shadow, light through
+// The engine's one light (first built for Isla Ceniza): every solid thing here is a MeshStandardMaterial dressed by lit(). It adds, to three's own sun
+// and sky light: the land's far shadow and open sky (baked, or worked out by js/engine/land-worker.js), drifting cloud shadow, light through
 // leaves, and the air between the eye and the thing. surface(): GLSL that fills in the material before the light.
 import * as THREE from '../../vendor/three.js';
 
@@ -10,29 +10,37 @@ export const G = {
   uTime: { value: 0 }, uHeight: { value: null }, uSlope: { value: null }, uLight: { value: null }, uShore: { value: null },
   uAlb: { value: null }, uNrm: { value: null }, uNoise: { value: null }, uSky: { value: null }, uSunDir: { value: SUN }, uSunCol: { value: new THREE.Color() },
   uCam: { value: new THREE.Vector3() }, uCentre: { value: new THREE.Vector2() }, uRider: { value: new THREE.Vector3() }, uClouds: { value: null }, uSkyAmb: { value: new THREE.Color() },
+  uWin: { value: new THREE.Vector2() }, uFarH: { value: null }, uFarI: { value: null }, uFarO: { value: new THREE.Vector4(0, 0, 1, 0) }, uCover: { value: null }, uSea: { value: 0 },   // (the window's middle; the far land; ground cover; the sea's level)
   uVeg: { value: new THREE.Vector3(1, 1, 1) }, uLook: { value: new THREE.Vector4(0, 0, 1, 0) },   // (the look's: clean, wet, haze, storm)
 };
 
 export const COMMON = /* glsl */`
 #define PI2x 6.28318530718
-uniform float uTime; uniform sampler2D uSlope, uLight, uShore, uNoise, uSky; uniform highp sampler2D uHeight; uniform highp sampler2DArray uAlb, uNrm;
+uniform float uTime; uniform sampler2D uSlope, uLight, uShore, uNoise, uSky, uFarI, uCover; uniform highp sampler2D uHeight, uFarH; uniform vec4 uFarO; uniform vec2 uWin; uniform float uSea; uniform highp sampler2DArray uAlb, uNrm;
 uniform vec3 uSunDir, uSunCol, uCam, uRider, uSkyAmb; uniform vec2 uCentre; uniform vec3 uVeg; uniform vec4 uLook;
 vec2 fieldUV(vec2 p){ return (p + ${HALF}. + 1.) / ${FIELD}.; }
 float hash12(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 vec2 hash22(vec2 p){ vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
-float hAt(ivec2 i){ return texelFetch(uHeight, clamp(i, ivec2(0), ivec2(2047)), 0).r; }
-float landLin(vec2 p){ vec2 g = (p + ${HALF}.) / 2., f = fract(g); ivec2 i = ivec2(floor(g)); return mix(mix(hAt(i), hAt(i + ivec2(1, 0)), f.x), mix(hAt(i + ivec2(0, 1)), hAt(i + ivec2(1)), f.x), f.y); }
+bool offWin(vec2 p){ vec2 q = abs(p - uWin); return max(q.x, q.y) > 1980.; }
+float inWin(vec2 p){ vec2 q = abs(p - uWin); return smoothstep(1960., 1700., max(q.x, q.y)); }
+float hAt(ivec2 i){ return texelFetch(uHeight, i & 2047, 0).r; }
+float farLand(vec2 p){ vec2 g = (p - uFarO.xy) / uFarO.z, f = fract(g); ivec2 i = ivec2(floor(g)), m = textureSize(uFarH, 0) - 1;
+#define FH(a, b) texelFetch(uFarH, clamp(i + ivec2(a, b), ivec2(0), m), 0).r
+  return mix(mix(FH(0, 0), FH(1, 0), f.x), mix(FH(0, 1), FH(1, 1), f.x), f.y); }
+vec2 farUV(vec2 p){ return ((p - uFarO.xy) / uFarO.z + .5) / vec2(textureSize(uFarI, 0)); }
+float landLin(vec2 p){ if (offWin(p)) return farLand(p); vec2 g = (p + ${HALF}.) / 2., f = fract(g); ivec2 i = ivec2(floor(g)); return mix(mix(hAt(i), hAt(i + ivec2(1, 0)), f.x), mix(hAt(i + ivec2(0, 1)), hAt(i + ivec2(1)), f.x), f.y); }
 vec4 cub(float t){ return .5 * vec4(-t + 2. * t * t - t * t * t, 2. - 5. * t * t + 3. * t * t * t, t + 4. * t * t - 3. * t * t * t, -t * t + t * t * t); }
-float land(vec2 p){ vec2 g = (p + ${HALF}.) / 2., f = fract(g); ivec2 i = ivec2(floor(g)); vec4 a = cub(f.x), b = cub(f.y); float r = 0.;
-  for (int j = 0; j < 4; j++) r += b[j] * dot(a, vec4(hAt(i + ivec2(-1, j - 1)), hAt(i + ivec2(0, j - 1)), hAt(i + ivec2(1, j - 1)), hAt(i + ivec2(2, j - 1)))); return r; }
-float shoreAt(vec2 p){ return texture2D(uShore, fieldUV(p)).r; }
+float land(vec2 p){ float kw = inWin(p); if (kw <= 0.) return farLand(p); vec2 g = (p + ${HALF}.) / 2., f = fract(g); ivec2 i = ivec2(floor(g)); vec4 a = cub(f.x), b = cub(f.y); float r = 0.;
+  for (int j = 0; j < 4; j++) r += b[j] * dot(a, vec4(hAt(i + ivec2(-1, j - 1)), hAt(i + ivec2(0, j - 1)), hAt(i + ivec2(1, j - 1)), hAt(i + ivec2(2, j - 1)))); return kw < 1. ? mix(farLand(p), r, kw) : r; }
+float shoreAt(vec2 p){ return offWin(p) ? (farLand(p) < uSea ? -300. : 300.) : textureLod(uShore, fieldUV(p), 0.).r; }
+vec4 lightAt(vec2 p){ vec4 f = texture2D(uFarI, farUV(p)), n = texture2D(uLight, fieldUV(p)); float k = inWin(p); return vec4(mix(f.rg, n.rg, k), n.ba * k + vec2(0., 1.) * (1. - k)); }
 float cloudShade(vec2 p){ vec2 q = p / 2600. + uTime * vec2(-.0011, .0006); float n = texture2D(uNoise, q).r * .65 + texture2D(uNoise, q * 3.1 + .37).r * .35; float near = smoothstep(120., 700., distance(p, uCam.xz)); return mix(1., .30, smoothstep(.53, .66, n) * near); }
 vec3 skyLut(vec3 d){ float e = sqrt(clamp(d.y, 0., 1.)); return texture2D(uSky, vec2(atan(d.z, d.x) / PI2x, .5 / 64. + e * 63. / 64.)).rgb * (1. - uLook.w * smoothstep(-.35, .75, -dot(normalize(d.xz + 1e-5), normalize(uSunDir.xz))) * smoothstep(1., .35, d.y)); }
 vec3 air(vec3 c, vec3 w){
   vec3 v = w - uCam; float L = length(v);
-  if (uCam.y < -1.5) { vec3 Tw = exp(-L * vec3(.085, .026, .021)); return c * Tw + vec3(.006, .085, .115) * uSkyAmb.g * 1.6 * (1. - Tw); }                 // under the reef
+  if (uCam.y < uSea - 1.5) { vec3 Tw = exp(-L * vec3(.085, .026, .021)); return c * Tw + vec3(.006, .085, .115) * uSkyAmb.g * 1.6 * (1. - Tw); }                 // under the reef
   vec3 d = v / max(L, 1e-3);
-  float k1 = .00115, k2 = .012, y0 = uCam.y, dy = v.y;                                        // clean air, and the sea's haze low down
+  float k1 = .00115, k2 = .012, y0 = uCam.y - uSea, dy = v.y;                                        // clean air, and the sea's haze low down
   float a = exp(-k1 * max(y0, 0.)) * (abs(dy) > .5 ? (1. - exp(-k1 * dy)) / (k1 * dy) : 1.), b = exp(-k2 * max(y0, 0.)) * (abs(dy) > .5 ? (1. - exp(-k2 * dy)) / (k2 * dy) : 1.);
   vec3 od = uLook.z * L * (vec3(.000040, .000062, .000112) * a + vec3(.000085) * b); vec3 T = exp(-od);
   vec3 s = skyLut(normalize(vec3(d.x, max(d.y, .012) , d.z)));
@@ -57,8 +65,8 @@ export function lit(mat, o = {}) {
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${o.vertex || ''}`)
       .replace('#include <fog_vertex>', '#include <fog_vertex>\n{ vec4 q = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nq = instanceMatrix * q;\n#endif\nvW = (modelMatrix * q).xyz; }');
     let f = sh.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON}\nvarying vec3 vW; vec3 bfLit = vec3(0.);\n${o.pars || ''}`)
-      .replace('#include <lights_fragment_begin>', `float bfSun = 1., bfOpen = 1.; { vec2 fu = fieldUV(vW.xz); vec4 L = texture2D(uLight, fu); float up = vW.y - landLin(vW.xz), k = clamp(up / 14., 0., 1.);
-          bfSun = mix(L.r, max(L.r, smoothstep(0., .35, L.r)), k); bfOpen = mix(L.g, 1., k * .6); if (up < -3. && vW.y > 20.) { bfSun = 0.; bfOpen = .16; } if (max(abs(vW.x), abs(vW.z)) > 2040.) { bfSun = 1.; bfOpen = 1.; } bfSun *= cloudShade(vW.xz); }
+      .replace('#include <lights_fragment_begin>', `float bfSun = 1., bfOpen = 1.; { vec4 L = lightAt(vW.xz); float up = vW.y - landLin(vW.xz), k = clamp(up / 14., 0., 1.);
+          bfSun = mix(L.r, max(L.r, smoothstep(0., .35, L.r)), k); bfOpen = mix(L.g, 1., k * .6); if (up < -3. && vW.y > uSea + 20.) { bfSun = 0.; bfOpen = .16; } bfSun *= cloudShade(vW.xz); }
         ${LIGHTS}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         { float occ = ao * bfOpen; reflectedLight.indirectDiffuse *= occ; reflectedLight.indirectSpecular *= clamp(pow(occ + .15, 1. + 2. * (1. - material.roughness)), 0., 1.);
@@ -71,7 +79,7 @@ export function lit(mat, o = {}) {
         ${o.twoSided ? 'if (!gl_FrontFacing) nW = -nW;' : ''}\n${o.surface}\ndiffuseColor.rgb = alb;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metal;')
       .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(nW, 0.)).xyz);');
-    else f = f.replace('#include <map_fragment>', 'vec3 thru = vec3(0.); float ao = 1.;\n#include <map_fragment>');
+    else { f = f.replace('#include <map_fragment>', 'vec3 thru = vec3(0.); float ao = 1.;\n#include <map_fragment>'); if (o.after) f = f.replace('#include <color_fragment>', `#include <color_fragment>\n${o.after}`); if (o.normal) f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${o.normal}`); }
     sh.fragmentShader = f;
   };
   const k0 = mat.customProgramCacheKey?.bind(mat);
@@ -80,7 +88,7 @@ export function lit(mat, o = {}) {
 }
 
 /** Texture layers (js/showcase/textures.js) and the reads that use them. */
-export const LAYER = { rock: 0, sand: 1, turf: 2, gravel: 3, asphalt: 4, canopy: 5 };
+export const LAYER = { rock: 0, sand: 1, turf: 2, gravel: 3, asphalt: 4, canopy: 5, cobble: 6, soil: 7, plaster: 8, masonry: 9 };
 export const SURF = /* glsl */`
 struct Surf { vec3 a; float h; vec3 n; float r; float o; };
 Surf readS(vec2 uv, float l){ vec4 a = texture(uAlb, vec3(uv, l)), b = texture(uNrm, vec3(uv, l)); Surf s; s.a = a.rgb * a.rgb; s.h = a.a; vec2 q = (b.xy * 2. - 1.) * (1. - .55 * uLook.x); s.n = vec3(q, sqrt(max(.05, 1. - dot(q, q)))); s.r = b.z; s.o = b.w; return s; }

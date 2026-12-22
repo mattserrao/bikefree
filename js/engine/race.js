@@ -1,35 +1,30 @@
-// The showcase's race day: barriers with the app's boards, start and sprint gantries, the last-kilometre arch, tents, feather
+// The engine's race day: barriers with the app's boards, start and sprint gantries, the last-kilometre arch, tents, feather
 // banners, flags and road paint, and the spectators: smooth stylised people, built here, posed and animated by the graphics
 // card. They turn to follow you and cheer harder as you come by.
 import * as THREE from '../../vendor/three.js';
 import { lit, G } from './lit.js';
-import { roadAt, LINE } from './course.js';
 
 const rng = (s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-const V = (x, y, z) => new THREE.Vector3(x, y, z), T = LINE.total, FONT = '-apple-system, "Segoe UI", Inter, Roboto, system-ui, sans-serif';
-export const SPRINT_S = 1290;
-/** Where the barriers stand and how thick the crowd is: [from, to, side (+1 the sea's), barriers, people a metre, rows]. */
-const ZONES = [
-  [-330, -60, -1, 1, 1.0, 2], [-330, -60, 1, 1, .9, 2], [-60, 150, -1, 1, 1.5, 4], [-60, 150, 1, 1, 1.4, 3], [150, 235, -1, 1, .8, 2], [150, 235, 1, 1, .6, 1],
-  [395, 440, -1, 0, .7, 2], [600, 760, -1, 0, .55, 2], [905, 940, -1, 0, .8, 2], [1185, 1345, -1, 1, 0, 0], [1235, 1335, 1, 0, 1.0, 1], [1352, 1400, 1, 0, 1.2, 2],
-];
-const place = (s, d) => { const r = roadAt(s, {}); return { x: r.x - r.hz * d, z: r.z + r.hx * d, y: r.y + .05 - .012 * Math.abs(d), a: Math.atan2(r.hx, r.hz), r }; };
+const V = (x, y, z) => new THREE.Vector3(x, y, z), FONT = '-apple-system, "Segoe UI", Inter, Roboto, system-ui, sans-serif';
+/**
+ * The course and the race it holds (set by makeRace): place(s, d) → { x, z, y, a (heading), grade } d metres right of the middle.
+ * R: { zones: [[from, to, side (+1 right), barriers, people a metre, rows, lateral?]], gantries: [{ s, l, m, r, col, pillar }], km: { s, text },
+ *      boards: [{ col, ink, free, text?, flag? }], flag(x, X, Y, W, H), words: [road words], paint: [[s, d, word]], tents: [[s, d, col]], poles: [[s, d, h]], feathers: [[from, to, side, lateral]] }
+ */
+let place = null, R = null;
 const texture = (c, o = {}) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; Object.assign(t, o); return t; };
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 const wordmark = (x, cx, y, size, ink, free) => { x.font = `700 ${size}px ${FONT}`; x.textAlign = 'left'; x.textBaseline = 'middle'; const a = x.measureText('bike').width, b = x.measureText('free').width; x.fillStyle = ink; x.fillText('bike', cx - (a + b) / 2, y); x.fillStyle = free; x.fillText('free', cx - (a + b) / 2 + a, y); };
 const words = (x, s, cx, y, w, size, ink, weight = 800) => { x.textAlign = 'center'; x.textBaseline = 'middle'; do { x.font = `${weight} ${size}px ${FONT}`; size -= 4; } while (x.measureText(s).width > w); x.fillStyle = ink; x.fillText(s, cx, y); };
-/** The island's flag (invented): dark sea, a teal band, the peak and a rising sun. */
-function flag(x, X, Y, W, H) { x.save(); x.beginPath(); x.rect(X, Y, W, H); x.clip(); x.fillStyle = '#123a5c'; x.fillRect(X, Y, W, H); x.fillStyle = '#f4a024'; x.beginPath(); x.arc(X + W * .5, Y + H * .50, H * .26, 0, 7); x.fill(); x.fillStyle = '#16191f'; x.beginPath(); x.moveTo(X + W * .16, Y + H * .76); x.lineTo(X + W * .45, Y + H * .36); x.lineTo(X + W * .55, Y + H * .36); x.lineTo(X + W * .84, Y + H * .76); x.fill(); x.fillStyle = '#f4f3ee'; x.fillRect(X, Y + H * .74, W, H * .07); x.fillStyle = '#17a08c'; x.fillRect(X, Y + H * .81, W, H * .19); x.restore(); }
-
 // one picture for all the printed cloth and boards; each part names its own patch of it
-const SHEET = {};
+const SHEET = {}; let nBoards = 10;
 function sheet() {
   const [c, x] = canvas(2048, 2048), put = (k, X, Y, W, H, f) => { SHEET[k] = [X / 2048, 1 - (Y + H) / 2048, W / 2048, H / 2048]; x.save(); f(X, Y, W, H); x.restore(); };
-  const board = (col, ink, free, draw) => (X, Y, W, H) => { x.fillStyle = col; x.fillRect(X, Y, W, H); x.fillStyle = 'rgba(0,0,0,.16)'; x.fillRect(X, Y + H * .9, W, H * .1); draw ? draw(X, Y, W, H) : wordmark(x, X + W / 2, Y + H * .47, H * .44, ink, free); };
-  const text = (s, ink) => (X, Y, W, H) => words(x, s, X + W / 2, Y + H * .47, W * .86, H * .44, ink), B = ['#2563eb', '#ffffff', '#bcd2ff'], D = ['#101c33', '#ffffff', '#6ea0ff'], W0 = ['#f3f2ec', '#101c33', '#2563eb'], Te = ['#12806f', '#ffffff', '#a9efe1'], O = ['#f08a1c', '#ffffff', '#101c33'];
-  [[...B], [...D], [...W0], [...Te], [...O], [...D, text('ISLA CENIZA', '#ffffff')], [...B, text('¡VAMOS!', '#ffffff')], [...W0, (X, Y, W, H) => { flag(x, X + H * .16, Y + H * .16, H * .93, H * .62); words(x, 'CENIZA', X + W * .76, Y + H * .47, W * .38, H * .4, '#101c33'); }], [...O, text('¡VENGA!', '#ffffff')], [...Te, text('COSTA NEGRA', '#ffffff')]].forEach((b, i) => put(`b${i}`, (i % 4) * 512, Math.floor(i / 4) * 230, 512, 230, board(...b)));
-  const beam = (l, m, r, col) => (X, Y, W, H) => { x.fillStyle = col; x.fillRect(X, Y, W, H); x.fillStyle = '#ffffff'; x.fillRect(X + W * .29, Y, W * .42, H); words(x, m, X + W / 2, Y + H * .52, W * .38, H * .66, col, 900); if (l) wordmark(x, X + W * .185, Y + H * .52, H * .36, '#ffffff', '#bcd2ff'); words(x, r, X + W * .815, Y + H * .52, W * .17, H * .36, '#ffffff'); };
-  put('start', 0, 700, 2048, 260, beam(1, 'SALIDA · META', 'ISLA CENIZA', '#2563eb')); put('sprint', 0, 970, 2048, 260, beam(1, 'SPRINT', 'COSTA NEGRA', '#12806f')); put('km', 0, 1240, 2048, 260, (X, Y, W, H) => { x.fillStyle = '#d21f2b'; x.fillRect(X, Y, W, H); words(x, 'ÚLTIMO KM', X + W / 2, Y + H * .52, W * .6, H * .72, '#ffffff', 900); });
+  const flag = R.flag, board = (b) => (X, Y, W, H) => { x.fillStyle = b.col; x.fillRect(X, Y, W, H); x.fillStyle = 'rgba(0,0,0,.16)'; x.fillRect(X, Y + H * .9, W, H * .1);
+    if (b.flag) { flag(x, X + H * .16, Y + H * .16, H * .93, H * .62); words(x, b.text, X + W * .76, Y + H * .47, W * .38, H * .4, b.ink); } else if (b.text) words(x, b.text, X + W / 2, Y + H * .47, W * .86, H * .44, b.ink); else wordmark(x, X + W / 2, Y + H * .47, H * .44, b.ink, b.free); };
+  const B = R.boards.slice(0, 12); nBoards = B.length; B.forEach((b, i) => put(`b${i}`, (i % 4) * 512, Math.floor(i / 4) * 230, 512, 230, board(b)));
+  const beam = (l, m, r, col) => (X, Y, W, H) => { x.fillStyle = col; x.fillRect(X, Y, W, H); x.fillStyle = '#ffffff'; x.fillRect(X + W * .29, Y, W * .42, H); words(x, m, X + W / 2, Y + H * .52, W * .38, H * .66, col, 900); if (l) wordmark(x, X + W * .185, Y + H * .52, H * .36, '#ffffff', '#dfe9ff'); words(x, r, X + W * .815, Y + H * .52, W * .17, H * .36, '#ffffff'); };
+  R.gantries.slice(0, 2).forEach((g, i) => put(`g${i}`, 0, 700 + i * 270, 2048, 260, beam(1, g.m, g.r, g.col))); put('km', 0, 1240, 2048, 260, (X, Y, W, H) => { x.fillStyle = '#d21f2b'; x.fillRect(X, Y, W, H); words(x, R.km?.text || '1 KM', X + W / 2, Y + H * .52, W * .6, H * .72, '#ffffff', 900); });
   put('flag', 0, 1510, 384, 256, (X, Y, W, H) => flag(x, X, Y, W, H));
   ['#2563eb', '#12806f', '#f08a1c'].forEach((col, i) => put(`f${i}`, 400 + i * 150, 1510, 140, 530, (X, Y, W, H) => { x.fillStyle = col; x.fillRect(X, Y, W, H); x.fillStyle = 'rgba(255,255,255,.18)'; x.beginPath(); x.moveTo(X, Y + H); x.lineTo(X + W, Y + H * .62); x.lineTo(X + W, Y + H); x.fill(); x.translate(X + W / 2, Y + H * .47); x.rotate(-Math.PI / 2); wordmark(x, 0, 0, 88, '#ffffff', '#dfe9ff'); }));
   put('white', 860, 1510, 60, 60, (X, Y, W, H) => { x.fillStyle = '#eceae3'; x.fillRect(X, Y, W, H); }); put('blue', 930, 1510, 60, 60, (X, Y, W, H) => { x.fillStyle = '#2563eb'; x.fillRect(X, Y, W, H); }); put('red', 1000, 1510, 60, 60, (X, Y, W, H) => { x.fillStyle = '#d21f2b'; x.fillRect(X, Y, W, H); }); put('teal', 1070, 1510, 60, 60, (X, Y, W, H) => { x.fillStyle = '#12806f'; x.fillRect(X, Y, W, H); });
@@ -43,7 +38,8 @@ class Kit { constructor() { this.p = []; this.n = []; this.u = []; this.f = []; 
 const at = (p, y, a = p.a, dx = 0, dz = 0) => new THREE.Matrix4().makeRotationY(a).setPosition(p.x + Math.cos(a) * dx + Math.sin(a) * dz, y, p.z - Math.sin(a) * dx + Math.cos(a) * dz);
 const LAT = 4.02;
 
-export function makeRace(land) {
+export function makeRace(land, course, race) {
+  place = course.place; R = { gantries: [], zones: [], tents: [], poles: [], feathers: [], paint: [], words: [], ...race };
   const out = new THREE.Group(), map = sheet(), r = rng(5), uMap = { value: map }; out.name = 'Race day';
   const cloth = lit(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide }), { key: 'race-cloth', vcommon: true, uniforms: { uSheet: uMap }, twoSided: true, vpars: 'attribute float aF; varying vec2 vU; varying float vF;', pars: 'uniform sampler2D uSheet; varying vec2 vU; varying float vF;',
     vertex: '{ vU = uv; vF = aF; if (aF > 0.) { float w = position.x * .9 + position.z * .7; transformed += (normal * (sin(uTime * 6.5 + w * 4. - aF * 5.) * .20 + sin(uTime * 3.7 + w) * .10) + vec3(-.25, -.10 * aF, -.2) * sin(uTime * 1.3 + w * .3) * .3) * aF; } }',
@@ -51,32 +47,32 @@ export function makeRace(land) {
   const steel = lit(new THREE.MeshStandardMaterial({ color: '#9aa1a8', roughness: .35, metalness: .8 }), { key: 'plain' }), white = lit(new THREE.MeshStandardMaterial({ color: '#e9e8e2', roughness: .6 }), { key: 'plain' });
   // barriers: a board on a tube frame with flat feet
   const chunks = new Map(), kit = (s) => { const k = Math.floor((s + 400) / 120); if (!chunks.has(k)) chunks.set(k, new Kit()); return chunks.get(k); }, feet = [];
-  for (const [a, b, side, fenced] of ZONES) if (fenced) { let n = 0; for (let s = a; s < b - 1; s += 2.42, n++) { const p = place(s + 1.21, side * LAT), k = Math.floor(n / 2) + (side > 0 ? 3 : 0), y = p.y; if (n % 9 === 8 && side < 0 && s > 160) continue;
-    const g = new THREE.BoxGeometry(2.40, .98, .035, 1, 1, 1), m = at(p, y + .60, p.a + (side > 0 ? -Math.PI / 2 : Math.PI / 2)); m.multiply(new THREE.Matrix4().makeRotationX(-Math.asin(p.r.grade) * 0 - .06)); kit(s).add(g, m, `b${(k * 7 + (r() < .12 ? 1 : 0)) % 10}`); feet.push([p, y, side]); } }
+  for (const [a, b, side, fenced] of R.zones) if (fenced) { let n = 0; for (let s = a; s < b - 1; s += 2.42, n++) { const p = place(s + 1.21, side * LAT), k = Math.floor(n / 2) + (side > 0 ? 3 : 0), y = p.y; if (n % 9 === 8 && side < 0 && s > 160) continue;
+    const g = new THREE.BoxGeometry(2.40, .98, .035, 1, 1, 1), m = at(p, y + .60, p.a + (side > 0 ? -Math.PI / 2 : Math.PI / 2)); m.multiply(new THREE.Matrix4().makeRotationX(-Math.asin(p.grade) * 0 - .06)); kit(s).add(g, m, `b${(k * 7 + (r() < .12 ? 1 : 0)) % nBoards}`); feet.push([p, y, side]); } }
   const M = new THREE.Matrix4(), post = new THREE.InstancedMesh(new THREE.CylinderGeometry(.022, .022, 1.12, 7), steel, feet.length * 2), foot = new THREE.InstancedMesh(new THREE.BoxGeometry(.62, .025, .07), steel, feet.length * 2), rail = new THREE.InstancedMesh(new THREE.CylinderGeometry(.024, .024, 2.42, 7).rotateX(Math.PI / 2), steel, feet.length);
   feet.forEach(([p, y], i) => { for (const e of [-1, 1]) { post.setMatrixAt(i * 2 + (e > 0 ? 1 : 0), at(p, y + .56, p.a, 0, e * 1.17)); foot.setMatrixAt(i * 2 + (e > 0 ? 1 : 0), at(p, y + .02, p.a, 0, e * 1.0)); } rail.setMatrixAt(i, at(p, y + 1.115)); });
   for (const m of [post, foot, rail]) { m.castShadow = m.receiveShadow = true; m.name = 'Barrier frames'; m.computeBoundingSphere(); out.add(m); }
   // gantries
   const gantry = (s, beam, col) => { const p = place(s, 0), K = kit(s), y = p.y; for (const e of [-1, 1]) { const q = place(s, e * 5.05), g0 = Math.min(land.heightAt(q.x, q.z), y) - .3; K.add(new THREE.CapsuleGeometry(.36, 5.9 + y - g0, 6, 18), at(q, (y + 5.9 + g0) / 2 + .1, p.a), col); K.add(new THREE.CylinderGeometry(.62, .66, .5, 20), at(q, g0 + .45, p.a), 'white'); } K.add(new THREE.BoxGeometry(11.1, 1.42, .55), at(p, y + 6.05, p.a + Math.PI), beam); K.add(new THREE.CapsuleGeometry(.17, 11.0, 4, 12).rotateZ(Math.PI / 2), at(p, y + 6.82, p.a), 'white'); K.add(new THREE.CapsuleGeometry(.12, 11.0, 4, 12).rotateZ(Math.PI / 2), at(p, y + 5.30, p.a), col); };
-  gantry(0, 'start', 'blue'); gantry(SPRINT_S, 'sprint', 'teal');
-  { const s = T - 1000, p = place(s, 0), R = 5.3, K = kit(s), g = new THREE.TorusGeometry(R, .62, 14, 40, Math.PI); K.add(g, at(p, p.y - .1, p.a), 'red'); K.add(new THREE.BoxGeometry(7.0, .95, .5), at(p, p.y + 5.2, p.a + Math.PI), 'km'); }
+  R.gantries.forEach((g, i) => gantry(g.s, `g${Math.min(i, 1)}`, g.pillar || 'blue'));
+  if (R.km) { const s = R.km.s, p = place(s, 0), K = kit(s), g = new THREE.TorusGeometry(5.3, .62, 14, 40, Math.PI); K.add(g, at(p, p.y - .1, p.a), 'red'); K.add(new THREE.BoxGeometry(7.0, .95, .5), at(p, p.y + 5.2, p.a + Math.PI), 'km'); }
   // feather banners, flags on poles, tents
   const poles = []; const feather = (s, d, i) => { const p = place(s, d), y = land.heightAt(p.x, p.z), g = new THREE.PlaneGeometry(.78, 3.3, 5, 12), P = g.attributes.position; for (let k = 0; k < P.count; k++) { const u = P.getX(k) / .78 + .5, v = P.getY(k) / 3.3 + .5; P.setXYZ(k, u * .78 * Math.sqrt(Math.max(.05, 1 - Math.max(0, v - .8) * 4.2)), P.getY(k), 0); } g.computeVertexNormals(); kit(s).add(g, at(p, y + 2.55, p.a + Math.PI / 2 * 0 + (r() - .5) * .5), `f${i % 3}`, (k, _, U) => U.getX(k) * .55); poles.push([p, y, 4.1, .02, .035]); };
-  let n = 0; for (const [a, b, side] of [[-320, 230, -1], [-300, 200, 1], [1190, 1340, 1]]) for (let s = a; s < b; s += 26, n++) { const q = place(s, side * 7.6); if (Math.abs(q.y - land.heightAt(q.x, q.z)) < 2.4) feather(s, side * (side > 0 && s > 1000 ? 5.9 : 7.7), n); }
+  let n = 0; for (const [a, b, side, lat = 7.7] of R.feathers) for (let s = a; s < b; s += 26, n++) { const q = place(s, side * 7.6); if (Math.abs(q.y - land.heightAt(q.x, q.z)) < 2.4) feather(s, side * lat, n); }
   const banner = (s, d, h) => { const p = place(s, d), y = land.heightAt(p.x, p.z), g = new THREE.PlaneGeometry(1.8, 1.2, 14, 6).translate(.9, 0, 0); kit(s).add(g, at(p, y + h - .65, p.a + 2.4), 'flag', (_, __, U) => U.getX(_)); poles.push([p, y, h, .025, .025]); };
-  for (let i = 0; i < 7; i++) { banner(6 + i * 3.2, -10.5, 6.6); } for (const [s, d] of [[612, -8], [655, -8.5], [702, -7.6], [745, -8.2], [402, -8], [1372, 8], [915, -7]]) banner(s, d, 4.2);
+  for (const [s, d, h] of R.poles) banner(s, d, h);
   const pole = new THREE.InstancedMesh(new THREE.CylinderGeometry(.8, 1, 1, 8).translate(0, .5, 0), white, poles.length); poles.forEach(([p, y, h, , b], i) => pole.setMatrixAt(i, M.makeScale(b, h, b).setPosition(p.x, y - .1, p.z))); pole.castShadow = true; pole.name = 'Poles'; pole.computeBoundingSphere(); out.add(pole);
-  for (const [s, d, c] of [[38, -14, 'white'], [46, -14.5, 'blue'], [54, -14, 'white'], [-30, -13.5, 'white'], [-39, -14, 'teal']]) { const p = place(s, d), y = land.heightAt(p.x, p.z), w = 2.3, H = 2.5, K = kit(s), P = [], I = [], U = []; const ring = [[w, H], [w * .62, H + .55], [w * .25, H + 1.35], [.04, H + 2.2]]; ring.forEach(([q, h]) => { for (let k = 0; k <= 32; k++) { const a = (k / 32) * 6.28318 + Math.PI / 4, m = Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))), e = q > 1 ? 1 / m : 1 + (1 / m - 1) * q / w; P.push(Math.cos(a) * q * e, h, Math.sin(a) * q * e); U.push(.5, .5); } }); for (let j = 0; j < 3; j++) for (let k = 0; k < 32; k++) { const q = j * 33 + k; I.push(q, q + 33, q + 1, q + 1, q + 33, q + 34); }
+  for (const [s, d, c] of R.tents) { const p = place(s, d), y = land.heightAt(p.x, p.z), w = 2.3, H = 2.5, K = kit(s), P = [], I = [], U = []; const ring = [[w, H], [w * .62, H + .55], [w * .25, H + 1.35], [.04, H + 2.2]]; ring.forEach(([q, h]) => { for (let k = 0; k <= 32; k++) { const a = (k / 32) * 6.28318 + Math.PI / 4, m = Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))), e = q > 1 ? 1 / m : 1 + (1 / m - 1) * q / w; P.push(Math.cos(a) * q * e, h, Math.sin(a) * q * e); U.push(.5, .5); } }); for (let j = 0; j < 3; j++) for (let k = 0; k < 32; k++) { const q = j * 33 + k; I.push(q, q + 33, q + 1, q + 1, q + 33, q + 34); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); K.add(g, at(p, y), c); K.add(new THREE.BoxGeometry(w * 2.02, .28, w * 2.02), at(p, y + H - .1), c); for (const a of [-1, 1]) for (const b of [-1, 1]) K.add(new THREE.CylinderGeometry(.05, .05, H + .4, 8), at(p, y + H / 2 - .2, p.a, a * w * .97, b * w * .97), 'white'); K.add(new THREE.BoxGeometry(3.2, .9, .7), at(p, y + .45, p.a, 1.2, 0), 'b0'); }
   for (const [k, K] of chunks) if (K.p.length) out.add(K.mesh(cloth, `Race kit ${k}`));
-  out.add(roadPaint()); const crowd = makeCrowd(land); out.add(crowd.group);
+  if (R.paint.length) out.add(roadPaint()); const crowd = makeCrowd(land, course); out.add(crowd.group);
   return { group: out, update: crowd.update, share: crowd.share, dispose() { map.dispose(); } };
 }
 function roadPaint() {
   const [c, x] = canvas(1024, 1024), g = new THREE.BufferGeometry(), P = [], N = [], U = [], I = []; x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  ['¡VAMOS!', 'CENIZA', 'ALLEZ ALLEZ', '¡VENGA!'].forEach((s, i) => { let q = 210; do { x.font = `900 ${q}px ${FONT}`; q -= 6; } while (x.measureText(s).width > 960); x.fillText(s, 512, 128 + i * 256); });
-  const lay = (s, d, w, L, v0, v1) => { const o = P.length / 3; for (let i = 0; i <= 8; i++) for (let j = 0; j <= 4; j++) { const e = d + (j / 4 - .5) * w, p = place(s + (i / 8) * L, e), bank = Math.max(-.045, Math.min(.045, p.r.curve * 5)); P.push(p.x, p.y + .012 - e * bank, p.z); N.push(0, 1, 0); U.push(j / 4, v0 + (v1 - v0) * (i / 8)); } for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) { const q = o + i * 5 + j; I.push(q, q + 1, q + 5, q + 1, q + 6, q + 5); } };
-  [[70, .9, 0], [128, -.9, 1], [620, .8, 3], [690, -.6, 0], [1195, .8, 2], [1240, -.8, 0], [T - 120, .6, 1]].forEach(([s, d, i]) => lay(s, d, 3.0, 3.6, 1 - (i + 1) / 4, 1 - i / 4));
+  R.words.slice(0, 4).forEach((s, i) => { let q = 210; do { x.font = `900 ${q}px ${FONT}`; q -= 6; } while (x.measureText(s).width > 960); x.fillText(s, 512, 128 + i * 256); });
+  const lay = (s, d, w, L, v0, v1) => { const o = P.length / 3; for (let i = 0; i <= 8; i++) for (let j = 0; j <= 4; j++) { const e = d + (j / 4 - .5) * w, p = place(s + (i / 8) * L, e), bank = Math.max(-.045, Math.min(.045, (p.curve || 0) * 5)); P.push(p.x, p.y + .012 - e * bank, p.z); N.push(0, 1, 0); U.push(j / 4, v0 + (v1 - v0) * (i / 8)); } for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) { const q = o + i * 5 + j; I.push(q, q + 1, q + 5, q + 1, q + 6, q + 5); } };
+  R.paint.forEach(([s, d, i]) => lay(s, d, 3.0, 3.6, 1 - (i % 4 + 1) / 4, 1 - (i % 4) / 4));
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I);
   const m = new THREE.Mesh(g, lit(new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), { key: 'road-words', uniforms: { uWords: { value: texture(c) } }, vpars: 'varying vec2 vU;', vertex: 'vU = uv;', pars: 'uniform sampler2D uWords; varying vec2 vU;', surface: 'vec4 q = texture2D(uNoise, vW.xz / 2.3); diffuseColor.a = texture2D(uWords, vU).a * smoothstep(.22, .46, q.a) * .86; alb = vec3(.70, .69, .65); rough = .6;' })); m.receiveShadow = true; m.name = 'Road words'; m.renderOrder = 2; return m;
 }
@@ -134,11 +130,11 @@ void pose(inout vec3 p, inout vec3 n){
   float sway = .028 * sin(t * 1.3); if (p.y > .9) p.x += sway * (p.y - .9); float lean = md == 4. ? .16 : .03; if (p.y > .9) { p.z += lean * (p.y - .9); }
   p.y += hop; vO = p; p.x *= aQ.w; p.z *= mix(1., aQ.w, .8); float a = aQ.x + want * .5; p = ry(p * aP.w, a) + aP.xyz; n = ry(n, a);
 }`;
-function makeCrowd(land) {
+function makeCrowd(land, course) {
   const r = rng(44), all = [], pick = (a) => a[Math.floor(r() * a.length)], C = (h) => new THREE.Color(h);
-  const tops = ['#2563eb', '#f08a1c', '#f3f1ea', '#12806f', '#d2303a', '#f2c230', '#1f2c46', '#e8748a', '#6cb7d9', '#7a4fa0', '#f3f1ea', '#3f8f4e', '#e2562a'].map(C), legs = ['#26324a', '#c9b48e', '#3d5674', '#2a2c30', '#8a8f86', '#e6e1d3', '#5b4636'].map(C);
-  for (const [a, b, side, fenced, per, rows] of ZONES) for (let row = 0; row < rows; row++) for (let s = a + r(); s < b; s += (1 / per) * rows * (.35 + r() * 1.3) * .62) {
-    const d = side * ((fenced ? LAT + .50 : side > 0 && s > 940 && s < 1545 ? 5.75 : 4.95) + row * .74 + r() * .22), p = place(s, d), y = land.heightAt(p.x, p.z), kid = r() < .11 && row === 0; if (y < p.y - 1.5 || y > p.y + 1.6 || r() < .1) continue;
+  const tops = ['#2563eb', '#f08a1c', '#f3f1ea', '#12806f', '#d2303a', '#f2c230', '#1f2c46', '#e8748a', '#6cb7d9', '#7a4fa0', '#f3f1ea', '#3f8f4e', '#e2562a', ...(R.shirts || [])].map(C), legs = ['#26324a', '#c9b48e', '#3d5674', '#2a2c30', '#8a8f86', '#e6e1d3', '#5b4636'].map(C);
+  for (const [a, b, side, fenced, per, rows, lat0] of R.zones) for (let row = 0; row < rows; row++) for (let s = a + r(); s < b; s += (1 / per) * rows * (.35 + r() * 1.3) * .62) {
+    const d = side * ((fenced ? LAT + .50 : lat0 || 4.95) + row * .74 + r() * .22), p = place(s, d), y = land.heightAt(p.x, p.z), kid = r() < .11 && row === 0; if (y < p.y - 1.7 || y > p.y + 1.6 || course.free?.(p.x, p.z) === false || r() < .1) continue;
     const m = r(), mood = row === 0 && fenced && m < .16 ? 4 : m < .44 ? 0 : m < .70 ? 1 : m < .90 ? 2 : 3; all.push({ x: p.x, y: Math.max(y, Math.abs(d) < 4.5 ? p.y : -99) - .01, z: p.z, h: (kid ? .66 : .93 + r() * .14), a: p.a + (side > 0 ? Math.PI / 2 : -Math.PI / 2) + (r() - .5) * .5, mood: kid && mood === 4 ? 1 : mood, seed: r(), w: .90 + r() * r() * .34, top: pick(tops), leg: pick(legs), kind: Math.floor(r() * 4), on: 0 });
   }
   const mat = (cast) => { const o = { vcommon: true, vpars: POSE, vnormal: 'vec3 bfP = position; pose(bfP, objectNormal);', vertex: 'vR = position; transformed = bfP; vB = aB; vC1 = aC; vC2 = aD; vQ = aQ;' };

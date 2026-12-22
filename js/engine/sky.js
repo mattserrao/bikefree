@@ -1,4 +1,4 @@
-// The showcase's sky: sunlight scattered through real air (worked out once into a small table for the ride's fixed sun), the
+// The engine's sky: sunlight scattered through real air (worked out once into a small table for the ride's fixed sun), the
 // clouds marched offline (tools/showcase/clouds.c), the sun's disc, and the light all of it casts (the environment map).
 import * as THREE from '../../vendor/three.js';
 import { G, SUN, COMMON } from './lit.js';
@@ -51,14 +51,14 @@ export function lightSky() {
 export function makeSky(renderer) {
   lightSky();
   const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { ...G, uDisc: { value: 1 }, uGround: { value: 0 } },
-    vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww; }',
+    vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww;\n#ifdef USE_REVERSED_DEPTH_BUFFER\ngl_Position.z = 0.;\n#endif\n }',
     fragmentShader: `${COMMON}${SKY_GLSL} varying vec3 vD; uniform float uDisc, uGround;
       void main(){ vec3 d = normalize(vD); vec3 c = skyFull(vec3(d.x, max(d.y, 0.), d.z), 0.); float mu = dot(d, uSunDir);
         float el = asin(clamp(d.y, 0., 1.)); float cov = textureLod(uClouds, vec2(atan(d.z, d.x) / PI2x + uTime * .0000035, sqrt(el / 1.5707963)), 0.).b;
         c += uDisc * uSunCol * (smoothstep(.99994, .99997, mu) * 60. + .9 * pow(max(mu, 0.), 900.) + .10 * pow(max(mu, 0.), 60.)) * pow(1. - cov * .98, 3.);
         if (uLook.y > .5 && uGround < .5) { float a = degrees(acos(clamp(-mu, -1., 1.))), k = (a - 40.4) / 2.2, k2 = (53. - a) / 3.4; vec3 b1 = clamp(1.5 - abs(vec3(k) * 4. - vec3(3.3, 2., .7)), 0., 1.) * step(0., k) * step(k, 1.), b2 = clamp(1.5 - abs(vec3(k2) * 4. - vec3(3.3, 2., .7)), 0., 1.) * step(0., k2) * step(k2, 1.); c += uSunCol * (b1 * .030 + b2 * .007 + .004 * smoothstep(40.4, 36., a)) * smoothstep(-.01, .03, d.y) * smoothstep(.62, .25, d.y); }
         if (uGround > .5 && d.y < 0.) c = mix(c, vec3(.030, .050, .045) * (uSunCol * .32 + uSkyAmb) , smoothstep(0., -.08, d.y));
-        if (uCam.y < -1.5 && uGround < .5) c = vec3(.006, .085, .115) * uSkyAmb.g * 1.6;
+        if (uCam.y < uSea - 1.5 && uGround < .5) c = vec3(.006, .085, .115) * uSkyAmb.g * 1.6;
         gl_FragColor = vec4(c, 1.); }` });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), mat); mesh.name = 'Sky'; mesh.frustumCulled = false; mesh.renderOrder = -5;
   /** The light the sky casts, once the clouds are in. */

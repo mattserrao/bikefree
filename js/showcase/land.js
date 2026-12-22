@@ -1,7 +1,8 @@
 // The showcase's land: the packed grids, the ground drawn as nested rings round the camera (finest near, one draw each, no
 // tiles and no popping: each ring melts into the next), and the road laid on it.
 import * as THREE from '../../vendor/three.js';
-import { G, lit, SURF, HALF } from './lit.js';
+import { G, lit, SURF, HALF } from '../engine/lit.js';
+import { ringGeometry, RING } from '../engine/rings.js';
 import { LINE, roadAt, ROAD_W } from './course.js';
 
 const N = 2048, at = (f) => new URL(`./data/${f}`, import.meta.url);
@@ -22,14 +23,15 @@ export async function loadLand() {
   const [h, shore, L, C] = await Promise.all([grid('height', N, -50, 610), grid('shore', 512, -300, 300), grey('light.webp', N, N * 4), grey('clouds.webp', 4096, 3072)]);
   const light = new Uint8Array(N * N * 4); for (let c = 0; c < 4; c++) for (let i = 0, o = c * N * N * 4; i < N * N; i++) light[i * 4 + c] = L[o + i * 4];
   const cl = new Uint8Array(4096 * 1024 * 4); for (let c = 0; c < 3; c++) for (let i = 0, o = c * 4096 * 1024 * 4; i < 4096 * 1024; i++) cl[i * 4 + c] = C[o + i * 4];
-  const F = THREE.DataUtils.toHalfFloat, slope = new Uint16Array(N * N * 2), sh = new Uint16Array(512 * 512);
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const q = j * N + i; slope[q * 2] = F((h[q + (i < N - 1 ? 1 : 0)] - h[q - (i ? 1 : 0)]) / 4); slope[q * 2 + 1] = F((h[q + (j < N - 1 ? N : 0)] - h[q - (j ? N : 0)]) / 4); }
+  const F = THREE.DataUtils.toHalfFloat, slope = new Uint16Array(N * N * 4), sh = new Uint16Array(512 * 512);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const q = j * N + i; slope[q * 4] = F((h[q + (i < N - 1 ? 1 : 0)] - h[q - (i ? 1 : 0)]) / 4); slope[q * 4 + 1] = F((h[q + (j < N - 1 ? N : 0)] - h[q - (j ? N : 0)]) / 4); slope[q * 4 + 2] = F(light[q * 4 + 2] / 255); slope[q * 4 + 3] = F(light[q * 4 + 3] / 255); }
   for (let i = 0; i < sh.length; i++) sh[i] = F(shore[i]);
-  const mip = { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 8 };
+  const WRAP = { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping }, mip = { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 8 };
   G.uHeight.value = tex(h, N, N, THREE.RedFormat, THREE.FloatType, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
-  G.uSlope.value = tex(slope, N, N, THREE.RGFormat, THREE.HalfFloatType, mip);
-  G.uLight.value = tex(light, N, N, THREE.RGBAFormat, THREE.UnsignedByteType, mip);
-  G.uShore.value = tex(sh, 512, 512, THREE.RedFormat, THREE.HalfFloatType);
+  G.uSlope.value = tex(slope, N, N, THREE.RGBAFormat, THREE.HalfFloatType, { ...mip, ...WRAP });
+  G.uLight.value = tex(light, N, N, THREE.RGBAFormat, THREE.UnsignedByteType, { ...mip, ...WRAP });
+  G.uShore.value = tex(sh, 512, 512, THREE.RedFormat, THREE.HalfFloatType, WRAP);
+  G.uFarH.value = tex(new Float32Array(4).fill(-50), 2, 2, THREE.RedFormat, THREE.FloatType, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); G.uFarI.value = tex(new Uint8Array(16).fill(255), 2, 2, THREE.RGBAFormat, THREE.UnsignedByteType); G.uFarO.value.set(-20000, -20000, 40000, 0); G.uWin.value.set(0, 0); G.uSea.value = 0;
   G.uClouds.value = tex(cl, 4096, 1024, THREE.RGBAFormat, THREE.UnsignedByteType, { ...mip, wrapS: THREE.RepeatWrapping });
   const cub = (t) => [.5 * (-t + 2 * t * t - t ** 3), .5 * (2 - 5 * t * t + 3 * t ** 3), .5 * (t + 4 * t * t - 3 * t ** 3), .5 * (-t * t + t ** 3)];
   const heightAt = (x, z) => { const gx = (x + HALF) / 2, gz = (z + HALF) / 2, i = Math.floor(gx), j = Math.floor(gz), a = cub(gx - i), b = cub(gz - j); let r = 0;
@@ -38,29 +40,10 @@ export async function loadLand() {
   const linAt = (x, z) => { const gx = (x + HALF) / 2, gz = (z + HALF) / 2, i = Math.max(0, Math.min(N - 2, Math.floor(gx))), j = Math.max(0, Math.min(N - 2, Math.floor(gz))), u = gx - i, v = gz - j, q = j * N + i; return (h[q] * (1 - u) + h[q + 1] * u) * (1 - v) + (h[q + N] * (1 - u) + h[q + N + 1] * u) * v; };
   /** Another look's sun and clouds (looks.js): their bytes swapped in. */
   const relight = async (key) => { const [a, b] = key === 'morning' ? [L, C] : await Promise.all([grey(`sun-${key}.webp`, N, N), grey(`clouds-${key}.webp`, 4096, 3072)]); for (let i = 0; i < N * N; i++) light[i * 4] = a[i * 4]; for (let c = 0; c < 3; c++) for (let i = 0, o = c * 4096 * 1024 * 4; i < 4096 * 1024; i++) cl[i * 4 + c] = b[o + i * 4]; G.uLight.value.needsUpdate = true; G.uClouds.value.needsUpdate = true; };
-  return { relight, heightAt, linAt, shoreAt: (x, z) => shore[cellOf(x, z, 512, 8)], roadDist: (x, z) => light[cellOf(x, z, N, 2) * 4 + 3] / 255 * 40, wetAt: (x, z) => light[cellOf(x, z, N, 2) * 4 + 2] / 255,
+  return { relight, has: (x, z) => Math.abs(x) < 2030 && Math.abs(z) < 2030, heightAt, linAt, shoreAt: (x, z) => shore[cellOf(x, z, 512, 8)], roadDist: (x, z) => light[cellOf(x, z, N, 2) * 4 + 3] / 255 * 40, wetAt: (x, z) => light[cellOf(x, z, N, 2) * 4 + 2] / 255,
     slopeAt: (x, z) => Math.hypot(heightAt(x + 1, z) - heightAt(x - 1, z), heightAt(x, z + 1) - heightAt(x, z - 1)) / 2,
-    dispose() { for (const k of ['uHeight', 'uSlope', 'uLight', 'uShore', 'uClouds']) { G[k].value?.dispose(); G[k].value = null; } } };
+    dispose() { for (const k of ['uHeight', 'uSlope', 'uLight', 'uShore', 'uClouds', 'uFarH', 'uFarI']) { G[k].value?.dispose(); G[k].value = null; } } };
 }
-
-// ---------- the rings ----------
-const M = 128;
-export function ringGeometry(levels, cell0) {
-  const pos = [], idx = [];
-  for (let l = 0; l < levels; l++) {
-    const base = pos.length / 3, c = cell0 * 2 ** l, hole = l ? M / 4 - 1 : 0;
-    for (let j = 0; j <= M; j++) for (let i = 0; i <= M; i++) pos.push(i - M / 2, c, j - M / 2);
-    for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) {
-      const a = i - M / 2, b = j - M / 2; if (hole && a >= -hole && a < hole && b >= -hole && b < hole) continue;
-      const q = base + j * (M + 1) + i; idx.push(q, q + M + 1, q + 1, q + 1, q + M + 1, q + M + 2);
-    }
-  }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(pos.length).fill(0).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setIndex(idx); return g;
-}
-/** GLSL: a ring's vertex (grid x, cell, grid z) → its place, melting into the next ring at the edge. */
-export const RING = /* glsl */`
-vec2 ringAt(vec3 g){ float c = g.y; vec2 o = floor(uCentre / (2. * c)) * 2. * c, p = o + g.xz * c; float r = max(abs(p.x - uCentre.x), abs(p.y - uCentre.y)) / (${M / 2}. * c);
-  vec2 odd = fract(g.xz * .5) * 2.; return p - odd * c * smoothstep(.72, .93, r); }`;
 
 /** Where the lava tube opens through the hillside. */
 export const HOLES = [.506, .558].map((f) => { const r = roadAt(f * LINE.total); return new THREE.Vector4(r.x, r.y + 2.4, r.z, 6.6); });
@@ -72,8 +55,8 @@ export function makeGround() {
     uniforms: { uHoles: { value: HOLES } }, surface: /* glsl */`{
       for (int i = 0; i < 2; i++) { vec3 q = vW - uHoles[i].xyz; if (dot(q, q) < uHoles[i].w * uHoles[i].w) discard; }
       vec2 p = vW.xz, fu = fieldUV(p); float far = distance(vW, uCam); vec2 g = texture2D(uSlope, fu).rg; nW = normalize(vec3(-g.x, 1., -g.y)); float sl = length(g);
-      vec4 Lm = texture2D(uLight, fu); float road = Lm.a * 40., wet = Lm.b, sh = shoreAt(p); vec4 nz = texture2D(uNoise, p / 61.), nb = texture2D(uNoise, p / 730.);
-      if (max(abs(p.x), abs(p.y)) > 2030.) { road = 40.; wet = 0.; sh = -300.; }
+      vec4 Lm = texture2D(uSlope, fu).bbba; float road = Lm.a * 40., wet = Lm.b, sh = shoreAt(p); vec4 nz = texture2D(uNoise, p / 61.), nb = texture2D(uNoise, p / 730.);
+      if (offWin(p)) { road = 40.; wet = 0.; sh = -300.; }
       float h = vW.y;
       Surf t = flatS(p, 2.6, 2.); float dry = clamp(nb.r * 1.5 - .35 + h / 700. - wet * .5, 0., 1.);
       t.a *= uVeg * mix(vec3(.80, 1., .72), vec3(1.55, 1.25, .95), dry) * (.75 + .5 * nz.r);

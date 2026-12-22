@@ -52,7 +52,7 @@ const FLAGS = [['v', '#0055a4', '#ffffff', '#ef4135'], ['h', '#ae1c28', '#ffffff
   ['c', '#d50000', '#009b3a', '#ffffff'], ['h', '#ffffff', '#d52b1e', '#ffffff']];
 // ([osnabrueck] a scene's own palette: config.flags, the same [direction, colours…] entries; the default above otherwise)
 
-function flagAtlas(flags = FLAGS) {
+export function flagAtlas(flags = FLAGS) {
   flags = flags.filter(Array.isArray); if (!flags.length) flags = FLAGS;   // ([visual review, 21 Dec] a stray entry (Glockner's German labels) failed the whole ground build)
   const c = document.createElement('canvas'); c.width = 64 * flags.length; c.height = 48;
   const ctx = c.getContext('2d');

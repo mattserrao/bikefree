@@ -9,5 +9,5 @@ const t0 = Date.now(); await p.goto(`http://localhost:${srv.address().port}/tool
 for (const a of A) { const [f, spec = ''] = a.split(':'), o = Object.fromEntries(spec.split(',').filter(Boolean).map((x) => x.split('='))), t = Date.now();
   const r = await p.evaluate(async ({ o }) => { if (o.look) { w.setTimeOfDay(o.look); while (w.timeKey !== o.look || w.env === window.lastEnv) await new Promise((r) => setTimeout(r, 200)); } window.lastEnv = w.env; const P = (x) => placeAt(...x.split('/').map(Number)); if (o.cam) w.setCamera(o.cam); const e = { s: o.s != null ? +o.s : undefined, t: o.t ? +o.t : undefined, exp: o.exp ? +o.exp : undefined, fov: o.fov ? +o.fov : undefined }; if (o.eye) { e.eye = P(o.eye); e.at = P(o.at); } const i = shot(e); return { i: { calls: i.calls, tris: i.tris }, url: w.renderer.domElement.toDataURL('image/jpeg', .93) }; }, { o });
   fs.writeFileSync(f, Buffer.from(r.url.split(',')[1], 'base64')); console.log(f, JSON.stringify(r.i), ((Date.now() - t) / 1000).toFixed(0), 's'); }
-if (process.env.COUNT) console.log(await p.evaluate(() => JSON.stringify([count(), cpu()])));
+if (process.env.COUNT) console.log(await p.evaluate(() => JSON.stringify([count(), cpu(), { programs: w.renderer.info.programs.length, ...w.renderer.info.memory, heapMB: Math.round((performance.memory?.usedJSHeapSize || 0) / 1e6) }])));
 await b.close(); srv.close();

@@ -1,8 +1,7 @@
-// The showcase's plants. Grass, shrubs, agaves and flowers place themselves: each patch follows the camera, and the graphics
+// The engine's plants. Grass, shrubs, agaves and flowers place themselves: each patch follows the camera, and the graphics
 // card sets every plant on the ground, or leaves it out, from the same grids the land is drawn from. Palms are set by hand.
 import * as THREE from '../../vendor/three.js';
 import { lit } from './lit.js';
-import { roadAt } from './course.js';
 
 const rng = (s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 /** A growing mesh: v(position, normal, [t: height share, side, tone]) → index. */
@@ -44,7 +43,7 @@ class Patch {
       const q = i * 4, bx = rnd[q] * S, bz = rnd[q + 1] * S, i0 = Math.floor((cx - bx) / S + .5), j0 = Math.floor((cz - bz) / S + .5), D = i * 10;
       if (i0 !== cell[i * 2] || j0 !== cell[i * 2 + 1]) {
         cell[i * 2] = i0; cell[i * 2 + 1] = j0; const x = bx + i0 * S, z = bz + j0 * S; k[i] = 0;
-        if (Math.abs(x) < 2030 && Math.abs(z) < 2030) {
+        if (land.has(x, z)) {
           c.road = land.roadDist(x, z); c.h = land.linAt(x, z);
           if (c.road > 3.9 && c.h > 2.4 && c.h < 310) {
             const gx = (land.linAt(x + 1.5, z) - land.linAt(x - 1.5, z)) / 3, gz = (land.linAt(x, z + 1.5) - land.linAt(x, z - 1.5)) / 3; c.sl = Math.hypot(gx, gz); c.wet = land.wetAt(x, z); c.r = rnd[q + 3]; noise(x / 61, z / 61, c.nz ||= [0, 0, 0, 0]); noise(x / 730, z / 730, c.nb ||= [0, 0, 0, 0]);
@@ -85,10 +84,9 @@ function palm(r, H, lean) {
   for (let k = 0; k < 7; k++) { const a = k * .9, c = top.clone().add(v3(Math.cos(a) * .19, -.20 - (k % 2) * .1, Math.sin(a) * .19)); const ico = new THREE.IcosahedronGeometry(.12, 1), p = ico.attributes.position; for (let i = 0; i < p.count; i += 3) { const id = [0, 1, 2].map((j) => { const x = v3(p.getX(i + j), p.getY(i + j), p.getZ(i + j)); return B.v(x.clone().add(c), x.normalize(), 1, -7, k / 7); }); B.tri(...id); } }
   return B.geo();
 }
-export function makePalms(land) {
-  const r = rng(77), out = new THREE.Group(), q = {}, spots = []; out.name = 'Palms';
-  const groups = [[60, -11, 5], [150, -13, 6], [215, 15, 3], [262, -10, 4], [335, 17, 4], [400, -14, 7], [470, 14, 2], [520, -11, 4], [610, -13, 6], [690, 15, 3], [760, -12, 6], [840, -11, 4], [1590, -11, 6], [1680, 14, 4], [1790, -13, 6], [1900, 16, 4], [2010, -12, 5], [2130, 14, 3], [11600, -11, 5], [11500, 14, 4], [11380, -13, 6], [11200, -12, 4]];
-  for (const [s, d, n] of groups) for (let k = 0; k < n; k++) { roadAt(s + (r() - .5) * 34, q); const e = d + Math.sign(d) * (r() * 13 - 3), x = q.x - q.hz * e, z = q.z + q.hx * e; if (Math.abs(e) < 7.5 || land.heightAt(x, z) < 2.6 || land.slopeAt(x, z) > .8) continue; spots.push([x, land.heightAt(x, z) - .15, z, r() * 6.283, .85 + r() * .4, Math.min(6, Math.floor((s > 6000 ? 0 : s / 340)))]); }
+/** spots: [[x, y, z, turn, size, group 0–6]] */
+export function makePalms(spots) {
+  const out = new THREE.Group(); out.name = 'Palms';
   const mat = lit(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide }), { key: 'palm', vcommon: true, vpars: `attribute vec3 aT; varying vec3 vT; ${WIND}`,
     vertex: '{ vT = aT; vec2 p = (instanceMatrix * vec4(0., 0., 0., 1.)).xz; float t = min(aT.x, 1.); vec3 w = blow(p, t, .30); if (aT.x > 1.) { float f = aT.x - 1.; w += blow(p + position.xz, f, .75) + vec3(0., 1., 0.) * sin(uTime * 3.1 + position.x * 3. + position.z * 2.) * .045 * f; } transformed += transpose(mat3(instanceMatrix)) * w; }',
     pars: 'varying vec3 vT;', twoSided: true, surface: `if (vT.y < -6.) { alb = mix(vec3(.16, .11, .03), vec3(.07, .10, .02), step(.5, vT.z)); rough = .5; } else if (vT.y < -4.) { float n = texture2D(uNoise, vec2(vT.z * 2., vW.y * .7)).a; alb = vec3(.19, .165, .135) * (.55 + .6 * n) * (.72 + .28 * smoothstep(.0, .3, fract(vW.y * 5.5))); rough = .9; ao = .6 + .4 * smoothstep(1., .9, vT.x); }
