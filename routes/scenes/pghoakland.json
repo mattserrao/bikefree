@@ -23,7 +23,7 @@
   "packs": ["norge", "alps"],
   "post": true,
   "bridgeColors": {"structure": "#8f8573", "rail": "#9d927e"},
-  "road": {"markings": "co", "surface": "worn", "tint": [1.28, 1.14, 0.96], "zones": [{"fromM": 0, "toM": 104, "surface": "sett", "tone": 1.0, "warm": 0, "edges": false, "centre": 0}, {"fromM": 104, "toM": 19104, "surface": "worn", "tone": 1.08, "warm": 0, "edges": false, "patches": 0.25}, {"fromM": 19104, "toM": 19570, "surface": "sett", "tone": 1.0, "warm": 0, "edges": false, "centre": 0}]},
+  "road": {"markings": "co", "surface": "worn", "tint": [1.28, 1.14, 0.96], "zones": [{"fromM": 0, "toM": 104, "surface": "cobble", "tone": 1.0, "warm": 0, "edges": false, "centre": 0}, {"fromM": 104, "toM": 19104, "surface": "worn", "tone": 1.08, "warm": 0, "edges": false, "patches": 0.25}, {"fromM": 9157, "toM": 9575, "surface": "brick", "tone": 1.0, "warm": 0, "edges": false, "centre": 0}, {"fromM": 10310, "toM": 11372, "surface": "brick", "tone": 1.15, "warm": 0, "edges": false, "centre": 0}, {"fromM": 19104, "toM": 19570, "surface": "cobble", "tone": 1.0, "warm": 0, "edges": false, "centre": 0}]},
   "verge": {"markers": {"units": "km", "climbs": []}, "poles": [], "posts": [], "debris": [], "reachM": 1300, "rails": false},
   "terrainBuild": {"lakes": true, "padM": 5000, "coarseM": 40, "fineM": 700, "fineCellM": 10, "minLakeHa": 1, "osmWater": true, "riverPools": [[40.461685, -80.04282, 216.6], [40.46333, -80.04371, 216.6], [40.46675, -79.974349, 216.6], [40.464615, -79.977104, 216.6], [40.4188, -79.953472, 216.6]]},
   "timeOfDay": "midday",

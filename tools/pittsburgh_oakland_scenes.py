@@ -79,8 +79,8 @@ def pghoakland():
     S['groundMesh'] = {'fineCells': 32, 'easeM': [9, 20], 'fineRoad': True}
     S['verge'] = {'markers': {'units': 'km', 'climbs': []}, 'poles': [], 'posts': [], 'debris': [], 'reachM': 1300, 'rails': False}; S['streetFurniture'] = False; S['placeGlow'] = 1.2; S['placeLodM'] = [160, 700]; S['placeTrim'] = False
     # ---- the road: ploughed to the asphalt, wet with salt; the market and the plaza on stone
-    sett = lambda a, b: {'fromM': a, 'toM': b, 'surface': 'sett', 'tone': 1.0, 'warm': 0, 'edges': False, 'centre': 0}
-    S['road'] = {'markings': 'co', 'surface': 'worn', 'tint': [1.28, 1.14, .96], 'zones': [sett(0, 104), {'fromM': 104, 'toM': at('Market Square') - 5, 'surface': 'worn', 'tone': 1.08, 'warm': 0, 'edges': False, 'patches': .25}, sett(at('Market Square') - 5, END)]}
+    sett = lambda a, b: {'fromM': a, 'toM': b, 'surface': 'cobble', 'tone': 1.0, 'warm': 0, 'edges': False, 'centre': 0}
+    S['road'] = {'markings': 'co', 'surface': 'worn', 'tint': [1.28, 1.14, .96], 'zones': [sett(0, 104), {'fromM': 104, 'toM': at('Market Square') - 5, 'surface': 'worn', 'tone': 1.08, 'warm': 0, 'edges': False, 'patches': .25}, {**sett(at('The Cut') + 4, at('Frew Street')), 'surface': 'brick'}, {**sett(*GLASS), 'surface': 'brick', 'tone': 1.15}, sett(at('Market Square') - 5, END)]}
     CORNERS = [(at(n, k), 0, 0) for n, k in ()]
     S['avenue'] = {'asphalt': '#8d8d88', 'walk': '#a7a49e', 'kerb': '#a9a7a2', 'stone': '#a8998c', 'snow': 1, 'snowbank': 1, 'rails': [{'fromM': a - 14, 'toM': b + 14} for n, (a, b) in B.items() if n not in ('clemente', 'warhol')], 'lawn': '#eef2f7', 'smooth': True, 'chunkM': 420, 'stretches': [{'fromM': a, 'toM': b, 'left': l, 'right': r, 'walkL': wl, 'walkR': wr, 'beyond': by, **({'beyondL': 'none'} if d == 'view' else {})} for a, b, _, l, r, wl, wr, by, d in Z], 'crossings': [], 'junctions': []}
     S['bridges'] = [{'fromM': a, 'toM': b, 'name': n, 'style': 'placed', 'halfM': 9} for n, (a, b) in B.items()]
@@ -135,6 +135,10 @@ def pghoakland():
     S['life'].update(eagles=0, ravens=0)
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'brakeMps2': 3.0, 'side': 'right', 'lane': .2, 'bearingDeg': 200, 'pushM': 8, 'liftM': 5, 'pitchDeg': -4, 'arcM': 8, 'arcUpM': 4}
     S['preview'] = {'positionM': 1300, 'camera': 'chase'}
+    # each part of the lap has a file of its own for what only it has (tools/pghoakland/<area>.py: apply(S, api))
+    import importlib
+    api = dict(at=at, B=B, GLASS=GLASS, END=END, Z=Z, z=z, it=it, N=N, ROOT=ROOT, road=road_, district=district)
+    for area in ('downtown', 'oakland', 'phipps', 'southside'): importlib.import_module(f'pghoakland.{area}').apply(S, api)
     return S
 
 
