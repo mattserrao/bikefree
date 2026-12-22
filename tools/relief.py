@@ -10,7 +10,9 @@ height grid, so it costs nothing while riding, and trees, crags, sheep and house
 
   "relief": { "amount": 0–1.5 (the gullies), "drama": 0–0.35 (how much taller what stands above the road is), "sharpen": 0–1.5 (the real ridges and
               valleys, stronger), "gullyM": 420 (the widest gullies), "depth": .22 (how deep one is to its width), "clearM": [45, 260] (from no relief to all of it, from the road),
-              "peaks": [{lat, lon, scale ≤ 1.5, radiusM}] (a named sight made taller above its own foot) }
+              "peaks": [{lat, lon, scale ≤ 1.5, radiusM}] (a named sight made taller above its own foot),
+              "spires": [{box: [south, west, north, east], aboveM, spacingM, riseM: [least, most], slope, seed}] (a wall of rock needles the survey has rounded: a pointed, ribbed spire on every
+              crest and rib in the box above aboveM, spacingM apart — the Passu Cones) }
 
 1. drama: the land above the road's own height near by, taller, from 250 m off the road, easing out again toward the box's edge, where the far land is real.
 2. sharpen: the real shape against its own blur, at 100 and 350 m.
@@ -59,6 +61,17 @@ def ribs(H, gy, gx, size, cell, rng):
     return out / np.maximum(W, 1e-4)
 
 
+def spires(H, sp, cell, north, west, mlat, mlon, d):
+    """[Hunza, 22 Dec 2026] needles where the real crests are: on each local top of the softened land (so they stand in the mountain's own rows), as tall as its place in the row, with sharp ribs down to the wall below."""
+    R = np.random.default_rng(sp.get('seed', 1)); s, w, n, e = sp['box']; j0, j1, i0, i1 = int((north - n) * mlat / cell), int((north - s) * mlat / cell), int((w - west) * mlon / cell), int((e - west) * mlon / cell)
+    B = H[j0:j1, i0:i1].copy(); g = ndimage.gaussian_filter(B, 45 / cell); far = ndimage.gaussian_filter(B, 420 / cell); gap = max(3, int(sp.get('spacingM', 320) / cell)); crest = g - far      # (a rib stands out from the wall round it)
+    T = np.argwhere((crest == ndimage.maximum_filter(crest, gap)) & (g > sp['aboveM']) & (crest > sp.get('standM', 24))); out = B.copy(); lo, hi = sp.get('riseM', (140, 420)); Y, X = np.mgrid[0:B.shape[0], 0:B.shape[1]].astype(np.float32); top = g[tuple(T.T)].max() if len(T) else 1; reach = int(1500 / cell)
+    for j, i in T:
+        up = lo + (hi - lo) * np.clip((g[j, i] - sp['aboveM']) / max(1, top - sp['aboveM']), 0, 1) ** .7 * R.uniform(.62, 1.12); sl = sp.get('slope', 1.9) * R.uniform(.85, 1.2); a0, a1 = max(0, j - reach), max(0, i - reach); q = (slice(a0, j + reach), slice(a1, i + reach)); y, x = (Y[q] - j) * cell, (X[q] - i) * cell
+        th, r = np.arctan2(y, x), np.hypot(x, y); f = 1 + .30 * np.abs(np.sin(th * 1.5 + R.uniform(0, 6.3))) + .16 * np.abs(np.sin(th * 4 + R.uniform(0, 6.3))) + .05 * np.sin(th * 11 + r / 60); out[q] = np.maximum(out[q], g[j, i] + up - sl * f * r)
+    edge = np.minimum(np.minimum(Y, B.shape[0] - 1 - Y), np.minimum(X, B.shape[1] - 1 - X)) * cell; k = ease(0, 500, edge) * ease(500, 1300, d[j0:j1, i0:i1]); H = H.copy(); H[j0:j1, i0:i1] = B + (out - B) * k; print(f"  spires: {len(T)}, up to {(out - B).max():.0f} m"); return H
+
+
 def relief(rid, dry=False):
     S = json.loads((ROOT / f'routes/scenes/{rid}.json').read_text()); cfg = {'amount': 1, 'drama': .25, 'sharpen': .7, 'gullyM': 420, 'depth': .22, 'clearM': [45, 260], **(S.get('relief') or {})}
     path = ROOT / S['terrainGridFile']; raw = path.read_bytes(); head, _, _ = unpack(raw); src = (head.get('relief') or {}).get('from')
@@ -98,6 +111,7 @@ def relief(rid, dry=False):
         H += (sc - 1) * np.maximum(0, H0 - foot) * (1 - ease(R * .45, R, r)) * ease(250, 900, d) * dry_ * keep
     if cfg['sharpen']:
         for m, g in ((100, .55), (350, .45)): H += np.clip(H0 - ndimage.gaussian_filter(H0, m / cell), -.28 * m, .28 * m) * g * cfg['sharpen'] * k
+    for sp in cfg.get('spires', []): H = spires(H, sp, cell, north, west, mlat, mlon, d)
     rng = np.random.default_rng(S.get('seed', 1)); size = cfg['gullyM']
     here = np.clip(1 + .42 * ndimage.zoom(ndimage.gaussian_filter(rng.standard_normal((ny // 16 + 2, nx // 16 + 2)), 4) * 14, (ny / (ny // 16 + 2), nx / (nx // 16 + 2)), order=1)[:ny, :nx], .35, 1.6).astype(np.float32)      # (some faces are cut deep, some hardly)
     while cfg['amount'] and size >= 48:

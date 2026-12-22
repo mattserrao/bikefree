@@ -3,7 +3,7 @@ Same helpers, axes and rules as nextregions.py beside it: +Y is the front, a pie
 
   hunza    kk_pul (the rope-and-plank bridge, 180 m along x, its ends at z 0), kk_tunnel (the last tunnel's mouth: the road starts in it), kk_parapet (8 m of white blocks and rails along the drop), kk_gabion (6 m of wire baskets), kk_truck, kk_truckb (cargo trucks, tall prow, plain
            bright panels), kk_jeep, kk_naav (a wooden lake boat), kk_ghat (a landing stage), kk_dukan (dried fruit at the roadside), kk_chai (rope beds and a kettle), kk_khubani (apricots drying on trays), kk_drishya (the viewpoint's rail), kk_board (a green sign, blank), kk_mile (a kilometre stone), kk_khamba (a power pole),
-           kk_burj (a watch-house of stone and timber on its rock), kk_gilas (a glacier's tongue at a tenth of its size, grey with rubble: place with scale 10), kk_cairn, kk_bench
+           kk_burj (a watch-house of stone and timber on its rock), kk_gilas (a glacier's tongue at a tenth of its size, grey with rubble, rising 235 m with its valley: place with scale 10 and yAbs the ground's height at its snout), kk_cairn, kk_bench
   songkul  sk_boz (a white felt yurt, a plain red strip), sk_boz2 (a grey one, its stovepipe), sk_kerege (a yurt going up: lattice, roof poles, ring), sk_vagon (the herder's blue and white wagon), sk_kashaa (a round corral, 18 m), sk_at (four saddled horses at a rail), sk_at1 (one saddled horse), sk_koprue (a plank bridge's rails and
            beams, 14 m along y: the road runs through), sk_ashuu (the pass's marker), sk_dasturkon (a low table laid out on the grass), sk_tezek (a stack of dried fuel under a sheet), sk_gaz (an old blue lorry), sk_ural (a motorcycle and sidecar), sk_bak (a churn, a trough, a wash stand), sk_board (a blue sign, blank), sk_kazyk (a wooden road post), sk_cairn, sk_aara (beehives)
 
@@ -45,7 +45,7 @@ def pul(lod):
         w = R.uniform(.13, .2) * (1 if lod < 2 else 2.4); y0 = R.uniform(-.12, .12); c = R.choice(('#9a8468', '#8a7458', '#a8927a', '#7a6850')); z = f(x); M.quad((x - w, -hw - .1 + y0, z + .05), (x + w, -hw - .1 + y0, z + .05), (x + w, hw + .1 + y0, z + .05), (x - w, hw + .1 + y0, z + .05), c); M.quad((x - w, hw + .1 + y0, z), (x + w, hw + .1 + y0, z), (x + w, -hw - .1 + y0, z), (x - w, -hw - .1 + y0, z), dim(c, .7))
         if i % L2(lod, 6, 5) == 0: [bar(M, (x, s * hw, z), (x, s * (hw + .2), z + 1.15 + .5 * (x / X) ** 2), .018, '#6a665e', 3) for s in (-1, 1)]
     for s in (-1, 1):
-        [bx(M, s * X - .22, s * X + .22, y - .2, y + .2, -2.5, 2.6, '#8a8478') for y in (-1.25, 1.25)]; bx(M, s * X - .2, s * X + .2, -1.6, 1.6, 2.6, 2.9, '#6a4c34'); [bar(M, (s * X, y, 2.0), (s * (X + 7), y * 1.5, -.4), .05, '#6a665e', 4) for y in (-1.0, 1.0)]; bx(M, *sorted((s * X, s * (X + 4))), -1.5, 1.5, -3, .06, '#9a9284'); boulders(M, [(s * (X + 3), 2.6, 1.0), (s * (X + 2), -2.8, 1.2), (s * (X + 5), -2.0, .8)], GREY, 7 + s, lod)
+        [bx(M, s * X - .22, s * X + .22, y - .2, y + .2, -9, 2.6, '#8a8478') for y in (-1.25, 1.25)]; bx(M, s * X - .2, s * X + .2, -1.6, 1.6, 2.6, 2.9, '#6a4c34'); [bar(M, (s * X, y, 2.0), (s * (X + 7), y * 1.5, -.4), .05, '#6a665e', 4) for y in (-1.0, 1.0)]; bx(M, *sorted((s * X, s * (X + 4))), -1.5, 1.5, -3, .06, '#9a9284'); boulders(M, [(s * (X + 3), 2.6, 1.0), (s * (X + 2), -2.8, 1.2), (s * (X + 5), -2.0, .8)], GREY, 7 + s, lod)
     return M
 def tunnel(lod):
     """a concrete mouth with a round arch and short wing walls, the dark behind it"""
@@ -53,8 +53,8 @@ def tunnel(lod):
     for y, s in ((.6, 1), (-6, -1)):
         for (a, b), (c, d) in zip(A, A[1:]): q = [(a, y, b), (a, y, H), (c, y, H), (c, y, d)]; M.face(q[::-1] if s > 0 else q, C)
         for s2 in (-1, 1): a, b = sorted((s2 * r, s2 * W)); q = [(a, y, -1), (b, y, -1), (b, y, H), (a, y, H)]; M.face(q[::-1] if s > 0 else q, C)
-    [M.quad((c, .6, d), (a, .6, b), (a, -6, b), (c, -6, d), '#57534d') for (a, b), (c, d) in zip(A, A[1:])]; [M.quad(*[(s * r, y, z) for y, z in ((.6, -.5), (.6, sp), (-6, sp), (-6, -.5))][::s], '#57534d') for s in (-1, 1)]
-    q = [(r, -5.6, -.5), *[(a, -5.6, b) for a, b in A], (-r, -5.6, -.5)]; M.face(q, '#0c0c0d'); M.quad((-W, .6, H), (W, .6, H), (W, -6, H), (-W, -6, H), dim(C, 1.05)); [M.quad(*[(s * W, y, z) for y, z in ((.6, -1), (-6, -1), (-6, H), (.6, H))][::s], dim(C, .9)) for s in (-1, 1)]
+    [M.quad((c, .6, d), (a, .6, b), (a, -6, b), (c, -6, d), '#57534d') for (a, b), (c, d) in zip(A, A[1:])]; [M.quad(*[(s * r, y, z) for y, z in ((.6, -.5), (.6, sp), (-6, sp), (-6, -.5))][::-s], '#57534d') for s in (-1, 1)]
+    q = [(r, -5.6, -.5), *[(a, -5.6, b) for a, b in A], (-r, -5.6, -.5)]; M.face(q[::-1], '#0c0c0d'); M.quad((-W, .6, H), (W, .6, H), (W, -6, H), (-W, -6, H), dim(C, 1.05)); [M.quad(*[(s * W, y, z) for y, z in ((.6, -1), (-6, -1), (-6, H), (.6, H))][::-s], dim(C, .9)) for s in (-1, 1)]
     bx(M, -W - .3, W + .3, .6, .95, H - .5, H + .7, '#c8c2b6'); [M.quad((a * 1.09, .72, sp + (b - sp) * 1.09), (c * 1.09, .72, sp + (d - sp) * 1.09), (c, .72, d), (a, .72, b), '#d8d2c4') for (a, b), (c, d) in zip(A, A[1:])]
     [wall(M, *sorted((s * W, s * (W + 9))), .2, .8, GREY, 3 + s, *L2(lod, (1.2, 5), (4, 2)), h=0) if 0 else bx(M, *sorted((s * W, s * (W + 5))), .0, .7, -1.5, 5.4, '#a8a296') for s in (-1, 1)]; boulders(M, [(-14, 1.5, 1.6), (13.6, 2, 1.3), (-12, 3, .9), (15.4, .5, 1.9)], GREY, 9, lod); return M
 def parapet(lod):
@@ -146,12 +146,12 @@ def gilas(lod):
         v = j / ny; y = 55 - 110 * v; end = min(1, v / .16) ** .55; row = []
         for i in range(nx + 1):
             u = i / nx * 2 - 1; w = (15 + 7 * v) * (.35 + .65 * end); x = u * w + 3.2 * math.sin(v * 4 + ph[0]); crest = 1 - abs(u) ** 2.6; e = abs(u); mor = math.exp(-((e - .86) / .09) ** 2); crack = (.5 + .5 * math.sin(v * 95 + 5 * u * u + 2 * math.sin(u * 5 + ph[1]))) * (.5 + .5 * math.sin(u * 17 + ph[2] + v * 6))
-            h = end * (4.2 + 13 * v) * (.35 + .65 * crest) + mor * 1.7 * end - crack * 1.5 * end * (1 - mor) * (e < .8) + R.uniform(-.25, .25) * end; row.append((x, y, -2.2 if (i in (0, nx) or j == 0) else h))
+            h = 23.5 * v - 1.5 + end * 6.2 * (.30 + .70 * crest) + mor * 1.5 * end - crack * 1.5 * end * (1 - mor) * (e < .8) + R.uniform(-.25, .25) * end; row.append((x, y, (23.5 * v - 5 if j else -4) if (i in (0, nx) or j == 0) else h))
         P.append(row)
     for j in range(ny):
         for i in range(nx):
             u = (i + .5) / nx * 2 - 1; v = (j + .5) / ny; e = abs(u); a, b, c, d = P[j][i], P[j][i + 1], P[j + 1][i + 1], P[j + 1][i]; dirt = max(0, min(1, (e - .52 + .10 * math.sin(v * 13 + ph[3])) * 6)); dirt = max(dirt, max(0, min(1, (.17 - v + .06 * math.sin(u * 7 + ph[4])) * 9)), .75 * math.exp(-((u - .1 - .06 * math.sin(v * 5)) / .05) ** 2)); low = min(p[2] for p in (a, b, c, d)); hi = (a[2] + b[2] + c[2] + d[2]) / 4; ice = mix('#dfe8ea', '#a9c8d2', max(0, min(1, (hi - low) * .9))); k = mix(ice, R.choice(('#7f7b74', '#8c877e', '#726e67')), dirt * .93); M.face([a, c, b], k); M.face([a, d, c], dim(k, R.uniform(.95, 1.05)))
-    boulders(M, [(R.uniform(-12, 12), 56 + R.uniform(-2, 5), R.uniform(.5, 1.3)) for _ in range(L2(lod, 14, 6))], GREY, 3, lod); return M
+    return M
 def cairn_(name, lod, cloth=False):
     M = new(name, lod); R = random.Random(5); n = L2(lod, 7, 5); z = 0
     for r, h in ((.85, .32), (.72, .28), (.6, .26), (.48, .24), (.36, .22), (.26, .2), (.16, .22)): rock(M, R.uniform(-.06, .06), R.uniform(-.06, .06), [(-.05, r * .9), (h * .4, r), (h, r * .82)], [(9, R.choice(GREY))], R.random(), n, 1, .14, .92, R.uniform(0, 6), joints=2, z0=z); z += h

@@ -55,8 +55,8 @@ export const ENGINE_ROUTES = {
   falls: { ground: { turf: '#5b6c3d', town: [.62, 0] }, look: { fill: 1.55 }, under: { fern: 1.2, shrub: .8 } },
   uyuni: { ground: { turf: '#d8d2c4', dry: '#d2c9b6', soil: '#cfc8ba', rock: '#8d6a52', green: 0, salt: 1, beach: 0 }, under: { grass: 0, sage: 0, shrub: 0, flower: 0, stones: 0 }, road: { tone: 1.12, hard: () => false } },
   // [new regions 2, 22 Dec 2026]
-  hunza: {},
-  songkul: {},
+  hunza: { green: .24, look: { veg: [1, .92, .82], fill: 1.6 }, ground: { turf: '#7b6e46', dry: '#938258', soil: '#8a7c6a', rock: '#84786a', rock2: '#73675b', sand: '#a89c8a', wall: '#a59a8a', town: [.16, .12], krag: .8 }, under: { grass: .5, tall: .8, shrub: .15, sage: .8, fern: 0, flower: .12, stones: 1.7, shrubC: ['#6a5a2c', '#a8873c'], sageC: ['#7d7450', '#aa9c70'] } },
+  songkul: { green: 1.02, rockKind: 'schist', look: { veg: [.90, .84, .90], fill: 1.7 }, ground: { turf: '#506c30', dry: '#75803f', soil: '#81705a', rock: '#7f786c', rock2: '#8b8274', gravel: '#b5a78e', town: [.5, .05] }, under: { grass: 1.3, tall: .55, shrub: .05, sage: .15, fern: 0, flower: 2, stones: .8, flowerC: ['#f4f1e6', '#e8c832', '#8f6cc0'] } },
   nuwaraeliya: {},
   kotor: {},
   jebeljais: {},

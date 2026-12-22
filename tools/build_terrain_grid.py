@@ -380,6 +380,7 @@ def map_lakes(rid, cfg, H, pts, south, north, west, east, mlat, mlon):
         if m.sum() * fm * fm / 1e4 < cfg.get('minLakeHa', 4): continue
         level = float(np.percentile(H[m], 30)); near = ndimage.binary_dilation(m, iterations=6); low = [e_ for e_, (j, i) in zip(ele, road) if 0 <= j < H.shape[0] and 0 <= i < H.shape[1] and near[j, i]]
         if low: level = min(level, min(low) - 1.5)
+        level = cfg.get('mapLakeLevels', {}).get((e.get('tags') or {}).get('name'), level)      # ([Hunza, 22 Dec 2026] a lake younger than the survey: Attabad's floor is still the old valley there)
         rim = ndimage.binary_dilation(m, iterations=2) & ~m; H[rim] = np.maximum(H[rim], level + .4); H[m] = level; core = np.argwhere(ndimage.binary_erosion(m, iterations=3) if m.sum() > 400 else m)
         if len(core): j, i = core[len(core) // 2]; cfg.setdefault('lakeLevels', []).append({'lat': north - (j + .5) * fm / mlat, 'lon': west + (i + .5) * fm / mlon, 'level': level}); n += 1
     print(f'  lakes from the map: {n} laid flat')
