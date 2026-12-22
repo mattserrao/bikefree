@@ -5,6 +5,7 @@ import { lit, SURF } from './lit.js';
 import { TINT } from './ground.js';
 import { smoothNormals } from './smooth.js';
 import { parapetGeometry } from './parapet.js';
+import { riderLight } from '../world/rider.js';
 import { splitInstances, nearOnly } from './split.js';
 
 const GRAIN = /* glsl */`{ vec3 nG = normalize(inverseTransformDirection(normalize(vNormal), viewMatrix)); float farG = distance(vW, uCam); if (farG < 160.) { Surf q = triS(vW, nG, BF_M, BF_L); float lum = dot(q.a, vec3(.333)), mean = dot(textureLod(uAlb, vec3(.5, .5, BF_L), 12.).rgb, vec3(.333)); mean = max(mean * mean, .01); float k = smoothstep(160., 60., farG) * BF_K; diffuseColor.rgb *= mix(1., clamp(lum / mean, .55, 1.6), k); ao *= mix(1., q.o, k); bfGn = mix(vec3(0.), q.n - nG, k); }
@@ -19,13 +20,18 @@ const PARA = /* glsl */`{ bfRock = 1.; vec3 nG = normalize(inverseTransformDirec
 const LIFT = 'vec4 lfW = modelMatrix * vec4(transformed, 1.); float lfD = land(lfW.xz) + .05 - lfW.y; if (inWin(lfW.xz) > .99 && lfD > 0. && lfD < 3.) transformed.y += lfD;';
 /** Rock among the placed models: it keeps its broken faces and wears the ground's own rock. */
 const ROCKY = /_(geroell|steinmann|cantera|isla|piedras|tunupa|rock[a-z]*|stack[a-z]?|muropiedra|pena|aguja|aacrag[a-z]?|bergvegg|skjerrock[a-z]?|svarock|steingard|beltstack|cairn|crag[a-z]?|cutstack|schistwall|macizofitz|mesas?|krans|palmrock|peakrock|stone|arch|apostelpeak[a-z]?)( |$)/i;
-const ROCKSKIN = /* glsl */`{ bfRock = 1.; vec3 nG = normalize(inverseTransformDirection(normalize(vNormal), viewMatrix)); float fr = distance(vW, uCam); vec3 own = diffuseColor.rgb; Surf q = stone(vW, nG, fr); float l = dot(q.a, vec3(.3, .59, .11)) / max(dot(mix(cRock, cRock2, .5), vec3(.3, .59, .11)), .01); float ol = dot(own, vec3(.3, .59, .11)), snowK = smoothstep(.50, .66, min(own.r, min(own.g, own.b))); own *= min(1., .30 / max(ol, .01)); diffuseColor.rgb = mix(own * clamp(l, .3, 1.8), q.a, .35); ao *= q.o; bfGn = (q.n - nG); vec4 nm = texture2D(uNoise, vW.xz / 31.); diffuseColor.rgb = mix(diffuseColor.rgb, cTurf * .8, smoothstep(.62, .85, nG.y + (nm.g - .5) * .5) * uGreen * .8); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.72, .76, .82) * (.9 + .15 * nm.r), snowK); }`;
+const ROCKSKIN = /* glsl */`{ bfRock = 1.; vec3 nG = normalize(inverseTransformDirection(normalize(vNormal), viewMatrix)); float fr = distance(vW, uCam); vec3 own = diffuseColor.rgb; Surf q = stone(vW, nG, fr); float l = dot(q.a, vec3(.3, .59, .11)) / max(dot(mix(cRock, cRock2, .5), vec3(.3, .59, .11)), .01); float ol = dot(own, vec3(.3, .59, .11)), snowK = smoothstep(.50, .66, min(own.r, min(own.g, own.b))); own = mix(own, cRock * ol / max(dot(cRock, vec3(.3, .59, .11)), .01), uKrag); own *= min(1., .30 / max(ol, .01)); diffuseColor.rgb = mix(own * clamp(l, .3, 1.8), q.a, .35); ao *= q.o; bfGn = (q.n - nG); vec4 nm = texture2D(uNoise, vW.xz / 31.); diffuseColor.rgb = mix(diffuseColor.rgb, cTurf * .8, smoothstep(.62, .85, nG.y + (nm.g - .5) * .5) * uGreen * .8); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.72, .76, .82) * (.9 + .15 * nm.r), snowK); }`;
 /** The lanes beside a city street wear the same asphalt as the road, their pavements the engine's stone. */
 const AVENUE = /* glsl */`{ vec2 p = vW.xz; float fa = distance(vW, uCam); if (vK < .5) { Surf q = flatS(p, 1.5, 4.); vec4 nz = texture2D(uNoise, p / 23.), nl = texture2D(uNoise, p / 71.); vec3 base = vec3(.0955, .0935, .0915), was = diffuseColor.rgb; float lf = smoothstep(.12, .35, max(was.r, was.g) - was.b); diffuseColor.rgb = mix(q.a / meanA(4.) * base * (.82 + .34 * nl.r), base, smoothstep(60., 200., fa) * .5) * mix(1., .8, smoothstep(.6, .75, nz.g)); diffuseColor.rgb = mix(diffuseColor.rgb, was, lf); ao *= q.o; bfGn = (q.n - vec3(0., 1., 0.)) * .8; }
   else if (vK < 3.5) { vec3 nA = normalize(inverseTransformDirection(normalize(vNormal), viewMatrix)); Surf q = triS(vW, nA, 2.1, 8.); float l = dot(q.a / meanA(8.), vec3(.333)); diffuseColor.rgb *= mix(1., clamp(l, .6, 1.5), .5) * (.9 + .2 * texture2D(uNoise, p / 13.).r); ao *= mix(1., q.o, .7); bfGn = (q.n - nA) * .5; } }`;
 /** Painted metal: no grain, no leaves. */
 const VEHICLE = /_(wakab?|ute|camper[a-z]?|camioneta|auto|autobus|bilb?|bobil|car[rnm]|karb?|taxi|truck|coach|kuruma|kei)( |$)/i;
 const kindOf = (path) => (VEHICLE.test(path) ? null : ROCKY.test(path) ? ['krag'] : /stone guardwalls/i.test(path) ? ['para'] : /tunnel|gallery|guard ?wall|hairpin wall|retaining|headwall|footings/i.test(path) ? ['wall'] : /shoreline rocks|wet rock|_isla|_geroell|_cantera|sea stack|crag/i.test(path) ? ['rock', 0, 3.2, .95] : /bridge structure|bridge parapet|viaduct|abutment|pier\b|\bdam\b|arches/i.test(path) ? ['masonry', 9, 2.4, .8] : /paving|sidewalk|apron/i.test(path) ? ['slab', 8, 2.6, .7] : /house|home|building|front|town houses|town things|furniture|settle|lodge|placed/i.test(path) ? ['plaster', 8, 3.2, .42] : null);
+/** A rider's shadow, and one more than `far` m off, are drawn from the light model's corners (15 thousand triangles, not 68). */
+function lightRider(o, far = 14) {
+  riderLight().then((g) => { if (!g) return; let full = null; const swap = () => { const q = o.geometry; if (q !== g && q.attributes.position === g.attributes.position) { full = q.index; q.index = g.index; } }, back = () => { if (full) { o.geometry.index = full; full = null; } }, p = new THREE.Vector3();
+    o.onBeforeShadow = swap; o.onAfterShadow = back; o.onBeforeRender = (r, s, c) => { p.setFromMatrixPosition(o.matrixWorld); if (p.distanceToSquared(c.position) > far * far) swap(); }; o.onAfterRender = back; }).catch(() => {});
+}
 const RAW = new WeakMap();
 const stats = { patched: 0, other: new Set() };
 export const adoptStats = stats;
@@ -34,6 +40,7 @@ export function adopt(world) {
   if (world.rockParts) nearOnly(world.rockParts, world.view?.position || world.camera.position, 700);
   const walk = (o, path) => {
     if (o.userData.replaced || /^Engine/.test(o.name)) return; const here = o.name ? `${path}/${o.name}` : path;
+    if (o.isSkinnedMesh && !o.userData.engR && /^(rider|pacer)-body$/.test(o.name)) { o.userData.engR = 1; lightRider(o); }
     // stonework with a shader of its own: a plain material in its place, for the engine's stone
     if (o.isMesh && !o.userData.stone && /guard ?walls$|guardwall footings|hairpin wall|headwalls/i.test(o.name) && !/w-beam|concrete/i.test(o.name)) { o.userData.stone = 1; world.stoneM ||= {}; const n = /^Stone guardwalls/.test(o.name) ? 'p' : 'w'; o.material = world.stoneM[n] ||= new THREE.MeshStandardMaterial({ roughness: .9 }); }
     // the placed models of a kit share one material: rock and vehicles get their own copy of it, or the first one met dresses them all
