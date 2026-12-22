@@ -49184,6 +49184,7 @@
    "users": [
     "chapmans",
     "cny",
+    "js/engine/adopt.js",
     "js/world/graph-bridges.js",
     "js/world/graph-world.js",
     "js/world/graph/tile-builder.js",
@@ -49229,6 +49230,7 @@
    "users": [
     "chapmans",
     "cny",
+    "js/engine/adopt.js",
     "js/world/graph-bridges.js",
     "js/world/graph-world.js",
     "js/world/graph/tile-builder.js",
@@ -49289,6 +49291,7 @@
     "hetchhetchy",
     "js/engine/ground.js",
     "js/engine/lit.js",
+    "js/engine/routes.js",
     "js/engine/textures.js",
     "js/kit/catalog.js",
     "js/race/tours.js",
@@ -49341,6 +49344,7 @@
     "hetchhetchy",
     "js/engine/ground.js",
     "js/engine/lit.js",
+    "js/engine/routes.js",
     "js/engine/textures.js",
     "js/kit/catalog.js",
     "js/race/tours.js",

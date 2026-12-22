@@ -3278,8 +3278,8 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | textures/ktx2/asphalt-worn-nra.ktx2 | 317 | js/world/toolbox/materials/pbr-sets.js |
 | textures/ktx2/cobble-albedo.ktx2 | 138 | centralpark, flanders, glockner, js/app/ride-screen.js, js/app/settings-ui.js, js/engine/ground.js |
 | textures/ktx2/cobble-nra.ktx2 | 109 | centralpark, flanders, glockner, js/app/ride-screen.js, js/app/settings-ui.js, js/engine/ground.js |
-| textures/ktx2/concrete-albedo.ktx2 | 265 | chapmans, cny, js/world/graph-bridges.js, js/world/graph-world.js, js/world/graph/tile-builder.js, js/world/toolbox/city/city.js |
-| textures/ktx2/concrete-nra.ktx2 | 185 | chapmans, cny, js/world/graph-bridges.js, js/world/graph-world.js, js/world/graph/tile-builder.js, js/world/toolbox/city/city.js |
+| textures/ktx2/concrete-albedo.ktx2 | 265 | chapmans, cny, js/engine/adopt.js, js/world/graph-bridges.js, js/world/graph-world.js, js/world/graph/tile-builder.js |
+| textures/ktx2/concrete-nra.ktx2 | 185 | chapmans, cny, js/engine/adopt.js, js/world/graph-bridges.js, js/world/graph-world.js, js/world/graph/tile-builder.js |
 | textures/ktx2/dirt-path-albedo.ktx2 | 216 | — |
 | textures/ktx2/dirt-path-nra.ktx2 | 219 | — |
 | textures/ktx2/gravel-albedo.ktx2 | 352 | alpedhuez, angliru, cny, goingtothesun, hetchhetchy, js/engine/ground.js |
