@@ -89,46 +89,22 @@ export function ownNames(list) {
 
 export const MAPS = {
   // ---------- Graph maps ----------
-  pgh: {
-    kind: 'graph', name: 'Pittsburgh', banner: US,
-    climbs: [
-      { name: 'Brosville Street', roads: ['^(South )?Brosville Street$'] },
-      { name: 'Greenleaf Street', roads: ['^Greenleaf Street$'] },
-      { name: 'Dagmar Avenue', roads: ['^Dagmar Avenue$'] },
-      { name: 'Pioneer Avenue', roads: ['^Pioneer Avenue$'] },
-      { name: 'Crane Avenue', roads: ['^Crane Avenue$'] },
-      { name: 'P J McArdle Roadway', sub: 'Mount Washington', roads: ['^P J McArdle Roadway$'] },
-      { name: 'South 18th Street', sub: 'South Side Slopes', roads: ['^South 18th Street$'] },
-      { name: 'East Sycamore Street', roads: ['^East Sycamore Street$'] },
-    ],
-    sprints: [
-      { name: 'Eliza Furnace Trail', roads: ['^Eliza Furnace Trail$'], lengthM: 1000 },
-      { name: 'North Shore Trail', roads: ['^North Shore Trail$'], lengthM: 1000 },
-    ],
+  // [pittsburgh, 21 Dec 2026] the Christmas lap that took the free-ride PGH map's place: the way up to Grandview and three more hills, two straights, the bridges and the market
+  pghchristmas: {
+    kind: 'scene', name: 'Pittsburgh', banner: US, retired: 'retired-pgh.json',
+    climbs: [{ name: 'McArdle Roadway', sub: 'Mount Washington', fromM: 7050, toM: 8820, slackM: 60, minGain: 80, minAvg: 4 }, { name: 'Oneida Street', sub: 'to Grandview', fromM: 9640, toM: 10000, slackM: 60, minGain: 18, minAvg: 4 },
+      { name: 'Arlington Avenue', sub: 'South Side Slopes', fromM: 13850, toM: 14420, slackM: 60, minGain: 18, minAvg: 3 }, { name: 'Fifth Avenue', sub: 'from the Birmingham Bridge to Oakland', fromM: 18000, toM: 19500, slackM: 60, minGain: 30, minAvg: 2 }],
+    sprints: [{ name: 'West Carson Street', sub: 'along the Ohio', a: 5800, b: 6300, lengthM: 500, maxAvg: 2.5 }, { name: 'Penn Avenue', sub: 'the Strip', a: 26500, b: 27100, lengthM: 500, maxAvg: 2.5 }],
     achievements(ctx) {
-      const A = [], { sets } = ctx;
-      // the bridges a rider can ride over (a ridden deck of the graph within 30 m of the span's middle)
-      sets.bridges = ctx.bridgePoints();
-      const n = sets.bridges.length;
-      if (n) A.push({ id: 'bridges', name: 'City of Bridges', description: `Ride over all ${n} of Pittsburgh's rideable river and valley bridges`, icon: 'bridge', criteria: visit('bridges') });
-      // the three rivers: a bridge (or the trail) on each
-      const RIVERS = { allegheny: /Clemente|Warhol|Carson|Duquesne|Veterans|McCullough|31st|30th|40th|Fleming|Highland Park|Fort Wayne|33rd|Brilliant/, monongahela: /Fort Pitt|Smithfield|Panhandle|Liberty|10th|Birmingham|Hot Metal|Glenwood|Homestead/, ohio: /West End/ };
-      for (const [river, re] of Object.entries(RIVERS)) sets[`river-${river}`] = sets.bridges.filter((b) => re.test(b.name));
-      if (!sets['river-ohio'].length) sets['river-ohio'] = ctx.roadPoints([[40.4462, -80.0175], [40.4497, -80.0236]], 'Ohio riverfront', 60);
-      if (Object.keys(RIVERS).every((r) => sets[`river-${r}`].length)) A.push({ id: 'three-rivers', name: 'Three Rivers', description: 'Cross the Allegheny, the Monongahela and the Ohio', icon: 'river', criteria: visitAny('river-allegheny', 'river-monongahela', 'river-ohio') });
-      if (A.some((a) => a.id === 'three-rivers')) A.push({ id: 'three-rivers-ride', name: 'Three Rivers in a Day', description: 'Cross the Allegheny, the Monongahela and the Ohio in one ride', icon: 'river', criteria: oneRide(visitAny('river-allegheny', 'river-monongahela', 'river-ohio')) });
-      else for (const r of Object.keys(RIVERS)) delete sets[`river-${r}`];
-      // the inclines' upper stations (the top of each hill: the higher end)
-      sets.inclines = ctx.heroes.inclines.map((inc) => ctx.topOf(inc.name, inc.path)).filter(Boolean);
-      if (sets.inclines.length === 2) A.push({ id: 'inclines', name: 'Up the Inclines', description: 'Ride up to the tops of both inclines on Mount Washington', icon: 'landmark', criteria: visit('inclines') });
-      // Grandview Avenue's overlooks
-      sets.grandview = ctx.heroes.overlooks.map((o, k) => ctx.landmark(`overlook-${k + 1}`, o.name || `Grandview overlook ${k + 1}`, o.p, { pad: 50, maxRoad: 120 })).filter(Boolean);
-      if (sets.grandview.length >= 3) A.push({ id: 'grandview', name: 'Grandview', description: `Pass every overlook on Grandview Avenue (${sets.grandview.length})`, icon: 'view', criteria: visit('grandview') });
-      // the stadiums
-      sets.stadiums = ctx.heroes.stadiums.map((s) => ctx.landmark(`stadium-${ctx.slug(s.name)}`, s.name, ctx.centroid(s.ring), { pad: 120 })).filter(Boolean);
-      if (sets.stadiums.length === 2) A.push({ id: 'stadiums', name: 'Game Day', description: 'Ride past PNC Park and Acrisure Stadium', icon: 'landmark', criteria: visit('stadiums') });
-      const c = seg(ctx, 'Brosville Street'); if (c) A.push({ id: 'brosville', name: 'Dirty Dozen', description: 'Climb Brosville Street, the steepest timed climb in the city', icon: 'kom', criteria: c });
-      return [...A, ...standardAchievements(ctx, { name: 'Pittsburgh', ride: 40, rideKm: 13, allKoms: 'King of the Hills' })];
+      const A = [], { sets } = ctx, at = (list, r) => list.map(([id, name, m]) => ctx.atPoint(id, name, m, r));
+      sets.bridges = at([['clemente', 'Roberto Clemente Bridge', 1310], ['westend', 'West End Bridge', 4000], ['birmingham', 'Birmingham Bridge', 18070], ['bloomfield', 'Bloomfield Bridge', 22820]], 60);
+      sets.lights = at([['tree', 'The great tree on the plaza', 60], ['market', 'The Christmas market', 28985], ['point', 'The tree of light at the Point', 500], ['ballpark', 'The ballpark', 1800], ['grandview', 'Grandview Avenue', 11000], ['carson', 'East Carson Street', 17200], ['oakland', 'Oakland', 20200], ['strip', 'The Strip', 27200]], 90);
+      sets.finish = [ctx.atPoint('finish', 'The line under the great tree', 60, 45)]; sets.grandview = [ctx.atPoint('view', 'Grandview Avenue', 11000, 70)];
+      A.push({ id: 'stage', name: 'Light-Up Night', description: 'Ride the whole Christmas lap of Pittsburgh in one ride (28.5 km)', icon: 'distance', criteria: { type: 'distance', km: 28.5, scope: 'ride' } });
+      A.push({ id: 'bridges', name: 'Four bridges', description: 'Cross the Allegheny, the Ohio, the Monongahela and Bloomfield’s ravine in one ride', icon: 'bridge', criteria: oneRide(visit('bridges')) });
+      A.push({ id: 'grandview', name: 'Grandview', description: 'Ride up to the view over the city', icon: 'view', criteria: visit('grandview') });
+      A.push({ id: 'lights', name: 'Every light in town', description: `Ride past all ${sets.lights.length} of the city’s Christmas sights`, icon: 'landmark', criteria: visit('lights') });
+      return [...A, ...standardAchievements(ctx, { name: 'Pittsburgh', ride: 58, total: [100, 500], allKoms: 'Steel legs', allSprints: 'Pittsburgh sprinter' })];
     },
   },
 

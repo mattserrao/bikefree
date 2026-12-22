@@ -60,5 +60,5 @@ test('CNY turns lean light on, and draws its water without the planar reflection
   const cny = JSON.parse(read('routes/cities/cny.json'));
   assert.deepEqual(cny.profile.lean, { light: true, smallThings: true, ground: true });
   assert.equal(cny.effects.water.reflect, false);
-  for (const id of ['skan', 'pgh']) assert.ok(!JSON.parse(read(`routes/cities/${id}.json`)).profile?.lean, id);
+  for (const id of ['skan']) assert.ok(!JSON.parse(read(`routes/cities/${id}.json`)).profile?.lean, id);
 });

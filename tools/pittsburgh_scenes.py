@@ -54,7 +54,7 @@ def stretches(END):
         (g('East Carson Street', 1) - 560, g('East Carson Street', 1), 'row', 4.8, 4.8, 2.4, 2.4, 'street', 'homes'), (g('East Carson Street', 1), B['birmingham'][0] - 90, 'main', 6.6, 6.6, 3.6, 3.6, 'street', 'main'), (B['birmingham'][0] - 90, B['birmingham'][1], 'none', 6, 6, 0, 0, 'none', 'bridge'),
         (B['birmingham'][1], 19470, 'uptown', 6, 6, 2.8, 2.8, 'street', 'homes'), (19470, g('North Craig Street'), 'oakland', 6.6, 6.6, 3.8, 3.8, 'street', 'main'), (g('North Craig Street'), g('Bigelow Boulevard'), 'row', 5.2, 5.2, 2.6, 2.6, 'street', 'homes'), (g('Bigelow Boulevard'), B['bloomfield'][0], 'none', 6, 6, 1.8, 1.8, 'none', 'plain'),
         (*B['bloomfield'], 'none', 6, 6, 0, 0, 'none', 'bridge'), (B['bloomfield'][1], g('Penn Avenue', 1), 'shops', 5.6, 5.6, 3, 3, 'street', 'main'), (g('Penn Avenue', 1), g('Butler Street'), 'row', 5.4, 5.4, 2.8, 2.8, 'street', 'homes'), (g('Butler Street'), g('Penn Avenue', 2), 'shops', 5.4, 5.4, 3, 3, 'street', 'main'),
-        (g('Penn Avenue', 2), 26320, 'works', 5.8, 5.8, 2.8, 2.8, 'street', 'plain'), (26320, g('11th Street'), 'strip', 5.8, 5.8, 3.4, 3.4, 'street', 'main'), (g('11th Street'), g('Forbes Avenue'), 'tower', 8, 6.6, 4, 4, 'street', 'main'),
+        (g('Penn Avenue', 2), 26160, 'works', 5.8, 5.8, 2.8, 2.8, 'street', 'plain'), (26160, g('11th Street'), 'strip', 5.8, 5.8, 3.4, 3.4, 'street', 'main'), (g('11th Street'), g('Forbes Avenue'), 'tower', 8, 6.6, 4, 4, 'street', 'main'),
         (g('Forbes Avenue'), g('Market Square') - 5, 'downtown', 5, 5, 3.6, 3.6, 'street', 'main'), (g('Market Square') - 5, END + 1, 'market', 4.4, 4.4, 6, 6, 'stone', 'plaza')]
 
 
@@ -123,7 +123,7 @@ def pghchristmas():
     rv = 'left'      # (Grandview is ridden east, the city below on the left and ahead)
     S['festive'] = {'k': 1, 'far': .5, 'clear': [[m0 - 40, m0]], 'trees': [{'lat': 40.44182, 'lon': -80.01268, 'h': 46, 'r': 24, 'scheme': 'multi'}],
                     'zones': [z(a, b, dress=d, **({'halfM': 9} if d == 'plaza' else {}), **({'side': rv} if d == 'view' else {})) for a, b, _, _, _, _, _, _, d in Z]}
-    S['petals'] = {'snow': True, 'colors': ['#f6f9ff', '#e9eefa', '#ffffff'], 'count': 1500, 'zones': [z(a, b, k=k) for a, b, k in ((0, 1100, .5), (4600, 7300, .35), (8800, 12300, .7), (14800, 17300, .55), (19700, 22300, .7), (26300, END, .6))]}
+    S['petals'] = {'snow': True, 'colors': ['#f6f9ff', '#e9eefa', '#ffffff'], 'count': 1500, 'zones': [z(a, b, k=k) for a, b, k in ((0, 1100, .5), (4600, 7300, .35), (8800, 12300, .7), (14800, 17300, .55), (19700, 22300, .7), (26160, END, .6))]}
     WK = {'plaza': 26, 'main': 9, 'homes': 2.2, 'slopes': 2, 'view': 6}
     S['streetPeople'] = {'seed': 212, 'look': LOOK, 'zones': [z(a, b, per100=WK[d] if kind not in ('tower', 'downtown', 'main') or d != 'main' else 13, walk=[1.2, max(1.7, min(wl, wr) - .5)]) for a, b, kind, l, r, wl, wr, by, d in Z if d in WK and b - a > 30]}
     S['buildingKit'] = kit([{'preset': 'pittsburgh-rowhouse'}]); S['lookouts'] = []; S['paving'] = []; S['company'] = 5

@@ -34,7 +34,7 @@ export const KIT_ITEMS = [
     a: '#2c6e49', b: '#173d29', p: '#f2b134', pattern: 'fade' },
   { id: 'jersey-bixby', slot: 'jersey', name: 'Bixby Coast', how: 'Cross Bixby Bridge on Big Sur', unlock: [{ type: 'achievement', ids: ['bigsur-bixby'] }],
     a: '#1f6f8b', b: '#123f50', p: '#f2efe6', pattern: 'panel' },
-  { id: 'jersey-three-rivers', slot: 'jersey', name: 'Three Rivers', how: 'Ride the Three Rivers loop in Pittsburgh', unlock: [{ type: 'achievement', ids: ['pgh-three-rivers', 'pgh-three-rivers-ride'] }],
+  { id: 'jersey-three-rivers', slot: 'jersey', name: 'Three Rivers', how: 'Cross all four bridges of Pittsburgh in one ride', unlock: [{ type: 'achievement', ids: ['pghchristmas-bridges', 'pgh-three-rivers', 'pgh-three-rivers-ride'] }],
     a: '#111214', b: '#111214', p: '#f5b800', pattern: 'hoops' },
   // ---------- jerseys: Colombia ([home, 14 Dec] owner: "Pico + Colombia jerseys")
   { id: 'jersey-aguila', slot: 'jersey', name: 'Águila', how: 'Reach the top of Pico de Águila', unlock: [{ type: 'achievement', ids: ['picodeaguila-pico'] }],
@@ -153,6 +153,8 @@ export const KIT_ITEMS = [
   { id: 'jersey-protea', slot: 'jersey', name: 'Protea', how: 'Ride all four routes in South Africa', unlock: [{ type: 'achievement', ids: ['general-region-za'] }],
     a: '#234a39', b: '#17332a', p: '#e8899f', q: '#f6e6da', pattern: 'protea' },
   // ---------- jerseys: New York and the United States ([central park, 19 Dec 2026])
+  { id: 'jersey-pghchristmas', slot: 'jersey', name: 'Christmas Jumper', how: 'Ride the whole Christmas lap of Pittsburgh', unlock: [{ type: 'achievement', ids: ['pghchristmas-stage'] }],
+    a: '#a81f2b', b: '#1f5a38', p: '#f4f1e8', pattern: 'knit' },   // [pittsburgh, 21 Dec 2026]
   { id: 'jersey-centralpark', slot: 'jersey', name: 'October in the Park', how: 'Ride three laps of Central Park', unlock: [{ type: 'achievement', ids: ['centralpark-stage'] }],
     a: '#24513a', b: '#1a3a2a', p: '#e8762d', q: '#e9c646', pattern: 'sash' },
   { id: 'jersey-usa', slot: 'jersey', name: 'Coast to coast', how: 'Ride every route and city in the United States', unlock: [{ type: 'achievement', ids: ['general-region-us'] }],

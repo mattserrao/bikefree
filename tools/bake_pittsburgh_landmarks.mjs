@@ -4,7 +4,7 @@
 // The free-ride map drew them with code at run time: js/world/toolbox/city/heroes.js, landmarks/pgh-landmarks.js, js/world/graph-bridges.js. This runs that code once, offline,
 // and keeps each as triangles about its own centre. Walls keep the number of their windows' style, so in the route they are drawn by the city's one facade shader, with rooms behind lit glass.
 //   node tools/bake_pittsburgh_landmarks.mjs      → models/pittsburgh/landmarks.json      read by js/world/toolbox/city/baked-landmarks.js
-// Reads routes/cities/pgh-heroes.json, pgh-bridges.json, routes/parks/pghchristmas.gpx, tools/sources/pittsburgh-ground.json (a 15 m grid of the ground)
+// Reads tools/sources/pittsburgh-heroes.json, tools/sources/pittsburgh-bridges.json, routes/parks/pghchristmas.gpx, tools/sources/pittsburgh-ground.json (a 15 m grid of the ground)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import * as THREE from '../vendor/three.js';
@@ -13,7 +13,7 @@ import { buildPghLandmarks } from '../js/world/toolbox/landmarks/pgh-landmarks.j
 import { buildGraphBridges } from '../js/world/graph-bridges.js';
 import { orient, frameOf } from '../js/world/toolbox/city/hero-geom.js';
 
-const read = (p) => JSON.parse(readFileSync(p)), H = read('routes/cities/pgh-heroes.json'), B = read('routes/cities/pgh-bridges.json'), Gd = read('tools/sources/pittsburgh-ground.json');
+const read = (p) => JSON.parse(readFileSync(p)), H = read('tools/sources/pittsburgh-heroes.json'), B = read('tools/sources/pittsburgh-bridges.json'), Gd = read('tools/sources/pittsburgh-ground.json');
 const Z = new Int16Array(Uint8Array.from(Buffer.from(Gd.z, 'base64')).buffer), KZ = 111320, KX = KZ * Math.cos(40.44 * Math.PI / 180), proj = { toLocal: (la, lo) => ({ x: (lo + 80) * KX, z: -(la - 40.44) * KZ }) };
 const back = (x, z) => [+(40.44 - z / KZ).toFixed(6), +(-80 + x / KX).toFixed(6)];
 const ground = (x, z) => { const [la, lo] = [40.44 - z / KZ, -80 + x / KX], v = Math.max(0, Math.min(Gd.ny - 1.01, (la - Gd.la0) / (Gd.la1 - Gd.la0) * (Gd.ny - 1))), u = Math.max(0, Math.min(Gd.nx - 1.01, (lo - Gd.lo0) / (Gd.lo1 - Gd.lo0) * (Gd.nx - 1))), i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, q = (a, b) => Z[b * Gd.nx + a] / 10; return (q(i, j) * (1 - f) + q(i + 1, j) * f) * (1 - g) + (q(i, j + 1) * (1 - f) + q(i + 1, j + 1) * f) * g; };

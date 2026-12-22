@@ -52,7 +52,7 @@ function stageImage(st) {
   if (m) return `routes/places/longvalley/${m[1]}.webp`;
   m = /^builtin-park-(\w+)$/.exec(id);
   if (m && PLACE_HEROES.includes(m[1])) return `routes/places/${m[1]}.webp`;
-  m = /^builtin-graph-(cny|skan|pgh|outwest)-/.exec(id);
+  m = /^builtin-graph-(cny|skan|outwest)-/.exec(id);
   return m && PLACE_HEROES.includes(m[1]) ? `routes/places/${m[1]}.webp` : null;
 }
 const tourImage = (def) => def.image || def.stages.map(stageImage).find(Boolean) || null;
