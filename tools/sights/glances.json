@@ -613,6 +613,18 @@
    "backM": 5,
    "wideDeg": 4,
    "easeM": 55
+  },
+  {
+   "name": "The fly-past, over the Arc",
+   "fromM": 15620,
+   "toM": 15880,
+   "lat": 48.87378,
+   "lon": 2.29504,
+   "maxDeg": 4,
+   "topM": 420,
+   "backM": 3,
+   "wideDeg": 6,
+   "easeM": 55
   }
  ],
  "queenstown": [
