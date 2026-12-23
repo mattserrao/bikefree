@@ -204,7 +204,7 @@ export const KIT_ITEMS = [
   { id: 'glasses-attabad', slot: 'glasses', name: "Attabad", how: 'Ride from the lake through Gulmit and Passu to the cones', unlock: [{ type: 'achievement', ids: ['hunza-valley'] }], color: '#1fb0b8' },
   { id: 'jersey-jailoo', slot: 'jersey', name: "Summer pasture", how: 'Finish by the yurts at Song-Kul', unlock: [{ type: 'achievement', ids: ['songkul-stage'] }], a: '#6f8f3a', b: '#f2ece0', p: '#c23a2a', pattern: 'panel' },
   { id: 'socks-moldo', slot: 'socks', name: "Moldo-Ashuu", how: 'Climb the hairpins of the Moldo-Ashuu', unlock: [{ type: 'achievement', ids: ['songkul-climb'] }], color: '#c23a2a' },
-  { id: 'jersey-tea', slot: 'jersey', name: "Two leaves and a bud", how: 'Finish in Nuwara Eliya', unlock: [{ type: 'achievement', ids: ['nuwaraeliya-stage'] }], a: '#2f6b34', b: '#a8c84a', p: '#f2efe0', pattern: 'twotone' },
+  { id: 'jersey-tea', slot: 'jersey', name: "Two leaves and a bud", how: 'Finish in Nuwara Eliya', unlock: [{ type: 'achievement', ids: ['nuwaraeliya-stage'] }], a: '#2f6b34', b: '#a8c84a', p: '#f2efe0', pattern: 'panel' },
   { id: 'gloves-tea', slot: 'gloves', name: "Tea picker", how: 'Ride past Ramboda and Labookellie to the top', unlock: [{ type: 'achievement', ids: ['nuwaraeliya-tea'] }], color: '#7fae3a' },
   { id: 'jersey-jais', slot: 'jersey', name: "Jebel Jais", how: 'Finish at the top of the Jebel Jais road', unlock: [{ type: 'achievement', ids: ['jebeljais-stage'] }], a: '#c49a72', b: '#4a3a34', p: '#e8623a', pattern: 'hairpins' },
   { id: 'helmet-hajar', slot: 'helmet', name: "Hajar", how: 'Climb Jebel Jais from the first hairpin', unlock: [{ type: 'achievement', ids: ['jebeljais-climb'] }], color: '#e8623a' },

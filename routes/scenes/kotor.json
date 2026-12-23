@@ -20,7 +20,7 @@
   "post": true,
   "realHorizon": false,
   "reflectorPosts": false,
-  "roadAlign": {"turns": {"minRadiusM": 11, "maxShiftM": 5, "marginM": 25}},
+  "roadAlign": {"turns": {"minRadiusM": 11, "maxShiftM": 5, "marginM": 35}},
   "roadStub": {"lengthM": 4, "markings": "it"},
   "rocks": {"kind": "karst", "amount": 0.9, "sizeM": 10, "veg": 0.3, "crags": 1.2, "cutFace": 0.8},
   "scrub": {"kinds": {"garrigue": 3, "tussock": 3, "juniper": 1}, "perHa": 170, "stones": 1, "tufts": 0.5, "tuftTint": [0.68, 0.74, 0.42]},

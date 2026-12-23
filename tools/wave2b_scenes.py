@@ -32,9 +32,10 @@ def nuwaraeliya():
     S['palette'].update(grass='#6f9440', meadow='#7fa24a', forest='#335c34', canopy='#2b5230', farmland='#86a83f', hay='#9aa65a', rock='#77726a', cliff='#66675a', turfNeutral=.3)
     S['osm'].update(corridorM=2600); S['places'].update(buildingsM=950, trimM=5.6, footprints=['osm'], landcoverCellM=20, recast=[{'from': [1], 'to': 12, 'toM': 15900, 'keep': .06, 'patchM': 210}, {'from': [13, 6, 5], 'to': 12, 'toM': 15900, 'keep': .22, 'patchM': 160, 'seed': 6}], none=[[7.04293, 80.697906, 40], [7.042322, 80.698435, 30], [7.024202, 80.719521, 40], [7.045758, 80.69666, 40], [6.976589, 80.76431, 7], [6.976469, 80.764848, 7]])      # (warehouses under the falls; the factory's own outline; two houses whose yard walls reached the finish straight)
     S['groundMesh'].update(fineCells=48)
+    S['roadAlign'] = {'turns': {'minRadiusM': 11, 'maxShiftM': 5, 'marginM': 35}}
     S['homes'] = {'set': 'teacountry', 'map': True, 'seed': 41}; S['frontRow'] = {'sets': []}; S['poles'] = {'side': 'left', 'spacingM': 48, 'lateralM': 6.8}; S.pop('mapLakes', None); S['terrainBuild'].update(mapLakes=True, minLakeHa=4, spotHeights=road_spots('nuwaraeliya', ((1200, 17700),), step=20), spotReachM=26)
     S['buildingKit']['styles'] = [{'preset': 'hillcountry', 'shops': .2}]; S.pop('oldTown', None)
-    V = S['vegetation']; V.update(forestDensity=.74, windows={**V['windows'], 'everyM': 430, 'lengthM': 260, 'keep': .3}); Z = V['zones']; Z.pop('high', None)
+    V = S['vegetation']; V.update(cover=['cespedon', 'pastocorto', 'helecho', 'cespedon', 'helecho'], forestDensity=.74, windows={**V['windows'], 'everyM': 430, 'lengthM': 260, 'keep': .3}); Z = V['zones']; Z.pop('high', None)
     Z['orchard'] = {'eucalipto': .93, 'guamo': .07}; Z['bands'] = [{'maxM': 1500, 'mix': {'guamo': .14, 'eucalipto': .5, 'platano': .12, 'guadua': .1, 'yarumo': .14}, 'wet': {'guadua': .4, 'sarro': .3, 'platano': .3}}, {'maxM': 1880, 'mix': {'eucalipto': .5, 'guamo': .3, 'encenillo': .2}, 'wet': {'sarro': .4, 'encenillo': .6}},
                   {'mix': {'encenillo': .66, 'roble': .22, 'sarro': .12}, 'wet': {'encenillo': .6, 'sarro': .4}}]
     Z['town'] = {'gualanday': .22, 'eucalipto': .28, 'guamo': .3, 'pino': .2}; Z['broadleaf'] = {'guamo': .1, 'encenillo': .2, 'eucalipto': .6, 'yarumo': .1}; Z['conifer'] = {'eucalipto': .5, 'pino': .5}; Z['alpine'] = {'encenillo': 1}
@@ -60,7 +61,7 @@ def nuwaraeliya():
     P += LK.parked(R, [(210, 'left'), (218, 'left'), (320, 'right'), (1210, 'right'), (PAL + 62, 'right'), (6362, 'left'), (LAB + 100, 'left'), (LAB + 108, 'left'), (12500, 'left'), (TOP + 74, 'left'), (18140, 'right'), (TOWN + 40, 'right'), (FIN - 300, 'left'), (FIN - 230, 'right')], 6.6)
     P += [put('te_kmpost', m, 'left', 5.3, unlessBuilt=.5) for m in every(1000, 20001, 1000)] + [put('te_lamp', m, sd, 6.4, unlessBuilt=1) for m in every(TOWN + 100, END - 100, 60) for sd in ('left', 'right')]
     P += [put('te_drain', m + d, up(m), 5.7, facing='along', rot=90, clearM=1, unlessBuilt=3) for m in every(1500, 17000, 700) for d in (0, 6, 12, 18)]
-    P += [put('te_rows', m, up(m) if k % 3 else dn(m), 16, clearM=0, unlessBuilt=8) for k, m in enumerate(every(2000, 15800, 260))]      # (Classic’s tea: the engine draws its own and leaves these out)
+    P += [put('te_rows', m, up(m) if k % 3 else dn(m), 16, clearM=0, unlessBuilt=8) for k, m in enumerate(every(2000, 15800, 110))]      # (Classic’s tea: the engine draws its own and leaves these out)
     LK.fill(S, [(700, 15800, [('te_kmpost', 6, 2), ('te_baskets', 9, 3), ('as_banca', 6.5, 2), ('te_tuktukb', 6.8, 2), ('te_stall', 8, 3), ('te_tuktuk', 6.8, 2)]), (15900, TOWN, [('te_stall', 8, 3), ('te_tuktukg', 6.8, 2), ('as_banca', 6.5, 2), ('te_teashop', 8.5, 4)])], 260)
     S['viewLanes'] = open_view((1180, 1420, 60), (LAB - 900, LAB + 150, 46), (1900, 3300, 34), (13000, 14000, 34))
     S['paving'] = [pave(0, 260, 9, '#a08c7a'), pave(LAB - 90, LAB + 110, 12, '#a69c8e'), pave(TOWN + 60, END, 10, '#a69e92')]
@@ -88,12 +89,13 @@ def kotor():
         'Straight up from the sea. From the edge of Kotor, its walls zig-zagging up the cliff behind it, an old carriage road folds itself twenty-five times into a bare grey mountainside, and at every bend the bay lies deeper: dark blue water between mountains, a white ship, red roofs. '
         'Over the rim to the stone fields of the plateau, and down to Njeguši, where hams hang in the smoke of beechwood.', 33002,
         [sight('The Bay of Kotor, from the bends', 42.4330, 18.7620, topM=4, wideM=900), sight('Kotor under its walls', 42.4247, 18.7715, heightM=30, wideM=420), sight('The fortress of San Giovanni', 42.42196, 18.7752, heightM=26, wideM=60, minDeg=2), sight('Lovćen', 42.3992, 18.8184, 1749, 2600)], stone='#cbbfa6', preview=11800, paved=5.2)
-    S['kits'] = ['models/nextregions/boka.json', 'models/italia/kit.json']; S['roadAlign'] = {'turns': {'minRadiusM': 11, 'maxShiftM': 5, 'marginM': 25}}; S['groundMesh'].update(fineCells=48, easeM=[6, 16]); S.pop('qcAccept', None)
+    S['kits'] = ['models/nextregions/boka.json', 'models/italia/kit.json']; S['roadAlign'] = {'turns': {'minRadiusM': 11, 'maxShiftM': 5, 'marginM': 35}}; S['groundMesh'].update(fineCells=48, easeM=[6, 16]); S.pop('qcAccept', None)
     S['sea'] = True; S['oceanSide'] = 'right'; S['terrainBuild'].pop('spotHeights', None); S['terrainBuild'].pop('spotReachM', None)
     S['terrainBuild'].update(coastline='points', seaPoints=[[42.4350, 18.7620], [42.4300, 18.6950], [42.4800, 18.6900], [42.3400, 18.6700]], coastlineAll=False, padM=9000, lakes=False, osmWater=False, mapLakes=False)
     S['terrainBuild'].update(spotHeights=road_spots('kotor', ((4700, 18000),), step=10), spotReachM=24)
     S['sound'] = {'note': 'a ship’s horn from far below, cicadas, swifts along the wall, a goat bell; wind on the plateau, applause in Njeguši', 'base': {'woods': .25, 'open': .3}}
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'A June evening', 'clouds': 'Cloud off Lovćen', 'rain': 'Rain on the bay'}}
+    S['effects']['grade'].update(warm=.02, saturation=1.02)
     S['timeOfDay'] = 'golden'; S['lighting'].update(sun={'elev': 24, 'az': 276}); S['lighting']['tune'] = {'top': '#2f74c0', 'horizon': '#ecdcc0', 'sun': '#ffdca8'}
     S['palette'].update(grass='#8d9058', meadow='#a39a62', rock='#c4c0b4', cliff='#bab4a6', cutRock='#b9b1a0', scree='#cdc8bb', forest='#48643a', canopy='#3d5832', sand='#cfc6ae', water='#174a66', shallowWater='#3a8a92', village='#b8ab92')
     S['osm'].update(corridorM=1900); S['buildingKit']['styles'] = [{'preset': 'bokelj'}]; S['places'].update(buildingsM=1450, reachCells=9, trimM=5.2, footprints=['osm'], powerM=0, recast=[{'from': [1, 2, 3], 'to': 6, 'fromM': 4700, 'toM': 14900, 'keep': .1, 'patchM': 130, 'mapped': True}, {'from': [1, 2, 3], 'to': 6, 'fromM': 1900, 'toM': 4700, 'keep': .55, 'patchM': 120, 'mapped': True, 'seed': 7}, {'from': [1, 3], 'to': 13, 'fromM': 14900, 'keep': .55, 'patchM': 190, 'mapped': True, 'seed': 8}]); S['places'].pop('none', None)

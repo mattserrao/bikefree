@@ -50,7 +50,7 @@ function teaRow(c, land) {
   if (sl < .07) { const w = (c.x * .8 + c.z * .6) / 1.3, m = (Math.floor(w) + .5 - w) * 1.3; c.x += m * .8; c.z += m * .6; c.h = at(c.x, c.z); c.turn = Math.atan2(.8, -.6); return 1.3; }
   const k = .16 * 2 ** (Math.floor(Math.log2(sl * 8.125) * 2 + .5) / 2), to = (Math.floor(c.h / k) + .5) * k; let ax = gx, az = gz;
   for (let i = 0; i < 2; i++) { ax = (at(c.x + 2, c.z) - at(c.x - 2, c.z)) / 4; az = (at(c.x, c.z + 2) - at(c.x, c.z - 2)) / 4; const q = Math.max(.01, ax * ax + az * az), m = Math.max(-1.1, Math.min(1.1, (to - c.h) / Math.sqrt(q))) / Math.sqrt(q); c.x += ax * m; c.z += az * m; c.h = at(c.x, c.z); }
-  c.turn = Math.atan2(ax, -az); const u = 1 / Math.max(.01, Math.hypot(ax, az)), dx = -az * u, dz = ax * u; return Math.max(Math.abs(at(c.x + dx, c.z + dz) - c.h), Math.abs(at(c.x - dx, c.z - dz) - c.h)) > .42 ? 0 : k / sl;   // (none across a bank's edge)
+  c.turn = Math.atan2(ax, -az); { const q = Math.min(1, .9 / Math.max(.01, Math.hypot(ax, az))); c.gx = ax * q; c.gz = az * q; } const u = 1 / Math.max(.01, Math.hypot(ax, az)), dx = -az * u, dz = ax * u; return Math.max(Math.abs(at(c.x + dx, c.z + dz) - c.h), Math.abs(at(c.x - dx, c.z - dz) - c.h)) > .42 ? 0 : k / sl;   // (none across a bank's edge)
 }
 /** A stretch of a plucked row: a rounded, flat-topped hedge 2.4 m long, and the leaves on its skin. */
 function teaPiece(r, nx, nm, leaves) {
