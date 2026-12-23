@@ -9,6 +9,10 @@ import * as THREE from '../../../../vendor/three.js';
 import { anchor } from '../core/shader-patch.js';
 
 const bytes = (t, T) => { const b = Uint8Array.from(atob(t), (c) => c.charCodeAt(0)); return new T(b.buffer); };
+/** [paris treatment] A kit may keep its corners ("j" for "i") and its places ("q", x then y then z, for "p") as steps from one to the next: half the download (tools/paris/pack.py). */
+const steps = (t, T) => { const a = bytes(t, T); for (let i = 1; i < a.length; i++) a[i] += a[i - 1]; return a; };
+const text = (a) => { const b = new Uint8Array(a.buffer); let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(s); };
+const plain = (L) => { if (!L.j && !L.q) return L; const o = { ...L }; if (L.j) o.i = text(steps(L.j, Uint16Array)); if (L.q) { const q = bytes(L.q, Int16Array), n = L.n, P = new Int16Array(n * 4); for (let k = 0; k < 3; k++) for (let i = 0, v = 0; i < n; i++) { v += q[k * n + i]; P[i * 4 + k] = v; } o.p = text(P); } return o; };
 /** how far off a thing is drawn (m), and how near in full */
 const REACH = { bonbori: 170, chochinretsu: 200, hanami: 130, demise: 180, boathouse: 320, kobune: 240, kobune2: 240, meihi: 130, takegaki: 130, uplight: 60, sedan: 230, hatch: 230, suv: 230, taxi: 230, kei: 230, truck: 260, bus: 300, teamcar: 230, motobike: 200, scooter: 120, lamp: 300, gaslamp: 260, signal: 260, chika: 200, koban: 200, busstop: 170, mon: 260, funsui: 320, saku: 190, ikegaki: 170, shitsugaiki: 240, suiso: 260, antena: 320, kanbanhane: 260, chochins: 150, jihans: 160, satsuki: 120, toro: 110, cafe: 120 };
 const FOOT = { boathouse: 0, kobune: 0, kobune2: 0, hanami: .6, chochinretsu: 0, uplight: 0, takegaki: 0, lamp: .4, gaslamp: .5, signal: .3, shitsugaiki: 0, suiso: 0, antena: 0, kanbanhane: 0, funsui: 0, saku: .7, chochins: 0, gardpipe: 0, shokasen: .3, bollard: .6 };
@@ -21,7 +25,7 @@ export async function loadStreetKit(path = 'models/nippon/tokyo-street.json', mo
   for (const q of await Promise.all(more.map(async (p) => (await fetch(at(p))).json()))) for (const k of ['assets', 'reach', 'strings', 'glow', 'foot', 'fars']) if (q[k]) d[k] = { ...d[k], ...q[k] };
   for (const [n, L] of Object.entries(d.fars || {})) if (d.assets[n]) d.assets[n] = [d.assets[n][0], L];      // (a further kit's better far model for a thing another one has)
   for (const [name, lods] of Object.entries(d.assets)) {
-    const reach = d.reach?.[name] ?? REACH[name] ?? 95, geos = lods.map((L) => {
+    const reach = d.reach?.[name] ?? REACH[name] ?? 95, geos = lods.map(plain).map((L) => {
       const P = bytes(L.p, Int16Array), p = new Float32Array(L.n * 3), g = new THREE.BufferGeometry(), k = bytes(L.k, Uint8Array), n = bytes(L.m, Int8Array), u = new Float32Array(L.n * 2); for (let i = 0; i < L.n; i++) { for (let j = 0; j < 3; j++) p[i * 3 + j] = P[i * 4 + j] / L.s; k[i * 4 + 3] = Math.min(255, Math.round(reach / 400 * 255)); }
       if (L.u) { const U = bytes(L.u, Uint16Array); for (let i = 0; i < u.length; i++) u[i] = U[i] / 65535; }
       for (let i = 0; i < L.n; i++) if (!u[i * 2] && !u[i * 2 + 1]) u[i * 2] = u[i * 2 + 1] = .003;

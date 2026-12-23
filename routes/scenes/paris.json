@@ -45,7 +45,7 @@
   "reflectorPosts": false,
   "suite": {"kit": "common", "note": "user, 25 Nov: the common scenery suite; midday for the mountain views", "trees": {"platane0": "platane", "platane1": "platane", "marronnier0": "marronnier", "tilleul0": "tilleul", "hazel": "hazel"}, "treesNote": "the avenues’ planes, horse chestnuts and limes", "clouds": 0.35, "vergeCards": {"density": 0.1, "outM": 8, "tint": ["#86a052", "#95aa5c"], "flowers": 0.02}},
   "description": "The last stage: one lap of the finishing circuit. Up the Champs-Élysées and out along the boulevards, the cobbled climb of the Rue Lepic to the Sacré-Cœur, back round the Arc de Triomphe, past the Concorde, the Seine and the Louvre, and up the Champs again for the sprint. It sets out in late gold, the sun goes down on the Butte, and the last kilometres are ridden under the lamps.",
-  "kits": ["models/france/paris.json"],
+  "kits": [],
   "placeLodM": [140, 420],
   "coastRocks": false,
   "place": [],
