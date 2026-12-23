@@ -115,7 +115,7 @@ def centralpark():
     # ---- the city: the map's outlines round the park, the named towers at their real places
     Q = lambda a, b, kind, **o: {'fromM': a, 'toM': b, 'kind': kind, **o}
     BIG = {'sk_central_park_tower': 1.08, 'sk_w111': 1.08, 'sk_park432': 1.1, 'sk_one57': 1.05, 'sk_dakota': 1.1, 'sk_san_remo': 1.15, 'sk_beresford': 1.12, 'sk_eldorado': 1.15}      # (a little taller than life, so they stand clear of the trees)
-    S['cityBlocks'] = {'dusk': .3, 'streetLight': 0, 'reliefM': 330, 'shadows': False, 'oneSigns': True, 'chunkM': 900, 'sky': {'top': TOP, 'horizon': HOR},
+    S['cityBlocks'] = {'seat': True, 'dusk': .3, 'streetLight': 0, 'reliefM': 330, 'shadows': False, 'oneSigns': True, 'chunkM': 900, 'sky': {'top': TOP, 'horizon': HOR},
                        'areas': [{'kind': 'small', 'drop': True, 'pts': D['outline']}],
                        'zones': [Q(0, 420, 'prewar'), Q(420, 1250, 'midtown'), Q(1250, 4900, 'fifth'), Q(4900, 6050, 'harlem'), Q(6050, END + 1, 'prewar')],
                        'landmarks': [{'kind': 'stands'}],

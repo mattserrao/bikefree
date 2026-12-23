@@ -301,7 +301,7 @@ def kyoto():
     from old_town import old_town
     S.pop('buildingKit'); S['andenes']['zones'] = [[0, 15600], [NIN - 300, NIN + 900], [18500, 18760], [20620, 21480], [BAM + 700, END]]; S['vista']['haze'].update(strength=.28)
     Q = lambda a, b, kind, **o: {'fromM': a, 'toM': b, 'kind': kind, **o}
-    S['cityBlocks'] = {'dusk': .4, 'streetLight': 0, 'reliefM': 34, 'chunkM': 520, 'sky': {'top': '#5488cc', 'horizon': '#ecdcc8'}, 'zones': [Q(0, 1900, 'kominka'), Q(1900, YAS - 500, 'koto'), Q(YAS - 500, HEI + 300, 'kominka'), Q(HEI + 300, KIN_ - 900, 'koto'), Q(KIN_ - 900, END + 1, 'kominka')],
+    S['cityBlocks'] = {'seat': True, 'dusk': .4, 'streetLight': 0, 'reliefM': 34, 'chunkM': 520, 'sky': {'top': '#5488cc', 'horizon': '#ecdcc8'}, 'zones': [Q(0, 1900, 'kominka'), Q(1900, YAS - 500, 'koto'), Q(YAS - 500, HEI + 300, 'kominka'), Q(HEI + 300, KIN_ - 900, 'koto'), Q(KIN_ - 900, END + 1, 'kominka')],
                        'far': {'file': 'routes/scenes/kyoto-farcity.json', 'kind': 'kominka', 'storeys': [2, 3], 'floorM': 12, 'maxBlocks': 6000, 'tallM': 8}}
     S['cityBlocks']['infill'] = [{'fromM': 9050, 'toM': 9550, 'side': 'left', 'kind': 'koto'}, {'fromM': 11050, 'toM': 11550, 'side': 'right', 'kind': 'koto'}, {'fromM': 13050, 'toM': 13450, 'side': 'left', 'kind': 'kominka'}]   # ([route QC, 21 Dec] the map's empty plots between the shops of Kitaōji: filled)
     gates = [[34.96725, 135.77185, 12], [34.99858, 135.77925, 14], [35.0037, 135.77762, 22], [35.02822, 135.71378, 22], [35.0390, 135.7299, 40]]
@@ -474,7 +474,7 @@ def tokyo():
     # two places where the red tower stands clear over the roofs, as it does down the real avenues (what is between stays under the line)
     SIGHTS = [{'atM': m, 'lat': 35.65858, 'lon': 139.74543, 'halfDeg': 2.2, 'underDeg': 2.6} for m in (4180, 4300, 4420, 4540, 4640)]; KOKY = 34
     Q = lambda a, b, kind, **o: {'fromM': a, 'toM': b, 'kind': kind, **o}
-    S['cityBlocks'] = {'dusk': 1, 'streetLight': 1,
+    S['cityBlocks'] = {'seat': True, 'dusk': 1, 'streetLight': 1,
                        # the palace stands in its trees: low halls under copper roofs; Hibiya Park has pavilions, not towers (the second review, A2, A3)
                        'areas': [{'kind': 'palace', 'maxM': 10, 'pts': [[35.6903, 139.7565], [35.6893, 139.7601], [35.6868, 139.7609], [35.6858, 139.7609], [35.6823, 139.7601], [35.6790, 139.7590], [35.6775, 139.7532], [35.6785, 139.7500], [35.6812, 139.7468], [35.6845, 139.7450], [35.6878, 139.7462], [35.6890, 139.7505], [35.6906, 139.7525]]},
                                  {'kind': 'small', 'drop': True, 'pts': [[35.6803, 139.7645], [35.6806, 139.7667], [35.6826, 139.7667], [35.68285, 139.7651], [35.6818, 139.7649]]},

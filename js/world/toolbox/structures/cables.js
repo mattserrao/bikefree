@@ -12,6 +12,7 @@ import * as THREE from '../../../../vendor/three.js';
 import { releaseAfterUpload } from '../core/release.js';   // [alp memory]
 import { Builder, M, cyl, box, cone } from '../core/model-builder.js';
 import { anchor } from '../core/shader-patch.js';
+import { roadNear } from '../core/geo.js';
 
 const SPAN = { chair_lift: 110, gondola: 160, cable_car: 400, mixed_lift: 130, drag_lift: 80, t_bar: 80, j_bar: 80, platter: 70, rope_tow: 50, magic_carpet: 1e9 };
 const TALL = { chair_lift: 11, gondola: 15, cable_car: 30, mixed_lift: 12, drag_lift: 6, t_bar: 6, j_bar: 6, platter: 5, rope_tow: 3 };
@@ -89,7 +90,7 @@ export class Cables {
         const tops = [];
         along(line.pts, span, (p, toward) => {
           const y = L.heightAt(p.x, p.z), dir = Math.atan2(toward.x - p.x, toward.z - p.z);
-          if (index.nearest(p.x, p.z, 4.5)) return;   // never in the road
+          if (roadNear(index, p.x, p.z, high ? 9 : 5.2)) return;   // never in the road
           if (high) {
             // a lattice tower: a tapering four-legged mast with two cross-arms
             for (const [ox, oz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) steel.add(cyl(.12, .16, tall, 3), M(p.x + ox * 1.2, y, p.z + oz * 1.2, 1, 1, 1, 0, oz * .05, -ox * .05), '#8b9096');

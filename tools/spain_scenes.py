@@ -293,7 +293,7 @@ def madrid():
     # [spain finish, 19 Dec 2026] the real city from the map (cityBlocks, as Tokyo's), the boulevards' real lanes (avenue), the Gran Vía's own fronts where you ride past them (old_town)
     S.pop('buildingKit'); S['andenes']['zones'] = []; S['streetFurniture'] = False
     Q = lambda a, b, kind, **o: {'fromM': a, 'toM': b, 'kind': kind, **o}
-    S['cityBlocks'] = {'dusk': .3, 'streetLight': 0, 'reliefM': 70, 'chunkM': 300, 'sky': {'top': '#4a80c4', 'horizon': '#e6d2b8'},
+    S['cityBlocks'] = {'seat': True, 'dusk': .3, 'streetLight': 0, 'reliefM': 70, 'chunkM': 300, 'sky': {'top': '#4a80c4', 'horizon': '#e6d2b8'},
                        'zones': [Q(0, ALCW, 'salamanca'), Q(ALCW, ALCE, 'granvia'), Q(ALCE, 4900, 'salamanca'), Q(4900, 5160, 'castizo', minM=18, maxM=24), Q(5160, END + 1, 'salamanca')], 'far': {'file': 'routes/scenes/madrid-farcity.json', 'kind': 'castizo', 'storeys': [4, 8], 'floorM': 600, 'maxBlocks': 5200, 'tallM': 30}}
     av = lambda a, b, l, r, wl=3.6, wr=3.6, bl='stone', br='stone': {'fromM': a, 'toM': b, 'left': l, 'right': r, 'walkL': wl, 'walkR': wr, 'beyondL': bl, 'beyondR': br}
     OUT, BACK = (1975, 2635), (2790, 3475)

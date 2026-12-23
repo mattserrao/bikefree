@@ -180,9 +180,9 @@ def cipressapoggio():
     S['poles'] = {'side': 'left', 'spacingM': 45, 'lateralM': 6.2}
     S['buildingKit'] = kit([{'preset': 'ligure'}])
     S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.5, 'frontM': 30, 'reachM': 1400, 'streetsM': 45, 'maxGrade': .3, 'zones': [[0, 400], [4500, 5000], [5600, 5950], [9600, 12500], [14400, 16300], [21100, 21500], [23300, END]], 'forecourts': []}
-    S['paving'] = [{'fromM': a, 'toM': b, 'reachM': r, 'color': c} for a, b, r, c in ((0, 520, 22, '#b3a792'), (4550, 4950, 16, '#aca08b'), (5600, 5950, 18, '#aca08b'), (9800, 11300, 20, '#bdb19b'), (14450, 15450, 22, '#bdb19b'), (21130, 21480, 16, '#aca08b'), (23500, END, 24, '#b5aa97'))]
+    S['paving'] = [{'fromM': a, 'toM': b, 'reachM': r, 'color': c} for a, b, r, c in ((0, 520, 22, '#b3a792'), (4550, 4950, 16, '#aca08b'), (5600, 5950, 18, '#aca08b'), (9800, 11300, 20, '#bdb19b'), (14450, 15450, 22, '#bdb19b'), (21130, 21375, 16, '#aca08b'), (23500, END, 24, '#b5aa97'))]
     # the race: the spring classic, an invented one
-    S['raceDay'] = race(FIN, END, [(0, 260, .5, 2, .6, 'San Lorenzo al Mare'), (CIPRESSA - 320, CIPRESSA + 160, .7, 2, .85, 'Cipressa'), (POGGIO - 520, POGGIO + 120, .9, 3, .9, 'Il Poggio'), (FIN - 1200, FIN - 300, .5, 2, .75, 'Corso Cavallotti'), (FIN - 300, END, 1.1, 3, .9, 'Via Roma')],
+    S['raceDay'] = race(FIN, END, [(0, 260, .5, 2, .6, 'San Lorenzo al Mare'), (CIPRESSA - 320, CIPRESSA + 160, .7, 2, .85, 'Cipressa'), (POGGIO - 520, POGGIO + 65, .9, 3, .9, 'Il Poggio'), (FIN - 1200, FIN - 300, .5, 2, .75, 'Corso Cavallotti'), (FIN - 300, END, 1.1, 3, .9, 'Via Roma')],
                         kom=[(CIPRESSA - 30, 'Cipressa'), (POGGIO - 30, 'Poggio di Sanremo')], words=['CIPRESSA', 'POGGIO!', 'ORA O MAI PIÙ', 'SANREMO ♥'], seed=41)
     S['boards'] = [info(60, 'Classica dei Fiori', 'Cipressa e Poggio', '26,8 km all’arrivo'), *town(230, 'San Lorenzo al Mare', 700), info(560, 'Cipressa', '5 km', 'Strada provinciale'), *town(4480, 'Costarainera', 5050), *town(5560, 'Cipressa', 6250),
                    *town(8300, 'Aregai'), *town(9750, 'Santo Stefano al Mare', 11350), *town(11420, 'Riva Ligure', 12600), *town(14350, 'Arma di Taggia', 15500), *town(15900, 'Bussana', 16700), info(17350, 'Poggio di Sanremo', '4 km', 'a destra'),
@@ -211,7 +211,7 @@ def cipressapoggio():
     S['places']['trimM'] = 5.2
     S['preview'] = {'positionM': 21000, 'camera': 'chase'}
     # [finish pilot] the old streets of San Lorenzo, Cipressa, Poggio and Sanremo's finish, in the low sun of a March afternoon, ahead on the way west
-    old_town(S, [(16, 300), (5620, 5940), (21180, 21480), (26040, 26838)], seed=7, sun=(16, 248), baked='afternoon', colours={'top': '#4a76aa', 'horizon': '#a6bacb', 'sun': '#ffcb92', 'hemiSky': '#eadfcc', 'hemiGround': '#8f7c66'}, saturation=.94,
+    old_town(S, [(16, 300), (5620, 5940), (21180, 21375), (26040, 26838)], seed=7, sun=(16, 248), baked='afternoon', colours={'top': '#4a76aa', 'horizon': '#a6bacb', 'sun': '#ffcb92', 'hemiSky': '#eadfcc', 'hemiGround': '#8f7c66'}, saturation=.94,
              walls=['#d8b795', '#e0cba2', '#cf9f8a', '#e6d8b8', '#c9a084', '#dfc4ae', '#d8c08c', '#cbaea0', '#e8dcc6', '#cfae88', '#c8b99f', '#d8ad9a'], busy=[(16, 260), (CIPRESSA - 95, CIPRESSA + 160), (POGGIO - 123, POGGIO + 120), (FIN - 300, END)], walkM=3.2)
     for c in S['raceDay']['crowd']:
         if c['name'] in ('Cipressa', 'Il Poggio', 'Via Roma'): c['rows'] = 2

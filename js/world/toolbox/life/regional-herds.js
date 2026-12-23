@@ -3,6 +3,7 @@
 //   const herds = new RegionalHerds(parent, landscape, route, index, uTime, { country, id, buildings, low }); herds.tick(camera); herds.dispose()
 import * as THREE from '../../../../vendor/three.js';
 import { randomSequence } from '../core/random.js';
+import { roadNear } from '../core/geo.js';
 import { Herds } from './figures/animals.js';
 
 /** country → groups: { k: kinds (the first the commonest), n: [least, most], above / below: metres of altitude, w: how often, near: metres from the road } */
@@ -54,7 +55,7 @@ export function planHerds(L, route, index, { groups = [], buildings = [], everyM
   const rand = randomSequence(seed), end = Math.min(toM, (route.turnS || route.total) - 250), out = [], G = 60, grid = new Map();
   for (const b of buildings || []) { const k = `${Math.floor(b.x / G)},${Math.floor(b.z / G)}`; (grid.get(k) || grid.set(k, []).get(k)).push(b); }
   const built = (x, z) => { const i = Math.floor(x / G), j = Math.floor(z / G); for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) if ((grid.get(`${i + a},${j + c}`) || []).some((b) => Math.hypot(b.x - x, b.z - z) < (b.r || 8) + 16)) return true; return false; };
-  const ok = (x, z, y0) => { if (L.padTopAt?.(x, z) != null) return null; const y = L.heightAt(x, z); if (y0 != null && Math.abs(y - y0) > 9) return null; const sl = Math.hypot(L.heightAt(x + 3, z) - y, L.heightAt(x, z + 3) - y) / 3; return sl > .42 || L.isWater?.(x, z, y) || L.bridgeAt?.(x, z, 10) || L.creekAt?.(x, z) || index.nearest(x, z, 8.5) ? null : y; };
+  const ok = (x, z, y0) => { if (L.padTopAt?.(x, z) != null) return null; const y = L.heightAt(x, z); if (y0 != null && Math.abs(y - y0) > 9) return null; const sl = Math.hypot(L.heightAt(x + 3, z) - y, L.heightAt(x, z + 3) - y) / 3; return sl > .42 || L.isWater?.(x, z, y) || L.bridgeAt?.(x, z, 10) || L.creekAt?.(x, z) || roadNear(index, x, z, 6.5) ? null : y; };
   const step = Math.max(everyM, end / most);
   for (let s0 = 350; s0 < end; s0 += step) {
     let put = null;

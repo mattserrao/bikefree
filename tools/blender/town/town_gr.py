@@ -146,17 +146,17 @@ def archontiko(m): neoclassic(m, 8.4, 13.8, 10, 3, 3, W_, pedi=False)
 
 @kit('gr', 9.0, 7.6, 2, things=[['tavolini', -.3, 1.6], ['tavolini', .1, 1.8], ['tavolini', .38, 1.5]])
 def kafeneio(m):
-    """a kafeneio: a deep shopfront, a balcony over it, a pergola of reed on iron posts out over the pavement, a vine"""
+    """a kafeneio: a deep shopfront, a balcony over it, a pergola of reed on iron posts out over the pavement, a vine (all within 2.3 m of the wall: the pavements are 2.4 m, and at 3.1 m the posts stood in the lane)"""
     W, H, D = 9.0, 7.6, 10; R = m.r; G = [O(-2.5, .1, 2.6, 2.9, d=.45), O(.8, .1, 1.2, 2.6, d=.35), O(3.0, .1, 1.9, 2.9, d=.45)]; F = [O(x, 4.2, 1.3, 2.3, d=.24) for x in (-2.6, 0, 2.6)]
     body(m, W, H, D, G + F, W_, IR, 1, ground=(3.9, W_, IR, 1)); shopfront(m, G[0]); door(m, G[1], 0, '#3a4f5a', False, True, 2); shopfront(m, G[2])
     for o in F: glazing(m, o, 0, '#d8d4c8', 2, 2); shutters(m, o, 0, 'flat', True, .14)
     m.box(-W / 2, W / 2, 0, 1.1, 3.9, 4.08, SLAB, GR, skip='b'); rail(m, -W / 2 + .05, W / 2 - .05, 4.08, 1.1)
     if m.l < 2:
-        for x in (-W / 2 + .3, 0, W / 2 - .3): m.bar((x, 4.4, 0), (x, 4.4, 2.9), .045, IRON, 5)
-        m.bar((-W / 2 + .3, 4.4, 2.9), (W / 2 - .3, 4.4, 2.9), .04, IRON, 4); m.l == 0 and [m.bar((x, 0, 3.1), (x, 4.4, 2.9), .02, IRON, 3) for x in (-W / 2 + .3, -1.5, 1.5, W / 2 - .3)]
-        m.face([(-W / 2 + .3, 0, 3.12), (W / 2 - .3, 0, 3.12), (W / 2 - .3, 4.4, 2.93), (-W / 2 + .3, 4.4, 2.93)], (0, 0, 1), '#c9b78c', WD)
-        m.leaves(380, lambda R: (R.uniform(-W / 2 + .3, W / 2 - .3), R.uniform(.2, 4.4), 3.05 + abs(R.gauss(0, .15))), ('#5d7a3a', '#4f6a32', '#6f8a44', '#7a8a3e'), .22, (0, 0, 1))
-        m.leaves(120, lambda R: (W / 2 - .3 + R.gauss(0, .1), 4.4, R.uniform(.3, 2.9)), ('#5d7a3a', '#4f6a32'), .18, (0, 1, 0))
+        for x in (-W / 2 + .3, 0, W / 2 - .3): m.bar((x, 4.4, 0), (x, 4.4, 1.8), .045, IRON, 5)
+        m.bar((-W / 2 + .3, 4.4, 1.8), (W / 2 - .3, 4.4, 1.8), .04, IRON, 4); m.l == 0 and [m.bar((x, 0, 1.9), (x, 4.4, 1.8), .02, IRON, 3) for x in (-W / 2 + .3, -1.5, 1.5, W / 2 - .3)]
+        m.face([(-W / 2 + .3, 0, 1.92), (W / 2 - .3, 0, 1.92), (W / 2 - .3, 4.4, 1.83), (-W / 2 + .3, 4.4, 1.83)], (0, 0, 1), '#c9b78c', WD)
+        m.leaves(380, lambda R: (R.uniform(-W / 2 + .3, W / 2 - .3), R.uniform(.2, 4.4), 1.85 + min(.35, abs(R.gauss(0, .12)))), ('#5d7a3a', '#4f6a32', '#6f8a44', '#7a8a3e'), .22, (0, 0, 1))
+        m.leaves(120, lambda R: (W / 2 - .3 + R.gauss(0, .1), 4.4, R.uniform(.3, 1.8)), ('#5d7a3a', '#4f6a32'), .18, (0, 1, 0))
     m.box(-W / 2, W / 2, -D, .1, H, H + .4, W_, IR, skip='u', paint=1); heaters(m, W, H + .05, D, 1); lamp(m, -W / 2 + .5, 3.2, .6); cables(m, W, 3.6)
 
 
