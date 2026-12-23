@@ -205,7 +205,7 @@ export function makeSegment(map, { kind, name, sub = null }, P, extra = {}) {
   const st = stats(P);
   return { id: `${map}-${kind}-${slug(name)}${extra.idSuffix ? `-${extra.idSuffix}` : ''}`, name, sub: sub || (kind === 'climb' ? 'Climb' : 'Sprint'), kind, map,
     start: [r6(P[0].lat), r6(P[0].lon)], end: [r6(P[P.length - 1].lat), r6(P[P.length - 1].lon)], ...st,
-    ...(extra.route ? { route: extra.route } : {}), edges: edgeRuns(P), path: P.map((p) => [r6(p.lat), r6(p.lon)]) };
+    ...(extra.route ? { route: extra.route } : {}), ...(extra.arch === false ? { arch: false } : {}), edges: edgeRuns(P), path: P.map((p) => [r6(p.lat), r6(p.lon)]) };
 }
 
 /** Does a segment hold up as what it says? → the reason it doesn't, or null. */

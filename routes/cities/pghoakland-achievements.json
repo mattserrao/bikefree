@@ -121,15 +121,14 @@
    }
   },
   {
-   "id": "pghoakland-sprint",
+   "id": "pghoakland-all-sprints",
    "name": "Pittsburgh: Oakland sprinter",
-   "description": "Complete the East Carson Street sprint",
+   "description": "Complete every sprint in Pittsburgh: Oakland (3)",
    "icon": "sprint",
    "criteria": {
     "type": "segments",
-    "ids": [
-     "pghoakland-sprint-east-carson-street"
-    ]
+    "kind": "sprint",
+    "all": true
    }
   },
   {

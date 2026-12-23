@@ -112,7 +112,9 @@ export const MAPS = {
   pghoakland: {
     kind: 'scene', name: 'Pittsburgh: Oakland', banner: US,
     climbs: [{ name: 'Forbes Avenue', sub: 'up to Oakland', fromM: 5650, toM: 6720, slackM: 80, minGain: 28, minAvg: 2.5 }],
-    sprints: [{ name: 'East Carson Street', sub: 'the South Side', a: 15300, b: 16300, lengthM: 500, maxAvg: 2 }],
+    sprints: [{ name: 'East Carson Street', sub: 'the South Side', a: 15300, b: 16300, lengthM: 500, maxAvg: 2 },
+      // (arch: false: timed, with no gantry of its own over the road — the glass rooms' doors and the bridge's portals stand there)
+      { name: 'Phipps Conservatory', sub: 'through the glass rooms', a: 10260, b: 11300, lengthM: 1000, maxAvg: 2.5, arch: false }, { name: 'Smithfield Street Bridge', sub: 'over the Monongahela', a: 18050, b: 18540, lengthM: 480, maxAvg: 2.5, arch: false }],
     achievements(ctx) {
       const A = [], { sets } = ctx, at = (list, r) => list.map(([id, name, m]) => ctx.atPoint(id, name, m, r));
       sets.bridges = at([['clemente', 'Roberto Clemente Bridge', 1300], ['warhol', 'Andy Warhol Bridge', 2045], ['hotmetal', 'Hot Metal Bridge', 14050], ['smithfield', 'Smithfield Street Bridge', 18350]], 60);

@@ -21,7 +21,7 @@ def lay(zones, new):
 def apply(S, api):
     at, B, z, it = api['at'], api['B'], api['z'], api['it']; T = S['street']; D = json.load(open(os.path.join(api['ROOT'], 'tools/pghoakland/southside_sites.json'))); C = S['cityBlocks']; SIDE = {-1: 'left', 1: 'right'}
     BATES, SECOND, HOT, CARSON, STATION, END_ = at('Bates Street'), at('Second Avenue'), B['hotmetal'], at('East Carson Street'), 17300, B['smithfield'][0]
-    S['winterTrees'] = True; S['treeTileM'] = 640      # (the whole lap's mapped woods: bare oaks and spruces, in tiles large enough to be few draws)
+    S['winterTrees'] = True; S['treeTileM'] = 1100      # (the whole lap's mapped woods: bare oaks and spruces, in tiles large enough to be few draws)
     T.setdefault('kits', []).append('models/pittsburgh/southside.json')
     # ---- the hills: the map's own houses across the valley and up the Slopes, lit; a lamp on each bend of their streets
     T['items'].append(it('hilllamp', D['at'], lat=0, y=0, yaw=0, r=.01, parts=[[f'hill{k}', x, y, s, r] for k, x, y, s, r in D['hills']] + [['hilllamp', x, y, s] for x, y, s in D['lamps']] + [['tracklamp', x, y, s] for x, y, s in D['tracks']]))

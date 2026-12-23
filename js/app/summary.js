@@ -93,6 +93,7 @@ function openSummary(title) {
     session.holdResume = false;
     const v = dlg.returnValue;
     if (v === 'resume' || v === '') {
+      session.dispatchEvent(new Event('rideOn'));   // (ride-screen.js: the finish view lets the rider go)
       if (wasRunning) session.start();
       return;
     }

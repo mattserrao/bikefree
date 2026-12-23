@@ -5,7 +5,7 @@ import { wrapDist } from '../gpx.js';
 import { PACER_WATTS } from '../pacer.js';
 import { drawMinimap, drawNetworkMinimap } from '../views.js';
 import { loadRouteScene } from '../routes.js';
-import { stopNear, startArchM } from '../route-plan.js';
+import { stopNear, startArchM, toLapLine } from '../route-plan.js';
 import { previewShots } from '../route-previews.js';
 import { $, toast, log, settings, trainer, session, fmtDist, distUnit, fmtElev, elevUnit, fmtTime, escapeHtml } from './core.js';
 import { DEMO_MPH, setDemoSpeed } from './devices.js';
@@ -33,6 +33,9 @@ function courseMarks() {
   const start = { atM: startArchM(r, startM, { params: session.physicsParams(), finishM: endRidden }), title: 'START' };
   start.sub = placeAt(start.atM, 400) || shortName;
   const finish = endRidden == null ? null : { atM: startM + endRidden, title: session.routeFinishM != null ? 'FINISH' : 'GOAL' };
+  // a race of laps ends on the lap's own gantry (it hangs there already): the finish view plays past it, at that crossing only
+  const race = endRidden == null ? currentRace() : null, line = race ? toLapLine(r, startM) : 0;
+  if (line) return { start, finish: { atM: startM + line, title: 'FINISH', ridden: race.finishM } };
   if (finish) finish.sub = placeAt(finish.atM, 600) || `${fmtDist(endRidden, 1)} ${distUnit()} from the start`;
   return { start, finish };
 }
@@ -86,6 +89,7 @@ async function startRide() {
   const route = session.mode === 'route' ? session.route : await sceneryRoute();
   if (run !== loadRun) return;   // (cancelled meanwhile)
   session.setScenery(session.mode === 'route' ? null : route);
+  if (session.mode === 'route' && route?.lapLoop && route.sceneUrl) { await loadRouteScene(route).catch(() => {}); if (run !== loadRun) return; }   // (a lap's line stands in its scene: a race is laid out from it)
   if (!session.hasRide || pacerKey !== rideKey()) resetPacer();
   prepareRace();   // [features, 12 Dec] (a race, when on, for this route ride: its grid round you)
   preparePractice({ workout: session.inWorkout });   // [1.6.0] (a team practice, when on: never with a race or a workout)
@@ -518,6 +522,7 @@ function wireWorld(route) {
   world.setRaceSource?.(() => raceRidersFor(route) || practiceRidersFor(route));
   world.setGhostSource?.(() => ghostNow(route));   // [1.3.2] your best beside you (js/app/ghost-ui.js)
 }
+session.addEventListener('rideOn', () => world?.endFinishView?.());
 function cycleWeather() {
   // The route decides which presets it offers and what they're called (Pittsburgh: Clear, River fog, Clouds).
   const options = world?.weatherOptions?.().length ? world.weatherOptions()

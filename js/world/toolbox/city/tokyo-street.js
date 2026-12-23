@@ -18,7 +18,8 @@ Object.assign(REACH, { parklamp: 260, parkbench: 110, parkbin: 100, parkrecycle:
 Object.assign(FOOT, { parklamp: .5, parkrail: 0, parkhoop: 0, leafpile: 0, parapet: .5, watertank: 0, canopy: 0, schist1: 0, schist2: 0, schist3: 0, schist4: 0, schist5: 0, asters: .7, mums: .7, fernclump: 0, reeds: 0, fountaingrass: 0 });
 export async function loadStreetKit(path = 'models/nippon/tokyo-street.json', more = []) {   // more: further kits in the same format, their things beside the first one's
   const at = (p) => new URL(`../../../../${p}`, import.meta.url), d = await (await fetch(at(path))).json(), out = new Map();
-  for (const q of await Promise.all(more.map(async (p) => (await fetch(at(p))).json()))) for (const k of ['assets', 'reach', 'strings', 'glow', 'foot']) if (q[k]) d[k] = { ...d[k], ...q[k] };
+  for (const q of await Promise.all(more.map(async (p) => (await fetch(at(p))).json()))) for (const k of ['assets', 'reach', 'strings', 'glow', 'foot', 'fars']) if (q[k]) d[k] = { ...d[k], ...q[k] };
+  for (const [n, L] of Object.entries(d.fars || {})) if (d.assets[n]) d.assets[n] = [d.assets[n][0], L];      // (a further kit's better far model for a thing another one has)
   for (const [name, lods] of Object.entries(d.assets)) {
     const reach = d.reach?.[name] ?? REACH[name] ?? 95, geos = lods.map((L) => {
       const P = bytes(L.p, Int16Array), p = new Float32Array(L.n * 3), g = new THREE.BufferGeometry(), k = bytes(L.k, Uint8Array), n = bytes(L.m, Int8Array), u = new Float32Array(L.n * 2); for (let i = 0; i < L.n; i++) { for (let j = 0; j < 3; j++) p[i * 3 + j] = P[i * 4 + j] / L.s; k[i * 4 + 3] = Math.min(255, Math.round(reach / 400 * 255)); }
@@ -32,7 +33,11 @@ export async function loadStreetKit(path = 'models/nippon/tokyo-street.json', mo
   return { get: (n) => out.get(n), names: [...out.keys()], tex, strings: d.strings || null, glow: d.glow || null, foot: d.foot || null };      // (strings, glow: how a kit's things are lit: city/festive.js)
 }
 
-export function streetKitMaterial(tex, sky = {}) {
+/** [pittsburgh showcase, second polish] "fade" (a scene's street.fade): a thing's two models dissolve into each other over a band beyond its near distance, and what is seen from past 400 m dissolves in too. What the shader needs
+ *  goes with each point: the reach over FADE_M in the sway's place, which model it is beside the paint's mark. */
+const FADE_M = 1600, BAND = 1.24;
+const faded = (g, lod, reach) => { const o = new THREE.BufferGeometry(), a = g.attributes.aK, k = new Uint8Array(a.array); for (let i = 0; i < k.length; i += 4) { k[i + 1] = k[i + 1] > 127 ? (lod ? 255 : 160) : lod ? 64 : 0; k[i + 3] = Math.min(255, Math.round(reach / FADE_M * 255)); } for (const n in g.attributes) o.setAttribute(n, n === 'aK' ? new THREE.BufferAttribute(k, 4, true) : g.attributes[n]); o.setIndex(g.index); o.boundingBox = g.boundingBox; o.boundingSphere = g.boundingSphere; return o; };
+export function streetKitMaterial(tex, sky = {}, fade = null) {
   const m = new THREE.MeshStandardMaterial({ map: tex, roughness: .85, metalness: 0 });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uKtTop: { value: new THREE.Color(sky.top || '#3f6fb0') }, uKtHor: { value: new THREE.Color(sky.horizon || '#c9d6e4') } });
@@ -46,16 +51,21 @@ export function streetKitMaterial(tex, sky = {}) {
       // paint and glass hold the sky and the street's lit band: no probe, the same everywhere
       .replace(anchor('#include <opaque_fragment>'), `if (vK4.b > .3) { vec3 V = normalize(vKw - cameraPosition), N = normalize((vec4(normal, 0.) * viewMatrix).xyz), R = reflect(V, N); float f = .05 + .95 * pow(1. - clamp(dot(-V, N), 0., 1.), 4.); vec3 c = mix(uKtHor, uKtTop, smoothstep(0., .7, R.y)); float roof = .12 + .14 * ktH(floor(vec2(atan(R.x, R.z) * 9.)) + 5.); vec3 low = vec3(.06, .062, .07) + vec3(1., .72, .42) * .55 * smoothstep(.0, .05, R.y) * smoothstep(roof, .03, R.y) * step(.35, ktH(floor(vec2(atan(R.x, R.z) * 26.)) + 9.)); c = mix(low, c, smoothstep(roof - .03, roof + .03, R.y)); outgoingLight += c * f * smoothstep(.3, 1., vK4.b) * .8 * vC4.a; }\n#include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'bf-street-kit-1'; return m;
+  if (fade) { const base = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { base(s, r); s.uniforms.uKtF = { value: new THREE.Vector2(...fade) }; const put = (k, a, b) => { if (!s[k].includes(a)) throw new Error(`street kit fade: ${a.slice(0, 40)}`); s[k] = s[k].replace(a, b); };
+    put('vertexShader', 'varying vec3 vKw;', 'varying vec3 vKw; varying float vKd;'); put('vertexShader', '#ifdef USE_BATCHING\nvKw =', '#ifdef USE_BATCHING\nvKd = distance((modelMatrix * batchingMatrix * vec4(0., 0., 0., 1.)).xz, cameraPosition.xz); vKw =');
+    put('fragmentShader', 'varying vec3 vKw;', 'varying vec3 vKw; varying float vKd; uniform vec2 uKtF;');
+    put('fragmentShader', '{ float far = vK4.a > .998 ? 0. : length(vKw - cameraPosition) / (vK4.a * 400.); if (far > .86 && ktH(gl_FragCoord.xy) < (far - .86) / .13) discard; }',
+      `{ float R = vK4.a * ${FADE_M}., far = vK4.a > .998 ? 0. : vKd / (R * uKtF.x), h = ktH(gl_FragCoord.xy); if (far > .86 && h < (far - .86) / .13) discard; if (vK4.a < .998) { float n = max(16., R * .16) * uKtF.y, k = smoothstep(n, n * ${BAND}, vKd); if (vK4.g > .9 || abs(vK4.g - .25) < .1 ? h >= k : h < k) discard; } }`); }; }
+  m.customProgramCacheKey = () => (fade ? 'bf-street-kit-1f' : 'bf-street-kit-1'); return m;
 }
 
 export class StreetKit {
-  constructor(parent, K, list, { low = false, sky = {}, name = 'Street kit' } = {}) {
-    this.group = new THREE.Group(); this.group.name = name; parent.add(this.group); this.low = low; this.t = 0;
-    const items = this.items = list.filter((q) => K.get(q.asset)), names = [...new Set(items.map((q) => q.asset))]; this.material = streetKitMaterial(K.tex, sky); if (!items.length) return;
+  constructor(parent, K, list, { low = false, sky = {}, name = 'Street kit', fade = false } = {}) {
+    this.group = new THREE.Group(); this.group.name = name; parent.add(this.group); this.low = low; this.t = 0; this.fade = fade;
+    const items = this.items = list.filter((q) => K.get(q.asset)), names = [...new Set(items.map((q) => q.asset))]; this.material = streetKitMaterial(K.tex, sky, fade ? [low ? .7 : 1, low ? .5 : 1] : null); if (!items.length) return;
     let V = 0, I = 0; for (const n of names) for (const g of K.get(n).geos) { V += g.attributes.position.count; I += g.index.count; }
-    const B = this.mesh = new THREE.BatchedMesh(items.length, V, I, this.material); B.name = name; B.userData.bake = false; B.castShadow = false; B.receiveShadow = true; B.sortObjects = false; B.frustumCulled = false; this.group.add(B);
-    const id = new Map(); for (const n of names) id.set(n, K.get(n).geos.map((g) => B.addGeometry(g)));
+    const B = this.mesh = new THREE.BatchedMesh(items.length + (fade ? TWINS : 0), V, I, this.material); B.name = name; B.userData.bake = false; B.castShadow = false; B.receiveShadow = true; B.sortObjects = false; B.frustumCulled = false; this.group.add(B);
+    const id = new Map(); for (const n of names) id.set(n, K.get(n).geos.map((g, i) => B.addGeometry(fade ? faded(g, i, K.get(n).reach) : g)));
     const M = this._m = new THREE.Matrix4(), Q = this._q = new THREE.Quaternion(), E = this._e = new THREE.Euler(), S = new THREE.Vector3(), P = new THREE.Vector3(), white = new THREE.Color(1, 1, 1), c = new THREE.Color();
     for (const q of items) { const a = K.get(q.asset), g = a.geos[0], bb = g.boundingBox; q.ids = id.get(q.asset); q.reach = a.reach * (low ? .7 : 1); q.nearM = Math.max(16, a.reach * .16) * (low ? .5 : 1); q.lod = 1; q.i = B.addInstance(q.ids[1]); B.setMatrixAt(q.i, M.compose(P.set(q.x, q.y, q.z), Q.setFromEuler(E.set(0, (q.rot || 0) * Math.PI / 180, 0)), S.setScalar(q.scale || 1))); B.setColorAt(q.i, q.paint ? c.set(q.paint) : white); B.setVisibleAt(q.i, false); q.on = false;
       const k = K.foot?.[q.asset] ?? FOOT[q.asset] ?? 1; q.fw = Math.max(.5, (bb.max.x - bb.min.x)) * k; q.fd = Math.max(.5, (bb.max.z - bb.min.z)) * k; q.foot = k > 0 && q.foot !== false; }
@@ -65,20 +75,25 @@ export class StreetKit {
     this.feet = new THREE.InstancedMesh(g, this.footMat, Math.max(1, cap)); this.feet.name = 'Street kit, the dark under it'; this.feet.count = 0; this.feet.frustumCulled = false; this.feet.userData.bake = false; this.feet.renderOrder = 5; this.group.add(this.feet);
     this.count = items.length;
   }
+  /** (fade) A second place in the batch for a thing between its two models: both stand, each with the other's holes. */
+  _pair(q, both) {
+    if (both && q.twin == null) { if (!this.spare) { this.spare = []; for (let i = 0; i < TWINS; i++) { const t = this.mesh.addInstance(q.ids[0]); this.mesh.setVisibleAt(t, false); this.mesh.setColorAt(t, _C.set(1, 1, 1)); this.spare.push(t); } } if (!this.spare.length) return; q.twin = this.spare.pop(); this.mesh.getMatrixAt(q.i, this._m); this.mesh.setMatrixAt(q.twin, this._m); this.mesh.getColorAt(q.i, _C); this.mesh.setColorAt(q.twin, _C); this.mesh.setGeometryIdAt(q.twin, q.ids[1 - q.lod]); this.mesh.setVisibleAt(q.twin, true); }
+    else if (!both && q.twin != null) { this.mesh.setVisibleAt(q.twin, false); this.spare.push(q.twin); q.twin = null; }
+  }
   /** [central park, 19 Dec 2026] The things by 64 m cells of ground, so a tick looks only at those near by (a park's drive has 21,000: fences, plants, rocks); what moves is kept apart. */
   _sort() { this.cells = new Map(); this.loose = []; this.far = 0; for (const q of this.items) { this.far = Math.max(this.far, q.reach); if (q.moves || q.loose) { this.loose.push(q); continue; } const i = Math.floor(q.x / 64), j = Math.floor(q.z / 64), k = `${i},${j}`; let c = this.cells.get(k); if (!c) this.cells.set(k, c = { x: i * 64 + 32, z: j * 64 + 32, list: [], on: false, far: 0 }); c.list.push(q); c.far = Math.max(c.far, q.reach); } }
-  move(q, x, y, z, rot) { if (!q.moves && !q.loose) { q.loose = true; this.cells = null; } q.x = x; q.y = y; q.z = z; q.rot = rot; this.mesh.setMatrixAt(q.i, this._m.compose(_P.set(x, y, z), this._q.setFromEuler(this._e.set(0, rot * Math.PI / 180, 0)), _S.setScalar(q.scale || 1))); }
+  move(q, x, y, z, rot) { if (!q.moves && !q.loose) { q.loose = true; this.cells = null; } q.x = x; q.y = y; q.z = z; q.rot = rot; this.mesh.setMatrixAt(q.i, this._m.compose(_P.set(x, y, z), this._q.setFromEuler(this._e.set(0, rot * Math.PI / 180, 0)), _S.setScalar(q.scale || 1))); if (q.twin != null) this.mesh.setMatrixAt(q.twin, this._m); }
   tick(dt, camera, force = false) {
     if (!this.mesh || !force && this.t++ % 8) return; const c = camera.position || camera, near = this._near ||= []; near.length = 0;
     if (!this.cells) this._sort();
-    const look = (q) => { const d = Math.hypot(q.x - c.x, q.z - c.z), on = d < q.reach && !q.hidden, k = d < q.nearM * (q.lod ? 1 : 1.15) ? 0 : 1; if (on !== q.on) { q.on = on; this.mesh.setVisibleAt(q.i, on); } if (on && k !== q.lod) { q.lod = k; this.mesh.setGeometryIdAt(q.i, q.ids[k]); } if (on && q.foot && d < (this.low ? 45 : 90)) near.push([d, q]); };
+    const look = (q) => { const d = Math.hypot(q.x - c.x, q.z - c.z), on = d < q.reach && !q.hidden, band = this.fade && on && d > q.nearM - 3 && d < q.nearM * BAND + 3, k = band ? q.lod : d < q.nearM * (this.fade ? 1.1 : q.lod ? 1 : 1.15) ? 0 : 1; if (this.fade && !band) this._pair(q, false); if (on !== q.on) { q.on = on; this.mesh.setVisibleAt(q.i, on); } if (on && k !== q.lod) { q.lod = k; this.mesh.setGeometryIdAt(q.i, q.ids[k]); } if (band) this._pair(q, true); if (on && q.foot && d < (this.low ? 45 : 90)) near.push([d, q]); };
     for (const q of this.loose) look(q);
-    for (const k of this.cells.values()) { const close = Math.hypot(k.x - c.x, k.z - c.z) < k.far + 46; if (close) { for (const q of k.list) look(q); k.on = true; } else if (k.on) { k.on = false; for (const q of k.list) if (q.on) { q.on = false; this.mesh.setVisibleAt(q.i, false); } } }
+    for (const k of this.cells.values()) { const close = Math.hypot(k.x - c.x, k.z - c.z) < k.far + 46; if (close) { for (const q of k.list) look(q); k.on = true; } else if (k.on) { k.on = false; for (const q of k.list) if (q.on) { q.on = false; if (this.fade) this._pair(q, false); this.mesh.setVisibleAt(q.i, false); } } }
     near.sort((a, b) => a[0] - b[0]); const n = Math.min(this.cap, near.length); for (let i = 0; i < n; i++) { const q = near[i][1], s = q.scale || 1; this.feet.setMatrixAt(i, this._m.compose(_P.set(q.x, q.y + .035, q.z), this._q.setFromEuler(this._e.set(0, (q.rot || 0) * Math.PI / 180, 0)), _S.set((q.fw + .7) * s, 1, (q.fd + .7) * s))); } this.feet.count = n; this.feet.visible = n > 0; if (n) this.feet.instanceMatrix.needsUpdate = true;
   }
   dispose() { this.mesh?.dispose(); this.feet?.geometry.dispose(); this.footMat?.dispose(); this.material.dispose(); this.group.removeFromParent(); }
 }
-const _P = new THREE.Vector3(), _S = new THREE.Vector3();
+const _P = new THREE.Vector3(), _S = new THREE.Vector3(), _C = new THREE.Color(), TWINS = 192;
 
 // ---------------------------------------------------------------------------------------------------------------- where things stand
 const h01 = (a, b = 0) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };

@@ -7,6 +7,7 @@ import {
 import { shiftDirection } from './parsers.js';
 import { Recorder } from './recorder.js';
 import { routeAt, wrapDist, lapAt, finishDistanceM, carryAt, carrySpeed } from './gpx.js';
+import { toLapLine } from './route-plan.js';
 
 /** SIM grade sent while a conveyor carries you (escalator): the trainer's lightest resistance, no pedalling needed. */
 export const CARRY_SIM_GRADE = -5;
@@ -207,10 +208,13 @@ export class Session extends EventTarget {
   get routeLapToGo() {
     if (!this.route) return 0;
     if (this.routeFinishM != null) return this.routeFinishM - this.routeRidden;   // distance to the finish
-    return this.route.total - (this.routeRidden % this.route.total);
+    const past = this.routeRidden - this._lapLine;
+    return past < 0 ? this.route.total - past : this.route.total - (past % this.route.total);
   }
   /** Current lap on a loop route (1-based). */
-  get routeLap() { return !this.route ? 1 : this.route.netRide ? this.route.netRide.lapAt(this.routePos) : lapAt(this.route, this.routeRidden); }
+  get routeLap() { return !this.route ? 1 : this.route.netRide ? this.route.netRide.lapAt(this.routePos) : lapAt(this.route, this.routeRidden - this._lapLine); }
+  /** Metres ridden before the first lap begins: to the START · FINISH gantry where the lap has one (js/route-plan.js), else 0. */
+  get _lapLine() { return toLapLine(this.route, this.routeStart); }
   /**
    * Scenery behind a free ride or workout (F37): a network's free ride (a path route) is ridden along as you go —
    * from where it was set, its turns yours to choose as on a route; the grade stays the ride's own (free: yours,
