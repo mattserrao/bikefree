@@ -9,7 +9,7 @@ shade, sky and colour; every route gets the fine trees. Then:  node tools/polish
 A new map: its rock in tools/rocks.py, one line here. Fields: js/world/toolbox/landscape/scrub.js, tools/relief.py, js/world/toolbox/atmosphere/.
 The scene scripts call apply() themselves (italy_scenes.main); what a script sets on purpose for scrub, relief or rocks wins, light and trees are set here.
 """
-import json, os, subprocess, sys
+import json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from scrub import G, M, GREEN, GREY, STRAW
 
@@ -164,9 +164,9 @@ SNOWFIELD = {'stelvio': {'amount': 1}, 'glockner': {'amount': 1}}
 
 # where the camera turns at the finish: (compass bearing, side, more). The ones here looked at a wall, a roof, a tree or a bank (tools/sights/finish.mjs finds the bearings). [sights, 23 Dec 2026]
 FINISH_LOOK = {
-    'dades': (345, 'left', {}), 'deathroad': (205, 'left', {'pushM': 24}), 'letras': (125, 'left', {}), 'paris': (205, 'left', {'liftM': 13, 'clearM': 110}), 'patios': (140, 'left', {'clearM': 150}),
-    'nuwaraeliya': (25, 'left', {'clearM': 90}), 'tourmalet': (195, 'right', {}), 'icefields': (5, 'right', {'clearM': 150}), 'flanders': (195, 'left', {'liftM': 15}), 'hanoi': (55, 'right', {}), 'haivan': (330, 'right', {'liftM': 14}),
-    'hardknott': (315, 'left', {}), 'lemmon': (280, 'left', {'clearM': 90}), 'jebeljais': (90, 'right', {}), 'cocora': (320, 'left', {'clearM': 110}), 'jaizkibel': (80, 'right', {'liftM': 12}), 'bealach': (350, 'right', {}),
+    'dades': (345, 'left', {}), 'letras': (125, 'left', {}),
+    'tourmalet': (195, 'right', {}), 'icefields': (5, 'right', {'clearM': 150}), 'hanoi': (55, 'right', {}),
+    'hardknott': (315, 'left', {}), 'lemmon': (280, 'left', {'clearM': 90}), 'cocora': (320, 'left', {'clearM': 110}),
     'rastro': (30, 'right', {'clearM': 110}), 'transfagarasan': (325, 'left', {'pitchDeg': -8, 'pushM': 14}),
 }
 
@@ -178,6 +178,7 @@ def glances(_c={}):
 
 def apply(rid, S):
     if rid in SNOWFIELD: S['snowfield'] = SNOWFIELD[rid]
+    if S.get('place'): S['place'] = [p for p in S['place'] if not re.search(r'camper|_rv|bobil', p['asset'])]      # (the owner's rule: no parked camper vans)
     S = homes(rid, S)
     if rid in SIGHTS and not S.get('sights'): S['sights'] = SIGHTS[rid]
     if not rid.startswith('pgh'):      # (the slow camera turns to the route's sights: tools/sights/; Pittsburgh's are its own script's)

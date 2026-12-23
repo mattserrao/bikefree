@@ -67,7 +67,7 @@ export const ENGINE_ROUTES = {
   vallesagrado: { ground: { turf: '#6a7040', dry: '#84794a', town: [.7, 0] }, look: { fill: 1.6 }, under: { fern: .3, sage: .7, shrub: 1, grass: 1.1, agave: .5, sageC: ['#5f6b42', '#949260'] } },
   machupicchu: { ground: { rock: '#6b6b62', rock2: '#565a4c', soil: '#806e57', wall: '#9c988a', town: [.62, 0] }, look: { fill: 1.65, veg: [.98, 1, .9] } },
   deathroad: { ground: { rock: '#6d6a5f', rock2: '#5a5b4c', soil: '#806b54', town: [.62, 0] }, look: { fill: 1.65, exp: .375 } },
-  swartberg: { green: .8, ground: { turf: '#696b40', dry: '#84794f', soil: '#8f7459', town: [.3, 0] }, under: { fern: 0, sage: 1.1, shrub: .9, sageC: ['#5f6b48', '#98a074'], flowerC: ['#e0a02c', '#d0577e', '#efe8dc'] } },
+  swartberg: { green: .5, ground: { turf: '#7a6b45', dry: '#94805a', soil: '#8f7459', town: [.3, 0] }, under: { fern: 0, sage: 1.1, shrub: .9, sageC: ['#5f6b48', '#98a074'], flowerC: ['#e0a02c', '#d0577e', '#efe8dc'] } },
   franschhoek: { ground: { turf: '#637040', dry: '#7c7a4a', town: [.62, 0] }, under: { fern: 0, sage: .9, shrub: .8, sageC: ['#5f6b48', '#98a074'], flowerC: ['#e0a02c', '#d0577e', '#efe8dc'] } },
   falls: { ground: { turf: '#5b6c3d', town: [.62, 0] }, look: { label: 'Fog in the valley', haze: 1.25, mist: 4.2, mistH: 80, fill: 1.55 }, under: { fern: 1.2, shrub: .8 } },
   uyuni: { rideLook: [{ fromM: 10340, toM: 14440, look: { sun: [15, 285], exp: .50, key: .175, haze: 1.1, mirror: .75, lo: [.95, .985, 1.09], hi: [1.04, 1, .95] } }, { fromM: 14440, toM: 20400, look: { sun: [6, 272], sky: 'low-fair', exp: .58, key: .165, haze: 1.4, sat: 1.12, mirror: 1, lo: [.93, .97, 1.12], hi: [1.07, 1, .92] } }], ground: { turf: '#d8d2c4', dry: '#d2c9b6', soil: '#cfc8ba', rock: '#8d6a52', green: 0, salt: 1, beach: 0 }, under: { grass: 0, sage: 0, shrub: 0, flower: 0, stones: 0 }, road: { tone: 1.12, hard: () => false } },
@@ -93,3 +93,22 @@ export function engineFor(route, settings) {
   if (!id || CLASSIC_ONLY.has(id) || !(route.sceneUrl || route.scene)) return false; if (ask === 'classic') return false; if (ask === 'new') return true;
   return !phone && settings?.engine !== 'classic';
 }
+
+/**
+ * [route audit, 23 Dec 2026] What grows high up: { m: [starts, complete] (metres above the sea), turf, dry }, and screeM where
+ * bare stone takes over. Twenty-odd routes stayed lawn green to the summit. Colours are the light-mixed ones, as in ground above.
+ */
+const STRAW = { turf: '#6e6a3c', dry: '#8a7a4a' }, HEATH = { turf: '#5b5133', dry: '#786443' }, STONY = { turf: '#716c52', dry: '#8b8264' };
+const HIGH = {
+  transfagarasan: [1480, 1850, STRAW, [1900, 2150]], glockner: [1850, 2200, STRAW, [2200, 2450]], stelvio: [1900, 2300, STRAW, [2350, 2600]], furka: [1850, 2200, STRAW, [2300, 2600]], tremola: [1650, 2000, STRAW, [2150, 2450]],
+  tourmalet: [1600, 1950, STRAW, [2150, 2450]], alpedhuez: [1650, 2000, STRAW], trecime: [1900, 2150, STONY, [1990, 2260], '#97938b'], angliru: [1150, 1480, STRAW], dalsnibba: [620, 950, STONY, [860, 1180], '#7b7c77'], trollstigen: [480, 760, STRAW, [800, 1050]],
+  letras: [2950, 3380, { turf: '#77703f', dry: '#96865a' }], fuji: [1720, 2040, { turf: '#463a33', dry: '#5a4a3f' }, [1850, 2150], '#4a3b35'], swartberg: [1050, 1350, HEATH], crownrange: [600, 860, { turf: '#75502f', dry: '#916b40' }], castillo: [760, 1000, { turf: '#6e4c33', dry: '#83683f' }, [960, 1200]],
+  snaefell: [170, 330, HEATH], hardknott: [130, 300, HEATH], buttertubs: [330, 460, HEATH], bealach: [150, 380, HEATH], milford: [430, 680, STONY, [600, 880], '#77786f'], goingtothesun: [1750, 2000, STRAW], icefields: [2050, 2300, STRAW],
+};
+for (const [id, h] of Object.entries(HIGH)) if (h) { const o = ENGINE_ROUTES[id] ||= {}; o.ground = { ...o.ground, high: { m: [h[0], h[1]], ...h[2] }, ...(h[3] ? { screeM: h[3] } : {}), ...(h[4] ? { scree: h[4] } : {}) }; }
+/** Where trees stop: a number for all of them, or kind by kind (planted name: metres). */
+const TREES_TO = { hardknott: 165, buttertubs: 320, bealach: 110, snaefell: 230, castillo: 960, milford: 640, vik: 24, dynjandi: 22, jokulsarlon: 6, trollstigen: 560, lemmon: { saguaro: 1330, paloverde: 1330, ocotillo: 1600 }, windypoint: { saguaro: 1330, paloverde: 1330, ocotillo: 1600 } };
+for (const [id, t] of Object.entries(TREES_TO)) { const o = ENGINE_ROUTES[id] ||= {}; if (typeof t === 'number') o.treeTopM = t; else o.treeTops = t; }
+/** The planted names another tree grows for: southern beech in April, not park maples; Monterey's cypresses broad, not Tuscan. */
+for (const id of ['castillo', 'ushuaia', 'chalten', 'paine']) { const o = ENGINE_ROUTES[id] ||= {}; o.trees = { lengaoro0: 'lengagold', lengaoro1: 'lengagold', lengaroja0: 'lengared', lengaroja1: 'lengagold', ...o.trees }; }
+ENGINE_ROUTES.bigsur.trees = { cypress0: 'liveoak', cypress1: 'pefko', cypress2: 'pefko', ...ENGINE_ROUTES.bigsur.trees }; ENGINE_ROUTES.bigsur.ground = { turf: '#6b6a3a', dry: '#8d7e4a', ...ENGINE_ROUTES.bigsur.ground };

@@ -143753,6 +143753,7 @@
   },
   {
     "id": "queenstown",
+    "onePass": true,
     "name": "Queenstown",
     "park": "Arrowtown → Lake Hayes → Frankton → Queenstown Bay, Otago, New Zealand",
     "file": "routes/parks/queenstown.gpx",
@@ -268362,6 +268363,7 @@
   },
   {
     "id": "sydney",
+    "onePass": true,
     "name": "Sydney",
     "park": "Macquarie Street → Mrs Macquarie’s Point → Harbour Bridge → The Rocks → Opera House, New South Wales, Australia",
     "file": "routes/parks/sydney.gpx",
@@ -512032,6 +512034,7 @@
   },
   {
     "id": "hanoi",
+    "onePass": true,
     "name": "Hanoi",
     "park": "Hoàn Kiếm → Trấn Quốc → West Lake → Hoàn Kiếm, Hanoi, Vietnam",
     "file": "routes/parks/hanoi.gpx",
@@ -553161,6 +553164,7 @@
   },
   {
     "id": "hellsgate",
+    "onePass": true,
     "name": "Hell’s Gate",
     "park": "Elsa Gate → Ol Njorowa Gorge → Buffalo Circuit → Elsa Gate, Nakuru, Kenya",
     "file": "routes/parks/hellsgate.gpx",
@@ -559568,6 +559572,7 @@
   },
   {
     "id": "kigali",
+    "onePass": true,
     "name": "Kigali",
     "park": "Convention Centre → Nyarutarama → Kimihurura → Convention Centre, Kigali, Rwanda",
     "file": "routes/parks/kigali.gpx",
@@ -596128,6 +596133,7 @@
   },
   {
     "id": "rio",
+    "onePass": true,
     "name": "Rio",
     "park": "Copacabana → Leblon → Jardim Botânico → Vista Chinesa, Rio de Janeiro, Brazil",
     "file": "routes/parks/rio.gpx",
