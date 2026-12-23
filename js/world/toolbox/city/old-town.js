@@ -259,7 +259,7 @@ export class OldTown {
   topAt(s, lat) { const sd = lat < 0 ? -1 : 1, a = Math.abs(lat), w = this.tops?.find((q) => q.sd === sd && s >= q.fromM && s <= q.toM && a > q.road && a < q.road + q.walk + .5); return w ? this.plan.at(s, sd, a).y + WALK + .015 : null; }
 
   tick(camera, wet = 0, night = 0, force = false) {
-    if (this.light) this.light.u.uSlK.value = night ? .34 : .05;
+    if (this.light) this.light.u.uSlK.value = .05 + .29 * Math.min(1, +night);
     this.material.userData.town.uTnWet.value = wet;
     if (!force && this.t++ % 12) return; const c = camera.position || camera, k = this.low ? .45 : 1;
     for (const q of this.items) {

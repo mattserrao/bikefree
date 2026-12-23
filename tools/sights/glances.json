@@ -543,17 +543,76 @@
  ],
  "paris": [
   {
-   "name": "The Arc de Triomphe",
-   "fromM": 9400,
-   "toM": 9720,
-   "lat": 48.8738,
-   "lon": 2.295,
-   "topM": 50,
-   "maxDeg": 24,
-   "backM": 5,
-   "clearM": 110,
+   "name": "The Sacré-Cœur, over the street",
+   "fromM": 4660,
+   "toM": 4800,
+   "lat": 48.88671,
+   "lon": 2.34302,
+   "maxDeg": 26,
+   "topM": 78,
+   "backM": 4,
    "wideDeg": 5,
-   "easeM": 90
+   "easeM": 45
+  },
+  {
+   "name": "The Sacré-Cœur and the roofs",
+   "fromM": 5120,
+   "toM": 5235,
+   "lat": 48.88671,
+   "lon": 2.34302,
+   "maxDeg": 62,
+   "topM": 70,
+   "backM": 4,
+   "wideDeg": 7,
+   "easeM": 45
+  },
+  {
+   "name": "The Arc de Triomphe",
+   "fromM": 9715,
+   "toM": 9880,
+   "lat": 48.87378,
+   "lon": 2.29504,
+   "maxDeg": 36,
+   "topM": 50,
+   "backM": 6,
+   "wideDeg": 7,
+   "easeM": 60
+  },
+  {
+   "name": "The Eiffel Tower from the Étoile",
+   "fromM": 9880,
+   "toM": 9945,
+   "lat": 48.85837,
+   "lon": 2.29448,
+   "maxDeg": 34,
+   "topM": 330,
+   "backM": 4,
+   "wideDeg": 4,
+   "easeM": 30
+  },
+  {
+   "name": "The pyramid of the Louvre",
+   "fromM": 13325,
+   "toM": 13470,
+   "lat": 48.86103,
+   "lon": 2.33585,
+   "maxDeg": 52,
+   "topM": 20,
+   "backM": 5,
+   "wideDeg": 6,
+   "easeM": 50
+  },
+  {
+   "name": "The Eiffel Tower over the Concorde",
+   "fromM": 14690,
+   "toM": 14870,
+   "lat": 48.85837,
+   "lon": 2.29448,
+   "maxDeg": 34,
+   "topM": 330,
+   "backM": 5,
+   "wideDeg": 4,
+   "easeM": 55
   }
  ],
  "queenstown": [
