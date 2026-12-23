@@ -65,7 +65,7 @@ def bridges(g):
 
 
 # the arcades of the Rue de Rivoli: from–to along the route, the streets between them left open
-ARCADE = [(13641, 13692), (13706, 13826), (13846, 14220), (14237, 14525)]; FRONT = 7.3
+ARCADE = [(13641, 13692), (13706, 13826), (13846, 14220), (14237, 14485)]; FRONT = 7.3
 
 
 def apply(S, api):
@@ -155,6 +155,7 @@ def apply(S, api):
 
     for q in S['paving']:      # (the court has its own flags beyond the road's stone)
         if q['fromM'] == 13120: q['reachM'] = 26
+        if q['fromM'] == 12260: q['reachM'] = 48      # (stone to the river's wall and under the terrace: no grass is planted there)
     # ---- the terrace of the garden over the river road
     for s in span(12296, 13188, 6): by('sn_terr', s, -11.4, .2)
     for s in span(12302, 13180, 30): by('sn_urn', s, -11.9, 3.75)
@@ -196,7 +197,7 @@ def apply(S, api):
     for a, b in ARCADE:
         for i, s in enumerate(span(a, b, 8)): by(f'sn_riv{(i * 3 + i // 4) % 4}', s, FRONT)
         for s, q in ((a, 1), (b, -1)): x, zz = g.at(s, FRONT + 7); x2, z2 = g.at(s + 1, FRONT + 7); d = (x2 - x, z2 - zz); put('sn_rivend', x + d[0] * q * 9, zz + d[1] * q * 9, rot(-d[0] * q, -d[1] * q), g.ele(s) + .22, s)
-    for s, side in ((13692, -1), (13706, 1), (13826, -1), (13846, 1), (14220, -1), (14237, 1)):      # the streets that leave it: houses down each side
+    for s, side in ((13692, -1), (13706, 1), (13826, -1), (13846, 1), (14220, -1), (14237, 1), (14485, -1)):      # the streets that leave it: houses down each side
         (x, zz), (x2, z2) = g.at(s, 0), g.at(s, 10); d = ((x2 - x) / 10, (z2 - zz) / 10); f = g.at(s + 5); g0 = g.at(s - 5); e = ((f[0] - g0[0]) / 10, (f[1] - g0[1]) / 10); l = FRONT + 14.3
         for i in range(5): k_ = (i * 2 + s) % 5; w = W[k_]; put(f'sn_house{k_}', x + d[0] * (l + w / 2) + e[0] * 1.6 * side, zz + d[1] * (l + w / 2) + e[1] * 1.6 * side, rot(-e[0] * side, -e[1] * side), None, s); l += w + .04
     S['streetPeople']['zones'] += [z(a + 3, b - 3, side='right', per100=22, walk=[1, 6]) for a, b in ARCADE] + [z(13660, 14500, side='left', per100=9, walk=[.6, 3.4])]
