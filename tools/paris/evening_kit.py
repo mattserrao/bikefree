@@ -168,6 +168,27 @@ def mur(kind):      # 4 m of coursed stone, 2.6 m over the pavement: bare, under
         return m
     return f
 for i, n in enumerate(('mur', 'mur_lierre', 'mur_rose', 'mur_porte')): add(n, mur(i), 240)
+def nez(far):      # the round end of a strip between two carriageways: granite, a white-ringed post
+    m = M(31); n = 14 if not far else 7; T = np.linspace(0, math.pi, n + 1); w = 1.36; ring = [(math.cos(t) * w, -math.sin(t) * w) for t in T]
+    m.add([(0, .30, 0)] + [(x, .30, z) for x, z in ring], [(0, 1, 0)] * (n + 2), rgb('#b7ae9d'), [v for j in range(n) for v in (0, j + 1, j + 2)]); m.quad((-w, .30, 0), (-w, .30, 1.5), (w, .30, 1.5), (w, .30, 0), '#b7ae9d')
+    for (x, z), (u, v) in zip(ring, ring[1:]): m.quad((x, -.05, z), (x, .30, z), (u, .30, v), (u, -.05, v), '#cbc4b6', both=True)
+    m.lathe(0, .3, -.55, [(.11, 0), (.09, .06), (.08, .75), (.001, .86)], 8 if not far else 5, IRON); m.lathe(0, .82, -.55, [(.088, 0), (.088, .16)], 8 if not far else 5, '#f4efe2', .1); return m
+add('nez', nez, 200)
+def fresque(kind):      # a painted advertisement on a house's bare side, paled by the sun; 7.6 m wide, 6.4 high
+    def f(far):
+        m = M(40 + kind); A, B, C, t1, t2 = (('#2f5870', '#e3b862', '#efe4c8', 'CHOCOLAT', 'HORTENSE'), ('#a8483a', '#ecd9ae', '#2d3c4e', 'CYCLES', 'GASTON'))[kind]; W, H = 7.6, 6.4; face(m, -W / 2, W / 2, 0, H, 0, C); face(m, -W / 2 + .16, W / 2 - .16, .16, H - .16, -.012, A); n = 18 if not far else 9
+        if kind == 0:      # a rising sun behind a cup
+            for i in range(9): a, b = math.pi * (i + .25) / 9, math.pi * (i + .75) / 9; m.add([(0, 2.0, -.02), (math.cos(a) * 3.1, 2.0 + math.sin(a) * 2.5, -.02), (math.cos(b) * 3.1, 2.0 + math.sin(b) * 2.5, -.02)], [(0, 0, -1)] * 3, rgb(tint(B, .86)), [0, 2, 1])
+            m.lathe(0, 2.0, -.03, [(1.2, 0), (.001, .002)], n, B, axis=(0, 0, -1)); face(m, -.75, .75, 1.75, 2.75, -.045, C); face(m, -1.1, 1.1, 1.6, 1.76, -.045, C); face(m, .75, 1.05, 2.05, 2.5, -.045, C); face(m, .75, .92, 2.17, 2.38, -.05, B)
+        else:      # a bicycle, its wheels as large as the wall allows
+            for x in (-1.45, 1.45):
+                for r, c in ((1.18, B), (1.02, A)): m.lathe(x, 2.75, -.02 - (.004 if c == A else 0), [(r, 0), (.001, .001)], n, c, axis=(0, 0, -1))
+                if not far:
+                    for k in range(6): a = k * math.pi / 6; m.rod((x - math.cos(a) * 1.02, 2.75 - math.sin(a) * 1.02, -.03), (x + math.cos(a) * 1.02, 2.75 + math.sin(a) * 1.02, -.03), .014, .014, 3, tint(B, .9))
+            for a, b in (((-1.45, 2.75), (-.55, 4.05)), ((-.55, 4.05), (.85, 4.05)), ((.85, 4.05), (-.05, 2.75)), ((-.05, 2.75), (-1.45, 2.75)), ((-.05, 2.75), (-.62, 4.3)), ((1.45, 2.75), (.78, 4.45)), ((.78, 4.45), (1.2, 4.5)), ((-.9, 4.3), (-.35, 4.3))): m.rod((*a, -.04), (*b, -.04), .055, .055, 4, C if C != '#2d3c4e' else '#f4e6c4')
+        ink = '#f4e6c4'; write(m, t1, 0, 5.05, -.03, .82, ink, 0, 6.6, px=12 if not far else 7); write(m, t2, 0, .5, -.03, .82, ink, 0, 6.6, px=12 if not far else 7); return m
+    return f
+add('fresque1', fresque(0), 320); add('fresque2', fresque(1), 320)
 def seuil(far): m = M(30); m.box(0, -.04, 0, .62, .075, 3.4, '#c3bcae'); return m
 add('seuil', seuil, 90)
 
