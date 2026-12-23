@@ -609,9 +609,11 @@ export class World {
   _company(dt) {
     const all = this.route?.scene?.company, n = this.qualityKey === 'low' ? Math.min(3, all || 0) : all;   // ([mobile quality] three on a phone)
     if (!n || (this.qualityKey === 'low' && !phoneLook('company')) || this.path || this.gfx?.noRiders || this.pacerSource?.()) return null;
-    const K = this._comp ||= { t: 0, v: 0, s: this.s, list: Array.from({ length: n }, (_, i) => ({ id: `company-${i}`, gap: [11, 15, 20, -8, 27, -13, 33][i % 7], x: [-.2, -1.7, -.9, -1.5, .2, .1, -1.2][i % 7], hue: [205, 115, 330, 255, 30, 160, 0][i % 7], light: [1, .9, .95, 1, 1.1, .95, .7][i % 7], w: .05 + .013 * i, a: i * 2.1, kit: botKit(((q) => () => (q = (q * 16807) % 2147483647) / 2147483647)(977 + i * 5501)) })) };
+    const K = this._comp ||= { t: 0, v: 0, s: this.s, list: Array.from({ length: n }, (_, i) => ({ id: `company-${i}`, gap: [11, 15, 20, -8, 27, -13, 33][i % 7], x: [-.15, .75, -.62, -.55, .95, .3, -.3][i % 7], hue: [205, 115, 330, 255, 30, 160, 0][i % 7], light: [1, .9, .95, 1, 1.1, .95, .7][i % 7], w: .05 + .013 * i, a: i * 2.1, kit: botKit(((q) => () => (q = (q * 16807) % 2147483647) / 2147483647)(977 + i * 5501)) })) };
     const total = this.route.total; let d = this.s - K.s; if (this.route.closed) { if (d > total / 2) d -= total; if (d < -total / 2) d += total; } K.s = this.s; K.t += dt; if (dt > 0 && Math.abs(d) < 40) K.v += (Math.max(0, d / dt) - K.v) * Math.min(1, dt * 2);
-    return K.list.map((r) => { const p = this.s + r.gap - (r.gap < 0 ? (this._gl?.back || 0) * 1.3 : 0) + 3.5 * Math.sin(K.t * r.w + r.a); return { id: r.id, pos: this.route.closed ? ((p % total) + total) % total : Math.max(0, Math.min(total, p)), x: r.x, speed: K.v, cadence: K.v > 1 ? 84 + r.a : 0, grade: 0, power: 210, ftp: 270, hue: r.hue, light: r.light, kit: r.kit }; });
+    // ([pittsburgh, third polish] all of them right of the middle line, x m from the rider's own 1.5; and the bunch breathes: it draws out and closes up over a couple of minutes, each finds his own place in it, nobody rides through anybody)
+    const wide = 1 + .3 * Math.sin(K.t * .047 + 1) + .14 * Math.sin(K.t * .019); let far = -1e9; for (const r of (K.order ||= [...K.list].sort((a, b) => a.gap - b.gap))) { const g = r.gap * (r.gap > 0 ? wide : .85 + .15 * wide) + 1.9 * Math.sin(K.t * r.w + r.a) + 1.3 * Math.sin(K.t * r.w * .37 + r.a * 2.3); r.at = far = Math.max(g, r.gap > 0 ? 6.5 : -1e9, far + 2.6); r.x1 = Math.max(-.95, Math.min(1.25, r.x + .22 * Math.sin(K.t * r.w * .8 + r.a * 3) + .1 * Math.sin(K.t * .23 + r.a))); }
+    return K.list.map((r) => { const p = this.s + r.at - (r.gap < 0 ? (this._gl?.back || 0) * 1.3 : 0); return { id: r.id, pos: this.route.closed ? ((p % total) + total) % total : Math.max(0, Math.min(total, p)), x: r.x1, speed: K.v, cadence: K.v > 1 ? 84 + r.a : 0, grade: 0, power: 210, ftp: 270, hue: r.hue, light: r.light, kit: r.kit }; });
   }
   /** [features] The field drawn (js/world/toolbox/life/race-riders.js), on the network path or the route's own line. */
   _updateRace(dt) {
@@ -1150,14 +1152,15 @@ export class World {
     this._camInit = false;   // jump straight to the new spot
   }
 
-  /** [pittsburgh showcase, 22 Dec 2026] A scene's "glances" [{ fromM, toM, lat, lon, maxDeg, topM, backM, wideDeg, easeM, outM }]: on these stretches (over the lap's join too: fromM > toM) the chase camera
+  /** [pittsburgh showcase, 22 Dec 2026] A scene's "glances" [{ fromM, toM, lat, lon, maxDeg, topM, backM, wideDeg, easeM, outM } | { fromM, toM, upDeg, backM, easeM }: only a gentle look up between towers]: on these stretches (over the lap's join too: fromM > toM) the chase camera
    *  draws back (its view wideDeg wider), swings slowly round the rider towards a landmark and looks up to its top (topM over its foot), then comes back behind. The rider is held above the foot of the frame, clear of the
    *  app's panels: that sets how far it may look up. → the metres it draws back (lockedChase holds the camera that far). */
   _glance(rider, pos, look, step, fov) {
-    const G = this._gl ||= { a: 0, up: 0, back: 0, wide: 0, list: this.route.scene.glances.map((g) => { const at = this.proj.toLocal(g.lat, g.lon); return { ...g, at, y: (this.terrain.heightAt(at.x, at.z) ?? rider.y) + (g.topM ?? 30) }; }) }, s = this.s || 0, T = this.route.total; let a = 0, up = 0, back = 0, wide = 0;
+    const G = this._gl ||= { a: 0, up: 0, back: 0, wide: 0, list: this.route.scene.glances.map((g) => { if (g.upDeg) return g; const at = this.proj.toLocal(g.lat, g.lon); return { ...g, at, y: (this.terrain.heightAt(at.x, at.z) ?? rider.y) + (g.topM ?? 30) }; }) }, s = this.s || 0, T = this.route.total; let a = 0, up = 0, back = 0, wide = 0;
     const hd = Math.hypot(look.x - pos.x, look.z - pos.z), p0 = Math.atan2(look.y - pos.y, hd), D0 = Math.hypot(pos.x - rider.x, pos.z - rider.z), tan = Math.tan(fov * Math.PI / 360);
     for (const g of G.list) {
       const L = ((g.toM - g.fromM) % T + T) % T, d = ((s - g.fromM) % T + T) % T; if (d >= L) continue; const t = Math.min(1, d / (g.easeM ?? 60), (L - d) / (g.outM ?? g.easeM ?? 60)), w = t * t * t * (t * (t * 6 - 15) + 10), max = (g.maxDeg ?? 30) * Math.PI / 180;
+      if (g.upDeg) { if (up || a) continue; back = (g.backM ?? 0) * w; up = Math.max(0, Math.min(g.upDeg * Math.PI / 180, Math.atan(.5 * tan) - Math.atan2(pos.y - rider.y, D0 + back - .9) - p0)) * w; continue; }
       let q = Math.atan2(g.at.z - rider.z, g.at.x - rider.x) - Math.atan2(look.z - pos.z, look.x - pos.x); q = Math.atan2(Math.sin(q), Math.cos(q)); a = Math.max(-max, Math.min(max, q)) * w; back = (g.backM ?? 6) * w; wide = (g.wideDeg ?? 0) * w;
       const want = Math.atan2(g.y - pos.y, Math.hypot(g.at.x - rider.x, g.at.z - rider.z) + D0) - Math.atan(.86 * tan), most = Math.atan(.44 * tan) - Math.atan2(pos.y - rider.y, D0 + back - .9); up = Math.max(0, Math.min(want, most) - p0) * w;
     }
@@ -1247,7 +1250,8 @@ export class World {
       if (g != null && pos.y < g + 3) pos.y = g + 3;   // (3 m over the grass on the way: at 1.6 it skimmed the summit's hump)
       let dy = F.view - F.yaw0; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
       const ep = ee;   // (the aim levels from the chase's look down at the rider to pitchDeg with the turn: held, it stared at the grass)
-      const yaw = F.yaw0 + dy * ee, pitch = F.pitch0 + ((fv.pitchDeg ?? -6) * Math.PI / 180 - F.pitch0) * ep;
+      const yaw = F.yaw0 + dy * ee, tan = Math.tan(this.camera.fov * Math.PI / 360), foot = Math.atan2(pos.y - riderPos.y, Math.max(.6, (riderPos.x - pos.x) * Math.cos(yaw) - (riderPos.z - pos.z) * Math.sin(yaw))), aim = F.pitch0 + ((fv.pitchDeg ?? -6) * Math.PI / 180 - F.pitch0) * ep, pitch = fv.keep ? Math.min(aim, Math.atan(fv.keep * tan) - foot) : aim;   // (keep: his wheels never under that share of the lower half)
+      if (fv.wideDeg) { this.camera.fov = lens + fv.wideDeg * e; this.camera.updateProjectionMatrix(); }
       cam.position.copy(pos);
       this.camTarget.set(pos.x + Math.cos(yaw) * Math.cos(pitch) * 40, pos.y + Math.sin(pitch) * 40, pos.z - Math.sin(yaw) * Math.cos(pitch) * 40);
       cam.lookAt(this.camTarget);

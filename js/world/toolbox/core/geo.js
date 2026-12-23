@@ -73,6 +73,7 @@ export function makeRouteIndex(route, proj, cell = 40) {
   // curve through it is drawn straight (core/road-align.js curveXZ), not bowed out by its 10 m neighbours
   const out = smoothed ? { xs, zs, nearest, cell, turns: smoothed } : { xs, zs, nearest, cell };
   if (route.retrace) out.straightEnd = true;
+  if (route.scene?.roadAlign?.loop && n > 8 && Math.hypot(xs[0] - xs[n - 1], zs[0] - zs[n - 1]) < .5) out.loop = route.dist;   // (core/road-align.js loopAt)
   return out;
 }
 

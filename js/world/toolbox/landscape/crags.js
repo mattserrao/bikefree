@@ -6,6 +6,7 @@
 //   const crags = new Crags(parent, R, list, { cfg, palette, low, uniforms })      crags.tick(camera) · crags.dispose()        one draw (a BatchedMesh)
 import * as THREE from '../../../../vendor/three.js';
 import { anchor } from '../core/shader-patch.js';
+import { lightUploads } from '../core/batch-upload.js';
 import { ROCK_KINDS, ROCK_PARS } from '../materials/rock.js';
 
 const bytes = (t, T) => { const b = Uint8Array.from(atob(t), (c) => c.charCodeAt(0)); return new T(b.buffer); };
@@ -82,7 +83,7 @@ export class Crags {
   constructor(parent, R, list, { cfg = {}, palette = {}, low = false, uniforms }) {
     this.group = new THREE.Group(); this.group.name = 'Crags'; parent.add(this.group); this.low = low; this.items = list.filter((q) => R.has(q.asset)); this.t = 0; this.material = cragMaterial(uniforms, palette); if (!this.items.length) return;
     const used = [...new Set(this.items.map((q) => q.asset))]; let v = 0, i = 0; for (const n of used) for (const g of R.get(n).geos) { v += g.attributes.position.count; i += g.index.count; }
-    const B = this.mesh = new THREE.BatchedMesh(this.items.length, v, i, this.material); B.name = 'Crags'; B.castShadow = B.receiveShadow = true; B.sortObjects = false; B.frustumCulled = false; B.perObjectFrustumCulled = true; this.group.add(B);
+    const B = this.mesh = new THREE.BatchedMesh(this.items.length, v, i, this.material); B.name = 'Crags'; B.castShadow = B.receiveShadow = true; B.sortObjects = false; B.frustumCulled = false; B.perObjectFrustumCulled = true; lightUploads(B); this.group.add(B);
     const id = new Map(used.map((n) => [n, R.get(n).geos.map((g) => B.addGeometry(g))])), m = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), P = new THREE.Vector3(), S = new THREE.Vector3(), c = new THREE.Color(), base = new THREE.Color(cfg.color || palette.cutRock || palette.cliff || palette.rock || '#9a9184');
     for (const q of this.items) { q.ids = id.get(q.asset); q.lod = 2; q.on = true; q.i = B.addInstance(q.ids[2]); B.setMatrixAt(q.i, m.compose(P.set(q.x, q.y, q.z), Q.setFromEuler(E.set(q.tilt, q.rot, 0)), S.setScalar(q.scale))); B.setColorAt(q.i, c.copy(base).multiplyScalar(q.tone)); }
   }

@@ -82,6 +82,7 @@ export class EngineWorld extends World {
     const farLand = await farAsked, scene = JSON.parse(JSON.stringify({ ...S, terrainGrid: undefined, places: undefined, city: undefined })); scene.terrainGrid = { ...S.terrainGrid }; scene.places = S.places ? { ...S.places, buildings: undefined } : undefined; if (!this.full.places?.landcover) delete scene.places;
     this.land = new LandWindow(this.renderer, { scene, route: { dist: r.dist, ele: r.ele, lat: r.lat, lon: r.lon, turnS: r.turnS, turnIdx: r.turnIdx, closed: r.closed, retrace: r.retrace, total: r.total }, origin: [this.proj.lat0, this.proj.lon0], houses, faces: laidFaces(this.terrain), sun: SUN.toArray(), sea, farLand, opts: { snow: this.place.snow[0], wear: this.place.wear, rough: this.place.rough, ledge: this.place.ledge, ledgeM: this.place.ledgeM, tea: this.place.kind?.tea, clear0: 13, clear1: this.place.clearM || 40, towns: kerbStretches(S) } }, (e) => { this.log('3d', `Land: ${e}`, 'error'); console.warn('land:', e); });
 
+    this.terrain.drawnLand = this.land;   // (whoever stands beside the road asks it for the ground as it is drawn: street-people.js, tokyo-street.js settle)
     // (no reeds of the park's ponds on the drive)
     for (const q of this.terrain.streetKit?.items || []) if (q.asset === 'reeds' && this.index.nearest(q.x, q.z, 14)?.d < 8.5) q.hidden = true;
     // far trees were stood on the map's own height until the fine land came

@@ -224,6 +224,16 @@ export function smoothTurns(route, xs, zs, o = TURN_DEFAULTS) {
   return { windows, mirror: mirrored ? turn : null, stats: { windows: windows.length, minRadiusBefore: before, minRadiusAfter: windows.length ? after : before, maxShift, lengthChange } };
 }
 
+/** [pittsburgh, third polish, 23 Dec 2026] `roadAlign.loop`: a lap that closes. Its last sample is its first, and the piece before it is shorter than 10 m: the plain curve bowed there, ran at
+ *  half speed and met the first piece at an angle (a white wedge across the road at the line). A curve through the samples by their own distances, on round the join; index.loop: the metres of each. */
+function loopAt(index, i, f, d) {
+  const D = index.loop, n = index.xs.length, X = index.xs, Z = index.zs, h = D[i + 1] - D[i] || 1;
+  const m = (j, A) => { const e = j === 0 || j === n - 1, p = e ? n - 2 : j - 1, q = e ? 1 : j + 1, a = e ? D[n - 1] - D[n - 2] : D[j] - D[j - 1], b = e ? D[1] - D[0] : D[j + 1] - D[j], c = A[e ? 0 : j]; return ((c - A[p]) / a * b + (A[q] - c) / b * a) / (a + b); };
+  const f2 = f * f, f3 = f2 * f, w = d ? [6 * f2 - 6 * f, (3 * f2 - 4 * f + 1) * h, 6 * f - 6 * f2, (3 * f2 - 2 * f) * h] : [2 * f3 - 3 * f2 + 1, (f3 - 2 * f2 + f) * h, 3 * f2 - 2 * f3, (f3 - f2) * h], q = (A) => w[0] * A[i] + w[1] * m(i, A) + w[2] * A[i + 1] + w[3] * m(i + 1, A);
+  return { x: q(X), z: q(Z) };
+}
+const byJoin = (index, i) => index.loop && (i === 0 || i >= index.xs.length - 3) && i < index.xs.length - 1;
+
 /** Unit tangent of the curve between samples i and i+1 at fraction f: {x, z}. */
 function curveTangent(index, i, f) {
   let d;
@@ -236,7 +246,7 @@ function curveTangent(index, i, f) {
   if (hit) {
     const { w, t, sign } = hit, k = Math.min(w.K - 1, Math.floor(t));
     d = crAt(w.x, w.z, w.K + 1, k, t - k, true); d.x *= sign; d.z *= sign;
-  } else d = crAt(index.xs, index.zs, index.xs.length, i, f, true);
+  } else d = byJoin(index, i) ? loopAt(index, i, f, true) : crAt(index.xs, index.zs, index.xs.length, i, f, true);
   const l = Math.hypot(d.x, d.z);
   if (l > 1e-9) return { x: d.x / l, z: d.z / l };
   const n = index.xs.length, j = Math.min(n - 1, i + 1), h = Math.max(0, j - 1), dx = index.xs[j] - index.xs[h], dz = index.zs[j] - index.zs[h], m = Math.hypot(dx, dz) || 1;
@@ -247,6 +257,7 @@ function curveTangent(index, i, f) {
 export function curveXZ(index, i, f) {
   const hit = index.turns && turnWindow(index, i, f);   // [smooth-turns] an eased turn
   if (hit) { const { w, t } = hit, k = Math.min(w.K - 1, Math.floor(t)); return crAt(w.x, w.z, w.K + 1, k, t - k, false); }
+  if (byJoin(index, i)) return loopAt(index, i, f, false);
   const n = index.xs.length, X = index.xs, Z = index.zs;
   if (index.straightEnd && i >= n - 2) return { x: X[i] + (X[i + 1] - X[i]) * f, z: Z[i] + (Z[i + 1] - Z[i]) * f };   // [osnabrueck] (core/geo.js)
   const at = (k, A) => (k < 0 ? 2 * A[0] - A[1] : k >= n ? 2 * A[n - 1] - A[n - 2] : A[k]);

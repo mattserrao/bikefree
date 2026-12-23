@@ -70,12 +70,69 @@ def plough(far):
     m.box(0, .45, -3.6, .9, .2, .8, '#23272b'); return m
 
 
+def lit_edge(m, x, y, z0, z1, far, cols=('#ffcf7a',)):
+    """A string of lamps along a car's edge, as bars of light with a gap between them: read as a line from the bridge, as lamps close by."""
+    n = max(2, int((z1 - z0) / (1.1 if not far else 2.2)))
+    for i in range(n): a = z0 + (z1 - z0) * (i + .5) / n; m.box(x, y, a, .13, .13, (z1 - z0) / n * .55, cols[i % len(cols)], glow=1)
+def truck(m, far):
+    for z in (-4.5, 4.5):
+        m.box(0, .42, z, 2.1, .3, 3.0, '#15171a')
+        for dz in (-.95, .95):
+            for x in (-1.0, 1.0): m.lathe(x - .07, .46, z + dz, [(.02, 0), (.46, 0), (.46, .14), (.02, .14)], 12 if not far else 6, '#2b2e33', gloss=.4, axis=(1, 0, 0))
+def nightloco(far):
+    """The freight's engine by night: a long hood with a rounded roof, a cab with its lamps on, one great headlamp and two low ones, gold along its flanks. Its front −z."""
+    m = M(75); G = '#1f4a33'; m.box(0, .82, 0, 2.95, .36, 16.4, '#17191c'); hull(m, [(-1.05, 1.18), (-1.05, 3.1), (-.75, 3.62), (.75, 3.62), (1.05, 3.1), (1.05, 1.18)], -3.6, 7.9, G, .5); hull(m, [(-1.4, 1.18), (-1.4, 3.5), (-1.05, 4.05), (1.05, 4.05), (1.4, 3.5), (1.4, 1.18)], -6.3, -3.6, G, .5); hull(m, [(-1.1, 1.18), (-1.1, 2.45), (-.8, 2.75), (.8, 2.75), (1.1, 2.45), (1.1, 1.18)], -8.0, -6.3, G, .5)
+    m.quad((1.0, 2.9, -6.33), (.12, 2.9, -6.33), (.12, 3.6, -6.33), (1.0, 3.6, -6.33), '#ffdf9a', .75); m.quad((-.12, 2.9, -6.33), (-1.0, 2.9, -6.33), (-1.0, 3.6, -6.33), (-.12, 3.6, -6.33), '#ffdf9a', .75)
+    for x in (-1, 1):
+        q = [(x * 1.412, 2.5, -5.9), (x * 1.412, 2.5, -4.1), (x * 1.412, 3.45, -4.1), (x * 1.412, 3.45, -5.9)]; m.quad(*(q if x < 0 else q[::-1]), '#ffdf9a', .8); m.box(x * 1.07, 2.05, 2.1, .03, .28, 11.2, '#e2b54a', glow=.25, gloss=.5); lit_edge(m, x * 1.1, 3.16, -3.4, 7.8, far); lit_edge(m, x * 1.5, 1.05, -7.9, 7.9, far)
+        m.ball(x * .95, 1.35, -8.05, .17, '#fff6da', 8, 1)
+        for z in (-7.2, 7.4): m.rod((x * 1.42, 1.18, z), (x * 1.42, 2.2, z), .03, .03, 4, '#e2b54a')
+    m.ball(0, 3.86, -6.3, .34, '#fffaf0', 12 if not far else 8, 1); m.box(0, 3.2, 7.95, .5, .2, .06, '#ff3a2a', glow=.9); m.ring(0, 1.98, -8.06, .48, .13, 16 if not far else 8, '#2f6b3f', lump=.3); m.bow(0, 1.62, -8.2, 1.5); truck(m, far); return m.snowtop(.9, .6)
+def nightbox(col, cols):
+    """A box car with its doors, ribs and a line of lamps along the roof and the sill."""
+    def f(far):
+        m = M(76); m.box(0, .82, 0, 2.8, .3, 13, '#17191c'); hull(m, [(-1.45, 1.12), (-1.45, 3.75), (-1.1, 4.0), (1.1, 4.0), (1.45, 3.75), (1.45, 1.12)], -6.4, 6.4, col, .3)
+        for x in (-1, 1):
+            m.box(x * 1.47, 1.25, 0, .06, 2.4, 2.9, '#%02x%02x%02x' % tuple(int(v * .72) for v in rgb(col)))
+            if not far:
+                for z in (-5.6, -4.2, -2.8, 2.8, 4.2, 5.6): m.box(x * 1.47, 1.2, z, .05, 2.5, .09, col)
+            lit_edge(m, x * 1.5, 3.7, -6.3, 6.3, far, cols); lit_edge(m, x * 1.5, 1.05, -6.3, 6.3, far)
+        truck(m, far); return m.snowtop(.95, .6)
+    return f
+def nighthop(far):
+    """A coal car, heaped, its rim in lamps."""
+    m = M(77); m.box(0, .82, 0, 2.8, .3, 13, '#17191c')
+    for x in (-1, 1): q = [(x * 1.45, 1.6, -6.3), (x * 1.45, 1.6, 6.3), (x * 1.45, 3.3, 6.3), (x * 1.45, 3.3, -6.3)]; m.quad(*(q if x < 0 else q[::-1]), '#5b3a34', 0, .2, both=True); q = [(x * .6, 1.0, -4.2), (x * .6, 1.0, 4.2), (x * 1.45, 1.6, 6.3), (x * 1.45, 1.6, -6.3)]; m.quad(*(q if x < 0 else q[::-1]), '#4a2f2a', both=True); lit_edge(m, x * 1.5, 3.25, -6.3, 6.3, far); [m.box(x * 1.48, 1.5, -5.4 + i * 1.8, .08, 1.8, .14, '#47302b') for i in range(7 if not far else 0)]
+    for z in (-6.3, 6.3): m.box(0, 1.5, z, 2.9, 1.8, .08, '#5b3a34')
+    hull(m, [(-1.4, 3.05), (-.8, 3.62), (.1, 3.8), (.9, 3.55), (1.4, 3.05)], -6.2, 6.2, '#23262b', .3); truck(m, far); return m.snowtop(.8, .8)
+def nightincline(col):
+    """The Monongahela Incline's car as it is: three cabins in steps up the slope on one frame, all windows, a line of light along each roof. Uphill is −z."""
+    def f(far):
+        m = M(78); rise = 1.75; L = 2.9
+        for k in range(3):
+            z, y = 2.9 - k * L, k * rise; m.box(0, y, z, 3.0, .28, L, '#23262a'); m.box(0, y + .28, z, 2.94, .85, L - .04, col, gloss=.5); m.box(0, y + 2.2, z, 2.94, .3, L - .04, col, gloss=.5); m.box(0, y + 2.5, z, 3.3, .16, L + .3, '#e8e2d2', snow=.14)
+            for x in (-1, 1):
+                q = [(x * 1.44, y + 1.13, z - L / 2 + .1), (x * 1.44, y + 1.13, z + L / 2 - .1), (x * 1.44, y + 2.2, z + L / 2 - .1), (x * 1.44, y + 2.2, z - L / 2 + .1)]; m.quad(*(q if x < 0 else q[::-1]), '#ffe0a0', 1); [m.box(x * 1.46, y + 1.13, z + d, .06, 1.07, .14, col) for d in (-L / 2 + .07, -.48, .48, L / 2 - .07)]; m.box(x * 1.68, y + 2.42, z, .1, .1, L + .3, '#ffc860', glow=1)
+            for e in (-1, 1): Z = z + e * (L / 2 - .01); q = [(-1.35, y + 1.13, Z), (1.35, y + 1.13, Z), (1.35, y + 2.2, Z), (-1.35, y + 2.2, Z)]; m.quad(*(q if e > 0 else q[::-1]), '#ffe0a0', 1); [m.box(x, y + 1.13, Z + e * .02, .12, 1.07, .06, col) for x in (-1.38, 0, 1.38)]
+        for x in (-1.1, 1.1): m.quad((x, 0, 4.35), (x, 0, 4.3), (x, 2 * rise, -4.3), (x, -1.1, 4.35), '#2a2d31', both=True); m.rod((x, -1.1, 4.35), (x, 2 * rise - .9, -4.35), .16, .16, 5, '#2a2d31')
+        return m
+    return f
+
+
+def sledge(far):
+    """A wooden sledge: two curled runners, three slats, a rope."""
+    m = M(79)
+    for q in (-1, 1): m.box(q * .2, 0, .08, .045, .07, 1.0, '#7a3a22'); m.box(q * .2, .07, -.3, .04, .14, .05, '#7a3a22'); m.box(q * .2, .07, .4, .04, .14, .05, '#7a3a22'); m.rod((q * .2, .04, -.4), (q * .2, .26, -.6), .025, .02, 4, '#7a3a22')
+    for x in (-.17, 0, .17): m.box(x, .2, .04, .14, .035, 1.05, '#c08a4c')
+    m.rod((-.2, .26, -.6), (.2, .26, -.6), .015, .015, 4, '#7a3a22'); return m
+
+
 def main():
     A = json.load(open(K.P('models/pittsburgh/street.json')))['assets']; F = {}
     for i, (n, H, sp) in enumerate((('baretree1', 9.5, .62), ('baretree2', 8.2, .75), ('baretree3', 11.5, .56))): F[n] = fartree(70 + i * 7, H, sp)
     F['spruce1'] = farspruce(81, 5.2, 1.55, 8); F['spruce2'] = farspruce(82, 8.5, 2.3, 10); F['spruce3'] = farspruce(83, 3.0, .95, 6)
     for n in ('pretzels', 'hotdogs'): F[n] = A[n][0]
-    json.dump({'format': 'street-kit-1', 'note': 'tools/pghoakland/life_kit.py', 'assets': {'rink2': [rink2(0).pack(), rink2(1).pack()], 'citybus': [bus(0).pack(), bus(1).pack()], 'snowplough': [plough(0).pack(), plough(1).pack()]}, 'reach': {'rink2': 260, 'citybus': 330, 'snowplough': 300}, 'foot': {'rink2': 0}, 'glow': {'rink2': [26, '#ffe2b0', 1]}, 'strings': {'rink2': [{'pts': [[round(float(np.cos(a) * 14.9), 2), .47, round(float(np.sin(a) * 14.9), 2)] for a in np.linspace(0, 6.283, 121)], 'every': .36, 'size': .07}]}, 'fars': F}, open(K.P('models/pittsburgh/life.json'), 'w'), separators=(',', ':'))
+    json.dump({'format': 'street-kit-1', 'note': 'tools/pghoakland/life_kit.py', 'assets': {'rink2': [rink2(0).pack(), rink2(1).pack()], 'citybus': [bus(0).pack(), bus(1).pack()], 'snowplough': [plough(0).pack(), plough(1).pack()], **{n: [f(0).pack(), f(1).pack()] for n, f in (('nightloco', nightloco), ('nightbox1', nightbox('#8a2a2a', ('#ffcf7a',))), ('nightbox2', nightbox('#2f4f7a', ('#ff5a3a', '#ffcf7a', '#4ade6a', '#ffcf7a'))), ('nighthop', nighthop), ('incline3', nightincline('#b3202a')), ('sledge', sledge))}}, 'reach': {'rink2': 260, 'citybus': 330, 'snowplough': 300, 'nightloco': 420, 'nightbox1': 420, 'nightbox2': 420, 'nighthop': 420, 'incline3': 900, 'sledge': 90}, 'foot': {'rink2': 0}, 'glow': {'rink2': [26, '#ffe2b0', 1]}, 'strings': {'rink2': [{'pts': [[round(float(np.cos(a) * 14.9), 2), .47, round(float(np.sin(a) * 14.9), 2)] for a in np.linspace(0, 6.283, 121)], 'every': .36, 'size': .07}]}, 'fars': F}, open(K.P('models/pittsburgh/life.json'), 'w'), separators=(',', ':'))
     for n, q in F.items(): print(n, len(q['i']) * 3 // 4 // 6, 'triangles')
 
 

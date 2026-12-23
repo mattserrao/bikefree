@@ -7,6 +7,7 @@
 // A BatchedMesh: every model at two levels of detail, each thing shown as near as its size asks (REACH), dissolving at the edge of that, never popping. A soft dark patch under each.
 import * as THREE from '../../../../vendor/three.js';
 import { anchor } from '../core/shader-patch.js';
+import { lightUploads } from '../core/batch-upload.js';
 
 const bytes = (t, T) => { const b = Uint8Array.from(atob(t), (c) => c.charCodeAt(0)); return new T(b.buffer); };
 /** how far off a thing is drawn (m), and how near in full */
@@ -64,7 +65,7 @@ export class StreetKit {
     this.group = new THREE.Group(); this.group.name = name; parent.add(this.group); this.low = low; this.t = 0; this.fade = fade;
     const items = this.items = list.filter((q) => K.get(q.asset)), names = [...new Set(items.map((q) => q.asset))]; this.material = streetKitMaterial(K.tex, sky, fade ? [low ? .7 : 1, low ? .5 : 1] : null); if (!items.length) return;
     let V = 0, I = 0; for (const n of names) for (const g of K.get(n).geos) { V += g.attributes.position.count; I += g.index.count; }
-    const B = this.mesh = new THREE.BatchedMesh(items.length + (fade ? TWINS : 0), V, I, this.material); B.name = name; B.userData.bake = false; B.castShadow = false; B.receiveShadow = true; B.sortObjects = false; B.frustumCulled = false; this.group.add(B);
+    const B = this.mesh = new THREE.BatchedMesh(items.length + (fade ? TWINS : 0), V, I, this.material); B.name = name; B.userData.bake = false; B.castShadow = false; B.receiveShadow = true; B.sortObjects = false; B.frustumCulled = false; lightUploads(B); this.group.add(B);
     const id = new Map(); for (const n of names) id.set(n, K.get(n).geos.map((g, i) => B.addGeometry(fade ? faded(g, i, K.get(n).reach) : g)));
     const M = this._m = new THREE.Matrix4(), Q = this._q = new THREE.Quaternion(), E = this._e = new THREE.Euler(), S = new THREE.Vector3(), P = new THREE.Vector3(), white = new THREE.Color(1, 1, 1), c = new THREE.Color();
     for (const q of items) { const a = K.get(q.asset), g = a.geos[0], bb = g.boundingBox; q.ids = id.get(q.asset); q.reach = a.reach * (low ? .7 : 1); q.nearM = Math.max(16, a.reach * .16) * (low ? .5 : 1); q.lod = 1; q.i = B.addInstance(q.ids[1]); B.setMatrixAt(q.i, M.compose(P.set(q.x, q.y, q.z), Q.setFromEuler(E.set(0, (q.rot || 0) * Math.PI / 180, 0)), S.setScalar(q.scale || 1))); B.setColorAt(q.i, q.paint ? c.set(q.paint) : white); B.setVisibleAt(q.i, false); q.on = false;

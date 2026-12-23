@@ -31,6 +31,12 @@ function renderSegList(list) {
   el.innerHTML = rows.map((x) => `<li><span class="kom-kind ${x.def.kind}">${x.def.kind === 'climb' ? 'KOM' : 'Sprint'}</span><b>${escapeHtml(x.def.name)}</b><small>${fmtDist(x.def.lengthM, 1)} ${distUnit()}${x.def.avgGradePct != null ? ` · ${x.def.avgGradePct.toFixed(1)} %` : ''}</small><small class="pv-seg-best" data-seg="${escapeHtml(x.def.id)}"></small></li>`).join('');
   for (const x of rows) bestOf(x.def.id).then((b) => { const s = el.querySelector(`[data-seg="${CSS.escape(x.def.id)}"]`); if (s && b) s.textContent = `best ${b}`; });
 }
+/** A route's own description (routes/about.json: tools/build_route_about.mjs), asked for once, the first time a card is up. */
+let about = null;
+function aboutOf(r) {
+  if (!about) { about = {}; fetch('routes/about.json').then((q) => (q.ok ? q.json() : {})).then((d) => { about = d; if (previewRoute && d[previewRoute.id]) renderPreview(); }).catch(() => {}); }
+  return about[r.id] || '';
+}
 function renderPreview() {
   const map = $('pvMap'), chart = $('pvChart');
   // [1.0.2] (owner: "have the right hand route window be blank until a route is clicked") no route picked yet: the prompt
@@ -56,7 +62,9 @@ function renderPreview() {
     const pre = selectedPlace()?.name;
     $('pvTitle').textContent = pre && r.name.startsWith(`${pre} · `) ? r.name.slice(pre.length + 3) : r.name;
     $('pvTitle').dataset.full = r.name;
-    $('pvSub').textContent = r.park || 'Your route';
+    // ([pittsburgh, third polish] the scenery's own words where it has them, with the town and country over them; else the places it passes)
+    const words = aboutOf(r);
+    if (words) $('pvSub').innerHTML = `${escapeHtml((r.park || '').split(',').slice(-2).join(',').trim())}<p class="pv-about">${escapeHtml(words)}</p>`; else $('pvSub').textContent = r.park || 'Your route';
     const leg = legLength(r), cp = chosenPlan(r), startM = cp.startM;
     // point to point (a one-way stage like Alpe d'Huez, or your own GPX): distance and climbing start to finish
     const p2p = cp.p2p;

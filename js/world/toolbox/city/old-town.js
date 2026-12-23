@@ -15,6 +15,7 @@ import { StreetLight } from './street-light.js';
 import { MeshoptSimplifier } from '../../../../vendor/meshopt_simplifier.module.js';
 import { compactGeometry } from '../core/geo-lod.js';
 import { roadNear } from '../core/geo.js';
+import { lightUploads } from '../core/batch-upload.js';
 
 const bytes = (t, T) => { const b = Uint8Array.from(atob(t), (c) => c.charCodeAt(0)); return new T(b.buffer); };
 const h01 = (a, b = 0) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
@@ -202,7 +203,7 @@ export class OldTown {
     const M = this.material = townMaterial(K.tex, { sky: { ...sky, ...cfg.sky }, bounce: cfg.bounce?.color, bounceK: cfg.bounce?.k, trims: cfg.trims, under: cfg.under, wear: cfg.wear }), items = this.items = [...plan.houses, ...plan.things].filter((q) => K.get(q.asset));
     const c = new THREE.Color(), m4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), P = new THREE.Vector3(), make = (list, name, cast) => {
       let v = 0, i = 0; const used = [...new Set(list.map((q) => q.asset))]; for (const n of used) for (const g of new Set([...K.get(n).geos, ...(K.get(n).far || [])])) if (g) { v += g.attributes.position.count; i += g.index.count; } if (!list.length) return null;
-      const B = new THREE.BatchedMesh(list.length, v, i, M); B.name = name; B.castShadow = cast; B.receiveShadow = true; B.sortObjects = false; B.frustumCulled = false; B.perObjectFrustumCulled = true; B.userData.bake = cast; this.group.add(B);
+      const B = new THREE.BatchedMesh(list.length, v, i, M); B.name = name; B.castShadow = cast; B.receiveShadow = true; B.sortObjects = false; B.frustumCulled = false; B.perObjectFrustumCulled = true; B.userData.bake = cast; lightUploads(B); this.group.add(B);
       const id = new Map(); for (const n of used) { const a = K.get(n), was = new Map(), put = (g) => { if (!was.has(g)) was.set(g, B.addGeometry(g)); return was.get(g); }, ids = a.geos.map(put); for (const g of a.far || []) ids.push(g ? put(g) : ids[2]); id.set(n, ids); }
       // ([run 2] cfg.reachM: a long avenue's houses past it are not drawn — Athens's 12 km both sides)
       for (const q of list) { q.ids = id.get(q.asset); q.lod = 2; q.mesh = B; q.reach = REACH[q.asset] ? REACH[q.asset] * (low ? .5 : 1) : q.paint && cfg.reachM ? cfg.reachM * (low ? .6 : 1) : Infinity; q.i = B.addInstance(q.ids[2]); B.setMatrixAt(q.i, m4.compose(P.set(q.x, q.y, q.z), Q.setFromEuler(E.set(0, q.rot, 0)), S.set(q.sx || q.scale || 1, q.sy || q.scale || 1, q.sz || q.scale || 1))); B.setColorAt(q.i, c.set(q.paint || '#ffffff')); q.on = true; q.gone = q.reach === Infinity && K.get(q.asset).h > 0 ? Math.max(3500, GONE * K.get(q.asset).h * (q.sy || q.scale || 1)) : Infinity; }
