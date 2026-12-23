@@ -67,5 +67,6 @@
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 0.94, "highlights": [0.53, 0.51, 0.48]},
   "sky": {"shafts": 1, "flare": 2},
   "oldTown": {"kit": ["models/town/town-sy.json", "models/town/town-things.json"], "trims": [["#24402e", "#6b2a24"], ["#4a2420", "#24402e"], ["#2a3a36", "#c9a24a"], ["#3a2a22", "#e6dcc8"]], "wear": 0.03, "reachM": 650, "seed": 144, "stretches": [{"fromM": 4570, "toM": 4880, "roadM": 3.5, "walkM": 3.6, "slabs": false, "houses": ["sandstone", "victorian", "woolstore", "cornerpub", "sandstone", "block70", "victorian"]}, {"fromM": 5040, "toM": 5950, "roadM": 3.5, "walkM": 3.6, "slabs": false, "houses": ["sandstone", "victorian", "woolstore", "cornerpub", "sandstone", "block70", "victorian"]}], "busy": [], "bounce": {"color": "#d0ab86", "k": 0.3}, "walls": ["#d9b98a", "#cfa877", "#e0c49a", "#c99f6e", "#dcc8a2", "#e6d4b0", "#d4b48a"]},
-  "homes": {"set": "sydney", "map": true, "seed": 668}
+  "homes": {"set": "sydney", "map": true, "seed": 668},
+  "glances": [{"name": "St Mary's Cathedral", "fromM": 3500, "toM": 3920, "lat": -33.87125, "lon": 151.21352, "topM": 70, "maxDeg": 25, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90}, {"name": "The Opera House", "fromM": 8340, "toM": 8760, "lat": -33.85678, "lon": 151.21528, "topM": 66, "maxDeg": 34, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90}, {"name": "The Opera House", "fromM": 12380, "toM": 12520, "lat": -33.85678, "lon": 151.21528, "topM": 66, "maxDeg": 45, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 42}]
 }

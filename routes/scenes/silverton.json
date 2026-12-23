@@ -64,6 +64,7 @@
   "finishView": {"coastM": 26, "brakeMps2": 2.6, "lane": -0.28, "turnDeg": 70, "side": "right", "swingS": 6, "holdS": 4, "arcM": 8, "arcUpM": 5, "liftM": 12, "summaryDelayS": 30, "pushM": 10, "pitchDeg": -1, "viewDeg": 112, "bearingDeg": 276},
   "rocks": {"kind": "schist", "amount": 0.8, "sizeM": 9, "veg": 0.2, "crags": 0.5},
   "homes": {"set": "outback", "map": true, "seed": 998},
+  "glances": [{"name": "The turbines", "fromM": 27480, "toM": 27900, "lat": -31.842, "lon": 141.232, "topM": 130, "maxDeg": 19, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90}],
   "scrub": {"kinds": {"karoo": 4, "sage": 4, "tussock": 2}, "perHa": 170, "stones": 0.9, "tufts": 0.4, "tuftTint": [0.9, 0.74, 0.42]},
   "relief": {"amount": 0.8, "drama": 0.25, "sharpen": 0.9, "gullyM": 420, "depth": 0.2},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 0.95, "highlights": [0.53, 0.51, 0.48]},

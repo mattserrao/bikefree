@@ -65,6 +65,7 @@
   "rocks": {"kind": "gneiss", "amount": 0.9, "sizeM": 10, "veg": 0.6, "crags": 0.5},
   "homes": {"set": "fjords", "map": true, "seed": 848},
   "sights": [{"name": "Storseisundet Bridge", "lat": 63.017, "lon": 7.355, "heightM": 23, "wideM": 260, "minDeg": 3}],
+  "glances": [{"name": "Storseisundet Bridge", "fromM": 18820, "toM": 19140, "lat": 63.0178, "lon": 7.357, "topM": 24, "maxDeg": 22, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90}],
   "scrub": {"kinds": {"heather": 4, "bracken": 2, "juniper": 2, "tussock": 1}, "perHa": 170, "stones": 0.8, "tufts": 0.8, "tuftTint": [0.5, 0.72, 0.3], "edge": {"bush": 2, "sapling": 3, "bracken": 3}},
   "relief": {"amount": 1, "drama": 0.25, "sharpen": 0.9, "gullyM": 420, "depth": 0.22},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 1.0, "highlights": [0.53, 0.51, 0.48]},

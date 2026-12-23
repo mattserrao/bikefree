@@ -62,5 +62,6 @@
   "rocks": {"kind": "karst", "amount": 1.1, "sizeM": 10, "veg": 0.3, "crags": 1.2, "cutFace": 0.8},
   "scrub": {"kinds": {"garrigue": 3, "tussock": 3, "juniper": 1}, "perHa": 170, "stones": 1, "tufts": 0.5, "tuftTint": [0.68, 0.74, 0.42]},
   "relief": {"amount": 1.1, "drama": 0.25, "sharpen": 0.9, "gullyM": 360, "depth": 0.22},
-  "homes": {"set": "mallorca", "map": true, "seed": 936}
+  "homes": {"set": "mallorca", "map": true, "seed": 936},
+  "glances": [{"name": "The knot of sa Corbata", "fromM": 9220, "toM": 9360, "lat": 39.832019, "lon": 2.815954, "topM": 16, "maxDeg": 21, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 42}]
 }

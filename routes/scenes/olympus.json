@@ -66,8 +66,9 @@
   "finishView": {"coastM": 24, "brakeMps2": 4, "lane": -0.28, "turnDeg": 70, "side": "left", "swingS": 6, "holdS": 4, "arcM": 8, "arcUpM": 5, "liftM": 13, "summaryDelayS": 30, "pushM": 8, "pitchDeg": 0, "viewDeg": 112, "bearingDeg": 330, "clear": {"fromDeg": 130, "toDeg": 260, "rM": 130, "dipDeg": 2}},
   "rocks": {"kind": "bedded", "amount": 0.9, "sizeM": 10, "veg": 0.6, "crags": 0.7},
   "homes": {"set": "greekvillage", "map": true, "seed": 793},
+  "glances": [{"name": "The summits of Olympus", "fromM": 10940, "toM": 11080, "lat": 40.0862, "lon": 22.3618, "topM": 597, "maxDeg": 15, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 42}, {"name": "The summits of Olympus", "fromM": 12560, "toM": 12700, "lat": 40.0862, "lon": 22.3618, "topM": 597, "maxDeg": 14, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 42}],
   "scrub": {"kinds": {"bracken": 2, "tussock": 2, "bush": 1}, "perHa": 130, "stones": 0.5, "tufts": 0.9, "tuftTint": [0.56, 0.78, 0.3], "high": {"fromM": 1500, "kinds": {"alpenrose": 4, "juniper": 2, "tussock": 2}}, "edge": {"bush": 3, "sapling": 2, "bracken": 3}},
-  "relief": {"amount": 1, "drama": 0.3, "sharpen": 1, "gullyM": 460, "depth": 0.24},
+  "relief": {"amount": 1, "drama": 0.3, "sharpen": 1, "gullyM": 460, "depth": 0.24, "hold": [{"lat": 40.0862, "lon": 22.3618, "radiusM": 1350}]},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 1.0, "highlights": [0.53, 0.51, 0.48]},
   "sky": {"shafts": 1, "flare": 2},
   "oldTown": {"kit": ["models/town/town-gr.json", "models/town/town-it.json", "models/town/town-things.json"], "trims": [["#6b4a30", "#7a3a2a"], ["#3a5a6a", "#6b4a30"], ["#7a2a20", "#5a3a26"]], "under": {"color": "#a8a090", "surface": 2}, "wear": 0.4, "seed": 17, "stretches": [{"fromM": 100, "toM": 500, "roadM": 3.5, "walkM": 2.4, "slabs": false, "houses": ["spiti", "archontiko", "kafeneio", "stretta", "spiti", "rimessa", "neoklassiko"]}], "busy": [], "bounce": {"color": "#d0ab86", "k": 0.36}, "walls": ["#c8bca8", "#b8ac98", "#f2ece0", "#e8dcc8", "#d8c8b0"], "strings": [[130, 480, 28]]}

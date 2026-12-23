@@ -55,7 +55,7 @@
   "boards": [{"atM": 60, "kind": "info", "style": null, "title": "Tour of the Isles", "lines": ["Applecross 19.4 km"], "side": "right"}, {"atM": 90, "kind": "town", "style": null, "title": "Loch Kishorn", "lines": []}, {"atM": 11100, "kind": "town", "style": null, "title": "Bealach na Bà 626 m", "lines": []}, {"atM": 18900, "kind": "town", "style": null, "title": "Applecross", "lines": []}, {"atM": 19310, "kind": "col", "style": null, "title": "Applecross", "alt": 5, "lines": [], "side": "left"}],
   "paving": [{"fromM": 0, "toM": 120, "reachM": 11, "color": "#a8a090", "pattern": "slab"}, {"fromM": 19260, "toM": 19400, "reachM": 13, "color": "#a8a090", "pattern": "slab"}],
   "road": {"markings": "fr", "surface": "worn", "zones": [{"fromM": 0, "toM": 19400, "surface": "patched", "tone": 1.02, "warm": 0.04, "pavedM": 4.4, "centre": 0, "patches": 0.5, "edges": false}]},
-  "finishView": {"coastM": 24, "brakeMps2": 3.4, "side": "left", "pushM": 9, "liftM": 9, "pitchDeg": 2, "arcM": 8, "arcUpM": 4},
+  "finishView": {"coastM": 24, "brakeMps2": 3.4, "side": "right", "pushM": 9, "liftM": 9, "pitchDeg": 2, "arcM": 8, "arcUpM": 4, "bearingDeg": 350},
   "preview": {"positionM": 8600, "camera": "chase"},
   "frontRow": {"sets": []},
   "oceanSide": "left",

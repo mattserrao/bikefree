@@ -54,7 +54,7 @@
   "boards": [{"atM": 60, "kind": "info", "style": null, "title": "Desafio da Serra", "lines": ["Mirante da Serra 23.9 km"], "side": "right"}, {"atM": 90, "kind": "town", "style": null, "title": "Lauro Müller", "lines": []}, {"atM": 16100, "kind": "town", "style": null, "title": "Serra do Rio do Rastro", "lines": []}, {"atM": 23860, "kind": "col", "style": null, "title": "Mirante da Serra", "alt": 1420, "lines": [], "side": "left"}],
   "paving": [{"fromM": 0, "toM": 120, "reachM": 11, "color": "#a8a090", "pattern": "slab"}, {"fromM": 23810, "toM": 23950, "reachM": 13, "color": "#a8a090", "pattern": "slab"}],
   "road": {"markings": "fr", "surface": "worn", "zones": [{"fromM": 0, "toM": 16300, "surface": "worn", "tone": 1.05, "warm": 0.04, "pavedM": 6.8, "centre": 1, "patches": 0.2, "edges": true}, {"fromM": 16300, "toM": 23950, "surface": "worn", "tone": 1.42, "warm": 0.02, "pavedM": 6.4, "centre": 1, "patches": 0.05, "edges": true}]},
-  "finishView": {"coastM": 24, "brakeMps2": 3.4, "side": "left", "pushM": 9, "liftM": 9, "pitchDeg": 2, "arcM": 8, "arcUpM": 4},
+  "finishView": {"coastM": 24, "brakeMps2": 3.4, "side": "right", "pushM": 9, "liftM": 9, "pitchDeg": 2, "arcM": 8, "arcUpM": 4, "bearingDeg": 30, "clearM": 110},
   "preview": {"positionM": 19900, "camera": "chase"},
   "frontRow": {"sets": []},
   "sea": false,

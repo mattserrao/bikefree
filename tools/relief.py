@@ -10,6 +10,7 @@ height grid, so it costs nothing while riding, and trees, crags, sheep and house
 
   "relief": { "amount": 0–1.5 (the gullies), "drama": 0–0.35 (how much taller what stands above the road is), "sharpen": 0–1.5 (the real ridges and
               valleys, stronger), "gullyM": 420 (the widest gullies), "depth": .22 (how deep one is to its width), "clearM": [45, 260] (from no relief to all of it, from the road),
+              "hold": [{lat, lon, radiusM}] (the land under a pinned sight keeps its own shape: tools/finish.py HOLD),
               "peaks": [{lat, lon, scale ≤ 1.5, radiusM}] (a named sight made taller above its own foot),
               "spires": [{box: [south, west, north, east], aboveM, spacingM, riseM: [least, most], slope, seed}] (a wall of rock needles the survey has rounded: a pointed, ribbed spire on every
               crest and rib in the box above aboveM, spacingM apart — the Passu Cones), "lakeBedM": 7 (how deep the bed of a lake laid flat from the map goes) }
@@ -131,6 +132,8 @@ def relief(rid, dry=False):
         s = size / cell; g0 = ndimage.gaussian_filter(H, max(1.2, s * .22)); gy, gx = np.gradient(g0, cell); t = np.hypot(gx, gy)
         r = ribs(H, gy, gx, size, cell, rng); r = np.where(r > 0, r, r * 1.25)                                         # (a gully is cut deeper than a rib stands up)
         a = size * cfg['depth'] * .5 * cfg['amount'] * ease(.12, .75, t) * (1 if size > 150 else 1 - ease(480, 860, d)) * here * (size / cfg['gullyM']) ** .3 * k; H += r * a; size *= .5
+    for h in cfg.get('hold', []):      # ([sights] under a model that stands at its own height the land stays as it was, and eases into the relief over as far again)
+        Y, X = np.ogrid[:ny, :nx]; r = np.hypot(Y - (north - h['lat']) * mlat / cell, X - (h['lon'] - west) * mlon / cell) * cell; H = (H0 + (H - H0) * ease(h['radiusM'], h['radiusM'] * 1.8, r)).astype(np.float32)
     if sea: H = np.where(wet, H0, np.maximum(H, np.minimum(H0, .8)))
     if cfg.get('lakeBedM') and L: H = np.where(wet, H0 - np.minimum(cfg['lakeBedM'], .06 * np.maximum(0, ndimage.distance_transform_edt(wet) * cell - 12)), H).astype(np.float32)      # (a lake laid flat from the map lies in its own ground: far off, where the land is drawn coarsely, it broke through the water)
     s0, s1 = (np.hypot(*np.gradient(v, cell)) for v in (H0, H)); up = H - H0

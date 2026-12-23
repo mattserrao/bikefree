@@ -44,6 +44,15 @@ LIGHT = {
 }
 
 
+# a sight that stands at a height of its own (place.yAbs, or a model with its own mountain in it): the land under it keeps the shape the model was made on, this many
+# metres round it. The relief had grown over them: Machu Picchu 49 m under the hill, Trollstigen's peaks and Cerro Castillo's turrets inside their mountains. [sights, 23 Dec 2026]
+HOLD = {
+    'machupicchu': {'an_ciudadela': 330}, 'vallesagrado': {'an_fortaleza': 260, 'an_colcas': 90}, 'trollstigen': {'no_bispen': 420, 'no_kongen': 480, 'no_trolltind': 520},
+    'castillo': {'pt_macizocastillo': 5200}, 'olympus': {'gr_koryfes': 1350}, 'trecime': {'it_cime': 750}, 'chapmans': {'za_apostelpeaka': 520, 'za_apostelpeakb': 520, 'za_peakrock': 800},
+    'meteora': {'gr_megalo': 170, 'gr_varlaam': 150, 'gr_triada': 130, 'gr_stefanos': 200},
+}
+
+
 def F(climate, light, az=None, *, ground='#8f9674', elev=None, sat=1.0, scrub=None, relief=None, high=None, trees=None, haze=None, snow=None, no=(), **also):
     """az: where the sun stands (None: where it is now); ground: the light the ground gives back; high: treeline plants from this height; haze: scene vista.haze; snow: how white the tops are (0–1); no: 'scrub', 'relief', 'light'; also: whole scene keys."""
     return dict(climate=climate, light=light, az=az, ground=ground, elev=elev, sat=sat, scrub=scrub or {}, relief=relief or {}, high=high, trees=trees or {}, haze=haze, snow=snow, no=no, also=also)
@@ -153,10 +162,28 @@ def air_soft(S, near, far, dens, hs, hr):
 SNOWFIELD = {'stelvio': {'amount': 1}, 'glockner': {'amount': 1}}
 
 
+# where the camera turns at the finish: (compass bearing, side, more). The ones here looked at a wall, a roof, a tree or a bank (tools/sights/finish.mjs finds the bearings). [sights, 23 Dec 2026]
+FINISH_LOOK = {
+    'dades': (345, 'left', {}), 'deathroad': (205, 'left', {'pushM': 24}), 'letras': (125, 'left', {}), 'paris': (205, 'left', {'liftM': 13, 'clearM': 110}), 'patios': (140, 'left', {'clearM': 150}),
+    'nuwaraeliya': (25, 'left', {'clearM': 90}), 'tourmalet': (195, 'right', {}), 'icefields': (5, 'right', {'clearM': 150}), 'flanders': (195, 'left', {'liftM': 15}), 'hanoi': (55, 'right', {}), 'haivan': (330, 'right', {'liftM': 14}),
+    'hardknott': (315, 'left', {}), 'lemmon': (280, 'left', {'clearM': 90}), 'jebeljais': (90, 'right', {}), 'cocora': (320, 'left', {'clearM': 110}), 'jaizkibel': (80, 'right', {'liftM': 12}), 'bealach': (350, 'right', {}),
+    'rastro': (30, 'right', {'clearM': 110}), 'transfagarasan': (325, 'left', {'pitchDeg': -8, 'pushM': 14}),
+}
+
+
+def glances(_c={}):
+    if not _c: _c.update(json.load(open(os.path.join(ROOT, 'tools', 'sights', 'glances.json'))))
+    return _c
+
+
 def apply(rid, S):
     if rid in SNOWFIELD: S['snowfield'] = SNOWFIELD[rid]
     S = homes(rid, S)
     if rid in SIGHTS and not S.get('sights'): S['sights'] = SIGHTS[rid]
+    if not rid.startswith('pgh'):      # (the slow camera turns to the route's sights: tools/sights/; Pittsburgh's are its own script's)
+        S.pop('glances', None); G = glances().get(rid)
+        if G: S['glances'] = G
+    if rid in FINISH_LOOK and S.get('finishView'): b, side, more = FINISH_LOOK[rid]; S['finishView'] = {**{k: v for k, v in S['finishView'].items() if k != 'viewDeg'}, 'bearingDeg': b, 'side': side, **more}
     q = FINISH.get(rid)
     if not q:      # (finished by hand before, or a city: the fine trees only — the owner's word, 20 Dec 2026: "approved")
         if isinstance(S.get('trees'), dict) and (S.get('suite') or {}).get('trees'): S['trees'] = {'look': 'fine', 'trunks': 'v2', **S['trees']}
@@ -169,6 +196,7 @@ def apply(rid, S):
         S['scrub'] = {**json.loads(json.dumps(sc)), **q['scrub']}
         if q['high'] and 'high' in S['scrub']: S['scrub']['high']['fromM'] = q['high']
     if 'relief' not in S and 'relief' not in q['no']: S['relief'] = {**rl, **q['relief']}
+    if rid in HOLD and S.get('relief'): S['relief']['hold'] = [{'lat': p['lat'], 'lon': p['lon'], 'radiusM': HOLD[rid][p['asset']]} for p in S.get('place', []) if p['asset'] in HOLD[rid] and 'lat' in p]
     if 'light' not in q['no']:
         baked, el, top, hor, sun, sky, hemi, si, ex, air = LIGHT[q['light']]; L = S.get('lighting') or {}; el = q['elev'] or el; az = q['az'] if q['az'] is not None else (L.get('sun') or {}).get('az', 140)
         S['timeOfDay'] = baked; S['lighting'] = {'windowM': 6000, **{k: v for k, v in L.items() if k in ('windowM', 'fine')}, 'baked': baked, 'sun': {'elev': el, 'az': az}, 'shade': [1, .62],

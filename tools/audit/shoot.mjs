@@ -1,7 +1,7 @@
 // The route audit's photographer (22 Dec 2026): one route in the new engine, one page load, every view of its plan.
 //   node tools/audit/shoot.mjs <id> <out folder>     views: tools/audit/plan.json { id: { views: [{ s, yaw, why }], bursts: [s], looks: [s], cost: [s] } }
 import fs from 'node:fs'; import path from 'node:path'; import { serve, findChrome } from '../lib/harness.mjs'; import { chromium } from 'playwright-core';
-const [id, out] = process.argv.slice(2), P = JSON.parse(fs.readFileSync('tools/audit/plan.json'))[id], D = path.join(out, id); fs.mkdirSync(D, { recursive: true });
+const [id, out] = process.argv.slice(2), P = JSON.parse(fs.readFileSync(process.env.PLAN || 'tools/audit/plan.json'))[id], D = path.join(out, id); fs.mkdirSync(D, { recursive: true });
 const { server } = await serve(process.cwd()), log = [], shots = [], base = `http://127.0.0.1:${server.address().port}`, save = () => fs.writeFileSync(`${D}/shots.json`, JSON.stringify({ id, shots, log }, null, 1));
 const b = await chromium.launch({ executablePath: findChrome(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
 const open = async (q, s, W, H) => {

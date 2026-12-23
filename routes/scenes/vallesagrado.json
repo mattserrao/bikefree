@@ -68,5 +68,5 @@
   "homes": {"set": "sacredvalley", "map": true, "seed": 1269},
   "sights": [{"name": "Ollantaytambo", "lat": -13.258, "lon": -72.265, "heightM": 60, "wideM": 300, "minDeg": 3}],
   "scrub": {"kinds": {"thorn": 3, "karoo": 3, "sage": 2}, "perHa": 160, "stones": 0.9, "tufts": 0.4, "tuftTint": [0.9, 0.74, 0.42], "edge": {"bush": 2, "karoo": 2}},
-  "relief": {"amount": 1.1, "drama": 0.3, "sharpen": 1, "gullyM": 420, "depth": 0.24}
+  "relief": {"amount": 1.1, "drama": 0.3, "sharpen": 1, "gullyM": 420, "depth": 0.24, "hold": [{"lat": -13.2561, "lon": -72.26565, "radiusM": 260}, {"lat": -13.2563, "lon": -72.2611, "radiusM": 90}]}
 }

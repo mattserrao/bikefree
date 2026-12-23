@@ -65,8 +65,9 @@
   "rocks": {"kind": "gneiss", "amount": 1.1, "sizeM": 13, "veg": 0.5, "crags": 1},
   "homes": {"set": "fjords", "map": true, "seed": 1207},
   "sights": [{"name": "Stigfossen", "lat": 62.453, "lon": 7.672, "heightM": 240, "wideM": 60, "minDeg": 4}, {"name": "Bispen", "lat": 62.462, "lon": 7.64, "topM": 1462, "wideM": 1200}],
+  "glances": [{"name": "Bispen", "fromM": 9400, "toM": 9820, "lat": 62.462, "lon": 7.645, "topM": 276, "maxDeg": 14, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90}, {"name": "Stigfossen", "fromM": 17040, "toM": 17360, "lat": 62.453, "lon": 7.672, "topM": 240, "maxDeg": 14, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90}],
   "scrub": {"kinds": {"heather": 4, "bracken": 2, "juniper": 2, "tussock": 1}, "perHa": 170, "stones": 0.8, "tufts": 0.8, "tuftTint": [0.5, 0.72, 0.3], "edge": {"bush": 2, "sapling": 3, "bracken": 3}},
-  "relief": {"amount": 1, "drama": 0.25, "sharpen": 0.9, "gullyM": 420, "depth": 0.22},
+  "relief": {"amount": 1, "drama": 0.25, "sharpen": 0.9, "gullyM": 420, "depth": 0.22, "hold": [{"lat": 62.4618, "lon": 7.65, "radiusM": 420}, {"lat": 62.4726, "lon": 7.6396, "radiusM": 480}, {"lat": 62.4858, "lon": 7.7176, "radiusM": 520}, {"lat": 62.481, "lon": 7.7306, "radiusM": 520}, {"lat": 62.4726, "lon": 7.6994, "radiusM": 520}, {"lat": 62.4618, "lon": 7.7514, "radiusM": 520}, {"lat": 62.4498, "lon": 7.7072, "radiusM": 520}]},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 1.0, "highlights": [0.53, 0.51, 0.48]},
   "sky": {"shafts": 1, "flare": 2}
 }

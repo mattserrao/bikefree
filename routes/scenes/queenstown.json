@@ -66,6 +66,7 @@
   "rocks": {"kind": "schist", "amount": 0.9, "sizeM": 10, "veg": 0.6, "crags": 0.6},
   "homes": {"set": "southisland", "map": true, "seed": 1113},
   "sights": [{"name": "The Remarkables", "lat": -45.05, "lon": 168.81, "topM": 2319, "wideM": 6000}, {"name": "Cecil Peak", "lat": -45.1, "lon": 168.62, "topM": 1978, "wideM": 3000}, {"name": "Walter Peak", "lat": -45.12, "lon": 168.55, "topM": 1800, "wideM": 3000}],
+  "glances": [{"name": "The Remarkables", "fromM": 5580, "toM": 6000, "lat": -45.05, "lon": 168.81, "topM": 316, "maxDeg": 17, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90}, {"name": "Walter Peak", "fromM": 19280, "toM": 19700, "lat": -45.12, "lon": 168.55, "topM": 1255, "maxDeg": 14, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90}],
   "scrub": {"kinds": {"tussock": 6, "thorn": 2, "bracken": 1}, "perHa": 190, "stones": 0.6, "tufts": 0.7, "tuftTint": [0.84, 0.74, 0.5], "edge": {"bush": 3, "sapling": 2, "bracken": 3}},
   "relief": {"amount": 1, "drama": 0.3, "sharpen": 1, "gullyM": 440, "depth": 0.24},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 1.0, "highlights": [0.53, 0.51, 0.48]},

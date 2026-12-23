@@ -64,6 +64,7 @@
   "rocks": {"kind": "schist", "amount": 0.9, "sizeM": 11, "veg": 0.5, "crags": 0.6},
   "homes": {"set": "southisland", "map": true, "seed": 631},
   "sights": [{"name": "Aoraki / Mount Cook", "lat": -43.595, "lon": 170.1418, "topM": 3724, "wideM": 4000}, {"name": "Mount Sefton", "lat": -43.67, "lon": 170.05, "topM": 3151, "wideM": 3000}],
+  "glances": [{"name": "Aoraki", "fromM": 380, "toM": 800, "lat": -43.595, "lon": 170.1418, "topM": 1847, "maxDeg": 14, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90}, {"name": "Aoraki", "fromM": 2300, "toM": 2720, "lat": -43.595, "lon": 170.1418, "topM": 1847, "maxDeg": 14, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90}],
   "scrub": {"kinds": {"tussock": 6, "thorn": 2, "bracken": 1}, "perHa": 190, "stones": 0.6, "tufts": 0.7, "tuftTint": [0.84, 0.74, 0.5], "edge": {"bush": 3, "sapling": 2, "bracken": 3}},
   "relief": {"amount": 1, "drama": 0.3, "sharpen": 1, "gullyM": 440, "depth": 0.24},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 1.0, "highlights": [0.53, 0.51, 0.48]},

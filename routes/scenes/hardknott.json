@@ -55,7 +55,7 @@
   "boards": [{"atM": 60, "kind": "info", "style": null, "title": "Lakeland Monster", "lines": ["Boot 23.5 km"], "side": "right"}, {"atM": 90, "kind": "town", "style": null, "title": "Ambleside", "lines": []}, {"atM": 7450, "kind": "town", "style": null, "title": "Little Langdale", "lines": []}, {"atM": 12320, "kind": "town", "style": null, "title": "Wrynose Pass 393 m", "lines": []}, {"atM": 17400, "kind": "town", "style": null, "title": "Hardknott Pass 393 m", "lines": []}, {"atM": 23410, "kind": "col", "style": null, "title": "Boot", "alt": 53, "lines": [], "side": "left"}],
   "paving": [{"fromM": 0, "toM": 120, "reachM": 11, "color": "#a8a090", "pattern": "slab"}, {"fromM": 23360, "toM": 23500, "reachM": 13, "color": "#a8a090", "pattern": "slab"}],
   "road": {"markings": "fr", "surface": "worn", "zones": [{"fromM": 0, "toM": 7650, "surface": "worn", "tone": 1.0, "warm": 0.04, "pavedM": 5.6, "centre": 0.5, "patches": 0.3, "edges": false}, {"fromM": 7650, "toM": 23500, "surface": "patched", "tone": 1.0, "warm": 0.04, "pavedM": 4.4, "centre": 0, "patches": 0.6, "edges": false}]},
-  "finishView": {"coastM": 24, "brakeMps2": 3.4, "side": "left", "pushM": 9, "liftM": 9, "pitchDeg": 2, "arcM": 8, "arcUpM": 4},
+  "finishView": {"coastM": 24, "brakeMps2": 3.4, "side": "left", "pushM": 9, "liftM": 9, "pitchDeg": 2, "arcM": 8, "arcUpM": 4, "bearingDeg": 315},
   "preview": {"positionM": 17020, "camera": "chase"},
   "frontRow": {"sets": []},
   "viewLanes": [{"fromM": 15000, "toM": 18420, "widthM": 60}],
