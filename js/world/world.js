@@ -550,7 +550,7 @@ export class World {
   setCourseMarks(marks) {
     // a race-day scene has its own finish gantry (Alpe d'Huez): no second arch on its line
     this._rideFinishM = marks?.finish?.atM ?? null;   // ([km18 realism] the finish view plays only when the ride ends at the stage's end)
-    this.endFinishView(); this._lapFinish = marks?.finish?.ridden > 0 ? { ridden: marks.finish.ridden, atM: marks.finish.atM } : null;   // (a race of laps: its last crossing of the lap's line)
+    this.endFinishView(); this._lapFinish = marks?.finish?.ridden > 0 ? { ridden: marks.finish.ridden, atM: wrapDist(this.route, marks.finish.atM) } : null;   // (a race of laps: its last crossing of the lap's line)
     const race = this.route.scene?.raceDay?.finishM, r = this.route;
     if (marks?.start && race != null && r.lapLoop && Math.abs(wrapDist(r, marks.start.atM) - race) < 60) marks = { ...marks, start: null };   // (the gantry is the lap's START · FINISH)
     if (marks?.finish && race != null) {
@@ -611,7 +611,7 @@ export class World {
     if (!n || (this.qualityKey === 'low' && !phoneLook('company')) || this.path || this.gfx?.noRiders || this.pacerSource?.()) return null;
     const K = this._comp ||= { t: 0, v: 0, s: this.s, list: Array.from({ length: n }, (_, i) => ({ id: `company-${i}`, gap: [11, 15, 20, -8, 27, -13, 33][i % 7], x: [-.2, -1.7, -.9, -1.5, .2, .1, -1.2][i % 7], hue: [205, 115, 330, 255, 30, 160, 0][i % 7], light: [1, .9, .95, 1, 1.1, .95, .7][i % 7], w: .05 + .013 * i, a: i * 2.1, kit: botKit(((q) => () => (q = (q * 16807) % 2147483647) / 2147483647)(977 + i * 5501)) })) };
     const total = this.route.total; let d = this.s - K.s; if (this.route.closed) { if (d > total / 2) d -= total; if (d < -total / 2) d += total; } K.s = this.s; K.t += dt; if (dt > 0 && Math.abs(d) < 40) K.v += (Math.max(0, d / dt) - K.v) * Math.min(1, dt * 2);
-    return K.list.map((r) => { const p = this.s + r.gap + 3.5 * Math.sin(K.t * r.w + r.a); return { id: r.id, pos: this.route.closed ? ((p % total) + total) % total : Math.max(0, Math.min(total, p)), x: r.x, speed: K.v, cadence: K.v > 1 ? 84 + r.a : 0, grade: 0, power: 210, ftp: 270, hue: r.hue, light: r.light, kit: r.kit }; });
+    return K.list.map((r) => { const p = this.s + r.gap - (r.gap < 0 ? (this._gl?.back || 0) * 1.3 : 0) + 3.5 * Math.sin(K.t * r.w + r.a); return { id: r.id, pos: this.route.closed ? ((p % total) + total) % total : Math.max(0, Math.min(total, p)), x: r.x, speed: K.v, cadence: K.v > 1 ? 84 + r.a : 0, grade: 0, power: 210, ftp: 270, hue: r.hue, light: r.light, kit: r.kit }; });
   }
   /** [features] The field drawn (js/world/toolbox/life/race-riders.js), on the network path or the route's own line. */
   _updateRace(dt) {
@@ -1150,18 +1150,18 @@ export class World {
     this._camInit = false;   // jump straight to the new spot
   }
 
-  /** [pittsburgh showcase, 22 Dec 2026] A scene's "glances" [{ fromM, toM, lat, lon, maxDeg, topM, backM, easeM, outM }]: on these stretches (over the lap's join too: fromM > toM) the chase camera
-   *  draws back, swings slowly round the rider towards a landmark and looks up to its top (topM over its foot), then comes back behind. The rider is held above the foot of the frame, clear of the
+  /** [pittsburgh showcase, 22 Dec 2026] A scene's "glances" [{ fromM, toM, lat, lon, maxDeg, topM, backM, wideDeg, easeM, outM }]: on these stretches (over the lap's join too: fromM > toM) the chase camera
+   *  draws back (its view wideDeg wider), swings slowly round the rider towards a landmark and looks up to its top (topM over its foot), then comes back behind. The rider is held above the foot of the frame, clear of the
    *  app's panels: that sets how far it may look up. → the metres it draws back (lockedChase holds the camera that far). */
   _glance(rider, pos, look, step, fov) {
-    const G = this._gl ||= { a: 0, up: 0, back: 0, list: this.route.scene.glances.map((g) => { const at = this.proj.toLocal(g.lat, g.lon); return { ...g, at, y: (this.terrain.heightAt(at.x, at.z) ?? rider.y) + (g.topM ?? 30) }; }) }, s = this.s || 0, T = this.route.total; let a = 0, up = 0, back = 0;
+    const G = this._gl ||= { a: 0, up: 0, back: 0, wide: 0, list: this.route.scene.glances.map((g) => { const at = this.proj.toLocal(g.lat, g.lon); return { ...g, at, y: (this.terrain.heightAt(at.x, at.z) ?? rider.y) + (g.topM ?? 30) }; }) }, s = this.s || 0, T = this.route.total; let a = 0, up = 0, back = 0, wide = 0;
     const hd = Math.hypot(look.x - pos.x, look.z - pos.z), p0 = Math.atan2(look.y - pos.y, hd), D0 = Math.hypot(pos.x - rider.x, pos.z - rider.z), tan = Math.tan(fov * Math.PI / 360);
     for (const g of G.list) {
       const L = ((g.toM - g.fromM) % T + T) % T, d = ((s - g.fromM) % T + T) % T; if (d >= L) continue; const t = Math.min(1, d / (g.easeM ?? 60), (L - d) / (g.outM ?? g.easeM ?? 60)), w = t * t * t * (t * (t * 6 - 15) + 10), max = (g.maxDeg ?? 30) * Math.PI / 180;
-      let q = Math.atan2(g.at.z - rider.z, g.at.x - rider.x) - Math.atan2(look.z - pos.z, look.x - pos.x); q = Math.atan2(Math.sin(q), Math.cos(q)); a = Math.max(-max, Math.min(max, q)) * w; back = (g.backM ?? 6) * w;
+      let q = Math.atan2(g.at.z - rider.z, g.at.x - rider.x) - Math.atan2(look.z - pos.z, look.x - pos.x); q = Math.atan2(Math.sin(q), Math.cos(q)); a = Math.max(-max, Math.min(max, q)) * w; back = (g.backM ?? 6) * w; wide = (g.wideDeg ?? 0) * w;
       const want = Math.atan2(g.y - pos.y, Math.hypot(g.at.x - rider.x, g.at.z - rider.z) + D0) - Math.atan(.86 * tan), most = Math.atan(.44 * tan) - Math.atan2(pos.y - rider.y, D0 + back - .9); up = Math.max(0, Math.min(want, most) - p0) * w;
     }
-    const k = this._camInit && step > 0 ? 1 - Math.exp(-step * 1.8) : 1; for (const [n, v] of [['a', a], ['up', up], ['back', back]]) G[n] += (v - G[n]) * k; if (Math.abs(G.a) < 1e-4 && G.up < 1e-4 && G.back < 1e-3) return 0;
+    const k = this._camInit && step > 0 ? 1 - Math.exp(-step * 1.8) : 1; for (const [n, v] of [['a', a], ['up', up], ['back', back], ['wide', wide]]) G[n] += (v - G[n]) * k; if (Math.abs(G.a) < 1e-4 && G.up < 1e-4 && G.back < 1e-3) return 0;
     const c = Math.cos(G.a), n = Math.sin(G.a), r = 1 + G.back / (D0 || 1); for (const o of [pos, look]) { const x = o.x - rider.x, z = o.z - rider.z; o.x = rider.x + x * c - z * n; o.z = rider.z + x * n + z * c; }
     pos.x = rider.x + (pos.x - rider.x) * r; pos.z = rider.z + (pos.z - rider.z) * r; look.y = pos.y + Math.tan(p0 + G.up) * Math.hypot(look.x - pos.x, look.z - pos.z); return G.back;
   }
@@ -1206,7 +1206,8 @@ export class World {
     const kph = speed * 3.6;
     const fov = K.fov + K.speedFov * (1 - Math.exp(-kph / 25));
     C.fov = !this._camInit || !C.fov ? fov : C.fov + (fov - C.fov) * (1 - Math.exp(-step * 2));
-    if (Math.abs(this.camera.fov - C.fov) > 0.01) { this.camera.fov = C.fov; this.camera.updateProjectionMatrix(); }
+    const lens = C.fov + (this._gl?.wide || 0);
+    if (Math.abs(this.camera.fov - lens) > 0.01) { this.camera.fov = lens; this.camera.updateProjectionMatrix(); }
 
     // [km18 finish, 13 Dec] (owner: "arc around the rider", "valley only") once the bike brakes, the camera leaves the chase:
     // from where it is, a curve round the rider's side away from them (never through them), rising, out to pushM along the

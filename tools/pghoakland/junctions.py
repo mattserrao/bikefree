@@ -49,9 +49,11 @@ def main():
     for q in found:
         same = [k for k in keep if k['side'] == q['side'] and abs(k['s'] - q['s']) < (26 if k['name'] == q['name'] else 15)]
         if same:
-            if same[0]['name'] == q['name'] and q['one']: same[0]['wide'] = True      # (two carriageways of one street)
+            if same[0]['name'] == q['name'] and q['one'] and abs(same[0]['s'] - q['s']) > 6: same[0]['wide'] = True      # (two carriageways of one street)
             continue
         keep.append(q)
+    from pittsburgh_oakland_road import streets
+    ST, DECKS = streets(); G0, G1 = ST['Phipps Conservatory'][0] - 60, ST['Schenley Drive'][1]; GOLDEN = [float(v) for v in __import__('re').findall(r'<ele>([-\d.]+)', open(P('routes/parks/pghoakland.gpx')).read())]; ele = lambda s: float(np.interp(s, D, GOLDEN))
     out = []
     for q in sorted(keep, key=lambda q: q['s']):
         hw = HALF[q['kind']]; hw = min(8, hw + 1.4) if q.get('wide') else hw; P_, C = q['P'], q['C']; s0 = q['s']; a = np.array([float(v) for v in M.pt(s0, 0)]); d = np.array([np.interp(14, C, P_[:, 0]), np.interp(14, C, P_[:, 1])]) - P_[0]; d /= np.hypot(*d); off = P_[0] - a; k = float(off @ d)
@@ -64,7 +66,9 @@ def main():
             sl = road(x, z)
             if v > 40 and abs(sl[1]) < 16: break      # (it comes back to the lap)
             L = float(v)
-        out.append(dict(s=q['s'], side=q['side'], name=' '.join(SHORT.get(w, w) for w in q['name'].split()), kind=q['kind'], hw=hw, L=round(L), way=W_, one=q['one']))
+        if L < 24 or G0 - 95 < q['s'] < G1 or any(a - 6 < q['s'] < b + 6 for a, b in DECKS) or abs(float(M.ground(*W_[1])) - ele(q['s'])) > 3.2: continue      # (built over; Phipps' garden; under a bridge)
+        cc = np.searchsorted(CC, min(L, 84) + 8); W_ = W_[:max(2, int(cc) + 1)]; L = min(L, 84)
+        out.append(dict(s=q['s'], side=q['side'], name=' '.join(SHORT.get(w, w) for w in q['name'].split()), kind=q['kind'], hw=hw, L=round(L), way=W_, one=int(q['one']), sign=1))
         if '-v' in sys.argv: print(f"{q['s']:8.1f} {'L' if q['side'] < 0 else 'R'} {q['name'][:32]:32} {q['kind']:13} hw {hw} free {L:.0f} of {CC[-1]:.0f} y {float(M.ground(*W_[0])):.1f} {float(M.ground(*W_[len(W_) // 2])):.1f} {float(M.ground(*W_[-1])):.1f}")
     json.dump(out, open(OUT, 'w'), separators=(',', ':')); print(len(out), os.path.getsize(OUT) // 1024, 'KB')
 

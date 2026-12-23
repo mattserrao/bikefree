@@ -143,7 +143,8 @@ def gr_coach(col, trim='#f0dca8'):
     def f(far):
         m = M(22); s = 12 if not far else 7; m.box(0, .2, 0, .6, .08, 1.95, '#1c1f22'); m.box(0, .28, 0, .64, .34, 1.9, col, gloss=.5); m.box(0, .95, 0, .64, .1, 1.9, col, gloss=.5); m.box(0, .62, 0, .56, .33, 1.84, '#ffd894', glow=.95); m.box(0, .58, 0, .66, .035, 1.92, trim)
         for z in np.linspace(-.92, .92, 7): m.box(0, .62, z, .64, .33, .07, col, gloss=.4)
-        m.lathe(0, .98, -1.0, [(.36, 0), (.36, 2.0)], 12 if not far else 6, '#e9eef6', axis=(0, 0, 1)); m.V = [np.array((v[0], .98 + (v[1] - .98) * .42 if v[1] > .98 else max(v[1], .98) if abs(v[1] - .98) < .37 and abs(v[2]) > .99 and v[1] > .7 and abs(v[0]) > .33 else v[1], v[2])) for v in m.V]
+        A = [(-np.cos(t) * .37, 1.03 + np.sin(t) * .17) for t in np.linspace(0, np.pi, 9 if not far else 5)]
+        for (a, b), (c, d) in zip(A, A[1:]): n = np.array([(a + c) / 2 / .37, (b + d) / 2 / .17 - 1.03 / .17 + .3, 0]); k = len(m.V); m.add([(a, b, -1.0), (c, d, -1.0), (c, d, 1.0), (a, b, 1.0)], [n] * 4, rgb('#e9eef6'), [0, 3, 1, 1, 3, 2]); [m.quad((0, 1.03, z), (a, b, z), (c, d, z), (0, 1.03, z), col, both=True) for z in (-.99, .99)]
         [wheel(m, q * .27, .13, z, .13, s, 0) for q in (-1, 1) for z in (-.68, -.4, .4, .68)]; return m
     return f
 def window(m, x, y, z, w, h, side=0):      # side 0: looks along −z, 1: +x, 2: +z, 3: −x
@@ -154,7 +155,7 @@ def gable(m, w, d, y, h, o, col, wall):      # a roof with its ridge along z
     for z in (-1, 1): m.add([(-w / 2, y, z * d / 2), (w / 2, y, z * d / 2), (0, y + h, z * d / 2)], [(0, 0, z)] * 3, rgb(wall), [0, 1, 2, 0, 2, 1]); [m.quad((q * W, y - o * h / w * 2, z * D), (q * W, y - o * h / w * 2 + .06, z * D), (0, y + h + .06, z * D), (0, y + h, z * D), SNOW, both=True) for q in (-1, 1)]
 def gr_house(kind):
     def f(far):
-        m = M(30 + kind); m.box(0, -1.6, 0, 2.6, 1.6, 2.2, '#7d7466'); m.lathe(0, -.12, 0, [(1.75, 0), (1.7, .1), (.01, .12)], 14 if not far else 7, '#e6ecf4')
+        m = M(30 + kind); m.lathe(0, -1.7, 0, [(1.75, 0, '#6b6256'), (1.55, 1.45, '#8a8072'), (1.6, 1.56, SNOW), (1.5, 1.68, SNOW), (.01, 1.7, SNOW)], 16 if not far else 8, SNOW)
         w, d, h, r, wall, roof = ((1.3, 1.1, .95, .7, '#c9583f', '#4a3a38'), (1.1, 1.4, 1.35, .75, '#e9d9a8', '#5b4038'), (1.6, 1.2, .8, .85, '#5f86a8', '#3a4048'), (1.15, 1.9, 1.15, .95, '#f1ece0', '#6b2f2a'), (2.1, .95, .85, .6, '#a8402f', '#3f4a44'))[kind]
         m.box(0, 0, 0, w, h, d, wall); m.box(0, 0, 0, w + .06, .1, d + .06, '#8d8578')
         if kind == 4:      # the station: long, a deep eave on posts, a clock

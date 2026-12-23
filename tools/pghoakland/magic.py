@@ -2,4 +2,4 @@
 
 
 def apply(S, api):
-    pass
+    S['street'].setdefault('kits', []).append('models/pittsburgh/magic.json')

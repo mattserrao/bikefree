@@ -5,12 +5,15 @@
 //   sl.spot(x, z, r, colour, power) · sl.wall(ax, az, bx, bz, nx, nz, reach, colour, power) · sl.ground(heightAt) · sl.bake()
 //   sl.light(object3D, { k, up })      every lit material under it takes the light (up: how fast it falls off with height, per m) · sl.surface(material, wet)   a road or pavement: the light, and
 //                                      in the rain the lights' long reflections · sl.dispose()
+//   sl.surface(material, wet, { damp: true })      a road that is always damp (js/engine/one-road.js says how damp, where: bfDampK, bfDampN): the lights mirrored in it the way a rough wet road does, drawn out toward
+//                                      the eye: the picture's soft glow along the mirrored ray, and the nearest lamps one by one (sl.source(x, y, z, colour, power); sl.follow(eye, forward, dt, seen) picks them)
 //
 // One texture read a pixel, no lights in the scene, no shadows to draw; the same on every quality.
 import * as THREE from '../../../../vendor/three.js';
 import { anchor } from '../core/shader-patch.js';
 import { HASH_GLSL } from '../materials/glsl-noise.js';
 
+const NEAR = 18;   // the lamps mirrored one by one
 const MAX = 5;   // the brightest the picture holds; stored by its square root
 const GLSL = `
   uniform sampler2D uSlMap; uniform vec4 uSlBox; uniform float uSlK; uniform float uSlY; uniform float uSlH;
@@ -57,9 +60,30 @@ export class StreetLight {
     const one = (m) => { const f = flat && m?.isMeshPhysicalMaterial ? k * .68 : k; this._patch(m, `o${f.toFixed(3)}-${up}-${wrap}-${pale}`, make(f)); };   // (a 3D figure's cloth is a little paler than its card's picture: the same light on both)
     if (o.isMaterial) return one(o); o.traverse?.((q) => { if (q.isMesh || q.isSkinnedMesh || q.isInstancedMesh) (Array.isArray(q.material) ? q.material : [q.material]).forEach(one); });
   }
+  /** A lamp to be mirrored in a damp road, by its own place and height. */
+  source(x, y, z, col, p = 1) { const q = this._rgb(col); (this.src ||= []).push({ x, y, z, r: q.r * p, g: q.g * p, b: q.b * p, p, k: 0 }); this._sg = null; }
+  /** Once a frame: the nearest lamps ahead that the eye can see along the street (seen(from, lamp) → boolean), each let in and out softly. */
+  follow(eye, fwd, dt, seen = null) {
+    if (!this.src?.length || !this.u.uSlAt) return; if (!this._sg) { const g = this._sg = new Map(); for (const q of this.src) { const k = `${Math.floor(q.x / 50)},${Math.floor(q.z / 50)}`; (g.get(k) || g.set(k, []).get(k)).push(q); } this._on = []; }
+    const L = Math.hypot(fwd.x, fwd.z) || 1, fx = fwd.x / L, fz = fwd.z / L; this._ft = (this._ft ?? 0) - Math.max(dt, .001); const jump = Math.hypot(eye.x - (this._ex ?? 1e9), eye.z - (this._ez ?? 1e9)) > 12;
+    if (this._ft <= 0 || jump) { this._ft = .2; this._ex = eye.x; this._ez = eye.z; const C = []; for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) for (const q of this._sg.get(`${Math.floor(eye.x / 50) + i},${Math.floor(eye.z / 50) + j}`) || []) { const dx = q.x - eye.x, dz = q.z - eye.z, a = dx * fx + dz * fz, l = Math.abs(dx * fz - dz * fx); if (a < 1 || a > 125 || l > 9 + a * .9) continue; q.d = Math.hypot(dx, dz); q.score = q.d / (.35 + q.p) + l * 1.2; C.push(q); }
+      C.sort((a, b) => a.score - b.score); const pick = new Set(); for (const q of C) { if (pick.size >= NEAR - 3) break; if (!seen || seen(eye, q)) pick.add(q); } for (const q of this._on) q.want = pick.has(q) ? 1 : 0; for (const q of pick) if (!this._on.includes(q)) { q.want = 1; q.k = jump ? 1 : 0; this._on.push(q); } if (jump) for (const q of this._on) q.k = q.want; }
+    const s = Math.min(1, dt * 3.2); this._on = this._on.filter((q) => { q.k += (q.want - q.k) * s; return q.k > .01 || q.want; }); this._on.sort((a, b) => b.k * b.p - a.k * a.p);
+    const A = this.u.uSlAt.value, B = this.u.uSlCo.value; for (let i = 0; i < NEAR; i++) { const q = this._on[i]; if (!q) { B[i].set(0, 0, 0); A[i].set(0, -999, 0); continue; } const d = Math.hypot(q.x - eye.x, q.z - eye.z), f = q.k * Math.max(0, Math.min(1, (125 - d) / 35)); A[i].set(q.x, q.y, q.z); B[i].set(q.r * f, q.g * f, q.b * f); }
+  }
   /** A road or a pavement: the light on it; wet, the lights drawn out toward the eye, broken by the puddles. */
-  surface(m, wet) {
+  surface(m, wet, { damp = false } = {}) {
     if (wet) this.u.uSlWet = wet; else this.u.uSlWet ||= { value: 0 };
+    if (damp) { this.u.uSlAt ||= { value: Array.from({ length: NEAR }, () => new THREE.Vector3(0, -999, 0)) }; this.u.uSlCo ||= { value: Array.from({ length: NEAR }, () => new THREE.Vector3()) };
+      this._patch(m, 'damp', `{ vec3 slP = ${WORLD}, slV = slP - cameraPosition; float slL = length(slV); slV /= max(slL, 1e-3); vec4 slT = slTex(slP.xz); outgoingLight += diffuseColor.rgb * slT.rgb * .9 * (1. - .30 * bfDampK);
+        if (bfDampK > .02) { float up = clamp(-slV.y, .008, 1.), F = .028 + .62 * pow(1. - up, 5.), flat_ = length(slV.xz) + 1e-4; vec2 d = slV.xz / flat_, side = vec2(-d.y, d.x), n = bfDampN * mix(1., .45, smoothstep(12., 60., slL));
+          // the glow of shop fronts and trees, read along the ray the road sends back: at each height a window or a lamp may hang, as far on as the ray needs to climb there
+          vec3 s = vec3(0.); float t = flat_ / up; vec2 j = side * (n.x * d.y + n.y * d.x) * 5.; s += slTex(slP.xz + d * min(1.3 * t, 26.) + j).rgb * .34; s += slTex(slP.xz + d * min(2.8 * t, 40.) + j * 1.6).rgb * .30; s += slTex(slP.xz + d * min(4.8 * t, 58.) - j).rgb * .22; s += slTex(slP.xz + d * min(8. * t, 80.) + j * 2.).rgb * .14;
+          outgoingLight += s * F * bfDampK * .55;
+          // the lamps themselves: a long soft streak each, from under the lamp to the eye (a rough mirror's lobe)
+          vec3 k = vec3(0.); for (int i = 0; i < ${NEAR}; i++) { vec3 l = uSlAt[i] - slP; float q = dot(l, l); vec3 h = l * inversesqrt(q) - slV; vec2 e = h.xz / max(h.y, .02) - n * .5; float c = dot(e, e); k += uSlCo[i] * (exp(-c * 95.) * 1.0 + exp(-c * 20.) * .16) * (h.y > 0. ? 1. : 0.) / (1. + q * .0009); }
+          outgoingLight += k * uSlK * F * bfDampK * 1.5; } }`);
+      const prev = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { prev.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('uniform float uSlK;', `uniform float uSlK; uniform vec3 uSlAt[${NEAR}], uSlCo[${NEAR}];\n#ifndef BF_DAMP\n#define BF_DAMP\nfloat bfDampK = 0.; vec2 bfDampN = vec2(0.);\n#endif\n`); }; return; }
     this._patch(m, 'surface', `{ vec3 slP = ${WORLD}, slV = normalize(slP - cameraPosition); vec4 slT = slTex(slP.xz); outgoingLight += diffuseColor.rgb * slT.rgb * .9 * (1. - .45 * clamp(uSlWet, 0., 1.));
       float slF = pow(1. - clamp(-slV.y, 0., 1.), 3.); vec2 slD = normalize(slV.xz + 1e-5); if (uSlWet > .02) { vec3 s = vec3(0.); float n = vn2(slP.xz * 1.3) - .5; vec2 j = vec2(-slD.y, slD.x) * n * 1.6;
         for (int i = 1; i < 6; i++) { float a = float(i); s += slTex(slP.xz + slD * a * (2.2 + a * .9) + j * a * .5).rgb * (1.15 - a * .17); } float pud = smoothstep(.5, .66, vn2(slP.xz * .23) * .65 + vn2(slP.xz * .9) * .35); s = max(s - 1.1, 0.) * .55;

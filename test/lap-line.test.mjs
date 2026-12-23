@@ -33,7 +33,7 @@ test('laps are counted at the gantry', () => {
 test('the finish view: from the line, on the last crossing only; and the gantry stands alone', () => {
   const { route } = laps.find((q) => q.id === 'pghoakland'), W = Object.create(World.prototype), arches = []; Object.assign(W, { route, courseArches: { set: (m) => arches.push(m) } });
   W.setCourseMarks({ start: { atM: 60, title: 'START' }, finish: { atM: route.total + 60, title: 'FINISH', ridden: route.total + 60 } });
-  assert.deepEqual(arches[0], { start: null, finish: null }); assert.equal(W._lapFinish.ridden, route.total + 60);
+  assert.deepEqual(arches[0], { start: null, finish: null }); assert.equal(W._lapFinish.ridden, route.total + 60); assert.ok(Math.abs(W._lapFinish.atM - 60) < 1e-6);
   W._coast = { v: 0 }; W._fin = {}; W.endFinishView(); assert.equal(W._coast, null); assert.ok(W._lapFinish.over, 'Keep riding: it does not play again');
   W.setCourseMarks({ start: { atM: 60, title: 'START' }, finish: null }); assert.equal(W._lapFinish, null);
 });

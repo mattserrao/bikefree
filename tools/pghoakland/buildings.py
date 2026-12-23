@@ -44,3 +44,24 @@ def ppg(S, W):
 def apply(S, api):
     global ROOT; ROOT = api['ROOT']; W = Way(ROOT); C = S['cityBlocks']; C['seat'] = True; C['fine'] = True
     ppg(S, W)
+    wrong(S, W); hot_metal(S, W, api)
+
+
+def wrong(S, W):
+    """Things that stood where nothing stands."""
+    C, B, T = S['cityBlocks'], S['cityBlocks']['baked'], S['street']; box = lambda x0, x1, z0, z1: {'pts': [W.ll(x, z) for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))], 'drop': True}
+    B.setdefault('base', {})['uss-requin'] = .35      # (the model has the river's height in it)
+    C['areas'] += [box(-2562, -2488, -1100, -1002), box(-2536, -2512, -1176, -1152)]      # sheds and houses on the river's bank and in it, and round the ballpark
+    x, z = W.at(10240, -23.7); C['areas'].append(box(x - 14, x + 14, z - 14, z + 14))      # the dark cottage at the conservatory's gate
+    for m, lat, r, below in ((5727, 3, 9, 243.05), (5737, 3, 9, 243.05), (5747, 3, 9, 243.05)): la, lo = W.ll(*W.at(m, lat)); B.setdefault('cut', {}).setdefault('bridge-birmingham-bridge', []).append({'lat': la, 'lon': lo, 'r': r, 'below': below})      # a pier's head over the road, with no pier under it
+    B['skip'].append('andy-warhol-museum')      # (a box with its cellar windows at the kerb: the map's own outline instead)
+    T['fences'] = [q for q in T['fences'] if not (q['asset'] == 'stonewall' and q['side'] == 'left' and 5480 < q['fromM'] < 5540)]      # (a wall before the houses' doors)
+    T['items'] = [q for q in T['items'] if not (q.get('side') == 'right' and 5030 < q['atM'] < 5070 and q['asset'] in ('mural0', 'spruce2', 'parkbench'))]      # (a painted gable through a row of houses)
+
+
+def hot_metal(S, W, api):
+    """The Hot Metal Bridge: the map's one river span again before and behind it, so that the ride is under steel from bank to bank; lamps at the foot of every post."""
+    B = S['cityBlocks']['baked']; ele = lambda m: (lambda i: W.P[i][2])(min(range(len(W.D)), key=lambda i: abs(W.D[i] - m))); mid = 13945; a, b = W.at(13900), W.at(13990); L = math.dist(a, b); d = [round((b[0] - a[0]) / L, 4), round((b[1] - a[1]) / L, 4)]; deck = ele(mid) - 1.7; span = 112.4
+    k0 = (13889 - 13826) / span
+    B['repeat'] = {'bridge-hot-metal-bridge': [{'dir': d, 'by': span, 'dy': round(ele(mid + span) - ele(mid), 2), 'deck': round(deck, 2)}, {'dir': d, 'by': round(-span / 2 - 63 / 2, 2), 'along': round(k0, 3), 'up': .72, 'dy': round(ele(13857) - ele(mid), 2), 'deck': round(deck, 2)}]}
+    B.setdefault('uplit', {})['bridge-hot-metal-bridge'] = {'y0': round(deck + 1.2, 1), 'fadeM': 12, 'color': '#ff8a35', 'top': '#6a2c22', 'k': .2, 'least': .018, 'pools': 9, 'dir': d}

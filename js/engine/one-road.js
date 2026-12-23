@@ -12,7 +12,11 @@ export function laid(scene, lap) {
   if (Z.length > 1 && a[0] <= .5 && b[1] >= lap - 1.5) { Z.shift(); b[1] = lap + a[1]; } return Z.slice(0, MAX);
 }
 export function oneUniforms(scene, lap) { const Z = laid(scene, lap); return { uLaid: { value: Array.from({ length: MAX }, (_, i) => new THREE.Vector4(...(Z[i] || [-99, -98, 1]), 0)) }, uLap: { value: lap }, uDamp: { value: scene.road.damp ?? 0 } }; }
-export const ONE_PARS = /* glsl */`uniform vec4 uLaid[${MAX}]; uniform float uLap, uDamp; float bfDampK = 0.; vec2 bfDampN = vec2(0.);
+export const ONE_PARS = /* glsl */`uniform vec4 uLaid[${MAX}]; uniform float uLap, uDamp;
+#ifndef BF_DAMP
+#define BF_DAMP
+float bfDampK = 0.; vec2 bfDampN = vec2(0.);
+#endif
 float oneTrack(float d){ float q = abs(mod(abs(d), 3.5) - 1.75); return exp(-pow((q - .80) / .30, 2.)) * (1. - smoothstep(6.6, 7.2, abs(d))); }
 /** .x how far s lies in stone (m, below 0: outside), .y its tone */
 vec2 oneStone(float s){ vec2 r = vec2(-1e3, 1.); for (int i = 0; i < ${MAX}; i++) { vec4 z = uLaid[i]; float a = min(s - z.x, z.y - s), b = min(s + uLap - z.x, z.y - s - uLap); a = max(a, b); if (a > r.x) r = vec2(a, z.z); } return r; }

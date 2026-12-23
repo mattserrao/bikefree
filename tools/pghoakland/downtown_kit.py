@@ -107,11 +107,11 @@ def ch_bay(door=False):
         else:
             coursed(m, -w / 2, w / 2, .2, 1.4, -.3, .6, far); opening(m, -1.15, 1.15, 1.4, 3.6, 6.2, -.3, .35, GRAN, False, n, (WARM, AMBER), .9 if lit() < .7 else .35, w / 2 - .1, .3); opening(m, 1.15, 1.15, 1.4, 3.6, 6.2, -.3, .35, GRAN, False, n, (WARM, AMBER), .9 if lit() < .7 else .35, w / 2 - .1, .3); R(m, -.12, .12, 1.4, 6.2, -.3, GRAN); [R(m, s * 2.42 - .09, s * 2.42 + .09, 1.4, 6.2, -.3, GRAN) for s in (-1, 1)]
             [R(m, x - .04, x + .04, 1.4, 4.1, .3, IRON) for x in (-1.15, 1.15)]
-        bx(m, -w / 2, w / 2, 6.2, 6.6, -.5, 0, GRAN3, snow=.05)
+        bx(m, -w / 2, w / 2, 6.2, 6.6, -.5, 0, GRAN3, snow=.17)
         # the great storey: one tall arch over two lights and a round eye, a slim shaft each side
         opening(m, 0, 2.9, 7.3, 11.9, 14.4, -.1, .75, GRAN, False, n + 3, ('#ffdca4', AMBER), .95, w, .42); coursed(m, -w / 2, w / 2, 6.6, 7.3, -.1, .7, far); R(m, -.11, .11, 7.3, 12.2, .55, GRAN3); [bx(m, a, b, 9.7, 9.95, .5, .75, GRAN3) for a, b in ((-1.45, -.1), (.1, 1.45))]
         for q in (-1, 1): m.lathe(q * 1.72, 7.3, -.24, [(.2, 0), (.13, .16), (.13, 4.2), (.22, 4.5), (.22, 4.7)], 7 if not far else 4, GRAN3)
-        bx(m, -w / 2, w / 2, 14.4, 14.75, -.3, 0, GRAN3, snow=.05)
+        bx(m, -w / 2, w / 2, 14.4, 14.75, -.3, 0, GRAN3, snow=.15)
         for x in (-1.5, 0, 1.5): opening(m, x, .82, 15.4, 17.0, 18.3, -.1, .4, GRAN, False, n - 2, (WARM, AMBER), .9 if lit() < .65 else .3, 1.5 if x == 0 else 1.5)
         [R(m, s * 2.375 - .125, s * 2.375 + .125, 15.4, 18.3, -.1, GRAN) for s in (-1, 1)]; coursed(m, -w / 2, w / 2, 14.75, 15.4, -.1, .65, far); coursed(m, -w / 2, w / 2, 18.3, 19.4, -.1, .55, far)
         for k in range(7 if not far else 0): x = -w / 2 + .36 + k * .714; bx(m, x - .16, x + .16, 19.0, 19.5, -.55, -.1, GRAN3, under=True)      # corbels
