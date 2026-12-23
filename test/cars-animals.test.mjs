@@ -57,7 +57,7 @@ test('farm animals: budgets, standing on the ground, animation parts', () => {
     if (!ANIMALS[k].swim) assert.ok(g.boundingBox.min.y >= (k === 'giraffe' ? -0.015 : -0.01), `${k}: not under the ground`);   // (swimmers sit in the water)
     const parts = new Set(); for (let i = 0; i < A.count; i++) parts.add(A.getX(i) % 10);
     assert.ok(parts.has(1), `${k}: a head that moves`);
-    if (!ANIMALS[k].swim && k !== 'cat') assert.ok(parts.has(3) || parts.has(4), `${k}: legs`);
+    if (!ANIMALS[k].swim && k !== 'cat' && k !== 'seal') assert.ok(parts.has(3) || parts.has(4), `${k}: legs`);
     assert.strictEqual(A.count, P.count);
   }
   const H = new Herds(); H.add('holstein', 0, 0, 0, 0, { walk: true, radius: 5, phase: .3 }); H.add('sheep', 5, 0, 0, 1);
