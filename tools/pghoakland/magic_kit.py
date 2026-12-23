@@ -81,7 +81,7 @@ def bear(pose):
 def tp_bear(pose, k=1, col=FROST):
     B, E, nose, S = bear(pose)
     def f(far):
-        m = put(M(1), B.mesh(.125 if not far else .23, .02 if not far else 0, 3), [col], .5 if not far else .2, .7); eyes(m, E, .055); m.ball(*nose, .085, '#101216', 8, 0, .8); scarf(m, *S[:4], .12, RED, '#f4efe2', .7, S[4] if pose == 'walk' else 0, far=far)
+        m = put(M(1), B.mesh(.135 if not far else .26, .02 if not far else 0, 3), [col], .5 if not far else .2, .7); eyes(m, E, .055); m.ball(*nose, .085, '#101216', 8, 0, .8); scarf(m, *S[:4], .12, RED, '#f4efe2', .7, S[4] if pose == 'walk' else 0, far=far)
         if pose != 'walk':
             for x, y, z, a in ((.26, .06, -.22, 0), (-.46, .44, .9, .5)): m.box(x, y - .06, z, .035, .1, .62, '#c9d2dc', 0, 0, .9)
         m.V = [v * k for v in m.V]; return m
@@ -111,7 +111,7 @@ ANT = [[(.08, 2.58, -.98), (.2, 2.95, -.86), (.48, 3.3, -.82), (.52, 3.75, -.98)
 def tp_deer(pose):
     B, E, nose = deer(pose)
     def f(far):
-        m = put(M(4), B.mesh(.10 if not far else .19, .016 if not far else 0, 4), [FIR], .8 if not far else .35, .7); eyes(m, E, .04); m.ball(*nose, .06, RED if pose == 'up' else '#101216', 8, .8 if pose == 'up' else 0, .8)
+        m = put(M(4), B.mesh(.112 if not far else .22, .016 if not far else 0, 4), [FIR], .8 if not far else .35, .7); eyes(m, E, .04); m.ball(*nose, .06, RED if pose == 'up' else '#101216', 8, .8 if pose == 'up' else 0, .8)
         if pose == 'up': [m.rod((q * a[0], a[1], a[2]), (q * b[0], b[1], b[2]), .035, .025, 5 if not far else 3, '#8a6a46') for q in (-1, 1) for A in ANT for a, b in zip(A, A[1:])]; m.ring(0, 1.95, -.78, .3, .09, 16 if not far else 8, GREEN, axis=(0, .8, -.5), lump=.3); m.bow(0, 1.7, -1.0, 1.1)
         return m
     return f, B.rings(.19, .15, .13, .045, .05, .025) + ([{'pts': [r2((q * a, b, c)) for a, b, c in A], 'every': .12, 'size': .045} for q in (-1, 1) for A in ANT] if pose == 'up' else [])
@@ -173,7 +173,7 @@ def gr_house(kind):
         return m
     return f
 def gr_tunnel(far):      # a hill of rock and moss the line goes through, 3.4 m of it along z
-    B = Blob(.5); [B.ball((np.sin(k * 2.1) * .25, .5 + .1 * np.sin(k), -1.3 + k * .52), (1.35 + .18 * np.sin(k * 3), 1.6 + .25 * np.sin(k * 1.7), .75)) for k in range(6)]; B.ball((-1.1, .1, -.6), (.8, .9, .9)).ball((1.1, 0, .5), (.8, .85, 1)); V, N, F, W = B.mesh(.24 if not far else .42, .09, 1.6); q = (np.abs(V[F].mean(1)[:, 0]) < .55) & (V[F].mean(1)[:, 1] < 1.32) & (np.abs(N[F].mean(1)[:, 2]) > .35); F = F[~q]; m = M(40); up = np.clip((N[:, 1:2] - .25) / .4, 0, 1); C = rgb('#7f776c') * (.7 + .5 * (.5 + .5 * lump(V.T, 3))[:, None]); C = C + (rgb('#4f7a34') - C) * up * .85; m.add(V, N, C, F.reshape(-1).tolist())
+    B = Blob(.5); [B.ball((np.sin(k * 2.1) * .25, .5 + .1 * np.sin(k), -1.3 + k * .52), (1.35 + .18 * np.sin(k * 3), 1.6 + .25 * np.sin(k * 1.7), .75)) for k in range(6)]; B.ball((-1.1, .1, -.6), (.8, .9, .9)).ball((1.1, 0, .5), (.8, .85, 1)); V, N, F, W = B.mesh(.29 if not far else .5, .09, 1.6); q = (np.abs(V[F].mean(1)[:, 0]) < .55) & (V[F].mean(1)[:, 1] < 1.32) & (np.abs(N[F].mean(1)[:, 2]) > .35); F = F[~q]; m = M(40); up = np.clip((N[:, 1:2] - .25) / .4, 0, 1); C = rgb('#7f776c') * (.7 + .5 * (.5 + .5 * lump(V.T, 3))[:, None]); C = C + (rgb('#4f7a34') - C) * up * .85; m.add(V, N, C, F.reshape(-1).tolist())
     for z in (-1.5, 1.5):      # its portals: a ring of dressed stones about the dark
         for i in range(11): a = i / 10 * np.pi; m.box(-np.cos(a) * .66, .62 + np.sin(a) * .66 - .1, z * 1.17, .24, .24, .5, '#c4b7a2', 0)
         [m.box(x * .66, -1.0, z * 1.17, .26, 1.6, .5, '#b5a890') for x in (-1, 1)]
@@ -184,7 +184,7 @@ def gr_water(far):
 
 
 def main():
-    for n, (f, st) in {'tp_bear': tp_bear('walk'), 'tp_skater': tp_bear('skate'), 'tp_fox': tp_fox('sit'), 'tp_fox2': tp_fox('trot'), 'tp_owl': tp_owl(), 'tp_deer': tp_deer('up'), 'tp_doe': tp_deer('down')}.items(): keep(n, f, 210, .7, None, st)
+    for n, (f, st) in {'tp_bear': tp_bear('walk'), 'tp_skater': tp_bear('skate'), 'tp_fox': tp_fox('sit'), 'tp_owl': tp_owl(), 'tp_deer': tp_deer('up'), 'tp_doe': tp_deer('down')}.items(): keep(n, f, 210, .7, None, st)
     keep('tp_pond', pond(5.2), 220, 0)
     keep('gr_loco', gr_loco, 130, 0); keep('gr_tender', gr_tender, 130, 0); [keep(f'gr_coach{k + 1}', gr_coach(c), 130, 0) for k, c in enumerate((RED, '#1f4f8a', '#b8862a'))]; [keep(f'gr_house{k + 1}', gr_house(k), 130, 0) for k in range(5)]; keep('gr_tunnel', gr_tunnel, 150, 0); keep('gr_water', gr_water, 120, 0)
     try: from pghoakland import magic_more; magic_more.more(keep)

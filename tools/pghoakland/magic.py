@@ -71,7 +71,7 @@ def scenes(S, api):
         else: out.append(q)
     T['every'] = out
     for q in [q for q in items if q['asset'] in ('bauble1', 'bauble2')]: q['asset'] = 'ln_baubles'
-    P = [(206, 'right', 'guard'), (398, 'left', 'baubles'), (604, 'left', 'post'), (842, 'right', 'sleigh'), (1052, 'left', 'sweets'), (2306, 'right', 'trees'), (2436, 'left', 'guard'), (2604, 'right', 'post'), (2790, 'left', 'sleigh'), (2962, 'right', 'baubles'), (3096, 'left', 'sweets'), (3318, 'right', 'family'), (3508, 'left', 'fire'), (3642, 'right', 'guard'),
+    P = [(206, 'right', 'guard'), (398, 'left', 'baubles'), (604, 'left', 'post'), (842, 'right', 'sleigh'), (1052, 'left', 'sweets'), (2306, 'right', 'trees'), (2436, 'left', 'guard'), (2604, 'right', 'post'), (2790, 'left', 'sleigh'), (2962, 'right', 'baubles'), (3104, 'right', 'sweets'), (3318, 'right', 'family'), (3508, 'left', 'fire'), (3642, 'right', 'guard'),
          (6420, 'right', 'post'), (6588, 'left', 'baubles'), (6742, 'right', 'family'), (6858, 'left', 'trees'), (7602, 'left', 'fire'), (8590, 'left', 'sleigh'), (8958, 'right', 'post'), (12020, 'left', 'family'), (12250, 'right', 'trees'),
          (14640, 'right', 'post'), (14812, 'left', 'guard'), (15010, 'right', 'baubles'), (15246, 'left', 'fire'), (15472, 'right', 'sleigh'), (15690, 'left', 'family'), (15904, 'right', 'trees'), (16118, 'left', 'post'), (16302, 'right', 'baubles'), (16520, 'left', 'sweets'), (16744, 'right', 'guard'), (16962, 'left', 'sleigh'), (17186, 'right', 'sweets'), (17520, 'left', 'trees'), (18690, 'right', 'sleigh'), (18838, 'left', 'guard'), (18958, 'right', 'baubles')]
     for m, sd, name in P:
@@ -104,6 +104,8 @@ def wonders(S, api):
     items += [it('tp_pond', 9724, 'right', lat=17.5, r=7, scale=1.25, up=.25), it('ln_wall', 9726, 'right', lat=26.5, r=8)] + [it('tp_skater', 9724 + a, 'right', lat=17.5 + b, r=.5, scale=k, rot=c, up=.36) for a, b, c, k in ((-2.2, -1.4, 40, .9), (2.8, 1.4, 200, .6), (1.4, -3.0, 110, .5))]
     folk(9800, 9824, 'right', 90, 11, 14); folk(9712, 9738, 'right', 50, 9.2, 10.6)
     bare(T, ((9585, 9690, 'right', 12), (9704, 9742, 'right', 8), (9796, 9842, 'right', 8), (12005, 12320, 'right', 14.5), (12200, 12225, 'left', 21), (6436, 6494, 'right', 15), (6340, 6396, 'left', 21), (5836, 6060, 'left', 11), (4528, 4552, 'left', 9)))
+    T['every'] = [q for q in T['every'] if not (q.get('asset') == 'cm_lamp' and q['lat'] > 20 and 9830 < q['fromM'] < 9850)]; items += [it('cm_lamp', 9842 + k * 20 + (lat > 30) * 9, 'right', lat=lat, r=.5, up=-.6) for lat in (21, 36) for k in range(11)]      # (up the sledge run: set in the slope, not on it)
+    items[:] = [q for q in items if not (q['asset'].startswith('spruce') and 4532 < q['atM'] < 4550 and q['side'] == 'left')]
     for q in T['every']:      # (a fir's skirt is level: on a steep bank its lower side hung in the air)
         if q['lat'] > 10 and 'flatM' not in q and any('spruce' in s for s in q.get('assets') or ()): q['flatM'] = .85
     # ---- down Bates Street to the river: deer of light on the slope, a tunnel through the ravine, a mill at work across the yard

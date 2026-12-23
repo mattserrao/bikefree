@@ -7,7 +7,7 @@
 //   const R = gardenRailway(spec, y)      pure: R.near(u, v) how far a spot is from the line · R.at(m) → { u, v, tu, tv } · R.length
 import * as THREE from '../../../../vendor/three.js';
 
-export const SCHEME = { tp_bear: 'ice', tp_skater: 'ice', tp_fox: 'fox', tp_fox2: 'fox', tp_owl: 'gold', tp_deer: 'warm', tp_doe: 'warm' };
+export const SCHEME = { tp_bear: 'ice', tp_skater: 'ice', tp_fox: 'fox', tp_owl: 'gold', tp_deer: 'warm', tp_doe: 'warm' };
 /** The line: a rectangle with round corners. */
 export function gardenRailway({ loop: [u0, u1, v0, v1], r = 6 }) {
   const W = u1 - u0 - 2 * r, H = v1 - v0 - 2 * r, Q = Math.PI * r / 2, L = 2 * (W + H) + 4 * Q, cu = (u0 + u1) / 2, cv = (v0 + v1) / 2, hu = (u1 - u0) / 2, hv = (v1 - v0) / 2;
