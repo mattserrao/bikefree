@@ -754,7 +754,7 @@ self.BIKEFREE_DATA_FILES = {
  "models/aotearoa/crown.json": "92d259cc94",
  "models/aotearoa/milford.json": "1d336544b5",
  "models/aotearoa/queens.json": "c26cf5c4a9",
- "models/apostles/coast.json": "d2e743f715",
+ "models/apostles/coast.json": "49e541f5a4",
  "models/ascenso/kit.json": "9a19fa79bd",
  "models/austral/castillo.json": "75fcf3a278",
  "models/austral/chalten.json": "6af4465ccd",
