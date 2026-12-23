@@ -18,7 +18,7 @@ export function placeAt(m, t, L) {
   const P = L + (m.restM ?? 200), s = ((t * m.speed + (m.offsetM || 0)) % P + P) % P; return { s, dir: 1, on: s > 2 && s < L - 2 };
 }
 export class StreetMovers {
-  constructor(parent, StreetKit, kit, specs, { frameAt, heightAt, toLocal, low = false, sky = {} }) {
+  constructor(parent, StreetKit, kit, specs, { frameAt, heightAt, toLocal, low = false, sky = {}, fade = false }) {
     this.t = 0; this.items = [];
     const side = (m, lat) => { const f = frameAt(m), x = f.x - f.fz * lat, z = f.z + f.fx * lat; return { x, z, y: f.y }; };
     for (const m of specs) {
@@ -30,7 +30,7 @@ export class StreetMovers {
       if (m.reverse) pts.reverse(); if (pts.length < 2) continue; const T = track(pts), n = m.kind === 'sled' ? (low ? 1 : m.count || 2) : 1, cars = m.cars || [m.asset];
       for (let k = 0; k < n; k++) cars.forEach((asset, i) => this.items.push({ asset, x: pts[0].x, y: pts[0].y, z: pts[0].z, rot: 0, paint: m.paints?.[(i + k) % m.paints.length], scale: m.scale || 1, moves: true, T, m: { ...m, phase: (m.phase || 0) + k / n, offsetM: (m.offsetM || 0) - i * (m.gapM || 0) + (m.gapM ? cars.length * m.gapM : 0) } }));
     }
-    this.kit = new StreetKit(parent, kit, this.items, { low, sky, name: 'Movers' }); this.items = this.kit.items || []; this.group = this.kit.group;
+    this.kit = new StreetKit(parent, kit, this.items, { low, sky, name: 'Movers', fade }); this.items = this.kit.items || []; this.group = this.kit.group;
   }
   tick(dt, camera) {
     this.t += dt; const c = camera.position || camera;

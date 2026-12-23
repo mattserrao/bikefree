@@ -56,7 +56,8 @@ def wrong(S, W):
     x, z = W.at(10240, -23.7); C['areas'].append(box(x - 14, x + 14, z - 14, z + 14))      # the dark cottage at the conservatory's gate
     for m, lat, r, below in ((5727, 3, 9, 243.05), (5737, 3, 9, 243.05), (5747, 3, 9, 243.05)): la, lo = W.ll(*W.at(m, lat)); B.setdefault('cut', {}).setdefault('bridge-birmingham-bridge', []).append({'lat': la, 'lon': lo, 'r': r, 'below': below})      # a pier's head over the road, with no pier under it
     B['skip'].append('andy-warhol-museum')      # (a box with its cellar windows at the kerb: the map's own outline instead)
-    T['fences'] = [q for q in T['fences'] if not (q['asset'] == 'stonewall' and q['side'] == 'left' and 5480 < q['fromM'] < 5540)]      # (a wall before the houses' doors)
+    T['fences'] = [q for q in T['fences'] if not (q['asset'] == 'stonewall' and (q['side'] == 'left' and 5480 < q['fromM'] < 5540 or q['side'] == 'right' and 3975 < q['fromM'] < 4190))]
+    T['items'] += [{'asset': 'spruce2', 'atM': 4543.5, 'side': 'left', 'lat': 11.5, 'r': 2, 'scale': 1.1}, {'asset': 'spruce1', 'atM': 4544.5, 'side': 'left', 'lat': 16, 'r': 1.5}]      # (the church's bare flank)      # (a wall before the houses' doors)
     T['items'] = [q for q in T['items'] if not (q.get('side') == 'right' and 5030 < q['atM'] < 5070 and q['asset'] in ('mural0', 'spruce2', 'parkbench'))]      # (a painted gable through a row of houses)
 
 
@@ -81,11 +82,12 @@ def light(S, W):
 def sights(S, W):
     T = S['street']; T.setdefault('kits', []).append('models/pittsburgh/buildings.json'); put = lambda asset, x, z, yaw, y, m, **o: T['items'].append({'asset': asset, 'atM': m, 'side': 'left', 'lat': 0, 'r': .1, 'xz': [round(x, 2), round(z, 2)], 'yaw': yaw, 'y': y, **o})
     # Liberty Avenue ends at the railway station: rotunda and clock straight ahead
-    o, u = W.at(2990), (.9427, -.3335); P = lambda a, l: (o[0] + u[0] * a - u[1] * l, o[1] + u[1] * a + u[0] * l); st = P(68, -4); put('bk_station', *st, 109.5, 226.5, 3010)
+    o, u = W.at(2990), (.9427, -.3335); P = lambda a, l: (o[0] + u[0] * a - u[1] * l, o[1] + u[1] * a + u[0] * l); st = P(97, 13); put('bk_station', *st, 109.5, 226.3, 3010); S['cityBlocks']['areas'].append({'pts': [W.ll(*P(a, l)) for a, l in ((80, -30), (80, 60), (150, 60), (150, -30))], 'drop': True})      # (beside the street that runs on: road.py)
     for a, l in ((42, -24), (42, 17)): x, z = P(a, l); T['items'].append({'asset': 'dt_cone', 'atM': 3010, 'side': 'left', 'lat': 0, 'r': .1, 'xz': [round(x, 2), round(z, 2)], 'yaw': 0, 'scale': .8})
     # the Monongahela Incline: its own model in the place of the baked one, the slope before it cleared
     a, b = (-2571.1, 510.1), (-2651.2, 629.6); S['cityBlocks']['baked']['skip'].append('monongahela-incline'); put('bk_incline', *a, -33.8, 225.1, 17980)
     d = ((b[0] - a[0]) / 143.9, (b[1] - a[1]) / 143.9); n = (-d[1], d[0]); Q = lambda t, l: W.ll(a[0] + d[0] * t + n[0] * l, a[1] + d[1] * t + n[1] * l); clear = [[Q(-22, -17), Q(165, -15), Q(165, 15), Q(-22, 17)], [W.ll(*W.at(17800, -4)), W.ll(*W.at(18060, -4)), Q(-6, 16), Q(75, 15), Q(75, -15), Q(-6, -16)]]
+    S['cityBlocks']['areas'] += [{'pts': [W.ll(x + i * 9, z + j * 9) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 'drop': True} for x, z in ((-2527, 594.3), (-2661.7, 634.4), (-2573, 507.2), (-2496.5, 514.4))]; S['cityBlocks']['baked']['skip'].append('station-square')      # (what hid its foot from the road)
     for q in S['treeRows']: q['clear'] = clear
     for q in T['movers']:
         if q.get('asset') == 'incline2': q.update(scale=1.6, upM=3.2, trackM=2.8, waitS=8)

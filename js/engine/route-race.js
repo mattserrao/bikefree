@@ -35,5 +35,5 @@ export function routeRace(world, scene) {
   const ends = (g, a, b) => { if (g) for (const side of [-1, 1]) feathers.push([g.s + a, g.s + b, side, 7.4]); }; ends(gantries[0], 10, 70); ends(gantries[1], -90, -12); for (const q of kom) ends(q, -60, -10);
   const words = (C.paintWords || msg).slice(0, 4), paint = []; let h = 7; const rnd = () => ((h = (h * 16807) % 2147483647) / 2147483647); for (const p of C.paint || []) { const n = Math.min(60, ((p.toM - p.fromM) / 1000) * (p.perKm || 8) * .6); for (let i = 0; i < n; i++) { const s = p.fromM + rnd() * (p.toM - p.fromM); if (!off(s)) paint.push([s, (rnd() - .5) * 2.4, paint.length % 4]); } }
   const near = (x, z) => { const q = index.nearest(x, z, 12); return q && q.d < 3.7; };
-  return makeRace(land, { total, place, free: (x, z) => !housed(x, z) && !near(x, z) }, { zones, gantries, kom, km, boards, flag, words, paint, poles: poles.filter(([s, d]) => clear(s, d, .6)), feathers, tents, shirts: C.fanShirts, winter: C.winter });
+  return makeRace(land, { total, place, free: (x, z) => !housed(x, z) && !near(x, z) }, { zones, gantries, kom, km, boards, flag, words, paint, poles: poles.filter(([s, d]) => clear(s, d, .6)), feathers, tents, shirts: C.fanShirts, winter: C.winter, real: C.winter && scene.streetPeople?.smooth ? { ...scene.streetPeople.look } : null });
 }

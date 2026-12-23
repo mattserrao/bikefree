@@ -14,5 +14,5 @@ def apply(S, api):
     # nothing hangs before the tree from the last corner on
     F = S['festive']; items[:] = [q for q in items if not (q['asset'] == 'mk_canopy' and (q['atM'] > LAP - 44 or q['atM'] < 100))]
     F['zones'] = [q for q in F['zones'] if not (q['dress'] == 'plaza' and q['fromM'] < 60)] ; F['zones'] = [{**q, 'toM': LAP - 40} if q['dress'] == 'plaza' and q['toM'] > LAP - 40 else q for q in F['zones']]
-    S['fireworks'] = {'atM': 58, 'side': 'right', 'lat': 21.5, 'reachM': [38, 190], 'minM': 24, 'seconds': 26}
+    S['fireworks'] = {'atM': 58, 'side': 'right', 'lat': 21.5, 'reachM': 220, 'seconds': 26}
     S['skySleigh'] = {'fromM': 18205, 'atM': 18290, 'path': [[250, -240, 30], [170, -110, 40], [150, 40, 52], [240, 230, 86]], 'seconds': 12, 'scale': 3.2}

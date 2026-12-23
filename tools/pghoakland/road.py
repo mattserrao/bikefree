@@ -14,6 +14,7 @@ def apply(S, api):
     R.update(one=1, damp=.85, zones=[stone(0, MKT), {'fromM': MKT, 'toM': SQ, 'surface': 'worn', 'tone': 1, 'warm': 0, 'edges': False}, stone(CUT, FREW), stone(IN, OUT), stone(SQ, END + 1)])
     S['glasshouses'][0]['pathM'] = [round(IN - .4, 2), round(OUT + .4, 2)]
     A.update(one=1, stops=[round(IN, 2), round(OUT, 2)], sills=[round(q, 2) for q in (MKT + .5, CUT - .5, FREW + .5, IN - .5, OUT + .5, SQ - .5)])
+    A['noPaint'] = [[CUT - 16, CUT + 2], [FREW - 2, FREW + 16], [MKT - 2, MKT + 6], [SQ - 6, SQ + 2]]
     A['rails'] = [{'fromM': a - 1, 'toM': b + 1} for n, (a, b) in B.items() if n not in ('clemente', 'warhol')]
     # the way in and out of the glass is as wide as its own floor: kerb to kerb the brick and its stone band, pavements the flags
     Z = A['stretches']; near = {'left': 3.6, 'right': 3.6, 'walkL': 2.4, 'walkR': 2.4, 'beyond': 'none'}; out = []
@@ -27,7 +28,11 @@ def apply(S, api):
     LIT = [q['s'] for q in J if q['kind'] in big and (q['s'] < 6300 or q['s'] > 6300) and not (9560 < q['s'] < 10260)]; sig = []
     for s in LIT:      # (signals no closer than a block)
         if not sig or s - sig[-1] > 60 or s - sig[-1] < 12: sig.append(s)
+    J = [q for q in J if q['s'] > 120]; sig = [s for s in sig if 120 < s < 19000]      # (the plaza and the market are for walking)
     for q in J: st.append({'s': q['s'], 'side': q['side'], 'name': q['name'], 'sign': slug(q['name']), 'hw': q['hw'], 'L': q['L'], 'way': q['way'], **({'one': 1} if q['one'] else {}), **({'signal': 1} if q['s'] in sig else {}), **({'yellow': 1} if q['kind'] in big and not q['one'] else {})})
     A['streets'] = st; T.setdefault('kits', []).append('models/pittsburgh/road.json')
     T['items'] = [q for q in T['items'] if q['asset'] != 'sidelamp']      # (each street has its own lamps now)
-    F = S['festive']; F.setdefault('clear', []); F['clear'] += [[round(s - 15), round(s + 15)] for s in sorted({round(s / 8) * 8 for s in sig})]
+    for q in T['items']:      # (the market's gate stands before Wood Street, not in it)
+        if q['asset'] == 'mk_gate': q['atM'] = SQ - 7
+        elif q['asset'] == 'nutcracker' and SQ - 4 < q['atM'] < SQ + 14: q['atM'] = SQ - 11
+    F = S['festive']; F.setdefault('clear', []); F['clear'] += [[round(s - 13), round(s + 13)] for s in sorted({round(s / 8) * 8 for s in sig})]

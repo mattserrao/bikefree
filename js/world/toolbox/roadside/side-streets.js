@@ -56,7 +56,7 @@ export class SideStreets {
   at(x, z) { const q = this.find(x, z, WS + 1.5); return q ? this.Y(q.t, x, z, q.a) + (Math.abs(q.l) < q.t.hw ? 0 : UP + .03) : null; }
   gapAt(s, sd) { for (const g of this.gaps[sd]) if (s > g[0] && s < g[1]) return g; return null; }
   kerbAt(s, sd) { const p = this.prof(s), h = sd < 0 ? p.left : p.right, g = this.gapAt(s, sd); return g ? h + Math.min(5, 1.1 * Math.min(s - g[0], g[1] - s)) : h; }
-  lineAt(s) { for (const sd of [-1, 1]) for (const g of this.gaps[sd]) { const m = g[2].signal || g[3].signal ? 4.6 : 0; if (s > g[2].s1 - m && s < g[3].s2 + m) return 0; } return 1; }
+  lineAt(s) { if (this.A.cfg.noPaint?.some(([a, b]) => s > a && s < b)) return 0; for (const sd of [-1, 1]) for (const g of this.gaps[sd]) { const m = g[2].signal || g[3].signal ? 4.6 : 0; if (s > g[2].s1 - m && s < g[3].s2 + m) return 0; } return 1; }
   /** Is a crossing painted over the ridden road near s? (its other lines stop) */
   crossAt(s) { return this.lineAt(s) === 0 || [-1, 1].some((sd) => this.gapAt(s, sd)); }
 
@@ -96,7 +96,7 @@ export class SideStreets {
     for (const sd of [-1, 1]) for (const g of this.gaps[sd]) { const late = sd > 0, t = late ? g[3] : g[2], s = late ? g[1] + .7 : g[0] - .7, near = late ? g[0] - .7 : g[1] + .7, C2 = (q, o) => { const f = this.F(q), p = this.prof(q), l = sd * ((sd < 0 ? p.left : p.right) + o); return { x: f.x - f.fz * l, z: f.z + f.fx * l, y: f.y + .085 + UP, f }; };
       // the name, where the rider reads it: at the corner before the opening
       const named = [g[2], g[3]].filter((v, i, A) => v.sign && A.indexOf(v) === i); named.forEach((v, i) => { const q = C2(g[0] - (sd < 0 && (g[2].signal || g[3].signal) ? 2.2 : .9) - i * 1.2, .85); put(v.sign, q.x, q.z, q.y, -q.f.fx, -q.f.fz, { s: v.s }); });
-      if (!(g[2].signal || g[3].signal)) continue; const mast = (q, dir) => { put('sig_mast', q.x, q.z, q.y, q.f.fx * dir, q.f.fz * dir, { s: t.s }); const lx = q.f.fz * -dir, lz = -q.f.fx * -dir; for (const d of [3.9, 5.9]) this.lights.push({ x: q.x + lx * d, y: q.y + 5.6, z: q.z + lz * d, h: 5.9, color: '#3dffb0', p: .55 }); };
+      if (!(g[2].signal || g[3].signal)) continue; const mast = (q, dir) => { put('sig_mast', q.x, q.z, q.y, q.f.fx * dir, q.f.fz * dir, { s: t.s }); const lx = q.f.fz * -dir, lz = -q.f.fx * -dir; for (const d of [3.9, 5.9]) this.lights.push({ x: q.x + lx * d, y: q.y + 5.6, z: q.z + lz * d, h: 5.9, color: '#3dffb0', p: .3 }); };
       mast(C2(s, .8), late ? -1 : 1); }
     // a street that leaves on one side only still has its signal on the other: both ways along the ridden road are told
     for (const sd of [-1, 1]) for (const g of this.gaps[sd]) if ((g[2].signal || g[3].signal) && !this.gaps[-sd].some((o) => o[0] < g[1] + 6 && o[1] > g[0] - 6)) { const s = sd > 0 ? g[0] - .7 : g[1] + .7, f = this.F(s), p = this.prof(s), l = -sd * ((sd > 0 ? p.left : p.right) + .8), dir = sd > 0 ? 1 : -1; put('sig_mast', f.x - f.fz * l, f.z + f.fx * l, f.y + .085 + UP, f.fx * dir, f.fz * dir, { s }); }

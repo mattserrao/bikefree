@@ -216,7 +216,7 @@ const GLSL = `
 
 // [pittsburgh second polish] "fine": ground floors with doors, bars, frames and stone bases, rooms of their own behind them, and panes that mirror the street's far side as one soft dark mass
 const FINE = `
-  vec3 cbStreet(vec3 r, vec3 hor, vec3 top) { float a = atan(r.x, r.z), roof = .24 + .07 * sin(a * 9.) + .05 * sin(a * 23. + 1.7); vec3 c = mix(mix(hor, top, .72), top, smoothstep(0., .5, r.y)); return mix(vec3(.022, .03, .052) + vec3(.09, .062, .035) * smoothstep(.12, -.05, r.y), c, smoothstep(roof - .1, roof + .16, r.y)); }
+  vec3 cbStreet(vec3 r, vec3 hor, vec3 top) { float a = atan(r.x, r.z), roof = .24 + .07 * sin(a * 9.) + .05 * sin(a * 23. + 1.7); vec3 c = mix(mix(hor, top, .88) * .62, top, smoothstep(0., .5, r.y)); return mix(vec3(.022, .03, .052) + vec3(.09, .062, .035) * smoothstep(.12, -.05, r.y), c, smoothstep(roof - .1, roof + .16, r.y)); }
   void cbShop(float u, float fu, float fv, float col, float bw, float gh, float sd, float pu, float pv, inout vec3 W, out float g, out float x0, out float x1, out float y0, out float y1, out float on) {
     float un = floor(u / 14.4), h = cb1(vec2(un + 3., sd * 61.)), dc = ceil(un * 14.4 / bw - .02) + step(.5, h), door = 1. - step(.5, abs(col - dc)), two = step(.6, fract(sd * 7.9 + un * .3)), cl = 1. - smoothstep(.05, .2, max(pu, pv));
     vec3 paint = cbFascia(floor(fract(sd * 41.3 + un * .37) * 7.99)) * .8; paint = min(paint, vec3(.42, .39, .33)); float pier = .2, riser = .46 + .22 * fract(sd * 19.), top = gh - 1.15, tr = min(2.62, top - .3); x0 = pier; x1 = bw - pier; y0 = .05; y1 = top;
@@ -483,7 +483,9 @@ function building(S, N, b, y, low, light = null, cfg = {}, ht = null) {
   const shopId0 = sp?.shopId ?? pick(SHOPS[b.kind] || SHOPS.pencil, h01(b.x, b.z * .9));
   let shopId = shopId0; if (fine && shopAt && b.near < 46 && sp?.shopId == null) { const L = N.shops ||= [], list = SHOPS[b.kind] || SHOPS.pencil; for (let k = list.indexOf(shopId0), i = 0; i < list.length && L.some((q) => q[2] === shopId && Math.hypot(q[0] - b.x, q[1] - b.z) < 14 + Math.sqrt(b.A)); i++) shopId = list[(k + i + 1) % list.length]; L.push([b.x, b.z, shopId]); }      // (no two like shops side by side)
   const dn = b.kind.startsWith('pgh-') ? ht ? 14 : 9 : 3;      // (on a hillside the downhill wall goes on to the ground)
+  let side = 0; const first = shopId;
   for (const w of b.walls) {
+    if (fine && shopAt && shopId < 13 && w.L > 8 && !w.party) shopId = fineRoom(first, side++ * 3);      // (round the corner another shop)
     const n = Math.max(1, Math.round(w.L / bayM)), bw = w.L / n, blank = w.party, ty = blank ? (w.top >= top0 - 2 ? 0 : b.type >= 8 ? b.type : 2) : b.type, shop = shopAt && !blank && (w.front || b.near < 90 && w.L > 4) ? 1 : 0;
     const big = H > 13.5 || b.A > 700, foot = K.foot && !blank && H > 20 ? gh + fh * (H > 34 ? 2 : 1) : 0, BB = [fine && big && ty > 7.5 && ty !== 8.45 ? ty + .02 : ty, sd, fh, blank ? Math.max(bw, 4) : bw], GG = [blank ? 0 : gh, blank ? lit * .5 : lit, warm, shop ? 1 + shopId : 0];
     for (const q of w.steps || [{ u0: 0, u1: w.L, y, gh }]) {

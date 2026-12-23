@@ -24,14 +24,14 @@ vec2 oneStone(float s){ vec2 r = vec2(-1e3, 1.); for (int i = 0; i < ${MAX}; i++
 void oneRoadAt(vec2 p, float s, float d, float e, float tone, out vec3 c, out vec2 n, out float r, out float o, out float wet, out float stone){
   float px = length(fwidth(p)), rain = uLook.y; vec4 nz = texture2D(uNoise, p / 23.), nf = texture2D(uNoise, p / 5.3), nl = texture2D(uNoise, p / 71.), ns = texture2D(uNoise, p / 1.9); vec2 st = oneStone(s); stone = step(0., st.x);
   float sill = step(abs(st.x + .5), .5);   // (a metre of dressed granite just outside the stones, right across)
-  float tr = oneTrack(d) * (.75 + .5 * nl.g), pool = smoothstep(.47, .68, nl.b * .52 + texture2D(uNoise, p / 37. + .3).r * .40 + nf.g * .08 + .05 * tr) * .9, slush = smoothstep(.95, .25, e + (nf.r - .5) * .9 + (nz.g - .5) * .7);
-  float damp = uDamp * mix(.72 + .28 * smoothstep(.35, .6, nl.r * .6 + nz.b * .4), 1., pool); damp = mix(damp, 1., rain);
+  float tr = oneTrack(d) * (.75 + .5 * nl.g), pool = smoothstep(.47, .68, nl.r * .52 + texture2D(uNoise, p / 37. + .3).r * .40 + nf.g * .08 + .05 * tr) * .9, slush = smoothstep(.95, .25, e + (nf.r - .5) * .9 + (nz.g - .5) * .7);
+  float damp = uDamp * mix(.72 + .28 * smoothstep(.35, .6, nl.g * .6 + nz.r * .4), 1., pool); damp = mix(damp, 1., rain);
   if (stone + sill < .5) {
     Surf a = flatS(p, 1.5, 4.); vec3 base = vec3(.0955, .0940, .0925) * tone, m = max(textureLod(uAlb, vec3(.5, .5, 4.), 12.).rgb, vec3(.06)); m *= m; float near = 1. - smoothstep(.012, .05, px);
     c = base * mix(vec3(1.), a.a / m, .62) * (.90 + .20 * nl.r); n = a.n.xy * .55 * (.35 + .65 * near); r = .86; o = mix(1., a.o, .6);
     c *= mix(1.04, .86, tr); n *= mix(1., .55, tr);
     c *= 1. - .16 * smoothstep(.63, .66, texture2D(uNoise, vec2(floor(s / 9.), floor(d / 3.5 + 9.)) * .137).r) * .6;   // (a trench filled in now and then)
-    float salt = smoothstep(.36, .66, nz.g * .55 + nl.g * .3 + ns.r * .25) * (1. - tr) * (1. - .75 * pool) * (1. - rain); c = mix(c, vec3(.26, .265, .275), salt * .15);
+    float salt = smoothstep(.36, .66, nz.r * .5 + nl.g * .4 + ns.r * .1) * (1. - tr) * (1. - .75 * pool) * (1. - rain); c = mix(c, vec3(.26, .265, .275), salt * .15);
     damp *= 1. - .45 * salt; c *= mix(1., .60, damp); r = mix(r, .40, damp * (.8 + .2 * tr)); r = mix(r, .16, damp * pool); n *= 1. - .82 * damp * pool;
   } else if (sill > .5) {
     float k = (d + 40.) / 1.35, j = abs(fract(k) - .5) * 1.35, w = fwidth(k) * 1.35 + .004, y = st.x + .5, jy = .5 - abs(y); float gap = max(smoothstep(.675 - .012 - w, .675 - .006 + w * .3, j), smoothstep(.03 + fwidth(y), .012, jy)); vec4 h = texture2D(uNoise, vec2(floor(k) * .137, .31));
