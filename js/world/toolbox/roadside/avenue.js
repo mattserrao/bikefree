@@ -17,7 +17,7 @@ import * as THREE from '../../../../vendor/three.js';
 import { anchor } from '../core/shader-patch.js';
 import { HASH_GLSL } from '../materials/glsl-noise.js';
 import { SideStreets } from './side-streets.js';
-import { rider, eyeFrom } from '../../../engine/one-road.js';
+import { rider, eyeFrom } from '../core/ride-spot.js';
 
 const UP_ = .25;
 export const KIND = { asphalt: 0, walk: 1, kerb: 2, stone: 3, lawn: 4, gravel: 5, steel: 6 }, KERB = .15, ROAD_HALF = 3.5;
