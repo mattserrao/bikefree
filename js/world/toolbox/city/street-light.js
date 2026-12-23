@@ -58,9 +58,9 @@ export class StreetLight {
     m.customProgramCacheKey = () => `${pk.call(m)}|sl-${key}${this.fx ? '-fx' : ''}`; m.needsUpdate = true;
   }
   /** Everything lit under an object: walls, cars, people, trees. */
-  light(o, { k = 1, up = .16, wrap = 0, pale = 0 } = {}) {
-    const flat = pale > 0, make = (k) => `{ vec3 slP = ${WORLD}; vec3 slN = (vec4(normal, 0.) * viewMatrix).xyz; vec4 slT = slTex(slP.xz${flat ? '' : ' + slN.xz * 1.6'}); float slH = max(0., slP.y - slT.a); slT.rgb = mix(slT.rgb, vec3(dot(slT.rgb, vec3(.3, .5, .2))), ${pale.toFixed(2)}); outgoingLight += diffuseColor.rgb * slT.rgb * ${k.toFixed(3)} * exp(-slH * ${up.toFixed(3)}) * ${flat ? (.8 + wrap).toFixed(2) : `(${(.72 + wrap).toFixed(2)} + .28 * slN.y)`}; }`;
-    const one = (m) => { const f = flat && m?.isMeshPhysicalMaterial ? k * .68 : k; this._patch(m, `o${f.toFixed(3)}-${up}-${wrap}-${pale}`, make(f)); };   // (a 3D figure's cloth is a little paler than its card's picture: the same light on both)
+  light(o, { k = 1, up = .16, wrap = 0, pale = 0, under = 0 } = {}) {      // (under: what hangs over the lamps takes their light on its lower side, and through its leaves)
+    const flat = pale > 0, make = (k) => `{ vec3 slP = ${WORLD}; vec3 slN = (vec4(normal, 0.) * viewMatrix).xyz; vec4 slT = slTex(slP.xz${flat ? '' : ' + slN.xz * 1.6'}); float slH = max(0., slP.y - slT.a); slT.rgb = mix(slT.rgb, vec3(dot(slT.rgb, vec3(.3, .5, .2))), ${pale.toFixed(2)}); outgoingLight += diffuseColor.rgb * slT.rgb * ${k.toFixed(3)} * exp(-slH * ${up.toFixed(3)}) * ${flat ? (.8 + wrap).toFixed(2) : under ? `(${(.72 + wrap).toFixed(2)} - .34 * slN.y) * smoothstep(-2., 2.5, slH)` : `(${(.72 + wrap).toFixed(2)} + .28 * slN.y)`}; }`;
+    const one = (m) => { const f = flat && m?.isMeshPhysicalMaterial ? k * .68 : k; this._patch(m, `o${f.toFixed(3)}-${up}-${wrap}-${pale}${under ? '-u' : ''}`, make(f)); };   // (a 3D figure's cloth is a little paler than its card's picture: the same light on both)
     if (o.isMaterial) return one(o); o.traverse?.((q) => { if (q.isMesh || q.isSkinnedMesh || q.isInstancedMesh) (Array.isArray(q.material) ? q.material : [q.material]).forEach(one); });
   }
   /** A lamp to be mirrored in a damp road, by its own place and height. */
