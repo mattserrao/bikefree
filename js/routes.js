@@ -87,13 +87,21 @@ export function buildCatalogRoute(text, item = {}) {
   return item.mirror === false ? route : mirrorRoute(route);
 }
 
-export async function loadRouteScene(route, fetcher = fetch) {
-  if (!route.sceneUrl || route.scene) return route;
+export function loadRouteScene(route, fetcher = fetch) {
+  if (!route.sceneUrl || route.scene) return Promise.resolve(route);
+  // (one load however often it's asked for: the route screen fetches it ahead, then the ride asks — js/app/route-ahead.js; a failed one is tried again)
+  const P = route.sceneLoad ||= loadScene(route, fetcher).finally(() => { delete route.sceneLoad; });
+  return P;
+}
+async function loadScene(route, fetch0) {
+  const early = new Map(), fetcher = (u) => { const p = early.get(u.href); early.delete(u.href); return p || fetch0(u); };
   const response = await fetcher(new URL(`../${route.sceneUrl}`, import.meta.url));
   if (!response.ok) throw new Error(`Scenery could not load (${response.status})`);
   const scene = await response.json();
   if (scene.format !== 'bikefree-scene-1') throw new Error('Unsupported scenery format');
   normalizeScene(scene);   // old field names → the toolbox's (js/world/toolbox/scene-schema.js)
+  // every file the scene names, asked for at once (they used to wait for one another)
+  for (const f of [scene.terrainData?.file, scene.cityData, scene.terrainGridFile, scene.placesFile, scene.routeWoods?.areasFile, scene.extrasFile]) if (f) { const u = new URL(`../${f}`, import.meta.url), p = fetch0(u); p.catch?.(() => {}); early.set(u.href, p); }
   if (scene.terrainData?.file) {
     // Baked real terrain and lakes; without it the scene falls back to its authored landforms
     try {

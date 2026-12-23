@@ -3,7 +3,7 @@
 // and saved (the same settings as the Settings dialog). Filled each time the pause overlay opens.
 // (Part of the app: js/app.js imports it.)
 import { saveSettings, hideDesktopOnlyOptions } from '../settings.js';
-import { maxResScale } from '../world/render-core.js';
+import { maxResScale } from '../world/tiers.js';
 hideDesktopOnlyOptions();
 import { $, settings, log } from './core.js';
 import { applyHudPrefs, world } from './ride-screen.js';

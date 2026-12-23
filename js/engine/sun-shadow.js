@@ -1,0 +1,20 @@
+// The sun's shadows come in two maps: one for the first 50–60 m, one for the rest. The far one is drawn every other frame: nothing out there
+// moves far enough in a sixtieth of a second to show it, and it holds as many triangles as the near one.
+import * as THREE from '../../vendor/three.js';
+
+/** renderer; light: a SunLight. where(): the eye's place (a jump draws both at once); every: how often the far map is drawn (frames). */
+export function steadySunShadow(renderer, light, where, every = 2) {
+  const S = light.shadow, both = S._viewportCount, base = S.updateMatrices, held = new THREE.Matrix4(), last = new THREE.Vector3(1e9, 0, 0), sun = new THREE.Vector3(); let n = 0, map = null, far = 0, w = 0, skip = false;
+  if (both !== 2 || !S._matrices?.[1]) return S;
+  // (three asks how many maps to draw, then where they lie; the lights ask too, later, and always have both)
+  const SM = renderer.shadowMap, draw = SM.render; let drawing = false; SM.render = function (...a) { drawing = true; try { return draw.apply(SM, a); } finally { drawing = false; } };
+  S.getViewportCount = () => {
+    if (!drawing) return both;
+    const p = where(), same = S.map && S.map === map && S.camera.far === far && S.map.width === w && sun.equals(light.position) && p.distanceToSquared(last) < 9 && !S.redraw; n = same ? n + 1 : 0; skip = same && n % every !== 0;
+    if (!skip) { map = S.map; far = S.camera.far; w = S.map?.width || 0; sun.copy(light.position); last.copy(p); S.redraw = false; } S.skipped = skip;
+    if (S.map) { S.map.scissorTest = skip; S.map.scissor.set(0, 0, skip ? S.mapSize.x : S.map.width, S.map.height); }   // (the clearing keeps to the near map too)
+    return skip ? 1 : both;
+  };
+  S.updateMatrices = function (l, c) { if (skip) held.copy(S._matrices[1]); base.call(S, l, c); if (skip) S._matrices[1].copy(held); };
+  return S;
+}

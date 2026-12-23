@@ -12,6 +12,8 @@ import * as THREE from '../../../../vendor/three.js';
 import { anchor } from '../core/shader-patch.js';
 import { HASH_GLSL } from '../materials/glsl-noise.js';
 import { StreetLight } from './street-light.js';
+import { MeshoptSimplifier } from '../../../../vendor/meshopt_simplifier.module.js';
+import { compactGeometry } from '../core/geo-lod.js';
 
 const bytes = (t, T) => { const b = Uint8Array.from(atob(t), (c) => c.charCodeAt(0)); return new T(b.buffer); };
 const h01 = (a, b = 0) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
@@ -19,6 +21,12 @@ const N = 512, LAYERS = 12, ROAD_Y = .12, WALK = .13;   // (the road's mesh lies
 /** how far a thing is drawn (m) */
 const REACH = { tavolini: 150, vasi: 90, limoni: 130, cestino: 90, panca: 110, colonnino: 120, vespa: 130, bici: 100, ciuffo: 45, ciuffi: 55 };
 const LOD_M = [34, 95];
+/** [perf pass 3] A house far down the valley: [from m, how far any surface may move there (m)] — under a pixel, or two at the most in the haze —; past GONE m for each metre of its height it is under two pixels, and not drawn. */
+const FAR = [[1500, 1], [4000, 3]], GONE = 900;
+function farther(geos) {
+  const g = geos.at(-1), n = g.index.count, out = []; let idx = Uint32Array.from(g.index.array); MeshoptSimplifier.useExperimentalFeatures = true;
+  for (const [, e] of FAR) { const [s] = MeshoptSimplifier.simplify(idx, g.attributes.position.array, 3, 0, e, ['ErrorAbsolute', 'Prune']); if (s.length > 23 && s.length < idx.length * .85) { idx = s; out.push(compactGeometry(g, { index: { array: s }, userData: {} })); } else out.push(out.at(-1) || null); } void n; return out;
+}
 
 /** path: one kit, or a list of them (a region's houses and town-things.json) */
 export async function loadTown(path = 'models/town/town-it.json') {
@@ -28,6 +36,7 @@ export async function loadTown(path = 'models/town/town-it.json') {
     g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(bytes(L.m, Int8Array), 4, true)); g.setAttribute('aC', new THREE.BufferAttribute(bytes(L.c, Uint8Array), 4, true)); g.setAttribute('aK', new THREE.BufferAttribute(bytes(L.k, Uint8Array), 4, true)); g.setAttribute('aU', new THREE.BufferAttribute(new Float32Array(L.n * 2), 2));
     g.setIndex(new THREE.BufferAttribute(bytes(L.i, Uint16Array), 1)); g.computeBoundingBox(); g.computeBoundingSphere(); return g;
   }) });
+  try { await MeshoptSimplifier.ready; for (const a of out.values()) if (a.w > 0) a.far = farther(a.geos); } catch { /* without the simplifier: the lightest model at any distance, as before */ }
   return { get: (n) => out.get(n), houses: [...out.values()].filter((a) => a.w > 0), tex: await surfaces(at(d.surfaces).href) };
 }
 
@@ -191,11 +200,11 @@ export class OldTown {
     this.group = new THREE.Group(); this.group.name = 'Old town'; parent.add(this.group); this.low = low; this.plan = plan; this.t = 0;
     const M = this.material = townMaterial(K.tex, { sky: { ...sky, ...cfg.sky }, bounce: cfg.bounce?.color, bounceK: cfg.bounce?.k, trims: cfg.trims, under: cfg.under, wear: cfg.wear }), items = this.items = [...plan.houses, ...plan.things].filter((q) => K.get(q.asset));
     const c = new THREE.Color(), m4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), P = new THREE.Vector3(), make = (list, name, cast) => {
-      let v = 0, i = 0; const used = [...new Set(list.map((q) => q.asset))]; for (const n of used) for (const g of K.get(n).geos) { v += g.attributes.position.count; i += g.index.count; } if (!list.length) return null;
+      let v = 0, i = 0; const used = [...new Set(list.map((q) => q.asset))]; for (const n of used) for (const g of new Set([...K.get(n).geos, ...(K.get(n).far || [])])) if (g) { v += g.attributes.position.count; i += g.index.count; } if (!list.length) return null;
       const B = new THREE.BatchedMesh(list.length, v, i, M); B.name = name; B.castShadow = cast; B.receiveShadow = true; B.sortObjects = false; B.frustumCulled = false; B.perObjectFrustumCulled = true; B.userData.bake = cast; this.group.add(B);
-      const id = new Map(); for (const n of used) id.set(n, K.get(n).geos.map((g) => B.addGeometry(g)));
+      const id = new Map(); for (const n of used) { const a = K.get(n), was = new Map(), put = (g) => { if (!was.has(g)) was.set(g, B.addGeometry(g)); return was.get(g); }, ids = a.geos.map(put); for (const g of a.far || []) ids.push(g ? put(g) : ids[2]); id.set(n, ids); }
       // ([run 2] cfg.reachM: a long avenue's houses past it are not drawn — Athens's 12 km both sides)
-      for (const q of list) { q.ids = id.get(q.asset); q.lod = 2; q.mesh = B; q.reach = REACH[q.asset] ? REACH[q.asset] * (low ? .5 : 1) : q.paint && cfg.reachM ? cfg.reachM * (low ? .6 : 1) : Infinity; q.i = B.addInstance(q.ids[2]); B.setMatrixAt(q.i, m4.compose(P.set(q.x, q.y, q.z), Q.setFromEuler(E.set(0, q.rot, 0)), S.set(q.sx || q.scale || 1, q.sy || q.scale || 1, q.sz || q.scale || 1))); B.setColorAt(q.i, c.set(q.paint || '#ffffff')); q.on = true; }
+      for (const q of list) { q.ids = id.get(q.asset); q.lod = 2; q.mesh = B; q.reach = REACH[q.asset] ? REACH[q.asset] * (low ? .5 : 1) : q.paint && cfg.reachM ? cfg.reachM * (low ? .6 : 1) : Infinity; q.i = B.addInstance(q.ids[2]); B.setMatrixAt(q.i, m4.compose(P.set(q.x, q.y, q.z), Q.setFromEuler(E.set(0, q.rot, 0)), S.set(q.sx || q.scale || 1, q.sy || q.scale || 1, q.sz || q.scale || 1))); B.setColorAt(q.i, c.set(q.paint || '#ffffff')); q.on = true; q.gone = q.reach === Infinity && K.get(q.asset).h > 0 ? Math.max(3500, GONE * K.get(q.asset).h * (q.sy || q.scale || 1)) : Infinity; }
       return B;
     };
     this.houses = make(items.filter((q) => q.paint), 'Old town houses', true); this.things = make(items.filter((q) => !q.paint), 'Old town things', false);
@@ -240,7 +249,7 @@ export class OldTown {
     this.material.userData.town.uTnWet.value = wet;
     if (!force && this.t++ % 12) return; const c = camera.position || camera, k = this.low ? .45 : 1;
     for (const q of this.items) {
-      const d = Math.hypot(q.x - c.x, q.z - c.z), on = d < q.reach, f = q.reach < Infinity && !q.paint ? .45 : 1, l = d < LOD_M[0] * k * f ? 0 : d < LOD_M[1] * k * f ? 1 : 2;
+      const d = Math.hypot(q.x - c.x, q.z - c.z), on = d < q.reach && d < q.gone, f = q.reach < Infinity && !q.paint ? .45 : 1, l = d < LOD_M[0] * k * f ? 0 : d < LOD_M[1] * k * f ? 1 : q.ids.length < 5 || d < FAR[0][0] ? 2 : d < FAR[1][0] ? 3 : 4;
       if (on !== q.on) { q.on = on; q.mesh.setVisibleAt(q.i, on); } if (on && l !== q.lod) { q.lod = l; q.mesh.setGeometryIdAt(q.i, q.ids[l]); }
     }
   }

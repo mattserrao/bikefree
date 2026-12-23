@@ -27,3 +27,23 @@ float gAt(vec2 p, float c){
   float r = texelFetch(uHeight, ivec2(l < 2 ? 0 : l < 3 ? 1024 : l < 4 ? 1536 : 1792, 2048) + i, 0).r; return k < 1. ? mix(farLand(p), r, k) : r; }
 vec3 riseAt(vec3 g){ float c = g.y; vec2 o = floor(uCentre / (2. * c)) * 2. * c, p = o + g.xz * c; float r = max(abs(p.x - uCentre.x), abs(p.y - uCentre.y)) / (${M / 2}. * c), s = smoothstep(.68, .88, r), y = gAt(p, c);
   if (s > 0.) { vec2 d = fract(g.xz * .5) * vec2(2., -2.) * c; float w = d.x == 0. && d.y == 0. ? gAt(p, 2. * c) : .5 * (gAt(p + d, 2. * c) + gAt(p - d, 2. * c)); y = mix(y, w, s); } return vec3(p.x, y, p.y); }`;
+
+// ---------- only the part in view ----------
+// The rings hold 280 thousand triangles all round the camera, and each corner reads the land a dozen times: two thirds of them lie beside or behind the eye.
+// The faces are put in order of their bearing (SECT slices, the list twice over so that any run of slices is one piece), and each frame draws the run in view;
+// what is close to the middle is always drawn. Same faces, same places: nothing looks different.
+const SECT = 32, NEAR = 72;
+/** geometry: ringGeometry's. → { mesh(material) the two meshes in one, look(camera, centre) each frame } */
+export function inSlices(geometry, material) {
+  const P = geometry.attributes.position.array, I = geometry.index.array, close = [], sl = Array.from({ length: SECT }, () => []); for (let t = 0; t < I.length; t += 3) { let x = 0, z = 0, near = 1e9; for (let k = 0; k < 3; k++) { const o = I[t + k] * 3, a = P[o] * P[o + 1], b = P[o + 2] * P[o + 1]; x += a; z += b; near = Math.min(near, Math.hypot(a, b)); } if (near < NEAR) close.push(I[t], I[t + 1], I[t + 2]); else sl[Math.min(SECT - 1, Math.floor((Math.atan2(z, x) / (Math.PI * 2) + .5) * SECT))].push(I[t], I[t + 1], I[t + 2]); }
+  const at = [0], all = []; for (let r = 0; r < 2; r++) for (const s of sl) { for (const v of s) all.push(v); at.push(all.length); }
+  const mk = (idx) => { const g = new THREE.BufferGeometry(); for (const k in geometry.attributes) g.setAttribute(k, geometry.attributes[k]); g.setIndex(idx); return g; }, a = new THREE.Mesh(mk(close), material), b = new THREE.Mesh(mk(all), material); for (const m of [a, b]) m.frustumCulled = false; a.add(b);
+  const d = new THREE.Vector3(); let from = 0, n = SECT; b.geometry.setDrawRange(0, at[SECT]);
+  a.userData.look = (c) => {
+    c.getWorldDirection(d); const flat = Math.hypot(d.x, d.z), T = Math.tan(c.fov * Math.PI / 360) / (c.zoom || 1);
+    // half the width of what is seen, on the ground: wider the more the eye looks up or down; the whole ring when it looks steeply
+    if (flat < .72 || T * Math.abs(d.y) / flat > .8) { from = 0; n = SECT; } else { const w = Math.atan(T * c.aspect / (flat - T * Math.abs(d.y))) + .32, m = Math.atan2(d.z, d.x), s = Math.PI * 2 / SECT, f = Math.floor((m - w + Math.PI) / s), e = Math.floor((m + w + Math.PI) / s); n = Math.min(SECT, e - f + 1); from = ((f % SECT) + SECT) % SECT; }
+    b.geometry.setDrawRange(at[from], at[from + n] - at[from]);
+  };
+  const off = b.geometry.dispose.bind(b.geometry); a.geometry.addEventListener('dispose', off); b.name = a.name; return a;
+}

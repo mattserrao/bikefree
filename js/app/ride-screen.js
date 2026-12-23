@@ -19,7 +19,7 @@ import { openSummary } from './summary.js';
 import { prepareRace, raceRidersFor, raceDots, currentRace, raceCall } from './race-ui.js';
 import { preparePractice, practiceRidersFor, practiceDots, currentPractice, practiceCall } from './practice-ui.js';   // [1.6.0] Team Practice   // [features, 12 Dec] races against bots
 import { ghostNow } from './ghost-ui.js';   // [1.3.2] the ghost
-import { engineFor } from '../engine/routes.js';   // [engine]
+import { worldClassFor, taken } from './route-ahead.js';
 import { showTips } from './load-tips.js';   // [1.4.0] tips while it loads
 
 // ---------- Start and finish arches in the 3D world ----------
@@ -412,7 +412,6 @@ function cycleMinimap() {
 let world = null;
 let worldRoute = null;
 let worldBase = null;   // the route the world is built around (a network route rides its city loop's world)
-let worldModule = null;
 
 async function openWorld(route) {
   document.body.classList.toggle('no-world', !route);
@@ -420,6 +419,7 @@ async function openWorld(route) {
   if (world && worldRoute === route) { world.start(); return; }
   const base = route.base || route;
   // the scenery loads here, not with the route (PLAN 7.11: the menu never waits on it)
+  taken(base); const code = worldClassFor(base); code.catch(() => {});   // (side by side)
   await loadRouteScene(base).catch((err) => log('3d', err.message, 'error'));
   if (route !== base && !route.scene) route.scene = base.scene;
   if (world && worldBase === base && !world.areaSet) {
@@ -436,17 +436,7 @@ async function openWorld(route) {
     // ([open items, 6 Dec] every world's static geometry released after upload, not the route scenes' only — the bench
     //  measures the heap this way; ?keepGeometry=1 keeps it)
     (await import('../world/toolbox/core/release.js')).setGeometryRelease(!new URLSearchParams(location.search).has('keepGeometry'));
-    if (base.velodrome) WorldClass = (await import('../world/velodrome-world.js')).VelodromeWorld;   // [1.4.0] the indoor arena
-    else if (base.showcase) WorldClass = (await import('../showcase/world.js')).ShowcaseWorld;   // [showcase] Isla Ceniza: its own renderer
-    else if (base.graph) WorldClass = (await import('../world/graph-world.js')).GraphWorld;   // [pgh] a free-ride road graph: its own light world
-    else if (base.endless) WorldClass = (await import('../world/endless-world.js')).EndlessWorld;   // [endless] generated as you ride
-    else if (engineFor(base, settings)) WorldClass = (await import('../engine/world.js')).EngineWorld;   // [engine] the scenic routes in the new engine (js/engine/routes.js; Settings: Scenery)
-    else {
-      worldModule = worldModule || await import('../world/world.js');
-      // [F399] static city meshes keep no CPU copy once on the GPU (~300 MB less on a Pittsburgh start); ?keepGeometry=1 keeps it
-      worldModule.setGeometryRelease?.(!new URLSearchParams(location.search).has('keepGeometry'));
-      WorldClass = worldModule.World;
-    }
+    WorldClass = await code;   // (js/app/route-ahead.js: which world, and its code)
   } catch (err) {
     log('3d', `Could not start the 3D view: ${err.message}`, 'error');
     document.body.classList.add('no-world');
@@ -544,4 +534,6 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) world.stop(); else world.start();
 });
 
-export { courseMarks, onRideScreen, startRide, loadRun, holdForWorld, showSetup, redrawMinimap, renderMinimap, applyHudPrefs, world };
+/** The route the 3D view is built round. */
+const builtRoute = () => worldBase;
+export { builtRoute, courseMarks, onRideScreen, startRide, loadRun, holdForWorld, showSetup, redrawMinimap, renderMinimap, applyHudPrefs, world };
