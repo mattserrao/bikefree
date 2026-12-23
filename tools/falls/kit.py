@@ -103,6 +103,15 @@ def mossrock(far, seed=21):      # a wet boulder of the gully
     m = M(seed); s = (18, 11, 7)[far]; lump(m, (0, .55, 0), (1.7, 1.15, 1.3), seed, s, '#6b6a62', MOSS, .16, topfrom=.25); lump(m, (1.7, .2, .5), (.9, .65, .8), seed + 3, s, '#6b6a62', MOSSL, .16, topfrom=.3); return m
 
 
+def falls(far):      # the waterfall for the Classic world: still water down the bank at km 18.5, stones at its foot (the engine draws its own, moving: js/engine/routes.js, falls); front −z, its curve the bank's
+    m = M(41); n = (11, 7, 4)[far]; Z = [(-1.6, -.4), (-.6, 1.6), (1.9, 6.2), (4.9, 12.7), (7.9, 20.7), (10.9, 26.7), (15.5, 31)]
+    for k in range(n):
+        x = (k - (n - 1) / 2) * 6.2 / n; P = [(x * (1.35 - .5 * i / 6) + .25 * math.sin(i * 1.9 + k), y + .5, z - .5) for i, (z, y) in enumerate(Z)]
+        cards(m, P, [.36 * 11 / n * (1.2 - .06 * i) for i in range(7)], [('#f4f8f9', '#d3e1e6', '#e7f0f3')[(i * 2 + k) % 3] for i in range(7)], (0, .55, -.84))
+    for k in range(7): x = (k - 3) * 1.5; lump(m, (x, .1, -2.4 - .7 * math.sin(k * 2.1)), (.9 + .3 * (k % 2), .6 + .2 * (k % 3), .8), 60 + k, (10, 7, 5)[far], '#8a8983', '#7d9455', .18, topfrom=.45)
+    return m
+
+
 def lyrebird(far):      # front −z: a brown bird on strong legs, his tail thrown forward over his head like a silver veil
     m = M(9); s = (14, 9, 6)[far]; lump(m, (0, .46, .05), (.13, .15, .26), 3, s, '#6a5545', None, .04); m.rod((0, .52, -.14), (0, .74, -.26), .065, .045, s // 2 + 2, '#73604e'); m.ball(0, .78, -.28, .062, '#6a5545', s // 2 + 2); m.rod((0, .78, -.33), (0, .765, -.43), .018, .004, 5, '#2b2622')
     for x in (-.055, .055): m.rod((x, 0, .0), (x, .36, .04), .014, .02, 5, '#3a332c'); m.rod((x, .015, -.09), (x, .015, .03), .010, .012, 4, '#3a332c')
@@ -127,7 +136,7 @@ def pack(m):
     V, N, C = np.array(m.V), np.array(m.N, float), np.array(m.C); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; I = np.array(m.I); return {'position': b64(np.round(V[I] * SCALE).astype('<i2')), 'normal': b64(np.round(N[I] * 127).astype('i1')), 'color': b64(np.clip(C[I], 0, 255).astype('u1')), 'triangles': len(I) // 3}
 
 
-KIT = {'fc_hut': hut, 'fc_log': log, 'fc_tor': tor, 'fc_mossrock': mossrock, 'fc_lyrebird': lyrebird, 'fc_wombat': wombat}
+KIT = {'fc_falls': falls, 'fc_hut': hut, 'fc_log': log, 'fc_tor': tor, 'fc_mossrock': mossrock, 'fc_lyrebird': lyrebird, 'fc_wombat': wombat}
 
 if __name__ == '__main__':
     A = {}

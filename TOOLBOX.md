@@ -417,7 +417,7 @@ js/world/toolbox/
 | `landmarks/far-city.js` | `farCity` | [ascenso polish] A distant city below a climb: one instanced box per WorldCover built-up cell (`tools/build_far_city.py`, ≤ 6,000 blocks, 10 triangles each, one draw call), taller toward `cores`; landmarks on its hills (`cristo`, `cruces`). Balanced and High; `lowBlocks`: an even sample on Light. |
 | `atmosphere/post.js` | `post` | HDR pipeline, bloom, grade, vignette and the ink pass. |
 | `atmosphere/canopy-shade.js` | (effect `canopyShade`) | Dappled sun under the crowns: a canopy-plane map of every crown near the camera along the sun ray; `bfCanopy()` in every baked-lit material (sun flecks through the leaves). |
-| `js/engine/fog-sky.js` | The route's fog bank (`weather.mist`) closes over the sky too, so no blue stands above grey hills: `fogSky: { heightM, reachM }` in `js/engine/routes.js` (Falls Creek) |
+| `js/engine/fog-sky.js` | The route's fog bank (`weather.mist`) closes over the sky too, so no blue stands above grey hills: `fogSky: { heightM, reachM, bank, gaps: [[fromM, toM]] }` (`gaps`: the bank opens there for a view) in `js/engine/routes.js` (Falls Creek) |
 | `effects/cloud-sea.js` `aboveM`, `riseM` | For a road that climbs out of the cloud: `aboveM: [from, to]` lets it gather as the camera rises through these heights, `riseM: [from, to, top]` lifts it to a new top (Falls Creek) |
 | `js/engine/falls.js` `y`, `spray` | A waterfall close to the road: its foot at a height of its own, and less spray (`falls: [{ …, y, spray }]` in `js/engine/routes.js`) |
 

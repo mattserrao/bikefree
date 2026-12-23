@@ -3,5 +3,6 @@ TOP, HIGH = 1135, 1345      # its top while the road comes out of it (km 22-24),
 
 
 def apply(S, api):
-    S['weather'].update(presets=['clear', 'clouds', 'rain'], mist={'fromM': 1500, 'rampM': 900, 'toM': 18600, 'fadeM': 2900, 'amount': .8})
+    S['weather'].update(presets=['clear', 'clouds', 'rain'], mist={'fromM': 1500, 'rampM': 900, 'toM': 18600, 'fadeM': 2900, 'amount': .8, 'closeM': 85, 'grey': .8})
     S['cloudSea'] = {'topM': TOP, 'reliefM': 135, 'cover': 1, 'power': .68, 'windMps': 3, 'windDeg': 80, 'lit': '#f4ebe0', 'shade': '#8096b4', 'rim': '#ffe0b8', 'visibilityM': 52000, 'reachM': 60000, 'nearM': 12000, 'aboveM': [1120, 1180], 'riseM': [1245, 1360, HIGH]}
+    S['finishView'].update(bearingDeg=330, liftM=12, pitchDeg=-4)      # back down the valley, over the cloud

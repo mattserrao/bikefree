@@ -147,6 +147,32 @@
  ],
  "falls": [
   {
+   "name": "Roper’s Lookout",
+   "fromM": 8380,
+   "toM": 8520,
+   "lat": -36.77726,
+   "lon": 147.21731,
+   "topM": 665,
+   "maxDeg": 60,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 70
+  },
+  {
+   "name": "Bogong and Lake Guy",
+   "fromM": 13840,
+   "toM": 13960,
+   "lat": -36.80423,
+   "lon": 147.22201,
+   "topM": 723,
+   "maxDeg": 60,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 70
+  },
+  {
    "name": "The waterfall",
    "fromM": 18470,
    "toM": 18570,

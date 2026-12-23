@@ -4,7 +4,7 @@ import * as THREE from '../vendor/three.js';
 import { GUM_KINDS, GUM_FORMS, GUM_BARK, GUM_CROWNS } from '../js/engine/gum-trees.js';
 import { kindOf } from '../js/engine/species.js';
 import { FORMS } from '../js/engine/more-trees.js';
-import { hidden } from '../js/engine/fog-sky.js';
+import { hidden, bankAt } from '../js/engine/fog-sky.js';
 import { ENGINE_ROUTES } from '../js/engine/routes.js';
 import { CloudSea } from '../js/world/toolbox/effects/cloud-sea.js';
 
@@ -34,3 +34,5 @@ test('a sea of cloud with aboveM and riseM gathers and lifts with the camera; wi
   a.tick(0, at(900)); assert.equal(a.mesh.visible, false); a.tick(0, at(1100)); assert.ok(a.mesh.visible && Math.abs(U.uCover.value - .5) < 1e-6 && U.uTop.value === 1000); a.tick(0, at(1400)); assert.ok(U.uCover.value === 1 && U.uTop.value === 1180); a.dispose();
   const b = new CloudSea({ topM: 1000, reachM: 4000, nearM: 1000 }, { x: 0, z: 0 }); b.tick(0, at(100)); assert.ok(b.mesh.visible && b.uniforms.uCover.value === 1 && b.uniforms.uTop.value === 1000); b.dispose();
 });
+
+test('the bank opens in a gap and is whole again outside it; no gaps, no change', () => { const o = { bank: 3, gaps: [[1000, 1400]] }; assert.equal(bankAt(500, o), 3); assert.ok(bankAt(1200, o) < .5 && bankAt(1000, o) < .5); assert.ok(bankAt(920, o) > bankAt(960, o)); assert.equal(bankAt(1700, o), 3); assert.equal(bankAt(1200, {}), 1); });

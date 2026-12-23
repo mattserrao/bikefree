@@ -1,11 +1,14 @@
 // Fog that closes over the sky as well as the land: where a route rides inside its fog bank (scene weather.mist), blue sky no longer stands above grey hills. (23 Dec 2026, Falls Creek)
-// A route's ENGINE_ROUTES entry: fogSky: { heightM: how deep the bank lies above the rider (420), reachM: how far one looks through it toward the horizon (2600), bank: the bank this many times as thick as the scene says, which the Classic world draws at 0–1 (1) }. Off unless given.
+// A route's ENGINE_ROUTES entry: fogSky: { heightM: how deep the bank lies above the rider (420), reachM: how far one looks through it toward the horizon (2600), bank: the bank this many times as thick as the scene says, which the Classic world draws at 0–1 (1), gaps: [[fromM, toM], …] stretches where the bank opens for a view, easing over 160 m }. Off unless given.
 // It thickens and thins with the bank itself (lit.js uMist.x) and takes the same colour as the fog on the ground, so no edge shows where hill meets sky.
 import * as THREE from '../../vendor/three.js';
 import { G, COMMON } from './lit.js';
 
 /** how much of the sky the bank hides, looking up at slope y (0 level, 1 straight up)        pure (the shader's own sum, for the test) */
 export const hidden = (bank, y, { heightM = 420, reachM = 2600 } = {}) => 1 - Math.exp(-bank * Math.min(reachM, heightM / Math.max(y, .01)));
+
+/** how much of the bank is there at metre s: the route's own thickness, and next to none in a gap        pure */
+export const bankAt = (s, { bank = 1, gaps = [], leaveK = .14, easeM = 160 } = {}) => { let k = 1; for (const [a, b] of gaps) { const q = Math.max(0, Math.min(1, Math.min(s - a, b - s) / easeM + 1)); k = Math.min(k, 1 - (1 - leaveK) * q * q * (3 - 2 * q)); } return bank * k; };
 
 /** sky: what sky.js makeSky gives back; the veil hangs on its mesh, and so is in the light the sky casts too */
 export function fogSky(sky, { heightM = 420, reachM = 2600 } = {}) {
