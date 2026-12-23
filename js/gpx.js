@@ -165,7 +165,9 @@ export function agreePasses(lat, lon, dist, ele, m, closed) {
     for (let k = 1; k <= EASE; k++) { if (a < 0 && i - k >= 0 && !Number.isNaN(off[i - k])) a = k; if (b < 0 && i + k < m && !Number.isNaN(off[i + k])) b = k; }
     out[i] = ele[i] + (a > 0 && b > 0 ? (off[i - a] * b + off[i + b] * a) / (a + b) : (a > 0 ? off[i - a] * s(a / EASE) : 0) + (b > 0 ? off[i + b] * s(b / EASE) : 0));
   }
-  ele.set(out); if (closed) ele[m] = ele[0];
+  // the correction itself runs smooth over ±20 m, so the grade does not step where the shared stretch ends
+  for (let i = 0; i < m; i++) { let t = 0, w = 0; for (let k = -2; k <= 2; k++) { const j = i + k; if (j < 0 || j >= m) continue; const q = 3 - Math.abs(k); t += (out[j] - ele[j]) * q; w += q; } off[i] = t / w; }
+  for (let i = 0; i < m; i++) ele[i] += off[i]; if (closed) ele[m] = ele[0];
 }
 
 /** Position within the route: wraps around on loops, clamps otherwise. */
