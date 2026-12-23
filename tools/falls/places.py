@@ -1,4 +1,4 @@
-"""What people built and what fell down: the towns' houses, the power station, the hut, logs, boulders, pools, granite at the top."""
+"""What people built and what fell down: the towns' houses, the power station, the hut, logs, boulders, granite at the top."""
 import os
 from .life import scatter
 
@@ -25,8 +25,7 @@ def apply(S, api):
         P += [along(m, sd, l, 'fc_log', rot=r, scale=s, lean=True, clearM=3) for m, sd, l, r, s in scatter(R, a, b, step, (9, 15), (82, 98), (.7, 1.0))]
     for a, b, step in ((2100, 8300, 130), (8700, 13300, 170), (14800, 18700, 240)):
         P += [along(m, sd, l, 'fc_mossrock', rot=r, scale=s, clearM=2) for m, sd, l, r, s in scatter(R, a, b, step, (6.6, 11), (0, 360), (.6, 1.25))]
-    P += [along(m, sd, l, 'fc_tor', rot=r, scale=s, clearM=4) for m, sd, l, r, s in scatter(R, 25250, 28500, 105, (9, 26), (0, 360), (.7, 1.5))]
-    P += [along(m, up(m), 7.6, 'fc_pool', rot=90, clearM=4) for m in (3150, 4870, 6150, 7904, 12747, 14024, 15783, 16003, 17320, 19950)]
+    P += [along(m, sd, l, 'fc_tor', rot=r, scale=s, clearM=4) for m, sd, l, r, s in scatter(R, 25250, 28500, 170, (9, 26), (0, 360), (.7, 1.5))]
     S['mountainRoad']['chevrons']['chevronDeg'] = 78      # only at the true hairpins
     for q in P:      # set down into sloping ground rather than on its high corner (settle.py finds the spots first, and leaves alone what has a height of its own)
         d = {'fc_tor': .55, 'fc_mossrock': .35, 'fc_log': .3, 'au_lift': 1.8, 'au_bench': .1, 'au_cockatoo': .5, 'au_lodge': .9, 'au_lodgeb': .6, 'au_stall': .4}.get(q['asset'])
