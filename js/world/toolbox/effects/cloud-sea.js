@@ -1,6 +1,6 @@
 // Toolbox effect: a sea of cloud below a mountain road. [iconic, 17 Dec 2026] (owner: Haleakalā "sunrise above the clouds", Wuling "late sun over a sea of cloud")
 //
-//   "cloudSea": { topM, reliefM, cover, windMps, lit, shade, rim, visibilityM, reachM }
+//   "cloudSea": { topM, reliefM, cover, windMps, lit, shade, rim, visibilityM, reachM }      aboveM: [from, to] (m above the sea): for a road that climbs out of it, the cloud gathers while the camera rises through these heights and is not drawn below them (off unless given)
 //
 // One mesh that stands still in the world: a disc of rings round the middle of the route, 160 m apart near it and wider and wider out to the
 // horizon, heaped into billows in the vertex shader (so it costs no texture and has no seam as the camera moves) and drifting on the wind. Peaks
@@ -51,11 +51,11 @@ export class CloudSea {
     this.uniforms = { uT: { value: 0 }, uTop: { value: top }, uRelief: { value: cfg.reliefM ?? 190 }, uWind: { value: new THREE.Vector2(Math.sin(b) * w, -Math.cos(b) * w) }, uCam: { value: new THREE.Vector3() }, uSun: { value: new THREE.Vector3(0, 1, 0) },
       uLit: { value: col(cfg.lit, '#fff4e6') }, uShade: { value: col(cfg.shade, '#8f9fba') }, uRim: { value: col(cfg.rim, '#ffd2a0') }, uHaze: { value: new THREE.Color(.7, .75, .82) }, uVis: { value: cfg.visibilityM ?? 60000 }, uCover: { value: cfg.cover ?? 1 }, uPower: { value: cfg.power ?? 1 } };
     const m = new THREE.ShaderMaterial({ uniforms: this.uniforms, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: true, side: THREE.DoubleSide, fog: false });
-    this.mesh = new THREE.Mesh(g, m); this.mesh.name = 'Sea of cloud'; this.mesh.frustumCulled = false; this.mesh.renderOrder = 6; this.mesh.castShadow = this.mesh.receiveShadow = false; this.mesh.raycast = () => {}; this.mesh.userData.bake = false;
+    this.above = cfg.aboveM || null; this.cover = cfg.cover ?? 1; this.mesh = new THREE.Mesh(g, m); this.mesh.name = 'Sea of cloud'; this.mesh.frustumCulled = false; this.mesh.renderOrder = 6; this.mesh.castShadow = this.mesh.receiveShadow = false; this.mesh.raycast = () => {}; this.mesh.userData.bake = false;
   }
 
   /** Each frame: the camera, the wind's clock, the sun and the haze from the scene. */
-  tick(dt, camera, { sunDir, fogColor } = {}) { const U = this.uniforms; U.uT.value += Math.min(.1, dt || 0); U.uCam.value.copy(camera.position); if (sunDir) U.uSun.value.copy(sunDir).normalize(); if (fogColor) U.uHaze.value.copy(fogColor); }
+  tick(dt, camera, { sunDir, fogColor } = {}) { const U = this.uniforms; U.uT.value += Math.min(.1, dt || 0); U.uCam.value.copy(camera.position); if (sunDir) U.uSun.value.copy(sunDir).normalize(); if (fogColor) U.uHaze.value.copy(fogColor); if (this.above) { const [a, b] = this.above, k = Math.max(0, Math.min(1, (camera.position.y - a) / Math.max(1, b - a))); this.mesh.visible = k > 0; U.uCover.value = this.cover * k * k * (3 - 2 * k); } }
 
   setNight(on) { this.uniforms.uPower.value = on ? .12 : 1; }
 

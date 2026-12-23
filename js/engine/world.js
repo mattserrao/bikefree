@@ -34,6 +34,7 @@ import { routeRace } from './route-race.js';
 import { EngineTrees } from './trees.js';
 import { Props } from './props.js';
 import { Beasts } from './beasts.js';
+import { fogSky } from './fog-sky.js';
 
 /** dens: plants and people; far: the shadows' reach (m); every: the far shadows drawn every so many frames; reach: how far off a street's small things stand, of High's; px: pixels at 100 % at the most (else tiers.js). */
 export const LEVEL = { low: { samples: 0, shadow: 1024, dens: .3, far: 120, every: 4, reach: MOBILE ? .8 : 1, ...(MOBILE ? { px: .9e6 } : {}) }, balanced: { samples: 4, shadow: 2048, dens: .7, far: 140, every: 4, reach: .8, px: 1.6e6 }, high: { samples: 4, shadow: 3072, dens: 1, far: 210, every: 2, reach: 1 } };
@@ -67,7 +68,7 @@ export class EngineWorld extends World {
     this.pic = new Picture(R, { samples: L.samples }); this.tex = makeTextures(R, 1024, { kind: g.rockTex, layers: 10, later: true }); G.uAlb.value = this.tex.alb; G.uNrm.value = this.tex.nrm; G.uNoise.value = this.tex.noise;
     this.sun2 = new SunLight(0xffffff, 1); this.sun2.castShadow = true; const sh = this.sun2.shadow; sh.mapSize.set(L.shadow, L.shadow); sh.camera.far = L.far; sh.every = L.every; sh.bias = -.0004; sh.normalBias = .06; sh.radius = 1.6; this.scene.add(this.sun2);
     G.uClouds.value = new THREE.DataTexture(new Uint8Array(4), 1, 1); G.uClouds.value.needsUpdate = true;
-    const ask = new URLSearchParams(globalThis.location?.search || '').get('look'); this._setLook(this.looks[ask] ? ask : 'own'); this.skyMesh = makeSky(R); this.scene.add(this.skyMesh.mesh); this._light();
+    const ask = new URLSearchParams(globalThis.location?.search || '').get('look'); this._setLook(this.looks[ask] ? ask : 'own'); this.skyMesh = makeSky(R); if (this.own.fogSky) fogSky(this.skyMesh, this.own.fogSky); this.scene.add(this.skyMesh.mesh); this._light();
     steadySunShadow(R, this.sun2, () => G.uCam.value, () => this._cd); this.gate = new ShaderGate(R, this.scene, { target: () => this.pic.main || null, before: () => { this._hide(); this._streetLamps(); adopt(this); this.thin.scan(); avenueShade(this, (this.view || this.camera).position); drawOrder(this.scene); } }); this.thin = new Thinner(this.scene); this.picReady = this.pic.ahead();
     this.ready2 = this._buildEngine().catch((err) => { this.failed2 = err.message; this.log('3d', `Engine: ${err.message}`, 'error'); console.error(err); });
   }
