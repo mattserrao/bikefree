@@ -13,7 +13,7 @@ const open = async (q, s, W, H) => {
 const snap = async (p, name, o, meta) => {
   const t = Date.now();
   try {
-    const a = (o.yaw || 0) * Math.PI / 180, q = o.yaw ? { s: o.s, eye: [o.s, 0, 2.6], at: [o.s + 30 * Math.cos(a), 30 * Math.sin(a) * -1, 3.4], fov: 62 } : { s: o.s };
+    const a = (o.yaw || 0) * Math.PI / 180, q = o.yaw ? { s: o.s, eye: [o.s, 0, 2.6], at: [o.s + 30 * Math.cos(a), 30 * Math.sin(a), 3.4], fov: 62 } : { s: o.s };
     const r = await p.evaluate(async (q) => { const i = await shot(q), c = w.view || w.camera, n = w.renderer.domElement; return { i, url: n.toDataURL('image/jpeg', .86) }; }, q);
     fs.writeFileSync(`${D}/${name}.jpg`, Buffer.from(r.url.split(',')[1], 'base64')); shots.push({ file: `${name}.jpg`, s: o.s, yaw: o.yaw || 0, ...meta, calls: r.i.calls, tris: r.i.tris, ms: Date.now() - t });
   } catch (e) { log.push(`[shot ${name}] ${String(e).slice(0, 300)}`); } save();
