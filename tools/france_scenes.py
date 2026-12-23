@@ -334,6 +334,7 @@ def paris():
     z = lambda a, b, **o: {'fromM': a, 'toM': b, **o}; it = lambda asset, m, sd='right', **o: {'asset': asset, 'atM': m, 'side': sd, **o}
     api = dict(END=END, FIN=FIN, z=z, it=it, put=put, at=at, pinned=pinned, R=random.Random(1975), ROOT=I.ROOT)
     for area in ('road', 'montmartre', 'champs', 'seine', 'light'): importlib.import_module(f'paris.{area}').apply(S, api)
+    if not S['place']: S['kits'] = []      # (its old landmarks are all built anew: that file need not be fetched)
     return S
 
 
