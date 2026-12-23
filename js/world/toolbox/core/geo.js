@@ -75,3 +75,15 @@ export function makeRouteIndex(route, proj, cell = 40) {
   if (route.retrace) out.straightEnd = true;
   return out;
 }
+
+/** How far (x, z) lies from the road itself, up to `within` metres: { d, i, m (how far along), side (+1 right) } or null. nearest() measures to the route's own
+ *  points, 10 m or more apart: between two of them a thing 2 m from the middle read as 5 m away, and trees and poles stood in the lane. [route audit, 23 Dec 2026] */
+export function roadNear(index, x, z, within) {
+  const { xs, zs } = index, h = index.nearest(x, z, within + 12); if (!h) return null;
+  let best = null;
+  for (let j = Math.max(0, h.i - 2); j < Math.min(xs.length - 1, h.i + 2); j++) {
+    const bx = xs[j + 1] - xs[j], bz = zs[j + 1] - zs[j], L = bx * bx + bz * bz, t = L ? Math.max(0, Math.min(1, ((x - xs[j]) * bx + (z - zs[j]) * bz) / L)) : 0, ex = x - xs[j] - bx * t, ez = z - zs[j] - bz * t, d = Math.hypot(ex, ez);
+    if (!best || d < best.d) best = { d, i: j, t, side: Math.sign(bx * ez - bz * ex) || 1 };
+  }
+  return best && best.d < within ? best : null;
+}

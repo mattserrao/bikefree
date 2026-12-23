@@ -13,6 +13,7 @@ import { anchor } from '../core/shader-patch.js';
 import { HASH_GLSL } from '../materials/glsl-noise.js';
 import { roadFrame } from '../roadside/details.js';
 import { randomSequence } from '../core/random.js';
+import { roadNear } from '../core/geo.js';
 
 const bytes = (t, T) => { const b = Uint8Array.from(atob(t), (c) => c.charCodeAt(0)); return new T(b.buffer); };
 const BAND = { full: [[-9, -8, 30, 40], [30, 40, 100, 122], [100, 122, 900, 1000]], low: [[-9, -8, 13, 18], [13, 18, 60, 74], [60, 74, 560, 640]] };
@@ -34,7 +35,7 @@ export function planGrove(cfg, { route, index, groundAt, buildings = [], shores 
     const R = randomSequence(5300 + n * 13), sides = w.side === 'left' ? [-1] : w.side === 'right' ? [1] : [-1, 1];
     for (const sd of sides) for (let m = w.fromM; m <= Math.min(end, w.toM); m += (w.everyM || 10) * (.88 + R() * .24)) {
       const a = R(), b = R(), v = Math.floor(R() * 3), lat = (w.lateralM || 9) + (a - .5) * (w.jitterM ?? .8), { position: p } = roadFrame(route, index, Math.max(1, Math.min(end, m)), sd * lat), { position: q } = roadFrame(route, index, Math.max(1, Math.min(end, m)), 0);
-      if (index.nearest(p.x, p.z, 4.6) || buildings.some((h) => h.pts && Math.hypot(h.x - p.x, h.z - p.z) < h.r + 4 && inside(h.pts, p.x, p.z)) || out.some((t) => Math.hypot(t.x - p.x, t.z - p.z) < (w.minM || 5.5))) continue;
+      if (roadNear(index, p.x, p.z, 4.6) || buildings.some((h) => h.pts && Math.hypot(h.x - p.x, h.z - p.z) < h.r + 4 && inside(h.pts, p.x, p.z)) || out.some((t) => Math.hypot(t.x - p.x, t.z - p.z) < (w.minM || 5.5))) continue;
       out.push({ x: p.x, y: groundAt(p.x, p.z) - .12, z: p.z, rot: Math.atan2(-(q.z - p.z), q.x - p.x) + (b - .5) * .7, s: (w.scale || 1) * (.9 + a * .22), v });
     }
   });

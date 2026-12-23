@@ -4138,6 +4138,11 @@ Owner's picks for the globe's emptiest parts and missing biomes; notes: the Proj
 ## v1.49.0 — Pittsburgh: Oakland, second polish (branch `pittsburgh-polish-2-test`, 23 Dec)
 One damp road surface with about 200 junctions, PPG Place as mirrored glass, the great tree's wave of light with fireworks at a race finish, a garden railway and light animals in Phipps, garlands by district, hidden surprises; sunken fronts raised, Cathedral view reframed, people and trees no longer pop. Other routes: on laps with a gantry it is now the start, finish and lap line (first race lap 60 m longer); the dark band across the lower screen is gone on engine routes. Not measured: frame rate on real machines.
 
+## v1.50.0 — Route audit fixes (branch `audit-fixes-test`, 23 Dec)
+- [x] The audit's 19 serious faults: posts, trees and walls out of the road; Milford's sound, the Twelve Apostles' cliff and stacks, Sydney and Montmartre street houses, sunk buildings, bridge posts
+- [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
+- [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
+
 ## v1.48.0 — 22 new routes and Windy Point (branch `new-regions-prep`, 22 Dec)
 - [x] Colombia: Alto de Patios. Canary Islands: Teide, Masca, Timanfaya. Arizona and California: Mount Lemmon, its shorter finish at Windy Point, Avenue of the Giants
 - [x] Vietnam: Ninh Bình, Hải Vân, Mã Pí Lèng, Hanoi. Iceland: Vík, Dynjandi, Jökulsárlón. Kenya and Rwanda: Hell's Gate, Iten, Kigali. Brazil: Rio, Serra do Rio do Rastro. Britain: Buttertubs, Hardknott, Bealach na Bà, London

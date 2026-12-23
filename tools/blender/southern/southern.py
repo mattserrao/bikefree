@@ -97,13 +97,18 @@ def roo(lod):
 
 # ---------------------------------------------------------------- the Twelve Apostles
 def stack(lod, H=45, R=11, sd=1, M=None, x=0, y=0):
-    """A limestone stack: banded gold and grey, undercut at the waterline, ragged on top, white water round it."""
-    M = M or K.Mesh(f'stack-{lod}'); r = random.Random(sd); n = (16, 11, 7)[lod]; m = (13, 8, 4)[lod]; J = [r.uniform(.8, 1.2) for _ in range(n)]; off = [r.uniform(0, 6.28) for _ in range(3)]
-    def rad(t, a, i): w = .9 - .2 * t + (.22 * max(0, 1 - t * 7)) * -1 + .07 * math.sin(a * 3 + off[0] + t * 4) + .05 * math.sin(t * 31 + off[1]) + .1 * math.sin(a * 2 + off[2]); return R * w * (.9 + .1 * J[i])
-    Z = [-3 + (H + 3) * k / m for k in range(m + 1)]; P = [[(x + math.cos(math.tau * i / n) * rad(k / m, math.tau * i / n, i) * 1.15, y + math.sin(math.tau * i / n) * rad(k / m, math.tau * i / n, i) * .88, Z[k] + (r.uniform(-1.6, 1.6) if k == m else 0)) for i in range(n)] for k in range(m + 1)]
+    """A limestone stack: soft and hard beds standing in and out, gullies down its sides, a dark undercut foot, a worn and rounded head, white water round it. [route audit, 23 Dec 2026: it had been a straight brown slab]"""
+    M = M or K.Mesh(f'stack-{lod}'); r = random.Random(sd); n = (26, 14, 8)[lod]; m = (26, 12, 5)[lod]; off = [r.uniform(0, 6.28) for _ in range(5)]; J = [r.uniform(-1, 1) for _ in range(26)]; lx, ly = r.uniform(-.09, .09), r.uniform(-.07, .07); beds = [r.uniform(-1, 1) for _ in range(40)]; G = [(r.uniform(0, 6.28), r.uniform(.10, .20), r.uniform(.16, .30)) for _ in range(5)]
+    def rad(t, a, i):
+        b = t * H / 3.1 + .5 * math.sin(a + off[3]); q = b - math.floor(b); bed = beds[int(b) % 40] * (1 - q) ** .5 + beds[int(b + 1) % 40] * (1 - (1 - q) ** .5) if lod < 2 else 0
+        w = 1.02 - .24 * t - .16 * max(0, 1 - t * 9) + .05 * bed + .09 * math.sin(a * 2 + off[2] + t * 1.4) + .06 * math.sin(a * 3 + off[0] + t * 3) + .03 * math.sin(a * 7 + off[1] + t * 9)
+        for g, d, k in G: u = abs((a - g - .25 * math.sin(t * 5 + g) + math.pi) % math.tau - math.pi); w -= d * max(0, 1 - u / k) * (.35 + .65 * t)
+        return R * w * (1 if t < .9 else math.sqrt(max(.06, 1 - ((t - .9) / .115) ** 2)))
+    Z = [-3 + (H + 3) * (k / m) for k in range(m + 1)]; P = [[(x + lx * Z[k] + math.cos(math.tau * i / n) * rad(k / m, math.tau * i / n, i) * 1.15, y + ly * Z[k] + math.sin(math.tau * i / n) * rad(k / m, math.tau * i / n, i) * .88, Z[k] + (J[i * 26 // n % 26] * .9 if k >= m - 1 else 0)) for i in range(n)] for k in range(m + 1)]
+    C = [K.mix(LIM_D, LIM, r.uniform(.1, .5)) if q % 3 == 0 else K.mix(LIM, LIM_L, r.uniform(0, .9)) for q in range(40)] if hasattr(K, 'mix') else [(LIM, LIM_L, '#cda56c', '#e0c08c', LIM, '#d6b27a', LIM_L)[(q * 5 + sd) % 7] for q in range(40)]
     for k in range(m):
-        c = ('#8f7a58', LIM_D, LIM, '#c59a62', LIM_L, '#b89060', LIM, '#dcb884')[min(7, k) if k < 2 else 1 + (k * 5 + sd) % 7]; [M.face([P[k][i], P[k][(i + 1) % n], P[k + 1][(i + 1) % n], P[k + 1][i]], c) for i in range(n)]
-    M.face(P[m], '#8f9a5a'); NO.surf(M, R * 1.02, R * 1.55, n, sd, z=.2); return M
+        z = (Z[k] + Z[k + 1]) / 2; c = '#6d5c44' if z < 1.6 else '#967a52' if z < 4 else C[int(z / 3.1) % 40]; [M.face([P[k][i], P[k][(i + 1) % n], P[k + 1][(i + 1) % n], P[k + 1][i]], c) for i in range(n)]
+    M.face(P[m], '#93955f'); NO.surf(M, R * 1.02, R * 1.55, n, sd, z=.2); return M
 def stackb(lod): M = K.Mesh(f'stackb-{lod}'); stack(lod, 38, 14, 5, M); stack(lod, 22, 7, 8, M, 27, 8); return M
 def stackc(lod): M = K.Mesh(f'stackc-{lod}'); stack(lod, 50, 8.5, 12, M); stack(lod, 11, 8, 17, M, -18, -9); stack(lod, 6, 5, 19, M, -27, 3); return M
 def arch(lod):

@@ -1,0 +1,38 @@
+# The route audit's photos in the new engine (22 Dec 2026): tools/audit/. Runs when tools/audit/request.json changes on a branch.
+name: route audit
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['tools/audit/request.json']
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { matrix: '${{ steps.p.outputs.matrix }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "matrix=$(node tools/audit/matrix.mjs)" >> "$GITHUB_OUTPUT"
+  shoot:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: for r in ${{ matrix.routes }}; do timeout 4800 node tools/audit/shoot.mjs $r out/audit || echo "FAILED $r"; done
+      - if: matrix.classic != ''
+        run: set -- ${{ matrix.classic }}; mkdir -p out/audit; timeout 2400 node tools/polish/strip.mjs $1 out/audit/classic-$1.jpg --at $2 --q low --cols 2 --w 760
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-${{ github.run_number }}-${{ matrix.n }}
+          path: out/audit
+          retention-days: 14

@@ -1,0 +1,26 @@
+{
+ "groups": [
+  "alpedhuez flanders lofoten swartberg",
+  "amalfi franschhoek machupicchu tichka",
+  "angliru fuji marrakech tourmalet",
+  "aoraki furka merzouga transfagarasan",
+  "athens ghisallo nuwaraeliya trecime",
+  "capepoint glockner olympus tremola",
+  "cartagena goingtothesun paine trollstigen",
+  "castillo haleakala patios ushuaia",
+  "centralpark hetchhetchy picodeaguila ventoux",
+  "chalten hunza queenstown",
+  "chapmans icefields sacalobra",
+  "chicamocha jaizkibel santorini",
+  "cocora jebeljais shimanami",
+  "crownrange km18 siena",
+  "dades kotor silverton",
+  "dalsnibba kyoto snaefell",
+  "deathroad lavaux songkul",
+  "denali letras stelvio"
+ ],
+ "classic": {
+  "patios": "1470,5250",
+  "sydney": "4730,6465"
+ }
+}
