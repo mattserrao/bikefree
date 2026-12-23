@@ -91,6 +91,10 @@ def apply(S, api):
     for a, b, l in ((700, 2325, 3.45), (7930, 9270, 3.45)): L.append({'fromM': a, 'toM': b, 'lat': l, 'on': 1.2, 'every': 3.2, 'w': .1})
     for a, b in ((5262, 6850), (3432, LEPIC - 24), (12275, 13105)): L.append({'fromM': a, 'toM': b, 'lat': 0, 'on': 3, 'every': 13, 'w': .13})
     L.append({'fromM': 13575, 'toM': 14525, 'lat': -3.3, 'on': 3, 'every': 13, 'w': .13})
+    # ---- the Butte's own houses all the way down the rue Caulaincourt (no kit from Barcelona for three houses); none of them drawn from the far side of the city; larger tiles of trees
+    O = S['oldTown']; O['kit'] = [k for k in O['kit'] if 'town-bc' not in k]; O['reachM'] = 700; S['treeTileM'] = 384
+    for q in O['stretches']:
+        if q['fromM'] == 5400: q['houses'] = ['rapport', 'immeuble', 'bistrot', 'rapport', 'etroite', 'immeuble', 'rapport', 'bistrot']
     dress(S, api, M)
 
 

@@ -14,6 +14,6 @@ def apply(S, api):
     # nine jets over the last straight, from behind the rider to the Arc and beyond, their colours left hanging over the finish
     S['flypast'] = {'fromM': 15540, 'atM': 15700, 'path': [[-900, 40, 170], [-250, 8, 84], [250, 2, 66], [900, 0, 104], [2000, -30, 235], [3400, -120, 520]], 'mps': 92, 'lingerS': 75, 'scale': 1.7, 'gapM': 12}
     S['fireworks'] = {'atM': 16130, 'side': 'right', 'lat': 0, 'reachM': 260, 'seconds': 28}
-    S['finishView'].pop('viewDeg', None); S['avenue']['link'] = {'left': 7.1, 'right': 7, 'walkL': 0, 'walkR': 12}      # (the avenue between the line and the start, 170 m, which the finish looks up: a road of its own, not a bulge of the lanes coming down)
+    S['finishView'].pop('viewDeg', None); S['avenue']['link'] = {'left': 7.6, 'right': 7, 'walkL': 0, 'walkR': 12}; CB['lightSpots'] += [{'lat': a, 'lon': b, 'r': 27, 'p': .8} for a, b in [(48.871455, 2.302888), (48.87163, 2.302334), (48.871805, 2.301781), (48.871981, 2.301227)]]      # (the avenue between the line and the start, 170 m, which the finish looks up: a road of its own, not a bulge of the lanes coming down)
     for q in S['avenue']['stretches']:
         if q['fromM'] >= 10480 and q['toM'] <= 10660 and q['left'] > 15: q.update(left=7.1, walkL=0, beyondL='none')

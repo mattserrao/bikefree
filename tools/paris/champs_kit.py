@@ -29,7 +29,7 @@ def keep(name, f, reach=300, foot=0, glow=None):
 def turn(m, n, deg=0, x=0, y=0, z=0, k=(1, 1, 1)):      # what was added since vertex n: scaled, turned about y, moved
     a = math.radians(deg); c, s = math.cos(a), math.sin(a)
     for i in range(n, len(m.V)): u, v, w = np.array(m.V[i]) * k; m.V[i] = np.array([u * c + w * s + x, v + y, w * c - u * s + z]); u, v, w = m.N[i]; m.N[i] = np.array([u * c + w * s, v, w * c - u * s])
-def light(m, f, n=0, warm='#ff9c38', tint=.55, high=None):      # light thrown on stone from lamps at its foot: f(x, y, z) → glow. What looks down or to one side takes more, what looks up or away less, so that carving reads; the foot amber, the top pale
+def light(m, f, n=0, warm='#ffb25c', tint=.48, high=None):      # light thrown on stone from lamps at its foot: f(x, y, z) → glow. What looks down or to one side takes more, what looks up or away less, so that carving reads; the foot amber, the top pale
     w, c = rgb(warm), rgb('#ffe6c4'); top = high or max(1, max(v[1] for v in m.V[n:]))
     for i in range(n, len(m.V)):
         if m.K[i][0] > 60: continue
@@ -156,9 +156,9 @@ def arc(far):
     for i in range(k, inside):      # the vaults hold the most light
         y = m.V[i][1]; u = m.N[i]; g = (.62 if y > 14 else .30 + .30 * max(0, y) / 14) * (1 + .22 * u[0] + .15 * u[2]); m.K[i] = (round(255 * min(1, max(.25, g))), 0, 0, 0); m.C[i] = m.C[i] * .5 + rgb('#ffae4e') * (np.mean(m.C[i]) / 205) * .5
     light(m, lambda x, y, z: (.50 - .30 * min(1, max(0, y - 3) / 28)) if y < 31 else .40 - .12 * (y - 31) / 5 if y < 36.4 else .30 - .14 * (y - 36.4) / 13, 0)
-    for i in range(len(m.V)): m.C[i] = m.C[i] * [1.05, .95, .80]
+    for i in range(len(m.V)): m.C[i] = m.C[i] * [1.04, 1.0, .92]
     if far:      # (from down the avenue: deeper gold against the evening, or the haze takes it)
-        for i in range(len(m.V)): m.C[i] = np.clip(m.C[i] * [1.12, .86, .56], 0, 255); m.K[i] = (min(255, round(m.K[i][0] * 1.5 + 20)), 0, 0, 0)
+        for i in range(len(m.V)): m.C[i] = np.clip(m.C[i] * [1.12, .95, .72], 0, 255); m.K[i] = (min(255, round(m.K[i][0] * 1.5 + 20)), 0, 0, 0)
     # the flag of a July evening, hung in the great arch, and the flame under it
     for i in range(12 if not far else 3):
         n_ = 12 if not far else 3; a, b = -4.8 + 9.6 * i / n_, -4.8 + 9.6 * (i + 1) / n_; c = (RED, WHITE, BLUE)[int((i + .5) / n_ * 3)]; f = lambda u: .35 * math.sin(u * 1.4)
@@ -236,6 +236,8 @@ def terrace(kind):
         for i in range(n):
             a, b = -W / 2 + W * i / n, -W / 2 + W * (i + 1) / n; c = red if i % 2 else '#efe6d3'; k_ = len(m.V); m.quad((b, 2.75, -D / 2), (a, 2.75, -D / 2), (a, 3.3, D / 2), (b, 3.3, D / 2), c, .16); i % 2 and paint(k_); m.quad((a, 2.73, -D / 2), (b, 2.73, -D / 2), (b, 3.27, D / 2), (a, 3.27, D / 2), '#ffcf8a', .62)
             m.quad((b, 2.35 + .05 * (i % 2), -D / 2), (a, 2.35 + .05 * (i % 2), -D / 2), (a, 2.75, -D / 2), (b, 2.75, -D / 2), c, .34, both=True); i % 2 and paint(len(m.V) - 8)
+        for i in range(6):      # its glass back, the room's light through it
+            a, b = -W / 2 + .2 + i * (W - .4) / 6, -W / 2 + .2 + (i + 1) * (W - .4) / 6; m.quad((b - .05, .5, D / 2 - .1), (a + .05, .5, D / 2 - .1), (a + .05, 3.1, D / 2 - .1), (b - .05, 3.1, D / 2 - .1), ('#ffc878', '#ffb964', '#ffd08a')[i % 3], .66); bx(m, a - .05, a + .05, 0, 3.2, D / 2 - .16, D / 2 - .06, '#4a3524'); bx(m, a, b, 0, .5, D / 2 - .16, D / 2 - .06, '#5a3a26')
         for i in range(7): x = -W / 2 + .7 + i * (W - 1.4) / 6; m.ball(x, 2.5, -D / 2 + .5, .12, '#fff0cc', 6 if not far else 4, 1); m.ball(x, 2.75, .7, .12, '#fff0cc', 5 if not far else 4, 1)
         for i in range(4):
             x = -W / 2 + 1.25 + i * 2.17
@@ -375,6 +377,11 @@ def hotel(far):      # one of the twin palaces: an arcade, a colonnade over it, 
     for i in range(k): x = -32 + 64 * (i + .5) / k * 1.0; m.rod((x, H1 + .9, -.2), (x, H1 + 3.4, -2.2), .05, .04, 4, GILT); [m.quad((x, H1 + 3.3 - j * .7, -2.1 + j * .5), (x, H1 + 3.3 - (j + 1) * .7, -2.1 + (j + 1) * .5), (x, H1 + .9 - (j + 1) * .6, -2.1 + (j + 1) * .5), (x, H1 + .9 - j * .6, -2.1 + j * .5), (RED, WHITE, BLUE)[j], .25, both=True) for j in range(3)]
     lx(m, -L - 1, L + 1, -4, .02, -4.6, 1, LIMD); [lx(m, a, b, .02, .95, -4.6, -4.2, LIML) for a, b in ((-L - 1, -34), (-30, -4), (4, 30), (34, L + 1))]
     light(m, lambda x, y, z: (.36 - .22 * min(1, max(0, y) / 8)) if y < 8.4 else (.34 - .18 * min(1, (y - 8.4) / 11)) if y < 19.7 else .20 - .08 * (y - 19.7) / 6 if z < 8 else .03, 0); return m
+def steps(far):      # a wide flight before a palace, its landing level with y 0
+    m = M(58); n = 16 if not far else 8; H = 3.5
+    for i in range(n): y, z = -H * i / n, -10.8 * i / n; m.quad((49, y, z - 10.8 / n), (-49, y, z - 10.8 / n), (-49, y, z), (49, y, z), LIMD); m.N[-4:] = [np.array([0, 1., 0])] * 4; m.quad((49, y - H / n, z - 10.8 / n), (-49, y - H / n, z - 10.8 / n), (-49, y, z - 10.8 / n), (49, y, z - 10.8 / n), LIML, .12)
+    for q in range(-3, 4): lx(m, q * 16 - .8, q * 16 + .8, -5, .5, -11.2, 0, LIME)
+    lx(m, -49, 49, -5, -H, -11, 0, LIMD); light(m, lambda x, y, z: .14, 0, tint=.3); return m
 def archface_glow(m, half, spr, z, n):
     A = np.linspace(0, np.pi, n + 1); X, Y = -np.cos(A) * half, spr + np.sin(A) * half
     for i in range(n): m.add([(X[i + 1], Y[i + 1], z), (X[i], Y[i], z), (X[i], spr, z), (X[i + 1], spr, z)], [(0, 0, -1)] * 4, rgb(AMBER), [0, 2, 1, 0, 3, 2], .8)
@@ -419,6 +426,14 @@ def palais(far):      # the Grand Palais: a stone front with columns, a nave of 
         for a, b in ((-100, -23), (23, 100)): lx(m, a, b, -4, .6, -W - 3.8, -W, LIMD); lx(m, a, b, 14, H, -W - 3.6, -W, LIME)
         for x in (-13, 0, 13): j = len(m.V); R(m, -4.2, 4.2, 0, 11, 0, WARM, .85, 0, AMBER); archface_glow(m, 4.2, 11, 0, 8); archring(m, 4.2, .9, 11, -.5, 0, LIML, 8); turn(m, j, 0, x, 0, -W - 8.05)
         turn(m, k, d)
+    for d in (90, -90):      # its ends: a portal between columns under the glass
+        k = len(m.V); Z = -L - .05
+        for x in np.linspace(-24, 24, 8): m.lathe(x, .6, Z - 1.6, [(1.1, 0), (.9, .5), (.76, 12), (1.15, 13.4)], 8 if not far else 5, LIML)
+        lx(m, -26.5, 26.5, -4, .6, Z - 3, Z, LIMD); lx(m, -26.5, 26.5, 14, 17.6, Z - 2.8, Z, LIME); lx(m, -27.4, 27.4, 17.6, 18.8, Z - 3.6, Z, LIML)
+        for x in np.linspace(-20.6, 20.6, 7): R(m, x - 2, x + 2, 1.5, 12.4, Z - .05, WARM, .8, 0, AMBER); bx(m, x - .12, x + .12, 1.5, 12.4, Z - .2, Z, '#3f6a5c'); bx(m, x - 2, x + 2, 8.2, 8.5, Z - .2, Z, '#3f6a5c')
+        for i in range(1, 12): a = i / 12 * math.pi; m.rod((-math.cos(a) * 7, 19 + math.sin(a) * 5.4, -97.2), (-math.cos(a) * 24.4, 19 + math.sin(a) * 18.9, -97.2), .32, .32, 3, '#3f6a5c')
+        for q in (.29, .64, 1): A = [(-math.cos(i / 12 * math.pi) * 24.5 * q, 19 + math.sin(i / 12 * math.pi) * 19 * q, -97.25) for i in range(13)]; [m.rod(u, v, .34, .34, 3, '#3f6a5c') for u, v in zip(A, A[1:])]
+        turn(m, k, d)
     light(m, lambda x, y, z: .30 - .14 * min(1, max(0, y) / 20), 0); n = 12 if not far else 7; q = 24 if not far else 10
     P_ = [(-math.cos(i / n * math.pi) * 24.5, 19 + math.sin(i / n * math.pi) * 19) for i in range(n + 1)]; k0 = len(m.V)
     for (a, b), (c, d) in zip(P_, P_[1:]):
@@ -454,7 +469,7 @@ def wheel(far):      # the big wheel at the Tuileries' gate: seventy metres of w
 def main():
     L = Land(); only = sys.argv[1:]
     keep('ch_arc', arc, 2600, 0, [44, '#ffcf8a', 1.0]); keep('ch_star', star, 700); keep('ch_bed', bed, 260, .3); keep('ch_lamp', lamp, 420, .5, [19, '#ffe0b0', 1.1]); keep('ch_rostral', rostral, 460, .8, [17, '#ffe0b0', 1.05]); keep('ch_flag', flag, 380, .1); keep('ch_banner', banner, 220)
-    keep('ch_terrace', terrace(0), 260, .7, [9, '#ffc88a', 1.0]); keep('ch_rail', rail, 330)
+    keep('ch_terrace', terrace(0), 260, .7, [9, '#ffc88a', 1.0]); keep('ch_rail', rail, 330); keep('ch_steps', steps, 600)
     keep('ch_obelisk', obelisk, 1300, 0, [15, '#ffcf8a', 1.0]); keep('ch_fountain', fountain, 640, 0, [19, '#bfeee6', .9]); keep('ch_city', city, 520, .8, [8, '#ffcf8a', .8]); keep('ch_isles', isles(L), 700); keep('ch_lines', lines(L), 420); keep('ch_hotel', hotel, 1000, 0, [34, '#ffcf8a', .8])
     keep('ch_eiffel', eiffel, 9000); keep('ch_sparkle', sparkle, 9000); keep('ch_palais', palais, 1500); keep('ch_wheel', wheel, 2600, 0, [30, '#dfe9ff', .8])
     out = P('models/paris/champs.json'); json.dump({'format': 'street-kit-2', 'note': 'Paris, the Champs-Élysées: tools/paris/champs_kit.py', 'assets': ASSETS, 'glow': GLOW, 'reach': REACH, 'foot': FOOT}, open(out, 'w'), separators=(',', ':'))
