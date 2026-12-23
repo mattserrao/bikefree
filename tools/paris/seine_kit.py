@@ -8,26 +8,34 @@ import numpy as np
 from pittsburgh_kit import M, P, rgb
 import pghoakland.oakland_kit as ok
 from pghoakland.oakland_kit import R, bx, slope, opening, flood
-LIME, LIGHT, SHADE, JOINT = '#d9ccb0', '#e8dec6', '#b9ab8e', '#a4977c'
+LIME, LIGHT, SHADE, JOINT = '#cdbc99', '#dacbab', '#a99978', '#94866a'
 SLATE, SLATE2, ZINC, IRON, BRONZE, GILT, GREEN = '#4a5768', '#38434f', '#8d9aa5', '#23282b', '#4d6a5c', '#e3b64e', '#1f4a35'
-WARM, AMBER, NIGHT = '#ffd596', '#ffb45c', '#2a3550'
+WARM, AMBER, NIGHT = '#ffc06a', '#ff9f45', '#2a3550'
 ok.SNOW = LIGHT      # (the sills of the shared arched window)
 REACH, FOOT, ASSETS = {}, {}, {}
 
 
-def keep(name, f, reach=300, foot=0, far=None): ASSETS[name] = [f(0).pack(), (far or f)(1).pack()]; REACH[name] = reach; FOOT[name] = foot
-def wash(m, y0, y1, k=.42, low=.05, warm='#ffc98a'):      # lamps at the foot of a wall: brightest just above them, fading up
-    return flood(m, lambda y: max(low, k * max(0, 1 - max(0, y - y0) / (y1 - y0)) ** 1.3), warm, .3)
+def tidy(m):      # points that are the same made one, colours in steps of four: a third off the file
+    P_, seen, new, keep_ = [], {}, [], []
+    for i, (v, n, c, k) in enumerate(zip(m.V, m.N, m.C, m.K)):
+        c = np.minimum(255, np.round(np.asarray(c) / 4) * 4); k = (round(k[0] / 6) * 6 if k[0] < 252 else 255, k[1], round(k[2] / 16) * 16 if k[2] < 250 else 255, k[3]); q = (*np.round(v, 3), *np.round(np.asarray(n) / (np.linalg.norm(n) + 1e-9), 2), *c, *k)
+        if q not in seen: seen[q] = len(keep_); keep_.append((v, n, c, k))
+        new.append(seen[q])
+    m.V, m.N, m.C, m.K = [list(t) for t in zip(*keep_)]; m.I = [new[i] for i in m.I]; return m.pack()
+def keep(name, f, reach=300, foot=0, far=None): ASSETS[name] = [tidy(f(0)), tidy((far or f)(1))]; REACH[name] = reach; FOOT[name] = foot
+def wash(m, y0, y1, k=.42, low=.05, warm='#ffb562'):      # lamps at the foot of a wall: brightest just above them, fading up
+    return flood(m, lambda y: .52 * max(low, k * max(0, 1 - max(0, y - y0) / (y1 - y0)) ** 1.5), warm, .85)
+def pool(m, x, y, z, rx, ry, wall, k=.5, warm='#ffc47e', n=14):      # a lamp's light on a wall behind it: bright by the lamp, gone at its edge
+    i0 = len(m.K); c = rgb(wall) if isinstance(wall, str) else wall; T = np.linspace(0, 2 * np.pi, n + 1)[:-1]; V = [(x, y, z)] + [(x + math.cos(t) * rx * r, y + math.sin(t) * ry * r, z) for r in (.45, 1) for t in T]; C = [c * .5 + rgb(warm) * .5] + [c * .7 + rgb(warm) * .3] * n + [c] * n
+    I = [q for i in range(n) for q in (0, 1 + (i + 1) % n, 1 + i, 1 + i, 1 + (i + 1) % n, 1 + n + (i + 1) % n, 1 + i, 1 + n + (i + 1) % n, 1 + n + i)]; m.add(V, [(0, 0, -1)] * len(V), np.array(C), I); m.K[i0:] = [(round(255 * g), 0, 0, 0) for g in [k] + [k * .42] * n + [0] * n]
 def win(m, x, w, y0, y1, z, lit, far=0, bars=True, wood='#4a4740'):
-    a, b, g = ((WARM, '#ffe3b4', .95), (AMBER, WARM, .7), (NIGHT, '#4c5d82', .10))[lit]; R(m, x - w / 2, x + w / 2, y0, y1, z, a, g, .5 if lit == 2 else 0, b)
+    a, b, g = ((WARM, '#ffd896', .95), (AMBER, WARM, .7), (NIGHT, '#4c5d82', .10))[lit]; R(m, x - w / 2, x + w / 2, y0, y1, z, a, g, .5 if lit == 2 else 0, b)
     if bars and not far: R(m, x - .05, x + .05, y0, y1, z - .04, wood); [R(m, x - w / 2, x + w / 2, y, y + .07, z - .04, wood) for y in np.arange(y0 + 1.1, y1 - .4, 1.15)]
-def mirror(m, n0=0):      # what was added since n0, again turned half round: the back of a building
-    V, N, C, K, I = m.V[n0:], m.N[n0:], m.C[n0:], m.K[n0:], [i - n0 for i in m.I if i >= n0]; o = len(m.V); m.V += [np.array([-v[0], v[1], -v[2]]) for v in V]; m.N += [np.array([-n[0], n[1], -n[2]]) for n in N]; m.C += list(C); m.K += list(K); m.I += [i + o for i in I]
 def lantern(m, x, y, z, s, k=1.0, glow=1.0): m.lathe(x, y, z, [(.10 * k, 0), (.17 * k, .06 * k)], s, IRON); m.lathe(x, y + .06 * k, z, [(.15 * k, 0), (.24 * k, .5 * k), (.2 * k, .52 * k)], s, '#ffe6b4', glow); m.lathe(x, y + .56 * k, z, [(.29 * k, 0), (.13 * k, .2 * k), (.03 * k, .24 * k), (.02 * k, .38 * k)], s, IRON)
 def figure(m, x, y, z, h, far, col=LIGHT, turn=0, glow=0):      # a draped stone figure
-    s = 5 if far else 8; g = dict(glow=glow); m.lathe(x, y, z, [(h * .15, 0), (h * .17, h * .06), (h * .12, h * .35), (h * .135, h * .5), (h * .10, h * .58), (h * .145, h * .74), (h * .12, h * .8), (h * .045, h * .83)], s, col, **g); m.ball(x, y + h * .90, z, h * .07, col, 6 if not far else 4, **g)
+    s = 4 if far else 6; g = dict(glow=glow); m.lathe(x, y, z, [(h * .15, 0), (h * .17, h * .06), (h * .12, h * .35), (h * .135, h * .5), (h * .10, h * .58), (h * .145, h * .74), (h * .12, h * .8), (h * .045, h * .83)], s, col, **g); m.ball(x, y + h * .90, z, h * .07, col, 6 if not far else 4, **g)
     if not far:
-        a, b = math.cos(turn), math.sin(turn); m.rod((x + a * h * .13, y + h * .77, z + b * h * .13), (x + a * h * .24, y + h * .6, z + b * h * .24), h * .04, h * .035, 5, col); m.rod((x + a * h * .24, y + h * .6, z + b * h * .24), (x + a * h * .22, y + h * .82, z + b * h * .22), h * .035, h * .025, 5, col); m.rod((x - a * h * .13, y + h * .77, z - b * h * .13), (x - a * h * .17, y + h * .5, z - b * h * .17), h * .04, h * .03, 5, col)
+        a, b = math.cos(turn), math.sin(turn); m.rod((x + a * h * .13, y + h * .77, z + b * h * .13), (x + a * h * .24, y + h * .6, z + b * h * .24), h * .04, h * .035, 4, col); m.rod((x + a * h * .24, y + h * .6, z + b * h * .24), (x + a * h * .22, y + h * .82, z + b * h * .22), h * .035, h * .025, 4, col); m.rod((x - a * h * .13, y + h * .77, z - b * h * .13), (x - a * h * .17, y + h * .5, z - b * h * .17), h * .04, h * .03, 4, col)
 def baluster_run(m, x0, x1, y, z, h, far, col=LIGHT, step=.36, both=True, t=.3):      # a stone balustrade from x0 to x1
     m.box((x0 + x1) / 2, y + h - .16, z, x1 - x0, .16, t + .08, col); m.box((x0 + x1) / 2, y, z, x1 - x0, .14, t, col)
     if far: m.box((x0 + x1) / 2, y + .14, z, x1 - x0, h - .3, t * .35, SHADE)
@@ -48,7 +56,8 @@ def courses(m, x0, x1, y0, y1, z, far, face=1, h=.62, col=LIME):      # big dres
 def quay(far, L=6.0):      # the right bank: flags to the parapet, the wall down to the lower quay, its deck, the wall into the water, an iron ring
     m = M(1); h = L / 2 + .02
     for i in range(1 if far else 4):
-        n = 1 if far else 4; m.quad((-h + 2 * h * i / n, .05, -4.6), (-h + 2 * h * i / n, .05, .1), (-h + 2 * h * (i + 1) / n, .05, .1), (-h + 2 * h * (i + 1) / n, .05, -4.6), rgb('#b5aa95') * m.R.uniform(.92, 1.06))
+        n = 1 if far else 4
+        for j in range(1 if far else 4): w = 4.7 if far else 1.175; u = -h + 2 * h * i / n; z = -4.6 + j * w; m.quad((u, .05, z), (u, .05, z + w), (u + 2 * h / n, .05, z + w), (u + 2 * h / n, .05, z), rgb('#a59a85') * m.R.uniform(.93, 1.05))
     courses(m, -h, h, DECK, .05, .42, far); m.box(0, -.12, .4, 2 * h, .2, .34, LIGHT)
     m.quad((-h, DECK, .42), (-h, DECK, 7.9), (h, DECK, 7.9), (h, DECK, .42), '#8f8672'); m.box(0, DECK, 7.7, 2 * h, .22, .5, LIGHT); courses(m, -h, h, -7.5, DECK, 7.92, far)
     if not far:
@@ -78,8 +87,7 @@ def farquay(far, L=20.0):      # the left bank, seen across the water: a low wal
     m.box(0, .05, 9.1, 2 * h, .85, .42, LIGHT); m.box(0, -.12, 8.95, 2 * h, .18, .5, LIGHT); m.quad((-h, .06, 9), (-h, .06, 24), (h, .06, 24), (h, .06, 9), '#8a8272')
     for x in (-5, 5): m.box(x, 0, 9.1, .7, 1.05, .6, LIGHT); m.lathe(x, 1.05, 9.1, [(.12, 0), (.06, .3), (.05, 2.6)], 4, IRON); m.lathe(x, 3.6, 9.1, [(.16, 0), (.34, .62), (.05, .9)], 5, '#ffe6b4', 1)
     m.lathe(0, -3.05, 2.2, [(.1, 0), (.05, .4), (.05, 2.4)], 4, IRON); m.lathe(0, -.7, 2.2, [(.14, 0), (.28, .5), (.05, .7)], 5, '#ffdca0', 1)
-    for x in (-5, 5):      # what each lamp lays on the stone under it
-        m.add([(x - 4, -3.0, 8.96), (x + 4, -3.0, 8.96), (x + 1.2, .0, 8.96), (x - 1.2, .0, 8.96)], [(0, 0, -1)] * 4, np.array([rgb('#6e634c')] * 2 + [rgb('#e8c58c')] * 2), [0, 2, 1, 0, 3, 2], .42)
+    for x in (-5, 5): pool(m, x, -1.6, 8.94, 4.6, 1.55, np.array(rgb(LIME) * .91), .5)
     return m
 
 
@@ -109,7 +117,7 @@ def bridgelamp(far):      # a candelabrum on a pier: three lanterns
     for q in (-1, 1): m.rod((0, 2.75, 0), (q * .8, 2.95, 0), .045, .04, 4, IRON); lantern(m, q * .8, 2.95, 0, s, 1.25)
     return m
 def footbridge(far, L=132.0, W=8.0):      # one leap of iron: two flat ribs, struts, a deck that rises to meet them, timber boards, light in the handrail
-    m = M(13); n = 18 if far else 36; X = np.linspace(-L / 2, L / 2, n + 1); t = X / (L / 2); D = 1.9 * (1 - t * t); A = -3.9 + 5.1 * (1 - t * t); g = '#7f9188'
+    m = M(13); n = 16 if far else 28; X = np.linspace(-L / 2, L / 2, n + 1); t = X / (L / 2); D = 1.9 * (1 - t * t); A = -3.9 + 5.1 * (1 - t * t); g = '#7f9188'
     for z in (-2.9, 2.9):
         for i in range(n):
             for q, w, h in ((A, .5, .62),): a, b = (X[i], q[i], z), (X[i + 1], q[i + 1], z); m.quad((a[0], a[1] - h, z - w / 2), (b[0], b[1] - h, z - w / 2), (b[0], b[1], z - w / 2), (a[0], a[1], z - w / 2), g, .22, both=True); m.quad((a[0], a[1] - h, z + w / 2), (b[0], b[1] - h, z + w / 2), (b[0], b[1], z + w / 2), (a[0], a[1], z + w / 2), g, .22, both=True); m.quad((a[0], a[1] - h, z - w / 2), (a[0], a[1] - h, z + w / 2), (b[0], b[1] - h, z + w / 2), (b[0], b[1] - h, z - w / 2), g, .3, both=True)
@@ -245,7 +253,7 @@ def lv_pav(far):      # a pavilion: three bays, sculpture, a square dome of slat
     for x in (-6.8, 0, 6.8):
         big = x == 0; a = 3.4 if big else 2.5; m.quad((x + a / 2, .2, -.05), (x - a / 2, .2, -.05), (x - a / 2, 4.2, -.05), (x + a / 2, 4.2, -.05), '#ffd08a', .95); m.add([(x + math.cos(t) * a / 2, 4.2 + math.sin(t) * a / 2, -.05) for t in np.linspace(0, math.pi, 9)], [(0, 0, -1)] * 9, rgb('#ffe6b8'), [i for k in range(1, 8) for i in (0, k, k + 1)][::1], .95)
         bx(m, x - 1.6, x + 1.6, 8, 14.2, -.18, 0, LIGHT); win(m, x, 2.1, 8.6, 13.4, -.22, 0, far); win(m, x, 1.9, 16.2, 20.2, -.1, 0 if big else 1, far); m.add([(x + 2.1, 14.2, -.6), (x - 2.1, 14.2, -.6), (x, 15.6, -.6)], [(0, 0, -1)] * 3, rgb(LIGHT), [0, 1, 2]); bx(m, x - 2.1, x + 2.1, 13.95, 14.25, -.6, 0, LIGHT, under=True)
-    for x in (-10.2, -9, -4, -2.9, 2.9, 4, 9, 10.2): m.lathe(x, .9, -.55, [(.5, 0), (.42, .3), (.36, 5.2), (.5, 5.7)], 5 if far else 9, LIGHT); m.lathe(x, 7.6, -.5, [(.45, 0), (.36, .3), (.32, 6), (.46, 6.5)], 5 if far else 9, LIGHT)
+    for x in (-10.2, -9, -4, -2.9, 2.9, 4, 9, 10.2): m.lathe(x, .9, -.55, [(.5, 0), (.42, .3), (.36, 5.2), (.5, 5.7)], 5 if far else 8, LIGHT); m.lathe(x, 7.6, -.5, [(.45, 0), (.36, .3), (.32, 6), (.46, 6.5)], 5 if far else 8, LIGHT)
     for q in (-1, 1): [figure(m, q * x, 15.4, -.7, 5.2, far, turn=q) for x in (3.4, 10)]
     for y, o in ((0, .9), (6.7, .9), (14.6, .55), (21, .8), (H - .5, 1.1)): bx(m, -W / 2 - .15, W / 2 + .15, y, y + .75, -o, 0, LIGHT, under=True)
     m.add([(4.6, 21.8, -.9), (-4.6, 21.8, -.9), (-4.6, 23.4, -.9), (0, 26, -.9), (4.6, 23.4, -.9)], [(0, 0, -1)] * 5, rgb(LIGHT), [0, 1, 2, 0, 2, 3, 0, 3, 4]); figure(m, 0, 21.9, -1.3, 3.4, far); [figure(m, q * 1.9, 21.9, -1.2, 2.5, far, turn=q) for q in (-1, 1)]
@@ -256,9 +264,7 @@ def lv_pav(far):      # a pavilion: three bays, sculpture, a square dome of slat
         for s in (-1, 1): m.quad(*[(s * (W / 2 - o), H + .25 + y, z) for o, y, z in ((a, y0, .8 + a), (a, y0, D / 2), (b, y1, D / 2), (b, y1, .8 + b))], SLATE, both=True)
     m.quad((W / 2 - 4.3, H + 9.45, 5.1), (-W / 2 + 4.3, H + 9.45, 5.1), (-W / 2 + 4.3, H + 9.45, D / 2), (W / 2 - 4.3, H + 9.45, D / 2), ZINC); m.box(0, H + 9.4, 5.2, W - 8.4, .9, .3, GILT, glow=.35); [m.lathe(-5 + i * 2, H + 10.3, 5.2, [(.22, 0), (.02, .8)], 4, GILT, .35) for i in range(6)]
     m.lathe(0, H + 4.6, 1.6, [(1.9, 0), (1.9, .5), (1.4, .8), (1.35, .5)], 8 if far else 16, LIGHT, axis=(0, .2, -1)); m.lathe(0, H + 4.6, 1.2, [(1.35, 0), (.02, .02)], 16, '#ffe2a6', .9, axis=(0, .2, -1))
-    wash(m, 0, 32, .56, .17); mirror(m); V = m.V; m.V = [np.array([v[0], v[1], v[2] + 0]) for v in V]; return m
-def lv_pavilion(far):      # (both its fronts, back to back about its middle)
-    m = lv_pav(far); n = len(m.V) // 2; D = 9.2; m.V = [np.array([v[0], v[1], v[2] - D]) if i < n else np.array([v[0], v[1], v[2] + D]) for i, v in enumerate(m.V)]; return m
+    return wash(m, 0, 32, .56, .17)
 def arcfront(m, z, holes, x0, x1, top, far, col=LIME, y0=-2.5):      # a wall at z with round-headed ways through it: [(x, w, springing)]
     n = 7 if far else 16; edge = x0
     for x, w, spr in holes:
@@ -270,7 +276,7 @@ def arcfront(m, z, holes, x0, x1, top, far, col=LIME, y0=-2.5):      # a wall at
         edge = x + w / 2
     R(m, edge, x1, y0, top, z, col)
 def vault(m, x, w, spr, z0, z1, far, col='#e3cfa4', glow=.5):      # the way through: walls and a coffered barrel, lit from sconces
-    n = 7 if far else 16; T = np.linspace(math.pi, 0, n + 1); X = x + np.cos(T) * w / 2; Y = spr + np.sin(T) * w / 2; K = 1 if far else 6
+    n = 7 if far else 16; T = np.linspace(math.pi, 0, n + 1); X = x + np.cos(T) * w / 2; Y = spr + np.sin(T) * w / 2; K = 1 if far else 3
     for k in range(K):
         a, b = z0 + (z1 - z0) * k / K, z0 + (z1 - z0) * (k + 1) / K
         for i in range(n): m.quad((X[i], Y[i], b), (X[i], Y[i], a), (X[i + 1], Y[i + 1], a), (X[i + 1], Y[i + 1], b), rgb(col) * (1.0 if (i + k) % 2 else .86), glow * (1.0 if (i + k) % 2 else .8), both=True)
@@ -283,7 +289,7 @@ def lv_gate(far):      # the passage the ride goes through: one broad arch and t
     for x in (-12.5, -4.2, 4.2, 12.5): win(m, x, 2.0, 14.2, 17.8, -.06, 0, far)
     bx(m, -15, 15, H - 1.2, H - .3, -.9, 0, LIGHT, under=True); baluster_run(m, -15, 15, H - .3, -.4, 1.0, 1, LIGHT); slope(m, -15, 15, H - .3, H + 5.2, .5, 2.6, SLATE); m.quad((15, H + 5.2, 2.6), (-15, H + 5.2, 2.6), (-15, H + 6.6, D), (15, H + 6.6, D), ZINC); wash(m, 0, 23, .6, .2)
     for x, w, spr in HOLES: vault(m, x, w, spr, 0, D, far)
-    n = len(m.V); mirror(m); m.V = [np.array([v[0], v[1], v[2] - D]) if i < n else np.array([v[0], v[1], v[2] + D]) for i, v in enumerate(m.V)]; return m
+    return m
 def pyramid(far):      # glass in a net of lozenges, the hall below glowing up through it
     m = M(90); S_, H = 24.0, 29.0; n = 9 if far else 18; C = [(S_, -S_), (-S_, -S_), (-S_, S_), (S_, S_)]; c0, c1, c2 = rgb('#ffcf86'), rgb('#ffe4b0'), rgb('#9fc0dc')
     m.box(0, -1.5, 0, 2 * S_ + 2.4, 1.75, 2 * S_ + 2.4, '#cfc6b4')
@@ -331,14 +337,15 @@ def horse(m, x, y, z, k, col, far, step=0):      # it looks out along −z
     m.rod((x, y + 1.5 * k, z + .86 * k), (x, y + .7 * k, z + 1.18 * k), .1 * k, .04 * k, 5, col)
 def carrousel(far):      # the small arch of the court: rose columns, three ways, reliefs, soldiers on its cornice, four horses and a gilded car
     m = M(96); D = 4.6; hs = [(-7.1, 3.6, 4.6), (0, 6.8, 6.2), (7.1, 3.6, 4.6)]; arcfront(m, 0, hs, -11.5, 11.5, 11, far)
-    for x in (-10.2, -4.35, 4.35, 10.2): bx(m, x - .85, x + .85, 0, 1.6, -1.7, 0, LIGHT); m.lathe(x, 1.6, -.95, [(.55, 0), (.44, .3), (.38, 7.3), (.62, 8.1)], 6 if far else 12, '#c98f80', gloss=.4); bx(m, x - .75, x + .75, 9.7, 11.6, -1.7, 0, LIGHT); figure(m, x, 11.6, -.95, 2.9, far)
+    for x in (-10.2, -4.35, 4.35, 10.2): bx(m, x - .85, x + .85, 0, 1.6, -1.7, 0, LIGHT); m.lathe(x, 1.6, -.95, [(.55, 0), (.44, .3), (.38, 7.3), (.62, 8.1)], 6 if far else 9, '#c98f80', gloss=.4); bx(m, x - .75, x + .75, 9.7, 11.6, -1.7, 0, LIGHT); figure(m, x, 11.6, -.95, 2.9, far)
     for x in (-7.1, 7.1): bx(m, x - 1.7, x + 1.7, 7.5, 9.6, -.22, 0, LIGHT); [figure(m, x - 1.1 + i * .55, 7.6, -.3, 1.75, 1) for i in range(0 if far else 5)]
     bx(m, -11.9, 11.9, 9.7, 10.2, -.5, 0, LIGHT, under=True); bx(m, -12.1, 12.1, 11.0, 11.6, -.9, 0, LIGHT, under=True); R(m, -11.5, 11.5, 11.6, 14.6, 0, LIME); bx(m, -3.4, 3.4, 12.1, 14.1, -.12, 0, '#c98f80'); bx(m, -11.8, 11.8, 14.6, 15.2, -.5, D, LIGHT, under=True)
     for q in (-1, 1): m.quad(*[(q * 11.5, y, z) for y, z in ((-2.5, 0), (-2.5, D), (14.6, D), (14.6, 0))], LIME, both=True)
     wash(m, 0, 17, .62, .24)
     for x, w, spr in hs: vault(m, x, w, spr, 0, D, far, glow=.55)
-    n = len(m.V); mirror(m); m.V = [np.array([v[0], v[1], v[2] - D]) if i < n else np.array([v[0], v[1], v[2] + D]) for i, v in enumerate(m.V)]; n = len(m.V)
-    m.box(0, 15.2, 0, 9, .7, 6, LIGHT); br = '#7d9a80'; [horse(m, -2.7 + i * 1.8, 15.9, -.9 - (.35 if i in (1, 2) else 0), 1.45, br, far, i % 2) for i in range(4)]; m.lathe(0, 16.5, 2.2, [(.9, 0), (1.1, .5), (1.05, 1.5), (.9, 1.55)], 6 if far else 12, GILT); figure(m, 0, 17.0, 2.1, 3.3, far, GILT); [m.ring(q * 1.25, 16.7, 2.4, .75, .08, 12, GILT, axis=(1, 0, 0), sides=4) for q in (-1, 1)]; [figure(m, q * 4.1, 15.9, .6, 3.0, far, GILT, turn=q) for q in (-1, 1)]
+    return m
+def quadriga(far):
+    m = M(97); n = 0; m.box(0, 15.2, 0, 9, .7, 6, LIGHT); br = '#7d9a80'; [horse(m, -2.7 + i * 1.8, 15.9, -.9 - (.35 if i in (1, 2) else 0), 1.45, br, far, i % 2) for i in range(4)]; m.lathe(0, 16.5, 2.2, [(.9, 0), (1.1, .5), (1.05, 1.5), (.9, 1.55)], 6 if far else 12, GILT); figure(m, 0, 17.0, 2.1, 3.3, far, GILT); [m.ring(q * 1.25, 16.7, 2.4, .75, .08, 12, GILT, axis=(1, 0, 0), sides=4) for q in (-1, 1)]; [figure(m, q * 4.1, 15.9, .6, 3.0, far, GILT, turn=q) for q in (-1, 1)]
     for i in range(n, len(m.V)): m.K[i] = (max(m.K[i][0], 95), 0, m.K[i][2], 0)
     return m
 
@@ -383,19 +390,20 @@ def gate(far):      # a way into the garden, 11 m wide: stone piers with urns an
     for i, v in enumerate(m.V):
         if tuple(np.round(m.C[i])) == tuple(rgb(GILT)): m.K[i] = (120, 0, 160, 0)
     return wash(m, 0, 7, .4, .06)
-def clipped(kind):      # a lime clipped to a box, its trunk clear to three metres
+def clipped(kind):      # a lime clipped to a box, its trunk clear to three metres; leaves stand off its faces and its edges
     def f(far):
-        m = M(130 + kind); s = 6 if far else 9; w, d, y0, y1 = 4.6, 4.2, 2.9, 7.4; m.lathe(0, 0, 0, [(.34, 0), (.2, .35), (.16, 3.2)], s, '#4d4036'); n = 3 if far else 6; c = [rgb(q) for q in ('#4b6d35', '#5c8040', '#3f5f2e')]
-        J = {}
-        def pt(i, j, k):      # the box's surface, a little rough
-            if (i, j, k) not in J: J[i, j, k] = np.array([(-.5 + i / n) * w, y0 + (y1 - y0) * j / n, (-.5 + k / n) * d]) + m.R.normal(size=3) * (.13 if not far else .08)
-            return J[i, j, k]
+        m = M(130 + kind); s = 6 if far else 9; w, d, y0, y1 = 4.8, 4.4, 2.9, 7.5; m.lathe(0, 0, 0, [(.34, 0), (.2, .35), (.16, 3.2)], s, '#4d4036'); n = 3 if far else 7; c = [rgb(q) for q in ('#4b6d35', '#5a7d3f', '#43642f')]; J, mid = {}, np.array([0, (y0 + y1) / 2, 0]); size = np.array([w, y1 - y0, d]) / 2
+        def pt(q):
+            if q not in J:
+                u = np.array(q) / n * 2 - 1; r = np.linalg.norm(u); u = u * (1 - .05 * max(0, r - 1.1)); v = mid + u * size + m.R.normal(size=3) * .07; lo = (v[1] - y0) / (y1 - y0); J[q] = (v, u ** 5 + u * .25 + m.R.normal(size=3) * .28, c[m.R.integers(3)] * (.52 + .58 * lo) * m.R.uniform(.8, 1.2))
+            return J[q]
+        def face(*q): V = [pt(k) for k in q]; m.add([v[0] for v in V], [v[1] for v in V], np.array([v[2] for v in V]), [0, 1, 2, 0, 2, 3])
         for a in range(n):
-            for b in range(n):
-                for q in ([(0, a, b), (0, a, b + 1), (0, a + 1, b + 1), (0, a + 1, b)], [(n, a, b), (n, a + 1, b), (n, a + 1, b + 1), (n, a, b + 1)], [(a, b, 0), (a, b + 1, 0), (a + 1, b + 1, 0), (a + 1, b, 0)], [(a, b, n), (a + 1, b, n), (a + 1, b + 1, n), (a, b + 1, n)], [(a, n, b), (a, n, b + 1), (a + 1, n, b + 1), (a + 1, n, b)], [(a, 0, b), (a + 1, 0, b), (a + 1, 0, b + 1), (a, 0, b + 1)]):
-                    p = [pt(*k) for k in q]; mid = sum(p) / 4; low = (mid[1] - y0) / (y1 - y0); col = c[m.R.integers(3)] * (.62 + .5 * low) * m.R.uniform(.88, 1.12); m.quad(*p, col)
+            for b in range(n): face((0, a, b), (0, a, b + 1), (0, a + 1, b + 1), (0, a + 1, b)); face((n, a, b), (n, a + 1, b), (n, a + 1, b + 1), (n, a, b + 1)); face((a, b, 0), (a, b + 1, 0), (a + 1, b + 1, 0), (a + 1, b, 0)); face((a, b, n), (a + 1, b, n), (a + 1, b + 1, n), (a, b + 1, n)); face((a, n, b), (a, n, b + 1), (a + 1, n, b + 1), (a + 1, n, b)); face((a, 0, b), (a + 1, 0, b), (a + 1, 0, b + 1), (a, 0, b + 1))
+        for _ in range(0 if far else 260):      # sprays of leaves
+            u = m.R.uniform(-1, 1, 3); k = m.R.choice([0, 2, 0, 2, 1]); u[k] = m.R.choice([-1, 1]) if k != 1 else 1; v = mid + u * size * 1.01; o = u * [k == 0, k == 1, k == 2]; t = np.cross(o, m.R.normal(size=3)); t /= np.linalg.norm(t) + 1e-6; e = np.cross(o, t); q = m.R.uniform(.13, .3); lo = (v[1] - y0) / (y1 - y0); nn = o + m.R.normal(size=3) * .35; m.add([v - t * q, v + e * q * .6 + o * .1, v + t * q + o * .16, v - e * q * .6 + o * .1], [nn] * 4, c[m.R.integers(3)] * (.62 + .62 * lo) * m.R.uniform(.85, 1.25), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
         for i, v in enumerate(m.V):      # (lamps in the garden catch the undersides)
-            if v[1] < y0 + 1.2 and v[1] > 1: m.K[i] = (28, 0, 0, 0); m.C[i] = m.C[i] * .8 + rgb('#e8c070') * .16
+            if 1 < v[1] < y0 + 1: k = 1 - max(0, v[1] - y0); m.K[i] = (round(34 * k), 0, 0, 0); m.C[i] = m.C[i] * (1 - .25 * k) + rgb('#c9a24e') * .2 * k
         return m
     return f
 def statue(kind):
@@ -418,8 +426,8 @@ def toyboat(kind):
     return f
 def chair(far): m = M(170); g = '#4f7a5a'; m.box(0, .42, 0, .44, .04, .42, g); m.quad((-.22, .46, .2), (.22, .46, .2), (.22, .92, .32), (-.22, .92, .32), g, both=True); [m.rod((a * .2, 0, b * .19), (a * .2, .43, b * .19), .018, .018, 4, g) for a in (-1, 1) for b in (-1, 1)]; return m
 def terrace(far, L=6.0):      # the garden's terrace over the river road: a wall of dressed stone, panelled, a balustrade on it
-    m = M(180); h = L / 2 + .01; courses(m, -h, h, -1, 2.5, 0, far, -1, .58); bx(m, -h, -h + .7, -1, 2.6, -.22, 0, LIGHT); bx(m, -h, h, 2.5, 2.74, -.22, .5, LIGHT, under=True); bx(m, -h, h, -1, .35, -.14, 0, LIGHT); baluster_run(m, -h + .6, h, 2.74, .1, .95, far, LIGHT, .4); m.box(-h + .3, 2.74, .1, .66, 1.05, .55, LIGHT); m.quad((-h, 2.72, .3), (-h, 2.72, 12), (h, 2.72, 12), (h, 2.72, .3), '#a89a78'); m.lathe(-h + .35, 1.6, -.42, [(.05, 0), (.12, .1), (.17, .45), (.02, .6)], 5, '#ffe2a8', 1)
-    if True: m.add([(-h + 2.2, -.2, -.02), (-h - .0, -.2, -.02), (-h + .0, 2.2, -.02), (-h + 1.2, 2.2, -.02)], [(0, 0, -1)] * 4, np.array([rgb('#8a7a5c'), rgb('#c4a878'), rgb('#e8c58c'), rgb('#b09a72')]), [0, 1, 2, 0, 2, 3], .34)
+    m = M(180); h = L / 2 + .01; courses(m, -h, h, -1, 2.5, 0, far, -1, .58); bx(m, -h, -h + .7, -1, 2.6, -.22, 0, LIGHT); bx(m, -h, h, 2.5, 2.74, -.22, .5, LIGHT, under=True); bx(m, -h, h, -1, .35, -.14, 0, LIGHT); baluster_run(m, -h + .6, h, 2.74, .1, .95, far, LIGHT, .4); m.box(-h + .3, 2.74, .1, .66, 1.05, .55, LIGHT); m.quad((-h, 2.72, .3), (-h, 2.72, 12), (h, 2.72, 12), (h, 2.72, .3), '#a89a78')
+    pool(m, .35, 1.25, -.02, 2.3, 1.2, np.array(rgb(LIME) * .955), .55); m.lathe(.35, 1.75, -.3, [(.05, 0), (.12, .1), (.17, .42), (.02, .55)], 5, '#ffe2a8', 1)
     return m
 def urn(far): m = M(181); m.lathe(0, 0, 0, [(.42, 0), (.2, .25), (.2, .4), (.62, .9), (.74, 1.35), (.66, 1.4)], 7 if far else 12, LIGHT); [m.ball(math.cos(i * 1.26) * .32, 1.5, math.sin(i * 1.26) * .32, .3, ['#c2506a', '#d96a7a', '#5a7f42', '#e8a0a8', '#4c7038'][i], 6) for i in range(5)]; return m
 
@@ -433,7 +441,7 @@ def build():
     for k in range(5): keep(f'sn_house{k}', house(k), 1600)
     keep('sn_orsay', orsay_bay, 1600); keep('sn_clock', orsay_clock, 1700); keep('sn_temple', temple, 1600); keep('sn_dome', dome, 1700)
     for k in range(3): keep(f'sn_lv{k}', lv_bay(k), 900)
-    keep('sn_lvpav', lv_pavilion, 1000); keep('sn_lvgate', lv_gate, 900); keep('sn_pyr', pyramid, 1000); keep('sn_pyr2', smallpyr, 500); keep('sn_basin', basin, 450); keep('sn_clamp', court_lamp, 700); keep('sn_star', star, 300); keep('sn_strip', strip, 260); keep('sn_carr', carrousel, 900)
+    keep('sn_lvpav', lv_pav, 1000); keep('sn_lvgate', lv_gate, 900); keep('sn_pyr', pyramid, 1000); keep('sn_pyr2', smallpyr, 500); keep('sn_basin', basin, 450); keep('sn_clamp', court_lamp, 700); keep('sn_star', star, 300); keep('sn_strip', strip, 260); keep('sn_carr', carrousel, 900); keep('sn_quad', quadriga, 900)
     for k in range(4): keep(f'sn_riv{k}', rivoli(k), 700)
     keep('sn_rivend', rivoli_end, 700); keep('sn_rail', rail, 330); keep('sn_gate', gate, 420)
     for k in range(2): keep(f'sn_clip{k}', clipped(k), 420, 1)
@@ -443,7 +451,7 @@ def build():
 
 def main():
     build(); f = P('models/paris/seine.json'); json.dump({'format': 'bikefree-street-kit-1', 'note': 'tools/paris/seine_kit.py', 'assets': ASSETS, 'reach': REACH, 'foot': FOOT, 'strings': {}, 'glow': {}}, open(f, 'w'), separators=(',', ':'))
-    for n, L in ASSETS.items(): print(f'{n:14s} {len(base64.b64decode(L[0]["i"])) // 6:6d} {len(base64.b64decode(L[1]["i"])) // 6:6d}', end='   ')
+    for n, L in ASSETS.items(): print(f'{n:14s} {len(gzip.compress(json.dumps(L).encode())) // 1024:4d}K {len(base64.b64decode(L[0]["i"])) // 6:6d} {len(base64.b64decode(L[1]["i"])) // 6:6d}', end='   ')
     print('\n', len(ASSETS), 'things,', os.path.getsize(f) // 1024, 'KB,', len(gzip.compress(open(f, 'rb').read())) // 1024, 'KB zipped')
 
 

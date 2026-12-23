@@ -154,18 +154,19 @@ def apply(S, api):
 
     # ---- the palace: two long wings, the ride through an arch in each, a third closing the court; pavilions where they turn
     N, S_ = (1141, 1406), (1043, 1614)
+    def both(asset, x, zz, nx, nz, half, y, scale=1): [put(asset, x + nx * q * half * scale, zz + nz * q * half * scale, rot(nx * q, nz * q), y, 13430, **({} if scale == 1 else {'scale': scale})) for q in (1, -1)]      # a front, and the same again for the back
     def wing(c, face, base, runs, pavs):
         n = (v[0] * face, v[1] * face)
         for a, b in runs:
             for i, d in enumerate(span(a, b, 6)):
                 for q in (1, -1): x, zz = c[0] + u[0] * d + n[0] * 8 * q, c[1] + u[1] * d + n[1] * 8 * q; put('sn_lv%d' % ((0, 2, 0, 1)[i % 4] if q > 0 else (1, 0)[i % 2]), x, zz, rot(n[0] * q, n[1] * q), base, 13430)
-        for d in pavs: put('sn_lvpav', c[0] + u[0] * d, c[1] + u[1] * d, rot(*n), base, 13430)
+        for d in pavs: both('sn_lvpav', c[0] + u[0] * d, c[1] + u[1] * d, *n, 9.2, base)
     wing(N, 1, 34.4, [(-222.6, -36.6), (36.6, 114.6), (136.2, 214.2)], (-233.4, -25.8, 25.8, 125.4, 223)); wing(S_, -1, 32.6, [(-174.6, -36.6), (36.6, 114.6), (136.2, 214.2)], (-185.4, -25.8, 25.8, 125.4, 223))
-    for c, face, y in ((N, 1, 35.0), (S_, -1, 32.2)): put('sn_lvgate', *c, rot(v[0] * face, v[1] * face), y + .1, 13300 if face < 0 else 13530)
+    for c, face, y in ((N, 1, 35.0), (S_, -1, 32.2)): both('sn_lvgate', *c, v[0], v[1], 8, y + .1)
     e = court(222, 0)
     for q in (-1, 1):
         for i, d in enumerate(span(10.8, 106.8, 6)): put('sn_lv%d' % (0, 2, 0, 1)[i % 4], e[0] + v[0] * d * q - u[0] * 8, e[1] + v[1] * d * q - u[1] * 8, rot(-u[0], -u[1]), 33.3, 13430)
-    put('sn_lvpav', *e, rot(-u[0], -u[1]), 33.3, 13430, scale=1.12)
+    both('sn_lvpav', *e, *u, 9.2, 33.3, 1.12)
     # the court: the pyramid, its little ones, pools with jets, lamps, a star of two stones each side of the road, bands across the flags
     G0 = 33.34; pyr = 82; r = rot(-u[0], -u[1]); put('sn_pyr', *court(pyr, 0), r, G0, 13430)
     for a, b in ((pyr + 4, -45), (pyr + 4, 45), (pyr + 42, 0)): put('sn_pyr2', *court(a, b), r, G0, 13430)
@@ -175,7 +176,7 @@ def apply(S, api):
     for b in range(-96, 97, 16):
         for a in (30, 42, 54, 66, 78, 90, 102): put('sn_strip', *court(a, b), along(*u), G0, 13430) if not (abs(b) < 34 and a > 46) and not (b == 0) else None
     # the small arch with its horses, on the axis, forty paces from the road; the garden behind it
-    put('sn_carr', *court(-66, 0), rot(u[0], u[1]), G0 - .05, 13430, scale=1.3)
+    both('sn_carr', *court(-66, 0), *u, 4.6, G0 - .05, 1.3); put('sn_quad', *court(-66, 0), rot(u[0], u[1]), G0 - .05, 13430, scale=1.3)
     for b in (-1, 1): [put('sn_clamp', *court(a, b * w), 0, G0, 13430) for a, w in ((-34, 26), (-34, 60), (-78, 30))]; [put(f'sn_stat{i % 2}', *court(-50 - i * 6, b * (26 + i * 13)), rot(u[0], u[1]), G0, 13430, scale=1.15) for i in range(4)]
     for b in (-1, 1):
         for i in range(7): [put(f'sn_clip{(i + j) % 2}', *court(-92 - j * 8, b * (24 + i * 7.6)), r, G0 - .1, 13430) for j in range(2)]
