@@ -56,7 +56,7 @@ test('the regions’ animals: every kind named is in the kit, herds stand clear 
   const { planHerds, herdsFor } = await import('../js/world/toolbox/life/regional-herds.js');
   for (const c of Object.keys(REGIONS).filter((k) => !['usa', 'taiwan', 'isleofman', 'default'].includes(k))) for (const g of herdsFor(c)) for (const k of g.k) { assert.ok(ANIMALS[k], k); assert.ok(animalGeometry(k).index.count / 3 < 1800, k); }
   const long = { xs: Array.from({ length: 1001 }, (_, i) => i * 10), zs: new Array(1001).fill(0) };
-  const ix = { nearest: (x, z, r) => (Math.abs(z) <= r ? { d: Math.abs(z), i: 0 } : null) }, L = { heightAt: () => 5, isWater: (x) => x > 4000 && x < 6000, frameAt: (s) => ({ x: s, y: 5, z: 0, fx: 1, fz: 0 }) };
+  const ix = { ...long, nearest: (x, z, r) => (Math.abs(z) <= r ? { d: Math.abs(z), i: Math.max(0, Math.min(1000, Math.round(x / 10))) } : null) }, L = { heightAt: () => 5, isWater: (x) => x > 4000 && x < 6000, frameAt: (s) => ({ x: s, y: 5, z: 0, fx: 1, fz: 0 }) };
   const plan = planHerds(L, { total: 10000, dist: long.xs }, ix, { groups: herdsFor('peru'), buildings: [{ x: 1000, z: 20, r: 10 }] });
   assert.ok(plan.length >= 5); for (const g of plan) for (const a of g.list) { assert.ok(Math.abs(a.z) > 8.5); assert.ok(!(a.x > 4000 && a.x < 6000)); assert.ok(Math.hypot(a.x - 1000, a.z - 20) > 20); }
 });
