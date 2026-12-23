@@ -736,7 +736,7 @@ export class RaceDay {
     let R = 0;
     if (this.nearCrowd) {
       const list = [];
-      for (const b of this.frontBuckets || []) for (const p of b.people) { const d = Math.hypot(p.x - cam.x, p.y - cam.y, p.z - cam.z); if (d < this.frontR + SWAP_M && inView.sees(p.x, p.y + .9, p.z, 2.5)) list.push([d, p]); }
+      for (const b of this.frontBuckets || []) for (const p of b.people || []) { const d = Math.hypot(p.x - cam.x, p.y - cam.y, p.z - cam.z); if (d < this.frontR + SWAP_M && inView.sees(p.x, p.y + .9, p.z, 2.5)) list.push([d, p]); }
       list.sort((a, b) => a[0] - b[0]);
       // [tokyo marquee, 19 Dec] (owner: "this issue keeps happening. They're illuminated") In a dense crowd the figures run out at 7 m, not 12: the light eases from wherever the switch
       // really is, and the switch moves smoothly — a step in either is people lighting up.

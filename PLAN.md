@@ -4149,6 +4149,13 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.54.0 — Paris, the Pittsburgh treatment (branch `treat-paris-test`, 23 Dec)
+- [x] The first route brought to Pittsburgh's level: gold evening turning to blue hour along the ride, one clean surface of setts and asphalt with kerbs and side streets, the Sacré-Cœur, Étoile, Concorde, the Seine, the Louvre and the Rue de Rivoli rebuilt, a fly-past on the last straight and fireworks at a race finish (`tools/paris/`, `models/paris/`)
+- [x] Shared, only where a scene asks: `rideLight`, `flypast`, `fireworks`, street kits, evening windows (`cityBlocks.live`), `road.summer`, avenue `link` and `lines`
+- [x] Every route: far spectators at about a quarter of the triangles, far balcony rails as an even veil, no dark strip under the rider on lamp-lit roads
+- [ ] Ride it on the Mac and a phone: frame rate, the fly-past in motion, Light quality
+- [ ] Roadside boards on the other routes show riders their blank back (`front: true` in the boards turns them)
+
 ## v1.53.0 — Pittsburgh: Oakland, third polish, and the ride photo (branch `pittsburgh-polish-3-test`, 23 Dec)
 - [x] Game night at the ballpark, new row houses and mills, streets no longer end in houses, buried people and blue-skinned riders fixed, Phipps floor, the Cut, lap join, sleigh and Cathedral views; blue hour only; the parked snowplow (PR #295)
 - [x] The ride's own photo on the three Pittsburgh routes, taken at the best view ridden past, saved or shared from the summary (`js/ride-photo.js`, `js/app/ride-photo.js`)

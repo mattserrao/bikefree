@@ -327,6 +327,14 @@ def paris():
     BC = REGIONS['paris']['houses']
     old_town(S, [(LEPIC + 14, 4600), (4960, 5130), (5400, 6520, BC, {'walkM': 4})], region='montmartre', seed=13, sun=(19, 262), baked='golden', colours={'top': '#4a84c8', 'horizon': '#e4d4bc', 'sun': '#ffd09a', 'hemiSky': '#e9e6e0', 'hemiGround': '#a3978a'}, hemiI=1.5, sunI=3.1, exposure=1.04, saturation=.97, air=.35, lines=True, bounce=.24,
              busy=[(LEPIC, 4200), (4480, 5300)], grade={'saturation': .98, 'contrast': .08, 'warm': .08, 'lift': .015, 'sun': 1.12, 'sky': 1.0}, open=[[48.88739, 2.33722, 9], [48.88671, 2.34302, 30]])
+    # [paris treatment, 23 Dec 2026] each part of the lap has a file of its own (tools/paris/<area>.py: apply(S, api)); the road first, the light last
+    import importlib
+    S['street'] = {'kit': 'models/paris/street.json', 'kits': [], 'signals': False, 'roofs': {'nearM': 90, 'maxH': 60}, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'items': [], 'movers': []}
+    S['streetPeople'] = {'seed': 75, 'zones': []}
+    z = lambda a, b, **o: {'fromM': a, 'toM': b, **o}; it = lambda asset, m, sd='right', **o: {'asset': asset, 'atM': m, 'side': sd, **o}
+    api = dict(END=END, FIN=FIN, z=z, it=it, put=put, at=at, pinned=pinned, R=random.Random(1975), ROOT=I.ROOT)
+    for area in ('road', 'montmartre', 'champs', 'seine', 'light'): importlib.import_module(f'paris.{area}').apply(S, api)
+    if not S['place']: S['kits'] = []      # (its old landmarks are all built anew: that file need not be fetched)
     return S
 
 

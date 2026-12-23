@@ -945,7 +945,7 @@ export const MAPS = {
     },
   },
   paris: {
-    kind: 'scene', name: 'Paris', banner: FR,
+    kind: 'scene', name: 'Paris', banner: { ...FR, finish: 'FIN DU SPRINT' },   // (the ride's one ARRIVÉE is at 16,130 m)
     climbs: [{ name: 'Butte Montmartre', sub: 'Rue Lepic → the Sacré-Cœur', fromM: 3640, toM: 4790, slackM: 120 }],
     sprints: [{ name: 'Champs-Élysées', sub: 'Sprint', a: 15000, b: 16130, lengthM: 800, maxAvg: 5 }, { name: 'Boulevard des Batignolles', sub: 'Sprint', a: 7000, b: 9700, lengthM: 800, maxAvg: 3 }],
     achievements(ctx) {

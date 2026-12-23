@@ -1,0 +1,45 @@
+// The light of a ride that runs from late sun into the blue hour (routes.js "rideLight"), without a stutter: every sky it needs is worked out before the start,
+// a step only blends two of them (on logarithms, as the eye sees it), and the steps are small. The city's lamps follow the same clock (terrain.setDusk). [paris treatment, 23 Dec 2026]
+//
+//   rideLight: { turnAz: where the clouds' bright side is held, keys: [{ atM, look }, …] }      each look goes on from the one before it; dusk 0–1: how far the sky has gone over to the blue hour; lamps 0–1; glow: that sky's strength; sunK: how much of the sun's strength is left where pale stone would burn out
+//   const L = new RideLight(world, cfg)      await L.prepare() · L.frame() once a frame · L.sky() in place of sky.js lightSky()
+import * as THREE from '../../vendor/three.js';
+import { G, SUN } from './lit.js';
+import { skyTable, sunColour, duskAt, DUSK_SUN, skyMean } from './sky.js';
+
+const W = 128, H = 64, STEP_M = 12, ENV_M = 36, T = THREE.DataUtils.toHalfFloat, F = THREE.DataUtils.fromHalfFloat, ln = (v) => Math.log(Math.max(1e-5, v)), ease = (k) => k * k * (3 - 2 * k), dir = (el, az, o) => { const e = el * Math.PI / 180, a = az * Math.PI / 180; return o.set(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)); };
+/** the look between two keys: numbers and lists go over evenly, the rest halfway        pure */
+export const between = (a, b, k) => (typeof b === 'number' ? (a ?? 0) + (b - (a ?? 0)) * k : Array.isArray(b) ? b.map((v, i) => between(a?.[i], v, k)) : k > .5 ? b : a);
+/** each key's look whole: what it does not say goes on from the one before        pure */
+export function fullKeys(base, keys) { let l = { ...base }; return keys.map((q) => ({ atM: q.atM, look: (l = { ...l, ...q.look }) })); }
+/** where the ride is between its keys → [i, k]        pure */
+export function spanAt(keys, s) { let i = 0; while (i < keys.length - 2 && s >= keys[i + 1].atM) i++; const a = keys[i].atM, b = keys[i + 1].atM; return [i, ease(Math.max(0, Math.min(1, (s - a) / Math.max(1, b - a))))]; }
+
+export class RideLight {
+  constructor(world, cfg) { this.w = world; this.cfg = cfg; this.keys = fullKeys(world.looks.own, cfg.keys); this.s = NaN; this.envS = NaN; this.sunAt = new THREE.Vector3(9, 9, 9); this.landAt = new THREE.Vector3(9, 9, 9); this.D = new Float32Array(W * H * 3); this.ready = false; this.lap = 0; }
+  /** The skies of its keys, each with the sun at the middle of the picture (sun: its height alone), as logarithms. */
+  async prepare() {
+    const had = SUN.clone(), sky = new Map(); for (const q of this.keys) { const el = q.look.sun[0]; if (q.look.dusk >= 1 || sky.has(el)) continue; const e = el * Math.PI / 180; SUN.set(Math.cos(e), Math.sin(e), 0); const t = skyTable(W, H), h = t.image.data, o = new Float32Array(W * H * 3); for (let i = 0; i < W * H; i++) for (let c = 0; c < 3; c++) o[i * 3 + c] = ln(F(h[i * 4 + c])); t.dispose(); sky.set(el, { sky: o, sun: sunColour().toArray().map(ln) }); SUN.copy(had); await new Promise((r) => setTimeout(r, 0)); }
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const c = duskAt((j / (H - 1)) ** 2, .5 + .5 * Math.cos(((i + .5) / W) * Math.PI * 2)); for (let n = 0; n < 3; n++) this.D[(j * W + i) * 3 + n] = ln(c[n]); }
+    const dusk = DUSK_SUN.map(ln); for (const q of this.keys) { const k = q.look.dusk || 0, d = sky.get(q.look.sun[0]), g = ln(q.look.glow ?? 1); q.sky = k >= 1 ? this.D : k > 0 ? d.sky.map((v, i) => v + (this.D[i] + g - v) * k) : d.sky; if (k >= 1 && g) q.sky = this.D.map((v) => v + g); q.sun = d && k < 1 ? d.sun.map((v, i) => v + (dusk[i] + g - v) * k) : dusk.map((v) => v + g); const b = ln(q.look.sunK ?? 1); if (b) q.sun = q.sun.map((v) => v + b); }
+    this.ready = true; this.frame(true);
+  }
+  /** The way along the ride; round again after its end it stays evening. */
+  _at() { const w = this.w, s = w.s || 0, end = w.route.turnS || w.route.dist.at(-1), last = this.keys.at(-1).atM; if (this.was > end - 400 && s < 400 && (w.source?.().ridden ?? 0) > end) this.lap = 1; else if (s > 400 && s < last && Math.abs(s - this.was) > 400) this.lap = 0; this.was = s; return this.lap ? last : s; }
+  frame(force = false) {
+    const w = this.w; if (!this.ready || w.lookKey2 !== 'own') { if (w.lookKey2 !== 'own') this.s = NaN; return; } const s = this._at(); if (!force && Math.abs(s - this.s) < STEP_M) return; const far = !(Math.abs(s - this.s) < 300); this.s = s;
+    const [i, k] = spanAt(this.keys, s), A = this.keys[i], B = this.keys[i + 1], n = this.n = [i, k], l = { ...A.look }; if (n[0] === this.n0 && n[1] === this.k0 && !force) return; this.n0 = i; this.k0 = k; for (const f in B.look) l[f] = between(A.look[f], B.look[f], k);
+    // the sun goes in steps of half a degree (each has the trees' shade worked out again), wider ones once its disc is gone
+    l.cleared = true; const want = dir(l.sun[0], l.sun[1], new THREE.Vector3()), step = l.dusk > .6 ? .045 : .009; const held = !force && this.sunAt.distanceTo(want) < step; if (!held) { this.sunAt.copy(want); this.sunIs = l.sun; } l.sun = this.sunIs;
+    w.looks.own = l; w._setLook('own'); G.uSkyTurn.value = -Math.atan2(-Math.cos(this.cfg.turnAz * Math.PI / 180), Math.sin(this.cfg.turnAz * Math.PI / 180)) / (Math.PI * 2);
+    if (force || far || Math.abs(s - this.envS) >= ENV_M || k === 0 || k === 1) { this.envS = s; w._light(); } else { this.sky(); w._sunLight(); }
+    if (this.landAt.distanceTo(SUN) > .035) { this.landAt.copy(SUN); w.land?.setSun(SUN.toArray()); }
+  }
+  /** The blend into the sky's own picture, turned to where the sun is. */
+  sky() {
+    if (!this.n) return; const [i, k] = this.n, a = this.keys[i], b = this.keys[i + 1], P = a.sky, Q = b.sky; if (G.uSky.value?.userData.ride !== this) { G.uSky.value?.dispose(); const t = G.uSky.value = new THREE.DataTexture(new Uint16Array(W * H * 4), W, H, THREE.RGBAFormat, THREE.HalfFloatType); t.userData.ride = this; t.wrapS = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; for (let q = 3; q < W * H * 4; q += 4) t.image.data[q] = T(1); }
+    const h = G.uSky.value.image.data, turn = (((Math.atan2(SUN.z, SUN.x) / (Math.PI * 2)) * W) % W + W) % W, t0 = Math.floor(turn), f = turn - t0, row = new Float32Array(W * 3);
+    for (let j = 0; j < H; j++) { const o = j * W * 3; for (let q = 0; q < W * 3; q++) row[q] = Math.exp(P[o + q] + (Q[o + q] - P[o + q]) * k); for (let x = 0; x < W; x++) { const u = ((x - t0 + W * 2) % W) * 3, v = ((x - t0 - 1 + W * 2) % W) * 3, d = (j * W + x) * 4; for (let c = 0; c < 3; c++) h[d + c] = T(row[u + c] * (1 - f) + row[v + c] * f); } }
+    G.uSky.value.needsUpdate = true; G.uSunCol.value.setRGB(...a.sun.map((v, c) => Math.exp(v + (b.sun[c] - v) * k))); skyMean();
+  }
+}

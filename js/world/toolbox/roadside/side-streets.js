@@ -6,7 +6,7 @@
 //     T.gaps[-1 | 1]  [[from, to, first, last]] m where that side's kerb, pavement and snow stop · T.kerbAt(s, side) how far out the kerb is · T.lineAt(s) 0 where the middle line stops
 //     T.lay(surfaceAt) · T.paint(put, putYellow) · T.at(x, z) the street's height there or null · T.covers(x, z, pad) · T.things (for street kit) · T.lights (for street-light.js)
 const h01 = (a, b = 0) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); }, ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const ASPHALT = 0, WALK = 1, KERB = 2, LAWN = 4, BANK = 4.3, UP = .165, WS = 2.3;      // (UP: a kerb's height; WS: a side street's pavement)
+const ASPHALT = 0, WALK_ = 1, FLAGS = 3, KERB = 2, LAWN_ = 4, BANK = 4.3, UP = .165, WS = 2.3;      // (UP: a kerb's height; WS: a side street's pavement)
 const bez = (a, b, c, t) => { const u = 1 - t; return [a[0] * u * u + 2 * b[0] * u * t + c[0] * t * t, a[1] * u * u + 2 * b[1] * u * t + c[1] * t * t]; };
 const cross = (p, u, q, v) => { const d = u[0] * v[1] - u[1] * v[0]; if (Math.abs(d) < .12) return null; const t = ((q[0] - p[0]) * v[1] - (q[1] - p[1]) * v[0]) / d; return [p[0] + u[0] * t, p[1] + u[1] * t, t]; };
 
@@ -64,14 +64,16 @@ export class SideStreets {
   at(x, z) { const q = this.find(x, z, WS + 1.5); return q ? this.Y(q.t, x, z, q.a) + (Math.abs(q.l) < q.t.hw ? 0 : UP + .03) : null; }
   gapAt(s, sd) { for (const g of this.gaps[sd]) if (s > g[0] && s < g[1]) return g; return null; }
   kerbAt(s, sd) { const p = this.prof(s), h = sd < 0 ? p.left : p.right, g = this.gapAt(s, sd); return g ? h + Math.min(5, 1.1 * Math.min(s - g[0], g[1] - s)) : h; }
-  lineAt(s) { if (this.A.cfg.noPaint?.some(([a, b]) => s > a && s < b)) return 0; for (const sd of [-1, 1]) for (const g of this.gaps[sd]) { if (g[2].signal || g[3].signal ? s > g[0] - 4.9 && s < g[1] + 4.9 : s > g[2].s1 && s < g[3].s2) return 0; } return 1; }
+  /** (summer: the middle's dashes are the avenue's own paint, not the ridden road's shader) */
+  lineAt(s) { return this.A.cfg.summer ? 0 : this.lineFree(s); }
+  lineFree(s) { if (this.A.cfg.noPaint?.some(([a, b]) => s > a && s < b)) return 0; for (const sd of [-1, 1]) for (const g of this.gaps[sd]) { if (g[2].signal || g[3].signal ? s > g[0] - 4.9 && s < g[1] + 4.9 : s > g[2].s1 && s < g[3].s2) return 0; } return 1; }
   /** Does a kerb, a pavement or snow of street t have its place at p, or is there a carriageway, the ridden one or another street's? */
   clear(p, t, pad = .1, on = 0, but = null) { const r = this.road(p[0], p[1]); if (r) { const q = this.prof(r.s); if (r.d < 40 && Math.abs(r.lat) < (r.lat < 0 ? q.left : q.right) + pad - on) return false; } for (const o of this.near(p[0], p[1])) { if (o === t || but?.includes(o)) continue; const k = this.on(o, p[0], p[1]); if (k.a > o.a0 && k.a < o.L && Math.abs(k.l) < o.hw + pad - .15 - on * .4) return false; } return true; }
   /** Is a crossing painted over the ridden road near s? (its other lines stop) */
-  crossAt(s) { return this.lineAt(s) === 0 || [-1, 1].some((sd) => this.gapAt(s, sd)); }
+  crossAt(s) { return this.lineFree(s) === 0 || [-1, 1].some((sd) => this.gapAt(s, sd)); }
 
   lay(surf) {
-    const V = (p, y) => [p[0], y, p[1]], N = 9;
+    const dry = !!this.A.cfg.summer, WALK = dry ? FLAGS : WALK_, LAWN = dry ? FLAGS : LAWN_, V = (p, y) => [p[0], y, p[1]], N = 9;
     for (const t of this.list) { const S = surf(t.s), st = 2.5, col = 4, tail = t.L - 9;
       // the asphalt, from under the ridden road's own, running out into snow at its far end
       const Q = (a, l) => { const p = this.P(t, a, l), y = this.Y(t, p[0], p[1], a), r = this.road(p[0], p[1]), over = r && Math.abs(r.s - t.s) < 90 ? Math.abs(r.lat) - t.ha : 9, shut = Math.abs(l) < t.hw - 2.2 || this.clear(p, t, 0) ? 0 : 4; return [V(p, y - (over < .4 ? .02 + .05 * ss(.1, -.9, over) : 0) - (r && Math.abs(r.s - t.s) < 90 && r.lat * t.sd < 0 ? .35 : 0)), [t.s * 7 + a, l, Math.min(t.hw - Math.abs(l) + shut + 4 * ss(5, 0, a - Math.min(t.a1, t.a2) - 3), (t.L - .4 - a) * .5)]]; };
@@ -79,7 +81,7 @@ export class SideStreets {
       for (const e of [1, -1]) { const from = e === t.e1 ? t.from1 : t.from2, G = (a, o, y) => { const p = this.P(t, a, e * (t.hw + o)); return V(p, this.Y(t, p[0], p[1], a) + y); };
         for (let a = from; a < t.L - .05; a += st) { const b = Math.min(t.L, a + st); if (![a, (a + b) / 2, b].every((u) => this.clear(this.P(t, u, e * (t.hw + .3)), t))) continue; const wide = this.clear(this.P(t, (a + b) / 2, e * (t.hw + WS - .3)), t, .3), snow = wide && this.clear(this.P(t, (a + b) / 2, e * (t.hw + WS + 2.2)), t, 1.2), out = (q) => { const p = this.P(t, q, e * (t.hw + WS + 4.5)); return Math.max(-2.4, Math.min(1.2, this.heightAt(p[0], p[1]) - .12 - this.Y(t, p[0], p[1], q))); }, k = ss(this.prof(t.s).walkL + 8, 30, a), q = (o, y0, o1, y1, kind, l0 = 0, l1 = 0) => S.quad(G(a, o, y0), G(b, o, y0), G(b, o1, y1), G(a, o1, y1), kind, l0, l0, l1, l1);
           q(0, -.03, .02, UP, KERB); q(0, UP, .2, UP, KERB); if (!wide) continue; q(.2, UP, WS, UP + .045, WALK, .2, WS); if (snow) q(WS, UP + .045, WS + 1.6, UP + .06, LAWN); const o0 = UP + .06 + (out(a) - UP) * k, o1 = UP + .06 + (out(b) - UP) * k; if (snow) S.quad(G(a, WS + 1.6, UP + .06), G(b, WS + 1.6, UP + .06), G(b, WS + 4.5, o1), G(a, WS + 4.5, o0), LAWN, 0, 0, 0, 0);
-          this.A._bank(S, (u, o, y) => { const p = this.P(t, u, e * (t.hw + o)); return V(p, this.Y(t, p[0], p[1], u) + UP + y); }, a, b, t.s * 3.1 + e * 40, e === -1 ? -1 : 1, Math.min(1, (a - from) / 5) * ss(t.L, tail, a), Math.min(1, (b - from) / 5) * ss(t.L, tail, b), .85); } }
+          if (!dry) this.A._bank(S, (u, o, y) => { const p = this.P(t, u, e * (t.hw + o)); return V(p, this.Y(t, p[0], p[1], u) + UP + y); }, a, b, t.s * 3.1 + e * 40, e === -1 ? -1 : 1, Math.min(1, (a - from) / 5) * ss(t.L, tail, a), Math.min(1, (b - from) / 5) * ss(t.L, tail, b), .85); } }
     }
     // the corners: a round kerb from the one street to the other, pavement behind it, asphalt in front
     for (const c of this.corners) { const { a, b, sd } = c, T = b || a, S = surf(T.s), KO = (s, o) => this.K(s, sd, o); let p0, p1, o0, o1, d0, d1;
@@ -107,7 +109,7 @@ export class SideStreets {
     for (const sd of [-1, 1]) for (const g of this.gaps[sd]) { const late = sd > 0, t = late ? g[3] : g[2], s = late ? g[1] + .7 : g[0] - .7, near = late ? g[0] - .7 : g[1] + .7, C2 = (q, o) => { const f = this.F(q), p = this.prof(q), l = sd * ((sd < 0 ? p.left : p.right) + o); return { x: f.x - f.fz * l, z: f.z + f.fx * l, y: f.y + .085 + UP, f }; };
       // the name, where the rider reads it: at the corner before the opening
       const named = [g[2], g[3]].filter((v, i, A) => v.sign && A.indexOf(v) === i); named.forEach((v, i) => { const q = C2(g[0] - (sd < 0 && (g[2].signal || g[3].signal) ? 2.2 : .9) - i * 1.2, .85); put(v.sign, q.x, q.z, q.y, -q.f.fx, -q.f.fz, { s: v.s }); });
-      if (!(g[2].signal || g[3].signal)) continue; const mast = (q, dir) => { put('sig_mast', q.x, q.z, q.y, q.f.fx * dir, q.f.fz * dir, { s: t.s }); const lx = q.f.fz * -dir, lz = -q.f.fx * -dir; for (const d of [3.9, 5.9]) this.lights.push({ x: q.x + lx * d, y: q.y + 5.6, z: q.z + lz * d, h: 5.9, color: '#3dffb0', p: .17 }); };
+      if (!(g[2].signal || g[3].signal)) continue; const mast = (q, dir) => { put('sig_mast', q.x, q.z, q.y, q.f.fx * dir, q.f.fz * dir, { s: t.s }); if (this.A.cfg.summer) { this.lights.push({ x: q.x, y: q.y + 3, z: q.z, h: 3.2, color: '#3dffb0', p: .14 }); return; } const lx = q.f.fz * -dir, lz = -q.f.fx * -dir; for (const d of [3.9, 5.9]) this.lights.push({ x: q.x + lx * d, y: q.y + 5.6, z: q.z + lz * d, h: 5.9, color: '#3dffb0', p: .17 }); };
       mast(C2(s, .8), late ? -1 : 1); }
     // a street that leaves on one side only still has its signal on the other: both ways along the ridden road are told
     for (const sd of [-1, 1]) for (const g of this.gaps[sd]) if ((g[2].signal || g[3].signal) && !this.gaps[-sd].some((o) => o[0] < g[1] + 6 && o[1] > g[0] - 6)) { const s = sd > 0 ? g[0] - .7 : g[1] + .7, f = this.F(s), p = this.prof(s), l = -sd * ((sd > 0 ? p.left : p.right) + .8), dir = sd > 0 ? 1 : -1; put('sig_mast', f.x - f.fz * l, f.z + f.fx * l, f.y + .085 + UP, f.fx * dir, f.fz * dir, { s }); }

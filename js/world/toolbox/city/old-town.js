@@ -158,7 +158,7 @@ export function planOldTown(cfg, { frameAt, index, dist, K, solid = [] }) {
   for (const z of cfg.stretches || []) {
     const paints = z.walls || PAINTS, road = z.roadM ?? 3.5, walk = z.walkM ?? 3, lat = road + walk, gaps = (z.gaps || []).map(([a, b, side]) => [a, b, side === 'left' ? -1 : 1]);
     for (const sd of (z.sides || ['left', 'right']).map((q) => (q === 'left' ? -1 : 1))) {
-      walks.push({ fromM: z.fromM, toM: z.toM, sd, road, walk, slabs: z.slabs !== false });
+      if (z.pave !== false) walks.push({ fromM: z.fromM, toM: z.toM, sd, road, walk, slabs: z.slabs !== false });   // (pave: false — the avenue's own pavement runs through: roadside/avenue.js)
       const G = gaps.filter((g) => g[2] === sd); let s = z.fromM;
       while (s < z.toM - 3) {
         const g = G.find(([a, b]) => s >= a - 1 && s < b); if (g) { s = g[1]; continue; }
@@ -222,7 +222,10 @@ export class OldTown {
         B.setColorAt(q.i, c.set(q.paint || '#ffffff')); q.on = true; q.gone = q.reach === Infinity && K.get(q.asset).h > 0 ? Math.max(3500, GONE * K.get(q.asset).h * (q.sy || q.scale || 1)) : Infinity; }
       return B;
     };
-    this.houses = make(items.filter((q) => q.paint), 'Old town houses', true); this.things = make(items.filter((q) => !q.paint), 'Old town things', false);
+    // [paris treatment] thinShadow: the sun's maps draw the houses in their plainer models (near map the middle one, far map the plainest); the picture keeps its own
+    const thin = (B, list) => { const draw = B.onBeforeRender; let mode = 0, most = 0; const as = (n) => { if (n === mode) return; mode = n; for (const q of list) B.setGeometryIdAt(q.i, q.ids[Math.max(q.lod, n)]); };
+      B.onBeforeRender = function (...a) { as(0); draw.apply(this, a); }; B.onBeforeShadow = function (r, o, c, sc, g, dm) { const k = Math.hypot(sc.projectionMatrix.elements[0], sc.projectionMatrix.elements[4]); most = Math.max(most, k); as(k > most * .6 ? 1 : 2); draw.call(this, r, null, sc, g, dm); }; };
+    this.houses = make(items.filter((q) => q.paint), 'Old town houses', true); if (cfg.thinShadow && this.houses) thin(this.houses, this.houseList = items.filter((q) => q.paint)); this.things = make(items.filter((q) => !q.paint), 'Old town things', false);
     this._walks(plan); this._strings(plan); this._lamps(plan, K);
   }
 
@@ -260,7 +263,7 @@ export class OldTown {
   topAt(s, lat) { const sd = lat < 0 ? -1 : 1, a = Math.abs(lat), w = this.tops?.find((q) => q.sd === sd && s >= q.fromM && s <= q.toM && a > q.road && a < q.road + q.walk + .5); return w ? this.plan.at(s, sd, a).y + WALK + .015 : null; }
 
   tick(camera, wet = 0, night = 0, force = false) {
-    if (this.light) this.light.u.uSlK.value = night ? .34 : .05;
+    if (this.light) this.light.u.uSlK.value = .05 + .29 * Math.min(1, +night);
     this.material.userData.town.uTnWet.value = wet;
     if (!force && this.t++ % 12) return; const c = camera.position || camera, k = this.low ? .45 : 1;
     for (const q of this.items) {
