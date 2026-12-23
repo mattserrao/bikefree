@@ -69,8 +69,9 @@
   "rocks": {"kind": "bedded", "amount": 1.1, "sizeM": 10, "veg": 0.4, "crags": 1, "cutFace": 0.9},
   "homes": {"set": "cape", "map": true, "seed": 843},
   "sights": [{"name": "Chapman's Peak", "lat": -34.08, "lon": 18.36, "topM": 593, "wideM": 1200}, {"name": "The Sentinel", "lat": -34.06, "lon": 18.35, "topM": 331, "wideM": 800}],
+  "glances": [{"name": "The Twelve Apostles", "fromM": 17880, "toM": 18200, "lat": -33.985, "lon": 18.365, "topM": 655, "maxDeg": 20, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90}],
   "scrub": {"kinds": {"garrigue": 4, "thorn": 2, "tussock": 2, "lavender": 1}, "perHa": 170, "stones": 0.7, "tufts": 0.7, "tuftTint": [0.64, 0.74, 0.38], "edge": {"bush": 3, "holly": 2, "bracken": 1}},
-  "relief": {"amount": 0.9, "drama": 0.25, "sharpen": 0.9, "gullyM": 400, "depth": 0.2},
+  "relief": {"amount": 0.9, "drama": 0.25, "sharpen": 0.9, "gullyM": 400, "depth": 0.2, "hold": [{"lat": -34.059, "lon": 18.3375, "radiusM": 800}, {"lat": -34.0015, "lon": 18.3562, "radiusM": 520}, {"lat": -33.997, "lon": 18.3628, "radiusM": 520}, {"lat": -33.9928, "lon": 18.3722, "radiusM": 520}, {"lat": -33.9893, "lon": 18.3737, "radiusM": 520}, {"lat": -33.9858, "lon": 18.3755, "radiusM": 520}, {"lat": -33.9822, "lon": 18.3775, "radiusM": 520}, {"lat": -33.9788, "lon": 18.3792, "radiusM": 520}, {"lat": -33.9752, "lon": 18.3855, "radiusM": 520}, {"lat": -33.9712, "lon": 18.3885, "radiusM": 520}, {"lat": -33.9668, "lon": 18.392, "radiusM": 520}, {"lat": -33.9622, "lon": 18.3985, "radiusM": 520}]},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 1.0, "highlights": [0.53, 0.51, 0.48]},
   "sky": {"shafts": 1, "flare": 2}
 }

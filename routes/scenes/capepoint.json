@@ -38,7 +38,7 @@
   "placesFile": "routes/scenes/capepoint-places.bin.gz",
   "places": {"buildingsM": 320, "liftsM": 0, "powerM": 0, "landcoverCellM": 20, "footprints": ["osm"], "landcover": "worldcover", "streets": true, "trimM": 5.4, "none": [[-34.35382, 18.490252, 30], [-34.350694, 18.484679, 14]]},
   "buildings": {"reachM": 6000, "chunkM": 1500},
-  "buildingKit": {"detailM": 120, "dressingM": 70, "chunkM": 400, "detailBudgetMs": 2, "lowKeepM": 220, "reachM": 4000, "detailReachM": 400, "styles": [{"fromM": 0, "toM": 3200, "preset": "naval"}, {"fromM": 3200, "preset": "kaaps"}]},
+  "buildingKit": {"detailM": 120, "dressingM": 70, "chunkM": 400, "detailBudgetMs": 2, "lowKeepM": 220, "reachM": 4000, "detailReachM": 400, "styles": [{"fromM": 0, "toM": 3200, "preset": "naval", "shutters": 0.08}, {"fromM": 3200, "preset": "kaaps", "shutters": 0.08}]},
   "cables": {"lifts": false, "power": true, "reachM": 4000},
   "life": {"kit": "wildlife", "name": "Cape Point", "ravens": 2, "eagles": 1, "gulls": 10, "moments": []},
   "groundMesh": {"fineCells": 32, "easeM": [7, 26], "fineRoad": true},

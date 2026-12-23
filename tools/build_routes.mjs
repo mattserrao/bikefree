@@ -56,6 +56,7 @@ for (const item of catalog) {
   const row = { id: item.id, name: item.name, park: item.park, km: Number((route.total / 1000).toFixed(1)), climbM: Math.round(route.ascent), file: item.file };
   if (item.outAndBack) row.outAndBack = true;
   if (item.oneWay) row.oneWay = true;
+  if (item.onePass) row.onePass = true;   // [route audit] a road ridden twice keeps one height (js/gpx.js agreePasses)
   // [hetchhetchy] a loop ridden in laps, always the same way round (not mirrored into there and back)
   if (item.lapLoop) { if (!route.closed) throw new Error(`${item.id}: a lapLoop route must be a closed loop`); row.lapLoop = true; if (item.raceLaps > 1) row.raceLaps = item.raceLaps; }   // ([spain] raceLaps: a race on it is so many laps)
   // [osnabrueck] a lollipop lap's retrace (js/routes.js: scenery to turnM, the way back mapped onto the stick) — the app

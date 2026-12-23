@@ -61,7 +61,7 @@ export function haversine(a, b) {
  * @returns {{name, total, ascent, descent, minEle, maxEle, dist:Float64Array, ele:Float64Array,
  *            lat:Float64Array, lon:Float64Array, grade:Float64Array}}
  */
-export function buildRoute({ name, points, eleSmoothM = ELE_SMOOTH_M }) {
+export function buildRoute({ name, points, eleSmoothM = ELE_SMOOTH_M, onePass = false }) {
   // Drop duplicate points; fill missing elevation.
   const pts = [points[0]];
   for (let i = 1; i < points.length; i++) if (haversine(pts[pts.length - 1], points[i]) > 0.5) pts.push(points[i]);
@@ -115,6 +115,7 @@ export function buildRoute({ name, points, eleSmoothM = ELE_SMOOTH_M }) {
     ele[i] = s / c;
   }
   if (closed) ele[m] = ele[0];
+  if (onePass) agreePasses(lat, lon, dist, ele, m, closed);
 
   // Grade
   const smoothM = Number.isFinite(eleSmoothM) ? eleSmoothM : ELE_SMOOTH_M, gradeSpanM = smoothM < 40 ? GRADE_SPAN_NARROW_M : GRADE_SPAN_M;
@@ -140,6 +141,33 @@ export function buildRoute({ name, points, eleSmoothM = ELE_SMOOTH_M }) {
     if (i) { const d = ele[i] - ele[i - 1]; if (d > 0) ascent += d; else descent -= d; }
   }
   return { name: name || 'Route', total, ascent, descent, minEle, maxEle, dist, ele, lat, lon, grade, hasElevation: anyEle, closed, gradeSpanM };
+}
+
+/**
+ * [route audit, 23 Dec 2026] A road ridden twice in one route is one road: the later ride takes the earlier one's height
+ * (the catalog's `onePass`). The height data gave each its own profile, so at Hell's Gate the way out lay over a metre
+ * above the finish and the rider rode waist-deep in it. Eases in and out over 300 m; anything 5 m apart is a bridge.
+ */
+export function agreePasses(lat, lon, dist, ele, m, closed) {
+  const kx = 111320 * Math.cos(lat[0] * Math.PI / 180), X = (i) => (lon[i] - lon[0]) * kx, Y = (i) => (lat[i] - lat[0]) * 111320, cells = new Map(), key = (x, y) => Math.round(x / 20) * 1e5 + Math.round(y / 20);
+  const off = new Float64Array(m).fill(NaN), out = Float64Array.from(ele), EASE = 30;
+  for (let i = 0; i < m; i++) {
+    const x = X(i), y = Y(i); let near = 9;
+    for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const j of cells.get(key(x + a * 20, y + b * 20)) || []) {
+      if (i - j < 10) continue; const dx = X(j + 1) - X(j), dy = Y(j + 1) - Y(j), t = Math.max(0, Math.min(1, ((x - X(j)) * dx + (y - Y(j)) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(x - X(j) - dx * t, y - Y(j) - dy * t), h = out[j] + (out[j + 1] - out[j]) * t - ele[i];
+      if (d < near && Math.abs(h) < 5) { near = d; off[i] = h; }
+    }
+    if (!Number.isNaN(off[i])) out[i] = ele[i] + off[i]; const k = key(x, y); cells.has(k) ? cells.get(k).push(i) : cells.set(k, [i]);
+  }
+  const s = (u) => (u >= 1 ? 0 : 1 - u * u * (3 - 2 * u));
+  for (let i = 0; i < m; i++) {
+    if (!Number.isNaN(off[i])) continue; let a = -1, b = -1;
+    for (let k = 1; k <= EASE; k++) { if (a < 0 && i - k >= 0 && !Number.isNaN(off[i - k])) a = k; if (b < 0 && i + k < m && !Number.isNaN(off[i + k])) b = k; }
+    out[i] = ele[i] + (a > 0 && b > 0 ? (off[i - a] * b + off[i + b] * a) / (a + b) : (a > 0 ? off[i - a] * s(a / EASE) : 0) + (b > 0 ? off[i + b] * s(b / EASE) : 0));
+  }
+  // the correction itself runs smooth over ±20 m, so the grade does not step where the shared stretch ends
+  for (let i = 0; i < m; i++) { let t = 0, w = 0; for (let k = -2; k <= 2; k++) { const j = i + k; if (j < 0 || j >= m) continue; const q = 3 - Math.abs(k); t += (out[j] - ele[j]) * q; w += q; } off[i] = t / w; }
+  for (let i = 0; i < m; i++) ele[i] += off[i]; if (closed) ele[m] = ele[0];
 }
 
 /** Position within the route: wraps around on loops, clamps otherwise. */

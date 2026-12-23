@@ -55,7 +55,7 @@
   "boards": [{"atM": 60, "kind": "info", "style": "us", "title": "Catalina Highway", "lines": ["Summerhaven 41.8 km"], "side": "right"}, {"atM": 90, "kind": "town", "style": "us", "title": "Tucson", "lines": []}, {"atM": 19690, "kind": "town", "style": "us", "title": "Bear Canyon", "lines": []}, {"atM": 40800, "kind": "town", "style": "us", "title": "Summerhaven", "lines": []}, {"atM": 41700, "kind": "col", "style": "us", "title": "Summerhaven", "alt": 2354, "lines": [], "side": "left"}],
   "paving": [{"fromM": 0, "toM": 120, "reachM": 11, "color": "#a8a090", "pattern": "slab"}, {"fromM": 41650, "toM": 41790, "reachM": 13, "color": "#a8a090", "pattern": "slab"}],
   "road": {"markings": "us", "surface": "worn", "zones": [{"fromM": 0, "toM": 41790, "surface": "worn", "tone": 1.06, "warm": 0.04, "pavedM": 7, "centre": 1, "patches": 0.15, "edges": true}]},
-  "finishView": {"coastM": 24, "brakeMps2": 3.4, "side": "left", "pushM": 9, "liftM": 9, "pitchDeg": 2, "arcM": 8, "arcUpM": 4},
+  "finishView": {"coastM": 24, "brakeMps2": 3.4, "side": "left", "pushM": 9, "liftM": 9, "pitchDeg": 2, "arcM": 8, "arcUpM": 4, "bearingDeg": 280, "clearM": 90},
   "preview": {"positionM": 20500, "camera": "chase"},
   "frontRow": {"sets": []},
   "sea": false,

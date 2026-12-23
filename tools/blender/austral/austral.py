@@ -185,12 +185,44 @@ def macizopaine(lod):
     for la, lo, top, r, sd in ((-50.9650, -72.9960, 4300, 400, 21), (-50.9580, -73.0010, 4250, 390, 22), (-50.9505, -73.0060, 4000, 380, 23)):
         x, y, z = g.at(la, lo, 260); sculpt(M, x, y, z, top / massif.S - z, r / massif.S, sd, C, wall=1.1, flutes=6, crack=.16, squash=.8, ledges=(.3, .5, .7, .86))
     return M
+def granite(M, g, peaks, cols, cell=62, snow=1500, seed=9):
+    """[sights, 23 Dec 2026] A row of granite peaks as one wall, not towers stood on a hill: each a broad block (its summit slab, a sheer ribbed face, then a flaring foot), the highest at any place wins, so shoulders and notches
+    come of themselves. peaks: (lat, lon, top m, half width m, foot m, how blocky 0–1, turn, squash). Pale where the light falls, dark in the cracks, snow where it can lie."""
+    R = random.Random(seed); S = massif.S; Q = []
+    for la, lo, top, w, foot, bl, tn, sq in peaks: x, y = g.xy(la, lo); Q.append((x * S, y * S, top, w, foot, bl, tn, sq, [R.uniform(0, math.tau) for _ in range(5)]))
+    tri = lambda v: abs((v / math.pi) % 2 - 1) * 2 - 1; block, spire = ((0, 0), (.14, .05), (.27, .16), (.40, .56), (.58, .80), (1, 1), (1.7, 1.28)), ((0, 0), (.09, .16), (.26, .56), (.55, .84), (1, 1), (1.7, 1.25))
+    def prof(P, t):
+        for (a, u), (b, v) in zip(P, P[1:]):
+            if t <= b: return u + (v - u) * (t - a) / (b - a)
+        return P[-1][1] + (t - P[-1][0]) * .5
+    def wall(x, y):
+        best, crk = -1e9, 0
+        for px, py, top, w, foot, bl, tn, sq, ph in Q:
+            dx, dy = x - px, y - py; u, v = dx * math.cos(tn) + dy * math.sin(tn), (dy * math.cos(tn) - dx * math.sin(tn)) / sq; d = math.hypot(u, v) / w
+            if d > 2: continue
+            th = math.atan2(v, u); r1, r2 = tri(th * 4 + ph[0]), tri(th * 9 + ph[1] + d * .6); rib = 1 + (.15 * r1 + .10 * r2) * min(1, d * 3.2); t = d * rib + .02 * math.sin(d * 19 + ph[2])
+            h = top - (top - foot) * (bl * prof(block, t) + (1 - bl) * prof(spire, t)) - (top - foot) * .05 * min(1, d * 6) * (.5 + .5 * math.cos(th - ph[3]))
+            if h > best: best, crk = h, r2
+        return best, crk
+    xs, ys = [q[0] for q in Q], [q[1] for q in Q]; x0, x1, y0, y1 = min(xs) - 1700, max(xs) + 1700, min(ys) - 1300, max(ys) + 1300; nx, ny = int((x1 - x0) / cell), int((y1 - y0) / cell)
+    P = [[(x0 + (i + R.uniform(-.28, .28)) * cell, y0 + (j + R.uniform(-.28, .28)) * cell) for j in range(ny + 1)] for i in range(nx + 1)]; H = [[wall(*q) for q in row] for row in P]; low = [[g.f(*q) - 30 for q in row] for row in P]
+    for i in range(nx):
+        for j in range(ny):
+            I = ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))
+            if all(H[a][b][0] < low[a][b] for a, b in I): continue
+            c = [(*P[a][b], max(H[a][b][0], low[a][b] - 60)) for a, b in I]; alt = abs(c[0][2] - c[2][2]) > abs(c[1][2] - c[3][2])
+            for t in (((c[0], c[1], c[3]), (c[1], c[2], c[3])) if alt else ((c[0], c[1], c[2]), (c[0], c[2], c[3]))):
+                u, v = [t[1][m] - t[0][m] for m in range(3)], [t[2][m] - t[0][m] for m in range(3)]; n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]); sl = math.hypot(n[0], n[1]) / (abs(n[2]) or 1); z = sum(q[2] for q in t) / 3
+                lit = .5 + .5 * (n[0] * .55 + n[1] * .83) / (math.hypot(n[0], n[1]) or 1); k = min(len(cols) - 1, max(0, int(lit * len(cols) + R.uniform(-.35, .35))))
+                poly(M, [(q[0] / S, q[1] / S, q[2] / S) for q in t], R.choice((ICE, ICE_B, ICE)) if sl < 1.05 + .25 * lit * -1 + .2 and z > snow else '#7c6656' if H[i][j][1] < -.72 and sl > 1.6 else cols[k])
+
+
 def macizofitz(lod):
     """Fitz Roy's whole wall on its own ground, and the Torre group's iced needles west of it."""
-    M = new('macizofitz', lod); C = ('#c99a74', '#b58463', '#dcb08a', '#a8795c', '#d4a47e'); T = ('#b58a6e', '#a0775e', '#c89c7e')
+    M = new('macizofitz', lod); T = ('#b58a6e', '#a0775e', '#c89c7e')
     g = massif.ground(M, -49.287, -73.066, 7200, 180, floor=620, peaks=[(-49.2713, -73.0433, 3050, 1500), (-49.2800, -73.0400, 2500, 900), (-49.2610, -73.0420, 2350, 900), (-49.2945, -73.0985, 2500, 1100), (-49.2870, -73.0330, 2100, 900)], raised=1.22, snow=1450, rock=('#9a8674', '#8a7767', '#a8937f', '#7f7064'), screes=('#b0a08c', '#a39482'), seed=5)
-    tower(M, g, -49.2713, -73.0433, 4500, 760, 41, C, sharp=1.45, n=13, m=16, squash=1.15)
-    for la, lo, top, r, sd in ((-49.2800, -73.0390, 3700, 430, 43), (-49.2860, -73.0385, 3150, 320, 44), (-49.2905, -73.0395, 3050, 330, 45), (-49.2755, -73.0445, 3150, 300, 42), (-49.2650, -73.0440, 3140, 330, 46), (-49.2600, -73.0430, 2960, 300, 47), (-49.2545, -73.0410, 2720, 290, 48)): tower(M, g, la, lo, top, r, sd, C, sharp=1.5)
+    granite(M, g, [(-49.2713, -73.0433, 4500, 2050, 2050, .72, .3, 1.35), (-49.2762, -73.0425, 3420, 900, 2150, .6, .2, 1.1), (-49.2818, -73.0385, 3880, 1080, 1950, .3, .1, 1.1), (-49.2880, -73.0380, 3200, 800, 1850, .25, 0, 1), (-49.2930, -73.0390, 3050, 760, 1750, .3, .4, 1),
+                   (-49.2628, -73.0440, 3560, 980, 2050, .7, .2, 1.2), (-49.2560, -73.0430, 3180, 860, 1950, .5, .1, 1.2), (-49.2495, -73.0410, 2780, 760, 1800, .4, 0, 1.1)], ('#8f7360', '#a5846b', '#bd9777', '#d2a986', '#e2bd98'))
     for la, lo, top, r, sd in ((-49.2929, -73.0985, 4250, 340, 51), (-49.2865, -73.0990, 3750, 300, 52), (-49.2805, -73.0995, 3480, 290, 53)): tower(M, g, la, lo, top, r, sd, T, cap=(ICE, ICE_B), capfrom=.86, sharp=2.3, n=9)
     return M
 def macizocastillo(lod):

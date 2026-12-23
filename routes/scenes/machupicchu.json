@@ -64,8 +64,9 @@
   "rocks": {"kind": "granite", "amount": 1, "sizeM": 12, "veg": 0.9, "crags": 0.8},
   "homes": {"set": "sacredvalley", "map": true, "seed": 1162},
   "sights": [{"name": "Huayna Picchu", "lat": -13.1572, "lon": -72.5458, "topM": 2720, "wideM": 400}, {"name": "Putucusi", "lat": -13.153, "lon": -72.53, "topM": 2560, "wideM": 600}],
+  "glances": [{"name": "Huayna Picchu", "fromM": 3280, "toM": 3460, "lat": -13.1572, "lon": -72.5458, "topM": 223, "maxDeg": 20, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 54}],
   "scrub": {"kinds": {"bracken": 4, "bush": 4}, "perHa": 190, "stones": 0.3, "tufts": 0.8, "tuftTint": [0.5, 0.72, 0.3], "edge": {"bush": 4, "bracken": 4, "sapling": 1}},
-  "relief": {"amount": 1, "drama": 0.25, "sharpen": 0.9, "gullyM": 400, "depth": 0.24},
+  "relief": {"amount": 1, "drama": 0.25, "sharpen": 0.9, "gullyM": 400, "depth": 0.24, "hold": [{"lat": -13.16365, "lon": -72.545, "radiusM": 330}]},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 1.0, "highlights": [0.53, 0.51, 0.48]},
   "sky": {"shafts": 1, "flare": 2}
 }

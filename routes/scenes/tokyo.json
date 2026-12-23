@@ -38,7 +38,7 @@
   "placesFile": "routes/scenes/tokyo-places.bin.gz",
   "places": {"buildingsM": 230, "liftsM": 0, "powerM": 0, "landcoverCellM": 20, "footprints": ["osm"], "landcover": "worldcover", "streets": true, "trimM": 11.8},
   "buildings": {"reachM": 6000, "chunkM": 1500},
-  "buildingKit": {"detailM": 120, "dressingM": 70, "styles": [{"fromM": 0, "toM": 4800, "preset": "provence", "stone": "#c9b89a"}, {"fromM": 4800, "toM": 46000, "preset": "hautes-alpes", "stone": "#b9b2a3"}, {"fromM": 46000, "toM": 76000, "preset": "dauphine", "stone": "#a9a395"}, {"fromM": 76000, "toM": 89000, "preset": "dauphine", "stone": "#a39e94", "forms": {"gable": 0.55, "halfHip": 0.35, "stepped": 0.1}}, {"fromM": 89000, "toM": 125200, "preset": "oisans", "stone": "#95918a"}, {"fromM": 125200, "preset": "ski-resort", "stone": "#a9a49a"}]},
+  "buildingKit": {"detailM": 120, "dressingM": 70, "styles": [{"preset": "toshi"}]},
   "cables": {"lifts": false, "power": true, "reachM": 4000},
   "life": {"kit": "wildlife", "name": "Tokyo", "ravens": 6, "eagles": 0, "moments": []},
   "groundMesh": {"fineCells": 32, "easeM": [8, 17]},

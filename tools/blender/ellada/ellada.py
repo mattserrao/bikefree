@@ -890,10 +890,20 @@ def temple(M, x0, x1, y0, y1, z, h, nx, ny, lod, roof=None, ruin=0, col=MAR):
 def akropoli(lod):
     """The Acropolis on its rock: walls, the Parthenon, the Erechtheion, the Propylaia; lamps at the walls' foot. Long axis X, +X east."""
     M = K.Mesh(f'akropoli-{lod}'); n = (40, 24, 12)[lod]; R = random.Random(12); E = lambda i, kx, ky: (math.cos(i / n * math.tau) * kx * (1 + .07 * math.sin(i * 1.7) + .05 * math.cos(i * .9)), math.sin(i / n * math.tau) * ky * (1 + .07 * math.sin(i * 1.7) + .05 * math.cos(i * .9)))
-    for (a, b, z0), (c, d, z1), cols in (((175, 105, -45), (150, 84, -8), ('#8f9a62', '#7f8c55', '#a09a78')), ((150, 84, -8), (138, 72, 14), ('#b3a488', '#9c8e74', '#c4b698')), ((138, 72, 14), (136, 70, 26), (MAR_D, '#b8a98a', '#cbbd9e'))):
-        for i in range(n): p, q, u, v = E(i, a, b), E(i + 1, a, b), E(i + 1, c, d), E(i, c, d); M.face([(*p, z0), (*q, z0), (*u, z1), (*v, z1)], R.choice(cols))
+    # [sights, 23 Dec 2026] the rock itself: scrubby slopes, then a ragged limestone cliff with buttresses and hollows under the straight wall (it was three smooth rings: a flowerpot)
+    m = (96, 64, 48)[lod]; W = lambda a, k: sum(math.sin(a * f + p + k) * g for f, p, g in ((3, .4, .30), (5, 2.1, .26), (9, 1.2, .22), (14, 4.0, .22))); V = ((290, 208, -52, .13), (214, 150, -37, .12), (178, 118, -26, .11), (160, 99, -18, .13), (155, 92, -5, .15), (147, 83, 6, .11), (138.5, 71.5, 14, .012)); row = []
+    for k, (kx, ky, z, w) in enumerate(V): row.append([(math.cos(a) * kx * (1 + w * W(a, k * .35)), math.sin(a) * ky * (1 + w * W(a, k * .35)), z + (3.4 * W(a * 2, k) if 0 < k < 6 else 0)) for a in [i / m * math.tau for i in range(m)]])
+    for k in range(6):
+        for i in range(m):
+            q, p, u, v = row[k][i], row[k][(i + 1) % m], row[k + 1][(i + 1) % m], row[k + 1][i]; dent = W(i / m * math.tau, k * .35); c = R.choice(('#7f8658', '#8d9164', '#727b4e', '#a39d74') if k < 2 else ('#a3a07a', '#b9ad8c', '#8f8f66') if k == 2 else ('#c4b596', '#bcac8d', '#cbbd9e') if dent > .05 else ('#a8987a', '#9f8f72') if dent > -.3 else ('#857660', '#7c6e59'))
+            M.face([q, p, u], c); M.face([q, u, v], c)
+    n = m; E = lambda i, kx, ky: (math.cos(i / n * math.tau) * kx, math.sin(i / n * math.tau) * ky)
+    for i in range(n): a, b = i, i + 1; M.face([(*E(a, 138, 71), 12), (*E(b, 138, 71), 12), (*E(b, 136, 70), 26.4), (*E(a, 136, 70), 26.4)], ('#cfc09f', '#c4b493', '#d8caab')[(i // 3) % 3])
+    if lod < 2:
+        for k in range((90, 40)[lod]): a = R.uniform(0, math.tau); f = R.uniform(.80, 1.0); x, y = math.cos(a) * 262 * f, math.sin(a) * 186 * f; cyl(M, x, y, -46 + (1 - f) * 95 - 4, -46 + (1 - f) * 95 + R.uniform(5, 10), R.uniform(1.8, 3.4), R.choice(('#4f6236', '#5d6f3e', '#3f5430')), 5, .5)
     M.face([(*E(i, 136, 70), 25) for i in range(n)], '#c9bc9e')
-    temple(M, -5, 64.5, -44, -13.1, 25, 10.4, 17, 8, lod, ruin=.34); temple(M, -2, 20, 26, 37, 25, 6.6, 6, 4, lod); bx(M, 2, 9, 18, 24, 25, 31, MAR); [cyl(M, x, 18, 25.8, 29, .45, MAR_S, 6) for x in (2.6, 4.5, 6.5, 8.4)]
+    lod = min(lod, 1)      # (seen from a kilometre and more, always: its columns must stand)
+    temple(M, -5, 64.5, -44, -13.1, 25, 10.4, 17, 8, lod, ruin=.2); temple(M, -2, 20, 26, 37, 25, 6.6, 6, 4, lod); bx(M, 2, 9, 18, 24, 25, 31, MAR); [cyl(M, x, 18, 25.8, 29, .45, MAR_S, 6) for x in (2.6, 4.5, 6.5, 8.4)]
     temple(M, -118, -98, -14, 10, 24, 8.6, 6, 5, lod); temple(M, -116, -108, -34, -28, 27, 4, 4, 2, lod)
     for k in range((22, 14, 6)[lod]): a = k / (22, 14, 6)[lod] * math.tau; x, y = math.cos(a) * 139, math.sin(a) * 73; glow(x - 1.2, x + 1.2, y - 1.2, y + 1.2, 14, 15.4, FOS)
     return M

@@ -63,6 +63,7 @@
   "rocks": {"kind": "volcanic", "amount": 1, "sizeM": 9, "veg": 0.25, "crags": 0.8},
   "homes": {"set": "hawaii", "map": true, "seed": 916},
   "sights": [{"name": "The summit", "lat": 20.7098, "lon": -156.2533, "topM": 3055, "wideM": 600}],
+  "glances": [{"name": "The summit", "fromM": 16680, "toM": 16820, "lat": 20.7098, "lon": -156.2533, "topM": 7, "maxDeg": 29, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 42}],
   "scrub": {"kinds": {"thorn": 2, "tussock": 2, "sage": 2}, "perHa": 60, "stones": 1.4, "tufts": 0.15, "tuftTint": [0.9, 0.74, 0.42]},
   "relief": {"amount": 0.6, "drama": 0.1, "sharpen": 0.7, "gullyM": 420, "depth": 0.14},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 1.0, "highlights": [0.53, 0.51, 0.48]},

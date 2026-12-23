@@ -53,7 +53,7 @@ export function buildCatalogRoute(text, item = {}) {
   // a highlights route (catalog "cuts"): the pieces of a longer lap, ridden in that lap's own world
   if (item.cuts) return cutRoute(buildCatalogRoute(text, { ...item, cuts: null, id: item.cuts.of, routeId: item.cuts.of, stops: null }), item);
   const parsed = parseGpx(text);
-  const route = buildRoute({ ...parsed, name: item.name?.replace(' (built-in)', '') || parsed.name, eleSmoothM: item.eleSmoothM });
+  const route = buildRoute({ ...parsed, name: item.name?.replace(' (built-in)', '') || parsed.name, eleSmoothM: item.eleSmoothM, onePass: item.onePass });
   route.id = item.routeId || item.id || null;
   route.park = item.park || null;
   route.sceneUrl = item.scene || null;

@@ -1,0 +1,845 @@
+{
+ "amalfi": [
+  {
+   "name": "Amalfi",
+   "fromM": 16240,
+   "toM": 16380,
+   "lat": 40.6343,
+   "lon": 14.6027,
+   "topM": 80,
+   "maxDeg": 32,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 42
+  }
+ ],
+ "aoraki": [
+  {
+   "name": "Aoraki",
+   "fromM": 380,
+   "toM": 800,
+   "lat": -43.595,
+   "lon": 170.1418,
+   "topM": 1847,
+   "maxDeg": 14,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  },
+  {
+   "name": "Aoraki",
+   "fromM": 2300,
+   "toM": 2720,
+   "lat": -43.595,
+   "lon": 170.1418,
+   "topM": 1847,
+   "maxDeg": 14,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  }
+ ],
+ "atlantic": [
+  {
+   "name": "Storseisundet Bridge",
+   "fromM": 18820,
+   "toM": 19140,
+   "lat": 63.0178,
+   "lon": 7.357,
+   "topM": 24,
+   "maxDeg": 22,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  }
+ ],
+ "cartagena": [
+  {
+   "name": "The clock tower",
+   "fromM": 5940,
+   "toM": 6080,
+   "lat": 10.42304,
+   "lon": -75.54922,
+   "topM": 30,
+   "maxDeg": 55,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 42
+  }
+ ],
+ "castillo": [
+  {
+   "name": "Cerro Castillo",
+   "fromM": 280,
+   "toM": 600,
+   "lat": -46.0628,
+   "lon": -72.2063,
+   "topM": 627,
+   "maxDeg": 38,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  },
+  {
+   "name": "Cerro Castillo",
+   "fromM": 11400,
+   "toM": 11640,
+   "lat": -46.0628,
+   "lon": -72.2063,
+   "topM": 627,
+   "maxDeg": 35,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 72
+  }
+ ],
+ "centralpark": [
+  {
+   "name": "Belvedere Castle",
+   "fromM": 940,
+   "toM": 1120,
+   "lat": 40.7794,
+   "lon": -73.969,
+   "topM": 26,
+   "maxDeg": 14,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 54
+  }
+ ],
+ "chapmans": [
+  {
+   "name": "The Twelve Apostles",
+   "fromM": 17880,
+   "toM": 18200,
+   "lat": -33.985,
+   "lon": 18.365,
+   "topM": 655,
+   "maxDeg": 20,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  }
+ ],
+ "dades": [
+  {
+   "name": "The Tamellalt fingers",
+   "fromM": 17040,
+   "toM": 17180,
+   "lat": 31.44935,
+   "lon": -5.967,
+   "topM": 60,
+   "maxDeg": 16,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 42
+  }
+ ],
+ "fuji": [
+  {
+   "name": "Mount Fuji",
+   "fromM": 18180,
+   "toM": 18600,
+   "lat": 35.3606,
+   "lon": 138.7274,
+   "topM": 2,
+   "maxDeg": 48,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  },
+  {
+   "name": "Mount Fuji",
+   "fromM": 22360,
+   "toM": 22600,
+   "lat": 35.3606,
+   "lon": 138.7274,
+   "topM": 2,
+   "maxDeg": 51,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 72
+  }
+ ],
+ "furka": [
+  {
+   "name": "The Rhone Glacier",
+   "fromM": 12480,
+   "toM": 12800,
+   "lat": 46.575,
+   "lon": 8.385,
+   "topM": 693,
+   "maxDeg": 30,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  }
+ ],
+ "haleakala": [
+  {
+   "name": "The summit",
+   "fromM": 16680,
+   "toM": 16820,
+   "lat": 20.7098,
+   "lon": -156.2533,
+   "topM": 7,
+   "maxDeg": 29,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 42
+  }
+ ],
+ "hetchhetchy": [
+  {
+   "name": "Wapama Falls",
+   "fromM": 5040,
+   "toM": 5360,
+   "lat": 37.957,
+   "lon": -119.75,
+   "topM": 400,
+   "maxDeg": 14,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  },
+  {
+   "name": "Kolana Rock",
+   "fromM": 22120,
+   "toM": 22540,
+   "lat": 37.94,
+   "lon": -119.74,
+   "topM": 600,
+   "maxDeg": 14,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  },
+  {
+   "name": "Wapama Falls",
+   "fromM": 24980,
+   "toM": 25400,
+   "lat": 37.957,
+   "lon": -119.75,
+   "topM": 400,
+   "maxDeg": 55,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  }
+ ],
+ "hunza": [
+  {
+   "name": "Attabad Lake",
+   "fromM": 1600,
+   "toM": 2020,
+   "lat": 36.344,
+   "lon": 74.866,
+   "topM": 10,
+   "maxDeg": 24,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  },
+  {
+   "name": "The Passu Cones",
+   "fromM": 26460,
+   "toM": 26880,
+   "lat": 36.529,
+   "lon": 74.929,
+   "topM": 533,
+   "maxDeg": 15,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  }
+ ],
+ "icefields": [
+  {
+   "name": "Mount Hector",
+   "fromM": 14000,
+   "toM": 14420,
+   "lat": 51.575,
+   "lon": -116.258,
+   "topM": 2,
+   "maxDeg": 49,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  },
+  {
+   "name": "Crowfoot Glacier over Bow Lake",
+   "fromM": 30900,
+   "toM": 31320,
+   "lat": 51.643,
+   "lon": -116.423,
+   "topM": 919,
+   "maxDeg": 38,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  }
+ ],
+ "jebeljais": [
+  {
+   "name": "The layered wall",
+   "fromM": 8480,
+   "toM": 8620,
+   "lat": 25.9185,
+   "lon": 56.1445,
+   "topM": 300,
+   "maxDeg": 48,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 42
+  }
+ ],
+ "kotor": [
+  {
+   "name": "The Bay of Kotor",
+   "fromM": 7480,
+   "toM": 7800,
+   "lat": 42.433,
+   "lon": 18.762,
+   "topM": 24,
+   "maxDeg": 55,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  },
+  {
+   "name": "The Bay of Kotor",
+   "fromM": 14140,
+   "toM": 14380,
+   "lat": 42.433,
+   "lon": 18.762,
+   "topM": 24,
+   "maxDeg": 53,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 72
+  }
+ ],
+ "kyoto": [
+  {
+   "name": "Ninna-ji",
+   "fromM": 16960,
+   "toM": 17100,
+   "lat": 35.02822,
+   "lon": 135.71378,
+   "topM": 19,
+   "maxDeg": 33,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 42
+  }
+ ],
+ "lofoten": [
+  {
+   "name": "Olstind",
+   "fromM": 18640,
+   "toM": 19060,
+   "lat": 67.948,
+   "lon": 13.141,
+   "topM": 683,
+   "maxDeg": 22,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  },
+  {
+   "name": "Reinebringen",
+   "fromM": 23560,
+   "toM": 23880,
+   "lat": 67.93,
+   "lon": 13.07,
+   "topM": 281,
+   "maxDeg": 43,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  }
+ ],
+ "machupicchu": [
+  {
+   "name": "Huayna Picchu",
+   "fromM": 3280,
+   "toM": 3460,
+   "lat": -13.1572,
+   "lon": -72.5458,
+   "topM": 223,
+   "maxDeg": 20,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 54
+  }
+ ],
+ "madrid": [
+  {
+   "name": "The Alcala gate",
+   "fromM": 3520,
+   "toM": 3700,
+   "lat": 40.41998,
+   "lon": -3.68873,
+   "topM": 22,
+   "maxDeg": 17,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 54
+  }
+ ],
+ "meteora": [
+  {
+   "name": "The Great Meteoron",
+   "fromM": 2820,
+   "toM": 3140,
+   "lat": 39.7263,
+   "lon": 21.626,
+   "topM": 113,
+   "maxDeg": 25,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  },
+  {
+   "name": "The Holy Trinity",
+   "fromM": 7360,
+   "toM": 7600,
+   "lat": 39.7147,
+   "lon": 21.6377,
+   "topM": 196,
+   "maxDeg": 22,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 72
+  },
+  {
+   "name": "St Stephen",
+   "fromM": 11440,
+   "toM": 11860,
+   "lat": 39.7094,
+   "lon": 21.6397,
+   "topM": 162,
+   "maxDeg": 55,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  }
+ ],
+ "nuwaraeliya": [
+  {
+   "name": "Ramboda Falls",
+   "fromM": 1180,
+   "toM": 1320,
+   "lat": 7.040903,
+   "lon": 80.695724,
+   "topM": 80,
+   "maxDeg": 40,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 42
+  },
+  {
+   "name": "The tea factory",
+   "fromM": 9180,
+   "toM": 9320,
+   "lat": 7.02432,
+   "lon": 80.71915,
+   "topM": 18,
+   "maxDeg": 40,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 42
+  }
+ ],
+ "olympus": [
+  {
+   "name": "The summits of Olympus",
+   "fromM": 10940,
+   "toM": 11080,
+   "lat": 40.0862,
+   "lon": 22.3618,
+   "topM": 597,
+   "maxDeg": 15,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 42
+  },
+  {
+   "name": "The summits of Olympus",
+   "fromM": 12560,
+   "toM": 12700,
+   "lat": 40.0862,
+   "lon": 22.3618,
+   "topM": 597,
+   "maxDeg": 14,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 42
+  }
+ ],
+ "paine": [
+  {
+   "name": "The Towers of Paine",
+   "fromM": 19280,
+   "toM": 19700,
+   "lat": -50.958,
+   "lon": -73.001,
+   "topM": 1085,
+   "maxDeg": 44,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  },
+  {
+   "name": "The Horns of Paine",
+   "fromM": 21280,
+   "toM": 21700,
+   "lat": -50.978,
+   "lon": -73.02,
+   "topM": 1828,
+   "maxDeg": 19,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  }
+ ],
+ "paris": [
+  {
+   "name": "The Arc de Triomphe",
+   "fromM": 9400,
+   "toM": 9720,
+   "lat": 48.8738,
+   "lon": 2.295,
+   "topM": 50,
+   "maxDeg": 24,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  }
+ ],
+ "queenstown": [
+  {
+   "name": "The Remarkables",
+   "fromM": 5580,
+   "toM": 6000,
+   "lat": -45.05,
+   "lon": 168.81,
+   "topM": 316,
+   "maxDeg": 17,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  },
+  {
+   "name": "Walter Peak",
+   "fromM": 19280,
+   "toM": 19700,
+   "lat": -45.12,
+   "lon": 168.55,
+   "topM": 1255,
+   "maxDeg": 14,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  }
+ ],
+ "sacalobra": [
+  {
+   "name": "The knot of sa Corbata",
+   "fromM": 9220,
+   "toM": 9360,
+   "lat": 39.832019,
+   "lon": 2.815954,
+   "topM": 16,
+   "maxDeg": 21,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 42
+  }
+ ],
+ "shimanami": [
+  {
+   "name": "Kurushima-Kaikyo Bridge",
+   "fromM": 19280,
+   "toM": 19700,
+   "lat": 34.12,
+   "lon": 132.99,
+   "topM": 180,
+   "maxDeg": 31,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  }
+ ],
+ "songkul": [
+  {
+   "name": "The Moldo-Ashuu wall",
+   "fromM": 11160,
+   "toM": 11580,
+   "lat": 41.663,
+   "lon": 75.022,
+   "topM": 290,
+   "maxDeg": 17,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  }
+ ],
+ "stelvio": [
+  {
+   "name": "The Ortler",
+   "fromM": 3540,
+   "toM": 3860,
+   "lat": 46.5086,
+   "lon": 10.5447,
+   "topM": 2,
+   "maxDeg": 24,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  },
+  {
+   "name": "The hairpin wall",
+   "fromM": 21460,
+   "toM": 21640,
+   "lat": 46.531,
+   "lon": 10.46,
+   "topM": 260,
+   "maxDeg": 32,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 54
+  }
+ ],
+ "sydney": [
+  {
+   "name": "The Opera House",
+   "fromM": 8340,
+   "toM": 8760,
+   "lat": -33.85678,
+   "lon": 151.21528,
+   "topM": 66,
+   "maxDeg": 34,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  },
+  {
+   "name": "The Opera House",
+   "fromM": 12380,
+   "toM": 12520,
+   "lat": -33.85678,
+   "lon": 151.21528,
+   "topM": 66,
+   "maxDeg": 45,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 42
+  }
+ ],
+ "tourmalet": [
+  {
+   "name": "Pic du Midi de Bigorre",
+   "fromM": 15700,
+   "toM": 15840,
+   "lat": 42.9366,
+   "lon": 0.142,
+   "topM": 2,
+   "maxDeg": 29,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 42
+  },
+  {
+   "name": "Pic du Midi de Bigorre",
+   "fromM": 18320,
+   "toM": 18460,
+   "lat": 42.9366,
+   "lon": 0.142,
+   "topM": 2,
+   "maxDeg": 52,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 42
+  }
+ ],
+ "transfagarasan": [
+  {
+   "name": "Negoiu",
+   "fromM": 1780,
+   "toM": 2200,
+   "lat": 45.587,
+   "lon": 24.56,
+   "topM": 173,
+   "maxDeg": 14,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  },
+  {
+   "name": "The hairpin ladder of Balea",
+   "fromM": 25320,
+   "toM": 25640,
+   "lat": 45.608,
+   "lon": 24.613,
+   "topM": 393,
+   "maxDeg": 42,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  }
+ ],
+ "trecime": [
+  {
+   "name": "Tre Cime di Lavaredo",
+   "fromM": 3300,
+   "toM": 3720,
+   "lat": 46.6186,
+   "lon": 12.3027,
+   "topM": 227,
+   "maxDeg": 34,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  },
+  {
+   "name": "Tre Cime di Lavaredo",
+   "fromM": 5320,
+   "toM": 5500,
+   "lat": 46.6186,
+   "lon": 12.3027,
+   "topM": 227,
+   "maxDeg": 35,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 54
+  }
+ ],
+ "tremola": [
+  {
+   "name": "The staircase of hairpins",
+   "fromM": 11240,
+   "toM": 11420,
+   "lat": 46.548,
+   "lon": 8.579,
+   "topM": 120,
+   "maxDeg": 52,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 54
+  }
+ ],
+ "trollstigen": [
+  {
+   "name": "Bispen",
+   "fromM": 9400,
+   "toM": 9820,
+   "lat": 62.462,
+   "lon": 7.645,
+   "topM": 276,
+   "maxDeg": 14,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  },
+  {
+   "name": "Stigfossen",
+   "fromM": 17040,
+   "toM": 17360,
+   "lat": 62.453,
+   "lon": 7.672,
+   "topM": 240,
+   "maxDeg": 14,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  }
+ ],
+ "uyuni": [
+  {
+   "name": "Tunupa",
+   "fromM": 11320,
+   "toM": 11740,
+   "lat": -20.3171,
+   "lon": -67.1216,
+   "topM": 743,
+   "maxDeg": 24,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  }
+ ],
+ "ventoux": [
+  {
+   "name": "The summit tower",
+   "fromM": 19740,
+   "toM": 20160,
+   "lat": 44.17394,
+   "lon": 5.27848,
+   "topM": 52,
+   "maxDeg": 27,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  }
+ ]
+}

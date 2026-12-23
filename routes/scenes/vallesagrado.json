@@ -38,7 +38,7 @@
   "placesFile": "routes/scenes/vallesagrado-places.bin.gz",
   "places": {"buildingsM": 210, "liftsM": 0, "powerM": 300, "landcoverCellM": 20, "footprints": ["osm", "ms"], "landcover": "worldcover", "streets": true, "trimM": 5.2, "none": [[-13.2561, -72.2657, 75], [-13.2567, -72.2665, 60], [-13.2563, -72.2611, 45]]},
   "buildings": {"reachM": 6000, "chunkM": 1500},
-  "buildingKit": {"detailM": 120, "dressingM": 70, "chunkM": 400, "detailBudgetMs": 2, "lowKeepM": 220, "reachM": 4000, "detailReachM": 400, "styles": [{"fromM": 0, "toM": 900, "preset": "andino", "shops": 0.6, "archetypes": {"village": 1, "cottage": 0.6, "block": 0.3, "shed": 0.1, "farmhouse": 0, "chalet": 0, "mazot": 0}}, {"fromM": 900, "toM": 18150, "preset": "andino", "maxFloors": 2}, {"fromM": 18150, "preset": "andino", "shops": 0.55, "walls": {"rubble": 0.55, "rough": 0.35, "render": 0.1}, "plinth": 1.4, "balconies": 0.4, "stone": "#a8937f", "archetypes": {"village": 1, "cottage": 0.7, "shed": 0.1, "block": 0, "farmhouse": 0, "chalet": 0, "mazot": 0}}]},
+  "buildingKit": {"detailM": 120, "dressingM": 70, "chunkM": 400, "detailBudgetMs": 2, "lowKeepM": 220, "reachM": 4000, "detailReachM": 400, "styles": [{"fromM": 0, "toM": 900, "preset": "andino", "shops": 0.6, "archetypes": {"village": 1, "cottage": 0.6, "block": 0.3, "shed": 0.1, "farmhouse": 0, "chalet": 0, "mazot": 0}, "shutters": 0}, {"fromM": 900, "toM": 18150, "preset": "andino", "maxFloors": 2, "shutters": 0}, {"fromM": 18150, "preset": "andino", "shops": 0.55, "walls": {"rubble": 0.55, "rough": 0.35, "render": 0.1}, "plinth": 1.4, "balconies": 0.4, "stone": "#a8937f", "archetypes": {"village": 1, "cottage": 0.7, "shed": 0.1, "block": 0, "farmhouse": 0, "chalet": 0, "mazot": 0}, "shutters": 0}]},
   "cables": {"lifts": false, "power": true, "reachM": 4000},
   "life": {"kit": "wildlife", "name": "Urubamba, Cusco, Peru", "birds": {"low": "gallinazo", "high": "gallinazo"}, "ravens": 5, "eagles": 3, "moments": [], "cows": [{"atM": 6900, "radiusM": 200, "count": 6, "lateralM": 110}, {"atM": 14500, "radiusM": 200, "count": 6, "lateralM": 110}]},
   "groundMesh": {"fineCells": 32},
@@ -68,5 +68,5 @@
   "homes": {"set": "sacredvalley", "map": true, "seed": 1269},
   "sights": [{"name": "Ollantaytambo", "lat": -13.258, "lon": -72.265, "heightM": 60, "wideM": 300, "minDeg": 3}],
   "scrub": {"kinds": {"thorn": 3, "karoo": 3, "sage": 2}, "perHa": 160, "stones": 0.9, "tufts": 0.4, "tuftTint": [0.9, 0.74, 0.42], "edge": {"bush": 2, "karoo": 2}},
-  "relief": {"amount": 1.1, "drama": 0.3, "sharpen": 1, "gullyM": 420, "depth": 0.24}
+  "relief": {"amount": 1.1, "drama": 0.3, "sharpen": 1, "gullyM": 420, "depth": 0.24, "hold": [{"lat": -13.2561, "lon": -72.26565, "radiusM": 260}, {"lat": -13.2563, "lon": -72.2611, "radiusM": 90}]}
 }

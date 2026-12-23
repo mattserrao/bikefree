@@ -118,25 +118,32 @@ export class MountainRoad {
     const wbeam = c.style === 'wbeam';
     const concrete = c.style === 'concrete', cut = c.where === 'cut';
     const segM = c.segmentM ?? (wbeam ? 3.81 : concrete ? 3 : 2.35), gapM = c.openingM ?? (wbeam ? 0 : concrete ? .02 : .75), step = segM + gapM;
-    const m = new THREE.Matrix4(), up = V(0, 1, 0);
-    for (let s = c.fromM; s < Math.min(c.toM, this.oneWay) - 3; s += step) {
+    const m = new THREE.Matrix4(), up = V(0, 1, 0), end = Math.min(c.toM, this.oneWay) - 3;
+    // [route audit, 23 Dec 2026] a wall without openings is one wall: every length as long as its place and of one height, a gap of a few lengths
+    // closed and a stump of one to three not built (it came out as loose blocks at different heights, thirteen routes)
+    const whole = !wbeam && !concrete && gapM < .1, runs = whole ? new Map() : null;
+    if (whole) for (const side of [-1, 1]) {
+      const K = []; for (let s = c.fromM; s < end; s += step) { const p = this.F(s), rx = -p.fz * side, rz = p.fx * side; K.push((cut ? L.heightAt(p.x + rx * 8, p.z + rz * 8) - p.y >= (c.riseM ?? 2.5) : p.y - L.heightAt(p.x + rx * 18, p.z + rz * 18) >= (c.dropM ?? 2.4)) ? 1 : 0); }
+      const flip = (v, n, edge) => { for (let i = 0; i < K.length;) { let j = i; while (j < K.length && K[j] === K[i]) j++; if (K[i] === v && j - i <= n && (edge || (i > 0 && j < K.length))) K.fill(1 - v, i, j); i = j; } }; flip(0, 5, false); flip(1, 3, true); runs.set(side, K);
+    }
+    for (let s = c.fromM, at = 0; s < end; s += step, at++) {
       if (this._inTunnel(s, 4)) continue;
       const b0 = L.bridgeOfS?.(s, 4);
       if (b0 && !b0.style) continue;   // bridges carry their own parapets
-      const len = segM * (.92 + rand() * .16);
+      const len = whole ? step + .01 : segM * (.92 + rand() * .16);
       const p = this.F(s), q = this.F(s + len);
       for (const side of [-1, 1]) {
         if (lookouts.some((l) => (l.side === 'inland' ? -1 : 1) === side && Math.abs(s - l.atM) < (l.lengthM || 32) / 2 + 9)) continue;
         if (gaps.some((g) => s > g.fromM && s < g.toM && (!g.side || g.side === side))) continue;
         const rx = -p.fz * side, rz = p.fx * side;
         const drop = p.y - L.heightAt(p.x + rx * 18, p.z + rz * 18);   // beyond the flat bench the road is pressed into
-        if (cut ? L.heightAt(p.x + rx * 8, p.z + rz * 8) - p.y < (c.riseM ?? 2.5) : drop < (c.dropM ?? 2.4)) continue;
+        if (whole) { if (!runs.get(side)[at]) continue; } else if (cut ? L.heightAt(p.x + rx * 8, p.z + rz * 8) - p.y < (c.riseM ?? 2.5) : drop < (c.dropM ?? 2.4)) continue;
         const off = ROAD_HALF + (wbeam ? .75 : concrete ? .55 : 1.1);
         // the wall follows the road's grade (a sheared box), so it never steps
         const a = V(p.x + rx * off, p.y - .08, p.z + rz * off), b = V(q.x - q.fz * side * off, q.y - .08, q.z + q.fx * side * off);
         const f = b.clone().sub(a); if (Math.hypot(f.x, f.z) < .5) continue;
         const x = V(f.z, 0, -f.x).normalize();   // right-handed with (up, along): no mirrored faces
-        const height = wbeam ? .31 : concrete ? .42 : .62 + rand() * .08, width = wbeam ? .08 : concrete ? .32 : .52;
+        const height = wbeam ? .31 : concrete ? .42 : whole ? .66 : .62 + rand() * .08, width = wbeam ? .08 : concrete ? .32 : .52;
         m.makeBasis(x.clone().multiplyScalar(width), up.clone().multiplyScalar(height), f).setPosition(wbeam ? a.clone().addScaledVector(up, .5) : a);
         walls.push(m.clone()); tints.push(.93 + rand() * .12);
         if (wbeam) {   // its post (a C-section, here a thin box) at the segment's start, set into the verge

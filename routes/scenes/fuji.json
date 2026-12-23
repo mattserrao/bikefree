@@ -67,6 +67,7 @@
   "rocks": {"kind": "volcanic", "amount": 0.7, "sizeM": 9, "veg": 0.7, "crags": 0.4},
   "homes": {"set": "japan", "map": true, "seed": 430},
   "sights": [{"name": "Mount Fuji", "lat": 35.3606, "lon": 138.7274, "topM": 3776, "wideM": 25000}],
+  "glances": [{"name": "Mount Fuji", "fromM": 18180, "toM": 18600, "lat": 35.3606, "lon": 138.7274, "topM": 2, "maxDeg": 48, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90}, {"name": "Mount Fuji", "fromM": 22360, "toM": 22600, "lat": 35.3606, "lon": 138.7274, "topM": 2, "maxDeg": 51, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 72}],
   "scrub": {"kinds": {"bracken": 3, "bush": 2, "tussock": 2}, "perHa": 150, "stones": 0.3, "tufts": 0.9, "tuftTint": [0.56, 0.78, 0.3], "edge": {"bush": 3, "sapling": 2, "bracken": 3}},
   "relief": {"amount": 0.9, "drama": 0.25, "sharpen": 0.9, "gullyM": 420, "depth": 0.2},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 1.0, "highlights": [0.53, 0.51, 0.48]},

@@ -29,12 +29,24 @@ function farther(geos) {
   for (const [, e] of FAR) { const [s] = MeshoptSimplifier.simplify(idx, g.attributes.position.array, 3, 0, e, ['ErrorAbsolute', 'Prune']); if (s.length > 23 && s.length < idx.length * .85) { idx = s; out.push(compactGeometry(g, { index: { array: s }, userData: {} })); } else out.push(out.at(-1) || null); } void n; return out;
 }
 
+/** [route audit, 23 Dec 2026] A wall is one flat piece from window to window with its shade kept only at its corners, so the shade beside a frame
+ *  ran metres out over the wall: a dark halo round every window. The corners of the big pieces now stay close to the lightest of them; reveals, sills and eaves keep theirs. */
+export function evenShade(c, idx, p) {
+  const best = new Uint8Array(c.length / 4);
+  for (let t = 0; t < idx.length; t += 3) {
+    const [a, b, d] = [idx[t], idx[t + 1], idx[t + 2]], e = [0, 1, 2].map((j) => p[b * 3 + j] - p[a * 3 + j]), f = [0, 1, 2].map((j) => p[d * 3 + j] - p[a * 3 + j]);
+    const n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], A = Math.hypot(...n); if (A < .3 || Math.abs(n[1]) > .3 * A) continue;
+    const m = Math.max(c[a * 4 + 3], c[b * 4 + 3], c[d * 4 + 3]); for (const v of [a, b, d]) best[v] = Math.max(best[v], m);
+  }
+  for (let v = 0; v < best.length; v++) { const to = best[v] && Math.max(best[v] * .94, 168), q = c[v * 4 + 3]; if (to > q) c[v * 4 + 3] = q + (to - q) * .8; } return c;
+}
+
 /** path: one kit, or a list of them (a region's houses and town-things.json) */
 export async function loadTown(path = 'models/town/town-it.json') {
   const at = (p) => new URL(`../../../../${p}`, import.meta.url), list = await Promise.all([path].flat().map(async (p) => (await fetch(at(p))).json())), out = new Map(), d = { surfaces: list[0].surfaces };
   for (const { assets } of list) for (const [name, a] of Object.entries(assets)) out.set(name, { name, w: a.w, h: a.h, floors: a.floors, lamps: a.lamps || [], rare: a.rare, things: a.things, geos: a.lods.map((L) => {
     const P = bytes(L.p, Int16Array), p = new Float32Array(L.n * 3), g = new THREE.BufferGeometry(); for (let i = 0; i < L.n; i++) for (let j = 0; j < 3; j++) p[i * 3 + j] = P[i * 4 + j] / L.s;
-    g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(bytes(L.m, Int8Array), 4, true)); g.setAttribute('aC', new THREE.BufferAttribute(bytes(L.c, Uint8Array), 4, true)); g.setAttribute('aK', new THREE.BufferAttribute(bytes(L.k, Uint8Array), 4, true)); g.setAttribute('aU', new THREE.BufferAttribute(new Float32Array(L.n * 2), 2));
+    g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(bytes(L.m, Int8Array), 4, true)); g.setAttribute('aC', new THREE.BufferAttribute(evenShade(bytes(L.c, Uint8Array), bytes(L.i, Uint16Array), p), 4, true)); g.setAttribute('aK', new THREE.BufferAttribute(bytes(L.k, Uint8Array), 4, true)); g.setAttribute('aU', new THREE.BufferAttribute(new Float32Array(L.n * 2), 2));
     g.setIndex(new THREE.BufferAttribute(bytes(L.i, Uint16Array), 1)); g.computeBoundingBox(); g.computeBoundingSphere(); return g;
   }) });
   try { await MeshoptSimplifier.ready; for (const a of out.values()) if (a.w > 0) a.far = farther(a.geos); } catch { /* without the simplifier: the lightest model at any distance, as before */ }
@@ -205,7 +217,8 @@ export class OldTown {
       const B = new THREE.BatchedMesh(list.length, v, i, M); B.name = name; B.castShadow = cast; B.receiveShadow = true; B.sortObjects = false; B.frustumCulled = false; B.perObjectFrustumCulled = true; B.userData.bake = cast; this.group.add(B);
       const id = new Map(); for (const n of used) { const a = K.get(n), was = new Map(), put = (g) => { if (!was.has(g)) was.set(g, B.addGeometry(g)); return was.get(g); }, ids = a.geos.map(put); for (const g of a.far || []) ids.push(g ? put(g) : ids[2]); id.set(n, ids); }
       // ([run 2] cfg.reachM: a long avenue's houses past it are not drawn — Athens's 12 km both sides)
-      for (const q of list) { q.ids = id.get(q.asset); q.lod = 2; q.mesh = B; q.reach = REACH[q.asset] ? REACH[q.asset] * (low ? .5 : 1) : q.paint && cfg.reachM ? cfg.reachM * (low ? .6 : 1) : Infinity; q.i = B.addInstance(q.ids[2]); B.setMatrixAt(q.i, m4.compose(P.set(q.x, q.y, q.z), Q.setFromEuler(E.set(0, q.rot, 0)), S.set(q.sx || q.scale || 1, q.sy || q.scale || 1, q.sz || q.scale || 1))); B.setColorAt(q.i, c.set(q.paint || '#ffffff')); q.on = true; q.gone = q.reach === Infinity && K.get(q.asset).h > 0 ? Math.max(3500, GONE * K.get(q.asset).h * (q.sy || q.scale || 1)) : Infinity; }
+      for (const q of list) { q.ids = id.get(q.asset); q.lod = 2; q.mesh = B; q.reach = REACH[q.asset] ? REACH[q.asset] * (low ? .5 : 1) : q.paint && cfg.reachM ? cfg.reachM * (low ? .6 : 1) : Infinity; q.i = B.addInstance(q.ids[2]); B.setMatrixAt(q.i, m4.compose(P.set(q.x, q.y, q.z), Q.setFromEuler(E.set(0, q.rot, 0)), S.set(q.sx || q.scale || 1, q.sy || q.scale || 1, q.sz || q.scale || 1))); if (q.lean) B.setMatrixAt(q.i, m4.multiply(new THREE.Matrix4().set(1, 0, 0, 0, q.lean, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)));   // (a wall or fence that climbs with the land)
+        B.setColorAt(q.i, c.set(q.paint || '#ffffff')); q.on = true; q.gone = q.reach === Infinity && K.get(q.asset).h > 0 ? Math.max(3500, GONE * K.get(q.asset).h * (q.sy || q.scale || 1)) : Infinity; }
       return B;
     };
     this.houses = make(items.filter((q) => q.paint), 'Old town houses', true); this.things = make(items.filter((q) => !q.paint), 'Old town things', false);

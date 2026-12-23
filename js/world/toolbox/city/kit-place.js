@@ -71,6 +71,7 @@ function cropMaterial() {
   m.customProgramCacheKey = () => 'placed-crop-1'; return m;
 }
 
+const ROW = /_(alambrado|fence|muretto|taiapa|zaun|heining|cerca|steingard|skigard|staccionata|toichos|tsuiji|takegaki|muroinca|klipmuur|pretil)\d*$/;
 export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () => 0, material = null, lodM = PLACE_LOD_M, glow = 1, trim = false } = {}) {   // ([route polish 4] trim: draw the surfaces the models name — osTrim: brick, plaster, tiles, glass — from the trim sheet)   // ([km18 perf] lodM: a scene's own LOD distances)
   const group = new THREE.Group(); group.name = 'Placed models';
   // [japan, 16 Dec] a model's lit parts — `<asset>-glow` in its kit (tools/blender/nippon: paper lanterns, shop windows, signs) — drawn with it as their own
@@ -88,9 +89,12 @@ export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () 
   for (const p of list) {
     if (!kits?.get(p.asset)) { missing.push(p.asset); continue; }
     const at = p.lat != null && toLocal ? toLocal(p.lat, p.lon) : { x: p.x ?? 0, z: p.z ?? 0 };
-    const y = p.yAbs != null ? p.yAbs : heightAt(at.x, at.z) + (p.y ?? 0);   // ([km18 open items] yAbs: a height of its own — a deck at the road's height over a slope)
+    // [route audit, 23 Dec 2026] walls and fences in rows climb with the land under them, length by length (set level, each stood a step above the last)
+    let shear = p.shear, mid = null;
+    if (!shear && p.yAbs == null && ROW.test(p.asset)) { const g = kits.get(p.asset).geometry || kits.get(p.asset), b = g.boundingBox || (g.computeBoundingBox?.(), g.boundingBox), k = p.scale || 1, L = b ? (b.max.x - b.min.x) * k : 0; if (L > 1.5 && L < 16 && b.max.x - b.min.x > 2 * (b.max.z - b.min.z)) { const r = THREE.MathUtils.degToRad(p.rot || 0), cx = Math.cos(r) * L / 2, cz = -Math.sin(r) * L / 2, a = heightAt(at.x - cx, at.z - cz), c = heightAt(at.x + cx, at.z + cz); shear = Math.max(-.7, Math.min(.7, (c - a) / L)); mid = (a + c) / 2 + (p.y ?? 0); } }
+    const y = mid != null ? mid : p.yAbs != null ? p.yAbs : heightAt(at.x, at.z) + (p.y ?? 0);   // ([km18 open items] yAbs: a height of its own — a deck at the road's height over a slope)
     const m = new THREE.Matrix4().compose(new THREE.Vector3(at.x, y, at.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(p.rot || 0)), new THREE.Vector3().setScalar(p.scale || 1));
-    if (p.shear) m.multiply(new THREE.Matrix4().set(1, 0, 0, 0, p.shear, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1));   // ([norway] "lean": along the road's grade)
+    if (shear) m.multiply(new THREE.Matrix4().set(1, 0, 0, 0, shear, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1));   // ([norway] "lean": along the road's grade)
     (byAsset.get(p.asset) || byAsset.set(p.asset, []).get(p.asset)).push({ m, x: at.x, z: at.z, y, ground: p.yAbs == null && !(p.y > .5) });
   }
   if (missing.length) console.warn(`place: ${missing.length} model(s) not in the listed kits: ${[...new Set(missing)].slice(0, 5).join(', ')}`);

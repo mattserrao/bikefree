@@ -9,7 +9,7 @@ shade, sky and colour; every route gets the fine trees. Then:  node tools/polish
 A new map: its rock in tools/rocks.py, one line here. Fields: js/world/toolbox/landscape/scrub.js, tools/relief.py, js/world/toolbox/atmosphere/.
 The scene scripts call apply() themselves (italy_scenes.main); what a script sets on purpose for scrub, relief or rocks wins, light and trees are set here.
 """
-import json, os, subprocess, sys
+import json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from scrub import G, M, GREEN, GREY, STRAW
 
@@ -41,6 +41,15 @@ LIGHT = {
     'day': ('midday', 46, '#3577c6', '#d2e0e8', '#fff0d6', '#e9eef2', 1.6, 2.6, 1.06, .3),
     'afternoon': ('afternoon', 28, '#3f7cc6', '#dfe0da', '#ffe0b2', '#e9edf0', 1.55, 2.9, 1.08, .35),
     'late': ('afternoon', 19, '#4a80c2', '#e6dccb', '#ffd6a2', '#e8ebf0', 1.6, 3.1, 1.1, .4),
+}
+
+
+# a sight that stands at a height of its own (place.yAbs, or a model with its own mountain in it): the land under it keeps the shape the model was made on, this many
+# metres round it. The relief had grown over them: Machu Picchu 49 m under the hill, Trollstigen's peaks and Cerro Castillo's turrets inside their mountains. [sights, 23 Dec 2026]
+HOLD = {
+    'machupicchu': {'an_ciudadela': 330}, 'vallesagrado': {'an_fortaleza': 260, 'an_colcas': 90}, 'trollstigen': {'no_bispen': 420, 'no_kongen': 480, 'no_trolltind': 520},
+    'castillo': {'pt_macizocastillo': 5200}, 'olympus': {'gr_koryfes': 1350}, 'trecime': {'it_cime': 750}, 'chapmans': {'za_apostelpeaka': 520, 'za_apostelpeakb': 520, 'za_peakrock': 800},
+    'meteora': {'gr_megalo': 170, 'gr_varlaam': 150, 'gr_triada': 130, 'gr_stefanos': 200},
 }
 
 
@@ -153,10 +162,56 @@ def air_soft(S, near, far, dens, hs, hr):
 SNOWFIELD = {'stelvio': {'amount': 1}, 'glockner': {'amount': 1}}
 
 
+# where the camera turns at the finish: (compass bearing, side, more). The ones here looked at a wall, a roof, a tree or a bank (tools/sights/finish.mjs finds the bearings). [sights, 23 Dec 2026]
+FINISH_LOOK = {
+    'deathroad': (205, 'left', {'pushM': 24}), 'patios': (140, 'left', {'clearM': 150}), 'nuwaraeliya': (25, 'left', {'clearM': 90}), 'flanders': (195, 'left', {'liftM': 15}), 'haivan': (330, 'right', {'liftM': 14}), 'jaizkibel': (80, 'right', {'liftM': 12}),
+    'paris': (205, 'left', {'liftM': 24, 'pitchDeg': -4, 'clearM': 110}), 'jebeljais': (90, 'right', {'liftM': 26, 'pitchDeg': -6}),
+    'dades': (345, 'left', {}), 'letras': (125, 'left', {}),
+    'tourmalet': (195, 'right', {}), 'icefields': (5, 'right', {'clearM': 150}), 'hanoi': (55, 'right', {}),
+    'hardknott': (315, 'left', {}), 'lemmon': (280, 'left', {'clearM': 90}), 'cocora': (320, 'left', {'clearM': 110}),
+    'rastro': (30, 'right', {'clearM': 110}), 'transfagarasan': (325, 'left', {'pitchDeg': -8, 'pushM': 14}),
+}
+
+
+# [route audit, 23 Dec 2026] Houses from another country (17 routes named). Two causes: a building plan carried over from the route a script was copied from
+# (Tourmalet and Tokyo still had the whole Provence → Isère list), and Italian town houses filling the Alpine and Greek streets.
+SHUT = [{'wall': '#ece6da', 'trim': '#5a4a3e', 'frame': '#f0ead8', 'accent': '#cfc6b4'}, {'wall': '#dfd8c9', 'trim': '#46584c', 'frame': '#f0ead8', 'accent': '#c4baa6'}, {'wall': '#d3cabb', 'trim': '#6a3a2e', 'frame': '#f0ead8', 'accent': '#b8ad9a'}, {'wall': '#f0ece2', 'trim': '#4a4f54', 'frame': '#f0ead8', 'accent': '#d2cabb'}]
+PYR = {'preset': 'dauphine', 'stone': '#8f8c86', 'schemes': [{'wall': '#d9d5cb', 'trim': '#5a4a3e', 'frame': '#efeae0', 'accent': '#a8a49a'}, {'wall': '#c2beb4', 'trim': '#6a3a2e', 'frame': '#efeae0', 'accent': '#a09c92'}, {'wall': '#e6e2d8', 'trim': '#4a5a50', 'frame': '#f2ede4', 'accent': '#b0aca2'}, {'wall': '#a9a59b', 'trim': '#5b6470', 'frame': '#efeae0', 'accent': '#8f8b82'}],
+       'walls': {'render': .4, 'rough': .15, 'rubble': .45}, 'roofs': {'slate': 1}, 'forms': {'gable': .7, 'halfHip': .3}, 'pitch': 47, 'shutters': .5}
+HOUSES = {      # route → the preset stretches: a list (all of them) or a dict (added to each stretch)
+    'tourmalet': [PYR], 'tokyo': [{'preset': 'toshi'}], 'lavaux': {'schemes': SHUT, 'shutters': .6}, 'vallesagrado': {'shutters': 0}, 'capepoint': {'shutters': .08}, 'wuling': {'walls': {'render': 1}, 'shutters': 0},
+    'milford': {'schemes': [{'wall': '#5f6a5c', 'trim': '#3c4144', 'frame': '#e8e4d8', 'accent': '#8f877a'}, {'wall': '#6a5644', 'trim': '#3c3028', 'frame': '#e8e4d8', 'accent': '#8f877a'}, {'wall': '#7c7468', 'trim': '#4a3f34', 'frame': '#e8e4d8', 'accent': '#6a6256'}], 'blockFrom': 0, 'maxBlockFloors': 2},
+    'queenstown': {'maxFloors': 3, 'maxBlockFloors': 3, 'tallTownHouses': False}, 'flanders': {'shutters': .25, 'walls': {'brick': .95, 'render': .05}},
+}
+STREET = {'stretta': 'dauphine', 'bottega': 'grange', 'rimessa': 'grange', 'alta': 'dauphine'}      # (in a street of the Alps, the Pyrenees or the Carpathians)
+GREEK = {'stretta': 'archontiko', 'rimessa': 'spiti'}
+
+
+def houses(rid, S):
+    K, h = S.get('buildingKit'), HOUSES.get(rid)
+    if K and h: h = {k: v for k, v in h.items() if k != 'blockFrom'} if isinstance(h, dict) else h; K['styles'] = json.loads(json.dumps(h)) if isinstance(h, list) else [{**q, **h} for q in K.get('styles') or [{}]]
+    swap = STREET if rid in ('tourmalet', 'transfagarasan', 'alpedhuez') else GREEK if rid in ('meteora', 'olympus') else None
+    for q in (S.get('oldTown') or {}).get('stretches', []) if swap else []:
+        if q.get('houses'): q['houses'] = [swap.get(n, n) for n in q['houses']]
+    if rid == 'santorini' and isinstance(S.get('homes'), dict): S['homes'].update({'walls': ['#ffffff', '#fbfbf6', '#f8f6ee', '#ffffff', '#f4f1e6'], 'trims': [['#2f66b0', '#2f66b0'], ['#3f7fb8', '#f4f1e8'], ['#4f8f9a', '#4f8f9a']], 'wear': .02})      # (Fira is whitewashed, its doors blue)
+    if rid == 'tourmalet': S['place'] = [p for p in S.get('place', []) if p['asset'] not in ('fr_borie', 'fr_mas', 'fr_ruches')]      # (Provence's dry-stone domes, farm and hives)
+    return S
+
+
+def glances(_c={}):
+    if not _c: _c.update(json.load(open(os.path.join(ROOT, 'tools', 'sights', 'glances.json'))))
+    return _c
+
+
 def apply(rid, S):
     if rid in SNOWFIELD: S['snowfield'] = SNOWFIELD[rid]
-    S = homes(rid, S)
+    if S.get('place'): S['place'] = [p for p in S['place'] if not re.search(r'camper|_rv|bobil', p['asset'])]      # (the owner's rule: no parked camper vans)
+    S = homes(rid, S); S = houses(rid, S)
     if rid in SIGHTS and not S.get('sights'): S['sights'] = SIGHTS[rid]
+    if not rid.startswith('pgh'):      # (the slow camera turns to the route's sights: tools/sights/; Pittsburgh's are its own script's)
+        S.pop('glances', None); G = glances().get(rid)
+        if G: S['glances'] = G
+    if rid in FINISH_LOOK and S.get('finishView'): b, side, more = FINISH_LOOK[rid]; S['finishView'] = {**{k: v for k, v in S['finishView'].items() if k != 'viewDeg'}, 'bearingDeg': b, 'side': side, **more}
     q = FINISH.get(rid)
     if not q:      # (finished by hand before, or a city: the fine trees only — the owner's word, 20 Dec 2026: "approved")
         if isinstance(S.get('trees'), dict) and (S.get('suite') or {}).get('trees'): S['trees'] = {'look': 'fine', 'trunks': 'v2', **S['trees']}
@@ -169,6 +224,7 @@ def apply(rid, S):
         S['scrub'] = {**json.loads(json.dumps(sc)), **q['scrub']}
         if q['high'] and 'high' in S['scrub']: S['scrub']['high']['fromM'] = q['high']
     if 'relief' not in S and 'relief' not in q['no']: S['relief'] = {**rl, **q['relief']}
+    if rid in HOLD and S.get('relief'): S['relief']['hold'] = [{'lat': p['lat'], 'lon': p['lon'], 'radiusM': HOLD[rid][p['asset']]} for p in S.get('place', []) if p['asset'] in HOLD[rid] and 'lat' in p]
     if 'light' not in q['no']:
         baked, el, top, hor, sun, sky, hemi, si, ex, air = LIGHT[q['light']]; L = S.get('lighting') or {}; el = q['elev'] or el; az = q['az'] if q['az'] is not None else (L.get('sun') or {}).get('az', 140)
         S['timeOfDay'] = baked; S['lighting'] = {'windowM': 6000, **{k: v for k, v in L.items() if k in ('windowM', 'fine')}, 'baked': baked, 'sun': {'elev': el, 'az': az}, 'shade': [1, .62],
