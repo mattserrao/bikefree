@@ -102,7 +102,7 @@ const STRAW = { turf: '#6e6a3c', dry: '#8a7a4a' }, HEATH = { turf: '#5b5133', dr
 const HIGH = {
   transfagarasan: [1480, 1850, STRAW, [1900, 2150]], glockner: [1850, 2200, STRAW, [2200, 2450]], stelvio: [1900, 2300, STRAW, [2350, 2600]], furka: [1850, 2200, STRAW, [2300, 2600]], tremola: [1650, 2000, STRAW, [2150, 2450]],
   tourmalet: [1600, 1950, STRAW, [2150, 2450]], alpedhuez: [1650, 2000, STRAW], trecime: [1900, 2150, STONY, [1990, 2260], '#97938b'], angliru: [1150, 1480, STRAW], dalsnibba: [620, 950, STONY, [860, 1180], '#7b7c77'], trollstigen: [480, 760, STRAW, [800, 1050]],
-  letras: [2950, 3380, { turf: '#77703f', dry: '#96865a' }], fuji: [1720, 2040, { turf: '#463a33', dry: '#5a4a3f' }, [1850, 2150], '#4a3b35'], swartberg: [1050, 1350, HEATH], crownrange: [600, 860, { turf: '#75502f', dry: '#916b40' }], castillo: [760, 1000, { turf: '#6e4c33', dry: '#83683f' }, [960, 1200]],
+  letras: [2950, 3380, { turf: '#736d4c', dry: '#8d8263' }], fuji: [1720, 2040, { turf: '#463a33', dry: '#5a4a3f' }, [1850, 2150], '#4a3b35'], swartberg: [1050, 1350, HEATH], crownrange: [600, 860, { turf: '#75502f', dry: '#916b40' }], castillo: [760, 1000, { turf: '#6e4c33', dry: '#83683f' }, [960, 1200]],
   snaefell: [170, 330, HEATH], hardknott: [130, 300, HEATH], buttertubs: [330, 460, HEATH], bealach: [150, 380, HEATH], milford: [430, 680, STONY, [600, 880], '#77786f'], goingtothesun: [1750, 2000, STRAW], icefields: [2050, 2300, STRAW],
 };
 for (const [id, h] of Object.entries(HIGH)) if (h) { const o = ENGINE_ROUTES[id] ||= {}; o.ground = { ...o.ground, high: { m: [h[0], h[1]], ...h[2] }, ...(h[3] ? { screeM: h[3] } : {}), ...(h[4] ? { scree: h[4] } : {}) }; }
