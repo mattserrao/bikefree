@@ -45,6 +45,7 @@
   <link rel="modulepreload" href="js/app/profiles-ui.js">
   <link rel="modulepreload" href="js/app/race-ui.js">
   <link rel="modulepreload" href="js/app/races-view.js">
+  <link rel="modulepreload" href="js/app/ride-photo.js">
   <link rel="modulepreload" href="js/app/ride-screen.js">
   <link rel="modulepreload" href="js/app/route-ahead.js">
   <link rel="modulepreload" href="js/app/route-browser.js">
@@ -80,6 +81,7 @@
   <link rel="modulepreload" href="js/data/ride-journal.js">
   <link rel="modulepreload" href="js/data/supabase-adapter.js">
   <link rel="modulepreload" href="js/data/sync-queue.js">
+  <link rel="modulepreload" href="js/engine/phone-test.js">
   <link rel="modulepreload" href="js/engine/routes.js">
   <link rel="modulepreload" href="js/fit.js">
   <link rel="modulepreload" href="js/general-achievements.js">
@@ -107,6 +109,7 @@
   <link rel="modulepreload" href="js/race/tours.js">
   <link rel="modulepreload" href="js/recorder.js">
   <link rel="modulepreload" href="js/ride-map.js">
+  <link rel="modulepreload" href="js/ride-photo.js">
   <link rel="modulepreload" href="js/ride.js">
   <link rel="modulepreload" href="js/route-between.js">
   <link rel="modulepreload" href="js/route-cuts.js">
@@ -594,6 +597,10 @@
         <label><span>Scenery on scenic routes</span>
           <select name="engine"><option value="new">New: richer land, light and trees</option><option value="classic">Classic</option></select>
         </label>
+        <div id="phoneEngineWrap" hidden>
+          <label class="check"><input type="checkbox" name="phoneEngine"> New graphics (test)</label>
+          <p class="gfx-hint">Draws Pittsburgh: Oakland the way a computer does. It may run slower and use more battery. You can switch it off here at any time, and if it can't start, the usual graphics come back by themselves.</p>
+        </div>
         <label>Appearance
           <select name="theme">
             <option value="system">System (follow macOS)</option>
@@ -833,6 +840,7 @@
       <div class="sum-sub" id="sumSub"></div>
       <!-- [features, 12 Dec] the race's placings at the top (js/app/race-ui.js), the ride's XP (js/app/xp-ui.js) under the stats -->
       <div class="sum-laps sum-race" id="sumRace" hidden></div>
+      <div class="sum-photo" id="sumPhoto" hidden></div>   <!-- [23 Dec 2026] the ride's own photo, taken at the route's best view (js/app/ride-photo.js) -->
       <div class="sum-grid" id="sumGrid"></div>
       <div class="sum-xp" id="sumXp"></div>
       <div class="sum-kit" id="sumKit" hidden></div>

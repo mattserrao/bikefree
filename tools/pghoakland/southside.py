@@ -48,7 +48,7 @@ def apply(S, api):
         if SECOND < m < HOT[1] or VALLEY < m < 6300: continue
         s = SIDE[sd]; e = edge(m, s); T['items'] += [it('sidelamp', m + (5 if i % 2 else -5), s, lat=round(e + q, 1), r=.5, rot=90 if i % 2 else -90) for i, q in enumerate((9, 30, 54, 82, 114))]
     # ---- signs: a district's name over the road, neon over Carson Street's pavements and at Uptown's corners
-    T['items'] += [it('gate-uptown', UPTOWN + 58, lat=0, face='along', r=.1), it('gate-south', CARSON + 34, lat=0, face='along', r=.1), it('gate-station', STATION + 118, lat=0, face='along', r=.1)]
+    T['items'] += [it('gate-uptown', UPTOWN + 84, lat=0, face='along', r=.1), it('gate-south', CARSON + 34, lat=0, face='along', r=.1), it('gate-station', STATION + 118, lat=0, face='along', r=.1)]
     T['items'] += [it(f'blade{(i * 3 + 1) % 8}', m, s, lat=round(edge(m, s) - 1.35, 2), r=.6) for i, (m, s) in enumerate([(CARSON + 96 + k * 47, 'right' if k % 2 else 'left') for k in range(52)]) if m < 17030] + [it(f'blade{k}', m, s, lat=round(edge(m, s) - 1.3, 2), r=.6) for m, s, k in ((3990, 'right', 2), (4424, 'left', 5), (4764, 'right', 0), (5160, 'left', 2), (5462, 'right', 6))]
     # ---- hot metal: the trusses lit from their feet as the ladles once lit them; a ladle car at each end; a freight on the river line, the mill still working across the water
     a, b = HOT; T['items'] += [it('furnacelamp', round(m), s, lat=5.72, r=.4) for i in range(int((b - a - 8) / 11)) for s in ('left', 'right') for m in (a + 6 + i * 11,)] + [it('ladle', a - 40, 'right', lat=15, r=4, rot=0), it('ladle', b + 62, 'left', lat=17, r=4)]

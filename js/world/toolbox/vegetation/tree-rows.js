@@ -18,15 +18,15 @@ export function planTreeRows(rows, route, index, heightAt, buildings = [], { til
   // in a road, or in the side lanes of an avenue (another leg of the ride: Paris rides the Champs-Élysées up and down)
   const lanes = avenue?.stretches || [], inRoad = (x, z) => { const h = roadNear(index, x, z, Math.max(clearM, lanes.length ? 11 : 0)); if (!h) return false; const m = route.dist[h.i], q = lanes.find((w) => m >= w.fromM && m <= w.toM); return h.d < Math.max(clearM, q ? (h.side > 0 ? q.right : q.left) + .7 : 0); };
   const tiles = {}, taken = new Set(), end = (route.turnS || route.total) - 1;
-  const grid = new Map();
-  for (const b of buildings) if (b.pts) for (let i = Math.floor((b.x - b.r) / 60); i <= Math.floor((b.x + b.r) / 60); i++) for (let j = Math.floor((b.z - b.r) / 60); j <= Math.floor((b.z + b.r) / 60); j++) { const k = `${i},${j}`; (grid.get(k) || grid.set(k, []).get(k)).push(b); }
-  const built = (x, z) => (grid.get(`${Math.floor(x / 60)},${Math.floor(z / 60)}`) || []).some((b) => inside(b.pts, x, z));
+  const grid = new Map(), cell = (i, j) => (i + 32768) * 65536 + j + 32768;
+  for (const b of buildings) if (b.pts) for (let i = Math.floor((b.x - b.r) / 60); i <= Math.floor((b.x + b.r) / 60); i++) for (let j = Math.floor((b.z - b.r) / 60); j <= Math.floor((b.z + b.r) / 60); j++) { const k = cell(i, j); (grid.get(k) || grid.set(k, []).get(k)).push(b); }
+  const built = (x, z) => { const L = grid.get(cell(Math.floor(x / 60), Math.floor(z / 60))); if (L) for (const b of L) if ((b.x - x) ** 2 + (b.z - z) ** 2 <= b.r * b.r * 1.02 + 1 && inside(b.pts, x, z)) return true; return false; };
   const open = new Map(), kept = (w, x, z) => { if (!w.clear || !toLocal) return false; if (!open.has(w.clear)) open.set(w.clear, w.clear.map((r) => r.map(([la, lo]) => { const q = toLocal(la, lo); return [q.x, q.z]; }))); return open.get(w.clear).some((r) => inside(r, x, z)); };      // ("clear": [[[lat, lon], …], …]: ground kept free of trees)
   rows.forEach((w, n) => {
     if (w.ring) {
       if (!toLocal) return; const R = randomSequence(8100 + n * 17), sp = w.species || ['platane0'], pts = w.ring.map(([la, lo]) => { const q = toLocal(la, lo); return [q.x, q.z]; }), S = w.spacingM || 9, edge = w.edgeM ?? 1.5;
       const xs = pts.map((q) => q[0]), zs = pts.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
-      const toEdge = (x, z) => { let d = 1e9; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [ax, az] = pts[j], [bx, bz] = pts[i], ex = bx - ax, ez = bz - az, l = ex * ex + ez * ez || 1, u = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / l)); d = Math.min(d, Math.hypot(x - ax - ex * u, z - az - ez * u)); } return d; };
+      const toEdge = (x, z) => { let d = 1e18; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [ax, az] = pts[j], [bx, bz] = pts[i], ex = bx - ax, ez = bz - az, l = ex * ex + ez * ez || 1, u = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / l)); const qx = x - ax - ex * u, qz = z - az - ez * u, q = qx * qx + qz * qz; if (q < d) d = q; } return Math.sqrt(d); };
       for (let x = x0 + S / 2; x < x1; x += S) for (let z = z0 + S / 2; z < z1; z += S) {
         const a = R(), b = R(), c = R(), px = x + (a - .5) * S * .7, pz = z + (b - .5) * S * .7; if (c < (w.gap || 0)) continue;
         if (!inside(pts, px, pz) || toEdge(px, pz) < edge || roadNear(index, px, pz, clearM + 1) || built(px, pz) || kept(w, px, pz)) continue;

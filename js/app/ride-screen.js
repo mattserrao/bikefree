@@ -1,6 +1,8 @@
 // The ride screen: start and finish arches, entering and leaving it, the loading screen, the 3D world and the minimap.
 // (Part of the app: js/app.js imports every module in js/app/.)
-import { saveSettings } from '../settings.js';
+import { saveSettings, isPhone } from '../settings.js';
+import { engineFor } from '../engine/routes.js';
+import { phoneTestDied, phoneTestBegin, phoneTestEnd } from '../engine/phone-test.js';
 import { wrapDist } from '../gpx.js';
 import { PACER_WATTS } from '../pacer.js';
 import { drawMinimap, drawNetworkMinimap } from '../views.js';
@@ -428,16 +430,20 @@ let world = null;
 let worldRoute = null;
 let worldBase = null;   // the route the world is built around (a network route rides its city loop's world)
 
+let askedEngine = null;
 async function openWorld(route) {
   document.body.classList.toggle('no-world', !route);
   if (!route) { world?.stop(); return; }
-  if (world && worldRoute === route) { world.start(); return; }
   const base = route.base || route;
+  if (isPhone() && phoneTestDied()) phoneTestOff('closed the page last time');
+  // (the other engine was chosen in the settings since this route's world was built: built anew)
+  const other = !!world && /^(World|EngineWorld)$/.test(world.constructor.name) && !world.areaSet && worldBase === base && askedEngine != null && askedEngine !== engineFor(base, settings);   // (what was asked for then, not what was built: where the engine cannot start the classic world stands in, and stays)
+  if (world && worldRoute === route && !other) { world.start(); return; }
   // the scenery loads here, not with the route (PLAN 7.11: the menu never waits on it)
   taken(base); const code = worldClassFor(base); code.catch(() => {});   // (side by side)
   await loadRouteScene(base).catch((err) => log('3d', err.message, 'error'));
   if (route !== base && !route.scene) route.scene = base.scene;
-  if (world && worldBase === base && !world.areaSet) {
+  if (world && worldBase === base && !world.areaSet && !other) {
     worldBase = base;
     // the same city: just follow this ride's path (or none)
     worldRoute = route;
@@ -458,11 +464,14 @@ async function openWorld(route) {
     return;
   }
   if (world) { world.dispose(); world = null; }
+  phoneTestEnd(); const test = isPhone() && WorldClass.name === 'EngineWorld' && !!settings.phoneEngine; if (test) phoneTestBegin();
+  askedEngine = engineFor(base, settings);
   resetDegraded();   // [review 27 Nov] (a new world: its own note)
   try {
     try { world = new WorldClass($('worldView'), base, { log, quality: settings.worldQuality, path: route.netRide || null }); }
     catch (err) {   // [engine] the new engine did not start here: the route's classic world
       if (WorldClass.name !== 'EngineWorld') throw err; log('3d', `New scenery could not start (${err.message}): classic scenery`, 'warn'); $('worldView').querySelectorAll('canvas').forEach((c) => c.remove());
+      if (test) phoneTestOff(err.message);
       world = new (await import('../world/world.js')).World($('worldView'), base, { log, quality: settings.worldQuality, path: route.netRide || null });
     }
   } catch (err) {
@@ -479,8 +488,22 @@ async function openWorld(route) {
   world.setGfx?.(settings.gfx);
   wireWorld(route);
   watchGpu(world);
+  if (test && world.engine) watchPhoneTest(world);
   world.start();
   log('3d', `3D view: ${route.name}`);
+}
+/** The phone's test of the new engine is over: the setting goes back, and the rider is told. */
+function phoneTestOff(why) {
+  phoneTestEnd(); if (!settings.phoneEngine) return; settings.phoneEngine = false; saveSettings(settings);
+  log('3d', `New graphics (test) switched off: ${why}`, 'warn'); toast('New graphics (test) didn\'t run well here: back to the usual graphics');
+}
+/** While it loads: when it fails, or takes more than three minutes, the usual look is built in its place. */
+function watchPhoneTest(w) {
+  const t0 = performance.now(), timer = setInterval(() => {
+    if (world !== w || w._drewOnce && w.land?.settled) { clearInterval(timer); return; }
+    const why = w.failed2 || (performance.now() - t0 > 180000 && !document.hidden ? 'it took too long to load' : ''); if (!why) return;
+    clearInterval(timer); phoneTestOff(why); const route = worldRoute; try { w.dispose(); } catch { /* half built */ } world = null; worldRoute = null; worldBase = null; if (route && onRideScreen) openWorld(route);
+  }, 1000);
 }
 /**
  * The GPU can drop the page's WebGL context (a phone short of memory, a driver reset, a Mac switching graphics cards):
@@ -504,7 +527,7 @@ function watchGpu(w) {
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();   // (lets the browser restore it)
     if (world !== w) return;
-    w.stop();
+    w.stop(); if (w.engine && isPhone()) phoneTestOff('the graphics card reset');
     log('3d', 'The graphics card reset: rebuilding the 3D view…', 'warn');
     toast('3D view lost — rebuilding…');
     timer = setTimeout(rebuild, GPU_RESTORE_WAIT_MS);

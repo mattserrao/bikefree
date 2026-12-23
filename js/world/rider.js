@@ -225,7 +225,7 @@ function riderMaterial(map, kit = null, share = null) {
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvShade = aShade; vPart = aPart; vRest = position;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nif (bfHidden(aPart)) gl_Position = vec4(0., 0., 2., 1.);');   // ([1.3.0] a part a variant replaces: clipped away
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec2 vShade;\nuniform vec3 uRim;\nuniform vec3 uKit;
+      .replace('#include <common>', `#include <common>\nvarying vec2 vShade;\nvarying float vPart;\nuniform vec3 uRim;\nuniform vec3 uKit;
         vec3 bfToSRGB(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(vec3(.0031308), c)); }
         vec3 bfToLin(vec3 c) { return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(vec3(.04045), c)); }
         // the kit turn: saturated colours (chroma ≥ .32, max ≥ .25 in sRGB) get hue + uKit.x and lightness × uKit.y;
@@ -234,6 +234,8 @@ function riderMaterial(map, kit = null, share = null) {
           vec3 c = bfToSRGB(clamp(lin, 0., 1.));
           float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), ch = mx - mn;
           float w = smoothstep(.29, .35, ch) * smoothstep(.22, .28, mx);
+          // ([pittsburgh, third polish] skin (#d6a07c, chroma .35) lies on the limit: on the arms, head and legs it is told from the kit's orange by its saturation, which shade leaves alone — faces and arms came out blue and green)
+          float pt = floor(vPart + .5), st = ch / max(mx, 1e-4); if (pt == 4. || pt == 5. || pt == 7. || pt == 8.) w *= 1. - step(c.b, c.g) * step(c.g, c.r) * step(.42, mx) * (1. - smoothstep(.5, .6, st));
           if (w <= 0.) return lin;
           float h = mx == c.r ? mod((c.g - c.b) / ch, 6.) : mx == c.g ? (c.b - c.r) / ch + 2. : (c.r - c.g) / ch + 4.;
           h = fract(h / 6. + uKit.x);
@@ -245,7 +247,7 @@ function riderMaterial(map, kit = null, share = null) {
         }
         // [rider kit, 13 Dec] the kit's slots: the atlas's orange, navy and black texels, told apart by colour, recoloured by
         // part (aPart: js/world/rider.js PART_IDS) — the shading inside each (folds, letters' edges) kept as a lightness ratio
-        varying float vPart; varying vec3 vRest;
+        varying vec3 vRest;
         uniform vec4 uKS; uniform vec3 uJA, uJB, uJP, uJQ, uSh, uFA, uFB, uWh; uniform vec4 uSk, uHm, uSo, uGl; uniform float uSoY;
         uniform sampler2D uLogo; uniform float uLogoOn;
         uniform vec4 uTp, uTp2, uTy, uGv; uniform float uFD;
@@ -463,7 +465,7 @@ function riderMaterial(map, kit = null, share = null) {
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.6, .28, smoothstep(.1, .6, vShade.y));')   // ([vivid] the fabric satin, not matte: Zwift kit catches the light)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= smoothstep(.55, .8, vShade.y);\n#endif');
   };
-  m.customProgramCacheKey = () => 'bf-rider-11';
+  m.customProgramCacheKey = () => 'bf-rider-12';
   return m;
 }
 
@@ -587,7 +589,7 @@ export async function loadRider(opts = {}) {
   if (data.format !== 'bikefree-model-2') throw new Error('Unknown rider model format');
   const checker = opts.jersey === 'checker';
   const map = await loadAtlas(checker ? data.atlas.pacer : data.atlas.rider);
-  const kit = opts.kitHue != null ? { hue: opts.kitHue, light: opts.kitLight ?? 1 } : null;   // ([render wave 1, S2] turned in the shader)
+  const kit = opts.kitHue != null ? { hue: opts.kitHue, light: opts.kitLight ?? 1 } : null, turned = kit ? 1 : 0;   // ([render wave 1, S2] turned in the shader)
   if (!geometry) { geometry = buildGeometry(data.mesh); tagParts(geometry, data.parts); }
   const light = opts.lod || (opts.lod == null && kit && MOBILE) ? await loadLod() : null, geo = light || geometry;
 
@@ -604,7 +606,7 @@ export async function loadRider(opts = {}) {
   const inverses = R.bones.map((b) => new THREE.Matrix4().makeTranslation(-b.pivot[0], -b.pivot[1], -b.pivot[2]));
   const mesh = new THREE.SkinnedMesh(geo, riderMaterial(map, kit));
   mesh.name = checker ? 'pacer-body' : 'rider-body';
-  mesh.frustumCulled = false;
+  mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .95, 0), 1.7);   // [speed, 23 Dec 2026] (a rider out of view, one of the company behind the camera, is not drawn, nor his shadow where none could fall in view: round the bike and the rider in any posture)
   // [user 7 Dec: "the bike's shadows full shadows, not AO or a drop shadow"] the rider and bike cast into the sun's live
   // map on every world (only the route scenes had set it)
   mesh.castShadow = true; mesh.receiveShadow = true;
@@ -798,7 +800,7 @@ export async function loadRider(opts = {}) {
       if (gone || want[slot] !== name || shown[slot]) return;
       const mat = riderMaterial(mesh.material.map, null, { kitU: mesh.material.userData.kitU, uKit: mesh.material.userData.uKit });
       const vm = new THREE.SkinnedMesh(v.geometry, mat);
-      vm.name = `bike-${name}`; vm.frustumCulled = false; vm.castShadow = true; vm.receiveShadow = true;
+      vm.name = `bike-${name}`; vm.boundingSphere = mesh.boundingSphere; vm.castShadow = true; vm.receiveShadow = true;
       vm.bind(mesh.skeleton, new THREE.Matrix4());
       mesh.add(vm);   // (the rider's mesh's child: leans with it, skinned by its bones)
       shown[slot] = { name, mesh: vm, replaces: v.replaces, rig: v.rig };
@@ -834,7 +836,8 @@ export async function loadRider(opts = {}) {
      */
     setKit(kit) {
       const U = mesh.material.userData.kitU, uk = mesh.material.userData.uKit.value;
-      if (!kit) { U.uKS.value.x = 0; U.uLogoOn.value = 0; setVariant('frame', null); setVariant('wheels', null); return Promise.resolve(); }
+      if (!kit) { U.uKS.value.x = 0; U.uLogoOn.value = 0; uk.z = turned; setVariant('frame', null); setVariant('wheels', null); return Promise.resolve(); }
+      uk.z = 0;   // (a kit has its own colours: the hue turn on top of it turned the skin and spoiled them)
       const tb = geometry.userData.partBox?.trunk;
       const h = tb ? tb.max[1] - tb.min[1] : 1;   // (the jersey's own height on the trunk: from 30 % up to 13 % under its top — the shorts below)
       U.uKS.value.set(1, PATTERNS[kit.jersey?.pattern] ?? 0, tb ? tb.min[1] + h * .3 : 0, tb ? tb.max[1] - h * .13 : 1);
@@ -859,7 +862,6 @@ export async function loadRider(opts = {}) {
       U.uLogoOn.value = 0; U.uLogo.value = BLANK_LOGO; this._logo = logo || null;
       // (returns when the logo is on: a still that renders once — tools/rider-preview.html — waits for it)
       return Promise.all([bikeP, logo ? logoTexture(logo).then((t) => { if (this._logo === logo) { U.uLogo.value = t; U.uLogoOn.value = 1; } }).catch(() => {}) : null]).then(() => {});
-      uk.z = 0;
     },
     get lean() { return mesh.rotation.z; },
     /** Force a posture ('seated' | 'standing' | 'tuck'), or null to let grade + effort decide. */

@@ -2845,7 +2845,7 @@
    "km": 18.3,
    "full": 0.6757493188010899,
    "longest": 750.0,
-   "fresh": 0.4250681198910082,
+   "fresh": 0.4223433242506812,
    "stale": 3300.0,
    "landmarks": 3.2714032877003705,
    "landmarkGap": 6450.0,
@@ -2862,7 +2862,7 @@
     ],
     [
      6600.0,
-     2750.0
+     2800.0
     ],
     [
      1650.0,
@@ -3089,6 +3089,52 @@
    ]
   },
   {
+   "id": "tokyo",
+   "name": "Tokyo",
+   "place": "Tokyo, Japan",
+   "kits": [
+    "models/nippon/tokyo.json",
+    "models/nippon/machi.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 71,
+    "landmarks": 33,
+    "textured": 90,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 56,
+   "km": 7.5,
+   "full": 1.0,
+   "longest": 0,
+   "fresh": 0.49333333333333335,
+   "stale": 2500.0,
+   "landmarks": 2.682581361501295,
+   "landmarkGap": 4900.0,
+   "buildings": 999,
+   "textured": 0.9030055673460664,
+   "looks": 6,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     3350.0,
+     2500.0
+    ],
+    [
+     6550.0,
+     950.0
+    ]
+   ],
+   "landmarkAt": [
+    650.0,
+    5850.0
+   ]
+  },
+  {
    "id": "madrid",
    "name": "Madrid",
    "place": "Madrid, Spain",
@@ -3243,52 +3289,6 @@
     21750.0,
     22850.0,
     25050.0
-   ]
-  },
-  {
-   "id": "tokyo",
-   "name": "Tokyo",
-   "place": "Tokyo, Japan",
-   "kits": [
-    "models/nippon/tokyo.json",
-    "models/nippon/machi.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 84,
-    "landmarks": 33,
-    "textured": 90,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 58,
-   "km": 7.5,
-   "full": 1.0,
-   "longest": 0,
-   "fresh": 0.58,
-   "stale": 1450.0,
-   "landmarks": 2.682581361501295,
-   "landmarkGap": 4900.0,
-   "buildings": 999,
-   "textured": 0.9030055673460664,
-   "looks": 7,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     3350.0,
-     1450.0
-    ],
-    [
-     6550.0,
-     950.0
-    ]
-   ],
-   "landmarkAt": [
-    650.0,
-    5850.0
    ]
   },
   {
@@ -4248,7 +4248,7 @@
    ],
    "score": {
     "full": 100,
-    "fresh": 95,
+    "fresh": 92,
     "landmarks": 40,
     "textured": 100,
     "looks": 100,
@@ -4257,15 +4257,15 @@
    },
    "data": 62,
    "km": 28.0,
-   "full": 0.9946524064171123,
-   "longest": 50.0,
-   "fresh": 0.6559714795008913,
+   "full": 0.9893048128342246,
+   "longest": 150.0,
+   "fresh": 0.6399286987522281,
    "stale": 2100.0,
    "landmarks": 3.2126651905570007,
    "landmarkGap": 7050.0,
-   "buildings": 107,
+   "buildings": 99,
    "textured": 1.0,
-   "looks": 14,
+   "looks": 13,
    "life": 0.0,
    "moving": 0.0,
    "emptyAt": [],
@@ -4275,12 +4275,12 @@
      2100.0
     ],
     [
-     2550.0,
-     1450.0
+     24750.0,
+     1500.0
     ],
     [
-     24850.0,
-     1400.0
+     2550.0,
+     1450.0
     ]
    ],
    "landmarkAt": [
@@ -4315,13 +4315,13 @@
    "km": 23.1,
    "full": 1.0,
    "longest": 0,
-   "fresh": 0.7948164146868251,
+   "fresh": 0.7775377969762419,
    "stale": 1200.0,
    "landmarks": 2.5947948519058057,
    "landmarkGap": 8100.0,
-   "buildings": 195,
+   "buildings": 187,
    "textured": 1.0,
-   "looks": 19,
+   "looks": 18,
    "life": 0.0,
    "moving": 0.0,
    "emptyAt": [],
@@ -4342,6 +4342,62 @@
     20600.0,
     22300.0,
     22650.0
+   ]
+  },
+  {
+   "id": "ushuaia",
+   "name": "Ushuaia",
+   "place": "Tierra del Fuego, Argentina",
+   "kits": [
+    "models/austral/ushuaia.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 87,
+    "landmarks": 50,
+    "textured": 100,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 62,
+   "km": 22.3,
+   "full": 0.9888143176733781,
+   "longest": 150.0,
+   "fresh": 0.6062639821029083,
+   "stale": 1700.0,
+   "landmarks": 4.032383478183597,
+   "landmarkGap": 4800.0,
+   "buildings": 527,
+   "textured": 1.0,
+   "looks": 18,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     15550.0,
+     1700.0
+    ],
+    [
+     2150.0,
+     1550.0
+    ],
+    [
+     20150.0,
+     1450.0
+    ]
+   ],
+   "landmarkAt": [
+    150.0,
+    1500.0,
+    6600.0,
+    8200.0,
+    11500.0,
+    13450.0,
+    17250.0,
+    18200.0,
+    19500.0
    ]
   },
   {
@@ -4571,59 +4627,75 @@
    ]
   },
   {
-   "id": "ushuaia",
-   "name": "Ushuaia",
-   "place": "Tierra del Fuego, Argentina",
+   "id": "aoraki",
+   "name": "Aoraki / Mount Cook",
+   "place": "Canterbury, New Zealand",
    "kits": [
-    "models/austral/ushuaia.json"
+    "models/aotearoa/aoraki.json"
    ],
    "score": {
-    "full": 100,
-    "fresh": 91,
-    "landmarks": 50,
-    "textured": 100,
+    "full": 59,
+    "fresh": 66,
+    "landmarks": 53,
+    "textured": 53,
     "looks": 100,
-    "life": 0,
-    "moving": 0
+    "life": 79,
+    "moving": 38
    },
-   "data": 63,
-   "km": 22.3,
-   "full": 0.9888143176733781,
-   "longest": 150.0,
-   "fresh": 0.6286353467561522,
-   "stale": 1700.0,
-   "landmarks": 4.032383478183597,
-   "landmarkGap": 4800.0,
-   "buildings": 534,
-   "textured": 1.0,
-   "looks": 19,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [],
+   "data": 64,
+   "km": 28.0,
+   "full": 0.45811051693404636,
+   "longest": 1850.0,
+   "fresh": 0.4563279857397504,
+   "stale": 5600.0,
+   "landmarks": 4.285606627363595,
+   "landmarkGap": 6000.0,
+   "buildings": 74,
+   "textured": 0.529336723440971,
+   "looks": 10,
+   "life": 0.0570409982174688,
+   "moving": 0.0570409982174688,
+   "emptyAt": [
+    [
+     2950.0,
+     1850.0
+    ],
+    [
+     8500.0,
+     1400.0
+    ],
+    [
+     19900.0,
+     1100.0
+    ]
+   ],
    "staleAt": [
     [
-     15550.0,
-     1700.0
+     6550.0,
+     5600.0
     ],
     [
-     2150.0,
-     1550.0
+     17850.0,
+     3650.0
     ],
     [
-     20150.0,
-     1450.0
+     3000.0,
+     1800.0
     ]
    ],
    "landmarkAt": [
-    150.0,
-    1500.0,
-    6600.0,
-    8200.0,
-    11500.0,
-    13450.0,
-    17250.0,
-    18200.0,
-    19500.0
+    350.0,
+    4850.0,
+    5750.0,
+    12150.0,
+    13250.0,
+    16450.0,
+    19250.0,
+    21500.0,
+    23150.0,
+    24450.0,
+    24800.0,
+    27700.0
    ]
   },
   {
@@ -4693,6 +4765,54 @@
    ]
   },
   {
+   "id": "tourmalet",
+   "name": "Col du Tourmalet",
+   "place": "Hautes-Pyrénées, France",
+   "kits": [
+    "models/france/ventoux.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 38,
+    "landmarks": 7,
+    "textured": 100,
+    "looks": 33,
+    "life": 100,
+    "moving": 69
+   },
+   "data": 64,
+   "km": 18.7,
+   "full": 0.9466666666666667,
+   "longest": 300.0,
+   "fresh": 0.2613333333333333,
+   "stale": 5100.0,
+   "landmarks": 0.5336091622834916,
+   "landmarkGap": 12700.0,
+   "buildings": 914,
+   "textured": 0.9961396814127879,
+   "looks": 2,
+   "life": 0.104,
+   "moving": 0.104,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     650.0,
+     5100.0
+    ],
+    [
+     11300.0,
+     5050.0
+    ],
+    [
+     8500.0,
+     1850.0
+    ]
+   ],
+   "landmarkAt": [
+    5750.0
+   ]
+  },
+  {
    "id": "icefields",
    "name": "Icefields Parkway",
    "place": "Alberta, Canada",
@@ -4711,8 +4831,8 @@
    },
    "data": 64,
    "km": 42.3,
-   "full": 0.9657210401891253,
-   "longest": 200.0,
+   "full": 0.8274231678486997,
+   "longest": 300.0,
    "fresh": 0.2895981087470449,
    "stale": 6550.0,
    "landmarks": 1.6551188681305609,
@@ -4803,78 +4923,6 @@
     6350.0,
     9750.0,
     13350.0
-   ]
-  },
-  {
-   "id": "aoraki",
-   "name": "Aoraki / Mount Cook",
-   "place": "Canterbury, New Zealand",
-   "kits": [
-    "models/aotearoa/aoraki.json"
-   ],
-   "score": {
-    "full": 61,
-    "fresh": 69,
-    "landmarks": 53,
-    "textured": 53,
-    "looks": 100,
-    "life": 79,
-    "moving": 38
-   },
-   "data": 65,
-   "km": 28.0,
-   "full": 0.47771836007130125,
-   "longest": 1600.0,
-   "fresh": 0.47950089126559714,
-   "stale": 5600.0,
-   "landmarks": 4.285606627363595,
-   "landmarkGap": 6000.0,
-   "buildings": 74,
-   "textured": 0.529336723440971,
-   "looks": 10,
-   "life": 0.0570409982174688,
-   "moving": 0.0570409982174688,
-   "emptyAt": [
-    [
-     3200.0,
-     1600.0
-    ],
-    [
-     8500.0,
-     1400.0
-    ],
-    [
-     14300.0,
-     950.0
-    ]
-   ],
-   "staleAt": [
-    [
-     6550.0,
-     5600.0
-    ],
-    [
-     17850.0,
-     1950.0
-    ],
-    [
-     3000.0,
-     1800.0
-    ]
-   ],
-   "landmarkAt": [
-    350.0,
-    4850.0,
-    5750.0,
-    12150.0,
-    13250.0,
-    16450.0,
-    19250.0,
-    21500.0,
-    23150.0,
-    24450.0,
-    24800.0,
-    27700.0
    ]
   },
   {
@@ -5004,9 +5052,9 @@
    "stale": 2200.0,
    "landmarks": 4.466808557622285,
    "landmarkGap": 4300.0,
-   "buildings": 187,
+   "buildings": 186,
    "textured": 1.0,
-   "looks": 16,
+   "looks": 15,
    "life": 0.0,
    "moving": 0.0,
    "emptyAt": [],
@@ -5509,69 +5557,6 @@
    ]
   },
   {
-   "id": "apostles",
-   "name": "Twelve Apostles",
-   "place": "Victoria, Australia",
-   "kits": [
-    "models/southern/apostles.json"
-   ],
-   "score": {
-    "full": 78,
-    "fresh": 100,
-    "landmarks": 21,
-    "textured": 93,
-    "looks": 100,
-    "life": 100,
-    "moving": 0
-   },
-   "data": 70,
-   "km": 17.9,
-   "full": 0.611731843575419,
-   "longest": 1300.0,
-   "fresh": 0.7569832402234636,
-   "stale": 1000.0,
-   "landmarks": 1.6798322639542638,
-   "landmarkGap": 16700.0,
-   "buildings": 236,
-   "textured": 0.9317176584362795,
-   "looks": 7,
-   "life": 0.1452513966480447,
-   "moving": 0.0,
-   "emptyAt": [
-    [
-     4100.0,
-     1300.0
-    ],
-    [
-     10450.0,
-     1200.0
-    ],
-    [
-     2600.0,
-     800.0
-    ]
-   ],
-   "staleAt": [
-    [
-     2600.0,
-     1000.0
-    ],
-    [
-     4450.0,
-     950.0
-    ],
-    [
-     10800.0,
-     850.0
-    ]
-   ],
-   "landmarkAt": [
-    0.0,
-    400.0,
-    17250.0
-   ]
-  },
-  {
    "id": "swartberg",
    "name": "Swartberg Pass",
    "place": "Western Cape, South Africa",
@@ -5638,6 +5623,69 @@
    ]
   },
   {
+   "id": "apostles",
+   "name": "Twelve Apostles",
+   "place": "Victoria, Australia",
+   "kits": [
+    "models/southern/apostles.json"
+   ],
+   "score": {
+    "full": 83,
+    "fresh": 100,
+    "landmarks": 21,
+    "textured": 93,
+    "looks": 100,
+    "life": 100,
+    "moving": 0
+   },
+   "data": 71,
+   "km": 17.9,
+   "full": 0.6508379888268156,
+   "longest": 1300.0,
+   "fresh": 0.7569832402234636,
+   "stale": 1000.0,
+   "landmarks": 1.6798322639542638,
+   "landmarkGap": 16700.0,
+   "buildings": 236,
+   "textured": 0.9317176584362795,
+   "looks": 7,
+   "life": 0.1452513966480447,
+   "moving": 0.0,
+   "emptyAt": [
+    [
+     4100.0,
+     1300.0
+    ],
+    [
+     10450.0,
+     1200.0
+    ],
+    [
+     2600.0,
+     800.0
+    ]
+   ],
+   "staleAt": [
+    [
+     2600.0,
+     1000.0
+    ],
+    [
+     4450.0,
+     950.0
+    ],
+    [
+     10800.0,
+     850.0
+    ]
+   ],
+   "landmarkAt": [
+    0.0,
+    400.0,
+    17250.0
+   ]
+  },
+  {
    "id": "snaefell",
    "name": "Snaefell Mountain",
    "place": "Isle of Man",
@@ -5646,7 +5694,7 @@
    ],
    "score": {
     "full": 100,
-    "fresh": 74,
+    "fresh": 70,
     "landmarks": 28,
     "textured": 96,
     "looks": 100,
@@ -5655,10 +5703,10 @@
    },
    "data": 71,
    "km": 22.5,
-   "full": 0.9377777777777778,
+   "full": 0.9355555555555556,
    "longest": 150.0,
-   "fresh": 0.5111111111111111,
-   "stale": 3350.0,
+   "fresh": 0.4822222222222222,
+   "stale": 4050.0,
    "landmarks": 2.2237010044147736,
    "landmarkGap": 9650.0,
    "buildings": 907,
@@ -5670,7 +5718,7 @@
    "staleAt": [
     [
      17800.0,
-     3350.0
+     4050.0
     ],
     [
      5350.0,
@@ -5698,7 +5746,7 @@
    ],
    "score": {
     "full": 100,
-    "fresh": 96,
+    "fresh": 93,
     "landmarks": 27,
     "textured": 79,
     "looks": 100,
@@ -5709,7 +5757,7 @@
    "km": 23.4,
    "full": 0.9424307036247335,
    "longest": 600.0,
-   "fresh": 0.6652452025586354,
+   "fresh": 0.6439232409381663,
    "stale": 1700.0,
    "landmarks": 2.1334686953025623,
    "landmarkGap": 13650.0,
@@ -5739,54 +5787,6 @@
     18700.0,
     20350.0,
     21150.0
-   ]
-  },
-  {
-   "id": "tourmalet",
-   "name": "Col du Tourmalet",
-   "place": "Hautes-Pyrénées, France",
-   "kits": [
-    "models/france/ventoux.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 47,
-    "landmarks": 7,
-    "textured": 95,
-    "looks": 83,
-    "life": 100,
-    "moving": 69
-   },
-   "data": 72,
-   "km": 18.7,
-   "full": 0.9946666666666667,
-   "longest": 50.0,
-   "fresh": 0.328,
-   "stale": 5050.0,
-   "landmarks": 0.5336091622834916,
-   "landmarkGap": 12700.0,
-   "buildings": 947,
-   "textured": 0.9500240785612785,
-   "looks": 5,
-   "life": 0.104,
-   "moving": 0.104,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     11300.0,
-     5050.0
-    ],
-    [
-     1250.0,
-     3850.0
-    ],
-    [
-     8500.0,
-     1850.0
-    ]
-   ],
-   "landmarkAt": [
-    5750.0
    ]
   },
   {
@@ -6313,7 +6313,7 @@
    "km": 21.9,
    "full": 0.979498861047836,
    "longest": 450.0,
-   "fresh": 0.7562642369020501,
+   "fresh": 0.6993166287015945,
    "stale": 1750.0,
    "landmarks": 5.01194576190891,
    "landmarkGap": 5700.0,
@@ -6327,6 +6327,10 @@
     [
      14800.0,
      1750.0
+    ],
+    [
+     9150.0,
+     1400.0
     ],
     [
      18700.0,
@@ -6455,18 +6459,18 @@
    ],
    "score": {
     "full": 100,
-    "fresh": 80,
+    "fresh": 75,
     "landmarks": 58,
     "textured": 77,
     "looks": 100,
     "life": 100,
     "moving": 74
    },
-   "data": 84,
+   "data": 83,
    "km": 19.3,
-   "full": 0.8160621761658031,
+   "full": 0.8005181347150259,
    "longest": 1050.0,
-   "fresh": 0.5518134715025906,
+   "fresh": 0.5181347150259067,
    "stale": 3450.0,
    "landmarks": 4.669898226669906,
    "landmarkGap": 5700.0,
@@ -6483,6 +6487,10 @@
     [
      10100.0,
      1000.0
+    ],
+    [
+     3200.0,
+     800.0
     ]
    ],
    "staleAt": [
@@ -6700,15 +6708,15 @@
    },
    "data": 92,
    "km": 24.2,
-   "full": 0.9649484536082474,
-   "longest": 200.0,
+   "full": 0.9587628865979382,
+   "longest": 300.0,
    "fresh": 0.6783505154639176,
    "stale": 2000.0,
    "landmarks": 4.536118779728402,
    "landmarkGap": 4900.0,
-   "buildings": 599,
-   "textured": 0.8610984544362313,
-   "looks": 18,
+   "buildings": 595,
+   "textured": 0.8623526441469073,
+   "looks": 17,
    "life": 0.27628865979381445,
    "moving": 0.27628865979381445,
    "emptyAt": [],
@@ -6803,7 +6811,7 @@
    ],
    "score": {
     "full": 100,
-    "fresh": 80,
+    "fresh": 75,
     "landmarks": 100,
     "textured": 81,
     "looks": 100,
@@ -6814,7 +6822,7 @@
    "km": 16.6,
    "full": 0.858433734939759,
    "longest": 450.0,
-   "fresh": 0.5542168674698795,
+   "fresh": 0.5210843373493976,
    "stale": 2100.0,
    "landmarks": 8.441040265403535,
    "landmarkGap": 5450.0,
@@ -6834,8 +6842,8 @@
      1700.0
     ],
     [
-     9700.0,
-     1050.0
+     11400.0,
+     1200.0
     ]
    ],
    "landmarkAt": [
