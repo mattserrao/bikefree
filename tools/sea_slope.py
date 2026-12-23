@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """[apostles treatment, 23 Dec 2026] The land between a road and the sea made to fall away, so that the water shows: a cliff-top road over a level field sees a sliver of it, whatever its height.
 The coastline, the cliff's foot and the road stay where they are; only what stands higher than a gentle slope from the road's edge goes down to it. Also: rock shelves under sea stacks, so that the
-engine's own surf breaks round them (it knows the shore from the ground alone).
+engine's own surf breaks round them (it knows the shore from the ground alone), and a tidal river cut along its mapped line.
 
     from sea_slope import run
-    run('<id>', slopes=[dict(fromM=, toM=, side='left', startM=12, fall=.07, floorM=12, reachM=900, easeM=250)], shelves=[(lat, lon, radius m, top m), …])
+    run('<id>', slopes=[dict(fromM=, toM=, side='left', startM=12, fall=.07, floorM=12, reachM=900, easeM=250)], shelves=[(lat, lon, radius m, top m), …], rivers=[([(lat, lon), …], width m, width at its mouth, bed m), …])
 
 startM: level this far from the road's middle; fall: metres down for each metre out; floorM: no lower than this (the cliff's height at its edge). Run once after tools/build_terrain_grid.py <id>
 (and tools/cliff_edge.py); it refuses to do it twice. Off the routes that ask: tools/apostles/ground.py is the pattern."""
@@ -40,7 +40,7 @@ def lower(h, r, m, side, road, q):
     return np.where((r > st) & (h > 1.2), np.maximum(h - soft * on, np.minimum(h, 1.2)), h)
 
 
-def run(rid, slopes=(), shelves=()):
+def run(rid, slopes=(), shelves=(), rivers=()):
     G = Grid(os.path.join(ROOT, 'routes/scenes', f'{rid}-terrain.grid.bin.gz')); note = f'tools/sea_slope.py {rid}'; assert note not in G.H.get('provenance', {}).get('edits', []), 'already done: start from the built grid'
     W = Way(rid); S = [(la, lo, r, t) for la, lo, r, t in shelves]
     def fn(h, la, lo):
@@ -49,5 +49,8 @@ def run(rid, slopes=(), shelves=()):
         for a, b, rad, top in S:      # (a wave-worn shelf: level to its edge, then a slope the swell can break on)
             d = np.hypot((la - a) * R, (lo - b) * W.kx); w = d < rad + 90
             if w.any(): o[w] = np.maximum(o[w], np.minimum(top - np.maximum(d[w] - rad, 0) * .16, top))
+        for pts, w0, w1, bed in rivers:      # (a tidal river: its mapped line cut below the sea's level, wider towards its mouth, banks a third steep; not under the road)
+            q = np.array([(b * W.kx, a * R) for a, b in pts]); L = np.r_[0, np.cumsum(np.hypot(*np.diff(q, axis=0).T))]; u = np.arange(0, L[-1], 3.); line = np.c_[np.interp(u, L, q[:, 0]), np.interp(u, L, q[:, 1])]; d, i = cKDTree(line).query(np.c_[lo * W.kx, la * R], distance_upper_bound=400)
+            w = np.isfinite(d) & (r > 20); half = (w0 + (w1 - w0) * u[np.minimum(i, len(u) - 1)] / L[-1]) / 2; o[w] = np.minimum(o[w], bed + np.maximum(d[w] - half[w], 0) * .35 + np.maximum(26 - r[w], 0) * .8)
         return o.reshape(np.shape(h))
     G.each(fn); G.save(note)

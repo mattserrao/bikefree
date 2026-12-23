@@ -37,5 +37,6 @@ def apply(S, api):
     P += [put('au_cows', m, sd, l, clearM=6) for m, sd, l in ((13830, 'left', 24), (14300, 'left', 34), (14480, 'right', 26), (14800, 'left', 26), (15010, 'left', 40), (9560, 'right', 30))]
     P += [put('au_roo', 16240, 'left', 26, clearM=5), put('au_roo', 9130, 'left', 24, clearM=5), put('au_kar', 9385, 'right', 19, rot=20, clearM=2), put('au_ute', 13905, 'right', 20, rot=60, clearM=2), put('au_ute', 14620, 'right', 19, rot=-40, clearM=2)]
     S['place'] = [p for p in P if not (p['asset'] in ('au_kar', 'au_karb', 'au_van', 'au_ute') and p['side'] == 'left' and 6300 < p.get('atM', 0) < 9000)]      # (no parked cars before the stacks)
+    S['raceDay']['tentSide'] = 'right'      # (the climb's tents stood before the stacks)
     # barriers only where the road stands over a drop
     S['mountainRoad']['guardwalls'] = [{'fromM': 5700, 'toM': 9000, 'style': 'wbeam', 'dropM': 7, 'openAtBuildingsM': 12}, {'fromM': 10880, 'toM': 11060, 'style': 'wbeam', 'dropM': 2.6, 'openAtBuildingsM': 12}]

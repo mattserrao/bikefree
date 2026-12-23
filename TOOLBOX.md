@@ -329,7 +329,7 @@ js/world/toolbox/
 | `materials/glsl-noise.js` | (used by shaders) | `NOISE_GLSL` (the sky's h21 / vn / fbm) and `HASH_GLSL` (hw21, hw31, hw22, vn2, vn3): the one copy of GLSL hashes and value noise. |
 | `materials/night-glow.js` | (used by kits) | `withNightGlow` / `nightGlowShader`: the after-dark emissive glow on a lit material. |
 | `effects/swell-bursts.js` | `swellBursts` | [Twelve Apostles, 23 Dec 2026] White water thrown up where a heavy swell meets sea stacks, a reef or a blowhole; small, a whale's breath. One draw for all, moved on the graphics card. Leave out `y` and it starts from the ground there. Each needs `everyS` longer than 2·√(2·highM / 7.5) + 0.6 s, so that it is down before the next. |
-| `tools/sea_slope.py` (Python) | (changes the baked ground) | [Twelve Apostles, 23 Dec 2026] The land between a cliff-top road and the sea falls away, so the water shows; the coastline and the road stay. Also rock shelves under sea stacks, on which the engine's own surf breaks. `Way(id)`: metres along and beside a route ↔ lat, lon, with the engine's earth radius. Pattern: `tools/apostles/ground.py` |
+| `tools/sea_slope.py` (Python) | (changes the baked ground) | [Twelve Apostles, 23 Dec 2026] The land between a cliff-top road and the sea falls away, so the water shows; the coastline and the road stay. Also rock shelves under sea stacks, on which the engine's own surf breaks, and a tidal river along its mapped line. `Way(id)`: metres along and beside a route ↔ lat, lon, with the engine's earth radius. Pattern: `tools/apostles/ground.py` |
 
 ### Packs: regional models (`"packs"`)
 
