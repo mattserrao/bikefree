@@ -122,7 +122,7 @@ def apostles():
     S['preview'] = {'positionM': 6100, 'camera': 'chase'}
     # [apostles treatment, 23 Dec 2026] each part has a file of its own: tools/apostles/<part>.py apply(S, api)
     import importlib; from sea_slope import Way; api = dict(END=END, FIN=FIN, way=Way('apostles'), put=put, pinned=pinned, row=N.row)
-    for part in ('coast', 'fields', 'light'): importlib.import_module(f'apostles.{part}').apply(S, api)
+    for part in ('coast', 'fields', 'town', 'light'): importlib.import_module(f'apostles.{part}').apply(S, api)
     return S
 
 

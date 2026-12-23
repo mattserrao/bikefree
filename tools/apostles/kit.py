@@ -118,6 +118,14 @@ def anchor(lod):
     ring = [b + np.array((math.cos(t) * .28, math.sin(t) * .28 + .2, 0)) for t in np.linspace(0, 6.283, (13, 8, 5)[lod])]; [M.rod(p, r, .05, D, 4) for p, r in zip(ring, ring[1:])]; return M
 
 
+def boat(lod):
+    """A small crayfish boat at its mooring: a full bow, the wheelhouse forward, pots on the deck. Bow at −z; y 0 is the water."""
+    M = Mesh(); n = (9, 7, 5)[lod]; z = np.linspace(-4.6, 4.2, n); w = 1.55 * np.sqrt(np.clip(1 - (np.maximum(0, -(z + .6)) / 4.05) ** 2, .0, 1)); top = 1.05 + .55 * st(1, -4.6, z)
+    for sg in (-1, 1): V = np.stack([np.stack([sg * w * k, np.full(n, y) if y < .4 else top, z], 1) for k, y in ((.55, -.5), (.9, .15), (1, 9))]); M.grid(V, np.stack([np.tile(c, (n, 1)) for c in (rgb('#8a2f26'), rgb('#e9e4d6'), rgb('#f2eee2'))]), flip=sg < 0)
+    M.grid(np.stack([np.stack([sg * w, top - .12, z], 1) for sg in (-1, 0, 1)]), np.tile(rgb('#9a8f78'), (3, n, 1))); M.box((0, .4, 4.2), (3.05, 1.3, .1), rgb('#2f6f8a')); M.box((0, 1.95, -1.1), (1.9, 1.9, 2), rgb('#f2eee2')); M.box((0, 2.2, -1.1), (1.96, .6, 1.6), rgb('#26323a')); M.box((0, 2.95, -1.05), (2.2, .1, 2.4), rgb('#2f6f8a')); M.rod((0, 3, -.6), (0, 5.2, -.6), .05, STEEL, 4)
+    [M.box((x, 1.2, q), (.8, .45, .8), rgb(c)) for x, q, c in ((-.7, 2, '#c98a3a'), (.3, 2.6, '#8a7a52'), (-.5, 3.1, '#c98a3a'), (.8, 1.5, '#8a7a52'))]; return M
+
+
 def ball(M, c, r, col, n=10, f=None):
     a, t = np.meshgrid(np.linspace(0, math.tau, n, endpoint=False), np.linspace(-math.pi / 2, math.pi / 2, max(4, n // 2 + 1))); V = np.stack([np.cos(a) * np.cos(t), np.sin(t), np.sin(a) * np.cos(t)], 2) * np.array(r) + np.array(c); C = np.tile(col, (*a.shape, 1)); M.grid(V, C if f is None else f(V, C), wrap=True)
 
@@ -141,7 +149,7 @@ def whale(lod):
 
 
 KIT = {'ap_stacka': lambda l: stack(l, 11, 45, 12, 1.5, (.02, .01)), 'ap_stackb': lambda l: stack(l, 23, 37, 14, 1.5, (-.02, .0), split=((21, 6.5), (25, 6))), 'ap_stackc': lambda l: stack(l, 37, 50, 10, 1.25, (.03, -.02), waist=.22, head=.7, split=((10, 6), (-17, -7))),
-       'ap_stackd': lambda l: stack(l, 52, 41, 11, 1.8, (0, .03), head=.55), 'ap_stacke': lambda l: stack(l, 68, 33, 14, 1.35, (0, 0), waist=.12, head=.8), 'ap_arch': arch, 'ap_lookout': lookout, 'ap_jetty': jetty, 'ap_anchor': anchor, 'ap_echidna': echidna, 'ap_whale': whale}
+       'ap_stackd': lambda l: stack(l, 52, 41, 11, 1.8, (0, .03), head=.55), 'ap_stacke': lambda l: stack(l, 68, 33, 14, 1.35, (0, 0), waist=.12, head=.8), 'ap_arch': arch, 'ap_lookout': lookout, 'ap_jetty': jetty, 'ap_anchor': anchor, 'ap_echidna': echidna, 'ap_whale': whale, 'ap_boat': boat}
 
 if __name__ == '__main__':
     A = {}
