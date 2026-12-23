@@ -35,7 +35,7 @@ def terrain(S, g):
     ring = off(near, 5) + off(FAR, 4)[::-1]
     path = 'tools/paris/seine_water.json'; json.dump({'level': LEVEL, 'rings': [[g.ll(*p) for p in ring]]}, open(os.path.join(S['_root'], path), 'w'))
     T['waterFile'] = path; T['walledRiver'] = {**T['walledRiver'], 'halfM': 48}; T.setdefault('lakeLevels', []).append({'lat': g.ll(520, 1510)[0], 'lon': g.ll(520, 1510)[1], 'level': LEVEL})
-    brg = 116.4; T.setdefault('levels', []).extend([[*g.ll(268, 1100), brg, 776, 152, 33.2], [*g.ll(955, 1441), brg, 425, 118, 33.3], [*g.ll(868, 1530), brg, 480, 26, 32.6], [*g.ll(-20, 1172), 118, 190, 17, 31.75]])
+    brg = 116.4; T.setdefault('levels', []).extend([[*g.ll(268, 1100), brg, 776, 152, 33.2], [*g.ll(955, 1441), brg, 425, 118, 32.7], [*g.ll(868, 1530), brg, 480, 26, 32.6], [*g.ll(-20, 1172), 118, 190, 17, 31.75]])
     S['ledge'] = S.get('ledge', []) + [{'fromM': 12290, 'toM': 13190, 'benchM': 13.6, 'wall': 0, 'wallM': 0, 'drop': 3, 'dropM': 9}]
 
 
@@ -172,16 +172,17 @@ def apply(S, api):
     for c, face, y in ((N, 1, 35.0), (S_, -1, 32.2)): both('sn_lvgate', *c, v[0], v[1], 8, y + .1)
     e = court(222, 0)
     for q in (-1, 1):
-        for i, d in enumerate(span(10.8, 106.8, 6)): put('sn_lv%d' % (0, 2, 0, 1)[i % 4], e[0] + v[0] * d * q - u[0] * 8, e[1] + v[1] * d * q - u[1] * 8, rot(-u[0], -u[1]), 33.3, 13430)
-    both('sn_lvpav', *e, *u, 9.2, 33.3, 1.12)
+        for i, d in enumerate(span(10.8, 106.8, 6)): put('sn_lv%d' % (0, 2, 0, 1)[i % 4], e[0] + v[0] * d * q - u[0] * 8, e[1] + v[1] * d * q - u[1] * 8, rot(-u[0], -u[1]), 32.8, 13430)
+    both('sn_lvpav', *e, *u, 9.2, 32.8, 1.12)
     # the court: the pyramid, its little ones, pools with jets, lamps, a star of two stones each side of the road, bands across the flags
-    G0 = 33.52; pyr = 82; r = rot(-u[0], -u[1]); put('sn_pyr', *court(pyr, 0), r, G0, 13430)
+    G0 = 32.92; pyr = 82; r = rot(-u[0], -u[1]); put('sn_pyr', *court(pyr, 0), r, G0, 13430)
     for a, b in ((pyr + 4, -45), (pyr + 4, 45), (pyr + 42, 0)): put('sn_pyr2', *court(a, b), r, G0, 13430)
     for b in (-1, 1): put('sn_basin', *court(pyr - 2, b * 27.5), rot(-v[0] * b, -v[1] * b), G0, 13430); put('sn_basin', *court(pyr - 28, b * 16), rot(u[0], u[1]), G0, 13430, scale=.92)
     LAMPS = [(36, -48), (36, 48), (36, -96), (36, 96), (60, -48), (60, 48), (84, -72), (84, 72), (132, -48), (132, 48), (156, 0), (-36, -24), (-36, 24), (-36, -72), (-36, 72), (-84, -48), (-84, 48)]
     for a in (36, 60, 84, 108, 132, 156, 180, 204, -36, -60, -84):
         for b in range(-96, 97, 24): put(f'sn_floor{1 if (a, b) in LAMPS else 2 if a > 0 and math.dist((a, b), (pyr, 0)) < 52 else 0}', *court(a, b), r, G0 - (0 if abs(b) < 90 else .02), 13430)
     for a, b in LAMPS: put('sn_clamp', *court(a, b), 0, G0, 13430)
+    for a in (13.5, -13.5): [put('sn_clamp', *court(a, b), 0, None, 13430) for b in (-78, -44, 44, 78)]      # (and one row close behind the crowd: its light falls on the road's own stone)
     put('sn_star', *court(36, 0), r, G0 + .02, 13430, scale=1.35); put('sn_star', *court(-36, 0), r, G0 + .02, 13430, scale=1.35)
     S['streetPeople']['zones'] += [z(13350, 13520, side='right', per100=26, walk=[9, 40]), z(13350, 13520, side='left', per100=16, walk=[9, 34])]
     # the small arch with its horses, on the axis, forty paces from the road; the garden behind it
