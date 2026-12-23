@@ -26,7 +26,7 @@ for a, x, y, z, rot, k, s, lat, av, land, *_ in d['things']:
     foot = y + v[:, 1].min()
     if foot - g > .3: out.append(('in the air', a, s, lat, f'{foot - g:.2f}'))
     if g - y > .45 and not a.startswith(('ok_wall', 'stonewall')): out.append(('sunk', a, s, lat, f'{g - y:.2f}'))
-    if abs(lat) < 3.6 and v[low].size and abs(lat) - np.abs(v[low][:, [0, 2]]).max() * .8 < 2.6: out.append(('in the lane', a, s, lat, ''))
+    if s >= 0 and abs(lat) < 3.6 and v[low].size and abs(lat) - np.abs(v[low][:, [0, 2]]).max() * .8 < 2.6: out.append(('in the lane', a, s, lat, ''))
 if '--fix' in sys.argv:      # what stands in a wall comes out towards the kerb, or goes: street_fix.json, read by street.py
     S = json.load(open(os.path.join(ROOT, 'routes/scenes/pghoakland.json'))); fr = {q[0]: q for q in d['fr']}; old = os.path.join(ROOT, 'tools/pghoakland/street_fix.json'); fix = json.load(open(old)) if os.path.exists(old) else []; st = sorted(fr)
     for kind, a, s, lat, w in out:
