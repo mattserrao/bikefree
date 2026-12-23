@@ -169,7 +169,12 @@ def silverton():
     P += things('au_rocks', ((3200, 'left', 22), (6200, 'right', 28), (8100, 'left', 40), (10600, 'right', 24), (13400, 'left', 30), (18200, 'right', 26), (23800, 'left', 34), (25600, 'right', 22), (28100, 'left', 28), (29600, 'right', 36)), 5) + things('au_windpump', ((3900, 'right', 38), (11200, 'left', 42), (25100, 'right', 40), (28600, 'left', 36)), 8) + things('au_ruin', ((9800, 'right', 30), (24200, 'left', 32)), 8)   # ([visual review, 21 Dec] more to see on the plain: outcrops, pumps, a ruin or two)
     S['life'] = {'kit': 'wildlife', 'name': 'Barrier Ranges', 'ravens': 5, 'eagles': 2, 'moments': []}
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'bearingDeg': 276, 'side': 'right', 'pushM': 10, 'liftM': 12, 'pitchDeg': -1, 'arcM': 8, 'arcUpM': 5}
-    S['preview'] = {'positionM': 26000, 'camera': 'chase'}; return S
+    S['preview'] = {'positionM': 26000, 'camera': 'chase'}
+    # [silverton treatment, 23 Dec 2026] each part of the ride has a file of its own (tools/silverton/<part>.py: apply(S, api)); its models: tools/silverton/kit.py, its ground: tools/silverton/ground.py
+    import importlib
+    S['kits'].append('models/silverton/outback.json'); api = dict(END=END, FIN=FIN, put=put, pinned=pinned, row=N.row, R=random.Random(1885))
+    for part in ('town', 'plain', 'edge'): importlib.import_module(f'silverton.{part}').apply(S, api)
+    return S
 
 
 # ====================================================================================== Falls Creek
