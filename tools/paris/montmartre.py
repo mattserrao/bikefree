@@ -41,7 +41,7 @@ def apply(S, api):
     A['stretches'] += [st(4960, 4984, 2.4, 2.4), st(4984, 5040, 2.4, 0), st(5040, 5130, 2.4, 2.4)]; A['stretches'].sort(key=lambda q: q['fromM'])
     S['mountainRoad']['guardwalls'] = [{**q, 'fromM': 5240} for q in S['mountainRoad']['guardwalls'] if q['toM'] > 5240]
     S['treeRows'] = [q for q in S['treeRows'] if not (q['lateralM'] == 6.6 and (2950 < q['fromM'] < 3120 or 3200 < q['fromM'] < 3310))]      # (the row that stands before them)
-    S['treeRows'] += [{'fromM': m, 'toM': m + .5, 'lateralM': l, 'everyM': 5, 'species': ['platane0'], 'sides': 'right', 'scale': c} for m, l, c in ((4972, 9.4, .62), (4978, 13.5, .72))]      # (before the first house's bare side)
+    S['treeRows'] += [{'fromM': m, 'toM': m + .5, 'lateralM': l, 'everyM': 5, 'species': ['platane0'], 'sides': 'right', 'scale': c} for m, l, c in ((4972, 9.4, .62), (4978, 13.5, .72), (4826, 12.5, .5), (4818, 10.5, .46))]      # (before the first house's bare side; two in the yard north of the church)
     # ---- the race: the summit's gate before the domes, people where they hide nothing
     D['kom'] = [{**q, 'atM': 4698} for q in D['kom']]; crowd = []
     for q in D['crowd']:
@@ -62,6 +62,7 @@ def apply(S, api):
     q = K.SQ; h = q['y']; X, Z = K.PLACE; put('cm_place', X, Z, 0, 120, 4875); put('cm_eglise', 1669, -1312, 90, 123.7, 4845)
     for i, (x, y) in enumerate(K.TREES): s, l = M.find(x, y); S['treeRows'].append({'fromM': round(s, 1), 'toM': round(s + .5, 1), 'lateralM': round(l, 2), 'everyM': 5, 'species': ['platane0', 'platane1'][i % 2:i % 2 + 1], 'sides': 'right', 'scale': (.62, .7, .58, .66, .6, .64)[i]})
     cafe = [(x, y) for y in (-6.4, -2.6, 1.6) for x in (-25, -20.6, -16.2, -11.6)]
+    cafe += [(-4, -14.6), (.6, -15), (5.2, -14.8), (-7.6, -9.6), (3.4, 8.2), (8, 8.6)]
     for i, (x, y) in enumerate(cafe): put('cafe', X + x, Z + y, 8 * (i % 3) - 8, h + .02, 4880); put(('cm_parasol1', 'cm_parasol1', 'cm_parasol2')[i % 3], X + x, Z + y, 0, h, 4880)
     for i, (x, y, b) in enumerate(((13.4, -12.6, 268), (14.2, -8.0, 262), (13.8, -3.4, 275), (14.4, 1.4, 266), (13.6, 6.0, 280), (8.4, -14, 300))): put(f'cm_peintre{i % 3 + 1}', X + x, Z + y, b, h, 4870)
     for x, y, b in ((-22, 11.5, 0), (-17.6, 11.8, 0), (-6.5, 12.6, 0), (3.2, 12.4, 0)): put(f'cm_etal{1 + int(x) % 2}', X + x, Z + y, b, h, 4900)
@@ -69,6 +70,8 @@ def apply(S, api):
     for x, y, b in ((-18.5, -4.5, 0), (-18.5, 0, 0), (-18.5, 4.4, 0), (1.5, -5, 90), (-1.5, 2.5, 0), (7.5, 1.5, 90)): put('cm_guinguette', X + x, Z + y, b, h, 4880)
     for x, y in ((16.6, -18.6), (16.6, 14.6), (-5, -17.8), (-30, 14)): put('lamp_single', X + x, Z + y, 90, h, 4880)
     for x, y in ((-23, 17.4), (-8, 17.4), (6, 17.4)): put('parkbench', X + x, Z + y, 180, h, 4900)
+
+    for x, y in ((1690.5, -1329), (1690.8, -1324.6), (1686.4, -1327)): put('buis_rouge', x, y, 90, None, 4825)
 
     # ---- the balustrade over the roofs, lamps on the pavement before it
     def along(a, b, lat, step, f):

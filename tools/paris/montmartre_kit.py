@@ -15,7 +15,7 @@ from paris.champs_kit import Land, slim, turn, light, lx, archface, archring, fi
 from paris.street_kit import write, turned
 WHITE, WHIL, WHID, WHIS = '#d8cbb2', '#e6dbc4', '#b9ab92', '#8d806c'      # travertine: face, lit edge, joint, deep shade
 NIGHT, AMBER, WARM, IRON, GILT, BRONZE = '#4a4436', '#ffb760', '#ffe0a8', '#23302c', '#d9a83e', '#4c7a68'
-OLD, OLDL, OLDD, TILE, SLATE = '#cdbd9d', '#ded0b2', '#a8977a', '#a0634a', '#6f7a84'
+OLD, OLDL, OLDD, TILE, SLATE = '#b9a684', '#d3c3a2', '#857457', '#a0634a', '#6f7a84'
 PAVE, PAVD, PAVL, KERB, GRASS = '#b3a996', '#a29783', '#c2b8a4', '#cbc1ad', '#6f8a47'
 ASSETS, REACH, FOOT, GLOW = {}, {}, {}, {}
 tint = lambda c, k: np.clip(rgb(c) * k, 0, 255)
@@ -336,6 +336,7 @@ def eglise(far):      # the old parish church, 40 m: its round choir at the fron
     for q in (-1, 1): m.quad((q * (W + 3.7), H - 3.3, L0 - .3), (q * (W + 3.7), H - 3.3, L1), (q * W, H - .9, L1), (q * W, H - .9, L0 - .3), TILE, both=True); m.quad((q * (W + .5), H + 2.4, L0 - .4), (q * (W + .5), H + 2.4, L1 + .3), (0, H + 7.6, L1 + .3), (0, H + 7.6, L0 - .4), TILE, both=True)
     for z, d in ((L0, 0), (L1, 180)): k = len(m.V); wall(m, -W - 3.2, W + 3.2, -2, H - 3, 0, OLD, .8); wall(m, -W, W, H - 3.2, H + 2.6, 0, OLD, .95); m.add([(W, H + 2.6, 0), (-W, H + 2.6, 0), (0, H + 7.5, 0)], [(0, 0, -1)] * 3, rgb(OLD), [0, 1, 2]); [m.add([(q * W, H - 3, 0), (q * (W + 3.2), H - 3, 0), (q * W, H - 1, 0)], [(0, 0, -1)] * 3, rgb(OLD), [0, 2, 1] if q < 0 else [0, 1, 2]) for q in (-1, 1)]; pane(m, 0, 1.6, H + 2, H + 4, -.04, '#6b4a2a', .6, 6, AMBER); turn(m, k, d, 0, 0, z)
     m.lathe(0, -2, L0, [(5.0, 0), (5.0, .9), (4.7, 1.1), (4.7, H + 1.4), (5.1, H + 1.7), (5.1, H + 2.1)], s, OLD); m.lathe(0, H + .1, L0, [(5.25, 0, TILE), (2.7, 2.6, TILE), (.02, 4.6, tint2(TILE, 1.1))], s, TILE)      # (the choir)
+    if not far: [m.lathe(0, y, L0, [(4.725, 0), (4.725, .05)], s, OLDD) for y in np.arange(-.2, H + .8, .85)]; [m.lathe(0, y, L0, [(5.0, 0), (5.0, .28), (4.7, .3)], s, OLDL) for y in (2.0,)]
     for d in (-58, 0, 58): k = len(m.V); pane(m, 0, 1.15, 2.6, 5.9, -4.74, '#6b4a2a', .72, 6, AMBER); not far and (hood(m, 0, 1.15, .3, 5.9, -5.0, -4.7, OLDL, 7), [bx(m, *sorted((e * .575, e * .875)), 2.6, 5.9, -5.0, -4.7, OLDL) for e in (-1, 1)]); turn(m, k, d, 0, 0, L0)
     for d in (-88, -29, 29, 88): k = len(m.V); bx(m, -.4, .4, -2, H - 1, -5.5, -4.6, OLD); turn(m, k, d, 0, 0, L0)
     k = len(m.V); lx(m, -2.6, 2.6, 0, H + 11.5, -2.6, 2.6, OLD)      # (its tower)
