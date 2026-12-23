@@ -56,8 +56,10 @@ def apply(S, api):
         m = max(1, round((n - 10) / 14))
         for i in range(m): p = [a[j] + u[j] * (5 + (n - 10) * (i + .5) / m) for j in (0, 1)]; put('ch_rostral', *p, out, h(p), c)
     for p in K.REFUGE: put('ch_lamp', *p, 0, h(p), c)
-    for p, y in zip(HOTELS, (38.5, 37.5)): put('ch_hotel', *p, 205.7, y, c)
-    p = P(0, -122) if 0 else (O[0] + .9011 * 124, O[1] + .4337 * 124); put('ch_wheel', *p, 295.7, L(*p) + .2, c)
+    for p, y in zip(HOTELS, (40.2, 38.1)): put('ch_hotel', *p, 205.7, y, c)
+    b_ = math.radians(205.7); p = (HOTELS[0][0] + math.sin(b_) * 4.6, HOTELS[0][1] - math.cos(b_) * 4.6); put('ch_steps', *p, 205.7, 40.2, c)
+    for i in range(-3, 4): put('ch_lamp', p[0] + math.cos(b_) * 16 * i + math.sin(b_) * 1.2, p[1] + math.sin(b_) * 16 * i - math.cos(b_) * 1.2, 205.7, 40.7, c, scale=.7)
+    p = (O[0] + .9011 * 124, O[1] + .4337 * 124); put('ch_wheel', *p, 295.7, L(*p) + .2, c)
 
     # ---- the corner where the ride swings to the tower: two planted islands on the wide pavement, lamps, flags, people
     for a, b in K.GREENS:
