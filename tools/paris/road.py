@@ -56,6 +56,7 @@ def stretches(M):
         n = max(1, round((b - a) / 20)); last = None
         for i in range(n):
             u, v = a + (b - a) * i / n, a + (b - a) * (i + 1) / n; g = [q[0] for q in (M.other(min(M.end - 8, max(8, m))) for m in (u + 1, (u + v) / 2, v - 1)) if q]; h = max(g) / 2 + .03 if g else last['h'] if last else 5.03
+            if g and l == 't': o = M.other(min(M.end - 8, max(8, (u + v) / 2))); h += .10 if o and o[1] > u else 0      # (one of the two reaches a little under the other)
             h = round(max(3.5, h), 2); left, walk = (h, 0) if l == 't' or h < 4.7 else (3.7, round(h - 3.7, 2))
             if last and abs(last['h'] - h) < .07: last['q']['toM'] = round(v, 1); continue
             q = dict(fromM=round(u, 1), toM=round(v, 1), left=left, right=r, walkL=walk, walkR=wr, beyondL='none', beyondR=br); out.append(q); last = {'h': h, 'q': q}
@@ -67,7 +68,7 @@ def apply(S, api):
     M = Lap(); A, R, END = S['avenue'], S['road'], api['END']
     stone = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'cobble', 'tone': 1, 'warm': 0, 'edges': False, 'centre': 0, **o}
     ends = sorted(STONE); tar = [(b, a) for (_, b), (a, _) in zip(ends, ends[1:])]
-    R.update(one=1, summer=1, sett=[.2, .14], arch=.17, wear=1.22, damp=[[0, .12], [4400, .10], [6000, .22], [7600, .5], [9700, .72], [END, .72]], surface='fresh', zones=[stone(a, min(b, END)) for a, b in ends] + [{'fromM': a, 'toM': b, 'surface': 'fresh', 'tone': 1.22, 'warm': 0, 'edges': False, 'centre': 0} for a, b in tar])
+    R.update(one=1, summer=1, sett=[.17, .12], arch=.17, wear=1.22, damp=[[0, .12], [4400, .10], [6000, .22], [7600, .5], [9700, .72], [END, .72]], surface='fresh', zones=[stone(a, min(b, END)) for a, b in ends] + [{'fromM': a, 'toM': b, 'surface': 'fresh', 'tone': 1.22, 'warm': 0, 'edges': False, 'centre': 0} for a, b in tar])
     R['zones'].sort(key=lambda q: q['fromM'])
     A.update(one=1, summer=1, smooth=1, chunkM=400, asphalt='#7b7772', walk='#a9a297', kerb='#c3bcae', stone='#b2a997', gravel='#cdbb97', stretches=stretches(M), junctions=[], crossings=[], sills=[548.5, LEPIC - .5, 9721.5, 12260.5, 13119.5, 13560.5, 14539.5], noPaint=[[0, 700], [3120, 3430], [LEPIC - 20, 5260], [6856, 7140], [9280, 12270], [13110, 13570], [14530, END]])
     # ---- the streets that leave
@@ -90,3 +91,138 @@ def apply(S, api):
     for a, b, l in ((700, 2325, 3.45), (7930, 9270, 3.45)): L.append({'fromM': a, 'toM': b, 'lat': l, 'on': 1.2, 'every': 3.2, 'w': .1})
     for a, b in ((5262, 6850), (3432, LEPIC - 24), (12275, 13105)): L.append({'fromM': a, 'toM': b, 'lat': 0, 'on': 3, 'every': 13, 'w': .13})
     L.append({'fromM': 13575, 'toM': 14525, 'lat': -3.3, 'on': 3, 'every': 13, 'w': .13})
+    dress(S, api, M)
+
+
+# ---------------------------------------------------------------------------------------------------------------- what stands on the pavements
+OURS = ((560, 9740),)      # (the boulevards and the hill's far side: all of their furniture is here; elsewhere only the lamps)
+CHAPTERS = [      # from, to, the shops there in turn
+    (560, 980, ('cafe_front', 'mode', 'chocolat', 'porte', 'fleuriste', 'librairie', 'brasserie')), (980, 2330, ('boulangerie', 'librairie', 'porte', 'pharmacie', 'mode', 'epicerie', 'porte', 'fleuriste', 'bistrot', 'chocolat')),
+    (3420, LEPIC, ('brasserie', 'cafe_front', 'bistrot', 'velos')), (6864, 7130, ('brasserie', 'bistrot', 'cafe_front', 'chocolat')), (7130, 7920, ('velos', 'fromagerie', 'boulangerie', 'epicerie', 'librairie', 'porte', 'fleuriste', 'bistrot', 'chocolat', 'pharmacie')),
+    (7920, 9280, ('bistrot', 'mode', 'porte', 'fromagerie', 'librairie', 'boulangerie', 'velos', 'porte', 'cafe_front', 'epicerie', 'fleuriste')), (9280, 9700, ('brasserie', 'chocolat', 'porte', 'mode', 'cafe_front', 'pharmacie')),
+]
+
+
+def shopfronts(M, streets):
+    """Wooden fronts against the houses' own walls on the right-hand side: [(asset, s, how far right, x, z, yaw)], and the middles of the houses that got them (their own painted ground floors stay plain)."""
+    from paris.junctions import houses
+    import math; out, plain, count = [], [], {}
+    mouth = lambda s: any(abs(q['s'] - s) < q['hw'] + 4 for q in streets if q['side'] > 0)
+    for x, z, p, r in houses(M):
+        s0, l0 = M.find(x, z); ch = next((c for c in CHAPTERS if c[0] <= s0 < c[1]), None)
+        if not ch or l0 < 4: continue
+        got = 0
+        for a, b in zip(p, np.roll(p, -1, 0)):
+            (s1, l1), (s2, l2) = M.find(*a), M.find(*b); left = ch[0] == 3420
+            if min(l1, l2) < 1 or max(l1, l2) > 17 or not 5 < abs(s2 - s1) < 90 or abs(l1 - l2) > .28 * abs(s2 - s1): continue
+            c = (a + b) / 2; sc, lc = M.find(*c)
+            if lc > l0: continue      # (the side away from the road)
+            if s1 > s2: s1, s2, l1, l2, a, b = s2, s1, l2, l1, b, a
+            L = float(np.hypot(*(b - a))); u = (b - a) / L; n = np.array([u[1], -u[0]])      # (towards the road: left of the way it runs)
+            t = .35
+            while t < L - 2.6:
+                k = count.get(ch[0], 0); name = ch[2][k % len(ch[2])]; w = 2.8 if name == 'porte' else 5.7
+                if t + w > L - .2:
+                    if name != 'porte' and t + 2.8 < L - .2: name, w = 'porte', 2.8
+                    else: break
+                m = t + w / 2; q = a + u * m; s, l = s1 + (s2 - s1) * m / L, l1 + (l2 - l1) * m / L; t += w + .12
+                if mouth(s) or any(abs(o[3] - q[0]) + abs(o[4] - q[1]) < 4 for o in out): continue
+                if l < 6.2: q = q + (-n) * (6.2 - l) * 1; l = 6.2      # (houses that reach nearer are cut back to 6.2 m)
+                q = q + n * .04; count[ch[0]] = k + 1; got += 1; out.append((name, round(s, 1), round(l, 2), round(float(q[0]), 2), round(float(q[1]), 2), round(math.degrees(math.atan2(-n[0], -n[1])), 1)))
+        if got: plain.append((x, z))
+    return out, plain
+
+
+def dress(S, api, M):
+    A, T, R = S['avenue'], S['street'], api['R']; it, z = api['it'], api['z']; items, every = T['items'], T['every']; ST_, X = A['streets'], A['crossings']
+    old = ('fr_reverbere', 'fr_colonne', 'fr_kiosque', 'fr_wallace', 'fr_metro', 'fr_voiture', 'fr_fourgon'); hill = [(q['atM'], q['side'], q['lateralM']) for q in S['place'] if q.get('asset') == 'fr_reverbere' and LEPIC < q['atM'] < 6520]
+    S['place'][:] = [q for q in S['place'] if q.get('asset') not in old and not (q.get('asset') == 'fr_terrasse' and not LEPIC < q['atM'] < 6520)]
+    P = lambda s: next(q for q in A['stretches'] if q['fromM'] <= s < q['toM']); prof = lambda s: next((q for q in A['stretches'] if q['fromM'] <= s < q['toM']), None)
+    mouth = lambda s, sd, pad=5: any(q['s'] - q['hw'] - pad < s < q['s'] + q['hw'] + pad for q in ST_ if q['side'] == sd); cross = lambda s, pad=5: any(abs(c - s) < pad for c in X)
+    busy = {1: [], -1: []}; free = lambda s, sd, r: not mouth(s, sd, 3.5 + r) and not cross(s, 3 + r) and not any(abs(a - s) < r + b for a, b in busy[sd])
+    def stand(asset, s, sd, lat, r, **o): busy[sd].append((s, r)); items.append(it(asset, round(s, 1), 'right' if sd > 0 else 'left', lat=round(lat, 2), r=.5, **o))
+    # ---- lamps: two lanterns on the avenues, one on the smaller streets; the hill keeps its places
+    def lamps(a, b, kind, step, sides=(1,), off=.62):
+        n = max(1, round((b - a) / step))
+        for i in range(n):
+            for sd in sides:
+                for d in (0, 4, -4, 7, -7):
+                    s = a + (i + .5) * (b - a) / n + d; q = prof(s)
+                    if not q or not free(s, sd, .4): continue
+                    stand(kind, s, sd, (q['right'] if sd > 0 else q['left']) + off, .5, rot=90 if kind == 'lamp_double' else 0); break
+    for a, b, kind, step, sides in ((8, 380, 'lamp_double', 30, (1,)), (548, 980, 'lamp_double', 28, (1,)), (980, 2330, 'lamp_single', 34, (1,)), (2330, 3130, 'lamp_double', 30, (1,)), (3130, 3420, 'lamp_double', 28, (1,)), (3420, 3632, 'lamp_double', 30, (1, -1)), (4850, 4955, 'lamp_single', 26, (1, -1)), (5135, 5395, 'lamp_single', 28, (1, -1)),
+                                    (6524, 6864, 'lamp_double', 30, (1, -1)), (6864, 7130, 'lamp_double', 28, (1,)), (7130, 7920, 'lamp_single', 26, (1,)), (7920, 9280, 'lamp_single', 32, (1,)), (9280, 9715, 'lamp_double', 28, (1,)), (10096, 11180, 'lamp_double', 30, (1,)), (11180, 11976, 'lamp_double', 30, (1,)), (11990, 12262, 'lamp_double', 30, (1,)),
+                                    (12275, 13115, 'lamp_double', 32, (1, -1)), (13566, 14516, 'lamp_double', 32, (-1,)), (14524, 14896, 'lamp_double', 30, (1,)), (14900, 16185, 'lamp_double', 30, (1,))): lamps(a, b, kind, step, sides)
+    for m, sd, lat in hill: items.append(it('lamp_single', m, sd, lat=lat, r=.5, up=.12))
+    # ---- the strip of the boulevard de Courcelles: box and flowers in turn, a two-lantern lamp every 36 m
+    s, k = 1004, 0
+    while s < 2210:
+        q = P(s)
+        if q['walkL'] and not cross(s, 5.2):
+            lat = q['left'] + q['walkL']; j = k % 9
+            if j == 8: items.append(it('lamp_double', round(s, 1), 'left', lat=round(lat, 2), r=.5, rot=90)); s += 1.4; k += 1; continue
+            items.append(it(('buis', 'buis_rouge', 'buis_rouge', 'buis_rouge', 'buis')[j % 5] if (k // 9) % 2 else ('buis', 'buis_or', 'buis_or', 'buis_or', 'buis')[j % 5], round(s, 1), 'left', lat=round(lat, 2), r=1)); s += 4.15 if (k + 1) % 9 else 3.0
+        else: s += 2
+        k += 1
+    # ---- street trees by chapter, a grate at the foot of each beside the kerb; none in the mouth of a street, before a sight or where nothing should hide it
+    rows = S['treeRows'] = [q for q in S['treeRows'] if not (q['fromM'] in (680, 3240, 5870, 7120))]; SIGHTS = ((930, 972), (1580, 1980), (2300, 2350), (3120, 3200), (3500, LEPIC), (6555, 6765), (7060, 7135), (8230, 8290), (8440, 8520), (9275, 9345), (9700, 9750))
+    def trees(a, b, lat, step, sp, scale, grate=True, sights=True):
+        n = int((b - a) / step)
+        for i in range(n + 1):
+            s = a + i * step
+            if mouth(s, 1, 4.5) or cross(s, 6) or sights and any(u < s < v for u, v in SIGHTS): continue
+            if grate and not free(s, 1, .9): s += 2.4
+            rows.append({'fromM': round(s, 1), 'toM': round(s + .5, 1), 'lateralM': lat, 'everyM': 5, 'species': [sp[i % len(sp)]], 'sides': 'right', 'scale': round(scale * (.90 + .2 * R.random()), 2)})
+            if grate: busy[1].append((s, 1.1)); items.append(it('grille', round(s, 1), 'right', lat=lat, r=.1))
+    trees(700, 975, 7.1, 15, ('platane0', 'platane1'), .66); trees(990, 2325, 7.1, 16, ('marronnier0', 'marronnier0', 'tilleul0'), .62); trees(2352, 3115, 6.6, 11, ('tilleul0',), .74); trees(2358, 3115, 11.6, 11, ('tilleul0',), .74, False); trees(3205, 3500, 6.6, 15, ('platane1', 'tilleul0'), .62)
+    trees(6770, 6860, 6.6, 13, ('platane0',), .6); trees(6880, 7055, 7.0, 17, ('platane1',), .56); trees(7940, 9270, 7.1, 19, ('tilleul0', 'marronnier0', 'platane1'), .60); trees(9350, 9690, 6.8, 17, ('platane0', 'platane1'), .62)
+    # ---- the shops, a terrace before each café
+    F, plain = shopfronts(M, ST_); CB = S['cityBlocks']; CB['fine'] = True; inv = lambda x, y: (round(M.la0 - y / R_, 6), round(M.lo0 + x / M.kx, 6)); CB.setdefault('special', []).extend({'lat': la, 'lon': lo, 'shop': 0} for la, lo in (inv(*q) for q in plain))
+    for name, s, l, x, y, yaw in F:
+        items.append(it('porte' if name == 'porte' else f'sh_{name}', s, 'right', lat=l, r=.1, xz=[x, y], yaw=yaw))
+        if name in ('cafe_front', 'bistrot', 'brasserie') and l > 10:
+            for q in (-1.55, 1.55): items.append(it('cafe', round(s + q, 1), 'right', lat=round(l - 3.1, 2), r=1))
+            for q in (-3.6, 3.6): items.append(it('oranger', round(s + q, 1), 'right', lat=round(l - 2.6, 2), r=.4))
+    # ---- what stands along the kerb: something else every few metres, in its own order in each chapter
+    SETS = {'wagram': ('colonne', 'bikes', 'fleurs', 'bench', 'kiosque', 'scooter', 'wallace', 'bench'), 'courcelles': ('bench', 'kiosque', 'scooter', 'colonne', 'bench', 'wallace', 'bikes'), 'prom': ('bench', 'bench', 'wallace', 'bikes', 'bench', 'kiosque', 'bench', 'colonne', 'fleurs'), 'clichy': ('colonne', 'scooter', 'colonne', 'kiosque', 'bikes', 'bench'), 'soir': ('kiosque', 'bench', 'scooter', 'fleurs', 'colonne', 'bikes', 'bench', 'wallace')}
+    WIDE = {'colonne': (1.0, 1.35), 'kiosque': (2.0, 2.3), 'bikes': (2.1, 1.15), 'fleurs': (1.8, 1.5), 'bench': (1.1, .75), 'scooter': (.7, 1.1), 'wallace': (.7, .9)}
+    for a, b, set_, gap in ((566, 975, 'wagram', 17), (985, 2325, 'courcelles', 26), (2345, 3120, 'prom', 15), (3205, 3625, 'clichy', 20), (6875, 7055, 'clichy', 17), (7925, 9275, 'soir', 24), (9345, 9700, 'wagram', 20)):
+        s, k = a, 0
+        while s < b:
+            q = SETS[set_][k % len(SETS[set_])]; r, d = WIDE[q]
+            if not free(s, 1, r): s += 1; continue
+            stand(q, s, 1, P(s)['right'] + d, r, rot=180 if q in ('bikes', 'scooter', 'bench') else 0, **({'paint': R.choice(('#c23b2e', '#2f5c4a', '#e9e2cc', '#2b3a55'))} if q == 'scooter' else {})); s += gap * (.75 + .5 * R.random()); k += 1
+    # the flower market on the place des Ternes, the trains' stairs, bollards at the crossings, traffic lights
+    for s in (928, 934, 940, 946, 9290, 9296, 9302): items.append(it('fleurs', s, 'right', lat=10.4 if s < 5000 else 8.4, r=1.6, rot=0))
+    for s, l in ((56, 11), (952, 9.4), (2300, 9.4), (2622, 9.6), (3136, 10.2), (3586, 9.8), (7090, 9.6), (7965, 9.2), (9320, 8.8), (9716, 8.2), (10440, 11.5), (11096, 11.5)): items.append(it('metro', s, 'right', lat=l, r=2, face='along'))
+    for c in X:
+        q = prof(c - 3); sd = 1
+        if not q: continue
+        items.append(it('sig_fr', round(c - 3.2, 1), 'right', lat=q['right'] + .5, r=.3, face='along', rot=180)); items += [it('borne', round(c + d, 1), 'right', lat=q['right'] + .45, r=.2) for d in (-2.6, 2.6, 3.9)]
+    # ---- the second carriageway beyond the promenade, with its parked cars and what drives there
+    big = [q for q in ST_ if 2330 < q['s'] < LEPIC and q['side'] > 0]; A['asides'] = []
+    for a, b in ((2360, 3118), (3212, 3480)):
+        cut = [a] + [v for q in sorted(big, key=lambda q: q['s']) if a < q['s'] < b for v in (q['s'] - q['hw'] - 6, q['s'] + q['hw'] + 6)] + [b]
+        for u, v in zip(cut[::2], cut[1::2]):
+            if v - u > 15: A['asides'].append({'fromM': round(u), 'toM': round(v), 'side': 'right', 'lat': [15.4, 22.6]})
+    PAINT = ('#23262c', '#c9ccce', '#e9ebea', '#2c3b60', '#8f1f28', '#5f6b52', '#d8c9a4', '#7f9fb4')
+    def cars(a, b, lat, keep, face=0, side='right'):
+        s = a
+        while s < b:
+            if R.random() < keep and not mouth(s, 1, 5) and not cross(s, 8): items.append(it(R.choice(('hatch', 'hatch', 'sedan', 'suv')), round(s, 1), side, lat=lat, r=1, face='along', rot=face, paint=R.choice(PAINT)))
+            s += 5.6 + (9 * R.random() if R.random() < .3 else 0)
+    for q in A['asides']: cars(q['fromM'] + 4, q['toM'] - 3, 21.5, .5)
+    for a, b, k in ((704, 905, .5), (1000, 2300, .42), (7940, 9270, .42)): cars(a, b, 4.5, k)
+    T['movers'] += [{'kind': 'line', 'cars': [c], 'fromM': a, 'toM': b, 'side': 'right', 'lat': 18.4, 'upM': .31, 'speed': v, 'offsetM': o, 'restM': 60, 'reverse': True, 'paints': [p]} for c, a, b, v, o, p in (('bus', 2362, 3116, 7.5, 80, '#e6efe6'), ('sedan', 2362, 3116, 9, 420, '#23262c'), ('hatch', 2362, 3116, 8.5, 640, '#c9ccce'), ('sedan', 3214, 3478, 8, 90, '#23262c'))]
+    # ---- the viaduct over the cemetery: iron sides; paper lanterns across the boulevard de Clichy
+    for s in range(6567, 6757, 4):
+        for sd in ('left', 'right'): items.append(it('viarail', s, sd, lat=7.45, r=.1, up=-.02))
+    for s in (3216, 3233, 3250, 3267, 3284, 3301, 3318, 3341, 3375, 3392, 3409): items.append(it('guirlande', s, 'right', lat=0, face='along', r=.1))
+    # ---- people out for the evening
+    S['streetPeople'].update(smooth=1, look={'shorts': .35, 'skirts': .3, 'jackets': .08, 'packs': .12, 'caps': .06, 'hoodies': .02})
+    S['streetPeople']['zones'] += [z(a, b, side=sd, per100=n, walk=[lo, hi]) for a, b, sd, n, lo, hi in ((560, 980, 'right', 20, 2.6, 5), (980, 2330, 'right', 13, 2.6, 5), (2340, 3130, 'right', 20, 2.4, 8), (3130, 3640, 'right', 24, 2.4, 7.5), (6520, 6860, 'right', 9, 1, 2.4), (6520, 6860, 'left', 9, 1, 2.4), (6864, 7130, 'right', 30, 2.4, 5), (7130, 7920, 'right', 12, .9, 1.6), (7920, 9280, 'right', 15, 2.6, 5), (9280, 9700, 'right', 22, 2, 4.4), (12280, 13110, 'right', 8, 1.6, 4.8), (13570, 14510, 'left', 12, 1.2, 3.8), (13570, 14510, 'right', 14, .8, 2))]
+
+
+import math
+import numpy as np
+R_ = 6371000 * math.pi / 180
