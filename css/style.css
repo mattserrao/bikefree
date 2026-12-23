@@ -857,6 +857,11 @@ fieldset.account legend { font-size: 13px; color: var(--muted); padding: 0 4px; 
 .sum-extras .shots { display: flex; gap: 6px; overflow-x: auto; }
 .sum-extras .shots img { height: 64px; border-radius: 6px; cursor: pointer; }
 .sum-extras .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sum-photo { display: grid; gap: 8px; margin-bottom: 12px; }   /* [23 Dec 2026] the ride's own photo (js/app/ride-photo.js) */
+.sum-photo[hidden] { display: none; }
+.sum-photo img { display: block; width: 100%; max-height: min(46vh, 420px); object-fit: cover; border-radius: 12px; }
+.sum-photo .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sum-photo .spacer { flex: 1; }
 .sum-map img { width: 100%; max-height: 180px; object-fit: contain; border-radius: 8px; cursor: pointer; }   /* [cdb polish, 11 Dec] the ride on the map picture */
 .bug-line button { margin-left: 8px; }
 
