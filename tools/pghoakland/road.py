@@ -36,3 +36,5 @@ def apply(S, api):
         if q['asset'] == 'mk_gate': q['atM'] = SQ - 7
         elif q['asset'] == 'nutcracker' and SQ - 4 < q['atM'] < SQ + 14: q['atM'] = SQ - 11
     F = S['festive']; F.setdefault('clear', []); F['clear'] += [[round(s - 13), round(s + 13)] for s in sorted({round(s / 8) * 8 for s in sig})]
+    # two unlit stretches: into the bend above Phipps, and where Second Avenue comes to the bridge
+    T['items'] += [it('pghlamp', m, sd, lat=q, r=.5) for m, q in ((10118, 5.3), (10146, 5.4), (10172, 5.7), (B['hotmetal'][0] - 44, 6.5), (B['hotmetal'][0] - 22, 6.5), (B['hotmetal'][0] - 5, 6.9), (B['hotmetal'][1] + 6, 6.9)) for sd in ('left', 'right')]

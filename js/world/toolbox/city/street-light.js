@@ -85,7 +85,7 @@ export class StreetLight {
           outgoingLight += s * F * bfDampK * .8;
           // the lamps themselves: a long soft streak each, from under the lamp to the eye (a rough mirror's lobe)
           vec3 k = vec3(0.); for (int i = 0; i < ${NEAR}; i++) { vec3 l = uSlAt[i] - slP; float q = dot(l, l); vec3 h = l * inversesqrt(q) - slV; vec2 e = h.xz / max(h.y, .02) - n * .5; float c = dot(e, e); k += uSlCo[i] * (exp(-c * 110.) * 1.5 + exp(-c * 24.) * .22) * (h.y > 0. ? 1. : 0.) / (1. + q * .0009); }
-          outgoingLight += k * uSlK * F * bfDampK * 2.; } }`);
+          outgoingLight += k * uSlK * F * bfDampK * 2.; outgoingLight -= reflectedLight.directSpecular * .85; } }`);      // (the low sun's own glint was a white hole in the road)
       const prev = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { prev.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('uniform float uSlK;', `uniform float uSlK; uniform vec3 uSlAt[${NEAR}], uSlCo[${NEAR}];\n#ifndef BF_DAMP\n#define BF_DAMP\nfloat bfDampK = 0.; vec2 bfDampN = vec2(0.);\n#endif\n`); }; return; }
     this._patch(m, 'surface', `{ vec3 slP = ${WORLD}, slV = normalize(slP - cameraPosition); vec4 slT = slTex(slP.xz); outgoingLight += diffuseColor.rgb * slT.rgb * .9 * (1. - .45 * clamp(uSlWet, 0., 1.));
       float slF = pow(1. - clamp(-slV.y, 0., 1.), 3.); vec2 slD = normalize(slV.xz + 1e-5); if (uSlWet > .02) { vec3 s = vec3(0.); float n = vn2(slP.xz * 1.3) - .5; vec2 j = vec2(-slD.y, slD.x) * n * 1.6;

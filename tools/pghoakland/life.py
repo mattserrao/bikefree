@@ -1,5 +1,5 @@
 """[pittsburgh showcase, second polish, 22 Dec 2026] The people, the traffic, the camera and the finish, the whole lap. apply(S, api) after the area files: S the scene so far, api as theirs (tools/pittsburgh_oakland_scenes.py)."""
-import bisect, math, os, re
+import bisect, json, math, os, random, re
 R_ = 6371000 * math.pi / 180
 TREE = (58, 21.5)      # the great tree on PPG Place: metre, metres right of the road
 TOWER = (40.44430, -79.95320, 163)
@@ -38,3 +38,22 @@ def apply(S, api):
         if q['asset'] == 'rink' and q['atM'] < 100: q.update(asset='rink2', up=.06)
     # ---- the snow in the air: bright, small, warm under the lamps
     S['petals'].update(snow='lit', count=5200, colors=['#ffffff', '#f3f6ff', '#fbfcff'])
+    # ---- what moves: the freight on the river line, along the bank and under the Hot Metal Bridge (its bed measured on the built ground: river_line.json); a bus on Carson Street and on Forbes, a plough on Grant Street, all on the other side
+    T = S['street']; it = api['it']; HERE = os.path.dirname(os.path.abspath(__file__)); RL = json.load(open(os.path.join(HERE, 'river_line.json')))
+    T['items'][:] = [q for q in T['items'] if not (q['asset'] in ('loco', 'boxcar', 'hopper', 'track') and 13700 < q['atM'] < 13900)]
+    T['movers'].append({'kind': 'line', 'path': RL['path'], 'y': RL['y'] + .3, 'cars': ['loco', 'boxcar', 'hopper', 'hopper', 'boxcar', 'hopper', 'hopper', 'boxcar', 'hopper', 'hopper'], 'gapM': 14.6, 'speed': 7.5, 'restM': 90, 'offsetM': 300})
+    X = RL['xz']; L = [0]; [L.append(L[-1] + math.dist(a, b)) for a, b in zip(X, X[1:])]; mid = min(range(len(X)), key=lambda i: abs(i * 20 - 300))
+    for k in range(int(L[mid] - 252), int(L[mid] + 252), 12):
+        i = max(1, bisect.bisect(L, k)); t = (k - L[i - 1]) / (L[i] - L[i - 1]); a, b = X[i - 1], X[i]; T['items'].append({**it('track', 13880, 'left', lat=30, r=.1), 'xz': [round(a[j] + (b[j] - a[j]) * t, 2) for j in (0, 1)], 'y': RL['y'], 'yaw': round(math.degrees(math.atan2(a[0] - b[0], a[1] - b[1])) + 90, 1)})
+    T['movers'] += [{'kind': 'line', 'asset': a, 'fromM': m0, 'toM': m1, 'side': 'left', 'lat': 2.35, 'upM': .09, 'reverse': True, 'speed': v, 'restM': r, 'offsetM': o} for a, m0, m1, v, r, o in (('citybus', 14500, 17270, 7.5, 60, 900), ('citybus', 14500, 17270, 7, 200, 2300), ('citybus', 3730, 7690, 8, 60, 1500), ('plough', 2500, 3690, 5, 60, 500))]
+    # ---- parked cars, by twos and fives, both sides where the street is wide enough for them; none at a street's mouth or where someone else's things stand
+    T['every'][:] = [q for q in T['every'] if 'sedan' not in (q.get('assets') or [])]; J = [(q['s'], -1 if q['side'] < 0 else 1) for q in json.load(open(os.path.join(HERE, 'junctions.json')))]; R = random.Random(1912)
+    PAINT = ['#a3252f', '#23262c', '#d9dcde', '#2f4a7d', '#6c7a5c', '#f0f1ef', '#7d5a44', '#8fa3b0', '#c9a24a', '#23262c', '#d9dcde']; busy = [(q['atM'], q.get('side', 'right')) for q in T['items'] if q.get('lat') and 3 < q['lat'] < 7]
+    for a, b, sides in ((3718, 6292, (('left', 6.2),)), (6330, 7680, (('left', 6.6), ('right', 6.6))), (12384, 12941, (('left', 5.6),)), (14500, 17290, (('left', 6.6), ('right', 6.6))), (17320, 17960, (('left', 6.2), ('right', 6.2)))):
+        for sd, h in sides:
+            s = a + R.uniform(4, 30)
+            while s < b - 6:
+                for _ in range(R.choice((1, 2, 2, 3, 3, 4, 5))):
+                    if s < b - 6 and not any(abs(s - m) < 13 for m, _ in J) and not any(abs(s - m) < 5.5 and q == sd for m, q in busy) and abs(s - 4042) > 9: T['items'].append(it(R.choice(('sedan', 'suv', 'hatch', 'sedan')), round(s, 1), sd, lat=round(h - 1.22 + R.uniform(-.06, .08), 2), face='along', r=2.4, paint=R.choice(PAINT), rot=R.uniform(-1.5, 1.5) + (180 if sd == 'left' else 0)))
+                    s += R.uniform(5.5, 6.6)
+                s += R.choice((14, 22, 30, 44, 60)) * R.uniform(.8, 1.3)

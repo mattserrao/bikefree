@@ -17,11 +17,11 @@ def head(m, x, y, z, far, go=True):      # a signal's three lamps under their ho
         if not far:
             for a in np.linspace(.2, 2.94, 6): b = a + .55; m.quad((x + np.cos(a) * .15, cy + np.sin(a) * .15, z - .1), (x + np.cos(b) * .15, cy + np.sin(b) * .15, z - .1), (x + np.cos(b) * .15, cy + np.sin(b) * .15 - .02, z - .3), (x + np.cos(a) * .15, cy + np.sin(a) * .15 - .02, z - .3), HEAD, both=True)
 def mast(far):      # a tapered pole and its arm out over the lanes (towards +x), two heads hung from it, clear of a rider and under the garlands
-    m = M(301); s = 10 if not far else 5; m.lathe(0, 0, 0, [(.24, 0), (.24, .25), (.14, .4), (.125, 3), (.105, 6.7), (.02, 6.76)], s, STEEL); m.rod((0, 6.25, 0), (6.5, 6.6, 0), .085, .045, 6 if not far else 4, STEEL)
+    m = M(301); s = 10 if not far else 5; m.lathe(0, 0, 0, [(.24, 0), (.24, .25), (.14, .4), (.125, 3), (.105, 6.7), (.07, 7.9), (.02, 7.95)], s, STEEL); m.rod((0, 7.6, 0), (1.5, 8.1, 0), .05, .04, 5 if not far else 4, STEEL); m.box(1.8, 8.02, 0, .78, .13, .3, STEEL, snow=.05); m.box(1.82, 7.97, 0, .62, .05, .24, '#fff0cf', glow=1); m.rod((0, 6.25, 0), (6.5, 6.6, 0), .085, .045, 6 if not far else 4, STEEL)
     for x, y in ((3.9, 6.46), (5.9, 6.57)): head(m, x, y - 1.2, -.02, far)
     m.box(3.25, 6.5, 0, 6.3, .03, .09, SNOW, yaw=0) if not far else None; m.lathe(0, .4, 0, [(.2, 0), (.16, .12), (.12, .13)], s, SNOW); m.box(0, 2.5, -.16, .24, .34, .12, '#c9a227')
     return m
-A['sig_mast'] = two(mast); SEEN['sig_mast'] = 260; FOOT['sig_mast'] = .12
+A['sig_mast'] = two(mast); SEEN['sig_mast'] = 260; FOOT['sig_mast'] = .12; GLOW['sig_mast'] = [17, '#ffd9a6', 1.05]
 
 
 def boxes(text, px=15):      # a word as few rectangles: [(x0, y0, x1, y1)] with its height 1, from the drawing library's own plain letters

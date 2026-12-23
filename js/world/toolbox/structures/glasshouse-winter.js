@@ -7,6 +7,7 @@
 // Beds, kerbs, hedges and snow follow one field (how far a spot is inside a bed), traced once: every edge is one clean curve. Plants: glasshouse-plants.js. Iron and glass: glasshouse-winter-frame.js.
 import { anchor } from '../core/shader-patch.js';
 import * as THREE from '../../../../vendor/three.js';
+import { HASH_GLSL } from '../materials/glsl-noise.js';
 import { MeshBuilder } from '../core/mesh-builder.js';
 import { randomSequence, smoothstep, vnoise } from '../core/random.js';
 import { due } from '../core/jobs.js';
@@ -78,18 +79,17 @@ function floorMaterial(light, round) {
     Object.assign(s.uniforms, U, { uRound: { value: round } });
     s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute vec2 aF; attribute vec3 aBrick; varying vec2 vF, vUv0; varying vec3 vWf, vBrick;').replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvF = aF; vBrick = aBrick; vUv0 = uv; vWf = (modelMatrix * vec4(position, 1.)).xyz;');
     s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nvarying vec2 vF, vUv0; varying vec3 vWf, vBrick; uniform vec4 uRound; ${SL('Fl')}
-      float hF(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+      ${HASH_GLSL}
       #define BR .115
-      float nF(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hF(i), hF(i + vec2(1., 0.)), f.x), mix(hF(i + vec2(0., 1.)), hF(i + 1.), f.x), f.y); }
       float joint(float e, float w, float px) { return smoothstep(w + px, w - px * .5, e) * clamp(w * 2.2 / max(px, 1e-3), 0., 1.); }`)
       .replace(anchor('#include <color_fragment>'), `{ vec2 p = vUv0; float d = vF.x, px = max(length(dFdx(p)), length(dFdy(p)) * .5); vec3 stone = vec3(.52, .47, .40), c; float R = length(p - uRound.xy); bool ring = R < uRound.z;
-        if (ring || d > 3.3) { vec2 q, sz = vec2(1.05, .68); if (ring) { float n = floor(R / .68), cnt = max(8., floor(6.283 * (n + .5) * .68 / 1.05)); q = vec2((atan(p.y - uRound.y, p.x - uRound.x) / 6.2832 + .5) * cnt, R / .68); } else { q = p / sz; q.x += .5 * mod(floor(q.y), 2.); } vec2 id = floor(q), f = fract(q), e = min(f, 1. - f) * sz; float r = hF(id + (ring ? 31. : 0.)); c = vColor.rgb * (.80 + .34 * r); if (r > .9) c = mix(c, stone, .5); if (ring && mod(id.y, 4.) < .5) c = mix(c, vec3(.30, .13, .08), .6); c *= 1. - .62 * joint(min(e.x, e.y), .016, px); }
-        else { vec2 q = p / BR, g = floor(q), f = fract(q), id = g, l; float k = mod(g.x - g.y, 4.); if (k < .5) l = f; else if (k < 1.5) { l = vec2(f.x + 1., f.y); id.x -= 1.; } else if (k > 2.5) l = f.yx; else { l = vec2(f.y + 1., f.x); id.y -= 1.; } float e = min(min(l.x, 2. - l.x), min(l.y, 1. - l.y)) * BR, near = smoothstep(.075, .02, px), r = mix(.5, hF(id), near), k2 = clamp(.0154 / max(px, 1e-3), 0., 1.); c = vBrick * (.70 + .5 * r); c = mix(c, vBrick.brg * 1.1, .12 * step(.86, r)); c *= .86 + .28 * nF(p * .9); c *= 1. - .6 * (joint(e, .007, px) + .17 * (1. - k2)); }
-        float band = smoothstep(3.05, 3.05 + px, d) * smoothstep(3.55, 3.55 - px, d) * (ring ? 0. : 1.); if (band > 0.) { float t = abs(fract((p.x + p.y) * .55) - .5); vec3 b = stone * (.9 + .16 * hF(floor(vec2(p.x + p.y, p.x - p.y) * .55))); b = mix(b, vBrick * .6, smoothstep(.09, .06, abs(d - 3.3)) * .8); c = mix(c, b * (1. - .4 * joint(t / .55, .02, px)), band); }
-        c *= .97 + .06 * mix(.5, hF(floor(p * 9.)), smoothstep(.06, .02, px)); c = mix(c, vec3(.74, .79, .87), vF.y * smoothstep(.55, 1., .5 * sin(p.x * .7) * sin(p.y * .9 + 1.) + .25 * sin(p.x * 2.3 + p.y) + smoothstep(3.4, 6.2, d) * .95)); diffuseColor.rgb = c; }`)
+        if (ring || d > 3.3) { vec2 q, sz = vec2(1.05, .68); if (ring) { float n = floor(R / .68), cnt = max(8., floor(6.283 * (n + .5) * .68 / 1.05)); q = vec2((atan(p.y - uRound.y, p.x - uRound.x) / 6.2832 + .5) * cnt, R / .68); } else { q = p / sz; q.x += .5 * mod(floor(q.y), 2.); } vec2 id = floor(q), f = fract(q), e = min(f, 1. - f) * sz; float r = hw21(id + (ring ? 31. : 0.)); c = vColor.rgb * (.80 + .34 * r); if (r > .9) c = mix(c, stone, .5); if (ring && mod(id.y, 4.) < .5) c = mix(c, vec3(.30, .13, .08), .6); c *= 1. - .62 * joint(min(e.x, e.y), .016, px); }
+        else { vec2 q = p / BR, g = floor(q), f = fract(q), id = g, l; float k = mod(g.x - g.y, 4.); if (k < .5) l = f; else if (k < 1.5) { l = vec2(f.x + 1., f.y); id.x -= 1.; } else if (k > 2.5) l = f.yx; else { l = vec2(f.y + 1., f.x); id.y -= 1.; } float e = min(min(l.x, 2. - l.x), min(l.y, 1. - l.y)) * BR, near = smoothstep(.075, .02, px), r = mix(.5, hw21(id), near), k2 = clamp(.0154 / max(px, 1e-3), 0., 1.); c = vBrick * (.70 + .5 * r); c = mix(c, vBrick.brg * 1.1, .12 * step(.86, r)); c *= .86 + .28 * vn2(p * .9); c *= 1. - .6 * (joint(e, .007, px) + .17 * (1. - k2)); }
+        float band = smoothstep(3.05, 3.05 + px, d) * smoothstep(3.55, 3.55 - px, d) * (ring ? 0. : 1.); if (band > 0.) { float t = abs(fract((p.x + p.y) * .55) - .5); vec3 b = stone * (.9 + .16 * hw21(floor(vec2(p.x + p.y, p.x - p.y) * .55))); b = mix(b, vBrick * .6, smoothstep(.09, .06, abs(d - 3.3)) * .8); c = mix(c, b * (1. - .4 * joint(t / .55, .02, px)), band); }
+        c *= .97 + .06 * mix(.5, hw21(floor(p * 9.)), smoothstep(.06, .02, px)); c = mix(c, vec3(.74, .79, .87), vF.y * smoothstep(.55, 1., .5 * sin(p.x * .7) * sin(p.y * .9 + 1.) + .25 * sin(p.x * 2.3 + p.y) + smoothstep(3.4, 6.2, d) * .95)); diffuseColor.rgb = c; }`)
       .replace(anchor('#include <opaque_fragment>'), `{ vec3 v = normalize(vWf - cameraPosition); float f = pow(1. - clamp(-v.y, 0., 1.), 3.); vec2 d = normalize(v.xz + 1e-5); vec3 s = vec3(0.); for (int i = 1; i < 6; i++) { float a = float(i) * 3.4; s += lampsFl(vWf.xz + d * a) * (1.1 - float(i) * .17); } outgoingLight += s * (.012 + .055 * f) * (.55 + .9 * dot(diffuseColor.rgb, vec3(.5))); }\n#include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'conservatory-floor-2'; return m;
+  m.customProgramCacheKey = () => 'conservatory-floor-3'; return m;
 }
 /** The glass: from the park a sheet of its room's own light, misted and snowed on; from inside all but clear. uIn: is the eye under it. */
 function glassMaterial(night) {
