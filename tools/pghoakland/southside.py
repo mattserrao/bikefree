@@ -67,4 +67,5 @@ def apply(S, api):
     # ---- people out for the evening
     S['streetPeople']['zones'] = [{**q, 'per100': 19} if CARSON <= q['fromM'] < STATION else q for q in S['streetPeople']['zones']]
     # the foot and bike bridge beside the Hot Metal Bridge shows the rider only its blank side, right at the elbow: the river and the skyline are worth more
+    S['cityBlocks']['baked']['uplit'] = {'bridge-hot-metal-bridge': {'y0': 226, 'fadeM': 13, 'color': '#ff7d30', 'top': '#7a3a2c', 'k': .13}}      # the steel glows from its feet up, as when it carried the ladles
     S['cityBlocks']['baked']['skip'] += ['bridge-hot-metal-bike-pedestrian-bridge']

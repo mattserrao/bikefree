@@ -151,7 +151,7 @@ def gateway(text, col, W):      # a district's name in lights over the road, bet
         for i in range(int(W * 2 / 1.4) if not far else 0): x = -W + i * 1.4; m.rod((x, 6.2, 0), (min(W, x + 1.4), 7.6, 0), .035, .035, 3, IRON)
         m.box(0, 6.05, .12, len(text) * 3 * k + .8, 1.75, .08, '#14161d'); neon(m, text, 0, 6.4, .24, k, col, far, r=.055); return m
     return f
-for n, t, c, W in (('gate-south', 'SOUTH SIDE', '#ffc45a', 9.6), ('gate-station', 'STATION SQUARE', '#ff6a4a', 9.2), ('gate-uptown', 'UPTOWN', '#5ad0ff', 8.4)): A[n] = two(gateway(t, c, W)); SEEN[n] = 420; FOOT[n] = 0; GLOW[n] = [13, c, .7]; STRINGS[n] = [{'pts': [[-W, y, .1], [W, y, .1]], 'every': .3, 'size': .1} for y in (7.9, 6.0)]
+for n, t, c, W in (('gate-south', 'SOUTH SIDE', '#ffc45a', 9.6), ('gate-station', 'STATION SQUARE', '#ff6a4a', 9.2), ('gate-uptown', 'UPTOWN', '#5ad0ff', 8.4), ('gate-shore', 'NORTH SHORE', '#ffc02a', 8.8)): A[n] = two(gateway(t, c, W)); SEEN[n] = 420; FOOT[n] = 0; GLOW[n] = [13, c, .7]; STRINGS[n] = [{'pts': [[-W, y, .1], [W, y, .1]], 'every': .3, 'size': .1} for y in (7.9, 6.0)]
 
 # ---------------------------------------------------------------------------------------------------------------- hot metal
 def furnacelamp(far):      # at the foot of a truss: a steel hood, the light of a ladle in it, and a mast that glows as poured steel does, white-hot at its foot and cooling upwards

@@ -84,6 +84,8 @@ def apply(S, api):
             put(f'cv_r_{n}', la, lo, turn, P, UP[n])
     # the map's own buildings there go, and the older models (pghoakland-campus.json: the outlines of BUILD's named buildings, the tower and the chapel, each drawn round, from tools/.cache/osm-pghoakland/features.json)
     osm = json.load(open(os.path.join(ROOT, 'tools/sources/pghoakland-campus.json'))); CB = S['cityBlocks']; CB.setdefault('areas', []); CB['areas'] += [{'pts': q, 'drop': True} for q in osm]
+    # the tower stands beside Fifth, far over the frame's top: the camera turns to it slowly, coming up Bigelow, along Fifth, and with Heinz Chapel down Bellefield
+    S['glances'] = [{'fromM': a, 'toM': b, 'lat': 40.44430, 'lon': -79.95320, 'maxDeg': d, 'upM': u, 'easeM': e} for a, b, d, u, e in ((7540, 7735, 26, 2.8, 60), (7830, 8030, 38, 3.2, 60), (8225, 8395, 36, 2.8, 55))]
     CB['baked']['skip'] += ['cathedral-of-learning', 'heinz-memorial-chapel', 'carnegie-museum-and-library', 'soldiers-and-sailors-memorial-hall', 'mellon-institute', 'hamerschlag-hall', 'stephen-foster-memorial']
     for q in F['every']:      # (the borrowed hydrant sign is lettered in Japanese)
         if 'shokasen' in q.get('assets', ()) and (6290 < q['fromM'] < 10250 or api['GLASS'][1] <= q['fromM'] < at('Bates Street') + 50): q['assets'] = [a for a in q['assets'] if a != 'shokasen']

@@ -93,6 +93,15 @@ def apply(S, api):
     for a, b, sd in ((286, 436, 'right'), (690, 812, 'left'), (768, 806, 'right'), (1700, 1860, 'left'), (1468, 1500, 'left'), (3232, 3296, 'left'), (3694, 3712, 'right'), (106, 176, 'left'), (17985, 18030, 'left'), (17985, 18030, 'right')):
         row(a, b, sd, 15.5, 11, ['baretree1', 'baretree3', 'spruce2'], (.9, 1.15), 3); row(a + 5, b, sd, 24, 13, ['spruce2', 'baretree3', 'spruce1'], (1, 1.3), 5)
         items += [it('dt_cone', a + (b - a) * (i + .5) / n, sd, lat=20 + 4 * (i % 2), r=2, scale=.85) for n in (max(1, round((b - a) / 45)),) for i in range(n)]
+    # ---- the North Shore: the street of bars by the ballpark, out on the pavement in the cold; its name over the road, strings of light from side to side, stalls and fire pits, a tree in lights at the bend
+    a, b = B['clemente'][1], B['warhol'][0]; items.append(it('gate-shore', a + 26, 'right', lat=0, face='along', r=.1))
+    for q in CB['zones']:
+        if a - 1 <= q['fromM'] < b - 1: q['kind'] = 'pgh-ballpark'
+    S['festive']['zones'] = [{**q, 'schemes': ['gold', 'warm', 'gold', 'multi'], 'everyM': 24} if a - 1 <= q['fromM'] < b - 1 else q for q in S['festive']['zones']]
+    for k, (m, sd) in enumerate(((1498, 'right'), (1534, 'left'), (1568, 'right'), (1586, 'left'), (1668, 'right'), (1696, 'left'), (1722, 'right'), (1812, 'left'), (1838, 'right'), (1862, 'left'))):
+        items += [it(('mk_hut', 'pretzels', 'hotdogs')[k % 3], m, sd, lat=9.0 if k % 3 == 0 else 8.3, r=1.6, **({'scale': .8} if k % 3 == 0 else {})), it('firepit', m + 5.5, sd, lat=8.4, r=.6)] + [it('mk_table', m + 8.5 + j * 2.6, sd, lat=8 + j % 2 * .9, r=.6) for j in range(3)]
+    items += [it('nutcracker', m, sd, lat=6.6, r=.5, scale=1.3) for m in (a + 24, b - 20) for sd in ('left', 'right')] + [it('greattree', 1752, 'left', lat=15, r=3, scale=.8), it('dt_orb', 1742, 'left', lat=11, r=1.4, scale=.8), it('dt_orb', 1764, 'left', lat=11.5, r=1.4), it('carriage', 1636, 'right', lat=4.3, face='along', r=2.4)]
+    for sd in ('left', 'right'): folk(a + 14, b - 14, sd, 34, 1, 3.4)
     CB['baked']['lit'] = .72; every[:] = [q for q in every if not (104 <= q['fromM'] < 149 and q['side'] == 'right' and q['lat'] < 9)]      # (the glass tower stands at the kerb there)
     # ---- the market: a gate, chalets shoulder to shoulder, roofs of light over the way, huts and tables among them, a pyramid where the street bends; then the square, the tree and the line
     m0 = at('Market Square'); m1, bend = LAP - 62, m0 + 152; k = 0; s = m0 + 7
