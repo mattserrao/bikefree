@@ -135,10 +135,10 @@ export class EngineWorld extends World {
     S.every = Math.max(L.every, E.every || 0); S.camera.far = Math.round(L.far * (E.far || 1)); if (S.mapSize.x !== size) { S.mapSize.set(size, size); S.map?.dispose(); S.map = null; }
     this.under?.density(L.dens * (E.dens || 1)); this.race2?.share(L.dens * (E.dens || 1)); this.pic.noAO = !!E.noAO; this._reach(L.reach * (E.reach || 1)); if (this.eased > was) this.log('3d', `Scenery detail eased (step ${this.eased}) to keep the ride smooth`);
   }
-  /** Well inside a glasshouse after sunset the city's own shadows fall on its roof: only the riders' are drawn there. */
+  /** The riders close by are left out of the far shadow map (sun-shadow.js). Well inside a glasshouse after sunset the city's own shadows fall on its roof: only the riders' are drawn there. */
   _underRoof() {
-    const s = this.s || 0, under = !!this.look2.dusk && !this.view && (this.full.glasshouses || []).some((g) => g.pathM && s > g.pathM[0] + 45 && s < g.pathM[1] - 60), S = this.sun2.shadow; if (under === !!S.only && !under) return;
-    S.only = under ? this.scene.children.filter((o) => /^(rider|pacer|ghost|Race rider)/i.test(o.name) || o === this.rider.group) : null;
+    const s = this.s || 0, under = !!this.look2.dusk && !this.view && (this.full.glasshouses || []).some((g) => g.pathM && s > g.pathM[0] + 45 && s < g.pathM[1] - 60), S = this.sun2.shadow, riders = this.scene.children.filter((o) => /^(rider|pacer|ghost|Race rider)/i.test(o.name) || o === this.rider.group);
+    S.near = riders; S.only = under ? riders : null;
   }
   /** How far off a street's small things stand (1: as High has them). */
   _reach(k) { this._reachK = k; const T = this.terrain; for (const kit of [T?.streetKit, T?.trafficKit, T?.movers?.kit]) if (kit && (kit.reachK ?? 1) !== k) kit.setReach?.(k); }
