@@ -576,6 +576,7 @@ async function main() {
     const catalog = JSON.parse(read('routes/parks/index.json'));
     const demo = { id: 'demo-hills', name: 'Demo Hills', file: 'routes/demo-hills.gpx', scene: 'routes/scenes/demo-hills.json', noPreview: true };
     for (const item of [...catalog, demo]) {
+      if (item.cuts) continue;   // (highlights: the longer lap's own road is the one ridden)
       if (args.length && !args.includes(item.id)) continue;
       jobs.push({ id: item.id, name: item.name, gpxText: read(item.file), item, scene: item.scene ? withCity(loadSceneSync(item.scene)) : null, preview: item.noPreview ? null : item.id });
     }

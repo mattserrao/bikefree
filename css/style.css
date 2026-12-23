@@ -1994,3 +1994,14 @@ header { padding: 10px 0; }
   .hud-title:not(.show) { display: none; }
   .hud-top .pill { font-size: 12px; padding: 4px 10px; } .hud-top .pill.demo-ctl .demo-range { width: 80px; }
 }
+
+/* The snow between two highlights (js/app/snow-jump.js): over the 3D view, under the numbers */
+.snow-jump { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; visibility: hidden; background: radial-gradient(ellipse at 50% 58%, #f4f7fb 0%, #dde7f3 55%, #b9c9de 100%); transition: opacity var(--out, 1.1s) ease-in-out, visibility 0s var(--out, 1.1s); }
+.snow-jump.on { opacity: 1; visibility: visible; transition: opacity var(--in, .9s) ease-in, visibility 0s; }
+.snow-jump i { position: absolute; inset: -60%; background-repeat: repeat; will-change: transform; animation: snow-jump 1.5s linear infinite paused; }
+.snow-jump i:nth-child(1) { background-image: radial-gradient(circle at 64% 65%, #fff 0 4.2px, transparent 6.7px), radial-gradient(circle at 94% 48%, #ffffffd8 0 3.8px, transparent 6.1px), radial-gradient(circle at 59% 55%, #fff 0 4.9px, transparent 7.9px), radial-gradient(circle at 38% 36%, #fff 0 5.9px, transparent 9.5px), radial-gradient(circle at 78% 13%, #ffffffd8 0 2.7px, transparent 4.3px), radial-gradient(circle at 76% 14%, #fff 0 4.9px, transparent 7.8px), radial-gradient(circle at 64% 26%, #ffffffd8 0 5.4px, transparent 8.6px), radial-gradient(circle at 16% 43%, #fff 0 5.8px, transparent 9.3px), radial-gradient(circle at 84% 55%, #fff 0 4.4px, transparent 7.0px); background-size: 480px 480px; }
+.snow-jump i:nth-child(2) { background-image: radial-gradient(circle at 51% 13%, #ffffff90 0 13.4px, transparent 21.5px), radial-gradient(circle at 47% 60%, #ffffffb8 0 14.3px, transparent 23.0px), radial-gradient(circle at 13% 23%, #ffffff90 0 14.1px, transparent 22.6px), radial-gradient(circle at 38% 67%, #ffffff90 0 11.9px, transparent 19.0px), radial-gradient(circle at 27% 38%, #ffffffb8 0 9.9px, transparent 15.9px); background-size: 480px 480px; animation-duration: 1.1s; }
+.snow-jump i:nth-child(3) { background-image: radial-gradient(circle at 78% 44%, #a9bdd64d 0 1.6px, transparent 2.5px), radial-gradient(circle at 44% 40%, #a9bdd64d 0 1.9px, transparent 3.1px), radial-gradient(circle at 25% 13%, #a9bdd638 0 3.0px, transparent 4.8px), radial-gradient(circle at 30% 36%, #a9bdd64d 0 1.6px, transparent 2.5px), radial-gradient(circle at 38% 36%, #a9bdd638 0 2.5px, transparent 4.0px), radial-gradient(circle at 90% 48%, #a9bdd64d 0 2.5px, transparent 3.9px), radial-gradient(circle at 54% 22%, #a9bdd64d 0 2.4px, transparent 3.9px), radial-gradient(circle at 7% 30%, #a9bdd638 0 3.3px, transparent 5.3px); background-size: 480px 480px; animation-duration: 2.4s; }
+.snow-jump.on i { animation-play-state: running; }
+@keyframes snow-jump { to { transform: translate3d(-480px, 480px, 0); } }
+@media (prefers-reduced-motion: reduce) { .snow-jump i { display: none; } }

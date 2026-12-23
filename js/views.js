@@ -193,7 +193,8 @@ export function drawTrace(canvas, route, pos, { markerOnly = false, section = nu
   const cut = Math.min(route.lat.length - 1, Math.round(pos / 10));
   const path = (from, to, color, width) => {
     ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineJoin = 'round'; ctx.beginPath();
-    for (let i = from; i <= to; i += 2) { const [x, y] = P(i); i === from ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+    const cuts = cutsOf(route) || []; let was = from;
+    for (let i = from; i <= to; i += 2) { const [x, y] = P(i); i === from || cuts.some((c) => c > was && c <= i) ? ctx.moveTo(x, y) : ctx.lineTo(x, y); was = i; }
     const [x, y] = P(to); ctx.lineTo(x, y);
     ctx.stroke();
   };
@@ -226,6 +227,8 @@ export function drawTrace(canvas, route, pos, { markerOnly = false, section = nu
  * metres across, centred a little ahead of the rider and following them (js/minimap-view.js); 'course' fits the
  * whole route. Lines are projected once (cached per route) and only the chunks in view are drawn.
  */
+/** The first sample of each piece after a cut (js/route-cuts.js), or null. */
+const cutsOf = (route) => route.pieces?.slice(1).map((p) => Math.round(p.at / 10)) || null;
 const mapCache = new WeakMap();
 function mapPoints(route) {
   let m = mapCache.get(route);
@@ -237,7 +240,7 @@ function mapPoints(route) {
   const L = projectLine(route.lat, route.lon, kx, ky), n = route.lat.length;
   // On a mirrored there-and-back route the return leg retraces the outbound one, so only one leg is outlined.
   const outlineEnd = route.mirrored && route.turnIdx ? route.turnIdx : n - 1;
-  m = { L, outlineEnd, ver: route.netRide?.version, lat: route.lat };
+  m = { L, outlineEnd, ver: route.netRide?.version, lat: route.lat, cuts: cutsOf(route) };
   mapCache.set(route, m);
   return m;
 }
@@ -247,7 +250,11 @@ const leans = new WeakMap();
 const leanOf = (canvas) => { let s = leans.get(canvas); if (!s) leans.set(canvas, (s = { dx: 0, dy: 0, t: null })); return s; };
 
 // Adds the visible runs of a projected line (from…to) to a path, a vertex every `step` points.
-function addRuns(path, v, L, from, to, step) {
+function addRuns(path, v, L, from, to, step, cuts = null) {
+  if (cuts?.length) {   // (highlights: no line across a cut)
+    let a = from; for (const c of [...cuts, to + 1]) { const b = Math.min(to, c - 1); if (b > a) addRuns(path, v, L, a, b, step); a = Math.max(a, c); if (a >= to) break; }
+    return;
+  }
   const { x, y } = L, ox = v.w / 2 - v.cx * v.s, oy = v.h / 2 + v.cy * v.s, s = v.s;
   for (const [a, b] of visibleRuns(L, v, from, to)) {
     path.moveTo(ox + x[a] * s, oy - y[a] * s);
@@ -279,7 +286,8 @@ export function drawMinimap(canvas, route, pos, { mode = 'course', pacerPos = nu
   const cut = idx(pos);
   let off = null;
   if (mode === 'follow') {
-    const j = aheadIndex(cut, n, AHEAD_M, !!route.closed);
+    let j = aheadIndex(cut, n, AHEAD_M, !!route.closed);
+    if (m.cuts) { const next = m.cuts.find((c) => c > cut); if (next != null) j = Math.min(j < cut ? n - 1 : j, next - 1); }   // (it doesn't lean across a cut)
     off = easeLean(leanOf(canvas), L.x[j] - L.x[cut], L.y[j] - L.y[cut], now);
   }
   const v = makeView(w, h, { mode, rx: L.x[cut], ry: L.y[cut], off, spanM, bounds: L });
@@ -291,13 +299,13 @@ export function drawMinimap(canvas, route, pos, { mode = 'course', pacerPos = nu
 
   // Outline (with a soft casing so it reads over the glass), then this leg's ridden part.
   const outline = new Path2D();
-  addRuns(outline, v, L, 0, m.outlineEnd, step);
+  addRuns(outline, v, L, 0, m.outlineEnd, step, m.cuts);
   strokePath(ctx, outline, light ? 'rgba(255,255,255,.75)' : 'rgba(0,0,0,.35)', 6);
   strokePath(ctx, outline, tok('--hud-muted', '#a8a69d'), 3);
   const turn = route.turnIdx || 0;
   const legStart = turn && cut > turn ? turn : 0;
   const ridden = new Path2D();
-  addRuns(ridden, v, L, legStart, cut, step);
+  addRuns(ridden, v, L, legStart, cut, step, m.cuts);
   strokePath(ctx, ridden, accent, 4);
 
   // Start / turnaround marks
@@ -324,7 +332,8 @@ export function drawMinimap(canvas, route, pos, { mode = 'course', pacerPos = nu
 
   // Rider: sampled within the current leg so the U-turn doesn't flip it.
   const legEnd = turn && cut <= turn ? turn : n - 1;
-  const a = Math.max(legStart, cut - 2), b = Math.min(legEnd, cut + 2);
+  let a = Math.max(legStart, cut - 2), b = Math.min(legEnd, cut + 2);
+  for (const c of m.cuts || []) { if (c <= cut) a = Math.max(a, c); else b = Math.min(b, c - 1); }
   const ang = b > a ? Math.atan2(-(L.y[b] - L.y[a]), L.x[b] - L.x[a]) : -Math.PI / 2;
   const [rx, ry] = P(cut);
   riderArrow(ctx, rx, ry, ang, accent);

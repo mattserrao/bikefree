@@ -11,8 +11,8 @@ import { World } from '../js/world/world.js';
 const json = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
 
 const laps = json('routes/parks/index.json').filter((r) => r.lapLoop).map((item) => {
-  const route = buildCatalogRoute(readFileSync(new URL(`../routes/parks/${item.id}.gpx`, import.meta.url), 'utf8'), { ...item, routeId: item.id });
-  route.scene = json(`routes/scenes/${item.id}.json`); return { id: item.id, route };
+  const route = buildCatalogRoute(readFileSync(new URL(`../${item.file}`, import.meta.url), 'utf8'), { ...item, routeId: item.id });
+  route.scene = json(item.scene); return { id: item.id, route };
 }).filter((q) => lapLineM(q.route));
 
 test('every lap with a gantry just past its start: one line, and it says so', () => {

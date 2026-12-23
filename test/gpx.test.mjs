@@ -87,6 +87,7 @@ test('scenic routes are closed (lap endlessly) and the right length', () => {
   const catalog = JSON.parse(readFileSync(new URL('../routes/catalog.json', import.meta.url), 'utf8'));
   // km for the full lap (out-and-back routes: there and back)
   for (const item of catalog) {
+    if (item.cuts) continue;   // (highlights of a longer lap: test/route-cuts.test.mjs)
     const r = buildRoute(parseGpx(readFileSync(new URL(`../${item.file}`, import.meta.url), 'utf8')));
     const [lo, hi] = item.expectedKm;
     if (!item.network && !item.area) assert.equal(r.closed, !item.oneWay, item.id);   // a oneWay route (a Tour stage) stops at its finish (a ride network's base, and its city's areas, may be open lines)
