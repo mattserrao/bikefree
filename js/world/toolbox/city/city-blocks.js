@@ -82,7 +82,7 @@ Object.assign(KINDS, {
   'pgh-hall': { ...US, mix: [[2, .45], [9.2, .55]], walls: ['#8a4a3a', '#b07a5c', '#b9b2a4', '#5f6b72', '#c2953c', '#7c4234', '#d8ccb0'], minM: 6, maxM: 10.5, fh: 4.3, shop: 1, lit: .5, foot: '#b9ad98', cornice: .7, run: [], flat: 1, awn: 1 },
   'pgh-campus': { ...US, mix: [[8, .5], [2, .25], [1, .25]], walls: ['#d8cdb4', '#cbbd9e', '#e2d9c6', '#b9a98a', '#a8765c', '#c9b48e'], minM: 14, maxM: 40, fh: 3.8, shop: .55, lit: .58, foot: '#d8ccb0', cornice: 1.1, back: ['pgh-home', 60, 240] },
   'pgh-law': { ...US, mix: [[9.2, .8], [8, .2]], walls: ['#7c4234', '#6f3d32', '#96543f', '#41617a', '#3f454a', '#b07a5c', '#2f5058'], minM: 9, maxM: 12.4, fh: 3.3, shop: .85, lit: .5, foot: '#c4b69c', cornice: 1.3, run: [], flat: 1, awn: 1, back: ['pgh-row', 26, 240] },
-  'pgh-mill': { ...US, mix: [[7, 1]], walls: ['#7c4234', '#6f3d32', '#8a4a3a'], minM: 8, maxM: 15, fh: 5.6, shop: 0, lit: .8, cornice: .8, trim: '#b9a98c', saw: 7.5 },      // [third polish] the works by the river: tall round-headed windows, a roof like a saw
+  'pgh-mill': { ...US, mix: [[7, 1]], walls: ['#7c4234', '#6f3d32', '#8a4a3a'], minM: 8, maxM: 15, fh: 5.6, shop: 0, lit: .8, cornice: .8, trim: '#b9a98c', saw: 7.5, back: ['pgh-row', 42, 900] },      // [third polish] the works by the river: tall round-headed windows, a roof like a saw
   'pgh-home': { ...US, mix: [[8.45, .8], [9.2, .2]], walls: [...HOMES, ...HOMES, ...REDBRICK], minM: 5.8, maxM: 7.8, fh: 2.9, shop: .015, lit: .5, cornice: .35, run: [], flat: 1, awn: 0, bay: 2.3, gable: .94 },
 });
 const SNOW = new THREE.Color('#eef2fa');

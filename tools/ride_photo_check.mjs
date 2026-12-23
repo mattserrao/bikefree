@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // The ride's own photo in the app (headless Chrome, a demo ride): rides past each named view, ends the ride and looks at the summary.
-//   node tools/ride_photo_check.mjs --route pghoakland --at 1200,10780 --out /tmp/photos [--size 1280x720] [--quality balanced] [--engine new]
+//   node tools/ride_photo_check.mjs --route pghoakland --at 1200,10780 --out <folder> [--size 1280x720] [--quality balanced] [--engine new]
 import { mkdirSync, writeFileSync } from 'node:fs'; import { join, dirname } from 'node:path'; import { fileURLToPath } from 'node:url';
 import { serve, findChrome } from './lib/harness.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), arg = (k, d) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : d);
-const id = arg('--route', 'pghoakland'), ridden = +arg('--ridden', 0), at = arg('--at', '1200').split(',').map(Number), out = arg('--out', '/tmp/photos'), [width, height] = arg('--size', '1280x720').split('x').map(Number); mkdirSync(out, { recursive: true });
+const id = arg('--route', 'pghoakland'), ridden = +arg('--ridden', 0), at = arg('--at', '1200').split(',').map(Number), out = arg('--out', 'tools/snapshots'), [width, height] = arg('--size', '1280x720').split('x').map(Number); mkdirSync(out, { recursive: true });
 const { server } = await serve(ROOT), { chromium } = await import('playwright-core'), browser = await chromium.launch({ executablePath: findChrome(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await (await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block', acceptDownloads: true })).newPage(); page.setDefaultTimeout(600000);
 const fails = [], ok = (c, m) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}`); if (!c) fails.push(m); }, errors = []; page.on('pageerror', (e) => errors.push(e.message));

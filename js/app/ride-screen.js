@@ -430,13 +430,14 @@ let world = null;
 let worldRoute = null;
 let worldBase = null;   // the route the world is built around (a network route rides its city loop's world)
 
+let askedEngine = null;
 async function openWorld(route) {
   document.body.classList.toggle('no-world', !route);
   if (!route) { world?.stop(); return; }
   const base = route.base || route;
   if (isPhone() && phoneTestDied()) phoneTestOff('closed the page last time');
   // (the other engine was chosen in the settings since this route's world was built: built anew)
-  const other = !!world && /^(World|EngineWorld)$/.test(world.constructor.name) && !world.areaSet && worldBase === base && !!world.engine !== engineFor(base, settings);
+  const other = !!world && /^(World|EngineWorld)$/.test(world.constructor.name) && !world.areaSet && worldBase === base && askedEngine != null && askedEngine !== engineFor(base, settings);   // (what was asked for then, not what was built: where the engine cannot start the classic world stands in, and stays)
   if (world && worldRoute === route && !other) { world.start(); return; }
   // the scenery loads here, not with the route (PLAN 7.11: the menu never waits on it)
   taken(base); const code = worldClassFor(base); code.catch(() => {});   // (side by side)
@@ -464,6 +465,7 @@ async function openWorld(route) {
   }
   if (world) { world.dispose(); world = null; }
   phoneTestEnd(); const test = isPhone() && WorldClass.name === 'EngineWorld' && !!settings.phoneEngine; if (test) phoneTestBegin();
+  askedEngine = engineFor(base, settings);
   resetDegraded();   // [review 27 Nov] (a new world: its own note)
   try {
     try { world = new WorldClass($('worldView'), base, { log, quality: settings.worldQuality, path: route.netRide || null }); }

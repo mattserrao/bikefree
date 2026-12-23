@@ -14,6 +14,8 @@ class Frame:
 def apply(S, api):
     B_.ROOT = api['ROOT']; W = Way(api['ROOT']); T = S['street']; T.setdefault('kits', []).append('models/pittsburgh/city.json'); S['cityHaze'] = {'glows': [], 'beams': [], 'steam': []}
     ballpark(S, W); sisters(S, W); works(S, W); sights(S, W)
+    # the Bluff behind Forbes Avenue stood as a bare white hill over the houses: a winter wood on it, as on the other slopes
+    S['treeRows'].append({'fromM': 3880, 'toM': 4230, 'sides': 'right', 'lateralM': 24, 'latToM': 125, 'everyM': 1.5, 'species': ['vintereik0', 'vintereik1', 'snogran0', 'vintereik2', 'vintereik1', 'snogran0'], 'scale': .95, 'clear': S['treeRows'][0].get('clear')})
 
 
 def put(S, F, asset, x=0, z=0, y=0, rot=0, m=1500, **o):
