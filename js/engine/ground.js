@@ -2,7 +2,7 @@
 // in the zones the route already has (asphalt fresh or worn, cobbles, gravel, dirt).
 import * as THREE from '../../vendor/three.js';
 import { lit, SURF } from './lit.js';
-import { ringGeometry, RISE } from './rings.js';
+import { ringGeometry, inSlices, RISE } from './rings.js';
 import { denseRoad, ribbonSections } from '../world/toolbox/core/road-align.js';
 
 const col = (h) => new THREE.Color(h || '#808080');
@@ -50,7 +50,7 @@ export function makeGround(U) {
       s.a *= mix(1., .62, uLook.y * .8); s.r = mix(s.r, .45, uLook.y * .5);
       alb = s.a; nW = n; rough = clamp(s.r + smoothstep(30., 300., far) * .06, .1, 1.); ao = mix(s.o, 1., smoothstep(80., 700., far) * .45); thru = t.a * .3 * (1. - rock) * (1. - km) * smoothstep(12., 60., far) * (1. - built);
     }` });
-  const m = new THREE.Mesh(ringGeometry(11, .5), mat); m.name = 'Engine ground'; m.frustumCulled = false; m.receiveShadow = true; return m;
+  const m = inSlices(ringGeometry(11, .5), mat); for (const q of [m, m.children[0]]) { q.name = 'Engine ground'; q.receiveShadow = true; } return m;
 }
 
 // ---------- the road ----------
