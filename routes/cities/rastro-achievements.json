@@ -7,22 +7,22 @@
    {
     "id": "lauro",
     "name": "Lauro Müller",
-    "lat": -28.394082,
+    "lat": -28.394083,
     "lon": -49.396896,
     "r": 80
    },
    {
     "id": "foot",
     "name": "The foot of the Serra",
-    "lat": -28.394712,
-    "lon": -49.527472,
+    "lat": -28.394708,
+    "lon": -49.527468,
     "r": 80
    },
    {
     "id": "mirante",
     "name": "The lookout",
-    "lat": -28.391986,
-    "lon": -49.550964,
+    "lat": -28.39162,
+    "lon": -49.551153,
     "r": 80
    }
   ],
@@ -30,8 +30,8 @@
    {
     "id": "finish",
     "name": "Finish, Serra do Rio do Rastro",
-    "lat": -28.391004,
-    "lon": -49.551471,
+    "lat": -28.391047,
+    "lon": -49.551448,
     "r": 40
    }
   ]

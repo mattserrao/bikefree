@@ -22,6 +22,7 @@ def patios():
         'Bogotá’s own climb, ridden by hundreds before work and by thousands on a Sunday. Off Carrera Séptima among the brick towers of Rosales and Chicó, then up the eastern hills in eucalyptus and pine, '
         'the whole city spreading out below in the morning haze. Past the houses of San Luis to the cafés and juice stalls at the top, where everyone stops, just before the toll at 3,012 metres.', 32001,
         [sight('Bogotá below, from the look-out', 4.6720, -74.0560, heightM=70, wideM=900), sight('The toll at Patios', 4.66342, -74.01058, heightM=8, wideM=30)], stone='#a86a50', preview=5200)
+    S.pop('relief', None)
     S['kits'] = ['models/nextregions/patios.json', 'models/colombia/letras.json', 'models/ascenso/kit.json']
     S['sound'] = {'note': 'buses changing down on the Séptima, freewheels and voices, mirlas in the eucalyptus, a blender and vallenato at the juice stalls', 'base': {'woods': .3, 'open': .3}}
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Sunday, early', 'clouds': 'Grey over the hills', 'rain': 'Bogotá rain'}}
@@ -78,6 +79,7 @@ SOL = {'top': '#2468bc', 'horizon': '#d3e3f0', 'sun': '#fff2dc', 'hemiSky': '#ec
 def island(rid, title, where, desc, seed, sights, bands, sun, homes=41, tune=None, **o):
     """What the three island roads share: lava, dry scrub, white houses, a clear Atlantic light."""
     S, END, FIN, R = from_template(rid, 'haleakala', title, f'{where}, Canary Islands', desc, seed, sights, stone='#8f8478', **o)
+    S.pop('relief', None)   # (this land was looked at as it is)
     S['kits'] = ['models/nextregions/canarias.json', 'models/italia/kit.json']; S['packs'] = ['canaria', 'pacific', 'italia', 'alps', 'france']; S['homes'] = {'set': 'canaries', 'map': True, 'seed': homes}; S['frontRow'] = {'sets': []}
     S['buildingKit'] = kit([{'preset': 'kyklades'}]); S['snowLineM'] = 9000; S['treelineM'] = 2100; S['timeOfDay'] = 'morning'; S['terrainBuild'].pop('inland', None)
     S['lighting'] = {'baked': 'morning', 'sun': {'elev': sun[0], 'az': sun[1]}, 'windowM': 6000, 'tune': {**SOL, **(tune or {})}}; S['atmosphere'].update(fogNearM=9000, fogFarM=110000, airDensity=.00004, haze=.12)
@@ -125,7 +127,7 @@ def masca():
     S['boards'] = boards(CAN, ('info', 60, 'Clásica de Teno', (f'Buenavista {END / 1000:.1f} km',)), ('town', 90, 'Santiago del Teide', ()), ('col', CHE - 20, 'Cherfe', 1040), ('info', CHE + 60, 'Masca', ('Curvas peligrosas',)), ('town', MAS - 480, 'Masca', ()), ('town', POR - 200, 'Las Portelas', ()), ('town', PAL, 'El Palmar', ()), ('town', BUE, 'Buenavista del Norte', ()))
     P = S['place']; P += [put('gk_mirador', m, sd, 11, clearM=7) for m, sd in ((2830, 'left'), (7600, 'left'), (10900, 'right'))] + CAN.parked(R, [(CHE - 30, 'right'), (CHE + 20, 'right'), (MAS - 120, 'left'), (15600, 'right'), (18300, 'left')])
     S['homes']['fields'] = [{'fromM': POR + 300, 'toM': 19800, 'side': sd, 'offM': [10, 48]} for sd in ('left', 'right')]
-    S['viewLanes'] = open_view((CHE - 60, MAS + 300, 80), (7200, 8200, 60)); S['finishView'].update(bearingDeg=200); return S
+    S['viewLanes'] = open_view((CHE - 60, MAS + 300, 80), (7200, 8200, 60)); S['finishView'].update(bearingDeg=200); S['qcAccept'] = [{'check': 'verge-step', 'fromM': 2780, 'toM': 2880, 'why': 'a grassed bank on the inside of a bend, a centimetre over the limit (looked at from the saddle)'}]; return S
 
 
 def timanfaya():
@@ -211,13 +213,13 @@ def viet(rid, title, where, desc, seed, sights, homes='vietnam', bands=None, **o
 
 
 def ninhbinh():
-    TRA, HOA = 6890, 10710
+    TRA, HOA = 6410, 10230
     S, END, FIN, R = viet('ninhbinh', 'Ninh Bình', 'Ninh Bình', 'Flat as a pond, and nowhere else looks like it. A loop from the boat landing of Tam Cốc through flooded rice fields the green of a traffic light, with limestone towers standing straight up out of them on every side; past Tràng An’s lakes to the old capital at Hoa Lư, and home along the dykes in the morning mist.', 32030,
         [sight('The towers of Tràng An', 20.2527, 105.9080, heightM=150, wideM=1200), sight('Hoa Lư', 20.2855, 105.9065, heightM=120, wideM=600)], lakes=True, forest=.12, sun=(22, 104), tune={'sun': '#ffe6c0', 'horizon': '#e2e4dc', 'top': '#5a90c4'}, preview=5200)
     S['atmosphere'].update(fogNearM=1800, fogFarM=26000, haze=.36); S['vista']['haze'] = {'strength': .4, 'rangeM': 9000, 'falloffM': 500, 'blue': .25}; S['sound'] = {'note': 'frogs and herons, a sculling oar, water buffalo, scooters on the dyke', 'base': {'woods': .2, 'open': .4}}
     zones(S, (0, END, {'surface': 'worn', 'tone': 1.14, 'pavedM': 6, 'centre': .4, 'edges': False, 'patches': .25})); climbs(S); race(S, VN, FIN, END, 32030, ['NINH BÌNH', 'TAM CỐC ♥'], [(HOA, 'Hoa Lư')], 'Tam Cốc', 'Tam Cốc', (TRA, 'Tràng An'), (HOA, 'Hoa Lư')); signs(S, VN, END, 'Ninh Bình Tour', 'Tam Cốc', 'Tam Cốc', 3, (TRA - 200, 'Tràng An'), (HOA - 200, 'Hoa Lư'))
-    S['homes']['villages'] = [{'fromM': a, 'toM': b, 'setbackM': 9} for a, b in ((250, 900), (TRA - 400, TRA - 60), (HOA + 200, HOA + 800), (17800, 18500), (23800, 24600))]; S['homes']['fields'] = []
-    S['place'] += at('vk_thuyen', (120, 'left', 14), (150, 'left', 17), (TRA + 40, 'left', 14), (TRA + 70, 'left', 16), clear=3) + at('vk_xemay5', (180, 'right', 7), (HOA + 60, 'right', 7), clear=2) + along('vk_xemay', (3300, 'right', 6), (9200, 'left', 6), (15800, 'right', 6), clear=2) + along('vk_xemayhang', (12600, 'left', 6), (20100, 'right', 6), clear=2) + at('vk_moc', *[(m, 'right', 5) for m in range(1000, END - 500, 2000)], clear=1) + at('vk_ganh', (420, 'right', 6), (18100, 'left', 6), clear=1); return S
+    S['homes']['villages'] = [{'fromM': a, 'toM': b, 'setbackM': 9} for a, b in ((250, 700), (TRA - 400, TRA - 60), (HOA + 200, HOA + 800), (17320, 18020), (END - 800, END - 120))]; S['homes']['fields'] = []
+    S['place'] += at('vk_thuyen', (120, 'left', 14), (150, 'left', 17), (TRA + 40, 'left', 14), (TRA + 70, 'left', 16), clear=3) + at('vk_xemay5', (180, 'right', 7), (HOA + 60, 'right', 7), clear=2) + along('vk_xemay', (3300, 'right', 6), (9200, 'left', 6), (15800, 'right', 6), clear=2) + along('vk_xemayhang', (12600, 'left', 6), (20100, 'right', 6), clear=2) + at('vk_moc', *[(m, 'right', 5) for m in range(1000, END - 500, 2000)], clear=1) + at('vk_ganh', (420, 'right', 6), (18100, 'left', 6), clear=1); S['qcAccept'] = [{'check': 'mesh-coarse', 'fromM': 8640, 'toM': 8760, 'why': 'the foot of the limestone wall, grassed, 6 m from the road (looked at from the saddle)'}]; return S
 
 
 def haivan():
@@ -237,7 +239,7 @@ def mapileng():
     S['palette'].update(grass='#7a8a4a', rock='#8a8a84', cliff='#86867e'); S['sound'] = {'note': 'wind in the gorge, goat bells, a flute from the maize fields, horns before the bends', 'base': {'woods': .2, 'open': .4}}
     zones(S, (0, END, {'surface': 'worn', 'tone': 1.12, 'pavedM': 5.6, 'edges': False, 'centre': .3, 'patches': .3})); climbs(S, ('Mã Pí Lèng', 4900, 8080)); rail(S, 1500, END - 1200, style=None, drop=2.5, stones=['#8a8a84', '#7c7c76', '#989890']); race(S, VN, FIN, END, 32032, ['HÀ GIANG', 'MÃ PÍ LÈNG'], [(8080, 'Mã Pí Lèng')], 'Đồng Văn', 'Mèo Vạc', (PASS, 'Mã Pí Lèng')); signs(S, VN, END, 'Con đường Hạnh Phúc', 'Đồng Văn', 'Mèo Vạc', 990, (PASS - 200, 'Mã Pí Lèng'))
     S['homes']['villages'] = [{'fromM': a, 'toM': b, 'setbackM': 8} for a, b in ((120, 700), (4600, 4900), (14300, 14700), (END - 900, END - 150))]
-    S['place'] += along('vk_xemay', (3000, 'right', 5.5), (8300, 'right', 5.5), (PASS + 60, 'right', 6), (16800, 'left', 5.5), clear=2) + at('vk_xemay5', (PASS + 20, 'right', 6.5), clear=2) + at('vk_moc', *[(m, 'right', 4.6) for m in range(1000, END - 500, 2000)], clear=1) + at('vk_ganh', (460, 'left', 5.5), clear=1); S['viewLanes'] = open_view((9000, 13000, 90)); return S
+    S['place'] += along('vk_xemay', (3000, 'right', 5.5), (8300, 'right', 5.5), (PASS + 60, 'right', 6), (16800, 'left', 5.5), clear=2) + at('vk_xemay5', (PASS + 20, 'right', 6.5), clear=2) + at('vk_moc', *[(m, 'right', 4.6) for m in range(1000, END - 500, 2000)], clear=1) + at('vk_ganh', (460, 'left', 5.5), clear=1); S['viewLanes'] = open_view((9000, 13000, 90)); S['qcAccept'] = [{'check': c, 'fromM': 8900, 'toM': 12300, 'why': 'the ledge cut into the cliff: rock straight up from the road’s inner edge is what this road is (looked at from the saddle; no ground comes through the road)'} for c in ('verge-wall', 'mesh-coarse')]; return S
 
 
 def hanoi():

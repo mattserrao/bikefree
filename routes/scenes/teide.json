@@ -24,7 +24,6 @@
   "roadAlign": {"turns": {"minRadiusM": 10, "maxShiftM": 4, "marginM": 25}},
   "rocks": {"kind": "volcanic", "amount": 0.9, "sizeM": 9, "veg": 0.15, "crags": 0.7},
   "scrub": {"kinds": {"thorn": 2, "tussock": 2, "sage": 2}, "perHa": 60, "stones": 1.4, "tufts": 0.15, "tuftTint": [0.9, 0.74, 0.42]},
-  "relief": {"amount": 0.6, "drama": 0.1, "sharpen": 0.7, "gullyM": 420, "depth": 0.14},
   "sky": {"shafts": 1, "flare": 2},
   "snowLineM": 9000,
   "treelineM": 2100,

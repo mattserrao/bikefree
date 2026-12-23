@@ -400,9 +400,9 @@ export const MAPS = {
     climbs: [],
     achievements(ctx) {
       const A = [], { sets } = ctx;
-      sets.loop = [["trangan", "Tràng An", 6890], ["hoalu", "Hoa Lư", 10710], ["dyke", "The dykes", 18100]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      sets.loop = [["trangan", "Tràng An", 6410], ["hoalu", "Hoa Lư", 10230], ["dyke", "The dykes", 17620]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
       A.push({ id: "loop", name: "Towers in the rice", description: "Ride past Tràng An and Hoa Lư and home along the dykes", icon: 'landmark', criteria: visit("loop") });
-      return [...A, ...japanStage(ctx, "Ninh Bình", "Finish the loop at Tam Cốc"), ...standardAchievements(ctx, { name: "Ninh Bình", ride: 26, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Ninh Bình' })];
+      return [...A, ...japanStage(ctx, "Ninh Bình", "Finish the loop at Tam Cốc"), ...standardAchievements(ctx, { name: "Ninh Bình", ride: 25, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Ninh Bình' })];
     },
   },
   haivan: {

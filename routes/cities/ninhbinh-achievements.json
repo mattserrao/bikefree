@@ -7,22 +7,22 @@
    {
     "id": "trangan",
     "name": "Tràng An",
-    "lat": 20.253263,
-    "lon": 105.918521,
+    "lat": 20.253334,
+    "lon": 105.918444,
     "r": 80
    },
    {
     "id": "hoalu",
     "name": "Hoa Lư",
-    "lat": 20.280868,
-    "lon": 105.916545,
+    "lat": 20.280936,
+    "lon": 105.916585,
     "r": 80
    },
    {
     "id": "dyke",
     "name": "The dykes",
-    "lat": 20.256771,
-    "lon": 105.945211,
+    "lat": 20.256784,
+    "lon": 105.945242,
     "r": 80
    }
   ],
@@ -30,8 +30,8 @@
    {
     "id": "finish",
     "name": "Finish, Ninh Bình",
-    "lat": 20.216704,
-    "lon": 105.940179,
+    "lat": 20.217585,
+    "lon": 105.944322,
     "r": 40
    }
   ]
@@ -62,13 +62,13 @@
    }
   },
   {
-   "id": "ninhbinh-ride-26",
+   "id": "ninhbinh-ride-25",
    "name": "Big day out in Ninh Bình",
-   "description": "Ride 26 km in Ninh Bình in one ride",
+   "description": "Ride 25 km in Ninh Bình in one ride",
    "icon": "distance",
    "criteria": {
     "type": "distance",
-    "km": 26,
+    "km": 25,
     "scope": "ride"
    }
   },

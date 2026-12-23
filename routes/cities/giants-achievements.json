@@ -7,29 +7,29 @@
    {
     "id": "myers",
     "name": "Myers Flat",
-    "lat": 40.26725,
-    "lon": -123.872311,
+    "lat": 40.267311,
+    "lon": -123.872423,
     "r": 80
    },
    {
     "id": "weott",
     "name": "Weott",
-    "lat": 40.322004,
-    "lon": -123.921273,
+    "lat": 40.322108,
+    "lon": -123.921283,
     "r": 80
    },
    {
     "id": "founders",
     "name": "Founders Grove",
-    "lat": 40.353594,
-    "lon": -123.927226,
+    "lat": 40.353672,
+    "lon": -123.927133,
     "r": 80
    },
    {
     "id": "redcrest",
     "name": "Redcrest",
-    "lat": 40.399006,
-    "lon": -123.950124,
+    "lat": 40.399083,
+    "lon": -123.95022,
     "r": 80
    }
   ],
@@ -37,8 +37,8 @@
    {
     "id": "finish",
     "name": "Finish, Avenue of the Giants",
-    "lat": 40.439743,
-    "lon": -123.985366,
+    "lat": 40.439683,
+    "lon": -123.985362,
     "r": 40
    }
   ]

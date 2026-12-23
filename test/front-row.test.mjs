@@ -13,7 +13,8 @@ const box = (x, z, w, d, more = {}) => ({ x, z, s: x, r: Math.hypot(w, d) / 2, p
 
 test('every country has its sets, every set its kit, every model its three levels of detail', () => {
   const kits = {};
-  for (const c of Object.keys(REGIONS).filter((k) => !['usa', 'canada', 'taiwan', 'isleofman', 'default'].includes(k))) assert.ok(frontSets(c).length, `${c} has a set`);
+  for (const c of Object.keys(REGIONS).filter((k) => !['usa', 'canada', 'taiwan', 'isleofman', 'default', 'canaries', 'vietnam', 'iceland', 'kenya', 'rwanda', 'brazil', 'britain'].includes(k))) assert.ok(frontSets(c).length, `${c} has a set`);
+  // (the new regions, 22 Dec 2026, have free-standing house sets instead: city/homes.js)
   for (const [n, m] of Object.entries(FRONT_MODELS)) {
     const f = new URL(`../models/fronts/${m.set}.json`, import.meta.url); assert.ok(existsSync(f), m.set);
     const a = (kits[m.set] ||= JSON.parse(readFileSync(f)).assets);
