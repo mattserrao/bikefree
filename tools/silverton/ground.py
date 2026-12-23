@@ -11,7 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 HILL, CREEK, MINE = 6060, 11750, 15250      # (their metres on the road)
 EX, EY = way.xy(way.END); TOP = way.high(way.END)
-edge = lambda n: 46 + 16 * np.sin(n / 95 + .6) * S(60, 200, np.abs(n)) + 55 * np.sin(n / 330 + 1.1) * S(120, 500, np.abs(n)) + 120 * np.sin(n / 1150) * S(900, 1900, np.abs(n)) + 200 * np.exp(-((n - 470) / 150) ** 2) + 250 * np.exp(-((n + 560) / 170) ** 2)      # how far west of the road's end the ground breaks off, by metres north
+edge = lambda n: 44 + 14 * np.sin(n / 95 + .6) * S(60, 200, np.abs(n)) + 45 * np.sin(n / 330 + 1.1) * S(400, 800, np.abs(n)) + 120 * np.sin(n / 1150) * S(900, 1900, np.abs(n)) + 185 * np.exp(-((n - 205) / 62) ** 2) + 225 * np.exp(-((n + 240) / 70) ** 2)      # how far west of the road's end the ground breaks off, by metres north
 
 
 def near(x, y, a, b):
@@ -27,11 +27,13 @@ def shape(h, la, lo):
     n, w = y - EY, EX - x; over = w - edge(n); side = 1 - S(4200, 6800, np.abs(n)); q = (over > -260) & (side > 0)
     if q.any():
         o, hh = over[q], h[q]; far = S(2600, 7600, o); plain = 146 + (hh - 188) * .22; plain = plain + (hh - plain) * far
-        face = np.interp(o, [0, 4, 12, 26, 38, 70, 120, 210, 420], [0, .06, .36, .44, .62, .76, .88, .96, 1]); lip = hh + (TOP - 1.5 + 5 * S(250, 420, np.abs(n[q])) - hh) * .85 * S(1100, 700, np.abs(n[q])) * S(-60, -8, o); new = lip + (np.minimum(plain, hh) - lip) * face; out[q] = hh + (new - hh) * side[q]
-    # the first sight of it: the ridge on the left laid low between the road and the rim
-    box = (x > EX - 60) & (x < EX + 1500) & (y > EY - 1500) & (y < EY + 300)
+        face = np.interp(o, [0, 4, 12, 26, 38, 70, 120, 210, 420], [0, .06, .36, .44, .62, .76, .88, .96, 1]); lip = hh + (TOP - 1.5 + 3 * S(90, 200, n[q]) - 7 * S(-150, -420, n[q]) - hh) * .9 * S(1300, 900, np.abs(n[q])) * S(-60, -8, o); new = lip + (np.minimum(plain, hh) - lip) * face; out[q] = hh + (new - hh) * side[q]
+        # two flat-topped hills left standing out there, their long shadows toward the look-out
+        for w0, n0, a, b, H in ((1750, 560, 170, 95, 52), (2600, -820, 260, 120, 60)): r = np.hypot((w[q] - w0) / a, (n[q] - n0) / b) + .05 * np.sin((n[q] - n0) / 21); out[q] = np.maximum(out[q], 146 + H * np.interp(r, [0, .8, .9, 1.0, 1.35, 1.9], [1, .97, .62, .48, .14, 0]))
+    # the first sight of it, from km 29.5 to 29.9: a gap a kilometre long laid through the ridge on the left
+    vx, vy = way.xy(29700); b = np.degrees(np.arctan2(x - vx, y - vy)) % 360; d = np.hypot(x - vx, y - vy); box = (d < 2300) & (b > 225) & (b < 292)
     if box.any():
-        m, l, d = near(x[box], y[box], 29300, 30500); hh = out[box]; cap = 238.5 - np.clip(d - 60, 0, 700) * .012 + (hh - 245) * .12; k = S(18, 70, -l) * S(29330, 29480, m) * S(30420, 30250, m); out[box] = hh + (np.minimum(hh, cap) - hh) * k
+        _, l, r = near(x[box], y[box], 29000, way.END); hh, dd = out[box], d[box]; cap = 240.5 - .016 * dd + (hh - 240) * .06; k = S(16, 70, r) * S(228, 243, b[box]) * S(291, 278, b[box]) * S(20, 80, dd) * S(2250, 1700, dd); out[box] = hh + (np.minimum(hh, cap) - hh) * k
     # the sculptures' hill, on the sun's side
     cx, cy = way.xy(HILL, -58); fx, fy = way.heading(HILL); u, v = (x - cx) * fx + (y - cy) * fy, (x - cx) * fy - (y - cy) * fx; r = np.hypot(u / 230, v / 50); q = r < 1.3
     if q.any(): top = way.high(HILL) + 10 + 2.2 * np.sin(u[q] / 38) - np.abs(u[q]) * .012; k = 1 - S(.18, 1.12, r[q]); out[q] += np.maximum(0, top - out[q]) * k

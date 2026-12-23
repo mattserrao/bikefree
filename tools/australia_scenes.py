@@ -174,6 +174,8 @@ def silverton():
     import importlib
     S['kits'].append('models/silverton/outback.json'); api = dict(END=END, FIN=FIN, put=put, pinned=pinned, row=N.row, R=random.Random(1885))
     for part in ('town', 'plain', 'edge'): importlib.import_module(f'silverton.{part}').apply(S, api)
+    for p in S['place']:
+        if p['asset'][:3] == 'sv_' or p['asset'] in ('au_pub', 'au_hotel', 'au_church', 'au_headframe', 'au_spoil'): p['keep'] = True      # (tools/settle.py leaves them where the parts set them)
     return S
 
 

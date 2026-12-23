@@ -9,7 +9,7 @@ def apply(S, api):
     clear(5500, 6700, 'left'); clear(11300, 12250, 'left'); clear(11300, 12250, 'right'); clear(14900, 15700, 'right'); clear(17300, 24500, 'left', 'au_emu', 'au_roo')
     T = lambda name, spots, **o: P.extend(put(name, m, sd, l, **{'clearM': 5, **o}) for m, sd, l in spots)
     # km 5.7–6.4: six figures of sandstone on the crest, against the sun
-    for a, du, l, sc, rot in (('sv_wave', -165, 44, 1.5, 96), ('sv_twist', -100, 52, 1.55, 20), ('sv_ring', -36, 46, 1.9, 52), ('sv_stones', 34, 54, 1.6, 0), ('sv_sail', 100, 45, 1.75, 46), ('sv_wing', 172, 50, 1.7, 50)): P.append(put(a, HILL + du, 'left', l, scale=sc, rot=rot, clearM=9))
+    for a, du, l, sc, rot in (('sv_wave', -165, 44, 1.5, -60), ('sv_twist', -100, 52, 1.55, -20), ('sv_ring', -36, 46, 1.9, -50), ('sv_stones', 34, 54, 1.6, 0), ('sv_sail', 100, 45, 1.75, -46), ('sv_wing', 172, 50, 1.7, -50)): P.append(put(a, HILL + du, 'left', l, scale=sc, rot=rot, clearM=9))
     T('au_bench', ((HILL + 2, 'left', 38),), clearM=2)
     # km 11.4–12.1: river red gums along the creek and up to the road (great trees), the depth posts of the floodway
     S['treeRows'] += [row(CREEK - 60, CREEK + 90, l, 'both', ('redgum1', 'redgum0'), 19, scale=1.35 + .1 * (i % 3), gap=.25) for i, l in enumerate((17, 34, 52, 76, 104, 140, 185))] + [row(CREEK - 330, CREEK - 70, 14, 'both', ('redgum1', 'mulga1', 'redgum0'), 46, scale=1.1, gap=.2), row(CREEK + 100, CREEK + 380, 15, 'both', ('redgum0', 'mulga1'), 52, scale=1.1, gap=.2)]

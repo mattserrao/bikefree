@@ -65,7 +65,8 @@ export class LinesideTrain {
   }
   /** The rider's place on the road, and the train's own mind. dt: seconds. */
   drive(s, dt) {
-    const c = this.cfg; if (Number.isFinite(s) && dt > 0) { if (this._s != null) { const d = (s - this._s) / dt; if (Math.abs(d) < 40) this.vr += (Math.max(0, d) - this.vr) * Math.min(1, dt * .9); } this._s = s; } if (!Number.isFinite(s)) s = this._s ?? -1e9;
+    const c = this.cfg; if (Number.isFinite(s) && this._s != null && Math.abs(s - this._s) > 250) { this.state = 'stands'; this.p = this.stand; this.v = 0; this._s = null; }      // (a jump along the road: it takes its place anew)
+    if (Number.isFinite(s) && dt > 0) { if (this._s != null) { const d = (s - this._s) / dt; if (Math.abs(d) < 40) this.vr += (Math.max(0, d) - this.vr) * Math.min(1, dt * .9); } this._s = s; } if (!Number.isFinite(s)) s = this._s ?? -1e9;
     if (this.state === 'stands') { if (s > c.leaveM) { this.p = this.L - 2; this.state = 'gone'; } else if (s > c.setOutM) { this.state = 'runs'; const t = this.along(s + c.leadM); if (t > this.p) this.p = t; this.v = t > this.stand ? this.vr : 0; } }
     else if (s < c.setOutM - 400) { this.state = 'stands'; this.p = this.stand; this.v = 0; }
     if (this.state === 'runs') { const leaving = s > c.leaveM, err = this.along(s + c.leadM) - this.p; if (!leaving && err > 300) this.p += err; this.v = nextSpeed(this.v, this.vr, err, dt, { max: c.maxMps || 17, leaving }); const left = this.L - 2 - this.p; if (left < 60) this.v = Math.min(this.v, Math.sqrt(Math.max(0, left) * 1.1)); this.p = Math.min(this.L - 2, this.p + this.v * dt); if (left < .5) this.state = 'gone'; }

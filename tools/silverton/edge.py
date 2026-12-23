@@ -15,6 +15,9 @@ def apply(S, api):
     # the plain: creeks' trees in winding lines, a station, two pumps, all tiny from up here
     for a, r, rot, sc in ((520, -160, 20, 1), (760, 40, 12, 1.1), (840, 290, 30, 1), (1250, -340, 100, 1.2), (1500, -90, 74, 1.2), (1650, 170, 82, 1.3), (1900, 460, 70, 1.3), (2500, -700, 95, 1.6), (2700, -240, 86, 1.6), (2850, 240, 92, 1.7), (3100, 760, 80, 1.7), (620, -560, 40, 1), (900, 760, 20, 1.1)): P.append(pinned('sv_treeline', *out(a, r), turn + rot, scale=sc, clearM=4))
     P += [pinned('sv_outstation', *out(980, 120), turn + 150, scale=1.2, clearM=20), pinned('au_windpump', *out(930, 160), turn + 90, clearM=5), pinned('sv_outstation', *out(1850, -420), turn + 200, scale=1.4, clearM=20)]
+    # a dry river that winds away over the plain into the sun
+    S['dryCreeks'].append({'atM': way.END - 5, 'widthM': 46, 'reachM': 4200, 'roadM': 330, 'turn': -90, 'sides': [1], 'stepM': 16, 'liftM': .9, 'bends': [[150, 210, .4], [60, 83, 2]], 'color': '#e2bd92', 'edge': '#96573a'})
+    P += [pinned('au_rocks', *out(a, r), turn + k * 70, scale=sc, clearM=4) for k, (a, r, sc) in enumerate(((28, -50, 1.2), (22, 60, 1.3), (30, 96, 1.5), (26, -92, 1.4)))]
     S['finishView'] = {**S['finishView'], 'bearingDeg': 274, 'side': 'right', 'pushM': 15, 'liftM': 13, 'pitchDeg': -9, 'clearM': 300}
     S['viewLanes'] = [{'fromM': 26000, 'toM': way.END, 'widthM': 70}]
     for b in S['boards']: b['front'] = True
