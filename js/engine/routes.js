@@ -63,7 +63,7 @@ export const ENGINE_ROUTES = {
   dades: { ground: { soil: '#936f53', town: [0, 0], ledge: .3 }, look: { veg: [1.06, .86, .78] }, under: { sage: 1.3, stones: 1.7 } },
   tichka: { green: .72, ground: { turf: '#65643c', dry: '#85734a', soil: '#80664f', rock: '#74604f', rock2: '#67503f', town: [.1, 0] }, look: { veg: [1, .84, .74] }, under: { grass: 1, shrub: .9, sage: 1.2, fern: 0, flower: .6, stones: 1.4, shrubC: ['#33421f', '#5d6836'], sageC: ['#5c6240', '#8c8b5c'] } },
   chicamocha: { green: .37, ground: { turf: '#746e42', dry: '#8c7a4c', town: [0, 0] }, look: { veg: [1.18, 1.02, .86] }, under: { grass: .9, shrub: 1.1, sage: 1.3, agave: 1, flower: .3, stones: 1.6, shrubC: ['#3c4c22', '#6b7638'], sageC: ['#646b44', '#979464'] } },
-  silverton: { ground: { town: [0, 0] }, look: { veg: [1.02, .92, .84] }, under: { sage: 1.35, sageC: ['#646e58', '#98a084'] } },
+  silverton: { ground: { town: [0, 0] }, look: { label: 'Sunset', cleared: true, sun: [5, 272], sky: 'low-fair', exp: .56, key: .158, haze: 1.35, sat: 1.12, con: 1.03, mist: 0, fill: 1.5, lo: [.95, .97, 1.08], hi: [1.07, 1, .90], veg: [1.02, .92, .84] }, under: { sage: 1.35, sageC: ['#646e58', '#98a084'] } },
   km18: { ground: { turf: '#4e6735', dry: '#65703f' }, look: { fill: 1.65, exp: .375, veg: [.98, 1, .9] } },
   picodeaguila: { ground: { turf: '#4e6735', dry: '#65703f' }, look: { fill: 1.65, exp: .375, veg: [.98, 1, .9] } },
   letras: { ground: { turf: '#526b3a', town: [.62, 0] }, look: { fill: 1.6 } },
