@@ -655,7 +655,7 @@ export class StylizedTerrain {
     import('./toolbox/roadside/segment-arches.js').then(async ({ SceneSegmentArches, loadSegmentsFile }) => {
       const doc = await loadSegmentsFile(id);
       if (!doc?.segments?.length || this.disposed || !this.landscape.frameAt) return;
-      const rd = this.config.raceDay, skipM = rd ? [...(rd.noGantryM || []), ...(rd.kom || []).map((k) => k.atM), rd.finishM ?? (this.route.turnS || this.route.total) - 40] : [];
+      const rd = this.config.raceDay, skipM = rd ? [...(rd.noGantryM || []), ...(rd.kom || []).map((k) => k.atM), rd.finishM ?? (this.route.turnS || this.route.total) - 40] : []; skipM.push(...(this.config.noGantryM || []));
       this.segmentArches = new SceneSegmentArches(this.group, this.landscape, doc, { skipM, acrossM: this._across });
     }).catch(() => {});
   }
