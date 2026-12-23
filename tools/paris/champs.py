@@ -19,6 +19,7 @@ def apply(S, api):
     old = ('fr_arc', 'fr_eiffel', 'fr_obelisque', 'fr_fontaine', 'fr_grandpalais'); S['place'] = [q for q in S['place'] if q['asset'] not in old and not (q['asset'] == 'fr_terrasse' and mine(q.get('atM', 5000)))]
     gp = (-500.0, 985.0); f = lambda c, b, w, d0, d1: [ll(c[0] + math.cos(math.radians(b)) * u + math.sin(math.radians(b)) * v, c[1] + math.sin(math.radians(b)) * u - math.cos(math.radians(b)) * v) for u, v in ((-w, d0), (w, d0), (w, d1), (-w, d1))]      # a plot: w either side of c, from d0 to d1 ahead of it, looking along b
     CB.setdefault('areas', [])[:0] = [{'pts': [ll(*ring(b, 95)) for b in range(0, 360, 15)], 'drop': True}, {'pts': f(K.OB, K.AXIS, 95, -118, 118), 'drop': True}, {'pts': f(gp, 93, 125, -62, 62), 'drop': True}] + [{'pts': f(c, 205.7, 49, -46, 6), 'drop': True} for c in HOTELS]
+    CB['areas'].insert(0, {'pts': [ll(*q) for q in ((-60, 905), (40, 905), (40, 960), (-60, 960))], 'drop': True})      # (a kiosk's long roof before the tower)
     CB.setdefault('sights', []).extend([{'atM': 9895, 'lat': 48.85837, 'lon': 2.29448, 'halfDeg': 3, 'underDeg': 5.5}, {'atM': 14790, 'lat': 48.85837, 'lon': 2.29448, 'halfDeg': 3, 'underDeg': 4}])
 
     # ---- trees: one row on the outer pavement of the avenue, narrow crowns, so that the Arc stands clear at its end the whole way up; three in the gardens, a window to the Grand Palais; round the Étoile between the mouths
@@ -30,7 +31,7 @@ def apply(S, api):
                       row(9790, 10090, 31, scale=.72, clear=mouths, e=8), row(425, 500, 31, scale=.72, clear=mouths, e=8), row(12010, 12110, 26, G, rows=3, rowM=9, scale=.85)]
 
     # ---- the Étoile
-    g = 58.2; put('ch_star', *ARC, 0, g); put('ch_arc', *ARC, 116.2, g + .30, scale=1.3)
+    g = 58.2; put('ch_star', *ARC, 0, g); put('ch_arc', *ARC, 116.2, g + .30, scale=1.55)
     up = lambda x: g + K.TILT(x - ARC[0], 0) + .02
     for b in MOUTHS:
         p = ring(b, 50.4); put('ch_flag', *p, b + 60, up(p[0])); p = ring(b + 15, 47.2); put('ch_bed', *p, b + 15, up(p[0]))
@@ -49,6 +50,8 @@ def apply(S, api):
     for a, b in K.RUNS:
         n = math.dist(a, b); u = [(b[i] - a[i]) / n for i in (0, 1)]; mid = [(a[i] + b[i]) / 2 for i in (0, 1)]; out = math.degrees(math.atan2(mid[0] - O[0], -(mid[1] - O[1])))
         for p in (a, b): put('ch_city', *p, out, h(p), c, scale=1.1)
+        w = int((n - 9) / 2.6)
+        for i in range(w): p = [a[j] + u[j] * (4.5 + (n - 9) * (i + .5) / w) for j in (0, 1)]; put('ch_rail', *p, math.degrees(math.atan2(u[0], -u[1])) + 90, h(p), c)
         m = max(1, round((n - 10) / 14))
         for i in range(m): p = [a[j] + u[j] * (5 + (n - 10) * (i + .5) / m) for j in (0, 1)]; put('ch_rostral', *p, out, h(p), c)
     for p in K.REFUGE: put('ch_lamp', *p, 0, h(p), c)
@@ -58,12 +61,14 @@ def apply(S, api):
     # ---- the avenue: cafés under their canopies, flags, people out for the evening
     for a, b in ((60, 400), (10160, 11110), (15500, END - 30)):
         k_ = 0
-        for m in range(a, b, 31):
+        for m in range(a, b, 11):      # (two side by side, then a gap to walk through)
             if any(abs(m - x) < 9 for x in (220, 10300, 10700, 11100, 15700, 15900)): continue
-            k_ += 1; items.append(it(f'ch_terrace{k_ % 3 + 1}', m, 'right', lat=14.6, r=4.6))
+            k_ += 1
+            if k_ % 3 == 0: continue
+            items.append(it('ch_terrace', m, 'right', lat=13.8, r=4.6, paint=('#a8202c', '#1f5a44', '#b8862e', '#27407e')[k_ // 3 % 4], face='road'))
         every.append(z(a, b, asset='ch_flag', side='right', lat=9.4, everyM=31, scales=[.6, .6], face='along', turn=20, r=.4, inCrowd=True))
         S['streetPeople']['zones'].append(z(a, b, side='right', per100=26, walk=[2, 11]))
-    S['streetPeople']['zones'] += [z(12270 - 250, 12262, side='right', per100=12, walk=[1, 6]), z(14540, 14740, side='right', per100=16, walk=[1, 6])]
+    S['streetPeople']['zones'] += [z(12270 - 250, 12262, side='right', per100=12, walk=[1, 6])]
 
 
 HOTELS = ((172.1, 863.6), (266.6, 909.1))
