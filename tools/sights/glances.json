@@ -584,10 +584,10 @@
    "toM": 9912,
    "lat": 48.85837,
    "lon": 2.29448,
-   "maxDeg": 42,
+   "maxDeg": 36,
    "topM": 330,
-   "backM": 4,
-   "wideDeg": 4,
+   "backM": 1,
+   "wideDeg": 6,
    "easeM": 30
   },
   {

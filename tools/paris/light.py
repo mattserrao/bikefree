@@ -6,7 +6,7 @@ def apply(S, api):
     END = api['END']
     CB = S['cityBlocks']
     # the lamps' and shop fronts' light on the street, all following one evening (toolbox/city/live-light.js); lightHighM: the Butte stands 100 m over the river
-    CB.update(live=True, streetLight=1.25, nightGlow=.42, lightHighM=[25, 112], treeLight=.58, litK=1.7, roadFill={'min': .44, 'r': 13, 'color': '#ffcb92'})
+    CB.update(live=True, streetLight=1.0, nightGlow=.42, lightHighM=[25, 112], treeLight=.7, litK=1.7, roadFill={'min': .4, 'r': 13, 'color': '#ffcb92'})
     CB['lightSpots'] = [{'lat': 48.86103, 'lon': 2.33585, 'r': 95, 'p': .75}, {'lat': 48.8616, 'lon': 2.3345, 'r': 60, 'p': .5}, {'lat': 48.86547, 'lon': 2.32113, 'r': 105, 'p': .5}, {'lat': 48.87378, 'lon': 2.29504, 'r': 90, 'p': .55}]
     S['raceDay']['noGantryM'] = [15800]      # (nothing between the sprint and the Arc but the line itself)
     CB.update(reachM=600, reachFree=[[3500, 5450]])      # (blocks off the ride are drawn 600 m away, those along it 1,200; everything from the Butte)
@@ -14,4 +14,6 @@ def apply(S, api):
     # nine jets over the last straight, from behind the rider to the Arc and beyond, their colours left hanging over the finish
     S['flypast'] = {'fromM': 15540, 'atM': 15700, 'path': [[-900, 40, 170], [-250, 8, 84], [250, 2, 66], [900, 0, 104], [2000, -30, 235], [3400, -120, 520]], 'mps': 92, 'lingerS': 75, 'scale': 1.7, 'gapM': 12}
     S['fireworks'] = {'atM': 16130, 'side': 'right', 'lat': 0, 'reachM': 260, 'seconds': 28}
-    S['finishView'].pop('viewDeg', None); S['avenue']['link'] = {'left': 7.1, 'right': 7, 'walkL': 14, 'walkR': 14}      # (the avenue between the line and the start, 170 m, which the finish looks up)
+    S['finishView'].pop('viewDeg', None); S['avenue']['link'] = {'left': 7.1, 'right': 7, 'walkL': 0, 'walkR': 12}      # (the avenue between the line and the start, 170 m, which the finish looks up: a road of its own, not a bulge of the lanes coming down)
+    for q in S['avenue']['stretches']:
+        if q['fromM'] >= 10480 and q['toM'] <= 10660 and q['left'] > 15: q.update(left=7.1, walkL=0, beyondL='none')
