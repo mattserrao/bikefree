@@ -1370,6 +1370,54 @@
    ]
   },
   {
+   "id": "pghoakland",
+   "name": "Pittsburgh: Oakland",
+   "place": "Pittsburgh, United States",
+   "kits": [],
+   "score": {
+    "full": 100,
+    "fresh": 21,
+    "landmarks": 45,
+    "textured": 100,
+    "looks": 17,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 40,
+   "km": 19.3,
+   "full": 1.0,
+   "longest": 0,
+   "fresh": 0.14507772020725387,
+   "stale": 8600.0,
+   "landmarks": 3.634194128983268,
+   "landmarkGap": 6300.0,
+   "buildings": 3459,
+   "textured": 1.0,
+   "looks": 1,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     9300.0,
+     8600.0
+    ],
+    [
+     1650.0,
+     7000.0
+    ]
+   ],
+   "landmarkAt": [
+    1000.0,
+    1700.0,
+    8650.0,
+    10600.0,
+    11450.0,
+    13650.0,
+    17900.0
+   ]
+  },
+  {
    "id": "amalfi",
    "name": "Amalfi Coast",
    "place": "Campania, Italy",

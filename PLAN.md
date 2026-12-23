@@ -4109,3 +4109,9 @@ over Europe). Tried first in a test artifact; owner: "Layout is good", "Alps" fi
 - [x] **Tours the same** (owner: "Yes, same on the tours globe"): continents → countries → a tour; the row, with World Classics and the home
       island; the search finds tours. A country with one tour opens it; zooming out from a stage shows the whole tour.
 - [ ] A real phone.
+
+## v1.45.0 — Pittsburgh's second route, the showcase (branch `pittsburgh-showcase-test`, 22 Dec)
+- [x] "Pittsburgh: Oakland" (`pghoakland`), 19.3 km at blue hour: two of the Three Sisters, Grant Street, the Cathedral of Learning, Carnegie Mellon, through Phipps Conservatory, the Hot Metal Bridge, East Carson, the Christmas market
+- [x] The new engine: a blue-hour look (`dusk`), street lamps on its road, ground and people, bare winter trees, a race crowd dressed for snow
+- [x] Glances: the chase camera turns slowly to a landmark beside the road (scene `glances`)
+- [ ] Ride it on the Mac: frame rate and motion

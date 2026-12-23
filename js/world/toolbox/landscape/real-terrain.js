@@ -4,6 +4,7 @@
 // shoreline (a signed distance to the sea) for surf, cliffs and planting.
 // Pure functions — no three.js — so the QC sweep and tests can use it in Node.
 import { smoothstep } from '../core/random.js';
+import { makeGlasshousePads } from '../structures/glasshouse-pads.js';
 
 const ROAD_HALF = 3.5;   // half the road width (pose.js ROAD_WIDTH / 2): overlooks start at the road edge
 
@@ -331,6 +332,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     const rx = -f.fz * side, rz = f.fx * side, off = ROAD_HALF + w / 2;
     return { x: f.x + rx * off, z: f.z + rz * off, fx: f.fx, fz: f.fz, hw: w / 2, hl: len / 2, s: l.atM };
   });
+  const glass = config.glasshouses?.length ? makeGlasshousePads(config, proj, route, index) : null;      // [pittsburgh showcase, 22 Dec 2026] level ground under a conservatory
   const padAt = (x, z, h) => {
     for (const p of pads) {
       const u = (x - p.x) * p.fx + (z - p.z) * p.fz, v = (x - p.x) * -p.fz + (z - p.z) * p.fx;
@@ -550,6 +552,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     if (lakes) h = lakeBed(x, z, h);
     if (islands.length) h = islandAt(x, z, h);
     if (sites.length) h = siteAt(x, z, h);
+    if (glass) { const g = glass.at(x, z); if (g) h += (g.y - h) * g.w; }
     if (pads.length) h = padAt(x, z, h);   // before the road is pressed in, so the road always wins beside it
     const hit = index.nearest(x, z, 34);
     if (hit) {
@@ -632,7 +635,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     let ice = glaciers.length ? glacierAt(x, z) : 0;
     const south = Math.max(0, Math.min(1, -gz / .45));
     let leaf = 0, lc = 0, sc = scrub;
-    if (pavedAt?.(x, z)) return { forest: 0, scrub: 0, valley, ridge, north, south, spray: 1, alpine: 0, east, moist, slope, ice: 0, leaf: 0, lc: 10 };
+    if (pavedAt?.(x, z) || glass?.sheltered(x, z, 3)) return { forest: 0, scrub: 0, valley, ridge, north, south, spray: 1, alpine: 0, east, moist, slope, ice: 0, leaf: 0, lc: 10 };
     if (landcoverAt) {
       lc = landcoverAt(x, z);
       if (lc >= 1 && lc <= 3) { forest = Math.max(forest, .92 * (1 - smoothstep(1.05, 1.5, slope))); leaf = lc === 3 ? 0 : lc; }
@@ -660,7 +663,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     // legacy fields (the authored-coast code paths are skipped when `real` is set)
     coast: [{ x: minX - pad, z: minZ - pad }, { x: minX - pad, z: maxZ + pad }], coastX: () => -1e6,
     inlandAt, shore, shoreAt: mountain ? (x, z) => shore.sample(x, z) ?? Infinity : undefined, terrain: T, landmarks: bridges, bridges, creeks, creekAt, heightAt, baseHeight, bridgeAt, bridgeOfS,
-    waterLevelAt, frameAt, roadEle, onRoadAt: partners || config.vegetation?.offRoad ? (x, z) => { const hit = index.nearest(x, z, 12); return !!hit && segDist(outbound(hit.i), x, z) < 3.9; } : null, fineGroundAt: fineCells ? (x, z) => fineCells.has(`${Math.floor(x / 96)},${Math.floor(z / 96)}`) : null, otherLegNear: (x, z) => { if (!partners) return false; const hit = index.nearest(x, z, 24); return !!(hit && (partners[outbound(hit.i)] || bendy[outbound(hit.i)])); }, vegetationAt: mountain ? mountainVegetation : vegetationAt, nearCreek: (x, z, pad = 0) => !!creekHit(x, z, pad), lakes: [], waterIslands: [],
+    sheltered: glass?.sheltered, waterLevelAt, frameAt, roadEle, onRoadAt: partners || config.vegetation?.offRoad ? (x, z) => { const hit = index.nearest(x, z, 12); return !!hit && segDist(outbound(hit.i), x, z) < 3.9; } : null, fineGroundAt: fineCells ? (x, z) => fineCells.has(`${Math.floor(x / 96)},${Math.floor(z / 96)}`) : null, otherLegNear: (x, z) => { if (!partners) return false; const hit = index.nearest(x, z, 24); return !!(hit && (partners[outbound(hit.i)] || bendy[outbound(hit.i)])); }, vegetationAt: mountain ? mountainVegetation : vegetationAt, nearCreek: (x, z, pad = 0) => !!creekHit(x, z, pad), lakes: [], waterIslands: [],
     isWater: mountain ? (x, z, height) => height < waterLevelAt(x, z) + .3 || !!creekHit(x, z, 0) : (x, z, height) => height < .3 || !!creekHit(x, z, 0),
   };
 }
