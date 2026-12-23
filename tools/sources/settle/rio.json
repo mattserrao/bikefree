@@ -1,0 +1,20 @@
+{
+"bz_rede|480|left|44": [490, "left", 44],
+"bz_onibus|7600|right|7.5": [7608, "right", 8.1],
+"bz_onibus|5400|right|7.5": [5396, "right", 7.5],
+"bz_onibus|1300|right|8": [1310, "right", 8],
+"bz_quiosque|3700|left|16": [3720, "left", 16],
+"bz_quiosque|2400|left|16": [2450, "left", 16],
+"bz_quiosque|560|left|16": [490, "left", 16],
+"bz_guardasol|3540|left|34": [3560, "left", 34],
+"bz_guardasol|3350|left|34": [3350, "left", 35],
+"bz_guardasol|2780|left|34": [2780, "left", 35],
+"bz_guardasol|1260|left|34": [1295, "left", 34],
+"bz_guardasol|1070|left|34": [1070, "left", 37.5],
+"bz_guardasol|880|left|34": [810, "left", 37.5],
+"it_utilitaria|6100|right|5.9": [6096, "right", 5.9],
+"it_utilitaria|2700|right|5.9": [2700, "right", 6.9],
+"bz_posto|380|left|22": [415, "left", 22],
+"bz_poste|480|right|7": null,
+"bz_poste|2700|right|7": null
+}

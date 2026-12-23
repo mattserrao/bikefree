@@ -45,11 +45,34 @@ def fetch_tile(z, x, y, pause=0.0, timeout=60, headers=None, cache=None):
     return path
 
 
+# [new regions, 22 Dec 2026] Iceland's land in these tiles stands on the ellipsoid, not on the sea: 64 m too high (Skógafoss's plain 89 m for 25, the shore at
+# Dynjandi 65–80 for 1–15), while the sea floor round it is right. One place, so the road, the ground and the far land agree. (box: south, west, north, east; metres)
+DATUM = [((63.2, -24.8, 66.7, -13.2), 64.0)]
+
+
+def datum(z, x, y, h):
+    """A tile's heights with its country's known offset taken off the land; the low band between sea floor and shore becomes sea level."""
+    lon = (x + .5) / 2 ** z * 360 - 180; lat = math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * (y + .5) / 2 ** z))))
+    for (s, w, n, e), off in DATUM:
+        if s < lat < n and w < lon < e:
+            import numpy as np
+            if z <= 10: return h      # (another source: no offset)
+            if np.ndim(h) == 2:      # the fine tiles have false peaks in them, needles and whole blocks up to kilometres high, also out at sea; the coarse ones (z 10) are clean
+                import cv2
+                from PIL import Image
+                k = 2 ** (z - 10); q = 256 / k; a = np.asarray(Image.open(fetch_tile(10, x // k, y // k)).convert('RGB'), dtype=np.float64)
+                P = np.pad(decode(a[..., 0], a[..., 1], a[..., 2]), 2, mode='edge').astype('float32'); t = (np.arange(h.shape[0]) + .5) / k - .5 + 2
+                mx, my = np.meshgrid((t + (x % k) * q).astype('float32'), (t + (y % k) * q).astype('float32')); lo = cv2.remap(P, mx, my, cv2.INTER_LINEAR)
+                bad = cv2.dilate((h - off - lo > np.where(lo < 60, 22, 70)).astype('uint8'), np.ones((5, 5), 'uint8')) > 0; h = np.where(bad, np.minimum(h, np.where(lo > .5, lo + off, lo)), h)
+            return np.where(h > off, h - off, np.minimum(h, 0))
+    return h
+
+
 def tile_heights(z, x, y, dtype='float64', **kw):
     import numpy as np
     from PIL import Image
     a = np.asarray(Image.open(fetch_tile(z, x, y, **kw)).convert('RGB'), dtype=np.float64)
-    return decode(a[..., 0], a[..., 1], a[..., 2]).astype(dtype, copy=False)
+    return datum(z, x, y, decode(a[..., 0], a[..., 1], a[..., 2])).astype(dtype, copy=False)
 
 
 def bare_earth(H, cell_m, open_m, gauss_m=45):
@@ -120,7 +143,7 @@ class Sampler:
     def px(self, gx, gy, z=None):
         z = self.z if z is None else z
         if self.kept and (h := sources.height(z, gx, gy)) is not None: return h
-        r, g, b = self.rgb(z, int(gx // 256), int(gy // 256))[int(gx % 256), int(gy % 256)]; h = decode(r, g, b)
+        r, g, b = self.rgb(z, int(gx // 256), int(gy // 256))[int(gx % 256), int(gy % 256)]; h = float(datum(z, gx // 256, gy // 256, decode(r, g, b)))
         if self.kept: sources.note(z, gx, gy, h)
         return h
 

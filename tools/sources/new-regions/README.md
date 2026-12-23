@@ -1,10 +1,10 @@
 # The next 22 routes: what is ready (22 Dec 2026)
 
-Built so far: **patios** (`tools/nextregions_scenes.py`, 22 Dec). The rest does not show in the app. Plan and build order: the Project doc `claude/new-regions-plan-2026-12-22.md`.
+Built: **all 22, and Windy Point** (`tools/nextregions_scenes.py`, 22 Dec 2026). Plan and build order: the Project doc `claude/new-regions-plan-2026-12-22.md`.
 
 - **`catalog.json`**: 22 entries in the format of `routes/catalog.json`, each with its traced road (`batch` 1–3 is ours: drop it). To start one,
   move its entry over, then `python3 tools/build_park_routes.py <id>`. All pass `qc_course.mjs --gpx` with 0 fails. London is an out-and-back of 11.6 km a lap that turns round Trinity Square and the palace memorial.
-- **Kinks to ease (warnings):** Masca 1.9, 2.4 and 21.1 km · Iten 27.7 · Avenue of the Giants 4.3 · Hardknott 18.2 and 19.3.
+- **Kinks to ease (warnings):** Iten 27.7 · Avenue of the Giants 4.3 · Hardknott 18.2 and 19.3.
 - **Iceland:** the open terrain reads about 62 m too high there. Measure it at the shore and take it off road and land alike.
 - **Trees:** `js/engine/more-trees.js`. **Land:** `js/engine/land-kinds.js`: start a route's `ENGINE_ROUTES` entry from `LANDS`:
   | Route | LANDS | Trees |

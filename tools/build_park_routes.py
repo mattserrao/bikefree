@@ -559,7 +559,7 @@ def build(key):
     elif park.get('lap_loop') and park.get('profile_opts'):
         # [spain, 16 Dec 2026] a city lap (Madrid): the bare-earth ground at surveyed heights, the road's profile taken round the join
         ground = dem.bare_sampler(pts, park['bareEarthM'], spots=park.get('spotHeights')) if park.get('bareEarthM') else elevation
-        raw_e = [ground(lat, lon) for lat, lon in pts[:-1]]; n = len(raw_e)
+        raw_e = [max(park.get('min_ele', -1e9), ground(lat, lon)) for lat, lon in pts[:-1]]; n = len(raw_e)
         e3 = road_profile(raw_e * 3, **park['profile_opts'])[n:2 * n]
         for _ in range(3):   # the two carriageways of an avenue at one height
             e2 = list(e3)

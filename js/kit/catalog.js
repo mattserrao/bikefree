@@ -216,6 +216,64 @@ export const KIT_ITEMS = [
   // ---------- jerseys: Morocco ([morocco, 17 Dec] one for each route, one for all four; the star tiling is invented, in blue, green and saffron)
   { id: 'jersey-erg', slot: 'jersey', name: 'Erg Chebbi', how: 'Finish at Merzouga', unlock: [{ type: 'achievement', ids: ['merzouga-stage'] }],
     a: '#f0b45c', b: '#a8562a', p: '#d9823c', pattern: 'fade' },
+  // [new regions, 22 Dec 2026] Arizona, Vietnam, Iceland, East Africa, California, Brazil, Britain
+  { id: 'jersey-saguaro', slot: 'jersey', name: 'Sky island', how: 'Finish in Summerhaven', unlock: [{ type: 'achievement', ids: ['lemmon-stage'] }],
+    a: '#3f6b4a', b: '#e08a4a', p: '#f0d9a8', pattern: 'fade' },
+  { id: 'jersey-windypoint', slot: 'jersey', name: 'Hoodoo', how: 'Finish at Windy Point', unlock: [{ type: 'achievement', ids: ['windypoint-stage'] }],
+    a: '#c98a5a', b: '#f0dcc0', p: '#7a4a34', pattern: 'fade' },
+  { id: 'jersey-ruong', slot: 'jersey', name: 'Rice field', how: 'Finish the Ninh Bình loop', unlock: [{ type: 'achievement', ids: ['ninhbinh-stage'] }],
+    a: '#6f9a3a', b: '#dfe8b0', p: '#3f5f2c', pattern: 'fade' },
+  { id: 'jersey-haivan', slot: 'jersey', name: 'Ocean cloud', how: 'Finish at Nam Ô', unlock: [{ type: 'achievement', ids: ['haivan-stage'] }],
+    a: '#2f7fa8', b: '#eef2f0', p: '#f0c040', pattern: 'fade' },
+  { id: 'jersey-nhoque', slot: 'jersey', name: 'Jade gorge', how: 'Finish in Mèo Vạc', unlock: [{ type: 'achievement', ids: ['mapileng-stage'] }],
+    a: '#2f9a8a', b: '#4a4e50', p: '#cfe8e0', pattern: 'fade' },
+  { id: 'jersey-dencay', slot: 'jersey', name: 'Lanterns', how: 'Finish the lap of West Lake', unlock: [{ type: 'achievement', ids: ['hanoi-stage'] }],
+    a: '#7a1f24', b: '#f0a03a', p: '#f6dc9a', pattern: 'fade' },
+  { id: 'jersey-dragon', slot: 'jersey', name: 'Dragon', how: 'Ride all four routes in Vietnam', unlock: [{ type: 'achievement', ids: ['general-region-vn'] }],
+    a: '#da251d', b: '#a81a14', p: '#ffcd00', pattern: 'fade' },
+  { id: 'jersey-blacksand', slot: 'jersey', name: 'Black sand', how: 'Finish in Vík', unlock: [{ type: 'achievement', ids: ['vik-stage'] }],
+    a: '#22242a', b: '#e8ecee', p: '#c8352a', pattern: 'fade' },
+  { id: 'jersey-veil', slot: 'jersey', name: 'Bridal veil', how: 'Finish at Dynjandi', unlock: [{ type: 'achievement', ids: ['dynjandi-stage'] }],
+    a: '#e6eef0', b: '#6f8a4a', p: '#4a7a94', pattern: 'fade' },
+  { id: 'jersey-lagoon', slot: 'jersey', name: 'Ice lagoon', how: 'Finish at Jökulsárlón', unlock: [{ type: 'achievement', ids: ['jokulsarlon-stage'] }],
+    a: '#8fd0e0', b: '#f0f6f8', p: '#2f6a8a', pattern: 'fade' },
+  { id: 'jersey-fireice', slot: 'jersey', name: 'Fire and ice', how: 'Ride all three routes in Iceland', unlock: [{ type: 'achievement', ids: ['general-region-is'] }],
+    a: '#02529c', b: '#dc1e35', p: '#f2f2f0', pattern: 'fade' },
+  { id: 'jersey-punda', slot: 'jersey', name: 'Punda milia', how: 'Finish the Hell’s Gate loop', unlock: [{ type: 'achievement', ids: ['hellsgate-stage'] }],
+    a: '#f0ece2', b: '#22201e', p: '#b5522e', pattern: 'fade' },
+  { id: 'jersey-champions', slot: 'jersey', name: 'Home of champions', how: 'Finish in Iten', unlock: [{ type: 'achievement', ids: ['iten-stage'] }],
+    a: '#bb2a20', b: '#1f1f1f', p: '#2f7a3a', pattern: 'fade' },
+  { id: 'jersey-kimihurura', slot: 'jersey', name: 'Kimihurura', how: 'Finish the Kigali circuit', unlock: [{ type: 'achievement', ids: ['kigali-stage'] }],
+    a: '#00a1de', b: '#20603d', p: '#fad201', pattern: 'fade' },
+  { id: 'jersey-rift', slot: 'jersey', name: 'Rift Valley', how: 'Ride all three routes in Kenya and Rwanda', unlock: [{ type: 'achievement', ids: ['general-region-ea'] }],
+    a: '#c9862e', b: '#6a3a22', p: '#f0d08a', pattern: 'fade' },
+  { id: 'jersey-redwood', slot: 'jersey', name: 'Old growth', how: 'Finish in Pepperwood', unlock: [{ type: 'achievement', ids: ['giants-stage'] }],
+    a: '#6a3a28', b: '#2f4a30', p: '#d8c49a', pattern: 'fade' },
+  { id: 'jersey-carioca', slot: 'jersey', name: 'Carioca', how: 'Finish at the Vista Chinesa', unlock: [{ type: 'achievement', ids: ['rio-stage'] }],
+    a: '#f2f2ee', b: '#1f2022', p: '#2fa0a8', pattern: 'fade' },
+  { id: 'jersey-araucaria', slot: 'jersey', name: 'Araucária', how: 'Finish at the Mirante da Serra', unlock: [{ type: 'achievement', ids: ['rastro-stage'] }],
+    a: '#2c5232', b: '#c8c4b8', p: '#e0b040', pattern: 'fade' },
+  { id: 'jersey-samba', slot: 'jersey', name: 'Samba', how: 'Ride both routes in Brazil', unlock: [{ type: 'achievement', ids: ['general-region-bx'] }],
+    a: '#fedd00', b: '#009739', p: '#012169', pattern: 'fade' },
+  { id: 'jersey-swaledale', slot: 'jersey', name: 'Swaledale', how: 'Finish in Reeth', unlock: [{ type: 'achievement', ids: ['buttertubs-stage'] }],
+    a: '#8aa84a', b: '#e8e2d2', p: '#5a4a3a', pattern: 'fade' },
+  { id: 'jersey-slate', slot: 'jersey', name: 'Herdwick', how: 'Finish in Boot', unlock: [{ type: 'achievement', ids: ['hardknott-stage'] }],
+    a: '#5f6a70', b: '#d8d4c8', p: '#b8523a', pattern: 'fade' },
+  { id: 'jersey-cattle', slot: 'jersey', name: 'Pass of the cattle', how: 'Finish in Applecross', unlock: [{ type: 'achievement', ids: ['bealach-stage'] }],
+    a: '#7a4a3a', b: '#4a6a8a', p: '#e0c890', pattern: 'fade' },
+  { id: 'jersey-mall', slot: 'jersey', name: 'The Mall', how: 'Finish in front of the Palace', unlock: [{ type: 'achievement', ids: ['london-stage'] }],
+    a: '#a8322a', b: '#1a2a4a', p: '#e8c860', pattern: 'fade' },
+  { id: 'jersey-isles', slot: 'jersey', name: 'The Isles', how: 'Ride all four routes in Britain', unlock: [{ type: 'achievement', ids: ['general-region-gb'] }],
+    a: '#012169', b: '#c8102e', p: '#f2f2f0', pattern: 'fade' },
+  // [new regions, 22 Dec 2026] the Canary Islands
+  { id: 'jersey-lava', slot: 'jersey', name: 'Fire Mountains', how: 'Finish the lap of Lanzarote', unlock: [{ type: 'achievement', ids: ['timanfaya-stage'] }],
+    a: '#2b2624', b: '#b5522e', p: '#e0a03a', pattern: 'fade' },
+  { id: 'jersey-volcan', slot: 'jersey', name: 'El Volcán', how: 'Finish at the Teide cable car', unlock: [{ type: 'achievement', ids: ['teide-stage'] }],
+    a: '#c98a4a', b: '#5a4034', p: '#f0d9a8', pattern: 'fade' },
+  { id: 'jersey-barranco', slot: 'jersey', name: 'Barranco', how: 'Finish at Buenavista', unlock: [{ type: 'achievement', ids: ['masca-stage'] }],
+    a: '#3f6b52', b: '#d8c49a', p: '#8a5a44', pattern: 'fade' },
+  { id: 'jersey-canarias', slot: 'jersey', name: 'Canarias', how: 'Ride all three routes in the Canary Islands', unlock: [{ type: 'achievement', ids: ['general-region-ic'] }],
+    a: '#f2f2ee', b: '#0768a9', p: '#fcd116', pattern: 'fade' },
   { id: 'jersey-roses', slot: 'jersey', name: 'Valley of roses', how: 'Finish above the Dadès hairpins', unlock: [{ type: 'achievement', ids: ['dades-stage', 'dades-lacets'] }],
     a: '#d8718c', b: '#8f3a50', p: '#f6dcd8', pattern: 'sash' },
   { id: 'jersey-adrar', slot: 'jersey', name: 'High Atlas', how: 'Reach the Tizi n’Tichka', unlock: [{ type: 'achievement', ids: ['tichka-stage', 'tichka-climb'] }],
@@ -457,6 +515,27 @@ export const KIT_ITEMS = [
   { id: 'socks-notro', slot: 'socks', name: 'Firebush', how: 'Ride the Carretera Austral through the hairpins', unlock: [{ type: 'achievement', ids: ['castillo-austral'] }], color: '#e2482a' },   // [patagonia]
   { id: 'socks-menthe', slot: 'socks', name: 'Mint tea', how: 'Ride through Taddert and Imouzzer', unlock: [{ type: 'achievement', ids: ['tichka-villages'] }], color: '#4f9a5a' },   // [morocco]
   { id: 'socks-cardon', slot: 'socks', name: 'Cactus', how: 'Climb the wall of the Chicamocha', unlock: [{ type: 'achievement', ids: ['chicamocha-climb'] }], color: '#3f6f4a' },   // [colombia 2]
+  // [new regions, 22 Dec 2026]
+  { id: 'socks-ocotillo', slot: 'socks', name: 'Ocotillo', how: 'Climb Mount Lemmon to Windy Point', unlock: [{ type: 'achievement', ids: ['lemmon-windy'] }], color: '#d8502e' },
+  { id: 'gloves-sontowers', slot: 'gloves', name: 'Limestone', how: 'Ride past Tràng An and Hoa Lư', unlock: [{ type: 'achievement', ids: ['ninhbinh-loop'] }], color: '#9a9a8e' },
+  { id: 'glasses-lagoon', slot: 'glasses', name: 'Lăng Cô', how: 'Climb the Hải Vân pass', unlock: [{ type: 'achievement', ids: ['haivan-climb'] }], color: '#2f9ab0' },
+  { id: 'socks-hmong', slot: 'socks', name: 'Indigo', how: 'Climb to Mã Pí Lèng', unlock: [{ type: 'achievement', ids: ['mapileng-climb'] }], color: '#2f3a7a' },
+  { id: 'gloves-kimlien', slot: 'gloves', name: 'Lotus', how: 'Ride round West Lake', unlock: [{ type: 'achievement', ids: ['hanoi-loop'] }], color: '#e07a9a' },
+  { id: 'gloves-lupin', slot: 'gloves', name: 'Lupin', how: 'Ride from Skógafoss to Vík', unlock: [{ type: 'achievement', ids: ['vik-road'] }], color: '#6a5ab0' },
+  { id: 'socks-lopi', slot: 'socks', name: 'Lopapeysa', how: 'Climb the Dynjandisheiði', unlock: [{ type: 'achievement', ids: ['dynjandi-climb'] }], color: '#b8b0a0' },
+  { id: 'glasses-berg', slot: 'glasses', name: 'Iceberg', how: 'Ride along the ice cap to the lagoon', unlock: [{ type: 'achievement', ids: ['jokulsarlon-road'] }], color: '#6fc0d8' },
+  { id: 'gloves-reddust', slot: 'gloves', name: 'Red dust', how: 'Climb the Buffalo Circuit', unlock: [{ type: 'achievement', ids: ['hellsgate-climb'] }], color: '#b5522e' },
+  { id: 'socks-kerio', slot: 'socks', name: 'Kerio', how: 'Climb out of the Kerio Valley', unlock: [{ type: 'achievement', ids: ['iten-climb'] }], color: '#e0a03a' },
+  { id: 'glasses-thousandhills', slot: 'glasses', name: 'Thousand hills', how: 'Climb out of the valley to Kacyiru', unlock: [{ type: 'achievement', ids: ['kigali-climb'] }], color: '#3f9a5a' },
+  { id: 'socks-fern', slot: 'socks', name: 'Sword fern', how: 'Ride through every town on the Avenue', unlock: [{ type: 'achievement', ids: ['giants-road'] }], color: '#4f7a3a' },
+  { id: 'gloves-calcadao', slot: 'gloves', name: 'Calçadão', how: 'Climb to the Vista Chinesa', unlock: [{ type: 'achievement', ids: ['rio-climb'] }], color: '#22242a' },
+  { id: 'glasses-lamplight', slot: 'glasses', name: 'Lamplight', how: 'Climb the folded wall of the Serra', unlock: [{ type: 'achievement', ids: ['rastro-climb'] }], color: '#f0b040' },
+  { id: 'socks-drystone', slot: 'socks', name: 'Drystone', how: 'Climb the Buttertubs', unlock: [{ type: 'achievement', ids: ['buttertubs-climb'] }], color: '#a89f88' },
+  { id: 'gloves-bracken', slot: 'gloves', name: 'Bracken', how: 'Climb the Hardknott', unlock: [{ type: 'achievement', ids: ['hardknott-climb'] }], color: '#a86a30' },
+  { id: 'socks-tartan', slot: 'socks', name: 'Heather', how: 'Climb the Bealach na Bà', unlock: [{ type: 'achievement', ids: ['bealach-climb'] }], color: '#7a4a80' },
+  { id: 'gloves-cabbie', slot: 'gloves', name: 'Black cab', how: 'Ride past every landmark in London', unlock: [{ type: 'achievement', ids: ['london-road'] }], color: '#1a1c1e' },
+  { id: 'socks-pinar', slot: 'socks', name: 'Canary pine', how: 'Climb from Vilaflor to El Retamar', unlock: [{ type: 'achievement', ids: ['teide-pinar'] }], color: '#4f7a3f' },   // [new regions]
+  { id: 'socks-zoco', slot: 'socks', name: 'Wine pit', how: 'Ride through La Geria on the lap of Lanzarote', unlock: [{ type: 'achievement', ids: ['timanfaya-vuelta'] }], color: '#5a2436' },   // [new regions]
   { id: 'socks-azalea', slot: 'socks', name: 'Rhododendron', how: 'Ride through Dayuling and Xiaofengkou to the Hehuan lodge', unlock: [{ type: 'achievement', ids: ['wuling-stops'] }], color: '#e07a9e' },   // [iconic]
   // ---------- [1.3.0] the bike's shape (models/bike: looks only, the same ride)
   { id: 'bike-road', slot: 'bike', name: 'Road', how: 'Your first bike', unlock: [{ type: 'default' }], shape: 'road' },
@@ -533,6 +612,7 @@ export const KIT_ITEMS = [
   { id: 'gloves-cockatoo', slot: 'gloves', name: 'Cockatoo', how: 'Ride through Bogong and Howmans Gap', unlock: [{ type: 'achievement', ids: ['falls-valley'] }], color: '#f6f2e4' },   // [australia]
   { id: 'gloves-guanaco', slot: 'gloves', name: 'Guanaco', how: 'Ride along the Beagle Channel', unlock: [{ type: 'achievement', ids: ['ushuaia-channel'] }], color: '#b8793f' },   // [patagonia]
   { id: 'gloves-babouche', slot: 'gloves', name: 'Yellow slippers', how: 'Finish at Merzouga', unlock: [{ type: 'achievement', ids: ['merzouga-stage'] }], color: '#f2c84a' },   // [morocco]
+  { id: 'gloves-cardonal', slot: 'gloves', name: 'Cardón', how: 'Climb out of Masca', unlock: [{ type: 'achievement', ids: ['masca-climb'] }], color: '#6a8a4c' },   // [new regions]
   { id: 'gloves-lulo', slot: 'gloves', name: 'Lulo juice', how: 'Climb the Alto de Patios from Calle 85', unlock: [{ type: 'achievement', ids: ['patios-climb'] }], color: '#8fae3a' },   // [new regions]
   { id: 'gloves-paramo', slot: 'gloves', name: 'Cold hands', how: 'Climb from Delgaditas to the Alto de Letras', unlock: [{ type: 'achievement', ids: ['letras-climb'] }], color: '#8fac9c' },   // [colombia 2]
   { id: 'gloves-straw', slot: 'gloves', name: 'Straw bale', how: 'Finish in Douglas', unlock: [{ type: 'achievement', ids: ['snaefell-stage'] }], color: '#d0b060' },   // [iconic]
