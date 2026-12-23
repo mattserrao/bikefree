@@ -17,7 +17,8 @@ import { randomSequence } from '../core/random.js';
 import * as THREE from '../../../../vendor/three.js';
 
 export class StreetPeople {
-  constructor(parent, landscape, route, uTime, cfg, quality, { avenue = null, crowdAt = null, buildings = [], spots = [], wet = null, solids = [] } = {}) {
+  constructor(parent, landscape, route, uTime, cfg, quality, { avenue = null, crowdAt = null, buildings = [], spots = [], wet = null, solids = [], shape = null, land = null } = {}) {
+    this.land = land; if (shape) for (const q of solids) if (!q.r) this._boxes(q.asset, shape);      // (worked out now: the models themselves are let go once the graphics card has them)
     this.group = new THREE.Group(); this.group.name = 'Street people'; parent.add(this.group); this.L = landscape; this.A = avenue; this.end = route.turnS || route.total; this.zones = cfg.zones || []; this.crowdAt = crowdAt;
     const [cap, reach, nearM] = { low: [26, 70, 10], balanced: [84, 115, 16], high: [130, 135, 22], ultra: [170, 150, 28] }[quality] || [84, 115, 16]; this.cap = cap; this.reach = reach;
     const smooth = this.smooth = !!cfg.smooth; this.buildings = buildings; this.solids = solids; this.near = { value: new THREE.Vector4(0, 0, 0, reach - 2) };
@@ -40,21 +41,46 @@ export class StreetPeople {
     if (smooth) for (const p of list) { if (p.stand || p.clip !== CLIP.walk) continue; const r = (p.phase * 7.77) % 1, one = !p.trail && p.ds === 0; if (r < .2) { p.v = .72 + r; p.clip = CLIP.stroll; } else if (r > .8) p.v += .3;
       if (one && p.z.per100 < 40 && p.look.h > .86) { if (r > .3 && r < .37) { p.look.dog = dogLook(rand); p.clip = CLIP.leash; p.v = 1.15; } else if (r > .4 && r < .45) { p.look.stroller = new THREE.Color(['#33475e', '#7a2f36', '#4a5a48', '#8d9aa5'][Math.floor(p.phase * 3.99)]); p.clip = CLIP.push; p.v = 1.05; } } }
     if (cfg.skate) for (const p of this.fixed) if (p.ring) { const k = (p.ring.r - 4.2) / 6.2; p.ring.r = cfg.skate[0] + (cfg.skate[1] - cfg.skate[0]) * k; p.ring.v = 2.3 + 1.9 * k; p.clip = p.phase < .12 ? CLIP.idle : CLIP.stroll; p.glide = 1; }
-    this.wet = wet; this.umbrellas = null;
+    this.wet = wet; this.umbrellas = null; this.cfgLook = cfg.look || {};
     if (cfg.skate) for (const p of this.fixed) if (p.glide) p.rate = p.clip === CLIP.idle ? .15 : .28 + .2 * p.phase;      // (a long slow push and a glide)
     for (const p of list) p.rate = p.clip === CLIP.jog ? clipRate(CLIP.jog, p.v, p.look) : p.stand ? clipRate(p.clip) * (.8 + p.phase * .4) : clipRate(smooth ? p.clip : CLIP.walk, p.v, p.look);
     this.t = 0;
   }
-  /** (smooth) Where one of them walks: from a to b (m along the route) with nothing solid in the way, and what he steps round: [{ s, w, d }]. */
+  /** (smooth) Where one of them walks: from a to b (m along the route) with nothing solid in the way, and how far aside he steps for what stands there: way[i] m further out than his own line at a0 + i. */
   _beat(p) {
-    if (!this._bg) { const G = 16, put = (g, x, z, r, q) => { for (let i = Math.floor((x - r) / G); i <= Math.floor((x + r) / G); i++) for (let j = Math.floor((z - r) / G); j <= Math.floor((z + r) / G); j++) { const k = `${i},${j}`; (g.get(k) || g.set(k, []).get(k)).push(q); } }; this._bg = new Map(); this._sg = new Map(); for (const b of this.buildings) put(this._bg, b.x, b.z, b.r, b); for (const q of this.solids) put(this._sg, q.x, q.z, 1, q); }
-    const cell = (g, x, z) => g.get(`${Math.floor(x / 16)},${Math.floor(z / 16)}`) || [], inside = (x, z, pts) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [a, b] = pts[i], [d, e] = pts[j]; if ((b > z) !== (e > z) && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
-    const z = p.z, at = (s, more = 0) => { const pr = this.A?.profile(s), f = this.L.frameAt(s), h = (p.side < 0 ? pr?.left : pr?.right) ?? 5, lat = p.side * (h + p.off + more); return { x: f.x - f.fz * lat, z: f.z + f.fx * lat, h, lat }; };
-    const clear = (s) => { if (s < z.fromM + 2 || s > z.toM - 2 || s < 1 || s > this.end - 1 || this.crowdAt?.(s)) return false; for (const m of [-.35, .45]) { const q = at(s, m); if (cell(this._bg, q.x, q.z).some((b) => b.pts && inside(q.x, q.z, b.pts))) return false; if (m < 0) { const r = this.A?.road(q.x, q.z), e = r && this.A.profile(r.s); if (r && Math.abs(r.lat) < (r.lat < 0 ? e.left : e.right) + .3) return false; } } return true; };
+    const G = 16; if (!this._bg) { const put = (g, x, z, r, q) => { for (let i = Math.floor((x - r) / G); i <= Math.floor((x + r) / G); i++) for (let j = Math.floor((z - r) / G); j <= Math.floor((z + r) / G); j++) { const k = `${i},${j}`; (g.get(k) || g.set(k, []).get(k)).push(q); } }; this._bg = new Map(); this._sg = new Map(); for (const b of this.buildings) put(this._bg, b.x, b.z, b.r, b);
+      for (const q of this.solids) for (const e of q.r ? [[-q.r, q.r, -q.r, q.r]] : this._boxes(q.asset)) { const k = q.scale || 1, a = (q.rot || 0) * Math.PI / 180, c = Math.cos(a), n = Math.sin(a), mx = (e[0] + e[1]) / 2 * k, mz = (e[2] + e[3]) / 2 * k, o = { x: q.x + mx * c + mz * n, z: q.z - mx * n + mz * c, c, n, hx: (e[1] - e[0]) / 2 * k, hz: (e[3] - e[2]) / 2 * k }; put(this._sg, o.x, o.z, Math.hypot(o.hx, o.hz) + .5, o); } }
+    const cell = (g, x, z) => g.get(`${Math.floor(x / G)},${Math.floor(z / G)}`) || [], inside = (x, z, pts) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [a, b] = pts[i], [d, e] = pts[j]; if ((b > z) !== (e > z) && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
+    const z = p.z, at = (s, more = 0) => { const pr = this.A?.profile(s), f = this.L.frameAt(s), h = (p.side < 0 ? pr?.left : pr?.right) ?? 5, lat = p.side * (h + this._out(p, pr) + more); return { x: f.x - f.fz * lat, z: f.z + f.fx * lat, h, lat }; }, L = this.L, A = this.A;
+    const clear = (s, more = 0) => { if (s < z.fromM + 2 || s > z.toM - 2 || s < 1 || s > this.end - 1 || this.crowdAt?.(s)) return false; for (const m of [-.35, .45]) { const q = at(s, m + more); if (cell(this._bg, q.x, q.z).some((b) => b.pts && inside(q.x, q.z, b.pts))) return false; if (m > 0 && A) { const by = p.side < 0 ? 'beyondL' : 'beyondR', w = p.side < 0 ? 'walkL' : 'walkR', e = A.profile(s); if (Math.abs(q.lat) > q.h + e[w] && (A.profile(Math.max(0, s - 11))[by] !== e[by] || A.profile(Math.min(this.end, s + 11))[by] !== e[by])) return false; }      // (nor where the ground laid beside the street ends and slopes away)
+      if (m < 0) { const r = A?.road(q.x, q.z), e = r && A.profile(r.s); if (r && Math.abs(r.lat) < (r.lat < 0 ? e.left : e.right) + .3) return false; const top = A?.topAt(s, q.lat); if (top != null && Math.abs(L.heightAt(q.x, q.z) - top) > 1.5) return false; } } return true; };      // (a bank too steep to stroll on is nobody's way)
     if (!clear(p.s0)) { let k = 0; while (++k < 14 && !clear(p.s0 + k * 3) && !clear(p.s0 - k * 3)); if (k >= 14) return (p.beat = { none: true }); p.s0 += clear(p.s0 + k * 3) ? k * 3 : -k * 3; }
-    let a = p.s0, b = p.s0; if (!p.stand) { while (p.s0 - a < 80 && clear(a - 2)) a -= 2; while (b - p.s0 < 80 && clear(b + 2)) b += 2; if (b - a < 6) p.held = true; }
-    const dodge = [], seen = new Set(); for (let s = a - 1; s <= b + 1; s += 2) { const q = at(s); for (const o of cell(this._sg, q.x, q.z)) { if (seen.has(o) || Math.hypot(o.x - q.x, o.z - q.z) > o.r + 1.6) continue; seen.add(o); const r = this.A?.road(o.x, o.z); if (!r || Math.abs(r.s - s) > 6) continue; const gap = Math.abs(q.lat) - Math.abs(r.lat), need = o.r + .42 - Math.abs(gap); if (need > 0) dodge.push({ s: r.s, w: o.r + 2.4, d: need * (gap < 0 && p.off - need > .9 ? -1 : 1) }); } }
-    return (p.beat = { a, b, dodge });
+    let a = p.s0, b = p.s0; if (!p.stand) { while (p.s0 - a < 80 && clear(a - 2)) a -= 2; while (b - p.s0 < 80 && clear(b + 2)) b += 2; }
+    // the things in his way, by their boxes at the height of a body: the least step aside that is free of them all, eased in and out over a few metres; no way round: he turns about before it
+    const hit = (s, more, r) => { const q = at(s, more); return cell(this._sg, q.x, q.z).some((o) => { const x = q.x - o.x, w = q.z - o.z; return Math.abs(x * o.c - w * o.n) < o.hx + r && Math.abs(x * o.n + w * o.c) < o.hz + r; }); };
+    const own = p.s0 + (p.ds || 0), a0 = Math.floor(a) - 1, n = Math.ceil(b) - a0 + 2, want = new Float32Array(n), step = (s) => { if (!hit(s, 0, .4)) return 0; const pr = A?.profile(s), w = (p.side < 0 ? pr?.walkL : pr?.walkR) ?? 9, o0 = this._out(p, pr); for (let k = 1; k < 26; k++) for (const e of [k * .16, -k * .16]) if (o0 + e > .45 && Math.abs(o0 + e - w) > .3 && !hit(s, e, .4) && (e < .3 || clear(s, e))) return e; return null; };
+    if (p.stand) { const e = step(own); if (e == null) return (p.beat = { none: true }); want.fill(e); return (p.beat = { a, b, a0, way: want }); }
+    const mid = Math.max(0, Math.min(n - 1, Math.round(p.s0) - a0)); if (step(a0 + mid) == null) return (p.beat = { none: true }); let lo = 0, hi = n - 1; for (let i = mid; i >= 0; i--) { const e = step(a0 + i); if (e == null) { lo = i + 1; break; } want[i] = e; } for (let i = mid + 1; i < n; i++) { const e = step(a0 + i); if (e == null) { hi = i - 1; break; } want[i] = e; }
+    const way = new Float32Array(n), over = (e) => { for (let i = lo; i <= hi; i++) { let v = 0; for (let j = Math.max(lo, i - 7); j <= Math.min(hi, i + 7); j++) if (want[j] * e > 0) v = Math.max(v, Math.abs(want[j]) - Math.max(0, Math.abs(i - j) - 1.6) * .62); if (v > Math.abs(way[i])) way[i] = v * e; } }; over(1); over(-1);
+    for (let t = 0; t < 2; t++) { let q = way[lo]; for (let i = lo + 1; i < hi; i++) { const v = (q + 2 * way[i] + way[i + 1]) / 4; q = way[i]; way[i] = v; } } let l = mid, h = mid; while (l > lo && !hit(a0 + l - 1, way[l - 1], .22) && !hit(a0 + l - .5, (way[l - 1] + way[l]) / 2, .22)) l--; while (h < hi && !hit(a0 + h + 1, way[h + 1], .22) && !hit(a0 + h + .5, (way[h + 1] + way[h]) / 2, .22)) h++;
+    a = Math.max(a, a0 + l + (l > 0 ? .4 : 0)); b = Math.min(b, a0 + h - (h < n - 1 ? .4 : 0)); if (b - a < 6) { p.held = true; if (hit(own, way[Math.max(0, Math.min(n - 1, Math.round(own) - a0))], .22)) return (p.beat = { none: true }); }
+    return (p.beat = { a, b, a0, way });
+  }
+  /** Metres from the kerb he keeps to: on the pavement or off it, never on the edge of the snow between. */
+  _out(p, pr) { const w = p.side < 0 ? pr?.walkL : pr?.walkR; return w > 1.4 && Math.abs(p.off - w) < .5 ? w - .5 : p.off; }
+  /** What stands of a thing between knee and head, as boxes round each part of it (a gate is its two posts): [[x0, x1, z0, z1], …] in its own metres. */
+  _boxes(asset, shape = null) {
+    const M = this._box ||= new Map(); if (M.has(asset)) return M.get(asset); const out = [], g = /^(track|sidelamp|ov_)/.test(asset) ? null : shape?.(asset), P = g?.attributes.position, I = g?.index, C = .2, on = new Set(), v = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    if (P) for (let i = 0, n = I ? I.count : P.count; i < n; i += 3) { for (let k = 0; k < 3; k++) { const j = I ? I.getX(i + k) : i + k; v[k * 3] = P.getX(j); v[k * 3 + 1] = P.getY(j); v[k * 3 + 2] = P.getZ(j); } let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; const add = (x, z) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); };
+      for (let k = 0; k < 3; k++) { const a = k * 3, b = (k + 1) % 3 * 3, ya = v[a + 1], yb = v[b + 1]; if (ya >= .3 && ya <= 1.6) add(v[a], v[a + 2]); for (const y of [.3, 1.6]) if ((ya - y) * (yb - y) < 0) { const t = (y - ya) / (yb - ya); add(v[a] + (v[b] - v[a]) * t, v[a + 2] + (v[b + 2] - v[a + 2]) * t); } }
+      if (x1 < x0 || x1 - x0 > 60 || z1 - z0 > 60) continue; for (let a = Math.floor(x0 / C); a <= Math.floor(x1 / C); a++) for (let b = Math.floor(z0 / C); b <= Math.floor(z1 / C); b++) on.add(a * 4096 + b); }
+    while (on.size) { const S = [on.values().next().value]; on.delete(S[0]); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; while (S.length) { const k = S.pop(), b = ((k + 2048) % 4096 + 4096) % 4096 - 2048, a = (k - b) / 4096; x0 = Math.min(x0, a); x1 = Math.max(x1, a + 1); z0 = Math.min(z0, b); z1 = Math.max(z1, b + 1); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const q = (a + i) * 4096 + b + j; if (on.delete(q)) S.push(q); } } out.push([x0 * C, x1 * C, z0 * C, z1 * C]); }
+    M.set(asset, out); return out;
+  }
+  /** (smooth) The height a foot stands at: a street or pavement as it is laid; past them whatever is drawn, the snow over it or the land beside it. */
+  _y(s, lat, x, z) {
+    const A = this.A, laid = A?.side?.at(x, z); if (laid != null) return laid; const p = A?.profile(s), l = lat < 0, top = A?.topAt(s, lat); if (p && top != null && Math.abs(lat) <= (l ? p.left + p.walkL : p.right + p.walkR)) return top;
+    const G = this.land?.(), g = G?.ready && G.has(x, z) ? G.linAt(x, z) : this.L.heightAt(x, z); return top == null || p && (l ? p.beyondL : p.beyondR) === 'none' ? g : Math.max(top, g);
   }
   tick(dt, camera, camS = null) {
     this.t += dt; const cam = camera.position || camera; this.near.value.set(cam.x, cam.y, cam.z, this.reach - 2); this.crowd.begin(cam); let n = 0; const s1 = camS ?? this.A?.road(cam.x, cam.z)?.s; if (s1 == null) { this.crowd.end(); return; }
@@ -64,9 +90,9 @@ export class StreetPeople {
       if (this.smooth) {
         const B = p.beat || this._beat(p); if (B.none) continue; let s = p.s0, dir = p.dir, turn = 0;
         if (!p.stand && !p.held) { const W = B.b - B.a, T = 1.1, H = W / p.v + T; let t = (this.t + p.phase * 2 * H) % (2 * H); const back = t >= H; if (back) t -= H; s = back ? B.b - Math.min(W, t * p.v) : B.a + Math.min(W, t * p.v); dir = back ? -1 : 1; const k = Math.max(0, Math.min(1, (t - W / p.v) / T)); turn = k * k * (3 - 2 * k) * Math.PI; }
-        s += (p.ds || 0) - dir * (p.trail || 0) * Math.cos(turn); let more = 0; for (const o of B.dodge) { const u = Math.abs(s - o.s) / o.w; if (u < 1) { const v = o.d * (1 - u * u * (3 - 2 * u)) * 1.35; if (Math.abs(v) > Math.abs(more)) more = v; } }
-        const pr = this.A?.profile(s), f = this.L.frameAt(s), lat = p.side * (((p.side < 0 ? pr?.left : pr?.right) ?? 5) + p.off + more), x = f.x - f.fz * lat, z = f.z + f.fx * lat, q = Math.hypot(x - cam.x, z - cam.z); if (q > R) continue; const y = this.A?.topAt(s, lat) ?? this.L.heightAt(x, z); if (!inView.sees(x, y + .9, z, 1.5)) continue;
-        near.push([q, p, x, y, z, p.face ? Math.atan2(p.face[0] * f.fx - p.face[1] * p.side * f.fz, p.face[0] * f.fz + p.face[1] * p.side * f.fx) : p.stand || p.held ? p.yaw : Math.atan2(f.fx * dir, f.fz * dir) + turn]); continue;
+        s += (p.ds || 0) - dir * (p.trail || 0) * Math.cos(turn); const u = Math.max(0, Math.min(B.way.length - 1.001, s - B.a0)), i = Math.floor(u), w0 = B.way[i], w1 = B.way[i + 1] ?? w0, more = w0 + (w1 - w0) * (u - i);
+        const pr = this.A?.profile(s), f = this.L.frameAt(s), lat = p.side * (((p.side < 0 ? pr?.left : pr?.right) ?? 5) + this._out(p, pr) + more), x = f.x - f.fz * lat, z = f.z + f.fx * lat, q = Math.hypot(x - cam.x, z - cam.z); if (q > R) continue; const y0 = this._y(s, lat, x, z), y = p.y = p.y == null || Math.abs(p.y - y0) > .6 ? y0 : p.y + (y0 - p.y) * Math.min(1, dt * 7); if (!inView.sees(x, y + .9, z, 1.5)) continue;      // (up a kerb over a step, not in a frame)
+        near.push([q, p, x, y, z, p.face ? Math.atan2(p.face[0] * f.fx - p.face[1] * p.side * f.fz, p.face[0] * f.fz + p.face[1] * p.side * f.fx) : p.stand || p.held ? p.yaw : Math.atan2(f.fx * dir, f.fz * dir) + turn - Math.atan(w1 - w0) * dir * p.side * (turn ? 0 : 1)]); continue;
       }
       // to and fro: 80 m out, turn, 80 m back
       let s = p.s0, dir = p.dir; if (!p.stand) { const w = (this.t * p.v + p.phase * 320) % 320; s = p.s0 + p.dir * (w < 160 ? w - 80 : 240 - w); dir = w < 160 ? p.dir : -p.dir; }
@@ -76,13 +102,16 @@ export class StreetPeople {
       near.push([q, p, x, y, z, p.face ? Math.atan2(p.face[0] * f.fx - p.face[1] * p.side * f.fz, p.face[0] * f.fz + p.face[1] * p.side * f.fx) : p.stand ? p.yaw : Math.atan2(f.fx * dir, f.fz * dir)]);   // (a group talking: each turned to its middle)
     }
     for (const p of this.fixed) { if (p.ring) { const a = (p.ring.a ?? p.phase * 6.2832) + this.t * (p.ring.w ?? p.ring.v / p.ring.r); p.x = p.ring.x + Math.cos(a) * p.ring.r; p.z = p.ring.z + Math.sin(a) * p.ring.r; p.yaw = -a + (p.ring.turn || 0); }   // ([pittsburgh] skaters, round and round the ice)
-      const q = Math.hypot(p.x - cam.x, p.z - cam.z); if (q <= R && (!this.smooth || inView.sees(p.x, p.y + .9, p.z, 1.5))) near.push([q, p, p.x, p.y, p.z, p.yaw]); }
+      if (this.smooth && !p.sat && !p.ring) this._sit(p); const q = Math.hypot(p.x - cam.x, p.z - cam.z); if (q <= R && (!this.smooth || inView.sees(p.x, p.y + .9, p.z, 1.5))) near.push([q, p, p.x, p.y, p.z, p.yaw]); }
+    if (this.sledges) for (const [p, o] of this.sledders ||= this.sledges.items.filter((o) => o.m.rider).map((o) => [{ look: randomLook(randomSequence(Math.round(o.x * 7 + o.z * 3 + this.crowd.capacity) || 5), { ...this.cfgLook, kids: 1 }), phase: .3, clip: CLIP.sit, rate: clipRate(CLIP.sit) }, o])) { const q = Math.hypot(o.x - cam.x, o.z - cam.z); if (!o.hidden && q <= R && inView.sees(o.x, o.y + .6, o.z, 1.5)) near.push([q, p, o.x, o.y - .2, o.z, (o.rot || 0) * Math.PI / 180 + Math.PI]); }      // (sledges: street-movers.js "rider")
     near.sort((a, b) => a[0] - b[0]);
     if (this.smooth) { const want = near.length > this.cap ? Math.max(20, near[this.cap - 1][0] - 2) : R - 2, w = this._w ?? want; this._w = want < w ? Math.max(want, w - dt * 14) : Math.min(want, w + dt * 7); this.near.value.w = this._w; }   // (the reach draws in and out at a walk)
     else if (near.length > this.cap) this.near.value.w = Math.max(20, near[this.cap - 1][0] - 2);   // (more than the pool holds: they dissolve in nearer, never pop)
     for (const [, p, x, y, z, yaw] of near) { if (n++ >= this.cap) break; this.crowd.add(p.look, x, y, z, yaw, p.held && !p.stand ? CLIP.look : p.clip, p.phase, p.held && !p.stand ? clipRate(CLIP.look) : p.rate, p.glide ? Math.min(.22, p.ring.v * p.ring.v / p.ring.r / 9.8) : 0); }
     this.crowd.end(); this.count = Math.min(n, this.cap); this._umbrellas(near);
   }
+  /** (smooth) Who sits or stands at a thing is lifted with the ground where it lies over the street's own height (as StreetKit.settle lifts the thing). */
+  _sit(p) { const G = this.land?.(); if (!G?.ready || !G.has(p.x, p.z)) return; p.sat = true; const r = this.A?.road(p.x, p.z), q = r && this.A.profile(r.s); if (r && Math.abs(r.lat) <= (r.lat < 0 ? q.left + q.walkL : q.right + q.walkR)) return; const up = G.linAt(p.x, p.z) - p.y; if (up > .06 && up < 2) p.y += up; }
   _umbrellas(near) {
     const on = (this.wet?.value ?? 0) > .25; if (!on) { if (this.umbrellas) this.umbrellas.visible = false; return; }
     if (!this.umbrellas) {

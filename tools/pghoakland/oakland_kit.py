@@ -154,8 +154,12 @@ class Turn:      # a wall's own frame: x along it, y up, z in; its place and the
     def __call__(s, x, y, z): return (s.x + x * s.c + z * s.s, y, s.z + z * s.c - x * s.s)
 def set_in(m, T, sub):      # a piece modelled looking along −z, put into another
     k = len(m.V); n0 = np.array(sub.N); m.V += [np.array(T(*v)) for v in sub.V]; m.N += [np.array((n[0] * T.c + n[2] * T.s, n[1], n[2] * T.c - n[0] * T.s)) for n in n0]; m.C += sub.C; m.K += sub.K; m.I += [k + i for i in sub.I]
+def courses(m, x0, x1, y0, y1, z, far, seed):      # ashlar: courses of uneven height, every one a shade of its own, the joints between them
+    if far or x1 - x0 < .2: R(m, x0, x1, y0, y1, z, STONE); return
+    r = np.random.default_rng(seed); y = y0
+    while y < y1 - .01: e = min(y1, y + [.62, .48, .78][r.integers(3)]); R(m, x0, x1, y, e, z, np.clip(rgb(STONE) * r.uniform(.88, 1.06), 0, 255)); R(m, x0, x1, y, y + .05, z - .012, '#8d8068'); y = e
 def lancet_wall(L, H, win, y0, ys, seed, far, butt=True, hue=None):      # one bay of the chapel: a wall L long and H high, one great window, a buttress at its left
-    m = M(seed); X, Y = head(win, True, 10 if not far else 6); T0 = Turn(0, 0, 0); R(m, -L / 2, -win / 2, y0, H, 0, STONE); R(m, win / 2, L / 2, y0, H, 0, STONE); R(m, -L / 2, L / 2, -5, y0, 0, STONE)
+    m = M(seed); X, Y = head(win, True, 10 if not far else 6); T0 = Turn(0, 0, 0); courses(m, -L / 2, -win / 2, y0, H, 0, far, seed); courses(m, win / 2, L / 2, y0, H, 0, far, seed + 1); R(m, -L / 2, L / 2, -5, y0, 0, STONE)
     for i in range(len(X) - 1): m.add([(X[i + 1], ys + Y[i + 1], 0), (X[i], ys + Y[i], 0), (X[i], H, 0), (X[i + 1], H, 0)], [(0, 0, -1)] * 4, rgb(STONE), [0, 1, 2, 0, 2, 3]); m.quad((X[i], ys + Y[i], 0), (X[i + 1], ys + Y[i + 1], 0), (X[i + 1], ys + Y[i + 1], .5), (X[i], ys + Y[i], .5), STONE2, .3)
     for s in (-1, 1): e = s * win / 2; z = (.5, 0) if s < 0 else (0, .5); m.quad((e, y0, z[0]), (e, y0, z[1]), (e, ys, z[1]), (e, ys, z[0]), STONE2, .3)
     m.quad((-win / 2, y0, 0), (-win / 2, y0, .5), (win / 2, y0, .5), (win / 2, y0, 0), SNOW); stained(m, T0, 0, win, y0, ys, .5, 10 if not far else 3, seed * 7 + 3, far, hue)
@@ -164,7 +168,10 @@ def lancet_wall(L, H, win, y0, ys, seed, far, butt=True, hue=None):      # one b
         m.ring(0, ys + win * .32, .38, win * .2, .07, 12, STONE, sides=3); [R(m, -win / 2, win / 2, y, y + .13, .4, STONE) for y in np.arange(y0 + 3, ys, 3)]; [R(m, -win / 2, win / 2, y, y + .05, .47, '#15161c') for y in np.arange(y0 + 1.24, ys, 1.24)]; [R(m, x, x + .045, y0, ys, .46, '#15161c') for x in np.linspace(-win / 2, win / 2, 7)[1:-1]]
     bx(m, -L / 2, L / 2, -5, .8, -.35, 0, STONE2, snow=.05); bx(m, -L / 2, L / 2, H - .5, H, -.35, 0, STONE, snow=.08)
     if butt:
-        for a, b, d in ((-5, H * .45, 1.9), (H * .45, H * .8, 1.4), (H * .8, H + .6, .9)): bx(m, -L / 2 - .45, -L / 2 + .45, a, b, -d, 0, STONE, top=False); slope(m, -L / 2 - .45, -L / 2 + .45, b, b + .8, -d, -d + .7, SNOW)
+        for a, b, d in ((-5, H * .42, 2.7), (H * .42, H * .76, 2.0), (H * .76, H + .6, 1.25)):      # (deep, in three steps, a gablet of snow on each)
+            bx(m, -L / 2 - .55, -L / 2 + .55, a, b, -d, 0, STONE, top=False); far or courses(m, -L / 2 - .55, -L / 2 + .55, max(0, a), b, -d - .015, far, seed + 5); slope(m, -L / 2 - .6, -L / 2 + .6, b - .05, b + 1.0, -d - .08, -d + .9, SNOW)
+            if not far: bx(m, -L / 2 - .62, -L / 2 + .62, b - .3, b - .08, -d - .1, 0, STONE2, top=False)
+        if not far: bx(m, -L / 2 + .55, L / 2 - .55, H - 1.5, H - 1.3, -.16, 0, STONE2, snow=.04); [R(m, x - .1, x + .1, H - 1.3, H - .5, -.1, STONE2) for x in np.linspace(-L / 2 + .8, L / 2 - .8, max(2, round(L / .62)))]
         pinnacle(m, -L / 2, -.5, H + .5, 5.6, .5, far)
     return m
 def gable(m, T, w, y0, h, col=STONE): m.add([T(w / 2, y0, 0), T(-w / 2, y0, 0), T(0, y0 + h, 0)], [T.n] * 3, rgb(col), [0, 1, 2])
@@ -177,7 +184,7 @@ def hc_chapel(far):      # nave along x: its door to −x, its round end to +x
         T = Turn(xt, s * (W / 2 + 4.2), 0 if s < 0 else 180); q = lancet_wall(9.2, H + 1, 5.0, 2.4, 14.2, 31 + s, far, False); set_in(m, T, q); gable(m, T, 9.6, H + 1, 9.5)
         m.ring(*T(0, H + 4, -.05), 1.2, .14, 14 if not far else 8, STONE, sides=3); stained(m, T, 0, 1.5, H + 3.1, H + 3.7, -.04, 4, 55 + s, far)
         for e in (-1, 1): pp = T(e * 4.7, 0, 0); oct_(m, pp[0], pp[2], .95, -5, H + 3, STONE, 8); pinnacle(m, pp[0], pp[2], H + 3, 7.5, .85, far)
-        for e in (-1, 1): z0, z1 = sorted((s * W / 2, s * (W / 2 + 4.2))); xx = xt + e * 4.6; m.quad(*(((xx, -5, z1), (xx, -5, z0), (xx, H + 1, z0), (xx, H + 1, z1)) if e > 0 else ((xx, -5, z0), (xx, -5, z1), (xx, H + 1, z1), (xx, H + 1, z0))), STONE); a, b, c, d = (xx, H + 1, 0), (xx, H + 1, s * (W / 2 + 4.6)), (xt, H + 10.5, s * (W / 2 + 4.6)), (xt, H + 10.5, 0); m.quad(a, b, c, d, '#dfe6f0', both=True)
+        for e in (-1, 1): z0, z1 = sorted((s * W / 2, s * (W / 2 + 4.2))); xx = xt + e * 4.6; q = M(40); courses(q, -2.1, 2.1, -5, H + 1, 0, far, 90 + s + e); set_in(m, Turn(xx, (z0 + z1) / 2, -90 * e), q); a, b, c, d = (xx, H + 1, 0), (xx, H + 1, s * (W / 2 + 4.6)), (xt, H + 10.5, s * (W / 2 + 4.6)), (xt, H + 10.5, 0); m.quad(a, b, c, d, '#dfe6f0', both=True)
     # the round end: five lancets
     xa = xt + 4.6; m.quad((xa, -5, W / 2), (xa, -5, -W / 2), (xa, H, -W / 2), (xa, H, W / 2), STONE); A = np.radians(np.linspace(-90, 90, 6)); r = W / 2; pts = [(xa + np.cos(a) * r, np.sin(a) * r) for a in A]
     for i, (p, q) in enumerate(zip(pts, pts[1:])): c = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2); set_in(m, Turn(c[0], c[1], -90 - np.degrees((A[i] + A[i + 1]) / 2)), lancet_wall(np.hypot(p[0] - q[0], p[1] - q[1]), H, 2.4, 2.6, 13, 71 + i, far)); m.add([(p[0], H, p[1]), (q[0], H, q[1]), (xa, H + RH, 0)], [(np.cos((A[i] + A[i + 1]) / 2) * .8, .6, np.sin((A[i] + A[i + 1]) / 2) * .8)] * 3, rgb('#e4eaf3'), [0, 2, 1])

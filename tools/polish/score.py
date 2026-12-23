@@ -104,6 +104,7 @@ def main():
     print('target (the median of Côte des Brumes’ rides):', {k: round(v, 2) for k, v in target.items()})
     rows = []
     for r in W.catalog_routes():
+        if r.get('cuts'): continue      # (a highlights route is drawn in its long lap's world: that one is scored)
         if ids and r['id'] not in ids: continue
         scene, x, y, d, t = W.route_things(r['id']); m = measure(x, y, d, t); s, total = scored(m, target)
         rows.append(dict(id=r['id'], name=r['name'], place=scene.get('region') or r.get('park', ''), kits=scene.get('kits', []), score=s, data=total, **m))

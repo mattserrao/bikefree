@@ -7,10 +7,10 @@ import { G } from './lit.js';
 const N = 2048, TN = 128, TILE = 256, REACH = 7, KEY = (a, b) => a * 65536 + b, WIDE = [0, 1024, 1536, 1792], ROWS = N + 1024;                              // (REACH tiles each way: ±1792 m)
 /** The faces of what is laid on the ground beside the road (a city's lanes and pavements, a park's paths), three corners each, for the worker to keep the land under. */
 export function laidFaces(terrain) {
-  const out = [], put = (P, a, b, c) => { const n = P.array; for (const q of [a, b, c]) out.push(n[q * 3], n[q * 3 + 1], n[q * 3 + 2]); }, L = terrain.landscape;
-  for (const g of [terrain.avenue?.group, terrain.parkEdge?.group]) for (const m of g?.children || []) { const K = m.geometry?.attributes.aK, P = K && m.geometry.attributes.position, Q = K && m.geometry.attributes.normal; if (!K || /wall/i.test(m.name)) continue; for (let i = 0; i < P.count; i += 3) { const k = K.getX(i); if (k === 2 || k > 5 || k > 4.2 && k < 5 || Math.abs(Q.getY(i)) < .7) continue; if (k === 4 && [0, 1, 2].some((q) => P.getY(i + q) < L.heightAt(P.getX(i + q), P.getZ(i + q)))) continue; put(P, i, i + 1, i + 2); } }   // (a grass bank's foot runs into the ground on purpose)
+  let out = new Float32Array(90000), len = 0; const put = (P, a, b, c) => { const n = P.array; if (len + 9 > out.length) { const b2 = new Float32Array(out.length * 2); b2.set(out); out = b2; } for (const q of [a, b, c]) { out[len++] = n[q * 3]; out[len++] = n[q * 3 + 1]; out[len++] = n[q * 3 + 2]; } }, L = terrain.landscape;
+  for (const g of [terrain.avenue?.group, terrain.parkEdge?.group]) for (const m of g?.children || []) { const K = m.geometry?.attributes.aK, P = K && m.geometry.attributes.position, Q = K && m.geometry.attributes.normal; if (!K || /wall/i.test(m.name)) continue; const I = m.geometry.index?.array, end = I ? I.length : P.count; for (let t = 0; t < end; t += 3) { const [a, b, c] = I ? [I[t], I[t + 1], I[t + 2]] : [t, t + 1, t + 2], k = K.getX(a); if (k === 2 || k > 5 || k > 4.2 && k < 5 || Math.abs(Q.getY(a)) < .7) continue; if (k === 4 && [a, b, c].some((q) => P.getY(q) < L.heightAt(P.getX(q), P.getZ(q)))) continue; put(P, a, b, c); } }   // (a grass bank's foot runs into the ground on purpose)
   for (const m of terrain.parkPaths?.group.children || []) { const P = m.geometry.attributes.position, I = m.geometry.index.array; for (let i = 0; i < I.length; i += 3) put(P, I[i], I[i + 1], I[i + 2]); }
-  return new Float32Array(out);
+  return out.slice(0, len);
 }
 export class LandWindow {
   constructor(renderer, setup, onError) {

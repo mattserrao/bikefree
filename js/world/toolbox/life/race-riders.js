@@ -97,7 +97,7 @@ export class RaceRiders {
       if (slot.id !== st.r.id) {
         slot.id = st.r.id;
         const u = slot.model.mesh.material.userData.uKit?.value;
-        if (u) u.set((((st.r.hue || 0) / 360) % 1 + 1) % 1, st.r.light ?? 1, 1);
+        if (u) u.set((((st.r.hue || 0) / 360) % 1 + 1) % 1, st.r.light ?? 1, st.r.kit ? 0 : 1);
         slot.model.setKit?.(st.r.kit || null);   // ([rider kit, 13 Dec] a free-for-all bot's own outfit; a team's: the hue turn)
       }
       st.near = true;

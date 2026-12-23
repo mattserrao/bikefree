@@ -56,7 +56,11 @@ export function makeRouteIndex(route, proj, cell = 40) {
     const cx = Math.floor(x / cell), cz = Math.floor(z / cell);
     let best = null, bd = maxR * maxR;
     for (let dx = -r; dx <= r; dx++) {
+      const ox = Math.max(0, (cx + dx) * cell - x, x - (cx + dx + 1) * cell), ox2 = ox * ox;
+      if (ox2 > bd) continue;   // (a cell wholly farther than the best so far: nothing in it can win)
       for (let dz = -r; dz <= r; dz++) {
+        const oz = Math.max(0, (cz + dz) * cell - z, z - (cz + dz + 1) * cell);
+        if (ox2 + oz * oz > bd) continue;
         const arr = grid.get(cellKey(cx + dx, cz + dz));
         if (!arr) continue;
         for (let k = 0; k < arr.length; k++) {
@@ -73,6 +77,7 @@ export function makeRouteIndex(route, proj, cell = 40) {
   // curve through it is drawn straight (core/road-align.js curveXZ), not bowed out by its 10 m neighbours
   const out = smoothed ? { xs, zs, nearest, cell, turns: smoothed } : { xs, zs, nearest, cell };
   if (route.retrace) out.straightEnd = true;
+  if (route.scene?.roadAlign?.loop && n > 8 && Math.hypot(xs[0] - xs[n - 1], zs[0] - zs[n - 1]) < .5) out.loop = route.dist;   // (core/road-align.js loopAt)
   return out;
 }
 

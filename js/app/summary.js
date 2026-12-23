@@ -8,6 +8,7 @@ import { showSetup } from './ride-screen.js';
 import { ftpRun } from './hud.js';
 import { riderName, statFacts, renderProfile, useActiveProfile } from './profiles-ui.js';
 import { rideFinished } from './bug-finder.js';
+import { ridePhotoFinished } from './ride-photo.js';
 import { segmentSummaryHtml, segmentsRideEnded, settleUnfinishedRides } from './segments-ui.js';
 import { xpSummaryHtml, currentAward } from './xp-ui.js';   // [features, 12 Dec] the ride's XP
 import { showKitUnlocks } from './kit-ui.js';   // [rider kit, 13 Dec] kit this ride earns
@@ -103,7 +104,7 @@ function openSummary(title) {
     }
     const finished = session.finish();
     // ([11 Dec] a discarded ride's segment times and achievements go with it: js/data/ride-journal.js)
-    if (!finished || v === 'discard') { segmentsRideEnded(null, { outcome: 'discarded', rideId: finished?.id ?? snap.id }); rideFinished('discard'); await store.saveCurrent(null).catch(() => {}); log('app', 'Ride discarded'); showSetup(); return; }
+    if (!finished || v === 'discard') { segmentsRideEnded(null, { outcome: 'discarded', rideId: finished?.id ?? snap.id }); rideFinished('discard'); ridePhotoFinished('discard'); await store.saveCurrent(null).catch(() => {}); log('app', 'Ride discarded'); showSetup(); return; }
     finished.profileId = profiles.active.id;
     // [review 27 Nov] save first; the crash-recovery copy is cleared only once the ride is saved (it was cleared
     // before, so a failed save — a full disk — lost the ride). On failure the ride stays the recovery copy, and its
@@ -121,6 +122,7 @@ function openSummary(title) {
     if (saved) document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:ride-saved', { detail: { id: finished.id } }));   // ([1.3.2] the route's best: js/app/ghost-ui.js)
     if (v === 'download' || (!saved && confirm('This ride couldn\'t be saved in the browser (is the disk full?). Download its .fit file so it isn\'t lost?'))) downloadFit(finished);
     // [test ride 28 Nov] the ride's screenshots (and any bug flags) download next to its .fit, named after it
+    ridePhotoFinished(v === 'download' ? 'download' : 'save', fitFilename(finished).replace(/\.fit$/i, ''));
     rideFinished(v === 'download' ? 'download' : 'save', fitFilename(finished).replace(/\.fit$/i, ''));
     renderProfile();
     showSetup();
