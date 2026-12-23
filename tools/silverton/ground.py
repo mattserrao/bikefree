@@ -34,6 +34,11 @@ def shape(h, la, lo):
     vx, vy = way.xy(29700); b = np.degrees(np.arctan2(x - vx, y - vy)) % 360; d = np.hypot(x - vx, y - vy); box = (d < 2300) & (b > 225) & (b < 292)
     if box.any():
         _, l, r = near(x[box], y[box], 29000, way.END); hh, dd = out[box], d[box]; cap = 240.5 - .016 * dd + (hh - 240) * .06; k = S(16, 70, r) * S(228, 243, b[box]) * S(291, 278, b[box]) * S(20, 80, dd) * S(2250, 1700, dd); out[box] = hh + (np.minimum(hh, cap) - hh) * k
+    # Argent Street's level bench: the shops' floors and the footpath lie at the road's height, the hillside begins behind them; the same for the west end's corner
+    for m0, m1 in ((-26, 612), (2012, 2110)):
+        bx, by = way.xy((m0 + m1) / 2); box = np.hypot(x - bx, y - by) < (m1 - m0) / 2 + 110
+        if not box.any(): continue
+        m, l, r = near(x[box], y[box], max(0, m0 - 40), m1 + 40); hh = out[box]; ms = np.arange(0, 2201, 5.); road = np.interp(m, ms, [way.high(v) for v in ms]); k = S(46, 29, np.abs(l)) * S(m1 + 28, m1 - 27, m) * S(m0 - 28, m0 + 10, m) * (r < 60); out[box] = hh + (road - .12 - hh) * k
     # the sculptures' hill, on the sun's side
     cx, cy = way.xy(HILL, -58); fx, fy = way.heading(HILL); u, v = (x - cx) * fx + (y - cy) * fy, (x - cx) * fy - (y - cy) * fx; r = np.hypot(u / 230, v / 50); q = r < 1.3
     if q.any(): top = way.high(HILL) + 10 + 2.2 * np.sin(u[q] / 38) - np.abs(u[q]) * .012; k = 1 - S(.18, 1.12, r[q]); out[q] += np.maximum(0, top - out[q]) * k

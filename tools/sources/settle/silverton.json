@@ -1,6 +1,8 @@
 {
 "au_roadtrain|19700|right|17": [19795, "right", 27],
 "au_roadtrain|3560|left|15": [3655, "left", 25],
+"au_rocks|30330|left|17": [30380, "left", 17],
+"au_rocks|28420|right|18": [28410, "right", 18],
 "au_rocks|27750|left|18": [27750, "right", 18],
 "au_rocks|24550|right|20": [24530, "right", 25],
 "au_rocks|23200|right|18": [23180, "right", 18],
@@ -23,6 +25,7 @@
 "au_rocks|12300|right|16": [12280, "right", 16],
 "au_rocks|9000|left|18": [8990, "left", 18],
 "au_rocks|5000|right|16": [5010, "right", 16],
+"au_ruin|27380|left|25": [27415, "left", 25],
 "au_ruin|8260|left|27": [8270, "left", 27],
 "au_ruin|15378|right|30": [15368, "right", 30],
 "au_ruin|9800|right|30": [9750, "right", 30],
@@ -57,10 +60,12 @@
 "au_kar|260|right|5.9": [268, "right", 6.5],
 "au_karb|190|left|5.9": [190, "left", 6.5],
 "au_karb|130|left|5.9": [130, "left", 6.5],
+"au_tank|1352|right|47": [1348, "right", 47],
 "au_tank|25286|right|34": [25296, "right", 34],
 "au_bench|6062|left|38": [6062, "right", 38],
 "au_fence|14183.0|right|13": null,
 "au_fence|14189.1|right|13": null,
 "au_fence|27750.1|right|13": null,
-"au_fence|27902.6|right|13": null
+"au_fence|27902.6|right|13": null,
+"au_fence|28408.9|right|13": null
 }

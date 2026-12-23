@@ -4,7 +4,7 @@
  "counts": {
   "models": 4333,
   "textures": 57,
-  "kits": 344
+  "kits": 345
  },
  "models": [
   {
@@ -69746,6 +69746,16 @@
     "GhostRider"
    ],
    "desc": "[1.3.2] The ghost (owner: \"Ghost rider: your PB on a segment, your best time on a route; the gap on screen\"): a",
+   "mapOwned": false
+  },
+  {
+   "module": "life/ground-flock.js",
+   "folder": "life",
+   "exports": [
+    "flight",
+    "GroundFlocks"
+   ],
+   "desc": "A flock that feeds on the ground beside the road, goes up as the rider comes, wheels over him and flies off: galahs, cockatoos, gulls, pigeons by their colours.",
    "mapOwned": false
   },
   {
