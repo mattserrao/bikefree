@@ -27,8 +27,8 @@ def keep(name, f, reach=300, foot=0, far=None): ASSETS[name] = [tidy(f(0)), tidy
 def wash(m, y0, y1, k=.42, low=.05, warm='#ffb562'):      # lamps at the foot of a wall: brightest just above them, fading up
     return flood(m, lambda y: .52 * max(low, k * max(0, 1 - max(0, y - y0) / (y1 - y0)) ** 1.5), warm, .85)
 def pool(m, x, y, z, rx, ry, wall, k=.5, warm='#ffc47e', n=14):      # a lamp's light on a wall behind it: bright by the lamp, gone at its edge
-    i0 = len(m.K); c = rgb(wall) if isinstance(wall, str) else wall; T = np.linspace(0, 2 * np.pi, n + 1)[:-1]; V = [(x, y, z)] + [(x + math.cos(t) * rx * r, y + math.sin(t) * ry * r, z) for r in (.45, 1) for t in T]; C = [c * .5 + rgb(warm) * .5] + [c * .7 + rgb(warm) * .3] * n + [c] * n
-    I = [q for i in range(n) for q in (0, 1 + (i + 1) % n, 1 + i, 1 + i, 1 + (i + 1) % n, 1 + n + (i + 1) % n, 1 + i, 1 + n + (i + 1) % n, 1 + n + i)]; m.add(V, [(0, 0, -1)] * len(V), np.array(C), I); m.K[i0:] = [(round(255 * g), 0, 0, 0) for g in [k] + [k * .42] * n + [0] * n]
+    i0 = len(m.K); c = rgb(wall) if isinstance(wall, str) else wall; T = np.linspace(0, 2 * np.pi, n + 1)[:-1]; V = [(x, y, z)] + [(x + math.cos(t) * rx * r, y + math.sin(t) * ry * r, z) for r in (.22, .45, .7, 1) for t in T]; G = [k, k * .80, k * .42, k * .13, 0]; C = [c * (1 - g * .9) + rgb(warm) * g * .9 for g, q in zip(G, (1, n, n, n, n)) for _ in range(q)]
+    I = [q for i in range(n) for q in (0, 1 + (i + 1) % n, 1 + i)] + [q for b in range(3) for i in range(n) for q in (1 + b * n + i, 1 + b * n + (i + 1) % n, 1 + (b + 1) * n + (i + 1) % n, 1 + b * n + i, 1 + (b + 1) * n + (i + 1) % n, 1 + (b + 1) * n + i)]; m.add(V, [(0, 0, -1)] * len(V), np.array(C), I); m.K[i0:] = [(round(255 * g), 0, 0, 0) for g, q in zip(G, (1, n, n, n, n)) for _ in range(q)]
 def win(m, x, w, y0, y1, z, lit, far=0, bars=True, wood='#4a4740'):
     a, b, g = ((WARM, '#ffd896', .95), (AMBER, WARM, .7), (NIGHT, '#4c5d82', .10))[lit]; R(m, x - w / 2, x + w / 2, y0, y1, z, a, g, .5 if lit == 2 else 0, b)
     if bars and not far: R(m, x - .05, x + .05, y0, y1, z - .04, wood); [R(m, x - w / 2, x + w / 2, y, y + .07, z - .04, wood) for y in np.arange(y0 + 1.1, y1 - .4, 1.15)]
@@ -353,7 +353,16 @@ def star(far):      # a compass of two stones laid in the court, 16 m across
     for r, c in ((8.0, '#8d8371'), (7.4, '#e4dac3')): n = 24; m.add([(0, .02 if c[1] == '8' else .035, 0)] + [(math.cos(i * 2 * math.pi / n) * r, .02 if c[1] == '8' else .035, math.sin(i * 2 * math.pi / n) * r) for i in range(n)], up * (n + 1), rgb(c), [j for i in range(n) for j in (0, 1 + (i + 1) % n, 1 + i)])
     for i in range(16): a = i * math.pi / 8; r = 7.2 if i % 2 == 0 else 4.4; f = lambda t, q: (math.cos(t) * q, .055, math.sin(t) * q); m.add([(0, .055, 0), f(a - .19, r * .42), f(a, r)], up * 3, rgb('#8d8371'), [0, 2, 1]); m.add([(0, .055, 0), f(a, r), f(a + .19, r * .42)], up * 3, rgb('#b5a88e'), [0, 2, 1])
     return m
-def strip(far): m = M(95); m.quad((-6, .05, -.55), (-6, .05, .55), (6, .05, .55), (6, .05, -.55), '#e0d6bf'); return m
+def floor(kind):      # 24 m of the court: flags in two tones between lighter bands; kind 0 plain, 1 a lamp stands in its middle, 2 in the pyramid's own light
+    def f(far):
+        m = M(98); n = 8 if far else 16; L = 24.0; c = L / n; a, b, w = rgb('#9c907b'), rgb('#887d6a'), rgb('#cdbf9f')
+        def lum(x, z): return (.035, .035 + .5 * math.exp(-(x * x + z * z) / 42), .16)[kind]
+        for i in range(n):
+            for j in range(n):
+                x, z = -L / 2 + i * c, -L / 2 + j * c; band = i in (0, n - 1) or j in (0, n - 1) if not far else False; q = (w if band else a if (i // 2 + j // 2) % 2 else b) * m.R.uniform(.93, 1.05); P4 = [(x, 0, z), (x, 0, z + c), (x + c, 0, z + c), (x + c, 0, z)]; i0 = len(m.K); G = [lum(p[0], p[2]) for p in P4]; m.add(P4, [(0, 1, 0)] * 4, np.array([q * (1 - g) + np.array([255, 190, 112]) * g for g in G]), [0, 1, 2, 0, 2, 3], 0, .12); m.K[i0:] = [(round(255 * g), 0, 30, 0) for g in G]
+        for s in range(4): t = s * math.pi / 2; p = lambda x, y: (x * math.cos(t) - 12 * math.sin(t), y, x * math.sin(t) + 12 * math.cos(t)); m.quad(p(-12, -.6), p(12, -.6), p(12, 0), p(-12, 0), '#b8ab8f', both=True)
+        return m
+    return f
 def horse(m, x, y, z, k, col, far, step=0):      # it looks out along −z
     s = 6 if far else 9; g = dict(gloss=.4); m.lathe(x, y + 1.35 * k, z, [(.04 * k, -.95 * k), (.30 * k, -.78 * k), (.36 * k, -.3 * k), (.31 * k, .15 * k), (.36 * k, .6 * k), (.08 * k, .92 * k)], s, col, axis=(0, 0, 1), **g)
     m.rod((x, y + 1.5 * k, z - .72 * k), (x, y + 2.28 * k, z - 1.12 * k), .25 * k, .14 * k, s, col); m.rod((x, y + 2.32 * k, z - 1.02 * k), (x, y + 2.0 * k, z - 1.62 * k), .17 * k, .09 * k, s, col); [m.rod((x + q * .07 * k, y + 2.4 * k, z - 1.05 * k), (x + q * .09 * k, y + 2.62 * k, z - 1.05 * k), .05 * k, .01, 4, col) for q in (-1, 1)]
@@ -371,8 +380,11 @@ def carrousel(far):      # the small arch of the court: rose columns, three ways
     for x, w, spr in hs: vault(m, x, w, spr, 0, D, far, glow=.55)
     return m
 def quadriga(far):
-    m = M(97); n = 0; m.box(0, 15.2, 0, 9, .7, 6, LIGHT); br = '#7d9a80'; [horse(m, -2.7 + i * 1.8, 15.9, -.9 - (.35 if i in (1, 2) else 0), 1.45, br, far, i % 2) for i in range(4)]; m.lathe(0, 16.5, 2.2, [(.9, 0), (1.1, .5), (1.05, 1.5), (.9, 1.55)], 6 if far else 12, GILT); figure(m, 0, 17.0, 2.1, 3.3, far, GILT); [m.ring(q * 1.25, 16.7, 2.4, .75, .08, 12, GILT, axis=(1, 0, 0), sides=4) for q in (-1, 1)]; [figure(m, q * 4.1, 15.9, .6, 3.0, far, GILT, turn=q) for q in (-1, 1)]
-    for i in range(n, len(m.V)): m.K[i] = (max(m.K[i][0], 95), 0, m.K[i][2], 0)
+    m = M(97); n = 0; m.box(0, 15.2, 0, 9, .7, 6, LIGHT); br = '#a88a4e'
+    for i in range(4):      # four abreast, fanning out from the car
+        i0 = len(m.V); horse(m, 0, 0, -.2, 1.45, br, far, i % 2); t = (1.5 - i) * .30; c, q = math.cos(t), math.sin(t); o = np.array([-2.9 + i * 1.93, 15.9, -.9 - (.5 if i in (1, 2) else 0)]); T = lambda v: np.array([v[0] * c + v[2] * q, v[1], v[2] * c - v[0] * q]); m.V[i0:] = [T(v) + o for v in m.V[i0:]]; m.N[i0:] = [T(v) for v in m.N[i0:]]
+    m.lathe(0, 16.5, 2.2, [(.9, 0), (1.1, .5), (1.05, 1.5), (.9, 1.55)], 6 if far else 12, GILT); figure(m, 0, 17.0, 2.1, 3.3, far, GILT); [m.ring(q * 1.25, 16.7, 2.4, .75, .08, 12, GILT, axis=(1, 0, 0), sides=4) for q in (-1, 1)]; [figure(m, q * 4.1, 15.9, .6, 3.0, far, GILT, turn=q) for q in (-1, 1)]
+    for i in range(n, len(m.V)): m.K[i] = (max(m.K[i][0], 62), 0, m.K[i][2], 0)
     return m
 
 
@@ -453,7 +465,7 @@ def toyboat(kind):
 def chair(far): m = M(170); g = '#4f7a5a'; m.box(0, .42, 0, .44, .04, .42, g); m.quad((-.22, .46, .2), (.22, .46, .2), (.22, .92, .32), (-.22, .92, .32), g, both=True); [m.rod((a * .2, 0, b * .19), (a * .2, .43, b * .19), .018, .018, 4, g) for a in (-1, 1) for b in (-1, 1)]; return m
 def terrace(far, L=6.0):      # the garden's terrace over the river road: a wall of dressed stone, panelled, a balustrade on it
     m = M(180); h = L / 2 + .01; courses(m, -h, h, -1, 2.5, 0, far, -1, .58); bx(m, -h, -h + .7, -1, 2.6, -.22, 0, LIGHT); bx(m, -h, h, 2.5, 2.74, -.22, .5, LIGHT, under=True); bx(m, -h, h, -1, .35, -.14, 0, LIGHT); baluster_run(m, -h + .6, h, 2.74, .1, .95, far, LIGHT, .4); m.box(-h + .3, 2.74, .1, .66, 1.05, .55, LIGHT); m.quad((-h, 2.72, .3), (-h, 2.72, 12), (h, 2.72, 12), (h, 2.72, .3), '#a89a78')
-    pool(m, .35, 1.25, -.02, 2.3, 1.2, np.array(rgb(LIME) * .955), .55); m.lathe(.35, 1.75, -.3, [(.05, 0), (.12, .1), (.17, .42), (.02, .55)], 5, '#ffe2a8', 1)
+    pool(m, .35, 1.2, -.03, 2.7, 1.24, np.array(rgb(LIME) * .955), .5); m.lathe(.35, 1.75, -.3, [(.05, 0), (.12, .1), (.17, .42), (.02, .55)], 5, '#ffe2a8', 1)
     return m
 def urn(far): m = M(181); m.lathe(0, 0, 0, [(.42, 0), (.2, .25), (.2, .4), (.62, .9), (.74, 1.35), (.66, 1.4)], 7 if far else 12, LIGHT); [m.ball(math.cos(i * 1.26) * .32, 1.5, math.sin(i * 1.26) * .32, .3, ['#c2506a', '#d96a7a', '#5a7f42', '#e8a0a8', '#4c7038'][i], 6) for i in range(5)]; return m
 
@@ -467,10 +479,10 @@ def build():
     for k in range(5): keep(f'sn_house{k}', house(k), 1600)
     keep('sn_orsay', orsay_bay, 1600); keep('sn_clock', orsay_clock, 1700); keep('sn_temple', temple, 1600); keep('sn_dome', dome, 1700)
     for k in range(3): keep(f'sn_lv{k}', lv_bay(k), 900)
-    keep('sn_lvpav', lv_pav, 1000); keep('sn_lvgate', lv_gate, 900); keep('sn_pyr', pyramid, 1000); keep('sn_pyr2', smallpyr, 500); keep('sn_basin', basin, 450); keep('sn_clamp', court_lamp, 700); keep('sn_star', star, 300); keep('sn_strip', strip, 260); keep('sn_carr', carrousel, 900); keep('sn_quad', quadriga, 900)
+    keep('sn_lvpav', lv_pav, 1000); keep('sn_lvgate', lv_gate, 900); keep('sn_pyr', pyramid, 1000); keep('sn_pyr2', smallpyr, 500); keep('sn_basin', basin, 450); keep('sn_clamp', court_lamp, 700); keep('sn_star', star, 300); [keep(f'sn_floor{k}', floor(k), 600) for k in range(3)]; keep('sn_carr', carrousel, 900); keep('sn_quad', quadriga, 900)
     for k in range(4): keep(f'sn_riv{k}', rivoli(k), 700)
     keep('sn_rivend', rivoli_end, 700); keep('sn_rail', rail, 330); keep('sn_gate', gate, 420)
-    for k in range(2): keep(f'sn_clip{k}', clipped(k), 420, 1)
+    keep('sn_clip0', clipped(0), 420, 1)
     for k in range(3): keep(f'sn_stat{k}', statue(k), 330, 1)
     keep('sn_pond', pond, 420); [keep(f'sn_toy{k}', toyboat(k), 170) for k in range(4)]; keep('sn_chair', chair, 110, 1); keep('sn_terr', terrace, 420); keep('sn_urn', urn, 200)
 
