@@ -23,7 +23,7 @@ def nuwaraeliya():
     S, END, FIN, R = from_template('nuwaraeliya', 'letras', 'Tea Country', 'Central Province, Sri Lanka',
         'Up through the tea. From Ramboda, where white falls drop beside the road, bend after bend between clipped green bushes that follow every fold of the hills, silver oaks standing over them and pickers’ baskets by the road. '
         'Past the long white factory at Labookellie into the cloud forest at two thousand metres, then down to Nuwara Eliya: gables, hedges and a red-brick post office, a hill station in the morning mist.', 33001,
-        [sight('Ramboda falls', *side_of('nuwaraeliya', 1742, -52), heightM=80, wideM=60, minDeg=4), sight('The tea factory at Labookellie', 7.02432, 80.71915, heightM=18, wideM=80, minDeg=4), sight('The post office', 6.9742, 80.7660, heightM=19, wideM=26, minDeg=3)], stone='#a89a8a', preview=LAB - 700, paved=6.8)
+        [sight('Ramboda falls', *side_of('nuwaraeliya', 1540, 132), heightM=80, wideM=60, minDeg=4), sight('The tea factory at Labookellie', 7.02432, 80.71915, heightM=18, wideM=80, minDeg=4), sight('The post office', 6.9742, 80.7660, heightM=19, wideM=26, minDeg=3)], stone='#a89a8a', preview=LAB - 700, paved=6.8)
     S['kits'] = ['models/nextregions/tea.json', 'models/ascenso/kit.json']
     S['sound'] = {'note': 'water falling beside the road, bulbuls and a barbet in the oaks, a tuk-tuk’s two-stroke, voices from the tea; a bus horn before every bend', 'base': {'woods': .32, 'open': .34}}
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Early, mist in the valleys', 'clouds': 'Cloud on the tea', 'rain': 'Monsoon rain'}, 'mist': {'fromM': 15400, 'toM': 18300, 'rampM': 1500, 'fadeM': 900, 'amount': .5}}
@@ -47,7 +47,7 @@ def nuwaraeliya():
     S['mountainRoad'].update(guardwalls=[{'fromM': 900, 'toM': TOP - 300, 'dropM': 3.2, 'openAtBuildingsM': 12, 'segmentM': 6, 'stones': ['#a39c8c', '#928b7c', '#b0a896']}], waterfalls=[], culverts={'fromM': 600, 'toM': TOP, 'minDepthM': 3, 'maxCount': 18}); S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .5, 'color': '#9a9282', 'courses': True}
     S['raceDay'] = LK.race(FIN, END, [crowd(0, 200, .5, 2, .85, 'Ramboda'), crowd(PAL - 60, PAL + 60, .3, 1, .8, 'Palagolla'), crowd(LAB - 120, LAB + 120, .6, 2, .9, 'Labookellie'), crowd(TOP - 140, TOP + 40, .7, 2, .92, 'The top of the road'), crowd(FIN - 260, END, 1.2, 3, .96, 'Nuwara Eliya')],
                            ['RAMBODA', 'TWO LEAVES', 'AND A BUD', 'NUWARA ELIYA'], 33001, kom=[(TOP, 'The top of the road')])
-    S['boards'] = boards(LK, ('info', 60, 'Tea Country Classic', (f'Nuwara Eliya {END / 1000:.1f} km',)), ('town', 120, 'Ramboda', ()), ('info', 1420, 'Ramboda Falls', ('300 m',)), ('town', PAL - 120, 'Palagolla', ()), ('info', 6000, 'Nuwara Eliya', ('14 km',)), ('info', LAB - 420, 'Labookellie', ('Tea factory', '400 m')), ('info', 12700, 'Nuwara Eliya', ('8 km',)),
+    S['boards'] = boards(LK, ('info', 60, 'Tea Country Classic', (f'Nuwara Eliya {END / 1000:.1f} km',)), ('town', 120, 'Ramboda', ()), ('info', 1180, 'Ramboda Falls', ('300 m',)), ('town', PAL - 120, 'Palagolla', ()), ('info', 6000, 'Nuwara Eliya', ('14 km',)), ('info', LAB - 420, 'Labookellie', ('Tea factory', '400 m')), ('info', 12700, 'Nuwara Eliya', ('8 km',)),
                          ('col', TOP, 'The top of the road', 2012), ('town', TOWN - 60, 'Nuwara Eliya', ()))
     side = I.uphill('nuwaraeliya', .5); up = lambda m: side(m) or 'left'; dn = lambda m: {'right': 'left', 'left': 'right'}[up(m)]; P = S['place']
     # the great things
@@ -62,14 +62,14 @@ def nuwaraeliya():
     P += [put('te_drain', m + d, up(m), 5.7, facing='along', rot=90, clearM=1, unlessBuilt=3) for m in every(1500, 17000, 700) for d in (0, 6, 12, 18)]
     P += [put('te_rows', m, up(m) if k % 3 else dn(m), 16, clearM=0, unlessBuilt=8) for k, m in enumerate(every(2000, 15800, 260))]      # (Classic’s tea: the engine draws its own and leaves these out)
     LK.fill(S, [(700, 15800, [('te_kmpost', 6, 2), ('te_baskets', 9, 3), ('as_banca', 6.5, 2), ('te_tuktukb', 6.8, 2), ('te_stall', 8, 3), ('te_tuktuk', 6.8, 2)]), (15900, TOWN, [('te_stall', 8, 3), ('te_tuktukg', 6.8, 2), ('as_banca', 6.5, 2), ('te_teashop', 8.5, 4)])], 260)
-    S['viewLanes'] = open_view((180, 400, 44), (1500, 1720, 60), (LAB - 900, LAB + 150, 46), (1900, 3300, 34), (13000, 14000, 34))
+    S['viewLanes'] = open_view((1180, 1420, 60), (LAB - 900, LAB + 150, 46), (1900, 3300, 34), (13000, 14000, 34))
     S['paving'] = [pave(0, 260, 9, '#a08c7a'), pave(LAB - 90, LAB + 110, 12, '#a69c8e'), pave(TOWN + 60, END, 10, '#a69e92')]
     S['finishView'].update(bearingDeg=150, liftM=12)
     return S
 
 
 # (which piece of hillside the falls come down: metre, side, metres off the road to the foot of the rock)
-FALLS_AT = [(1742, 'left', 52, 1), (330, 'left', 40, .78)]
+FALLS_AT = [(1540, 'right', 132, .92)]
 
 
 # ====================================================================================== Kotor
