@@ -74,7 +74,7 @@ const SL = (P) => `uniform sampler2D u${P}Map; uniform vec4 u${P}Box; uniform fl
 const lampUniforms = (L, P) => (L ? { [`u${P}Map`]: L.u.uSlMap, [`u${P}Box`]: L.u.uSlBox, [`u${P}K`]: L.u.uSlK } : { [`u${P}Map`]: { value: null }, [`u${P}Box`]: { value: new THREE.Vector4(0, 0, 1, 1) }, [`u${P}K`]: { value: 0 } });
 /** The floor: brick laid in a herringbone down the middle, a stone band, flags to the kerb, rings about the fountain; polished enough to hold the lights. aF: metres from the road's middle, and how much snow has blown in. */
 function floorMaterial(light, round) {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: 0 }), U = lampUniforms(light, 'Fl');
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2.5, polygonOffsetUnits: -2.5 }), U = lampUniforms(light, 'Fl');
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, { uRound: { value: round } });
     s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute vec2 aF; attribute vec3 aBrick; varying vec2 vF, vUv0; varying vec3 vWf, vBrick;').replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvF = aF; vBrick = aBrick; vUv0 = uv; vWf = (modelMatrix * vec4(position, 1.)).xyz;');
