@@ -10,7 +10,7 @@ import numpy as np
 from pittsburgh_kit import M as _M, P, rgb
 import paris.champs_kit as K
 from paris.champs_kit import archface, archring, fig, light, lx, slim, turn
-STONE, SAND, SHADE, PALE, SLATE, GILT, IRON, GLASSD = '#b3a994', '#b89f76', '#7d6e55', '#c6bda9', '#4a525a', '#d9a83e', '#23282c', '#39434c'
+STONE, SAND, SHADE, PALE, SLATE, GILT, IRON, GLASSD = '#b3a994', '#ab9a7a', '#786c57', '#c6bda9', '#4a525a', '#d9a83e', '#23282c', '#39434c'
 LITW, WARM, COOL = '#ffd694', '#ffe2ac', '#dfeaff'; BLUE, WHITE, RED, GREEN, LEAD = '#4f86a8', '#eef0ee', '#a5322c', '#5f7f63', '#7f8d94'
 ASSETS, REACH, FOOT, GLOW = {}, {}, {}, {}
 class M(_M):
@@ -105,19 +105,22 @@ def bay(m, x, w, y0, floors, far, k, col=SAND):      # one bay of the gothic fro
 
 
 def parliament(far):      # 252 m along the river, its front −z; the great square tower at −x end, the slim spire in the middle
-    m = M(2); L, D = 252, 40; lx(m, -L / 2, L / 2, -4, 19.6, 0, D, '#a0875f'); n = 42; w = L / n
+    m = M(2); L, D = 252, 40; lx(m, -L / 2, L / 2, -4, 19.6, 0, D, '#978668'); n = 42; w = L / n
     for i in range(n):
         x = -L / 2 + w * (i + .5); tall = i in (0, 1, 2, 12, 13, 28, 29, 39, 40, 41); fl = (5.6, 6.4, 5.4) + ((5.2,) if tall else ())
-        if tall: lx(m, x - w / 2, x + w / 2, 19, 25.6, 0, 11, '#a0875f'); 
+        if tall: lx(m, x - w / 2, x + w / 2, 19, 25.6, 0, 11, '#978668'); 
         bay(m, x, w, 1.2, fl, far, i)
     m.quad((-L / 2, 20.2, .5), (-L / 2, 29, 20), (L / 2, 29, 20), (L / 2, 20.2, .5), SLATE); m.quad((L / 2, 20.2, D), (L / 2, 29, 20), (-L / 2, 29, 20), (-L / 2, 20.2, D), SLATE)
     for q in (-1, 1): m.add([(q * L / 2, 19.6, 0), (q * L / 2, 29, 20), (q * L / 2, 19.6, D)], [(q, 0, 0)] * 3, rgb(SAND), [0, 1, 2] if q < 0 else [0, 2, 1])
+    def back():      # the side away from the river: courts and halls, seen from the square
+        for i in range(21): bay(m, -L / 2 + 12 * (i + .5), 12, 1.2, (5.6, 6.4, 5.4), 1, i)
+    face(m, L, 180, 0, D, back)
     for x, ww in ((-117, 18), (-48, 12), (48, 12), (117, 18)): pyramid(m, x, 26.2, 6, ww, 11, 10, ww * .55, .5, SLATE)
     for q in (-1, 1):      # the short ends: the north one looks over the bridge
         def end():
             for i in range(6): bay(m, -15 + 6 * i, 6, 1.2, (5.6, 6.4, 5.4), far, i + 60)
         face(m, 36, -90 * q, q * L / 2, D / 2, end)
-    X, Z, H = 98, 40, 68; lx(m, X - 11, X + 11, -4, H, Z - 11, Z + 11, '#a0875f')      # the square tower
+    X, Z, H = 98, 40, 68; lx(m, X - 11, X + 11, -4, H, Z - 11, Z + 11, '#978668')      # the square tower
     for q in range(4):
         r = math.radians(q * 90)
         def t():
@@ -161,14 +164,14 @@ def br_west(far):      # seven green iron arches, level with the street it leave
 
 
 def br_rail(far):      # the railway bridge with its white footbridges hung from leaning masts; its deck 6.6 m over the street
-    m = M(4); L = 330; Y = 6.6; lx(m, 0, L, Y - .9, Y, -8, 8, '#5b6268'); [lx(m, 0, L, Y, Y + 3.2, z - .2, z + .2, '#6a7278') for z in (-8, 8)]
+    m = M(4); L = 330; Y = 6.6; lx(m, -64, L, Y - .9, Y, -8, 8, '#5b6268'); [lx(m, -64, L, Y, Y + 3.2, z - .2, z + .2, '#6a7278') for z in (-8, 8)]; lx(m, -66, -24, -3, Y - .9, -9, 9, '#8a5e4e'); lx(m, -66.5, -23.6, Y - .9, Y - .2, -9.6, 9.6, '#b0a793')
     for j in range(6): x = 34 + (L - 40) * j / 5; [m.lathe(x, -12, z, [(2.6, 0), (2.6, 10), (2, 12), (2, 17.6)], 8, '#8a8378') for z in (-5, 5)]
     for q in (-1, 1):
-        z = q * 13; lx(m, 0, L, Y - .3, Y, z - 2.3, z + 2.3, '#c9ced0'); [rail(m, 0, L, Y, w, '#e8ecee', 1.2) for w in (z - 2.2, z + 2.2)] if not far else lx(m, 0, L, Y, Y + 1.2, z + q * 2.2 - .1, z + q * 2.2 + .1, '#dfe4e6')
+        z = q * 13; lx(m, 8, L, Y - .3, Y, z - 2.3, z + 2.3, '#c9ced0'); [rail(m, 8, L, Y, w, '#e8ecee', 1.2) for w in (z - 2.2, z + 2.2)] if not far else lx(m, 8, L, Y, Y + 1.2, z + q * 2.2 - .1, z + q * 2.2 + .1, '#dfe4e6')
         for j in range(6):
-            x = 34 + (L - 40) * j / 5; t = (x, Y + 25, z + q * 6.5); m.rod((x, Y - 7, z - q * .5), t, .55, .28, 6, WHITE)
-            for d in (-1, 1): [m.rod(t, (x + d * e, Y, z + q * 2), .1 if not far else .16, .1 if not far else .16, 3, '#f4f8ff') for e in ((7, 14, 21, 28) if not far else (14, 27))]
-    for i, v in enumerate(m.V): m.K[i] = (round(255 * (.62 if abs(v[2]) > 9.5 and v[1] > Y - .5 else .05)), 0, 0, 0)
+            x = 34 + (L - 40) * j / 5; t = (x, Y + 15, z + q * 4.5); m.rod((x, Y - 7, z - q * .5), t, .55, .28, 6, WHITE)
+            for d in (-1, 1): [m.rod(t, (x + d * e, Y, z + q * 2), .1 if not far else .16, .1 if not far else .16, 3, '#f4f8ff') for e in ((9, 18, 27) if not far else (14, 27))]
+    for i, v in enumerate(m.V): m.K[i] = (round(255 * (.5 if abs(v[2]) > 9.5 and v[1] > Y - .5 else .05)), 0, 0, 0)
     if not far: [m.box(x, Y + .5, 0, 18, 2.9, 3, '#e8e4da') for x in (90, 109, 128, 147, 166)]; [m.box(x + d, Y + 1.7, z, 1.8, 1.0, .1, LITW, glow=.9) for x in (90, 109, 128, 147, 166) for d in np.arange(-7, 8, 2.8) for z in (-1.53, 1.53)]
     return m
 
@@ -359,20 +362,20 @@ def adm_arch(far):      # a palace over the road: one great arch the ride goes u
     m = M(17); H, D = 26, 17; T = 14.4; k = 12 if not far else 7
     def bays(half, spr, w, x):      # the pierced wall about an opening, front, back and inside
         for a, z in ((0, -D / 2), (180, D / 2)):
-            n = len(m.V); archface(m, half, spr, T, -.0, STONE, k); archring(m, half, 1.0, spr, -.5, 0, PALE, k); [lx(m, e * (half + w / 2) - w / 2, e * (half + w / 2) + w / 2, 0, T, 0, .6, STONE) for e in (-1, 1)]; turn(m, n, a, x, 0, z)
-        A = np.linspace(0, np.pi, k + 1); p = lambda t, z: (x - math.cos(t) * half, spr + math.sin(t) * half, z); [m.quad(p(a, -D / 2), p(b, -D / 2), p(b, D / 2), p(a, D / 2), '#b9b09c') for a, b in zip(A, A[1:])]
-        for e in (-1, 1): xx = x + e * half; m.quad((xx, 0, -D / 2), (xx, spr, -D / 2), (xx, spr, D / 2), (xx, 0, D / 2), '#b9b09c', both=True)
-    bays(11, 2.6, 3.2, 0); [bays(2.6, 5.4, 2.2, q * 19) for q in (-1, 1)]; [lx(m, *sorted((q * 23.8, q * 30)), 0, T, -D / 2, D / 2, STONE) for q in (-1, 1)]; lx(m, -30, 30, T, H, -D / 2, D / 2, '#a69c88')
+            n = len(m.V); archface(m, half, spr, T, -.0, '#9f9683', k); archring(m, half, 1.0, spr, -.5, 0, '#b0a793', k); [lx(m, e * (half + w / 2) - w / 2, e * (half + w / 2) + w / 2, 0, T, 0, .6, '#9f9683') for e in (-1, 1)]; turn(m, n, a, x, 0, z)
+        A = np.linspace(0, np.pi, k + 1); p = lambda t, z: (x - math.cos(t) * half, spr + math.sin(t) * half, z); [m.quad(p(a, -D / 2), p(b, -D / 2), p(b, D / 2), p(a, D / 2), '#8f8674') for a, b in zip(A, A[1:])]
+        for e in (-1, 1): xx = x + e * half; m.quad((xx, 0, -D / 2), (xx, spr, -D / 2), (xx, spr, D / 2), (xx, 0, D / 2), '#8f8674', both=True)
+    bays(11, 2.6, 3.2, 0); [bays(2.6, 5.4, 2.2, q * 19) for q in (-1, 1)]; [lx(m, *sorted((q * 23.8, q * 30)), 0, T, -D / 2, D / 2, '#9f9683') for q in (-1, 1)]; lx(m, -30, 30, T, H, -D / 2, D / 2, '#968d7b')
     for a, z in ((0, -D / 2), (180, D / 2)):
         def f():
-            lx(m, -30.3, 30.3, T, T + .9, -1, 0, PALE); lx(m, -30.6, 30.6, H - 1, H, -1.3, .3, PALE); lx(m, -30, 30, H, H + 1.3, -.4, 0, PALE)
-            for i in range(15): x = -28 + 4 * i; pane(m, x, T + 2, 1.6, 3.4, -.05, LITW, lit(i, .75)); pane(m, x, T + 7, 1.5, 2.6, -.05, LITW, lit(i + 20, .5)); lx(m, x - 2.3, x - 1.7, T + .9, H - 1, -.4, 0, PALE)
-            [m.lathe(x, 0, -1.2, [(.95, 0), (.75, 1), (.65, 12.6), (1, 13.6)], 8, PALE) for x in (-15.2, -12.4, 12.4, 15.2)]
+            lx(m, -30.3, 30.3, T, T + .9, -1, 0, '#b0a793'); lx(m, -30.6, 30.6, H - 1, H, -1.3, .3, '#b0a793'); lx(m, -30, 30, H, H + 1.3, -.4, 0, '#b0a793')
+            for i in range(15): x = -28 + 4 * i; pane(m, x, T + 2, 1.6, 3.4, -.05, LITW, lit(i, .75)); pane(m, x, T + 7, 1.5, 2.6, -.05, LITW, lit(i + 20, .5)); lx(m, x - 2.3, x - 1.7, T + .9, H - 1, -.4, 0, '#b0a793')
+            [m.lathe(x, 0, -1.2, [(.95, 0), (.75, 1), (.65, 12.6), (1, 13.6)], 8, '#b0a793') for x in (-15.2, -12.4, 12.4, 15.2)]
         face(m, 60, a, 0, z, f)
     for q in (-1, 1):
-        n = len(m.V); lx(m, -14, 14, -2, H - 3, 0, D - 3, '#a69c88'); front(m, 28, H - 3, 7, far, q * 9); turn(m, n, q * 24, q * 42.4, 0, -D / 2 - 5.5 + (0))
+        n = len(m.V); lx(m, -14, 14, -2, H - 3, 0, D - 3, '#968d7b'); front(m, 28, H - 3, 7, far, q * 9); turn(m, n, q * 24, q * 42.4, 0, -D / 2 - 5.5 + (0))
         n = len(m.V); face(m, 28, 180, 0, D - 3, lambda: front(m, 28, H - 3, 7, 1, q * 4)); turn(m, n, q * 24, q * 42.4, 0, -D / 2 - 5.5)
-    flood(m, .26, .34, tint=.16, warm='#ffd59a'); return m
+    flood(m, .2, .28, tint=.1, warm='#ffd59a'); return m
 
 
 def column(far):
@@ -401,6 +404,15 @@ def gallery(far):      # the long gallery at the head of the square, a portico a
     lx(m, -17, 17, -2, 3.4, -11, 0, STONE); [m.lathe(x, 3.4, z, [(1.05, 0), (.85, 1), (.75, 10), (1.1, 11)], 9 if not far else 5, PALE) for x in np.linspace(-14.6, 14.6, 8) for z in (-9.6,)]; lx(m, -16.4, 16.4, 14.4, 17, -10.8, 1, PALE); pediment(m, 0, 17, 32, 5, -10.6, 2); [lx(m, -17 + j, 17 - j, 0, 0, -11 - 1, -11, PALE) for j in range(0)]
     lx(m, -14, 14, 3.4, 14.4, -2, -1.6, '#6f6656', .28); [lx(m, -12, 12, -.5 + .5 * j, .5 * j, -16 + .8 * j, -11, '#cfc7b6') for j in range(7)]
     m.lathe(0, 17, 12, [(8, 0), (8, 5), (8.4, 5.6), (7.6, 6), (7, 9), (4.6, 12), (1.4, 13.4), (1.2, 16), (.1, 18)], 16 if not far else 8, LEAD); [m.lathe(q * 68, H, 6, [(2.4, 0), (2.4, 4), (2.7, 4.4), (2, 6.4), (.1, 8)], 10, STONE) for q in (-1, 1)]; flood(m, .3, .34, tint=.16, warm='#ffd59a'); return m
+
+
+def square(far):      # the great square's own floor: pale stone in fields, a dark band, broad steps up to the gallery
+    m = M(29); W, D = 128, 92; m.quad((-W / 2, 0, -D / 2), (-W / 2, 0, D / 2), (W / 2, 0, D / 2), (W / 2, 0, -D / 2), '#a29b8d'); lx(m, -W / 2, W / 2, -1.5, -.01, -D / 2, D / 2, '#8f887a')
+    for x in np.arange(-W / 2, W / 2 + 1, 16): lx(m, x - .3, x + .3, 0, .02, -D / 2, D / 2, '#837c70')
+    for z in np.arange(-D / 2, D / 2 + 1, 15.3): lx(m, -W / 2, W / 2, 0, .02, z - .3, z + .3, '#837c70')
+    for j in range(6): lx(m, -W / 2 + 14, W / 2 - 14, .2 * j, .2 * j + .2, D / 2 - 7 + 1.2 * j, D / 2 + 3, '#b0a998' if j % 2 else '#a8a191')
+    for x in np.arange(-W / 2 + 4, W / 2 - 2, 5.5) if not far else (): m.lathe(x, 0, -D / 2 + .8, [(.24, 0), (.2, .8), (.26, .9), (.05, 1.1)], 7, '#4a4a48')
+    return m
 
 
 # ---------------------------------------------------------------------------------------------------------------- the river
@@ -465,11 +477,13 @@ def main():
     for n, f in (('west', br_west), ('rail', br_rail), ('stone', br_stone), ('red', br_red), ('flat', br_flat)): keep(f'lk_bridge_{n}', f, 3000)
     keep('lk_tower', tower_bridge, 5200, [70, '#ffd9a8', .9]); keep('lk_leaf', leaf, 5200); keep('lk_white', white_tower, 3200, [44, '#ffdcae', 1.0]); keep('lk_wall', tw_wall, 900); keep('lk_round', tw_round, 1100, [18, '#ffcf8a', .8]); keep('lk_dome', dome, 6400, [80, '#ffdcae', .8])
     keep('lk_palace', palace, 2600, [60, '#ffd59a', 1.0]); keep('lk_gates', gates, 700); keep('lk_memorial', memorial, 2000, [26, '#ffdcae', 1.0]); keep('lk_arch', adm_arch, 2200, [44, '#ffd59a', 1.0]); keep('lk_column', column, 2600, [22, '#ffdcae', .9]); keep('lk_lion', lion, 500); keep('lk_basin', basin, 700, [18, '#bfeee6', .9]); keep('lk_gallery', gallery, 1400, [50, '#ffd59a', .8])
-    keep('lk_wheel', wheel, 5200); keep('lk_legs', legs, 5200); keep('lk_needle', needle, 900, [14, '#ffc890', 1.0]); keep('lk_monument', monument, 2200, [20, '#ffdcae', .9])
+    keep('lk_square', square, 900); keep('lk_wheel', wheel, 5200); keep('lk_legs', legs, 5200); keep('lk_needle', needle, 900, [14, '#ffc890', 1.0]); keep('lk_monument', monument, 2200, [20, '#ffdcae', .9])
     for i in range(4): keep(f'lk_glass{i + 1}', glass(i), 6400)
     os.makedirs(P('models/london'), exist_ok=True); out = P('models/london/sights.json'); json.dump({'format': 'street-kit-2', 'note': 'London, the landmarks: tools/london/kit.py', 'assets': ASSETS, 'glow': GLOW, 'reach': REACH, 'foot': FOOT}, open(out, 'w'), separators=(',', ':'))
     for n, q in ASSETS.items(): print(f'{n:15}', *[len(base64.b64decode(w['i'])) // 6 for w in q], 'triangles', len(gzip.compress(json.dumps(q).encode(), mtime=0)) // 1024, 'KB')
     print(os.path.getsize(out) // 1024, 'KB,', len(gzip.compress(open(out, 'rb').read(), mtime=0)) // 1024, 'KB zipped')
+
+    from pack_kit import pack; pack(out)
 
 
 if __name__ == '__main__': main()

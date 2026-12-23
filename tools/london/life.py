@@ -28,13 +28,15 @@ def apply(S, api):
     BR = (2450, 2935, 3905); clear = lambda s: s > 2120 and all(abs(b - s) > 26 for b in BR) and not 2680 < s < 2745
     for i in range(1, n): 
         s = EMB[0] + 12 * i
-        if i % 3 == 0 and clear(s): tree(s, 1, 8.3, ('platane0', 'platane1')[i % 2], .62)
+        if i % 3 == 0 and clear(s) and not 2380 < s < 2900: tree(s, 1, 8.3, ('platane0', 'platane1')[i % 2], .62)
         elif i % 3 == 1 and i % 2: items.append(it('bench', round(s + 5, 1), 'right', lat=11.6, r=.1, rot=180))
     for s in range(1900, 2390, 17): tree(s, -1, 9.2 if s % 34 else 16, ('platane0', 'platane1')[s % 2], .68) if not mouth(s, -1, 5) else None
-    for s in range(8440, 9850, 18): tree(s, 1, 8.4, ('platane0', 'platane1')[s % 2], .66) if not mouth(s, 1, 5) and all(abs(b - s) > 30 for b in (8450, 9419, 9905)) else None
+    for s in range(8440, 9540, 18): tree(s, 1, 8.4, ('platane0', 'platane1')[s % 2], .66) if not mouth(s, 1, 5) and all(abs(b - s) > 30 for b in (8450, 9419, 9905)) else None
     for s in range(8470, 9840, 23): tree(s, 1, 19 + 7 * R.random(), ('tilleul0', 'platane1', 'ash0')[s % 3], .62) if not mouth(s, 1, 7) and all(abs(b - s) > 34 for b in (8450, 9419, 9905)) else None
+    for s in range(8076, 8300, 24): tree(s, 1, 17 + 15 * (s % 5) / 4, ('ash0', 'tilleul0')[s % 2], .42)
+    for k, s in enumerate(range(8066, 8306, 7)): tree(s, 1, 29 + 9 * (k % 3), 'hazel', .55 + .2 * (k % 2)) if k % 9 else None
     # ---- lamps of the streets
-    for a, b, sides in ((950, 1050, (1, -1)), (1062, 1630, (1, -1)), (1650, 1845, (1, -1)), (1890, 2390, (-1,)), (4245, 5635, (1,)), (5645, 5785, (1, -1)), (5795, 6055, (1, -1)), (6065, 6455, (1, -1)), (6465, 6600, (1, -1)), (6615, 8415, (1,)), (8425, 9850, (1,)), (9905, 10240, (1, -1)), (10345, 10420, (1,)), (11270, 11610, (1, -1))): along_kerb('li_twin', a, b, 28, sides, .7, .5, rot=90)
+    for a, b, sides in ((950, 1050, (1, -1)), (1062, 1630, (1, -1)), (1650, 1845, (1, -1)), (1890, 2390, (-1,)), (4245, 5635, (1,)), (5645, 5740, (1,)), (5748, 5785, (1, -1)), (5795, 6055, (1, -1)), (6065, 6455, (1, -1)), (6465, 6600, (1, -1)), (6615, 8415, (1,)), (8425, 9850, (1,)), (9905, 10240, (1, -1)), (10345, 10420, (1,)), (11270, 11610, (1, -1))): along_kerb('li_twin', a, b, 28, sides, .7, .5, rot=90)
     # ---- the Mall: flags, planes in two rows, lamps
     for a, b in ((30, 836), (10446, 11255)):
         along_kerb('li_flag', a, b, 34, (1,), 1.0, .5, face='along', rot=0); along_kerb('li_twin', a + 17, b - 17, 34, (1,), 1.0, .5, rot=90)
@@ -43,7 +45,7 @@ def apply(S, api):
     # ---- Whitehall: the guards, the phone boxes, buses that wait
     for s in (1203, 1219): items += [it('li_sentry', s, 'right', lat=12.6, r=.5), it('li_guard', s + 1.5, 'right', lat=11.8, r=.4)]
     for i in range(5): stand('li_phone', 1356 + 1.15 * i, 1, 12.2, .6)
-    for s, sd in ((1112, -1), (1405, 1), (1512, -1)): stand('li_bus', s, sd, 5.75, 6, face='along', rot=0 if sd < 0 else 180)
+    for s, sd in ((1112, -1), (1512, -1)): stand('li_bus', s, sd, 5.9, 6, face='along', rot=0 if sd < 0 else 180)
     for s, sd in ((1290, 1), (1300, 1), (5000, 1), (5007, 1), (5330, 1), (7415, 1), (8210, 1)): stand('li_cab', s, sd, 5.35, 3, face='along', rot=180)
     for s, sd in ((1090, 1), (1500, 1), (1790, -1), (4600, 1), (5600, 1), (6290, -1), (7200, 1), (7800, 1), (9950, 1), (10150, -1)): stand('li_post', s, sd, kerb(s, sd) + 1.0, .5)
     for s, sd in ((1470, -1), (1950, -1), (4800, 1), (7000, 1), (7650, 1), (8900, 1), (10050, 1)): stand('li_stop', s, sd, kerb(s, sd) + 1.4, 2.4)
@@ -54,7 +56,7 @@ def apply(S, api):
             q = c - 3.4 if sd > 0 else c + 3.4; items.append(it('li_beacon', round(q, 1), 'right' if sd > 0 else 'left', lat=round(kerb(min(q, END - 1), sd) + .5, 2), r=.3))
     # ---- flowers, benches, bicycles, small tables: something else every few metres
     SET = {'state': ('li_box', 'bench', 'li_box', 'borne', 'li_box'), 'city': ('bikes', 'li_box', 'bench', 'cafe', 'li_box', 'scooter', 'cafe'), 'back': ('bikes', 'cafe', 'li_box', 'scooter', 'cafe', 'bikes'), 'river': ('bench', 'li_box', 'bikes', 'bench', 'li_box')}; WIDE = {'li_box': (1.0, 1.3), 'bench': (1.1, 1.0), 'borne': (.4, .6), 'bikes': (2.1, 1.3), 'cafe': (1.7, 3.0), 'scooter': (.7, 1.2)}
-    for a, b, set_, gap, sides in ((950, 1050, 'state', 11, (1, -1)), (1065, 1625, 'state', 17, (1, -1)), (1890, 2385, 'river', 24, (-1,)), (4250, 5630, 'city', 13, (1,)), (5650, 5780, 'city', 12, (1, -1)), (6070, 6450, 'back', 9, (1, -1)), (6620, 7980, 'city', 13, (1,)), (8000, 8410, 'city', 15, (1,)), (8430, 9840, 'river', 27, (1,)), (9905, 10240, 'city', 13, (1, -1))):
+    for a, b, set_, gap, sides in ((950, 1050, 'state', 11, (1, -1)), (1065, 1625, 'state', 17, (1, -1)), (1890, 2385, 'river', 24, (-1,)), (4250, 5630, 'city', 13, (1,)), (5650, 5780, 'city', 16, (1,)), (6070, 6450, 'back', 9, (1, -1)), (6620, 7980, 'city', 13, (1,)), (8000, 8056, 'city', 15, (1,)), (8066, 8306, 'river', 21, (1,)), (8318, 8410, 'city', 15, (1,)), (8430, 9840, 'river', 27, (1,)), (9905, 10240, 'city', 13, (1, -1))):
         for sd in sides:
             s, k = a, 0
             while s < b:
@@ -72,6 +74,10 @@ def apply(S, api):
     mid = [(-1500, 1500), (-1010, 900), (-960, 600), (-930, 330), (-860, 90), (-720, -110), (-520, -250), (-250, -360), (0, -392), (260, -390), (560, -382), (860, -350), (1140, -280), (1420, -215), (1700, -120), (1950, -40)]; ll = lambda P: [M.ll(*p) for p in P]; off = lambda k: [tuple(np.array(p) + np.array([(q[1] - p[1]), -(q[0] - p[0])]) / math.dist(p, q) * k) for p, q in zip(mid, mid[1:])]
     for asset, k, v, o, rev in (('li_boat', 34, 8.5, 300, False), ('li_boat', -28, 8, 1500, True), ('li_boat', 40, 8, 2600, False), ('li_barge', -8, 3, 900, True), ('li_barge', 10, 3.2, 2400, False)): P = off(k); movers.append({'kind': 'line', 'cars': [asset], 'path': ll(P[::-1] if rev else P), 'y': WATER + .1, 'speed': v, 'offsetM': o, 'restM': 60})
     for s, l, a in ((2600, 27, 'li_steamer'), (3290, 27, 'li_steamer'), (3640, 25, 'li_barge'), (2230, 24, 'li_boat')): u = M.dir(s); items.append({'asset': a, 'atM': s, 'side': 'right', 'lat': l, 'r': .1, 'xz': [round(float(v), 2) for v in M.off(s, l)], 'yaw': round(rot(*u), 1), 'y': WATER + .1})
+    from london.sights import DECKS
+    for k, (o, d, y) in enumerate(DECKS):      # buses over the bridges
+        n = np.array([-d[1], d[0]])
+        for q, rev in ((4.5, False), (-4.5, True)): P = [o + d * t + n * q for t in (-18, 150, 312)]; movers.append({'kind': 'line', 'cars': ['li_bus'], 'path': ll(P[::-1] if rev else P), 'y': round(y + .05, 2), 'speed': 7, 'offsetM': 90 + 140 * k + (60 if rev else 0), 'restM': 90})
     B = S['drawbridge']; bx, bz = (float(v) for v in M.xy(*B['at'])); e = np.array([.985, .17]); P = [np.array([bx, bz]) + e * t for t in (230, 60, 0, -110, -330, -620)]; P[-1] = P[-1] + [0, -40]; B['ship'] = {'asset': 'li_ship', 'path': ll(P), 'y': WATER + .1, 'mps': 6.5, 'scale': 1.15, 'gateM': 120, 'clearM': 330}
     # ---- people
     P = S['streetPeople']; P.update(smooth=1, look={'shorts': .2, 'skirts': .22, 'jackets': .3, 'packs': .14, 'caps': .08, 'hoodies': .06, 'shirts': ['#f4f1e8', '#2b4a78', '#a5322c', '#e9c04c', '#4f7f6b', '#7fa6c9', '#23262d', '#c9a0a8']})

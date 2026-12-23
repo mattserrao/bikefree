@@ -19,13 +19,16 @@ ST = [
     (1846, 1880, 7, 5.4, 'none', 7, 6, 'stone'),
     (1880, 2396, 6.6, 5.9, 'none', 6.6, 6, 'lawn'),        # Victoria Embankment, alone
     (2396, 4236, 6.6, 5.9, 'none', 't', 0, 'none'),
-    (4236, 5640, 6.4, 4.6, 'stone', 't', 0, 'none'),       # Upper and Lower Thames Street
-    (5640, 5790, 6.4, 5, 'stone', 6.4, 5, 'stone'),        # Byward Street
+    (4236, 5424, 6.4, 4.6, 'stone', 't', 0, 'none'),       # Upper and Lower Thames Street
+    (5424, 5745, 6.4, 5.4, 'lawn', 't', 0, 'none'),        # the open bank before the Tower
+    (5745, 5790, 6.4, 5.4, 'lawn', 6.4, 5, 'stone'),        # Byward Street
     (5790, 6060, 6.6, 6, 'lawn', 6.6, 6, 'stone'),         # Tower Hill
     (6060, 6460, 5.4, 4.4, 'stone', 5.4, 4.4, 'stone'),    # the City's back streets
-    (6460, 6610, 6.4, 5, 'stone', 6.4, 5, 'stone'),
-    (6610, 7990, 6.4, 4.6, 'stone', 't', 0, 'none'),
-    (7990, 8420, 6.6, 6, 'stone', 't', 0, 'none'),
+    (6460, 6606, 6.4, 5, 'stone', 6.4, 5, 'stone'),
+    (6606, 7990, 6.4, 4.6, 'stone', 't', 0, 'none'),
+    (7990, 8060, 6.6, 6, 'stone', 't', 0, 'none'),
+    (8060, 8310, 6.6, 6, 'lawn', 't', 0, 'none'),          # the garden below St Paul's
+    (8310, 8420, 6.6, 6, 'stone', 't', 0, 'none'),
     (8420, 9852, 6.6, 6, 'lawn', 't', 0, 'none'),          # the Embankment, home: the Temple's lawns, the gardens
     (9852, 9900, 6.6, 6, 'stone', 7, 5, 'stone'),
     (9900, 10250, 6.8, 6, 'stone', 6.8, 6, 'stone'),       # Northumberland Avenue
@@ -35,6 +38,7 @@ ST = [
     (11262, 11619, 7, 6, 'stone', 7, 6, 'stone'),          # round the Memorial
 ]
 SKIP = {149.4, 4902.8}
+SWAPS = [(742, 846), (2796, 2914), (3074, 3126), (3158, 3208), (4852, 5168)]
 
 
 def stretches():
@@ -43,6 +47,14 @@ def stretches():
         b = min(b, round(M.end, 1))
         if l != 't': out.append(dict(fromM=a, toM=b, left=l, right=r, walkL=wl, walkR=wr, beyondL=bl, beyondR=br)); continue
         out.append(dict(fromM=a, toM=b, left=3.5, right=r, walkL=0, walkR=wr, beyondL='none', beyondR=br))      # (the two lines lie within 4 m of each other: what is laid once lies under both)
+    # where the two lines cross and change sides (they lie within 2 m of each other), what is on the right of one is nearest to the other: there each lays its left side as well
+    def cut(a, b, left):
+        for q in list(out):
+            u, v = max(a, q['fromM']), min(b, q['toM'])
+            if v - u < 1: continue
+            i = out.index(q); out[i:i + 1] = [{**q, 'fromM': x, 'toM': y, **({k: left[n] for k, n in (('left', 'right'), ('walkL', 'walkR'), ('beyondL', 'beyondR'))} if x == u else {})} for x, y in ((q['fromM'], u), (u, v), (v, q['toM'])) if y - x > .01]
+    of = lambda m: dict(next(q for q in out if q['fromM'] <= m < q['toM']))
+    for a, b in SWAPS: c, d = sorted((round(twin(a), 1), round(twin(b), 1))); there, here = of((c + d) / 2), of((a + b) / 2); cut(a, b, there); cut(c, d, here)
     return out
 
 
@@ -70,18 +82,19 @@ def apply(S, api):
     END, z = api['END'], api['z']
     # ---- the old way goes: blocks by building kit, the cracked paving, cows in the City, the standing models (each comes back in its own part)
     for k in ('buildingKit', 'homes', 'frontRow', 'treeRows'): S.pop(k, None)
-    pv = lambda a, b, r=36, c='#a9a498', **o: {'fromM': a, 'toM': b, 'reachM': r, 'color': c, 'pattern': 'plain', 'cellM': 5, **o}; S['paving'] = [pv(0, 850, 13, '#b3a084'), pv(850, 1640), pv(1640, 1772, 15), pv(1772, 1880), pv(1880, 2400, 13), pv(4236, 6500), pv(6500, 8420), pv(8420, 9850, 13), pv(9850, 10430), pv(10430, 11262, 13, '#b3a084'), pv(11262, END, 30)]; S['andenes']['zones'] = []; S['life'] = {'kit': 'wildlife', 'name': 'London', 'ravens': 6, 'eagles': 0, 'moments': []}; S['streetFurniture'] = False
+    pv = lambda a, b, r=36, c='#a9a498', **o: {'fromM': a, 'toM': b, 'reachM': r, 'color': c, 'pattern': 'plain', 'cellM': 5, **o}; S['paving'] = [pv(0, 850, 13, '#b3a084'), pv(850, 1640), pv(1640, 1772, 15), pv(1772, 1880), pv(1880, 2400, 13), pv(4300, 5420), pv(5420, 6060, 13), pv(6060, 6500), pv(6500, 8056), pv(8056, 8314, 13), pv(8314, 8420), pv(8420, 9850, 13), pv(9850, 10430), pv(10430, 11262, 13, '#b3a084'), pv(11262, END, 30)]; S['andenes']['zones'] = []; S['life'] = {'kit': 'wildlife', 'name': 'London', 'ravens': 6, 'eagles': 0, 'moments': []}; S['streetFurniture'] = False
     S['place'][:] = [q for q in S['place'] if q['asset'] not in ('ld_flag', 'ld_lamp', 'ld_redbus', 'ld_blackcab', 'gb_phone', 'gb_postbox', 'ld_city1', 'ld_city2', 'ld_city3', 'ld_city4')]
     S['scrub'] = {**S['scrub'], 'perHa': 0}; S['treeTileM'] = 384; S['verge']['markers'] = {'units': 'km', 'style': 'fr', 'climbs': []}
     # ---- the ground: roofs shaved off, held to the street's own height, the river between its walls
     ride = [[*M.ll(*M.at(s)), round(M.y(s) - .3, 1)] for s in (*range(60, 5900, 190), 6050, 6200, 6400)]; south = [[*M.ll(*M.off(s, l)), 4.6] for s, l in ((1900, 420), (2150, 400), (2400, 420), (2750, 430), (3100, 430), (3500, 420), (3850, 400), (4200, 420), (4600, 430), (5000, 430), (5400, 420))]
     S['terrainBuild'].update(padM=9000, bareEarthM=120, spotHeights=ride + south, spotReachM=170, waterFile='tools/london/thames.json', minLakeHa=3); la, lo = M.ll(*M.off(3000, 150)); S['terrainBuild']['lakeLevels'] = [{'lat': la, 'lon': lo, 'level': 1.2, 'belowM': .01, 'aboveM': .01}]
+    S['terrainBuild']['openSides'] = [{'points': [[*M.ll(*M.at(s)), round(M.y(s), 2), round(float(sd * M.right(s)[0]), 3), round(float(-sd * M.right(s)[1]), 3)] for s in range(6, int(END) - 4, 14)], 'outM': 34, 'slope': .02} for sd in (1, -1)]      # (no hump of the elevation model through a pavement)
     S['palette'].update(water='#566a62', shallowWater='#6a7a6c')
     # ---- one carriageway
-    A = S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'chunkM': 640, 'asphalt': '#76767a', 'walk': '#aca79c', 'kerb': '#c6c1b6', 'stone': '#b5afa2', 'gravel': '#b9a68c', 'lawn': '#6f8f45', 'stretches': stretches(), 'junctions': [], 'streets': streets(), 'stops': [], 'sills': []}
+    A = S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'chunkM': 640, 'asphalt': '#76767a', 'walk': '#aca79c', 'kerb': '#c6c1b6', 'stone': '#b5afa2', 'gravel': '#b9a68c', 'lawn': '#6f8f45', 'stretches': stretches(), 'junctions': [], 'streets': streets(), 'stops': [m for a, b in SWAPS for m in (a, b, round(twin(a), 1), round(twin(b), 1))], 'sills': []}
     A['crossings'] = [640, 1090, 1330, 1620, 1800, 2060, 2440, 2960, 3470, 3890, 4700, 5180, 5560, 5880, 6470]
     red = lambda a, b: {'fromM': a, 'toM': b, 'surface': 'fresh', 'tone': 1.05, 'warm': 0, 'edges': False, 'centre': 0}
-    S['road'].update(one=1, summer=1, wear=.8, damp=[[0, .1], [5200, .14], [7000, .4], [9000, .62], [END, .62]], surface='fresh', zones=[red(0, END)], colour=[[0, 868, '#a8604c'], [10412, 11619, '#a8604c']]); S['road'].pop('tint', None)
+    S['road'].update(one=1, summer=1, wear=.8, damp=[[0, .1], [5200, .14], [7000, .4], [9000, .62], [END, .62]], surface='fresh', zones=[red(0, END)], colour=[[0, 868, '#935142'], [10412, 11619, '#935142']]); S['road'].pop('tint', None)
     A['noPaint'] = [[0, 900], [10380, END]]; L = A['lines'] = []
     for a, b in ((1070, 1610), (1890, 2380), (5660, 5860), (5900, 6050), (9905, 10230)): L.append({'fromM': a, 'toM': b, 'lat': 0, 'on': 4, 'every': 10, 'w': .12})
     for a, b in ((1070, 1610), (1890, 4200), (4260, 5620), (6630, 9840), (9905, 10230)): L.append({'fromM': a, 'toM': b, 'lat': 3.4, 'on': 2, 'every': 8, 'w': .1})

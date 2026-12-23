@@ -44,10 +44,10 @@ def bus(far):      # a double-decker, closed at the back
     m = M(6); W, D = 2.5, 10.6; lx(m, -W / 2, W / 2, .35, 4.25, -D / 2, D / 2, RED); lx(m, -W / 2 + .12, W / 2 - .12, 4.25, 4.4, -D / 2 + .3, D / 2 - .3, '#d9d6cf'); wheels(m, (-1.12, 1.12), (-3.3, 3.2))
     for q in (-1, 1):
         def s():
-            for k in range(6): [pane(m, -4.2 + 1.68 * k, y, 1.5, 1.0, -.02, '#ffe6b4', .4) for y in (1.35, 3.0)]
+            for k in range(6): [(pane(m, -4.2 + 1.68 * k, y, 1.5, 1.0, -.02, '#46525a', .10), pane(m, -4.2 + 1.68 * k, y + .74, 1.4, .2, -.03, '#ffdca4', .8)) for y in (1.35, 3.0)]
             lx(m, -D / 2, D / 2, 2.48, 2.62, -.03, 0, '#e9e2cc')
         n = len(m.V); s(); turn(m, n, 90 * q, -q * W / 2, 0, 0)
-    pane(m, 0, 1.3, 2.1, 1.25, -D / 2 - .02, '#2b3a44', .08); pane(m, 0, 3.05, 2.1, 1.0, -D / 2 - .02, '#ffe6b4', .4); pane(m, 0, 2.62, 1.5, .36, -D / 2 - .03, '#ffb53a', .8); [m.box(x, .75, -D / 2 - .02, .3, .2, .05, '#fff4d8', glow=1) for x in (-.9, .9)]; [m.box(x, .8, D / 2 + .02, .2, .3, .05, '#ff3a2a', glow=.9) for x in (-1, 1)]; return m
+    pane(m, 0, 1.3, 2.1, 1.25, -D / 2 - .02, '#2b3a44', .08); pane(m, 0, 3.05, 2.1, 1.0, -D / 2 - .02, '#46525a', .1); pane(m, 0, 2.62, 1.5, .36, -D / 2 - .03, '#ffb53a', .8); [m.box(x, .75, -D / 2 - .02, .3, .2, .05, '#fff4d8', glow=1) for x in (-.9, .9)]; [m.box(x, .8, D / 2 + .02, .2, .3, .05, '#ff3a2a', glow=.9) for x in (-1, 1)]; k = len(m.V); pane(m, 0, 3.05, 1.9, .95, -D / 2 - .02, '#46525a', .1); pane(m, 0, 1.35, 1.7, .95, -D / 2 - .02, '#46525a', .1); lx(m, -1.0, 1.0, 2.45, 2.75, -D / 2 - .03, -D / 2, '#e9e2cc'); lx(m, -1.25, 1.25, .35, .6, -D / 2 - .06, -D / 2, '#2a2c30'); turn(m, k, 180); return m
 def cab(far):
     m = M(7); lx(m, -.88, .88, .3, 1.0, -2.25, 2.25, BLK); m.quad((-.8, 1.0, -1.0), (.8, 1.0, -1.0), (.68, 1.82, -.35), (-.68, 1.82, -.35), '#2a3640', .05, .9, both=True); lx(m, -.7, .7, 1.78, 1.86, -.4, 1.7, BLK); [m.quad((x, 1.0, -1.0), (x, 1.0, 1.95), (x * .86, 1.82, 1.6), (x * .86, 1.82, -.35), '#2a3640', .05, .9, both=True) for x in (-.82, .82)]; m.quad((.8, 1.0, 1.95), (-.8, 1.0, 1.95), (-.68, 1.82, 1.6), (.68, 1.82, 1.6), '#2a3640', .05, .9, both=True)
     m.box(0, 1.86, -.2, .6, .17, .22, '#ffb53a', glow=1); m.box(0, .62, -2.27, .7, .34, .06, '#c9ccce', gloss=.6); wheels(m, (-.8, .8), (-1.4, 1.35), .36); [m.ball(x, .82, -2.24, .13, '#fff4d8', 7, .9) for x in (-.6, .6)]; [m.box(x, .7, 2.26, .14, .2, .04, '#ff3a2a', glow=.8) for x in (-.7, .7)]; return m
@@ -94,7 +94,7 @@ def hull(m, L_, W, H, col, deck, y0=-.8, bow=.42, sheer=.0, n=12):      # bow at
         m.quad((-half(a), top(a) - .3, a), (half(a), top(a) - .3, a), (half(b), top(b) - .3, b), (-half(b), top(b) - .3, b), deck, both=True)
     b = zs[-1]; m.quad((-half(b) * .72, y0, b), (half(b) * .72, y0, b), (half(b), top(b), b), (-half(b), top(b), b), col, both=True); return half, top
 def boat(far):      # the river's fast ferry
-    m = M(19); [hull(turnless := m, 34, 9, 2.0, '#f2f3f1', '#c9ccce')]; lx(m, -3.9, 3.9, 1.8, 4.6, -8, 14, '#f2f3f1'); lx(m, -3.95, 3.95, 2.6, 3.8, -7.9, 13.6, '#ffe6b4', .55); m.quad((-3.8, 4.6, -8), (3.8, 4.6, -8), (2.4, 2.2, -11.4), (-2.4, 2.2, -11.4), '#2a3640', .1, .9, both=True); lx(m, -2.2, 2.2, 4.6, 6.2, -5, 1, '#f2f3f1'); lx(m, -2.25, 2.25, 5.1, 5.8, -5.05, .6, '#2a3640', .1); lx(m, -4.6, 4.6, .9, 1.3, -7, 16.6, '#2b5fa8'); m.box(0, 6.2, 0, .1, 2, .1, WHITE); m.ball(0, 8.3, 0, .16, WHITE, 5, 1); return m
+    m = M(19); [hull(turnless := m, 34, 9, 2.0, '#f2f3f1', '#c9ccce')]; lx(m, -3.9, 3.9, 1.8, 4.6, -8, 14, '#f2f3f1'); lx(m, -3.95, 3.95, 2.6, 3.8, -7.9, 13.6, '#9a8a66', .55); m.quad((-3.8, 4.6, -8), (3.8, 4.6, -8), (2.4, 2.2, -11.4), (-2.4, 2.2, -11.4), '#2a3640', .1, .9, both=True); lx(m, -2.2, 2.2, 4.6, 6.2, -5, 1, '#f2f3f1'); lx(m, -2.25, 2.25, 5.1, 5.8, -5.05, .6, '#2a3640', .1); lx(m, -4.6, 4.6, .9, 1.3, -7, 16.6, '#2b5fa8'); m.box(0, 6.2, 0, .1, 2, .1, WHITE); m.ball(0, 8.3, 0, .16, WHITE, 5, 1); return m
 def barge(far): m = M(20); hull(m, 40, 8, 1.6, '#3a4046', '#5a4a3a', bow=.12); lx(m, -3.4, 3.4, 1.4, 2.6, -16, 10, '#8a4a3a'); lx(m, -2.6, 2.6, 1.4, 5, 13, 18, '#e4ddcd'); lx(m, -2.65, 2.65, 3.4, 4.5, 12.9, 17.6, '#ffd694', .4); return m
 def steamer(far):      # a paddle steamer that has not moved for years: lit decks, a tall funnel
     m = M(21); hull(m, 58, 9.4, 2.6, '#1f2c44', '#8a6a48', sheer=.6); lx(m, -4, 4, 2.4, 4.8, -14, 20, '#efe9dc'); [pane(m, 0, 0, .01, .01, 0) for _ in range(0)]
@@ -126,6 +126,8 @@ def main():
     os.makedirs(P('models/london'), exist_ok=True); out = P('models/london/street.json'); json.dump({'format': 'street-kit-2', 'note': "London's streets and river: tools/london/street_kit.py", 'assets': L.ASSETS, 'glow': L.GLOW, 'reach': L.REACH, 'foot': L.FOOT}, open(out, 'w'), separators=(',', ':'))
     for n, q in L.ASSETS.items(): print(f'{n:12}', *[len(base64.b64decode(w.get('i') or w['j'])) // 6 for w in q], end='  |  ')
     print('\n', os.path.getsize(out) // 1024, 'KB,', len(gzip.compress(open(out, 'rb').read(), mtime=0)) // 1024, 'KB zipped')
+
+    from pack_kit import pack; pack(out)
 
 
 if __name__ == '__main__': main()

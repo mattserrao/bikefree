@@ -383,7 +383,7 @@ export class StylizedTerrain {
       if (BK) { const own = extra; extra = (chunk, K) => { own?.(chunk, K); BK.add(chunk, K, { heightAt, ...(CB.fine ? { floorAt } : {}), low, near: (x, z) => this.index.nearest(x, z, 4000)?.d ?? 1e9 }); }; }
       this.cityBlocks = new m.CityBlocks(this.group, plan, { heightAt: floorAt, cfg: CB, low, extra, light, rooms: m.roomSheet(low, this.renderer), far: data && m.farBlocks(data, CB.far, toLocal, heightAt, { step: low ? 3 : 1, sights: plan.sights }) });
       // [pittsburgh showcase, 22 Dec 2026] the lit city mirrored in its rivers (toolbox/city/river-lights.js)
-      if (CB.riverLights && this.lakeMaterial) { let r = null; yield { wait: import('./toolbox/city/river-lights.js').then((x) => { r = x; }) }; this.riverMap = r.riverLights(this.lakeMaterial, { plan, baked: BK, level: CB.riverLights.level, toLocal, cfg: CB.riverLights }); }
+      if (CB.riverLights && this.lakeMaterial) { let r = null; yield { wait: import('./toolbox/city/river-lights.js').then((x) => { r = x; }) }; this.riverMap = r.riverLights(this.lakeMaterial, { plan, baked: BK, level: CB.riverLights.level, toLocal, cfg: CB.riverLights }); if (CB.riverLights.day) r.followEvening(this.lakeMaterial, CB.riverLights, () => this.duskU?.value); }
       // [tokyo's park] old cherries over the road and the water, and their petals (toolbox/vegetation/sakura-grove.js)
       if (this.config.sakura && this.avenue) {
         let g = null, G = null; yield { wait: import('./toolbox/vegetation/sakura-grove.js').then(async (x) => { g = x; G = await x.loadGrove(); }).catch((e) => { G = null; console.warn(`cherry grove: ${e.message}`); }) };
