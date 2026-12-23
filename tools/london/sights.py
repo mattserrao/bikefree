@@ -32,7 +32,7 @@ def apply(S, api):
     # ---- the river's bridges: from the road's middle (or the quay) to the far bank
     def bridge(kind, p, q, up=0, start=None, s=0):
         d = np.subtract(q, p); d = d / np.hypot(*d)
-        if start is None: t = np.linspace(-90, 160, 501); P = np.array(p) + d * t[:, None]; o = P[int(np.argmin([min(np.hypot(*(M.X[::1] - v).T)) for v in P]))]
+        if start is None: o, d = np.array(M.at(s)), M.right(s)      # (those over the street go straight across it, though the real ones run at a slant: a wall or a pier would stand in the lane)
         else: o = np.array(start, float)
         put(f'lk_bridge_{kind}', *o, along(*d), M.y(s) + .02 + up, s); DECKS.append((o, d, M.y(s) + .02 + {'stone': 7.0, 'red': 6.6, 'flat': 7.4}.get(kind, 0))) if kind in ('stone', 'red', 'flat', 'west') else None; return o, d
     bridge('west', (-1075, 596), (-826, 602), start=(-1096, 594), s=1812); bridge('rail', (-1005, -43), (-714, 98), s=2450); bridge('stone', (-705, -449), (-411, 84), s=2935); bridge('red', (272, -520), (266, -247), s=3905); bridge('flat', (1430, -335), (1357, -8), s=5140)

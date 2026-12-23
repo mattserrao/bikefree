@@ -10,7 +10,10 @@ def apply(S, api):
     prof = lambda s: next(q for q in A['stretches'] if q['fromM'] <= s < q['toM'] + .01); X = A['crossings']; busy = {1: [], -1: []}
     mouth = lambda s, sd, pad=5: any(q['side'] == sd and q['s'] - q['hw'] - pad < s < q['s'] + q['hw'] + pad for q in A['streets']); cross = lambda s, pad=5: any(abs(c - s) < pad for c in X)
     free = lambda s, sd, r: not mouth(s, sd, 3.5 + r) and not cross(s, 3 + r) and not any(abs(a - s) < r + b for a, b in busy[sd])
-    def stand(asset, s, sd, lat, r=.6, **o): busy[sd].append((s, r)); items.append(it(asset, round(float(s), 1), 'right' if sd > 0 else 'left', lat=round(float(lat), 2), r=.5, **o))
+    apart = lambda s, sd, lat: float(np.min(np.hypot(*(M.X - M.off(s, sd * lat)).T))) > min(5.2, lat - .3)      # (clear of every pass, not only of its own)
+    def stand(asset, s, sd, lat, r=.6, **o):
+        if not apart(s, sd, lat): return
+        busy[sd].append((s, r)); items.append(it(asset, round(float(s), 1), 'right' if sd > 0 else 'left', lat=round(float(lat), 2), r=.5, **o))
     kerb = lambda s, sd: prof(s)['right' if sd > 0 else 'left']
     def along_kerb(asset, a, b, step, sides, off, r=.6, **o):
         n = max(1, round((b - a) / step))
@@ -70,6 +73,9 @@ def apply(S, api):
     for m, l in ((5842, 13.8), (5844.5, 15.2), (5847, 14.2), (5851, 17), (5838, 16.2), (5861, 14.6)): items.append(it('li_raven', m, 'right', lat=l, r=.2, rot=R.randint(0, 359), scale=1.5))
     for m, l in ((5835, 14), (5866, 13.6)): items.append(it('li_warder', m, 'right', lat=l, r=.4))
     for s in range(5450, 5780, 26): tree(s, 1, 15 + 4 * (s % 3), 'platane1', .5) if s > 5650 else None
+    # nothing tall under the bridges that cross the street
+    over = [M.at(s) for s in (2450, 2935, 3905, 5140)]; at_ = lambda q: M.off(q['atM'], (1 if q.get('side') == 'right' else -1) * q.get('lat', 0)); items[:] = [q for q in items if not (q['asset'] in ('li_twin', 'li_lamp') and any(abs(float((at_(q) - o) @ M.dir(s))) < 17 and np.hypot(*(at_(q) - o)) < 40 for o, s in zip(over, (2450, 2935, 3905, 5140))))]
+    rows[:] = [q for q in rows if not any(np.hypot(*(M.off(q['fromM'], (1 if q['sides'] == 'right' else -1) * q['lateralM']) - o)) < 26 for o in over)]
     # ---- on the river
     mid = [(-1500, 1500), (-1010, 900), (-960, 600), (-930, 330), (-860, 90), (-720, -110), (-520, -250), (-250, -360), (0, -392), (260, -390), (560, -382), (860, -350), (1140, -280), (1420, -215), (1700, -120), (1950, -40)]; ll = lambda P: [M.ll(*p) for p in P]; off = lambda k: [tuple(np.array(p) + np.array([(q[1] - p[1]), -(q[0] - p[0])]) / math.dist(p, q) * k) for p, q in zip(mid, mid[1:])]
     for asset, k, v, o, rev in (('li_boat', 34, 8.5, 300, False), ('li_boat', -28, 8, 1500, True), ('li_boat', 40, 8, 2600, False), ('li_barge', -8, 3, 900, True), ('li_barge', 10, 3.2, 2400, False)): P = off(k); movers.append({'kind': 'line', 'cars': [asset], 'path': ll(P[::-1] if rev else P), 'y': WATER + .1, 'speed': v, 'offsetM': o, 'restM': 60})

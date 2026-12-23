@@ -10,15 +10,16 @@ WALL = 13.0      # the river wall's middle, metres right of the road, outward fr
 EMB = (1868, 4212)
 # ---- the lap in stretches: from, to, kerb right, pavement right, beyond right, kerb left, pavement left, beyond left. 't': the other pass runs there
 ST = [
-    (0, 850, 8.5, 7, 'gravel', 't', 0, 'none'),            # the Mall, out
-    (850, 940, 6.5, 6, 'stone', 6, 0, 'none'),             # Admiralty Arch
+    (0, 742, 8.5, 7, 'gravel', 't', 0, 'none'),            # the Mall, out
+    (742, 850, 8.5, 7, 'gravel', 8.5, 7, 'gravel'),        # (here the two lines change sides: each lays both of its own)
+    (850, 940, 6.5, 6, 'stone', 6.5, 6, 'stone'),          # Admiralty Arch
     (940, 1056, 7, 7, 'stone', 7, 6, 'stone'),             # Trafalgar Square's south side
     (1056, 1640, 7.2, 6, 'stone', 7.2, 6, 'stone'),        # Whitehall
     (1640, 1772, 7, 6, 'lawn', 7, 6, 'stone'),             # Parliament Square
     (1772, 1846, 7, 6, 'stone', 7, 6, 'stone'),            # Bridge Street
     (1846, 1880, 7, 5.4, 'none', 7, 6, 'stone'),
-    (1880, 2396, 6.6, 5.9, 'none', 6.6, 6, 'lawn'),        # Victoria Embankment, alone
-    (2396, 4236, 6.6, 5.9, 'none', 't', 0, 'none'),
+    (1880, 2440, 6.6, 5.9, 'none', 6.6, 6, 'lawn'),        # Victoria Embankment, alone
+    (2440, 4236, 6.6, 5.9, 'none', 't', 0, 'none'),
     (4236, 5424, 6.4, 4.6, 'stone', 't', 0, 'none'),       # Upper and Lower Thames Street
     (5424, 5745, 6.4, 5.4, 'lawn', 't', 0, 'none'),        # the open bank before the Tower
     (5745, 5790, 6.4, 5.4, 'lawn', 6.4, 5, 'stone'),        # Byward Street
@@ -33,12 +34,13 @@ ST = [
     (9852, 9900, 6.6, 6, 'stone', 7, 5, 'stone'),
     (9900, 10250, 6.8, 6, 'stone', 6.8, 6, 'stone'),       # Northumberland Avenue
     (10250, 10340, 7, 7, 'stone', 7, 5, 'stone'),
-    (10340, 10430, 6.5, 6, 'stone', 6, 0, 'none'),
-    (10430, 11262, 8.5, 7, 'gravel', 't', 0, 'none'),      # the Mall, home
+    (10340, 10430, 6.5, 6, 'stone', 6.5, 6, 'stone'),
+    (10430, 10540, 8.5, 7, 'gravel', 8.5, 7, 'gravel'),
+    (10540, 11262, 8.5, 7, 'gravel', 't', 0, 'none'),      # the Mall, home
     (11262, 11619, 7, 6, 'stone', 7, 6, 'stone'),          # round the Memorial
 ]
 SKIP = {149.4, 4902.8}
-SWAPS = [(742, 846), (2796, 2914), (3074, 3126), (3158, 3208), (4852, 5168)]
+SWAPS = [(2712, 2960)]
 
 
 def stretches():
@@ -91,10 +93,10 @@ def apply(S, api):
     S['terrainBuild']['openSides'] = [{'points': [[*M.ll(*M.at(s)), round(M.y(s), 2), round(float(sd * M.right(s)[0]), 3), round(float(-sd * M.right(s)[1]), 3)] for s in range(6, int(END) - 4, 14)], 'outM': 34, 'slope': .02} for sd in (1, -1)]      # (no hump of the elevation model through a pavement)
     S['palette'].update(water='#566a62', shallowWater='#6a7a6c')
     # ---- one carriageway
-    A = S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'chunkM': 640, 'asphalt': '#76767a', 'walk': '#aca79c', 'kerb': '#c6c1b6', 'stone': '#b5afa2', 'gravel': '#b9a68c', 'lawn': '#6f8f45', 'stretches': stretches(), 'junctions': [], 'streets': streets(), 'stops': [m for a, b in SWAPS for m in (a, b, round(twin(a), 1), round(twin(b), 1))], 'sills': []}
+    A = S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'chunkM': 640, 'asphalt': '#76767a', 'walk': '#aca79c', 'kerb': '#c6c1b6', 'stone': '#b5afa2', 'gravel': '#b9a68c', 'lawn': '#6f8f45', 'stretches': stretches(), 'junctions': [], 'streets': streets(), 'stops': [], 'sills': []}
     A['crossings'] = [640, 1090, 1330, 1620, 1800, 2060, 2440, 2960, 3470, 3890, 4700, 5180, 5560, 5880, 6470]
     red = lambda a, b: {'fromM': a, 'toM': b, 'surface': 'fresh', 'tone': 1.05, 'warm': 0, 'edges': False, 'centre': 0}
-    S['road'].update(one=1, summer=1, wear=.8, damp=[[0, .1], [5200, .14], [7000, .4], [9000, .62], [END, .62]], surface='fresh', zones=[red(0, END)], colour=[[0, 868, '#935142'], [10412, 11619, '#935142']]); S['road'].pop('tint', None)
+    S['road'].update(one=1, summer=1, wear=.8, damp=[[0, .1], [5200, .14], [7000, .4], [9000, .62], [END, .62]], surface='fresh', zones=[red(0, END)], colour=[[a, b, '#935142', [-1800, 200, 640]] for a, b in ((0, 852), (10428, 11619))]); S['road'].pop('tint', None)
     A['noPaint'] = [[0, 900], [10380, END]]; L = A['lines'] = []
     for a, b in ((1070, 1610), (1890, 2380), (5660, 5860), (5900, 6050), (9905, 10230)): L.append({'fromM': a, 'toM': b, 'lat': 0, 'on': 4, 'every': 10, 'w': .12})
     for a, b in ((1070, 1610), (1890, 4200), (4260, 5620), (6630, 9840), (9905, 10230)): L.append({'fromM': a, 'toM': b, 'lat': 3.4, 'on': 2, 'every': 8, 'w': .1})

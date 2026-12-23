@@ -153,6 +153,8 @@ def rail(m, x0, x1, y, z, col, h=1.1, solid=False, glow=0):
     lx(m, x0, x1, y + h - .14, y + h, z - .1, z + .1, col); lx(m, x0, x1, y + .1, y + .24, z - .08, z + .08, col); [lx(m, x - .06, x + .06, y, y + h, z - .06, z + .06, col) for x in np.arange(x0, x1, 2.4)]
 
 
+def under(m, x0, x1, z0, z1, y, col, step=9):      # a deck seen from below (box() has no underside), with its cross-beams
+    m.quad((x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1), col, both=True); [m.quad((x - .3, y - .5, z0), (x - .3, y - .5, z1), (x - .3, y, z1), (x - .3, y, z0), '#6d6a63', both=True) for x in np.arange(x0 + step / 2, x1, step)]
 def globe3(m, x, y, z, h=4.2, col=GREEN, k=1.0): m.lathe(x, y, z, [(.34, 0), (.2, .5), (.12, .9), (.1, h)], 6, col); [m.ball(x + d, y + h + (.25 if not d else -.25), z, .28 * k, '#fff1d0', 6, 1) for d in (-.6, 0, .6)]; m.rod((x - .6, y + h - .5, z), (x + .6, y + h - .5, z), .05, .05, 4, col)
 
 
@@ -173,26 +175,26 @@ def br_rail(far):      # the railway bridge with its white footbridges hung from
             for d in (-1, 1): [m.rod(t, (x + d * e, Y, z + q * 2), .1 if not far else .16, .1 if not far else .16, 3, '#f4f8ff') for e in ((9, 18, 27) if not far else (14, 27))]
     for i, v in enumerate(m.V): m.K[i] = (round(255 * (.5 if abs(v[2]) > 9.5 and v[1] > Y - .5 else .05)), 0, 0, 0)
     if not far: [m.box(x, Y + .5, 0, 18, 2.9, 3, '#e8e4da') for x in (90, 109, 128, 147, 166)]; [m.box(x + d, Y + 1.7, z, 1.8, 1.0, .1, LITW, glow=.9) for x in (90, 109, 128, 147, 166) for d in np.arange(-7, 8, 2.8) for z in (-1.53, 1.53)]
-    return m
+    under(m, -64, L, -8, 8, Y - .88, '#4d5459'); [under(m, 8, L, q * 13 - 2.3, q * 13 + 2.3, Y - .29, '#b9bfc2', 40) for q in (-1, 1)]; return m
 
 
 def br_stone(far):      # long low white arches, five of them, over the street and the river
-    m = M(5); L = 372; Y = 7.0; arcs(m, -2, L - 6, 6, -1.6, 7.0, Y - .5, -12, 12, '#c4c0b5', '#a19d92', far, 4, -10, '#d2cdc0'); lx(m, -30, 0, -2, Y, -12, 12, '#d2cdc0'); [rail(m, -30, L, Y, z, '#e2dfd5', 1.15, True) for z in (-11.8, 11.8)]
+    m = M(5); L = 372; Y = 7.0; arcs(m, -17, L - 6, 6, 1.0, 4.9, Y - .5, -12, 12, '#c4c0b5', '#a19d92', far, 4, -10, '#d2cdc0'); lx(m, -46, -16, -2, Y, -12, 12, '#d2cdc0'); [rail(m, -46, L, Y, z, '#e2dfd5', 1.15, True) for z in (-11.8, 11.8)]
     for x in np.arange(6, L, 31) if not far else (): [m.lathe(x, Y, z, [(.13, 0), (.09, 7)], 5, '#8b9092') or m.box(x, Y + 7, z, 1.1, .16, .5, '#fff1d0', glow=1) for z in (-10.6, 10.6)]
     light(m, lambda x, y, z: .34 if y < Y - .4 else .08, 0, '#cfe0ff', .22); return m
 
 
 def br_red(far):      # five iron arches in red and white on granite piers with pulpits
-    m = M(6); L = 320; Y = 6.6; arcs(m, 20, L, 5, -1.0, 6.0, Y - .6, -14, 14, '#a5423a', '#7a3a36', far, 4.4, -10, '#b9a99a', ribs='#efe6da'); lx(m, -26, 20, Y - 1.1, Y, -14, 14, '#a5423a'); [lx(m, x - 1.6, x + 1.6, -2, Y - 1, -13, 13, '#b9a99a') for x in (-24, 18)]
+    m = M(6); L = 320; Y = 6.6; arcs(m, 20, L, 5, -1.0, 6.0, Y - .6, -14, 14, '#a5423a', '#7a3a36', far, 4.4, -10, '#b9a99a', ribs='#efe6da'); lx(m, -26, 20, Y - 1.1, Y, -14, 14, '#a5423a'); [(m.lathe(x, -2, z, [(1.25, 0), (1.05, .9), (.95, Y - .4), (1.35, Y + .5), (1.35, Y + 1)], 10 if not far else 6, '#b9a99a'), lx(m, x - 1.4, x + 1.4, -2, -1.2, z - 1.4, z + 1.4, '#a5968a')) for x in (-24, 18) for z in (-12, -4, 4, 12)]
     [rail(m, -26, L, Y, z, '#efe6da', 1.3) for z in (-13.8, 13.8)]; lx(m, -26, L, Y - .1, Y + .05, -14, 14, '#77777a')
     for j in range(6): x = 20 + (L - 20) * j / 5; [(m.lathe(x, Y - 7, z, [(2.0, 0), (2.0, 6.4), (2.7, 7.2), (2.7, 9)], 8, '#cdbfb0'), m.lathe(x, -8, z, [(1.7, 0), (1.7, 9)], 8, '#8c4038')) for z in (-15, 15)]
     for x in np.arange(-10, L, 30) if not far else (): [globe3(m, x, Y, z, 4.4, '#a5423a') for z in (-13.6, 13.6)]
-    light(m, lambda x, y, z: .36 if y < Y - .4 else .08, 0, '#ffb9a0', .25); return m
+    light(m, lambda x, y, z: .36 if y < Y - .4 else .08, 0, '#ffb9a0', .25); under(m, -26, 20, -14, 14, Y - 1.08, '#8a4a42'); return m
 
 
 def br_flat(far):      # a plain bridge of three concrete spans, high over the street
-    m = M(7); L = 330; Y = 7.4; arcs(m, 60, L, 3, 0, 4.4, Y - .6, -14, 14, '#c9c5ba', '#a8a498', far, 5, -10, '#bdb8ab'); lx(m, -26, 60, Y - 1.6, Y, -14, 14, '#c9c5ba'); [lx(m, x - .8, x + .8, -2, Y - 1.5, -13, 13, '#bdb8ab') for x in (-24, 12, 34)]; [rail(m, -26, L, Y, z, '#b8b2a6', 1.1, True) for z in (-13.8, 13.8)]
-    [lx(m, -26, L, Y - .5, Y - .3, z - .05, z + .05, '#ff5a48', 1) for z in (-14.1, 14.1)]; light(m, lambda x, y, z: .2, 0, '#ffd0c4', .2); return m
+    m = M(7); L = 330; Y = 7.4; arcs(m, 60, L, 3, 0, 4.4, Y - .6, -14, 14, '#c9c5ba', '#a8a498', far, 5, -10, '#bdb8ab'); lx(m, -26, 60, Y - 1.6, Y, -14, 14, '#c9c5ba'); [(m.lathe(x, -2, z, [(.85, 0), (.8, Y - .9), (1.3, Y + .4)], 10 if not far else 6, '#bdb8ab')) for x in (-24, 13, 34) for z in (-11, 0, 11)]; [rail(m, -26, L, Y, z, '#b8b2a6', 1.1, True) for z in (-13.8, 13.8)]
+    [lx(m, -26, L, Y - .5, Y - .3, z - .05, z + .05, '#ff5a48', 1) for z in (-14.1, 14.1)]; light(m, lambda x, y, z: .2, 0, '#ffd0c4', .2); under(m, -26, 60, -14, 14, Y - 1.58, '#a39f94'); return m
 
 
 # ---------------------------------------------------------------------------------------------------------------- Tower Bridge and the Tower
