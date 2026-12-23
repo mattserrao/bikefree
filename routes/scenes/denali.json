@@ -25,7 +25,6 @@
   "roadStub": {"lengthM": 4, "markings": "it"},
   "rocks": {"kind": "volcanic", "amount": 0.8, "sizeM": 9, "veg": 0.3, "crags": 0.7},
   "scrub": {"kinds": {"bush": 3, "tussock": 2, "bracken": 1}, "perHa": 150, "stones": 0.6, "tufts": 0.6, "tuftTint": [0.86, 0.52, 0.26], "stoneColor": "#8a8178", "tuftMaxM": 1700},
-  "relief": {"amount": 1, "drama": 0.12, "sharpen": 1, "gullyM": 460, "depth": 0.24},
   "sky": {"shafts": 1, "flare": 2},
   "snowLineM": 1700,
   "treelineM": 1010,

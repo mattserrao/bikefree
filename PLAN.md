@@ -4115,3 +4115,10 @@ over Europe). Tried first in a test artifact; owner: "Layout is good", "Alps" fi
 - [x] The new engine: a blue-hour look (`dusk`), street lamps on its road, ground and people, bare winter trees, a race crowd dressed for snow
 - [x] Glances: the chase camera turns slowly to a landmark beside the road (scene `glances`)
 - [ ] Ride it on the Mac: frame rate and motion
+
+## v1.47.0 — Six far places (branch `new-regions-2-test`, 22 Dec)
+(1.46.0 is kept for the 22 new routes, PR #287.) Owner's picks for the globe's emptiest parts and missing biomes; notes: the Project doc `claude/new-regions-2-build-2026-12-22.md`.
+- [x] Hunza (Pakistan), Song-Kul (Kyrgyzstan, gravel), Tea Country (Sri Lanka), Jebel Jais (UAE), Denali Park Road (Alaska, gravel), Kotor (Montenegro); and Alto de Patios (Bogotá), with the new regions' trees, land kinds, animals, houses and landmarks it came with
+- [x] Five countries on the globe with their flags; Silk Road Tour; Desert, Tea and Tundra; a jersey and one more item a route, and the Off the map jersey for all six
+- [x] The engine, only for a route that asks: tea in contour rows, layered limestone, autumn tundra, rugged far walls, a lake's own colour
+- [ ] Ride them on the Mac and a phone: frame rate and motion

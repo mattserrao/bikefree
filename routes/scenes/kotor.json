@@ -24,7 +24,6 @@
   "roadStub": {"lengthM": 4, "markings": "it"},
   "rocks": {"kind": "karst", "amount": 0.9, "sizeM": 10, "veg": 0.3, "crags": 1.2, "cutFace": 0.8},
   "scrub": {"kinds": {"garrigue": 3, "tussock": 3, "juniper": 1}, "perHa": 170, "stones": 1, "tufts": 0.5, "tuftTint": [0.68, 0.74, 0.42]},
-  "relief": {"amount": 0.9, "drama": 0.1, "sharpen": 0.9, "gullyM": 360, "depth": 0.22},
   "snowLineM": 9000,
   "treelineM": 760,
   "style": "stylized",
@@ -69,5 +68,6 @@
   "andenes": {"zones": []},
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 0.98, "highlights": [0.53, 0.51, 0.48]},
   "sky": {"shafts": 1, "flare": 2},
-  "oldTown": {"kit": ["models/town/town-it.json", "models/town/town-things.json"], "trims": [["#2f5a40", "#b5862e"], ["#3a5a4a", "#24486f"], ["#2f4f5f", "#8a3a2c"], ["#4a6a50", "#c96a3a"]], "under": {"color": "#b8a888", "surface": 2}, "wear": 0.3, "seed": 61, "stretches": [{"fromM": 20, "toM": 400, "roadM": 3.5, "walkM": 1.8, "slabs": false, "houses": ["alta", "stretta", "bottega", "osteria", "loggia", "stretta", "giardino", "alta"]}], "busy": [], "bounce": {"color": "#d0ab86", "k": 0.28}, "walls": ["#d9cbae", "#cfc0a2", "#e2d6bc", "#d4c4a4", "#e6dcc6", "#dccaa8"], "strings": [[50, 380, 28]]}
+  "oldTown": {"kit": ["models/town/town-it.json", "models/town/town-things.json"], "trims": [["#2f5a40", "#b5862e"], ["#3a5a4a", "#24486f"], ["#2f4f5f", "#8a3a2c"], ["#4a6a50", "#c96a3a"]], "under": {"color": "#b8a888", "surface": 2}, "wear": 0.3, "seed": 61, "stretches": [{"fromM": 20, "toM": 400, "roadM": 3.5, "walkM": 1.8, "slabs": false, "houses": ["alta", "stretta", "bottega", "osteria", "loggia", "stretta", "giardino", "alta"]}], "busy": [], "bounce": {"color": "#d0ab86", "k": 0.28}, "walls": ["#d9cbae", "#cfc0a2", "#e2d6bc", "#d4c4a4", "#e6dcc6", "#dccaa8"], "strings": [[50, 380, 28]]},
+  "qcAccept": [{"check": "heading-jitter", "fromM": 0, "toM": 60, "why": "the turn out of the old town’s gate at the start, as mapped"}, {"check": "path-jog", "fromM": 800, "toM": 900, "why": "a tight bend, as mapped (looked at: it rides as a corner)"}, {"check": "path-jog", "fromM": 12160, "toM": 12260, "why": "a tight bend, as mapped (looked at: it rides as a corner)"}]
 }

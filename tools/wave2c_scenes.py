@@ -80,6 +80,8 @@ def jebeljais():
     S['sites'] = [pad('The top', *g(72), 214, 214, round(math.degrees(math.atan2(u[1], u[0])), 1), levelM=round(el - .25, 1)), pad('The look-out', round(la + (165 * math.cos(2.44) + 78 * u[0]) / 111320, 6), round(lo + (165 * math.sin(2.44) + 78 * u[1]) / 111320 / k, 6), 190, 330, 50, levelM=round(el - .3, 1))]      # (opened to the south-east, where the land falls away)
     P += [put(a, END + m, sd, l, clearM=3, keep=True, **o) for a, m, sd, l, o in (('ae_sail', 34, 'right', 17, {}), ('ae_kiosk', 30, 'left', 16, {}), ('ae_kioskb', 40, 'left', 17, {}), ('ae_shade', 62, 'right', 20, {}), *[(('ae_suv', 'ae_pickup', 'ae_suvb')[i % 3], 78 + 4 * i, 'left', 14, {'facing': 'along', 'rot': 88}) for i in range(7)], ('ae_lamp', 48, 'right', 12, {}), ('ae_lamp', 58, 'left', 12, {}), ('ae_bench', 24, 'right', 11, {}))]
     S['finishView'].update(bearingDeg=145, liftM=16, side='right', pitchDeg=-6, turnDeg=60)
+    S.pop('relief', None)      # (the grid is used as surveyed: tools/relief.py is not run on it)
+    S['qcAccept'] = [{'check': 'verge-wall', 'fromM': 3600, 'toM': 3720, 'why': 'the road’s own rock cutting'}, {'check': 'verge-wall', 'fromM': 21100, 'toM': 21280, 'why': 'the road’s own rock cutting'}, {'check': 'verge-step', 'fromM': 21100, 'toM': 21280, 'why': 'the road’s own rock cutting'}, {'check': 'mesh-coarse', 'fromM': 21100, 'toM': 21280, 'why': 'the road’s own rock cutting'}, {'check': 'lookout-floating', 'fromM': 15600, 'toM': 15800, 'why': 'a lay-by built out on its own wall above the slope'}, {'check': 'lookout-floating', 'fromM': 18800, 'toM': 19000, 'why': 'a lay-by built out on its own wall above the slope'}, {'check': 'lookout-floating', 'fromM': 25200, 'toM': 25460, 'why': 'a lay-by built out on its own wall above the slope'}, {'check': 'lookout-floating', 'fromM': 26000, 'toM': 26160, 'why': 'a lay-by built out on its own wall above the slope'}]      # (each spot looked at in the engine, 22 Dec 2026)
     return S
 
 
@@ -131,6 +133,7 @@ def denali():
     for k in ('cows', 'marmots'): S['life'].pop(k, None)
     S['viewLanes'] = open_view((300, 2600, 60), (3300, 5200, 60), (6600, 8200, 40), (9400, 11200, 40)); S['paving'] = []
     S['finishView'].update(bearingDeg=190, liftM=13, side='left')
+    S.pop('relief', None)      # (the grid is used as surveyed: tools/relief.py is not run on it)
     return S
 
 

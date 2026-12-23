@@ -66,6 +66,8 @@ def nuwaraeliya():
     S['viewLanes'] = open_view((1180, 1420, 60), (LAB - 900, LAB + 150, 46), (1900, 3300, 34), (13000, 14000, 34))
     S['paving'] = [pave(0, 260, 9, '#a08c7a'), pave(LAB - 90, LAB + 110, 12, '#a69c8e'), pave(TOWN + 60, END, 10, '#a69e92')]
     S['finishView'].update(bearingDeg=150, liftM=12)
+    S.pop('relief', None)      # (the grid is used as surveyed: tools/relief.py is not run on it)
+    S['qcAccept'] = [{'check': 'path-jog', 'fromM': 15770, 'toM': 15870, 'why': 'a tight bend, as mapped (looked at: it rides as a corner)'}, {'check': 'heading-jitter', 'fromM': 16780, 'toM': 16880, 'why': 'a tight bend, as mapped (looked at: it rides as a corner)'}, {'check': 'path-jog', 'fromM': 17830, 'toM': 17930, 'why': 'a tight bend, as mapped (looked at: it rides as a corner)'}]      # (each spot looked at in the engine, 22 Dec 2026)
     return S
 
 
@@ -139,6 +141,8 @@ def kotor():
     S.setdefault('andenes', {'zones': []}); S.pop('oldTown', None)
     old_town(S, [(20, 400)], region='boka', seed=61, sun=(24, 276), baked='golden', colours={'top': '#2f74c0', 'horizon': '#ecdcc0', 'sun': '#ffdca8', 'hemiSky': '#ebe8e0', 'hemiGround': '#a89c84'}, hemiI=1.7, sunI=3.2, exposure=1.1, saturation=.98, air=.3, lines=True, bounce=.28)
     S['finishView'].update(bearingDeg=120, liftM=12)
+    S.pop('relief', None)      # (the grid is used as surveyed: tools/relief.py is not run on it)
+    S['qcAccept'] = [{'check': 'heading-jitter', 'fromM': 0, 'toM': 60, 'why': 'the turn out of the old town’s gate at the start, as mapped'}, {'check': 'path-jog', 'fromM': 800, 'toM': 900, 'why': 'a tight bend, as mapped (looked at: it rides as a corner)'}, {'check': 'path-jog', 'fromM': 12160, 'toM': 12260, 'why': 'a tight bend, as mapped (looked at: it rides as a corner)'}]      # (each spot looked at in the engine, 22 Dec 2026)
     return S
 def side_of(rid, m, off):
     """lat, lon of a place off metres to the right of the road at m"""
