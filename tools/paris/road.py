@@ -70,7 +70,7 @@ def apply(S, api):
     ends = sorted(STONE); tar = [(b, a) for (_, b), (a, _) in zip(ends, ends[1:])]
     R.update(one=1, summer=1, sett=[.17, .12], arch=.17, wear=1.22, damp=[[0, .12], [4400, .10], [6000, .22], [7600, .5], [9700, .72], [END, .72]], surface='fresh', zones=[stone(a, min(b, END)) for a, b in ends] + [{'fromM': a, 'toM': b, 'surface': 'fresh', 'tone': 1.22, 'warm': 0, 'edges': False, 'centre': 0} for a, b in tar])
     R['zones'].sort(key=lambda q: q['fromM'])
-    A.update(one=1, summer=1, smooth=1, chunkM=400, asphalt='#7b7772', walk='#a9a297', kerb='#c3bcae', stone='#b2a997', gravel='#cdbb97', stretches=stretches(M), junctions=[], crossings=[], sills=[548.5, LEPIC - .5, 9721.5, 12260.5, 13119.5, 13560.5, 14539.5], noPaint=[[0, 700], [3120, 3430], [LEPIC - 20, 5260], [6856, 7140], [9280, 12270], [13110, 13570], [14530, END]])
+    A.update(one=1, summer=1, smooth=1, chunkM=640, asphalt='#7b7772', walk='#a9a297', kerb='#c3bcae', stone='#b2a997', gravel='#cdbb97', stretches=stretches(M), junctions=[], crossings=[], sills=[548.5, LEPIC - .5, 9721.5, 12260.5, 13119.5, 13560.5, 14539.5], noPaint=[[0, 700], [3120, 3430], [LEPIC - 20, 5260], [6856, 7140], [9280, 12270], [13110, 13570], [14530, END]])
     # ---- the streets that leave
     J = json.load(open(os.path.join(api['ROOT'], 'tools/paris/junctions.json'))); A['streets'] = []
     kind = lambda s: next((q for q in ST if q[0] <= s < q[1]), None)
@@ -219,7 +219,7 @@ def dress(S, api, M):
         for sd in ('left', 'right'): items.append(it('viarail', s, sd, lat=7.45, r=.1, up=-.02))
     for s in (3216, 3233, 3250, 3267, 3284, 3301, 3318, 3341, 3375, 3392, 3409): items.append(it('guirlande', s, 'right', lat=0, face='along', r=.1))
     # ---- people out for the evening
-    S['streetPeople'].update(smooth=1, look={'shorts': .35, 'skirts': .3, 'jackets': .08, 'packs': .12, 'caps': .06, 'hoodies': .02})
+    S['streetPeople'].update(smooth=1, look={'shorts': .35, 'skirts': .3, 'jackets': .08, 'packs': .12, 'caps': .06, 'hoodies': .02, 'shirts': ['#f4f1e8', '#2b4a78', '#c23b2e', '#e9c04c', '#5b8f7a', '#7fa6c9', '#23262d', '#e79aa6']})
     S['streetPeople']['zones'] += [z(a, b, side=sd, per100=n, walk=[lo, hi]) for a, b, sd, n, lo, hi in ((560, 980, 'right', 20, 2.6, 5), (980, 2330, 'right', 13, 2.6, 5), (2340, 3130, 'right', 20, 2.4, 8), (3130, 3640, 'right', 24, 2.4, 7.5), (6520, 6860, 'right', 9, 1, 2.4), (6520, 6860, 'left', 9, 1, 2.4), (6864, 7130, 'right', 30, 2.4, 5), (7130, 7920, 'right', 12, .9, 1.6), (7920, 9280, 'right', 15, 2.6, 5), (9280, 9700, 'right', 22, 2, 4.4), (12280, 13110, 'right', 8, 1.6, 4.8), (13570, 14510, 'left', 12, 1.2, 3.8), (13570, 14510, 'right', 14, .8, 2))]
 
 
