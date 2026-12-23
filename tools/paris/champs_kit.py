@@ -305,6 +305,8 @@ OB = (105.7, 1036.0); SHIFT = 62.5 * 1.045      # the obelisk, drawn thirty metr
 AX = np.array([math.sin(math.radians(AXIS)), -math.cos(math.radians(AXIS))])
 RUNS = [((45, 1038), (25, 1084)), ((32, 1118), (68, 1136)), ((102, 1170), (140, 1187)), ((94, 938), (72, 983)), ((130, 921), (166, 938)), ((209, 948), (245, 966)), ((247, 1012), (217, 1070)), ((202, 1100), (174, 1160))]      # the old ditches' railings: an island each, a city at both ends
 RISE = .34
+HOTELS = ((172.1, 863.6), (266.6, 909.1))      # the twin palaces: the middle of each front
+RIDE_N = [(320, 941.5), (298.3, 936.2), (283, 933), (269, 929.8), (254, 926.5), (239.7, 923.4), (225, 919.5), (210.8, 915.6), (196, 911), (182.1, 906.9), (167, 903), (152.7, 900.6), (138, 899), (123, 899), (108, 903), (94.9, 909.3)]      # the ride past them
 GREENS = (((88, 884), (56, 907)), ((34, 917), (-6, 922)))
 def isle(m, a, b, hw, L, far, pave=None, step=3.0):      # a kerbed island from a to b, round at its ends, cut to the land
     a, b = np.array(a, float), np.array(b, float); u = (b - a) / np.linalg.norm(b - a); v = np.array([-u[1], u[0]]); T = np.linalg.norm(b - a); n = max(4, int((T + 2 * hw) / (step if not far else step * 2))); S = []
@@ -377,11 +379,23 @@ def hotel(far):      # one of the twin palaces: an arcade, a colonnade over it, 
     for i in range(k): x = -32 + 64 * (i + .5) / k * 1.0; m.rod((x, H1 + .9, -.2), (x, H1 + 3.4, -2.2), .05, .04, 4, GILT); [m.quad((x, H1 + 3.3 - j * .7, -2.1 + j * .5), (x, H1 + 3.3 - (j + 1) * .7, -2.1 + (j + 1) * .5), (x, H1 + .9 - (j + 1) * .6, -2.1 + (j + 1) * .5), (x, H1 + .9 - j * .6, -2.1 + j * .5), (RED, WHITE, BLUE)[j], .25, both=True) for j in range(3)]
     lx(m, -L - 1, L + 1, -4, .02, -4.6, 1, LIMD); [lx(m, a, b, .02, .95, -4.6, -4.2, LIML) for a, b in ((-L - 1, -34), (-30, -4), (4, 30), (34, L + 1))]
     light(m, lambda x, y, z: (.36 - .22 * min(1, max(0, y) / 8)) if y < 8.4 else (.34 - .18 * min(1, (y - 8.4) / 11)) if y < 19.7 else .20 - .08 * (y - 19.7) / 6 if z < 8 else .03, 0); return m
-def steps(far):      # a wide flight before a palace, its landing level with y 0
-    m = M(58); n = 16 if not far else 8; H = 3.5
-    for i in range(n): y, z = -H * i / n, -10.8 * i / n; m.quad((49, y, z - 10.8 / n), (-49, y, z - 10.8 / n), (-49, y, z), (49, y, z), LIMD); m.N[-4:] = [np.array([0, 1., 0])] * 4; m.quad((49, y - H / n, z - 10.8 / n), (-49, y - H / n, z - 10.8 / n), (-49, y, z - 10.8 / n), (49, y, z - 10.8 / n), LIML, .12)
-    for q in range(-3, 4): lx(m, q * 16 - .8, q * 16 + .8, -5, .5, -11.2, 0, LIME)
-    lx(m, -49, 49, -5, -H, -11, 0, LIMD); light(m, lambda x, y, z: .14, 0, tint=.3); return m
+def bank(L):      # the slope below the palaces, planted: a hedge at the top, bands of flowers, mown grass down to the pavement; cut to the land, clear of the ride
+    RIDE = np.array(RIDE_N)
+    def f(far):
+        m = M(58); b = math.radians(205.7); o, v = np.array([math.sin(b), -math.cos(b)]), np.array([math.cos(b), math.sin(b)]); st = 2.0 if not far else 4.0; G = np.random.default_rng(12); at = lambda q: (q[0] - OB[0], L(*q) + .2, q[1] - OB[1])
+        for H in HOTELS:
+            H = np.array(H)
+            for i in range(int(100 / st)):
+                t = -50 + i * st
+                for k in range(int(12 / 1.5)):
+                    d = 4.4 + k * 1.5; q = [H + v * a + o * e for a, e in ((t, d), (t + st, d), (t + st, d + 1.5), (t, d + 1.5))]
+                    if min(np.hypot(*(RIDE - q[2]).T).min(), np.hypot(*(RIDE - q[3]).T).min()) < 14.6: continue
+                    top(m, [at(z) for z in q], rgb('#5c7a3a' if (i // 2) % 2 else '#547135') * G.uniform(.94, 1.06), .10)
+                    if k in (2, 5) and abs(t) > 6:
+                        for j in range(3 if not far else 1): p = q[0] + v * (j + .5) * st / (3 if not far else 1) + o * G.uniform(.3, 1.2); X, Y, Z = at(p); m.lathe(X, Y - .1, Z, [(.12, 0), (.5 if not far else 1.0, .3), (.05, .55)], 5 if not far else 4, (BLUE if k == 0 else '#d8404a', WHITE, '#e8b84a')[(i // 3) % 3], .16)
+                if abs(t) > 5: p = H + v * (t + st / 2) + o * 5.0; X, Y, Z = at(p); m.box(X, Y - .3, Z, st + .1, 1.1, .8, GREEN, yaw=-b - math.pi, glow=.06)
+        return m
+    return f
 def archface_glow(m, half, spr, z, n):
     A = np.linspace(0, np.pi, n + 1); X, Y = -np.cos(A) * half, spr + np.sin(A) * half
     for i in range(n): m.add([(X[i + 1], Y[i + 1], z), (X[i], Y[i], z), (X[i], spr, z), (X[i + 1], spr, z)], [(0, 0, -1)] * 4, rgb(AMBER), [0, 2, 1, 0, 3, 2], .8)
@@ -469,7 +483,7 @@ def wheel(far):      # the big wheel at the Tuileries' gate: seventy metres of w
 def main():
     L = Land(); only = sys.argv[1:]
     keep('ch_arc', arc, 2600, 0, [44, '#ffcf8a', 1.0]); keep('ch_star', star, 700); keep('ch_bed', bed, 260, .3); keep('ch_lamp', lamp, 420, .5, [19, '#ffe0b0', 1.1]); keep('ch_rostral', rostral, 460, .8, [17, '#ffe0b0', 1.05]); keep('ch_flag', flag, 380, .1); keep('ch_banner', banner, 220)
-    keep('ch_terrace', terrace(0), 260, .7, [9, '#ffc88a', 1.0]); keep('ch_rail', rail, 330); keep('ch_steps', steps, 600)
+    keep('ch_terrace', terrace(0), 260, .7, [9, '#ffc88a', 1.0]); keep('ch_rail', rail, 330); keep('ch_bank', bank(L), 500)
     keep('ch_obelisk', obelisk, 1300, 0, [15, '#ffcf8a', 1.0]); keep('ch_fountain', fountain, 640, 0, [19, '#bfeee6', .9]); keep('ch_city', city, 520, .8, [8, '#ffcf8a', .8]); keep('ch_isles', isles(L), 700); keep('ch_lines', lines(L), 420); keep('ch_hotel', hotel, 1000, 0, [34, '#ffcf8a', .8])
     keep('ch_eiffel', eiffel, 9000); keep('ch_sparkle', sparkle, 9000); keep('ch_palais', palais, 1500); keep('ch_wheel', wheel, 2600, 0, [30, '#dfe9ff', .8])
     out = P('models/paris/champs.json'); json.dump({'format': 'street-kit-2', 'note': 'Paris, the Champs-Élysées: tools/paris/champs_kit.py', 'assets': ASSETS, 'glow': GLOW, 'reach': REACH, 'foot': FOOT}, open(out, 'w'), separators=(',', ':'))
