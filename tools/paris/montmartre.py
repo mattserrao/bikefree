@@ -80,8 +80,9 @@ def apply(S, api):
         m, i = a, 0
         while m < b: f(m, i); p = beside(m, lat); i += 1; m = next((m + d * .1 for d in range(200) if math.dist(p, beside(m + d * .1, lat)) >= step), b)
     old = [q for q in items if q['asset'] == 'lamp_single' and 4900 < q['atM'] < 5236]; items[:] = [q for q in items if not any(q is o for o in old) or q.get('xz')]
-    along(4909, 4992, -6.45, 4.0, lambda m, i: items.append(it('cm_balus', round(m, 2), 'left', lat=6.45, r=.1, rot=180)))
-    along(5046, 5237, 6.45, 4.0, lambda m, i: items.append(it('cm_balus', round(m, 2), 'right', lat=6.45, r=.1, rot=180)))
+    G = K.Land(); walk = lambda m: round(G(*beside(m, 2)) + .27, 2)      # (the pavement's own height: past its edge the ground lies lower)
+    along(4909, 4992, -6.45, 4.0, lambda m, i: items.append(it('cm_balus', round(m, 2), 'left', lat=6.45, r=.1, rot=180, y=walk(m))))
+    along(5046, 5237, 6.45, 4.0, lambda m, i: items.append(it('cm_balus', round(m, 2), 'right', lat=6.45, r=.1, rot=180, y=walk(m))))
     for m in (4922, 4950, 4978): items.append(it('lamp_single', m, 'left', lat=5.6, r=.4))
     for m in (5060, 5088, 5116, 5144, 5172, 5200, 5228): items.append(it('lamp_single', m, 'right', lat=5.6, r=.4))
     for m in (5024, 5074, 5102, 5130, 5186, 5214): items.append(it('lamp_single', m, 'left', lat=6.3, r=.4))
