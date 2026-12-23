@@ -323,6 +323,7 @@ def dongxuan(far):      # the market hall's front: five stepped gables with roun
         x = (i - 2) * 9.2; mid = i == 2; h = 11.5 if mid else 9.6; m.box(x, 0, 2, 8.8, h - 2, 4, C, glow=.12); [m.box(x, h - 2 + j * .75, 2, 8.8 - (j + 1) * 1.7, .78, 4, C, glow=.12) for j in range(4)]; [m.box(x + q * 4.55, 0, 0, .8, h - .6, .9, tint(C, .86), glow=.10) for q in (-1, 1)]
         arch(m, x, 0, -.03, 6.2, 5.6, '#ffbf6e', .75, 10 if not far else 5); arch(m, x, 6.4, -.03, 3.0, 2.6, '#ffd596', .65, 8 if not far else 4)
         if not far: [m.box(x + q * 1.55, 0, -.06, .12, 5.0, .08, '#6a4a30') for q in (-1, 0, 1)]; m.box(x, 3.9, -.07, 6.0, .14, .08, '#6a4a30')
+    m.box(0, 0, 22, 46, 7.4, 36, tint(C, .9), glow=.04); [m.quad((-23.5, 7.4, z0), (-23.5, 9.6, z0 + 6), (23.5, 9.6, z0 + 6), (23.5, 7.4, z0), '#7a4a3a', both=True) or m.quad((-23.5, 7.4, z0 + 12), (-23.5, 9.6, z0 + 6), (23.5, 9.6, z0 + 6), (23.5, 7.4, z0 + 12), '#6f4234', both=True) for z0 in (4, 16, 28)]      # (the halls behind it)
     m.box(0, 5.75, -.25, 12, .85, .2, '#7a2a20', glow=.1); write(m, 'CHỢ ĐỒNG XUÂN', 0, 5.92, -.37, .52, '#ffe2a0', .95, 11); return m
 
 
