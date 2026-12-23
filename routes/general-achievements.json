@@ -38,6 +38,7 @@
   "condores": [
    "chicamocha",
    "letras",
+   "patios",
    "cocora",
    "cartagena"
   ],
@@ -119,6 +120,14 @@
    "flanders",
    "transfagarasan",
    "icefields"
+  ],
+  "W2": [
+   "hunza",
+   "songkul",
+   "nuwaraeliya",
+   "jebeljais",
+   "denali",
+   "kotor"
   ]
  },
  "countries": {
@@ -145,6 +154,7 @@
   "picodeaguila": "CO",
   "chicamocha": "CO",
   "letras": "CO",
+  "patios": "CO",
   "cocora": "CO",
   "cartagena": "CO",
   "vallesagrado": "PE",
@@ -199,7 +209,13 @@
   "tourmalet": "FR",
   "flanders": "BE",
   "transfagarasan": "RO",
-  "icefields": "CA"
+  "icefields": "CA",
+  "hunza": "PK",
+  "songkul": "KG",
+  "nuwaraeliya": "LK",
+  "jebeljais": "AE",
+  "denali": "US",
+  "kotor": "ME"
  },
  "achievements": [
   {
@@ -607,6 +623,18 @@
    "criteria": {
     "type": "region",
     "region": "NR"
+   },
+   "icon": "globe"
+  },
+  {
+   "id": "general-region-w2",
+   "xp": 250,
+   "name": "Off the map",
+   "description": "Ride Hunza, Song-Kul, the Tea Country, Jebel Jais, the Denali Park Road and Kotor",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "W2"
    },
    "icon": "globe"
   },

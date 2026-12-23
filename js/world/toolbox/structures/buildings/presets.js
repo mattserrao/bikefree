@@ -287,6 +287,37 @@ export const STYLE_PRESETS = {
     sundial: 0, shops: .1, ivy: .15, age: [.2, .7], upkeep: [.7, 1], stone: '#c2b8a4',
     dressing: { steps: 1, shrubs: .8, bins: .3, bench: 0, pots: .6, garden: .5, fence: .5, laundry: 0, dish: .15, hay: 0, bikes: 0, trough: 0 },
   },
+  // [new regions, 22 Dec 2026] Bogotá under its eastern hills: apartment towers and town houses in red-brown brick, flat roofs, balconies, planting
+  'bogota-chico': { shrubForm: 'tropical',
+    archetypes: { block: 1, cottage: .5, village: .3, shed: .05, farmhouse: 0, chalet: 0, mazot: 0 },
+    schemes: [
+      { wall: '#a8644a', trim: '#e8e0d0', frame: '#3a3430', accent: '#d8c8b0' },
+      { wall: '#9a5a42', trim: '#f2ece0', frame: '#e9e6df', accent: '#c8b8a0' },
+      { wall: '#b47456', trim: '#3a2a20', frame: '#3a3430', accent: '#e0d4c0' },
+      { wall: '#efe8da', trim: '#8a4a34', frame: '#3a3430', accent: '#a8644a' },
+    ],
+    walls: { brick: .86, render: .14 }, plinth: .4, gable: {}, barn: { brick: 1 },
+    roofs: { flat: .8, canal: .2 }, forms: { hip: .3, gable: .2, flat: .5 }, pitch: 20, pitchJitter: 3, eaveM: .4, rakeM: .3, blockShops: false, blockWindows: 'sash', signLocale: 'es',
+    windows: 'sash', shutters: 0, surrounds: .1, lintels: .3, quoins: 0, flowerBoxes: .35, genoise: 0,
+    balconies: .5, blockBalconies: .75, balconyStyle: 'concrete', galleries: 0, dormers: 0, chimneys: .1, solar: .03, leanTo: 0, garage: .4, porch: .2, frontPorch: .05, stair: 0, woodpile: 0,
+    sundial: 0, shops: .15, ivy: .2, age: [.15, .6], upkeep: [.75, 1], stone: '#b8a898',
+    dressing: { steps: 1, shrubs: .9, bins: .3, bench: .05, pots: .6, garden: .5, fence: .4, laundry: 0, dish: .1, hay: 0, bikes: .1, trough: 0 },
+  },
+  // the hill above: fewer, walled brick houses in the eucalyptus, clay tiles
+  'bogota-cerros': { shrubForm: 'tropical',
+    archetypes: { cottage: 1, block: .5, village: .3, shed: .15, farmhouse: 0, chalet: 0, mazot: 0 },
+    schemes: [
+      { wall: '#a8644a', trim: '#3a2a20', frame: '#e9e6df', accent: '#d8c8b0' },
+      { wall: '#f0e8d8', trim: '#5a3a2a', frame: '#e9e6df', accent: '#a8644a' },
+      { wall: '#b0705a', trim: '#e8e0d0', frame: '#3a3430', accent: '#d8c8b0' },
+    ],
+    walls: { brick: .7, render: .3 }, plinth: .5, gable: {}, barn: { brick: 1 },
+    roofs: { canal: .7, flat: .3 }, forms: { gable: .5, hip: .4, flat: .1 }, pitch: 24, pitchJitter: 4, eaveM: .6, rakeM: .4, blockShops: false, blockWindows: 'sash', signLocale: 'es',
+    windows: 'farm', shutters: 0, surrounds: .1, lintels: .2, quoins: 0, flowerBoxes: .3, genoise: 0,
+    balconies: .3, blockBalconies: .6, balconyStyle: 'concrete', galleries: .1, dormers: 0, chimneys: .35, solar: .03, leanTo: .1, garage: .3, porch: .3, frontPorch: .15, stair: .1, woodpile: .1,
+    sundial: 0, shops: .05, ivy: .25, age: [.2, .8], upkeep: [.6, 1], stone: '#a89a88',
+    dressing: { steps: 1, shrubs: .8, bins: .3, bench: .1, pots: .6, garden: .6, fence: .5, laundry: .05, dish: .15, hay: 0, bikes: .1, trough: 0 },
+  },
   // the veredas along the Vía al Mar (El Saladito, La Elvira's roadside): one or two storeys, whitewash or bare brick,
   // a corredor on wooden posts, zinc or clay-tile roofs; the roadside tiendas and fruit stands
   'valle-vereda': { shrubForm: 'tropical',   /* [km18 realism] */
@@ -745,6 +776,12 @@ Object.assign(STYLE_PRESETS, {
     floorHJitter: .07, age: [.35, 1], upkeep: [.4, .95], stone: '#a39b8b', awningColors: ['#2f5a43', '#2f5fa0', '#c9a24a'], dressing: { steps: .7, shrubs: .6, bins: .2, bench: .35, pots: .7, garden: .6, fence: .35, laundry: .15, dish: .15, hay: .4, bikes: .1, trough: .3 },
   },
 });
+// [new regions 2, 22 Dec 2026] Sri Lanka's hill country: lime and pale paints under iron and tile
+STYLE_PRESETS.hillcountry = { ...STYLE_PRESETS['valle-vereda'], archetypes: { cottage: 1, village: .6, shed: .3, farmhouse: 0, block: .02, chalet: 0, mazot: 0 }, walls: { render: 1 }, upper: {}, barn: { render: 1 },
+  schemes: ['#f2efe4', '#e2ead8', '#f0dcc0', '#d2e0dc', '#efd3c6', '#ece6da'].map((wall, i) => ({ wall, trim: ['#2f5a44', '#7a2f26', '#2f4f7a', '#5a3a26'][i % 4], frame: '#e9e6df', accent: '#f4efe4' })) };
+// [new regions 2, 22 Dec 2026] the Bay of Kotor: Mallorca's forms in a cooler grey stone and cream lime, roofs of old tile
+STYLE_PRESETS.bokelj = { ...STYLE_PRESETS.mallorquin, archetypes: { ...STYLE_PRESETS.mallorquin.archetypes, block: .06 }, roofs: { canal: 1 }, forms: { hip: .45, gable: .55 }, roofColors: { canal: ['#a8664a', '#9c5c44', '#b27254'] }, pitch: 22, stone: '#b5b0a4',
+  schemes: ['#c4beb0', '#d3ccbd', '#b9b4a8', '#e4dfd2', '#cbc3b2'].map((wall, i) => ({ wall, trim: ['#2f5a43', '#3a6a52', '#2f4f5f'][i % 3], frame: '#ece7db', accent: '#d8d2c4' })) };
 // [italy, 15 Dec 2026] the Italy slice's styles. Liguria's Riviera (pinks, ochres and creams, green louvred shutters, flat
 // terraces among low tile hips, iron balconies); the Crete round Siena (bare tufa-and-brick farmhouses, low canal roofs,
 // hardly a balcony); Siena inside the walls (tall brick palaces, shops, no gaps); the Lario (ochre and rose villas and
@@ -1078,6 +1115,7 @@ const KSOUR = { ...STYLE_PRESETS.karoo, archetypes: { cottage: 1, village: .8, f
 Object.assign(STYLE_PRESETS, {
   ksour: KSOUR,
   atlas: { ...KSOUR, schemes: [S_MA('#b0805a', '#2f6f9a', '#946844'), S_MA('#a8906e', '#5c4028', '#8c7656'), S_MA('#c49468', '#2f7a52', '#a87a50'), S_MA('#e0cdb0', '#2f6f9a', '#c0ac8c')], walls: { rubble: .45, render: .55 }, plinth: 1, stone: '#958676' },
+  gojal: { ...KSOUR, archetypes: { cottage: 1, village: .7, farmhouse: .3, block: .1, shed: .35, chalet: 0, mazot: 0 }, schemes: [S_MA('#c2ab8b', '#6b4a30', '#a59076'), S_MA('#b3a08a', '#3f6f8a', '#968571'), S_MA('#cdbb9d', '#4f7a5c', '#ae9d82'), S_MA('#a89a86', '#6b4a30', '#8d806e')], walls: { rubble: .5, render: .5 }, plinth: 1, stone: '#968c7e', roofColors: { flat: ['#9a8468', '#8f7c64'] }, deck: '#9a8468', shutters: .3, surrounds: .3, shops: 0, signLocale: undefined },   // [new regions 2] Hunza: field stone and mud plaster, flat earth roofs
   medina: { ...KSOUR, archetypes: { village: 1.2, cottage: .5, block: .4, farmhouse: 0, shed: .1, chalet: 0, mazot: 0 }, maxFloors: 3, maxBlockFloors: 4, schemes: [S_MA('#c97c5e', '#2f7a52', '#a86448'), S_MA('#d68e6c', '#5c4028', '#b87254'), S_MA('#bf6f54', '#2f6f9a', '#a05840'), S_MA('#dca284', '#2f7a52', '#c08668')], walls: { render: 1 }, stone: '#b87458', roofColors: { flat: ['#c08468', '#b47458'] }, balconies: .2, shops: .6, balconyStyle: 'iron' },
   gueliz: { ...STYLE_PRESETS.atlantic, maxFloors: 5, maxBlockFloors: 6, schemes: [S_MA('#d08868', '#5c4a40', '#b47052'), S_MA('#dc9c7c', '#2f5f52', '#bf8264'), S_MA('#c87a5c', '#4a3a34', '#a86248'), S_MA('#e2b294', '#5c4a40', '#c69678')], roofs: { flat: 1 }, forms: { flat: 1 }, shops: .5, stone: '#b87458', signLocale: 'ma', awningColors: ['#b8322a', '#2f7a52', '#f4eee0'] },
 });
@@ -1118,7 +1156,7 @@ Object.assign(STYLE_PRESETS, {
 
 // [route polish, 18 Dec 2026] where a mapped place of worship is a temple or a mosque, not a church: built as a house of the place (the scene's own
 // models give the famous ones their shape). Kyoto's and Imabari's temples had slate spires.
-for (const k of ['machiya', 'shima', 'toshi', 'tokyo', 'ksour', 'atlas', 'medina', 'gueliz', 'hehuan']) STYLE_PRESETS[k].worship = 'village';
+for (const k of ['machiya', 'shima', 'toshi', 'tokyo', 'ksour', 'atlas', 'medina', 'gueliz', 'hehuan', 'gojal']) STYLE_PRESETS[k].worship = 'village';
 
 // [patagonia, 18 Dec 2026] estancia: ranches and villages (corrugated iron and weatherboard in strong colours, red and green iron roofs, low against the
 // wind); ushuaia: the harbour town climbing its hill (painted iron and timber, steep bright roofs, two to four floors)

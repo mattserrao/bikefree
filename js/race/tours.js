@@ -94,6 +94,13 @@ export const TOURS = [
   // [new routes, 20 Dec 2026] the Rockies, both sides of the border: the Icefields Parkway, then Going-to-the-Sun
   { id: 'tour-rockies', name: 'Rockies tour', where: 'Alberta and Montana · two roads between the glaciers', region: 'Canada', image: 'routes/places/icefields.webp', field: { size: 25, mode: 'teams' },
     stages: [{ item: 'builtin-park-icefields', name: 'Icefields Parkway', sub: 'Lake Louise to Bow Summit, between the icefields' }, { item: 'builtin-park-goingtothesun', name: 'Going-to-the-Sun Road', sub: 'Over Logan Pass' }] },
+  // [new regions 2, 22 Dec 2026] two tours of three: the old road east, and three places as unlike as can be
+  { id: 'tour-silk-road', name: 'Silk Road Tour', where: 'Montenegro, Kyrgyzstan and Pakistan · from the Adriatic to the Karakoram', region: 'World Classics', image: 'routes/places/hunza.webp', field: { size: 30, mode: 'teams' },
+    stages: [{ item: 'builtin-park-kotor', name: 'Kotor', sub: 'Twenty-five hairpins straight up from the bay' }, { item: 'builtin-park-songkul', name: 'Song-Kul', sub: 'Gravel over the Moldo-Ashuu to the yurts by the lake' },
+      { item: 'builtin-park-hunza', name: 'Hunza', sub: 'Along the turquoise lake to the Passu Cones' }] },
+  { id: 'tour-desert-tea-tundra', name: 'Desert, Tea and Tundra', where: 'The Emirates, Sri Lanka and Alaska · three climbs on three kinds of planet', region: 'World Classics', image: 'routes/places/nuwaraeliya.webp', field: { size: 30, mode: 'teams' },
+    stages: [{ item: 'builtin-park-jebeljais', name: 'Jebel Jais', sub: 'The queen stage: 1,500 m up through bare rock' }, { item: 'builtin-park-nuwaraeliya', name: 'Tea Country', sub: 'Past the waterfalls and up through the tea' },
+      { item: 'builtin-park-denali', name: 'Denali Park Road', sub: 'Gravel over Sable Pass to Polychrome, in autumn red' }] },
   // [france, 15 Dec] (owner: "Alp is stage 3, and a flat, fast finish is stage 4"; "1. Ventoux 2. Include Montmartre 3. Yes. Keep it"
   // — the Alpine tour stays beside it) the cobbles, the white mountain, the 21 bends, Paris
   { id: 'tour-legendes', name: 'Tour des Légendes', where: 'France · cobbles, two mountains and Paris', region: 'France', image: 'routes/places/paris.webp', field: { size: 30, mode: 'teams' },

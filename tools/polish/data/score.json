@@ -1952,6 +1952,62 @@
    ]
   },
   {
+   "id": "hunza",
+   "name": "Hunza",
+   "place": "Hunza, Pakistan",
+   "kits": [
+    "models/nextregions/hunza.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 84,
+    "landmarks": 38,
+    "textured": 95,
+    "looks": 83,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 57,
+   "km": 29.5,
+   "full": 0.9949152542372881,
+   "longest": 100.0,
+   "fresh": 0.5847457627118644,
+   "stale": 1850.0,
+   "landmarks": 3.0535741679971578,
+   "landmarkGap": 5500.0,
+   "buildings": 614,
+   "textured": 0.9538347346615385,
+   "looks": 5,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     9600.0,
+     1850.0
+    ],
+    [
+     18750.0,
+     1850.0
+    ],
+    [
+     23500.0,
+     1550.0
+    ]
+   ],
+   "landmarkAt": [
+    5100.0,
+    6200.0,
+    7800.0,
+    8950.0,
+    10950.0,
+    16800.0,
+    21750.0,
+    22850.0,
+    25050.0
+   ]
+  },
+  {
    "id": "tokyo",
    "name": "Tokyo",
    "place": "Tokyo, Japan",
@@ -2163,6 +2219,52 @@
     12350.0,
     32600.0
    ]
+  },
+  {
+   "id": "songkul",
+   "name": "Song-Kul",
+   "place": "Naryn, Kyrgyzstan",
+   "kits": [
+    "models/nextregions/songkul.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 100,
+    "landmarks": 0,
+    "textured": 18,
+    "looks": 100,
+    "life": 60,
+    "moving": 29
+   },
+   "data": 58,
+   "km": 31.1,
+   "full": 0.8298555377207063,
+   "longest": 700.0,
+   "fresh": 0.6966292134831461,
+   "stale": 3450.0,
+   "landmarks": 0.0,
+   "landmarkGap": 31150.0,
+   "buildings": 81,
+   "textured": 0.17666937840141134,
+   "looks": 7,
+   "life": 0.04333868378812199,
+   "moving": 0.04333868378812199,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     10450.0,
+     3450.0
+    ],
+    [
+     16150.0,
+     1450.0
+    ],
+    [
+     26500.0,
+     950.0
+    ]
+   ],
+   "landmarkAt": []
   },
   {
    "id": "letras",
@@ -2638,6 +2740,56 @@
    ]
   },
   {
+   "id": "kotor",
+   "name": "Kotor",
+   "place": "Bay of Kotor, Montenegro",
+   "kits": [
+    "models/nextregions/boka.json",
+    "models/italia/kit.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 53,
+    "landmarks": 12,
+    "textured": 98,
+    "looks": 67,
+    "life": 100,
+    "moving": 0
+   },
+   "data": 61,
+   "km": 21.0,
+   "full": 0.9382422802850356,
+   "longest": 450.0,
+   "fresh": 0.3657957244655582,
+   "stale": 6650.0,
+   "landmarks": 0.9518153617933857,
+   "landmarkGap": 15500.0,
+   "buildings": 475,
+   "textured": 0.9779485596500896,
+   "looks": 4,
+   "life": 0.07838479809976247,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     8350.0,
+     6650.0
+    ],
+    [
+     5600.0,
+     1850.0
+    ],
+    [
+     18400.0,
+     1600.0
+    ]
+   ],
+   "landmarkAt": [
+    2850.0,
+    5200.0
+   ]
+  },
+  {
    "id": "ventoux",
    "name": "Mont Ventoux",
    "place": "Vaucluse, Provence, France",
@@ -2952,6 +3104,45 @@
     20600.0,
     22300.0,
     22650.0
+   ]
+  },
+  {
+   "id": "patios",
+   "name": "Alto de Patios",
+   "place": "Bogotá, Colombia",
+   "kits": [
+    "models/nextregions/patios.json",
+    "models/colombia/letras.json",
+    "models/ascenso/kit.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 100,
+    "landmarks": 50,
+    "textured": 82,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 62,
+   "km": 7.5,
+   "full": 1.0,
+   "longest": 0,
+   "fresh": 0.8543046357615894,
+   "stale": 550.0,
+   "landmarks": 3.9958067931156616,
+   "landmarkGap": 4750.0,
+   "buildings": 1322,
+   "textured": 0.8176178977607663,
+   "looks": 15,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [],
+   "landmarkAt": [
+    450.0,
+    1650.0,
+    6650.0
    ]
   },
   {
@@ -3823,6 +4014,60 @@
    ]
   },
   {
+   "id": "nuwaraeliya",
+   "name": "Tea Country",
+   "place": "Central Province, Sri Lanka",
+   "kits": [
+    "models/nextregions/tea.json",
+    "models/ascenso/kit.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 68,
+    "landmarks": 37,
+    "textured": 74,
+    "looks": 100,
+    "life": 100,
+    "moving": 0
+   },
+   "data": 68,
+   "km": 20.4,
+   "full": 1.0,
+   "longest": 0,
+   "fresh": 0.4743276283618582,
+   "stale": 2750.0,
+   "landmarks": 2.9360826944922094,
+   "landmarkGap": 10100.0,
+   "buildings": 208,
+   "textured": 0.7442941798806693,
+   "looks": 9,
+   "life": 0.32273838630806845,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     2700.0,
+     2750.0
+    ],
+    [
+     6400.0,
+     2700.0
+    ],
+    [
+     9950.0,
+     1150.0
+    ]
+   ],
+   "landmarkAt": [
+    1550.0,
+    2050.0,
+    3150.0,
+    9300.0,
+    9800.0,
+    20200.0
+   ]
+  },
+  {
    "id": "santorini",
    "name": "Santorini",
    "place": "Cyclades, Greece",
@@ -4493,6 +4738,64 @@
    ]
   },
   {
+   "id": "denali",
+   "name": "Denali Park Road",
+   "place": "Denali National Park, Alaska, United States",
+   "kits": [
+    "models/nextregions/denali.json",
+    "models/newfive/canada.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 59,
+    "landmarks": 47,
+    "textured": 32,
+    "looks": 100,
+    "life": 100,
+    "moving": 81
+   },
+   "data": 74,
+   "km": 26.8,
+   "full": 0.9589552238805971,
+   "longest": 150.0,
+   "fresh": 0.4123134328358209,
+   "stale": 5000.0,
+   "landmarks": 3.735853280039402,
+   "landmarkGap": 9200.0,
+   "buildings": 48,
+   "textured": 0.3219314011010639,
+   "looks": 9,
+   "life": 0.12126865671641791,
+   "moving": 0.12126865671641791,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     9900.0,
+     5000.0
+    ],
+    [
+     16500.0,
+     2950.0
+    ],
+    [
+     2050.0,
+     2400.0
+    ]
+   ],
+   "landmarkAt": [
+    50.0,
+    4450.0,
+    6100.0,
+    15850.0,
+    19450.0,
+    22450.0,
+    23200.0,
+    23650.0,
+    25800.0,
+    26450.0
+   ]
+  },
+  {
    "id": "uyuni",
    "name": "Salar de Uyuni",
    "place": "Colchani, Potosí, Bolivia",
@@ -4585,6 +4888,68 @@
    "landmarkAt": [
     2850.0,
     7400.0
+   ]
+  },
+  {
+   "id": "jebeljais",
+   "name": "Jebel Jais",
+   "place": "Ras Al Khaimah, United Arab Emirates",
+   "kits": [
+    "models/nextregions/emirates.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 78,
+    "landmarks": 70,
+    "textured": 5,
+    "looks": 100,
+    "life": 100,
+    "moving": 81
+   },
+   "data": 76,
+   "km": 26.9,
+   "full": 0.9330855018587361,
+   "longest": 300.0,
+   "fresh": 0.5408921933085502,
+   "stale": 2250.0,
+   "landmarks": 5.582873126997815,
+   "landmarkGap": 6000.0,
+   "buildings": 70,
+   "textured": 0.053774172566051895,
+   "looks": 9,
+   "life": 0.15985130111524162,
+   "moving": 0.120817843866171,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     10300.0,
+     2250.0
+    ],
+    [
+     6750.0,
+     1700.0
+    ],
+    [
+     21900.0,
+     1400.0
+    ]
+   ],
+   "landmarkAt": [
+    6000.0,
+    8450.0,
+    9150.0,
+    12550.0,
+    14250.0,
+    15600.0,
+    17900.0,
+    18750.0,
+    21200.0,
+    22150.0,
+    22950.0,
+    23750.0,
+    25200.0,
+    25950.0,
+    26800.0
    ]
   },
   {

@@ -12,7 +12,7 @@ w=simplify(presimplify(w),0.0012);
 const w1=JSON.parse(fs.readFileSync('node_modules/world-atlas/countries-110m.json'));
 const F=feature(w,w.objects.countries).features.filter(f=>f.id!=='010').concat(feature(w1,w1.objects.countries).features.filter(f=>f.id==='010'));
 const R={us:['840'],france:['250'],italy:['380'],spain:['724'],japan:['392'],colombia:['170'],andes:['604','068'],
- nz:['554'],vietnam:['704'],morocco:['504'],patagonia:['152','032'],australia:['036'],norway:['578'],alps:['756','040'],britain:['826'],safrica:['710'],greece:['300'],taiwan:['158'],mannin:['833'],belgium:['056'],romania:['642'],canada:['124']};
+ nz:['554'],vietnam:['704'],morocco:['504'],patagonia:['152','032'],australia:['036'],norway:['578'],alps:['756','040'],britain:['826'],safrica:['710'],greece:['300'],taiwan:['158'],mannin:['833'],belgium:['056'],romania:['642'],canada:['124'],pakistan:['586'],kyrgyzstan:['417'],srilanka:['144'],emirates:['784'],montenegro:['499']};
 const box={greece:[19,34,30,42.5],france:[-6,41,10,52],spain:[-10,35.5,5,44.5],norway:[4,57,32,72],nz:[165,-48,180,-34],britain:[-9,49,3,61.5],safrica:[15,-36,34,-21],patagonia:[-80,-57,-53,-17],australia:[110,-45,155,-10]};
 const of=Object.fromEntries(Object.entries(R).flatMap(([k,l])=>l.map(i=>[i,k])));
 const unwrap=r=>{const o=[r[0].slice()];for(let i=1;i<r.length;i++){let x=r[i][0],p=o[i-1][0];while(x-p>180)x-=360;while(x-p<-180)x+=360;o.push([x,r[i][1]])}

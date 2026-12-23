@@ -4127,3 +4127,10 @@ Load time and smoothness, in the shared code; no change to the look meant. Measu
 - [ ] Frame rate on the M4 Air and the Windows PC
 - [ ] Tree photos read back without waiting (`tree-engine.js` readRow: free-ride maps, classic engine)
 - [ ] Pixel cost: ground, near trees and their shadows are most of a frame
+
+## v1.47.0 — Six far places (branch `new-regions-2-test`, 22 Dec)
+Owner's picks for the globe's emptiest parts and missing biomes; notes: the Project doc `claude/new-regions-2-build-2026-12-22.md`.
+- [x] Hunza (Pakistan), Song-Kul (Kyrgyzstan, gravel), Tea Country (Sri Lanka), Jebel Jais (UAE), Denali Park Road (Alaska, gravel), Kotor (Montenegro); and Alto de Patios (Bogotá), with the new regions' trees, land kinds, animals, houses and landmarks it came with
+- [x] Five countries on the globe with their flags; Silk Road Tour; Desert, Tea and Tundra; a jersey and one more item a route, and the Off the map jersey for all six
+- [x] The engine, only for a route that asks: tea in contour rows, layered limestone, autumn tundra, rugged far walls, a lake's own colour
+- [ ] Ride them on the Mac and a phone: frame rate and motion

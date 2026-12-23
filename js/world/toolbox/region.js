@@ -35,11 +35,27 @@ export const REGIONS = {
   belgium:     { tint: [1.08, 1.02, .92], lines: { open: [3, 9], town: [2, 4], warn: [3, 1.5], solid: 1, col: W, barred: W, edge: null, w: [.12, .12] } },   // ([new routes, 20 Dec] general knowledge: Belgian lines are close to France's)
   romania:     { tint: [1.14, 1.03, .89], lines: { open: [3, 6], town: [3, 3], warn: [3, 1.5], solid: 1, col: W, barred: W, edge: { dash: null, col: W }, w: [.12, .12] } },   // (the same)
   canada:      { tint: [1.08, 1.00, .90], lines: { open: [3, 9], town: [3, 9], warn: [3, 9], solid: 1, col: Y, barred: Y, edge: { dash: null, col: W }, w: [.1, .1] } },   // (the same: yellow centre like the US)
+  // the new regions (22 Dec 2026): from general knowledge, not read in the rules
+  canaries:    { tint: [1.16, 1.03, .88], lines: { open: [3.5, 9], town: [2, 5.5], warn: [3.5, 1.5], solid: 1, col: W, barred: W, edge: { dash: null, col: W }, w: [.1, .1] } },
+  vietnam:     { tint: [1.12, 1.02, .90], lines: { open: [2, 4], town: [1, 3], warn: [3, 1], solid: 1, col: Y, barred: Y, edge: { dash: null, col: W }, w: [.12, .12] } },
+  kenya:       { tint: [1.24, 1.03, .80], lines: { open: [3, 9], town: [3, 6], warn: [6, 3], solid: 1, col: W, barred: Y, edge: { dash: null, col: W }, w: [.1, .1] } },
+  rwanda:      { tint: [1.14, 1.01, .86], lines: { open: [3, 9], town: [3, 6], warn: [3, 1.5], solid: 1, col: W, barred: W, edge: { dash: null, col: W }, w: [.1, .1] } },
+  iceland:     { tint: [.98, .97, .96], lines: { open: [3, 9], town: [1, 3], warn: [9, 3], solid: 1, col: W, barred: W, edge: { dash: null, col: W }, w: [.1, .1] } },
+  brazil:      { tint: [1.16, 1.03, .86], lines: { open: [4, 8], town: [2, 4], warn: [4, 4], solid: 2, col: Y, barred: Y, edge: { dash: null, col: W }, w: [.1, .1] } },
+  britain:     { tint: [1.04, 1.00, .94], lines: { open: [2, 7], town: [2, 4], warn: [4, 2], solid: 2, col: W, barred: W, edge: null, w: [.1, .1] } },
+  // [new regions 2, 22 Dec 2026] the same: general knowledge, not read in the rules (Song-Kul and Denali are gravel: no lines there)
+  pakistan:    { tint: [1.18, 1.05, .88], lines: { open: [3, 9], town: [3, 6], warn: [6, 3], solid: 1, col: W, barred: W, edge: { dash: null, col: Y }, w: [.12, .12] } },
+  kyrgyzstan:  { tint: [1.22, 1.08, .88], lines: { open: [3, 9], town: [2, 6], warn: [6, 3], solid: 1, col: W, barred: W, edge: { dash: null, col: W }, w: [.1, .1] } },
+  srilanka:    { tint: [1.10, 1.00, .88], lines: { open: [3, 9], town: [3, 3], warn: [6, 3], solid: 2, col: W, barred: W, edge: { dash: null, col: W }, w: [.1, .1] } },
+  emirates:    { tint: [1.16, 1.03, .86], lines: { open: [3, 9], town: [3, 6], warn: [3, 3], solid: 1, col: W, barred: Y, edge: { dash: null, col: Y }, w: [.12, .15] } },
+  montenegro:  { tint: [1.18, 1.06, .92], lines: { open: [3, 6], town: [3, 3], warn: [3, 1.5], solid: 1, col: W, barred: W, edge: { dash: null, col: W }, w: [.1, .1] } },
   bolivia:     { tint: [1.28, 1.05, .82], lines: { open: [4.5, 7.5], town: [3, 5], warn: [4.5, 7.5], solid: 2, col: Y, barred: Y, edge: { dash: null, col: W }, w: [.1, .1] } },
 };
 const BY_NAME = [[/france$|french alps$/i, 'france'], [/italy$/i, 'italy'], [/spain$/i, 'spain'], [/greece$/i, 'greece'], [/switzerland$/i, 'switzerland'], [/austria$/i, 'austria'], [/norway$/i, 'norway'],
   [/japan$/i, 'japan'], [/new zealand$/i, 'newzealand'], [/australia$/i, 'australia'], [/south africa$/i, 'southafrica'], [/morocco$/i, 'morocco'], [/^(california-coast|glacier-alpine|sierra-nevada)$/, 'usa'],
-  [/united states$/i, 'usa'], [/taiwan$/i, 'taiwan'], [/isle of man$/i, 'isleofman'], [/colombia$/i, 'colombia'], [/chile$/i, 'chile'], [/argentina$/i, 'argentina'], [/peru$/i, 'peru'], [/bolivia$/i, 'bolivia'], [/belgium$/i, 'belgium'], [/romania$/i, 'romania'], [/canada$/i, 'canada']];
+  [/united states$/i, 'usa'], [/taiwan$/i, 'taiwan'], [/isle of man$/i, 'isleofman'], [/colombia$/i, 'colombia'], [/chile$/i, 'chile'], [/argentina$/i, 'argentina'], [/peru$/i, 'peru'], [/bolivia$/i, 'bolivia'], [/belgium$/i, 'belgium'], [/romania$/i, 'romania'], [/canada$/i, 'canada'],
+  [/canary islands$/i, 'canaries'], [/vietnam$/i, 'vietnam'], [/kenya$/i, 'kenya'], [/rwanda$/i, 'rwanda'], [/iceland$/i, 'iceland'], [/brazil$/i, 'brazil'], [/britain$/i, 'britain'],
+  [/pakistan$/i, 'pakistan'], [/kyrgyzstan$/i, 'kyrgyzstan'], [/sri lanka$/i, 'srilanka'], [/emirates$/i, 'emirates'], [/montenegro$/i, 'montenegro']];
 /** A route scene's country (a key of REGIONS), or null: the free-ride maps and Osnabrück keep their own roads. */
 export function countryKey(scene) {
   if (!scene || scene.road?.markings === 'de') return null;

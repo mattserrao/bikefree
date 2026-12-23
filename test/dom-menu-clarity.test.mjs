@@ -36,13 +36,13 @@ test('Routes: the filter bar narrows the list; rows only select (no Ride / Optio
   assert.deepEqual(page.errors.map(String), []);
 });
 
-test('Single race: the same rows, a region filter (Colombia: its six)', async () => {
+test('Single race: the same rows, a region filter (Colombia: its seven)', async () => {
   doc.querySelector('.hub-mode[data-view="races"]').click();
   doc.querySelector('[data-rtab="single"]').click();
   await page.until(() => $('rvFilter').querySelector('select[data-f="region"]'), 4000, 'the filter bar');
   const sel = $('rvFilter').querySelector('select[data-f="region"]');
   sel.value = 'colombia'; sel.dispatchEvent(new page.window.Event('change', { bubbles: true }));
-  await page.until(() => $('rvRoutes').querySelectorAll('.rb-row').length === 6, 4000, 'six Colombian routes');
+  await page.until(() => $('rvRoutes').querySelectorAll('.rb-row').length === 7, 4000, 'seven Colombian routes');
   assert.match($('rvRoutes').textContent, /KM18/);
   assert.match($('rvRoutes').textContent, /Pico de Águila/);
   sel.value = 'all'; sel.dispatchEvent(new page.window.Event('change', { bubbles: true }));

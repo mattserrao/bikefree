@@ -279,4 +279,28 @@ def fm_palmeral(m):
     m.leaves((200, 80, 20)[m.l], lambda R: (R.uniform(-5.5, 5.5), R.uniform(-5.5, 5.5), .1 + abs(R.gauss(0, .2))), ('#6f8a46', '#5d7a42', '#8a9a4a'), .14, (0, 0, 1), .6)
 
 
+@k(16.0, 14.0, 1.2, 0, 'farm', role='vines')
+def fm_zoco(m):
+    """Lanzarote's wine: pits in black cinder, a vine in each, a half ring of lava stones against the wind [new regions, 22 Dec 2026]"""
+    B, D = '#2b2726', '#383231'; n = (18, 10, 6)[m.l]; R = m.r; C = [(x + (2.6 if j % 2 else 0) - 1.3, y) for j, y in enumerate((-4.7, 0, 4.7)) for x in (-5.2, 0, 5.2)]; ground(m, 16, 14, B, .03)
+    for x, y in C:
+        for i in range(n):
+            a, b = math.tau * i / n, math.tau * (i + 1) / n; p = lambda t, r, z: (x + math.cos(t) * r, y + math.sin(t) * r, z)
+            m.face([p(a, 2.25, .06), p(b, 2.25, .06), p(b, 1.7, .3), p(a, 1.7, .3)], (math.cos(a), math.sin(a), 1), D, GR); m.face([p(a, 1.7, .3), p(b, 1.7, .3), (x, y, .05)], (-math.cos(a) * .3, -math.sin(a) * .3, 1), B, GR, ao=.75)
+        q = (13, 8, 4)[m.l]
+        for i in range(q):
+            t = math.pi * (.02 + .96 * i / (q - 1)) + .25; c, s = math.cos(t) * 1.95, math.sin(t) * 1.95; w = math.pi * 1.95 / q * .56; h = .72 * R.uniform(.85, 1.15); u = Vector((-math.sin(t), math.cos(t), 0)); v = Vector((math.cos(t), math.sin(t), 0)); o = Vector((x + c, y + s, 0)); col = R.choice(('#3f4246', '#494c51', '#34373b', '#565a5f'))
+            P = [o + u * a * w + v * b * .2 for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; top = [k_ + Vector((0, 0, h)) for k_ in P]; m.face(top, Z, col, BL)
+            for g in range(4): m.face([P[g], P[(g + 1) % 4], top[(g + 1) % 4], top[g]], tuple((P[g] + P[(g + 1) % 4]) / 2 - o), col, BL)
+        m.leaves((110, 130, 120)[m.l], lambda R: (x + R.gauss(0, .5), y + R.gauss(0, .5), .2 + abs(R.gauss(0, .22))), ('#6f9a3a', '#7fa844', '#5d8632'), .17, (0, 0, 1), .6)
+
+
+@k(12.0, 8.0, 1.5, 0, 'farm', role='hay')
+def fm_rullur(m):
+    """hay in white plastic: round bales left where the machine dropped them (Iceland)"""
+    n = (14, 9, 6)[m.l]; R = m.r
+    for x, y, a in ((-4.2, -1.6, .2), (-1.0, 1.8, 1.2), (2.4, -2.2, .5), (4.6, 1.4, 1.9)):
+        c = R.choice(('#eceeec', '#eceeec', '#dfe6e2', '#b8d0b8')); d = Vector((math.cos(a), math.sin(a), 0)) * .62; o = Vector((x, y, .68)); m.bar(o - d, o + d, .7, c, n, caps=True, gloss=.35)
+
+
 if __name__ == '__main__': write('fm', 'Farmland pieces for any region: tools/blender/homes/homes_farm.py', sys.argv[1:]); listed()

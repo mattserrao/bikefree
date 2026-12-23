@@ -60,7 +60,7 @@ yard pieces (fence, gate, stone wall, drive, firewood, washing, gas bottles, lup
 ```
 
 `map` puts them in place of the map's buildings near the road (small sheds and L-shaped plans too; what fits none of them goes on to the `frontRow`); `villages` builds houses with yards along an empty road; `place` sets one. No route has the field unless its scene says so.
-**The sets** (46 regions, 21 Dec 2026; `homes.set` is the name). Each has houses, a house that also stands wall to wall, a barn or shed, the middle of a village (church, shop, café, filling station or the region's own), and pieces that are only its own; yards and fields draw on the shared kits (`homes-yd.json`: hedges, walls, gates, bins, pots, a bench, a kitchen garden · `homes-fm.json`: vines on wires and bush vines, olives, apples, citrus, lavender, maize, cane, quinoa, rice, tea, coffee under plantain, bamboo, date palms, terraces in dry stone and Inca stone, round and square bales, haystacks, hay racks, field walls, earth banks, split rail, prickly pear, a pen, a trough, a windpump, a silo, an old tractor, beehives). Patagonia's set is `pt`, made by `homes_pt.py`.
+**The sets** (62 regions, 22 Dec 2026; `homes.set` is the name). Each has houses, a house that also stands wall to wall, a barn or shed, the middle of a village (church, shop, café, filling station or the region's own), and pieces that are only its own; yards and fields draw on the shared kits (`homes-yd.json`: hedges, walls, gates, bins, pots, a bench, a kitchen garden · `homes-fm.json`: vines on wires and bush vines, olives, apples, citrus, lavender, maize, cane, quinoa, rice, tea, coffee under plantain, bamboo, date palms, terraces in dry stone and Inca stone, round and square bales, haystacks, hay racks, field walls, earth banks, split rail, prickly pear, a pen, a trough, a windpump, a silo, an old tractor, beehives). Patagonia's set is `pt`, made by `homes_pt.py`.
 
 | Set | Key | Belongs to (countries or routes) | Its fields by default |
 |---|---|---|---|
@@ -109,6 +109,22 @@ yard pieces (fence, gate, stone wall, drive, firewood, washing, gas bottles, lup
 | `canadianrockies` | `cn` | icefields | `fm_staccionata`, `fm_rotoballe`, `fm_corral` |
 | `victoria` | `vi` | apostles, falls | `fm_rotoballe`, `fm_staccionata`, `fm_silo`, `fm_mulino` |
 | `yungas` | `yg` | deathroad | `fm_fascia`, `fm_platanos`, `fm_cafe` |
+| `canaries` | `gc` | teide, masca, timanfaya | `fm_zoco`, `fm_fascia`, `fm_platanos`, `fm_muro`, `fm_tuna` |
+| `vietnam` | `vn` | hanoi, ninhbinh, haivan | `fm_risaia`, `fm_platanos`, `fm_bambu`, `fm_mais` |
+| `hagiang` | `hg` | mapileng | `fm_mais`, `fm_fascia`, `fm_muro`, `fm_risaia` |
+| `tucson` | `tu` | lemmon | `fm_corral`, `fm_tuna`, `fm_muro` |
+| `summerhaven` | `sm` | lemmon | `fm_staccionata` |
+| `bogota` | `bo` | patios | `fm_staccionata`, `fm_corral`, `fm_agrumi` |
+| `iceland` | `ih` | vik, dynjandi, jokulsarlon | `fm_rullur`, `fm_staccionata`, `fm_corral` |
+| `riftvalley` | `rv` | iten, hellsgate | `fm_mais`, `fm_corral`, `fm_platanos`, `fm_staccionata` |
+| `kigali` | `kg` | kigali | `fm_platanos`, `fm_cafe`, `fm_te`, `fm_mais` |
+| `redwoodtown` | `rt` | giants | `fm_staccionata`, `fm_meli`, `fm_rotoballe` |
+| `rio` | `rj` | rio | `fm_platanos`, `fm_bambu`, `fm_agrumi` |
+| `santacatarina` | `sc` | rastro | `fm_mais`, `fm_vigna`, `fm_corral`, `fm_staccionata`, `fm_rotoballe` |
+| `dales` | `ds` | buttertubs | `fm_muro`, `fm_rotoballe`, `fm_terraplen` |
+| `lakeland` | `lk` | hardknott | `fm_muro`, `fm_terraplen`, `fm_rotoballe` |
+| `highland` | `hl` | bealach | `fm_muro`, `fm_terraplen`, `fm_rotoballe`, `fm_corral` |
+| `london` | `ln` | london | `fm_staccionata` |
 
 **Farmland:** `"fields": [{ "fromM", "toM", "side", "offM": [from, to], "asset"?: [ids], "plotM"?: 70, "crop"?: 0.7, "extras"?: 0.45 }]`: plot by plot along the road, each one crop in rows (or grazing with a few bales), a fence or wall on its edge to the road, now and then a pump, pen or tractor; terraces step with the ground. Without `asset`, the set's own `farm`.
 **Yards** pick each piece by its role (fence, gate, wall, drive, garage, woodshed, shed, greenhouse, wood, washing, bottles, flowers, pots, boat): the set's own first, then the shared kit's.
