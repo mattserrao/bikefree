@@ -30,7 +30,7 @@ export class SwellBursts {
             float size = aSize * (.45 + .75 * aPuff.w) * (.5 + min(max(t, 0.) * .34, 1.5)), live = step(0., t) * smoothstep(-size, size * .4, up);
             vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]), top = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
             transformed += vec3(cos(an) * reach + aGust.x * max(t, 0.), max(up, 0.), sin(an) * reach + aGust.y * max(t, 0.)) + (right * aCor.x + top * aCor.y * mix(1.35, 1., smoothstep(0., 1.5, t))) * size * live;
-            vThin = mix(.72, .34, smoothstep(.1, .9, up / max(aSw.z, 1.))) * mix(1., .55, smoothstep(1.2, 4.5, t));      // (dense at its foot, a veil at its top and as it falls)
+            vThin = mix(.95, .62, smoothstep(.1, .9, up / max(aSw.z, 1.))) * mix(1., .5, smoothstep(2.4, 6.5, t));      // (dense at its foot, a veil at its top and as it falls)
             vPuff = vec4(aCor, aPuff.w * 40. + a * 17., live * smoothstep(0., .12, t) * exp(-max(t, 0.) * .30)); }`);
       sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nvarying vec4 vPuff; varying float vThin;\n${NOISE_GLSL}`)
         .replace(anchor('#include <color_fragment>'), '#include <color_fragment>\n{ float q = dot(vPuff.xy, vPuff.xy); if (q > 1. || vPuff.w < .01) discard; float n = vn(vPuff.xy * 2.3 + vPuff.z) * .55 + vn(vPuff.xy * vec2(7., 4.6) - vPuff.z) * .45, k = 1. - sqrt(q); diffuseColor.a = smoothstep(.10, 1.0, k * (.55 + 1.5 * n) - (1. - vPuff.w) * .30) * min(1., vPuff.w * 1.3) * vThin; if (diffuseColor.a < .01) discard; }');
