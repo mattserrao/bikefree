@@ -31,7 +31,8 @@ export function avenueProfile(cfg, end) {
 
 /** [central park, second pass] The road's points lie 10 m apart: on a bend its lines kinked at each. A curve through them (Catmull–Rom) for all the avenue lays. */
 function smoothFrames(F0, end) {
-  const n = Math.max(4, Math.round(end / 10)), st = end / n, K = Array.from({ length: n }, (_, i) => F0(i * st)), loop = Math.hypot(K[0].x - F0(end).x, K[0].z - F0(end).z) < 25, at = (i) => loop ? K[((i % n) + n) % n] : K[Math.max(0, Math.min(n - 1, i))];
+  const n = Math.max(4, Math.round(end / 10)), st = end / n, K = Array.from({ length: n }, (_, i) => F0(i * st)), loop = Math.hypot(K[0].x - F0(end).x, K[0].z - F0(end).z) < 25, at = (i) => loop ? K[((i % n) + n) % n] : i >= 0 && i < n ? K[i] : past(i);
+  const past = (i) => { const [p, q] = i < 0 ? [K[0], K[1]] : [K[n - 1], K[n - 2]], m = i < 0 ? -i : i - n + 1; return { x: p.x + (p.x - q.x) * m, z: p.z + (p.z - q.z) * m }; };
   return (s) => { s = Math.max(0, Math.min(end - .01, s)); const i = Math.floor(s / st), t = s / st - i, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)], q = (k) => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t), v = (k) => (c[k] - a[k]) + 2 * (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t + 3 * (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t;
     const fx = v('x'), fz = v('z'), l = Math.hypot(fx, fz) || 1; return { ...F0(s), x: q('x'), z: q('z'), fx: fx / l, fz: fz / l }; };
 }
