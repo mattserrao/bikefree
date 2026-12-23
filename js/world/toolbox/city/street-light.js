@@ -21,13 +21,16 @@ const GLSL = `
 const WORLD = `(vec4(-vViewPosition - viewMatrix[3].xyz, 0.) * viewMatrix).xyz`;
 
 export class StreetLight {
-  constructor({ x0, z0, x1, z1 }, { cellM = 2.5, k = 1, y0 = 0, highM = 64 } = {}) {   // highM: how far above y0 the picture reaches
+  constructor({ x0, z0, x1, z1 }, { cellM = 2.5, k = 1, y0 = 0, highM = 64, fx = false } = {}) {   // highM: how far above y0 the picture reaches
       // y0: the lowest ground (the picture holds 64 m above it)
     this.x0 = x0; this.z0 = z0; this.c = cellM; this.w = Math.min(2048, Math.ceil((x1 - x0) / cellM)); this.h = Math.min(2048, Math.ceil((z1 - z0) / cellM));
     this.buf = new Float32Array(this.w * this.h * 3); this.y = new Uint8Array(this.w * this.h); this.done = new WeakSet(); this.mats = [];
-    this.u = { uSlMap: { value: null }, uSlBox: { value: new THREE.Vector4(x0, z0, 1 / (this.w * cellM), 1 / (this.h * cellM)) }, uSlK: { value: k }, uSlY: { value: y0 }, uSlH: { value: highM } }; this.high = highM; this.y0 = y0; this._c = new THREE.Color(); this.count = 0;
+    this.u = { uSlMap: { value: null }, uSlBox: { value: new THREE.Vector4(x0, z0, 1 / (this.w * cellM), 1 / (this.h * cellM)) }, uSlK: { value: k }, uSlY: { value: y0 }, uSlH: { value: highM } }; this.high = highM; this.y0 = y0; if (fx) Object.assign(this.u, { uSlFx: { value: new THREE.Vector4(0, 0, 0, 0) }, uSlSky: { value: new THREE.Vector3() } }); this.fx = fx; this._c = new THREE.Color(); this.count = 0;
   }
   _rgb(col) { return typeof col === 'string' ? this._c.set(col) : col; }
+  // (fx, a scene with "greatTrees" or "fireworks": one pool of warm light that comes and goes, k 0–1, and light from the sky on all there is)
+  pool(x, z, r, k) { this.u.uSlFx?.value.set(x, z, 1 / r, k); }
+  flash(r, g, b) { this.u.uSlSky?.value.set(r, g, b); }
   /** a pool of light: full in the middle, gone at r */
   spot(x, z, r, col, p = 1) {
     const { c, w, h, buf } = this, q = this._rgb(col), cx = (x - this.x0) / c, cz = (z - this.z0) / c, R = r / c; this.count++;
@@ -51,8 +54,8 @@ export class StreetLight {
   _patch(m, key, body) {
     if (!m || this.done.has(m) || !(m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial)) return; this.done.add(m); this.mats.push(m);
     const prev = m.onBeforeCompile, pk = m.customProgramCacheKey;
-    m.onBeforeCompile = (s, r) => { prev?.call(m, s, r); Object.assign(s.uniforms, this.u); s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${GLSL}`).replace(anchor('#include <opaque_fragment>'), `${body}\n#include <opaque_fragment>`); };
-    m.customProgramCacheKey = () => `${pk.call(m)}|sl-${key}`; m.needsUpdate = true;
+    m.onBeforeCompile = (s, r) => { prev?.call(m, s, r); Object.assign(s.uniforms, this.u); s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${this.fx ? GLSL.replace('return vec4(t.rgb * t.rgb', 'vec2 fq = (w - uSlFx.xy) * uSlFx.z; float fp = max(0., 1. - dot(fq, fq)); return vec4(vec3(1.9, 1.32, .72) * fp * fp * uSlFx.w * uSlK + t.rgb * t.rgb').replace('uniform float uSlK;', 'uniform float uSlK; uniform vec4 uSlFx; uniform vec3 uSlSky;') : GLSL}`).replace(anchor('#include <opaque_fragment>'), `${body}${this.fx ? '\noutgoingLight += diffuseColor.rgb * uSlSky * .55;' : ''}\n#include <opaque_fragment>`); };
+    m.customProgramCacheKey = () => `${pk.call(m)}|sl-${key}${this.fx ? '-fx' : ''}`; m.needsUpdate = true;
   }
   /** Everything lit under an object: walls, cars, people, trees. */
   light(o, { k = 1, up = .16, wrap = 0, pale = 0 } = {}) {

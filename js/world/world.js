@@ -551,7 +551,7 @@ export class World {
     // a race-day scene has its own finish gantry (Alpe d'Huez): no second arch on its line
     this._rideFinishM = marks?.finish?.atM ?? null;   // ([km18 realism] the finish view plays only when the ride ends at the stage's end)
     this.endFinishView(); this._lapFinish = marks?.finish?.ridden > 0 ? { ridden: marks.finish.ridden, atM: wrapDist(this.route, marks.finish.atM) } : null;   // (a race of laps: its last crossing of the lap's line)
-    const race = this.route.scene?.raceDay?.finishM, r = this.route;
+    const race = (this.full || this.route.scene)?.raceDay?.finishM, r = this.route;   // (full: the new engine draws the race day itself, and its trimmed scene has none)
     if (marks?.start && race != null && r.lapLoop && Math.abs(wrapDist(r, marks.start.atM) - race) < 60) marks = { ...marks, start: null };   // (the gantry is the lap's START · FINISH)
     if (marks?.finish && race != null) {
       const x = wrapDist(r, marks.finish.atM), out = r.turnS && x > r.turnS ? (r.mirrorM ?? r.total) - x : x;   // (mirrorM: a lollipop lap's retraced stick, js/routes.js)
@@ -1108,7 +1108,7 @@ export class World {
     F.bikeFwd.set(Math.cos(bikeA), fwd.y, -Math.sin(bikeA)).normalize();
     // ([km18 finish] the camera's move starts as the bike starts braking, and runs swingS; holdS on the view, then onFinishView)
     const go = this._coast ? this._coast.braking : this.s >= total - .4 && src.pos >= total - .6;
-    F.t = go ? F.t + dt : 0;
+    F.t = go ? F.t + dt : 0; if (F.t > 0 && !F.lit) { F.lit = true; this.terrain?.celebrate?.(); }   // ([pittsburgh showcase, second polish] the scene's fireworks)
     const sw = F.t > 0 ? Math.min(1, F.t / (fv.swingS ?? 3.5)) : 0, e = sw * sw * sw * (sw * (sw * 6 - 15) + 10);   // (smootherstep: no jolt at either end)
     F.u = sw;
     if (!F.done && F.t >= (fv.swingS ?? 3.5) + (fv.holdS ?? 3)) { F.done = true; this.onFinishView?.(); }

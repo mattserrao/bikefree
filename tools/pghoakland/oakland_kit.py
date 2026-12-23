@@ -141,13 +141,13 @@ def cl_core(far):      # what is inside the parapets: the roofs under snow, and 
 
 
 # ---------------------------------------------------------------------------------------------------------------- Heinz Chapel
-GLASSES = ['#2f5fe0', '#2446b8', '#c8283a', '#6a35b8', '#ffc24a', '#3aa0e8', '#1f8f6a', '#e0603a', '#3553d0', '#2f5fe0']
+GLASSES = ['#2348c4', '#1c3aa6', '#2a55d2', '#a81c30', '#1f3f9c', '#2f66d6', '#2348c4', '#8e1a3a', '#1a3490', '#3a72d8']      # (calm: blue, and ruby in it)
 def stained(m, T, x, w, y0, ys, z, n, seed, far, hue=None):      # a tall lancet of coloured lights: T puts a point of the wall where the wall is; small panes, a pale border, gold in the middle of each light
     rr = np.random.default_rng(seed); X, Y = head(w, True, n); H = ys + Y.max() - y0; dy = .62 if not far else 2.6; C = hue or GLASSES
     for i in range(n):
         a, b = x + X[i], x + X[i + 1]; y = y0
         while y < ys + max(Y[i], Y[i + 1]) - .02:
-            p, q = min(y + dy, ys + Y[i]), min(y + dy, ys + Y[i + 1]); c = rgb(C[rr.integers(len(C))]) * rr.uniform(.85, 1.2) + 14; row = int((y - y0) / dy + .01); e = abs((a + b) / 2 - x) / w; t = row % 8; c = rgb('#ffd878') * 1.0 if e < .12 and t in (3, 4) else rgb('#ff5a4a') if e < .22 and t in (2, 5) else rgb('#9fd0ff') if e > .42 and row % 2 else c
+            p, q = min(y + dy, ys + Y[i]), min(y + dy, ys + Y[i + 1]); c = rgb(C[rr.integers(len(C))]) * rr.uniform(.85, 1.2) + 14; row = int((y - y0) / dy + .01); e = abs((a + b) / 2 - x) / w; t = row % 8; c = rgb('#e8b054') if e < .12 and t in (3, 4) else rgb('#c22a38') if e < .22 and t in (2, 5) else rgb('#5f8fe0') if e > .42 and row % 2 else c
             m.add([T(b, min(y, q), z), T(a, min(y, p), z), T(a, p, z), T(b, q, z)], [T.n] * 4, np.clip(c, 0, 255), [0, 1, 2, 0, 2, 3], 1); y += dy
 class Turn:      # a wall's own frame: x along it, y up, z in; its place and the way it looks (degrees, 0: −z)
     def __init__(s, x, z, deg): a = np.radians(deg); s.c, s.s, s.x, s.z = np.cos(a), np.sin(a), x, z; s.n = (-s.s, 0, -s.c)
@@ -189,7 +189,7 @@ def hc_chapel(far):      # nave along x: its door to −x, its round end to +x
     for s in (-1, 1): oct_(m, x0, s * W / 2, 1.25, -5, H + 5, STONE, 8); oct_(m, x0, s * W / 2, 1.45, H + 5, H + 5.5, SNOW, 8, 1.25); oct_(m, x0, s * W / 2, 1.15, H + 5.4, H + 13, STONE, 8, .06)
     # the flèche over the crossing, thin as a needle
     y = H + RH - 1.5; oct_(m, xt, 0, 1.7, y, y + 5, '#6f8a86', 8); oct_(m, xt, 0, 2.0, y + 5, y + 5.5, SNOW, 8, 1.6); oct_(m, xt, 0, 1.2, y + 5.4, y + 10, '#ffcf86', 8, glow=.8); [oct_(m, xt + np.cos(a) * 1.35, np.sin(a) * 1.35, .16, y + 5, y + 11.5, '#6f8a86', 4) for a in np.arange(8) * np.pi / 4]; oct_(m, xt, 0, 1.5, y + 10, y + 10.6, '#7d9893', 8); oct_(m, xt, 0, 1.35, y + 10.6, y + 36, '#7d9893', 8, .05, .22); m.ball(xt, y + 36.3, 0, .3, '#ffe0a0', 6, 1)
-    return flood(m, lambda y: .05 + .34 * max(0, 1 - max(0, y) / 24) ** 1.3)
+    return flood(m, lambda y: .07 + .50 * max(0, 1 - max(0, y) / 27) ** 1.25)
 
 
 # ---------------------------------------------------------------------------------------------------------------- the limestone fronts

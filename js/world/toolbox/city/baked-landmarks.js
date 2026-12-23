@@ -2,7 +2,7 @@
 // (made from the free-ride map's models: tools/bake_pittsburgh_landmarks.mjs → models/pittsburgh/landmarks.bin.gz)
 //
 //   "cityBlocks": { "baked": { "file": "models/pittsburgh/landmarks.bin.gz", "skip": ["dippy"], "scale": { "ppg-place": 1.1 } } }
-//   [pittsburgh second polish] "base": { id: y } the thing's own ground, for a model that has the river's height in it · "repeat": { id: [{ dir: [x, z], by: m, along, up, dy }] } its spans again, further along · "lamps": { id: 0–1 } its lamps smaller, or none
+//   [pittsburgh second polish] "base": { id: y } the thing's own ground, for a model that has the river's height in it · "move": { id: [lat, lon] } · "repeat": { id: [{ dir: [x, z], by: m, along, up, dy }] } its spans again, further along · "lamps": { id: { least, k } } only its lamps of that size and more, k times as large
 //   "cut": { id: [{ lat, lon, r, below: y }] } faces left out · "fine": true walls that reach the ground have a ground floor with doors · "uplit" with "pools": m between the lamps at a bridge's foot: light in pools, bright on the faces that look at the road
 //   const L = await loadBaked(cfg, { toLocal })     L.covers(x, z): a mapped building that one of them replaces
 //   L.add(chunk, K, { heightAt, low, near })         into the city's chunks: windows by the facade shader, no draw call of their own     L.lights: [{ x, y, z, size, color }]
@@ -20,7 +20,7 @@ const BAY = { 1: [3.9, 3.1], 2: [3.9, 3.3], 4: [3.8, 3], 8: [3.4, 3.1] };      /
 
 export async function loadBaked(cfg, { toLocal }) {
   const data = await readBaked(await fetch(new URL(`../../../../${cfg.file}`, import.meta.url))), skip = new Set(cfg.skip || []);
-  const items = Object.entries(data.assets).filter(([id]) => !skip.has(id)).map(([id, a]) => { const p = toLocal(a.lat, a.lon); return { id, ...a, x: p.x, z: p.z, rings: (a.claims || []).map((r) => r.map(([la, lo]) => { const q = toLocal(la, lo); return [q.x, q.z]; })) }; });
+  const items = Object.entries(data.assets).filter(([id]) => !skip.has(id)).map(([id, a]) => { const p = toLocal(...(cfg.move?.[id] || [a.lat, a.lon])); return { id, ...a, x: p.x, z: p.z, rings: (a.claims || []).map((r) => r.map(([la, lo]) => { const q = toLocal(la, lo); return [q.x, q.z]; })) }; });
   const G = cfg.glass?.length ? await import('./glass-place.js') : null;      // ("glass": a square of mirrored towers, built here: glass-place.js)
   const L = { items, lights: [], covers: (x, z) => items.some((q) => Math.abs(q.x - x) < 300 && Math.abs(q.z - z) < 300 && q.rings.some((r) => inside(x, z, r))) };
   L.add = (chunk, { Skin, inset }, { heightAt, floorAt = heightAt, near = () => 0, low = false }) => {
@@ -50,7 +50,7 @@ export async function loadBaked(cfg, { toLocal }) {
           else S.v(q.x + x, y0 + y, q.z + z, n, c, dark, [q.x + x, q.z + z, 1, 1], lit || hot ? [-3, 0, 1, 1] : [0, 0, 1, 1], [0, 0, 0, 0]);
         }
       }
-      const lamp = cfg.lamps?.[q.id] ?? 1; if (lamp) for (const [x, y, z, size, color] of q.lights) L.lights.push({ x: q.x + x * k, y: y0 + y * k, z: q.z + z * k, size: size * lamp, color, id: q.id });
+      const lamp = cfg.lamps?.[q.id]; for (const [x, y, z, size, color] of q.lights) if (!lamp || size >= lamp.least) L.lights.push({ x: q.x + x * k, y: y0 + y * k, z: q.z + z * k, size: size * (lamp?.k ?? 1), color, id: q.id });
     }
   };
   L.done = () => { data.body = null; };      // (its faces are in the city's chunks now)

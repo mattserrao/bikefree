@@ -26,4 +26,4 @@ def apply(S, api):
     g = lambda a, b, at, deg, back, wide, e, out=None: {'fromM': a, 'toM': b, 'lat': round(at[0], 6), 'lon': round(at[1], 6), 'topM': at[2], 'maxDeg': deg, 'backM': back, 'wideDeg': wide, 'easeM': e, 'outM': out or e}
     tree = (*beside(ridden(api['ROOT']), *TREE), 30)
     S['glances'] = [g(7385, 7690, TOWER, 32, 7, 8, 85, 80), g(7850, 8040, TOWER, 30, 6, 5, 75), g(8222, 8420, TOWER, 42, 7, 9, 70), g(LAP - 22, 66, tree, 26, 5, 6, 34, 40)]
-    S['finishView'].update(coastM=26, side='right', turnDeg=55, bearingDeg=352, pushM=-14, liftM=2.6, pitchDeg=10, arcM=7, arcUpM=2)      # (stopped past the line the bike turns to the plaza and the camera goes round behind it: rider, rink and tree, foot to star)
+    S['finishView'].update(coastM=26, side='right', turnDeg=55, bearingDeg=352, pushM=-18, liftM=3.2, pitchDeg=7, arcM=7, arcUpM=2)      # (stopped past the line the bike turns to the plaza and the camera goes round behind it: rider, rink and tree, foot to star)

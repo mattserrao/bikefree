@@ -51,6 +51,7 @@ def wrong(S, W):
     """Things that stood where nothing stands."""
     C, B, T = S['cityBlocks'], S['cityBlocks']['baked'], S['street']; box = lambda x0, x1, z0, z1: {'pts': [W.ll(x, z) for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))], 'drop': True}
     B.setdefault('base', {})['uss-requin'] = .35      # (the model has the river's height in it)
+    B.setdefault('move', {})['uss-requin'] = W.ll(-3714.7, -893.8 + 47)      # (off the bank, into the river)
     C['areas'] += [box(-2562, -2488, -1100, -1002), box(-2536, -2512, -1176, -1152)]      # sheds and houses on the river's bank and in it, and round the ballpark
     x, z = W.at(10240, -23.7); C['areas'].append(box(x - 14, x + 14, z - 14, z + 14))      # the dark cottage at the conservatory's gate
     for m, lat, r, below in ((5727, 3, 9, 243.05), (5737, 3, 9, 243.05), (5747, 3, 9, 243.05)): la, lo = W.ll(*W.at(m, lat)); B.setdefault('cut', {}).setdefault('bridge-birmingham-bridge', []).append({'lat': la, 'lon': lo, 'r': r, 'below': below})      # a pier's head over the road, with no pier under it
@@ -65,3 +66,26 @@ def hot_metal(S, W, api):
     k0 = (13889 - 13826) / span
     B['repeat'] = {'bridge-hot-metal-bridge': [{'dir': d, 'by': span, 'dy': round(ele(mid + span) - ele(mid), 2), 'deck': round(deck, 2)}, {'dir': d, 'by': round(-span / 2 - 63 / 2, 2), 'along': round(k0, 3), 'up': .72, 'dy': round(ele(13857) - ele(mid), 2), 'deck': round(deck, 2)}]}
     B.setdefault('uplit', {})['bridge-hot-metal-bridge'] = {'y0': round(deck + 1.2, 1), 'fadeM': 12, 'color': '#ff8a35', 'top': '#6a2c22', 'k': .2, 'least': .018, 'pools': 9, 'dir': d}
+    river(S); light(S, W); sights(S, W)
+
+
+def river(S):
+    R = S['cityBlocks']['riverLights']; R.update(box=[40.4530, -80.0230, 40.4235, -79.9470], cellM=7, soft=True, ice=.85)      # (as far up the Monongahela as is seen from the Hot Metal Bridge)
+
+
+def light(S, W):
+    B = S['cityBlocks']['baked']; B.setdefault('lamps', {})['pnc-park'] = {'least': 8, 'k': .55}
+    i = min(range(len(W.D)), key=lambda i: abs(W.D[i] - 3298)); B['uplit']['u-s-steel-tower'] = {'y0': round(W.P[i][2] - 1, 1), 'fadeM': 46, 'color': '#ffab6a', 'top': '#5a3428', 'k': .22}      # rust-brown steel, lit from the plaza
+
+
+def sights(S, W):
+    T = S['street']; T.setdefault('kits', []).append('models/pittsburgh/buildings.json'); put = lambda asset, x, z, yaw, y, m, **o: T['items'].append({'asset': asset, 'atM': m, 'side': 'left', 'lat': 0, 'r': .1, 'xz': [round(x, 2), round(z, 2)], 'yaw': yaw, 'y': y, **o})
+    # Liberty Avenue ends at the railway station: rotunda and clock straight ahead
+    o, u = W.at(2990), (.9427, -.3335); P = lambda a, l: (o[0] + u[0] * a - u[1] * l, o[1] + u[1] * a + u[0] * l); st = P(68, -4); put('bk_station', *st, 109.5, 226.5, 3010)
+    for a, l in ((42, -24), (42, 17)): x, z = P(a, l); T['items'].append({'asset': 'dt_cone', 'atM': 3010, 'side': 'left', 'lat': 0, 'r': .1, 'xz': [round(x, 2), round(z, 2)], 'yaw': 0, 'scale': .8})
+    # the Monongahela Incline: its own model in the place of the baked one, the slope before it cleared
+    a, b = (-2571.1, 510.1), (-2651.2, 629.6); S['cityBlocks']['baked']['skip'].append('monongahela-incline'); put('bk_incline', *a, -33.8, 225.1, 17980)
+    d = ((b[0] - a[0]) / 143.9, (b[1] - a[1]) / 143.9); n = (-d[1], d[0]); Q = lambda t, l: W.ll(a[0] + d[0] * t + n[0] * l, a[1] + d[1] * t + n[1] * l); clear = [[Q(-22, -17), Q(165, -15), Q(165, 15), Q(-22, 17)], [W.ll(*W.at(17800, -4)), W.ll(*W.at(18060, -4)), Q(-6, 16), Q(75, 15), Q(75, -15), Q(-6, -16)]]
+    for q in S['treeRows']: q['clear'] = clear
+    for q in T['movers']:
+        if q.get('asset') == 'incline2': q.update(scale=1.6, upM=3.2, trackM=2.8, waitS=8)
