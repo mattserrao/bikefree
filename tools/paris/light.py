@@ -14,4 +14,4 @@ def apply(S, api):
     # nine jets over the last straight, from behind the rider to the Arc and beyond, their colours left hanging over the finish
     S['flypast'] = {'fromM': 15540, 'atM': 15700, 'path': [[-900, 40, 170], [-250, 8, 84], [250, 2, 66], [900, 0, 104], [2000, -30, 235], [3400, -120, 520]], 'mps': 92, 'lingerS': 75, 'scale': 1.7, 'gapM': 12}
     S['fireworks'] = {'atM': 16130, 'side': 'right', 'lat': 0, 'reachM': 260, 'seconds': 28}
-    S['finishView'].pop('viewDeg', None)
+    S['finishView'].pop('viewDeg', None); S['avenue']['link'] = {'left': 7.1, 'right': 7, 'walkL': 14, 'walkR': 14}      # (the avenue between the line and the start, 170 m, which the finish looks up)
