@@ -11,10 +11,12 @@ const xs = Array.from({ length: 101 }, (_, i) => i * 10), zs = xs.map(() => 0);
 const index = { xs, zs, nearest(x, z, r) { let b = null; for (let i = 0; i < xs.length; i++) { const d = Math.hypot(xs[i] - x, z); if (d <= r && (!b || d < b.d)) b = { d, i }; } return b; } };
 const box = (x, z, w, d, more = {}) => ({ x, z, s: x, r: Math.hypot(w, d) / 2, pts: [[x - w / 2, z - d / 2], [x + w / 2, z - d / 2], [x + w / 2, z + d / 2], [x - w / 2, z + d / 2]], levels: 0, kind: 'house', height: 0, name: '', ...more });
 
+// the regions of 22 Dec 2026 have houses of their own instead (models/homes, scene "homes") and no old streets of fronts
+const OWN_HOMES = ['canaries', 'vietnam', 'kenya', 'rwanda', 'iceland', 'brazil', 'britain', 'pakistan', 'kyrgyzstan', 'srilanka', 'emirates', 'montenegro'];
+
 test('every country has its sets, every set its kit, every model its three levels of detail', () => {
   const kits = {};
-  for (const c of Object.keys(REGIONS).filter((k) => !['usa', 'canada', 'taiwan', 'isleofman', 'default', 'canaries', 'vietnam', 'iceland', 'kenya', 'rwanda', 'brazil', 'britain'].includes(k))) assert.ok(frontSets(c).length, `${c} has a set`);
-  // (the new regions, 22 Dec 2026, have free-standing house sets instead: city/homes.js)
+  for (const c of Object.keys(REGIONS).filter((k) => !['usa', 'canada', 'taiwan', 'isleofman', 'default', ...OWN_HOMES].includes(k))) assert.ok(frontSets(c).length, `${c} has a set`);
   for (const [n, m] of Object.entries(FRONT_MODELS)) {
     const f = new URL(`../models/fronts/${m.set}.json`, import.meta.url); assert.ok(existsSync(f), m.set);
     const a = (kits[m.set] ||= JSON.parse(readFileSync(f)).assets);
@@ -83,7 +85,7 @@ test('street furniture: every region has its own from the kit, on the walks, off
   const { planFurniture, furnitureSet, crowded } = await import('../js/world/toolbox/roadside/street-furniture.js'), { STREET_MODELS } = await import('../js/world/toolbox/city/street-models.js');
   const kit = JSON.parse(readFileSync(new URL('../models/fronts/street.json', import.meta.url))).assets;
   for (const [n, m] of Object.entries(STREET_MODELS)) { assert.ok(kit[n] && kit[`${n}-lod1`], n); assert.ok(m[4] <= 700 && m[5] <= 260, `${n}: ${m}`); }
-  for (const c of Object.keys(REGIONS).filter((k) => !['usa', 'taiwan', 'default'].includes(k))) for (const [n] of furnitureSet(c)) assert.ok(STREET_MODELS[`sf_${n}`], `${c}: ${n}`);
+  for (const c of Object.keys(REGIONS).filter((k) => !['usa', 'taiwan', 'default', ...OWN_HOMES].includes(k))) for (const [n] of furnitureSet(c)) assert.ok(STREET_MODELS[`sf_${n}`], `${c}: ${n}`);
   const route = { total: 1000, dist: xs.map((x) => x), ele: xs.map(() => 5) }, walks = { built: [new Uint8Array(250).fill(1), new Uint8Array(250).fill(1)], BIN: 4, W: 2.4, fromM: 0, end: 998 };
   const houses = Array.from({ length: 60 }, (_, i) => box(20 + i * 16, 14, 14, 12)), skip = crowded({ crowd: [{ fromM: 400, toM: 600, rows: 2, perM: .5 }] });
   const list = planFurniture({ country: 'australia', andenes: walks, route, index, buildings: houses, skip, heightAt: () => 5 });

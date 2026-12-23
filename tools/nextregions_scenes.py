@@ -67,6 +67,7 @@ def patios():
     S['paving'] = [pave(0, 760, 13, '#a8887a'), pave(760, 2060, 10, '#a8887a'), pave(LUI, END, 12, '#a0948a')]
     old_town(S, [(LUI + 40, CAF - 90)], region='barrio', seed=77, sun=(23, 104), baked='morning', colours={'top': '#4a86c8', 'horizon': '#dfe0d6', 'sun': '#ffe2b8', 'hemiSky': '#eaeae8', 'hemiGround': '#8f9470'}, hemiI=1.65, sunI=2.8, exposure=1.1, saturation=.96, air=.42, strings=False, lines=True, bounce=.26)
     S['finishView'].update(bearingDeg=255, liftM=14)
+    S.pop('relief', None)      # (the grid is used as surveyed: tools/relief.py is not run on it)
     return S
 
 

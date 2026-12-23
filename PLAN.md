@@ -4128,7 +4128,14 @@ Load time and smoothness, in the shared code; no change to the look meant. Measu
 - [ ] Tree photos read back without waiting (`tree-engine.js` readRow: free-ride maps, classic engine)
 - [ ] Pixel cost: ground, near trees and their shadows are most of a frame
 
-## v1.47.0 — 22 new routes and Windy Point (branch `new-regions-prep`, 22 Dec)
+## v1.47.0 — Six far places (branch `new-regions-2-test`, 22 Dec)
+Owner's picks for the globe's emptiest parts and missing biomes; notes: the Project doc `claude/new-regions-2-build-2026-12-22.md`.
+- [x] Hunza (Pakistan), Song-Kul (Kyrgyzstan, gravel), Tea Country (Sri Lanka), Jebel Jais (UAE), Denali Park Road (Alaska, gravel), Kotor (Montenegro); and Alto de Patios (Bogotá), with the new regions' trees, land kinds, animals, houses and landmarks it came with
+- [x] Five countries on the globe with their flags; Silk Road Tour; Desert, Tea and Tundra; a jersey and one more item a route, and the Off the map jersey for all six
+- [x] The engine, only for a route that asks: tea in contour rows, layered limestone, autumn tundra, rugged far walls, a lake's own colour
+- [ ] Ride them on the Mac and a phone: frame rate and motion
+
+## v1.48.0 — 22 new routes and Windy Point (branch `new-regions-prep`, 22 Dec)
 - [x] Colombia: Alto de Patios. Canary Islands: Teide, Masca, Timanfaya. Arizona and California: Mount Lemmon, its shorter finish at Windy Point, Avenue of the Giants
 - [x] Vietnam: Ninh Bình, Hải Vân, Mã Pí Lèng, Hanoi. Iceland: Vík, Dynjandi, Jökulsárlón. Kenya and Rwanda: Hell's Gate, Iten, Kigali. Brazil: Rio, Serra do Rio do Rastro. Britain: Buttertubs, Hardknott, Bealach na Bà, London
 - [x] Six regions on the globe, six tours, kit, segments, achievements, menu pictures (scenes: `tools/nextregions_scenes.py`; guide: `tools/sources/new-regions/README.md`)

@@ -95,6 +95,7 @@ export class ForestPlanner {
     if (Z) {
       if (v.alpine > .45 && Z.alpine) return pickFrom(Z.alpine, r);
       if (v.lc === 10 && Z.town && !(y > (Z.broadleafMaxM ?? Infinity))) return pickFrom(Z.town, r);   // ([ascenso polish] the flowering trees live in town, not in the wild)
+      if (v.lc === 12 && Z.orchard) return pickFrom(Z.orchard, r);   // [new regions 2] (what stands over tea: silver oaks)
       // mapped woods (land cover) say broadleaf or conifer
       if (v.leaf === 1 && Z.broadleaf && !(y > (Z.broadleafMaxM ?? Infinity))) return pickFrom(Z.broadleaf, r);
       if (v.leaf === 2 && Z.conifer && y > 900) return pickFrom(Z.conifer, r);

@@ -249,6 +249,19 @@ def main():
         fill = np.where(fill == 11, 4, fill)
         lc = np.where((lc == 0) & (np.asarray(mask) > 0), fill, lc).astype(np.uint8)
         sources.append('tools/.cache/open-<id>/worldcover.png (ESA WorldCover 2021 v200, CC BY 4.0)')
+    # [new regions 2, 22 Dec 2026] places.recast [{ from: [classes], to, fromM, toM, keep, patchM, offM }]: open land the satellite takes for something else (tea gardens under their
+    # shade trees read as forest), along a stretch of the road; keep: the share left as it was, in patches; only where the map itself says nothing (mapped: there too)
+    for q in cfg.get('recast', []):
+        im = Image.new('L', (nx, ny), 0); dr = ImageDraw.Draw(im)
+        for c in ORDER:
+            for ring in by_class.get(c, []): dr.polygon([to_px(la, lo) for la, lo in ring], fill=1)
+        from scipy import ndimage
+        R_ = np.array([(to_px(la, lo)[1], to_px(la, lo)[0]) for la, lo in pts]); L_ = np.concatenate([[0], np.cumsum(np.hypot(np.diff(R_[:, 0]), np.diff(R_[:, 1])) * cell)])
+        seed = np.full((ny, nx), -1.); [seed.__setitem__((min(ny - 1, max(0, int(y))), min(nx - 1, max(0, int(x)))), m) for (y, x), m in zip(R_, L_)]
+        d, (iy, ix) = ndimage.distance_transform_edt(seed < 0, return_indices=True); at = seed[iy, ix]
+        nz = ndimage.gaussian_filter(np.random.default_rng(q.get('seed', 5)).standard_normal((ny, nx)), q.get('patchM', 160) / cell / 2.2); wood = nz > np.quantile(nz, 1 - q.get('keep', .2))
+        hit = np.isin(lc, q['from']) & ((np.asarray(im) == 0) | bool(q.get('mapped'))) & (at >= q.get('fromM', 0)) & (at <= q.get('toM', 1e9)) & ~wood & (d * cell < q.get('offM', 1e9))
+        lc = np.where(hit, q['to'], lc).astype(np.uint8); print(f'  recast {q["from"]} → {q["to"]}: {hit.mean() * 100:.0f}% of the box')
     # [central park, 19 Dec 2026] places.lawn: a ring of mown grass (a city park, its trees planted one by one): all in it but water and rock is meadow
     if cfg.get('lawn'):
         lm = Image.new('L', (nx, ny), 0); ImageDraw.Draw(lm).polygon([to_px(la, lo) for la, lo in cfg['lawn']], fill=1)
@@ -290,7 +303,7 @@ def main():
         ring = b['ring']
         la = sum(p[0] for p in ring[:-1]) / max(1, len(ring) - 1)
         lo = sum(p[1] for p in ring[:-1]) / max(1, len(ring) - 1)
-        s, d = idx.near(la, lo, 3)
+        s, d = idx.near(la, lo, cfg.get('reachCells', 3))      # (cells of 200 m: 3 finds the road up to 600–800 m off)
         # [peru-bolivia] "none": [[lat, lon, radiusM]]: no buildings there (ruins drawn by a kit of their own)
         if not b.get('extra') and any(math.hypot((la - a) * 111320, (lo - b) * 111320 * math.cos(math.radians(a))) < c for a, b, c in cfg.get('none', [])): continue
         if s is None or d > cfg['buildingsM']:
