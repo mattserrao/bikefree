@@ -4149,6 +4149,12 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.53.0 — Pittsburgh: Oakland, third polish, and the ride photo (branch `pittsburgh-polish-3-test`, 23 Dec)
+- [x] Game night at the ballpark, new row houses and mills, streets no longer end in houses, buried people and blue-skinned riders fixed, Phipps floor, the Cut, lap join, sleigh and Cathedral views; blue hour only; the parked snowplow (PR #295)
+- [x] The ride's own photo on the three Pittsburgh routes, taken at the best view ridden past, saved or shared from the summary (`js/ride-photo.js`, `js/app/ride-photo.js`)
+- [x] Speed: draws 198 to 182 and triangles 1.75 to 1.50 M on average; Balanced draws at most 1.6 M pixels on every engine route; phones: Classic in blue hour, "New graphics (test)" for this route
+- [ ] Ride it on the Mac and a phone: frame rate, sharpness on Balanced, the fireworks photo after a race
+
 ## v1.52.0 — Sights, the 22 newest routes, repeated faults (branch `sights-test`, 23 Dec)
 - [x] Sights: hills no longer bury them, 59 slow camera turns on 38 routes (`tools/sights/`), finish views (Paris on the Eiffel Tower), Fitz Roy and the Acropolis recut
 - [x] The 22 newest routes photographed and scored; Hell's Gate's finish road, window halos, trees where none grow
