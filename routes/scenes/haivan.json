@@ -54,7 +54,7 @@
   "boards": [{"atM": 60, "kind": "info", "style": null, "title": "Giải Hải Vân", "lines": ["Nam Ô 25.3 km"], "side": "right"}, {"atM": 90, "kind": "town", "style": null, "title": "Lăng Cô", "lines": []}, {"atM": 12440, "kind": "town", "style": null, "title": "Đèo Hải Vân 496 m", "lines": []}, {"atM": 23500, "kind": "town", "style": null, "title": "Nam Ô", "lines": []}, {"atM": 25210, "kind": "col", "style": null, "title": "Nam Ô", "alt": 6, "lines": [], "side": "left"}],
   "paving": [{"fromM": 0, "toM": 120, "reachM": 11, "color": "#a8a090", "pattern": "slab"}, {"fromM": 25160, "toM": 25300, "reachM": 13, "color": "#a8a090", "pattern": "slab"}],
   "road": {"markings": "fr", "surface": "worn", "zones": [{"fromM": 0, "toM": 25300, "surface": "worn", "tone": 1.08, "warm": 0.04, "pavedM": 7.4, "centre": 1, "patches": 0.2, "edges": true}]},
-  "finishView": {"coastM": 24, "brakeMps2": 3.4, "side": "right", "pushM": 9, "liftM": 14, "pitchDeg": 2, "arcM": 8, "arcUpM": 4, "bearingDeg": 330},
+  "finishView": {"coastM": 24, "brakeMps2": 3.4, "side": "left", "pushM": 9, "liftM": 9, "pitchDeg": 2, "arcM": 8, "arcUpM": 4},
   "preview": {"positionM": 9000, "camera": "chase"},
   "frontRow": {"sets": []},
   "sea": true,

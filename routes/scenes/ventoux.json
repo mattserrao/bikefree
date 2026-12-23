@@ -68,5 +68,5 @@
   "relief": {"amount": 0.8, "drama": 0.2, "sharpen": 0.7, "gullyM": 460, "depth": 0.18},
   "homes": {"set": "provence", "map": true, "seed": 793},
   "sights": [{"name": "The summit", "lat": 44.1739, "lon": 5.2785, "topM": 1909, "wideM": 3000}],
-  "glances": [{"name": "The summit tower", "fromM": 16100, "toM": 16280, "lat": 44.17394, "lon": 5.27848, "topM": 52, "maxDeg": 45, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 54}, {"name": "The summit tower", "fromM": 17560, "toM": 17880, "lat": 44.17394, "lon": 5.27848, "topM": 52, "maxDeg": 22, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90}, {"name": "The summit tower", "fromM": 19740, "toM": 20160, "lat": 44.17394, "lon": 5.27848, "topM": 52, "maxDeg": 27, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90}]
+  "glances": [{"name": "The summit tower", "fromM": 19740, "toM": 20160, "lat": 44.17394, "lon": 5.27848, "topM": 52, "maxDeg": 27, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90}]
 }

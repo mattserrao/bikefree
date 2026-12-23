@@ -38,7 +38,7 @@
   "placesFile": "routes/scenes/wuling-places.bin.gz",
   "places": {"buildingsM": 400, "liftsM": 0, "powerM": 0, "landcoverCellM": 20, "footprints": ["osm"], "landcover": "worldcover", "streets": true, "trimM": 5.2, "none": [[24.16232, 121.28694, 21], [24.14081, 121.28592, 28], [24.14262, 121.28418, 20], [24.143, 121.2847, 14]]},
   "buildings": {"reachM": 6000, "chunkM": 1500},
-  "buildingKit": {"detailM": 120, "dressingM": 70, "chunkM": 400, "detailBudgetMs": 2, "lowKeepM": 220, "reachM": 3000, "detailReachM": 400, "styles": [{"preset": "hehuan"}]},
+  "buildingKit": {"detailM": 120, "dressingM": 70, "chunkM": 400, "detailBudgetMs": 2, "lowKeepM": 220, "reachM": 3000, "detailReachM": 400, "styles": [{"preset": "hehuan", "walls": {"render": 1}, "shutters": 0}]},
   "cables": {"lifts": false, "power": true, "reachM": 4000},
   "life": {"kit": "wildlife", "name": "Hehuanshan", "ravens": 3, "eagles": 2, "moments": []},
   "groundMesh": {"fineCells": 32, "easeM": [6.5, 24], "fineRoad": true},

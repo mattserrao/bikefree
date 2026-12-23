@@ -171,6 +171,30 @@ FINISH_LOOK = {
 }
 
 
+# [route audit, 23 Dec 2026] Houses from another country (17 routes named). Two causes: a building plan carried over from the route a script was copied from
+# (Tourmalet and Tokyo still had the whole Provence → Isère list), and Italian town houses filling the Alpine and Greek streets.
+SHUT = [{'wall': '#ece6da', 'trim': '#5a4a3e', 'frame': '#f0ead8', 'accent': '#cfc6b4'}, {'wall': '#dfd8c9', 'trim': '#46584c', 'frame': '#f0ead8', 'accent': '#c4baa6'}, {'wall': '#d3cabb', 'trim': '#6a3a2e', 'frame': '#f0ead8', 'accent': '#b8ad9a'}, {'wall': '#f0ece2', 'trim': '#4a4f54', 'frame': '#f0ead8', 'accent': '#d2cabb'}]
+PYR = {'preset': 'dauphine', 'stone': '#8f8c86', 'schemes': [{'wall': '#d9d5cb', 'trim': '#5a4a3e', 'frame': '#efeae0', 'accent': '#a8a49a'}, {'wall': '#c2beb4', 'trim': '#6a3a2e', 'frame': '#efeae0', 'accent': '#a09c92'}, {'wall': '#e6e2d8', 'trim': '#4a5a50', 'frame': '#f2ede4', 'accent': '#b0aca2'}, {'wall': '#a9a59b', 'trim': '#5b6470', 'frame': '#efeae0', 'accent': '#8f8b82'}],
+       'walls': {'render': .4, 'rough': .15, 'rubble': .45}, 'roofs': {'slate': 1}, 'forms': {'gable': .7, 'halfHip': .3}, 'pitch': 47, 'shutters': .5}
+HOUSES = {      # route → the preset stretches: a list (all of them) or a dict (added to each stretch)
+    'tourmalet': [PYR], 'tokyo': [{'preset': 'toshi'}], 'lavaux': {'schemes': SHUT, 'shutters': .6}, 'vallesagrado': {'shutters': 0}, 'capepoint': {'shutters': .08}, 'wuling': {'walls': {'render': 1}, 'shutters': 0},
+    'milford': {'schemes': [{'wall': '#5f6a5c', 'trim': '#3c4144', 'frame': '#e8e4d8', 'accent': '#8f877a'}, {'wall': '#6a5644', 'trim': '#3c3028', 'frame': '#e8e4d8', 'accent': '#8f877a'}, {'wall': '#7c7468', 'trim': '#4a3f34', 'frame': '#e8e4d8', 'accent': '#6a6256'}], 'blockFrom': 0, 'maxBlockFloors': 2},
+    'queenstown': {'maxFloors': 3, 'maxBlockFloors': 3, 'tallTownHouses': False}, 'flanders': {'shutters': .25, 'walls': {'brick': .95, 'render': .05}},
+}
+STREET = {'stretta': 'dauphine', 'bottega': 'grange', 'rimessa': 'grange', 'alta': 'dauphine'}      # (in a street of the Alps, the Pyrenees or the Carpathians)
+GREEK = {'stretta': 'archontiko', 'rimessa': 'spiti'}
+
+
+def houses(rid, S):
+    K, h = S.get('buildingKit'), HOUSES.get(rid)
+    if K and h: h = {k: v for k, v in h.items() if k != 'blockFrom'} if isinstance(h, dict) else h; K['styles'] = json.loads(json.dumps(h)) if isinstance(h, list) else [{**q, **h} for q in K.get('styles') or [{}]]
+    swap = STREET if rid in ('tourmalet', 'transfagarasan', 'alpedhuez') else GREEK if rid in ('meteora', 'olympus') else None
+    for q in (S.get('oldTown') or {}).get('stretches', []) if swap else []:
+        if q.get('houses'): q['houses'] = [swap.get(n, n) for n in q['houses']]
+    if rid == 'tourmalet': S['place'] = [p for p in S.get('place', []) if p['asset'] not in ('fr_borie', 'fr_mas', 'fr_ruches')]      # (Provence's dry-stone domes, farm and hives)
+    return S
+
+
 def glances(_c={}):
     if not _c: _c.update(json.load(open(os.path.join(ROOT, 'tools', 'sights', 'glances.json'))))
     return _c
@@ -179,7 +203,7 @@ def glances(_c={}):
 def apply(rid, S):
     if rid in SNOWFIELD: S['snowfield'] = SNOWFIELD[rid]
     if S.get('place'): S['place'] = [p for p in S['place'] if not re.search(r'camper|_rv|bobil', p['asset'])]      # (the owner's rule: no parked camper vans)
-    S = homes(rid, S)
+    S = homes(rid, S); S = houses(rid, S)
     if rid in SIGHTS and not S.get('sights'): S['sights'] = SIGHTS[rid]
     if not rid.startswith('pgh'):      # (the slow camera turns to the route's sights: tools/sights/; Pittsburgh's are its own script's)
         S.pop('glances', None); G = glances().get(rid)

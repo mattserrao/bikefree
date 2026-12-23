@@ -64,7 +64,6 @@
   "treeRows": [{"fromM": 15500, "toM": 16100, "lateralM": 11, "everyM": 13, "species": ["cipresso0", "cipresso1", "leccio0"], "gap": 0.3}],
   "homes": {"set": "tuscany", "map": true, "seed": 528},
   "sights": [{"name": "Torre del Mangia", "lat": 43.318, "lon": 11.3317, "heightM": 102, "wideM": 12, "minDeg": 3}],
-  "glances": [{"name": "Torre del Mangia", "fromM": 15700, "toM": 16120, "lat": 43.318082, "lon": 11.332053, "topM": 102, "maxDeg": 27, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90}, {"name": "Torre del Mangia", "fromM": 20320, "toM": 20740, "lat": 43.318082, "lon": 11.332053, "topM": 102, "maxDeg": 24, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90}],
   "scrub": {"kinds": {"tussock": 2, "bush": 1, "garrigue": 2}, "perHa": 50, "stones": 0.2, "tufts": 0.8, "tuftTint": [0.64, 0.74, 0.38], "edge": {"bush": 3, "sapling": 2, "bracken": 3}},
   "relief": {"amount": 0.5, "drama": 0.15, "sharpen": 0.6, "gullyM": 380, "depth": 0.12}
 }
