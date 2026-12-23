@@ -7,7 +7,8 @@ export function steadySunShadow(renderer, light, where, facing = null, every = 2
   const S = light.shadow, both = S._viewportCount, base = S.updateMatrices, held = new THREE.Matrix4(), last = new THREE.Vector3(1e9, 0, 0), sun = new THREE.Vector3(), way = new THREE.Vector3(0, 9, 0); S.every ||= every; let n = 0, map = null, far = 0, w = 0, skip = false;
   if (both !== 2 || !S._matrices?.[1]) return S;
   // (three asks how many maps to draw, then where they lie; the lights ask too, later, and always have both)
-  const SM = renderer.shadowMap, draw = SM.render; let drawing = false; SM.render = function (...a) { drawing = true; try { return draw.apply(SM, a); } finally { drawing = false; } };
+  // (S.only: a list of things, the only ones whose shadows can be seen where the eye is now — under a roof; null: the whole scene's)
+  const SM = renderer.shadowMap, draw = SM.render, few = { visible: true, layers: { test: () => false }, children: [], traverse() {} }; let drawing = false; SM.render = function (lights, scene, camera) { drawing = true; try { if (S.only) few.children = S.only; return draw.call(SM, lights, S.only ? few : scene, camera); } finally { drawing = false; } };
   S.getViewportCount = () => {
     if (!drawing) return both;
     const p = where(), d = facing?.(), same = S.map && S.map === map && S.camera.far === far && S.map.width === w && sun.equals(light.position) && p.distanceToSquared(last) < 9 && !S.redraw && (S.every < 3 || !d || way.dot(d) > .99985); n = same ? n + 1 : 0; skip = same && n % S.every !== 0;
