@@ -17,19 +17,20 @@ jobs:
   shoot:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 90
     strategy:
       fail-fast: false
+      max-parallel: 16
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: for r in ${{ matrix.routes }}; do timeout 2400 node tools/audit/shoot.mjs $r out/audit || echo "FAILED $r"; done
+      - run: for r in ${{ matrix.routes }}; do timeout 4800 node tools/audit/shoot.mjs $r out/audit || echo "FAILED $r"; done
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: audit-${{ github.run_number }}-${{ matrix.name }}
+          name: audit-${{ github.run_number }}-${{ matrix.routes }}
           path: out/audit
           retention-days: 14

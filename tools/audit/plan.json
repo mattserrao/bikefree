@@ -1,4 +1,2342 @@
 {
+ "bigsur": {
+  "lengthM": 32990,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 2003,
+    "why": "between"
+   },
+   {
+    "s": 3945,
+    "why": "between"
+   },
+   {
+    "s": 5888,
+    "why": "between"
+   },
+   {
+    "s": 6598,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 7830,
+    "why": "between"
+   },
+   {
+    "s": 9773,
+    "why": "between"
+   },
+   {
+    "s": 11715,
+    "why": "between"
+   },
+   {
+    "s": 13196,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 13658,
+    "why": "between"
+   },
+   {
+    "s": 15600,
+    "why": "place: Bixby Bridge"
+   },
+   {
+    "s": 17190,
+    "why": "place: Hurricane Point"
+   },
+   {
+    "s": 18783,
+    "why": "between"
+   },
+   {
+    "s": 19794,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 20376,
+    "why": "between"
+   },
+   {
+    "s": 21969,
+    "why": "between"
+   },
+   {
+    "s": 23561,
+    "why": "sight: Point Sur"
+   },
+   {
+    "s": 26100,
+    "why": "check close: something of size beside the road on only 1 % of the ride"
+   },
+   {
+    "s": 26392,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 27758,
+    "why": "between"
+   },
+   {
+    "s": 29415,
+    "why": "between"
+   },
+   {
+    "s": 31073,
+    "why": "between"
+   },
+   {
+    "s": 32730,
+    "why": "run-in"
+   },
+   {
+    "s": 32930,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   10887,
+   23093
+  ],
+  "looks": [
+   4949,
+   18145
+  ],
+  "cost": [
+   3299,
+   16495,
+   29691
+  ]
+ },
+ "goingtothesun": {
+  "lengthM": 75460,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 2700,
+    "why": "check chapters: 14.8 km where nothing changes"
+   },
+   {
+    "s": 5343,
+    "why": "between"
+   },
+   {
+    "s": 7985,
+    "why": "between"
+   },
+   {
+    "s": 10628,
+    "why": "between"
+   },
+   {
+    "s": 13270,
+    "why": "place: Lake McDonald Lodge"
+   },
+   {
+    "s": 15092,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 15515,
+    "why": "between"
+   },
+   {
+    "s": 17760,
+    "why": "between"
+   },
+   {
+    "s": 20005,
+    "why": "between"
+   },
+   {
+    "s": 22250,
+    "why": "place: Avalanche Creek"
+   },
+   {
+    "s": 23812,
+    "why": "between"
+   },
+   {
+    "s": 25374,
+    "why": "between"
+   },
+   {
+    "s": 26936,
+    "why": "between"
+   },
+   {
+    "s": 28498,
+    "why": "between"
+   },
+   {
+    "s": 30184,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 31622,
+    "why": "between"
+   },
+   {
+    "s": 34745,
+    "why": "between"
+   },
+   {
+    "s": 37869,
+    "why": "between"
+   },
+   {
+    "s": 40993,
+    "why": "between"
+   },
+   {
+    "s": 44117,
+    "why": "between"
+   },
+   {
+    "s": 45276,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 47240,
+    "why": "place: Logan Pass"
+   },
+   {
+    "s": 49645,
+    "why": "between"
+   },
+   {
+    "s": 52050,
+    "why": "check sights: Mount Jackson: at most 5.1° of the picture (wanted 7°)"
+   },
+   {
+    "s": 54870,
+    "why": "place: Jackson Glacier Overlook"
+   },
+   {
+    "s": 57412,
+    "why": "between"
+   },
+   {
+    "s": 59953,
+    "why": "between"
+   },
+   {
+    "s": 60368,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 62494,
+    "why": "between"
+   },
+   {
+    "s": 65035,
+    "why": "between"
+   },
+   {
+    "s": 67577,
+    "why": "between"
+   },
+   {
+    "s": 70118,
+    "why": "between"
+   },
+   {
+    "s": 72659,
+    "why": "between"
+   },
+   {
+    "s": 75200,
+    "why": "run-in"
+   },
+   {
+    "s": 75400,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   24902,
+   52822
+  ],
+  "looks": [
+   11319,
+   41503
+  ],
+  "cost": [
+   7546,
+   37730,
+   67914
+  ]
+ },
+ "roubaix": {
+  "lengthM": 22490,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 1095,
+    "why": "placed: BURIED fr_champcolza the ground 1.6 m up a 2.9 m model"
+   },
+   {
+    "s": 1875,
+    "why": "placed: BURIED fr_champble the ground 1.6 m up a 2.3 m model"
+   },
+   {
+    "s": 2455,
+    "why": "placed: BURIED fr_champlabour the ground 1.7 m up a 1.8 m model"
+   },
+   {
+    "s": 4498,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 4510,
+    "why": "place: Camphin-en-Pévèle"
+   },
+   {
+    "s": 5725,
+    "why": "between"
+   },
+   {
+    "s": 6940,
+    "why": "place: Carrefour de l’Arbre"
+   },
+   {
+    "s": 8454,
+    "why": "between"
+   },
+   {
+    "s": 8996,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 9968,
+    "why": "between"
+   },
+   {
+    "s": 11482,
+    "why": "between"
+   },
+   {
+    "s": 12995,
+    "why": "placed: IN THE AIR fr_champcolza a corner 0.9 m above the ground"
+   },
+   {
+    "s": 13494,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 14272,
+    "why": "between"
+   },
+   {
+    "s": 15548,
+    "why": "between"
+   },
+   {
+    "s": 16824,
+    "why": "between"
+   },
+   {
+    "s": 17992,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 18100,
+    "why": "place: Hem"
+   },
+   {
+    "s": 19133,
+    "why": "between"
+   },
+   {
+    "s": 20165,
+    "why": "between"
+   },
+   {
+    "s": 21198,
+    "why": "between"
+   },
+   {
+    "s": 22230,
+    "why": "run-in"
+   },
+   {
+    "s": 22430,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   7422,
+   15743
+  ],
+  "looks": [
+   3374,
+   12370
+  ],
+  "cost": [
+   2249,
+   11245,
+   20241
+  ]
+ },
+ "ventoux": {
+  "lengthM": 21300,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 1375,
+    "why": "placed: BURIED it_vigna the ground 1.6 m up a 2.2 m model"
+   },
+   {
+    "s": 2275,
+    "why": "placed: BURIED fr_lavande the ground 1.3 m up a 1.3 m model"
+   },
+   {
+    "s": 3125,
+    "why": "placed: BURIED fr_lavande the ground 1.2 m up a 1.3 m model"
+   },
+   {
+    "s": 3940,
+    "why": "place: Saint-Estève"
+   },
+   {
+    "s": 4260,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 5100,
+    "why": "check paving: about 275 m of wide paving with nothing on it (at 5100, 5600, 5650, 5700, 15100, 15150)"
+   },
+   {
+    "s": 6400,
+    "why": "check close: something of size beside the road on only 15 % of the ride"
+   },
+   {
+    "s": 7425,
+    "why": "between"
+   },
+   {
+    "s": 8450,
+    "why": "between"
+   },
+   {
+    "s": 8520,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 9475,
+    "why": "between"
+   },
+   {
+    "s": 10500,
+    "why": "check chapters: 4.1 km where nothing changes"
+   },
+   {
+    "s": 11645,
+    "why": "between"
+   },
+   {
+    "s": 12780,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 12790,
+    "why": "between"
+   },
+   {
+    "s": 13935,
+    "why": "between"
+   },
+   {
+    "s": 15080,
+    "why": "place: Chalet Reynard"
+   },
+   {
+    "s": 16570,
+    "why": "between"
+   },
+   {
+    "s": 17040,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 18060,
+    "why": "between"
+   },
+   {
+    "s": 19550,
+    "why": "between"
+   },
+   {
+    "s": 21040,
+    "why": "run-in"
+   },
+   {
+    "s": 21240,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   7029,
+   14910
+  ],
+  "looks": [
+   3195,
+   11715
+  ],
+  "cost": [
+   2130,
+   10650,
+   19170
+  ]
+ },
+ "alpedhuez": {
+  "lengthM": 126950,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 4730,
+    "why": "place: Col Bayard"
+   },
+   {
+    "s": 10300,
+    "why": "check paving: about 1575 m of wide paving with nothing on it (at 10300, 10350, 10450, 10650, 12250, 1250"
+   },
+   {
+    "s": 14925,
+    "why": "between"
+   },
+   {
+    "s": 19550,
+    "why": "check close: something of size beside the road on only 19 % of the ride"
+   },
+   {
+    "s": 24900,
+    "why": "place: Col du Noyer"
+   },
+   {
+    "s": 25390,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 28944,
+    "why": "between"
+   },
+   {
+    "s": 32988,
+    "why": "between"
+   },
+   {
+    "s": 37032,
+    "why": "between"
+   },
+   {
+    "s": 41075,
+    "why": "between"
+   },
+   {
+    "s": 45119,
+    "why": "between"
+   },
+   {
+    "s": 49163,
+    "why": "between"
+   },
+   {
+    "s": 50780,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 53207,
+    "why": "between"
+   },
+   {
+    "s": 57250,
+    "why": "check chapters: 7.3 km where nothing changes"
+   },
+   {
+    "s": 61200,
+    "why": "between"
+   },
+   {
+    "s": 65150,
+    "why": "between"
+   },
+   {
+    "s": 69100,
+    "why": "between"
+   },
+   {
+    "s": 73050,
+    "why": "between"
+   },
+   {
+    "s": 76170,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 77000,
+    "why": "between"
+   },
+   {
+    "s": 80950,
+    "why": "between"
+   },
+   {
+    "s": 84900,
+    "why": "between"
+   },
+   {
+    "s": 88850,
+    "why": "place: Le Périer"
+   },
+   {
+    "s": 93755,
+    "why": "between"
+   },
+   {
+    "s": 98660,
+    "why": "place: Col d'Ornon"
+   },
+   {
+    "s": 101560,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 101733,
+    "why": "between"
+   },
+   {
+    "s": 104805,
+    "why": "between"
+   },
+   {
+    "s": 110950,
+    "why": "place: Le Bourg-d'Oisans"
+   },
+   {
+    "s": 114885,
+    "why": "between"
+   },
+   {
+    "s": 118820,
+    "why": "between"
+   },
+   {
+    "s": 122755,
+    "why": "between"
+   },
+   {
+    "s": 126690,
+    "why": "run-in"
+   },
+   {
+    "s": 126890,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   41894,
+   88865
+  ],
+  "looks": [
+   19043,
+   69823
+  ],
+  "cost": [
+   12695,
+   63475,
+   114255
+  ]
+ },
+ "paris": {
+  "lengthM": 16170,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 450,
+    "why": "check paving: about 1600 m of wide paving with nothing on it (at 450, 500, 4950, 5000, 5050, 5100)"
+   },
+   {
+    "s": 1530,
+    "why": "between"
+   },
+   {
+    "s": 2610,
+    "why": "between"
+   },
+   {
+    "s": 3234,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 3690,
+    "why": "between"
+   },
+   {
+    "s": 4770,
+    "why": "place: Sacré-Cœur"
+   },
+   {
+    "s": 5115,
+    "why": "placed: BURIED fr_balustrade the ground 1.5 m up a 2.6 m model"
+   },
+   {
+    "s": 6282,
+    "why": "between"
+   },
+   {
+    "s": 6468,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 7448,
+    "why": "between"
+   },
+   {
+    "s": 8614,
+    "why": "between"
+   },
+   {
+    "s": 9702,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 9780,
+    "why": "place: Arc de Triomphe"
+   },
+   {
+    "s": 10865,
+    "why": "between"
+   },
+   {
+    "s": 11950,
+    "why": "place: Concorde"
+   },
+   {
+    "s": 12625,
+    "why": "between"
+   },
+   {
+    "s": 12936,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 13300,
+    "why": "place: Louvre"
+   },
+   {
+    "s": 13953,
+    "why": "between"
+   },
+   {
+    "s": 14605,
+    "why": "between"
+   },
+   {
+    "s": 15258,
+    "why": "between"
+   },
+   {
+    "s": 15910,
+    "why": "run-in"
+   },
+   {
+    "s": 16110,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   5336,
+   11319
+  ],
+  "looks": [
+   2426,
+   8894
+  ],
+  "cost": [
+   1617,
+   8085,
+   14553
+  ]
+ },
+ "hetchhetchy": {
+  "lengthM": 29000,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 1650,
+    "why": "between"
+   },
+   {
+    "s": 3240,
+    "why": "place: Tueeulala Falls"
+   },
+   {
+    "s": 3740,
+    "why": "place: Wapama Falls"
+   },
+   {
+    "s": 5397,
+    "why": "sight: Wapama Falls"
+   },
+   {
+    "s": 5800,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 6765,
+    "why": "between"
+   },
+   {
+    "s": 8133,
+    "why": "between"
+   },
+   {
+    "s": 9501,
+    "why": "between"
+   },
+   {
+    "s": 10869,
+    "why": "between"
+   },
+   {
+    "s": 11600,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 12237,
+    "why": "between"
+   },
+   {
+    "s": 13605,
+    "why": "between"
+   },
+   {
+    "s": 16340,
+    "why": "place: Head of the reservoir"
+   },
+   {
+    "s": 17350,
+    "why": "check close: something of size beside the road on only 29 % of the ride"
+   },
+   {
+    "s": 17400,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 18899,
+    "why": "between"
+   },
+   {
+    "s": 20448,
+    "why": "between"
+   },
+   {
+    "s": 21997,
+    "why": "between"
+   },
+   {
+    "s": 23200,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 23545,
+    "why": "sight: Kolana Rock"
+   },
+   {
+    "s": 26143,
+    "why": "between"
+   },
+   {
+    "s": 28740,
+    "why": "run-in"
+   },
+   {
+    "s": 28940,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   9570,
+   20300
+  ],
+  "looks": [
+   4350,
+   15950
+  ],
+  "cost": [
+   2900,
+   14500,
+   26100
+  ]
+ },
+ "km18": {
+  "lengthM": 16830,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 730,
+    "why": "between"
+   },
+   {
+    "s": 1400,
+    "why": "check paving: about 375 m of wide paving with nothing on it (at 1400, 1550, 4300, 4350, 4400, 4450)"
+   },
+   {
+    "s": 2340,
+    "why": "between"
+   },
+   {
+    "s": 3280,
+    "why": "place: San Ignacio de Loyola"
+   },
+   {
+    "s": 3366,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 4505,
+    "why": "placed: IN THE ROAD as_llantas 4.4 m from the middle"
+   },
+   {
+    "s": 4855,
+    "why": "placed: BURIED as_bomba the ground 6.0 m up a 8.0 m model"
+   },
+   {
+    "s": 5895,
+    "why": "placed: IN THE AIR as_escuela a corner 2.8 m above the ground"
+   },
+   {
+    "s": 6565,
+    "why": "between"
+   },
+   {
+    "s": 6732,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 7235,
+    "why": "placed: IN THE AIR as_cerca a corner 0.5 m above the ground"
+   },
+   {
+    "s": 8004,
+    "why": "between"
+   },
+   {
+    "s": 8773,
+    "why": "between"
+   },
+   {
+    "s": 9542,
+    "why": "between"
+   },
+   {
+    "s": 10098,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 10310,
+    "why": "place: Bomberos El Saladito"
+   },
+   {
+    "s": 11588,
+    "why": "between"
+   },
+   {
+    "s": 12865,
+    "why": "between"
+   },
+   {
+    "s": 13464,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 14143,
+    "why": "between"
+   },
+   {
+    "s": 15420,
+    "why": "place: Mamma Mia II"
+   },
+   {
+    "s": 16570,
+    "why": "run-in"
+   },
+   {
+    "s": 16770,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   5554,
+   11781
+  ],
+  "looks": [
+   2525,
+   9257
+  ],
+  "cost": [
+   1683,
+   8415,
+   15147
+  ]
+ },
+ "picodeaguila": {
+  "lengthM": 13730,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 730,
+    "why": "between"
+   },
+   {
+    "s": 1400,
+    "why": "check paving: about 1175 m of wide paving with nothing on it (at 1400, 1450, 1500, 1550, 1600, 1650)"
+   },
+   {
+    "s": 2129,
+    "why": "between"
+   },
+   {
+    "s": 2746,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 2858,
+    "why": "between"
+   },
+   {
+    "s": 3587,
+    "why": "between"
+   },
+   {
+    "s": 4315,
+    "why": "between"
+   },
+   {
+    "s": 5044,
+    "why": "between"
+   },
+   {
+    "s": 5492,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 5773,
+    "why": "between"
+   },
+   {
+    "s": 6502,
+    "why": "between"
+   },
+   {
+    "s": 7230,
+    "why": "place: La Vorágine"
+   },
+   {
+    "s": 8238,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 8400,
+    "why": "check close: something of size beside the road on only 26 % of the ride"
+   },
+   {
+    "s": 9045,
+    "why": "placed: IN THE AIR as_cerca a corner 0.4 m above the ground"
+   },
+   {
+    "s": 10000,
+    "why": "between"
+   },
+   {
+    "s": 10955,
+    "why": "placed: BURIED as_cerca the ground 1.6 m up a 2.6 m model"
+   },
+   {
+    "s": 10984,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 11573,
+    "why": "between"
+   },
+   {
+    "s": 12190,
+    "why": "place: El Banqueo"
+   },
+   {
+    "s": 12830,
+    "why": "between"
+   },
+   {
+    "s": 13470,
+    "why": "run-in"
+   },
+   {
+    "s": 13670,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   4531,
+   9611
+  ],
+  "looks": [
+   2060,
+   7552
+  ],
+  "cost": [
+   1373,
+   6865,
+   12357
+  ]
+ },
+ "chicamocha": {
+  "lengthM": 27020,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 550,
+    "why": "check paving: about 900 m of wide paving with nothing on it (at 550, 600, 650, 700, 750, 800)"
+   },
+   {
+    "s": 1225,
+    "why": "placed: BURIED co_tapia the ground 11.8 m up a 7.1 m model"
+   },
+   {
+    "s": 1950,
+    "why": "check chapters: 3.9 km where nothing changes"
+   },
+   {
+    "s": 2775,
+    "why": "placed: IN THE AIR co_cabra a corner 0.5 m above the ground"
+   },
+   {
+    "s": 4015,
+    "why": "placed: BURIED co_tapia the ground 6.1 m up a 7.1 m model"
+   },
+   {
+    "s": 4975,
+    "why": "placed: BURIED as_gruta the ground 1.8 m up a 3.2 m model"
+   },
+   {
+    "s": 5404,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 6500,
+    "why": "place: Halfway up the canyon"
+   },
+   {
+    "s": 7767,
+    "why": "between"
+   },
+   {
+    "s": 9033,
+    "why": "between"
+   },
+   {
+    "s": 10808,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 11565,
+    "why": "between"
+   },
+   {
+    "s": 12832,
+    "why": "between"
+   },
+   {
+    "s": 14098,
+    "why": "between"
+   },
+   {
+    "s": 16212,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 16630,
+    "why": "between"
+   },
+   {
+    "s": 17897,
+    "why": "between"
+   },
+   {
+    "s": 19163,
+    "why": "between"
+   },
+   {
+    "s": 21616,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 21695,
+    "why": "between"
+   },
+   {
+    "s": 24228,
+    "why": "between"
+   },
+   {
+    "s": 26760,
+    "why": "run-in"
+   },
+   {
+    "s": 26960,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   8917,
+   18914
+  ],
+  "looks": [
+   4053,
+   14861
+  ],
+  "cost": [
+   2702,
+   13510,
+   24318
+  ]
+ },
+ "letras": {
+  "lengthM": 39350,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 2603,
+    "why": "between"
+   },
+   {
+    "s": 5145,
+    "why": "placed: IN THE AIR co_fincac a corner 1.4 m above the ground"
+   },
+   {
+    "s": 6700,
+    "why": "check close: something of size beside the road on only 28 % of the ride"
+   },
+   {
+    "s": 7870,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 8168,
+    "why": "between"
+   },
+   {
+    "s": 9635,
+    "why": "placed: IN THE AIR co_cercaviva a corner 0.5 m above the ground"
+   },
+   {
+    "s": 11465,
+    "why": "placed: BURIED co_cercaviva the ground 2.6 m up a 1.7 m model"
+   },
+   {
+    "s": 12745,
+    "why": "placed: BURIED co_vacas the ground 1.5 m up a 1.4 m model"
+   },
+   {
+    "s": 13500,
+    "why": "check chapters: 7.3 km where nothing changes"
+   },
+   {
+    "s": 15740,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 16275,
+    "why": "between"
+   },
+   {
+    "s": 19050,
+    "why": "place: Delgaditas"
+   },
+   {
+    "s": 21555,
+    "why": "between"
+   },
+   {
+    "s": 23610,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 24060,
+    "why": "between"
+   },
+   {
+    "s": 26565,
+    "why": "between"
+   },
+   {
+    "s": 29070,
+    "why": "between"
+   },
+   {
+    "s": 31480,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 31575,
+    "why": "between"
+   },
+   {
+    "s": 34080,
+    "why": "between"
+   },
+   {
+    "s": 36585,
+    "why": "between"
+   },
+   {
+    "s": 39090,
+    "why": "run-in"
+   },
+   {
+    "s": 39290,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   12986,
+   27545
+  ],
+  "looks": [
+   5903,
+   21643
+  ],
+  "cost": [
+   3935,
+   19675,
+   35415
+  ]
+ },
+ "cocora": {
+  "lengthM": 11110,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 513,
+    "why": "between"
+   },
+   {
+    "s": 965,
+    "why": "placed: IN THE AIR co_renaultb a corner 0.8 m above the ground"
+   },
+   {
+    "s": 1570,
+    "why": "between"
+   },
+   {
+    "s": 2175,
+    "why": "between"
+   },
+   {
+    "s": 2222,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 2780,
+    "why": "between"
+   },
+   {
+    "s": 3385,
+    "why": "placed: IN THE AIR co_cercaviva a corner 0.4 m above the ground"
+   },
+   {
+    "s": 3745,
+    "why": "placed: IN THE AIR co_cercaviva a corner 0.4 m above the ground"
+   },
+   {
+    "s": 4151,
+    "why": "between"
+   },
+   {
+    "s": 4444,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 4557,
+    "why": "between"
+   },
+   {
+    "s": 5368,
+    "why": "between"
+   },
+   {
+    "s": 6179,
+    "why": "between"
+   },
+   {
+    "s": 6666,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 6990,
+    "why": "between"
+   },
+   {
+    "s": 7396,
+    "why": "between"
+   },
+   {
+    "s": 7802,
+    "why": "between"
+   },
+   {
+    "s": 8613,
+    "why": "between"
+   },
+   {
+    "s": 8888,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 9424,
+    "why": "between"
+   },
+   {
+    "s": 10235,
+    "why": "placed: IN THE AIR co_vacas a corner 0.5 m above the ground"
+   },
+   {
+    "s": 10850,
+    "why": "run-in"
+   },
+   {
+    "s": 11050,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   3666,
+   7777
+  ],
+  "looks": [
+   1667,
+   6111
+  ],
+  "cost": [
+   1111,
+   5555,
+   9999
+  ]
+ },
+ "cartagena": {
+  "lengthM": 16700,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 500,
+    "why": "check paving: about 1050 m of wide paving with nothing on it (at 500, 5250, 5500, 5550, 5600, 5650)"
+   },
+   {
+    "s": 1000,
+    "why": "place: Castillo San Felipe"
+   },
+   {
+    "s": 2458,
+    "why": "between"
+   },
+   {
+    "s": 3340,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 3915,
+    "why": "placed: IN THE AIR co_muelle a corner 1.9 m above the ground"
+   },
+   {
+    "s": 4205,
+    "why": "placed: IN THE AIR co_lancha a corner 2.8 m above the ground"
+   },
+   {
+    "s": 5655,
+    "why": "placed: IN THE AIR co_lancha a corner 8.2 m above the ground"
+   },
+   {
+    "s": 5945,
+    "why": "placed: IN THE ROAD co_macetas 4.1 m from the middle"
+   },
+   {
+    "s": 6680,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 6752,
+    "why": "between"
+   },
+   {
+    "s": 7558,
+    "why": "between"
+   },
+   {
+    "s": 9170,
+    "why": "place: El Laguito"
+   },
+   {
+    "s": 10020,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 10079,
+    "why": "between"
+   },
+   {
+    "s": 10988,
+    "why": "between"
+   },
+   {
+    "s": 11897,
+    "why": "between"
+   },
+   {
+    "s": 12805,
+    "why": "between"
+   },
+   {
+    "s": 13360,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 13714,
+    "why": "between"
+   },
+   {
+    "s": 14623,
+    "why": "between"
+   },
+   {
+    "s": 15532,
+    "why": "between"
+   },
+   {
+    "s": 16440,
+    "why": "run-in"
+   },
+   {
+    "s": 16640,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   5511,
+   11690
+  ],
+  "looks": [
+   2505,
+   9185
+  ],
+  "cost": [
+   1670,
+   8350,
+   15030
+  ]
+ },
+ "vallesagrado": {
+  "lengthM": 19250,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 945,
+    "why": "placed: BURIED an_maiz the ground 8.1 m up a 3.8 m model"
+   },
+   {
+    "s": 1275,
+    "why": "placed: BURIED an_quinua the ground 1.9 m up a 3.0 m model"
+   },
+   {
+    "s": 1815,
+    "why": "placed: BURIED an_barbecho the ground 1.9 m up a 1.8 m model"
+   },
+   {
+    "s": 2970,
+    "why": "between"
+   },
+   {
+    "s": 3850,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 4125,
+    "why": "placed: IN THE AIR an_maiz a corner 0.5 m above the ground"
+   },
+   {
+    "s": 5324,
+    "why": "between"
+   },
+   {
+    "s": 6523,
+    "why": "between"
+   },
+   {
+    "s": 7700,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 7722,
+    "why": "between"
+   },
+   {
+    "s": 8920,
+    "why": "place: Yanahuara"
+   },
+   {
+    "s": 9848,
+    "why": "between"
+   },
+   {
+    "s": 10775,
+    "why": "between"
+   },
+   {
+    "s": 11550,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 11703,
+    "why": "between"
+   },
+   {
+    "s": 12630,
+    "why": "place: Pachar"
+   },
+   {
+    "s": 13425,
+    "why": "between"
+   },
+   {
+    "s": 14220,
+    "why": "between"
+   },
+   {
+    "s": 15400,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 15810,
+    "why": "between"
+   },
+   {
+    "s": 17400,
+    "why": "between"
+   },
+   {
+    "s": 18990,
+    "why": "run-in"
+   },
+   {
+    "s": 19190,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   6353,
+   13475
+  ],
+  "looks": [
+   2888,
+   10588
+  ],
+  "cost": [
+   1925,
+   9625,
+   17325
+  ]
+ },
+ "machupicchu": {
+  "lengthM": 8540,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 250,
+    "why": "check sights: Putucusi: in view for only 3.5 % of the ride, in 1 place(s)"
+   },
+   {
+    "s": 605,
+    "why": "between"
+   },
+   {
+    "s": 960,
+    "why": "between"
+   },
+   {
+    "s": 1315,
+    "why": "between"
+   },
+   {
+    "s": 1670,
+    "why": "place: Puente Ruinas"
+   },
+   {
+    "s": 1708,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 2066,
+    "why": "between"
+   },
+   {
+    "s": 2462,
+    "why": "between"
+   },
+   {
+    "s": 2858,
+    "why": "between"
+   },
+   {
+    "s": 3254,
+    "why": "sight: Huayna Picchu"
+   },
+   {
+    "s": 3416,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 3950,
+    "why": "check close: something of size beside the road on only 12 % of the ride"
+   },
+   {
+    "s": 4412,
+    "why": "between"
+   },
+   {
+    "s": 4873,
+    "why": "between"
+   },
+   {
+    "s": 5124,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 5334,
+    "why": "between"
+   },
+   {
+    "s": 5795,
+    "why": "placed: BURIED an_ciudadela the ground 75.2 m up a 73.9 m model"
+   },
+   {
+    "s": 6417,
+    "why": "between"
+   },
+   {
+    "s": 6832,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 7038,
+    "why": "between"
+   },
+   {
+    "s": 7659,
+    "why": "between"
+   },
+   {
+    "s": 8280,
+    "why": "run-in"
+   },
+   {
+    "s": 8480,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   2818,
+   5978
+  ],
+  "looks": [
+   1281,
+   4697
+  ],
+  "cost": [
+   854,
+   4270,
+   7686
+  ]
+ },
+ "deathroad": {
+  "lengthM": 27280,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 2165,
+    "why": "placed: BURIED an_bejucos the ground 3.3 m up a 2.9 m model"
+   },
+   {
+    "s": 2825,
+    "why": "placed: IN THE AIR as_frutas a corner 3.7 m above the ground"
+   },
+   {
+    "s": 3575,
+    "why": "placed: IN THE AIR an_bejucos a corner 0.6 m above the ground"
+   },
+   {
+    "s": 4105,
+    "why": "placed: IN THE AIR an_bejucos a corner 0.9 m above the ground"
+   },
+   {
+    "s": 5456,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 5479,
+    "why": "between"
+   },
+   {
+    "s": 6853,
+    "why": "between"
+   },
+   {
+    "s": 8227,
+    "why": "between"
+   },
+   {
+    "s": 9600,
+    "why": "check chapters: 16.1 km where nothing changes"
+   },
+   {
+    "s": 10912,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 11765,
+    "why": "between"
+   },
+   {
+    "s": 13930,
+    "why": "place: Sacramento, the upper half"
+   },
+   {
+    "s": 15555,
+    "why": "between"
+   },
+   {
+    "s": 16368,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 17180,
+    "why": "place: San Juan"
+   },
+   {
+    "s": 18748,
+    "why": "between"
+   },
+   {
+    "s": 20315,
+    "why": "between"
+   },
+   {
+    "s": 21824,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 21883,
+    "why": "between"
+   },
+   {
+    "s": 23450,
+    "why": "check close: something of size beside the road on only 6 % of the ride"
+   },
+   {
+    "s": 25235,
+    "why": "between"
+   },
+   {
+    "s": 27020,
+    "why": "run-in"
+   },
+   {
+    "s": 27220,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   9002,
+   19096
+  ],
+  "looks": [
+   4092,
+   15004
+  ],
+  "cost": [
+   2728,
+   13640,
+   24552
+  ]
+ },
+ "uyuni": {
+  "lengthM": 11830,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 275,
+    "why": "placed: BURIED an_patio the ground 5.0 m up a 8.3 m model"
+   },
+   {
+    "s": 605,
+    "why": "placed: IN THE AIR an_camionsal a corner 0.4 m above the ground"
+   },
+   {
+    "s": 1155,
+    "why": "placed: IN THE AIR an_llamas a corner 0.5 m above the ground"
+   },
+   {
+    "s": 1595,
+    "why": "placed: IN THE AIR an_llamas a corner 0.6 m above the ground"
+   },
+   {
+    "s": 2099,
+    "why": "between"
+   },
+   {
+    "s": 2366,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 2602,
+    "why": "between"
+   },
+   {
+    "s": 3106,
+    "why": "between"
+   },
+   {
+    "s": 3609,
+    "why": "between"
+   },
+   {
+    "s": 4113,
+    "why": "between"
+   },
+   {
+    "s": 4616,
+    "why": "between"
+   },
+   {
+    "s": 4732,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 5120,
+    "why": "between"
+   },
+   {
+    "s": 5623,
+    "why": "between"
+   },
+   {
+    "s": 6630,
+    "why": "between"
+   },
+   {
+    "s": 7098,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 7637,
+    "why": "between"
+   },
+   {
+    "s": 8644,
+    "why": "between"
+   },
+   {
+    "s": 9464,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 9650,
+    "why": "check close: something of size beside the road on only 27 % of the ride"
+   },
+   {
+    "s": 10610,
+    "why": "between"
+   },
+   {
+    "s": 11570,
+    "why": "run-in"
+   },
+   {
+    "s": 11770,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   3904,
+   8281
+  ],
+  "looks": [
+   1775,
+   6507
+  ],
+  "cost": [
+   1183,
+   5915,
+   10647
+  ]
+ },
+ "cipressapoggio": {
+  "lengthM": 26840,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 1483,
+    "why": "between"
+   },
+   {
+    "s": 2905,
+    "why": "between"
+   },
+   {
+    "s": 4328,
+    "why": "between"
+   },
+   {
+    "s": 5368,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 5750,
+    "why": "place: Cipressa"
+   },
+   {
+    "s": 7948,
+    "why": "between"
+   },
+   {
+    "s": 10145,
+    "why": "placed: IN THE AIR it_gozzo a corner 0.4 m above the ground"
+   },
+   {
+    "s": 10625,
+    "why": "placed: IN THE AIR it_ombrelloni a corner 0.6 m above the ground"
+   },
+   {
+    "s": 10736,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 12635,
+    "why": "between"
+   },
+   {
+    "s": 14645,
+    "why": "placed: IN THE AIR it_ombrelloni a corner 0.5 m above the ground"
+   },
+   {
+    "s": 15195,
+    "why": "placed: IN THE AIR it_gozzo a corner 1.0 m above the ground"
+   },
+   {
+    "s": 16104,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 16764,
+    "why": "between"
+   },
+   {
+    "s": 18333,
+    "why": "between"
+   },
+   {
+    "s": 19902,
+    "why": "between"
+   },
+   {
+    "s": 21470,
+    "why": "place: Poggio"
+   },
+   {
+    "s": 21472,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 22748,
+    "why": "between"
+   },
+   {
+    "s": 24025,
+    "why": "between"
+   },
+   {
+    "s": 25303,
+    "why": "between"
+   },
+   {
+    "s": 26580,
+    "why": "run-in"
+   },
+   {
+    "s": 26780,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   8857,
+   18788
+  ],
+  "looks": [
+   4026,
+   14762
+  ],
+  "cost": [
+   2684,
+   13420,
+   24156
+  ]
+ },
+ "siena": {
+  "lengthM": 21890,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 1160,
+    "why": "between"
+   },
+   {
+    "s": 2260,
+    "why": "between"
+   },
+   {
+    "s": 3360,
+    "why": "between"
+   },
+   {
+    "s": 4378,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 4460,
+    "why": "place: Colle Pinzuto"
+   },
+   {
+    "s": 5514,
+    "why": "between"
+   },
+   {
+    "s": 6568,
+    "why": "between"
+   },
+   {
+    "s": 7622,
+    "why": "between"
+   },
+   {
+    "s": 8675,
+    "why": "placed: IN THE AIR it_vigna a corner 0.4 m above the ground"
+   },
+   {
+    "s": 8756,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 9873,
+    "why": "between"
+   },
+   {
+    "s": 11070,
+    "why": "place: Le Tolfe"
+   },
+   {
+    "s": 12640,
+    "why": "between"
+   },
+   {
+    "s": 13134,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 14210,
+    "why": "between"
+   },
+   {
+    "s": 15780,
+    "why": "between"
+   },
+   {
+    "s": 17350,
+    "why": "check chapters: 5.2 km where nothing changes"
+   },
+   {
+    "s": 17512,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 18250,
+    "why": "between"
+   },
+   {
+    "s": 19150,
+    "why": "between"
+   },
+   {
+    "s": 20950,
+    "why": "check paving: about 400 m of wide paving with nothing on it (at 20950, 21050, 21100, 21200, 21250, 21300"
+   },
+   {
+    "s": 21630,
+    "why": "run-in"
+   },
+   {
+    "s": 21830,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   7224,
+   15323
+  ],
+  "looks": [
+   3284,
+   12040
+  ],
+  "cost": [
+   2189,
+   10945,
+   19701
+  ]
+ },
  "ghisallo": {
   "lengthM": 13450,
   "views": [
@@ -115,6 +2453,3900 @@
    1345,
    6725,
    12105
+  ]
+ },
+ "trecime": {
+  "lengthM": 7580,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 476,
+    "why": "between"
+   },
+   {
+    "s": 891,
+    "why": "between"
+   },
+   {
+    "s": 1307,
+    "why": "between"
+   },
+   {
+    "s": 1516,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 1722,
+    "why": "sight: Cadini di Misurina"
+   },
+   {
+    "s": 2170,
+    "why": "place: Lago d'Antorno"
+   },
+   {
+    "s": 2480,
+    "why": "between"
+   },
+   {
+    "s": 2790,
+    "why": "between"
+   },
+   {
+    "s": 3032,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 3410,
+    "why": "between"
+   },
+   {
+    "s": 4030,
+    "why": "between"
+   },
+   {
+    "s": 4548,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 4650,
+    "why": "check close: something of size beside the road on only 13 % of the ride"
+   },
+   {
+    "s": 4984,
+    "why": "between"
+   },
+   {
+    "s": 5318,
+    "why": "between"
+   },
+   {
+    "s": 5652,
+    "why": "between"
+   },
+   {
+    "s": 5985,
+    "why": "between"
+   },
+   {
+    "s": 6064,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 6319,
+    "why": "between"
+   },
+   {
+    "s": 6653,
+    "why": "between"
+   },
+   {
+    "s": 6987,
+    "why": "between"
+   },
+   {
+    "s": 7320,
+    "why": "run-in"
+   },
+   {
+    "s": 7520,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   2501,
+   5306
+  ],
+  "looks": [
+   1137,
+   4169
+  ],
+  "cost": [
+   758,
+   3790,
+   6822
+  ]
+ },
+ "stelvio": {
+  "lengthM": 24240,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 1253,
+    "why": "between"
+   },
+   {
+    "s": 2445,
+    "why": "placed: IN THE AIR al_zaun a corner 0.4 m above the ground"
+   },
+   {
+    "s": 3550,
+    "why": "check sights: Ortler: at most 0.7° of the picture (wanted 7°)"
+   },
+   {
+    "s": 4848,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 4945,
+    "why": "placed: BURIED al_zaun the ground 1.4 m up a 1.5 m model"
+   },
+   {
+    "s": 6590,
+    "why": "place: Gomagoi"
+   },
+   {
+    "s": 7675,
+    "why": "placed: IN THE AIR al_holz a corner 0.4 m above the ground"
+   },
+   {
+    "s": 9145,
+    "why": "placed: BURIED al_stadel the ground 6.3 m up a 11.2 m model"
+   },
+   {
+    "s": 9696,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 10410,
+    "why": "place: Trafoi"
+   },
+   {
+    "s": 12111,
+    "why": "between"
+   },
+   {
+    "s": 13811,
+    "why": "sight: Ortler"
+   },
+   {
+    "s": 14544,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 15150,
+    "why": "check close: something of size beside the road on only 20 % of the ride"
+   },
+   {
+    "s": 16254,
+    "why": "between"
+   },
+   {
+    "s": 17358,
+    "why": "between"
+   },
+   {
+    "s": 18462,
+    "why": "between"
+   },
+   {
+    "s": 19392,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 19565,
+    "why": "between"
+   },
+   {
+    "s": 20669,
+    "why": "between"
+   },
+   {
+    "s": 21773,
+    "why": "between"
+   },
+   {
+    "s": 23980,
+    "why": "run-in"
+   },
+   {
+    "s": 24180,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   7999,
+   16968
+  ],
+  "looks": [
+   3636,
+   13332
+  ],
+  "cost": [
+   2424,
+   12120,
+   21816
+  ]
+ },
+ "jaizkibel": {
+  "lengthM": 26430,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 1518,
+    "why": "between"
+   },
+   {
+    "s": 2975,
+    "why": "placed: IN THE AIR es_almiar a corner 0.7 m above the ground"
+   },
+   {
+    "s": 4625,
+    "why": "placed: IN THE AIR es_almiar a corner 0.7 m above the ground"
+   },
+   {
+    "s": 5286,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 5415,
+    "why": "placed: IN THE AIR es_ovejas a corner 0.5 m above the ground"
+   },
+   {
+    "s": 5905,
+    "why": "placed: IN THE AIR es_almiar a corner 0.9 m above the ground"
+   },
+   {
+    "s": 7778,
+    "why": "between"
+   },
+   {
+    "s": 9650,
+    "why": "place: Alto de Jaizkibel"
+   },
+   {
+    "s": 10572,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 10683,
+    "why": "between"
+   },
+   {
+    "s": 11715,
+    "why": "between"
+   },
+   {
+    "s": 12748,
+    "why": "between"
+   },
+   {
+    "s": 13780,
+    "why": "between"
+   },
+   {
+    "s": 14813,
+    "why": "between"
+   },
+   {
+    "s": 15845,
+    "why": "between"
+   },
+   {
+    "s": 15858,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 17910,
+    "why": "between"
+   },
+   {
+    "s": 19975,
+    "why": "between"
+   },
+   {
+    "s": 21144,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 22040,
+    "why": "between"
+   },
+   {
+    "s": 24105,
+    "why": "between"
+   },
+   {
+    "s": 26170,
+    "why": "run-in"
+   },
+   {
+    "s": 26370,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   8722,
+   18501
+  ],
+  "looks": [
+   3965,
+   14537
+  ],
+  "cost": [
+   2643,
+   13215,
+   23787
+  ]
+ },
+ "sacalobra": {
+  "lengthM": 10040,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 515,
+    "why": "placed: IN THE AIR es_autocar a corner 0.6 m above the ground"
+   },
+   {
+    "s": 980,
+    "why": "between"
+   },
+   {
+    "s": 1445,
+    "why": "placed: IN THE AIR es_chiringuito a corner 0.4 m above the ground"
+   },
+   {
+    "s": 1830,
+    "why": "between"
+   },
+   {
+    "s": 2008,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 2215,
+    "why": "placed: BURIED es_aguja the ground 17.8 m up a 15.4 m model"
+   },
+   {
+    "s": 2693,
+    "why": "between"
+   },
+   {
+    "s": 3170,
+    "why": "between"
+   },
+   {
+    "s": 3648,
+    "why": "between"
+   },
+   {
+    "s": 4016,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 4125,
+    "why": "placed: IN THE AIR es_cabras a corner 0.4 m above the ground"
+   },
+   {
+    "s": 4682,
+    "why": "between"
+   },
+   {
+    "s": 5238,
+    "why": "between"
+   },
+   {
+    "s": 5794,
+    "why": "between"
+   },
+   {
+    "s": 6024,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 6350,
+    "why": "check close: something of size beside the road on only 12 % of the ride"
+   },
+   {
+    "s": 7118,
+    "why": "between"
+   },
+   {
+    "s": 7885,
+    "why": "between"
+   },
+   {
+    "s": 8032,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 8653,
+    "why": "between"
+   },
+   {
+    "s": 9420,
+    "why": "place: Nus de sa Corbata"
+   },
+   {
+    "s": 9780,
+    "why": "run-in"
+   },
+   {
+    "s": 9980,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   3313,
+   7028
+  ],
+  "looks": [
+   1506,
+   5522
+  ],
+  "cost": [
+   1004,
+   5020,
+   9036
+  ]
+ },
+ "angliru": {
+  "lengthM": 13050,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 597,
+    "why": "between"
+   },
+   {
+    "s": 1133,
+    "why": "between"
+   },
+   {
+    "s": 1669,
+    "why": "between"
+   },
+   {
+    "s": 2205,
+    "why": "placed: IN THE ROAD es_caseria 3.9 m from the middle"
+   },
+   {
+    "s": 2610,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 3065,
+    "why": "placed: IN THE AIR es_horreo a corner 0.6 m above the ground"
+   },
+   {
+    "s": 3915,
+    "why": "placed: BURIED es_caseria the ground 6.8 m up a 10.5 m model"
+   },
+   {
+    "s": 4488,
+    "why": "between"
+   },
+   {
+    "s": 5060,
+    "why": "place: Viapará"
+   },
+   {
+    "s": 5220,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 5803,
+    "why": "between"
+   },
+   {
+    "s": 6545,
+    "why": "placed: IN THE AIR es_vacas a corner 1.9 m above the ground"
+   },
+   {
+    "s": 7054,
+    "why": "between"
+   },
+   {
+    "s": 7562,
+    "why": "between"
+   },
+   {
+    "s": 7830,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 8578,
+    "why": "between"
+   },
+   {
+    "s": 9594,
+    "why": "between"
+   },
+   {
+    "s": 10440,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 10610,
+    "why": "place: Cueña les Cabres"
+   },
+   {
+    "s": 10850,
+    "why": "check close: something of size beside the road on only 17 % of the ride"
+   },
+   {
+    "s": 11820,
+    "why": "between"
+   },
+   {
+    "s": 12790,
+    "why": "run-in"
+   },
+   {
+    "s": 12990,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   4307,
+   9135
+  ],
+  "looks": [
+   1958,
+   7178
+  ],
+  "cost": [
+   1305,
+   6525,
+   11745
+  ]
+ },
+ "madrid": {
+  "lengthM": 6094,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 368,
+    "why": "between"
+   },
+   {
+    "s": 675,
+    "why": "placed: IN THE AIR es_biblioteca a corner 1.6 m above the ground"
+   },
+   {
+    "s": 810,
+    "why": "place: Plaza de Colón"
+   },
+   {
+    "s": 1148,
+    "why": "between"
+   },
+   {
+    "s": 1219,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 1485,
+    "why": "between"
+   },
+   {
+    "s": 1823,
+    "why": "between"
+   },
+   {
+    "s": 2160,
+    "why": "place: Gran Vía"
+   },
+   {
+    "s": 2395,
+    "why": "between"
+   },
+   {
+    "s": 2437,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 2630,
+    "why": "place: Callao"
+   },
+   {
+    "s": 3014,
+    "why": "between"
+   },
+   {
+    "s": 3398,
+    "why": "between"
+   },
+   {
+    "s": 3656,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 3782,
+    "why": "between"
+   },
+   {
+    "s": 4165,
+    "why": "placed: IN THE AIR es_neptuno a corner 0.4 m above the ground"
+   },
+   {
+    "s": 4543,
+    "why": "between"
+   },
+   {
+    "s": 4875,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 4920,
+    "why": "place: Atocha"
+   },
+   {
+    "s": 5149,
+    "why": "between"
+   },
+   {
+    "s": 5377,
+    "why": "between"
+   },
+   {
+    "s": 5834,
+    "why": "run-in"
+   },
+   {
+    "s": 6034,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   2011,
+   4266
+  ],
+  "looks": [
+   914,
+   3352
+  ],
+  "cost": [
+   609,
+   3047,
+   5484
+  ]
+ },
+ "shimanami": {
+  "lengthM": 28390,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 935,
+    "why": "placed: BURIED jp_danbata the ground 8.3 m up a 9.8 m model"
+   },
+   {
+    "s": 1710,
+    "why": "place: Hakata-Ōshima Bridge"
+   },
+   {
+    "s": 4395,
+    "why": "placed: IN THE AIR jp_ikesu a corner 9.2 m above the ground"
+   },
+   {
+    "s": 5678,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 5865,
+    "why": "placed: IN THE AIR jp_gyosenw a corner 10.3 m above the ground"
+   },
+   {
+    "s": 6705,
+    "why": "placed: BURIED jp_danbata the ground 6.5 m up a 9.8 m model"
+   },
+   {
+    "s": 8121,
+    "why": "between"
+   },
+   {
+    "s": 9537,
+    "why": "between"
+   },
+   {
+    "s": 10953,
+    "why": "between"
+   },
+   {
+    "s": 11356,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 12368,
+    "why": "between"
+   },
+   {
+    "s": 13784,
+    "why": "between"
+   },
+   {
+    "s": 15199,
+    "why": "between"
+   },
+   {
+    "s": 16615,
+    "why": "between"
+   },
+   {
+    "s": 17034,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 18030,
+    "why": "place: Kurushima Kaikyō Bridge"
+   },
+   {
+    "s": 19857,
+    "why": "sight: Kurushima-Kaikyō Bridge"
+   },
+   {
+    "s": 21926,
+    "why": "between"
+   },
+   {
+    "s": 22712,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 23994,
+    "why": "between"
+   },
+   {
+    "s": 26062,
+    "why": "between"
+   },
+   {
+    "s": 28130,
+    "why": "run-in"
+   },
+   {
+    "s": 28330,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   9369,
+   19873
+  ],
+  "looks": [
+   4259,
+   15615
+  ],
+  "cost": [
+   2839,
+   14195,
+   25551
+  ]
+ },
+ "kyoto": {
+  "lengthM": 22700,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 750,
+    "why": "check chapters: 3.9 km where nothing changes"
+   },
+   {
+    "s": 1610,
+    "why": "between"
+   },
+   {
+    "s": 2470,
+    "why": "between"
+   },
+   {
+    "s": 4190,
+    "why": "place: Gion"
+   },
+   {
+    "s": 4540,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 5450,
+    "why": "place: Heian-jingū"
+   },
+   {
+    "s": 6645,
+    "why": "between"
+   },
+   {
+    "s": 7840,
+    "why": "between"
+   },
+   {
+    "s": 9035,
+    "why": "between"
+   },
+   {
+    "s": 9080,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 10230,
+    "why": "between"
+   },
+   {
+    "s": 11425,
+    "why": "between"
+   },
+   {
+    "s": 12620,
+    "why": "between"
+   },
+   {
+    "s": 13620,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 13815,
+    "why": "between"
+   },
+   {
+    "s": 15010,
+    "why": "place: Kinkaku-ji"
+   },
+   {
+    "s": 16668,
+    "why": "between"
+   },
+   {
+    "s": 18160,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 18325,
+    "why": "between"
+   },
+   {
+    "s": 19983,
+    "why": "between"
+   },
+   {
+    "s": 21640,
+    "why": "place: Bamboo Grove"
+   },
+   {
+    "s": 22440,
+    "why": "run-in"
+   },
+   {
+    "s": 22640,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   7491,
+   15890
+  ],
+  "looks": [
+   3405,
+   12485
+  ],
+  "cost": [
+   2270,
+   11350,
+   20430
+  ]
+ },
+ "fuji": {
+  "lengthM": 26760,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 1258,
+    "why": "between"
+   },
+   {
+    "s": 2455,
+    "why": "between"
+   },
+   {
+    "s": 3653,
+    "why": "between"
+   },
+   {
+    "s": 4850,
+    "why": "check chapters: 4.0 km where nothing changes"
+   },
+   {
+    "s": 5352,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 5625,
+    "why": "placed: BURIED jp_kokeiwa the ground 3.1 m up a 5.4 m model"
+   },
+   {
+    "s": 6355,
+    "why": "placed: BURIED jp_kokeiwa the ground 1.8 m up a 3.1 m model"
+   },
+   {
+    "s": 7970,
+    "why": "between"
+   },
+   {
+    "s": 9585,
+    "why": "between"
+   },
+   {
+    "s": 10704,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 11200,
+    "why": "between"
+   },
+   {
+    "s": 12815,
+    "why": "placed: BURIED jp_yogan the ground 1.4 m up a 2.4 m model"
+   },
+   {
+    "s": 13970,
+    "why": "place: Jukaidai, the upper half"
+   },
+   {
+    "s": 15638,
+    "why": "between"
+   },
+   {
+    "s": 16056,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 17305,
+    "why": "placed: BURIED jp_yogan the ground 1.9 m up a 1.5 m model"
+   },
+   {
+    "s": 19623,
+    "why": "sight: Mount Fuji"
+   },
+   {
+    "s": 21343,
+    "why": "between"
+   },
+   {
+    "s": 21408,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 23062,
+    "why": "between"
+   },
+   {
+    "s": 24781,
+    "why": "between"
+   },
+   {
+    "s": 26500,
+    "why": "run-in"
+   },
+   {
+    "s": 26700,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   8831,
+   18732
+  ],
+  "looks": [
+   4014,
+   14718
+  ],
+  "cost": [
+   2676,
+   13380,
+   24084
+  ]
+ },
+ "tokyo": {
+  "lengthM": 7464,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 635,
+    "why": "between"
+   },
+   {
+    "s": 1210,
+    "why": "place: Tokyo Station"
+   },
+   {
+    "s": 1493,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 1655,
+    "why": "placed: BURIED jp_ishiga the ground 10.0 m up a 14.0 m model"
+   },
+   {
+    "s": 2215,
+    "why": "placed: IN THE AIR jp_otemon a corner 1.8 m above the ground"
+   },
+   {
+    "s": 2405,
+    "why": "placed: IN THE AIR jp_hakucho a corner 3.5 m above the ground"
+   },
+   {
+    "s": 2665,
+    "why": "placed: IN THE AIR jp_hakucho a corner 3.3 m above the ground"
+   },
+   {
+    "s": 2986,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 3093,
+    "why": "between"
+   },
+   {
+    "s": 3520,
+    "why": "place: Chidorigafuchi"
+   },
+   {
+    "s": 3930,
+    "why": "between"
+   },
+   {
+    "s": 4340,
+    "why": "place: Hanzōmon"
+   },
+   {
+    "s": 4478,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 4665,
+    "why": "between"
+   },
+   {
+    "s": 4990,
+    "why": "between"
+   },
+   {
+    "s": 5315,
+    "why": "between"
+   },
+   {
+    "s": 5640,
+    "why": "place: Sakuradamon"
+   },
+   {
+    "s": 5971,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 6031,
+    "why": "between"
+   },
+   {
+    "s": 6422,
+    "why": "between"
+   },
+   {
+    "s": 6813,
+    "why": "between"
+   },
+   {
+    "s": 7204,
+    "why": "run-in"
+   },
+   {
+    "s": 7404,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   2463,
+   5225
+  ],
+  "looks": [
+   1120,
+   4105
+  ],
+  "cost": [
+   746,
+   3732,
+   6717
+  ]
+ },
+ "santorini": {
+  "lengthM": 19570,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 924,
+    "why": "between"
+   },
+   {
+    "s": 1788,
+    "why": "between"
+   },
+   {
+    "s": 3515,
+    "why": "placed: BURIED gr_ampeli the ground 1.6 m up a 1.7 m model"
+   },
+   {
+    "s": 3914,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 4485,
+    "why": "between"
+   },
+   {
+    "s": 5455,
+    "why": "between"
+   },
+   {
+    "s": 6425,
+    "why": "between"
+   },
+   {
+    "s": 7395,
+    "why": "placed: BURIED gr_toichos the ground 1.4 m up a 2.4 m model"
+   },
+   {
+    "s": 7828,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 8320,
+    "why": "place: Fira"
+   },
+   {
+    "s": 9295,
+    "why": "placed: BURIED gr_geitonia the ground 12.5 m up a 16.4 m model"
+   },
+   {
+    "s": 9665,
+    "why": "placed: BURIED gr_geitonia the ground 9.2 m up a 15.9 m model"
+   },
+   {
+    "s": 10871,
+    "why": "between"
+   },
+   {
+    "s": 11742,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 12077,
+    "why": "between"
+   },
+   {
+    "s": 13283,
+    "why": "between"
+   },
+   {
+    "s": 14488,
+    "why": "between"
+   },
+   {
+    "s": 15656,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 15694,
+    "why": "between"
+   },
+   {
+    "s": 16899,
+    "why": "between"
+   },
+   {
+    "s": 18105,
+    "why": "between"
+   },
+   {
+    "s": 19310,
+    "why": "run-in"
+   },
+   {
+    "s": 19510,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   6458,
+   13699
+  ],
+  "looks": [
+   2936,
+   10764
+  ],
+  "cost": [
+   1957,
+   9785,
+   17613
+  ]
+ },
+ "meteora": {
+  "lengthM": 13500,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 415,
+    "why": "placed: BURIED gr_rocke the ground 115.4 m up a 199.7 m model"
+   },
+   {
+    "s": 945,
+    "why": "placed: BURIED gr_rocka the ground 86.9 m up a 121.6 m model"
+   },
+   {
+    "s": 1215,
+    "why": "placed: BURIED gr_rockf the ground 9.2 m up a 11.2 m model"
+   },
+   {
+    "s": 1955,
+    "why": "placed: BURIED gr_rocka the ground 126.6 m up a 121.6 m model"
+   },
+   {
+    "s": 2693,
+    "why": "between"
+   },
+   {
+    "s": 2700,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 3431,
+    "why": "sight: Varlaam"
+   },
+   {
+    "s": 3931,
+    "why": "between"
+   },
+   {
+    "s": 4431,
+    "why": "between"
+   },
+   {
+    "s": 4931,
+    "why": "between"
+   },
+   {
+    "s": 5400,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 5430,
+    "why": "place: Great Meteoron"
+   },
+   {
+    "s": 6407,
+    "why": "between"
+   },
+   {
+    "s": 7383,
+    "why": "between"
+   },
+   {
+    "s": 8100,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 8359,
+    "why": "between"
+   },
+   {
+    "s": 9335,
+    "why": "between"
+   },
+   {
+    "s": 10312,
+    "why": "between"
+   },
+   {
+    "s": 10800,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 11288,
+    "why": "between"
+   },
+   {
+    "s": 12264,
+    "why": "between"
+   },
+   {
+    "s": 13240,
+    "why": "run-in"
+   },
+   {
+    "s": 13440,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   4455,
+   9450
+  ],
+  "looks": [
+   2025,
+   7425
+  ],
+  "cost": [
+   1350,
+   6750,
+   12150
+  ]
+ },
+ "olympus": {
+  "lengthM": 17830,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 695,
+    "why": "placed: BURIED gr_elies the ground 2.8 m up a 4.7 m model"
+   },
+   {
+    "s": 1135,
+    "why": "placed: IN THE AIR gr_elies a corner 0.6 m above the ground"
+   },
+   {
+    "s": 1835,
+    "why": "placed: BURIED gr_xerolithia the ground 2.1 m up a 3.6 m model"
+   },
+   {
+    "s": 2725,
+    "why": "placed: BURIED gr_sparta the ground 1.4 m up a 2.3 m model"
+   },
+   {
+    "s": 3474,
+    "why": "between"
+   },
+   {
+    "s": 3566,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 4222,
+    "why": "between"
+   },
+   {
+    "s": 4971,
+    "why": "between"
+   },
+   {
+    "s": 5719,
+    "why": "between"
+   },
+   {
+    "s": 6468,
+    "why": "between"
+   },
+   {
+    "s": 7132,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 7216,
+    "why": "between"
+   },
+   {
+    "s": 7965,
+    "why": "between"
+   },
+   {
+    "s": 8713,
+    "why": "between"
+   },
+   {
+    "s": 10210,
+    "why": "between"
+   },
+   {
+    "s": 10698,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 11707,
+    "why": "between"
+   },
+   {
+    "s": 13204,
+    "why": "between"
+   },
+   {
+    "s": 14264,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 14700,
+    "why": "check close: something of size beside the road on only 33 % of the ride"
+   },
+   {
+    "s": 16135,
+    "why": "between"
+   },
+   {
+    "s": 17570,
+    "why": "run-in"
+   },
+   {
+    "s": 17770,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   5884,
+   12481
+  ],
+  "looks": [
+   2675,
+   9807
+  ],
+  "cost": [
+   1783,
+   8915,
+   16047
+  ]
+ },
+ "athens": {
+  "lengthM": 42140,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 2367,
+    "why": "between"
+   },
+   {
+    "s": 4673,
+    "why": "sight: The soldiers’ tomb"
+   },
+   {
+    "s": 7324,
+    "why": "between"
+   },
+   {
+    "s": 8428,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 9975,
+    "why": "placed: BURIED gr_ampelia the ground 1.4 m up a 2.2 m model"
+   },
+   {
+    "s": 11025,
+    "why": "placed: IN THE AIR gr_dromeis a corner 0.4 m above the ground"
+   },
+   {
+    "s": 13965,
+    "why": "between"
+   },
+   {
+    "s": 16856,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 16905,
+    "why": "placed: BURIED gr_ampelia the ground 1.7 m up a 2.2 m model"
+   },
+   {
+    "s": 19075,
+    "why": "placed: BURIED gr_ampelia the ground 1.4 m up a 2.2 m model"
+   },
+   {
+    "s": 21738,
+    "why": "between"
+   },
+   {
+    "s": 24400,
+    "why": "check sights: Mount Penteli: in view for only 0.6 % of the ride, in 1 place(s)"
+   },
+   {
+    "s": 25284,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 28100,
+    "why": "between"
+   },
+   {
+    "s": 31800,
+    "why": "check chapters: 9.3 km where nothing changes"
+   },
+   {
+    "s": 33712,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 33725,
+    "why": "between"
+   },
+   {
+    "s": 35650,
+    "why": "between"
+   },
+   {
+    "s": 37575,
+    "why": "between"
+   },
+   {
+    "s": 39500,
+    "why": "check sights: Lycabettus: at most 6.0° of the picture (wanted 7°)"
+   },
+   {
+    "s": 40563,
+    "why": "sight: Lycabettus"
+   },
+   {
+    "s": 41880,
+    "why": "run-in"
+   },
+   {
+    "s": 42080,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   13906,
+   29498
+  ],
+  "looks": [
+   6321,
+   23177
+  ],
+  "cost": [
+   4214,
+   21070,
+   37926
+  ]
+ },
+ "aoraki": {
+  "lengthM": 28000,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 625,
+    "why": "placed: BURIED nz_tussock the ground 1.6 m up a 0.9 m model"
+   },
+   {
+    "s": 1215,
+    "why": "placed: IN THE AIR nz_camper a corner 0.8 m above the ground"
+   },
+   {
+    "s": 1695,
+    "why": "placed: BURIED nz_scrub the ground 3.8 m up a 1.9 m model"
+   },
+   {
+    "s": 2455,
+    "why": "placed: BURIED nz_hipi the ground 1.6 m up a 0.8 m model"
+   },
+   {
+    "s": 3904,
+    "why": "between"
+   },
+   {
+    "s": 5353,
+    "why": "between"
+   },
+   {
+    "s": 5600,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 6802,
+    "why": "between"
+   },
+   {
+    "s": 8250,
+    "why": "check sights: Aoraki / Mount Cook: at most 2.5° of the picture (wanted 7°)"
+   },
+   {
+    "s": 10513,
+    "why": "between"
+   },
+   {
+    "s": 11200,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 12775,
+    "why": "between"
+   },
+   {
+    "s": 15038,
+    "why": "between"
+   },
+   {
+    "s": 16800,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 17300,
+    "why": "check chapters: 8.0 km where nothing changes"
+   },
+   {
+    "s": 18825,
+    "why": "between"
+   },
+   {
+    "s": 20350,
+    "why": "between"
+   },
+   {
+    "s": 21875,
+    "why": "between"
+   },
+   {
+    "s": 22400,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 23400,
+    "why": "check sights: Mount Sefton: at most 2.6° of the picture (wanted 7°)"
+   },
+   {
+    "s": 25570,
+    "why": "between"
+   },
+   {
+    "s": 27740,
+    "why": "run-in"
+   },
+   {
+    "s": 27940,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   9240,
+   19600
+  ],
+  "looks": [
+   4200,
+   15400
+  ],
+  "cost": [
+   2800,
+   14000,
+   25200
+  ]
+ },
+ "crownrange": {
+  "lengthM": 16070,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 1133,
+    "why": "between"
+   },
+   {
+    "s": 2205,
+    "why": "placed: BURIED nz_golfgreen the ground 2.2 m up a 3.8 m model"
+   },
+   {
+    "s": 2815,
+    "why": "placed: BURIED nz_golfgreen the ground 2.2 m up a 3.8 m model"
+   },
+   {
+    "s": 3214,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 3545,
+    "why": "between"
+   },
+   {
+    "s": 4275,
+    "why": "placed: BURIED nz_vineyard the ground 2.0 m up a 3.5 m model"
+   },
+   {
+    "s": 5105,
+    "why": "sight: The Remarkables"
+   },
+   {
+    "s": 5375,
+    "why": "placed: BURIED nz_briar the ground 2.8 m up a 2.7 m model"
+   },
+   {
+    "s": 6028,
+    "why": "between"
+   },
+   {
+    "s": 6428,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 6680,
+    "why": "between"
+   },
+   {
+    "s": 7984,
+    "why": "between"
+   },
+   {
+    "s": 8637,
+    "why": "between"
+   },
+   {
+    "s": 9289,
+    "why": "between"
+   },
+   {
+    "s": 9642,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 10593,
+    "why": "between"
+   },
+   {
+    "s": 11246,
+    "why": "between"
+   },
+   {
+    "s": 11898,
+    "why": "between"
+   },
+   {
+    "s": 12856,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 13202,
+    "why": "between"
+   },
+   {
+    "s": 14506,
+    "why": "between"
+   },
+   {
+    "s": 15810,
+    "why": "run-in"
+   },
+   {
+    "s": 16010,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   5303,
+   11249
+  ],
+  "looks": [
+   2411,
+   8839
+  ],
+  "cost": [
+   1607,
+   8035,
+   14463
+  ]
+ },
+ "milford": {
+  "lengthM": 18340,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 1155,
+    "why": "between"
+   },
+   {
+    "s": 2250,
+    "why": "check close: something of size beside the road on only 11 % of the ride"
+   },
+   {
+    "s": 3245,
+    "why": "between"
+   },
+   {
+    "s": 3668,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 4239,
+    "why": "between"
+   },
+   {
+    "s": 5234,
+    "why": "between"
+   },
+   {
+    "s": 6228,
+    "why": "between"
+   },
+   {
+    "s": 7223,
+    "why": "between"
+   },
+   {
+    "s": 7336,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 8217,
+    "why": "between"
+   },
+   {
+    "s": 9211,
+    "why": "between"
+   },
+   {
+    "s": 10205,
+    "why": "placed: IN THE AIR nz_mosslog a corner 1.1 m above the ground"
+   },
+   {
+    "s": 11004,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 11012,
+    "why": "between"
+   },
+   {
+    "s": 11818,
+    "why": "between"
+   },
+   {
+    "s": 12624,
+    "why": "between"
+   },
+   {
+    "s": 13430,
+    "why": "between"
+   },
+   {
+    "s": 14237,
+    "why": "between"
+   },
+   {
+    "s": 14672,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 15043,
+    "why": "between"
+   },
+   {
+    "s": 16655,
+    "why": "placed: IN THE AIR nz_haki a corner 0.4 m above the ground"
+   },
+   {
+    "s": 18080,
+    "why": "run-in"
+   },
+   {
+    "s": 18280,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   6052,
+   12838
+  ],
+  "looks": [
+   2751,
+   10087
+  ],
+  "cost": [
+   1834,
+   9170,
+   16506
+  ]
+ },
+ "queenstown": {
+  "lengthM": 21940,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 1868,
+    "why": "between"
+   },
+   {
+    "s": 3675,
+    "why": "placed: BURIED nz_tuftg the ground 1.2 m up a 1.7 m model"
+   },
+   {
+    "s": 4115,
+    "why": "placed: BURIED nz_rockstack the ground 3.6 m up a 5.2 m model"
+   },
+   {
+    "s": 4388,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 4485,
+    "why": "placed: BURIED nz_rockstack the ground 3.9 m up a 6.5 m model"
+   },
+   {
+    "s": 5095,
+    "why": "placed: BURIED nz_wharf the ground 7.3 m up a 8.2 m model"
+   },
+   {
+    "s": 6112,
+    "why": "between"
+   },
+   {
+    "s": 7128,
+    "why": "sight: The Remarkables"
+   },
+   {
+    "s": 8038,
+    "why": "between"
+   },
+   {
+    "s": 8776,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 8947,
+    "why": "between"
+   },
+   {
+    "s": 9857,
+    "why": "between"
+   },
+   {
+    "s": 10766,
+    "why": "between"
+   },
+   {
+    "s": 11676,
+    "why": "between"
+   },
+   {
+    "s": 12585,
+    "why": "between"
+   },
+   {
+    "s": 13164,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 14404,
+    "why": "between"
+   },
+   {
+    "s": 16223,
+    "why": "between"
+   },
+   {
+    "s": 17552,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 18042,
+    "why": "between"
+   },
+   {
+    "s": 19861,
+    "why": "between"
+   },
+   {
+    "s": 21680,
+    "why": "run-in"
+   },
+   {
+    "s": 21880,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   7240,
+   15358
+  ],
+  "looks": [
+   3291,
+   12067
+  ],
+  "cost": [
+   2194,
+   10970,
+   19746
+  ]
+ },
+ "atlantic": {
+  "lengthM": 23430,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 650,
+    "why": "check loose: 69 % of the houses by the road stand alone in the grass: walls, hedges, yards"
+   },
+   {
+    "s": 1225,
+    "why": "placed: IN THE AIR no_baller a corner 0.4 m above the ground"
+   },
+   {
+    "s": 2145,
+    "why": "placed: IN THE AIR no_baller a corner 0.6 m above the ground"
+   },
+   {
+    "s": 3347,
+    "why": "between"
+   },
+   {
+    "s": 4548,
+    "why": "between"
+   },
+   {
+    "s": 4686,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 5749,
+    "why": "between"
+   },
+   {
+    "s": 6950,
+    "why": "place: Farstad"
+   },
+   {
+    "s": 9125,
+    "why": "placed: IN THE AIR no_baller a corner 0.4 m above the ground"
+   },
+   {
+    "s": 9372,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 10582,
+    "why": "between"
+   },
+   {
+    "s": 12038,
+    "why": "between"
+   },
+   {
+    "s": 13494,
+    "why": "between"
+   },
+   {
+    "s": 14058,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 14950,
+    "why": "check close: something of size beside the road on only 29 % of the ride"
+   },
+   {
+    "s": 15950,
+    "why": "place: Vevang"
+   },
+   {
+    "s": 16365,
+    "why": "placed: IN THE AIR no_brenning a corner 7.2 m above the ground"
+   },
+   {
+    "s": 17928,
+    "why": "between"
+   },
+   {
+    "s": 18744,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 19490,
+    "why": "place: Storseisundet Bridge"
+   },
+   {
+    "s": 21330,
+    "why": "between"
+   },
+   {
+    "s": 23170,
+    "why": "run-in"
+   },
+   {
+    "s": 23370,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   7732,
+   16401
+  ],
+  "looks": [
+   3515,
+   12887
+  ],
+  "cost": [
+   2343,
+   11715,
+   21087
+  ]
+ },
+ "trollstigen": {
+  "lengthM": 19270,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 700,
+    "why": "check loose: 62 % of the houses by the road stand alone in the grass: walls, hedges, yards"
+   },
+   {
+    "s": 1844,
+    "why": "between"
+   },
+   {
+    "s": 2988,
+    "why": "between"
+   },
+   {
+    "s": 3854,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 4132,
+    "why": "between"
+   },
+   {
+    "s": 5275,
+    "why": "placed: IN THE AIR no_baller a corner 0.9 m above the ground"
+   },
+   {
+    "s": 6600,
+    "why": "check sights: Bispen: at most 0.8° of the picture (wanted 7°)"
+   },
+   {
+    "s": 7708,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 8040,
+    "why": "between"
+   },
+   {
+    "s": 9480,
+    "why": "place: Isterdalen"
+   },
+   {
+    "s": 10538,
+    "why": "between"
+   },
+   {
+    "s": 11562,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 11595,
+    "why": "placed: IN THE AIR no_urb a corner 0.5 m above the ground"
+   },
+   {
+    "s": 12645,
+    "why": "placed: IN THE AIR no_urb a corner 0.8 m above the ground"
+   },
+   {
+    "s": 13015,
+    "why": "placed: IN THE AIR no_ur a corner 0.4 m above the ground"
+   },
+   {
+    "s": 14087,
+    "why": "between"
+   },
+   {
+    "s": 15158,
+    "why": "between"
+   },
+   {
+    "s": 15416,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 16229,
+    "why": "between"
+   },
+   {
+    "s": 17300,
+    "why": "check close: something of size beside the road on only 29 % of the ride"
+   },
+   {
+    "s": 17919,
+    "why": "sight: Bispen"
+   },
+   {
+    "s": 19010,
+    "why": "run-in"
+   },
+   {
+    "s": 19210,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   6359,
+   13489
+  ],
+  "looks": [
+   2891,
+   10599
+  ],
+  "cost": [
+   1927,
+   9635,
+   17343
+  ]
+ },
+ "dalsnibba": {
+  "lengthM": 19990,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 500,
+    "why": "check loose: 50 % of the houses by the road stand alone in the grass: walls, hedges, yards"
+   },
+   {
+    "s": 1575,
+    "why": "placed: IN THE AIR no_sau a corner 0.4 m above the ground"
+   },
+   {
+    "s": 1975,
+    "why": "placed: IN THE AIR no_bilb a corner 0.7 m above the ground"
+   },
+   {
+    "s": 2335,
+    "why": "placed: BURIED no_skigard the ground 1.3 m up a 1.8 m model"
+   },
+   {
+    "s": 3075,
+    "why": "placed: IN THE AIR no_sau a corner 2.3 m above the ground"
+   },
+   {
+    "s": 3550,
+    "why": "place: Flydalsjuvet"
+   },
+   {
+    "s": 3998,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 5165,
+    "why": "between"
+   },
+   {
+    "s": 6780,
+    "why": "between"
+   },
+   {
+    "s": 7996,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 8395,
+    "why": "between"
+   },
+   {
+    "s": 10010,
+    "why": "place: The upper half"
+   },
+   {
+    "s": 11480,
+    "why": "between"
+   },
+   {
+    "s": 11994,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 12950,
+    "why": "check close: something of size beside the road on only 16 % of the ride"
+   },
+   {
+    "s": 14315,
+    "why": "between"
+   },
+   {
+    "s": 15680,
+    "why": "place: Djupvatnet"
+   },
+   {
+    "s": 15992,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 16578,
+    "why": "between"
+   },
+   {
+    "s": 17476,
+    "why": "between"
+   },
+   {
+    "s": 19271,
+    "why": "sight: Dalsnibba"
+   },
+   {
+    "s": 19730,
+    "why": "run-in"
+   },
+   {
+    "s": 19930,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   6597,
+   13993
+  ],
+  "looks": [
+   2999,
+   10995
+  ],
+  "cost": [
+   1999,
+   9995,
+   17991
+  ]
+ },
+ "lofoten": {
+  "lengthM": 25120,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 615,
+    "why": "placed: IN THE AIR no_sjark a corner 3.4 m above the ground"
+   },
+   {
+    "s": 1035,
+    "why": "placed: BURIED no_snownaust the ground 4.7 m up a 8.0 m model"
+   },
+   {
+    "s": 1645,
+    "why": "placed: IN THE AIR no_sjark a corner 3.3 m above the ground"
+   },
+   {
+    "s": 2765,
+    "why": "placed: IN THE AIR no_skoyte a corner 1.4 m above the ground"
+   },
+   {
+    "s": 3820,
+    "why": "between"
+   },
+   {
+    "s": 4874,
+    "why": "between"
+   },
+   {
+    "s": 5024,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 6982,
+    "why": "between"
+   },
+   {
+    "s": 9090,
+    "why": "between"
+   },
+   {
+    "s": 10048,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 11198,
+    "why": "between"
+   },
+   {
+    "s": 12253,
+    "why": "between"
+   },
+   {
+    "s": 13307,
+    "why": "between"
+   },
+   {
+    "s": 15072,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 15415,
+    "why": "between"
+   },
+   {
+    "s": 17523,
+    "why": "between"
+   },
+   {
+    "s": 19631,
+    "why": "sight: Olstind"
+   },
+   {
+    "s": 20090,
+    "why": "place: Hamnøy"
+   },
+   {
+    "s": 20096,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 21937,
+    "why": "between"
+   },
+   {
+    "s": 23783,
+    "why": "sight: Reinebringen"
+   },
+   {
+    "s": 24860,
+    "why": "run-in"
+   },
+   {
+    "s": 25060,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   8290,
+   17584
+  ],
+  "looks": [
+   3768,
+   13816
+  ],
+  "cost": [
+   2512,
+   12560,
+   22608
+  ]
+ },
+ "tremola": {
+  "lengthM": 12440,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 275,
+    "why": "placed: IN THE AIR al_brunnen a corner 0.4 m above the ground"
+   },
+   {
+    "s": 1500,
+    "why": "check loose: 50 % of the houses by the road stand alone in the grass: walls, hedges, yards"
+   },
+   {
+    "s": 1745,
+    "why": "placed: BURIED al_zaun the ground 1.3 m up a 1.5 m model"
+   },
+   {
+    "s": 1975,
+    "why": "placed: IN THE ROAD al_rustico 0.7 m from the middle"
+   },
+   {
+    "s": 2315,
+    "why": "placed: BURIED al_zaun the ground 1.3 m up a 1.5 m model"
+   },
+   {
+    "s": 2488,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 3399,
+    "why": "between"
+   },
+   {
+    "s": 4483,
+    "why": "between"
+   },
+   {
+    "s": 4976,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 5567,
+    "why": "between"
+   },
+   {
+    "s": 6650,
+    "why": "check close: something of size beside the road on only 21 % of the ride"
+   },
+   {
+    "s": 6920,
+    "why": "place: Val Tremola"
+   },
+   {
+    "s": 7464,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 7549,
+    "why": "between"
+   },
+   {
+    "s": 8178,
+    "why": "between"
+   },
+   {
+    "s": 8807,
+    "why": "between"
+   },
+   {
+    "s": 9435,
+    "why": "between"
+   },
+   {
+    "s": 9952,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 10064,
+    "why": "between"
+   },
+   {
+    "s": 10693,
+    "why": "between"
+   },
+   {
+    "s": 11950,
+    "why": "check sights: Pizzo Lucendro: at most 0.4° of the picture (wanted 7°)"
+   },
+   {
+    "s": 12180,
+    "why": "run-in"
+   },
+   {
+    "s": 12380,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   4105,
+   8708
+  ],
+  "looks": [
+   1866,
+   6842
+  ],
+  "cost": [
+   1244,
+   6220,
+   11196
+  ]
+ },
+ "furka": {
+  "lengthM": 16580,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 545,
+    "why": "placed: IN THE AIR al_stadel a corner 0.8 m above the ground"
+   },
+   {
+    "s": 1455,
+    "why": "placed: IN THE AIR al_kapelle a corner 1.1 m above the ground"
+   },
+   {
+    "s": 1735,
+    "why": "placed: IN THE AIR al_zaun a corner 0.5 m above the ground"
+   },
+   {
+    "s": 2075,
+    "why": "placed: BURIED al_chalet the ground 6.2 m up a 10.9 m model"
+   },
+   {
+    "s": 3152,
+    "why": "between"
+   },
+   {
+    "s": 3316,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 4228,
+    "why": "between"
+   },
+   {
+    "s": 5304,
+    "why": "between"
+   },
+   {
+    "s": 6380,
+    "why": "place: Gletsch"
+   },
+   {
+    "s": 6632,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 7040,
+    "why": "between"
+   },
+   {
+    "s": 7700,
+    "why": "check close: something of size beside the road on only 14 % of the ride"
+   },
+   {
+    "s": 9007,
+    "why": "between"
+   },
+   {
+    "s": 9948,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 10314,
+    "why": "between"
+   },
+   {
+    "s": 11621,
+    "why": "between"
+   },
+   {
+    "s": 12927,
+    "why": "sight: The Rhone Glacier"
+   },
+   {
+    "s": 13264,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 13953,
+    "why": "between"
+   },
+   {
+    "s": 14978,
+    "why": "sight: Galenstock"
+   },
+   {
+    "s": 15649,
+    "why": "between"
+   },
+   {
+    "s": 16320,
+    "why": "run-in"
+   },
+   {
+    "s": 16520,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   5471,
+   11606
+  ],
+  "looks": [
+   2487,
+   9119
+  ],
+  "cost": [
+   1658,
+   8290,
+   14922
+  ]
+ },
+ "glockner": {
+  "lengthM": 21070,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 849,
+    "why": "between"
+   },
+   {
+    "s": 1638,
+    "why": "between"
+   },
+   {
+    "s": 2427,
+    "why": "between"
+   },
+   {
+    "s": 3215,
+    "why": "placed: IN THE AIR al_zaun a corner 0.5 m above the ground"
+   },
+   {
+    "s": 4085,
+    "why": "placed: BURIED al_zaun the ground 1.4 m up a 1.5 m model"
+   },
+   {
+    "s": 4214,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 4955,
+    "why": "placed: IN THE AIR al_holz a corner 0.7 m above the ground"
+   },
+   {
+    "s": 6248,
+    "why": "between"
+   },
+   {
+    "s": 7540,
+    "why": "place: Ferleiten"
+   },
+   {
+    "s": 8285,
+    "why": "placed: IN THE AIR al_holz a corner 0.4 m above the ground"
+   },
+   {
+    "s": 8428,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 9068,
+    "why": "between"
+   },
+   {
+    "s": 9851,
+    "why": "between"
+   },
+   {
+    "s": 11417,
+    "why": "between"
+   },
+   {
+    "s": 12642,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 12983,
+    "why": "between"
+   },
+   {
+    "s": 14548,
+    "why": "between"
+   },
+   {
+    "s": 16114,
+    "why": "between"
+   },
+   {
+    "s": 16856,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 17679,
+    "why": "between"
+   },
+   {
+    "s": 19245,
+    "why": "between"
+   },
+   {
+    "s": 20810,
+    "why": "run-in"
+   },
+   {
+    "s": 21010,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   6953,
+   14749
+  ],
+  "looks": [
+   3161,
+   11589
+  ],
+  "cost": [
+   2107,
+   10535,
+   18963
+  ]
+ },
+ "lavaux": {
+  "lengthM": 28650,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 675,
+    "why": "placed: IN THE AIR al_benk a corner 1.0 m above the ground"
+   },
+   {
+    "s": 1675,
+    "why": "placed: IN THE AIR al_bilb a corner 0.6 m above the ground"
+   },
+   {
+    "s": 2840,
+    "why": "place: Montreux"
+   },
+   {
+    "s": 3645,
+    "why": "placed: IN THE AIR al_palace a corner 1.3 m above the ground"
+   },
+   {
+    "s": 4700,
+    "why": "check chapters: 7.2 km where nothing changes"
+   },
+   {
+    "s": 5445,
+    "why": "placed: IN THE AIR al_pedalo a corner 2.6 m above the ground"
+   },
+   {
+    "s": 5730,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 7638,
+    "why": "between"
+   },
+   {
+    "s": 9830,
+    "why": "place: Vevey"
+   },
+   {
+    "s": 11089,
+    "why": "between"
+   },
+   {
+    "s": 11460,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 12348,
+    "why": "between"
+   },
+   {
+    "s": 14865,
+    "why": "between"
+   },
+   {
+    "s": 16124,
+    "why": "between"
+   },
+   {
+    "s": 17190,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 17383,
+    "why": "between"
+   },
+   {
+    "s": 19900,
+    "why": "place: Cully"
+   },
+   {
+    "s": 22023,
+    "why": "between"
+   },
+   {
+    "s": 22920,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 24145,
+    "why": "between"
+   },
+   {
+    "s": 26268,
+    "why": "between"
+   },
+   {
+    "s": 28390,
+    "why": "run-in"
+   },
+   {
+    "s": 28590,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   9455,
+   20055
+  ],
+  "looks": [
+   4298,
+   15758
+  ],
+  "cost": [
+   2865,
+   14325,
+   25785
+  ]
+ },
+ "capepoint": {
+  "lengthM": 24420,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 1225,
+    "why": "placed: IN THE AIR za_walvis a corner 5.8 m above the ground"
+   },
+   {
+    "s": 1735,
+    "why": "placed: IN THE AIR za_pikkewyn a corner 0.4 m above the ground"
+   },
+   {
+    "s": 2655,
+    "why": "placed: IN THE AIR za_skuit a corner 19.7 m above the ground"
+   },
+   {
+    "s": 3385,
+    "why": "placed: IN THE AIR za_walvis a corner 20.4 m above the ground"
+   },
+   {
+    "s": 4852,
+    "why": "between"
+   },
+   {
+    "s": 4884,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 6318,
+    "why": "between"
+   },
+   {
+    "s": 7784,
+    "why": "between"
+   },
+   {
+    "s": 9250,
+    "why": "check close: something of size beside the road on only 18 % of the ride"
+   },
+   {
+    "s": 9768,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 11130,
+    "why": "place: Reserve gate"
+   },
+   {
+    "s": 13000,
+    "why": "check chapters: 10.3 km where nothing changes"
+   },
+   {
+    "s": 14395,
+    "why": "between"
+   },
+   {
+    "s": 14652,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 15790,
+    "why": "between"
+   },
+   {
+    "s": 17185,
+    "why": "between"
+   },
+   {
+    "s": 18580,
+    "why": "between"
+   },
+   {
+    "s": 19536,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 19975,
+    "why": "between"
+   },
+   {
+    "s": 21370,
+    "why": "between"
+   },
+   {
+    "s": 22765,
+    "why": "between"
+   },
+   {
+    "s": 24160,
+    "why": "run-in"
+   },
+   {
+    "s": 24360,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   8059,
+   17094
+  ],
+  "looks": [
+   3663,
+   13431
+  ],
+  "cost": [
+   2442,
+   12210,
+   21978
+  ]
+ },
+ "franschhoek": {
+  "lengthM": 25030,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 1535,
+    "why": "placed: BURIED za_wingerd the ground 1.6 m up a 2.3 m model"
+   },
+   {
+    "s": 2815,
+    "why": "between"
+   },
+   {
+    "s": 4095,
+    "why": "placed: BURIED za_klip the ground 2.6 m up a 3.0 m model"
+   },
+   {
+    "s": 5006,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 5175,
+    "why": "placed: BURIED za_klip the ground 8.6 m up a 3.0 m model"
+   },
+   {
+    "s": 6295,
+    "why": "placed: IN THE AIR za_klip a corner 0.7 m above the ground"
+   },
+   {
+    "s": 7630,
+    "why": "place: Franschhoek Pass"
+   },
+   {
+    "s": 8915,
+    "why": "between"
+   },
+   {
+    "s": 10012,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 10200,
+    "why": "check chapters: 4.0 km where nothing changes"
+   },
+   {
+    "s": 11625,
+    "why": "between"
+   },
+   {
+    "s": 13050,
+    "why": "check close: something of size beside the road on only 20 % of the ride"
+   },
+   {
+    "s": 14515,
+    "why": "between"
+   },
+   {
+    "s": 15018,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 15980,
+    "why": "between"
+   },
+   {
+    "s": 17445,
+    "why": "between"
+   },
+   {
+    "s": 18910,
+    "why": "between"
+   },
+   {
+    "s": 20024,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 20375,
+    "why": "between"
+   },
+   {
+    "s": 21840,
+    "why": "between"
+   },
+   {
+    "s": 23305,
+    "why": "between"
+   },
+   {
+    "s": 24770,
+    "why": "run-in"
+   },
+   {
+    "s": 24970,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   8260,
+   17521
+  ],
+  "looks": [
+   3755,
+   13767
+  ],
+  "cost": [
+   2503,
+   12515,
+   22527
+  ]
+ },
+ "swartberg": {
+  "lengthM": 20580,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 1273,
+    "why": "between"
+   },
+   {
+    "s": 2485,
+    "why": "placed: IN THE AIR za_skaap a corner 0.4 m above the ground"
+   },
+   {
+    "s": 3693,
+    "why": "between"
+   },
+   {
+    "s": 4116,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 4900,
+    "why": "check chapters: 3.9 km where nothing changes"
+   },
+   {
+    "s": 5610,
+    "why": "between"
+   },
+   {
+    "s": 6319,
+    "why": "between"
+   },
+   {
+    "s": 7029,
+    "why": "between"
+   },
+   {
+    "s": 7738,
+    "why": "between"
+   },
+   {
+    "s": 8232,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 9157,
+    "why": "between"
+   },
+   {
+    "s": 10575,
+    "why": "placed: BURIED za_klipmuur the ground 1.4 m up a 2.3 m model"
+   },
+   {
+    "s": 10975,
+    "why": "placed: BURIED za_ruine the ground 4.8 m up a 5.8 m model"
+   },
+   {
+    "s": 12265,
+    "why": "placed: IN THE AIR za_klipmuur a corner 0.4 m above the ground"
+   },
+   {
+    "s": 12348,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 13608,
+    "why": "between"
+   },
+   {
+    "s": 14950,
+    "why": "check close: something of size beside the road on only 17 % of the ride"
+   },
+   {
+    "s": 16293,
+    "why": "between"
+   },
+   {
+    "s": 16464,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 17635,
+    "why": "between"
+   },
+   {
+    "s": 18978,
+    "why": "between"
+   },
+   {
+    "s": 20320,
+    "why": "run-in"
+   },
+   {
+    "s": 20520,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   6791,
+   14406
+  ],
+  "looks": [
+   3087,
+   11319
+  ],
+  "cost": [
+   2058,
+   10290,
+   18522
+  ]
+ },
+ "chapmans": {
+  "lengthM": 30380,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 655,
+    "why": "placed: IN THE AIR za_tuinmuur a corner 0.5 m above the ground"
+   },
+   {
+    "s": 1965,
+    "why": "placed: BURIED za_rockkransa the ground 13.8 m up a 12.8 m model"
+   },
+   {
+    "s": 2855,
+    "why": "placed: BURIED za_rockgala the ground 10.3 m up a 15.1 m model"
+   },
+   {
+    "s": 3888,
+    "why": "sight: Chapman's Peak"
+   },
+   {
+    "s": 4415,
+    "why": "placed: IN THE AIR za_kraam a corner 0.5 m above the ground"
+   },
+   {
+    "s": 6076,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 6333,
+    "why": "between"
+   },
+   {
+    "s": 8250,
+    "why": "sight: The Sentinel"
+   },
+   {
+    "s": 10290,
+    "why": "place: Hout Bay"
+   },
+   {
+    "s": 12152,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 13345,
+    "why": "between"
+   },
+   {
+    "s": 16400,
+    "why": "check close: 3.0 km with nothing of size within 40 m"
+   },
+   {
+    "s": 18150,
+    "why": "between"
+   },
+   {
+    "s": 18228,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 19900,
+    "why": "between"
+   },
+   {
+    "s": 21650,
+    "why": "between"
+   },
+   {
+    "s": 23400,
+    "why": "place: Camps Bay"
+   },
+   {
+    "s": 24304,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 25080,
+    "why": "between"
+   },
+   {
+    "s": 26760,
+    "why": "between"
+   },
+   {
+    "s": 28440,
+    "why": "between"
+   },
+   {
+    "s": 30120,
+    "why": "run-in"
+   },
+   {
+    "s": 30320,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   10025,
+   21266
+  ],
+  "looks": [
+   4557,
+   16709
+  ],
+  "cost": [
+   3038,
+   15190,
+   27342
+  ]
+ },
+ "apostles": {
+  "lengthM": 17850,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 1275,
+    "why": "placed: IN THE AIR au_cows a corner 0.4 m above the ground"
+   },
+   {
+    "s": 2400,
+    "why": "check chapters: 15.4 km where nothing changes"
+   },
+   {
+    "s": 3570,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 3733,
+    "why": "between"
+   },
+   {
+    "s": 5065,
+    "why": "placed: IN THE AIR au_surfers a corner 15.9 m above the ground"
+   },
+   {
+    "s": 5625,
+    "why": "placed: BURIED au_boardwalk the ground 2.7 m up a 4.3 m model"
+   },
+   {
+    "s": 6260,
+    "why": "sight: The Twelve Apostles"
+   },
+   {
+    "s": 6830,
+    "why": "place: Twelve Apostles"
+   },
+   {
+    "s": 7140,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 7890,
+    "why": "between"
+   },
+   {
+    "s": 8950,
+    "why": "check close: something of size beside the road on only 10 % of the ride"
+   },
+   {
+    "s": 9830,
+    "why": "place: Loch Ard Gorge"
+   },
+   {
+    "s": 10235,
+    "why": "placed: BURIED au_boardwalk the ground 2.5 m up a 4.3 m model"
+   },
+   {
+    "s": 10710,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 11155,
+    "why": "between"
+   },
+   {
+    "s": 12074,
+    "why": "between"
+   },
+   {
+    "s": 12994,
+    "why": "between"
+   },
+   {
+    "s": 13913,
+    "why": "between"
+   },
+   {
+    "s": 14280,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 14833,
+    "why": "between"
+   },
+   {
+    "s": 15752,
+    "why": "between"
+   },
+   {
+    "s": 17590,
+    "why": "run-in"
+   },
+   {
+    "s": 17790,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   5891,
+   12495
+  ],
+  "looks": [
+   2678,
+   9818
+  ],
+  "cost": [
+   1785,
+   8925,
+   16065
+  ]
+ },
+ "silverton": {
+  "lengthM": 31160,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 875,
+    "why": "placed: IN THE AIR au_spoil a corner 2.6 m above the ground"
+   },
+   {
+    "s": 3175,
+    "why": "placed: BURIED au_rocks the ground 1.5 m up a 2.0 m model"
+   },
+   {
+    "s": 4600,
+    "why": "check chapters: 21.1 km where nothing changes"
+   },
+   {
+    "s": 5967,
+    "why": "between"
+   },
+   {
+    "s": 6232,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 7333,
+    "why": "between"
+   },
+   {
+    "s": 8699,
+    "why": "between"
+   },
+   {
+    "s": 10065,
+    "why": "placed: IN THE AIR au_roo a corner 0.4 m above the ground"
+   },
+   {
+    "s": 11850,
+    "why": "check close: something of size beside the road on only 16 % of the ride"
+   },
+   {
+    "s": 12464,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 13368,
+    "why": "between"
+   },
+   {
+    "s": 14885,
+    "why": "placed: IN THE AIR au_emu a corner 0.4 m above the ground"
+   },
+   {
+    "s": 17467,
+    "why": "between"
+   },
+   {
+    "s": 18696,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 20048,
+    "why": "between"
+   },
+   {
+    "s": 22629,
+    "why": "between"
+   },
+   {
+    "s": 24928,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 25210,
+    "why": "place: Silverton"
+   },
+   {
+    "s": 26633,
+    "why": "between"
+   },
+   {
+    "s": 28055,
+    "why": "between"
+   },
+   {
+    "s": 29478,
+    "why": "between"
+   },
+   {
+    "s": 30900,
+    "why": "run-in"
+   },
+   {
+    "s": 31100,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   10283,
+   21812
+  ],
+  "looks": [
+   4674,
+   17138
+  ],
+  "cost": [
+   3116,
+   15580,
+   28044
+  ]
+ },
+ "falls": {
+  "lengthM": 29430,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 585,
+    "why": "placed: IN THE AIR au_van a corner 0.4 m above the ground"
+   },
+   {
+    "s": 1793,
+    "why": "between"
+   },
+   {
+    "s": 3000,
+    "why": "check chapters: 10.5 km where nothing changes"
+   },
+   {
+    "s": 4675,
+    "why": "between"
+   },
+   {
+    "s": 5886,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 6350,
+    "why": "check close: something of size beside the road on only 7 % of the ride"
+   },
+   {
+    "s": 8425,
+    "why": "placed: IN THE AIR au_bench a corner 0.7 m above the ground"
+   },
+   {
+    "s": 10595,
+    "why": "placed: IN THE AIR au_powerhouse a corner 9.8 m above the ground"
+   },
+   {
+    "s": 11772,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 12558,
+    "why": "between"
+   },
+   {
+    "s": 14520,
+    "why": "place: Bogong"
+   },
+   {
+    "s": 15667,
+    "why": "between"
+   },
+   {
+    "s": 16814,
+    "why": "between"
+   },
+   {
+    "s": 17658,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 19108,
+    "why": "between"
+   },
+   {
+    "s": 21402,
+    "why": "between"
+   },
+   {
+    "s": 23544,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 23695,
+    "why": "placed: BURIED au_rocks the ground 1.6 m up a 2.0 m model"
+   },
+   {
+    "s": 25064,
+    "why": "between"
+   },
+   {
+    "s": 26433,
+    "why": "between"
+   },
+   {
+    "s": 27802,
+    "why": "between"
+   },
+   {
+    "s": 29170,
+    "why": "run-in"
+   },
+   {
+    "s": 29370,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   9712,
+   20601
+  ],
+  "looks": [
+   4415,
+   16187
+  ],
+  "cost": [
+   2943,
+   14715,
+   26487
   ]
  },
  "sydney": {
@@ -235,122 +6467,2954 @@
    12744
   ]
  },
- "letras": {
-  "lengthM": 39350,
+ "merzouga": {
+  "lengthM": 36470,
   "views": [
    {
     "s": 60,
     "why": "start"
    },
    {
-    "s": 2603,
+    "s": 1727,
     "why": "between"
    },
    {
-    "s": 5145,
-    "why": "placed: IN THE AIR co_fincac a corner 1.4 m above the ground"
+    "s": 3393,
+    "why": "between"
    },
    {
-    "s": 6700,
-    "why": "check close: something of size beside the road on only 28 % of the ride"
+    "s": 5059,
+    "why": "between"
    },
    {
-    "s": 7870,
+    "s": 6725,
+    "why": "placed: IN THE AIR ma_khettara a corner 0.6 m above the ground"
+   },
+   {
+    "s": 7294,
     "why": "glance",
     "yaw": 55
    },
    {
-    "s": 8168,
+    "s": 7405,
+    "why": "placed: BURIED ma_pierres the ground 1.3 m up a 0.6 m model"
+   },
+   {
+    "s": 8035,
+    "why": "placed: IN THE AIR ma_pierres a corner 1.5 m above the ground"
+   },
+   {
+    "s": 10135,
+    "why": "placed: BURIED ma_pierres the ground 1.3 m up a 0.5 m model"
+   },
+   {
+    "s": 12959,
     "why": "between"
    },
    {
-    "s": 9635,
-    "why": "placed: IN THE AIR co_cercaviva a corner 0.5 m above the ground"
-   },
-   {
-    "s": 11465,
-    "why": "placed: BURIED co_cercaviva the ground 2.6 m up a 1.7 m model"
-   },
-   {
-    "s": 12745,
-    "why": "placed: BURIED co_vacas the ground 1.5 m up a 1.4 m model"
-   },
-   {
-    "s": 13500,
-    "why": "check chapters: 7.3 km where nothing changes"
-   },
-   {
-    "s": 15740,
+    "s": 14588,
     "why": "glance",
     "yaw": -55
    },
    {
-    "s": 16275,
+    "s": 15783,
     "why": "between"
    },
    {
-    "s": 19050,
-    "why": "place: Delgaditas"
-   },
-   {
-    "s": 21555,
+    "s": 18607,
     "why": "between"
    },
    {
-    "s": 23610,
+    "s": 21430,
+    "why": "place: The edge of the desert"
+   },
+   {
+    "s": 21882,
     "why": "glance",
     "yaw": 55
    },
    {
-    "s": 24060,
+    "s": 23865,
     "why": "between"
    },
    {
-    "s": 26565,
+    "s": 26300,
+    "why": "check sights: Erg Chebbi: at most 1.6° of the picture (wanted 3°)"
+   },
+   {
+    "s": 28330,
     "why": "between"
    },
    {
-    "s": 29070,
-    "why": "between"
-   },
-   {
-    "s": 31480,
+    "s": 29176,
     "why": "glance",
     "yaw": -55
    },
    {
-    "s": 31575,
+    "s": 30359,
     "why": "between"
    },
    {
-    "s": 34080,
+    "s": 32388,
     "why": "between"
    },
    {
-    "s": 36585,
-    "why": "between"
+    "s": 34417,
+    "why": "sight: Erg Chebbi"
    },
    {
-    "s": 39090,
+    "s": 36210,
     "why": "run-in"
    },
    {
-    "s": 39290,
+    "s": 36410,
     "why": "finish"
    }
   ],
   "bursts": [
-   12986,
-   27545
+   12035,
+   25529
   ],
   "looks": [
-   5903,
-   21643
+   5471,
+   20059
   ],
   "cost": [
-   3935,
-   19675,
-   35415
+   3647,
+   18235,
+   32823
+  ]
+ },
+ "dades": {
+  "lengthM": 29160,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 1350,
+    "why": "check loose: 50 % of the houses by the road stand alone in the grass: walls, hedges, yards"
+   },
+   {
+    "s": 3575,
+    "why": "placed: IN THE AIR ma_ksar a corner 4.5 m above the ground"
+   },
+   {
+    "s": 4625,
+    "why": "placed: IN THE AIR ma_goats a corner 1.4 m above the ground"
+   },
+   {
+    "s": 5832,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 6085,
+    "why": "placed: IN THE AIR ma_lorry a corner 1.0 m above the ground"
+   },
+   {
+    "s": 7255,
+    "why": "between"
+   },
+   {
+    "s": 8425,
+    "why": "placed: IN THE AIR ma_pise a corner 0.4 m above the ground"
+   },
+   {
+    "s": 9757,
+    "why": "between"
+   },
+   {
+    "s": 11088,
+    "why": "between"
+   },
+   {
+    "s": 11664,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 12419,
+    "why": "between"
+   },
+   {
+    "s": 13750,
+    "why": "check close: something of size beside the road on only 17 % of the ride"
+   },
+   {
+    "s": 15400,
+    "why": "between"
+   },
+   {
+    "s": 17050,
+    "why": "between"
+   },
+   {
+    "s": 17496,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 18700,
+    "why": "between"
+   },
+   {
+    "s": 20350,
+    "why": "check chapters: 4.5 km where nothing changes"
+   },
+   {
+    "s": 22488,
+    "why": "between"
+   },
+   {
+    "s": 23328,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 24625,
+    "why": "between"
+   },
+   {
+    "s": 26763,
+    "why": "between"
+   },
+   {
+    "s": 28900,
+    "why": "run-in"
+   },
+   {
+    "s": 29100,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   9623,
+   20412
+  ],
+  "looks": [
+   4374,
+   16038
+  ],
+  "cost": [
+   2916,
+   14580,
+   26244
+  ]
+ },
+ "tichka": {
+  "lengthM": 31010,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 1975,
+    "why": "placed: IN THE AIR ma_goats a corner 0.6 m above the ground"
+   },
+   {
+    "s": 2850,
+    "why": "check chapters: 6.0 km where nothing changes"
+   },
+   {
+    "s": 4750,
+    "why": "check close: something of size beside the road on only 8 % of the ride"
+   },
+   {
+    "s": 6202,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 7255,
+    "why": "placed: IN THE AIR ma_goats a corner 0.9 m above the ground"
+   },
+   {
+    "s": 8628,
+    "why": "between"
+   },
+   {
+    "s": 10000,
+    "why": "between"
+   },
+   {
+    "s": 11373,
+    "why": "between"
+   },
+   {
+    "s": 12404,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 12745,
+    "why": "placed: IN THE AIR ma_rugs a corner 0.8 m above the ground"
+   },
+   {
+    "s": 14785,
+    "why": "between"
+   },
+   {
+    "s": 16825,
+    "why": "placed: IN THE AIR ma_goats a corner 1.1 m above the ground"
+   },
+   {
+    "s": 18167,
+    "why": "between"
+   },
+   {
+    "s": 18606,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 19508,
+    "why": "between"
+   },
+   {
+    "s": 20849,
+    "why": "between"
+   },
+   {
+    "s": 22190,
+    "why": "place: Imouzzer"
+   },
+   {
+    "s": 24330,
+    "why": "between"
+   },
+   {
+    "s": 24808,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 26470,
+    "why": "between"
+   },
+   {
+    "s": 28610,
+    "why": "between"
+   },
+   {
+    "s": 30750,
+    "why": "run-in"
+   },
+   {
+    "s": 30950,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   10233,
+   21707
+  ],
+  "looks": [
+   4652,
+   17056
+  ],
+  "cost": [
+   3101,
+   15505,
+   27909
+  ]
+ },
+ "marrakech": {
+  "lengthM": 10365,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 645,
+    "why": "placed: IN THE AIR ma_storks a corner 8.6 m above the ground"
+   },
+   {
+    "s": 855,
+    "why": "placed: IN THE AIR ma_storks a corner 8.6 m above the ground"
+   },
+   {
+    "s": 1545,
+    "why": "placed: IN THE AIR ma_storks a corner 8.7 m above the ground"
+   },
+   {
+    "s": 2073,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 2085,
+    "why": "placed: IN THE AIR ma_storks a corner 8.6 m above the ground"
+   },
+   {
+    "s": 2587,
+    "why": "between"
+   },
+   {
+    "s": 3088,
+    "why": "between"
+   },
+   {
+    "s": 3589,
+    "why": "between"
+   },
+   {
+    "s": 4090,
+    "why": "between"
+   },
+   {
+    "s": 4146,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 4592,
+    "why": "between"
+   },
+   {
+    "s": 5093,
+    "why": "between"
+   },
+   {
+    "s": 5594,
+    "why": "between"
+   },
+   {
+    "s": 6095,
+    "why": "between"
+   },
+   {
+    "s": 6219,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 6597,
+    "why": "between"
+   },
+   {
+    "s": 7098,
+    "why": "between"
+   },
+   {
+    "s": 8100,
+    "why": "between"
+   },
+   {
+    "s": 8292,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 8602,
+    "why": "between"
+   },
+   {
+    "s": 9103,
+    "why": "between"
+   },
+   {
+    "s": 10105,
+    "why": "run-in"
+   },
+   {
+    "s": 10305,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   3420,
+   7256
+  ],
+  "looks": [
+   1555,
+   5701
+  ],
+  "cost": [
+   1037,
+   5183,
+   9329
+  ]
+ },
+ "haleakala": {
+  "lengthM": 17550,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 738,
+    "why": "between"
+   },
+   {
+    "s": 1415,
+    "why": "placed: IN THE AIR ha_aid a corner 0.5 m above the ground"
+   },
+   {
+    "s": 2100,
+    "why": "check close: something of size beside the road on only 8 % of the ride"
+   },
+   {
+    "s": 2899,
+    "why": "between"
+   },
+   {
+    "s": 3510,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 3698,
+    "why": "between"
+   },
+   {
+    "s": 4497,
+    "why": "between"
+   },
+   {
+    "s": 5295,
+    "why": "placed: BURIED ha_aacragb the ground 9.4 m up a 12.3 m model"
+   },
+   {
+    "s": 6025,
+    "why": "placed: BURIED ha_aacragb the ground 10.0 m up a 12.3 m model"
+   },
+   {
+    "s": 6465,
+    "why": "placed: BURIED ha_aacragb the ground 9.5 m up a 12.3 m model"
+   },
+   {
+    "s": 7020,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 7142,
+    "why": "between"
+   },
+   {
+    "s": 7819,
+    "why": "between"
+   },
+   {
+    "s": 9172,
+    "why": "between"
+   },
+   {
+    "s": 10525,
+    "why": "between"
+   },
+   {
+    "s": 10530,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 11878,
+    "why": "between"
+   },
+   {
+    "s": 13231,
+    "why": "between"
+   },
+   {
+    "s": 14040,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 14584,
+    "why": "between"
+   },
+   {
+    "s": 15937,
+    "why": "between"
+   },
+   {
+    "s": 17290,
+    "why": "run-in"
+   },
+   {
+    "s": 17490,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   5792,
+   12285
+  ],
+  "looks": [
+   2633,
+   9653
+  ],
+  "cost": [
+   1755,
+   8775,
+   15795
+  ]
+ },
+ "wuling": {
+  "lengthM": 14170,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 750,
+    "why": "check close: something of size beside the road on only 13 % of the ride"
+   },
+   {
+    "s": 1362,
+    "why": "between"
+   },
+   {
+    "s": 1973,
+    "why": "between"
+   },
+   {
+    "s": 2584,
+    "why": "between"
+   },
+   {
+    "s": 2834,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 3195,
+    "why": "placed: BURIED wu_deck the ground 9.0 m up a 9.4 m model"
+   },
+   {
+    "s": 3445,
+    "why": "placed: BURIED wu_shimenb the ground 9.5 m up a 12.7 m model"
+   },
+   {
+    "s": 3990,
+    "why": "place: Dayuling"
+   },
+   {
+    "s": 4565,
+    "why": "placed: IN THE AIR wu_block a corner 0.7 m above the ground"
+   },
+   {
+    "s": 5375,
+    "why": "placed: BURIED wu_shimenb the ground 10.3 m up a 12.7 m model"
+   },
+   {
+    "s": 5668,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 5909,
+    "why": "between"
+   },
+   {
+    "s": 6442,
+    "why": "between"
+   },
+   {
+    "s": 7509,
+    "why": "between"
+   },
+   {
+    "s": 8502,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 8576,
+    "why": "between"
+   },
+   {
+    "s": 9643,
+    "why": "between"
+   },
+   {
+    "s": 10710,
+    "why": "between"
+   },
+   {
+    "s": 11336,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 11777,
+    "why": "between"
+   },
+   {
+    "s": 12844,
+    "why": "between"
+   },
+   {
+    "s": 13910,
+    "why": "run-in"
+   },
+   {
+    "s": 14110,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   4676,
+   9919
+  ],
+  "looks": [
+   2126,
+   7794
+  ],
+  "cost": [
+   1417,
+   7085,
+   12753
+  ]
+ },
+ "snaefell": {
+  "lengthM": 22480,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 1095,
+    "why": "placed: IN THE AIR sn_kerb a corner 0.6 m above the ground"
+   },
+   {
+    "s": 2345,
+    "why": "placed: BURIED sn_crag the ground 9.6 m up a 13.6 m model"
+   },
+   {
+    "s": 2745,
+    "why": "placed: IN THE AIR sn_ices a corner 0.4 m above the ground"
+   },
+   {
+    "s": 3345,
+    "why": "placed: BURIED sn_dry the ground 1.2 m up a 1.9 m model"
+   },
+   {
+    "s": 4100,
+    "why": "check close: something of size beside the road on only 21 % of the ride"
+   },
+   {
+    "s": 4496,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 5375,
+    "why": "between"
+   },
+   {
+    "s": 6650,
+    "why": "between"
+   },
+   {
+    "s": 8992,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 9200,
+    "why": "check sights: Snaefell: in view for only 4.4 % of the ride, in 1 place(s)"
+   },
+   {
+    "s": 10259,
+    "why": "sight: Snaefell"
+   },
+   {
+    "s": 11450,
+    "why": "place: The Bungalow"
+   },
+   {
+    "s": 12855,
+    "why": "between"
+   },
+   {
+    "s": 13488,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 14260,
+    "why": "between"
+   },
+   {
+    "s": 15665,
+    "why": "between"
+   },
+   {
+    "s": 17070,
+    "why": "place: Creg-ny-Baa"
+   },
+   {
+    "s": 17984,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 18358,
+    "why": "between"
+   },
+   {
+    "s": 19645,
+    "why": "between"
+   },
+   {
+    "s": 20933,
+    "why": "between"
+   },
+   {
+    "s": 22220,
+    "why": "run-in"
+   },
+   {
+    "s": 22420,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   7418,
+   15736
+  ],
+  "looks": [
+   3372,
+   12364
+  ],
+  "cost": [
+   2248,
+   11240,
+   20232
+  ]
+ },
+ "paine": {
+  "lengthM": 28010,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 2085,
+    "why": "placed: IN THE AIR pt_guanacos a corner 0.4 m above the ground"
+   },
+   {
+    "s": 2655,
+    "why": "placed: IN THE AIR pt_alambrado a corner 0.4 m above the ground"
+   },
+   {
+    "s": 3125,
+    "why": "placed: IN THE AIR pt_molino a corner 0.4 m above the ground"
+   },
+   {
+    "s": 4215,
+    "why": "placed: IN THE AIR pt_tronco a corner 1.0 m above the ground"
+   },
+   {
+    "s": 5300,
+    "why": "between"
+   },
+   {
+    "s": 5602,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 6385,
+    "why": "between"
+   },
+   {
+    "s": 7470,
+    "why": "between"
+   },
+   {
+    "s": 8554,
+    "why": "between"
+   },
+   {
+    "s": 10723,
+    "why": "between"
+   },
+   {
+    "s": 11204,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 12892,
+    "why": "between"
+   },
+   {
+    "s": 15061,
+    "why": "between"
+   },
+   {
+    "s": 16806,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 17230,
+    "why": "between"
+   },
+   {
+    "s": 19399,
+    "why": "between"
+   },
+   {
+    "s": 21568,
+    "why": "sight: The Towers of Paine"
+   },
+   {
+    "s": 22408,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 23434,
+    "why": "between"
+   },
+   {
+    "s": 25300,
+    "why": "check sights: The Towers of Paine: at most 5.7° of the picture (wanted 7°)"
+   },
+   {
+    "s": 27182,
+    "why": "sight: The Horns of Paine"
+   },
+   {
+    "s": 27750,
+    "why": "run-in"
+   },
+   {
+    "s": 27950,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   9243,
+   19607
+  ],
+  "looks": [
+   4202,
+   15406
+  ],
+  "cost": [
+   2801,
+   14005,
+   25209
+  ]
+ },
+ "chalten": {
+  "lengthM": 23120,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 982,
+    "why": "between"
+   },
+   {
+    "s": 1903,
+    "why": "between"
+   },
+   {
+    "s": 2824,
+    "why": "between"
+   },
+   {
+    "s": 3745,
+    "why": "placed: BURIED pt_mirador the ground 2.6 m up a 3.9 m model"
+   },
+   {
+    "s": 4475,
+    "why": "placed: BURIED pt_piedras the ground 1.3 m up a 2.0 m model"
+   },
+   {
+    "s": 4624,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 5175,
+    "why": "placed: IN THE AIR pt_condor a corner 22.0 m above the ground"
+   },
+   {
+    "s": 6700,
+    "why": "between"
+   },
+   {
+    "s": 8225,
+    "why": "placed: BURIED pt_piedras the ground 1.5 m up a 2.7 m model"
+   },
+   {
+    "s": 9140,
+    "why": "between"
+   },
+   {
+    "s": 9248,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 10055,
+    "why": "between"
+   },
+   {
+    "s": 11884,
+    "why": "between"
+   },
+   {
+    "s": 12799,
+    "why": "between"
+   },
+   {
+    "s": 13714,
+    "why": "between"
+   },
+   {
+    "s": 13872,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 15543,
+    "why": "between"
+   },
+   {
+    "s": 17373,
+    "why": "between"
+   },
+   {
+    "s": 18496,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 19202,
+    "why": "between"
+   },
+   {
+    "s": 21031,
+    "why": "between"
+   },
+   {
+    "s": 22860,
+    "why": "run-in"
+   },
+   {
+    "s": 23060,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   7630,
+   16184
+  ],
+  "looks": [
+   3468,
+   12716
+  ],
+  "cost": [
+   2312,
+   11560,
+   20808
+  ]
+ },
+ "castillo": {
+  "lengthM": 15670,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 895,
+    "why": "placed: IN THE AIR pt_tronco a corner 0.4 m above the ground"
+   },
+   {
+    "s": 1345,
+    "why": "placed: IN THE AIR pt_tronco a corner 0.5 m above the ground"
+   },
+   {
+    "s": 1802,
+    "why": "sight: Cerro Castillo"
+   },
+   {
+    "s": 2785,
+    "why": "placed: IN THE AIR pt_ovejas a corner 0.7 m above the ground"
+   },
+   {
+    "s": 3134,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 3560,
+    "why": "between"
+   },
+   {
+    "s": 4335,
+    "why": "placed: IN THE AIR pt_tronco a corner 0.4 m above the ground"
+   },
+   {
+    "s": 5028,
+    "why": "between"
+   },
+   {
+    "s": 5720,
+    "why": "between"
+   },
+   {
+    "s": 6268,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 6412,
+    "why": "between"
+   },
+   {
+    "s": 7104,
+    "why": "between"
+   },
+   {
+    "s": 7797,
+    "why": "between"
+   },
+   {
+    "s": 8489,
+    "why": "between"
+   },
+   {
+    "s": 9402,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 9873,
+    "why": "between"
+   },
+   {
+    "s": 10566,
+    "why": "between"
+   },
+   {
+    "s": 11258,
+    "why": "between"
+   },
+   {
+    "s": 12536,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 12642,
+    "why": "between"
+   },
+   {
+    "s": 14026,
+    "why": "between"
+   },
+   {
+    "s": 15410,
+    "why": "run-in"
+   },
+   {
+    "s": 15610,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   5171,
+   10969
+  ],
+  "looks": [
+   2351,
+   8619
+  ],
+  "cost": [
+   1567,
+   7835,
+   14103
+  ]
+ },
+ "ushuaia": {
+  "lengthM": 22310,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 929,
+    "why": "sight: The lighthouse in the channel"
+   },
+   {
+    "s": 1928,
+    "why": "between"
+   },
+   {
+    "s": 2927,
+    "why": "between"
+   },
+   {
+    "s": 3926,
+    "why": "between"
+   },
+   {
+    "s": 4462,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 4924,
+    "why": "sight: The Martial range"
+   },
+   {
+    "s": 6855,
+    "why": "placed: BURIED pt_alambrado the ground 1.3 m up a 1.6 m model"
+   },
+   {
+    "s": 7255,
+    "why": "placed: BURIED pt_alambrado the ground 1.4 m up a 1.6 m model"
+   },
+   {
+    "s": 7945,
+    "why": "placed: IN THE AIR pt_ovejas a corner 1.3 m above the ground"
+   },
+   {
+    "s": 8515,
+    "why": "placed: BURIED pt_piedras the ground 1.3 m up a 2.0 m model"
+   },
+   {
+    "s": 8924,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 10079,
+    "why": "between"
+   },
+   {
+    "s": 11642,
+    "why": "between"
+   },
+   {
+    "s": 13205,
+    "why": "between"
+   },
+   {
+    "s": 13386,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 14768,
+    "why": "between"
+   },
+   {
+    "s": 16332,
+    "why": "between"
+   },
+   {
+    "s": 17848,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 17895,
+    "why": "between"
+   },
+   {
+    "s": 19458,
+    "why": "between"
+   },
+   {
+    "s": 21021,
+    "why": "sight: Cerro Cóndor over Lapataia"
+   },
+   {
+    "s": 22050,
+    "why": "run-in"
+   },
+   {
+    "s": 22250,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   7362,
+   15617
+  ],
+  "looks": [
+   3347,
+   12271
+  ],
+  "cost": [
+   2231,
+   11155,
+   20079
+  ]
+ },
+ "centralpark": {
+  "lengthM": 9700,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 440,
+    "why": "place: Columbus Circle"
+   },
+   {
+    "s": 935,
+    "why": "placed: IN THE AIR pk_gapstow a corner 2.1 m above the ground"
+   },
+   {
+    "s": 1165,
+    "why": "placed: IN THE AIR cp_carousel a corner 0.4 m above the ground"
+   },
+   {
+    "s": 1340,
+    "why": "place: Grand Army Plaza"
+   },
+   {
+    "s": 1695,
+    "why": "placed: IN THE AIR pk_bandshell a corner 0.8 m above the ground"
+   },
+   {
+    "s": 1940,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 2025,
+    "why": "placed: BURIED pk_bethesda the ground 8.2 m up a 12.7 m model"
+   },
+   {
+    "s": 2320,
+    "why": "place: Cat Hill"
+   },
+   {
+    "s": 2760,
+    "why": "place: The Met"
+   },
+   {
+    "s": 3505,
+    "why": "between"
+   },
+   {
+    "s": 3880,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 4250,
+    "why": "check chapters: 6.1 km where nothing changes"
+   },
+   {
+    "s": 4899,
+    "why": "between"
+   },
+   {
+    "s": 5548,
+    "why": "between"
+   },
+   {
+    "s": 5820,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 6197,
+    "why": "between"
+   },
+   {
+    "s": 6845,
+    "why": "between"
+   },
+   {
+    "s": 7494,
+    "why": "between"
+   },
+   {
+    "s": 7760,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 8143,
+    "why": "between"
+   },
+   {
+    "s": 8792,
+    "why": "between"
+   },
+   {
+    "s": 9440,
+    "why": "run-in"
+   },
+   {
+    "s": 9640,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   3201,
+   6790
+  ],
+  "looks": [
+   1455,
+   5335
+  ],
+  "cost": [
+   970,
+   4850,
+   8730
+  ]
+ },
+ "amalfi": {
+  "lengthM": 23150,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 450,
+    "why": "check sights: Positano: in view for only 0.4 % of the ride, in 1 place(s)"
+   },
+   {
+    "s": 1559,
+    "why": "between"
+   },
+   {
+    "s": 2668,
+    "why": "between"
+   },
+   {
+    "s": 3777,
+    "why": "between"
+   },
+   {
+    "s": 4630,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 4885,
+    "why": "placed: IN THE AIR it_vaso a corner 0.4 m above the ground"
+   },
+   {
+    "s": 6668,
+    "why": "between"
+   },
+   {
+    "s": 8450,
+    "why": "check close: something of size beside the road on only 35 % of the ride"
+   },
+   {
+    "s": 9260,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 9600,
+    "why": "check sights: The Fiordo di Furore: at most 3.9° of the picture (wanted 4°)"
+   },
+   {
+    "s": 10129,
+    "why": "sight: The Fiordo di Furore"
+   },
+   {
+    "s": 12225,
+    "why": "placed: IN THE AIR it_utilitaria a corner 0.8 m above the ground"
+   },
+   {
+    "s": 12945,
+    "why": "placed: IN THE AIR it_utilitaria a corner 0.8 m above the ground"
+   },
+   {
+    "s": 13890,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 14035,
+    "why": "placed: IN THE AIR it_vaso a corner 0.7 m above the ground"
+   },
+   {
+    "s": 15288,
+    "why": "between"
+   },
+   {
+    "s": 16540,
+    "why": "place: Amalfi"
+   },
+   {
+    "s": 18128,
+    "why": "between"
+   },
+   {
+    "s": 18520,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 19715,
+    "why": "between"
+   },
+   {
+    "s": 21303,
+    "why": "between"
+   },
+   {
+    "s": 22890,
+    "why": "run-in"
+   },
+   {
+    "s": 23090,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   7640,
+   16205
+  ],
+  "looks": [
+   3473,
+   12733
+  ],
+  "cost": [
+   2315,
+   11575,
+   20835
+  ]
+ },
+ "tourmalet": {
+  "lengthM": 18740,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 945,
+    "why": "between"
+   },
+   {
+    "s": 1830,
+    "why": "between"
+   },
+   {
+    "s": 2715,
+    "why": "between"
+   },
+   {
+    "s": 3600,
+    "why": "between"
+   },
+   {
+    "s": 3748,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 4485,
+    "why": "between"
+   },
+   {
+    "s": 5370,
+    "why": "between"
+   },
+   {
+    "s": 6255,
+    "why": "between"
+   },
+   {
+    "s": 7140,
+    "why": "place: Barèges"
+   },
+   {
+    "s": 7496,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 8628,
+    "why": "between"
+   },
+   {
+    "s": 10115,
+    "why": "placed: IN THE AIR fr_borie a corner 0.9 m above the ground"
+   },
+   {
+    "s": 11244,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 11270,
+    "why": "between"
+   },
+   {
+    "s": 12425,
+    "why": "placed: IN THE AIR fr_borie a corner 0.7 m above the ground"
+   },
+   {
+    "s": 13635,
+    "why": "placed: IN THE AIR fr_borie a corner 0.4 m above the ground"
+   },
+   {
+    "s": 14895,
+    "why": "between"
+   },
+   {
+    "s": 14992,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 16155,
+    "why": "placed: IN THE AIR fr_borie a corner 0.9 m above the ground"
+   },
+   {
+    "s": 16709,
+    "why": "sight: Pic du Midi de Bigorre"
+   },
+   {
+    "s": 17595,
+    "why": "between"
+   },
+   {
+    "s": 18480,
+    "why": "run-in"
+   },
+   {
+    "s": 18680,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   6184,
+   13118
+  ],
+  "looks": [
+   2811,
+   10307
+  ],
+  "cost": [
+   1874,
+   9370,
+   16866
+  ]
+ },
+ "flanders": {
+  "lengthM": 33000,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 1500,
+    "why": "check loose: 50 % of the houses by the road stand alone in the grass: walls, hedges, yards"
+   },
+   {
+    "s": 4000,
+    "why": "between"
+   },
+   {
+    "s": 6500,
+    "why": "between"
+   },
+   {
+    "s": 6600,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 9000,
+    "why": "between"
+   },
+   {
+    "s": 11500,
+    "why": "place: Oude Kwaremont"
+   },
+   {
+    "s": 12855,
+    "why": "placed: BURIED fr_champble the ground 1.9 m up a 2.3 m model"
+   },
+   {
+    "s": 13200,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 13690,
+    "why": "place: Paterberg"
+   },
+   {
+    "s": 14795,
+    "why": "placed: BURIED fr_champcolza the ground 2.1 m up a 2.9 m model"
+   },
+   {
+    "s": 15385,
+    "why": "placed: BURIED fr_champble the ground 1.9 m up a 2.3 m model"
+   },
+   {
+    "s": 15965,
+    "why": "placed: BURIED fr_champcolza the ground 1.8 m up a 2.9 m model"
+   },
+   {
+    "s": 19030,
+    "why": "place: Koppenberg"
+   },
+   {
+    "s": 19800,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 20600,
+    "why": "between"
+   },
+   {
+    "s": 22170,
+    "why": "between"
+   },
+   {
+    "s": 25310,
+    "why": "place: Taaienberg"
+   },
+   {
+    "s": 26400,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 27168,
+    "why": "between"
+   },
+   {
+    "s": 29025,
+    "why": "between"
+   },
+   {
+    "s": 30883,
+    "why": "between"
+   },
+   {
+    "s": 32740,
+    "why": "run-in"
+   },
+   {
+    "s": 32940,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   10890,
+   23100
+  ],
+  "looks": [
+   4950,
+   18150
+  ],
+  "cost": [
+   3300,
+   16500,
+   29700
+  ]
+ },
+ "transfagarasan": {
+  "lengthM": 30650,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 875,
+    "why": "placed: IN THE AIR ro_capita a corner 0.4 m above the ground"
+   },
+   {
+    "s": 1450,
+    "why": "check sights: Negoiu: at most 2.5° of the picture (wanted 7°)"
+   },
+   {
+    "s": 2882,
+    "why": "between"
+   },
+   {
+    "s": 4313,
+    "why": "between"
+   },
+   {
+    "s": 6130,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 7175,
+    "why": "placed: IN THE AIR al_holz a corner 0.4 m above the ground"
+   },
+   {
+    "s": 8425,
+    "why": "placed: IN THE AIR al_holz a corner 0.8 m above the ground"
+   },
+   {
+    "s": 9615,
+    "why": "placed: IN THE AIR al_holz a corner 0.6 m above the ground"
+   },
+   {
+    "s": 12099,
+    "why": "between"
+   },
+   {
+    "s": 12260,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 14583,
+    "why": "between"
+   },
+   {
+    "s": 17067,
+    "why": "between"
+   },
+   {
+    "s": 18390,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 19550,
+    "why": "check close: something of size beside the road on only 14 % of the ride"
+   },
+   {
+    "s": 21210,
+    "why": "between"
+   },
+   {
+    "s": 22870,
+    "why": "place: Bâlea Cascadă"
+   },
+   {
+    "s": 24383,
+    "why": "between"
+   },
+   {
+    "s": 24520,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 25895,
+    "why": "between"
+   },
+   {
+    "s": 27408,
+    "why": "between"
+   },
+   {
+    "s": 28920,
+    "why": "sight: The Bâlea cirque and its hairpins"
+   },
+   {
+    "s": 30390,
+    "why": "run-in"
+   },
+   {
+    "s": 30590,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   10115,
+   21455
+  ],
+  "looks": [
+   4598,
+   16858
+  ],
+  "cost": [
+   3065,
+   15325,
+   27585
+  ]
+ },
+ "icefields": {
+  "lengthM": 42290,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 1051,
+    "why": "sight: Mount Temple"
+   },
+   {
+    "s": 4265,
+    "why": "placed: IN THE AIR al_holz a corner 0.4 m above the ground"
+   },
+   {
+    "s": 6583,
+    "why": "between"
+   },
+   {
+    "s": 8458,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 8900,
+    "why": "check sights: Mount Hector: at most 3.0° of the picture (wanted 7°)"
+   },
+   {
+    "s": 10765,
+    "why": "placed: IN THE AIR al_bobil a corner 0.4 m above the ground"
+   },
+   {
+    "s": 11805,
+    "why": "placed: IN THE AIR ca_masa a corner 0.4 m above the ground"
+   },
+   {
+    "s": 13165,
+    "why": "placed: IN THE AIR ca_panou a corner 0.5 m above the ground"
+   },
+   {
+    "s": 14600,
+    "why": "check close: something of size beside the road on only 9 % of the ride"
+   },
+   {
+    "s": 16916,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 16939,
+    "why": "sight: Mount Hector"
+   },
+   {
+    "s": 19545,
+    "why": "between"
+   },
+   {
+    "s": 22150,
+    "why": "check chapters: 14.3 km where nothing changes"
+   },
+   {
+    "s": 24724,
+    "why": "between"
+   },
+   {
+    "s": 25374,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 27298,
+    "why": "between"
+   },
+   {
+    "s": 29872,
+    "why": "between"
+   },
+   {
+    "s": 32446,
+    "why": "sight: Crowfoot Mountain and its glacier"
+   },
+   {
+    "s": 33832,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 35490,
+    "why": "place: Bow Lake"
+   },
+   {
+    "s": 38760,
+    "why": "between"
+   },
+   {
+    "s": 42030,
+    "why": "run-in"
+   },
+   {
+    "s": 42230,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   13956,
+   29603
+  ],
+  "looks": [
+   6344,
+   23260
+  ],
+  "cost": [
+   4229,
+   21145,
+   38061
+  ]
+ },
+ "pghchristmas": {
+  "lengthM": 28900,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 1240,
+    "why": "place: Clemente Bridge"
+   },
+   {
+    "s": 2590,
+    "why": "place: The stadiums"
+   },
+   {
+    "s": 3980,
+    "why": "place: West End Bridge"
+   },
+   {
+    "s": 5225,
+    "why": "between"
+   },
+   {
+    "s": 5780,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 6470,
+    "why": "place: Station Square"
+   },
+   {
+    "s": 7547,
+    "why": "between"
+   },
+   {
+    "s": 8624,
+    "why": "between"
+   },
+   {
+    "s": 10778,
+    "why": "between"
+   },
+   {
+    "s": 11560,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 12932,
+    "why": "between"
+   },
+   {
+    "s": 15085,
+    "why": "between"
+   },
+   {
+    "s": 17239,
+    "why": "between"
+   },
+   {
+    "s": 17340,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 19393,
+    "why": "between"
+   },
+   {
+    "s": 21547,
+    "why": "between"
+   },
+   {
+    "s": 23120,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 23700,
+    "why": "check chapters: 5.8 km where nothing changes"
+   },
+   {
+    "s": 24935,
+    "why": "between"
+   },
+   {
+    "s": 26170,
+    "why": "between"
+   },
+   {
+    "s": 27405,
+    "why": "between"
+   },
+   {
+    "s": 28640,
+    "why": "run-in"
+   },
+   {
+    "s": 28840,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   9537,
+   20230
+  ],
+  "looks": [
+   4335,
+   15895
+  ],
+  "cost": [
+   2890,
+   14450,
+   26010
+  ]
+ },
+ "patios": {
+  "lengthM": 7500,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 421,
+    "why": "sight: Bogotá below, from the look-out"
+   },
+   {
+    "s": 790,
+    "why": "place: Calle 85"
+   },
+   {
+    "s": 1093,
+    "why": "between"
+   },
+   {
+    "s": 1395,
+    "why": "placed: IN THE AIR co_renaultb a corner 0.6 m above the ground"
+   },
+   {
+    "s": 1500,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 1973,
+    "why": "between"
+   },
+   {
+    "s": 2550,
+    "why": "between"
+   },
+   {
+    "s": 3000,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 3128,
+    "why": "between"
+   },
+   {
+    "s": 3705,
+    "why": "placed: IN THE AIR as_banca a corner 0.4 m above the ground"
+   },
+   {
+    "s": 4180,
+    "why": "between"
+   },
+   {
+    "s": 4500,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 4655,
+    "why": "placed: IN THE AIR as_galpon a corner 0.4 m above the ground"
+   },
+   {
+    "s": 5052,
+    "why": "between"
+   },
+   {
+    "s": 5448,
+    "why": "between"
+   },
+   {
+    "s": 5844,
+    "why": "between"
+   },
+   {
+    "s": 6000,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 6240,
+    "why": "place: Quebrada Morací"
+   },
+   {
+    "s": 6540,
+    "why": "between"
+   },
+   {
+    "s": 6840,
+    "why": "place: San Luis"
+   },
+   {
+    "s": 7015,
+    "why": "placed: IN THE AIR co_paradorb a corner 1.2 m above the ground"
+   },
+   {
+    "s": 7240,
+    "why": "run-in"
+   },
+   {
+    "s": 7440,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   2475,
+   5250
+  ],
+  "looks": [
+   1125,
+   4125
+  ],
+  "cost": [
+   750,
+   3750,
+   6750
+  ]
+ },
+ "hunza": {
+  "lengthM": 29470,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 2273,
+    "why": "sight: Attabad Lake"
+   },
+   {
+    "s": 3678,
+    "why": "between"
+   },
+   {
+    "s": 5082,
+    "why": "between"
+   },
+   {
+    "s": 5894,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 6486,
+    "why": "between"
+   },
+   {
+    "s": 7890,
+    "why": "place: Gulmit"
+   },
+   {
+    "s": 9775,
+    "why": "placed: IN THE AIR kk_khubani a corner 0.4 m above the ground"
+   },
+   {
+    "s": 11138,
+    "why": "between"
+   },
+   {
+    "s": 11788,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 12500,
+    "why": "check sights: Hussaini’s bridge: in view for only 0.3 % of the ride, in 1 place(s)"
+   },
+   {
+    "s": 13090,
+    "why": "place: Hussaini"
+   },
+   {
+    "s": 14555,
+    "why": "placed: IN THE AIR kk_cairn a corner 0.4 m above the ground"
+   },
+   {
+    "s": 16006,
+    "why": "between"
+   },
+   {
+    "s": 17456,
+    "why": "sight: The Passu Glacier"
+   },
+   {
+    "s": 17682,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 19785,
+    "why": "placed: IN THE AIR kk_jeep a corner 0.5 m above the ground"
+   },
+   {
+    "s": 21350,
+    "why": "check sights: The Passu Glacier: at most 5.6° of the picture (wanted 7°)"
+   },
+   {
+    "s": 23165,
+    "why": "between"
+   },
+   {
+    "s": 23576,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 24980,
+    "why": "place: Passu"
+   },
+   {
+    "s": 27210,
+    "why": "place: Passu Cones"
+   },
+   {
+    "s": 29210,
+    "why": "run-in"
+   },
+   {
+    "s": 29410,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   9725,
+   20629
+  ],
+  "looks": [
+   4421,
+   16209
+  ],
+  "cost": [
+   2947,
+   14735,
+   26523
+  ]
+ },
+ "songkul": {
+  "lengthM": 31130,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 715,
+    "why": "placed: IN THE AIR sk_shagyl2 a corner 0.4 m above the ground"
+   },
+   {
+    "s": 1335,
+    "why": "placed: IN THE AIR sk_shagyl a corner 0.4 m above the ground"
+   },
+   {
+    "s": 2495,
+    "why": "placed: IN THE AIR sk_at1 a corner 0.5 m above the ground"
+   },
+   {
+    "s": 3555,
+    "why": "placed: IN THE AIR sk_bak a corner 0.7 m above the ground"
+   },
+   {
+    "s": 5338,
+    "why": "between"
+   },
+   {
+    "s": 6226,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 7120,
+    "why": "place: The first hairpins"
+   },
+   {
+    "s": 9369,
+    "why": "between"
+   },
+   {
+    "s": 11618,
+    "why": "sight: The Moldo-Ashuu wall"
+   },
+   {
+    "s": 12452,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 13199,
+    "why": "between"
+   },
+   {
+    "s": 14779,
+    "why": "between"
+   },
+   {
+    "s": 16360,
+    "why": "between"
+   },
+   {
+    "s": 17940,
+    "why": "place: Moldo-Ashuu"
+   },
+   {
+    "s": 18678,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 20050,
+    "why": "check chapters: 11.3 km where nothing changes"
+   },
+   {
+    "s": 21403,
+    "why": "between"
+   },
+   {
+    "s": 22755,
+    "why": "between"
+   },
+   {
+    "s": 24904,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 25460,
+    "why": "between"
+   },
+   {
+    "s": 28165,
+    "why": "between"
+   },
+   {
+    "s": 30870,
+    "why": "run-in"
+   },
+   {
+    "s": 31070,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   10273,
+   21791
+  ],
+  "looks": [
+   4670,
+   17122
+  ],
+  "cost": [
+   3113,
+   15565,
+   28017
+  ]
+ },
+ "nuwaraeliya": {
+  "lengthM": 20430,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 500,
+    "why": "check loose: 53 % of the houses by the road stand alone in the grass: walls, hedges, yards"
+   },
+   {
+    "s": 1408,
+    "why": "sight: Ramboda falls"
+   },
+   {
+    "s": 2195,
+    "why": "placed: IN THE AIR te_tuktukb a corner 0.6 m above the ground"
+   },
+   {
+    "s": 2665,
+    "why": "placed: IN THE AIR te_baskets a corner 0.9 m above the ground"
+   },
+   {
+    "s": 3185,
+    "why": "placed: BURIED te_rows the ground 2.6 m up a 1.3 m model"
+   },
+   {
+    "s": 4086,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 4175,
+    "why": "placed: BURIED te_rows the ground 2.5 m up a 1.3 m model"
+   },
+   {
+    "s": 5438,
+    "why": "between"
+   },
+   {
+    "s": 6700,
+    "why": "check close: something of size beside the road on only 24 % of the ride"
+   },
+   {
+    "s": 8045,
+    "why": "between"
+   },
+   {
+    "s": 8172,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 9389,
+    "why": "sight: The tea factory at Labookellie"
+   },
+   {
+    "s": 10760,
+    "why": "place: Labookellie"
+   },
+   {
+    "s": 11615,
+    "why": "between"
+   },
+   {
+    "s": 12258,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 12470,
+    "why": "between"
+   },
+   {
+    "s": 14180,
+    "why": "between"
+   },
+   {
+    "s": 15890,
+    "why": "between"
+   },
+   {
+    "s": 16344,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 17600,
+    "why": "place: The top"
+   },
+   {
+    "s": 18885,
+    "why": "between"
+   },
+   {
+    "s": 20170,
+    "why": "run-in"
+   },
+   {
+    "s": 20370,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   6742,
+   14301
+  ],
+  "looks": [
+   3065,
+   11237
+  ],
+  "cost": [
+   2043,
+   10215,
+   18387
+  ]
+ },
+ "jebeljais": {
+  "lengthM": 26860,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 1425,
+    "why": "placed: IN THE AIR ae_goatpen a corner 0.4 m above the ground"
+   },
+   {
+    "s": 2365,
+    "why": "placed: BURIED ae_boulderb the ground 1.7 m up a 1.8 m model"
+   },
+   {
+    "s": 3345,
+    "why": "placed: IN THE AIR ae_trough a corner 0.4 m above the ground"
+   },
+   {
+    "s": 3855,
+    "why": "placed: BURIED ae_tent the ground 1.6 m up a 2.8 m model"
+   },
+   {
+    "s": 5040,
+    "why": "place: The first hairpins"
+   },
+   {
+    "s": 5372,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 5650,
+    "why": "check close: something of size beside the road on only 21 % of the ride"
+   },
+   {
+    "s": 8665,
+    "why": "sight: The layered wall over the first hairpins"
+   },
+   {
+    "s": 10744,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 10833,
+    "why": "between"
+   },
+   {
+    "s": 13000,
+    "why": "check sights: The bends stacked below, from the upper road: in view for only 0.7 % of the ride, in 2 pla"
+   },
+   {
+    "s": 13974,
+    "why": "sight: The bends stacked below, from the upper road"
+   },
+   {
+    "s": 15553,
+    "why": "between"
+   },
+   {
+    "s": 16116,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 17131,
+    "why": "between"
+   },
+   {
+    "s": 18709,
+    "why": "between"
+   },
+   {
+    "s": 20287,
+    "why": "between"
+   },
+   {
+    "s": 21488,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 21866,
+    "why": "between"
+   },
+   {
+    "s": 23444,
+    "why": "between"
+   },
+   {
+    "s": 25022,
+    "why": "between"
+   },
+   {
+    "s": 26600,
+    "why": "run-in"
+   },
+   {
+    "s": 26800,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   8864,
+   18802
+  ],
+  "looks": [
+   4029,
+   14773
+  ],
+  "cost": [
+   2686,
+   13430,
+   24174
+  ]
+ },
+ "denali": {
+  "lengthM": 26760,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 1599,
+    "why": "between"
+   },
+   {
+    "s": 3138,
+    "why": "between"
+   },
+   {
+    "s": 4677,
+    "why": "between"
+   },
+   {
+    "s": 5352,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 6215,
+    "why": "placed: BURIED dn_plank the ground 3.7 m up a 6.0 m model"
+   },
+   {
+    "s": 7199,
+    "why": "between"
+   },
+   {
+    "s": 8183,
+    "why": "between"
+   },
+   {
+    "s": 10150,
+    "why": "between"
+   },
+   {
+    "s": 10704,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 11134,
+    "why": "between"
+   },
+   {
+    "s": 12118,
+    "why": "between"
+   },
+   {
+    "s": 14085,
+    "why": "placed: IN THE AIR dn_erratic a corner 1.6 m above the ground"
+   },
+   {
+    "s": 15890,
+    "why": "place: Sable Pass"
+   },
+   {
+    "s": 16056,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 17575,
+    "why": "between"
+   },
+   {
+    "s": 19260,
+    "why": "between"
+   },
+   {
+    "s": 20945,
+    "why": "between"
+   },
+   {
+    "s": 21408,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 22630,
+    "why": "place: East Fork"
+   },
+   {
+    "s": 24400,
+    "why": "check close: something of size beside the road on only 8 % of the ride"
+   },
+   {
+    "s": 25880,
+    "why": "place: Pretty Rocks"
+   },
+   {
+    "s": 26500,
+    "why": "run-in"
+   },
+   {
+    "s": 26700,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   8831,
+   18732
+  ],
+  "looks": [
+   4014,
+   14718
+  ],
+  "cost": [
+   2676,
+   13380,
+   24084
+  ]
+ },
+ "kotor": {
+  "lengthM": 21010,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 1250,
+    "why": "check sights: The fortress of San Giovanni: at most 1.0° of the picture (wanted 2°)"
+   },
+   {
+    "s": 2200,
+    "why": "check sights: The Bay of Kotor, from the bends: at most 2.3° of the picture (wanted 7°)"
+   },
+   {
+    "s": 3485,
+    "why": "between"
+   },
+   {
+    "s": 4202,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 4770,
+    "why": "place: The first hairpin"
+   },
+   {
+    "s": 6028,
+    "why": "between"
+   },
+   {
+    "s": 7285,
+    "why": "between"
+   },
+   {
+    "s": 8404,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 8543,
+    "why": "between"
+   },
+   {
+    "s": 9800,
+    "why": "check close: something of size beside the road on only 15 % of the ride"
+   },
+   {
+    "s": 10960,
+    "why": "between"
+   },
+   {
+    "s": 12120,
+    "why": "between"
+   },
+   {
+    "s": 12606,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 13280,
+    "why": "between"
+   },
+   {
+    "s": 14440,
+    "why": "place: Krstac"
+   },
+   {
+    "s": 15143,
+    "why": "sight: Lovćen"
+   },
+   {
+    "s": 16255,
+    "why": "placed: BURIED kt_table the ground 2.3 m up a 1.0 m model"
+   },
+   {
+    "s": 16808,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 17017,
+    "why": "between"
+   },
+   {
+    "s": 17778,
+    "why": "between"
+   },
+   {
+    "s": 19300,
+    "why": "check sights: Lovćen: at most 5.1° of the picture (wanted 7°)"
+   },
+   {
+    "s": 20750,
+    "why": "run-in"
+   },
+   {
+    "s": 20950,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   6933,
+   14707
+  ],
+  "looks": [
+   3152,
+   11556
+  ],
+  "cost": [
+   2101,
+   10505,
+   18909
   ]
  }
 }

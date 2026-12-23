@@ -1,9 +1,9 @@
 // Where to look: tools/audit/plan.json from the checks' output (folder in argv[2]) and the scene. About 24 views a route.
-import fs from 'node:fs'; const { loadSceneSync } = await import('../qc_course.mjs').catch(() => ({})), { buildCatalogRoute } = await import('../../js/routes.js'); void loadSceneSync;
-const C = process.argv[2], ids = process.argv.slice(3), idx = JSON.parse(fs.readFileSync('routes/parks/index.json')), plan = {}, rd = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } }, N = 24;
+import fs from 'node:fs'; const { loadSceneSync } = await import('../qc_course.mjs').catch(() => ({})), { buildCatalogRoute } = await import('../../js/routes.js'); void loadSceneSync; let N = 24;
+const C = process.argv[2], ids = process.argv.slice(3), idx = JSON.parse(fs.readFileSync('routes/parks/index.json')), plan = {}, rd = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
 const D = Math.PI / 180, pts = (r) => { const g = [...rd(r.file).matchAll(/<trkpt[^>]*lat="([-\d.]+)"[^>]*lon="([-\d.]+)"/g)].map((m) => [+m[1], +m[2]]); let s = 0; return g.map((p, i) => { if (i) { const q = g[i - 1]; s += Math.hypot((p[0] - q[0]) * 111320, (p[1] - q[1]) * 111320 * Math.cos(p[0] * D)); } return [...p, s]; }); };
 for (const id of ids) {
-  const r = idx.find((x) => x.id === id), sc = JSON.parse(rd(`routes/scenes/${id}.json`) || '{}'), g = pts(r), L = Math.min(g.at(-1)[2], (r.stats?.turnS || (r.km || 1e9) * 1000)), V = [], ok = (s) => s > 40 && s < L - 25, gap = L / N * .4;
+  const r = idx.find((x) => x.id === id), sc = JSON.parse(rd(`routes/scenes/${id}.json`) || '{}'), g = pts(r), L = Math.min(g.at(-1)[2], (r.stats?.turnS || (r.km || 1e9) * 1000)), nn = (N = L > 60000 ? 36 : 24), V = [], ok = (s) => s > 40 && s < L - 25, gap = L / N * .4;
   const add = (s, why, yaw = 0, near = gap) => { s = Math.round(s); if (!ok(s) || V.length >= N || V.some((v) => Math.abs(v.s - s) < near && (v.yaw === yaw || !yaw))) return; V.push({ s, why, ...(yaw ? { yaw } : {}) }); };
   add(60, 'start'); add(L - 60, 'finish'); add(L - 260, 'run-in', 0, 100);
   for (const s of (r.stops || []).slice(0, 5)) add(s.atM - 70, `place: ${s.name}`);
