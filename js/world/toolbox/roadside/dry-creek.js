@@ -17,7 +17,7 @@ export class DryCreeks {
       const f0 = frameAt(q.atM), rt = (q.turn || 0) * Math.PI / 180, cs = Math.cos(rt), sn = Math.sin(rt), f = { x: f0.x, z: f0.z, fx: f0.fx * cs - f0.fz * sn, fz: f0.fz * cs + f0.fx * sn }, up = q.liftM ?? .1, step = q.stepM || dl, w = (q.widthM || 26) / 2, reach = q.reachM || 200, clear = q.roadM ?? 5; sand.set(q.color || '#d9b48a'); edge.set(q.edge || '#a5673f');
       for (const sd of q.sides || [-1, 1]) {
         let row = -1; for (let d = clear; d <= reach; d += step) {
-          const v = sd * d, u0 = wander(q.bends, v), half = w * (.86 + .14 * noise(v * .11, 3)) * Math.min(1, (reach - d) / 40 + .02), o = P.length / 3;
+          const v = sd * d, u0 = wander(q.bends, v), half = w * (.86 + .14 * noise(v * .11, 3)) * Math.min(1, (reach - d) / 40 + .02, clear > 20 ? (d - clear) / 130 + .02 : 1), o = P.length / 3;
           for (let i = 0; i <= N; i++) {
             const t = i / N * 2 - 1, u = u0 + t * half, x = f.x + f.fx * u - f.fz * v, z = f.z + f.fz * u + f.fx * v, a = Math.abs(t), r = noise(u * .9 + v * .12, v * .5), damp = Math.max(0, 1 - Math.abs(t - .35 * Math.sin(v / 31)) / .22);
             P.push(x, heightAt(x, z) + (a > .99 ? -.10 : up + .05 * r * (1 - a)), z); c.copy(sand).multiplyScalar(1 + .09 * r).lerp(edge, Math.max(0, a - .72) / .28 * .85 + damp * .26); C.push(c.r, c.g, c.b);
