@@ -33,7 +33,10 @@ import { EngineTrees } from './trees.js';
 import { Props } from './props.js';
 import { Beasts } from './beasts.js';
 
-export const LEVEL = { low: { samples: 0, shadow: 1024, dens: .3, far: 120 }, balanced: { samples: 4, shadow: 2048, dens: .7, far: 170 }, high: { samples: 4, shadow: 3072, dens: 1, far: 210 } };
+/** dens: plants and people; far: the shadows' reach (m); every: the far shadows drawn every so many frames; reach: how far off a street's small things stand, of High's; px: pixels at 100 % at the most (else tiers.js). */
+export const LEVEL = { low: { samples: 0, shadow: 1024, dens: .3, far: 120, every: 4, reach: 1 }, balanced: { samples: 4, shadow: 2048, dens: .7, far: 140, every: 4, reach: .8, px: 1.6e6 }, high: { samples: 4, shadow: 3072, dens: 1, far: 210, every: 2, reach: 1 } };
+/** What a computer still too slow gives up, a step at a time (_ease): the costliest first. Each step holds what the ones before it did. */
+const EASE = [{}, { every: 4, far: .62, shadow: 2048 }, { every: 6, far: .5, shadow: 1536, reach: .62, dens: .7 }, { every: 6, far: .45, shadow: 1024, reach: .5, dens: .35, noAO: true }];
 /** The classic parts the engine draws itself (a mesh or a group whose name starts so is not shown). */
 const REPLACED = /^(Sky dome|Ground( |$)|Ground cover|Far terrain|Trees|Forest|Verge cards|Verge$|Meadow tufts|Scrub|Crags|Race day|Sea$|Lake mist|Weather|Clouds?\b|Peak clouds|Grass|Tufts|Route mesh|Road stub|Drifting|Sun beams|Mist|Dust|Contact shadow|Canopy|Leaf|Surf|Coast rocks|Sea stacks)/i;
 const drop = ['effects', 'grade', 'rocks', 'scrub', 'raceDay', 'farLand', 'coastRocks', 'shaderWarm', 'snowfield', 'look'];
@@ -59,10 +62,10 @@ export class EngineWorld extends World {
     this.camera.near = .35; this.camera.far = 45000; this.camera.updateProjectionMatrix();
     this.looks = looksFor(this.full, this.own); const g = this.place = groundFor(this.full, this.own); this.U = groundUniforms(g); this.U3 = { ...this.U };
     this.pic = new Picture(R, { samples: L.samples }); this.tex = makeTextures(R, 1024, { kind: g.rockTex, layers: 10, later: true }); G.uAlb.value = this.tex.alb; G.uNrm.value = this.tex.nrm; G.uNoise.value = this.tex.noise;
-    this.sun2 = new SunLight(0xffffff, 1); this.sun2.castShadow = true; const sh = this.sun2.shadow; sh.mapSize.set(L.shadow, L.shadow); sh.camera.far = L.far; sh.bias = -.0004; sh.normalBias = .06; sh.radius = 1.6; this.scene.add(this.sun2);
+    this.sun2 = new SunLight(0xffffff, 1); this.sun2.castShadow = true; const sh = this.sun2.shadow; sh.mapSize.set(L.shadow, L.shadow); sh.camera.far = L.far; sh.every = L.every; sh.bias = -.0004; sh.normalBias = .06; sh.radius = 1.6; this.scene.add(this.sun2);
     G.uClouds.value = new THREE.DataTexture(new Uint8Array(4), 1, 1); G.uClouds.value.needsUpdate = true;
     const ask = new URLSearchParams(globalThis.location?.search || '').get('look'); this._setLook(this.looks[ask] ? ask : 'own'); this.skyMesh = makeSky(R); this.scene.add(this.skyMesh.mesh); this._light();
-    steadySunShadow(R, this.sun2, () => G.uCam.value); this.gate = new ShaderGate(R, this.scene, { target: () => this.pic.main || null, before: () => { this._hide(); this._streetLamps(); adopt(this); this.thin.scan(); avenueShade(this, (this.view || this.camera).position); drawOrder(this.scene); } }); this.thin = new Thinner(this.scene); this.picReady = this.pic.ahead();
+    steadySunShadow(R, this.sun2, () => G.uCam.value, () => this._cd); this.gate = new ShaderGate(R, this.scene, { target: () => this.pic.main || null, before: () => { this._hide(); this._streetLamps(); adopt(this); this.thin.scan(); avenueShade(this, (this.view || this.camera).position); drawOrder(this.scene); } }); this.thin = new Thinner(this.scene); this.picReady = this.pic.ahead();
     this.ready2 = this._buildEngine().catch((err) => { this.failed2 = err.message; this.log('3d', `Engine: ${err.message}`, 'error'); console.error(err); });
   }
   _setLook(key) { const l = this.look2 = this.looks[key]; this.lookKey2 = this.timeKey = key; const el = (l.sun[0] * Math.PI) / 180, az = (l.sun[1] * Math.PI) / 180; SUN.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); this.sunDir = SUN.clone();
@@ -118,13 +121,21 @@ export class EngineWorld extends World {
   setTimeOfDay(key) { if (!this.engine) { this._time = {}; this.timeKey = 'midday'; this.sunDir ||= SUN.clone(); this._skyBase ||= { top: new THREE.Color(), horizon: new THREE.Color(), sun: new THREE.Color() }; this._weatherLight ||= null; return; } if (key === 'auto' || !key) key = 'own'; if (!this.looks[key] || key === (this._wantLook ?? this.lookKey2)) return; this._wantLook = key; this._relook = (this._relook || Promise.resolve()).then(async () => { if (this.disposed) return; this._clearSun(this.looks[key]); this._setLook(key); await this._clouds(this.look2.sky); if (this.disposed) return; this._light(); this.land?.setSun(SUN.toArray()); }); }
   _applyLight() {}
   _placeShadows() {}
-  setQuality(key) { super.setQuality(key); if (!this.engine) return; const L = LEVEL[this.qualityKey]; this.renderer.shadowMap.enabled = true; if (this.sun2.shadow.mapSize.x !== L.shadow) { this.sun2.shadow.mapSize.set(L.shadow, L.shadow); this.sun2.shadow.map?.dispose(); this.sun2.shadow.map = null; } this.sun2.shadow.camera.far = L.far; if (this.pic.samples !== L.samples) { this.pic.samples = L.samples; this.pic.free(); } this.under?.density(L.dens); this.race2?.share(L.dens); }
+  setQuality(key) { super.setQuality(key); if (!this.engine) return; this.renderer.shadowMap.enabled = true; this.eased = 0; this._slow = 0; const L = LEVEL[this.qualityKey]; if (this.pic.samples !== L.samples) { this.pic.samples = L.samples; this.pic.free(); } this._easeTo(0, true); }
+  /** Balanced has a cap of its own on its pixels at 100 % (tiers.js gives it High's on a laptop's screen). */
+  _pixelRatio(scale = this.governor?.scale ?? 1) { const pr = super._pixelRatio(scale), px = LEVEL[this.qualityKey]?.px, C = this.renderer?.domElement?.parentElement; if (!px || !C?.clientWidth) return pr; const own = Math.sqrt(px / (C.clientWidth * Math.max(1, C.clientHeight))) * scale; return scale > 1 ? pr : Math.min(pr, own); }
 
-  /** A computer still too slow at the lowest resolution step gives up detail, one step at a time: half the plants and people and no contact shade, then smaller shadows and fewer near trees. */
-  _ease(dt) {
-    const G2 = this.governor; if (!G2?.enabled || this.forcedEase === false || !(G2.avg > 0)) return; const slow = G2.scale <= .72 && G2.avg > G2.budget * 1.25; this._slow = slow ? (this._slow || 0) + dt : 0; if (this._slow < 5 || (this.eased || 0) > 1) return; this._slow = 0; this.eased = (this.eased || 0) + 1;
-    const L = LEVEL[this.qualityKey], k = this.eased === 1 ? .55 : .3; this.under?.density(L.dens * k); this.race2?.share(L.dens * k); this.pic.noAO = true; if (this.eased === 2) { this.sun2.shadow.mapSize.set(1024, 1024); this.sun2.shadow.map?.dispose(); this.sun2.shadow.map = null; this.sun2.shadow.camera.far = 110; } this.log('3d', `Scenery detail eased (step ${this.eased}) to keep the ride smooth`);
+  /** A computer still too slow at a lower resolution gives up detail, one step at a time, the costliest first: how often and how far the far shadows are drawn, then how far off a street's
+   *  small things and people stand, then plants and the hollows' shade. The ladder's last two rungs (render-core.js, where the resolution goes no lower) ask for the second and third. */
+  _ease(dt) { const G2 = this.governor; if (!G2?.enabled || this.forcedEase === false || !(G2.avg > 0)) return; const n = this.eased || 0, slow = G2.scale <= (n ? .72 : .82) && G2.avg > G2.budget * 1.25; this._slow = slow ? (this._slow || 0) + dt : 0; if (this._slow < 5 || n > 2) return; this._slow = 0; this._easeTo(n + 1); }
+  _govLevel(level) { if (this.engine && this.forcedEase !== false && level > 5) this._easeTo(level - 4); }
+  _easeTo(n, again = false) {
+    if (!again && n <= (this.eased || 0)) return; const was = this.eased || 0; this.eased = Math.min(EASE.length - 1, n); const L = LEVEL[this.qualityKey], E = EASE[this.eased], S = this.sun2.shadow, size = Math.min(L.shadow, E.shadow || 1e9);
+    S.every = Math.max(L.every, E.every || 0); S.camera.far = Math.round(L.far * (E.far || 1)); if (S.mapSize.x !== size) { S.mapSize.set(size, size); S.map?.dispose(); S.map = null; }
+    this.under?.density(L.dens * (E.dens || 1)); this.race2?.share(L.dens * (E.dens || 1)); this.pic.noAO = !!E.noAO; this._reach(L.reach * (E.reach || 1)); if (this.eased > was) this.log('3d', `Scenery detail eased (step ${this.eased}) to keep the ride smooth`);
   }
+  /** How far off a street's small things stand (1: as High has them). */
+  _reach(k) { this._reachK = k; const T = this.terrain; for (const kit of [T?.streetKit, T?.trafficKit, T?.movers?.kit]) if (kit && (kit.reachK ?? 1) !== k) kit.setReach?.(k); }
 
   /** A city after dark: its lamps' and shop fronts' light (toolbox/city/street-light.js) on the engine's own road, ground, plants and people too; by day it is put out. */
   _streetLamps() {
@@ -137,7 +148,7 @@ export class EngineWorld extends World {
   _draw() {
     if (!this.engine) return; if (!this.pic.w) this._size(); this.gate.frame(this.camera, !this.land?.settled); if (!this.land) return; const c = this.view || this.camera, dt = Math.min(.1, (performance.now() - (this._lastDraw || performance.now())) / 1000); this._lastDraw = performance.now(); this.t += this.frozen ? 0 : dt; c.updateMatrixWorld(); const p = c.position, d = this._cd ||= new THREE.Vector3(); c.getWorldDirection(d);
     if (this.terrain.streetLight?.src && this._lampsOn) { const A = this.terrain.avenue; this.terrain.streetLight.follow(p, d, dt, (e, q) => { for (const t of [.35, .6, .82]) { const r = A.road(e.x + (q.x - e.x) * t, e.z + (q.z - e.z) * t); if (!r || Math.abs(r.lat) > 17) return false; } return true; }); }
-    this.land.update(p.x, p.z, dt, this._preload || !this.land.settled ? 8 : 1, (m) => { const R = this.route, end = R.dist.at(-1), s = (this.s || 0) + m; return s < end || R.closed ? this.at(R.closed ? s % end : s, 0) : null; }); if (dt > 0 && !this.frozen && !this._preload) this._ease(dt); this._dn = (this._dn || 0) + 1; if (this._dn % 5 === 1) { this._hide(); this._streetLamps(); adopt(this); avenueShade(this, p); }
+    this.land.update(p.x, p.z, dt, this._preload || !this.land.settled ? 8 : 1, (m) => { const R = this.route, end = R.dist.at(-1), s = (this.s || 0) + m; return s < end || R.closed ? this.at(R.closed ? s % end : s, 0) : null; }); if (dt > 0 && !this.frozen && !this._preload) this._ease(dt); this._dn = (this._dn || 0) + 1; if (this._dn % 5 === 1) { this._hide(); this._streetLamps(); adopt(this); avenueShade(this, p); this._reach(this._reachK ?? LEVEL[this.qualityKey].reach); }
     if (!this.land.ready || !this.steps2.dress || !this._shadersIn()) return; if (!this.land.settled) { this.land.settled = true; this.pic.adapt = 1; } else this.pic.adapt = .05;
     const f = Math.hypot(d.x, d.z) || 1; G.uCam.value.copy(p); G.uTime.value = this.t; G.uCentre.value.set(p.x + (d.x / f) * 11, p.z + (d.z / f) * 11); G.uRider.value.copy(this.rider.group.position); if (this.look2.night) { const q = this.at(this.s || 0, 0).f, n = Math.hypot(q.x, q.z) || 1; G.uLamp.value.set(q.x / n, q.z / n, 3.4, 0); } else G.uLamp.value.z = 0; this._rideLook(); this._mist(p, dt); if (this.under) { const f2 = Math.hypot(d.x, d.z) || 1, tan = Math.tan((c.fov * Math.PI) / 360) * c.aspect; this.race2?.update(p, d, tan * 1.15); if (this.road2) nearOnly(this.road2.children, p, 2300); this.under.update(p.x + (d.x / f2) * 11, p.z + (d.z / f2) * 11, p, d, tan * 1.15); this.props?.update(p, d, tan * 1.15, LEVEL[this.qualityKey].dens); this.beasts?.update(p); } this._tickRoute?.(c, d, dt); this.ocean?.update(this.t + 200); const te = this.terrain._te; if (te?.frame) { te.land = this.land; te.frame(c, d, this._preload || this._drawn2 < 3 ? 40 : 2); }
     this.ground2?.userData.look(c); this.ocean?.mesh.userData.look?.(c); this.thin.update(c, this.sun2.shadow.camera.far);

@@ -40,13 +40,14 @@ const FADE_M = 1600, BAND = 1.24;
 const faded = (g, lod, reach) => { const o = new THREE.BufferGeometry(), a = g.attributes.aK, k = new Uint8Array(a.array); for (let i = 0; i < k.length; i += 4) { k[i + 1] = k[i + 1] > 127 ? (lod ? 255 : 160) : lod ? 64 : 0; k[i + 3] = Math.min(255, Math.round(reach / FADE_M * 255)); } for (const n in g.attributes) o.setAttribute(n, n === 'aK' ? new THREE.BufferAttribute(k, 4, true) : g.attributes[n]); o.setIndex(g.index); o.boundingBox = g.boundingBox; o.boundingSphere = g.boundingSphere; return o; };
 export function streetKitMaterial(tex, sky = {}, fade = null) {
   const m = new THREE.MeshStandardMaterial({ map: tex, roughness: .85, metalness: 0 });
+  m.userData.uKtR = { value: 1 };   // (how far off its things stand, of their own reach: StreetKit.setReach)
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uKtTop: { value: new THREE.Color(sky.top || '#3f6fb0') }, uKtHor: { value: new THREE.Color(sky.horizon || '#c9d6e4') } });
+    Object.assign(s.uniforms, { uKtR: m.userData.uKtR, uKtTop: { value: new THREE.Color(sky.top || '#3f6fb0') }, uKtHor: { value: new THREE.Color(sky.horizon || '#c9d6e4') } });
     s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute vec4 aC; attribute vec4 aK; varying vec4 vC4; varying vec4 vK4; varying vec3 vKw;')
       .replace(anchor('#include <color_vertex>'), '#include <color_vertex>\nvC4 = vec4(pow(aC.rgb, vec3(2.2)), aC.a); vK4 = aK;\n#ifdef USE_BATCHING_COLOR\nvec4 kCol = vec4(getBatchingColor(getIndirectIndex(gl_DrawID))); vC4.rgb *= mix(vec3(1.), kCol.rgb, step(.5, aK.g));\n#endif')
       .replace(anchor('#include <project_vertex>'), '#include <project_vertex>\n#ifdef USE_BATCHING\nvKw = (modelMatrix * batchingMatrix * vec4(transformed, 1.)).xyz;\n#else\nvKw = (modelMatrix * vec4(transformed, 1.)).xyz;\n#endif');
-    s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nuniform vec3 uKtTop; uniform vec3 uKtHor; varying vec4 vC4; varying vec4 vK4; varying vec3 vKw; float ktH(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }`)
-      .replace(anchor('#include <color_fragment>'), `{ float far = vK4.a > .998 ? 0. : length(vKw - cameraPosition) / (vK4.a * 400.); if (far > .86 && ktH(gl_FragCoord.xy) < (far - .86) / .13) discard; }\n#ifdef USE_COLOR\n#undef USE_COLOR\n#endif\ndiffuseColor.rgb *= vC4.rgb * vC4.a;`)
+    s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nuniform float uKtR; uniform vec3 uKtTop; uniform vec3 uKtHor; varying vec4 vC4; varying vec4 vK4; varying vec3 vKw; float ktH(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }`)
+      .replace(anchor('#include <color_fragment>'), `{ float far = vK4.a > .998 ? 0. : length(vKw - cameraPosition) / (vK4.a * 400. * uKtR); if (far > .86 && ktH(gl_FragCoord.xy) < (far - .86) / .13) discard; }\n#ifdef USE_COLOR\n#undef USE_COLOR\n#endif\ndiffuseColor.rgb *= vC4.rgb * vC4.a;`)
       .replace(anchor('#include <roughnessmap_fragment>'), '#include <roughnessmap_fragment>\nroughnessFactor = mix(.92, .3, vK4.b);')
       .replace(anchor('#include <emissivemap_fragment>'), '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vK4.r * 1.15;')
       // paint and glass hold the sky and the street's lit band: no probe, the same everywhere
@@ -55,9 +56,9 @@ export function streetKitMaterial(tex, sky = {}, fade = null) {
   if (fade) { const base = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { base(s, r); s.uniforms.uKtF = { value: new THREE.Vector2(...fade) }; const put = (k, a, b) => { if (!s[k].includes(a)) throw new Error(`street kit fade: ${a.slice(0, 40)}`); s[k] = s[k].replace(a, b); };
     put('vertexShader', 'varying vec3 vKw;', 'varying vec3 vKw; varying float vKd;'); put('vertexShader', '#ifdef USE_BATCHING\nvKw =', '#ifdef USE_BATCHING\nvKd = distance((modelMatrix * batchingMatrix * vec4(0., 0., 0., 1.)).xz, cameraPosition.xz); vKw =');
     put('fragmentShader', 'varying vec3 vKw;', 'varying vec3 vKw; varying float vKd; uniform vec2 uKtF;');
-    put('fragmentShader', '{ float far = vK4.a > .998 ? 0. : length(vKw - cameraPosition) / (vK4.a * 400.); if (far > .86 && ktH(gl_FragCoord.xy) < (far - .86) / .13) discard; }',
-      `{ float R = vK4.a * ${FADE_M}., far = vK4.a > .998 ? 0. : vKd / (R * uKtF.x), h = ktH(gl_FragCoord.xy); if (far > .86 && h < (far - .86) / .13) discard; if (vK4.a < .998) { float n = max(16., R * .16) * uKtF.y, k = smoothstep(n, n * ${BAND}, vKd); if (vK4.g > .9 || abs(vK4.g - .25) < .1 ? h >= k : h < k) discard; } }`); }; }
-  m.customProgramCacheKey = () => (fade ? 'bf-street-kit-1f' : 'bf-street-kit-1'); return m;
+    put('fragmentShader', '{ float far = vK4.a > .998 ? 0. : length(vKw - cameraPosition) / (vK4.a * 400. * uKtR); if (far > .86 && ktH(gl_FragCoord.xy) < (far - .86) / .13) discard; }',
+      `{ float R = vK4.a * ${FADE_M}., far = vK4.a > .998 ? 0. : vKd / (R * uKtF.x * uKtR), h = ktH(gl_FragCoord.xy); if (far > .86 && h < (far - .86) / .13) discard; if (vK4.a < .998) { float n = max(16., R * .16) * uKtF.y * uKtR, k = smoothstep(n, n * ${BAND}, vKd); if (vK4.g > .9 || abs(vK4.g - .25) < .1 ? h >= k : h < k) discard; } }`); }; }
+  m.customProgramCacheKey = () => (fade ? 'bf-street-kit-2f' : 'bf-street-kit-2'); return m;
 }
 
 export class StreetKit {
@@ -83,6 +84,8 @@ export class StreetKit {
   }
   /** [central park, 19 Dec 2026] The things by 64 m cells of ground, so a tick looks only at those near by (a park's drive has 21,000: fences, plants, rocks); what moves is kept apart. */
   _sort() { this.cells = new Map(); this.loose = []; this.far = 0; for (const q of this.items) { this.far = Math.max(this.far, q.reach); if (q.moves || q.loose) { this.loose.push(q); continue; } const i = Math.floor(q.x / 64), j = Math.floor(q.z / 64), k = `${i},${j}`; let c = this.cells.get(k); if (!c) this.cells.set(k, c = { x: i * 64 + 32, z: j * 64 + 32, list: [], on: false, far: 0 }); c.list.push(q); c.far = Math.max(c.far, q.reach); } }
+  /** k: how far off its things stand, and how near in full, of their own distances (a slower computer: js/engine/world.js). */
+  setReach(k) { if (!this.mesh) return; const f = k / (this.reachK ?? 1); this.reachK = k; this.material.userData.uKtR.value = k; for (const q of this.items) { q.reach *= f; q.nearM *= f; } this._sort(); for (const c of this.cells.values()) c.on = c.list.some((q) => q.on); this.t = 0; }
   move(q, x, y, z, rot) { if (!q.moves && !q.loose) { q.loose = true; this.cells = null; } q.x = x; q.y = y; q.z = z; q.rot = rot; this.mesh.setMatrixAt(q.i, this._m.compose(_P.set(x, y, z), this._q.setFromEuler(this._e.set(0, rot * Math.PI / 180, 0)), _S.setScalar(q.scale || 1))); if (q.twin != null) this.mesh.setMatrixAt(q.twin, this._m); }
   tick(dt, camera, force = false) {
     if (!this.mesh || !force && this.t++ % 8) return; const c = camera.position || camera, near = this._near ||= []; near.length = 0;

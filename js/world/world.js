@@ -137,7 +137,7 @@ export class World {
     this.renderer = createRenderer({ container, quality: this.stylized ? this.qualityKey : 'high', antialias: !this.stylized, reversedDepth: reversed, logDepth: !reversed });
     // [flash fix 27 Nov] a resolution step changes the resolution only: it had run the whole quality change, which
     // flags every material in the scene for recompiling (a stall of a frame or several, with each step)
-    this.governor = new QualityGovernor({ quality: this.qualityKey, onScale: (s) => { if (!this.stylized) return; this.renderer.setPixelRatio(this._pixelRatio(s)); this._resize?.(); } });
+    this.governor = new QualityGovernor({ quality: this.qualityKey, onScale: (s) => { if (!this.stylized) return; this.renderer.setPixelRatio(this._pixelRatio(s)); this._resize?.(); }, onLevel: (l) => this._govLevel?.(l) });
     if (this.stylized) this.renderer.setPixelRatio(this._pixelRatio());   // ([route-perf] High's route-scene cap)
     if (!this.stylized) this.governor.enabled = false;
     // cartoon look: the scene's "look" (Route 28: gentle), or ?look=gentle|bold|none in the preview
