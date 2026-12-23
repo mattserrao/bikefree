@@ -21,3 +21,7 @@ def apply(S, api):
     S['finishView'].pop('viewDeg', None); S['avenue']['link'] = {'left': 7.6, 'right': 7, 'walkL': 0, 'walkR': 12}; CB['lightSpots'] += [{'lat': a, 'lon': b, 'r': 27, 'p': .8} for a, b in [(48.871455, 2.302888), (48.87163, 2.302334), (48.871805, 2.301781), (48.871981, 2.301227)]]      # (the avenue between the line and the start, 170 m, which the finish looks up: a road of its own, not a bulge of the lanes coming down)
     for q in S['avenue']['stretches']:
         if q['fromM'] >= 10480 and q['toM'] <= 10660 and q['left'] > 15: q.update(left=7.1, walkL=0, beyondL='none')
+    # riders of the city's own evening club beside you when no race is on; the boards' lettering turned to the rider, with this lap's own numbers
+    S['company'] = 5
+    for b in S['boards']:
+        b['front'] = True; b['lines'] = [{'16,3 km · Butte Montmartre': '16,2 km · Butte Montmartre', '1,1 km · 5,5 %': '1,3 km · 4,5 %'}.get(q, q) for q in b.get('lines', [])]
