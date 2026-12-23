@@ -221,7 +221,10 @@ export class OldTown {
         B.setColorAt(q.i, c.set(q.paint || '#ffffff')); q.on = true; q.gone = q.reach === Infinity && K.get(q.asset).h > 0 ? Math.max(3500, GONE * K.get(q.asset).h * (q.sy || q.scale || 1)) : Infinity; }
       return B;
     };
-    this.houses = make(items.filter((q) => q.paint), 'Old town houses', true); this.things = make(items.filter((q) => !q.paint), 'Old town things', false);
+    // [paris treatment] thinShadow: the sun's maps draw the houses in their plainer models (near map the middle one, far map the plainest); the picture keeps its own
+    const thin = (B, list) => { const draw = B.onBeforeRender; let mode = 0, most = 0; const as = (n) => { if (n === mode) return; mode = n; for (const q of list) B.setGeometryIdAt(q.i, q.ids[Math.max(q.lod, n)]); };
+      B.onBeforeRender = function (...a) { as(0); draw.apply(this, a); }; B.onBeforeShadow = function (r, o, c, sc, g, dm) { const k = Math.hypot(sc.projectionMatrix.elements[0], sc.projectionMatrix.elements[4]); most = Math.max(most, k); as(k > most * .6 ? 1 : 2); draw.call(this, r, null, sc, g, dm); }; };
+    this.houses = make(items.filter((q) => q.paint), 'Old town houses', true); if (cfg.thinShadow && this.houses) thin(this.houses, this.houseList = items.filter((q) => q.paint)); this.things = make(items.filter((q) => !q.paint), 'Old town things', false);
     this._walks(plan); this._strings(plan); this._lamps(plan, K);
   }
 
