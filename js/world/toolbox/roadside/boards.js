@@ -4,6 +4,7 @@
 //   "town"     the town entry sign (white, red border, the name in capitals); "townEnd" adds the red bar
 //   "col"      a pass summit (the col's name and altitude)
 //   "info"     any short text board
+// "front": true turns a board's lettering to the rider who comes (without it most countries' boards show him their plain back). [paris, 23 Dec 2026]
 // Placed by distance and side like every roadside kit. Portable: a scene's "boards" list.
 //
 //   "boards": [ { "atM": 120781, "kind": "bend", "number": 7, "alt": 1390, "lines": ["Gianni Bugno 1990"], "side": "left" },
@@ -208,7 +209,7 @@ export class Boards {
       const side = b.side === 'left' ? -1 : 1;
       const { position: p, forward: f } = roadFrame(route, index, b.atM, side * (b.lateralM ?? 4.9));
       // facing the oncoming rider: the board's front looks back along the road
-      const own = b.style === 'me' || b.style === 'lk' ? -1 : 1;   // [new regions 2] (the quads below put the lettering on the side away from the coming rider: right for these two; the other routes' boards are as they were)
+      const own = b.front || b.style === 'me' || b.style === 'lk' ? -1 : 1;   // [new regions 2] (the quads below put the lettering on the side away from the coming rider: right for these two; the other routes' boards are as they were)
       const fx = -f.x * own, fz = -f.z * own, L = Math.hypot(fx, fz) || 1, nx = fx / L, nz = fz / L, rx = -nz, rz = nx;
       const y0 = p.y + foot, y1 = y0 + h;
       const c = [[-w / 2, y0], [w / 2, y0], [w / 2, y1], [-w / 2, y1]].map(([a, y]) => [p.x + rx * a, y, p.z + rz * a]);
