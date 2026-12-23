@@ -12,7 +12,7 @@ def apply(S, api):
     P += [dict(asset=q['model'], atM=q['atM'], side='left', lateralM=-q['right'], yAbs=-.2, rot=(i * 137) % 360, scale=q['scale'], clearM=0, overRoad=True) for i, q in enumerate(STACKS)]
     # the arches off Loch Ard Gorge and at the Sentinel, broadside to the road, where the map has them
     P += [pinned('ap_arch', -38.6490, 143.0680, 306, yAbs=-.2, scale=2.5), pinned('ap_arch', -38.6292, 143.0222, 290, yAbs=-.2, scale=2.7)]
-    P += [put('ap_lookout', m, 'left', 18, roadYM=-.95, clearM=9, keep=True) for m in LOOKOUTS]
+    P += [put('ap_lookout', m, 'left', 18, roadYM=-1.3, clearM=9, keep=True) for m in LOOKOUTS]
     P += surfers[:3]
     P += [dict(asset='ap_whale', atM=m, side='left', lateralM=l, yAbs=.1, rot=r, scale=1.8, clearM=0, overRoad=True) for m, l, r in ((5420, 430, 60), (15830, 640, 80), (15900, 690, 95))]
     P += [put('ap_anchor', 10190, 'left', 12, rot=180, clearM=3, scale=1.1), put('ap_echidna', 14330, 'left', 4.9, rot=70, scale=2, y=.2, clearM=1, overRoad=True)]

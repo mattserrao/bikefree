@@ -77,7 +77,8 @@ def arch(lod, L=64, H=26, D=15):
 
 def lookout(lod):
     """A timber deck out over the slope, a path of boards to it. Its front (−z) to the road; the ground may fall 6 m under it."""
-    M = Mesh(); R = np.random.default_rng(3); pl = lambda: mix(WOOD, WOOD2, R.uniform(0, .8)); rise = lambda z: max(0, .4 - z) * .085; n = (22, 11, 3)[lod]
+    M = Mesh(); R = np.random.default_rng(3); pl = lambda: mix(WOOD, WOOD2, R.uniform(0, .8)); rise = lambda z: max(0, .4 - z) * .085 - 1.15 * float(st(-6.5, -11, z));      # (its end goes down into the turf)
+     n = (22, 11, 3)[lod]
     for i in range(n): M.box((0, .32, 1 + 7 * (i + .5) / n), (9, .08, 7 / n - (.04 if lod < 2 else 0)), pl())
     k = (24, 12, 6)[lod]
     for i in range(k): M.box((0, .24 + rise(1 - 12 * (i + .5) / k), 1 - 12 * (i + .5) / k), (2.2, .07, 12 / k - (.05 if lod < 2 else 0)), pl())

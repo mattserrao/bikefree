@@ -119,5 +119,5 @@ ENGINE_ROUTES.bigsur.trees = { cypress0: 'liveoak', cypress1: 'pefko', cypress2:
 // [apostles treatment, 23 Dec 2026] The Twelve Apostles: early sun from behind the rider on golden limestone; Monterey cypress windbreaks (planted as mulga) and wind-cut tea-tree (snowgum's low form, and tamarisk's)
 Object.assign(ENGINE_ROUTES.apostles, { green: .80, trees: { mulga0: 'pefko', mulga1: 'pefko', snowgum1: 'tamaris' },
   look: { label: 'Early sun after a night of swell', sun: [13, 84], sky: 'low-fair', exp: .50, key: .172, haze: .9, sat: 1.06, con: 1.03, fill: 1.6, veg: [1, .94, .84], lo: [.96, .985, 1.05], hi: [1.06, 1, .93] },
-  ground: { wear: .4, turf: '#66713a', dry: '#8d8350', rock: '#a5834f', rock2: '#8e6a3e', soil: '#8b7558', gravel: '#a3937a', strata: { amount: .85, bedM: 9, colors: ['#a5895c', '#a87c44', '#7d5a36', '#c4a674'], dip: [.012, -.008] } },
+  ground: { wear: .4, steep0: .95, steep1: 1.5, turf: '#66713a', dry: '#8d8350', rock: '#a5834f', rock2: '#8e6a3e', soil: '#8b7558', gravel: '#a3937a', strata: { amount: .85, bedM: 9, colors: ['#a5895c', '#a87c44', '#7d5a36', '#c4a674'], dip: [.012, -.008] } },
   under: { grass: 1.1, tall: 1.1, shrub: 1, sage: .8, flower: .5, flowerC: ['#e8c63a', '#efe8d2', '#c98ab0'] } });
