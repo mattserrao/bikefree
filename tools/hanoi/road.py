@@ -22,8 +22,8 @@ ST = [
     (11000, 12080, 3.6, 2.2, 'stone', 3.6, 2.2, 'stone'),         # the lanes to the shore
     (12080, 15840, 3.6, 1.5, 'none', 3.6, 2.6, 'stone'),          # the shore of West Lake
     (15840, 16020, 4.2, 3.0, 'none', 4.2, 3.4, 'stone'),
-    (16020, 16436, 3.5, 0, 'none', 3.5, 0, 'none'),               # the same street as 2240–2650, the other way: its kerbs are laid there
-    (16436, 16840, 4.2, 3.4, 'stone', 4.2, 3.4, 'stone'),
+    (16020, 16392, 3.5, 0, 'none', 3.5, 0, 'none'),               # the same street as 2240–2650, the other way: its kerbs are laid there
+    (16392, 16840, 4.2, 3.4, 'stone', 4.2, 3.4, 'stone'),
     (16840, 17075, 5.0, 5.6, 'stone', 5.0, 5.6, 'stone'),         # Phan Đình Phùng, under its trees
     (17075, 17244, 5.0, 5.6, 'stone', 5.0, 30, 'stone'),          # the citadel's forecourt
     (17244, 17680, 5.0, 5.6, 'stone', 5.0, 5.6, 'stone'),
@@ -52,7 +52,7 @@ def apply(S, api):
         if any(a - 14 < s < b + 14 for a, b in TWICE if b - a > 100 or b - a < 40): continue
         seen.append((s, sd)); streets.append({'s': s, 'side': sd, 'name': q['name'], 'hw': min(q['hw'], 5.2), 'L': q['L'], 'way': q['way'], 'cars': 0, **({'one': 1} if q['one'] else {})})
     S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'chunkM': 640, 'asphalt': '#77756f', 'walk': '#a49a8c', 'kerb': '#b8b0a2', 'stone': '#9f9486', 'junctions': [], 'crossings': [330, 853, 1250, 1952, 2540, 3440, 8365, 9880, 10854, 11874, 16838, 17254, 17795, 18194, 18525], 'streets': streets,
-                   'stretches': [{'fromM': a, 'toM': min(b, END), 'left': l, 'walkL': wl, 'beyondL': bl, 'right': r, 'walkR': wr, 'beyondR': br} for a0, b0, l, wl, bl, r, wr, br in ST if wl or wr for a, b in cut(a0, min(b0, END), CROSS)], 'stops': [m for q in CROSS for m in q],
+                   'stretches': [{'fromM': a, 'toM': min(b, END), 'left': l, 'walkL': wl, 'beyondL': bl, 'right': r, 'walkR': wr, 'beyondR': br} for a0, b0, l, wl, bl, r, wr, br in ST if wl or wr for a, b in cut(a0, min(b0, END), CROSS)], 'stops': [16392, *(m for q in CROSS for m in q)],
                    'lines': [{'fromM': a, 'toM': b, 'lat': 0, 'on': 3, 'every': 12, 'w': .12} for a, b in ((1260, 2080), (2570, 11000), (16440, 17670))]}
     S['andenes']['zones'] = []; S['paving'] = []; S['streetFurniture'] = False; S['roadStub'] = {'lengthM': 4, 'markings': 'it'}; S.pop('poles', None); S['verge'].update(poles=[], posts=[])
     S['groundMesh'] = {'fineCells': 32, 'fineRoad': True, 'easeM': [8, 18]}

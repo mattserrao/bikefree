@@ -20,6 +20,11 @@ def apply(S, api):
     for i, (s, l) in enumerate(((2700, -44), (2724, -52), (2752, -47), (2790, -60), (2840, -50), (2900, -70), (2460, 40), (2700, 44), (2760, 52), (2830, 46), (3300, -58), (13050, -36), (13075, -44), (13110, -39), (14620, -40), (14650, -52), (15420, -38), (15450, -47))): stand('thiennga', s, l, (TAY if l < 0 else TRUC) - .1, turn=i * 47, scale=1.25)
     for i, (s, l) in enumerate(((60, -58), (232, -60), (12420, -30), (12470, -46), (12900, -34), (13500, -40), (13900, -30), (13960, -52), (14300, -38), (15000, -34), (15060, -55), (15600, -36))): stand('thuyen', s, l, (GUOM if s < 300 else TAY) - .1, turn=i * 61 + 20, scale=1.3)
     for a, b, sd, l, e in ((12120, 15820, 1, 5.5, 46), (2600, 3000, 1, 7.4, 30), (2660, 3290, -1, 13.5, 32)): every.append({'fromM': a, 'toM': b, 'asset': 'caphe', 'side': name[sd], 'lat': l, 'everyM': e, 'r': 1.6})
+    # ---- between the finish and the lake: lamps, flower stalls and tables, all turned to whoever stops there
+    import math; import numpy as np
+    F, V = M.at(19204), math.radians(258)
+    for a, r, asset in ((-24, 30, 'denpho'), (-12, 40, 'denpho'), (24, 34, 'denpho'), (9, 40, 'denpho'), (-10, 47, 'hoa0'), (0, 49, 'hoa1'), (10, 48, 'hoa2'), (-17, 44, 'caphe'), (16, 46, 'caphe'), (-15, 27, 'trada'), (18, 26, 'xehoa'), (-20, 36, 'cayhoa'), (21, 40, 'cayquat'), (-5, 46, 'cayhoa'), (5, 46, 'cayhoa')):
+        p = F + np.array([math.sin(V + math.radians(a)), -math.cos(V + math.radians(a))]) * r; m, l = M.find(*p); items.append({'asset': asset, 'atM': 19204, 'side': 'right', 'lat': 9, 'r': .5, 'xz': [round(float(p[0]), 2), round(float(p[1]), 2)], 'yaw': round(-math.degrees(V + math.radians(a)) + 180, 1)})
     # ---- the set piece
     S['waterLanterns'] = {'size': .95, 'seed': 7, 'zones': [{'fromM': 40, 'toM': 240, 'side': 'left', 'lat': [30, 62], 'per100': 22, 'y': GUOM}, {'fromM': 2650, 'toM': 3300, 'side': 'left', 'lat': [30, 90], 'per100': 16, 'y': TAY}, {'fromM': 12150, 'toM': 15800, 'side': 'left', 'lat': [13, 120], 'per100': 26, 'y': TAY}, {'fromM': 13400, 'toM': 14900, 'side': 'left', 'lat': [12, 170], 'per100': 40, 'y': TAY}]}
     # ---- what the ride is said to pass

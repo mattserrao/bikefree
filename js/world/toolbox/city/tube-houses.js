@@ -11,7 +11,7 @@ export const TUBE_KINDS = {
   'vn-low-row': { ...VN, shop: .12, lit: .42, blades: 0, mix: [[9.1, .6], [2, .4]], walls: [...PAINT, ...OCHRE], minM: 6.5, maxM: 11, fh: 3.1, awn: 0, cornice: .4 },
   'vn-mid-row': { ...VN, mix: [[9.1, .52], [6, .26], [3, .12], [2, .10]], walls: [...PAINT, ...OCHRE, '#f0ebe0', '#dfe3e2'], minM: 11, maxM: 22, fh: 3.3, blades: .4, back: ['vn-low-row', 34, 500] },
   'vn-villa-home': { ...VN, shop: .22, blades: 0, mix: [[9.1, 1]], walls: [...OCHRE, ...OCHRE, '#e9d7a8', '#efe6d2'], minM: 8, maxM: 13, fh: 3.7, bay: 2.6, awn: 0, cornice: 1, tiles: ['#a8573c', '#94503a', '#b4664a'], flat: 0 },
-  'vn-office': { ...VN, shop: .8, blades: 0, mix: [[2, .5], [4, .25], [1, .25]], walls: ['#e6dfcc', '#d9d2c0', '#c9d0d2', '#efe9da'], minM: 18, maxM: 34, fh: 3.7, bay: 3, awn: 0 },
+  'vn-office': { ...VN, shop: 1, blades: 0, mix: [[9.1, .6], [2, .28], [6, .12]], walls: ['#e6dfcc', '#d9d2c0', '#c9d0d2', '#efe9da'], minM: 18, maxM: 34, fh: 3.7, bay: 3, awn: 0 },
 };
 /** what each kind sells: rooms of the city's one sheet (tools/blender/nippon/tokyo_rooms.py) */
 export const TUBE_SHOPS = { 'vn-row': [0, 5, 7, 8, 11, 2, 0, 4, 3, 1, 9], 'vn-low-row': [2, 5], 'vn-mid-row': [2, 5, 6, 3, 9, 8, 11, 7], 'vn-villa-home': [5, 4, 11], 'vn-office': [10, 12] };
