@@ -2,22 +2,25 @@
 import re
 CYP, TEA, GUM, PINE = ('mulga0', 'mulga1'), ('snowgum0', 'snowgum1'), ('redgum0', 'redgum1'), ('norfolk0', 'norfolk1')
 
+TRACKS = [(3640, 26), (5670, 30), (9420, 30), (10250, 42), (12000, 24), (13920, 36), (14590, 36), (15200, 30), (16350, 28)]
+
 
 def apply(S, api):
     W, put, row = api['way'], api['put'], api['row']; END, FIN = api['END'], api['FIN']; P = S['place']
     # a white fence for 9 km was most of what there was: only the farms keep it
     farm = [(1900, 3800), (13560, 15080)]; S['place'] = P = [p for p in P if not (p['asset'] == 'au_fence' and not any(a <= p['atM'] <= b for a, b in farm)) and p['asset'] not in ('au_hay',)]
     S['place'] = P = [p for p in P if not (p['asset'] == 'au_cows' and p['atM'] > 9000)]
-    V = S['vegetation']; V['forestDensity'] = .26; V['zones']['bands'] = [{'maxM': 30, 'mix': {'redgum': .55, 'mulga': .1, 'snowgum': .35}}, {'maxM': 9999, 'mix': {'redgum': .4, 'mulga': .3, 'snowgum': .3}}]
+    V = S['vegetation']; V['forestDensity'] = .26; V['zones']['town'] = {'norfolk': .5, 'redgum': .5}; V['zones']['bands'] = [{'maxM': 30, 'mix': {'redgum': .55, 'mulga': .1, 'snowgum': .35}}, {'maxM': 9999, 'mix': {'redgum': .4, 'mulga': .3, 'snowgum': .3}}]
+    S['treeTileM'] = 640      # (planted rows drawn in larger pieces: a third of the draws)
     # nothing tall between the road and the sea, km 4.4 to 17.3
-    S['viewLanes'] = [dict(lat=W.at(m, -r)[0], lon=W.at(m, -r)[1], widthM=w) for m in range(4500, 17300, 150) for r, w in ((95, 88), (245, 105), (420, 115), (620, 120))] + [{'fromM': 4500, 'toM': 17250, 'widthM': 20}]
+    S['viewLanes'] = [dict(lat=W.at(m, -r)[0], lon=W.at(m, -r)[1], widthM=w) for m in range(4500, 17300, 150) for r, w in ((95, 88), (245, 105), (420, 115), (620, 120))] + [dict(lat=W.at(m, -r)[0], lon=W.at(m, -r)[1], widthM=125) for m in (12300, 12450, 12600, 12750, 12900, 13050, 13200, 13350) for r in (800, 980)] + [{'fromM': 4500, 'toM': 17250, 'widthM': 20}]
     ring = lambda a, b, l0, l1, sp, gap, s=1.0, side=1: {'ring': [list(W.at(m, side * l)) for m, l in ((a, l0), (b, l0), (b, l1), (a, l1))], 'species': list(sp), 'spacingM': gap, 'edgeM': .5, 'scale': s}
     bank = lambda a, b, l, sp, gap, s=1.0, side=1, deep=3: along(a, b, l, 'right' if side > 0 else 'left', sp, gap, s, rows=deep, rowM=gap * .9, gap=.18)
     along = lambda a, b, l, sd, sp, e, s=1.0, **o: {**row(a, b, l, sd, sp, e, scale=s), **o}
     S['treeRows'] = [r for r in S['treeRows']] + [
         # the river flats: paperbark and tea-tree along the marsh, gums where the hill begins; the scrub on the dunes' foot
         *[bank(a, b, 12, TEA, 4.4, .8, deep=2) for a, b in ((1760, 1930), (2140, 2260), (2560, 2760), (3180, 3330), (3860, 4010))], *[bank(a, b, 15, GUM, 14, .9, deep=2) for a, b in ((2330, 2450), (2900, 3080), (4120, 4330))], *[bank(a, b, 11, TEA, 4, .7, -1, 2) for a, b in ((1980, 2090), (2460, 2540), (3400, 3560), (4060, 4180))],
-        *[bank(a, b, 12, TEA, 4.4, .6, deep=2) for a, b in ((4700, 4800), (5020, 5100), (5480, 5570), (5900, 5990), (7060, 7140), (7900, 7980), (8560, 8640))],
+        *[bank(a, b, 12, TEA, 4.4, .6, deep=2) for a, b in ((4700, 4800), (5020, 5100), (5480, 5570), (7060, 7140), (7900, 7980))],
         # Loch Ard: banks of tea-tree with openings, two gums at the turning
         *[bank(a, b, 12, TEA, 4.2, .85) for a, b in ((8860, 9060), (9180, 9330), (9470, 9520), (9930, 10130), (10330, 10520))], *[bank(a, b, 10.5, TEA, 4, .5, -1, 1) for a, b in ((9000, 9040), (9420, 9450), (9900, 9925))], ring(10180, 10290, 40, 62, GUM, 13, .9),
         # the river: gums over the water, tea-tree on both banks
@@ -38,5 +41,8 @@ def apply(S, api):
     P += [put('au_roo', 16240, 'left', 26, clearM=5), put('au_roo', 9130, 'left', 24, clearM=5), put('au_kar', 9385, 'right', 19, rot=20, clearM=2), put('au_ute', 13905, 'right', 20, rot=60, clearM=2), put('au_ute', 14620, 'right', 19, rot=-40, clearM=2)]
     S['place'] = [p for p in P if not (p['asset'] in ('au_kar', 'au_karb', 'au_van', 'au_ute') and p['side'] == 'left' and 6300 < p.get('atM', 0) < 9000)]      # (no parked cars before the stacks)
     S['raceDay']['tentSide'] = 'right'      # (the climb's tents stood before the stacks)
+    S['place'] = [p for p in S['place'] if not (p['asset'] == 'au_fence' and any(abs(p['atM'] - m) < 6 for m, _ in TRACKS))]      # (open where a track goes through)
+    # gravel tracks across the road: to the look-outs' car parks, the farms, the gorge
+    S['paving'] = S['paving'] + [{'fromM': m - 2.4, 'toM': m + 2.4, 'reachM': r, 'color': '#b39a74', 'pattern': 'plain', 'cellM': 1.2} for m, r in TRACKS]
     # barriers only where the road stands over a drop
     S['mountainRoad']['guardwalls'] = [{'fromM': 5700, 'toM': 9000, 'style': 'wbeam', 'dropM': 7, 'openAtBuildingsM': 12}, {'fromM': 10880, 'toM': 11060, 'style': 'wbeam', 'dropM': 2.6, 'openAtBuildingsM': 12}]

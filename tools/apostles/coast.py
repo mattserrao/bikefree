@@ -2,7 +2,7 @@
 import math, re
 from apostles.stacks import STACKS
 
-LOOKOUTS = [5650, 6290, 6420, 7640, 10230, 12040, 15180, 16010]
+LOOKOUTS = [5650, 6420, 7640, 10230, 12040, 15180, 16010]
 
 
 def apply(S, api):
