@@ -3,7 +3,7 @@
 import * as THREE from '../../vendor/three.js';
 import { G, COMMON } from './lit.js';
 import { SKY_GLSL } from './sky.js';
-import { ringGeometry, RING } from './rings.js';
+import { ringGeometry, inSlices, RING } from './rings.js';
 
 const N = 256, SIZE = [257, 61, 14.3], CUT = [[0, 6.2831 / 61 * 4], [6.2831 / 61 * 4, 6.2831 / 14.3 * 4], [6.2831 / 14.3 * 4, 1e9]], WIND = Math.atan2(-.62, -.78);
 function spectrum() {
@@ -77,6 +77,6 @@ export function makeOcean(renderer, bay = {}) {
         float al = (1. - dot(T, vec3(.34, .5, .16))); al = max(al, smoothstep(.4, 2.4, dep)); vec3 body = bed * T * al + inwater + glow; vec3 col = body * (1. - F) + refl * F; float A = mix(al, 1., F);
         vec3 fc = vec3(.80, .82, .82) * (.70 + .45 * texture2D(uNoise, fp / 1.7).a) * (uSunCol * sun * (max(dot(normalize(n + vec3(0., .4, 0.)), uSunDir), 0.) * .8 + .16) * .318 + uSkyAmb * .95); foam *= smoothstep(0., .05, dep); col = mix(col, fc, foam); A = mix(A, 1., foam); col += glint * (1. - foam);
         float edge = smoothstep(0., .06, dep); col *= edge; A *= edge; if (A < .004) discard; vec3 aired = air(col / max(A, .01), vW); gl_FragColor = vec4(aired * A, A); }`) });
-  const mesh = new THREE.Mesh(ringGeometry(11, .5), mat); mesh.name = 'Sea'; mesh.frustumCulled = false; mesh.renderOrder = 5;
+  const mesh = inSlices(ringGeometry(11, .5), mat); mesh.name = 'Sea'; mesh.renderOrder = mesh.children[0].renderOrder = 5;
   return { mesh, update, dispose() { for (const x of [me, ms, mr, mat]) x.dispose(); for (const t of [...rt, ...out]) t.dispose(); S.dispose(); mesh.geometry.dispose(); quad.geometry.dispose(); } };
 }

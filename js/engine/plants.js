@@ -45,10 +45,12 @@ export class Patch {
   update(cx, cz, cam, fwd, tan) {
     const { rnd, cell, d, k, n, o, land, noise } = this, S = o.span, P = this.A[0].array, Q = this.A[1].array, Gr = this.A[2].array, half = S / 2, c = this.c ||= {}, B = this.B, P2 = B?.[0].array, Q2 = B?.[1].array, G2 = B?.[2].array, from = B ? o.far.from ** 2 : 1e12; let v = 0, v2 = 0;
     const L = Math.hypot(fwd.x, fwd.z) || 1, fx = fwd.x / L, fz = fwd.z / L, keep = this.share;
-    for (let i = 0; i < n; i++) {
-      const q = i * 4, bx = rnd[q] * S, bz = rnd[q + 1] * S, i0 = Math.floor((cx - bx) / S + .5), j0 = Math.floor((cz - bz) / S + .5), D = i * 10;
+    // who has left the square on one side and comes in on the other: looked for a share at a time, all of them within the way ridden while a newcomer is still too small to see
+    const moved = this.px === undefined ? 1e9 : Math.max(Math.abs(cx - this.px), Math.abs(cz - this.pz)), parts = moved < .06 * S && !this.left ? Math.max(1, Math.min(8, Math.floor(.06 * S / Math.max(moved, .01)))) : 1, i1 = parts > 1 ? this.from % n : 0, len = Math.ceil(n / parts); this.px = cx; this.pz = cz; this.from = parts > 1 ? (i1 + len) % n : 0; let left = 0;
+    for (let m = 0; m < len; m++) {
+      const i = i1 + m < n ? i1 + m : i1 + m - n, q = i * 4, bx = rnd[q] * S, bz = rnd[q + 1] * S, i0 = Math.floor((cx - bx) / S + .5), j0 = Math.floor((cz - bz) / S + .5), D = i * 10;
       if (i0 !== cell[i * 2] || j0 !== cell[i * 2 + 1]) {
-        const x = bx + i0 * S, z = bz + j0 * S; k[i] = 0; if (land.later?.(x, z)) continue; cell[i * 2] = i0; cell[i * 2 + 1] = j0;
+        const x = bx + i0 * S, z = bz + j0 * S; k[i] = 0; if (land.later?.(x, z)) { left++; continue; } cell[i * 2] = i0; cell[i * 2 + 1] = j0;
         if (land.has(x, z)) {
           c.road = land.roadDist(x, z); c.h = land.linAt(x, z);
           if (c.road > (o.road ?? 3.9) && c.h > (land.lo ?? 2.4) && c.h < (land.hi ?? 310)) {
@@ -58,7 +60,10 @@ export class Patch {
           }
         }
       }
-      if (rnd[q + 2] >= k[i] * keep) continue;
+    }
+    this.left = left;   // (land still to come under some: all are looked at again next time)
+    for (let i = 0; i < n; i++) {
+      const q = i * 4, D = i * 10; if (rnd[q + 2] >= k[i] * keep) continue;
       const x = d[D] - cam.x, z = d[D + 2] - cam.z, f = x * fx + z * fz; if (f < -2 || Math.abs(x * -fz + z * fx) > (f + 2) * tan + 2.5 || Math.abs(d[D] - cx) > half || Math.abs(d[D + 2] - cz) > half) continue;
       if (x * x + z * z > from) { const w = v2 * 4; P2[w] = d[D]; P2[w + 1] = d[D + 1]; P2[w + 2] = d[D + 2]; P2[w + 3] = d[D + 3]; Q2[w] = d[D + 4]; Q2[w + 1] = d[D + 5]; Q2[w + 2] = d[D + 6]; Q2[w + 3] = d[D + 7]; G2[v2 * 2] = d[D + 8]; G2[v2 * 2 + 1] = d[D + 9]; v2++; continue; }
       const w = v * 4; P[w] = d[D]; P[w + 1] = d[D + 1]; P[w + 2] = d[D + 2]; P[w + 3] = d[D + 3]; Q[w] = d[D + 4]; Q[w + 1] = d[D + 5]; Q[w + 2] = d[D + 6]; Q[w + 3] = d[D + 7]; Gr[v * 2] = d[D + 8]; Gr[v * 2 + 1] = d[D + 9]; v++;

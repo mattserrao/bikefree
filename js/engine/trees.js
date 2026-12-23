@@ -126,6 +126,8 @@ export class EngineTrees {
     // the cards' pictures: a row a tree, taken in one sharp strip and copied into the album (which grows when a route has more kinds)
     this.TILEPX = 256; this.ROWS = 14; this.MOST = Math.min(28, Math.floor((this.R.capabilities.maxTextureSize || 4096) / this.TILEPX)); this.strip = new THREE.WebGLRenderTarget(this.TILEPX * 8, this.TILEPX, { samples: 4, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); this._album();
     this.cardMat = this._cardMaterial(); this.cardDepth = this._cardDepth(); this.cardGeo = new THREE.PlaneGeometry(2, 1, 1, 1).translate(0, .5, 0);
+    // (a card nobody sees, there from the start, so that the cards' shaders are built with the rest: shader-gate.js)
+    const first = new THREE.Mesh(this.cardGeo, this.cardMat); first.name = 'Engine tree cards'; first.visible = false; first.castShadow = first.receiveShadow = true; first.customDepthMaterial = this.cardDepth; this.group.add(first);
   }
   _album() { const rt = (k) => new THREE.WebGLRenderTarget(this.TILEPX * 8 * k, this.TILEPX * this.ROWS * k, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: 4, depthBuffer: false }); this.atl = [rt(1), rt(1), rt(.5)]; if (this.cu) { ['A', 'N', 'S'].forEach((k, i) => { this.cu[`uCard${k}`].value = this.atl[i].texture; }); this.cu.uRows.value = this.ROWS; } }   // (colour; shape and hollows; its own leaves' shade)
   /** A planted name's kind, grown the first time it is asked for. */
@@ -191,7 +193,7 @@ export class EngineTrees {
     if (this.topM < 1e8) trees = trees.filter((t) => t.y < this.topM + (Math.abs(Math.sin(t.x * .013) * Math.cos(t.z * .011)) - .5) * 60);   // (a treeline of its own: no lone tree on the high steppe)
     ruleTrees(trees, (t) => { const e = this._entry(t.sp, (t.v || 0) % 2); return e ? e.H * (t.sy ?? t.s) : 0; }); const list = [];
     for (const t of trees) { const h = Math.abs(Math.sin(t.x * 12.9898 + t.z * 78.233) * 43758.5453) % 1, e = this._entry(t.sp, h > .5 ? 1 : 0); if (!e || h * 7 % 1 > this.dens) continue; list.push({ x: t.x, y: t.y, z: t.z, s: t.s, sy: t.sy ?? t.s, rot: t.rot || 0, e, far: !!t.farOnly, tint: (.82 + .36 * ((h * 13) % 1)) * (t.tint ?? 1), h }); }
-    this.removeTile(key); this.tiles.set(key, list); this._grid(key, list, true); if (list.length) { this.warm.push(key); this._beside(list); }
+    if (list.length && !this.grown) { this.grown = true; this._models(list[0].e); }   /* (the near trees' shaders too) */ this.removeTile(key); this.tiles.set(key, list); this._grid(key, list, true); if (list.length) { this.warm.push(key); this._beside(list); }
   }
   // ---------- the shade trees give each other (the cards') ----------
   /** A crown as an egg: [middle's height, half height, half width, leaf a metre of the way], 0–1 of the tree. */

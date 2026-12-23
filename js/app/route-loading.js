@@ -4,7 +4,8 @@ import { buildCatalogRoute } from '../routes.js';
 import { loadNetwork, makePathRoute, keysToIds } from '../network.js';
 import { $, log, session } from './core.js';
 import { renderPreview } from './preview.js';
-import { courseMarks, world } from './ride-screen.js';
+import { courseMarks, world, builtRoute } from './ride-screen.js';
+import { lookAhead } from './route-ahead.js';
 import { routeItems, graphCityOf, routeCache, selectedRouteId } from './routes-menu.js';
 import { renderOffline } from './offline-ui.js';
 
@@ -109,6 +110,7 @@ async function previewSelectedRoute() {
   }
   renderOffline();
   renderPreview();
+  if (picked) lookAhead(previewRoute, builtRoute);
 }
 
 const closeMenus = () => { for (const d of document.querySelectorAll('details.more')) d.open = false; };
