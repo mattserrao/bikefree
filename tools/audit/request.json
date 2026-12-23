@@ -1,1 +1,32 @@
-{"routes":["jaizkibel","cipressapoggio","km18","sacalobra","falls","siena","picodeaguila","angliru","apostles","trecime","chicamocha","madrid","silverton","amalfi","cocora","merzouga","shimanami","stelvio","cartagena","dades","kyoto","alpedhuez","patios","tichka","fuji","ventoux","vallesagrado","marrakech","tokyo","paris","machupicchu","capepoint","aoraki","roubaix","deathroad","franschhoek","crownrange","tourmalet","uyuni","swartberg","milford","flanders","paine","chapmans","queenstown","tremola","chalten","santorini","atlantic","furka","castillo","meteora","trollstigen","glockner","ushuaia","olympus","dalsnibba","lavaux","bigsur","athens","lofoten","kotor","goingtothesun","jebeljais","wuling","transfagarasan","hetchhetchy","haleakala","hunza","snaefell","centralpark","denali","songkul","pghchristmas","icefields","nuwaraeliya"]}
+{
+ "groups": [
+  "alpedhuez lofoten",
+  "meteora glockner angliru",
+  "paris dalsnibba icefields",
+  "deathroad amalfi songkul",
+  "athens flanders ghisallo queenstown",
+  "sydney marrakech roubaix shimanami",
+  "paine apostles patios silverton",
+  "bigsur uyuni haleakala trollstigen",
+  "goingtothesun dades jebeljais picodeaguila",
+  "vallesagrado denali atlantic tokyo",
+  "milford jaizkibel hunza",
+  "cipressapoggio hetchhetchy tremola swartberg",
+  "franschhoek km18 ventoux tichka",
+  "sacalobra pghchristmas machupicchu falls",
+  "wuling ushuaia capepoint kyoto",
+  "furka stelvio kotor madrid",
+  "letras centralpark lavaux olympus",
+  "snaefell chicamocha transfagarasan santorini"
+ ],
+ "classic": {
+  "stelvio": "60,3550,7675,12111,16254,19565",
+  "paris": "60,2610,5115,8614,11950,13953",
+  "athens": "60,7324,13965,21738,31800,37575",
+  "tokyo": "60,1655,2665,3930,4990,6031",
+  "cocora": "60,1570,3385,4557,6990,8613",
+  "kotor": "60,3485,7285,10960,14440,17017",
+  "nuwaraeliya": "60,2195,4175,8045,11615,15890",
+  "bigsur": "60,5888,11715,17190,21969,27758"
+ }
+}

@@ -13,16 +13,17 @@ const open = async (q, s, W, H) => {
 const snap = async (p, name, o, meta) => {
   const t = Date.now();
   try {
-    const a = (o.yaw || 0) * Math.PI / 180, q = o.yaw ? { s: o.s, eye: [o.s, 0, 2.6], at: [o.s + 30 * Math.cos(a), 30 * Math.sin(a), 3.4], fov: 62 } : { s: o.s };
-    const r = await p.evaluate(async (q) => { const i = await shot(q), c = w.view || w.camera, n = w.renderer.domElement; return { i, url: n.toDataURL('image/jpeg', .86) }; }, q);
+    const a = (o.yaw || 0) * Math.PI / 180, q = o.yaw ? { s: o.s, eye: [o.s, 0, 2.6], at: [o.s + 30 * Math.cos(a), 30 * Math.sin(a), 3.4], fov: 62 } : { s: o.s }; q.patient = !!P.patient;
+    const r = await p.evaluate(async (q) => { let i = await shot(q); const n = w.renderer.domElement;
+      if (q.patient) { const t0 = performance.now(); w._preload = true; const R = w.pic.render; w.pic.render = () => {}; while (performance.now() - t0 < 9000) { w._lod?.(); w.renderOnce2(); await new Promise((r) => setTimeout(r, 90)); } w.pic.render = R; w._preload = false; w.pic.adapt = 1; w.renderOnce2(); i = { ...i, ...w.pic.info }; } return { i, url: n.toDataURL('image/jpeg', .86) }; }, q);
     fs.writeFileSync(`${D}/${name}.jpg`, Buffer.from(r.url.split(',')[1], 'base64')); shots.push({ file: `${name}.jpg`, s: o.s, yaw: o.yaw || 0, ...meta, calls: r.i.calls, tris: r.i.tris, ms: Date.now() - t });
   } catch (e) { log.push(`[shot ${name}] ${String(e).slice(0, 300)}`); } save();
 };
 const k5 = (s) => String(Math.round(s)).padStart(5, '0'), yn = (y) => (y ? (y > 0 ? 'R' : 'L') : '');
 let p = await open('high', P.views[0].s, 960, 540);
 for (const v of P.views) await snap(p, `v${k5(v.s)}${yn(v.yaw)}`, v, { kind: 'view', why: v.why });
-for (const s of P.bursts) for (let k = 0; k < 6; k++) await snap(p, `b${k5(s)}-${k}`, { s: s + 15 * k }, { kind: 'burst', why: `burst from ${s}` });
-for (const look of ['bright', 'golden', 'rain']) { const ok = await p.evaluate((l) => { if (!w.looks[l]) return false; w.setTimeOfDay(l); return true; }, look); if (ok) for (const s of P.looks) await snap(p, `l${k5(s)}-${look}`, { s }, { kind: 'look', why: look }); }
+for (const s of P.bursts || []) for (let k = 0; k < 6; k++) await snap(p, `b${k5(s)}-${k}`, { s: s + 15 * k }, { kind: 'burst', why: `burst from ${s}` });
+if (P.looks) for (const look of ['bright', 'golden', 'rain']) { const ok = await p.evaluate((l) => { if (!w.looks[l]) return false; w.setTimeOfDay(l); return true; }, look); if (ok) for (const s of P.looks) await snap(p, `l${k5(s)}-${look}`, { s }, { kind: 'look', why: look }); }
 await p.close();
-for (const q of ['balanced', 'low']) { p = await open(q, P.cost[0], 960, 540); for (const s of P.cost) await snap(p, `q${k5(s)}-${q}`, { s }, { kind: 'quality', why: q }); await p.close(); }
+if (P.cost) for (const q of ['balanced', 'low']) { p = await open(q, P.cost[0], 960, 540); for (const s of P.cost) await snap(p, `q${k5(s)}-${q}`, { s }, { kind: 'quality', why: q }); await p.close(); }
 save(); await b.close(); server.close(); console.log(id, shots.length, 'shots', log.length, 'log lines');
