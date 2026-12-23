@@ -1,0 +1,356 @@
+{
+ "ghisallo": {
+  "lengthM": 13450,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 843,
+    "why": "between"
+   },
+   {
+    "s": 1625,
+    "why": "placed: BURIED it_villa the ground 14.4 m up a 20.8 m model"
+   },
+   {
+    "s": 2107,
+    "why": "between"
+   },
+   {
+    "s": 2588,
+    "why": "between"
+   },
+   {
+    "s": 2690,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 3069,
+    "why": "between"
+   },
+   {
+    "s": 3550,
+    "why": "check paving: about 750 m of wide paving with nothing on it (at 3550, 3600, 3650, 3700, 3750, 3850)"
+   },
+   {
+    "s": 4507,
+    "why": "between"
+   },
+   {
+    "s": 5380,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 5463,
+    "why": "between"
+   },
+   {
+    "s": 6419,
+    "why": "between"
+   },
+   {
+    "s": 7375,
+    "why": "between"
+   },
+   {
+    "s": 8070,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 8332,
+    "why": "between"
+   },
+   {
+    "s": 9288,
+    "why": "between"
+   },
+   {
+    "s": 10244,
+    "why": "between"
+   },
+   {
+    "s": 10760,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 11200,
+    "why": "place: Civenna"
+   },
+   {
+    "s": 11698,
+    "why": "between"
+   },
+   {
+    "s": 12195,
+    "why": "between"
+   },
+   {
+    "s": 12693,
+    "why": "between"
+   },
+   {
+    "s": 13190,
+    "why": "run-in"
+   },
+   {
+    "s": 13390,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   4439,
+   9415
+  ],
+  "looks": [
+   2018,
+   7398
+  ],
+  "cost": [
+   1345,
+   6725,
+   12105
+  ]
+ },
+ "sydney": {
+  "lengthM": 14160,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 555,
+    "why": "placed: IN THE AIR au_officec a corner 2.1 m above the ground"
+   },
+   {
+    "s": 1553,
+    "why": "between"
+   },
+   {
+    "s": 2550,
+    "why": "place: Mrs Macquarie’s Point"
+   },
+   {
+    "s": 2832,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 3248,
+    "why": "between"
+   },
+   {
+    "s": 3945,
+    "why": "placed: IN THE ROAD au_bond 3.0 m from the middle"
+   },
+   {
+    "s": 5150,
+    "why": "check paving: about 275 m of wide paving with nothing on it (at 5150, 5200, 5650, 5700, 5750, 5800)"
+   },
+   {
+    "s": 5664,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 6465,
+    "why": "placed: IN THE AIR au_terr a corner 3.5 m above the ground"
+   },
+   {
+    "s": 7060,
+    "why": "place: Harbour Bridge"
+   },
+   {
+    "s": 7345,
+    "why": "placed: IN THE AIR au_flag a corner 148.4 m above the ground"
+   },
+   {
+    "s": 8045,
+    "why": "between"
+   },
+   {
+    "s": 8496,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 8744,
+    "why": "between"
+   },
+   {
+    "s": 9444,
+    "why": "between"
+   },
+   {
+    "s": 10143,
+    "why": "between"
+   },
+   {
+    "s": 10843,
+    "why": "between"
+   },
+   {
+    "s": 11328,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 11542,
+    "why": "between"
+   },
+   {
+    "s": 12241,
+    "why": "between"
+   },
+   {
+    "s": 12940,
+    "why": "place: The Rocks"
+   },
+   {
+    "s": 13900,
+    "why": "run-in"
+   },
+   {
+    "s": 14100,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   4673,
+   9912
+  ],
+  "looks": [
+   2124,
+   7788
+  ],
+  "cost": [
+   1416,
+   7080,
+   12744
+  ]
+ },
+ "letras": {
+  "lengthM": 39350,
+  "views": [
+   {
+    "s": 60,
+    "why": "start"
+   },
+   {
+    "s": 2603,
+    "why": "between"
+   },
+   {
+    "s": 5145,
+    "why": "placed: IN THE AIR co_fincac a corner 1.4 m above the ground"
+   },
+   {
+    "s": 6700,
+    "why": "check close: something of size beside the road on only 28 % of the ride"
+   },
+   {
+    "s": 7870,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 8168,
+    "why": "between"
+   },
+   {
+    "s": 9635,
+    "why": "placed: IN THE AIR co_cercaviva a corner 0.5 m above the ground"
+   },
+   {
+    "s": 11465,
+    "why": "placed: BURIED co_cercaviva the ground 2.6 m up a 1.7 m model"
+   },
+   {
+    "s": 12745,
+    "why": "placed: BURIED co_vacas the ground 1.5 m up a 1.4 m model"
+   },
+   {
+    "s": 13500,
+    "why": "check chapters: 7.3 km where nothing changes"
+   },
+   {
+    "s": 15740,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 16275,
+    "why": "between"
+   },
+   {
+    "s": 19050,
+    "why": "place: Delgaditas"
+   },
+   {
+    "s": 21555,
+    "why": "between"
+   },
+   {
+    "s": 23610,
+    "why": "glance",
+    "yaw": 55
+   },
+   {
+    "s": 24060,
+    "why": "between"
+   },
+   {
+    "s": 26565,
+    "why": "between"
+   },
+   {
+    "s": 29070,
+    "why": "between"
+   },
+   {
+    "s": 31480,
+    "why": "glance",
+    "yaw": -55
+   },
+   {
+    "s": 31575,
+    "why": "between"
+   },
+   {
+    "s": 34080,
+    "why": "between"
+   },
+   {
+    "s": 36585,
+    "why": "between"
+   },
+   {
+    "s": 39090,
+    "why": "run-in"
+   },
+   {
+    "s": 39290,
+    "why": "finish"
+   }
+  ],
+  "bursts": [
+   12986,
+   27545
+  ],
+  "looks": [
+   5903,
+   21643
+  ],
+  "cost": [
+   3935,
+   19675,
+   35415
+  ]
+ }
+}
