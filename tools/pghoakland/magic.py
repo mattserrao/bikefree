@@ -16,6 +16,9 @@ def apply(S, api):
     F['zones'] = [q for q in F['zones'] if not (q['dress'] == 'plaza' and q['fromM'] < 60)] ; F['zones'] = [{**q, 'toM': LAP - 40} if q['dress'] == 'plaza' and q['toM'] > LAP - 40 else q for q in F['zones']]
     S['fireworks'] = {'atM': 58, 'side': 'right', 'lat': 21.5, 'reachM': 220, 'seconds': 26}
     S['skySleigh'] = {'fromM': 18205, 'atM': 18290, 'path': [[250, -240, 30], [170, -110, 40], [150, 40, 52], [240, 230, 86]], 'seconds': 12, 'scale': 3.2}
+    for q in items:      # (a few of the market's and the North Shore's things stood in the walls behind)
+        if q['atM'] > LAP - 220 and q['asset'] in ('firepit', 'mk_hut') and q['lat'] > 8: q['lat'] = 7.7
+        if q['asset'] == 'mk_table' and 1660 < q['atM'] < 1730: q['lat'] = min(q['lat'], 8.1)
     scenes(S, api); wonders(S, api); over(S, api)
 
 
@@ -47,10 +50,10 @@ def over(S, api):
 
 # small set pieces: (thing, metres along, metres out, turn, scale)
 SETS = {
-    'guard': [('nutcracker', -1.3, 0, 0, 1), ('spruce3', 0, .5, 0, 1.1), ('nutcracker', 1.3, 0, 0, 1), ('gifts', .2, -.75, 10, .75)],
+    'guard': [('nutcracker', -1.3, 0, 0, 1), ('spruce3', 0, .15, 0, 1.0), ('nutcracker', 1.3, 0, 0, 1), ('gifts', .2, -.75, 10, .75)],
     'sleigh': [('sleigh', 0, 0, 78, 1), ('spruce3', -2.6, .5, 0, 1), ('gifts', 1.9, -.2, 20, .8)],
     'baubles': [('ln_baubles', 0, 0, 0, 1), ('spruce3', 1.7, .5, 0, 1.15)],
-    'post': [('santamail', 0, 0, 0, 1), ('parkbench', 2.1, .1, 0, 1), ('spruce3', -1.5, .4, 0, .95)],
+    'post': [('santamail', 0, 0, 0, 1), ('parkbench', 2.1, .1, 0, 1), ('spruce3', -1.5, .1, 0, .95)],
     'sweets': [('candycane', -.8, .1, 8, 1), ('candycane', .1, .4, -10, 1.25), ('candycane', .9, 0, 0, .9), ('snowman', 2.3, .2, -15, .95)],
     'family': [('snowman', 0, .2, 0, 1), ('snowman', 1.3, 0, 12, .78), ('snowman', 2.2, .1, 20, .55), ('spruce3', -1.6, .5, 0, 1)],
     'fire': [('firepit', 0, -.1, 0, 1), ('parkbench', -2.1, .3, 0, 1), ('parkbench', 2.1, .3, 0, 1)],
@@ -68,7 +71,7 @@ def scenes(S, api):
         else: out.append(q)
     T['every'] = out
     for q in [q for q in items if q['asset'] in ('bauble1', 'bauble2')]: q['asset'] = 'ln_baubles'
-    P = [(206, 'right', 'guard'), (398, 'left', 'baubles'), (604, 'left', 'post'), (842, 'right', 'sleigh'), (1052, 'left', 'sweets'), (2306, 'right', 'trees'), (2436, 'left', 'guard'), (2604, 'right', 'post'), (2790, 'left', 'sleigh'), (2962, 'right', 'baubles'), (3128, 'left', 'sweets'), (3318, 'right', 'family'), (3508, 'left', 'fire'), (3642, 'right', 'guard'),
+    P = [(206, 'right', 'guard'), (398, 'left', 'baubles'), (604, 'left', 'post'), (842, 'right', 'sleigh'), (1052, 'left', 'sweets'), (2306, 'right', 'trees'), (2436, 'left', 'guard'), (2604, 'right', 'post'), (2790, 'left', 'sleigh'), (2962, 'right', 'baubles'), (3096, 'left', 'sweets'), (3318, 'right', 'family'), (3508, 'left', 'fire'), (3642, 'right', 'guard'),
          (6420, 'right', 'post'), (6588, 'left', 'baubles'), (6742, 'right', 'family'), (6858, 'left', 'trees'), (7602, 'left', 'fire'), (8590, 'left', 'sleigh'), (8958, 'right', 'post'), (12020, 'left', 'family'), (12250, 'right', 'trees'),
          (14640, 'right', 'post'), (14812, 'left', 'guard'), (15010, 'right', 'baubles'), (15246, 'left', 'fire'), (15472, 'right', 'sleigh'), (15690, 'left', 'family'), (15904, 'right', 'trees'), (16118, 'left', 'post'), (16302, 'right', 'baubles'), (16520, 'left', 'sweets'), (16744, 'right', 'guard'), (16962, 'left', 'sleigh'), (17186, 'right', 'sweets'), (17520, 'left', 'trees'), (18690, 'right', 'sleigh'), (18838, 'left', 'guard'), (18958, 'right', 'baubles')]
     for m, sd, name in P:
@@ -76,20 +79,35 @@ def scenes(S, api):
         items += [it(a, round(m + dx * s, 2), sd, lat=round(q0 + dy, 2), r=.75, rot=rot, **({'scale': k} if k != 1 else {})) for a, dx, dy, rot, k in SETS[name]]
 
 
+def bare(T, cuts):
+    """Rows of trees stop where the ground beside the road is too steep for them, or something stands there."""
+    for a, b, sd, lat in cuts:
+        out = []
+        for q in T['every']:
+            if q['side'] != sd or q['lat'] < lat or q['toM'] <= a or q['fromM'] >= b or not any('tree' in s or 'spruce' in s or 'cm_lamp' in s for s in (q.get('assets') or [q.get('asset') or ''])): out.append(q); continue
+            if q['fromM'] < a: out.append({**q, 'toM': a})
+            if q['toM'] > b: out.append({**q, 'fromM': b})
+        T['every'] = out
+
+
 def wonders(S, api):
     """One thing worth looking at every few hundred metres where the lap was plain, and what is only there for whoever looks."""
     at, z, it, B = api['at'], api['z'], api['it'], api['B']; T = S['street']; items, ev = T['items'], T['every']; frew, tech, sch, bates, second = at('Frew Street'), at('Tech Street'), at('Schenley Drive'), at('Bates Street'), at('Second Avenue'); edge = lambda m, sd: sum(halves(S, m)[i] for i in ((0, 2) if sd == 'left' else (1, 3)))
     folk = lambda a, b, sd, n, lo, hi: S['streetPeople']['zones'].append(z(a, b, side=sd, per100=n, walk=[lo, hi]))
     # ---- Uptown: a wall of lanterns, a flower seller's glasshouse, a tunnel of light where the houses stop, a fire at the look-out over the valley
-    items += [it('ln_glass', 5180, 'right', lat=edge(5180, 'right') + 2.2, r=3), it('ln_wall', 4300, 'right', lat=edge(4300, 'right') + 1.1, r=8), it('ln_wall', 4318, 'right', lat=edge(4318, 'right') + 1.1, r=8)]
+    items += [it('ln_glass', 3866, 'right', lat=edge(3866, 'right') + 2.6, r=3), it('ln_wall', 4300, 'right', lat=edge(4300, 'right') + 1.1, r=8), it('ln_wall', 4318, 'right', lat=edge(4318, 'right') + 1.1, r=8)]
     items += [it('lightarch', 5744 + k * 7, 'right', lat=0, face='along', r=.1) for k in range(17)]
     items += [it('firepit', 6085, 'right', lat=8.1, r=.6), it('parkbench', 6081.5, 'right', lat=8.3, r=1, rot=180), it('parkbench', 6088.5, 'right', lat=8.3, r=1, rot=180)]
     # ---- Flagstaff Hill: a bonfire you can see from the top of the Mall, lights on poles round it, sledges stood in the snow; further on a pond for skaters
-    items += [it('ln_bonfire', 9912, 'right', lat=25, r=5), it('ln_glass', 9884, 'right', lat=15, r=3)] + [it('sled1' if k % 2 else 'sled2', 9912 + dx, 'right', lat=25 + dy, r=.6, rot=k * 70) for k, (dx, dy) in enumerate(((-6, -4), (6.4, -3), (5, 5), (-7, 3)))] + [it('ov_canopy64', 9912, 'right', lat=25, face='along', r=.1)]
-    items += [it('tp_pond', 9690, 'right', lat=19, r=6, scale=1.35, up=.18), it('ln_wall', 9690, 'right', lat=30, r=8)] + [it('tp_skater', 9690 + a, 'right', lat=19 + b, r=.5, scale=k, rot=c, up=.32) for a, b, c, k in ((-2.4, -1.6, 40, .9), (2.6, 1.4, 200, .6), (1.2, -3.2, 110, .5))]
-    folk(9896, 9930, 'right', 60, 19, 30); folk(9678, 9704, 'right', 40, 11.5, 15)
+    items[:] = [q for q in items if not (q['asset'] == 'firepit' and q['atM'] == 9890)]
+    items += [it('ln_bonfire', 9812, 'right', lat=16.5, r=5, scale=1.3), it('ln_glass', 9832, 'right', lat=12.8, r=3)] + [it('sled1' if k % 2 else 'sled2', 9812 + dx, 'right', lat=16.5 + dy, r=.6, rot=k * 70) for k, (dx, dy) in enumerate(((-6.6, -3), (7, -2.4), (5, 6), (-7, 4)))]
+    items += [it('tp_pond', 9724, 'right', lat=17.5, r=7, scale=1.25, up=.25), it('ln_wall', 9726, 'right', lat=26.5, r=8)] + [it('tp_skater', 9724 + a, 'right', lat=17.5 + b, r=.5, scale=k, rot=c, up=.36) for a, b, c, k in ((-2.2, -1.4, 40, .9), (2.8, 1.4, 200, .6), (1.4, -3.0, 110, .5))]
+    folk(9800, 9824, 'right', 90, 11, 14); folk(9712, 9738, 'right', 50, 9.2, 10.6)
+    bare(T, ((9585, 9690, 'right', 12), (9704, 9742, 'right', 8), (9796, 9842, 'right', 8), (12005, 12320, 'right', 14.5), (12200, 12225, 'left', 21), (6436, 6494, 'right', 15), (6340, 6396, 'left', 21), (5836, 6060, 'left', 11), (4528, 4552, 'left', 9)))
+    for q in T['every']:      # (a fir's skirt is level: on a steep bank its lower side hung in the air)
+        if q['lat'] > 10 and 'flatM' not in q and any('spruce' in s for s in q.get('assets') or ()): q['flatM'] = .85
     # ---- down Bates Street to the river: deer of light on the slope, a tunnel through the ravine, a mill at work across the yard
-    items += [it('reindeer', 12984 + k * 4.6, 'left', lat=10.4 + (k * 7 % 5) * 1.1, r=1, rot=k * 53, scale=1.5) for k in range(9)] + [it('lightarch', 13176 + k * 7, 'right', lat=0, face='along', r=.1) for k in range(18)]
-    items += [it('ln_wall', 12700, 'left', lat=edge(12700, 'left') + 1.0, r=8), it('ln_mill', second + 96, 'right', lat=52, r=34)] + [it('firepit', second + 60, 'right', lat=10.5, r=.6)]
+    items += [it('reindeer', 13012 + k * 4.6, 'left', lat=9.8 + (k * 7 % 5) * .6, r=1, rot=k * 53, scale=1.5) for k in range(9)] + [it('lightarch', 13176 + k * 7, 'right', lat=0, face='along', r=.1) for k in range(18)]
+    items += [it('ln_wall', 12700, 'left', lat=edge(12700, 'left') + 1.0, r=8), it('ln_mill', 13742, 'left', lat=64, r=34)] + [it('firepit', second + 60, 'right', lat=10.5, r=.6)]
     # ---- for whoever looks: a kitchen chair keeps a dug-out space; three snowmen wait for a bus; a long-necked friend in a scarf by the museum; a cookie table, as at every wedding here; the glass pickle hidden in the tree
     items += [it('dugout', 4042, 'left', lat=round(halves(S, 4042)[0] - 1.12, 2), face='along', r=3), it('chair', 4041, 'left', lat=round(halves(S, 4042)[0] - 1.12, 2), r=.6, rot=90), it('snowbus', 6540, 'right', lat=edge(6540, 'right') - 1.5, r=1.6), it('dino', 8496, 'right', lat=22, r=7, rot=-28), it('cookies', 19160, 'left', lat=6.6, r=1.4), it('pickle', 53.2, 'right', lat=16.6, r=.1, up=6.4)]

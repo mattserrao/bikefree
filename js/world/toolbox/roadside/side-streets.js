@@ -27,7 +27,10 @@ export class SideStreets {
       { let r0 = t.s1, r1 = t.s2; for (const a of [8, 18, 28]) for (const l of [-1, 1]) { const p = this.P(t, (t.a1 + t.a2) / 2 + a, l * (t.hw + 3)), r = road(p[0], p[1]); if (r && Math.abs(r.s - m) < 60) { r0 = Math.min(r0, r.s); r1 = Math.max(r1, r.s); } } t.r0 = r0 - 4; t.r1 = r1 + 4; }
       this.list.push(t);
     }
-    this.list.sort((a, b) => a.s1 - b.s1); this._corners(); this._sort(); this._things();
+    this.list.sort((a, b) => a.s1 - b.s1); this._corners(); this._sort();
+    // (a crossing lies clear of the other street that leaves at its corner)
+    for (const t of this.list) { let k = Math.max(t.a1 + .9, t.a2 + .9, t.k0 || 0); const most = k + 16; while (k < most && [-1, 1].some((e) => !this.clear(this.P(t, k - .4, e * (t.hw - .4)), t, .2))) k += .8; t.k0 = k < most ? k : Math.max(t.a1, t.a2) + .9; }
+    this._things();
   }
   /** (a: along it, l: to its right) of a place, from its nearest piece */
   on(t, x, z) { let b = null; for (let i = 1; i < t.n; i++) { const [px, pz] = t.way[i - 1], [qx, qz] = t.way[i], L = t.C[i] - t.C[i - 1], ux = (qx - px) / L, uz = (qz - pz) / L; let a = (x - px) * ux + (z - pz) * uz; if (i > 1) a = Math.max(0, a); if (i < t.n - 1) a = Math.min(L, a); const dx = x - px - ux * a, dz = z - pz - uz * a, d = dx * dx + dz * dz; if (!b || d < b.d) b = { d, a: t.C[i - 1] + a, l: (dx * -uz + dz * ux >= 0 ? 1 : -1) * Math.sqrt(d) }; } return b; }
@@ -43,7 +46,7 @@ export class SideStreets {
       for (const t of L) { const a = group?.at(-1);
         if (a && t.g0 < a.g1 + 3) {      // two streets that leave at one corner: the block between them has a corner of its own
           const p = this.P(a, a.a2 + 3, -a.e1 * a.hw), q = this.P(t, t.a1 + 3, t.e1 * t.hw), X = cross(p, a.u2, q, t.u1), r = back(Math.PI - turn(a.u2, t.u1), 4), mid = this.K((a.s2 + t.s1) / 2, sd); let xa = X && this.on(a, X[0], X[1]).a, xb = X && this.on(t, X[0], X[1]).a, x = X && [X[0], X[1]]; const near = this.road(...(x || mid)); if (!X || xa > 34 || xb > 34 || xa < a.a2 - 2 || xb < t.a1 - 2 || !near) { x = mid; xa = a.a2; xb = t.a1; }
-          a.from2 = xa + r; t.from1 = xb + r; this.corners.push({ sd, a, b: t, x, xa, xb, r }); group.push(t); continue; }
+          a.from2 = xa + r; t.from1 = xb + r; a.k0 = Math.max(a.k0 || 0, a.from2 - .6); t.k0 = Math.max(t.k0 || 0, t.from1 - .6); this.corners.push({ sd, a, b: t, x, xa, xb, r }); group.push(t); continue; }
         if (a) this._shut(group, sd); group = [t]; t.from1 = t.a1 + t.t1; this.corners.push({ sd, b: t, x: t.x1, r: t.t1, s: t.g0 }); }
       if (group) this._shut(group, sd); }
   }
@@ -66,10 +69,10 @@ export class SideStreets {
     const V = (p, y) => [p[0], y, p[1]], N = 9;
     for (const t of this.list) { const S = surf(t.s), st = 2.5, col = 4, tail = t.L - 9;
       // the asphalt, from under the ridden road's own, running out into snow at its far end
-      const Q = (a, l) => { const p = this.P(t, a, l), y = this.Y(t, p[0], p[1], a), r = this.road(p[0], p[1]), over = r && Math.abs(r.s - t.s) < 90 ? Math.abs(r.lat) - t.ha : 9; return [V(p, y - (over < .4 ? .02 : 0)), [t.s * 7 + a, l, Math.min(t.hw - Math.abs(l) + 4 * ss(5, 0, a - Math.min(t.a1, t.a2) - 3), (t.L - .4 - a) * .5)]]; };
+      const Q = (a, l) => { const p = this.P(t, a, l), y = this.Y(t, p[0], p[1], a), r = this.road(p[0], p[1]), over = r && Math.abs(r.s - t.s) < 90 ? Math.abs(r.lat) - t.ha : 9, shut = Math.abs(l) < t.hw - 2.2 || this.clear(p, t, 0) ? 0 : 4; return [V(p, y - (over < .4 ? .02 : 0)), [t.s * 7 + a, l, Math.min(t.hw - Math.abs(l) + shut + 4 * ss(5, 0, a - Math.min(t.a1, t.a2) - 3), (t.L - .4 - a) * .5)]]; };
       for (let a = t.a0; a < t.L - .1; a += st) for (let c = 0; c < col; c++) { const a1 = Math.min(t.L, a + st), l0 = t.hw * (-1 + 2 * c / col), l1 = t.hw * (-1 + 2 * (c + 1) / col), q = [Q(a, l0), Q(a1, l0), Q(a1, l1), Q(a, l1)]; if (q.every(([p]) => { const r = this.road(p[0], p[2]); return r && Math.abs(r.s - t.s) < 90 && Math.abs(r.lat) < t.ha - 1.6; })) continue; S.quad(q[0][0], q[1][0], q[2][0], q[3][0], ASPHALT, 0, 0, 0, 0, false, q.map((v) => v[1])); }
       for (const e of [1, -1]) { const from = e === t.e1 ? t.from1 : t.from2, G = (a, o, y) => { const p = this.P(t, a, e * (t.hw + o)); return V(p, this.Y(t, p[0], p[1], a) + y); };
-        for (let a = from; a < t.L - .05; a += st) { const b = Math.min(t.L, a + st); if (!this.clear(this.P(t, (a + b) / 2, e * (t.hw + .3)), t)) continue; const wide = this.clear(this.P(t, (a + b) / 2, e * (t.hw + WS - .3)), t, .3), snow = wide && this.clear(this.P(t, (a + b) / 2, e * (t.hw + WS + 2.2)), t, 1.2), out = (q) => { const p = this.P(t, q, e * (t.hw + WS + 4.5)); return Math.max(-2.4, Math.min(1.2, this.heightAt(p[0], p[1]) - .12 - this.Y(t, p[0], p[1], q))); }, k = ss(this.prof(t.s).walkL + 8, 30, a), q = (o, y0, o1, y1, kind, l0 = 0, l1 = 0) => S.quad(G(a, o, y0), G(b, o, y0), G(b, o1, y1), G(a, o1, y1), kind, l0, l0, l1, l1);
+        for (let a = from; a < t.L - .05; a += st) { const b = Math.min(t.L, a + st); if (![a, (a + b) / 2, b].every((u) => this.clear(this.P(t, u, e * (t.hw + .3)), t))) continue; const wide = this.clear(this.P(t, (a + b) / 2, e * (t.hw + WS - .3)), t, .3), snow = wide && this.clear(this.P(t, (a + b) / 2, e * (t.hw + WS + 2.2)), t, 1.2), out = (q) => { const p = this.P(t, q, e * (t.hw + WS + 4.5)); return Math.max(-2.4, Math.min(1.2, this.heightAt(p[0], p[1]) - .12 - this.Y(t, p[0], p[1], q))); }, k = ss(this.prof(t.s).walkL + 8, 30, a), q = (o, y0, o1, y1, kind, l0 = 0, l1 = 0) => S.quad(G(a, o, y0), G(b, o, y0), G(b, o1, y1), G(a, o1, y1), kind, l0, l0, l1, l1);
           q(0, -.03, .02, UP, KERB); q(0, UP, .2, UP, KERB); if (!wide) continue; q(.2, UP, WS, UP + .045, WALK, .2, WS); if (snow) q(WS, UP + .045, WS + 1.6, UP + .06, LAWN); const o0 = UP + .06 + (out(a) - UP) * k, o1 = UP + .06 + (out(b) - UP) * k; if (snow) S.quad(G(a, WS + 1.6, UP + .06), G(b, WS + 1.6, UP + .06), G(b, WS + 4.5, o1), G(a, WS + 4.5, o0), LAWN, 0, 0, 0, 0);
           this.A._bank(S, (u, o, y) => { const p = this.P(t, u, e * (t.hw + o)); return V(p, this.Y(t, p[0], p[1], u) + UP + y); }, a, b, t.s * 3.1 + e * 40, e === -1 ? -1 : 1, Math.min(1, (a - from) / 5) * ss(t.L, tail, a), Math.min(1, (b - from) / 5) * ss(t.L, tail, b), .85); } }
     }
@@ -80,20 +83,20 @@ export class SideStreets {
       let X = cross(o0, d0, o1, d1), far = X && Math.max(Math.hypot(X[0] - o0[0], X[1] - o0[1]), Math.hypot(X[0] - o1[0], X[1] - o1[1])); if (!X || far > 26 || (X[0] - p0[0]) * (c.x[0] - p0[0]) + (X[1] - p0[1]) * (c.x[1] - p0[1]) < 0) X = [(o0[0] + o1[0]) / 2, (o0[1] + o1[1]) / 2];
       const pts = Array.from({ length: N + 1 }, (_, i) => [bez(p0, c.x, p1, i / N), bez(o0, X, o1, i / N)]), y = (p) => this.Y(T, p[0], p[1]), mix = (p, q, k) => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k];
       for (let i = 0; i < N; i++) { const [p, o] = pts[i], [q, r] = pts[i + 1], w = Math.max(.3, Math.hypot(o[0] - p[0], o[1] - p[1])), w1 = Math.max(.3, Math.hypot(r[0] - q[0], r[1] - q[1])), pi = mix(p, o, .2 / w), qi = mix(q, r, .2 / w1), yp = y(p), yq = y(q);
-        S.tri(V(c.x, y(c.x) - .004), V(p, yp - .004), V(q, yq - .004), ASPHALT, [[T.s, 0, 1.6], [T.s, 0, .02], [T.s, 0, .02]]); if (!this.clear(mix(pi, qi, .5), null, 0)) continue;
+        const fit = [mix(p, o, .3 / w), mix(q, r, .3 / w1)].every((v) => this.clear(v, null, .05)), e0 = fit ? .02 : 3; S.tri(V(c.x, y(c.x) - .004), V(p, yp - .004), V(q, yq - .004), ASPHALT, [[T.s, 0, fit ? 1.6 : 3], [T.s, 0, e0], [T.s, 0, e0]]); if (!fit) continue;
         S.quad(V(p, yp - .03), V(q, yq - .03), V(q, yq + UP), V(p, yp + UP), KERB, 0, 0, 0, 0); S.quad(V(p, yp + UP), V(q, yq + UP), V(qi, yq + UP), V(pi, yp + UP), KERB, 0, 0, 0, 0); S.quad(V(pi, yp + UP), V(qi, yq + UP), V(r, y(r) + UP + .045), V(o, y(o) + UP + .045), WALK, .2, .2, w1, w); }
       if (a && b) { const K = []; for (let s = a.s2; s <= b.s1 + .01; s += Math.max(.5, (b.s1 - a.s2) / 8)) K.push(this.K(s, sd, -.6)); for (let i = 0; i + 1 < K.length; i++) S.tri(V(c.x, y(c.x) - .006), V(K[i], y(K[i]) - .006), V(K[i + 1], y(K[i + 1]) - .006), ASPHALT, [[T.s, 0, 2], [T.s, 0, 3], [T.s, 0, 3]]); } }
   }
 
   paint(put, gold) {
-    for (const t of this.list) { const Q = (a, l) => { const p = this.P(t, a, l); return [p[0], this.Y(t, p[0], p[1], a) + .028, p[1]]; }, bar = (P, a, b, l, m) => P(Q(a, l), Q(b, l), Q(b, m), Q(a, m)), k0 = Math.max(t.a1, t.a2) + .9, e = t.hw - .35, stop = k0 + 4.6;
+    for (const t of this.list) { const Q = (a, l) => { const p = this.P(t, a, l); return [p[0], this.Y(t, p[0], p[1], a) + .028, p[1]]; }, bar = (P, a, b, l, m) => P(Q(a, l), Q(b, l), Q(b, m), Q(a, m)), k0 = t.k0, e = t.hw - .35, stop = k0 + 4.6;
       for (let l = -e; l < e - .3; l += 1.02) bar(put, k0, k0 + 2.7, l, l + .46); const mine = -1; bar(put, stop, stop + .42, t.one ? -e : mine < 0 ? -e : .2, t.one ? e : -.2);
       if (t.one) continue; for (let a = stop + .6; a < t.L - 9; a += 3) for (const l of t.yellow ? [-.13, .13] : [0]) if (t.yellow || Math.round(a / 3) % 3) bar(gold, a, Math.min(a + 3, t.L - 9), l - .05, l + .05); }
   }
   _things() {
     const put = (asset, x, z, y, nx, nz, o = {}) => this.things.push({ asset, x, y, z, rot: Math.atan2(-nx, -nz) * 180 / Math.PI, scale: 1, s: o.s, keep: true, ...o }), CARS = ['sedan', 'suv', 'hatch', 'sedan'], C = ['#8f1f28', '#23262c', '#c9ccce', '#2c3b60', '#5f6b52', '#e9ebea', '#6b4a34'];
-    for (const t of this.list) { const first = Math.max(t.from1, t.from2), G = (a, l) => { const p = this.P(t, a, l), m = this.mid(t, a); return { x: p[0], z: p[1], y: this.Y(t, p[0], p[1], a), m }; };
-      if (t.lamps !== 0) for (let a = first + 1.6, i = t.sd < 0 ? 0 : 1; a < t.L - 2; a += 23, i++) { const e = i % 2 ? -1 : 1, q = G(a, e * (t.hw + .75)); put('sidelamp', q.x, q.z, q.y + UP, q.m.uz * e, -q.m.ux * e, { s: t.s }); }
+    for (const t of this.list) { const first = Math.max(t.from1, t.from2, (t.k0 || 0) + 2), G = (a, l) => { const p = this.P(t, a, l), m = this.mid(t, a); return { x: p[0], z: p[1], y: this.Y(t, p[0], p[1], a), m }; };
+      if (t.lamps !== 0) for (let a = first + 1.6, i = t.sd < 0 ? 0 : 1; a < t.L - 2; a += 23, i++) { const e = i % 2 ? -1 : 1, q = G(a, e * (t.hw + .75)); if (!this.clear([q.x, q.z], t, .4)) continue; put('sidelamp', q.x, q.z, q.y + UP, q.m.uz * e, -q.m.ux * e, { s: t.s }); }
       if (t.cars !== 0) for (const e of t.hw > 5 ? [1, -1] : [t.sd * (h01(t.s, 3) < .5 ? 1 : -1)]) for (let a = first + 9 + 5 * h01(t.s, e); a < t.L - 10; a += 6.2 + 9 * h01(a, t.s) ** 2) { if (h01(a, t.s + e) < .22) continue; const q = G(a, e * (t.hw - 1.12)), d = e; put(CARS[Math.floor(h01(a, 7) * 4)], q.x, q.z, q.y + .01, q.m.ux * d, q.m.uz * d, { s: t.s, paint: C[Math.floor(h01(a, 9) * C.length)] }); } }
     for (const sd of [-1, 1]) for (const g of this.gaps[sd]) { const late = sd > 0, t = late ? g[3] : g[2], s = late ? g[1] + .7 : g[0] - .7, near = late ? g[0] - .7 : g[1] + .7, C2 = (q, o) => { const f = this.F(q), p = this.prof(q), l = sd * ((sd < 0 ? p.left : p.right) + o); return { x: f.x - f.fz * l, z: f.z + f.fx * l, y: f.y + .085 + UP, f }; };
       // the name, where the rider reads it: at the corner before the opening
