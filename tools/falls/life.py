@@ -1,4 +1,4 @@
-"""What lives there, seen if you look: a lyrebird showing his tail, wombats at the verge, white cockatoos going over the road; people only where people would be."""
+"""What lives there, seen if you look: a lyrebird showing his tail, wombats at the verge; people only where people would be."""
 
 
 def scatter(R, a, b, step, lat, rot, scale):
@@ -15,4 +15,3 @@ def apply(S, api):
     P += [put('au_koala', m, up(m), 8.5, clearM=3, unlessBuilt=3) for m in (2300, 12500)]
     # crowds at the towns and the finish; the ash forest and Howmans Gap are left to themselves
     S['raceDay']['crowd'] = [c for c in S['raceDay']['crowd'] if c.get('name') not in ('The ash', 'Howmans Gap')]
-    S['life'] = {**S['life'], 'smallBirds': {'fromM': 16300, 'toM': 21400, 'flocks': 2, 'perFlock': 9, 'hummers': 0, 'flock': 'gull', 'scale': .8}}      # (white birds over the road: cockatoos)

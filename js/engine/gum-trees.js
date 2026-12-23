@@ -49,11 +49,11 @@ const limb = (g, p, e, w, S, H, lift = .12) => { const L = p.distanceTo(e), a = 
 /** Straight gums: a long clean bole, limbs rising steeply near the top, leaves in separate airy cushions at their ends. */
 function gum(g, { H, R, r, detail, along, trunkLine, SPRAY }, { bare, limbs, per, sock, bend, girth, flat, rise, size, ribbons = 0 }) {
   const near = detail === 0, line = trunkLine(H * .95, bend, r, 12), tr = H * girth; line[0].y = -.7; line.splice(1, 0, line[0].clone().lerp(line[1], .28), line[0].clone().lerp(line[1], .6));
-  stem(g, line, line.map((p) => tr * (1 - .88 * clamp(p.y / H) ** 1.15)), near ? 18 : detail === 1 ? 7 : 10, H, { sockM: H * sock, flare: near ? .85 : .6, sag: .62 });
+  stem(g, line, line.map((p) => tr * (1 - .88 * clamp(p.y / H) ** 1.15)), near ? 14 : detail === 1 ? 6 : 9, H, { sockM: H * sock, flare: near ? .85 : .6, sag: .62 });
   const mid = along(line, .5 + bare * .45), n = limbs, m = Math.round(per * [1, .30, .55][detail]), z = size * R * [1, 1.75, 1.35][detail];
   for (let k = 0; k < n; k++) {
     const u = (k + .5) / n, t = bare + (1 - bare) * u * .93, a = k * GOLD + r() * .7, out = R * (.42 + .62 * Math.sin(Math.PI * clamp(.16 + .70 * u))) * (.78 + .36 * r()), p = along(line, t * .97), e = v3(p.x + Math.cos(a) * out, Math.min(H * .985, p.y + out * rise * (.8 + .5 * r())), p.z + Math.sin(a) * out), w = tr * (.30 - .16 * u);
-    const b = detail === 1 && k % 2 ? e : limb(g, p, e, w, near ? 6 : 4, H), br = R * (.24 + .16 * r()) * (1.06 - .25 * u); cushion(g, e, br, flat, m, z, SPRAY, mid, R * 1.2, H, r);
+    const b = detail === 1 && k % 2 ? e : limb(g, p, e, w, near ? 5 : 3, H), br = R * (.24 + .16 * r()) * (1.06 - .25 * u); cushion(g, e, br, flat, m, z, SPRAY, mid, R * 1.2, H, r);
     if (b !== e) { const s = e.clone().add(v3(Math.cos(a + 1.5) * br * 1.5, -br * .5 * r(), Math.sin(a + 1.5) * br * 1.5)); if (near) limb(g, b, s, w * .5, 4, H, .05); cushion(g, s, br * .72, flat, Math.round(m * .5), z * .9, SPRAY, mid, R * 1.2, H, r); }
   }
   cushion(g, line.at(-1).clone().addScaledVector(UP, H * .01), R * .34, .8, m, z, SPRAY, mid, R * 1.2, H, r);
@@ -63,15 +63,15 @@ function gum(g, { H, R, r, detail, along, trunkLine, SPRAY }, { bare, limbs, per
 
 /** form → (g: the growing mesh, o: { H, R, r (random), detail 0 near · 1 middle · 2 for the card, along, trunkLine, SPRAY }) */
 export const GUM_FORMS = {
-  ash: (g, o) => gum(g, o, { bare: .56, limbs: 17, per: 46, sock: .15, bend: .008, girth: .0138, flat: .62, rise: .95, size: .150, ribbons: 5 }),
-  candle: (g, o) => gum(g, o, { bare: .30, limbs: 19, per: 54, sock: .05, bend: .05, girth: .021, flat: .66, rise: .62, size: .125, ribbons: 2 }),
+  ash: (g, o) => gum(g, o, { bare: .56, limbs: 16, per: 32, sock: .15, bend: .008, girth: .0138, flat: .62, rise: .95, size: .150, ribbons: 5 }),
+  candle: (g, o) => gum(g, o, { bare: .30, limbs: 18, per: 40, sock: .05, bend: .05, girth: .021, flat: .66, rise: .62, size: .125, ribbons: 2 }),
   ghost(g, { H, R, r, detail, along, trunkLine }) {
     const near = detail === 0, line = trunkLine(H * .97, .012, r, 10), tr = H * .0125, wide = detail ? 1.5 : 1; line[0].y = -.7;
     stem(g, line, line.map((p) => tr * (1 - .90 * clamp(p.y / H))), near ? 14 : 7, H, { flare: near ? .7 : .4 });
     const n = near ? 15 : 10; for (let k = 0; k < n; k++) { const t = .46 + .50 * (k + r() * .6) / n, a = k * GOLD + r() * .5, L = R * (.40 + .75 * r()) * (1.25 - .6 * t), p = along(line, t), e = p.clone().add(v3(Math.cos(a) * L, L * (.7 + .6 * r()), Math.sin(a) * L)), w = tr * .24 * (1.2 - t) * wide, b = limb(g, p, e, w, near ? 5 : 3, H); if (r() < .6) limb(g, b, b.clone().add(v3(Math.cos(a + 1) * L * .42, L * .38, Math.sin(a + 1) * L * .42)), w * .6, 3, H, .04); }
   },
   snowgum(g, { H, R, r, detail, SPRAY }) {
-    const near = detail === 0, stems = H > 9 ? 3 : 5, a0 = r() * 6.283, w0 = H * (H > 9 ? .030 : .036), mid = v3(0, H * .55, 0), lean = r() * 6.283, m = [34, 11, 20][detail], z = R * [.135, .245, .19][detail];
+    const near = detail === 0, stems = H > 9 ? 3 : 5, a0 = r() * 6.283, w0 = H * (H > 9 ? .030 : .036), mid = v3(0, H * .55, 0), lean = r() * 6.283, m = [26, 9, 18][detail], z = R * [.135, .245, .19][detail];
     for (let s = 0; s < stems; s++) {
       const a = a0 + (s / stems) * 6.283 + (r() - .5) * .6, out = R * (.46 + .26 * r()), top = H * (.66 + .26 * r()), kink = (r() - .5) * 1.3, w = w0 * (1 - .13 * s), P = [];
       for (let i = 0; i <= 7; i++) { const t = i / 7, d = out * t ** 1.05, b = a + kink * Math.sin(t * 3.4), wob = .05 * H * Math.sin(t * 7 + s * 2) * t; P.push(v3(Math.cos(a) * w0 * .8 * (1 - t) + Math.cos(b) * d + wob + Math.cos(lean) * R * .20 * t * t, i ? top * t ** .92 : -.4, Math.sin(a) * w0 * .8 * (1 - t) + Math.sin(b) * d - wob * .7 + Math.sin(lean) * R * .20 * t * t)); }
@@ -85,6 +85,6 @@ export const GUM_FORMS = {
     const frond = (a, el, L, w, drop, ao, tone, w1) => { const seg = near ? 5 : detail === 1 ? 3 : 4, s = v3(-Math.sin(a), 0, Math.cos(a)), o = v3(Math.cos(a), 0, Math.sin(a)), cx = SPRAY.frond % 4, cy = SPRAY.frond >> 2, e = .012; let q = null;
       for (let i = 0; i <= seg; i++) { const t = i / seg, c = top.clone().addScaledVector(o, .10 + L * t * Math.cos(el) * (1 - .10 * t)).addScaledVector(UP, L * (Math.sin(el) * t - drop * t * t)), ln = v3(o.x * .4, .9, o.z * .4).normalize(), nq = [-1, 0, 1].map((b) => g.v(c.clone().addScaledVector(s, b * w).addScaledVector(UP, -Math.abs(b) * w * .30), ln.clone().addScaledVector(s, b * .45).normalize(), (cx + e + (1 - 2 * e) * t) / 4, (cy + e + (1 - 2 * e) * (b + 1) / 2) / 2, [ao * (.5 + .5 * t), tone, clamp(c.y / H) ** 1.6 * (.4 + t), w1])); if (q) for (const b of [0, 1]) g.q(q[b], q[b + 1], nq[b + 1], nq[b]); q = nq; } };
     const n = [34, 16, 26][detail]; for (let k = 0; k < n; k++) { const age = k / n; frond(k * GOLD + r() * .3, 1.18 - age * .95, R * (.84 + .26 * r()) * (.74 + .34 * age), R * (.17 + .05 * age), .34 + .30 * age, .98 - .28 * age, r(), 0); }
-    const old = [9, 4, 7][detail]; for (let k = 0; k < old; k++) frond(k * GOLD + .7, -.72 - .4 * r(), R * (.42 + .18 * r()), R * .13, .55, .75, -1, 0);   // (last year's, brown, hanging round the trunk)
+    const old = [9, 4, 7][detail]; for (let k = 0; k < old; k++) frond(k * GOLD + .7, -.72 - .4 * r(), R * (.26 + .12 * r()), R * .075, .45, .8, -1, 0);   // (last year's, brown, hanging round the trunk)
   },
 };

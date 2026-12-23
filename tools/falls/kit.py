@@ -61,6 +61,7 @@ def hut(far):      # front −z: slabs gone silver, an iron roof rusting at the 
                 c0, c1 = hexed(mix(IRON, RUST, .35 + .45 * ((k * 29 % 7) / 7))), hexed(mix(IRON, RUST, .08)); a = (x, y0 + up, sd * e); b = (x + dx, y0 + .035 - up, sd * e); c = (x + dx, H + R + .06 + .035 - up, 0); d = (x, H + R + .06 + up, 0); n = np.array([0, D / 2, sd * R]); n = n / np.linalg.norm(n); q = [a, b, c, d]; i = [0, 1, 2, 0, 2, 3]; i = i if sd < 0 else i[::-1]
                 m.add(q, [n] * 4, np.array([rgb(c0), rgb(c0), rgb(c1), rgb(c1)]), [0, 2, 1, 0, 3, 2] if sd < 0 else [0, 1, 2, 0, 2, 3]); m.add(q, [-n] * 4, np.tile(rgb(GREYD) * .6, (4, 1)), [0, 1, 2, 0, 2, 3] if sd < 0 else [0, 2, 1, 0, 3, 2])
                 if rows == 1: break
+    m.box(0, -2.4, 0, W + .16, 2.35, D + .16, STONE); m.box(0, -2.4, -D / 2 - 1.05, W + .3, 2.0, 2.0, STONE)      # stone footings, for a slope
     # the verandah: a lower roof on four poles, a bench, firewood
     y0, y1 = H - .28, 1.98; z0, z1 = -D / 2 - .1, -D / 2 - 2.0
     m.quad((-W / 2 - .3, y1, z1), (-W / 2 - .3, y0, z0), (W / 2 + .3, y0, z0), (W / 2 + .3, y1, z1), hexed(mix(IRON, RUST, .3)), both=True)

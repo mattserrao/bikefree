@@ -145,6 +145,47 @@
    "easeM": 42
   }
  ],
+ "falls": [
+  {
+   "name": "The waterfall",
+   "fromM": 18470,
+   "toM": 18570,
+   "lat": -36.820033,
+   "lon": 147.227657,
+   "topM": 926,
+   "maxDeg": 40,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 40
+  },
+  {
+   "name": "Mount Fainter over the cloud",
+   "fromM": 23900,
+   "toM": 24200,
+   "lat": -36.84015,
+   "lon": 147.20843,
+   "topM": 1660,
+   "maxDeg": 58,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  },
+  {
+   "name": "Spion Kopje over the cloud",
+   "fromM": 26860,
+   "toM": 27120,
+   "lat": -36.83033,
+   "lon": 147.28069,
+   "topM": 1955,
+   "maxDeg": 55,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  }
+ ],
  "fuji": [
   {
    "name": "Mount Fuji",
