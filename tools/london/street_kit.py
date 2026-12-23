@@ -108,10 +108,13 @@ def ship(far):      # a three-master under topsails
     m.rod((0, 4.4, -23), (0, 8.4, -36), .32, .14, 6, TEAK); lx(m, -3.2, 3.2, 3.2, 5.4, 15, 23, TEAK); lx(m, -2, 2, 3.2, 4.8, -4, 4, TEAK)
     for z, h in ((-13, 36), (1, 40), (14, 33)):
         m.lathe(0, 3, z, [(.42, 0), (.34, h * .5), (.12, h)], 7 if not far else 4, TEAK)
+        n0 = len(m.V)
         for k, (y, w) in enumerate(((.30, 8.6), (.52, 7.4), (.72, 5.8), (.88, 4.0))):
             Y = 3 + h * y; m.rod((-w, Y, z - .4), (w, Y, z - .4), .15, .15, 4, TEAK)
             if k:      # the sail between this yard and the one below, blown forward
                 w0, y0 = ((8.6, .30), (7.4, .52), (5.8, .72))[k - 1]; Y0 = 3 + h * y0 + .3; nx, ny = (6, 4) if not far else (3, 2); p = lambda i, j: ((i / nx - .5) * 2 * (w0 + (w - w0) * j / ny) * .94, Y0 + (Y - Y0 - .2) * j / ny, z - .5 - 1.9 * math.sin(j / ny * 3.14159) * (1 - ((i / nx - .5) * 2) ** 2 * .6)); [m.quad(p(i + 1, j), p(i, j), p(i, j + 1), p(i + 1, j + 1), '#efe3c8' if (i + j) % 2 else '#e8dabc', .16, both=True) for i in range(nx) for j in range(ny)]
+        c, s_ = math.cos(.75), -math.sin(.75)      # (her yards are braced round: from the bank the sails show their faces, not their edges)
+        for i in range(n0, len(m.V)): u, v, w_ = m.V[i]; w_ -= z; m.V[i] = np.array([u * c + w_ * s_, v, w_ * c - u * s_ + z]); u, v, w_ = m.N[i]; m.N[i] = np.array([u * c + w_ * s_, v, w_ * c - u * s_])
         [m.rod((q * 4.7, 3.8, z + e), (0, 3 + h * .62, z), .05, .04, 3, '#2a2622') for q in (-1, 1) for e in ((-1.4, 0, 1.4) if not far else (0,))]
     for z0, y0, z1, y1 in ((-35, 8.2, -13, 27), (-30, 6.8, -13, 21)): m.add([(0, y0, z0), (0, y1, z1), (.5, y0 + 2.4, z1 - .6)], [(1, 0, 0)] * 3, rgb('#efe3c8'), [0, 1, 2, 0, 2, 1], .16)
     n = len(m.V); cloth(m, 0, 11, 5, 2.8, far); turn(m, n, 90, 0, 0, 25.2); m.rod((0, 5, 25), (0, 14.2, 25.6), .08, .06, 4, TEAK); [m.ball(x, 5.2, z, .2, '#ffe0a0', 5, 1) for x, z in ((-3.4, 18), (3.4, 18), (0, -22))]; return m
