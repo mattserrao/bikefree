@@ -3049,6 +3049,7 @@
     "climbM": 183,
     "file": "routes/parks/kigali.gpx",
     "lapLoop": true,
+    "raceLaps": 2,
     "stats": {
       "total": 14519.103918725807,
       "ascent": 182.63449515849925
@@ -3184,6 +3185,7 @@
     "climbM": 12,
     "file": "routes/parks/london.gpx",
     "lapLoop": true,
+    "raceLaps": 2,
     "stats": {
       "total": 11612.161753395749,
       "ascent": 12.468212361610263

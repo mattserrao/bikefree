@@ -471332,7 +471332,8 @@
       "jogDeg": 20
     },
     "lapLoop": true,
-    "scene": "routes/scenes/kigali.json"
+    "scene": "routes/scenes/kigali.json",
+    "raceLaps": 2
   },
   {
     "id": "giants",
@@ -503330,6 +503331,7 @@
       "jogDeg": 20
     },
     "lapLoop": true,
-    "scene": "routes/scenes/london.json"
+    "scene": "routes/scenes/london.json",
+    "raceLaps": 2
   }
 ]
