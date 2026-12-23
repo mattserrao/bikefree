@@ -32,7 +32,7 @@ def halves(S, m):
 def over(S, api):
     """What hangs over the street, a kind to each district, on posts of its own at the kerb: uneven steps, nothing before a view or by a traffic light."""
     at, it, B = api['at'], api['it'], api['B']; items, F = S['street']['items'], S['festive']; F['over'] = True; F.pop('zones_over', None)
-    glance = [(g['fromM'] - 6, g['toM'] + 24) for g in S.get('glances', [])]; ends = [(a - 46, b + 46) for a, b in B.values()]; stay = [(6880, 7600), (17900, 18044), (18560, 18640), (3694, 3760)] + glance + ends + [(a - 2, b + 2) for a, b in F.get('clear', []) if b - a < 60]
+    glance = [(g['fromM'] - 6, g['toM'] + 24) for g in S.get('glances', [])]; ends = [(a - 46, b + 46) for a, b in B.values()]; stay = [(6880, 7600), (17900, 18044), (18560, 18640), (3694, 3760)] + glance + ends + [(a + 2, b + 16) for a, b in F.get('clear', []) if b - a < 60]      # (nor just behind a signal's arm)
     solid = [q['atM'] for q in items if q['asset'] in ('lightarch', 'mk_gate', 'xarch', 'mk_canopy') or q['asset'].startswith('gate-')]
     R = [(160, 1100, ('ov_bells', 'ov_star'), (58, 84, 66, 96)), (1478, 1880, ('ov_canopy',), (52, 70, 61)), (2262, 3690, ('ov_star', 'ov_bells', 'ov_bells'), (62, 92, 70, 104, 78)), (3790, 5640, ('ov_bulbs', 'ov_lanterns', 'ov_bulbs', 'ov_bulbs', 'ov_lanterns'), (54, 88, 66, 47, 97, 72)), (6330, 6880, ('ov_flakes',), (58, 76, 66)), (8424, 8790, ('ov_flakes',), (64, 82)), (8890, 9130, ('ov_flakes',), (70, 80)), (11360, 11530, ('ov_flakes',), (70,)), (11790, 12350, ('ov_flakes',), (74, 96, 82)),
          (12410, 13620, ('ov_firs',), (60, 86, 72, 98)), (14600, 15520, ('ov_neon1', 'ov_neon2'), (62, 84, 70, 96)), (15560, 16340, ('ov_ice',), (56, 80, 66, 92)), (16390, 17280, ('ov_candy',), (62, 88, 70, 98)), (17380, 17900, ('ov_star', 'ov_bells'), (96, 120)), (18650, 19030, ('ov_bells', 'ov_star'), (54, 68))]
@@ -96,7 +96,7 @@ def wonders(S, api):
     folk = lambda a, b, sd, n, lo, hi: S['streetPeople']['zones'].append(z(a, b, side=sd, per100=n, walk=[lo, hi]))
     # ---- Uptown: a wall of lanterns, a flower seller's glasshouse, a tunnel of light where the houses stop, a fire at the look-out over the valley
     items += [it('ln_glass', 3866, 'right', lat=edge(3866, 'right') + 2.6, r=3), it('ln_wall', 4300, 'right', lat=edge(4300, 'right') + 1.1, r=8), it('ln_wall', 4318, 'right', lat=edge(4318, 'right') + 1.1, r=8)]
-    items += [it('lightarch', 5744 + k * 7, 'right', lat=0, face='along', r=.1) for k in range(17)]
+    items += [it('lightarch', 5759 + k * 7, 'right', lat=0, face='along', r=.1) for k in range(15)]      # (past the Birmingham Bridge's deck)
     items += [it('firepit', 6085, 'right', lat=8.1, r=.6), it('parkbench', 6081.5, 'right', lat=8.3, r=1, rot=180), it('parkbench', 6088.5, 'right', lat=8.3, r=1, rot=180)]
     # ---- Flagstaff Hill: a bonfire you can see from the top of the Mall, lights on poles round it, sledges stood in the snow; further on a pond for skaters
     items[:] = [q for q in items if not (q['asset'] == 'firepit' and q['atM'] == 9890)]

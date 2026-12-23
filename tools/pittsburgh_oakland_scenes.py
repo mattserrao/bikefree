@@ -65,7 +65,7 @@ def pghoakland():
     S['sound'] = {'note': 'sleigh bells far off, a choir in the market, snow underfoot, a towboat on the river', 'base': {'woods': .1, 'open': .25}}
     # ---- the light: the sun on the hills over the Ohio, the snow blue in the shade and rose where it is lit, every window on
     TOP, HOR = '#2d5190', '#f2b48c'
-    S['timeOfDay'] = 'midday'; S['lighting'] = {'baked': 'midday', 'sun': {'elev': 8, 'az': 238}, 'windowM': 5000, 'shade': [.6, .45], 'tune': {'elev': 4, 'az': 238, 'top': TOP, 'horizon': HOR, 'sun': '#ffb084', 'hemiSky': '#d2d6d8', 'hemiGround': '#aaa69c', 'hemiI': 1.08, 'sunI': .5, 'exposure': 1.08}}
+    S['timeOfDay'] = 'midday'; S['lighting'] = {'baked': 'midday', 'sun': {'elev': 8, 'az': 238}, 'windowM': 5000, 'shade': [.6, .45], 'tune': {'elev': 1, 'az': 238, 'top': '#16305f', 'horizon': '#8684ae', 'sun': '#8f7fb4', 'hemiSky': '#93a8dc', 'hemiGround': '#626a92', 'hemiI': .74, 'sunI': .03, 'exposure': 1.06}}      # (phones' older look: the sun is down, as in the new one, so nothing throws a long shadow and the lamps have the street)
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': .9, 'contrast': .06, 'warm': 0, 'lift': .012, 'sun': 1.0, 'sky': 1.0}}; S['grade'] = {**S.get('grade', {}), 'contact': 0}
     S['palette'] = {**S['palette'], 'grass': '#e6ecf4', 'meadow': '#edf2f8', 'rock': '#6e778c', 'cliff': '#646c82', 'cutRock': '#6c7488', 'scree': '#b9c0ca', 'sand': '#d3d8e0', 'water': '#2f4a68', 'shallowWater': '#5a728c', 'snow': '#f4f7fc', 'ice': '#d4e6f0', 'forest': '#a9a7ac', 'canopy': '#8f8a90', 'forestFloor': '#e2e7ef', 'shrub': '#c6cad2', 'hay': '#e8edf4',
                     'farmland': '#e6ecf3', 'village': '#dfe4ec', 'villageAmount': .4, 'farTint': '#b9a9bc', 'farTintAmount': .34, 'alpineScree': .1, 'turfNeutral': 1}
@@ -139,7 +139,7 @@ def pghoakland():
     # each part of the lap has a file of its own for what only it has (tools/pghoakland/<area>.py: apply(S, api))
     import importlib
     api = dict(at=at, B=B, GLASS=GLASS, END=END, Z=Z, z=z, it=it, N=N, ROOT=ROOT, road=road_, district=district)
-    for area in ('downtown', 'oakland', 'phipps', 'southside', 'buildings', 'road', 'life', 'magic', 'city'): importlib.import_module(f'pghoakland.{area}').apply(S, api)
+    for area in ('downtown', 'oakland', 'phipps', 'southside', 'buildings', 'road', 'life', 'magic', 'city', 'street'): importlib.import_module(f'pghoakland.{area}').apply(S, api)
     return S
 
 

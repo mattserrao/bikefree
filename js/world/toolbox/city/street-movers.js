@@ -1,7 +1,7 @@
 // What goes by itself beside a route: a train on its line, towboats on a river, the cars of an incline, sledges down a hill. [pittsburgh, 21 Dec 2026] (owner: "Movement: running incline cars, towboats, a train and kids sledding")
 //
 //   "street": { "movers": [{ "kind": "line",  "cars": ["loco", "hopper", …], "gapM": 15, "atM" / "fromM"–"toM" + "side" + "lat" | "path": [[lat, lon], …], "y"?, "speed", "offsetM"?, "meetM"? (the metre at which it sets out to meet you) }     wraps round: gone at its end, back at its start
-//                             any of them: "meet": { "atM", "fromM", "pathM"? } [pittsburgh, third polish]: timed by the rider's own pace. From fromM on it hurries or dawdles a little so that, as he comes to atM, its front is pathM along its line (a shuttle: half way, where its two cars pass)
+//                             any of them: "meet": { "atM", "fromM", "pathM"?, "stand"? (it waits in full view at its start until then) } [pittsburgh, third polish]: timed by the rider's own pace. From fromM on it hurries or dawdles a little so that, as he comes to atM, its front is pathM along its line (a shuttle: half way, where its two cars pass)
 //                           { "kind": "shuttle", "asset", "path": [[lat, lon], …], "upM"?, "speed", "waitS", "phase"?, "trackM"? (m to its right) }                                                           to and fro, waiting at each end
 //                           { "kind": "sled", "asset", "atM", "side", "from", "to" (m out from the road's middle), "speed", "count" }] }                                             down, gone, and down again
 //   const M = new StreetMovers(parent, StreetKit, kitData, specs, { frameAt, heightAt, toLocal, low, sky })      M.tick(dt, camera) · M.light(fn) · M.dispose()
@@ -53,6 +53,6 @@ export class StreetMovers {
       if (near && (!c.on || tau > 15 && Math.abs(m.pathM / k.speed - c.t - tau) > 20)) { c.on = true; c.t = m.pathM / k.speed - tau; } else if (c.on && (s < m.fromM - 60 || s > m.atM + 1500)) c.on = false; if (c.on) c.t += dt * (near ? paceOf(m.pathM / k.speed - c.t - tau, tau) : 1);
     }
   }
-  _timed(q) { const c = this.clocks?.find((o) => o.m === q.m.meet); if (!c?.on) return { s: 0, dir: 1, on: false }; if (q.m.kind === 'shuttle') return placeAt(q.m, c.t, q.T.length); const s = c.t * q.m.speed + (q.m.offsetM || 0) - (q.m.trainM || 0); return { s: Math.max(0, s), dir: 1, on: s > 0 && s < q.T.length }; }
+  _timed(q) { const c = this.clocks?.find((o) => o.m === q.m.meet); if (!c?.on && !q.m.meet.stand) return { s: 0, dir: 1, on: false }; if (q.m.kind === 'shuttle') return placeAt(q.m, c.t, q.T.length); const s = (c ? c.on ? Math.max(c.t, q.m.meet.stand ? 0 : -1e9) : 0 : 0) * q.m.speed + (q.m.offsetM || 0) - (q.m.trainM || 0); return { s: Math.max(0, s), dir: 1, on: s > 0 && s < q.T.length }; }
   dispose() { this.kit.dispose(); }
 }

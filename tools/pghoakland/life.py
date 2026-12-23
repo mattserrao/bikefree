@@ -51,16 +51,18 @@ def apply(S, api):
         if q['asset'] == 'rink' and q['atM'] < 100: q.update(asset='rink2', up=.06)
     # ---- the snow in the air: bright, small, warm under the lamps
     S['petals'].update(snow='lit', count=5200, colors=['#ffffff', '#f3f6ff', '#fbfcff'])
-    # ---- what moves: the freight on the river line, along the bank and under the Hot Metal Bridge (its bed measured on the built ground: river_line.json); a bus on Carson Street and on Forbes, a plough on Grant Street, all on the other side
-    T = S['street']; it = api['it']; HERE = os.path.dirname(os.path.abspath(__file__)); RL = json.load(open(os.path.join(HERE, 'river_line.json')))
+    # ---- what moves: the freight on the river line; a bus on Carson Street and on Forbes, a plough on Grant Street, all on the other side
+    T = S['street']; it = api['it']; HERE = os.path.dirname(os.path.abspath(__file__))
     T['items'][:] = [q for q in T['items'] if not (q['asset'] in ('loco', 'boxcar', 'hopper', 'track') and 13700 < q['atM'] < 13900)]
-    T['movers'].append({'kind': 'line', 'path': RL['path'], 'y': RL['y'] + .3, 'cars': ['nightloco', 'nightbox1', 'nighthop', 'nightbox2', 'nighthop', 'nightbox1', 'nighthop', 'nightbox2', 'nighthop', 'nightbox1'], 'gapM': 14.6, 'speed': 7.5, 'trainM': 146, 'meet': {'atM': 13735, 'fromM': 13150, 'pathM': round(crossing(ridden(api['ROOT']), RL['path'], 13824, 13960)[0])}})
-    X = RL['xz']; L = [0]; [L.append(L[-1] + math.dist(a, b)) for a, b in zip(X, X[1:])]; mid = min(range(len(X)), key=lambda i: abs(i * 20 - 300))
-    for k in range(int(L[mid] - 252), int(L[mid] + 252), 12):
-        i = max(1, bisect.bisect(L, k)); t = (k - L[i - 1]) / (L[i] - L[i - 1]); a, b = X[i - 1], X[i]; T['items'].append({**it('track', 13880, 'left', lat=30, r=.1), 'xz': [round(a[j] + (b[j] - a[j]) * t, 2) for j in (0, 1)], 'y': RL['y'], 'yaw': round(math.degrees(math.atan2(a[0] - b[0], a[1] - b[1])) + 90, 1)})
+    # (it ran along the bank under the Hot Metal Bridge, where the bank hid it from the saddle at any pace: now down the river side of Station Square, level with the road and clear of it, coming to meet you with its lamp lit;
+    #  until you are near it stands and waits by the bridge)
+    road = ridden(api['ROOT']); ease = lambda t: max(0, min(1, t)) ** 2 * (3 - 2 * max(0, min(1, t))); out = lambda m: 33 + 15 * ease((17715 - m) / 125)
+    line = [(m, out(m)) for m in range(18032, 17190, -12)]; FM, V = 146, 8
+    T['movers'].append({'kind': 'line', 'path': [[round(v, 7) for v in beside(road, m, d)] for m, d in line], 'upM': .34, 'cars': ['nightloco', 'nightbox1', 'nighthop', 'nightbox2', 'nighthop', 'nightbox1', 'nighthop', 'nightbox2', 'nighthop', 'nightbox1'], 'gapM': 14.6, 'speed': V, 'trainM': 0, 'meet': {'atM': 17852, 'fromM': 17000, 'pathM': 18032 - 17852 - FM, 'stand': True}})
+    for m in range(18026, 17560, -12): T['items'].append(it('track', m, 'right', lat=round(out(m), 2), face='along', rot=round(90 + math.degrees(math.atan((out(m - 6) - out(m + 6)) / 12)), 1), up=.02, r=.1))
     T['movers'] += [{'kind': 'line', 'asset': a, 'fromM': m0, 'toM': m1, 'side': 'left', 'lat': 2.35, 'upM': .09, 'reverse': True, 'speed': v, 'restM': r, 'offsetM': o} for a, m0, m1, v, r, o in (('citybus', 14500, 17270, 7.5, 60, 900), ('citybus', 14500, 17270, 7, 200, 2300), ('citybus', 3730, 7690, 8, 60, 1500), ('snowplough', 2500, 3690, 5, 60, 500))]
     # the river's boats come by as you cross: under the Smithfield Street and Hot Metal Bridges, whose rails you see through, close and slow; the incline's two cars pass each other as you look up at them (js/world/toolbox/city/street-movers.js "meet")
-    road = ridden(api['ROOT']); boats = [q for q in T['movers'] if q.get('asset') == 'towboat']
+    boats = [q for q in T['movers'] if q.get('asset') == 'towboat']
     for q, (a, b, m0, m1) in zip(boats[1:], ((18060, 18530, 18388, 17320), (13826, 14150, 14010, 13150))): q.pop('offsetM', None); q['asset'] = 'nightboat'; q['meet'] = {'atM': m0, 'fromM': m1, 'pathM': round(crossing(road, q['path'], a, b)[0])}
     pair = [q for q in T['movers'] if q.get('asset') in ('incline2', 'incline3')]; one = {'atM': 17905, 'fromM': 17150}
     for q, rot in zip(pair, (0, 180)): q.update(asset='incline3', rot=rot, scale=2.5, trackM=4.4, upM=4.2, meet=one)

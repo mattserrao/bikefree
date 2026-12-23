@@ -146,9 +146,16 @@ def dome(far):
 for n, f in (('pl_swings', swings), ('pl_slide', slide), ('pl_dome', dome)): A[n] = two(f); SEEN[n] = 180; FOOT[n] = .35
 
 
+# ---- the carriage's horse on its own legs, a red blanket, bells
+def horse(far):
+    B = json.load(open(P('models/pittsburgh/street.json')))['assets']['horse'][1 if far else 0]; n = B['n']; g = lambda k, t, w: np.frombuffer(base64.b64decode(B[k]), t).reshape(-1, w); m = M(450); c = '#5a3b28'; m.add(g('p', np.int16, 4)[:, :3] / B['s'], g('m', np.int8, 4)[:, :3] / 127., g('c', np.uint8, 4)[:, :3], g('i', np.uint16, 3).ravel().tolist())
+    for x, z0, d in ((-.17, -.72, .05), (.17, -.72, -.1), (-.17, .72, -.06), (.17, .72, .1)): s = 8 if not far else 5; m.rod((x, .55, z0 + d), (x, 1.25, z0), .055, .11, s, c); m.rod((x, .1, z0 + d * .4), (x, .57, z0 + d), .04, .055, s, c); m.lathe(x, 0, z0 + d * .4, [(.075, 0), (.05, .11)], s, '#1d1714')
+    return m
+A['horse_on'] = two(horse); SEEN['horse_on'] = 230; FOOT['horse_on'] = .5
+
+
 def main():
-    ends = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'street_piers.json')))
-    A['br_pier'] = two(pier(ends['L'], ends['W'], ends['H'])); SEEN['br_pier'] = 280; FOOT['br_pier'] = 0
+    A['br_pier'] = two(pier(3.6, 1.3, 2.3)); SEEN['br_pier'] = 280; FOOT['br_pier'] = 0
     out = P('models/pittsburgh/streets.json'); json.dump({'format': 'street-kit-2', 'note': "Signs, piers, quiet corners: tools/pghoakland/street_kit.py", 'assets': A, 'strings': STRINGS, 'glow': GLOW, 'reach': SEEN, 'foot': FOOT}, open(out, 'w'), separators=(',', ':'))
     for n, L in A.items(): print(f'{n:12}', *[len(base64.b64decode(q['i'])) // 6 for q in L], 'triangles')
     b = open(out, 'rb').read(); print(len(A), 'things,', len(b) // 1024, 'KB,', len(gzip.compress(b, mtime=0)) // 1024, 'KB gzipped')

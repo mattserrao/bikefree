@@ -256,7 +256,8 @@ export class World {
     // ([mobile quality, 21 Dec] phones too: the shader read their neutral stand-ins already; ~6 MB of compressed textures)
     if (this.stylized && (this.qualityKey !== 'low' || phoneLook('ground'))) import('./toolbox/materials/pbr-sets.js').then(({ loadPbrSets, GROUND_PBR, ROCK_PBR }) => loadPbrSets(this.renderer, ['turf', 'rock']).then((t) => {
       if (this.disposed) return;
-      for (const [k, U] of [['turf', GROUND_PBR], ['rock', ROCK_PBR]]) if (t[k]) { U.albedo.value = t[k].albedo; U.nra.value = t[k].nra; U.on.value = 1; if (t[k].mean) U.mean.value.copy(t[k].mean); }
+      const snow = route.scene?.road?.one && route.scene?.cityBlocks?.snow;   // (a city's lawns under snow: smooth and white, no grass showing its blades)
+      for (const [k, U] of [['turf', GROUND_PBR], ['rock', ROCK_PBR]]) if (k === 'turf' && snow) U.on.value = 0; else if (t[k]) { U.albedo.value = t[k].albedo; U.nra.value = t[k].nra; U.on.value = 1; if (t[k].mean) U.mean.value.copy(t[k].mean); }
     })).catch((e) => console.warn(`ground textures: ${e.message}`));   // [suite] the shared detail tile (ground, road)
     // vista kit: faint outlines on the far ridges (with or without the cartoon look's near outlines)
     this.vista = this.stylized ? vistaConfig(route.scene) : null;
