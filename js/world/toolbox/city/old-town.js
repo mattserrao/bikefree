@@ -157,7 +157,7 @@ export function planOldTown(cfg, { frameAt, index, dist, K, solid = [] }) {
   for (const z of cfg.stretches || []) {
     const paints = z.walls || PAINTS, road = z.roadM ?? 3.5, walk = z.walkM ?? 3, lat = road + walk, gaps = (z.gaps || []).map(([a, b, side]) => [a, b, side === 'left' ? -1 : 1]);
     for (const sd of (z.sides || ['left', 'right']).map((q) => (q === 'left' ? -1 : 1))) {
-      walks.push({ fromM: z.fromM, toM: z.toM, sd, road, walk, slabs: z.slabs !== false });
+      if (z.pave !== false) walks.push({ fromM: z.fromM, toM: z.toM, sd, road, walk, slabs: z.slabs !== false });   // (pave: false — the avenue's own pavement runs through: roadside/avenue.js)
       const G = gaps.filter((g) => g[2] === sd); let s = z.fromM;
       while (s < z.toM - 3) {
         const g = G.find(([a, b]) => s >= a - 1 && s < b); if (g) { s = g[1]; continue; }

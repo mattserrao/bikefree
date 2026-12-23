@@ -190,11 +190,14 @@ SHOPS = {
     'boulangerie': ('BOULANGERIE LUCETTE', '#e8dcc0', '#8a5a1e', ('#d9a441', '#f4ecd8'), 'bread'), 'fleuriste': ('AU JARDIN DE ROSE', '#2f5a45', '#f0dca8', None, 'flowers'), 'librairie': ('LIBRAIRIE DU SOIR', '#1f3a55', '#e9c46a', ('#1f3a55', '#1f3a55'), 'books'),
     'fromagerie': ('FROMAGERIE BLANCHET', '#e9e2cc', '#2b4a6a', ('#2b4a6a', '#f4ecd8'), 'cheese'), 'cafe_front': ('CAFÉ DES TILLEULS', '#6b1f24', '#f0d58c', ('#8f2a2c', '#8f2a2c'), 'cafe'), 'bistrot': ('LE PETIT PELOTON', '#28452f', '#f0d58c', ('#28603c', '#f1ead6'), 'cafe'),
     'epicerie': ('ÉPICERIE FINE MARCEAU', '#7a4a26', '#f4e2b0', ('#a34a2a', '#f4ecd8'), 'jars'), 'pharmacie': ('PHARMACIE DU PARC', '#e6e3d8', '#1f7a4a', None, 'jars'), 'velos': ('CYCLES GASTON', '#d8a02e', '#2b2f38', None, 'bikes'), 'mode': ('MAISON ODETTE', '#23262d', '#e6d3a8', ('#23262d', '#23262d'), 'mode'),
+    'jouets': ('JOUETS PIROUETTE', '#c23f32', '#fbe7b0', ('#e9c04c', '#c23f32'), 'toys'), 'papeterie': ('LA PLUME D’OR', '#3d5a6b', '#f0d58c', None, 'books'), 'vins': ('VINS ET BULLES', '#5a1f33', '#e8cf9a', ('#5a1f33', '#5a1f33'), 'bottles'), 'poisson': ('LA VAGUE BLEUE', '#d9e6e8', '#1f5672', ('#2f7a9a', '#f1f4ee'), 'fish'),
+    'horloger': ('L’HEURE EXACTE', '#2c3a2f', '#e6c878', None, 'clocks'), 'resto': ('CHEZ MARGUERITE', '#e6c5b4', '#7a2a3a', ('#c96a7a', '#f7ece2'), 'cafe'), 'the': ('THÉS DE MINUIT', '#1f4a4a', '#f0dca8', ('#1f4a4a', '#e8dcc0'), 'jars'), 'salon': ('SALON CÉLESTINE', '#e9dfe6', '#6a3a62', None, 'mode'),
+    'croissant': ('AU BON CROISSANT', '#a8683a', '#fbe9c4', ('#7a4a2a', '#f4e2c0'), 'bread'), 'tissus': ('TISSUS COLOMBE', '#4a4f7a', '#f0e2c4', ('#6a70a4', '#f2ecdf'), 'cloth'), 'disques': ('DISQUES AZUR', '#f0b23c', '#22303f', None, 'books'), 'glacier': ('GLACES SORBETTE', '#f3d3d6', '#a33a56', ('#ef9fb0', '#fff4ec'), 'toys'),
     'brasserie': ('BRASSERIE DE LA BUTTE', '#7a2320', '#f4d99a', ('#b3392f', '#b3392f'), 'cafe'), 'chocolat': ('CHOCOLATS HORTENSE', '#4a2c24', '#e9c890', ('#b88a5a', '#f1e4cc'), 'jars'),
 }
 def goods(m, what, x0, x1, y, z, n):
     """what stands in the window, small and bright, on two shelves"""
-    R = m.R; C = {'bread': ['#c98a42', '#b87432', '#e0b26a'], 'flowers': ['#e23d4f', '#f2a2b8', '#f6d24a', '#f7f1e6', '#b65ac0'], 'books': ['#a33a36', '#2f5c7a', '#d8b45a', '#3a5a40', '#e9e2cc', '#6b4a7a'], 'cheese': ['#f0cf6a', '#f4ead0', '#e8b84a'], 'jars': ['#a33a36', '#d8a02e', '#4a7a4a', '#8a5a36', '#e9d9b8'], 'mode': ['#2f3a55', '#8f2a3c', '#d9c9a8']}[what]
+    R = m.R; C = {'bread': ['#c98a42', '#b87432', '#e0b26a'], 'flowers': ['#e23d4f', '#f2a2b8', '#f6d24a', '#f7f1e6', '#b65ac0'], 'books': ['#a33a36', '#2f5c7a', '#d8b45a', '#3a5a40', '#e9e2cc', '#6b4a7a'], 'cheese': ['#f0cf6a', '#f4ead0', '#e8b84a'], 'jars': ['#a33a36', '#d8a02e', '#4a7a4a', '#8a5a36', '#e9d9b8'], 'mode': ['#2f3a55', '#8f2a3c', '#d9c9a8'], 'toys': ['#e0493c', '#f1c24a', '#3a78c0', '#f3ead6', '#4a9a68'], 'bottles': ['#1f4a2e', '#4a1a26', '#c9a24e', '#2a3a22'], 'fish': ['#9fb8c4', '#e8907a', '#c9d6da'], 'clocks': ['#e9dcc0', '#c9a24e', '#f4efe2'], 'cloth': ['#c23b2e', '#2f5c7a', '#e9c04c', '#5b8f7a', '#e79aa6', '#f1e8d8']}[what]
     if what == 'mode':
         for x in np.linspace(x0 + .35, x1 - .35, 3 if x1 - x0 > 1.5 else 1): m.lathe(x, y, z, [(.05, 0), (.03, .5), (.24, .52), (.12, .95), (.17, 1.2), (.05, 1.3), (.04, 1.38), (.09, 1.5), (.001, 1.62)], 7, C[R.integers(3)], .22)
         return
@@ -204,6 +207,11 @@ def goods(m, what, x0, x1, y, z, n):
             c = tint(C[R.integers(len(C))], R.uniform(.85, 1.12)); h = R.uniform(.14, .30)
             if what == 'bread': m.ball(x, yy + .07, z, .085, c, 5, .38, sy=.8)
             elif what == 'cheese': m.lathe(x, yy, z, [(.09, 0), (.09, .09), (.001, .092)], 7, c, .38)
+            elif what == 'bottles': m.lathe(x, yy, z, [(.045, 0), (.045, .2), (.018, .27), (.018, .36)], 5, c, .3)
+            elif what == 'toys': (m.ball(x, yy + .09, z, .09, c, 6, .38) if R.random() < .5 else tbox(m, x, yy, z, .13, h, .12, c, .36))
+            elif what == 'fish': m.lathe(x - .1, yy + .05, z, [(.001, 0), (.05, .07), (.03, .19), (.05, .24)], 5, c, .34, axis=(1, .1, 0))
+            elif what == 'clocks': m.lathe(x, yy + .16, z - .05, [(.10, 0), (.001, .012)], 9, c, .42, axis=(0, 0, -1)); m.lathe(x, yy + .16, z - .03, [(.12, 0), (.10, .01)], 9, '#5a3a22', .2, axis=(0, 0, -1))
+            elif what == 'cloth': m.lathe(x, yy, z, [(.07, 0), (.07, .52)], 6, c, .32)
             elif what == 'flowers': m.lathe(x, yy, z, [(.05, 0), (.07, .14)], 5, '#8f9b9b', .2); m.ball(x, yy + .24, z, .12, c, 6, .3)
             else: tbox(m, x, yy, z, .07 if what == 'books' else .11, h + .08, .12, c, .36)
 def shop(key, seed):
