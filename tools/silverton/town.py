@@ -18,7 +18,7 @@ def apply(S, api):
     P += [put('au_headframe', 705, 'right', 44, clearM=24, scale=1.25), put('au_headframe', 1640, 'left', 62, clearM=16, scale=1.0, rot=160), put('au_spoil', 900, 'left', 236, clearM=60, scale=1.05, rot=-20)]
     for m, sd, l in ((676, 'right', 22), (668, 'right', 23.5), (1606, 'left', 44)): P.append(put('sv_orecart', m, sd, l, clearM=2))
     # Silverton: the hotel, the church on its rise, stone cottages, and the car somebody painted
-    P += [put('au_hotel', SIL + 196, 'left', 19.5, clearM=36), put('sv_artcar', SIL + 92, 'left', 10.2, rot=62, clearM=2.5), put('au_church', SIL - 84, 'left', 20, clearM=18), put('au_ruin', SIL + 372, 'left', 24, clearM=9), put('au_ironhouse', SIL + 330, 'right', 24, clearM=9), put('sv_letterbox', SIL + 420, 'right', 6.6, rot=20)]
+    P += [put('au_hotel', SIL + 196, 'left', 19.5, clearM=62), put('sv_artcar', SIL + 92, 'left', 10.2, rot=62, clearM=2.5), put('au_church', SIL - 84, 'left', 20, clearM=18), put('au_ruin', SIL + 372, 'left', 24, clearM=9), put('au_ironhouse', SIL + 330, 'right', 24, clearM=9), put('au_tank', SIL - 14, 'right', 34, clearM=26), put('sv_letterbox', SIL + 420, 'right', 6.6, rot=20)]
     for m, sd in ((SIL + 214, 'left'), (SIL + 206, 'left')): P.append(put('au_bench', m, sd, 11.2))
     O = ['ob_stone', 'ob_iron', 'ob_miner']; H = S['homes'] = {'set': 'outback', 'map': True, 'seed': 998}
     H['villages'] = [{'fromM': 575, 'toM': 3120, 'setbackM': 14, 'houses': O, 'centre': ['ob_pub', 'ob_pub'], 'sheds': .7}, {'fromM': SIL - 330, 'toM': SIL + 330, 'setbackM': 13, 'houses': ['ob_stone', 'ob_stone', 'ob_iron'], 'sheds': .5}]
