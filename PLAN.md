@@ -4143,6 +4143,12 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.50.1 — Sights, the 22 newest routes, repeated faults (branch `sights-test`, 23 Dec)
+- [x] Sights: hills no longer bury them, 59 slow camera turns on 38 routes (`tools/sights/`), finish views (Paris on the Eiffel Tower), Fitz Roy and the Acropolis recut
+- [x] The 22 newest routes photographed and scored; Hell's Gate's finish road, window halos, trees where none grow
+- [x] Repeated faults: high ground in straw, heath or scree, walls and fences on the slope, houses of the region, Patagonia's lenga, no rings on bare slopes
+- [ ] Still open: London and Hanoi, smaller items (Project doc sights-and-new-routes-2026-12-23); frame rate and motion on the Mac
+
 ## v1.48.0 — 22 new routes and Windy Point (branch `new-regions-prep`, 22 Dec)
 - [x] Colombia: Alto de Patios. Canary Islands: Teide, Masca, Timanfaya. Arizona and California: Mount Lemmon, its shorter finish at Windy Point, Avenue of the Giants
 - [x] Vietnam: Ninh Bình, Hải Vân, Mã Pí Lèng, Hanoi. Iceland: Vík, Dynjandi, Jökulsárlón. Kenya and Rwanda: Hell's Gate, Iten, Kigali. Brazil: Rio, Serra do Rio do Rastro. Britain: Buttertubs, Hardknott, Bealach na Bà, London
