@@ -82,7 +82,7 @@ export class FarCity {
     if (cfg.dusk) {
       const prev = this.material.onBeforeCompile, key = this.material.customProgramCacheKey?.bind(this.material);
       this.material.onBeforeCompile = (sh, r) => {
-        prev?.call(this.material, sh, r); sh.uniforms.uDusk = { value: cfg.dusk };
+        prev?.call(this.material, sh, r); sh.uniforms.uDusk = cfg.duskU || { value: cfg.dusk };
         sh.vertexShader = sh.vertexShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vFc; varying vec2 vFcN;')
           .replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\n vFc = vec3(position.x * length(instanceMatrix[0].xyz), position.y * length(instanceMatrix[1].xyz), position.z * length(instanceMatrix[2].xyz)); vFcN = vec2(abs(normal.x), normal.y); vFcSeed = fract(instanceMatrix[3].x * .0131 + instanceMatrix[3].z * .0173);')
           .replace('varying vec2 vFcN;', 'varying vec2 vFcN; varying float vFcSeed;');

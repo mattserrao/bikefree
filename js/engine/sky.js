@@ -43,40 +43,47 @@ vec3 skyFull(vec3 d, float lod){ vec3 s = skyLut(d); if (d.y < 0.) return s; flo
   vec2 px = vec2(.6 / 4096., .6 / 1024.); vec3 c = (textureLod(uClouds, uv + px, lod).rgb + textureLod(uClouds, uv - px, lod).rgb + textureLod(uClouds, uv + vec2(px.x, -px.y), lod).rgb + textureLod(uClouds, uv + vec2(-px.x, px.y), lod).rgb) * .25; { float k = smoothstep(.10, .92, c.b); c.rg *= mix(.8, 1., k); c.b = k; } float dim = 1. - .72 * uLook.w * smoothstep(-.35, .75, -dot(normalize(d.xz + 1e-5), normalize(uSunDir.xz))); vec3 lit = dim * uSunCol * (c.r * c.r * 6. / 3.14159 * .62) + uSkyAmb * c.g * .92; float far = exp(-max(0., 1200. / max(d.y, .02) - 2500.) * .0000165);
   if (uNight > 0.) { vec3 g = floor(d * 210.), f = fract(d * 210.) - .5; float st = hash12(g.xy + g.z * 37.7); s += vec3(.9, .95, 1.1) * step(.9935, st) * smoothstep(.34, .0, length(f)) * (1.2 + 5. * fract(st * 917.)) * smoothstep(.02, .2, d.y) * step(lod, .5); s += aurora(d) * uNight; } return s * (1. - c.b) + mix(s * c.b, lit, far); }`;
 
+/** The blue hour's sky by height (e: 0 the horizon, 1 overhead) and by how near the sunset's side (w 0–1); and what light is left. */
+export function duskAt(e, w) {
+  const mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, low = Math.exp(-e / .055), mid = Math.exp(-e / .22), g = w * w * w, up = ss(.0, .9, e);
+  const c = [mix(.040, .0085, up), mix(.092, .030, up), mix(.235, .105, up)], away = (1 - w) * Math.exp(-(((e - .11) / .08) ** 2)); c[0] += .75 * g * low + .085 * w * mid + .050 * away; c[1] += .27 * g * low + .070 * w * mid + .020 * away; c[2] += .055 * g * low + .075 * w * mid + .040 * away; return c;
+}
+export const DUSK_SUN = [.42, .30, .34];
 /** Blue hour: the sun is down where SUN points; a deep blue sky, the last orange low over there, a dim violet band opposite, and what light is left comes from that side. */
 function duskSky(k) {
-  const h = G.uSky.value.image.data, T = THREE.DataUtils.toHalfFloat, W = 128, a0 = Math.atan2(SUN.z, SUN.x), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const h = G.uSky.value.image.data, T = THREE.DataUtils.toHalfFloat, W = 128, a0 = Math.atan2(SUN.z, SUN.x);
   for (let j = 0; j < 64; j++) for (let i = 0; i < W; i++) {
-    const e = (j / 63) ** 2, q = (j * W + i) * 4, w = .5 + .5 * Math.cos(((i + .5) / W) * Math.PI * 2 - a0), low = Math.exp(-e / .055), mid = Math.exp(-e / .22), g = w * w * w, up = ss(.0, .9, e);
-    const c = [mix(.040, .0085, up), mix(.092, .030, up), mix(.235, .105, up)], away = (1 - w) * Math.exp(-(((e - .11) / .08) ** 2)); c[0] += .75 * g * low + .085 * w * mid + .050 * away; c[1] += .27 * g * low + .070 * w * mid + .020 * away; c[2] += .055 * g * low + .075 * w * mid + .040 * away;
+    const q = (j * W + i) * 4, c = duskAt((j / 63) ** 2, .5 + .5 * Math.cos(((i + .5) / W) * Math.PI * 2 - a0));
     for (let n = 0; n < 3; n++) h[q + n] = T(c[n] * k);
   }
-  G.uSunCol.value.setRGB(.42, .30, .34).multiplyScalar(k);
+  G.uSunCol.value.setRGB(...DUSK_SUN).multiplyScalar(k);
 }
+/** The sky's average, as the light things in the air take. */
+export function skyMean() { const h = G.uSky.value.image.data, f = THREE.DataUtils.fromHalfFloat; let r = 0, g = 0, b = 0, w = 0; for (let j = 8; j < 64; j++) for (let i = 0; i < 128; i++) { const q = (j * 128 + i) * 4, k = j; r += f(h[q]) * k; g += f(h[q + 1]) * k; b += f(h[q + 2]) * k; w += k; } G.uSkyAmb.value.setRGB(r / w, g / w, b / w); }
 /** The table, the sun's colour and the sky's average, for where the sun is now. */
 export function lightSky() {
   G.uSky.value?.dispose();
   G.uSky.value = skyTable(); G.uSunCol.value.copy(sunColour()); if (G.uNight.value > 0) { const N = G.uNight.value, h = G.uSky.value.image.data, F = THREE.DataUtils.fromHalfFloat, T = THREE.DataUtils.toHalfFloat, W = 128; for (let j = 0; j < 64; j++) for (let i = 0; i < W; i++) { const q = (j * W + i) * 4, l = F(h[q]) * .3 + F(h[q + 1]) * .5 + F(h[q + 2]) * .2, e = 1 - j / 63; h[q] = T((l * .070 + .0045 + .012 * e ** 6) * N); h[q + 1] = T((l * .125 + .0085 + .022 * e ** 6) * N); h[q + 2] = T((l * .27 + .023 + .036 * e ** 6) * N); } G.uSunCol.value.setRGB(.80, 1.0, 1.42).multiplyScalar(N); }
   if (G.uDusk.value > 0) duskSky(G.uDusk.value);
-  { const h = G.uSky.value.image.data, f = THREE.DataUtils.fromHalfFloat; let r = 0, g = 0, b = 0, w = 0; for (let j = 8; j < 64; j++) for (let i = 0; i < 128; i++) { const q = (j * 128 + i) * 4, k = j; r += f(h[q]) * k; g += f(h[q + 1]) * k; b += f(h[q + 2]) * k; w += k; } G.uSkyAmb.value.setRGB(r / w, g / w, b / w); }
+  skyMean();
 }
 export function makeSky(renderer) {
   lightSky();
-  const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { ...G, uDisc: { value: 1 }, uGround: { value: 0 } },
+  const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { ...G, uDisc: { value: 1 }, uGround: { value: 0 }, uSunset: { value: 0 } },
     vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww;\n#ifdef USE_REVERSED_DEPTH_BUFFER\ngl_Position.z = 0.;\n#endif\n }',
-    fragmentShader: `${COMMON}${SKY_GLSL} varying vec3 vD; uniform float uDisc, uGround, uDusk;
+    fragmentShader: `${COMMON}${SKY_GLSL} varying vec3 vD; uniform float uDisc, uGround, uDusk, uSunset;
       void main(){ vec3 d = normalize(vD); vec3 c = skyFull(vec3(d.x, max(d.y, 0.), d.z), 0.); float mu = dot(d, uSunDir);
         float el = asin(clamp(d.y, 0., 1.)); float cov = textureLod(uClouds, vec2(atan(d.z, d.x) / PI2x + uSkyTurn + uTime * .0000035, sqrt(el / 1.5707963)), 0.).b;
-        c += (1. - step(.001, uDusk)) * uDisc * uSunCol * ((uNight > 0. ? smoothstep(.99988, .99992, mu) * 6. : smoothstep(.99994, .99997, mu) * 60.) + .9 * pow(max(mu, 0.), 900.) + .10 * pow(max(mu, 0.), 60.)) * pow(1. - cov * .98, 3.);
+        c += (uSunset > .5 ? max(0., 1. - uDusk * 2.) : 1. - step(.001, uDusk)) * uDisc * uSunCol * ((uNight > 0. ? smoothstep(.99988, .99992, mu) * 6. : smoothstep(.99994, .99997, mu) * 60.) + .9 * pow(max(mu, 0.), 900.) + .10 * pow(max(mu, 0.), 60.)) * pow(1. - cov * .98, 3.);
         if (uLook.y > .5 && uGround < .5) { float a = degrees(acos(clamp(-mu, -1., 1.))), k = (a - 40.4) / 2.2, k2 = (53. - a) / 3.4; vec3 b1 = clamp(1.5 - abs(vec3(k) * 4. - vec3(3.3, 2., .7)), 0., 1.) * step(0., k) * step(k, 1.), b2 = clamp(1.5 - abs(vec3(k2) * 4. - vec3(3.3, 2., .7)), 0., 1.) * step(0., k2) * step(k2, 1.); c += uSunCol * (b1 * .030 + b2 * .007 + .004 * smoothstep(40.4, 36., a)) * smoothstep(-.01, .03, d.y) * smoothstep(.62, .25, d.y); }
         if (uGround > .5 && d.y < 0.) c = mix(c, vec3(.030, .050, .045) * (uSunCol * .32 + uSkyAmb) , smoothstep(0., -.08, d.y));
         if (uCam.y < uSea - 1.5 && uGround < .5) c = vec3(.006, .085, .115) * uSkyAmb.g * 1.6;
         gl_FragColor = vec4(c, 1.); }` });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), mat); mesh.name = 'Sky'; mesh.frustumCulled = false; mesh.renderOrder = -5;
-  /** The light the sky casts, once the clouds are in. */
-  const environment = () => {
-    const pm = new THREE.PMREMGenerator(renderer), s = new THREE.Scene(); mat.uniforms.uDisc.value = 0; mat.uniforms.uGround.value = 1; s.add(mesh);
-    const rt = pm.fromScene(s, 0, .1, 10); mat.uniforms.uDisc.value = 1; mat.uniforms.uGround.value = 0; s.remove(mesh); pm.dispose(); return rt;
+  /** The light the sky casts, once the clouds are in. (keep: a light worked out again and again keeps its shaders) */
+  let kept = null; const environment = (keep = false) => {
+    const pm = keep ? (kept ||= new THREE.PMREMGenerator(renderer)) : new THREE.PMREMGenerator(renderer), s = new THREE.Scene(); mat.uniforms.uDisc.value = 0; mat.uniforms.uGround.value = 1; s.add(mesh);
+    const rt = pm.fromScene(s, 0, .1, 10); mat.uniforms.uDisc.value = 1; mat.uniforms.uGround.value = 0; s.remove(mesh); if (!keep) pm.dispose(); return rt;
   };
-  return { mesh, environment, dispose() { mesh.geometry.dispose(); mat.dispose(); G.uSky.value?.dispose(); } };
+  return { mesh, environment, sunset(on) { mat.uniforms.uSunset.value = +on; }, dispose() { kept?.dispose(); mesh.geometry.dispose(); mat.dispose(); G.uSky.value?.dispose(); } };
 }
