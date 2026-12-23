@@ -390888,5 +390888,72 @@
     "scene": "routes/scenes/pghchristmas.json",
     "lapLoop": true,
     "raceLaps": 1
+  },
+  {
+    "id": "pghoakland",
+    "name": "Pittsburgh: Oakland",
+    "park": "PPG Place → Clemente and Warhol Bridges → Grant Street → Pitt → Carnegie Mellon → Phipps Conservatory → Hot Metal Bridge → East Carson Street → Market Square, Pittsburgh, United States",
+    "file": "routes/parks/pghoakland.gpx",
+    "outAndBack": false,
+    "expectedKm": [
+      18.5,
+      20.5
+    ],
+    "note": "owner, 22 Dec 2026: Pittsburgh's second route, the game's showcase; the line under the tree on PPG Place; the road: tools/pittsburgh_oakland_route.py, tools/pittsburgh_oakland_road.py",
+    "routing": {
+      "pois": {
+        "PPG Place": [
+          40.43971,
+          -80.00303
+        ],
+        "Clemente Bridge": [
+          40.4457,
+          -80.0033
+        ],
+        "Warhol Bridge": [
+          40.4462,
+          -80.0014
+        ],
+        "Grant Street": [
+          40.4412,
+          -79.9952
+        ],
+        "Cathedral of Learning": [
+          40.4446,
+          -79.9546
+        ],
+        "Carnegie Mellon": [
+          40.443,
+          -79.9435
+        ],
+        "Phipps Conservatory": [
+          40.4392,
+          -79.948
+        ],
+        "Schenley Plaza": [
+          40.4419,
+          -79.9528
+        ],
+        "Hot Metal Bridge": [
+          40.4279,
+          -79.9608
+        ],
+        "East Carson Street": [
+          40.4287,
+          -79.978
+        ],
+        "Smithfield Street Bridge": [
+          40.4347,
+          -80.0022
+        ],
+        "Market Square": [
+          40.4407,
+          -80.0026
+        ]
+      }
+    },
+    "scene": "routes/scenes/pghoakland.json",
+    "lapLoop": true,
+    "raceLaps": 1
   }
 ]

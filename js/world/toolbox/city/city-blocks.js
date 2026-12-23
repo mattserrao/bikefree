@@ -76,6 +76,7 @@ Object.assign(KINDS, {
   'pgh-row': { ...US, mix: [[9.2, .7], [8.45, .3]], walls: [...REDBRICK, ...REDBRICK, ...FRAME], minM: 7.4, maxM: 9.8, fh: 3, shop: .05, lit: .5, cornice: .9, run: [], flat: 1, awn: 0, bay: 2.3, gable: .3 },
   'pgh-overlook': { ...US, mix: [[8.45, .6], [9.2, .4]], walls: [...FRAME, ...REDBRICK], minM: 7, maxM: 11, fh: 3.1, shop: .06, lit: .55, cornice: .6, run: [], flat: 1, awn: 0, gable: .7 },
   // the districts, second pass: Carson Street's Victorians under slate mansards; Bloomfield's painted brick; the Strip's low wholesale halls; Oakland's stone and terracotta; Lawrenceville's tall brick
+  'pgh-ballpark': { ...US, mix: [[9.2, 1]], walls: ['#8a4a3a', '#b5654a', '#a3624a', '#6f3d32', '#c9a070', '#4f6470', '#7c4234'], minM: 12, maxM: 21, fh: 3.7, shop: 1, lit: .66, foot: '#e4dcc8', cornice: 1.3, run: [], flat: 1, awn: 1 },      // [pittsburgh showcase] the street of bars by the ballpark
   'pgh-south': { ...US, mix: [[9.2, .85], [8, .15]], walls: ['#8a3f30', '#7c4234', '#a3624a', '#5f6b5c', '#8b7f94', '#c9a070', '#6f3d32', '#4f6470'], minM: 10.6, maxM: 14.6, fh: 3.4, shop: .97, lit: .55, foot: '#d8ccb0', cornice: 1.5, run: [], mansard: ['#4a5058', '#54474c', '#3f4a50'], mansardShare: .5, flat: 1, awn: 1, back: ['pgh-row', 26, 260] },
   'pgh-bloom': { ...US, mix: [[9.2, .55], [8.45, .45]], walls: ['#e4d8bc', '#c9a070', '#a3624a', '#4c6a4a', '#d8b25a', '#e9e4da', '#8a4a3a', '#c97c54'], minM: 7.4, maxM: 10.6, fh: 3.1, shop: .8, lit: .52, foot: '#e4dcc8', cornice: 1.1, run: [], flat: 1, awn: 1, gable: .25, back: ['pgh-home', 24, 240] },
   'pgh-hall': { ...US, mix: [[2, .45], [9.2, .55]], walls: ['#8a4a3a', '#b07a5c', '#b9b2a4', '#5f6b72', '#c2953c', '#7c4234', '#d8ccb0'], minM: 6, maxM: 10.5, fh: 4.3, shop: 1, lit: .5, foot: '#b9ad98', cornice: .7, run: [], flat: 1, awn: 1 },
@@ -121,12 +122,19 @@ function beside(index, x, z, r = 400) {
   return { d: n.d, i: n.i, lat: ((x - index.xs[n.i]) * -tz + (z - index.zs[n.i]) * tx) / L, tx: tx / L, tz: tz / L };
 }
 
+/** [pittsburgh showcase, 22 Dec 2026] "split": [{ fromM, toM, widthM }]: a wide outline along the road is a row of houses there: cut into fronts about widthM wide, each its own building (its colour, its height, its shop). Near rectangles only.        pure */
+export function narrow(b, index, split, at) {
+  const r = beside(index, b.x, b.z, 60); if (!r) return [b]; const z = split.find((q) => at(r.i) >= q.fromM && at(r.i) < q.toM); if (!z || b.name) return [b];
+  const o = box(tidy(b.pts)); if (!o || area2(tidy(b.pts)) / 2 < o.A * .8) return [b]; const along = Math.abs(o.ux * r.tx + o.uz * r.tz) > .92 ? 1 : Math.abs(-o.uz * r.tx + o.ux * r.tz) > .92 ? 2 : 0, L = along === 1 ? o.w : o.d; if (!along || L < z.widthM * 1.6 || (along === 1 ? o.d : o.w) < 6) return [b];
+  const [ux, uz] = along === 1 ? [o.ux, o.uz] : [-o.uz, o.ux], D = along === 1 ? o.d : o.w, n = Math.max(2, Math.round(L / z.widthM / (.88 + .3 * h01(b.x, b.z)))), cut = [0]; for (let i = 1; i < n; i++) cut.push((i + (h01(b.x + i, b.z) - .5) * .4) / n); cut.push(1);
+  return cut.slice(1).map((c, i) => { const a = cut[i], m = ((a + c) / 2 - .5) * L, w = (c - a) * L, x = o.x + ux * m, zz = o.z + uz * m, k = .84 + .34 * h01(x * .7, zz * 1.3); return { ...b, x, z: zz, pts: rect(x, zz, ux, uz, w, D), height: b.height > 3 ? Math.min(b.height, 15) * k : 0, levels: b.height > 3 ? 0 : Math.min(b.levels || 0, 4) }; });
+}
 export function planCity(buildings, index, cfg = {}, toLocal = null, dist = null) {
   const out = [], zones = cfg.zones || [], at = (i) => dist ? dist[i] : i * 10;
   const zoneAt = (s, lat) => zones.find((z) => s >= z.fromM && s < z.toM && (!z.side || (z.side === 'left') === (lat < 0))) || { kind: cfg.otherwise || 'pencil' };
   const areas = (cfg.areas || []).map((a) => ({ ...a, pts: a.pts.map(([la, lo]) => { const p = toLocal ? toLocal(la, lo) : { x: la, z: lo }; return [p.x, p.z]; }) })), sights = (cfg.sights || []).map((q) => { const p = toLocal(q.lat, q.lon); let i = 0; while (i < index.xs.length - 1 && at(i) < q.atM) i++; return { ...q, ax: index.xs[i], az: index.zs[i], bx: p.x, bz: p.z }; });
   const specials = (cfg.special || []).map((q) => ({ ...q, ...(toLocal && q.lat != null ? toLocal(q.lat, q.lon) : {}) }));
-  for (const b of buildings) {
+  for (const b of cfg.split ? buildings.flatMap((b) => narrow(b, index, cfg.split, at)) : buildings) {
     const pts = tidy(b.pts), A = area2(pts) / 2; if (A < 14) continue;
     let near = 1e9; for (let i = 0; i < pts.length; i++) { const [x, z] = pts[i], [u, w] = pts[(i + 1) % pts.length]; for (const q of [0, .5]) { const n = index.nearest(x + (u - x) * q, z + (w - z) * q, 260); if (n) near = Math.min(near, n.d); } }
     const r = beside(index, b.x, b.z) || { lat: 0, i: 0 }, s = at(r.i), zn = zoneAt(s, r.lat), sd = h01(b.x * .37, b.z * .73), sp = specials.find((q) => inside(q.x, q.z, pts) || Math.hypot(q.x - b.x, q.z - b.z) < (q.r || 4));
@@ -213,10 +221,10 @@ export function roomSheet(low, renderer = null) {
 export function cityMaterial(cfg = {}, low = false, rooms = null) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .86, metalness: 0 }), sky = cfg.sky || {};
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uCbDusk: { value: cfg.dusk ?? 0 }, uCbSnow: { value: cfg.snow || 0 }, uCbXmas: { value: cfg.festive || 0 }, uCbNight: { value: cfg.nightGlow || 0 }, uCbRooms: { value: rooms }, uCbTop: { value: new THREE.Color(sky.top || '#3f6fb0') }, uCbHorizon: { value: new THREE.Color(sky.horizon || '#c9d6e4') } });
+    Object.assign(s.uniforms, { uCbDusk: { value: cfg.dusk ?? 0 }, uCbSnow: { value: cfg.snow || 0 }, uCbXmas: { value: cfg.festive || 0 }, uCbNight: { value: cfg.nightGlow || 0 }, uCbTown: { value: cfg.downtown?.xz ? new THREE.Vector4(cfg.downtown.xz[0], cfg.downtown.xz[1], cfg.downtown.rM || 1200, 1) : new THREE.Vector4(0, 0, 1, 0) }, uCbRooms: { value: rooms }, uCbTop: { value: new THREE.Color(sky.top || '#3f6fb0') }, uCbHorizon: { value: new THREE.Color(sky.horizon || '#c9d6e4') } });
     s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute vec4 aTrim; attribute vec2 aF; attribute vec4 aB; attribute vec4 aG; varying vec3 vCt; varying vec2 vF; flat varying vec4 vB; flat varying vec4 vG; varying vec3 vCw; varying vec3 vCn;')
       .replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvCt = aTrim.rgb * aTrim.rgb * 1.6; vF = aF; vB = aB; vG = aG * vec4(12., 1., 1., 15.); vCw = (modelMatrix * vec4(position, 1.)).xyz; vCn = normal;');
-    s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n#define ROOMPX ${low ? '256.' : '512.'}\nuniform float uCbDusk; uniform float uCbSnow; uniform float uCbXmas; uniform float uCbNight; uniform sampler2D uCbRooms; uniform vec3 uCbTop; uniform vec3 uCbHorizon; varying vec3 vCt; varying vec2 vF; flat varying vec4 vB; flat varying vec4 vG; varying vec3 vCw; varying vec3 vCn;\n${GLSL}`)
+    s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n#define ROOMPX ${low ? '256.' : '512.'}\nuniform float uCbDusk; uniform float uCbSnow; uniform float uCbXmas; uniform float uCbNight; uniform vec4 uCbTown; uniform sampler2D uCbRooms; uniform vec3 uCbTop; uniform vec3 uCbHorizon; varying vec3 vCt; varying vec2 vF; flat varying vec4 vB; flat varying vec4 vG; varying vec3 vCw; varying vec3 vCn;\n${GLSL}`)
       .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
       vec3 cbGlow = vec3(0.); float cbGlass = 0.;
       { float ty = vB.x, sd = vB.y, fh = vB.z, bw = vB.w, gh = vG.x, lit = vG.y, warm = vG.z, shop = floor(vG.w + .5), u = vF.x, v = vF.y, pu = max(fwidth(u), .002), pv = max(fwidth(v), .002);
@@ -231,6 +239,9 @@ export function cityMaterial(cfg = {}, low = false, rooms = null) {
           W *= .93 + .12 * cb1(vec2(floor(u / .9), floor(v / .45)) + sd * 20.) * (1. - smoothstep(.1, .5, pu));              // stones or tiles, each its own shade
           W *= 1. - .25 * smoothstep(1.2, 0., v); W *= 1. - .12 * cb1(vec2(floor(u * 1.5), sd * 9.)) * smoothstep(0., 14., v) * smoothstep(.6, .1, pu);   // the foot's grime, rain streaks
           float cx = 0., x0 = 0., x1 = bw, y0 = 0., y1 = F;
+          if (uCbTown.w > .5 && !ground && ty < 8.3) {      // [pittsburgh showcase] a downtown after hours: whole floors dark or at work, wings asleep, the stone gone blue in the dusk
+            float tn = 1. - smoothstep(.8, 1., length(vCw.xz - uCbTown.xy) / uCbTown.z), of = cb1(vec2(fl * 1.31 + 4., sd * 31.)), wing = cb1(vec2(floor(col / 6.) + sd * 13., floor(fl / 3.) + sd * 9.)), own = cb1(vec2(sd * 77., 3.));
+            lit = mix(lit, clamp(lit * (.62 + .7 * own) * (of < .24 ? .1 : of > .82 ? 2.2 : 1.05) * (.5 + 1. * wing), 0., 1.), tn); warm = mix(warm, clamp(warm + (own - .3) * .5, 0., 1.), tn); W = mix(W, W * vec3(.50, .54, .66), tn * (1. - .55 * exp(-v * .05))); }
           if (ground) {
             if (shop > .5) { vec3 fcol = cbFascia(floor(fract(sd * 41.3 + floor(u / 14.4) * .37) * 7.99)); float pier = .22; x0 = pier; x1 = bw - pier; y0 = .28; y1 = gh - 1.15; g = cbBand(fu, x0, x1, pu) * cbBand(fv, y0, y1, pv);
               float m1 = cbBand(fv, gh - 2.1, gh - 2.02, pv) + cbBand(fu, bw * .5 - .03, bw * .5 + .03, pu); g *= 1. - clamp(m1, 0., 1.);
@@ -295,7 +306,7 @@ export function cityMaterial(cfg = {}, low = false, rooms = null) {
             else if (how < .6) { float cx = (x0 + x1) * .5, fl9 = smoothstep(.09, .02, length(vec2(fu - cx, (fv - y0 - .42) * .6))); g *= 1. - max(fl9, cbBand(fu, cx - .035, cx + .035, pu) * cbBand(fv, y0, y0 + .36, pv)); W = mix(W, vec3(.8, .76, .62), cbBand(fu, cx - .035, cx + .035, pu) * cbBand(fv, y0, y0 + .36, pv)); cbGlow += vec3(1., .62, .24) * fl9 * 3. * uCbXmas; }
           }
           if (g > .002) {
-            vec3 r = reflect(D, N); float fres = .06 + .94 * pow(1. - abs(dot(D, N)), 5.); vec3 refl = cbSky(normalize(r + vec3(0., (id - .5) * .02, 0.))); vec3 dark = vec3(.035, .045, .06) + refl * mix(.35, .95, fres);
+            vec3 r = reflect(D, N); float fres = .06 + .94 * pow(1. - abs(dot(D, N)), 5.); vec3 refl = cbSky(normalize(r + vec3(0., (id - .5) * .02, 0.))); vec3 dark = vec3(.035, .045, .06) + refl * mix(.35, .95, fres); if (uCbTown.w > .5 && !ground) dark *= mix(vec3(1.), vec3(.24, .30, .46), 1. - smoothstep(.8, 1., length(vCw.xz - uCbTown.xy) / uCbTown.z));
             float wm = ground ? .85 : clamp(warm + (id - .5) * .5, 0., 1.); vec3 lamp = mix(vec3(.86, .95, 1.), vec3(1., .78, .5), wm), room = lamp * .42;
             float bright = 1.;
             if (dist < ${low ? '70.' : '190.'}) { vec3 dl = vec3(dot(D, T), D.y, max(dot(D, -N), .04)); float rw = ground ? 7.2 : bw * (ty > 5.5 && ty < 6.5 ? 1. : 2.), ri = floor(u / rw), rid = cb1(vec2(ri * 2.3 + sd * 131., fl * 5.7 + sd * 41.)), unit = cb1(vec2(floor(u / 14.4), sd * 53.)), idx;
@@ -366,7 +377,7 @@ export class CityBlocks {
     this.group = new THREE.Group(); this.group.name = 'City blocks'; parent.add(this.group); this.material = cityMaterial(cfg, low, rooms); this.rooms = rooms; this.sheet = signSheet(low, cfg.boards || 'jp'); snowy = cfg.snow || 0; this.low = low;
     this.signMaterial = new THREE.MeshBasicMaterial({ map: this.sheet, color: new THREE.Color().setScalar(.35 + .65 * (cfg.dusk ?? 0)) });
     const chunks = new Map(), C = cfg.chunkM || 280, chunk = (x, z) => { const k = `${Math.floor(x / C)},${Math.floor(z / C)}`; return chunks.get(k) || chunks.set(k, { skin: new Skin(), signs: cfg.oneSigns ? (all ||= new Signs()) : new Signs() }).get(k); }; let all = null;   // (oneSigns: a city with no shop signs, only the towers' lights: one draw for all of them)
-    for (const b of plan) { if (low && b.near > 150 && b.H < 40) continue; let y = Infinity; for (const [x, z] of b.pts) { const h = heightAt(x, z); if (Number.isFinite(h)) y = Math.min(y, h); } if (!Number.isFinite(y)) y = 2; b.y = y; const q = chunk(b.x, b.z); b.close = b.near < (cfg.reliefM || 60); building(q.skin, q.signs, b, y, low, light); }
+    for (const b of plan) { if (low && b.near > 150 && b.H < 40) continue; let y = Infinity; for (const [x, z] of b.pts) { const h = heightAt(x, z); if (Number.isFinite(h)) y = Math.min(y, h); } if (!Number.isFinite(y)) y = 2; b.y = y; const TN = cfg.downtown?.xz; b.town = !!TN && Math.hypot(b.x - TN[0], b.z - TN[1]) < (cfg.downtown.rM || 1200) * .9; const q = chunk(b.x, b.z); b.close = b.near < (cfg.reliefM || 60); building(q.skin, q.signs, b, y, low, light); }
     extra?.(chunk, { Skin, Signs, UV });
     if (all?.p.length) { const m = new THREE.Mesh(all.build(), this.signMaterial); m.name = 'City signs'; this.group.add(m); all.p.length = 0; }
     for (const [k, q] of chunks) {
@@ -444,6 +455,7 @@ function building(S, N, b, y, low, light = null) {
     // the crown: a band of light under the top, as these towers have after dark
     if (h01(sd, 21) < .6) tower.forEach((a, i) => { const e = tower[(i + 1) % tower.length], L = Math.hypot(e[0] - a[0], e[1] - a[1]), nx = (e[1] - a[1]) / L * .12, nz = -(e[0] - a[0]) / L * .12, y0 = y + H - 1.5, y1 = y + H - .3; N.quad([e[0] + nx, y0, e[1] + nz], [a[0] + nx, y0, a[1] + nz], [a[0] + nx, y1, a[1] + nz], [e[0] + nx, y1, e[1] + nz], UV.chip(CHIP.crown)); });
   }
+  if (b.town) townlights(S, b, y, { gh, top0, topPts, yTop, shopAt, low });
   // on the roof: plant behind louvres, a lift tower, a tank; lights over the tall ones
   const o = !E9 && box(topPts); if (o && b.kind !== 'small' && H > 11 && (b.near < 170 || H > 60)) {
     const grey = new THREE.Color('#8b8f91'), pl = (ox, oz, w, d, h, col = grey) => { const x = o.x + o.ux * ox - o.uz * oz, z = o.z + o.uz * ox + o.ux * oz, p = tidy(rect(x, z, o.ux, o.uz, w, d)); if (p.every(([a, e]) => inside(a, e, topPts))) S.prism(p, yTop, yTop + h, col); };
@@ -456,6 +468,21 @@ function building(S, N, b, y, low, light = null) {
     const lux = b.type === 5 || b.A > 420, end = h01(w.z, 3) < .5 ? .5 : w.L - .5, ux = (w.u - w.x) / w.L, uz = (w.w - w.z) / w.L; let yy = y + gh + .6; const n = lux ? 1 : 2 + Math.floor(h01(w.x, 8) * 3);
     for (let k = 0; k < n; k++) { const h = lux ? Math.min(9, H * .24) : 2.6 + 2.2 * h01(w.x, k), ww = lux ? 1.15 : .95; if (yy + h > y + top0 - 2) break; N.board(w.x + ux * end + w.nx * (ww / 2 + .35), yy + h / 2, w.z + uz * end + w.nz * (ww / 2 + .35), ux, uz, ww, h, .28, UV.upright(Math.floor(h01(w.x * .33 + k * 5.1, w.z) * NU))); if (light && k === 0) light.spot(w.x + ux * end + w.nx, w.z + uz * end + w.nz, 7, '#ffd8c0', .4); yy += h + .35; }
     if (w.L > 9 && h01(w.x, w.z * .7) < .3) { const L = Math.min(14, w.L * .8), i = Math.floor(h01(w.z, 12) * NW); N.board((w.x + w.u) / 2, y + top0 + 1.2 + L / 8, (w.z + w.w) / 2, w.nx, w.nz, L, L / 4, .4, UV.wide(i), false); }
+  }
+}
+/** [pittsburgh showcase, 22 Dec 2026] a downtown dressed for the holidays: the tall towers' crowns lit in one colour each, awnings and a line of light over the shops */
+const CROWN = ['#ff3a2c', '#38d86a', '#ffc24a', '#fff0d0', '#5aa0ff', '#ffc24a', '#ff3a2c', '#38d86a'], TOWNAWN = ['#7a1c24', '#1d4a34', '#1f2f4e', '#7a1c24', '#8a6a2a'];
+function townlights(S, b, y, { gh, top0, topPts, yTop, shopAt, low }) {
+  const { H, sd } = b, O = [0, 0, 0, 0], r = h01(sd, 51), glow = (P, c) => { const a = P[0], e1 = P[1].map((v, i) => v - a[i]), e2 = P[2].map((v, i) => v - a[i]), n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]], l = Math.hypot(...n) || 1; for (const i of [0, 1, 2, 0, 2, 3]) S.v(...P[i], n.map((q) => q / l), c[i] || c[0], c[0], [0, 0, 1, 1], [-3, sd, 1, 1], O); };
+  if (H > 52 && r < .8) {
+    const c = new THREE.Color(CROWN[Math.floor(h01(b.x, 9.7) * CROWN.length)]), dim = c.clone().multiplyScalar(.04), n = topPts.length, bands = H > 90 ? [[1.5, .2], [5.2, 4.7]] : [[1.3, .2]];
+    for (let i = 0; i < n; i++) { const a = topPts[i], e = topPts[(i + 1) % n], L = Math.hypot(e[0] - a[0], e[1] - a[1]); if (L < 1.5) continue; const nx = (e[1] - a[1]) / L * .16, nz = -(e[0] - a[0]) / L * .16, ux = (e[0] - a[0]) / L, uz = (e[1] - a[1]) / L, P = (u, h) => [a[0] + ux * u + nx, yTop - h, a[1] + uz * u + nz];
+      for (const [h0, h1] of bands) glow([P(0, h0), P(0, h1), P(L, h1), P(L, h0)], [c]);
+      if (H > 74 && !low) { const k = Math.max(1, Math.round(L / 6.4)), D = Math.min(17, H * .13); for (let j = 0; j <= k; j++) { const u = Math.min(L - .3, Math.max(.3, j * L / k)); glow([P(u - .24, D), P(u - .24, 1.5), P(u + .24, 1.5), P(u + .24, D)], [dim, c, c, dim]); } } }
+  }
+  if (shopAt && b.close && b.type < 9 && b.kind !== 'small') for (const w of b.walls) {
+    if (w.party || w.L < 5 || !(w.front || b.near < 30)) continue; const ux = (w.u - w.x) / w.L, uz = (w.w - w.z) / w.L, c = new THREE.Color(TOWNAWN[Math.floor(h01(w.x, w.z) * TOWNAWN.length)]), Q = (u, o, h) => [w.x + ux * u + w.nx * o, h, w.z + uz * u + w.nz * o], n = Math.max(1, Math.round(w.L / 6.2)), st = w.L / n, yA = y + gh - 1.16, f = (P, col, ty = 0) => { const e1 = P[1].map((v, i) => v - P[0][i]), e2 = P[2].map((v, i) => v - P[0][i]), N = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]], l = Math.hypot(...N) || 1; for (const i of [0, 1, 2, 0, 2, 3]) S.v(...P[i], N.map((q) => q / l), col, col, [0, 0, 1, 1], [ty, sd, 1, 1], O); };
+    if (h01(w.z, 6.1) < .72) for (let i = 0; i < n; i++) { if (h01(w.x + i, w.z) > .74) continue; const a = i * st + .45, e = (i + 1) * st - .45, y1 = yA - .85; f([Q(a, 1.25, y1), Q(a, .06, yA), Q(e, .06, yA), Q(e, 1.25, y1)], c); f([Q(e, 1.2, y1), Q(e, .06, yA - .05), Q(a, .06, yA - .05), Q(a, 1.2, y1)], c.clone().multiplyScalar(1.8)); f([Q(a, 1.25, y1 - .22), Q(a, 1.25, y1), Q(e, 1.25, y1), Q(e, 1.25, y1 - .22)], c); f([Q(a, .9, yA - .6), Q(a, .06, yA), Q(e, .06, yA), Q(e, .9, yA - .6)].map((p, j) => [p[0], p[1] + .09, p[2]]), SNOW); }
   }
 }
 /** [spain finish] what stands out from a European front: the long balconies, awnings over the shops, dormers in the roof */
@@ -471,7 +498,7 @@ function european(S, b, w, { y, gh, fh, floors, n, bw, top0, shop, low, t, roofH
 const AWN = ['#8a2a2a', '#24453a', '#22344a', '#b5862e', '#d8cdb6', '#6b2f3a', '#9a4a2a'];
 /** what the ground floors sell: the rooms' numbers in the sheet (tokyo_rooms.py ROOMS) */
 const SHOPS = { ginza: [0, 1, 6, 7, 8, 13, 0, 6, 1, 5], pencil: [2, 3, 4, 5, 9, 11, 7, 3, 2], marunouchi: [10, 12, 5, 0, 11, 4, 8, 1], hibiya: [10, 5, 12, 3, 11, 4, 0], quarter: [2, 5, 11, 9], government: [12], granvia: [0, 6, 8, 1, 10, 0], haussmann: [5, 4, 0, 6, 5, 10], castizo: [5, 4, 8, 0, 9], salamanca: [0, 8, 1, 5], donostia: [5, 4, 0, 8], faubourg: [5, 4, 10], gueliz: [5, 0, 8, 10], medina: [0, 8, 4], koto: [2, 3, 4, 5, 9, 7], kominka: [5, 7] }, SHOP_GLOW = ['#ffdcae', '#ffd09a', '#dcecff', '#ffa860', '#ffe0b8', '#ffc98a', '#ffe6cc', '#ffdca8', '#ffe2bc', '#e4f0ff', '#ffd9a4', '#ffe4c4', '#ffe0b4', '#fff0dc'];
-for (const k of ['downtown', 'tower', 'market', 'main', 'shops', 'strip', 'shore', 'uptown', 'oakland', 'row', 'home', 'overlook', 'works', 'south', 'bloom', 'hall', 'campus', 'law']) SHOPS[`pgh-${k}`] = { market: [5, 7, 3, 11, 4, 5], tower: [10, 5, 12, 0], works: [2, 10], oakland: [4, 5, 9, 10, 3], strip: [2, 7, 5, 3, 11, 2], hall: [2, 7, 2, 3, 11, 5, 2], campus: [4, 5, 9, 10, 3], bloom: [7, 5, 2, 3, 7, 11, 8] }[k] || [3, 5, 4, 7, 11, 0, 9, 8, 2, 1];
+for (const k of ['downtown', 'tower', 'market', 'main', 'shops', 'strip', 'shore', 'uptown', 'oakland', 'row', 'home', 'overlook', 'works', 'south', 'bloom', 'hall', 'campus', 'law', 'ballpark']) SHOPS[`pgh-${k}`] = { market: [5, 7, 3, 11, 4, 5], tower: [10, 5, 12, 0], works: [2, 10], oakland: [4, 5, 9, 10, 3], strip: [2, 7, 5, 3, 11, 2], hall: [2, 7, 2, 3, 11, 5, 2], campus: [4, 5, 9, 10, 3], bloom: [7, 5, 2, 3, 7, 11, 8] }[k] || [3, 5, 4, 7, 11, 0, 9, 8, 2, 1];
 const fract1 = (x) => x - Math.floor(x);
 
 /** The far field from a far-city file: its cells as blocks of the same make. */
