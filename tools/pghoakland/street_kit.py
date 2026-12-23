@@ -27,10 +27,10 @@ def word(m, text, x, y, z, k, w, col, glow=0, ax=(1, 0, 0), up=(0, 1, 0), pitch=
 def banner(cols, *lines):
     a, b = cols[:2]
     def f(far):
-        m = lamp(far); m.rod((0, 3.62, 0), (.98, 3.62, 0), .02, .02, 4, IRON); m.rod((0, 1.86, 0), (.98, 1.86, 0), .02, .02, 4, IRON); m.box(.56, 1.88, 0, .74, 1.72, .025, b); m.box(.56, 1.92, 0, .67, 1.64, .032, a)
+        m = lamp(far); m.rod((0, 3.62, 0), (1.18, 3.62, 0), .02, .02, 4, IRON); m.rod((0, 1.86, 0), (1.18, 1.86, 0), .02, .02, 4, IRON); m.box(.79, 1.88, 0, .74, 1.72, .025, b); m.box(.79, 1.92, 0, .67, 1.64, .032, a)
         for q in (-1, 1):
             for j, t in enumerate(lines):
-                n = len(lines); k = min(.072 if n == 1 else .056, 1.5 / (3 * len(t) - 1)); x = .56 + q * ((j - (n - 1) / 2) * 5.6 * k + 2 * k)
+                n = len(lines); k = min(.072 if n == 1 else .056, 1.5 / (3 * len(t) - 1)); x = .79 + q * ((j - (n - 1) / 2) * 5.6 * k + 2 * k)
                 if not far: word(m, t, x, 2.74, q * .02, k, k * .62, b, .12, ax=(0, 1, 0), up=(-q, 0, 0))
                 else: m.quad((x - q * 1.3 * k, 2.1, q * .02), (x - q * 2.7 * k, 2.1, q * .02), (x - q * 2.7 * k, 3.38, q * .02), (x - q * 1.3 * k, 3.38, q * .02), b, .1, both=True)
         return m
@@ -87,10 +87,10 @@ def cutfir(m, x, z, h, far, net=False):      # a cut fir on a cross of wood
     m.box(x, 0, z, .7, .07, .1, '#7a5636'); m.box(x, 0, z, .1, .07, .7, '#7a5636'); m.rod((x, 0, z), (x, h * .3, z), .05, .04, 5, '#5a4030'); s, n = (9, 6) if not far else (6, 3)
     if net: m.lathe(x, .22, z, [(.02, 0), (.16, .15), (.21, h * .4), (.13, h * .75), (.01, h * .95)], s, '#2f5a3c'); return
     for j in range(n):
-        t = j / n; r = (1 - t) ** .9 * h * .27 + .05; y = .3 + (h - .3) * t; m.lathe(x, y, z, [(r, 0, '#20402b'), (r * .93, .05, '#3f6d4c'), (r * .34, (h - .3) / n * 1.35, '#2c5538')], s, '#2c5538')
+        t = j / n; r = (1 - t) ** .9 * h * .27 + .05; y = .3 + (h - .3) * t; m.lathe(x, y, z, [(r, 0, '#1a3524'), (r * .93, .05, '#2f5a3e'), (r * .34, (h - .3) / n * 1.35, '#234a31')], s, '#234a31')
         if not far: m.lathe(x, y + .045, z, [(r * .94, 0, SNOW), (r * .62, (h - .3) / n * .55, '#c9d8d4')], s, SNOW)
 def firrow(far):      # six of them, no two alike
-    m = M(421); [cutfir(m, x, .25 * np.sin(x * 3), h, far) for x, h in ((-4.6, 2.3), (-2.8, 1.8), (-1.1, 2.6), (.7, 2.0), (2.5, 2.4), (4.4, 1.7))]; return m
+    m = M(421); [cutfir(m, x, .25 * np.sin(x * 3), h, far) for x, h in ((-4.6, 2.3), (-2.8, 1.8), (-1.1, 2.6), (.7, 2.0), (2.5, 2.4), (4.4, 1.7))]; return m.snowtop(.62, .25)
 A['ts_firs'] = two(firrow); SEEN['ts_firs'] = 190; FOOT['ts_firs'] = 0
 def nets(far):      # the ones already sold lean on a rail in their nets; a saw-horse, a sledge to take one home
     m = M(422); [m.box(x, 0, .3, .08, 1.15, .08, '#7a5636') for x in (-1.9, 0, 1.9)]; m.box(0, 1.1, .3, 4.0, .08, .1, '#7a5636', snow=.04)

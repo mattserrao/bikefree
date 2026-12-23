@@ -634,7 +634,8 @@ export class StylizedTerrain {
   }
   /** [tokyo, second pass, 19 Dec] Once road, weather and people are there: one asphalt across the street, wet in the rain from kerb to kerb, and the street's light on all that stands in it. */
   lightStreet(world) {
-    if (this._streetLit || !this.streetReady || !this.avenue || !world.road) return; this._streetLit = true; const L = this.streetLight, wet = this.uniforms.bfWet, mats = new Set(); world.road.traverse((o) => { if (o.material?.isMeshStandardMaterial) mats.add(o.material); });
+    if (this._streetLit || !this.streetReady || !this.avenue || !world.road || this.config.road?.one && !this.config.engine2 && world._riderModel === 'loading') return; this._streetLit = true; const L = this.streetLight, wet = this.uniforms.bfWet, mats = new Set(); world.road.traverse((o) => { if (o.material?.isMeshStandardMaterial) mats.add(o.material); });
+    if (L && this.config.road?.one && !this.config.engine2) { L.light(this.groundMaterial, { k: 1.15, up: .06, wrap: .12 }); L.light(world.rider.group, { k: .8, up: .05, wrap: .2 }); }   // (the older look: the lawns' snow and the rider stand in the lamps' light as the pavements do)
     if (this.config.road?.one && world.shoulder) world.shoulder.visible = false;   // (its lanes and pavements lie where the old road's gravel edge was: far off it came through them in dark strips)
     for (const m of mats) matchRoad(m, this.config.avenue); if (world.weather) world.weather._wetRoad({ isGroup: true, children: [{ material: this.avenue.surface }] }); if (!L) return;
     for (const m of mats) L.surface(m, wet); L.surface(this.avenue.surface, wet, { damp: !!(world.engine && this.config.road?.one) }); if (this.avenue.gold) L.light(this.avenue.gold, { k: .8, up: .05 }); L.light(this.avenue.paint, { k: .8, up: .05 }); L.light(this.cityBlocks.group, { k: .62, up: .17 });
@@ -1325,7 +1326,7 @@ export class StylizedTerrain {
         // (the engine applies the rules — tree-rules.js; here only whether this one goes, for its shadow)
         if (e) { dropped = e.box.max.y * height >= TREE_RULES.smallM && !keepTree(x, z); engineTrees.push({ x, y, z, sp, v: 0, s: width, sy: height, rot: turn }); return; }
       }
-      if (this.config.engine2) return;
+      if (this.config.engine2 || name === 'frostgress' && this.config.road?.one) return;   // (a city's lawns under snow: no grass through it)
       q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn);
       p.set(x, y, z); scale.set(width, height, width);
       (lists[name] ||= []).push(matrix.compose(p, q, scale).clone());

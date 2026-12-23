@@ -56,7 +56,7 @@ def apply(S, api):
     T['items'][:] = [q for q in T['items'] if not (q['asset'] in ('loco', 'boxcar', 'hopper', 'track') and 13700 < q['atM'] < 13900)]
     # (it ran along the bank under the Hot Metal Bridge, where the bank hid it from the saddle at any pace: now down the river side of Station Square, level with the road and clear of it, coming to meet you with its lamp lit;
     #  until you are near it stands and waits by the bridge)
-    road = ridden(api['ROOT']); ease = lambda t: max(0, min(1, t)) ** 2 * (3 - 2 * max(0, min(1, t))); out = lambda m: 33 + 15 * ease((17715 - m) / 125)
+    road = ridden(api['ROOT']); ease = lambda t: max(0, min(1, t)) ** 2 * (3 - 2 * max(0, min(1, t))); out = lambda m: 26 + 7.5 * ease((m - 17950) / 40) + 22 * ease((17715 - m) / 125)
     line = [(m, out(m)) for m in range(18032, 17190, -12)]; FM, V = 146, 8
     T['movers'].append({'kind': 'line', 'path': [[round(v, 7) for v in beside(road, m, d)] for m, d in line], 'upM': .34, 'cars': ['nightloco', 'nightbox1', 'nighthop', 'nightbox2', 'nighthop', 'nightbox1', 'nighthop', 'nightbox2', 'nighthop', 'nightbox1'], 'gapM': 14.6, 'speed': V, 'trainM': 0, 'meet': {'atM': 17852, 'fromM': 17000, 'pathM': 18032 - 17852 - FM, 'stand': True}})
     for m in range(18026, 17560, -12): T['items'].append(it('track', m, 'right', lat=round(out(m), 2), face='along', rot=round(90 + math.degrees(math.atan((out(m - 6) - out(m + 6)) / 12)), 1), up=.02, r=.1))
