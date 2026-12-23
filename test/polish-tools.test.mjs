@@ -10,6 +10,7 @@ const routes = JSON.parse(readFileSync('routes/parks/index.json', 'utf8')).filte
 
 test('photo spots: every route has some, in order, on its road', () => {
   for (const r of routes) {
+    if (r.cuts) continue;   // (highlights: the longer lap's road has the spots)
     const s = spots[r.id]; assert.ok(s?.length >= 8, `${r.id}: run npm run polish:score`);
     const end = r.oneWay ? r.stats.turnS : r.stats.total;
     s.forEach((p, i) => { assert.ok(p.atM >= 0 && p.atM <= end, `${r.id} ${p.atM} m of ${end}`); if (i) assert.ok(p.atM > s[i - 1].atM, `${r.id}: in order`); });

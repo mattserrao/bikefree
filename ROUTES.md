@@ -628,3 +628,6 @@ How the stylized scenes are drawn, for anyone adding scenery:
 - **Riverfront promenades** (`js/world/toolbox/city/riverfront.js`, scene `"riverfront": { "spans": [{ "fromM", "toM" }] }`):
   where the route runs beside a river, a smoothed river wall with a walk, railing and benches replaces the
   map's sawtooth bank (the ground past the wall goes under the water); optional `"waterSteps"`.
+
+## Highlights: a route cut from a longer lap
+Catalog: `"cuts": { "of": "<the long lap's id>", "keep": [[fromM, toM], …, [fromM, null]] }`, with the long lap's `file` and `scene`. Metres are the long lap's, on its 10 m grid; start at 0 and end with `null` for a lap. The world drawn is the long lap's, so nothing is built twice (js/route-cuts.js). Between two stretches the rider is carried over in a flurry of snow (js/app/snow-jump.js). Moving the long lap's road moves these metres. Check: `node tools/highlights_check.mjs --route <id> --out <folder>`.

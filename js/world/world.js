@@ -901,7 +901,7 @@ export class World {
     this.perf?.begin(now);
     if ((this._frames % 60) === 31) cutoutsLast(this.scene);   // ([render wave 3, S7] the cut-out cards after the solid scenery)
     const dt = Math.min(1.0, (now - this._last) / 1000); // real time (movement must not lag on slow frames)
-    this.governor?.sample(dt * 1000, dt, true);   // [render-core] adaptive resolution from the frame interval
+    if (!this._arriving) this.governor?.sample(dt * 1000, dt, true);   // [render-core] adaptive resolution from the frame interval
     this._last = now;
 
     // Follow the ride position smoothly: advance at the current speed, ease toward the real value.
@@ -919,7 +919,8 @@ export class World {
       this.s += src.speed * dt;
       let err = src.pos - wrapDist(this.route, this.s);
       if (this.route.closed) { if (err > total / 2) err -= total; if (err < -total / 2) err += total; }
-      if (Math.abs(err) > 60) this.s = src.pos; else this.s += err * Math.min(1, dt * 1.5);
+      if (Math.abs(err) > 60) { if (Math.abs(err) > 300) { this._camInit = false; this._prevRider = null; } this.s = src.pos; } else   // (a jump along the route: the camera goes with it)
+        this.s += err * Math.min(1, dt * 1.5);
       this.s = this.route.closed ? wrapDist(this.route, this.s) : Math.max(0, Math.min(total, this.s));
       // Rider placement: right-hand side of the road
       // ([km18 realism, 13 Dec] a scene's finishView: over the last coastM the rider eases across to the left and turns toward
@@ -1348,6 +1349,10 @@ export class World {
 
   /** [phase 8] The app's loading screen is up: build the start faster (PRELOAD_MS), draw only now and then. */
   setPreload(on) { this._preload = !!on; }
+  /** A jump along the route, hidden by the app (js/app/snow-jump.js): while it lasts the new place is built as behind the loading screen. */
+  setArriving(on) { if (!!this._arriving === !!on) return; this._arriving = !!on; this.setPreload(on); if (!on) try { this.warmUp(); } catch { /* the next frame draws it */ } }
+  /** Is the place the rider landed at built? */
+  get arrived() { const t = this.terrain, c = this.camera.position; return !!t._want && (t.stats?.loading ?? 0) === 0 && (t.stats?.queued ?? 0) === 0 && (t.city?.pendingNear?.(c.x, c.z, START_NEAR_M) ?? 0) === 0; }
   /** [route-perf] One full frame — not the loader's thinned one — while the loading screen still covers the view
    *  (js/app/ride-screen.js, once the start reports ready): the first riding frame's extra work (the live shadows'
    *  depth shaders and map, everything drawn at full rate) happens there, not as a stall right after the loader closes. */

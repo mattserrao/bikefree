@@ -27,7 +27,7 @@ export class LandWindow {
   _from(w, m) {
     if (this.gone) return; w.free = true; const key = `${m.i},${m.j}`, J = this.farJob;
     if (m.t === 'error') { this.onError(`${m.of}: ${m.message}`); if (m.of === 'tile') this.pend.delete(key); }
-    else if (m.t === 'tile') { this.pend.delete(key); this.up.push([key, m]); }
+    else if (m.t === 'tile') { this.pend.delete(key); if (this.soon?.want.has(key) && !(Math.abs(m.i + .5 - this.ci) <= 8 && Math.abs(m.j + .5 - this.cj) <= 8)) this.soon.held.set(key, m); else this.up.push([key, m]); }
     else if (m.t === 'light') { this.pend.delete(`l${key}`); if (m.v === this.v && this._got(m.i, m.j)) this.up.push([key, m]); }
     else if (m.t === 'far' && J && m.job === J.id) {
       if (m.k > 23) J.I.set(m.d, (m.k - 24) * 512 * 64 * 4); else { const n = m.k < 16 ? 1024 : 512, j0 = (m.k & 15) * 64, o = m.k < 16 ? 0 : 1024; for (let j = 0; j < 64; j++) J.H.set(m.d.subarray(j * n, (j + 1) * n), (j0 + j) * 1536 + o); }
@@ -38,13 +38,22 @@ export class LandWindow {
   /** The next thing each free worker does: the land near the ride, then the far land, then the rest, then light. */
   _pump() {
     for (const w of this.workers) { if (!w.free) continue; const t = this.queue[0], J = this.farJob; let m = null;
+      const S = this.soon, jump = () => { while (S?.todo.length) { const [i, j] = S.todo.shift(), key = `${i},${j}`; if (S.held.has(key) || this.pend.has(key) || this._got(i, j)) continue; this.pend.add(key); return { t: 'tile', v: this.v, i, j }; } return null; };   // (the place a jump lands at comes before the far corners of here)
       if (J?.todo.length && (!this.farReady || !t || t[2] > 300)) m = { t: 'far', job: J.id, x0: J.x0, z0: J.z0, k: J.todo.shift() };
+      else if (S?.todo.length && (!t || t[2] > 550) && (m = jump())) { /* asked for */ }
       else if (t) { this.queue.shift(); this.pend.add(`${t[0]},${t[1]}`); m = { t: 'tile', v: this.v, i: t[0], j: t[1] }; }
       else if (this.dim?.length) { const q = this.dim.shift(); if (!this._got(q[0], q[1])) continue; this.pend.add(`l${q[0]},${q[1]}`); m = { t: 'light', v: this.v, i: q[0], j: q[1] }; }
       if (!m) return; w.free = false; w.postMessage(m); }
   }
   _farFrom(x, z) { const x0 = Math.round(x / 2048) * 2048 - 32768, z0 = Math.round(z / 2048) * 2048 - 32768, same = this.far && this.far.x0 === x0 && this.far.z0 === z0; this.farAt = [x0 + 32768, z0 + 32768]; this.farJob = { id: this.farN = (this.farN || 0) + 1, x0, z0, newH: !same, H: same ? this.far.H : new Float32Array(1536 * 1024), I: new Uint8Array(512 * 512 * 4), todo: Array.from({ length: 32 }, (_, k) => k).filter((k) => !same || k > 23), left: same ? 8 : 32 }; }
   /** Which tiles are wanted, by how soon the ride needs them: along the road for the next 15 s, then round about. ahead(m): the road m metres on. */
+  /** Tiles round a place the ride will jump to (js/app/snow-jump.js), worked out while the workers have nothing nearer to do and kept until update() lands there. */
+  prefetch(x, z, reach = 1000) {
+    const id = `${Math.round(x)},${Math.round(z)}`; if (this.soon?.id === id) return; const want = new Map(); for (let j = Math.floor((z - reach + 2048) / TILE); j <= Math.floor((z + reach + 2048) / TILE); j++) for (let i = Math.floor((x - reach + 2048) / TILE); i <= Math.floor((x + reach + 2048) / TILE); i++) { const d = Math.hypot(i * TILE - 2048 + TILE / 2 - x, j * TILE - 2048 + TILE / 2 - z); if (d <= reach + 180) want.set(`${i},${j}`, [i, j, d]); }
+    this.soon = { id, x, z, want, held: new Map(), todo: [...want.values()].sort((p, q) => p[2] - q[2]) }; this._pump();
+  }
+  /** How much of what prefetch() asked for is here (0–1). */
+  get fetched() { const S = this.soon; return S ? S.held.size / Math.max(1, S.want.size) : 1; }
   _plan(x, z, ahead) {
     const P = [[x, z, 0]]; if (ahead) for (let m = 80, L = Math.max(250, Math.min(800, this.speed * 15)); m <= L; m += 80) { const q = ahead(m); if (q) P.push([q.x, q.z, m]); }
     const q = [], dim = [], late = new Set(this.up.map((u) => u[0])); for (let j = -REACH; j < REACH; j++) for (let i = -REACH; i < REACH; i++) { const a = this.ci + i, b = this.cj + j, key = `${a},${b}`, got = this._got(a, b); if (got ? !this.stale.has(key) || this.pend.has(`l${key}`) : this.pend.has(key) || late.has(key)) continue; const x0 = a * TILE - 2048, z0 = b * TILE - 2048; let c = 1e9; for (const [px, pz, m] of P) c = Math.min(c, Math.hypot(Math.max(x0 - px, 0, px - x0 - TILE), Math.max(z0 - pz, 0, pz - z0 - TILE)) + m * .35); (got ? dim : q).push([a, b, c]); }
@@ -54,6 +63,7 @@ export class LandWindow {
   update(x, z, dt, budget = 2, ahead = null) {
     const ci = Math.round((x + 2048) / TILE), cj = Math.round((z + 2048) / TILE), jump = this.px === undefined ? 1e9 : Math.hypot(x - this.px, z - this.pz), leap = this.leap = jump > 600 || (this.leap && this.ring < 3), snap = !this.settled || leap; this.snap = snap; this.px = x; this.pz = z; this.clock += dt; if (dt > 0 && !snap) this.speed += (Math.min(50, jump / dt) - this.speed) * Math.min(1, dt);
     if (!this.farJob && (!this.farAt || this.farOld || Math.max(Math.abs(x - this.farAt[0]), Math.abs(z - this.farAt[1])) > 5000)) { this.farOld = false; this._farFrom(x, z); } if (this.farReady && jump > 600 && Math.max(Math.abs(x - this.far.x0 - 32768), Math.abs(z - this.far.z0 - 32768)) > 30000) { this.farReady = false; this._farFrom(x, z); }
+    if (this.soon && jump > 600 && this.px !== undefined && Math.hypot(x - this.soon.x, z - this.soon.z) < 700) { for (const q of this.soon.held) this.up.push(q); this.up.sort((p, q) => Math.hypot(p[1].i + .5 - ci, p[1].j + .5 - cj) - Math.hypot(q[1].i + .5 - ci, q[1].j + .5 - cj)); this.soon = null; }
     if (ci !== this.ci || cj !== this.cj || this.dirty || !(this.clock < this.next)) { this.ci = ci; this.cj = cj; this.dirty = false; this.next = this.clock + .5; this._plan(x, z, ahead); }
     let n = 0; if (this.ring < 3 || this.up.length > 6) budget = Math.max(budget, 3); while (this.up.length && n < budget) { const [key, m] = this.up.shift(); if (m.t === 'light') { if (m.v === this.v && this._got(m.i, m.j)) { this._bind(() => this._sub(this.tex.light, (m.i & 15) * 32, (m.j & 15) * 32, 32, 'RGBA', 'UNSIGNED_BYTE', m.li)); this.stale.delete(key); } n += .25; } else if (Math.abs(m.i + .5 - this.ci) <= 8 && Math.abs(m.j + .5 - this.cj) <= 8) { this._put(key, m); if (m.v !== this.v) this.stale.add(key); n++; } }
     if (this.mips && (!this.up.length || ++this.mipWait > 6)) { this._mip(); this.mips = false; this.mipWait = 0; }
