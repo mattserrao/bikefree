@@ -374,7 +374,8 @@ export function cityMaterial(cfg = {}, low = false, rooms = null) {
       .replace(anchor('#include <roughnessmap_fragment>'), '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .35, cbGlass);')
       .replace(anchor('#include <emissivemap_fragment>'), '#include <emissivemap_fragment>\ntotalEmissiveRadiance += cbGlow;');
   };
-  m.customProgramCacheKey = () => `bf-city-blocks-7${low ? '-low' : ''}${fine ? '-fine' : ''}${glass ? '-glass' : ''}`; return m;
+  m.customProgramCacheKey = () => `bf-city-blocks-7${low ? '-low' : ''}${fine ? '-fine' : ''}${glass ? '-glass' : ''}`; if (cfg.duskU) { const f = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { f(s, r); s.fragmentShader = s.fragmentShader.replace(anchor('#include <alphamap_fragment>'), 'diffuseColor.rgb *= mix(1., .5, smoothstep(.3, 1., uCbDusk) * smoothstep(300., 700., length(vCw - cameraPosition)));\n#include <alphamap_fragment>'); }; }      // (a live evening: beyond the lamps the city goes dark but for its windows)
+  return m;
 }
 
 // ---------------------------------------------------------------------------------------------------------------- signs

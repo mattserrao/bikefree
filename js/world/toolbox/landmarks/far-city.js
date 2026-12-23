@@ -88,6 +88,7 @@ export class FarCity {
           .replace('varying vec2 vFcN;', 'varying vec2 vFcN; varying float vFcSeed;');
         sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${HASH_GLSL}\nvarying vec3 vFc; varying vec2 vFcN; varying float vFcSeed; uniform float uDusk;`)
           .replace(anchor('#include <emissivemap_fragment>'), `#include <emissivemap_fragment>
+          ${cfg.duskU ? 'diffuseColor.rgb *= mix(1., .42, smoothstep(.3, 1., uDusk));' : ''}
           if (vFcN.y < .5) {
             vec2 q = vec2(mix(vFc.x, vFc.z, step(.5, vFcN.x)) / 3.4 + 40., vFc.y / 3.3), c = floor(q), f = fract(q);
             float h = hw21(c + vFcSeed * 91.7), px = max(fwidth(q.x), fwidth(q.y));

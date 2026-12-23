@@ -1,7 +1,7 @@
 // The light of a ride that runs from late sun into the blue hour (routes.js "rideLight"), without a stutter: every sky it needs is worked out before the start,
 // a step only blends two of them (on logarithms, as the eye sees it), and the steps are small. The city's lamps follow the same clock (terrain.setDusk). [paris treatment, 23 Dec 2026]
 //
-//   rideLight: { turnAz: where the clouds' bright side is held, keys: [{ atM, look }, …] }      each look goes on from the one before it; dusk 0–1: how far the sky has gone over to the blue hour; lamps 0–1; glow: that sky's strength
+//   rideLight: { turnAz: where the clouds' bright side is held, keys: [{ atM, look }, …] }      each look goes on from the one before it; dusk 0–1: how far the sky has gone over to the blue hour; lamps 0–1; glow: that sky's strength; sunK: how much of the sun's strength is left where pale stone would burn out
 //   const L = new RideLight(world, cfg)      await L.prepare() · L.frame() once a frame · L.sky() in place of sky.js lightSky()
 import * as THREE from '../../vendor/three.js';
 import { G, SUN } from './lit.js';
@@ -21,7 +21,7 @@ export class RideLight {
   async prepare() {
     const had = SUN.clone(), sky = new Map(); for (const q of this.keys) { const el = q.look.sun[0]; if (q.look.dusk >= 1 || sky.has(el)) continue; const e = el * Math.PI / 180; SUN.set(Math.cos(e), Math.sin(e), 0); const t = skyTable(W, H), h = t.image.data, o = new Float32Array(W * H * 3); for (let i = 0; i < W * H; i++) for (let c = 0; c < 3; c++) o[i * 3 + c] = ln(F(h[i * 4 + c])); t.dispose(); sky.set(el, { sky: o, sun: sunColour().toArray().map(ln) }); SUN.copy(had); await new Promise((r) => setTimeout(r, 0)); }
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const c = duskAt((j / (H - 1)) ** 2, .5 + .5 * Math.cos(((i + .5) / W) * Math.PI * 2)); for (let n = 0; n < 3; n++) this.D[(j * W + i) * 3 + n] = ln(c[n]); }
-    const dusk = DUSK_SUN.map(ln); for (const q of this.keys) { const k = q.look.dusk || 0, d = sky.get(q.look.sun[0]), g = ln(q.look.glow ?? 1); q.sky = k >= 1 ? this.D : k > 0 ? d.sky.map((v, i) => v + (this.D[i] + g - v) * k) : d.sky; if (k >= 1 && g) q.sky = this.D.map((v) => v + g); q.sun = d && k < 1 ? d.sun.map((v, i) => v + (dusk[i] + g - v) * k) : dusk.map((v) => v + g); }
+    const dusk = DUSK_SUN.map(ln); for (const q of this.keys) { const k = q.look.dusk || 0, d = sky.get(q.look.sun[0]), g = ln(q.look.glow ?? 1); q.sky = k >= 1 ? this.D : k > 0 ? d.sky.map((v, i) => v + (this.D[i] + g - v) * k) : d.sky; if (k >= 1 && g) q.sky = this.D.map((v) => v + g); q.sun = d && k < 1 ? d.sun.map((v, i) => v + (dusk[i] + g - v) * k) : dusk.map((v) => v + g); const b = ln(q.look.sunK ?? 1); if (b) q.sun = q.sun.map((v) => v + b); }
     this.ready = true; this.frame(true);
   }
   /** The way along the ride; round again after its end it stays evening. */

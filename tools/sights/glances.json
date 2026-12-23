@@ -555,6 +555,18 @@
    "easeM": 45
   },
   {
+   "name": "The Eiffel Tower, far off over the roofs",
+   "fromM": 4898,
+   "toM": 4966,
+   "lat": 48.858388,
+   "lon": 2.294512,
+   "maxDeg": 60,
+   "topM": 700,
+   "backM": 0,
+   "wideDeg": -9,
+   "easeM": 24
+  },
+  {
    "name": "The Sacré-Cœur and the roofs",
    "fromM": 5020,
    "toM": 5125,
@@ -585,18 +597,30 @@
    "lat": 48.85837,
    "lon": 2.29448,
    "maxDeg": 36,
-   "topM": 330,
+   "topM": 520,
    "backM": 1,
    "wideDeg": 6,
    "easeM": 30
   },
   {
+   "name": "The river and the station of clocks",
+   "fromM": 12640,
+   "toM": 12860,
+   "lat": 48.860271,
+   "lon": 2.326759,
+   "maxDeg": 50,
+   "topM": 30,
+   "backM": 1,
+   "wideDeg": 4,
+   "easeM": 60
+  },
+  {
    "name": "The pyramid of the Louvre",
    "fromM": 13325,
    "toM": 13470,
-   "lat": 48.86103,
-   "lon": 2.33585,
-   "maxDeg": 52,
+   "lat": 48.861133,
+   "lon": 2.335287,
+   "maxDeg": 56,
    "topM": 20,
    "backM": 0,
    "wideDeg": 9,
@@ -609,7 +633,7 @@
    "lat": 48.85837,
    "lon": 2.29448,
    "maxDeg": 34,
-   "topM": 330,
+   "topM": 520,
    "backM": 5,
    "wideDeg": 4,
    "easeM": 55
