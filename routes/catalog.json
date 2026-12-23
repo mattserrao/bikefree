@@ -417829,6 +417829,78 @@
     "raceLaps": 1
   },
   {
+    "id": "pghhighlights",
+    "name": "Pittsburgh: Highlights",
+    "park": "PPG Place → Clemente and Warhol Bridges → Grant Street → Cathedral of Learning → Carnegie Mellon → Phipps Conservatory → Market Square, Pittsburgh, United States",
+    "file": "routes/parks/pghoakland.gpx",
+    "outAndBack": false,
+    "expectedKm": [
+      7,
+      8.5
+    ],
+    "note": "owner, 23 Dec 2026: highlights only; the best of the Oakland lap, with a flurry of snow over what lies between (js/route-cuts.js, js/app/snow-jump.js); metres of pghoakland",
+    "cuts": {
+      "of": "pghoakland",
+      "keep": [
+        [
+          0,
+          3560
+        ],
+        [
+          6950,
+          9560
+        ],
+        [
+          10120,
+          11380
+        ],
+        [
+          18950,
+          null
+        ]
+      ]
+    },
+    "routing": {
+      "pois": {
+        "PPG Place": [
+          40.43971,
+          -80.00303
+        ],
+        "Clemente Bridge": [
+          40.4457,
+          -80.0033
+        ],
+        "Warhol Bridge": [
+          40.4462,
+          -80.0014
+        ],
+        "Grant Street": [
+          40.4412,
+          -79.9952
+        ],
+        "Cathedral of Learning": [
+          40.4446,
+          -79.9546
+        ],
+        "Carnegie Mellon": [
+          40.443,
+          -79.9435
+        ],
+        "Phipps Conservatory": [
+          40.4392,
+          -79.948
+        ],
+        "Market Square": [
+          40.4407,
+          -80.0026
+        ]
+      }
+    },
+    "scene": "routes/scenes/pghoakland.json",
+    "lapLoop": true,
+    "raceLaps": 1
+  },
+  {
     "id": "patios",
     "name": "Alto de Patios",
     "park": "Carrera Séptima → Alto de Patios, Bogotá, Colombia",

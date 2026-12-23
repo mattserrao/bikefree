@@ -153,8 +153,26 @@ export function lapAt(route, d) {
   return route.closed ? Math.floor(Math.max(0, d) / route.total) + 1 : 1;
 }
 
+// ---------- Highlights (js/route-cuts.js) ----------
+// A route cut from a longer one: `pieces` [{ from, to (the long route's metres), at (its own metre where the piece begins) }]
+// on `base`, the long route. Between two pieces the rider is carried over in a flurry of snow (js/app/snow-jump.js).
+/** The piece a route metre (0 … total) is on: its index (0 on a route that isn't cut). */
+export function pieceAt(route, d) {
+  const P = route?.pieces; if (!P) return 0;
+  const x = wrapDist(route, d); let k = P.length - 1;
+  while (k > 0 && x < P[k].at) k--;
+  return k;
+}
+/** Where a route metre is on the long route it was cut from (the same metre on any other route). */
+export function baseM(route, d) {
+  if (!route?.pieces) return d;
+  const p = route.pieces[pieceAt(route, d)];
+  return p.from + (wrapDist(route, d) - p.at);
+}
+
 /** Interpolated route values at a distance (wrapped on loops, clamped otherwise). */
 export function routeAt(route, d) {
+  if (route.pieces) return routeAt(route.base, baseM(route, d));   // (never a point halfway across a cut)
   const x = wrapDist(route, d);
   const i = Math.min(route.dist.length - 2, Math.floor(x / STEP_M));
   const span = route.dist[i + 1] - route.dist[i] || 1;
@@ -165,6 +183,11 @@ export function routeAt(route, d) {
 
 /** Average grade from d over the next `ahead` metres. */
 export function averageGradeAhead(route, d, ahead) {
+  if (route.pieces) {   // (a cut's step in height is no hill)
+    let g = 0; const n = Math.max(1, Math.round(ahead / STEP_M));
+    for (let i = 0; i < n; i++) g += routeAt(route, d + ((i + .5) * ahead) / n).grade;
+    return g / n;
+  }
   if (route.closed) {
     const a = wrapDist(route, d);
     return ((routeAt(route, a + ahead).ele - routeAt(route, a).ele) / ahead) * 100;
@@ -180,6 +203,7 @@ export function ascentRemaining(route, d) {
   let asc = 0;
   const start = Math.max(1, Math.ceil(wrapDist(route, d) / STEP_M));
   for (let i = start; i < route.ele.length; i++) {
+    if (route.pieces?.some((p) => p.at === route.dist[i])) continue;   // (the step at a cut)
     const diff = route.ele[i] - route.ele[i - 1];
     if (diff > 0) asc += diff;
   }

@@ -4,6 +4,7 @@ import { parseGpx, buildRoute, wrapDist } from './gpx.js';
 import { attachTerrainBuffer } from './world/terrain-data.js';
 import { normalizeScene } from './world/toolbox/scene-schema.js';
 import { findStops, startPosition } from './route-plan.js';
+import { cutRoute } from './route-cuts.js';
 
 // Never sample across the overlapping legs at a U-turn or start/finish.
 export function headingSpan(route, distance, look = 6) {
@@ -49,6 +50,8 @@ export function routeStartM(route, { reverse = false, offsetM = null, fraction =
 }
 
 export function buildCatalogRoute(text, item = {}) {
+  // a highlights route (catalog "cuts"): the pieces of a longer lap, ridden in that lap's own world
+  if (item.cuts) return cutRoute(buildCatalogRoute(text, { ...item, cuts: null, id: item.cuts.of, routeId: item.cuts.of, stops: null }), item);
   const parsed = parseGpx(text);
   const route = buildRoute({ ...parsed, name: item.name?.replace(' (built-in)', '') || parsed.name, eleSmoothM: item.eleSmoothM });
   route.id = item.routeId || item.id || null;
@@ -89,6 +92,7 @@ export function buildCatalogRoute(text, item = {}) {
 
 export function loadRouteScene(route, fetcher = fetch) {
   if (!route.sceneUrl || route.scene) return Promise.resolve(route);
+  if (route.pieces) return loadRouteScene(route.base, fetcher).then(() => { route.scene = route.base.scene; return route; });
   // (one load however often it's asked for: the route screen fetches it ahead, then the ride asks — js/app/route-ahead.js; a failed one is tried again)
   const P = route.sceneLoad ||= loadScene(route, fetcher).finally(() => { delete route.sceneLoad; });
   return P;

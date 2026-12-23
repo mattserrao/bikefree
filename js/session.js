@@ -6,7 +6,7 @@ import {
 } from './physics.js';
 import { shiftDirection } from './parsers.js';
 import { Recorder } from './recorder.js';
-import { routeAt, wrapDist, lapAt, finishDistanceM, carryAt, carrySpeed } from './gpx.js';
+import { routeAt, wrapDist, pieceAt, lapAt, finishDistanceM, carryAt, carrySpeed } from './gpx.js';
 import { toLapLine } from './route-plan.js';
 
 /** SIM grade sent while a conveyor carries you (escalator): the trainer's lightest resistance, no pedalling needed. */
@@ -536,6 +536,8 @@ export class Session extends EventTarget {
       if (this.mode === 'route' && this.route) {
         // Only count climbing along the route — not the jump to its starting elevation.
         const ele = routeAt(this.route, this.routePos).ele;
+        const piece = pieceAt(this.route, this.routePos);   // (highlights: the step in height where the snow carries you over isn't climbing)
+        if (piece !== this._elePiece) { this._elePiece = piece; this._eleRoute = null; }
         // (a conveyor's lift isn't climbing you did)
         if (this._eleRoute === this.route && ele > this.altitudeM && !carry) this.elevGainM += ele - this.altitudeM;
         this._eleRoute = this.route;

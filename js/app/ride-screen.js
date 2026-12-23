@@ -20,6 +20,9 @@ import { prepareRace, raceRidersFor, raceDots, currentRace, raceCall } from './r
 import { preparePractice, practiceRidersFor, practiceDots, currentPractice, practiceCall } from './practice-ui.js';   // [1.6.0] Team Practice   // [features, 12 Dec] races against bots
 import { ghostNow } from './ghost-ui.js';   // [1.3.2] the ghost
 import { worldClassFor, taken } from './route-ahead.js';
+import { baseNear } from '../route-cuts.js';
+import { baseM } from '../gpx.js';
+import { snowTick, snowOff } from './snow-jump.js';   // (highlights: carried over a cut in the snow)
 import { showTips } from './load-tips.js';   // [1.4.0] tips while it loads
 
 // ---------- Start and finish arches in the 3D world ----------
@@ -38,6 +41,13 @@ function courseMarks() {
   if (line) return { start, finish: { atM: startM + line, title: 'FINISH', ridden: race.finishM } };
   if (finish) finish.sub = placeAt(finish.atM, 600) || `${fmtDist(endRidden, 1)} ${distUnit()} from the start`;
   return { start, finish };
+}
+
+/** The marks where they stand in the world (a highlights route rides in the longer one it was cut from). */
+function inWorld(marks) {
+  const r = session.route; if (!r?.pieces || session.mode !== 'route') return marks;
+  const at = (m) => m && { ...m, atM: baseM(r, m.atM) };
+  return { start: at(marks.start), finish: at(marks.finish) };
 }
 
 // ---------- Start / leave the ride screen ----------
@@ -97,7 +107,7 @@ async function startRide() {
   await openWorld(route);
   if (run !== loadRun) return;
   run.worldOpen = true;
-  world?.setCourseMarks(courseMarks());
+  world?.setCourseMarks(inWorld(courseMarks()));
   renderHudStatic();
   renderHud();
   const how = await run.done;
@@ -293,6 +303,7 @@ function showSetup() {
   $('rideScreen').hidden = true;
   $('setup').hidden = false;
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  snowOff(world);
   world?.stop();
   showPane(chosen);
   document.dispatchEvent(new (document.defaultView?.Event || Event)('bf:ride-closed'));   // [globe]
@@ -508,19 +519,20 @@ function wireWorld(route) {
     if (session.mode === 'route' && session.routeFinishM != null && !session.routeDone) { session.routeDone = true; session._lastSent = null; session.dispatchEvent(new Event('routeFinished')); }
     else session.dispatchEvent(new Event('finishViewDone'));
   };
-  world.setSource(() => ({ pos: riderPosOn(route), speed: session.speedMps, cadence: session.cadence, riding: true, paused: !session.running,   // (paused: the world's sounds go quiet)
+  const near = route.pieces ? (list) => list && list.map((q) => ({ ...q, pos: baseNear(route, q.pos, riderPosOn(route)) })) : (list) => list;   // (highlights)
+  world.setSource(() => ({ pos: snowTick(route, world, riderPosOn(route)), speed: session.speedMps, cadence: session.cadence, riding: true, paused: !session.running,   // (paused: the world's sounds go quiet)
     grade: session.gradePct, power: session.power3s, ftp: settings.ftp,
     // (a map whose sun follows the ride — Long Valley: how far into the planned ride the rider is)
     ridden: session.mode === 'route' ? session.routeRidden : session.distanceM,
     plannedM: session.mode === 'route' ? (session.routeFinishM ?? session.routeGoalM ?? session.route?.total ?? 0) : 0 }));
   world.setPacerSource(() => {
     if (!pacer.on) return null;
-    return { pos: pacerPosOn(route), speed: session.running ? pacer.speed : 0, cadence: session.running ? pacer.cadence : 0,
+    return { pos: baseNear(route, pacerPosOn(route), riderPosOn(route)), speed: session.running ? pacer.speed : 0, cadence: session.running ? pacer.cadence : 0,
       grade: pacer.grade, power: session.running ? pacer.watts : 0, ftp: settings.ftp, path: pacerPath(route) };
   });
   // [features, 12 Dec] the race's field (js/app/race-ui.js): each bot's route metre, lane, speed and kit
-  world.setRaceSource?.(() => raceRidersFor(route) || practiceRidersFor(route));
-  world.setGhostSource?.(() => ghostNow(route));   // [1.3.2] your best beside you (js/app/ghost-ui.js)
+  world.setRaceSource?.(() => near(raceRidersFor(route) || practiceRidersFor(route)));
+  world.setGhostSource?.(() => { const g = ghostNow(route); return g && route.pieces ? near([g])[0] : g; });   // [1.3.2] your best beside you (js/app/ghost-ui.js)
 }
 session.addEventListener('rideOn', () => world?.endFinishView?.());
 function cycleWeather() {

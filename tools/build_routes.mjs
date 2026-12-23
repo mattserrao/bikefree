@@ -61,6 +61,7 @@ for (const item of catalog) {
   // [osnabrueck] a lollipop lap's retrace (js/routes.js: scenery to turnM, the way back mapped onto the stick) — the app
   // and the QC read this index, not the catalog: without it the lap was ridden as a plain loop
   if (item.retrace) { if (!item.lapLoop) throw new Error(`${item.id}: retrace is for a lapLoop route`); row.retrace = { turnM: item.retrace.turnM, loopM: item.retrace.loopM }; }
+  if (item.cuts) row.cuts = item.cuts;   // highlights (js/route-cuts.js): the stretches of a longer lap it rides
   if (item.stage) row.stage = item.stage;   // 'draft': Rough Drafts
   // retired (the old Pittsburgh map): not listed in the app; kept for PGH's build tools (tools/build_pgh.py,
   // pgh_heroes.mjs, pgh_city.py), the QC tools and the kit tests, which ride its areas
@@ -106,6 +107,7 @@ for (const item of catalog) {
   }
   // [visual rework] a retired route's scene is not built or precached: its city data and terrain grid are gone (the
   // old Pittsburgh areas stay only as the network's test fixture: catalog entry, GPX, scene JSON)
+  const whole = route.base || route;   // (a highlights route's scene is the longer lap's)
   if (item.scene && !item.retired) {
     const scene = normalizeScene(JSON.parse(read(item.scene)));
     if (scene.format !== 'bikefree-scene-1' || !['authored-coast', 'authored-region', 'authored-city', 'real-coast', 'real-mountain', 'wireframe'].includes(scene.terrain)) throw new Error(`${item.id}: unsupported scene format or terrain`);
@@ -125,7 +127,7 @@ for (const item of catalog) {
       if (!scene.terrainGridFile?.startsWith('routes/scenes/') || scene.terrainGridFile.includes('..') || !existsSync(resolve(root, scene.terrainGridFile))) throw new Error(`${item.id}: missing terrain grid`);
       const grid = readGrid(scene.terrainGridFile);
       if (grid.format !== 'bikefree-terrain-grid-1' || !(grid.coarse?.nx > 1) || !(grid.fine?.blocks?.length > 0)) throw new Error(`${item.id}: invalid terrain grid`);
-      for (const b of scene.bridges || []) if (!(b.fromM >= 0 && b.toM > b.fromM && b.toM <= (route.turnS || route.total))) throw new Error(`${item.id}: invalid bridge span`);
+      for (const b of scene.bridges || []) if (!(b.fromM >= 0 && b.toM > b.fromM && b.toM <= (whole.turnS || whole.total))) throw new Error(`${item.id}: invalid bridge span`);
       paths.push(scene.terrainGridFile);
     }
     if (scene.placesFile) {
@@ -162,17 +164,17 @@ for (const item of catalog) {
     // models from the procedural regional packs (js/world/toolbox/packs) are built at load, not bundled
     const procedural = new Set((scene.packs || []).flatMap(packModels));
     for (const name of [...(scene.vegetation?.trees || []), ...(scene.vegetation?.shrubs || []), ...(scene.vegetation?.cover || [])]) if (!kit.assets[name] && !procedural.has(name)) throw new Error(`${item.id}: missing vegetation model ${name}`);
-    for (const range of scene.bridgeRanges || []) if (!(range.fromM >= 0 && range.toM > range.fromM && range.toM <= (route.turnS || route.total))) throw new Error(`${item.id}: invalid bridge range`);
+    for (const range of scene.bridgeRanges || []) if (!(range.fromM >= 0 && range.toM > range.fromM && range.toM <= (whole.turnS || whole.total))) throw new Error(`${item.id}: invalid bridge range`);
     for (const landmark of scene.landmarks || []) {
       if (!kit.assets[landmark.asset]) throw new Error(`${item.id}: missing landmark model ${landmark.asset}`);
       if (!(landmark.span > 0) || !Number.isFinite(landmark.lat) || !Number.isFinite(landmark.lon)) throw new Error(`${item.id}: invalid landmark placement`);
       if (landmark.creekWidthM !== undefined && !(landmark.creekWidthM > 0)) throw new Error(`${item.id}: creekWidthM must be positive`);
       let distance = Infinity;
-      for (let i = 0; i < route.lat.length; i += 5) distance = Math.min(distance, haversine(landmark, { lat: route.lat[i], lon: route.lon[i] }));
+      for (let i = 0; i < whole.lat.length; i += 5) distance = Math.min(distance, haversine(landmark, { lat: whole.lat[i], lon: whole.lon[i] }));
       if (distance > 120) throw new Error(`${item.id}: landmark is ${Math.round(distance)} m from the road`);
     }
     for (const feature of [...(scene.signs || []), ...(scene.lookouts || []), ...(scene.seaStacks || [])]) {
-      if (!Number.isFinite(feature.atM) || feature.atM < 0 || feature.atM > (route.turnS || route.total)) throw new Error(`${item.id}: scenery feature must be placed on the outbound route`);
+      if (!Number.isFinite(feature.atM) || feature.atM < 0 || feature.atM > (whole.turnS || whole.total)) throw new Error(`${item.id}: scenery feature must be placed on the outbound route`);
       for (const key of ['widthM', 'heightM', 'lengthM', 'offshoreM']) {
         if (feature[key] !== undefined && !(feature[key] > 0)) throw new Error(`${item.id}: ${key} must be positive`);
       }
