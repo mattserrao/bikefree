@@ -15,7 +15,7 @@ def apply(S, api):
     F = S['festive']; items[:] = [q for q in items if not (q['asset'] == 'mk_canopy' and (q['atM'] > LAP - 44 or q['atM'] < 100))]
     F['zones'] = [q for q in F['zones'] if not (q['dress'] == 'plaza' and q['fromM'] < 60)] ; F['zones'] = [{**q, 'toM': LAP - 40} if q['dress'] == 'plaza' and q['toM'] > LAP - 40 else q for q in F['zones']]
     S['fireworks'] = {'atM': 58, 'side': 'right', 'lat': 21.5, 'reachM': 220, 'seconds': 26}
-    S['skySleigh'] = {'fromM': 18338, 'atM': 18340, 'path': [[188, -215, 25], [204, -95, 27], [216, 30, 31], [196, 200, 46]], 'seconds': 12.5, 'scale': 4.4}      # (off past the last truss, low over the far bank: in the frame at 8 m/s and at 11)
+    S['skySleigh'] = {'fromM': 18338, 'atM': 18340, 'path': [[188, -215, 25], [204, -95, 27], [216, 30, 31], [190, 200, 38]], 'seconds': 12.5, 'scale': 4.4}      # (off past the last truss, low over the far bank: in the frame at 8 m/s and at 11)
     for q in items:      # (a few of the market's and the North Shore's things stood in the walls behind)
         if q['atM'] > LAP - 220 and q['asset'] in ('firepit', 'mk_hut') and q['lat'] > 8: q['lat'] = 7.7
         if q['asset'] == 'mk_table' and 1660 < q['atM'] < 1730: q['lat'] = min(q['lat'], 8.1)

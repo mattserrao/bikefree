@@ -23,6 +23,7 @@ import { Picture } from './post.js';
 import { looksFor, groundFor, underFor } from './place.js';
 import { ENGINE_ROUTES } from './routes.js';
 import { adopt } from './adopt.js';
+import { avenueShade } from './avenue-shade.js';
 import { nearOnly } from './split.js';
 import { makeUnder, pavedFor } from './under.js';
 import { makeMore } from './land-kinds.js';
@@ -61,7 +62,7 @@ export class EngineWorld extends World {
     this.sun2 = new SunLight(0xffffff, 1); this.sun2.castShadow = true; const sh = this.sun2.shadow; sh.mapSize.set(L.shadow, L.shadow); sh.camera.far = L.far; sh.bias = -.0004; sh.normalBias = .06; sh.radius = 1.6; this.scene.add(this.sun2);
     G.uClouds.value = new THREE.DataTexture(new Uint8Array(4), 1, 1); G.uClouds.value.needsUpdate = true;
     const ask = new URLSearchParams(globalThis.location?.search || '').get('look'); this._setLook(this.looks[ask] ? ask : 'own'); this.skyMesh = makeSky(R); this.scene.add(this.skyMesh.mesh); this._light();
-    steadySunShadow(R, this.sun2, () => G.uCam.value); this.gate = new ShaderGate(R, this.scene, { target: () => this.pic.main || null, before: () => { this._hide(); this._streetLamps(); adopt(this); this.thin.scan(); drawOrder(this.scene); } }); this.thin = new Thinner(this.scene); this.picReady = this.pic.ahead();
+    steadySunShadow(R, this.sun2, () => G.uCam.value); this.gate = new ShaderGate(R, this.scene, { target: () => this.pic.main || null, before: () => { this._hide(); this._streetLamps(); adopt(this); this.thin.scan(); avenueShade(this, (this.view || this.camera).position); drawOrder(this.scene); } }); this.thin = new Thinner(this.scene); this.picReady = this.pic.ahead();
     this.ready2 = this._buildEngine().catch((err) => { this.failed2 = err.message; this.log('3d', `Engine: ${err.message}`, 'error'); console.error(err); });
   }
   _setLook(key) { const l = this.look2 = this.looks[key]; this.lookKey2 = this.timeKey = key; const el = (l.sun[0] * Math.PI) / 180, az = (l.sun[1] * Math.PI) / 180; SUN.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); this.sunDir = SUN.clone();
@@ -136,7 +137,7 @@ export class EngineWorld extends World {
   _draw() {
     if (!this.engine) return; if (!this.pic.w) this._size(); this.gate.frame(this.camera, !this.land?.settled); if (!this.land) return; const c = this.view || this.camera, dt = Math.min(.1, (performance.now() - (this._lastDraw || performance.now())) / 1000); this._lastDraw = performance.now(); this.t += this.frozen ? 0 : dt; c.updateMatrixWorld(); const p = c.position, d = this._cd ||= new THREE.Vector3(); c.getWorldDirection(d);
     if (this.terrain.streetLight?.src && this._lampsOn) { const A = this.terrain.avenue; this.terrain.streetLight.follow(p, d, dt, (e, q) => { for (const t of [.35, .6, .82]) { const r = A.road(e.x + (q.x - e.x) * t, e.z + (q.z - e.z) * t); if (!r || Math.abs(r.lat) > 17) return false; } return true; }); }
-    this.land.update(p.x, p.z, dt, this._preload || !this.land.settled ? 8 : 1, (m) => { const R = this.route, end = R.dist.at(-1), s = (this.s || 0) + m; return s < end || R.closed ? this.at(R.closed ? s % end : s, 0) : null; }); if (dt > 0 && !this.frozen && !this._preload) this._ease(dt); this._dn = (this._dn || 0) + 1; if (this._dn % 5 === 1) { this._hide(); this._streetLamps(); adopt(this); }
+    this.land.update(p.x, p.z, dt, this._preload || !this.land.settled ? 8 : 1, (m) => { const R = this.route, end = R.dist.at(-1), s = (this.s || 0) + m; return s < end || R.closed ? this.at(R.closed ? s % end : s, 0) : null; }); if (dt > 0 && !this.frozen && !this._preload) this._ease(dt); this._dn = (this._dn || 0) + 1; if (this._dn % 5 === 1) { this._hide(); this._streetLamps(); adopt(this); avenueShade(this, p); }
     if (!this.land.ready || !this.steps2.dress || !this._shadersIn()) return; if (!this.land.settled) { this.land.settled = true; this.pic.adapt = 1; } else this.pic.adapt = .05;
     const f = Math.hypot(d.x, d.z) || 1; G.uCam.value.copy(p); G.uTime.value = this.t; G.uCentre.value.set(p.x + (d.x / f) * 11, p.z + (d.z / f) * 11); G.uRider.value.copy(this.rider.group.position); if (this.look2.night) { const q = this.at(this.s || 0, 0).f, n = Math.hypot(q.x, q.z) || 1; G.uLamp.value.set(q.x / n, q.z / n, 3.4, 0); } else G.uLamp.value.z = 0; this._rideLook(); this._mist(p, dt); if (this.under) { const f2 = Math.hypot(d.x, d.z) || 1, tan = Math.tan((c.fov * Math.PI) / 360) * c.aspect; this.race2?.update(p, d, tan * 1.15); if (this.road2) nearOnly(this.road2.children, p, 2300); this.under.update(p.x + (d.x / f2) * 11, p.z + (d.z / f2) * 11, p, d, tan * 1.15); this.props?.update(p, d, tan * 1.15, LEVEL[this.qualityKey].dens); this.beasts?.update(p); } this._tickRoute?.(c, d, dt); this.ocean?.update(this.t + 200); const te = this.terrain._te; if (te?.frame) { te.land = this.land; te.frame(c, d, this._preload || this._drawn2 < 3 ? 40 : 2); }
     this.ground2?.userData.look(c); this.ocean?.mesh.userData.look?.(c); this.thin.update(c, this.sun2.shadow.camera.far);
