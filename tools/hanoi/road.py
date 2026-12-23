@@ -34,7 +34,7 @@ SKIP = {18.7, 304.8, 3247.9, 3406.4, 3477.3, 8313.2, 9901.8, 15876.1, 17927.3, 8
 
 
 TWICE = [(490, 544), (15770, 15846), (15902, 15982), (16010, 16440), (18574, 18626)]      # where the lap meets itself: nothing stands there
-CROSS = [(511.5, 520.5), (18595.5, 18604.5)]      # (the two streets of the old quarter that are ridden across: each one's kerbs open for the other)
+CROSS = [(508.6, 523.4), (18592.6, 18607.4)]      # (the two streets of the old quarter that are ridden across: each one's kerbs open for the other)
 
 
 def at(s): return next(q for q in ST if q[0] <= s < q[1])

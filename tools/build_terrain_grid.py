@@ -388,14 +388,14 @@ def map_lakes(rid, cfg, H, pts, south, north, west, east, mlat, mlon):
         m = np.asarray(img) > 0
         if m.sum() * fm * fm / 1e4 < cfg.get('minLakeHa', 4): continue
         if cfg.get('lakeClearM'):      # ([hanoi treatment, 23 Dec 2026] a road along the very shore: no water nearer to it than this; opt-in)
-            near = np.ones(H.shape, bool); [near.__setitem__((j, i), False) for j, i in dense]; bank = m & (ndimage.distance_transform_edt(near) * fm < cfg['lakeClearM']); m &= ~bank
+            dry = np.ones(H.shape, bool); [dry.__setitem__((j, i), False) for j, i in dense]; bank = m & (ndimage.distance_transform_edt(dry) * fm < cfg['lakeClearM']); m &= ~bank
         else: bank = None
         level = float(np.percentile(H[m], 30)); near = ndimage.binary_dilation(m, iterations=6); low = [e_ for e_, (j, i) in zip(ele, road) if 0 <= j < H.shape[0] and 0 <= i < H.shape[1] and near[j, i]]
         if low: level = min(level, min(low) - 1.5)
         level = cfg.get('mapLakeLevels', {}).get((e.get('tags') or {}).get('name'), level)      # ([Hunza, 22 Dec 2026] a lake younger than the survey: Attabad's floor is still the old valley there)
         rim = ndimage.binary_dilation(m, iterations=2) & ~m; H[rim] = np.maximum(H[rim], level + .4); H[m] = level; core = np.argwhere(ndimage.binary_erosion(m, iterations=3) if m.sum() > 400 else m)
         if bank is not None: 
-            far_, ix = ndimage.distance_transform_edt(near, return_indices=True); lie = np.zeros(H.shape); [lie.__setitem__((j, i), e_) for e_, (j, i) in zip(ele, road) if 0 <= j < H.shape[0] and 0 <= i < H.shape[1]]
+            far_ = ndimage.distance_transform_edt(dry); lie = np.zeros(H.shape); [lie.__setitem__((j, i), e_) for e_, (j, i) in zip(ele, road) if 0 <= j < H.shape[0] and 0 <= i < H.shape[1]]
             d2, i2 = ndimage.distance_transform_edt(lie == 0, return_indices=True); top = lie[i2[0], i2[1]]; shore = (far_ * fm < 46) & (ndimage.distance_transform_edt(~m) * fm < 46) & ~m      # (from the road down to the water: no mound of radar heights between them)
             H[shore] = np.clip(H[shore], level + .5, np.maximum(level + .6, top[shore] - .35 - np.maximum(0, far_[shore] * fm - 9) * .12)); H[bank] = np.maximum(H[bank], level + .5)
         if len(core): j, i = core[len(core) // 2]; cfg.setdefault('lakeLevels', []).append({'lat': north - (j + .5) * fm / mlat, 'lon': west + (i + .5) * fm / mlon, 'level': level}); n += 1
