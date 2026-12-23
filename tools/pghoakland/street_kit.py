@@ -10,6 +10,7 @@ import pittsburgh_kit as K
 from pittsburgh_kit import M, P, SNOW, IRON, GREEN, GOLD, RED, rgb, two, lamp
 from pghoakland.southside_kit import FONT, O_
 from pghoakland import downtown_kit as D, magic_more as MM
+from pghoakland.magic_kit import Blob, put
 A, GLOW, SEEN, FOOT, STRINGS = {}, {}, {}, {}, {}
 FONT = {**FONT, 'C': [[(2, 3.4), (1.4, 4), (.6, 4), (0, 3.3), (0, .7), (.6, 0), (1.4, 0), (2, .6)]], 'M': [[(0, 0), (0, 4), (1, 2), (2, 4), (2, 0)]], 'F': [[(2, 4), (0, 4), (0, 0)], [(0, 2.1), (1.5, 2.1)]]}
 
@@ -147,9 +148,18 @@ for n, f in (('pl_swings', swings), ('pl_slide', slide), ('pl_dome', dome)): A[n
 
 
 # ---- the carriage's horse on its own legs, a red blanket, bells
+def horse_body():
+    B = Blob(.11); B.ball((0, 1.42, .1), (.33, .36, .74)).ball((0, 1.46, .62), (.35, .37, .36)).ball((0, 1.42, -.52), (.31, .38, .34)).limb([(0, 1.62, -.62, .25), (0, 1.98, -.98, .17), (0, 2.18, -1.1, .14)]).ball((0, 2.16, -1.2), (.12, .15, .2)).limb([(0, 2.1, -1.26, .11), (0, 1.84, -1.52, .075)]).ball((0, 1.8, -1.55), (.075, .08, .09))
+    B.both(lambda q: B.limb([(q * .16, 1.3, -.6, .14), (q * .16, .72, -.62, .07), (q * .16, .1, -.6 + q * .1, .055)]).limb([(q * .17, 1.36, .66, .2), (q * .17, .8, .82, .085), (q * .17, .1, .72 - q * .08, .06)]).ball((q * .07, 2.38, -1.12), (.035, .09, .04))); return B
 def horse(far):
-    B = json.load(open(P('models/pittsburgh/street.json')))['assets']['horse'][1 if far else 0]; n = B['n']; g = lambda k, t, w: np.frombuffer(base64.b64decode(B[k]), t).reshape(-1, w); m = M(450); c = '#5a3b28'; m.add(g('p', np.int16, 4)[:, :3] / B['s'], g('m', np.int8, 4)[:, :3] / 127., g('c', np.uint8, 4)[:, :3], g('i', np.uint16, 3).ravel().tolist())
-    for x, z0, d in ((-.17, -.72, .05), (.17, -.72, -.1), (-.17, .72, -.06), (.17, .72, .1)): s = 8 if not far else 5; m.rod((x, .55, z0 + d), (x, 1.25, z0), .055, .11, s, c); m.rod((x, .1, z0 + d * .4), (x, .57, z0 + d), .04, .055, s, c); m.lathe(x, 0, z0 + d * .4, [(.075, 0), (.05, .11)], s, '#1d1714')
+    m = put(M(450), horse_body().mesh(.085 if not far else .16), ['#6b4128'], 0, .45); s = 9 if not far else 5
+    for k, v in enumerate(m.V):      # its blanket, gold at the hem
+        if abs(v[2] - .16) < .47 and v[1] > 1.16: m.C[k] = rgb('#c9973a' if v[1] < 1.25 or abs(v[2] - .16) > .41 else '#8f1a22')
+    for i in range(8 if not far else 4): t = i / (7 if not far else 3); m.ball(0, 2.36 - t * .62, -1.02 + t * .46, .085, '#1f1714', 6, sy=1.2)
+    m.lathe(0, .62, 1.06, [(.03, 0), (.09, .2), (.08, .7), (.03, .95)], s, '#1f1714'); [m.lathe(x, 0, z, [(.085, 0), (.06, .12)], s, '#1d1714') for x, z in ((-.16, -.7), (.16, -.5), (-.17, .8), (.17, .64))]
+    m.ring(0, 1.62, -.66, .3, .05, 16 if not far else 8, '#8f1a22', axis=(0, .72, -.69)); [m.ball(.3 * np.cos(a), 1.62 + .3 * np.sin(a) * .69, -.66 + .3 * np.sin(a) * .72 - .05, .035, GOLD, 6, .2, .9) for a in np.linspace(3.4, 6.0, 7)]
+    for x in (-.36, .36): m.rod((x, 1.32, -.75), (x, 1.12, 1.75), .028, .028, 5, '#3a2418')
+    for q in (-1, 1): m.ball(q * .1, 2.2, -1.28, .025, '#101216', 5)
     return m
 A['horse_on'] = two(horse); SEEN['horse_on'] = 230; FOOT['horse_on'] = .5
 
