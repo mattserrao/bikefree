@@ -1109,6 +1109,7 @@ const KSOUR = { ...STYLE_PRESETS.karoo, archetypes: { cottage: 1, village: .8, f
 Object.assign(STYLE_PRESETS, {
   ksour: KSOUR,
   atlas: { ...KSOUR, schemes: [S_MA('#b0805a', '#2f6f9a', '#946844'), S_MA('#a8906e', '#5c4028', '#8c7656'), S_MA('#c49468', '#2f7a52', '#a87a50'), S_MA('#e0cdb0', '#2f6f9a', '#c0ac8c')], walls: { rubble: .45, render: .55 }, plinth: 1, stone: '#958676' },
+  gojal: { ...KSOUR, archetypes: { cottage: 1, village: .7, farmhouse: .3, block: .1, shed: .35, chalet: 0, mazot: 0 }, schemes: [S_MA('#c2ab8b', '#6b4a30', '#a59076'), S_MA('#b3a08a', '#3f6f8a', '#968571'), S_MA('#cdbb9d', '#4f7a5c', '#ae9d82'), S_MA('#a89a86', '#6b4a30', '#8d806e')], walls: { rubble: .5, render: .5 }, plinth: 1, stone: '#968c7e', roofColors: { flat: ['#9a8468', '#8f7c64'] }, deck: '#9a8468', shutters: .3, surrounds: .3, shops: 0, signLocale: undefined },   // [new regions 2] Hunza: field stone and mud plaster, flat earth roofs
   medina: { ...KSOUR, archetypes: { village: 1.2, cottage: .5, block: .4, farmhouse: 0, shed: .1, chalet: 0, mazot: 0 }, maxFloors: 3, maxBlockFloors: 4, schemes: [S_MA('#c97c5e', '#2f7a52', '#a86448'), S_MA('#d68e6c', '#5c4028', '#b87254'), S_MA('#bf6f54', '#2f6f9a', '#a05840'), S_MA('#dca284', '#2f7a52', '#c08668')], walls: { render: 1 }, stone: '#b87458', roofColors: { flat: ['#c08468', '#b47458'] }, balconies: .2, shops: .6, balconyStyle: 'iron' },
   gueliz: { ...STYLE_PRESETS.atlantic, maxFloors: 5, maxBlockFloors: 6, schemes: [S_MA('#d08868', '#5c4a40', '#b47052'), S_MA('#dc9c7c', '#2f5f52', '#bf8264'), S_MA('#c87a5c', '#4a3a34', '#a86248'), S_MA('#e2b294', '#5c4a40', '#c69678')], roofs: { flat: 1 }, forms: { flat: 1 }, shops: .5, stone: '#b87458', signLocale: 'ma', awningColors: ['#b8322a', '#2f7a52', '#f4eee0'] },
 });
@@ -1149,7 +1150,7 @@ Object.assign(STYLE_PRESETS, {
 
 // [route polish, 18 Dec 2026] where a mapped place of worship is a temple or a mosque, not a church: built as a house of the place (the scene's own
 // models give the famous ones their shape). Kyoto's and Imabari's temples had slate spires.
-for (const k of ['machiya', 'shima', 'toshi', 'tokyo', 'ksour', 'atlas', 'medina', 'gueliz', 'hehuan']) STYLE_PRESETS[k].worship = 'village';
+for (const k of ['machiya', 'shima', 'toshi', 'tokyo', 'ksour', 'atlas', 'medina', 'gueliz', 'hehuan', 'gojal']) STYLE_PRESETS[k].worship = 'village';
 
 // [patagonia, 18 Dec 2026] estancia: ranches and villages (corrugated iron and weatherboard in strong colours, red and green iron roofs, low against the
 // wind); ushuaia: the harbour town climbing its hill (painted iron and timber, steep bright roofs, two to four floors)

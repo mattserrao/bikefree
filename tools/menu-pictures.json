@@ -74,5 +74,7 @@
  "transfagarasan": "26970",
  "icefields": "35860",
  "jebeljais": "14566",
- "denali": "22655"
+ "denali": "22655",
+ "hunza": "engine:s=25260,eye=25150/2/4,at=25900/50/260,fov=52",
+ "songkul": "engine:s=30900,eye=30872/-13/3,at=30935/-52/2,fov=54"
 }
