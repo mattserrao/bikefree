@@ -425,7 +425,7 @@ export const MAPS = {
       const A = [], { sets } = ctx, c = seg(ctx, "Jebel Jais");
       sets.wadi = [['wadi', "The wadi", 200], ['hairpins', "The first hairpins", 5115], ['top', "The top", 26780]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
       A.push({ id: 'wadi', name: "Out of the wadi", description: 'Ride from the wadi through the hairpins to the top', icon: 'landmark', criteria: visit('wadi') });
-      if (c) { A.push({ id: 'climb', name: "Roof of the Emirates", description: 'Climb Jebel Jais from the first hairpin', icon: 'kom', criteria: c }); A.push({ id: 'climb-90', name: "Before the heat", description: 'Climb Jebel Jais from the first hairpin in under 90 minutes', icon: 'kom', criteria: { ...c, maxS: 5400 } }); }
+      if (c) { A.push({ id: 'climb', name: "Roof of the Emirates", description: 'Climb Jebel Jais from the first hairpin', icon: 'kom', criteria: c }); A.push({ id: 'climb-90', name: "Up with the sun", description: 'Climb Jebel Jais from the first hairpin in under 90 minutes', icon: 'kom', criteria: { ...c, maxS: 5400 } }); }
       return [...A, ...japanStage(ctx, 'Jebel Jais', 'Ride to the line at the top of the Jebel Jais road'), ...standardAchievements(ctx, { name: 'Jebel Jais', ride: 26, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the Hajar' })];
     },
   },
