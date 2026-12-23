@@ -4135,6 +4135,9 @@ Owner's picks for the globe's emptiest parts and missing biomes; notes: the Proj
 - [x] The engine, only for a route that asks: tea in contour rows, layered limestone, autumn tundra, rugged far walls, a lake's own colour
 - [ ] Ride them on the Mac and a phone: frame rate and motion
 
+## v1.49.0 — Pittsburgh: Oakland, second polish (branch `pittsburgh-polish-2-test`, 23 Dec)
+One damp road surface with about 200 junctions, PPG Place as mirrored glass, the great tree's wave of light with fireworks at a race finish, a garden railway and light animals in Phipps, garlands by district, hidden surprises; sunken fronts raised, Cathedral view reframed, people and trees no longer pop. Other routes: on laps with a gantry it is now the start, finish and lap line (first race lap 60 m longer); the dark band across the lower screen is gone on engine routes. Not measured: frame rate on real machines.
+
 ## v1.48.0 — 22 new routes and Windy Point (branch `new-regions-prep`, 22 Dec)
 - [x] Colombia: Alto de Patios. Canary Islands: Teide, Masca, Timanfaya. Arizona and California: Mount Lemmon, its shorter finish at Windy Point, Avenue of the Giants
 - [x] Vietnam: Ninh Bình, Hải Vân, Mã Pí Lèng, Hanoi. Iceland: Vík, Dynjandi, Jökulsárlón. Kenya and Rwanda: Hell's Gate, Iten, Kigali. Brazil: Rio, Serra do Rio do Rastro. Britain: Buttertubs, Hardknott, Bealach na Bà, London
