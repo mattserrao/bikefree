@@ -311,7 +311,7 @@ def iten():
 
 
 def kigali():
-    GOLF, COB, CEND = 3020, 10900, 11380
+    GOLF, COB, CEND = 3020, 12180, 12880
     S, END, FIN, R = land('kigali', 'letras', 'Kigali', 'Kigali, Rwanda', 'The circuit of the first World Championships in Africa. Away under the coloured dome of the Convention Centre, round the green valley of Nyarutarama and up past the golf course, through clean tree-lined avenues, and then the one everyone came for: the cobbles of Kimihurura, rough, uneven and lined ten deep. Two laps.', 32052,
         [sight('The Convention Centre', -1.9542, 30.0930, heightM=40, wideM=70), sight('The hills of Kigali', -1.9600, 30.0600, 1600, 2500)], RW, None, ['afrika'], 'kigali', [{'mix': {'eucalipto': .5, 'guamo': .2, 'platano': .3}}], {'guamo': .4, 'gualanday': .3, 'eucalipto': .3}, (40, 92), 'manga', forest=.4, markings='fr', palette={'grass': '#6f8a44', 'meadow': '#7f9650', 'rock': '#9a5a40', 'cliff': '#94543c', 'cutRock': '#a85a3c', 'sand': '#b06a48'}, preview=COB)
     S['packs'] = ['cordillera', 'andes']; S['sound'] = {'note': 'drums, vuvuzelas, moto-taxis held at the barriers, a hundred thousand people', 'base': {'woods': .15, 'open': .3}}; climbs(S, ('Côte de Kacyiru', 6000, 7500)); S['places'].update(buildingsM=600)

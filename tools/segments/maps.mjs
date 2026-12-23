@@ -478,7 +478,7 @@ export const MAPS = {
     climbs: [{ name: "Kacyiru", sub: "Out of the valley", fromM: 6000, toM: 7500, slackM: 300 }],
     achievements(ctx) {
       const A = [], { sets } = ctx;
-      sets.circuit = [["golf", "Kigali Golf", 3020], ["kimihurura", "Kimihurura", 11380]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      sets.circuit = [["golf", "Kigali Golf", 3020], ["kimihurura", "Kimihurura", 12860]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
       A.push({ id: "circuit", name: "The Worlds circuit", description: "Ride over the golf climb and the cobbles", icon: 'landmark', criteria: visit("circuit") });
       { const c = seg(ctx, "Kacyiru"); if (c) A.push({ id: "climb", name: "Out of the valley", description: "Climb from the valley floor to Kacyiru", icon: 'kom', criteria: c }); }
       return [...A, ...japanStage(ctx, "Kigali", "Finish by the Convention Centre"), ...standardAchievements(ctx, { name: "Kigali", ride: 15, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Kigali' })];
