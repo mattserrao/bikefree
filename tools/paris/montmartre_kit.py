@@ -2,7 +2,7 @@
 """[paris treatment, 23 Dec 2026] Montmartre's own things and three sights of the boulevards, a street kit (format and helpers: tools/pittsburgh_kit.py, champs_kit.py; placed by tools/paris/montmartre.py).
   cm_basilique the Sacré-Cœur · cm_parvis its terrace, stairs and banks down to the road · cm_place the old square · cm_eglise Saint-Pierre · cm_balus the balustrade along the view
   cm_rouge the red cabaret, cm_ailes its sails · cm_moulin the wooden mill, cm_voiles its sails · cm_rotonde, cm_grille, cm_portail Parc Monceau · cm_halle the covered market · cm_theatre
-  cm_parasol, cm_guinguette (strings of bulbs), cm_peintre1-3, cm_etal1-2 (stalls), cm_accordeon, cm_assis1-2 (people on the steps), cm_groupe1-2, cm_chat, cm_vigne, cm_muret (the vineyard and its wall)
+  cm_parasol, cm_guinguette (strings of bulbs), cm_peintre1-3, cm_etal1-2 (stalls), cm_accordeon, cm_assis1-2 (people on the steps), cm_groupe1-2, cm_chat, cm_vigne, cm_muret, cm_rempart (the vineyard and its wall)
 All look out along −z. cm_parvis and cm_place lie as the map does and are cut to the land's own height: rebuild them if the terrain is rebuilt.
   python3 tools/paris/montmartre_kit.py      → models/paris/montmartre.json"""
 import base64, gzip, json, math, os, sys
@@ -13,7 +13,7 @@ from pghoakland.oakland_kit import R, bx, slope
 from paris import champs_kit as C
 from paris.champs_kit import Land, slim, turn, light, lx, archface, archring, fig, top
 from paris.street_kit import write, turned
-WHITE, WHIL, WHID, WHIS = '#efe8da', '#fbf6ea', '#d3c8b4', '#a89c89'      # travertine: face, lit edge, joint, deep shade
+WHITE, WHIL, WHID, WHIS = '#d8cbb2', '#e6dbc4', '#b9ab92', '#8d806c'      # travertine: face, lit edge, joint, deep shade
 NIGHT, AMBER, WARM, IRON, GILT, BRONZE = '#4a4436', '#ffb760', '#ffe0a8', '#23302c', '#d9a83e', '#4c7a68'
 OLD, OLDL, OLDD, TILE, SLATE = '#cdbd9d', '#ded0b2', '#a8977a', '#a0634a', '#6f7a84'
 PAVE, PAVD, PAVL, KERB, GRASS = '#b3a996', '#a29783', '#c2b8a4', '#cbc1ad', '#6f8a47'
@@ -67,22 +67,26 @@ def turret(m, y, r, h, dome, s, far, bays, lant=True):      # a round lantern st
 
 
 # ---------------------------------------------------------------------------------------------------------------- the basilica: 52 × 104 m, its cross 110 m up; the middle of the great dome is its middle
+def flank(m, L0, L1, far):      # a long side: x from L0 to L1 on the plane z=0, thirty metres high
+    n = max(1, round((L1 - L0) / 5.6)); w = (L1 - L0) / n; wall(m, L0, L1, 0, 30, 0)
+    if not far: courses(m, L0, L1, .9, 12, 1.0, 0); courses(m, L0, L1, 13.6, 28, 1.25, 0)
+    for i in range(n):
+        x = L0 + w * (i + .5); window(m, x, 2.0, 3.4, 8.3, 0, far, .42, .4, glow=.34, warm=WARM); window(m, x, 2.7, 15.2, 23.2, 0, far, .5, .45, glow=.30, warm=WARM)
+        if not far: R(m, x - .06, x + .06, 15.2, 24.4, -.07, WHIL); R(m, x - 1.35, x + 1.35, 19.4, 19.55, -.07, WHIL); hood(m, x, 3.9, .2, 23.2, -.2, 0, WHID, 6, False)
+    for i in range(n + 1):      # buttresses, stepping back as they rise
+        x = L0 + w * i; b = .62; bx(m, x - b, x + b, -.5, 11.6, -1.5, 0, WHITE, top=False); slope(m, x - b, x + b, 11.6, 12.9, -1.5, -.8, WHIL); bx(m, x - b * .85, x + b * .85, 12.9, 24.6, -.8, 0, WHITE, top=False); slope(m, x - b * .85, x + b * .85, 24.6, 26, -.8, 0, WHIL)
+        if not far: [m.quad((x + q * b, 11.6, 0), (x + q * b, 11.6, -1.5), (x + q * b, 12.9, -.8), (x + q * b, 12.9, 0), WHITE, both=True) for q in (-1, 1)]
+    bx(m, L0, L1, 12.2, 12.9, -.45, 0, WHIL, under=True); corbels(m, L0, L1, 27.8, 0, 1.25, far); bx(m, L0, L1, 28.35, 30.2, -.15, .5, WHITE)
+    bx(m, L0, L1, -.2, 1.5, -.5, 0, WHID); return
+def lit(far):
+    def f(x, y, z): a = .05 + .13 * max(0, 1 - y / 26); b = .16 * max(0, 1 - abs(y - 45) / 8) + .13 * max(0, 1 - abs(y - 66) / 13); return a + b + (.16 if far else .02)
+    return f
+def flanc(far): m = M(73); flank(m, -21, 21, far); light(m, lit(far), 0, '#ffd08a', .55 if far else .25); return m      # (one long side, placed twice)
 def basilique(far):
     m = M(71); s = 32 if not far else 16
     # -- base and body
     lx(m, -24.6, 24.6, -9, .9, -22.6, 24, WHID); lx(m, -19.6, 19.6, -9, .9, -40.6, -22, WHID)
-    def flank(L0, L1, far):      # a long side: x from L0 to L1 on the plane z=0, thirty metres high
-        n = max(1, round((L1 - L0) / 5.6)); w = (L1 - L0) / n; wall(m, L0, L1, 0, 30, 0)
-        if not far: courses(m, L0, L1, .9, 12, 1.0, 0); courses(m, L0, L1, 13.6, 28, 1.25, 0)
-        for i in range(n):
-            x = L0 + w * (i + .5); window(m, x, 2.0, 3.4, 8.3, 0, far, .42, .4, glow=.34, warm=WARM); window(m, x, 2.7, 15.2, 23.2, 0, far, .5, .45, glow=.30, warm=WARM)
-            if not far: R(m, x - .06, x + .06, 15.2, 24.4, -.07, WHIL); R(m, x - 1.35, x + 1.35, 19.4, 19.55, -.07, WHIL); hood(m, x, 3.9, .2, 23.2, -.2, 0, WHID, 6, False)
-        for i in range(n + 1):      # buttresses, stepping back as they rise
-            x = L0 + w * i; b = .62; bx(m, x - b, x + b, -.5, 11.6, -1.5, 0, WHITE, top=False); slope(m, x - b, x + b, 11.6, 12.9, -1.5, -.8, WHIL); bx(m, x - b * .85, x + b * .85, 12.9, 24.6, -.8, 0, WHITE, top=False); slope(m, x - b * .85, x + b * .85, 24.6, 26, -.8, 0, WHIL)
-            if not far: [m.quad((x + q * b, 11.6, 0), (x + q * b, 11.6, -1.5), (x + q * b, 12.9, -.8), (x + q * b, 12.9, 0), WHITE, both=True) for q in (-1, 1)]
-        bx(m, L0, L1, 12.2, 12.9, -.45, 0, WHIL, under=True); corbels(m, L0, L1, 27.8, 0, 1.25, far); bx(m, L0, L1, 28.35, 30.2, -.15, .5, WHITE)
-        bx(m, L0, L1, -.2, 1.5, -.5, 0, WHID); return
-    for q in (-1, 1): k = len(m.V); flank(-21, 21, far); turn(m, k, q * 90, -q * 24, 0, 1); k = len(m.V); flank(-9.5, 9.5, far); turn(m, k, q * 90, -q * 19, 0, -30)
+    for q in (-1, 1): k = len(m.V); flank(m, -9.5, 9.5, far); turn(m, k, q * 90, -q * 19, 0, -30)
     for q in (-1, 1): k = len(m.V); wall(m, q * 19 - (0 if q > 0 else 5), q * 19 + (5 if q > 0 else 0), 0, 30, -20.1); corbels(m, q * 19 - (0 if q > 0 else 5), q * 19 + (5 if q > 0 else 0), 27.8, -20.1, 1.25, far)
     m.quad((-24, 30, 22), (24, 30, 22), (24, 30, -20), (-24, 30, -20), WHID); k = len(m.V); wall(m, -24, 24, 0, 30, 0); turn(m, k, 180, 0, 0, 22)
     # -- the transepts: a tall gable with a great round window, on both long sides
@@ -159,14 +163,13 @@ def basilique(far):
     for i in range(st): y = -up + up * (i + 1) / st; bx(m, -17.5, 17.5, y - up / st - (.6 if i == 0 else 0), y, z0 - 1.0 - (st - i) * 5.4 / st, z0 + .1, WHIL if i % 2 else WHITE, sides=i % 2 == 0 or far)
     m.quad((-17, 0, z1), (17, 0, z1), (17, 0, z0 - 1), (-17, 0, z0 - 1), WHID)
     # -- the light on it: the last gold on what looks west, a soft floodlight from below
-    def lit(x, y, z): a = .10 + .16 * max(0, 1 - y / 26); b = .17 * max(0, 1 - abs(y - 45) / 8) + .13 * max(0, 1 - abs(y - 66) / 13); return a + b + .04
-    light(m, lit, 0, '#ffdca6', .22); return m
+    light(m, lit(far), 0, '#ffd08a', .55 if far else .25); return m
 def coupole(far):      # a small dome on its square tower, one model placed four times (outward sides: −z and −x)
     m = M(72); lx(m, -6.6, 6.6, 29, 34.5, -6.6, 6.6, WHITE); lx(m, -7.0, 7.0, 34.1, 34.9, -7.0, 7.0, WHIL)
     if not far:
         for d in (0, 90): j = len(m.V); corbels(m, -6.2, 6.2, 33.9, -6.6, 1.5, far); [window(m, x, 1.3, 30.6, 32.0, -6.6, far, .2, .2, sill=False, glow=.2) for x in (-3.4, 0, 3.4)]; turn(m, j, d)
-    turret(m, 34.9, 5.6, 8.4, 14.2, 20 if not far else 10, far, 10); light(m, lambda x, y, z: .05 + .17 * max(0, 1 - abs(y - 38) / 8), 0, '#ffdca6', .22); return m
-DOMES = [['cm_coupole', a * 17.4, 0, 1.6 + b * 17.0, {(1, -1): 270, (-1, -1): 0, (-1, 1): 90, (1, 1): 180}[a, b]] for a in (-1, 1) for b in (-1, 1)]      # (placed with it: montmartre.py)
+    turret(m, 34.9, 5.6, 8.4, 14.2, 20 if not far else 10, far, 10); light(m, lambda x, y, z: .05 + .17 * max(0, 1 - abs(y - 38) / 8) + .16 * far, 0, '#ffd08a', .55 if far else .25); return m
+DOMES = [['cm_coupole', a * 17.4, 0, 1.6 + b * 17.0, {(1, -1): 270, (-1, -1): 0, (-1, 1): 90, (1, 1): 180}[a, b]] for a in (-1, 1) for b in (-1, 1)] + [['cm_flanc', -q * 24, 0, 1, q * 90] for q in (-1, 1)]      # (placed with it: montmartre.py)
 def balus1(m, r, y): bx(m, -.10, .10, y, y + .8, -r - .1, -r + .1, WHIL, top=False); bx(m, -.4, .4, y + .8, y + 1.0, -r - .18, -r + .12, WHIL)
 def horseman(m, far):      # a rider in green bronze, about 3.4 m with his plinth off
     s = 7 if not far else 4; c = BRONZE; m.lathe(0, 1.35, -.95, [(.03, 0), (.40, .25), (.44, 1.0), (.46, 1.7), (.02, 2.0)], s, c, axis=(0, 0, 1)); [m.rod((x, 1.3, z), (x * 1.1, 0, z + d), .14, .08, 4, c) for x, z, d in ((-.25, -.7, -.35), (.25, -.65, .1), (-.25, .75, .1), (.25, .75, -.1))]
@@ -240,6 +243,12 @@ def assis(kind):      # four or five sitting on the steps, watching the race and
         for i, (x, z, r) in enumerate((((-1.5, 0, 6), (-.9, .05, -8), (.4, .0, 10), (1.05, .06, -14), (2.2, -.02, 4)), ((-1.2, 0, -10), (-.5, .04, 14), (.75, 0, 0), (1.6, .05, -6)))[kind]): person(m, x, -.42, z, r, T[(i * 3 + kind) % 7], L[(i + kind) % 4], (i + kind) % 4, ('#3a2a20', '#c9a25a', '#1f1a18', '#8a4a24')[(i * 2 + kind) % 4], sit=1, hands=(((-.10, .92, -.34), (.10, .92, -.34)), ((-.16, .95, -.40), (.30, 1.35, -.32)))[(i + kind) % 3 == 0], far=far, hat='#e6cf9a' if (i + kind) % 4 == 3 else None)
         return m
     return f
+def rempart(far):      # 4 m of the hill's old retaining wall, 3.4 m, a buttress, ivy hanging over it, flowers along its top
+    m = M(94); H = 3.4; wall(m, -2.02, 2.02, -1.2, H, 0, OLD, .74); bx(m, -2.02, 2.02, H, H + .22, -.14, .5, OLDL, under=True); bx(m, 1.55, 2.0, -1.2, H - .7, -.5, 0, OLD, top=False); slope(m, 1.55, 2.0, H - .7, H - .2, -.5, 0, OLDL)
+    if not far:
+        for y in np.arange(-.2, H - .1, .42): R(m, -2.02, 2.02, y, y + .035, -.012, OLDD); [R(m, x, x + .035, y, y + .42, -.012, OLDD) for x in np.arange(-1.9 + .35 * (int(y * 7) % 2), 1.5, .92)]
+    for i in range(9 if not far else 3): x = -1.8 + 3.4 * m.R.random(); m.ball(x, H + .1 - 1.3 * m.R.random() ** 2, -.02, m.R.uniform(.24, .42) * (1.5 if far else 1), tint2('#4f7038', m.R.uniform(.8, 1.15)), 6 if not far else 5, sy=1.1)
+    m.box(0, H + .22, .3, 4.02, .42, .5, '#4c6a34'); [m.ball(-1.9 + 3.8 * (i + .5) / (11 if not far else 4), H + .68, .18, .13 if not far else .24, ('#e23d4f', '#f2a2b8', '#f4efe4', '#b65ac0')[i % 4], 4) for i in range(11 if not far else 4)]; return m
 def cat(m, x, y, z, yaw=0, k=1.0, c='#1d1b1e'):      # sitting, its tail down over the edge
     j = len(m.V); m.lathe(0, 0, .02, [(.13, 0), (.14, .08), (.10, .24), (.075, .33), (.03, .37)], 7, c, axis=(0, 1, -.16)); m.ball(0, .42, -.07, .082, c, 7); [m.lathe(q * .05, .47, -.06, [(.035, 0), (.002, .075)], 4, c) for q in (-1, 1)]; [m.ball(q * .032, .43, -.145, .013, '#e8d860', 4, 1) for q in (-1, 1)]; [m.rod((q * .05, .2, -.08), (q * .05, 0, -.13), .032, .028, 4, c) for q in (-1, 1)]
     T = [(.05, .04, .12), (.18, .0, .10), (.24, -.12, -.02), (.25, -.30, -.10), (.19, -.42, -.12), (.12, -.44, -.12)]; [m.rod(a, b, .026, .022, 4, c) for a, b in zip(T, T[1:])]; turn(m, j, yaw, x, y, z, (k, k, k))
@@ -334,10 +343,10 @@ def eglise(far):      # the old parish church, 40 m: its round choir at the fron
     m.rod((0, H + 16.8, 0), (0, H + 18.6, 0), .06, .05, 4, IRON); m.box(0, H + 17.8, 0, .7, .08, .08, IRON); turn(m, k, 0, W + .4, 0, -6)
     light(m, lambda x, y, z: .20 * max(0, 1 - y / 9), 0); return m
 def tint2(c, k): return '#%02x%02x%02x' % tuple(int(v) for v in tint(c, k))
-def balus(far):      # 4 m of white balustrade with its pier, above the roofs of the city
-    m = M(104); bx(m, -2.0, 2.0, -1.2, .30, -.26, .26, WHID); m.quad((-2, -1.2, .26), (2, -1.2, .26), (2, .3, .26), (-2, .3, .26), WHID); balusters(m, -1.65, 1.65, .30, 0, far, .82, WHIL, step=.40)
-    for z in (-1, 1): k = len(m.V); bx(m, 1.65, 2.35, .3, 1.26, -.33, 0, WHIL, top=False); z > 0 and turn(m, k, 180, 4.0)
-    m.box(2.0, 1.26, 0, .84, .14, .84, WHIL); light(m, lambda x, y, z: .10); return m
+def balus(far):      # 4 m of stone balustrade with its pier, above the roofs of the city
+    m = M(104); a, b, c = '#b5a78c', '#c6b99e', '#d0c4aa'; bx(m, -2.02, 2.02, -1.2, .26, -.22, .22, a); m.quad((-2.02, -1.2, .22), (2.02, -1.2, .22), (2.02, .26, .22), (-2.02, .26, .22), a); balusters(m, -1.74, 1.74, .26, 0, far, .80, b, step=.36)
+    m.box(2.0, .2, 0, .52, .92, .52, b); m.box(2.0, 1.12, 0, .64, .10, .64, c); light(m, lambda x, y, z: .05); return m
+
 
 
 # ---------------------------------------------------------------------------------------------------------------- the red cabaret, the mills
@@ -353,7 +362,12 @@ def sails(R_, arms, blade, cols, far, bulbs, w=1.7):      # four sails about the
 def turn3(m, k, deg):      # about z
     a = math.radians(deg); c, s = math.cos(a), math.sin(a)
     for i in range(k, len(m.V)): x, y, z = m.V[i]; m.V[i] = np.array([x * c - y * s, x * s + y * c, z]); x, y, z = m.N[i]; m.N[i] = np.array([x * c - y * s, x * s + y * c, z])
-RED, REDD, CREAM, CREAD = '#c22a26', '#8e1b1c', '#f3e2bd', '#dcc596'
+MILLX = 7.6      # the red mill stands towards that end of its house
+TURN = 38      # degrees: how far both mills are turned towards who comes up the road
+def about(m, k, zc):
+    for i in range(k, len(m.V)): m.V[i] = m.V[i] - [0, 0, zc]
+    turn(m, k, -TURN, 0, 0, zc)
+RED, REDD, CREAM = '#a82420', '#741617', '#d9c290'
 def bulb(m, x, y, z, r, far, col='#fff0c0'): m.lathe(x, y, z, [(.004, -r), (r, 0), (.004, r)], 4 if not far else 3, col, 1)
 def bulbs(m, a, b, step, far, r=.10, z=0, col='#fff0c0'):
     a, b = np.array(a, float), np.array(b, float); n = max(1, round(np.linalg.norm(b - a) / (step if not far else step * 2.2)))
@@ -371,18 +385,26 @@ def rouge(far):      # the cabaret on the corner: a cream front of arches and bu
     # the canopy all along, bulbs under and before it, two rows
     bx(m, -L, L, 4.75, 5.35, -2.5, 0, CREAM, .30, under=True); bx(m, -L - .06, L + .06, 5.35, 5.5, -2.62, 0, GILT, .3); m.quad((-L, 4.74, 0), (-L, 4.74, -2.5), (L, 4.74, -2.5), (L, 4.74, 0), '#ffe0a0', .75); bulbs(m, (-L, 5.05, -2.56), (L, 5.05, -2.56), .52, far, .085)
     not far and [bulbs(m, (x, 4.68, -2.2), (x, 4.68, -.5), .55, far, .07) for x in np.linspace(-L + 1, L - 1, 19)]; bulbs(m, (-L, H + .42, -.5), (L, H + .42, -.5), .7, far, .10)
-    bx(m, -L + 2.5, L - 2.5, H + .3, H + 1.9, -.15, .3, RED); bx(m, -L + 2.3, L - 2.3, H + 1.9, H + 2.15, -.25, .4, CREAM); [write(m, t, x, H + .62, -.17, .98, '#ffe9b0', 1, 9, px=9) if not far else R(m, x - 2.6, x + 2.6, H + .8, H + 1.5, -.17, '#ffe9b0', .7) for t, x in (('BAL', 11.2), ('CABARET', -10.6))]
+    bx(m, -L + 1, L - .8, H + .3, H + 1.9, -.15, .3, RED); bx(m, -L + .8, L - .6, H + 1.9, H + 2.15, -.25, .4, CREAM); [write(m, t, x, H + .62, -.17, .98, '#ffe9b0', 1, 9, px=9) if not far else R(m, x - 2.6, x + 2.6, H + .8, H + 1.5, -.17, '#ffe9b0', .7) for t, x in (('BAL', 14.9), ('CABARET', -7.4))]
     # posters on the pavement side
     for x, c, c2 in ((-13.9, '#f0c446', '#b3202a'), (-9.9, '#f4ead2', '#1f4e6b'), (10.0, '#f4ead2', '#b3202a'), (13.9, '#8fb6c0', '#2b2f45')): bx(m, x - .62, x + .62, 1.0, 2.9, -.34, 0, GILT, .15); R(m, x - .54, x + .54, 1.08, 2.82, -.36, c, .4); pane(m, x, .5, 1.4, 2.1, -.37, c2, .4, 6)
     # the mill: eight sides, red, a balcony, a cream cap, a door of light; its sails are a piece of their own (hub at 0, 21.6, −4.3)
     k = len(m.V); s = 8; m.lathe(0, H, 0, [(4.6, 0, REDD), (4.5, .4, RED), (3.1, 8.6, RED), (3.1, 8.6), (3.7, 8.8, CREAM), (3.7, 9.4, CREAM), (3.0, 9.4, RED), (2.7, 12.0, RED)], s, RED); m.lathe(0, H + 12.0, 0, [(3.1, 0, CREAM), (3.0, .4, CREAM), (2.5, 1.9, REDD), (1.3, 3.2, REDD), (.02, 3.9, REDD)], s, REDD); turn(m, k, 22.5, 0, 0, 1.5)
+    k2 = k
     for i in range(s): a = i / s * 6.28318; [bulbs(m, (math.cos(a + .3927) * 4.62, H + .5, 1.5 + math.sin(a + .3927) * 4.62), (math.cos(a + .3927) * 3.2, H + 8.6, 1.5 + math.sin(a + .3927) * 3.2), .62, far, .09)]
     a = np.linspace(0, 6.283, 25 if not far else 13)[:-1]; [bulb(m, math.cos(t) * 3.8, H + 9.55, 1.5 + math.sin(t) * 3.8, .14 if not far else .2, far) for t in a]
     for y, w in ((H + 2.0, 1.3), (H + 5.4, 1.0)): j = len(m.V); pane(m, 0, w, 0, 1.3, 0, '#ffd890', .95, 6); hood(m, 0, w, .2, 1.3, -.15, .1, CREAM, 6); turn(m, j, 0, 0, y, 1.5 - (4.5 - (y - H) * .165) * .924 - .12)
-    m.lathe(0, 21.6, 0, [(.42, -4.0), (.42, 1.5)], 8, REDD, axis=(0, 0, 1)); light(m, lambda x, y, z: (.30 - .1 * abs(y - 3) / 5) if z < 1 and y < H else .20, 0, AMBER, .1); return m
+    m.lathe(0, 21.6, 0, [(.42, -4.0), (.42, 1.5)], 8, REDD, axis=(0, 0, 1)); about(m, k2, 1.5)
+    for i in range(k2, len(m.V)): m.V[i] = m.V[i] + [MILLX, 0, 0]
+    k = len(m.V); W = D / 2 - .05      # (the flank who comes up the boulevard sees: three great arches with bills in them, pilasters, bulbs)
+    for x in (-4.7, 0, 4.7):
+        pane(m, x, 3.0, .9, 5.2, -.05, '#ffcf86', .8, 9, '#ffe6b4'); hood(m, x, 3.0, .34, 5.2, -.3, 0, CREAM, 9 if not far else 5); [bx(m, *sorted((x + e * 1.5, x + e * 1.84)), .7, 5.2, -.3, 0, CREAM) for e in (-1, 1)]; not far and ([R(m, x + e - .04, x + e + .04, .9, 6.2, -.09, REDD) for e in (-.5, .5)], [R(m, x - 1.5, x + 1.5, y, y + .08, -.09, REDD) for y in (2.4, 3.8, 5.15)])
+        pane(m, x, 1.7, 8.0, 8.9, -.05, '#ffc97a', .7, 7, '#ffe0a8'); hood(m, x, 1.7, .24, 8.9, -.24, 0, CREAM, 7 if not far else 4); bulbs(m, (x - 1.9, 7.3, -.35), (x + 1.9, 7.3, -.35), .5, far, .085)
+    for x in (-7.05, -2.35, 2.35, 7.05): bx(m, x - .34, x + .34, 0, H - .5, -.24, 0, CREAM); bx(m, x - .46, x + .46, H - 1.3, H - .5, -.4, 0, GILT, .25)
+    bx(m, -W, W, 7.0, 7.25, -.4, 0, CREAM, under=True); bulbs(m, (-W, H + .42, -.35), (W, H + .42, -.35), .7, far, .10); turn(m, k, -90, L, 0, D / 2); light(m, lambda x, y, z: (.30 - .1 * abs(y - 3) / 5) if z < 1 and y < H else .20, 0, AMBER, .1); return m
 WOOD, WOODD, WOODL = '#8a7358', '#5f4d3a', '#a88e6c'
 def moulin(far):      # the wooden mill on its mound of a house, the garden wall and gate under it, the cat on the eaves; hub at (0, 15.6, −3.7)
-    m = M(112); W, D, H = 9.0, 8.5, 5.0; PL = '#e9dfc8'
+    m = M(112); W, D, H = 9.0, 8.5, 5.0; PL = '#cdbb93'
     lx(m, -W, W, -2.5, H, 0, D, PL); wall(m, -W, W, -2.5, H, 0, PL, .85); bx(m, -W, W, -2.5, .7, -.12, 0, '#a89c86')
     for x, w, g in ((-6.6, 1.5, 1), (-3.4, 1.5, 1), (3.4, 1.5, 1), (6.6, 1.5, 1)): R(m, x - w / 2, x + w / 2, 1.3, 3.5, -.04, '#ffcf86', .8, 0, '#ffe2b0'); [bx(m, x + e * (w / 2 + .42) - .38, x + e * (w / 2 + .42) + .38, 1.2, 3.6, -.10, 0, '#3f6a5c') for e in (-1, 1)]; not far and (R(m, x - .04, x + .04, 1.3, 3.5, -.07, '#f4ecd8'), R(m, x - w / 2, x + w / 2, 2.6, 2.68, -.07, '#f4ecd8'), bx(m, x - w / 2, x + w / 2, 1.0, 1.25, -.4, 0, '#7a4a2c'), [m.ball(x - .6 + i * .3, 1.35, -.25, .13, ('#e23d4f', '#f2a2b8', '#d8452e')[i % 3], 4) for i in range(5)])
     pane(m, 0, 1.9, 0, 2.6, -.05, '#6b3a24', .1, 8); hood(m, 0, 1.9, .3, 2.6, -.25, 0, '#cdbfa4', 8); m.ball(0, 3.9, -.35, .16, WARM, 6, 1); bx(m, -W - .3, W + .3, H, H + .25, -.55, 0, WOODD, under=True)
@@ -396,7 +418,7 @@ def moulin(far):      # the wooden mill on its mound of a house, the garden wall
     j = len(m.V); R(m, -.5, .5, H + 6.4, H + 7.8, -b - .03, '#ffc97a', .85); bx(m, -.65, .65, H + 6.2, H + 6.4, -b - .2, -b, WOODL); turn(m, j, 0, 0, 0, zc)
     for q in (-1, 1): m.quad((q * (b + .45), H + 12.3, zc - b - .8), (q * (b + .45), H + 12.3, zc + b + .4), (0, H + 15.2, zc + b + .4), (0, H + 15.2, zc - b - .8), WOODD, both=True)
     for z in (zc - b, zc + b): m.add([(b, H + 12.6, z), (-b, H + 12.6, z), (0, H + 15, z)], [(0, 0, -1 if z < zc else 1)] * 3, rgb(WOOD), [0, 1, 2] if z < zc else [0, 2, 1])
-    m.rod((0, H + 10.6, zc - b), (0, H + 10.6, -1.0), .26, .26, 6, WOODD); [m.rod((x, H + 4.6, zc + b), (x * 1.2, .5, D + 3.4), .12, .12, 4, WOODD) for x in (-.6, .6)]
+    m.rod((0, H + 10.6, zc - b), (0, H + 10.6, -1.0), .26, .26, 6, WOODD); about(m, k, zc)
     cat(m, 5.4, H + .27, -.38, 14, 1.5); light(m, lambda x, y, z: .22 * max(0, 1 - y / 7) + .10, 0); return m
 
 
@@ -426,6 +448,16 @@ def portail(far):      # the great gates, 11 m, open: iron and gold, two lamps o
         turn(m, j, 62 * q if q > 0 else 180 - 62, q * 3.1, 0, 0)
     A = np.linspace(0, np.pi, 13 if not far else 7); p = lambda t, r: (-math.cos(t) * (3.4 + r), 5.6 + math.sin(t) * (1.3 + r), 0); [m.rod(p(a, 0), p(b, 0), .06, .06, 4, I) for a, b in zip(A, A[1:])]; [m.rod(p(a, .45), p(b, .45), .05, .05, 4, GILT) for a, b in zip(A, A[1:])]; [m.ball(*p(a, .22), .13, GILT, 5, .4, .6) for a in A[1:-1]]; m.ball(0, 7.75, 0, .34, WARM, 8, 1); m.lathe(0, 8.05, 0, [(.3, 0), (.1, .3), (.02, .8)], 6, GILT, .4, .6)
     return m
+def bacs(kind):      # five crates of a stall, heaped up; the market's fourteen stalls take them in turn
+    def f(far):
+        m = M(121 + kind); K = (('#d8452e', '#f0a03a', '#7aa04a', '#e8c84a', '#8a3a5a'), ('#7aa04a', '#e9e2cc', '#d8452e', '#c98a42', '#e8c84a'))[kind]
+        for u, c in enumerate(K):
+            x = -1.2 + u * .6; m.box(x, 0, 0, .54, .12, .98, '#a88456')
+            if far: m.box(x, .1, 0, .46, .12, .88, c, glow=.10)
+            else: [m.lathe(x - .13 + .26 * (t % 2), .10, -.33 + .22 * (t // 2), [(.13, 0), (.11, .10), (.01, .15)], 5, c, .10) for t in range(8)]
+        return m
+    return f
+HALLE = [[f'cm_bacs{1 + (i + (q > 0)) % 2}', -13 + 26 * (i + .5) / 7, .85, q * 1.75, 180 if q > 0 else 0] for q in (-1, 1) for i in range(7)]
 def halle(far):      # the little covered market on the promenade: green iron, a glass roof with a raised light, stalls heaped up under the lamps; 26 × 7 m, open on every side
     m = M(123); L, W, H = 13, 3.4, 4.3; G, GD = '#3f7a62', '#2c5a48'; n = 7
     lx(m, -L - .3, L + .3, -.05, .10, -W - .3, W + .3, KERB)
@@ -443,14 +475,10 @@ def halle(far):      # the little covered market on the promenade: green iron, a
     for q in (-1, 1):
         for i in range(n):
             x = -L + 2 * L * (i + .5) / n; lx(m, x - 1.5, x + 1.5, .1, .85, q * 1.75 - .55, q * 1.75 + .55, ('#8a6a48', '#7a5a3a')[i % 2]); m.ball(x, 3.0, q * 1.75, .13, WARM, 6 if not far else 4, 1); m.rod((x, 3.1, q * 1.75), (x, H + .6, q * 1.75), .012, .012, 3, '#22302a')
-            for u in range(5):
-                c = K[(i * 3 + u + (q > 0) * 2) % 7]; xx = x - 1.2 + u * .6
-                if far: m.box(xx, .85, q * 1.75, .5, .22, .9, c, glow=.10); continue
-                m.box(xx, .85, q * 1.75, .54, .12, .98, '#a88456'); [m.lathe(xx - .13 + .26 * (t % 2), .95, q * 1.75 - .33 + .22 * (t // 2), [(.13, 0), (.11, .10), (.01, .15)], 5, c, .10) for t in range(8)]
             if i % 2 == (q > 0): person(m, x, .1, q * .7, 180 if q > 0 else 0, ('#e9e2d2', '#4a6a8a', '#7a3a3a', '#5a7a4a')[(i + (q > 0)) % 4], '#3a3a42', i % 4, far=far)
     return m
 def theatre(far):      # a theatre front against the houses, 15 m: a canopy of bulbs, five doors of light, the board, columns and tall windows over it, masks in the gable
-    m = M(124); L, H = 7.6, 13.4; ST, SL, SD = '#e6d8ba', '#f4e9cf', '#bda983'; k0 = 0; lx(m, -L, L, 0, H, -.7, .4, ST); wall(m, -L, L, 0, H, -.7, ST, .9); bx(m, -L - .25, L + .25, H, H + .7, -1.3, .4, SL, under=True); bx(m, -L - .1, L + .1, 4.9, 5.3, -1.0, -.7, SL, under=True)
+    m = M(124); L, H = 7.6, 13.4; ST, SL, SD = '#cdbc98', '#dccdaa', '#a5916c'; k0 = 0; lx(m, -L, L, 0, H, -.7, .4, ST); wall(m, -L, L, 0, H, -.7, ST, .9); bx(m, -L - .25, L + .25, H, H + .7, -1.3, .4, SL, under=True); bx(m, -L - .1, L + .1, 4.9, 5.3, -1.0, -.7, SL, under=True)
     m.add([(L * .72, H + .7, -.9), (-L * .72, H + .7, -.9), (0, H + 3.3, -.9)], [(0, 0, -1)] * 3, rgb(ST), [0, 1, 2]); [m.quad((q * L * .76, H + .65, -1.2), (0, H + 3.5, -1.2), (0, H + 3.5, .4), (q * L * .76, H + .65, .4), SL, both=True) for q in (-1, 1)]
     m.ring(0, H + 1.65, -1.0, .72, .12, 16 if not far else 8, GILT, sides=4); m.K[-1] = m.K[-1]; pane(m, 0, .9, H + 1.2, H + 1.65, -.95, '#ffe0a0', .8, 6); [m.rod((q * .35, H + 1.0, -1.05), (q * 1.6, H + 1.25, -1.0), .10, .03, 4, GILT) for q in (-1, 1)]
     for i in range(5):
@@ -467,11 +495,11 @@ def theatre(far):      # a theatre front against the houses, 15 m: a canopy of b
 
 def main():
     L = Land(); only = sys.argv[1:]
-    J = [('cm_basilique', basilique, 6000), ('cm_coupole', coupole, 6000), ('cm_parvis', parvis(L), 900), ('cm_place', place(L), 800), ('cm_eglise', eglise, 900, 0, [14, '#ffc27a', .5]), ('cm_balus', balus, 380),
+    J = [('cm_basilique', basilique, 6000), ('cm_coupole', coupole, 6000), ('cm_flanc', flanc, 6000), ('cm_parvis', parvis(L), 900), ('cm_place', place(L), 800), ('cm_eglise', eglise, 900, 0, [14, '#ffc27a', .5]), ('cm_balus', balus, 380),
          ('cm_rouge', rouge, 1100, 0, [26, '#ff9a5c', 1.1]), ('cm_ailes', lambda f: sails(9.4, '#e8d6b0', 'x', ('#d8322c', '#f3e2bd'), f, True), 1100), ('cm_moulin', moulin, 700, 0, [13, '#ffc27a', .7]), ('cm_voiles', lambda f: sails(9.2, WOODD, 'x', ('#efe6d0', '#e2d6bc'), f, False, 1.8), 700),
-         ('cm_rotonde', rotonde, 700, .7, [16, '#ffcf90', .8]), ('cm_grille', grille_or, 260), ('cm_portail', portail, 420, 0, [13, '#ffd89a', .9]), ('cm_halle', halle, 520, 0, [19, '#ffcf8a', 1.0]), ('cm_theatre', theatre, 640, 0, [20, '#ffc880', 1.1]),
+         ('cm_rotonde', rotonde, 700, .7, [16, '#ffcf90', .8]), ('cm_grille', grille_or, 260), ('cm_portail', portail, 420, 0, [13, '#ffd89a', .9]), ('cm_halle', halle, 520, 0, [19, '#ffcf8a', 1.0]), ('cm_bacs1', bacs(0), 160), ('cm_bacs2', bacs(1), 160), ('cm_theatre', theatre, 640, 0, [20, '#ffc880', 1.1]),
          ('cm_parasol1', parasol('#f6efe0', '#f6efe0'), 260, .5, [6.5, '#ffcc88', .8]), ('cm_parasol2', parasol('#c8382e', '#f6efe0'), 260, .5, [6.5, '#ffcc88', .8]), ('cm_guinguette', guinguette, 420, 0, [11, '#ffc87c', .8]), ('cm_peintre1', peintre(0), 150, .6), ('cm_peintre2', peintre(1), 150, .6), ('cm_peintre3', peintre(2), 150, .6),
-         ('cm_etal1', etal(0), 260, .8, [7, '#ffcf8a', .8]), ('cm_etal2', etal(1), 260, .8, [7, '#ffcf8a', .8]), ('cm_accordeon', accordeon, 150, .6), ('cm_assis1', assis(0), 160), ('cm_assis2', assis(1), 160), ('cm_chat', chat, 120), ('cm_groupe1', groupe(0), 160), ('cm_groupe2', groupe(1), 160), ('cm_vigne', vigne, 170), ('cm_muret', muret, 220)]
+         ('cm_etal1', etal(0), 260, .8, [7, '#ffcf8a', .8]), ('cm_etal2', etal(1), 260, .8, [7, '#ffcf8a', .8]), ('cm_accordeon', accordeon, 150, .6), ('cm_assis1', assis(0), 160), ('cm_assis2', assis(1), 160), ('cm_chat', chat, 120), ('cm_groupe1', groupe(0), 160), ('cm_groupe2', groupe(1), 160), ('cm_vigne', vigne, 170), ('cm_muret', muret, 220), ('cm_rempart', rempart, 260)]
     out = P('models/paris/montmartre.json')
     if only: O = json.load(open(out)); ASSETS.update(O['assets']); REACH.update(O['reach']); FOOT.update(O['foot']); GLOW.update(O['glow'])
     for q in J:
