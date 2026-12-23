@@ -59,6 +59,7 @@ export function planHomes(cfg, { frameAt, index, dist, heightAt = () => 0, build
   const stand = (asset, x, z, fx, fz, o = {}) => {
     const a = M[asset], w = a.w * (o.sx || 1), d = a.d * (o.sz || 1), r = rect(x, z, fx, fz, w, d), g = ground(r); if (!o.force && (g.hi - g.lo > DIG + (o.steep || .5) || onRoad(r) || !free(r, o.gap ?? .4))) return null;
     const q = { asset, x, z, y: Math.min(g.hi, g.lo + DIG) + .02, rot: Math.atan2(-fx, -fz), sx: o.sx || 1, sy: o.sy || 1, sz: o.sz || 1, paint: o.paint || paintAt(x, z), s: o.s, fx, fz, w, d, cls: a.cls };
+    if (o.force && g.hi - q.y > a.h * (o.sy || 1) * .72) return null;   // (inside the rock: only bits of its roof would show — Patios, km 1.5)
     // [route audit, 23 Dec 2026] a mapped house below its road stands by its front door, on a stone foot down to the ground: set on the lowest ground under it, its roof lay at the riders' shoulders (Sydney's terraces, Valle Sagrado's finish)
     if (o.force && index.nearest(x, z, 40)) { const front = Math.max(...[-.35, 0, .35].map((k) => heightAt(x + fx * 1.4 - fz * w * k, z + fz * 1.4 + fx * w * k))) - .12, up = Math.min(front, g.lo + 7); if (up - q.y > .5) { q.y = up; plinths.push({ x: r.x, z: r.z, ux: r.ux, uz: r.uz, w: w - .1, d: d - .1, y0: g.lo - .8, y1: up - .6 }); } }
     houses.push(q); taken.push(r); return q;

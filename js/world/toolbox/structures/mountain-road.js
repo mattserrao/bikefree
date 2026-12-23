@@ -80,7 +80,9 @@ export class MountainRoad {
     const built = new Builder();
     this.cars = [];
     for (const b of this.cfg.buildings || []) this._building(b, built);
-    for (const p of this.cfg.parking || []) this._parking(p, built);
+    // the car parks are a mesh of their own, in plain paint: in the lodges' mesh the cars wore its stone (route audit, 23 Dec 2026)
+    const parked = new Builder(); for (const p of this.cfg.parking || []) this._parking(p, parked);
+    if (parked.pos.length) { const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .55, side: THREE.DoubleSide }); this.disposables.push(paint); this._mesh(parked.build(), 'Parked cars', paint); }
     this._snowbanks(this.cfg.snowbanks || [], built);
     if (built.pos.length) this._mesh(built.build(), 'Lodges and visitor centres');
     this._islandTrees();

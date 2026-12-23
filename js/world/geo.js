@@ -2,7 +2,7 @@
 // Pure functions (tested in Node).
 // [review 27 Nov] The local frame and the route index live in the toolbox's core (toolbox/core/geo.js), re-exported here.
 import { EARTH_R } from './toolbox/core/geo.js';
-export { EARTH_R, makeProjection, makeRouteIndex } from './toolbox/core/geo.js';
+export { EARTH_R, makeProjection, makeRouteIndex, roadNear } from './toolbox/core/geo.js';
 
 // ---- Tile sources and level-of-detail rules (shared by the live terrain and offline downloads) ----
 export const DEM_URL = (z, x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
