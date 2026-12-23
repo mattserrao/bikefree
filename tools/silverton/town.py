@@ -29,6 +29,6 @@ def apply(S, api):
     S['treeRows'] = [api['row'](590, 3200, 9.6, 'both', ('redgum1', 'mulga0', 'redgum1'), 34, scale=.75), api['row'](SIL - 320, SIL + 420, 10.5, 'both', ('redgum1', 'mulga0'), 58, scale=.85), *S['treeRows'][1:]]
     # km 1.3: a stone house where a long blank one stood on the rise
     P.append(put('au_tank', 1352, 'right', 47, clearM=30)); H['place'] = [{'asset': 'ob_stone', 'atM': 1330, 'side': 'right', 'offM': 24}]
-    S['treeRows'] += [api['row'](1180, 1760, l, 'right', ('mulga0', 'mulga1', 'redgum1'), e, scale=.95, gap=.25) for l, e in ((21, 37), (33, 46), (48, 41))]
+    S['treeRows'] += [api['row'](1180, 1760, l, 'right', ('mulga0', 'mulga1', 'redgum1'), e, scale=.95, gap=.25) for l, e in ((21, 37), (33, 46))]
     # km 2.0–2.2: the west end's own corner, a pub and a few shops, halfway along the houses
-    for sd, L in (('right', (('au_pub', 2046), ('sv_shop1', 2063.2), ('sv_shop0', 2075.3), ('sv_shop2', 2087.2))), ('left', (('sv_shop2', 2050), ('sv_shop0', 2061.9), ('sv_shop1', 2074)))): P.extend(put(a, m, sd, 17.4 if a == 'au_pub' else 16.6, clearM=15, roadYM=.08) for a, m in L)
+    for sd, L in (('right', (('au_pub', 2046), ('sv_shop1', 2063.2), ('sv_shop0', 2075.3), ('sv_shop1', 2087.4))), ('left', (('sv_shop1', 2050), ('sv_shop0', 2062.1), ('sv_shop1', 2074.2)))): P.extend(put(a, m, sd, 17.4 if a == 'au_pub' else 16.6, clearM=15, roadYM=.08) for a, m in L)
