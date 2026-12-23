@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 from pittsburgh_kit import M, P, rgb, ROOT
 from pghoakland.oakland_kit import R, bx
-LIME, LIMD, LIMS, LIML = '#e6d5b6', '#c9b48f', '#a08c6c', '#f3e6cb'      # limestone: face, joints, deep shade, lit edge
+LIME, LIMD, LIMS, LIML = '#cdb795', '#a78f69', '#6f5a40', '#e2cfaa'      # limestone: face, joints, deep shade, lit edge
 GRANI, KERB, PAVE, PAVD, SLAB = '#8f8a84', '#c4bcae', '#b4aa9a', '#9d9385', '#cbbfa9'
 IRON, BRONZE, GILT, GREEN = '#23302c', '#3f5a4c', '#d9a83e', '#2f4d3c'
 WARM, AMBER, BLUE, WHITE, RED = '#ffe0a8', '#ffb760', '#23418f', '#f4f1ea', '#c8283a'
@@ -29,11 +29,11 @@ def keep(name, f, reach=300, foot=0, glow=None):
 def turn(m, n, deg=0, x=0, y=0, z=0, k=(1, 1, 1)):      # what was added since vertex n: scaled, turned about y, moved
     a = math.radians(deg); c, s = math.cos(a), math.sin(a)
     for i in range(n, len(m.V)): u, v, w = np.array(m.V[i]) * k; m.V[i] = np.array([u * c + w * s + x, v + y, w * c - u * s + z]); u, v, w = m.N[i]; m.N[i] = np.array([u * c + w * s, v, w * c - u * s])
-def light(m, f, n=0, warm=AMBER, tint=.3):      # light thrown on stone: f(x, y, z) → glow
-    w = rgb(warm)
+def light(m, f, n=0, warm='#ff9c38', tint=.55, high=None):      # light thrown on stone from lamps at its foot: f(x, y, z) → glow. What looks down or to one side takes more, what looks up or away less, so that carving reads; the foot amber, the top pale
+    w, c = rgb(warm), rgb('#ffe6c4'); top = high or max(1, max(v[1] for v in m.V[n:]))
     for i in range(n, len(m.V)):
         if m.K[i][0] > 60: continue
-        g = max(0, min(1, f(*m.V[i]))); m.K[i] = (round(255 * g), m.K[i][1], m.K[i][2], 0); m.C[i] = np.clip(m.C[i] * (1 - tint * g) + w * (np.mean(m.C[i]) / 205) * tint * g, 0, 255)
+        u, v, q = m.N[i]; g = max(0, min(1, f(*m.V[i]))) * max(.12, min(1.5, .78 + .46 * u - .42 * v - .16 * q * (1 if m.V[i][2] < 0 else -1))); t = min(1, max(0, m.V[i][1] / top)) ** .8; h = w * (1 - t) + c * t; m.K[i] = (round(255 * min(1, g)), m.K[i][1], m.K[i][2], 0); m.C[i] = np.clip(m.C[i] * (1 - tint) + h * (np.mean(m.C[i]) / 200) * tint, 0, 255) if g > .02 else m.C[i]
 def lx(m, x0, x1, y0, y1, z0, z1, c, glow=0): m.box((x0 + x1) / 2, y0, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, c, glow=glow)
 def disc(m, x, y, z, r, c, seg, glow=0, gloss=0): m.lathe(x, y, z, [(r, 0), (.01, .001)], seg, c, glow, gloss)
 def archface(m, half, spr, top, z, col, n, W=None):      # the wall over a round arch, looking out along −z
@@ -146,7 +146,7 @@ def arc(far):
             if not far:
                 G = np.random.default_rng(d + q + 200)
                 for c in range(3):
-                    for r_ in range(16): x = q * (B + 1.0 + c * 2.1); w = G.uniform(.5, .85); R(m, x - w, x + w, 4.6 + r_ * .85, 4.95 + r_ * .85, z - .03, LIMS)
+                    for r_ in range(16): x = q * (B + 1.0 + c * 2.1); w = G.uniform(.45, .8); R(m, x - w, x + w, 5.6 + r_ * .5, 5.74 + r_ * .5, z - .03, '#8d7552')
         archface(m, B, SB, SA, z, LIME, n); archring(m, B, .8, SB, z - .2, z, LIML, n); bx(m, -Y, Y, SA - .9, SA, z - .35, z, LIML, under=True); turn(m, j, d)
         j = len(m.V); barrel(m, B, SB, -X, -A, 9 if not far else 5, 4, LIME, LIMS, far)
         for q in (-1, 1): e = q * B; z0, z1 = (-X, -A) if q < 0 else (-A, -X); m.quad((e, -3, z1), (e, -3, z0), (e, SB, z0), (e, SB, z1), LIME)
@@ -154,8 +154,11 @@ def arc(far):
     inside = len(m.V)
     m.quad((-X, 49.2, Y), (X, 49.2, Y), (X, 49.2, -Y), (-X, 49.2, -Y), LIMD)
     for i in range(k, inside):      # the vaults hold the most light
-        y = m.V[i][1]; g = .78 if y > 14 else .5 + .28 * max(0, y) / 14; m.K[i] = (round(255 * g), 0, 0, 0); m.C[i] = m.C[i] * .72 + rgb(AMBER) * (np.mean(m.C[i]) / 205) * .28
-    light(m, lambda x, y, z: (.62 - .30 * min(1, max(0, y - 3) / 28)) if y < 31 else .50 - .12 * (y - 31) / 5 if y < 36.4 else .46 - .16 * (y - 36.4) / 13, 0)
+        y = m.V[i][1]; u = m.N[i]; g = (.62 if y > 14 else .30 + .30 * max(0, y) / 14) * (1 + .22 * u[0] + .15 * u[2]); m.K[i] = (round(255 * min(1, max(.25, g))), 0, 0, 0); m.C[i] = m.C[i] * .5 + rgb('#ffae4e') * (np.mean(m.C[i]) / 205) * .5
+    light(m, lambda x, y, z: (.50 - .30 * min(1, max(0, y - 3) / 28)) if y < 31 else .40 - .12 * (y - 31) / 5 if y < 36.4 else .30 - .14 * (y - 36.4) / 13, 0)
+    for i in range(len(m.V)): m.C[i] = m.C[i] * [1.05, .95, .80]
+    if far:      # (from down the avenue: deeper gold against the evening, or the haze takes it)
+        for i in range(len(m.V)): m.C[i] = np.clip(m.C[i] * [1.12, .86, .56], 0, 255); m.K[i] = (min(255, round(m.K[i][0] * 1.5 + 20)), 0, 0, 0)
     # the flag of a July evening, hung in the great arch, and the flame under it
     for i in range(12 if not far else 3):
         n_ = 12 if not far else 3; a, b = -4.8 + 9.6 * i / n_, -4.8 + 9.6 * (i + 1) / n_; c = (RED, WHITE, BLUE)[int((i + .5) / n_ * 3)]; f = lambda u: .35 * math.sin(u * 1.4)
@@ -176,17 +179,17 @@ def star(far):
     m = M(21); s = 72 if not far else 36; q = s // 12; G = np.random.default_rng(4); T = lambda c: (lambda i: rgb(c) * (.95 + .1 * ((i * 7) % 5) / 4))
     ray = lambda f: (lambda i: rgb(SLAB if abs((i % q) + .5 - q / 2) < f * q / 2 else PAVE) * (.96 + .08 * ((i * 5) % 3) / 2))      # (a star of pale stone, a ray towards each avenue)
     band(m, 56, 56, .0, -1.6, T(KERB), s); band(m, 55.4, 56, .02, 0, T(KERB), s)
-    for r0, r1, f in ((51.6, 55.4, None), (50.8, 51.6, 0), (47, 50.8, .10), (43, 47, .22), (39.4, 43, .36)): band(m, r0, r1, .02, .02, T(PAVD) if f is None else T(SLAB) if f == 0 else ray(f), s)
-    band(m, 39.0, 39.4, .17, .17, T(LIML), s); band(m, 39.4, 39.4, .17, 0, T(LIMD), s); band(m, 38.6, 39.0, .34, .34, T(LIML), s); band(m, 39.0, 39.0, .34, .16, T(LIMD), s)
-    for r0, r1, f in ((33.6, 38.6, .5), (32.8, 33.6, 0), (24, 32.8, .72), (0.01, 24, 1)): band(m, r0, r1, .34, .34, T(SLAB) if f == 0 else ray(f), s, .05)
-    light(m, lambda x, y, z: .04 + .22 * max(0, 1 - max(0, math.hypot(x, z) - 26) / 18), 0, AMBER, .5)
+    for r0, r1, f in ((54.2, 55.4, None), (53.6, 54.2, 0), (51, 53.6, .12), (48.4, 51, .3)): band(m, r0, r1, .02, .02, T(PAVD) if f is None else T(SLAB) if f == 0 else ray(f), s)
+    band(m, 48.0, 48.4, .17, .17, T(LIML), s); band(m, 48.4, 48.4, .17, 0, T(LIMD), s); band(m, 47.6, 48.0, .34, .34, T(LIML), s); band(m, 48.0, 48.0, .34, .16, T(LIMD), s)
+    for r0, r1, f in ((43.6, 47.6, .4), (42.8, 43.6, 0), (33, 42.8, .7), (0.01, 33, 1)): band(m, r0, r1, .34, .34, T(SLAB) if f == 0 else ray(f), s, .05)
+    light(m, lambda x, y, z: .04 + .22 * max(0, 1 - max(0, math.hypot(x, z) - 34) / 18), 0, AMBER, .4)
     n = 64      # bollards and chains round the monument's own ground; low lights in the pavement
     for i in range(n):
-        a, b = i / n * 2 * math.pi, (i + 1) / n * 2 * math.pi; x, z = math.sin(a) * 37.6, -math.cos(a) * 37.6; X, Z = math.sin(b) * 37.6, -math.cos(b) * 37.6; y, Y = TILT(x, z) + .34, TILT(X, Z) + .34
+        a, b = i / n * 2 * math.pi, (i + 1) / n * 2 * math.pi; x, z = math.sin(a) * 46.4, -math.cos(a) * 46.4; X, Z = math.sin(b) * 46.4, -math.cos(b) * 46.4; y, Y = TILT(x, z) + .34, TILT(X, Z) + .34
         if (i % 8) in (3, 4): (m.lathe(x, y, z, [(.17, 0), (.15, .7), (.19, .78), (.02, 1.0)], 6 if not far else 4, '#5a5248')) if i % 8 == 3 else None; continue
         m.lathe(x, y, z, [(.17, 0), (.15, .7), (.19, .78), (.02, 1.0)], 6 if not far else 4, '#5a5248')
         if not far: mid = ((x + X) / 2, (y + Y) / 2 + .42, (z + Z) / 2); m.rod((x, y + .72, z), mid, .035, .035, 3, IRON); m.rod(mid, (X, Y + .72, Z), .035, .035, 3, IRON)
-    for i in range(48): a = (i + .5) / 48 * 2 * math.pi; x, z = math.sin(a) * 53.6, -math.cos(a) * 53.6; m.lathe(x, TILT(x, z), z, [(.13, 0), (.13, .62), (.15, .64), (.15, .86), (.01, .92)], 6 if not far else 4, '#3a3f42'); m.lathe(x, TILT(x, z) + .64, z, [(.155, 0), (.155, .16)], 6 if not far else 4, WARM, 1)
+    for i in range(48): a = (i + .5) / 48 * 2 * math.pi; x, z = math.sin(a) * 54.8, -math.cos(a) * 54.8; m.lathe(x, TILT(x, z), z, [(.13, 0), (.13, .62), (.15, .64), (.15, .86), (.01, .92)], 6 if not far else 4, '#3a3f42'); m.lathe(x, TILT(x, z) + .64, z, [(.155, 0), (.155, .16)], 6 if not far else 4, WARM, 1)
     return m
 def bed(far):      # a bed of flowers in a low box hedge, 9 m long, a little curved
     m = M(22); G = np.random.default_rng(8)
@@ -244,7 +247,7 @@ def terrace(kind):
                     if not far: m.lathe(x + q * .16, .75, z + .12, [(.03, 0), (.045, .15)], 5, ('#d8a53c', '#8a2030', '#f4f1ea')[G.integers(3)], .3)
         for x in (-W / 2 - .35, W / 2 + .35): m.box(x, 0, -D / 2 + .4, .56, .55, .56, '#4d5a50'); m.ball(x, .95, -D / 2 + .4, .4, GREEN, s); m.ball(x, 1.5, -D / 2 + .4, .26, '#3b6248', s)
         for i in range(3): x = -W / 2 + 1.6 + i * 2.9; lx(m, x - .95, x + .95, 0, .5, -D / 2 - .12, -D / 2 + .2, '#4d5a50'); lx(m, x - .92, x + .92, .5, .82, -D / 2 - .1, -D / 2 + .18, GREEN)
-        light(m, lambda x, y, z: .22 if .1 < y < 2.2 else 0, 0, AMBER, .3); return m
+        light(m, lambda x, y, z: .22 if .1 < y < 2.2 else 0, 0, tint=.3); return m
     return f
 
 
@@ -263,7 +266,7 @@ def obelisk(far):      # twenty-three metres of rose granite, a tip of gold leaf
             for y in (5.2, 7.6): R(m, -1.4, 1.4, y, y + .3, -1.97, GILT, .3)
             m.quad((1.6, 1.7, -2.77), (-1.6, 1.7, -2.77), (-1.6, 3.4, -2.77), (1.6, 3.4, -2.77), GILT, .3)
         turn(m, j, d * 90)
-    light(m, lambda x, y, z: .62 - .30 * min(1, max(0, y) / 32), k, AMBER, .25)
+    light(m, lambda x, y, z: .52 - .34 * min(1, max(0, y) / 34), k, tint=.35)
     n = 24
     for i in range(n): a = i / n * 6.283; x, z = math.cos(a) * 7.4, math.sin(a) * 7.4; m.lathe(x, -.5, z, [(.09, 0), (.07, 1.5), (.13, 1.6), (.02, 2.0)], 5 if not far else 3, GILT); b = (i + 1) / n * 6.283; [m.rod((x, y, z), (math.cos(b) * 7.4, y, math.sin(b) * 7.4), .03, .03, 3, IRON) for y in ((.1, 1.0) if not far else (1.0,))]
     return m
@@ -279,7 +282,7 @@ def fountain(far):      # basin, two dishes on a drum of figures, gold on green,
     for i in range(6):
         a = i / 6 * 6.283; c, d = math.cos(a), math.sin(a); j = len(m.V); fig(m, 0, 0, 0, 2.7, BRONZE, ((-.2, .3, -.1), (.2, .3, -.1)), 0, (0, 1, 0), 7 if not far else 4, GILT); turn(m, j, 90 - math.degrees(a) - 180 + 0, c * 1.95, .85, d * 1.95)
         if i % 1 == 0: j = len(m.V); fig(m, 0, 0, 0, 1.9, GILT, ((-.25, .5, -.1), (.25, .5, -.1)), 0, (0, 1, 0), 6 if not far else 4); m.lathe(0, 0, 0, [(.5, -.3), (.42, .1), (.1, .3)], 6, BRONZE); jet(m, (0, 1.1, 0), (0, 3.55, 4.0), 4.6, .07, far); turn(m, j, -90 - math.degrees(a + .52), math.cos(a + .52) * 6.6, .75, math.sin(a + .52) * 6.6)
-    light(m, lambda x, y, z: .30, k, AMBER, .2); w = len(m.V)
+    light(m, lambda x, y, z: .30, k, tint=.2); w = len(m.V)
     for i in range(18 if not far else 10): a = i / (18 if not far else 10) * 6.283; jet(m, (math.cos(a) * 3.7, 4.3, math.sin(a) * 3.7), (math.cos(a) * 5.6, .6, math.sin(a) * 5.6), 4.75, .075, far)
     for i in range(12 if not far else 7): a = i / (12 if not far else 7) * 6.283; jet(m, (math.cos(a) * 1.9, 6.85, math.sin(a) * 1.9), (math.cos(a) * 3.0, 4.3, math.sin(a) * 3.0), 7.1, .06, far)
     for i in range(5): a = i / 5 * 6.283; jet(m, (0, 8.0, 0), (math.cos(a) * 1.3, 6.9, math.sin(a) * 1.3), 9.8, .07, far)
@@ -294,12 +297,13 @@ def city(far):      # a great city of France: a seated lady with a crown of towe
         if not far: [R(m, -2.35, 2.35, y, y + .08, -2.36, LIMS) for y in np.arange(1.1, 4.7, .62)]
         turn(m, k, d * 90)
     m.box(0, 5.85, .55, 2.4, 2.2, 1.9, LIMD); m.lathe(0, 5.85, -.2, [(1.45, 0), (1.3, 1.0), (1.05, 1.9), (.8, 2.3)], s, LIML); m.lathe(0, 7.5, .35, [(.95, 0), (.8, .6), (.62, 1.0), (.8, 1.8), (.7, 2.2), (.25, 2.5)], s, LIML); m.ball(0, 10.45, .3, .5, LIML, s); m.lathe(0, 10.75, .3, [(.5, 0), (.5, .45), (.42, .45)], 8, LIMD)
-    m.rod((.8, 9.4, .3), (1.5, 8.4, -.5), .22, .17, 5, LIML); m.rod((1.6, 6.2, -.8), (1.6, 11.2, -.6), .08, .06, 5, GILT); m.rod((-.8, 9.4, .3), (-1.25, 8.0, -.6), .22, .17, 5, LIML); m.lathe(-1.3, 7.2, -1.0, [(.75, 0), (.6, .15), (.01, .25)], 9, LIMD, axis=(-.3, .1, -1)); light(m, lambda x, y, z: .55 - .2 * min(1, max(0, y) / 11), 0); return m
+    m.rod((.8, 9.4, .3), (1.5, 8.4, -.5), .22, .17, 5, LIML); m.rod((1.6, 6.2, -.8), (1.6, 11.2, -.6), .08, .06, 5, GILT); m.rod((-.8, 9.4, .3), (-1.25, 8.0, -.6), .22, .17, 5, LIML); m.lathe(-1.3, 7.2, -1.0, [(.75, 0), (.6, .15), (.01, .25)], 9, LIMD, axis=(-.3, .1, -1)); light(m, lambda x, y, z: .42 - .26 * min(1, max(0, y) / 11), 0); return m
 
 OB = (105.7, 1036.0); SHIFT = 62.5 * 1.045      # the obelisk, drawn thirty metres up the avenue's own axis so that it stands nearer the ride; a fountain that far each side of it
 AX = np.array([math.sin(math.radians(AXIS)), -math.cos(math.radians(AXIS))])
 RUNS = [((45, 1038), (25, 1084)), ((32, 1118), (68, 1136)), ((102, 1170), (140, 1187)), ((94, 938), (72, 983)), ((130, 921), (166, 938)), ((209, 948), (245, 966)), ((247, 1012), (217, 1070)), ((202, 1100), (174, 1160))]      # the old ditches' railings: an island each, a city at both ends
 RISE = .34
+GREENS = (((88, 884), (56, 907)), ((34, 917), (-6, 922)))
 def isle(m, a, b, hw, L, far, pave=None, step=3.0):      # a kerbed island from a to b, round at its ends, cut to the land
     a, b = np.array(a, float), np.array(b, float); u = (b - a) / np.linalg.norm(b - a); v = np.array([-u[1], u[0]]); T = np.linalg.norm(b - a); n = max(4, int((T + 2 * hw) / (step if not far else step * 2))); S = []
     for i in range(n + 1): t = -hw + (T + 2 * hw) * (.5 - .5 * math.cos(math.pi * i / n)); e = min(hw, max(0, -t, t - T)); S.append((t, max(.02, hw * (1 - (e / hw) ** (2 if hw < 6 else 3)) ** .5)))
@@ -316,6 +320,7 @@ def isles(L):
         m = M(54); a, b = np.array(OB) - AX * (SHIFT + 24), np.array(OB) + AX * (SHIFT + 24); isle(m, a + AX * 20, b - AX * 20, 21, L, far, step=5)
         for p, q in RUNS:
             isle(m, p, q, 4.3, L, far)
+        for p, q in GREENS: isle(m, p, q, 6.2, L, far)
         for r in ((60, 1010), (170, 1090), (215, 1040), (165, 1010 - 45), (120, 1150)): isle(m, (r[0] - 3, r[1] - 1.4), (r[0] + 3, r[1] + 1.4), 2.6, L, far)      # refuges with a lamp
         return m
     return f
@@ -346,7 +351,7 @@ def hotel(far):      # one of the twin palaces: an arcade, a colonnade over it, 
         x = -32 + bay * (i + .5); w = 1.75; k = len(m.V); archface(m, w, 5.2, H1, 0, LIME, n); [R(m, *sorted((q * w, q * bay / 2)), 0, H1, 0, LIME) for q in (-1, 1)]; R(m, -w, w, .2, 5.2, 1.6, WARM, .8, 0, AMBER); archface_glow(m, w, 5.2, 1.6, n)
         for q in (-1, 1): z = (1.6, 0) if q < 0 else (0, 1.6); m.quad((q * w, 0, z[0]), (q * w, 0, z[1]), (q * w, 5.2, z[1]), (q * w, 5.2, z[0]), LIML, .35)
         if not far: [R(m, *sorted((q * w, q * bay / 2)), y, y + .09, -.02, LIMS) for q in (-1, 1) for y in np.arange(.9, H1 - .4, .78)]
-        R(m, -bay / 2, bay / 2, H1, H2, 3.2, '#e9c88c', .52); R(m, -1.05, 1.05, 9.6, 13.6, 3.1, WARM, .95); R(m, -.95, .95, 14.9, 17.6, 3.1, WARM, .8)
+        R(m, -bay / 2, bay / 2, H1, H2, 3.2, '#e8a955', .50, 0, '#d98f3e'); R(m, -1.05, 1.05, 9.6, 13.6, 3.1, WARM, .95); R(m, -.95, .95, 14.9, 17.6, 3.1, WARM, .8)
         if not far: bx(m, -1.4, 1.4, 13.6, 14.1, 2.8, 3.2, LIML); R(m, -.04, .04, 9.6, 17.6, 3.05, LIMS); [R(m, -1.05, 1.05, y, y + .07, 3.05, LIMS) for y in (10.9, 12.2, 16.2)]
         turn(m, k, 0, x)
     for i in range(N + 1): x = -32 + bay * i; m.lathe(x, H1 + .5, .75, [(.82, 0), (.82, .3), (.64, .5), (.6, 6), (.52, 9.3), (.8, 9.8), (.95, 10.5)], s, LIML); bx(m, x - .9, x + .9, H1, H1 + .5, -.1, 1.7, LIML)
@@ -368,7 +373,8 @@ def hotel(far):      # one of the twin palaces: an arcade, a colonnade over it, 
     m.quad((-32, H1, 0), (-32, H1, 3.2), (32, H1, 3.2), (32, H1, 0), LIML, .5, both=True)
     k = 6      # flags over the arcade
     for i in range(k): x = -32 + 64 * (i + .5) / k * 1.0; m.rod((x, H1 + .9, -.2), (x, H1 + 3.4, -2.2), .05, .04, 4, GILT); [m.quad((x, H1 + 3.3 - j * .7, -2.1 + j * .5), (x, H1 + 3.3 - (j + 1) * .7, -2.1 + (j + 1) * .5), (x, H1 + .9 - (j + 1) * .6, -2.1 + (j + 1) * .5), (x, H1 + .9 - j * .6, -2.1 + j * .5), (RED, WHITE, BLUE)[j], .25, both=True) for j in range(3)]
-    light(m, lambda x, y, z: (.52 - .24 * min(1, max(0, y) / 8)) if y < 8.4 else (.58 - .24 * min(1, (y - 8.4) / 11)) if y < 19.7 else .40 - .1 * (y - 19.7) / 6 if z < 8 else .06, 0); return m
+    lx(m, -L - 1, L + 1, -4, .02, -4.6, 1, LIMD); [lx(m, a, b, .02, .95, -4.6, -4.2, LIML) for a, b in ((-L - 1, -34), (-30, -4), (4, 30), (34, L + 1))]
+    light(m, lambda x, y, z: (.36 - .22 * min(1, max(0, y) / 8)) if y < 8.4 else (.34 - .18 * min(1, (y - 8.4) / 11)) if y < 19.7 else .20 - .08 * (y - 19.7) / 6 if z < 8 else .03, 0); return m
 def archface_glow(m, half, spr, z, n):
     A = np.linspace(0, np.pi, n + 1); X, Y = -np.cos(A) * half, spr + np.sin(A) * half
     for i in range(n): m.add([(X[i + 1], Y[i + 1], z), (X[i], Y[i], z), (X[i], spr, z), (X[i + 1], spr, z)], [(0, 0, -1)] * 4, rgb(AMBER), [0, 2, 1, 0, 3, 2], .8)
@@ -413,7 +419,7 @@ def palais(far):      # the Grand Palais: a stone front with columns, a nave of 
         for a, b in ((-100, -23), (23, 100)): lx(m, a, b, -4, .6, -W - 3.8, -W, LIMD); lx(m, a, b, 14, H, -W - 3.6, -W, LIME)
         for x in (-13, 0, 13): j = len(m.V); R(m, -4.2, 4.2, 0, 11, 0, WARM, .85, 0, AMBER); archface_glow(m, 4.2, 11, 0, 8); archring(m, 4.2, .9, 11, -.5, 0, LIML, 8); turn(m, j, 0, x, 0, -W - 8.05)
         turn(m, k, d)
-    light(m, lambda x, y, z: .48 - .2 * min(1, max(0, y) / 20), 0); n = 12 if not far else 7; q = 24 if not far else 10
+    light(m, lambda x, y, z: .30 - .14 * min(1, max(0, y) / 20), 0); n = 12 if not far else 7; q = 24 if not far else 10
     P_ = [(-math.cos(i / n * math.pi) * 24.5, 19 + math.sin(i / n * math.pi) * 19) for i in range(n + 1)]; k0 = len(m.V)
     for (a, b), (c, d) in zip(P_, P_[1:]):
         for i in range(q):

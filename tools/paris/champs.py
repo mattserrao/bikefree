@@ -26,16 +26,17 @@ def apply(S, api):
     S['treeRows'] = [q for q in S['treeRows'] if not any(a <= q['fromM'] < b for a, b in ((0, 430), (9780, 12262), (14870, END)))]
     row = lambda a, b, lat, sp=('platane0', 'platane1'), e=10, **o: {'fromM': a, 'toM': b, 'lateralM': lat, 'everyM': e, 'species': list(sp), 'sides': 'right', **o}; G = ('marronnier0', 'platane0')
     mouths = [[ll(*ring(b - 11, 80)), ll(*ring(b + 11, 80)), ll(*ring(b + 8, 175)), ll(*ring(b - 8, 175))] for b in MOUTHS]
+    mouths.append([ll(-1862, 105), ll(-1816, 105), ll(-1780, 420), ll(-1860, 420)])      # (and the way to the Eiffel Tower)
     window = [ll(-540, 700), ll(-330, 800), ll(-400, 1000), ll(-600, 1000)]
     S['treeRows'] += [row(0, 400, 19.5, scale=.68), row(10125, 11130, 19.5, scale=.68), row(11180, 11960, 19, G, rows=3, rowM=8, scale=.78, clear=[window]), row(14880, 15470, 19, G, rows=3, rowM=8, scale=.78), row(15480, END, 19.5, scale=.68),
-                      row(9790, 10090, 31, scale=.72, clear=mouths, e=8), row(425, 500, 31, scale=.72, clear=mouths, e=8), row(12010, 12110, 26, G, rows=3, rowM=9, scale=.85)]
+                      row(9790, 10090, 31, scale=.72, clear=mouths, e=8), row(425, 500, 31, scale=.72, clear=mouths, e=8), {'fromM': 14760, 'toM': 14860, 'ring': [ll(*q) for q in ((72, 868), (52, 884), (20, 897), (-60, 900), (-60, 850), (60, 846))], 'spacingM': 13, 'species': list(G), 'scale': .85}, row(12010, 12110, 26, G, rows=3, rowM=9, scale=.85)]
 
     # ---- the Étoile
-    g = 58.2; put('ch_star', *ARC, 0, g); put('ch_arc', *ARC, 116.2, g + .30, scale=1.55)
+    g = 58.2; put('ch_star', *ARC, 0, g); put('ch_arc', *ARC, 116.2, g + .30, scale=1.8)
     up = lambda x: g + K.TILT(x - ARC[0], 0) + .02
     for b in MOUTHS:
-        p = ring(b, 50.4); put('ch_flag', *p, b + 60, up(p[0])); p = ring(b + 15, 47.2); put('ch_bed', *p, b + 15, up(p[0]))
-        for d in (6.5, 23.5): p = ring(b + d, 51.2); put('ch_lamp', *p, b + d, up(p[0]))
+        p = ring(b, 52.4); put('ch_flag', *p, b + 60, up(p[0])); p = ring(b + 15, 50.6); put('ch_bed', *p, b + 15, up(p[0]))
+        for d in (6.5, 23.5): p = ring(b + d, 52.6); put('ch_lamp', *p, b + d, up(p[0]))
         for d in (9.5, 20.5): p = ring(b + d, 86); put('ch_lamp', *p, b + d)
     # ---- the tower, and the Grand Palais behind the gardens
     put('ch_eiffel', *EIFFEL, 44, 33, scale=1.6); put('ch_palais', *gp, 93, L(*gp) + .4, 11400, scale=1.18)
@@ -55,9 +56,14 @@ def apply(S, api):
         m = max(1, round((n - 10) / 14))
         for i in range(m): p = [a[j] + u[j] * (5 + (n - 10) * (i + .5) / m) for j in (0, 1)]; put('ch_rostral', *p, out, h(p), c)
     for p in K.REFUGE: put('ch_lamp', *p, 0, h(p), c)
-    for p in HOTELS: put('ch_hotel', *p, 205.7, 37.2, c)
+    for p, y in zip(HOTELS, (38.5, 37.5)): put('ch_hotel', *p, 205.7, y, c)
     p = P(0, -122) if 0 else (O[0] + .9011 * 124, O[1] + .4337 * 124); put('ch_wheel', *p, 295.7, L(*p) + .2, c)
 
+    # ---- the corner where the ride swings to the tower: two planted islands on the wide pavement, lamps, flags, people
+    for a, b in K.GREENS:
+        n = math.dist(a, b); u = [(b[i] - a[i]) / n for i in (0, 1)]; d = math.degrees(math.atan2(u[0], -u[1])); e = lambda t, s=0: (a[0] + u[0] * t * n - u[1] * s, a[1] + u[1] * t * n + u[0] * s)
+        for t, s, q in ((.12, 2.6, 'ch_bed'), (.5, 2.6, 'ch_bed'), (.88, 2.6, 'ch_bed'), (.31, 1, 'ch_lamp'), (.69, 1, 'ch_lamp'), (0, -1, 'ch_flag'), (.5, -2.6, 'ch_flag'), (1, -1, 'ch_flag')): p = e(t, -s); put(q, *p, d - 90 if q != 'ch_flag' else 250, h(p), c)
+    raceday = S['raceDay']; raceday['startM'] = None      # (the start's arch stood over the Arc for the last kilometre: the finish arch, sixty metres before the line, serves both)
     # ---- the avenue: cafés under their canopies, flags, people out for the evening
     for a, b in ((60, 400), (10160, 11110), (15500, END - 30)):
         k_ = 0
@@ -65,10 +71,10 @@ def apply(S, api):
             if any(abs(m - x) < 9 for x in (220, 10300, 10700, 11100, 15700, 15900)): continue
             k_ += 1
             if k_ % 3 == 0: continue
-            items.append(it('ch_terrace', m, 'right', lat=13.8, r=4.6, paint=('#a8202c', '#1f5a44', '#b8862e', '#27407e')[k_ // 3 % 4], face='road'))
+            items.append(it('ch_terrace', m, 'right', lat=13.8, r=4.6, scale=1.18, paint=('#a8202c', '#1f5a44', '#b8862e', '#27407e')[k_ // 3 % 4], face='road'))
         every.append(z(a, b, asset='ch_flag', side='right', lat=9.4, everyM=31, scales=[.6, .6], face='along', turn=20, r=.4, inCrowd=True))
         S['streetPeople']['zones'].append(z(a, b, side='right', per100=26, walk=[2, 11]))
-    S['streetPeople']['zones'] += [z(12270 - 250, 12262, side='right', per100=12, walk=[1, 6])]
+    S['streetPeople']['zones'] += [z(12020, 12262, side='right', per100=12, walk=[1, 6]), z(14540, 14850, side='right', per100=20, walk=[1, 5.5])]
 
 
 HOTELS = ((172.1, 863.6), (266.6, 909.1))
