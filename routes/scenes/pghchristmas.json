@@ -53,7 +53,7 @@
   "sights": [],
   "placeTrim": false,
   "roadStub": {"lengthM": 4, "markings": "it"},
-  "finishView": {"coastM": 26, "brakeMps2": 3.0, "lane": 0.2, "turnDeg": 70, "side": "right", "swingS": 6, "holdS": 4, "arcM": 8, "arcUpM": 4, "liftM": 5, "summaryDelayS": 30, "pushM": 8, "pitchDeg": -4, "viewDeg": 112, "bearingDeg": 200},
+  "finishView": {"coastM": 26, "brakeMps2": 3.0, "lane": 0.2, "turnDeg": 55, "side": "right", "swingS": 6, "holdS": 4, "arcM": 7, "arcUpM": 2, "liftM": 3.2, "summaryDelayS": 30, "pushM": -18, "pitchDeg": 7, "viewDeg": 112, "bearingDeg": 352},
   "season": "winter",
   "people": {"tempC": -2},
   "sound": {"note": "sleigh bells far off, a choir in the market, snow underfoot, a towboat on the river", "base": {"woods": 0.1, "open": 0.25}},

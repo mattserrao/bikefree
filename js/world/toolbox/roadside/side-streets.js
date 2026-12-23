@@ -24,6 +24,7 @@ export class SideStreets {
       const flat = (t.a1 + t.a2) / 2 + t.wa + 15, H = [], st = 4; let L = Math.min(t.L, C[n - 1] - .1); const g = (a) => { const v = this.mid(t, a); return heightAt(v.x, v.z) + .22; }; let y = t.y0 + .085;
       for (let i = 0; i * st <= L + st; i++) { const a = i * st; if (a > flat) { const w = (g(a - 5) + g(a) * 2 + g(Math.min(L, a + 5))) / 4, d = Math.max(-.115 * st, Math.min(.135 * st, w - y)); y += d * ss(flat, flat + 14, a); if (Math.abs(w - y) > 3.2 && a > flat + 24) { L = Math.min(L, a - st); break; } const v = this.mid(t, a); if (wet(v.x, v.z, y - 1.2)) { L = Math.min(L, a - st); break; } } H.push(y); }
       while (H.length * st < L + st) H.push(H.at(-1)); t.H = H; t.st = st; t.L = L; if (L < Math.max(t.a1, t.a2) + 12) continue;
+      { let r0 = t.s1, r1 = t.s2; for (const a of [8, 18, 28]) for (const l of [-1, 1]) { const p = this.P(t, (t.a1 + t.a2) / 2 + a, l * (t.hw + 3)), r = road(p[0], p[1]); if (r && Math.abs(r.s - m) < 60) { r0 = Math.min(r0, r.s); r1 = Math.max(r1, r.s); } } t.r0 = r0 - 4; t.r1 = r1 + 4; }
       this.list.push(t);
     }
     this.list.sort((a, b) => a.s1 - b.s1); this._corners(); this._sort(); this._things();

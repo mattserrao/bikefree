@@ -35,14 +35,21 @@ function smoothFrames(F0, end) {
     const fx = v('x'), fz = v('z'), l = Math.hypot(fx, fz) || 1; return { ...F0(s), x: q('x'), z: q('z'), fx: fx / l, fz: fz / l }; };
 }
 
+/** A list of numbers kept small as it grows (a whole lap's lanes, kerbs and snowbanks are some millions). */
+class Row { constructor() { this.a = new Float32Array(6000); this.length = 0; } push(...v) { if (this.length + v.length > this.a.length) { const b = new Float32Array(Math.ceil(this.a.length * 1.5)); b.set(this.a); this.a = b; } for (const x of v) this.a[this.length++] = x; } }
 export class Surface {
-  constructor(one = false) { this.p = []; this.n = []; this.k = []; this.r = one ? [] : null; }
+  constructor(one = false) { const L = () => (one ? new Row() : []); this.p = L(); this.n = L(); this.k = L(); this.r = one ? L() : null; }
   /** (R: s, d, e at each corner: "one") */
-  quad(a, b, c, d, kind, la, lb, lc, ld, up = false, R = null) { const n0 = this.p.length / 9; this._quad(a, b, c, d, kind, la, lb, lc, ld, up); if (this.r) { if (!R) for (let i = n0 * 9; i < this.p.length; i++) this.r.push(0); else { const P = [a, b, c, d]; for (let i = n0 * 9; i < this.p.length; i += 3) this.r.push(...R[P.findIndex((q) => q[0] === this.p[i] && q[1] === this.p[i + 1] && q[2] === this.p[i + 2])]); } } }
+  quad(a, b, c, d, kind, la, lb, lc, ld, up = false, R = null) { const n0 = this.p.length / 9; this._quad(a, b, c, d, kind, la, lb, lc, ld, up); if (this.r) { if (!R) for (let i = n0 * 9; i < this.p.length; i++) this.r.push(0); else { const P = [a, b, c, d]; for (let i = n0 * 9; i < this.p.length; i += 3) this.r.push(...R[P.findIndex((q) => Math.fround(q[0]) === this.p.a[i] && Math.fround(q[1]) === this.p.a[i + 1] && Math.fround(q[2]) === this.p.a[i + 2])]); } } }
   tri(a, b, c, kind, R) { const up = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0 ? [0, 1, 2] : [0, 2, 1], P = [a, b, c]; for (const i of up) { this.p.push(...P[i]); this.n.push(0, 1, 0); this.k.push(kind, 0); this.r?.push(...(R ? R[i] : [0, 0, 0])); } }
   /** a row of points each side, smooth: their own normals */
   soft(P, N, kind, L) { for (const i of [0, 1, 2, 0, 2, 3]) { this.p.push(...P[i]); this.n.push(...N[i]); this.k.push(kind, L[i]); this.r?.push(0, 0, 0); } }
   _quad(a, b, c, d, kind, la, lb, lc, ld, up = false) { if (up) { const P = [a, b, c, d], L = [la, lb, lc, ld]; for (const i of [0, 1, 2, 0, 2, 3]) { this.p.push(...P[i]); this.n.push(0, 1, 0); this.k.push(kind, L[i]); } return; } const P = [a, b, c, d], L = [la, lb, lc, ld], ux = c[0] - a[0], uy = c[1] - a[1], uz = c[2] - a[2], vx = d[0] - b[0], vy = d[1] - b[1], vz = d[2] - b[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1, f = ny < 0 && Math.abs(ny) > .3 * l ? -1 : 1; nx *= f / l; ny *= f / l; nz *= f / l; for (const i of f < 0 ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) { this.p.push(...P[i]); this.n.push(nx, ny, nz); this.k.push(kind, L[i]); } }
+  /** One where the asphalt has its metres and the rest does without them, small: normals in bytes, nothing kept once the graphics card has it. */
+  lean(mat, name) {
+    const N = this.k.length / 2, out = []; for (const road of [true, false]) { const I = []; for (let i = 0; i < N; i++) if (this.k.a[i * 2] < .5 === road) I.push(i); if (!I.length) continue; const g = new THREE.BufferGeometry(), p = new Float32Array(I.length * 3), n = new Int8Array(I.length * 4), k = new Float32Array(I.length * 2), r = road ? new Float32Array(I.length * 3) : null; I.forEach((i, j) => { for (let c = 0; c < 3; c++) { p[j * 3 + c] = this.p.a[i * 3 + c]; n[j * 4 + c] = Math.round(this.n.a[i * 3 + c] * 127); if (r) r[j * 3 + c] = this.r.a[i * 3 + c]; } k[j * 2] = this.k.a[i * 2]; k[j * 2 + 1] = this.k.a[i * 2 + 1]; });
+      g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 4, true)); g.setAttribute('aK', new THREE.BufferAttribute(k, 2)); if (r) g.setAttribute('aR', new THREE.BufferAttribute(r, 3)); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.name = `${name}${road ? ' road' : ''}`; m.receiveShadow = true; m.castShadow = false; m.userData.bake = false; out.push(m); } return out;
+  }
   mesh(mat, name) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('aK', new THREE.Float32BufferAttribute(this.k, 2)); if (this.r) g.setAttribute('aR', new THREE.Float32BufferAttribute(this.r, 3)); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.name = name; m.receiveShadow = true; m.castShadow = false; m.userData.bake = false; return m; }
 }
 
@@ -139,7 +146,7 @@ export class Avenue {
     this.shores = []; for (const q of cfg.banks || []) { const sd = q.side === 'left' ? -1 : 1, st = 10, E = []; for (let m = q.fromM; m <= q.toM; m += st) { const f = soft[Math.min(soft.length - 1, Math.round(m / step))]; let e = q.from; for (; e < (q.most || 210); e += 4) { const [a, b] = [0, 4].map((d) => { const [x, , z] = P(f, sd * (e + d)); return !landscape.isWater?.(x, z, landscape.heightAt(x, z)); }); if (a && b) break; } E.push({ m, f, e }); }
       const lat = E.map((_, i) => { let t = 0, n = 0; for (let k = -3; k <= 3; k++) if (E[i + k]) { t += E[i + k].e; n++; } return t / n; }), L = [[-5, -.9], [0, .35], [2.5, 1.1], [12, 1.3], [17, -.4], [24, -7]], at = (i, d, y) => { const p = P(E[i].f, sd * (lat[i] + d)); return [p[0], q.y + y, p[2]]; }; this.shores.push({ ...q, sd, pts: E.map((v, i) => ({ m: v.m, p: at(i, 5, 1.15), w: at(i, -2, 0) })) });
       for (let i = 0; i + 1 < E.length; i++) { if (Math.abs(lat[i + 1] - lat[i]) > 22) continue; const S = surf(E[i].m); for (let k = 0; k + 1 < L.length; k++) S.quad(at(i, ...L[k]), at(i + 1, ...L[k]), at(i + 1, ...L[k + 1]), at(i, ...L[k + 1]), KIND.lawn, 0, 0, 0, 0); } }
-    this.surface = surfaceMaterial(cfg); for (const [k, S] of chunks) if (S.p.length) { this.group.add(S.mesh(this.surface, `Avenue ${k * CH} m`)); if (cfg.one) S.p = S.n = S.k = S.r = null; } if (cfg.one) chunks.clear();
+    this.surface = surfaceMaterial(cfg); for (const [k, S] of chunks) if (S.p.length) { this.group.add(...(cfg.one ? S.lean(this.surface, `Avenue ${k * CH} m`) : [S.mesh(this.surface, `Avenue ${k * CH} m`)])); if (cfg.one) S.p = S.n = S.k = S.r = null; } if (cfg.one) chunks.clear();
     this._paint(cfg, F, P, soft, road, inStub, low);
   }
 
@@ -171,7 +178,7 @@ export class Avenue {
           this._bank(S, (s, o, y) => { const t = (s - a) / (b - a), q = lerp(f, g, t); return V(q, sd * (ha + (hb - ha) * t + o), ka + (kb - ka) * t + y); }, a, b, sd * 57, sd, open(a), open(b)); }
         if (by === 'none') { if (!rail) strip(ha + wa, hb + wb, ha + wa + .25, hb + wb + .25, KIND.kerb, ka + .03, -1.1, 0, 0, kb + .03, -1.1); continue; }
       }
-      if ((w0 || w1) && by !== 'none') { const kind = by === 'stone' ? KIND.stone : by === 'gravel' ? KIND.gravel : KIND.lawn, ha = H(q0) + w0, hb = H(q1) + w1, out = low ? 14 : 22, y = UP + .03, beside = T.gaps[sd].some((g) => g0.s > g[0] - 34 && f0.s < g[1] + 34), n = beside ? 20 : Math.ceil(out / 4), m = beside ? 2 : 1;
+      if ((w0 || w1) && by !== 'none') { const kind = by === 'stone' ? KIND.stone : by === 'gravel' ? KIND.gravel : KIND.lawn, ha = H(q0) + w0, hb = H(q1) + w1, out = low ? 14 : 22, y = UP + .03, beside = T.list.some((t) => t.sd === sd && g0.s > t.r0 && f0.s < t.r1), n = beside ? 12 : Math.ceil(out / 4), m = beside ? 2 : 1;
         for (let j = 0; j < m; j++) { const f = j ? lerp(f0, g0, j / m) : f0, g = j + 1 < m ? lerp(f0, g0, (j + 1) / m) : g0; for (let k = 0; k < n; k++) { const l = (q, h) => h + out * q / n, h0 = ha + (hb - ha) * j / m, h1 = ha + (hb - ha) * (j + 1) / m, P = [V(f, sd * l(k, h0), y), V(g, sd * l(k, h1), y), V(g, sd * l(k + 1, h1), y - .01), V(f, sd * l(k + 1, h0), y - .01)]; if (!own((l(k, ha) + l(k + 1, ha)) / 2, P[0], P[2]) || beside && T.covers((P[0][0] + P[2][0]) / 2, (P[0][2] + P[2][2]) / 2, 1.7)) continue; S.quad(...P, kind, l(k, ha) - ha + w0, l(k, ha) - ha + w0, l(k + 1, ha) - ha + w0, l(k + 1, ha) - ha + w0); } } }
     }
     T.lay(surf);

@@ -2,21 +2,14 @@
 
 One carriageway from kerb to kerb (js/engine/one-road.js), damp, with stone sills where the surface changes; the streets that leave it, read off the map (junctions.py, junctions.json) and laid by
 js/world/toolbox/roadside/side-streets.js; signals and name signs (road_kit.py)."""
-import json, math, os, re
-
-
-def samples(ROOT):
-    """The road's own points: metres along, as the app counts them (a floor or a zone that must meet another begins at one of these)."""
-    P = [tuple(map(float, m)) for m in re.findall(r'lat="([-\d.]+)" lon="([-\d.]+)"', open(os.path.join(ROOT, 'routes/parks/pghoakland.gpx')).read())]; D = [0]
-    for (a, b), (c, d) in zip(P, P[1:]): p, q = math.radians(a), math.radians(c); h = math.sin((q - p) / 2) ** 2 + math.cos(p) * math.cos(q) * math.sin(math.radians(d - b) / 2) ** 2; D.append(D[-1] + 2 * 6371000 * math.asin(math.sqrt(h)))
-    return D
+import json, os
 
 
 def apply(S, api):
     from pghoakland.road_kit import slug
-    at, z, it, B, ROOT, END = api['at'], api['z'], api['it'], api['B'], api['ROOT'], api['END']; T, A, R = S['street'], S['avenue'], S['road']; D = samples(ROOT); LAP = D[-1]
-    # ---- where one paving gives way to another: one metre for road, lanes, kerbs, pavements and Phipps' own floor
-    IN, OUT = min(d for d in D if d >= api['GLASS'][0] - 6), max(d for d in D if d <= api['GLASS'][1] + 2); CUT, FREW, MKT, SQ = 9156, at('Frew Street') - 8, 96, at('Market Square') - 13
+    at, z, it, B, ROOT, END = api['at'], api['z'], api['it'], api['B'], api['ROOT'], api['END']; T, A, R = S['street'], S['avenue'], S['road']
+    # ---- where one paving gives way to another: one metre for road, lanes, kerbs, pavements and Phipps' own floor (which begins and ends at a point of the route: they lie every ten metres)
+    IN, OUT = 10250, 11310; CUT, FREW, MKT, SQ = 9156, at('Frew Street') - 8, 96, at('Market Square') - 13
     stone = lambda a, b, **o: {'fromM': round(a, 2), 'toM': round(b, 2), 'surface': 'cobble', 'tone': 1, 'warm': 0, 'edges': False, 'centre': 0, **o}
     R.update(one=1, damp=.85, zones=[stone(0, MKT), {'fromM': MKT, 'toM': SQ, 'surface': 'worn', 'tone': 1, 'warm': 0, 'edges': False}, stone(CUT, FREW), stone(IN, OUT), stone(SQ, END + 1)])
     S['glasshouses'][0]['pathM'] = [round(IN - .4, 2), round(OUT + .4, 2)]
@@ -38,4 +31,3 @@ def apply(S, api):
     A['streets'] = st; T.setdefault('kits', []).append('models/pittsburgh/road.json')
     T['items'] = [q for q in T['items'] if q['asset'] != 'sidelamp']      # (each street has its own lamps now)
     F = S['festive']; F.setdefault('clear', []); F['clear'] += [[round(s - 15), round(s + 15)] for s in sorted({round(s / 8) * 8 for s in sig})]
-    T['every'] = [{**q, 'lat': q['lat']} for q in T['every']]

@@ -31,7 +31,7 @@ void oneRoadAt(vec2 p, float s, float d, float e, float tone, out vec3 c, out ve
     c = base * mix(vec3(1.), a.a / m, .62) * (.90 + .20 * nl.r); n = a.n.xy * .55 * (.35 + .65 * near); r = .86; o = mix(1., a.o, .6);
     c *= mix(1.04, .86, tr); n *= mix(1., .55, tr);
     c *= 1. - .16 * smoothstep(.63, .66, texture2D(uNoise, vec2(floor(s / 9.), floor(d / 3.5 + 9.)) * .137).r) * .6;   // (a trench filled in now and then)
-    float salt = smoothstep(.36, .66, nz.g * .55 + nl.g * .3 + ns.r * .25) * (1. - tr) * (1. - .75 * pool) * (1. - rain); c = mix(c, vec3(.26, .265, .275), salt * .20);
+    float salt = smoothstep(.36, .66, nz.g * .55 + nl.g * .3 + ns.r * .25) * (1. - tr) * (1. - .75 * pool) * (1. - rain); c = mix(c, vec3(.26, .265, .275), salt * .15);
     damp *= 1. - .45 * salt; c *= mix(1., .60, damp); r = mix(r, .40, damp * (.8 + .2 * tr)); r = mix(r, .16, damp * pool); n *= 1. - .82 * damp * pool;
   } else if (sill > .5) {
     float k = (d + 40.) / 1.35, j = abs(fract(k) - .5) * 1.35, w = fwidth(k) * 1.35 + .004, y = st.x + .5, jy = .5 - abs(y); float gap = max(smoothstep(.675 - .012 - w, .675 - .006 + w * .3, j), smoothstep(.03 + fwidth(y), .012, jy)); vec4 h = texture2D(uNoise, vec2(floor(k) * .137, .31));

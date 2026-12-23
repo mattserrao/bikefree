@@ -167,7 +167,7 @@ def pghchristmas():
     S['raceDay'].update(fromM=0, kmToGo=[], look=LOOK, flammeRouge=False, barriers=[{'fromM': 0, 'toM': 100}, {'fromM': END - 70, 'toM': END}])
     i = PG.info; S['boards'] = [i(at('P J McArdle Roadway') - 60, 'McArdle Roadway', '1.5 km · 5.9 %'), i(at('Grandview Avenue') + 40, 'Grandview Avenue')]
     S['life'].update(eagles=0, ravens=0)
-    S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'brakeMps2': 3.0, 'side': 'right', 'lane': .2, 'bearingDeg': 200, 'pushM': 8, 'liftM': 5, 'pitchDeg': -4, 'arcM': 8, 'arcUpM': 4}
+    S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'brakeMps2': 3.0, 'side': 'right', 'lane': .2, 'turnDeg': 55, 'bearingDeg': 352, 'pushM': -18, 'liftM': 3.2, 'pitchDeg': 7, 'arcM': 7, 'arcUpM': 2}   # (from past the line back to the tree and the gantry)
     S['preview'] = {'positionM': 11000, 'camera': 'chase'}
     return S
 
