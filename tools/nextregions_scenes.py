@@ -408,7 +408,8 @@ def london():
     # [london treatment, 23 Dec 2026] each part of the lap has a file of its own (tools/london/<part>.py: apply(S, api)), the light last
     import importlib
     api = dict(END=END, FIN=FIN, z=lambda a, b, **o: {'fromM': a, 'toM': b, **o}, it=lambda asset, m, sd='right', **o: {'asset': asset, 'atM': m, 'side': sd, **o}, put=put, at=at, pinned=pinned, R=random.Random(2012), ROOT=IT.ROOT if hasattr(IT, 'ROOT') else os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    for part in ('ground',): importlib.import_module(f'london.{part}').apply(S, api)
+    S['street'] = {'kit': 'models/london/street.json', 'kits': [], 'signals': False, 'roofs': {'nearM': 90, 'maxH': 60}, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'items': [], 'movers': []}; S['streetPeople'] = {'seed': 12, 'zones': []}
+    for part in ('ground', 'sights', 'life'): importlib.import_module(f'london.{part}').apply(S, api)
     return S
 
 

@@ -70,7 +70,7 @@ def apply(S, api):
     END, z = api['END'], api['z']
     # ---- the old way goes: blocks by building kit, the cracked paving, cows in the City, the standing models (each comes back in its own part)
     for k in ('buildingKit', 'homes', 'frontRow', 'treeRows'): S.pop(k, None)
-    S['paving'] = []; S['andenes']['zones'] = []; S['life'] = {'kit': 'wildlife', 'name': 'London', 'ravens': 6, 'eagles': 0, 'moments': []}; S['streetFurniture'] = False
+    pv = lambda a, b, r=36, c='#a9a498', **o: {'fromM': a, 'toM': b, 'reachM': r, 'color': c, 'pattern': 'plain', 'cellM': 5, **o}; S['paving'] = [pv(0, 850, 13, '#b3a084'), pv(850, 1640), pv(1640, 1772, 15), pv(1772, 1880), pv(1880, 2400, 13), pv(4236, 6500), pv(6500, 8420), pv(8420, 9850, 13), pv(9850, 10430), pv(10430, 11262, 13, '#b3a084'), pv(11262, END, 30)]; S['andenes']['zones'] = []; S['life'] = {'kit': 'wildlife', 'name': 'London', 'ravens': 6, 'eagles': 0, 'moments': []}; S['streetFurniture'] = False
     S['place'][:] = [q for q in S['place'] if q['asset'] not in ('ld_flag', 'ld_lamp', 'ld_redbus', 'ld_blackcab', 'gb_phone', 'gb_postbox', 'ld_city1', 'ld_city2', 'ld_city3', 'ld_city4')]
     S['scrub'] = {**S['scrub'], 'perHa': 0}; S['treeTileM'] = 384; S['verge']['markers'] = {'units': 'km', 'style': 'fr', 'climbs': []}
     # ---- the ground: roofs shaved off, held to the street's own height, the river between its walls
@@ -81,7 +81,7 @@ def apply(S, api):
     A = S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'chunkM': 640, 'asphalt': '#76767a', 'walk': '#aca79c', 'kerb': '#c6c1b6', 'stone': '#b5afa2', 'gravel': '#b9a68c', 'lawn': '#6f8f45', 'stretches': stretches(), 'junctions': [], 'streets': streets(), 'stops': [], 'sills': []}
     A['crossings'] = [640, 1090, 1330, 1620, 1800, 2060, 2440, 2960, 3470, 3890, 4700, 5180, 5560, 5880, 6470]
     red = lambda a, b: {'fromM': a, 'toM': b, 'surface': 'fresh', 'tone': 1.05, 'warm': 0, 'edges': False, 'centre': 0}
-    S['road'].update(one=1, summer=1, wear=.8, damp=[[0, .1], [5200, .14], [7000, .4], [9000, .62], [END, .62]], surface='fresh', zones=[red(0, END)]); S['road'].pop('tint', None)
+    S['road'].update(one=1, summer=1, wear=.8, damp=[[0, .1], [5200, .14], [7000, .4], [9000, .62], [END, .62]], surface='fresh', zones=[red(0, END)], colour=[[0, 868, '#a8604c'], [10412, 11619, '#a8604c']]); S['road'].pop('tint', None)
     A['noPaint'] = [[0, 900], [10380, END]]; L = A['lines'] = []
     for a, b in ((1070, 1610), (1890, 2380), (5660, 5860), (5900, 6050), (9905, 10230)): L.append({'fromM': a, 'toM': b, 'lat': 0, 'on': 4, 'every': 10, 'w': .12})
     for a, b in ((1070, 1610), (1890, 4200), (4260, 5620), (6630, 9840), (9905, 10230)): L.append({'fromM': a, 'toM': b, 'lat': 3.4, 'on': 2, 'every': 8, 'w': .1})
