@@ -400,7 +400,7 @@ export const MAPS = {
   },
   mapileng: {
     kind: 'scene', name: "Mã Pí Lèng", banner: { kom: 'ĐÈO', summit: 'ĐỈNH', sprint: 'NƯỚC RÚT', finish: 'ĐÍCH' },
-    climbs: [{ name: "Mã Pí Lèng", sub: "Up to the ledge", fromM: 7800, toM: 10900, slackM: 300 }],
+    climbs: [{ name: "Mã Pí Lèng", sub: "Up to the ledge", fromM: 4900, toM: 8080, slackM: 300 }],
     achievements(ctx) {
       const A = [], { sets } = ctx;
       sets.happiness = [["dongvan", "Đồng Văn", 150], ["pass", "Mã Pí Lèng", 11050], ["meovac", "Mèo Vạc", 21500]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
@@ -421,7 +421,7 @@ export const MAPS = {
   },
   vik: {
     kind: 'scene', name: "Vík", banner: { kom: 'KOM', summit: 'TOPPUR', sprint: 'SPRETTUR', finish: 'MARK' },
-    climbs: [{ name: "Reynisfjall", sub: "Over the shoulder", fromM: 29300, toM: 31900, slackM: 300 }],
+    climbs: [{ name: "Reynisfjall", sub: "Over the shoulder", fromM: 27300, toM: 29020, slackM: 300 }],
     achievements(ctx) {
       const A = [], { sets } = ctx;
       sets.road = [["skogar", "Skógafoss", 150], ["dyrholaey", "Dyrhólaey", 24910], ["vik", "Vík", 33500]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
@@ -475,12 +475,12 @@ export const MAPS = {
   },
   kigali: {
     kind: 'scene', name: "Kigali", banner: { kom: 'KOM', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' },
-    climbs: [{ name: "Kigali Golf", sub: "Up past the golf course", fromM: 2300, toM: 3350, slackM: 300 }, { name: "Kimihurura", sub: "The cobbles", fromM: 10800, toM: 11440, slackM: 300 }],
+    climbs: [{ name: "Kacyiru", sub: "Out of the valley", fromM: 6000, toM: 7500, slackM: 300 }],
     achievements(ctx) {
       const A = [], { sets } = ctx;
       sets.circuit = [["golf", "Kigali Golf", 3020], ["kimihurura", "Kimihurura", 11380]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
       A.push({ id: "circuit", name: "The Worlds circuit", description: "Ride over the golf climb and the cobbles", icon: 'landmark', criteria: visit("circuit") });
-      { const c = seg(ctx, "Kimihurura"); if (c) A.push({ id: "climb", name: "Ten deep", description: "Climb the cobbles of Kimihurura", icon: 'kom', criteria: c }); }
+      { const c = seg(ctx, "Kacyiru"); if (c) A.push({ id: "climb", name: "Out of the valley", description: "Climb from the valley floor to Kacyiru", icon: 'kom', criteria: c }); }
       return [...A, ...japanStage(ctx, "Kigali", "Finish by the Convention Centre"), ...standardAchievements(ctx, { name: "Kigali", ride: 15, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Kigali' })];
     },
   },

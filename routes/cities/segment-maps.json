@@ -82,6 +82,25 @@
   {"id":"patios","name":"Alto de Patios","kind":"scene","segments":2,"achievements":10},
   {"id":"teide","name":"Teide","kind":"scene","segments":2,"achievements":10},
   {"id":"masca","name":"Masca","kind":"scene","segments":2,"achievements":8},
-  {"id":"timanfaya","name":"Lanzarote","kind":"scene","segments":1,"achievements":7}
+  {"id":"timanfaya","name":"Lanzarote","kind":"scene","segments":1,"achievements":7},
+  {"id":"lemmon","name":"Mount Lemmon","kind":"scene","segments":2,"achievements":9},
+  {"id":"windypoint","name":"Mount Lemmon · Windy Point","kind":"scene","segments":1,"achievements":7},
+  {"id":"ninhbinh","name":"Ninh Bình","kind":"scene","segments":0,"achievements":5},
+  {"id":"haivan","name":"Hải Vân Pass","kind":"scene","segments":1,"achievements":7},
+  {"id":"mapileng","name":"Mã Pí Lèng","kind":"scene","segments":1,"achievements":7},
+  {"id":"hanoi","name":"Hanoi","kind":"scene","segments":0,"achievements":5},
+  {"id":"vik","name":"Vík","kind":"scene","segments":1,"achievements":7},
+  {"id":"dynjandi","name":"Dynjandi","kind":"scene","segments":2,"achievements":8},
+  {"id":"jokulsarlon","name":"Jökulsárlón","kind":"scene","segments":0,"achievements":5},
+  {"id":"hellsgate","name":"Hell’s Gate","kind":"scene","segments":1,"achievements":7},
+  {"id":"iten","name":"Iten","kind":"scene","segments":2,"achievements":8},
+  {"id":"kigali","name":"Kigali","kind":"scene","segments":1,"achievements":7},
+  {"id":"giants","name":"Avenue of the Giants","kind":"scene","segments":0,"achievements":5},
+  {"id":"rio","name":"Rio de Janeiro","kind":"scene","segments":1,"achievements":7},
+  {"id":"rastro","name":"Serra do Rio do Rastro","kind":"scene","segments":1,"achievements":7},
+  {"id":"buttertubs","name":"Buttertubs","kind":"scene","segments":1,"achievements":7},
+  {"id":"hardknott","name":"Hardknott","kind":"scene","segments":2,"achievements":8},
+  {"id":"bealach","name":"Bealach na Bà","kind":"scene","segments":1,"achievements":7},
+  {"id":"london","name":"London","kind":"scene","segments":0,"achievements":5}
  ]
 }

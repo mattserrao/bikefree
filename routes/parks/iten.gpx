@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="bikefree" xmlns="http://www.topografix.com/GPX/1/1">
   <metadata><name>Iten</name><desc>Kerio Valley → Tambach → Iten, Elgeyo-Marakwet, Kenya. Routed with BRouter on OpenStreetMap data (© OpenStreetMap contributors, ODbL); elevation from AWS Terrain Tiles.</desc></metadata>
-  <!-- bikefree-provenance {"tool":"tools/build_park_routes.py","toolSha256":"0c8cb1eb9951","sources":["BRouter (brouter.de) on OpenStreetMap, live at fetch time (ODbL)","AWS Terrain Tiles (terrarium z14; USGS 3DEP and others)"],"inputs":{"files":10,"bytes":1093517,"sha256":"c8c485ea8c38ecb227346ce558f763fa8357875d51828549f908217de66fc14d","fetched":["2026-12-22","2026-12-22"]}} -->
+  <!-- bikefree-provenance {"tool":"tools/build_park_routes.py","toolSha256":"4ccc619b24f6","sources":["BRouter (brouter.de) on OpenStreetMap, live at fetch time (ODbL)","AWS Terrain Tiles (terrarium z14; USGS 3DEP and others)"],"inputs":{"files":10,"bytes":1093517,"sha256":"c8c485ea8c38ecb227346ce558f763fa8357875d51828549f908217de66fc14d","fetched":["2026-12-22","2026-12-22"]}} -->
   <trk><name>Iten</name><trkseg>
     <trkpt lat="0.550909" lon="35.556343"><ele>1216.6</ele></trkpt>
     <trkpt lat="0.550860" lon="35.556418"><ele>1216.7</ele></trkpt>
@@ -2747,42 +2747,33 @@
     <trkpt lat="0.669555" lon="35.511154"><ele>2340.3</ele></trkpt>
     <trkpt lat="0.669564" lon="35.511065"><ele>2340.9</ele></trkpt>
     <trkpt lat="0.669575" lon="35.510975"><ele>2341.4</ele></trkpt>
-    <trkpt lat="0.669588" lon="35.510886"><ele>2342.0</ele></trkpt>
-    <trkpt lat="0.669605" lon="35.510798"><ele>2342.5</ele></trkpt>
-    <trkpt lat="0.669623" lon="35.510710"><ele>2343.0</ele></trkpt>
-    <trkpt lat="0.669640" lon="35.510622"><ele>2343.5</ele></trkpt>
-    <trkpt lat="0.669659" lon="35.510534"><ele>2344.0</ele></trkpt>
-    <trkpt lat="0.669678" lon="35.510446"><ele>2344.5</ele></trkpt>
-    <trkpt lat="0.669697" lon="35.510358"><ele>2345.0</ele></trkpt>
-    <trkpt lat="0.669717" lon="35.510270"><ele>2345.4</ele></trkpt>
-    <trkpt lat="0.669738" lon="35.510183"><ele>2345.9</ele></trkpt>
-    <trkpt lat="0.669759" lon="35.510095"><ele>2346.4</ele></trkpt>
-    <trkpt lat="0.669778" lon="35.510007"><ele>2346.8</ele></trkpt>
-    <trkpt lat="0.669798" lon="35.509920"><ele>2347.2</ele></trkpt>
-    <trkpt lat="0.669817" lon="35.509832"><ele>2347.7</ele></trkpt>
-    <trkpt lat="0.669836" lon="35.509744"><ele>2348.1</ele></trkpt>
-    <trkpt lat="0.669855" lon="35.509656"><ele>2348.5</ele></trkpt>
-    <trkpt lat="0.669874" lon="35.509568"><ele>2348.9</ele></trkpt>
-    <trkpt lat="0.669893" lon="35.509480"><ele>2349.3</ele></trkpt>
-    <trkpt lat="0.669913" lon="35.509392"><ele>2349.6</ele></trkpt>
-    <trkpt lat="0.669932" lon="35.509304"><ele>2350.0</ele></trkpt>
-    <trkpt lat="0.669951" lon="35.509217"><ele>2350.4</ele></trkpt>
-    <trkpt lat="0.669970" lon="35.509129"><ele>2350.7</ele></trkpt>
-    <trkpt lat="0.669990" lon="35.509041"><ele>2351.0</ele></trkpt>
-    <trkpt lat="0.670009" lon="35.508953"><ele>2351.4</ele></trkpt>
-    <trkpt lat="0.670029" lon="35.508865"><ele>2351.7</ele></trkpt>
-    <trkpt lat="0.670049" lon="35.508778"><ele>2352.0</ele></trkpt>
-    <trkpt lat="0.670068" lon="35.508690"><ele>2352.3</ele></trkpt>
-    <trkpt lat="0.670088" lon="35.508602"><ele>2352.6</ele></trkpt>
-    <trkpt lat="0.670017" lon="35.508561"><ele>2352.9</ele></trkpt>
-    <trkpt lat="0.669927" lon="35.508556"><ele>2353.1</ele></trkpt>
-    <trkpt lat="0.669838" lon="35.508550"><ele>2353.4</ele></trkpt>
-    <trkpt lat="0.669776" lon="35.508494"><ele>2353.6</ele></trkpt>
-    <trkpt lat="0.669787" lon="35.508405"><ele>2353.6</ele></trkpt>
-    <trkpt lat="0.669797" lon="35.508315"><ele>2353.6</ele></trkpt>
-    <trkpt lat="0.669807" lon="35.508226"><ele>2353.6</ele></trkpt>
-    <trkpt lat="0.669818" lon="35.508137"><ele>2353.6</ele></trkpt>
-    <trkpt lat="0.669828" lon="35.508047"><ele>2353.6</ele></trkpt>
-    <trkpt lat="0.669836" lon="35.507981"><ele>2353.6</ele></trkpt>
+    <trkpt lat="0.669588" lon="35.510886"><ele>2341.9</ele></trkpt>
+    <trkpt lat="0.669605" lon="35.510798"><ele>2342.4</ele></trkpt>
+    <trkpt lat="0.669623" lon="35.510710"><ele>2342.9</ele></trkpt>
+    <trkpt lat="0.669640" lon="35.510622"><ele>2343.4</ele></trkpt>
+    <trkpt lat="0.669659" lon="35.510534"><ele>2343.9</ele></trkpt>
+    <trkpt lat="0.669678" lon="35.510446"><ele>2344.4</ele></trkpt>
+    <trkpt lat="0.669697" lon="35.510358"><ele>2344.8</ele></trkpt>
+    <trkpt lat="0.669717" lon="35.510270"><ele>2345.2</ele></trkpt>
+    <trkpt lat="0.669738" lon="35.510183"><ele>2345.7</ele></trkpt>
+    <trkpt lat="0.669759" lon="35.510095"><ele>2346.1</ele></trkpt>
+    <trkpt lat="0.669778" lon="35.510007"><ele>2346.5</ele></trkpt>
+    <trkpt lat="0.669798" lon="35.509920"><ele>2346.8</ele></trkpt>
+    <trkpt lat="0.669817" lon="35.509832"><ele>2347.2</ele></trkpt>
+    <trkpt lat="0.669836" lon="35.509744"><ele>2347.5</ele></trkpt>
+    <trkpt lat="0.669855" lon="35.509656"><ele>2347.9</ele></trkpt>
+    <trkpt lat="0.669874" lon="35.509568"><ele>2348.2</ele></trkpt>
+    <trkpt lat="0.669893" lon="35.509480"><ele>2348.5</ele></trkpt>
+    <trkpt lat="0.669913" lon="35.509392"><ele>2348.8</ele></trkpt>
+    <trkpt lat="0.669932" lon="35.509304"><ele>2349.0</ele></trkpt>
+    <trkpt lat="0.669951" lon="35.509217"><ele>2349.3</ele></trkpt>
+    <trkpt lat="0.669970" lon="35.509129"><ele>2349.5</ele></trkpt>
+    <trkpt lat="0.669990" lon="35.509041"><ele>2349.8</ele></trkpt>
+    <trkpt lat="0.670009" lon="35.508953"><ele>2349.8</ele></trkpt>
+    <trkpt lat="0.670029" lon="35.508865"><ele>2349.8</ele></trkpt>
+    <trkpt lat="0.670049" lon="35.508778"><ele>2349.8</ele></trkpt>
+    <trkpt lat="0.670068" lon="35.508690"><ele>2349.8</ele></trkpt>
+    <trkpt lat="0.670088" lon="35.508602"><ele>2349.8</ele></trkpt>
+    <trkpt lat="0.670096" lon="35.508565"><ele>2349.8</ele></trkpt>
   </trkseg></trk>
 </gpx>
