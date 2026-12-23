@@ -33,7 +33,7 @@ def light(m, f, n=0, warm=AMBER, tint=.3):      # light thrown on stone: f(x, y,
     w = rgb(warm)
     for i in range(n, len(m.V)):
         if m.K[i][0] > 60: continue
-        g = max(0, min(1, f(*m.V[i]))); m.K[i] = (round(255 * g), 0, m.K[i][2], 0); m.C[i] = np.clip(m.C[i] * (1 - tint * g) + w * (np.mean(m.C[i]) / 205) * tint * g, 0, 255)
+        g = max(0, min(1, f(*m.V[i]))); m.K[i] = (round(255 * g), m.K[i][1], m.K[i][2], 0); m.C[i] = np.clip(m.C[i] * (1 - tint * g) + w * (np.mean(m.C[i]) / 205) * tint * g, 0, 255)
 def lx(m, x0, x1, y0, y1, z0, z1, c, glow=0): m.box((x0 + x1) / 2, y0, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, c, glow=glow)
 def disc(m, x, y, z, r, c, seg, glow=0, gloss=0): m.lathe(x, y, z, [(r, 0), (.01, .001)], seg, c, glow, gloss)
 def archface(m, half, spr, top, z, col, n, W=None):      # the wall over a round arch, looking out along −z
@@ -173,7 +173,7 @@ def band(m, r0, r1, dy0, dy1, col, seg, glow=0):      # a ring of paving: col(i)
         a, b = i / seg * 2 * math.pi, (i + 1) / seg * 2 * math.pi; p = lambda r, t, d: (math.sin(t) * r, TILT(math.sin(t) * r, 0) + d, -math.cos(t) * r)
         m.quad(p(r0, a, dy0), p(r0, b, dy0), p(r1, b, dy1), p(r1, a, dy1), col(i), glow)
 def star(far):
-    m = M(21); s = 96 if not far else 48; q = s // 12; G = np.random.default_rng(4); T = lambda c: (lambda i: rgb(c) * (.95 + .1 * ((i * 7) % 5) / 4))
+    m = M(21); s = 72 if not far else 36; q = s // 12; G = np.random.default_rng(4); T = lambda c: (lambda i: rgb(c) * (.95 + .1 * ((i * 7) % 5) / 4))
     ray = lambda f: (lambda i: rgb(SLAB if abs((i % q) + .5 - q / 2) < f * q / 2 else PAVE) * (.96 + .08 * ((i * 5) % 3) / 2))      # (a star of pale stone, a ray towards each avenue)
     band(m, 56, 56, .0, -1.6, T(KERB), s); band(m, 55.4, 56, .02, 0, T(KERB), s)
     for r0, r1, f in ((51.6, 55.4, None), (50.8, 51.6, 0), (47, 50.8, .10), (43, 47, .22), (39.4, 43, .36)): band(m, r0, r1, .02, .02, T(PAVD) if f is None else T(SLAB) if f == 0 else ray(f), s)
@@ -225,14 +225,14 @@ def chair(m, x, z, deg, c, far):
     turn(m, k, deg, x, 0, z)
 def sitter(m, x, z, deg, c, skin, hair, s): k = len(m.V); m.lathe(0, .44, .03, [(.2, 0), (.19, .15), (.15, .3), (.21, .52), (.08, .6)], s, c); m.ball(0, 1.17, 0, .125, skin, s); m.ball(0, 1.21, .03, .13, hair, s); m.rod((-.1, .52, -.05), (-.1, .5, -.45), .08, .07, 4, '#39414f'); m.rod((.1, .52, -.05), (.1, .5, -.45), .08, .07, 4, '#39414f'); m.rod((-.1, .5, -.45), (-.1, .03, -.45), .06, .05, 4, '#39414f'); m.rod((.1, .5, -.45), (.1, .03, -.45), .06, .05, 4, '#39414f'); m.rod((.2, .88, 0), (.16, .74, -.38), .05, .04, 4, c); turn(m, k, deg, x, 0, z)
 def terrace(kind):
-    red, name = (('#a8202c', 5), ('#1f5a44', 6), ('#b8862e', 7))[kind]
+    red, name = '#ffffff', 5 + kind      # (white stripes that take the paint they are placed with)
     def f(far):      # nine metres of a café: a canopy on brass posts, lamps under it, tables, people, box trees
-        m = M(40 + kind); G = np.random.default_rng(name); s = 7 if not far else 4; W, D = 9.0, 4.2
+        m = M(40 + kind); paint = lambda k: [m.K.__setitem__(i, (m.K[i][0], 255, m.K[i][2], 0)) for i in range(k, len(m.V))]; G = np.random.default_rng(name); s = 7 if not far else 4; W, D = 9.0, 4.2
         for x in (-W / 2 + .2, 0, W / 2 - .2): m.lathe(x, 0, -D / 2 + .15, [(.09, 0), (.05, .12), (.045, 2.75)], 5, GILT); m.lathe(x, 0, D / 2 - .15, [(.05, 0), (.045, 3.2)], 4, GILT)
         n = 12
         for i in range(n):
-            a, b = -W / 2 + W * i / n, -W / 2 + W * (i + 1) / n; c = red if i % 2 else '#efe6d3'; m.quad((b, 2.75, -D / 2), (a, 2.75, -D / 2), (a, 3.3, D / 2), (b, 3.3, D / 2), c, .16); m.quad((a, 2.73, -D / 2), (b, 2.73, -D / 2), (b, 3.27, D / 2), (a, 3.27, D / 2), '#ffcf8a', .62)
-            m.quad((b, 2.35 + .05 * (i % 2), -D / 2), (a, 2.35 + .05 * (i % 2), -D / 2), (a, 2.75, -D / 2), (b, 2.75, -D / 2), c, .34, both=True)
+            a, b = -W / 2 + W * i / n, -W / 2 + W * (i + 1) / n; c = red if i % 2 else '#efe6d3'; k_ = len(m.V); m.quad((b, 2.75, -D / 2), (a, 2.75, -D / 2), (a, 3.3, D / 2), (b, 3.3, D / 2), c, .16); i % 2 and paint(k_); m.quad((a, 2.73, -D / 2), (b, 2.73, -D / 2), (b, 3.27, D / 2), (a, 3.27, D / 2), '#ffcf8a', .62)
+            m.quad((b, 2.35 + .05 * (i % 2), -D / 2), (a, 2.35 + .05 * (i % 2), -D / 2), (a, 2.75, -D / 2), (b, 2.75, -D / 2), c, .34, both=True); i % 2 and paint(len(m.V) - 8)
         for i in range(7): x = -W / 2 + .7 + i * (W - 1.4) / 6; m.ball(x, 2.5, -D / 2 + .5, .12, '#fff0cc', 6 if not far else 4, 1); m.ball(x, 2.75, .7, .12, '#fff0cc', 5 if not far else 4, 1)
         for i in range(4):
             x = -W / 2 + 1.25 + i * 2.17
@@ -315,16 +315,14 @@ def isles(L):
     def f(far):
         m = M(54); a, b = np.array(OB) - AX * (SHIFT + 24), np.array(OB) + AX * (SHIFT + 24); isle(m, a + AX * 20, b - AX * 20, 21, L, far, step=5)
         for p, q in RUNS:
-            isle(m, p, q, 4.3, L, far); p, q = np.array(p, float), np.array(q, float); u = (q - p) / np.linalg.norm(q - p); T = np.linalg.norm(q - p); n = max(3, int((T - 8) / 2.6))      # a balustrade the length of it
-            for i in range(n):
-                c, d = p + u * (4 + (T - 8) * i / n), p + u * (4 + (T - 8) * (i + 1) / n); y0, y1 = L(*c) + RISE, L(*d) + RISE; X = lambda w, y: (w[0] - OB[0], y, w[1] - OB[1]); v = np.array([-u[1], u[0]]) * .22
-                for w, h0, h1 in ((v, .9, 1.1), (v * 1.1, -.1, .22)):
-                    A = [X(c - w, y0 + h1), X(d - w, y1 + h1), X(d + w, y1 + h1), X(c + w, y0 + h1)]; top(m, A, LIML, .1)
-                    for q_ in (-1, 1): m.quad(X(c + w * q_, y0 + h0), X(d + w * q_, y1 + h0), X(d + w * q_, y1 + h1), X(c + w * q_, y0 + h1), LIME, .12, both=True)
-                for j in range(3 if not far else 1): e = c + (d - c) * (j + .5) / (3 if not far else 1); y = L(*e) + RISE; m.lathe(e[0] - OB[0], y + .2, e[1] - OB[1], [(.13, 0), (.19, .25), (.09, .7)] if not far else [(.3, 0), (.2, .7)], 4 if not far else 3, LIME, .15)
+            isle(m, p, q, 4.3, L, far)
         for r in ((60, 1010), (170, 1090), (215, 1040), (165, 1010 - 45), (120, 1150)): isle(m, (r[0] - 3, r[1] - 1.4), (r[0] + 3, r[1] + 1.4), 2.6, L, far)      # refuges with a lamp
         return m
     return f
+def rail(far):      # two and a half metres of stone balustrade
+    m = M(57); lx(m, -1.27, 1.27, -.15, .24, -.24, .24, LIMD); lx(m, -1.3, 1.3, .9, 1.12, -.22, .22, LIML); lx(m, -1.3, -1.02, .24, .9, -.2, .2, LIME)
+    for i in range(5 if not far else 2): x = -.72 + i * .43 if not far else -.4 + i * .9; m.lathe(x, .24, 0, [(.1, 0), (.17, .22), (.07, .5), (.12, .66)] if not far else [(.3, 0), (.2, .66)], 6 if not far else 3, LIME)
+    light(m, lambda x, y, z: .2, 0); return m
 REFUGE = ((60, 1010), (170, 1090), (215, 1040), (165, 965), (120, 1150))
 def lines(L):      # lanes painted over the setts: round the middle, and out to the avenue, the bridge and the Tuileries
     def f(far):
@@ -381,7 +379,7 @@ def eiffel(far):      # 330 m (placed 1.6 times that): never nearer than a mile,
     m = M(61); half = lambda z: 62.5 * math.exp(-z / 78) + 2.2 * (1 - z / 330) + .8; leg = lambda z: max(.1, 12.5 * (1 - z / 118)) if z < 115 else 0; s = 4
     C = lambda z: ('#f2a94c', '#ffbd62', '#ffcf80')[0 if z < 57 else 1 if z < 200 else 2]
     def bar(a, b, r, z, g=.62): k = len(m.V); m.rod((a[0], a[2], a[1]), (b[0], b[2], b[1]), r, r, s, C(z)); [m.K.__setitem__(i, (round(255 * g), 0, 0, 0)) for i in range(k, len(m.V))]
-    lv = (0, 14, 28, 42, 57, 72, 86, 101, 115, 133, 152, 172, 192, 212, 232, 254, 276) if far else (0, 28, 57, 86, 115, 152, 192, 232, 276); s = 4 if far else 3      # (the full model is the one for afar: nobody comes nearer)
+    lv = (0, 14, 28, 42, 57, 72, 86, 101, 115, 133, 152, 172, 192, 212, 232, 254, 276) if far else (0, 57, 115, 192, 276); s = 4 if far else 3      # (the full model is the one for afar: nobody comes nearer)
     for z0, z1 in zip(lv, lv[1:]):
         a0, a1, l0, l1 = half(z0), half(z1), leg(z0), leg(z1); w = 1.15 if z0 < 115 else .95 if z0 < 200 else .8
         for sx in (-1, 1):
@@ -403,7 +401,7 @@ def eiffel(far):      # 330 m (placed 1.6 times that): never nearer than a mile,
     h = half(276); m.box(0, 278, 0, 9, 8, 9, '#e8a24a', glow=.7); m.lathe(0, 286, 0, [(4.2, 0), (3.4, 4), (1.6, 8), (1.0, 14), (.7, 30), (.3, 44)], 7, '#ffcf80', .8); m.ball(0, 300, 0, 2.2, '#ffffff', 7, 1); return m
 def sparkle(far):      # the hour's glitter: small stars all over the tower, as a piece of its own (not placed: whoever makes the moment shows and hides it, at ch_eiffel's place and scale)
     m = M(62); half = lambda z: 62.5 * math.exp(-z / 78) + 2.2 * (1 - z / 330) + .8; G = np.random.default_rng(9)
-    for i in range(170): z = 300 * G.random() ** 1.5; h = half(min(z, 276)); lg = max(3, 25 * (1 - z / 118)) if z < 112 else h * 2; a = h - G.random() * min(2 * h, lg); b = (h + .8) * G.choice((-1, 1)); a *= G.choice((-1, 1)); x, y = (a, b) if G.random() < .5 else (b, a); m.lathe(x, z, y, [(.02, -1.3), (1.0, 0), (.02, 1.3)], 4, '#ffffff', 1)
+    for i in range(170 if far else 12): z = 300 * G.random() ** 1.5; h = half(min(z, 276)); lg = max(3, 25 * (1 - z / 118)) if z < 112 else h * 2; a = h - G.random() * min(2 * h, lg); b = (h + .8) * G.choice((-1, 1)); a *= G.choice((-1, 1)); x, y = (a, b) if G.random() < .5 else (b, a); m.lathe(x, z, y, [(.02, -1.3), (1.0, 0), (.02, 1.3)], 4, '#ffffff', 1)
     return m
 def palais(far):      # the Grand Palais: a stone front with columns, a nave of iron and glass lit from inside, the dome, the flag
     m = M(63); L, W, H = 100, 27, 18; lx(m, -L, L, -4, H, -W, W, LIME); lx(m, -L - .7, L + .7, H - .8, H + 1, -W - .7, W + .7, LIML)
@@ -450,7 +448,7 @@ def wheel(far):      # the big wheel at the Tuileries' gate: seventy metres of w
 def main():
     L = Land(); only = sys.argv[1:]
     keep('ch_arc', arc, 2600, 0, [44, '#ffcf8a', 1.0]); keep('ch_star', star, 700); keep('ch_bed', bed, 260, .3); keep('ch_lamp', lamp, 420, .5, [19, '#ffe0b0', 1.1]); keep('ch_rostral', rostral, 460, .8, [17, '#ffe0b0', 1.05]); keep('ch_flag', flag, 380, .1); keep('ch_banner', banner, 220)
-    for i in range(3): keep(f'ch_terrace{i + 1}', terrace(i), 260, .7, [9, '#ffc88a', 1.0])
+    keep('ch_terrace', terrace(0), 260, .7, [9, '#ffc88a', 1.0]); keep('ch_rail', rail, 330)
     keep('ch_obelisk', obelisk, 1300, 0, [15, '#ffcf8a', 1.0]); keep('ch_fountain', fountain, 640, 0, [19, '#bfeee6', .9]); keep('ch_city', city, 520, .8, [8, '#ffcf8a', .8]); keep('ch_isles', isles(L), 700); keep('ch_lines', lines(L), 420); keep('ch_hotel', hotel, 1000, 0, [34, '#ffcf8a', .8])
     keep('ch_eiffel', eiffel, 9000); keep('ch_sparkle', sparkle, 9000); keep('ch_palais', palais, 1500); keep('ch_wheel', wheel, 2600, 0, [30, '#dfe9ff', .8])
     out = P('models/paris/champs.json'); json.dump({'format': 'street-kit-2', 'note': 'Paris, the Champs-Élysées: tools/paris/champs_kit.py', 'assets': ASSETS, 'glow': GLOW, 'reach': REACH, 'foot': FOOT}, open(out, 'w'), separators=(',', ':'))
