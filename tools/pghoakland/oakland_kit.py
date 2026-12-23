@@ -169,7 +169,7 @@ def lancet_wall(L, H, win, y0, ys, seed, far, butt=True, hue=None):      # one b
     bx(m, -L / 2, L / 2, -5, .8, -.35, 0, STONE2, snow=.05); bx(m, -L / 2, L / 2, H - .5, H, -.35, 0, STONE, snow=.08)
     if butt:
         for a, b, d in ((-5, H * .42, 2.7), (H * .42, H * .76, 2.0), (H * .76, H + .6, 1.25)):      # (deep, in three steps, a gablet of snow on each)
-            bx(m, -L / 2 - .55, -L / 2 + .55, a, b, -d, 0, STONE, top=False); slope(m, -L / 2 - .6, -L / 2 + .6, b - .05, b + 1.0, -d - .08, -d + .9, SNOW)
+            bx(m, -L / 2 - .55, -L / 2 + .55, a, b, -d, 0, STONE, top=False); far or courses(m, -L / 2 - .55, -L / 2 + .55, max(0, a), b, -d - .015, far, seed + 5); slope(m, -L / 2 - .6, -L / 2 + .6, b - .05, b + 1.0, -d - .08, -d + .9, SNOW)
             if not far: bx(m, -L / 2 - .62, -L / 2 + .62, b - .3, b - .08, -d - .1, 0, STONE2, top=False)
         if not far: bx(m, -L / 2 + .55, L / 2 - .55, H - 1.5, H - 1.3, -.16, 0, STONE2, snow=.04); [R(m, x - .1, x + .1, H - 1.3, H - .5, -.1, STONE2) for x in np.linspace(-L / 2 + .8, L / 2 - .8, max(2, round(L / .62)))]
         pinnacle(m, -L / 2, -.5, H + .5, 5.6, .5, far)
@@ -184,7 +184,7 @@ def hc_chapel(far):      # nave along x: its door to −x, its round end to +x
         T = Turn(xt, s * (W / 2 + 4.2), 0 if s < 0 else 180); q = lancet_wall(9.2, H + 1, 5.0, 2.4, 14.2, 31 + s, far, False); set_in(m, T, q); gable(m, T, 9.6, H + 1, 9.5)
         m.ring(*T(0, H + 4, -.05), 1.2, .14, 14 if not far else 8, STONE, sides=3); stained(m, T, 0, 1.5, H + 3.1, H + 3.7, -.04, 4, 55 + s, far)
         for e in (-1, 1): pp = T(e * 4.7, 0, 0); oct_(m, pp[0], pp[2], .95, -5, H + 3, STONE, 8); pinnacle(m, pp[0], pp[2], H + 3, 7.5, .85, far)
-        for e in (-1, 1): z0, z1 = sorted((s * W / 2, s * (W / 2 + 4.2))); xx = xt + e * 4.6; m.quad(*(((xx, -5, z1), (xx, -5, z0), (xx, H + 1, z0), (xx, H + 1, z1)) if e > 0 else ((xx, -5, z0), (xx, -5, z1), (xx, H + 1, z1), (xx, H + 1, z0))), STONE); a, b, c, d = (xx, H + 1, 0), (xx, H + 1, s * (W / 2 + 4.6)), (xt, H + 10.5, s * (W / 2 + 4.6)), (xt, H + 10.5, 0); m.quad(a, b, c, d, '#dfe6f0', both=True)
+        for e in (-1, 1): z0, z1 = sorted((s * W / 2, s * (W / 2 + 4.2))); xx = xt + e * 4.6; q = M(40); courses(q, -2.1, 2.1, -5, H + 1, 0, far, 90 + s + e); set_in(m, Turn(xx, (z0 + z1) / 2, -90 * e), q); a, b, c, d = (xx, H + 1, 0), (xx, H + 1, s * (W / 2 + 4.6)), (xt, H + 10.5, s * (W / 2 + 4.6)), (xt, H + 10.5, 0); m.quad(a, b, c, d, '#dfe6f0', both=True)
     # the round end: five lancets
     xa = xt + 4.6; m.quad((xa, -5, W / 2), (xa, -5, -W / 2), (xa, H, -W / 2), (xa, H, W / 2), STONE); A = np.radians(np.linspace(-90, 90, 6)); r = W / 2; pts = [(xa + np.cos(a) * r, np.sin(a) * r) for a in A]
     for i, (p, q) in enumerate(zip(pts, pts[1:])): c = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2); set_in(m, Turn(c[0], c[1], -90 - np.degrees((A[i] + A[i + 1]) / 2)), lancet_wall(np.hypot(p[0] - q[0], p[1] - q[1]), H, 2.4, 2.6, 13, 71 + i, far)); m.add([(p[0], H, p[1]), (q[0], H, q[1]), (xa, H + RH, 0)], [(np.cos((A[i] + A[i + 1]) / 2) * .8, .6, np.sin((A[i] + A[i + 1]) / 2) * .8)] * 3, rgb('#e4eaf3'), [0, 2, 1])

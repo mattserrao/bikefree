@@ -20,10 +20,10 @@ function drop() {
   this.array = null;
 }
 
-/** Mark a final, static geometry: its arrays are dropped right after their upload to the GPU. Returns it. */
-export function releaseAfterUpload(geo) {
+/** Mark a final, static geometry: its arrays are dropped right after their upload to the GPU. (index: false keeps the index's, which a BatchedMesh reads at every draw.) Returns it. */
+export function releaseAfterUpload(geo, { index = true } = {}) {
   if (!enabled || !geo || geo.userData.release) return geo;
-  const attrs = [...Object.values(geo.attributes), geo.index].filter(Boolean);
+  const attrs = [...Object.values(geo.attributes), index ? geo.index : null].filter(Boolean);
   if (attrs.some((a) => a.isInterleavedBufferAttribute || a.isInstancedBufferAttribute || a.usage !== THREE.StaticDrawUsage)) return geo;
   if (Object.keys(geo.morphAttributes || {}).length) return geo;
   if (!geo.boundingSphere) geo.computeBoundingSphere();

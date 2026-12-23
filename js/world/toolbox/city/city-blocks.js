@@ -130,14 +130,24 @@ export function narrow(b, index, split, at) {
   const [ux, uz] = along === 1 ? [o.ux, o.uz] : [-o.uz, o.ux], D = along === 1 ? o.d : o.w, n = Math.max(2, Math.round(L / z.widthM / (.88 + .3 * h01(b.x, b.z)))), cut = [0]; for (let i = 1; i < n; i++) cut.push((i + (h01(b.x + i, b.z) - .5) * .4) / n); cut.push(1);
   return cut.slice(1).map((c, i) => { const a = cut[i], m = ((a + c) / 2 - .5) * L, w = (c - a) * L, x = o.x + ux * m, zz = o.z + uz * m, k = .84 + .34 * h01(x * .7, zz * 1.3); return { ...b, x, z: zz, pts: rect(x, zz, ux, uz, w, D), height: b.height > 3 ? Math.min(b.height, 15) * k : 0, levels: b.height > 3 ? 0 : Math.min(b.levels || 0, 4) }; });
 }
+/** [third polish] "keepStreets": no house stands in a street that leaves the ride (the avenue's own list of them); "closeStreets": [[metre, side, kind]]: where such a street would end in open snow, a row across its far end.
+ *  streetsOf(list): { blocks(pts), ends }        pure */
+function streetsOf(list, close = []) {
+  const S = (list || []).map((t) => { const C = [0]; for (let i = 1; i < t.way.length; i++) C.push(C[i - 1] + Math.hypot(t.way[i][0] - t.way[i - 1][0], t.way[i][1] - t.way[i - 1][1])); return { ...t, C }; });
+  const at = (t, a) => { let i = 1; while (i < t.C.length - 1 && t.C[i] < a) i++; const [p, q] = [t.way[i - 1], t.way[i]], L = t.C[i] - t.C[i - 1] || 1, k = (a - t.C[i - 1]) / L; return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k, (q[0] - p[0]) / L, (q[1] - p[1]) / L]; };
+  const spots = S.flatMap((t) => { const o = [], w = t.hw + .4; for (let a = 9; a < t.L; a += 2) { const [x, z, ux, uz] = at(t, a); for (const l of [-w, -w / 2, 0, w / 2, w]) o.push([x - uz * l, z + ux * l]); } return o; }), G = new Map(), key = (x, z) => `${Math.floor(x / 20)},${Math.floor(z / 20)}`; for (const p of spots) { const k = key(...p); (G.get(k) || G.set(k, []).get(k)).push(p); }
+  const blocks = (pts) => { const xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]); for (let i = Math.floor(Math.min(...xs) / 20); i <= Math.floor(Math.max(...xs) / 20); i++) for (let j = Math.floor(Math.min(...zs) / 20); j <= Math.floor(Math.max(...zs) / 20); j++) for (const [x, z] of G.get(`${i},${j}`) || []) if (inside(x, z, pts)) return true; return false; };
+  return { blocks, ends: close.flatMap(([s, side, kind]) => S.filter((t) => t.side === side && Math.abs(t.s - s) < 1.5).map((t) => ({ kind, s, e: at(t, t.L) }))) };
+}
 export function planCity(buildings, index, cfg = {}, toLocal = null, dist = null) {
   const out = [], zones = cfg.zones || [], at = (i) => dist ? dist[i] : i * 10;
   const zoneAt = (s, lat) => zones.find((z) => s >= z.fromM && s < z.toM && (!z.side || (z.side === 'left') === (lat < 0))) || { kind: cfg.otherwise || 'pencil' };
   const areas = (cfg.areas || []).map((a) => ({ ...a, pts: a.pts.map(([la, lo]) => { const p = toLocal ? toLocal(la, lo) : { x: la, z: lo }; return [p.x, p.z]; }) })), sights = (cfg.sights || []).map((q) => { const p = toLocal(q.lat, q.lon); let i = 0; while (i < index.xs.length - 1 && at(i) < q.atM) i++; return { ...q, ax: index.xs[i], az: index.zs[i], bx: p.x, bz: p.z }; });
   const specials = (cfg.special || []).map((q) => ({ ...q, ...(toLocal && q.lat != null ? toLocal(q.lat, q.lon) : {}) }));
+  const SS = cfg.streets ? streetsOf(cfg.streets, cfg.closeStreets) : null;
   for (const b of cfg.split ? buildings.flatMap((b) => narrow(b, index, cfg.split, at)) : buildings) {
     const pts = tidy(b.pts), A = area2(pts) / 2; if (A < 14) continue;
-    let near = 1e9; for (let i = 0; i < pts.length; i++) { const [x, z] = pts[i], [u, w] = pts[(i + 1) % pts.length]; for (const q of [0, .5]) { const n = index.nearest(x + (u - x) * q, z + (w - z) * q, 260); if (n) near = Math.min(near, n.d); } }
+    if (SS?.blocks(pts)) continue; let near = 1e9; for (let i = 0; i < pts.length; i++) { const [x, z] = pts[i], [u, w] = pts[(i + 1) % pts.length]; for (const q of [0, .5]) { const n = index.nearest(x + (u - x) * q, z + (w - z) * q, 260); if (n) near = Math.min(near, n.d); } }
     const r = beside(index, b.x, b.z) || { lat: 0, i: 0 }, s = at(r.i), zn = zoneAt(s, r.lat), sd = h01(b.x * .37, b.z * .73), sp = specials.find((q) => inside(q.x, q.z, pts) || Math.hypot(q.x - b.x, q.z - b.z) < (q.r || 4));
     const area = areas.find((a) => inside(b.x, b.z, a.pts)); if (area?.drop || area?.minA && A < area.minA) continue;
     let kind = area?.kind || zn.kind; if (kind === 'ginza' && near > 30) kind = 'pencil'; const bk = KINDS[kind]?.back; if (bk && !sp && near > bk[1] && A < bk[2]) kind = bk[0]; if (A < 45 && !sp) { if (near < 34 && ['ginza', 'pencil', 'hibiya', 'marunouchi'].includes(kind)) continue; kind = 'small'; }   // (the map's sheds on a city pavement are subway stairs and kiosks)
@@ -158,9 +168,12 @@ export function planCity(buildings, index, cfg = {}, toLocal = null, dist = null
       const w = Math.min(f.toM - s, (f.widths || [9, 14, 11, 18, 8])[k++ % (f.widths?.length || 5)]), d = 15 + 8 * h01(s, 3), i = dist ? Math.max(1, dist.findIndex((q) => q >= s + w / 2)) : Math.round((s + w / 2) / 10), a = Math.max(0, i - 1), b = Math.min(index.xs.length - 1, i), g = dist ? (s + w / 2 - dist[a]) / Math.max(.1, dist[b] - dist[a]) : 0;
       const tx0 = index.xs[b] - index.xs[a], tz0 = index.zs[b] - index.zs[a], L = Math.hypot(tx0, tz0) || 1, tx = tx0 / L, tz = tz0 / L, cx = index.xs[a] + tx0 * g - tz * sgn * (front + d / 2), cz = index.zs[a] + tz0 * g + tx * sgn * (front + d / 2), pts = tidy(rect(cx, cz, tx, tz, w - .15, d));
       const probes = [[cx, cz], ...pts, ...pts.map((p) => [(p[0] + cx) / 2, (p[1] + cz) / 2])], hit = out.some((o) => Math.hypot(o.x - cx, o.z - cz) < 90 && probes.some(([x, z]) => inside(x, z, o.pts))), n = index.nearest(cx, cz, 60);
-      if (!hit && n && n.d > front + 2) { const kind = f.kind || 'pencil', K = KINDS[kind], sd = h01(cx, cz); out.push({ pts, A: w * d, x: cx, z: cz, s, lat: sgn * (front + d / 2), near: front, H: K.minM + (K.maxM - K.minM) * (.2 + .8 * sd), kind, K, sd, special: null, type: typeOf(K.mix, h01(cz, cx)), name: '' }); }
+      if (!hit && n && n.d > front + 2 && !SS?.blocks(pts)) { const kind = f.kind || 'pencil', K = KINDS[kind], sd = h01(cx, cz); out.push({ pts, A: w * d, x: cx, z: cz, s, lat: sgn * (front + d / 2), near: front, H: K.minM + (K.maxM - K.minM) * (.2 + .8 * sd), kind, K, sd, special: null, type: typeOf(K.mix, h01(cz, cx)), name: '' }); }
       s += w;
     }
+  }
+  for (const { kind, s, e: [x0, z0, ux, uz] } of SS?.ends || []) {      // a row across a street's far end
+    const K = KINDS[kind], big = K.maxM > 16, W = big ? 19 : 7.4; for (let k = -3; k <= 3; k++) { const l = k * W, sd = h01(x0 + k * 3.1, z0), d = big ? 17 : 10, a = 17 + d / 2 + 1.5 * h01(k, x0) * (big ? 1 : 0), x = x0 + ux * a - uz * l, z = z0 + uz * a + ux * l, pts = tidy(rect(x, z, -uz, ux, W - .12, d)); if (out.some((o) => Math.hypot(o.x - x, o.z - z) < 60 && [[x, z], ...pts].some(([p, q]) => inside(p, q, o.pts)))) continue; const n = index.nearest(x, z, 60); if (n && n.d < 30 || SS.blocks(pts)) continue; out.push({ pts, A: W * d, x, z, s, lat: 90, near: 90, H: K.minM + (K.maxM - K.minM) * (.15 + .6 * sd), kind, K, sd, special: null, type: typeOf(K.mix, h01(z, x)), name: '' }); }
   }
   // which walls are party walls (a neighbour stands against them), and which look on the ridden road
   const G = 40, grid = new Map(), key = (x, z) => `${Math.floor(x / G)},${Math.floor(z / G)}`; for (const b of out) { const x0 = Math.min(...b.pts.map((p) => p[0])), x1 = Math.max(...b.pts.map((p) => p[0])), z0 = Math.min(...b.pts.map((p) => p[1])), z1 = Math.max(...b.pts.map((p) => p[1])); for (let i = Math.floor(x0 / G); i <= Math.floor(x1 / G); i++) for (let j = Math.floor(z0 / G); j <= Math.floor(z1 / G); j++) { const k = `${i},${j}`; (grid.get(k) || grid.set(k, []).get(k)).push(b); } }
@@ -280,7 +293,7 @@ const MIRROR = `
     vec3 n = normalize(N + T * (a - .5) * .034 * (.35 + .65 * cl) + vec3(0., (b - .5) * .028 * (.35 + .65 * cl), 0.)), r = reflect(D, n); float ry = r.y, fres = .62 + .38 * pow(1. - abs(dot(D, n)), 3.), az = atan(r.x, r.z);
     float west = .5 + .5 * dot(normalize(vec2(r.x, r.z) + 1e-4), vec2(-.85, .53)); vec3 sk = mix(mix(vec3(.075, .085, .20), vec3(.40, .21, .27), west * west * west), vec3(.016, .040, .135), smoothstep(-.02, .5 + .2 * west, ry)); sk += vec3(.022, .02, .034) * smoothstep(.35, .8, cb1(floor(vec2(az * 3., 2.))) * .5 + .5 * sin(az * 5. + ry * 9.)) * smoothstep(.7, .2, ry);
     // the city over the way
-    float roof = .13 + .10 * sin(az * 4. + 1.) + .06 * sin(az * 11.); vec2 w = vec2(az * 60., ry * 46.); vec3 town = vec3(.018, .026, .055) + mix(vec3(1., .72, .42), vec3(.8, .88, 1.), step(.8, cb1(floor(w) + 5.))) * step(.66, cb1(floor(w))) * step(abs(fract(w.x) - .5), .3) * step(abs(fract(w.y) - .5), .32) * .34 * cl; sk = mix(town, sk, smoothstep(roof - .008, roof + .008, ry));
+    float roof = .13 + .10 * sin(az * 4. + 1.) + .06 * sin(az * 11.); vec2 w = vec2(az * 60., ry * 46.); vec3 town = vec3(.018, .026, .055) + mix(vec3(1., .68, .36), vec3(.9, .8, .7), step(.8, cb1(floor(w) + 5.))) * step(.66, cb1(floor(w))) * step(abs(fract(w.x) - .5), .3) * step(abs(fract(w.y) - .5), .32) * .13 * cl; sk = mix(town, sk, smoothstep(roof - .008, roof + .008, ry));
     float up = max(.3, vCw.y - uCbTree.y); if (ry < 0.) { vec2 h = vCw.xz + r.xz * (up / max(.02, -ry)); float d = length(h - uCbTree.xz); sk = vec3(.055, .07, .13) + vec3(1., .66, .34) * (.55 * exp(-d * d / 420.) + .16 * exp(-d * d / 4200.)) + vec3(1., .78, .5) * .5 * step(.93, cb1(floor(h * .8))) * exp(-d / 40.) * cl; }
     // the great tree where the mirrored line of sight meets it
     vec2 to = uCbTree.xz - vCw.xz, rd = normalize(r.xz + 1e-4); float t = dot(to, rd), off = to.x * rd.y - to.y * rd.x, y = up + ry / max(.05, length(r.xz)) * t, k = clamp(y / uCbTree.w, 0., 1.), wide = (1. - k) * uCbTree.w * .27 + .2;
@@ -404,7 +417,7 @@ export function cityMaterial(cfg = {}, low = false, rooms = null) {
       .replace(anchor('#include <roughnessmap_fragment>'), '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .35, cbGlass);')
       .replace(anchor('#include <emissivemap_fragment>'), '#include <emissivemap_fragment>\ntotalEmissiveRadiance += cbGlow;');
   };
-  m.customProgramCacheKey = () => `bf-city-blocks-9${low ? '-low' : ''}${fine ? '-fine' : ''}${glass ? '-glass' : ''}`; return m;
+  m.customProgramCacheKey = () => `bf-city-blocks-10${low ? '-low' : ''}${fine ? '-fine' : ''}${glass ? '-glass' : ''}`; return m;
 }
 
 // ---------------------------------------------------------------------------------------------------------------- signs

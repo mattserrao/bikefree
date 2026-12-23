@@ -56,7 +56,11 @@ export function makeRouteIndex(route, proj, cell = 40) {
     const cx = Math.floor(x / cell), cz = Math.floor(z / cell);
     let best = null, bd = maxR * maxR;
     for (let dx = -r; dx <= r; dx++) {
+      const ox = Math.max(0, (cx + dx) * cell - x, x - (cx + dx + 1) * cell), ox2 = ox * ox;
+      if (ox2 > bd) continue;   // (a cell wholly farther than the best so far: nothing in it can win)
       for (let dz = -r; dz <= r; dz++) {
+        const oz = Math.max(0, (cz + dz) * cell - z, z - (cz + dz + 1) * cell);
+        if (ox2 + oz * oz > bd) continue;
         const arr = grid.get(cellKey(cx + dx, cz + dz));
         if (!arr) continue;
         for (let k = 0; k < arr.length; k++) {

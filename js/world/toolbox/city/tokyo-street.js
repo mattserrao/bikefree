@@ -7,9 +7,10 @@
 // A BatchedMesh: every model at two levels of detail, each thing shown as near as its size asks (REACH), dissolving at the edge of that, never popping. A soft dark patch under each.
 import * as THREE from '../../../../vendor/three.js';
 import { anchor } from '../core/shader-patch.js';
+import { releaseAfterUpload } from '../core/release.js';
 import { lightUploads } from '../core/batch-upload.js';
 
-const bytes = (t, T) => { const b = Uint8Array.from(atob(t), (c) => c.charCodeAt(0)); return new T(b.buffer); };
+const bytes = (t, T) => { if (Uint8Array.fromBase64) return new T(Uint8Array.fromBase64(t).buffer); const s = atob(t), b = new Uint8Array(s.length); for (let i = 0; i < b.length; i++) b[i] = s.charCodeAt(i); return new T(b.buffer); };
 /** how far off a thing is drawn (m), and how near in full */
 const REACH = { bonbori: 170, chochinretsu: 200, hanami: 130, demise: 180, boathouse: 320, kobune: 240, kobune2: 240, meihi: 130, takegaki: 130, uplight: 60, sedan: 230, hatch: 230, suv: 230, taxi: 230, kei: 230, truck: 260, bus: 300, teamcar: 230, motobike: 200, scooter: 120, lamp: 300, gaslamp: 260, signal: 260, chika: 200, koban: 200, busstop: 170, mon: 260, funsui: 320, saku: 190, ikegaki: 170, shitsugaiki: 240, suiso: 260, antena: 320, kanbanhane: 260, chochins: 150, jihans: 160, satsuki: 120, toro: 110, cafe: 120 };
 const FOOT = { boathouse: 0, kobune: 0, kobune2: 0, hanami: .6, chochinretsu: 0, uplight: 0, takegaki: 0, lamp: .4, gaslamp: .5, signal: .3, shitsugaiki: 0, suiso: 0, antena: 0, kanbanhane: 0, funsui: 0, saku: .7, chochins: 0, gardpipe: 0, shokasen: .3, bollard: .6 };
@@ -68,6 +69,7 @@ export class StreetKit {
     let V = 0, I = 0; for (const n of names) for (const g of K.get(n).geos) { V += g.attributes.position.count; I += g.index.count; }
     const B = this.mesh = new THREE.BatchedMesh(items.length + (fade ? TWINS : 0), V, I, this.material); B.name = name; B.userData.bake = false; B.castShadow = false; B.receiveShadow = true; B.sortObjects = false; B.frustumCulled = false; lightUploads(B); this.group.add(B);
     const id = new Map(); for (const n of names) id.set(n, K.get(n).geos.map((g, i) => B.addGeometry(fade ? faded(g, i, K.get(n).reach) : g)));
+    for (const L of id.values()) for (const n of L) B.getBoundingSphereAt(n, new THREE.Sphere()); releaseAfterUpload(B.geometry, { index: false });   // (its own spheres first: they are read off the corners)
     const M = this._m = new THREE.Matrix4(), Q = this._q = new THREE.Quaternion(), E = this._e = new THREE.Euler(), S = new THREE.Vector3(), P = new THREE.Vector3(), white = new THREE.Color(1, 1, 1), c = new THREE.Color();
     for (const q of items) { const a = K.get(q.asset), g = a.geos[0], bb = g.boundingBox; q.ids = id.get(q.asset); q.reach = a.reach * (low ? .7 : 1); q.nearM = Math.max(16, a.reach * .16) * (low ? .5 : 1); q.lod = 1; q.i = B.addInstance(q.ids[1]); B.setMatrixAt(q.i, M.compose(P.set(q.x, q.y, q.z), Q.setFromEuler(E.set(0, (q.rot || 0) * Math.PI / 180, 0)), S.setScalar(q.scale || 1))); B.setColorAt(q.i, q.paint ? c.set(q.paint) : white); B.setVisibleAt(q.i, false); q.on = false;
       const k = K.foot?.[q.asset] ?? FOOT[q.asset] ?? 1; q.fw = Math.max(.5, (bb.max.x - bb.min.x)) * k; q.fd = Math.max(.5, (bb.max.z - bb.min.z)) * k; q.foot = k > 0 && q.foot !== false; }
@@ -101,6 +103,12 @@ const _P = new THREE.Vector3(), _S = new THREE.Vector3(), _C = new THREE.Color()
 
 // ---------------------------------------------------------------------------------------------------------------- where things stand
 const h01 = (a, b = 0) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
+/** Round places on the ground that are taken: by 12 m cells, the wide ones apart. */
+class Spots {
+  constructor(list) { this.m = new Map(); this.wide = []; for (const q of list) this.push(q); }
+  push(q) { if (!(q.r < 12)) { this.wide.push(q); return; } const k = (Math.floor(q.x / 12) + 32768) * 65536 + Math.floor(q.z / 12) + 32768, c = this.m.get(k); if (c) c.push(q); else this.m.set(k, [q]); }
+  hit(x, z, r) { const on = (q) => (q.x - x) ** 2 + (q.z - z) ** 2 < (q.r + r) ** 2, R = r + 12; for (const q of this.wide) if (on(q)) return true; for (let i = Math.floor((x - R) / 12); i <= Math.floor((x + R) / 12); i++) for (let j = Math.floor((z - R) / 12); j <= Math.floor((z + R) / 12); j++) { const c = this.m.get((i + 32768) * 65536 + j + 32768); if (c) for (const q of c) if (on(q)) return true; } return false; }
+}
 /** What each kind of street has: at the kerb, at the walls' foot; [asset, weight, length along the street]. gap: the mean free pavement between two, m */
 export const SETS = {
   ginza: { kerb: [['planter', 5, 2], ['gardpipe', 3, 3.1], ['bollard', 2, .4], ['bench', 1, 1.8]], wall: [['ueki', 4, 2.6], ['satsuki', 1, 1.8], ['board', 2, .7]], gapK: 5, gapW: 9 },
@@ -121,11 +129,11 @@ const choose = (L, r, w = 1) => { const T = L.reduce((a, q) => a + q[w], 0); let
  * A: the avenue; buildings: [{ pts, x, z, r, height, s }]; clear: [{ x, z, r }] (trees, boards); crowd(s): are the race's people there? → [{ asset, x, y, z, rot }]
  */
 export function planStreet(cfg, { A, frameAt, buildings = [], clear = [], crowd = () => false, low = false }) {
-  const out = [], G = 24, bg = new Map(), inside = (x, z, pts) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [a, b] = pts[i], [d, e] = pts[j]; if ((b > z) !== (e > z) && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
-  for (const b of buildings) for (let i = Math.floor((b.x - b.r) / G); i <= Math.floor((b.x + b.r) / G); i++) for (let j = Math.floor((b.z - b.r) / G); j <= Math.floor((b.z + b.r) / G); j++) { const k = `${i},${j}`; (bg.get(k) || bg.set(k, []).get(k)).push(b); }
-  const built = (x, z) => (bg.get(`${Math.floor(x / G)},${Math.floor(z / G)}`) || []).some((b) => inside(x, z, b.pts)), taken = [...clear], end = A.end;
+  const out = [], G = 24, bg = new Map(), cell = (i, j) => (i + 32768) * 65536 + j + 32768, inside = (x, z, pts) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [a, b] = pts[i], [d, e] = pts[j]; if ((b > z) !== (e > z) && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
+  for (const b of buildings) for (let i = Math.floor((b.x - b.r) / G); i <= Math.floor((b.x + b.r) / G); i++) for (let j = Math.floor((b.z - b.r) / G); j <= Math.floor((b.z + b.r) / G); j++) { const k = cell(i, j); (bg.get(k) || bg.set(k, []).get(k)).push(b); }
+  const built = (x, z) => { const L = bg.get(cell(Math.floor(x / G), Math.floor(z / G))); if (L) for (const b of L) if (inside(x, z, b.pts)) return true; return false; }, taken = new Spots(clear), end = A.end;
   const F = (s) => { const f = frameAt(Math.max(0, Math.min(end - .5, s))), k = A.fr[Math.max(0, Math.min(A.fr.length - 1, Math.round(s / A.step)))]; return { x: f.x, y: f.y, z: f.z, fx: k.fx, fz: k.fz }; };
-  const half = (s, sd) => { const p = A.profile(s); return [sd < 0 ? p.left : p.right, sd < 0 ? p.walkL : p.walkR]; }, free = (x, z, r) => !taken.some((q) => (q.x - x) ** 2 + (q.z - z) ** 2 < (q.r + r) ** 2), road = (s, pad) => A.sites.some((c) => Math.abs(c.s - s) < 4 + pad) || A.stubs.some((c) => Math.abs(c.j.atM - s) < 20 + pad);
+  const half = (s, sd) => { const p = A.profile(s); return [sd < 0 ? p.left : p.right, sd < 0 ? p.walkL : p.walkR]; }, free = (x, z, r) => !taken.hit(x, z, r), road = (s, pad) => A.sites.some((c) => Math.abs(c.s - s) < 4 + pad) || A.stubs.some((c) => Math.abs(c.j.atM - s) < 20 + pad);
   /** face: 'road' looks at the road, 'along' faces up the road, 'wall' its back to the road */
   const put = (asset, s, sd, lat, { face = 'road', L = 1, r = L / 2, force = false, rot = 0, paint = null, up = 0, scale = 1 } = {}) => {
     const f = F(s), x = f.x - f.fz * sd * lat, z = f.z + f.fx * sd * lat; if (!force && (!free(x, z, r * .8) || built(x, z))) return null; const y = (A.groundAt(x, z) ?? A.heightAt?.(x, z) ?? f.y + .25) + up;

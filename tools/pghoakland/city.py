@@ -84,9 +84,13 @@ def works(S, W):
 
 def sights(S, W):
     """Landmarks: the fine arts building made again; one bronze in the place of the blank crates; steel that is rust, not orange."""
+    from pghoakland.city_kit import ffa_parts
     B = S['cityBlocks']['baked']; B['skip'] += ['frick-fine-arts', 'christopher-columbus-statue', 'edward-manning-bigelow-statue', 'the-hiker']
-    F = Frame(1990, -505, -33.2, 273.4); put(S, F, 'ffa', m=11800); drop(S, W, F, -46, 46, -26, 34)
+    F = Frame(1990, -505, -33.2, 273.4); put(S, F, 'ffa', m=11800, parts=[[a, *(round(float(q), 2) for q in p), r] for a, *p, r in ffa_parts()]); drop(S, W, F, -46, 46, -26, 34)
     S['street']['items'].append({'asset': 'bronze', 'atM': 11427, 'side': 'right', 'lat': 13.5, 'r': 3, 'scale': .85})
     B['uplit']['u-s-steel-tower'].update(color='#8a5a48', top='#3a2a2c', k=.075, fadeM=30)
     # the church on Grant Street stands behind its own tower, not an office
-    C = S['cityBlocks']; C['special'] = [q for q in C['special'] if abs(q['lat'] - 40.441381) > 1e-5]; t = next(q for q in S['street']['items'] if q['asset'] == 'dt_spire'); y = min(W.P, key=lambda p: math.dist(W.to(p[0], p[1]), t['xz']))[2]; F = Frame(*t['xz'], t['yaw'], y + .15); put(S, F, 'nave', 0, 2.4, m=3333); drop(S, W, F, -20, 20, -4, 34)
+    C = S['cityBlocks']; C['special'] = [q for q in C['special'] if abs(q['lat'] - 40.441381) > 1e-5]; t = next(q for q in S['street']['items'] if q['asset'] == 'dt_spire'); y = min(W.P, key=lambda p: math.dist(W.to(p[0], p[1]), t['xz']))[2]; F = Frame(*t['xz'], t['yaw'], y + .15); put(S, F, 'nave', 0, 2.4, m=3333, parts=[['nave_bay', s * 8.5, 0, 5.2 * (i + .5), -90 * s] for s in (-1, 1) for i in range(6)]); drop(S, W, F, -20, 20, -4, 34)
+    # no house in a side street; where one would end in open snow, a row of houses or a block across its far end
+    C['keepStreets'] = True; near = lambda s, sd: min((q for q in S['avenue']['streets'] if q['side'] == sd), key=lambda q: abs(q['s'] - s))['s']
+    C['closeStreets'] = [[near(s, sd), sd, f'pgh-{k}'] for s, sd, k in ((274.7, -1, 'downtown'), (517, 1, 'downtown'), (964.4, 1, 'downtown'), (1598.9, -1, 'ballpark'), (1772.3, -1, 'ballpark'), (3224.2, -1, 'downtown'), (3997.4, 1, 'home'), (4190.7, 1, 'home'), (13002.8, 1, 'home'), (15271.3, 1, 'home'), (16900.6, 1, 'home'), (16900.3, -1, 'home'), (17016.3, 1, 'home'), (17642.1, 1, 'mill'), (18876.3, 1, 'downtown'))]

@@ -75,7 +75,7 @@ export class GreatTrees {
           void main() { vec4 mv = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mv;\n#include <logdepthbuf_vertex>\nfloat d = max(.3, -mv.z), on = lampOn(aB.w), big = step(1., aB.x), px = aB.x * mix(4.4, 7., big) * uPx / d * (.75 + .25 * min(on, 1.4)), s = clamp(px, 2.2, mix(54., 460., big)), tw = 1. - aB.z * (.5 + .5 * sin(uT * (1.2 + 2.6 * aB.y) + aB.y * 40.)); gl_PointSize = s; vC = aC; vA = tw * on * mix(.22, 1., min(1., px / 2.2)) * mix(1., .55, big); }`,
         fragmentShader: `#include <common>\n#include <logdepthbuf_pars_fragment>\nvarying vec3 vC; varying float vA;
           void main() {\n#include <logdepthbuf_fragment>\nfloat r = length(gl_PointCoord - .5) * 2.; if (r > 1.) discard; float core = smoothstep(.34, .10, r), halo = pow(1. - r, 2.6) * .6; gl_FragColor = vec4((mix(vC, vec3(1., .95, .86), core * .4) * core * 1.5 + vC * halo) * vA, 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
-      const bulbs = new THREE.Points(G.bulbs, pm); bulbs.name = 'Great tree lights'; bulbs.renderOrder = 7; bulbs.userData.bake = false; const o = new THREE.Group(); o.position.set(q.x, q.y, q.z); o.rotation.y = q.yaw || 0; o.add(tree, bulbs); this.group.add(o); releaseAfterUpload(G.bulbs);
+      const bulbs = new THREE.Points(G.bulbs, pm); bulbs.name = 'Great tree lights'; bulbs.renderOrder = 7; bulbs.userData.bake = false; const o = new THREE.Group(); o.position.set(q.x, q.y, q.z); o.rotation.y = q.yaw || 0; o.add(tree, bulbs); this.group.add(o); releaseAfterUpload(G.bulbs); releaseAfterUpload(G.tree);
       this.items.push({ ...q, o, uWave, tree, bulbs, p: q.moment ? 0 : 1, on: null, reach: q.reach ?? (q.h > 26 ? 1500 : 380) });
     }
   }

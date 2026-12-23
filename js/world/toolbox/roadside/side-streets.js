@@ -10,6 +10,7 @@ const ASPHALT = 0, WALK = 1, KERB = 2, LAWN = 4, BANK = 4.3, UP = .165, WS = 2.3
 const bez = (a, b, c, t) => { const u = 1 - t; return [a[0] * u * u + 2 * b[0] * u * t + c[0] * t * t, a[1] * u * u + 2 * b[1] * u * t + c[1] * t * t]; };
 const cross = (p, u, q, v) => { const d = u[0] * v[1] - u[1] * v[0]; if (Math.abs(d) < .12) return null; const t = ((q[0] - p[0]) * v[1] - (q[1] - p[1]) * v[0]) / d; return [p[0] + u[0] * t, p[1] + u[1] * t, t]; };
 
+const NONE = [];
 export class SideStreets {
   constructor(A, list, { F, prof, road, heightAt, wet, end }) {
     Object.assign(this, { A, F, prof, road, heightAt, end }); this.list = []; this.gaps = { [-1]: [], 1: [] }; this.things = []; this.lights = []; this.cells = new Map();
@@ -35,7 +36,7 @@ export class SideStreets {
     this._things();
   }
   /** (a: along it, l: to its right) of a place, from its nearest piece */
-  on(t, x, z) { let b = null; for (let i = 1; i < t.n; i++) { const [px, pz] = t.way[i - 1], [qx, qz] = t.way[i], L = t.C[i] - t.C[i - 1], ux = (qx - px) / L, uz = (qz - pz) / L; let a = (x - px) * ux + (z - pz) * uz; if (i > 1) a = Math.max(0, a); if (i < t.n - 1) a = Math.min(L, a); const dx = x - px - ux * a, dz = z - pz - uz * a, d = dx * dx + dz * dz; if (!b || d < b.d) b = { d, a: t.C[i - 1] + a, l: (dx * -uz + dz * ux >= 0 ? 1 : -1) * Math.sqrt(d) }; } return b; }
+  on(t, x, z) { const W = t.way, C = t.C, n = t.n; let d0 = Infinity, a0 = 0, sg = 1; for (let i = 1; i < n; i++) { const p = W[i - 1], q = W[i], px = p[0], pz = p[1], L = C[i] - C[i - 1], ux = (q[0] - px) / L, uz = (q[1] - pz) / L; let a = (x - px) * ux + (z - pz) * uz; if (i > 1 && a < 0) a = 0; if (i < n - 1 && a > L) a = L; const dx = x - px - ux * a, dz = z - pz - uz * a, d = dx * dx + dz * dz; if (i === 1 || d < d0) { d0 = d; a0 = C[i - 1] + a; sg = dx * -uz + dz * ux >= 0 ? 1 : -1; } } return n > 1 ? { d: d0, a: a0, l: sg * Math.sqrt(d0) } : null; }
   mid(t, a) { a = Math.max(0, Math.min(t.C[t.n - 1], a)); const P = (q) => { q = Math.max(0, Math.min(t.C[t.n - 1], q)); let i = 1; while (i < t.n - 1 && t.C[i] < q) i++; const k = (q - t.C[i - 1]) / (t.C[i] - t.C[i - 1] || 1), [a0, b0] = t.way[i - 1], [a1, b1] = t.way[i]; return [a0 + (a1 - a0) * k, b0 + (b1 - b0) * k]; }, [x, z] = P(a), p = P(a - 2.5), q = P(a + 2.5), l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return { x, z, ux: (q[0] - p[0]) / l, uz: (q[1] - p[1]) / l }; }
   P(t, a, l) { const m = this.mid(t, a); return [m.x - m.uz * l, m.z + m.ux * l]; }
   Y(t, x, z, a = null) { a ??= this.on(t, x, z).a; const i = Math.max(0, Math.min(t.H.length - 1.001, a / t.st)), j = Math.floor(i), y = t.H[j] + (t.H[j + 1] - t.H[j]) * (i - j), r = this.road(x, z); if (!r || Math.abs(r.s - t.s) > 90) return y; const k = ss(t.wa + 9, t.wa + 17, Math.abs(r.lat) - t.ha); return (r.y + .085) * (1 - k) + y * k; }
@@ -55,8 +56,8 @@ export class SideStreets {
       if (group) this._shut(group, sd); }
   }
   _shut(g, sd) { const t = g.at(-1); t.from2 = t.a2 + t.t2; this.corners.push({ sd, a: t, x: t.x2, r: t.t2, s: t.g1, g }); this.gaps[sd].push([g[0].g0, t.g1, g[0], t]); }
-  _sort() { for (const t of this.list) for (let a = 0; a <= t.L + 12; a += 12) { const m = this.mid(t, a); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const k = `${Math.floor(m.x / 24) + i},${Math.floor(m.z / 24) + j}`, c = this.cells.get(k) || this.cells.set(k, new Set()).get(k); c.add(t); } } }
-  near(x, z) { return this.cells.get(`${Math.floor(x / 24)},${Math.floor(z / 24)}`) || []; }
+  _sort() { for (const t of this.list) for (let a = 0; a <= t.L + 12; a += 12) { const m = this.mid(t, a); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const k = (Math.floor(m.x / 24) + i + 32768) * 65536 + Math.floor(m.z / 24) + j + 32768, c = this.cells.get(k) || this.cells.set(k, new Set()).get(k); c.add(t); } } }
+  near(x, z) { return this.cells.get((Math.floor(x / 24) + 32768) * 65536 + Math.floor(z / 24) + 32768) || NONE; }
   /** The street that lies at (x, z), out to its pavement's edge (+ pad), past the ridden road's kerb: { t, a, l } */
   find(x, z, pad = 0) { let b = null; for (const t of this.near(x, z)) { const r = this.on(t, x, z); if (r.a > Math.min(t.a1, t.a2) - .5 && r.a < t.L && Math.abs(r.l) < t.hw + pad && (!b || Math.abs(r.l) - t.hw < Math.abs(b.l) - b.t.hw)) b = { t, a: r.a, l: r.l }; } return b; }
   covers(x, z, pad = 0) { return !!this.find(x, z, pad); }

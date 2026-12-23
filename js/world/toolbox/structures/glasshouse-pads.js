@@ -36,7 +36,7 @@ export const segDist = (u, v, a, b) => {
   const t = Math.max(0, Math.min(1, ((u - a[0]) * dx + (v - a[1]) * dy) / l2));
   return Math.hypot(a[0] + dx * t - u, a[1] + dy * t - v);
 };
-export const ringDist = (ring, u, v) => { let d = Infinity; for (let i = 0; i < ring.length; i++) d = Math.min(d, segDist(u, v, ring[i], ring[(i + 1) % ring.length])); return d; };
+export const ringDist = (ring, u, v) => { let m = Infinity; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[j], b = ring[i], dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((u - a[0]) * dx + (v - a[1]) * dy) / (dx * dx + dy * dy || 1))), x = a[0] + dx * t - u, y = a[1] + dy * t - v, q = x * x + y * y; if (q < m) m = q; } return Math.sqrt(m); };
 export const inRect = (r, u, v, pad = 0) => u > r.u0 - pad && u < r.u1 + pad && v > r.v0 - pad && v < r.v1 + pad;
 
 /** The route's real (not ghost) samples near a frame, in uv, with heights and metres. */
@@ -55,14 +55,14 @@ export function routeInFrame(F, route, index, margin = 60) {
 export const runsOf = (pts) => { const runs = []; let cur = []; for (const p of pts) { if (cur.length && p.i !== cur[cur.length - 1].i + 1) { runs.push(cur); cur = []; } cur.push(p); } if (cur.length) runs.push(cur); return runs; };
 /** Nearest-sample lookup on a 10 m grid (uv). */
 export function sampleGrid(pts) {
-  const g = new Map(), key = (a, b) => `${a},${b}`;
+  const g = new Map(), key = (a, b) => (a + 32768) * 65536 + b + 32768;
   for (const p of pts) { const k = key(Math.floor(p.u / 10), Math.floor(p.v / 10)); if (!g.has(k)) g.set(k, []); g.get(k).push(p); }
   return (u, v, reach = 2) => {
     let best = null, bd = Infinity;
     const cu = Math.floor(u / 10), cv = Math.floor(v / 10);
-    for (let a = -reach; a <= reach; a++) for (let b = -reach; b <= reach; b++) for (const p of g.get(key(cu + a, cv + b)) || []) {
-      const d = (p.u - u) ** 2 + (p.v - v) ** 2; if (d < bd) { bd = d; best = p; }
-    }
+    for (let a = -reach; a <= reach; a++) { const x0 = (cu + a) * 10, du = Math.max(0, x0 - u, u - x0 - 10); if (du * du > bd) continue;
+      for (let b = -reach; b <= reach; b++) { const y0 = (cv + b) * 10, dv = Math.max(0, y0 - v, v - y0 - 10); if (du * du + dv * dv > bd) continue;   // (a cell wholly farther than the best so far)
+        const c = g.get(key(cu + a, cv + b)); if (c) for (const p of c) { const d = (p.u - u) ** 2 + (p.v - v) ** 2; if (d < bd) { bd = d; best = p; } } } }
     return best;
   };
 }
