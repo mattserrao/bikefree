@@ -453,6 +453,80 @@
    "easeM": 90
   }
  ],
+ "london": [
+  {
+   "name": "Big Ben, down Whitehall",
+   "fromM": 1290,
+   "toM": 1590,
+   "lat": 51.5006825,
+   "lon": -0.1244911,
+   "maxDeg": 16,
+   "topM": 125,
+   "backM": 3,
+   "wideDeg": 4,
+   "easeM": 60
+  },
+  {
+   "name": "The wheel, over the river",
+   "fromM": 2010,
+   "toM": 2130,
+   "lat": 51.5033056,
+   "lon": -0.1196129,
+   "maxDeg": 46,
+   "topM": 110,
+   "backM": 3,
+   "wideDeg": 4,
+   "easeM": 42
+  },
+  {
+   "name": "St Paul’s, up the hill from the river",
+   "fromM": 4030,
+   "toM": 4185,
+   "lat": 51.5139057,
+   "lon": -0.0993498,
+   "maxDeg": 52,
+   "topM": 120,
+   "backM": 3,
+   "wideDeg": 4,
+   "easeM": 50
+  },
+  {
+   "name": "Tower Bridge",
+   "fromM": 5450,
+   "toM": 5640,
+   "lat": 51.5064317,
+   "lon": -0.0787403,
+   "maxDeg": 44,
+   "topM": 80,
+   "backM": 3,
+   "wideDeg": 4,
+   "easeM": 50
+  },
+  {
+   "name": "The Tower",
+   "fromM": 5735,
+   "toM": 5850,
+   "lat": 51.5082283,
+   "lon": -0.0760848,
+   "maxDeg": 36,
+   "topM": 50,
+   "backM": 3,
+   "wideDeg": 4,
+   "easeM": 40
+  },
+  {
+   "name": "Big Ben, across the river at lamplight",
+   "fromM": 9540,
+   "toM": 9850,
+   "lat": 51.5006825,
+   "lon": -0.1244911,
+   "maxDeg": 30,
+   "topM": 110,
+   "backM": 3,
+   "wideDeg": 4,
+   "easeM": 60
+  }
+ ],
  "machupicchu": [
   {
    "name": "Huayna Picchu",
