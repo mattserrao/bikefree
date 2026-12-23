@@ -54,6 +54,7 @@ def wrong(S, W):
     B.setdefault('move', {})['uss-requin'] = W.ll(-3714.7, -893.8 + 47)      # (off the bank, into the river)
     C['areas'] += [box(-2562, -2488, -1100, -1002), box(-2536, -2512, -1176, -1152)]      # sheds and houses on the river's bank and in it, and round the ballpark
     x, z = W.at(10240, -23.7); C['areas'].append(box(x - 14, x + 14, z - 14, z + 14))      # the dark cottage at the conservatory's gate
+    C['areas'] += [box(x - r, x + r, z - r, z + r) for x, z, r in ((2200, -137, 9), (2256, -78, 9), (1295, 470, 5), (1264, 490, 5), (1277, 494, 6), (1264, 502, 5))]      # two dark cottages in the conservatory's garden, one inside the hoops of light; sheds that hung on the slope at 13350
     for m, lat, r, below in ((5727, 3, 9, 243.05), (5737, 3, 9, 243.05), (5747, 3, 9, 243.05)): la, lo = W.ll(*W.at(m, lat)); B.setdefault('cut', {}).setdefault('bridge-birmingham-bridge', []).append({'lat': la, 'lon': lo, 'r': r, 'below': below})      # a pier's head over the road, with no pier under it
     B['skip'].append('andy-warhol-museum')      # (a box with its cellar windows at the kerb: the map's own outline instead)
     T['fences'] = [q for q in T['fences'] if not (q['asset'] == 'stonewall' and (q['side'] == 'left' and 5480 < q['fromM'] < 5540 or q['side'] == 'right' and 3975 < q['fromM'] < 4190))]

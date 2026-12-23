@@ -86,7 +86,7 @@ def pghoakland():
     S['avenue'] = {'asphalt': '#8d8d88', 'walk': '#a7a49e', 'kerb': '#a9a7a2', 'stone': '#a8998c', 'snow': 1, 'snowbank': 1, 'rails': [{'fromM': a - 14, 'toM': b + 14} for n, (a, b) in B.items() if n not in ('clemente', 'warhol')], 'lawn': '#eef2f7', 'smooth': True, 'chunkM': 420, 'stretches': [{'fromM': a, 'toM': b, 'left': l, 'right': r, 'walkL': wl, 'walkR': wr, 'beyond': by, **({'beyondL': 'none'} if d == 'view' else {})} for a, b, _, l, r, wl, wr, by, d in Z], 'crossings': [], 'junctions': []}
     S['bridges'] = [{'fromM': a, 'toM': b, 'name': n, 'style': 'placed', 'halfM': 9} for n, (a, b) in B.items()]
     # ---- the city
-    S['cityBlocks'] = {'dusk': 1, 'streetLight': .85, 'nightGlow': .42, 'snow': 1, 'festive': 1, 'reliefM': 42, 'chunkM': 640, 'oneSigns': True, 'shadows': False, 'sky': {'top': TOP, 'horizon': HOR}, 'boards': 'en',
+    S['cityBlocks'] = {'dusk': 1, 'streetLight': .85, 'nightGlow': .42, 'snow': 1, 'festive': 1, 'reliefM': 42, 'chunkM': 960, 'oneSigns': True, 'shadows': False, 'sky': {'top': TOP, 'horizon': HOR}, 'boards': 'en',
                        'zones': [{'fromM': a, 'toM': b, 'kind': f'pgh-{k}'} for a, b, k, *_ in Z if k != 'none'], 'otherwise': 'pgh-home', 'baked': {'file': 'models/pittsburgh/landmarks-oakland.bin.gz', 'skip': ['grandview-overlooks']}}
     S['cityBlocks']['lightCellM'] = 5; S['cityBlocks']['lightHighM'] = [212, 170]
     # ---- what stands in the streets (tools/pittsburgh_kit.py), by how each stretch is dressed
