@@ -43,11 +43,12 @@ def main():
             P_ = np.array([XY[q] for q in path]); C = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P_, axis=0).T))])
             if C[-1] < 26: continue
             at = lambda q: (float(np.interp(q, C, P_[:, 0])), float(np.interp(q, C, P_[:, 1]))); ls = [road(*at(q)) for q in (16, 24, 32) if q <= C[-1]]
-            if abs(ls[-1][1]) < 17 or abs(ls[0][1]) < 7: continue      # (it runs beside the lap: it is the lap's own street)
+            if abs(ls[-1][1]) < 17 or abs(ls[-2][1]) < 8.5: continue      # (it runs beside the lap: it is the lap's own street)
             found.append(dict(s=round(float(s), 1), side=-1 if ls[-1][1] < 0 else 1, name=nm, kind=tag[n, m]['highway'], P=P_, C=C, one=tag[n, m].get('oneway') == 'yes', lanes=tag[n, m].get('lanes')))
     found.sort(key=lambda q: (RANK.index(q['kind']), -q['C'][-1])); keep = []
     for q in found:
-        same = [k for k in keep if k['side'] == q['side'] and abs(k['s'] - q['s']) < (26 if k['name'] == q['name'] else 15)]
+        way = lambda k: math.atan2(*(np.array([np.interp(30, k['C'], k['P'][:, j]) for j in (1, 0)]) - k['P'][0][::-1])); part = lambda k: abs((way(k) - way(q) + math.pi) % (2 * math.pi) - math.pi)      # (at a corner two streets may leave on one side: the one the ride turns off, going on, and the one it turns into, coming from behind)
+        same = [k for k in keep if k['side'] == q['side'] and abs(k['s'] - q['s']) < (26 if k['name'] == q['name'] else 15) and part(k) < .75]
         if same:
             if same[0]['name'] == q['name'] and q['one'] and abs(same[0]['s'] - q['s']) > 6: same[0]['wide'] = True      # (two carriageways of one street)
             continue

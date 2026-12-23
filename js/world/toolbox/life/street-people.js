@@ -114,7 +114,7 @@ export function peopleSpots(list, A, { low = false, crowdAt = null } = {}) {
     if (/^chalet/.test(q.asset)) { if (r < .7) at(q, .3, .2, 0, CLIP.idle); for (const [x, z, t] of [[-.8, -1.75, 3.0], [.05, -1.9, 3.3], [.9, -1.7, 2.8]]) if (h(q.x + x, q.z) < .5) at(q, x, z, t, [CLIP.look, CLIP.idle, CLIP.chat][Math.floor(h(x, q.x) * 2.99)]); }
     if (q.asset === 'firepit') for (let i = 0; i < 4; i++) { const a = i * 1.57 + r * 6; if (h(q.x, i) < .8) at(q, Math.cos(a) * 1.15, Math.sin(a) * 1.15, Math.atan2(Math.cos(a), Math.sin(a)), i % 2 ? CLIP.chat : CLIP.idle); }
     if (q.asset === 'nativity') for (const [x, t] of [[-1.2, 3.1], [-.5, 3.2], [1, 2.9]]) at(q, x, -3.4, t, CLIP.look);
-    if (q.asset === 'rink') for (let i = 0; i < (low ? 8 : 20); i++) out.push({ x: q.x, y: q.y + .1, z: q.z, yaw: 0, clip: i % 5 ? CLIP.look : CLIP.idle, ring: { x: q.x, z: q.z, r: 4.2 + 6.2 * h(i, 3), v: 1.9 + 1.6 * h(i, 7) } });
+    if (q.asset === 'rink' || q.asset === 'rink2') for (let i = 0; i < (low ? 8 : 20); i++) out.push({ x: q.x, y: q.y + .1, z: q.z, yaw: 0, clip: i % 5 ? CLIP.look : CLIP.idle, ring: { x: q.x, z: q.z, r: 4.2 + 6.2 * h(i, 3), v: 1.9 + 1.6 * h(i, 7) } });
     if (q.asset === 'signal' && r < .62) for (let i = 0; i < 1 + Math.floor(r * 6); i++) { const a = q.rot * Math.PI / 180; out.push({ x: q.x + Math.cos(a) * (.9 + .5 * h(i, r)) + Math.sin(a) * (1.1 + i * .62), y: q.y, z: q.z - Math.sin(a) * (.9 + .5 * h(i, r)) + Math.cos(a) * (1.1 + i * .62), yaw: a - Math.PI / 2, clip: [CLIP.idle, CLIP.phone, CLIP.idle, CLIP.look][i % 4] }); }
   }
   return out.filter((p) => { const r = A?.road(p.x, p.z); return !r || !(crowdAt?.(r.s) && Math.abs(r.lat) < 11); });

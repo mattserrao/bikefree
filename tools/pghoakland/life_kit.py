@@ -34,12 +34,17 @@ def farspruce(seed, H, W, layers):
     return m.pack()
 
 
+def rink2(far, r=14.8):
+    """The ice round the great tree: a wide ring with low boards, a green swag along them, so that the skaters are seen over it."""
+    m = M(55); s = 56 if not far else 32; m.lathe(0, .1, 0, [(r - .25, 0, '#c9dcec'), (11.6, .001, '#dcebf6'), (9.2, .002, '#cfe0ee'), (6, .003, '#e6f1f8')], s, '#d2e4f0', 0, .8); m.lathe(0, 0, 0, [(r, 0), (r, .46), (r - .1, .5), (r - .22, .46), (r - .22, .1)], s, '#f0f2f4'); m.lathe(0, .36, 0, [(r + .04, 0), (r + .08, .08), (r + .04, .16)], s, K.GREEN); return m
+
+
 def main():
     A = json.load(open(K.P('models/pittsburgh/street.json')))['assets']; F = {}
     for i, (n, H, sp) in enumerate((('baretree1', 9.5, .62), ('baretree2', 8.2, .75), ('baretree3', 11.5, .56))): F[n] = fartree(70 + i * 7, H, sp)
     F['spruce1'] = farspruce(81, 5.2, 1.55, 8); F['spruce2'] = farspruce(82, 8.5, 2.3, 10); F['spruce3'] = farspruce(83, 3.0, .95, 6)
     for n in ('pretzels', 'hotdogs'): F[n] = A[n][0]
-    json.dump({'format': 'street-kit-1', 'note': 'tools/pghoakland/life_kit.py', 'assets': {}, 'fars': F}, open(K.P('models/pittsburgh/life.json'), 'w'), separators=(',', ':'))
+    json.dump({'format': 'street-kit-1', 'note': 'tools/pghoakland/life_kit.py', 'assets': {'rink2': [rink2(0).pack(), rink2(1).pack()]}, 'reach': {'rink2': 260}, 'foot': {'rink2': 0}, 'glow': {'rink2': [26, '#ffe2b0', 1]}, 'strings': {'rink2': [{'pts': [[round(float(np.cos(a) * 14.9), 2), .47, round(float(np.sin(a) * 14.9), 2)] for a in np.linspace(0, 6.283, 121)], 'every': .36, 'size': .07}]}, 'fars': F}, open(K.P('models/pittsburgh/life.json'), 'w'), separators=(',', ':'))
     for n, q in F.items(): print(n, len(q['i']) * 3 // 4 // 6, 'triangles')
 
 

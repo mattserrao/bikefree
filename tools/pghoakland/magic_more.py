@@ -18,7 +18,7 @@ def fir(m, pts, r, far, bows=(), snow=.8):      # a rope of evergreen, lumpy, sn
         for j in range(s): a, b, c, e = i * s + j, i * s + (j + 1) % s, (i + 1) * s + j, (i + 1) * s + (j + 1) % s; I += [a, b, c, b, e, c]
     m.add(V, N, np.array(C), I); [m.bow(*q, 2.2) for q in bows]
 def span(name, keep, W, body, strings, style='iron', glow=None, reach=330):
-    def f(far): m = M(7); [pole(m, q * W, far, style) for q in (-1, 1)]; body(m, W, far); return m
+    def f(far): m = M(7); [pole(m, q * W, far, style) for q in (-1, 1) if body is not canopy]; body(m, W, far); return m
     keep(name, f, reach, 0, glow, strings(W))
 wire = lambda m, pts, c='#3a4046', r=.014: [m.rod(a, b, r, r, 3, c) for a, b in zip(pts, pts[1:])]
 
@@ -31,7 +31,7 @@ def bells(m, W, far):
 bells_s = lambda W: [{'pts': cat((-W, UP + .02, -.2), (W, UP + .02, -.2), 1.0, 25), 'every': .3, 'size': .085, 'scheme': 'warm'}, *[{'pts': [r2((q * .30 + q * .28 + np.cos(a) * .47, UP - 1.12 - .86 + np.cos(a) * .15 * q, np.sin(a) * .47)) for a in np.linspace(0, 6.283, 17)], 'every': .16, 'size': .07, 'scheme': 'gold'} for q in (-1, 1)]]
 def starring(m, W, far):
     R, y = .95, UP - .95; wire(m, cat((-W, UP, 0), (W, UP, 0), .12, 5)); m.ring(0, y, 0, 1.28, .035, 28 if not far else 12, GOLD, sides=4)
-    for i in range(10): a, b = np.pi / 2 + i * np.pi / 5, np.pi / 2 + (i + 1) * np.pi / 5; ra, rb = (R, R * .42) if i % 2 == 0 else (R * .42, R); p, q = (np.cos(a) * ra, y + np.sin(a) * ra, 0), (np.cos(b) * rb, y + np.sin(b) * rb, 0); [m.quad((0, y, z), p, q, (0, y, z), '#ffcf5a' if i % 2 else '#ffb93a', .85, both=True) for z in (-.22, .22)]
+    for i in range(10): a, b = np.pi / 2 + i * np.pi / 5, np.pi / 2 + (i + 1) * np.pi / 5; ra, rb = (R, R * .42) if i % 2 == 0 else (R * .42, R); p, q = (np.cos(a) * ra, y + np.sin(a) * ra, 0), (np.cos(b) * rb, y + np.sin(b) * rb, 0); [m.quad(p, q, (0, y, z), (0, y, z), '#ffcf5a' if i % 2 else '#ffb93a', .85, both=True) for z in (-.22, .22)]
 starring_s = lambda W: [{'pts': CIRC2(1.28, UP - .95), 'every': .15, 'size': .075, 'scheme': 'warm'}] + [{'pts': cat((q * W, UP, 0), (q * 1.3, UP - .75, 0), .55, 13), 'every': .3, 'size': .085, 'scheme': 'warm'} for q in (-1, 1)] + [{'pts': cat((q * W, UP, 0), (q * 1.0, UP - .15, 0), .12, 9), 'every': .3, 'size': .085, 'scheme': 'warm'} for q in (-1, 1)]
 CIRC2 = lambda r, y, n=24, x=0, z=0: [r2((x + np.cos(a) * r, y + np.sin(a) * r, z)) for a in np.linspace(0, 6.283, n + 1)]
 # ---- the North Shore: plain bulbs, a wide low roof of them between four posts
@@ -87,8 +87,8 @@ def candy(m, W, far):
     wire(m, cat((-W, UP, 0), (W, UP, 0), .5, 11)); cane(m, -.12, UP - 2.05, -1, 1.15, far); cane(m, .12, UP - 2.05, 1, 1.15, far); m.bow(0, UP - 1.45, -.12, 1.8); k0 = len(m.K)
     for x, c in ((-.62, '#1f9a4a'), (-.33, '#d0202c'), (.33, '#1f9a4a'), (.62, '#d0202c')):      # round sweets, a swirl on each
         y = UP - .5 * (1 - x * x) - .62; R = .42
-        for i in range(12): a, b = i / 12 * 6.283, (i + 1) / 12 * 6.283; [m.quad((x * W, y, z), (x * W + np.cos(a) * R, y + np.sin(a) * R, z * .5), (x * W + np.cos(b) * R, y + np.sin(b) * R, z * .5), (x * W, y, z), c if i % 2 else '#fff6ea', .45, both=True) for z in (-.12, .12)]
-        for q in (-1, 1): m.quad((x * W + q * R, y, 0), (x * W + q * (R + .3), y + .2, 0), (x * W + q * (R + .3), y - .2, 0), (x * W + q * R, y, 0), c, .3, both=True)
+        for i in range(12): a, b = i / 12 * 6.283, (i + 1) / 12 * 6.283; [m.quad((x * W + np.cos(a) * R, y + np.sin(a) * R, z * .5), (x * W + np.cos(b) * R, y + np.sin(b) * R, z * .5), (x * W, y, z), (x * W, y, z), c if i % 2 else '#fff6ea', .45, both=True) for z in (-.12, .12)]
+        for q in (-1, 1): m.quad((x * W + q * (R + .3), y + .2, 0), (x * W + q * (R + .3), y - .2, 0), (x * W + q * R, y, 0), (x * W + q * R, y, 0), c, .3, both=True)
 candy_s = lambda W: [{'pts': cat((-W, UP, 0), (W, UP, 0), .5, 13), 'every': .3, 'size': .085, 'scheme': 'redgreen'}] + [{'pts': CIRC2(.45, UP - .5 * (1 - x * x) - .62, 16, x * W), 'every': .15, 'size': .06, 'scheme': 'candy'} for x in (-.62, -.33, .33, .62)]
 
 
@@ -120,7 +120,7 @@ def lanternwall(L=16, H=4.6):      # a frame of timber hung with rows of paper l
         for r, y in enumerate((H, H * .68, H * .36)):
             for i in range(n):
                 x = -L / 2 + (i + .5 + .25 * (r % 2)) * L / n; k = .27 + .05 * ((i * 7 + r * 3) % 3); yy = y - .12 - k - .12 * ((i * 5 + r) % 3) / 2; c = COLS[(i * 5 + r * 7 + i // 3) % 6]
-                if (i * 3 + r) % 4: m.lathe(x, yy, 0, [(k * .42, -k * .95), (k * .9, -k * .5), (k, 0), (k * .9, k * .5), (k * .42, k * .95)], s, c, .85)
+                if (i * 3 + r) % 4: m.lathe(x, yy, 0, [(k * .42, -k * .95), (k * .95, -k * .38), (k * .95, k * .38), (k * .42, k * .95)], s, c, .85)
                 else: m.lathe(x, yy, 0, [(k * .72, -k * 1.15), (k * .76, 0), (k * .72, k * 1.15)], s, c, .85)
                 m.lathe(x, yy + k * .95, 0, [(k * .4, 0), (k * .4, .05)], 5, '#2a201a')
         m.box(0, .42, -1.5, 3.2, .08, .5, '#7a5a3e', snow=.03); [m.box(x, 0, -1.5, .12, .42, .42, '#4a3426') for x in (-1.3, 1.3)]; return m
@@ -133,7 +133,7 @@ def millhall(far):      # a mill at work across the yard: a long dark shed, its 
     for x in (-22, -4, 15): m.lathe(x, H + 1, 5, [(1.4, 0), (1.15, 24), (1.3, 24.2), (1.2, 25)], 14 if not far else 8, '#5a4038'); m.lathe(x, H + 20, 5, [(1.32, 0), (1.3, .5)], 14 if not far else 8, '#ff5a2a', .8)
     return m
 def baubles(far):      # five glass balls by a small fir, the largest no higher than a knee and a half; smooth
-    m = M(64); s = 26 if not far else 11; m.lathe(0, -.03, 0, [(1.5, 0), (1.1, .09), (.01, .15)], 16, SNOW)
+    m = M(64); s = 18 if not far else 9; m.lathe(0, -.03, 0, [(1.5, 0), (1.1, .09), (.01, .15)], 16, SNOW)
     for x, z, r, c in ((-.5, -.2, .46, '#b8141f'), (.42, -.28, .38, '#d8a63a'), (.05, .3, .42, '#1f5a9a'), (-.05, -.62, .26, '#dfe6f0'), (.72, .22, .28, '#1f7a4a')): m.ball(x, r + .08, z, r, c, s, .05, 1); m.lathe(x, r * 2 + .06, z, [(.07, 0), (.07, .07), (.01, .08)], 8, GOLD, .1, .8); m.ring(x, r * 2 + .18, z, .05, .012, 8, GOLD, sides=3)
     return m
 def chair(far):      # a kitchen chair keeps the place somebody dug out: the oldest law in the city
@@ -147,7 +147,7 @@ def dugout(far):      # the space itself: a car's length of bare road between tw
 def cookies(far):      # a cookie table, as at every wedding here: tiers, plates, more than anyone can eat
     m = M(67); s = 12 if not far else 6; m.box(0, .72, 0, 2.6, .05, .9, '#f7f2e8'); m.box(0, .12, 0, 2.56, .6, .86, '#f4efe4'); m.box(0, .3, -.44, 2.58, .1, .02, RED); K_ = ['#c98a4a', '#8a5230', '#f0dcae', '#d8a05a', '#e8b8b8', '#7a4a2a', '#f7f0e4']
     for x, z, n in ((-.95, 0, 3), (-.32, .12, 2), (.3, -.05, 3), (.95, .08, 2)):
-        for t in range(n): r = .28 - .07 * t; y = .78 + t * .2; m.lathe(x, y, z, [(r, 0), (r, .015), (.02, .02)], s, '#f4f6fa', 0, .5); m.lathe(x, y, z, [(.02, 0), (.02, .2)], 5, GOLD); [m.ball(x + np.cos(a) * r * .72, y + .045, z + np.sin(a) * r * .72, .055, K_[int(i * 3 + t + n * x) % 7], 7 if not far else 4, sy=.55) for i, a in enumerate(np.linspace(0, 6.283, int(9 - 2 * t) + 1)[:-1])]
+        for t in range(n): r = .28 - .07 * t; y = .78 + t * .2; m.lathe(x, y, z, [(r, 0), (r, .015), (.02, .02)], s, '#f4f6fa', 0, .5); m.lathe(x, y, z, [(.02, 0), (.02, .2)], 5, GOLD); [m.ball(x + np.cos(a) * r * .72, y + .045, z + np.sin(a) * r * .72, .055, K_[int(i * 3 + t + n * x) % 7], 5 if not far else 4, sy=.55) for i, a in enumerate(np.linspace(0, 6.283, int(9 - 2 * t) + 1)[:-1])]
     for q in (-1, 1): m.rod((q * 1.35, 0, .5), (q * 1.35, 2.3, .5), .035, .035, 6, '#8a5a36')
     m.quad((-1.5, 2.2, -.5), (1.5, 2.2, -.5), (1.5, 2.55, .6), (-1.5, 2.55, .6), RED, both=True); m.quad((-1.5, 2.24, -.5), (1.5, 2.24, -.5), (1.5, 2.6, .6), (-1.5, 2.6, .6), SNOW, both=True); return m
 def pickle(far):      # the glass pickle everyone looks for in the tree
@@ -161,7 +161,7 @@ def busstop(far):      # three snowmen wait for a bus: tallest first
 def bus_dino():
     B = Blob(.9); B.ball((0, 4.0, .6), (1.75, 1.7, 2.9)).ball((0, 3.9, 2.4), (1.5, 1.45, 1.9)).limb([(0, 4.6, -1.4, 1.25), (0, 5.9, -2.9, .86), (0, 7.7, -3.7, .66), (0, 9.4, -3.9, .56), (0, 10.3, -4.0, .56)]).limb([(0, 3.7, 3.6, 1.1), (0, 3.0, 5.6, .7), (.4, 2.0, 7.6, .42), (1.0, 1.4, 9.2, .22), (1.7, 1.5, 10.2, .08)]); B.both(lambda q: B.limb([(q * 1.05, 3.4, -.9, .85), (q * 1.15, 1.7, -1.0, .6), (q * 1.15, .35, -1.05, .58)]).limb([(q * 1.05, 3.3, 2.6, .95), (q * 1.15, 1.7, 2.7, .64), (q * 1.15, .35, 2.6, .6)])); return B
 def dino(far):      # a gentle, long-necked giant of bronze-green, a smile, a scarf as long as a bus
-    m = put(M(70), bus_dino().mesh(.3 if not far else .55), ['#4f8a78'], .0, .8); H = Blob(.35).ball((0, 10.75, -4.35), (.66, .6, .85)).limb([(0, 10.55, -4.9, .5), (0, 10.42, -5.6, .42)]).ball((0, 10.3, -5.75), (.5, .34, .4)); put(m, H.mesh(.15 if not far else .3), ['#4f8a78'], .0, .8); s = 12 if not far else 7
+    m = put(M(70), bus_dino().mesh(.44 if not far else .75), ['#4f8a78'], .0, .8); H = Blob(.35).ball((0, 10.75, -4.35), (.66, .6, .85)).limb([(0, 10.55, -4.9, .5), (0, 10.42, -5.6, .42)]).ball((0, 10.3, -5.75), (.5, .34, .4)); put(m, H.mesh(.19 if not far else .34), ['#4f8a78'], .0, .8); s = 12 if not far else 7
     for q in (-1, 1): m.ball(q * .52, 11.0, -4.75, .19, '#fbf8ee', s); m.ball(q * .6, 11.02, -4.86, .115, '#101216', s, 0, .95); m.ball(q * .2, 10.58, -6.12, .05, '#23302c', 6); [m.ball(q * (1.15 + a), .22, z - .58, .17, '#e9e2cc', 7) for z in (-1.05, 2.6) for a in (-.32, 0, .32)]
     A = [(np.sin(t) * .56, 10.32 - .10 * np.cos(t * 1.0) + .16 * (abs(t) / 1.5) ** 2, -5.68 - .5 * np.cos(t)) for t in np.linspace(-1.35, 1.35, 13)]; [m.rod(a, b, .028, .028, 4, '#23302c') for a, b in zip(A, A[1:])]
     for i in range(9 if not far else 5): t = i / (8 if not far else 4); m.ball(.95 * np.sin(i * 2.4), 5.5 - t * .3 - .25 * abs(np.sin(i * 2.4)), -.6 + t * 3.8, .16 + .08 * (i % 3), '#7fb89a', 7, sy=.5)
@@ -174,7 +174,7 @@ def dino_s():      # its back and neck drawn in small lights
 
 
 def more(keep):
-    for n, body, st, style, Ws in (('ov_bells', bells, bells_s, 'iron', (6.4, 7.4, 8.0)), ('ov_star', starring, starring_s, 'iron', (6.4, 7.4, 8.0)), ('ov_canopy', canopy, canopy_s, 'steel', (6.4,)), ('ov_bulbs', bulbs, bulbs_s, 'wood', (6.4,)), ('ov_lanterns', lanterns, lanterns_s, 'wood', (6.4,)), ('ov_flakes', flakes, flakes_s, 'blue', (6.4, 7.4)), ('ov_firs', firs, firs_s, 'wood', (5.6, 6.6)), ('ov_neon1', neon1, neon1_s, 'steel', (7.4,)), ('ov_neon2', neon2, neon2_s, 'steel', (7.4,)), ('ov_ice', ice, ice_s, 'blue', (7.4,)), ('ov_candy', candy, candy_s, 'iron', (7.4,))):
+    for n, body, st, style, Ws in (('ov_bells', bells, bells_s, 'iron', (6.4, 7.8)), ('ov_star', starring, starring_s, 'iron', (6.4, 7.8)), ('ov_canopy', canopy, canopy_s, 'steel', (6.4,)), ('ov_bulbs', bulbs, bulbs_s, 'wood', (6.4,)), ('ov_lanterns', lanterns, lanterns_s, 'wood', (6.4,)), ('ov_flakes', flakes, flakes_s, 'blue', (6.4, 7.4)), ('ov_firs', firs, firs_s, 'wood', (5.6, 6.6)), ('ov_neon1', neon1, neon1_s, 'steel', (7.4,)), ('ov_neon2', neon2, neon2_s, 'steel', (7.4,)), ('ov_ice', ice, ice_s, 'blue', (7.4,)), ('ov_candy', candy, candy_s, 'iron', (7.4,))):
         for W in Ws: span(f'{n}{round(W * 10)}', keep, W, body, st, style, [13, {'ov_ice': '#bcd8ff', 'ov_flakes': '#a8c4ff', 'ov_neon1': '#ff90d0', 'ov_neon2': '#c0b0ff', 'ov_candy': '#ffc0a0'}.get(n, '#ffd49a'), .75])
     keep('ln_bonfire', bonfire, 400, 0, [24, '#ff9a48', 2.2]); keep('ln_glass', glassstall, 260, .5, [11, '#ffd08a', 1.3], [{'pts': [[-2.4, 2.4, -1.75], [2.4, 2.4, -1.75]], 'every': .2, 'size': .07, 'sag': .1}, {'pts': [[-2.3, 3.55, 0], [2.3, 3.55, 0]], 'every': .25, 'size': .07}]); keep('ln_wall', lanternwall(), 300, 0, [14, '#ffa85a', 1.5]); keep('ln_mill', millhall, 900, 0, [46, '#ff8a3a', 1.0])
     keep('ln_baubles', baubles, 160, .6, [4, '#ffd9a0', .4]); keep('chair', chair, 110, .8); keep('dugout', dugout, 130, 0); keep('cookies', cookies, 130, .7, [6, '#ffd49a', .9], [{'pts': [[-1.5, 2.2, -.52], [1.5, 2.2, -.52]], 'every': .18, 'size': .06, 'sag': .1}]); keep('pickle', pickle, 90, 0); keep('snowbus', busstop, 150, .6); keep('dino', dino, 420, .5, [12, '#ffd9a0', .9], dino_s())

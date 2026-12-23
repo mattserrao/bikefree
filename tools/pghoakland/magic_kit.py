@@ -13,8 +13,10 @@ STRINGS, GLOW, REACH, FOOT, ASSETS = {}, {}, {}, {}, {}
 WARM = '#ffd596'
 r2 = lambda p: [round(float(q), 2) for q in p]
 CIRC = lambda r, y, n=24, x=0, z=0: [r2((x + np.cos(a) * r, y, z + np.sin(a) * r)) for a in np.linspace(0, 2 * np.pi, n + 1)]
+def lean(m):      # a centimetre and seven degrees are fine enough: the file is a third smaller for it
+    m.V = list(np.round(np.array(m.V) * 100) / 100); N = np.array(m.N, float); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; m.N = list(np.round(N * 9) / 9 + 1e-6); m.C = list(np.round(np.array(m.C) / 5) * 5); return m
 def keep(name, f, reach=200, foot=.5, glow=None, strings=None):
-    ASSETS[name] = [f(0).pack(), f(1).pack()]; REACH[name] = reach; FOOT[name] = foot
+    ASSETS[name] = [lean(f(0)).pack(), lean(f(1)).pack()]; REACH[name] = reach; FOOT[name] = foot
     if glow: GLOW[name] = glow
     if strings: STRINGS[name] = strings
 
@@ -58,7 +60,7 @@ class Blob:
 def put(m, geo, cols, leaf=0, snow=0, glow=0, gloss=0):
     """a Blob's mesh into a model: cols its parts' colours; leaf: how strongly it is mottled as clipped fir."""
     V, N, F, W = geo; C = np.array([rgb(c) for c in cols])[np.minimum(W, len(cols) - 1)]; R = np.random.default_rng(5)
-    if leaf: h = np.clip((lump(V.T, 4.2) + .5 * lump(V.T, 9)) * .5 + .5, 0, 1)[:, None]; C = C * (1 - leaf * .55 + leaf * .95 * h) * R.choice([1 - .2 * leaf, 1, 1 + .2 * leaf], (len(V), 1)); N = N + leaf * .3 * R.integers(-1, 2, N.shape)
+    if leaf: h = np.clip((lump(V.T, 4.2) + .5 * lump(V.T, 9)) * .5 + .5, 0, 1)[:, None]; C = C * (1 - leaf * .55 + leaf * .95 * h) * R.choice([1 - .2 * leaf, 1, 1 + .2 * leaf], (len(V), 1))
     C = C * (.62 + .38 * np.clip(.5 + .5 * N[:, 1:2] + .35, 0, 1))
     if snow: t = np.clip((N[:, 1:2] - .5) / .3, 0, 1) * snow; C = C + (rgb(SNOW) - C) * t
     m.add(V, N, np.round(C / 6) * 6, F.reshape(-1).tolist(), glow, gloss); return m
@@ -79,7 +81,7 @@ def bear(pose):
 def tp_bear(pose, k=1, col=FROST):
     B, E, nose, S = bear(pose)
     def f(far):
-        m = put(M(1), B.mesh(.105 if not far else .2, .02 if not far else 0, 3), [col], .5 if not far else .2, .7); eyes(m, E, .055); m.ball(*nose, .085, '#101216', 8, 0, .8); scarf(m, *S[:4], .12, RED, '#f4efe2', .7, S[4] if pose == 'walk' else 0, far=far)
+        m = put(M(1), B.mesh(.125 if not far else .23, .02 if not far else 0, 3), [col], .5 if not far else .2, .7); eyes(m, E, .055); m.ball(*nose, .085, '#101216', 8, 0, .8); scarf(m, *S[:4], .12, RED, '#f4efe2', .7, S[4] if pose == 'walk' else 0, far=far)
         if pose != 'walk':
             for x, y, z, a in ((.26, .06, -.22, 0), (-.46, .44, .9, .5)): m.box(x, y - .06, z, .035, .1, .62, '#c9d2dc', 0, 0, .9)
         m.V = [v * k for v in m.V]; return m
@@ -90,14 +92,14 @@ def fox(pose):
     B.limb([(0, .75, .45, .22), (0, .82, 0, .23), (0, .85, -.4, .22)]).limb([(0, .95, -.5, .16), (0, 1.08, -.66, .15)]).ball((0, 1.14, -.76), (.19, .17, .2)).limb([(0, 1.08, -.9, .1), (0, 1.03, -1.1, .04)]).limb([(0, .82, .6, .1), (0, .92, .95, .2), (0, 1.0, 1.35, .15), (0, 1.05, 1.6, .03)]); B.both(lambda q: B.limb([(q * .13, .7, -.4, .1), (q * .14, .38, -.62 + q * .12, .07), (q * .14, .08, -.6 + q * .24, .06)]).limb([(q * .13, .7, .45, .13), (q * .14, .4, .62 - q * .14, .075), (q * .14, .08, .5 - q * .26, .06)]).limb([(q * .12, 1.26, -.73, .07), (q * .16, 1.46, -.71, .02)])); return B, [(-.1, 1.18, -.93), (.1, 1.18, -.93)], (0, 1.04, -1.16)
 def tp_fox(pose):
     B, E, nose = fox(pose)
-    def f(far): m = put(M(2), B.mesh(.066 if not far else .12, .012 if not far else 0, 5), ['#8a5a26'], .5 if not far else .2, .45); eyes(m, E, .035); m.ball(*nose, .045, '#101216', 7, 0, .8); return m
+    def f(far): m = put(M(2), B.mesh(.075 if not far else .14, .012 if not far else 0, 5), ['#8a5a26'], .5 if not far else .2, .45); eyes(m, E, .035); m.ball(*nose, .045, '#101216', 7, 0, .8); return m
     return f, B.rings(.15, .2, .11, .042, .04, .02, .1)
 def owl():
     B = Blob(.14); B.ball((0, 1.75, 0), (.62, .85, .56)).ball((0, 2.6, -.04), (.58, .46, .5)); B.both(lambda q: B.limb([(q * .36, 2.92, -.1, .13), (q * .5, 3.24, -.12, .03)]).ball((q * .56, 1.7, .06), (.16, .72, .4))); return B
 def tp_owl():
     B = owl()
     def f(far):
-        m = M(3); s = 14 if not far else 8; m.lathe(0, 0, 0, [(.75, 0), (.52, .2), (.48, .85), (.5, .95), (.02, 1.0)], s, '#5b4332'); put(m, B.mesh(.1 if not far else .19, .025 if not far else 0, 4), [FIR], .8 if not far else .35, .75)
+        m = M(3); s = 14 if not far else 8; m.lathe(0, 0, 0, [(.75, 0), (.52, .2), (.48, .85), (.5, .95), (.02, 1.0)], s, '#5b4332'); put(m, B.mesh(.115 if not far else .22, .025 if not far else 0, 4), [FIR], .8 if not far else .35, .75)
         for q in (-1, 1): m.lathe(q * .24, 2.66, -.46, [(.25, 0), (.25, .05), (.2, .07), (.01, .08)], s, '#ffcf6a', .75, axis=(q * .16, .05, -1)); m.ball(q * .255, 2.665, -.56, .1, '#101216', 10, 0, .95); m.ball(q * .24, .98, -.35, .13, '#e0a03a', 7)
         m.lathe(0, 2.56, -.5, [(.09, 0), (.05, .12), (.005, .2)], 6, '#e0a03a', axis=(0, -.5, -1)); return m
     return f, B.rings(.22, .1, .15, .05)
@@ -109,7 +111,7 @@ ANT = [[(.08, 2.58, -.98), (.2, 2.95, -.86), (.48, 3.3, -.82), (.52, 3.75, -.98)
 def tp_deer(pose):
     B, E, nose = deer(pose)
     def f(far):
-        m = put(M(4), B.mesh(.085 if not far else .16, .016 if not far else 0, 4), [FIR], .8 if not far else .35, .7); eyes(m, E, .04); m.ball(*nose, .06, RED if pose == 'up' else '#101216', 8, .8 if pose == 'up' else 0, .8)
+        m = put(M(4), B.mesh(.10 if not far else .19, .016 if not far else 0, 4), [FIR], .8 if not far else .35, .7); eyes(m, E, .04); m.ball(*nose, .06, RED if pose == 'up' else '#101216', 8, .8 if pose == 'up' else 0, .8)
         if pose == 'up': [m.rod((q * a[0], a[1], a[2]), (q * b[0], b[1], b[2]), .035, .025, 5 if not far else 3, '#8a6a46') for q in (-1, 1) for A in ANT for a, b in zip(A, A[1:])]; m.ring(0, 1.95, -.78, .3, .09, 16 if not far else 8, GREEN, axis=(0, .8, -.5), lump=.3); m.bow(0, 1.7, -1.0, 1.1)
         return m
     return f, B.rings(.19, .15, .13, .045, .05, .025) + ([{'pts': [r2((q * a, b, c)) for a, b, c in A], 'every': .12, 'size': .045} for q in (-1, 1) for A in ANT] if pose == 'up' else [])
@@ -144,7 +146,7 @@ def gr_coach(col, trim='#f0dca8'):
         m = M(22); s = 12 if not far else 7; m.box(0, .2, 0, .6, .08, 1.95, '#1c1f22'); m.box(0, .28, 0, .64, .34, 1.9, col, gloss=.5); m.box(0, .95, 0, .64, .1, 1.9, col, gloss=.5); m.box(0, .62, 0, .56, .33, 1.84, '#ffd894', glow=.95); m.box(0, .58, 0, .66, .035, 1.92, trim)
         for z in np.linspace(-.92, .92, 7): m.box(0, .62, z, .64, .33, .07, col, gloss=.4)
         A = [(-np.cos(t) * .37, 1.03 + np.sin(t) * .17) for t in np.linspace(0, np.pi, 9 if not far else 5)]
-        for (a, b), (c, d) in zip(A, A[1:]): n = np.array([(a + c) / 2 / .37, (b + d) / 2 / .17 - 1.03 / .17 + .3, 0]); k = len(m.V); m.add([(a, b, -1.0), (c, d, -1.0), (c, d, 1.0), (a, b, 1.0)], [n] * 4, rgb('#e9eef6'), [0, 3, 1, 1, 3, 2]); [m.quad((0, 1.03, z), (a, b, z), (c, d, z), (0, 1.03, z), col, both=True) for z in (-.99, .99)]
+        for (a, b), (c, d) in zip(A, A[1:]): n = np.array([(a + c) / 2 / .37, (b + d) / 2 / .17 - 1.03 / .17 + .3, 0]); k = len(m.V); m.add([(a, b, -1.0), (c, d, -1.0), (c, d, 1.0), (a, b, 1.0)], [n] * 4, rgb('#e9eef6'), [0, 3, 1, 1, 3, 2]); [m.quad((a, b, z), (c, d, z), (0, 1.03, z), (0, 1.03, z), col, both=True) for z in (-.99, .99)]
         [wheel(m, q * .27, .13, z, .13, s, 0) for q in (-1, 1) for z in (-.68, -.4, .4, .68)]; return m
     return f
 def window(m, x, y, z, w, h, side=0):      # side 0: looks along −z, 1: +x, 2: +z, 3: −x
@@ -171,7 +173,7 @@ def gr_house(kind):
         return m
     return f
 def gr_tunnel(far):      # a hill of rock and moss the line goes through, 3.4 m of it along z
-    B = Blob(.5); [B.ball((np.sin(k * 2.1) * .25, .5 + .1 * np.sin(k), -1.3 + k * .52), (1.35 + .18 * np.sin(k * 3), 1.6 + .25 * np.sin(k * 1.7), .75)) for k in range(6)]; B.ball((-1.1, .1, -.6), (.8, .9, .9)).ball((1.1, 0, .5), (.8, .85, 1)); V, N, F, W = B.mesh(.2 if not far else .38, .09, 1.6); q = (np.abs(V[F].mean(1)[:, 0]) < .55) & (V[F].mean(1)[:, 1] < 1.32) & (np.abs(N[F].mean(1)[:, 2]) > .35); F = F[~q]; m = M(40); up = np.clip((N[:, 1:2] - .25) / .4, 0, 1); C = rgb('#7f776c') * (.7 + .5 * (.5 + .5 * lump(V.T, 3))[:, None]); C = C + (rgb('#4f7a34') - C) * up * .85; m.add(V, N, C, F.reshape(-1).tolist())
+    B = Blob(.5); [B.ball((np.sin(k * 2.1) * .25, .5 + .1 * np.sin(k), -1.3 + k * .52), (1.35 + .18 * np.sin(k * 3), 1.6 + .25 * np.sin(k * 1.7), .75)) for k in range(6)]; B.ball((-1.1, .1, -.6), (.8, .9, .9)).ball((1.1, 0, .5), (.8, .85, 1)); V, N, F, W = B.mesh(.24 if not far else .42, .09, 1.6); q = (np.abs(V[F].mean(1)[:, 0]) < .55) & (V[F].mean(1)[:, 1] < 1.32) & (np.abs(N[F].mean(1)[:, 2]) > .35); F = F[~q]; m = M(40); up = np.clip((N[:, 1:2] - .25) / .4, 0, 1); C = rgb('#7f776c') * (.7 + .5 * (.5 + .5 * lump(V.T, 3))[:, None]); C = C + (rgb('#4f7a34') - C) * up * .85; m.add(V, N, C, F.reshape(-1).tolist())
     for z in (-1.5, 1.5):      # its portals: a ring of dressed stones about the dark
         for i in range(11): a = i / 10 * np.pi; m.box(-np.cos(a) * .66, .62 + np.sin(a) * .66 - .1, z * 1.17, .24, .24, .5, '#c4b7a2', 0)
         [m.box(x * .66, -1.0, z * 1.17, .26, 1.6, .5, '#b5a890') for x in (-1, 1)]

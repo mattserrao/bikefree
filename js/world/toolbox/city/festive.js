@@ -2,6 +2,7 @@
 // (owner: "Whole route - Christmas magic") The bulbs themselves: atmosphere/festive-lights.js.
 //
 //   "festive": { "zones": [{ fromM, toM, dress: "plaza" | "main" | "homes" | "slopes" | "bridge" | "view" }], "far": 0–1 (porch lamps on the hillsides), "spots": [{ lat, lon, up, size, color }] }
+//   "over": true: what hangs over the streets stands in the scene as things of its kit (ov_*: tools/pghoakland/magic_more.py), not these swags
 //   planFestive(cfg, { plan, list, kit, baked, frameAt, avenue, end, low })  → strings for FestiveLights        pure
 const h01 = (a, b = 0) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
 const HOME = [['warm', .4], ['multi', .36], ['ice', .08], ['candy', .08], ['redgreen', .08]], SHOP = [['warm', .66], ['gold', .2], ['multi', .08], ['candy', .06]];
@@ -26,12 +27,12 @@ export function planFestive(cfg, { plan = [], list = [], kit = {}, baked = null,
   for (const q of list) {
     const T = kit.strings?.[q.asset]; if (!T || SHARE[q.asset] != null && h01(q.x, q.z) > SHARE[q.asset] * (/main|plaza/.test(zone(q.s ?? 0)) ? 1.3 : 1)) continue;
     const a = (q.rot || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), k = q.scale || 1, tree = /tree|spruce/.test(q.asset), scheme = q.scheme || (q.asset === 'greattree' ? 'multi' : /baretree/.test(q.asset) ? (zoneAt(q.s ?? -1)?.trees && h01(q.z, 5) < .55 ? zoneAt(q.s ?? -1).trees : h01(q.z, 5) < .8 ? 'warm' : 'ice') : tree ? pick(HOME, h01(q.x, 4)) : /chalet/.test(q.asset) ? pick([['warm', .7], ['multi', .3]], h01(q.x, 6)) : 'warm');
-    for (const t of T) { if (low && t.every < .2 && !/greattree|xarch/.test(q.asset)) continue; out.push({ pts: t.pts.map(([x, y, z]) => [q.x + (x * c + z * s) * k, q.y + y * k, q.z + (z * c - x * s) * k]), every: (t.every || .3) * (tree && q.asset !== 'greattree' ? 1.35 : 1) * k * (low ? 1.5 : 1), size: (t.size || .07) * (1), sag: (t.sag || 0) * k, scheme, twinkle: tree ? .5 : .15 }); }
+    for (const t of T) { if (low && t.every < .2 && !/greattree|xarch/.test(q.asset)) continue; out.push({ pts: t.pts.map(([x, y, z]) => [q.x + (x * c + z * s) * k, q.y + y * k, q.z + (z * c - x * s) * k]), every: (t.every || .3) * (tree && q.asset !== 'greattree' ? 1.35 : 1) * k * (low ? 1.5 : 1), size: (t.size || .07) * (1), sag: (t.sag || 0) * k, scheme: t.scheme || scheme, ...(t.colors ? { colors: t.colors } : {}), twinkle: tree ? .5 : .15 }); }
   }
   // ---- over the street and along the bridges
   const at = (s, lat, up) => { const f = frameAt(Math.max(0, Math.min(end - .5, s))); return [f.x - f.fz * lat, f.y + up, f.z + f.fx * lat]; };
   for (const z of cfg.zones || []) {
-    if (z.dress === 'main') for (let s = z.fromM + 14; s < z.toM - 8; s += z.everyM || 34) {
+    if (z.dress === 'main' && !cfg.over) for (let s = z.fromM + 14; s < z.toM - 8; s += z.everyM || 34) {
       const p = avenue?.profile(s) || { left: 6, right: 6 }, a = -(p.left + 1.2), b = p.right + 1.2, up = 7.2, k = Math.round(s / 34), SC = z.schemes || ['warm', 'gold', 'warm', 'redgreen'], scheme = SC[((k % SC.length) + SC.length) % SC.length]; if (cfg.clear?.some(([x, y]) => s > x && s < y)) continue;
       for (const [d, sag] of [[0, 1.5], [.0, .6]]) out.push({ pts: [at(s + d, a, up), at(s + d, b, up)], every: .42, size: .09, sag, scheme, twinkle: .1 });
       const m = (a + b) / 2, st = []; for (let i = 0; i <= 10; i++) { const r = i % 2 ? .34 : .85, t = Math.PI / 2 + i * Math.PI / 5; st.push(at(s, m + Math.cos(t) * r, up - 1.35 + Math.sin(t) * r)); } out.push({ pts: st, every: .13, size: .1, scheme: 'gold', twinkle: .05, star: at(s, m, up - 1.35) });      // (a star over the crown of the road)

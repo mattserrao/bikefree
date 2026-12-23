@@ -1,7 +1,7 @@
 // A lit city in its river: the towers on the banks stand mirrored in the water, their windows drawn out in streaks. [pittsburgh showcase, 22 Dec 2026]
 // (the lake shader mirrors last frame's picture, which the new engine does not keep, so a river by a city showed only sky)
 //
-//   "cityBlocks": { "riverLights": { "box": [north, west, south, east], "cellM": 6, "sky": ["#top", "#horizon"], "k": 1, "soft": true, "ice": 0–1 } }      (soft: long unbroken streaks, no chips; ice: plates of it, frozen banks, open water between)
+//   "cityBlocks": { "riverLights": { "box": [north, west, south, east], "cellM": 6, "sky": ["#top", "#horizon"], "k": 1, "soft": true, "ice": 0–1, "dim": { landmark: 0–1 } } }      (soft: long unbroken streaks, no chips; ice: plates of it, frozen banks, open water between)
 //   riverLights(lakeMaterial, { plan, baked, level, toLocal, cfg })     one small picture of the city from above (how high, what colour its light); the water looks along each reflection
 //                                                                       till it meets a building. Only river pixels pay (34 reads of one texture); a route without the field keeps its water as it was.
 import * as THREE from '../../../../vendor/three.js';
@@ -27,7 +27,7 @@ const SOFT = `
         { vec2 d = normalize(r.xz); float sl = max(.002, r.y / max(.05, length(r.xz))), t = 14.; vec3 sum = vec3(0.); float hit = 0.;
           for (int i = 0; i < ${STEPS}; i++) { vec2 q = p.xz + d * t, u = (q - uRlBox.xy) * uRlBox.zw; if (u.x < 0. || u.y < 0. || u.x > 1. || u.y > 1.) break; vec4 c = textureLod(uRlMap, u, 0.); float H = c.a * ${HIGH}., h = sl * t, w = c.a > 0. ? smoothstep(H * (1. + rough) + 3., H * .55, h) * (1. - hit) : 0.;
             if (w > .003) { float a = dot(q, vec2(-d.y, d.x)), s1 = rlH(vec2(floor(a / 3.4), 3.)), s2 = rlH(vec2(floor(a / 3.4) + 1., 3.)), f = fract(a / 3.4), col = mix(s1, s2, f * f * (3. - 2. * f)), low = smoothstep(26., 5., h);
-              sum += w * (c.rgb * (.05 + .62 * col * col * (.6 + .4 * sin(h * .9 + col * 19.))) + vec3(1., .70, .36) * low * (.16 + .75 * col) + vec3(.012, .017, .036)); hit += w; if (hit > .97) break; }
+              sum += w * (c.rgb * (.05 + .62 * col * col * (.6 + .4 * sin(h * .9 + col * 19.))) + vec3(1., .70, .36) * low * (.16 + .75 * col) * smoothstep(0., .6, max(c.r, c.b)) + vec3(.012, .017, .036)); hit += w; if (hit > .97) break; }
             t += max(5., t * .115); }
           return vec4(sum / max(hit, 1e-3), hit); }`, ICE = `
         // floes: plates with straight broken edges, close along the banks, few in mid-stream
@@ -40,7 +40,7 @@ const SOFT = `
         float paw = bfFbm(p * vec2(.020, .031) + uTime * .006), rip = vn2(p * vec2(.32, .55) + vec2(uTime * .22, 0.)) * near9; color *= mix(1., mix(.70, 1.24, smoothstep(.3, .7, paw)) * (.90 + .20 * rip), 1. - sheet);`;
 export function riverLights(material, { plan, baked = null, level, toLocal, cfg }) {
   const [n, we, s, e] = cfg.box, a = toLocal(n, we), b = toLocal(s, e), cellM = cfg.cellM || 6, x0 = Math.min(a.x, b.x), z0 = Math.min(a.z, b.z), w = Math.ceil(Math.abs(a.x - b.x) / cellM), h = Math.ceil(Math.abs(a.z - b.z) / cellM);
-  const soft = !!cfg.soft, ice = cfg.ice || 0; const list = plan.map((q) => ({ pts: q.pts, top: (q.y ?? level) + q.H })); for (const q of baked?.items || []) { if (q.y == null) continue; const top = q.y + Math.max(0, ...q.walls.map((t) => t[6] + t[7])); for (const r of q.rings) list.push({ pts: r, top, k: 1 }); }
+  const soft = !!cfg.soft, ice = cfg.ice || 0; const list = plan.map((q) => ({ pts: q.pts, top: (q.y ?? level) + q.H })); for (const q of baked?.items || []) { if (q.y == null) continue; const top = q.y + Math.max(0, ...q.walls.map((t) => t[6] + t[7])); for (const r of q.rings) list.push({ pts: r, top, k: cfg.dim?.[q.id] ?? 1 }); }
   const t = new THREE.DataTexture(skylinePicture(list, { x0, z0, w, h, cellM, level }), w, h, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true;
   Object.assign(material.uniforms, { uRlMap: { value: t }, uRlBox: { value: new THREE.Vector4(x0, z0, 1 / (w * cellM), 1 / (h * cellM)) }, uRlTop: { value: new THREE.Color(cfg.sky?.[0] || '#24457f') }, uRlHor: { value: new THREE.Color(cfg.sky?.[1] || '#8c7d9e') }, uRlK: { value: cfg.k ?? 1 }, uRlIce: { value: ice } });
   material.fragmentShader = material.fragmentShader.replace(anchor('void main() {'), `uniform sampler2D uRlMap; uniform vec4 uRlBox; uniform vec3 uRlTop, uRlHor; uniform float uRlK, uRlIce;

@@ -520,7 +520,7 @@ export class StylizedTerrain {
     if (this.landscape.real) this.bridges = new ArchBridges(this.group, this.landscape, this.uniforms);
     if (this.landscape.real && this.config.bridges?.some((b) => b.style === 'strait')) { let m = null; yield { wait: import('./toolbox/structures/strait-bridges.js').then((x) => { m = x; }) }; this.straitBridges = new m.StraitBridges(this.group, this.landscape, this.uniforms); }   // [japan]
     if (this.config.aurora) { this.aurora = new Aurora(this.group, this.config.aurora); this.aurora.setNight(this._night || 0); }   // [norway]
-    if (this.config.petals && this.qualityKey !== 'low') this.petals = new Petals(this.group, this.config.petals, this.qualityKey);
+    if (this.config.petals && this.qualityKey !== 'low') this.petals = new Petals(this.group, this.config.petals, this.qualityKey, this.streetLight);
     // life kit (toolbox/life): wildlife or coast life, by "life.kit" or the landform
     const life = lifeKit(this.config, this.landscape);
     if (life === 'wildlife') this.life = new Wildlife(this.group, this.landscape, this.route, this.index, this.uniforms, countryKey(this.config) && countryKey(this.config) !== 'usa' ? { ...this.config.life, soft: { cow: 'brownSwiss', sheep: 'sheep', goat: 'goatWhite' } } : this.config.life);

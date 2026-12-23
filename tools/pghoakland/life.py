@@ -26,7 +26,7 @@ def apply(S, api):
     # ---- the camera's glances: the Cathedral of Learning up Bigelow foot to crown, its shaft from Fifth, the whole of it again down Bellefield; the great tree from the last corner to the line
     g = lambda a, b, at, deg, back, wide, e, out=None: {'fromM': a, 'toM': b, 'lat': round(at[0], 6), 'lon': round(at[1], 6), 'topM': at[2], 'maxDeg': deg, 'backM': back, 'wideDeg': wide, 'easeM': e, 'outM': out or e}
     tree = (*beside(ridden(api['ROOT']), *TREE), 36)
-    S['glances'] = [g(7385, 7690, TOWER, 22, 7, 8, 85, 80), g(7850, 8040, TOWER, 30, 6, 5, 75), g(8222, 8420, TOWER, 42, 7, 9, 70), g(LAP - 22, 66, tree, 26, 5, 6, 34, 40)]
+    S['glances'] = [g(7385, 7690, TOWER, 22, 7, 8, 85, 80), g(7850, 8040, TOWER, 30, 6, 5, 75), g(8222, 8420, TOWER, 37, 7, 9, 70), g(LAP - 22, 66, tree, 26, 5, 6, 34, 40)]
     S['finishView'].update(coastM=26, side='right', turnDeg=55, bearingDeg=352, pushM=-18, liftM=3.2, pitchDeg=7, arcM=7, arcUpM=2)      # (stopped past the line the bike turns to the plaza and the camera goes round behind it: rider, rink and tree, foot to star)
     # ---- near and far models dissolve into each other; better far trees and carts (tools/pghoakland/life_kit.py)
     S['street']['fade'] = True; S['street'].setdefault('kits', []).append('models/pittsburgh/life.json')
@@ -35,4 +35,6 @@ def apply(S, api):
     for q in PL['zones']:
         if q.get('walk') and q['walk'][0] < 1.7 and not (q['fromM'] > 19000): q['walk'] = [min(1.7, q['walk'][1] - .4), q['walk'][1]]
     for q in S['street']['items']:
-        if q['asset'] == 'rink' and q['atM'] < 100: q['scale'] = 1.3
+        if q['asset'] == 'rink' and q['atM'] < 100: q.update(asset='rink2', up=.06)
+    # ---- the snow in the air: bright, small, warm under the lamps
+    S['petals'].update(snow='lit', count=5200, colors=['#ffffff', '#f3f6ff', '#fbfcff'])

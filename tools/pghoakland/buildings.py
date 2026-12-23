@@ -71,7 +71,7 @@ def hot_metal(S, W, api):
 
 
 def river(S):
-    R = S['cityBlocks']['riverLights']; R.update(box=[40.4530, -80.0230, 40.4235, -79.9470], cellM=7, soft=True, ice=.85)      # (as far up the Monongahela as is seen from the Hot Metal Bridge)
+    R = S['cityBlocks']['riverLights']; R.update(box=[40.4530, -80.0230, 40.4235, -79.9470], cellM=7, soft=True, ice=.85, dim={'pnc-park': .16, 'acrisure-stadium': .3})      # (as far up the Monongahela as is seen from the Hot Metal Bridge)
 
 
 def light(S, W):
