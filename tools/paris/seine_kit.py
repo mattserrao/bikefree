@@ -306,7 +306,11 @@ def vault(m, x, w, spr, z0, z1, far, col='#e3cfa4', glow=.5):      # the way thr
     for k in range(K):
         a, b = z0 + (z1 - z0) * k / K, z0 + (z1 - z0) * (k + 1) / K
         for i in range(n): m.quad((X[i], Y[i], b), (X[i], Y[i], a), (X[i + 1], Y[i + 1], a), (X[i + 1], Y[i + 1], b), rgb(col) * (1.0 if (i + k) % 2 else .86), glow * (1.0 if (i + k) % 2 else .8), both=True)
-    for s in (-1, 1): e = x + s * w / 2; m.quad((e, -2.5, z0), (e, -2.5, z1), (e, spr, z1), (e, spr, z0), rgb(col) * .92, glow * .8, both=True); [m.ball(e - s * .35, spr - .4, z0 + (z1 - z0) * t, .26, '#fff0cc', 6, 1) for t in (.2, .5, .8)]
+    for s in (-1, 1):
+        e = x + s * w / 2; Y5 = [-2.5, .9] + ([spr] if far else list(np.linspace(.9, spr, 5)[1:])); N = 1 if far else 6
+        for r_, (y0, y1) in enumerate(zip(Y5, Y5[1:])):
+            for k in range(N): a, b = z0 + (z1 - z0) * k / N, z0 + (z1 - z0) * (k + 1) / N; m.quad((e, y0, a), (e, y0, b), (e, y1, b), (e, y1, a), rgb(col) * (.76 + .05 * ((r_ + k) % 2) + .04 * r_), glow * (.34 + .12 * r_), both=True)
+        [m.ball(e - s * .3, spr - .5, z0 + (z1 - z0) * t, .17, '#ffe9c0', 9, 1) for t in (.2, .5, .8)]
 HOLES = [(-10.9, 4.2, 3.9), (0, 12.2, 3.7), (10.9, 4.2, 3.9)]
 def lv_gate(far):      # the passage the ride goes through: one broad arch and two small, a frieze, a gallery of windows, a winged figure over the crown
     m = M(86); D, H = 8.0, 19.5; arcfront(m, 0, HOLES, -15, 15, 13, far); R(m, -15, 15, 13, H, 0, LIME)
