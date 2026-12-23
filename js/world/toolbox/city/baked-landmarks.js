@@ -19,8 +19,10 @@ const BAY = { 1: [3.9, 3.1], 2: [3.9, 3.3], 4: [3.8, 3], 8: [3.4, 3.1] };      /
 export async function loadBaked(cfg, { toLocal }) {
   const data = await readBaked(await fetch(new URL(`../../../../${cfg.file}`, import.meta.url))), skip = new Set(cfg.skip || []);
   const items = Object.entries(data.assets).filter(([id]) => !skip.has(id)).map(([id, a]) => { const p = toLocal(a.lat, a.lon); return { id, ...a, x: p.x, z: p.z, rings: (a.claims || []).map((r) => r.map(([la, lo]) => { const q = toLocal(la, lo); return [q.x, q.z]; })) }; });
+  const G = cfg.glass?.length ? await import('./glass-place.js') : null;      // ("glass": a square of mirrored towers, built here: glass-place.js)
   const L = { items, lights: [], covers: (x, z) => items.some((q) => Math.abs(q.x - x) < 300 && Math.abs(q.z - z) < 300 && q.rings.some((r) => inside(x, z, r))) };
-  L.add = (chunk, { Skin }, { heightAt, near = () => 0, low = false }) => {
+  L.add = (chunk, { Skin, inset }, { heightAt, near = () => 0, low = false }) => {
+    G?.glassPlace(chunk, { Skin, inset }, cfg.glass, { toLocal, heightAt, low });
     const c = new THREE.Color(), dark = new THREE.Color('#2b2f33'), ember = new THREE.Color(), low1 = new THREE.Color(), snow = new THREE.Color('#eef2fa');
     for (const q of items) {
       const d = near(q.x, q.z) - Math.max(...q.half); if (d > (low ? 1200 : 3200)) continue;

@@ -9,7 +9,7 @@ import { sound, COUNTDOWN_S } from '../sound.js';
 import { TICK_MS } from '../session.js';
 import { saveSettings } from '../settings.js';
 import { wrapDist, routeAt } from '../gpx.js';
-import { startArchM } from '../route-plan.js';
+import { startArchM, toLapLine } from '../route-plan.js';
 import { makeField, clampSize, DIFFICULTY } from '../race/field.js';
 import { courseCheckpoints, JERSEY_KIT, JERSEYS } from '../race/stage-race.js';   // [home, 14 Dec] stages
 import { playerKit, setPlayerKit } from '../kit/current.js';
@@ -65,7 +65,7 @@ function finishOf(r) {
   // ([1.0.2] owner: "allow laps for very short routes" — a tour stage of so many laps round a loop)
   if (raceStartNow()?.lengthM > 0) return raceStartNow().lengthM;   // ([1.6.1] a tour stage on part of a route)
   const laps = raceStartNow()?.laps || r.raceLaps || 1, lap = r.netRide && !r.netOpen && r.lapM > 0 ? r.lapM : r.closed && r.total > 0 ? r.total : 0;
-  if (laps > 1 && lap > 0 && session.routeFinishM == null) return lap * laps;
+  if (lap > 0 && session.routeFinishM == null && (laps > 1 || session.routeGoalM == null)) return lap * laps + toLapLine(r, session.routeStart);   // (from the line to the line)
   if (session.routeFinishM != null) return session.routeFinishM;
   if (session.routeGoalM != null) return session.routeGoalM;
   if (r.netRide && !r.netOpen && r.lapM > 0) return r.lapM;
@@ -165,7 +165,7 @@ function raceSounds() {
   }
   // the last kilometer (of a race longer than that by half)
   if (!R.lastKm && race.phase === 'race' && race.user.finishT == null && race.finishM - race.startLineM > LAST_KM * 1.5 && s >= race.finishM - LAST_KM) { R.lastKm = true; sound.cue('last-km'); }
-  const laps = raceStartNow()?.laps || R.route.raceLaps || 1, lap = session.routeFinishM == null && laps > 1 ? race.finishM / laps : 0;
+  const laps = raceStartNow()?.laps || R.route.raceLaps || 1, lap = session.routeFinishM == null && laps > 1 ? (race.finishM - toLapLine(R.route, R.startM)) / laps : 0;
   if (lap && !R.bell && race.phase === 'race' && race.user.finishT == null && s >= race.finishM - lap) { R.bell = true; if (!session.route.velodrome) sound.cue('lap'); }
 }
 // the race's step: as the pacer's (js/app/pacer-ui.js), the same fixed steps as the session, after them
@@ -195,6 +195,11 @@ session.addEventListener('tick', (e) => {
     if (res.place === 1) document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:celebrate', { detail: { kind: 'race-win', stage: !!R.ctx } }));   // ([1.3.1] a salute: js/app/emotes-ui.js)
     scoreOnce();   // ([home, 14 Dec] a tour's stage scored as you cross: riders still out on course at their projected times)
     R.resultsAt = performance.now() + RESULTS_AFTER_S * 1000;
+    // (a race of laps over the line of a scene with a finish view: the results wait for the roll-out and the camera's look round)
+    if (session.routeFinishM == null && toLapLine(R.route, R.startM) && R.route.scene?.finishView) {
+      const f = R.route.scene.finishView, mine = R; R.resultsAt += ((f.swingS ?? 3.5) + (f.holdS ?? 3)) * 1000;
+      session.addEventListener('finishViewDone', () => { if (R === mine) R.resultsAt = Math.min(R.resultsAt, performance.now()); }, { once: true });
+    }
   }
   // a DNF: the whole field home and you never crossed (stopped short): the results all the same, once
   if (!R.finishedNoted && R.resultsAt == null && race.phase === 'race' && race.bots.every((b) => b.finishT != null)) R.resultsAt = performance.now() + RESULTS_AFTER_S * 1000;

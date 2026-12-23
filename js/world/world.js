@@ -550,7 +550,9 @@ export class World {
   setCourseMarks(marks) {
     // a race-day scene has its own finish gantry (Alpe d'Huez): no second arch on its line
     this._rideFinishM = marks?.finish?.atM ?? null;   // ([km18 realism] the finish view plays only when the ride ends at the stage's end)
+    this.endFinishView(); this._lapFinish = marks?.finish?.ridden > 0 ? { ridden: marks.finish.ridden, atM: marks.finish.atM } : null;   // (a race of laps: its last crossing of the lap's line)
     const race = this.route.scene?.raceDay?.finishM, r = this.route;
+    if (marks?.start && race != null && r.lapLoop && Math.abs(wrapDist(r, marks.start.atM) - race) < 60) marks = { ...marks, start: null };   // (the gantry is the lap's START · FINISH)
     if (marks?.finish && race != null) {
       const x = wrapDist(r, marks.finish.atM), out = r.turnS && x > r.turnS ? (r.mirrorM ?? r.total) - x : x;   // (mirrorM: a lollipop lap's retraced stick, js/routes.js)
       if (Math.abs(out - race) < 60) marks = { ...marks, finish: null };
@@ -922,7 +924,9 @@ export class World {
       // Rider placement: right-hand side of the road
       // ([km18 realism, 13 Dec] a scene's finishView: over the last coastM the rider eases across to the left and turns toward
       //  the view, and stops at the barriers; core: _finishView below)
-      const fv = this.route.scene?.finishView, fEnd = this.route.turnS || total, fOn = fv && this._rideFinishM != null && Math.abs(this._rideFinishM - fEnd) < 60;
+      const fv = this.route.scene?.finishView, LF = this._lapFinish, fEnd = LF ? LF.atM + (fv?.coastM ?? 45) : this.route.turnS || total;
+      // (a lap: the coast begins on the line, so the race is timed to it; every earlier crossing rides straight on)
+      const fOn = fv && (LF ? !LF.over && (!!this._coast || src.ridden >= LF.ridden - 3) : this._rideFinishM != null && Math.abs(this._rideFinishM - fEnd) < 60);
       if (fOn) this._coastTo(fv, fEnd, src, dt);   // ([km18 finish, 13 Dec] past the line the bike coasts, then brakes to a stop: not the trainer's speed)
       const fk = fOn ? this._finishEase(fv, fEnd) : 0;   // (a one-way stage stops at the turn: turnS)
       placed = this._place(this.s, fk ? RIDER_LANE + ((fv.lane ?? -.3) - RIDER_LANE) * fk : RIDER_LANE, riderOut);
@@ -1048,6 +1052,14 @@ export class World {
     return k * k * (3 - 2 * k);
   }
 
+  /** The finish view over and the ride going on (Keep riding after a race of laps): the rider is the trainer's again. */
+  endFinishView() {
+    if (!this._lapFinish || (!this._coast && !this._fin)) return;
+    this._lapFinish.over = true;
+    this._coast = this._fin = null; this._camInit = false;
+    if (this._haze0 != null) { HAZE.z = this._haze0; AERIAL.y = this._aerial0; this._haze0 = null; }
+  }
+
   /**
    * [km18 finish, 13 Dec] (owner: "coast and brake smoothly") Over the last coastM the shown position is the world's own: the
    * bike rolls on at the speed it crossed the line (held between 5 and 16 m/s, whatever the trainer does after), then brakes
@@ -1138,17 +1150,20 @@ export class World {
     this._camInit = false;   // jump straight to the new spot
   }
 
-  /** [pittsburgh showcase, 22 Dec 2026] A scene's "glances" [{ fromM, toM, lat, lon, maxDeg, upM, easeM }]: on these stretches the chase camera swings slowly round the rider towards a landmark beside
-   *  the road and looks up at it, then comes back behind; the rider stays in the middle. */
-  _glance(rider, pos, look, step) {
-    const G = this._gl ||= { a: 0, up: 0, list: this.route.scene.glances.map((g) => ({ ...g, at: this.proj.toLocal(g.lat, g.lon) })) }, s = this.s || 0; let a = 0, up = 0;
+  /** [pittsburgh showcase, 22 Dec 2026] A scene's "glances" [{ fromM, toM, lat, lon, maxDeg, topM, backM, easeM, outM }]: on these stretches (over the lap's join too: fromM > toM) the chase camera
+   *  draws back, swings slowly round the rider towards a landmark and looks up to its top (topM over its foot), then comes back behind. The rider is held above the foot of the frame, clear of the
+   *  app's panels: that sets how far it may look up. → the metres it draws back (lockedChase holds the camera that far). */
+  _glance(rider, pos, look, step, fov) {
+    const G = this._gl ||= { a: 0, up: 0, back: 0, list: this.route.scene.glances.map((g) => { const at = this.proj.toLocal(g.lat, g.lon); return { ...g, at, y: (this.terrain.heightAt(at.x, at.z) ?? rider.y) + (g.topM ?? 30) }; }) }, s = this.s || 0, T = this.route.total; let a = 0, up = 0, back = 0;
+    const hd = Math.hypot(look.x - pos.x, look.z - pos.z), p0 = Math.atan2(look.y - pos.y, hd), D0 = Math.hypot(pos.x - rider.x, pos.z - rider.z), tan = Math.tan(fov * Math.PI / 360);
     for (const g of G.list) {
-      if (s <= g.fromM || s >= g.toM) continue; const e = g.easeM ?? 60, t = Math.min(1, (s - g.fromM) / e, (g.toM - s) / e), w = t * t * (3 - 2 * t), max = (g.maxDeg ?? 30) * Math.PI / 180;
-      let d = Math.atan2(g.at.z - rider.z, g.at.x - rider.x) - Math.atan2(look.z - pos.z, look.x - pos.x); d = Math.atan2(Math.sin(d), Math.cos(d)); a = Math.max(-max, Math.min(max, d)) * w; up = (g.upM ?? 3) * w;
+      const L = ((g.toM - g.fromM) % T + T) % T, d = ((s - g.fromM) % T + T) % T; if (d >= L) continue; const t = Math.min(1, d / (g.easeM ?? 60), (L - d) / (g.outM ?? g.easeM ?? 60)), w = t * t * t * (t * (t * 6 - 15) + 10), max = (g.maxDeg ?? 30) * Math.PI / 180;
+      let q = Math.atan2(g.at.z - rider.z, g.at.x - rider.x) - Math.atan2(look.z - pos.z, look.x - pos.x); q = Math.atan2(Math.sin(q), Math.cos(q)); a = Math.max(-max, Math.min(max, q)) * w; back = (g.backM ?? 6) * w;
+      const want = Math.atan2(g.y - pos.y, Math.hypot(g.at.x - rider.x, g.at.z - rider.z) + D0) - Math.atan(.86 * tan), most = Math.atan(.44 * tan) - Math.atan2(pos.y - rider.y, D0 + back - .9); up = Math.max(0, Math.min(want, most) - p0) * w;
     }
-    const k = this._camInit && step > 0 ? 1 - Math.exp(-step * 1.6) : 1; G.a += (a - G.a) * k; G.up += (up - G.up) * k; if (Math.abs(G.a) < 1e-4 && G.up < 1e-3) return;
-    const c = Math.cos(G.a), n = Math.sin(G.a); for (const p of [pos, look]) { const x = p.x - rider.x, z = p.z - rider.z; p.x = rider.x + x * c - z * n; p.z = rider.z + x * n + z * c; }
-    pos.x += (pos.x - rider.x) * .15 * G.up; pos.z += (pos.z - rider.z) * .15 * G.up; look.y += G.up;
+    const k = this._camInit && step > 0 ? 1 - Math.exp(-step * 1.8) : 1; for (const [n, v] of [['a', a], ['up', up], ['back', back]]) G[n] += (v - G[n]) * k; if (Math.abs(G.a) < 1e-4 && G.up < 1e-4 && G.back < 1e-3) return 0;
+    const c = Math.cos(G.a), n = Math.sin(G.a), r = 1 + G.back / (D0 || 1); for (const o of [pos, look]) { const x = o.x - rider.x, z = o.z - rider.z; o.x = rider.x + x * c - z * n; o.z = rider.z + x * n + z * c; }
+    pos.x = rider.x + (pos.x - rider.x) * r; pos.z = rider.z + (pos.z - rider.z) * r; look.y = pos.y + Math.tan(p0 + G.up) * Math.hypot(look.x - pos.x, look.z - pos.z); return G.back;
   }
 
   // The one camera: chase, behind and above the rider (the drone, scenic, side and eye views were retired).
@@ -1182,7 +1197,7 @@ export class World {
     look.copy(riderPos).addScaledVector(fwd, ahead + lift * 6 + push).addScaledVector(up, lookUp + lift * .9);
     if (this._fin?.pitch != null && this._fin.pitch !== 0) { const hd = Math.hypot(look.x - pos.x, look.z - pos.z); look.y = pos.y + Math.tan(this._fin.pitch * Math.PI / 180) * hd; }
     look.y += this.terrain.cameraLookUp?.(riderPos.x, riderPos.z) || 0;   // [F111] e.g. up into a glasshouse's dome
-    if (this.route.scene?.glances) this._glance(riderPos, pos, look, step);
+    const drawn = this.route.scene?.glances ? this._glance(riderPos, pos, look, step, this.camera.fov) : 0;
     // Keep the camera above ground (not underground: in a tunnel or an escalator shaft the ground is overhead)
     const g = this._underS ? null : this.terrain.heightAt(pos.x, pos.z);
     if (g != null && pos.y < g + K.ground) pos.y = g + K.ground;
@@ -1243,7 +1258,7 @@ export class World {
       this.camTarget.copy(look);
       this._camInit = true;
       this._chaseOff = null;
-    } else lockedChase(this, riderPos, pos, look, dt, Math.abs(dist), this._underS ? null : (x, z) => { const h = this.terrain.heightAt(x, z); return h == null ? null : h + K.ground; });
+    } else lockedChase(this, riderPos, pos, look, dt, Math.abs(dist) + drawn, this._underS ? null : (x, z) => { const h = this.terrain.heightAt(x, z); return h == null ? null : h + K.ground; });
     // road buzz: a centimetre or less, two out-of-step frequencies so it never looks like a regular bounce
     if (K.buzz && speed > 1) {
       const amp = K.buzz * Math.min(1, speed / 12);
