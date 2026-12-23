@@ -1,5 +1,5 @@
 // Fog that closes over the sky as well as the land: where a route rides inside its fog bank (scene weather.mist), blue sky no longer stands above grey hills. (23 Dec 2026, Falls Creek)
-// A route's ENGINE_ROUTES entry: fogSky: { heightM: how deep the bank lies above the rider (420), reachM: how far one looks through it toward the horizon (2600) }. Off unless given.
+// A route's ENGINE_ROUTES entry: fogSky: { heightM: how deep the bank lies above the rider (420), reachM: how far one looks through it toward the horizon (2600), bank: the bank this many times as thick as the scene says, which the Classic world draws at 0–1 (1) }. Off unless given.
 // It thickens and thins with the bank itself (lit.js uMist.x) and takes the same colour as the fog on the ground, so no edge shows where hill meets sky.
 import * as THREE from '../../vendor/three.js';
 import { G, COMMON } from './lit.js';

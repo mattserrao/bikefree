@@ -30,3 +30,4 @@ def apply(S, api):
     for q in P:      # set down into sloping ground rather than on its high corner (settle.py finds the spots first, and leaves alone what has a height of its own)
         d = {'fc_tor': .55, 'fc_mossrock': .35, 'fc_log': .3, 'au_lift': 1.8, 'au_bench': .1, 'au_cockatoo': .5, 'au_lodge': .9, 'au_lodgeb': .6, 'au_stall': .4}.get(q['asset'])
         if d and not os.environ.get('BIKEFREE_RAW'): q['y'] = -round(d * q.get('scale', 1), 2)
+    P[:] = [q for q in P if not (q['asset'] == 'au_sign' and 23700 < q['atM'] < 24400)]      # (it stood in front of the camera at the view over the cloud)

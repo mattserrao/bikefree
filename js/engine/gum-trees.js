@@ -48,7 +48,7 @@ const limb = (g, p, e, w, S, H, lift = .12) => { const L = p.distanceTo(e), a = 
 
 /** Straight gums: a long clean bole, limbs rising steeply near the top, leaves in separate airy cushions at their ends. */
 function gum(g, { H, R, r, detail, along, trunkLine, SPRAY }, { bare, limbs, per, sock, bend, girth, flat, rise, size, ribbons = 0 }) {
-  const near = detail === 0, line = trunkLine(H * .95, bend, r, 12), tr = H * girth; line[0].y = -.7; line.splice(1, 0, line[0].clone().lerp(line[1], .28), line[0].clone().lerp(line[1], .6));
+  const near = detail === 0, line = trunkLine(H * .95, bend, r, 12), tr = H * girth; line[0].y = -1.8; line.splice(1, 0, line[0].clone().lerp(line[1], .45), line[0].clone().lerp(line[1], .7));
   stem(g, line, line.map((p) => tr * (1 - .88 * clamp(p.y / H) ** 1.15)), near ? 14 : detail === 1 ? 6 : 9, H, { sockM: H * sock, flare: near ? .85 : .6, sag: .62 });
   const mid = along(line, .5 + bare * .45), n = limbs, m = Math.round(per * [1, .30, .55][detail]), z = size * R * [1, 1.75, 1.35][detail];
   for (let k = 0; k < n; k++) {
@@ -66,7 +66,7 @@ export const GUM_FORMS = {
   ash: (g, o) => gum(g, o, { bare: .56, limbs: 16, per: 32, sock: .15, bend: .008, girth: .0138, flat: .62, rise: .95, size: .150, ribbons: 5 }),
   candle: (g, o) => gum(g, o, { bare: .30, limbs: 18, per: 40, sock: .05, bend: .05, girth: .021, flat: .66, rise: .62, size: .125, ribbons: 2 }),
   ghost(g, { H, R, r, detail, along, trunkLine }) {
-    const near = detail === 0, line = trunkLine(H * .97, .012, r, 10), tr = H * .0125, wide = detail ? 1.5 : 1; line[0].y = -.7;
+    const near = detail === 0, line = trunkLine(H * .97, .012, r, 10), tr = H * .0125, wide = detail ? 1.5 : 1; line[0].y = -1.5;
     stem(g, line, line.map((p) => tr * (1 - .90 * clamp(p.y / H))), near ? 14 : 7, H, { flare: near ? .7 : .4 });
     const n = near ? 15 : 10; for (let k = 0; k < n; k++) { const t = .46 + .50 * (k + r() * .6) / n, a = k * GOLD + r() * .5, L = R * (.40 + .75 * r()) * (1.25 - .6 * t), p = along(line, t), e = p.clone().add(v3(Math.cos(a) * L, L * (.7 + .6 * r()), Math.sin(a) * L)), w = tr * .24 * (1.2 - t) * wide, b = limb(g, p, e, w, near ? 5 : 3, H); if (r() < .6) limb(g, b, b.clone().add(v3(Math.cos(a + 1) * L * .42, L * .38, Math.sin(a + 1) * L * .42)), w * .6, 3, H, .04); }
   },
@@ -74,7 +74,7 @@ export const GUM_FORMS = {
     const near = detail === 0, stems = H > 9 ? 3 : 5, a0 = r() * 6.283, w0 = H * (H > 9 ? .030 : .036), mid = v3(0, H * .55, 0), lean = r() * 6.283, m = [26, 9, 18][detail], z = R * [.135, .245, .19][detail];
     for (let s = 0; s < stems; s++) {
       const a = a0 + (s / stems) * 6.283 + (r() - .5) * .6, out = R * (.46 + .26 * r()), top = H * (.66 + .26 * r()), kink = (r() - .5) * 1.3, w = w0 * (1 - .13 * s), P = [];
-      for (let i = 0; i <= 7; i++) { const t = i / 7, d = out * t ** 1.05, b = a + kink * Math.sin(t * 3.4), wob = .05 * H * Math.sin(t * 7 + s * 2) * t; P.push(v3(Math.cos(a) * w0 * .8 * (1 - t) + Math.cos(b) * d + wob + Math.cos(lean) * R * .20 * t * t, i ? top * t ** .92 : -.4, Math.sin(a) * w0 * .8 * (1 - t) + Math.sin(b) * d - wob * .7 + Math.sin(lean) * R * .20 * t * t)); }
+      for (let i = 0; i <= 7; i++) { const t = i / 7, d = out * t ** 1.05, b = a + kink * Math.sin(t * 3.4), wob = .05 * H * Math.sin(t * 7 + s * 2) * t; P.push(v3(Math.cos(a) * w0 * .8 * (1 - t) + Math.cos(b) * d + wob + Math.cos(lean) * R * .20 * t * t, i ? top * t ** .92 : -.9, Math.sin(a) * w0 * .8 * (1 - t) + Math.sin(b) * d - wob * .7 + Math.sin(lean) * R * .20 * t * t)); }
       stem(g, P, P.map((_, i) => w * (1 - .74 * (i / 7))), near ? 10 : 5, H, { flare: .7, sag: .7 });
       const n = detail === 1 ? 4 : 6; for (let k = 0; k < n; k++) { const i = Math.min(6, 4 + Math.floor((k / n) * 3)), p = P[i], b = a + (k - (n - 1) / 2) * .78 + (r() - .5) * .4, L = R * (.30 + .30 * r()), e = v3(p.x + Math.cos(b) * L, Math.min(H * .95, p.y + L * (.34 + .42 * r())), p.z + Math.sin(b) * L); limb(g, p, e, w * .30, near ? 5 : 3, H, .10); cushion(g, e, R * (.17 + .10 * r()), .56, m, z, SPRAY, mid, R * 1.1, H, r); }
       cushion(g, P[7].clone().addScaledVector(UP, H * .03), R * .22, .58, Math.round(m * 1.2), z, SPRAY, mid, R * 1.1, H, r);
