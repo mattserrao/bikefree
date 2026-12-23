@@ -1,26 +1,26 @@
 {
  "groups": [
-  "apostles",
-  "paris",
-  "uyuni",
-  "milford franschhoek",
-  "sydney haleakala",
-  "tokyo chapmans",
-  "wuling jaizkibel",
-  "ushuaia goingtothesun",
-  "meteora kyoto",
-  "roubaix olympus",
-  "cipressapoggio athens",
-  "pghchristmas deathroad",
-  "vallesagrado letras",
-  "bigsur paine",
-  "atlantic patios",
-  "falls marrakech",
-  "madrid centralpark"
+  "alpedhuez flanders lofoten swartberg",
+  "amalfi franschhoek machupicchu tichka",
+  "angliru fuji marrakech tourmalet",
+  "aoraki furka merzouga transfagarasan",
+  "athens ghisallo nuwaraeliya trecime",
+  "capepoint glockner olympus tremola",
+  "cartagena goingtothesun paine trollstigen",
+  "castillo haleakala patios ushuaia",
+  "centralpark hetchhetchy picodeaguila ventoux",
+  "chalten hunza queenstown",
+  "chapmans icefields sacalobra",
+  "chicamocha jaizkibel santorini",
+  "cocora jebeljais shimanami",
+  "crownrange km18 siena",
+  "dades kotor silverton",
+  "dalsnibba kyoto snaefell",
+  "deathroad lavaux songkul",
+  "denali letras stelvio"
  ],
  "classic": {
-  "apostles": "6300,6900,7400,8100",
-  "milford": "60,300",
-  "paris": "3690,11330"
+  "patios": "1470,5250",
+  "sydney": "4730,6465"
  }
 }
