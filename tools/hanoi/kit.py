@@ -244,7 +244,7 @@ def mural(kind, W, H):      # a street painting on a house's end, its foot 1.1 m
             for x, y, a, c in ((-.18, .56, .9, '#f2743a'), (.24, .78, 2.5, '#f4efe0')):
                 k = W * .30; petal(m, x * w, Y + y * H, k * 1.35, k * .30, a, -.12, c); [petal(m, x * w, Y + y * H, k * .5, k * .13, a + math.pi + q * .5, -.118, c) for q in (-1, 1)]; ex, ey = x * w + math.cos(a) * k * 1.08, Y + y * H + math.sin(a) * k * 1.08; disc(m, ex, ey, k * .06, -.125, '#1c1d20', 8); [disc(m, x * w + math.cos(a) * k * q, Y + y * H + math.sin(a) * k * q, k * .13, -.123, '#c9402e', 8) for q in (.42, .72)]
         else:      # herons over bamboo
-            for x in (-.78, -.6, .66, .82): [flat(m, [(x * w - .06, Y + H * i / 6 + .02), (x * w + .06, Y + H * i / 6 + .02), (x * w + .06, Y + H * (i + 1) / 6 - .02), (x * w - .06, Y + H * (i + 1) / 6 - .02)], -.05, '#2f5f3a') for i in range(6)]; [petal(m, x * w, Y + H * (.35 + .13 * i), W * .20, W * .025, (2.7 if i % 2 else .5) - .5 * (i % 3), -.055, '#3f7a48') for i in range(5)]
+            for x in (-.62, -.46, .5, .64): [flat(m, [(x * w - .06, Y + H * i / 6 + .02), (x * w + .06, Y + H * i / 6 + .02), (x * w + .06, Y + H * (i + 1) / 6 - .02), (x * w - .06, Y + H * (i + 1) / 6 - .02)], -.05, '#2f5f3a') for i in range(6)]; [petal(m, x * w, Y + H * (.35 + .13 * i), W * .15, W * .022, (2.7 if i % 2 else .5) - .5 * (i % 3), -.055, '#3f7a48') for i in range(5)]
             for x, y, k, q in ((-.05, .62, 1, 1), (.12, .36, .75, -1)): X, V, u = x * w, Y + y * H, W * .30 * k; flat(m, [(X - u * .5 * q, V), (X, V + u * .12), (X + u * .6 * q, V + u * .22), (X + u * .5 * q, V + u * .05), (X, V - u * .10)][::1], -.07, '#f7f3e8'); flat(m, [(X - u * .1 * q, V + u * .05), (X - u * .75 * q, V + u * .85), (X + u * .15 * q, V + u * .12)], -.072, '#f7f3e8'); flat(m, [(X + u * .1 * q, V + u * .08), (X + u * .35 * q, V + u * .95), (X + u * .32 * q, V + u * .15)], -.073, '#e0ddd0'); flat(m, [(X + u * .55 * q, V + u * .2), (X + u * .95 * q, V + u * .16), (X + u * .56 * q, V + u * .12)], -.074, '#e8743a')
         m.box(0, Y + H + .35, -.32, .7, .07, .16, IRON); m.box(0, Y + H + .32, -.32, .6, .04, .12, WARM, glow=1); return m
     return f
@@ -269,14 +269,14 @@ def congcho(far):      # the night market's gate, right over the road
     write(m, 'CHỢ ĐÊM', 0, 6.18, -.22, .72, '#ffe08a', 1, 6); [m.ball(-W + .3 + i * (2 * W - .6) / 18, 5.82, -.24, .06, WARM, 5, 1) for i in range(19 if not far else 0)]; return m
 @thing('cauvuot', 520, 0, [18, '#cfe4ff', .7])
 def cauvuot(far):      # a steel footbridge over the avenue: stairs at both ends, flower boxes and a line of light along it
-    m = M(83); L, H, C = 9.2, 5.9, '#3f6f8a'; m.box(0, H, 0, 2 * L + 2, .35, 2.4, '#8f9899'); m.box(0, H - .5, -1.1, 2 * L + 2, .5, .16, C, glow=.06); m.box(0, H - .5, 1.1, 2 * L + 2, .5, .16, C, glow=.06)
+    m = M(83); L, H, C = 6.9, 5.9, '#3f6f8a'; m.box(0, H, 0, 2 * L + 1.9, .35, 2.4, '#8f9899'); m.box(0, H - .5, -1.1, 2 * L + 2, .5, .16, C, glow=.06); m.box(0, H - .5, 1.1, 2 * L + 2, .5, .16, C, glow=.06)
     for z in (-1.15, 1.15):
         m.box(0, H + 1.35, z, 2 * L + 2, .08, .08, C); m.box(0, H + .35, z, 2 * L + 1.6, .34, .3, '#6b4a34'); m.box(0, H - .56, z * 1.06, 2 * L + 1.8, .07, .08, '#ffe2b0', glow=1)
         for i in range(26 if not far else 9): n = 25 if not far else 8; x = -L + 2 * L * i / n; m.ball(x, H + .82, z, .26 if not far else .5, ['#d9307a', '#3f7038', '#e8559a', '#f2a03a'][i % 4], 5, .06, sy=.8); i % 3 or m.box(x, H + .35, z, .06, 1.0, .06, C)
     for q in (-1, 1):
         m.box(q * (L + .2), 0, 0, .5, H, .5, '#8f9899'); n = 12 if not far else 4
-        for i in range(n): y = H * (1 - (i + 1) / n); m.box(q * (L + .5), y, 1.6 + 7.4 * (i + .5) / n, 1.5, H / n + .12, 7.4 / n + .05, '#8f9899')
-        for e in (-.75, .75): m.quad((q * (L + .5) + e, H + 1.1, 1.3), (q * (L + .5) + e, H + .2, 1.3), (q * (L + .5) + e, .2, 9), (q * (L + .5) + e, 1.1, 9), C, .05, both=True)
+        for i in range(n): y = H * (1 - (i + 1) / n); m.box(q * (L + .4), y, 1.6 + 7.4 * (i + .5) / n, 1.1, H / n + .12, 7.4 / n + .05, '#8f9899')
+        for e in (-.55, .55): m.quad((q * (L + .4) + e, H + 1.1, 1.3), (q * (L + .4) + e, H + .2, 1.3), (q * (L + .4) + e, .2, 9), (q * (L + .4) + e, 1.1, 9), C, .05, both=True)
     m.box(0, H - .32, -1.24, 7.4, .9, .08, '#1f4a7a', glow=.15); write(m, 'HỒ TÂY  →', 0, H - .12, -1.30, .5, '#f7f3e8', .9, 6.6); return m
 
 

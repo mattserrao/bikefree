@@ -804,7 +804,7 @@ self.BIKEFREE_DATA_FILES = {
  "models/fronts/sydney.json": "fbb2fa5813",
  "models/fronts/tokyo.json": "2f2f3cf339",
  "models/fronts/za.json": "7fbcdee6f3",
- "models/hanoi/street.json": "c5dadedaa6",
+ "models/hanoi/street.json": "e433edb6e5",
  "models/homes/homes-ah.json": "a124f9a214",
  "models/homes/homes-ap.json": "8670ed7193",
  "models/homes/homes-at.json": "59521a436f",
