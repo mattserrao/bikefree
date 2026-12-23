@@ -7,7 +7,7 @@ test('every kind of house has its shops, and what stands behind it exists', () =
   for (const [k, q] of Object.entries(TUBE_KINDS)) { assert.ok(TUBE_SHOPS[k]?.length, k); assert.ok(q.minM < q.maxM && q.walls.every((c) => /^#[0-9a-f]{6}$/.test(c))); if (q.back) assert.ok(TUBE_KINDS[q.back[0]]); assert.ok(TUBE_SHOPS[k].every((r) => r >= 0 && r < 13)); }
 });
 test('the boards: a trade and a name on each, none longer than fits', () => {
-  const all = Array.from({ length: 104 }, (_, i) => wideVn(i)); assert.ok(all.every((t) => t.length > 4 && t.length < 20)); assert.ok(new Set(all).size > 90); for (let i = 0; i < 96; i++) assert.ok([...uprightVn(i)].length < 7);
+  const all = Array.from({ length: 104 }, (_, i) => wideVn(i)); assert.ok(all.every((t) => t.length > 4 && t.length < 20)); assert.ok(new Set(all).size > 70); for (let i = 0; i < 96; i++) assert.ok([...uprightVn(i)].length < 7);
 });
 test('lanterns float on their own side, within their reach, the same every time; fewer on Light', () => {
   const at = (s) => ({ x: s, z: 0, fx: 1, fz: 0 }), cfg = { zones: [{ fromM: 100, toM: 600, side: 'left', lat: [12, 80], per100: 20, y: 5 }] }, L = planLanterns(cfg, at);

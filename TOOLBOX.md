@@ -416,6 +416,7 @@ js/world/toolbox/
 | `landmarks/far-city.js` | `farCity` | [ascenso polish] A distant city below a climb: one instanced box per WorldCover built-up cell (`tools/build_far_city.py`, ≤ 6,000 blocks, 10 triangles each, one draw call), taller toward `cores`; landmarks on its hills (`cristo`, `cruces`). Balanced and High; `lowBlocks`: an even sample on Light. |
 | `atmosphere/post.js` | `post` | HDR pipeline, bloom, grade, vignette and the ink pass. |
 | `atmosphere/canopy-shade.js` | (effect `canopyShade`) | Dappled sun under the crowns: a canopy-plane map of every crown near the camera along the sun ray; `bfCanopy()` in every baked-lit material (sun flecks through the leaves). |
+| `effects/water-lanterns.js` | `waterLanterns` | [hanoi] Paper lanterns afloat on a lake beside the road, each with its reflection: one draw for all. `zones: [{ fromM, toM, side, lat: [near, far], per100, y }]`, `size`, `colors` |
 
 ### Life
 
@@ -451,6 +452,7 @@ js/world/toolbox/
 | `city/bridges.js` | Bridges, stadiums and landmarks |
 | `city/heroes.js` | Hero towers |
 | `city/life.js` | People, cars, buses (from the figures kit), trains, inclines and boats. People and traffic keep off the route's road: walk and drive ways along it are cut out at load, crossings wait at the kerb or stop line while the rider is near, moves are eased (no snapping), and new agents appear out of sight. Checked by `test/city-life.test.mjs` |
+| `city/tube-houses.js` | [hanoi] For `cityBlocks`: zone kinds `vn-row`, `vn-low-row`, `vn-mid-row`, `vn-villa-home`, `vn-office` (narrow painted Vietnamese fronts, villas, hotels) and `"boards": "vn"`, shop boards in Vietnamese. Any Vietnamese town: Hội An's or Đồng Văn's streets |
 
 Some Pittsburgh content is still in code: stadiums, the fountain, USS Requin and the hero models.
 
@@ -544,6 +546,11 @@ Styles can be picked by map kind (`kinds`) instead of by stretch. **Added for ci
 `docs/toolbox/standard-look-check.jpg` shows four routes as they are now beside the standard.
 
 ---
+
+**For any city route** [hanoi, 23 Dec 2026]:
+- `python3 tools/lap_streets.py <id>`: the streets that leave the ride, for `avenue.streets`; and `Lap(id)`, a lap in the engine's own metres for a builder script (place, direction, nearest metre, latitude and longitude of a spot beside the road)
+- `tools/kit_pack.py` `pack(kit)`: a street kit half as large to download, used by any kit script
+- `terrainBuild.lakeClearM` with `mapLakes` (`tools/build_terrain_grid.py`): keeps a lake that many metres off a shore road, with a clean bank between; off unless asked
 
 ## What each route uses
 
