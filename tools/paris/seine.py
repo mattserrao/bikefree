@@ -59,7 +59,7 @@ class Line:
 def bridges(g):
     """The four crossings: [name, bay or whole, near x, z, dx, dz, length, metre of the route]. Their real places and headings; from our parapet to the wall over the water."""
     far, out = Line(FAR), []
-    for name, asset, a, b, s in (('concorde', 'sn_archA', (54, 1212), (-14, 1352), 12216), ('foot', 'sn_foot', None, (-60, 127), 12627), ('royal', 'sn_archB', None, (-50, 102), 13047), ('carrousel', 'sn_archC', (1019, 1665), (972, 1788), 13267)):
+    for name, asset, a, b, s in (('concorde', 'sn_archA', (54, 1212), (-14, 1352), 12216), ('foot', 'sn_foot', None, (-60, 127), 12627), ('royal', 'sn_royal', None, (-50, 102), 13047), ('carrousel', 'sn_archC', (1019, 1665), (972, 1788), 13267)):
         a = a or g.at(s, WALL); d = b if b[0] < 0 and b[1] < 500 else (b[0] - a[0], b[1] - a[1]); L = math.hypot(*d); d = (d[0] / L, d[1] / L); t, r = far.hit(*a, *d); out.append((name, asset, a[0], a[1], d[0], d[1], r, s))
     return out
 
@@ -81,7 +81,7 @@ def apply(S, api):
     OLD = ('fr_louvre', 'fr_pavillon', 'fr_guichet', 'fr_pyramide', 'fr_carrousel'); S['place'] = [q for q in S['place'] if not (q['asset'] in OLD or q['asset'] == 'fr_balustrade' and 12300 < q.get('atM', 0) < 13200)]
     drop = [[ll(x, zz) for x, zz in P] for P in (near_ring(near, far),)]      # nothing of the map stands in the river (two houseboats had been built up as houses) nor on its lower quays
     u, v = (.9011, .4337), (-.4337, .9011); C = (1097, 1497); court = lambda a, b: (C[0] + u[0] * a + v[0] * b, C[1] + u[1] * a + v[1] * b)      # the palace's own axes: a towards the pyramid, b towards the river; the road crosses at a = 0
-    drop.append([ll(*court(a, b)) for a, b in ((-275, -128), (440, -128), (440, 128), (-275, 128))]); drop += json.load(open(os.path.join(ROOT, 'tools/paris/seine_drop.json')))
+    drop.append([ll(*court(a, b)) for a, b in ((-275, -128), (440, -128), (440, 128), (-275, 128))]); drop += [[ll(*g.at(s, l)) for s, l in [(a - 8 + (b - a + 16) * i / 12, 1) for i in range(13)] + [(a - 8 + (b - a + 16) * i / 12, 64) for i in range(12, -1, -1)]] for a, b in ARCADE]
     CB['areas'] = CB.get('areas', []) + [{'pts': p, 'drop': True} for p in drop]
     f = os.path.join(ROOT, S['farCity']['file']); D = json.load(open(f)); n0 = len(D['blocks'])      # (and no plain block of the far city between the water and the fronts built below)
     def clear(b): x, zz = g.xz(b[0], b[1]); t = min((math.dist((x, zz), far.at(k)[:2]), k) for k in range(0, int(far.L), 20)); return t[0] > 98 or zz < 1100
@@ -89,7 +89,7 @@ def apply(S, api):
     if len(D['blocks']) < n0: json.dump(D, open(f, 'w'), separators=(',', ':'))
 
     # ---- the right bank: flags, walls and the lower quay; the parapet, open at the bridges
-    open_ = [(x + dx * 0, zz, 11 if a == 'sn_archB' else 18 if n == 'concorde' else 16 if n == 'carrousel' else 5) for n, a, x, zz, dx, dz, L, s in BR]
+    open_ = [(x + dx * 0, zz, 10 if a == 'sn_royal' else 18 if n == 'concorde' else 16 if n == 'carrousel' else 5) for n, a, x, zz, dx, dz, L, s in BR]
     for t in span(WL := near.d[3], near.L, 6):
         x, zz, q = near.at(t); sm = 12216 if x < 100 else 13250 if x > 990 else None
         if sm is None: continue
@@ -99,17 +99,20 @@ def apply(S, api):
         by('sn_quay', s, WALL, .17, scale=1.01); x, zz = g.at(s, WALL)
         if all(math.dist((x, zz), (a, b)) > w for a, b, w in open_): by('sn_para', s, WALL, .2)
     for n, a, x, zz, dx, dz, L, s in BR:
-        w = {'sn_archA': 17.4, 'sn_archB': 9.4, 'sn_archC': 15.6, 'sn_foot': 4.7}[a]; y = {'concorde': 33.15, 'foot': 33.15, 'royal': 33.2, 'carrousel': 32.85}[n]; r = along(dx, dz)
+        w = {'sn_archA': 17.4, 'sn_royal': 9.4, 'sn_archC': 15.6, 'sn_foot': 4.7}[a]; y = {'concorde': 33.15, 'foot': 33.15, 'royal': 33.2, 'carrousel': 32.85}[n]; r = along(dx, dz)
         if n == 'foot': put(a, x + dx * L / 2, zz + dz * L / 2, r, y, s, scale=round(L / 132, 4)); lights.append((x + dx * L / 2, zz + dz * L / 2, dx, dz, L / 2, 6, 3, (1, .8, .52), .5))
+        elif n == 'royal':
+            put(a, x + dx * L / 2, zz + dz * L / 2, r, y, s, scale=round(L / 126.73, 4)); lights.append((x + dx * L / 2, zz + dz * L / 2, dx, dz, L / 2, w * .8, 8, (1, .78, .5), .75))
+            for i in range(6): t = L * i / 5; [put('sn_blamp', x + dx * t - dz * q * (w - .6), zz + dz * t + dx * q * (w - .6), r, y + 2.5 * (1 - (2 * t / L - 1) ** 2), s) for q in (-1, 1)]
         else:
             k = L / 5
-            for i in range(5): put(a, x + dx * k * (i + .5), zz + dz * k * (i + .5), r, y, s, scale=round(k / {'sn_archA': 156 / 5, 'sn_archB': 126.73 / 5, 'sn_archC': 131.67 / 5}[a], 4))
+            for i in range(5): put(a, x + dx * k * (i + .5), zz + dz * k * (i + .5), r, y, s, scale=round(k / {'sn_archA': 156 / 5, 'sn_archC': 131.67 / 5}[a], 4))
             for i in range(6):
                 for q in (-1, 1): h = w - .6; put('sn_blamp', x + dx * k * i - dz * q * h, zz + dz * k * i + dx * q * h, r, y, s)
             lights.append((x + dx * L / 2, zz + dz * L / 2 , dx, dz, L / 2, w * .8, 7, (1, .78, .5), .75))
         for q in (-1, 1): put('sn_pylon', x - dz * q * (w + 1), zz + dz * 0 + dx * q * (w + 1), r + 90, y - .1, s)
     k = 0
-    for a, b in ((12340, 12430), (12712, 12772), (12948, 13006)):
+    for a, b in ((12318, 12452),):
         for s in span(a, b, 2.25):
             k += 1
             if k % 5: by('sn_books', s, WALL - .06, .22)
@@ -133,7 +136,7 @@ def apply(S, api):
 
     # ---- on the water: glass boats going down and coming back, each under its own arch; cars along the far quay
     mid = [(x + dx * L * .5, zz + dz * L * .5, dx, dz) for n, a, x, zz, dx, dz, L, s in BR]; mid = [(-560, 1212, 0, 1), (-180, 1229, 0, 1), *mid, (1290, 1828, -.35, .94), (1560, 1950, -.4, .9)]
-    for off, back, starts in ((0, False, (0, 760, 1500)), (24.5, True, (380, 1150))):
+    for off, back, starts in ((-25, False, (0, 460, 930, 1500, 2150)), (.5, True, (380, 1150, 1900))):
         P_ = [ll(x + dx * off + OFF[0], zz + dz * off + OFF[1]) for x, zz, dx, dz in mid]
         for a in starts: movers.append({'kind': 'line', 'cars': ['sn_boat'], 'path': P_[::-1] if back else P_, 'y': LEVEL, 'speed': 3.6, 'offsetM': a, 'restM': 120})
     P_ = [ll(*at_(t, 15)[:2]) for t in range(int(t0), int(t1), 60)]
@@ -172,11 +175,16 @@ def apply(S, api):
     for a, b in ((pyr + 4, -45), (pyr + 4, 45), (pyr + 42, 0)): put('sn_pyr2', *court(a, b), r, G0, 13430)
     for b in (-1, 1): put('sn_basin', *court(pyr - 2, b * 27.5), rot(-v[0] * b, -v[1] * b), G0, 13430); put('sn_basin', *court(pyr - 28, b * 16), rot(u[0], u[1]), G0, 13430, scale=.92)
     for a, b in ((pyr - 44, -34), (pyr - 44, 34), (pyr - 44, -68), (pyr - 44, 68), (pyr + 34, -38), (pyr + 34, 38), (pyr - 8, -72), (pyr - 8, 72), (pyr + 60, -70), (pyr + 60, 70)): put('sn_clamp', *court(a, b), 0, G0, 13430)
-    put('sn_star', *court(30, 0), r, G0, 13430); put('sn_star', *court(-34, 0), r, G0, 13430)
+    put('sn_star', *court(30, 0), r, None, 13430, up=.05, scale=1.35); put('sn_star', *court(-32, 0), r, None, 13430, up=.05, scale=1.35)
     for b in range(-96, 97, 16):
-        for a in (30, 42, 54, 66, 78, 90, 102): put('sn_strip', *court(a, b), along(*u), G0, 13430) if not (abs(b) < 34 and a > 46) and not (b == 0) else None
+        for a in (30, 42, 54, 66, 78, 90, 102): put('sn_strip', *court(a, b), along(*u), None, 13430, up=.03) if not (abs(b) < 34 and a > 46) and b else None
+    for a in (22, 46):
+        for b in range(-90, 91, 12): put('sn_strip', *court(a, b), along(*v), None, 13430, up=.035) if abs(b) > 13 or a > 40 and abs(b) > 6 else None
+    for a, b in ((19, -58), (19, -22), (19, 22), (19, 58)): put('sn_clamp', *court(a, b), 0, None, 13430)
+    for b in (-1, 1): put('sn_basin', *court(36, b * 40), rot(-v[0] * b, -v[1] * b), None, 13430)
+    S['streetPeople']['zones'] += [z(13350, 13520, side='right', per100=26, walk=[9, 40]), z(13350, 13520, side='left', per100=16, walk=[9, 34])]
     # the small arch with its horses, on the axis, forty paces from the road; the garden behind it
-    both('sn_carr', *court(-66, 0), *u, 4.6, G0 - .05, 1.3); put('sn_quad', *court(-66, 0), rot(u[0], u[1]), G0 - .05, 13430, scale=1.3)
+    both('sn_carr', *court(-66, 0), *u, 4.6, G0 - .05, 1.3); put('sn_quad', *court(-66, 0), rot(u[0], u[1]), G0 - 8.0, 13430, scale=1.82)
     for b in (-1, 1): [put('sn_clamp', *court(a, b * w), 0, G0, 13430) for a, w in ((-34, 26), (-34, 60), (-78, 30))]; [put(f'sn_stat{i % 2}', *court(-50 - i * 6, b * (26 + i * 13)), rot(u[0], u[1]), G0, 13430, scale=1.15) for i in range(4)]
     for b in (-1, 1):
         for i in range(7): [put(f'sn_clip{(i + j) % 2}', *court(-92 - j * 8, b * (24 + i * 7.6)), r, G0 - .1, 13430) for j in range(2)]
@@ -186,7 +194,10 @@ def apply(S, api):
     for a, b in ARCADE:
         for i, s in enumerate(span(a, b, 8)): by(f'sn_riv{(i * 3 + i // 4) % 4}', s, FRONT)
         for s, q in ((a, 1), (b, -1)): x, zz = g.at(s, FRONT + 7); x2, z2 = g.at(s + 1, FRONT + 7); d = (x2 - x, z2 - zz); put('sn_rivend', x, zz, rot(-d[0] * q, -d[1] * q), g.ele(s) + .22, s, **({} if q < 0 else {}))
-    S['streetPeople']['zones'] += [z(a + 3, b - 3, side='right', per100=26, walk=[1, 6.5]) for a, b in ARCADE] + [z(13660, 14500, side='left', per100=9, walk=[.6, 3.4])]
+    for s, side in ((13692, -1), (13706, 1), (13826, -1), (13846, 1), (14220, -1), (14237, 1)):      # the streets that leave it: houses down each side
+        (x, zz), (x2, z2) = g.at(s, 0), g.at(s, 10); d = ((x2 - x) / 10, (z2 - zz) / 10); f = g.at(s + 5); g0 = g.at(s - 5); e = ((f[0] - g0[0]) / 10, (f[1] - g0[1]) / 10); l = FRONT + 14.3
+        for i in range(5): k_ = (i * 2 + s) % 5; w = W[k_]; put(f'sn_house{k_}', x + d[0] * (l + w / 2) + e[0] * .3 * side, zz + d[1] * (l + w / 2) + e[1] * .3 * side, rot(-e[0] * side, -e[1] * side), None, s); l += w + .04
+    S['streetPeople']['zones'] += [z(a + 3, b - 3, side='right', per100=22, walk=[1, 6]) for a, b in ARCADE] + [z(13660, 14500, side='left', per100=9, walk=[.6, 3.4])]
     # and the garden over the way: a railing tipped with gold, gates, clipped limes, statues, a round pond where toy boats sail
     GATES = (13836, 14110, 14330); POND = 14110; clear_ = lambda s, w: all(abs(s - q) > w for q in GATES)
     for s in span(13650, 14506, 6):
@@ -209,21 +220,3 @@ def apply(S, api):
 
 def near_ring(near, far):      # the river with its lower quays, wall to wall
     return [near.at(t, 1)[:2] for t in range(0, int(near.L), 40)] + [far.at(t, 2)[:2] for t in range(0, int(far.L), 40)][::-1]
-
-
-def houses_in_front(root):
-    """The map's houses that would stand in the arcade: their middles, a small square round each (cityBlocks.areas asks for the middle)."""
-    import subprocess, tempfile
-    g = Ground(root); w = os.path.join(tempfile.mkdtemp(), 'w.json'); subprocess.run(['node', 'tools/polish/world.mjs', 'paris', w], check=True, cwd=root); out = []; L = Line([g.at(s) for s in range(13600, 14600, 4)])
-    for b in json.load(open(w))['B']:
-        if not b.get('pts'): continue
-        P_ = [(p[0] - OFF[0], p[1] - OFF[1]) for p in b['pts']]; E = [(a[0] + (c[0] - a[0]) * k / 6, a[1] + (c[1] - a[1]) * k / 6) for a, c in zip(P_, P_[1:] + P_[:1]) for k in range(6)]
-        def inn(x, zz):
-            d, i = min((math.dist((x, zz), p), i) for i, p in enumerate(L.p)); s = 13600 + 4 * i
-            if d > 24 or not any(a - 2 < s < c + 2 for a, c in ARCADE): return False
-            a, c = g.at(s - 2), g.at(s + 2); return -20 < ((x - L.p[i][0]) * -(c[1] - a[1]) + (zz - L.p[i][1]) * (c[0] - a[0])) / 4 < 22 and ((x - L.p[i][0]) * -(c[1] - a[1]) + (zz - L.p[i][1]) * (c[0] - a[0])) > 0
-        if any(inn(*p) for p in E): out.append([g.ll(b['x'] - OFF[0] + i, b['z'] - OFF[1] + j) for i, j in ((-1.5, -1.5), (1.5, -1.5), (1.5, 1.5), (-1.5, 1.5))])
-    json.dump(out, open(os.path.join(root, 'tools/paris/seine_drop.json'), 'w')); print(len(out), 'houses stand where the arcade goes')
-
-
-if __name__ == '__main__': houses_in_front(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))

@@ -13,6 +13,7 @@ SLATE, SLATE2, ZINC, IRON, BRONZE, GILT, GREEN = '#4a5768', '#38434f', '#8d9aa5'
 WARM, AMBER, NIGHT = '#ffc06a', '#ff9f45', '#2a3550'
 ok.SNOW = LIGHT      # (the sills of the shared arched window)
 REACH, FOOT, ASSETS = {}, {}, {}
+GLOW = {'sn_clamp': [17, '#ffd09a', 1.1], 'sn_blamp': [13, '#ffcf96', .8], 'sn_qlamp': [9, '#ffc98c', .9], 'sn_pylon': [8, '#ffcf96', .8], 'sn_books': [3.4, '#ffc27a', .5], 'sn_gate': [9, '#ffcf96', .8], 'sn_pyr2': [13, '#ffd9a0', .8], 'sn_basin': [15, '#ffe0b0', .8], 'sn_pond': [19, '#ffdca8', .8], 'sn_pyr': [46, '#ffd9a0', 1], 'sn_lvgate': [17, '#ffc98c', .9], 'sn_carr': [20, '#ffc98c', .9], **{f'sn_riv{k}': [8, '#ffc27a', .95] for k in range(4)}, **{f'sn_lv{k}': [7.5, '#ffbf78', .55] for k in range(3)}, 'sn_lvpav': [14, '#ffc27a', .7], **{f'sn_stat{k}': [4, '#ffd9a8', .6] for k in range(3)}}      # what each throws on the ground: [radius m, colour, strength]
 
 
 def tidy(m):      # points that are the same made one, colours in steps of four: a third off the file
@@ -63,8 +64,11 @@ def quay(far, L=6.0):      # the right bank: flags to the parapet, the wall down
     if not far:
         [m.quad((x, DECK + .01, .5), (x, DECK + .01, 7.4), (x + .05, DECK + .01, 7.4), (x + .05, DECK + .01, .5), '#6f6857') for x in (-1.5, 0, 1.5)]; m.lathe(-1.7, DECK + .22, 7.7, [(.13, 0), (.13, .3), (.2, .36), (.2, .46), (.01, .5)], 8, IRON); m.ring(1.2, DECK - .7, 7.97, .2, .03, 10, IRON, sides=4)
     return m
-def parapet(far, L=6.0):      # low and pierced, so that the river is seen through it and over it
-    m = M(2); m.box(-L / 2 + .3, 0, 0, .62, 1.0, .5, LIME); m.box(-L / 2 + .3, .98, 0, .74, .12, .62, LIGHT); baluster_run(m, -L / 2 + .6, L / 2, 0, 0, .9, far, LIGHT, .34); return m
+def parapet(far, L=6.0):      # stone piers and a low kerb, slender iron between: the river is seen through it from the saddle
+    m = M(2); m.box(-L / 2 + .3, 0, 0, .6, 1.02, .5, LIME); m.box(-L / 2 + .3, 1.0, 0, .74, .13, .64, LIGHT); m.box(.3, 0, 0, L - .6, .26, .42, LIGHT); g = '#2b3a36'; m.box(.3, .96, 0, L - .6, .055, .09, g); m.box(.3, .36, 0, L - .6, .035, .05, g)
+    for i in range(6 if far else 17): x = -L / 2 + .75 + i * (L - .9) / (5 if far else 16); m.box(x, .26, 0, .03, .7, .03, g)
+    if not far: [m.ring(-L / 2 + .75 + (i + .5) * (L - .9) / 8, .66, 0, .13, .014, 8, g, sides=3) for i in range(0, 8, 2)]
+    return m
 def pylon(far):      # where a bridge leaves the quay: a square pier with a great lantern
     m = M(3); m.box(0, -3.1, 0, 1.3, 5.2, 1.3, LIME); m.box(0, 0, 0, 1.5, .4, 1.5, LIGHT); m.box(0, 2.0, 0, 1.6, .28, 1.6, LIGHT); m.box(0, 2.28, 0, .8, .5, .8, LIME); lantern(m, 0, 2.78, 0, 5 if far else 8, 2.1); return wash(m, 0, 3, .3)
 def bookstall(far):      # a bookseller's box, open for the evening: dark green, its lid up, books and prints, a lamp under the lid
@@ -109,9 +113,31 @@ def arch_bay(L, W, rise=3.4, n=12, deck=.75, pier=2.6, col=LIME):      # one low
         m.quad((-L / 2, 0, -W / 2), (-L / 2, 0, W / 2), (L / 2, 0, W / 2), (L / 2, 0, -W / 2), '#6b6862')
         for s in (-1, 1): m.box(0, 0, s * (W / 2 - 1.7), L, .14, 3.0, '#aca28f')
         for i, v in enumerate(m.V):      # lamps under each arch, and at the piers' feet
-            if m.K[i][0] < 60 and v[1] < -.36 and abs(v[2]) >= W / 2 - 2: g = .10 + .34 * max(0, 1 - (v[1] + 5) / 4.6); m.K[i] = (round(255 * g), 0, 0, 0); m.C[i] = m.C[i] * .75 + rgb('#ffc98a') * .22
+            if m.K[i][0] < 60 and v[1] < -.36 and abs(v[2]) >= W / 2 - 2: g = .05 + .26 * max(0, 1 - (v[1] + 5) / 4.6); m.K[i] = (round(255 * g), 0, 0, 0); m.C[i] = m.C[i] * .6 + rgb('#ffb562') * .3
         return m
     return f
+HUMP = lambda x, L=126.73, h=2.5: h * (1 - (2 * x / L) ** 2)
+def humped(far, L=126.73, W=17.0, N=5):      # the oldest one: five round-shouldered arches, its back arched like a cat's, so that it stands up over the quay
+    m = M(14); B = L / N; pier = 3.4; k = 6 if far else 12; a = B / 2 - pier / 2
+    for b in range(N):
+        cx = -L / 2 + (b + .5) * B; T = np.linspace(-1, 1, k + 1); X = cx + a * T; spr = -4.4; rise = HUMP(cx) - 1.3 - spr; Y = spr + rise * np.sqrt(np.maximum(0, 1 - (np.abs(T)) ** 2.3)); E = np.linspace(cx - B / 2, cx + B / 2, 2 * k + 1)
+        for s in (-1, 1):
+            z = s * W / 2; f = lambda q: q if s > 0 else [q[1], q[0], q[3], q[2]]
+            for i in range(k):
+                x0, x1 = X[i], X[i + 1]; m.quad(*f([(x0, Y[i], z), (x1, Y[i + 1], z), (x1, HUMP(x1) - .3, z), (x0, HUMP(x0) - .3, z)]), rgb(LIME) * (.94 + .06 * (i % 2)))
+                if not far: o = z + s * .13; m.quad(*f([(x0, Y[i], o), (x1, Y[i + 1], o), (cx + (x1 - cx) * 1.05, Y[i + 1] + .6, o), (cx + (x0 - cx) * 1.05, Y[i] + .6, o)]), rgb(LIGHT) * (.92 + .1 * (i % 2)))
+            for q in (-1, 1): e0, e1 = sorted((cx + q * a, cx + q * B / 2)); m.quad(*f([(e0, -8, z), (e1, -8, z), (e1, HUMP(e1) - .3, z), (e0, HUMP(e0) - .3, z)]), LIME)
+            if b: m.lathe(cx - B / 2, -8, z, [(pier * .6, 0), (pier * .6, 5.2), (pier * .25, 6.6), (.05, 6.8)], 6 if far else 10, LIGHT); win(m, cx - B / 2, 1.3, -1.0, HUMP(cx - B / 2) - 1.0, 0, 2, 1) if 0 else None
+            n = 4 if far else 8
+            for i in range(n):      # cornice and parapet, following the back
+                x0, x1 = cx - B / 2 + B * i / n, cx - B / 2 + B * (i + 1) / n; h0, h1 = HUMP(x0), HUMP(x1)
+                for lo, hi, o, c in ((-.42, -.05, .42, LIGHT), (-.05, .95, .12, LIME), (.95, 1.1, .24, LIGHT)): zo = z + s * o; m.quad(*f([(x0, h0 + lo, zo), (x1, h1 + lo, zo), (x1, h1 + hi, zo), (x0, h0 + hi, zo)]), c); zi = z - s * (o + .3); (m.quad(*f([(x1, h1 + lo, zi), (x0, h0 + lo, zi), (x0, h0 + hi, zi), (x1, h1 + hi, zi)]), c) if hi > 0 else None); m.quad((x0, h0 + hi, max(zo, zi)), (x1, h1 + hi, max(zo, zi)), (x1, h1 + hi, min(zo, zi)), (x0, h0 + hi, min(zo, zi)), c)
+        for i in range(k): m.quad((X[i], Y[i], W / 2), (X[i], Y[i], -W / 2), (X[i + 1], Y[i + 1], -W / 2), (X[i + 1], Y[i + 1], W / 2), rgb(SHADE) * .95, .3)
+        for i in range(6): x0, x1 = cx - B / 2 + B * i / 6, cx - B / 2 + B * (i + 1) / 6; m.quad((x0, HUMP(x0), -W / 2), (x0, HUMP(x0), W / 2), (x1, HUMP(x1), W / 2), (x1, HUMP(x1), -W / 2), '#77726a')
+        for q in (-1, 1): m.quad((cx + q * a, -8, -W / 2), (cx + q * a, -8, W / 2), (cx + q * a, spr, W / 2), (cx + q * a, spr, -W / 2), SHADE, .25, both=True)
+    for i, v in enumerate(m.V):
+        if m.K[i][0] < 60 and abs(v[2]) >= W / 2 - .1: g = .05 + .27 * max(0, 1 - max(0, v[1] + 4.6) / 6.5); m.K[i] = (round(255 * g), 0, 0, 0); m.C[i] = m.C[i] * .6 + rgb('#ffb562') * .3
+    return m
 def bridgelamp(far):      # a candelabrum on a pier: three lanterns
     m = M(12); s = 5 if far else 8; m.box(0, 0, 0, .8, 1.25, .8, LIGHT); m.lathe(0, 1.25, 0, [(.3, 0), (.2, .25), (.12, .5), (.16, .9), (.08, 1.2), (.07, 2.7), (.13, 2.8), (.05, 3.4)], s, IRON); lantern(m, 0, 3.4, 0, s, 1.5)
     for q in (-1, 1): m.rod((0, 2.75, 0), (q * .8, 2.95, 0), .045, .04, 4, IRON); lantern(m, q * .8, 2.95, 0, s, 1.25)
@@ -251,7 +277,7 @@ def lv_pav(far):      # a pavilion: three bays, sculpture, a square dome of slat
     m = M(85); W, H, D = 21.6, 26.0, 18.4; n0 = 0
     R(m, -W / 2, W / 2, -2.5, H, 0, LIME)
     for x in (-6.8, 0, 6.8):
-        big = x == 0; a = 3.4 if big else 2.5; m.quad((x + a / 2, .2, -.05), (x - a / 2, .2, -.05), (x - a / 2, 4.2, -.05), (x + a / 2, 4.2, -.05), '#ffd08a', .95); m.add([(x + math.cos(t) * a / 2, 4.2 + math.sin(t) * a / 2, -.05) for t in np.linspace(0, math.pi, 9)], [(0, 0, -1)] * 9, rgb('#ffe6b8'), [i for k in range(1, 8) for i in (0, k, k + 1)][::1], .95)
+        big = x == 0; a = 3.4 if big else 2.5; m.quad((x + a / 2, .2, -.05), (x - a / 2, .2, -.05), (x - a / 2, 4.2, -.05), (x + a / 2, 4.2, -.05), '#ffd08a', .95); m.add([(x + math.cos(t) * a / 2, 4.2 + math.sin(t) * a / 2, -.05) for t in np.linspace(0, math.pi, 9)], [(0, 0, -1)] * 9, rgb('#ffe6b8'), [i for k in range(1, 8) for i in (0, k + 1, k)], .95)
         bx(m, x - 1.6, x + 1.6, 8, 14.2, -.18, 0, LIGHT); win(m, x, 2.1, 8.6, 13.4, -.22, 0, far); win(m, x, 1.9, 16.2, 20.2, -.1, 0 if big else 1, far); m.add([(x + 2.1, 14.2, -.6), (x - 2.1, 14.2, -.6), (x, 15.6, -.6)], [(0, 0, -1)] * 3, rgb(LIGHT), [0, 1, 2]); bx(m, x - 2.1, x + 2.1, 13.95, 14.25, -.6, 0, LIGHT, under=True)
     for x in (-10.2, -9, -4, -2.9, 2.9, 4, 9, 10.2): m.lathe(x, .9, -.55, [(.5, 0), (.42, .3), (.36, 5.2), (.5, 5.7)], 5 if far else 8, LIGHT); m.lathe(x, 7.6, -.5, [(.45, 0), (.36, .3), (.32, 6), (.46, 6.5)], 5 if far else 8, LIGHT)
     for q in (-1, 1): [figure(m, q * x, 15.4, -.7, 5.2, far, turn=q) for x in (3.4, 10)]
@@ -415,7 +441,7 @@ def statue(kind):
     return f
 def pond(far):      # the round basin where children sail boats
     m = M(150); s = 24 if far else 48; m.lathe(0, 0, 0, [(12.6, -.5), (12.6, .42), (12.4, .5), (11.7, .5), (11.6, .1)], s, LIGHT); n = s; m.add([(0, .26, 0)] + [(math.cos(i * 2 * math.pi / n) * 11.65, .26, math.sin(i * 2 * math.pi / n) * 11.65) for i in range(n)], [(0, 1, 0)] * (n + 1), np.array([rgb('#3f6a86')] + [rgb('#20384f')] * n), [j for i in range(n) for j in (0, 1 + (i + 1) % n, 1 + i)], .2, 1.0)
-    m.lathe(0, .25, 0, [(.9, 0), (.7, .4), (.3, .5)], 10, LIGHT); m.lathe(0, .6, 0, [(.09, 0), (.14, 3.4), (.4, 4.6), (.9, 3.6), (1.5, .3)], 6 if far else 12, '#fff4dc', .7)
+    m.lathe(0, .25, 0, [(.9, 0), (.7, .4), (.3, .5)], 10, LIGHT); m.lathe(0, .6, 0, [(.07, 0), (.09, 3.0), (.2, 4.0), (.42, 3.3), (.62, .3)], 6 if far else 10, '#e8eef4', .5)
     for i in range(12 if not far else 6): a = i * 2 * math.pi / (12 if not far else 6); m.ball(math.cos(a) * 11.2, .34, math.sin(a) * 11.2, .2, '#ffe6b0', 5, 1)
     return m
 def toyboat(kind):
@@ -434,8 +460,8 @@ def urn(far): m = M(181); m.lathe(0, 0, 0, [(.42, 0), (.2, .25), (.2, .4), (.62,
 
 def build():
     keep('sn_quay', quay, 700); keep('sn_para', parapet, 420); keep('sn_pylon', pylon, 700); keep('sn_books', bookstall, 260); keep('sn_qlamp', quaylamp, 700); keep('sn_farquay', farquay, 1500)
-    for n, L, W in (('A', 156 / 5, 34), ('B', 126.73 / 5, 17), ('C', 131.67 / 5, 30)): keep('sn_arch' + n, arch_bay(L, W), 1500)
-    keep('sn_blamp', bridgelamp, 1200); keep('sn_foot', footbridge, 1500)
+    for n, L, W in (('A', 156 / 5, 34), ('C', 131.67 / 5, 30)): keep('sn_arch' + n, arch_bay(L, W), 1500)
+    keep('sn_royal', humped, 1500); keep('sn_blamp', bridgelamp, 1200); keep('sn_foot', footbridge, 1500)
     for k in range(3): keep(f'sn_peniche{k}', peniche(k), 900)
     keep('sn_boat', riverboat, 1200)
     for k in range(5): keep(f'sn_house{k}', house(k), 1600)
@@ -450,7 +476,7 @@ def build():
 
 
 def main():
-    build(); f = P('models/paris/seine.json'); json.dump({'format': 'bikefree-street-kit-1', 'note': 'tools/paris/seine_kit.py', 'assets': ASSETS, 'reach': REACH, 'foot': FOOT, 'strings': {}, 'glow': {}}, open(f, 'w'), separators=(',', ':'))
+    build(); f = P('models/paris/seine.json'); json.dump({'format': 'bikefree-street-kit-1', 'note': 'tools/paris/seine_kit.py', 'assets': ASSETS, 'reach': REACH, 'foot': FOOT, 'strings': {}, 'glow': GLOW}, open(f, 'w'), separators=(',', ':'))
     for n, L in ASSETS.items(): print(f'{n:14s} {len(gzip.compress(json.dumps(L).encode())) // 1024:4d}K {len(base64.b64decode(L[0]["i"])) // 6:6d} {len(base64.b64decode(L[1]["i"])) // 6:6d}', end='   ')
     print('\n', len(ASSETS), 'things,', os.path.getsize(f) // 1024, 'KB,', len(gzip.compress(open(f, 'rb').read())) // 1024, 'KB zipped')
 
