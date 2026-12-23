@@ -3,6 +3,7 @@
 import json, math, os, sys
 import numpy as np
 if __name__ == '__main__': sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from hanoi import lap
 from hanoi.road import ST, at
 from old_town import cut
 
@@ -15,8 +16,7 @@ FAR = 'routes/scenes/hanoi-farcity.json'
 
 
 def apply(S, api):
-    from lap_streets import Lap
-    M = Lap('hanoi'); END = api['END']; F, V = M.at(19204), math.radians(258)      # (where the finish looks: tools/finish.py FINISH_LOOK)
+    M = lap(); END = api['END']; F, V = M.at(19204), math.radians(258)      # (where the finish looks: tools/finish.py FINISH_LOOK)
     for k in ('homes', 'buildingKit', 'frontRow', 'buildings'): S.pop(k, None)
     walk = lambda s, sd: sum(at(s)[2:4]) if sd < 0 else sum(at(s)[5:7]); infill = []
     for a, b, sd in FILL:
@@ -34,9 +34,9 @@ def apply(S, api):
 
 def skyline():
     """the map's houses beyond the first streets gathered to blocks of 70 m, and the towers that stand over the lake's west and south"""
-    from lap_streets import Lap, P
+    P = lambda *a: os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), *a)
     import numpy as np
-    M = Lap('hanoi'); C = {}; line = np.array([M.at(s) for s in range(0, int(M.end), 25)])
+    M = lap(); C = {}; line = np.array([M.at(s) for s in range(0, int(M.end), 25)])
     for b in json.load(open(P('tools/.cache/osm-hanoi/features.json')))['buildings']:
         r = b.get('ring') or b.get('outer'); la, lo = np.mean([q[0] for q in r]), np.mean([q[1] for q in r]); x, z = M.xy(la, lo); C.setdefault((round(float(x) / 74), round(float(z) / 74)), []).append((float(x), float(z)))
     out = []

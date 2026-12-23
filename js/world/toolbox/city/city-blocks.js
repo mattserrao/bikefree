@@ -12,6 +12,7 @@
 //   const city = new CityBlocks(parent, plan, { heightAt, cfg, low })        city.dispose()
 import * as THREE from '../../../../vendor/three.js';
 import { anchor } from '../core/shader-patch.js';
+import { BRITAIN } from './kinds-britain.js';
 import { releaseAfterUpload } from '../core/release.js';
 import { TUBE_KINDS, TUBE_SHOPS, wideVn, uprightVn } from './tube-houses.js';      // [hanoi treatment]
 
@@ -87,6 +88,7 @@ Object.assign(KINDS, {
   'pgh-home': { ...US, mix: [[8.45, .8], [9.2, .2]], walls: [...HOMES, ...HOMES, ...REDBRICK], minM: 5.8, maxM: 7.8, fh: 2.9, shop: .015, lit: .5, cornice: .35, run: [], flat: 1, awn: 0, bay: 2.3, gable: .94 },
 });
 Object.assign(KINDS, TUBE_KINDS);
+Object.assign(KINDS, BRITAIN);      // [london treatment, 23 Dec 2026] kinds-britain.js
 const SNOW = new THREE.Color('#eef2fa');
 let snowy = 0;      // (a build in the snow: what faces up is white; set by the city being built)
 const TRIM = ['#2b2f33', '#4a4f53', '#83888a', '#c9c6be', '#5b4a3c', '#1f2a33'];

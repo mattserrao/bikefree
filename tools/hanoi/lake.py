@@ -1,11 +1,10 @@
 """[hanoi treatment, 23 Dec 2026] Hanoi: the shores and the sights, larger and closer than they are (owner, 23 Dec): Turtle Tower and the red bridge from the start, Trấn Quốc on its island by km 3 and lit across the water for the whole
 shore, the flag tower brought to Phan Đình Phùng's side by the north gate. Hundreds of paper lanterns afloat along the shore (effects/water-lanterns.js)."""
-from hanoi import GUOM, TRUC, TAY
+from hanoi import GUOM, TRUC, TAY, lap
 
 
 def apply(S, api):
-    from lap_streets import Lap
-    M = Lap('hanoi'); T = S['street']; items, fences, every = T['items'], T['fences'], T['every']; END = api['END']; name = {1: 'right', -1: 'left'}
+    M = lap(); T = S['street']; items, fences, every = T['items'], T['fences'], T['every']; END = api['END']; name = {1: 'right', -1: 'left'}
     def stand(asset, s, right, y=None, turn=0, **o):      # by metre and metres right, its front to the road (turn: degrees more)
         import math; x, z = M.at(s); u = M.dir(s); sd = 1 if right > 0 else -1; items.append({'asset': asset, 'atM': s, 'side': name[sd], 'lat': abs(right), 'r': .5, 'rot': turn, 'foot': False, **({'y': y} if y is not None else {}), **o})
     # ---- the old things of the place list go; their better selves stand here
@@ -24,7 +23,8 @@ def apply(S, api):
     import math; import numpy as np
     F, V = M.at(19204), math.radians(258)
     for a, r, asset in ((-24, 30, 'denpho'), (-7, 57, 'denpho'), (24, 34, 'denpho'), (1.5, 57, 'denpho'), (-11, 57, 'hoa0'), (-3, 58, 'hoa1'), (6, 57, 'hoa2'), (-17, 44, 'caphe'), (16, 46, 'caphe'), (-15, 27, 'trada'), (18, 26, 'xehoa'), (-20, 36, 'cayhoa'), (21, 40, 'cayquat'), (-15, 56, 'cayhoa'), (11, 56, 'cayhoa')):
-        p = F + np.array([math.sin(V + math.radians(a)), -math.cos(V + math.radians(a))]) * r; m, l = M.find(*p); items.append({'asset': asset, 'atM': 19204, 'side': 'right', 'lat': 9, 'r': .5, 'xz': [round(float(p[0]), 2), round(float(p[1]), 2)], 'yaw': round(-math.degrees(V + math.radians(a)) + 180, 1)})
+        p = F + np.array([math.sin(V + math.radians(a)), -math.cos(V + math.radians(a))]) * r; m, l = M.find(*p)
+        if abs(l) > 7.5: items.append({'asset': asset, 'atM': 19204, 'side': 'right', 'lat': 9, 'r': .5, 'xz': [round(float(p[0]), 2), round(float(p[1]), 2)], 'yaw': round(-math.degrees(V + math.radians(a)) + 180, 1)})
     # ---- the set piece
     S['waterLanterns'] = {'size': .95, 'seed': 7, 'zones': [{'fromM': 40, 'toM': 240, 'side': 'left', 'lat': [30, 62], 'per100': 22, 'y': GUOM}, {'fromM': 2650, 'toM': 3300, 'side': 'left', 'lat': [30, 90], 'per100': 16, 'y': TAY}, {'fromM': 12150, 'toM': 15800, 'side': 'left', 'lat': [13, 120], 'per100': 26, 'y': TAY}, {'fromM': 13400, 'toM': 14900, 'side': 'left', 'lat': [12, 170], 'per100': 40, 'y': TAY}]}
     # ---- what the ride is said to pass

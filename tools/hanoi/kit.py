@@ -389,8 +389,9 @@ def dongxuan(far):      # the market hall's front: five stepped gables with roun
 def main():
     T = json.load(open(P('models/nippon/tokyo-street.json'))); A = {n: T['assets'][n] for n in ('sedan', 'taxi', 'bikes', 'shitsugaiki', 'suiso')}; A['parkbench'] = json.load(open(P('models/nyc/park-street.json')))['assets']['parkbench']
     for n, f in EXTRA.items(): A[n] = two(f)
-    from kit_pack import pack
-    d = pack({'format': T['format'], 'note': 'Hanoi: tools/hanoi/kit.py', 'sheet': T['sheet'], 'assets': A, 'glow': GLOW, 'reach': REACH, 'foot': FOOT}); b = json.dumps(d, separators=(',', ':'), ensure_ascii=False).encode(); os.makedirs(P('models/hanoi'), exist_ok=True); open(P('models/hanoi/street.json'), 'wb').write(b)
+    from pack_kit import pack
+    d = {'format': T['format'], 'note': 'Hanoi: tools/hanoi/kit.py', 'sheet': T['sheet'], 'assets': A, 'glow': GLOW, 'reach': REACH, 'foot': FOOT}; b = json.dumps(d, separators=(',', ':'), ensure_ascii=False).encode(); os.makedirs(P('models/hanoi'), exist_ok=True); open(P('models/hanoi/street.json'), 'wb').write(b)
+    pack(P('models/hanoi/street.json')); b = open(P('models/hanoi/street.json'), 'rb').read()
     print(len(A), 'things,', len(b) // 1024, 'KB,', len(gzip.compress(b, 6, mtime=0)) // 1024, 'KB zipped')
     if '-v' in sys.argv: print({n: [len(f(q).I) // 3 for q in (0, 1)] for n, f in EXTRA.items()})
 

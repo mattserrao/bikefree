@@ -11,8 +11,10 @@ def apply(S, api):
     END = api['END']; R = random.Random(1010); T = S['street'] = {'kit': 'models/hanoi/street.json', 'signals': False, 'roofs': {'nearM': 70, 'maxH': 40}, 'zones': [], 'lamps': [], 'cars': [], 'fences': [], 'items': [], 'every': [], 'movers': []}; items, every = T['items'], T['every']
     streets = S['avenue']['streets']; mouth = lambda s, sd, pad=3: any(q['side'] == sd and abs(q['s'] - s) < q['hw'] + pad for q in streets); name = {1: 'right', -1: 'left'}
     kerb = lambda s, sd: at(s)[2] if sd < 0 else at(s)[5]; walk = lambda s, sd: at(s)[3] if sd < 0 else at(s)[6]
+    from hanoi import lap
+    M = lap()      # (nothing nearer than 4 m to the road's middle on any pass)
     twice = lambda s: any(a - 2 < s < b + 2 for a, b in TWICE)
-    it = lambda a, s, sd, lat, **o: None if twice(s) else items.append({'asset': a, 'atM': round(s, 1), 'side': name[sd], 'lat': round(lat, 2), 'r': .5, **o})
+    it = lambda a, s, sd, lat, **o: None if twice(s) or abs(M.find(*M.off(s, sd * lat))[1]) < 4.0 else items.append({'asset': a, 'atM': round(s, 1), 'side': name[sd], 'lat': round(lat, 2), 'r': .5, **o})
     ev = lambda a, b, things, sd, lat, step, **o: every.extend({'fromM': u, 'toM': v, 'assets': list(things), 'side': name[sd], 'lat': lat, 'everyM': step, **o} for u, v in cut(a, b, TWICE, 4))
     def lamps(a, b, kind, step, sides, off=.55):
         s = a + step * .4; k = 0
