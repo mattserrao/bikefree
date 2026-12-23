@@ -4149,12 +4149,21 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.55.0 — Twelve Apostles, the Pittsburgh treatment (branch `treat-apostles-test`, 23 Dec)
+## v1.56.0 — Twelve Apostles, the Pittsburgh treatment (branch `treat-apostles-test`, 23 Dec)
 - [x] Early sun behind the rider; new layered limestone stacks and arches in a heavy swell that bursts against them; the fields fall to the sea, so it is open to view on 97 % of km 4.7–17.3 (62 % before; land shape only); the coastline stays, the mapped Sherbrooke River and Loch Ard inlet are cut in (`tools/apostles/`, `models/apostles/`)
 - [x] Tea-tree, cypress windbreaks, dairy farms, gravel tracks, look-outs, a blowhole, whales, an echidna, a wreck's anchor; the finish looks over the foreshore to Port Campbell's jetty and bay
 - [x] Shared, only where a scene asks: `swellBursts` (toolbox/effects/swell-bursts.js); for a route's ground: `tools/sea_slope.py`
 - [ ] Ride it on the Mac and a phone: frame rate, the swell and the camera's glances in motion
 - [ ] The ride check doesn't count trees planted as plots (`treeRows` with a `ring`)
+
+## v1.55.0 — London, the Pittsburgh treatment (branch `treat-london-test`, 23 Dec)
+Second route of the list. One session, no subagents. Scripts: `tools/london/` (ground, sights, life, light), models `models/london/`.
+- [x] The Thames laid from the map (it was grass), its wall, five bridges, boats; one carriageway with kerbs and side streets; every house off the map in a British style
+- [x] The landmarks new, larger and in the clear (the owner's choice): Big Ben, Parliament, the wheel, St Paul's, the Tower, Tower Bridge brought up the river, Admiralty Arch, Trafalgar Square, the Palace
+- [x] Late gold out, the blue hour home (`rideLight`); Tower Bridge opens for a tall ship; fireworks at a race finish
+- [x] Toolbox, off unless a scene asks: `drawbridge`, `city/kinds-britain.js`, `road.colour`, `cityBlocks.riverLights.day`; tools `city_lap.py`, `pack_kit.py`, `polish/lane_check.py`
+- [ ] Left: uneven kerbs where the two passes cross (km 0.8, 2.9), a dull bank below St Paul's (km 4.1), km 6.9–8.0 plain. Never checked: real frame rate, motion, a real phone, the fireworks
+- [ ] Shared faults found: seven places in Paris where street things reach into the lane (km 5.14, 6.88, 7.69 among them); `ride_check.mjs` cannot see street kits, so it reports empty paving
 
 ## v1.54.0 — Paris, the Pittsburgh treatment (branch `treat-paris-test`, 23 Dec)
 - [x] The first route brought to Pittsburgh's level: gold evening turning to blue hour along the ride, one clean surface of setts and asphalt with kerbs and side streets, the Sacré-Cœur, Étoile, Concorde, the Seine, the Louvre and the Rue de Rivoli rebuilt, a fly-past on the last straight and fireworks at a race finish (`tools/paris/`, `models/paris/`)

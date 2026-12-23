@@ -325,6 +325,7 @@ js/world/toolbox/
 | --- | --- | --- |
 | `materials/surfaces.js` | `palette`, `water`, `vista` | Ground shader: palette by slope, height, shore and canopy, with vista detail far off. Also sea, lake water, lake mist, and scenery decorations (wind on soft plants, foliage, concrete). |
 | `materials/road-surface.js` | `road` | Road kind by stretch: fresh, worn, patched, chip seal, alpine, frost-heaved, tunnel, brick (running bond across the road), wet. Costs no draw calls. `markings: "fr"` draws the paint in metres by the French rules (T1 centre 3/10 m, T2 edges 3/3.5 m, short dashes and no edges in villages, solid centre on blind bends with T3 warning dashes, no paint on narrow roads) and adds aggregate, mottling, the paving seam and edge repair strips. A city route's trail stretches take their own `road.trail: { surface, zones }`. |
+| `js/engine/one-road.js` `onePars` | `road.colour: [[from, to, "#hex"], …]` | Asphalt of another colour from kerb to kerb there (a ceremonial avenue's red); needs `road.one` (London, 23 Dec) |
 | `materials/stonework.js` | (used by structures) | `makeMasonryMaterial({ stones })`: rubble masonry in world space for walls, parapets and portals. |
 | `materials/glsl-noise.js` | (used by shaders) | `NOISE_GLSL` (the sky's h21 / vn / fbm) and `HASH_GLSL` (hw21, hw31, hw22, vn2, vn3): the one copy of GLSL hashes and value noise. |
 | `materials/night-glow.js` | (used by kits) | `withNightGlow` / `nightGlowShader`: the after-dark emissive glow on a lit material. |
@@ -451,6 +452,9 @@ js/world/toolbox/
 | `city/street-grade.js` | Curbs and sidewalks |
 | `city/riverfront.js` | Walls, steps and trails along the rivers |
 | `city/bridges.js` | Bridges, stadiums and landmarks |
+| `city/drawbridge.js` | `drawbridge`: two leaves of a bridge lift while the rider is between `fromM` and `toM`; a `ship` waits, goes through, and only then they come down. Models from any street kit (London, 23 Dec) |
+| `city/kinds-britain.js` | British styles for `cityBlocks.zones`: `gb-ministry`, `gb-portland`, `gb-stucco`, `gb-mansion`, `gb-city`, `gb-street`, `gb-wharf`, `gb-bankside`. Sash windows and stone courses; no iron balconies, no shutters (London, 23 Dec) |
+| `city/river-lights.js` `followEvening` | `cityBlocks.riverLights.day: [top, horizon]`: the river holds the day's sky first, and goes over to the lit evening with the lamps (London, 23 Dec) |
 | `city/heroes.js` | Hero towers |
 | `city/life.js` | People, cars, buses (from the figures kit), trains, inclines and boats. People and traffic keep off the route's road: walk and drive ways along it are cut out at load, crossings wait at the kerb or stop line while the rider is near, moves are eased (no snapping), and new agents appear out of sight. Checked by `test/city-life.test.mjs` |
 
@@ -530,6 +534,9 @@ Styles can be picked by map kind (`kinds`) instead of by stretch. **Added for ci
 | --- | --- |
 | `npm run new-route -- <id> --preset <biome>` | Starts a route (see above) |
 | `npm run scenes:check` | Runs every country row's scene script offline in a copy and compares what it writes with the game's scenes: a scene changed by hand shows up here before its script is run again and the change is lost. Put the change into the script; the map features and heights that the scripts read are kept in `tools/sources`. 6 s |
+| `python3 tools/city_lap.py <id>` | The streets that leave a city's lap, for `avenue.streets`; and, imported (`city('<id>').Lap()`), the lap in metres for placing things: `at`, `right`, `off`, `find`, `ll`, with the engine's earth radius (London, 23 Dec) |
+| `python3 tools/polish/lane_check.py <id>` | Does anything of a street kit stand in the ridden lane, on any pass? Reads every model's own triangles; `place_check.py` cannot see `street.items` (London, 23 Dec) |
+| `python3 tools/pack_kit.py <kit.json> …` | Makes a street kit a third to a fifth of its download (London, 23 Dec) |
 | `npm run lint:scenes` | Checks every scene against the schema: unknown or misspelled fields (with "did you mean"), wrong types, unknown packs, fields on the wrong terrain, old names, and routes missing the standard look. Errors fail `npm test` |
 | `npm run gallery` | Renders `tools/toolbox-gallery.html` to `tools/snapshots/toolbox-gallery.png`. The page shows every model with triangles, size and a 1.8 m person for scale, plus surfaces, every palette and every scene field with the routes that use it. Open it live at `localhost:8000/tools/toolbox-gallery.html` after `npm start` |
 | `npm run presets` | Rebuilds `routes/presets/` from the source routes |
