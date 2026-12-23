@@ -558,7 +558,7 @@ def pignon(H, kind, low=0):      # the bare end wall of a house, 11 m broad: fre
             leaves(m, W - 2.6, W - .1, H * .62, 0, far, 170, lambda t: .25 + .75 * t); light_window(-3.6 if kind else 3.4, H * .12)
         return m
     return f
-GABLES = ((18.0, 0), (22.3, 1), (8.0, 1, 1), (18.0, 2), (18.0, 4), (22.5, 3), (18.0, 6))      # (height, what is on it: the ends that montmartre.py covers, in its order)
+GABLES = ((18.0, 0), (22.3, 1), (8.0, 1, 1), (21.6, 2), (18.2, 4), (22.0, 3), (18.3, 6))      # (height, what is on it: the ends that montmartre.py covers, in its order)
 def toit(kind):      # a Paris house seen from above: three rows of windows at most, the slate slope with its lit dormers, the zinc over it in seamed sheets, skylights, chimney walls, a pot plant; its highest point is y = 0
     W, D = ((15, 12), (21, 12.5), (27, 13), (18, 13))[kind]
     def f(far):

@@ -101,7 +101,9 @@ def apply(S, api):
             cx, cy = x + w / 2, y + r_.uniform(-1.5, 1.5); ridge = min(115.3 - (cy + 1184) * .085 + r_.uniform(-1.1, .5) + (1.6 if cx < 1612 else 0), G(cx, cy) + 15.5); put(f'cm_toit{i}', cx, cy, 180 * r_.randrange(2) + r_.uniform(-5, 5) + (14 if cx < 1612 else 0), ridge, 5080); x += w + (r_.choice((.1, .1, 5.5)))
     for m in range(5048, 5236, 4): items.append(it('buis_rouge', m, 'right', lat=8.2, r=.1)); [items.append(it('cm_vigne', m, 'right', lat=l, r=.1, up=-.62)) for l in (10.6,)]
     # ---- the old street's bare end walls
-    for n, (m, sd) in enumerate(((3654, -1), (3654, 1), (4422, -1), (4984, 1), (5400, -1), (5400, 1), (5038.6, 1))): u = M.dir(m + 1.5) * (-1 if n == 6 else 1); p = beside(m - .14 * (-1 if n == 6 else 1), sd * 11.55); put(f'cm_pignon{n}', *p, math.degrees(math.atan2(-u[0], u[1])), G(*M.at(m)) + .1, m)
+    # (each house as the engine stands it: middle of its front, its turn, half its breadth, which way its bare end looks along the lap; read off a running ride: terrain.oldTown.plan.houses)
+    for n, (m, x, y, h, turn, half, way) in enumerate(((3654, 998.44, -1027.65, 69.07, -2.157, 5.38, -1), (3654, 1008.18, -1020.27, 69.05, .985, 4.62, -1), (4422, 1335.84, -1374.01, 106.76, 2.685, 3.83, -1), (4984, 1632.36, -1255.90, 118.27, 2.995, 4.30, -1), (5400, 1834.38, -1417.64, 109.16, -1.266, 3.39, -1), (5400, 1848.29, -1423.37, 109.07, 1.875, 5.15, -1), (5040, 1626.94, -1213.24, 116.73, -.476, 3.17, 1))):
+        c, q_ = math.cos(turn), math.sin(turn); u = M.dir(m + 1.5); k_ = 1 if (c * u[0] - q_ * u[1]) * way > 0 else -1; e = (c * k_, -q_ * k_); d = half + .16; put(f'cm_pignon{n}', x + e[0] * d + q_ * 5.3, y + e[1] * d + c * 5.3, math.degrees(math.atan2(e[0], -e[1])), h, m)
     for m, l in ((5238, 10.5), (5247, 13.5), (5256, 10.5)): S['treeRows'].append({'fromM': m, 'toM': m + .5, 'lateralM': l, 'everyM': 5, 'species': ['marronnier0'], 'sides': 'left', 'scale': .58})
     T['thinShadow'] = True
 
