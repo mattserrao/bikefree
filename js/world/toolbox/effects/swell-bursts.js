@@ -1,0 +1,40 @@
+// A heavy swell bursting: white water thrown up where a sea stack, a reef or a blowhole stops it, hanging, falling back as mist. Also a whale's breath, which is the same thing small. [apostles treatment, 23 Dec 2026]
+//
+//   scene "swellBursts": [{ "atM": metres along, "right": metres to the right of the road (− left), "y": its foot (0: the sea; left out: the ground there), "highM": how high it is thrown, "wideM": how far it spreads, "everyS": seconds from one to the next, "phase": 0–1, "puffs": 34, "sizeM": 5, "gust": [m east, m south] it drifts }]
+//   const B = new SwellBursts(parent, list, { frameAt, heightAt, low })      B.tick(dt) · B.dispose()
+// One draw for all of them; the way of every puff is worked out on the graphics card. A plain lit material, so either renderer gives it its own sun, sky and haze.
+import * as THREE from '../../../../vendor/three.js';
+import { NOISE_GLSL } from '../materials/glsl-noise.js';
+import { randomSequence } from '../core/random.js';
+
+/** Where a puff is t seconds after its burst: [height, spread 0–1]; high: the burst's height, a: its own strength 0–1        pure (the shader's twin, for the tests) */
+export const puffAt = (t, high, a) => { const v = Math.sqrt(2 * G * high * (.25 + .75 * a)); return [v * t - .5 * G * t * t, 1 - Math.exp(-t * 1.1)]; };
+const G = 7.5;      // (slower than a real fall: a tall thing seems to fall slowly)
+
+export class SwellBursts {
+  constructor(parent, list, { frameAt, heightAt = () => 0, low = false }) {
+    const P = [], N = [], S = [], K = [], A = [], C = [], D = [], I = []; let n = 0; this.list = list;
+    list.forEach((q, j) => {
+      const f = frameAt(q.atM), r = q.right || 0, x = f.x - f.fz * r, z = f.z + f.fx * r, y = q.y ?? heightAt(x, z), R = randomSequence(911 + j * 37), many = Math.round((q.puffs || 34) * (low ? .5 : 1));
+      for (let i = 0; i < many; i++) { const a = R(), b = R(), c = R(), d = R(); for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(x, y, z); N.push(0, 1, 0); S.push(q.everyS || 10, q.phase ?? (j * .381) % 1, q.highM || 20, q.wideM || 12); K.push(a, b, c, d); A.push(q.sizeM || 5); C.push(u, v); D.push(...(q.gust || [1.5, -1])); } I.push(n, n + 1, n + 2, n, n + 2, n + 3); n += 4; }
+    });
+    const g = new THREE.BufferGeometry(), at = (k, v, s) => g.setAttribute(k, new THREE.Float32BufferAttribute(v, s)); at('position', P, 3); at('normal', N, 3); at('aSw', S, 4); at('aPuff', K, 4); at('aSize', A, 1); at('aCor', C, 2); at('aGust', D, 2); g.setIndex(I);
+    this.t = { value: 0 }; const m = new THREE.MeshStandardMaterial({ color: '#f4f8fa', roughness: 1, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uSwT = this.t;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aSw, aPuff; attribute float aSize; attribute vec2 aCor, aGust; uniform float uSwT; varying vec4 vPuff;')
+        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = normalize(vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]) * aCor.x * .8 + vec3(0., .55 + aCor.y * .5, 0.) + vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]) * .45);')
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+          { float t = mod(uSwT + aSw.y * aSw.x, aSw.x) - aPuff.y * .55, a = aPuff.x, v0 = sqrt(${(2 * G).toFixed(1)} * aSw.z * (.25 + .75 * a)), up = v0 * t - ${(G / 2).toFixed(2)} * t * t, out1 = 1. - exp(-max(t, 0.) * 1.1), an = aPuff.z * 6.2832, reach = aSw.w * (.25 + .75 * aPuff.w) * out1 * (1. - .45 * a);
+            float size = aSize * (.45 + .75 * aPuff.w) * (.5 + min(max(t, 0.) * .34, 1.5)), live = step(0., t) * smoothstep(-size, size * .4, up);
+            vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]), top = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+            transformed += vec3(cos(an) * reach + aGust.x * max(t, 0.), max(up, 0.), sin(an) * reach + aGust.y * max(t, 0.)) + (right * aCor.x + top * aCor.y * mix(1.35, 1., smoothstep(0., 1.5, t))) * size * live;
+            vPuff = vec4(aCor, aPuff.w * 40. + a * 17., live * smoothstep(0., .12, t) * exp(-max(t, 0.) * .30)); }`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vPuff;\n${NOISE_GLSL}`)
+        .replace('#include <color_fragment>', '#include <color_fragment>\n{ float q = dot(vPuff.xy, vPuff.xy); if (q > 1. || vPuff.w < .01) discard; float n = vn(vPuff.xy * 2.1 + vPuff.z) * .6 + vn(vPuff.xy * 5.3 - vPuff.z) * .4; diffuseColor.a = smoothstep(.05, .75, (1. - q) * (.35 + n) - (1. - vPuff.w) * .38) * min(1., vPuff.w * 1.4) * .9; if (diffuseColor.a < .01) discard; }');
+    };
+    m.customProgramCacheKey = () => 'swell-bursts-1'; this.mesh = new THREE.Mesh(g, m); this.mesh.name = 'Swell bursts'; this.mesh.frustumCulled = false; this.mesh.renderOrder = 6; this.mesh.castShadow = false; this.mesh.userData.bake = false; parent.add(this.mesh);
+  }
+  tick(dt) { this.t.value = (this.t.value + Math.min(.1, dt || 0)) % 36000; }
+  dispose() { this.mesh.geometry.dispose(); this.mesh.material.dispose(); this.mesh.removeFromParent(); }
+}

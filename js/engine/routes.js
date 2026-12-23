@@ -116,3 +116,8 @@ for (const [id, t] of Object.entries(TREES_TO)) { const o = ENGINE_ROUTES[id] ||
 /** The planted names another tree grows for: southern beech in April, not park maples; Monterey's cypresses broad, not Tuscan. */
 for (const id of ['castillo', 'ushuaia', 'chalten', 'paine']) { const o = ENGINE_ROUTES[id] ||= {}; o.trees = { lengaoro0: 'lengagold', lengaoro1: 'lengagold', lengaroja0: 'lengared', lengaroja1: 'lengagold', ...o.trees }; }
 ENGINE_ROUTES.bigsur.trees = { cypress0: 'liveoak', cypress1: 'pefko', cypress2: 'pefko', ...ENGINE_ROUTES.bigsur.trees }; ENGINE_ROUTES.bigsur.ground = { turf: '#6b6a3a', dry: '#8d7e4a', ...ENGINE_ROUTES.bigsur.ground };
+// [apostles treatment, 23 Dec 2026] The Twelve Apostles: early sun from behind the rider on golden limestone; Monterey cypress windbreaks (planted as mulga) and wind-cut tea-tree (planted as snowgum)
+Object.assign(ENGINE_ROUTES.apostles, { green: .80, trees: { mulga0: 'pefko', mulga1: 'pefko', snowgum0: 'melkhout', snowgum1: 'melkhout' },
+  look: { label: 'Early sun after a night of swell', sun: [13, 84], sky: 'low-fair', exp: .50, key: .172, haze: .9, sat: 1.06, con: 1.03, fill: 1.6, veg: [1, .94, .84], lo: [.96, .985, 1.05], hi: [1.06, 1, .93] },
+  ground: { turf: '#66713a', dry: '#8d8350', rock: '#a5834f', rock2: '#8e6a3e', soil: '#8b7558', gravel: '#a3937a', strata: { amount: .85, bedM: 9, colors: ['#a5895c', '#a87c44', '#7d5a36', '#c4a674'], dip: [.012, -.008] } },
+  under: { grass: 1.1, tall: 1.1, shrub: 1, sage: .8, flower: .5, flowerC: ['#e8c63a', '#efe8d2', '#c98ab0'] } });

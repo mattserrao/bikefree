@@ -119,7 +119,11 @@ def apostles():
     P += lamps(17400, END - 20) + parked(R, [(m, R.choice(('left', 'right'))) for m in (110, 122, GIB - 40, GIB - 28, VIS + 10, VIS + 22, VIS + 34, 6900, LOC - 90, LOC - 78, RUT - 40, SEN - 30, 17380, 17440, 17560, 17600, FIN - 230, FIN - 218)], kinds=CARS + ('au_van',))
     S['life'] = {'kit': 'wildlife', 'name': 'Shipwreck Coast', 'ravens': 1, 'eagles': 1, 'gulls': 12, 'moments': []}
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'bearingDeg': 230, 'side': 'left', 'pushM': 8, 'liftM': 12, 'pitchDeg': 1, 'arcM': 8, 'arcUpM': 5}
-    S['preview'] = {'positionM': 6100, 'camera': 'chase'}; return S
+    S['preview'] = {'positionM': 6100, 'camera': 'chase'}
+    # [apostles treatment, 23 Dec 2026] each part has a file of its own: tools/apostles/<part>.py apply(S, api)
+    import importlib; from sea_slope import Way; api = dict(END=END, FIN=FIN, way=Way('apostles'), put=put, pinned=pinned, row=N.row)
+    for part in ('coast', 'fields', 'light'): importlib.import_module(f'apostles.{part}').apply(S, api)
+    return S
 
 
 # (kit, lat, lon, scale): the Apostles seen from the look-outs, Gog and Magog off Gibson Beach, and the arch off Loch Ard Gorge
