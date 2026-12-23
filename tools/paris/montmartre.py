@@ -43,7 +43,7 @@ def apply(S, api):
     S['treeRows'] = [q for q in S['treeRows'] if not (q['lateralM'] == 6.6 and (2950 < q['fromM'] < 3120 or 3200 < q['fromM'] < 3310))]      # (the row that stands before them)
     S['treeRows'] += [{'fromM': m, 'toM': m + .5, 'lateralM': l, 'everyM': 5, 'species': ['platane0'], 'sides': 'right', 'scale': c} for m, l, c in ((4972, 9.4, .62), (4978, 13.5, .72), (4826, 12.5, .5), (4818, 10.5, .46))]      # (before the first house's bare side; two in the yard north of the church)
     # ---- the race: the summit's gate before the domes, people where they hide nothing
-    D['kom'] = [{**q, 'atM': 4698} for q in D['kom']]; crowd = []
+    S['noGantryM'] = [4790]; D['kom'] = [{**q, 'atM': 4698} for q in D['kom']]; crowd = []
     for q in D['crowd']:
         if q['fromM'] == 4480: crowd += [{**q, 'toM': 4800, 'rows': 2}, {**q, 'fromM': 4800, 'toM': 4862, 'rows': 2, 'sides': 'right', 'perM': .7}, {**q, 'fromM': 4800, 'toM': 4905, 'rows': 2, 'sides': 'left', 'perM': .7}, {**q, 'fromM': 4892, 'toM': 5044, 'rows': 1, 'sides': 'right', 'perM': .6}, {**q, 'fromM': 5010, 'toM': 5300, 'rows': 2, 'sides': 'left', 'perM': .6}]
         else: crowd.append({**q, 'perM': .7} if q['fromM'] == 3640 else q)
@@ -58,6 +58,8 @@ def apply(S, api):
     for x in (-24, -10.5, 11.5, 25): put('lamp_single', X + x, Z - 2.2, 0, 121.37, 5140)
     for x, b in ((-17, 170), (17, 190)): put('cm_groupe1', X + x, Z - 4, b, 121.36, 5140)
 
+    put('cm_jardin', *K.JARDIN, 0, 110, 5190); put('cm_collines', 0, 0, 0, 30, 4900)      # (the lawns up to the terrace; the city's far rim)
+    for m, l in ((5162, 13), (5186, 13), (5210, 13), (5174, 20), (5200, 20)): items.append(it('lamp_single', m, 'left', lat=l, r=.4, up=2.2))
     # ---- the square: the old church, planes, painters, tables under parasols and bulbs, a few stalls
     q = K.SQ; h = q['y']; X, Z = K.PLACE; put('cm_place', X, Z, 0, 120, 4875); put('cm_eglise', 1669, -1312, 90, 123.7, 4845)
     for i, (x, y) in enumerate(K.TREES): s, l = M.find(x, y); S['treeRows'].append({'fromM': round(s, 1), 'toM': round(s + .5, 1), 'lateralM': round(l, 2), 'everyM': 5, 'species': ['platane0', 'platane1'][i % 2:i % 2 + 1], 'sides': 'right', 'scale': (.62, .7, .58, .66, .6, .64)[i]})
@@ -78,8 +80,9 @@ def apply(S, api):
         m, i = a, 0
         while m < b: f(m, i); p = beside(m, lat); i += 1; m = next((m + d * .1 for d in range(200) if math.dist(p, beside(m + d * .1, lat)) >= step), b)
     old = [q for q in items if q['asset'] == 'lamp_single' and 4900 < q['atM'] < 5236]; items[:] = [q for q in items if not any(q is o for o in old) or q.get('xz')]
-    along(4909, 4992, -6.45, 4.0, lambda m, i: items.append(it('cm_balus', round(m, 2), 'left', lat=6.45, r=.1, rot=180)))
-    along(5046, 5237, 6.45, 4.0, lambda m, i: items.append(it('cm_balus', round(m, 2), 'right', lat=6.45, r=.1, rot=180)))
+    G = K.Land(); walk = lambda m: round(G(*beside(m, 2)) + .27, 2)      # (the pavement's own height: past its edge the ground lies lower)
+    along(4909, 4992, -6.45, 4.0, lambda m, i: items.append(it('cm_balus', round(m, 2), 'left', lat=6.45, r=.1, rot=180, y=walk(m))))
+    along(5046, 5237, 6.45, 4.0, lambda m, i: items.append(it('cm_balus', round(m, 2), 'right', lat=6.45, r=.1, rot=180, y=walk(m))))
     for m in (4922, 4950, 4978): items.append(it('lamp_single', m, 'left', lat=5.6, r=.4))
     for m in (5060, 5088, 5116, 5144, 5172, 5200, 5228): items.append(it('lamp_single', m, 'right', lat=5.6, r=.4))
     for m in (5024, 5074, 5102, 5130, 5186, 5214): items.append(it('lamp_single', m, 'left', lat=6.3, r=.4))

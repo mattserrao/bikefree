@@ -13,7 +13,7 @@ from pghoakland.oakland_kit import R, bx, slope
 from paris import champs_kit as C
 from paris.champs_kit import Land, slim, turn, light, lx, archface, archring, fig, top
 from paris.street_kit import write, turned
-WHITE, WHIL, WHID, WHIS = '#d8cbb2', '#e6dbc4', '#b9ab92', '#8d806c'      # travertine: face, lit edge, joint, deep shade
+WHITE, WHIL, WHID, WHIS = '#c9bda6', '#d8ccb5', '#aa9d86', '#817562'      # travertine: face, lit edge, joint, deep shade
 NIGHT, AMBER, WARM, IRON, GILT, BRONZE = '#4a4436', '#ffb760', '#ffe0a8', '#23302c', '#d9a83e', '#4c7a68'
 OLD, OLDL, OLDD, TILE, SLATE = '#b9a684', '#d3c3a2', '#857457', '#a0634a', '#6f7a84'
 PAVE, PAVD, PAVL, KERB, GRASS = '#b3a996', '#a29783', '#c2b8a4', '#cbc1ad', '#6f8a47'
@@ -34,7 +34,7 @@ def hood(m, x, w, t, ys, z0, z1, col, n=6, under=True):      # its moulding: a r
         m.quad(p(b, h, z0), p(a, h, z0), p(a, h + t, z0), p(b, h + t, z0), col); m.quad(p(b, h + t, z0), p(a, h + t, z0), p(a, h + t, z1), p(b, h + t, z1), col)
         if under: m.quad(p(a, h, z0), p(b, h, z0), p(b, h, z1), p(a, h, z1), WHIS)
 def window(m, x, w, y0, ys, z, far, t=.35, deep=.35, glass=NIGHT, glow=.12, col=WHIL, sill=True, warm=AMBER):      # drawn on a wall: the dark glass, its moulding standing out
-    pane(m, x, w, y0, ys, z - .03, glass, glow, 6 if not far else 3, warm if glow > .3 else None)
+    pane(m, x, w, y0, ys, z - .03, glass, glow * .42, 6 if not far else 3, '#9c7440' if glow > .3 else None)
     if far: return
     hood(m, x, w, t, ys, z - deep, z, col, 6 if w > 1.8 else 3, w > 1.8); [bx(m, *sorted((x + q * w / 2, x + q * (w / 2 + t))), y0, ys, z - deep, z, col, top=False) for q in (-1, 1)]
     if sill: bx(m, x - w / 2 - t * 1.4, x + w / 2 + t * 1.4, y0 - .3, y0, z - deep * 1.5, z, col, under=True)
@@ -449,6 +449,34 @@ def portail(far):      # the great gates, 11 m, open: iron and gold, two lamps o
         turn(m, j, 62 * q if q > 0 else 180 - 62, q * 3.1, 0, 0)
     A = np.linspace(0, np.pi, 13 if not far else 7); p = lambda t, r: (-math.cos(t) * (3.4 + r), 5.6 + math.sin(t) * (1.3 + r), 0); [m.rod(p(a, 0), p(b, 0), .06, .06, 4, I) for a, b in zip(A, A[1:])]; [m.rod(p(a, .45), p(b, .45), .05, .05, 4, GILT) for a, b in zip(A, A[1:])]; [m.ball(*p(a, .22), .13, GILT, 5, .4, .6) for a in A[1:-1]]; m.ball(0, 7.75, 0, .34, WARM, 8, 1); m.lathe(0, 8.05, 0, [(.3, 0), (.1, .3), (.02, .8)], 6, GILT, .4, .6)
     return m
+def jardin(L):      # the lawns that climb from the road to the basilica's terrace, east of its stairs: three steps, each a low wall, clipped box and flowers, a cone of yew here and there; y above 110, from JARDIN
+    from paris.junctions import Lap
+    def f(far):
+        m = M(105); Q = Lap(); ox, oz = JARDIN; a, b = 5150.0, 5236.0; n = 14; T = np.linspace(a, b, n + 1); LAT = (10.2, 16.6, 23.0, 30.5); p = lambda t, l: (lambda u, o: (o[0] + u[1] * l - ox, o[1] - u[0] * l - oz))(Q.dir(t), Q.at(t)); G = lambda x, z: L(ox + x, oz + z) - 110
+        lv = []
+        for k in range(3):      # each lawn in three levels along the road, over all of the ground beneath it
+            h = [max(G(*p(t, l)) for t in np.linspace(T[i], T[i + 1], 4) for l in np.linspace(LAT[k], LAT[k + 1], 5)) for i in range(n)]; lv.append([max(h[max(0, 5 * (i // 5) - 0):5 * (i // 5) + 5]) + .12 for i in range(n)])
+        for k in range(3):
+            for i in range(n):
+                y = lv[k][i]; A, B, C_, D = p(T[i], LAT[k]), p(T[i + 1], LAT[k]), p(T[i + 1], LAT[k + 1] + .3), p(T[i], LAT[k + 1] + .3); q = lambda P_, h: (P_[0], h, P_[1]); y0 = (lv[k - 1][i] if k else min(G(*A), G(*B))) - .8
+                for u in range(3): v = lambda P_, R_, t: (P_[0] + (R_[0] - P_[0]) * t, y, P_[1] + (R_[1] - P_[1]) * t); top(m, [v(A, D, u / 3), v(B, C_, u / 3), v(B, C_, (u + 1) / 3), v(A, D, (u + 1) / 3)], tint(('#6f8a45', '#7b9650')[(u + i) % 2], 1))
+                m.quad(q(A, y0), q(B, y0), q(B, y + .12), q(A, y + .12), tint(OLD, .92), both=True); d = np.array([D[0] - A[0], D[1] - A[1]]); d /= np.linalg.norm(d); o = lambda P_, w, h: (P_[0] + d[0] * w, h, P_[1] + d[1] * w)
+                top(m, [o(A, -.08, y + .13), o(B, -.08, y + .13), o(B, .42, y + .13), o(A, .42, y + .13)], OLDL); m.quad(o(A, .5, y), o(B, .5, y), o(B, .5, y + .72), o(A, .5, y + .72), '#466332', both=True); top(m, [o(A, .5, y + .72), o(B, .5, y + .72), o(B, 1.15, y + .72), o(A, 1.15, y + .72)], '#557539'); m.quad(o(A, 1.15, y), o(B, 1.15, y), o(B, 1.15, y + .72), o(A, 1.15, y + .72), '#3f5a2d', both=True)
+                for w in range(6 if not far else 2): t = (w + .5) / (6 if not far else 2); x, z = A[0] + (B[0] - A[0]) * t + d[0] * 1.6, A[1] + (B[1] - A[1]) * t + d[1] * 1.6; m.ball(x, y + .16, z, .24 if not far else .5, ('#e23d4f', '#f2a2b8', '#f4efe4', '#f0c446')[(w + i * 2 + k) % 4], 5, sy=.8)
+                if i % 5 == 0 and k < 3 or i == n - 1:      # the ends of a level
+                    E = (A, D) if i % 5 == 0 else (B, C_); m.quad(q(E[0], y - 4), q(E[1], y - 4), q(E[1], y), q(E[0], y), tint(OLD, .85), both=True)
+                if (i + k) % 3 == 1: x, z = [(A[j] + B[j] + C_[j] + D[j]) / 4 for j in (0, 1)]; m.lathe(x, y - .05, z, [(.75, 0), (.8, .3), (.45, 1.6), (.02, 3.0)], 8 if not far else 5, '#3f5f34')
+        return m
+    return f
+JARDIN = (1770.0, -1245.0)
+def collines(far):      # what lies round the city: rows of far roofs, then the wooded hills of its rim, all in the evening's haze (y above 30 m; about the middle of the map)
+    m = M(106); G = np.random.default_rng(5); n = 96; H = lambda a: 62 + 78 * max(0, math.cos(math.radians(a - 225))) + 46 * max(0, math.cos(math.radians((a - 285) * 2))) + 12 * math.sin(a * .21) + 9 * math.sin(a * .53 + 1); p = lambda a, r, y: (math.sin(math.radians(a)) * r, y, -math.cos(math.radians(a)) * r)
+    for i in range(n):
+        a, b = i * 360 / n, (i + 1) * 360 / n; k = len(m.V); m.quad(p(a, 7000, -12), p(b, 7000, -12), p(b, 7000, H(b)), p(a, 7000, H(a)), '#8f90a0'); m.C[k:] = [rgb('#a9a3a4')] * 2 + [rgb('#858a9c')] * 2; m.N[k:] = [np.array([0, .8, .2])] * 4
+    for r, c, h0, h1 in ((6300, '#a49c9a', 34, 62), (5700, '#aba091', 26, 52), (5150, '#b0a48f', 20, 44)):
+        a = G.uniform(0, 2)
+        while a < 360: w = G.uniform(1.8, 4.2); h = G.uniform(h0, h1); k = len(m.V); m.quad(p(a, r, -10), p(a + w, r, -10), p(a + w, r, h * .8), p(a, r, h * .8), tint(c, G.uniform(.88, 1.08)), .05); m.quad(p(a + .08, r, h * .8), p(a + w - .08, r, h * .8), p(a + w - .16, r + 30, h), p(a + .16, r + 30, h), tint('#77788a', G.uniform(.9, 1.1))); m.N[k:] = [np.array([0, .7, .3])] * 8; a += w * G.uniform(.85, 1.25)
+    return m
 def bacs(kind):      # five crates of a stall, heaped up; the market's fourteen stalls take them in turn
     def f(far):
         m = M(121 + kind); K = (('#d8452e', '#f0a03a', '#7aa04a', '#e8c84a', '#8a3a5a'), ('#7aa04a', '#e9e2cc', '#d8452e', '#c98a42', '#e8c84a'))[kind]
@@ -500,7 +528,7 @@ def main():
          ('cm_rouge', rouge, 1100, 0, [26, '#ff9a5c', 1.1]), ('cm_ailes', lambda f: sails(9.4, '#e8d6b0', 'x', ('#d8322c', '#f3e2bd'), f, True), 1100), ('cm_moulin', moulin, 700, 0, [13, '#ffc27a', .7]), ('cm_voiles', lambda f: sails(9.2, WOODD, 'x', ('#efe6d0', '#e2d6bc'), f, False, 1.8), 700),
          ('cm_rotonde', rotonde, 700, .7, [16, '#ffcf90', .8]), ('cm_grille', grille_or, 260), ('cm_portail', portail, 420, 0, [13, '#ffd89a', .9]), ('cm_halle', halle, 520, 0, [19, '#ffcf8a', 1.0]), ('cm_bacs1', bacs(0), 160), ('cm_bacs2', bacs(1), 160), ('cm_theatre', theatre, 640, 0, [20, '#ffc880', 1.1]),
          ('cm_parasol1', parasol('#f6efe0', '#f6efe0'), 260, .5, [6.5, '#ffcc88', .8]), ('cm_parasol2', parasol('#c8382e', '#f6efe0'), 260, .5, [6.5, '#ffcc88', .8]), ('cm_guinguette', guinguette, 420, 0, [11, '#ffc87c', .8]), ('cm_peintre1', peintre(0), 150, .6), ('cm_peintre2', peintre(1), 150, .6), ('cm_peintre3', peintre(2), 150, .6),
-         ('cm_etal1', etal(0), 260, .8, [7, '#ffcf8a', .8]), ('cm_etal2', etal(1), 260, .8, [7, '#ffcf8a', .8]), ('cm_accordeon', accordeon, 150, .6), ('cm_assis1', assis(0), 160), ('cm_assis2', assis(1), 160), ('cm_chat', chat, 120), ('cm_groupe1', groupe(0), 160), ('cm_groupe2', groupe(1), 160), ('cm_vigne', vigne, 170), ('cm_muret', muret, 220), ('cm_rempart', rempart, 260)]
+         ('cm_etal1', etal(0), 260, .8, [7, '#ffcf8a', .8]), ('cm_etal2', etal(1), 260, .8, [7, '#ffcf8a', .8]), ('cm_accordeon', accordeon, 150, .6), ('cm_assis1', assis(0), 160), ('cm_assis2', assis(1), 160), ('cm_chat', chat, 120), ('cm_groupe1', groupe(0), 160), ('cm_groupe2', groupe(1), 160), ('cm_vigne', vigne, 170), ('cm_muret', muret, 220), ('cm_rempart', rempart, 260), ('cm_jardin', jardin(L), 700), ('cm_collines', collines, 20000)]
     out = P('models/paris/montmartre.json')
     if only: O = json.load(open(out)); ASSETS.update(O['assets']); REACH.update(O['reach']); FOOT.update(O['foot']); GLOW.update(O['glow'])
     for q in J:
