@@ -49,12 +49,15 @@ def apply(S, api):
         for t in (14, 34, 48, 82): [put('ch_rostral', *P(t * s, q * 17.6), K.AXIS + 90, h(P(t * s, q * 17.6)), c) for q in (-1, 1)]
         for q in (-1, 1): p = P(s * 27, q * 11); put('ch_bed', *p, K.AXIS + 90, h(p), c)
     for a, b in K.RUNS:
-        n = math.dist(a, b); u = [(b[i] - a[i]) / n for i in (0, 1)]; mid = [(a[i] + b[i]) / 2 for i in (0, 1)]; out = math.degrees(math.atan2(mid[0] - O[0], -(mid[1] - O[1])))
+        n = math.dist(a, b); u = [(b[i] - a[i]) / n for i in (0, 1)]; mid = [(a[i] + b[i]) / 2 for i in (0, 1)]; out = math.degrees(math.atan2(mid[0] - O[0], -(mid[1] - O[1]))) + (180 if (a, b) in K.RUNS[-2:] else 0)
         for p in (a, b): put('ch_city', *p, out, h(p), c, scale=1.1)
         w = int((n - 9) / 2.6)
         for i in range(w): p = [a[j] + u[j] * (4.5 + (n - 9) * (i + .5) / w) for j in (0, 1)]; put('ch_rail', *p, math.degrees(math.atan2(u[0], -u[1])) + 90, h(p), c)
         m = max(1, round((n - 10) / 14))
         for i in range(m): p = [a[j] + u[j] * (5 + (n - 10) * (i + .5) / m) for j in (0, 1)]; put('ch_rostral', *p, out, h(p), c)
+    q = K.RIVER; y = h(q) + .25; put('ch_fountain', *q, 45, y - .05, 12120, scale=1.15)
+    for b in range(0, 360, 45): p = ring(b + 20, 12.4, q); put('ch_flag' if b % 90 else 'ch_lamp', *p, b + 60 if b % 90 else b, h(p) + .27, 12120, **({'scale': .75} if b % 90 else {}))
+    for p in ((-10, 1156), (17, 1177), (-27, 1124), (41, 1190)): put('ch_lamp', *p, 0, None, 12120)
     for p in K.REFUGE: put('ch_lamp', *p, 0, h(p), c)
     for p, y in zip(K.HOTELS, (40.2, 38.1)): put('ch_hotel', *p, 205.7, y, c)
     b_ = math.radians(205.7); p = (K.HOTELS[0][0] + math.sin(b_) * 4.6, K.HOTELS[0][1] - math.cos(b_) * 4.6); put('ch_bank', *O, 0, 0, c)
@@ -65,6 +68,7 @@ def apply(S, api):
     for a, b in K.GREENS:
         n = math.dist(a, b); u = [(b[i] - a[i]) / n for i in (0, 1)]; d = math.degrees(math.atan2(u[0], -u[1])); e = lambda t, s=0: (a[0] + u[0] * t * n - u[1] * s, a[1] + u[1] * t * n + u[0] * s)
         for t, s, q in ((.12, 2.6, 'ch_bed'), (.5, 2.6, 'ch_bed'), (.88, 2.6, 'ch_bed'), (.31, 1, 'ch_lamp'), (.69, 1, 'ch_lamp'), (0, -1, 'ch_flag'), (.5, -2.6, 'ch_flag'), (1, -1, 'ch_flag')): p = e(t, -s); put(q, *p, d - 90 if q != 'ch_flag' else 250, h(p), c)
+    for i, m in enumerate((14766, 14777, 14826, 14837)): items.append(it('ch_terrace', m, 'right', lat=14.4, r=4.6, scale=1.18, paint=('#a8202c', '#27407e')[i // 2]))
     raceday = S['raceDay']; raceday['startM'] = None      # (the start's arch stood over the Arc for the last kilometre: the finish arch, sixty metres before the line, serves both)
     # ---- the avenue: cafés under their canopies, flags, people out for the evening
     for a, b in ((60, 400), (10160, 11110), (15500, END - 30)):
@@ -76,5 +80,5 @@ def apply(S, api):
             items.append(it('ch_terrace', m, 'right', lat=13.8, r=4.6, scale=1.18, paint=('#a8202c', '#1f5a44', '#b8862e', '#27407e')[k_ // 3 % 4], face='road'))
         every.append(z(a, b, asset='ch_flag', side='right', lat=9.4, everyM=31, scales=[.6, .6], face='along', turn=20, r=.4, inCrowd=True))
         S['streetPeople']['zones'].append(z(a, b, side='right', per100=26, walk=[2, 11]))
-    S['streetPeople']['zones'] += [z(12020, 12262, side='right', per100=12, walk=[1, 6]), z(14540, 14850, side='right', per100=20, walk=[1, 5.5])]
+    S['streetPeople']['zones'] += [z(12020, 12262, side='right', per100=12, walk=[1, 6]), z(12085, 12200, side='right', per100=34, walk=[4, 15]), z(14740, 14860, side='right', per100=26, walk=[4, 12]), z(14540, 14850, side='right', per100=20, walk=[1, 5.5])]
 

@@ -303,15 +303,16 @@ def city(far):      # a great city of France: a seated lady with a crown of towe
 
 OB = (105.7, 1036.0); SHIFT = 62.5 * 1.045      # the obelisk, drawn thirty metres up the avenue's own axis so that it stands nearer the ride; a fountain that far each side of it
 AX = np.array([math.sin(math.radians(AXIS)), -math.cos(math.radians(AXIS))])
-RUNS = [((45, 1038), (25, 1084)), ((32, 1118), (68, 1136)), ((102, 1170), (140, 1187)), ((94, 938), (72, 983)), ((130, 921), (166, 938)), ((209, 948), (245, 966)), ((247, 1012), (217, 1070)), ((202, 1100), (174, 1160))]      # the old ditches' railings: an island each, a city at both ends
+RUNS = [((45, 1038), (25, 1084)), ((32, 1118), (68, 1136)), ((102, 1170), (140, 1187)), ((94, 938), (72, 983)), ((130, 921), (166, 938)), ((209, 948), (245, 966)), ((247, 1012), (217, 1070)), ((202, 1100), (174, 1160)), ((-22, 1131), (-11, 1149)), ((21, 1179), (36, 1187))]      # the old ditches' railings: an island each, a city at both ends
 RISE = .34
+RIVER = (4.0, 1167.0)      # where the ride turns to the river: a third fountain on a round island, a balustrade with two cities each side of it (the last two of RUNS)
 HOTELS = ((172.1, 863.6), (266.6, 909.1))      # the twin palaces: the middle of each front
 RIDE_N = [(320, 941.5), (298.3, 936.2), (283, 933), (269, 929.8), (254, 926.5), (239.7, 923.4), (225, 919.5), (210.8, 915.6), (196, 911), (182.1, 906.9), (167, 903), (152.7, 900.6), (138, 899), (123, 899), (108, 903), (94.9, 909.3)]      # the ride past them
 GREENS = (((88, 884), (56, 907)), ((34, 917), (-6, 922)))
-def isle(m, a, b, hw, L, far, pave=None, step=3.0):      # a kerbed island from a to b, round at its ends, cut to the land
+def isle(m, a, b, hw, L, far, up=0, step=3.0, e_=0):      # a kerbed island from a to b, round at its ends, cut to the land
     a, b = np.array(a, float), np.array(b, float); u = (b - a) / np.linalg.norm(b - a); v = np.array([-u[1], u[0]]); T = np.linalg.norm(b - a); n = max(4, int((T + 2 * hw) / (step if not far else step * 2))); S = []
-    for i in range(n + 1): t = -hw + (T + 2 * hw) * (.5 - .5 * math.cos(math.pi * i / n)); e = min(hw, max(0, -t, t - T)); S.append((t, max(.02, hw * (1 - (e / hw) ** (2 if hw < 6 else 3)) ** .5)))
-    pt = lambda t, s, d=0: (lambda q: (q[0] - OB[0], L(*q) + RISE + d, q[1] - OB[1]))(a + u * t + v * s)
+    for i in range(n + 1): t = -hw + (T + 2 * hw) * (.5 - .5 * math.cos(math.pi * i / n)); e = min(hw, max(0, -t, t - T)); S.append((t, max(.02, hw * (1 - (e / hw) ** (e_ or (2 if hw < 6 else 3))) ** .5)))
+    pt = lambda t, s, d=0: (lambda q: (q[0] - OB[0], L(*q) + RISE + up + d, q[1] - OB[1]))(a + u * t + v * s)
     k = 3 if hw > 6 else 1; G = np.random.default_rng(int(T * 7))
     for (t0, w0), (t1, w1) in zip(S, S[1:]):
         for q in (-1, 1):
@@ -324,6 +325,7 @@ def isles(L):
         m = M(54); a, b = np.array(OB) - AX * (SHIFT + 24), np.array(OB) + AX * (SHIFT + 24); isle(m, a + AX * 20, b - AX * 20, 21, L, far, step=5)
         for p, q in RUNS:
             isle(m, p, q, 4.3, L, far)
+        isle(m, (RIVER[0] - .5, RIVER[1]), (RIVER[0] + .5, RIVER[1]), 13.5, L, far, .25, step=1.5, e_=2)
         for p, q in GREENS: isle(m, p, q, 6.2, L, far)
         for r in ((60, 1010), (170, 1090), (215, 1040), (165, 1010 - 45), (120, 1150)): isle(m, (r[0] - 3, r[1] - 1.4), (r[0] + 3, r[1] + 1.4), 2.6, L, far)      # refuges with a lamp
         return m
@@ -379,21 +381,23 @@ def hotel(far):      # one of the twin palaces: an arcade, a colonnade over it, 
     for i in range(k): x = -32 + 64 * (i + .5) / k * 1.0; m.rod((x, H1 + .9, -.2), (x, H1 + 3.4, -2.2), .05, .04, 4, GILT); [m.quad((x, H1 + 3.3 - j * .7, -2.1 + j * .5), (x, H1 + 3.3 - (j + 1) * .7, -2.1 + (j + 1) * .5), (x, H1 + .9 - (j + 1) * .6, -2.1 + (j + 1) * .5), (x, H1 + .9 - j * .6, -2.1 + j * .5), (RED, WHITE, BLUE)[j], .25, both=True) for j in range(3)]
     lx(m, -L - 1, L + 1, -4, .02, -4.6, 1, LIMD); [lx(m, a, b, .02, .95, -4.6, -4.2, LIML) for a, b in ((-L - 1, -34), (-30, -4), (4, 30), (34, L + 1))]
     light(m, lambda x, y, z: (.36 - .22 * min(1, max(0, y) / 8)) if y < 8.4 else (.34 - .18 * min(1, (y - 8.4) / 11)) if y < 19.7 else .20 - .08 * (y - 19.7) / 6 if z < 8 else .03, 0); return m
-def bank(L):      # the slope below the palaces, planted: a hedge at the top, bands of flowers, mown grass down to the pavement; cut to the land, clear of the ride
-    RIDE = np.array(RIDE_N)
+def bank(L):      # the ground before the western palace stands three metres over the street: a garden level with its terrace, held by a stone wall along the pavement
+    RIDE = np.array(RIDE_N); Y1 = 40.22
     def f(far):
-        m = M(58); b = math.radians(205.7); o, v = np.array([math.sin(b), -math.cos(b)]), np.array([math.cos(b), math.sin(b)]); st = 2.0 if not far else 4.0; G = np.random.default_rng(12); at = lambda q: (q[0] - OB[0], L(*q) + .2, q[1] - OB[1])
-        for H in HOTELS:
-            H = np.array(H)
-            for i in range(int(100 / st)):
-                t = -50 + i * st
-                for k in range(int(12 / 1.5)):
-                    d = 4.4 + k * 1.5; q = [H + v * a + o * e for a, e in ((t, d), (t + st, d), (t + st, d + 1.5), (t, d + 1.5))]
-                    if min(np.hypot(*(RIDE - q[2]).T).min(), np.hypot(*(RIDE - q[3]).T).min()) < 14.6: continue
-                    top(m, [at(z) for z in q], rgb('#5c7a3a' if (i // 2) % 2 else '#547135') * G.uniform(.94, 1.06), .10)
-                    if k in (2, 5) and abs(t) > 6:
-                        for j in range(3 if not far else 1): p = q[0] + v * (j + .5) * st / (3 if not far else 1) + o * G.uniform(.3, 1.2); X, Y, Z = at(p); m.lathe(X, Y - .1, Z, [(.12, 0), (.5 if not far else 1.0, .3), (.05, .55)], 5 if not far else 4, (BLUE if k == 0 else '#d8404a', WHITE, '#e8b84a')[(i // 3) % 3], .16)
-                if abs(t) > 5: p = H + v * (t + st / 2) + o * 5.0; X, Y, Z = at(p); m.box(X, Y - .3, Z, st + .1, 1.1, .8, GREEN, yaw=-b - math.pi, glow=.06)
+        m = M(58); b = math.radians(205.7); o, v, H = np.array([math.sin(b), -math.cos(b)]), np.array([math.cos(b), math.sin(b)]), np.array(HOTELS[0]); st = 4.0; G = np.random.default_rng(12); P3 = lambda q, y: (q[0] - OB[0], y, q[1] - OB[1])
+        def edge(a):      # how far out the wall stands: 15.2 m from the ride
+            d = 6.0
+            while d < 30 and np.hypot(*(RIDE_F - (H + v * a + o * d)).T).min() > 15.2: d += .25
+            return d
+        RIDE_F = np.concatenate([RIDE[:-1] + (RIDE[1:] - RIDE[:-1]) * t for t in np.linspace(0, 1, 9)[:-1]]); T = np.arange(-49, 49.1, 3.5); E = [edge(a) for a in T]; E = np.convolve([E[0], *E, E[-1]], [.25, .5, .25], 'valid')
+        for a, c, d, e in zip(T, T[1:], E, E[1:]):
+            p, q = H + v * a + o * d, H + v * c + o * e; F = [4.4, 4.4 + (d - 4.4) * .22, 4.4 + (d - 4.4) * .5, 4.4 + (d - 4.4) * .8, d - .5]; K_ = [4.4, 4.4 + (e - 4.4) * .22, 4.4 + (e - 4.4) * .5, 4.4 + (e - 4.4) * .8, e - .5]
+            for k in range(4): top(m, [P3(H + v * a + o * F[k], Y1), P3(H + v * c + o * K_[k], Y1), P3(H + v * c + o * K_[k + 1], Y1), P3(H + v * a + o * F[k + 1], Y1)], '#5f7f3c' if k != 1 else '#4f6d33', .10)
+            for y0, y1, w, c_, g in ((36.2, 37.8, .12, LIMD, .22), (37.8, 40.35, 0, LIME, .20), (40.35, 40.6, .14, LIML, .12)): A = [P3(p + o * w, y0), P3(q + o * w, y0), P3(q + o * w, y1), P3(p + o * w, y1)]; m.quad(*A, c_, g, both=True); top(m, [P3(p + o * w, y1), P3(q + o * w, y1), P3(q - o * .55, y1), P3(p - o * .55, y1)], LIML, .1)
+            u = (q - p) / np.linalg.norm(q - p); yaw = math.atan2(-u[1], u[0]); m.box(p[0] - OB[0], 36.2, p[1] - OB[1], .9, 4.7, .8, LIMD, yaw=yaw, glow=.18); m.box(p[0] - OB[0], 40.9, p[1] - OB[1], 1.1, .2, 1.0, LIML, yaw=yaw, glow=.12)
+            for i in range(9 if not far else 3):      # flowers along the wall
+                z = p + (q - p) * (i + .5) / (9 if not far else 3) - o * G.uniform(.9, 1.7); m.lathe(z[0] - OB[0], Y1, z[1] - OB[1], [(.12, 0), (.4 if not far else .8, .45), (.05, .8)], 5 if not far else 4, ('#4a62c0', WHITE, '#d8404a')[i // (3 if not far else 1) % 3], .2)
+        for a, d in ((T[0], E[0]), (T[-1], E[-1])): p, q = H + v * a + o * d, H + v * a; m.quad(P3(p, 36.2), P3(q, 36.2), P3(q, 40.5), P3(p, 40.5), LIME, .15, both=True)
         return m
     return f
 def archface_glow(m, half, spr, z, n):
