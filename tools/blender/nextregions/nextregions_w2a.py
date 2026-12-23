@@ -4,8 +4,8 @@ Same helpers, axes and rules as nextregions.py beside it: +Y is the front, a pie
   hunza    kk_pul (the rope-and-plank bridge, 180 m along x, its ends at z 0), kk_tunnel (the last tunnel's mouth: the road starts in it), kk_parapet (8 m of white blocks and rails along the drop), kk_gabion (6 m of wire baskets), kk_truck, kk_truckb (cargo trucks, tall prow, plain
            bright panels), kk_jeep, kk_naav (a wooden lake boat), kk_ghat (a landing stage), kk_dukan (dried fruit at the roadside), kk_chai (rope beds and a kettle), kk_khubani (apricots drying on trays), kk_drishya (the viewpoint's rail), kk_board (a green sign, blank), kk_mile (a kilometre stone), kk_khamba (a power pole),
            kk_burj (a watch-house of stone and timber on its rock), kk_gilas (a glacier's tongue at a tenth of its size, grey with rubble, rising 235 m with its valley: place with scale 10 and yAbs the ground's height at its snout), kk_cairn, kk_bench
-  songkul  sk_boz (a white felt yurt, a plain red strip), sk_boz2 (a grey one, its stovepipe), sk_kerege (a yurt going up: lattice, roof poles, ring), sk_vagon (the herder's blue and white wagon), sk_kashaa (a round corral, 18 m), sk_at (four saddled horses at a rail), sk_at1 (one saddled horse), sk_chabandes (three herders on horseback), sk_tash, sk_tash2 (broken outcrops), sk_shagyl, sk_shagyl2 (15 m of a stream's stones and gravel, along x), sk_koprue (a plank bridge's rails and
-           beams, 14 m along y: the road runs through), sk_ashuu (the pass's marker), sk_dasturkon (a low table laid out on the grass), sk_tezek (a stack of dried fuel under a sheet), sk_gaz (an old blue lorry), sk_ural (a motorcycle and sidecar), sk_bak (a churn, a trough, a wash stand), sk_board (a blue sign, blank), sk_kazyk (a wooden road post), sk_cairn, sk_aara (beehives)
+  songkul  sk_boz (a white felt yurt, a plain red strip), sk_boz2 (a grey one, its stovepipe), sk_kerege (a yurt going up: lattice, roof poles, ring), sk_vagon (the herder's blue and white wagon), sk_kashaa (a round corral, 18 m), sk_at (four saddled horses at a rail), sk_at1 (one saddled horse), sk_chabandes (three herders on horseback), sk_tash, sk_tash2 (broken outcrops), sk_shagyl, sk_shagyl2 (15 m of a stream's stones and gravel, along x), sk_koprue (3.5 m of a plank bridge
+           along y, the road runs through: set them in a row), sk_ashuu (the pass's marker), sk_dasturkon (a low table laid out on the grass), sk_tezek (a stack of dried fuel under a sheet), sk_gaz (an old blue lorry), sk_ural (a motorcycle and sidecar), sk_bak (a churn, a trough, a wash stand), sk_board (a blue sign, blank), sk_kazyk (a wooden road post), sk_cairn, sk_aara (beehives)
 
     python3 tools/blender/nextregions/nextregions_w2a.py [kit]        look: python3 tools/polish/models.py models/nextregions/hunza.json out.jpg kk_truck,40,10 …
 """
@@ -255,13 +255,14 @@ def tash_(name, sd, big):
     def f(lod):
         """a broken outcrop: a few big angular blocks, smaller ones fallen round them"""
         M = new(name, lod); R = random.Random(sd); C = ('#8b8478', '#9b9386', '#7b7469')
-        for x, y, r, h in big: rock(M, x, y, [(-.8, r * 1.15), (h * .25, r), (h * .7, r * .86), (h, r * .5)], [(h * .5, R.choice(C)), (99, R.choice(C))], R.random(), 13 if lod < 2 else 8, 2 if lod < 2 else 1, .16, R.uniform(.65, .95), R.uniform(0, 6), (R.uniform(-.12, .12), R.uniform(-.1, .1)), .05, 4, .2, ragged=.3, sides=5)
+        for x, y, r, h in big: rock(M, x, y, [(-2.4, r * 1.25), (h * .25, r), (h * .7, r * .86), (h, r * .5)], [(h * .5, R.choice(C)), (99, R.choice(C))], R.random(), 13 if lod < 2 else 8, 2 if lod < 2 else 1, .16, R.uniform(.65, .95), R.uniform(0, 6), (R.uniform(-.12, .12), R.uniform(-.1, .1)), .05, 4, .2, ragged=.3, sides=5)
         boulders(M, [(R.uniform(-5.5, 5.5), R.uniform(-3.5, 3.5), R.uniform(.25, .8)) for _ in range(L2(lod, 12, 5))], C, sd + 1, lod); return M
     return f
 def koprue(lod):
-    M = new('koprue', lod); R = random.Random(3)
-    for s in (-1, 1): bar(M, (s * 3.5, -7, -.3), (s * 3.5, 7, -.3), .24, '#6a5440', L2(lod, 8, 5)); [bx(M, s * 3.55 - .09, s * 3.55 + .09, y - .09, y + .09, -.5, 1.05, '#7a6450') for y in (-6.6, -3.3, 0, 3.3, 6.6)]; [bar(M, (s * 3.55, -6.9, z), (s * 3.55, 6.9, z), .07, '#9a8468', L2(lod, 6, 4)) for z in (.5, .98)]; bx(M, s * 3.2 - .12, s * 3.2 + .12, -7, 7, .02, .2, '#8a7458')
-    N = L2(lod, 44, 14); [bx(M, -3.3 + R.uniform(-.1, .1), 3.3 + R.uniform(-.1, .1), -7 + 14 * i / N + .015, -7 + 14 * (i + 1) / N - .015, -.12, .025 + R.uniform(0, .012), R.choice(('#9a8468', '#8a7458', '#a8927a', '#82705a'))) for i in range(N)]; [wall(M, -3.9, 3.9, *sorted((s * 7, s * 8)), -.1, GREY, 5 + s, *L2(lod, (.9, 3), (3, 2))) if 0 else bx(M, -3.9, 3.9, *sorted((s * 6.9, s * 7.8)), -3, -.14, '#8f8a80') for s in (-1, 1)]; return M
+    """3.5 m of a plank bridge, along y: short, so that a row of them follows the road's grade"""
+    M = new('koprue', lod); R = random.Random(3); h = 1.75
+    for s in (-1, 1): bar(M, (s * 3.5, -h, -.34), (s * 3.5, h, -.34), .22, '#6a5440', L2(lod, 8, 5)); bx(M, s * 3.55 - .09, s * 3.55 + .09, -.09, .09, -.9, 1.08, '#7a6450'); [bar(M, (s * 3.55, -h, z), (s * 3.55, h, z), .07, '#9a8468', L2(lod, 6, 4)) for z in (.5, .98)]; bx(M, s * 3.2 - .12, s * 3.2 + .12, -h, h, .02, .2, '#8a7458')
+    N = L2(lod, 11, 5); [bx(M, -3.3 + R.uniform(-.08, .08), 3.3 + R.uniform(-.08, .08), -h + 2 * h * i / N + .012, -h + 2 * h * (i + 1) / N - .012, -.14, .02 + R.uniform(0, .012), R.choice(('#9a8468', '#8a7458', '#a8927a', '#82705a'))) for i in range(N)]; return M
 def ashuu(lod):
     """the pass's marker: a tapered white pillar with a blue band and a blank plate, on two steps, stones heaped round"""
     M = new('ashuu', lod); bx(M, -1.5, 1.5, -1.5, 1.5, -.5, .22, '#b0aaa0'); bx(M, -1.05, 1.05, -1.05, 1.05, .22, .48, '#c0bab0'); q = lambda r, z: [(r, -r * .7, z), (r, r * .7, z), (-r, r * .7, z), (-r, -r * .7, z)]

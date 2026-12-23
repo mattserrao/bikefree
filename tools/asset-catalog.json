@@ -37358,8 +37358,8 @@
    "kit": "models/nextregions/songkul.json",
    "kind": "landmark",
    "lods": [
-    776,
-    388
+    260,
+    160
    ],
    "format": "bikefree-scenery-1",
    "users": [

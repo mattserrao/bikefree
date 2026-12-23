@@ -1024,7 +1024,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `sk_kashaa` | nextregions/songkul.json | 1134 / 454 | songkul |
 | `sk_kazyk` | nextregions/songkul.json | 24 / 24 | songkul |
 | `sk_kerege` | nextregions/songkul.json | 2016 / 992 | songkul |
-| `sk_koprue` | nextregions/songkul.json | 776 / 388 | songkul |
+| `sk_koprue` | nextregions/songkul.json | 260 / 160 | songkul |
 | `sk_shagyl` | nextregions/songkul.json | 660 / 228 | songkul |
 | `sk_shagyl2` | nextregions/songkul.json | 660 / 228 | songkul |
 | `sk_tash` | nextregions/songkul.json | 1263 / 378 | songkul |

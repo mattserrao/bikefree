@@ -113,7 +113,7 @@ def songkul():
     for c in S['raceDay']['crowd']: c['barrier'] = False      # (a few dozen herders and their guests, not a stadium)
     S['boards'] = boards(KG, ('info', 60, 'Jailoo Gravel', (f'Song-Köl {FIN / 1000:.1f} km',)), ('info', HP - 160, 'Moldo-Ashuu', ('10,5 km', '3225 m')), *[('info', m, 'Moldo-Ashuu', (f'{(PASS - m) / 1000:.0f} km',)) for m in (9700, 12700, 15700)], ('col', PASS - 14, 'Moldo-Ashuu', 3225), ('info', 21200, 'Song-Köl', ('10 km',)), ('info', 29760, 'Song-Köl', ()))
     P = S['place']
-    P += [put('sk_koprue', m, 'right', 0, facing='along', overRoad=True, pinned=True, clearM=0, roadYM=.04, keep=True) for m in (28, 42, BR2 - 14, BR2, BR2 + 14)]
+    P += [put('sk_koprue', m, 'right', 0, facing='along', overRoad=True, pinned=True, clearM=0, roadYM=.145, keep=True) for m in [22 + 3.5 * k for k in range(8)] + [BR2 - 21 + 3.5 * k for k in range(13)]]
     # the valley: wagons and hives in the grass, a lorry of hay
     P += things('sk_vagon', [(640, 'right', 15), (2760, 'left', 14), (3860, 'right', 13), (6250, 'left', 13), (19650, 'right', 18), (24600, 'left', 20)], 6, rot=8) + things('sk_aara', [(655, 'right', 24), (2780, 'left', 22), (3845, 'right', 22), (6262, 'left', 20)], 5)
     P += [put('sk_gaz', m, sd, 7, facing='along', rot=rt, clearM=4) for m, sd, rt in ((HER - 180, 'left', 0), (5700, 'right', 175), (21950, 'left', 5), (CAMP + 60, 'right', 170))] + [put('sk_ural', m, sd, 7, facing='along', rot=rt, clearM=2) for m, sd, rt in ((HER - 60, 'right', 180), (VIEW + 30, 'right', 180), (PASS + 40, 'left', 10), (CAMP + 20, 'left', 20))]
@@ -121,7 +121,7 @@ def songkul():
     P += [put('sk_ashuu', PASS + 6, 'right', 10, clearM=4), put('sk_cairn', PASS + 26, 'right', 9, clearM=2), put('sk_cairn', PASS + 34, 'right', 13, clearM=2), put('sk_cairn', PASS - 30, 'left', 9, clearM=2), put('sk_at', PASS + 60, 'right', 15, clearM=5, rot=-20)]
     P += things('sk_cairn', [(VIEW - 14, 'right', 8), (9120, 'right', 7), (12050, 'right', 7)], 2)
     P += things('sk_vagon', [(10450, 'left', 9), (13050, 'right', 10)], 5) + things('sk_at', [(9080, 'right', 11), (VIEW + 6, 'left', 13)], 4) + things('sk_dasturkon', [(9104, 'right', 8), (14040, 'left', 8)], 2) + things('sk_boz', [(9120, 'right', 12), (14060, 'left', 12), (VIEW - 26, 'left', 13)], 4)
-    P += [put('sk_tash' if k % 3 else 'sk_tash2', m, ('left', 'right')[(k * 5 + k // 3) % 2], 10 + (k * 7) % 9, clearM=5, rot=(k * 67) % 360) for k, m in enumerate((2300, 4400, 6500, 7700, 8450, 9500, 9900, 10900, 11350, 11850, 12300, 12800, 13400, 13900, 15200, 15650, 16200, 16800, 17300, 18300, 19250, 21100, 22050, 24250, 26000, 27100))]
+    P += [put('sk_tash' if k % 3 else 'sk_tash2', m, ('left', 'right')[(k * 5 + k // 3) % 2], 10 + (k * 7) % 9, clearM=5, rot=(k * 67) % 360) for k, m in enumerate((2300, 4400, 6500, 7700, 8450, 9650, 10100, 10900, 11350, 11850, 12300, 12800, 13400, 13900, 15200, 15650, 16200, 16800, 17300, 18300, 19250, 21100, 22050, 24250, 26000, 27100))]
     # summer camps on the steppe, each its own: (metre, side, how far off, yurts)
     def camp(m, sd, far, n, *extra):
         for k in range(n): P.append(put(('sk_boz', 'sk_boz', 'sk_boz2')[k % 3], m + (k - (n - 1) / 2) * 13, sd, far + (k % 2) * 7, clearM=5, rot=R.choice((-14, 0, 10, 18))))
