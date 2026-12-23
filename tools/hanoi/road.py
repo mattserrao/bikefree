@@ -34,7 +34,17 @@ SKIP = {18.7, 304.8, 3247.9, 3406.4, 3477.3, 8313.2, 9901.8, 15876.1, 17927.3, 8
 
 
 TWICE = [(490, 544), (15770, 15846), (15902, 15982), (16010, 16440), (18574, 18626)]      # where the lap meets itself: nothing stands there
-CROSS = [(508.6, 523.4), (18592.6, 18607.4)]      # (the two streets of the old quarter that are ridden across: each one's kerbs open for the other)
+CROSS = [(509.2, 513.0, 518.8, 520.9), (18595.7, 18597.9, 18603.6, 18605.9)]      # (the two streets of the old quarter that are ridden across, 74° to each other: where its right or left kerb meets the other's, and where each goes on)
+
+
+def corners():
+    out = []
+    for q in ST:
+        a, b, l, wl, bl, r, wr, br = q; hit = next((c for c in CROSS if a < c[0] and c[3] < b), None)
+        if not hit: out.append(q); continue
+        first = 'R' if hit[0] < 600 else 'L'; side = {'R': (3.55, wl + .25, bl, 3.5, 0, 'none'), 'L': (3.5, 0, 'none', 3.55, wr + .25, br)}      # (the side named has stopped already, or not begun)
+        out += [(a, hit[0], *q[2:]), (hit[0], hit[1], *side[first]), (hit[2], hit[3], *side['L' if first == 'R' else 'R']), (hit[3], b, *q[2:])]
+    return out
 
 
 def at(s): return next(q for q in ST if q[0] <= s < q[1])
@@ -52,7 +62,7 @@ def apply(S, api):
         if any(a - 14 < s < b + 14 for a, b in TWICE if b - a > 100 or b - a < 40): continue
         seen.append((s, sd)); streets.append({'s': s, 'side': sd, 'name': q['name'], 'hw': min(q['hw'], 5.2), 'L': q['L'], 'way': q['way'], 'cars': 0, **({'one': 1} if q['one'] else {})})
     S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'chunkM': 640, 'asphalt': '#77756f', 'walk': '#a49a8c', 'kerb': '#b8b0a2', 'stone': '#9f9486', 'junctions': [], 'crossings': [330, 853, 1250, 1952, 2540, 3440, 8365, 9880, 10854, 11874, 16838, 17254, 17795, 18194, 18525], 'streets': streets,
-                   'stretches': [{'fromM': a, 'toM': min(b, END), 'left': l, 'walkL': wl, 'beyondL': bl, 'right': r, 'walkR': wr, 'beyondR': br} for a0, b0, l, wl, bl, r, wr, br in ST if wl or wr for a, b in cut(a0, min(b0, END), CROSS)], 'stops': [16392, *(m for q in CROSS for m in q)],
+                   'stretches': [{'fromM': a, 'toM': min(b, END), 'left': l, 'walkL': wl, 'beyondL': bl, 'right': r, 'walkR': wr, 'beyondR': br} for a0, b0, l, wl, bl, r, wr, br in corners() if wl or wr for a, b in [(a0, min(b0, END))]], 'stops': [16392, *(m for q in CROSS for m in q)],
                    'lines': [{'fromM': a, 'toM': b, 'lat': 0, 'on': 3, 'every': 12, 'w': .12} for a, b in ((1260, 2080), (2570, 11000), (16440, 17670))]}
     S['andenes']['zones'] = []; S['paving'] = []; S['streetFurniture'] = False; S['roadStub'] = {'lengthM': 4, 'markings': 'it'}; S.pop('poles', None); S['verge'].update(poles=[], posts=[])
     S['groundMesh'] = {'fineCells': 32, 'fineRoad': True, 'easeM': [8, 18]}

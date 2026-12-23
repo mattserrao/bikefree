@@ -221,6 +221,65 @@ for k in range(3): thing(f'gomsu{k}', 260, 0)(mosaic(k))
 def denhat(far): m = M(55); m.box(0, .02, 0, .5, .12, .2, IRON); m.box(0, .14, 0, .42, .03, .14, WARM, glow=1); return m      # a lamp in the ground before the wall
 
 
+# ---------------------------------------------------------------------------------------------------------------- painted end walls, vines, the night market, the footbridge
+def flat(m, pts, z, col, glow=.10):      # a shape on a wall, fan from its first corner; x is as the viewer sees it
+    P = [(-x, y, z) for x, y in pts]; n = len(P); a = sum(P[i][0] * P[(i + 1) % n][1] - P[(i + 1) % n][0] * P[i][1] for i in range(n)); o = [(0, j, j + 1) if a < 0 else (0, j + 1, j) for j in range(1, n - 1)]; m.add(P, [(0, 0, -1)] * n, rgb(col), [k for t in o for k in t], glow)
+def disc(m, x, y, r, z, col, s=18, ry=None, a0=0, a1=2 * math.pi, glow=.10): flat(m, [(x, y)] * (a1 - a0 < 6.2) + [(x + r * math.cos(t), y + (ry or r) * math.sin(t)) for t in np.linspace(a0, a1, s + (a1 - a0 < 6.2), endpoint=a1 - a0 < 6.2)], z, col, glow)
+def petal(m, x, y, L, w, a, z, col): u, v = np.array([math.cos(a), math.sin(a)]), np.array([-math.sin(a), math.cos(a)]); flat(m, [tuple(np.array([x, y]) + u * L * t + v * w * k) for t, k in ((0, 0), (.3, .8), (.6, 1), (.85, .5), (1, 0), (.85, -.5), (.6, -1), (.3, -.8))], z, col)
+def mural(kind, W, H):      # a street painting on a house's end, its foot 1.1 m up; what it shows is invented
+    def f(far):
+        m = M(70 + kind); s = 18 if not far else 9; Y = 1.1; w = W / 2; B = [('#1f5f7a', '#2f7f94'), ('#e8b45a', '#d98a4a'), ('#24406a', '#3a5f8a'), ('#7fb0a0', '#5a9080')][kind]; face(m, -w - .14, w + .14, Y - .14, Y + H + .14, -.01, '#efe6d2', .10)
+        n = 6 if not far else 2; [face(m, -w, w, Y + H * i / n, Y + H * (i + 1) / n, -.03, tuple(rgb(B[0]) * (1 - i / n) + rgb(B[1]) * (i / n)), .10) for i in range(n)]
+        if kind == 0:      # lotus on a pond at night
+            disc(m, w * .4, Y + H * .82, W * .13, -.05, '#f7ecc0', s, glow=.4)
+            for x, y, r in ((-.55, .16, .30), (.35, .10, .36), (.0, .27, .24)): disc(m, x * w, Y + y * H, r * w * 1.2, -.05, '#2f7a4a', s, r * w * .45); disc(m, x * w, Y + y * H, r * w * .9, -.06, '#46965a', s, r * w * .3)
+            for x, y, k in ((-.42, .52, 1), (.38, .42, .8), (.05, .68, .62)): flat(m, [(x * w - .05, Y + .12 * H), (x * w + .05, Y + .12 * H), (x * w + .04, Y + y * H), (x * w - .04, Y + y * H)], -.055, '#2f7a4a'); [petal(m, x * w, Y + y * H, W * .24 * k, W * .055 * k, math.pi / 2 + i * .46, -.07 - .004 * (3 - abs(i)), ['#fbd3dc', '#f2a0b8', '#e0718f', '#c9587a'][abs(i)]) for i in (-3, 3, -2, 2, -1, 1, 0)]
+        elif kind == 1:      # the old street: roofs in rows, a bicycle seller's hat, the sun
+            disc(m, -w * .35, Y + H * .74, W * .17, -.05, '#f2553a', s, glow=.25)
+            for j, (y, c, d) in enumerate(((.50, '#a8573c', '#e8d3a0'), (.30, '#8a4030', '#d9b46a'), (.10, '#6b2f28', '#c98f52'))):
+                k = 3 + j % 2
+                for i in range(k): x0, x1 = -w + W * i / k, -w + W * (i + 1) / k; top = Y + (y + .06 * ((i + j) % 2)) * H; flat(m, [(x0, Y + (y - .10) * H), (x1, Y + (y - .10) * H), (x1, top), (x0, top)], -.06 - j * .012, d); flat(m, [(x0 - .02, top), (x1 + .02, top), (x1 - .12 * W / k, top + .10 * H), (x0 + .12 * W / k, top + .10 * H)], -.062 - j * .012, c); [flat(m, [(x0 + q * (x1 - x0) - .06 * W, top - .12 * H), (x0 + q * (x1 - x0) + .06 * W, top - .12 * H), (x0 + q * (x1 - x0) + .06 * W, top - .04 * H), (x0 + q * (x1 - x0) - .06 * W, top - .04 * H)], -.064 - j * .012, '#5a2f24' if (i + j) % 2 else '#ffd98a', .3) for q in ((.5,) if k > 3 else (.28, .72))]
+        elif kind == 2:      # two carp in curling waves
+            for j in range(4): [disc(m, -w + W * (i + .5 * (j % 2)) / 3, Y + H * (.04 + j * .085), W * .19 * (1 - q * .27), -.05 - .012 * (3 - j) - q * .003, ['#d9ece6', '#2f7f94', '#8ac4c8'][q], s, None, 0, math.pi) for i in range(4) if abs(-w + W * (i + .5 * (j % 2)) / 3) < w * .82 for q in range(3)]
+            for x, y, a, c in ((-.18, .56, .9, '#f2743a'), (.24, .78, 2.5, '#f4efe0')):
+                k = W * .30; petal(m, x * w, Y + y * H, k * 1.35, k * .30, a, -.12, c); [petal(m, x * w, Y + y * H, k * .5, k * .13, a + math.pi + q * .5, -.118, c) for q in (-1, 1)]; ex, ey = x * w + math.cos(a) * k * 1.08, Y + y * H + math.sin(a) * k * 1.08; disc(m, ex, ey, k * .06, -.125, '#1c1d20', 8); [disc(m, x * w + math.cos(a) * k * q, Y + y * H + math.sin(a) * k * q, k * .13, -.123, '#c9402e', 8) for q in (.42, .72)]
+        else:      # herons over bamboo
+            for x in (-.78, -.6, .66, .82): [flat(m, [(x * w - .06, Y + H * i / 6 + .02), (x * w + .06, Y + H * i / 6 + .02), (x * w + .06, Y + H * (i + 1) / 6 - .02), (x * w - .06, Y + H * (i + 1) / 6 - .02)], -.05, '#2f5f3a') for i in range(6)]; [petal(m, x * w, Y + H * (.35 + .13 * i), W * .20, W * .025, (2.7 if i % 2 else .5) - .5 * (i % 3), -.055, '#3f7a48') for i in range(5)]
+            for x, y, k, q in ((-.05, .62, 1, 1), (.12, .36, .75, -1)): X, V, u = x * w, Y + y * H, W * .30 * k; flat(m, [(X - u * .5 * q, V), (X, V + u * .12), (X + u * .6 * q, V + u * .22), (X + u * .5 * q, V + u * .05), (X, V - u * .10)][::1], -.07, '#f7f3e8'); flat(m, [(X - u * .1 * q, V + u * .05), (X - u * .75 * q, V + u * .85), (X + u * .15 * q, V + u * .12)], -.072, '#f7f3e8'); flat(m, [(X + u * .1 * q, V + u * .08), (X + u * .35 * q, V + u * .95), (X + u * .32 * q, V + u * .15)], -.073, '#e0ddd0'); flat(m, [(X + u * .55 * q, V + u * .2), (X + u * .95 * q, V + u * .16), (X + u * .56 * q, V + u * .12)], -.074, '#e8743a')
+        m.box(0, Y + H + .35, -.32, .7, .07, .16, IRON); m.box(0, Y + H + .32, -.32, .6, .04, .12, WARM, glow=1); return m
+    return f
+for k in range(4): thing(f'tranh{k}', 240, 0, [6, '#ffe0b0', .45])(mural(k, 5.0, 5.4)); thing(f'tranhh{k}', 240, 0, [5, '#ffe0b0', .4])(mural(k, 2.5, 5.0))
+@thing('hoagiay', 200, 0)
+def hoagiay(far):      # bougainvillea down a wall from the roof
+    m = M(80); R = m.R; m.rod((.1, 0, -.12), (-.1, 6.6, -.15), .06, .04, 5, '#5a4636'); m.lathe(0, 0, -.35, [(.26, 0), (.34, .4), (.3, .44)], 8, '#a8583a')
+    for i in range(130 if not far else 34): t = R.random() ** .7; y = 1.6 + 5.6 * t; x = R.normal() * (.25 + .55 * t); m.ball(max(-1.1, min(1.1, x)), y, -.16 - .22 * R.random(), (.15 if not far else .3) * R.uniform(.8, 1.25), ['#d9307a', '#e8559a', '#c22a6a', '#3f7038', '#4a8040'][int(R.integers(5))], 5, .06, sy=.8)
+    return m
+@thing('sapden', 190, .5, [11, '#ff9a5a', 1])
+def sapden(far):      # the lantern maker's stall: a rack of them, all lit
+    m = M(81); s = 9 if not far else 5; m.box(0, 0, .5, 3.4, .8, .8, WOOD)
+    for q in (-1, 1): m.rod((q * 1.7, 0, .9), (q * 1.7, 3.2, .9), .04, .04, 4, '#6b4a30'); m.rod((q * 1.7, 0, -.4), (q * 1.7, 3.0, -.4), .04, .04, 4, '#6b4a30')
+    for z, y in ((.9, 3.2), (-.4, 3.0)): m.rod((-1.7, y, z), (1.7, y, z), .03, .03, 4, '#6b4a30')
+    for j, (y, z, k) in enumerate(((2.55, -.4, 6), (2.1, .85, 5), (1.5, .85, 6))): [silk(m, -1.4 + 2.8 * i / (k - 1), y - .12 * (i % 2), z, .24 if j else .28, SILK[(i * 2 + j * 3) % 9], s) for i in range(k)]
+    return m
+@thing('congcho', 420, 0, [16, '#ffb46a', 1])
+def congcho(far):      # the night market's gate, right over the road
+    m = M(82); W = 5.6
+    for q in (-1, 1): m.box(q * W, 0, 0, .55, 6.6, .55, RED, glow=.12); m.box(q * W, 0, 0, .8, .7, .8, STONE); [silk(m, q * W, 5.6 - i * 1.15, -.55, .36, ['#ffb52e', '#ff5a2e', '#ffd257'][i], 9 if not far else 5) for i in range(3)]
+    m.box(0, 5.9, 0, 2 * W + 1.2, 1.25, .4, '#7a1c1c', glow=.10); m.box(0, 7.15, 0, 2 * W + 1.8, .14, .8, GOLD, glow=.2); hiproof(m, 0, 7.25, 0, 2 * W + .8, .9, 1.0, TILE, .5, .5)
+    write(m, 'CHỢ ĐÊM', 0, 6.18, -.22, .72, '#ffe08a', 1, 6); [m.ball(-W + .3 + i * (2 * W - .6) / 18, 5.82, -.24, .06, WARM, 5, 1) for i in range(19 if not far else 0)]; return m
+@thing('cauvuot', 520, 0, [18, '#cfe4ff', .7])
+def cauvuot(far):      # a steel footbridge over the avenue: stairs at both ends, flower boxes and a line of light along it
+    m = M(83); L, H, C = 9.2, 5.9, '#3f6f8a'; m.box(0, H, 0, 2 * L + 2, .35, 2.4, '#8f9899'); m.box(0, H - .5, -1.1, 2 * L + 2, .5, .16, C, glow=.06); m.box(0, H - .5, 1.1, 2 * L + 2, .5, .16, C, glow=.06)
+    for z in (-1.15, 1.15):
+        m.box(0, H + 1.35, z, 2 * L + 2, .08, .08, C); m.box(0, H + .35, z, 2 * L + 1.6, .34, .3, '#6b4a34'); m.box(0, H - .56, z * 1.06, 2 * L + 1.8, .07, .08, '#ffe2b0', glow=1)
+        for i in range(26 if not far else 9): n = 25 if not far else 8; x = -L + 2 * L * i / n; m.ball(x, H + .82, z, .26 if not far else .5, ['#d9307a', '#3f7038', '#e8559a', '#f2a03a'][i % 4], 5, .06, sy=.8); i % 3 or m.box(x, H + .35, z, .06, 1.0, .06, C)
+    for q in (-1, 1):
+        m.box(q * (L + .2), 0, 0, .5, H, .5, '#8f9899'); n = 12 if not far else 4
+        for i in range(n): y = H * (1 - (i + 1) / n); m.box(q * (L + .5), y, 1.6 + 7.4 * (i + .5) / n, 1.5, H / n + .12, 7.4 / n + .05, '#8f9899')
+        for e in (-.75, .75): m.quad((q * (L + .5) + e, H + 1.1, 1.3), (q * (L + .5) + e, H + .2, 1.3), (q * (L + .5) + e, .2, 9), (q * (L + .5) + e, 1.1, 9), C, .05, both=True)
+    m.box(0, H - .32, -1.24, 7.4, .9, .08, '#1f4a7a', glow=.15); write(m, 'HỒ TÂY  →', 0, H - .12, -1.30, .5, '#f7f3e8', .9, 6.6); return m
+
+
 # ---------------------------------------------------------------------------------------------------------------- the sights
 def hiproof(m, x, y, z, w, d, h, col, over=.5, lift=.35, ridge=.45, glow=0):
     """a tiled roof with corners turned up"""

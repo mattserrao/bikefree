@@ -14,6 +14,6 @@ test('lanterns float on their own side, within their reach, the same every time;
   assert.equal(L.length, 100); assert.ok(L.every((q) => q.z <= -12 && q.z >= -80 && q.y === 5)); assert.deepEqual(L, planLanterns(cfg, at)); assert.equal(planLanterns(cfg, at, true).length, 50); assert.equal(planLanterns({}, at).length, 0);
 });
 test('Hanoi: nothing stands in the road but what hangs over it; other routes ask for none of this', () => {
-  const S = scene('hanoi'), Z = S.avenue.stretches; for (const q of S.street.items) { const s = q.atM, z = Z.find((v) => s >= v.fromM && s < v.toM); if (/^denlong/.test(q.asset) || !z) continue; assert.ok(q.lat > (q.side === 'left' ? z.left : z.right), `${q.asset} at ${s}: ${q.lat} m`); }
+  const S = scene('hanoi'), Z = S.avenue.stretches; for (const q of S.street.items) { const s = q.atM, z = Z.find((v) => s >= v.fromM && s < v.toM); if (/^(denlong|congcho|cauvuot)/.test(q.asset) || !z) continue; assert.ok(q.lat > (q.side === 'left' ? z.left : z.right), `${q.asset} at ${s}: ${q.lat} m`); }
   for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url))) if (/^[a-z]+\.json$/.test(f) && f !== 'hanoi.json') { const o = scene(f.slice(0, -5)); assert.ok(!o.waterLanterns || o.waterLanterns.zones, f); assert.ok(!JSON.stringify(o.cityBlocks?.zones || []).includes('"vn-') || o.cityBlocks.boards === 'vn', f); }
 });

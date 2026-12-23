@@ -11,4 +11,5 @@ def apply(S, api):
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.1, 'contrast': .08, 'warm': .35, 'lift': .01, 'sun': 1.0, 'sky': 1.0}}; S['palette'].update(water='#24406a', shallowWater='#3f5f7c', farTint='#8a88a8', farTintAmount=.3, village='#8d8a86', villageAmount=.9)
     S['atmosphere'] = {'fogNearM': 1500, 'fogFarM': 15000, 'airDensity': .00016, 'airFalloff': .0014}; S['vista']['haze'] = {'strength': .4, 'rangeM': 8000, 'falloffM': 500, 'blue': .45}; S['placeGlow'] = .95
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Lantern light', 'clouds': 'Low cloud, city glow', 'rain': 'Lanterns in the rain'}}
-    S['fireworks'] = {'atM': 60, 'side': 'left', 'lat': 0, 'reachM': 260, 'seconds': 26}; S['noGantryM'] = [983, 3070, 17150]
+    S['fireworks'] = {'atM': 60, 'side': 'left', 'lat': 0, 'reachM': 260, 'seconds': 26}; S['treeTileM'] = 512      # (fewer, larger tiles of wild trees: they were 85 draws at the start)
+    S['noGantryM'] = [983, 3070, 17150]
