@@ -26,7 +26,7 @@ export class CityHaze {
         void main() {
           vec3 A = position, B = aTo; float kind = aR.z; vQ = aQ; vC = aC; vK = vec2(kind, aR.w); vec3 wp;
           if (kind < .5 || kind > 1.5) { float r = aR.x, t = 0.; if (kind > 1.5) { t = fract(aR.w + uT * .045); float e = 1. - pow(1. - t, 1.6); A = mix(A, B, vec3(t * t, e, t * t)); r = mix(aR.x, aR.y, sqrt(t)); A.x += sin(aR.w * 40. + t * 5.) * r * .22; vC.a *= smoothstep(0., .10, t) * pow(1. - t, 1.5); }
-            vec4 mv = viewMatrix * vec4(A, 1.); mv.xy += aQ * r; mv.xyz *= 1. - min(.02, 2. / max(1., -mv.z)); gl_Position = projectionMatrix * mv; vC.a *= smoothstep(${REACH}., ${REACH * .7}., -mv.z); }
+            vec4 mv = viewMatrix * vec4(A, 1.); mv.xy += aQ * r; mv.xyz *= 1. - min(.02, 2. / max(1., -mv.z)); gl_Position = projectionMatrix * mv; vC.a *= smoothstep(2600., 1800., -mv.z); }
           else { float t = aQ.y * .5 + .5; wp = mix(A, B, t); vec3 V = normalize(wp - cameraPosition), L = normalize(B - A), S = cross(L, V); float l = length(S); S /= max(l, 1e-3); wp += S * aQ.x * mix(aR.x, aR.y, t); vC.a *= smoothstep(.05, .5, l); vec4 mv = viewMatrix * vec4(wp, 1.); gl_Position = projectionMatrix * mv; }
           #include <logdepthbuf_vertex>
         }`,
@@ -37,8 +37,8 @@ export class CityHaze {
         void main() {
           #include <logdepthbuf_fragment>
           float a, cover = 0.; vec3 c = vC.rgb;
-          if (vK.x < .5) { float r = length(vQ); if (r > 1.) discard; a = pow(1. - r, 2.4) * .55 + .30 * exp(-r * r * 26.); }
-          else if (vK.x < 1.5) { float t = vQ.y * .5 + .5, x = 1. - vQ.x * vQ.x; a = x * x * pow(1. - t, 1.35) * smoothstep(0., .03, t) * .5; }
+          if (vK.x < .5) { float r = length(vQ); if (r >= 1.) discard; a = pow(1. - r, 2.4) * .55 + .30 * exp(-r * r * 26.); }
+          else if (vK.x < 1.5) { float t = clamp(vQ.y * .5 + .5, 0., 1.), x = clamp(1. - vQ.x * vQ.x, 0., 1.); a = x * x * pow(1. - t, 1.35) * smoothstep(0., .03, t) * .5; }
           else { float r = length(vQ) + (vn2(vQ * 2.1 + vK.y * 37. + vec2(0., -uT * .12)) - .5) * .62; if (r > 1.) discard; a = smoothstep(1., .15, r); cover = a * vC.a * .55; c *= .72 + .4 * (vQ.y * -.5 + .5); a *= .55; }
           gl_FragColor = vec4(c * a * vC.a, cover);
           #include <tonemapping_fragment>

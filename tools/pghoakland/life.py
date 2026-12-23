@@ -33,12 +33,13 @@ def crossing(road, path, a, b):
 def apply(S, api):
     LAP = api['END']; LINE = S['raceDay']['finishM']
     # the lap's one line: the gantry a race starts and ends under
-    S['raceDay']['labels']['finish'] = 'START · FINISH'; S['raceDay'].pop('startM', None)
+    S['raceDay']['labels']['finish'] = 'START · FINISH'; S['raceDay'].pop('startM', None); S['raceDay']['paintMany'] = True      # (eight phrases on the road, not three)
+    for q in S['raceDay']['paint']: q['perKm'] = 60
     # ---- the camera's glances: the Cathedral of Learning up Bigelow foot to crown, its shaft from Fifth, the whole of it again down Bellefield; the Monongahela Incline; the great tree from the last corner to the line
     g = lambda a, b, at, deg, back, wide, e, out=None: {'fromM': a, 'toM': b, 'lat': round(at[0], 6), 'lon': round(at[1], 6), 'topM': at[2], 'maxDeg': deg, 'backM': back, 'wideDeg': wide, 'easeM': e, 'outM': out or e}
     tree = (*beside(ridden(api['ROOT']), *TREE), 36)
     up = lambda a, b, deg=3.6: {'fromM': a, 'toM': b, 'upDeg': deg, 'backM': 1.8, 'easeM': 50}      # (between downtown's towers the camera only looks up a little: their crowns were cut)
-    S['glances'] = [up(700, 965), up(2530, 2985), up(3052, 3692, 4), g(7500, 7692, TOWER, 22, 7, 8, 62, 76), g(8204, 8338, TOWER, 37, 7, 9, 46, 44), g(17785, 17968, (40.4317, -80.0056, 118), 16, 7, 8, 70, 60), g(LAP - 22, 66, tree, 26, 5, 6, 34, 40)]
+    S['glances'] = [up(700, 965), up(2530, 2985), up(3052, 3692, 4), g(7524, 7692, TOWER, 22, 7, 8, 56, 76), g(8204, 8338, TOWER, 37, 7, 9, 46, 44), g(17785, 17968, (40.4317, -80.0056, 118), 16, 7, 8, 70, 60), g(LAP - 22, 66, tree, 26, 5, 6, 34, 40)]
     S['finishView'].update(coastM=26, side='right', turnDeg=55, bearingDeg=352, pushM=-8.6, liftM=.1, pitchDeg=17, arcM=5, arcUpM=.8, keep=.74, wideDeg=9)      # (stopped past the line the bike turns to the plaza and the camera goes round behind it: rider, rink and tree, foot to star)
     # ---- near and far models dissolve into each other; better far trees and carts (tools/pghoakland/life_kit.py)
     S['street']['fade'] = True; S['street'].setdefault('kits', []).append('models/pittsburgh/life.json')
