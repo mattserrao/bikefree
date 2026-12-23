@@ -153,6 +153,8 @@ def apply(S, api):
         x, zz = g.at(s + 25); a, b = g.at(s + 20), g.at(s + 30); L = math.dist(a, b); h = far.hit(x, zz, -(b[1] - a[1]) / L, (b[0] - a[0]) / L)
         if h and not o0 - 12 < h[0] < o0 + 175: row(s, s + 49, h[1] + 7.5, 'right', 12, scale=.72)
 
+    for q in S['paving']:      # (the court has its own flags beyond the road's stone)
+        if q['fromM'] == 13120: q['reachM'] = 26
     # ---- the terrace of the garden over the river road
     for s in span(12296, 13188, 6): by('sn_terr', s, -11.4, .2)
     for s in span(12302, 13180, 30): by('sn_urn', s, -11.9, 3.75)
@@ -173,14 +175,14 @@ def apply(S, api):
         for i, d in enumerate(span(10.8, 106.8, 6)): put('sn_lv%d' % (0, 2, 0, 1)[i % 4], e[0] + v[0] * d * q - u[0] * 8, e[1] + v[1] * d * q - u[1] * 8, rot(-u[0], -u[1]), 33.3, 13430)
     both('sn_lvpav', *e, *u, 9.2, 33.3, 1.12)
     # the court: the pyramid, its little ones, pools with jets, lamps, a star of two stones each side of the road, bands across the flags
-    G0 = 33.34; pyr = 82; r = rot(-u[0], -u[1]); put('sn_pyr', *court(pyr, 0), r, G0, 13430)
+    G0 = 33.52; pyr = 82; r = rot(-u[0], -u[1]); put('sn_pyr', *court(pyr, 0), r, G0, 13430)
     for a, b in ((pyr + 4, -45), (pyr + 4, 45), (pyr + 42, 0)): put('sn_pyr2', *court(a, b), r, G0, 13430)
     for b in (-1, 1): put('sn_basin', *court(pyr - 2, b * 27.5), rot(-v[0] * b, -v[1] * b), G0, 13430); put('sn_basin', *court(pyr - 28, b * 16), rot(u[0], u[1]), G0, 13430, scale=.92)
     LAMPS = [(36, -48), (36, 48), (36, -96), (36, 96), (60, -48), (60, 48), (84, -72), (84, 72), (132, -48), (132, 48), (156, 0), (-36, -24), (-36, 24), (-36, -72), (-36, 72), (-84, -48), (-84, 48)]
     for a in (36, 60, 84, 108, 132, 156, 180, 204, -36, -60, -84):
-        for b in range(-96, 97, 24): put(f'sn_floor{1 if (a, b) in LAMPS else 2 if a > 0 and math.dist((a, b), (pyr, 0)) < 52 else 0}', *court(a, b), r, G0 + (.09 if abs(b) < 90 else .07), 13430)
-    for a, b in LAMPS: put('sn_clamp', *court(a, b), 0, G0 + .08, 13430)
-    put('sn_star', *court(36, 0), r, G0 + .08, 13430, scale=1.35); put('sn_star', *court(-36, 0), r, G0 + .08, 13430, scale=1.35)
+        for b in range(-96, 97, 24): put(f'sn_floor{1 if (a, b) in LAMPS else 2 if a > 0 and math.dist((a, b), (pyr, 0)) < 52 else 0}', *court(a, b), r, G0 - (0 if abs(b) < 90 else .02), 13430)
+    for a, b in LAMPS: put('sn_clamp', *court(a, b), 0, G0, 13430)
+    put('sn_star', *court(36, 0), r, G0 + .02, 13430, scale=1.35); put('sn_star', *court(-36, 0), r, G0 + .02, 13430, scale=1.35)
     S['streetPeople']['zones'] += [z(13350, 13520, side='right', per100=26, walk=[9, 40]), z(13350, 13520, side='left', per100=16, walk=[9, 34])]
     # the small arch with its horses, on the axis, forty paces from the road; the garden behind it
     both('sn_carr', *court(-66, 0), *u, 4.6, G0 - .05, 1.3); put('sn_quad', *court(-66, 0), rot(u[0], u[1]), G0 - 8.0, 13430, scale=1.82)
@@ -192,10 +194,10 @@ def apply(S, api):
     # ---- the Rue de Rivoli: one arcade the length of the street, every arch alight
     for a, b in ARCADE:
         for i, s in enumerate(span(a, b, 8)): by(f'sn_riv{(i * 3 + i // 4) % 4}', s, FRONT)
-        for s, q in ((a, 1), (b, -1)): x, zz = g.at(s, FRONT + 7); x2, z2 = g.at(s + 1, FRONT + 7); d = (x2 - x, z2 - zz); put('sn_rivend', x, zz, rot(-d[0] * q, -d[1] * q), g.ele(s) + .22, s, **({} if q < 0 else {}))
+        for s, q in ((a, 1), (b, -1)): x, zz = g.at(s, FRONT + 7); x2, z2 = g.at(s + 1, FRONT + 7); d = (x2 - x, z2 - zz); put('sn_rivend', x + d[0] * q * 9, zz + d[1] * q * 9, rot(-d[0] * q, -d[1] * q), g.ele(s) + .22, s)
     for s, side in ((13692, -1), (13706, 1), (13826, -1), (13846, 1), (14220, -1), (14237, 1)):      # the streets that leave it: houses down each side
         (x, zz), (x2, z2) = g.at(s, 0), g.at(s, 10); d = ((x2 - x) / 10, (z2 - zz) / 10); f = g.at(s + 5); g0 = g.at(s - 5); e = ((f[0] - g0[0]) / 10, (f[1] - g0[1]) / 10); l = FRONT + 14.3
-        for i in range(5): k_ = (i * 2 + s) % 5; w = W[k_]; put(f'sn_house{k_}', x + d[0] * (l + w / 2) + e[0] * .3 * side, zz + d[1] * (l + w / 2) + e[1] * .3 * side, rot(-e[0] * side, -e[1] * side), None, s); l += w + .04
+        for i in range(5): k_ = (i * 2 + s) % 5; w = W[k_]; put(f'sn_house{k_}', x + d[0] * (l + w / 2) + e[0] * 1.6 * side, zz + d[1] * (l + w / 2) + e[1] * 1.6 * side, rot(-e[0] * side, -e[1] * side), None, s); l += w + .04
     S['streetPeople']['zones'] += [z(a + 3, b - 3, side='right', per100=22, walk=[1, 6]) for a, b in ARCADE] + [z(13660, 14500, side='left', per100=9, walk=[.6, 3.4])]
     # and the garden over the way: a railing tipped with gold, gates, clipped limes, statues, a round pond where toy boats sail
     GATES = (13836, 14110, 14330); POND = 14110; clear_ = lambda s, w: all(abs(s - q) > w for q in GATES)
