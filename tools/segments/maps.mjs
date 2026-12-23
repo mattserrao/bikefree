@@ -373,6 +373,247 @@ export const MAPS = {
       return [...A, ...andeanStage(ctx, 'Aratoca', 'Ride the Clásica del Cañón to the line in Aratoca'), ...standardAchievements(ctx, { name: 'Chicamocha', ride: 27, total: [100, 500], firstKom: 'First climber’s prize', allKoms: 'King of the canyon', allSprints: 'Canyon sprinter' })];
     },
   },
+  // [new regions, 22 Dec 2026] Arizona, Vietnam, Iceland, East Africa, California, Brazil, Britain
+  lemmon: {
+    kind: 'scene', name: "Mount Lemmon", banner: { kom: 'KOM', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' },
+    climbs: [{ name: "To Windy Point", sub: "Tucson → the hoodoos", fromM: 6200, toM: 23800, slackM: 300 }, { name: "Mount Lemmon", sub: "The base → Summerhaven", fromM: 6200, toM: 37000, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.islands = [["molino", "Molino Canyon", 10310], ["windy", "Windy Point", 23840], ["palisades", "Palisades", 32870], ["summerhaven", "Summerhaven", 41600]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: "islands", name: "Mexico to Canada", description: "Ride from the cactus past Windy Point to Summerhaven", icon: 'landmark', criteria: visit("islands") });
+      { const c = seg(ctx, "To Windy Point"); if (c) A.push({ id: "windy", name: "Halfway to Canada", description: "Climb Mount Lemmon as far as Windy Point", icon: 'kom', criteria: c }); }
+      { const c = seg(ctx, "Mount Lemmon"); if (c) A.push({ id: "climb", name: "Sky island", description: "Climb Mount Lemmon from the base", icon: 'kom', criteria: c }); }
+      return [...A, ...japanStage(ctx, "Mount Lemmon", "Ride the Catalina Highway to the line in Summerhaven"), ...standardAchievements(ctx, { name: "Mount Lemmon", ride: 42, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Mount Lemmon' })];
+    },
+  },
+  windypoint: {
+    kind: 'scene', name: "Mount Lemmon · Windy Point", banner: { kom: 'KOM', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' },
+    climbs: [{ name: "To Windy Point", sub: "Tucson → the hoodoos", fromM: 6200, toM: 23750, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.canyons = [["molino", "Molino Canyon", 10310], ["bear", "Bear Canyon", 19690], ["windy", "Windy Point", 23700]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: "canyons", name: "Golden canyons", description: "Ride through Molino and Bear Canyon to Windy Point", icon: 'landmark', criteria: visit("canyons") });
+      { const c = seg(ctx, "To Windy Point"); if (c) A.push({ id: "climb", name: "Everybody stops here", description: "Climb from the base to Windy Point", icon: 'kom', criteria: c }); }
+      return [...A, ...japanStage(ctx, "Windy Point", "Finish at Windy Point"), ...standardAchievements(ctx, { name: "Windy Point", ride: 24, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Windy Point' })];
+    },
+  },
+  ninhbinh: {
+    kind: 'scene', name: "Ninh Bình", banner: { kom: 'ĐÈO', summit: 'ĐỈNH', sprint: 'NƯỚC RÚT', finish: 'ĐÍCH' },
+    climbs: [],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.loop = [["trangan", "Tràng An", 6410], ["hoalu", "Hoa Lư", 10230], ["dyke", "The dykes", 17620]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: "loop", name: "Towers in the rice", description: "Ride past Tràng An and Hoa Lư and home along the dykes", icon: 'landmark', criteria: visit("loop") });
+      return [...A, ...japanStage(ctx, "Ninh Bình", "Finish the loop at Tam Cốc"), ...standardAchievements(ctx, { name: "Ninh Bình", ride: 25, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Ninh Bình' })];
+    },
+  },
+  haivan: {
+    kind: 'scene', name: "Hải Vân Pass", banner: { kom: 'ĐÈO', summit: 'ĐỈNH', sprint: 'NƯỚC RÚT', finish: 'ĐÍCH' },
+    climbs: [{ name: "Hải Vân", sub: "The lagoon → the gate", fromM: 3200, toM: 12600, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.coast = [["langco", "Lăng Cô", 980], ["gate", "Hải Vân Gate", 12640], ["namo", "Nam Ô", 24900]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: "coast", name: "The Ocean Cloud", description: "Ride from Lăng Cô over the gate to Nam Ô", icon: 'landmark', criteria: visit("coast") });
+      { const c = seg(ctx, "Hải Vân"); if (c) A.push({ id: "climb", name: "Above the clouds", description: "Climb the Hải Vân pass from the lagoon", icon: 'kom', criteria: c }); }
+      return [...A, ...japanStage(ctx, "Hải Vân Pass", "Finish at Nam Ô"), ...standardAchievements(ctx, { name: "Hải Vân Pass", ride: 25, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Hải Vân Pass' })];
+    },
+  },
+  mapileng: {
+    kind: 'scene', name: "Mã Pí Lèng", banner: { kom: 'ĐÈO', summit: 'ĐỈNH', sprint: 'NƯỚC RÚT', finish: 'ĐÍCH' },
+    climbs: [{ name: "Mã Pí Lèng", sub: "Up to the ledge", fromM: 4900, toM: 8080, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.happiness = [["dongvan", "Đồng Văn", 150], ["pass", "Mã Pí Lèng", 11050], ["meovac", "Mèo Vạc", 21500]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: "happiness", name: "The road of happiness", description: "Ride from Đồng Văn over Mã Pí Lèng to Mèo Vạc", icon: 'landmark', criteria: visit("happiness") });
+      { const c = seg(ctx, "Mã Pí Lèng"); if (c) A.push({ id: "climb", name: "Eight hundred metres of air", description: "Climb to the ledge at Mã Pí Lèng", icon: 'kom', criteria: c }); }
+      return [...A, ...japanStage(ctx, "Mã Pí Lèng", "Finish in Mèo Vạc"), ...standardAchievements(ctx, { name: "Mã Pí Lèng", ride: 22, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Mã Pí Lèng' })];
+    },
+  },
+  hanoi: {
+    kind: 'scene', name: "Hanoi", banner: { kom: 'ĐÈO', summit: 'ĐỈNH', sprint: 'NƯỚC RÚT', finish: 'ĐÍCH' },
+    climbs: [],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.loop = [["quarter", "The Old Quarter", 1000], ["tranquoc", "Trấn Quốc", 3090], ["north", "The north shore", 7030], ["flag", "The flag tower", 17310]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: "loop", name: "Round West Lake", description: "Ride through the Old Quarter and round West Lake", icon: 'landmark', criteria: visit("loop") });
+      return [...A, ...japanStage(ctx, "Hanoi", "Finish by Hoàn Kiếm lake"), ...standardAchievements(ctx, { name: "Hanoi", ride: 19, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Hanoi' })];
+    },
+  },
+  vik: {
+    kind: 'scene', name: "Vík", banner: { kom: 'KOM', summit: 'TOPPUR', sprint: 'SPRETTUR', finish: 'MARK' },
+    climbs: [{ name: "Reynisfjall", sub: "Over the shoulder", fromM: 27300, toM: 29020, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.road = [["skogar", "Skógafoss", 150], ["dyrholaey", "Dyrhólaey", 24910], ["vik", "Vík", 33500]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: "road", name: "The Ring Road", description: "Ride from Skógafoss past Dyrhólaey to Vík", icon: 'landmark', criteria: visit("road") });
+      { const c = seg(ctx, "Reynisfjall"); if (c) A.push({ id: "climb", name: "Into the wind", description: "Climb over Reynisfjall", icon: 'kom', criteria: c }); }
+      return [...A, ...japanStage(ctx, "Vík", "Finish in Vík"), ...standardAchievements(ctx, { name: "Vík", ride: 34, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Vík' })];
+    },
+  },
+  dynjandi: {
+    kind: 'scene', name: "Dynjandi", banner: { kom: 'KOM', summit: 'TOPPUR', sprint: 'SPRETTUR', finish: 'MARK' },
+    climbs: [{ name: "Dynjandisheiði", sub: "The shore → the heath", fromM: 300, toM: 10800, slackM: 300 }, { name: "Second summit", sub: "Up again", fromM: 14600, toM: 19000, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.heath = [["shore", "Flókalundur", 150], ["heath", "Dynjandisheiði", 11000], ["fall", "Dynjandi", 29200]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: "heath", name: "No night", description: "Ride from Flókalundur over the heath to the fall", icon: 'landmark', criteria: visit("heath") });
+      { const c = seg(ctx, "Dynjandisheiði"); if (c) A.push({ id: "climb", name: "The empty road", description: "Climb the Dynjandisheiði from the shore", icon: 'kom', criteria: c }); }
+      return [...A, ...japanStage(ctx, "Dynjandi", "Finish under Dynjandi"), ...standardAchievements(ctx, { name: "Dynjandi", ride: 29, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Dynjandi' })];
+    },
+  },
+  jokulsarlon: {
+    kind: 'scene', name: "Jökulsárlón", banner: { kom: 'KOM', summit: 'TOPPUR', sprint: 'SPRETTUR', finish: 'MARK' },
+    climbs: [],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.road = [["hof", "Hof", 200], ["fjallsarlon", "Fjallsárlón", 20530], ["lagoon", "The lagoon bridge", 30250]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: "road", name: "Under the ice cap", description: "Ride past Fjallsárlón to the lagoon bridge", icon: 'landmark', criteria: visit("road") });
+      return [...A, ...japanStage(ctx, "Jökulsárlón", "Finish at Jökulsárlón"), ...standardAchievements(ctx, { name: "Jökulsárlón", ride: 31, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Jökulsárlón' })];
+    },
+  },
+  hellsgate: {
+    kind: 'scene', name: "Hell’s Gate", banner: { kom: 'KOM', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' },
+    climbs: [{ name: "Buffalo Circuit", sub: "The gorge → the rim", fromM: 9800, toM: 14300, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.safari = [["fischer", "Fischer’s Tower", 990], ["central", "Central Tower", 7670], ["rim", "The rim", 14300]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: "safari", name: "On safari", description: "Ride past both towers and up to the rim", icon: 'landmark', criteria: visit("safari") });
+      { const c = seg(ctx, "Buffalo Circuit"); if (c) A.push({ id: "climb", name: "Steam on the hill", description: "Climb the Buffalo Circuit", icon: 'kom', criteria: c }); }
+      return [...A, ...japanStage(ctx, "Hell’s Gate", "Finish at Elsa Gate"), ...standardAchievements(ctx, { name: "Hell’s Gate", ride: 23, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Hell’s Gate' })];
+    },
+  },
+  iten: {
+    kind: 'scene', name: "Iten", banner: { kom: 'KOM', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' },
+    climbs: [{ name: "Kerio to Iten", sub: "The valley floor → the arch", fromM: 1500, toM: 27700, slackM: 300 }, { name: "The last wall", sub: "Tambach → Iten", fromM: 21500, toM: 27700, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.escarpment = [["kerio", "The Kerio Valley", 150], ["tambach", "Tambach", 15030], ["view", "The view point", 24660], ["arch", "Iten", 27500]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: "escarpment", name: "Thin air, red dirt", description: "Ride from the Kerio through Tambach to the arch at Iten", icon: 'landmark', criteria: visit("escarpment") });
+      { const c = seg(ctx, "Kerio to Iten"); if (c) A.push({ id: "climb", name: "Out of the Rift", description: "Climb from the Kerio Valley to Iten", icon: 'kom', criteria: c }); }
+      return [...A, ...japanStage(ctx, "Iten", "Finish in Iten"), ...standardAchievements(ctx, { name: "Iten", ride: 28, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Iten' })];
+    },
+  },
+  kigali: {
+    kind: 'scene', name: "Kigali", banner: { kom: 'KOM', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' },
+    climbs: [{ name: "Kacyiru", sub: "Out of the valley", fromM: 6000, toM: 7500, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.circuit = [["golf", "Kigali Golf", 3020], ["kimihurura", "Kimihurura", 12860]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: "circuit", name: "The Worlds circuit", description: "Ride over the golf climb and the cobbles", icon: 'landmark', criteria: visit("circuit") });
+      { const c = seg(ctx, "Kacyiru"); if (c) A.push({ id: "climb", name: "Out of the valley", description: "Climb from the valley floor to Kacyiru", icon: 'kom', criteria: c }); }
+      return [...A, ...japanStage(ctx, "Kigali", "Finish by the Convention Centre"), ...standardAchievements(ctx, { name: "Kigali", ride: 15, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Kigali' })];
+    },
+  },
+  giants: {
+    kind: 'scene', name: "Avenue of the Giants", banner: { kom: 'KOM', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' },
+    climbs: [],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.road = [["myers", "Myers Flat", 13350], ["weott", "Weott", 21710], ["founders", "Founders Grove", 25730], ["redcrest", "Redcrest", 32280]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: "road", name: "The big trees", description: "Ride through Myers Flat, Weott, Founders Grove and Redcrest", icon: 'landmark', criteria: visit("road") });
+      return [...A, ...japanStage(ctx, "Avenue of the Giants", "Finish in Pepperwood"), ...standardAchievements(ctx, { name: "Avenue of the Giants", ride: 39, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Avenue of the Giants' })];
+    },
+  },
+  rio: {
+    kind: 'scene', name: "Rio de Janeiro", banner: { kom: 'KOM', summit: 'CUME', sprint: 'SPRINT', finish: 'CHEGADA' },
+    climbs: [{ name: "Vista Chinesa", sub: "Horto → the pavilion", fromM: 9200, toM: 13500, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.praias = [["arpoador", "Arpoador", 960], ["ipanema", "Ipanema", 2130], ["leblon", "Leblon", 3900], ["vista", "Vista Chinesa", 13400]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: "praias", name: "Three beaches", description: "Ride Copacabana, Ipanema and Leblon and up to the Vista Chinesa", icon: 'landmark', criteria: visit("praias") });
+      { const c = seg(ctx, "Vista Chinesa"); if (c) A.push({ id: "climb", name: "Wet green wall", description: "Climb through Tijuca to the Vista Chinesa", icon: 'kom', criteria: c }); }
+      return [...A, ...japanStage(ctx, "Rio de Janeiro", "Finish at the Vista Chinesa"), ...standardAchievements(ctx, { name: "Rio de Janeiro", ride: 14, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Rio de Janeiro' })];
+    },
+  },
+  rastro: {
+    kind: 'scene', name: "Serra do Rio do Rastro", banner: { kom: 'KOM', summit: 'CUME', sprint: 'SPRINT', finish: 'CHEGADA' },
+    climbs: [{ name: "The Serra", sub: "The foot → the lookout", fromM: 15500, toM: 23900, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.serra = [["lauro", "Lauro Müller", 150], ["foot", "The foot of the Serra", 16300], ["mirante", "The lookout", 23800]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: "serra", name: "Two hundred and fifty bends", description: "Ride from Lauro Müller up the Serra to the lookout", icon: 'landmark', criteria: visit("serra") });
+      { const c = seg(ctx, "The Serra"); if (c) A.push({ id: "climb", name: "The folded wall", description: "Climb the Serra do Rio do Rastro", icon: 'kom', criteria: c }); }
+      return [...A, ...japanStage(ctx, "Serra do Rio do Rastro", "Finish at the Mirante da Serra"), ...standardAchievements(ctx, { name: "Serra do Rio do Rastro", ride: 24, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Serra do Rio do Rastro' })];
+    },
+  },
+  buttertubs: {
+    kind: 'scene', name: "Buttertubs", banner: { kom: 'KOM', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' },
+    climbs: [{ name: "Buttertubs", sub: "Hardraw → the top", fromM: 2300, toM: 6400, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.swaledale = [["hawes", "Hawes", 150], ["tubs", "The Buttertubs", 8070], ["muker", "Muker", 12510], ["reeth", "Reeth", 26500]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: "swaledale", name: "Swaledale", description: "Ride over the Buttertubs and down through Muker to Reeth", icon: 'landmark', criteria: visit("swaledale") });
+      { const c = seg(ctx, "Buttertubs"); if (c) A.push({ id: "climb", name: "Grand départ", description: "Climb the Buttertubs from Hardraw", icon: 'kom', criteria: c }); }
+      return [...A, ...japanStage(ctx, "Buttertubs", "Finish on Reeth’s green"), ...standardAchievements(ctx, { name: "Buttertubs", ride: 27, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Buttertubs' })];
+    },
+  },
+  hardknott: {
+    kind: 'scene', name: "Hardknott", banner: { kom: 'KOM', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' },
+    climbs: [{ name: "Wrynose", sub: "Little Langdale → the pass", fromM: 9600, toM: 12400, slackM: 300 }, { name: "Hardknott", sub: "Cockley Beck → the pass", fromM: 15900, toM: 17500, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.passes = [["ambleside", "Ambleside", 150], ["wrynose", "Wrynose Pass", 12470], ["fort", "The Roman fort", 18600], ["boot", "Boot", 23300]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: "passes", name: "Both passes", description: "Ride over the Wrynose and the Hardknott to Boot", icon: 'landmark', criteria: visit("passes") });
+      { const c = seg(ctx, "Hardknott"); if (c) A.push({ id: "climb", name: "Do not get off", description: "Climb the Hardknott from Cockley Beck", icon: 'kom', criteria: c }); }
+      return [...A, ...japanStage(ctx, "Hardknott", "Finish in Boot"), ...standardAchievements(ctx, { name: "Hardknott", ride: 24, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Hardknott' })];
+    },
+  },
+  bealach: {
+    kind: 'scene', name: "Bealach na Bà", banner: { kom: 'KOM', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' },
+    climbs: [{ name: "Bealach na Bà", sub: "The loch → the summit", fromM: 1500, toM: 11180, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.drove = [["kishorn", "Loch Kishorn", 150], ["hairpins", "The hairpins", 10530], ["summit", "The summit", 11220], ["applecross", "Applecross", 19200]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: "drove", name: "The drove road", description: "Ride from Loch Kishorn over the pass to Applecross", icon: 'landmark', criteria: visit("drove") });
+      { const c = seg(ctx, "Bealach na Bà"); if (c) A.push({ id: "climb", name: "Pass of the cattle", description: "Climb the Bealach na Bà from the shore", icon: 'kom', criteria: c }); }
+      return [...A, ...japanStage(ctx, "Bealach na Bà", "Finish in Applecross"), ...standardAchievements(ctx, { name: "Bealach na Bà", ride: 19, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Bealach na Bà' })];
+    },
+  },
+  london: {
+    kind: 'scene', name: "London", banner: { kom: 'KOM', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' },
+    climbs: [],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.road = [["bigben", "Big Ben", 1780], ["monument", "The Monument", 5200], ["tower", "The Tower", 5900], ["arch", "Admiralty Arch", 10400]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: "road", name: "The whole postcard", description: "Ride past Big Ben, the Monument, the Tower and under Admiralty Arch", icon: 'landmark', criteria: visit("road") });
+      return [...A, ...japanStage(ctx, "London", "Sprint on the Mall"), ...standardAchievements(ctx, { name: "London", ride: 12, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of London' })];
+    },
+  },
+  // [new regions, 22 Dec 2026] the Canary Islands
+  teide: {
+    kind: 'scene', name: 'Teide', banner: ES,
+    climbs: [{ name: 'Through the pines', sub: 'Vilaflor → El Retamar', fromM: 100, toM: 11900, slackM: 300 }, { name: 'To the cable car', sub: 'Across the crater', fromM: 19000, toM: 24850, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Through the pines'), h = seg(ctx, 'To the cable car');
+      sets.caldera = [['vilaflor', 'Vilaflor', 150], ['tauce', 'Boca Tauce', 14890], ['roques', 'Roques de García', 21540], ['teleferico', 'The cable car', 24800]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'caldera', name: 'Another planet', description: 'Ride from Vilaflor across the crater to the cable car', icon: 'landmark', criteria: visit('caldera') });
+      if (c) { A.push({ id: 'pinar', name: 'El pinar', description: 'Climb through the pines from Vilaflor to El Retamar', icon: 'kom', criteria: c }); A.push({ id: 'pinar-60', name: 'Winter training', description: 'Climb from Vilaflor to El Retamar in under an hour', icon: 'kom', criteria: { ...c, maxS: 3600 } }); }
+      if (h) A.push({ id: 'climb', name: 'Under the cone', description: 'Climb the last kilometres to the cable car', icon: 'kom', criteria: h });
+      return [...A, ...andeanStage(ctx, 'Teide', 'Ride the Vuelta al Volcán to the line at the cable car'), ...standardAchievements(ctx, { name: 'Teide', ride: 25, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the Volcano' })];
+    },
+  },
+  masca: {
+    kind: 'scene', name: 'Masca', banner: ES,
+    climbs: [{ name: 'Out of Masca', sub: 'The ravine → the ridge', fromM: 5300, toM: 11150, slackM: 300 }, { name: 'Cherfe', sub: 'Santiago → the windy col', fromM: 80, toM: 1430, slackM: 150 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Out of Masca');
+      sets.teno = [['santiago', 'Santiago del Teide', 120], ['cherfe', 'Cherfe', 1430], ['masca', 'Masca', 5100], ['portelas', 'Las Portelas', 14380], ['buenavista', 'Buenavista', 21600]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'teno', name: 'The road that should not be there', description: 'Ride from Santiago over Cherfe and through Masca to the sea at Buenavista', icon: 'landmark', criteria: visit('teno') });
+      if (c) A.push({ id: 'climb', name: 'Out of the ravine', description: 'Climb out of Masca to the ridge', icon: 'kom', criteria: c });
+      return [...A, ...andeanStage(ctx, 'Masca', 'Ride the Clásica de Teno to the line in Buenavista'), ...standardAchievements(ctx, { name: 'Masca', ride: 22, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Teno' })];
+    },
+  },
+  timanfaya: {
+    kind: 'scene', name: 'Lanzarote', banner: ES,
+    climbs: [{ name: 'Fire Mountains', sub: 'Yaiza → the lava sea', fromM: 1200, toM: 6100, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Fire Mountains');
+      sets.vuelta = [['fuego', 'Montañas del Fuego', 5880], ['blanca', 'Mancha Blanca', 14010], ['geria', 'La Geria', 35000], ['uga', 'Uga', 39300]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'vuelta', name: 'Lap of fire', description: 'Ride past the Fire Mountains, Mancha Blanca, La Geria and Uga', icon: 'landmark', criteria: visit('vuelta') });
+      if (c) A.push({ id: 'climb', name: 'Hot tarmac', description: 'Climb from Yaiza into the lava', icon: 'kom', criteria: c });
+      return [...A, ...andeanStage(ctx, 'Lanzarote', 'Finish the Vuelta de Fuego in Yaiza'), ...standardAchievements(ctx, { name: 'Lanzarote', ride: 42, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the Fire Mountains' })];
+    },
+  },
   // [new regions, 22 Dec 2026] Bogotá's own climb
   patios: {
     kind: 'scene', name: 'Alto de Patios', banner: ES,

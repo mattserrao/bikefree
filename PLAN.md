@@ -4134,3 +4134,10 @@ Owner's picks for the globe's emptiest parts and missing biomes; notes: the Proj
 - [x] Five countries on the globe with their flags; Silk Road Tour; Desert, Tea and Tundra; a jersey and one more item a route, and the Off the map jersey for all six
 - [x] The engine, only for a route that asks: tea in contour rows, layered limestone, autumn tundra, rugged far walls, a lake's own colour
 - [ ] Ride them on the Mac and a phone: frame rate and motion
+
+## v1.48.0 — 22 new routes and Windy Point (branch `new-regions-prep`, 22 Dec)
+- [x] Colombia: Alto de Patios. Canary Islands: Teide, Masca, Timanfaya. Arizona and California: Mount Lemmon, its shorter finish at Windy Point, Avenue of the Giants
+- [x] Vietnam: Ninh Bình, Hải Vân, Mã Pí Lèng, Hanoi. Iceland: Vík, Dynjandi, Jökulsárlón. Kenya and Rwanda: Hell's Gate, Iten, Kigali. Brazil: Rio, Serra do Rio do Rastro. Britain: Buttertubs, Hardknott, Bealach na Bà, London
+- [x] Six regions on the globe, six tours, kit, segments, achievements, menu pictures (scenes: `tools/nextregions_scenes.py`; guide: `tools/sources/new-regions/README.md`)
+- [x] The new engine: 17 tree kinds (Big Sur's redwoods are redwoods), lava, moss, savanna, rice, limestone towers, icebergs, waterfalls, steam; spectators who look like the country's own people on these regions
+- [ ] Ride them on the Mac: frame rate and motion; the Classic view on a phone; the globe on screen

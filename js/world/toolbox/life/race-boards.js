@@ -22,6 +22,13 @@ export const COUNTRIES = {
   'Isle of Man': { name: 'ELLAN VANNIN', colors: ['#cf142b', '#f2efe6', '#1d2430', '#2f5f44'], flag: null,   // (visual review, 21 Dec: owner — no Manx emblem on the boards; drawn small it read as a swastika)
     cheers: ['ELLAN VANNIN', 'TRAA DY LIOOAR', 'GO ON!', 'DIG IN!'] },
   Japan: { name: '日本', colors: ['#bc002d', '#f2efe6', '#1f2a4a', '#1d2430'], flag: ['jp'], cheers: ['がんばれ！', '頑張れ日本', 'ファイト！', 'いけいけ！'] },
+  Vietnam: { name: 'VIỆT NAM', colors: ["#da251d", "#ffcd00", "#1d2430", "#f2efe6"], flag: ['vn'], cheers: ["CỐ LÊN!", "VIỆT NAM CỐ LÊN", "NHANH LÊN!", "TUYỆT VỜI!"] },
+  Iceland: { name: 'ÍSLAND', colors: ["#02529c", "#dc1e35", "#f2efe6", "#1d2430"], flag: ['is'], cheers: ["ÁFRAM ÍSLAND", "KOMA SVO!", "ÁFRAM!", "HÚ!"] },
+  Kenya: { name: 'KENYA', colors: ["#006600", "#bb0000", "#1a1a1a", "#f2efe6"], flag: ['ke'], cheers: ["TWENDE!", "HARAKA!", "KENYA MOJA", "HONGERA!"] },
+  Rwanda: { name: 'RWANDA', colors: ["#00a1de", "#fad201", "#20603d", "#1d2430"], flag: ["h", "#00a1de", "#00a1de", "#fad201", "#20603d"], cheers: ["KOMEZA!", "RWANDA!", "TURI KUMWE", "AMASHYI!"] },
+  Brazil: { name: 'BRASIL', colors: ["#009739", "#fedd00", "#012169", "#1d2430"], flag: ['br'], cheers: ["VAI BRASIL!", "BORA BORA!", "FORÇA!", "VAMOS!"] },
+  Britain: { name: 'GREAT BRITAIN', colors: ["#012169", "#c8102e", "#f2efe6", "#1d2430"], flag: ['gb'], cheers: ["GO ON!", "DIG IN!", "COME ON!", "KEEP GOING!"] },
+  'Canary Islands': { name: 'CANARIAS', colors: ['#0768a9', '#fcd116', '#1d2430', '#f2f2ee'], flag: ['v', '#f2f2ee', '#0768a9', '#fcd116'], cheers: ['¡VAMOS!', '¡ÁNIMO!', '¡VENGA, VENGA!', '¡CANARIAS!'] },
   Morocco: { name: 'المغرب', colors: ['#c1272d', '#006233', '#f2efe6', '#1d2430'], flag: ['ma'], cheers: ['DIMA MAGHRIB', 'YALLA!', 'ALLEZ LE MAROC', 'يلا'] },
   'New Zealand': { name: 'AOTEAROA', colors: ['#1d2430', '#f2efe6', '#00247d', '#cc142b'], flag: ['nz'], cheers: ['KIA KAHA', 'KIA KAHA AOTEAROA', 'GO KIWIS', 'CHUR!'] },
   Norway: { name: 'NORGE', colors: ['#ba0c2f', '#00205b', '#f2efe6', '#1d2430'], flag: ['no'], cheers: ['HEIA NORGE!', 'HEIA HEIA', 'STÅ PÅ!', 'KOM IGJEN!'] },

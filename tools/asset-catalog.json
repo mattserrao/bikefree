@@ -4,7 +4,7 @@
  "counts": {
   "models": 4036,
   "textures": 57,
-  "kits": 333
+  "kits": 335
  },
  "models": [
   {
@@ -19208,7 +19208,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19223,7 +19224,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19238,7 +19240,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19253,7 +19256,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19268,7 +19272,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19283,7 +19288,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19298,7 +19304,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19313,7 +19320,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19328,7 +19336,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19343,7 +19352,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19358,7 +19368,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19373,7 +19384,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19388,7 +19400,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19403,7 +19416,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19418,7 +19432,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19433,7 +19448,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19448,7 +19464,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19463,7 +19480,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19478,7 +19496,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19493,7 +19512,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19508,7 +19528,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19523,7 +19544,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19538,7 +19560,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19553,7 +19576,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19568,7 +19592,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19583,7 +19608,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19598,7 +19624,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19613,7 +19640,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19628,7 +19656,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19643,7 +19672,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19658,7 +19688,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19673,7 +19704,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -19688,7 +19720,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -25058,7 +25091,9 @@
     189
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "lemmon"
+   ],
    "landmark": false
   },
   {
@@ -25071,7 +25106,9 @@
     370
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "lemmon"
+   ],
    "landmark": false
   },
   {
@@ -25084,7 +25121,9 @@
     282
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "lemmon"
+   ],
    "landmark": false
   },
   {
@@ -25097,7 +25136,9 @@
     44
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "lemmon"
+   ],
    "landmark": false
   },
   {
@@ -25110,7 +25151,9 @@
     558
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "lemmon"
+   ],
    "landmark": false
   },
   {
@@ -25123,7 +25166,9 @@
     438
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "lemmon"
+   ],
    "landmark": false
   },
   {
@@ -25136,7 +25181,9 @@
     314
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "lemmon"
+   ],
    "landmark": false
   },
   {
@@ -25149,7 +25196,9 @@
     114
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "lemmon"
+   ],
    "landmark": false
   },
   {
@@ -25162,7 +25211,9 @@
     10
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "lemmon"
+   ],
    "landmark": false
   },
   {
@@ -25175,7 +25226,9 @@
     92
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "lemmon"
+   ],
    "landmark": false
   },
   {
@@ -25188,7 +25241,9 @@
     368
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "lemmon"
+   ],
    "landmark": false
   },
   {
@@ -25669,7 +25724,9 @@
     22
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "lemmon"
+   ],
    "landmark": false
   },
   {
@@ -25682,7 +25739,9 @@
     304
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "lemmon"
+   ],
    "landmark": false
   },
   {
@@ -25695,7 +25754,9 @@
     274
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "lemmon"
+   ],
    "landmark": false
   },
   {
@@ -25708,7 +25769,9 @@
     110
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "lemmon"
+   ],
    "landmark": false
   },
   {
@@ -25721,7 +25784,9 @@
     408
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "lemmon"
+   ],
    "landmark": false
   },
   {
@@ -25734,7 +25799,9 @@
     72
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "lemmon"
+   ],
    "landmark": false
   },
   {
@@ -25747,7 +25814,9 @@
     572
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "lemmon"
+   ],
    "landmark": false
   },
   {
@@ -25760,7 +25829,9 @@
     92
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "lemmon"
+   ],
    "landmark": false
   },
   {
@@ -25773,7 +25844,9 @@
     454
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "lemmon"
+   ],
    "landmark": false
   },
   {
@@ -25786,7 +25859,9 @@
     298
    ],
    "format": "bikefree-town-1",
-   "users": [],
+   "users": [
+    "lemmon"
+   ],
    "landmark": false
   },
   {
@@ -26255,7 +26330,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -26270,7 +26346,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -26285,7 +26362,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -26300,7 +26378,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -26315,7 +26394,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -26330,7 +26410,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -26345,7 +26426,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -26360,7 +26442,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -26375,7 +26458,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -26390,7 +26474,8 @@
    ],
    "format": "bikefree-town-1",
    "users": [
-    "js/world/toolbox/city/homes.js"
+    "js/world/toolbox/city/homes.js",
+    "lemmon"
    ],
    "landmark": false
   },
@@ -28401,17 +28486,39 @@
     "amalfi",
     "angliru",
     "athens",
+    "bealach",
+    "buttertubs",
     "cipressapoggio",
+    "dynjandi",
     "ghisallo",
+    "giants",
+    "haivan",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
+    "iten",
     "jaizkibel",
+    "jokulsarlon",
+    "kigali",
     "kotor",
+    "lemmon",
+    "london",
+    "mapileng",
+    "masca",
     "meteora",
+    "ninhbinh",
     "olympus",
+    "rastro",
+    "rio",
     "sacalobra",
     "santorini",
     "siena",
+    "teide",
+    "timanfaya",
     "trecime",
-    "ventoux"
+    "ventoux",
+    "vik",
+    "windypoint"
    ],
    "landmark": false
   },
@@ -28429,17 +28536,39 @@
     "amalfi",
     "angliru",
     "athens",
+    "bealach",
+    "buttertubs",
     "cipressapoggio",
+    "dynjandi",
     "ghisallo",
+    "giants",
+    "haivan",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
+    "iten",
     "jaizkibel",
+    "jokulsarlon",
+    "kigali",
     "kotor",
+    "lemmon",
+    "london",
+    "mapileng",
+    "masca",
     "meteora",
+    "ninhbinh",
     "olympus",
+    "rastro",
+    "rio",
     "sacalobra",
     "santorini",
     "siena",
+    "teide",
+    "timanfaya",
     "trecime",
-    "ventoux"
+    "ventoux",
+    "vik",
+    "windypoint"
    ],
    "landmark": false
   },
@@ -28457,17 +28586,39 @@
     "amalfi",
     "angliru",
     "athens",
+    "bealach",
+    "buttertubs",
     "cipressapoggio",
+    "dynjandi",
     "ghisallo",
+    "giants",
+    "haivan",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
+    "iten",
     "jaizkibel",
+    "jokulsarlon",
+    "kigali",
     "kotor",
+    "lemmon",
+    "london",
+    "mapileng",
+    "masca",
     "meteora",
+    "ninhbinh",
     "olympus",
+    "rastro",
+    "rio",
     "sacalobra",
     "santorini",
     "siena",
+    "teide",
+    "timanfaya",
     "trecime",
-    "ventoux"
+    "ventoux",
+    "vik",
+    "windypoint"
    ],
    "landmark": false
   },
@@ -28485,17 +28636,39 @@
     "amalfi",
     "angliru",
     "athens",
+    "bealach",
+    "buttertubs",
     "cipressapoggio",
+    "dynjandi",
     "ghisallo",
+    "giants",
+    "haivan",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
+    "iten",
     "jaizkibel",
+    "jokulsarlon",
+    "kigali",
     "kotor",
+    "lemmon",
+    "london",
+    "mapileng",
+    "masca",
     "meteora",
+    "ninhbinh",
     "olympus",
+    "rastro",
+    "rio",
     "sacalobra",
     "santorini",
     "siena",
+    "teide",
+    "timanfaya",
     "trecime",
-    "ventoux"
+    "ventoux",
+    "vik",
+    "windypoint"
    ],
    "landmark": false
   },
@@ -28513,17 +28686,39 @@
     "amalfi",
     "angliru",
     "athens",
+    "bealach",
+    "buttertubs",
     "cipressapoggio",
+    "dynjandi",
     "ghisallo",
+    "giants",
+    "haivan",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
+    "iten",
     "jaizkibel",
+    "jokulsarlon",
+    "kigali",
     "kotor",
+    "lemmon",
+    "london",
+    "mapileng",
+    "masca",
     "meteora",
+    "ninhbinh",
     "olympus",
+    "rastro",
+    "rio",
     "sacalobra",
     "santorini",
     "siena",
+    "teide",
+    "timanfaya",
     "trecime",
-    "ventoux"
+    "ventoux",
+    "vik",
+    "windypoint"
    ],
    "landmark": false
   },
@@ -28541,17 +28736,39 @@
     "amalfi",
     "angliru",
     "athens",
+    "bealach",
+    "buttertubs",
     "cipressapoggio",
+    "dynjandi",
     "ghisallo",
+    "giants",
+    "haivan",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
+    "iten",
     "jaizkibel",
+    "jokulsarlon",
+    "kigali",
     "kotor",
+    "lemmon",
+    "london",
+    "mapileng",
+    "masca",
     "meteora",
+    "ninhbinh",
     "olympus",
+    "rastro",
+    "rio",
     "sacalobra",
     "santorini",
     "siena",
+    "teide",
+    "timanfaya",
     "trecime",
-    "ventoux"
+    "ventoux",
+    "vik",
+    "windypoint"
    ],
    "landmark": false
   },
@@ -28569,17 +28786,39 @@
     "amalfi",
     "angliru",
     "athens",
+    "bealach",
+    "buttertubs",
     "cipressapoggio",
+    "dynjandi",
     "ghisallo",
+    "giants",
+    "haivan",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
+    "iten",
     "jaizkibel",
+    "jokulsarlon",
+    "kigali",
     "kotor",
+    "lemmon",
+    "london",
+    "mapileng",
+    "masca",
     "meteora",
+    "ninhbinh",
     "olympus",
+    "rastro",
+    "rio",
     "sacalobra",
     "santorini",
     "siena",
+    "teide",
+    "timanfaya",
     "trecime",
-    "ventoux"
+    "ventoux",
+    "vik",
+    "windypoint"
    ],
    "landmark": false
   },
@@ -28597,17 +28836,39 @@
     "amalfi",
     "angliru",
     "athens",
+    "bealach",
+    "buttertubs",
     "cipressapoggio",
+    "dynjandi",
     "ghisallo",
+    "giants",
+    "haivan",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
+    "iten",
     "jaizkibel",
+    "jokulsarlon",
+    "kigali",
     "kotor",
+    "lemmon",
+    "london",
+    "mapileng",
+    "masca",
     "meteora",
+    "ninhbinh",
     "olympus",
+    "rastro",
+    "rio",
     "sacalobra",
     "santorini",
     "siena",
+    "teide",
+    "timanfaya",
     "trecime",
-    "ventoux"
+    "ventoux",
+    "vik",
+    "windypoint"
    ],
    "landmark": false
   },
@@ -28625,17 +28886,39 @@
     "amalfi",
     "angliru",
     "athens",
+    "bealach",
+    "buttertubs",
     "cipressapoggio",
+    "dynjandi",
     "ghisallo",
+    "giants",
+    "haivan",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
+    "iten",
     "jaizkibel",
+    "jokulsarlon",
+    "kigali",
     "kotor",
+    "lemmon",
+    "london",
+    "mapileng",
+    "masca",
     "meteora",
+    "ninhbinh",
     "olympus",
+    "rastro",
+    "rio",
     "sacalobra",
     "santorini",
     "siena",
+    "teide",
+    "timanfaya",
     "trecime",
-    "ventoux"
+    "ventoux",
+    "vik",
+    "windypoint"
    ],
    "landmark": false
   },
@@ -28653,17 +28936,39 @@
     "amalfi",
     "angliru",
     "athens",
+    "bealach",
+    "buttertubs",
     "cipressapoggio",
+    "dynjandi",
     "ghisallo",
+    "giants",
+    "haivan",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
+    "iten",
     "jaizkibel",
+    "jokulsarlon",
+    "kigali",
     "kotor",
+    "lemmon",
+    "london",
+    "mapileng",
+    "masca",
     "meteora",
+    "ninhbinh",
     "olympus",
+    "rastro",
+    "rio",
     "sacalobra",
     "santorini",
     "siena",
+    "teide",
+    "timanfaya",
     "trecime",
-    "ventoux"
+    "ventoux",
+    "vik",
+    "windypoint"
    ],
    "landmark": false
   },
@@ -28681,17 +28986,39 @@
     "amalfi",
     "angliru",
     "athens",
+    "bealach",
+    "buttertubs",
     "cipressapoggio",
+    "dynjandi",
     "ghisallo",
+    "giants",
+    "haivan",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
+    "iten",
     "jaizkibel",
+    "jokulsarlon",
+    "kigali",
     "kotor",
+    "lemmon",
+    "london",
+    "mapileng",
+    "masca",
     "meteora",
+    "ninhbinh",
     "olympus",
+    "rastro",
+    "rio",
     "sacalobra",
     "santorini",
     "siena",
+    "teide",
+    "timanfaya",
     "trecime",
-    "ventoux"
+    "ventoux",
+    "vik",
+    "windypoint"
    ],
    "landmark": false
   },
@@ -28709,17 +29036,39 @@
     "amalfi",
     "angliru",
     "athens",
+    "bealach",
+    "buttertubs",
     "cipressapoggio",
+    "dynjandi",
     "ghisallo",
+    "giants",
+    "haivan",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
+    "iten",
     "jaizkibel",
+    "jokulsarlon",
+    "kigali",
     "kotor",
+    "lemmon",
+    "london",
+    "mapileng",
+    "masca",
     "meteora",
+    "ninhbinh",
     "olympus",
+    "rastro",
+    "rio",
     "sacalobra",
     "santorini",
     "siena",
+    "teide",
+    "timanfaya",
     "trecime",
-    "ventoux"
+    "ventoux",
+    "vik",
+    "windypoint"
    ],
    "landmark": false
   },
@@ -28737,17 +29086,39 @@
     "amalfi",
     "angliru",
     "athens",
+    "bealach",
+    "buttertubs",
     "cipressapoggio",
+    "dynjandi",
     "ghisallo",
+    "giants",
+    "haivan",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
+    "iten",
     "jaizkibel",
+    "jokulsarlon",
+    "kigali",
     "kotor",
+    "lemmon",
+    "london",
+    "mapileng",
+    "masca",
     "meteora",
+    "ninhbinh",
     "olympus",
+    "rastro",
+    "rio",
     "sacalobra",
     "santorini",
     "siena",
+    "teide",
+    "timanfaya",
     "trecime",
-    "ventoux"
+    "ventoux",
+    "vik",
+    "windypoint"
    ],
    "landmark": false
   },
@@ -28765,17 +29136,39 @@
     "amalfi",
     "angliru",
     "athens",
+    "bealach",
+    "buttertubs",
     "cipressapoggio",
+    "dynjandi",
     "ghisallo",
+    "giants",
+    "haivan",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
+    "iten",
     "jaizkibel",
+    "jokulsarlon",
+    "kigali",
     "kotor",
+    "lemmon",
+    "london",
+    "mapileng",
+    "masca",
     "meteora",
+    "ninhbinh",
     "olympus",
+    "rastro",
+    "rio",
     "sacalobra",
     "santorini",
     "siena",
+    "teide",
+    "timanfaya",
     "trecime",
-    "ventoux"
+    "ventoux",
+    "vik",
+    "windypoint"
    ],
    "landmark": false
   },
@@ -28793,17 +29186,39 @@
     "amalfi",
     "angliru",
     "athens",
+    "bealach",
+    "buttertubs",
     "cipressapoggio",
+    "dynjandi",
     "ghisallo",
+    "giants",
+    "haivan",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
+    "iten",
     "jaizkibel",
+    "jokulsarlon",
+    "kigali",
     "kotor",
+    "lemmon",
+    "london",
+    "mapileng",
+    "masca",
     "meteora",
+    "ninhbinh",
     "olympus",
+    "rastro",
+    "rio",
     "sacalobra",
     "santorini",
     "siena",
+    "teide",
+    "timanfaya",
     "trecime",
-    "ventoux"
+    "ventoux",
+    "vik",
+    "windypoint"
    ],
    "landmark": false
   },
@@ -28821,17 +29236,39 @@
     "amalfi",
     "angliru",
     "athens",
+    "bealach",
+    "buttertubs",
     "cipressapoggio",
+    "dynjandi",
     "ghisallo",
+    "giants",
+    "haivan",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
+    "iten",
     "jaizkibel",
+    "jokulsarlon",
+    "kigali",
     "kotor",
+    "lemmon",
+    "london",
+    "mapileng",
+    "masca",
     "meteora",
+    "ninhbinh",
     "olympus",
+    "rastro",
+    "rio",
     "sacalobra",
     "santorini",
     "siena",
+    "teide",
+    "timanfaya",
     "trecime",
-    "ventoux"
+    "ventoux",
+    "vik",
+    "windypoint"
    ],
    "landmark": false
   },
@@ -28849,17 +29286,39 @@
     "amalfi",
     "angliru",
     "athens",
+    "bealach",
+    "buttertubs",
     "cipressapoggio",
+    "dynjandi",
     "ghisallo",
+    "giants",
+    "haivan",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
+    "iten",
     "jaizkibel",
+    "jokulsarlon",
+    "kigali",
     "kotor",
+    "lemmon",
+    "london",
+    "mapileng",
+    "masca",
     "meteora",
+    "ninhbinh",
     "olympus",
+    "rastro",
+    "rio",
     "sacalobra",
     "santorini",
     "siena",
+    "teide",
+    "timanfaya",
     "trecime",
-    "ventoux"
+    "ventoux",
+    "vik",
+    "windypoint"
    ],
    "landmark": false
   },
@@ -28877,17 +29336,39 @@
     "amalfi",
     "angliru",
     "athens",
+    "bealach",
+    "buttertubs",
     "cipressapoggio",
+    "dynjandi",
     "ghisallo",
+    "giants",
+    "haivan",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
+    "iten",
     "jaizkibel",
+    "jokulsarlon",
+    "kigali",
     "kotor",
+    "lemmon",
+    "london",
+    "mapileng",
+    "masca",
     "meteora",
+    "ninhbinh",
     "olympus",
+    "rastro",
+    "rio",
     "sacalobra",
     "santorini",
     "siena",
+    "teide",
+    "timanfaya",
     "trecime",
-    "ventoux"
+    "ventoux",
+    "vik",
+    "windypoint"
    ],
    "landmark": false
   },
@@ -28905,17 +29386,39 @@
     "amalfi",
     "angliru",
     "athens",
+    "bealach",
+    "buttertubs",
     "cipressapoggio",
+    "dynjandi",
     "ghisallo",
+    "giants",
+    "haivan",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
+    "iten",
     "jaizkibel",
+    "jokulsarlon",
+    "kigali",
     "kotor",
+    "lemmon",
+    "london",
+    "mapileng",
+    "masca",
     "meteora",
+    "ninhbinh",
     "olympus",
+    "rastro",
+    "rio",
     "sacalobra",
     "santorini",
     "siena",
+    "teide",
+    "timanfaya",
     "trecime",
-    "ventoux"
+    "ventoux",
+    "vik",
+    "windypoint"
    ],
    "landmark": false
   },
@@ -28933,17 +29436,39 @@
     "amalfi",
     "angliru",
     "athens",
+    "bealach",
+    "buttertubs",
     "cipressapoggio",
+    "dynjandi",
     "ghisallo",
+    "giants",
+    "haivan",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
+    "iten",
     "jaizkibel",
+    "jokulsarlon",
+    "kigali",
     "kotor",
+    "lemmon",
+    "london",
+    "mapileng",
+    "masca",
     "meteora",
+    "ninhbinh",
     "olympus",
+    "rastro",
+    "rio",
     "sacalobra",
     "santorini",
     "siena",
+    "teide",
+    "timanfaya",
     "trecime",
-    "ventoux"
+    "ventoux",
+    "vik",
+    "windypoint"
    ],
    "landmark": false
   },
@@ -28961,17 +29486,39 @@
     "amalfi",
     "angliru",
     "athens",
+    "bealach",
+    "buttertubs",
     "cipressapoggio",
+    "dynjandi",
     "ghisallo",
+    "giants",
+    "haivan",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
+    "iten",
     "jaizkibel",
+    "jokulsarlon",
+    "kigali",
     "kotor",
+    "lemmon",
+    "london",
+    "mapileng",
+    "masca",
     "meteora",
+    "ninhbinh",
     "olympus",
+    "rastro",
+    "rio",
     "sacalobra",
     "santorini",
     "siena",
+    "teide",
+    "timanfaya",
     "trecime",
-    "ventoux"
+    "ventoux",
+    "vik",
+    "windypoint"
    ],
    "landmark": false
   },
@@ -28989,17 +29536,39 @@
     "amalfi",
     "angliru",
     "athens",
+    "bealach",
+    "buttertubs",
     "cipressapoggio",
+    "dynjandi",
     "ghisallo",
+    "giants",
+    "haivan",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
+    "iten",
     "jaizkibel",
+    "jokulsarlon",
+    "kigali",
     "kotor",
+    "lemmon",
+    "london",
+    "mapileng",
+    "masca",
     "meteora",
+    "ninhbinh",
     "olympus",
+    "rastro",
+    "rio",
     "sacalobra",
     "santorini",
     "siena",
+    "teide",
+    "timanfaya",
     "trecime",
-    "ventoux"
+    "ventoux",
+    "vik",
+    "windypoint"
    ],
    "landmark": false
   },
@@ -29017,17 +29586,39 @@
     "amalfi",
     "angliru",
     "athens",
+    "bealach",
+    "buttertubs",
     "cipressapoggio",
+    "dynjandi",
     "ghisallo",
+    "giants",
+    "haivan",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
+    "iten",
     "jaizkibel",
+    "jokulsarlon",
+    "kigali",
     "kotor",
+    "lemmon",
+    "london",
+    "mapileng",
+    "masca",
     "meteora",
+    "ninhbinh",
     "olympus",
+    "rastro",
+    "rio",
     "sacalobra",
     "santorini",
     "siena",
+    "teide",
+    "timanfaya",
     "trecime",
-    "ventoux"
+    "ventoux",
+    "vik",
+    "windypoint"
    ],
    "landmark": false
   },
@@ -29045,17 +29636,39 @@
     "amalfi",
     "angliru",
     "athens",
+    "bealach",
+    "buttertubs",
     "cipressapoggio",
+    "dynjandi",
     "ghisallo",
+    "giants",
+    "haivan",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
+    "iten",
     "jaizkibel",
+    "jokulsarlon",
+    "kigali",
     "kotor",
+    "lemmon",
+    "london",
+    "mapileng",
+    "masca",
     "meteora",
+    "ninhbinh",
     "olympus",
+    "rastro",
+    "rio",
     "sacalobra",
     "santorini",
     "siena",
+    "teide",
+    "timanfaya",
     "trecime",
-    "ventoux"
+    "ventoux",
+    "vik",
+    "windypoint"
    ],
    "landmark": false
   },
@@ -29073,17 +29686,39 @@
     "amalfi",
     "angliru",
     "athens",
+    "bealach",
+    "buttertubs",
     "cipressapoggio",
+    "dynjandi",
     "ghisallo",
+    "giants",
+    "haivan",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
+    "iten",
     "jaizkibel",
+    "jokulsarlon",
+    "kigali",
     "kotor",
+    "lemmon",
+    "london",
+    "mapileng",
+    "masca",
     "meteora",
+    "ninhbinh",
     "olympus",
+    "rastro",
+    "rio",
     "sacalobra",
     "santorini",
     "siena",
+    "teide",
+    "timanfaya",
     "trecime",
-    "ventoux"
+    "ventoux",
+    "vik",
+    "windypoint"
    ],
    "landmark": false
   },
@@ -29101,17 +29736,39 @@
     "amalfi",
     "angliru",
     "athens",
+    "bealach",
+    "buttertubs",
     "cipressapoggio",
+    "dynjandi",
     "ghisallo",
+    "giants",
+    "haivan",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
+    "iten",
     "jaizkibel",
+    "jokulsarlon",
+    "kigali",
     "kotor",
+    "lemmon",
+    "london",
+    "mapileng",
+    "masca",
     "meteora",
+    "ninhbinh",
     "olympus",
+    "rastro",
+    "rio",
     "sacalobra",
     "santorini",
     "siena",
+    "teide",
+    "timanfaya",
     "trecime",
-    "ventoux"
+    "ventoux",
+    "vik",
+    "windypoint"
    ],
    "landmark": false
   },
@@ -36062,7 +36719,11 @@
     192
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "hellsgate",
+    "iten",
+    "kigali"
+   ],
    "landmark": false
   },
   {
@@ -36074,7 +36735,11 @@
     292
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "hellsgate",
+    "iten",
+    "kigali"
+   ],
    "landmark": false
   },
   {
@@ -36086,7 +36751,11 @@
     766
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "hellsgate",
+    "iten",
+    "kigali"
+   ],
    "landmark": false
   },
   {
@@ -36098,7 +36767,11 @@
     872
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "hellsgate",
+    "iten",
+    "kigali"
+   ],
    "landmark": false
   },
   {
@@ -36110,7 +36783,11 @@
     1820
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "hellsgate",
+    "iten",
+    "kigali"
+   ],
    "landmark": false
   },
   {
@@ -36122,7 +36799,11 @@
     357
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "hellsgate",
+    "iten",
+    "kigali"
+   ],
    "landmark": false
   },
   {
@@ -36134,7 +36815,11 @@
     290
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "hellsgate",
+    "iten",
+    "kigali"
+   ],
    "landmark": false
   },
   {
@@ -36146,7 +36831,11 @@
     474
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "hellsgate",
+    "iten",
+    "kigali"
+   ],
    "landmark": false
   },
   {
@@ -36158,7 +36847,11 @@
     1690
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "hellsgate",
+    "iten",
+    "kigali"
+   ],
    "landmark": false
   },
   {
@@ -36170,7 +36863,11 @@
     294
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "hellsgate",
+    "iten",
+    "kigali"
+   ],
    "landmark": false
   },
   {
@@ -36182,7 +36879,11 @@
     370
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "hellsgate",
+    "iten",
+    "kigali"
+   ],
    "landmark": false
   },
   {
@@ -36194,7 +36895,11 @@
     484
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "hellsgate",
+    "iten",
+    "kigali"
+   ],
    "landmark": false
   },
   {
@@ -36206,7 +36911,11 @@
     186
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "hellsgate",
+    "iten",
+    "kigali"
+   ],
    "landmark": false
   },
   {
@@ -36218,7 +36927,11 @@
     192
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "hellsgate",
+    "iten",
+    "kigali"
+   ],
    "landmark": false
   },
   {
@@ -36230,7 +36943,11 @@
     830
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "hellsgate",
+    "iten",
+    "kigali"
+   ],
    "landmark": false
   },
   {
@@ -36550,7 +37267,10 @@
     1186
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "rastro",
+    "rio"
+   ],
    "landmark": false
   },
   {
@@ -36562,7 +37282,10 @@
     116
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "rastro",
+    "rio"
+   ],
    "landmark": false
   },
   {
@@ -36574,7 +37297,10 @@
     218
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "rastro",
+    "rio"
+   ],
    "landmark": false
   },
   {
@@ -36586,7 +37312,10 @@
     744
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "rastro",
+    "rio"
+   ],
    "landmark": false
   },
   {
@@ -36598,7 +37327,10 @@
     714
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "rastro",
+    "rio"
+   ],
    "landmark": false
   },
   {
@@ -36610,7 +37342,10 @@
     270
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "rastro",
+    "rio"
+   ],
    "landmark": false
   },
   {
@@ -36622,7 +37357,10 @@
     916
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "rastro",
+    "rio"
+   ],
    "landmark": false
   },
   {
@@ -36634,7 +37372,10 @@
     426
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "rastro",
+    "rio"
+   ],
    "landmark": false
   },
   {
@@ -36646,7 +37387,10 @@
     74
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "rastro",
+    "rio"
+   ],
    "landmark": false
   },
   {
@@ -36658,7 +37402,10 @@
     256
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "rastro",
+    "rio"
+   ],
    "landmark": false
   },
   {
@@ -36670,7 +37417,10 @@
     416
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "rastro",
+    "rio"
+   ],
    "landmark": false
   },
   {
@@ -36682,7 +37432,10 @@
     84
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "rastro",
+    "rio"
+   ],
    "landmark": false
   },
   {
@@ -36694,7 +37447,10 @@
     67
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "rastro",
+    "rio"
+   ],
    "landmark": false
   },
   {
@@ -36706,7 +37462,10 @@
     194
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "rastro",
+    "rio"
+   ],
    "landmark": false
   },
   {
@@ -36718,7 +37477,10 @@
     544
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "rastro",
+    "rio"
+   ],
    "landmark": false
   },
   {
@@ -36730,7 +37492,10 @@
     109
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "rastro",
+    "rio"
+   ],
    "landmark": false
   },
   {
@@ -36742,7 +37507,10 @@
     1072
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "rastro",
+    "rio"
+   ],
    "landmark": false
   },
   {
@@ -36754,7 +37522,12 @@
     261
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "bealach",
+    "buttertubs",
+    "hardknott",
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -36766,7 +37539,12 @@
     502
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "bealach",
+    "buttertubs",
+    "hardknott",
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -36778,7 +37556,12 @@
     714
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "bealach",
+    "buttertubs",
+    "hardknott",
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -36790,7 +37573,12 @@
     100
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "bealach",
+    "buttertubs",
+    "hardknott",
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -36802,7 +37590,12 @@
     150
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "bealach",
+    "buttertubs",
+    "hardknott",
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -36814,7 +37607,12 @@
     810
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "bealach",
+    "buttertubs",
+    "hardknott",
+    "london"
+   ],
    "landmark": true
   },
   {
@@ -36826,7 +37624,12 @@
     374
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "bealach",
+    "buttertubs",
+    "hardknott",
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -36838,7 +37641,12 @@
     60
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "bealach",
+    "buttertubs",
+    "hardknott",
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -36850,7 +37658,12 @@
     192
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "bealach",
+    "buttertubs",
+    "hardknott",
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -36862,7 +37675,12 @@
     72
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "bealach",
+    "buttertubs",
+    "hardknott",
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -36874,7 +37692,12 @@
     328
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "bealach",
+    "buttertubs",
+    "hardknott",
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -36886,7 +37709,12 @@
     133
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "bealach",
+    "buttertubs",
+    "hardknott",
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -36898,7 +37726,12 @@
     60
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "bealach",
+    "buttertubs",
+    "hardknott",
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -36910,7 +37743,12 @@
     96
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "bealach",
+    "buttertubs",
+    "hardknott",
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -36922,7 +37760,12 @@
     76
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "bealach",
+    "buttertubs",
+    "hardknott",
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -36934,7 +37777,12 @@
     206
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "bealach",
+    "buttertubs",
+    "hardknott",
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -36946,7 +37794,11 @@
     2800
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "masca",
+    "teide",
+    "timanfaya"
+   ],
    "landmark": false
   },
   {
@@ -36958,7 +37810,11 @@
     1020
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "masca",
+    "teide",
+    "timanfaya"
+   ],
    "landmark": false
   },
   {
@@ -36970,7 +37826,11 @@
     1228
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "masca",
+    "teide",
+    "timanfaya"
+   ],
    "landmark": false
   },
   {
@@ -36982,7 +37842,11 @@
     1228
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "masca",
+    "teide",
+    "timanfaya"
+   ],
    "landmark": false
   },
   {
@@ -36994,7 +37858,11 @@
     819
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "masca",
+    "teide",
+    "timanfaya"
+   ],
    "landmark": false
   },
   {
@@ -37006,7 +37874,11 @@
     597
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "masca",
+    "teide",
+    "timanfaya"
+   ],
    "landmark": false
   },
   {
@@ -37018,7 +37890,11 @@
     139
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "masca",
+    "teide",
+    "timanfaya"
+   ],
    "landmark": false
   },
   {
@@ -37030,7 +37906,11 @@
     268
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "masca",
+    "teide",
+    "timanfaya"
+   ],
    "landmark": false
   },
   {
@@ -37042,7 +37922,11 @@
     1764
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "masca",
+    "teide",
+    "timanfaya"
+   ],
    "landmark": false
   },
   {
@@ -37054,7 +37938,11 @@
     1637
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "masca",
+    "teide",
+    "timanfaya"
+   ],
    "landmark": false
   },
   {
@@ -37066,7 +37954,11 @@
     182
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "masca",
+    "teide",
+    "timanfaya"
+   ],
    "landmark": false
   },
   {
@@ -38101,7 +38993,10 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "js/engine/falls.js"
+    "dynjandi",
+    "jokulsarlon",
+    "js/engine/falls.js",
+    "vik"
    ],
    "landmark": false
   },
@@ -38115,7 +39010,10 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "js/engine/falls.js"
+    "dynjandi",
+    "jokulsarlon",
+    "js/engine/falls.js",
+    "vik"
    ],
    "landmark": false
   },
@@ -38129,7 +39027,10 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "js/engine/falls.js"
+    "dynjandi",
+    "jokulsarlon",
+    "js/engine/falls.js",
+    "vik"
    ],
    "landmark": false
   },
@@ -38143,7 +39044,10 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "js/engine/falls.js"
+    "dynjandi",
+    "jokulsarlon",
+    "js/engine/falls.js",
+    "vik"
    ],
    "landmark": false
   },
@@ -38157,7 +39061,10 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "js/engine/falls.js"
+    "dynjandi",
+    "jokulsarlon",
+    "js/engine/falls.js",
+    "vik"
    ],
    "landmark": false
   },
@@ -38171,7 +39078,10 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "js/engine/falls.js"
+    "dynjandi",
+    "jokulsarlon",
+    "js/engine/falls.js",
+    "vik"
    ],
    "landmark": false
   },
@@ -38185,7 +39095,10 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "js/engine/falls.js"
+    "dynjandi",
+    "jokulsarlon",
+    "js/engine/falls.js",
+    "vik"
    ],
    "landmark": false
   },
@@ -38199,7 +39112,10 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "js/engine/falls.js"
+    "dynjandi",
+    "jokulsarlon",
+    "js/engine/falls.js",
+    "vik"
    ],
    "landmark": false
   },
@@ -38213,7 +39129,10 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "js/engine/falls.js"
+    "dynjandi",
+    "jokulsarlon",
+    "js/engine/falls.js",
+    "vik"
    ],
    "landmark": false
   },
@@ -38227,7 +39146,10 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "js/engine/falls.js"
+    "dynjandi",
+    "jokulsarlon",
+    "js/engine/falls.js",
+    "vik"
    ],
    "landmark": false
   },
@@ -38241,7 +39163,10 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "js/engine/falls.js"
+    "dynjandi",
+    "jokulsarlon",
+    "js/engine/falls.js",
+    "vik"
    ],
    "landmark": false
   },
@@ -38255,7 +39180,10 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "js/engine/falls.js"
+    "dynjandi",
+    "jokulsarlon",
+    "js/engine/falls.js",
+    "vik"
    ],
    "landmark": false
   },
@@ -38269,7 +39197,10 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "js/engine/falls.js"
+    "dynjandi",
+    "jokulsarlon",
+    "js/engine/falls.js",
+    "vik"
    ],
    "landmark": false
   },
@@ -38283,7 +39214,10 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "js/engine/falls.js"
+    "dynjandi",
+    "jokulsarlon",
+    "js/engine/falls.js",
+    "vik"
    ],
    "landmark": false
   },
@@ -38296,7 +39230,10 @@
     499
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "lemmon",
+    "windypoint"
+   ],
    "landmark": false
   },
   {
@@ -38308,7 +39245,10 @@
     300
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "lemmon",
+    "windypoint"
+   ],
    "landmark": false
   },
   {
@@ -38320,7 +39260,10 @@
     420
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "lemmon",
+    "windypoint"
+   ],
    "landmark": false
   },
   {
@@ -38332,7 +39275,10 @@
     1986
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "lemmon",
+    "windypoint"
+   ],
    "landmark": false
   },
   {
@@ -38344,7 +39290,10 @@
     232
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "lemmon",
+    "windypoint"
+   ],
    "landmark": false
   },
   {
@@ -38356,7 +39305,10 @@
     36
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "lemmon",
+    "windypoint"
+   ],
    "landmark": false
   },
   {
@@ -38368,7 +39320,10 @@
     210
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "lemmon",
+    "windypoint"
+   ],
    "landmark": false
   },
   {
@@ -38380,7 +39335,10 @@
     396
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "lemmon",
+    "windypoint"
+   ],
    "landmark": false
   },
   {
@@ -38392,7 +39350,10 @@
     324
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "lemmon",
+    "windypoint"
+   ],
    "landmark": false
   },
   {
@@ -38404,7 +39365,9 @@
     522
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -38416,7 +39379,9 @@
     266
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -38428,7 +39393,9 @@
     290
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -38440,7 +39407,9 @@
     242
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -38452,7 +39421,9 @@
     439
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -38464,7 +39435,9 @@
     162
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -38476,7 +39449,9 @@
     713
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -38488,7 +39463,9 @@
     128
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -38500,7 +39477,9 @@
     259
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -38512,7 +39491,9 @@
     844
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -38524,7 +39505,9 @@
     363
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "london"
+   ],
    "landmark": true
   },
   {
@@ -38536,7 +39519,9 @@
     228
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "london"
+   ],
    "landmark": true
   },
   {
@@ -38548,7 +39533,9 @@
     686
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -38560,7 +39547,9 @@
     1325
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -38572,7 +39561,9 @@
     1670
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -38584,7 +39575,9 @@
     316
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -38596,7 +39589,9 @@
     102
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -38608,7 +39603,9 @@
     2397
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -38620,7 +39617,9 @@
     2800
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -38632,7 +39631,9 @@
     2822
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "london"
+   ],
    "landmark": false
   },
   {
@@ -38644,7 +39645,9 @@
     1796
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "london"
+   ],
    "landmark": true
   },
   {
@@ -38824,7 +39827,9 @@
     529
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "giants"
+   ],
    "landmark": false
   },
   {
@@ -38836,7 +39841,9 @@
     506
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "giants"
+   ],
    "landmark": false
   },
   {
@@ -38848,7 +39855,9 @@
     618
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "giants"
+   ],
    "landmark": false
   },
   {
@@ -38860,7 +39869,9 @@
     92
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "giants"
+   ],
    "landmark": false
   },
   {
@@ -38872,7 +39883,9 @@
     218
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "giants"
+   ],
    "landmark": false
   },
   {
@@ -38884,7 +39897,9 @@
     98
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "giants"
+   ],
    "landmark": false
   },
   {
@@ -38896,7 +39911,9 @@
     512
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "giants"
+   ],
    "landmark": false
   },
   {
@@ -38908,7 +39925,9 @@
     706
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "giants"
+   ],
    "landmark": false
   },
   {
@@ -38920,7 +39939,9 @@
     516
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "giants"
+   ],
    "landmark": false
   },
   {
@@ -38932,7 +39953,9 @@
     380
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "giants"
+   ],
    "landmark": false
   },
   {
@@ -38944,7 +39967,9 @@
     152
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "giants"
+   ],
    "landmark": false
   },
   {
@@ -39558,7 +40583,12 @@
     92
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "haivan",
+    "hanoi",
+    "mapileng",
+    "ninhbinh"
+   ],
    "landmark": false
   },
   {
@@ -39570,7 +40600,12 @@
     294
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "haivan",
+    "hanoi",
+    "mapileng",
+    "ninhbinh"
+   ],
    "landmark": false
   },
   {
@@ -39582,7 +40617,12 @@
     125
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "haivan",
+    "hanoi",
+    "mapileng",
+    "ninhbinh"
+   ],
    "landmark": false
   },
   {
@@ -39594,7 +40634,12 @@
     1010
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "haivan",
+    "hanoi",
+    "mapileng",
+    "ninhbinh"
+   ],
    "landmark": false
   },
   {
@@ -39606,7 +40651,12 @@
     176
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "haivan",
+    "hanoi",
+    "mapileng",
+    "ninhbinh"
+   ],
    "landmark": false
   },
   {
@@ -39618,7 +40668,12 @@
     268
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "haivan",
+    "hanoi",
+    "mapileng",
+    "ninhbinh"
+   ],
    "landmark": false
   },
   {
@@ -39630,7 +40685,12 @@
     38
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "haivan",
+    "hanoi",
+    "mapileng",
+    "ninhbinh"
+   ],
    "landmark": false
   },
   {
@@ -39642,7 +40702,12 @@
     216
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "haivan",
+    "hanoi",
+    "mapileng",
+    "ninhbinh"
+   ],
    "landmark": false
   },
   {
@@ -39654,7 +40719,12 @@
     740
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "haivan",
+    "hanoi",
+    "mapileng",
+    "ninhbinh"
+   ],
    "landmark": false
   },
   {
@@ -39666,7 +40736,12 @@
     242
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "haivan",
+    "hanoi",
+    "mapileng",
+    "ninhbinh"
+   ],
    "landmark": false
   },
   {
@@ -39678,7 +40753,12 @@
     762
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "haivan",
+    "hanoi",
+    "mapileng",
+    "ninhbinh"
+   ],
    "landmark": false
   },
   {
@@ -39690,7 +40770,12 @@
     180
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "haivan",
+    "hanoi",
+    "mapileng",
+    "ninhbinh"
+   ],
    "landmark": false
   },
   {
@@ -39702,7 +40787,12 @@
     900
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "haivan",
+    "hanoi",
+    "mapileng",
+    "ninhbinh"
+   ],
    "landmark": false
   },
   {
@@ -39714,7 +40804,12 @@
     302
    ],
    "format": "bikefree-scenery-1",
-   "users": [],
+   "users": [
+    "haivan",
+    "hanoi",
+    "mapileng",
+    "ninhbinh"
+   ],
    "landmark": false
   },
   {
@@ -53407,7 +54502,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -53423,31 +54520,45 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -53459,6 +54570,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -53471,7 +54584,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -53482,6 +54597,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -53502,7 +54619,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -53518,31 +54637,45 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -53554,6 +54687,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -53566,7 +54701,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -53577,6 +54714,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -53598,7 +54737,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -53614,31 +54755,45 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -53650,6 +54805,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -53662,7 +54819,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -53673,6 +54832,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -53694,7 +54855,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -53710,31 +54873,45 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -53746,6 +54923,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -53758,7 +54937,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -53769,6 +54950,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -53790,7 +54973,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -53806,31 +54991,45 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -53842,6 +55041,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -53854,7 +55055,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -53865,6 +55068,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -53885,7 +55090,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -53901,31 +55108,45 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -53937,6 +55158,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -53949,7 +55172,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -53960,6 +55185,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -53980,7 +55207,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -53996,31 +55225,45 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -54032,6 +55275,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -54044,7 +55289,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -54055,6 +55302,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -54075,7 +55324,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -54091,31 +55342,45 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -54127,6 +55392,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -54139,7 +55406,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -54150,6 +55419,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -54170,7 +55441,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -54186,31 +55459,45 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -54222,6 +55509,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -54234,7 +55523,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -54245,6 +55536,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -54265,7 +55558,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -54281,31 +55576,45 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -54317,6 +55626,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -54329,7 +55640,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -54340,6 +55653,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -54361,7 +55676,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -54377,31 +55694,45 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -54413,6 +55744,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -54425,7 +55758,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -54436,6 +55771,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -54457,7 +55794,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -54473,31 +55812,45 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -54509,6 +55862,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -54521,7 +55876,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -54532,6 +55889,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -54552,7 +55911,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -54568,31 +55929,45 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -54604,6 +55979,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -54616,7 +55993,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -54627,6 +56006,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -54647,7 +56028,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -54663,31 +56046,45 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -54699,6 +56096,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -54711,7 +56110,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -54722,6 +56123,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -54742,7 +56145,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -54758,31 +56163,45 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -54794,6 +56213,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -54806,7 +56227,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -54817,6 +56240,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -54837,7 +56262,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -54853,31 +56280,45 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -54889,6 +56330,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -54901,7 +56344,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -54912,6 +56357,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -54932,7 +56379,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -54948,31 +56397,45 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -54984,6 +56447,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -54996,7 +56461,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -55007,6 +56474,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -55027,7 +56496,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -55043,31 +56514,45 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -55079,6 +56564,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -55091,7 +56578,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -55102,6 +56591,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -55135,7 +56626,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -55151,32 +56644,46 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
     "js/world/toolbox/scene-schema.js",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -55188,6 +56695,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -55200,7 +56709,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -55211,6 +56722,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -55232,7 +56745,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -55248,32 +56763,46 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
     "js/world/toolbox/scene-schema.js",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -55285,6 +56814,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -55297,7 +56828,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -55308,6 +56841,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -55329,7 +56864,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -55345,32 +56882,46 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
     "js/world/toolbox/scene-schema.js",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -55382,6 +56933,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -55394,7 +56947,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -55405,6 +56960,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -55425,7 +56982,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -55441,32 +57000,46 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
     "js/world/toolbox/scene-schema.js",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -55478,6 +57051,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -55490,7 +57065,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -55501,6 +57078,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -55522,7 +57101,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -55538,32 +57119,46 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
     "js/world/toolbox/scene-schema.js",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -55575,6 +57170,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -55587,7 +57184,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -55598,6 +57197,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -55619,7 +57220,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -55635,32 +57238,46 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
     "js/world/toolbox/scene-schema.js",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -55672,6 +57289,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -55684,7 +57303,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -55695,6 +57316,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -55716,7 +57339,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -55732,32 +57357,46 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
     "js/world/toolbox/scene-schema.js",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -55769,6 +57408,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -55781,7 +57422,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -55792,6 +57435,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -55812,7 +57457,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -55828,32 +57475,46 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
     "js/world/toolbox/scene-schema.js",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -55865,6 +57526,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -55877,7 +57540,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -55888,6 +57553,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -55908,7 +57575,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -55924,32 +57593,46 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
     "js/world/toolbox/scene-schema.js",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -55961,6 +57644,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -55973,7 +57658,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -55984,6 +57671,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -56004,7 +57693,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -56020,32 +57711,46 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
     "js/world/toolbox/scene-schema.js",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -56057,6 +57762,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "sacalobra",
@@ -56069,7 +57776,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -56080,6 +57789,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ],
    "landmark": false
@@ -60751,6 +62462,7 @@
     "js/world/toolbox/packs/meta.js",
     "js/world/toolbox/packs/parkland.js",
     "js/world/toolbox/scene-schema.js",
+    "kigali",
     "longvalley",
     "paris",
     "pgh (old)",
@@ -60784,6 +62496,7 @@
     "js/world/toolbox/packs/meta.js",
     "js/world/toolbox/packs/parkland.js",
     "js/world/toolbox/scene-schema.js",
+    "kigali",
     "longvalley",
     "paris",
     "pgh (old)",
@@ -60836,6 +62549,7 @@
     "osnabrueck",
     "pgh",
     "picodeaguila",
+    "rastro",
     "routes/scenes/km18.json",
     "shimanami"
    ]
@@ -60882,6 +62596,7 @@
     "osnabrueck",
     "pgh",
     "picodeaguila",
+    "rastro",
     "routes/scenes/km18.json",
     "shimanami"
    ]
@@ -60905,9 +62620,11 @@
     "cny",
     "denali",
     "goingtothesun",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "jebeljais",
+    "jokulsarlon",
     "js/engine/ground.js",
     "js/engine/lit.js",
     "js/engine/routes.js",
@@ -60964,9 +62681,11 @@
     "cny",
     "denali",
     "goingtothesun",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "jebeljais",
+    "jokulsarlon",
     "js/engine/ground.js",
     "js/engine/lit.js",
     "js/engine/routes.js",
@@ -61132,7 +62851,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -61148,21 +62869,29 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
     "index",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
     "js/app/route-ahead.js",
     "js/app/terrain-map.js",
     "js/engine/adopt.js",
@@ -61227,6 +62956,7 @@
     "js/world/toolbox/packs/andes.js",
     "js/world/toolbox/packs/appalachia.js",
     "js/world/toolbox/packs/blender-kits.js",
+    "js/world/toolbox/packs/canaria.js",
     "js/world/toolbox/packs/carpathia.js",
     "js/world/toolbox/packs/hellas.js",
     "js/world/toolbox/packs/iberia.js",
@@ -61235,6 +62965,7 @@
     "js/world/toolbox/packs/italia.js",
     "js/world/toolbox/packs/lowland.js",
     "js/world/toolbox/packs/meta.js",
+    "js/world/toolbox/packs/newlands.js",
     "js/world/toolbox/packs/northern-rockies.js",
     "js/world/toolbox/packs/pyrenees.js",
     "js/world/toolbox/packs/sierra.js",
@@ -61257,18 +62988,24 @@
     "js/world/toolbox/vegetation/trunks.js",
     "js/world/toolbox/vegetation/upstate-trees.js",
     "js/world/world.js",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "longvalley",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -61282,6 +63019,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "routes/scenes/pittsburgh-oakland-city.json",
@@ -61295,7 +63034,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -61306,6 +63047,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ]
   },
@@ -61320,7 +63063,9 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
     "bigsur",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -61336,21 +63081,29 @@
     "deathroad",
     "demo",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "fuji",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
     "goingtothesun",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hetchhetchy",
     "hunza",
     "icefields",
     "index",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
     "js/app/route-ahead.js",
     "js/app/terrain-map.js",
     "js/engine/adopt.js",
@@ -61415,6 +63168,7 @@
     "js/world/toolbox/packs/andes.js",
     "js/world/toolbox/packs/appalachia.js",
     "js/world/toolbox/packs/blender-kits.js",
+    "js/world/toolbox/packs/canaria.js",
     "js/world/toolbox/packs/carpathia.js",
     "js/world/toolbox/packs/hellas.js",
     "js/world/toolbox/packs/iberia.js",
@@ -61423,6 +63177,7 @@
     "js/world/toolbox/packs/italia.js",
     "js/world/toolbox/packs/lowland.js",
     "js/world/toolbox/packs/meta.js",
+    "js/world/toolbox/packs/newlands.js",
     "js/world/toolbox/packs/northern-rockies.js",
     "js/world/toolbox/packs/pyrenees.js",
     "js/world/toolbox/packs/sierra.js",
@@ -61445,18 +63200,24 @@
     "js/world/toolbox/vegetation/trunks.js",
     "js/world/toolbox/vegetation/upstate-trees.js",
     "js/world/world.js",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "longvalley",
     "machupicchu",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "osnabrueck",
@@ -61470,6 +63231,8 @@
     "pghoakland",
     "picodeaguila",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "routes/scenes/km18.json",
     "routes/scenes/pittsburgh-oakland-city.json",
@@ -61483,7 +63246,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "tourmalet",
     "transfagarasan",
@@ -61494,6 +63259,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ]
   },
@@ -61506,6 +63273,8 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -61518,17 +63287,25 @@
     "dades",
     "dalsnibba",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
     "js/app/route-ahead.js",
     "js/engine/ground.js",
     "js/engine/land-kinds.js",
@@ -61556,17 +63333,23 @@
     "js/world/toolbox/scene-schema.js",
     "js/world/toolbox/structures/mountain-road.js",
     "js/world/world.js",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "longvalley",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "paine",
@@ -61575,6 +63358,8 @@
     "pghchristmas",
     "pghoakland",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "sacalobra",
     "santorini",
@@ -61586,7 +63371,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "transfagarasan",
     "trecime",
@@ -61596,6 +63383,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ]
   },
@@ -61608,6 +63397,8 @@
     "apostles",
     "athens",
     "atlantic",
+    "bealach",
+    "buttertubs",
     "capepoint",
     "cartagena",
     "castillo",
@@ -61620,17 +63411,25 @@
     "dades",
     "dalsnibba",
     "denali",
+    "dynjandi",
     "falls",
     "flanders",
     "franschhoek",
     "furka",
     "ghisallo",
+    "giants",
     "glockner",
+    "haivan",
     "haleakala",
+    "hanoi",
+    "hardknott",
+    "hellsgate",
     "hunza",
     "icefields",
+    "iten",
     "jaizkibel",
     "jebeljais",
+    "jokulsarlon",
     "js/app/route-ahead.js",
     "js/engine/ground.js",
     "js/engine/land-kinds.js",
@@ -61658,17 +63457,23 @@
     "js/world/toolbox/scene-schema.js",
     "js/world/toolbox/structures/mountain-road.js",
     "js/world/world.js",
+    "kigali",
     "kotor",
     "kyoto",
     "lavaux",
+    "lemmon",
     "letras",
     "lofoten",
+    "london",
     "longvalley",
     "madrid",
+    "mapileng",
     "marrakech",
+    "masca",
     "merzouga",
     "meteora",
     "milford",
+    "ninhbinh",
     "nuwaraeliya",
     "olympus",
     "paine",
@@ -61677,6 +63482,8 @@
     "pghchristmas",
     "pghoakland",
     "queenstown",
+    "rastro",
+    "rio",
     "roubaix",
     "sacalobra",
     "santorini",
@@ -61688,7 +63495,9 @@
     "stelvio",
     "swartberg",
     "sydney",
+    "teide",
     "tichka",
+    "timanfaya",
     "tokyo",
     "transfagarasan",
     "trecime",
@@ -61698,6 +63507,8 @@
     "uyuni",
     "vallesagrado",
     "ventoux",
+    "vik",
+    "windypoint",
     "wuling"
    ]
   },
@@ -64518,6 +66329,15 @@
    "mapOwned": false
   },
   {
+   "module": "packs/canaria.js",
+   "folder": "packs",
+   "exports": [
+    "makeCanariaPack"
+   ],
+   "desc": "Regional pack \"canaria\" (first used by teide; see ./meta.js). The Canary Islands: Canary pine above, dragon tree and cardón below; tabaiba, white and",
+   "mapOwned": false
+  },
+  {
    "module": "packs/carpathia.js",
    "folder": "packs",
    "exports": [
@@ -64645,6 +66465,15 @@
     "packId"
    ],
    "desc": "Regional packs: what each procedural pack provides, as plain data (no three.js), so the build, the scene",
+   "mapOwned": false
+  },
+  {
+   "module": "packs/newlands.js",
+   "folder": "packs",
+   "exports": [
+    "NEW_LAND_PACKS"
+   ],
+   "desc": "Light stand-ins for the new regions' trees (22 Dec 2026), one small pack a region: sonora (Arizona), annam (Vietnam), savanna (East Africa), grove (California's",
    "mapOwned": false
   },
   {
@@ -65763,6 +67592,7 @@
    "appalachia",
    "austral",
    "blender-kits",
+   "canaria",
    "carpathia",
    "cordillera",
    "france",
@@ -65774,6 +67604,7 @@
    "kaap",
    "lowland",
    "maghreb",
+   "newlands",
    "norge",
    "northeast",
    "northern-rockies",

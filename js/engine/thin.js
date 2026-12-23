@@ -8,7 +8,7 @@ import { MeshoptSimplifier } from '../../vendor/meshopt_simplifier.module.js';
 import { lodDistance } from '../world/toolbox/core/geo-lod.js';
 
 const ERR = [.025, .08, .25], MIN = 12000, LONG = 500, CELL = 260, WHOLE = 25000, PIECE = 4000;   // (a model is cut from WHOLE triangles up, into pieces of PIECE at the least on the average: each piece is a draw call)
-const NOT = /^Engine|LOD|Sky|moving|birds|rider|pacer|ghost|spectator|crowd|traffic|street kit|cloud|weather|mist|water|lake/i;
+const NOT = /^Engine(?! tower)|LOD|Sky|moving|birds|rider|pacer|ghost|spectator|crowd|traffic|street kit|cloud|weather|mist|water|lake/i;
 let ready = false; MeshoptSimplifier.ready?.then(() => { ready = true; }, () => {});
 const FLAGS = ['engK', 'engS', 'eng3', 'engR', 'stone', 'cut'];
 const triangles = (g) => (g.index?.count ?? g.attributes.position?.count ?? 0) / 3;

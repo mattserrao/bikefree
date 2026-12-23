@@ -1,0 +1,16 @@
+{
+"bz_mirante|23930|right|22": [23860, "left", 22],
+"bz_caminhao|16100|right|8": [16050, "right", 8],
+"it_utilitaria|23720|right|5.9": [23720, "right", 6.9],
+"it_utilitaria|23750|right|5.9": [23750, "right", 6.9],
+"it_utilitaria|5400|right|5.9": [5400, "right", 6.9],
+"bz_poste|17015|left|5": null,
+"bz_poste|17105|left|5": null,
+"bz_poste|17195|left|5": null,
+"bz_poste|17510|left|5": null,
+"bz_poste|18590|left|5": null,
+"bz_poste|18905|left|5": null,
+"bz_poste|18995|left|5": null,
+"bz_poste|21290|left|5": null,
+"bz_poste|21560|left|5": null
+}

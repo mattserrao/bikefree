@@ -21,6 +21,8 @@ import { makeIberiaPack } from './iberia.js';   // [toolbox regions, 21 Dec]
 import { makeHellasPack } from './hellas.js';   // [toolbox regions, 21 Dec]
 import { makePyreneesPack } from './pyrenees.js';   // [toolbox regions, 21 Dec]
 import { makeCarpathiaPack } from './carpathia.js';   // [toolbox regions, 21 Dec]
+import { makeCanariaPack } from './canaria.js';   // [new regions, 22 Dec]
+import { NEW_LAND_PACKS } from './newlands.js';   // [new regions, 22 Dec]
 import { makeLowlandPack } from './lowland.js';   // [toolbox regions, 21 Dec]
 import { makeAppalachiaPack } from './appalachia.js';   // [toolbox regions, 21 Dec]
 import { makeSierraPack } from './sierra.js';   // [toolbox regions, 21 Dec]
@@ -52,6 +54,13 @@ export const PACKS = {
   hellas: { make: makeHellasPack, category: categories('hellas'), decorateNear: decorateTreeMaterial },
   pyrenees: { make: makePyreneesPack, category: categories('pyrenees'), decorateNear: decorateTreeMaterial },
   carpathia: { make: makeCarpathiaPack, category: categories('carpathia'), decorateNear: decorateTreeMaterial },
+  sonora: { make: NEW_LAND_PACKS.sonora, category: categories('sonora'), decorateNear: decorateTreeMaterial },
+  annam: { make: NEW_LAND_PACKS.annam, category: categories('annam'), decorateNear: decorateTreeMaterial },
+  savanna: { make: NEW_LAND_PACKS.savanna, category: categories('savanna'), decorateNear: decorateTreeMaterial },
+  grove: { make: NEW_LAND_PACKS.grove, category: categories('grove'), decorateNear: decorateTreeMaterial },
+  mata: { make: NEW_LAND_PACKS.mata, category: categories('mata'), decorateNear: decorateTreeMaterial },
+  isles: { make: NEW_LAND_PACKS.isles, category: categories('isles'), decorateNear: decorateTreeMaterial },
+  canaria: { make: makeCanariaPack, category: categories('canaria'), decorateNear: decorateTreeMaterial },
   lowland: { make: makeLowlandPack, category: categories('lowland'), decorateNear: decorateTreeMaterial },
   appalachia: { make: makeAppalachiaPack, category: categories('appalachia'), decorateNear: decorateTreeMaterial },
   sierra: { make: makeSierraPack, category: categories('sierra'), decorateNear: decorateTreeMaterial },

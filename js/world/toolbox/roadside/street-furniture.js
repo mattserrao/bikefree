@@ -22,13 +22,15 @@ const SETS = {
   greece: [['bench_blue', 2, 'k', 90], ['bin_green', 2, 'k', 90], ['bollards', 1.5, 'k', 70], ['post_drum', 1.2, 'k', 300], ['kiosk', 1.5, 'k', 400], ['cafe_blue', 3, 'h', 70], ['tubs_olive', 3, 'h', 40], ['pots_clay', 3.5, 'h', 35], ['scooter', 2.5, 'k', 60], ['scooter_green', 2, 'k', 70], ['shelter', .8, 'k', 500]],
   japan: [['vending', 4, 'h', 70], ['pots_japan', 5, 'h', 25], ['bike', 4, 'h', 40], ['post_round', 1.2, 'k', 300], ['stop', 1, 'k', 400], ['bollards', 2, 'k', 60], ['aboard', 2, 'h', 60], ['bench_wood', 1, 'h', 150]],
   morocco: [['stall', 2.5, 'h', 90], ['rugs', 2, 'h', 100], ['pots_clay', 3.5, 'h', 35], ['scooter', 3, 'k', 50], ['cafe_red', 2, 'h', 110], ['bench_stone', 1.5, 'k', 110], ['post_drum', 1, 'k', 350], ['bin_green', 1, 'k', 130], ['tubs_olive', 2, 'h', 60]],
+  vietnam: [['scooter', 5, 'k', 30], ['scooter_green', 3, 'k', 45], ['stall', 3, 'h', 70], ['pots_clay', 4, 'h', 30], ['bike', 2, 'h', 80], ['cafe_red', 2, 'h', 90], ['bench_stone', 1.5, 'k', 130], ['bin_green', 1.5, 'k', 120]],
+  kenya: [['stall', 3, 'h', 80], ['scooter', 2.5, 'k', 70], ['bench_wood', 2, 'k', 100], ['pots_clay', 2, 'h', 60], ['bike', 2, 'h', 90], ['bollards', 1.5, 'k', 80], ['bin_green', 1.5, 'k', 120]],
   alps: [['bench_wood', 3, 'k', 70], ['planter_wood', 4, 'k', 35], ['fountain', 2, 'k', 250], ['post_yellow', 1.5, 'k', 300], ['bin_green', 1.5, 'k', 120], ['shelter_wood', 1, 'k', 600], ['cafe_red', 1.5, 'h', 130], ['bike', 1.5, 'h', 90]],
   norway: [['bench_wood', 3, 'k', 70], ['planter_wood', 3, 'k', 45], ['post_red', 1.5, 'k', 300], ['bin_grey', 2, 'k', 110], ['shelter_wood', 1, 'k', 600], ['bike', 1.5, 'h', 90]],
   south: [['bench_wood', 3, 'k', 70], ['planter_wood', 3, 'k', 45], ['post_red', 1.5, 'k', 300], ['bin_green', 2, 'k', 110], ['aboard', 2, 'h', 70], ['cafe_white', 2, 'h', 110], ['bins_wheelie', 1, 'h', 150]],
   andes: [['bench_wood', 3, 'k', 70], ['pots_clay', 3, 'h', 40], ['stall', 2, 'h', 120], ['bin_green', 1.5, 'k', 130], ['planter', 1.5, 'k', 90], ['scooter', 1.5, 'k', 90]],
   paris: [['bench_paris', 4, 'k', 55], ['bin_hoop', 4, 'k', 60], ['bollards', 3, 'k', 45], ['column', 1.5, 'k', 320], ['kiosk_paris', 1.2, 'k', 420], ['post_yellow', 1.5, 'k', 260], ['shelter', 1.2, 'k', 450], ['cafe_bistro', 6, 'h', 30], ['aboard', 2, 'h', 50], ['bike', 2.5, 'h', 50], ['rack', 1.5, 'k', 120], ['scooter_green', 1.5, 'k', 80]],
 };
-const OF = { belgium: 'france', romania: 'alps', canada: 'south', switzerland: 'alps', austria: 'alps', newzealand: 'south', southafrica: 'south', isleofman: 'south', chile: 'south', argentina: 'south', peru: 'andes', bolivia: 'andes', colombia: 'andes' }, BIG = /shelter|kiosk|column|stall|cafe|vending|rugs/;
+const OF = { canaries: 'spain', iceland: 'norway', britain: 'south', brazil: 'andes', rwanda: 'kenya', belgium: 'france', romania: 'alps', canada: 'south', switzerland: 'alps', austria: 'alps', newzealand: 'south', southafrica: 'south', isleofman: 'south', chile: 'south', argentina: 'south', peru: 'andes', bolivia: 'andes', colombia: 'andes' }, BIG = /shelter|kiosk|column|stall|cafe|vending|rugs/;
 export const furnitureSet = (country, id = '') => (String(id).startsWith('paris') ? SETS.paris : SETS[OF[country] || country]) || null;
 
 const h01 = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };

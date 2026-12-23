@@ -91,6 +91,16 @@ export function flagAtlas(flags = FLAGS) {
       const tri = (w, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x, 24 - w); ctx.lineTo(x + w * 1.15, 24); ctx.lineTo(x, 24 + w); ctx.fill(); }, y = (w, c) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x - 6, -6); ctx.lineTo(x + 27, 24); ctx.lineTo(x - 6, 54); ctx.moveTo(x + 27, 24); ctx.lineTo(x + 70, 24); ctx.stroke(); };
       ctx.save(); ctx.beginPath(); ctx.rect(x, 0, 64, 48); ctx.clip(); ctx.fillStyle = '#d23a28'; ctx.fillRect(x, 0, 64, 24); ctx.fillStyle = '#2a3f94'; ctx.fillRect(x, 24, 64, 24); y(17, '#ffffff'); tri(22, '#f2b92e'); y(10, '#1f7a4c'); tri(14, '#f2b92e'); tri(11, '#26241f'); ctx.restore();
     }
+    else if (dir === 'vn') {   // ([new regions] red, the yellow star)
+      ctx.fillStyle = '#da251d'; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = '#ffff00'; ctx.beginPath(); for (let q = 0; q < 10; q++) { const a = q * Math.PI / 5 - Math.PI / 2, s = q % 2 ? 5.6 : 14.5; ctx.lineTo(x + 32 + Math.cos(a) * s, 25 + Math.sin(a) * s); } ctx.fill();
+    }
+    else if (dir === 'is') { ctx.fillStyle = '#02529c'; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 17, 0, 12, 48); ctx.fillRect(x, 18, 64, 12); ctx.fillStyle = '#dc1e35'; ctx.fillRect(x + 20, 0, 6, 48); ctx.fillRect(x, 21, 64, 6); }
+    else if (dir === 'br') { ctx.fillStyle = '#009739'; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = '#fedd00'; ctx.beginPath(); ctx.moveTo(x + 32, 5); ctx.lineTo(x + 58, 24); ctx.lineTo(x + 32, 43); ctx.lineTo(x + 6, 24); ctx.fill(); ctx.fillStyle = '#012169'; ctx.beginPath(); ctx.arc(x + 32, 24, 10.5, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 22, 21.5); ctx.quadraticCurveTo(x + 33, 19.5, x + 42, 26.5); ctx.stroke(); }
+    else if (dir === 'ke') { ctx.fillStyle = '#ffffff'; ctx.fillRect(x, 0, 64, 48); [['#1a1a1a', 0], ['#bb0000', 17], ['#006600', 34]].forEach(([c, y]) => { ctx.fillStyle = c; ctx.fillRect(x, y, 64, 14); }); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(x + 32, 24, 8, 16.5, 0, 0, 6.3); ctx.fill(); ctx.fillStyle = '#bb0000'; ctx.beginPath(); ctx.ellipse(x + 32, 24, 6.2, 14.8, 0, 0, 6.3); ctx.fill(); }
+    else if (dir === 'gb') {
+      const ln = (c, w, ...p) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); p.forEach(([a, b, d, e]) => { ctx.moveTo(x + a, b); ctx.lineTo(x + d, e); }); ctx.stroke(); }, D = [[0, 0, 64, 48], [64, 0, 0, 48]], P = [[32, 0, 32, 48], [0, 24, 64, 24]];
+      ctx.save(); ctx.beginPath(); ctx.rect(x, 0, 64, 48); ctx.clip(); ctx.fillStyle = '#012169'; ctx.fillRect(x, 0, 64, 48); ln('#ffffff', 9, ...D); ln('#c8102e', 3.4, ...D); ln('#ffffff', 15, ...P); ln('#c8102e', 9, ...P); ctx.restore();
+    }
     else if (dir === 'no') { ctx.fillStyle = '#ba0c2f'; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 17, 0, 12, 48); ctx.fillRect(x, 18, 64, 12); ctx.fillStyle = '#00205b'; ctx.fillRect(x + 20, 0, 6, 48); ctx.fillRect(x, 21, 64, 6); }   // ([norway])
     else if (dir === 'fern') {   // ([new zealand] a silver fern on black)
       ctx.fillStyle = '#17191b'; ctx.fillRect(x, 0, 64, 48); ctx.strokeStyle = '#eef0f0'; ctx.lineCap = 'round';
