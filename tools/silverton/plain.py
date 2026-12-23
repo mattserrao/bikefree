@@ -6,7 +6,7 @@ from silverton.ground import HILL, CREEK, MINE
 def apply(S, api):
     put, R, row = api['put'], api['R'], api['row']; P = S['place']
     def clear(a, b, sd, *keep): P[:] = [p for p in P if not (a <= p.get('atM', -1) <= b and p.get('side') == sd and p['asset'] not in keep)]
-    clear(5500, 6700, 'left'); clear(11300, 12250, 'left'); clear(11300, 12250, 'right'); clear(14900, 15700, 'right'); clear(17300, 24500, 'left', 'au_emu', 'au_roo')
+    clear(5500, 6700, 'left'); clear(11300, 12250, 'left'); clear(11300, 12250, 'right'); clear(14900, 15700, 'right'); clear(20180, 20490, 'right'); clear(17300, 24500, 'left', 'au_emu', 'au_roo')
     T = lambda name, spots, **o: P.extend(put(name, m, sd, l, **{'clearM': 5, **o}) for m, sd, l in spots)
     # km 5.7–6.4: six figures of sandstone on the crest, against the sun
     for a, du, l, sc, rot in (('sv_wave', -165, 44, 1.5, -60), ('sv_twist', -100, 52, 1.55, -20), ('sv_ring', -36, 46, 1.9, -50), ('sv_stones', 34, 54, 1.6, 0), ('sv_sail', 100, 45, 1.75, -46), ('sv_wing', 172, 50, 1.7, -50)): P.append(put(a, HILL + du, 'left', l, scale=sc, rot=rot, clearM=9))
@@ -30,3 +30,5 @@ def apply(S, api):
     T('au_rocks', ((7320, 'right', 19), (8480, 'right', 17), (10240, 'left', 20), (13050, 'left', 17), (14150, 'right', 18), (16250, 'right', 19), (17050, 'right', 17), (18900, 'right', 18), (21650, 'right', 17), (23200, 'right', 18), (24550, 'right', 20), (27750, 'left', 18)), scale=1.25)
     T('au_ruin', ((8260, 'left', 27), (13480, 'right', 26), (22960, 'right', 30)), clearM=7); T('au_camel', ((22420, 'right', 24),)); T('au_emu', ((12850, 'left', 14), (16700, 'left', 15), (26350, 'left', 13), (27180, 'right', 15), (28350, 'left', 14)), clearM=3); T('au_roo', ((8900, 'right', 15), (14420, 'left', 15), (17150, 'left', 14), (26800, 'right', 15), (27900, 'right', 14)), clearM=3); T('au_galah', ((10480, 'right', 11), (10485, 'right', 14), (21560, 'right', 10), (24890, 'left', 9), (24895, 'left', 12), (24901, 'left', 9.5), (24905, 'left', 14)), clearM=2, keep=True)
     S['treeRows'] += [row(a, b, l, sd, ('mulga0', 'redgum1', 'mulga1'), e, scale=1.15, gap=.3) for a, b, l, sd, e in ((7000, 9900, 19, 'right', 145), (8000, 10900, 23, 'left', 170), (12500, 14800, 20, 'both', 155), (15800, 17800, 21, 'both', 150), (18200, 23900, 24, 'right', 165), (24200, 24950, 16, 'both', 70), (26100, 28900, 26, 'both', 230))]
+    # the mob in the yards and outside them
+    S['life']['sheep'] = [{'atM': 20402, 'side': 1, 'lateralM': 28, 'radiusM': 5, 'count': 14}, {'atM': 20520, 'side': 1, 'lateralM': 34, 'radiusM': 16, 'count': 16}]
