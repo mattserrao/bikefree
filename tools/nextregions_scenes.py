@@ -251,7 +251,11 @@ def hanoi():
     zones(S, (0, END, {'surface': 'worn', 'tone': 1.1, 'pavedM': 8, 'edges': True, 'centre': 1})); climbs(S); S['places'].update(buildingsM=600); S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 2, 'frontM': 22, 'reachM': 700, 'streetsM': 36, 'maxGrade': .3, 'zones': [[0, END - 60]], 'forecourts': []}
     race(S, VN, FIN, END, 32033, ['HÀ NỘI ♥', 'HỒ TÂY'], [(NOR, 'Hồ Tây')], 'Hoàn Kiếm', 'Hoàn Kiếm', (DON, 'Đồng Xuân'), (TRQ, 'Trấn Quốc'), (NOR, 'Hồ Tây')); signs(S, VN, END, 'Vòng quanh Hồ Tây', 'Hoàn Kiếm', 'Hoàn Kiếm', 17, (TRQ - 200, 'Trấn Quốc'), (NOR, 'Hồ Tây'))
     S['treeRows'] = [row(200, 2400, 6.4, 'both', ('guamo0', 'guamo1'), 26), row(3200, 14500, 6.4, 'right', ('guamo0', 'almendro0'), 24)]; S['paving'] = [pave(0, END, 9, '#a89a8c')]
-    S['place'] += [put('vk_tranquoc', TRQ + 20, 'right', 46, clearM=10), put('vk_thaprua', 60, 'left', 90, clearM=8), put('vk_thehuc', 140, 'left', 40, clearM=10), put('vk_cotco', FLG, 'right', 60, clearM=14)] + at('vk_denlong', *[(m, 'right', 0) for m in range(420, 1500, 60)], clear=0, facing='along', overRoad=True) + at('vk_xemay5', *[(m, sd, 6.6) for m, sd in ((260, 'right'), (520, 'left'), (820, 'right'), (1180, 'left'), (4200, 'right'), (9100, 'right'), (15200, 'left'))], clear=2) + along('vk_xemay', *[(m, 'left', 6) for m in range(1700, END - 400, 1300)], clear=2) + at('vk_ganh', (640, 'right', 6), (1050, 'left', 6), clear=1); return S
+    S['place'] += [put('vk_tranquoc', TRQ + 20, 'right', 46, clearM=10), put('vk_thaprua', 60, 'left', 90, clearM=8), put('vk_thehuc', 140, 'left', 40, clearM=10), put('vk_cotco', FLG, 'right', 60, clearM=14)] + at('vk_denlong', *[(m, 'right', 0) for m in range(420, 1500, 60)], clear=0, facing='along', overRoad=True) + at('vk_xemay5', *[(m, sd, 6.6) for m, sd in ((260, 'right'), (520, 'left'), (820, 'right'), (1180, 'left'), (4200, 'right'), (9100, 'right'), (15200, 'left'))], clear=2) + along('vk_xemay', *[(m, 'left', 6) for m in range(1700, END - 400, 1300)], clear=2) + at('vk_ganh', (640, 'right', 6), (1050, 'left', 6), clear=1)
+    # [hanoi treatment, 23 Dec 2026] each part of the lap has a file of its own (tools/hanoi/<part>.py: apply(S, api)); the road first, the light last
+    import importlib; api = dict(END=END, FIN=FIN, put=put, at=at, pinned=pinned, ROOT=ROOT)
+    for part in ('road', 'city', 'dress', 'lake', 'light'): importlib.import_module(f'hanoi.{part}').apply(S, api)
+    return S
 
 
 # ---------------------------------------------------------------------------------- Iceland
