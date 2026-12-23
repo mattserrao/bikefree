@@ -17,6 +17,8 @@ def apply(S, api):
     P += [put('au_cabin', 6262, 'left', 14, clearM=7, unlessBuilt=5, keep=True), put('au_sign', 6120, 'left', 5.6), put('au_bench', 6148, 'left', 9.5, keep=True), put('au_bench', 6236, 'left', 9.5, keep=True), put('au_kar', 6166, 'left', 8.6, rot=90, keep=True), put('au_ute', 6282, 'left', 8.6, rot=90, keep=True)]
     H = lambda a, m, sd, o=8.5, **k: {'asset': a, 'atM': m, 'side': sd, 'offM': o, **k}
     S['homes']['place'] = [H('vi_dairy', 10610, up(10610), 9), H('vi_dairy', 10665, up(10665), 9), H('vi_brickveneer', 13790, 'left'), H('vi_weatherboard', 13952, 'left'), H('vi_federation', 13982, 'left'), H('vi_weatherboard', 14308, 'right'), H('vi_brickveneer', 14336, 'right'), H('vi_store', 14556, 'right'), H('vi_weatherboard', 14588, 'right'), H('vi_church', 14648, 'left', 9), H('vi_federation', 14690, 'left')]
+    # a timber landing and a forester's hut in the gully; the boat shed above Lake Guy
+    P += [put('au_logs', 3560, 'right', 11, clearM=4), put('au_cabin', 4120, 'right', 15, clearM=7, unlessBuilt=5), put('au_ute', 4060, 'right', 8.8), put('au_logs', 4900, 'right', 11, clearM=4), put('au_cabin', 13700, 'left', 13, clearM=7, unlessBuilt=5)]
     # by the waterfall a bench and a sign; a timber landing where the old fire began
     P += [put('au_sign', 18440, 'right', 5.6), put('au_bench', 18505, 'right', 8.2), put('au_logs', 19820, up(19820), 11, clearM=4), put('au_logs', 20160, up(20160), 11, clearM=4), put('au_ute', 20080, up(20080), 8.8), put('au_logs', 21980, up(21980), 11, clearM=4), put('au_cabin', 22850, up(22850), 16, clearM=7, unlessBuilt=5)]
     P[:] = [q for q in P if not (q['asset'] == 'au_lift' and q['atM'] == 29200)]
