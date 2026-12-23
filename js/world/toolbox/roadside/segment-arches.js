@@ -220,7 +220,7 @@ export class SceneSegmentArches {
     this.skipped = 0;
     for (const s of doc?.segments || []) {
       const r = s.route;
-      if (!r || !Number.isFinite(r.fromM) || !Number.isFinite(r.toM)) continue;
+      if (s.arch === false || !r || !Number.isFinite(r.fromM) || !Number.isFinite(r.toM)) continue;
       const dir = r.toM >= r.fromM ? 1 : -1;
       const [start, finish] = bannerTexts(s, doc.banner);
       for (const [m, words, kind] of [[r.fromM, start, 'start'], [r.toM, finish, 'finish']]) {

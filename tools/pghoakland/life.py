@@ -57,3 +57,4 @@ def apply(S, api):
                     if s < b - 6 and not any(abs(s - m) < 13 for m, _ in J) and not any(abs(s - m) < 5.5 and q == sd for m, q in busy) and abs(s - 4042) > 9: T['items'].append(it(R.choice(('sedan', 'suv', 'hatch', 'sedan')), round(s, 1), sd, lat=round(h - 1.22 + R.uniform(-.06, .08), 2), face='along', r=2.4, paint=R.choice(PAINT), rot=R.uniform(-1.5, 1.5) + (180 if sd == 'left' else 0)))
                     s += R.uniform(5.5, 6.6)
                 s += R.choice((14, 22, 30, 44, 60)) * R.uniform(.8, 1.3)
+    S['weather']['labels'].update(clear='Blue hour on fresh snow')

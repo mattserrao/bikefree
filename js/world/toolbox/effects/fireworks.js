@@ -8,10 +8,10 @@
 import * as THREE from '../../../../vendor/three.js';
 import { randomSequence } from '../core/random.js';
 
-const SLOTS = 14, LIFE = [2.6, 5.2, 2.8, 3.4, 3.8, 3.0], RISE = 1.15, COL = ['#ff3b2e', '#ffc23c', '#3fd4ff', '#58e06a', '#ff5fb0', '#b07cff', '#fff0d0'];
+const SLOTS = 18, LIFE = [2.6, 5.2, 2.8, 3.4, 3.8, 3.0], RISE = 1.15, COL = ['#ff3b2e', '#ffc23c', '#3fd4ff', '#58e06a', '#ff5fb0', '#b07cff', '#fff0d0'];
 /** what is fired when: [seconds, kind, colour, second colour, size m] — quick at the start, slow gold in the middle, everything at the end        pure */
 export function programme(seconds = 26, seed = 3) {
-  const r = randomSequence(seed), L = [[.1, 0, 1, 6, 30], [.7, 5, 0, 1, 26], [1.3, 2, 2, 6, 24]]; let t = 2.6; while (t < seconds - 6) { const k = [1, 3, 0, 4, 2, 5][L.length % 6], c = Math.floor(r() * 7); L.push([t, k, k === 1 ? 1 : c, (c + 2 + Math.floor(r() * 3)) % 7, k === 1 ? 34 : 22 + 12 * r()]); if (r() < .4) L.push([t + .22, 0, Math.floor(r() * 7), 6, 18 + 8 * r()]); t += .55 + .6 * r(); }
+  const r = randomSequence(seed), L = [[.1, 0, 1, 6, 30], [.7, 5, 0, 1, 26], [1.3, 2, 2, 6, 24]]; let t = 2.6; while (t < seconds - 6) { const k = [1, 3, 0, 4, 2, 5][L.length % 6], c = Math.floor(r() * 7); L.push([t, k, k === 1 ? 1 : c, (c + 2 + Math.floor(r() * 3)) % 7, k === 1 ? 34 : 22 + 12 * r()]); if (r() < .4) L.push([t + .22, 0, Math.floor(r() * 7), 6, 18 + 8 * r()]); t += .36 + .44 * r(); }
   for (let k = 0; k < 9; k++) L.push([seconds - 5.4 + k * .34, [1, 0, 4, 5, 3][k % 5], k % 5 === 0 ? 1 : k % 7, 6, 28 + 8 * r()]); return L.sort((a, b) => a[0] - b[0]);
 }
 
@@ -21,7 +21,7 @@ export class Fireworks {
     for (let s = 0, o = 0; s < SLOTS; s++) for (let i = 0; i < D; i++) { const y = 1 - 2 * (i + .5) / D, a = i * 2.39996, q = Math.sqrt(1 - y * y), z = r(); for (let l = 0; l < LAG; l++, o++) { P.set([Math.cos(a) * q, y, Math.sin(a) * q], o * 3); A.set([s, i / D, z, l / LAG], o * 4); } }      // (each spark is drawn where it is and at LAG moments before: its tail)
     this.S = Array.from({ length: SLOTS }, () => new THREE.Vector4(0, 0, 0, -99)); this.K = Array.from({ length: SLOTS }, () => new THREE.Vector4()); this.C1 = Array.from({ length: SLOTS }, () => new THREE.Vector3()); this.C2 = Array.from({ length: SLOTS }, () => new THREE.Vector3()); this.F = new Float32Array(SLOTS);      // (S: where, when it bursts · K: kind, size, life, how far below it was fired)
     this.u = { uT: { value: 0 }, uPx: { value: 900 }, uS: { value: this.S }, uK: { value: this.K }, uC1: { value: this.C1 }, uC2: { value: this.C2 } }; this.group = new THREE.Group(); this.group.name = 'Fireworks'; this.group.visible = false; parent.add(this.group);
-    const head = `#include <common>\n#include <logdepthbuf_pars_vertex>\nuniform float uT, uPx; uniform vec4 uS[${SLOTS}], uK[${SLOTS}]; uniform vec3 uC1[${SLOTS}], uC2[${SLOTS}]; varying vec3 vC; varying float vA;`, frag = (body) => `#include <common>\n#include <logdepthbuf_pars_fragment>\nvarying vec3 vC; varying float vA; void main() {\n#include <logdepthbuf_fragment>\nfloat r = length(gl_PointCoord - .5) * 2.; if (r > 1. || vA < .003) discard; ${body}\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`;
+    const head = `#include <common>\n#include <logdepthbuf_pars_vertex>\nuniform float uT, uPx; uniform vec4 uS[${SLOTS}], uK[${SLOTS}]; uniform vec3 uC1[${SLOTS}], uC2[${SLOTS}]; varying vec3 vC; varying float vA;`, frag = (body) => `#include <common>\n#include <logdepthbuf_pars_fragment>\nvarying vec3 vC; varying float vA; void main() {\n#include <logdepthbuf_fragment>\nfloat r = length(gl_PointCoord - .5) * 2.; if (r > 1. || !(vA > .003)) discard; ${body}\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`;
     const mat = (vertexShader, fragmentShader) => new THREE.ShaderMaterial({ uniforms: this.u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader, fragmentShader });
     this.sparks = mat(`${head} attribute vec4 aS;
       void main() { int i = int(aS.x + .5); vec4 S = uS[i], K = uK[i]; float age = uT - S.w, kind = K.x, R = K.y, life = K.z; vec3 d = position, c = uC1[i], p = S.xyz; float k = aS.y, size = 1., a = 0.;
@@ -29,7 +29,7 @@ export class Fireworks {
         if (age < 0.) { // the climb: a short bright tail
           float q = clamp((age + ${RISE}) / ${RISE} - (k + lag / 8.) * .32, 0., 1.); q = 1. - (1. - q) * (1. - q); p.y -= K.w * (1. - q); p.x += sin(q * 9. + S.x) * .5; p.xz += (vec2(aS.z, fract(aS.z * 7.7)) - .5) * (.2 + k * 1.6); a = step(k, .3) * step(0., age + ${RISE}) * (1. - k * 3.) * .7; c = vec3(1., .66, .3); size = .6;
         } else {
-          float t = age / life, L = kind < .5 ? .42 : kind < 1.5 ? 1.25 : kind < 2.5 ? .3 : kind < 3.5 ? .85 : kind < 4.5 ? .12 : .4; ag = age - lag * L * min(1., age * .9); float v = 2.6; fall = 2.4;
+          float t = min(age / life, 1.), L = kind < .5 ? .42 : kind < 1.5 ? 1.25 : kind < 2.5 ? .3 : kind < 3.5 ? .85 : kind < 4.5 ? .12 : .4; ag = age - lag * L * min(1., age * .9); float v = 2.6; fall = 2.4;
           if (kind < .5) { a = pow(1. - t, 1.1); d *= .84 + .2 * aS.z; }
           else if (kind < 1.5) { v = 1.35; fall = 1.9; a = pow(1. - t, .9) * .8; d.y = d.y * .75 + .3; c = mix(vec3(1., .66, .22), vec3(1., .42, .10), t); }
           else if (kind < 2.5) { if (k < .7) { float an = k / .7 * 6.2832; vec3 e = normalize(vec3(cos(S.x), .7, sin(S.x))), u = normalize(cross(e, vec3(0., 1., .2))), w = cross(e, u); d = u * cos(an) + w * sin(an); } else { d *= .45; c = uC2[i]; } a = pow(1. - t, 1.); fall = 1.5; }

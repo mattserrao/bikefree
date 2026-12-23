@@ -89,6 +89,7 @@ async function startRide() {
   const route = session.mode === 'route' ? session.route : await sceneryRoute();
   if (run !== loadRun) return;   // (cancelled meanwhile)
   session.setScenery(session.mode === 'route' ? null : route);
+  if (session.mode === 'route' && route?.lapLoop && route.sceneUrl) { await loadRouteScene(route).catch(() => {}); if (run !== loadRun) return; }   // (a lap's line stands in its scene: a race is laid out from it)
   if (!session.hasRide || pacerKey !== rideKey()) resetPacer();
   prepareRace();   // [features, 12 Dec] (a race, when on, for this route ride: its grid round you)
   preparePractice({ workout: session.inWorkout });   // [1.6.0] (a team practice, when on: never with a race or a workout)

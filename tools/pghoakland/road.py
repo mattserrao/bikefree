@@ -13,7 +13,7 @@ def apply(S, api):
     stone = lambda a, b, **o: {'fromM': round(a, 2), 'toM': round(b, 2), 'surface': 'cobble', 'tone': 1, 'warm': 0, 'edges': False, 'centre': 0, **o}
     R.update(one=1, damp=.85, zones=[stone(0, MKT), {'fromM': MKT, 'toM': SQ, 'surface': 'worn', 'tone': 1, 'warm': 0, 'edges': False}, stone(CUT, FREW), stone(IN, OUT), stone(SQ, END + 1)])
     S['glasshouses'][0]['pathM'] = [round(IN - .4, 2), round(OUT + .4, 2)]
-    A.update(one=1, stops=[round(IN, 2), round(OUT, 2)], sills=[round(q, 2) for q in (MKT + .5, CUT - .5, FREW + .5, IN - .5, OUT + .5, SQ - .5)])
+    A.update(one=1, chunkM=640, stops=[round(IN, 2), round(OUT, 2)], sills=[round(q, 2) for q in (MKT + .5, CUT - .5, FREW + .5, IN - .5, OUT + .5, SQ - .5)])
     A['noPaint'] = [[CUT - 16, CUT + 2], [FREW - 2, FREW + 16], [MKT - 2, MKT + 6], [SQ - 6, SQ + 2]]
     A['rails'] = [{'fromM': a - 1, 'toM': b + 1} for n, (a, b) in B.items() if n not in ('clemente', 'warhol')]
     # the way in and out of the glass is as wide as its own floor: kerb to kerb the brick and its stone band, pavements the flags
