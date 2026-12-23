@@ -172,7 +172,7 @@ A['ladle'] = two(ladle); SEEN['ladle'] = 320; FOOT['ladle'] = .6; GLOW['ladle'] 
 def main():
     fmt = json.load(open(P('models/pittsburgh/street.json')))['format']; out = P('models/pittsburgh/southside.json'); json.dump({'format': fmt, 'note': 'Uptown and the South Side: tools/pghoakland/southside_kit.py', 'assets': A, 'strings': STRINGS, 'glow': GLOW, 'reach': SEEN, 'foot': FOOT}, open(out, 'w'), separators=(',', ':'))
     for n, L in A.items(): print(f'{n:14}', *[len(base64.b64decode(q['i'])) // 6 for q in L])
-    b = open(out, 'rb').read(); print(len(b) // 1024, 'KB,', len(gzip.compress(b)) // 1024, 'KB gzipped')
+    b = open(out, 'rb').read(); print(len(b) // 1024, 'KB,', len(gzip.compress(b, mtime=0)) // 1024, 'KB gzipped')
 
 
 if __name__ == '__main__': main()

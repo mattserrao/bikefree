@@ -232,7 +232,7 @@ def main():
     keep('mk_table', table, 110, .8, [3.5, '#ffc88a', .8]); keep('mk_gate', gate, 340, 0, [14, '#ffcf8a', 1], GATE); keep('mk_canopy', canopy, 300, 0, [13, '#ffcf8c', .9], canopy_strings())
     out = P('models/pittsburgh/downtown.json'); json.dump({'format': 'street-kit-2', 'note': 'Downtown: tools/pghoakland/downtown_kit.py', 'assets': ASSETS, 'strings': STRINGS, 'glow': GLOW, 'reach': REACH, 'foot': FOOT}, open(out, 'w'), separators=(',', ':'))
     for n, L in ASSETS.items(): print(f'{n:12}', *[len(base64.b64decode(q['i'])) // 6 for q in L], 'triangles')
-    print(len(ASSETS), 'things,', os.path.getsize(out) // 1024, 'KB,', len(gzip.compress(open(out, 'rb').read())) // 1024, 'KB zipped')
+    print(len(ASSETS), 'things,', os.path.getsize(out) // 1024, 'KB,', len(gzip.compress(open(out, 'rb').read(), mtime=0)) // 1024, 'KB zipped')
 
 
 if __name__ == '__main__': main()

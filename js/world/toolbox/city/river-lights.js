@@ -6,6 +6,7 @@
 //                                                                       till it meets a building. Only river pixels pay (34 reads of one texture); a route without the field keeps its water as it was.
 import * as THREE from '../../../../vendor/three.js';
 import { anchor } from '../core/shader-patch.js';
+// (vn2: the lake's own shader has HASH_GLSL, toolbox/materials/glsl-noise.js, in it)
 
 const h01 = (a, b = 0) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); }, HIGH = 280, STEPS = 34;
 const SHEEN = [[1, .72, .42], [1, .78, .5], [1, .84, .62], [.86, .93, 1], [1, .68, .36]];      // what a building's windows add up to
