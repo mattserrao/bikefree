@@ -889,7 +889,7 @@ self.BIKEFREE_DATA_FILES = {
  "models/life/tow.json": "50835d4dca",
  "models/logos/schoeller.png": "596d06b469",
  "models/logos/smurfit-westrock.png": "ef384f60dc",
- "models/london/sights.json": "e0af0b0fbb",
+ "models/london/sights.json": "0c968630cd",
  "models/london/street.json": "4281acb34d",
  "models/longvalley/coast.json": "7d739805aa",
  "models/longvalley/country-coast.json": "ef62b5bb04",
