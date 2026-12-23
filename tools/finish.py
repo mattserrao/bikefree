@@ -164,6 +164,8 @@ SNOWFIELD = {'stelvio': {'amount': 1}, 'glockner': {'amount': 1}}
 
 # where the camera turns at the finish: (compass bearing, side, more). The ones here looked at a wall, a roof, a tree or a bank (tools/sights/finish.mjs finds the bearings). [sights, 23 Dec 2026]
 FINISH_LOOK = {
+    'deathroad': (205, 'left', {'pushM': 24}), 'patios': (140, 'left', {'clearM': 150}), 'nuwaraeliya': (25, 'left', {'clearM': 90}), 'flanders': (195, 'left', {'liftM': 15}), 'haivan': (330, 'right', {'liftM': 14}), 'jaizkibel': (80, 'right', {'liftM': 12}),
+    'paris': (205, 'left', {'liftM': 24, 'pitchDeg': -4, 'clearM': 110}), 'jebeljais': (90, 'right', {'liftM': 26, 'pitchDeg': -6}),
     'dades': (345, 'left', {}), 'letras': (125, 'left', {}),
     'tourmalet': (195, 'right', {}), 'icefields': (5, 'right', {'clearM': 150}), 'hanoi': (55, 'right', {}),
     'hardknott': (315, 'left', {}), 'lemmon': (280, 'left', {'clearM': 90}), 'cocora': (320, 'left', {'clearM': 110}),
@@ -191,6 +193,7 @@ def houses(rid, S):
     swap = STREET if rid in ('tourmalet', 'transfagarasan', 'alpedhuez') else GREEK if rid in ('meteora', 'olympus') else None
     for q in (S.get('oldTown') or {}).get('stretches', []) if swap else []:
         if q.get('houses'): q['houses'] = [swap.get(n, n) for n in q['houses']]
+    if rid == 'santorini' and isinstance(S.get('homes'), dict): S['homes'].update({'walls': ['#ffffff', '#fbfbf6', '#f8f6ee', '#ffffff', '#f4f1e6'], 'trims': [['#2f66b0', '#2f66b0'], ['#3f7fb8', '#f4f1e8'], ['#4f8f9a', '#4f8f9a']], 'wear': .02})      # (Fira is whitewashed, its doors blue)
     if rid == 'tourmalet': S['place'] = [p for p in S.get('place', []) if p['asset'] not in ('fr_borie', 'fr_mas', 'fr_ruches')]      # (Provence's dry-stone domes, farm and hives)
     return S
 
