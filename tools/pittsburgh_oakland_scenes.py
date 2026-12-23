@@ -139,7 +139,7 @@ def pghoakland():
     # each part of the lap has a file of its own for what only it has (tools/pghoakland/<area>.py: apply(S, api))
     import importlib
     api = dict(at=at, B=B, GLASS=GLASS, END=END, Z=Z, z=z, it=it, N=N, ROOT=ROOT, road=road_, district=district)
-    for area in ('downtown', 'oakland', 'phipps', 'southside'): importlib.import_module(f'pghoakland.{area}').apply(S, api)
+    for area in ('downtown', 'oakland', 'phipps', 'southside', 'buildings', 'road', 'life', 'magic'): importlib.import_module(f'pghoakland.{area}').apply(S, api)
     return S
 
 
