@@ -1,6 +1,7 @@
 // The showcase's picture: drawn in high range with hardware edges, then hollows darkened (ambient occlusion), glare, and one
 // last pass for exposure, tone, colour and sharpness. No temporal smoothing, so nothing smears behind the rider.
 import * as THREE from '../../vendor/three.js';
+import { buildAhead } from '../world/toolbox/core/shader-gate.js';
 const V = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 const AO = `precision highp float; varying vec2 vUv; uniform highp sampler2D uDepth; uniform vec2 uPx, uTan; uniform float uN, uF, uRev;
   float lin(float d){ if (uRev > .5) d = 1. - d; return uN * uF / (uF - d * (uF - uN)); } vec3 P(vec2 u){ float z = lin(textureLod(uDepth, u, 0.).r); return vec3((u * 2. - 1.) * uTan * z, -z); }
@@ -28,6 +29,8 @@ export class Picture {
     const m = (fragmentShader, u) => new THREE.ShaderMaterial({ vertexShader: V, fragmentShader, uniforms: Object.fromEntries(Object.entries(u).map(([k, v]) => [k, { value: v }])), depthTest: false, depthWrite: false }), v2 = () => new THREE.Vector2();
     this.m = { lum: m(LUM, { uT: null, uPrev: null, uK: 1 }), ao: m(AO, { uDepth: null, uPx: v2(), uTan: v2(), uN: 1, uF: 1, uRev: 0 }), blur: m(BLUR, { uT: null, uD: v2() }), down: m(DOWN, { uT: null, uD: v2(), uFirst: 0 }), up: m(UP, { uT: null, uB: null, uD: v2() }), final: m(FINAL, { uT: null, uAO: null, uBloom: null, uPx: v2(), uExp: .4, uTime: 0, uLum: null, uAuto: 0, uKey: .17, uSat: 1.1, uCon: 1, uLo: new THREE.Vector3(1, 1, 1), uHi: new THREE.Vector3(1, 1, 1) }) };
   }
+  /** The passes' shaders started ahead, as they will be drawn: → { ready }. */
+  ahead() { const r = this.r, { final, ...m } = this.m, t = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false }); r.toneMapping = THREE.NoToneMapping; const a = buildAhead(r, this.scene, this.cam, this.quad, Object.values(m), t), b = buildAhead(r, this.scene, this.cam, this.quad, [final]); t.dispose(); return { get ready() { return a.ready && b.ready; } }; }
   setSize(w, h) {
     w = Math.max(4, Math.round(w)); h = Math.max(4, Math.round(h)); if (this.w === w && this.h === h) return; this.free(); this.w = w; this.h = h;
     const o = { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }, t = (d, x = {}) => new THREE.WebGLRenderTarget(Math.max(1, w >> d), Math.max(1, h >> d), { ...o, ...x });

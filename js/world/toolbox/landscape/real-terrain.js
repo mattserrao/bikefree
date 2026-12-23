@@ -272,7 +272,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
       return { x: a.x + (c.x - a.x) * f, z: a.z + (c.z - a.z) * f, y: a.y + (c.y - a.y) * f };
     };
     const xs = pts.map((p) => p.x), zs = pts.map((p) => p.z), width = st.widthM || 10;
-    creeks.push({ name: st.name, stream: st, bedM: st.path ? 2 : undefined, color: st.color, width, points: pts, start: 0, mouth: pts.at(-1).s,
+    creeks.push({ name: st.name, stream: st, bedM: st.path ? st.bedM ?? 2 : undefined, color: st.color, width, points: pts, start: 0, mouth: pts.at(-1).s,
       positionAt: (t) => at(t), waterAt: (t) => at(t).y,
       box: [Math.min(...xs) - 20, Math.min(...zs) - 20, Math.max(...xs) + 20, Math.max(...zs) + 20] });
   }

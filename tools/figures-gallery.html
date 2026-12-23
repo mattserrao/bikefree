@@ -2,7 +2,7 @@
 <html><head><meta charset="utf-8"><title>bikefree · figures</title>
 <style>body{margin:0;background:#cfe0ea;font:13px system-ui;color:#223}#hud{position:fixed;left:8px;top:6px;background:#fffc;padding:4px 8px;border-radius:6px}
 #hud select,#hud button{font:inherit}</style></head>
-<body><div id="hud"><b>Figures</b> · <select id="view"><option>people</option><option>local</option><option>fishing</option><option>clips</option><option>clips2</option><option>variety</option><option>vehicles</option><option>cars</option><option>parked</option><option>close</option><option>farm</option><option>farmclose</option><option>farmbirds</option><option>farmwalk</option><option>carkit</option><option>carclose</option><option>carworn</option><option>carrear</option><option>carlod</option><option>street</option><option>crowd</option></select>
+<body><div id="hud"><b>Figures</b> · <select id="view"><option>people</option><option>local</option><option>fishing</option><option>clips</option><option>clips2</option><option>variety</option><option>vehicles</option><option>cars</option><option>parked</option><option>close</option><option>wild</option><option>farm</option><option>farmclose</option><option>farmbirds</option><option>farmwalk</option><option>carkit</option><option>carclose</option><option>carworn</option><option>carrear</option><option>carlod</option><option>street</option><option>crowd</option></select>
 <label><input type="checkbox" id="lo"> far detail</label> <button id="pause">pause</button> <span id="stat"></span></div>
 <script type="module">
 // The figures kit (js/world/toolbox/life/figures): every clip, outfits and body types, dogs, strollers, cyclists and
@@ -110,9 +110,12 @@ for (let k = 0; k < 18; k++) {
     else { H.add(k, x, 0, 30, Math.PI, { phase: (x * .37) % 1 }); x += w; }
   }
   for (const [k, r, px] of [['holstein', 4, 92], ['horseBay', 5, 104], ['sheep', 3, 112], ['chickenRed', 1.5, 118], ['duckMallard', 1.6, 108]]) H.add(k, px, 0, px === 108 ? 40 : 46, 0, { walk: true, radius: r, phase: .2 });
+  // the new regions' (22 Dec 2026), half turned to the camera
+  let y = 90; for (const [k, w] of [['giraffe', 3.4], ['zebra', 2.4], ['gazelle', 1.6], ['warthog', 1.6], ['buffalo', 2.7], ['ankole', 2.8], ['waterbuffalo', 2.8], ['highland', 2.5], ['icehorse', 2.2], ['seal', 1.6], ['puffin', .8]]) { H.add(k, y, 0, 70, Math.PI * .72, { phase: .55 }); y += w; }
   for (const im of H.meshes(new Map(), uTime, 'Gallery animals')) scene.add(im);
 }
 const views = {
+  wild: { pos: [101, 2.9, 53], at: [101, 1.75, 70], fov: 34 },
   farm: { pos: [100, 3.2, 21], at: [100, .6, 33], fov: 55 },
   farmclose: { pos: [92, 1.6, 26.5], at: [91.5, .8, 30], fov: 50 },
   farmbirds: { pos: [113, 1.4, 34], at: [112, .3, 38.5], fov: 50 },

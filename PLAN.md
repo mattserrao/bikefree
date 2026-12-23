@@ -4115,3 +4115,22 @@ over Europe). Tried first in a test artifact; owner: "Layout is good", "Alps" fi
 - [x] The new engine: a blue-hour look (`dusk`), street lamps on its road, ground and people, bare winter trees, a race crowd dressed for snow
 - [x] Glances: the chase camera turns slowly to a landmark beside the road (scene `glances`)
 - [ ] Ride it on the Mac: frame rate and motion
+
+## v1.46.0 — Performance pass 3 (branch `perf-pass-3-test`, 22 Dec)
+Load time and smoothness, in the shared code; no change to the look meant. Measured without a graphics card: `tools/perf/load_route.mjs` (the real app, Start to the first pedal stroke) and `tools/perf/ride_cost.mjs` (what a frame draws, and the page's own work).
+- [x] Shaders started together in the background, nothing drawn before its own is ready (`js/world/toolbox/core/shader-gate.js`); 0 built at first drawing on a 1.8 km ride (was 16)
+- [x] A route's files and code fetched while it is looked at (`js/app/route-ahead.js`: read out of the scenery, nothing to list for a new map); scenery files side by side
+- [x] The menu without the 3D code (`js/world/tiers.js`), its modules named in index.html (`routes:build`)
+- [x] Clouds packed by the graphics card, textures' readback without waiting
+- [x] Ground and sea only where in view, herds and long models thinned (`js/engine/thin.js`), far houses lighter, the far shadow map every other frame, plants placed a share at a time
+- [x] Fixed: `pbr-sets.js` threw inside the renderer with a reversed depth buffer (shadow shaders built twice)
+- [ ] Frame rate on the M4 Air and the Windows PC
+- [ ] Tree photos read back without waiting (`tree-engine.js` readRow: free-ride maps, classic engine)
+- [ ] Pixel cost: ground, near trees and their shadows are most of a frame
+
+## v1.47.0 — Six far places (branch `new-regions-2-test`, 22 Dec)
+Owner's picks for the globe's emptiest parts and missing biomes; notes: the Project doc `claude/new-regions-2-build-2026-12-22.md`.
+- [x] Hunza (Pakistan), Song-Kul (Kyrgyzstan, gravel), Tea Country (Sri Lanka), Jebel Jais (UAE), Denali Park Road (Alaska, gravel), Kotor (Montenegro); and Alto de Patios (Bogotá), with the new regions' trees, land kinds, animals, houses and landmarks it came with
+- [x] Five countries on the globe with their flags; Silk Road Tour; Desert, Tea and Tundra; a jersey and one more item a route, and the Off the map jersey for all six
+- [x] The engine, only for a route that asks: tea in contour rows, layered limestone, autumn tundra, rugged far walls, a lake's own colour
+- [ ] Ride them on the Mac and a phone: frame rate and motion

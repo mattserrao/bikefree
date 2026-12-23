@@ -371,6 +371,86 @@ export const MAPS = {
       return [...A, ...andeanStage(ctx, 'Aratoca', 'Ride the Clásica del Cañón to the line in Aratoca'), ...standardAchievements(ctx, { name: 'Chicamocha', ride: 27, total: [100, 500], firstKom: 'First climber’s prize', allKoms: 'King of the canyon', allSprints: 'Canyon sprinter' })];
     },
   },
+  // [new regions, 22 Dec 2026] Bogotá's own climb
+  patios: {
+    kind: 'scene', name: 'Alto de Patios', banner: ES,
+    climbs: [{ name: 'Alto de Patios', sub: 'Calle 85 → the toll', fromM: 860, toM: 7420, slackM: 200 }, { name: 'The eastern hills', sub: 'Carrera 2 → San Luis', fromM: 2140, toM: 6880, slackM: 200 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Alto de Patios'), h = seg(ctx, 'The eastern hills');
+      sets.domingo = [['septima', 'Carrera Séptima', 120], ['mirador', 'The look-out', 3310], ['sanluis', 'San Luis', 6900], ['cafes', 'The cafés', 7300]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'domingo', name: 'Sunday in Bogotá', description: 'Ride from the Séptima past the look-out and San Luis to the cafés at the top', icon: 'landmark', criteria: visit('domingo') });
+      if (c) { A.push({ id: 'climb', name: 'Rolo', description: 'Climb the Alto de Patios from Calle 85', icon: 'kom', criteria: c }); A.push({ id: 'climb-30', name: 'Before work', description: 'Climb the Alto de Patios in under 30 minutes', icon: 'kom', criteria: { ...c, maxS: 1800 } }); }
+      if (h) A.push({ id: 'cerros', name: 'Los cerros', description: 'Climb the eastern hills from Carrera 2 to San Luis', icon: 'kom', criteria: h });
+      return [...A, ...andeanStage(ctx, 'Alto de Patios', 'Ride the Clásica de los Cerros to the line before the toll'), ...standardAchievements(ctx, { name: 'Alto de Patios', ride: 8, total: [50, 250], firstKom: 'First summit prize', allKoms: 'King of Patios' })];
+    },
+  },
+  // [new regions 2, 22 Dec 2026] six far places
+  hunza: {
+    kind: 'scene', name: 'Hunza', banner: US,
+    climbs: [{ name: "Borith", sub: 'Hussaini → over the glacier’s foot', fromM: 12000, toM: 17200, slackM: 300 }, { name: "Under the cones", sub: 'Passu → the finish', fromM: 24000, toM: 29430, slackM: 300, minAvg: 1.2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, "Borith");
+      sets.valley = [['lake', "Attabad Lake", 200], ['gulmit', "Gulmit", 7969], ['hussaini', "Hussaini", 13173], ['passu', "Passu", 25077]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'valley', name: "Apricot country", description: 'Ride from the lake through Gulmit and Hussaini to Passu', icon: 'landmark', criteria: visit('valley') });
+      if (c) { A.push({ id: 'climb', name: "Glacier road", description: 'Climb from Hussaini past Borith', icon: 'kom', criteria: c }); }
+      return [...A, ...japanStage(ctx, 'the Passu Cones', 'Ride the Karakoram Highway to the line under the Passu Cones'), ...standardAchievements(ctx, { name: 'Hunza', ride: 29, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Gojal' })];
+    },
+  },
+  songkul: {
+    kind: 'scene', name: 'Song-Kul', banner: US,
+    climbs: [{ name: "Moldo-Ashuu", sub: 'The whole climb from the valley', fromM: 2000, toM: 17700, slackM: 300 }, { name: "The hairpins", sub: 'The ladder up the Moldo-Ashuu wall', fromM: 7200, toM: 17700, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, "Moldo-Ashuu");
+      sets.jailoo = [['bridge', "The bridge", 100], ['hairpins', "The first hairpins", 7198], ['pass', "Moldo-Ashuu", 17700], ['lake', "Song-Kul", 30850]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'jailoo', name: "To the summer pasture", description: 'Ride from the valley over the pass and across the high steppe to the shore of Song-Kul', icon: 'landmark', criteria: visit('jailoo') });
+      if (c) { A.push({ id: 'climb', name: "Three thousand metres", description: 'Climb the Moldo-Ashuu from the valley', icon: 'kom', criteria: c }); A.push({ id: 'climb-75', name: "Before the storm", description: 'Climb the Moldo-Ashuu from the valley in under 75 minutes', icon: 'kom', criteria: { ...c, maxS: 4500 } }); }
+      return [...A, ...japanStage(ctx, 'Song-Kul', 'Ride over the Moldo-Ashuu to the line by the yurts on the lake’s shore'), ...standardAchievements(ctx, { name: 'Song-Kul', ride: 31, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the Tian Shan' })];
+    },
+  },
+  nuwaraeliya: {
+    kind: 'scene', name: 'Tea Country', banner: US,
+    climbs: [{ name: "Ramboda", sub: 'The falls to the top of the road', fromM: 800, toM: 17690, slackM: 300 }, { name: "Labookellie", sub: 'Through the tea to the top', fromM: 9450, toM: 17690, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, "Ramboda");
+      sets.tea = [['ramboda', "Ramboda", 100], ['labookellie', "Labookellie", 9450], ['top', "The top of the road", 17692]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'tea', name: "High grown", description: 'Ride past Ramboda and Labookellie to the top of the road', icon: 'landmark', criteria: visit('tea') });
+      if (c) { A.push({ id: 'climb', name: "First flush", description: 'Climb from Ramboda to the top of the road', icon: 'kom', criteria: c }); A.push({ id: 'climb-70', name: "Hill train", description: 'Climb from Ramboda to the top of the road in under 70 minutes', icon: 'kom', criteria: { ...c, maxS: 4200 } }); }
+      return [...A, ...japanStage(ctx, 'Nuwara Eliya', 'Ride through the tea to the line in Nuwara Eliya'), ...standardAchievements(ctx, { name: 'Tea Country', ride: 20, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the hill country' })];
+    },
+  },
+  jebeljais: {
+    kind: 'scene', name: 'Jebel Jais', banner: US,
+    climbs: [{ name: "Jebel Jais", sub: 'The first hairpin to the top', fromM: 5100, toM: 26830, slackM: 300 }, { name: "The upper bends", sub: 'The last seven kilometres', fromM: 19500, toM: 26830, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, "Jebel Jais");
+      sets.wadi = [['wadi', "The wadi", 200], ['hairpins', "The first hairpins", 5115], ['top', "The top", 26780]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'wadi', name: "Out of the wadi", description: 'Ride from the wadi through the hairpins to the top', icon: 'landmark', criteria: visit('wadi') });
+      if (c) { A.push({ id: 'climb', name: "Roof of the Emirates", description: 'Climb Jebel Jais from the first hairpin', icon: 'kom', criteria: c }); A.push({ id: 'climb-90', name: "Up with the sun", description: 'Climb Jebel Jais from the first hairpin in under 90 minutes', icon: 'kom', criteria: { ...c, maxS: 5400 } }); }
+      return [...A, ...japanStage(ctx, 'Jebel Jais', 'Ride to the line at the top of the Jebel Jais road'), ...standardAchievements(ctx, { name: 'Jebel Jais', ride: 26, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the Hajar' })];
+    },
+  },
+  denali: {
+    kind: 'scene', name: 'Denali Park Road', banner: US,
+    climbs: [{ name: "Sable Pass", sub: 'Over the pass from the Teklanika', fromM: 5000, toM: 15970, slackM: 300 }, { name: "Polychrome", sub: 'East Fork → the overlook', fromM: 22800, toM: 26740, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, "Sable Pass");
+      sets.road = [['tek', "Teklanika", 200], ['sable', "Sable Pass", 15973], ['eastfork', "East Fork", 22718], ['pretty', "Pretty Rocks", 25979]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'road', name: "The road is open", description: 'Ride over Sable Pass, the East Fork and the Pretty Rocks bridge', icon: 'landmark', criteria: visit('road') });
+      if (c) { A.push({ id: 'climb', name: "Bear country", description: 'Climb Sable Pass from the Teklanika', icon: 'kom', criteria: c }); }
+      return [...A, ...japanStage(ctx, 'Polychrome Overlook', 'Ride the park road to the line at Polychrome Overlook'), ...standardAchievements(ctx, { name: 'Denali Park Road', ride: 26, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the park road' })];
+    },
+  },
+  kotor: {
+    kind: 'scene', name: 'Kotor', banner: US,
+    climbs: [{ name: "Kotor serpentine", sub: 'From the bay to the edge of the plateau', fromM: 400, toM: 14500, slackM: 300 }, { name: "The twenty-five", sub: 'The numbered hairpins', fromM: 760, toM: 14000, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, "Kotor serpentine");
+      sets.boka = [['kotor', "Kotor", 100], ['first', "The first hairpin", 780], ['krstac', "Krstac", 17770]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'boka', name: "Up from the bay", description: 'Ride from Kotor through the hairpins to Krstac', icon: 'landmark', criteria: visit('boka') });
+      if (c) { A.push({ id: 'climb', name: "Twenty-five", description: 'Climb the twenty-five hairpins from Kotor to the edge of the plateau', icon: 'kom', criteria: c }); A.push({ id: 'climb-60', name: "Before the buses", description: 'Climb the twenty-five hairpins from Kotor to the edge of the plateau in under 60 minutes', icon: 'kom', criteria: { ...c, maxS: 3600 } }); }
+      return [...A, ...japanStage(ctx, 'Njeguši', 'Ride up the hairpins to the line in Njeguši'), ...standardAchievements(ctx, { name: 'Kotor', ride: 20, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the Boka' })];
+    },
+  },
   letras: {
     kind: 'scene', name: 'Alto de Letras', banner: ES,
     climbs: [{ name: 'Alto de Letras', sub: 'Delgaditas → the pass', fromM: 19160, toM: 39285, slackM: 300 }, { name: 'Padua – Delgaditas', sub: 'The coffee and the pastures', fromM: 0, toM: 19120, slackM: 300 }, { name: 'El páramo', sub: 'The last bends in the sun', fromM: 32950, toM: 39285, slackM: 300 }],

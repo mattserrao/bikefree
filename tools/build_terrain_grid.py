@@ -152,6 +152,7 @@ def main():
         P = np.array(q['points'], float); X, Y = P[:, 1] * mlon, P[:, 0] * mlat; best = np.full(H.shape, 1e9); lim = np.full(H.shape, 1e9)
         for x, y, e, nx, ny in zip(X, Y, P[:, 2], P[:, 3], P[:, 4]):
             dx, dy = LO * mlon - x, LA * mlat - y; out = dx * nx + dy * ny; d = np.hypot(dx, dy); m = (d < best) & (out > 1) & (out < q['outM']); best[m] = d[m]; lim[m] = (e - .6 - np.maximum(0, out - 9) * q['slope'])[m]
+        if q.get('maxCutM'): lim = np.maximum(lim, H - q['maxCutM'] * np.clip(2 - 2 * best / q['outM'], 0, 1))   # [new regions 2] (a shoulder shaved off, never a pit dug: at most this deep, less towards the far edge)
         n0 = int((H > lim).sum()); H = np.minimum(H, lim); print(f'  opened to the view: {n0} cells')
     if cfg.get('spotHeights'): H = dem.to_spots(H, LA, LO, cfg['spotHeights'], cfg.get('spotReachM', 420))
     if cfg.get('walledRiver'): H = dem.walled_river(H, LA, LO, cfg['walledRiver'])
@@ -380,6 +381,7 @@ def map_lakes(rid, cfg, H, pts, south, north, west, east, mlat, mlon):
         if m.sum() * fm * fm / 1e4 < cfg.get('minLakeHa', 4): continue
         level = float(np.percentile(H[m], 30)); near = ndimage.binary_dilation(m, iterations=6); low = [e_ for e_, (j, i) in zip(ele, road) if 0 <= j < H.shape[0] and 0 <= i < H.shape[1] and near[j, i]]
         if low: level = min(level, min(low) - 1.5)
+        level = cfg.get('mapLakeLevels', {}).get((e.get('tags') or {}).get('name'), level)      # ([Hunza, 22 Dec 2026] a lake younger than the survey: Attabad's floor is still the old valley there)
         rim = ndimage.binary_dilation(m, iterations=2) & ~m; H[rim] = np.maximum(H[rim], level + .4); H[m] = level; core = np.argwhere(ndimage.binary_erosion(m, iterations=3) if m.sum() > 400 else m)
         if len(core): j, i = core[len(core) // 2]; cfg.setdefault('lakeLevels', []).append({'lat': north - (j + .5) * fm / mlat, 'lon': west + (i + .5) * fm / mlon, 'level': level}); n += 1
     print(f'  lakes from the map: {n} laid flat')

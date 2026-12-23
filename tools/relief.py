@@ -10,7 +10,9 @@ height grid, so it costs nothing while riding, and trees, crags, sheep and house
 
   "relief": { "amount": 0–1.5 (the gullies), "drama": 0–0.35 (how much taller what stands above the road is), "sharpen": 0–1.5 (the real ridges and
               valleys, stronger), "gullyM": 420 (the widest gullies), "depth": .22 (how deep one is to its width), "clearM": [45, 260] (from no relief to all of it, from the road),
-              "peaks": [{lat, lon, scale ≤ 1.5, radiusM}] (a named sight made taller above its own foot) }
+              "peaks": [{lat, lon, scale ≤ 1.5, radiusM}] (a named sight made taller above its own foot),
+              "spires": [{box: [south, west, north, east], aboveM, spacingM, riseM: [least, most], slope, seed}] (a wall of rock needles the survey has rounded: a pointed, ribbed spire on every
+              crest and rib in the box above aboveM, spacingM apart — the Passu Cones), "lakeBedM": 7 (how deep the bed of a lake laid flat from the map goes) }
 
 1. drama: the land above the road's own height near by, taller, from 250 m off the road, easing out again toward the box's edge, where the far land is real.
 2. sharpen: the real shape against its own blur, at 100 and 350 m.
@@ -59,6 +61,30 @@ def ribs(H, gy, gx, size, cell, rng):
     return out / np.maximum(W, 1e-4)
 
 
+def spires(H, sp, cell, north, west, mlat, mlon, d):
+    """[Hunza, 22 Dec 2026] needles where the real crests are: on local tops of the softened land (so they stand in the mountain's own rows), in clusters with gaps between, some slim and tall, some stumps; ribs run from each tip
+    down the wall, and the wall under them is cut by gullies that start between two tips."""
+    R = np.random.default_rng(sp.get('seed', 1)); s, w, n, e = sp['box']; j0, j1, i0, i1 = int((north - n) * mlat / cell), int((north - s) * mlat / cell), int((w - west) * mlon / cell), int((e - west) * mlon / cell)
+    B = H[j0:j1, i0:i1].copy(); g = ndimage.gaussian_filter(B, 45 / cell); far = ndimage.gaussian_filter(B, 420 / cell); gap = max(3, int(sp.get('spacingM', 320) / cell)); crest = g - far + ndimage.gaussian_filter(R.standard_normal(B.shape), 60 / cell) * 60 / cell * 6      # (a rib stands out from the wall round it; the noise breaks an even spacing)
+    T = [tuple(t) for t in np.argwhere((crest == ndimage.maximum_filter(crest, gap)) & (g > sp['aboveM']) & (g - far > sp.get('standM', 20)))]; lo, hi = sp.get('riseM', (140, 420)); Y, X = np.mgrid[0:B.shape[0], 0:B.shape[1]].astype(np.float32); top = max((g[t] for t in T), default=1); reach = int(1700 / cell); out = B.copy()
+    gro = ndimage.gaussian_filter(R.standard_normal(B.shape), 520 / cell); gro /= gro.std(); S_ = []      # (where they crowd)
+    for j, i in T:
+        c = gro[j, i]
+        if c < -.45 and R.random() < .6: continue
+        hgt = np.clip((g[j, i] - sp['aboveM']) / max(1, top - sp['aboveM']), 0, 1) ** .6; up = lo + (hi - lo) * hgt * np.clip(.52 + .30 * c + R.normal(0, .20), .10, 1.15); slim = R.uniform(1.3, 1.9) if up < .45 * hi else R.uniform(2.1, 3.0); S_.append((j, i, up, slim))
+        for _ in range(R.integers(0, 3) if c > 0 else 0):      # its lesser neighbours, close by on the same crest
+            a, q = R.uniform(0, 6.283), R.uniform(70, 150) / cell; u, v = int(j + math.sin(a) * q), int(i + math.cos(a) * q)
+            if 0 <= u < B.shape[0] and 0 <= v < B.shape[1] and g[u, v] > g[j, i] - 130: S_.append((u, v, up * R.uniform(.45, .85), R.uniform(1.9, 2.7)))
+    for j, i, up, sl in S_:
+        a0, a1 = max(0, j - reach), max(0, i - reach); q = (slice(a0, j + reach), slice(a1, i + reach)); y, x = (Y[q] - j) * cell, (X[q] - i) * cell; tip = g[j, i] + up; lean = R.uniform(-.18, .18, 2); r = np.hypot(x, y); th = np.arctan2(y, x) + .0011 * r * R.choice((-1, 1)); k = R.integers(3, 6)
+        f = .78 + .34 * np.abs(np.sin(th * k / 2 + R.uniform(0, 6.3))) ** .8 + .20 * np.abs(np.sin(th * (k + 2) / 2 + R.uniform(0, 6.3))) + lean[0] * np.cos(th) + lean[1] * np.sin(th); fall = sl * r * f / (1 + r / 1500) + .25 * np.maximum(0, r - 200)      # (steep at the tip, easing into the wall)
+        out[q] = np.maximum(out[q], tip - fall)
+    # gullies down the whole wall, deepest just under the tips
+    for size, dp in ((300, .26), (150, .30), (84, .26)):
+        g0 = ndimage.gaussian_filter(out, size * .20 / cell); gy, gx = np.gradient(g0, cell); t = np.hypot(gx, gy); r = ribs(out.astype(np.float32), gy.astype(np.float32), gx.astype(np.float32), size, cell, R); out = out + np.where(r > 0, r * .6, r * 1.3) * size * dp * .5 * ease(.35, 1.0, t) * ease(sp['aboveM'] - 1100, sp['aboveM'], g)
+    edge = np.minimum(np.minimum(Y, B.shape[0] - 1 - Y), np.minimum(X, B.shape[1] - 1 - X)) * cell; k = ease(0, 700, edge) * ease(500, 1300, d[j0:j1, i0:i1]); H = H.copy(); H[j0:j1, i0:i1] = B + (out - B) * k; print(f"  spires: {len(S_)}, up to {(out - B).max():.0f} m"); return H
+
+
 def relief(rid, dry=False):
     S = json.loads((ROOT / f'routes/scenes/{rid}.json').read_text()); cfg = {'amount': 1, 'drama': .25, 'sharpen': .7, 'gullyM': 420, 'depth': .22, 'clearM': [45, 260], **(S.get('relief') or {})}
     path = ROOT / S['terrainGridFile']; raw = path.read_bytes(); head, _, _ = unpack(raw); src = (head.get('relief') or {}).get('from')
@@ -98,6 +124,7 @@ def relief(rid, dry=False):
         H += (sc - 1) * np.maximum(0, H0 - foot) * (1 - ease(R * .45, R, r)) * ease(250, 900, d) * dry_ * keep
     if cfg['sharpen']:
         for m, g in ((100, .55), (350, .45)): H += np.clip(H0 - ndimage.gaussian_filter(H0, m / cell), -.28 * m, .28 * m) * g * cfg['sharpen'] * k
+    for sp in cfg.get('spires', []): H = spires(H, sp, cell, north, west, mlat, mlon, d)
     rng = np.random.default_rng(S.get('seed', 1)); size = cfg['gullyM']
     here = np.clip(1 + .42 * ndimage.zoom(ndimage.gaussian_filter(rng.standard_normal((ny // 16 + 2, nx // 16 + 2)), 4) * 14, (ny / (ny // 16 + 2), nx / (nx // 16 + 2)), order=1)[:ny, :nx], .35, 1.6).astype(np.float32)      # (some faces are cut deep, some hardly)
     while cfg['amount'] and size >= 48:
@@ -105,6 +132,7 @@ def relief(rid, dry=False):
         r = ribs(H, gy, gx, size, cell, rng); r = np.where(r > 0, r, r * 1.25)                                         # (a gully is cut deeper than a rib stands up)
         a = size * cfg['depth'] * .5 * cfg['amount'] * ease(.12, .75, t) * (1 if size > 150 else 1 - ease(480, 860, d)) * here * (size / cfg['gullyM']) ** .3 * k; H += r * a; size *= .5
     if sea: H = np.where(wet, H0, np.maximum(H, np.minimum(H0, .8)))
+    if cfg.get('lakeBedM') and L: H = np.where(wet, H0 - np.minimum(cfg['lakeBedM'], .06 * np.maximum(0, ndimage.distance_transform_edt(wet) * cell - 12)), H).astype(np.float32)      # (a lake laid flat from the map lies in its own ground: far off, where the land is drawn coarsely, it broke through the water)
     s0, s1 = (np.hypot(*np.gradient(v, cell)) for v in (H0, H)); up = H - H0
     print(f'{rid}: box {nx}×{ny}; top {H0.max():.0f} → {H.max():.0f} m; change within 45 m of the road {np.abs(up[d < 45]).max():.2f} m; 5–95 % {np.percentile(up, 5):.0f} … {np.percentile(up, 95):.0f} m; slope past 300 m, mean {s0[d > 300].mean():.2f} → {s1[d > 300].mean():.2f}, 99 % {np.percentile(s0[d > 300], 99):.2f} → {np.percentile(s1[d > 300], 99):.2f}')
     if dry: return H0, H, d, cell

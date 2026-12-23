@@ -199,6 +199,20 @@ export const KIT_ITEMS = [
   { id: 'jersey-newroads', slot: 'jersey', name: 'New roads', how: 'Ride all five new roads', unlock: [{ type: 'achievement', ids: ['general-region-nr'] }],
     a: '#f2efe6', b: '#1f3a5c', p: '#e2a33a', pattern: 'hoops' },
   { id: 'socks-peyto', slot: 'socks', name: 'Peyto', how: 'Ride past Hector Lake and the Crowfoot Glacier to Bow Lake', unlock: [{ type: 'achievement', ids: ['icefields-glaciers'] }], color: '#2fb6c4' },
+  // ---------- [new regions 2, 22 Dec 2026] six far places: a jersey and one more each, and one for all six (colours of the land; no traditional patterns)
+  { id: 'jersey-karakoram', slot: 'jersey', name: "Karakoram", how: 'Finish under the Passu Cones', unlock: [{ type: 'achievement', ids: ['hunza-stage'] }], a: '#1f8f9a', b: '#e8dcc4', p: '#7a5a44', pattern: 'fade' },
+  { id: 'glasses-attabad', slot: 'glasses', name: "Attabad", how: 'Ride from the lake through Gulmit and Passu to the cones', unlock: [{ type: 'achievement', ids: ['hunza-valley'] }], color: '#1fb0b8' },
+  { id: 'jersey-jailoo', slot: 'jersey', name: "Summer pasture", how: 'Finish by the yurts at Song-Kul', unlock: [{ type: 'achievement', ids: ['songkul-stage'] }], a: '#6f8f3a', b: '#f2ece0', p: '#c23a2a', pattern: 'panel' },
+  { id: 'socks-moldo', slot: 'socks', name: "Moldo-Ashuu", how: 'Climb the hairpins of the Moldo-Ashuu', unlock: [{ type: 'achievement', ids: ['songkul-climb'] }], color: '#c23a2a' },
+  { id: 'jersey-tea', slot: 'jersey', name: "Two leaves and a bud", how: 'Finish in Nuwara Eliya', unlock: [{ type: 'achievement', ids: ['nuwaraeliya-stage'] }], a: '#2f6b34', b: '#a8c84a', p: '#f2efe0', pattern: 'panel' },
+  { id: 'gloves-tea', slot: 'gloves', name: "Tea picker", how: 'Ride past Ramboda and Labookellie to the top', unlock: [{ type: 'achievement', ids: ['nuwaraeliya-tea'] }], color: '#7fae3a' },
+  { id: 'jersey-jais', slot: 'jersey', name: "Jebel Jais", how: 'Finish at the top of the Jebel Jais road', unlock: [{ type: 'achievement', ids: ['jebeljais-stage'] }], a: '#c49a72', b: '#4a3a34', p: '#e8623a', pattern: 'hairpins' },
+  { id: 'helmet-hajar', slot: 'helmet', name: "Hajar", how: 'Climb Jebel Jais from the first hairpin', unlock: [{ type: 'achievement', ids: ['jebeljais-climb'] }], color: '#e8623a' },
+  { id: 'jersey-tundra', slot: 'jersey', name: "Autumn tundra", how: 'Finish at Polychrome Overlook', unlock: [{ type: 'achievement', ids: ['denali-stage'] }], a: '#a8322a', b: '#e0a23a', p: '#5a6f86', pattern: 'bands3' },
+  { id: 'gloves-pretty', slot: 'gloves', name: "Pretty Rocks", how: 'Ride over Sable Pass and the Pretty Rocks bridge', unlock: [{ type: 'achievement', ids: ['denali-road'] }], color: '#c98a5a' },
+  { id: 'jersey-boka', slot: 'jersey', name: "Boka", how: 'Finish in Njeguši', unlock: [{ type: 'achievement', ids: ['kotor-stage'] }], a: '#1f4f7a', b: '#f2e8d4', p: '#b8482e', pattern: 'sash' },
+  { id: 'socks-serpentine', slot: 'socks', name: "Serpentine", how: 'Climb the twenty-five hairpins from Kotor', unlock: [{ type: 'achievement', ids: ['kotor-climb'] }], color: '#1f4f7a' },
+  { id: 'jersey-offmap', slot: 'jersey', name: "Off the map", how: 'Ride all six far places', unlock: [{ type: 'achievement', ids: ['general-region-w2'] }], a: '#22303a', b: '#e0b45a', p: '#1f8f9a', pattern: 'hoops' },
   // ---------- jerseys: Morocco ([morocco, 17 Dec] one for each route, one for all four; the star tiling is invented, in blue, green and saffron)
   { id: 'jersey-erg', slot: 'jersey', name: 'Erg Chebbi', how: 'Finish at Merzouga', unlock: [{ type: 'achievement', ids: ['merzouga-stage'] }],
     a: '#f0b45c', b: '#a8562a', p: '#d9823c', pattern: 'fade' },
@@ -213,6 +227,8 @@ export const KIT_ITEMS = [
   // ---------- jerseys: Colombia's second set ([colombia 2, 17 Dec] owner: "Wax palm and misty green; Canyon red and cactus")
   { id: 'jersey-canon', slot: 'jersey', name: 'Canyon', how: 'Finish in Aratoca', unlock: [{ type: 'achievement', ids: ['chicamocha-stage'] }],
     a: '#c4613a', b: '#6f2e20', p: '#2f5a3c', q: '#e2a066', pattern: 'cardon' },
+  { id: 'jersey-cerros', slot: 'jersey', name: 'Los Cerros', how: 'Finish at the Alto de Patios', unlock: [{ type: 'achievement', ids: ['patios-stage'] }],   // [new regions, 22 Dec 2026] Bogotá: brick, eucalyptus, morning
+    a: '#a8583c', b: '#f2e8d8', p: '#3f6b52', pattern: 'fade' },
   { id: 'jersey-niebla', slot: 'jersey', name: 'Through the clouds', how: 'Reach the Alto de Letras', unlock: [{ type: 'achievement', ids: ['letras-stage', 'letras-climb'] }],
     a: '#e6ece6', b: '#4f7363', p: '#8fac9c', pattern: 'fade' },
   { id: 'jersey-palma', slot: 'jersey', name: 'Wax palm', how: 'Finish among the wax palms', unlock: [{ type: 'achievement', ids: ['cocora-stage'] }],
@@ -517,6 +533,7 @@ export const KIT_ITEMS = [
   { id: 'gloves-cockatoo', slot: 'gloves', name: 'Cockatoo', how: 'Ride through Bogong and Howmans Gap', unlock: [{ type: 'achievement', ids: ['falls-valley'] }], color: '#f6f2e4' },   // [australia]
   { id: 'gloves-guanaco', slot: 'gloves', name: 'Guanaco', how: 'Ride along the Beagle Channel', unlock: [{ type: 'achievement', ids: ['ushuaia-channel'] }], color: '#b8793f' },   // [patagonia]
   { id: 'gloves-babouche', slot: 'gloves', name: 'Yellow slippers', how: 'Finish at Merzouga', unlock: [{ type: 'achievement', ids: ['merzouga-stage'] }], color: '#f2c84a' },   // [morocco]
+  { id: 'gloves-lulo', slot: 'gloves', name: 'Lulo juice', how: 'Climb the Alto de Patios from Calle 85', unlock: [{ type: 'achievement', ids: ['patios-climb'] }], color: '#8fae3a' },   // [new regions]
   { id: 'gloves-paramo', slot: 'gloves', name: 'Cold hands', how: 'Climb from Delgaditas to the Alto de Letras', unlock: [{ type: 'achievement', ids: ['letras-climb'] }], color: '#8fac9c' },   // [colombia 2]
   { id: 'gloves-straw', slot: 'gloves', name: 'Straw bale', how: 'Finish in Douglas', unlock: [{ type: 'achievement', ids: ['snaefell-stage'] }], color: '#d0b060' },   // [iconic]
   // ---------- [1.3.1] emotes (not worn: unlocked to play — js/app/emotes-ui.js, keys 1–7; js/world/rider.js EMOTES)
