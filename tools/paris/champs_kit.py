@@ -514,7 +514,7 @@ def main():
     keep('ch_obelisk', obelisk, 1300, 0, [15, '#ffcf8a', 1.0]); keep('ch_fountain', fountain, 640, 0, [19, '#bfeee6', .9]); keep('ch_city', city, 520, .8, [8, '#ffcf8a', .8]); keep('ch_isles', isles(L), 700); keep('ch_lines', lines(L), 420); keep('ch_hotel', hotel, 1000, 0, [34, '#ffcf8a', .8])
     keep('ch_eiffel', eiffel, 9000); keep('ch_sparkle', sparkle, 9000); keep('ch_palais', palais, 1500); keep('ch_wheel', wheel, 2600, 0, [30, '#dfe9ff', .8])
     out = P('models/paris/champs.json'); json.dump({'format': 'street-kit-2', 'note': 'Paris, the Champs-Élysées: tools/paris/champs_kit.py', 'assets': ASSETS, 'glow': GLOW, 'reach': REACH, 'foot': FOOT}, open(out, 'w'), separators=(',', ':'))
-    for n, q in ASSETS.items(): print(f'{n:12}', *[len(base64.b64decode(w['i'])) // 6 for w in q], 'triangles', len(gzip.compress(json.dumps(q).encode())) // 1024, 'KB')
+    for n, q in ASSETS.items(): print(f'{n:12}', *[len(base64.b64decode(w['i'])) // 6 for w in q], 'triangles', len(gzip.compress(json.dumps(q).encode(), mtime=0)) // 1024, 'KB')
     print(len(ASSETS), 'things,', os.path.getsize(out) // 1024, 'KB,', len(gzip.compress(open(out, 'rb').read(), mtime=0)) // 1024, 'KB zipped')
 
 

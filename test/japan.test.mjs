@@ -56,8 +56,9 @@ test('Tokyo: a closed lap, ridden as laps, four in a race and in the tour', () =
   assert.ok(Math.abs(P[0][2] - P.at(-1)[2]) < 1);
 });
 
+// (Paris asks for sight lines since its treatment, 23 Dec 2026: the views from the Butte)
 test('the petals\' light and the sight lines are off unless a scene asks', () => {
   const src = readFileSync(new URL('../js/world/toolbox/vegetation/tree-engine.js', import.meta.url), 'utf8');
   assert.match(src, /PETAL_GLOW = \{ value: 0 \}/);
-  for (const id of ['madrid', 'siena', 'paris', 'km18']) { const s = read(`routes/scenes/${id}.json`); assert.ok(!s.vegetation?.petalGlow && !s.viewLanes, id); }
+  for (const id of ['madrid', 'siena', 'km18']) { const s = read(`routes/scenes/${id}.json`); assert.ok(!s.vegetation?.petalGlow && !s.viewLanes, id); }
 });

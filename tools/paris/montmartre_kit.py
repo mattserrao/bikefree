@@ -599,7 +599,7 @@ def main():
     for q in J:
         if not only or any(q[0].startswith(o) for o in only): keep(*q)
     json.dump({'format': 'street-kit-2', 'note': 'Paris, Montmartre: tools/paris/montmartre_kit.py', 'assets': ASSETS, 'glow': GLOW, 'reach': REACH, 'foot': FOOT}, open(out, 'w'), separators=(',', ':'))
-    for n, q in ASSETS.items(): print(f'{n:14}', *[len(base64.b64decode(w.get('i') or w['j'])) // 6 for w in q], 'triangles', len(gzip.compress(json.dumps(q).encode())) // 1024, 'KB')
+    for n, q in ASSETS.items(): print(f'{n:14}', *[len(base64.b64decode(w.get('i') or w['j'])) // 6 for w in q], 'triangles', len(gzip.compress(json.dumps(q).encode(), mtime=0)) // 1024, 'KB')
     print(len(ASSETS), 'things,', os.path.getsize(out) // 1024, 'KB,', len(gzip.compress(open(out, 'rb').read(), mtime=0)) // 1024, 'KB zipped')
 
 

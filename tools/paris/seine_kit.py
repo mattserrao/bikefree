@@ -493,8 +493,8 @@ def build():
 
 def main():
     build(); f = P('models/paris/seine.json'); json.dump({'format': 'bikefree-street-kit-1', 'note': 'tools/paris/seine_kit.py', 'assets': ASSETS, 'reach': REACH, 'foot': FOOT, 'strings': {}, 'glow': GLOW}, open(f, 'w'), separators=(',', ':'))
-    for n, L in ASSETS.items(): print(f'{n:14s} {len(gzip.compress(json.dumps(L).encode())) // 1024:4d}K {len(base64.b64decode(L[0]["i"])) // 6:6d} {len(base64.b64decode(L[1]["i"])) // 6:6d}', end='   ')
-    print('\n', len(ASSETS), 'things,', os.path.getsize(f) // 1024, 'KB,', len(gzip.compress(open(f, 'rb').read())) // 1024, 'KB zipped')
+    for n, L in ASSETS.items(): print(f'{n:14s} {len(gzip.compress(json.dumps(L).encode(), mtime=0)) // 1024:4d}K {len(base64.b64decode(L[0]["i"])) // 6:6d} {len(base64.b64decode(L[1]["i"])) // 6:6d}', end='   ')
+    print('\n', len(ASSETS), 'things,', os.path.getsize(f) // 1024, 'KB,', len(gzip.compress(open(f, 'rb').read(), mtime=0)) // 1024, 'KB zipped')
 
 
 if __name__ == '__main__': main()

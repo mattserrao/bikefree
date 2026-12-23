@@ -12,4 +12,4 @@ for f in sorted(glob.glob(os.path.join(ROOT, 'models/paris/*.json'))):
             if 'i' not in L: continue
             i = np.frombuffer(base64.b64decode(L.pop('i')), np.uint16).astype(np.int32); L['j'] = base64.b64encode(np.diff(i, prepend=0).astype(np.uint16).tobytes()).decode()
             if L.get('u') and not any(base64.b64decode(L['u'])): del L['u']
-    now = json.dumps(d, separators=(',', ':')).encode(); open(f, 'wb').write(now); print(os.path.basename(f), len(gzip.compress(was, 6)) // 1024, '->', len(gzip.compress(now, 6)) // 1024, 'KB zipped')
+    now = json.dumps(d, separators=(',', ':')).encode(); open(f, 'wb').write(now); print(os.path.basename(f), len(gzip.compress(was, 6, mtime=0)) // 1024, '->', len(gzip.compress(now, 6, mtime=0)) // 1024, 'KB zipped')

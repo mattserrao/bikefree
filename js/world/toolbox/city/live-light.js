@@ -4,6 +4,8 @@
 //   feedLamps(light, { list, kit, placed, frameAt, end, fill, floorAt })      the street's own lamps into its light (street-light.js): a kit's thing by its "glow" [reach m, colour, power, height of its lamp], or by its name; then no
 //                                                                     black holes in the road between two lamps
 //   liveKit(material, U)      a street kit's lit things follow U instead of burning all day
+import { HASH_GLSL } from '../materials/glsl-noise.js';
+
 const LAMP = /lamp|reverbere|lantern|lampadaire|candelab/i;
 
 export function feedLamps(light, { list = [], kit = null, placed = [], frameAt = null, end = 0, fill = null, side = null, spots = [], floorAt = () => 0 }) {
@@ -19,6 +21,6 @@ export function feedLamps(light, { list = [], kit = null, placed = [], frameAt =
 //   (star: { value: (time, height) }: while it is over 0 the white lights above that height glitter — a tower's stars, cityBlocks.sparkle { asset, fromM, toM, aboveM })
 export function liveKit(m, U, star = null) {
   if (!m || m.userData.live) return; m.userData.live = 1; const prev = m.onBeforeCompile, key = m.customProgramCacheKey;
-  m.onBeforeCompile = (s, r) => { prev.call(m, s, r); const was = 'vK4.r * 1.15'; if (!s.fragmentShader.includes(was)) { console.warn('street kit: its glow did not take the evening'); return; } s.uniforms.uKtLive = U; s.fragmentShader = `uniform float uKtLive;\n${s.fragmentShader}`.replace(was, `vK4.r * (.35 + 1.15 * uKtLive)${star ? ' * ktStar()' : ''}`); if (star) { s.uniforms.uKtStar = star; const at = 'varying vec3 vKw;'; s.fragmentShader = s.fragmentShader.replace(at, `${at} uniform vec2 uKtStar; float ktStar() { if (uKtStar.y <= 0. || vKw.y < uKtStar.y || vK4.r < .98 || vC4.b < .97) return 1.; vec3 c = floor(vKw / 3.); float h = fract(sin(dot(c, vec3(12.9898, 78.233, 37.719))) * 43758.5453); return .1 + 26. * pow(max(0., sin((uKtStar.x * (1.1 + h) + h * 7.) * 6.2832)), 7.); }`); } };
+  m.onBeforeCompile = (s, r) => { prev.call(m, s, r); const was = 'vK4.r * 1.15'; if (!s.fragmentShader.includes(was)) { console.warn('street kit: its glow did not take the evening'); return; } s.uniforms.uKtLive = U; s.fragmentShader = `uniform float uKtLive;\n${s.fragmentShader}`.replace(was, `vK4.r * (.35 + 1.15 * uKtLive)${star ? ' * ktStar()' : ''}`); if (star) { s.uniforms.uKtStar = star; const at = 'varying vec3 vKw;'; s.fragmentShader = s.fragmentShader.replace(at, `${at} ${HASH_GLSL} uniform vec2 uKtStar; float ktStar() { if (uKtStar.y <= 0. || vKw.y < uKtStar.y || vK4.r < .98 || vC4.b < .97) return 1.; vec3 c = floor(vKw / 3.); float h = hw31(c); return .1 + 26. * pow(max(0., sin((uKtStar.x * (1.1 + h) + h * 7.) * 6.2832)), 7.); }`); } };
   m.customProgramCacheKey = () => `${key.call(m)}|live${star ? '-star' : ''}`; m.needsUpdate = true;
 }
