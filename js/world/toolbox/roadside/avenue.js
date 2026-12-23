@@ -17,7 +17,7 @@ import * as THREE from '../../../../vendor/three.js';
 import { anchor } from '../core/shader-patch.js';
 import { HASH_GLSL } from '../materials/glsl-noise.js';
 import { SideStreets } from './side-streets.js';
-import { rider } from '../../../engine/one-road.js';
+import { rider, eyeFrom } from '../../../engine/one-road.js';
 
 export const KIND = { asphalt: 0, walk: 1, kerb: 2, stone: 3, lawn: 4, gravel: 5, steel: 6 }, KERB = .15, ROAD_HALF = 3.5;
 const inside = (x, z, pts) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [a, b] = pts[i], [d, e] = pts[j]; if ((b > z) !== (e > z) && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
@@ -150,7 +150,7 @@ export class Avenue {
       const lat = E.map((_, i) => { let t = 0, n = 0; for (let k = -3; k <= 3; k++) if (E[i + k]) { t += E[i + k].e; n++; } return t / n; }), L = [[-5, -.9], [0, .35], [2.5, 1.1], [12, 1.3], [17, -.4], [24, -7]], at = (i, d, y) => { const p = P(E[i].f, sd * (lat[i] + d)); return [p[0], q.y + y, p[2]]; }; this.shores.push({ ...q, sd, pts: E.map((v, i) => ({ m: v.m, p: at(i, 5, 1.15), w: at(i, -2, 0) })) });
       for (let i = 0; i + 1 < E.length; i++) { if (Math.abs(lat[i + 1] - lat[i]) > 22) continue; const S = surf(E[i].m); for (let k = 0; k + 1 < L.length; k++) S.quad(at(i, ...L[k]), at(i + 1, ...L[k]), at(i + 1, ...L[k + 1]), at(i, ...L[k + 1]), KIND.lawn, 0, 0, 0, 0); } }
     this.surface = surfaceMaterial(cfg); for (const [k, S] of chunks) if (S.p.length) { this.group.add(...(cfg.one ? S.lean(this.surface, `Avenue ${k * CH} m`) : [S.mesh(this.surface, `Avenue ${k * CH} m`)])); if (cfg.one) S.p = S.n = S.k = S.r = null; } if (cfg.one) chunks.clear();
-    this._paint(cfg, F, P, soft, road, inStub, low);
+    this._paint(cfg, F, P, soft, road, inStub, low); if (cfg.summer) this._light();
   }
 
   /** [pittsburgh, second polish, 22 Dec 2026] "one": the carriageway from kerb to kerb, its kerbs, pavements and snow, open where a street leaves. */
@@ -248,5 +248,7 @@ export class Avenue {
   bankAt(x, z, w = 4.6) { const r = this.road(x, z); if (!r || r.d > 45) return null; const p = this.profile(r.s), h = r.lat < 0 ? p.left + p.walkL : p.right + p.walkR, l = Math.abs(r.lat) - h; if (l > w) return null; const top = r.y + .1 + KERB + .03; if (l <= 0) return top; const u = l / w, e = u * u * (3 - 2 * u); return top * (1 - e) + (Math.max(r.y - 1.6, Math.min(r.y + 1.6, this.heightAt(x, z))) + .05) * e; }
   /** Is (x, z) on the avenue? → its height, or null (for what stands on the ground there) */
   groundAt(x, z) { if (this.side) { const y = this.side.at(x, z); if (y != null) return y; } const r = this.road(x, z), p = r && this.profile(r.s); if (p && (r.lat < 0 ? p.beyondL : p.beyondR) === 'bank' && Math.abs(r.lat) > (r.lat < 0 ? p.left + p.walkL : p.right + p.walkR)) return this.bankAt(x, z); return r && r.d < 45 ? this.topAt(r.s, r.lat) : null; }
+  /** [paris] ("summer") The lanes and pavements lie flat: they throw no shadow, and past 760 m, where houses stand before them, they are not drawn. */
+  _light() { for (const m of this.group.children) { m.castShadow = false; m.userData.engS = 1; const s = m.geometry?.boundingSphere; if (!s) continue; let on = true; Object.defineProperty(m, 'visible', { configurable: true, get: () => on && eyeFrom(s.center.x, s.center.z) - s.radius < 760, set: (v) => { on = v; } }); } }
   dispose() { this.group.traverse((o) => o.isMesh && o.geometry.dispose()); this.group.parent?.remove(this.group); this.surface.dispose(); this.paint.dispose(); this.gold?.dispose(); }
 }
