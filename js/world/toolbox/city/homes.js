@@ -12,6 +12,7 @@
 //   const homes = makeHomes(parent, K, plan, { cfg, low, sky })                                    an OldTown: tick(camera, wet, night) · dispose()
 //
 // Opt-in: a scene without "homes" loads nothing of this. A new region: its models, and a line in HOME_SETS.
+import * as THREE from '../../../../vendor/three.js';
 import { loadTown, OldTown } from './old-town.js';
 import { HOME_MODELS, HOME_SET_INFO } from './home-models.js';
 import { planFrontRow, boxOf } from '../roadside/front-row.js';
@@ -49,6 +50,7 @@ export function planHomes(cfg, { frameAt, index, dist, heightAt = () => 0, build
   let keep = buildings, n = 0; const end = dist?.length ? dist[dist.length - 1] : Infinity;
   /** a model with its front's middle at (x, z), looking along (fx, fz) */
   const rect = (x, z, fx, fz, w, d, yard = false) => ({ x: yard ? x : x - fx * d / 2, z: yard ? z : z - fz * d / 2, ux: -fz, uz: fx, w, d });
+  const plinths = [];
   const corners = (r) => [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5], [0, 0], [0, .5], [0, -.5], [.5, 0], [-.5, 0]].map(([a, b]) => [r.x + r.ux * r.w * a - r.uz * r.d * b, r.z + r.uz * r.w * a + r.ux * r.d * b]);
   const onRoad = (r, gap = CLEAR) => corners(r).some(([x, z]) => index.nearest(x, z, ROAD + gap));
   const free = (r, gap = .4) => !taken.some((t) => touch(r, t, gap)) && !solid.some((q) => touch(r, { x: q.x, z: q.z, ux: 1, uz: 0, w: q.r * 2, d: q.r * 2 }));
@@ -56,7 +58,10 @@ export function planHomes(cfg, { frameAt, index, dist, heightAt = () => 0, build
   const paintAt = (x, z) => { let k = Math.floor(h01(x * .7 + seed, z * 1.3) * paints.length); for (const q of houses.slice(-3)) if (q.paint === paints[k] && Math.hypot(q.x - x, q.z - z) < 60) k = (k + 3) % paints.length; return paints[k]; };
   const stand = (asset, x, z, fx, fz, o = {}) => {
     const a = M[asset], w = a.w * (o.sx || 1), d = a.d * (o.sz || 1), r = rect(x, z, fx, fz, w, d), g = ground(r); if (!o.force && (g.hi - g.lo > DIG + (o.steep || .5) || onRoad(r) || !free(r, o.gap ?? .4))) return null;
-    const q = { asset, x, z, y: Math.min(g.hi, g.lo + DIG) + .02, rot: Math.atan2(-fx, -fz), sx: o.sx || 1, sy: o.sy || 1, sz: o.sz || 1, paint: o.paint || paintAt(x, z), s: o.s, fx, fz, w, d, cls: a.cls }; houses.push(q); taken.push(r); return q;
+    const q = { asset, x, z, y: Math.min(g.hi, g.lo + DIG) + .02, rot: Math.atan2(-fx, -fz), sx: o.sx || 1, sy: o.sy || 1, sz: o.sz || 1, paint: o.paint || paintAt(x, z), s: o.s, fx, fz, w, d, cls: a.cls };
+    // [route audit, 23 Dec 2026] a mapped house below its road stands by its front door, on a stone foot down to the ground: set on the lowest ground under it, its roof lay at the riders' shoulders (Sydney's terraces, Valle Sagrado's finish)
+    if (o.force && index.nearest(x, z, 40)) { const front = Math.max(...[-.35, 0, .35].map((k) => heightAt(x + fx * 1.4 - fz * w * k, z + fz * 1.4 + fx * w * k))) - .12, up = Math.min(front, g.lo + 7); if (up - q.y > .5) { q.y = up; plinths.push({ x: r.x, z: r.z, ux: r.ux, uz: r.uz, w: w - .1, d: d - .1, y0: g.lo - .8, y1: up - .6 }); } }
+    houses.push(q); taken.push(r); return q;
   };
   /** what stands round a house: u along its front from the middle, v out from the front */
   const thing = (h, asset, u, v, turn = 0, gap = .05, road = .5) => { if (!asset) return null;
@@ -151,7 +156,7 @@ export function planHomes(cfg, { frameAt, index, dist, heightAt = () => 0, build
     });
   }
   for (const F of cfg.fields || []) fields(F);      // (after the houses: fields fill round them)
-  return { houses, things, walks: [], strings: [], keep, missed, at: null };
+  return { houses, things, plinths, walks: [], strings: [], keep, missed, at: null };
 }
 
 export function makeHomes(parent, K, plan, { cfg = {}, low = false, sky = {} } = {}) {
@@ -159,5 +164,10 @@ export function makeHomes(parent, K, plan, { cfg = {}, low = false, sky = {} } =
   for (const q of T.items) if (!q.paint) q.reach = HOME_MODELS[q.asset]?.cls === 'farm' ? (low ? 260 : 600) : ['fence', 'gate', 'wall', 'drive', 'boat'].includes(HOME_MODELS[q.asset]?.role) ? (low ? 130 : 260) : low ? 80 : 160;
   const m = T.material, own = m.onBeforeCompile;      // the iron's ribs run down a roof that falls to the side too (an old street's roofs all fall to the street)
   m.onBeforeCompile = (s, r) => { own(s, r); const a = 'uv = an.x > .8 ? vec2(vTp.z, -vTp.y)'; if (!s.fragmentShader.includes(a)) console.warn('homes: roof line not found'); s.fragmentShader = s.fragmentShader.replace(a, 'uv = an.y > .2 && an.x > an.z ? vec2(vTp.z, vTp.x * (vTn.x < 0. ? -1. : 1.) / max(.3, an.y)) : an.x > .8 ? vec2(vTp.z, -vTp.y)'); };
-  m.customProgramCacheKey = () => 'bf-homes-1'; return T;
+  m.customProgramCacheKey = () => 'bf-homes-1'; if (plan.plinths?.length) T.group.add(footings(plan.plinths)); return T;
+}
+/** the stone feet of the houses that stand on a slope below the road: four walls each, one mesh */
+function footings(list) {
+  const pos = [], nor = []; for (const q of list) { const c = [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]].map(([a, b]) => [q.x + q.ux * q.w * a - q.uz * q.d * b, q.z + q.uz * q.w * a + q.ux * q.d * b]); for (let i = 0; i < 4; i++) { const [ax, az] = c[i], [bx, bz] = c[(i + 1) % 4], L = Math.hypot(bx - ax, bz - az) || 1; let nx = (bz - az) / L, nz = -(bx - ax) / L; if ((ax + bx - 2 * q.x) * nx + (az + bz - 2 * q.z) * nz < 0) { nx = -nx; nz = -nz; } for (const [x, z, y] of [[ax, az, q.y0], [bx, bz, q.y0], [bx, bz, q.y1 + .65], [ax, az, q.y0], [bx, bz, q.y1 + .65], [ax, az, q.y1 + .65]]) { pos.push(x, y, z); nor.push(nx, 0, nz); } } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#8d877c', roughness: .95, side: THREE.DoubleSide })); m.name = 'Home retaining walls'; m.castShadow = m.receiveShadow = true; return m;
 }

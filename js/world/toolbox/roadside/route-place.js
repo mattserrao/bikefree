@@ -91,7 +91,7 @@ export function placeAlongRoute(list, route, index, toLocal = null, sidewalkM = 
     // ([norway, 17 Dec] lean: the model's long side (its x) follows the road's grade — a snow wall, piece by piece without steps)
     const yaw = faceYaw(fx, fz) + (p.rot || 0); let shear;
     if (p.lean) { const a = roadFrame(route, index, Math.max(0, p.atM - 5)).position.y, b = roadFrame(route, index, Math.min(p.atM + 5, endS)).position.y; shear = (b - a) / 10 * Math.sign(Math.cos(yaw * Math.PI / 180) * right.z + Math.sin(yaw * Math.PI / 180) * right.x); }
-    return { asset: p.asset, ...(shear ? { shear } : {}), x: q.x + (p.alongM ? right.z * p.alongM : 0), z: q.z + (p.alongM ? -right.x * p.alongM : 0), rot: faceYaw(fx, fz) + (p.rot || 0), scale: p.scale, y: p.y, ...(p.roadYM != null ? { yAbs: fr.position.y + p.roadYM } : {}),   /* ([km18 open items] roadYM: at the road's height + m — a deck hung out over a slope) */ clearM: p.clearM, ...(p.unlessBuilt ? { unlessBuilt: p.unlessBuilt } : {}), ...(p.overRoad ? { overRoad: true } : {}) };
+    return { asset: p.asset, ...(shear ? { shear } : {}), x: q.x + (p.alongM ? right.z * p.alongM : 0), z: q.z + (p.alongM ? -right.x * p.alongM : 0), rot: faceYaw(fx, fz) + (p.rot || 0), scale: p.scale, y: p.y, ...(p.roadYM != null ? { yAbs: fr.position.y + p.roadYM } : p.yAbs != null ? { yAbs: p.yAbs } : {}),   /* ([route audit, 23 Dec] a height of its own was lost here: the inn on Lake Pehoé stood on the lake's bed) */   /* ([km18 open items] roadYM: at the road's height + m — a deck hung out over a slope) */ clearM: p.clearM, ...(p.unlessBuilt ? { unlessBuilt: p.unlessBuilt } : {}), ...(p.overRoad ? { overRoad: true } : {}) };
   });
 }
 

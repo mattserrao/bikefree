@@ -13,7 +13,7 @@ import town as T
 from town import BR, GLASS, GR, IR, IRON, O, PL, SL, TI, WD, ZN, awning, body, door, downpipe, eaves, glazing, house, lamp, pot, rows, shutters, surround
 from town_medi import mansard, shop
 SETS = {}
-W_, SAND, SAND2, CREAM, BRK, STEEL = '#ffffff', '#c9a46c', '#b58f5a', '#e6dcc6', '#8a4b38', '#4a5054'
+W_, SAND, SAND2, CREAM, BRK, STEEL = '#ffffff', '#cbb995', '#b7a482', '#e2d9c6', '#86594c', '#4a5054'
 def kit(k, W, H, floors, **meta):
     def add(f): house(W, H, floors, **meta)(f); SETS.setdefault(k, []).append(f.__name__); return f
     return add
@@ -68,7 +68,7 @@ def woolstore(m):
     body(m, W, H, D, G + F, BRK, BR, 0, ground=(4.2, SAND2, GR, 0))
     for i, o in enumerate(G): surround(m, o, 0, .26, .06, SAND, sill=False, key=True); shop(m, o, 0, .9, i != 1) if o.rise == 0 else glazing(m, o, 0, '#23302c', 2, 3, .85, False)
     for o in F: m.l < 2 and m.box(o.x0 - .08, o.x1 + .08, -.02, .1, o.z - .14, o.z, SAND, GR, skip='b'); sash(m, o, frame='#d9d4c6')
-    if m.l < 2: [m.box(x - .34, x + .34, 0, .2, 4.3, H - .56, '#94523d', BR, skip='bu') for x in (-W / 2 + .34, -2.3, 2.3, W / 2 - .34)]
+    if m.l < 2: [m.box(x - .34, x + .34, 0, .2, 4.3, H - .56, '#8d6052', BR, skip='bu') for x in (-W / 2 + .34, -2.3, 2.3, W / 2 - .34)]
     course(m, W, 4.15, .3, .24); parapet(m, W, H, D, BRK, BR, 3, 1.0)
     if m.l == 0: m.box(-.12, .12, 0, 1.3, H - 1.5, H - 1.25, STEEL, IR, skip='b'); m.bar((0, 1.15, H - 1.5), (0, 1.15, H - 2.5), .02, IRON, 3)
 
@@ -77,7 +77,7 @@ def woolstore(m):
 def victorian(m):
     """a painted shop row of the 1870s: two shops under the street awning, moulded windows, urns and a pediment"""
     W, H, D = 10.8, 12.2, 12; G = [O(-3.7, .12, 2.9, 2.85, d=.45), O(-1.25, .1, 1.1, 2.7, d=.4), O(1.25, .1, 1.1, 2.7, d=.4), O(3.7, .12, 2.9, 2.85, d=.45)]; X = (-4.0, -1.33, 1.33, 4.0); F = rows(X, 5.2, 1.15, 2.35, rise=.575, d=.26) + rows(X, 8.9, 1.1, 2.0, d=.26)
-    body(m, W, H, D, G + F, W_, PL, 1, ground=(3.9, '#7a3f34', BR, 0)); shop(m, G[0], 0); shop(m, G[3], 0); door(m, G[1], 0, W_, False, True, 2); door(m, G[2], 0, W_, False, True, 2); streetawning(m, W)
+    body(m, W, H, D, G + F, W_, PL, 1, ground=(3.9, '#75524a', BR, 0)); shop(m, G[0], 0); shop(m, G[3], 0); door(m, G[1], 0, W_, False, True, 2); door(m, G[2], 0, W_, False, True, 2); streetawning(m, W)
     for o in F: surround(m, o, 0, .18, .09, CREAM, key=o.rise > 0); sash(m, o)
     course(m, W, 4.7, .24, .16, CREAM); course(m, W, 8.25, .26, .2, CREAM); parapet(m, W, H, D, W_, PL, 4, .9, 1, pediment=3.0)
     if m.l == 0: [m.bar((x, -.08, H + 1.18), (x, -.08, H + 1.7), .16, CREAM, 8, .26, GR, caps=True) for x in (-W / 2 + .2, W / 2 - .2)]
@@ -87,7 +87,7 @@ def victorian(m):
 def cornerpub(m):
     """a pub: glazed tiles at the street, two floors of verandah with iron lace, a corrugated roof"""
     W, H, D = 12.0, 12.2, 12; G = [O(-4.2, .9, 2.0, 2.0, d=.3), O(-1.5, .1, 1.5, 2.9, d=.4), O(1.5, .9, 2.0, 2.0, d=.3), O(4.3, .9, 1.9, 2.0, d=.3)]; X = (-4.2, -1.4, 1.4, 4.2); F = rows(X, 4.2, 1.1, 2.5, d=.24) + rows(X, 8.0, 1.1, 2.5, d=.24)
-    body(m, W, H, D, G + F, W_, PL, 1, ground=(1.0 if False else 3.7, '#2f5a4a', TI if False else GR, 0)); door(m, G[1], 0, W_, True, True, 2); [glazing(m, o, 0, '#3a2c22', 2, 2, .85) for i, o in enumerate(G) if i != 1]
+    body(m, W, H, D, G + F, W_, PL, 1, ground=(1.0 if False else 3.7, '#4a6058', TI if False else GR, 0)); door(m, G[1], 0, W_, True, True, 2); [glazing(m, o, 0, '#3a2c22', 2, 2, .85) for i, o in enumerate(G) if i != 1]
     for o in F: sash(m, o); m.l < 2 and m.box(o.x0 - .1, o.x1 + .1, 0, .05, o.z1, o.z1 + .16, CREAM, GR, skip='b')
     P = [-W / 2 + .2 + (W - .4) * i / 4 for i in range(5)]; dp = 2.2
     for z, top in ((3.75, 7.5), (7.5, 11.1)):
