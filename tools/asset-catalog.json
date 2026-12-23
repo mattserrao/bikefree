@@ -4,7 +4,7 @@
  "counts": {
   "models": 3663,
   "textures": 57,
-  "kits": 328
+  "kits": 329
  },
  "models": [
   {
@@ -56930,6 +56930,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "js/app/route-ahead.js",
     "js/engine/kit-parts.js"
    ],
    "landmark": false
@@ -56945,6 +56946,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "js/app/route-ahead.js",
     "js/engine/kit-parts.js"
    ],
    "landmark": false
@@ -56960,6 +56962,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "js/app/route-ahead.js",
     "js/engine/kit-parts.js"
    ],
    "landmark": false
@@ -56975,6 +56978,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "js/app/route-ahead.js",
     "js/engine/kit-parts.js"
    ],
    "landmark": false
@@ -56990,6 +56994,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "js/app/route-ahead.js",
     "js/engine/kit-parts.js"
    ],
    "landmark": false
@@ -57005,6 +57010,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "js/app/route-ahead.js",
     "js/engine/kit-parts.js"
    ],
    "landmark": false
@@ -57020,6 +57026,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "js/app/route-ahead.js",
     "js/engine/kit-parts.js"
    ],
    "landmark": false
@@ -57035,6 +57042,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "js/app/route-ahead.js",
     "js/engine/kit-parts.js"
    ],
    "landmark": false
@@ -57050,6 +57058,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "js/app/route-ahead.js",
     "js/engine/kit-parts.js"
    ],
    "landmark": false
@@ -57065,6 +57074,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "js/app/route-ahead.js",
     "js/engine/kit-parts.js"
    ],
    "landmark": false
@@ -57080,6 +57090,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "js/app/route-ahead.js",
     "js/engine/kit-parts.js"
    ],
    "landmark": false
@@ -57095,6 +57106,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "js/app/route-ahead.js",
     "js/engine/kit-parts.js"
    ],
    "landmark": false
@@ -57542,6 +57554,7 @@
    "file": "textures/ktx2/os-trim-albedo.ktx2",
    "kb": 845,
    "users": [
+    "js/engine/world.js",
     "js/world/toolbox/materials/trim-sheet.js",
     "js/world/toolbox/scene-schema.js"
    ]
@@ -57550,6 +57563,7 @@
    "file": "textures/ktx2/os-trim-nra.ktx2",
    "kb": 2199,
    "users": [
+    "js/engine/world.js",
     "js/world/toolbox/materials/trim-sheet.js",
     "js/world/toolbox/scene-schema.js"
    ]
@@ -57603,6 +57617,7 @@
     "iten",
     "jaizkibel",
     "jokulsarlon",
+    "js/app/route-ahead.js",
     "js/app/terrain-map.js",
     "js/engine/adopt.js",
     "js/engine/falls.js",
@@ -57807,6 +57822,7 @@
     "iten",
     "jaizkibel",
     "jokulsarlon",
+    "js/app/route-ahead.js",
     "js/app/terrain-map.js",
     "js/engine/adopt.js",
     "js/engine/falls.js",
@@ -58001,6 +58017,7 @@
     "iten",
     "jaizkibel",
     "jokulsarlon",
+    "js/app/route-ahead.js",
     "js/engine/ground.js",
     "js/engine/land-kinds.js",
     "js/engine/lit.js",
@@ -58118,6 +58135,7 @@
     "iten",
     "jaizkibel",
     "jokulsarlon",
+    "js/app/route-ahead.js",
     "js/engine/ground.js",
     "js/engine/land-kinds.js",
     "js/engine/lit.js",
@@ -58207,6 +58225,7 @@
    "file": "textures/surface-detail.png",
    "kb": 792,
    "users": [
+    "js/app/route-ahead.js",
     "js/world/endless-world.js",
     "js/world/graph-city.js",
     "js/world/graph-world.js",
@@ -58308,6 +58327,7 @@
    "file": "models/people/wardrobe-n.webp",
    "kb": 1341,
    "users": [
+    "js/app/route-ahead.js",
     "js/world/toolbox/life/figures/wardrobe.js"
    ]
   },
@@ -58349,7 +58369,9 @@
   {
    "file": "models/town/town-surfaces.webp",
    "kb": 1075,
-   "users": []
+   "users": [
+    "js/app/route-ahead.js"
+   ]
   }
  ],
  "kits": [
@@ -59208,6 +59230,16 @@
     "leanAlong"
    ],
    "desc": "Toolbox core: the route's road frame — where the centre line and the rider's lane are at a distance along the route,",
+   "mapOwned": false
+  },
+  {
+   "module": "core/shader-gate.js",
+   "folder": "core",
+   "exports": [
+    "ShaderGate",
+    "buildAhead"
+   ],
+   "desc": "Shaders built in the background, and nothing drawn before its own is ready.",
    "mapOwned": false
   },
   {

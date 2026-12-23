@@ -74,24 +74,25 @@ export async function loadPbrSets(renderer, names) {
   }));
   // ([pixel reads, High/Ultra 4 Dec] each albedo's mean colour read back once — the shaders take it as a uniform (mean),
   //  not a read of the texture's last mip on every pixel; -1 where the read-back failed: the shader reads it as before)
-  for (const n of Object.keys(out)) if (!out[n].mean) { try { out[n].mean = meanOf(renderer, out[n].albedo); } catch { out[n].mean = null; } }
+  for (const n of Object.keys(out)) if (!out[n].mean) { try { out[n].mean = await meanOf(renderer, out[n].albedo); } catch { out[n].mean = null; } }
   return out;
 }
 
 /** The texture's mean (its 1×1 mip, linear), read back from a one-texel render. */
-function meanOf(renderer, tex) {
+async function meanOf(renderer, tex) {
   if (!renderer?.readRenderTargetPixels || globalThis.BF_NO_PBR_MEAN) return null;
   const float = renderer.extensions?.has?.('EXT_color_buffer_float');
   const rt = new THREE.WebGLRenderTarget(1, 1, { type: float ? THREE.FloatType : THREE.HalfFloatType, depthBuffer: false });
   const mat = new THREE.ShaderMaterial({ uniforms: { t: { value: tex } }, depthTest: false, depthWrite: false,
     vertexShader: 'void main() { gl_Position = vec4(position.xy, 0., 1.); }',
     fragmentShader: 'uniform sampler2D t; void main() { gl_FragColor = vec4(textureLod(t, vec2(.5), 12.).rgb, 1.); }' });
-  const scene = new THREE.Scene(), cam = new THREE.Camera(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
+  const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
   quad.frustumCulled = false; scene.add(quad);
   const prev = renderer.getRenderTarget();
-  renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(prev);
+  // ([perf pass 3] a plain Camera made three throw half-way where the depth is reversed: the mean was lost, and every shadow shader then built twice)
+  try { renderer.setRenderTarget(rt); renderer.render(scene, cam); } finally { renderer.setRenderTarget(prev); }
   const px = float ? new Float32Array(4) : new Uint16Array(4);
-  renderer.readRenderTargetPixels(rt, 0, 0, 1, 1, px);
+  if (renderer.readRenderTargetPixelsAsync) await renderer.readRenderTargetPixelsAsync(rt, 0, 0, 1, 1, px); else renderer.readRenderTargetPixels(rt, 0, 0, 1, 1, px);
   const v = float ? [px[0], px[1], px[2]] : [0, 1, 2].map((i) => THREE.DataUtils.fromHalfFloat(px[i]));
   rt.dispose(); mat.dispose(); quad.geometry.dispose();
   return v.every((x) => Number.isFinite(x) && x >= 0) ? new THREE.Vector3(...v) : null;
