@@ -776,6 +776,12 @@ Object.assign(STYLE_PRESETS, {
     floorHJitter: .07, age: [.35, 1], upkeep: [.4, .95], stone: '#a39b8b', awningColors: ['#2f5a43', '#2f5fa0', '#c9a24a'], dressing: { steps: .7, shrubs: .6, bins: .2, bench: .35, pots: .7, garden: .6, fence: .35, laundry: .15, dish: .15, hay: .4, bikes: .1, trough: .3 },
   },
 });
+// [new regions 2, 22 Dec 2026] Sri Lanka's hill country: lime and pale paints under iron and tile
+STYLE_PRESETS.hillcountry = { ...STYLE_PRESETS['valle-vereda'], archetypes: { cottage: 1, village: .6, shed: .3, farmhouse: 0, block: .02, chalet: 0, mazot: 0 }, walls: { render: 1 }, upper: {}, barn: { render: 1 },
+  schemes: ['#f2efe4', '#e2ead8', '#f0dcc0', '#d2e0dc', '#efd3c6', '#ece6da'].map((wall, i) => ({ wall, trim: ['#2f5a44', '#7a2f26', '#2f4f7a', '#5a3a26'][i % 4], frame: '#e9e6df', accent: '#f4efe4' })) };
+// [new regions 2, 22 Dec 2026] the Bay of Kotor: Mallorca's forms in a cooler grey stone and cream lime, roofs of old tile
+STYLE_PRESETS.bokelj = { ...STYLE_PRESETS.mallorquin, archetypes: { ...STYLE_PRESETS.mallorquin.archetypes, block: .06 }, roofs: { canal: 1 }, forms: { hip: .45, gable: .55 }, roofColors: { canal: ['#a8664a', '#9c5c44', '#b27254'] }, pitch: 22, stone: '#b5b0a4',
+  schemes: ['#c4beb0', '#d3ccbd', '#b9b4a8', '#e4dfd2', '#cbc3b2'].map((wall, i) => ({ wall, trim: ['#2f5a43', '#3a6a52', '#2f4f5f'][i % 3], frame: '#ece7db', accent: '#d8d2c4' })) };
 // [italy, 15 Dec 2026] the Italy slice's styles. Liguria's Riviera (pinks, ochres and creams, green louvred shutters, flat
 // terraces among low tile hips, iron balconies); the Crete round Siena (bare tufa-and-brick farmhouses, low canal roofs,
 // hardly a balcony); Siena inside the walls (tall brick palaces, shops, no gaps); the Lario (ochre and rose villas and

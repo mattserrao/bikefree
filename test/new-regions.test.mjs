@@ -29,6 +29,6 @@ test('all three batches have their house sets and landmarks: every piece whole, 
 
 test('waterfalls and steam build, and a route that asks for none gets nothing', async () => {
   const { makeFalls, FALLS } = await import('../js/engine/falls.js'), rnd = () => .5; assert.equal(makeFalls(undefined, undefined, rnd, {}, '').children.length, 0);
-  const g = makeFalls(Object.keys(FALLS).map((kind) => ({ kind, x: 0, y: 0, z: 0, turn: 0 })), [{ x: 0, y: 0, z: 0, h: 12 }], rnd, {}, ''); let n = 0; g.traverse((o) => { if (o.isMesh) { n++; for (const v of o.geometry.attributes.position.array) assert.ok(Number.isFinite(v), o.name); } }); assert.equal(n, 7);
+  const g = makeFalls(Object.keys(FALLS).map((kind) => ({ kind, x: 0, y: 0, z: 0, turn: 0 })), [{ x: 0, y: 0, z: 0, h: 12 }], rnd, {}, ''); let n = 0; g.traverse((o) => { if (o.isMesh) { n++; for (const v of o.geometry.attributes.position.array) assert.ok(Number.isFinite(v), o.name); } }); assert.equal(n, Object.keys(FALLS).length * 3 + 1);   // (rock, water and spray a fall, and the steam)
   for (const O of Object.values(FALLS)) for (let i = 1; i < O.length; i++) assert.ok(O[i][0] > O[i - 1][0] && O[i][1] < O[i - 1][1]);
 });

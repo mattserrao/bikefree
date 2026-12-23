@@ -34,4 +34,6 @@ Built so far: **patios** (`tools/nextregions_scenes.py`, 22 Dec). The rest does 
 - **Batch 3 landmarks** (`models/nextregions/<brasil|britain|london>.json`, `tools/blender/nextregions/nextregions3.py`). Through the road: `gb_grid`, `ld_admiralty`. `scale: 10`: `bz_acucar`, `bz_irmaos`, `bz_corcovado`.
   `bz_paredao` and `gb_buttress` are faces only: set their backs into a slope. Along the road: `bz_calcadao` (12 m a piece), `bz_mureta` (8 m), `gb_kerb` (6 m). Vehicles and `ld_flag`: `facing: 'along'`. `ld_towerbridge` is 240 m along x.
   Corcovado has no statue (still in copyright); the City's glass towers are made up.
+- **Tea Country and Kotor** (22 Dec, `tools/wave2b_scenes.py`): house sets `teacountry`, `boka` (`homes_w2b.py`); landmarks `tea.json`, `boka.json` (`nextregions_w2b.py`). Tea: `ground.kind.tea` + `under.more: ['tea']` on land cover 12, which `places.recast` in the scene makes from what the satellite calls forest.
+  A bay's water: `sea: { calm, water, shoal }`; a waterfall's `faceM`; a route's `trees: { planted: kind }`; `wallRock`; view over the edge: `terrainBuild.openSides` with `maxCutM`; houses further than 600 m: `places.reachCells`.
 - **Still to do per region:** plant packs for Classic (phones), flags, globe places, segments, kit, tours.

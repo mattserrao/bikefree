@@ -20,6 +20,10 @@ export const KINDS = {
   araucaria: ['araucaria', 25, 6.2, [.030, .062, .028]], areca: ['palm', 13, 2.3, [.062, .130, .026]],
   // the Tian Shan's spruce, tall, narrow, almost black; Hunza's poplars and apricots in October
   tianshan: ['spire', 27, 2.15, [.021, .044, .022]], lombardy: ['column', 21, 1.32, [.50, .345, .040]], apricot: ['round', 8.5, 4.0, [.50, .185, .026]],
+  // Sri Lanka's tea country: silver oak (grevillea), tall and thin, ferny leaves with a silver back
+  silveroak: ['grevillea', 21, 2.7, [.105, .160, .085]],
+  // the Bay of Kotor: downy oak and hornbeam kept low by wind and goats; the plateau's beech
+  maquisoak: ['low', 5.2, 3.1, [.052, .076, .036]], karstbeech: ['round', 13, 5, [.050, .092, .030]],
   // Britain, Iceland
   rowan: ['round', 8.5, 3.2, [.105, .175, .042]], hawthorn: ['hawthorn', 5.4, 3.0, [.070, .130, .034]], dwarfbirch: ['low', 1.7, 1.2, [.110, .180, .050]],
   // the Emirates, Alaska
@@ -39,11 +43,12 @@ export const LOST = {
 
 /** crowns drawn by trees.js' own clump grower */
 export const CROWNS_MORE = {
+  grevillea: { bare: .34, env: (t) => Math.sin(Math.PI * (.22 + .66 * t)) ** .7 * (1.05 - .35 * t), clumps: 20, per: 30, spray: 'fine', size: .40, bend: .10, trunk: .015, flat: .85 },
   canarypine: { bare: .30, env: (t) => .55 + .62 * Math.sin(Math.PI * (.16 + .74 * t)) ** .8 * (1 - .45 * t), clumps: 24, per: 34, spray: 'long', size: .30, bend: .03, trunk: .016, flat: .66 },
   paloverde: { bare: .26, env: (t) => Math.sin(Math.PI * (.20 + .70 * t)) ** .7, clumps: 17, per: 34, spray: 'fine', size: .25, bend: .14, trunk: .030, flat: .74 },
   hawthorn: { bare: .22, env: (t) => Math.sin(Math.PI * (.16 + .76 * t)) ** .7, clumps: 17, per: 46, spray: 'small', size: .30, bend: .22, trunk: .032, flat: .72 },
 };
-export const BARK_MORE = { redwood: ['#80604f', '#4a352b'], thorn: ['#6e6052', '#40362d'], fever: ['#b9bd62', '#8b9546'], canarypine: ['#8a5238', '#4f3426'], paloverde: ['#8d9c45', '#65782f'], hawthorn: ['#7b7267', '#4a4339'], dragon: ['#a89f92', '#75695d'], candelabra: ['#7d7362', '#57503f'], araucaria: ['#6a4f41', '#3f2f28'], wands: ['#7d7a58', '#55523a'], saguaro: ['#7a6a4f', '#5a4c38'] };
+export const BARK_MORE = { grevillea: ['#8d8375', '#564d43'], redwood: ['#80604f', '#4a352b'], thorn: ['#6e6052', '#40362d'], fever: ['#b9bd62', '#8b9546'], canarypine: ['#8a5238', '#4f3426'], paloverde: ['#8d9c45', '#65782f'], hawthorn: ['#7b7267', '#4a4339'], dragon: ['#a89f92', '#75695d'], candelabra: ['#7d7362', '#57503f'], araucaria: ['#6a4f41', '#3f2f28'], wands: ['#7d7a58', '#55523a'], saguaro: ['#7a6a4f', '#5a4c38'] };
 
 /** A column along pts with `ribs` ridges (cacti, euphorbias): its colour is the leaves'. */
 function ribbed(g, pts, w, ribs, S, H, tone = .5) {

@@ -150,6 +150,12 @@ function drawBoard(ctx, x, y, b) {
     const [el, en] = (b.title || '').split('|'), L = [en, ...(k === 'col' ? [b.alt ? `${b.alt.toLocaleString('en')} m` : ''] : b.lines || [])].filter(Boolean);
     ctx.fillStyle = k === 'col' ? '#f7f6f1' : '#f5d23c'; ctx.font = `bold ${el.length > 18 ? 18 : el.length > 12 ? 23 : 29}px sans-serif`; ctx.fillText(el, W / 2, L.length ? (L.length > 1 ? 36 : 46) : H / 2, W - 28);
     ctx.fillStyle = '#f7f6f1'; ctx.font = `600 ${L.length > 2 ? 15 : 18}px sans-serif`; L.slice(0, 3).forEach((l, i) => ctx.fillText(l, W / 2, (L.length > 1 ? 66 : 86) + i * (L.length > 2 ? 20 : 25), W - 26));
+  } else if (b.style === 'me' || b.style === 'lk') {
+    // [new regions 2, 22 Dec 2026] Montenegro: white on brown for a sight, a pass and a numbered bend, yellow for a town; Sri Lanka: white on green, a town white with a black border
+    const me = b.style === 'me', town = k === 'town', bg = town ? (me ? '#f2c230' : '#f7f6f1') : me ? '#6a3f26' : '#1a6a44', fg = town ? '#16161a' : '#f7f6f1'; ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = fg; ctx.lineWidth = 5; ctx.strokeRect(7, 7, W - 14, H - 14); ctx.fillStyle = fg; ctx.textAlign = 'center';
+    const name = b.title || '', lines = k === 'col' ? [b.alt ? `${b.alt} m` : ''] : b.lines || [], num = b.number != null; ctx.font = `bold ${num ? 64 : name.length > 20 ? 19 : name.length > 13 ? 24 : 32}px sans-serif`;
+    if (num) { ctx.fillText(String(b.number), W * .27, H / 2 + 2); ctx.font = 'bold 27px sans-serif'; ctx.fillText(name, W * .68, 46, W * .5); ctx.font = '600 23px sans-serif'; ctx.fillText(lines[0] || '', W * .68, 84); }
+    else { ctx.fillText(name, W / 2, lines.length ? 44 : H / 2, W - 28); ctx.font = '600 20px sans-serif'; lines.slice(0, 2).forEach((l, i) => ctx.fillText(l, W / 2, 80 + i * 22, W - 26)); }
   } else if (b.style === 'it') {
     // [italy, 15 Dec] Italian signs: the town's white board with its thin black border (the name in black, upper and lower
     // case), "tornante" (a hairpin's number and height, white on brown), "col" (a pass: white on brown), "info" (white on
@@ -202,17 +208,18 @@ export class Boards {
       const side = b.side === 'left' ? -1 : 1;
       const { position: p, forward: f } = roadFrame(route, index, b.atM, side * (b.lateralM ?? 4.9));
       // facing the oncoming rider: the board's front looks back along the road
-      const fx = -f.x, fz = -f.z, L = Math.hypot(fx, fz) || 1, nx = fx / L, nz = fz / L, rx = -nz, rz = nx;
+      const own = b.style === 'me' || b.style === 'lk' ? -1 : 1;   // [new regions 2] (the quads below put the lettering on the side away from the coming rider: right for these two; the other routes' boards are as they were)
+      const fx = -f.x * own, fz = -f.z * own, L = Math.hypot(fx, fz) || 1, nx = fx / L, nz = fz / L, rx = -nz, rz = nx;
       const y0 = p.y + foot, y1 = y0 + h;
       const c = [[-w / 2, y0], [w / 2, y0], [w / 2, y1], [-w / 2, y1]].map(([a, y]) => [p.x + rx * a, y, p.z + rz * a]);
       const shaped = b.kind === 'warn' || b.kind === 'limit' || b.kind === 'ruta';   // (their square, the cell's left half)
       const u0 = cx / canvas.width, u1 = (cx + (shaped ? SH : SW)) / canvas.width, v1 = 1 - cy / H, v0 = 1 - (cy + SH) / H;
       const base = pos.length / 3;
-      for (const [v, t] of [[c[0], [u0, v0]], [c[1], [u1, v0]], [c[2], [u1, v1]], [c[3], [u0, v1]]]) { pos.push(...v); uv.push(...t); nor.push(nx, 0, nz); }
+      for (const [v, t] of [[c[0], [u0, v0]], [c[1], [u1, v0]], [c[2], [u1, v1]], [c[3], [u0, v1]]]) { pos.push(...v); uv.push(...t); nor.push(nx * own, 0, nz * own); }
       idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
       // the back of the board (plain), so it isn't invisible from behind
       const back = pos.length / 3;
-      for (const v of [c[1], c[0], c[3], c[2]]) { pos.push(v[0] - nx * .03, v[1], v[2] - nz * .03); uv.push(u0 + 2 / canvas.width, v0 + 2 / H); nor.push(-nx, 0, -nz); }
+      for (const v of [c[1], c[0], c[3], c[2]]) { pos.push(v[0] - nx * .03, v[1], v[2] - nz * .03); uv.push(u0 + 2 / canvas.width, v0 + 2 / H); nor.push(-nx * own, 0, -nz * own); }
       idx.push(back, back + 1, back + 2, back, back + 2, back + 3);
       // posts: one (small boards) or two
       for (const a of w > 1.2 ? [-w / 2 + .12, w / 2 - .12] : [0]) {
