@@ -4110,7 +4110,13 @@ over Europe). Tried first in a test artifact; owner: "Layout is good", "Alps" fi
       island; the search finds tours. A country with one tour opens it; zooming out from a stage shows the whole tour.
 - [ ] A real phone.
 
-## Performance pass 3 (22 Dec 2026, branch `perf-pass-3-test`)
+## v1.45.0 — Pittsburgh's second route, the showcase (branch `pittsburgh-showcase-test`, 22 Dec)
+- [x] "Pittsburgh: Oakland" (`pghoakland`), 19.3 km at blue hour: two of the Three Sisters, Grant Street, the Cathedral of Learning, Carnegie Mellon, through Phipps Conservatory, the Hot Metal Bridge, East Carson, the Christmas market
+- [x] The new engine: a blue-hour look (`dusk`), street lamps on its road, ground and people, bare winter trees, a race crowd dressed for snow
+- [x] Glances: the chase camera turns slowly to a landmark beside the road (scene `glances`)
+- [ ] Ride it on the Mac: frame rate and motion
+
+## v1.46.0 — Performance pass 3 (branch `perf-pass-3-test`, 22 Dec)
 Load time and smoothness, in the shared code; no change to the look meant. Measured without a graphics card: `tools/perf/load_route.mjs` (the real app, Start to the first pedal stroke) and `tools/perf/ride_cost.mjs` (what a frame draws, and the page's own work).
 - [x] Shaders started together in the background, nothing drawn before its own is ready (`js/world/toolbox/core/shader-gate.js`); 0 built at first drawing on a 1.8 km ride (was 16)
 - [x] A route's files and code fetched while it is looked at (`js/app/route-ahead.js`: read out of the scenery, nothing to list for a new map); scenery files side by side

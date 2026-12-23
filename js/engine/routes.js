@@ -4,6 +4,7 @@ export const ENGINE_ROUTES = {
   amalfi: { green: .72, ground: { wall: '#c2b596' }, stubM: 16, noPlace: (q) => q.asset === 'it_vigna' && q.atM > 17600 && q.atM < 17900 }, bigsur: { green: .74, under: { grass: 1, sage: 1, flower: 1.1, flowerC: ['#e8962a', '#6a62b8', '#f0ead8'] } }, jaizkibel: { green: .96, under: { shrub: .7, sage: .3, grass: 1.1 } }, cipressapoggio: { green: .72 }, sacalobra: { green: .5 },
   capepoint: { green: .84, under: { shrub: 1.3, sage: 1.3, grass: .9, flower: 1.2, sageC: ['#5f6b48', '#98a074'], flowerC: ['#e0a02c', '#d0577e', '#efe8dc'] } }, chapmans: { green: .84, ground: { wall: '#b9ae9c' }, under: { shrub: 1.3, sage: 1.1, flower: 1.1, flowerC: ['#e0a02c', '#d0577e', '#efe8dc'] } },
   apostles: { green: .86, under: { grass: 1.1, shrub: 1, sage: .8 } }, sydney: { green: .92 }, atlantic: { green: .97, under: { sage: .3, shrub: .3, grass: 1.1, stones: 1.2 } }, shimanami: { green: .92, under: { sage: .1 } }, cartagena: { green: .8, under: { sage: .2, fern: .4 } }, santorini: { green: .30, ground: { wall: '#eeebe2', town: [.10, .30] } },
+  pghoakland: { green: 0, look: { label: 'Blue hour', dusk: 1, sun: [7, 246], sky: 'low-fair', exp: 1.5, key: .10, sat: 1.12, con: 1.04, haze: .9, fill: 1.35, mist: 0, shade: .25, lo: [.97, 1, 1.06], hi: [1.03, 1, .96] }, road: { tone: 1.3 }, under: { shrub: 0, sage: 0, fern: 0, flower: 0, tall: 0, grass: .1 } },
   tokyo: { road: { tone: 1.3 }, ground: { town: [0, .8] } }, centralpark: { road: { tone: 1.32 } }, madrid: { road: { tone: 1.12 }, ground: { town: [.06, .8] } }, paris: { ground: { town: [.08, .7] } }, marrakech: { ground: { town: [0, 0], soil: '#9a6e50', rock: '#8c6650' } },
   siena: { ground: { gravel: '#e2dac8' } },
   haleakala: { green: .5, look: { veg: [1, .90, .95] }, ground: { wall: '#8f7f72' }, under: { grass: .6, shrub: .35, sage: 1.3, fern: 0, flower: .25, stones: 1.7, shrubC: ['#4a5236', '#7b7f58'], sageC: ['#6e735c', '#9fa28a'], flowerC: ['#d9b23a', '#a8622e', '#e6dfc6'] } },
@@ -55,8 +56,8 @@ export const ENGINE_ROUTES = {
   falls: { ground: { turf: '#5b6c3d', town: [.62, 0] }, look: { fill: 1.55 }, under: { fern: 1.2, shrub: .8 } },
   uyuni: { ground: { turf: '#d8d2c4', dry: '#d2c9b6', soil: '#cfc8ba', rock: '#8d6a52', green: 0, salt: 1, beach: 0 }, under: { grass: 0, sage: 0, shrub: 0, flower: 0, stones: 0 }, road: { tone: 1.12, hard: () => false } },
 };
-/** Not redrawn here: the city ride-throughs with builders of their own (Pittsburgh is being remade on its own branch). */
-export const CLASSIC_ONLY = { has: (id) => /^(osnabrueck|pittsburgh|pgh)/.test(id) };
+/** Not redrawn here: the city ride-throughs with builders of their own, and Pittsburgh's Christmas lap (its second route, pghoakland, is made for the engine). */
+export const CLASSIC_ONLY = { has: (id) => /^(osnabrueck|pittsburgh|pgh(?!oakland))/.test(id) };
 /** Whether this ride is drawn by the engine: on computers, unless the rider chose Classic (Settings, the pause menu, or ?engine=classic). */
 export function engineFor(route, settings) {
   const id = route?.id, ask = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('engine'); } catch { return null; } })(), ua = globalThis.navigator?.userAgent || '', phone = /iPhone|iPad|iPod|Android|Mobile/.test(ua) || (/Macintosh/.test(ua) && (globalThis.navigator?.maxTouchPoints || 0) > 1);

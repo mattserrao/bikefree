@@ -10,8 +10,8 @@ LINE = (40.439714, -80.003027)                     # the line, beside it
 KY = 111320; KX = KY * math.cos(math.radians(40.44)); xy = lambda la, lo: ((lo + 80) * KX, (la - 40.44) * KY)
 
 
-def lap(step=10):
-    D = json.load(open(P('tools/sources/drive-pittsburgh.json'))); p = [(*xy(a, b), e) for a, b, e in D['points']]; n0 = len(p)
+def lap(step=10, src='drive-pittsburgh'):
+    D = json.load(open(P(f'tools/sources/{src}.json'))); p = [(*xy(a, b), e) for a, b, e in D['points']]; n0 = len(p)
     def walk(q, n):
         r = q + [q[0]]; d = [0]
         for a, b in zip(r, r[1:]): d.append(d[-1] + math.dist(a[:2], b[:2]))
@@ -32,16 +32,16 @@ def lap(step=10):
     return road, L2, [(n, at(j)) for n, j in D['streets']], [(at(a), at(b)) for a, b in D['decks']]
 
 
-def streets():
+def streets(src='drive-pittsburgh'):
     """{street: [metres it begins at]} and the decks' [from, to]."""
-    _, _, S, B = lap(); out = {}
+    _, _, S, B = lap(src=src); out = {}
     for n, m in sorted(S, key=lambda q: q[1]): out.setdefault(n, []).append(m)
     return out, sorted(B)
 
 
-if __name__ == '__main__':
-    road, L, S, B = lap(); g = ''.join(f'<trkpt lat="{40.44 + b / KY:.6f}" lon="{-80 + a / KX:.6f}"><ele>{e:.1f}</ele></trkpt>\n' for a, b, e in road)
-    open(P('routes/parks/pghchristmas.gpx'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="bikefree" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>Pittsburgh at Christmas</name><desc>A lap of Pittsburgh. Map data © OpenStreetMap contributors (ODbL); heights: AWS Terrain Tiles.</desc></metadata>\n' + f'<trk><name>Pittsburgh at Christmas</name><trkseg>\n{g}</trkseg></trk>\n</gpx>\n')
+def write(ID, name, desc, src, make=None):
+    road, L, S, B = make() if make else lap(src=src); g = ''.join(f'<trkpt lat="{40.44 + b / KY:.6f}" lon="{-80 + a / KX:.6f}"><ele>{e:.1f}</ele></trkpt>\n' for a, b, e in road)
+    open(P('routes/parks/' + ID + '.gpx'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="bikefree" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>' + name + '</name><desc>' + desc + ' Map data © OpenStreetMap contributors (ODbL); heights: AWS Terrain Tiles.</desc></metadata>\n' + f'<trk><name>{name}</name><trkseg>\n{g}</trkseg></trk>\n</gpx>\n')
     up = sum(max(0, b[2] - a[2]) for a, b in zip(road, road[1:])); gr = [(b[2] - a[2]) / 10 * 100 for a, b in zip(road, road[1:])]; print(f'{L:.0f} m, {len(road)} points, +{up:.0f} m, grade {min(gr):.1f} to {max(gr):.1f} %')
     for n, m in sorted(S, key=lambda q: q[1]): print(f'{m:6} {n}')
     print('decks', sorted(B)); n = len(road) - 1; T = []
@@ -50,3 +50,7 @@ if __name__ == '__main__':
         r = q[0] * q[1] * q[2] / (4 * A) if A > 1e-3 else 1e9
         if r < 13: T.append((i * 10, round(r, 1)))
     print('corners under 13 m', T)
+
+
+if __name__ == '__main__':
+    write('pghchristmas', 'Pittsburgh at Christmas', 'A lap of Pittsburgh.', 'drive-pittsburgh')
