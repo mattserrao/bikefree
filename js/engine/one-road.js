@@ -15,12 +15,13 @@ export function laid(scene, lap) {
   if (Z.length > 1 && a[0] <= .5 && b[1] >= lap - 1.5) { Z.shift(); b[1] = lap + a[1]; } return Z.slice(0, MAX);
 }
 /** Where along the lap the rider is, as the avenue knows it (avenue.js sets it). */
-export const rider = { road: null };
+export const rider = { road: null, lap: 0 };
 /** How far (x, z) is from the eye, m; 0 before the engine has one. */
 export const eyeFrom = (x, z) => { const c = G.uCam.value; return c.x || c.z ? Math.hypot(x - c.x, z - c.z) : 0; };
 let dampAt = 0, dampS = null;
 function wetness(scene) { const L = scene.road.damp, now = performance.now(); if (now - dampAt > 200 || dampS == null) { dampAt = now; const p = G.uRider.value, q = p.x || p.z ? rider.road?.(p.x, p.z) : null; if (q) dampS = q.s; } const s = dampS ?? L[0][0]; let i = 0; while (i < L.length && L[i][0] < s) i++; if (!i) return L[0][1]; if (i === L.length) return L.at(-1)[1]; const [a, u] = L[i - 1], [b, v] = L[i]; return u + (v - u) * (s - a) / (b - a || 1); }
-export function oneUniforms(scene, lap) { const Z = laid(scene, lap); return { uLaid: { value: Array.from({ length: MAX }, (_, i) => new THREE.Vector4(...(Z[i] || [-99, -98, 1]), 0)) }, uLap: { value: lap }, uDamp: Array.isArray(scene.road.damp) ? { get value() { return wetness(scene); } } : { value: scene.road.damp ?? 0 }, uDry: { value: scene.road.summer ? 1 : 0 }, uSett: { value: new THREE.Vector4(...(scene.road.sett || [.29, .185]), scene.road.arch || 0, scene.road.wear || 0) } }; }
+export function oneUniforms(scene, lap) { if (scene.road.summer && rider.lap) lap = rider.lap;   // (the route's own list runs the lap twice: the stone goes on over the line)
+  const Z = laid(scene, lap); return { uLaid: { value: Array.from({ length: MAX }, (_, i) => new THREE.Vector4(...(Z[i] || [-99, -98, 1]), 0)) }, uLap: { value: lap }, uDamp: Array.isArray(scene.road.damp) ? { get value() { return wetness(scene); } } : { value: scene.road.damp ?? 0 }, uDry: { value: scene.road.summer ? 1 : 0 }, uSett: { value: new THREE.Vector4(...(scene.road.sett || [.29, .185]), scene.road.arch || 0, scene.road.wear || 0) } }; }
 export const ONE_PARS = /* glsl */`uniform vec4 uLaid[${MAX}]; uniform float uLap, uDamp, uDry; uniform vec4 uSett;
 #ifndef BF_DAMP
 #define BF_DAMP
