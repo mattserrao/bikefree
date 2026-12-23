@@ -22,7 +22,7 @@ def apply(S, api):
         H('vi_weatherboard', 13900, 'left', 36), H('vi_federation', 13968, 'left', 38), H('vi_brickveneer', 13996, 'left', 34), H('vi_weatherboard', 14020, 'left', 37), H('vi_aframe', 13984, 'left', 64), H('vi_weatherboard', 14012, 'left', 62), H('vi_aframe', 14004, 'left', 90),
         H('vi_weatherboard', 14588, 'right'), H('vi_federation', 14690, 'left')]
     # a timber landing and a forester's hut in the gully; the boat shed above Lake Guy
-    P += [put('au_logs', 3560, 'right', 11, clearM=4), put('au_cabin', 4120, 'right', 15, clearM=7, unlessBuilt=5), put('au_ute', 4060, 'right', 8.8), put('au_logs', 4900, 'right', 11, clearM=4), put('au_cabin', 13700, 'left', 13, clearM=7, unlessBuilt=5), put('fc_falls', 18545, 'left', 12, clearM=6, y=0, keep=True)]
+    P += [put('au_logs', 3560, 'right', 11, clearM=4), put('au_cabin', 4120, 'right', 15, clearM=7, unlessBuilt=5), put('au_ute', 4060, 'right', 8.8), put('au_cabin', 13700, 'left', 13, clearM=7, unlessBuilt=5), put('fc_falls', 18545, 'left', 12, clearM=6, y=0, keep=True)]
     # by the waterfall a bench and a sign; a timber landing where the old fire began
     P += [put('au_sign', 18440, 'right', 5.6), put('au_bench', 18505, 'right', 8.2), put('au_logs', 19820, up(19820), 11, clearM=4), put('au_logs', 20160, up(20160), 11, clearM=4), put('au_ute', 20080, up(20080), 8.8), put('au_logs', 21980, up(21980), 11, clearM=4), put('au_cabin', 22850, up(22850), 16, clearM=7, unlessBuilt=5)]
     P[:] = [q for q in P if not (q['asset'] == 'au_lift' and q['atM'] == 29200)]
@@ -40,4 +40,4 @@ def apply(S, api):
     for b in S['boards']:
         if b['title'] == 'Bogong' and b['kind'] == 'town': b['atM'] = 13790      # at the first houses
     P += [put('au_lamp', m, 'left', 6.2) for m in (13880, 13925, 13970, 14015)] + [put('au_flag', 13895, 'left', 7), put('au_bench', 13450, 'left', 6.8), put('au_kar', 13945, 'left', 8, rot=90), put('au_bench', 8430, 'left', 6.8)]
-    P[:] = [q for q in P if not (q['asset'] in ('au_lodge', 'au_lodgeb') and q['atM'] > 29300)]      # (it closed the view from the finish)
+    P[:] = [q for q in P if not (q['asset'] == 'au_lodge' and q['atM'] > 29300 or q['asset'] == 'au_lodgeb')]      # (it closed the view from the finish)
