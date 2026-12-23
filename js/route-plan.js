@@ -106,11 +106,18 @@ export function planRide(route, startM, length, { watts, params, pointToPoint = 
   return { ...sim, endM: startM + sim.distM, capped };
 }
 
+/** A lap's START · FINISH gantry (the scene's raceDay.finishM, a few metres into the lap): the one line a race starts and ends
+ *  on, laps are counted at and the finish view begins at. 0: a lap without one, or not a lap (its line is metre 0). */
+export function lapLineM(route) { const m = route?.lapLoop ? route.scene?.raceDay?.finishM : null; return m > 0 && m < 200 ? m : 0; }
+/** The metres ridden from `startM` to that line the first time (0: none, or the start is already past it). */
+export const toLapLine = (route, startM = 0) => Math.max(0, lapLineM(route) - (startM || 0));
+
 /** Where the START arch stands: about ten seconds of easy pedalling from a standstill (on the road's own
  *  grades), kept between 15 and 60 m and short of a finish that's closer than that. */
 export function startArchM(route, startM, { params = DEFAULTS, finishM = null, seconds = 10, watts = 90 } = {}) {
   const roll = simulateRide(route, startM, { watts, params, timeS: seconds, v0: 0 }).distM;
   let d = Math.max(15, Math.min(60, roll));
+  const line = toLapLine(route, startM); if (line >= 10 && (finishM == null || finishM > line + 100)) return startM + line;   // (a lap with a gantry of its own starts under it)
   if (finishM != null) d = Math.min(d, finishM * 0.5);
   return startM + d;
 }

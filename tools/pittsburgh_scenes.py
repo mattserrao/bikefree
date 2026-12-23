@@ -22,7 +22,7 @@ ID = 'pghchristmas'; US, PGH = ['us'], ['v', '#111214', '#f5b800', '#111214']
 WHITE = ('frostgress',) * 4
 PG = Region('norge', board='us', words=['GO GO GO!', 'DIG DEEP', 'HO HO HO', 'YOU GOT THIS', 'LET IT SNOW', 'PEDAL!', 'SLEIGH IT', 'RIDE ON', 'JOLLY LEGS', 'ONE MORE HILL', 'HERE WE GO'], shirts=['#b3202a', '#f4f5f0', '#1f6b3a', '#f5b800'], cars=(),
             trees={'vinterbjork0': 'vinterbjork', 'vinterbjork1': 'vinterbjork', 'vintereik0': 'vintereik', 'vintereik1': 'vintereik', 'vintereik2': 'vintereik', 'snogran0': 'snogran', 'snogran1': 'snogran'}, crowns={'vinterbjork': [2.4, 3], 'vintereik': [4.6, 7], 'snogran': [2.5, 6]}, roles=json.load(open(os.path.join(ROOT, 'routes/scenes/lofoten.json')))['vegetation']['zones']['roles'], swap=json.load(open(os.path.join(ROOT, 'routes/scenes/lofoten.json')))['vegetation']['zones']['swap'], under=['frostgress'] * 4, alpine={'vintereik': 1}, grasses=[['frostgress', .8], ['frostgress', 1]], cover=WHITE,
-            packs=('alps',), labels={'finish': 'FINISH', 'flamme': 'LAST KM', 'km': '{n} KM TO GO', 'start': 'START'}, flags=[US] * 3 + [PGH], tint=('#dfe5e8', '#e9eef0', '#cfd8dc', '#f2f5f6'))
+            packs=('alps',), labels={'finish': 'START · FINISH', 'flamme': 'LAST KM', 'km': '{n} KM TO GO', 'start': 'START'}, flags=[US] * 3 + [PGH], tint=('#dfe5e8', '#e9eef0', '#cfd8dc', '#f2f5f6'))
 # out in the cold: wool coats and bright hats
 LOOK = {'hairs': [0, 0, 1, 1, 2, 3, 4], 'skin': ['#f0c8a4', '#e2b088', '#c98f63', '#a86f47', '#8a5634', '#6b4128', '#f6d8b8'], 'jackets': 1, 'sleeves': 1, 'skirts': 0, 'caps': .55, 'packs': .12,
         'shirts': ['#8f1f28', '#1f5a38', '#2c3b60', '#3a3f45', '#e9e6de', '#c9a24a', '#7a2f36', '#23262c', '#3f5a6b', '#b8482e', '#5a3f6b'], 'pants': ['#23262c', '#2c3446', '#34455f', '#1b1d21', '#4a4038'], 'shorts': ['#23262c'], 'skirtCols': ['#23262c']}
@@ -167,7 +167,7 @@ def pghchristmas():
     S['raceDay'].update(fromM=0, kmToGo=[], look=LOOK, flammeRouge=False, barriers=[{'fromM': 0, 'toM': 100}, {'fromM': END - 70, 'toM': END}])
     i = PG.info; S['boards'] = [i(at('P J McArdle Roadway') - 60, 'McArdle Roadway', '1.5 km · 5.9 %'), i(at('Grandview Avenue') + 40, 'Grandview Avenue')]
     S['life'].update(eagles=0, ravens=0)
-    S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'brakeMps2': 3.0, 'side': 'right', 'lane': .2, 'bearingDeg': 200, 'pushM': 8, 'liftM': 5, 'pitchDeg': -4, 'arcM': 8, 'arcUpM': 4}
+    S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'brakeMps2': 3.0, 'side': 'right', 'lane': .2, 'turnDeg': 55, 'bearingDeg': 352, 'pushM': -18, 'liftM': 3.2, 'pitchDeg': 7, 'arcM': 7, 'arcUpM': 2}   # (from past the line back to the tree and the gantry)
     S['preview'] = {'positionM': 11000, 'camera': 'chase'}
     return S
 

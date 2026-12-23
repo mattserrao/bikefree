@@ -4,20 +4,24 @@
 // [second pass, 19 Dec] "Too few people, all walking alike": a zone's `jog` (runners per 100 m: the palace loop), and people where the street's own things ask for them — sitting on its benches and at its
 // café tables, waiting at stops and crossings, standing round a bar's crates (spots: plan from tokyo-street.js). In the rain the walkers put up umbrellas (one more draw).
 //
+// [pittsburgh showcase, second polish, 22 Dec 2026] "smooth": nobody comes, goes or turns about within a frame. Each walks between two points of his own stretch where the way is clear (walls, the carriageway; he steps round
+// what stands in it), turns over a second at each end; those off screen take no place in the pool, and its reach eases. With it dogs on leads, prams, strollers and striders; "skate": [from, to], the ring of ice m from the rink's middle.
+//
 //   "streetPeople": { "zones": [{ fromM, toM, side?: 'left' | 'right', per100: n, walk?: [from, to] (m from the kerb) }], "look": randomLook's options }
 //
 // The game's own figures, drawn as the race's crowd is at its hand-off (figures/person-light.js): one light at every distance, so nobody brightens as you come near;
 // they dissolve in at the reach's edge, 110 m off, where a person is a few pixels tall. One pool, two levels of detail, kept round the camera.
-import { Crowd, CLIP, clipRate, randomLook } from './figures/people.js';
+import { Crowd, CLIP, clipRate, randomLook, dogLook } from './figures/people.js';
+import { inView } from '../core/in-view.js';
 import { randomSequence } from '../core/random.js';
 import * as THREE from '../../../../vendor/three.js';
 
 export class StreetPeople {
-  constructor(parent, landscape, route, uTime, cfg, quality, { avenue = null, crowdAt = null, buildings = [], spots = [], wet = null } = {}) {
+  constructor(parent, landscape, route, uTime, cfg, quality, { avenue = null, crowdAt = null, buildings = [], spots = [], wet = null, solids = [] } = {}) {
     this.group = new THREE.Group(); this.group.name = 'Street people'; parent.add(this.group); this.L = landscape; this.A = avenue; this.end = route.turnS || route.total; this.zones = cfg.zones || []; this.crowdAt = crowdAt;
     const [cap, reach, nearM] = { low: [26, 70, 10], balanced: [84, 115, 16], high: [130, 135, 22], ultra: [170, 150, 28] }[quality] || [84, 115, 16]; this.cap = cap; this.reach = reach;
-    this.near = { value: new THREE.Vector4(0, 0, 0, reach - 2) };
-    this.crowd = new Crowd(this.group, { uTime, name: 'Street people', capacity: cap, nearM, farM: 45, nearCapacity: Math.ceil(cap * .5), shadows: quality !== 'low', cloth: quality !== 'low', card: { near: this.near, ease: { value: new THREE.Vector2(-2, -1) } } });
+    const smooth = this.smooth = !!cfg.smooth; this.buildings = buildings; this.solids = solids; this.near = { value: new THREE.Vector4(0, 0, 0, reach - 2) };
+    this.crowd = new Crowd(this.group, { uTime, name: 'Street people', capacity: cap, nearM, farM: 45, nearCapacity: Math.ceil(cap * .5), shadows: quality !== 'low', cloth: quality !== 'low', ...(smooth ? { dogs: 8, strollers: 6 } : {}), card: { near: this.near, ease: { value: new THREE.Vector2(-2, -1) } } });
     // who they are: fixed for the whole lap, walking to and fro over 160 m of it
     const rand = randomSequence(cfg.seed ?? 77), list = this.list = [];
     for (const z of this.zones) for (const side of z.side ? [z.side === 'left' ? -1 : 1] : [-1, 1]) { const n = Math.round((z.toM - z.fromM) / 100 * z.per100);
@@ -33,15 +37,37 @@ export class StreetPeople {
         } } }
     for (const z of this.zones) if (z.jog) for (let i = 0; i < Math.round((z.toM - z.fromM) / 100 * z.jog); i++) { const side = z.side === 'left' ? -1 : z.side === 'right' ? 1 : rand() < .5 ? 1 : -1; list.push({ s0: z.fromM + rand() * (z.toM - z.fromM), side, dir: rand() < .8 ? 1 : -1, v: 2.6 + rand() * .9, off: 1.5 + rand() * 1.1, lag: 0, stand: false, look: randomLook(rand, { kids: 0, caps: .3, packs: 0, skirts: 0, jackets: 0, sporty: true, ...cfg.look, shorts: cfg.look?.shorts, shirts: ['#e8532e', '#2f9fd0', '#f4f5f0', '#d8d23a', '#e05a8a', '#23262c'] }), phase: rand(), clip: CLIP.jog, z }); }
     this.fixed = spots.map((q) => ({ ...q, look: randomLook(rand, { kids: .03, caps: .05, packs: .12, skirts: .24, jackets: .45, ...cfg.look }), phase: rand() })); for (const p of this.fixed) p.rate = clipRate(p.clip) * (.8 + p.phase * .4);
+    if (smooth) for (const p of list) { if (p.stand || p.clip !== CLIP.walk) continue; const r = (p.phase * 7.77) % 1, one = !p.trail && p.ds === 0; if (r < .2) { p.v = .72 + r; p.clip = CLIP.stroll; } else if (r > .8) p.v += .3;
+      if (one && p.z.per100 < 40 && p.look.h > .86) { if (r > .3 && r < .37) { p.look.dog = dogLook(rand); p.clip = CLIP.leash; p.v = 1.15; } else if (r > .4 && r < .45) { p.look.stroller = new THREE.Color(['#33475e', '#7a2f36', '#4a5a48', '#8d9aa5'][Math.floor(p.phase * 3.99)]); p.clip = CLIP.push; p.v = 1.05; } } }
+    if (cfg.skate) for (const p of this.fixed) if (p.ring) { const k = (p.ring.r - 4.2) / 6.2; p.ring.r = cfg.skate[0] + (cfg.skate[1] - cfg.skate[0]) * k; p.ring.v = 2.3 + 1.9 * k; p.clip = p.phase < .12 ? CLIP.idle : CLIP.stroll; p.glide = 1; }
     this.wet = wet; this.umbrellas = null;
-    for (const p of list) p.rate = p.clip === CLIP.jog ? clipRate(CLIP.jog, p.v, p.look) : p.stand ? clipRate(p.clip) * (.8 + p.phase * .4) : clipRate(CLIP.walk, p.v, p.look);
+    if (cfg.skate) for (const p of this.fixed) if (p.glide) p.rate = p.clip === CLIP.idle ? .15 : .28 + .2 * p.phase;      // (a long slow push and a glide)
+    for (const p of list) p.rate = p.clip === CLIP.jog ? clipRate(CLIP.jog, p.v, p.look) : p.stand ? clipRate(p.clip) * (.8 + p.phase * .4) : clipRate(smooth ? p.clip : CLIP.walk, p.v, p.look);
     this.t = 0;
+  }
+  /** (smooth) Where one of them walks: from a to b (m along the route) with nothing solid in the way, and what he steps round: [{ s, w, d }]. */
+  _beat(p) {
+    if (!this._bg) { const G = 16, put = (g, x, z, r, q) => { for (let i = Math.floor((x - r) / G); i <= Math.floor((x + r) / G); i++) for (let j = Math.floor((z - r) / G); j <= Math.floor((z + r) / G); j++) { const k = `${i},${j}`; (g.get(k) || g.set(k, []).get(k)).push(q); } }; this._bg = new Map(); this._sg = new Map(); for (const b of this.buildings) put(this._bg, b.x, b.z, b.r, b); for (const q of this.solids) put(this._sg, q.x, q.z, 1, q); }
+    const cell = (g, x, z) => g.get(`${Math.floor(x / 16)},${Math.floor(z / 16)}`) || [], inside = (x, z, pts) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [a, b] = pts[i], [d, e] = pts[j]; if ((b > z) !== (e > z) && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
+    const z = p.z, at = (s, more = 0) => { const pr = this.A?.profile(s), f = this.L.frameAt(s), h = (p.side < 0 ? pr?.left : pr?.right) ?? 5, lat = p.side * (h + p.off + more); return { x: f.x - f.fz * lat, z: f.z + f.fx * lat, h, lat }; };
+    const clear = (s) => { if (s < z.fromM + 2 || s > z.toM - 2 || s < 1 || s > this.end - 1 || this.crowdAt?.(s)) return false; for (const m of [-.35, .45]) { const q = at(s, m); if (cell(this._bg, q.x, q.z).some((b) => b.pts && inside(q.x, q.z, b.pts))) return false; if (m < 0) { const r = this.A?.road(q.x, q.z), e = r && this.A.profile(r.s); if (r && Math.abs(r.lat) < (r.lat < 0 ? e.left : e.right) + .3) return false; } } return true; };
+    if (!clear(p.s0)) { let k = 0; while (++k < 14 && !clear(p.s0 + k * 3) && !clear(p.s0 - k * 3)); if (k >= 14) return (p.beat = { none: true }); p.s0 += clear(p.s0 + k * 3) ? k * 3 : -k * 3; }
+    let a = p.s0, b = p.s0; if (!p.stand) { while (p.s0 - a < 80 && clear(a - 2)) a -= 2; while (b - p.s0 < 80 && clear(b + 2)) b += 2; if (b - a < 6) p.held = true; }
+    const dodge = [], seen = new Set(); for (let s = a - 1; s <= b + 1; s += 2) { const q = at(s); for (const o of cell(this._sg, q.x, q.z)) { if (seen.has(o) || Math.hypot(o.x - q.x, o.z - q.z) > o.r + 1.6) continue; seen.add(o); const r = this.A?.road(o.x, o.z); if (!r || Math.abs(r.s - s) > 6) continue; const gap = Math.abs(q.lat) - Math.abs(r.lat), need = o.r + .42 - Math.abs(gap); if (need > 0) dodge.push({ s: r.s, w: o.r + 2.4, d: need * (gap < 0 && p.off - need > .9 ? -1 : 1) }); } }
+    return (p.beat = { a, b, dodge });
   }
   tick(dt, camera, camS = null) {
     this.t += dt; const cam = camera.position || camera; this.near.value.set(cam.x, cam.y, cam.z, this.reach - 2); this.crowd.begin(cam); let n = 0; const s1 = camS ?? this.A?.road(cam.x, cam.z)?.s; if (s1 == null) { this.crowd.end(); return; }
     const R = this.reach, near = this._near ||= []; near.length = 0;
     for (const p of this.list) {
       let d = Math.abs(p.s0 - s1); d = Math.min(d, this.end - d); if (d > R + 85) continue;
+      if (this.smooth) {
+        const B = p.beat || this._beat(p); if (B.none) continue; let s = p.s0, dir = p.dir, turn = 0;
+        if (!p.stand && !p.held) { const W = B.b - B.a, T = 1.1, H = W / p.v + T; let t = (this.t + p.phase * 2 * H) % (2 * H); const back = t >= H; if (back) t -= H; s = back ? B.b - Math.min(W, t * p.v) : B.a + Math.min(W, t * p.v); dir = back ? -1 : 1; const k = Math.max(0, Math.min(1, (t - W / p.v) / T)); turn = k * k * (3 - 2 * k) * Math.PI; }
+        s += (p.ds || 0) - dir * (p.trail || 0) * Math.cos(turn); let more = 0; for (const o of B.dodge) { const u = Math.abs(s - o.s) / o.w; if (u < 1) { const v = o.d * (1 - u * u * (3 - 2 * u)) * 1.35; if (Math.abs(v) > Math.abs(more)) more = v; } }
+        const pr = this.A?.profile(s), f = this.L.frameAt(s), lat = p.side * (((p.side < 0 ? pr?.left : pr?.right) ?? 5) + p.off + more), x = f.x - f.fz * lat, z = f.z + f.fx * lat, q = Math.hypot(x - cam.x, z - cam.z); if (q > R) continue; const y = this.A?.topAt(s, lat) ?? this.L.heightAt(x, z); if (!inView.sees(x, y + .9, z, 1.5)) continue;
+        near.push([q, p, x, y, z, p.face ? Math.atan2(p.face[0] * f.fx - p.face[1] * p.side * f.fz, p.face[0] * f.fz + p.face[1] * p.side * f.fx) : p.stand || p.held ? p.yaw : Math.atan2(f.fx * dir, f.fz * dir) + turn]); continue;
+      }
       // to and fro: 80 m out, turn, 80 m back
       let s = p.s0, dir = p.dir; if (!p.stand) { const w = (this.t * p.v + p.phase * 320) % 320; s = p.s0 + p.dir * (w < 160 ? w - 80 : 240 - w); dir = w < 160 ? p.dir : -p.dir; }
       s += (p.ds || 0) - dir * (p.trail || 0);   // (a child a step behind, whichever way they walk)
@@ -50,9 +76,11 @@ export class StreetPeople {
       near.push([q, p, x, y, z, p.face ? Math.atan2(p.face[0] * f.fx - p.face[1] * p.side * f.fz, p.face[0] * f.fz + p.face[1] * p.side * f.fx) : p.stand ? p.yaw : Math.atan2(f.fx * dir, f.fz * dir)]);   // (a group talking: each turned to its middle)
     }
     for (const p of this.fixed) { if (p.ring) { const a = p.phase * 6.2832 + this.t * p.ring.v / p.ring.r; p.x = p.ring.x + Math.cos(a) * p.ring.r; p.z = p.ring.z + Math.sin(a) * p.ring.r; p.yaw = -a; }   // ([pittsburgh] skaters, round and round the ice)
-      const q = Math.hypot(p.x - cam.x, p.z - cam.z); if (q <= R) near.push([q, p, p.x, p.y, p.z, p.yaw]); }
-    near.sort((a, b) => a[0] - b[0]); if (near.length > this.cap) this.near.value.w = Math.max(20, near[this.cap - 1][0] - 2);   // (more than the pool holds: they dissolve in nearer, never pop)
-    for (const [, p, x, y, z, yaw] of near) { if (n++ >= this.cap) break; this.crowd.add(p.look, x, y, z, yaw, p.clip, p.phase, p.rate); }
+      const q = Math.hypot(p.x - cam.x, p.z - cam.z); if (q <= R && (!this.smooth || inView.sees(p.x, p.y + .9, p.z, 1.5))) near.push([q, p, p.x, p.y, p.z, p.yaw]); }
+    near.sort((a, b) => a[0] - b[0]);
+    if (this.smooth) { const want = near.length > this.cap ? Math.max(20, near[this.cap - 1][0] - 2) : R - 2, w = this._w ?? want; this._w = want < w ? Math.max(want, w - dt * 14) : Math.min(want, w + dt * 7); this.near.value.w = this._w; }   // (the reach draws in and out at a walk)
+    else if (near.length > this.cap) this.near.value.w = Math.max(20, near[this.cap - 1][0] - 2);   // (more than the pool holds: they dissolve in nearer, never pop)
+    for (const [, p, x, y, z, yaw] of near) { if (n++ >= this.cap) break; this.crowd.add(p.look, x, y, z, yaw, p.held && !p.stand ? CLIP.look : p.clip, p.phase, p.held && !p.stand ? clipRate(CLIP.look) : p.rate, p.glide ? Math.min(.22, p.ring.v * p.ring.v / p.ring.r / 9.8) : 0); }
     this.crowd.end(); this.count = Math.min(n, this.cap); this._umbrellas(near);
   }
   _umbrellas(near) {
@@ -86,8 +114,11 @@ export function peopleSpots(list, A, { low = false, crowdAt = null } = {}) {
     if (/^chalet/.test(q.asset)) { if (r < .7) at(q, .3, .2, 0, CLIP.idle); for (const [x, z, t] of [[-.8, -1.75, 3.0], [.05, -1.9, 3.3], [.9, -1.7, 2.8]]) if (h(q.x + x, q.z) < .5) at(q, x, z, t, [CLIP.look, CLIP.idle, CLIP.chat][Math.floor(h(x, q.x) * 2.99)]); }
     if (q.asset === 'firepit') for (let i = 0; i < 4; i++) { const a = i * 1.57 + r * 6; if (h(q.x, i) < .8) at(q, Math.cos(a) * 1.15, Math.sin(a) * 1.15, Math.atan2(Math.cos(a), Math.sin(a)), i % 2 ? CLIP.chat : CLIP.idle); }
     if (q.asset === 'nativity') for (const [x, t] of [[-1.2, 3.1], [-.5, 3.2], [1, 2.9]]) at(q, x, -3.4, t, CLIP.look);
-    if (q.asset === 'rink') for (let i = 0; i < (low ? 8 : 20); i++) out.push({ x: q.x, y: q.y + .1, z: q.z, yaw: 0, clip: i % 5 ? CLIP.look : CLIP.idle, ring: { x: q.x, z: q.z, r: 4.2 + 6.2 * h(i, 3), v: 1.9 + 1.6 * h(i, 7) } });
+    if (q.asset === 'rink' || q.asset === 'rink2') for (let i = 0; i < (low ? 8 : 20); i++) out.push({ x: q.x, y: q.y + .1, z: q.z, yaw: 0, clip: i % 5 ? CLIP.look : CLIP.idle, ring: { x: q.x, z: q.z, r: 4.2 + 6.2 * h(i, 3), v: 1.9 + 1.6 * h(i, 7) } });
     if (q.asset === 'signal' && r < .62) for (let i = 0; i < 1 + Math.floor(r * 6); i++) { const a = q.rot * Math.PI / 180; out.push({ x: q.x + Math.cos(a) * (.9 + .5 * h(i, r)) + Math.sin(a) * (1.1 + i * .62), y: q.y, z: q.z - Math.sin(a) * (.9 + .5 * h(i, r)) + Math.cos(a) * (1.1 + i * .62), yaw: a - Math.PI / 2, clip: [CLIP.idle, CLIP.phone, CLIP.idle, CLIP.look][i % 4] }); }
   }
   return out.filter((p) => { const r = A?.road(p.x, p.z); return !r || !(crowdAt?.(r.s) && Math.abs(r.lat) < 11); });
 }
+
+/** How wide a street's thing stands at foot height (m from its middle); 0: over the way, underfoot or out of it. */
+export function standing(q) { const a = q.asset, k = q.scale || 1; if (/arch|canopy|gate|rail|track|deck|rink|snowheap|chain|lens|panel|^sn-|^cl_|^cv_|^cm_|^hc_|^ch_|^ss_|^bk_|^hill|mural|church/.test(a)) return 0; return (/^baretree|lamp|signal|sig_|meter|hydrant|nutcracker|candycane|starpost/.test(a) ? .3 : /^spruce/.test(a) ? 1.3 : /bench/.test(a) ? .9 : /table/.test(a) ? .7 : /sedan|suv|hatch|wagon|van/.test(a) ? 1.3 : /pretzels|hotdogs|chalet|hut|produce/.test(a) ? 1.5 : .7) * k; }

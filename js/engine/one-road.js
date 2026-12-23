@@ -1,0 +1,54 @@
+// One carriageway from kerb to kerb. The ridden road (ground.js makeRoad) and the lanes beside it (toolbox/roadside/avenue.js, dressed by adopt.js) used to be two asphalts with a seam between
+// them; where a scene says "road": { "one": 1 } both ask this for their surface, by the same metres: s along the road, d across it, e to the nearest kerb. [pittsburgh, second polish, 22 Dec 2026]
+//   damp asphalt: wheel tracks worn smooth and wet, a haze of salt between them, soft puddles, slush at the kerb · granite setts from kerb to kerb where a zone is cobbled · a stone sill across the
+//   whole road where one gives way to the other. "damp" (0–1) in the same block. What the lights do on it: toolbox/city/street-light.js, which reads bfDampK (how wet) and bfDampN (its small slopes).
+import * as THREE from '../../vendor/three.js';
+
+const MAX = 6;
+export const oneRoad = (scene) => !!scene?.road?.one;
+/** The stretches laid in stone, as [from, to, tone], one that runs over the line in one piece (to > the lap's length). */
+export function laid(scene, lap) {
+  const Z = (scene.road?.zones || []).filter((q) => /cobble|brick/.test(q.surface)).map((q) => [q.fromM, Math.min(q.toM, lap), q.tone ?? 1]).sort((a, b) => a[0] - b[0]), a = Z[0], b = Z.at(-1);
+  if (Z.length > 1 && a[0] <= .5 && b[1] >= lap - 1.5) { Z.shift(); b[1] = lap + a[1]; } return Z.slice(0, MAX);
+}
+export function oneUniforms(scene, lap) { const Z = laid(scene, lap); return { uLaid: { value: Array.from({ length: MAX }, (_, i) => new THREE.Vector4(...(Z[i] || [-99, -98, 1]), 0)) }, uLap: { value: lap }, uDamp: { value: scene.road.damp ?? 0 } }; }
+export const ONE_PARS = /* glsl */`uniform vec4 uLaid[${MAX}]; uniform float uLap, uDamp;
+#ifndef BF_DAMP
+#define BF_DAMP
+float bfDampK = 0.; vec2 bfDampN = vec2(0.);
+#endif
+float oneTrack(float d){ float q = abs(mod(abs(d), 3.5) - 1.75); return exp(-pow((q - .80) / .30, 2.)) * (1. - smoothstep(6.6, 7.2, abs(d))); }
+/** .x how far s lies in stone (m, below 0: outside), .y its tone */
+vec2 oneStone(float s){ vec2 r = vec2(-1e3, 1.); for (int i = 0; i < ${MAX}; i++) { vec4 z = uLaid[i]; float a = min(s - z.x, z.y - s), b = min(s + uLap - z.x, z.y - s - uLap); a = max(a, b); if (a > r.x) r = vec2(a, z.z); } return r; }
+/** p on the ground, s along, d across (m, right +), e to the kerb: colour, slope (x, z), roughness, shade, how wet */
+void oneRoadAt(vec2 p, float s, float d, float e, float tone, out vec3 c, out vec2 n, out float r, out float o, out float wet, out float stone){
+  float px = length(fwidth(p)), rain = uLook.y; vec4 nz = texture2D(uNoise, p / 23.), nf = texture2D(uNoise, p / 5.3), nl = texture2D(uNoise, p / 71.), ns = texture2D(uNoise, p / 1.9); vec2 st = oneStone(s); stone = step(0., st.x);
+  float sill = step(abs(st.x + .5), .5);   // (a metre of dressed granite just outside the stones, right across)
+  float tr = oneTrack(d) * (.75 + .5 * nl.g), pool = smoothstep(.47, .68, nl.r * .52 + texture2D(uNoise, p / 37. + .3).r * .40 + nf.g * .08 + .05 * tr) * .9, slush = smoothstep(.95, .25, e + (nf.r - .5) * .9 + (nz.g - .5) * .7);
+  float damp = uDamp * mix(.72 + .28 * smoothstep(.35, .6, nl.g * .6 + nz.r * .4), 1., pool); damp = mix(damp, 1., rain);
+  if (stone + sill < .5) {
+    Surf a = flatS(p, 1.5, 4.); vec3 base = vec3(.0955, .0940, .0925) * tone, m = max(textureLod(uAlb, vec3(.5, .5, 4.), 12.).rgb, vec3(.06)); m *= m; float near = 1. - smoothstep(.012, .05, px);
+    c = base * mix(vec3(1.), a.a / m, .62) * (.90 + .20 * nl.r); n = a.n.xy * .55 * (.35 + .65 * near); r = .86; o = mix(1., a.o, .6);
+    c *= mix(1.04, .86, tr); n *= mix(1., .55, tr);
+    c *= 1. - .16 * smoothstep(.63, .66, texture2D(uNoise, vec2(floor(s / 9.), floor(d / 3.5 + 9.)) * .137).r) * .6;   // (a trench filled in now and then)
+    float salt = smoothstep(.36, .66, nz.r * .5 + nl.g * .4 + ns.r * .1) * (1. - tr) * (1. - .75 * pool) * (1. - rain); c = mix(c, vec3(.26, .265, .275), salt * .15);
+    damp *= 1. - .45 * salt; c *= mix(1., .60, damp); r = mix(r, .40, damp * (.8 + .2 * tr)); r = mix(r, .16, damp * pool); n *= 1. - .82 * damp * pool;
+  } else if (sill > .5) {
+    float k = (d + 40.) / 1.35, j = abs(fract(k) - .5) * 1.35, w = fwidth(k) * 1.35 + .004, y = st.x + .5, jy = .5 - abs(y); float gap = max(smoothstep(.675 - .012 - w, .675 - .006 + w * .3, j), smoothstep(.03 + fwidth(y), .012, jy)); vec4 h = texture2D(uNoise, vec2(floor(k) * .137, .31));
+    c = vec3(.34, .335, .33) * (.88 + .24 * h.r) * (.92 + .16 * ns.g); c = mix(c, vec3(.05), gap * .75); n = (ns.rg - .5) * .10; r = mix(.72, .36, damp); c *= mix(1., .78, damp); o = 1. - .4 * gap; damp *= .8; tr = 0.;
+  } else {
+    // granite setts laid across the street, each a little rounded, frost in the joints
+    float L = uLap / floor(uLap / .185 + .5), v = s / L, row = floor(v), h1 = fract(sin(mod(row, 977.) * 12.9898) * 43758.5453), u = d / .29 + h1 * 3.7, col = floor(u); vec2 f = vec2(fract(u) - .5, fract(v) - .5) * vec2(.29, L), q = vec2(.145, L * .5) - abs(f); float jt = min(q.x, q.y), w = max(px * .8, .002);
+    vec4 h = texture2D(uNoise, vec2(col * .0713 + .21, mod(row, 977.) * .0617 + .4)); float far = smoothstep(.035, .16, px), joint = (1. - smoothstep(.006, .016 + w, jt)) * (1. - far); vec3 g = mix(vec3(.150, .148, .150), vec3(.205, .185, .165), step(.62, h.g) * .8) * (.74 + .55 * h.r) * (.93 + .14 * ns.r) * st.y;
+    vec3 mean = vec3(.150, .145, .142) * st.y; c = mix(g, mean, far); c = mix(c, mix(vec3(.045, .045, .05), vec3(.34, .36, .41), smoothstep(.45, .62, nz.b * .6 + ns.b * .4)), joint * .85); c *= .94 + .12 * nl.r;
+    vec2 dome = -sign(f) * smoothstep(.055, .0, q) * .34; n = (dome + (h.ba - .5) * .16) * (1. - far);   // (d, s) for now
+    r = .74; o = 1. - .45 * joint; damp = uDamp * mix(.62, 1., pool); damp = mix(damp, 1., rain); c *= mix(1., .74, damp); r = mix(r, .32, damp); n *= 1. - .3 * damp;
+  }
+  // what the plough left: grey slush along the kerb, white where it meets the bank
+  slush *= 1. - rain * .5; vec3 sl = mix(vec3(.235, .245, .27), vec3(.60, .64, .72), smoothstep(.42, .10, e + (ns.g - .5) * .3 + (nz.r - .5) * .3)) * (.9 + .2 * ns.r); c = mix(c, sl, slush * .92); n = mix(n, (ns.rg - .5) * .35, slush); r = mix(r, .55, slush); damp *= 1. - .85 * slush; wet = damp;
+}`;
+/** The stone's own slopes are across and along the road; f: the road's heading here (x, z). */
+export const ONE_TURN = 'vec2 oneTurn(vec2 n, vec2 f){ return vec2(-f.y, f.x) * n.x + f * n.y; }';
+/** The lanes beside: in place of adopt.js AVENUE's asphalt (vRd: s, d, to the kerb). */
+export const ONE_LANE = /* glsl */`{ vec3 c1; vec2 n1; float r1, o1, w1, k1; vec2 f1 = normalize(vec2(dFdx(vRd.x) * dFdy(vW.z) - dFdy(vRd.x) * dFdx(vW.z), dFdy(vRd.x) * dFdx(vW.x) - dFdx(vRd.x) * dFdy(vW.x)) * sign(dFdx(vW.x) * dFdy(vW.z) - dFdy(vW.x) * dFdx(vW.z)) + 1e-9);
+  oneRoadAt(vW.xz, vRd.x, vRd.y, vRd.z, 1.3, c1, n1, r1, o1, w1, k1); if (k1 > .5) n1 = oneTurn(n1, f1); diffuseColor.rgb = c1; ao *= o1; bfGn = vec3(n1.x, 0., n1.y); avRough = r1; bfDampK = w1; bfDampN = n1; bfGloss = .5 + .5 * w1; }`;

@@ -18,7 +18,7 @@ export function pavedFor(terrain) {
   const L = terrain.landscape, H = new Map(), C = 24, key = (i, j) => i * 65536 + j; for (const b of terrain.footprintPlan?.buildings || []) { if (!(b.r > 0) || b.r > 90) continue; for (let i = Math.floor((b.x - b.r) / C); i <= Math.floor((b.x + b.r) / C); i++) for (let j = Math.floor((b.z - b.r) / C); j <= Math.floor((b.z + b.r) / C); j++) (H.get(key(i, j)) || H.set(key(i, j), []).get(key(i, j))).push(b); }
   const inside = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [d, e] = P[j]; if ((b > z) !== (e > z) && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
   return (x, z) => { if (L.pavedAt?.(x, z)) return true; for (const b of H.get(key(Math.floor(x / C), Math.floor(z / C))) || []) if (b.pts ? inside(x, z, b.pts) : Math.hypot(b.x - x, b.z - z) < b.r * .7) return true;
-    const A = terrain.avenue; if (A) { const q = A.road(x, z); if (q && q.d < 40) { const p = A.profile(q.s), l = q.lat < 0; if (Math.abs(q.lat) < (l ? p.left + p.walkL : p.right + p.walkR) + .3) return true; } } return false; };
+    const A = terrain.avenue; if (A?.side?.covers(x, z, 3)) return true; if (A) { const q = A.road(x, z); if (q && q.d < 40) { const p = A.profile(q.s), l = q.lat < 0; if (Math.abs(q.lat) < (l ? p.left + p.walkL : p.right + p.walkR) + .3) return true; } } return false; };
 }
 
 /** p: place.js under: { grass, tall, shrub, shrubC [two colours], sage, sageC, fern, flower, flowerC [three], stones, agave, minH, maxH } */

@@ -200,7 +200,7 @@ function sceneSegments(id, cfg, ctx, log) {
     if (spec.near) { const n = ctx.nearestM(spec.near[0], spec.near[1]); a = n.m - spec.spanM; b = n.m + spec.spanM; }
     const P = S.routeProfile(route, 0, endM);
     const w = S.flatWindow(P, spec.lengthM, { a: Math.max(0, a), b: Math.min(endM, b), turnW: 10 });
-    const sg = w && S.makeSegment(id, { kind: 'sprint', name: spec.name, sub: spec.sub || 'Sprint' }, P.slice(w.i, w.j + 1), { route: { fromM: P[w.i].at, toM: P[w.j].at } });
+    const sg = w && S.makeSegment(id, { kind: 'sprint', name: spec.name, sub: spec.sub || 'Sprint' }, P.slice(w.i, w.j + 1), { route: { fromM: P[w.i].at, toM: P[w.j].at }, ...(spec.arch === false ? { arch: false } : {}) });
     const why = !w ? `no ${spec.lengthM} m stretch` : S.verdict(sg, spec);
     if (why) { log(`  - drop sprint ${spec.name}: ${why}`); continue; }
     out.push(sg);

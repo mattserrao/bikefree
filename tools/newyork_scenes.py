@@ -189,7 +189,7 @@ def centralpark():
     S['parkGrounds'] = {'file': 'routes/parks/centralpark-grounds.json', 'reachM': 420, 'path': '#8f8b83', 'bridle': '#9a8468', 'drive': '#83827e'}
     S['buildingKit'] = kit([{'preset': 'nyc-brownstone'}]); S['lookouts'] = []
     S['life'].update(eagles=1, ravens=3)
-    S['finishView'] = {**FINISH_VIEW, 'coastM': 36, 'brakeMps2': 2.8, 'side': 'left', 'lane': .2, 'bearingDeg': 150, 'pushM': 8, 'liftM': 6, 'pitchDeg': 3, 'arcM': 8, 'arcUpM': 4}
+    S['finishView'] = {**FINISH_VIEW, 'coastM': 36, 'brakeMps2': 2.8, 'side': 'left', 'lane': .2, 'bearingDeg': 206, 'pushM': -15, 'liftM': 5, 'pitchDeg': 0, 'arcM': 8, 'arcUpM': 4}
     S['preview'] = {'positionM': 820, 'camera': 'chase'}
     return S
 

@@ -21,6 +21,7 @@ export function planTreeRows(rows, route, index, heightAt, buildings = [], { til
   const grid = new Map();
   for (const b of buildings) if (b.pts) for (let i = Math.floor((b.x - b.r) / 60); i <= Math.floor((b.x + b.r) / 60); i++) for (let j = Math.floor((b.z - b.r) / 60); j <= Math.floor((b.z + b.r) / 60); j++) { const k = `${i},${j}`; (grid.get(k) || grid.set(k, []).get(k)).push(b); }
   const built = (x, z) => (grid.get(`${Math.floor(x / 60)},${Math.floor(z / 60)}`) || []).some((b) => inside(b.pts, x, z));
+  const open = new Map(), kept = (w, x, z) => { if (!w.clear || !toLocal) return false; if (!open.has(w.clear)) open.set(w.clear, w.clear.map((r) => r.map(([la, lo]) => { const q = toLocal(la, lo); return [q.x, q.z]; }))); return open.get(w.clear).some((r) => inside(r, x, z)); };      // ("clear": [[[lat, lon], …], …]: ground kept free of trees)
   rows.forEach((w, n) => {
     if (w.ring) {
       if (!toLocal) return; const R = randomSequence(8100 + n * 17), sp = w.species || ['platane0'], pts = w.ring.map(([la, lo]) => { const q = toLocal(la, lo); return [q.x, q.z]; }), S = w.spacingM || 9, edge = w.edgeM ?? 1.5;
@@ -28,7 +29,7 @@ export function planTreeRows(rows, route, index, heightAt, buildings = [], { til
       const toEdge = (x, z) => { let d = 1e9; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [ax, az] = pts[j], [bx, bz] = pts[i], ex = bx - ax, ez = bz - az, l = ex * ex + ez * ez || 1, u = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / l)); d = Math.min(d, Math.hypot(x - ax - ex * u, z - az - ez * u)); } return d; };
       for (let x = x0 + S / 2; x < x1; x += S) for (let z = z0 + S / 2; z < z1; z += S) {
         const a = R(), b = R(), c = R(), px = x + (a - .5) * S * .7, pz = z + (b - .5) * S * .7; if (c < (w.gap || 0)) continue;
-        if (!inside(pts, px, pz) || toEdge(px, pz) < edge || roadNear(index, px, pz, clearM + 1) || built(px, pz)) continue;
+        if (!inside(pts, px, pz) || toEdge(px, pz) < edge || roadNear(index, px, pz, clearM + 1) || built(px, pz) || kept(w, px, pz)) continue;
         const spot = `${Math.round(px / 5)},${Math.round(pz / 5)}`; if (taken.has(spot)) continue; taken.add(spot);
         const s = (w.scale || 1) * (.85 + a * .3);
         (tiles[`row:${Math.floor(px / tileM)},${Math.floor(pz / tileM)}`] ||= []).push({ x: px, y: heightAt(px, pz) - .05, z: pz, sp: sp[Math.floor(c * 7.3 * sp.length) % sp.length], v: 0, s, sy: s * (w.squat ?? 1) * (.95 + b * .1), rot: c * 6.283 });
@@ -41,7 +42,7 @@ export function planTreeRows(rows, route, index, heightAt, buildings = [], { til
       // [colombia 2, 17 Dec] latToM: not a row but a scatter — each tree somewhere between lateralM and latToM, more of them near (Cocora's wax palms over the pastures)
       const off = w.latToM ? (w.latToM - (w.lateralM || 8)) * R() ** 1.5 : 0, along = w.latToM ? (R() - .5) * every : 0;
       const { position: p } = roadFrame(route, index, Math.max(1, Math.min(end, m + along)), sg * ((w.lateralM || 8) + off + r * (w.rowM || 7)));
-      if (inRoad(p.x, p.z) || built(p.x, p.z)) continue;   // (never in another leg's road, nor in a house)
+      if (inRoad(p.x, p.z) || built(p.x, p.z) || kept(w, p.x, p.z)) continue;   // (never in another leg's road, nor in a house)
       const spot = `${Math.round(p.x / 5)},${Math.round(p.z / 5)}`; if (taken.has(spot)) continue; taken.add(spot);   // (an avenue ridden both ways plants its row once)
       const s = (w.scale || 1) * (.88 + b * .24);
       (tiles[`row:${Math.floor(p.x / tileM)},${Math.floor(p.z / tileM)}`] ||= []).push({ x: p.x, y: heightAt(p.x, p.z) - .05, z: p.z, sp: sp[Math.floor(c * sp.length) % sp.length], v: 0, s, sy: s * (.95 + a * .1), rot: c * 6.283 });
