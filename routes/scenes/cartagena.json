@@ -68,5 +68,6 @@
   "grade": {"contact": 0, "bloom": 0.12, "temperature": 0.02, "saturation": 0.9, "highlights": [0.53, 0.51, 0.48]},
   "sky": {"shafts": 1, "flare": 2},
   "oldTown": {"kit": ["models/town/town-ct.json", "models/town/town-things.json"], "trims": [["#4a3222", "#6b4a33"], ["#2f5f4a", "#5a3a26"], ["#5a3a26", "#e6dcc8"], ["#2a4a6a", "#6b4a33"], ["#6b2f26", "#4a3222"], ["#3a5a44", "#e6dcc8"]], "wear": 0.55, "open": [[10.420466, -75.545422, 9], [10.4219, -75.55108, 20], [10.42354, -75.5507, 20], [10.42012, -75.5452, 4]], "seed": 21, "stretches": [{"fromM": 496.0, "toM": 591.9, "roadM": 3.5, "walkM": 2.2, "slabs": false}, {"fromM": 5089.1, "toM": 5818.9, "roadM": 3.5, "walkM": 2.2, "slabs": false}, {"fromM": 15316.3, "toM": 16606.2, "roadM": 3.5, "walkM": 2.2, "slabs": false}], "busy": [[5290, 5490], [15340, 15640], [16410, 16670]], "bounce": {"color": "#d0ab86", "k": 0.36}, "walls": ["#d9a441", "#c4674a", "#5f86a8", "#e6d8bc", "#d08a5a", "#7fa08a", "#e0bf86", "#b5574a", "#8fa9ba", "#ead9c4", "#c98f7a", "#d9b36a"], "strings": [[526, 572, 28], [5126, 5808, 28], [15362, 16610, 28]]},
-  "homes": {"set": "caribbean", "map": true, "seed": 934}
+  "homes": {"set": "caribbean", "map": true, "seed": 934},
+  "glances": [{"name": "The clock tower", "fromM": 5940, "toM": 6080, "lat": 10.42304, "lon": -75.54922, "topM": 30, "maxDeg": 55, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 42}]
 }

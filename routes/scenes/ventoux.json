@@ -67,5 +67,6 @@
   "scrub": {"kinds": {"garrigue": 3, "lavender": 2, "juniper": 1, "tussock": 1}, "perHa": 150, "stones": 0.8, "tufts": 0.6, "tuftTint": [0.68, 0.74, 0.42], "high": {"fromM": 1500, "kinds": {"thorn": 2, "tussock": 1}}, "maxM": 1720, "tuftMaxM": 1480},
   "relief": {"amount": 0.8, "drama": 0.2, "sharpen": 0.7, "gullyM": 460, "depth": 0.18},
   "homes": {"set": "provence", "map": true, "seed": 793},
-  "sights": [{"name": "The summit", "lat": 44.1739, "lon": 5.2785, "topM": 1909, "wideM": 3000}]
+  "sights": [{"name": "The summit", "lat": 44.1739, "lon": 5.2785, "topM": 1909, "wideM": 3000}],
+  "glances": [{"name": "The summit tower", "fromM": 19740, "toM": 20160, "lat": 44.17394, "lon": 5.27848, "topM": 52, "maxDeg": 27, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90}]
 }

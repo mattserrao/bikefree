@@ -278,7 +278,7 @@ for (const [id, L] of Object.entries(CASES)) {
 
 test('roadAlign.turns is off everywhere else (those routes draw exactly as before)', () => {
   for (const item of catalog) {
-    if (!item.scene || item.id in CASES) continue;
+    if (!item.scene || (item.cuts?.of || item.id) in CASES) continue;
     const scene = normalizeScene(JSON.parse(read(item.scene)));
     assert.equal(RA.turnOptions?.({ scene }) ?? null, null, `${item.id} has roadAlign.turns`);
   }

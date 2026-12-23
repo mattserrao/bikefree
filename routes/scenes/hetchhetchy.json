@@ -45,5 +45,6 @@
   "scrub": {"kinds": {"garrigue": 3, "sage": 2, "tussock": 2, "bracken": 1}, "perHa": 140, "stones": 0.9, "tufts": 0.6, "tuftTint": [0.64, 0.74, 0.38], "edge": {"bush": 2, "sapling": 2, "garrigue": 2}},
   "relief": {"amount": 0.8, "drama": 0.25, "sharpen": 0.9, "gullyM": 440, "depth": 0.2},
   "treeRows": [{"fromM": 6500, "toM": 9200, "lateralM": 9, "latToM": 70, "everyM": 5, "species": ["pine0", "pine1", "fir0"], "gap": 0.25}, {"fromM": 13300, "toM": 15800, "lateralM": 9, "latToM": 70, "everyM": 6, "species": ["broadleaf0", "broadleaf1", "pine0"], "gap": 0.25}, {"fromM": 24300, "toM": 27100, "lateralM": 9, "latToM": 70, "everyM": 5, "species": ["pine0", "fir0", "fir1"], "gap": 0.25}],
-  "packs": []
+  "packs": [],
+ "glances": [{"name": "Wapama Falls", "fromM": 5040, "toM": 5360, "lat": 37.957, "lon": -119.75, "topM": 400, "maxDeg": 14, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90}, {"name": "Kolana Rock", "fromM": 22120, "toM": 22540, "lat": 37.94, "lon": -119.74, "topM": 600, "maxDeg": 14, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90}, {"name": "Wapama Falls", "fromM": 24980, "toM": 25400, "lat": 37.957, "lon": -119.75, "topM": 400, "maxDeg": 55, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90}]
 }

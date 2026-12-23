@@ -65,10 +65,12 @@ export function planHomes(cfg, { frameAt, index, dist, heightAt = () => 0, build
     houses.push(q); taken.push(r); return q;
   };
   /** what stands round a house: u along its front from the middle, v out from the front */
+  /** [route audit, 23 Dec 2026] a length of wall or fence goes with the land: its rise per metre along it, and the ground at its middle (laid level, the uphill end lay in the earth: loose slabs in a field) */
+  const along = (x, z, rot, w) => { const cx = Math.cos(rot) * w / 2, cz = -Math.sin(rot) * w / 2, a = heightAt(x - cx, z - cz), b = heightAt(x + cx, z + cz); return { lean: Math.max(-.6, Math.min(.6, (b - a) / w)), y: (a + b) / 2 }; };
   const thing = (h, asset, u, v, turn = 0, gap = .05, road = .5) => { if (!asset) return null;
     const c = Math.cos(turn), s = Math.sin(turn), rx = -h.fz, rz = h.fx, x = h.x + rx * u + h.fx * v, z = h.z + rz * u + h.fz * v, fx = h.fx * c + rx * s, fz = h.fz * c + rz * s, a = M[asset], flat = asset.endsWith('huella');
     const r = flat ? rect(x, z, fx, fz, a.w, a.d) : rect(x, z, fx, fz, a.w, a.d, true); if (onRoad(r, flat ? -1 : road) || !free(r, gap)) return null;
-    const g = ground(r); if (flat && g.hi - g.lo > .35) return null; const t = { asset, x, z, y: (flat ? g.hi : heightAt(x, z)) + .01, rot: Math.atan2(-fx, -fz), scale: 1, s: h.s }; things.push(t); taken.push(r); return t;
+    const g = ground(r); if (flat && g.hi - g.lo > .35) return null; const t = { asset, x, z, y: (flat ? g.hi : heightAt(x, z)) + .01, rot: Math.atan2(-fx, -fz), scale: 1, s: h.s }; if (['fence', 'wall'].includes(a.role)) Object.assign(t, along(x, z, t.rot, a.w)); things.push(t); taken.push(r); return t;
   };
   const K = S.key, KEYS = setKeys(S), byRole = new Map();
   for (const [n, m] of Object.entries(M)) if (m.role && KEYS.includes(m.set)) (byRole.get(m.role) || byRole.set(m.role, []).get(m.role)).push(n);
@@ -102,7 +104,7 @@ export function planHomes(cfg, { frameAt, index, dist, heightAt = () => 0, build
     const list = [F.asset || F.assets || S.farm || []].flat().filter((a) => M[a] || (missed.push({ asset: a, why: 'no such model' }), false)); if (!list.length) return;
     const of = (r) => list.filter((a) => [r].flat().includes(M[a].role)), crops = of(FILL), hay = of('hay'), edge = of(['fieldfence']), ones = of('pen'), sd = F.side === 'left' ? -1 : 1, [o0, o1] = F.offM || [9, 60], plotM = F.plotM ?? 70;
     const put = (a, s, off, turn = 0) => { const m = M[a], f = frameAt(s), lx = -f.fz * sd, lz = f.fx * sd, t = turn + (F.turn || 0) * Math.PI / 180, nx = -lx * Math.cos(t) + lz * Math.sin(t), nz = -lz * Math.cos(t) - lx * Math.sin(t), x = f.x + lx * off, z = f.z + lz * off, r = rect(x, z, nx, nz, m.w, m.d, true);
-      if (onRoad(r, 1) || !free(r, -.05)) return false; const g = ground(r); if (g.hi - g.lo > (F.steep ?? (m.role === 'terrace' ? 3 : 1.4))) return false; things.push({ asset: a, x, z, y: m.role === 'terrace' ? g.hi - 1.6 : g.lo + .01, rot: Math.atan2(-nx, -nz), scale: 1, s }); taken.push(r); return true; };
+      if (onRoad(r, 1) || !free(r, -.05)) return false; const g = ground(r); if (g.hi - g.lo > (F.steep ?? (m.role === 'terrace' ? 3 : m.role === 'fieldfence' ? 2.6 : 1.4))) return false; const rot = Math.atan2(-nx, -nz); things.push({ asset: a, x, z, y: m.role === 'terrace' ? g.hi - 1.6 : g.lo + .01, rot, scale: 1, s, ...(m.role === 'fieldfence' ? along(x, z, rot, m.w) : {}) }); taken.push(r); return true; };
     for (let s0 = F.fromM, k = 0; s0 < Math.min(F.toM, end); s0 += plotM, k++) {
       const s1 = Math.min(s0 + plotM - 4, F.toM, end), r = h01(s0 * .13, seed + sd), steep = (() => { const f = frameAt((s0 + s1) / 2), lx = -f.fz * sd, lz = f.fx * sd; return Math.abs(heightAt(f.x + lx * o1, f.z + lz * o1) - heightAt(f.x + lx * o0, f.z + lz * o0)) / Math.max(1, o1 - o0) > .08; })();
       const can = crops.filter((a) => steep || M[a].role !== 'terrace'), crop = can.length && (!hay.length || r < (F.crop ?? .7)) ? can[Math.floor(h01(s0, 7.7 + seed) * can.length) % can.length] : null;   // (terraces where the ground climbs; on the flat the same farm's other crops)

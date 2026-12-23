@@ -16,10 +16,11 @@ import { HASH_GLSL } from '../materials/glsl-noise.js';
 
 const ROAD_HALF = 3.5, FAR = Infinity;
 /** The sets a country's routes draw on (a route's own first). */
-const SETS = { belgium: ['nord', 'fr'], romania: ['al'], france: ['fr'], italy: ['it'], spain: ['es'], greece: ['gr'], norway: ['no'], switzerland: ['al'], austria: ['al'], japan: ['jp'], australia: ['au'], newzealand: ['nz'], southafrica: ['za'], chile: ['nz'], argentina: ['nz', 'au'], morocco: ['ma'], peru: ['an'], bolivia: ['an'], colombia: ['co', 'an'] };
-const ROUTE_SETS = { roubaix: ['nord'], paris: ['paris'], madrid: ['madrid'], santorini: ['cyc'], sydney: ['au', 'sydney'], tokyo: ['jp', 'tokyo'], athens: ['gr', 'athens'], trecime: ['al'], stelvio: ['al'], queenstown: ['nz', 'au'], lavaux: ['al', 'fr'] };
+const SETS = { belgium: ['nord'], romania: ['al'], france: ['fr'], italy: ['it'], spain: ['es'], greece: ['gr'], norway: ['no'], switzerland: ['al'], austria: ['al'], japan: ['jp'], australia: ['au'], newzealand: ['nz'], southafrica: ['za'], chile: ['nz'], argentina: ['nz', 'au'], morocco: ['ma'], peru: ['an'], bolivia: ['an'], colombia: ['co', 'an'] };
+const ROUTE_SETS = { roubaix: ['nord'], paris: ['paris'], madrid: ['madrid'], santorini: ['cyc'], sydney: ['au', 'sydney'], tokyo: ['jp', 'tokyo'], athens: ['gr', 'athens'], trecime: ['al'], stelvio: ['al'], queenstown: ['nz'], lavaux: ['al'], tourmalet: ['al'] };
 /** …and what a route has none of: Lavaux's wine villages are stone and plaster, no chalets. */
-const ROUTE_WITHOUT = { lavaux: /chalet|bauernhaus|stadel|mas$/, sacalobra: /caserio|casona/ };
+// [route audit, 23 Dec 2026] Provence's farmhouses stood in Flanders, on Lake Geneva and under the Tourmalet, Sydney's terraces in Queenstown: each now draws on its own set.
+const ROUTE_WITHOUT = { lavaux: /chalet|bauernhaus|stadel|mas$/, tourmalet: /chalet|bauernhaus|stadel|gasthof|vigneron/, sacalobra: /caserio|casona/ };
 export const frontWithout = (id = '') => ROUTE_WITHOUT[Object.keys(ROUTE_WITHOUT).find((k) => String(id).startsWith(k))] || null;
 export const frontSets = (country, id = '', scene = {}) => scene.frontRow === false ? [] : scene.frontRow?.sets || ROUTE_SETS[Object.keys(ROUTE_SETS).find((k) => String(id).startsWith(k))] || SETS[country] || [];
 

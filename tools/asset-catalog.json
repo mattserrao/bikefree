@@ -6592,7 +6592,7 @@
    "kit": "models/austral/castillo.json",
    "kind": "other",
    "lods": [
-    22957
+    6997
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -7127,7 +7127,7 @@
    "kit": "models/austral/chalten.json",
    "kind": "other",
    "lods": [
-    29926
+    15634
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -7609,7 +7609,7 @@
    "kit": "models/austral/paine.json",
    "kind": "other",
    "lods": [
-    43176
+    13109
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -11165,9 +11165,9 @@
    "kit": "models/ellada/athina.json",
    "kind": "other",
    "lods": [
-    6860,
-    5129,
-    2412
+    9048,
+    6361,
+    5601
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -64332,6 +64332,7 @@
    "module": "city/old-town.js",
    "folder": "city",
    "exports": [
+    "evenShade",
     "loadTown",
     "townMaterial",
     "planOldTown",

@@ -62,5 +62,6 @@
   "finishView": {"coastM": 24, "brakeMps2": 4, "lane": -0.28, "turnDeg": 70, "side": "left", "swingS": 6, "holdS": 4, "arcM": 9, "arcUpM": 8, "liftM": 24, "summaryDelayS": 30, "pushM": -8, "pitchDeg": -4, "viewDeg": 112, "bearingDeg": 262},
   "roadStub": {"lengthM": 3, "markings": "it"},
   "qcAccept": [{"check": "heading-jitter", "fromM": 0, "toM": 60, "why": "the village street’s corner at the start, as mapped (ridden at walking pace)"}],
-  "homes": {"set": "altiplano", "map": true, "seed": 570}
+  "homes": {"set": "altiplano", "map": true, "seed": 570},
+  "glances": [{"name": "Tunupa", "fromM": 11320, "toM": 11740, "lat": -20.3171, "lon": -67.1216, "topM": 743, "maxDeg": 24, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90}]
 }

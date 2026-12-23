@@ -64,6 +64,7 @@
   "rocks": {"kind": "granite", "amount": 1, "sizeM": 12, "veg": 0.6, "crags": 0.7},
   "homes": {"set": "lofoten", "map": true, "seed": 759},
   "sights": [{"name": "Olstind", "lat": 67.948, "lon": 13.141, "topM": 674, "wideM": 800}, {"name": "Reinebringen", "lat": 67.93, "lon": 13.07, "topM": 448, "wideM": 1000}],
+  "glances": [{"name": "Olstind", "fromM": 18640, "toM": 19060, "lat": 67.948, "lon": 13.141, "topM": 683, "maxDeg": 22, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90}, {"name": "Reinebringen", "fromM": 23560, "toM": 23880, "lat": 67.93, "lon": 13.07, "topM": 281, "maxDeg": 43, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90}],
   "scrub": {"kinds": {"juniper": 3, "heather": 1}, "perHa": 45, "stones": 1.1, "tufts": 0, "tuftTint": [0.5, 0.72, 0.3], "edge": {}},
   "relief": {"amount": 1, "drama": 0.25, "sharpen": 0.9, "gullyM": 420, "depth": 0.22}
 }

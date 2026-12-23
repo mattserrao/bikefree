@@ -1,26 +1,25 @@
 {
  "groups": [
-  "alpedhuez flanders lofoten swartberg",
-  "amalfi franschhoek machupicchu tichka",
-  "angliru fuji marrakech tourmalet",
-  "aoraki furka merzouga transfagarasan",
-  "athens ghisallo nuwaraeliya trecime",
-  "capepoint glockner olympus tremola",
-  "cartagena goingtothesun paine trollstigen",
-  "castillo haleakala patios ushuaia",
-  "centralpark hetchhetchy picodeaguila ventoux",
-  "chalten hunza queenstown",
-  "chapmans icefields sacalobra",
-  "chicamocha jaizkibel santorini",
-  "cocora jebeljais shimanami",
-  "crownrange km18 siena",
-  "dades kotor silverton",
-  "dalsnibba kyoto snaefell",
-  "deathroad lavaux songkul",
-  "denali letras stelvio"
+  "castillo vik dynjandi centralpark icefields",
+  "letras haivan hardknott chalten hunza",
+  "angliru patios bealach paine songkul",
+  "fuji kotor goingtothesun snaefell denali",
+  "crownrange nuwaraeliya roubaix haleakala teide",
+  "glockner transfagarasan alpedhuez tichka masca",
+  "swartberg flanders hetchhetchy dades timanfaya",
+  "sydney tourmalet osnabrueck merzouga lemmon",
+  "wuling ushuaia km18 falls windypoint",
+  "amalfi marrakech picodeaguila silverton ninhbinh",
+  "jebeljais lavaux chicamocha apostles mapileng",
+  "bigsur dalsnibba cocora chapmans hanoi",
+  "ventoux trollstigen cartagena franschhoek jokulsarlon",
+  "paris atlantic cipressapoggio capepoint hellsgate",
+  "vallesagrado milford siena furka iten",
+  "machupicchu santorini madrid tremola kigali",
+  "deathroad shimanami kyoto lofoten giants",
+  "uyuni sacalobra tokyo queenstown rio",
+  "ghisallo jaizkibel meteora aoraki rastro",
+  "trecime stelvio olympus athens buttertubs london"
  ],
- "classic": {
-  "patios": "1470,5250",
-  "sydney": "4730,6465"
- }
+ "classic": {}
 }

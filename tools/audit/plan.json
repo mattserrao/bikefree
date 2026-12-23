@@ -1,1 +1,1142 @@
-{"paris":{"patient":true,"views":[{"s":3690,"why":"fix"},{"s":4200,"why":"fix"},{"s":5150,"why":"fix"},{"s":11330,"why":"fix"},{"s":15900,"why":"fix"},{"s":9780,"yaw":-55,"why":"fix"}]},"milford":{"patient":true,"views":[{"s":60,"why":"fix"},{"s":60,"yaw":-45,"why":"fix"},{"s":200,"yaw":-60,"why":"fix"},{"s":3250,"why":"fix"},{"s":14670,"why":"fix"}]},"meteora":{"patient":true,"views":[{"s":60,"why":"fix"},{"s":410,"why":"fix"},{"s":13240,"why":"fix"}]},"olympus":{"patient":false,"views":[{"s":1135,"why":"compare"},{"s":4971,"why":"compare"},{"s":8713,"why":"compare"},{"s":16135,"why":"compare"}]},"athens":{"patient":false,"views":[{"s":4673,"why":"compare"},{"s":16905,"why":"compare"},{"s":31800,"why":"compare"},{"s":40563,"why":"compare"}]},"jaizkibel":{"patient":false,"views":[{"s":2975,"why":"compare"},{"s":9650,"why":"compare"},{"s":14813,"why":"compare"},{"s":24105,"why":"compare"}]},"roubaix":{"patient":true,"views":[{"s":21800,"why":"fix"},{"s":22380,"why":"fix"},{"s":22430,"why":"fix"}]},"cipressapoggio":{"patient":true,"views":[{"s":21380,"why":"fix"},{"s":21440,"why":"fix"},{"s":21470,"why":"fix"}]},"pghchristmas":{"patient":true,"views":[{"s":15085,"why":"fix"},{"s":21600,"why":"fix"},{"s":23120,"why":"fix"}]},"deathroad":{"patient":false,"views":[{"s":2825,"why":"compare"},{"s":8227,"why":"compare"},{"s":17180,"why":"compare"},{"s":25235,"why":"compare"}]},"letras":{"patient":false,"views":[{"s":5145,"why":"compare"},{"s":12745,"why":"compare"},{"s":24060,"why":"compare"},{"s":36585,"why":"compare"}]},"apostles":{"patient":true,"views":[{"s":5750,"why":"fix"},{"s":6100,"why":"fix"},{"s":6300,"why":"fix"},{"s":6300,"yaw":-50,"why":"fix"},{"s":6600,"why":"fix"},{"s":6900,"why":"fix"},{"s":7140,"yaw":-55,"why":"fix"},{"s":7400,"why":"fix"},{"s":7700,"why":"fix"},{"s":7700,"yaw":-45,"why":"fix"},{"s":8100,"why":"fix"}]},"paine":{"patient":false,"views":[{"s":2655,"why":"compare"},{"s":7470,"why":"compare"},{"s":17230,"why":"compare"},{"s":27182,"why":"compare"}]},"vallesagrado":{"patient":true,"views":[{"s":19160,"why":"fix"},{"s":19190,"why":"fix"},{"s":15400,"yaw":55,"why":"fix"}]},"patios":{"patient":false,"views":[{"s":790,"why":"compare"},{"s":3128,"why":"compare"},{"s":5448,"why":"compare"},{"s":7015,"why":"compare"}]},"bigsur":{"patient":true,"views":[{"s":2040,"why":"fix"},{"s":15600,"why":"fix"},{"s":15660,"why":"fix"}]},"goingtothesun":{"patient":false,"views":[{"s":7985,"why":"compare"},{"s":25374,"why":"compare"},{"s":47240,"why":"compare"},{"s":67577,"why":"compare"}]},"uyuni":{"patient":true,"views":[{"s":9000,"why":"fix"},{"s":13000,"why":"fix"},{"s":16000,"why":"fix"},{"s":18000,"why":"fix"},{"s":21500,"why":"fix"},{"s":23000,"why":"fix"}]},"tokyo":{"patient":true,"views":[{"s":60,"why":"fix"},{"s":3093,"why":"fix"},{"s":6000,"why":"fix"},{"s":9000,"why":"fix"}]},"wuling":{"patient":true,"views":[{"s":4000,"why":"fix"},{"s":9000,"why":"fix"},{"s":13910,"why":"fix"},{"s":14100,"why":"fix"}]},"atlantic":{"patient":true,"views":[{"s":4500,"why":"fix"},{"s":18740,"why":"fix"},{"s":19490,"why":"fix"}]},"falls":{"patient":true,"views":[{"s":3000,"why":"fix"},{"s":14520,"why":"fix"},{"s":27800,"why":"fix"}]},"sydney":{"patient":true,"views":[{"s":4730,"why":"fix"},{"s":5150,"why":"fix"},{"s":6465,"why":"fix"},{"s":8040,"why":"fix"},{"s":12240,"why":"fix"}]},"madrid":{"patient":true,"views":[{"s":3656,"why":"fix"},{"s":3656,"yaw":55,"why":"fix"},{"s":4900,"why":"fix"}]},"kyoto":{"patient":false,"views":[{"s":1610,"why":"compare"},{"s":7840,"why":"compare"},{"s":13815,"why":"compare"},{"s":21640,"why":"compare"}]},"marrakech":{"patient":false,"views":[{"s":855,"why":"compare"},{"s":3589,"why":"compare"},{"s":6095,"why":"compare"},{"s":9103,"why":"compare"}]},"centralpark":{"patient":false,"views":[{"s":935,"why":"compare"},{"s":2320,"why":"compare"},{"s":5548,"why":"compare"},{"s":8792,"why":"compare"}]},"ushuaia":{"patient":false,"views":[{"s":1928,"why":"compare"},{"s":7255,"why":"compare"},{"s":13205,"why":"compare"},{"s":21021,"why":"compare"}]},"chapmans":{"patient":false,"views":[{"s":1965,"why":"compare"},{"s":8250,"why":"compare"},{"s":19900,"why":"compare"},{"s":28440,"why":"compare"}]},"franschhoek":{"patient":false,"views":[{"s":2815,"why":"compare"},{"s":8915,"why":"compare"},{"s":15980,"why":"compare"},{"s":23305,"why":"compare"}]},"haleakala":{"patient":false,"views":[{"s":1415,"why":"compare"},{"s":5295,"why":"compare"},{"s":9172,"why":"compare"},{"s":15937,"why":"compare"}]},"alpedhuez":{"patient":false,"views":[{"s":10300,"why":"compare"},{"s":14925,"why":"compare"},{"s":49163,"why":"compare"},{"s":80950,"why":"compare"}]},"amalfi":{"patient":false,"views":[{"s":1559,"why":"compare"},{"s":8450,"why":"compare"},{"s":14035,"why":"compare"},{"s":21303,"why":"compare"}]},"angliru":{"patient":false,"views":[{"s":1133,"why":"compare"},{"s":4488,"why":"compare"},{"s":7562,"why":"compare"},{"s":11820,"why":"compare"}]},"aoraki":{"patient":false,"views":[{"s":1215,"why":"compare"},{"s":6802,"why":"compare"},{"s":17300,"why":"compare"},{"s":25570,"why":"compare"}]},"capepoint":{"patient":false,"views":[{"s":1735,"why":"compare"},{"s":7784,"why":"compare"},{"s":15790,"why":"compare"},{"s":22765,"why":"compare"}]},"cartagena":{"patient":false,"views":[{"s":1000,"why":"compare"},{"s":5945,"why":"compare"},{"s":10988,"why":"compare"},{"s":15532,"why":"compare"}]},"castillo":{"patient":false,"views":[{"s":1345,"why":"compare"},{"s":5028,"why":"compare"},{"s":8489,"why":"compare"},{"s":14026,"why":"compare"}]},"chalten":{"patient":false,"views":[{"s":1903,"why":"compare"},{"s":6700,"why":"compare"},{"s":12799,"why":"compare"},{"s":21031,"why":"compare"}]},"chicamocha":{"patient":false,"views":[{"s":1225,"why":"compare"},{"s":6500,"why":"compare"},{"s":14098,"why":"compare"},{"s":24228,"why":"compare"}]},"cocora":{"patient":false,"views":[{"s":965,"why":"compare"},{"s":3745,"why":"compare"},{"s":6990,"why":"compare"},{"s":10235,"why":"compare"}]},"crownrange":{"patient":false,"views":[{"s":2205,"why":"compare"},{"s":5375,"why":"compare"},{"s":9289,"why":"compare"},{"s":14506,"why":"compare"}]},"dades":{"patient":false,"views":[{"s":3575,"why":"compare"},{"s":9757,"why":"compare"},{"s":17050,"why":"compare"},{"s":26763,"why":"compare"}]},"dalsnibba":{"patient":false,"views":[{"s":1575,"why":"compare"},{"s":5165,"why":"compare"},{"s":12950,"why":"compare"},{"s":19271,"why":"compare"}]},"denali":{"patient":false,"views":[{"s":3138,"why":"compare"},{"s":10150,"why":"compare"},{"s":17575,"why":"compare"},{"s":25880,"why":"compare"}]},"flanders":{"patient":false,"views":[{"s":4000,"why":"compare"},{"s":13690,"why":"compare"},{"s":20600,"why":"compare"},{"s":30883,"why":"compare"}]},"fuji":{"patient":false,"views":[{"s":2455,"why":"compare"},{"s":7970,"why":"compare"},{"s":15638,"why":"compare"},{"s":24781,"why":"compare"}]},"furka":{"patient":false,"views":[{"s":1455,"why":"compare"},{"s":5304,"why":"compare"},{"s":10314,"why":"compare"},{"s":15649,"why":"compare"}]},"ghisallo":{"patient":false,"views":[{"s":1625,"why":"compare"},{"s":4507,"why":"compare"},{"s":9288,"why":"compare"},{"s":12693,"why":"compare"}]},"glockner":{"patient":false,"views":[{"s":1638,"why":"compare"},{"s":6248,"why":"compare"},{"s":11417,"why":"compare"},{"s":19245,"why":"compare"}]},"hetchhetchy":{"patient":false,"views":[{"s":3240,"why":"compare"},{"s":9501,"why":"compare"},{"s":17350,"why":"compare"},{"s":26143,"why":"compare"}]},"hunza":{"patient":false,"views":[{"s":3678,"why":"compare"},{"s":11138,"why":"compare"},{"s":17456,"why":"compare"},{"s":27210,"why":"compare"}]},"icefields":{"patient":false,"views":[{"s":4265,"why":"compare"},{"s":13165,"why":"compare"},{"s":24724,"why":"compare"},{"s":38760,"why":"compare"}]},"jebeljais":{"patient":false,"views":[{"s":2365,"why":"compare"},{"s":8665,"why":"compare"},{"s":17131,"why":"compare"},{"s":25022,"why":"compare"}]},"km18":{"patient":false,"views":[{"s":1400,"why":"compare"},{"s":5895,"why":"compare"},{"s":9542,"why":"compare"},{"s":15420,"why":"compare"}]},"kotor":{"patient":false,"views":[{"s":2200,"why":"compare"},{"s":8543,"why":"compare"},{"s":14440,"why":"compare"},{"s":19300,"why":"compare"}]},"lavaux":{"patient":false,"views":[{"s":1675,"why":"compare"},{"s":7638,"why":"compare"},{"s":16124,"why":"compare"},{"s":26268,"why":"compare"}]},"lofoten":{"patient":false,"views":[{"s":1035,"why":"compare"},{"s":6982,"why":"compare"},{"s":15415,"why":"compare"},{"s":23783,"why":"compare"}]},"machupicchu":{"patient":false,"views":[{"s":605,"why":"compare"},{"s":2462,"why":"compare"},{"s":4873,"why":"compare"},{"s":7659,"why":"compare"}]},"merzouga":{"patient":false,"views":[{"s":3393,"why":"compare"},{"s":10135,"why":"compare"},{"s":23865,"why":"compare"},{"s":34417,"why":"compare"}]},"nuwaraeliya":{"patient":false,"views":[{"s":1408,"why":"compare"},{"s":5438,"why":"compare"},{"s":11615,"why":"compare"},{"s":18885,"why":"compare"}]},"picodeaguila":{"patient":false,"views":[{"s":1400,"why":"compare"},{"s":5044,"why":"compare"},{"s":9045,"why":"compare"},{"s":12830,"why":"compare"}]},"queenstown":{"patient":false,"views":[{"s":3675,"why":"compare"},{"s":7128,"why":"compare"},{"s":11676,"why":"compare"},{"s":19861,"why":"compare"}]},"sacalobra":{"patient":false,"views":[{"s":980,"why":"compare"},{"s":3170,"why":"compare"},{"s":5794,"why":"compare"},{"s":9420,"why":"compare"}]},"santorini":{"patient":false,"views":[{"s":1788,"why":"compare"},{"s":7395,"why":"compare"},{"s":12077,"why":"compare"},{"s":18105,"why":"compare"}]},"shimanami":{"patient":false,"views":[{"s":1710,"why":"compare"},{"s":9537,"why":"compare"},{"s":16615,"why":"compare"},{"s":26062,"why":"compare"}]},"siena":{"patient":false,"views":[{"s":2260,"why":"compare"},{"s":7622,"why":"compare"},{"s":14210,"why":"compare"},{"s":20950,"why":"compare"}]},"silverton":{"patient":false,"views":[{"s":3175,"why":"compare"},{"s":10065,"why":"compare"},{"s":20048,"why":"compare"},{"s":29478,"why":"compare"}]},"snaefell":{"patient":false,"views":[{"s":2345,"why":"compare"},{"s":6650,"why":"compare"},{"s":14260,"why":"compare"},{"s":20933,"why":"compare"}]},"songkul":{"patient":false,"views":[{"s":1335,"why":"compare"},{"s":9369,"why":"compare"},{"s":17940,"why":"compare"},{"s":28165,"why":"compare"}]},"stelvio":{"patient":false,"views":[{"s":2445,"why":"compare"},{"s":9145,"why":"compare"},{"s":16254,"why":"compare"},{"s":21773,"why":"compare"}]},"swartberg":{"patient":false,"views":[{"s":2485,"why":"compare"},{"s":7029,"why":"compare"},{"s":12265,"why":"compare"},{"s":18978,"why":"compare"}]},"tichka":{"patient":false,"views":[{"s":2850,"why":"compare"},{"s":11373,"why":"compare"},{"s":19508,"why":"compare"},{"s":28610,"why":"compare"}]},"tourmalet":{"patient":false,"views":[{"s":1830,"why":"compare"},{"s":6255,"why":"compare"},{"s":12425,"why":"compare"},{"s":17595,"why":"compare"}]},"transfagarasan":{"patient":false,"views":[{"s":1450,"why":"compare"},{"s":9615,"why":"compare"},{"s":21210,"why":"compare"},{"s":28920,"why":"compare"}]},"trecime":{"patient":false,"views":[{"s":891,"why":"compare"},{"s":2790,"why":"compare"},{"s":5318,"why":"compare"},{"s":6987,"why":"compare"}]},"tremola":{"patient":false,"views":[{"s":1500,"why":"compare"},{"s":4483,"why":"compare"},{"s":8178,"why":"compare"},{"s":11950,"why":"compare"}]},"trollstigen":{"patient":false,"views":[{"s":1844,"why":"compare"},{"s":8040,"why":"compare"},{"s":13015,"why":"compare"},{"s":17919,"why":"compare"}]},"ventoux":{"patient":false,"views":[{"s":2275,"why":"compare"},{"s":7425,"why":"compare"},{"s":12790,"why":"compare"},{"s":19550,"why":"compare"}]}}
+{
+ "bigsur": {
+  "patient": false,
+  "views": [
+   {
+    "s": 5890,
+    "why": "after"
+   },
+   {
+    "s": 7830,
+    "why": "after"
+   }
+  ]
+ },
+ "goingtothesun": {
+  "patient": false,
+  "views": [
+   {
+    "s": 45280,
+    "why": "after"
+   }
+  ]
+ },
+ "roubaix": {
+  "patient": false,
+  "views": [
+   {
+    "s": 13950,
+    "why": "after"
+   }
+  ]
+ },
+ "ventoux": {
+  "patient": false,
+  "views": [
+   {
+    "s": 18060,
+    "why": "after"
+   },
+   {
+    "s": 19550,
+    "why": "after"
+   }
+  ]
+ },
+ "alpedhuez": {
+  "patient": false,
+  "views": [
+   {
+    "s": 78740,
+    "why": "after"
+   }
+  ]
+ },
+ "paris": {
+  "patient": false,
+  "views": [
+   {
+    "s": 3690,
+    "why": "after"
+   },
+   {
+    "s": 16170,
+    "fin": true,
+    "why": "finish"
+   }
+  ]
+ },
+ "hetchhetchy": {
+  "patient": false,
+  "views": [
+   {
+    "s": 11600,
+    "why": "after"
+   }
+  ]
+ },
+ "osnabrueck": {
+  "patient": false,
+  "views": [
+   {
+    "s": 17670,
+    "why": "after"
+   }
+  ]
+ },
+ "km18": {
+  "patient": false,
+  "views": [
+   {
+    "s": 10416,
+    "why": "after"
+   }
+  ]
+ },
+ "picodeaguila": {
+  "patient": false,
+  "views": [
+   {
+    "s": 8494,
+    "why": "after"
+   }
+  ]
+ },
+ "chicamocha": {
+  "patient": false,
+  "views": [
+   {
+    "s": 7770,
+    "why": "after"
+   }
+  ]
+ },
+ "letras": {
+  "patient": false,
+  "views": [
+   {
+    "s": 5140,
+    "why": "after"
+   },
+   {
+    "s": 31480,
+    "why": "after"
+   },
+   {
+    "s": 36590,
+    "why": "after"
+   }
+  ]
+ },
+ "cocora": {
+  "patient": false,
+  "views": [
+   {
+    "s": 6180,
+    "why": "after"
+   }
+  ]
+ },
+ "cartagena": {
+  "patient": false,
+  "views": [
+   {
+    "s": 10354,
+    "why": "after"
+   }
+  ]
+ },
+ "vallesagrado": {
+  "patient": false,
+  "views": [
+   {
+    "s": 7700,
+    "why": "after"
+   },
+   {
+    "s": 15400,
+    "why": "after"
+   }
+  ]
+ },
+ "machupicchu": {
+  "patient": false,
+  "views": [
+   {
+    "s": 5790,
+    "why": "after"
+   },
+   {
+    "s": 7040,
+    "why": "after"
+   }
+  ]
+ },
+ "deathroad": {
+  "patient": false,
+  "views": [
+   {
+    "s": 9600,
+    "why": "after"
+   },
+   {
+    "s": 27280,
+    "fin": true,
+    "why": "finish"
+   }
+  ]
+ },
+ "uyuni": {
+  "patient": false,
+  "views": [
+   {
+    "s": 600,
+    "why": "after"
+   },
+   {
+    "s": 7100,
+    "why": "after"
+   }
+  ]
+ },
+ "cipressapoggio": {
+  "patient": false,
+  "views": [
+   {
+    "s": 4330,
+    "why": "after"
+   }
+  ]
+ },
+ "siena": {
+  "patient": false,
+  "views": [
+   {
+    "s": 11070,
+    "why": "after"
+   }
+  ]
+ },
+ "ghisallo": {
+  "patient": false,
+  "views": [
+   {
+    "s": 6420,
+    "why": "after"
+   },
+   {
+    "s": 12200,
+    "why": "after"
+   }
+  ]
+ },
+ "trecime": {
+  "patient": false,
+  "views": [
+   {
+    "s": 6320,
+    "why": "after"
+   },
+   {
+    "s": 6650,
+    "why": "after"
+   }
+  ]
+ },
+ "stelvio": {
+  "patient": false,
+  "views": [
+   {
+    "s": 21770,
+    "why": "after"
+   },
+   {
+    "s": 23980,
+    "why": "after"
+   }
+  ]
+ },
+ "jaizkibel": {
+  "patient": false,
+  "views": [
+   {
+    "s": 16368,
+    "why": "after"
+   },
+   {
+    "s": 26430,
+    "fin": true,
+    "why": "finish"
+   }
+  ]
+ },
+ "sacalobra": {
+  "patient": false,
+  "views": [
+   {
+    "s": 2009,
+    "why": "after"
+   },
+   {
+    "s": 3170,
+    "why": "after"
+   }
+  ]
+ },
+ "angliru": {
+  "patient": false,
+  "views": [
+   {
+    "s": 2610,
+    "why": "after"
+   },
+   {
+    "s": 4380,
+    "why": "after"
+   },
+   {
+    "s": 11820,
+    "why": "after"
+   }
+  ]
+ },
+ "madrid": {
+  "patient": false,
+  "views": [
+   {
+    "s": 3782,
+    "why": "after"
+   }
+  ]
+ },
+ "shimanami": {
+  "patient": false,
+  "views": [
+   {
+    "s": 23990,
+    "why": "after"
+   },
+   {
+    "s": 26060,
+    "why": "after"
+   }
+  ]
+ },
+ "kyoto": {
+  "patient": false,
+  "views": [
+   {
+    "s": 14074,
+    "why": "after"
+   }
+  ]
+ },
+ "fuji": {
+  "patient": false,
+  "views": [
+   {
+    "s": 1260,
+    "why": "after"
+   },
+   {
+    "s": 24780,
+    "why": "after"
+   },
+   {
+    "s": 26700,
+    "why": "after"
+   }
+  ]
+ },
+ "tokyo": {
+  "patient": false,
+  "views": [
+   {
+    "s": 3520,
+    "why": "after"
+   }
+  ]
+ },
+ "santorini": {
+  "patient": false,
+  "views": [
+   {
+    "s": 2940,
+    "why": "after"
+   },
+   {
+    "s": 8320,
+    "why": "after"
+   }
+  ]
+ },
+ "meteora": {
+  "patient": false,
+  "views": [
+   {
+    "s": 8370,
+    "why": "after"
+   }
+  ]
+ },
+ "olympus": {
+  "patient": false,
+  "views": [
+   {
+    "s": 14260,
+    "why": "after"
+   }
+  ]
+ },
+ "athens": {
+  "patient": false,
+  "views": [
+   {
+    "s": 26102,
+    "why": "after"
+   }
+  ]
+ },
+ "aoraki": {
+  "patient": false,
+  "views": [
+   {
+    "s": 21880,
+    "why": "after"
+   }
+  ]
+ },
+ "crownrange": {
+  "patient": false,
+  "views": [
+   {
+    "s": 6430,
+    "why": "after"
+   },
+   {
+    "s": 13200,
+    "why": "after"
+   },
+   {
+    "s": 14510,
+    "why": "after"
+   }
+  ]
+ },
+ "milford": {
+  "patient": false,
+  "views": [
+   {
+    "s": 1160,
+    "why": "after"
+   },
+   {
+    "s": 14670,
+    "why": "after"
+   }
+  ]
+ },
+ "queenstown": {
+  "patient": false,
+  "views": [
+   {
+    "s": 21680,
+    "why": "after"
+   }
+  ]
+ },
+ "atlantic": {
+  "patient": false,
+  "views": [
+   {
+    "s": 4550,
+    "why": "after"
+   },
+   {
+    "s": 21090,
+    "why": "after"
+   }
+  ]
+ },
+ "trollstigen": {
+  "patient": false,
+  "views": [
+   {
+    "s": 15420,
+    "why": "after"
+   },
+   {
+    "s": 17920,
+    "why": "after"
+   }
+  ]
+ },
+ "dalsnibba": {
+  "patient": false,
+  "views": [
+   {
+    "s": 1980,
+    "why": "after"
+   },
+   {
+    "s": 15680,
+    "why": "after"
+   }
+  ]
+ },
+ "lofoten": {
+  "patient": false,
+  "views": [
+   {
+    "s": 15562,
+    "why": "after"
+   }
+  ]
+ },
+ "tremola": {
+  "patient": false,
+  "views": [
+   {
+    "s": 4180,
+    "why": "after"
+   }
+  ]
+ },
+ "furka": {
+  "patient": false,
+  "views": [
+   {
+    "s": 10292,
+    "why": "after"
+   }
+  ]
+ },
+ "glockner": {
+  "patient": false,
+  "views": [
+   {
+    "s": 14820,
+    "why": "after"
+   },
+   {
+    "s": 16110,
+    "why": "after"
+   },
+   {
+    "s": 19250,
+    "why": "after"
+   }
+  ]
+ },
+ "lavaux": {
+  "patient": false,
+  "views": [
+   {
+    "s": 16120,
+    "why": "after"
+   },
+   {
+    "s": 22920,
+    "why": "after"
+   }
+  ]
+ },
+ "capepoint": {
+  "patient": false,
+  "views": [
+   {
+    "s": 1230,
+    "why": "after"
+   }
+  ]
+ },
+ "franschhoek": {
+  "patient": false,
+  "views": [
+   {
+    "s": 15500,
+    "why": "after"
+   }
+  ]
+ },
+ "swartberg": {
+  "patient": false,
+  "views": [
+   {
+    "s": 4900,
+    "why": "after"
+   },
+   {
+    "s": 8230,
+    "why": "after"
+   },
+   {
+    "s": 12350,
+    "why": "after"
+   }
+  ]
+ },
+ "chapmans": {
+  "patient": false,
+  "views": [
+   {
+    "s": 2860,
+    "why": "after"
+   }
+  ]
+ },
+ "apostles": {
+  "patient": false,
+  "views": [
+   {
+    "s": 12990,
+    "why": "after"
+   }
+  ]
+ },
+ "silverton": {
+  "patient": false,
+  "views": [
+   {
+    "s": 8700,
+    "why": "after"
+   }
+  ]
+ },
+ "falls": {
+  "patient": false,
+  "views": [
+   {
+    "s": 3000,
+    "why": "after"
+   }
+  ]
+ },
+ "sydney": {
+  "patient": false,
+  "views": [
+   {
+    "s": 4730,
+    "why": "after"
+   },
+   {
+    "s": 5150,
+    "why": "after"
+   },
+   {
+    "s": 8039,
+    "why": "after"
+   }
+  ]
+ },
+ "merzouga": {
+  "patient": false,
+  "views": [
+   {
+    "s": 22630,
+    "why": "after"
+   }
+  ]
+ },
+ "dades": {
+  "patient": false,
+  "views": [
+   {
+    "s": 23330,
+    "why": "after"
+   }
+  ]
+ },
+ "tichka": {
+  "patient": false,
+  "views": [
+   {
+    "s": 24810,
+    "why": "after"
+   }
+  ]
+ },
+ "marrakech": {
+  "patient": false,
+  "views": [
+   {
+    "s": 2080,
+    "why": "after"
+   },
+   {
+    "s": 4150,
+    "why": "after"
+   }
+  ]
+ },
+ "haleakala": {
+  "patient": false,
+  "views": [
+   {
+    "s": 10912,
+    "why": "after"
+   }
+  ]
+ },
+ "wuling": {
+  "patient": false,
+  "views": [
+   {
+    "s": 750,
+    "why": "after"
+   },
+   {
+    "s": 3990,
+    "why": "after"
+   },
+   {
+    "s": 5380,
+    "why": "after"
+   }
+  ]
+ },
+ "snaefell": {
+  "patient": false,
+  "views": [
+   {
+    "s": 14260,
+    "why": "after"
+   }
+  ]
+ },
+ "paine": {
+  "patient": false,
+  "views": [
+   {
+    "s": 17230,
+    "why": "after"
+   }
+  ]
+ },
+ "chalten": {
+  "patient": false,
+  "views": [
+   {
+    "s": 15540,
+    "why": "after"
+   }
+  ]
+ },
+ "castillo": {
+  "patient": false,
+  "views": [
+   {
+    "s": 5200,
+    "why": "after"
+   },
+   {
+    "s": 9400,
+    "why": "after"
+   },
+   {
+    "s": 14030,
+    "why": "after"
+   },
+   {
+    "s": 15670,
+    "fin": true,
+    "why": "finish"
+   }
+  ]
+ },
+ "ushuaia": {
+  "patient": false,
+  "views": [
+   {
+    "s": 7250,
+    "why": "after"
+   },
+   {
+    "s": 17850,
+    "why": "after"
+   }
+  ]
+ },
+ "centralpark": {
+  "patient": false,
+  "views": [
+   {
+    "s": 6014,
+    "why": "after"
+   }
+  ]
+ },
+ "amalfi": {
+  "patient": false,
+  "views": [
+   {
+    "s": 3780,
+    "why": "after"
+   },
+   {
+    "s": 6670,
+    "why": "after"
+   },
+   {
+    "s": 18520,
+    "why": "after"
+   }
+  ]
+ },
+ "tourmalet": {
+  "patient": false,
+  "views": [
+   {
+    "s": 6180,
+    "why": "after"
+   },
+   {
+    "s": 13630,
+    "why": "after"
+   }
+  ]
+ },
+ "flanders": {
+  "patient": false,
+  "views": [
+   {
+    "s": 26400,
+    "why": "after"
+   },
+   {
+    "s": 33000,
+    "fin": true,
+    "why": "finish"
+   }
+  ]
+ },
+ "transfagarasan": {
+  "patient": false,
+  "views": [
+   {
+    "s": 60,
+    "why": "after"
+   },
+   {
+    "s": 24520,
+    "why": "after"
+   }
+  ]
+ },
+ "icefields": {
+  "patient": false,
+  "views": [
+   {
+    "s": 26226,
+    "why": "after"
+   }
+  ]
+ },
+ "hunza": {
+  "patient": false,
+  "views": [
+   {
+    "s": 18290,
+    "why": "after"
+   }
+  ]
+ },
+ "songkul": {
+  "patient": false,
+  "views": [
+   {
+    "s": 19282,
+    "why": "after"
+   }
+  ]
+ },
+ "nuwaraeliya": {
+  "patient": false,
+  "views": [
+   {
+    "s": 12648,
+    "why": "after"
+   },
+   {
+    "s": 20430,
+    "fin": true,
+    "why": "finish"
+   }
+  ]
+ },
+ "jebeljais": {
+  "patient": false,
+  "views": [
+   {
+    "s": 3860,
+    "why": "after"
+   },
+   {
+    "s": 10740,
+    "why": "after"
+   },
+   {
+    "s": 26860,
+    "fin": true,
+    "why": "finish"
+   }
+  ]
+ },
+ "denali": {
+  "patient": false,
+  "views": [
+   {
+    "s": 25880,
+    "why": "after"
+   }
+  ]
+ },
+ "kotor": {
+  "patient": false,
+  "views": [
+   {
+    "s": 4770,
+    "why": "after"
+   },
+   {
+    "s": 10960,
+    "why": "after"
+   }
+  ]
+ },
+ "patios": {
+  "patient": false,
+  "views": [
+   {
+    "s": 6000,
+    "why": "after"
+   },
+   {
+    "s": 7500,
+    "fin": true,
+    "why": "finish"
+   }
+  ]
+ },
+ "teide": {
+  "patient": false,
+  "views": [
+   {
+    "s": 5000,
+    "why": "after"
+   }
+  ]
+ },
+ "masca": {
+  "patient": false,
+  "views": [
+   {
+    "s": 14800,
+    "why": "after"
+   }
+  ]
+ },
+ "timanfaya": {
+  "patient": false,
+  "views": [
+   {
+    "s": 23700,
+    "why": "after"
+   }
+  ]
+ },
+ "lemmon": {
+  "patient": false,
+  "views": [
+   {
+    "s": 14300,
+    "why": "after"
+   }
+  ]
+ },
+ "windypoint": {
+  "patient": false,
+  "views": [
+   {
+    "s": 14300,
+    "why": "after"
+   }
+  ]
+ },
+ "ninhbinh": {
+  "patient": false,
+  "views": [
+   {
+    "s": 6800,
+    "why": "after"
+   }
+  ]
+ },
+ "haivan": {
+  "patient": false,
+  "views": [
+   {
+    "s": 15624,
+    "why": "after"
+   },
+   {
+    "s": 25240,
+    "fin": true,
+    "why": "finish"
+   }
+  ]
+ },
+ "mapileng": {
+  "patient": false,
+  "views": [
+   {
+    "s": 13454,
+    "why": "after"
+   }
+  ]
+ },
+ "hanoi": {
+  "patient": false,
+  "views": [
+   {
+    "s": 16020,
+    "why": "after"
+   }
+  ]
+ },
+ "vik": {
+  "patient": false,
+  "views": [
+   {
+    "s": 12000,
+    "why": "after"
+   },
+   {
+    "s": 20894,
+    "why": "after"
+   }
+  ]
+ },
+ "dynjandi": {
+  "patient": false,
+  "views": [
+   {
+    "s": 14000,
+    "why": "after"
+   },
+   {
+    "s": 18228,
+    "why": "after"
+   }
+  ]
+ },
+ "jokulsarlon": {
+  "patient": false,
+  "views": [
+   {
+    "s": 24000,
+    "why": "after"
+   }
+  ]
+ },
+ "hellsgate": {
+  "patient": false,
+  "views": [
+   {
+    "s": 380,
+    "why": "after"
+   }
+  ]
+ },
+ "iten": {
+  "patient": false,
+  "views": [
+   {
+    "s": 17174,
+    "why": "after"
+   }
+  ]
+ },
+ "kigali": {
+  "patient": false,
+  "views": [
+   {
+    "s": 13500,
+    "why": "after"
+   }
+  ]
+ },
+ "giants": {
+  "patient": false,
+  "views": [
+   {
+    "s": 23932,
+    "why": "after"
+   }
+  ]
+ },
+ "rio": {
+  "patient": false,
+  "views": [
+   {
+    "s": 2700,
+    "why": "after"
+   }
+  ]
+ },
+ "rastro": {
+  "patient": false,
+  "views": [
+   {
+    "s": 14818,
+    "why": "after"
+   }
+  ]
+ },
+ "buttertubs": {
+  "patient": false,
+  "views": [
+   {
+    "s": 6000,
+    "why": "after"
+   }
+  ]
+ },
+ "hardknott": {
+  "patient": false,
+  "views": [
+   {
+    "s": 17000,
+    "why": "after"
+   },
+   {
+    "s": 23450,
+    "fin": true,
+    "why": "finish"
+   }
+  ]
+ },
+ "bealach": {
+  "patient": false,
+  "views": [
+   {
+    "s": 9000,
+    "why": "after"
+   },
+   {
+    "s": 19370,
+    "fin": true,
+    "why": "finish"
+   }
+  ]
+ },
+ "london": {
+  "patient": false,
+  "views": [
+   {
+    "s": 4600,
+    "why": "after"
+   }
+  ]
+ }
+}

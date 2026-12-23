@@ -4138,10 +4138,22 @@ Owner's picks for the globe's emptiest parts and missing biomes; notes: the Proj
 ## v1.49.0 — Pittsburgh: Oakland, second polish (branch `pittsburgh-polish-2-test`, 23 Dec)
 One damp road surface with about 200 junctions, PPG Place as mirrored glass, the great tree's wave of light with fireworks at a race finish, a garden railway and light animals in Phipps, garlands by district, hidden surprises; sunken fronts raised, Cathedral view reframed, people and trees no longer pop. Other routes: on laps with a gantry it is now the start, finish and lap line (first race lap 60 m longer); the dark band across the lower screen is gone on engine routes. Not measured: frame rate on real machines.
 
+## v1.51.0 — Pittsburgh: Highlights (branch `pittsburgh-highlights-test`, 23 Dec)
+- [x] A route cut from a longer lap (catalog `cuts`, js/route-cuts.js): Pittsburgh: Oakland's best 7.7 km, in that lap's own world: downtown and two bridges, Forbes to Carnegie Mellon, Phipps, the market and the great tree
+- [x] A flurry of snow over each cut (js/app/snow-jump.js); the ride never stops, skipped road counts for nothing, the land over there is worked out ahead
+- [x] `node tools/highlights_check.mjs` rides through every cut in the app
+- [ ] Ride it on the Mac: how long the snow lasts, any stutter as it clears; the line across the cuts on Strava's map
+
 ## v1.50.0 — Route audit fixes (branch `audit-fixes-test`, 23 Dec)
 - [x] The audit's 19 serious faults: posts, trees and walls out of the road; Milford's sound, the Twelve Apostles' cliff and stacks, Sydney and Montmartre street houses, sunk buildings, bridge posts
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
+
+## v1.52.0 — Sights, the 22 newest routes, repeated faults (branch `sights-test`, 23 Dec)
+- [x] Sights: hills no longer bury them, 59 slow camera turns on 38 routes (`tools/sights/`), finish views (Paris on the Eiffel Tower), Fitz Roy and the Acropolis recut
+- [x] The 22 newest routes photographed and scored; Hell's Gate's finish road, window halos, trees where none grow
+- [x] Repeated faults: high ground in straw, heath or scree, walls and fences on the slope, houses of the region, Patagonia's lenga, no rings on bare slopes
+- [ ] Still open: London and Hanoi, smaller items (Project doc sights-and-new-routes-2026-12-23); frame rate and motion on the Mac
 
 ## v1.48.0 — 22 new routes and Windy Point (branch `new-regions-prep`, 22 Dec)
 - [x] Colombia: Alto de Patios. Canary Islands: Teide, Masca, Timanfaya. Arizona and California: Mount Lemmon, its shorter finish at Windy Point, Avenue of the Giants

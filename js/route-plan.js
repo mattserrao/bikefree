@@ -4,7 +4,7 @@
 // Positions are in the app's route frame: every route is ridden there and back, [0, turn] the way out
 // and [turn, total] the way back, so "Reverse" is simply starting on the way back. A start is a leg
 // (reverse or not) plus an offset in metres from the beginning of that leg, in the riding direction.
-import { haversine, routeAt, wrapDist, finishDistanceM } from './gpx.js';
+import { haversine, routeAt, wrapDist, pieceAt, finishDistanceM } from './gpx.js';
 import { stepSpeed, DEFAULTS } from './physics.js';
 
 const STEP_M = 10;
@@ -71,7 +71,7 @@ export function simulateRide(route, startM, { watts = 150, params = DEFAULTS, di
   const cap = Math.min(distM, maxM, route.closed ? 500000 : route.total - startM);   // 500 km is plenty
   const W = Math.max(30, watts);
   let d = 0, t = 0, climb = 0, v = v0;
-  let lastEle = routeAt(route, startM).ele;
+  let lastEle = routeAt(route, startM).ele, piece = pieceAt(route, startM);
   const dt = 0.5;
   while (d < cap && t < timeS && climb < climbM && t < 48 * 3600) {
     const grade = routeAt(route, startM + d).grade;
@@ -83,7 +83,9 @@ export function simulateRide(route, startM, { watts = 150, params = DEFAULTS, di
     d += step;
     t += v > 0.05 ? step / v : Math.min(dt, timeS - t);
     const ele = routeAt(route, startM + d).ele;
-    if (ele > lastEle) climb += ele - lastEle;
+    const k = route.pieces ? pieceAt(route, startM + d) : 0;
+    if (ele > lastEle && k === piece) climb += ele - lastEle;
+    piece = k;
     lastEle = ele;
   }
   return { distM: d, timeS: t, climbM: climb };

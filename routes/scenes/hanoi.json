@@ -54,7 +54,7 @@
   "boards": [{"atM": 60, "kind": "info", "style": null, "title": "Vòng quanh Hồ Tây", "lines": ["Hoàn Kiếm 19.2 km"], "side": "right"}, {"atM": 90, "kind": "town", "style": null, "title": "Hoàn Kiếm", "lines": []}, {"atM": 2890, "kind": "town", "style": null, "title": "Trấn Quốc", "lines": []}, {"atM": 7030, "kind": "town", "style": null, "title": "Hồ Tây", "lines": []}, {"atM": 19150, "kind": "col", "style": null, "title": "Hoàn Kiếm", "alt": 17, "lines": [], "side": "left"}],
   "paving": [{"fromM": 0, "toM": 19240, "reachM": 9, "color": "#a89a8c", "pattern": "slab"}],
   "road": {"markings": "fr", "surface": "worn", "zones": [{"fromM": 0, "toM": 19240, "surface": "worn", "tone": 1.1, "warm": 0.04, "pavedM": 8, "centre": 1, "patches": 0.2, "edges": true}]},
-  "finishView": {"coastM": 24, "brakeMps2": 3.4, "side": "left", "pushM": 9, "liftM": 9, "pitchDeg": 2, "arcM": 8, "arcUpM": 4},
+  "finishView": {"coastM": 24, "brakeMps2": 3.4, "side": "right", "pushM": 9, "liftM": 9, "pitchDeg": 2, "arcM": 8, "arcUpM": 4, "bearingDeg": 55},
   "preview": {"positionM": 7030, "camera": "chase"},
   "frontRow": {"sets": []},
   "sea": false,
