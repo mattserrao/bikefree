@@ -126,7 +126,7 @@ def shopfronts(M, streets):
         got = 0
         for a, b in zip(p, np.roll(p, -1, 0)):
             (s1, l1), (s2, l2) = M.find(*a), M.find(*b); left = ch[0] == 3420
-            if min(l1, l2) < 1 or max(l1, l2) > 17 or not 5 < abs(s2 - s1) < 90 or abs(l1 - l2) > .28 * abs(s2 - s1): continue
+            if min(l1, l2) < 1 or max(l1, l2) > (17 if s0 > 562 else 30) or not 5 < abs(s2 - s1) < 90 or abs(l1 - l2) > (.28 if s0 > 562 else 1.2) * abs(s2 - s1): continue
             c = (a + b) / 2; sc, lc = M.find(*c)
             if lc > l0: continue      # (the side away from the road)
             if s1 > s2: s1, s2, l1, l2, a, b = s2, s1, l2, l1, b, a
@@ -275,7 +275,7 @@ def evening(S, api, M):
     for i, m in enumerate(range(5242, 5398, 4)): items.append(it(('mur', 'mur_lierre', 'mur', 'mur_rose', 'mur_lierre')[i % 5] if i != 21 else 'mur_porte', m, 'left', lat=6.55, r=.1, y=round(M.y(m) + .2, 2)))
     for l in (8.4,): items.append(it('mur', 5239.8, 'left', lat=l, r=.1, y=round(M.y(5240) + .2, 2), face='along'))
     for i, m in enumerate(range(5246, 5398, 8)): S['treeRows'].append({'fromM': m, 'toM': m + .5, 'lateralM': (9.4, 12.5, 10.4)[i % 3], 'everyM': 5, 'species': [('tilleul0', 'marronnier0', 'hazel')[i % 3]], 'sides': 'left', 'scale': (.5, .62, .8)[i % 3]})
-    S['mountainRoad']['guardwalls'] = [q for q in S['mountainRoad']['guardwalls'] if q['fromM'] != 5240]
+    S['mountainRoad']['guardwalls'] = []
     # ---- where one paving meets another on the Butte: a granite sill across the pavement
     for m, l, n in ((3654, 5, 3), (4600, 4.9, 2.4), (4984, 4.9, 2.4), (5040, 4.9, 2.4)):
         for sd in ('left', 'right'): items.append(it('seuil', m, sd, lat=l, r=.1, y=round(M.y(m) + .27, 2)))
