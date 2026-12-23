@@ -8,9 +8,9 @@ ROUGE, MILL = 3588, 4405
 
 
 def beyond(M, ROOT):
-    """The city beyond the streets that are ridden, each block once: the 1,800 seen from nearest (from the terrace first) with windows, the rest as plain blocks → paris-farcity-near.json, paris-farcity-far.json"""
+    """The city beyond the streets that are ridden, each block once: the 1,800 seen from nearest (from the terrace first) with windows, the rest as plain blocks → paris-near-farcity.json, paris-far-farcity.json"""
     d = json.load(open(os.path.join(ROOT, 'routes/scenes/paris-farcity.json'))); w = lambda b: (lambda x, y: min(math.hypot(x - 1700, y + 1200) * .55, abs(M.find(x, y)[1])))(*M.xy(b[0], b[1])); B = sorted(d['blocks'], key=w)
-    for n, q in (('near', B[:1800]), ('far', B[1800:])): json.dump({**d, 'blocks': q}, open(os.path.join(ROOT, f'routes/scenes/paris-farcity-{n}.json'), 'w'), separators=(',', ':'))
+    for n, q in (('near', B[:1800]), ('far', B[1800:])): json.dump({**d, 'blocks': q}, open(os.path.join(ROOT, f'routes/scenes/paris-{n}-farcity.json'), 'w'), separators=(',', ':'))
 
 
 def apply(S, api):
@@ -28,7 +28,7 @@ def apply(S, api):
         box(1600, 1706, -1206, -1172, drop=True), box(1500, 1980, -1240, -1040, maxM=9), box(1600, 1672, -1348, -1322, maxM=7.5)]      # the roofs below the terrace stay under the eye; the cafés before the church are low, so that the domes rise over them
     CB.setdefault('sights', []).extend([{'atM': a, 'lat': ll(*BASILICA)[0], 'lon': ll(*BASILICA)[1], 'halfDeg': 1.3, 'underDeg': u} for a, u in ((1290, 2.3), (2980, 3.5))])      # the white domes at the end of the boulevards
     CB['sights'] += [{'atM': 4935, 'lat': 48.85837, 'lon': 2.29448, 'halfDeg': 7, 'underDeg': 2, 'farDeg': .5}]      # the tower against the sunset, from the lane under the square
-    beyond(M, api['ROOT']); CB['far']['file'] = 'routes/scenes/paris-farcity-near.json'; S['farCity']['file'] = 'routes/scenes/paris-farcity-far.json'
+    beyond(M, api['ROOT']); CB['far']['file'] = 'routes/scenes/paris-near-farcity.json'; S['farCity']['file'] = 'routes/scenes/paris-far-farcity.json'
     for q in S['farCity']['keepOut']:
         if q[2] == 130 and abs(q[0] - 48.88671) < 1e-4: q[2] = 150
     # the old street's houses: none on the open side, none before the mill's garden; the lane under the square has them on its outer side only
@@ -36,7 +36,7 @@ def apply(S, api):
     for q in T['stretches']:
         if q['fromM'] == 4960: out.append({**q, 'fromM': 4984, 'toM': 5040, 'sides': ['right']})
         else: out.append({**q, **({'gaps': [[4366, 4422, 'left']]} if q['fromM'] < 4400 < q['toM'] else {})})
-    T.update(stretches=out, reachM=700, open=[[*ll(1737, -1318), 30]], strings=[[a, b, e] for a, b, e in T['strings'] if a != 4990])
+    T.update(stretches=out, reachM=450, open=[[*ll(1737, -1318), 30]], strings=[[a, b, e] for a, b, e in T['strings'] if a != 4990])
     st = lambda a, b, l, r: {'fromM': a, 'toM': b, 'left': 3.6, 'right': 3.6, 'walkL': l, 'walkR': r, 'beyondL': 'none', 'beyondR': 'none'}
     A['stretches'] += [st(4960, 4984, 2.4, 2.4), st(4984, 5040, 2.4, 0), st(5040, 5130, 2.4, 2.4)]; A['stretches'].sort(key=lambda q: q['fromM'])
     S['mountainRoad']['guardwalls'] = [{**q, 'fromM': 5240} for q in S['mountainRoad']['guardwalls'] if q['toM'] > 5240]
@@ -46,7 +46,7 @@ def apply(S, api):
     D['kom'] = [{**q, 'atM': 4698} for q in D['kom']]; crowd = []
     for q in D['crowd']:
         if q['fromM'] == 4480: crowd += [{**q, 'toM': 4800, 'rows': 2}, {**q, 'fromM': 4800, 'toM': 4862, 'rows': 2, 'sides': 'right', 'perM': .7}, {**q, 'fromM': 4800, 'toM': 4905, 'rows': 2, 'sides': 'left', 'perM': .7}, {**q, 'fromM': 4892, 'toM': 5044, 'rows': 1, 'sides': 'right', 'perM': .6}, {**q, 'fromM': 5010, 'toM': 5300, 'rows': 2, 'sides': 'left', 'perM': .6}]
-        else: crowd.append(q)
+        else: crowd.append({**q, 'perM': .7} if q['fromM'] == 3640 else q)
     D['crowd'] = crowd; D['barriers'] = [r for q in D['barriers'] for r in ([{**q, 'toM': 4905}, {'fromM': 4905, 'toM': 5042, 'sides': 'right'}, {'fromM': 5000, 'toM': 5238, 'sides': 'left'}, {'fromM': 5238, 'toM': q['toM']}] if q['fromM'] < 4900 < q['toM'] else [q])]
     S['boards'] = [q for q in S['boards'] if q.get('title') != 'Sacré-Cœur']
 
