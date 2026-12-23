@@ -1,0 +1,26 @@
+{
+ "groups": [
+  "apostles",
+  "paris",
+  "uyuni",
+  "milford franschhoek",
+  "sydney haleakala",
+  "tokyo chapmans",
+  "wuling jaizkibel",
+  "ushuaia goingtothesun",
+  "meteora kyoto",
+  "roubaix olympus",
+  "cipressapoggio athens",
+  "pghchristmas deathroad",
+  "vallesagrado letras",
+  "bigsur paine",
+  "atlantic patios",
+  "falls marrakech",
+  "madrid centralpark"
+ ],
+ "classic": {
+  "apostles": "6300,6900,7400,8100",
+  "milford": "60,300",
+  "paris": "3690,11330"
+ }
+}

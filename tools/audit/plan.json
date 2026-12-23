@@ -1,0 +1,562 @@
+{
+ "paris": {
+  "patient": true,
+  "views": [
+   {
+    "s": 3690,
+    "why": "fix"
+   },
+   {
+    "s": 4200,
+    "why": "fix"
+   },
+   {
+    "s": 5150,
+    "why": "fix"
+   },
+   {
+    "s": 11330,
+    "why": "fix"
+   },
+   {
+    "s": 15900,
+    "why": "fix"
+   },
+   {
+    "s": 9780,
+    "yaw": -55,
+    "why": "fix"
+   }
+  ]
+ },
+ "milford": {
+  "patient": true,
+  "views": [
+   {
+    "s": 60,
+    "why": "fix"
+   },
+   {
+    "s": 60,
+    "yaw": -45,
+    "why": "fix"
+   },
+   {
+    "s": 200,
+    "yaw": -60,
+    "why": "fix"
+   },
+   {
+    "s": 3250,
+    "why": "fix"
+   },
+   {
+    "s": 14670,
+    "why": "fix"
+   }
+  ]
+ },
+ "meteora": {
+  "patient": true,
+  "views": [
+   {
+    "s": 60,
+    "why": "fix"
+   },
+   {
+    "s": 410,
+    "why": "fix"
+   },
+   {
+    "s": 13240,
+    "why": "fix"
+   }
+  ]
+ },
+ "olympus": {
+  "patient": true,
+  "views": [
+   {
+    "s": 140,
+    "why": "fix"
+   },
+   {
+    "s": 260,
+    "why": "fix"
+   }
+  ]
+ },
+ "athens": {
+  "patient": true,
+  "views": [
+   {
+    "s": 21738,
+    "why": "fix"
+   },
+   {
+    "s": 40563,
+    "why": "fix"
+   }
+  ]
+ },
+ "jaizkibel": {
+  "patient": true,
+  "views": [
+   {
+    "s": 19975,
+    "why": "fix"
+   }
+  ]
+ },
+ "roubaix": {
+  "patient": true,
+  "views": [
+   {
+    "s": 21800,
+    "why": "fix"
+   },
+   {
+    "s": 22380,
+    "why": "fix"
+   },
+   {
+    "s": 22430,
+    "why": "fix"
+   }
+  ]
+ },
+ "cipressapoggio": {
+  "patient": true,
+  "views": [
+   {
+    "s": 21380,
+    "why": "fix"
+   },
+   {
+    "s": 21440,
+    "why": "fix"
+   },
+   {
+    "s": 21470,
+    "why": "fix"
+   }
+  ]
+ },
+ "pghchristmas": {
+  "patient": true,
+  "views": [
+   {
+    "s": 15085,
+    "why": "fix"
+   },
+   {
+    "s": 21600,
+    "why": "fix"
+   },
+   {
+    "s": 23120,
+    "why": "fix"
+   }
+  ]
+ },
+ "deathroad": {
+  "patient": true,
+  "views": [
+   {
+    "s": 2728,
+    "why": "fix"
+   },
+   {
+    "s": 9600,
+    "why": "fix"
+   }
+  ]
+ },
+ "letras": {
+  "patient": true,
+  "views": [
+   {
+    "s": 5145,
+    "why": "fix"
+   },
+   {
+    "s": 31500,
+    "why": "fix"
+   }
+  ]
+ },
+ "apostles": {
+  "patient": true,
+  "views": [
+   {
+    "s": 5750,
+    "why": "fix"
+   },
+   {
+    "s": 6100,
+    "why": "fix"
+   },
+   {
+    "s": 6300,
+    "why": "fix"
+   },
+   {
+    "s": 6300,
+    "yaw": -50,
+    "why": "fix"
+   },
+   {
+    "s": 6600,
+    "why": "fix"
+   },
+   {
+    "s": 6900,
+    "why": "fix"
+   },
+   {
+    "s": 7140,
+    "yaw": -55,
+    "why": "fix"
+   },
+   {
+    "s": 7400,
+    "why": "fix"
+   },
+   {
+    "s": 7700,
+    "why": "fix"
+   },
+   {
+    "s": 7700,
+    "yaw": -45,
+    "why": "fix"
+   },
+   {
+    "s": 8100,
+    "why": "fix"
+   }
+  ]
+ },
+ "paine": {
+  "patient": true,
+  "views": [
+   {
+    "s": 27182,
+    "why": "fix"
+   },
+   {
+    "s": 27400,
+    "why": "fix"
+   }
+  ]
+ },
+ "vallesagrado": {
+  "patient": true,
+  "views": [
+   {
+    "s": 19160,
+    "why": "fix"
+   },
+   {
+    "s": 19190,
+    "why": "fix"
+   },
+   {
+    "s": 15400,
+    "yaw": 55,
+    "why": "fix"
+   }
+  ]
+ },
+ "patios": {
+  "patient": true,
+  "views": [
+   {
+    "s": 1470,
+    "why": "fix"
+   },
+   {
+    "s": 1500,
+    "yaw": 55,
+    "why": "fix"
+   }
+  ]
+ },
+ "bigsur": {
+  "patient": true,
+  "views": [
+   {
+    "s": 2040,
+    "why": "fix"
+   },
+   {
+    "s": 15600,
+    "why": "fix"
+   },
+   {
+    "s": 15660,
+    "why": "fix"
+   }
+  ]
+ },
+ "goingtothesun": {
+  "patient": true,
+  "views": [
+   {
+    "s": 47240,
+    "why": "fix"
+   }
+  ]
+ },
+ "uyuni": {
+  "patient": true,
+  "views": [
+   {
+    "s": 9000,
+    "why": "fix"
+   },
+   {
+    "s": 13000,
+    "why": "fix"
+   },
+   {
+    "s": 16000,
+    "why": "fix"
+   },
+   {
+    "s": 18000,
+    "why": "fix"
+   },
+   {
+    "s": 21500,
+    "why": "fix"
+   },
+   {
+    "s": 23000,
+    "why": "fix"
+   }
+  ]
+ },
+ "tokyo": {
+  "patient": true,
+  "views": [
+   {
+    "s": 60,
+    "why": "fix"
+   },
+   {
+    "s": 3093,
+    "why": "fix"
+   },
+   {
+    "s": 6000,
+    "why": "fix"
+   },
+   {
+    "s": 9000,
+    "why": "fix"
+   }
+  ]
+ },
+ "wuling": {
+  "patient": true,
+  "views": [
+   {
+    "s": 4000,
+    "why": "fix"
+   },
+   {
+    "s": 9000,
+    "why": "fix"
+   },
+   {
+    "s": 13910,
+    "why": "fix"
+   },
+   {
+    "s": 14100,
+    "why": "fix"
+   }
+  ]
+ },
+ "atlantic": {
+  "patient": true,
+  "views": [
+   {
+    "s": 4500,
+    "why": "fix"
+   },
+   {
+    "s": 18740,
+    "why": "fix"
+   },
+   {
+    "s": 19490,
+    "why": "fix"
+   }
+  ]
+ },
+ "falls": {
+  "patient": true,
+  "views": [
+   {
+    "s": 3000,
+    "why": "fix"
+   },
+   {
+    "s": 14520,
+    "why": "fix"
+   },
+   {
+    "s": 27800,
+    "why": "fix"
+   }
+  ]
+ },
+ "sydney": {
+  "patient": true,
+  "views": [
+   {
+    "s": 4730,
+    "why": "fix"
+   },
+   {
+    "s": 5150,
+    "why": "fix"
+   },
+   {
+    "s": 6465,
+    "why": "fix"
+   },
+   {
+    "s": 8040,
+    "why": "fix"
+   },
+   {
+    "s": 12240,
+    "why": "fix"
+   }
+  ]
+ },
+ "madrid": {
+  "patient": true,
+  "views": [
+   {
+    "s": 3656,
+    "why": "fix"
+   },
+   {
+    "s": 3656,
+    "yaw": 55,
+    "why": "fix"
+   },
+   {
+    "s": 4900,
+    "why": "fix"
+   }
+  ]
+ },
+ "kyoto": {
+  "patient": true,
+  "views": [
+   {
+    "s": 1610,
+    "why": "fix"
+   },
+   {
+    "s": 4190,
+    "why": "fix"
+   },
+   {
+    "s": 18160,
+    "why": "fix"
+   }
+  ]
+ },
+ "marrakech": {
+  "patient": true,
+  "views": [
+   {
+    "s": 2085,
+    "why": "fix"
+   },
+   {
+    "s": 5600,
+    "why": "fix"
+   }
+  ]
+ },
+ "centralpark": {
+  "patient": true,
+  "views": [
+   {
+    "s": 1695,
+    "why": "fix"
+   },
+   {
+    "s": 6000,
+    "why": "fix"
+   }
+  ]
+ },
+ "ushuaia": {
+  "patient": true,
+  "views": [
+   {
+    "s": 600,
+    "why": "fix"
+   },
+   {
+    "s": 930,
+    "why": "fix"
+   },
+   {
+    "s": 700,
+    "yaw": -60,
+    "why": "fix"
+   },
+   {
+    "s": 22200,
+    "why": "fix"
+   }
+  ]
+ },
+ "chapmans": {
+  "patient": true,
+  "views": [
+   {
+    "s": 18800,
+    "why": "fix"
+   },
+   {
+    "s": 19500,
+    "yaw": -50,
+    "why": "fix"
+   }
+  ]
+ },
+ "franschhoek": {
+  "patient": true,
+  "views": [
+   {
+    "s": 3800,
+    "why": "fix"
+   }
+  ],
+  "looks": [
+   3800
+  ]
+ },
+ "haleakala": {
+  "patient": true,
+  "views": [
+   {
+    "s": 9700,
+    "why": "fix"
+   }
+  ],
+  "looks": [
+   9700
+  ]
+ }
+}
