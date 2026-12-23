@@ -1,7 +1,7 @@
 // A lit city in its river: the towers on the banks stand mirrored in the water, their windows drawn out in streaks. [pittsburgh showcase, 22 Dec 2026]
 // (the lake shader mirrors last frame's picture, which the new engine does not keep, so a river by a city showed only sky)
 //
-//   "cityBlocks": { "riverLights": { "box": [north, west, south, east], "cellM": 6, "sky": ["#top", "#horizon"], "k": 1, "soft": true, "ice": 0–1, "dim": { landmark: 0–1 } } }      (soft: long unbroken streaks, no chips; ice: plates of it, frozen banks, open water between)
+//   "cityBlocks": { "riverLights": { "box": [north, west, south, east], "cellM": 6, "sky": ["#top", "#horizon"], "k": 1, "soft": true, "ice": 0–1, "dim": { landmark: 0–1 }, "banks": [{ pts, H, color, k }] } }      (soft: long unbroken streaks, no chips; ice: plates of it, frozen banks, open water between)
 //   riverLights(lakeMaterial, { plan, baked, level, toLocal, cfg })     one small picture of the city from above (how high, what colour its light); the water looks along each reflection
 //                                                                       till it meets a building. Only river pixels pay (34 reads of one texture); a route without the field keeps its water as it was.
 import * as THREE from '../../../../vendor/three.js';
@@ -41,6 +41,7 @@ const SOFT = `
 export function riverLights(material, { plan, baked = null, level, toLocal, cfg }) {
   const [n, we, s, e] = cfg.box, a = toLocal(n, we), b = toLocal(s, e), cellM = cfg.cellM || 6, x0 = Math.min(a.x, b.x), z0 = Math.min(a.z, b.z), w = Math.ceil(Math.abs(a.x - b.x) / cellM), h = Math.ceil(Math.abs(a.z - b.z) / cellM);
   const soft = !!cfg.soft, ice = cfg.ice || 0; const list = plan.map((q) => ({ pts: q.pts, top: (q.y ?? level) + q.H })); for (const q of baked?.items || []) { if (q.y == null) continue; const top = q.y + Math.max(0, ...q.walls.map((t) => t[6] + t[7])); for (const r of q.rings) list.push({ pts: r, top, k: cfg.dim?.[q.id] ?? 1 }); }
+  for (const q of cfg.banks || []) list.push({ pts: q.pts.map(([la, lo]) => { const p = toLocal(la, lo); return [p.x, p.z]; }), top: (q.y ?? level) + q.H, color: q.color, k: q.k ?? 1 });      // ([paris treatment] what a street kit built on the banks: { pts, H (m over the water), color, k })
   const t = new THREE.DataTexture(skylinePicture(list, { x0, z0, w, h, cellM, level }), w, h, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true;
   Object.assign(material.uniforms, { uRlMap: { value: t }, uRlBox: { value: new THREE.Vector4(x0, z0, 1 / (w * cellM), 1 / (h * cellM)) }, uRlTop: { value: new THREE.Color(cfg.sky?.[0] || '#24457f') }, uRlHor: { value: new THREE.Color(cfg.sky?.[1] || '#8c7d9e') }, uRlK: { value: cfg.k ?? 1 }, uRlIce: { value: ice } });
   material.fragmentShader = material.fragmentShader.replace(anchor('void main() {'), `uniform sampler2D uRlMap; uniform vec4 uRlBox; uniform vec3 uRlTop, uRlHor; uniform float uRlK, uRlIce;
