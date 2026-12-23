@@ -15,8 +15,9 @@ export function planFestive(cfg, { plan = [], list = [], kit = {}, baked = null,
   for (const b of plan) {
     if (!b.lines?.length) continue; const r = h01(b.x * .17, b.z * .29), homes = /home|row|overlook/.test(b.kind), town = /market|main|shops|strip|downtown|shore|uptown|south|bloom|hall|campus|law/.test(b.kind);
     if (b.near < (low ? 30 : 46)) {
-      if (r > (homes ? .74 : town ? .82 : .4) || b.H > 34) continue; const own = zoneAt(b.s ?? -1)?.eaves, scheme = own && h01(b.z * .41, 5) < .6 ? own : pick(homes ? HOME : SHOP, h01(b.z * .41, b.x * .13)), tw = h01(b.x, 7) < .3 ? .7 : .2;
-      for (const [p, q] of b.lines) { const L = Math.hypot(q[0] - p[0], q[2] - p[2]); if (L > 60) continue; out.push({ pts: [p, q], every: b.near < 20 ? .4 : .75, scheme, size: .085, twinkle: tw }); }
+      if (r > (homes ? .74 : town ? .82 : .4) || b.H > 34 && !(cfg.tall && b.town)) continue; const own = zoneAt(b.s ?? -1)?.eaves, scheme = own && h01(b.z * .41, 5) < .6 ? own : pick(homes ? HOME : SHOP, h01(b.z * .41, b.x * .13)), tw = h01(b.x, 7) < .3 ? .7 : .2;
+      for (const [p, q] of b.lines) { const L = Math.hypot(q[0] - p[0], q[2] - p[2]); if (L > 60 && !(cfg.tall && b.town) || b.H > 34 && p[1] > b.y + 9) continue;      // ([pittsburgh showcase] tall: a tower's shops have their line of lights too)
+        out.push({ pts: [p, q], every: b.near < 20 ? .4 : .75, scheme, size: .085, twinkle: tw }); }
     } else if (homes && b.near < 260 && r < (cfg.far ?? .5) && b.lines.length) {
       const q = b.lines[Math.floor(r * 97) % b.lines.length], c = h01(b.x, 3); if (c < .45) out.push({ pts: q, every: low ? 2.4 : 1.2, scheme: pick(HOME, h01(b.z, 9)), size: .15, twinkle: .3 }); else out.push({ at: [(q[0][0] + q[1][0]) / 2, b.y + 2.4, (q[0][2] + q[1][2]) / 2], size: .24, colors: ['#ffc98a'], twinkle: 0 });
     }

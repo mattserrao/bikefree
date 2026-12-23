@@ -148,5 +148,7 @@ const ALIAS = [[/^(castano|castagno)/, 'castagno'], [/^(aspruce|molid|espruce|gr
 SPECIES.berryshrub = ['low', 3.2, 1.9, [.09, .155, .045]];   // (the Rockies' serviceberry in summer: a green shrub, not the park tree in autumn)
 SPECIES.larch = ['spire', 19, 3.2, [.095, .165, .035]]; SPECIES.pefko = ['pine', 11, 4.2, [.075, .125, .030]];
 Object.assign(SPECIES, KINDS); ALIAS.push(...KIND_ALIAS);   // (the new regions' trees, and Big Sur's redwoods: more-trees.js)
+/** [pittsburgh showcase, 22 Dec 2026] Trees in winter, only for a scene that asks ("winterTrees": true): a bare oak, a dark spruce. Other routes name them too and are drawn without them, as before. */
+export const WINTER = { vintereik: ['wintry', 14, 5.2, [.1, .08, .07]], snogran: ['spire', 13, 2.9, [.045, .07, .05]] };
 /** A planted name → [kind, its row], or null. */
 export function kindOf(name) { const n = name.replace(/^(rw|tt)_/, ''), b = n.replace(/\d+$/, ''); if (SPECIES[n]) return [n, SPECIES[n]]; if (SPECIES[b]) return [b, SPECIES[b]]; for (const [re, k] of ALIAS) if (re.test(n)) return [k, SPECIES[k]]; return null; }

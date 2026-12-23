@@ -108,6 +108,24 @@ export const MAPS = {
     },
   },
 
+  // [pittsburgh showcase, 22 Dec 2026] the second lap, out to Oakland and through Phipps: the way up Forbes, Carson Street flat out, two campuses, the glass rooms, four bridges
+  pghoakland: {
+    kind: 'scene', name: 'Pittsburgh: Oakland', banner: US,
+    climbs: [{ name: 'Forbes Avenue', sub: 'up to Oakland', fromM: 5650, toM: 6720, slackM: 80, minGain: 28, minAvg: 2.5 }],
+    sprints: [{ name: 'East Carson Street', sub: 'the South Side', a: 15300, b: 16300, lengthM: 500, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, at = (list, r) => list.map(([id, name, m]) => ctx.atPoint(id, name, m, r));
+      sets.bridges = at([['clemente', 'Roberto Clemente Bridge', 1300], ['warhol', 'Andy Warhol Bridge', 2045], ['hotmetal', 'Hot Metal Bridge', 14050], ['smithfield', 'Smithfield Street Bridge', 18350]], 60);
+      sets.campuses = at([['pitt', 'The Cathedral of Learning', 8050], ['cmu', 'Carnegie Mellon', 9400]], 90); sets.phipps = [ctx.atPoint('phipps', 'Phipps Conservatory', 10900, 70)];
+      sets.finish = [ctx.atPoint('finish', 'The line under the great tree', 60, 45)];
+      A.push({ id: 'stage', name: 'Blue Hour', description: 'Ride the whole Oakland lap of Pittsburgh in one ride (19 km)', icon: 'distance', criteria: { type: 'distance', km: 19, scope: 'ride' } });
+      A.push({ id: 'phipps', name: 'Under Glass', description: 'Ride through Phipps Conservatory', icon: 'landmark', criteria: visit('phipps') });
+      A.push({ id: 'campuses', name: 'Two campuses', description: 'Ride past the Cathedral of Learning and through Carnegie Mellon in one ride', icon: 'landmark', criteria: oneRide(visit('campuses')) });
+      A.push({ id: 'bridges', name: 'Two rivers, four bridges', description: 'Cross the Clemente, Warhol, Hot Metal and Smithfield Street bridges in one ride', icon: 'bridge', criteria: oneRide(visit('bridges')) });
+      return [...A, ...standardAchievements(ctx, { name: 'Pittsburgh: Oakland', ride: 38, total: [100, 500], firstKom: 'Up to Oakland' })];
+    },
+  },
+
   cny: {
     kind: 'graph', name: 'Camillus', banner: US,
     climbs: [

@@ -1138,6 +1138,19 @@ export class World {
     this._camInit = false;   // jump straight to the new spot
   }
 
+  /** [pittsburgh showcase, 22 Dec 2026] A scene's "glances" [{ fromM, toM, lat, lon, maxDeg, upM, easeM }]: on these stretches the chase camera swings slowly round the rider towards a landmark beside
+   *  the road and looks up at it, then comes back behind; the rider stays in the middle. */
+  _glance(rider, pos, look, step) {
+    const G = this._gl ||= { a: 0, up: 0, list: this.route.scene.glances.map((g) => ({ ...g, at: this.proj.toLocal(g.lat, g.lon) })) }, s = this.s || 0; let a = 0, up = 0;
+    for (const g of G.list) {
+      if (s <= g.fromM || s >= g.toM) continue; const e = g.easeM ?? 60, t = Math.min(1, (s - g.fromM) / e, (g.toM - s) / e), w = t * t * (3 - 2 * t), max = (g.maxDeg ?? 30) * Math.PI / 180;
+      let d = Math.atan2(g.at.z - rider.z, g.at.x - rider.x) - Math.atan2(look.z - pos.z, look.x - pos.x); d = Math.atan2(Math.sin(d), Math.cos(d)); a = Math.max(-max, Math.min(max, d)) * w; up = (g.upM ?? 3) * w;
+    }
+    const k = this._camInit && step > 0 ? 1 - Math.exp(-step * 1.6) : 1; G.a += (a - G.a) * k; G.up += (up - G.up) * k; if (Math.abs(G.a) < 1e-4 && G.up < 1e-3) return;
+    const c = Math.cos(G.a), n = Math.sin(G.a); for (const p of [pos, look]) { const x = p.x - rider.x, z = p.z - rider.z; p.x = rider.x + x * c - z * n; p.z = rider.z + x * n + z * c; }
+    pos.x += (pos.x - rider.x) * .15 * G.up; pos.z += (pos.z - rider.z) * .15 * G.up; look.y += G.up;
+  }
+
   // The one camera: chase, behind and above the rider (the drone, scenic, side and eye views were retired).
   // "Close" adds three speed cues (ride-feel-test): the field of view widens with speed (more road streams past
   // the edges), the camera drops back a touch when you accelerate and closes in when you slow, and a faint
@@ -1169,6 +1182,7 @@ export class World {
     look.copy(riderPos).addScaledVector(fwd, ahead + lift * 6 + push).addScaledVector(up, lookUp + lift * .9);
     if (this._fin?.pitch != null && this._fin.pitch !== 0) { const hd = Math.hypot(look.x - pos.x, look.z - pos.z); look.y = pos.y + Math.tan(this._fin.pitch * Math.PI / 180) * hd; }
     look.y += this.terrain.cameraLookUp?.(riderPos.x, riderPos.z) || 0;   // [F111] e.g. up into a glasshouse's dome
+    if (this.route.scene?.glances) this._glance(riderPos, pos, look, step);
     // Keep the camera above ground (not underground: in a tunnel or an escalator shaft the ground is overhead)
     const g = this._underS ? null : this.terrain.heightAt(pos.x, pos.z);
     if (g != null && pos.y < g + K.ground) pos.y = g + K.ground;

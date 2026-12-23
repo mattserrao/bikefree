@@ -3,6 +3,7 @@
 // (owner: "upgrade the visuals while potentially maintaining existing assets")
 // The free-ride map drew them with code at run time: js/world/toolbox/city/heroes.js, landmarks/pgh-landmarks.js, js/world/graph-bridges.js. This runs that code once, offline,
 // and keeps each as triangles about its own centre. Walls keep the number of their windows' style, so in the route they are drawn by the city's one facade shader, with rooms behind lit glass.
+//   node tools/bake_pittsburgh_landmarks.mjs oakland → models/pittsburgh/landmarks-oakland.bin.gz, the bridges round the Oakland lap's decks [22 Dec 2026]
 //   node tools/bake_pittsburgh_landmarks.mjs      → models/pittsburgh/landmarks.bin.gz      read by js/world/toolbox/city/baked-landmarks.js
 // Reads tools/sources/pittsburgh-heroes.json, tools/sources/pittsburgh-bridges.json, routes/parks/pghchristmas.gpx, tools/sources/pittsburgh-ground.json (a 15 m grid of the ground)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -14,6 +15,8 @@ import { buildPghLandmarks } from '../js/world/toolbox/landmarks/pgh-landmarks.j
 import { buildGraphBridges } from '../js/world/graph-bridges.js';
 import { orient, frameOf } from '../js/world/toolbox/city/hero-geom.js';
 
+const LAP = process.argv[2] === 'oakland' ? { gpx: 'pghoakland', road: 'pittsburgh_oakland_road', out: 'landmarks-oakland', names: ['Roberto Clemente Bridge', 'Andy Warhol Bridge', 'Forbes Avenue Bridge', 'Schenley Bridge', 'Hot Metal Bridge', 'Smithfield Street Bridge'] }
+  : { gpx: 'pghchristmas', road: 'pittsburgh_road', out: 'landmarks', names: ['Roberto Clemente Bridge', 'West End Bridge', 'P J McArdle Roadway', 'Birmingham Bridge', 'Bloomfield Bridge'] };
 const read = (p) => JSON.parse(readFileSync(p)), H = read('tools/sources/pittsburgh-heroes.json'), B = read('tools/sources/pittsburgh-bridges.json'), Gd = read('tools/sources/pittsburgh-ground.json');
 const Z = new Int16Array(Uint8Array.from(Buffer.from(Gd.z, 'base64')).buffer), KZ = 111320, KX = KZ * Math.cos(40.44 * Math.PI / 180), proj = { toLocal: (la, lo) => ({ x: (lo + 80) * KX, z: -(la - 40.44) * KZ }) };
 const back = (x, z) => [+(40.44 - z / KZ).toFixed(6), +(-80 + x / KX).toFixed(6)];
@@ -71,8 +74,8 @@ for (const q of PLACES.inclines) { const c = host(false); buildPghLandmarks(c, {
 { const c = host(false); buildPghLandmarks(c, { overlooks: H.overlooks }); pack('grandview-overlooks', meshesOf(c.group), c.glows, { yAbs: true }); }
 
 // the bridges: those the lap rides are built round its own deck, the others whole on the map's line
-const pts = [...readFileSync('routes/parks/pghchristmas.gpx', 'utf8').matchAll(/lat="([\d.-]+)" lon="([\d.-]+)"><ele>([\d.-]+)/g)].map((m) => ({ ...proj.toLocal(+m[1], +m[2]), y: +m[3] }));
-const RIDDEN = JSON.parse(execFileSync('python3', ['-c', 'import sys,json; sys.path.insert(0,"tools"); import pittsburgh_road as r; print(json.dumps(r.lap()[3]))'])).sort((a, b) => a[0] - b[0]), NAMES = ['Roberto Clemente Bridge', 'West End Bridge', 'P J McArdle Roadway', 'Birmingham Bridge', 'Bloomfield Bridge'];
+const pts = [...readFileSync(`routes/parks/${LAP.gpx}.gpx`, 'utf8').matchAll(/lat="([\d.-]+)" lon="([\d.-]+)"><ele>([\d.-]+)/g)].map((m) => ({ ...proj.toLocal(+m[1], +m[2]), y: +m[3] }));
+const RIDDEN = JSON.parse(execFileSync('python3', ['-c', `import sys,json; sys.path.insert(0,"tools"); import ${LAP.road} as r; print(json.dumps(r.lap()[3]))`])).sort((a, b) => a[0] - b[0]), NAMES = LAP.names;
 const edge = (id, name, a, b, decks) => { const q = pts.slice(a, b + 1), Fa = (f) => Float64Array.from(q, f); return { id, name, kind: 'primary', n: q.length - 1, x: Fa((p) => p.x), z: Fa((p) => p.z), ele: Fa((p) => p.y), bridges: decks }; };
 const cuts = [0, ...RIDDEN.flatMap(([a, b]) => [Math.floor(a / 10), Math.ceil(b / 10)]), pts.length - 1], edges = []; for (let i = 0; i + 1 < cuts.length; i++) edges.push(edge(`e${i}`, i % 2 ? NAMES[(i - 1) / 2] : 'road', cuts[i], cuts[i + 1], i % 2 ? [[0, cuts[i + 1] - cuts[i]]] : []));
 const near = (p) => Math.min(...pts.filter((_, i) => i % 6 === 0).map((q) => Math.hypot(q.x - p.x, q.z - p.z)));
@@ -88,4 +91,4 @@ const squeeze = (p) => { const n = p.length / 9, r = new Uint8Array(p.length * 2
 const one = (a) => { const n = a.length / 9; for (let i = 0; i < n; i++) for (let e = 0; e < 3; e++) if (Math.abs(a[i * 9 + e] - a[i * 9 + 3 + e]) > 2 || Math.abs(a[i * 9 + e] - a[i * 9 + 6 + e]) > 2) return null; const r = new a.constructor(n * 3); for (let i = 0; i < n; i++) for (let e = 0; e < 3; e++) r[i * 3 + e] = a[i * 9 + e]; return r; };
 for (const a of Object.values(out)) { const { p, n, c, f } = a.bin, n1 = one(n), c1 = one(c); delete a.bin; Object.assign(a, { at: { p: put(squeeze(p)), f: put(f), n: put(n1 || n), c: put(c1 || c) }, ...(n1 ? { n1: 1 } : {}), ...(c1 ? { c1: 1 } : {}) }); }
 const head = Buffer.from(JSON.stringify({ format: 'bikefree-baked-2', note: 'Pittsburgh’s landmarks, bridges and stadiums: tools/bake_pittsburgh_landmarks.mjs', assets: out })), pad = Buffer.alloc((4 - (head.length % 4)) % 4, 32), size = Buffer.alloc(4); size.writeUInt32LE(head.length + pad.length);
-const raw = Buffer.concat([size, head, pad, ...parts]), gz = gzipSync(raw, { level: 9 }); writeFileSync('models/pittsburgh/landmarks.bin.gz', gz); console.log(Object.keys(out).length, 'things', Object.values(out).reduce((t, a) => t + a.tris, 0), 'faces,', (raw.length / 1e6).toFixed(1), 'MB,', (gz.length / 1e6).toFixed(2), 'MB on the wire');
+const raw = Buffer.concat([size, head, pad, ...parts]), gz = gzipSync(raw, { level: 9 }); writeFileSync(`models/pittsburgh/${LAP.out}.bin.gz`, gz); console.log(Object.keys(out).length, 'things', Object.values(out).reduce((t, a) => t + a.tris, 0), 'faces,', (raw.length / 1e6).toFixed(1), 'MB,', (gz.length / 1e6).toFixed(2), 'MB on the wire');
