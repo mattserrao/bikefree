@@ -91,6 +91,20 @@ def apply(S, api):
     for m in range(5154, 5236, 4): items.append(it('cm_muret', m, 'left', lat=8.7, r=.1))
     S.setdefault('viewLanes', []).extend({'lat': ll(x, y)[0], 'lon': ll(x, y)[1], 'widthM': 30} for x in range(1580, 1880, 40) for y in (-1180, -1140, -1100, -1060)); S['viewLanes'] += [{'lat': ll(x, y)[0], 'lon': ll(x, y)[1], 'widthM': 26} for x in (1660, 1695, 1730, 1765) for y in (-1228, -1258, -1290)]
 
+    # ---- under the balustrade the roofs of Paris, row behind row, down to the plain; hedges and vines on the bank before them
+    CB['areas'][:0] = [{'pts': [ll(*p) for p in ((1540, -1212), (1600, -1212), (1625, -1200), (1730, -1204), (1730, -1132), (1850, -1140), (1850, -1052), (1540, -1052))], 'drop': True}, box(1784, 1808, -1277, -1250, drop=True)]; r_ = api['R'].__class__(77); rows = ((-1184, 1551, 1716), (-1163, 1546, 1724), (-1141, 1552, 1738), (-1119, 1548, 1846), (-1096, 1556, 1850), (-1072, 1548, 1846)); last = -1
+    for j, (y, x0, x1) in enumerate(rows):
+        x = x0 + 4 * (j % 2)
+        while x < x1:
+            i = r_.choice([q for q in range(4) if q != last]); last = i; w = (15, 21, 27, 18)[i]
+            if x + w > x1 + 6: break
+            cx, cy = x + w / 2, y + r_.uniform(-1.5, 1.5); ridge = min(115.3 - (cy + 1184) * .085 + r_.uniform(-1.1, .5) + (1.6 if cx < 1612 else 0), G(cx, cy) + 15.5); put(f'cm_toit{i}', cx, cy, 180 * r_.randrange(2) + r_.uniform(-5, 5) + (14 if cx < 1612 else 0), ridge, 5080); x += w + (r_.choice((.1, .1, 5.5)))
+    for m in range(5048, 5236, 4): items.append(it('buis_rouge', m, 'right', lat=8.2, r=.1)); [items.append(it('cm_vigne', m, 'right', lat=l, r=.1, up=-.62)) for l in (10.6,)]
+    # ---- the old street's bare end walls
+    for n, (m, sd) in enumerate(((3654, -1), (3654, 1), (4422, -1), (4984, 1), (5400, -1), (5400, 1), (5038.6, 1))): u = M.dir(m + 1.5) * (-1 if n == 6 else 1); p = beside(m - .14 * (-1 if n == 6 else 1), sd * 11.55); put(f'cm_pignon{n}', *p, math.degrees(math.atan2(-u[0], u[1])), G(*M.at(m)) + .1, m)
+    for m, l in ((5238, 10.5), (5247, 13.5), (5256, 10.5)): S['treeRows'].append({'fromM': m, 'toM': m + .5, 'lateralM': l, 'everyM': 5, 'species': ['marronnier0'], 'sides': 'left', 'scale': .58})
+    T['thinShadow'] = True
+
     # ---- the red cabaret on the corner, its sails turning
     p = beside(ROUGE, -9.2); b = look(ROUGE); y = M.y(ROUGE) - .1; put('cm_rouge', *p, b, y, ROUGE)
     def spin(asset, p, b, y, zc, r, hy, rpm, x0=0):      # its hub: r before the mill's own middle, which stands zc behind the front; both mills are turned towards who comes

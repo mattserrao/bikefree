@@ -2,9 +2,10 @@
 """[paris treatment, 23 Dec 2026] Montmartre's own things and three sights of the boulevards, a street kit (format and helpers: tools/pittsburgh_kit.py, champs_kit.py; placed by tools/paris/montmartre.py).
   cm_basilique the Sacré-Cœur · cm_parvis its terrace, stairs and banks down to the road · cm_place the old square · cm_eglise Saint-Pierre · cm_balus the balustrade along the view
   cm_rouge the red cabaret, cm_ailes its sails · cm_moulin the wooden mill, cm_voiles its sails · cm_rotonde, cm_grille, cm_portail Parc Monceau · cm_halle the covered market · cm_theatre
+  cm_pignon0-6 the old street's end walls (ivy, painted advertisements), cm_toit0-3 the roofs of Paris below the balustrade
   cm_parasol, cm_guinguette (strings of bulbs), cm_peintre1-3, cm_etal1-2 (stalls), cm_accordeon, cm_assis1-2 (people on the steps), cm_groupe1-2, cm_chat, cm_vigne, cm_muret, cm_rempart (the vineyard and its wall)
 All look out along −z. cm_parvis and cm_place lie as the map does and are cut to the land's own height: rebuild them if the terrain is rebuilt.
-  python3 tools/paris/montmartre_kit.py      → models/paris/montmartre.json"""
+  python3 tools/paris/montmartre_kit.py      → models/paris/montmartre.json; then python3 tools/paris/pack.py"""
 import base64, gzip, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
@@ -522,19 +523,83 @@ def theatre(far):      # a theatre front against the houses, 15 m: a canopy of b
     light(m, lambda x, y, z: (.34 - .20 * min(1, abs(y - 5) / 9)), 0, AMBER, .12); return m
 
 
+# ---------------------------------------------------------------------------------------------------------------- the old street's bare sides, the roofs of Paris
+BRICK, POT, ZINC, ZINL = '#96604a', '#b8683f', '#7f8995', '#98a2ac'
+def leaves(m, x0, x1, y1, z, far, n, edge=None):      # ivy over a wall: small flat tufts, thick at the foot and along one side, thin at its rim
+    for i in range(n if not far else n // 6):
+        x, t = m.R.uniform(x0, x1), m.R.random() ** 1.25; top_ = y1 * (edge((x - x0) / (x1 - x0)) if edge else 1); y = t * top_; r = m.R.uniform(.22, .40) * (2.6 if far else 1) * (1 - .35 * t); c = tint(('#4f6f35', '#5d7f3d', '#44632f', '#6d8a42')[m.R.integers(4)], m.R.uniform(.82, 1.12)); k = len(m.V)
+        m.add([(x, y, z - .17)] + [(x + math.cos(a) * r * m.R.uniform(.75, 1.15), y + math.sin(a) * r * m.R.uniform(.75, 1.15) - .05, z - .03) for a in np.arange(6) * 1.0472], [(0, .1, -1)] + [(math.cos(a) * .6, math.sin(a) * .6 + .1, -.7) for a in np.arange(6) * 1.0472], np.array([np.clip(c * 1.15, 0, 255)] + [c * .8] * 6), [q for j in range(6) for q in (0, 1 + (j + 1) % 6, 1 + j)])
+def stack(m, x, y, z, w, h, pots, far, along=0):      # a chimney wall with its row of clay pots
+    k = len(m.V); m.box(0, 0, 0, w, h, .62, BRICK); m.box(0, h, 0, w + .16, .14, .80, OLDL)
+    for i in range(pots if not far else 0): m.lathe(-w / 2 + w * (i + .5) / pots, h + .14, 0, [(.13, 0), (.10, .5), (.13, .56), (.09, .57)], 6, tint2(POT, .9 + .2 * ((i * 7) % 3) / 2))
+    if far: m.box(0, h + .14, 0, w * .9, .45, .2, POT)
+    turn(m, k, along, x, y, z)
+def pignon(H, kind, low=0):      # the bare end wall of a house, 11 m broad: fresh plaster, corner stones, a cornice, chimneys; an old painted advertisement or ivy, two or three lit windows
+    def f(far):
+        m = M(130 + kind); W = 5.55; c = ('#cdb893', '#c9b795', '#d2bf9c', '#c4ae88')[kind % 4]; wall(m, -W, W, -1.2, H, 0, c, .80); [m.quad((q * W, -1.2, 0), (q * W, -1.2, .5), (q * W, H, .5), (q * W, H, 0), c, both=True) for q in (-1, 1)]; bx(m, -W, W, -1.2, .9, -.07, 0, OLDD)
+        for q in (-1, 1):
+            for i in range(int(H / .62) if not far else 0): w = .62 if i % 2 else .42; R(m, *sorted((q * W, q * (W - w))), .9 + i * .62, .9 + i * .62 + .56, -.035, OLDL) if .9 + i * .62 + .56 < H - .4 else None
+        def light_window(x, y, on=1):
+            R(m, x - .5, x + .5, y, y + 1.6, -.03, '#e8b060' if on else '#4f5660', .5 if on else .04, 0, '#ffdf9a' if on else None)
+            if not far: R(m, x - .03, x + .03, y, y + 1.6, -.05, '#e9e2d0'); R(m, x - .5, x + .5, y + .95, y + 1.0, -.05, '#e9e2d0'); [bx(m, x + e * .80 - .27, x + e * .80 + .27, y - .04, y + 1.64, -.08, 0, ('#4d6b5c', '#5a7486', '#7a3b34', '#4d6b5c')[kind % 4]) for e in (-1, 1)]; bx(m, x - .62, x + .62, y - .14, y, -.18, 0, OLDL, under=True)
+        if not low:
+            bx(m, -W - .1, W + .1, H - .35, H, -.28, .3, OLDL, under=True); stack(m, -2.6, H - .2, .7, 3.0, 4.2, 6, far); stack(m, 2.4, H - .2, .8, 2.2, 3.5, 4, far)
+        if kind == 1 or kind == 3 or low:
+            leaves(m, -W + .1, W - .1, H * (.92 if low else .86), 0, far, 330 if low else 700, (lambda t: .55 + .45 * math.sin(t * 3 + .6)) if low else (lambda t: .30 + .70 * max(0, 1 - 1.55 * t) + .25 * max(0, t - .7)))
+            for x, y, on in (((-1.6, 3.4, 1), (2.0, 3.4, 0)) if low else ((-2.6, H * .72, 1), (-2.6, H * .54, 0), (-2.6, H * .36, 1), (1.6, H * .80, 1), (.6, H * .22, 1))): light_window(x, y, on)
+        else:
+            T, ink, words, art = {0: ('#2f5f7c', '#f2e2ba', ('BAINS', 'DE LA', 'BUTTE'), 'sun'), 2: ('#7c2f26', '#f4dfae', ('CAFÉ', 'DU', 'MOULIN'), 'cup'), 4: ('#5b3a28', '#f3d9a4', ('CHOCOLAT', 'DU', 'SOIR'), 'moon'), 6: ('#2f5a45', '#f2e2ba', ('BAL', 'TOUS LES', 'SOIRS'), 'moon')}[kind]; x0, x1, y0, y1 = -4.5, 4.5, H * .30, H * .90; mix = lambda a, k: rgb(a) * (1 - k) + rgb(c) * k
+            R(m, x0, x1, y0, y1, -.02, mix(T, .22)); [R(m, a, b, u, v, -.035, mix(ink, .18), .05) for a, b, u, v in ((x0 + .2, x1 - .2, y0 + .2, y0 + .32), (x0 + .2, x1 - .2, y1 - .32, y1 - .2), (x0 + .2, x0 + .32, y0 + .2, y1 - .2), (x1 - .32, x1 - .2, y0 + .2, y1 - .2))]
+            h = y1 - y0; g = lambda t, y, k: write(m, t, 0, y0 + h * y, -.04, h * k, '#%02x%02x%02x' % tuple(int(v) for v in mix(ink, .10)), .10, 7.6, px=11) if not far else R(m, -3.2 * min(1, len(t) / 6), 3.2 * min(1, len(t) / 6), y0 + h * y + .2, y0 + h * (y + k) - .2, -.04, mix(ink, .35), .06)
+            g(words[0], .30, .15); g(words[1], .215, .055); g(words[2], .06, .13); cy = y0 + h * .70; r = h * .15; n = 18 if not far else 9; A = np.arange(n) * 2 * np.pi / n; disc_ = lambda x, y, r, col, z, gl=.08: m.add([(x, y, z)] + [(x + math.cos(a) * r, y + math.sin(a) * r, z) for a in A], [(0, 0, -1)] * (n + 1), col, [q for j in range(n) for q in (0, 1 + (j + 1) % n, 1 + j)], gl)
+            if art == 'sun': disc_(0, cy, r * .62, mix('#f0b84a', .1), -.05); [m.quad((math.cos(a - .09) * r * .74, cy + math.sin(a - .09) * r * .74, -.05), (math.cos(a) * r * 1.15, cy + math.sin(a) * r * 1.15, -.05), (math.cos(a) * r * 1.15, cy + math.sin(a) * r * 1.15, -.05), (math.cos(a + .09) * r * .74, cy + math.sin(a + .09) * r * .74, -.05), mix('#f0b84a', .1), .08, both=True) if 0 else m.add([(math.cos(a - .1) * r * .74, cy + math.sin(a - .1) * r * .74, -.05), (math.cos(a + .1) * r * .74, cy + math.sin(a + .1) * r * .74, -.05), (math.cos(a) * r * 1.18, cy + math.sin(a) * r * 1.18, -.05)], [(0, 0, -1)] * 3, mix('#f0b84a', .1), [0, 1, 2, 0, 2, 1], .08) for a in np.arange(14) * 2 * np.pi / 14]
+            elif art == 'moon': disc_(0, cy, r, mix('#f0c86a', .1), -.05); disc_(-r * .42, cy + r * .16, r * .86, mix(T, .22), -.06, 0); [disc_(x, y, .16, mix('#f4e6c0', .1), -.05) for x, y in ((2.4, cy + 1), (-2.8, cy + .4), (2.9, cy - .9))]
+            else: k = len(m.V); R(m, -r * .8, r * .8, cy - r * .7, cy + r * .5, -.05, mix('#f2e2ba', .1), .08); disc_(-r * 1.0, cy, r * .42, mix('#f2e2ba', .1), -.045); disc_(-r * 1.0, cy, r * .24, mix(T, .22), -.055, 0); R(m, -r * 1.3, r * 1.3, cy - r * .95, cy - r * .78, -.05, mix('#f2e2ba', .1), .08); [R(m, x, x + .12, cy + r * .62, cy + r * 1.1, -.05, mix('#f2e2ba', .3), .05) for x in (-r * .4, 0, r * .4)]
+            leaves(m, W - 2.6, W - .1, H * .62, 0, far, 170, lambda t: .25 + .75 * t); light_window(-3.6 if kind else 3.4, H * .12)
+        return m
+    return f
+GABLES = ((18.0, 0), (22.3, 1), (8.0, 1, 1), (18.0, 2), (18.0, 4), (22.5, 3), (18.0, 6))      # (height, what is on it: the ends that montmartre.py covers, in its order)
+def toit(kind):      # a Paris house seen from above: three rows of windows at most, the slate slope with its lit dormers, the zinc over it in seamed sheets, skylights, chimney walls, a pot plant; its highest point is y = 0
+    W, D = ((15, 12), (21, 12.5), (27, 13), (18, 13))[kind]
+    def f(far):
+        m = M(140 + kind); w, d = W / 2, D / 2; Z, B = -1.7, -5.2; c = ('#d3c5a6', '#cbbb9a', '#dacdb0', '#d0c0a0')[kind]      # the zinc from 0 to Z, the slate from Z to B, the walls below
+        for q in (0, 1):      # both long sides
+            k = len(m.V); a, b = d - 2.0, d - .5; ins = 1.6
+            zc = lambda i, j: tint((ZINC, ZINL)[(i + j) % 2], 1 + .05 * math.sin(i * 2.1)); n = max(3, int(W / 1.15)) if not far else 3
+            for i in range(n): x0, x1 = -w + ins * 0 + W * i / n, -w + W * (i + 1) / n; m.quad((x1, Z, -a), (x0, Z, -a), (x0, 0, 0), (x1, 0, 0), zc(i, q)); not far and m.quad((x0 - .025, Z + .05, -a), (x0 + .025, Z + .05, -a), (x0 + .025, .05, 0), (x0 - .025, .05, 0), '#5f6872', both=True)
+            m.quad((w, B, -b), (-w, B, -b), (-w, Z, -a), (w, Z, -a), '#56606d'); bx(m, -w, w, Z - .12, Z + .10, -a - .14, -a + .1, '#8b94a0', under=True); bx(m, -w - .15, w + .15, B - .32, B, -b - .42, -b, OLDL, under=True); R(m, -w, w, B - 15, B, -b + .02, c, 0, 0)
+            nb = max(2, round(W / 2.9)); lit = m.R.random((4, nb))
+            for i in range(nb):
+                x = -w + W * (i + .5) / nb; g = lit[0, i] < .62; zz = -b - .02; bx(m, x - .62, x + .62, B + .35, B + 2.35, zz, -a - .2, '#c9bfa8', under=True); R(m, x - .42, x + .42, B + .55, B + 2.1, zz - .03, '#ffc870' if g else '#59636e', .85 if g else .05, 0, '#ffe3a6' if g else None); not far and (R(m, x - .03, x + .03, B + .55, B + 2.1, zz - .05, '#efe8d6'), bx(m, x - .74, x + .74, B + 2.35, B + 2.5, zz - .12, -a - .1, ZINL, under=True))
+                for r in range(3 if not far else 2):
+                    y = B - 3.0 - r * 3.1; g = lit[1 + r, i] < .42; R(m, x - .5, x + .5, y, y + 2.1, -b - .01, '#f0b45c' if g else '#5a626a', .7 if g else .04, 0, '#ffd890' if g else None)
+                    if not far: bx(m, x - .72, x + .72, y + 2.1, y + 2.3, -b - .12, -b, OLDL, under=True); [R(m, x + e * .72 - .20, x + e * .72 + .20, y, y + 2.1, -b - .03, '#b9b3a4') for e in (-1, 1)]
+            if not far or 1: bx(m, -w, w, B - 3.2, B - 3.05, -b - .5, -b, OLDL, under=True); m.quad((w, B - 3.05, -b - .48), (-w, B - 3.05, -b - .48), (-w, B - 2.2, -b - .48), (w, B - 2.2, -b - .48), '#3a4044', both=True) if far else [bx(m, -w, w, y, y + .05, -b - .5, -b - .46, IRON) for y in (B - 2.2, B - 2.65)]
+            for i in range(2 if not far else 1): x = -w * .5 + i * w * .9 + kind * .4; t = .45; y = Z * t; z = -a * t; m.quad((x + .5, y - .42, z - .48), (x - .5, y - .42, z - .48), (x - .5, y + .16, z + .10), (x + .5, y + .16, z + .10), '#ffd890' if (i + q + kind) % 2 else '#9fb4c4', .8 if (i + q + kind) % 2 else .1, .4)
+            q and turn(m, k, 180)
+        for q in (-1, 1):      # the ends: party walls that rise into chimney walls
+            x = q * w; p = [(B - 15, -d + .5), (B - 15, d - .5), (B, d - .5), (Z, d - 2), (0, 0), (Z, -d + 2), (B, -d + .5)]; m.add([(x, y, z) for y, z in p], [(q, 0, 0)] * 7, tint('#b7a686', .95), [i for j in range(1, 6) for i in ((0, j, j + 1) if q < 0 else (0, j + 1, j))]); stack(m, x - q * .35, -1.6, -2.4, 3.4, 2.7, 6, far, 90); (kind + (q > 0)) % 2 and stack(m, x - q * .35, -1.6, 2.6, 2.6, 2.4, 4, far, 90)
+        if kind == 2: stack(m, 2.0, -.8, 1.2, 3.0, 2.0, 5, far)
+        if kind == 3:      # a corner turret under a slate bell
+            m.lathe(w - 1.2, B - 14, -d + 1.0, [(1.9, 0, c), (1.9, 14, c), (2.2, 14.1, OLDL), (2.2, 14.5, OLDL), (1.85, 14.6, '#56606d'), (1.7, 16.6, '#56606d'), (1.0, 18.4, '#56606d'), (.2, 19.6, '#8b94a0'), (.03, 21.2, '#8b94a0')], 12 if not far else 7, c); [m.box(w - 1.2 + math.cos(a) * 1.72, B - 2.6 + 1.0, -d + 1.0 + math.sin(a) * 1.72, .75, 1.6, .5, '#ffd080', math.pi / 2 - a, .75) for a in (-2.6, -1.57, -.5)]
+        if not far and kind in (0, 1): m.lathe(-w * .2, -.55, -1.0, [(.25, 0), (.30, .4)], 7, POT); m.ball(-w * .2, .2, -1.0, .45, '#58793e', 7)
+        return m
+    return f
+
+
 def main():
     L = Land(); only = sys.argv[1:]
     J = [('cm_basilique', basilique, 6000), ('cm_coupole', coupole, 6000), ('cm_flanc', flanc, 6000), ('cm_parvis', parvis(L), 900), ('cm_place', place(L), 800), ('cm_eglise', eglise, 900, 0, [14, '#ffc27a', .5]), ('cm_balus', balus, 380),
          ('cm_rouge', rouge, 1100, 0, [26, '#ff9a5c', 1.1]), ('cm_ailes', lambda f: sails(9.4, '#e8d6b0', 'x', ('#d8322c', '#f3e2bd'), f, True), 1100), ('cm_moulin', moulin, 700, 0, [13, '#ffc27a', .7]), ('cm_voiles', lambda f: sails(9.2, WOODD, 'x', ('#efe6d0', '#e2d6bc'), f, False, 1.8), 700),
          ('cm_rotonde', rotonde, 700, .7, [16, '#ffcf90', .8]), ('cm_grille', grille_or, 260), ('cm_portail', portail, 420, 0, [13, '#ffd89a', .9]), ('cm_halle', halle, 520, 0, [19, '#ffcf8a', 1.0]), ('cm_bacs1', bacs(0), 160), ('cm_bacs2', bacs(1), 160), ('cm_theatre', theatre, 640, 0, [20, '#ffc880', 1.1]),
          ('cm_parasol1', parasol('#f6efe0', '#f6efe0'), 260, .5, [6.5, '#ffcc88', .8]), ('cm_parasol2', parasol('#c8382e', '#f6efe0'), 260, .5, [6.5, '#ffcc88', .8]), ('cm_guinguette', guinguette, 420, 0, [11, '#ffc87c', .8]), ('cm_peintre1', peintre(0), 150, .6), ('cm_peintre2', peintre(1), 150, .6), ('cm_peintre3', peintre(2), 150, .6),
-         ('cm_etal1', etal(0), 260, .8, [7, '#ffcf8a', .8]), ('cm_etal2', etal(1), 260, .8, [7, '#ffcf8a', .8]), ('cm_accordeon', accordeon, 150, .6), ('cm_assis1', assis(0), 160), ('cm_assis2', assis(1), 160), ('cm_chat', chat, 120), ('cm_groupe1', groupe(0), 160), ('cm_groupe2', groupe(1), 160), ('cm_vigne', vigne, 170), ('cm_muret', muret, 220), ('cm_rempart', rempart, 260), ('cm_jardin', jardin(L), 700), ('cm_collines', collines, 20000)]
+         ('cm_etal1', etal(0), 260, .8, [7, '#ffcf8a', .8]), ('cm_etal2', etal(1), 260, .8, [7, '#ffcf8a', .8]), ('cm_accordeon', accordeon, 150, .6), ('cm_assis1', assis(0), 160), ('cm_assis2', assis(1), 160), ('cm_chat', chat, 120), ('cm_groupe1', groupe(0), 160), ('cm_groupe2', groupe(1), 160), ('cm_vigne', vigne, 170), ('cm_muret', muret, 220), ('cm_rempart', rempart, 260), ('cm_jardin', jardin(L), 700), ('cm_collines', collines, 20000)] + [(f'cm_pignon{i}', pignon(*a), 460, 0) for i, a in enumerate(GABLES)] + [(f'cm_toit{i}', toit(i), 900, 0) for i in range(4)]
     out = P('models/paris/montmartre.json')
     if only: O = json.load(open(out)); ASSETS.update(O['assets']); REACH.update(O['reach']); FOOT.update(O['foot']); GLOW.update(O['glow'])
     for q in J:
         if not only or any(q[0].startswith(o) for o in only): keep(*q)
     json.dump({'format': 'street-kit-2', 'note': 'Paris, Montmartre: tools/paris/montmartre_kit.py', 'assets': ASSETS, 'glow': GLOW, 'reach': REACH, 'foot': FOOT}, open(out, 'w'), separators=(',', ':'))
-    for n, q in ASSETS.items(): print(f'{n:14}', *[len(base64.b64decode(w['i'])) // 6 for w in q], 'triangles', len(gzip.compress(json.dumps(q).encode())) // 1024, 'KB')
+    for n, q in ASSETS.items(): print(f'{n:14}', *[len(base64.b64decode(w.get('i') or w['j'])) // 6 for w in q], 'triangles', len(gzip.compress(json.dumps(q).encode())) // 1024, 'KB')
     print(len(ASSETS), 'things,', os.path.getsize(out) // 1024, 'KB,', len(gzip.compress(open(out, 'rb').read(), mtime=0)) // 1024, 'KB zipped')
 
 
