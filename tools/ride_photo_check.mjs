@@ -4,7 +4,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'; import { join, dirname } from 'node:path'; import { fileURLToPath } from 'node:url';
 import { serve, findChrome } from './lib/harness.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), arg = (k, d) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : d);
-const id = arg('--route', 'pghoakland'), at = arg('--at', '1200').split(',').map(Number), out = arg('--out', '/tmp/photos'), [width, height] = arg('--size', '1280x720').split('x').map(Number); mkdirSync(out, { recursive: true });
+const id = arg('--route', 'pghoakland'), ridden = +arg('--ridden', 0), at = arg('--at', '1200').split(',').map(Number), out = arg('--out', '/tmp/photos'), [width, height] = arg('--size', '1280x720').split('x').map(Number); mkdirSync(out, { recursive: true });
 const { server } = await serve(ROOT), { chromium } = await import('playwright-core'), browser = await chromium.launch({ executablePath: findChrome(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await (await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block', acceptDownloads: true })).newPage(); page.setDefaultTimeout(600000);
 const fails = [], ok = (c, m) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}`); if (!c) fails.push(m); }, errors = []; page.on('pageerror', (e) => errors.push(e.message));
@@ -16,8 +16,9 @@ console.log(`${await page.evaluate(() => `${window.bikefree.session.route.name},
 const taken = () => page.evaluate(async () => { const p = (await import('/js/app/ride-photo.js')).ridePhoto(); return p && { spot: p.spot, name: p.name, kb: Math.round(p.blob.size / 1024), rank: p.rank }; });
 for (const m of at) {
   const v = 8.3, go = (d, sp) => page.evaluate(({ d, sp }) => { const { session } = window.bikefree; session.routeOffset = session.distanceM + session.routeStart - d; session.demoSpeedMps = sp; if (!session.running) session.start(); }, { d, sp });
+  if (ridden) await page.evaluate((r) => { const { session } = window.bikefree, d = r - session.distanceM; if (d > 0) { session.distanceM += d; session.routeOffset -= d; } }, ridden);
   await go(m - 45, 0); await page.waitForTimeout(12000); await go(m - 45, v);
-  await page.waitForFunction((d) => window.bikefree.session.routePos > d + 6, m, { polling: 100 }); await page.waitForTimeout(1200); console.log(`past ${m} m:`, JSON.stringify(await taken()));
+  await page.waitForFunction((d) => { const { session } = window.bikefree, q = session.routePos, T = session.route.total; return d > T ? q > d - T + 6 && q < 900 : q > d + 6; }, m, { polling: 100 }); await page.waitForTimeout(1200); console.log(`past ${m} m:`, JSON.stringify(await taken()));
 }
 const p = await taken(); ok(p && p.kb > 30, 'a photo was taken');
 await page.evaluate(async () => (await import('/js/app/summary.js')).openSummary('Ride summary')); await page.waitForTimeout(1500);
