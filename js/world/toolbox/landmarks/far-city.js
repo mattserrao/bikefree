@@ -93,10 +93,10 @@ export class FarCity {
             float h = hw21(c + vFcSeed * 91.7), px = max(fwidth(q.x), fwidth(q.y));
             float pane = smoothstep(.16, .2, f.x) * (1. - smoothstep(.8, .84, f.x)) * smoothstep(.28, .32, f.y) * (1. - smoothstep(.78, .82, f.y));
             float lit = mix(step(.6, h) * pane, .16, smoothstep(.35, 1.1, px));
-            totalEmissiveRadiance += mix(vec3(1., .74, .42), vec3(.86, .92, 1.), step(.86, h)) * lit * uDusk;
+            totalEmissiveRadiance += mix(vec3(1., .74, .42), vec3(.86, .92, 1.), step(.86, h)) * lit * uDusk${cfg.duskU ? ' * vec3(.42, .36, .28)' : ''};
           }`);
       };
-      this.material.customProgramCacheKey = () => `${key ? key() : ''}-fc-dusk`;
+      this.material.customProgramCacheKey = () => `${key ? key() : ''}-fc-dusk${cfg.duskU ? '-live' : ''}`;
     }
     this.geometry = blockGeometry(!!cfg.mansard);
     const mesh = new THREE.InstancedMesh(this.geometry, this.material, Math.max(1, blocks.length));

@@ -6,7 +6,9 @@ def apply(S, api):
     END = api['END']
     CB = S['cityBlocks']
     # the lamps' and shop fronts' light on the street, all following one evening (toolbox/city/live-light.js); lightHighM: the Butte stands 100 m over the river
-    CB.update(live=True, streetLight=1.25, nightGlow=.42, lightHighM=[25, 112], treeLight=.36, litK=1.7, roadFill={'min': .62, 'r': 13, 'color': '#ffcb92'})
+    CB.update(live=True, streetLight=1.25, nightGlow=.42, lightHighM=[25, 112], treeLight=.58, litK=1.7, roadFill={'min': .44, 'r': 13, 'color': '#ffcb92'})
+    CB['lightSpots'] = [{'lat': 48.86103, 'lon': 2.33585, 'r': 95, 'p': .75}, {'lat': 48.8616, 'lon': 2.3345, 'r': 60, 'p': .5}, {'lat': 48.86547, 'lon': 2.32113, 'r': 105, 'p': .5}, {'lat': 48.87378, 'lon': 2.29504, 'r': 90, 'p': .55}]
+    S['raceDay']['noGantryM'] = [15800]      # (nothing between the sprint and the Arc but the line itself)
     CB.update(reachM=600, reachFree=[[3500, 5450]])      # (blocks off the ride are drawn 600 m away, those along it 1,200; everything from the Butte)
     S['description'] = S['description'].replace('A gold July evening.', 'It sets out in late gold, the sun goes down on the Butte, and the last kilometres are ridden under the lamps.')
     # nine jets over the last straight, from behind the rider to the Arc and beyond, their colours left hanging over the finish

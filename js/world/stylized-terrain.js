@@ -425,7 +425,7 @@ export class StylizedTerrain {
         H.addGlows = (list, name) => { const geo = own(new THREE.PlaneGeometry(1, 1)), col = new Float32Array(list.length * 3), c = new THREE.Color(), im = new THREE.InstancedMesh(geo, H.glowMaterial ||= own(M.cityGlowMaterial(night)), list.length), m = new THREE.Matrix4(), q0 = new THREE.Quaternion(); list.forEach((e, i) => { im.setMatrixAt(i, m.compose(new THREE.Vector3(e.x, e.y, e.z), q0, new THREE.Vector3(e.size || 3, e.size || 3, e.size || 3))); c.set(e.color || '#ffe2b0').toArray(col, i * 3); if (light && (e.size || 3) < 5) light.spot(e.x, e.z, 9, e.color, .8); }); geo.setAttribute('aGlow', new THREE.InstancedBufferAttribute(col, 3)); im.computeBoundingSphere(); im.name = name; im.renderOrder = 5; this.group.add(im); return im; };
         this.glasshouses = yield* g.buildGlasshousesJob(H);
       }
-      if (CB.live && light) { let l = null; yield { wait: import('./toolbox/city/live-light.js').then((x) => { l = x; }) }; l.feedLamps(light, { list: this.streetList, kit: kitData, placed: this._routePlace, frameAt: (s) => this.landscape.frameAt(s), end: this.route.turnS || this.route.dist.at(-1), fill: CB.roadFill, side: this.avenue?.side, floorAt }); for (const k of [this.streetKit, this.movers?.kit, this.trafficKit]) l.liveKit(k?.material, this.duskU); }
+      if (CB.live && light) { let l = null; yield { wait: import('./toolbox/city/live-light.js').then((x) => { l = x; }) }; l.feedLamps(light, { list: this.streetList, kit: kitData, placed: this._routePlace, frameAt: (s) => this.landscape.frameAt(s), end: this.route.turnS || this.route.dist.at(-1), fill: CB.roadFill, side: this.avenue?.side, spots: (CB.lightSpots || []).map((q) => ({ ...q, ...toLocal(q.lat, q.lon) })), floorAt }); for (const k of [this.streetKit, this.movers?.kit, this.trafficKit]) l.liveKit(k?.material, this.duskU); }
       if (light) { light.ground(floorAt); this.streetLight = light.bake(); }
     }
     // [shared rocks, 19 Dec 2026] stones standing out of the steep ground beside the road (toolbox/landscape/crags.js)
@@ -654,7 +654,7 @@ export class StylizedTerrain {
     import('./toolbox/roadside/segment-arches.js').then(async ({ SceneSegmentArches, loadSegmentsFile }) => {
       const doc = await loadSegmentsFile(id);
       if (!doc?.segments?.length || this.disposed || !this.landscape.frameAt) return;
-      const rd = this.config.raceDay, skipM = rd ? [...(rd.kom || []).map((k) => k.atM), rd.finishM ?? (this.route.turnS || this.route.total) - 40] : [];
+      const rd = this.config.raceDay, skipM = rd ? [...(rd.noGantryM || []), ...(rd.kom || []).map((k) => k.atM), rd.finishM ?? (this.route.turnS || this.route.total) - 40] : [];
       this.segmentArches = new SceneSegmentArches(this.group, this.landscape, doc, { skipM, acrossM: this._across });
     }).catch(() => {});
   }
