@@ -76,7 +76,7 @@ export class GreatTrees {
         fragmentShader: `#include <common>\n#include <logdepthbuf_pars_fragment>\nvarying vec3 vC; varying float vA;
           void main() {\n#include <logdepthbuf_fragment>\nfloat r = length(gl_PointCoord - .5) * 2.; if (r > 1.) discard; float core = smoothstep(.34, .10, r), halo = pow(1. - r, 2.6) * .6; gl_FragColor = vec4((mix(vC, vec3(1., .95, .86), core * .4) * core * 1.5 + vC * halo) * vA, 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
       const bulbs = new THREE.Points(G.bulbs, pm); bulbs.name = 'Great tree lights'; bulbs.renderOrder = 7; bulbs.userData.bake = false; const o = new THREE.Group(); o.position.set(q.x, q.y, q.z); o.rotation.y = q.yaw || 0; o.add(tree, bulbs); this.group.add(o); releaseAfterUpload(G.bulbs);
-      this.items.push({ ...q, o, uWave, tree, bulbs, p: q.moment ? 0 : 1, on: null, reach: q.reach ?? (q.h > 26 ? 1500 : 620) });
+      this.items.push({ ...q, o, uWave, tree, bulbs, p: q.moment ? 0 : 1, on: null, reach: q.reach ?? (q.h > 26 ? 1500 : 380) });
     }
   }
   /** s: the rider's metre on the lap. */
