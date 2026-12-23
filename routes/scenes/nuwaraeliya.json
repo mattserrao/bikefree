@@ -16,7 +16,7 @@
   "lighting": {"windowM": 6000, "baked": "morning", "sun": {"elev": 24, "az": 96}, "shade": [1, 0.62], "tune": {"elev": 24, "az": 96, "top": "#4a86c4", "horizon": "#dfe6dc", "sun": "#ffe6bc", "hemiSky": "#eaeee6", "hemiGround": "#8a9a66", "hemiI": 1.75, "sunI": 3.1, "exposure": 1.12}},
   "osm": {"corridorM": 2600, "tileDeg": 0.02, "buildingRelations": true},
   "palette": {"grass": "#6f9440", "meadow": "#7fa24a", "rock": "#77726a", "cliff": "#66675a", "snow": "#f5f7f9", "water": "#5a7a78", "shallowWater": "#8aa094", "forest": "#335c34", "canopy": "#2b5230", "sand": "#a89272", "farTint": "#8ea2b4", "farTintAmount": 0.2, "ice": "#dfe9ef", "scree": "#8f8272", "cutRock": "#86705a", "burn": "#a6a196", "fireweed": "#c4669c", "shrub": "#4a6a3a", "hay": "#9aa65a", "farmland": "#86a83f", "village": "#a0917c", "villageAmount": 0.6, "alpineScree": 0.25, "turfNeutral": 0.3},
-  "places": {"buildingsM": 950, "liftsM": 0, "powerM": 300, "landcoverCellM": 20, "footprints": ["osm"], "landcover": "worldcover", "streets": true, "trimM": 5.6, "recast": [{"from": [1], "to": 12, "toM": 15900, "keep": 0.06, "patchM": 210}, {"from": [13, 6, 5], "to": 12, "toM": 15900, "keep": 0.22, "patchM": 160, "seed": 6}]},
+  "places": {"buildingsM": 950, "liftsM": 0, "powerM": 300, "landcoverCellM": 20, "footprints": ["osm"], "landcover": "worldcover", "streets": true, "trimM": 5.6, "recast": [{"from": [1], "to": 12, "toM": 15900, "keep": 0.06, "patchM": 210}, {"from": [13, 6, 5], "to": 12, "toM": 15900, "keep": 0.22, "patchM": 160, "seed": 6}], "none": [[7.04293, 80.697906, 40], [7.042322, 80.698435, 30], [7.024202, 80.719521, 40], [7.045758, 80.69666, 40], [6.976589, 80.76431, 7], [6.976469, 80.764848, 7]]},
   "placeLodM": [140, 420],
   "post": true,
   "realHorizon": false,

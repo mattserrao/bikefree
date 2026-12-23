@@ -391,10 +391,10 @@ export const MAPS = {
   },
   nuwaraeliya: {
     kind: 'scene', name: 'Tea Country', banner: US,
-    climbs: [{ name: "Ramboda", sub: 'The falls to the top of the road', fromM: 800, toM: 17690, slackM: 300 }, { name: "Labookellie", sub: 'Through the tea to the top', fromM: 10850, toM: 17690, slackM: 300 }],
+    climbs: [{ name: "Ramboda", sub: 'The falls to the top of the road', fromM: 800, toM: 17690, slackM: 300 }, { name: "Labookellie", sub: 'Through the tea to the top', fromM: 9450, toM: 17690, slackM: 300 }],
     achievements(ctx) {
       const A = [], { sets } = ctx, c = seg(ctx, "Ramboda");
-      sets.tea = [['ramboda', "Ramboda", 100], ['labookellie', "Labookellie", 10848], ['top', "The top of the road", 17692]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      sets.tea = [['ramboda', "Ramboda", 100], ['labookellie', "Labookellie", 9450], ['top', "The top of the road", 17692]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
       A.push({ id: 'tea', name: "High grown", description: 'Ride past Ramboda and Labookellie to the top of the road', icon: 'landmark', criteria: visit('tea') });
       if (c) { A.push({ id: 'climb', name: "First flush", description: 'Climb from Ramboda to the top of the road', icon: 'kom', criteria: c }); A.push({ id: 'climb-70', name: "Hill train", description: 'Climb from Ramboda to the top of the road in under 70 minutes', icon: 'kom', criteria: { ...c, maxS: 4200 } }); }
       return [...A, ...japanStage(ctx, 'Nuwara Eliya', 'Ride through the tea to the line in Nuwara Eliya'), ...standardAchievements(ctx, { name: 'Tea Country', ride: 20, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the hill country' })];
@@ -424,12 +424,12 @@ export const MAPS = {
   },
   kotor: {
     kind: 'scene', name: 'Kotor', banner: US,
-    climbs: [{ name: "Kotor serpentine", sub: 'The bay to Krstac', fromM: 400, toM: 14500, slackM: 300 }, { name: "The twenty-five", sub: 'The numbered hairpins', fromM: 4870, toM: 14500, slackM: 300 }],
+    climbs: [{ name: "Kotor serpentine", sub: 'From the bay to the edge of the plateau', fromM: 400, toM: 14500, slackM: 300 }, { name: "The twenty-five", sub: 'The numbered hairpins', fromM: 760, toM: 14000, slackM: 300 }],
     achievements(ctx) {
       const A = [], { sets } = ctx, c = seg(ctx, "Kotor serpentine");
-      sets.boka = [['kotor', "Kotor", 100], ['first', "The first hairpin", 4868], ['krstac', "Krstac", 14505]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      sets.boka = [['kotor', "Kotor", 100], ['first', "The first hairpin", 780], ['krstac', "Krstac", 17770]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
       A.push({ id: 'boka', name: "Up from the bay", description: 'Ride from Kotor through the hairpins to Krstac', icon: 'landmark', criteria: visit('boka') });
-      if (c) { A.push({ id: 'climb', name: "Twenty-five", description: 'Climb the hairpins from Kotor to Krstac', icon: 'kom', criteria: c }); A.push({ id: 'climb-60', name: "Before the buses", description: 'Climb the hairpins from Kotor to Krstac in under 60 minutes', icon: 'kom', criteria: { ...c, maxS: 3600 } }); }
+      if (c) { A.push({ id: 'climb', name: "Twenty-five", description: 'Climb the twenty-five hairpins from Kotor to the edge of the plateau', icon: 'kom', criteria: c }); A.push({ id: 'climb-60', name: "Before the buses", description: 'Climb the twenty-five hairpins from Kotor to the edge of the plateau in under 60 minutes', icon: 'kom', criteria: { ...c, maxS: 3600 } }); }
       return [...A, ...japanStage(ctx, 'Njeguši', 'Ride up the hairpins to the line in Njeguši'), ...standardAchievements(ctx, { name: 'Kotor', ride: 20, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the Boka' })];
     },
   },

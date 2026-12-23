@@ -26,7 +26,7 @@ const WIND = /* glsl */`vec3 blow(vec2 p, float t, float k){ float g = texture2D
 export class Patch {
   constructor(o, land, noise) {
     if (o.grid) o.count = Math.floor(o.span / o.grid) ** 2; const g = this.g = o.build.geo(new THREE.InstancedBufferGeometry()), r = rng(o.seed), n = o.count; Object.assign(this, { o, land, noise, n, share: 1 });
-    this.rnd = new Float32Array(n * 4); for (let i = 0; i < n * 4; i++) this.rnd[i] = r(); if (o.grid) { const m = Math.round(Math.sqrt(n)); for (let i = 0; i < n; i++) { this.rnd[i * 4] = (i % m + .5 + (this.rnd[i * 4] - .5) * .7) / m; this.rnd[i * 4 + 1] = (Math.floor(i / m) + .5 + (this.rnd[i * 4 + 1] - .5) * .7) / m; } }   // (grid: evenly spread, `grid` m apart)
+    this.rnd = new Float32Array(n * 4); for (let i = 0; i < n * 4; i++) this.rnd[i] = r(); if (o.grid) { const m = Math.round(Math.sqrt(n)); for (let i = 0; i < n; i++) { this.rnd[i * 4] = (i % m + .5 + (this.rnd[i * 4] - .5) * .7) / m; this.rnd[i * 4 + 2] *= .04; this.rnd[i * 4 + 1] = (Math.floor(i / m) + .5 + (this.rnd[i * 4 + 1] - .5) * .7) / m; } }   // (grid: evenly spread, `grid` m apart, and none left out by chance)
     this.cell = new Int32Array(n * 2).fill(-99999); this.d = new Float32Array(n * 10); this.k = new Float32Array(n);
     this.A = [4, 4, 2].map((w, i) => { const b = new THREE.InstancedBufferAttribute(new Float32Array(n * w), w); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(['aP', 'aQ', 'aG'][i], b); return b; });
     const S = o.span.toFixed(1), mat = lit(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .6 }), { key: `plant-${o.name}`, vcommon: true,
