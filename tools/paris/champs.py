@@ -24,7 +24,7 @@ def apply(S, api):
 
     # ---- the ground: level before the palaces and at the corner by them, lower under the island at the square's mouth and the place of the gilded rider (after changing these: python3 tools/build_terrain_grid.py paris, then the kit)
     LV = S['terrainBuild'].setdefault('levels', []); up = lambda x, y, b, ln, hw, lv: LV.append([*ll(x, y), b, ln, hw, lv])
-    up(47, 868, 115.7, 62, 24, 35.5); up(112, 836, 115.7, 262, 29, 36.6); up(-38, 958, 116, 78, 13, 32.4)
+    up(14, 826, 115.7, 48, 47, 36.0); up(57, 847, 115.7, 62, 47, 35.6); up(112, 836, 115.7, 262, 29, 36.6); up(-38, 958, 116, 78, 13, 32.4)
     for q in S['avenue']['stretches']:      # (the setts run up to that island from both ways: no pavement of the road's own there)
         if q['fromM'] in (11905, 14840): q.update(left=10.6, walkL=0, beyondL='none')
     for q in S['raceDay']['crowd']:
@@ -39,12 +39,14 @@ def apply(S, api):
                       row(9790, 10090, 31, scale=.72, clear=mouths, e=8), row(425, 500, 31, scale=.72, clear=mouths, e=8), {'fromM': 14760, 'toM': 14860, 'ring': [ll(*q) for q in ((72, 868), (52, 884), (20, 897), (-60, 900), (-60, 850), (60, 846))], 'spacingM': 13, 'species': list(G), 'scale': .85}, row(12010, 12110, 26, G, rows=3, rowM=9, scale=.85)]
 
     # ---- the Étoile
-    g = 58.2; put('ch_star', *ARC, 0, g); put('ch_arc', *ARC, 116.2, g + .30, scale=1.8)
+    line = K.Ride().g.q; g = 58.2; put('ch_star', *ARC, 0, g); put('ch_arc', *ARC, 116.2, g + .30, scale=1.8)
     up = lambda x: g + K.TILT(x - ARC[0], 0) + .02
     for b in MOUTHS:
         p = ring(b, 52.4); put('ch_flag', *p, b + 60, up(p[0])); p = ring(b + 15, 50.6); put('ch_bed', *p, b + 15, up(p[0]))
         for d in (6.5, 23.5): p = ring(b + d, 52.6); put('ch_lamp', *p, b + d, up(p[0]))
-        for d in (9.5, 20.5): p = ring(b + d, 86); put('ch_lamp', *p, b + d)
+        for d in (9.5, 20.5):
+            p = ring(b + d, 86)
+            if min(math.dist(p, q) for q in line) > 16: put('ch_lamp', *p, b + d)      # (none where the ride comes in or leaves: they stood on the setts)
     # ---- the tower, and the Grand Palais behind the gardens
     put('ch_eiffel', *EIFFEL, 44, 33, scale=1.6); put('ch_palais', *gp, 93, L(*gp) + .4, 11400, scale=1.18)
 
@@ -87,9 +89,9 @@ def apply(S, api):
     # 13,560-13,640 right: the small square after the palace's arch, a gilded rider in it, lamps, flowers, a café
     items.append(it('ch_rider', 13576, 'right', lat=17, r=3, face='along', rot=180, scale=1.15)); items += [it('ch_bed', m, 'right', lat=l, r=2, rot=t) for m, l, t in ((13568, 13.4, 0), (13584, 13.4, 0), (13566, 21.5, 0), (13588, 23, 0))]
     items += [it('ch_lamp', m, 'right', lat=l, r=.6) for m, l in ((13562, 11), (13576, 10.5), (13592, 11), (13570, 26), (13586, 28))] + [it('ch_flag', m, 'right', lat=9.6, r=.4, scale=.7) for m in (13569, 13584)]
-    S['streetPeople']['zones'] += [z(13562, 13632, side='right', per100=40, walk=[1, 14])]
+    S['streetPeople']['zones'] += [z(13562, 13632, side='right', per100=40, walk=[1, 14]), z(430, 520, side='right', per100=34, walk=[1, 9])]
     # ---- the avenue: cafés under their canopies, flags, people out for the evening
-    for a, b in ((60, 400), (10160, 11110), (15500, END - 30)):
+    for a, b in ((60, 378), (10160, 11110), (15500, END - 30)):
         k_ = 0
         for m in range(a, b, 11):      # (two side by side, then a gap to walk through)
             if any(abs(m - x) < 9 for x in (220, 10300, 10700, 11100, 15700, 15900)): continue

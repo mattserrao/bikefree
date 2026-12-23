@@ -359,7 +359,8 @@ def wedge(L):      # between the two ways of the avenue at the square's mouth: o
                 a, b = np.array(W(i, t)), np.array(W(i + 1, t)); w = .35
                 for j in range(4 if not far else 2):
                     k = 4 if not far else 2; u, v = a + (b - a) * j / k, a + (b - a) * (j + 1) / k; c = (u + v) / 2; yaw = math.atan2(-(v - u)[2], (v - u)[0]); m.box(c[0], c[1] - .2, c[2], np.linalg.norm(v - u) + .05, .8, .7, GREEN if j % 2 else '#35583f', yaw=yaw)
-                    for q in (-1, 1): z = c + np.array([math.sin(yaw), 0, math.cos(yaw)]) * q * .9; m.lathe(z[0], z[1], z[2], [(.2, 0), (.62, .28), (.05, .5)], 6 if not far else 4, ('#4a62c0', WHITE, '#d8404a')[i % 3], .16)
+                    for q in (-1, 1):
+                        for e in (range(4) if not far else (1.5,)): z = u + (v - u) * (e + .5) / 4 + np.array([math.sin(yaw), 0, math.cos(yaw)]) * q * (.72 + .16 * (int(e) % 2)); m.lathe(z[0], z[1], z[2], [(.1, 0), (.27 if not far else .5, .22), (.03, .42)], 5 if not far else 4, ('#4a62c0', WHITE, '#d8404a')[i % 3], .16)
         for i, e in ((0, W(0, 0)), (n - 1, W(n - 1, 0))): a, b = W(i, 0), W(i, 1); m.quad(a, b, (b[0], b[1] - 1.8, b[2]), (a[0], a[1] - 1.8, a[2]), KERB, .05, both=True)
         return m
     return f
@@ -508,7 +509,8 @@ def wheel(far):      # the big wheel at the Tuileries' gate: seventy metres of w
 def main():
     L = Land(); only = sys.argv[1:]
     keep('ch_arc', arc, 2600, 0, [44, '#ffcf8a', 1.0]); keep('ch_star', star, 700); keep('ch_bed', bed, 260, .3); keep('ch_lamp', lamp, 420, .5, [19, '#ffe0b0', 1.1]); keep('ch_rostral', rostral, 460, .8, [17, '#ffe0b0', 1.05]); keep('ch_flag', flag, 380, .1); keep('ch_banner', banner, 220)
-    keep('ch_terrace', terrace(0), 260, .7, [9, '#ffc88a', 1.0]); keep('ch_rail', rail, 330); keep('ch_wedge', wedge(L), 500); keep('ch_rider', rider, 420, .7, [8, '#ffcf8a', .9])
+    keep('ch_terrace', terrace(0), 260, .7, [9, '#ffc88a', 1.0]); keep('ch_rail', rail, 330); keep('ch_wedge', lambda far: wedge(L)(0), 500)      # (its middle lies far from it: the full model at every distance)
+    keep('ch_rider', rider, 420, .7, [8, '#ffcf8a', .9])
     keep('ch_obelisk', obelisk, 1300, 0, [15, '#ffcf8a', 1.0]); keep('ch_fountain', fountain, 640, 0, [19, '#bfeee6', .9]); keep('ch_city', city, 520, .8, [8, '#ffcf8a', .8]); keep('ch_isles', isles(L), 700); keep('ch_lines', lines(L), 420); keep('ch_hotel', hotel, 1000, 0, [34, '#ffcf8a', .8])
     keep('ch_eiffel', eiffel, 9000); keep('ch_sparkle', sparkle, 9000); keep('ch_palais', palais, 1500); keep('ch_wheel', wheel, 2600, 0, [30, '#dfe9ff', .8])
     out = P('models/paris/champs.json'); json.dump({'format': 'street-kit-2', 'note': 'Paris, the Champs-Élysées: tools/paris/champs_kit.py', 'assets': ASSETS, 'glow': GLOW, 'reach': REACH, 'foot': FOOT}, open(out, 'w'), separators=(',', ':'))
