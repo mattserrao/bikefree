@@ -63,3 +63,9 @@ export function riverLights(material, { plan, baked = null, level, toLocal, cfg 
     .replace(anchor('vec3 color = mix(body, refl, k);'), `vec3 color = mix(body * .35, refl, k);${ice ? ICE : ''}`);
   material.needsUpdate = true; return t;
 }
+/** [london treatment, 23 Dec 2026] "day": ["#top", "#horizon"]: a ride that sets out in the sun: the river holds that sky first and goes over to "sky", its lit windows with it, as the evening comes (dusk() → 0–1). */
+export function followEvening(material, cfg, dusk) {
+  const U = material.uniforms, C = (h) => new THREE.Color(h), k = cfg.k ?? 1, at = () => { const d = Math.max(0, Math.min(1, ((dusk() ?? 1) - .25) / .6)); return d * d * (3 - 2 * d); };
+  for (const [n, a, b] of [['uRlTop', C(cfg.day[0]), U.uRlTop.value], ['uRlHor', C(cfg.day[1]), U.uRlHor.value]]) { const c = new THREE.Color(); U[n] = { get value() { return c.lerpColors(a, b, at()); } }; } U.uRlK = { get value() { return k * (.06 + .94 * at()); } }; const box = U.uRlBox.value, none = new THREE.Vector4(1e7, 1e7, box.z, box.w); U.uRlBox = { get value() { return at() < .12 ? none : box; } };      // (by day nothing on the banks is lit: the picture of them would lie black in the water)
+  material.uniformsNeedUpdate = true;
+}
