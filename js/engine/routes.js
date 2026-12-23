@@ -1,5 +1,6 @@
 // The routes' own touches in the engine, on top of what each scene says (place.js): look (light), ground, under (what grows),
 // rockKind, green, road, lake (water, shallow, gain: how bright, mirror 0–1), swap (a planted name → another kind of tree), treeTopM (no tree higher), ground.rugged (land-kinds.js). Every scenic route rides in it, but the ones named in CLASSIC_ONLY.
+import { phoneTest } from './phone-test.js';
 /** [new regions] Limestone towers over a plain: n of them along the road from a to b, on both sides, none nearer than `near`. */
 const karst = (seed, a, b, n, near = 130) => { let q = seed; const r = () => ((q = (q * 16807) % 2147483647) - 1) / 2147483646; return Array.from({ length: n }, () => { const far = r() ** 1.6, h = 45 + r() * 120; return { atM: Math.round(a + r() * (b - a)), side: Math.round((r() < .5 ? -1 : 1) * (near + far * 1100)), h: Math.round(h), w: Math.round(h * (.55 + r() * .5)) }; }); };
 export const ENGINE_ROUTES = {
@@ -87,9 +88,9 @@ export const ENGINE_ROUTES = {
 };
 /** Not redrawn here: the city ride-throughs with builders of their own, and Pittsburgh's Christmas lap (its second route, pghoakland, is made for the engine). */
 export const CLASSIC_ONLY = { has: (id) => /^(osnabrueck|pittsburgh|pgh(?!oakland))/.test(id) };
-/** Whether this ride is drawn by the engine: on computers, unless the rider chose Classic (Settings, the pause menu, or ?engine=classic). */
+/** Whether this ride is drawn by the engine: on computers, unless the rider chose Classic; on a phone only as a test (Settings, the pause menu, or ?engine=classic). */
 export function engineFor(route, settings) {
   const id = route?.id, ask = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('engine'); } catch { return null; } })(), ua = globalThis.navigator?.userAgent || '', phone = /iPhone|iPad|iPod|Android|Mobile/.test(ua) || (/Macintosh/.test(ua) && (globalThis.navigator?.maxTouchPoints || 0) > 1);
   if (!id || CLASSIC_ONLY.has(id) || !(route.sceneUrl || route.scene)) return false; if (ask === 'classic') return false; if (ask === 'new') return true;
-  return !phone && settings?.engine !== 'classic';
+  return phone ? phoneTest(id, settings) : settings?.engine !== 'classic';   // (a phone: only as a test its rider switched on, phone-test.js)
 }

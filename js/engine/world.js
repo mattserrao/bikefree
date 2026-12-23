@@ -23,6 +23,7 @@ import { Picture } from './post.js';
 import { looksFor, groundFor, underFor } from './place.js';
 import { ENGINE_ROUTES } from './routes.js';
 import { adopt } from './adopt.js';
+import { MOBILE } from '../world/graph/device.js';
 import { avenueShade } from './avenue-shade.js';
 import { nearOnly } from './split.js';
 import { makeUnder, pavedFor } from './under.js';
@@ -34,7 +35,7 @@ import { Props } from './props.js';
 import { Beasts } from './beasts.js';
 
 /** dens: plants and people; far: the shadows' reach (m); every: the far shadows drawn every so many frames; reach: how far off a street's small things stand, of High's; px: pixels at 100 % at the most (else tiers.js). */
-export const LEVEL = { low: { samples: 0, shadow: 1024, dens: .3, far: 120, every: 4, reach: 1 }, balanced: { samples: 4, shadow: 2048, dens: .7, far: 140, every: 4, reach: .8, px: 1.6e6 }, high: { samples: 4, shadow: 3072, dens: 1, far: 210, every: 2, reach: 1 } };
+export const LEVEL = { low: { samples: 0, shadow: 1024, dens: .3, far: 120, every: 4, reach: MOBILE ? .8 : 1, ...(MOBILE ? { px: .9e6 } : {}) }, balanced: { samples: 4, shadow: 2048, dens: .7, far: 140, every: 4, reach: .8, px: 1.6e6 }, high: { samples: 4, shadow: 3072, dens: 1, far: 210, every: 2, reach: 1 } };
 /** What a computer still too slow gives up, a step at a time (_ease): the costliest first. Each step holds what the ones before it did. */
 const EASE = [{}, { every: 4, far: .62, shadow: 2048 }, { every: 6, far: .5, shadow: 1536, reach: .62, dens: .7 }, { every: 6, far: .45, shadow: 1024, reach: .5, dens: .35, noAO: true }];
 /** The classic parts the engine draws itself (a mesh or a group whose name starts so is not shown). */

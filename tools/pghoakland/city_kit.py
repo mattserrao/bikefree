@@ -240,15 +240,15 @@ def mill_furnace(far):      # a blast furnace: its stoves in a row, the stack wi
         m.lathe(fx, y, 4, [(r, 0), (r, .22), (.5, .24)], 8, '#c3cede'); m.lathe(fx, y + 1.0, 4, [(r, 0), (r, .1)], 8, steel); [m.ball(fx + np.cos(a) * r, y + 1.5, 4 + np.sin(a) * r, .26, '#ffe6b8', 5, 1) for a in np.arange(4) * np.pi / 2 + .4]
         for a in np.arange(4) * np.pi / 2 + np.pi / 4: m.rod((fx + np.cos(a) * 6.6, -3, 4 + np.sin(a) * 6.6), (fx + np.cos(a) * 5.0, 33, 4 + np.sin(a) * 5.0), .28, .22, 4, steel) if y < 16 else None
     m.box(fx, 31, 4, 6.4, 5.4, 6.4, steel, snow=.35); m.quad((fx + 2.4, 32.4, .75), (fx - 2.4, 32.4, .75), (fx - 2.4, 34.6, .75), (fx + 2.4, 34.6, .75), '#ffc06a', .9, both=True); m.ball(fx, 38.2, 4, .5, '#ff4a30', 6, 1)
-    a, b = np.array([fx + 26, 0, 4.]), np.array([fx + 1, 35.5, 4.])      # the skip bridge
-    for z in (-1.4, 1.4):
-        for dy in (0, 2.0): m.rod(a + [0, dy, z], b + [0, dy, z], .2, .2, 4, steel)
+    a, b = np.array([fx + .5, 0, 32.]), np.array([fx + .5, 35.5, 6.])      # the skip bridge, up from behind
+    for x in (-1.4, 1.4):
+        for dy in (0, 2.0): m.rod(a + [x, dy, 0], b + [x, dy, 0], .2, .2, 4, steel)
         n = 11 if not far else 5
-        for i in range(n): p, q = a + (b - a) * i / n, a + (b - a) * (i + 1) / n; m.rod(p + [0, 0, z], q + [0, 2, z], .1, .1, 3, steel)
-    for t in (.33, .66): p = a + (b - a) * t; [m.rod((p[0], -3, 4 + z), (p[0], p[1], 4 + z), .3, .25, 4, steel) for z in (-1.4, 1.4)]
+        for i in range(n): p, q = a + (b - a) * i / n, a + (b - a) * (i + 1) / n; m.rod(p + [x, 0, 0], q + [x, 2, 0], .1, .1, 3, steel)
+    for t in (.33, .66): p = a + (b - a) * t; [m.rod((p[0] + x, -3, p[2]), (p[0] + x, p[1], p[2]), .3, .25, 4, steel) for x in (-1.4, 1.4)]
     pipe = [(fx - 1, 33, 4), (fx - 8, 36, 5), (4.5, 29, 6), (4.5, 6, 6)]; [m.rod(p, q, .95, .95, s // 2, '#6b463c') for p, q in zip(pipe, pipe[1:])]; [m.ball(*p, 1.0, '#6b463c', 8) for p in pipe[1:3]]; m.rod((-20, 8.6, 7.8), (8, 8.6, 7.8), .8, .8, 8 if not far else 5, '#6b463c'); m.lathe(4.5, -1, 6, [(3.0, 0.0), (3.0, 9.0), (1.0, 12.0)], s, steel)
     m.snowtop(.9, .5); return flood(m, lambda y: .06 + .36 * max(0, 1 - max(0, y) / 26) ** 1.2, '#e89a70', .3)
-def furnace_strings(): return [{'pts': [[40, 2.2, 2.5], [15, 37.6, 2.5]], 'every': 1.5, 'size': .2}, {'pts': [r2((14 + np.cos(t) * 7.1, 16.5, 4 + np.sin(t) * 7.1)) for t in np.linspace(0, 6.283, 13)], 'every': 1.2, 'size': .16}]
+def furnace_strings(): return [{'pts': [[13, 2.2, 32], [13, 37.6, 6]], 'every': 1.5, 'size': .2}, {'pts': [r2((14 + np.cos(t) * 7.1, 16.5, 4 + np.sin(t) * 7.1)) for t in np.linspace(0, 6.283, 13)], 'every': 1.2, 'size': .16}]
 def mill_stack(far):      # a brick chimney, bands of paler brick, its foot in the light; 44 m
     m = M(620); s = 14 if not far else 7; H = 44; P_ = [(3.1, -3), (3.1, 3.2), (2.6, 3.8)] + [(2.6 - .9 * t, 3.8 + (H - 5.4) * t) for t in np.linspace(.1, 1, 8 if not far else 3)] + [(2.15, H - 1), (2.15, H), (1.5, H), (1.45, H - 1.5)]; m.lathe(0, 0, 0, P_, s, '#7c4636')
     for y in (12, 22, 32): r = 2.6 - .9 * (y - 3.8) / (H - 5.4); m.lathe(0, y, 0, [(r + .1, 0), (r + .08, 1.2)], s, '#a98a70')

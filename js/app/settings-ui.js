@@ -32,6 +32,7 @@ function fillSettings() {
   f.haptics.checked = settings.haptics;
   f.cobbleShake.checked = !!settings.cobbleShake;
   if (f.engine) { f.engine.value = settings.engine === 'classic' ? 'classic' : 'new'; f.engine.closest('label').hidden = isPhone(); }   // [engine]
+  if (f.phoneEngine) { f.phoneEngine.checked = !!settings.phoneEngine; $('phoneEngineWrap').hidden = !isPhone(); }
   for (const k of ['sound', 'menuMusic', 'eventSounds']) f[k].checked = settings[k] !== false;
   for (const k of ['menuMusicVol', 'eventVol']) f[k].value = settings[k];
   soundRows();
@@ -79,6 +80,7 @@ function apply(name) {
     haptics: f.haptics.checked,
     cobbleShake: f.cobbleShake.checked,
     engine: f.engine?.value === 'classic' ? 'classic' : 'new',
+    phoneEngine: !!f.phoneEngine?.checked,
     sound: f.sound.checked,
     menuMusic: f.menuMusic.checked,
     menuMusicVol: Number(f.menuMusicVol.value),
