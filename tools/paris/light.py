@@ -7,6 +7,7 @@ def apply(S, api):
     CB = S['cityBlocks']
     # the lamps' and shop fronts' light on the street, all following one evening (toolbox/city/live-light.js); lightHighM: the Butte stands 100 m over the river
     CB.update(live=True, streetLight=1.25, nightGlow=.42, lightHighM=[25, 112], treeLight=.36, litK=1.7, roadFill={'min': .62, 'r': 13, 'color': '#ffcb92'})
+    CB.update(reachM=600, reachFree=[[3500, 5450]])      # (blocks off the ride are drawn 600 m away, those along it 1,200; everything from the Butte)
     S['description'] = S['description'].replace('A gold July evening.', 'It sets out in late gold, the sun goes down on the Butte, and the last kilometres are ridden under the lamps.')
     # nine jets over the last straight, from behind the rider to the Arc and beyond, their colours left hanging over the finish
     S['flypast'] = {'fromM': 15540, 'atM': 15700, 'path': [[-900, 40, 170], [-250, 8, 84], [250, 2, 66], [900, 0, 104], [2000, -30, 235], [3400, -120, 520]], 'mps': 92, 'lingerS': 75, 'scale': 1.7, 'gapM': 12}

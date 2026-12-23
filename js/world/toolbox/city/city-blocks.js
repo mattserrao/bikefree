@@ -434,16 +434,18 @@ export class CityBlocks {
     this.group = new THREE.Group(); this.group.name = 'City blocks'; parent.add(this.group); this.material = cityMaterial(cfg, low, rooms); this.rooms = rooms; this.sheet = signSheet(low, cfg.boards || 'jp', !!cfg.fine); snowy = cfg.snow || 0; this.low = low;
     this.signMaterial = new THREE.MeshBasicMaterial({ map: this.sheet, color: new THREE.Color().setScalar(.35 + .65 * (cfg.dusk ?? 0)) });
     const chunks = new Map(), C = cfg.chunkM || 280, chunk = (x, z) => { const k = `${Math.floor(x / C)},${Math.floor(z / C)}`; return chunks.get(k) || chunks.set(k, { skin: new Skin(), signs: cfg.oneSigns ? (all ||= new Signs()) : new Signs() }).get(k); }; let all = null;   // (oneSigns: a city with no shop signs, only the towers' lights: one draw for all of them)
-    for (const b of plan) { if (low && b.near > 150 && b.H < 40) continue; let y = Infinity; for (const [x, z] of b.pts) { const h = heightAt(x, z); if (Number.isFinite(h)) y = Math.min(y, h); } if (!Number.isFinite(y)) y = 2; b.y = y; const TN = cfg.downtown?.xz; b.town = !!TN && Math.hypot(b.x - TN[0], b.z - TN[1]) < (cfg.downtown.rM || 1200) * .9; const q = chunk(b.x, b.z); b.close = b.near < (cfg.reliefM || 60); building(q.skin, q.signs, b, y, low, light, cfg, cfg.seat && b.near < 60 ? heightAt : null); }
+    for (const b of plan) { if (low && b.near > 150 && b.H < 40) continue; let y = Infinity; for (const [x, z] of b.pts) { const h = heightAt(x, z); if (Number.isFinite(h)) y = Math.min(y, h); } if (!Number.isFinite(y)) y = 2; b.y = y; const TN = cfg.downtown?.xz; b.town = !!TN && Math.hypot(b.x - TN[0], b.z - TN[1]) < (cfg.downtown.rM || 1200) * .9; const q = chunk(b.x, b.z); q.near = Math.min(q.near ?? 1e9, b.near); b.close = b.near < (cfg.reliefM || 60); building(q.skin, q.signs, b, y, low, light, cfg, cfg.seat && b.near < 60 ? heightAt : null); }
     extra?.(chunk, { Skin, Signs, UV, inset });
     if (all?.p.length) { const m = new THREE.Mesh(all.build(), this.signMaterial); m.name = 'City signs'; this.group.add(m); all.p.length = 0; }
     for (const [k, q] of chunks) {
-      if (q.skin.p.length) { const m = new THREE.Mesh(q.skin.build(), this.material); m.name = `City blocks ${k}`; m.castShadow = cfg.shadows !== false; m.receiveShadow = true; this.group.add(m); }
-      if (q.signs.p.length) { const m = new THREE.Mesh(q.signs.build(), this.signMaterial); m.name = `City signs ${k}`; this.group.add(m); }
+      if (q.skin.p.length) { const m = new THREE.Mesh(q.skin.build(), this.material); m.name = `City blocks ${k}`; if (cfg.reachM) (this.parts ||= []).push({ m, near: q.near ?? 0 }); m.castShadow = cfg.shadows !== false; m.receiveShadow = true; this.group.add(m); }
+      if (q.signs.p.length) { const m = new THREE.Mesh(q.signs.build(), this.signMaterial); m.name = `City signs ${k}`; if (cfg.reachM) (this.parts ||= []).push({ m, near: q.near ?? 0 }); this.group.add(m); }
     }
     if (far?.length) { const S = new Map(), B = low ? 1800 : 900; for (const f of far) { const k = `${Math.floor(f.x / B)},${Math.floor(f.z / B)}`, s = S.get(k) || S.set(k, new Skin()).get(k); farBlock(s, f); } for (const [k, s] of S) { const m = new THREE.Mesh(s.build(), this.material); m.name = `City beyond ${k}`; m.receiveShadow = false; m.userData.bake = false; this.group.add(m); } }
-    this.count = plan.length; snowy = 0;
+    this.count = plan.length; snowy = 0; this.reachM = cfg.reachM || 0; for (const q of this.parts || []) { q.m.geometry.computeBoundingSphere(); q.c = q.m.geometry.boundingSphere; }
   }
+  /** [paris treatment, 23 Dec 2026] (reachM) blocks away from the ride are drawn that far, those along it twice as far; all of them where the ride looks out over the roofs. */
+  within(p, all = false) { for (const { m, near, c } of this.parts || []) { const R = this.reachM * (near < 40 ? 2 : 1) + (m.visible ? 40 : 0); m.visible = all || Math.hypot(c.center.x - p.x, c.center.z - p.z) - c.radius < R; } }
   dispose() { this.group.traverse((o) => o.isMesh && o.geometry.dispose()); this.group.parent?.remove(this.group); this.material.dispose(); this.signMaterial.dispose(); this.sheet.dispose(); this.rooms?.dispose(); }
 }
 
