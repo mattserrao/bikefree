@@ -24,7 +24,7 @@ vec2 oneStone(float s){ vec2 r = vec2(-1e3, 1.); for (int i = 0; i < ${MAX}; i++
 void oneRoadAt(vec2 p, float s, float d, float e, float tone, out vec3 c, out vec2 n, out float r, out float o, out float wet, out float stone){
   float px = length(fwidth(p)), rain = uLook.y; vec4 nz = texture2D(uNoise, p / 23.), nf = texture2D(uNoise, p / 5.3), nl = texture2D(uNoise, p / 71.), ns = texture2D(uNoise, p / 1.9); vec2 st = oneStone(s); stone = step(0., st.x);
   float sill = step(abs(st.x + .5), .5);   // (a metre of dressed granite just outside the stones, right across)
-  float tr = oneTrack(d) * (.75 + .5 * nl.g), pool = smoothstep(.50, .64, nz.r * .5 + nl.b * .35 + nf.g * .22 + .03 * tr), slush = smoothstep(.95, .25, e + (nf.r - .5) * .9 + (nz.g - .5) * .7);
+  float tr = oneTrack(d) * (.75 + .5 * nl.g), pool = smoothstep(.47, .68, nl.b * .52 + texture2D(uNoise, p / 37. + .3).r * .40 + nf.g * .08 + .05 * tr) * .9, slush = smoothstep(.95, .25, e + (nf.r - .5) * .9 + (nz.g - .5) * .7);
   float damp = uDamp * mix(.72 + .28 * smoothstep(.35, .6, nl.r * .6 + nz.b * .4), 1., pool); damp = mix(damp, 1., rain);
   if (stone + sill < .5) {
     Surf a = flatS(p, 1.5, 4.); vec3 base = vec3(.0955, .0940, .0925) * tone, m = max(textureLod(uAlb, vec3(.5, .5, 4.), 12.).rgb, vec3(.06)); m *= m; float near = 1. - smoothstep(.012, .05, px);

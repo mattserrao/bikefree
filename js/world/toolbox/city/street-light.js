@@ -82,10 +82,10 @@ export class StreetLight {
         if (bfDampK > .02) { float up = clamp(-slV.y, .008, 1.), F = .028 + .62 * pow(1. - up, 5.), flat_ = length(slV.xz) + 1e-4; vec2 d = slV.xz / flat_, side = vec2(-d.y, d.x), n = bfDampN * mix(1., .45, smoothstep(12., 60., slL));
           // the glow of shop fronts and trees, read along the ray the road sends back: at each height a window or a lamp may hang, as far on as the ray needs to climb there
           vec3 s = vec3(0.); float t = flat_ / up; vec2 j = side * (n.x * d.y + n.y * d.x) * 5.; s += slTex(slP.xz + d * min(1.3 * t, 26.) + j).rgb * .34; s += slTex(slP.xz + d * min(2.8 * t, 40.) + j * 1.6).rgb * .30; s += slTex(slP.xz + d * min(4.8 * t, 58.) - j).rgb * .22; s += slTex(slP.xz + d * min(8. * t, 80.) + j * 2.).rgb * .14;
-          outgoingLight += s * F * bfDampK * .55;
+          outgoingLight += s * F * bfDampK * .8;
           // the lamps themselves: a long soft streak each, from under the lamp to the eye (a rough mirror's lobe)
-          vec3 k = vec3(0.); for (int i = 0; i < ${NEAR}; i++) { vec3 l = uSlAt[i] - slP; float q = dot(l, l); vec3 h = l * inversesqrt(q) - slV; vec2 e = h.xz / max(h.y, .02) - n * .5; float c = dot(e, e); k += uSlCo[i] * (exp(-c * 95.) * 1.0 + exp(-c * 20.) * .16) * (h.y > 0. ? 1. : 0.) / (1. + q * .0009); }
-          outgoingLight += k * uSlK * F * bfDampK * 1.5; } }`);
+          vec3 k = vec3(0.); for (int i = 0; i < ${NEAR}; i++) { vec3 l = uSlAt[i] - slP; float q = dot(l, l); vec3 h = l * inversesqrt(q) - slV; vec2 e = h.xz / max(h.y, .02) - n * .5; float c = dot(e, e); k += uSlCo[i] * (exp(-c * 110.) * 1.5 + exp(-c * 24.) * .22) * (h.y > 0. ? 1. : 0.) / (1. + q * .0009); }
+          outgoingLight += k * uSlK * F * bfDampK * 2.; } }`);
       const prev = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { prev.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('uniform float uSlK;', `uniform float uSlK; uniform vec3 uSlAt[${NEAR}], uSlCo[${NEAR}];\n#ifndef BF_DAMP\n#define BF_DAMP\nfloat bfDampK = 0.; vec2 bfDampN = vec2(0.);\n#endif\n`); }; return; }
     this._patch(m, 'surface', `{ vec3 slP = ${WORLD}, slV = normalize(slP - cameraPosition); vec4 slT = slTex(slP.xz); outgoingLight += diffuseColor.rgb * slT.rgb * .9 * (1. - .45 * clamp(uSlWet, 0., 1.));
       float slF = pow(1. - clamp(-slV.y, 0., 1.), 3.); vec2 slD = normalize(slV.xz + 1e-5); if (uSlWet > .02) { vec3 s = vec3(0.); float n = vn2(slP.xz * 1.3) - .5; vec2 j = vec2(-slD.y, slD.x) * n * 1.6;
