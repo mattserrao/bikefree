@@ -7,7 +7,7 @@ import * as THREE from '../../vendor/three.js';
 import { MeshoptSimplifier } from '../../vendor/meshopt_simplifier.module.js';
 import { lodDistance } from '../world/toolbox/core/geo-lod.js';
 
-const ERR = [.025, .08, .25], MIN = 12000, LONG = 350, CELL = 260;
+const ERR = [.025, .08, .25], MIN = 12000, LONG = 500, CELL = 260, WHOLE = 25000, PIECE = 4000;   // (a model is cut from WHOLE triangles up, into pieces of PIECE at the least on the average: each piece is a draw call)
 const NOT = /^Engine|LOD|Sky|moving|birds|rider|pacer|ghost|spectator|crowd|traffic|street kit|cloud|weather|mist|water|lake/i;
 let ready = false; MeshoptSimplifier.ready?.then(() => { ready = true; }, () => {});
 const FLAGS = ['engK', 'engS', 'eng3', 'engR', 'stone', 'cut'];
@@ -31,7 +31,7 @@ export class Thinner {
   _take(o) {
     if (o.isSkinnedMesh || o.isBatchedMesh || !o.frustumCulled || !o.name || NOT.test(o.name) || Array.isArray(o.material) || o.material?.transparent || o.layers.mask !== 1 || o.children.length || !loose(o.geometry)) return; for (let q = o.parent; q; q = q.parent) if (/rider|Engine (trees|under)|LOD/.test(q.name)) return;
     const n = triangles(o.geometry); if (o.isInstancedMesh) { if (o.count > 2 && n * o.count >= MIN && o.instanceMatrix.usage !== THREE.DynamicDrawUsage && !o.morphTexture) this._herd(o, n); return; }
-    if (n >= MIN) this._cut(o);
+    if (n >= WHOLE) this._cut(o);
   }
   _child(o, m) { m.name = o.name; m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow; m.renderOrder = o.renderOrder; m.customDepthMaterial = o.customDepthMaterial; m.matrixAutoUpdate = false; for (const k of FLAGS) if (o.userData[k] !== undefined) m.userData[k] = o.userData[k]; m.userData.bake = o.userData.bake; m.userData.thin = true; this.seen.add(m); o.add(m); return m; }
   _herd(o, tris) {
@@ -43,8 +43,8 @@ export class Thinner {
   /** The owner has moved, recoloured or dressed it anew: its own again. */
   _giveBack(h) { for (const { m } of h.meshes) { m.removeFromParent(); m.dispose(); } h.o.layers.set(0); this.herds.splice(this.herds.indexOf(h), 1); }
   _cut(o) {
-    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox, w = Math.max(b.max.x - b.min.x, b.max.z - b.min.z); if (w < LONG) return; const g = o.geometry, a = g.attributes.position, idx = indexOf(g), size = Math.max(CELL, w / 24), cells = new Map();
-    for (let t = 0; t < idx.length; t += 3) { const k = `${Math.floor((a.getX(idx[t]) - b.min.x) / size)},${Math.floor((a.getZ(idx[t]) - b.min.z) / size)}`; let c = cells.get(k); if (!c) cells.set(k, c = []); c.push(idx[t], idx[t + 1], idx[t + 2]); } if (cells.size < 2 || cells.size > 60) return;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox, w = Math.max(b.max.x - b.min.x, b.max.z - b.min.z); if (w < LONG) return; const g = o.geometry, a = g.attributes.position, idx = indexOf(g), size = Math.max(CELL, w / 4), cells = new Map();
+    for (let t = 0; t < idx.length; t += 3) { const k = `${Math.floor((a.getX(idx[t]) - b.min.x) / size)},${Math.floor((a.getZ(idx[t]) - b.min.z) / size)}`; let c = cells.get(k); if (!c) cells.set(k, c = []); c.push(idx[t], idx[t + 1], idx[t + 2]); } if (cells.size < 2 || idx.length / 3 / cells.size < PIECE) return;
     const v = new THREE.Vector3(); for (const c of cells.values()) { const q = withIndex(g, Uint32Array.from(c)), box = q.boundingBox = new THREE.Box3(); for (const i of c) box.expandByPoint(v.fromBufferAttribute(a, i)); q.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); this._child(o, new THREE.Mesh(q, o.material)); } o.layers.disableAll(); this.stats.cut++;
   }
   /** Each frame: who is in view, and how fine. shadowM: how far the shadows go. */

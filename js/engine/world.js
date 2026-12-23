@@ -48,7 +48,7 @@ function trimmed(route) {
 
 export class EngineWorld extends World {
   /** The files a scenery needs that it does not name itself (js/app/route-ahead.js fetches them early). */
-  static filesFor(scene, id) { const l = looksFor(scene, ENGINE_ROUTES[id] || {}); return [`js/engine/skies/${l.own.sky}.webp`]; }
+  static filesFor(scene, id) { const l = looksFor(scene, ENGINE_ROUTES[id] || {}); return [`js/engine/skies/${l.own.sky}.webp`, ...(scene.trimSheet || scene.buildingKit ? ['textures/ktx2/os-trim-albedo.ktx2', 'textures/ktx2/os-trim-nra.ktx2'] : [])]; }
   constructor(container, route, opts = {}) {
     super(container, trimmed(route), opts);
     this.full = route.scene; this.rid = route.id; this.own = ENGINE_ROUTES[route.id] || {}; this.engine = true; this.t = 0; this.steps2 = { land: 0, sky: 0, dress: 0 };
