@@ -135,7 +135,7 @@ export function planHomes(cfg, { frameAt, index, dist, heightAt = () => 0, build
 
   // 3 · a village of its own along the road
   for (const v of cfg.villages || []) {
-    const pool = homeModels(K, ['house', 'row']).filter((m) => !v.houses || v.houses.includes(m.name)), centre = (v.centre || []).filter((a) => M[a] || (missed.push({ asset: a, why: 'no such model' }), false)), mid = (v.fromM + v.toM) / 2, span = (v.toM - v.fromM) / 2;
+    const pool = homeModels(v.set || K, ['house', 'row']).filter((m) => !v.houses || v.houses.includes(m.name)), centre = (v.centre || []).filter((a) => M[a] || (missed.push({ asset: a, why: 'no such model' }), false)), mid = (v.fromM + v.toM) / 2, span = (v.toM - v.fromM) / 2;
     (v.sides || ['left', 'right']).forEach((side, k) => {
       const sd = side === 'left' ? -1 : 1, mine = centre.filter((_, i) => i % (v.sides?.length || 2) === k), last = []; let s = v.fromM;
       while (s < Math.min(v.toM, end)) {

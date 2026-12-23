@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="bikefree" xmlns="http://www.topografix.com/GPX/1/1">
   <metadata><name>Vík</name><desc>Skógafoss → Reynisfjall → Vík, South Iceland, Iceland. Routed with BRouter on OpenStreetMap data (© OpenStreetMap contributors, ODbL); elevation from AWS Terrain Tiles.</desc></metadata>
-  <!-- bikefree-provenance {"tool":"tools/build_park_routes.py","toolSha256":"0c8cb1eb9951","sources":["BRouter (brouter.de) on OpenStreetMap, live at fetch time (ODbL)","AWS Terrain Tiles (terrarium z14; USGS 3DEP and others)"],"inputs":{"files":39,"bytes":3033984,"sha256":"200d08675d1253a2770a48b03c903f1cdcaafb9f29d9a7f0e7a26a141583f83f","fetched":["2026-12-22","2026-12-22"]}} -->
+  <!-- bikefree-provenance {"tool":"tools/build_park_routes.py","toolSha256":"4ccc619b24f6","sources":["BRouter (brouter.de) on OpenStreetMap, live at fetch time (ODbL)","AWS Terrain Tiles (terrarium z14; USGS 3DEP and others)"],"inputs":{"files":39,"bytes":3033984,"sha256":"200d08675d1253a2770a48b03c903f1cdcaafb9f29d9a7f0e7a26a141583f83f","fetched":["2026-12-22","2026-12-22"]}} -->
   <trk><name>Vík</name><trkseg>
     <trkpt lat="63.526896" lon="-19.511368"><ele>25.2</ele></trkpt>
     <trkpt lat="63.526871" lon="-19.511174"><ele>25.2</ele></trkpt>

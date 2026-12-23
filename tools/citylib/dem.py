@@ -56,9 +56,13 @@ def datum(z, x, y, h):
     for (s, w, n, e), off in DATUM:
         if s < lat < n and w < lon < e:
             import numpy as np
-            if np.ndim(h) == 2:      # the same tiles have needles in them, one or two cells wide and up to kilometres high
-                from scipy import ndimage
-                m = ndimage.median_filter(h, 9); h = np.where(h - m > 45, m, h)
+            if np.ndim(h) == 2 and z > 10:      # the fine tiles have false peaks in them, needles and whole blocks up to kilometres high, also out at sea; the coarse ones (z 10) are clean
+                import cv2
+                from PIL import Image
+                k = 2 ** (z - 10); q = 256 / k; a = np.asarray(Image.open(fetch_tile(10, x // k, y // k)).convert('RGB'), dtype=np.float64)
+                P = np.pad(decode(a[..., 0], a[..., 1], a[..., 2]), 2, mode='edge').astype('float32'); t = (np.arange(h.shape[0]) + .5) / k - .5 + 2
+                mx, my = np.meshgrid((t + (x % k) * q).astype('float32'), (t + (y % k) * q).astype('float32')); lo = cv2.remap(P, mx, my, cv2.INTER_LINEAR)
+                bad = cv2.dilate((h - lo > 70).astype('uint8'), np.ones((5, 5), 'uint8')) > 0; h = np.where(bad, np.minimum(h, lo), h)
             return np.where(h > off, h - off, np.minimum(h, 0))
     return h
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="bikefree" xmlns="http://www.topografix.com/GPX/1/1">
   <metadata><name>Dynjandi</name><desc>Flókalundur → Dynjandisheiði → Dynjandi, Westfjords, Iceland. Routed with BRouter on OpenStreetMap data (© OpenStreetMap contributors, ODbL); elevation from AWS Terrain Tiles.</desc></metadata>
-  <!-- bikefree-provenance {"tool":"tools/build_park_routes.py","toolSha256":"0c8cb1eb9951","sources":["BRouter (brouter.de) on OpenStreetMap, live at fetch time (ODbL)","AWS Terrain Tiles (terrarium z14; USGS 3DEP and others)"],"inputs":{"files":34,"bytes":3216524,"sha256":"2874016974b1bcfbbbe5e69d34e69bf68125b12521fd0641e20e351bd385c71a","fetched":["2026-12-22","2026-12-22"]}} -->
+  <!-- bikefree-provenance {"tool":"tools/build_park_routes.py","toolSha256":"4ccc619b24f6","sources":["BRouter (brouter.de) on OpenStreetMap, live at fetch time (ODbL)","AWS Terrain Tiles (terrarium z14; USGS 3DEP and others)"],"inputs":{"files":34,"bytes":3216524,"sha256":"2874016974b1bcfbbbe5e69d34e69bf68125b12521fd0641e20e351bd385c71a","fetched":["2026-12-22","2026-12-22"]}} -->
   <trk><name>Dynjandi</name><trkseg>
     <trkpt lat="65.576139" lon="-23.168034"><ele>11.5</ele></trkpt>
     <trkpt lat="65.576124" lon="-23.168248"><ele>11.5</ele></trkpt>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="bikefree" xmlns="http://www.topografix.com/GPX/1/1">
   <metadata><name>Jökulsárlón</name><desc>Svínafell → Fjallsárlón → Jökulsárlón, South Iceland, Iceland. Routed with BRouter on OpenStreetMap data (© OpenStreetMap contributors, ODbL); elevation from AWS Terrain Tiles.</desc></metadata>
-  <!-- bikefree-provenance {"tool":"tools/build_park_routes.py","toolSha256":"0c8cb1eb9951","sources":["BRouter (brouter.de) on OpenStreetMap, live at fetch time (ODbL)","AWS Terrain Tiles (terrarium z14; USGS 3DEP and others)"],"inputs":{"files":37,"bytes":2514648,"sha256":"462f3ab839ce0bd5d9888ca220e1f6e83c8bbf6f465a5de6344d9545977b3f93","fetched":["2026-12-22","2026-12-22"]}} -->
+  <!-- bikefree-provenance {"tool":"tools/build_park_routes.py","toolSha256":"4ccc619b24f6","sources":["BRouter (brouter.de) on OpenStreetMap, live at fetch time (ODbL)","AWS Terrain Tiles (terrarium z14; USGS 3DEP and others)"],"inputs":{"files":37,"bytes":2514648,"sha256":"462f3ab839ce0bd5d9888ca220e1f6e83c8bbf6f465a5de6344d9545977b3f93","fetched":["2026-12-22","2026-12-22"]}} -->
   <trk><name>Jökulsárlón</name><trkseg>
     <trkpt lat="63.890769" lon="-16.629259"><ele>73.8</ele></trkpt>
     <trkpt lat="63.890756" lon="-16.629057"><ele>73.6</ele></trkpt>

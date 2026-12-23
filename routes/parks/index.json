@@ -3011,15 +3011,15 @@
     "name": "Rio",
     "park": "Copacabana → Leblon → Jardim Botânico → Vista Chinesa, Rio de Janeiro, Brazil",
     "km": 13.5,
-    "climbM": 479,
+    "climbM": 451,
     "file": "routes/parks/rio.gpx",
     "oneWay": true,
     "stats": {
       "total": 27020,
-      "ascent": 552.0088419758573,
+      "ascent": 493.86797997082465,
       "turnS": 13510,
       "oneWay": {
-        "ascent": 479.12239162015675
+        "ascent": 450.6591407048132
       },
       "stageRoute": true
     },
