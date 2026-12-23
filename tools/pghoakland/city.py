@@ -70,7 +70,7 @@ def works(S, W):
     T, H = S['street'], S['cityHaze']; T['items'] = [q for q in T['items'] if not (q['asset'] in ('ln_mill', 'stack') and 13400 < q['atM'] < 13830)]
     def shed(F, kinds, m, x0):
         for k, a in enumerate(kinds): put(S, F, a, x0 + (k + .5) * MB, 0, m=m)
-        put(S, F, 'mill_end', x0 + len(kinds) * MB, 0, m=m); drop(S, W, F, x0 - 16, x0 + len(kinds) * MB + 16, -14, 50)
+        put(S, F, 'mill_end', x0 + len(kinds) * MB, 0, m=m); put(S, F, 'mill_end', x0, 34, rot=180, m=m); drop(S, W, F, x0 - 16, x0 + len(kinds) * MB + 16, -14, 50)
     steam = lambda F, x, z, y, h, w, c, k: H['steam'].append([round(F(x, z)[0], 1), round(F.y + y, 1), round(F(x, z)[1], 1), h, w, c, k])
     F = by(W, 13600, 33, 225.7); K = ('mill_bay1', 'mill_bay2', 'mill_door', 'mill_bay2', 'mill_bay1', 'mill_bay2', 'mill_door', 'mill_bay1', 'mill_bay2'); shed(F, K, 13600, -58)
     put(S, F, 'mill_furnace', 52, 14, m=13640); drop(S, W, F, 22, 92, -6, 44); [put(S, F, 'mill_stack', x, z, m=13600) for x, z in ((-40, 42), (-20, 42), (0, 42))]
@@ -86,5 +86,7 @@ def sights(S, W):
     """Landmarks: the fine arts building made again; one bronze in the place of the blank crates; steel that is rust, not orange."""
     B = S['cityBlocks']['baked']; B['skip'] += ['frick-fine-arts', 'christopher-columbus-statue', 'edward-manning-bigelow-statue', 'the-hiker']
     F = Frame(1990, -505, -33.2, 273.4); put(S, F, 'ffa', m=11800); drop(S, W, F, -46, 46, -26, 34)
-    S['street']['items'].append({'asset': 'bronze', 'atM': 11427, 'side': 'right', 'lat': 13.5, 'r': 3})
-    B['uplit']['u-s-steel-tower'].update(color='#b5532c', top='#2b1712', k=.085, fadeM=26)
+    S['street']['items'].append({'asset': 'bronze', 'atM': 11427, 'side': 'right', 'lat': 13.5, 'r': 3, 'scale': .85})
+    B['uplit']['u-s-steel-tower'].update(color='#8a5a48', top='#3a2a2c', k=.075, fadeM=30)
+    # the church on Grant Street stands behind its own tower, not an office
+    C = S['cityBlocks']; C['special'] = [q for q in C['special'] if abs(q['lat'] - 40.441381) > 1e-5]; t = next(q for q in S['street']['items'] if q['asset'] == 'dt_spire'); y = min(W.P, key=lambda p: math.dist(W.to(p[0], p[1]), t['xz']))[2]; F = Frame(*t['xz'], t['yaw'], y + .15); put(S, F, 'nave', 0, 2.4, m=3333); drop(S, W, F, -20, 20, -4, 34)

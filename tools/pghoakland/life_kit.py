@@ -119,6 +119,25 @@ def nightincline(col):
     return f
 
 
+def nightboat(far):
+    """A towboat seen from a bridge at night: a red hull, three white decks stepped up to a glass wheelhouse, each with its row of small warm windows and a line of lamps, two stacks, two loaded barges before it with lamps at their corners. Its front −z."""
+    m = M(80); W = '#ece8dd'; m.box(0, 0, 9, 8.4, 1.7, 21, '#6b2a26'); m.box(0, 1.7, 9, 8.8, .16, 21.4, '#3a2f2c', snow=.06)
+    for y, z, w, d, n in ((1.86, 9.4, 6.6, 14, 8), (4.3, 8.0, 5.6, 9.4, 5)):
+        m.box(0, y, z, w, 2.3, d, W); m.box(0, y + 2.3, z, w + 1.1, .14, d + 1.1, '#d8d2c4', snow=.12)
+        for q in (-1, 1):
+            for i in range(n):
+                a = z - d / 2 + (i + .5) * d / n; x = q * (w / 2 + .015); p = [(x, y + .95, a - .32), (x, y + .95, a + .32), (x, y + 1.75, a + .32), (x, y + 1.75, a - .32)]; m.quad(*(p if q < 0 else p[::-1]), '#ffd890' if (i * 5 + n) % 4 else '#5a5348', .85 if (i * 5 + n) % 4 else 0)
+            lit_edge(m, q * (w / 2 + .5), y + 2.24, z - d / 2 - .4, z + d / 2 + .4, 1)
+        for i in range(3): a = (i - 1) * w / 3.4; m.quad((a + .4, y + .95, z - d / 2 - .015), (a - .4, y + .95, z - d / 2 - .015), (a - .4, y + 1.75, z - d / 2 - .015), (a + .4, y + 1.75, z - d / 2 - .015), '#ffd890', .8)
+    m.box(0, 6.74, 6.2, 4.0, .8, 3.8, W); m.box(0, 7.54, 6.2, 3.7, 1.15, 3.5, '#c9a468', glow=.22, gloss=.7); m.box(0, 8.69, 6.2, 4.7, .16, 4.5, '#d8d2c4', snow=.14)
+    for x in (-1.9, -.65, .65, 1.9): [m.box(x, 7.54, 6.2 + e * 1.78, .13, 1.15, .1, W) for e in (-1, 1)]
+    for z in (-1.7, -.6, .6, 1.7): [m.box(e * 1.88, 7.54, 6.2 + z, .1, 1.15, .13, W) for e in (-1, 1)]
+    m.rod((0, 8.85, 6.6), (0, 11.4, 6.6), .07, .04, 5, '#cfd3d6'); m.ball(0, 11.5, 6.6, .16, '#fff6da', 6, 1); m.ball(1.2, 9.1, 4.6, .24, '#fff6da', 6, 1); m.ball(-2.5, 8.3, 6.2, .14, '#ff3a2a', 6, 1); m.ball(2.5, 8.3, 6.2, .14, '#4ade6a', 6, 1)
+    for q in (-1.7, 1.7): m.lathe(q, 6.7, 11.4, [(.5, 0), (.5, 2.7), (.56, 2.75), (.56, 3.0), (.42, 3.05)], 10 if not far else 6, '#23282b'); m.lathe(q, 8.7, 11.4, [(.52, 0), (.52, .35)], 10 if not far else 6, '#b3202a')
+    for k in range(2):
+        z = -14 - k * 27; m.box(0, 0, z, 9, 2.1, 26, '#5a4038'); m.box(0, 2.1, z, 9.1, .18, 26, '#46332d', snow=.05); hull(m, [(-3.7, 2.2), (-2.4, 3.1), (.2, 3.5), (2.6, 3.0), (3.7, 2.2)], z - 12, z + 12, '#2c2b2c', .1)
+        for q in (-1, 1): [m.ball(q * 4.35, 2.75, z + e * 12.4, .17, '#ffe0a0', 6, 1) for e in (-1, 0, 1)]
+    return m.snowtop(.8, .55)
 def sledge(far):
     """A wooden sledge: two curled runners, three slats, a rope."""
     m = M(79)
@@ -132,7 +151,7 @@ def main():
     for i, (n, H, sp) in enumerate((('baretree1', 9.5, .62), ('baretree2', 8.2, .75), ('baretree3', 11.5, .56))): F[n] = fartree(70 + i * 7, H, sp)
     F['spruce1'] = farspruce(81, 5.2, 1.55, 8); F['spruce2'] = farspruce(82, 8.5, 2.3, 10); F['spruce3'] = farspruce(83, 3.0, .95, 6)
     for n in ('pretzels', 'hotdogs'): F[n] = A[n][0]
-    json.dump({'format': 'street-kit-1', 'note': 'tools/pghoakland/life_kit.py', 'assets': {'rink2': [rink2(0).pack(), rink2(1).pack()], 'citybus': [bus(0).pack(), bus(1).pack()], 'snowplough': [plough(0).pack(), plough(1).pack()], **{n: [f(0).pack(), f(1).pack()] for n, f in (('nightloco', nightloco), ('nightbox1', nightbox('#8a2a2a', ('#ffcf7a',))), ('nightbox2', nightbox('#2f4f7a', ('#ff5a3a', '#ffcf7a', '#4ade6a', '#ffcf7a'))), ('nighthop', nighthop), ('incline3', nightincline('#b3202a')), ('sledge', sledge))}}, 'reach': {'rink2': 260, 'citybus': 330, 'snowplough': 300, 'nightloco': 420, 'nightbox1': 420, 'nightbox2': 420, 'nighthop': 420, 'incline3': 900, 'sledge': 90}, 'foot': {'rink2': 0}, 'glow': {'rink2': [26, '#ffe2b0', 1]}, 'strings': {'rink2': [{'pts': [[round(float(np.cos(a) * 14.9), 2), .47, round(float(np.sin(a) * 14.9), 2)] for a in np.linspace(0, 6.283, 121)], 'every': .36, 'size': .07}]}, 'fars': F}, open(K.P('models/pittsburgh/life.json'), 'w'), separators=(',', ':'))
+    json.dump({'format': 'street-kit-1', 'note': 'tools/pghoakland/life_kit.py', 'assets': {'rink2': [rink2(0).pack(), rink2(1).pack()], 'citybus': [bus(0).pack(), bus(1).pack()], 'snowplough': [plough(0).pack(), plough(1).pack()], **{n: [f(0).pack(), f(1).pack()] for n, f in (('nightloco', nightloco), ('nightbox1', nightbox('#8a2a2a', ('#ffcf7a',))), ('nightbox2', nightbox('#2f4f7a', ('#ff5a3a', '#ffcf7a', '#4ade6a', '#ffcf7a'))), ('nighthop', nighthop), ('incline3', nightincline('#b3202a')), ('sledge', sledge), ('nightboat', nightboat))}}, 'reach': {'rink2': 260, 'citybus': 330, 'snowplough': 300, 'nightloco': 420, 'nightbox1': 420, 'nightbox2': 420, 'nighthop': 420, 'incline3': 900, 'sledge': 90, 'nightboat': 700}, 'foot': {'rink2': 0, **{n: 0 for n in ('nightboat', 'nightloco', 'nightbox1', 'nightbox2', 'nighthop', 'incline3')}}, 'glow': {'rink2': [26, '#ffe2b0', 1]}, 'strings': {'rink2': [{'pts': [[round(float(np.cos(a) * 14.9), 2), .47, round(float(np.sin(a) * 14.9), 2)] for a in np.linspace(0, 6.283, 121)], 'every': .36, 'size': .07}]}, 'fars': F}, open(K.P('models/pittsburgh/life.json'), 'w'), separators=(',', ':'))
     for n, q in F.items(): print(n, len(q['i']) * 3 // 4 // 6, 'triangles')
 
 

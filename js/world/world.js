@@ -1519,6 +1519,7 @@ function makeRoad(route, index, opts = {}) {
   const idx = [], quadAt = [];   // quadAt: the sample each quad starts at (ghost quads are left out, so idx isn't 6 per sample)
   for (let i = 0; i < n - 1; i++) {
     if (ghostAt(route, (route.dist[i] + route.dist[i + 1]) / 2)) continue;   // a network tour's repeat: drawn once, on its real pass
+    if (route.scene?.glasshouses?.some((g) => g.pathM && route.dist[i] > g.pathM[0] && route.dist[i + 1] < g.pathM[1])) continue;   // (a conservatory's own floor lies there, at the road's height)
     const a = i * 2, b = a + 1, c = a + 2, d = a + 3; // a,c = left edge; b,d = right edge
     idx.push(a, b, c, b, d, c);
     quadAt.push(i);

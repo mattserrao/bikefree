@@ -276,7 +276,7 @@ const FINE = `
 //   gh > 0: the ground floor an arcade of pointed arches · lit: a light at the piece's foot (a pinnacle)
 const MIRROR = `
   void cbMirror(float u, float v, float gh, float bw, float fh, float sd, float lit, float pu, float pv, vec3 N, vec3 D, vec3 T, float dist, vec3 wallC, inout vec3 dif, inout vec3 glow, inout float glassy) {
-    float ph = fh * .5, e = max(pu, pv), cl = 1. - smoothstep(.1, .55, e / bw), fl = floor(v / fh); vec2 c = vec2(floor(u / bw), floor(v / ph)), f = vec2(u - c.x * bw, v - c.y * ph); float a = cb1(c + sd * 91.), b = cb1(c.yx * 1.7 + sd * 37.);
+    float ph = fh * .5, e = max(pu, pv), cl = 1. - smoothstep(.1, .55, e / bw), fl = floor(v / fh); vec2 c = vec2(floor(u / bw), floor(v / ph)), f = vec2(u - c.x * bw, v - c.y * ph); float a = cb1(c + sd * 91.), b = cb1(c.yx * 1.7 + sd * 37.); { float jt = .12 + .88 * smoothstep(12., 46., v); a = .5 + (a - .5) * jt; b = .5 + (b - .5) * jt; }      // (low down the panes lie truer: near the horizon a hair's tilt turned single panes from dark street to bright square)
     vec3 n = normalize(N + T * (a - .5) * .034 * (.35 + .65 * cl) + vec3(0., (b - .5) * .028 * (.35 + .65 * cl), 0.)), r = reflect(D, n); float ry = r.y, fres = .62 + .38 * pow(1. - abs(dot(D, n)), 3.), az = atan(r.x, r.z);
     float west = .5 + .5 * dot(normalize(vec2(r.x, r.z) + 1e-4), vec2(-.85, .53)); vec3 sk = mix(mix(vec3(.075, .085, .20), vec3(.40, .21, .27), west * west * west), vec3(.016, .040, .135), smoothstep(-.02, .5 + .2 * west, ry)); sk += vec3(.022, .02, .034) * smoothstep(.35, .8, cb1(floor(vec2(az * 3., 2.))) * .5 + .5 * sin(az * 5. + ry * 9.)) * smoothstep(.7, .2, ry);
     // the city over the way
@@ -288,7 +288,7 @@ const MIRROR = `
       float far = smoothstep(.16, .75, e * (1. + t / max(8., dist)) / .72); sk = mix(sk, vec3(.012, .03, .02) + mix(bc * smoothstep(.40, .08, length(bf)) * 2.2 + bc * .12, mix(vec3(.05, .16, .08), vec3(.95, .62, .28), .5 + .5 * sin(y * 3.4 + off * .7)) * .7, far), in1); sk += vec3(1., .64, .30) * .20 * exp(-max(0., abs(off) - wide) * .16) * smoothstep(uCbTree.w * 1.5, 0., y) * smoothstep(-6., 4., y); }
     vec3 mir = sk * vec3(.86, .93, 1.04) * fres;
     // a few rooms at work behind the lower floors
-    float bay = floor(u / (bw * 4.)), work = step(cb1(vec2(bay * 1.3 + sd * 7., fl * 2.9)), .62 * exp(-fl * .42) + .03) * (1. - step(.01, lit)), ry2 = v - fl * fh, rx = u - bay * bw * 4.; vec3 room = vec3(1., .60, .27) * (.05 + .20 * smoothstep(.2, fh, ry2) + .22 * exp(-2.2 * length(vec2((mod(rx, bw * 2.) - bw) * .8, ry2 - fh * .82)))) * (.55 + .9 * cb1(vec2(bay, fl))) * (.75 + .25 * step(.9, ry2)); mir = mix(mir, room + mir * .6, work);
+    float bay = floor(u / (bw * 4.)), work = step(cb1(vec2(bay * 1.3 + sd * 7., fl * 2.9)), (fl < 3.5 ? .56 : .18 * exp(-(fl - 4.) * .3)) + .03) * (1. - step(.01, lit)), ry2 = v - fl * fh, rx = u - bay * bw * 4.; vec3 room = vec3(1., .60, .27) * (.05 + .20 * smoothstep(.2, fh, ry2) + .22 * exp(-2.2 * length(vec2((mod(rx, bw * 2.) - bw) * .8, ry2 - fh * .82)))) * (.55 + .9 * cb1(vec2(bay, fl))) * (.75 + .25 * step(.9, ry2)); mir = mix(mir, room + mir * .6, work);
     // silver bars: every pane, a stouter one at every fourth and at each floor
     float m4 = step(3.5, mod(c.x, 4.)), bar = cbBand(f.x, bw - mix(.055, .12, m4), bw, pu) + cbBand(f.y, ph - .055, ph, pv) + cbBand(v - fl * fh, 0., .1, pv); bar = clamp(bar, 0., 1.); vec3 silver = vec3(.30, .335, .40);
     if (gh > 0. && v < gh) {      // the arcade: pointed arches, a lit hall behind them
@@ -404,7 +404,7 @@ export function cityMaterial(cfg = {}, low = false, rooms = null) {
       .replace(anchor('#include <roughnessmap_fragment>'), '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .35, cbGlass);')
       .replace(anchor('#include <emissivemap_fragment>'), '#include <emissivemap_fragment>\ntotalEmissiveRadiance += cbGlow;');
   };
-  m.customProgramCacheKey = () => `bf-city-blocks-8${low ? '-low' : ''}${fine ? '-fine' : ''}${glass ? '-glass' : ''}`; return m;
+  m.customProgramCacheKey = () => `bf-city-blocks-9${low ? '-low' : ''}${fine ? '-fine' : ''}${glass ? '-glass' : ''}`; return m;
 }
 
 // ---------------------------------------------------------------------------------------------------------------- signs
@@ -587,7 +587,7 @@ function building(S, N, b, y, low, light = null, cfg = {}, ht = null) {
       b.gabled = true;
     }
   }
-  if (fine && E9 && !shopAt && near && b.kind !== 'small' && b.near < 40) for (const w of b.walls) if (w.front && !w.party && w.L > 3.2) rowFront(S, b, w, { y, gh, fh, bw: w.L / Math.max(1, Math.round(w.L / bayM)), top0, c, t, lit, warm, bay: !(K.gable && b.gabled) });
+  if (fine && b.type > 8.4 && !shopAt && near && b.kind !== 'small' && b.near < 40) for (const w of b.walls) if (w.front && !w.party && w.L > 3.2) rowFront(S, b, w, { y, gh, fh, bw: w.L / Math.max(1, Math.round(w.L / bayM)), top0, c, t, lit, warm, bay: !(K.gable && b.gabled) });
   if (!b.lines.length && !b.party) for (const w of b.walls) if (w.front && !w.party && w.L > 2.5) { const e = K.cornice ? .82 * K.cornice : .12; b.lines.push([[w.x + w.nx * e, y + top0 + .3, w.z + w.nz * e], [w.u + w.nx * e, y + top0 + .3, w.w + w.nz * e]]); if (shopAt) for (const q of w.steps || [{ u0: 0, u1: w.L, y, gh }]) { const a = q.u0 / w.L, k = q.u1 / w.L; b.lines.push([[w.x + (w.u - w.x) * a + w.nx * .2, q.y + q.gh - .1, w.z + (w.w - w.z) * a + w.nz * .2], [w.x + (w.u - w.x) * k + w.nx * .2, q.y + q.gh - .1, w.z + (w.w - w.z) * k + w.nz * .2]]); } }
   if (K.hip && !tower) { const o = box(b.pts), w = o.w + 1.4, d = o.d + 1.4, rc = new THREE.Color(pick(K.hip, sd)), h = Math.min(5, Math.min(w, d) * .3), yy = y + H - .1, A = rect(o.x, o.z, o.ux, o.uz, w, d), long = w >= d, e = Math.abs(w - d) / 2, R = [-1, 1].map((q) => long ? [o.x + o.ux * e * q, o.z + o.uz * e * q] : [o.x - o.uz * e * q, o.z + o.ux * e * q]);
     if (o.w * o.d < b.A * 1.5) { const E = long ? [[A[0], A[1], R[1], R[0]], [A[1], A[2], R[1]], [A[2], A[3], R[0], R[1]], [A[3], A[0], R[0]]] : [[A[1], A[2], R[1], R[0]], [A[2], A[3], R[1]], [A[3], A[0], R[0], R[1]], [A[0], A[1], R[0]]]; for (const q of E) S.slope(q[0], q[1], q[2], q[3], yy, yy + h, rc); S.flat(A, yy, c, false); } }

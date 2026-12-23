@@ -50,7 +50,7 @@ export class StreetMovers {
     const d = s - (this._s0 ?? s); this._s0 = s; if (Math.abs(d) < 20) this._v = (this._v ?? 7) + (Math.max(0, d / dt) - (this._v ?? 7)) * Math.min(1, dt * .8); const v = Math.max(2.5, this._v ?? 7);
     for (const c of M) {
       const { m, k, L } = c, tau = (m.atM - s) / v, near = s > m.fromM && s < m.atM; if (k.kind === 'shuttle') { const P = 2 * (L / k.speed + (k.waitS ?? 12)); let e = 0; if (near) { e = L / k.speed / 2 - (c.t + tau); e = ((e % (P / 2)) + P / 2) % (P / 2); if (e > P / 4) e -= P / 2; } c.t += dt * (near ? paceOf(e, tau) : 1); continue; }
-      if (near && !c.on) { c.on = true; c.t = m.pathM / k.speed - tau; } else if (c.on && (s < m.fromM - 60 || s > m.atM + 1500)) c.on = false; if (c.on) c.t += dt * (near ? paceOf(m.pathM / k.speed - c.t - tau, tau) : 1);
+      if (near && (!c.on || tau > 15 && Math.abs(m.pathM / k.speed - c.t - tau) > 20)) { c.on = true; c.t = m.pathM / k.speed - tau; } else if (c.on && (s < m.fromM - 60 || s > m.atM + 1500)) c.on = false; if (c.on) c.t += dt * (near ? paceOf(m.pathM / k.speed - c.t - tau, tau) : 1);
     }
   }
   _timed(q) { const c = this.clocks?.find((o) => o.m === q.m.meet); if (!c?.on) return { s: 0, dir: 1, on: false }; if (q.m.kind === 'shuttle') return placeAt(q.m, c.t, q.T.length); const s = c.t * q.m.speed + (q.m.offsetM || 0) - (q.m.trainM || 0); return { s: Math.max(0, s), dir: 1, on: s > 0 && s < q.T.length }; }

@@ -7,7 +7,7 @@ import base64, gzip, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 from pittsburgh_kit import M, P, rgb, SNOW, IRON, GREEN, RED, GOLD
-from pghoakland.oakland_kit import R, bx, slope, opening, pane, oct_, Turn, set_in, flood
+from pghoakland.oakland_kit import R, bx, slope, opening, pane, oct_, Turn, set_in, flood, lancet_wall, gable, pinnacle, stained, STONE, STONE2, SLATE
 STRINGS, GLOW, REACH, FOOT, ASSETS = {}, {}, {}, {}, {}
 LIME, LIME2, STEEL, NAVY, WARM, AMBER = '#cfbf9c', '#a89878', '#2f4a6e', '#22345c', '#ffd9a0', '#ffae58'
 r2 = lambda p: [round(float(q), 2) for q in p]
@@ -217,17 +217,17 @@ def mill_bay(kind):      # nine metres of the great shed, its front to −z: bri
         else: panes(m, -w, w, 1.3, H - 1.0, .35, 9, 12, 600 + ord(kind[-1]), far); bx(m, -w - .2, w + .2, 1.1, 1.32, -.3, .2, '#8d8378', snow=.07)
         # the tooth: its glass looks to −x, its slope is white
         T = 4.6; q = M(601); L = D
-        q.quad((-b / 2, H, 0), (-b / 2, H, D), (-b / 2, H + T, D), (-b / 2, H + T, 0), '#ffa852', .72)
+        q.quad((-b / 2, H, 0), (-b / 2, H, D), (-b / 2, H + T, D), (-b / 2, H + T, 0), '#ffa852', .55)
         for i in range(9 if not far else 0): z = i * D / 9; q.quad((-b / 2 - .04, H, z - .1), (-b / 2 - .04, H, z + .1), (-b / 2 - .04, H + T, z + .1), (-b / 2 - .04, H + T, z - .1), '#2a2422')
         for y in ((1.5, 3.0) if not far else ()): q.quad((-b / 2 - .05, H + y - .06, 0), (-b / 2 - .05, H + y - .06, D), (-b / 2 - .05, H + y + .06, D), (-b / 2 - .05, H + y + .06, 0), '#2a2422')
         q.quad((-b / 2, H + T + .25, -.35), (-b / 2, H + T + .25, D), (b / 2, H + .25, D), (b / 2, H + .25, -.35), '#dfe7f3'); q.quad((b / 2, H, -.35), (-b / 2, H + T, -.35), (-b / 2, H + T + .27, -.35), (b / 2, H + .27, -.35), SNOW, .05); q.quad((-b / 2 - .06, H + T - .1, 0), (-b / 2 - .06, H + T - .1, D), (-b / 2 - .06, H + T + .27, D), (-b / 2 - .06, H + T + .27, 0), SNOW, .06); set_in(m, Turn(0, 0, 0), q)
         m.add([(b / 2, H, 0), (-b / 2, H, 0), (-b / 2, H + T, 0)], [(0, 0, -1)] * 3, rgb(RUST), [0, 1, 2]); m.quad((-b / 2, -3, D), (b / 2, -3, D), (b / 2, H, D), (-b / 2, H, D), RUST2)
-        return flood(m, lambda y: .05 + .20 * max(0, 1 - max(0, y) / 12), '#ff9a50', .4)
+        return flood(m, lambda y: .05 + .20 * max(0, 1 - max(0, y) / 12), '#f0a070', .22)
     return g
 def mill_end(far):      # the shed's end wall, looking to +x: brick, two windows
     m = M(604); b = M(605); D = 34
     for x in (-8.5, 8.5): panes(b, x - 5.5, x + 5.5, 1.6, 9.4, -.02, 9, 9, 605, far); bx(b, x - 5.8, x + 5.8, 1.35, 1.6, -.3, 0, '#8d8378', snow=.07)
-    R(b, -D / 2, D / 2, -3, 11.5, 0, RUST); [bx(b, x - .6, x + .6, -3, 11.7, -.5, 0, RUST, snow=.12) for x in (-16.4, 0, 16.4)]; set_in(m, Turn(0, D / 2, -90), b); return flood(m, lambda y: .05 + .20 * max(0, 1 - max(0, y) / 12), '#ff9a50', .4)
+    R(b, -D / 2, D / 2, -3, 11.5, 0, RUST); [bx(b, x - .6, x + .6, -3, 11.7, -.5, 0, RUST, snow=.12) for x in (-16.4, 0, 16.4)]; set_in(m, Turn(0, D / 2, -90), b); return flood(m, lambda y: .05 + .20 * max(0, 1 - max(0, y) / 12), '#f0a070', .22)
 def mill_furnace(far):      # a blast furnace: its stoves in a row, the stack with its ring of light, the skip bridge up to the top, pipes from one to the other; about 46 m wide, 40 m high
     m = M(610); s = 16 if not far else 8; steel = '#5a3a32'
     for k in range(4):      # the stoves
@@ -246,8 +246,8 @@ def mill_furnace(far):      # a blast furnace: its stoves in a row, the stack wi
         n = 11 if not far else 5
         for i in range(n): p, q = a + (b - a) * i / n, a + (b - a) * (i + 1) / n; m.rod(p + [0, 0, z], q + [0, 2, z], .1, .1, 3, steel)
     for t in (.33, .66): p = a + (b - a) * t; [m.rod((p[0], -3, 4 + z), (p[0], p[1], 4 + z), .3, .25, 4, steel) for z in (-1.4, 1.4)]
-    pipe = [(fx - 1, 33, 4), (fx - 8, 36, 5), (4.5, 29, 6), (4.5, 6, 6)]; [m.rod(p, q, .95, .95, s // 2, '#6b463c') for p, q in zip(pipe, pipe[1:])]; [m.ball(*p, 1.0, '#6b463c', 8) for p in pipe[1:3]]; m.rod((-20, 8.6, 7.8), (8, 8.6, 7.8), .8, .8, 8 if not far else 5, '#6b463c'); m.lathe(4.5, -1, 6, [(3, 0), (3, 9), (1, 12)], s, steel)
-    m.snowtop(.9, .5); return flood(m, lambda y: .06 + .36 * max(0, 1 - max(0, y) / 26) ** 1.2, '#ff9348', .5)
+    pipe = [(fx - 1, 33, 4), (fx - 8, 36, 5), (4.5, 29, 6), (4.5, 6, 6)]; [m.rod(p, q, .95, .95, s // 2, '#6b463c') for p, q in zip(pipe, pipe[1:])]; [m.ball(*p, 1.0, '#6b463c', 8) for p in pipe[1:3]]; m.rod((-20, 8.6, 7.8), (8, 8.6, 7.8), .8, .8, 8 if not far else 5, '#6b463c'); m.lathe(4.5, -1, 6, [(3.0, 0.0), (3.0, 9.0), (1.0, 12.0)], s, steel)
+    m.snowtop(.9, .5); return flood(m, lambda y: .06 + .36 * max(0, 1 - max(0, y) / 26) ** 1.2, '#e89a70', .3)
 def furnace_strings(): return [{'pts': [[40, 2.2, 2.5], [15, 37.6, 2.5]], 'every': 1.5, 'size': .2}, {'pts': [r2((14 + np.cos(t) * 7.1, 16.5, 4 + np.sin(t) * 7.1)) for t in np.linspace(0, 6.283, 13)], 'every': 1.2, 'size': .16}]
 def mill_stack(far):      # a brick chimney, bands of paler brick, its foot in the light; 44 m
     m = M(620); s = 14 if not far else 7; H = 44; P_ = [(3.1, -3), (3.1, 3.2), (2.6, 3.8)] + [(2.6 - .9 * t, 3.8 + (H - 5.4) * t) for t in np.linspace(.1, 1, 8 if not far else 3)] + [(2.15, H - 1), (2.15, H), (1.5, H), (1.45, H - 1.5)]; m.lathe(0, 0, 0, P_, s, '#7c4636')
@@ -270,11 +270,11 @@ def hip(m, x0, x1, z0, z1, y, h):      # a low roof of red tiles, the snow drawn
     W, D = x1 - x0, z1 - z0; e = min(W, D) / 2; A = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]; B = [(x0 + e, z0 + e), (x1 - e, z0 + e), (x1 - e, z1 - e), (x0 + e, z1 - e)]
     for i in range(4):
         P_ = [np.array((A[i][0], y, A[i][1])), np.array((A[(i + 1) % 4][0], y, A[(i + 1) % 4][1])), np.array((B[(i + 1) % 4][0], y + h, B[(i + 1) % 4][1])), np.array((B[i][0], y + h, B[i][1]))]; to = [(0, 1, -1), (1, 1, 0), (0, 1, 1), (-1, 1, 0)][i]; at = lambda t: (P_[0] + (P_[3] - P_[0]) * t, P_[1] + (P_[2] - P_[1]) * t)
-        for t0, t1, c, g in ((0, .16, TILE, .22), (.16, .93, '#e3eaf4', .05), (.93, 1, TILE, .12)): (a, b), (d, c2) = at(t0), at(t1); face(m, a, b, c2, d, c, to, g)
+        for t0, t1, c, g in ((0, .2, TILE, .3), (.2, .93, '#e3eaf4', .05), (.93, 1, TILE, .12)): (a, b), (d, c2) = at(t0), at(t1); face(m, a, b, c2, d, c, to, g)
 def ffa(far):      # a pale villa of one tall storey round a court, wings to the street, an eight-sided lantern hall in the middle of its front; the front to −z, 66 m wide
     m = M(640); H = 7.6
     villa_wall(m, -21.5, -14, 0, 23, 5, far); villa_wall(m, 21.5, -14, 0, 23, 5, far); villa_wall(m, 33, 4, -90, 36, 8, far); villa_wall(m, -33, 4, 90, 36, 8, far); villa_wall(m, 0, 22, 180, 66, 13, far)
-    for x0, x1, z0, z1 in ((-33.9, -9.4, -14.9, 0), (9.4, 33.9, -14.9, 0), (-33.9, -19, 0, 22.9), (19, 33.9, 0, 22.9), (-19, 19, 8, 22.9)): hip(m, x0, x1, z0, z1, H + .5, 3.4)
+    for x0, x1, z0, z1 in ((-33.9, -9.4, -14.9, 0), (9.4, 33.9, -14.9, 0), (-33.9, -19, 0, 22.9), (19, 33.9, 0, 22.9), (-19, 19, 8, 22.9)): hip(m, x0, x1, z0, z1, H + .5, 4.4)
     r = 10.4      # the hall
     for k in range(8):
         a = k * 45; b = M(641); w = 2 * r * np.tan(np.pi / 8); d = k in (0,); opening(b, 0, w * .46, .1 if d else 1.8, 6.4, 10.4, 0, .6, MARB, False, 12 if not far else 5, ('#ffe4b2', AMBER), .95, w, .3 if not far else 0); R(b, -w / 2, w / 2, -5, 1.8 if not d else .1, -.02, MARB2); R(b, -w / 2, w / 2, 10.4, 11.6, 0, MARB); bx(b, -w / 2 - .4, w / 2 + .4, 11.6, 12.2, -.9, 0, MARB, snow=.12, under=True); bx(b, -w / 2 - .4, -w / 2 + .4, -5, 11.6, -.3, 0, MARB, top=False)
@@ -283,8 +283,16 @@ def ffa(far):      # a pale villa of one tall storey round a court, wings to the
         set_in(m, Turn(-np.sin(np.radians(a)) * r, -13.4 + r * .4 - np.cos(np.radians(a)) * r, a), flood(b, lambda y: .14 + .44 * max(0, 1 - max(0, y) / 12), '#ffcf94', .3))
     z = -13.4 + r * .4; oct_(m, 0, z, r * 1.17, 12.3, 13.0, TILE, 8, r * 1.02, .2); oct_(m, 0, z, r * 1.02, 13.0, 16.2, '#e3eaf4', 8, r * .36, .06); oct_(m, 0, z, r * .27, 16.0, 18.4, '#ffdc9c', 8, glow=.95); oct_(m, 0, z, r * .36, 18.4, 18.8, MARB, 8); oct_(m, 0, z, r * .36, 18.8, 20.8, TILE, 8, .1, .15); m.ball(0, 21.1, z, .28, GOLD, 6, .5); return m
 def ffa_strings(): return [{'pts': [[a, 8.3, -15.1], [b, 8.3, -15.1]], 'every': .55, 'size': .11} for a, b in ((-33.6, -10), (10, 33.6))] + [{'pts': [r2((np.sin(t) * 12.2, 12.5, -9.24 + np.cos(t) * 12.2)) for t in np.pi / 8 + np.arange(9) * np.pi / 4], 'every': .5, 'size': .12}]
+def nave(far):      # the church behind its tower on Grant Street: six bays of lancets each side under a steep white roof; its front to −z at 0
+    m = M(660); W, H, L, n, RH = 17.0, 9.6, 5.2, 6, 11.5
+    for i in range(n): [set_in(m, Turn(s * W / 2, L * (i + .5), -90 * s), lancet_wall(L, H, 2.0, 1.9, 6.0, 661 + i + (s > 0) * 9, far)) for s in (-1, 1)]
+    T = Turn(0, 0, 0); q = M(662); R(q, -W / 2, W / 2, -5, H, 0, STONE); set_in(m, T, q); gable(m, T, W, H, RH); E = n * L; m.quad((-W / 2, -5, E), (W / 2, -5, E), (W / 2, H, E), (-W / 2, H, E), STONE); gable(m, Turn(0, E, 180), W, H, RH)
+    for s in (-1, 1):
+        stained(m, T, s * 6.0, 1.8, 2.2, 6.6, -.06, 8 if not far else 4, 671 + s, far); m.ring(s * 6.0, 6.8, -.1, 1.25, .09, 12, STONE2, sides=3) if not far else None; pinnacle(m, s * W / 2, -.1, H + .4, 6.4, .7, far); bx(m, *sorted((s * (W / 2 - .7), s * (W / 2 + .7))), -5, H + .5, -1.0, 0, STONE, top=False)
+        a, b, c, d = (s * (W / 2 + .6), H - .3, -.3), (s * (W / 2 + .6), H - .3, E + .3), (s * .9, H + RH * .93, E + .3), (s * .9, H + RH * .93, -.3); face(m, a, b, c, d, '#e4eaf3', (s, 1, 0), .03); face(m, d, c, (0, H + RH, E + .3), (0, H + RH, -.3), SLATE, (s, 1, 0))
+    return flood(m, lambda y: .08 + .44 * max(0, 1 - max(0, y) / 20) ** 1.2)
 def bronze(far):      # a standing figure in a long coat on a stepped base of granite, a wreath laid against it; 6 m
-    m = M(650); s = 12 if not far else 7; g, d = '#6f6a62', '#5b7a6c'
+    m = M(650); s = 12 if not far else 7; g, d = '#6f6a62', '#4a5a50'
     for i, (w, h) in enumerate(((4.6, .3), (3.6, .3), (2.6, .35))): m.box(0, -1 if i == 0 else i * .3, 0, w, h + (1 if i == 0 else 0), w, g, snow=.07)
     m.box(0, .95, 0, 1.75, 1.7, 1.75, '#7d776d'); m.box(0, 2.65, 0, 2.05, .22, 2.05, '#8b857a', snow=.06); m.ring(0, 1.75, -1.0, .52, .13, 16 if not far else 8, GREEN, lump=.3); m.bow(0, 1.3, -1.14, 1.5)
     y = 2.93
@@ -296,7 +304,7 @@ def bronze(far):      # a standing figure in a long coat on a stepped base of gr
 def main():
     keep('bp_seat1', bp_bowl(False, 501), 1550, None, bowl_strings(False)); keep('bp_seat2', bp_bowl(False, 503), 1550, None, bowl_strings(False)); keep('bp_corner', bp_bowl(True, 505), 1550, None, bowl_strings(True)); keep('bp_endx', bp_end('x'), 1550); keep('bp_endz', bp_end('z'), 1550); keep('bp_field', bp_field, 1550, [120, '#cfe2ff', .8], field_strings()); keep('bp_left', bp_left, 1200, None, front_strings()); keep('bp_bay', bp_bay(False), 1100); keep('bp_gate', bp_bay(True), 1100, [18, '#ffcf94', .8]); keep('bp_side1', side(10.5, 14.5, -6), 1100); keep('bp_side2', side(10.5, 31, -7), 1550); keep('bp_cap', cap, 1550, [34, '#ffd29a', 1.0], cap_strings()); keep('bp_board', bp_board, 1550); keep('bp_tower', bp_tower, 1560)
     keep('mill_bay1', mill_bay('w1'), 700); keep('mill_bay2', mill_bay('w2'), 700); keep('mill_door', mill_bay('door'), 700, [30, '#ff8436', 1.5]); keep('mill_end', mill_end, 700); keep('mill_furnace', mill_furnace, 1100, [40, '#ff9348', .9], furnace_strings()); keep('mill_stack', mill_stack, 1300)
-    keep('ffa', ffa, 700, [44, '#ffcf98', .8], ffa_strings()); keep('bronze', bronze, 260, [9, '#ffd6a0', .8], foot=.5)
+    keep('ffa', ffa, 700, [44, '#ffcf98', .8], ffa_strings()); keep('nave', nave, 420, [22, '#ffd09a', .7]); keep('bronze', bronze, 260, [9, '#ffd6a0', .8], foot=.5)
     out = P('models/pittsburgh/city.json'); json.dump({'format': 'street-kit-2', 'note': 'tools/pghoakland/city_kit.py', 'assets': ASSETS, 'strings': STRINGS, 'glow': GLOW, 'reach': REACH, 'foot': FOOT}, open(out, 'w'), separators=(',', ':'))
     for n, L in ASSETS.items(): print(f'{n:12}', *[len(base64.b64decode(q['i'])) // 6 for q in L], 'triangles', max(q['n'] for q in L), 'corners')
     print(len(gzip.compress(open(out, 'rb').read(), mtime=0)) // 1024, 'KB zipped')
