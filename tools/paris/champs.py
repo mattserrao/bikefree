@@ -101,4 +101,5 @@ def apply(S, api):
         every.append(z(a, b, asset='ch_flag', side='right', lat=9.4, everyM=31, scales=[.6, .6], face='along', turn=20, r=.4, inCrowd=True))
         S['streetPeople']['zones'].append(z(a, b, side='right', per100=26, walk=[2, 11]))
     S['streetPeople']['zones'] += [z(12020, 12262, side='right', per100=12, walk=[1, 6]), z(12085, 12200, side='right', per100=34, walk=[4, 15]), z(14740, 14860, side='right', per100=26, walk=[4, 12]), z(14540, 14850, side='right', per100=20, walk=[1, 5.5])]
-
+    # the corner by the river, before the bridge: flower beds, lamps and benches with the Assembly across the water
+    items += [it('ch_bed', m, 'right', lat=17, r=3) for m in (12172, 12228)] + [it('ch_lamp', m, 'right', lat=21, r=.6) for m in (12150, 12200, 12250)] + [it('oranger', m, 'right', lat=l, r=.7) for m in (12186, 12214) for l in (14.5, 19.5)] + [it('bench', m, 'right', lat=19.5, r=1, face='road') for m in (12194, 12206)]

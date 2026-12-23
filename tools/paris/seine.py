@@ -196,7 +196,7 @@ def apply(S, api):
     # ---- the Rue de Rivoli: one arcade the length of the street, every arch alight
     for a, b in ARCADE:
         for i, s in enumerate(span(a, b, 8)): by(f'sn_riv{(i * 3 + i // 4) % 4}', s, FRONT)
-        for s, q in ((a, 1), (b, -1)): x, zz = g.at(s, FRONT + 7); x2, z2 = g.at(s + 1, FRONT + 7); d = (x2 - x, z2 - zz); put('sn_rivend', x + d[0] * q * 9, zz + d[1] * q * 9, rot(-d[0] * q, -d[1] * q), g.ele(s) + .22, s)
+        for s, q in ((a, 1), (b, -1)): x, zz = g.at(s, FRONT + 7); x2, z2 = g.at(s + 1, FRONT + 7); d = (x2 - x, z2 - zz); [put('sn_rivend', x + d[0] * q * o, zz + d[1] * q * o, rot(-d[0] * q * e, -d[1] * q * e), g.ele(s) + .22, s) for o, e in ((9, 1), (8.7, -1))]      # (its inner side too: from under the arches it had been seen through)
     for s, side in ((13692, -1), (13706, 1), (13826, -1), (13846, 1), (14220, -1), (14237, 1), (14485, -1)):      # the streets that leave it: houses down each side
         (x, zz), (x2, z2) = g.at(s, 0), g.at(s, 10); d = ((x2 - x) / 10, (z2 - zz) / 10); f = g.at(s + 5); g0 = g.at(s - 5); e = ((f[0] - g0[0]) / 10, (f[1] - g0[1]) / 10); l = FRONT + 14.3
         for i in range(5): k_ = (i * 2 + s) % 5; w = W[k_]; put(f'sn_house{k_}', x + d[0] * (l + w / 2) + e[0] * 1.6 * side, zz + d[1] * (l + w / 2) + e[1] * 1.6 * side, rot(-e[0] * side, -e[1] * side), None, s); l += w + .04
