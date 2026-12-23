@@ -21,8 +21,8 @@
    {
     "id": "mirante",
     "name": "The lookout",
-    "lat": -28.39162,
-    "lon": -49.551153,
+    "lat": -28.391579,
+    "lon": -49.551173,
     "r": 80
    }
   ],
@@ -30,8 +30,8 @@
    {
     "id": "finish",
     "name": "Finish, Serra do Rio do Rastro",
-    "lat": -28.391047,
-    "lon": -49.551448,
+    "lat": -28.391006,
+    "lon": -49.55147,
     "r": 40
    }
   ]
