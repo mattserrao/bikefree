@@ -18,7 +18,7 @@ def apply(S, api):
     # ---- what stood here before
     old = ('fr_arc', 'fr_eiffel', 'fr_obelisque', 'fr_fontaine', 'fr_grandpalais'); S['place'] = [q for q in S['place'] if q['asset'] not in old and not (q['asset'] == 'fr_terrasse' and mine(q.get('atM', 5000)))]
     gp = (-500.0, 985.0); f = lambda c, b, w, d0, d1: [ll(c[0] + math.cos(math.radians(b)) * u + math.sin(math.radians(b)) * v, c[1] + math.sin(math.radians(b)) * u - math.cos(math.radians(b)) * v) for u, v in ((-w, d0), (w, d0), (w, d1), (-w, d1))]      # a plot: w either side of c, from d0 to d1 ahead of it, looking along b
-    CB.setdefault('areas', [])[:0] = [{'pts': [ll(*ring(b, 95)) for b in range(0, 360, 15)], 'drop': True}, {'pts': f(K.OB, K.AXIS, 95, -118, 118), 'drop': True}, {'pts': f(gp, 93, 125, -62, 62), 'drop': True}] + [{'pts': f(c, 205.7, 49, -46, 6), 'drop': True} for c in HOTELS]
+    CB.setdefault('areas', [])[:0] = [{'pts': [ll(*ring(b, 95)) for b in range(0, 360, 15)], 'drop': True}, {'pts': f(K.OB, K.AXIS, 95, -118, 118), 'drop': True}, {'pts': f(gp, 93, 125, -62, 62), 'drop': True}] + [{'pts': f(c, 205.7, 49, -46, 6), 'drop': True} for c in K.HOTELS]
     CB['areas'].insert(0, {'pts': [ll(*q) for q in ((-60, 905), (40, 905), (40, 960), (-60, 960))], 'drop': True})      # (a kiosk's long roof before the tower)
     CB.setdefault('sights', []).extend([{'atM': 9895, 'lat': 48.85837, 'lon': 2.29448, 'halfDeg': 3, 'underDeg': 5.5}, {'atM': 14790, 'lat': 48.85837, 'lon': 2.29448, 'halfDeg': 3, 'underDeg': 4}])
 
@@ -56,8 +56,8 @@ def apply(S, api):
         m = max(1, round((n - 10) / 14))
         for i in range(m): p = [a[j] + u[j] * (5 + (n - 10) * (i + .5) / m) for j in (0, 1)]; put('ch_rostral', *p, out, h(p), c)
     for p in K.REFUGE: put('ch_lamp', *p, 0, h(p), c)
-    for p, y in zip(HOTELS, (40.2, 38.1)): put('ch_hotel', *p, 205.7, y, c)
-    b_ = math.radians(205.7); p = (HOTELS[0][0] + math.sin(b_) * 4.6, HOTELS[0][1] - math.cos(b_) * 4.6); put('ch_steps', *p, 205.7, 40.2, c)
+    for p, y in zip(K.HOTELS, (40.2, 38.1)): put('ch_hotel', *p, 205.7, y, c)
+    b_ = math.radians(205.7); p = (K.HOTELS[0][0] + math.sin(b_) * 4.6, K.HOTELS[0][1] - math.cos(b_) * 4.6); put('ch_bank', *O, 0, 0, c)
     for i in range(-3, 4): put('ch_lamp', p[0] + math.cos(b_) * 16 * i + math.sin(b_) * 1.2, p[1] + math.sin(b_) * 16 * i - math.cos(b_) * 1.2, 205.7, 40.7, c, scale=.7)
     p = (O[0] + .9011 * 124, O[1] + .4337 * 124); put('ch_wheel', *p, 295.7, L(*p) + .2, c)
 
@@ -78,5 +78,3 @@ def apply(S, api):
         S['streetPeople']['zones'].append(z(a, b, side='right', per100=26, walk=[2, 11]))
     S['streetPeople']['zones'] += [z(12020, 12262, side='right', per100=12, walk=[1, 6]), z(14540, 14850, side='right', per100=20, walk=[1, 5.5])]
 
-
-HOTELS = ((172.1, 863.6), (266.6, 909.1))
