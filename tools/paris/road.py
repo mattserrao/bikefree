@@ -17,16 +17,18 @@ ST = [
     (2200, 2330, 5.6, 7.4, 'stone', 't', 0, 'none'),
     (2330, 3130, 4.8, 8.6, 'stone', 't', 0, 'none'),             # boulevard des Batignolles: the promenade on the right
     (3130, 3190, 7, 6, 'stone', 't', 0, 'none'),                 # place de Clichy
-    (3190, 3420, 4.8, 8.6, 'stone', 3.5, 0, 'none'),             # boulevard de Clichy (the two passes lie on one line here)
-    (3420, LEPIC, 4.8, 8.6, 'stone', 5, 2.6, 'stone'),
+    (3190, 3392, 4.8, 8.6, 'stone', 3.5, 0, 'none'),             # boulevard de Clichy (the two passes lie on one line here)
+    (3392, 3424, 4.8, 8.6, 'stone', 9, 0, 'none'),
+    (3424, LEPIC, 4.8, 8.6, 'stone', 5, 2.6, 'stone'),
     (4600, 4850, 3.6, 2.2, 'stone', 3.6, 2.2, 'stone'),          # the square, the way to the basilica
     (4850, 4960, 3.6, 2.4, 'none', 3.6, 2.4, 'none'),
     (5130, 5400, 3.6, 2.6, 'none', 3.6, 2.6, 'none'),
     (5400, 6520, 3.6, 4.3, 'none', 3.6, 4.3, 'none'),            # the rue Caulaincourt between its houses: one pavement right through
     (6520, 6572, 4.6, 3, 'none', 4.6, 3, 'stone'),
     (6572, 6742, 4.6, 3, 'none', 4.6, 3, 'none'),                # rue Caulaincourt: the viaduct over the cemetery
-    (6742, 6864, 4.8, 6, 'stone', 4.8, 4, 'stone'),
-    (6864, 6886, 4.8, 7, 'stone', 4.8, 3, 'stone'),
+    (6742, 6836, 4.8, 6, 'stone', 4.8, 4, 'stone'),
+    (6836, 6854, 4.8, 6, 'stone', 4.8, 4, 'none'),
+    (6854, 6886, 4.8, 7, 'stone', 9, 0, 'none'),                 # (where it runs into the boulevard: open road between the two passes)
     (6886, 7080, 4.8, 7, 'stone', 3.5, 0, 'none'),               # boulevard de Clichy, back
     (7080, 7130, 6, 6, 'stone', 't', 0, 'none'),
     (7130, 7564, 3.9, 3, 'stone', 't', 0, 'none'),
@@ -41,13 +43,13 @@ ST = [
     (10500, 10628, 7, 12, 'stone', 21, 12, 'stone'),             # (beside the finish line's own metres the lap passes once)
     (10628, 11180, 7, 12, 'stone', 't', 0, 'none'),
     (11180, 11905, 7, 6, 'gravel', 't', 0, 'none'),              # the gardens
-    (11905, 11980, 9, 6, 'stone', 10, 4, 'stone'),               # Concorde: on the left setts out to 14 m, the champs builder's islands beyond
+    (11905, 11980, 9, 6, 'stone', 14, 0, 'none'),               # Concorde: on the left setts out to 14 m, the champs builder's islands beyond
     (11980, 12270, 9, 6, 'stone', 14, 0, 'none'),
     (12270, 13120, 5.5, 6, 'none', 5, 5, 'stone'),               # the quay
     (13120, 13560, 5, 3, 'stone', 5, 3, 'stone'),                # the Louvre
     (13560, 14520, 3.7, 2.8, 'stone', 6.6, 4.4, 'gravel'),       # rue de Rivoli
     (14520, 14840, 8, 6, 'stone', 14, 0, 'none'),
-    (14840, 14900, 8, 6, 'stone', 10, 4, 'stone'),
+    (14840, 14900, 8, 6, 'stone', 14, 0, 'none'),
     (14900, 15620, 7, 6, 'gravel', 't', 0, 'none'),
     (15620, 16191, 7, 12, 'stone', 't', 0, 'none'),
 ]
@@ -80,7 +82,7 @@ def apply(S, api):
     ends = sorted(STONE); tar = [(b, a) for (_, b), (a, _) in zip(ends, ends[1:])]
     R.update(one=1, summer=1, sett=[.17, .12], arch=.17, wear=1.22, damp=[[0, .12], [4400, .10], [6000, .22], [7600, .5], [9700, .72], [END, .72]], surface='fresh', zones=[stone(a, min(b, END)) for a, b in ends] + [{'fromM': a, 'toM': b, 'surface': 'fresh', 'tone': 1.22, 'warm': 0, 'edges': False, 'centre': 0} for a, b in tar])
     R['zones'].sort(key=lambda q: q['fromM'])
-    A.update(one=1, summer=1, smooth=1, chunkM=640, asphalt='#7b7772', walk='#a9a297', kerb='#c3bcae', stone='#b2a997', gravel='#cdbb97', stretches=stretches(M), junctions=[], crossings=[], stops=[1012, 2200, *MID], sills=[548.5, LEPIC - .5, SEAM, 12260.5, 13119.5, 13560.5, 14539.5], noPaint=[[0, 700], [3120, 3430], [LEPIC - 20, 5260], [6856, 7140], [9280, 12270], [13110, 13570], [14530, END]])
+    A.update(one=1, summer=1, smooth=1, chunkM=640, asphalt='#7b7772', walk='#a9a297', kerb='#c3bcae', stone='#b2a997', gravel='#cdbb97', stretches=stretches(M), junctions=[], crossings=[], stops=[1012, 2200, *MID, 6854, 3424], sills=[548.5, LEPIC - .5, SEAM, 12260.5, 13119.5, 13560.5, 14539.5], noPaint=[[0, 700], [3120, 3430], [LEPIC - 20, 5260], [6856, 7140], [9280, 12270], [13110, 13570], [14530, END]])
     # ---- the streets that leave
     J = json.load(open(os.path.join(api['ROOT'], 'tools/paris/junctions.json'))); A['streets'] = []
     kind = lambda s: next((q for q in ST if q[0] <= s < q[1]), None)
@@ -88,7 +90,7 @@ def apply(S, api):
         s, k = q['s'], kind(q['s'])
         if s in SKIP or not k or 4600 < s < 6520 or q['side'] < 0 and (k[5] in ('t', 'm') or k[5] == 3.5): continue
         if PROM[0] < s < PROM[1] and q['side'] > 0 and q['kind'] in ('residential', 'unclassified'): continue
-        shut = s < 560 or 9700 < s; A['streets'].append({'s': s, 'side': q['side'], 'name': q['name'], 'hw': q['hw'], 'L': q['L'], 'way': q['way'], **({'one': 1} if q['one'] else {}), **({'cars': 0} if shut else {})})
+        shut = s < 560 or 9700 < s; A['streets'].append({'s': s, 'side': q['side'], 'name': q['name'], 'hw': q['hw'], 'L': q['L'], 'way': [[round(v * EARTH, 1) for v in p] for p in q['way']], **({'one': 1} if q['one'] else {}), **({'cars': 0} if shut else {})})
     # ---- crossings by the large streets of the boulevards, right across both passes
     X = []
     for s in (906, 1312, 1745, 2026, 2322, 2652, 3108, 3448, 6548, 7330, 9610):
@@ -153,7 +155,7 @@ def shopfronts(M, streets):
                     if h: o, hit = v + .15, h
                 if o > 3 or any(within(q + n * (o + .3) + u * e) for e in (-w * .4, w * .4)) or l - o < 5.9 and o: continue
                 if hit: plain.append((hit[0], hit[1])); l -= o
-                q = q + n * (o + .04); count[ch[0]] = k + 1; got += 1; out.append((name, round(s, 1), round(l, 2), round(float(q[0]), 2), round(float(q[1]), 2), round(math.degrees(math.atan2(-n[0], -n[1])), 1)))
+                q = q + n * (o + .04); count[ch[0]] = k + 1; got += 1; out.append((name, round(s, 1), round(l, 2), round(float(q[0]) * EARTH, 2), round(float(q[1]) * EARTH, 2), round(math.degrees(math.atan2(-n[0], -n[1])), 1)))
         if got: plain.append((x, z))
     return out, plain
 
@@ -254,14 +256,14 @@ def evening(S, api, M):
     def at(s, lat, along=0): u = M.dir(s); return M.at(s) + np.array([-u[1], u[0]]) * lat + u * along
     out = lambda s: math.degrees(math.atan2(*(lambda u: (-u[1], u[0]))(M.dir(s))))      # (the yaw of a thing on the right that looks at the road: its front is −z)
     def yaw(s): u = M.dir(s); n = (u[1], -u[0]); return round(math.degrees(math.atan2(-n[0], -n[1])), 1)
-    put = lambda asset, s, lat, along=0, y=None, turn=0, **o: items.append({'asset': asset, 'atM': s, 'side': 'right', 'lat': lat, 'r': .1, 'xz': [round(float(v), 2) for v in at(s, lat, along)], 'yaw': round(yaw(s) + turn, 1), **({'y': round(float(y), 2)} if y is not None else {}), **o})
+    put = lambda asset, s, lat, along=0, y=None, turn=0, **o: items.append({'asset': asset, 'atM': s, 'side': 'right', 'lat': lat, 'r': .1, 'xz': [round(float(v) * EARTH, 2) for v in at(s, lat, along)], 'yaw': round(yaw(s) + turn, 1), **({'y': round(float(y), 2)} if y is not None else {}), **o})
     clear = lambda a, b, l0, l1, keep=(): items.__setitem__(slice(None), [q for q in items if not (a < q.get('atM', 0) < b and q.get('side') == 'right' and l0 <= q.get('lat', 0) <= l1 and q['asset'] not in keep)])
     # ---- the sheds and stairs the map draws as brown boxes on the pavement
     from paris.junctions import houses
     k = .00004
     for x, y, p, r in houses(M):
         s, l = M.find(x, y); a = abs(float(np.sum(p[:, 0] * np.roll(p[:, 1], -1) - p[:, 1] * np.roll(p[:, 0], -1)))) / 2
-        if a < 60 and 0 < l < 18 and (560 < s < LEPIC or 6530 < s < 9750): la, lo = ll((x, y)); S['cityBlocks'].setdefault('areas', []).append({'pts': [[round(la + i * k, 6), round(lo + j * k, 6)] for i, j in ((-1, -1), (-1, 1), (1, 1), (1, -1))], 'drop': True})
+        if a < 60 and 0 < l < 18 and (560 < s < LEPIC or 6530 < s < 9750) or a < 140 and -20 < l < 0 and (6690 < s < 6870 or 3400 < s < LEPIC): la, lo = ll((x, y)); S['cityBlocks'].setdefault('areas', []).append({'pts': [[round(la + i * k, 6), round(lo + j * k, 6)] for i, j in ((-1, -1), (-1, 1), (1, 1), (1, -1))], 'drop': True})
     # ---- the station: tracks end at the boulevard, a lit train comes and goes
     s0 = 7588; y = M.y(s0) - .84; put('gare', s0, 7.5, y=y)
     for m in range(7566, 7611, 4): put('viarail', m, 6.98, y=M.y(m) + .27)
@@ -284,11 +286,13 @@ def evening(S, api, M):
     S['mountainRoad']['guardwalls'] = []
     # ---- the ends of the planted strip; ground laid where the map leaves a hole beside the pavement; two painted walls on bare house sides
     for m, r in ((1012, 180), (2200, 0)): q = next(v for v in A['stretches'] if v['fromM'] <= m + (5 if r else -5) < v['toM']); items.append(it('nez', m + (1.2 if r else -1.2), 'left', lat=round(q['left'] + q['walkL'], 2), r=.1, face='along', rot=0 if not r else 180, y=round(M.y(m), 2)))
-    A['asides'] += [{'fromM': a, 'toM': b, 'side': sd, 'lat': [l, h], 'kind': 'stone'} for a, b, sd, l, h in ((3640, 3692, 'left', 9.5, 36), (3640, 3680, 'right', 9, 34), (4850, 4896, 'left', 5.9, 10.5), (4850, 4892, 'right', 5.9, 9.5), (5352, 5400, 'right', 6.1, 17), (5386, 5400, 'left', 6.1, 6.4))]
-    items += [it('fresque1', 3653.3, 'left', lat=12.6, r=.1, y=round(M.y(3653) + 1.6, 2), face='along', rot=180), it('fresque2', 5399.3, 'right', lat=13.0, r=.1, y=round(M.y(5399) + 1.6, 2), face='along', rot=180)]
+    A['asides'] += [{'fromM': a, 'toM': b, 'side': sd, 'lat': [l, h], 'kind': 'stone'} for a, b, sd, l, h in ((3640, 3692, 'left', 6.2, 36), (3640, 3680, 'right', 6.2, 34), (4850, 4896, 'left', 5.9, 10.5), (4850, 4892, 'right', 5.9, 9.5), (4850, 4866, 'right', 9.5, 17), (5352, 5400, 'right', 6.1, 17), (5386, 5400, 'left', 6.1, 6.4))] + [{'fromM': 13552, 'toM': 13640, 'side': 'left', 'lat': [10.9, 35], 'kind': 'stone', 'up': .09}] + [{'fromM': a, 'toM': b, 'side': 'left', 'lat': [13.8, h], 'kind': 'road'} for a, b, h in ((11912, 11984, 32), (14836, 14896, 26))]
+    items += [it('fresque1', 3652.9, 'left', lat=12.6, r=.1, y=round(M.y(3653) + 3.0, 2), face='along', rot=180), it('fresque2', 5399.0, 'right', lat=13.0, r=.1, y=round(M.y(5399) + 1.6, 2), face='along', rot=180)]
     for m, l in ((5133, 9), (5137, 12.5), (5142, 9.5), (5147, 13), (5151, 10), (5140, 16)): S['treeRows'].append({'fromM': m, 'toM': m + .5, 'lateralM': l, 'everyM': 5, 'species': [('hazel', 'tilleul0')[int(l) % 2]], 'sides': 'left', 'scale': .5 if int(l) % 2 else .8})
     for m, l in ((512, 21), (528, 23), (544, 20), (560, 12), (578, 12)): S['treeRows'].append({'fromM': m, 'toM': m + .5, 'lateralM': l, 'everyM': 5, 'species': ['marronnier0'], 'sides': 'right', 'scale': .6})
     items += [it('bench', m, 'right', lat=l, r=.4, rot=180) for m, l in ((520, 19), (536, 19.5), (552, 14))] + [it('kiosque', 528, 'right', lat=17.5, r=2)]
+    for m in range(5048, 5236, 5): S['treeRows'].append({'fromM': m, 'toM': m + .5, 'lateralM': 9 + (m // 5 % 3) * 2.2, 'everyM': 5, 'species': ['hazel'], 'sides': 'right', 'scale': .42 + .06 * (m % 3)})      # (the bank below the terrace)
+    for m in range(5131, 5153, 5): items += [it('buis_rouge', m, 'left', lat=7.4, r=.1), it('buis', m + 1, 'left', lat=10.6, r=.1, scale=1.25)]
     S['paving'] = [r for q in S['paving'] for r in ([{**q, 'toM': 6574}, {**q, 'fromM': 6742}] if q['fromM'] < 6600 < q['toM'] else [q])]      # (under the viaduct there is grass, not paving)
     # ---- where one paving meets another on the Butte: a granite sill across the pavement
     for m, l, n in ((3654, 5, 3), (4600, 4.9, 2.4), (4984, 4.9, 2.4), (5040, 4.9, 2.4)):
@@ -297,4 +301,4 @@ def evening(S, api, M):
 
 import math
 import numpy as np
-R_ = 6371000 * math.pi / 180
+R_ = 6371000 * math.pi / 180; EARTH = 6378137 / 6371000      # (the engine's metres on the map: a larger earth than junctions.py's)
