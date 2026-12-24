@@ -230,3 +230,4 @@ def jardinlac(m):
 NOTE = {'lm': 'Lake Geneva: Montreux, Vevey and the wine villages'}
 if __name__ == '__main__':
     k = 'lm'; T.write(f'models/town/town-{k}.json', SETS[k], f'{NOTE[k]}: tools/blender/town/town_leman.py', [a for a in sys.argv[1:] if a in SETS[k]])
+    sys.path.insert(0, os.path.join(T.ROOT, 'tools')); from pack_town import pack; pack(os.path.join(T.ROOT, f'models/town/town-{k}.json'))

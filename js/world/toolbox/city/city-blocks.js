@@ -13,6 +13,7 @@
 import * as THREE from '../../../../vendor/three.js';
 import { anchor } from '../core/shader-patch.js';
 import { BRITAIN } from './kinds-britain.js';
+import { AUSTRALIA } from './kinds-australia.js';
 import { LEMAN } from './kinds-leman.js';
 import { releaseAfterUpload } from '../core/release.js';
 import { TUBE_KINDS, TUBE_SHOPS, wideVn, uprightVn } from './tube-houses.js';      // [hanoi treatment]
@@ -90,6 +91,7 @@ Object.assign(KINDS, {
 });
 Object.assign(KINDS, TUBE_KINDS);
 Object.assign(KINDS, BRITAIN);      // [london treatment, 23 Dec 2026] kinds-britain.js
+Object.assign(KINDS, AUSTRALIA);      // [sydney treatment, 23 Dec 2026] kinds-australia.js
 Object.assign(KINDS, LEMAN);      // [lavaux treatment, 24 Dec 2026] kinds-leman.js
 const SNOW = new THREE.Color('#eef2fa');
 let snowy = 0;      // (a build in the snow: what faces up is white; set by the city being built)
