@@ -129,8 +129,8 @@ export const TOURS = [
     stages: [{ item: 'builtin-graph-cny-canal-tt', name: 'Canal Time Trial', sub: 'A flat prologue on the towpath' }, { item: 'builtin-graph-cny-three-climbs', name: 'Three Little Climbs' },
       { item: 'builtin-graph-skan-bishop-hill', name: 'Bishop Hill Climb', sub: 'Skaneateles · a hilltop finish' }] },
   // [pittsburgh, 21 Dec 2026] winter's own: the park in its last gold, the fjord road under the northern lights, then home for Christmas
-  { id: 'tour-of-lights', name: 'Tour of Lights', where: 'Central Park, the Lofoten islands and Pittsburgh · from the last leaves to Christmas', region: 'United States', image: 'routes/places/pghchristmas.webp', field: { size: 30, mode: 'teams' },
-    stages: [{ item: 'builtin-park-centralpark', name: 'Central Park', laps: 2, sub: 'Two laps in the low autumn sun' }, { item: 'builtin-park-lofoten', name: 'Lofoten', sub: 'Snow, moonlight and the northern lights' }, { item: 'builtin-park-pghchristmas', name: 'Pittsburgh', sub: 'Up to Grandview, then home through the Christmas market' }] },
+  { id: 'tour-of-lights', name: 'Tour of Lights', where: 'Central Park, the Lofoten islands and Pittsburgh · from the last leaves to Christmas', region: 'United States', image: 'routes/places/pghoakland.webp', field: { size: 30, mode: 'teams' },
+    stages: [{ item: 'builtin-park-centralpark', name: 'Central Park', laps: 2, sub: 'Two laps in the low autumn sun' }, { item: 'builtin-park-lofoten', name: 'Lofoten', sub: 'Snow, moonlight and the northern lights' }, { item: 'builtin-park-pghoakland', name: 'Pittsburgh: Oakland', sub: 'Through the glass rooms of Phipps, then home to the Christmas market' }] },
 ];
 export const TOUR_BY_ID = Object.fromEntries(TOURS.map((t) => [t.id, t]));
 export const MAX_STAGES = 4;

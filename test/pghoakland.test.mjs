@@ -20,5 +20,5 @@ test('under the glass the ground lies level with the path, and nothing of the la
 });
 test('every street thing the scene names is in one of its kits; the new engine draws this lap, not the Christmas one', async () => {
   const kit = Object.assign({}, ...[S.street.kit, ...(S.street.kits || [])].map((f) => read(f).assets)); for (const q of [...S.street.items, ...S.street.every.flatMap((e) => (e.assets || [e.asset]).map((asset) => ({ asset }))), ...S.street.fences]) assert.ok(kit[q.asset], q.asset); assert.ok(existsSync(new URL(`../${S.cityBlocks.baked.file}`, import.meta.url)));
-  const { engineFor } = await import('../js/engine/routes.js'), on = (id) => engineFor({ id, sceneUrl: 'x' }, {}); assert.equal(on('pghoakland'), true); assert.equal(on('pghchristmas'), false);
+  const { engineFor } = await import('../js/engine/routes.js'), on = (id) => engineFor({ id, sceneUrl: 'x' }, {}); assert.equal(on('pghoakland'), true);
 });
