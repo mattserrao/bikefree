@@ -3,6 +3,7 @@ import { randomSequence, smoothstep, vhash, vnoise } from './toolbox/core/random
 import { makeTreeCards } from './toolbox/vegetation/tree-cards.js';
 import { loadSceneryAssets } from './toolbox/packs/blender-kits.js';
 import { cityCourse, countryKey, soilOf } from './toolbox/region.js';   // [route polish 3]
+import { vineSlopes } from './toolbox/materials/vine-slopes.js';
 import { makeGroundMaterial, setGroundHandoff, makeSeaMaterial, makeLakeWaterMaterial, makeLakeMistMaterial, decorateSceneryMaterial } from './toolbox/materials/surfaces.js';
 import { scenePacks, PACK_META } from './toolbox/packs/index.js';
 import { normalizeScene, lifeKit } from './toolbox/scene-schema.js';
@@ -305,7 +306,7 @@ export class StylizedTerrain {
       this._fieldTex = tex;   // (freed in dispose())
       return { tex, box: [fr.x0, fr.z0, fr.cell] };
     })();
-    this.groundMaterial = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr(), { ...(this.config.rocks ? { rocks: this.rockUniforms = rockUniforms(this.config.rocks, this.qualityKey === 'low') } : {}), noCut, ...(fields ? { fields } : {}) });
+    this.groundMaterial = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr(), { ...(this.config.rocks ? { rocks: this.rockUniforms = rockUniforms(this.config.rocks, this.qualityKey === 'low') } : {}), noCut, ...(fields ? { fields } : {}), ...(this.config.vineTerraces && !this.config.engine2 ? { vines: this._vines = vineSlopes(this.config.vineTerraces, (la, lo) => this.proj.toLocal(la, lo)) } : {}) });
     if (countryKey(this.config)) this.groundMaterial.userData.shadeLift = .85;   // ([route polish, 18 Dec] baked-light.js)
     this._makeOcean();
     if (due()) yield;
@@ -362,6 +363,9 @@ export class StylizedTerrain {
     // [tokyo marquee, 19 Dec 2026] "cityBlocks": a modern city, every building from its own outline on the map (toolbox/city/city-blocks.js), in place of the front row, the building kit and the far city's boxes
     // [apostles treatment, 23 Dec 2026] white water thrown up by sea stacks and blowholes (toolbox/effects/swell-bursts.js)
     if (this.config.fanSmoke && this.landscape.frameAt) yield { wait: import('./toolbox/effects/fan-smoke.js').then((x) => (this._ownFx ||= []).push(new x.FanSmoke(this.group, this.config.fanSmoke, { frameAt: (s) => this.landscape.frameAt(s), heightAt: (a, b) => this.surfaceH?.(a, b) ?? this.landscape.heightAt(a, b), low: this.qualityKey === 'low' }))) };   // [flanders treatment, 24 Dec 2026] smoke from fans' torches
+    // [lofoten treatment, 24 Dec 2026] orcas along the shore; skiers' headlamps on a slope
+    if (this.config.seaPods && this.landscape.frameAt) yield { wait: import('./toolbox/life/sea-pod.js').then((x) => (this._ownFx ||= []).push(new x.SeaPods(this.group, this.config.seaPods, { frameAt: (s) => this.landscape.frameAt(s), heightAt: (a, b) => this.landscape.heightAt(a, b), where: (c) => { const h = this.index.nearest(c.x, c.z, 60); return h ? this.route.dist[h.i] : null; }, low: this.qualityKey === 'low' }))) };
+    if (this.config.slopeLights && this.landscape.frameAt) yield { wait: import('./toolbox/effects/slope-lights.js').then((x) => (this._ownFx ||= []).push(new x.SlopeLights(this.group, this.config.slopeLights, { frameAt: (s) => this.landscape.frameAt(s), heightAt: (a, b) => (this.drawnLand?.has(a, b) ? this.drawnLand.linAt(a, b) : this.landscape.heightAt(a, b)), where: (c) => { const h = this.index.nearest(c.x, c.z, 60); return h ? this.route.dist[h.i] : null; }, low: this.qualityKey === 'low' }))) };
     if (this.config.balloons && this.landscape.frameAt) yield { wait: import('./toolbox/effects/balloons.js').then((x) => { this.balloons = new x.Balloons(this.group, this.config.balloons, { frameAt: (s) => this.landscape.frameAt(s), heightAt: (x2, z2) => this.landscape.heightAt(x2, z2), low: this.qualityKey === 'low' }); }) };      // [uyuni treatment]
     if (this.config.swellBursts?.length && this.landscape.frameAt) { let X = null; yield { wait: import('./toolbox/effects/swell-bursts.js').then((x) => { X = x; }) }; this.swellBursts = new X.SwellBursts(this.group, this.config.swellBursts, { frameAt: (s) => this.landscape.frameAt(s), heightAt: (x, z) => this.surfaceH?.(x, z) ?? this.heightAt(x, z), low: this.qualityKey === 'low' }); (this._ownFx ||= []).push(this.swellBursts); }
     const CB = !this.city && this.footprintPlan && this.config.cityBlocks;
@@ -2124,7 +2128,7 @@ export class StylizedTerrain {
     if (this.shadowAsset) { this.shadowAsset.geometry.dispose(); this.shadowAsset.material.map.dispose(); this.shadowAsset.material.dispose(); }
     this.roadside?.children.forEach((m) => { m.geometry.dispose(); m.dispose(); });
     this.roadside?.children[0]?.material.dispose();
-    this.groundMaterial?.dispose(); this.kit?.dispose();
+    this._vines?.texture.dispose(); this.groundMaterial?.dispose(); this.kit?.dispose();
     this.patches.clear(); this.scatter.clear(); this.cover.clear();
   }
 }
