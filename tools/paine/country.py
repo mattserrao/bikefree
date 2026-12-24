@@ -50,9 +50,8 @@ def apply(S, api):
     for p in P:
         if p['asset'] == 'pt_tranquera': p.update(asset='pn_portal', lateralM=9.2, rot=0, y=.0)
     P[:] = [p for p in P if not (p['asset'] == 'pn_alambrado' and any(abs(p['atM'] + 3 - m) < 6.5 and p['side'] == sd for m, sd in ((640, 'right'), (3060, 'left'), (7120, 'right'), (8420, 'left'), (8420, 'right'), (14280, 'right'), (3060, 'right'), (7120, 'left'))))]      # (the wire stops at a gate)
-    # km 1–4, each kilometre its own: a wood of bent lenga, riders bringing the flock along the wire, whalebacks on the shore
+    # km 1–4, each kilometre its own: woods of bent lenga at two of them
     S['treeRows'] += [row(1660, 1840, 14, 'right', flag, 10, latToM=52, scale=1.15, gap=.1), row(3420, 3560, 14, 'right', flag, 11, latToM=44, gap=.1), row(14860, 15080, 13, 'left', flag, 10, latToM=58, scale=1.1, gap=.1)]
-    P += [put('pt_ovejas', m, 'left', l, clearM=4) for m, l in ((2560, 19), (2584, 23), (2608, 18), (2636, 22))] + [put('pt_gaucho', 2536, 'left', 18.5, clearM=4)]
     BAD = ((6120, 'left'), (13320, 'any'), (13490, 'any'), (18110, 'any'), (22730, 'any'), (22910, 'any')); P[:] = [p for p in P if not (p['asset'] in ('pn_rock', 'pn_rockb') and any(abs(p['atM'] - m) < 45 for m, _ in BAD))]      # (on slopes too steep for a flat-footed rock)
     P[:] = [p for p in P if not (p['asset'] == 'pt_galpon' and p['atM'] > 14000) and not (p['asset'] == 'pt_ovejas' and p['atM'] > 14300)]; P.append(put('pt_casa', 14318, 'right', 25, clearM=8))      # (two barns are enough: here a herder's cottage)
     # the first metres of each track, trodden bare: through the gate and on
