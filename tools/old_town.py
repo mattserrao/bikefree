@@ -92,6 +92,8 @@ REGIONS = {
              'trims': [['#2e4a3a', '#a8aca8'], ['#7a2a20', '#3f5a4a'], ['#2a2a28', '#8a3a2e']], 'under': {'color': '#a86a50', 'surface': 2}, 'wear': .3, 'walkM': 3.0},
     'mainstreet': {'kit': ['wb', 'nb'], 'houses': ['falsefront', 'gablehouse', 'brique', 'cottage', 'falsefront', 'kirke', 'estaminet'], 'walls': ['#f2efe6', '#e8e0c8', '#c8d0c8', '#d8c0a8', '#b8c4cc'],
                    'trims': [['#2a2a28', '#4a4e52'], ['#3f5a3a', '#f2efe6'], ['#7a2a20', '#4a4e52']], 'wear': .12, 'walkM': 3.0},
+    'western': {'kit': ['wb', 'nb'], 'houses': ['falsefront', 'brique', 'falsefront', 'cottage', 'falsefront', 'falsefront', 'gablehouse'], 'walls': ['#e8dcc0', '#d8b898', '#c8a080', '#e0d0b0', '#b8a890'],      # [grid replacements, 24 Dec 2026] a small town of the red-rock country: false fronts, no steeples
+                'trims': [['#4a3024', '#6a4a34'], ['#7a2a20', '#4a3a30'], ['#2f4a4a', '#5a4030']], 'wear': .2, 'walkM': 3.0},
     'paniolo': {'kit': 'wb', 'houses': ['falsefront', 'cottage', 'falsefront', 'gablehouse', 'cottage'], 'walls': ['#f2efe6', '#c8d8c0', '#e8d8a8', '#b8d0d8', '#e8c8b8', '#d8d8d0'],
                 'trims': [['#f2efe6', '#8a3a2e'], ['#2e4a3a', '#3f5a4a'], ['#f2efe6', '#9a9f9e']], 'wear': .2, 'walkM': 2.6},
     'austral': {'kit': 'wb', 'houses': ['cottage', 'gablehouse', 'falsefront', 'fjordhus', 'kirke', 'cottage'], 'walls': ['#e8c04a', '#c84a3a', '#5a8ab0', '#f2efe6', '#8ab06a', '#e0a070'],

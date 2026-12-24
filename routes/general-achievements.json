@@ -12,6 +12,7 @@
    "pghhighlights",
    "skaneateles",
    "eriecanal",
+   "kanab",
    "centralpark",
    "outwest",
    "lemmon",
@@ -272,7 +273,8 @@
   "denali": "US",
   "kotor": "ME",
   "skaneateles": "US",
-  "eriecanal": "US"
+  "eriecanal": "US",
+  "kanab": "US"
  },
  "achievements": [
   {
