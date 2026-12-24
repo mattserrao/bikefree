@@ -34,12 +34,11 @@ def apply(S, api):
     for m in range(240, 2100, 23):
         for sd in (-1, 1):
             if R.random() < .55: it(R.choice(('maceta0', 'maceta1', 'maceta2', 'banca', 'pizarra') if m < 760 else ('maceta0', 'maceta2', 'banca')), m + R.uniform(-5, 5), sd, edge(m, sd) - .5)
-    for m, sd, c in ((205, 1, YEL), (404, -1, '#c9ccce'), (592, 1, '#7a1f24'), (706, -1, '#2458a6')): it('taxi' if c == YEL else 'hatch', m, sd, kerb(m, sd) - 1.0, face='along', rot=0 if sd > 0 else 180, paint=c, foot=True)
+    # what closes the gardens between the houses: hedge, bars or a low wall
+    for sd in (-1, 1):
+        for k, m in enumerate(range(214, 2130, 48)): T['fences'].append({'fromM': m, 'toM': m + 48, 'side': name[sd], 'asset': ('seto', 'reja', 'seto', 'murobajo')[(k * 3 + (sd > 0)) % 4], 'stepM': 3.0, 'back': .4})
     for b in S['boards']: b['front'] = True
     # ---- round the finish: trees behind the crowd, tables and bicycles on the grass
     S['treeRows'] += [{'fromM': 7378, 'toM': END - 24, 'lateralM': 15, 'latToM': 30, 'everyM': 17, 'species': ['guamo0', 'gualanday0', 'guayacan0', 'guamo1'], 'gap': .1, 'scale': .8}]
     ev = lambda things, sd, lat, step: T['every'].append({'fromM': 7384, 'toM': 7470, 'assets': list(things), 'side': name[sd], 'lat': lat, 'everyM': step, 'r': 1.2, 'inCrowd': True, 'spread': 1.2})
     for sd in (-1, 1): ev(('mesas0', 'jugos', 'mesas1', 'bicis', 'mesas2', 'arepas'), sd, 11.6, 10); ev(('mata0', 'mata1', 'maceta0', 'mata2'), sd, 15.5, 6)
-
-
-YEL = '#f2c230'

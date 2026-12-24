@@ -14,7 +14,8 @@ def apply(S, api):
     row = lambda a, b, l, sd, sp, e, **o: {'fromM': a, 'toM': b, 'lateralM': l, 'everyM': e, 'species': list(sp), 'gap': .05, **({} if sd == 'both' else {'sides': sd}), **o}
     S['treeRows'] = [row(210, 750, 6.2, 'left', ('guamo0', 'gualanday0', 'guamo1'), 24, scale=.8), row(222, 750, 6.2, 'right', ('guamo0', 'guamo1', 'gualanday0'), 24, scale=.8), row(930, 1560, 5.6, 'both', ('guamo0', 'gualanday0', 'guamo0'), 30, scale=.72), row(1580, 2130, 5.2, 'left', ('gualanday0', 'guamo0'), 34, scale=.7),
                      loose(2180, 2600, 9, 20, 26, ('eucalipto0', 'eucalipto1'), .15, sides='right'), loose(2170, 2620, 8, 12, 80, ('guayacan0',), .2, sides='right', scale=.8),
-                     loose(3470, 4960, 7.4, 20, 15, ('eucalipto0', 'eucalipto1', 'eucalipto1'), .12), loose(3480, 4950, 8, 14, 88, ('guayacan0',), .2, scale=.8), loose(3500, 4960, 9, 17, 30, ('encenillo0',), .2)]
+                     loose(3470, 4960, 7.4, 20, 15, ('eucalipto0', 'eucalipto1', 'eucalipto1'), .12), loose(3480, 4950, 8, 14, 88, ('guayacan0',), .2, scale=.8), loose(3500, 4960, 9, 17, 30, ('encenillo0',), .2),
+                     loose(2180, 3440, 9, 24, 13, ('encenillo0', 'guayacan0', 'encenillo0', 'encenillo0'), .15, sides='right', scale=.42), loose(2190, 3440, 16, 34, 17, ('encenillo0', 'eucalipto1', 'encenillo0'), .15, sides='right', scale=.62)]
     S['treeTileM'] = 640
     it = lambda a, m, sd, lat, **o: T.append({'asset': a, 'atM': m, 'side': 'left' if sd < 0 else 'right', 'lat': lat, 'r': .6, **o})
     it('oso', 4470, 1, 7.0, rot=-40, keep=True)

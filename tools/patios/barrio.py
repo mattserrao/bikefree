@@ -6,7 +6,7 @@ from patios.ground import rise
 from patios.road import at
 
 FROM, TO = 4992, 6872
-KEEP = [(5118, 5150, -1), (5372, 5396, -1), (5372, 5396, 1), (5492, 5522, -1), (6020, 6062, -1), (6092, 6110, -1), (6560, 6584, -1), (5640, 5672, 1), (6236, 6262, 1), (6700, 6730, 1)]      # streams, the school's front, the chapel, small squares
+KEEP = [(5118, 5150, -1), (5372, 5396, -1), (5372, 5396, 1), (5492, 5522, -1), (6022, 6058, -1), (6092, 6110, -1), (6560, 6584, -1), (5640, 5672, 1), (6236, 6262, 1), (6700, 6730, 1)]      # streams, the school's front, the chapel, small squares
 
 
 def edge(m, sd): q = at(m); return q[2] + q[3] if sd < 0 else q[4] + q[5]
@@ -73,3 +73,7 @@ def apply(S, api):
     import json, os
     for k, (s, l, w, h, xz, yaw, y) in enumerate(json.load(open(os.path.join(api['ROOT'], 'tools/patios/walls.json')))['walls']):
         items.append({'asset': f'mural{k % 4}', 'atM': s, 'side': name[1 if l > 0 else -1], 'lat': abs(l), 'r': .1, 'xz': xz, 'yaw': yaw, 'y': round(y + .5, 2), 'scale': 1.15, 'foot': False, 'keep': True})
+    # the chapel on its small green behind the wall
+    from patios.city import lot
+    CB['areas'].append(lot(lap(), 6040, -27, 40, 34))
+    it('capilla', 6040, -1, 15.5, keep=True, foot=False); it('banca', 6031, -1, 8.4); it('banca', 6049, -1, 8.4); it('sietecueros', 6028, -1, 12.5); it('sietecueros', 6053, -1, 13.0)

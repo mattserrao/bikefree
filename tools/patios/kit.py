@@ -215,6 +215,20 @@ for k, (a, b, c) in enumerate((('#e2703a', '#f2c230', '#2f8f8a'), ('#2458a6', '#
         for q in (-1, 1): m.quad((q * 1.3, -.4, .7), (q * 1.3, -.4, 6.6), (q * 1.3, 4.1, 6.6), (q * 1.3, .95, .7), '#d8c4a8', both=True); m.rod((q * 1.2, 1.1, .8), (q * 1.2, 4.2, 6.3), .03, .03, 4, STEEL); m.box(q * 1.3, -.4, .72, .22, 1.5, .22, LIME)
         return m
     thing(f'escalera{k}', 230, 0)(escalera)
+@thing('capilla', 420, 0)
+def capilla(far):      # San Luis's chapel: white walls over a blue foot, a tiled roof, two bells in the gable
+    m = M(46); W_, H_, L_ = 4.0, 5.2, 13.0; T_ = '#a2553c'
+    m.box(0, -2.5, L_ / 2, 2 * W_, H_ + 2.5, L_, LIME); m.box(0, -2.5, L_ / 2, 2 * W_ + .1, 3.4, L_ + .1, '#3f78a8')
+    for q in (-1, 1): m.quad((q * (W_ + .5), H_ - .1, -.2), (q * (W_ + .5), H_ - .1, L_ + .3), (0, H_ + 2.7, L_ + .3), (0, H_ + 2.7, -.2), T_ if q > 0 else tint(T_, .88), both=True)
+    front = [(-W_ - .25, H_ - .4), (W_ + .25, H_ - .4), (W_ + .25, H_ + .5), (1.75, H_ + 2.5), (1.55, H_ + 5.0), (0, H_ + 6.2), (-1.55, H_ + 5.0), (-1.75, H_ + 2.5), (-W_ - .25, H_ + .5)]
+    poly(m, front, -.35, '#f4eee0'); n = len(front); [m.quad((front[i][0], front[i][1], -.35), (front[(i + 1) % n][0], front[(i + 1) % n][1], -.35), (front[(i + 1) % n][0], front[(i + 1) % n][1], .15), (front[i][0], front[i][1], .15), '#dccfb4', both=True) for i in range(n)]
+    m.quad((-W_ - .25, H_ - .4, .15), (W_ + .25, H_ - .4, .15), (0, H_ + 6.1, .15), (0, H_ + 6.1, .15), '#e4dac4', both=True); m.box(0, -2.5, -.1, 2 * W_ + .5, H_ + 2.1, .5, '#f4eee0'); m.box(0, -2.5, -.14, 2 * W_ + .54, 3.4, .5, '#3f78a8'); m.box(0, H_ - .5, -.2, 2 * W_ + .7, .18, .6, '#dccfb4'); m.box(0, H_ + 2.45, -.22, 3.7, .16, .5, '#dccfb4')
+    face(m, -1.05, 1.05, 0, 2.5, -.42, '#5a3a24'); disc(m, 0, 2.5, -.42, 1.05, 18 if not far else 8, '#5a3a24'); [face(m, x - .04, x + .04, 0, 3.2, -.44, '#3a2417') for x in (-.5, 0, .5)]; m.box(0, 0, -.62, 2.8, .16, .7, CONC)
+    disc(m, 0, 4.35, -.37, .62, 16 if not far else 8, '#2f5f8a'); [face(m, -.6, .6, 4.32, 4.38, -.38, '#f4eee0'), face(m, -.03, .03, 3.76, 4.94, -.38, '#f4eee0')]
+    for x in (-.72, .72): face(m, x - .42, x + .42, H_ + 2.8, H_ + 4.1, -.37, '#4a5a66'); disc(m, x, H_ + 4.1, -.37, .42, 12 if not far else 6, '#4a5a66'); m.lathe(x, H_ + 3.2, -.42, [(.30, 0), (.24, .12), (.17, .5), (.03, .62)], 9 if not far else 5, '#b08a3a', gloss=.4)
+    m.box(0, H_ + 6.15, -.1, .09, 1.0, .09, IRON); m.box(0, H_ + 6.75, -.1, .55, .09, .09, IRON)
+    for q in (-1, 1): [m.box(q * (W_ + .02), 1.9, 2.4 + i * 3.4, .08, 1.7, .9, '#2f5f8a') for i in range(3)]
+    return m
 @thing('ropa', 110, 0)
 def ropa(far):      # washing on a line
     m = M(47); [m.rod((q * 1.9, 0, 0), (q * 1.9, 2.1, 0), .04, .035, 5, WOOD) for q in (-1, 1)]; m.rod((-1.9, 2.0, 0), (1.9, 2.0, 0), .008, .008, 3, WHT); [m.quad((x + w, 2.0 - h, .03 * (i % 2)), (x, 2.0 - h, 0), (x, 2.0, 0), (x + w, 2.0, 0), c, both=True) for i, (x, w, h, c) in enumerate(((-1.7, .55, .75, WHT), (-1.05, .4, .9, BLU), (-.55, .6, .7, '#e88a9a'), (.15, .45, .85, YEL), (.7, .7, .95, '#dfe6ea'), (1.48, .3, .6, RED)))]; return m

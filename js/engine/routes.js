@@ -74,7 +74,7 @@ export const ENGINE_ROUTES = {
   // [patios treatment, 23 Dec 2026] Bogotá's Sunday climb: early sun, clear above, a little haze on the plain (tools/patios/, andes-trees.js)
   patios: { green: .93, ground: { turf: '#4d6334', dry: '#7b7748', soil: '#6d5540', rock: '#8c7f6c', rock2: '#7a6e5e', wall: '#a59a86', town: [.55, 0], steep0: 1.5, steep1: 2.3 },
     trees: { guamo: 'urapan', guamo0: 'urapan', guamo1: 'urapantall', gualanday: 'jacaranda', gualanday0: 'jacaranda', gualanday1: 'jacaranda', eucalipto: 'paleash', eucalipto0: 'paleash', eucalipto1: 'poleash', encenillo: 'encenillodark', encenillo0: 'encenillodark', encenillo1: 'encenillodark', guayacan: 'sietecuero', guayacan0: 'sietecuero', guayacan1: 'sietecuero' },
-    under: { grass: 1, tall: .35, fern: .9, shrub: .9, flower: .8, stones: .4, flowerC: ['#f2c230', '#b06ad8', '#f3efe6'] }, look: { label: 'Sunday, early', fill: 1.6, veg: [1, .98, .90], sat: 1.06, haze: .85 } },
+    under: { grass: 1, tall: .35, fern: 1.5, shrub: 1.35, flower: .8, stones: .4, flowerC: ['#f2c230', '#b06ad8', '#f3efe6'] }, look: { label: 'Sunday, early', fill: 1.6, veg: [1, .98, .90], sat: 1.06, haze: .85 } },
   cocora: { ground: { town: [.62, 0] }, look: { fill: 1.6 } },
   vallesagrado: { ground: { turf: '#6a7040', dry: '#84794a', town: [.7, 0] }, look: { fill: 1.6 }, under: { fern: .3, sage: .7, shrub: 1, grass: 1.1, agave: .5, sageC: ['#5f6b42', '#949260'] } },
   machupicchu: { ground: { rock: '#6b6b62', rock2: '#565a4c', soil: '#806e57', wall: '#9c988a', town: [.62, 0] }, look: { fill: 1.65, veg: [.98, 1, .9] } },
