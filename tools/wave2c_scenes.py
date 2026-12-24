@@ -133,7 +133,7 @@ def denali():
     S['life'].update(name='Denali', ravens=4, eagles=3, bears=[{'atM': 17400, 'radiusM': 110, 'lateralM': 170}], goats=[{'atM': m, 'radiusM': 150, 'count': n, 'lateralM': l} for m, n, l in ((9400, 7, 120), (12700, 8, 130), (24300, 9, 90), (25500, 6, 80))], squirrels=[{'atM': m, 'radiusM': 60, 'count': 3} for m in (15900, 19600, 26500)], soft={'goat': 'goatWhite'})
     for k in ('cows', 'marmots'): S['life'].pop(k, None)
     S['viewLanes'] = open_view((300, 2600, 60), (3300, 5200, 60), (6600, 8200, 40), (9400, 11200, 40)); S['paving'] = []
-    S['finishView'].update(bearingDeg=190, liftM=13, side='left')
+    S['finishView'].update(bearingDeg=212, liftM=13, side='left')
     S.pop('relief', None)      # (the grid is used as surveyed, but for the river beds: tools/denali/ground.py)
     from denali import dress      # [denali treatment, 24 Dec 2026] the rivers, the animals, the park's own things: tools/denali/
     return dress(S, dict(put=put, along=along, zones=zones, AK=AK, things=things, END=END, FIN=FIN, TEK=TEK, SAB=SAB, PRB=PRB, POLY=POLY))
