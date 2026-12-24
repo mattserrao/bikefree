@@ -4149,6 +4149,23 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.61.0 — Valle de Cocora, the Pittsburgh treatment (branch `treat-cocora-test`, 24 Dec)
+- [x] The far palms stand dark on their ridges (thick mist had bleached them); the belt of round trees at km 2.4–7 opened into pasture, the first wax palms from km 2.5; the palms from km 7.6 and Salento's street are as they were (`tools/cocora/`)
+- [x] Small scenes: a lookout, muleteers, a milk stop, a nursery of palms, the fonda, a footpath gate and lay-by, parrots that go up at km 10.15 (`models/cocora/`); the finish looks up the valley; survey needles taken off the hills (`tools/cocora/ground.py`)
+- [x] New tree kinds any route can name: `cecropia`, `guamoancho`, `nublado`, `guadual` (js/engine/more-trees.js)
+- [ ] Ride it on the Mac and a phone: frame rate, parrots in motion
+- [ ] Phones, main has it too: far palm tops float without trunks
+
+## v1.60.0 — Milford Road, the Pittsburgh treatment (branch `treat-milford-test`, 24 Dec)
+
+- Asked: real rainforest and a boulder valley before the tunnel; clean trees over exact species. Chosen: mist, then sun after the tunnel. Distance, climbs, segments, race rules and the shape of the mountains are unchanged
+- Forest: own trees (`js/engine/rain-trees.js`): mossy beech, rimu, tall ferns, small trees underneath. Boulder fields (`js/engine/talus.js`), bigger waterfalls (`js/engine/wall-falls.js`), streams with natural edges (`streams[].wild`)
+- Homer Tunnel: rough rock, dark inside, out into the light with the crowd (`tunnels[].hewn`, `js/engine/bore-light.js`)
+- Shared parts are off unless a route asks: Going-to-the-Sun (3 places) and Aoraki (2 places) look the same as on main
+- Review agent 18/30 before its fixes; the builder's own score after them 27/30. Heaviest view measured, with shadows: 296 draws, 2.6 M triangles
+- Left: 1.4 km without anything big beside the road (1.2 km of it is the tunnel); Mitre Peak shows only near the start. Not checked: real frame rate, motion by eye, a real phone
+- Shared faults found, not fixed: the kea model (`nz_kea`) lies in pieces, also on Aoraki; the photo tool and `ride_cost` can shoot before the undergrowth is in; the engine hides a stream whose name holds "forest"
+
 ## v1.59.0 — Hanoi, the Pittsburgh treatment (branch `treat-hanoi-test`, 23 Dec)
 - [x] The lakes, which were grass: Hoàn Kiếm, Trúc Bạch and West Lake; lantern light from start to finish; a wet road from kerb to kerb with its side streets (`tools/hanoi/`, `models/hanoi/`)
 - [x] A proper old quarter, the empty lots filled, a night market, peach gardens, the dyke's mosaic wall, street paintings on bare end walls; Turtle Tower, the red bridge, Trấn Quốc, the north gate and the flag tower larger and closer; lanterns afloat; the finish looks over Hoàn Kiếm
