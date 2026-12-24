@@ -4149,7 +4149,7 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.93.0 — Haleakalā: the Pittsburgh treatment (branch `treat-haleakala-test`, PR #336, 24 Dec)
+## v1.94.0 — Haleakalā: the Pittsburgh treatment (branch `treat-haleakala-test`, PR #336, 24 Dec)
 
 Grey cloud at the park gate, out of it into the sunrise, and the coloured crater as the reward at the summit. Review agent 18/30 before its fixes, own score 25/30 after them.
 
@@ -4159,6 +4159,17 @@ Grey cloud at the park gate, out of it into the sunrise, and the coloured crater
 - Own parts in `tools/haleakala/`. Teide, Masca and Timanfaya are built from the old scene, kept in `tools/haleakala/template.json`.
 - New, off unless asked: `landPaint`, `cloudFall`, `glory` (rows in `TOOLBOX.md`); the `mamanetree`.
 - Heaviest place on High with shadows: 2.40 → 1.89 M triangles, at most 154 draws. Not checked: frame rate, motion, a real phone.
+
+## v1.93.0 — Shimanami Kaidō: the Pittsburgh treatment (branch `treat-shimanami-test`, PR #339, 24 Dec)
+
+A clear April morning, island to island over the great bridges, then into a castle town. Review agent 19/30 before its fixes, own score 24/30 after them.
+
+- **Imabari** is a castle town: a gate over the road (km 25.15), tiled wooden and plaster houses, small shops, kerbs and side streets, a street of temples; modern blocks stand behind. The beach sand is gone.
+- **The castle**, about 1.5 times life size on its stone terrace behind a calm moat, stands in view from the last straight to the finish. A petal storm blows there.
+- **The bridges** are seen far (km 15.6), near and from above, with a great whirlpool in the strait below (km 19.4).
+- **The islands** have citrus terraces, fishing villages, rape in flower, pines and bamboo; the cherry blossom stays. The turf slabs and chalet roofs are gone.
+- New, off unless asked: `stillWater` (calm water), `tideRace` (whirlpools), `pavedTown` (town ground paved inside circles, grass outside), cherry kinds `someiyoshino` and `yamahana`. Parts in `tools/shimanami/`, models `models/shimanami/street.json`.
+- Km 14.0 on High with shadows: 372 → 246 draws; heaviest place measured 250. Not checked: frame rate, motion, a real phone.
 
 ## v1.92.0 — Chapman's Peak: the Pittsburgh treatment (branch `treat-chapmans-test`, 24 Dec)
 
