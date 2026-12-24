@@ -43,7 +43,7 @@ GAPS = [cross(by['Ponte Longo'][0], 90, 200, 15), cross(by['Ponte Longo'][1], 20
 BURANO = Polygon([tuple(at(m)) for m in np.arange(BUR - 20, H_BUR + 480, 12)]).buffer(92).buffer(40).buffer(-40).union(Polygon([(3276, 2640), (3276, 2872), (3470, 2872), (3470, 2780), (3400, 2640)]))
 ISLETS = [(1690, 1010, 34), (1560, 390, 26), (2560, 1600, 40), (3010, 1420, 30), (2350, 1980, 55), (2900, 2560, 46), (1350, 1010, 30)]      # low salt-marsh islets
 MARSH = [Point(x, y).buffer(r).union(Point(x + r * .9, y + r * .35).buffer(r * .62)).union(Point(x - r * .7, y - r * .5).buffer(r * .5)) for x, y, r in ISLETS]
-CAUSE = [LineString(CROSS1).buffer(11.4, cap_style=2), LineString(CROSS2).buffer(11.4, cap_style=2)]
+CAUSE = [LineString(CROSS1).buffer(11.4, cap_style=2), LineString(CROSS2).buffer(11.4, cap_style=2)] + [LineString([tuple(at(m)) for m in np.arange(a_ - 12, b_ + 12.1, 4)]).buffer(5.4, cap_style=2) for a_, b_ in ((LEAVE, G0), (G1, GI), (H_GI, H1), (H0, BACK))]      # (the last: each road's own edge, where the two draw apart)
 ARCH = [LineString([tuple(off(b['m'], -26)), tuple(off(b['m'], 26))]).buffer(b['gap'], cap_style=2) for b in BR if b['kind'] == 'causeway']
 WATER = unary_union([GRAND, *SMALL, *SIDE, GLASSRIO, *GAPS])
 TOWNS = unary_union([VENICE, DORSO, GIORGIO, MURANO, ISLA, BURANO]).difference(WATER).buffer(-.6).buffer(.6)

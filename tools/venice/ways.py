@@ -33,14 +33,19 @@ def cell(p, kind, size=110):
 def edges():
     """the walls at the water: only the shores a rider can see"""
     G = unary_union(land.LAND); near = prep(ROAD.buffer(430)); ramps = prep(unary_union([LineString([tuple(at(m)) for m in np.arange(b['m'] - b['gap'] - 1, b['m'] + b['gap'] + 1.1, 2)]).buffer(6.2, cap_style=2) for b in BR if b['kind'] != 'rialto'] + [LineString([tuple(at(m)) for m in np.arange(land.RIALTO - 19, land.RIALTO + 19.1, 2)]).buffer(11.4, cap_style=2)]))
-    n, bad = 0, []
+    n, bad = 0, []; LANES = ROAD.buffer(4.7)
     for g in getattr(G, 'geoms', [G]):
         for ring in [g.exterior, *g.interiors]:
             ln = LineString(ring.coords).simplify(.12); P = []
             for a, b in zip(ln.coords, ln.coords[1:]):
                 k = max(1, math.ceil(math.dist(a, b) / 14)); P += [(a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k) for i in range(k)]
             P = np.array(P + [P[0]]); ccw = ring.is_ccw == (ring is g.exterior)
-            for i, (a, b) in enumerate(zip(P, P[1:])):
+            segs = []
+            for a, b in zip(P, P[1:]):      # (no wall's end in a lane: cut where the carriageway and its pavement begin)
+                q = LineString([a, b])
+                if near.contains(q.centroid) and not ramps.contains(q.centroid) and q.distance(ROAD) < 4.7: segs += [tuple(np.array(v) for v in g_.coords) for g_ in (lambda r: getattr(r, 'geoms', [r]))(q.difference(LANES)) if g_.length > .3]
+                else: segs.append((a, b))
+            for i, (a, b) in enumerate(segs):
                 mid = Point(*(a + b) / 2)
                 if not near.contains(mid): continue
                 if ROAD.distance(mid) < 4.6 and not ramps.contains(mid): bad.append(round(find(mid.x, mid.y))); continue      # (never a wall in a lane)
@@ -51,6 +56,8 @@ def edges():
                 br = BRICK if (int(a[0] // 160) + int(a[1] // 160)) % 3 else '#c2b49c'
                 if low: continue
                 out = (o[0], 0, -o[1]); up = (0, 1, 0)
+                for E, sg in ((a, -1), (b, 1)):      # a cut end is closed
+                    if abs(ROAD.distance(Point(*E)) - 4.7) < .02: c.look((sg * u[0], 0, -sg * u[1]), W(E, -.75, -.7), W(E, .14, -.7), W(E, .14, t + .05), W(E, -.75, t + .05), ISTRIA2)
                 c.look(out, W(A, 0, .75), W(B, 0, .75), W(B, 0, t - .32), W(A, 0, t - .32), tint(br, .92)); c.look(out, W(A, .05, -.7), W(B, .05, -.7), W(B, .03, .5), W(A, .03, .5), ALGA); c.look(out, W(A, .03, .5), W(B, .03, .5), W(B, 0, .78), W(A, 0, .78), tint(br, .72))
                 c.look(out, W(A, .14, t - .34), W(B, .14, t - .34), W(B, .14, t + .05), W(A, .14, t + .05), ISTRIA); c.look(up, W(A, .14, t + .05), W(B, .14, t + .05), W(B, -.75, t + .05), W(A, -.75, t + .05), '#e4dccb'); c.look((-out[0], 0, -out[2]), W(A, -.75, t - .1), W(B, -.75, t - .1), W(B, -.75, t + .05), W(A, -.75, t + .05), ISTRIA2)
     if bad: print('  walls left out, they would have stood in the road at', sorted(set(bad)))
