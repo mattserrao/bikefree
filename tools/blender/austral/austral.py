@@ -5,7 +5,7 @@ Origin: the foot's centre on the ground; the front faces +Y. Lit parts: `<name>-
   Everywhere   pt_camioneta, pt_auto, pt_camper, pt_alambrado (6 m of sheep fence), pt_piedras, pt_guanacos, pt_ovejas, pt_gaucho (riders and dogs), pt_galpon (a
                shearing shed), pt_estancia (a ranch house in its hedge), pt_casa, pt_casab, pt_casac (painted iron houses with their fence), pt_molino, pt_tranquera (a ranch's gate),
                pt_animita (a red-flagged shrine), pt_lenas, pt_asado (lamb on the cross), pt_mirador (a look-out of timber), pt_refugio, pt_condor, pt_mesa, pt_farol
-  Mountains    (tools/blender/massif.py: the real ground, raised, with their towers; a twentieth of their size, placed with scale 20) pt_macizopaine, pt_macizofitz, pt_macizocastillo
+  Mountains    (tools/blender/massif.py: the real ground, raised, with their towers; a twentieth of their size, placed with scale 20) pt_macizofitz, pt_macizocastillo (Paine's: tools/paine/massif.py)
   Paine        pt_hosteria (the red-roofed inn on its island), pt_catamaran, pt_porteria, pt_muelle
   Fitz Roy     pt_portal (the town's timber gate), pt_hostel, pt_cerveceria, pt_capilla, pt_visitantes
   Castillo     pt_iglesia, pt_tronco (the bleached trunks of the old fires), pt_almacen, pt_bus
@@ -174,17 +174,6 @@ def apron(M, x0, x1, y0, y1, z0, h, sd, cols, nx=22, ny=7):
 def tower(M, g, lat, lon, top, r, sd, cols, sink=260, **o):
     """A rock tower from the raised ground up to `top` m above the sea; r: half its width, m."""
     x, y, z = g.at(lat, lon, sink); needle(M, x, y, z, top / massif.S - z, r / massif.S, sd, cols, **{'snow': 0, 'ledge': 2.2, 'sharp': 1.9, 'n': 10, 'm': 12, 'foot': 2.1, 'squash': .8, **o})
-def macizopaine(lod):
-    """The whole Paine massif on its own ground: the pale Horns under their black caps, the three Towers behind, Almirante Nieto and the ice of Paine Grande."""
-    M = new('macizopaine', lod); blk = (SLATE_D, SLATE, '#2c2d33'); pale = ('#d8c6ac', '#c4b095', '#e4d6be', '#b8a388'); C = (PINK, PINK_D, PINK_L, '#b8917a')
-    g = massif.ground(M, -50.972, -73.03, 8000, 190, floor=330, peaks=[(-50.9785, -73.0230, 2500, 1300), (-50.9770, -73.0100, 2250, 900), (-50.9575, -73.0020, 2750, 1300), (-50.9915, -73.0964, 3150, 1500)], raised=1.22, snow=1250, lower=[(-50.9740, -72.9560, 3000, .5)], rock=('#77716c', '#6a6560', '#857e78', '#5f5b58'), seed=3)
-    # [run 3] the Horns: pale granite walls under black caps whose beds dip to the east, two horns on Cuerno Principal; the Towers: three sheer split pillars (a little taller, as seen)
-    pale = ('#a89a86', '#bfb09a', '#d2c4ac', '#e6dac4'); C = ('#8f7766', '#a8907c', '#bfa690', '#d2baa2'); blk = (SLATE_D, '#2c2d33', SLATE, '#3a3b42')
-    for la, lo, top, r, sd, hn, tn in ((-50.9800, -73.0300, 4100, 820, 31, 2, .3), (-50.9775, -73.0150, 3850, 720, 32, 1, -.2), (-50.9755, -73.0020, 3200, 500, 33, 1, .1)):
-        x, y, z = g.at(la, lo, 260); sculpt(M, x, y, z, top / massif.S - z, r / massif.S, sd, pale, cap=blk, capfrom=.66, tilt=.1, horns=hn, wall=.95, flutes=9, squash=.62, turn=tn)
-    for la, lo, top, r, sd in ((-50.9650, -72.9960, 4300, 400, 21), (-50.9580, -73.0010, 4250, 390, 22), (-50.9505, -73.0060, 4000, 380, 23)):
-        x, y, z = g.at(la, lo, 260); sculpt(M, x, y, z, top / massif.S - z, r / massif.S, sd, C, wall=1.1, flutes=6, crack=.16, squash=.8, ledges=(.3, .5, .7, .86))
-    return M
 def granite(M, g, peaks, cols, cell=62, snow=1500, seed=9):
     """[sights, 23 Dec 2026] A row of granite peaks as one wall, not towers stood on a hill: each a broad block (its summit slab, a sheer ribbed face, then a flaring foot), the highest at any place wins, so shoulders and notches
     come of themselves. peaks: (lat, lon, top m, half width m, foot m, how blocky 0–1, turn, squash). Pale where the light falls, dark in the cracks, snow where it can lie."""
@@ -346,11 +335,11 @@ def lobos(lod):
 
 ALL = [camioneta, auto, camper, alambrado, piedras, guanacos, ovejas, gaucho, animita, mirador, mesa, condor, lenas]
 RANCH, TOWN = [galpon, estancia, molino, tranquera, asado], [casa, casab, casac, farol]
-KITS = {'paine': ALL + RANCH + [banderacl, macizopaine, hosteria, catamaran, porteria, muelle, refugio, tronco, flamencos, casa],
+KITS = {'paine': ALL + RANCH + [banderacl, hosteria, catamaran, porteria, muelle, refugio, tronco, flamencos, casa],
         'chalten': ALL + RANCH + TOWN + [banderaar, tronco, macizofitz, portal, hostel, cerveceria, capilla, visitantes, refugio],
         'castillo': ALL + RANCH + TOWN + [banderacl, macizocastillo, iglesia, tronco, almacen, autobus, refugio],
         'ushuaia': ALL + TOWN + [banderaar, crucero, velero, faro, naufragio, casona, tren, estacion, castorera, fin, pasarela, correo, muelle, lobos, asado, autobus, tronco, refugio]}
-FAR = ('macizopaine', 'macizofitz', 'macizocastillo')
+FAR = ('macizofitz', 'macizocastillo')
 
 
 def main():

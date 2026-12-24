@@ -71,7 +71,8 @@ export function planHomes(cfg, { frameAt, index, dist, heightAt = () => 0, build
   const thing = (h, asset, u, v, turn = 0, gap = .05, road = .5) => { if (!asset) return null;
     const c = Math.cos(turn), s = Math.sin(turn), rx = -h.fz, rz = h.fx, x = h.x + rx * u + h.fx * v, z = h.z + rz * u + h.fz * v, fx = h.fx * c + rx * s, fz = h.fz * c + rz * s, a = M[asset], flat = asset.endsWith('huella');
     const r = flat ? rect(x, z, fx, fz, a.w, a.d) : rect(x, z, fx, fz, a.w, a.d, true); if (onRoad(r, flat ? -1 : road) || !free(r, gap)) return null;
-    const g = ground(r); if (flat && g.hi - g.lo > .35) return null; const t = { asset, x, z, y: (flat ? g.hi : heightAt(x, z)) + .01, rot: Math.atan2(-fx, -fz), scale: 1, s: h.s }; if (['fence', 'wall'].includes(a.role)) Object.assign(t, along(x, z, t.rot, a.w)); things.push(t); taken.push(r); return t;
+    const g = ground(r); if (flat && g.hi - g.lo > .35) return null; if (cfg.yardFlat && (g.hi - g.lo > cfg.yardFlat || Math.abs(heightAt(x, z) - h.y) > cfg.yardFlat)) return null;      // [km18 treatment, 24 Dec 2026] (no gate, wall or shed of a yard on the bank below its house)
+    const t = { asset, x, z, y: (flat ? g.hi : heightAt(x, z)) + .01, rot: Math.atan2(-fx, -fz), scale: 1, s: h.s }; if (['fence', 'wall'].includes(a.role)) Object.assign(t, along(x, z, t.rot, a.w)); things.push(t); taken.push(r); return t;
   };
   const K = S.key, KEYS = setKeys(S), byRole = new Map();
   for (const [n, m] of Object.entries(M)) if (m.role && KEYS.includes(m.set) && !cfg.without?.includes(n)) (byRole.get(m.role) || byRole.set(m.role, []).get(m.role)).push(n);

@@ -74,7 +74,7 @@ def solve(rid):
     end = D[-1]; todo, runs, moves, n = [], [], {}, {'moved': 0, 'left out': 0, 'no good ground': 0, 'good where it was': 0}; KEY = list(keys(place))
     for i, (q, g) in enumerate(zip(place, W['PL'])):
         sh = shape(q['asset']); s = g.get('scale') or 1
-        if not sh or not isinstance(s, (int, float)): continue
+        if not sh or not isinstance(s, (int, float)) or g.get('x') is None: continue
         r = max(sh[1] - sh[0], sh[3] - sh[2]) * s / 2
         if q.get('atM') is None or q.get('yAbs') is not None or q.get('keep') or q.get('overRoad') or (q.get('y') or 0) > 3 or (q.get('y') or 0) < 0 or r > 40: add(g['x'], g['z'], r * .8, i); continue
         (runs if used[q['asset']] > 60 else todo).append((r, i))
