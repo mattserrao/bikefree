@@ -65,6 +65,7 @@ def apply(S, api):
     for l in (30, 52, 74):
         for d in (-19, 19): put(f'tk_bed{(l + d) % 3}', 1301 + d, 1, l, 3.4, rot=90)
     S['cityBlocks']['lightSpots'] += [{'atM': 1301 + d, 'side': 'right', 'lat': l, 'r': r, 'p': p, 'color': '#ffd9a4'} for d, l, r, p in ((0, 34, 34, .5), (0, 66, 34, .55), (-110, 104, 42, .7), (-55, 104, 42, .7), (0, 104, 42, .9), (55, 104, 42, .7), (110, 104, 42, .7), (-60, 50, 44, .32), (60, 50, 44, .32))]
+    S['cityBlocks']['lightSpots'] += [{'atM': m, 'side': 'left' if sd < 0 else 'right', 'lat': round(G.edge(m, sd) + 2, 1), 'r': 26, 'p': .34, 'color': '#ffdcae'} for a, b, sides in ((1690, 2240, (-1, 1)), (2240, 2960, (1,)), (4560, 4960, (1,)), (6430, 6540, (-1, 1))) for m in range(a, b, 30) for sd in sides]
     def before(q):
         if 'ring' not in q: return False
         s, l = M.find(*M.xy(*np.mean(np.array(q['ring']), 0)))[:2]; return 1190 < s < 1425 and l > 0

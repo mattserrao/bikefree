@@ -8,7 +8,7 @@ import { flagAtlas } from '../world/toolbox/life/race-day.js';
 
 // [new regions, 22 Dec 2026] whose spectators look like the country's own people (regional-dress.js); the routes finished before keep the mix they were judged with
 const OWN_LOOK = new Set(['Vietnam', 'Iceland', 'Kenya', 'Rwanda', 'Brazil', 'Britain', 'Canary Islands']), HAIR = ['#1c1613', '#3a2417', '#6b4526', '#c39a55', '#a89a80'];
-const lookOf = (c) => { const d = OWN_LOOK.has(c) && dressFor(c); return d ? { id: c, skin: d.skin, hair: (d.hairs || [0]).map((i) => HAIR[Math.min(i, 4)]) } : null; };
+const lookOf = (c, own) => { const d = (own || OWN_LOOK.has(c)) && dressFor(c); return d ? { id: c, skin: d.skin, hair: (d.hairs || [0]).map((i) => HAIR[Math.min(i, 4)]) } : null; };
 
 const lum = (h) => { const n = parseInt(h.slice(1), 16); return (.2126 * (n >> 16) + .7152 * (n >> 8 & 255) + .0722 * (n & 255)) / 255; };
 
@@ -45,5 +45,5 @@ export function routeRace(world, scene) {
   const near = (x, z) => { const q = index.nearest(x, z, 12); return q && q.d < 3.7; };
   // (on a bank: where the pavement or the ground lies once it is drawn there, so nobody stands in it to the knees)
   const stand = C.bankM ? (e) => T.oldTown?.topAt(e.s, e.d) ?? (world.land.has(e.x, e.z) ? world.land.linAt(e.x, e.z) + (Math.abs(e.d) < 6 ? .04 : 0) : null) : null;
-  return makeRace(land, { total, place, stand, bankM: C.bankM, free: (x, z) => !housed(x, z) && !near(x, z), drawn: world.own.settle ? (x, z) => (world.land.has(x, z) && T.avenue?.groundAt(x, z) == null && !world.land.kerb(x, z) ? world.land.heightAt(x, z) : null) : null }, { zones, gantries, kom, km, boards, flag, words, paint, poles: poles.filter(([s, d]) => clear(s, d, .6)), feathers, tents, shirts: C.fanShirts, look: lookOf(country), winter: C.winter, real: C.winter && scene.streetPeople?.smooth ? { ...scene.streetPeople.look } : null });
+  return makeRace(land, { total, place, stand, bankM: C.bankM, free: (x, z) => !housed(x, z) && !near(x, z), drawn: world.own.settle ? (x, z) => (world.land.has(x, z) && T.avenue?.groundAt(x, z) == null && !world.land.kerb(x, z) ? world.land.heightAt(x, z) : null) : null }, { zones, gantries, kom, km, boards, flag, words, paint, poles: poles.filter(([s, d]) => clear(s, d, .6)), feathers, tents, shirts: C.fanShirts, tops: C.tops, look: lookOf(country, C.ownLook), winter: C.winter, real: C.winter && scene.streetPeople?.smooth ? { ...scene.streetPeople.look } : null });
 }
