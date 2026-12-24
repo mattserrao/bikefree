@@ -234,7 +234,9 @@ def milford():
     S['life'].update(eagles=2, ravens=2)
     S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'brakeMps2': 4, 'bearingDeg': 95, 'side': 'right', 'pushM': 8, 'liftM': 12, 'pitchDeg': 3, 'arcM': 8, 'arcUpM': 5}
     S['qcAccept'] = [{'check': c, 'fromM': T0, 'toM': T1, 'why': 'inside Homer Tunnel: the mountain beside the bore, hidden behind the lining (looked at from the saddle; clipping check clean)'} for c in ('verge-wall', 'mesh-coarse')]
-    S['preview'] = {'positionM': 13600, 'camera': 'chase'}; return S
+    S['preview'] = {'positionM': 13600, 'camera': 'chase'}
+    from milford import dress      # [milford treatment, 23 Dec 2026] the rainforest, mist and light, rivers, boulders, the bare rock of Homer Tunnel: tools/milford/
+    return dress(S, {'put': put, 'up': up, 'dn': dn, 'R': random.Random(1953), 'END': END, 'FIN': FIN, 'T0': T0, 'T1': T1, 'pinned': pinned, 'info': info, 'parked': parked, 'falls': falls})
 
 
 # ====================================================================================== Crown Range

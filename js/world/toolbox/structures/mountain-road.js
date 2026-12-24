@@ -12,6 +12,7 @@
 //    midsummer snowbanks, and Wild Goose Island's handful of trees
 // Everything is merged into a few vertex-coloured meshes (a draw call or two per landmark).
 import * as THREE from '../../../../vendor/three.js';
+import { hewnTunnel, hewnFace, hewnFrame } from './hewn-tunnel.js';
 import { randomSequence, smoothstep } from '../core/random.js';
 import { Builder, M, blob, box } from '../core/model-builder.js';
 import { decorateSceneryMaterial } from '../materials/surfaces.js';
@@ -235,8 +236,9 @@ export class MountainRoad {
     section.push([HW, WALL], [HW, 1.1], [HW, -.5]);
     const at = (s, lat, upY) => { const p = this.F(s); return V(p.x - p.fz * lat, p.y + upY, p.z + p.fx * lat); };
     const len = t.toM - t.fromM, windows = t.windows ? [[len * .3 - 2.2, len * .3 + 2.2], [len * .68 - 2.6, len * .68 + 2.6]] : [];
-    const step = 2;
-    for (let s = t.fromM; s < t.toM - .01; s += step) {
+    const step = 2, hewn = t.hewn ? hewnTunnel(this, t, section) : null;   // ([milford] bare rock inside: hewn-tunnel.js)
+    if (hewn) { this.hewn = hewn; for (const m of hewn.meshes) this.group.add(m); this.disposables.push(...hewn.disposables); }
+    for (let s = t.fromM; s < t.toM - .01 && !hewn; s += step) {
       const e = Math.min(t.toM, s + step), u = (s + e) / 2 - t.fromM;
       for (let k = 0; k < section.length - 1; k++) {
         const [l0, y0] = section[k], [l1, y1] = section[k + 1];
@@ -246,9 +248,9 @@ export class MountainRoad {
       }
     }
     // the rock mass: lateral from the valley wall to 34 m uphill, at least 8.8 m over the road
-    const lats = [];
-    for (let l = -UPHILL; l <= HW + .01; l += 3) lats.push(l);
-    if (lats.at(-1) < HW) lats.push(HW);
+    const HV = hewn ? HW + 1.6 : HW, lats = [];   // (its valley side; clear of a hewn bore's rough wall)
+    for (let l = -UPHILL; l <= HV + .01; l += 3) lats.push(l);
+    if (lats.at(-1) < HV) lats.push(HV);
     const lat = (k) => lats[k] * valley;   // lateral: the valley side at +HW·valley, uphill at −34·valley
     const capY = (s, l) => { const p = this.F(s), w = at(s, l, 0); return Math.max(L.baseHeight(w.x, w.z), p.y + ROOF); };
     const pt = (s, l) => { const w = at(s, l, 0); w.y = capY(s, l); return w; };
@@ -264,8 +266,8 @@ export class MountainRoad {
     }
     for (let i = 0; i < us.length - 1; i++) {
       // valley face: from the tube wall top up to the rock surface, and a skirt below the tube into the ground
-      const lv = HW * valley, a = us[i], b = us[i + 1];
-      T.quad(at(a, lv, WALL), at(b, lv, WALL), pt(b, lv), pt(a, lv), rock[i % 3]);
+      const lv = HV * valley, a = us[i], b = us[i + 1];
+      T.quad(at(a, lv, hewn ? -.5 : WALL), at(b, lv, hewn ? -.5 : WALL), pt(b, lv), pt(a, lv), rock[i % 3]);
       const g = (s) => { const w = at(s, lv * 1.15, 0); return L.heightAt(w.x, w.z) - 1.5 - this.F(s).y; };
       T.quad(at(a, lv, g(a)), at(b, lv, g(b)), at(b, lv, -.5), at(a, lv, -.5), rock[(i + 1) % 3]);
       // uphill edge: down into the ground
@@ -275,6 +277,7 @@ export class MountainRoad {
     // portals: the end faces, notched by the tunnel opening, and a ring of voussoirs
     const B = new Builder(), rand = randomSequence(311 + Math.floor(t.fromM));
     for (const [s, dir] of [[t.fromM, -1], [t.toM, 1]]) {
+      if (hewn) { hewnFace(at, s, dir, (l) => capY(s, l) - this.F(s).y, Math.min(lat(0), lat(lats.length - 1)), Math.max(lat(0), lat(lats.length - 1)), HW, WALL, (a, b, c, d, i) => T.quad(a, b, c, d, rock[i % 3])); const R = this._hewnFrame ||= new Tris(); hewnFrame(at, s, dir, HW, WALL, (a, b, c, d) => R.quad(a, b, c, d, hewn.frame)); continue; }
       const p = this.F(s), bottom = -1.6;
       // the face polygon: around the opening, up to the rock surface and back along it
       const left = Math.min(lat(0), lat(lats.length - 1)), right = Math.max(lat(0), lat(lats.length - 1));
@@ -306,7 +309,7 @@ export class MountainRoad {
       }
     }
     this._mesh(T.geometry(), t.name);
-    this._mesh(B.build(), `${t.name} portals`);
+    if (hewn) this._mesh(this._hewnFrame.geometry(), 'Bore frame'); else this._mesh(B.build(), `${t.name} portals`);
   }
 
   // ---- Triple Arches: a masonry arcade carrying the valley half of the road over a gully ----
