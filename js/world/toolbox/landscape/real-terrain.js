@@ -3,6 +3,7 @@
 // pressed into it, bridges over the real gorges, creeks traced down the real valley floors, and the
 // shoreline (a signed distance to the sea) for surf, cliffs and planting.
 // Pure functions — no three.js — so the QC sweep and tests can use it in Node.
+import { sunkLanes } from './sunk-lane.js';
 import { smoothstep } from '../core/random.js';
 import { makeGlasshousePads } from '../structures/glasshouse-pads.js';
 
@@ -546,6 +547,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     return h + (bank - h) * (1 - smoothstep(26, 34, Math.max(dA, dB)));
   };
   const RISE = config.groundMesh?.riseM || null;   // [central park, 19 Dec 2026] [from, to] m off the centre: past a wide drive's kerb the lawn comes up level with it (else the ground stays .65 m under the road)
+  const sunk = sunkLanes(config.sunkLanes);
   const EASE = config.groundMesh?.easeM || [11, 24];   // ([peru-bolivia] how far out the mountain comes back to itself beside the road)
   const heightAt = (x, z) => {
     let h = T.at(x, z);
@@ -560,6 +562,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
       // a cliff road (Glacier) is cut into the slope in a narrow, steep cut: Big Sur's wide easing reads as a ramp
       let pressed = h + (road - h) * (1 - (mountain ? smoothstep(EASE[0], EASE[1], hit.d) : smoothstep(8, 32, hit.d)));
       if (ledges) { const i = outbound(hit.i); pressed = ledgeAt(x, z, i, s, segDist(i, x, z), road, h, pressed); }
+      if (sunk) pressed = sunk(s, sideOf(hit.i, x, z), segDist(outbound(hit.i), x, z), road, pressed);   // [flanders treatment] a lane between banks
       const b1 = bridges.length ? bridgeOfS(s, 14) : null;
       const sided = b1?.side && sideOf(hit.i, x, z) !== b1.side && hit.d > 4.5;
       const w = sided ? 0 : spanWeight(s) * (1 - smoothstep(14, 34, hit.d));
