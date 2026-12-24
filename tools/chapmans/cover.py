@@ -6,7 +6,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from far_cover import read, write
 from sea_slope import Way
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); VILLAGES = ((0, 700), (9500, 14000), (15000, 15400), (18900, 19050), (21600, 99999)); DENSE = (26850, 28000)
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); VILLAGES = ((0, 700), (9500, 14000), (15000, 15400), (18900, 19050), (21600, 99999)); DENSE = (26850, 29905)
 
 if __name__ == '__main__':
     p = os.path.join(ROOT, 'routes/scenes/chapmans-places.bin.gz'); magic, H, body = read(p); L = H['landcover']; o, n = L['h']['$bin']; C = np.frombuffer(body, np.uint8, n, o).copy().reshape(L['ny'], L['nx']); K = H['landcoverClasses']; built, grass, wild, short = (K.index(k) for k in ('built', 'meadow', 'scrub', 'farmland'))

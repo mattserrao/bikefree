@@ -63,7 +63,7 @@ def apply(S, api):
         while s < b:
             if free(s, sd, 2.7) and not packed(s): it(R.choice(('hatch', 'sedan', 'suv')), s, sd, kerb(s, sd) - .98, 2.5, face='along', rot=(180 if sd < 0 else 0) + R.uniform(-1.5, 1.5), paint=R.choice(paint)); s += 5.2 + gap * R.random() ** 1.8
             else: s += 2
-    for s, sd in ((23260, 1), (28640, -1)): near('cp_bus', s, sd, kerb(s, sd) - 1.35, 6, face='along', rot=180 if sd < 0 else 0); near('cp_stop', s + 11, sd, kerb(s, sd) + 1.7, 2.4)
+    for s, sd in ((23262, -1), (28640, -1)): near('cp_bus', s, sd, kerb(s, sd) - 1.35, 6, face='along', rot=180 if sd < 0 else 0); near('cp_stop', s + 11, sd, kerb(s, sd) + 1.7, 2.4)
     # ---- small things
     def ev(a, b, things, sd, off, step, r=1.1):
         s, k = a + 3, R.randrange(len(things))
@@ -103,9 +103,9 @@ def apply(S, api):
     S['streetPeople'] = {'seed': 57, 'smooth': 1, 'look': look, 'zones': [{**z, 'fromM': round(u, 1), 'toM': round(v, 1), 'side': name[sd]} for z in zones for sd in ((1, -1) if 'side' not in z else (1,) if z['side'] == 'right' else (-1,)) for u, v in cut(z['fromM'], z['toM'], sorted((q['s'] - q['hw'] - 1.5, q['s'] + q['hw'] + 1.5) for q in street if q['side'] == sd)) if v - u > 9]}
     grp = lambda m, sd, lat, n, pose='mixed', face='away', **o: {'atM': m, 'side': name[sd], 'lat': lat, 'count': n, 'pose': pose, 'face': face, **o}
     S['roadsidePeople'] = [grp(4400, -1, [7, 11], 8), grp(8455, 1, [6.5, 9], 4, face='around'), grp(11720, 1, [5.2, 6.4], 5, 'cheer'), grp(12240, -1, [5.2, 6.4], 4), grp(12815, -1, [5.0, 6.0], 6, 'cheer'), grp(13330, 1, [5.2, 6.4], 5), grp(13760, -1, [5.2, 6.4], 4, 'cheer'), grp(16400, -1, [4.9, 5.6], 5, alongM=7), grp(17850, -1, [7, 11], 7), grp(18990, 1, [7, 10], 5, face='around'), grp(20470, -1, [4.8, 5.8], 9, 'cheer', alongM=9), grp(21400, -1, [4.9, 5.6], 4)]
-    for q in S['raceDay']['barriers']: q['toM'] = 30401 if q['toM'] == 30410 else q['toM']
+    for q in S['raceDay']['barriers']: q['toM'] = 30373 if q['toM'] == 30410 else q['toM']
     S['visitors'] = {**S['visitors'], 'spots': []}
     for q in S['raceDay']['crowd']:
-        if q['toM'] == 30410: q['toM'] = 30401
+        if q['toM'] == 30410: q['toM'] = 30373
         if q['fromM'] > 22000 or q['fromM'] < 200: q['perM'] = round(q['perM'] * .72, 2)
     for i, m in enumerate((8380, 8440)): P.append({'asset': 'za_bobbejaan', 'atM': m, 'side': 'left', 'lateralM': 6.6, 'clearM': 2, 'keep': True, 'scale': 1.3})
