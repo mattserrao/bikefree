@@ -639,6 +639,17 @@ export const MAPS = {
       return [...A, ...japanStage(ctx, 'Camillus Forest', 'Ride from Camillus to the line on the hilltop'), ...standardAchievements(ctx, { name: 'Erie Canal', ride: 23, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the towpath' })];
     },
   },
+  kanab: {
+    kind: 'scene', name: 'Kanab Canyon', banner: US,
+    climbs: [{ name: "The range", sub: 'Past the great arch and the first ranches', fromM: 3300, toM: 7200, slackM: 250 }, { name: "Kanab Creek Canyon", sub: 'Between the walls to Hoodoo Rim', fromM: 8280, toM: 11950, slackM: 250 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, "Kanab Creek Canyon");
+      sets.redrock = [['windows', "The windows", 2790], ['arch', "The great arch", 4150], ['span', "The long arch", 9000], ['rim', "Hoodoo Rim", 11950], ['tunnel', "The Kanab Creek Tunnel", 15660]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'redrock', name: "Sermon in stone", description: 'Ride past the three arches, over Hoodoo Rim and through the tunnel', icon: 'landmark', criteria: visit('redrock') });
+      if (c) { A.push({ id: 'climb', name: "Rim shot", description: 'Climb Kanab Creek Canyon to Hoodoo Rim', icon: 'kom', criteria: c }); A.push({ id: 'climb-11', name: "Roadrunner", description: 'Climb Kanab Creek Canyon to Hoodoo Rim in under 11 minutes', icon: 'kom', criteria: { ...c, maxS: 660 } }); }
+      return [...A, ...japanStage(ctx, 'the tunnel', 'Ride from Kanab to the line beyond the tunnel'), ...standardAchievements(ctx, { name: 'Kanab Canyon', ride: 15, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the canyon' })];
+    },
+  },
   letras: {
     kind: 'scene', name: 'Alto de Letras', banner: ES,
     climbs: [{ name: 'Alto de Letras', sub: 'Delgaditas → the pass', fromM: 19160, toM: 39285, slackM: 300 }, { name: 'Padua – Delgaditas', sub: 'The coffee and the pastures', fromM: 0, toM: 19120, slackM: 300 }, { name: 'El páramo', sub: 'The last bends in the sun', fromM: 32950, toM: 39285, slackM: 300 }],

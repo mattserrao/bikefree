@@ -129,6 +129,9 @@ export const TOURS = [
     // [grid replacements, 24 Dec 2026] (its stages on the old free-ride maps gave way to the two routes that took their place)
     stages: [{ item: 'builtin-park-eriecanal', name: 'Towpath Time Trial', startM: 1950, lengthM: 3300, km: 3.3, climbM: 1, sub: 'A flat gravel prologue beside the canal' },
       { item: 'builtin-park-eriecanal', name: 'Erie Canal', sub: 'Gravel towpath, farm hills and a climb through the maples' }, { item: 'builtin-park-skaneateles', name: 'Skaneateles Lake', sub: 'Along the shore, then up to Bacon Hill for the view' }] },
+  // [grid replacements, 24 Dec 2026]
+  { id: 'canyon-country', name: 'Canyon Country tour', where: 'Utah · Arizona', region: 'United States', image: 'routes/places/kanab.webp', field: { size: 24, mode: 'teams' },
+    stages: [{ item: 'builtin-park-kanab', name: 'Kanab Canyon', sub: 'Past the arches, over Hoodoo Rim and through the tunnel' }, { item: 'builtin-park-kanab', name: 'Hoodoo Rim Hill Climb', startM: 8280, lengthM: 3670, km: 3.7, climbM: 118, sub: 'Between the canyon walls, against the clock' }, { item: 'builtin-park-lemmon', name: 'Mount Lemmon', sub: 'From the saguaros to the pines' }] },
   // [pittsburgh, 21 Dec 2026] winter's own: the park in its last gold, the fjord road under the northern lights, then home for Christmas
   { id: 'tour-of-lights', name: 'Tour of Lights', where: 'Central Park, the Lofoten islands and Pittsburgh · from the last leaves to Christmas', region: 'United States', image: 'routes/places/pghoakland.webp', field: { size: 30, mode: 'teams' },
     stages: [{ item: 'builtin-park-centralpark', name: 'Central Park', laps: 2, sub: 'Two laps in the low autumn sun' }, { item: 'builtin-park-lofoten', name: 'Lofoten', sub: 'Snow, moonlight and the northern lights' }, { item: 'builtin-park-pghoakland', name: 'Pittsburgh: Oakland', sub: 'Through the glass rooms of Phipps, then home to the Christmas market' }] },
