@@ -51,9 +51,9 @@ def apply(S, api):
     P += [K('lt_mirador', 31266, 'left', 9.2, clearM=9), along('co_renault', 31294, 'left', 7.2), K('co_obleas', 31242, 'left', 7.8)]
     P += [K('lt_refugio', 33074, 'right', 17, clearM=9), K('co_caballos', 33052, 'right', 11.5), K('lt_campesinob', 33092, 'right', 7.2)]
     # 7 · the moor, km 33.5-38.8
-    P += [K('lt_laguna', 35440, 'right', 21, clearM=16), K('lt_venados', 35476, 'right', 12)]
+    P += [K('lt_laguna', 35440, 'right', 20, clearM=16, y=-.4), K('lt_venados', 35476, 'right', 12)]
     P += [K('lt_mirador', 36040, 'left', 9.0, clearM=9), along('co_renaultb', 36066, 'left', 7.2)]
-    P += [K('lt_papa', 37332, 'left', 17.5, clearM=13, lean=True), K('lt_campesinoc', 37310, 'left', 7), along('co_willys', 37356, 'left', 7.6)]
+    P += [K('co_vacas', 37326, 'left', 14, rot=30), K('co_vacas', 37346, 'left', 19, rot=200), K('lt_campesinoc', 37310, 'left', 7), along('co_willys', 37356, 'left', 7.6)]
     P += [K('lt_refugio', 38262, 'right', 15, clearM=9), K('co_caballos', 38284, 'right', 11)]
     P += [K('lt_venados', m, sd, l) for m, sd, l in ((34240, 'left', 13), (36700, 'right', 15), (38540, 'left', 12))]
     P += [K('fc_tor', m, sd, l, rot=r, scale=s, clearM=3) for m, sd, l, r, s in ((32440, 'left', 10, 40, .6), (33420, 'right', 13, 200, .8), (34420, 'right', 11, 90, .7), (35020, 'left', 12, 10, .6), (36420, 'right', 12, 300, .9), (37020, 'left', 10, 130, .6), (37900, 'right', 13, 220, .8), (38660, 'left', 12, 80, .7))]
