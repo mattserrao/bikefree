@@ -12,14 +12,14 @@ def scatter(R, a, b, step):
 
 def apply(S, api):
     put, R, END, FIN, REYNARD, TEMPETES = (api[k] for k in ('put', 'R', 'END', 'FIN', 'REYNARD', 'TEMPETES')); P = S['place']; B = Banks('ventoux'); S['kits'] = S['kits'] + ['models/ventoux/mountain.json']
-    taken = [(REYNARD - 120, REYNARD + 200), (17330, 17430), (TEMPETES - 130, TEMPETES + 130), (16380, 16560), (19840, 19920)]
+    taken = [(REYNARD - 120, REYNARD + 200), (17330, 17430), (TEMPETES - 130, TEMPETES + 130), (16380, 16560), (19840, 19920), (6870, 6910)]
     free = lambda m, r=12: all(not a - r < m < b + r for a, b in taken)
     # ledges on the bank above the road: the oaks grow on bare rock; fewer in the deep woods; tall ones above the trees
-    for a, b, step, kinds, lat in ((5960, 8280, 105, ('vx_ledge', 'vx_ledgeb', 'vx_ledgeb'), 9.4), (8450, 13000, 330, ('vx_ledgeb', 'vx_boulder'), 9.8), (13100, 14950, 240, ('vx_ledgeb', 'vx_ledge', 'vx_boulder'), 9.6), (15420, 20450, 150, ('vx_ledge', 'vx_ledgec', 'vx_ledgeb', 'vx_ledge'), 10.6)):
+    for a, b, step, kinds, lat in ((5960, 8280, 105, ('vx_ledge', 'vx_ledgeb', 'vx_ledgeb'), 9.4), (8450, 13000, 330, ('vx_ledgeb', 'vx_boulder'), 9.8), (13100, 14950, 240, ('vx_ledgeb', 'vx_ledge', 'vx_boulder'), 9.6), (15420, 20450, 150, ('vx_crag', 'vx_cragc', 'vx_crag'), 10.6)):
         for m in scatter(R, a, b, step):
             up = B.up(m); s = -1 if up == 'left' else 1; rise = B.off(m, s * 14)
             if not free(m) or not .5 < rise < 9: continue
-            k = R.choice(kinds); q = round(R.uniform(.82, 1.12), 2); P.append(put(k, m, up, lat + (1.2 if k == 'vx_ledgec' else 0), clearM=6, unlessBuilt=4, scale=q, y=-.35, rot=round(R.uniform(-9, 9))))
+            k = R.choice(kinds); q = round(R.uniform(.82, 1.12), 2); P.append(put(k, m, up, lat + (1.4 if k == 'vx_cragc' else 0), clearM=6, unlessBuilt=4, scale=q, y=-.35, rot=round(R.uniform(-9, 9))))
     for m in scatter(R, 6000, 20400, 190):      # single blocks that rolled down
         if free(m, 0): P.append(put('vx_boulder', m, R.choice(('left', 'right')), round(R.uniform(6.6, 9.5), 1), clearM=2, unlessBuilt=3, scale=round(R.uniform(.35, .75), 2), rot=R.randrange(360), y=-.1))
     # the woods: felled trunks in stacks, walkers' posts where paths leave

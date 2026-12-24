@@ -33,10 +33,10 @@ def tower(far):
     m = M(5); s = (28, 16, 9)[far]
     def slab(x, y, z, w, h, d, c): m.box(x, y, z, w, h, d, c)
     # the terrace it stands on: rough white stone, deep enough for a sloping summit
-    slab(0, -11, 0, 58, 11.6, 28, LIME); slab(0, .6, 0, 58.8, .5, 28.8, SHADE)
+    slab(5.5, -13, 0, 69, 13.6, 28, LIME); slab(5.5, .6, 0, 69.8, .5, 28.8, SHADE)
     if far < 2:
-        for k in range(30 if not far else 15): q = -28.4 + 56.8 * k / (29 if not far else 14); m.rod((q, 1.1, -14.1), (q, 2.15, -14.1), .05, .05, 4, STEEL)
-        for y in (1.65, 2.15): m.rod((-28.4, y, -14.1), (28.4, y, -14.1), .04, .04, 4, STEEL)
+        for k in range(30 if not far else 15): q = -28.4 + 67.8 * k / (29 if not far else 14); m.rod((q, 1.1, -14.1), (q, 2.15, -14.1), .05, .05, 4, STEEL)
+        for y in (1.65, 2.15): m.rod((-28.4, y, -14.1), (39.4, y, -14.1), .04, .04, 4, STEEL)
     # the main house: three floors of windows set back in their wall
     X0, X1, F, B, T = -25, 25, -9.6, 9.6, 13.2
     slab(0, 1.1, 0, X1 - X0, T - 1.1, B - F, WHITE); slab(0, T, 0, X1 - X0 + 1.1, .8, B - F + 1.1, SHADE); slab(0, T + .8, 0, X1 - X0 + .5, .5, B - F + .5, WHITE); slab(0, 1.1, 0, X1 - X0 + .5, 1.0, B - F + .5, GREY)
@@ -92,17 +92,26 @@ def tower(far):
     return m.shade(16, .90)
 
 
-def ledge(far, seed=3, L=15, top=3.6):
-    """Limestone cropping out of a bank: three or four beds one over another, each broken into blocks, thin grass on the steps."""
-    m = M(seed); r = np.random.default_rng(seed); beds = 4 if far < 2 else 2; y = -1.4
-    for b in range(beds):
-        h = (top + 1.4) / beds * r.uniform(.85, 1.15); back = b * .95; x = -L / 2 * (1 - .10 * b) + r.uniform(0, .8); end = L / 2 * (1 - .13 * b)
-        while x < end:
-            w = r.uniform(1.1, 3.4) * (1 if far < 2 else 1.8); d = r.uniform(2.2, 3.4); bulge = r.uniform(-.35, .35); fall = 1 - .55 * max(0, abs(x + w / 2) / (L / 2) - .45) / .55
-            block(m, (x + w / 2, y, back + bulge + d / 2 - 1.6), (w * 1.03, h * r.uniform(.86, 1.14) * fall + .1, d), int(r.integers(1e6)), hexed(mix(LIME, OCHRE, r.uniform(0, .28))), LIMES, yaw=r.uniform(-.10, .10), rough=.07); x += w
-        y += h * .93
+def ledge(far, seed=3, L=15, top=3.6, green=.8, pale=LIME):
+    """Limestone cropping out of a bank: beds one over another, each standing a little back, broken by joints, its foot in its own rubble."""
+    m = M(seed); r = np.random.default_rng(seed); nu, nv = ((40, 15), (20, 9), (9, 4))[far]; nu = max(6, round(nu * L / 15)); beds = max(3, round(top / .85)); ph = r.uniform(0, 9, 8); edge = np.cumsum(r.uniform(.6, 1.4, beds)); edge = np.r_[0, edge / edge[-1]]; back = np.cumsum(r.uniform(.12, .85, beds)); off = r.uniform(0, 3, beds)
+    U = np.linspace(-1, 1, nu + 1); U[1:-1] += r.uniform(-.35, .35, nu - 1) / nu * 2; V = np.linspace(0, 1, nv + 1)
+    crown = lambda u: top * (1 - abs(u) ** 2.6) * (.74 + .20 * math.sin(u * 3.1 + ph[0]) + .12 * math.sin(u * 7.3 + ph[1]) + .07 * math.sin(u * 17 + ph[2]))
+    P = np.zeros((nu + 1, nv + 1, 3)); K = np.zeros((nu + 1, nv + 1))
+    for i, u in enumerate(U):
+        H = crown(u)
+        for k, v in enumerate(V):
+            b = min(beds - 1, int(np.searchsorted(edge, v, 'right') - 1)); f = (v - edge[b]) / (edge[b + 1] - edge[b]); x = u * L / 2; joint = max(0, 1 - abs(((x * .72 + off[b]) % 1.55) - .16) / .20); q = np.array([x, v * 3, b * 1.7]); z = back[b] * .95 + .16 * f + .34 * joint + .26 * noise(q * .8, seed + b) + .10 * r.uniform(-1, 1) + 1.4 * abs(u) ** 3
+            P[i, k] = (x + .06 * r.uniform(-1, 1), -1.5 + (H + 1.5) * v + (.05 * r.uniform(-1, 1) if 0 < k < nv else 0), z - .9); K[i, k] = joint * .5 + (.30 if f < .16 else 0)
+    def tri(a, b, c, s, green=0):
+        n = np.cross(b - a, c - a); n /= np.linalg.norm(n) + 1e-9
+        if n[2] > 0 and n[1] < .3: n = -n; b, c = c, b
+        w = np.clip(noise((a + b + c) / 3 * .9, seed + 40) * .5 + .3, 0, 1); col = (mix(pale, OCHRE, (.42 if green else .12) * w) * (1 - s * .55) + rgb(LIMES) * s * .30) * (.93 + .10 * max(0, n[1])); up = green * np.clip((n[1] - .55) * 2.2, 0, 1); col = col * (1 - up) + rgb('#7c7a4c') * up; m.add([a, b, c], [n] * 3, col, [0, 1, 2])
+    for i in range(nu):
+        for k in range(nv): a, b, c, d = P[i, k], P[i + 1, k], P[i + 1, k + 1], P[i, k + 1]; s = (K[i, k] + K[i + 1, k] + K[i + 1, k + 1] + K[i, k + 1]) / 4; tri(a, c, b, s, green); tri(a, d, c, s, green)
+        a, b = P[i, nv], P[i + 1, nv]; c, d = b + [0, -.25, 2.6], a + [0, -.25, 2.6]; n = (0, 1, 0); m.add([a, b, c, d], [n] * 4, [mix(LIME, '#8c8656', .55)] * 2 + [rgb('#837f50')] * 2 if green else [rgb(pale)] * 4, [0, 2, 1, 0, 3, 2])      # (its back runs into the bank)
     if far < 2:
-        for k in range(9 if not far else 4): block(m, (r.uniform(-L / 2, L / 2), -.25, r.uniform(-3.4, -1.7)), (r.uniform(.5, 1.5), r.uniform(.35, .9), r.uniform(.5, 1.2)), 900 + k, LIME, LIMED, yaw=r.uniform(0, 3), rough=.14)
+        for k in range(11 if not far else 5): block(m, (r.uniform(-L / 2, L / 2) * .95, -.3, r.uniform(-2.5, -1.0)), (r.uniform(.3, 1.0), r.uniform(.3, .75), r.uniform(.3, .9)), 900 + k, hexed(mix(LIME, OCHRE, r.uniform(0, .3))), LIMED, yaw=r.uniform(0, 3), rough=.16)
     return m
 
 
@@ -202,7 +211,7 @@ def pack(m):
     V, N, C = np.array(m.V), np.array(m.N, float), np.array(m.C); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; I = np.array(m.I); return {'position': b64(np.round(V[I] * SCALE).astype('<i2')), 'normal': b64(np.round(N[I] * 127).astype('i1')), 'color': b64(np.clip(C[I], 0, 255).astype('u1')), 'triangles': len(I) // 3}
 
 
-KIT = {'vx_tower': tower, 'vx_ledge': ledge, 'vx_ledgeb': lambda f: ledge(f, 8, 10, 2.5), 'vx_ledgec': lambda f: ledge(f, 13, 21, 5.2), 'vx_boulder': boulder, 'vx_fold': fold, 'vx_spring': spring, 'vx_timber': timber, 'vx_fence': fence, 'vx_cairn': cairn, 'vx_sign': signpost, 'vx_truffle': truffle}
+KIT = {'vx_tower': tower, 'vx_ledge': ledge, 'vx_ledgeb': lambda f: ledge(f, 8, 10, 2.5), 'vx_ledgec': lambda f: ledge(f, 13, 21, 5.2), 'vx_crag': lambda f: ledge(f, 17, 14, 3.4, 0, '#dcd8cd'), 'vx_cragc': lambda f: ledge(f, 23, 22, 5.6, 0, '#dcd8cd'), 'vx_boulder': boulder, 'vx_fold': fold, 'vx_spring': spring, 'vx_timber': timber, 'vx_fence': fence, 'vx_cairn': cairn, 'vx_sign': signpost, 'vx_truffle': truffle}
 PEOPLE = {'vx_truffle': [[-.95, 0, .75, 150, 's']], 'vx_fold': [[1.6, 0, -4.4, 20, 's']]}
 
 if __name__ == '__main__':
