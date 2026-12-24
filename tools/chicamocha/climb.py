@@ -15,8 +15,12 @@ def apply(S, api):
     P[:] = [p for p in P if not (p['asset'] in ('co_tapia', 'co_tapiab', 'co_parador') and p.get('atM', 0) < 19000) and not (p['asset'] == 'co_pena' and p.get('atM') in (2100, 7670, 9250, 14530, 16420)) and not (p['asset'] in ('co_fruta', 'co_toro') and p.get('atM') in (MIR + 40, MIR - 40)) and not (p['asset'] == 'co_renault' and abs(p.get('atM', 0) - MIR) < 60)]
     for k, (m, sd, a) in enumerate(HOUSES):
         P.append(put(a, m, sd, 18, clearM=8, keep=True)); q = 1 if k % 2 else -1
-        T('ch_fique', ((m + 5 * q, sd, 12.2),), clearM=1); T('co_cabra', ((m - 9 * q, sd, 11.5), (m - 10.6 * q, sd, 14.2), (m - 7.6 * q, sd, 9.6)), clearM=0, rot=70 * k); T('as_moto', ((m + 9 * q, sd, 10.5),), clearM=1, rot=40)
+        T('ch_fique', ((m + 5 * q, sd, 12.2),), clearM=1); T('co_cabras', ((m - 8 * q, sd, 13),), clearM=0, rot=70 * k); T('as_moto', ((m + 9 * q, sd, 10.5),), clearM=1, rot=40)
     T('co_parador', ((9700, 'right', 17), (LOOK, 'right', 18.5)), clearM=10)
+    # the goats in flocks of one model each (one by one they were 150 draws)
+    G = {}
+    for p in [p for p in P if p['asset'] == 'co_cabra']: G.setdefault((round(p['atM'] / 60), p['side']), []).append(p)
+    P[:] = [p for p in P if p['asset'] != 'co_cabra'] + [put('co_cabras', round(sum(q['atM'] for q in g) / len(g), 1), sd, round(sum(q['lateralM'] for q in g) / len(g), 1), rot=k * 53 % 360, clearM=0, keep=True) for k, ((_, sd), g) in enumerate(sorted(G.items()))]
     # km 7.3–9: pillars of red earth between the bends
     for k, (m, sd, l, a, sc) in enumerate(((7330, 'right', 15, 0, 1.1), (7345, 'right', 22, 2, 1), (7760, 'left', 14, 1, 1.2), (8130, 'right', 14, 2, .95), (8142, 'right', 20, 0, 1), (8118, 'right', 24, 1, 1.1), (8470, 'left', 15, 0, 1.25), (8700, 'left', 15, 2, 1.0), (8714, 'left', 21, 1, 1.2), (8905, 'right', 15, 0, 1.1), (6330, 'right', 16, 1, 1.1), (6345, 'right', 21, 0, 1.1), (10460, 'right', 15, 2, 1), (10476, 'right', 21, 1, 1.2), (12330, 'right', 16, 0, 1.2), (12346, 'right', 22, 2, .95), (3210, 'left', 16, 1, 1.2), (3224, 'left', 22, 2, .9), (16060, 'right', 17, 0, 1.15), (16076, 'right', 23, 2, .95), (19330, 'right', 17, 1, 1.2))): P.append(put(f'ch_hoodoo{a}', m, sd, l, rot=k * 47 % 360, scale=sc, clearM=4, keep=True))
     # km 9.98: the hermitage, white on a prow of rock, seen from three kilometres of road
@@ -47,7 +51,7 @@ def apply(S, api):
     # two dry washes come down across the road
     S['dryCreeks'] = [{'atM': 2080, 'widthM': 10, 'reachM': 62, 'bends': [[6, 26, 0], [2, 9, 1]], 'color': '#cf9d74', 'edge': '#94543a', 'roadM': 5}, {'atM': 7880, 'widthM': 9, 'reachM': 58, 'bends': [[5, 24, 1], [2, 8, 2]], 'color': '#cf9d74', 'edge': '#94543a', 'roadM': 5}]
     # the wires on the hill's side of the road, the rows of cactus only there too, wide lanes for the views
-    S['poles']['side'] = 'right'; S['treeRows'] = [q for q in S['treeRows'] if q['fromM'] not in (8950, 13930)] + [{**row(a, b, 8.8, 'right', ('cardon0', 'trupillo0'), e), 'latToM': 40} for a, b, e in ((9050, 12900, 26), (13930, 19400, 34))]
+    S['poles']['side'] = 'right'; S['treeTileM'] = 640; S['treeRows'] = [q for q in S['treeRows'] if q['fromM'] not in (900, 8950, 13930)] + [{**row(a, b, 8.6, 'both', k, e, scale=c), 'latToM': t} for a, b, k, e, t, c in ((1120, 3150, ('cardon0', 'cardon1'), 11, 46, 1.15), (3200, 5150, ('trupillo0', 'trupillo1'), 24, 52, 1.1), (5300, 7250, ('guayacan0', 'cardon0'), 30, 48, .8), (7300, 8950, ('cardon0', 'trupillo0'), 19, 44, 1))] + [{**row(a, b, 8.8, 'right', ('cardon0', 'trupillo0'), e), 'latToM': 40} for a, b, e in ((9050, 12900, 26), (13930, 19400, 34))]
     S['viewLanes'] = [{'fromM': 1500, 'toM': 20400, 'widthM': 34}, {'fromM': 16500, 'toM': 18900, 'widthM': 60}]
     # people: at the houses, the hermitage, the stands, the look-outs, the launch
     Q = S.setdefault('roadsidePeople', []); q = lambda m, sd, lat, n, pose='talk', face='around', along=3, **o: Q.append({'atM': m, 'side': sd, 'lat': lat, 'alongM': along, 'count': n, 'pose': pose, 'face': face, **o})

@@ -45,7 +45,8 @@ export class GorgeRiver {
             diffuseColor.rgb *= mix(1., .82 + .36 * (a * .6 + b * .4), near);
             float white = smoothstep(.62 - .22 * vFlow.z, .74 - .18 * vFlow.z, a * .55 + b * .45 + vFlow.z * .12) * smoothstep(.02, .20, vFlow.z); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.70, .64, .55), white * .8 * near + vFlow.z * .22 * (1. - near)); }`);
     };
-    this.group = new THREE.Group(); this.group.name = 'Gorge river'; this.mesh = new THREE.Mesh(g, m); this.mesh.name = 'Gorge river water'; this.mesh.receiveShadow = true; this.mesh.castShadow = false; this.group.add(this.mesh); this.laid = [this.mesh]; parent.add(this.group);
+    this.group = new THREE.Group(); this.group.name = 'Gorge river'; this.mesh = new THREE.Mesh(g, m); this.mesh.name = 'Gorge river water'; this.mesh.receiveShadow = true; this.mesh.castShadow = false; this.mesh.userData.engS = 1;
+    this.group.add(this.mesh); this.laid = [this.mesh]; parent.add(this.group);
   }
   dispose() { this.mesh.geometry.dispose(); this.mesh.material.dispose(); this.group.removeFromParent(); }
 }
