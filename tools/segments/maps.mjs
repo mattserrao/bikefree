@@ -646,7 +646,7 @@ export const MAPS = {
       const A = [], { sets } = ctx, c = seg(ctx, "Kanab Creek Canyon");
       sets.redrock = [['windows', "The windows", 2790], ['arch', "The great arch", 4150], ['span', "The long arch", 9000], ['rim', "Hoodoo Rim", 11950], ['tunnel', "The Kanab Creek Tunnel", 15660]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
       A.push({ id: 'redrock', name: "Sermon in stone", description: 'Ride past the three arches, over Hoodoo Rim and through the tunnel', icon: 'landmark', criteria: visit('redrock') });
-      if (c) { A.push({ id: 'climb', name: "Between the walls", description: 'Climb Kanab Creek Canyon to Hoodoo Rim', icon: 'kom', criteria: c }); A.push({ id: 'climb-11', name: "Roadrunner", description: 'Climb Kanab Creek Canyon to Hoodoo Rim in under 11 minutes', icon: 'kom', criteria: { ...c, maxS: 660 } }); }
+      if (c) { A.push({ id: 'climb', name: "Rim shot", description: 'Climb Kanab Creek Canyon to Hoodoo Rim', icon: 'kom', criteria: c }); A.push({ id: 'climb-11', name: "Roadrunner", description: 'Climb Kanab Creek Canyon to Hoodoo Rim in under 11 minutes', icon: 'kom', criteria: { ...c, maxS: 660 } }); }
       return [...A, ...japanStage(ctx, 'the tunnel', 'Ride from Kanab to the line beyond the tunnel'), ...standardAchievements(ctx, { name: 'Kanab Canyon', ride: 15, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the canyon' })];
     },
   },
