@@ -1,8 +1,8 @@
 """[tokyo treatment, 24 Dec 2026] The road part. One carriageway from kerb to kerb, wet from a spring shower, wettest under Ginza's signs; every real street that leaves it, in place of the wide bare corners; no car where the race's people stand."""
-import json, os
+import json, math, os
 from . import RIDE
 
-HERE = os.path.dirname(os.path.abspath(__file__)); CORNERS = (325, 790, 1180, 1465, 1675, 2060, 2235, 4035)
+HERE = os.path.dirname(os.path.abspath(__file__)); CORNERS = (325, 790, 1180, 1465, 1675, 2060, 2235, 4035, 7095)
 SKIP = {799.9}      # (it is the lap's own way on)
 CLEAR = [(-60, 325), (1060, 1395), (3540, 3660), (5625, 6066), (6960, 7480)]      # the barriers, and a car's length more
 
@@ -17,6 +17,10 @@ def cut(zones, spans):
     return out
 
 
+def way(q): w = q['way']; e = w[min(5, len(w) - 1)]; return math.atan2(e[1] - w[0][1], e[0] - w[0][0])
+def apart(a, b): return abs((way(a) - way(b) + math.pi) % (2 * math.pi) - math.pi)
+
+
 def apply(S, api):
     END = api['END']; A = S['avenue']; T = S['street']
     S['road'].update(one=1, summer=1, wear=.92, damp=[[0, .92], [330, .82], [1100, .6], [2300, .5], [2950, .3], [4000, .34], [4400, .5], [6100, .62], [6500, .78], [6800, .92], [END, .92]])
@@ -24,11 +28,14 @@ def apply(S, api):
     for q in json.load(open(os.path.join(HERE, 'junctions.json'))):
         if q['s'] in SKIP: continue
         s, sd = round(q['s'] * RIDE, 1), q['side']
-        if s < 24 or s > END - 24 or any(a[1] == sd and abs(a[0] - s) < 22 for a in seen): continue
-        seen.append((s, sd)); streets.append({'s': s, 'side': sd, 'name': q['name'].split(';')[0], 'hw': min(q['hw'], 6), 'L': q['L'], 'way': q['way'], 'cars': 0, **({'one': 1} if q['one'] else {})})
+        if s < 24 or s > END - 24 or any(a[1] == sd and abs(a[0] - s) < 22 and apart(a[2], q) < 1 for a in seen): continue      # (two at one corner: the street that goes on, and the one across)
+        seen.append((s, sd, q)); streets.append({'s': s, 'side': sd, 'name': q['name'].split(';')[0], 'hw': min(q['hw'], 6), 'L': q['L'], 'way': q['way'], 'cars': 0, **({'one': 1} if q['one'] else {})})
     for q in A['stretches']:
         for k in ('beyond', 'beyondL', 'beyondR'):
             if q.get(k) == 'street': q[k] = 'stone'
-    A.update(one=1, summer=1, smooth=1, tactile=1, asphalt='#77787a', junctions=[], streets=streets, crossings=sorted([*A['crossings'], *(m + d for m in CORNERS for d in (-30, 30))]))
+    A.update(one=1, summer=1, smooth=1, tactile=1, asphalt='#77787a', junctions=[], streets=streets, crossings=sorted([*A['crossings'], *(m + d for m in CORNERS for d in (-30, 30))]),
+             scramble=7095, scrambleM=26, scrambleOut=9)
+    # lane lines: the middle, and a lane each way where the street is broad enough
+    A['lines'] = [{'fromM': 34, 'toM': END, 'lat': 0, 'on': 5, 'every': 10, 'w': .14}] + [{'fromM': q['fromM'] + 8, 'toM': q['toM'] - 8, 'lat': sg * 3.5, 'on': 5, 'every': 10, 'w': .13} for q in A['stretches'] if q['toM'] - q['fromM'] > 40 for k, sg in (('left', -1), ('right', 1)) if q[k] > 6]
     # the race's people have the kerb to themselves (the engine lays the street without knowing of them: js/engine/world.js drops raceDay first)
-    T['cars'] = cut(T['cars'], CLEAR); T['items'] = [q for q in T['items'] if not (q['asset'] == 'teamcar' and any(a < q['atM'] < b for a, b in CLEAR))]
+    T['cars'] = cut(T['cars'], CLEAR + [(m - 34, m + 34) for m in CORNERS]); T['items'] = [q for q in T['items'] if not (q['asset'] == 'teamcar' and any(a < q['atM'] < b for a, b in CLEAR))]

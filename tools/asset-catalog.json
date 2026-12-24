@@ -4,7 +4,7 @@
  "counts": {
   "models": 4801,
   "textures": 57,
-  "kits": 363
+  "kits": 364
  },
  "models": [
   {
@@ -74640,6 +74640,18 @@
     "villageFurniture"
    ],
    "desc": "A small-town main street's sidewalk furniture, set out along a run of shop fronts: benches, flower barrels and",
+   "mapOwned": false
+  },
+  {
+   "module": "city/wet-mirror.js",
+   "folder": "city",
+   "exports": [
+    "signHue",
+    "signSource",
+    "shopSource",
+    "streetSources"
+   ],
+   "desc": "A wet street that mirrors what shines over it: the signs in their own colours, the shop fronts, the lamps and the machines at the wall. [tokyo treatment, 24 Dec",
    "mapOwned": false
   },
   {

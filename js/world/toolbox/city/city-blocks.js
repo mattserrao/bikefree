@@ -18,6 +18,7 @@ import { releaseAfterUpload } from '../core/release.js';
 import { TUBE_KINDS, TUBE_SHOPS, wideVn, uprightVn } from './tube-houses.js';      // [hanoi treatment]
 import { CARIBBEAN, CARIBBEAN_SHOPS, wideCo, uprightCo } from './caribbean-blocks.js';      // [cartagena treatment]
 import { ANDES, ANDES_SHOPS, wideBog, uprightBog } from './kinds-andes.js';      // [patios treatment]
+import { signSource, shopSource } from './wet-mirror.js';      // [tokyo treatment]
 
 export const FACADE = { plain: 0, curtain: 1, punched: 2, ribbon: 3, fins: 4, skin: 5, flats: 6 };
 const h01 = (a, b = 0) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
@@ -582,7 +583,7 @@ function building(S, N, b, y, low, light = null, cfg = {}, ht = null) {
       S.wall(ax, az, ex, ez, foot ? y + foot : y - dn, y + top0, q.y, c, t, BB, G2, q.u0, w.L, top0);
     }
     if (K.cornice && b.close && !blank && w.L > 3) { const e = (low ? .5 : .75) * K.cornice, st = new THREE.Color(K.foot || '#cdbfa6').multiplyScalar(.9); S.out(w, 0, w.L, y + top0 - .5, y + top0 + .35, e, st); if (fine) { const o = [w.nx * e, w.nz * e]; snowlip(S, [w.x + o[0], w.z + o[1]], [w.u + o[0], w.w + o[1]], y + top0 + .27, sd); if (big && b.near < 40 && h01(sd, 71) < .62) { const o2 = e * .45 + .03, hot = new THREE.Color('#ffc27a'); S.wall(w.x + w.nx * o2, w.z + w.nz * o2, w.u + w.nx * o2, w.w + w.nz * o2, y + top0 - .62, y + top0 - .5, y, hot, hot, [-3, sd, 1, 1], [0, 0, 0, 0]); } } if (!low) { S.out(w, 0, w.L, y + top0 - .95, y + top0 - .5, e * .45, st); if (foot) S.out(w, 0, w.L, y + foot - .18, y + foot + .16, .22, st, false); } }
-    if (light && !blank && b.near < 60) { if (shop) light.wall(w.x, w.z, w.u, w.w, w.nx, w.nz, 11, fine && (shopId === 2 || shopId === 9) ? '#ffe0b4' : SHOP_GLOW[shopId], fine ? .78 : shopId === 2 || shopId === 9 ? 1.25 : shopId >= 10 ? .5 : .85); else if (gh) light.wall(w.x, w.z, w.u, w.w, w.nx, w.nz, 7, '#ffd9a8', .22); }
+    if (light && !blank && b.near < 60) { if (shop) light.wall(w.x, w.z, w.u, w.w, w.nx, w.nz, 11, fine && (shopId === 2 || shopId === 9) ? '#ffe0b4' : SHOP_GLOW[shopId], fine ? .78 : shopId === 2 || shopId === 9 ? 1.25 : shopId >= 10 ? .5 : .85), light.mirror?.shops && w.front && b.near < 26 && shopSource(light, light.mirror.shops, w, y, SHOP_GLOW[shopId]); else if (gh) light.wall(w.x, w.z, w.u, w.w, w.nx, w.nz, 7, '#ffd9a8', .22); }
     if (E9 && !blank && b.close && b.kind !== 'small' && (w.front || b.near < 60)) european(S, b, w, { y, gh, fh, floors, n, bw, top0, shop, low, t, roofH, crown });
     if (!near || blank || b.kind === 'small') continue;
     const vis = w.front || b.near < 34, P = c.clone().multiplyScalar(1.04);
@@ -639,7 +640,7 @@ function building(S, N, b, y, low, light = null, cfg = {}, ht = null) {
   if (b.near < (low ? 26 : 46) && K.blades && !(sp && !sp.signs)) for (const w of b.walls) {
     if (!w.front || w.party || w.L < 4.5 || h01(w.x * .9, w.z) > K.blades) continue;
     const lux = b.type === 5 || b.A > 420, end = h01(w.z, 3) < .5 ? .5 : w.L - .5, ux = (w.u - w.x) / w.L, uz = (w.w - w.z) / w.L; let yy = y + gh + .6; const n = lux ? 1 : 2 + Math.floor(h01(w.x, 8) * 3);
-    for (let k = 0; k < n; k++) { const h = lux ? Math.min(9, H * .24) : 2.6 + 2.2 * h01(w.x, k), ww = lux ? 1.15 : .95; if (yy + h > y + top0 - 2) break; N.board(w.x + ux * end + w.nx * (ww / 2 + .35), yy + h / 2, w.z + uz * end + w.nz * (ww / 2 + .35), ux, uz, ww, h, .28, UV.upright(Math.floor(h01(w.x * .33 + k * 5.1, w.z) * NU))); if (light && k === 0) light.spot(w.x + ux * end + w.nx, w.z + uz * end + w.nz, 7, '#ffd8c0', .4); yy += h + .35; }
+    for (let k = 0; k < n; k++) { const h = lux ? Math.min(9, H * .24) : 2.6 + 2.2 * h01(w.x, k), ww = lux ? 1.15 : .95; if (yy + h > y + top0 - 2) break; N.board(w.x + ux * end + w.nx * (ww / 2 + .35), yy + h / 2, w.z + uz * end + w.nz * (ww / 2 + .35), ux, uz, ww, h, .28, UV.upright(Math.floor(h01(w.x * .33 + k * 5.1, w.z) * NU))); if (light?.mirror?.signs) { const i = Math.floor(h01(w.x * .33 + k * 5.1, w.z) * NU); signSource(light, light.mirror.signs, LOOK[(i * 5 + Math.floor(i / 12)) % 12], w.x + ux * end + w.nx * (ww / 2 + .35), yy + h / 2, w.z + uz * end + w.nz * (ww / 2 + .35), h); } else if (light && k === 0) light.spot(w.x + ux * end + w.nx, w.z + uz * end + w.nz, 7, '#ffd8c0', .4); yy += h + .35; }
     if (w.L > 9 && h01(w.x, w.z * .7) < .3) { const L = Math.min(14, w.L * .8), i = Math.floor(h01(w.z, 12) * NW); N.board((w.x + w.u) / 2, y + top0 + 1.2 + L / 8, (w.z + w.w) / 2, w.nx, w.nz, L, L / 4, .4, UV.wide(i), false); }
   }
 }
