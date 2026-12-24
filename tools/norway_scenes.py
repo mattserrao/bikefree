@@ -371,7 +371,9 @@ def trollstigen():
     S['visitors'] = {'spots': [{'atM': a, 'side': sd, 'lateralM': l, 'radiusM': r, 'count': n} for a, sd, l, r, n in ((19205, -1, 20, 12, 9), (18640, -1, 20, 4, 5), (FOSS, 1, 6.3, 1.2, 4), (18935, -1, 21, 4, 5), (CAMP + 24, 1, 16, 6, 4))], 'walking': .4, 'kids': .15, 'dogs': .1}
     S['life'].update(eagles=3, ravens=4)
     S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'brakeMps2': 4, 'bearingDeg': 22, 'side': 'left', 'pushM': 10, 'liftM': 14, 'pitchDeg': 2, 'arcM': 8, 'arcUpM': 5}
-    S['preview'] = {'positionM': 15900, 'camera': 'chase'}; return S
+    S['preview'] = {'positionM': 15900, 'camera': 'chase'}
+    from trollstigen import dress      # [trollstigen treatment, 24 Dec 2026] the troll peaks, Stigfossen, bare rock at the bends, the farms, the light: tools/trollstigen/
+    return dress(S, {'put': put, 'pinned': pinned, 'info': info, 'town': town, 'walls': walls, 'fences': fences, 'up': up, 'R': random.Random(1936), 'END': END, 'FIN': FIN, 'CAMP': CAMP, 'FOSS': FOSS})
 
 
 # ====================================================================================== Dalsnibba
