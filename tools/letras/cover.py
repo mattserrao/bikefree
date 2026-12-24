@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""[letras treatment, 23 Dec 2026] The land cover by hand, in the baked places file: coffee on the slopes of the first ten kilometres (class "orchard": the engine plants it in rows along the contour,
+js/engine/land-kinds.js, tea), pasture on the dairy ridge, closed forest in the cloud, open moor above. Run after tools/build_places.py letras; running it twice changes nothing:   python3 tools/letras/cover.py"""
+import gzip, json, os, struct, sys
+import numpy as np
+from scipy.spatial import cKDTree
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from letras import way
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); PATH = os.path.join(ROOT, 'routes/scenes/letras-places.bin.gz')
+WOOD, MEADOW, ORCHARD, PASTURE = (1, 2, 3), 4, 12, 13
+COFFEE = [(420, 2050), (2380, 4250), (4560, 6350), (7150, 8150), (8700, 9250)]
+
+
+def main():
+    raw = gzip.decompress(open(PATH, 'rb').read()); n = struct.unpack('<I', raw[4:8])[0]; H = json.loads(raw[8:8 + n]); start = 8 + n + (4 - (8 + n) % 4) % 4; C = H['landcover']; o, l = C['h']['$bin']
+    A = np.frombuffer(raw, np.uint8, l, start + o).reshape(C['ny'], C['nx']).copy(); was = A.copy(); J, I = np.mgrid[0:C['ny'], 0:C['nx']]; la, lo = C['north'] - (J + .5) * C['cellM'] / C['mlat'], C['west'] + (I + .5) * C['cellM'] / C['mlon']
+    ms = np.arange(0, way.END, 20.); T = cKDTree([way.xy(m) for m in ms]); x, y = (lo - way.L[0][1]) * way.KX, (la - way.L[0][0]) * way.KY; d, k = T.query(np.c_[x.ravel(), y.ravel()]); d, m = d.reshape(x.shape), ms[k].reshape(x.shape); z = np.array([way.high(a) for a in ms])[k].reshape(x.shape)
+    blob = lambda s, p: np.sin(x / s + p) + np.sin(y / (s * 1.13) + p * 2.1) + .8 * np.sin((x + y) / (s * .61) + p) + .6 * np.sin((x - y) / (s * .47) - p); a = blob(58, 1.0); land = ~np.isin(A, (10, 11))
+    for f, t in COFFEE: A[land & (m >= f) & (m <= t) & (d < 420) & (a > -.75)] = ORCHARD
+    ridge = land & (m > 10100) & (m < 20400) & (d < 380); A[ridge & (a > -.35)] = PASTURE; A[ridge & (a <= -.9)] = 1
+    A[land & (m > 20700) & (m < 30300) & (d < 340) & (a > -1.15)] = 1; A[land & (m > 6420) & (m < 6980) & (d < 160)] = 1
+    A[land & (m > 32300) & (z > 3400) & np.isin(A, WOOD + (5, ORCHARD, PASTURE))] = MEADOW
+    if (A == was).all(): print('nothing to change'); return
+    body = bytearray(raw); body[start + o:start + o + l] = A.tobytes(); open(PATH, 'wb').write(gzip.compress(bytes(body), 9, mtime=0)); print('cells changed:', int((A != was).sum()), os.path.getsize(PATH) // 1024, 'KB')
+
+
+if __name__ == '__main__': main()

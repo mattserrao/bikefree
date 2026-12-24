@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""[letras treatment, 23 Dec 2026] The land beside the road shaped by hand, in the baked ground: green banks where the raw heights stood as bare walls 30 to 90 m high right beside the road
+(the height data smears this narrow ridge; the crumpled rock came from there), a spike of rock at km 31.7 taken off, true rock cuts kept at four places, and a level shelf for every farm, stall and look-out.
+Run once after tools/build_terrain_grid.py letras (it refuses a second time):   python3 tools/letras/ground.py"""
+import os, sys
+import numpy as np
+from scipy.spatial import cKDTree
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from citylib.grid_edit import Grid
+from letras import way, SHELVES, CUTS
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); NOTE = 'tools/letras/ground.py'
+S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+M = np.arange(0, way.END, 10.); P = np.array([way.xy(m) for m in M]); Z = np.array([way.high(m) for m in M]); T = cKDTree(P); FX = np.array([way.heading(m) for m in M])
+ROCK = np.zeros(len(M))
+for a, b in CUTS: ROCK = np.maximum(ROCK, S(a - 60, a, M) * S(b + 60, b, M))
+REACH = 175
+
+
+def cap(d, rock):      # how far above the road the ground may stand at d metres from it: a grassy bank, steeper farther back
+    soft = np.interp(d, [0, 7, 14, 34, 70, 120, 175], [0, .4, 4.2, 18, 47, 104, 190]); hard = np.interp(d, [0, 7, 12, 34, 70, 120, 175], [0, .8, 13, 42, 75, 130, 210]); return soft + (hard - soft) * rock
+def floor(d): return -np.interp(d, [0, 8, 14, 34, 70, 120, 175], [.1, .3, 3.0, 17, 48, 110, 200])
+
+
+def shape(h, la, lo):
+    x, y = (lo - way.L[0][1]) * way.KX, (la - way.L[0][0]) * way.KY; out = h.copy(); d0, k0 = T.query(np.c_[x.ravel(), y.ravel()], distance_upper_bound=REACH); q = np.isfinite(d0)
+    if not q.any(): return out
+    X, Y, H = x.ravel()[q], y.ravel()[q], h.ravel()[q]; d, k = T.query(np.c_[X, Y], k=46, distance_upper_bound=REACH); ok = np.isfinite(d); k = np.where(ok, k, 0); d = np.where(ok, d, 0)
+    up = np.where(ok, Z[k] + cap(d, ROCK[k]), 1e9).min(1); lo_ = np.where(ok, Z[k] + floor(d), -1e9).max(1); wob = 1.3 * np.sin(X / 23 + Y / 41) + .9 * np.sin(Y / 17 - X / 60); near = d[:, 0]
+    soft = lambda v, lim: np.where(v > lim, lim + (v - lim) * .10, v)      # (a tenth of what is too much stays, so that the banks keep their folds)
+    new = soft(H, up + wob * S(9, 30, near)); new = np.maximum(new, lo_)
+    # the shelves: level ground at the road's height (rise: metres above it), from the road's edge to `deep`
+    for m, side, half, deep, rise in SHELVES:
+        cx, cy = way.xy(m); fx, fy = way.heading(m); u, v = (X - cx) * fx + (Y - cy) * fy, ((X - cx) * fy - (Y - cy) * fx) * (1 if side == 'right' else -1); box = (np.abs(u) < half + 45) & (v > -6) & (v < deep + 45)
+        if not box.any(): continue
+        # (measured from the road itself, so that a shelf follows its bend; ground that belongs to another stretch of the road is left alone)
+        ms = np.arange(max(0, m - half - 40), min(way.END, m + half + 40), 5.); Q = np.array([way.xy(a) for a in ms]); t2 = cKDTree(Q); dd, kk = t2.query(np.c_[X[box], Y[box]]); mm = ms[kk]; mine = np.abs(M[k[box, 0]] - mm) < 60
+        lev = np.array([way.high(a) for a in ms])[kk]; mid = way.high(m); lev = lev + (mid - lev) * S(9, 22, dd) * .75 + rise * S(6, 16, dd); w = S(half + 26, half, np.abs(mm - m)) * S(deep + 22, deep, dd) * mine * (v[box] > -2); new[box] += (lev - .12 - new[box]) * w
+    o = out.ravel(); o[np.flatnonzero(q)] = new; return o.reshape(h.shape)
+
+
+if __name__ == '__main__':
+    G = Grid(os.path.join(ROOT, 'routes/scenes/letras-terrain.grid.bin.gz')); assert NOTE not in G.H.get('provenance', {}).get('edits', []), 'already shaped: git checkout the grid first'
+    G.each(shape); G.save(NOTE)
