@@ -205,4 +205,4 @@ if __name__ == '__main__':
     for k, f in KIT.items():
         for l, tail in enumerate(('', '-lod1', '-lod2')): A[k + tail] = pack(f(l))
     p = os.path.join(ROOT, 'models', 'letras', 'road.json'); os.makedirs(os.path.dirname(p), exist_ok=True); json.dump({'format': json.load(open(os.path.join(ROOT, 'models/falls/bush.json')))['format'], 'positionScale': SCALE, 'note': 'Alto de Letras: what stands beside the road — tools/letras/kit.py', 'assets': A}, open(p, 'w'), ensure_ascii=False, separators=(',', ':'))
-    import gzip; print(os.path.getsize(p) // 1024, 'kB', len(gzip.compress(open(p, 'rb').read(), 9)) // 1024, 'kB zipped', {k: v['triangles'] for k, v in A.items()})
+    import gzip; print(os.path.getsize(p) // 1024, 'kB', len(gzip.compress(open(p, 'rb').read(), 9, mtime=0)) // 1024, 'kB zipped', {k: v['triangles'] for k, v in A.items()})

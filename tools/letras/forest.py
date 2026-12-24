@@ -1,6 +1,6 @@
 """The green half in acts: shade trees over coffee, a bamboo tunnel, open dairy hills with wax palms, then the cloud forest closing in: mossy oaks, tree ferns, silver yarumos.
 The planter's names stay the packs' (roble, encenillo, guamo …), which the Classic world draws; the engine grows its own for them (js/engine/routes.js, trees)."""
-OAK, ENC, FERN, YAR, GUA, SHADE, EUC, PALM, PLA = ('roble0',), ('encenillo0', 'encenillo1'), ('sarro0', 'sarro1'), ('yarumo0',), ('guadua0', 'guadua1'), ('guamo0', 'guamo1'), ('eucalipto0', 'eucalipto1'), ('palmacera0', 'palmacera1', 'palmacera2'), ('platano0', 'platano1')
+OAK, ENC, FERN, YAR, GUA, SHADE, EUC, PALM, PLA = ('roble0',), ('encenillo0', 'encenillo1'), ('sarro0', 'sarro1'), ('yarumo0',), ('guadua0', 'guadua1'), ('guamo0', 'guamo1'), ('eucalipto0',), ('palmacera0', 'palmacera1', 'palmacera2'), ('platano0', 'platano1')
 
 
 def loose(a, b, lo, hi, every, sp, gap=.1, side='both', **o): return {'fromM': a, 'toM': b, 'lateralM': lo, 'latToM': hi, 'everyM': every, 'species': list(sp), 'gap': gap, **({'side': side} if side != 'both' else {}), **o}
