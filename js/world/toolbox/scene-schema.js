@@ -47,7 +47,7 @@ export const SCENE_FIELDS = {
   realHorizon: { type: 'boolean', doc: 'false: the stylized ground reaches the horizon (no streamed real terrain)' },
   reliefM: { type: 'number', doc: 'authored relief height' },
   baseElevationM: { type: 'number', doc: 'authored base elevation' },
-  paving: { type: 'array', tool: T + 'landscape/real-terrain.js', keys: ['fromM', 'toM', 'reachM', 'color', 'pattern', 'mesh', 'cellM'], doc: '[italy] ([france] pattern sett | plain too; cellM: the mesh\'s cell) stretches whose ground is paved out to reachM of the road (an old town, a square, a promenade): stone slabs or brick (pattern) laid by roadside/paving.js in its colour, nothing growing; mesh false: the tint only' },
+  paving: { type: 'array', tool: T + 'landscape/real-terrain.js', keys: ['fromM', 'toM', 'reachM', 'color', 'pattern', 'mesh', 'cellM', 'town'], doc: '[italy] ([pico de águila treatment] town false: a trodden place on a country road, without a town\'s kerbs and edge lines) ([france] pattern sett | plain too; cellM: the mesh\'s cell) stretches whose ground is paved out to reachM of the road (an old town, a square, a promenade): stone slabs or brick (pattern) laid by roadside/paving.js in its colour, nothing growing; mesh false: the tint only' },
   sea: { type: 'boolean', tool: T + 'landscape/real-terrain.js', doc: '[italy] real-mountain: ground below 0 m is the sea (terrainBuild.coastline bakes it from the mapped coast)' },
   coastline: { type: 'array', tool: T + 'landscape/authored-coast.js', doc: 'authored coast or a regional scene by the sea: [[lat, lon], …]' },
   oceanSide: { type: 'string', doc: 'authored coast: which side the sea is' },
@@ -61,7 +61,7 @@ export const SCENE_FIELDS = {
   divide: { type: 'any', doc: 'real-mountain: the continental divide (wet west / dry east planting)' },
   glaciers: { type: 'array', tool: T + 'landscape/real-terrain.js', keys: ['name', 'lat', 'lon', 'radiusM', 'aspect', 'angle', 'dropM'], doc: 'ice fields on the real terrain' },
   burns: { type: 'array', tool: T + 'landscape/real-terrain.js', keys: ['name', 'lat', 'lon', 'lengthM', 'widthM', 'angle'], doc: 'fire scars (snags, fireweed, burned ground)' },
-  streams: { type: 'array', keys: ['name', 'fromM', 'toM', 'widthM', 'minRoadM', 'searchM', 'path', 'belowRoadM', 'bedM', 'color'], doc: 'creeks traced down the real valleys; [peru-bolivia] path: a river as mapped ([[lat, lon], …] downstream)' },
+  streams: { type: 'array', keys: ['name', 'fromM', 'toM', 'widthM', 'minRoadM', 'searchM', 'path', 'belowRoadM', 'bedM', 'color', 'riffle'], doc: 'creeks traced down the real valleys; [pico de águila treatment] riffle 0–1: a ragged edge over the shallows and white water over stones; [peru-bolivia] path: a river as mapped ([[lat, lon], …] downstream)' },
   lakeIslands: { type: 'array', keys: ['name', 'lat', 'lon', 'lengthM', 'widthM', 'heightM', 'angle', 'trees'], doc: 'islands in real lakes' },
   sites: { type: 'array', keys: ['name', 'lat', 'lon', 'widthM', 'lengthM', 'angle', 'atRoad', 'levelM'], doc: 'flat built pads (lodges, car parks, visitor centres): cleared of trees' },
 

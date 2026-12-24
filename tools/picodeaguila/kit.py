@@ -231,13 +231,29 @@ def pennants(m):      # a line of small flags right across a road, 13 m, hung at
         a, b = -6.5 + 13 * i / n, -6.5 + 13 * (i + 1) / n; m.rod((a, Y(a), 0), (b, Y(b), 0), .012, .012, 3, '#e8e4da'); x = (a + b) / 2; w = .19 * 24 / n; p = [(x - w, Y(x) - .01, 0), (x + w, Y(x) - .01, 0), (x, Y(x) - .52, .06 * math.sin(i))]
         m.add([*p, *p[::-1]], [(0, 0, -1)] * 3 + [(0, 0, 1)] * 3, rgb((*FLAG, '#f4f1e8', '#3f9a4a')[i % 5]), [0, 1, 2, 3, 4, 5])
     for q in (-1, 1): m.cane((q * 6.5, -1.2, 0), (q * 6.5, 6.4, 0), .06)
+def mural(kind):
+    def f(m):      # a painted end wall, 7.4 m wide: hills and a sun over the river; a fish; coffee on the hill
+        W, H = 3.7, 5.2; z = -.12; sky, far, near, low = {'pance': ('#8fc7d8', '#4f8a86', '#2f6b48', '#2f7f9a'), 'rio': ('#f0c86a', '#d8803c', '#8a4a3c', '#1f6f8a'), 'cafe': ('#e9dcb8', '#7fa05a', '#3f6b34', '#8a4a30')}[kind]
+        m.box(0, -1.2, 0, 2 * W + .3, H + 1.6, .16, '#e6dcc6'); P = lambda x, y, d=0: (x, y, z - d * 4.5); hills = lambda x, a, b, s: a + b * math.sin(x * .9 + s) + b * .5 * math.sin(x * 2.1 + s * 2); n = (26, 13, 6)[m.l]
+        m.quad(P(W, .1), P(-W, .1), P(-W, H), P(W, H), rgb(sky)); R = 1.05; k = (20, 12, 8)[m.l]
+        disc = lambda x, y, r, d, c, sy=1.: m.add([P(x, y, d), *[P(x + r * math.cos(i / k * 6.28318), y + r * sy * math.sin(i / k * 6.28318), d) for i in range(k)]], [(0, 0, -1)] * (k + 1), rgb(c), [t for i in range(k) for t in (0, (i + 1) % k + 1, i + 1)])
+        disc(1.3, 3.75, R, .01, '#f4c81a' if kind != 'rio' else '#f4efe0')
+        for d, c, a, b, s_ in ((.02, far, 2.7, .55, .4), (.03, near, 1.7, .40, 2.2), (.04, low, .85, .16, 4.)):
+            for i in range(n): x0, x1 = W - 2 * W * i / n, W - 2 * W * (i + 1) / n; m.quad(P(x0, .1, d), P(x1, .1, d), P(x1, hills(x1, a, b, s_), d), P(x0, hills(x0, a, b, s_), d), rgb(c))
+        if kind == 'pance':
+            for q in (-1, 1): m.add([P(-1.2, 3.1, .06), P(-1.2 + q * .9, 3.75, .06), P(-1.2 + q * 2.0, 3.45, .06), P(-1.2 + q * .8, 3.3, .06)], [(0, 0, -1)] * 4, rgb('#3a2a20'), ([0, 1, 2, 0, 2, 3] if q < 0 else [0, 2, 1, 0, 3, 2]))
+            disc(-1.2, 3.18, .26, .07, '#f2ede0')
+        if kind == 'rio': disc(-.6, 1.75, 1.15, .06, '#e8e0cc', .42); m.add([P(.35, 1.75, .06), P(1.15, 2.3, .06), P(1.15, 1.2, .06)], [(0, 0, -1)] * 3, rgb('#e8e0cc'), [0, 1, 2]); disc(-1.25, 1.85, .09, .07, '#1a1a1a')
+        if kind == 'cafe':
+            for i in range(9): x, y = -2.9 + i * .72, 1.75 + .55 * math.sin(i * 2.3); disc(x, y, .20, .06, ('#c8322a', '#d8522c', '#7a1f1c')[i % 3]); disc(x + .22, y + .24, .24, .055, '#2f5a2c', .5)
+    return f
 def roadstone(m):      # the summit's stone, its height cut in it
     m.rock(0, -.6, 0, 1.55, 2.6, .55, ROCK2, 3); m.box(0, .62, -.50, 1.9, .86, .5, '#e9e2cf'); m.words('1662 m', 1.07, .40, 1.6, '#1f4a34', z=.765, both=False)
 
 
 KIT = {'pa_aguila': eagle, 'pa_arco_cima': arch('PICO DE ÁGUILA', '1662 METROS'), 'pa_arco_pance': arch('PANCE', 'TIERRA DE RÍOS', board='#1f4f86'), 'pa_arco_salida': arch('DOMINGO DE RÍO', 'CALI – PICO DE ÁGUILA', board='#a8322a'),
        'pa_kiosco': kiosk, 'pa_fonda': fonda, 'pa_mirador': lookout, 'pa_piedras': boulders, 'pa_olla': pot, 'pa_neumaticos': tubes, 'pa_cometas': kites, 'pa_hamaca': hammock, 'pa_puente': footbridge,
-       'pa_muro': gardenwall('#efe6d2', '#c2407c'), 'pa_murob': gardenwall('#d9b27c', '#b83a78'), 'pa_porteria': gatehouse, 'pa_bicis': bikes, 'pa_banderines': pennants, 'pa_mojon': roadstone}
+       'pa_muro': gardenwall('#efe6d2', '#c2407c'), 'pa_murob': gardenwall('#d9b27c', '#b83a78'), 'pa_porteria': gatehouse, 'pa_bicis': bikes, 'pa_banderines': pennants, 'pa_mojon': roadstone, 'pa_mural_pance': mural('pance'), 'pa_mural_rio': mural('rio'), 'pa_mural_cafe': mural('cafe')}
 BORROW = ('co_chiva', 'co_fonda', 'co_parador', 'co_finca', 'co_fincab', 'co_fincac', 'co_fruta', 'co_obleas', 'co_iglesiapadua', 'co_portadafinca', 'co_camioneta', 'co_bandera')
 
 
