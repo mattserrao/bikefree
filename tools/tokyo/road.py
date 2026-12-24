@@ -24,7 +24,7 @@ def apart(a, b): return abs((way(a) - way(b) + math.pi) % (2 * math.pi) - math.p
 
 def apply(S, api):
     END = api['END']; A = S['avenue']; T = S['street']
-    S['road'].update(one=1, summer=1, wear=.92, damp=[[0, .92], [330, .82], [1100, .6], [2300, .5], [2950, .3], [4000, .34], [4400, .5], [6100, .62], [6500, .78], [6800, .92], [END, .92]])
+    S['road'].update(one=1, summer=1, wear=.92, damp=[[0, .92], [330, .82], [1100, .76], [2300, .68], [2950, .42], [4000, .46], [4400, .64], [6100, .72], [6500, .78], [6800, .92], [END, .92]])
     seen, streets = [], []
     for q in json.load(open(os.path.join(HERE, 'junctions.json'))):
         if q['s'] in SKIP: continue
@@ -39,5 +39,7 @@ def apply(S, api):
              scramble=7095, scrambleM=26, scrambleOut=9)
     # lane lines: the middle, and a lane each way where the street is broad enough
     A['lines'] = [{'fromM': 34, 'toM': END, 'lat': 0, 'on': 5, 'every': 10, 'w': .14}] + [{'fromM': q['fromM'] + 8, 'toM': q['toM'] - 8, 'lat': sg * 3.5, 'on': 5, 'every': 10, 'w': .13} for q in A['stretches'] if q['toM'] - q['fromM'] > 40 for k, sg in (('left', -1), ('right', 1)) if q[k] > 6]
+    S['place'] += [{**k, 'atM': m, 'lateralM': 10} for k in [next(p for p in S['place'] if p['asset'] == 'jp_saku' and p.get('side') == 'left' and p.get('atM') == 5464)] for m in range(5480, 5640, 12)]      # (the moat's railing had a gap there)
     # the race's people have the kerb to themselves (the engine lays the street without knowing of them: js/engine/world.js drops raceDay first)
+    for q in [q for q in T['zones'] if q['set'] == 'shops' and q['fromM'] < 1085 < q['toM']]: T['zones'].append({**q, 'fromM': 1085, 'set': 'ginza'}); q['toM'] = 1085      # (no scooters behind the people)
     T['cars'] = cut(T['cars'], CLEAR + [(m - 34, m + 34) for m in CORNERS]); T['items'] = [q for q in T['items'] if not (q['asset'] == 'teamcar' and any(a < q['atM'] < b for a, b in CLEAR))]

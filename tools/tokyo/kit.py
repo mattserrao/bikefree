@@ -27,12 +27,12 @@ def grow(pts, d): c = np.mean(pts, 0); return [(x + np.sign(x - c[0]) * d, z + n
 def slab(m, pts, y0, y1, d, col, glow=0): q = grow(pts, d); up(m, q, y0, y1, col, glow); flat(m, q, y1, col, glow)
 
 
-# ---------------------------------------------------------------------------------------------------------------- the clock house: pale stone, a rounded front, five floors of tall lit windows, a clock on every side of its tower
+# ---------------------------------------------------------------------------------------------------------------- the clock house: pale stone, a rounded front, four floors of tall lit windows, a clock on every side of its tower
 STONE, TRIM, ROOM, SHOP, COPPER, IRON = '#d9c9a9', '#c2b08e', '#ffd59a', '#ffe9c6', '#5f8a7c', '#2b2a28'
 @thing('tk_clockhouse', 900, 0, [30, '#ffdca8', 1.2])
 def clockhouse(far):
     m = M(1); n = 5 if not far else 2; arc = [(-9 + 5 * (1 - math.cos(t)), -4 - 5 * math.sin(t)) for t in np.linspace(0, math.pi / 2, n + 1)]; plan = [*arc, *[(-x, z) for x, z in arc[::-1]], (9, 9), (-9, 9)]; plan = plan[::-1]
-    up(m, plan, 0, 25.4, STONE, .10)
+    up(m, plan, 0, 21.1, STONE, .10)
     def bays(y0, y1, w0, col, glow, head=False):
         for (a, b), (c, d) in zip(plan, plan[1:] + plan[:1]):
             L = math.hypot(c - a, d - b); k = max(1, round(L / 3.4)); ux, uz = (c - a) / L, (d - b) / L; nx, nz = -uz, ux
@@ -45,11 +45,11 @@ def clockhouse(far):
                     for s in (-w, 0, w): m.box(*T(s, y0, .08), .09, y1 - y0, .09, IRON, yaw=-math.atan2(uz, ux))
                     m.box(*T(0, y0 + (y1 - y0) * .68, .08), 2 * w, .08, .09, IRON, yaw=-math.atan2(uz, ux)); m.box(*T(0, y1, .12), 2 * w + .5, .34, .3, TRIM, yaw=-math.atan2(uz, ux)); m.box(*T(0, y0 - .22, .14), 2 * w + .3, .22, .34, TRIM, yaw=-math.atan2(uz, ux))
     bays(.7, 5.0, 3.0, SHOP, 1.0)
-    for i in range(4): bays(7.7 + i * 4.3, 10.7 + i * 4.3, 1.9, ROOM, .85)
-    for y0, y1, d in ((0, .55, .12), (5.7, 6.5, .45), (24.0, 24.5, .3), (24.5, 25.4, .85), (25.4, 26.5, .1)): slab(m, plan, y0, y1, d, TRIM, .12)
+    for i in range(3): bays(7.7 + i * 4.3, 10.7 + i * 4.3, 1.9, ROOM, .85)
+    for y0, y1, d in ((0, .55, .12), (5.7, 6.5, .45), (19.7, 20.2, .3), (20.2, 21.1, .85), (21.1, 22.2, .1)): slab(m, plan, y0, y1, d, TRIM, .12)
     if not far:      # the awnings' line over the shops, small lamps in the cornice's shade
         for x in np.linspace(-6.6, 6.6, 7): m.box(x, 6.52, -8.2 if abs(x) < 4.5 else -6.6, .5, .16, .3, '#fff0d0', glow=1)
-    sq = lambda r: [(-r, r), (r, r), (r, -r), (-r, -r)][::-1]; Y = 26.5
+    sq = lambda r: [(-r, r), (r, r), (r, -r), (-r, -r)][::-1]; Y = 22.2
     up(m, sq(4.4), Y, Y + 3.2, STONE, .22); slab(m, sq(4.4), Y + 3.2, Y + 3.8, .4, TRIM, .2); up(m, sq(3.6), Y + 3.8, Y + 11.4, STONE, .30); slab(m, sq(3.6), Y + 11.4, Y + 12.2, .6, TRIM, .2)
     for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1)): m.box(i * 3.6, Y + 3.8, j * 3.6, .9, 7.8, .9, TRIM, glow=.2); m.lathe(i * 3.7, Y + 12.2, j * 3.7, [(.42, 0), (.3, .5), (.36, .7), (.02, 1.7)], 6, TRIM)
     for k in range(4):
@@ -164,13 +164,16 @@ def andon(far):      # a low square lamp of granite and paper
 @thing('tk_print', 200, .3, [7, '#ffe2b4', .5])
 def printed(far):      # a print in a wide frame on the arches' brick, a lamp over it: a wave of blue and a red sun, drawn here
     m = M(31); m.box(0, 0, 0, 3.0, 1.75, .12, '#2a2622'); z = -.075; m.quad((1.4, .1, z), (-1.4, .1, z), (-1.4, 1.65, z), (1.4, 1.65, z), '#f0e2c2', .5)
-    for i in range(12 if not far else 4): t = i / (12 if not far else 4); w = 2.8 / (12 if not far else 4); x = 1.4 - i * w; h = .55 + .28 * math.sin(t * 9); m.quad((x, .1, z - .01), (x - w, .1, z - .01), (x - w, h + .06, z - .01), (x, h, z - .01), '#2f5f94' if i % 2 else '#3c72a8', .45)
-    m.lathe(-.6, 1.15, z - .012, [(.27, 0), (.001, .002)], 14, '#c8372c', .5, axis=(0, 0, -1)); m.box(0, 1.9, -.25, 2.2, .07, .16, '#fff0cc', glow=1); return m
+    k = 28 if not far else 7; w = 2.8 / k
+    for j, (y0, amp, f, col) in enumerate(((.98, .20, 5.2, '#8fb4cc'), (.74, .22, 4.1, '#4a82b4'), (.50, .17, 6.3, '#234f86'))):      # three swells one before the other, each with a pale crest
+        g = lambda i: y0 + amp * math.sin(i / k * f + j * 1.9) + amp * .35 * math.sin(i / k * f * 2.3 + j)
+        for i in range(k): x = 1.4 - i * w; zz = z - .01 - j * .008; m.quad((x, .1, zz), (x - w, .1, zz), (x - w, g(i + 1), zz), (x, g(i), zz), col, .45); m.quad((x, g(i) - .05, zz - .004), (x - w, g(i + 1) - .05, zz - .004), (x - w, g(i + 1), zz - .004), (x, g(i), zz - .004), '#f4efdf', .5)
+    m.lathe(-.75, 1.36, z - .006, [(.2, 0), (.001, .002)], 14, '#c8372c', .5, axis=(0, 0, -1)); m.box(0, 1.9, -.25, 2.2, .07, .16, '#fff0cc', glow=1); return m
 @thing('tk_cat', 90, .5)
 def cat(far):      # white with a dark patch, sitting, looking at the road
     m = M(32); c = '#f2efe8'; m.lathe(0, 0, .05, [(.17, 0), (.2, .12), (.15, .32), (.09, .44)], 9, c, .08); m.ball(0, .53, -.05, .125, c, 9, glow=.08)
     for s in (-1, 1): m.lathe(s * .07, .61, -.04, [(.045, 0), (.004, .1)], 4, '#3a3532'); m.ball(s * .045, .55, -.165, .018, '#ffd25a', 5, glow=.9); m.lathe(s * .08, 0, -.12, [(.045, 0), (.04, .22)], 5, c, .08)
-    m.ball(.08, .3, .14, .11, '#3a3532', 7); m.rod((.12, .04, .2), (.3, .06, -.05), .035, .025, 5, '#3a3532'); return m
+    m.ball(.05, .26, .1, .135, '#3a3532', 8); m.rod((.12, .04, .2), (.3, .06, -.05), .035, .025, 5, '#3a3532'); return m
 @thing('tk_heron', 160, .4)
 def heron(far):      # grey, on one leg
     m = M(33); m.rod((0, 0, 0), (0, .62, .02), .016, .016, 4, '#8a7a4a'); m.rod((.06, .55, 0), (.09, .36, -.1), .014, .012, 4, '#8a7a4a'); m.lathe(0, .60, .28, [(.02, -.42), (.13, -.2), (.17, .1), (.09, .38), (.01, .5)], 8, '#93a0ac', .08, axis=(0, .62, -.78))

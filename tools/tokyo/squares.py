@@ -5,7 +5,7 @@ from . import C, M
 from .road import SKIP
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
-AT = [(325, 52), (790, 78), (1180, 40), (1465, 62), (1675, 66), (2060, 70), (2235, 74), (4035, 62)]      # the corner, how far each way
+AT = [(325, 52), (790, 78), (1180, 40), (1465, 62), (1575, 46), (1675, 66), (1880, 40), (2060, 70), (2235, 74), (4035, 62)]      # the corner, how far each way
 FULL = [(-1, 300), (352, 776), (1070, 1395)]      # (houses to the pavement's back; the race's people)
 
 
@@ -57,6 +57,18 @@ def apply(S, api):
                 if abs(M.find(*p)[1]) > l - 1.2 and G.free(p, 1.2, out=-1.0): put('bench', m, sd, l, 1); G.take(p, 1.8); n['bench'] += 1
     S['treeRows'] += [{'fromM': round(m, 1), 'toM': round(m + 1, 1), 'lateralM': round(l, 1), 'sides': 'left' if sd < 0 else 'right', 'everyM': 9, 'species': ['kuromatsu0' if i % 2 else 'kuromatsu1'], 'scale': round(R.uniform(.6, .84), 2)} for i, (m, sd, l) in enumerate(pines)]
     S['streetPeople']['zones'] += [{'fromM': m - w, 'toM': m + w, 'per100': 9, 'walk': [1.6, 4]} for m, w in ((325, 22), (790, 34), (1465, 40), (1675, 40), (2060, 40), (2235, 34))]
+    # the squares' own light, from the houses and lamps round them
+    S['cityBlocks']['lightSpots'] = [{'atM': m, 'side': 'left' if sd < 0 else 'right', 'lat': round(G.edge(m, sd) + 11, 1), 'r': 34, 'p': .42, 'color': '#ffdcae'} for s0, w in AT for m in (s0 - w * .55, s0 + w * .55) for sd in (-1, 1) if not any(a <= m <= b for a, b in FULL)]
+    # the station's forecourt: two rows of low lamps from the kerb to the middle door, beds beside them, its front in light; no pine before it
+    for l in range(22, 100, 11):
+        for d in (-9, 9): put('tk_andon', 1301 + d, 1, l, .4)
+    for l in (30, 52, 74):
+        for d in (-19, 19): put(f'tk_bed{(l + d) % 3}', 1301 + d, 1, l, 3.4, rot=90)
+    S['cityBlocks']['lightSpots'] += [{'atM': 1301 + d, 'side': 'right', 'lat': l, 'r': r, 'p': p, 'color': '#ffd9a4'} for d, l, r, p in ((0, 34, 34, .5), (0, 66, 34, .55), (-110, 104, 42, .7), (-55, 104, 42, .7), (0, 104, 42, .9), (55, 104, 42, .7), (110, 104, 42, .7), (-60, 50, 44, .32), (60, 50, 44, .32))]
+    def before(q):
+        if 'ring' not in q: return False
+        s, l = M.find(*M.xy(*np.mean(np.array(q['ring']), 0)))[:2]; return 1190 < s < 1425 and l > 0
+    S['treeRows'] = [q for q in S['treeRows'] if not before(q)]
     # lamps down the streets that leave (they ran off into the dark)
     k = 0
     for q in S['avenue']['streets']:

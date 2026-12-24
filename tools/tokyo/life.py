@@ -9,7 +9,7 @@ def rail(d, o=0): a = math.radians(BRG); return M.ll(O[0] + d * math.sin(a) + o 
 def apply(S, api):
     T = S['street']; CB = S['cityBlocks']; fix = lambda q: [round(float(v), 6) for v in q]
     # ---- the bullet train takes the second track: it comes down the line as you ride up to the bridge, and passes over the street before you are under it
-    CB['trains'] = CB['trains'][:1]; T.setdefault('movers', []).append({'kind': 'line', 'path': [fix(rail(d, 2.4)) for d in (352, 120, -8, -118)], 'y': 9.5, 'cars': ['tk_shin_nose', *['tk_shin_mid'] * 6, 'tk_shin_tail'], 'gapM': 25.1, 'speed': 21, 'meet': {'atM': 742, 'fromM': 480, 'pathM': 352}})
+    CB['trains'] = CB['trains'][:1]; T.setdefault('movers', []).append({'kind': 'line', 'path': [fix(rail(d, 2.4)) for d in (352, 120, -8, -118)], 'y': 9.5, 'cars': ['tk_shin_nose', *['tk_shin_mid'] * 6, 'tk_shin_tail'], 'gapM': 25.1, 'trainM': 200.8, 'speed': 21, 'meet': {'atM': 742, 'fromM': 480, 'pathM': 352}})
     k = next(p for p in S['place'] if p['asset'] == 'jp_koka'); S['place'] += [{**k, **dict(zip(('lat', 'lon'), fix(rail(d * 24))))} for d in range(10, 15)]      # (its arches go on to the station)
     # ---- framed prints over the bridge's yellow panes
     for s in (-1, 1):
