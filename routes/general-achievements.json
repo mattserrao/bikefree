@@ -12,6 +12,7 @@
    "pghhighlights",
    "cny",
    "skan",
+   "skaneateles",
    "centralpark",
    "outwest",
    "lemmon",
@@ -270,7 +271,8 @@
   "nuwaraeliya": "LK",
   "jebeljais": "AE",
   "denali": "US",
-  "kotor": "ME"
+  "kotor": "ME",
+  "skaneateles": "US"
  },
  "achievements": [
   {
