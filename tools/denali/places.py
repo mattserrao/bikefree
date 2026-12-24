@@ -15,3 +15,17 @@ def apply(S, api):
     for q in S['boards']: q['front'] = True
     S['noGantryM'] = [EFB[0], EFB[1], 22850]      # (nothing across the road where the East Fork opens)
     S['homes']['map'] = False; S['places']['buildingsM'] = 0      # (the park's few huts are models of its own; the map's plain ones came out as chalets)
+    # the park's own things in clean paint, cedar and grey stone (tools/denali/kit.py) for the first kit's leaf-green ones
+    S['kits'] = S['kits'] + ['models/denali/park.json']; new = {'dn_bus': 'dk_coach', 'dn_rangertruck': 'dk_truck', 'dn_shelter': 'dk_shelter', 'dn_toilets': 'dk_toilets', 'dn_cabin': 'dk_cabin', 'dn_erratic': 'dk_stone', 'dn_erraticb': 'dk_crag'}
+    for q in P: q['asset'] = new.get(q['asset'], q['asset'])
+    for q in P:
+        if q['asset'] == 'dk_cabin' and q['atM'] == 6480: q['atM'] = 7790
+        if q['asset'] == 'dn_woodpile' and q['atM'] == 6496: q['atM'] = 7806
+        if q['asset'] == 'dk_truck' and q['atM'] == 6455: q['atM'] = 7765
+        if q['asset'] == 'dn_parksign' and q['atM'] == 6120: q['atM'] = 7720
+        if q['asset'] == 'dn_parksign' and 22600 < q['atM'] < 22700: q['atM'] = EFB[0] - 130
+    P[:] = [q for q in P if not (q['asset'] in ('dk_stone', 'dk_crag') and 17380 < q.get('atM', 0) < 17600)]      # (the herd's way)
+    # nothing loose on the new bridges or in the water
+    P[:] = [q for q in P if q['asset'] in ('dn_girder', 'dn_plank') or not any(a - 14 < q.get('atM', -1) < b + 14 for a, b in (TEKB, IGLB, EFB))]
+    from .way import Way
+    w = Way(); P.append(put('dk_lodge', rivers.POND[0] - 6, 'right', rivers.POND[1] + 9, clearM=4, keep=True))

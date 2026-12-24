@@ -8,7 +8,8 @@
 House set hajar: tools/blender/homes/homes_w2c.py. Landmarks emirates, denali: tools/blender/nextregions/nextregions_w2c.py. The ground's bands and autumn colour: js/engine/land-w2c.js.
 Names of races are invented. Far land snow: jebeljais 9000,9000; denali 1650,2250
 Denali itself stands 80 km off, past the far land's edge, and is in sight from km 16 to 21 (checked on the elevation model: about 3° up, half a degree over the ridges before it). After new_region.py build, once more:
-  python3 tools/far_terrain_route.py denali --snow 1650,2250 --cellM 300 --raise=63.4026,-150.1100,5200,1150     (one summit raised on the same bearing at 26 km, to stand for it)"""
+  python3 tools/far_terrain_route.py denali --snow 1650,2250 --cellM 300 --raise=63.4026,-150.1100,5200,1150     (one summit raised on the same bearing at 26 km, to stand for it)
+  python3 tools/denali/mountain.py; python3 tools/denali/ground.py     (that summit made a massif; the river beds)"""
 from newfive_scenes import *
 from newfive_scenes import from_template, region, crowd, boards, climbs, zones
 

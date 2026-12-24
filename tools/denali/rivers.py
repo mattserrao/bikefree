@@ -2,9 +2,11 @@
 A river here is a line down the middle of its flat floor with the floor's half width on each side, read off the survey; js/world/toolbox/landscape/braid-plan.js weaves the channels, js/engine/braid.js draws them in the ground."""
 import math
 import numpy as np
+from .igloo import PATH
 from .way import Way, R
 
 TEKB, IGLB, EFB = (3316, 3460), (7842, 7870), (22586, 22706)      # (the bridges, where the survey has the rivers under the road)
+POND = (4956, 40, 16)      # (a beaver's pond beside the road: its metre, how far right, its radius)
 KEEP = 52
 # [m east, m north] of a point on the road, then half the bed's width to the left and to the right of the flow
 TEK = (2000, [(400, -2640, 150, 150), (270, -2280, 160, 160), (150, -1965, 170, 170), (75, -1640, 150, 150), (70, -1370, 80, 80), (62, -1150, 48, 48), (-10, -960, 120, 120), (-130, -780, 230, 230), (-275, -404, 310, 300), (-420, 173, 325, 300), (-600, 751, 320, 310), (-790, 1213, 300, 310), (-875, 1734, 290, 280), (-950, 2254, 270, 270)])
@@ -36,4 +38,5 @@ def smooth(P, step=8.):
 
 def apply(S, api):
     look = {'Teklanika River': dict(channels=8, seed=5), 'East Fork': dict(channels=8, seed=12)}
-    S['braids'] = [{'name': n, 'path': p, **look[n]} for n, p in lines()]
+    w = Way(); S['braids'] = [{'name': n, 'path': p, **look[n]} for n, p in lines(w)]; S['braids'][0]['pools'] = [[*w.at(POND[0], POND[1]), POND[2]]]
+    S['streams'] = [{'name': 'Igloo Creek', 'path': PATH, 'widthM': 7, 'minRoadM': 15, 'bedM': 1.1, 'color': '#54767c', 'bank': '#8f8a80', 'wild': .5, 'riffle': .16}]

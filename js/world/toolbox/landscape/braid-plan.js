@@ -1,6 +1,6 @@
 // A gravel river in many channels, laid out from a line down its floor: which ground is gravel, where the channels weave, where willow bars stand. [denali treatment, 24 Dec 2026]
 //
-//   scene "braids": [{ "name", "path": [[lat, lon, m of bed to the left, m to the right], …] downstream, "channels": 8, "seed": 5 }]      at most two; the floor is levelled in the ground beforehand (tools/denali/ground.py for one)
+//   scene "braids": [{ "name", "path": [[lat, lon, m of bed to the left, m to the right], …] downstream, "channels": 8, "seed": 5, "pools": [[lat, lon, radius m], …] }]      at most two; the floor is levelled in the ground beforehand (tools/denali/ground.py for one)
 //   const B = planBraids(list, toLocal)      { data: RGBA bytes, w, h, boxes: [[x0, z0, width m, depth m], …], uv: [[u0, v0, du, dv], …], at(x, z) → gravel 0–1, water(x, z) → m from the nearest bank (+ in the water) }
 //   r: metres into the gravel (128 its edge, 40 m the whole range); g: metres into the water (128 the bank, 24 m the range); b: streaks along the flow; a: the way it flows (0–255 round the compass from +x towards +z)
 // Pure: the engine draws it in the ground itself (js/engine/braid.js), other worlds as a sheet over it (braid-sheet.js).
@@ -33,6 +33,8 @@ function layOne(q, toLocal, cell) {
     wet += (N(x / 7, z / 7) - .5) * 2.4; wet = Math.min(wet, e - 5); const bar = N(s / 130 + 7, t / 34 + 3) * .7 + N(x / 21, z / 21) * .3, isle = Math.min(1, Math.max(0, (e - 24) / 30)) * Math.min(1, Math.max(0, (-wet - 7) / 8)) * Math.max(0, bar - .60) * 260;
     D[o] = clamp(128 + Math.min(e, 20 - isle) / GRAVEL_M * 255, 0, 255); D[o + 1] = clamp(128 + wet / WATER_M * 255, 0, 255); D[o + 2] = clamp((N(s / 38, t / 5.5) * .6 + N(s / 11 + 20, t / 2.2) * .4) * 255, 0, 255); D[o + 3] = Math.round((Math.atan2(-p.nx, p.nz) / (Math.PI * 2) + 1) % 1 * 255);
   } }
+  for (const [la, lo, r] of q.pools || []) { const p = toLocal(la, lo), n = Math.ceil((r * 1.7 + 6) / cell), ci = Math.floor((p.x - x0) / cell), cj = Math.floor((p.z - z0) / cell);      // (a still pond with a muddy rim, near the river: anywhere inside its box)
+    for (let j = cj - n; j <= cj + n; j++) for (let i = ci - n; i <= ci + n; i++) { if (i < 0 || j < 0 || i >= w || j >= h) continue; const x = x0 + (i + .5) * cell - p.x, z = z0 + (j + .5) * cell - p.z, a = Math.atan2(z, x), e = r * (1 + .22 * Math.sin(a * 2 + 1) + .13 * Math.sin(a * 3 + 2.2) + .07 * Math.sin(a * 5)) - Math.hypot(x, z), o = (j * w + i) * 4; if (e < -9) continue; D[o] = Math.max(D[o], clamp(128 + (e + 2.5) / GRAVEL_M * 255, 0, 255)); D[o + 1] = Math.max(D[o + 1], clamp(128 + e / WATER_M * 255, 0, 255)); D[o + 2] = 40; D[o + 3] = 0; } }
   return { D, w, h, x0, z0, L };
 }
 export function planBraids(list, toLocal, cell = CELL) {

@@ -3,6 +3,6 @@ Not to be touched here: the red and gold tundra, the thin black spruce, the grav
 
 
 def dress(S, api):
-    from . import places, rivers
-    rivers.apply(S, api); places.apply(S, api)
+    from . import life, places, rivers
+    rivers.apply(S, api); places.apply(S, api); life.apply(S, api)
     return S
