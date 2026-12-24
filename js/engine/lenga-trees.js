@@ -8,7 +8,7 @@ const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = v3(0, 1, 0)
 /** name → [form, height, reach, leaves' colour (linear)], as in species.js */
 export const LENGA_KINDS = {
   aysengold: ['lengalayers', 15.5, 3.5, [.47, .268, .034]], aysenamber: ['lengalayers', 13.5, 3.3, [.41, .170, .026]], aysenred: ['lengalayers', 12, 3.1, [.300, .062, .022]], aysenyoung: ['lengalayers', 7.5, 2.1, [.44, .225, .030]],
-  aysenlone: ['windlenga', 9.2, 6.0, [.42, .185, .028]], aysenflag: ['windlenga', 5.2, 3.6, [.36, .125, .024]], aysenmat: ['windnire', 1.25, 1.9, [.235, .062, .022]], aysennire: ['windnire', 2.9, 2.5, [.33, .115, .024]],
+  aysenlone: ['windlenga', 9.2, 6.0, [.42, .185, .028]], aysenflag: ['windlenga', 5.2, 3.6, [.36, .125, .024]], aysenmat: ['windnire', 1.5, 1.62, [.235, .062, .022]], aysennire: ['windnire', 2.9, 2.5, [.33, .115, .024]],
 };
 export const LENGA_BARK = { lengalayers: ['#9d968a', '#5a534a'] };
 export const LENGA_CROWNS = { lengalayers: { bare: .34 } };
