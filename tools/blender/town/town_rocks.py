@@ -4,6 +4,7 @@
 
 terrasse: three painted terrace houses under one row of iron-lace verandahs, a fin of wall between each two, urns on the parapet · terrasse3: two tall ones with dormers · cottage: a sandstone cottage of the 1820s under a tin hip
 bond: a sandstone bond store, its loading doors one over the other under a hoist · gables: three brick gables of a harbour store · shed: a timber shore shed, glazed doors below, boards above · palace: a sandstone palace of the 1880s
+and York Street's first five (town_metro.py: sandstone, victorian, woolstore, cornerpub, block70) with corners worth seeing: flank()
 Paint: 1 the wall's, 2 the joinery and the iron. Axes and everything else: town.py. The verandahs stand on the house's own ground: the walls are set back behind the front line.
 """
 import os, sys
@@ -16,6 +17,22 @@ W_, TIN, BRK = '#ffffff', '#8d9a98', '#8f5a48'; NAMES = []
 def kit(W, H, floors, **meta):
     def add(f): house(W, H, floors, **meta)(f); NAMES.append(f.__name__); return f
     return add
+
+
+def flank(m, W, H, D):
+    """what a corner shows of a house: sash windows in stone frames on every floor, a string course, dressed stones at its edge (the old streets' first houses had two shuttered holes there: a blank wall at every side street)"""
+    top = H - 1.5; rows_ = [z for z in (1.1, 4.9, 8.5, 12.1, 15.7, 19.3, 22.9) if z + 2.0 < top]; ys = [y for y in (-2.0, -4.8, -7.6, -10.4) if y > -D + 1.2]
+    for s in (-1, 1):
+        x = s * W / 2; q = lambda a, b, c, d, o, col, mat, paint=0, gloss=0, glow=0, ao=1: m.face([(x + s * o, a, c), (x + s * o, b, c), (x + s * o, b, d), (x + s * o, a, d)], (s, 0, 0), col, mat, paint, gloss, glow, ao=ao)
+        for j, z in enumerate(rows_):
+            for k, y in enumerate(ys):
+                q(y - .72, y + .72, z - .16, z + 2.2, .03, SAND, GR); q(y - .52, y + .52, z, z + 2.0, .035, GLASS, IR, 0, 1, .66 if m.r.random() < .4 else 0)
+                if m.l == 2: continue
+                m.box(x, x + s * .15, y - .8, y + .8, z - .2, z - .08, SAND, GR); m.box(x, x + s * .17, y - .84, y + .84, z + 2.14, z + 2.34, SAND, GR); m.box(x, x + s * .075, y - .52, y + .52, z + .97, z + 1.05, '#efe9da', WD)
+                if m.l == 0: [m.box(x, x + s * .07, y + e - .035, y + e + .035, z, z + 2.0, '#efe9da', WD, skip='bu') for e in (-.49, 0, .49)]
+            m.l < 2 and m.box(x, x + s * .09, -D, 0, z - .78, z - .56, SAND, GR) if j else None
+        if m.l < 2: m.box(x, x + s * .06, -.55, 0, 0, H - .3, SAND, GR, skip='bu'); m.box(x, x + s * .07, -D, 0, -.6, .55, '#a89a80', GR, skip='u')
+T.sides = flank
 
 
 def back(m, n0, d):
@@ -231,4 +248,4 @@ def market(m):
     lamp(m, -2.6, 3.9, .8); lamp(m, 2.6, 3.9, .8)
 
 
-if __name__ == '__main__': T.write('models/town/town-rk.json', NAMES, 'Sydney’s older streets: tools/blender/town/town_rocks.py', sys.argv[1:])
+if __name__ == '__main__': T.write('models/town/town-rk.json', NAMES + ['sandstone', 'victorian', 'woolstore', 'cornerpub', 'block70'], 'Sydney’s older streets: tools/blender/town/town_rocks.py', sys.argv[1:])

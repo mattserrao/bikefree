@@ -45,10 +45,14 @@ def apply(S, api):
     for i, s in enumerate(range(708, 1110, 21)): tree(s, -1, 13.8 + 2.4 * (i % 2), FIG[i % 2], .70); tree(s + 9, -1, 29 + 6 * (i % 3), FIG[(i + 1) % 2], .8)
     view = lambda s: 2280 < s < 2760      # (the postcard: nothing between the road and the water)
     for i, s in enumerate(range(1204, 3900, 23)):
-        if view(s) or 2500 < s < 2625: continue
+        if (s > 2620 or s > 2480) and view(s): continue
         k = (.74, .84, .68, .8)[i % 4]; tree(s, 1, (13.2, 15.5, 12.6)[i % 3], ('fig0', 'fig1', 'fig0', 'norfolk1', 'fig1', 'redgum0')[i % 6], k); tree(s + 11, 1, 28 + 7 * (i % 3), ('fig1', 'redgum1', 'norfolk0', 'fig0')[i % 4], k + .08)
         if i % 2: tree(s + 5, 1, 47 + 9 * R.random(), FIG[i % 2], .85)
-    for i, s in enumerate((2300, 2360, 2440, 2660, 2730)): tree(s, 1, 24 + 6 * (i % 2), 'norfolk0', .55) if s < 2500 else None
+    for i, s in enumerate((2648, 2676, 2704, 2738, 2766)): tree(s, 1, 13 + 9 * (i % 2), ('norfolk0', 'norfolk1')[i % 2], .5)      # (slim pines: the sails and the bridge between them)
+    for i, s in enumerate(range(1116, 1196, 13)): tree(s, 1, 13.5, FIG[i % 2], .55); tree(s + 5, -1, 13.5, FIG[(i + 1) % 2], .55)
+    for i, s in enumerate(range(13812, 13870, 11)): tree(s, 1, 17 + 5 * (i % 2), FIG[i % 2], .6)
+    for i, s in enumerate(range(13880, 14010, 16)): tree(s, 1, 24 + 6 * (i % 3), FIG[i % 2], .62)
+    for i, (s, l) in enumerate(((10628, 13), (10650, 15), (10672, 13), (10690, 16), (10712, 14), (10734, 13))): tree(s, 1, l, FIG[i % 2], .5)
     for i, s in enumerate(range(3968, 4400, 16)): tree(s, 1, 13.4 if i % 2 else 16.2, FIG[i % 2], .68) if abs(s - 4262) > 19 else None; tree(s + 7, 1, 34 + 6 * (i % 3), FIG[(i + 1) % 2], .8) if abs(s + 7 - 4262) > 30 else None
     for i, s in enumerate(range(4398, 4640, 15)): [tree(s + 4 * (sd > 0), sd, 13.2, FIG[(i + (sd > 0)) % 2], .66) for sd in (1, -1)]; [tree(s + 7, sd, 28 + 5 * (i % 3), FIG[i % 2], .8) for sd in (1, -1)]
     for s in (4322, 4340, 4358, 4376): tree(s, -1, 15, 'redgum1', .5)
@@ -60,7 +64,7 @@ def apply(S, api):
     # ---- jacarandas in flower, one here and there where the eye rests; blue flowers under hedges
     def bloom(L, k=.62): [tree(s, sd, lat, ('mulga0', 'mulga1')[i % 2], k) for i, (s, sd, lat) in enumerate(L)]
     bloom([(s, 1, 9.0) for s in range(246, 590, 43)], .5); bloom([(s, -1, 13.4) for s in range(3985, 4150, 23)] + [(4162, -1, 16), (4172, -1, 26), (4186, -1, 34)], .68); bloom([(s, sd, 21) for s in range(4410, 4640, 38) for sd in (1, -1)], .72); bloom([(s, 1, 17) for s in range(1290, 2260, 116)] + [(s, 1, 17) for s in range(2790, 3890, 122)], .8)
-    bloom([(11446, 1, 12), (11462, 1, 14), (10862, -1, 7.6), (11200, 1, 7.4), (11060, -1, 9)], .5); bloom([(s, -1, 17.5) for s in range(13418, 13790, 34)], .62); bloom([(12655, 1, 10), (12700, -1, 10), (12750, 1, 10), (12822, -1, 10)], .55)
+    bloom([(11446, 1, 12), (11462, 1, 14), (10862, -1, 7.6), (11200, 1, 7.4), (11060, -1, 9)], .5); bloom([(s, -1, 17.5) for s in range(13418, 13790, 34)], .62); bloom([(12655, 1, 10), (12700, -1, 10), (12750, 1, 10), (12822, -1, 10)], .55); bloom([(13386, 1, 17), (13392, 1, 23), (13400, 1, 18), (13816, 1, 13.5), (13842, 1, 13.5), (13890, 1, 14.5), (13930, 1, 14.5), (13970, 1, 14.5)], .62)
     for a, b, sides, step, off in ((1230, 2470, (1,), 31, 3.9), (2650, 3890, (1,), 31, 3.9), (3970, 4146, (-1,), 13, 5.4), (3970, 4630, (1,), 19, 6.0), (4400, 4632, (-1,), 19, 5.9), (13410, 13795, (-1,), 15, 7.4)):
         for s in np.arange(a, b, step): [stand('sy_bed', s + 3 * (sd > 0), sd, kerb(s, sd) + off, .1, y=round(M.y(s) + .24, 2)) for sd in sides if not mouth(s, sd, 5) and not cross(s, 5)]
     # ---- the Quay's wide floor: a tram that waits, more tables, people further out
@@ -104,5 +108,5 @@ def apply(S, api):
     for i, x in enumerate(QUAY[:4]): items.append({'asset': 'sy_ferry', 'atM': 13450 + 40 * i, 'side': 'left', 'lat': 0, 'r': .1, 'xz': [x + 14.5, QUAY_Z - 38 - 6 * (i % 2)], 'yaw': 0, 'y': .3}) if i != 1 else None
     # ---- people
     P = S['streetPeople'] = {'seed': 12, 'zones': []}
-    for a, b, sides, n, w in ((220, 590, 'LR', 7, (1.6, 4.4)), (1210, 3890, 'R', 2.2, (.8, 3.0)), (3970, 4640, 'LR', 9, (1.6, 4.4)), (4650, 5050, 'LR', 16, (1.4, 4.0)), (5060, 5890, 'LR', 12, (1.4, 4.0)), (10580, 10845, 'LR', 7, (1.4, 3.6)), (10860, 11430, 'LR', 5, (1.4, 3.6)), (11760, 12190, 'LR', 8, (1.4, 3.6)), (12200, 12630, 'L', 7, (1.0, 4.4)), (12650, 12850, 'LR', 8, (1.2, 3.2)), (13000, 13370, 'LR', 9, (1.4, 3.2)), (13400, 13790, 'LR', 14, (1.6, 5.4)), (13410, 13700, 'L', 12, (9, 24)), (4160, 4390, 'L', 8, (7, 22))):
+    for a, b, sides, n, w in ((220, 590, 'LR', 7, (1.6, 4.4)), (1210, 3890, 'R', 2.2, (.8, 3.0)), (3970, 4640, 'LR', 9, (1.6, 4.4)), (4650, 5050, 'LR', 16, (1.4, 4.0)), (5060, 5890, 'LR', 12, (1.4, 4.0)), (10580, 10845, 'LR', 7, (1.4, 3.6)), (10860, 11430, 'LR', 5, (1.4, 3.6)), (11760, 12190, 'LR', 8, (1.4, 3.6)), (12200, 12630, 'L', 7, (1.0, 4.4)), (12650, 12850, 'LR', 8, (1.2, 3.2)), (13384, 13412, 'R', 40, (1.6, 12)), (13000, 13370, 'LR', 9, (1.4, 3.2)), (13400, 13790, 'LR', 14, (1.6, 5.4)), (13410, 13700, 'L', 12, (9, 24)), (4160, 4390, 'L', 8, (7, 22))):
         for sd in sides: P['zones'].append({'fromM': a, 'toM': b, 'side': 'left' if sd == 'L' else 'right', 'per100': n, 'walk': list(w)})

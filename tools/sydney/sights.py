@@ -23,6 +23,7 @@ def apply(S, api):
     q = CATH; x, z = M.off(q['s'], q['lat']); n = np.array(q['look']) / np.hypot(*q['look']); y = M.y(q['s']) + .12; a = rot(*n); k = q['k']; put('sy_cathedral', x, z, a, y + 1.45, q['s'], k); put('sy_steps', *(np.array([x, z]) + n * 3.4 * k), a, y, q['s'], k)
     c = np.array([x, z]) - n * 54 * k; drop(*box(*c, 62, 150, a)); drop(*box(126, 1337, 74, 150)); drop(*box(96, 1310, 70, 130))
     la, lo = M.ll(*(np.array([x, z]) + n * 30))[:2]; S['terrainBuild'].setdefault('levels', []).append([la, lo, round(math.degrees(math.atan2(-n[0], n[1])) % 360, 1), 165, 44, round(y - .25, 2)])      # (level ground under it, from the street to the choir)
+    o, u = M.at(END - 60), M.dir(END - 40); S['terrainBuild']['levels'].append([*M.ll(*o)[:2], round(math.degrees(math.atan2(u[0], -u[1])) % 360, 1), 96, 34, round(M.y(END) - .5, 2)])      # (the forecourt past the line: its flags lay over the road's last metres)
     # ---- the fountain in the park, opposite
     x, z = M.off(4262, 36); put('sy_fountain', x, z, 0, M.y(4262) + .28, 4262, 1.15)
     # ---- Town Hall, the market's domes, the tower
@@ -43,4 +44,4 @@ def apply(S, api):
     CB['sights'] += [dict(zip(('atM', 'lat', 'lon', 'halfDeg', 'underDeg'), (m, *M.ll(*p)[:2], h, u))) for m, p, h, u in ((3990, M.off(CATH['s'], CATH['lat']), 7, 3), (4760, M.off(TOWNHALL['s'], TOWNHALL['lat']), 7, 3), (14040, (288, -274), 9, 1.5), (14150, (288, -274), 12, 1.5))]
 
 
-MARKET = (5062, 5187)
+MARKET = (5056.3, 5181.2)

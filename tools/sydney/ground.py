@@ -4,7 +4,7 @@ From the Art Gallery to Mrs Macquarie's Point and at the foot of Macquarie Stree
 other pass's road: shut() finds those places. It also rides under its own bridge: avenue "apartM"."""
 import json, os
 import numpy as np
-from . import C, END, M
+from . import C, END, M, RIDE
 
 # from, to · right: kerb (m from the middle), pavement, what lies beyond · left: the same ('t': the other pass runs there)
 ST = [
@@ -42,7 +42,7 @@ ST = [
     (12640, 12846, 5.0, 3.6, 'stone', 5.0, 3.6, 'stone'),
     (12846, 13382, 4.6, 3.6, 'stone', 4.6, 3.6, 'stone'),            # George Street, The Rocks
     (13382, 13806, 6.4, 6.0, 'stone', 6.4, 6.4, 'stone'),            # Circular Quay
-    (13806, 13868, 6.2, 5.6, 'none', 6.2, 5.6, 'stone'),
+    (13806, 13868, 6.2, 5.6, 'lawn', 6.2, 5.6, 'stone'),
     (13868, 14026, 6.2, 5.6, 'stone', 't'),
     (14026, END + 1, 6.4, 7.0, 'stone', 6.4, 6.4, 'stone'),          # to the line
 ]
@@ -51,6 +51,7 @@ SANDY = ['#d9b98a', '#cfa877', '#e0c49a', '#c99f6e', '#dcc8a2', '#e6d4b0', '#d4b
 PAINTED = ['#f4ecda', '#d3e0de', '#f2d6b0', '#ecc7b2', '#f8f3e8', '#c8dac6', '#f0dda8', '#dccabd', '#f3e4d2']
 OLD = [
     (222, 588, 'R', 6.2, 5.6, ['palace', 'sandstone', 'palace', 'victorian', 'sandstone'], None),
+    (724, 1096, 'R', 5.6, 4.6, ['palace', 'sandstone', 'palace', 'cottage'], None),
     (4664, 4918, 'LR', 5.6, 4.6, ['sandstone', 'victorian', 'palace', 'woolstore', 'cornerpub'], None),
     (5062, 5187, 'R', 5.5, 4.4, ['market'], None),
     (5194, 5898, 'R', 5.5, 4.4, ['sandstone', 'victorian', 'palace', 'woolstore', 'cornerpub', 'bond', 'block70'], None),
@@ -61,6 +62,8 @@ OLD = [
     (12858, 13376, 'LR', 4.6, 3.6, ['cottage', 'gables', 'cornerpub', 'bond', 'terrasse3', 'victorian'], None),
     (13412, 13668, 'R', 6.4, 6.0, ['palace', 'sandstone', 'cornerpub', 'victorian'], None),
 ]
+on = lambda m: m if m > END else round(m * RIDE, 1)      # (both lists were read off the map)
+ST = [(on(q[0]), on(q[1]), *q[2:]) for q in ST]; OLD = [(on(q[0]), on(q[1]), *q[2:]) for q in OLD]
 BRIDGED = (6190, 10400)      # up here no street leaves: what the map has crosses underneath
 
 
@@ -103,8 +106,8 @@ SKIP = {728.4, 2196.7, 2558.9, 3533.2, 3976.3, 4026.1, 4046.1, 13386.0}
 def streets():
     J = json.load(open(os.path.join(C.ROOT, 'tools/sydney/junctions.json'))); out = []
     for q in sorted(J, key=lambda q: -q['L']):
-        s, sd = q['s'], q['side']
-        if s in SKIP or BRIDGED[0] < s < BRIDGED[1] or 12196 < s < 12640 or sd < 0 and shared(s) or shut(s, sd) or any(o['side'] == sd and abs(o['s'] - s) < 26 for o in out): continue
+        s, sd = round(q['s'] * RIDE, 1), q['side']
+        if q['s'] in SKIP or BRIDGED[0] < s < BRIDGED[1] or 12196 < s < 12640 or sd < 0 and shared(s) or shut(s, sd) or any(o['side'] == sd and abs(o['s'] - s) < 26 for o in out): continue
         out.append({'s': s, 'side': sd, 'name': q['name'], 'hw': min(q['hw'], 5.2), 'L': q['L'], 'way': q['way'], **({'one': 1} if q['one'] else {}), 'cars': 1})
     return sorted(out, key=lambda q: q['s'])
 
@@ -114,6 +117,7 @@ def apply(S, api):
     # ---- the old way goes: building kits, cracked paving, the models that stood by the road (what is worth keeping comes back in its own part)
     for k in ('buildingKit', 'homes', 'frontRow', 'treeRows'): S.pop(k, None)
     S['place'][:] = [q for q in S['place'] if q['asset'] in ('au_opera', 'au_bridge', 'au_brfence', 'au_flag', 'au_ferry', 'au_yacht', 'au_liner') and 'atM' not in q]
+    S['scrub'] = {**S.get('scrub', {}), 'perHa': 0}; [b.update(front=True) for b in S['boards']]
     for b in S['bridges']: b.update(style='placed', halfM=17 if b['name'].startswith('Brad') else 24)      # (the approaches' own parapets, 5 m from the middle, stood in the new carriageway: tools/sydney/life.py sets others at its edge)
     S.pop('andenes', None); S['streetFurniture'] = False; S['verge'].update(markers=None, poles=[], posts=[], debris=[])
     A = S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'chunkM': 640, 'apartM': 14, 'asphalt': '#75757a', 'walk': '#a8a29a', 'kerb': '#c4b8a4', 'stone': '#b3aa9c', 'gravel': '#b9a68c', 'lawn': '#6f9142', 'junctions': [], 'sills': []}
@@ -133,7 +137,7 @@ def apply(S, api):
     S['paving'] = [pv(0, 214), pv(214, 600), pv(700, 1112, 12), pv(4150, 4392, 13), pv(4640, 5905), pv(5905, 6160, 14), pv(10352, 11440), pv(11440, 11752, 9), pv(11752, 12196), pv(12196, 12640, 9), pv(12640, 13390), pv(13390, 13806, 74), pv(13806, END, 26)]
     S['treeTileM'] = 640; from .sights import CLEAR; S['viewLanes'] = [*({'lat': la, 'lon': lo, 'widthM': r} for la, lo, r in CLEAR), {'fromM': 1850, 'toM': 3450, 'widthM': 13}, {'fromM': 12200, 'toM': 12620, 'widthM': 60}, {'fromM': 13350, 'toM': END, 'widthM': 70}]
     # ---- the old streets
-    gaps = [[q['s'] - q['hw'] - 2.6, q['s'] + q['hw'] + 2.6, 'left' if q['side'] < 0 else 'right'] for q in A['streets']]; O = S['oldTown']; O['kit'] = ['models/town/town-sy.json', 'models/town/town-rk.json', 'models/town/town-things.json']; O.update(reachM=520, thinShadow=True, seed=77, stretches=[])
+    gaps = [[q['s'] - q['hw'] - 2.6, q['s'] + q['hw'] + 2.6, 'left' if q['side'] < 0 else 'right'] for q in A['streets']]; O = S['oldTown']; O['kit'] = ['models/town/town-rk.json', 'models/town/town-things.json']; O.update(reachM=520, thinShadow=True, seed=77, stretches=[])
     O['trims'] = [['#24402e', '#6b2a24'], ['#f0ece0', '#24402e'], ['#2a3a36', '#c9a24a'], ['#efe9da', '#7a2f2a'], ['#3a2a22', '#e6dcc8'], ['#26384a', '#c9a24a']]
     for a, b, sides, k, w, names, walls in OLD:
         for sd in sides: side = 'left' if sd == 'L' else 'right'; O['stretches'].append({'fromM': a, 'toM': b, 'sides': [side], 'roadM': k, 'walkM': w, 'slabs': False, 'pave': False, 'houses': names, **({'even': True} if names == ['market'] else {}), 'gaps': [[round(max(a, x), 1), round(min(b, y), 1), side] for x, y, d in gaps if d == side and y > a and x < b], **({'walls': walls} if walls else {})})
