@@ -341,7 +341,13 @@ def true_metres(rid, S):
     for b in S['boards']:
         if b.get('lines') is None: b.pop('lines', None)
     return S
-def main(): I.SCENES = {k: (lambda k=k, f=f: true_metres(k, f())) for k, f in SCENES.items()}; I.main()
+def treated(rid, S):
+    """[haleakala treatment, 24 Dec 2026] A route's own parts, in metres ridden (tools/haleakala/)."""
+    if rid != 'haleakala': return S
+    import haleakala as H
+    from polish.banks import Banks
+    B = Banks(rid); up = lambda m: B.up(m); W = H.way(); level = lambda m, sd, lat, r: (lambda h: max(h) - min(h))([B.h(*W.at(m + a * r, (lat + b * r) * (1 if sd == 'right' else -1))) for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))]); return H.apply(S, dict(level=level, put=put, up=up, dn=lambda m: 'left' if up(m) == 'right' else 'right', R=random.Random(1724), END=S['road']['zones'][-1]['toM'], FIN=S['raceDay']['finishM']))
+def main(): I.SCENES = {k: (lambda k=k, f=f: treated(k, true_metres(k, f()))) for k, f in SCENES.items()}; I.main()
 
 
 if __name__ == '__main__': main()

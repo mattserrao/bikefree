@@ -4149,6 +4149,99 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.97.0 — Trollstigen: the Pittsburgh treatment (branch `treat-trollstigen-test`, PR #333, 24 Dec)
+
+A late evening under the troll peaks: Bispen ahead from km 3, a dark wet wall, the fall beside the bridge, sun again at the top. Review agent 22/30 before its fixes, self-scored 27/30 after them.
+
+- Stigfossen (km 16.34) falls in leaps to a pool beside its bridge, with spray; from above (km 17.3) a rainbow stands in it.
+- Bispen, Kongen and the troll teeth are higher and sharper, on land raised to carry them: Bispen fills 16.3° of the picture, was 2.4°.
+- Bedded rock at the hairpins, a rough rock tunnel under its own knoll, a stone troll (km 12.5), the Istra, the camp, and yards, walls and tracks: 6 % of the houses by the road stand alone, was 62 %.
+- Toolbox, off unless asked: `stepFalls`, `cliffFaces`, `rockCuts` (`landscape/step-falls.js`, `cliff-face.js`, `bedrock.js`, `roadside/rock-cut.js`), `streams[].foam`, `bridges[].sinkM`, `guardwalls` keys `footRock` and `footM`, `bore.halfM`.
+- Cost: heaviest measured place with shadows 295 to 252 draws, 2.3 to 2.2 M triangles. About 0.6 MB more to download.
+- Left: phones show plain blocky rock, a dark troll and a dark wall at km 15.95; big plain town buildings at km 0.5 and 1.1; km 5-12 looks more like afternoon than evening; frame rate, motion and a real phone not checked.
+
+## v1.96.0 — Grossglockner: the Pittsburgh treatment (branch `treat-glockner-test`, PR #337, 24 Dec)
+
+From a shaded valley up into bright snow. The route's own parts are in `tools/glockner/`; the ride itself is not changed.
+
+- [x] Snow walls that look like cut snow: low at first, a white corridor about 7 m high at km 17.4–19.6, a snow blower at work in bend 13
+- [x] The Ferleiten toll gate as a proper place (km 7.0): gate, forecourt, inn
+- [x] All 14 bends numbered, each with something of its own; the Grossglockner raised above the ridge, in view for 29 % of the ride
+- [x] For any route, off unless asked: `mountainRoad.snowWalls`, `snowPlume`, `sunK` in a route's far land; `tools/road_rows.mjs` (the road in true metres)
+- [ ] Left: km 3–6 is the plainest stretch, km 14.5–15.5 bare pasture, plain gallery ends. Not checked: frame rate, motion, a real phone
+
+## v1.95.0 — Amalfi Coast: the Pittsburgh treatment (branch `treat-amalfi-test`, PR #330, 24 Dec)
+
+The coast road hangs over the sea at last, ridden from gold into sunset. Review agent 17/30 before its fixes, own score 24/30 after them.
+
+- **The land** (`tools/amalfi/ground.py`): a cliff straight down from one unbroken wall on the sea side, the gorge of Furore with a beach in it, two short tunnels. The folded rock at km 18.5, the earth cone at km 4.6 and the sunk house at km 1.6 are gone.
+- **Seen from afar:** Positano's stacked houses and dome (km .7, 3.8, 5.8), Amalfi and Ravello from km 12.8; larger than life, a freedom the owner chose.
+- **Furore** (km 10.5): a cliff-diving contest from a platform on the bridge, the owner's choice.
+- **Along the way:** houses, bars and shrines let into the rock, riders for company, Amalfi's sea front open to the water, lemon terraces up the climb, retaining walls on the hairpins, a garden wall into Ravello. The finish looks over a garden with a wedding to the gulf as the lights come on.
+- New, off unless asked: `cliffDivers`, `coastLights`, `niches` (level ground cut into a cliff for a house), `bore.second` in `routes.js` (a second tunnel, both may bend), `guardwalls[].hairpins: false`.
+- Heaviest place on High with shadows: 327 → 308 draws (km 16.6; limit 300), up to 3.4 M triangles on the climb (limit 2.7). Not checked: frame rate, motion, a real phone.
+
+## v1.94.0 — Haleakalā: the Pittsburgh treatment (branch `treat-haleakala-test`, PR #336, 24 Dec)
+
+Grey cloud at the park gate, out of it into the sunrise, and the coloured crater as the reward at the summit. Review agent 18/30 before its fixes, own score 25/30 after them.
+
+- **The crater** is deeper and wider than life, with large cinder cones painted from above; the rim is open in three places (km 11.5, 15.0–16.3, 17.1) and the crater fills the finish view.
+- **Lower slopes:** a eucalyptus grove, ranch walls, fences and riders, a young flow of black lava (km 3.7–4.8), ribs of old rock, then red cinder with silverswords.
+- **Set pieces:** a river of cloud pouring into the crater, and the rider's shadow in a rainbow ring on the cloud (km 12.6–13.0). Rain no longer turns the banks white.
+- Own parts in `tools/haleakala/`. Teide, Masca and Timanfaya are built from the old scene, kept in `tools/haleakala/template.json`.
+- New, off unless asked: `landPaint`, `cloudFall`, `glory` (rows in `TOOLBOX.md`); the `mamanetree`.
+- Heaviest place on High with shadows: 2.40 → 1.89 M triangles, at most 154 draws. Not checked: frame rate, motion, a real phone.
+
+## v1.93.0 — Shimanami Kaidō: the Pittsburgh treatment (branch `treat-shimanami-test`, PR #339, 24 Dec)
+
+A clear April morning, island to island over the great bridges, then into a castle town. Review agent 19/30 before its fixes, own score 24/30 after them.
+
+- **Imabari** is a castle town: a gate over the road (km 25.15), tiled wooden and plaster houses, small shops, kerbs and side streets, a street of temples; modern blocks stand behind. The beach sand is gone.
+- **The castle**, about 1.5 times life size on its stone terrace behind a calm moat, stands in view from the last straight to the finish. A petal storm blows there.
+- **The bridges** are seen far (km 15.6), near and from above, with a great whirlpool in the strait below (km 19.4).
+- **The islands** have citrus terraces, fishing villages, rape in flower, pines and bamboo; the cherry blossom stays. The turf slabs and chalet roofs are gone.
+- New, off unless asked: `stillWater` (calm water), `tideRace` (whirlpools), `pavedTown` (town ground paved inside circles, grass outside), cherry kinds `someiyoshino` and `yamahana`. Parts in `tools/shimanami/`, models `models/shimanami/street.json`.
+- Km 14.0 on High with shadows: 372 → 246 draws; heaviest place measured 250. Not checked: frame rate, motion, a real phone.
+
+## v1.92.0 — Chapman's Peak: the Pittsburgh treatment (branch `treat-chapmans-test`, 24 Dec)
+
+The last hour of the day, from cliff to city: gold on the rock, the sun into the sea at Camps Bay, lamps along Sea Point. The route's own parts are in `tools/chapmans/`; the ride itself is not changed.
+
+- [x] Km 1.9–5.9: long layered beds of rock with the road cut into them, a new half-tunnel; Chapman's Peak a third taller, with three camera turns to it (km 0.8, 2.5, 10.6)
+- [x] Chapters for the middle: an old gun battery (km 8.15), the harbour close to the road, a wine farm (km 12.6), paddocks, boulder country, a whale that leaps close in (km 20.4)
+- [x] Camps Bay to Sea Point: sand, palms, garden walls, varied houses, shops, people; the finish looks at a lit stadium under Table Mountain
+- [x] For any route, off unless asked: `breach` (a whale that leaps and rests), `cityBlocks` kinds `cpt-*` and `cityBlocks.fromM`, `road.oneFromM` (one surface from that metre on)
+- [ ] Left: garden walls repeat at km 11.6–12.6, the peak stays beside or behind the rider for most of the ride. Not checked: frame rate, motion, a real phone
+
+## v1.91.0 — Hunza: the Pittsburgh treatment (branch `treat-hunza-test`, PR #338, 24 Dec)
+
+An October afternoon on the Karakoram Highway that rides towards one skyline. Review agent 18/30 before its fixes, own score 25/30 after them.
+
+- **The Passu Cones** are a row of separate sharp spires, one eroded skin, their tips held in the picture. A freedom the owner chose: the row also stands straight behind the finish. Cloud hides them from km 20 and tears open at km 25–26.
+- **Gulmit** has a village street (km 8.0–9.0) on levelled ground; short rows of houses in the other villages; people dressed for October.
+- **Hussaini's rope bridge**, about twice life size, starts beside the road (km 12.45) and crosses the lake's upper arm.
+- Boats and landing stages, moraine blocks, stone folds, a game of cricket, yaks, the owl rock; a braided river before the finish. The light turns gold along the ride.
+- New, off unless asked: `roadKit` (a street kit for country roads, one draw), `cloudVeil.along` and `dense` (a bank of cloud before a ridge), `raceDay.trousers`, a kind's own bark (`KIND_BARK`).
+- Heaviest place on High with shadows: 311 → 241 draws. Not checked: frame rate, motion, a real phone. Phones go without the cloud.
+
+## v1.90.0 — Linn Cove Viaduct, a new route (branch `new-linncove-test`, PR #325, 24 Dec)
+
+The Blue Ridge Parkway in peak fall colour, Thunder Hill to just past the viaduct: 23.4 km, 520 m of climbing, one way. Sunrise fog clears to gold; the cloud closes at Rough Ridge and opens on the viaduct at km 21.2.
+- Script `tools/blueridge_scenes.py`, parts in `tools/linncove/` (metres that match the app: `way.py`). Models `models/linncove/linncove.json` from `kit.py`. After building the grid and far land again, run `tools/linncove/ground.py` once.
+- Menu picture, globe, segments, achievements, "Fall Colors Tour", three pieces of kit.
+- Larger than life: the viaduct's ravine, Grandfather Mountain, the manor, Price Lake. Invented: Blowing Rock's street beside the road, fir and pumpkin farms, mill, chapel, cascade, fire tower, string band.
+- New shared parts, off unless a route asks (rows in `TOOLBOX.md`): `appalachian-trees.js`, `crown-mosaic.js`, `ground.pale.mown`, `tarPads`, `nameless`, `oneShape`, `fogSky.thick`, `bridges[].girder.color`, the hang glider.
+- Reviews 18 and 22 of 30 (Pittsburgh 26), own score 27 after the last fixes. Not checked: real frame rate, motion, a real phone.
+
+## v1.89.0 — Siena: the Pittsburgh treatment (branch `treat-siena-test`, 24 Dec)
+
+An early summer morning on the Strade Bianche: white dust and ripe wheat, Siena on its ridge coming closer, in through the gate, round the full Campo. The route's own parts are in `tools/siena/`; the ride itself is not changed.
+
+- [x] Pale dusty gravel on the white roads, clay hills with ripe wheat, farms on ridges, one oak wood (km 8.7); the city half as large again from afar, true size from km 17.25
+- [x] Km 14–20: garden walls, hedges, villas, a tree-lined avenue, the city walls; the Campo rebuilt with its shell, palaces, tower and about 900 people; flags thrown on the way in; the finish view shows the whole tower
+- [x] For any route, off unless asked: `flagToss`; `roadsidePeople` placed on the map (`at`, `yM`, `faceDeg`, `cap`); `rideM` on placed models; in `js/engine/routes.js` dusty gravel (`road.dusty`), ripe and hedged fields, soft ploughed clay
+- [ ] Left: smooth grey ground outside the gate (km 20.9), a plain shed at km 20.3, tractors stand still. Not checked: frame rate, motion, a real phone
+
 ## v1.88.0 — Fitz Roy: the Pittsburgh treatment (branch `treat-chalten-test`, PR #331, 24 Dec)
 
 Out of the dark towards a wall that catches fire: dawn at the start, sun up at km 4, gold morning in El Chaltén. Review agent 20/30 before its fixes, self-scored 24/30 after them.

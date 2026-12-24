@@ -32,8 +32,11 @@ export class ArchBridges {
       mesh.computeBoundingSphere(); this.group.add(mesh);
     }
     // [atlantic treatment] a bridge with a "girder": cast in one curve (structures/box-girder.js)
-    for (const b of landscape.bridges) if (b.girder) { const q = girderParts(b, { frameAt: (m) => this.L.frameAt(m), ground: (x, z) => this.L.baseHeight(x, z) }); for (const [g, m, name] of [[q.deck, this.concrete, 'Bridge structure cast'], [q.rails, this.railMaterial, 'Bridge parapets steel']]) { const mesh = new THREE.Mesh(g, m); mesh.castShadow = mesh.receiveShadow = true; mesh.name = name; this.group.add(mesh); } }
+    for (const b of landscape.bridges) if (b.girder) { const q = girderParts(b, { frameAt: (m) => this.L.frameAt(m), ground: (x, z) => this.L.baseHeight(x, z) }); for (const [g, m, name] of [[q.deck, b.girder.color ? this._tinted(b.girder.color) : this.concrete, 'Bridge structure cast'], [q.rails, this.railMaterial, 'Bridge parapets steel']]) { const mesh = new THREE.Mesh(g, m); mesh.castShadow = mesh.receiveShadow = true; mesh.name = name; this.group.add(mesh); } }
   }
+
+  /** [linncove] girder.color: this bridge's own concrete, when it should not shine beside its bigger sister */
+  _tinted(c) { const T = this.tints ||= new Map(); if (!T.has(c)) { const m = this.concrete.clone(); m.onBeforeCompile = this.concrete.onBeforeCompile; m.customProgramCacheKey = this.concrete.customProgramCacheKey; m.color.set(c); T.set(c, m); } return T.get(c); }
 
   // A box from a to b (centre line), w wide (across), h tall (perpendicular), in the vertical plane of `right`.
   _beam(list, a, b, w, h, right = null) {
@@ -74,7 +77,7 @@ export class ArchBridges {
     for (let s = d0, k = 0; s < d1 - .01; s += step, k++) {
       const e = Math.min(d1, s + step), p = P(s), q = P(e);
       const f = new THREE.Vector3(p.fx, 0, p.fz), r = new THREE.Vector3(-p.fz, 0, p.fx);
-      const a = new THREE.Vector3(p.x, p.y - .75, p.z), c = new THREE.Vector3(q.x, q.y - .75, q.z);
+      const sk = .75 + (b.sinkM || 0), a = new THREE.Vector3(p.x, p.y - sk, p.z), c = new THREE.Vector3(q.x, q.y - sk, q.z);      // ([trollstigen treatment] sinkM: the deck lies so much lower, where a steep bend tipped its corners up through the road)
       const here = dirOf(s, e), before = s > d0 ? dirOf(Math.max(d0, s - step), s) : here, after = e < d1 ? dirOf(e, Math.min(d1, e + step)) : here;
       const ext = (t) => Math.min(2.5, DECK_HALF * Math.tan(Math.min(.6, t)));
       const d = c.clone().sub(a).normalize(), lo = k % 2 ? .02 : 0;
@@ -163,6 +166,6 @@ export class ArchBridges {
   dispose() {
     this.group.removeFromParent();
     this.group.children.forEach((m) => (m.dispose ? m.dispose() : m.geometry.dispose()));
-    this.geometry.dispose(); this.concrete.dispose(); this.railMaterial.dispose();
+    this.geometry.dispose(); this.concrete.dispose(); for (const m of this.tints?.values() || []) m.dispose(); this.railMaterial.dispose();
   }
 }

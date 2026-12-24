@@ -15,7 +15,7 @@ def tri(m, a, b, c, col):
 
 def hotel(m):
     """The old grand hotel on the lake: long, yellow, five storeys, a higher middle under its own gable, green shutters, wooden balconies, half its windows lit."""
-    Y, W, G = '#e3c27a', '#f3ead4', '#4f6a4f'; R = np.random.default_rng(5)
+    Y, W, G = '#d8bb84', '#f1e8d3', '#3f5f49'; R = np.random.default_rng(5)
     for x, w, h, d in ((-15.5, 17, 15.2, 14), (15.5, 17, 15.2, 14), (0, 15, 18.4, 15.4)):
         z = 7.6 if x else 7.0; m.box(x, -2.5, z, w + .3, 4.4, d + .3, STONE); m.box(x, 1.9, z, w, h - 1.9, d, Y); m.box(x, h, z, w + .8, .35, d + .8, W); f = z - d / 2
         for y in (1.75, 5.0): m.box(x, y, z, w + .25, .28, d + .25, W)
@@ -32,6 +32,8 @@ def hotel(m):
             if m.l < 2 and k in (1, 2, 3): m.box(x, y - .34, f - .62, w * (.92 if x else .6), .12, 1.15, PLANK); m.box(x, y + .62, f - 1.16, w * (.92 if x else .6), .09, .09, LOG); q = w * (.92 if x else .6); [m.box(x - q / 2 + q * (i + .5) / 22, y - .24, f - 1.16, .11, .86, .05, PLANK) for i in range(0, 22, 1 + m.l)]
         if x and m.l < 2:      # (its end walls)
             s = 1 if x > 0 else -1
+            m.box(x + s * (w / 2 + .05), 1.9, z, .1, .5, d + .1, W); m.quad((x + s * (w / 2 + .09), h, z - d / 2), (x + s * (w / 2 + .09), h, z + d / 2), (x + s * (w / 2 + .09), h + 4.4, z), (x + s * (w / 2 + .09), h + 4.4, z), LOG, both=True)
+            for k in (1, 2, 3): y = 2.0 + k * 3.05; m.box(x + s * (w / 2 + .6), y, z, 1.15, .12, d * .86, PLANK); m.box(x + s * (w / 2 + 1.15), y + .95, z, .09, .09, d * .86, LOG); [m.box(x + s * (w / 2 + 1.15), y + .1, z - d * .42 + d * .84 * q / 21, .05, .86, .11, PLANK) for q in range(0, 22, 1 + m.l)]
             for k in range(4):
                 for j in (-1, 0, 1): lit = R.uniform() < .4; y, q = 2.35 + k * 3.05, z + j * d * .29; m.box(x + s * (w / 2 + .03), y, q, .08, 1.62, 1.05, PANE if lit else '#4a5358', glow=.55 if lit else 0); m.box(x + s * (w / 2 + .08), y - .12, q, .16, .12, 1.4, W); [m.box(x + s * (w / 2 + .06), y - .02, q + e * .78, .07, 1.68, .46, G) for e in (-1, 1)]
         for i in (-1, 1): m.box(x + i * w * .28, h + 1.2, z - d * .30, 1.7, 1.7, 1.4, Y); m.box(x + i * w * .28, h + 1.5, z - d * .30 - .74, .9, 1.1, .06, PANE, glow=.5); m.box(x + i * w * .28, h + 2.9, z - d * .30, 2.1, .14, 1.9, ROOF)
@@ -83,12 +85,30 @@ def haypole(h, k):
         x = z = 0.
         tube(m, (x, -.5, z), (x, h + .45, z), .05, .04, LOGD, 5); R = np.random.default_rng(int(h * 10)); n = (13, 9, 6)[m.l]; P = [(1.0 * k, .12), (.98 * k, .7), (.72 * k, 1.35), (.42 * k, h * .86), (.05, h + .1)]
         # (armfuls of hay laid like shingles, each hanging over the one below)
-        rows = (9, 5, 3)[m.l]; k2 = (15, 9, 7)[m.l]
+        rows = (12, 7, 4)[m.l]; k2 = (20, 12, 8)[m.l]
         for q in range(rows):
-            t = q / rows; y0, y1 = .10 + t * h * .98, .10 + (t + 1.45 / rows) * h * .98; r0 = k * 1.0 * (1 - t) ** .75 + .10; r1 = k * 1.0 * max(0, 1 - t - 1.2 / rows) ** .75 + .04
+            t = q / rows; y0, y1 = .10 + t * h * .98, .10 + (t + 1.45 / rows) * h * .98; bell = lambda q: k * 1.05 * max(0, 1 - max(0, q) ** 2.3) ** .62; r0 = bell(t) + .10; r1 = bell(min(1, t + 1.35 / rows)) + .05
             for i in range(k2):
-                g0 = (i + .5 * (q % 2)) / k2 * math.tau; dw = math.pi / k2 * 1.25; w = R.uniform(.92, 1.10); c = rgb(HAY) * R.uniform(.78, 1.16); f = lambda a_, r_, y_: (x + r_ * math.cos(a_), y_, z + r_ * math.sin(a_)); y2 = y0 - R.uniform(0, .13); m.quad(f(g0 + dw, r0 * w, y2), f(g0 + dw * .7, r1, y1), f(g0 - dw * .7, r1, y1), f(g0 - dw, r0 * w, y2 + R.uniform(-.06, .06)), c, both=m.l == 0)
+                g0 = (i + .5 * (q % 2)) / k2 * math.tau; dw = math.pi / k2 * 1.25; w = R.uniform(.92, 1.10); c = rgb(HAY) * R.uniform(.66, 1.22); f = lambda a_, r_, y_: (x + r_ * math.cos(a_), y_, z + r_ * math.sin(a_)); y2 = y0 - R.uniform(0, .13); m.quad(f(g0 + dw, r0 * w, y2), f(g0 + dw * .7, r1, y1), f(g0 - dw * .7, r1, y1), f(g0 - dw, r0 * w, y2 + R.uniform(-.06, .06)), c, both=m.l == 0)
     return f
+
+
+def sawmill(m):
+    """An old water-driven sawmill in the wood: a long log shed open to the road, a trunk on its carriage, lamps, stacks of pale planks, a wheel under its wooden flume."""
+    L, D, H = 15, 8, 4.4; m.box(0, -2.2, D / 2, L + .4, 2.4, D + .4, STONE); [tube(m, (x, 0, .2), (x, H, .2), .19, .17, LOG, 8) for x in (-7.3, -2.6, 2.6, 7.3)]; n = (13, 6, 3)[m.l]
+    for i in range(n): y = .25 + (H - .3) * (i + .5) / n; r = (H - .3) / n * .48; tube(m, (-L / 2, y, D), (L / 2, y, D), r, r, LOGD, (7, 5, 4)[m.l]); [tube(m, (s * L / 2, y, 0), (s * L / 2, y, D), r, r, LOG, (7, 5, 4)[m.l]) for s in (-1, 1)]
+    m.box(0, .15, D / 2, L - .4, .12, D - .4, PLANK); m.box(0, .3, D - .35, L - 1, H - .6, .08, '#c9975a', glow=.35)
+    for s, z in ((-1, -1.3), (1, D + 1.1)): m.roof(-L / 2 - 1, L / 2 + 1, z, D / 2, H - .35, H + 3.1, '#7c7468' if s < 0 else '#6e675d', .5)
+    for s in (-1, 1): m.quad((s * L / 2, H, 0), (s * L / 2, H, D), (s * L / 2, H + 2.9, D / 2), (s * L / 2, H + 2.9, D / 2), PLANK, both=True)
+    tube(m, (-5.4, 1.25, 2.6), (1.4, 1.25, 2.6), .42, .36, '#7d5a3f', 11); m.lathe(1.42, 1.25, 2.6, [(.001, 0), (.36, .01)], 11, '#d8b07a', axis=(1, 0, 0)); [m.box(x, .27, 2.6, .3, .6, 1.5, LOGD) for x in (-4.6, -1.6, 1.0)]; m.box(2.2, .3, 2.6, .12, 3.2, 1.9, '#5b6064'); [m.box(x, 3.3, 1.2, .26, .34, .26, PANE, glow=1.) for x in (-4.6, 0, 4.6)]
+    for x, z, k in ((-10.2, 1.6, 7), (-10.4, 4.6, 5), (4.9, -3.4, 5)): [m.box(x, i * .24 - .2, z, 3.6, .17, 1.5, rgb('#cfae7c') * (1 - .05 * (i % 3)), yaw=.03 * i) for i in range(k)]
+    # the wheel on its right side, the flume that feeds it
+    x, y, z, r = L / 2 + 1.1, .6, 3.6, 2.5; N = (20, 12, 8)[m.l]; ring = lambda R_, X: [(X, y + R_ * math.sin(a), z + R_ * math.cos(a)) for a in np.linspace(0, math.tau, N, endpoint=False)]
+    for X in (x - .5, x + .5):
+        A, B = ring(r, X), ring(r - .34, X); [m.quad(A[i], A[(i + 1) % N], B[(i + 1) % N], B[i], LOG, both=True) for i in range(N)]
+        [tube(m, (X, y, z), B[i], .07, .06, LOGD, 5) for i in range(0, N, max(1, N // 6))]
+    A, B = ring(r + .04, x - .5), ring(r + .04, x + .5); C, D2 = ring(r - .42, x - .5), ring(r - .42, x + .5); [m.quad(A[i], B[i], D2[i], C[i], PLANK, both=True) for i in range(N)]; tube(m, (x - 1.2, y, z), (x + .8, y, z), .2, .2, LOGD, 8)
+    top = y + r + .35; m.box(x, top, z + 5.2, 1.1, .1, 11, PLANK); [m.box(x + s * .52, top, z + 5.2, .08, .42, 11, LOG) for s in (-1, 1)]; m.box(x, top + .16, z + 5.2, .95, .05, 10.9, '#a8cbd0', gloss=.6); m.box(x, y + .2, z - .45, .8, r + .2, .10, '#d6e8ea', gloss=.5); [tube(m, (x + s * .5, -2.5, q), (x + s * .3, top, q), .1, .09, LOGD, 6) for s in (-1, 1) for q in (z + 4, z + 8, z + 10.4)]
 
 
 def tollhouse(m):
@@ -119,8 +139,8 @@ def gallery(m):
     for i in range(n):
         for j in range(4):
             if abs((X[i] + X[i + 1]) / 2) < 1.35 and j < 3 and m.l == 0: continue
-            a, b, c, d = P[i, j], P[i, j + 1], P[i + 1, j + 1], P[i + 1, j]; g = rgb('#bba98c') * R.uniform(.88, 1.08); tri(m, a, b, c, g); tri(m, a, c, d, g)
-        a, b = P[i, 4], P[i + 1, 4]; g = rgb('#c9bea9') * R.uniform(.9, 1.05); m.quad(a, (a[0], a[1] + .3, 6), (b[0], b[1] + .3, 6), b, g, both=True)
+            a, b, c, d = P[i, j], P[i, j + 1], P[i + 1, j + 1], P[i + 1, j]; g = rgb('#8f7f68') * R.uniform(.82, 1.12); tri(m, a, b, c, g); tri(m, a, c, d, g)
+        a, b = P[i, 4], P[i + 1, 4]; g = rgb('#857a62') * R.uniform(.88, 1.08); m.quad(a, (a[0], a[1] + .3, 6), (b[0], b[1] + .3, 6), b, g, both=True)
     m.box(0, -.6, 2.4, 3.4, 3.8, .2, '#2a231c'); [m.box(s * 1.15, -.4, -.25, .28, 2.95, .3, LOG) for s in (-1, 1)]; m.box(0, 2.45, -.28, 3.0, .32, .36, LOGD); m.box(0, .02, 1.0, 1.9, .06, 3.2, '#4b4035'); m.box(0, .3, 2.25, 1.3, 1.5, .06, PANE, glow=.75); [m.box(s * .32, .05, -.6, .06, .07, 4.4, '#6b4a38') for s in (-1, 1)]
     for r, k in ((0, 7), (1, 6)): [blob(m, 2.1 + i * .62 + .3 * r, .15 + r * .27, -.9, .34, .16, .22, '#a4977a', 7, 5) for i in range(k - m.l * 2)]
     m.box(-3.4, .2, -.6, 2.3, 1.15, .08, '#5a4636'); letters(m, '1915', -3.4, .52, -.66, .5, CREAM)
@@ -158,5 +178,5 @@ def onetent(col, bag):
     return f
 
 
-KIT = {'tc_hotel': hotel, 'tc_rimessa': boathouse, 'tc_barca': boat('#a5382c', CREAM), 'tc_barcab': boat('#2f6f8a', CREAM), 'tc_barcac': boat('#e0b23a', '#5a3d2a'), 'tc_fienile': hayhut(6.2, 4.6, 2.5, 3), 'tc_fienileb': hayhut(4.6, 4.0, 2.2, 8, False), 'tc_covone': haypole(2.4, 1.05), 'tc_covoneb': haypole(2.0, .92), 'tc_casello': tollhouse,
+KIT = {'tc_hotel': hotel, 'tc_rimessa': boathouse, 'tc_barca': boat('#a5382c', CREAM), 'tc_barcab': boat('#2f6f8a', CREAM), 'tc_barcac': boat('#e0b23a', '#5a3d2a'), 'tc_fienile': hayhut(6.2, 4.6, 2.5, 3), 'tc_fienileb': hayhut(4.6, 4.0, 2.2, 8, False), 'tc_covone': haypole(2.4, 1.05), 'tc_covoneb': haypole(2.0, .92), 'tc_segheria': sawmill, 'tc_casello': tollhouse,
        'tc_striscione': banner, 'tc_corde': ropes, 'tc_galleria': gallery, 'tc_cappella': chapel, 'tc_cavalletto': easel, 'tc_segnavia': signpost, 'tc_legna': logs, 'tc_tenda': onetent('#d8492f', '#c9a233'), 'tc_tendab': onetent('#e9b93a', '#a8372b'), 'tc_tendac': onetent('#3f86a8', '#5a7f4a')}

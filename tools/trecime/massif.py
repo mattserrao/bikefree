@@ -40,7 +40,7 @@ def noise(x, y, cell, seed):
 def scree(u, v):
     """The land under the towers: cones of scree that lean against the walls and run out into the high pasture, a gully below every gap; behind the towers it falls away."""
     u, v = np.asarray(u, float), np.asarray(v, float); d = np.maximum(0, -v - 120); gap = sum(np.exp(-((u - c) / w) ** 2) for c, w in ((-205, 60), (262, 70), (-545, 50), (780, 80)))
-    h = BASE + 10 - .62 * np.minimum(d, 190) - .30 * np.clip(d - 190, 0, 260) - .085 * np.maximum(0, d - 450); fan = S(0, 120, d) * S(620, 260, d); h = h + fan * (11 * noise(u, v * .12, 90, 3) + 5 * noise(u, v * .2, 34, 5)) + gap * (22 - 34 * fan)
+    h = BASE + 10 - .62 * np.minimum(d, 190) - .30 * np.clip(d - 190, 0, 260) - .085 * np.maximum(0, d - 450); fan = S(0, 120, d) * S(620, 260, d); h = h + fan * 13 * noise(u, v * .10, 210, 3) + gap * (22 - 34 * fan)
     side = np.maximum(0, np.maximum(-690 - u, u - 900)); h = h - .42 * side + 14 * noise(u, v, 240, 7) * S(200, 700, d + side); return h - .30 * np.maximum(0, v - 190)
 
 

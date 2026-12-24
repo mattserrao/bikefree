@@ -4,6 +4,7 @@ import * as THREE from '../../vendor/three.js';
 import { G, COMMON } from './lit.js';
 import { SKY_GLSL } from './sky.js';
 import { ringGeometry, inSlices, RING } from './rings.js';
+import { STILL_PARS, stillVertex, stillFragment } from './still-water.js';
 
 const N = 256, SIZE = [257, 61, 14.3], CUT = [[0, 6.2831 / 61 * 4], [6.2831 / 61 * 4, 6.2831 / 14.3 * 4], [6.2831 / 14.3 * 4, 1e9]], WIND = Math.atan2(-.62, -.78);
 function spectrum() {
@@ -44,7 +45,7 @@ export function makeOcean(renderer, bay = {}) {
     for (let c = 0; c < 3; c++) { mr.uniforms.uS.value = rt[a].texture; mr.uniforms.uC.value = c; draw(mr, out[c]); }
     renderer.setRenderTarget(keep); renderer.shadowMap.autoUpdate = auto;
   };
-  const U = { ...G, ...(bay.deck ? { uDeck: bay.deck.DECK } : {}), ...(bay.water ? { uWaterC: { value: new THREE.Color(bay.water) } } : {}), ...(bay.shoal ? { uShoal: { value: new THREE.Color(bay.shoal) } } : {}), uW: { value: out.map((t) => t.textures[0]) }, uD: { value: out.map((t) => t.textures[1]) } };
+  const U = { ...G, ...(bay.still || {}), ...(bay.deck ? { uDeck: bay.deck.DECK } : {}), ...(bay.water ? { uWaterC: { value: new THREE.Color(bay.water) } } : {}), ...(bay.shoal ? { uShoal: { value: new THREE.Color(bay.shoal) } } : {}), uW: { value: out.map((t) => t.textures[0]) }, uD: { value: out.map((t) => t.textures[1]) } };
   // the surf: rollers that travel up the beach, lean, break and run out as foam. x: rise, y: push to the shore, z: foam, w: how far through the break
   const SURF = /* glsl */`
   vec4 roller(vec2 p, float sd, float t){ float w = texture2D(uNoise, p / 330.).r, along = texture2D(uNoise, p / 120. + .3).r; float L = 26., ph = (-sd + (w - .5) * 46.) / L + t / 8.2; float f = fract(ph), id = floor(ph);
@@ -53,12 +54,12 @@ export function makeOcean(renderer, bay = {}) {
     float behind = exp(-(.74 - f) * 3.4) * step(f, .74) + step(.74, f) * smoothstep(1., .80, f); float foam = brk * behind * smoothstep(-2., -14., sd) * smoothstep(.30, .62, set) + smoothstep(-13., -3., sd) * .42 * (.4 + .6 * behind);
     return vec4(A * crest, A * crest * crest * 1.35 * (1. - .8 * brk), foam, brk); }`;
   const mat = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: true, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-    vertexShader: quiet(`${COMMON}${RING} uniform sampler2D uW[3]; ${SURF} varying vec3 vW; varying vec2 vP; varying float vUp;
+    vertexShader: (bay.still ? stillVertex : String)(quiet(`${COMMON}${RING}${bay.still ? STILL_PARS : ''} uniform sampler2D uW[3]; ${SURF} varying vec3 vW; varying vec2 vP; varying float vUp;
       void main(){ vec2 p = ringAt(position); vP = p; float r = distance(p, uCam.xz), sd = shoreAt(p); float dep = max(0., uSea - landLin(p));
         float calm = mix(.10, 1., smoothstep(.6, 11., dep)); vec3 d = textureLod(uW[0], p / ${SIZE[0].toFixed(2)}, 0.).xyz * calm * smoothstep(3200., 900., r) + textureLod(uW[1], p / ${SIZE[1].toFixed(2)}, 0.).xyz * calm * smoothstep(420., 120., r) + textureLod(uW[2], p / ${SIZE[2].toFixed(2)}, 0.).xyz * smoothstep(70., 20., r) * calm;
         vec4 b = roller(p, sd, uTime); vec2 g = vec2(shoreAt(p + vec2(9., 0.)) - shoreAt(p - vec2(9., 0.)), shoreAt(p + vec2(0., 9.)) - shoreAt(p - vec2(0., 9.))); g = sd < -299. ? vec2(0.) : normalize(g + 1e-5);
-        float run = .20 + .30 * sin(uTime * .766 + texture2D(uNoise, p / 170.).g * 11.) ; vec3 q = vec3(p.x, uSea, p.y) + d; q.y += b.x + run * smoothstep(-26., -4., sd); q.xz += g * b.y; vUp = d.y + b.x; vW = q; gl_Position = projectionMatrix * viewMatrix * vec4(q, 1.); }`),
-    fragmentShader: quiet(`${COMMON}${bay.deck ? bay.deck.decked(SKY_GLSL) : SKY_GLSL} uniform vec3 uWaterC, uShoal, uBed; uniform sampler2D uW[3], uD[3]; ${SURF} varying vec3 vW; varying vec2 vP; varying float vUp;
+        float run = .20 + .30 * sin(uTime * .766 + texture2D(uNoise, p / 170.).g * 11.) ; vec3 q = vec3(p.x, uSea, p.y) + d; q.y += b.x + run * smoothstep(-26., -4., sd); q.xz += g * b.y; vUp = d.y + b.x; vW = q; gl_Position = projectionMatrix * viewMatrix * vec4(q, 1.); }`)),
+    fragmentShader: (bay.still ? stillFragment : String)(quiet(`${COMMON}${bay.still ? STILL_PARS : ''}${bay.deck ? bay.deck.decked(SKY_GLSL) : SKY_GLSL} uniform vec3 uWaterC, uShoal, uBed; uniform sampler2D uW[3], uD[3]; ${SURF} varying vec3 vW; varying vec2 vP; varying float vUp;
       float D(float nh, float a){ float x = nh * nh * (a - 1.) + 1.; return a / (3.14159 * x * x); }
       void main(){ vec3 V = uCam - vW; float R = length(V); V /= R; float ground = landLin(vW.xz), dep = max(0., vW.y - ground), still = max(0., uSea - ground), sd = shoreAt(vP);
         float calm = mix(.16, 1., smoothstep(.4, 9., still)); vec4 a = texture2D(uD[0], vP / ${SIZE[0].toFixed(2)}), b = texture2D(uD[1], vP / ${SIZE[1].toFixed(2)}), c = texture2D(uD[2], vP / ${SIZE[2].toFixed(2)}); vec4 c2 = texture2D(uD[2], mat2(.8, .6, -.6, .8) * vP / 5.3 + uTime * .01);
@@ -77,7 +78,7 @@ export function makeOcean(renderer, bay = {}) {
         float want = clamp(br.z * .98 + fold * .9 + wash * .75, 0., 1.25); float foam = smoothstep(1. - want, 1.32 - want, lace * .85 + texture2D(uNoise, fp / 2.1).a * .3) * smoothstep(0., .12, want); foam = max(foam * (.72 + .28 * l2), smoothstep(.72, 1.0, br.z) * (.62 + .38 * smoothstep(.15, .6, texture2D(uNoise, fp / 3.3 + s * .05).a)));
         float al = (1. - dot(T, vec3(.34, .5, .16))); al = max(al, smoothstep(.4, 2.4, dep)); vec3 body = bed * T * al + inwater + glow; vec3 col = body * (1. - F) + refl * F; float A = mix(al, 1., F);
         vec3 fc = vec3(.80, .82, .82) * (.70 + .45 * texture2D(uNoise, fp / 1.7).a) * (uSunCol * sun * (max(dot(normalize(n + vec3(0., .4, 0.)), uSunDir), 0.) * .8 + .16) * .318 + uSkyAmb * .95); foam *= smoothstep(0., .05, dep); col = mix(col, fc, foam); A = mix(A, 1., foam); col += glint * (1. - foam);
-        float edge = smoothstep(0., .06, dep); col *= edge; A *= edge; if (A < .004) discard; vec3 aired = air(col / max(A, .01), vW); gl_FragColor = vec4(aired * A, A); }`) });
+        float edge = smoothstep(0., .06, dep); col *= edge; A *= edge; if (A < .004) discard; vec3 aired = air(col / max(A, .01), vW); gl_FragColor = vec4(aired * A, A); }`)) });
   const mesh = inSlices(ringGeometry(11, .5), mat); mesh.name = 'Sea'; mesh.renderOrder = mesh.children[0].renderOrder = 5;
   return { mesh, update, dispose() { for (const x of [me, ms, mr, mat]) x.dispose(); for (const t of [...rt, ...out]) t.dispose(); S.dispose(); mesh.geometry.dispose(); quad.geometry.dispose(); } };
 }

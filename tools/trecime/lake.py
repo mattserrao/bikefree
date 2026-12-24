@@ -14,9 +14,10 @@ def apply(S, api):
     put, along, END, R = api['put'], api['along'], api['END'], api['R']; P = S['place']; W = way()
     gone = ('it_staccionata', 'it_malga', 'it_utilitaria', 'it_tavolini', 'it_vaso', 'it_croce', 'it_panchina', 'it_fontana', 'it_rifugio'); P[:] = [p for p in P if p['asset'] not in gone]
     S['viewLanes'] = [{'fromM': a, 'toM': b, 'widthM': w} for a, b, w in ((0, 960, 70), (960, 2160, 17), (2160, 2760, 46), (2760, 3920, 34), (3920, 5380, 13), (5380, END, 60))]
-    S['places'] = {**S['places'], 'lanes': False, 'none': [[*map(float, W.at(m, d)), r] for m, d, r in ((681, -38, 34), (690, -16, 26), (741, -62, 16), (640, 22, 24), (760, 30, 40), (700, 160, 60), (0, 67, 46), (60, 40, 30), (730, 34, 30), (790, 40, 34), (850, 36, 30), (900, 50, 30), (2105, -14, 24), (2130, -16, 22), (7479, 107, 70), (7440, 60, 40), (7520, 60, 60), (7560, 130, 90), (7400, 140, 70), (7330, 70, 50))]}; S['cables'] = {**S['cables'], 'power': False, 'lifts': False}; S.pop('hairpinWalls', None); S['places']['powerM'] = 0; S['placeReachM'] = {'tc_cime': 20000}
+    S['places'] = {**S['places'], 'lanes': False, 'none': [[*map(float, W.at(m, d)), r] for m, d, r in ((681, -38, 34), (690, -16, 26), (741, -62, 16), (640, 22, 24), (760, 30, 40), (700, 160, 60), (0, 67, 46), (60, 40, 30), (730, 34, 30), (790, 40, 34), (850, 36, 30), (900, 50, 30), (2105, -14, 24), (2130, -16, 22), (7564, 10, 24), (7479, 107, 70), (7440, 60, 40), (7520, 60, 60), (7560, 130, 90), (7400, 140, 70), (7330, 70, 50))]}; S['cables'] = {**S['cables'], 'power': False, 'lifts': False}; S.pop('hairpinWalls', None); S['places']['powerM'] = 0; S['placeReachM'] = {'tc_cime': 20000}
     for b in S['boards']:
         if b['kind'] == 'info': b['front'] = True
+        if b.get('atM', 999) < 300: b['side'] = 'left'
     S['noGantryM'] = [{'start': m} for m in (900, 1080, 2260, 3820, 3960, 6300)] + [1080, 2260, 3820, 3960, 6300, 6560, 7580]
     # the lake
     P += [put('tc_hotel', 706, 'left', 24, clearM=14, unlessBuilt=0, keep=True)]

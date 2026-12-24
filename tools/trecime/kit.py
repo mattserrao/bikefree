@@ -36,20 +36,19 @@ def tower(q):
         h = (z - low) / (top - low); spread = 1 + (q['foot'] - 1) * max(0, 1 - h * 2.4) ** 1.6; e = out * (.55 + .45 * noise(run, run * 0 + z, 70, q['seed'])) - deep * (.7 + .5 * noise(run, run * 0 + z, 90, q['seed'] + 1)) * np.clip((ends - h) * 6, .12, 1) - ins + 4 * noise(run, run * 0 + z, 60, q['seed'] + 2); r = np.maximum(r0 * spread + e, r0 * .30)
         x, y = r * ca, r * sa; s = np.interp(x, U, Z) + (24 if big else 12) * noise(np.floor((x + wob) / 21) * 37, y * 0 + q['seed'], 11, 4) - np.maximum(0, y) * .1; rows.append(np.c_[x, y, np.minimum(z + 7 * noise(run, run * 0 + z, 80, q['seed'] + 7) * (h > .1), s)])
     T, C = [], []
-    def add(p0, p1, p2, c): T.append((p0, p1, p2)); C.append(c)
-    # colour: yellow where the wall overhangs and stays dry, grey where water runs, dark streaks under the ledges
-    cu = lambda P: q['u'] + P[0]
+    def add(p0, p1, p2, c): T.append((p0, p1, p2)); C.append(np.broadcast_to(c, (3, 3)))
+    # colour, worked out at every corner so that it flows over the rock: yellow where the wall overhangs and stays dry, grey where water runs, long dark streaks under the ledges
+    def tone(P):
+        P = np.atleast_2d(P); x, z = q['u'] + P[:, 0] + .6 * P[:, 1], P[:, 2]; w = np.clip(.5 + .9 * noise(x, z * .35, 150, 41) + .4 * noise(x, z * .5, 60, 42), 0, 1)[:, None]; c = GREY * (1 - w) + (OCHRE * .55 + PALE * .45) * w
+        st = (np.clip(noise(x, z * .05, 15, 43) * 1.7 - .45, 0, 1) * np.clip(.65 + noise(x, z, 130, 44), 0, 1))[:, None]; c = c * (1 - .60 * st) + STREAK * .60 * st; return c * (1 + .045 * noise(0 * x, z, 26, 45) + .05 * noise(x, z, 34, 46))[:, None]
     for k in range(len(rows) - 1):
-        lo_, hi = rows[k], rows[k + 1]; ledge = L[k + 1][0] - L[k][0] < .5
+        lo_, hi = rows[k], rows[k + 1]; ledge = L[k + 1][0] - L[k][0] < .5; A0, A1 = tone(lo_), tone(hi); dk = np.where(deep > 9, .70, 1.)[:, None]
         for i in range(n):
             j = (i + 1) % n; P = (lo_[i], lo_[j], hi[j], hi[i])
             if max(np.abs(P[0] - P[3]).max(), np.abs(P[1] - P[2]).max()) < .05: continue
-            if ledge: c = LEDGE * R.uniform(.92, 1.05); c = SNOW if R.uniform() < .10 and P[0][2] > 2700 else c
-            else:
-                x, z = cu(P[0]) + P[0][1] * .6, P[0][2]; w = np.clip(.5 + 1.1 * noise(x, z * .6, 120, 41) + .5 * noise(x, z, 45, 42), 0, 1); c = GREY * (1 - w) + (OCHRE * .62 + PALE * .38) * w; st = np.clip(noise(x, z * .10, 17, 43) * 1.8 - .55, 0, 1) * np.clip(.6 + noise(x, z, 110, 44), 0, 1); c = c * (1 - .62 * st) + STREAK * .62 * st
-                c = c * (1 + .05 * noise(0 * x, z, 9, 45)) * (1 + .10 * noise(i * 1., k * .22, 1.3, q['seed'] + 9)) * (.74 if deep[i] > 9 or deep[j] > 9 else 1)
-            if i % 2: add(P[0], P[1], P[2], c); add(P[0], P[2], P[3], c)
-            else: add(P[0], P[1], P[3], c); add(P[1], P[2], P[3], c)
+            if ledge: c = LEDGE * R.uniform(.92, 1.04); c = SNOW if R.uniform() < .10 and P[0][2] > 2700 else c; K = [c] * 4
+            else: K = [A0[i] * dk[i], A0[j] * dk[j], A1[j] * dk[j], A1[i] * dk[i]]
+            for t in (((0, 1, 2), (0, 2, 3)) if i % 2 else ((0, 1, 3), (1, 2, 3))): add(P[t[0]], P[t[1]], P[t[2]], np.array([K[o] for o in t]))
     # the head
     last = rows[-1]
     for f in (.66, .3, 0):
@@ -61,7 +60,7 @@ def tower(q):
 
 def crag():
     A = [tower(q) for q in massif.TOWERS.values()]; T = np.concatenate([a for a, _ in A]); col = np.concatenate([c for _, c in A]); n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); L = np.linalg.norm(n, axis=1); ok = L > .5; T, col, n = T[ok], col[ok], (n / np.maximum(L, 1e-9)[:, None])[ok]
-    e, m = massif.en(T[..., 0], T[..., 1]); z = T[..., 2] - 2000; ne, nn = massif.en(n[:, 0], n[:, 1]); V = np.dstack([e, z, -m]).reshape(-1, 3) / S; N = np.repeat(np.c_[ne, n[:, 2], -nn], 3, 0); assert np.abs(V).max() * SCALE < 32767, np.abs(V).max(); return packed(V, N, np.repeat(col, 3, 0)), (T, n, col)
+    e, m = massif.en(T[..., 0], T[..., 1]); z = T[..., 2] - 2000; ne, nn = massif.en(n[:, 0], n[:, 1]); V = np.dstack([e, z, -m]).reshape(-1, 3) / S; N = np.repeat(np.c_[ne, n[:, 2], -nn], 3, 0); assert np.abs(V).max() * SCALE < 32767, np.abs(V).max(); return packed(V, N, col.reshape(-1, 3)), (T, n, col.mean(1))
 
 
 def look(TT, path, dist=1250, eye=(0, 2310), W=1600, H=900, fov=64, up=14):
