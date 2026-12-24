@@ -1,5 +1,5 @@
 // Two more kinds of land (new regions 2, 22 Dec 2026), asked for in ENGINE_ROUTES like those of land-kinds.js:
-//   ground: { strata: { amount, colors: [grey, ochre, brown, pale], bedM, dip: [x, z] } }   Jebel Jais: limestone in level beds, clean bands at every distance
+//   ground: { strata: { amount, colors: [grey, ochre, brown, pale], bedM, dip: [x, z], scree } }   Jebel Jais: limestone in level beds, clean bands at every distance; scree: the loose ground between them in a colour of its own (Chicamocha: red), else the rock's grey
 //   ground: { tundra: { amount, poly: [x, z, r] } }                                         Denali: autumn's crimson, orange and gold in patches; poly: coloured volcanic slopes round a place (m from the start)
 //   under: { more: ['tundra'] }                                                             the dwarf birch, willow and blueberry that grow there, on the same patches
 // A route that asks for neither gets the ground's shader as before, to the letter.
@@ -10,7 +10,7 @@ import { fieldUniforms, FIELD_PARS, FIELD_GLSL, MORE_FIELDS } from './land-field
 const col = (h) => new THREE.Color(h);
 export const w2cUniforms = (p) => ({
   ...fieldUniforms(p),
-  ...(p.strata ? { uStrata: { value: new THREE.Vector4(p.strata.amount ?? 1, p.strata.bedM ?? 26, ...(p.strata.dip || [.03, -.045])) }, cBed: { value: (p.strata.colors || ['#8f8b84', '#a58a66', '#7a685a', '#b9ab95']).map(col) } } : {}),
+  ...(p.strata ? { uStrata: { value: new THREE.Vector4(p.strata.amount ?? 1, p.strata.bedM ?? 26, ...(p.strata.dip || [.03, -.045])) }, ...(p.strata.scree ? { cBedScree: { value: col(p.strata.scree) } } : {}), cBed: { value: (p.strata.colors || ['#8f8b84', '#a58a66', '#7a685a', '#b9ab95']).map(col) } } : {}),
   ...(p.tundra ? { uTundra: { value: p.tundra.amount ?? 1 }, uPoly: { value: new THREE.Vector3(...(p.tundra.poly || [0, 0, 0])) } } : {}),
 });
 
@@ -41,7 +41,7 @@ const TUNDRA_LATE = /* glsl */`
         float y = h / 21. + nm.r * 3.4 + nb.r * 6. + dot(p, vec2(.0023, .0031)), i = floor(y), f = smoothstep(.62, 1., fract(y)), a = mix(hash12(vec2(i, 4.)), hash12(vec2(i + 1., 4.)), f); vec3 rust = vec3(.300, .112, .050), och = vec3(.390, .235, .085), cream = vec3(.440, .350, .235), pur = vec3(.190, .140, .160), gry = vec3(.215, .205, .195); vec3 c = a < .5 ? mix(mix(rust, och, smoothstep(.20, .30, a)), cream, smoothstep(.43, .49, a)) : mix(mix(cream, pur, smoothstep(.50, .57, a)), mix(gry, rust, .45), smoothstep(.88, .96, a)); float l = dot(s.a, vec3(.333)) / .13; s.a = mix(s.a, c * clamp(l, .55, 1.35), k * .88); } }`;
 
 /** What makeGround adds for these uniforms: its key, declarations, what goes in before the rock and what after it. All empty for every other route. */
-export const w2cGround = (U) => ({ key: `${U.uStrata ? '-strata' : ''}${U.uTundra ? '-tundra' : ''}${U.uFieldA ? '-fields' : ''}`, pars: `${U.uStrata ? STRATA_PARS : ''}${U.uTundra ? TUNDRA_PARS : ''}${U.uFieldA ? FIELD_PARS : ''}`, open: `${U.uTundra ? TUNDRA_OPEN : ''}${U.uFieldA ? FIELD_GLSL : ''}`, late: `${U.uStrata ? STRATA_LATE : ''}${U.uTundra ? TUNDRA_LATE : ''}` });
+export const w2cGround = (U) => ({ key: `${U.uStrata ? '-strata' : ''}${U.cBedScree ? '-scree' : ''}${U.uTundra ? '-tundra' : ''}${U.uFieldA ? '-fields' : ''}`, pars: `${U.uStrata ? STRATA_PARS : ''}${U.cBedScree ? 'uniform vec3 cBedScree;' : ''}${U.uTundra ? TUNDRA_PARS : ''}${U.uFieldA ? FIELD_PARS : ''}`, open: `${U.uTundra ? TUNDRA_OPEN : ''}${U.uFieldA ? FIELD_GLSL : ''}`, late: `${U.uStrata ? (U.cBedScree ? STRATA_LATE.replace('vec3(1.10, 1.0, .87)', 'cBedScree / max(dot(cBedScree, vec3(.36, .36, .28)), .02)') : STRATA_LATE) : ''}${U.uTundra ? TUNDRA_LATE : ''}` });
 
 /** The same patches as the shader's fall(): [crimson, gold], 0–1. */
 const n1 = [0, 0, 0, 0], n2 = [0, 0, 0, 0];
