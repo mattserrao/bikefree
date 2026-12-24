@@ -55,6 +55,15 @@ def town(h, la, lo):
     r, m, side, road = (q.reshape(np.shape(h)) for q in W.near(la, lo)); k = S(27930, 27990, m) * S(29900, 29860, m) * (side == 1) * (r > 8) * S(66, 40, r); cap = road + .4 + np.maximum(r - 22, 0) * .14; return np.where(h > cap, h + (cap - h) * k, h)
 
 
+EASE = ((1150, 1690), (6230, 6860), (7440, 7980), (8540, 9560), (14780, 16240), (16290, 17300), (19140, 20700), (21400, 21600))
+
+
+def ease(h, la, lo):
+    """The inner bank outside the cliff no steeper than a grassy slope: from 40 degrees on the engine shades the ground in flat facets, like crumpled paper        pure"""
+    r, m, side, road = (q.reshape(np.shape(h)) for q in W.near(la, lo)); k = sum(S(a - 40, a + 30, m) * S(b + 40, b - 30, m) for a, b in EASE); k = np.minimum(k, 1) * (side == 1) * (r > 6) * S(120, 62, r); cap = road + np.maximum(r - 7.5, 0) * .74 + .3
+    return np.where(h > cap, h + (cap - h) * k, h)
+
+
 def dry(H):
     """The ponds round the finish filled in: at dusk they shone like lamps beside the arch."""
     L = H['lakes']; out = [q for q in L['list'] if math.hypot((q['lat'] - FINISH[0]) * 111320, (q['lon'] - FINISH[1]) * 92400) < 9000]; ids = {q['id'] for q in out}; L['rle'] = [0 if i % 2 == 0 and v in ids else v for i, v in enumerate(L['rle'])]; L['list'] = [q for q in L['list'] if q['id'] not in ids]; return out
@@ -65,7 +74,7 @@ def filled(h, la, lo, ponds):
     return h
 
 
-shape = lambda h, la, lo: town(table(harbour(peak(np.array(h, float), *(np.broadcast_to(q, np.shape(h)) for q in (la, lo))), *(np.broadcast_to(q, np.shape(h)) for q in (la, lo))), *(np.broadcast_to(q, np.shape(h)) for q in (la, lo))), *(np.broadcast_to(q, np.shape(h)) for q in (la, lo)))
+shape = lambda h, la, lo: ease(town(table(harbour(peak(np.array(h, float), *(np.broadcast_to(q, np.shape(h)) for q in (la, lo))), *(np.broadcast_to(q, np.shape(h)) for q in (la, lo))), *(np.broadcast_to(q, np.shape(h)) for q in (la, lo))), *(np.broadcast_to(q, np.shape(h)) for q in (la, lo))), *(np.broadcast_to(q, np.shape(h)) for q in (la, lo)))
 
 if __name__ == '__main__':
     p = os.path.join(ROOT, 'routes/scenes/chapmans-far.json'); F = json.load(open(p)); G = Grid(os.path.join(ROOT, 'routes/scenes/chapmans-terrain.grid.bin.gz'))

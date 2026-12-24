@@ -171,7 +171,34 @@ def pool(far):      # a tidal pool: a low sea wall round still water, steps at t
     return m
 
 
-KIT = {**{f'cp_kranscut_wornrock{c}': cut(40 + i) for i, c in enumerate('abcd')}, 'cp_kransroof_wornrocka': gallery(51), 'cp_kransroof_wornrockb': gallery(52), 'cp_kranshang_wornrock': gallery(53, .6), 'cp_kranstier_wornrocka': crag(61), 'cp_kranstier_wornrockb': crag(62, 24, 1.8, 12), **{f'cp_kransround_wornrock{c}': boulder(70 + i, *q) for i, (c, q) in enumerate(dict(a=(3.6, 2.7, 3.1), b=(2.6, 2.7, 2.4), c=(1.7, 1.1, 1.4), d=(5.0, 3.1, 3.7), e=(.95, .65, .8)).items())}, 'cp_whale': whale, 'cp_kransseal_wornrock': seals, 'cp_sailwing': wing, 'cp_sailwingb': lambda f: wing(f, '#2f9fb4', '#f2b92e'), 'cp_kranspool_wornrock': pool}
+def battery(far):      # an old gun battery: a half-round breastwork of rough stone, three iron guns on stone beds; front (the sea) -z
+    m = M(16); S1, S2, CAPS, IRON = '#a39a8b', '#8e8577', '#c3baa8', '#33373a'; r = m.R; n = (18, 12, 7)[far]
+    for i in range(n):
+        a, b = math.pi * (1.06 + .88 * i / n), math.pi * (1.06 + .88 * (i + 1) / n); am = (a + b) / 2; gun = any(abs(am - math.pi * g) < .10 for g in (1.25, 1.5, 1.75)); L = 9 * (b - a) * 1.05
+        m.box(math.cos(am) * 9, -1.6, math.sin(am) * 9, L, 2.1 if gun else 3.0, 1.5, (S1, S2)[i % 2], yaw=math.pi / 2 - am)
+        if not gun: m.box(math.cos(am) * 9, 1.4, math.sin(am) * 9, L * 1.02, .22, 1.7, CAPS, yaw=math.pi / 2 - am)
+    for g in (1.25, 1.5, 1.75):
+        a = math.pi * g; dx, dz = math.cos(a), math.sin(a); k = (8, 5, 3)[far]
+        m.box(dx * 6.2, -1.2, dz * 6.2, 1.7, 1.75, 3.4, CAPS, yaw=math.pi / 2 - a)
+        for w in (-1, 1): m.box(dx * 6.1 - dz * .46 * w, .5, dz * 6.1 + dx * .46 * w, .2, .8, 2.0, '#5b3d2a', yaw=math.pi / 2 - a)
+        for t in range(k): m.box(dx * (4.9 + (t + .5) * 3.4 / k), 1.1 + .30 * (t + .5) / k, dz * (4.9 + (t + .5) * 3.4 / k), .62 - .2 * t / k, .62 - .2 * t / k, 3.4 / k * 1.02, IRON, yaw=math.pi / 2 - a)
+    return m
+
+
+def ruin(far):      # a blockhouse without its roof: four walls of rough stone, broken along the top, door and gun slits
+    m = M(17); r = m.R; W, D, T = 9.5, 7.0, .75; C = ('#a59c8c', '#948a7a', '#b3aa98'); q = (1, 1, 2)[far]
+    def wall(x0, z0, x1, z1, holes, tall):
+        L = math.hypot(x1 - x0, z1 - z0); yaw = -math.atan2(z1 - z0, x1 - x0); n = max(4, int(L / 1.15) // q)
+        for i in range(n):
+            t = (i + .5) / n; x, z = x0 + (x1 - x0) * t, z0 + (z1 - z0) * t; top = tall(t) + r.uniform(-.22, .22); h = next(((a, b) for c, a, b in holes if abs(t - c) < .5 / n + .01), None); col = C[r.integers(3)] if hasattr(r, 'integers') else C[i % 3]
+            if h: m.box(x, -1.8, z, L / n * 1.03, 1.8 + h[0], T, col, yaw=yaw); top > h[1] + .3 and m.box(x, h[1], z, L / n * 1.03, top - h[1], T, col, yaw=yaw)
+            else: m.box(x, -1.8, z, L / n * 1.03, 1.8 + top, T, col, yaw=yaw)
+    wall(-W / 2, -D / 2, W / 2, -D / 2, ((.2, 1.3, 2.4), (.5, 0, 2.3), (.8, 1.3, 2.4)), lambda t: 4.3 - 1.2 * t); wall(W / 2, -D / 2, W / 2, D / 2, ((.5, 1.3, 2.4),), lambda t: 3.0 - 1.4 * math.sin(t * 3)); wall(W / 2, D / 2, -W / 2, D / 2, (), lambda t: 2.4 + 1.9 * t); wall(-W / 2, D / 2, -W / 2, -D / 2, ((.5, 1.4, 2.5),), lambda t: 4.4)
+    if far < 2: [tuft(m, x, .0, z, k, far, BUSHD) for x, z, k in ((3.4, -4.3, 1.1), (-5.4, 2.0, 1.3), (1.0, .5, 1.2))]
+    return m
+
+
+KIT = {'cp_kransbattery_wornrock': battery, 'cp_kransruin_wornrock': ruin, **{f'cp_kranscut_wornrock{c}': cut(40 + i) for i, c in enumerate('abcd')}, 'cp_kransroof_wornrocka': gallery(51), 'cp_kransroof_wornrockb': gallery(52), 'cp_kranshang_wornrock': gallery(53, .6), 'cp_kranstier_wornrocka': crag(61), 'cp_kranstier_wornrockb': crag(62, 24, 1.8, 12), **{f'cp_kransround_wornrock{c}': boulder(70 + i, *q) for i, (c, q) in enumerate(dict(a=(3.6, 2.7, 3.1), b=(2.6, 2.7, 2.4), c=(1.7, 1.1, 1.4), d=(5.0, 3.1, 3.7), e=(.95, .65, .8), f=(3.0, 3.1, 3.4), g=(3.1, 2.2, 2.5), h=(1.5, 1.35, 1.7), i=(4.2, 3.6, 4.1), j=(.8, .8, .95), k=(2.0, 1.0, 1.2)).items())}, 'cp_whale': whale, 'cp_kransseal_wornrock': seals, 'cp_sailwing': wing, 'cp_sailwingb': lambda f: wing(f, '#2f9fb4', '#f2b92e'), 'cp_kranspool_wornrock': pool}
 
 if __name__ == '__main__':
     A = {}
