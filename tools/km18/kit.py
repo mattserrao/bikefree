@@ -130,26 +130,28 @@ def colibri(far):      # a garden where feeders hang for the hummingbirds: a ben
     for x in (-2.1, 0, 2.1): m.rod((x, 0, 0), (x, 2.35, 0), .055, .05, 7, G); [m.lathe(x, y, 0, [(.066, 0), (.066, .03)], 7, '#8a7a3c') for y in ((.5, 1.0, 1.5, 2.0) if far == 0 else ())]
     m.rod((-2.35, 2.33, 0), (2.35, 2.33, 0), .05, .05, 7, G); r = np.random.default_rng(4)
     for i, x in enumerate((-1.6, -1.0, -.45, .5, 1.1, 1.65)):
-        y = 1.62 + .1 * (i % 2); m.box(x, y + .26, 0, .012, 2.33 - y - .26, .012, IRON); m.lathe(x, y, 0, [(.10, 0, RED), (.11, .03, RED), (.06, .06, '#e8534a'), (.075, .10, '#e8534a'), (.075, .24, '#f3a59c'), (.03, .27, RED)], 9 if far == 0 else 6, RED)
+        y = 1.62 + .1 * (i % 2); m.box(x, y + .26, 0, .012, 2.33 - y - .26, .012, IRON); m.lathe(x, y, 0, [(.10, 0, RED), (.11, .03, RED), (.06, .06, '#e8534a'), (.075, .10, '#e8534a'), (.085, .24, '#f3a59c'), (.03, .27, RED)], 9 if far == 0 else 6, RED)
         if far < 2:      # two at each: a green back, a pale throat, wings held out, the bill to the glass
             for s in ((-1, 1) if i % 2 else (1,)):
-                bx, by, c = x + s * .24, y + .05 + .03 * s, ('#1f9a62', '#1b7fa0', '#6a3fa0')[(i + s) % 3]; m.rod((bx + s * .09, by - .05, 0), (bx - s * .03, by + .035, 0), .012, .032, 6, c); m.ball(bx - s * .045, by + .055, 0, .03, c, 6); m.rod((bx - s * .07, by + .05, 0), (bx - s * .13, by + .02, 0), .006, .002, 4, IRON); m.quad((bx, by + .03, .02), (bx + s * .06, by + .10, .15), (bx + s * .11, by + .07, .13), (bx + s * .04, by + .01, .02), '#7f8a86', both=True); m.quad((bx, by + .03, -.02), (bx + s * .06, by + .10, -.15), (bx + s * .11, by + .07, -.13), (bx + s * .04, by + .01, -.02), '#7f8a86', both=True)
+                bx, by, c, B = x + s * .42, y + .10 + .05 * s, ('#1f9a86', '#1b7fd0', '#8a3fc0')[(i + s) % 3], 2.3; m.rod((bx + s * .09 * B, by - .05 * B, 0), (bx - s * .03 * B, by + .035 * B, 0), .02, .07, 6, c); m.ball(bx - s * .045 * B, by + .055 * B, 0, .065, c, 7); m.ball(bx - s * .02 * B, by + .02 * B, -.045, .045, '#f2efe6', 6); m.rod((bx - s * .07 * B, by + .05 * B, 0), (bx - s * .13 * B, by + .02 * B, 0), .013, .005, 4, IRON); m.quad((bx, by + .03, .02), (bx + s * .06 * B, by + .10 * B, .15 * B), (bx + s * .11 * B, by + .07 * B, .13 * B), (bx + s * .04 * B, by + .01 * B, .02 * B), '#a9d8d0', both=True); m.quad((bx, by + .03, -.02), (bx + s * .06 * B, by + .10 * B, -.15 * B), (bx + s * .11 * B, by + .07 * B, -.13 * B), (bx + s * .04 * B, by + .01 * B, -.02 * B), '#a9d8d0', both=True)
     for x, z, n, s in ((-2.5, .5, 9, 1), (2.6, .4, 9, 2), (0, .9, 7, 3)): flowers(m, x, z, .75, n, (RED, ORA, YEL), s, far)
     m.box(1.55, .40, 1.62, 1.5, .06, .4, WOOD); m.box(1.55, .5, 1.84, 1.5, .4, .05, WOOD); [m.box(x, 0, 1.62, .07, .4, .36, WOODD) for x in (.95, 2.15)]; return m
 
 
-def perezoso(far):      # front −z: a sloth on the pale trunk of a yarumo, one arm out along a bough, looking at the road
-    m = M(12); bark, FUR, FURD, FACE = '#b9b3a2', '#6f5a3c', '#4a3b27', '#d8c49a'; m.rod((0, -.6, 0), (.12, 6.2, .05), .17, .12, 10 if far == 0 else 6, bark)
-    if far < 2: [m.lathe(.12 * y / 6.2, y, .05 * y / 6.2, [(.178 - .008 * y, 0), (.178 - .008 * y, .03)], 10, '#8f8a7a') for y in np.arange(.4, 6, .42)]
-    m.rod((.10, 4.35, .03), (1.75, 5.1, -.25), .075, .05, 7, bark); m.rod((.11, 5.6, .04), (-1.2, 6.5, .3), .07, .04, 7, bark); m.rod((.12, 6.1, .05), (.5, 7.2, .2), .09, .04, 7, bark)
-    for cx, cy, cz, s in ((1.8, 5.25, -.25, 1), (-1.25, 6.65, .3, 2), (.5, 7.35, .2, 3), (.0, 7.0, .4, 4)):      # the leaves: open hands on long stalks
+def perezoso(far):      # front −z: a sloth hanging under a yarumo's bough, his pale masked face to whoever comes up the road; +x reaches over the verge
+    m = M(12); bark, FUR, FURD, FACE = '#a39c8a', '#8a6b45', '#5d452b', '#ecd9b0'; m.rod((0, -.6, 0), (.10, 6.4, .05), .17, .11, 10 if far == 0 else 6, bark)
+    if far < 2: [m.lathe(.10 * y / 6.4, y, .05 * y / 6.4, [(.178 - .008 * y, 0), (.178 - .008 * y, .03)], 10, '#857f70') for y in np.arange(.4, 6.2, .42)]
+    m.rod((.05, 3.75, .02), (1.3, 4.05, 0), .085, .07, 8, bark); m.rod((1.3, 4.05, 0), (2.5, 4.5, .05), .07, .045, 7, bark); m.rod((.09, 5.6, .04), (-1.2, 6.5, .3), .07, .04, 7, bark); m.rod((.10, 6.2, .05), (.5, 7.3, .2), .08, .04, 7, bark)
+    for cx, cy, cz, s in ((2.6, 4.65, .05, 1), (-1.25, 6.65, .3, 2), (.5, 7.45, .2, 3), (.0, 7.1, .4, 4)):      # the leaves: open hands on long stalks
         for k in range(3 if far < 2 else 2):
             a = k * 2.1 + s; hx, hz, hy = cx + math.cos(a) * .55, cz + math.sin(a) * .55, cy + .18; m.rod((cx, cy - .05, cz), (hx, hy, hz), .02, .012, 4, '#8a6a4a')
             for j in range(8 if far == 0 else 5): b = j / (8 if far == 0 else 5) * 6.283; cards(m, [(hx, hy, hz), (hx + math.cos(b) * .34, hy + .05, hz + math.sin(b) * .34), (hx + math.cos(b) * .62, hy - .16, hz + math.sin(b) * .62)], [.03, .11, .03], ['#4d7a3a', '#6b9a4a', '#7fa85a'])
-    S = 10 if far == 0 else 7; y = 3.55      # the animal hugs the trunk on the road's side, below the bough
-    m.ball(.08, y, -.30, .30, FUR, S, sy=1.45); m.ball(.08, y - .05, -.43, .22, FURD, S, sy=1.5); m.ball(.13, y + .56, -.36, .19, FUR, S); m.ball(.14, y + .55, -.47, .135, FACE, S)
-    if far < 2: [m.ball(.14 + s * .06, y + .57, -.585, .024, '#201810', 6) or m.rod((.14 + s * .045, y + .58, -.592), (.14 + s * .11, y + .53, -.562), .026, .018, 5, FURD) for s in (-1, 1)]; m.ball(.14, y + .51, -.60, .032, '#3a2a20', 6)
-    for a, b, c in (((.28, y + .32, -.30), (.62, y + .72, -.24), (.85, y + 1.12, -.10)), ((-.14, y + .30, -.30), (-.32, y + .62, -.12), (-.12, y + .80, .14)), ((.26, y - .32, -.28), (.42, y - .52, -.10), (.20, y - .60, .14)), ((-.12, y - .34, -.28), (-.30, y - .56, -.10), (-.08, y - .62, .14))): m.rod(a, b, .095, .08, 7, FUR); m.rod(b, c, .08, .05, 7, FURD)
+    S = 12 if far == 0 else 8; k = np.linspace(0, 1, 7 if far == 0 else 4)      # his body a hammock between four long arms
+    for i, u in enumerate(k): m.ball(.55 + 1.05 * u, 3.30 - .16 * math.sin(u * math.pi), -.02, .23 + .09 * math.sin(u * math.pi), (FUR, FURD)[i % 2 if far == 0 else 0], S, sy=.95)
+    for x, z, X in ((.62, -.12, .42), (.70, .14, .60), (1.42, -.14, 1.30), (1.52, .14, 1.66)): y = 3.78 + .24 * (X - .05); m.rod((x, 3.36, z), ((x + X) / 2 + .05, 3.68, z * 1.5), .085, .075, 7, FUR); m.rod(((x + X) / 2 + .05, 3.68, z * 1.5), (X, y + .10, z * .3), .075, .05, 7, FURD)
+    hx, hy, hz = 1.80, 3.22, -.18; m.ball(hx, hy, hz, .235, FUR, S); m.ball(hx, hy - .01, hz - .10, .185, FACE, S)      # the head, let hang, turned to the road below
+    for s in (-1, 1): m.ball(hx + s * .085, hy + .03, hz - .245, .062, FURD, 7, sy=.7); m.ball(hx + s * .078, hy + .035, hz - .292, .026, '#15100b', 6)
+    m.ball(hx, hy - .045, hz - .285, .045, '#33241a', 7); m.quad((hx - .075, hy - .105, hz - .272), (hx + .075, hy - .105, hz - .272), (hx + .05, hy - .128, hz - .268), (hx - .05, hy - .128, hz - .268), '#5d452b', both=True)
     return m
 
 

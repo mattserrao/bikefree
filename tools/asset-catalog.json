@@ -32875,8 +32875,8 @@
    "kit": "models/km18/valle.json",
    "kind": "other",
    "lods": [
-    2600,
-    1388,
+    2978,
+    1766,
     812
    ],
    "format": "bikefree-scenery-1",
@@ -32950,9 +32950,9 @@
    "kit": "models/km18/valle.json",
    "kind": "other",
    "lods": [
-    1846,
-    1318,
-    718
+    2832,
+    1624,
+    1152
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -72556,9 +72556,11 @@
    "folder": "roadside",
    "exports": [
     "PAINTS",
+    "GROUNDS",
     "layout",
     "endWall",
     "rowEnds",
+    "openSide",
     "Murals"
    ],
    "desc": "A painted wall along the road: birds, leaves, hills, a sun and riders in flat bright paint, drawn here and belonging to nobody else. [km18 treatment, 24 Dec 202",

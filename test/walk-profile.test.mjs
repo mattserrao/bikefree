@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { WalkProfile, standing } from '../js/world/toolbox/roadside/walk-profile.js';
-import { layout, rowEnds, endWall } from '../js/world/toolbox/roadside/murals.js';
+import { layout, rowEnds, endWall, openSide } from '../js/world/toolbox/roadside/murals.js';
 import { kiteShape } from '../js/world/toolbox/effects/kites.js';
 import { crumpled } from '../js/world/toolbox/roadside/andenes.js';
 
@@ -26,3 +26,7 @@ test('an apron over a bank is left out, one on level ground is laid', () => {
   assert.equal(crumpled(() => 10, 3, 6, 10.1, .16), false); assert.equal(crumpled((i, j) => 10 + j, 3, 6, 10, .16), true); assert.equal(crumpled((i, j) => 10 + (i === 1 && j === 1 ? .5 : 0), 3, 6, 10, .16), true); assert.equal(crumpled((i) => 10 + i * .3, 3, 6, 10.4, .16), false);
 });
 test('a kite is whole triangles', () => { assert.equal(kiteShape(1.5).length % 3, 0); });
+test('the wedge under a shed roof is found, a flat parapet has none', () => {
+  const P = []; for (const s of [-1, 1]) { for (const z of [0, 8]) for (const y of [-1.6, 3.3]) P.push(s * 3.9, y, z); P.push(s * 4.1, 3, -1, s * 4.1, 3.1, -1, s * 4.1, 4.2, 8, s * 4.1, 4.3, 8); }
+  const o = openSide(P, 7.8); assert.ok(o && o.z1 === 8 && o.wall === 3.3 && o.back > 4.1 && o.front < 3.3); assert.equal(openSide(P.map((v, i) => (i % 3 === 1 && v > 3 ? 3.3 : v)), 7.8), null);
+});

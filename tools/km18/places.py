@@ -15,13 +15,13 @@ def apply(S):
     for b in S['boards']:
         if b.get('title') == 'Mirador de Cali': b.update(atM=MIRADOR - 500)
     P += [put('as_banca', m, 'right', 8.2, rot=180, roadYM=.1, keep=True) for m in (MIRADOR - 14, MIRADOR + 3, SECOND - 5, SECOND + 5)]
-    P += [put('kv_tinto', MIRADOR - 22, 'right', 6.7, rot=10, roadYM=.1, keep=True), put('as_moto', MIRADOR + 21, 'right', 6.2, facing='along', rot=12, roadYM=.1, keep=True), put('as_moto', MIRADOR + 23, 'right', 6.3, facing='along', rot=-9, roadYM=.1, keep=True)]
+    P += [put('kv_tinto', MIRADOR + 25, 'right', 6.7, rot=10, roadYM=.1, keep=True)]
     # what belongs where it is (the finish street, the race's things, the grottoes): not for settle.py to move
     for q in P:
         if q.get('atM', 0) > 16560 or q['asset'] in ('as_gruta', 'as_llantas', 'as_mulata', 'as_mirador', 'as_torre', 'as_torre_at'): q['keep'] = True
     P.append({**next(q for q in P if q['asset'] == 'as_puente'), 'asset': 'kv_talud', 'clearM': 21, 'keep': True})      # grass on the footbridge's bank
     # San Ignacio: the long wall painted from end to end
-    w = S['roadWalls'][0]; w.update(graffiti=0); S['murals'] = [{'fromM': w['fromM'] + .4, 'toM': w['toM'] - .4, 'side': 'left', 'offM': 3.5 + w['offM'], 'heightM': w['heightM'] - .05, 'footM': .22, 'seed': 5, 'words': ['CALI', 'KM 18', '¡SUBE!']}, {'ends': True, 'seed': 3}]
+    w = S['roadWalls'][0]; w.update(graffiti=0); S['roadWalls'].append({'fromM': 62, 'toM': 116, 'side': 1, 'offM': 3.6, 'heightM': 2.9, 'graffiti': 0, 'seed': 4}); S['murals'] = [{'fromM': w['fromM'] + .4, 'toM': w['toM'] - .4, 'side': 'left', 'offM': 3.5 + w['offM'], 'heightM': w['heightM'] - .05, 'footM': .22, 'seed': 5, 'words': ['CALI', 'KM 18', '¡SUBE!']}, {'fromM': 62.4, 'toM': 115.6, 'side': 'right', 'offM': 7.1, 'heightM': 2.85, 'footM': .2, 'seed': 11, 'words': ['¡VAMOS!', 'SANTA RITA']}, {'ends': True, 'seed': 3}]      # (and one behind the crowd at the start, where a bare bank stood)
     # Vista Hermosa: a street pitch on the level ground by the road; higher up a fruit stand where the pastures begin, another at the last houses before the forest
     P += [put('kv_porteria', 4536, 'right', 9.0, facing='along', rot=0, keep=True), put('kv_porteria', 4558, 'right', 9.0, facing='along', rot=180, keep=True), put('as_frutas', 7560, 'right', 6.4, clearM=4, keep=True), put('as_moto', 7568, 'right', 6.4, facing='along', rot=8, keep=True), put('kv_arepas', 11360, 'right', 6.4, clearM=4, keep=True), put('as_moto', 11368, 'right', 6.6, facing='along', rot=-10, keep=True)]
     # El Saladito: a chiva stopped before the shops, a grill, the fruit stand that was there
@@ -32,6 +32,8 @@ def apply(S):
     # fewer kinds at one spot (each costs three draws along the whole view): the rare ones give their share to their neighbours
     Z = S['vegetation']['zones']; Z['bands'][1]['mix'] = {'guamo': .24, 'yarumo': .2, 'encenillo': .2, 'roble': .16, 'guadua': .2}; Z['town'] = {'mango': .32, 'platano': .24, 'palma': .16, 'guamo': .18, 'guayacan': .06, 'gualanday': .04}
     # the cloud forest: a garden for hummingbirds, a sloth
-    P += [put('kv_colibri', 12620, 'left', 7.2, clearM=9, roadYM=-.3, keep=True), put('kv_perezoso', 14060, 'right', 6.4, rot=-45, scale=1.45, clearM=6, overRoad=True, keep=True)]      # (overRoad: his bough may reach over the verge)
+    P += [put('kv_colibri', 12620, 'left', 8.0, rot=-48, scale=1.45, clearM=14, roadYM=-.3, overRoad=True, keep=True), put('kv_perezoso', 14060, 'right', 8.0, rot=62, scale=1.5, clearM=6, overRoad=True, keep=True)]      # (overRoad: his bough may reach over the verge)
+    P += [put('as_frutas', 8388, 'right', 6.6, clearM=23, roadYM=-.3, keep=True), put('as_mesas', 8396, 'right', 8.4, roadYM=-.4, keep=True)]      # (in place of a blank grey wall by the road)
+    S['poles']['gaps'] = [[12010, 12190]]      # no wires across the waterfall
     # km 16.43: a blank white house stood in the crowd's back; a restaurant with its tables takes the place
     P += [put('as_restaurante', 16436, 'right', 15.5, clearM=15, keep=True)]

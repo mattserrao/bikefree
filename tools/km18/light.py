@@ -6,6 +6,6 @@ VIEWS = [      # where the camera turns to the open side: the city below at km 6
 def apply(S):
     S['weather']['mist'] = {'fromM': -3000, 'rampM': 1000, 'toM': 5500, 'fadeM': 950, 'amount': .6}
     S['weather']['labels']['clear'] = 'Morning fog, clearing'
-    S['cloudSea'] = {'topM': 1165, 'reliefM': 95, 'cover': .56, 'power': .72, 'windMps': 3, 'windDeg': 70, 'lit': '#fff3e2', 'shade': '#8fa4bd', 'rim': '#ffe6bf', 'visibilityM': 52000, 'reachM': 60000, 'nearM': 12000, 'aboveM': [1352, 1388], 'riseM': [1600, 1960, 1740]}
+    S['cloudSea'] = {'topM': 1225, 'reliefM': 115, 'cover': .72, 'power': .72, 'windMps': 3, 'windDeg': 70, 'lit': '#fff3e2', 'shade': '#8fa4bd', 'rim': '#ffe6bf', 'visibilityM': 52000, 'reachM': 60000, 'nearM': 12000, 'aboveM': [1352, 1388], 'riseM': [1600, 1960, 1810]}
     S['glances'] = [{'name': n, 'fromM': a, 'toM': b, 'lat': la, 'lon': lo, 'topM': 60, 'maxDeg': d, 'backM': 4, 'clearM': 160, 'wideDeg': 6, 'easeM': e} for n, a, b, la, lo, d, e in VIEWS]
     w = S['vegetation']['windows']; w['at'] = [6450, 6930, 7600, 8900, 9380, 12300, 13780]; w['downhillM'] = 220

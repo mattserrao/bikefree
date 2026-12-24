@@ -2671,12 +2671,12 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `za_windpomp` | kaap/swartberg.json | 495 / 344 / 248 | swartberg |
 | `kv_arepas` | km18/valle.json | 840 / 840 / 132 | routes/scenes/km18.json |
 | `kv_chiva` | km18/valle.json | 3016 / 1828 / 1226 | routes/scenes/km18.json |
-| `kv_colibri` | km18/valle.json | 2600 / 1388 / 812 | routes/scenes/km18.json |
+| `kv_colibri` | km18/valle.json | 2978 / 1766 / 812 | routes/scenes/km18.json |
 | `kv_domino` | km18/valle.json | 452 / 290 / 290 | routes/scenes/km18.json |
 | `kv_escuela` | km18/valle.json | 1852 / 972 / 892 | routes/scenes/km18.json |
 | `kv_iglesia` | km18/valle.json | 2536 / 1656 / 1512 | routes/scenes/km18.json |
 | `kv_musica` | km18/valle.json | 732 / 444 / 444 | routes/scenes/km18.json |
-| `kv_perezoso` | km18/valle.json | 1846 / 1318 / 718 | routes/scenes/km18.json |
+| `kv_perezoso` | km18/valle.json | 2832 / 1624 / 1152 | routes/scenes/km18.json |
 | `kv_porteria` | km18/valle.json | 304 / 200 / 76 | routes/scenes/km18.json |
 | `kv_talud` | km18/valle.json | 7294 / 862 / 58 | routes/scenes/km18.json |
 | `kv_tinto` | km18/valle.json | 1134 / 780 / 556 | routes/scenes/km18.json |
@@ -4967,7 +4967,7 @@ Map-owned modules (built for one map; their pieces are still usable through thei
 | `roadside/front-row.js` | `frontWithout` `frontSets` `boxOf` `planFrontRow` `frontMaterial` `FrontRow` | The front row (country routes): the regions' own houses (tools/blender/fronts → models/fronts/<set>.json, listed in ../city/front-models.js) in the |
 | `roadside/graph-roadside.js` | `chainEdges` `planClimbs` `planClimbSigns` `planVillageSigns` `planTrailMiles` `buildGraphRoadside` | Toolbox: a road-graph map's roadside signs, from its graph and a few lines of data ([maps port, 11 Dec] the Long Valley |
 | `roadside/guardrail.js` | `buildGuardrail` | Toolbox: post-and-rail guardrail along stretches of road (a scene's "roadside": [{ fromM, toM, side }]). |
-| `roadside/murals.js` | `PAINTS` `layout` `endWall` `rowEnds` `Murals` | A painted wall along the road: birds, leaves, hills, a sun and riders in flat bright paint, drawn here and belonging to nobody else. [km18 treatment, 24 Dec 202 |
+| `roadside/murals.js` | `PAINTS` `GROUNDS` `layout` `endWall` `rowEnds` `openSide` … | A painted wall along the road: birds, leaves, hills, a sun and riders in flat bright paint, drawn here and belonging to nobody else. [km18 treatment, 24 Dec 202 |
 | `roadside/paving.js` | `Paving` | [italy, 15 Dec] A town's paved ground (scene "paving": [{ fromM, toM, reachM, color, pattern }]): the lanes, squares and promenades |
 | `roadside/road-link.js` | `roadLink` | The street between a lap's end and its start, where the two lie apart on the same avenue (the finish looks up it). [paris treatment, 23 Dec 2026] |
 | `roadside/road-on.js` | `roadReallyEnds` `planRoadOn` `buildRoadOn` | The road goes on past a one-way stage's end. [route polish 4, 17 Dec 2026 — the owner, Crown Range: "The road just stops": 27 routes had 4 m of it] |
@@ -5186,7 +5186,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `roadStub` | lengthM, liftM, path, markings | the road drawn on past a one-way stage's end, its corridor cleared | 70 |
 | `coastRocks` |  | false: no shoreline rocks or sea stacks (an inland road) | 78 |
 | `seaStacks` | atM, offshoreM, widthM, heightM | coast: rocks offshore | 1 |
-| `poles` | side, spacingM, lateralM, fromM, toM, style, where | utility poles with wires, by houses and fields (where "all": all along); style: structures/utility-poles.js | 41 |
+| `poles` | side, spacingM, lateralM, fromM, toM, style, where, gaps | (gaps: [[fromM, toM]] none there) utility poles with wires, by houses and fields (where "all": all along); style: structures/utility-poles.js | 41 |
 | `towns` | name, fromM, toM, setbackM, spacingM, skip | villages facing the road (forest-edge layout) | 0 |
 | `camps` |  | lakeside camps, docks and boats | 1 |
 | `bridges` | fromM, toM, name, creek, arch, style, side, halfM, towers, anchors, hangerM, colors, piers, haunchM | bridges by distance; [norway] style "haunch": a box girder deepening to its piers [atM] under steel rails; [japan] style "strait": a great suspension bridge (structures/strait-bridges.js) — towers [{ atM, topM }], anchors [atM]; arch: open-spandrel concrete a… | 102 |
