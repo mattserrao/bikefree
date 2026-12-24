@@ -13,6 +13,7 @@ s = lambda a, b, fall, floor=1.3, **o: dict(fromM=a, toM=b, fall=fall, floorM=fl
 SLOPES = [s(2500, 4750, .10, startM=10), s(4300, 5450, .08), s(5900, 9000, .12, startM=10), s(8800, 11650, .16, startM=9), s(11500, 12700, .05),
           s(3225, 3425, .20, startM=8.5, reachM=220, easeM=50), s(4640, 5040, .27, startM=8.5, reachM=260, easeM=90), s(10440, 10735, .27, startM=8.5, reachM=240, easeM=70), s(7560, 8420, .20, startM=9, reachM=500), s(9120, 10260, .22, startM=8.5, reachM=400, easeM=160),
           s(12650, 14980, .19, startM=8.5, side='right', reachM=560), s(15000, 15700, .16, startM=9, side='right', reachM=420), s(16250, 16800, .16, startM=9, reachM=700),
+          *(s(a, b, .26, 2.7, startM=8, reachM=420, easeM=50, side=d) for a, b in ((17930, 18480), (18480, 18930)) for d in ('left', 'right')), *(s(18740, 18960, .30, 1.7, startM=16, reachM=300, easeM=40, side=d) for d in ('left', 'right')),      # (the skerries' knolls that hid the great bridge from km 17.8 on)
           s(20560, 20850, .30, 3.4, startM=8.5, reachM=300, easeM=70), s(19120, 19400, .22, 2.5, startM=7, reachM=260, easeM=40), s(19230, 19400, .2, 2.5, startM=7, reachM=260, easeM=40, side='right')]
 # the inlets, as (metres along, metres left of the road) from their heads out to the open sea: → width at the head, width at the mouth, bed
 INLETS = [([(3740, 175), (3430, 165), (3310, 160), (3080, 250)], 80, 130, -3), ([(4850, 150), (4870, 420), (4960, 800), (5020, 1250), (5000, 1750)], 95, 420, -4), ([(10655, 135), (10715, 330), (10650, 600), (10500, 950)], 100, 420, -4)]

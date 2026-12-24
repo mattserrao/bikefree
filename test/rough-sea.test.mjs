@@ -49,3 +49,9 @@ test('the guardrail joins only where asked; the road past the finish is kept by 
   assert.ok(S.mountainRoad.guardwalls.every((g) => g.joined)); assert.ok(S.afloat.filter((q) => q.kind === 'rotor').length >= 3);
   assert.match(src('js/world/toolbox/structures/mountain-road.js'), /whole \|\| c\.joined \? step/); assert.equal((src('js/engine/routes.js').match(/roadOn: true/g) || []).length, 1);
 });
+
+test('the soft verge, the quiet names and the herds\' reach are off unless a route asks', () => {
+  const src = (f) => readFileSync(new URL('../js/engine/' + f, import.meta.url), 'utf8');
+  assert.match(src('ground.js'), /o\.softVerge \?/); assert.match(src('adopt.js'), /own\?\.quiet\?\.test/); assert.match(src('props.js'), /own\?\.herdM/);
+  for (const k of ['softVerge:', 'herdM:', 'quiet:']) assert.equal(src('routes.js').split(k).length - 1, 1, k);
+});

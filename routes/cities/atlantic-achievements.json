@@ -28,15 +28,15 @@
    {
     "id": "storseis",
     "name": "Storseisundbrua",
-    "lat": 63.016817,
-    "lon": 7.354831,
+    "lat": 63.016545,
+    "lon": 7.354893,
     "r": 60
    },
    {
     "id": "geitoy",
     "name": "Geitøybrua",
-    "lat": 63.020218,
-    "lon": 7.384381,
+    "lat": 63.02029,
+    "lon": 7.384191,
     "r": 60
    }
   ],
@@ -44,8 +44,8 @@
    {
     "id": "finish",
     "name": "Finish, Averøy",
-    "lat": 63.012802,
-    "lon": 7.418873,
+    "lat": 63.012846,
+    "lon": 7.418645,
     "r": 40
    }
   ]

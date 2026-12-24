@@ -29,7 +29,7 @@ export function girderParts(b, { frameAt, ground }) {
   deck.sweep(F, () => [[-half, -.06], [half, -.06], [half, -.62], [half - .5, -.70], [-half + .5, -.70], [-half, -.62]]);      // the slab, its edge a hand's breadth under the road's
   for (const s of [-1, 1]) deck.sweep(F, () => [[s * half, .16], [s * (half - .42), .16], [s * (half - .42), -.1], [s * half, -.1]]);      // the kerbs the rails stand on
   deck.sweep(F, (i) => { const d = D[i] + .7, w = foot + Math.min(.9, d * .09); return [[-w - .55, -.68], [w + .55, -.68], [w, -1.15], [foot, -d], [-foot, -d], [-w, -1.15]]; });      // the box: a short bracket under the slab, sides that lean in to its foot
-  for (const m of b.piers) { const p = frameAt(m), big = (b.mainPiers || b.piers).includes(m), y1 = p.y - depthAt(m, b) - .5, y0 = Math.min(-3, ground(p.x, p.z) - 2), w = foot * 2 - .3, t = big ? 3.4 : 2.2; deck.box(p, 0, y0, y1, w, t, w * 1.12, t * 1.3); deck.box(p, 0, y0, Math.max(1.6, ground(p.x, p.z) + .8), w * 1.5, t * 2.1); }
+  for (const m of b.piers) { const p = frameAt(m), big = (b.mainPiers || b.piers).includes(m), y1 = p.y - depthAt(m, b) - .5, y0 = Math.min(-3, ground(p.x, p.z) - 2), w = foot * 2 - .3, t = big ? 3.4 : 2.2; deck.box(p, 0, y0, y1, w, t, w * 1.12, t * 1.3); deck.box(p, 0, y0, Math.min(y1 - .4, Math.max(1.6, ground(p.x, p.z) + .8)), w * 1.5, t * 2.1); }
   const o = half - .21; for (const s of [-1, 1]) for (const [y, t] of [[.50, .04], [.80, .04], [1.16, .065]]) rails.sweep(F, () => [[s * o - t, y - t], [s * o + t, y - t], [s * o + t, y + t], [s * o - t, y + t]]);
   for (let m = a + 1; m < z; m += 2.5) { const p = frameAt(m); for (const s of [-1, 1]) rails.box(p, s * o, p.y + .1, p.y + 1.14, .1, .13); }
   return { deck: deck.geometry(), rails: rails.geometry() };
