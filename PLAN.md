@@ -4149,6 +4149,15 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.86.0 — Butte Valley, first pass (branch `butte-valley-test`, 24 Dec)
+
+The second and last route in the free-ride map Out West's place: 19.9 km, 159 m, one way, 10 km of it gravel, at sunset in June. Kanab, US 89 past the Three Sisters, gravel between the two Mittens, Merrick Butte, Totem Spire, Johnson Canyon, the finish on a movie street. Out West itself stays until this route is accepted.
+
+- `tools/kanab_scenes.py buttevalley`: `rocks(buttes=, street=)` stands the map's buttes where the road sees them (their rubble slopes reach 300 m, a mesa's 1,100 m: `test/buttevalley.test.mjs` keeps them off the road); canyon walls now end 130 m from any road.
+- `outwest-landmarks.js` `ow_frontier` with `drive: true`: only church, water tower and wagon; the street's houses are the old-town set `western`.
+- Horses and cattle at places of their own; two sprints, seven achievements, a jersey and socks; third stage of the Canyon Country tour.
+- Left for the polish: km 13.5–17 is the plainest part, little close to the road between the ranches, still windmill wheels, houses at the town's edge.
+
 ## v1.85.0 — Kanab Canyon, first pass (branch `kanab-test`, 24 Dec)
 
 The first of two routes in the free-ride map Out West's place: 16.1 km, 307 m, one way. Kanab's Main Street, US 89 over the range, three stone arches, four ranches, the canyon's walls, Hoodoo Rim, a tunnel with three windows, the finish beyond it. Out West itself stays until its second route (Butte Valley) is accepted.

@@ -224,6 +224,11 @@ ENGINE_ROUTES.kanab = { green: .16, rockKind: 'bedded', trees: { oak0: 'juniper'
   ground: { turf: '#8c7850', dry: '#a58a60', wood: '#86684a', soil: '#a3724f', rock: '#a0603f', rock2: '#8a4c34', gravel: '#a98468', town: [.35, .2] },
   bore: { fromM: 15480, toM: 15865, dark: .95, inM: 40, outM: 24 },
   under: { grass: .4, tall: .8, shrub: .5, sage: 1.9, fern: 0, flower: .8, agave: 0, stones: 1.1, shrubC: ['#6b7346', '#938f5a'], sageC: ['#7a8268', '#a4a688'], flowerC: ['#dcae2c', '#e2b93c', '#c99a30'] } };
+// [grid replacements, 24 Dec 2026] the same invented country at sunset in June: open valley floor, red sand, green cottonwoods
+ENGINE_ROUTES.buttevalley = { green: .14, rockKind: 'bedded', trees: { oak0: 'juniper', oak1: 'juniper', scots0: 'pinyon', scots1: 'pinyon', paloverde0: 'sugarmaple', paloverde1: 'sugarmaple' },
+  look: { label: 'June sunset', sun: [11, 288], veg: [.80, .74, .66], sky: 'low-fair', exp: .54, haze: 1.1, sat: 1.08, fill: 1.55, mist: .2, mistH: 20, lo: [.97, .98, 1.05], hi: [1.08, 1, .90] },
+  ground: { turf: '#8c7850', dry: '#a5815a', wood: '#86624a', soil: '#a86c4a', rock: '#a0583a', rock2: '#8a4632', gravel: '#ad7c5c', town: [.35, .2] },
+  under: { grass: .5, tall: .7, shrub: .4, sage: 1.6, fern: 0, flower: .7, agave: 0, stones: .9, shrubC: ['#66703f', '#8f8d58'], sageC: ['#7a8268', '#a4a688'], flowerC: ['#e2b93c', '#c86a4a', '#efe6cf'] } };
 // [shimanami treatment, 24 Dec 2026] Shimanami Kaidō: a clear April morning, the sun low over the first harbour, high enough at the finish to stand full on the white castle (ride-light.js); small fields of green barley, rape in flower and ploughed earth (land-fields.js); pale Yoshino cherries
 ENGINE_ROUTES.shimanami = { noPlace: (q) => q.asset === 'jp_uzu', green: .95, rockKind: 'granite', settle: true, softVerge: true, treesNear: .72, cardsM: 800, pieces: 9000, shade: { smallM: 3.2, far: 'LOD 1', near: 'Building detail|boulders|gables|board|chevron|gantries|Street|things', none: 'LOD 2|Birds|footings' },
   road: { grassy: .8 }, sea: { water: '#0c3552', shoal: '#2a7f86' }, trees: { sakura0: 'someiyoshino', sakura1: 'someiyoshino', yamazakura0: 'yamahana' },
