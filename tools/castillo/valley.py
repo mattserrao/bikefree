@@ -12,8 +12,8 @@ def apply(S, api):
     dead, gold, red, nire = ('lenga0',), ('lengaoro0', 'lengaoro1'), ('lengaroja0', 'lengaoro1', 'lengaroja1'), ('nire0',)
     old = [q for q in S['treeRows'] if q['species'][0].startswith('alamo')]      # (the ranches' poplars stay where they are, yellow now)
     S['treeRows'] = old + [
-        row(3020, 4400, 9.5, 'both', gold, 15, latToM=17, gap=.12), row(3020, 4400, 20, 'right', gold, 12, latToM=46, gap=.1),      # (the avenue; its left side thin farther out: the castle stands there)
-        row(4650, 5950, 12, 'both', dead, 17, latToM=90, gap=.1), row(6950, 8380, 12, 'both', dead, 12, latToM=80, gap=.1), row(860, 1260, 13, 'right', gold, 13, latToM=52, gap=.1), row(900, 1240, 16, 'left', nire, 30, latToM=50), row(4650, 8300, 13, 'both', nire, 44, latToM=60, gap=.15),
+        row(3020, 4400, 8.6, 'right', gold, 6.5, latToM=11, gap=.04), row(3450, 4400, 8.6, 'left', gold, 6.5, latToM=11, gap=.04), row(3020, 4400, 16, 'right', gold, 7, latToM=44, gap=.06), row(3460, 4400, 16, 'left', gold, 11, latToM=40, gap=.08),      # (the avenue; its left side thin farther out: the castle stands there)
+        row(4650, 5950, 12, 'both', dead, 17, latToM=90, gap=.1), row(6950, 8380, 12, 'both', dead, 12, latToM=80, gap=.1), row(860, 1260, 13, 'right', gold, 13, latToM=52, gap=.1), row(900, 1240, 16, 'left', nire, 30, latToM=50), row(4650, 5120, 13, 'both', nire, 44, latToM=60, gap=.15), row(5300, 8300, 13, 'both', nire, 44, latToM=60, gap=.15),
         row(9300, 9850, 10, 'both', red, 17, latToM=34, gap=.12), row(9850, 9950, 10, 'right', red, 17, latToM=34), row(9950, 11000, 10, 'both', red, 17, latToM=34, gap=.12), row(11000, 11950, 11, 'both', ('lengaroja0', 'lengaoro1'), 24, latToM=42, gap=.2)]
     S['treeTileM'] = 1280
     # the two great scars of the old fires: silver snags, low regrowth, grass, and over them the castle
@@ -36,6 +36,10 @@ def apply(S, api):
     for b in S['boards']: b['front'] = True
     # the church on level ground at the far end of the village (its corner hung a metre in the air); the house that stood in the other leg's lane gone; the village's edge lived in
     P[:] = [p for p in P if not (p['asset'] == 'pt_iglesia' or (p['asset'] == 'pt_casa' and p['atM'] == 62) or (p['asset'] == 'pt_mirador' and 11000 < p['atM'] < 11400))]
-    P += [put('pt_iglesia', 500, 'left', 28, clearM=12, unlessBuilt=9, keep=True), put('pt_mirador', 11186, 'left', 13, clearM=7, keep=True)]
+    P += [put('cs_iglesia', 500, 'left', 27, clearM=15, unlessBuilt=9, keep=True), put('pt_mirador', 11186, 'left', 13, clearM=7, keep=True)]
     P += [put(a, m, sd, l, clearM=10, unlessBuilt=9) for a, m, sd, l in (('pt_casa', 388, 'right', 16), ('pt_almacen', 424, 'right', 17), ('pt_casac', 462, 'right', 16), ('pt_casab', 566, 'right', 15), ('pt_casac', 592, 'left', 15), ('pt_galpon', 660, 'left', 24), ('pt_casa', 1040, 'right', 16), ('pt_casab', 1180, 'left', 16))]
     P += [put('pt_lenas', m, sd, 10.5, clearM=4, unlessBuilt=4) for m, sd in ((438, 'left'), (552, 'left'), (612, 'right'), (1066, 'right'))] + [put('pt_camioneta', m, sd, 7.4, clearM=3, facing='along') for m, sd in ((548, 'right'), (1024, 'right'))] + [put('pt_ovejas', 760, 'right', 16, clearM=6), put('pt_gaucho', 1310, 'left', 12, clearM=5)]
+    # the map's footpaths over the fields led nowhere; the lay-by's raised floor swallowed the crowd's feet
+    S['places'] = {**S['places'], 'lanes': False}; S['lookouts'] = []
+    # people at the sawmill; something of size on the long straight before El Arbolito
+    P += [put('pt_asado', 6582, 'right', 14, clearM=5, keep=True), put('pt_camioneta', 6627, 'right', 11, clearM=4, keep=True, rot=35), put('pt_galpon', 7440, 'right', 25, clearM=16), put('pt_molino', 7560, 'right', 17, clearM=5), put('pt_gaucho', 7620, 'left', 13, clearM=5), put('pt_ovejas', 7960, 'left', 15, clearM=6), put('pt_estancia', 8080, 'right', 24, clearM=15)]

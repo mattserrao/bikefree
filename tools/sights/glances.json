@@ -76,10 +76,12 @@
   {"name": "Cerro Castillo", "fromM": 1540, "toM": 1960, "lat": -46.04841, "lon": -72.06759, "topM": 930, "maxDeg": 20, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 95},
   {"name": "Cerro Castillo", "fromM": 3020, "toM": 3440, "lat": -46.04841, "lon": -72.06759, "topM": 930, "maxDeg": 42, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 95},
   {"name": "Cerro Castillo", "fromM": 4860, "toM": 5280, "lat": -46.04841, "lon": -72.06759, "topM": 930, "maxDeg": 37, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 95},
+  {"name": "Cerro Castillo", "fromM": 6400, "toM": 6660, "lat": -46.04841, "lon": -72.06759, "topM": 930, "maxDeg": 64, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90},
+  {"name": "Cerro Castillo", "fromM": 9190, "toM": 9460, "lat": -46.04841, "lon": -72.06759, "topM": 930, "maxDeg": 57, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90},
+  {"name": "Down over the hairpins", "fromM": 10450, "toM": 10660, "lat": -46.118484, "lon": -72.05837, "topM": -40, "maxDeg": 50, "backM": 4, "clearM": 110, "wideDeg": 3, "easeM": 80},
   {"name": "Cerro Castillo", "fromM": 12440, "toM": 12860, "lat": -46.04841, "lon": -72.06759, "topM": 930, "maxDeg": 24, "backM": 3, "clearM": 110, "wideDeg": 3, "easeM": 95},
   {"name": "Cerro Castillo", "fromM": 13180, "toM": 13700, "lat": -46.04841, "lon": -72.06759, "topM": 930, "maxDeg": 14, "backM": 3, "clearM": 110, "wideDeg": 3, "easeM": 110},
-  {"name": "Cerro Castillo", "fromM": 14060, "toM": 14500, "lat": -46.04841, "lon": -72.06759, "topM": 930, "maxDeg": 29, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 95},
-  {"name": "Down over the hairpins", "fromM": 10450, "toM": 10660, "lat": -46.118484, "lon": -72.05837, "topM": -40, "maxDeg": 50, "backM": 4, "clearM": 110, "wideDeg": 3, "easeM": 80}
+  {"name": "Cerro Castillo", "fromM": 14060, "toM": 14860, "lat": -46.04841, "lon": -72.06759, "topM": 930, "maxDeg": 52, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 95}
  ],
  "centralpark": [
   {

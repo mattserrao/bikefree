@@ -47,9 +47,9 @@ def snag(m):
     limb(m, [(0, -.6, 0), (.06, .5, 0), (-.02, 1.6, .04), (.10, 2.9, .05), (.34, 4.2, 0), (.30, 5.4, .10), (.62, 6.6, .06)], [.40, .28, .215, .185, .15, .11, .05], '#a29b8f', 12)
     for k in range(5): a = k * 1.26 + .4; limb(m, [(0, .25, 0), (.32 * math.cos(a), .05, .32 * math.sin(a)), (.62 * math.cos(a), -.35, .62 * math.sin(a))], [.17, .12, .05], SILVER_D, 6)
     for y, a, l in ((3.3, .4, 2.0), (3.9, 3.4, 2.3), (4.5, 1.9, 1.7), (5.0, 5.0, 1.6), (5.5, 2.9, 1.3), (5.9, .3, 1.1)): limb(m, [(.26, y, 0), (.26 + l * .45 * math.cos(a), y + .22, l * .45 * math.sin(a)), (.26 + l * .8 * math.cos(a + .2), y + .75, l * .8 * math.sin(a + .2)), (.26 + l * math.cos(a), y + 1.5, l * math.sin(a))], [.10, .07, .045, .012], '#a29b8f', 6)
-    for y in (2.35, 2.75, 1.9): blob(m, .02, y, -.18, .08, .13, .05, CHAR, 8, 6)      # (its holes)
-    K, RD = '#17171b', '#c8251c'; limb(m, [(.02, 2.50, -.36), (.03, 2.80, -.40), (.03, 3.06, -.38)], [.07, .135, .085], K, 10); blob(m, .03, 3.15, -.42, .10, .11, .12, RD, 12, 8); limb(m, [(.03, 3.22, -.36), (.03, 3.36, -.30), (.03, 3.40, -.20)], [.06, .04, .008], RD, 6); limb(m, [(.03, 3.15, -.34), (.03, 3.13, -.24)], [.028, .012], '#8f897e', 6); limb(m, [(.02, 2.55, -.44), (.02, 2.26, -.36)], [.06, .03], K, 6)
-    for q in (-1, 1): blob(m, .03 + q * .085, 3.17, -.46, .018, .02, .018, '#f2ead0', 6, 5); blob(m, .03 + q * .09, 2.72, -.48, .03, .12, .05, '#efece4' if q > 0 else K, 8, 6)
+    for y in (2.35, 2.75, 1.9): blob(m, .05, y - .75, -.185, .075, .12, .018, CHAR, 8, 6)      # (its holes)
+    K, RD = '#17171b', '#c8251c'; limb(m, [(.05, 2.50, -.27), (.07, 2.80, -.29), (.08, 3.06, -.29)], [.07, .135, .085], K, 10); blob(m, .08, 3.15, -.30, .10, .11, .12, RD, 12, 8); limb(m, [(.08, 3.22, -.32), (.08, 3.36, -.38), (.08, 3.40, -.46)], [.06, .04, .008], RD, 6); limb(m, [(.08, 3.15, -.22), (.10, 3.13, -.10)], [.028, .012], '#8f897e', 6); limb(m, [(.05, 2.55, -.27), (.04, 2.22, -.21)], [.06, .03], K, 6)
+    for q in (-1, 1): blob(m, .08 + q * .085, 3.17, -.33, .018, .02, .018, '#f2ead0', 6, 5); blob(m, .07 + q * .10, 2.72, -.33, .03, .12, .05, '#efece4' if q > 0 else K, 8, 6)
 
 
 def stones(seed, n):
@@ -65,8 +65,15 @@ def stones(seed, n):
 
 def chimney(m):
     """All that the great fires left of a settler's house: a stone chimney with its hearth, charred posts, a few beams."""
-    R = np.random.default_rng(6); n = (9, 6, 4)[m.l]
-    for k in range(n): y = 5.6 * k / n; h = 5.6 / n + .02; w = 1.75 - .95 * min(1, max(0, (y - 1.5) / 1.6)); m.box(.04 * math.sin(k * 3), y - (.5 if k == 0 else 0), 0, w, h + (.5 if k == 0 else 0), .95 + .10 * math.sin(k * 5), ('#8a837a', '#7a736b', '#958d82')[k % 3])
+    R = np.random.default_rng(6); y, k, u = -.45, 0, (1, 1.5, 2.4)[m.l]; m.box(0, -.5, .06, .62, 6.0, .55, '#5f5a53')
+    while y < 5.6:      # (field stones, course on course, no two alike)
+        w = 1.85 - 1.0 * min(1, max(0, (y - 1.4) / 1.5)); h = R.uniform(.30, .42) * u; q = max(2, round(w / (.44 * u))); k += 1
+        for i in range(q):
+            x = -w / 2 + w * (i + .5) / q
+            for z in (-.30, .34):
+                if z < 0 and abs(x) < .42 and y < 1.0: continue
+                blob(m, x + R.uniform(-.03, .03), y + h / 2, z, w / q * .74, h * .78, .40, ('#8a837a', '#756e66', '#9a9287', '#7f7567')[(i + k * 3) % 4], 7, 5, R.uniform(-.1, .1), .05, i + k, .05)
+        y += h
     m.box(0, .10, -.50, .95, .95, .14, '#231f1d'); m.box(0, 1.05, -.52, 1.35, .22, .30, '#6d5f50')
     for x, z, h, lean in ((-3.1, -2.4, 2.2, .1), (-3.2, 2.2, 1.3, -.15), (2.9, -2.5, .9, .2), (3.0, 2.3, 2.7, -.08), (0, -2.6, .6, 0)): limb(m, [(x, -.5, z), (x + lean * h * .5, h * .5, z), (x + lean * h, h, z + .1)], [.15, .13, .07], CHAR, 7)
     for a, b in (((-3.1, .22, -2.0), (1.0, .30, -3.2)), ((-1.2, .25, 2.3), (2.9, 1.0, 1.2)), ((-3.6, .2, .4), (-1.3, .32, 2.6))): limb(m, [a, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - .05, (a[2] + b[2]) / 2), b], [.14, .13, .10], CHAR if a[0] < -3.3 else SILVER_D, 7)
@@ -92,4 +99,25 @@ def snowpoles(m):
         for k in range(6): a, b = k * .48, (k + 1) * .48; tube(m, (x + l * a, a - (.5 if k == 0 else 0), 0), (x + l * b, b, 0), .055, .055, ('#d23a22', '#f0c52e')[k % 2], 7)
 
 
-KIT = {'cs_chimenea': chimney, 'cs_aserradero': sawmill, 'cs_manga': windsock, 'cs_balizas': snowpoles, 'cs_tronco': log(3, 6.4), 'cs_huemules': huemules, 'cs_carpintero': snag, 'cs_piedra': stones(2, 7), 'cs_piedrab': stones(11, 4)}
+def church(m):
+    """The village's church: weathered boards, a steep iron roof, a square tower over the door with a small spire, tall windows, steps and a swept path with a low fence."""
+    W_, T_, R_, G_ = '#e4dcc8', '#8a5a3c', '#8c3b2c', '#39464f'; m.box(0, -.8, 4.2, 7.4, 1.15, 12.4, '#8b857b'); m.box(0, .35, 4.2, 7, 4.0, 12, W_); n = 14
+    for s in (-1, 1):
+        for i in range(n): a, b = -2.2 + 12.8 * i / n, -2.2 + 12.8 * (i + 1) / n; m.quad((s * 4.1, 4.15, a), (0, 7.9, a), (0, 7.9, b), (s * 4.1, 4.15, b), rgb(R_) * (.90 + .14 * (i % 2)), both=True)
+    for z in (-1.8, 10.2): m.quad((-3.5, 4.35, z), (0, 7.55, z), (0, 7.55, z), (3.5, 4.35, z), W_, both=True)
+    for s in (-1, 1):
+        if m.l < 2: [m.box(s * 3.51, .35, -1.5 + k * .75, .05, 4.0, .07, '#cfc6b0') for k in range(16)]      # (battens over the joints of the boards)
+        for z in (.6, 3.2, 5.8, 8.4): m.box(s * 3.52, 1.55, z, .10, 1.9, .95, T_); m.box(s * 3.55, 1.65, z, .10, 1.7, .72, G_); m.box(s * 3.58, 2.45, z, .08, .07, .72, T_); m.box(s * 3.58, 1.65, z, .08, 1.7, .06, T_)
+    m.box(0, -.8, -2.6, 3.0, 9.4, 3.0, W_); m.box(0, 8.45, -2.6, 3.4, .22, 3.4, T_); Q = ((-1.75, -1.75), (1.75, -1.75), (1.75, 1.75), (-1.75, 1.75))
+    for a in range(4): p, q = Q[a], Q[(a + 1) % 4]; m.quad((p[0], 8.67, p[1] - 2.6), (0, 12.6, -2.6), (0, 12.6, -2.6), (q[0], 8.67, q[1] - 2.6), rgb(R_) * (.88 + .08 * a), both=True)
+    m.box(0, 12.4, -2.6, .10, 1.5, .10, '#3a3632'); m.box(0, 13.2, -2.6, .75, .10, .10, '#3a3632')
+    m.box(0, 6.2, -4.13, 1.1, 1.6, .08, T_); [m.box(0, 6.35 + k * .33, -4.17, .95, .16, .08, '#4a4038') for k in range(4)]      # (the bell's louvres)
+    for s in (-1, 1): m.box(s * 1.53, 6.2, -2.6, .08, 1.6, 1.1, T_); [m.box(s * 1.57, 6.35 + k * .33, -2.6, .08, .16, .95, '#4a4038') for k in range(4)]
+    m.box(0, .30, -4.14, 1.75, 2.75, .10, T_); m.box(0, .32, -4.19, 1.45, 2.5, .08, '#5e3524'); m.box(0, .32, -4.24, .05, 2.5, .04, '#2f1d15'); [m.box(s * .36, .55 + k * 1.15, -4.24, .48, .9, .04, '#764630') for s in (-1, 1) for k in (0, 1)]; m.box(0, 4.2, -4.14, .8, 1.3, .08, T_); m.box(0, 4.3, -4.18, .6, 1.1, .08, G_)
+    for s in (-1, 1): m.quad((s * 1.3, 3.1, -5.2), (0, 3.95, -5.2), (0, 3.95, -4.1), (s * 1.3, 3.1, -4.1), R_, both=True); m.box(s * 1.12, .1, -5.1, .13, 3.05, .13, T_)
+    for k in range(3): m.box(0, -.8, -4.6 - .42 * k, 2.6, 1.05 - .28 * k, .84, '#9a9388')
+    m.box(0, -.75, -10.4, 1.9, .82, 10.2, '#a89c84'); N = (26, 13, 7)[m.l]
+    for s in (-1, 1): [m.box(s * 1.5, -.3, -15.2 + k * 9.4 / N, .06, 1.1, .11, '#efeae0') for k in range(N)]; m.box(s * 1.5, .22, -10.6, .05, .09, 9.4, '#efeae0'); m.box(s * 1.5, .58, -10.6, .05, .09, 9.4, '#efeae0')
+
+
+KIT = {'cs_iglesia': church, 'cs_chimenea': chimney, 'cs_aserradero': sawmill, 'cs_manga': windsock, 'cs_balizas': snowpoles, 'cs_tronco': log(3, 6.4), 'cs_huemules': huemules, 'cs_carpintero': snag, 'cs_piedra': stones(2, 7), 'cs_piedrab': stones(11, 4)}
