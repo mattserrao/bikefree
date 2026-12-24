@@ -54,3 +54,6 @@ def apply(S, api):
     # an avalanche came down here: broken trunks and blocks among the grass
     P += [along(m, sd, l, a, rot=r, scale=s, clearM=3, y=-.3) for m, sd, l, a, r, s in ((11705, 'right', 13, 'mf_rock', 20, .7), (11728, 'left', 12, 'fc_log', 60, .8), (11752, 'right', 17, 'fc_log', 130, .9), (11768, 'left', 16, 'mf_rockb', 200, .7), (11790, 'right', 11.5, 'mf_rockb', 300, .6), (11812, 'left', 12, 'fc_log', 100, .8), (11834, 'right', 15, 'mf_rock', 170, .8), (11846, 'left', 17, 'mf_rock', 40, .7))]
     P += [along(m, sd, l, 'fc_mossrock', rot=r, scale=s, keep=True, y=-.6) for m, sd, l, r, s in ((1825, 'left', 13, 20, 1.1), (1839, 'left', 15, 200, 1.3), (1826, 'right', 14, 80, 1.2), (1840, 'right', 12.5, 310, .9))]
+    # beyond the tunnel: blocks fallen from the walls behind the people, and a cairn at the line
+    P += [along(m, sd, l, a, rot=r, scale=s, clearM=6, keep=True, y=-.9) for m, sd, l, a, r, s in ((17992, 'left', 17, 'mf_rock', 140, 1.5), (18044, 'right', 18, 'mf_rock', 20, 1.7), (18105, 'left', 18, 'mf_rockb', 250, 1.5), (18165, 'right', 19, 'mf_rock', 300, 1.6))]
+    P += [along(18302, 'right', 11.5, 'mf_cairn', rot=40, scale=1.4, keep=True), along(18304, 'left', 12, 'mf_rock', rot=110, scale=.7, clearM=3, keep=True, y=-.4)]
