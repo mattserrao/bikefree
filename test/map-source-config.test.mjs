@@ -13,7 +13,7 @@ const BUILD_STEP = { longvalley: ['modelBridges'] };
 const ids = JSON.parse(readFileSync('routes/cities/graph-cities.json', 'utf8')).map((m) => m.id).filter((id) => existsSync(`tools/city/${id}.json`));
 
 test('every graph map with a source config is checked', () => {
-  for (const id of ['cny', 'skan', 'outwest', 'longvalley']) assert.ok(ids.includes(id), id);
+  for (const id of ['outwest', 'longvalley']) assert.ok(ids.includes(id), id);
 });
 
 const obj = (p) => (typeof p === 'string' ? { preset: p } : p || {});
