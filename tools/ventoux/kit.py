@@ -115,6 +115,7 @@ def bed(m, x0, x1, y0, y1, zf, zb, r, col, top, fine):
 
 def ledge(far, seed=3, L=15, top=3.6, green=.8, pale=LIME):
     """Limestone cropping out of a bank: level beds of worn blocks one over another, each standing back from the one below and shorter than it, open joints between, fallen blocks at the foot. (Clean from the side too: no lid, it goes down in steps.)"""
+    pale = '#a89f8c' if green else pale      # (in the woods: weathered, not white)
     m = M(seed); r = np.random.default_rng(seed); y, k, z = -1.4, 0, -1.7; ph = r.uniform(0, 6, 4); side = r.choice((-1, 1)); fine = far == 0
     wave = lambda x: .34 * math.sin(x * .42 + ph[0]) + .22 * math.sin(x * .95 + ph[1]); n = max(3, round(top / .78)); heights = r.uniform(.5, 1.6, n); heights *= top / heights.sum(); heights[0] += 1.4
     for k, h in enumerate(heights):
