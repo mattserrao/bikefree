@@ -50,7 +50,7 @@
     "check:houses": "node tools/polish/house_check.mjs",
     "gallery:homes": "node tools/snap_homes.mjs",
     "qc:surfaces": "python3 tools/qc_surfaces.py",
-    "outwest:country": "${BLENDER_PY:-blender --background --python} tools/blender/outwest/country.py && python3 tools/outwest/country.py && python3 tools/outwest/landforms.py && python3 tools/qc_emptiness.py --map outwest",
+    "outwest:country": "${BLENDER_PY:-blender --background --python} tools/blender/outwest/country.py",
     "longvalley:build:noblender": "python3 tools/longvalley/world.py && node tools/build_map.mjs longvalley --offline",
     "scenes:check": "python3 tools/check_scene_scripts.py",
     "check": "node tools/build_network.mjs --check && node tools/build_routes.mjs --check && python3 tools/build_stadiums.py --check && python3 tools/check_scene_scripts.py",
@@ -72,5 +72,5 @@
     "us-atlas": "^3.0.1",
     "world-atlas": "^2.0.2"
   },
-  "version": "1.85.0"
+  "version": "1.87.0"
 }
