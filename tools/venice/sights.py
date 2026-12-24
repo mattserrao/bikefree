@@ -170,6 +170,11 @@ def arcade(far):
             m.lathe(x - p / 2, 0, -.16, [(.42, 0), (.36, .3), (.34, 5.4), (.5, 5.9)], 8, MARBLE); [m.lathe(x - p / 2, y, -.12, [(.26, 0), (.2, .2), (.19, 3.6), (.32, 4.0)], 7, MARBLE) for y in (6.7, 11.7)]; m.lathe(x, 5.4, 1.3, [(.05, 0), (.24, .1), (.28, .55), (.08, .7)], 6, '#ffe2ae', .95); m.lathe(x - p / 2, H + .9, .1, [(.3, 0), (.32, .5), (.1, .9), (.24, 1.2), (.02, 1.9)], 6, MARBLE)
     for y, h, d in ((6.1, .55, .5), (11.1, .5, .45), (16.4, 1.2, .7)): m.box(0, y, 0, W, h, 2 * d, ISTRIA)
     rail(m, -W / 2, W / 2, 6.6, -.2, far, .8, step=.45) if not far else None
+    def back():
+        for i in range(n):
+            x = -W / 2 + (i + .5) * p; [window(m, x, y, y + h, 1.5, True, 's', lamps(m, .2), frame=ISTRIA) for y, h in ((1.4, 2.4), (6.8, 2.5), (11.8, 2.4))]
+        m.box(0, 5.4, 0, W, .4, .3, ISTRIA); m.box(0, 16.2, 0, W, .7, .5, ISTRIA)
+    m.turned(back, 0, 12.02, 180)
     m.box(0, H, 7.5, W, 1.2, 9, TILE); return m
 
 

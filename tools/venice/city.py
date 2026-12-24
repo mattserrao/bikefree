@@ -27,7 +27,7 @@ class Grid:
     def keys(s, g): x0, y0, x1, y1 = g.bounds; return [(i, j) for i in range(int(x0 // 60), int(x1 // 60) + 1) for j in range(int(y0 // 60), int(y1 // 60) + 1)]
     def add(s, g): [s.c.setdefault(k, []).append(g) for k in s.keys(g)]
     def hit(s, g, tol=.35): return any(o.intersects(g) and o.intersection(g).area > tol for k in s.keys(g) for o in s.c.get(k, ()))
-G = Grid(); DRY = land.TOWNS
+RI = []; G = Grid(); DRY = land.TOWNS
 def reserve(poly): G.add(poly)
 def clear(g, road=5.3, wet=.05): return not G.hit(g) and ROAD.distance(g) > road and g.difference(DRY).area < g.area * wet
 
@@ -76,7 +76,7 @@ def lay():
     # ---- the sights first; what they need stays free
     def sight(a, p, f, W, D, grow=0, **o): put(a, p, f, **o); reserve(foot(p, f, W, D, grow))
     reserve(PIAZZA); reserve(squares()['burano'].buffer(-.5))
-    b = next(q for q in BR if q['kind'] == 'rialto'); u = way(b['m']); put('ri_ponte', at(b['m']), -u, y=QUAY + .02); reserve(LineString([tuple(at(m)) for m in np.arange(b['m'] - 74, b['m'] + 75, 4)]).buffer(11.6, cap_style=2))
+    b = next(q for q in BR if q['kind'] == 'rialto'); u = way(b['m']); put('ri_ponte', at(b['m']), -u, y=QUAY + .02); RI.append(LineString([tuple(at(m)) for m in np.arange(b['m'] - 74, b['m'] + 75, 4)]).buffer(11.6, cap_style=2)); reserve(RI[0])
     sight('sa_salute', SAL, (.10, 1), 98, 100, y=TOP - .1, scale=1.25); reserve(CAMPO); sight('gi_chiesa', (268, -566), (-.05, 1), 36, 62); sight('gi_campanile', (318, -640), (0, 1), 12, 12)
     sight('sm_basilica', (X1 + .3, 62), (-1, 0), 62, 59, y=TOP - .1); sight('sm_campanile', (0, 2), (0, 1), 17, 17, y=TOP - .1); sight('sm_ducale', (106, -114), (0, -1), 74, 64, y=TOP - .1)
     r = next(q for q in BR if q['name'] == 'Ponte dei Sospiri'); q = off(r['m'], -44); u = way(r['m']); put('sm_sospiri', q, -np.array((-u[1], u[0])), y=TOP - .4, scale=1.3)
@@ -129,6 +129,16 @@ def lay():
                 if abs(m - conv) < 6 or not land.ISLA.buffer(-5).contains(c) or not clear(c, 12, .01): continue
                 put('gd_vine', p, -np.array((way(m)[1], -way(m)[0])), y=TOP - .16)
     reserve(land.ISLA.buffer(-2).intersection(ROAD.buffer(90)))
+    # ---- fronts, not backs, on every shore the rider looks at over the water
+    n['shores'] = 0; done = unary_union([g.buffer(3) for g in land.SMALL])
+    for i, l in enumerate(shore(unary_union([land.VENICE, land.DORSO, land.MURANO]).difference(land.WATER).boundary.difference(done), ROAD.buffer(230))):
+        q = list(l.simplify(.8).coords)
+        for a, b_ in zip(q, q[1:]):
+            if math.dist(a, b_) < 9: continue
+            u = N8((b_[0] - a[0], b_[1] - a[1])); mx, my = (a[0] + b_[0]) / 2, (a[1] + b_[1]) / 2
+            for sd in (1, -1):
+                f = sd * np.array((u[1], -u[0]))      # out over the water
+                if not land.TOWNS.contains(Point(mx + f[0] * 3, my + f[1] * 3)) and land.TOWNS.contains(Point(mx - f[0] * 3, my - f[1] * 3)): P_ = [tuple(np.array(v) - f * 2.6) for v in (a, b_)]; n['shores'] += row(P_, sd, PAL if i % 2 else MIX, RED_, SZ, seed=90 + i, wet=.06, road=14)
     n['roofs'] = fill(SZ)
     print('  houses', n, 'in all', len(ITEMS)); return ITEMS
 

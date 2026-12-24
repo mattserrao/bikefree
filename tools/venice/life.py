@@ -71,7 +71,7 @@ def stand(api):
     beside('fi_lacemaker', 8566, 7.4, 'road', turn=-24, foot=True, scale=1.12); beside('st_pots', 8569, 8.1, 'road')
     # ---- the open corners between houses: a well, oleanders, benches, tables, a lamp, wherever the rider can see one
     from .city import G; from shapely.geometry import Polygon; seen = []
-    for m in np.arange(20, 15300, 8.5):
+    for m in np.arange(20, 15345, 8.5):
         for sd in (-1, 1):
             for d in (12.6, 19.5, 26.5):
                 p = off(m, sd * d); g = Point(*p).buffer(2.1)
@@ -108,6 +108,8 @@ def stand(api):
     for e, d, k in ((-13, -12, 'la_lamp'), (-13, -24, 'la_lamp'), (13, -12, 'la_lamp'), (13, -24, 'la_lamp'), (-17, -14, 'st_crates'), (-22, -20, 'st_oleander'), (-27, -13, 'st_cafe'), (-18, -28, 'st_bench'), (17, -16, 'st_oleander'), (21, -24, 'st_cafe'), (18, -30, 'st_crates')): beside(k, ar + e, d, 'road', foot=True, paint='#c9543a' if k == 'st_cafe' else None)
     for m in np.arange(10506, 10570, 6.5):
         for sd in (-1, 1): k = R.choice(['st_oleander', 'st_pots', 'st_cafe', 'st_crates', 'st_bench', 'st_oleander']); bridged(m, -9) or beside(k, m, sd * (10.6 + 3.4 * (int(m) % 2)), 'road', foot=True, paint=R.choice(['#f0e6d0', '#c9543a', '#2f7a7a']) if k == 'st_cafe' else None)
+    for m, sd, k in ((15312, 1, 'la_lamp'), (15312, -1, 'la_lamp'), (15322, 1, 'st_masks'), (15322, -1, 'st_masks'), (15330, 1, 'ba_gonfalon'), (15330, -1, 'ba_gonfalon')): beside(k, m, sd * 9.4, 'road', foot=k != 'ba_gonfalon')
+    for m, d, k in ((15304, 11, 'st_cafe'), (15310, 15, 'st_cafe'), (15318, 13.5, 'st_oleander'), (15312, 22, 'st_pozzo'), (15322, 20, 'st_cafe'), (15305, 21, 'st_oleander'), (15316, 28, 'st_market'), (15326, 28, 'st_oleander'), (15306, -10.5, 'st_oleander'), (15318, -11.5, 'st_cafe'), (15324, -15, 'st_oleander')): beside(k, m, d, 'road', foot=True, paint=['#c9543a', '#e2b04a', '#2f7a7a'][int(m) % 3] if k in ('st_cafe', 'st_market') else None)
     for m, d in ((10512, 19), (10528, -19), (10543, 18), (10520, -24)): beside('lg_nets', m, d, 'road', turn=12, y=TOP - .1)
     spots = []
     def free(p, r): return all(math.dist(p, q) > r + s for q, s in spots)
@@ -141,6 +143,8 @@ def apply(S, api):
     for i in range(8): line([f're_parade{i % 4}'], lane(a, b, 15 + 5 * (i % 2)), 2.6, offset=i * 105 + 20 * (i % 2), scale=1.25)
     for i in range(24): line([f're_racer{i % 6}'], lane(a, b, 27 + 5 * (i % 4)), 3.0 + .18 * (i % 5), offset=i * 35, scale=1.25)
     for i in range(5): line([f'sv_vela{i}'], lane(a, b, 62 + 9 * (i % 2)), 1.6, y=0, offset=i * 180, scale=1.1)
+    for i in range(9): line([f'sv_vela{(i * 5 + 1) % 6}'], lane(land.H_GI + 20, land.H1 - 20, 21 + 13 * (i % 4)), 1.5, y=0, offset=i * 92, scale=1.1)
+    for i in range(6): line([['bo_topo', 'bo_sandolo'][i % 2]], lane(land.H1 - 30, land.H_GI + 30, 15 + 6 * (i % 2)), 1.7, offset=i * 130, paints=[PAINT[i]])
     for i in range(4): line([['bo_topo', 'bo_sandolo', 'bo_taxi', 'bo_topo'][i]], lane(land.G1 + 20, land.GI - 20, 58 + 9 * i), 1.8, offset=i * 200, paints=[PAINT[i]])
     # ---- people: walkers by stretch, a crowd at the start, along the regatta's quay and in the square
     z = lambda a, b, n, **o: {'fromM': m(a), 'toM': min(END_, m(b)), 'per100': n, **o}; QU = [1.0, 1.9]; HO = [1.2, 3.0]
