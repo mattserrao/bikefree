@@ -5,6 +5,8 @@
 import * as THREE from '../../vendor/three.js';
 import { GUM_KINDS, GUM_FORMS, GUM_BARK, GUM_CROWNS } from './gum-trees.js';
 import { WIND_KINDS, WIND_FORMS, WIND_BARK, WIND_CROWNS } from './wind-trees.js';
+import { PARAMO_KINDS, PARAMO_FORMS, PARAMO_BARK, PARAMO_CROWNS } from './paramo-trees.js';
+import { RAIN_KINDS, RAIN_CROWNS, RAIN_BARK } from './rain-trees.js';
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = v3(0, 1, 0), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), GOLD = 2.39996;
 
@@ -128,8 +130,11 @@ export const FORMS = {
     const n = detail === 1 ? 9 : 17; for (let k = 0; k < n; k++) { const a = k * GOLD, e = Math.sqrt((k + .4) / n), h = H * (.80 + .24 * r()), w = R * e, L = Array.from({ length: 6 }, (_, i) => { const t = i / 5; return v3(Math.cos(a + t * .3) * w * t ** .8, h * t * (1 - .10 * e * t) - (i ? 0 : .15), Math.sin(a + t * .3) * w * t ** .8); }); g.tube(L, [.045, .040, .034, .028, .020, .010], detail ? 3 : 5, .8, 0, H); for (let j = 0, m = detail === 1 ? 4 : 10; j < m; j++) { const t = .18 + .78 * (j + r()) / m, o = v3(r() - .5, .6, r() - .5).normalize(); g.card(along(L, t), v3(Math.cos(j * 2 + a), .1, Math.sin(j * 2 + a)), .19 * (detail === 1 ? 1.7 : 1), 1.57, SPRAY.small, o, .75, r(), H, .6); } }
   },
 };
+KINDS.jacarandablue = ['round', 11, 6, [.29, .17, .56], 'bloom'];      // [sydney treatment, 23 Dec 2026] in full flower; by name only, as below: a route has it with trees: { mulga0: 'jacarandablue' }
 Object.assign(KINDS, GUM_KINDS); Object.assign(FORMS, GUM_FORMS); Object.assign(BARK_MORE, GUM_BARK); Object.assign(CROWNS_MORE, GUM_CROWNS);   // (Australia's mountain trees, by name only: gum-trees.js)
 Object.assign(KINDS, WIND_KINDS); Object.assign(FORMS, WIND_FORMS); Object.assign(BARK_MORE, WIND_BARK); Object.assign(CROWNS_MORE, WIND_CROWNS);   // (trees bent by the sea wind, by name only: wind-trees.js)
 // Patagonia's, bent by the west wind: steppe-trees.js [paine treatment]
 import { STEPPE_KINDS, STEPPE_FORMS, STEPPE_BARK, STEPPE_CROWNS } from './steppe-trees.js';
 Object.assign(KINDS, STEPPE_KINDS); Object.assign(FORMS, STEPPE_FORMS); Object.assign(BARK_MORE, STEPPE_BARK); Object.assign(CROWNS_MORE, STEPPE_CROWNS);
+Object.assign(KINDS, PARAMO_KINDS); Object.assign(FORMS, PARAMO_FORMS); Object.assign(BARK_MORE, PARAMO_BARK); Object.assign(CROWNS_MORE, PARAMO_CROWNS);   // (the high Andes', by name only: paramo-trees.js)
+Object.assign(KINDS, RAIN_KINDS); Object.assign(BARK_MORE, RAIN_BARK); Object.assign(CROWNS_MORE, RAIN_CROWNS);   // (a temperate rainforest's, by name only: rain-trees.js)

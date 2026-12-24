@@ -16,8 +16,17 @@ def apply(S, api):
     # whalebacks of ice-worn granite
     for k, m in enumerate((1220, 2620, 4480, 5480, 6120, 6620, 8060, 9420, 9880, 10640, 11260, 12420, 13480, 14980, 15560, 16820, 17380, 18240, 18760, 20240, 20860, 22080, 22620, 23420, 23860, 24720, 25480, 26120, 26640)):
         a = ('pn_rock', 'pn_rockb')[k % 2]; P.append(put(a, m, ('left', 'right')[(k * 5 // 3) % 2], 15 + (k * 7) % 12 + (3 if a == 'pn_rock' else 0), clearM=9, unlessBuilt=6, rot=(k * 47) % 60 - 30, scale=round(.8 + .22 * ((k * 3) % 4), 2)))
+    # the same rock farther up the slopes, larger: outcrops that break the long smooth hills
+    for k, m in enumerate(range(1500, 26900, 230)):
+        if 9000 < m < 9250 or 19100 < m < 19800 or 21100 < m < 21800: continue
+        P.append(put(('pn_rock', 'pn_rockb')[(k // 2) % 2], m + (k * 37) % 90, ('left', 'right')[(k * 3 + k // 4) % 2], 38 + (k * 29) % 78, clearM=0, unlessBuilt=8, rot=(k * 41) % 80 - 40, scale=round(1.1 + .28 * ((k * 5) % 5), 2)))
+    # one hut is a find, six of the same are not; shrines few and off the road's edge; boards turned to the rider
+    P[:] = [p for p in P if not (p['asset'] == 'pt_refugio' and p['atM'] != 12600) and not (p['asset'] == 'pt_animita' and p['atM'] not in (2050, 10800, 20700))]
+    for p in P:
+        if p['asset'] == 'pt_animita': p['lateralM'] = 12
+    for b in S['boards']: b['front'] = True
     # gravel tracks from the road to the ranches and over the hill (the dry creek's ribbon, its colour the road's gravel)
-    S['dryCreeks'] = [{'atM': m, 'widthM': w, 'reachM': reach, 'roadM': 3.6, 'turn': turn, 'sides': [sd], 'bends': [[5, 60, .4], [1.2, 17, 1]], 'color': '#b7a88c', 'edge': '#8b7c5c'} for m, sd, reach, turn, w in ((730, 1, 60, 10, 4), (3060, -1, 190, 18, 3.6), (7020, 1, 90, -12, 4.2), (8420, -1, 240, 22, 3.6), (11380, 1, 260, -26, 3.6), (14260, 1, 80, 12, 4.2), (17900, -1, 220, 20, 3.6))]
+    S['dryCreeks'] = [{'atM': m, 'widthM': w, 'reachM': reach, 'roadM': 3.6, 'turn': turn, 'sides': [sd], 'bends': [[5, 60, .4], [1.2, 17, 1]], 'color': '#8f7f66', 'edge': '#73654c'} for m, sd, reach, turn, w in ((730, 1, 60, 10, 4), (3060, -1, 190, 18, 3.6), (7020, 1, 90, -12, 4.2), (8420, -1, 240, 22, 3.6), (11380, 1, 260, -26, 3.6), (14260, 1, 80, 12, 4.2), (17900, -1, 220, 20, 3.6))]
     # upland geese (caiquenes) feeding by the road
     S['groundFlocks'] = [{'atM': m, 'side': sd, 'lat': l, 'count': n, 'spreadM': 10, 'riseM': 60, 'span': 1.35, 'body': '#d9d2c4', 'back': '#8c7c6a', 'wing': '#3c3630'} for m, sd, l, n in ((2320, 'left', 24, 16), (6420, 'left', 22, 18), (12080, 'left', 24, 16), (16280, 'right', 34, 22), (24860, 'right', 30, 18))]
     P.append(put('pn_puma', 8240, 'right', 12.5, clearM=7, rot=180, scale=1.25)); P.append(put('pn_puma', 22460, 'left', 12.5, clearM=7, scale=1.25))

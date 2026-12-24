@@ -40,7 +40,7 @@ def crag(cell=46, tall=230):
 
 
 # ------------------------------------------------------------------------------------------------ the open country
-GREY, BONE, WHITE, RED, TIMBER, GLASS, STONE, TAWNY = '#8d877c', '#b9b1a3', '#ece7dc', '#a83a2c', '#8a6f52', '#2f3a44', '#77726a', '#a07c56'
+GREY, BONE, WHITE, RED, TIMBER, GLASS, STONE, TAWNY = '#6a6157', '#857b6d', '#ece7dc', '#a83a2c', '#8a6f52', '#2f3a44', '#77726a', '#97795a'
 def blob(m, x, y, z, a, b, c, col, nu=12, nv=7, yaw=0., var=.04, seed=0, lump=0.):
     """An egg of half axes a, b, c round (x, y, z), lumpy if asked."""
     ca, sa = math.cos(yaw), math.sin(yaw)
