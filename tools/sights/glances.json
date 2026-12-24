@@ -153,9 +153,9 @@
    "lat": 63.653174,
    "lon": -149.573463,
    "topM": 0,
-   "maxDeg": 38,
-   "backM": 5,
-   "wideDeg": 6,
+   "maxDeg": 20,
+   "backM": 2,
+   "wideDeg": 8,
    "easeM": 60
   },
   {
@@ -165,7 +165,7 @@
    "lat": 63.633545,
    "lon": -149.580246,
    "topM": 1,
-   "maxDeg": 26,
+   "maxDeg": 20,
    "backM": 0,
    "wideDeg": -7,
    "easeM": 24
@@ -213,9 +213,9 @@
    "lat": 63.558372,
    "lon": -149.78965,
    "topM": 0,
-   "maxDeg": 34,
-   "backM": 5,
-   "wideDeg": 6,
+   "maxDeg": 20,
+   "backM": 2,
+   "wideDeg": 8,
    "easeM": 60
   },
   {
@@ -225,9 +225,9 @@
    "lat": 63.55167,
    "lon": -149.785909,
    "topM": 0,
-   "maxDeg": 52,
-   "backM": 5,
-   "wideDeg": 6,
+   "maxDeg": 24,
+   "backM": 2,
+   "wideDeg": 8,
    "easeM": 60
   },
   {
@@ -237,9 +237,9 @@
    "lat": 63.533672,
    "lon": -149.812755,
    "topM": 0,
-   "maxDeg": 46,
-   "backM": 5,
-   "wideDeg": 6,
+   "maxDeg": 24,
+   "backM": 2,
+   "wideDeg": 8,
    "easeM": 60
   }
  ],
@@ -1055,78 +1055,78 @@
   }
  ],
  "sydney": [
-  {
-   "name": "The Opera House and the bridge, from the Point",
-   "fromM": 2320,
-   "toM": 2470,
-   "lat": -33.8567806,
-   "lon": 151.2152775,
-   "topM": 66,
-   "maxDeg": 40,
-   "backM": 4,
-   "wideDeg": 5,
-   "easeM": 60
-  },
-  {
-   "name": "The cathedral",
-   "fromM": 4010,
-   "toM": 4190,
-   "lat": -33.8721681,
-   "lon": 151.213259,
-   "topM": 92,
-   "maxDeg": 34,
-   "backM": 3,
-   "wideDeg": 5,
-   "easeM": 42
-  },
-  {
-   "name": "Town Hall",
-   "fromM": 4720,
-   "toM": 4870,
-   "lat": -33.8732361,
-   "lon": 151.2067848,
-   "topM": 64,
-   "maxDeg": 18,
-   "backM": 2,
-   "wideDeg": 3,
-   "easeM": 46
-  },
-  {
-   "name": "The Opera House, from the bridge",
-   "fromM": 7020,
-   "toM": 7210,
-   "lat": -33.8567806,
-   "lon": 151.2152775,
-   "topM": 66,
-   "maxDeg": 46,
-   "backM": 4,
-   "wideDeg": 5,
-   "easeM": 70
-  },
-  {
-   "name": "The Opera House",
-   "fromM": 12380,
-   "toM": 12520,
-   "lat": -33.8567806,
-   "lon": 151.2152775,
-   "topM": 66,
-   "maxDeg": 45,
-   "backM": 4,
-   "wideDeg": 5,
-   "easeM": 42
-  },
-  {
-   "name": "Fireworks over the cove",
-   "fromM": 13450,
-   "toM": 13640,
-   "lat": -33.8545708,
-   "lon": 151.2124865,
-   "topM": 150,
-   "maxDeg": 30,
-   "backM": 0,
-   "wideDeg": 6,
-   "easeM": 60
-  }
+   {
+    "name": "The Opera House and the bridge, from the Point",
+    "fromM": 2320,
+    "toM": 2470,
+    "lat": -33.8567806,
+    "lon": 151.2152775,
+    "topM": 66,
+    "maxDeg": 40,
+    "backM": 4,
+    "wideDeg": 5,
+    "easeM": 60
+   },
+   {
+    "name": "The cathedral",
+    "fromM": 4010,
+    "toM": 4190,
+    "lat": -33.8721681,
+    "lon": 151.213259,
+    "topM": 92,
+    "maxDeg": 34,
+    "backM": 3,
+    "wideDeg": 5,
+    "easeM": 42
+   },
+   {
+    "name": "Town Hall",
+    "fromM": 4720,
+    "toM": 4870,
+    "lat": -33.8732361,
+    "lon": 151.2067848,
+    "topM": 64,
+    "maxDeg": 18,
+    "backM": 2,
+    "wideDeg": 3,
+    "easeM": 46
+   },
+   {
+    "name": "The Opera House, from the bridge",
+    "fromM": 7020,
+    "toM": 7210,
+    "lat": -33.8567806,
+    "lon": 151.2152775,
+    "topM": 66,
+    "maxDeg": 46,
+    "backM": 4,
+    "wideDeg": 5,
+    "easeM": 70
+   },
+   {
+    "name": "The Opera House",
+    "fromM": 12380,
+    "toM": 12520,
+    "lat": -33.8567806,
+    "lon": 151.2152775,
+    "topM": 66,
+    "maxDeg": 45,
+    "backM": 4,
+    "wideDeg": 5,
+    "easeM": 42
+   },
+   {
+    "name": "Fireworks over the cove",
+    "fromM": 13450,
+    "toM": 13640,
+    "lat": -33.8545708,
+    "lon": 151.2124865,
+    "topM": 150,
+    "maxDeg": 30,
+    "backM": 0,
+    "wideDeg": 6,
+    "easeM": 60
+   }
  ],
  "tourmalet": [
   {
@@ -1271,69 +1271,11 @@
   }
  ],
  "ventoux": [
-  {
-   "name": "The summit tower",
-   "fromM": 19740,
-   "toM": 20160,
-   "lat": 44.17394,
-   "lon": 5.27848,
-   "topM": 70,
-   "maxDeg": 27,
-   "backM": 5,
-   "clearM": 110,
-   "wideDeg": 5,
-   "easeM": 90
-  },
-  {
-   "name": "Wild boar in the glade",
-   "fromM": 11574,
-   "toM": 11630,
-   "lat": 44.134126,
-   "lon": 5.29654,
-   "topM": 1,
-   "maxDeg": 22,
-   "backM": 0,
-   "wideDeg": -8,
-   "easeM": 20,
-   "outM": 14
-  },
-  {
-   "name": "First sight of the tower",
-   "fromM": 18290,
-   "toM": 18560,
-   "lat": 44.17394,
-   "lon": 5.27848,
-   "topM": 40,
-   "maxDeg": 14,
-   "backM": 0,
-   "wideDeg": -14,
-   "easeM": 70
-  },
-  {
-   "name": "The tower out of the cloud",
-   "fromM": 20560,
-   "toM": 20720,
-   "lat": 44.17394,
-   "lon": 5.27848,
-   "topM": 84,
-   "maxDeg": 12,
-   "backM": 3,
-   "wideDeg": 7,
-   "easeM": 45
-  },
-  {
-   "name": "Under the tower",
-   "fromM": 21122,
-   "toM": 21196,
-   "lat": 44.17394,
-   "lon": 5.27848,
-   "topM": 84,
-   "maxDeg": 20,
-   "backM": 3,
-   "wideDeg": 27,
-   "easeM": 24,
-   "outM": 28
-  }
+  {"name": "The summit tower", "fromM": 19740, "toM": 20160, "lat": 44.17394, "lon": 5.27848, "topM": 70, "maxDeg": 27, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90},
+  {"name": "Wild boar in the glade", "fromM": 11574, "toM": 11630, "lat": 44.134126, "lon": 5.29654, "topM": 1, "maxDeg": 22, "backM": 0, "wideDeg": -8, "easeM": 20, "outM": 14},
+  {"name": "First sight of the tower", "fromM": 18290, "toM": 18560, "lat": 44.17394, "lon": 5.27848, "topM": 40, "maxDeg": 14, "backM": 0, "wideDeg": -14, "easeM": 70},
+  {"name": "The tower out of the cloud", "fromM": 20560, "toM": 20720, "lat": 44.17394, "lon": 5.27848, "topM": 84, "maxDeg": 12, "backM": 3, "wideDeg": 7, "easeM": 45},
+  {"name": "Under the tower", "fromM": 21122, "toM": 21196, "lat": 44.17394, "lon": 5.27848, "topM": 84, "maxDeg": 20, "backM": 3, "wideDeg": 27, "easeM": 24, "outM": 28}
  ],
  "letras": [
   {

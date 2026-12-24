@@ -43,4 +43,4 @@ def smooth(P, step=8.):
 def apply(S, api):
     look = {'Teklanika River': dict(channels=8, seed=5), 'East Fork': dict(channels=8, seed=12), 'Plains of Murie': dict(channels=7, seed=21), 'East Fork valley': dict(channels=6, seed=33)}
     w = Way(); S['braids'] = [{'name': n, 'path': p, **look[n]} for n, p in lines(w)]; S['braids'][0]['pools'] = [[*w.at(POND[0], POND[1]), POND[2]]]
-    S['streams'] = [{'name': 'Igloo Creek', 'path': PATH, 'widthM': 7, 'minRoadM': 15, 'bedM': 1.1, 'color': '#54767c', 'bank': '#8f8a80', 'wild': .5, 'riffle': .16}]
+    S['streams'] = [{'name': 'Igloo Creek', 'path': PATH, 'widthM': 7, 'minRoadM': 15, 'bedM': 1.1, 'color': '#34555a', 'bank': '#8f8a80', 'wild': .5, 'riffle': .02}]

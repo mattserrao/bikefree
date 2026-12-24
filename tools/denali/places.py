@@ -14,7 +14,7 @@ def apply(S, api):
     S['boards'].append({**next(q for q in S['boards'] if q['title'] == 'Igloo Creek'), 'atM': TEKB[0] - 90, 'title': 'Teklanika River'}); S['boards'].sort(key=lambda q: q['atM'])
     for q in S['boards']: q['front'] = True
     S['noStartGantryM'] = [22700]      # (nothing across the road where the East Fork opens)
-    S['homes']['map'] = False; S['places']['buildingsM'] = 0      # (the park's few huts are models of its own; the map's plain ones came out as chalets)
+    S['homes']['map'] = False; S['places']['buildingsM'] = 0; S['places']['none'] = [[63.60, -149.70, 60000]]      # (the park's few huts are models of its own; the map's came out as chalets: python3 tools/drop_houses.py denali)
     # the park's own things in clean paint, cedar and grey stone (tools/denali/kit.py) for the first kit's leaf-green ones
     S['kits'] = S['kits'] + ['models/denali/park.json']; new = {'dn_bus': 'dk_coach', 'dn_rangertruck': 'dk_truck', 'dn_shelter': 'dk_shelter', 'dn_toilets': 'dk_toilets', 'dn_cabin': 'dk_cabin', 'dn_erratic': 'dk_stone', 'dn_erraticb': 'dk_crag'}
     for q in P: q['asset'] = new.get(q['asset'], q['asset'])
@@ -29,3 +29,8 @@ def apply(S, api):
     P[:] = [q for q in P if q['asset'] in ('dn_girder', 'dn_plank') or not any(a - 14 < q.get('atM', -1) < b + 14 for a, b in (TEKB, IGLB, EFB))]
     from .way import Way
     w = Way(); P.append(put('dk_lodge', rivers.POND[0] - 6, 'right', rivers.POND[1] + 9, clearM=4, keep=True))
+    # what the first plan had half in the bank stands on the level side
+    for q in P:
+        if q['asset'] in ('dk_stone', 'dk_crag') and any(abs(q['atM'] - m) < 6 for m in (13900, 14150, 15500, 16230, 20100, 21050, 24430)): q['side'] = 'left'; q['lateralM'] = 10
+        if q['asset'] == 'dk_cabin': q['lateralM'] = 21
+    P[:] = [q for q in P if not (q['asset'] == 'dk_shelter' and q['atM'] > 26000) and not (q['asset'] == 'dk_stone' and abs(q['atM'] - 2330) < 6)]
