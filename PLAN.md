@@ -4149,6 +4149,15 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.75.0 — Cerro Castillo, the Pittsburgh treatment (branch `treat-castillo-test`, 24 Dec)
+
+Owner: the castle beside the pass (ten kilometres east of its true place), a cold bright morning with wind at the pass, the leaf storm. Accepted 24 Dec.
+
+- [x] The castle: a crown of black turrets on ground shaped for it (`tools/castillo/massif.py`, `ground.py`, `kit.py`), in view for 29 % of the ride (6 % before); eight slow camera turns; the finish looks at it.
+- [x] Tall layered lenga in autumn, bent ones, then mats (`js/engine/lenga-trees.js`); a gold avenue; the old fire country with silver trunks, a sawmill and a settler's chimney; a new church; huemules, a woodpecker, El Arbolito.
+- [x] Off unless a scene asks: `leafGust` (a gust carries leaves over the road), `cloudVeil` (cloud round a peak that closes in and tears open).
+- [x] Left: km 7–9 is the quietest part, the village no longer sees the castle, thin footpaths at km 3.3 and by the church. Not checked: frame rate, motion, a real phone.
+
 ## v1.74.0 — Chicamocha, the Pittsburgh treatment (branch `treat-chicamocha-test`, 24 Dec)
 - **The ride:** the canyon larger than life: deep, sharp red beds of rock, a green river with rafts, seen from the bridge, the gorge, the rim and the great canyon (km 16.7–17.3), in low late-afternoon light. Pillars, goats, a hermitage, a rock gate and a look-out with letters at km 7–15; condors and paragliders at km 17–19; the cable car ahead at km 5.2; farms on the plateau; daily life in Pescadero and Aratoca; the church at the finish.
 - **Faults gone:** 308 map houses that hung on steep ground, bare walls at the ends of the streets, empty paving in the old street, poles and lamps in front of the views.
