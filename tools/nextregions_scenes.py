@@ -68,7 +68,9 @@ def patios():
     old_town(S, [(LUI + 40, CAF - 90)], region='barrio', seed=77, sun=(23, 104), baked='morning', colours={'top': '#4a86c8', 'horizon': '#dfe0d6', 'sun': '#ffe2b8', 'hemiSky': '#eaeae8', 'hemiGround': '#8f9470'}, hemiI=1.65, sunI=2.8, exposure=1.1, saturation=.96, air=.42, strings=False, lines=True, bounce=.26)
     S['finishView'].update(bearingDeg=255, liftM=14)
     S.pop('relief', None)      # (the grid is used as surveyed: tools/relief.py is not run on it)
-    return S
+    # [patios treatment, 23 Dec 2026] each part of the climb has a file of its own (tools/patios/<part>.py: apply(S, api))
+    from patios import dress
+    return dress(S, {'END': END, 'FIN': FIN, 'ROOT': ROOT})
 
 
 # ====================================================================================== the Canary Islands
