@@ -1,8 +1,9 @@
 """Oudenaarde (ridden out and home on the same street: one set of houses for both), its town hall over the finish, and the villages: Melden, Berchem, the hamlet under the Koppenberg, Etikhove."""
+import json, os
 TOWN = ['trapgevel', 'stadshuis', 'trapgevelsteen', 'brouwershuis', 'krulgevel', 'trapgevel', 'gildehuis', 'krulgevel', 'trapgevelsteen', 'stadshuis']
 DORP = ['dorpshuis', 'dorpssteen', 'dorpswit', 'dorpshuis', 'dorpswit', 'dorpscafe', 'dorpssteen']
 OUT = 640      # (where the town's houses end)
-VILLAGES = [(5210, 5470), (5560, 5800), (9560, 9740), (11085, 11282), (11335, 11490, None, {'sides': ['right']}), (11505, 11680, None, {'sides': ['right']}), (11715, 11930), (18345, 18560), (27190, 27470), (27550, 27760), (27850, 28070)]
+VILLAGES = [(5210, 5470), (5560, 5800), (9560, 9740), (11085, 11282), (11335, 11490, None, {'sides': ['right']}), (11505, 11680, None, {'sides': ['right']}), (11715, 11930), (18345, 18560), (27190, 27470), (27550, 28070)]
 
 
 def apply(S, api):
@@ -19,6 +20,9 @@ def apply(S, api):
     S['paving'] = [{**q, 'pattern': 'sett', 'color': '#9a9184'} if q['fromM'] < 1000 else {**q, 'reachM': 8.5, 'pattern': 'sett', 'color': '#8f8678'} for q in S['paving']]
     for q in S['paving']:
         if q['fromM'] == 8: q['reachM'] = 34
+    for q in S['paving']:
+        if q['fromM'] in (11335, 11505): q['reachM'] = 4      # (green inside the ring of the road)
+    S['frontRow'] = {'sets': []}      # (houses the region's set has no model for: the map's own walls, not the neighbours')
     S['paving'] += [{'fromM': END - 108, 'toM': END, 'reachM': 44, 'color': '#9a9184', 'pattern': 'sett'}, {'fromM': END - OUT, 'toM': END - 108, 'reachM': 13, 'color': '#9a9184', 'pattern': 'sett'}, {'fromM': 0, 'toM': 8, 'reachM': 44, 'color': '#9a9184', 'pattern': 'sett'}]
     Z = S['road']['zones']; sq = {'surface': 'fresh', 'tone': .92, 'warm': .1, 'centre': .9}; Z = [z for z in Z if z['fromM'] < END - OUT]; Z[-1]['toM'] = END - OUT; Z.append({**sq, 'fromM': END - OUT, 'toM': END}); S['road']['zones'] = Z
     # the Markt: the town hall straight ahead of the finish, the great church's tower over the roofs beside it
@@ -26,11 +30,11 @@ def apply(S, api):
     spot = lambda f, r: (round(la + (math.cos(a) * f - math.sin(a) * r) / 111319.49, 6), round(lo + (math.sin(a) * f + math.cos(a) * r) / k, 6))
     S['place'] += [pinned('vl_stadhuis', *spot(54, 1), (h + 180) % 360, clearM=30, scale=1.12), pinned('vl_walburga', *spot(118, -78), (h + 200) % 360, clearM=40, scale=1.12)]
     api['spot'] = spot; api['markt'] = h
-    S['places']['none'] = [[*spot(66, 0), 46], [*spot(130, -78), 44], *[[*W.at(m, r), 28] for m in (4, 40, 76, 106) for r in (-32, 32)], [*spot(14, -34), 30], [*spot(14, 34), 30], [*W.at(11385, 14), 34]]
+    S['places']['none'] = [[*spot(66, 0), 46], [*spot(130, -78), 44], *[[*W.at(m, r), 28] for m in (4, 40, 76, 106) for r in (-32, 32)], [*spot(14, -34), 30], [*spot(14, 34), 30], *[[*spot(f, r), q] for f, r, q in ((66, -80, 42), (66, 80, 46), (120, 20, 60), (120, 100, 50), (150, -110, 50), (20, -72, 34), (20, 74, 34))], [*W.at(11385, 14), 34], [*W.at(11440, -34), 40], [*W.at(11610, -30), 30]]
+    S['places']['none'] += json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'none.json')))      # (works, halls and blocks of flats close to the road in the valley and at Kwaremont, each by its middle)
     S['sights'] = [dict(name='Oudenaarde’s town hall', lat=spot(62, 0)[0], lon=spot(62, 0)[1], heightM=55, wideM=32, minDeg=3), dict(name='St Walburga’s tower', lat=spot(118, -78)[0], lon=spot(118, -78)[1], heightM=103, wideM=16, minDeg=1.5)]
     S['finishView'] = {**S['finishView'], 'bearingDeg': round(h), 'side': 'left', 'liftM': 4, 'pushM': 0, 'pitchDeg': -9, 'coastM': 14}
     S['roadStub'] = {'lengthM': 4, 'markings': 'fr'}
     # what stands on the Markt and at the kerb
     P = S['place']; P += [put('vl_vaten', m, sd, l, clearM=2, rot=r) for m, sd, l, r in ((30, 'left', 9.5, 0), (52, 'right', 9.8, 30), (78, 'left', 9.6, 70), (96, 'right', 9.4, 10))]
     P += [put('vl_vlaggenlijn', m, 'right', 0, facing='along', overRoad=True, pinned=True, clearM=0) for m in (128, 262, 372, 470, 560)]
-    S['raceDay']['startM'] = 118

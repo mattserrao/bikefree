@@ -7,7 +7,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from apostles.kit import Mesh, ball, mix, rgb, SCALE
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SAND, SAND2, SAND3, PANE, SLATE, GOLD, BRICK, RED, WOOD, WOOD2, WHITE, IRON, TAR = map(rgb, ('#dccfb0', '#c9b893', '#eadfc6', '#2a3036', '#4d545b', '#d9a836', '#a35c45', '#a84e36', '#7a624a', '#5c4836', '#f2ede2', '#2b2d30', '#38332f'))
+SAND, SAND2, SAND3, PANE, SLATE, GOLD, BRICK, RED, WOOD, WOOD2, WHITE, IRON, TAR = map(rgb, ('#bfb39a', '#a89c84', '#cec4ae', '#2a3036', '#4d545b', '#d9a836', '#a35c45', '#a84e36', '#7a624a', '#5c4836', '#f2ede2', '#2b2d30', '#38332f'))
 up = np.array((0, 1, 0.))
 
 
