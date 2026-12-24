@@ -27,8 +27,8 @@ def apply(S, api):
     x, z = M.off(4262, 36); put('sy_fountain', x, z, 0, M.y(4262) + .28, 4262, 1.15)
     # ---- Town Hall, the market's domes, the tower
     q = TOWNHALL; x, z = M.off(q['s'], q['lat']); n = np.array(M.at(4790)) - (x, z); n = n / np.hypot(*n); n = n + M.right(q['s']) * .55; n /= np.hypot(*n); a = rot(*n); put('sy_townhall', x, z, a, M.y(q['s']) + .3, q['s'], q['k']); drop(*box(*(np.array([x, z]) - n * 30 * q['k']), 58, 84, a)); drop(*box(-544, 1552, 50, 70))
-    s0, s1 = MARKET; f = lambda s: M.off(s, 5.2 + 4.4 + 9.4); m = (s0 + s1) / 2; put('sy_dome', *f(m), rot(*-M.right(m)), M.y(m) + 20.6, m, 1.12); put('sy_dome', *f(s0 + 9), 0, M.y(s0 + 9) + 20.6, s0 + 9, .55); put('sy_dome', *f(s1 - 9), 0, M.y(s1 - 9) + 20.6, s1 - 9, .55)
-    for i in range(9): s = s0 + (s1 - s0) * i / 8; put('sy_cupola', *M.off(s, 5.2 + 4.4 + .6), 0, M.y(s) + 21.3, s) if abs(s - m) > 2 else None
+    s0, s1 = MARKET; f = lambda s: M.off(s, 5.5 + 4.4 + 9.4); m = (s0 + s1) / 2; put('sy_dome', *f(m), rot(*-M.right(m)), M.y(m) + 20.6, m, 1.12); put('sy_dome', *f(s0 + 9), 0, M.y(s0 + 9) + 20.6, s0 + 9, .55); put('sy_dome', *f(s1 - 9), 0, M.y(s1 - 9) + 20.6, s1 - 9, .55)
+    for i in range(9): s = s0 + (s1 - s0) * i / 8; put('sy_cupola', *M.off(s, 5.5 + 4.4 + .6), 0, M.y(s) + 21.3, s) if abs(s - m) > 2 else None
     put('sy_tower', *M.xy(-33.87045, 151.20885), 0, 25, 5300, 1.0); drop(*box(*M.xy(-33.87045, 151.20885), 24, 24))
     # ---- the finger wharves, the ferry wharves
     d = np.array([-.335, -.942])

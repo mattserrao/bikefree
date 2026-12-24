@@ -55,7 +55,7 @@ def apply(S, api):
     for i, s in enumerate([*range(6190, 6700, 24), *range(9830, 10330, 24)]): tree(s, 1, 14 + 3 * (i % 2), ('fig1', 'norfolk1', 'redgum0', 'fig0')[i % 4], .62)
     for i, s in enumerate(range(12330, 12636, 19)): tree(s, 1, 14 + 4 * (i % 3), ('fig0', 'norfolk0', 'fig1')[i % 3], .62) if s > 12470 else None
     for i, s in enumerate(range(11450, 11740, 20)): tree(s, 1, 13 + 2 * (i % 2), ('fig1', 'redgum0')[i % 2], .55)
-    for a, b, sides, step, off, k in ((20, 150, (1,), 22, 3.0, .46), (612, 700, (1,), 20, 3.4, .5), (5925, 6150, (1,), 24, 2.0, .42), (10590, 10840, (1, -1), 26, 2.2, .42), (13420, 13790, (-1,), 21, 4.4, .5), (13880, 14015, (1,), 22, 3.4, .46)):
+    for a, b, sides, step, off, k in ((20, 150, (1,), 22, 3.0, .46), (612, 700, (1,), 20, 3.4, .5), (5925, 6150, (1,), 24, 2.0, .42), (10590, 10840, (1, -1), 26, 2.2, .42), (13880, 14015, (1,), 22, 3.4, .46)):
         for i, s in enumerate(range(a, b, step)): [tree(s, sd, kerb(s, sd) + off, STREET[i % 3], k) for sd in sides if free(s, sd, 1.2)]
     # ---- jacarandas in flower, one here and there where the eye rests; blue flowers under hedges
     def bloom(L, k=.62): [tree(s, sd, lat, ('mulga0', 'mulga1')[i % 2], k) for i, (s, sd, lat) in enumerate(L)]
@@ -65,6 +65,8 @@ def apply(S, api):
         for s in np.arange(a, b, step): [stand('sy_bed', s + 3 * (sd > 0), sd, kerb(s, sd) + off, .1, y=round(M.y(s) + .24, 2)) for sd in sides if not mouth(s, sd, 5) and not cross(s, 5)]
     # ---- the Quay's wide floor: a tram that waits, more tables, people further out
     raw('sy_tram', 13545, -1, 24, y=round(M.y(13545) + .22, 2), rot=0, face='along'); [raw('sy_table', s, -1, lat, y=round(M.y(s) + .24, 2), rot=R.randint(0, 90)) for s, lat in ((13430, 26), (13442, 30), (13455, 26), (13604, 27), (13618, 31), (13630, 27), (13700, 24), (13714, 28))]; [raw('sy_lamp', s, -1, 33, y=round(M.y(s) + .2, 2)) for s in range(13420, 13720, 32)]
+    # ---- the end of the road, past the line: beds and posts across it, a rail on the water's edge beyond
+    o, u, n = M.at(END), M.dir(END - 4), M.right(END - 4); a = math.degrees(math.atan2(-u[0], -u[1])); [items.append({'asset': q, 'atM': END, 'side': 'left', 'lat': 0, 'r': .1, 'xz': [round(float(v), 2) for v in o + u * (5.5 + d) + n * l], 'yaw': round(a, 1), 'y': round(M.y(END) + .24, 2)}) for q, d, l in (*(('sy_bed', 0, k * 6.4) for k in (-2, -1, 0, 1, 2)), *(('sy_bollard', -1.6, k * 2.1) for k in range(-6, 7)))]
     # ---- the forecourt, the park
     s, l = CATH['s'], CATH['lat']; [raw('sy_flag', s + d, -1, 15.5, y=round(M.y(s) + .28, 2)) for d in (-72, -60, -48)]; [raw('bench', 4262 + math.cos(a) * 19, 1, 36 + math.sin(a) * 19, rot=math.degrees(a) + 90) for a in (.6, 1.4, 2.2, 3.9, 4.7, 5.5)]
     # ---- parked: cars where people live and work, buses and trams that wait
@@ -73,7 +75,7 @@ def apply(S, api):
         while s < b:
             if free(s, sd, 2.6) and R.random() < .8: stand(('hatch', 'sedan', 'suv')[R.randrange(3)], s, sd, kerb(s, sd) - 1.02, 2.5, face='along', rot=180 if sd > 0 else 0, paint=R.choice(('#c9cdd0', '#3a4650', '#7a2e2a', '#e9e6de', '#25303c', '#5f6f7a', '#a9b4b0')))
             s += step
-    for s, sd in ((470, 1), (4700, 1), (5330, 1)): stand('sy_bus', s, sd, kerb(s, sd) - 1.35, 6.4, face='along', rot=180 if sd > 0 else 0)
+    for s, sd in ((470, 1), (4700, 1), (5330, 1)): stand('sy_bus', s, sd, kerb(s, sd) - 1.0, 6.4, face='along', rot=180 if sd > 0 else 0)
     # ---- small things: something every few metres
     SET = {'state': ('bench', 'sy_tub', 'borne', 'sy_tub'), 'city': ('bikes', 'sy_tub', 'bench', 'sy_table', 'sy_tub', 'bikes', 'sy_table'), 'rocks': ('sy_table', 'sy_tub', 'sy_bollard', 'sy_table', 'bench', 'sy_bollard'), 'home': ('sy_tub', 'bikes', 'sy_bollard', 'bench'), 'quay': ('bench', 'sy_table', 'sy_tub', 'sy_table', 'sy_bollard'), 'park': ('bench', 'bench')}
     WIDE = {'bench': (1.1, 1.1), 'borne': (.4, .6), 'bikes': (2.1, 1.3), 'sy_table': (2.5, 2.4), 'sy_tub': (.7, .9), 'sy_bollard': (.3, .5)}

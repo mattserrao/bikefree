@@ -24,7 +24,7 @@ ST = [
     (4392, 4640, 6.2, 5.0, 'lawn', 6.2, 5.0, 'lawn'),                # Park Street through Hyde Park
     (4640, 4925, 5.6, 4.6, 'stone', 5.6, 4.6, 'stone'),
     (4925, 5052, 6.2, 6.4, 'stone', 6.2, 6.4, 'stone'),              # Town Hall
-    (5052, 5905, 5.2, 4.4, 'stone', 5.2, 4.4, 'stone'),              # York Street
+    (5052, 5905, 5.5, 4.4, 'stone', 5.5, 4.4, 'stone'),              # York Street
     (5905, 6160, 5.2, 3.6, 'stone', 't'),
     (6160, 6726, 5.4, 2.6, 'lawn', 'b'),                             # up to the bridge
     (6726, 7728, 4.7, 0, 'none', 'b'),
@@ -34,8 +34,8 @@ ST = [
     (8792, 9790, 4.7, 0, 'none', 'b'),
     (9790, 10352, 5.4, 2.6, 'lawn', 'b'),
     (10352, 10572, 5.2, 3.6, 'stone', 't'),
-    (10572, 10852, 5.2, 4.0, 'stone', 5.2, 4.0, 'stone'),
-    (10852, 11440, 5.0, 4.0, 'stone', 5.0, 4.0, 'stone'),            # Kent Street, Millers Point
+    (10572, 10852, 5.5, 4.0, 'stone', 5.5, 4.0, 'stone'),
+    (10852, 11440, 5.5, 3.8, 'stone', 5.5, 3.8, 'stone'),            # Kent Street, Millers Point
     (11440, 11752, 5.0, 3.0, 'stone', 5.0, 3.0, 'none'),
     (11752, 12196, 5.6, 4.0, 'stone', 5.6, 4.6, 'stone'),            # Walsh Bay
     (12196, 12640, 5.4, 3.4, 'lawn', 5.4, 5.2, 'none'),              # Dawes Point, under the bridge
@@ -52,10 +52,10 @@ PAINTED = ['#f4ecda', '#d3e0de', '#f2d6b0', '#ecc7b2', '#f8f3e8', '#c8dac6', '#f
 OLD = [
     (222, 588, 'R', 6.2, 5.6, ['palace', 'sandstone', 'palace', 'victorian', 'sandstone'], None),
     (4664, 4918, 'LR', 5.6, 4.6, ['sandstone', 'victorian', 'palace', 'woolstore', 'cornerpub'], None),
-    (5062, 5187, 'R', 5.2, 4.4, ['market'], None),
-    (5194, 5898, 'R', 5.2, 4.4, ['sandstone', 'victorian', 'palace', 'woolstore', 'cornerpub', 'bond', 'block70'], None),
-    (5056, 5898, 'L', 5.2, 4.4, ['sandstone', 'victorian', 'palace', 'woolstore', 'cornerpub', 'bond', 'block70'], None),
-    (10868, 11432, 'LR', 5.0, 4.0, ['terrasse', 'terrasse', 'terrasse3', 'cornerpub', 'cottage'], PAINTED),
+    (5062, 5187, 'R', 5.5, 4.4, ['market'], None),
+    (5194, 5898, 'R', 5.5, 4.4, ['sandstone', 'victorian', 'palace', 'woolstore', 'cornerpub', 'bond', 'block70'], None),
+    (5056, 5898, 'L', 5.5, 4.4, ['sandstone', 'victorian', 'palace', 'woolstore', 'cornerpub', 'bond', 'block70'], None),
+    (10868, 11432, 'LR', 5.5, 3.8, ['terrasse', 'terrasse', 'terrasse3', 'cornerpub', 'cottage'], PAINTED),
     (11764, 12186, 'L', 5.6, 4.6, ['shed', 'gables', 'shed'], ['#e9e0cc', '#dfe3da', '#e6d8bc', '#d5ddd6']),
     (11764, 12190, 'R', 5.6, 4.0, ['bond', 'gables', 'woolstore', 'bond'], None),
     (12858, 13376, 'LR', 4.6, 3.6, ['cottage', 'gables', 'cornerpub', 'bond', 'terrasse3', 'victorian'], None),
@@ -115,7 +115,7 @@ def apply(S, api):
     for k in ('buildingKit', 'homes', 'frontRow', 'treeRows'): S.pop(k, None)
     S['place'][:] = [q for q in S['place'] if q['asset'] in ('au_opera', 'au_bridge', 'au_brfence', 'au_flag', 'au_ferry', 'au_yacht', 'au_liner') and 'atM' not in q]
     for b in S['bridges']: b.update(style='placed', halfM=17 if b['name'].startswith('Brad') else 24)      # (the approaches' own parapets, 5 m from the middle, stood in the new carriageway: tools/sydney/life.py sets others at its edge)
-    S['andenes'].update(zones=[], forecourts=[]); S['streetFurniture'] = False; S['verge'].update(markers=None, poles=[], posts=[], debris=[])
+    S.pop('andenes', None); S['streetFurniture'] = False; S['verge'].update(markers=None, poles=[], posts=[], debris=[])
     A = S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'chunkM': 640, 'apartM': 14, 'asphalt': '#75757a', 'walk': '#a8a29a', 'kerb': '#c4b8a4', 'stone': '#b3aa9c', 'gravel': '#b9a68c', 'lawn': '#6f9142', 'junctions': [], 'sills': []}
     A['stretches'], A['stops'] = stretches(); A['streets'] = streets(); A['crossings'] = [236, 560, 4110, 4376, 4630, 5040, 5410, 5880, 10872, 11400, 12000, 13020, 13400, 13640]
     flat = {'surface': 'fresh', 'tone': 1.08, 'warm': 0, 'edges': False, 'centre': 0}
@@ -131,7 +131,7 @@ def apply(S, api):
     T['openSides'] = [{'points': [[*M.ll(*M.at(s)), round(M.y(s), 2), round(float(sd * M.right(s)[0]), 3), round(float(-sd * M.right(s)[1]), 3)] for s in run], 'outM': w, 'slope': .05, 'maxCutM': 90} for run in ([s for s in ride if s < 6735], [s for s in ride if s > 9785]) for sd, w in ((1, 46), (-1, 44))]
     pv = lambda a, b, r=30, c='#a59e93', **o: {'fromM': a, 'toM': b, 'reachM': r, 'color': c, 'pattern': 'plain', 'cellM': 5, **o}
     S['paving'] = [pv(0, 214), pv(214, 600), pv(700, 1112, 12), pv(4150, 4392, 13), pv(4640, 5905), pv(5905, 6160, 14), pv(10352, 11440), pv(11440, 11752, 9), pv(11752, 12196), pv(12196, 12640, 9), pv(12640, 13390), pv(13390, 13806, 74), pv(13806, END, 26)]
-    S['treeTileM'] = 480; from .sights import CLEAR; S['viewLanes'] = [*({'lat': la, 'lon': lo, 'widthM': r} for la, lo, r in CLEAR), {'fromM': 1850, 'toM': 3450, 'widthM': 13}, {'fromM': 12200, 'toM': 12620, 'widthM': 60}, {'fromM': 13350, 'toM': END, 'widthM': 70}]
+    S['treeTileM'] = 640; from .sights import CLEAR; S['viewLanes'] = [*({'lat': la, 'lon': lo, 'widthM': r} for la, lo, r in CLEAR), {'fromM': 1850, 'toM': 3450, 'widthM': 13}, {'fromM': 12200, 'toM': 12620, 'widthM': 60}, {'fromM': 13350, 'toM': END, 'widthM': 70}]
     # ---- the old streets
     gaps = [[q['s'] - q['hw'] - 2.6, q['s'] + q['hw'] + 2.6, 'left' if q['side'] < 0 else 'right'] for q in A['streets']]; O = S['oldTown']; O['kit'] = ['models/town/town-sy.json', 'models/town/town-rk.json', 'models/town/town-things.json']; O.update(reachM=520, thinShadow=True, seed=77, stretches=[])
     O['trims'] = [['#24402e', '#6b2a24'], ['#f0ece0', '#24402e'], ['#2a3a36', '#c9a24a'], ['#efe9da', '#7a2f2a'], ['#3a2a22', '#e6dcc8'], ['#26384a', '#c9a24a']]
@@ -142,6 +142,6 @@ def apply(S, api):
     # ---- every other house: off the map
     S['places'].update(buildingsM=430, trimM=11.5)
     Q = lambda a, b, kind, **o: {'fromM': a, 'toM': b, 'kind': kind, **o}
-    S['cityBlocks'] = {'seat': True, 'fine': True, 'dusk': .25, 'streetLight': 0, 'reliefM': 30, 'chunkM': 260, 'reachM': 700, 'reachFree': [[1200, 4100], [6500, 9900], [12200, 12620]], 'live': True, 'sky': {'top': '#3f78bc', 'horizon': '#f3dcb8'}, 'areas': [], 'special': [], 'sights': [], 'open': [z(1690, 2500, side='right', outM=300), z(1690, 2500, side='left', outM=300), z(2620, 3440, side='right', outM=300), z(2620, 3400, side='left', outM=300)], 'zones': [
+    S['cityBlocks'] = {'seat': True, 'fine': True, 'dusk': .25, 'streetLight': 0, 'reliefM': 30, 'chunkM': 440, 'reachM': 700, 'reachFree': [[1200, 4100], [6500, 9900], [12200, 12620]], 'live': True, 'sky': {'top': '#3f78bc', 'horizon': '#f3dcb8'}, 'areas': [], 'special': [], 'sights': [], 'open': [z(1690, 2500, side='right', outM=300), z(1690, 2500, side='left', outM=300), z(2620, 3440, side='right', outM=300), z(2620, 3400, side='left', outM=300)], 'zones': [
         Q(0, 600, 'au-city'), Q(600, 1200, 'au-civic'), Q(1200, 3950, 'au-civic'), Q(3950, 4400, 'au-city', side='right'), Q(3950, 4400, 'au-civic', side='left'), Q(4400, 6190, 'au-city'), Q(6190, 7000, 'au-rocks'), Q(7000, 9500, 'au-flats'), Q(9500, 10352, 'au-rocks'), Q(10352, 10860, 'au-city'),
         Q(10860, 11760, 'au-terrace'), Q(11760, 12640, 'au-wharf'), Q(12640, 13400, 'au-rocks'), Q(13400, END + 1, 'au-city')]}
