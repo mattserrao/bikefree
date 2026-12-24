@@ -4149,6 +4149,11 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.70.0 — the Pittsburgh Christmas lap is gone (branch `remove-pgh-christmas-test`, 24 Dec)
+- [x] Owner, 24 Dec: "remove Pittsburgh route which is not Oakland nor the highlights route". The Christmas lap (`pghchristmas`), its scene, segments and pictures are out of the app; Pittsburgh: Oakland and Pittsburgh: Highlights stay
+- [x] Its ten achievements stay with who earned them (listed under Pittsburgh: Oakland); old rides count for Oakland; a workout with it as scenery opens Oakland
+- [x] The Three Rivers jersey and the Christmas Jumper are earned on Oakland now; the Tour of Lights ends there
+
 ## v1.69.0 — Alto de Patios, the Pittsburgh treatment (branch `treat-patios-test`, 24 Dec)
 - [x] One great view over Bogotá at km 2.7–3.3: the hillside opened, the city larger and closer, look-outs, hot-air balloons (invented); the finish looks back over San Luis to the city (`tools/patios/`, `models/patios/`)
 - [x] San Luis, km 5–6.8, as a street: painted houses with shops, fences, stairs, walls, a chapel, murals, people; smooth pavement edges all the way, no house on the pavement; early sun

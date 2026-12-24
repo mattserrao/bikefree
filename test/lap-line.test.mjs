@@ -16,7 +16,7 @@ const laps = json('routes/parks/index.json').filter((r) => r.lapLoop).map((item)
 }).filter((q) => lapLineM(q.route));
 
 test('every lap with a gantry just past its start: one line, and it says so', () => {
-  const ids = laps.map((q) => q.id); for (const id of ['pghoakland', 'pghchristmas', 'tokyo', 'madrid', 'centralpark', 'marrakech', 'meteora']) assert.ok(ids.includes(id), id);
+  const ids = laps.map((q) => q.id); for (const id of ['pghoakland', 'tokyo', 'madrid', 'centralpark', 'marrakech', 'meteora']) assert.ok(ids.includes(id), id);
   for (const { id, route } of laps) {
     assert.equal(startArchM(route, 0), lapLineM(route), `${id}: the start is the gantry`);
     assert.equal(toLapLine(route, 5000), 0, `${id}: a start further round has its own line`);
