@@ -55,14 +55,17 @@ def apply(S, api):
     free = lambda m: not any(a - 60 < m < b + 60 for a, b in [*ground.TUNNELS, (10380, 10680), (5640, 5880), (3690, 3830)]); n = 0; last = 0; villas = []
     for m in range(1180, 16020, 10):
         want = 760 if 6600 < m < 9000 else 560
-        if m - last < want or 5980 < m < 6700 or 7000 < m < 7860 or not free(m) or bend(m) > 9 or bend(m, 24) > 26 or min(ground_at(q, 'left', 9) for q in (m - 10, m, m + 10)) < 1.5: continue
+        if m - last < want or 5980 < m < 6700 or 7000 < m < 7990 or not free(m) or bend(m) > 9 or bend(m, 24) > 26 or min(ground_at(q, 'left', 9) for q in (m - 10, m, m + 10)) < 1.5 or not all(W.near(*W.at(q, -l))[0][0] > l - 1.5 for q in (m - 12, m, m + 12) for l in (9, 15, 21)): continue
         P.append(put(VILLE[n % 5], m, 'left', 7.4, roadYM=0, keep=True, overRoad=True)); villas.append(m); n += 1; last = m
     n = 0; last = 0
     for m in range(1130, 16020, 10):      # (the pines stand where the road bends out over the sea: seen against it)
-        if m - last < (520 if 6600 < m < 9000 else 300) or 5980 < m < 6700 or 7000 < m < 7860 or not free(m) or ground_at(m, 'right', 9) > -2 or 12640 < m < 13080 or 13380 < m < 13760 or 8180 < m < 8480: continue
+        if m - last < (520 if 6600 < m < 9000 else 300) or 5980 < m < 6700 or 7000 < m < 7990 or not free(m) or ground_at(m, 'right', 9) > -2 or 12640 < m < 13080 or 13380 < m < 13760 or 8180 < m < 8480: continue
         P.append(put('am_pino_tree', m, 'right', 8.6, roadYM=round(max(-4.5, ground_at(m, 'right', 9) * .6), 1), rot=(m * 7) % 360, scale=round(.85 + (m % 70) / 200, 2), keep=True, overRoad=True)); last = m
     last = 0
     for m in range(1100, 15980, 6):
-        if m - last < 230 or 5980 < m < 6620 or 7000 < m < 7860 or not free(m) or bend(m, 4) > 7 or any(abs(m - v) < 22 for v in villas) or ground_at(m, 'left', 9) < 2.5: continue
-        P += [put('am_bouganville', m + 6 * k, 'left', 5.7, roadYM=0, keep=True, overRoad=True) for k in range(1 + (m // 6) % 3)]; last = m
+        if m - last < (230 if m < 9000 else 170) or 5980 < m < 6620 or 7000 < m < 7990 or not free(m) or bend(m, 4) > 7 or any(abs(m - v) < 22 for v in villas) or ground_at(m, 'left', 9) < 2.5: continue
+        P += [put('am_bouganville', m + 6 * k, 'left', 5.7, roadYM=0, keep=True, overRoad=True) for k in range(2 + (m // 6) % 2)]; last = m
+    # the hairpins below Praiano: olives and pines on the open slope
+    S['treeRows'] = (S.get('treeRows') or []) + [{'fromM': 7200, 'toM': 7760, 'everyM': 15, 'lateralM': l, 'sides': [sd], 'species': ['olivo0', 'olivo1'], 'scale': 1.05, 'gap': .3} for l, sd in ((10, 'right'), (13, 'left'), (21, 'left'))]
+    P += [put('am_pino_tree', m, sd, 9, rot=m % 360, keep=True, overRoad=True) for m, sd in ((7120, 'right'), (7300, 'left'), (7430, 'right'), (7640, 'left')) if abs(ground_at(m, sd, 9)) < 3]
     S['placeReachM'] = {**S['placeReachM'], **{k: 1600 for k in VILLE}, 'am_pino_tree': 1500, 'am_bouganville': 420}

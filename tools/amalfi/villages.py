@@ -1,7 +1,7 @@
 """The towns: pavements as wide as the people on them need, Praiano's dome, Amalfi's sea front and its beach, Atrani's viaduct; and what the first build stood on thin air goes."""
 from . import way as W
 from .coast import LAND
-OFF = (6.5, 9, 13, 20, 28)
+OFF = (6.5, 9, 13, 20, 28, 40, 55, 70, 90)
 
 
 def ground_at(m, side, lat):
@@ -43,10 +43,13 @@ def apply(S, api):
     P += [put('am_limoni_stall', AMA - 196, 'right', 8.2, keep=True), put('it_tavolini', AMA - 40, 'right', 7.6, keep=True), put('it_tavolini', AMA + 4, 'right', 7.6, keep=True)]
     S['treeRows'] = (S.get('treeRows') or []) + [{'fromM': AMA - 240, 'toM': AMA + 190, 'everyM': 21, 'lateralM': 8.6, 'sides': ['right'], 'species': ['palmizio0'], 'scale': .9, 'gap': .05}, {'fromM': 16880, 'toM': 17240, 'everyM': 26, 'lateralM': 8.5, 'sides': ['right'], 'species': ['palmizio0'], 'scale': .95, 'gap': .1}]
     # the long beach between Amalfi and Atrani: parasols in rows, boats, bathers
-    beach = [(m, l) for m in range(16908, 17130, 18) for l in range(12, 40, 4)]; P += [put('am_lido_beach', m, 'right', l, facing='along', rot=90, keep=True, clearM=0) for m, l in beach if ele_over_sea(m, l) > .7 and abs(ground_at(m, 'right', l + 1.5) - ground_at(m, 'right', l - 1.5)) < .7]
+    beach = [(m, l) for m in [*range(16470, 16700, 18), *range(16908, 17130, 18)] for l in range(12, 90, 4)]; P += [put('am_lido_beach', m, 'right', l, facing='along', rot=90, keep=True, clearM=0) for m, l in beach if .7 < ele_over_sea(m, l) < 5 and abs(ground_at(m, 'right', l + 1.5) - ground_at(m, 'right', l - 1.5)) < .7]
     P += [put('it_gozzo', m, 'right', l, rot=60 + m % 50, keep=True) for m in range(17134, 17240, 11) for l in [next((q for q in (9, 11, 13, 16, 20) if level(m, 'right', q, 2) and ele_over_sea(m, q) > .5), None)] if l] + [put('it_lampione', 16930, 'right', 5.8, keep=True), put('it_lampione', 16990, 'right', 5.8, keep=True), put('it_lampione', 17050, 'right', 5.8, keep=True), put('it_lampione', 17110, 'right', 5.8, keep=True), put('it_lampione', 17170, 'right', 5.8, keep=True)]
     S['roadsidePeople'].append({'atM': 850, 'side': 'right', 'lat': [4.4, 4.5], 'alongM': 26, 'count': 8, 'pose': 'mixed', 'face': 'away', 'note': 'at the belvedere'})
     S['roadsidePeople'] += [{'atM': m, 'side': 'right', 'lat': [l, l + 14], 'alongM': 20, 'count': 16, 'pose': 'mixed', 'face': 'away', 'look': {'shorts': 1}, 'note': 'on the beach'} for m, l in ((16930, 12), (17000, 12), (17070, 12))] + [{'atM': m, 'side': 'right', 'lat': [5.4, 7.2], 'alongM': 22, 'count': 13, 'pose': 'talk', 'face': 'around', 'note': 'the sea front'} for m in (AMA - 200, AMA - 100, AMA, AMA + 90, AMA + 170)] + [{'atM': 552, 'side': 'right', 'lat': [4.7, 5.4], 'alongM': 3, 'count': 3, 'pose': 'talk', 'face': 'away', 'note': 'buying lemons'}]
     for q in S['boards']: q['front'] = True
+    # the way round the headland to Atrani: flowers on the bank, pines and agaves over the water
+    P += [put('am_bouganville', m + 6 * k, 'left', 6.0, roadYM=0, keep=True, overRoad=True) for m in (16960, 17070, 17200, 17330, 17420) for k in range(3) if ground_at(m + 6 * k, 'left', 9) > 1.5]
+    P += [put('am_pino_tree', m, 'right', 9.5, rot=m % 360, scale=.95, keep=True, overRoad=True) for m in (17160, 17290, 17390)]
     # Atrani's viaduct: one parapet from end to end
     b = next(q for q in S['bridges'] if q['name'] == 'Atrani'); b.update(fromM=17490, toM=17640)

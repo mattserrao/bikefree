@@ -200,8 +200,8 @@ def pino(far):      # an umbrella pine that leans out from the rock over the wal
 
 def bouganville(far):      # flowers that pour down the bank: 6 m of them, green underneath
     m = M(44); R = np.random.default_rng(14); C = ['#c22a72', '#d8488a', '#a8205e', '#e06a9c', '#5b7a3a', '#4d6b31']
-    for i in range((420, 120, 26)[far]):
-        x = R.uniform(-3.1, 3.1); t = R.random() ** .8; y = .1 + 4.2 * t * (.75 + .25 * math.cos(x * .9)); m.ball(x, y, .2 + y * .34 + R.uniform(-.2, .25), R.uniform(.12, .27) * (1, 1.9, 3.9)[far], rgb(C[min(5, int(R.random() * (4.6 if t < .85 else 6)))]) * R.uniform(.72, 1.12), (5, 5, 4)[far], sy=.8)
+    for i in range((620, 140, 26)[far]):
+        x = R.uniform(-3.1, 3.1); t = R.random() ** .8; y = .1 + 4.2 * t * (.75 + .25 * math.cos(x * .9)); m.ball(x, y, .2 + y * .34 + R.uniform(-.2, .25), R.uniform(.09, .21) * (1, 2.2, 5)[far], rgb(C[min(5, int(R.random() * (5.7 if t < .8 else 6)))]) * R.uniform(.62, 1.14), 4, sy=.8)
     return m
 
 

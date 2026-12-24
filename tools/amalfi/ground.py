@@ -71,8 +71,8 @@ def shape(h0, la, lo, ms, K, ST):
 
 def main():
     G = original(); h = sampler(G); q = strength(h); G.each(lambda a, la, lo: shape(a, la, lo, *q)); G.path = os.path.join(ROOT, GRID); G.save('tools/amalfi/ground.py'); new = sampler(G)
-    # what lies beside the road, for the parts that stand things there: where the ground falls away on the right (the sea wall), and how high it lies over the road 6.5, 9, 13, 20 and 28 m out, every 10 m
-    rel = {n: [[round(new(*W.at(m, q * r)) - W.ele(m), 1) for r in (6.5, 9, 13, 20, 28)] for m in range(0, W.END + 1, 10)] for n, q in (('left', -1), ('right', 1))}; keepOff = [(0, 600), (6190, 6532), (10476, 10560), (16390, 17500), (17620, W.END), *[(a - 4, b + 4) for a, b in TUNNELS]]
+    # what lies beside the road, for the parts that stand things there: where the ground falls away on the right (the sea wall), and how high it lies over the road 6.5 to 90 m out, every 10 m
+    rel = {n: [[round(new(*W.at(m, q * r)) - W.ele(m), 1) for r in (6.5, 9, 13, 20, 28, 40, 55, 70, 90)] for m in range(0, W.END + 1, 10)] for n, q in (('left', -1), ('right', 1))}; keepOff = [(0, 600), (6190, 6532), (10476, 10560), (16390, 17500), (17620, W.END), *[(a - 4, b + 4) for a, b in TUNNELS]]
     on = [(any(a <= m <= b for a, b, _ in CLIFFS) or rel['right'][m // 10][2] < -2.2 or rel['right'][m // 10][3] < -5) and not any(a <= m <= b for a, b in keepOff) for m in range(0, W.END + 1, 10)]; drop = []
     for i, v in enumerate(on):
         if v: drop[-1:] = [[drop[-1][0], i * 10]] if drop and i * 10 - drop[-1][1] <= 90 and not any(a > drop[-1][1] - 1 and b < i * 10 + 1 for a, b in keepOff) else (drop[-1:] + [[i * 10, i * 10]])
