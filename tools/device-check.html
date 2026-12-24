@@ -15,15 +15,15 @@
 // every 30 s: frames per second, the GPU's own frame time (timer queries, where the browser has them), the
 // governor's level and resolution scale, draw calls, triangles and the JS heap. A device that heats up shows it as
 // the fps sagging, the GPU time climbing and the governor stepping down over the minutes.
-//   ?map=outwest  (any id in routes/cities: pgh, cny, skan, nyc, outwest)   &quality=balanced|high|low   &min=10
-//   &lat=..&lon=..  a start spot (default: Out West's tunnel approach)        &time=golden
+//   ?map=longvalley  (any id in routes/cities)   &quality=balanced|high|low   &min=10
+//   &lat=..&lon=..  a start spot (default: the map's own)        &time=golden
 // Results: on screen, window.checkResult (JSON) and a Copy button — paste them back into the chat.
 import { graphNetwork, nearestEdge } from '../js/graph.js';
 import { loadNetwork, makePathRoute } from '../js/network.js';
 import { GraphWorld } from '../js/world/graph-world.js';
 const q = new URLSearchParams(location.search), out = document.getElementById('out');
-const map = q.get('map') || 'outwest', quality = q.get('quality') || 'balanced', minutes = +(q.get('min') || 10);
-const START = { outwest: [37.20403, -112.68457], pgh: [40.4413, -80.0005] };
+const map = q.get('map') || 'longvalley', quality = q.get('quality') || 'balanced', minutes = +(q.get('min') || 10);
+const START = { longvalley: [44.3, -3.50879] };
 const json = await (await fetch(`../routes/cities/${map}.json`)).json();
 const { base, network, graph } = graphNetwork(json);
 let first = network.freeRide.first;

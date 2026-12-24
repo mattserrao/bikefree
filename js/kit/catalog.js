@@ -28,7 +28,7 @@ export const KIT_ITEMS = [
     a: '#f3f3ee', b: '#1f4fa8', p: '#1f4fa8', pattern: 'sash' },
   { id: 'jersey-mariniere', slot: 'jersey', name: 'Marinière des Brumes', how: 'Ride through Kerbrume on the Côte des Brumes', unlock: [{ type: 'achievement', ids: ['lv-kerbrume', 'lv-grand-tour'] }],
     a: '#eef1f4', b: '#1d3f66', p: '#1d5a8c', pattern: 'hoops' },
-  { id: 'jersey-canyon', slot: 'jersey', name: 'Kanab Canyon', how: 'Visit every sight of the Kanab country', unlock: [{ type: 'achievement', ids: ['outwest-all-sights'] }],
+  { id: 'jersey-canyon', slot: 'jersey', name: 'Kanab Canyon', how: 'Ride past every sight on the Kanab Canyon route', unlock: [{ type: 'achievement', ids: ['kanab-redrock', 'outwest-all-sights'] }],
     a: '#e3a24a', b: '#4a2c22', p: '#a8432a', pattern: 'fade' },
   { id: 'jersey-logan', slot: 'jersey', name: 'Logan Pass', how: 'Reach Logan Pass on Going-to-the-Sun Road', unlock: [{ type: 'achievement', ids: ['goingtothesun-logan-pass', 'goingtothesun-crossing'] }],
     a: '#2c6e49', b: '#173d29', p: '#f2b134', pattern: 'fade' },
