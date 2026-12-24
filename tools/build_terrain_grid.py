@@ -379,6 +379,7 @@ def map_lakes(rid, cfg, H, pts, south, north, west, east, mlat, mlon):
     from region_kit import line; R_ = line(rid); ele = [p[2] for p in R_]; road = [(int((north - p[0]) * mlat / fm), int((p[1] - west) * mlon / fm)) for p in R_]; n = 0
     dense = [(int((north - la) * mlat / fm), int((lo - west) * mlon / fm)) for p, q in zip(R_, R_[1:]) for k in (0, .25, .5, .75) for la, lo in [(p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k)]]
     for e in json.loads(path.read_text())['elements']:
+        if (e.get('tags') or {}).get('name') in cfg.get('mapLakesSkip', ()): continue      # ([Skaneateles, 24 Dec 2026] a group drawn as one shape, "Finger Lakes": it laid every lake at the lowest one's level)
         outer = rings([e['geometry']]) if e['type'] == 'way' else rings([m.get('geometry') for m in e.get('members', []) if m.get('role') != 'inner'])
         inner = [] if e['type'] == 'way' else rings([m.get('geometry') for m in e.get('members', []) if m.get('role') == 'inner'])
         if not outer: continue
