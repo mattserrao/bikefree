@@ -647,8 +647,9 @@ export class RaceDay {
           if (r && rand() > .75) continue;
           const fenced = barrierAt(s), lat = (!fenced && c.lat ? c.lat[side < 0 ? 0 : 1] : ROAD_HALF + (fenced ? 1.6 : 1.45)) + r * .75 + rand() * .35;
           const j = (rand() - .5) * .5, x = p.x - p.fz * side * lat + p.fx * j, z = p.z + p.fx * side * lat + p.fz * j;   // jitter along the road, never toward it
+          // ([athens treatment] yAbs: a level floor that is a model's, not the ground's)
           // ([ascenso polish, 12 Dec] on a raised sidewalk, stand on its top, not the ground under it: andenes.js)
-          const y = this.sidewalk?.topAt?.(s, side * lat) ?? L.padTopAt?.(x, z) ?? L.heightAt(x, z);
+          const y = c.yAbs ?? this.sidewalk?.topAt?.(s, side * lat) ?? L.padTopAt?.(x, z) ?? L.heightAt(x, z);
           if (Math.abs(y - p.y) > 2.5 || !free(x, z, y, fenced ? .9 : .3)) continue;   // behind the barriers, also on the inside of a bend
           const yaw = Math.atan2(p.fz * side, -p.fx * side) + (rand() - .5) * .9;   // facing the road
           const orange = rand() < (c.orange ?? 0), flag = rand() < (c.flags ?? .08), mood = rand() < (c.cheer ?? .55) ? (rand() < .7 ? 1 : 2) : 0;

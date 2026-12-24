@@ -149,5 +149,5 @@ def apply(S, api):
     for q in S['raceDay']['crowd']:      # (a stretch that 6 m divide shows nobody: a shared fault; and on the pavement, not before the kerb)
         if (q['toM'] - q['fromM']) % 6 == 0: q['toM'] -= 2
         if q['fromM'] < 41000: q['lat'] = [round(kerb(q['fromM'] + 40, sd) + .75, 2) for sd in (-1, 1)]
-    S['raceDay']['crowd'][-1].update(toM=42123, perM=.6, rows=2)
+    S['raceDay']['crowd'][-1].update(toM=42123, perM=.6, rows=2, yAbs=94.65)
     for b in S['boards']: b['front'] = True
