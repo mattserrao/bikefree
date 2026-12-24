@@ -12,7 +12,7 @@ import { HASH_GLSL } from '../materials/glsl-noise.js';
 import { withTrimSheet, TRIM_CELL } from '../materials/trim-sheet.js';
 
 // [route polish 4, 17 Dec] What needs no foundation: what stands on feet, floats, flies, lies on the ground or spans it, and animals
-export const NO_FOOTING = /arc|arch|bridge|bab$|gate|porta|boat|waka|rorbu|brygge|pier|balloon|fah|glider|helic|banner|flag|vlag|haki|torii|dune|snok|snow|stack|falls|cable|lift|treiler|skip|walvis|ferry|sail|yacht|hurtig|krans|finger|vrachos|turbine|cime|tind|peak|heli|segel|dampf|steamer|cruise|wharf|kaiki|naust|aguja|needle|lykavittos/i, LIVING = /goat|cow|sheep|camel|donkey|horse|llama|deer|volstruis|koedoe|eland|bobbejaan|kangaroo|emu|caravan/i;
+export const NO_FOOTING = /arc|arch|bridge|bab$|gate|porta|boat|waka|rorbu|brygge|pier|balloon|fah|glider|helic|banner|flag|vlag|haki|torii|dune|snok|snow|stack|falls|cable|lift|treiler|skip|walvis|ferry|sail|yacht|hurtig|krans|finger|vrachos|turbine|cime|tind|peak|heli|segel|dampf|steamer|cruise|wharf|kaiki|naust|aguja|needle|lykavittos|^hk_(bloom|crag|rock|tube|cono|paniolo|rail|nene)/i, LIVING = /goat|cow|sheep|camel|donkey|horse|llama|deer|volstruis|koedoe|eland|bobbejaan|kangaroo|emu|caravan/i;
 
 /** The LOD distances (m): LOD 0 within the first, LOD 1 within the second, LOD 2 beyond (or the coarsest the kit has). */
 export const PLACE_LOD_M = [180, 600];
