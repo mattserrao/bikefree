@@ -1,4 +1,5 @@
 """What stands beside Denali's road: the bridges where the survey has the rivers, no houses from the Alps, the park's own things."""
+import os
 from . import rivers
 
 
@@ -38,3 +39,8 @@ def apply(S, api):
     P += [put('dk_coach', 12604, 'left', 7.6, facing='along', clearM=3, keep=True), put('dk_truck', 14146, 'left', 7.4, facing='along', clearM=3, keep=True), put('dn_wayside', 14158, 'left', 9.4, clearM=2)]
     P[:] = [q for q in P if not (q['asset'] == 'dn_antlers' and 7700 < q['atM'] < 7860)]
     P[:] = [q for q in P if not (q['asset'] == 'dk_shelter' and q['atM'] > 26000) and not (q['asset'] == 'dk_stone' and abs(q['atM'] - 2330) < 6)]
+    # a lay-by's gravel lies 60 cm over the ground the models are stood on: without this the buses had no wheels
+    if not os.environ.get('BIKEFREE_RAW'):
+        for l in S['lookouts']:
+            for q in P:
+                if q.get('side') == ('right' if l['side'] == 'right' else 'left') and abs(q.get('atM', -9e9) - l['atM']) < l['lengthM'] / 2 - 1 and 4.2 < q['lateralM'] < 3.5 + l['widthM'] - .6: q['y'] = .57
