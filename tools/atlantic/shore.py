@@ -1,0 +1,50 @@
+"""The water's edge and what stands in it: skerries of ice-worn gneiss, the swell that breaks on them and over the low bridges' rails, the great wave at the great bridge, harbours at the inlets, racks of cod, boats and orcas out in the seas."""
+import math, random, re
+from atlantic.land import Land
+
+SEAROAD = 16830      # (from here on the road is out on the skerries)
+
+
+def burst(m, right, high, wide, every, phase, **o): return dict(atM=m, right=right, y=0, highM=high, wideM=wide, everyS=round(max(every, 2 * math.sqrt(2 * high / 7.5) + 1.2), 1), phase=round(phase % 1, 2), **o)
+
+
+def apply(S, api):
+    W, put, pinned = api['way'], api['put'], api['pinned']; L = Land(W); R = random.Random(812); S['kits'] = S['kits'] + ['models/atlantic/coast.json']; old = S['place']; P = []; B = []; n = 0; strike = lambda: round(135 + R.uniform(-20, 20))
+    # the old faceted rocks and the white spikes of the old seas give way to ice-worn backs and moving water, where they stood
+    kind = re.compile(r'no_(skjerrockb?|brenning)$')
+    for p in old:
+        if not kind.match(p['asset']): P.append(p); continue
+        r, m, side, _ = (float(v[0]) for v in W.near(p['lat'], p['lon'])); off = r * side
+        if 19380 < m < 19790 and r < 60 or r < 34 or L.at(p['lat'], p['lon']) > .4: continue
+        big = p['asset'] == 'no_skjerrock' and r > 60; n += 1; k = 'at_skerrya' if big and n % 2 else 'at_skerryb' if big or n % 3 == 0 and r > 60 else 'at_skerryc'
+        P.append(pinned(k, p['lat'], p['lon'], strike(), yAbs=-.35, scale=round(R.uniform(.7, 1.15) if r > 60 else R.uniform(.55, .85), 2)))
+        if r < 230 and (p['asset'] == 'no_brenning' or n % 3 == 0): h = R.uniform(7, 15) * (1 if r > 60 else .8); B.append(burst(round(m), round(off - 5), round(h), round(h * .7), R.uniform(7.5, 11), n * .381, puffs=44, sizeM=round(1.8 + h / 7, 1)))
+    # the lighthouse on a rock of its own
+    fyr = next(p for p in P if p['asset'] == 'no_fyr'); P.append(pinned('at_skerryd', fyr['lat'], fyr['lon'], 135, yAbs=-.4, scale=1)); fyr['yAbs'] = 5.8
+    S['place'] = P
+    # seas over the low bridges: up beside the rails, blown across
+    for i, (m, r, h) in enumerate(((16872, -15, 11), (16935, -17, 14), (16968, 16, 8), (18842, -16, 12), (18905, -18, 15), (18962, -15, 12), (19008, 17, 8), (19075, -15, 13), (19118, -17, 15), (21318, -15, 10), (21352, -17, 12), (21560, -16, 9), (21700, -17, 11), (17030, -34, 12), (18040, -46, 13), (18330, -52, 14), (18560, -60, 13))): B.append(burst(m, r, h, round(h * .75), 7.6 + (i * .618 % 1) * 3, i * .271, puffs=70, sizeM=round(1.7 + h / 8, 1), gust=[2.2, -1.2]))
+    # the set piece: the great wave at the great bridge, both sides of it as one climbs, over the rail at the top
+    for i, (m, r, h, w) in enumerate(((19428, -20, 24, 12), (19478, -21, 31, 14), (19522, -22, 40, 18), (19528, 21, 30, 14), (19575, -40, 36, 20), (19648, -22, 39, 18), (19654, 21, 28, 13), (19700, -21, 30, 14), (19744, -20, 23, 11))): B.append(burst(m, r, h, w, 8.8 + (i * .618 % 1) * 2.4, i * .37, puffs=130, sizeM=round(2.6 + h / 12, 1), gust=[2.4, -1.4]))
+    S['swellBursts'] = B; S['shoreRocks'] = {'color': '#85847f', 'wet': '#32342d', 'share': .55, 'low': .55}
+    for m, r, k, s in ((19478, -30, 'at_skerryc', .9), (19522, -34, 'at_skerryb', .8), (19580, -52, 'at_skerrya', .8), (19648, -35, 'at_skerryb', .75), (19530, 33, 'at_skerryc', 1), (19700, -33, 'at_skerryc', .9)): la, lo = W.at(m, r); P.append(pinned(k, la, lo, strike(), yAbs=-.3, scale=s))
+    # harbours where the inlets come nearest: a pier with its shore end on the bank, boathouses beside it, a boat at its berth
+    def harbour(m, side, houses, boat=True):
+        r = L.shore(m, side, 1.9); la, lo = W.at(m, side * (r + 11)); q = W.at(m, side * r); out = math.degrees(math.atan2((lo - q[1]) * W.kx, (la - q[0]) * 111319)) % 360
+        P.append(pinned('at_pier', la, lo, out + 180, yAbs=0, clearM=8)); P.extend(put(a, m + d, 'right' if side > 0 else 'left', round((L.shore(m + d, side, 1.2) or r) - 7, 1), rot=rt, clearM=8, unlessBuilt=4) for a, d, rt in houses)
+        if boat: b = W.at(m + 7.5, side * (r + 21)); A.append(dict(asset='at_boat', kind='boat', lat=b[0], lon=b[1], headDeg=round(out + 180), heaveM=.28, pitchDeg=2, rollDeg=3.5, everyS=4.6, phase=.3))
+    A = []; T = -90
+    harbour(3480, -1, (('no_naustrad', -34, T), ('no_naustrad', 40, T))); harbour(4865, -1, (('no_naustrad', 34, T),)); harbour(10915, -1, (('no_naustrad', -40, T), ('no_sjohus', 32, T)))
+    # racks of cod by the road, where the wind gets at them
+    P += [put('at_rack', m + 16.4 * i, sd, l, facing='along', rot=90, clearM=9, unlessBuilt=6) for m, sd, l, k in ((1240, 'left', 15, 2), (3260, 'left', 16, 1), (6240, 'left', 15, 2), (8120, 'left', 15, 2), (9880, 'left', 14, 2), (11200, 'left', 16, 1), (13620, 'right', 15, 2), (15440, 'right', 14, 1), (17240, 'right', 15, 1), (22520, 'left', 15, 2)) for i in range(k)]
+    P += [put('at_cairn', m, sd, l, clearM=3, scale=s) for m, sd, l, s in ((13030, 'left', 26, 1.3), (13900, 'left', 34, 1.5), (14560, 'left', 24, 1.2), (17480, 'left', 22, 1.3), (20180, 'left', 40, 1.6))]
+    # a sea eagle on its post, twice
+    P += [put('at_eagle', m, sd, l, rot=t, clearM=1.5, scale=1.35) for m, sd, l, t in ((14180, 'right', 7.6, 60), (18420, 'left', 7.2, -50))]
+    # out in the seas
+    far = lambda m, r: dict(zip(('lat', 'lon'), W.at(m, r)))
+    A += [dict(asset='at_boat', kind='boat', **far(m, r), headDeg=h, scale=1.25, heaveM=v, pitchDeg=11, rollDeg=9, everyS=5.4, goM=40, phase=f) for m, r, h, v, f in ((8650, -720, 255, 1.7, .1), (17420, -190, 262, 2, .4), (18760, 170, 70, 1.4, .8), (20060, 150, 80, 1.3, .55), (22980, -170, 240, 1.6, .25))]
+    A += [dict(asset='at_orca', kind='surface', **far(18470 + d, r), headDeg=62, scale=1.35, everyS=e, upS=4.4, goM=26, phase=f) for d, r, e, f in ((0, -84, 9, 0), (14, -93, 9.6, .22), (-12, -100, 10.4, .5), (24, -80, 11, .75))]
+    A += [dict(kind='lamp', lat=fyr['lat'], lon=fyr['lon'], y=round(fyr['yAbs'] + 12.4, 1), everyS=5, sizeM=11)]
+    S['afloat'] = A
+    # Eldhusøya's floating path: round the knoll at the height of its foot, not over it on stilts
+    S['place'] = [p for p in P if p['asset'] != 'no_svevesti'] + api['path']([(20505, 15), (20540, 29), (20572, 60), (20612, 87), (20655, 101), (20700, 109), (20736, 103)], lambda m, r: L.height(m, r))
