@@ -4149,6 +4149,14 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.68.0 — Atlantic Road, the Pittsburgh treatment (branch `treat-atlantic-test`, 24 Dec)
+One session, one review agent. Scripts: `tools/atlantic/` (ground, road, light, bridge, shore, fields, kit), models `models/atlantic/`.
+- [x] A gale all the way out to the skerries; the sun breaks through on the great bridge, a rainbow over it (`js/engine/storm-deck.js`, `rideLight`)
+- [x] Storseisundet Bridge cast in one curve over open water, raised to 28 m and bent harder past its top than the real one; a great wave at its side; seen from km 18 on. Its climb and the segment times there no longer compare with before
+- [x] The fields lowered to the sea, three invented inlets with harbours; boats, orcas, wind turbines, drying racks, field gates, small groups of fans
+- [x] Toolbox, off unless a route asks: `girder`, `afloat`, `shoreRocks`, `swellBursts.form: 'shatter'`, `guardwalls.joined`; engine: `deck`, `sea.swell`, `fallow`, wind-bent trees, `roadOn`, `softVerge`, `quiet`, `herdM`
+- [ ] Never checked: real frame rate, motion, a real phone
+
 ## v1.67.0 — Pico de Águila, the Pittsburgh treatment (branch `treat-picodeaguila-test`, 24 Dec)
 One session, one review agent. Scripts: `tools/picodeaguila/` (ground, kit, road, river, places, climb, summit, life), models `models/picodeaguila/`.
 - [x] A summit to ride to: a guadua arch, the eagle on its rock, eating houses, a club's crowd, kites and paragliders, the valley's mist below (`cloudSea`)

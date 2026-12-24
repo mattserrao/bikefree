@@ -84,6 +84,7 @@ export class Props {
     if (n) T.tick(this.world.view || this.world.camera, true);
   }
   update(p, d, tan, dens = 1) {
+    { const reach = this.world.own?.herdM; if (reach && this.herds) for (const m of this.herds.children) { const s = m.boundingSphere || m.geometry.boundingSphere; if (s) m.visible = Math.hypot(s.center.x - p.x, s.center.z - p.z) < reach + s.radius; } }   // (a flock a kilometre off is a few dots: not drawn, where a route asks)
     this._take(); if ((this.n = (this.n || 0) + 1) % 30 === 1 || this.world._preload) this._park(p); if (!this.sets.length) return; const f = Math.hypot(d.x, d.z) || 1, fx = d.x / f, fz = d.z / f, L = this.last, k = (.55 + .45 * dens) * (this.world.eased ? .7 : 1);
     if (L && L.k === k && Math.hypot(p.x - L.x, p.z - L.z) < 2.5 && Math.abs(p.y - L.y) < 4 && fx * L.fx + fz * L.fz > .9985) return; this.last = { x: p.x, y: p.y, z: p.z, fx, fz, k };
     for (const s of this.sets) s.update(p, fx, fz, tan, k);
