@@ -34,7 +34,7 @@ class M(Base):
                 p = [P(a, x0), P(a, x1), P(b, x1), P(b, x0)]; p = [(v[0], v[1] + (up if j < 2 else 0), v[2]) for j, v in enumerate(p)]; s.quad(*(p if q else p[::-1]), rgb(c), both=True)
     def words(s, text, y, h, wide, col, z=.09, both=True, x=0):
         """Painted letters standing a finger off a board: runs of a drawn line of text."""
-        res = (26, 13, 0)[s.l]
+        res = (26, 18, 0)[s.l]
         if not res: return
         f = ImageFont.truetype(FONT, res); w = int(f.getlength(text)) + 4; im = Image.new('L', (w, int(res * 1.35)), 0); ImageDraw.Draw(im).text((2, 0), text, font=f, fill=255); a = np.array(im) > 110; ys = np.nonzero(a.any(1))[0]; a = a[ys[0]:ys[-1] + 1]; H, W_ = a.shape; k = min(h / H, wide / W_)
         for j in range(H):
@@ -110,8 +110,8 @@ def arch(text, sub=None, board='#1f5a3c', ink='#f6e9c4', wide=5.6, flags=True):
         m.gable(-wide - .9, wide + .9, -.95, .95, 6.82, 7.75)
         w = wide * 1.7; m.box(0, 5.50, 0, w, 1.32, .14, board)
         for y in (5.5, 6.72): m.box(0, y, 0, w + .12, .10, .20, WOOD)
-        m.words(text, 6.32 if sub else 6.16, .62 if sub else .78, w - .5, ink)
-        if sub: m.words(sub, 5.80, .30, w - .8, '#f4c81a')
+        m.words(text, 6.32 if sub else 6.16, .62 if sub else .78, w - .5, ink, z=.13)
+        if sub: m.words(sub, 5.80, .34, w - .8, '#f4c81a', z=.13)
         if flags and m.l < 2:
             for q in (-1, 1): flagpole(m, q * (wide + .3), 7.2, .1, 2.6, .9)
     return f
@@ -132,7 +132,7 @@ def table(m, x, z, w=1.9, col=WOOD):
 def kiosk(m):      # a round thatched shelter, its table and benches
     n = 6
     for k in range(n): a = (k + .5) / n * 6.28318; m.cane((2.35 * math.cos(a), -1.0, 2.35 * math.sin(a)), (2.25 * math.cos(a), 2.55, 2.25 * math.sin(a)), .08, k)
-    m.frustum(0, -.9, 0, 2.75, 2.7, 1.0, '#a08a70', 16); m.cone(0, 2.45, 0, 3.35, 2.2, 18); m.box(0, .72, 0, 1.7, .08, 1.2, WOOD); m.cane((0, .1, 0), (0, .75, 0), .10)
+    m.frustum(0, -2.6, 0, 3.0, 2.7, 2.7, '#a08a70', 16); m.cone(0, 2.45, 0, 3.35, 2.2, 18); m.box(0, .72, 0, 1.7, .08, 1.2, WOOD); m.cane((0, .1, 0), (0, .75, 0), .10)
     for q in (-1, 1): m.box(0, .5, q * 1.05, 1.8, .07, .34, WOOD); m.box(-.6, .1, q * 1.05, .1, .42, .3, WOOD); m.box(.6, .1, q * 1.05, .1, .42, .3, WOOD)
     if m.l == 0:
         for x, z, c in ((-.4, .2, '#d8522c'), (.3, -.25, '#e9e4d8'), (.55, .3, '#3f8a4c'), (-.1, -.1, '#e9e4d8')): m.frustum(x, .80, z, .09, .10, .12, c, 8)
@@ -168,7 +168,8 @@ def lookout(m):      # a deck of guadua out over the slope, a rail, two posts of
 # ------------------------------------------------------------------------------------------------ a Sunday at the river
 def boulders(m):
     for i, (x, z, a, b, c) in enumerate(((0, 0, 1.6, 1.5, 1.2), (2.4, .8, 1.0, 1.0, .9), (-2.3, .5, 1.2, 1.1, 1.0), (1.0, -1.7, .8, .75, .7), (-1.1, -1.8, .6, .5, .55), (3.6, -.7, .6, .5, .5), (-3.7, -.8, .7, .7, .6))[:(7, 7, 4)[m.l]]): m.rock(x, -.55, z, a, b + .4, c, (ROCK2, '#9a968a', ROCK)[i % 3], i * 1.3)
-def pot(m):      # a great pot on its stones, the fire under it, logs to sit on
+def pot(m):      # a great pot on its stones, the fire under it, logs to sit on, on a trodden floor
+    m.frustum(0, -2.6, 0, 3.4, 2.9, 2.62, '#8a7458', 18)
     for k in range(3): a = k / 3 * 6.283; m.rock(.42 * math.cos(a), -.15, .42 * math.sin(a), .22, .42, .2, '#5f5c55', k)
     for k in range(5): a = k * 1.26; m.rod((.8 * math.cos(a), .05, .8 * math.sin(a)), (.12 * math.cos(a), .16, .12 * math.sin(a)), .05, .04, 5, '#4a3526')
     m.lathe(0, .30, 0, [(.02, 0), (.36, .02), (.44, .22), (.42, .50), (.46, .53), (.40, .52), (.38, .42)], (14, 9, 6)[m.l], '#3d4044'); m.lathe(0, .72, 0, [(.40, 0), (.01, .01)], 10, '#d2a63c')
@@ -207,7 +208,8 @@ def gardenwall(paint, flower):
         m.box(0, -1.6, 0, 8.02, 3.75, .26, paint); m.box(0, -1.6, 0, 8.03, 1.95, .36, '#8f8172'); n = (20, 8, 1)[m.l]
         for i in range(n): x = -4 + 8 * (i + .5) / n; m.quad((x - 4 / n, 2.12, -.32), (x + 4 / n, 2.12, -.32), (x + 4 / n, 2.36, 0), (x - 4 / n, 2.36, 0), rgb(TILE) * (.9 + .2 * (i % 2)), both=True); m.quad((x + 4 / n, 2.12, .32), (x - 4 / n, 2.12, .32), (x - 4 / n, 2.36, 0), (x + 4 / n, 2.36, 0), rgb(TILE) * (.86 + .2 * (i % 2)), both=True)
         R = np.random.default_rng(5)
-        for i in range((26, 12, 6)[m.l]): x = R.uniform(-3.9, 3.9); d = .5 + .5 * math.sin(x * 1.3 + 1); m.ball(x, 2.35 + R.uniform(-.55, .25) * d, -.10 - R.uniform(0, .32), R.uniform(.24, .46) * (1, 1.3, 1.8)[m.l], (flower, '#4c6f34', '#3f6230', flower)[i % 4], (7, 6, 5)[m.l], sy=.8)
+        dark = rgb(flower) * .7; dark = '#%02x%02x%02x' % tuple(int(v) for v in dark)
+        for i in range((40, 14, 6)[m.l]): x = R.uniform(-3.9, 3.9); d = .5 + .5 * math.sin(x * 1.3 + 1); (m.ball(x, 2.32 + R.uniform(-.75, .22) * d, -.12 - R.uniform(0, .26), R.uniform(.16, .34) * (1, 1.5, 2.1)[m.l], (flower, '#4c6f34', '#3f6230', '#55783a', dark)[i % 5], (6, 5, 5)[m.l], sy=.75) if d > .3 else None)
     return f
 def gatehouse(m):      # the way into a walled estate: a small house, a roof over the drive, a barrier
     m.box(-3.4, -1.2, .2, 3.0, 4.1, 3.0, WHITE); m.box(-3.4, .7, -1.32, 1.9, 1.15, .08, '#33454e'); m.box(-3.4, -1.2, .2, 3.1, 1.75, 3.1, '#9a7a5a'); m.box(5.0, -1.2, .2, .8, 4.6, .8, WHITE)
@@ -235,7 +237,7 @@ def roadstone(m):      # the summit's stone, its height cut in it
 
 KIT = {'pa_aguila': eagle, 'pa_arco_cima': arch('PICO DE ÁGUILA', '1662 METROS'), 'pa_arco_pance': arch('PANCE', 'TIERRA DE RÍOS', board='#1f4f86'), 'pa_arco_salida': arch('DOMINGO DE RÍO', 'CALI – PICO DE ÁGUILA', board='#a8322a'),
        'pa_kiosco': kiosk, 'pa_fonda': fonda, 'pa_mirador': lookout, 'pa_piedras': boulders, 'pa_olla': pot, 'pa_neumaticos': tubes, 'pa_cometas': kites, 'pa_hamaca': hammock, 'pa_puente': footbridge,
-       'pa_muro': gardenwall('#efe6d2', '#c2407c'), 'pa_murob': gardenwall('#d9b27c', '#e07a3a'), 'pa_porteria': gatehouse, 'pa_bicis': bikes, 'pa_banderines': pennants, 'pa_mojon': roadstone}
+       'pa_muro': gardenwall('#efe6d2', '#c2407c'), 'pa_murob': gardenwall('#d9b27c', '#b83a78'), 'pa_porteria': gatehouse, 'pa_bicis': bikes, 'pa_banderines': pennants, 'pa_mojon': roadstone}
 BORROW = ('co_chiva', 'co_fonda', 'co_parador', 'co_finca', 'co_fincab', 'co_fincac', 'co_fruta', 'co_obleas', 'co_iglesiapadua', 'co_portadafinca', 'co_camioneta', 'co_bandera')
 
 

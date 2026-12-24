@@ -164,7 +164,7 @@ S['vegetation']['zones'].pop('stands', None)
 import sys; sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import picodeaguila as pa
 from sea_slope import Way
-api = {'END': END, 'R': _r.Random(1662), 'W': Way('picodeaguila').at, 'put': lambda a, m, sd, lat, **o: {'asset': a, 'atM': m, 'side': sd, 'lateralM': lat, **o}}
+api = {'END': END, 'R': _r.Random(1662), 'Way': Way('picodeaguila'), 'W': Way('picodeaguila').at, 'put': lambda a, m, sd, lat, **o: {'asset': a, 'atM': m, 'side': sd, 'lateralM': lat, **o}}
 pa.before(S, api); S['kits'] = [*S['kits'], 'models/picodeaguila/domingo.json', 'models/life/air.json']; S['roadsidePeople'] = []
 
 # [colombia finish, 19 Dec 2026] the barrio's streets closed on both sides: hollow block, bare concrete, painted fronts, roller doors, iron stairs (models/town/town-ba.json)

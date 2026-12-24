@@ -1,7 +1,7 @@
 // People at one place beside any road, town or not: at a stall's tables, on a bank, in a river up to the waist, at a finish. [pico de águila treatment, 23 Dec 2026]
 //
 //   scene "roadsidePeople": [{ "atM", "side": "left" | "right", "lat": m from the road's middle, or [from, to], "alongM": how far they spread each way along the road, 5, "count": 8,
-//     "pose": "mixed" | "sit" | "cheer" | "talk" | "swim" | "stroll", "face": "road" | "away" | "around" (each other's middle), "seatM": how high they sit, .45, "deepM": how deep they stand in the water, .7, "kids": share, .12, "look": randomLook's options }]
+//     "pose": "mixed" | "sit" | "cheer" | "talk" | "swim" | "stroll", "face": "road" | "away" | "around" (each other's middle), "seatM": how high they sit, .45, "deepM": how deep they stand in the water, .7, "roadYM": the floor they stand on, m over the road there (a deck, a terrace), "kids": share, .12, "look": randomLook's options }]
 //   const P = new RoadsidePeople(parent, list, { frameAt, heightAt, waterAt, near, uTime, quality, land })      P.tick(dt, camera) · P.dispose()
 // The game's own figures in one pool, lit as the race's crowd is (figures/person-light.js); they dissolve in at the reach's edge. Nobody within 4.4 m of the road's middle, nobody in a river unless he swims. Silent.
 import * as THREE from '../../../../vendor/three.js';
@@ -30,9 +30,9 @@ export class RoadsidePeople {
     this.near = { value: new THREE.Vector4(0, 0, 0, reach - 2) }; const rand = randomSequence(4711); this.people = [];
     this.crowd = new Crowd(this.group, { uTime, name: 'Roadside people', capacity: cap, nearM, farM: 45, nearCapacity: Math.ceil(cap * .5), shadows: quality !== 'low', cloth: quality !== 'low', card: { near: this.near, ease: { value: new THREE.Vector2(-2, -1) } } });
     for (const c of list) { const sg = c.side === 'left' ? -1 : 1, swim = c.pose === 'swim'; for (const q of group({ ...c, count: Math.max(1, Math.round((c.count ?? 8) * share)) }, rand)) {
-      const f = frameAt(c.atM + q.s), x = f.x - f.fz * sg * q.l, z = f.z + f.fx * sg * q.l; if (near?.(x, z, 4.2)) continue; const g = heightAt(x, z), w = waterAt?.(x, z) ?? -Infinity, wet = w > g - .3; if (wet !== swim) continue;
+      const f = frameAt(c.atM + q.s), x = f.x - f.fz * sg * q.l, z = f.z + f.fx * sg * q.l; if (near?.(x, z, 4.2)) continue; const g = c.roadYM != null ? f.y + c.roadYM : heightAt(x, z), w = waterAt?.(x, z) ?? -Infinity, wet = w > g - .3; if (wet !== swim && c.roadYM == null) continue;
       const look = randomLook(rand, { packs: swim || c.pose === 'sit' ? 0 : .1, caps: .16, jackets: 0, hoodies: 0, shorts: .5, kids: q.kid ? 1 : 0, ...(c.look || {}) }), clip = CLIP[q.clip] ?? CLIP.idle;
-      this.people.push({ x, z, g, y: swim ? w - (c.deepM ?? .7) * (q.kid ? .65 : 1) : g - (q.clip === 'sit' ? .45 - (c.seatM ?? .45) : 0), swim, yaw: Math.atan2(f.fz * sg, -f.fx * sg) - sg * q.yaw, look, clip, phase: q.phase, rate: clipRate(clip) * (.8 + q.phase * .4) }); } }
+      this.people.push({ x, z, g, set: c.roadYM != null, y: swim ? w - (c.deepM ?? .7) * (q.kid ? .65 : 1) : g - (q.clip === 'sit' ? .45 - (c.seatM ?? .45) : 0), swim, yaw: Math.atan2(f.fz * sg, -f.fx * sg) - sg * q.yaw, look, clip, phase: q.phase, rate: clipRate(clip) * (.8 + q.phase * .4) }); } }
   }
   tick(dt, camera) {
     const cam = camera?.position || camera; if (!cam) return; this.near.value.set(cam.x, cam.y, cam.z, this.reach - 2); const G = this.land?.(), all = this._near ||= []; all.length = 0;

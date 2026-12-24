@@ -69,7 +69,8 @@ export const ENGINE_ROUTES = {
   chicamocha: { green: .37, ground: { turf: '#746e42', dry: '#8c7a4c', town: [0, 0] }, look: { veg: [1.18, 1.02, .86] }, under: { grass: .9, shrub: 1.1, sage: 1.3, agave: 1, flower: .3, stones: 1.6, shrubC: ['#3c4c22', '#6b7638'], sageC: ['#646b44', '#979464'] } },
   silverton: { ground: { town: [0, 0] }, look: { label: 'Sunset', cleared: true, sun: [5, 272], sky: 'low-fair', exp: .56, key: .158, haze: 1.35, sat: 1.12, con: 1.03, mist: 0, fill: 1.5, lo: [.95, .97, 1.08], hi: [1.07, 1, .90], veg: [1.02, .92, .84] }, under: { sage: 1.35, sageC: ['#646e58', '#98a084'] } },
   km18: { ground: { turf: '#4e6735', dry: '#65703f' }, look: { fill: 1.65, exp: .375, veg: [.98, 1, .9] } },
-  picodeaguila: { ground: { turf: '#4e6735', dry: '#65703f' }, look: { fill: 1.65, exp: .375, veg: [.98, 1, .9] } },
+  // [pico de águila treatment, 23 Dec 2026] a low sun behind the rider, the valley's mist at the start and under him at the top (tools/picodeaguila/)
+  picodeaguila: { ground: { turf: '#4e6735', dry: '#65703f' }, look: { label: 'Sunday morning, mist below', sun: [19, 100], fill: 1.65, exp: .39, veg: [.98, 1, .9], haze: 1.15, mist: 3.2, mistH: 70, sat: 1.05, hi: [1.03, 1, .95] }, fogSky: { heightM: 260, bank: 1 } },
   letras: { ground: { turf: '#526b3a', town: [.62, 0] }, look: { fill: 1.6 } },
   cocora: { ground: { town: [.62, 0] }, look: { fill: 1.6 } },
   vallesagrado: { ground: { turf: '#6a7040', dry: '#84794a', town: [.7, 0] }, look: { fill: 1.6 }, under: { fern: .3, sage: .7, shrub: 1, grass: 1.1, agave: .5, sageC: ['#5f6b42', '#949260'] } },

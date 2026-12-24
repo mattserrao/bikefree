@@ -9,6 +9,9 @@ def before(S, api):
 
 
 def apply(S, api):
-    S['viewLanes'] = [{'fromM': a, 'toM': b, 'widthM': w} for a, b, w in ((8060, 8500, 34), (9060, 9430, 34), (11340, 11880, 30), (12870, 13060, 26), (13470, 13718, 46))]
+    S['andenes'].update(forecourts=[], frontM=10, toM=2600)      # (gravel aprons torn over every bank from km 2.6 up; the houses have their own yards)
+    S['viewLanes'] = [{'fromM': a, 'toM': b, 'widthM': w} for a, b, w in ((5030, 5330, 48), (5410, 5620, 48), (5780, 6080, 48), (6250, 6560, 46), (6640, 6890, 46), (8060, 8500, 34), (9060, 9430, 34), (11340, 11880, 30), (12870, 13060, 26), (13470, 13718, 46))]
+    S['noGantryM'] = [3000, 13700]      # (Pance has its arch, so has the top)
+    S['weather']['mist'] = {'fromM': -1, 'rampM': 1, 'toM': 1300, 'fadeM': 3300, 'amount': .5, 'closeM': 120, 'grey': .5}      # (it lay on the last kilometre and a half: the wrong end)
     # what a camera would turn to: the valley from the first bend that hangs over it, then from above El Jardín, the eagle at the top
     S['glances'] = [{'name': 'Valle del Cauca', 'fromM': 8190, 'toM': 8380, 'lat': 3.372, 'lon': -76.562, 'topM': 10, 'maxDeg': 30, 'backM': 4, 'easeM': 50}, {'name': 'Cali', 'fromM': 11480, 'toM': 11700, 'lat': 3.345, 'lon': -76.545, 'topM': 10, 'maxDeg': 30, 'backM': 4, 'easeM': 50}]
