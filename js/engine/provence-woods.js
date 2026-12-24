@@ -39,7 +39,7 @@ export const PROVENCE_FORMS = {
         const a = a0 + (j / n) * 6.283 + (r() - .5) * .5, L = R * wide * (.68 + .42 * r()), o = v3(Math.cos(a), 0, Math.sin(a)), s = v3(-o.z, 0, o.x), p = along(line, t), at = (x) => p.clone().addScaledVector(o, L * x).addScaledVector(UP, L * (rise * x * 1.5 - rise * .75 * x * x * 1.6)), ao = .40 + .46 * u, tn = r();
         if (near) g.tube([p, at(.4), at(.78)], [tr * .16 * (1.15 - u) + .025, tr * .10 * (1.15 - u) + .018, .014], 5, .5, 0, H);
         // the plate: sprays lying nearly flat along the bough and to both sides, the outer ones brighter
-        const m = detail === 1 ? 3 : near ? 9 : 6; for (let q = 0; q < m; q++) {
+        const m = detail === 1 ? 3 : near ? 7 : 6; for (let q = 0; q < m; q++) {
           const x = .24 + .74 * (q + .5 * r()) / m, side = q % 3 - 1, c = at(x).addScaledVector(s, side * L * .20 * (1.15 - x * .6) * (.7 + .6 * r())), z = L * (detail === 1 ? .34 : near ? .205 : .25) * (1.08 - .35 * x) + .16, ln = v3(o.x * .35, .92, o.z * .35).normalize();
           g.card(c.addScaledVector(UP, (r() - .5) * .10 * z), v3(o.x * .16 + (r() - .5) * .42, 1, o.z * .16 + (r() - .5) * .42).normalize(), z, r() * 6.283, q % 2 ? SPRAY.tuft : SPRAY.needle, ln, clamp(ao * (.62 + .5 * x) + .06, .15, 1), tn, H);
           // (seen from the side a flat plate is a line: short upright tufts give it a thickness)

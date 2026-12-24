@@ -33,10 +33,11 @@ def apply(S, api):
     from italy_scenes import walls
     P += walls('ventoux', ((8330, 8700), (9790, 9960)), R, 5.6)      # an old forest wall under the first cedars
     # the white mountain: the fold on its shelf, the spring, fences against the snow, cairns
+    P += [put('vx_borie', 21095, 'left', 12, clearM=26)]      # (a stone shelter where a map building stood yellow against the sky)
     P += [put('vx_fold', 16460, 'right', 15, clearM=16, y=-.2), put('vx_spring', 17380, 'right', 6.8, clearM=4)]
     P += [put(k, m, B.up(m), l, clearM=6, scale=q, y=-.35) for k, m, l, q in (('vx_crag', 16790, 11, 1), ('vx_cragc', 16890, 12.5, .9), ('vx_crag', 17185, 11, 1.1), ('vx_crag', 17560, 11, 1), ('vx_cragc', 17980, 13, 1), ('vx_crag', 18700, 11, 1))]
     for a, sd, n, lat in ((15860, 'left', 5, 13), (16890, 'left', 5, 12), (17660, 'right', 6, 14), (18340, 'right', 5, 15), (19880 + 160, 'right', 5, 13)): P += [put('vx_fence', a + k * 7.1, sd, lat + .35 * (k % 2), y=-.1) for k in range(n)]
-    P += [put('vx_cairn', m, sd, l, scale=k, y=-.05) for m, sd, l, k in ((15560, 'right', 8.5, 1), (17130, 'left', 9, 1.15), (18520, 'left', 7.4, 1), (19270, 'right', 9.5, 1.25), (20330, 'left', 8.6, 1.1))]
+    P += [put('vx_cairn', m, sd, l, scale=k, y=-.05) for m, sd, l, k in ((15560, 'right', 8.5, 1), (17130, 'left', 8, 1.15), (17760, 'left', 7.6, 1), (18520, 'left', 7.4, 1), (18830, 'right', 7.6, 1.1), (19270, 'right', 8.5, 1.25), (19700, 'left', 7.6, 1), (20330, 'left', 8, 1.1))]
     S['herdSpots'] = [{'atM': 6888, 'side': 'right', 'lat': 6.6, 'kind': 'collie', 'count': 1, 'spreadM': 1.2, 'walk': 0}, {'atM': 11640, 'side': 'left', 'lat': 11, 'kind': ['boar', 'boarYoung'], 'count': 3, 'spreadM': 5, 'walk': .4, 'faceDeg': 60}, {'atM': 11646, 'side': 'left', 'lat': 9.5, 'kind': 'boarYoung', 'count': 5, 'spreadM': 4, 'walk': .6},
                       {'atM': 16470, 'side': 'right', 'lat': 22, 'kind': ['sheep', 'sheepSuffolk'], 'count': 16, 'spreadM': 13, 'walk': .3}, {'atM': 16430, 'side': 'left', 'lat': 12, 'kind': 'sheep', 'count': 9, 'spreadM': 9, 'walk': .3}, {'atM': 16449, 'side': 'right', 'lat': 9.5, 'kind': 'collie', 'count': 1, 'spreadM': 2},
                       {'atM': 18960, 'side': 'right', 'lat': 19, 'kind': 'chamois', 'count': 5, 'spreadM': 9, 'walk': .3}, {'atM': 19560, 'side': 'left', 'lat': 15, 'kind': 'chamois', 'count': 3, 'spreadM': 6, 'walk': .3}]

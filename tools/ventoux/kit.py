@@ -235,7 +235,7 @@ def pack(m):
 
 
 KIT = {'vx_tower': tower, 'vx_ledge': ledge, 'vx_ledgeb': lambda f: ledge(f, 8, 10, 2.5), 'vx_ledgec': lambda f: ledge(f, 13, 21, 5.2), 'vx_crag': lambda f: ledge(f, 17, 14, 3.4, 0, '#d3cfc5'), 'vx_cragc': lambda f: ledge(f, 23, 22, 5.6, 0, '#d3cfc5'), 'vx_boulder': boulder, 'vx_fold': fold, 'vx_borie': borie, 'vx_spring': spring, 'vx_timber': timber, 'vx_fence': fence, 'vx_cairn': cairn, 'vx_sign': signpost, 'vx_truffle': truffle}
-PEOPLE = {'vx_truffle': [[-.95, 0, .75, 150, 's']], 'vx_fold': [[1.6, 0, -4.4, 20, 's']]}
+PEOPLE = {'vx_cairn': [[-1.7, 0, -.6, 10, 's'], [1.6, 0, -.9, -25, 's']], 'vx_spring': [[2.4, 0, -.9, 40, 's']], 'vx_sign': [[1.5, 0, .4, 200, 's'], [2.3, 0, 0, 160, 's']], 'vx_truffle': [[-.95, 0, .75, 150, 's']], 'vx_fold': [[1.6, 0, -4.4, 20, 's']]}
 
 if __name__ == '__main__':
     A = {}
