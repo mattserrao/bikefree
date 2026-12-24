@@ -211,6 +211,16 @@ def gardenwall(paint, flower):
         dark = rgb(flower) * .7; dark = '#%02x%02x%02x' % tuple(int(v) for v in dark)
         for i in range((40, 14, 6)[m.l]): x = R.uniform(-3.9, 3.9); d = .5 + .5 * math.sin(x * 1.3 + 1); (m.ball(x, 2.32 + R.uniform(-.75, .22) * d, -.12 - R.uniform(0, .26), R.uniform(.16, .34) * (1, 1.5, 2.1)[m.l], (flower, '#4c6f34', '#3f6230', '#55783a', dark)[i % 5], (6, 5, 5)[m.l], sy=.75) if d > .3 else None)
     return f
+def hedge(m):      # 8 m of clipped hedge in flower
+    R = np.random.default_rng(11); n = (18, 8, 4)[m.l]; m.box(0, -1.4, 0, 8.02, 2.9, .75, '#36552a')
+    for i in range(n * (4 if m.l == 0 else 2)): x, y = -4 + 8 * R.random(), R.uniform(.1, 1.62); m.ball(x, y, R.choice((-.38, .0, .38)), R.uniform(.30, .46) * (1, 1.4, 1.9)[m.l], ('#3f6230', '#4c6f34', '#365528', '#5a7d3a')[i % 4], (6, 5, 5)[m.l], sy=.8)
+    for i in range((22, 8, 0)[m.l]): m.ball(-4 + 8 * R.random(), R.uniform(.5, 1.8), -.66, .10, ('#e0503c', '#f2c12e', '#f4f1e8')[i % 3], 5)
+def coffee(m):      # 10 m of a coffee row: glossy round bushes, red with fruit here and there, bare earth under them
+    R = np.random.default_rng(4); n = (8, 8, 5)[m.l]
+    for i in range(n):
+        x = -5 + 10 * (i + .5) / n; r = R.uniform(.50, .64) * (8 / n) ** .5; c = ('#2d5128', '#35602c', '#294a26', '#3d6a31')[i % 4]; q = (8, 6, 5)[m.l]
+        m.lathe(x, -.35, R.uniform(-.1, .1), [(.12, 0, '#5b4a30'), (r * .8, .35, '#23401f'), (r * 1.05, .75, c), (r * .85, 1.2, c), (r * .42, 1.62, '#4c7a38'), (.02, 1.80, '#5b8a42')], q, c)
+        if m.l == 0: [m.ball(x + r * math.cos(a), .35 + .5 * R.random(), r * math.sin(a), .07, ('#c8322a', '#8f1f1c', '#d8702c')[int(a) % 3], 4) for a in R.uniform(3.4, 6.0, 5)]
 def gatehouse(m):      # the way into a walled estate: a small house, a roof over the drive, a barrier
     m.box(-3.4, -1.2, .2, 3.0, 4.1, 3.0, WHITE); m.box(-3.4, .7, -1.32, 1.9, 1.15, .08, '#33454e'); m.box(-3.4, -1.2, .2, 3.1, 1.75, 3.1, '#9a7a5a'); m.box(5.0, -1.2, .2, .8, 4.6, .8, WHITE)
     m.gable(-5.6, 6.2, -2.6, 3.0, 3.05, 4.7, TILE, '#97492f'); m.box(.3, 2.85, .2, 11.0, .22, 4.6, '#6e523a')
@@ -234,7 +244,7 @@ def pennants(m):      # a line of small flags right across a road, 13 m, hung at
 def mural(kind):
     def f(m):      # a painted end wall, 7.4 m wide: hills and a sun over the river; a fish; coffee on the hill
         W, H = 3.7, 5.2; z = -.12; sky, far, near, low = {'pance': ('#8fc7d8', '#4f8a86', '#2f6b48', '#2f7f9a'), 'rio': ('#f0c86a', '#d8803c', '#8a4a3c', '#1f6f8a'), 'cafe': ('#e9dcb8', '#7fa05a', '#3f6b34', '#8a4a30')}[kind]
-        m.box(0, -1.2, 0, 2 * W + .3, H + 1.6, .16, '#e6dcc6'); P = lambda x, y, d=0: (x, y, z - d * 4.5); hills = lambda x, a, b, s: a + b * math.sin(x * .9 + s) + b * .5 * math.sin(x * 2.1 + s * 2); n = (26, 13, 6)[m.l]
+        m.box(0, -6.5, 0, 2 * W + .3, H + 6.9, .16, '#e6dcc6'); P = lambda x, y, d=0: (x, y, z - d * 4.5); hills = lambda x, a, b, s: a + b * math.sin(x * .9 + s) + b * .5 * math.sin(x * 2.1 + s * 2); n = (26, 13, 6)[m.l]
         m.quad(P(W, .1), P(-W, .1), P(-W, H), P(W, H), rgb(sky)); R = 1.05; k = (20, 12, 8)[m.l]
         disc = lambda x, y, r, d, c, sy=1.: m.add([P(x, y, d), *[P(x + r * math.cos(i / k * 6.28318), y + r * sy * math.sin(i / k * 6.28318), d) for i in range(k)]], [(0, 0, -1)] * (k + 1), rgb(c), [t for i in range(k) for t in (0, (i + 1) % k + 1, i + 1)])
         disc(1.3, 3.75, R, .01, '#f4c81a' if kind != 'rio' else '#f4efe0')
@@ -253,7 +263,7 @@ def roadstone(m):      # the summit's stone, its height cut in it
 
 KIT = {'pa_aguila': eagle, 'pa_arco_cima': arch('PICO DE ÁGUILA', '1662 METROS'), 'pa_arco_pance': arch('PANCE', 'TIERRA DE RÍOS', board='#1f4f86'), 'pa_arco_salida': arch('DOMINGO DE RÍO', 'CALI – PICO DE ÁGUILA', board='#a8322a'),
        'pa_kiosco': kiosk, 'pa_fonda': fonda, 'pa_mirador': lookout, 'pa_piedras': boulders, 'pa_olla': pot, 'pa_neumaticos': tubes, 'pa_cometas': kites, 'pa_hamaca': hammock, 'pa_puente': footbridge,
-       'pa_muro': gardenwall('#efe6d2', '#c2407c'), 'pa_murob': gardenwall('#d9b27c', '#b83a78'), 'pa_porteria': gatehouse, 'pa_bicis': bikes, 'pa_banderines': pennants, 'pa_mojon': roadstone, 'pa_mural_pance': mural('pance'), 'pa_mural_rio': mural('rio'), 'pa_mural_cafe': mural('cafe')}
+       'pa_muro': gardenwall('#efe6d2', '#c2407c'), 'pa_murob': gardenwall('#d9b27c', '#b83a78'), 'pa_porteria': gatehouse, 'pa_seto': hedge, 'pa_cafetal': coffee, 'pa_bicis': bikes, 'pa_banderines': pennants, 'pa_mojon': roadstone, 'pa_mural_pance': mural('pance'), 'pa_mural_rio': mural('rio'), 'pa_mural_cafe': mural('cafe')}
 BORROW = ('co_chiva', 'co_fonda', 'co_parador', 'co_finca', 'co_fincab', 'co_fincac', 'co_fruta', 'co_obleas', 'co_iglesiapadua', 'co_portadafinca', 'co_camioneta', 'co_bandera')
 
 

@@ -10,7 +10,7 @@ from picodeaguila import rio
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); NOTE = 'tools/picodeaguila/ground.py'
 S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 # (from, to, level out to the left, to the right, eased back to the hill over, eased along the road over)
-BENCHES = [(8190, 8330, 0, 8, 14, 30), (-40, 170, 17, 17, 20, 40), (150, 2580, 11.5, 11.5, 9, 40), (2950, 3290, 34, 34, 26, 50), (3178, 3256, 34, 46, 26, 20), (7262, 7372, 15, 27, 22, 22), (12255, 12330, 14, 16, 16, 20), (13540, 13800, 21, 31, 34, 60)]
+BENCHES = [(8190, 8330, 0, 8, 14, 30), (-40, 170, 17, 17, 20, 40), (150, 2580, 11.5, 11.5, 9, 40), (2950, 3290, 34, 34, 26, 50), (3178, 3256, 34, 46, 26, 20), (5570, 5616, 6, 23, 18, 14), (7262, 7372, 15, 27, 22, 22), (12255, 12330, 14, 16, 16, 20), (13540, 13800, 21, 31, 34, 60)]
 W = Way('picodeaguila')
 
 

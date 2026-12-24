@@ -15,6 +15,7 @@ def apply(S, api):
     S['weather']['mist'] = {'fromM': -1, 'rampM': 1, 'toM': 1300, 'fadeM': 3300, 'amount': .5, 'closeM': 120, 'grey': .5}      # (it lay on the last kilometre and a half: the wrong end)
     for b in S['boards']: b['front'] = True      # (they showed the rider their blank backs)
     S['cloudSea'] = {'topM': 1165, 'reliefM': 95, 'cover': .62, 'power': .6, 'windMps': 2, 'windDeg': 70, 'lit': '#f6efe6', 'shade': '#9fb0c4', 'rim': '#ffe6c4', 'visibilityM': 52000, 'reachM': 45000, 'nearM': 9000, 'aboveM': [1400, 1560]}      # (the valley's mist from above)
+    S['treeTileM'] = 512
     S['cables'] = {**S['cables'], 'power': False}      # (the map's high line hung in the sky over the finish without its towers)
     # what a camera would turn to: the valley from the first bend that hangs over it, then from above El Jardín, the eagle at the top
     S['glances'] = [{'name': 'Valle del Cauca', 'fromM': 8190, 'toM': 8380, 'lat': 3.372, 'lon': -76.562, 'topM': 10, 'maxDeg': 30, 'backM': 4, 'easeM': 50}, {'name': 'Cali', 'fromM': 11480, 'toM': 11700, 'lat': 3.345, 'lon': -76.545, 'topM': 10, 'maxDeg': 30, 'backM': 4, 'easeM': 50}]

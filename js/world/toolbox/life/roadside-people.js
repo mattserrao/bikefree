@@ -1,7 +1,7 @@
 // People at one place beside any road, town or not: at a stall's tables, on a bank, in a river up to the waist, at a finish. [pico de águila treatment, 23 Dec 2026]
 //
 //   scene "roadsidePeople": [{ "atM", "side": "left" | "right", "lat": m from the road's middle, or [from, to], "alongM": how far they spread each way along the road, 5, "count": 8,
-//     "pose": "mixed" | "sit" | "cheer" | "talk" | "swim" | "stroll", "face": "road" | "away" | "around" (each other's middle), "seatM": how high they sit, .45, "deepM": how deep they stand in the water, .7, "roadYM": the floor they stand on, m over the road there (a deck, a terrace), "kids": share, .12, "look": randomLook's options }]
+//     "pose": "mixed" | "sit" | "cheer" | "talk" | "swim", "face": "road" | "away" | "around" (each other's middle), "seatM": how high they sit, .45, "deepM": how deep they stand in the water, .7, "roadYM": the floor they stand on, m over the road there (a deck, a terrace), "kids": share, .12, "look": randomLook's options }]
 //   const P = new RoadsidePeople(parent, list, { frameAt, heightAt, waterAt, near, uTime, quality, land })      P.tick(dt, camera) · P.dispose()
 // The game's own figures in one pool, lit as the race's crowd is (figures/person-light.js); they dissolve in at the reach's edge. Nobody within 4.4 m of the road's middle, nobody in a river unless he swims. Silent.
 import * as THREE from '../../../../vendor/three.js';
@@ -10,7 +10,7 @@ import { Crowd, CLIP, clipRate, randomLook } from './figures/people.js';
 
 export const POSES = {
   mixed: [['chat', .3], ['idle', .2], ['look', .2], ['hips', .1], ['photo', .08], ['phone', .06], ['crossed', .06]], sit: [['sit', 1]], cheer: [['cheer', .38], ['clap', .34], ['wave', .16], ['photo', .12]],
-  talk: [['chat', .7], ['idle', .2], ['hips', .1]], swim: [['wave', .22], ['idle', .3], ['chat', .28], ['look', .2]], stroll: [['stroll', 1]],
+  talk: [['chat', .7], ['idle', .2], ['hips', .1]], swim: [['wave', .22], ['idle', .3], ['chat', .28], ['look', .2]],
 };
 const pick = (r, table) => { for (const [c, w] of table) { r -= w; if (r <= 0) return c; } return table[0][0]; };
 /** One place's people: where each stands along (m from atM) and out from the road's middle, at least .7 m from the next, and which way he looks (radians off "towards the road")        pure */
