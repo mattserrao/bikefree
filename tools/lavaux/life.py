@@ -21,7 +21,7 @@ def apply(S, api):
     it('halle', 2958, 'left', 22.5, foot=False)
     it('kiosque', 3560, 'left', 9.0); [it('etal', s, 'left', l) for s in range(9940, 10170, 15) for l in (13.5, 20.5)]; [it('parasols', s, 'left', 8.0) for s in (9905, 9921)]
     [it('parasols', s, 'left', 8.4) for s in (2800, 2816, 3110, 3126, 3400, 28140, 28156, 28172)]; [it('massif', s, 'left', 11.5) for s in (2800, 2830, 2860, 3060, 3090, 3120)]
-    for m, l in ((5270, 44), (26560, 44), (28240, 60)):
+    for m, l in ((5180, 44), (28240, 60)):
         if l: it('port', m, 'left', l, y=371.15, foot=False, rot=180)
     for m, l in ((3480, 26), (3900, 24), (5180, 24), (6600, 23), (24600, 23), (26480, 24), (10330, 25), (28080, 27), (28520, 26)): it('cygnes', m, 'left', l, y=371.1, foot=False)
     # the streets: lamps at the kerb, the café's tables
@@ -46,13 +46,21 @@ def apply(S, api):
     for a, b in STEEP:      # a dry-stone wall along the road where the modelled terraces give way to the painted ones
         for s in range(a + 3, b, 6): it('murette', s, 'right', 8.4, foot=False)
     for m in range(1206, 1500, 6): homes('right', m) or it('murette', m, 'right', 8.0, foot=False)      # the bank before Montreux
-    for a, b, sds in ((19690, 19768, ('left', 'right')), (20232, 20292, ('left', 'right')), (13950, 13984, ('right',)), (23592, 23638, ('right',))):      # the way into a village runs between garden hedges
+    for a, b, sds in ((13950, 13984, ('right',)),):      # the way into a village runs between garden hedges
         for sd in sds: [it(('haie', 'haiefleurie')[s // 5 % 3 == 0], s, sd, 7.0, foot=False) for s in range(a, b, 5) if not homes(sd, s)]
+    from lavaux.vines import STEEPER
+    n = {round(p['atM'] / 12) for p in S['place'] if p['asset'] == 'al_rebe'}
+    for lat in (11.5, 15.2, 18.9, 22.6, 26.3, 30.0, 33.7, 37.4):      # rows of real vines up the slopes too steep for the modelled terraces, breaking off here and there
+        for a, b in (STEEP if lat < 18 else STEEPER):
+            for s in range(a + 6, b, 12): (int(s / 12) * 7 + int(lat)) % 11 and it('rang', s, 'right', lat, foot=False, rot=0)
     # the vines: huts, the rack train on its rail, a table with glasses, crates in the rows
     for m in (12150, 13300, 15900, 16900, 17900, 19000, 21000, 22500): it('cabane', m, 'right', 58 + 17 * R.random())
-    for m, k in ((12320, ''), (18330, '2'), (21460, '')): it('cremaillere' + k, m, 'right', 22, foot=False)
-    for m in (13500, 17350, 22900): it('tablevin', m, 'right', 6.3)
-    for m in (11700, 15600, 16050, 18200, 20800, 23100): it('vendange', m, 'right', 6.4)
+    for m, k in ((12320, ''), (18330, '2'), (21460, '')): it('cremaillere' + k, m, 'right', 18, foot=False, scale=1.7)
+    TV, VD = (13500, 17350, 21700, 22900), (11700, 15600, 16050, 18200, 20800, 23100)
+    for m in TV: it('tablevin', m, 'right', 6.5, scale=1.25)
+    for m in VD: it('vendange', m, 'right', 6.4, scale=1.25)
+    S['roadsidePeople'] = [{'atM': m, 'side': 'right', 'lat': [7.0, 8.2], 'alongM': 2.4, 'count': 4, 'pose': 'talk', 'face': 'around', 'kids': 0} for m in TV] + [{'atM': m + 2.5, 'side': 'right', 'lat': [6.6, 7.6], 'alongM': 1.6, 'count': 2, 'pose': 'mixed', 'face': 'road', 'kids': 0} for m in VD]
+    it('tonneau', 22100, 'right', 9.5); it('tonneau', 12900, 'right', 9.5); it('manege', 6600, 'left', 10.5); it('manege', 24640, 'left', 10.5); it('vapeur', 26560, 'left', 36, y=371.15, foot=False, rot=0)
     # people: many on the quays, a few in the villages
     look = {'hairs': [0, 1, 2, 2, 3], 'jackets': .12, 'sleeves': .5, 'skirts': .25, 'caps': .2, 'packs': .1, 'shirts': ['#f4f0e4', '#c8433a', '#3f6f9a', '#e6bd55', '#6d9a72', '#e2a3a8', '#2f3f5a', '#d9d4c4']}
     S['streetPeople'] = {'seed': 24, 'smooth': 1, 'look': look, 'zones': [{'fromM': a, 'toM': min(b, END), 'per100': n, 'walk': [1.2, 3.0], **o} for a, b, n, o in ((2200, 2760, 7, {}), (2775, 3145, 12, {}), (3155, 3365, 8, {}), (3375, 4025, 9, {}), (5090, 5470, 4, {}), (6430, 6830, 4, {}), (24430, 24750, 4, {}), (26350, 26730, 5, {}), (8070, 8460, 5, {}), (8970, 9880, 7, {}), (9895, 10450, 11, {}), (10470, 10680, 5, {}), (14070, 14180, 4, {}), (19780, 20220, 5, {}), (23650, 24180, 6, {}), (27940, 28380, 10, {}))]}

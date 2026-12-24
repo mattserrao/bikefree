@@ -18,6 +18,8 @@ from town import BL, GLASS, GR, IR, IRON, O, OAK, PL, SL, TI, WD, ZN, awning, bo
 from town_medi import iron, mansard, shop
 def _ends(m, W, H, D):      # (town.py's flanks had two small windows a wall: at the end of a row that is a blank house)
     n = 3; F = max(1, int((H - 1.6) / 3.05))
+    for s in (-1, 1):
+        x = s * (W / 2 + .035); q0 = lambda a, b, c, d, col: m.face([(x, a, c), (x, b, c), (x, b, d), (x, a, d)], (s, 0, 0), col, T.IR, 0, 0, ao=.95); q0(-D, 0, 0, .75, '#cdc4b0'); q0(-D, 0, .75, .87, '#e2dac6'); q0(-D, 0, 3.55, 3.78, '#ece6d8'); m.l < 2 and [q0(e0, e1, .87 + i * .62, .87 + i * .62 + .52, '#e2d9c4') for i in range(int((H - 1.4) / .62)) for e0, e1 in ((-(.62 if i % 2 else .42), 0), (-D, -D + (.62 if i % 2 else .42)))]
     for f in range(F):
         z = 1.15 + f * (H - 1.4) / F
         for i in range(n):

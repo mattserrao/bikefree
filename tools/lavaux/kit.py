@@ -159,7 +159,7 @@ def portail(far):      # two gate piers with a ball, an iron gate
 # ---------------------------------------------------------------------------------------------------------------- the vines
 def cremaillere(far, t):      # the winegrowers' rack train climbing its rail (t up for one along, towards +z): an engine with a rider, two trucks of crates
     m = M(20); up = lambda z: z * t
-    m.rod((0, up(-14) + .5, -14), (0, up(22) + .5, 22), .055, .055, 4, '#8c9296'); [m.rod((0, up(z) - .8, z), (0, up(z) + .5, z), .035, .035, 4, '#7d8286') for z in np.arange(-14, 22.1, 2.0 if not far else 4.0)]
+    m.rod((0, up(-4) + .5, -4), (0, up(22) + .5, 22), .055, .055, 4, '#8c9296'); [m.rod((0, up(z) - .8, z), (0, up(z) + .5, z), .035, .035, 4, '#7d8286') for z in np.arange(-4, 22.1, 2.0 if not far else 4.0)]
     def truck(z, col, load): y = up(z) + .62; L = 1.8; p = lambda a, b, h: (a, up(z + b) + .62 + h, z + b); [m.quad(p(q * .5, -L / 2, 0), p(q * .5, -L / 2, .5), p(q * .5, L / 2, .5), p(q * .5, L / 2, 0), col, both=True) for q in (-1, 1)]; m.quad(p(-.5, -L / 2, 0), p(-.5, L / 2, 0), p(.5, L / 2, 0), p(.5, -L / 2, 0), tint(col, .7), both=True); [m.quad(p(-.5, b, 0), p(-.5, b, .5), p(.5, b, .5), p(.5, b, 0), col, both=True) for b in (-L / 2, L / 2)]; [m.box(a, up(z + b) + .66, z + b, .44, .42, .62, '#e9c23a' if (i + int(z)) % 2 else '#d8432a') for i, (a, b) in enumerate(((-.24, -.45), (.24, -.45), (-.24, .35), (.24, .35)))] if load else None
     truck(1.0, '#c8ccce', 1); truck(3.4, '#c8ccce', 1); y = up(-1.3) + .6; m.box(0, y, -1.3, .75, .7, 1.4, '#c0322c', gloss=.3); m.box(0, y + .7, -1.0, .5, .1, .5, '#23282b'); m.box(0, y + .8, -.95, .42, .62, .28, '#3a5f8a'); m.ball(0, y + 1.6, -.95, .14, '#e6b98c', 7); m.lathe(0, y + 1.66, -.95, [(.26, 0), (.15, .03), (.13, .14), (.01, .16)], 8, '#e2cf9a'); [m.rod((q * .2, y + 1.3, -.95), (q * .26, y + .95, -1.45), .05, .045, 4, '#3a5f8a') for q in (-1, 1)]; return m
 thing('cremaillere', 420, 0)(lambda far: cremaillere(far, .30)); thing('cremaillere2', 420, 0)(lambda far: cremaillere(far, .54))      # (gentle and steep: the slopes at km 12.3 and 18.3)
@@ -174,12 +174,12 @@ def tablevin(far):      # a winegrower's table at the roadside: a white cloth, b
     if not far:
         for i in range(5): m.lathe(-1.0 + i * .22, .78, .1, [(.04, 0), (.04, .2), (.014, .27), (.014, .33)], 6, ('#4a6a2c', '#6a7a3a')[i % 2], gloss=.6)
         for i in range(7): m.lathe(.2 + (i % 4) * .26, .78, -.22 + .3 * (i // 4), [(.045, 0), (.008, .01), (.008, .09), (.04, .12), (.045, .2)], 6, '#f0dc8a', gloss=.6)
-    person(m, -.5, .75, '#f4f0e4', 0); person(m, .5, .8, '#7a2f2c', .1); return m
+    return m
 @thing('vendange', 170, .7)
 def vendange(far):      # crates of grapes by the wall, a back-basket, a picker
     m = M(22); [m.box(-1.2 + (i % 3) * .72, .38 * (i // 3), .2, .62, .34, .42, ('#e9c23a', '#d8432a', '#e9c23a', '#2f7a9a', '#e9c23a')[i]) for i in range(5)]
     if not far: [m.ball(-1.2 + (i % 3) * .72 + .1 * math.sin(i * 7), .40 + .38 * (i // 14), .2 + .14 * math.cos(i * 5), .09, '#c9d06a' if i % 4 else '#5a3560', 5) for i in range(26)]
-    m.lathe(1.2, 0, .3, [(.2, 0), (.34, .85)], 9, WOOD); person(m, 1.9, 0, '#3a5f8a', .8); return m
+    m.lathe(1.2, 0, .3, [(.2, 0), (.34, .85)], 9, WOOD); return m
 @thing('murette', 260, 0)
 def murette(far):      # 6 m of a dry-stone terrace wall with its coping
     m = M(23); R = m.R; rows, n = (7, 13) if not far else (2, 4)
@@ -205,9 +205,18 @@ def glerolles(far):      # the castle under the terraces, on its rock in the lak
     tower(m, 9.5, 1, 4.2, 17, TILE, 5.5, far, '#d6ccb4', True); slits(m, 9.5, 1, 4.2, 17, 4, glow=.7); tower(m, -14, -5, 2.6, 11, TILE, 6, far); tower(m, 14.5, 9, 2.4, 9, TILE, 5, far); [m.box(x, -2, z, w, 6.5, d, STONE2) for x, z, w, d in ((2, -11, 26, .8), (16, -3, .8, 16), (-12, -8, .8, 6))]
     for i in range(6): face(m, -12.6 + i * 3, -11.6 + i * 3, 4.6, 6.4, -4.54, WARM if i % 2 else '#2b3238', .7 if i % 2 else 0, .4); face(m, -12.6 + i * 3, -11.6 + i * 3, 1.2, 2.8, -4.54, '#2b3238', 0, .4); m.box(-12.9 + i * 3, 4.5, -4.6, .5, 2.0, .08, '#3f6a4a')
     return m
+def isle(m, far):      # the island it stands on: a battered quay wall with round bastions, rocks at its foot, a garden, and a stone bridge to the shore (−z)
+    n = 30 if not far else 14; q = lambda i, k: (lambda t: (2 + 34 * k * math.copysign(abs(math.cos(t)) ** .55, math.cos(t)), 1 + 22 * k * math.copysign(abs(math.sin(t)) ** .55, math.sin(t))))(2 * math.pi * i / n)
+    for y0, y1, k0, k1, c in ((-9, -.4, 1.06, 1.0, '#a59d88'), (-.4, .1, 1.025, 1.025, '#cfc7b2'), (.1, 1.0, 1.0, 1.0, '#bdb39c'), (1.0, 1.2, 1.02, 1.02, '#d8d0bb')):
+        for i in range(n): a, b, u, v = q(i, k0), q(i + 1, k0), q(i + 1, k1), q(i, k1); m.quad((a[0], y0, a[1]), (b[0], y0, b[1]), (u[0], y1, u[1]), (v[0], y1, v[1]), tint(c, .94 + .12 * ((i * 5) % 4) / 4), both=True)
+    m.add([(2, 0, 1)] + [(q(i, 1)[0], 0, q(i, 1)[1]) for i in range(n)], [(0, 1, 0)] * (n + 1), rgb('#6f8f48'), [w for i in range(n) for w in (0, (i + 1) % n + 1, i + 1)]); m.box(2, .02, -11.5, 40, .06, 6, '#cfc3a6')
+    for i in range(26 if not far else 9): t = 2 * math.pi * (i + .4 * m.R.random()) / (26 if not far else 9); a = q(t * n / 2 / math.pi, 1.08); m.ball(a[0], -2.9 + .5 * m.R.random(), a[1], .9 + 1.1 * m.R.random(), tint('#8b8676', .85 + .3 * m.R.random()), 5)
+    for x, z in ((-28, -14), (30, -14), (32, 6), (-30, 8), (20, 17), (-14, 18)): m.rod((x, 0, z), (x, 3.4, z), .28, .2, 6, '#6d5a44'); leafy(m, x, 6.4, z, 3.1, 3.5, 260 if not far else 26, far, (), '#4d7236')
+    for x in range(-22, 28, 8): leafy(m, x, .7, -16.5, 1.0, .8, 90 if not far else 9, far, FLOWERS[:3])
+    k = 8; m.box(16, -.7, -21 - 34, 4.4, .9, 68, '#bdb39c'); [m.box(16 + s * 2.1, .2, -55, .4, .95, 68, '#cfc7b2') for s in (-1, 1)]; [m.box(16, -9, -25 - i * 8.5, 3.6, 8.4, 1.8, '#a59d88') for i in range(k)]; [m.rod((16 + s * 2.1, 1.1, -25 - i * 17), (16 + s * 2.1, 3.9, -25 - i * 17), .07, .05, 5, IRON) or m.ball(16 + s * 2.1, 4.1, -25 - i * 17, .26, '#fff0d2', 7, .95) for i in range(4) for s in (-1, 1)]
 @thing('ouchy', 1300, 0, [50, '#ffd19a', .9])
 def ouchy(far):      # the castle-hotel at the harbour: red and cream stone, a great square tower with a steep striped roof
-    m = M(31); C, R_ = '#e9dfc8', '#b2604a'; m.box(1, -6, 0, 50, 4.2, 34, STONE2); m.box(1, -1.8, 0, 51, .4, 35, tint(STONE, 1.05)); [leafy(m, x, -.6, z, 1.6, 1.4, 160 if not far else 14, far, (), '#44692f') for x, z in ((-21, -13), (-3, -13.5), (9, -13.5), (22, -13), (22, 12), (-21, 12))]; m.box(4, -3, 0, 26, 14, 14, C); [m.quad((-9.6, 10.8, q * 7.7), (-9.6, 17.5, 0), (17.6, 17.5, 0), (17.6, 10.8, q * 7.7), R_, both=True) for q in (-1, 1)]; [m.add([(x, 11, -7), (x, 11, 7), (x, 17.3, 0)], [(s, 0, 0)] * 3, rgb(C), [0, 1, 2, 0, 2, 1]) for x, s in ((-9, -1), (17, 1))]
+    m = M(31); C, R_ = '#e9dfc8', '#b2604a'; isle(m, far); m.box(4, -3, 0, 26, 14, 14, C); [m.quad((-9.6, 10.8, q * 7.7), (-9.6, 17.5, 0), (17.6, 17.5, 0), (17.6, 10.8, q * 7.7), R_, both=True) for q in (-1, 1)]; [m.add([(x, 11, -7), (x, 11, 7), (x, 17.3, 0)], [(s, 0, 0)] * 3, rgb(C), [0, 1, 2, 0, 2, 1]) for x, s in ((-9, -1), (17, 1))]
     m.box(-12, -3, 0, 9, 27, 9, C); m.box(-12, 24, 0, 10.2, 1.6, 10.2, tint(C, .95)); n = 9 if not far else 5
     for i in range(n): a, b = 5.4 * (1 - i / n) + .1, 5.4 * (1 - (i + 1) / n) + .1; y0, y1 = 25.6 + 12 * i / n, 25.6 + 12 * (i + 1) / n; g = R_ if i % 2 else '#e8d49a'; [m.quad((-12 + p * a, y0, q * a), (-12 + p * b, y1, q * b), (-12 + u * b, y1, v * b), (-12 + u * a, y0, v * a), tint(g, k), both=True) for p, q, u, v, k in ((-1, -1, 1, -1, 1), (1, -1, 1, 1, .88), (1, 1, -1, 1, .8), (-1, 1, -1, -1, .93))]
     m.rod((-12, 37.4, 0), (-12, 41, 0), .08, .04, 4, IRON); [tower(m, -12 + a * 4.6, b * 4.6, 1.0, 26, R_, 4.2, far, C) for a in (-1, 1) for b in (-1, 1)]; tower(m, 17, -7, 2.4, 13, R_, 7, far, C)
@@ -216,6 +225,87 @@ def ouchy(far):      # the castle-hotel at the harbour: red and cream stone, a g
             for y in (1.0, 5.2): x = -5.6 + i * 3.4; face(m, x - .75, x + .75, y - .15, y + 2.7, z + .01, R_); face(m, x - .55, x + .55, y, y + 2.5, z - .02, WARM if (i * 3 + int(y)) % 4 else '#2b3238', .85 if (i * 3 + int(y)) % 4 else 0, .4)
     for y in (3, 8, 13, 18.5): [face(m, -12 + a - .7, -12 + a + .7, y - .15, y + 2.6, -4.53, R_) or face(m, -12 + a - .5, -12 + a + .5, y, y + 2.4, -4.56, WARM, .85, .4) for a in (-1.8, 1.8)]
     return m
+
+@thing('chillon', 1500, 0, [45, '#ffd19a', .5])
+def chillon(far):      # the castle on its rock in the lake, larger than life: three half-round towers and a curtain wall to the road (−z), halls with steep roofs behind, the square keep over all; y 0 is the top of the rock
+    m = M(33); C, D, E = '#e4d8bd', '#d3c5a6', '#c9b994'; n = 26 if not far else 12; R = m.R; RF = '#9c5237'
+    for y0, y1, k0, k1, c in ((-14, -5, 1.10, 1.05, '#7d7868'), (-5, -1.2, 1.05, 1.0, '#8f8a78'), (-1.2, 0, 1.0, .93, '#9a9582')):      # the rock, faceted
+        for i in range(n):
+            a, b = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n; w = lambda t, k, j: (54 * k * math.cos(t) * (1 + .05 * math.sin(j * 2.7)), 27 * k * math.sin(t) * (1 + .07 * math.sin(j * 1.9)))
+            p, q, u, v = w(a, k0, i), w(b, k0, (i + 1) % n), w(b, k1, (i + 1) % n), w(a, k1, i); m.quad((p[0], y0, p[1]), (q[0], y0, q[1]), (u[0], y1, u[1]), (v[0], y1, v[1]), tint(c, .92 + .16 * ((i * 7) % 5) / 5), both=True)
+    m.add([(0, 0, 0)] + [(54 * .93 * math.cos(2 * math.pi * i / n) * (1 + .05 * math.sin(i * 2.7)), 0, 27 * .93 * math.sin(2 * math.pi * i / n) * (1 + .07 * math.sin(i * 1.9))) for i in range(n)], [(0, 1, 0)] * (n + 1), rgb('#7c8a55'), [q for i in range(n) for q in (0, (i + 1) % n + 1, i + 1)])
+    def hall(x, z, L, W, h, rh, col, ax=0):      # a hall with a steep roof, its ridge along x (0) or along z (1)
+        m.box(x, -3, z, *((L, h + 3, W) if not ax else (W, h + 3, L)), col); o = .7; P3 = (lambda a, y, b: (x + a, y, z + b)) if not ax else (lambda a, y, b: (x + b, y, z + a)); [m.quad(P3(-L / 2 - o, h - .4, q * (W / 2 + o)), P3(-L / 2 - o, h + rh, 0), P3(L / 2 + o, h + rh, 0), P3(L / 2 + o, h - .4, q * (W / 2 + o)), tint(RF, 1 if q < 0 else .9), both=True) for q in (-1, 1)]
+        for q in (-1, 1): nn = (q, 0, 0) if not ax else (0, 0, q); m.add([P3(q * L / 2, h - .1, -W / 2), P3(q * L / 2, h - .1, W / 2), P3(q * L / 2, h + rh - .3, 0)], [nn] * 3, rgb(col), [0, 1, 2, 0, 2, 1])
+    def window(x, y, z, lit=0, w=.8, h=2.6): face(m, x - w - .3, x + w + .3, y - .3, y + h + .3, z - .04, '#f1e8d2'); face(m, x - w, x + w, y, y + h, z - .08, WARM if lit else '#2b3238', .75 if lit else 0, .4); not far and m.box(x, y, z - .1, .12, h, .1, '#f1e8d2')
+    def band(x0, x1, y, z, c=E): m.box((x0 + x1) / 2, y, z - .12, x1 - x0, .45, .5, c)
+    # the wall to the road, between the towers, with its roofed walk
+    for x0, x1, h, c in ((-42, -25, 13, C), (-25, -2, 15, D), (-2, 21, 14, C), (21, 43, 12.5, D)):
+        m.box((x0 + x1) / 2, -3, -16.5, x1 - x0, h + 3, 3.4, c); band(x0, x1, 1.0, -18.2); band(x0, x1, h - 3.4, -18.2); m.box((x0 + x1) / 2, h - .1, -16.6, x1 - x0, .3, 4.6, tint(RF, .8)); m.quad((x0, h, -19.2), (x0, h + 2.6, -14.8), (x1, h + 2.6, -14.8), (x1, h, -19.2), RF, both=True); k = int((x1 - x0) / 3.6)
+        for i in range(k): a = x0 + (i + .5) * (x1 - x0) / k; face(m, a - .55, a + .55, h - 2.2, h - .9, -18.26, '#2f2a26'); i % 2 and face(m, a - .22, a + .22, h - 7.2, h - 5.4, -18.26, '#2b3238')
+    for x, r, h, rh in ((-25, 5.6, 19, 10), (-2, 6.2, 21, 11), (21, 5.6, 18.5, 10)):      # the three towers: pale stone, a ring of openings under the eaves
+        s = 18 if not far else 9; m.lathe(x, -6, -18, [(r * 1.14, 0), (r * 1.02, 6.5), (r, h + 2.6), (r + .55, h + 3.1), (r + .55, h + 6)], s, C); m.lathe(x, h - .1, -18, [(r + 1.3, 0), (r * .62, rh * .48), (.06, rh)], s, RF); m.lathe(x, 6.2, -18, [(r + .12, 0), (r + .12, .4)], s, E); m.rod((x, h + rh - .3, -18), (x, h + rh + 2.2, -18), .07, .04, 4, IRON)
+        for i in range(9 if not far else 5):
+            a = math.pi * (1.08 + .84 * i / (8 if not far else 4)); cx, cz = math.cos(a), math.sin(a); q = r + .60; t = np.array([-cz, 0, cx]) * .42; c = np.array([x + cx * q, 0, -18 + cz * q]); m.quad(*(tuple(c + t * u + np.array([0, y, 0])) for u, y in ((-1, h - 2.3), (1, h - 2.3), (1, h - .9), (-1, h - .9))), '#2f2a26', both=True)
+        for y in (3.4, 9.2, 13.6): c = r * (1.02 if y < 5 else 1.0); face(m, x - .34, x + .34, y, y + 1.9, -18 - c - .05, WARM if y > 9 else '#2b3238', .8 if y > 9 else 0, .4)
+    # the halls: a stepped roofline behind the wall
+    hall(-33, -3, 22, 15, 15, 9, C); hall(33, -4, 20, 14, 14.5, 8.5, C, 0); hall(10, 6, 26, 13, 17.5, 8, D); hall(-15, 9, 15, 12, 16.5, 8.5, C, 1)
+    for x in (-40, -36, -32, -28): window(x, 13.4 - 2.6, -10.5, x % 8 == 0)
+    for x in (27, 31, 35, 39): window(x, 10.6, -11, x % 3 == 0)
+    for x in (4, 8, 12, 16): window(x, 13.6, .5, x % 8 == 0)
+    # the keep, square, its top storey jutting out, a four-sided roof with a flag; the gate tower at the far end with the bridge to the shore
+    tower(m, -5, 1, 6.4, 30, RF, 10, far, '#ded0b2', True); band(-11.4, 1.4, 20, -5.4); band(-11.4, 1.4, 27.2, -5.4)
+    for x in (-8.2, -5, -1.8): window(x, 22.4, -5.4, x == -5, .6, 2.4); face(m, x - .7, x + .7, 28.2, 29.6, -5.46, '#2f2a26')
+    m.rod((-5, 40.5, 1), (-5, 47, 1), .12, .07, 5, IRON); m.quad((-5, 46.6, 1), (-5, 43.8, 1), (-.6, 43.5, 1.5), (-.6, 46.3, 1.5), '#d8232a', both=True); m.quad((-3.5, 45.5, 1.12), (-3.5, 44.8, 1.12), (-2.0, 44.7, 1.3), (-2.0, 45.4, 1.3), '#ffffff', both=True)
+    tower(m, 43, -12, 4.0, 17, RF, 7, far, C, True); window(43, 11.5, -16, 1, .6, 2); face(m, 41.4, 44.6, 0, 4.6, -16.1, '#4a3626'); tower(m, -45, 6, 3.4, 14, RF, 7.5, far, C); tower(m, 44, 11, 3.2, 13, RF, 7, far, D)
+    for x, z in ((-50, -9), (-47, -14), (48, -3), (50, 5), (-52, 1), (12, -21.5), (-13, -22)): leafy(m, x, 1.0, z, 2.0, 1.6 + 1.4 * R.random(), 150 if not far else 12, far, (), '#4c7034')
+    m.box(43, 0, -36, 3.4, .6, 40, WOOD); [m.box(43 + q * 1.6, .6, -36, .14, 1.1, 40, DKWOOD) for q in (-1, 1)]; [m.box(43, -14, -22 - i * 9, 1.6, 14, 1.6, '#8f8a78') for i in range(4)]
+    return m
+@thing('rang', 260, 0)
+def rang(far):      # 12 m of vines on their wires along the slope, a low stone step under them
+    m = M(35); R = m.R; nb = 14 if not far else 9; [m.box(-6 + (i + .5) * 12 / nb + (.3 if j else 0), -1.7 + j * .8, .1, 12 / nb - .02, .79, .5, tint('#6e6a58', .84 + .34 * R.random())) for j in range(2) for i in range(nb)]; [m.rod((x, 0, 0), (x, 1.5, 0), .035, .03, 4, '#7a6750') for x in np.arange(-5.7, 6, 1.9 if not far else 3.8)]; m.lathe(0, 0, 0, [(.01, 0)], 3, LEAF) if False else None
+    for k in range(6 if not far else 3):
+        L = 12.0 / (6 if not far else 3); x = -6 + (k + .5) * L; h = 1.42 + .16 * math.sin(k * 2.3); m.box(x, .42, 0, L * .97, h - .52, .34, ('#3d5722', '#466125', '#415c23')[k % 3])
+    for i in range(210 if not far else 74):
+        k = 1 if not far else 1.9; x = -6 + 12 * R.random(); y = .38 + 1.2 * R.random(); z = (-1 if R.random() < .72 else 1) * (.17 + .13 * R.random()); q = np.array([R.random() - .5, .7, np.sign(z) * .9]); q /= np.linalg.norm(q); u = np.cross(q, [R.random() - .5, .4, R.random() - .5]); u /= np.linalg.norm(u); v = np.cross(q, u); c = np.array([x, y, z]); s = .15 * k * (.7 + .6 * R.random())
+        m.add([c - u * s, c - v * s * .8, c + u * s, c + v * s * .8], [q] * 4, rgb(('#566f2a', '#4a6426', '#6f7c30', '#5e762d')[i % 4]) * (.8 + .4 * R.random()), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
+    return m
+@thing('vapeur', 900, 0, [26, '#ffdca8', .8, 5])
+def vapeur(far):      # a paddle steamer at the landing, its water at y 0: white hull, a red line, two decks under awnings, the funnel, the paddle box with its sun (bow to +x)
+    m = M(36); n = 14 if not far else 7; H = lambda t: 3.9 * (1 - abs(2 * t - 1) ** 3.2) + .12; X = lambda t: -27 + 54 * t
+    for y0, y1, k0, k1, c in ((-1.2, .35, .82, .92, '#a8322c'), (.35, .6, .92, .94, '#d9b45a'), (.6, 2.3, .94, 1.0, WHITE), (2.3, 2.5, 1.02, 1.02, '#d9b45a')):
+        for i in range(n): a, b = i / n, (i + 1) / n; [m.quad((X(a), y0, q * H(a) * k0), (X(b), y0, q * H(b) * k0), (X(b), y1, q * H(b) * k1), (X(a), y1, q * H(a) * k1), c, both=True) for q in (-1, 1)]
+    for i in range(n): a, b = i / n, (i + 1) / n; m.quad((X(a), 2.5, -H(a)), (X(a), 2.5, H(a)), (X(b), 2.5, H(b)), (X(b), 2.5, -H(b)), '#c49a66', both=True)
+    m.box(-1, 2.5, 0, 34, 2.5, 5.4, WHITE); m.box(-1, 5.0, 0, 42, .18, 7.4, '#c49a66'); m.box(-2, 5.18, 0, 17, 2.3, 4.2, WHITE); m.box(-2, 7.48, 0, 30, .16, 6.4, '#f7efdc'); m.box(8.8, 7.6, 0, 3.4, 2.1, 3.4, '#b9854f'); m.box(8.8, 9.7, 0, 4.2, .16, 4.4, WHITE)
+    for q in (-1, 1):
+        for i in range(14): face(m, -16.6 + i * 2.4, -15.2 + i * 2.4, 3.2, 4.4, -2.72, WARM, .85, .4) if q < 0 else None
+        for i in range(6): face(m, -9.6 + i * 2.7, -7.9 + i * 2.7, 5.8, 6.9, -2.12, WARM, .85, .4) if q < 0 else None
+        for y, z, a, b, k in ((3.5, 3.7, -21, 19, 22), (6.1, 3.6, -21.5, 19.5, 22)): m.box((a + b) / 2, y, q * z, b - a, .06, .06, WHITE); [m.rod((a + (b - a) * i / k, y - 1, q * z), (a + (b - a) * i / k, y + (1.4 if i % 3 == 0 else 0), q * z), .035, .035, 4, WHITE) for i in range(k + 1)] if not far else None
+        s = 16 if not far else 8; P0 = [(5.0 * math.cos(math.pi * i / s), 1.0 + 4.3 * math.sin(math.pi * i / s)) for i in range(s + 1)]
+        for i in range(s): (x0, y0), (x1, y1) = P0[i], P0[i + 1]; m.quad((x0, y0, q * 3.6), (x1, y1, q * 3.6), (x1, y1, q * 5.4), (x0, y0, q * 5.4), '#d9b45a', both=True); m.add([(0, 1.0, q * 5.42), (x0, y0, q * 5.42), (x1, y1, q * 5.42)], [(0, 0, q)] * 3, rgb(WHITE if i % 2 else '#c0322c'), [0, 1, 2, 0, 2, 1])
+    m.lathe(1.6, 7.6, 0, [(.95, 0), (.88, 5.2), (.98, 5.3), (.98, 6.6), (.8, 6.6)], 12 if not far else 7, '#e8c04a'); m.lathe(1.6, 12.9, 0, [(1.0, 0), (1.0, 1.4)], 12 if not far else 7, '#23282b'); [m.rod((x, 2.5, 0), (x + .6, h, 0), .12, .06, 5, '#c49a66') for x, h in ((19, 14), (-20, 13))]; m.quad((-26.5, 6.2, 0), (-26.5, 4.0, 0), (-30, 3.8, .4), (-30, 6.0, .4), '#d8232a', both=True); m.rod((-26.4, 2.5, 0), (-26.6, 6.6, 0), .05, .04, 4, WOOD)
+    if not far: [m.quad((a[0], a[1], 0), (a[0], a[1] - .55, 0), (a[0] + .7, a[1] - .1, .1), (a[0] + .7, a[1] - .1, .1), FLOWERS[i % 4], both=True) for i in range(24) for a in [(-20 + 39 * i / 24, 13 + math.sin(math.pi * i / 24) * -2.2 + i / 24)]]
+    m.box(-9, .9, -6.6, 1.6, .15, 7.5, '#a8763f'); return m
+@thing('manege', 420, .9, [18, '#ffdca8', 1, 3.6])
+def manege(far):      # a merry-go-round: a striped top with bulbs, horses on brass poles
+    m = M(37); s = 16 if not far else 8; m.lathe(0, 0, 0, [(4.5, 0), (4.5, .45), (.01, .45)], s, '#b2453a'); m.lathe(0, .45, 0, [(1.1, 0), (1.1, 3.6)], 10, '#f3e6c4')
+    for i in range(s):
+        a, b = 2 * math.pi * i / s, 2 * math.pi * (i + 1) / s; c = ('#c8342e', '#f7efdc')[i % 2]; p = lambda t, r, y: (r * math.cos(t), y, r * math.sin(t)); m.quad(p(a, 4.8, 4.1), p(b, 4.8, 4.1), p(b, .15, 6.3), p(a, .15, 6.3), c, both=True); m.quad(p(a, 4.82, 3.5), p(b, 4.82, 3.5), p(b, 4.82, 4.1), p(a, 4.82, 4.1), ('#e8c04a', '#2f6b4a')[i % 2], both=True); m.ball(*p(a, 4.9, 3.55), .09, '#ffe9b8', 5, 1)
+    m.ball(0, 6.45, 0, .22, '#e8c04a', 7); k = 8 if not far else 6
+    for i in range(k):
+        t = 2 * math.pi * (i + .3) / k; x, z = 3.4 * math.cos(t), 3.4 * math.sin(t); y = 1.35 + .28 * math.sin(i * 2.4); dx, dz = -math.sin(t), math.cos(t); c = ('#f7f2ea', '#5b3f28', '#c9a26a', '#e9e3d6')[i % 4]; m.rod((x, .45, z), (x, 3.7, z), .035, .035, 5, '#e8c04a')
+        m.rod((x - dx * .5, y, z - dz * .5), (x + dx * .45, y + .06, z + dz * .45), .21, .23, 8 if not far else 5, c); m.rod((x + dx * .42, y + .05, z + dz * .42), (x + dx * .72, y + .62, z + dz * .72), .15, .09, 6, c); m.rod((x + dx * .70, y + .62, z + dz * .70), (x + dx * 1.0, y + .46, z + dz * 1.0), .10, .06, 6, c); m.rod((x - dx * .5, y + .1, z - dz * .5), (x - dx * .72, y - .35, z - dz * .72), .05, .03, 4, '#3a2a1e'); m.rod((x - dx * .12, y + .2, z - dz * .12), (x + dx * .14, y + .2, z + dz * .14), .16, .16, 6, FLOWERS[(0, 5, 3, 4)[i % 4]])
+        [m.rod((x + dx * u, y - .1, z + dz * u), (x + dx * (u + v), y - .68, z + dz * (u + v)), .055, .035, 4, c) for u, v in ((.38, .28), (.34, .06), (-.4, -.28), (-.36, -.1))]
+    return m
+@thing('tonneau', 420, 1)
+def tonneau(far):      # the winegrowers' great barrel, lying on its cradle beside the road, its painted end to it
+    m = M(38); s = 22 if not far else 10; r = lambda t: 1.75 + .32 * math.sin(math.pi * t); L = 4.4; cy = 2.35; k = 8 if not far else 4; pt = lambda a, t: (r(t) * math.cos(a), cy + r(t) * math.sin(a), -L / 2 + L * t)
+    for i in range(s):
+        a, b = 2 * math.pi * i / s, 2 * math.pi * (i + 1) / s; [m.quad(pt(a, j / k), pt(b, j / k), pt(b, (j + 1) / k), pt(a, (j + 1) / k), tint('#a9743f', .9 + .2 * ((i * 5) % 7) / 7), both=True) for j in range(k)]; [m.quad(*(tuple(np.array(pt(q, u)) + np.array([math.cos(q), math.sin(q), 0]) * .035) for q, u in ((a, t), (b, t), (b, t + .05), (a, t + .05))), IRON, both=True) for t in (.03, .2, .75, .92)]
+        q = 1.6; m.add([(0, cy, -L / 2 + .12), (q * math.cos(a), cy + q * math.sin(a), -L / 2 + .12), (q * math.cos(b), cy + q * math.sin(b), -L / 2 + .12)], [(0, 0, -1)] * 3, rgb('#c08a4e') * (.95 + .1 * (i % 2)), [0, 1, 2, 0, 2, 1])
+    for i in range(16 if not far else 8):      # a bunch of grapes and two leaves, painted large on the end
+        x, y = ((i % 5) - 2) * .26 + (.13 if i // 5 % 2 else 0), cy + .45 - (i // 5) * .26; m.ball(x * (1 - .22 * (i // 5)), y, -L / 2 + .06, .15, '#6b3a72', 6)
+    [m.quad((q * .1, cy + .62, -L / 2 + .05), (q * .5, cy + 1.05, -L / 2 + .05), (q * .95, cy + .8, -L / 2 + .05), (q * .55, cy + .5, -L / 2 + .05), '#5f8230', both=True) for q in (-1, 1)]; [m.box(0, -.3, z, 3.0, .85, .5, DKWOOD) for z in (-1.3, 1.3)]; m.box(0, .8, -L / 2 - .12, .12, .5, .2, IRON); return m
 
 
 def main():

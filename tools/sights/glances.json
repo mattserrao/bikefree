@@ -482,7 +482,7 @@
    "lon": 6.92752,
    "backM": 5,
    "wideDeg": 5,
-   "topM": 31,
+   "topM": 44,
    "maxDeg": 62,
    "easeM": 30,
    "clearM": 70
@@ -511,6 +511,19 @@
    "topM": 60,
    "maxDeg": 38,
    "easeM": 90
+  },
+  {
+   "name": "The paddle steamer",
+   "fromM": 26440,
+   "toM": 26545,
+   "lat": 46.50608,
+   "lon": 6.65255,
+   "backM": 4,
+   "wideDeg": 5,
+   "topM": 14,
+   "maxDeg": 34,
+   "easeM": 40,
+   "clearM": 40
   }
  ],
  "lofoten": [

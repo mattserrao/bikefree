@@ -14,9 +14,9 @@ def apply(S, api):
             for d, r in ((230, 260), (560, 300), (880, 240)): la, lo = W.at(m, d); spots.append([la, lo, r])
             for q in (m - 82, m + 82): la, lo = W.at(q, 95); spots.append([la, lo, 125])      # (no gaps between the circles beside the road)
             m += 330
-    S['vineTerraces'] = {'spots': spots, 'topM': 640, 'stepM': 2.6, 'leaf': '#50752a', 'leaf2': '#7f9236', 'wall': '#aca595', 'soil': '#6f6047'}
-    S['viewLanes'] = [q for q in S['viewLanes'] if q.get('fromM') != 11200] + [{'fromM': 11200, 'toM': 24000, 'widthM': 16}] + [{'lat': la, 'lon': lo, 'widthM': round(r * .8)} for la, lo, r in spots]
-    steep = lambda p: p['asset'] in ('al_rebe', 'al_rebef') and any(a < p['atM'] < b for a, b in (STEEP if abs(p['lateralM']) < 14 else STEEPER)); S['place'] = [p for p in S['place'] if not steep(p) and p['asset'] != 'al_zug' and not (p['asset'] == 'al_rebe' and p['atM'] in (22745, 22770) and p['lateralM'] < 12)]
+    S['vineTerraces'] = {'spots': spots, 'topM': 640, 'stepM': 2.6, 'leaf': '#50752a', 'leaf2': '#7f9236', 'wall': '#8f8a7c', 'soil': '#6f6047'}
+    S['viewLanes'] = [q for q in S['viewLanes'] if q.get('fromM') != 11200] + [{'lat': W.at(26540, -34)[0], 'lon': W.at(26540, -34)[1], 'widthM': 75}, {'fromM': 11200, 'toM': 24000, 'widthM': 16}] + [{'lat': la, 'lon': lo, 'widthM': round(r * .8)} for la, lo, r in spots]
+    steep = lambda p: p['asset'] in ('al_rebe', 'al_rebef') and any(a < p['atM'] < b for a, b in (STEEP if abs(p['lateralM']) < 14 else STEEPER)); S['place'] = [p for p in S['place'] if not steep(p) and p['asset'] != 'al_zug' and not (p['asset'] == 'al_rebe' and p['atM'] in (22745, 22770) and p['lateralM'] < 12) and not (p['asset'] == 'al_rebef' and 22330 < p['atM'] < 22790)]
     # … and the modelled rows go on where the first build left a bare meadow
     like = {n: next(p for p in S['place'] if p['asset'] == n) for n in ('al_rebe', 'al_rebef')}; homes = [m for m, sd, *_ in COUNTRY if sd == 'right']
     for a, b in ((11260, 11390), (19455, 19700), (20290, 20550)):

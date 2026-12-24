@@ -2,6 +2,7 @@
 //
 //   scene "fireworks": { "atM", "side", "lat": the square they are fired round, "reachM": how far the houses round it matter, "seconds": 26 }
 //                       [sydney treatment, 23 Dec 2026] "from": [[lat, lon, m above the sea], …]: they rise from these places (a bridge's arch, boats) in place of the roofs, "high": [60, 170] m over them, "sizeK": 3 (larger, for a far one);
+//                       [lavaux treatment, 24 Dec 2026] "salvo": 2 (so many shells at a time), "sparkK": 1.8 (thicker sparks), "waterM": m above the sea: a lake that mirrors them (one draw more while they burn)
 //                       "during": [fromM, toM]: also while the ride is on this stretch      F.risesFrom(places, cfg) · F.ride(s)
 //   const F = new Fireworks(parent, sites, { low, light, seconds })      sites: [{ x, z, y, r, pts }] the buildings round about, y their roofs      F.start() · F.tick(dt, camera, heightPx) · F.busy · F.dispose()
 //
@@ -46,7 +47,13 @@ export class Fireworks {
     for (const [geo, m, n] of [[h, this.haze, 'Fireworks, their glow'], [g, this.sparks, 'Fireworks, sparks']]) { const q = new THREE.Points(geo, m); q.name = n; q.frustumCulled = false; q.renderOrder = 6; q.userData.bake = false; this.group.add(q); }
   }
   /** [sydney treatment] The places they rise from, for a scene that names them. */
-  risesFrom(places, { high = [60, 170], sizeK = 3, during = null } = {}) { this.from = places; this.high = high; this.sizeK = sizeK; this.during = during; }
+  risesFrom(places, { high = [60, 170], sizeK = 3, during = null, salvo = 1, sparkK = 1, waterM = null } = {}) {
+    this.from = places; this.high = high; this.sizeK = sizeK; this.during = during; this.salvo = salvo; if (sparkK === 1 && waterM == null) return;
+    const V = this.sparks.vertexShader = this.sparks.vertexShader.replace('float px = 1.75', `float px = ${(1.75 * sparkK).toFixed(3)}`); this.sparks.needsUpdate = true; if (waterM == null) return;
+    // the mirrored spark is drawn where its ray meets the water, so that the shore and what floats there still hide it
+    const m = this.mirror = this.sparks.clone(); m.uniforms = this.u; m.vertexShader = V.replace('vec4 mv =', `vec3 mp = vec3(p.x, ${(2 * waterM).toFixed(2)} - p.y, p.z); mp.x += sin(p.y * 1.7 + uT * 2.3) * 1.6; float mt = clamp((${(waterM + .3).toFixed(2)} - cameraPosition.y) / min(mp.y - cameraPosition.y, -.01), 0., 1.); p = cameraPosition + (mp - cameraPosition) * mt; size *= mt * 1.3; a *= .42;\nvec4 mv =`);
+    const q = new THREE.Points(this.group.children[1].geometry, m); q.name = 'Fireworks, on the water'; q.frustumCulled = false; q.renderOrder = 6; q.userData.bake = false; this.group.add(q);
+  }
   /** s: the rider's metre */
   ride(s) { if (this.during && !this.busy && s >= this.during[0] && s < this.during[1]) this.start(); }
   start() { if (this.busy || !this.sites.length && !this.from) return; this.busy = true; this.t = 0; this.i = 0; this.group.visible = true; for (const s of this.S) s.w = -99; }
@@ -59,9 +66,9 @@ export class Fireworks {
     const i = this.next++ % SLOTS; this.S[i].set(bx, by, bz, this.t + RISE); this.K[i].set(kind, size, LIFE[kind], Math.min(70, by - c.y)); for (const [C, k] of [[this.C1, a], [this.C2, b]]) { this._c.set(COL[k]); C[i].set(this._c.r, this._c.g, this._c.b); } this.F[i] = size / 28;
   }
   tick(dt, camera, height = 900) {
-    if (!this.busy || !camera?.position) return; this.t += Math.min(.1, dt || 0); this.u.uT.value = this.t; if (camera.fov) this.u.uPx.value = height / (2 * Math.tan(camera.fov * Math.PI / 360)); while (this.i < this.list.length && this.list[this.i][0] <= this.t) this._fire(this.list[this.i++], camera);
+    if (!this.busy || !camera?.position) return; this.t += Math.min(.1, dt || 0); this.u.uT.value = this.t; if (camera.fov) this.u.uPx.value = height / (2 * Math.tan(camera.fov * Math.PI / 360)); while (this.i < this.list.length && this.list[this.i][0] <= this.t) { const L = this.list[this.i++]; for (let k = 0; k < (this.salvo || 1); k++) this._fire(k ? [L[0], L[1], (L[2] + 3 * k) % 7, L[3], L[4]] : L, camera); }
     let r = 0, g = 0, b = 0, on = this.i < this.list.length; for (let i = 0; i < SLOTS; i++) { const age = this.t - this.S[i].w; if (age < this.K[i].z) on = true; if (age < 0 || age > 4) continue; const k = this.F[i] * (Math.exp(-age * 2.4) + .12 * Math.max(0, 1 - age / 4)), c = this.C1[i]; r += c.x * k; g += c.y * k; b += c.z * k; }
     this.light?.flash(r, g, b); if (!on) { this.busy = false; this.group.visible = false; this.light?.flash(0, 0, 0); }
   }
-  dispose() { for (const m of this.group.children) m.geometry.dispose(); this.sparks.dispose(); this.haze.dispose(); this.group.removeFromParent(); }
+  dispose() { for (const m of this.group.children) m.geometry.dispose(); this.sparks.dispose(); this.mirror?.dispose(); this.haze.dispose(); this.group.removeFromParent(); }
 }
