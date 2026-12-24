@@ -14,6 +14,9 @@ def rail(d, o=0): a = math.radians(BRG); return M.ll(O[0] + d * math.sin(a) + o 
 
 
 def apply(S, api):
+    S['streetPeople']['kerbM'] = .4
+    for q in S['street']['items']:
+        if q['asset'] == 'meihi': q['rot'] = -90      # the stone looks at the rider: its photographer stood in the middle of the road
     global O; O = np.array(M.xy(*next((p['lat'], p['lon']) for p in S['place'] if p['asset'] == 'jp_gado')), float)      # (the bridge as it stands)
     T = S['street']; CB = S['cityBlocks']; fix = lambda q: [round(float(v), 6) for v in q]
     # ---- the bullet train takes the second track: it comes down the line as you ride up to the bridge, and passes over the street before you are under it
