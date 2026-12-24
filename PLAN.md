@@ -4149,6 +4149,26 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.91.0 — Hunza: the Pittsburgh treatment (branch `treat-hunza-test`, PR #338, 24 Dec)
+
+An October afternoon on the Karakoram Highway that rides towards one skyline. Review agent 18/30 before its fixes, own score 25/30 after them.
+
+- **The Passu Cones** are a row of separate sharp spires, one eroded skin, their tips held in the picture. A freedom the owner chose: the row also stands straight behind the finish. Cloud hides them from km 20 and tears open at km 25–26.
+- **Gulmit** has a village street (km 8.0–9.0) on levelled ground; short rows of houses in the other villages; people dressed for October.
+- **Hussaini's rope bridge**, about twice life size, starts beside the road (km 12.45) and crosses the lake's upper arm.
+- Boats and landing stages, moraine blocks, stone folds, a game of cricket, yaks, the owl rock; a braided river before the finish. The light turns gold along the ride.
+- New, off unless asked: `roadKit` (a street kit for country roads, one draw), `cloudVeil.along` and `dense` (a bank of cloud before a ridge), `raceDay.trousers`, a kind's own bark (`KIND_BARK`).
+- Heaviest place on High with shadows: 311 → 241 draws. Not checked: frame rate, motion, a real phone. Phones go without the cloud.
+
+## v1.90.0 — Linn Cove Viaduct, a new route (branch `new-linncove-test`, PR #325, 24 Dec)
+
+The Blue Ridge Parkway in peak fall colour, Thunder Hill to just past the viaduct: 23.4 km, 520 m of climbing, one way. Sunrise fog clears to gold; the cloud closes at Rough Ridge and opens on the viaduct at km 21.2.
+- Script `tools/blueridge_scenes.py`, parts in `tools/linncove/` (metres that match the app: `way.py`). Models `models/linncove/linncove.json` from `kit.py`. After building the grid and far land again, run `tools/linncove/ground.py` once.
+- Menu picture, globe, segments, achievements, "Fall Colors Tour", three pieces of kit.
+- Larger than life: the viaduct's ravine, Grandfather Mountain, the manor, Price Lake. Invented: Blowing Rock's street beside the road, fir and pumpkin farms, mill, chapel, cascade, fire tower, string band.
+- New shared parts, off unless a route asks (rows in `TOOLBOX.md`): `appalachian-trees.js`, `crown-mosaic.js`, `ground.pale.mown`, `tarPads`, `nameless`, `oneShape`, `fogSky.thick`, `bridges[].girder.color`, the hang glider.
+- Reviews 18 and 22 of 30 (Pittsburgh 26), own score 27 after the last fixes. Not checked: real frame rate, motion, a real phone.
+
 ## v1.89.0 — Siena: the Pittsburgh treatment (branch `treat-siena-test`, 24 Dec)
 
 An early summer morning on the Strade Bianche: white dust and ripe wheat, Siena on its ridge coming closer, in through the gate, round the full Campo. The route's own parts are in `tools/siena/`; the ride itself is not changed.

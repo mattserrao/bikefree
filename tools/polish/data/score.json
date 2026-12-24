@@ -3024,60 +3024,6 @@
    ]
   },
   {
-   "id": "buttevalley",
-   "name": "Butte Valley",
-   "place": "Utah, United States",
-   "kits": [
-    "models/outwest/country.json",
-    "models/outwest/country-props.json",
-    "models/outwest/country-sites.json",
-    "models/vehicles/style.json"
-   ],
-   "score": {
-    "full": 92,
-    "fresh": 76,
-    "landmarks": 0,
-    "textured": 87,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 51,
-   "km": 19.9,
-   "full": 0.7211055276381909,
-   "longest": 900.0,
-   "fresh": 0.5251256281407035,
-   "stale": 2850.0,
-   "landmarks": 0.0,
-   "landmarkGap": 19900.0,
-   "buildings": 299,
-   "textured": 0.8724973217370771,
-   "looks": 8,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [
-    [
-     3050.0,
-     900.0
-    ]
-   ],
-   "staleAt": [
-    [
-     5800.0,
-     2850.0
-    ],
-    [
-     12050.0,
-     2650.0
-    ],
-    [
-     17500.0,
-     1600.0
-    ]
-   ],
-   "landmarkAt": []
-  },
-  {
    "id": "giants",
    "name": "Avenue of the Giants",
    "place": "California, United States",
@@ -3287,6 +3233,62 @@
     2100.0,
     8250.0,
     9200.0
+   ]
+  },
+  {
+   "id": "buttevalley",
+   "name": "Butte Valley",
+   "place": "Utah, United States",
+   "kits": [
+    "models/outwest/country.json",
+    "models/outwest/country-props.json",
+    "models/outwest/country-sites.json",
+    "models/vehicles/style.json"
+   ],
+   "score": {
+    "full": 95,
+    "fresh": 86,
+    "landmarks": 6,
+    "textured": 86,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 53,
+   "km": 19.9,
+   "full": 0.7462311557788944,
+   "longest": 900.0,
+   "fresh": 0.592964824120603,
+   "stale": 2850.0,
+   "landmarks": 0.5036249100592093,
+   "landmarkGap": 14350.0,
+   "buildings": 304,
+   "textured": 0.8596902531740747,
+   "looks": 10,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [
+    [
+     3050.0,
+     900.0
+    ]
+   ],
+   "staleAt": [
+    [
+     5800.0,
+     2850.0
+    ],
+    [
+     17500.0,
+     1600.0
+    ],
+    [
+     3350.0,
+     950.0
+    ]
+   ],
+   "landmarkAt": [
+    14350.0
    ]
   },
   {
@@ -3696,6 +3698,89 @@
    "landmarkAt": []
   },
   {
+   "id": "linncove",
+   "name": "Linn Cove Viaduct",
+   "place": "North Carolina, United States",
+   "kits": [
+    "models/linncove/linncove.json",
+    "models/vehicles/style.json"
+   ],
+   "score": {
+    "full": 86,
+    "fresh": 94,
+    "landmarks": 100,
+    "textured": 27,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 58,
+   "km": 23.4,
+   "full": 0.6716417910447762,
+   "longest": 1600.0,
+   "fresh": 0.652452025586354,
+   "stale": 1700.0,
+   "landmarks": 9.391908043687945,
+   "landmarkGap": 1850.0,
+   "buildings": 36,
+   "textured": 0.27172072230518124,
+   "looks": 12,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [
+    [
+     13900.0,
+     1600.0
+    ],
+    [
+     3350.0,
+     1400.0
+    ],
+    [
+     11150.0,
+     800.0
+    ]
+   ],
+   "staleAt": [
+    [
+     14250.0,
+     1700.0
+    ],
+    [
+     21250.0,
+     1200.0
+    ],
+    [
+     9300.0,
+     1050.0
+    ]
+   ],
+   "landmarkAt": [
+    150.0,
+    2250.0,
+    2850.0,
+    4800.0,
+    5700.0,
+    6650.0,
+    7550.0,
+    8500.0,
+    9850.0,
+    10850.0,
+    12300.0,
+    13000.0,
+    13450.0,
+    15500.0,
+    16100.0,
+    18100.0,
+    18650.0,
+    19350.0,
+    19900.0,
+    20950.0,
+    21750.0,
+    22500.0
+   ]
+  },
+  {
    "id": "merzouga",
    "name": "Merzouga",
    "place": "Drâa-Tafilalet, Morocco",
@@ -3871,6 +3956,68 @@
     10300.0,
     15600.0,
     16250.0
+   ]
+  },
+  {
+   "id": "chalten",
+   "name": "Fitz Roy",
+   "place": "Santa Cruz, Argentina",
+   "kits": [
+    "models/austral/chalten.json",
+    "models/chalten/chalten.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 95,
+    "landmarks": 49,
+    "textured": 75,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 60,
+   "km": 23.1,
+   "full": 0.8185745140388769,
+   "longest": 850.0,
+   "fresh": 0.6565874730021598,
+   "stale": 1800.0,
+   "landmarks": 3.892192277858708,
+   "landmarkGap": 7450.0,
+   "buildings": 157,
+   "textured": 0.7495213799328592,
+   "looks": 23,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [
+    [
+     15500.0,
+     850.0
+    ]
+   ],
+   "staleAt": [
+    [
+     13450.0,
+     1800.0
+    ],
+    [
+     18100.0,
+     900.0
+    ],
+    [
+     4300.0,
+     800.0
+    ]
+   ],
+   "landmarkAt": [
+    1150.0,
+    6350.0,
+    6700.0,
+    8600.0,
+    10000.0,
+    11200.0,
+    19000.0,
+    22300.0,
+    22650.0
    ]
   },
   {
@@ -4254,55 +4401,6 @@
     0.0,
     6850.0,
     10800.0
-   ]
-  },
-  {
-   "id": "chalten",
-   "name": "Fitz Roy",
-   "place": "Santa Cruz, Argentina",
-   "kits": [
-    "models/austral/chalten.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 100,
-    "landmarks": 32,
-    "textured": 100,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 62,
-   "km": 23.1,
-   "full": 1.0,
-   "longest": 0,
-   "fresh": 0.7775377969762419,
-   "stale": 1200.0,
-   "landmarks": 2.5947948519058057,
-   "landmarkGap": 8100.0,
-   "buildings": 187,
-   "textured": 1.0,
-   "looks": 18,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     8650.0,
-     1200.0
-    ],
-    [
-     13350.0,
-     1150.0
-    ]
-   ],
-   "landmarkAt": [
-    3650.0,
-    12050.0,
-    16500.0,
-    20600.0,
-    22300.0,
-    22650.0
    ]
   },
   {
@@ -5168,6 +5266,59 @@
    ]
   },
   {
+   "id": "siena",
+   "name": "Siena",
+   "place": "Crete Senesi, Tuscany, Italy",
+   "kits": [
+    "models/italia/kit.json",
+    "models/ghisallo/lario.json",
+    "models/siena/siena.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 82,
+    "landmarks": 23,
+    "textured": 21,
+    "looks": 100,
+    "life": 100,
+    "moving": 50
+   },
+   "data": 68,
+   "km": 21.9,
+   "full": 0.9292237442922374,
+   "longest": 650.0,
+   "fresh": 0.5707762557077626,
+   "stale": 2050.0,
+   "landmarks": 1.8268779087603493,
+   "landmarkGap": 17850.0,
+   "buildings": 999,
+   "textured": 0.2067301451900218,
+   "looks": 13,
+   "life": 0.07534246575342465,
+   "moving": 0.07534246575342465,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     8150.0,
+     2050.0
+    ],
+    [
+     1550.0,
+     1550.0
+    ],
+    [
+     15000.0,
+     1450.0
+    ]
+   ],
+   "landmarkAt": [
+    17850.0,
+    18350.0,
+    20800.0,
+    21650.0
+   ]
+  },
+  {
    "id": "centralpark",
    "name": "Central Park",
    "place": "New York, United States",
@@ -5829,60 +5980,6 @@
     ]
    ],
    "landmarkAt": []
-  },
-  {
-   "id": "siena",
-   "name": "Siena",
-   "place": "Crete Senesi, Tuscany, Italy",
-   "kits": [
-    "models/italia/kit.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 69,
-    "landmarks": 11,
-    "textured": 92,
-    "looks": 100,
-    "life": 95,
-    "moving": 46
-   },
-   "data": 73,
-   "km": 21.9,
-   "full": 0.9383561643835616,
-   "longest": 800.0,
-   "fresh": 0.4771689497716895,
-   "stale": 3550.0,
-   "landmarks": 0.9134389543801746,
-   "landmarkGap": 20800.0,
-   "buildings": 1206,
-   "textured": 0.9240180661675347,
-   "looks": 6,
-   "life": 0.0684931506849315,
-   "moving": 0.0684931506849315,
-   "emptyAt": [
-    [
-     650.0,
-     800.0
-    ]
-   ],
-   "staleAt": [
-    [
-     14050.0,
-     3550.0
-    ],
-    [
-     4900.0,
-     2350.0
-    ],
-    [
-     18250.0,
-     2000.0
-    ]
-   ],
-   "landmarkAt": [
-    20800.0,
-    21650.0
-   ]
   },
   {
    "id": "atlantic",
