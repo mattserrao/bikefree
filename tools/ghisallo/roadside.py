@@ -31,7 +31,7 @@ def apply(S, api):
     # one parapet each where the land falls away (guardwalls build wherever dropM allows: here everywhere but in the gaps)
     stones = S['mountainRoad']['guardwalls'][0]['stones']; gaps = []; ends = []
     for sd in ('left', 'right'):
-        spans = minus(WALLS['drop'][sd], STREETS + TOWN + [(FIN - 330, END)], 3, 30); at = 0
+        spans = minus(WALLS['drop'][sd], STREETS + TOWN + [(FIN - 330, END)] + ([(12905, 13000)] if sd == 'right' else []), 3, 30); at = 0
         for a, b in spans: gaps.append({'fromM': at, 'toM': a, 'side': sign[sd]}); at = b; ends += [(a - 1, sd), (b + 2.4, sd)]
         gaps.append({'fromM': at, 'toM': END, 'side': sign[sd]})
     S['mountainRoad']['guardwalls'] = [{'fromM': 0, 'toM': END, 'dropM': -99, 'segmentM': 2.6, 'openingM': .015, 'stones': stones, 'gaps': gaps}]; S['cables'] = {**S['cables'], 'power': False}; S.pop('hairpinWalls', None)
@@ -65,7 +65,7 @@ def apply(S, api):
     S['treeRows'] = (S.get('treeRows') or []) + [*[{'fromM': a, 'toM': b, 'everyM': 9 + k, 'lateralM': 11 + 8 * k, 'sides': [sd], 'species': ['olivo0', 'olivo1'], 'scale': 1.1, 'gap': .15} for a, b, sd in ((2060, 2550, 'right'),) for k in range(3)],
         *[{'fromM': a, 'toM': b, 'everyM': e, 'lateralM': l, 'sides': [sd], 'species': [k], 'scale': s, 'gap': 0} for a, b, e, l, sd, k, s in ((3226, 3300, 12, 13, 'left', 'castagno0', .8), (9196, 9240, 8, 8.4, 'right', 'cipresso0', .7), (12406, 12520, 14, 12, 'left', 'castagno0', .8))], {'fromM': 700, 'toM': 1420, 'everyM': 88, 'lateralM': 7.4, 'sides': ['left'], 'species': ['cipresso0'], 'scale': .8, 'gap': 0}, *[{'fromM': 9480, 'toM': 9720, 'everyM': 13 + 2 * k, 'lateralM': 12 + 10 * k, 'sides': ['right'], 'species': ['castagno0', 'beech0'], 'scale': 1, 'gap': .2} for k in range(2)], {'fromM': 1600, 'toM': 1702, 'everyM': 8.5, 'lateralM': 10.2, 'sides': ['right'], 'species': ['cipresso0', 'cipresso1'], 'scale': .9, 'gap': 0}, {'fromM': 5066, 'toM': 5330, 'everyM': 11, 'lateralM': 8.6, 'sides': ['left'], 'species': ['cipresso1', 'cipresso2'], 'scale': .9, 'gap': .1}]
 
-    S['placeReachM'] = {'gh_secco_muretto': 460, 'gh_giardino_muretto': 460, 'gh_siepe_muretto': 420, 'gh_cancello_muretto': 460, 'gh_pilastro': 420, 'gh_lampione': 420}
+    S['placeReachM'] = {'gh_secco_muretto': 460, 'gh_giardino_muretto': 460, 'gh_siepe_muretto': 420, 'gh_cancello_muretto': 460, 'gh_pilastro': 420, 'gh_lampione': 420, 'gh_sagrato': 700, **{k: 260 for k in ('gh_castagne', 'gh_bici', 'gh_barca', 'gh_legna', 'it_vaso', 'it_tavolini', 'it_utilitaria', 'it_fontana', 'it_edicola', 'it_ape', 'it_panchina', 'it_gozzo', 'it_vespa', 'it_ciclista')}}
     # the map's church at Guello came out as a blank tower beside the road
     P += [put('it_chiesa', 9211, 'right', 21, clearM=15, keep=True)]
     # the wood's own business between the hairpins and Guello: stacked logs, a shrine, a hay hut

@@ -19,6 +19,7 @@ def apply(S, api):
         if c['name'] == 'Ultimo chilometro': c.update(fromM=FIN - 420, perM=.45)
         if c['name'] == 'Madonna del Ghisallo': c.update(perM=.8)
     S['raceDay']['crowd'] += [{'fromM': a, 'toM': b, 'perM': .16, 'rows': 1, 'flags': .03, 'orange': .1, 'cheer': .4, 'name': n} for a, b, n in ((2990, 3205, 'Guggiate'), (3680, 3870, 'Verso Bellagio'), (8810, 9040, 'Guello'), (11320, 11630, 'Civenna, il corso'))]      # (villagers at their doors)
+    S['raceDay']['barriers'] = [{'fromM': 0, 'toM': 260}, {'fromM': 13010, 'toM': END}]      # (after the last hairpin: in it they crossed the wall)
     for b in S['boards']: b['front'] = True
     # where the lake shows: the trees stand back, and the eye goes there
     S['viewLanes'] = (S.get('viewLanes') or []) + [{'fromM': a, 'toM': b, 'widthM': w} for a, b, w in ((1420, 2000, 60), (3225, 3560, 60), (9720, 9960, 70), (10120, 10560, 150), (12180, 12380, 90))]
