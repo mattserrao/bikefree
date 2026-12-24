@@ -22,6 +22,7 @@ def apply(S, api):
     # (stone from wall to wall where houses stand close)
     S['road']['zones'] = split(S['road']['zones'], [(5205, 5805), (9555, 9745), (11085, 11290), (11335, 11930), (18340, 18565), (27185, 28075)], pavedM=8.4)
     S['road']['zones'] = split(S['road']['zones'], [(735, 800), (32234, 32299)], centre=0)      # (here the way out and the way home part by a hand's breadth: two centre lines, one beside the other)
+    S['road']['zones'] = split(S['road']['zones'], [(296, 372), (32662, 32738)], centre=0, edges=False)      # (in the bend the two passes cross: no lines there)
     # the roads worn into the hills
     S['groundMesh'] = {'fineCells': 64}
     S['sunkLanes'] = [dict(fromM=18600, toM=19270, leftM=5.0, rightM=4.6, startM=4.6, slope=.79, topM=14, backM=40, easeM=90), dict(fromM=10540, toM=11060, leftM=1.9, rightM=1.6, startM=4.6, slope=.7, easeM=110), dict(fromM=13400, toM=13740, leftM=1.7, rightM=1.3, startM=4.6, slope=.75, easeM=80), dict(fromM=23440, toM=23660, leftM=2.0, rightM=2.0, startM=4.6, slope=.8, easeM=60), dict(fromM=24740, toM=25260, leftM=2.7, rightM=2.3, startM=4.4, slope=.9, easeM=90)]
@@ -37,14 +38,14 @@ def apply(S, api):
                                                                             H('vl_hoeve', 19400, 'left', 20), H('vl_schuur', 19440, 'left', 28, 90)], 'fields': [], 'villages': []}
     S['homes']['place'] += [H(a, m, sd, off, t) for a, m, sd, off, t in (('vl_heren', 6, 'left', 34, 0), ('vl_heren', 6, 'right', 34, 0), ('vl_herberg', 22, 'left', 34, 0), ('vl_herberg', 22, 'right', 34, 0))] if 0 else []
     # the mill over the Paterberg; the water mill by the Molenbeek
-    P += [put('vl_molen', 13775, 'right', 36, clearM=9, scale=1.55, rot=-12), put('vl_molen', 7760, 'right', 34, clearM=9, scale=1.5, rot=20), put('vl_molen', 21180, 'right', 32, clearM=9, scale=1.5, rot=-30), put('vl_watermolen', 22470, 'right', 21, clearM=14, rot=14)]
+    P += [put('vl_molen', 13775, 'right', 36, clearM=9, scale=1.55, rot=-12), put('vl_molen', 7760, 'right', 34, clearM=9, scale=1.5, rot=20), put('vl_molen', 21680, 'right', 34, clearM=22, scale=1.5, rot=-30), put('vl_watermolen', 22470, 'right', 21, clearM=14, rot=14)]
     P += [put('vl_wortel', m, sd, 4.9, facing=None or 'road', clearM=0, pinned=True) for m, sd in ((18740, 'left'), (18790, 'right'), (18852, 'left'), (18905, 'right'), (18960, 'left'), (19020, 'right'), (19075, 'left'), (19120, 'right'))] if 0 else []
     a, b = W.at(13060), W.at(13775, 36); S['viewLanes'] = [dict(lat=round(a[0] + (b[0] - a[0]) * t / 12, 6), lon=round(a[1] + (b[1] - a[1]) * t / 12, 6), widthM=52) for t in range(1, 13)] + [dict(lat=q[0], lon=q[1], widthM=30) for m in range(3400, 3800, 40) for r in (24, 62, 100) for q in [W.at(m, r)]] + [dict(lat=round(t[0] + (u[0] - t[0]) * k / 90, 6), lon=round(t[1] + (u[1] - t[1]) * k / 90, 6), widthM=34) for t, u in [(W.at(30020), (50.84626, 3.60538))] for k in range(1, 84)]      # (the mill seen from across the valley)
     # race day: people where the race is won
     C = [crowd(20, 420, .75, 2, .9, 'Oudenaarde'), crowd(11090, 11292, .8, 1, .95, 'Kwaremont'), crowd(11500, 11700, .8, 2, .95, 'Kwaremont'), crowd(12000, 12332, .5, 2, .95, 'Oude Kwaremont'), crowd(13480, 13832, 1.0, 3, .97, 'Paterberg'),
          crowd(18740, 19240, 1.7, 4, 1.0, 'Koppenberg'), crowd(23460, 23642, .5, 2, .9, 'Stationsberg'), crowd(24960, 25262, .8, 2, .95, 'Taaienberg'), *[crowd(a, b, .05, 1, .5, 'Dorp') for a, b in ((5216, 5794), (9566, 9736), (11722, 11924), (18350, 18552), (27196, 28064))], crowd(FIN - 330, END, 1.0, 3, .96, 'Oudenaarde Markt')]
     R = BE.race(FIN, END, C, ['RONDE', 'KOPPENBERG', 'PATERBERG', 'KWAREMONT'], 30003, kom=[(12395, 'Oude Kwaremont'), (13835, 'Paterberg'), (19260, 'Koppenberg'), (25330, 'Taaienberg')])
-    R.pop('startM', None); R['bankM'] = 4.4; R['barriers'] = [{'fromM': 20, 'toM': 300}, {'fromM': FIN - 330, 'toM': END}]
+    R.pop('startM', None); R['bankM'] = 4.4; R['barriers'] = [{'fromM': 20, 'toM': 300}, {'fromM': END - 288, 'toM': END}]
     for c in R['crowd']:
         if c['name'] in ('Paterberg', 'Dorp', 'Koppenberg', 'Kwaremont', 'Oude Kwaremont', 'Stationsberg', 'Taaienberg'): c['barrier'] = False
         if c['name'] == 'Koppenberg': c['flags'] = .3
