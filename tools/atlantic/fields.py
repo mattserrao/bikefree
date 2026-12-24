@@ -47,7 +47,7 @@ def apply(S, api):
     for i, p in enumerate(S['place']):
         if p['asset'] == 'no_svarock': p.update(asset='at_wornslaba' if i % 3 else 'at_wornslabb', y=round(p.get('y', 0) - .3 * p.get('scale', 1), 2), lateralM=round(max(p['lateralM'], 6.2 + 6.1 * p.get('scale', 1)), 1))
     # (none against a house: the map's own stand up to 20 m deep behind their fronts)
-    S['place'] = [p for p in S['place'] if not (p['asset'].startswith('at_wornslab') and any(h[0] - 9 < p['atM'] < h[1] + 9 and h[2] == (1 if p['side'] == 'right' else -1) and h[3] - 10 < p['lateralM'] < h[3] + 26 for h in H))]
+    S['place'] = [p for p in S['place'] if not (p['asset'].startswith('at_wornslab') and any(h[0] - 9 < p['atM'] < h[1] + 9 and h[2] == (1 if p['side'] == 'right' else -1) and h[3] - 10 < p['lateralM'] < h[3] + 26 for h in H) or p['asset'].startswith('at_wornslab') and any(abs(p['atM'] - m) < 26 for m in (16780, 17200, 20130, 22180)))]
     # sheep on the heather, more of them where nothing else moves
     S['place'] = [p for p in S['place'] if p['asset'] != 'no_sau' or p['atM'] in (2200, 17420, 22050)]      # (each flock is two draws wherever it stands: six of them, spread out)
     S['place'] += [put('no_sau', m, T(s), l, clearM=7, unlessBuilt=6, scale=1.05) for m, s, l in ((5600, 1, 24), (9400, 1, 20), (13380, -1, 17))]
