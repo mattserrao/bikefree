@@ -15,7 +15,7 @@ KX = K * math.cos(math.radians(PEAK[0])); EYE = way.at(19540)
 
 ease = lambda u: (lambda k: k * k * (3 - 2 * k))(np.clip(u, 0, 1))
 # level ground beside the road: (from, to, right edge from, to, m over the road, how wide its slope back to the land)
-PADS = [(7000, 7152, -24, 26, -.10, 22)] + [(m - w, m + w, *((3, d) if o == 'right' else (-d, -3)), -.06, 13) for m, o, w, d in ((9405, 'right', 18, 21), (9802, 'left', 16, 14), (10162, 'right', 20, 27), (10685, 'left', 12, 11), (13318, 'right', 14, 16), (13565, 'left', 15, 13), (14905, 'right', 14, 18), (15085, 'left', 13, 12), (16410, 'left', 17, 15), (16852, 'right', 17, 17), (17292, 'left', 17, 15), (19015, 'right', 12, 8), (19168, 'left', 19, 15), (19540, 'left', 20, 14))]      # Ferleiten, and the stage behind each bend
+PADS = [(7000, 7152, -24, 26, -.10, 22)] + [(m - w, m + w, *((3, d) if o == 'right' else (-d, -3)), -.06, 13) for m, o, w, d in ((9405, 'right', 18, 21), (9802, 'left', 16, 14), (10162, 'right', 20, 27), (10685, 'left', 12, 11), (13318, 'right', 14, 16), (13565, 'left', 15, 13), (14905, 'right', 14, 18), (15085, 'left', 13, 12), (16410, 'left', 20, 19), (16852, 'right', 20, 20), (17292, 'left', 17, 15), (19015, 'right', 12, 8), (19168, 'left', 27, 21), (19540, 'left', 20, 14))]      # Ferleiten, and the stage behind each bend
 PADS += [(21015, 21070, -9, 13, -.10, 46), (3606, 3648, -25, -6, .1, 9)]      # the summit's level top beyond the line; the sawmill's yard
 PADS += [(m - 9, m + 9, *((l - 8, l + 8) if sd == 'right' else (-l - 8, -l + 8)), float(np.clip(way.beside(m, l if sd == 'right' else -l), -2.2, 2.4)), 9) for _, m, sd, l in FARMS]
 
