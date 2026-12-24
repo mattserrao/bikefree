@@ -47,16 +47,19 @@ def hump(m, x0, x1, y, rz, ry, nx, seed, cols, low=0.):      # a clipped or shag
 
 
 def muretto(far):      # 3 m of dry-stone wall, .95 high
-    m = M(5); L, H, W = 1.56, .95, .26
+    m = M(5); L, H, W = 1.67, .95, .26
     if far == 2: m.box(0, -2.2, 0, 2 * L, H + 2.2, .5, '#857d6c'); return m
     for back in (False, True): m.box(0, -2.2, 0, 2 * L, 2.0, 2 * W, '#7d7566'); rubble(m, -L, L, -.3, H - .13, W if back else -W, 3 + back, far, back)
-    R = np.random.default_rng(8); x = -L
-    while x < L - .01: e = min(L, x + R.uniform(.38, .62) * (1 + far)); e = L if L - e < .2 else e; m.box((x + e) / 2, H - .15, 0, e - x - .015, .15 + R.uniform(-.05, .05), .60, hexed((rgb(STONE[R.integers(6)]) * .62 + rgb(MOSS) * .22) * R.uniform(.82, 1.08))); x = e
+    R = np.random.default_rng(8); k = 1 if not far else 1.8      # the top: two rows of flat stones, none like the next
+    for z0, z1 in ((-.31, R.uniform(-.03, .03)), (.0, .31)):
+        x = -L
+        while x < L - .01: e = min(L, x + R.uniform(.22, .60) * k); e = L if L - e < .16 else e; m.box((x + e) / 2, H - .16, (z0 + z1) / 2 + R.uniform(-.015, .015), e - x - .02, .15 + R.uniform(-.05, .06), z1 - z0 - .015, rgb(STONE[R.integers(6)]) * R.uniform(.52, .86) + rgb(MOSS) * .1 * R.random(), R.uniform(-.03, .03)); x = e
+    m.box(0, H - .2, 0, 2 * L, .06, .5, '#4a463c')
     return m
 
 
 def giardino(far, green=True):      # 3 m of a villa's garden wall: a stone foot, old ochre plaster, tiles on top, the garden looking over it
-    m = M(6); L, H, W = 1.56, 1.85, .2; P = ['#d6b37a', '#d4b077', '#d7b57d']
+    m = M(6); L, H, W = 1.72, 1.85, .2; P = ['#d6b37a', '#d4b077', '#d7b57d']
     for s in (-1, 1):
         for i in range(3 if far < 2 else 1):
             n = 3 if far < 2 else 1; a, b = -L + 2 * L * i / n, -L + 2 * L * (i + 1) / n; q = ((b, .5, s * W), (a, .5, s * W), (a, H, s * W), (b, H, s * W)); q = q if s < 0 else (q[1], q[0], q[3], q[2]); m.quad(*q, rgb(P[i]) * (1 if s < 0 else .9))
@@ -71,7 +74,7 @@ def giardino(far, green=True):      # 3 m of a villa's garden wall: a stone foot
 
 
 def siepe(far):      # 3 m of clipped hedge
-    m = M(9); L = 1.56; n = (9, 5, 1)[far]; R = np.random.default_rng(4); H = 1.35; W = .42; ys = [-1.4, .35, .85, 1.2, H] if far < 2 else [-1.4, H]; J = R.uniform(-.05, .05, (n + 1, len(ys))); J[0], J[-1] = 0, 0
+    m = M(9); L = 1.64; n = (9, 5, 1)[far]; R = np.random.default_rng(4); H = 1.35; W = .42; ys = [-1.4, .35, .85, 1.2, H] if far < 2 else [-1.4, H]; J = R.uniform(-.05, .05, (n + 1, len(ys))); J[0], J[-1] = 0, 0
     for s in (-1, 1):
         for i in range(n):
             for j in range(len(ys) - 1):
@@ -248,4 +251,7 @@ if __name__ == '__main__':
     A = {}
     for k, f in KIT.items():
         for l, tail in LEVELS.get(k, ((0, ''), (1, '-lod1'), (2, '-lod2'))): A[k + tail] = pack(f(l))
+    I = json.load(open(os.path.join(ROOT, 'models/italia/kit.json')))      # the Lario villa of the Italian kit, its shutters a plain dark green (their old green took the texture of weathered copper)
+    for tail in ('', '-lod1', '-lod2'):
+        q = I['assets']['it_villa' + tail]; c = np.frombuffer(base64.b64decode(q['color']), 'u1').reshape(-1, 3).copy(); v = c.astype(int); g = (v[:, 1] > v[:, 0] * 1.12) & (v[:, 1] > v[:, 2] * 1.02); c[g] = (44, 68, 50); P = np.frombuffer(base64.b64decode(q['position']), '<i2') / I['positionScale']; A['gh_villa' + tail] = {'position': b64(np.round(P * SCALE).astype('<i2')), 'normal': q['normal'], 'color': b64(c), 'triangles': q['triangles']}
     p = os.path.join(ROOT, 'models', 'ghisallo', 'lario.json'); json.dump({'format': json.load(open(os.path.join(ROOT, 'models/falls/bush.json')))['format'], 'positionScale': SCALE, 'note': 'Ghisallo: the chapel, walls and small things of the Lario — tools/ghisallo/kit.py', 'assets': A}, open(p, 'w'), ensure_ascii=False, separators=(',', ':')); print(os.path.getsize(p) // 1024, 'kB', {k: v['triangles'] for k, v in A.items()})

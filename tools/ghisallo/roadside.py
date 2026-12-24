@@ -38,14 +38,14 @@ def apply(S, api):
     P += [pier(m, sd, 4.85) for m, sd in ends if 20 < m < END - 30]
 
     # dry stone at the foot of the bank, on the climb and by the gardens; villa gardens by the lake and out of Bellagio
-    gardens = [(1596, 1704, 'right', 6.6), (2560, 2700, 'right', 6.4), (3420, 3553, 'right', 6.2), (4604, 4744, 'left', 6.4), (4604, 4744, 'right', 6.4), (4764, 5000, 'right', 6.2), (5060, 5330, 'left', 6.2), (9330, 9470, 'right', 6.2), (13010, 13120, 'left', 6.2)]
+    gardens = [(1596, 1704, 'right', 6.6), (2560, 2700, 'right', 6.4), (3420, 3553, 'right', 6.2), (2750, 2960, 'left', 6.2), (9250, 9470, 'left', 6.2), (9700, 9900, 'right', 6.2), (4604, 4744, 'left', 6.4), (4604, 4744, 'right', 6.4), (4764, 5000, 'right', 6.2), (5060, 5330, 'left', 6.2), (9250, 9470, 'right', 6.2), (13010, 13120, 'left', 6.2)]
     for sd in ('left', 'right'):
-        for a, b in minus(WALLS['bank'][sd], STREETS + TOWN + [(0, 1590), (FIN - 420, END)] + [(q[0], q[1]) for q in gardens if q[2] == sd] + [tuple(q) for q in WALLS['drop'][sd] + WALLS['built'][sd]], 4):
+        for a, b in minus(WALLS['bank'][sd], STREETS + TOWN + [(0, 2060), (FIN - 420, END)] + [(q[0], q[1]) for q in gardens if q[2] == sd] + [tuple(q) for q in WALLS['drop'][sd] + WALLS['built'][sd]], 4):
             ms = along(a, b, sd, 5.6); P += [row('gh_secco_muretto', m, sd, 5.6) for m in ms]; P += [pier(m, sd, 5.6) for m in (ms[0] - 1.8, ms[-1] + 1.8)]
-    ms = along(225, 1560, 'right', 6.1); P += [row('gh_secco_muretto', m, 'right', 6.1) for m in ms] + [pier(m, 'right', 6.1) for m in (ms[0] - 1.8, ms[-1] + 1.8)]      # at the foot of the cliff
+    for a, b in ((225, 1560), (1722, 2052)): ms = along(a, b, 'right', 6.1); P += [row('gh_secco_muretto', m, 'right', 6.1) for m in ms] + [pier(m, 'right', 6.1) for m in (ms[0] - 1.8, ms[-1] + 1.8)]      # at the foot of the cliff
     for a, b, sd, lat in [(a, b, sd, lat) for a0, b0, sd, lat in gardens for a, b in minus([(a0, b0)], WALLS['built'][sd], 1, 12)]:
         ms = along(a, b, sd, lat); n = len(ms)
-        for i, m in enumerate(ms): P.append(row('gh_cancello_muretto' if i % 15 == 8 and n > 12 and a < 4000 else 'gh_siepe_muretto' if (i // 15) % 3 == 2 or 4600 < a < 4750 else 'gh_giardino_muretto', m, sd, lat))
+        for i, m in enumerate(ms): P.append(row('gh_cancello_muretto' if i % 15 == 8 and n > 12 and a < 4000 else 'gh_siepe_muretto' if (i // 15) % 3 == 2 or 4600 < a < 4750 or 9200 < a < 9950 else 'gh_giardino_muretto', m, sd, lat))
         P += [pier(m, sd, lat) for m in (ms[0] - 1.8, ms[-1] + 1.8)]
 
     # pavements as wide as people need, houses and gardens behind them
@@ -54,15 +54,15 @@ def apply(S, api):
     S['andenes']['zones'] = [[3560, 3636], [4606, 4736], [8750, 8784], [9056, 9240], [11180, 11284], [FIN - 40, END]]
     S['homes'] = {'set': 'lakes', 'map': True, 'seed': 851, 'yards': False, 'villages': [{'fromM': 3562, 'toM': 3638, 'sides': ['right'], 'setbackM': 8.2, 'houses': ['lb_casa', 'lb_loggia', 'lb_villa', 'lb_casa'], 'sheds': 0, 'yards': False}, {'fromM': 4606, 'toM': 4734, 'setbackM': 8.2, 'houses': ['lb_casa', 'lb_loggia', 'lb_villa', 'lb_casa'], 'sheds': 0, 'yards': False},
                                                {'fromM': 9062, 'toM': 9236, 'setbackM': 8.4, 'houses': ['lb_loggia', 'lb_cascina', 'lb_casa'], 'sheds': .3}, {'fromM': 11120, 'toM': 11280, 'setbackM': 8.4, 'houses': ['lb_loggia', 'lb_casa', 'lb_villa'], 'sheds': .3}, {'fromM': 2740, 'toM': 2950, 'setbackM': 10, 'houses': ['lb_loggia', 'lb_villa', 'lb_casa'], 'sheds': .2}],
-                  'fields': [{'fromM': 4790, 'toM': 5340, 'side': 'right', 'offM': [9, 46], 'asset': ['fm_ulivi', 'fm_vigna']}, {'fromM': 5060, 'toM': 5600, 'side': 'left', 'offM': [9, 46], 'asset': ['fm_vigna', 'fm_ulivi']}, {'fromM': 9760, 'toM': 9960, 'side': 'left', 'offM': [9, 40], 'asset': ['fm_vigna', 'fm_meli']}, {'fromM': 10560, 'toM': 10860, 'side': 'right', 'offM': [9, 44], 'asset': ['fm_meli', 'fm_vigna']}, {'fromM': 12860, 'toM': 13000, 'side': 'left', 'offM': [12, 48], 'asset': ['fm_vigna', 'fm_meli']}, {'fromM': 5480, 'toM': 5620, 'side': 'right', 'offM': [9, 40], 'asset': ['fm_ulivi']}]}
+                  'fields': [{'fromM': 4790, 'toM': 5340, 'side': 'right', 'offM': [9, 46], 'asset': ['fm_ulivi', 'fm_vigna']}, {'fromM': 5060, 'toM': 5600, 'side': 'left', 'offM': [9, 46], 'asset': ['fm_vigna', 'fm_ulivi']}, {'fromM': 9760, 'toM': 9960, 'side': 'left', 'offM': [9, 40], 'asset': ['fm_vigna', 'fm_meli']}, {'fromM': 10560, 'toM': 10860, 'side': 'right', 'offM': [9, 44], 'asset': ['fm_meli', 'fm_vigna']}, {'fromM': 12860, 'toM': 13000, 'side': 'left', 'offM': [12, 48], 'asset': ['fm_vigna', 'fm_meli']}, *[{'fromM': a, 'toM': b, 'side': sd, 'offM': [11, 58], 'asset': ['fm_fascia'], 'extras': 0, 'crop': 1, 'steep': 5} for a, b, sd in ((9720, 9990, 'right'), (10180, 10490, 'right'), (11690, 11980, 'right'), (12100, 12430, 'right'), (3240, 3420, 'right'))], {'fromM': 5480, 'toM': 5620, 'side': 'right', 'offM': [9, 40], 'asset': ['fm_ulivi']}]}
     P += [put('it_tavolini', 3628, 'left', 6.6, clearM=3, keep=True), put('it_vaso', 3575, 'left', 6.0, keep=True), put('it_vaso', 3590, 'left', 6.0, keep=True)]
     P[:] = [{**q, 'asset': 'gh_lampione'} if q['asset'] == 'it_lampione' else q for q in P if not (q['asset'] == 'it_lampione' and q['atM'] < 2500 and int(q['atM']) // 62 % 2)]      # (half as many on the lake road)
     P += [put('gh_lampione', m, sd, 4.75, keep=True) for a, b in TOWN for m in range(a + 14, b, 34) for sd in (('left', 'right')[(m // 34) % 2],)]
 
     # the villa on its terrace, cypresses before it
-    P.append(put('it_villa', 1650, 'right', 25, clearM=20, keep=True))
-    S['treeRows'] = (S.get('treeRows') or []) + [*[{'fromM': a, 'toM': b, 'everyM': 9 + k, 'lateralM': 11 + 8 * k, 'sides': [sd], 'species': ['olivo0', 'olivo1'], 'scale': 1.1, 'gap': .15} for a, b, sd in ((2060, 2550, 'right'), (3240, 3420, 'right')) for k in range(3)],
-        *[{'fromM': 9480, 'toM': 9720, 'everyM': 13 + 2 * k, 'lateralM': 12 + 10 * k, 'sides': ['right'], 'species': ['castagno0', 'beech0'], 'scale': 1, 'gap': .2} for k in range(2)], {'fromM': 1600, 'toM': 1702, 'everyM': 8.5, 'lateralM': 10.2, 'sides': ['right'], 'species': ['cipresso0', 'cipresso1'], 'scale': .9, 'gap': 0}, {'fromM': 5066, 'toM': 5330, 'everyM': 11, 'lateralM': 8.6, 'sides': ['left'], 'species': ['cipresso1', 'cipresso2'], 'scale': .9, 'gap': .1}]
+    P.append(put('gh_villa', 1650, 'right', 25, clearM=20, keep=True))
+    S['treeRows'] = (S.get('treeRows') or []) + [*[{'fromM': a, 'toM': b, 'everyM': 9 + k, 'lateralM': 11 + 8 * k, 'sides': [sd], 'species': ['olivo0', 'olivo1'], 'scale': 1.1, 'gap': .15} for a, b, sd in ((2060, 2550, 'right'),) for k in range(3)],
+        {'fromM': 700, 'toM': 1420, 'everyM': 88, 'lateralM': 7.4, 'sides': ['left'], 'species': ['cipresso0'], 'scale': .8, 'gap': 0}, *[{'fromM': 9480, 'toM': 9720, 'everyM': 13 + 2 * k, 'lateralM': 12 + 10 * k, 'sides': ['right'], 'species': ['castagno0', 'beech0'], 'scale': 1, 'gap': .2} for k in range(2)], {'fromM': 1600, 'toM': 1702, 'everyM': 8.5, 'lateralM': 10.2, 'sides': ['right'], 'species': ['cipresso0', 'cipresso1'], 'scale': .9, 'gap': 0}, {'fromM': 5066, 'toM': 5330, 'everyM': 11, 'lateralM': 8.6, 'sides': ['left'], 'species': ['cipresso1', 'cipresso2'], 'scale': .9, 'gap': .1}]
 
     S['placeReachM'] = {'gh_secco_muretto': 460, 'gh_giardino_muretto': 460, 'gh_siepe_muretto': 420, 'gh_cancello_muretto': 460, 'gh_pilastro': 420, 'gh_lampione': 420}
     # small finds: a launch being varnished by the water, chestnuts roasting at Guello, the old champions' bikes at the chapel
