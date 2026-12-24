@@ -290,6 +290,17 @@ def mural(k):      # 5.4 × 7 m of paint on a bare end wall: a bird, a face of t
         return m
     return f
 for k in range(4): thing(f'ct_mural{k}', 220, 0)(mural(k))
+def arbusto(k):      # a bed of flowering shrubs, 5 m of it
+    def f(far):
+        m = M(100 + k); R = m.R
+        for i in range(9 if not far else 5): x = -2.3 + i * (.58 if not far else 1.15); lump(m, x, .42, R.uniform(-.3, .3), R.uniform(.45, .62), LEAF if (i + k) % 3 else '#567f3c', far, .85)
+        for i in range(26 if not far else 8): lump(m, R.uniform(-2.5, 2.5), R.uniform(.66, .95), R.uniform(-.5, .4), .12 if not far else .2, tint([['#c8307c', '#e0609c'], ['#e2733a', '#f2c21a'], ['#f2efe6', '#e0609c']][k][i % 2], R.uniform(.9, 1.1)), far)
+        return m
+    return f
+for k in range(3): thing(f'ct_arbusto{k}', 200, .6)(arbusto(k))
+@thing('ct_canon', 190, .7)
+def canon(far):      # an iron gun on its stone bed
+    m = M(104); s = 10 if not far else 6; m.box(0, 0, .2, 1.1, .5, 1.9, '#c2b294'); m.lathe(0, .82, 1.15, [(.05, 0), (.30, .06), (.27, .6), (.24, 1.0), (.19, 2.4), (.24, 2.5), (.23, 2.6), (.12, 2.58)], s, '#2a2d2e', axis=(0, .06, -1)); [m.box(0, .5, z, .7, .16, .24, '#a99a7e') for z in (-.4, .8)]; return m
 @thing('ct_vid', 170, 0)
 def vid(far): m = M(95); bougain(m, 0, 5.6, -.1, 2.6, 4.6, .4, far, '#c8307c', 60); return m
 @thing('ct_zapatos', 330, .6)

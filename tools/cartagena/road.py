@@ -3,7 +3,7 @@ import json, os
 
 # from, to, kerb left, pavement left, beyond left, kerb right, pavement right, beyond right      ("beyond" lies level 22 m out; none: the ground's own, a beach or water)
 ST = [
-    (0, 92, 5.0, 5.0, 'stone', 5.06, 0, 'none'),                  # before the Clock Tower: on the right the way back from Getsemaní, 10 m off
+    (0, 92, 5.0, 5.0, 'stone', 3.7, 1.4, 'none'),                  # before the Clock Tower: on the right the way back from Getsemaní, 10 m off
     (92, 340, 6.4, 4.0, 'lawn', 4.6, 4.0, 'stone'),               # the Centenario park on the left
     (340, 494, 4.2, 3.4, 'stone', 4.2, 3.4, 'stone'),             # Media Luna
     (594, 700, 4.4, 3.2, 'stone', 4.4, 3.2, 'none'),
@@ -15,14 +15,14 @@ ST = [
     (4565, 4735, 4.4, 3.0, 'lawn', 4.4, 3.0, 'lawn'),
     (4735, 5087, 4.0, 2.4, 'none', 4.0, 2.4, 'none'),             # Puente Román
     (5821, 5962, 4.0, 3.0, 'stone', 4.0, 3.0, 'stone'),           # Calle del Arsenal
-    (5962, 6052, 5.0, 5.0, 'stone', 5.06, 0, 'none'),
+    (5962, 6052, 4.8, 5.0, 'stone', 3.7, 1.4, 'none'),
     (6052, 6180, 4.8, 5.0, 'stone', 4.8, 5.0, 'stone'),
     (6180, 6655, 4.6, 4.4, 'lawn', 4.6, 4.0, 'lawn'),             # the marina on the left, the wall on the right
-    (6655, 6697.2, 4.4, 2.6, 'lawn', 4.4, 2.6, 'lawn'),           # where the lap crosses itself: each kerb ends where it meets the other road's, so the two make clean corners
-    (6697.2, 6705.9, 4.4, 2.6, 'lawn', 4.4, 0, 'none'),
-    (6705.9, 6709.4, 4.4, 0, 'none', 4.4, 0, 'none'),
-    (6709.4, 6720.5, 4.4, 0, 'none', 4.4, 2.6, 'lawn'),
-    (6720.5, 6765, 4.4, 2.6, 'lawn', 4.4, 2.6, 'lawn'),
+    (6655, 6695.8, 4.4, 2.6, 'lawn', 4.4, 2.6, 'lawn'),           # where the lap crosses itself: each kerb ends where it meets the other road's, so the two make clean corners
+    (6695.8, 6704.5, 4.4, 2.6, 'lawn', 4.4, 0, 'none'),
+    (6704.5, 6710.8, 4.4, 0, 'none', 4.4, 0, 'none'),
+    (6710.8, 6721.9, 4.4, 0, 'none', 4.4, 2.6, 'lawn'),
+    (6721.9, 6765, 4.4, 2.6, 'lawn', 4.4, 2.6, 'lawn'),
     (6765, 7065, 4.4, 2.6, 'lawn', 4.6, 5.0, 'none'),
     (7065, 9235, 6.5, 3.6, 'stone', 4.6, 5.4, 'none'),            # Bocagrande: the towers left, the beach right
     (9235, 9490, 4.4, 3.8, 'stone', 4.4, 3.8, 'stone'),           # the turn into El Laguito
@@ -30,11 +30,11 @@ ST = [
     (10205, 11215, 6.4, 3.6, 'stone', 4.2, 4.6, 'none'),          # Avenida Chile along the bay
     (11215, 12275, 6.5, 3.8, 'stone', 6.5, 3.8, 'stone'),         # San Martín
     (12275, 12540, 4.4, 2.6, 'lawn', 4.4, 3.4, 'lawn'),
-    (12540, 12585.6, 4.4, 2.6, 'lawn', 4.4, 2.6, 'lawn'),
-    (12585.6, 12596.5, 4.4, 0, 'none', 4.4, 2.6, 'lawn'),
-    (12596.5, 12599.9, 4.4, 0, 'none', 4.4, 0, 'none'),
-    (12599.9, 12608.8, 4.4, 2.6, 'lawn', 4.4, 0, 'none'),
-    (12608.8, 12665, 4.4, 2.6, 'lawn', 4.4, 2.6, 'lawn'),
+    (12540, 12584.2, 4.4, 2.6, 'lawn', 4.4, 2.6, 'lawn'),
+    (12584.2, 12595.1, 4.4, 0, 'none', 4.4, 2.6, 'lawn'),
+    (12595.1, 12601.3, 4.4, 0, 'none', 4.4, 0, 'none'),
+    (12601.3, 12610.2, 4.4, 2.6, 'lawn', 4.4, 0, 'none'),
+    (12610.2, 12665, 4.4, 2.6, 'lawn', 4.4, 2.6, 'lawn'),
     (12665, 14600, 4.6, 4.4, 'none', 4.6, 3.0, 'lawn'),           # Santander, between the sea and the wall
     (14600, 15314, 4.4, 3.2, 'lawn', 4.4, 3.2, 'lawn'),
     (16608, 16999, 4.0, 5.0, 'stone', 4.0, 5.0, 'stone'),         # Plaza de los Coches
@@ -59,7 +59,8 @@ def apply(S, api):
     S['road'].update(one=1, summer=1, sett=[.15, .105], arch=0, wear=1.12, damp=[[0, .1], [9000, .12], [12600, .3], [14800, .5], [END, .55]], surface='fresh', zones=[tar(0, 5087), sett(5087, 5821), tar(5821, 15314), sett(15314, END)]); S['road'].pop('tint', None)      # (the lanes of Getsemaní and the walled town in setts)
     L = [{'fromM': a, 'toM': b, 'lat': 0, 'on': 3, 'every': 9, 'w': .13} for a, b in ((96, 490), (598, 2285), (2300, 3720), (3730, 5080), (5826, 5955), (6060, 6650), (6770, 9230), (9240, 12535), (12670, 15310))]
     S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'chunkM': 640, 'asphalt': '#7a7772', 'walk': '#bfb09a', 'kerb': '#d8cfbd', 'stone': '#b9a88e', 'lawn': '#6f8f45', 'gravel': '#d8c090', 'junctions': [], 'crossings': CROSS, 'streets': streets, 'lines': L, 'noPaint': [[5080, 5830], [15300, END]],
-                   'stretches': [{'fromM': a, 'toM': min(b, END), 'left': l, 'walkL': wl, 'beyondL': bl, 'right': r, 'walkR': wr, 'beyondR': br} for a, b, l, wl, bl, r, wr, br in ST], 'stops': [494, 594, 5087, 5821, 6697.2, 6705.9, 6709.4, 6720.5, 12585.6, 12596.5, 12599.9, 12608.8, 15314, 16608], 'sills': [5087, 5821, 15314]}
+                   'stretches': [{'fromM': a, 'toM': min(b, END), 'left': l, 'walkL': wl, 'beyondL': bl, 'right': r, 'walkR': wr, 'beyondR': br} for a, b, l, wl, bl, r, wr, br in ST], 'stops': [494, 594, 5087, 5821, 6695.8, 6704.5, 6710.8, 6721.9, 12584.2, 12595.1, 12601.3, 12610.2, 15314, 16608], 'sills': [5087, 5821, 15314]}
     sand = lambda a, b, r: {'fromM': a, 'toM': b, 'reachM': r, 'color': '#dcc79c', 'pattern': 'plain', 'cellM': 5}; plaza = lambda a, b, r, c: {'fromM': a, 'toM': b, 'reachM': r, 'color': c, 'pattern': 'slab', 'cellM': 4}
-    S['paving'] = [plaza(0, 60, 60, '#b8a68c'), plaza(5100, 5815, 26, '#a89680'), plaza(6052, 6180, 60, '#b8a68c'), sand(6775, 9240, 78), plaza(15320, 16570, 30, '#ac9a82'), plaza(16570, END, 48, '#b4a288')]
+    green = lambda a, b: {'fromM': a, 'toM': b, 'reachM': 40, 'color': '#6f8f45', 'pattern': 'lawn', 'cellM': 5}
+    S['paving'] = [plaza(0, 60, 60, '#b8a68c'), plaza(5100, 5815, 26, '#a89680'), plaza(5930, 6180, 60, '#b8a68c'), green(6655, 6775), green(12530, 12670), sand(6775, 9240, 78), plaza(15320, 16570, 30, '#ac9a82'), plaza(16570, END, 48, '#b4a288')]
     S['andenes']['zones'] = []; S['streetFurniture'] = False; S['groundMesh'].update(easeM=[8, 18]); S['verge'].update(poles=[], posts=[]); S.pop('poles', None)
