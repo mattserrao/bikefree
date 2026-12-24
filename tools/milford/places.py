@@ -15,9 +15,9 @@ def cross(line, m, lats):
 def apply(S, api):
     put, up, dn, R, END, FIN, T0, T1 = (api[k] for k in ('put', 'up', 'dn', 'R', 'END', 'FIN', 'T0', 'T1')); P = S['place']; S['kits'] = S['kits'] + ['models/falls/bush.json', 'models/milford/road.json']; line = api['line']('milford')
     rv = json.load(open(os.path.join(HERE, 'rivers.json')))
-    S['streams'] = [{'name': f'{n} {i + 1}', 'path': p, 'widthM': {'Cleddau River': 17, 'Tūtoko River': 16, 'Cleddau River South Branch': 7}.get(n, 9), 'minRoadM': 13, 'belowRoadM': 3, 'color': SWIFT if 'Branch' in n else WATER} for n, L in rv.items() for i, p in enumerate(L)]
+    S['streams'] = [{'name': f'{n} {i + 1}', 'path': p, 'widthM': {'Cleddau River': 17, 'Tūtoko River': 16, 'Cleddau River South Branch': 4.5}.get(n, 9), 'minRoadM': 13, 'belowRoadM': 3, 'color': '#66807c' if 'South Branch' in n else SWIFT if 'Branch' in n else WATER, 'bank': '#5f6459'} for n, L in rv.items() for i, p in enumerate(L)]
     # the side creek at The Chasm: from the fall beside the road, under its bridge, into the Cleddau
-    S['streams'].append({'name': 'Chasm Creek', 'path': cross(line, 9524, (-34, -20, 0, 25, 70, 130, 200)), 'widthM': 6, 'minRoadM': 12, 'belowRoadM': 4, 'color': SWIFT})
+    S['streams'].append({'name': 'Chasm Creek', 'path': cross(line, 9524, (-34, -20, 0, 25, 70, 130, 200)), 'widthM': 6, 'minRoadM': 12, 'belowRoadM': 4, 'color': SWIFT, 'bank': '#5f6459'})
     S['bridges'] = [{'fromM': a, 'toM': b, 'name': f'{n} Bridge', 'style': 'haunch'} for n, a, b in BRIDGES]; S['bridgeColors'] = {'structure': '#8f918a', 'rail': '#b9bab2'}
     # the walls pour: more and wider falls than life, down every hollow the road looks at
     S['mountainRoad']['waterfalls'] = api['falls']('milford', ((2300, 5000), (8700, 10800)), random.Random(5), reach=(200, 1500), n=26, gap=240, wide=(8, 20)) + api['falls']('milford', ((10900, T0 - 60),), random.Random(7), reach=(130, 1500), n=64, gap=130, wide=(12, 34))
@@ -31,8 +31,10 @@ def apply(S, api):
         d = {'fc_mossrock': .4, 'fc_log': .3}.get(q['asset'])
         if d: q['y'] = -round(d * q.get('scale', 1), 2)
     S['mountainRoad']['chevrons']['chevronDeg'] = 78
+    P += [put('mf_cutlog', 7040, sd, 11.2, clearM=6, keep=True) for sd in ('left', 'right')]      # an old giant across the road, sawn through
+    P[:] = [q for q in P if not (q.get('atM') in (12250, 202) and q['asset'].startswith(('nz_waka', 'nz_ute', 'nz_camper')))]      # (parked on a bank, on their sides)
     # the old swing bridge beside the road at the Tūtoko, where walkers still cross
     P.append({**along(3580, 'left', 15, 'mf_swing', rot=90, clearM=8), 'yAbs': 38.6})
     P += [put('mf_cairn', m, sd, 7.2, clearM=2, unlessBuilt=2) for m, sd in ((13560, 'right'), (15110, 'left'), (FIN - 60, 'right'))]
     P.append(put('fc_falls', 9524, 'left', 30, clearM=6, y=0, keep=True))      # (still water for the Classic world: the engine draws its own, moving: js/engine/routes.js, falls)
-    S['noGantryM'] = [T1]      # the summit's gantry would hang inside the tunnel: the race's own arch stands outside its mouth
+    S['noGantryM'] = [16870, T1]      # the summit's gantries would hang inside the tunnel: the race's own arch stands outside its mouth

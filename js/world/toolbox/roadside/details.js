@@ -323,7 +323,7 @@ export class RoadsideDetails {
         geometry.setIndex(indices); geometry.computeVertexNormals();
         return geometry;
       };
-      this._mesh(makeRibbon(creek.width + 5, true), this._material('#9b987e', { side: THREE.DoubleSide }), 'Creek gravel banks', false);
+      this._mesh(makeRibbon(creek.width + 5, true), this._material(creek.stream?.bank || '#9b987e', { side: THREE.DoubleSide }), 'Creek gravel banks', false);
       const material = this._material(creek.color || '#67948c', { roughness: .32, metalness: .08, side: THREE.DoubleSide });
       material.onBeforeCompile = (shader) => {
         shader.uniforms.uTime = this.uniforms.uTime;

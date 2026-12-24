@@ -41,7 +41,30 @@ def cairn(far):
     return m
 
 
-KIT = {'mf_swing': swing, 'mf_kiwi': kiwi, 'mf_cairn': cairn}
+def cutlog(far, L=10.5, r=1.3):      # a fallen giant sawn through to let the road pass: moss and seedlings on its back, the rings of its cut end; front -z, lying away from the road
+    m = M(11); seg, n = (22, 13, 8)[far], (12, 7, 3)[far]; V, N, C, I = [], [], [], []
+    for j in range(n + 1):
+        z = -L / 2 + L * j / n; k = r * (1 - .16 * j / n)
+        for i in range(seg):
+            a = 2 * math.pi * i / seg; b = k * (1 + .035 * math.sin(a * 6 + z) + .04 * math.sin(z * 1.3 + a * 2)); V.append((math.cos(a) * b, r * .80 + math.sin(a) * b, z)); N.append((math.cos(a), math.sin(a), 0))
+            w = float(np.clip((math.sin(a) - .02) * 2.1 + .5 * math.sin(z * 1.1 + a) * .6, 0, 1)); C.append(mix('#6a5846', '#8a7a62', .3 + .2 * math.sin(a * 9 + z)) * (.5 + .28 * (math.sin(a) + 1)) * (1 - w) + mix(MOSS, '#7f9a42', .5 + .5 * math.sin(z * 2.3 + a * 3)) * w)
+    for j in range(n):
+        for i in range(seg): a, b, c, d = j * seg + i, j * seg + (i + 1) % seg, (j + 1) * seg + i, (j + 1) * seg + (i + 1) % seg; I += [a, b, c, b, d, c]
+    m.add(V, N, np.array(C), I); R = (.0, .12, .26, .40, .53, .66, .78, .90, 1.0) if far < 2 else (0, .9, 1)
+    for k, (u, v) in enumerate(zip(R, R[1:])):
+        c = '#5b4937' if v == 1.0 else hexed(mix('#c79a63', '#9a6c40', (k % 2) * .55 + u * .2)); V, I = [], []
+        for i in range(seg):
+            a = 2 * math.pi * i / seg; e = 1 + .035 * math.sin(a * 6 - L / 2) + .04 * math.sin(-L * .65 + a * 2); V += [(math.cos(a) * r * u * e, r * .80 + math.sin(a) * r * u * e, -L / 2 - .01), (math.cos(a) * r * v * e, r * .80 + math.sin(a) * r * v * e, -L / 2 - .01)]
+        for i in range(seg): a, b, c2, d = 2 * i, 2 * i + 1, 2 * ((i + 1) % seg), 2 * ((i + 1) % seg) + 1; I += [a, c2, b, b, c2, d]
+        m.add(V, [(0, 0, -1)] * len(V), np.tile(__import__('pittsburgh_kit').rgb(c), (len(V), 1)), I)
+    if far < 2:
+        for k in range(16 if not far else 7):      # young ferns rooted on it
+            z = -L / 2 + 1.0 + (L - 1.6) * ((k * .618) % 1); x = .55 * math.sin(k * 2.4); y = r * .80 + math.sqrt(max(.1, 1 - (x / r) ** 2)) * r * .93
+            for j in range(7): a = j * .898 + k; P = [(x + math.cos(a) * .52 * t, y + .42 * t - .46 * t * t, z + math.sin(a) * .52 * t) for t in (0, .35, .7, 1)]; cards(m, P, [.05, .10, .08, .015], hexed(mix('#4d7a2c', '#86a848', (j % 3) / 3)))
+    return m
+
+
+KIT = {'mf_cutlog': cutlog, 'mf_swing': swing, 'mf_kiwi': kiwi, 'mf_cairn': cairn}
 
 if __name__ == '__main__':
     A = {}

@@ -248,30 +248,32 @@ export class MountainRoad {
       }
     }
     // the rock mass: lateral from the valley wall to 34 m uphill, at least 8.8 m over the road
-    const HV = hewn ? UPHILL : HW, lats = [];   // (its valley side: a hewn bore has the whole mountain put back over it, both ways, or the sky shows through the cut)
-    for (let l = -UPHILL; l <= HV + .01; l += 3) lats.push(l);
+    const open = hewn && t.hewn.groundBack, UP = open ? 13 : UPHILL, HV = hewn ? UP : HW, lats = [];   // (its valley side: a hewn bore has the whole mountain put back over it, both ways, or the sky shows through the cut; groundBack: the renderer puts the ground back itself (js/engine/land-worker.js), only a hood of rock is left at each mouth)
+    for (let l = -UP; l <= HV + .01; l += open ? 1.625 : 3) lats.push(l);
     if (lats.at(-1) < HV) lats.push(HV);
     const lat = (k) => lats[k] * valley;   // lateral: the valley side at +HW·valley, uphill at −34·valley
-    const capY = (s, l) => { const p = this.F(s), w = at(s, l, 0); return Math.max(L.baseHeight(w.x, w.z), p.y + ROOF); };
+    const capY = (s, l) => { const p = this.F(s), w = at(s, l, 0); if (open) return p.y + ROOF + .9 * Math.sin(l * .8 + s) + .6 * Math.sin(l * 1.9 + s * .6) - Math.max(0, Math.abs(l) - 6) * 1.15; return Math.max(L.baseHeight(w.x, w.z), p.y + ROOF); };
     const pt = (s, l) => { const w = at(s, l, 0); w.y = capY(s, l); return w; };
     const us = [];
     for (let s = t.fromM; s < t.toM; s += 3) us.push(s);
+    const hood = (i) => !open || us[i] < t.fromM + 15 || us[i + 1] > t.toM - 15;
     us.push(t.toM);
     // the top of the rock mass is ground again: meadow and shrubs where it is gentle, rock where it is steep
     const turf = t.turf || ['#5f7548', '#677c4c', '#58703f'];
-    for (let i = 0; i < us.length - 1; i++) for (let k = 0; k < lats.length - 1; k++) {
+    for (let i = 0; i < us.length - 1; i++) for (let k = 0; k < lats.length - 1 && hood(i); k++) {
       const a = pt(us[i], lat(k)), b = pt(us[i + 1], lat(k)), c = pt(us[i + 1], lat(k + 1)), d = pt(us[i], lat(k + 1));
       const n = new THREE.Vector3().crossVectors(c.clone().sub(a), d.clone().sub(b)).normalize();
       T.quad(a, b, c, d, Math.abs(n.y) > .72 ? turf[(i + k) % 3] : rock[(i + k) % 3]);
     }
     for (let i = 0; i < us.length - 1; i++) {
+      if (!hood(i)) continue;
       // valley face: from the tube wall top up to the rock surface, and a skirt below the tube into the ground
       const lv = HV * valley, a = us[i], b = us[i + 1];
       T.quad(at(a, lv, hewn ? -.5 : WALL), at(b, lv, hewn ? -.5 : WALL), pt(b, lv), pt(a, lv), rock[i % 3]);
       const g = (s) => { const w = at(s, lv * 1.15, 0); return L.heightAt(w.x, w.z) - 1.5 - this.F(s).y; };
       T.quad(at(a, lv, g(a)), at(b, lv, g(b)), at(b, lv, -.5), at(a, lv, -.5), rock[(i + 1) % 3]);
       // uphill edge: down into the ground
-      const lu = -UPHILL * valley, gu = (s) => { const w = at(s, lu, 0); return L.heightAt(w.x, w.z) - 2 - this.F(s).y; };
+      const lu = -UP * valley, gu = (s) => { const w = at(s, lu, 0); return L.heightAt(w.x, w.z) - 2 - this.F(s).y; };
       T.quad(pt(a, lu), pt(b, lu), at(b, lu, gu(b)), at(a, lu, gu(a)), rock[(i + 2) % 3]);
     }
     // portals: the end faces, notched by the tunnel opening, and a ring of voussoirs

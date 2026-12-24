@@ -61,7 +61,7 @@ export const SCENE_FIELDS = {
   divide: { type: 'any', doc: 'real-mountain: the continental divide (wet west / dry east planting)' },
   glaciers: { type: 'array', tool: T + 'landscape/real-terrain.js', keys: ['name', 'lat', 'lon', 'radiusM', 'aspect', 'angle', 'dropM'], doc: 'ice fields on the real terrain' },
   burns: { type: 'array', tool: T + 'landscape/real-terrain.js', keys: ['name', 'lat', 'lon', 'lengthM', 'widthM', 'angle'], doc: 'fire scars (snags, fireweed, burned ground)' },
-  streams: { type: 'array', keys: ['name', 'fromM', 'toM', 'widthM', 'minRoadM', 'searchM', 'path', 'belowRoadM', 'bedM', 'color'], doc: 'creeks traced down the real valleys; [peru-bolivia] path: a river as mapped ([[lat, lon], …] downstream)' },
+  streams: { type: 'array', keys: ['name', 'fromM', 'toM', 'widthM', 'minRoadM', 'searchM', 'path', 'belowRoadM', 'bedM', 'color', 'bank'], doc: 'bank: the colour of its gravel; creeks traced down the real valleys; [peru-bolivia] path: a river as mapped ([[lat, lon], …] downstream)' },
   lakeIslands: { type: 'array', keys: ['name', 'lat', 'lon', 'lengthM', 'widthM', 'heightM', 'angle', 'trees'], doc: 'islands in real lakes' },
   sites: { type: 'array', keys: ['name', 'lat', 'lon', 'widthM', 'lengthM', 'angle', 'atRoad', 'levelM'], doc: 'flat built pads (lodges, car parks, visitor centres): cleared of trees' },
 

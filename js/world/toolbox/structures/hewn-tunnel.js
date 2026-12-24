@@ -1,5 +1,5 @@
 // A tunnel cut through bare rock (23 Dec 2026, Milford Road's Homer Tunnel): walls left as the drills left them, wet, with a lamp now and then and the day falling in at both ends.
-// Scene field: mountainRoad.tunnels[].hewn: { lampM (metres between lamps, 70), rock ('#5c5f5b'), lamp ('#ffd9a0'), glow (1: how white the far mouth is from inside), frame ('#8f918b': the concrete round the mouths) }. Off unless a tunnel asks for it.
+// Scene field: mountainRoad.tunnels[].hewn: { lampM (metres between lamps, 70), rock ('#5c5f5b'), lamp ('#ffd9a0'), glow (1: how white the far mouth is from inside), frame ('#8f918b': the concrete round the mouths), groundBack (set by js/engine/world.js) }. Off unless a tunnel asks for it.
 // The lining lights itself (it needs no sun and works in both renderers): uDay is the day's light at its mouths, uGain how bright the picture around it is.
 import * as THREE from '../../../../vendor/three.js';
 import { HASH_GLSL } from '../materials/glsl-noise.js';
@@ -25,7 +25,7 @@ export function hewnTunnel(road, t, section) {
     vec3 nW = normalize(vN); if (dot(nW, cameraPosition - vP) < 0.) nW = -nW; float h = relief(vP), e = .07, near = smoothstep(60., 6., distance(cameraPosition, vP)); vec3 g = vec3(relief(vP + vec3(e, 0., 0.)), relief(vP + vec3(0., e, 0.)), relief(vP + vec3(0., 0., e))) - h; nW = normalize(nW - (g - nW * dot(g, nW)) / e * .55 * near);
       float wet = smoothstep(.45, .7, vn2(vec2(vT.x / 5.3, vT.y * .35 + step(0., vT.y) * 9.))) , drip = smoothstep(.62, .80, vn2(vec2(vT.x * 1.4, vT.z * .10 + 5.))); vec3 c = uRock * (.42 + .95 * h) * mix(1., .52, wet); c = mix(c, uRock * vec3(1.35, 1.38, 1.30), drip * .30);
       float m = vT.x - uEvery * .5, j = clamp(floor(m / uEvery + .5), 0., floor((uLen - uEvery * .5) / uEvery)), dx = m - j * uEvery; vec3 to = vec3(-dx, 5.4 - vT.z, -1.7 - vT.y); float d2 = dot(to, to), up = .45 + .55 * clamp(nW.y * (to.y / sqrt(d2)) + .5, 0., 1.);
-      vec3 light = uDay * dayAt(vT.x) * (.55 + .45 * smoothstep(-.3, .8, abs(nW.y))) + uLampC * 26. / (d2 + 12.) * up + vec3(.085, .090, .100); float sh = wet * pow(max(0., dot(reflect(normalize(vP - cameraPosition), nW), normalize(vec3(to.x * .0, 1., 0.) + nW * .4))), 14.) * .5;
+      vec3 light = uDay * dayAt(vT.x) * (.55 + .45 * smoothstep(-.3, .8, abs(nW.y))) + uLampC * 26. / (d2 + 12.) * up + vec3(.115, .122, .135); float sh = wet * pow(max(0., dot(reflect(normalize(vP - cameraPosition), nW), normalize(vec3(to.x * .0, 1., 0.) + nW * .4))), 14.) * .5;
       gl_FragColor = vec4((c + sh * .35) * light * uGain * (.55 + .45 * smoothstep(-.4, 1.2, vT.z)), 1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -45,7 +45,7 @@ export function hewnTunnel(road, t, section) {
 /** The mountain's face round a mouth: a grid of broken rock leaning back, with the opening left out; capY(l): how high it reaches at lateral l above the road. push(a, b, c, d, i): one four-sided piece. */
 export function hewnFace(at, s, dir, capY, left, right, HW, WALL, push) {
   const arch = (l) => (Math.abs(l) < HW + .5 ? WALL + .8 * Math.sqrt(Math.max(0, (HW + .5) ** 2 - l * l)) + .2 : -1.6), X = []; for (let l = left; l < right; l += 1.5) X.push(l); X.push(right); for (const e of [-HW - .5, HW + .5]) if (!X.some((l) => Math.abs(l - e) < .02)) X.push(e); X.sort((a, b) => a - b);
-  const rows = 12, bump = (l, y) => (.9 * Math.sin(l * .55 + y * .31) + .6 * Math.sin(l * 1.3 - y * .9 + 2) + .5 * Math.sin(y * 1.1 + l * .2)) * smooth(HW + .4, HW + 3, Math.hypot(l, Math.max(0, y - WALL) * 1.1)) + .5, pt = (l, k, lo) => { const hi = Math.max(lo + .3, capY(l)), y = lo + (hi - lo) * k / rows; return at(s - dir * (.05 + Math.max(0, bump(l, y)) * -.55 + y * .13), l, y); };
+  const rows = 14, bump = (l, y) => (1.5 * Math.sin(l * .37 + y * .23) + 1.3 * Math.sin(l * .9 - y * .6 + 2) + .9 * Math.sin(y * 1.15 + l * .3) + .6 * Math.sin(l * 2.3 + y * 1.7)) * smooth(HW + .4, HW + 3, Math.hypot(l, Math.max(0, y - WALL) * 1.1)) + .5, pt = (l, k, lo) => { const hi = Math.max(lo + .3, capY(l)), y = lo + (hi - lo) * k / rows; return at(s - dir * (.05 + Math.max(-1.2, bump(l, y)) * -.55 + y * .30), l, y); };
   for (let i = 0; i < X.length - 1; i++) { const a = X[i], b = X[i + 1], mid = (a + b) / 2, open = Math.abs(mid) < HW + .5, la = open ? arch(Math.max(-HW - .49, Math.min(HW + .49, a))) : -1.6, lb = open ? arch(Math.max(-HW - .49, Math.min(HW + .49, b))) : -1.6; for (let k = 0; k < rows; k++) push(pt(a, k, la), pt(b, k, lb), pt(b, k + 1, lb), pt(a, k + 1, la), i + k); }
 }
 /** The concrete round a mouth: [[quad corners…]] of a band `wide` across, standing `out` m proud of the rock. */
