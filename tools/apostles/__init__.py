@@ -1,0 +1,1 @@
+"""[apostles treatment, 23 Dec 2026] The Twelve Apostles' own parts: ground.py (once, after the terrain is built), light.py, coast.py, fields.py. Each scene part has apply(S, api): tools/australia_scenes.py, end of apostles()."""

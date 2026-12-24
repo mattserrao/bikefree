@@ -51,5 +51,5 @@ test('Sydney: the bridge is crossed both ways, 50 m over the harbour, and the tw
 
 test('Falls Creek climbs to 1,530 m and offers a start at Bogong; Silverton ends at the Mundi Mundi lookout', () => {
   const e = points('falls').map((p) => p[2]); assert.ok(e.at(-1) > 1520 && e[0] < 360); assert.ok(PARK.falls.stops.some((q) => q.name === 'Bogong' && q.atM > 14000 && q.atM < 15200));
-  assert.ok(PARK.silverton.stops.some((q) => q.name === 'Silverton')); assert.ok(read('routes/scenes/apostles.json').place.filter((p) => p.asset.startsWith('au_stack')).length >= 14);
+  assert.ok(PARK.silverton.stops.some((q) => q.name === 'Silverton')); assert.ok(read('routes/scenes/apostles.json').place.filter((p) => p.asset.startsWith('ap_stack')).length >= 14);
 });
