@@ -72,7 +72,7 @@ export class Cables {
               const sd = (Math.floor(t * len / 24) % 2) ? 1 : -1, x = a.x + dx * t + nx * sd, z = a.z + dz * t + nz * sd, y = a.y + (b.y - a.y) * t - Math.sin(t * Math.PI) * len * .015;
               const dir = Math.atan2(dx, dz);
               if (ride) {
-                const parts = [[cyl(.03, .03, 2.2, 3), M(0, -2.2, 0), '#55595e'], lift.kind === 'gondola' ? [box(1.8, 1.9, 1.6), M(0, -4.1, 0, 1, 1, 1, dir), '#c0392b'] : [box(2.4, .5, .7), M(0, -2.7, 0, 1, 1, 1, dir), '#2e3d4f']];
+                const cabK = config.cabinK || 1, parts = [[cyl(.03, .03, 2.2, 3), M(0, -2.2, 0), '#55595e'], lift.kind === 'gondola' ? [box(1.8, 1.9, 1.6), M(0, -2.2 - 1.9 * cabK, 0, cabK, cabK, cabK, dir), '#c0392b'] : [box(2.4, .5, .7), M(0, -2.7, 0, 1, 1, 1, dir), '#2e3d4f']];
                 carrier(parts, { x: a.x + nx * sd, y: a.y, z: a.z + nz * sd }, { x: b.x + nx * sd, y: b.y, z: b.z + nz * sd }, t, len, len * .015, sd, lift.kind === 'gondola' ? 5 : 2.3);
                 continue;
               }
