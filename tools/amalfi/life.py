@@ -1,0 +1,29 @@
+"""What moves and what shines: sails and the ferry on the gulf, the lights that come on along the coast as the ride climbs to Ravello, the garden at the finish, the words."""
+import json, math, os
+import numpy as np
+from . import way as W, towns
+from .coast import HERE
+
+
+def lights():
+    """Windows of the three towns and lamps along the shore road, as seen from Ravello: [lat, lon, m over the ground]."""
+    R = np.random.default_rng(21); out = []; T, _ = towns.chosen()
+    for name, k in (('amalfi', 2), ('ravello', 3)):
+        la0, lo0, put = T[name]
+        for i, x, z, turn, w, d in put:
+            for _ in range(k): out.append([round(la0 - (z + R.uniform(-.5, .5) * d) / W.R, 6), round(lo0 + (x + R.uniform(-.5, .5) * w) / W.KX, 6), round(R.uniform(3, 12), 1)])
+    return out + [[*[round(v, 6) for v in W.at(m, 5)], 5] for m in range(16300, 22700, 60)]
+
+
+def apply(S, api):
+    put, pinned, FIN, END = api['put'], api['pinned'], api['FIN'], api['END']; P = S['place']
+    S['life'] = {**S['life'], 'movers': [{'kind': 'boats', 'kit': 'mv_sailboat', 'label': 'sails off the coast', 'center': {'atM': m, 'side': 1, 'lateralM': l}, 'count': n, 'r': [90, 330], 'when': 'day'} for m, l, n in ((900, 520, 4), (4300, 620, 4), (8300, 560, 4), (13300, 640, 4), (16500, 560, 5))]}
+    p = os.path.join(HERE, 'lights.json')
+    if not os.environ.get('BIKEFREE_OFFLINE') or not os.path.exists(p): json.dump(lights(), open(p, 'w'), separators=(',', ':'))
+    S['coastLights'] = {'fromM': 20400, 'fullM': 22900, 'points': json.load(open(p)), 'sizeM': .6, 'k': 1.25}
+    # the finish looks over Ravello's garden to the gulf: the terrace stands below the last houses, a wedding on it
+    v, br = towns.VIEW; at = lambda d, a=0.: (lambda la, lo, t: (round(la + math.cos(t) * d / W.R, 7), round(lo + math.sin(t) * d / W.KX, 7)))(*W.at(v), math.radians(br + a)); floor = round(W.ele(v) - 1.5, 1)
+    P += [pinned('am_rufolo', *at(66), br, yAbs=floor, keep=True), pinned('am_sposi', *at(62.5), br + 180, yAbs=floor + .05, keep=True)]; S['placeReachM'] = {**S['placeReachM'], 'am_rufolo': 2500}
+    S['finishView'].update(bearingDeg=br, liftM=20, pitchDeg=5, pushM=12)
+    S['weather'] = {**S['weather'], 'labels': {'clear': 'Gold, then sunset over the gulf', 'clouds': 'Clouds off the sea', 'rain': 'A wet classic'}}
+    S['description'] = 'The coast road that hangs over the sea, ridden into the evening. Out of Positano’s stacked pastel houses, along the cliffs past Praiano and its watchtowers, over the bridge of the Fiordo di Furore while the divers leap, and down into Amalfi under its cathedral. Then the climb: through Atrani’s one square and up the valley in lemon terraces to Ravello, as the sun goes down and the lights come on along the gulf.'

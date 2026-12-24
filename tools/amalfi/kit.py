@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""The Amalfi Coast's own models, in numpy (24 Dec 2026): the watchtowers, the fishermen's houses and the diving platform of the Fiordo di Furore, beaches of parasols, the lemon stall and the potter's, the chestnut pergolas over the lemon terraces, Praiano's tiled dome,
+Ravello's garden over the gulf with its two small domes, a rowing gig of the old republics' regatta, a wedding. Three levels where a thing is seen from far; y up, the front −z.      python3 tools/amalfi/kit.py      → models/amalfi/costiera.json"""
+import json, math, os, sys
+import numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); sys.path.insert(0, os.path.join(ROOT, 'tools'))
+from pittsburgh_kit import M as Base, rgb as _rgb
+from amalfi.towns import dome, tower, face, b64, UP
+rgb = lambda c: _rgb(c) if isinstance(c, str) else np.asarray(c, float)
+class M(Base):      # (colours as numbers too, not only as '#rrggbb')
+    def lathe(s, x, y, z, prof, seg, col, *a, **o): h = lambda c: c if isinstance(c, str) else '#%02x%02x%02x' % tuple(int(v) for v in np.clip(c, 0, 255)); Base.lathe(s, x, y, z, [(q[0], q[1], h(q[2])) if len(q) > 2 else q for q in prof], seg, h(col), *a, **o)
+
+
+SCALE = 150; STONE = ['#b7aa92', '#a5987f', '#c3b79f', '#9b8e76', '#ada087']; TILE = ['#b8694a', '#a85c40', '#c4785a', '#9c5238']; WOOD = '#7a5636'; LEAF = ['#3f5a2a', '#4d6b31', '#35502a', '#5b7a3a']; LEMON = '#f2d233'
+
+
+def figure(m, x, y, z, turn, top, legs, skin='#c9926c', hair='#2e2018', far=0, arm=.25, skirt=False):
+    """A person standing, seen from a few metres."""
+    n = (8, 5, 4)[far]; c, s = math.cos(turn), math.sin(turn); T = lambda a, b: (x + a * c + b * s, z - a * s + b * c)
+    if skirt: m.lathe(x, y, z, [(.42, 0), (.30, .55), (.15, 1.02)], n, legs)
+    else: [m.lathe(T(q, 0)[0], y, T(q, 0)[1], [(.07, 0), (.095, .85)], n, legs) for q in (-.10, .10)]
+    m.lathe(x, y + (.98 if skirt else .84), z, [(.15, 0), (.20, .40), (.16, .56), (.05, .62)], n, top); m.ball(x, y + 1.62, z, .125, skin, n); m.ball(x, y + 1.67, z + .015, .128, hair, n, sy=.82)
+    for q in (-1, 1): a, b = T(q * .20, 0), T(q * (.20 + arm), -.14); m.rod((a[0], y + 1.36, a[1]), (b[0], y + .86, b[1]), .045, .04, 5, skin)
+
+
+def rough(m, x0, x1, y0, y1, z, seed, f, h=.42, w=.75, batter=0.):
+    """A face of rough stones on the wall that looks along f (z: how far out)."""
+    R = np.random.default_rng(seed); r = np.cross(UP, f); n = max(1, round((y1 - y0) / h)); hh = (y1 - y0) / n
+    for i in range(n):
+        x = x0; ya, yb = y0 + i * hh, y0 + (i + 1) * hh
+        while x < x1 - .02:
+            e = min(x1, x + w * R.uniform(.6, 1.5)); e = x1 if x1 - e < w * .4 else e; P = lambda a, y: r * a + f * (z - batter * (y - y0)) + UP * y; m.quad(P(x + .02, ya + .02), P(e - .02, ya + .02), P(e - .02, yb - .02), P(x + .02, yb - .02), rgb(STONE[R.integers(5)]) * R.uniform(.86, 1.06)); x = e
+
+
+AX = [np.array(v, float) for v in ((0, 0, -1), (1, 0, 0), (0, 0, 1), (-1, 0, 0))]
+def torre(far):      # a square watchtower of the coast: battered walls, a string course, a crown of battlements
+    m = M(3); H, W = 11.5, 4.4; m.lathe(0, -7, 0, [(W * 1.62, 0), (W * 1.36, H + 7)], 4, '#988b74'); k = (1, 1.9, 0)[far]
+    q = M(2)
+    if k: [rough(q, -W * 1.09, W * 1.09, -7, H, W * 1.24, 5 + i, f, .55 * k, 1.0 * k, .028) for i, f in enumerate(AX)]
+    m = M(3); [m.quad(*[tuple(np.cross(UP, f) * a + f * (W * 1.22 - .028 * (y + 7)) + UP * y) for a, y in ((-W * 1.22, -7), (W * 1.22, -7), (W * 1.09, H), (-W * 1.09, H))], '#a5987f') for f in AX]
+    m.add(q.V, q.N, np.array(q.C), q.I) if k else None; m.box(0, H, 0, W * 2.36, .45, W * 2.36, '#cabfa7'); m.box(0, H + .45, 0, W * 2.26, .9, W * 2.26, '#b3a68d')
+    for f in AX:
+        for i in (-3, -1, 1, 3): p = np.cross(UP, f) * i * W * .30 + f * (W * 1.01); m.box(p[0], H + 1.35, p[2], 1.05, 1.0, 1.05, '#b7aa92')
+        face(m, f * W * 1.18 + UP * 5.6, f, .8, 1.5, '#2f2a24', .02)
+    face(m, AX[0] * W * 1.24 + UP * 0, AX[0], 1.5, 2.6, '#4a3626', .10); return m
+
+
+def pitched(m, x, y, z, w, d, h, tone):
+    for s in (-1, 1): m.quad((x - w / 2, y, z + s * d / 2), (x + w / 2, y, z + s * d / 2), (x + w / 2, y + h, z), (x - w / 2, y + h, z), rgb(tone) * (1.04 if s < 0 else .9), both=True)
+    for s in (-1, 1): m.quad((x + s * w / 2, y, z - d / 2), (x + s * w / 2, y, z + d / 2), (x + s * w / 2, y + h, z + .01), (x + s * w / 2, y + h, z - .01), '#efe4cc', both=True)
+
+
+def monazzeni(far):      # the fishermen's houses stacked in the fjord: small white and coloured cells with arches, stairs between them, vaulted roofs
+    m = M(9); R = np.random.default_rng(4); L = [(-7.5, 0, 0, 6.5, 6, 3.6, '#f4eee2'), (-.5, 0, 1.2, 7, 6, 3.4, '#e9a98c'), (6.6, 0, .4, 6.2, 6, 4.2, '#f0cf96'), (-5, 3.6, 4.6, 6.4, 6, 3.6, '#e7b6a8'), (2.2, 3.4, 5.4, 6.6, 6, 3.8, '#f6f1e6'), (-1.6, 7.2, 9.4, 6.2, 5.6, 3.5, '#efd9b8'), (5.6, 7.2, 9.8, 5.4, 5.4, 3.6, '#df9a78')]
+    for i, (x, y, z, w, d, h, c) in enumerate(L):
+        m.box(x, y - 4, z, w, h + 4, d, c); f = AX[0]; q = np.array([x, y, z - d / 2])
+        for a in (-w * .27, w * .27): face(m, q + [a, 0, 0], f, 1.7, 2.1, '#3a342e' if (i + (a > 0)) % 3 else '#2f6a7a', .05); far < 2 and m.lathe(x + a, y + 2.1, z - d / 2 - .05, [(.85, 0), (.001, .02)], 14, '#3a342e' if (i + (a > 0)) % 3 else '#2f6a7a', axis=(0, 0, -1))
+        n = (6, 4, 3)[far]; Z = [(-math.cos(math.pi * j / n) * d / 2, math.sin(math.pi * j / n) * 1.15) for j in range(n + 1)]
+        for j in range(n): m.quad((x + w / 2, y + h + Z[j][1], z + Z[j][0]), (x - w / 2, y + h + Z[j][1], z + Z[j][0]), (x - w / 2, y + h + Z[j + 1][1], z + Z[j + 1][0]), (x + w / 2, y + h + Z[j + 1][1], z + Z[j + 1][0]), rgb('#ece5d6') * (.88 + .14 * math.sin(math.pi * (j + .5) / n)), both=True)
+        for s in (-1, 1): [m.quad((x + s * w / 2, y + h, z + Z[j][0]), (x + s * w / 2, y + h, z + Z[j + 1][0]), (x + s * w / 2, y + h + Z[j + 1][1], z + Z[j + 1][0]), (x + s * w / 2, y + h + Z[j][1] + .001, z + Z[j][0]), c, both=True) for j in range(n)]
+    for i in range(12): m.box(10.6, i * .3 - 3, -1 + i * .75, 1.5, 3.3, .8, '#cfc4ae')
+    m.box(0, -4, -4.6, 24, 4.0, 3.6, '#bdb199'); return m
+
+
+def trampolino(far):      # the contest's platform on the bridge: two frames on the pavement, a floor that stands out over the drop, a blue skirt, flags; its front −z looks over the edge
+    m = M(12); STEEL = '#b9c0c4'
+    for x in (-1.9, 1.9):
+        for z in (.55, 1.35): m.box(x, -.1, z, .11, 3.1, .11, STEEL)
+        m.rod((x, .2, .55), (x, 2.9, 1.35), .04, .04, 5, STEEL); m.rod((x, 1.0, .55), (x, 2.95, -1.7), .055, .055, 6, STEEL)
+    m.box(0, 2.95, -.2, 4.2, .16, 3.4, '#e9edf0'); m.box(0, 3.11, -.2, 4.0, .03, 3.2, '#2f74b5'); m.box(0, 2.42, -1.92, 4.2, .62, .05, '#1f5fa8'); m.box(0, 2.42, 1.52, 4.2, .62, .05, '#1f5fa8'); m.box(0, 3.12, -2.0, 1.2, .08, 1.2, '#f1f3f4')
+    for x in (-2.05, 2.05): m.box(x, 4.0, .3, .06, .06, 2.4, STEEL); m.box(x, 3.57, .3, .05, .05, 2.4, STEEL); [m.box(x, 3.1, z, .06, .96, .06, STEEL) for z in (-.9, .3, 1.5)]
+    m.box(0, 4.0, 1.5, 4.1, .06, .06, STEEL)
+    for i in range(9): m.box(2.5 + i * .27, 2.75 - i * .33, 1.0, .30, .05, .8, '#8f979c')
+    for x, c in ((-2.05, ('#2a8f4a', '#f3f3ee', '#c8322b')), (2.05, ('#1f5fa8', '#f1c232', '#1f5fa8'))):
+        m.box(x, 3.1, 1.5, .07, 4.4, .07, '#e6e6e2')
+        for k in range(3): m.quad((x, 6.2, 1.5 - .5 * k), (x, 6.2, 1.5 - .5 * (k + 1)), (x + .10 * (k + 1), 7.4, 1.5 - .5 * (k + 1)), (x + .10 * k, 7.4, 1.5 - .5 * k), c[k], both=True)
+    figure(m, -1.3, 3.14, .7, .4, '#c98f68', '#c8322b', far=far); figure(m, 1.3, 3.14, .9, -.5, '#1f3a5a', '#e6e2d8', far=far); return m
+
+
+def lido(far):      # three rows of parasols and beds, 13 x 8 m
+    m = M(14); n = (10, 7, 5)[far]
+    for j in range(3):
+        for i in range(5):
+            x, z = -5.2 + i * 2.6, -2.6 + j * 2.7; c = ('#e8873a', '#f3e8d2')[(i + j) % 2]; m.box(x, 0, z, .06, 2.3, .06, '#efe9dc')
+            for k in range(n): a, b = 6.2832 * k / n, 6.2832 * (k + 1) / n; m.quad((x + 1.25 * math.cos(b), 2.05, z + 1.25 * math.sin(b)), (x + 1.25 * math.cos(a), 2.05, z + 1.25 * math.sin(a)), (x + .01 * math.cos(a), 2.62, z + .01 * math.sin(a)), (x + .01 * math.cos(b), 2.62, z + .01 * math.sin(b)), rgb(c) * (1 if k % 2 else .92), both=True)
+            if far < 2: [(m.box(x + s * .62, .28, z - .1, .55, .07, 1.7, '#f4efe4'), m.box(x + s * .62, .0, z - .1, .5, .28, 1.5, '#8a6a48')) for s in (-1, 1)]
+    return m
+
+
+def lemons(m, x, y, z, w, d, n, seed, big=.085):
+    R = np.random.default_rng(seed)
+    for _ in range(n): m.ball(x + R.uniform(-w, w) / 2, y + R.uniform(0, .10), z + R.uniform(-d, d) / 2, big * R.uniform(.9, 1.25), rgb(LEMON) * R.uniform(.88, 1.04), 6, sy=1.2)
+
+
+def limoni(far):      # the lemon stall: crates under a striped awning, a board, garlands of lemons, the grower
+    m = M(16); W = 1.9
+    for x in (-W, W): m.box(x, 0, -.7, .08, 2.5, .08, WOOD); m.box(x, 0, 1.0, .08, 2.9, .08, WOOD)
+    for i in range(8): a, b = -W - .2 + i * .525, -W - .2 + (i + 1) * .525; m.quad((b, 2.35, -1.15), (a, 2.35, -1.15), (a, 2.95, 1.1), (b, 2.95, 1.1), ('#f4ecd8', '#e6c22e')[i % 2], both=True); m.quad((b, 2.10, -1.17), (a, 2.10, -1.17), (a, 2.35, -1.15), (b, 2.35, -1.15), ('#f4ecd8', '#e6c22e')[i % 2], both=True)
+    for j, (y, z) in enumerate(((.45, -.75), (.75, -.15), (1.05, .45))):
+        m.box(0, 0, z, 3.6, y, .52, '#8f6a42')
+        for i in range(4): x = -1.35 + i * .9; m.box(x, y, z, .82, .20, .50, '#b98d58'); m.box(x, y + .19, z, .74, .03, .42, '#5b4a2c'); lemons(m, x, y + .24, z, .62, .34, (14, 6, 2)[far], 7 * j + i, .075 if not far else .12) if (i + j) % 4 != 3 else lemons(m, x, y + .24, z, .6, .3, (4, 3, 1)[far], i, .15)
+    R = np.random.default_rng(3)
+    for i in range((16, 8, 4)[far]): x = -W + 2 * W * i / (15, 7, 3)[far]; y = 2.02 - .16 * math.sin(math.pi * ((i * .27) % 1)); m.ball(x, y, -1.12, .08, LEMON, 6, sy=1.25); m.ball(x + .08, y + .12, -1.10, .09, LEAF[i % 4], 5, sy=.5)
+    figure(m, 1.1, 0, 1.0, 3.0, '#f1ece0', '#3a4a6a', far=far); return m
+
+
+def ceramiche(far):      # the potter's wall: painted plates and jars on a white wall, more on the ground before it
+    m = M(18); m.box(0, -1.2, 0, 6.2, 3.7, .35, '#f5f0e4'); m.box(0, 2.5, 0, 6.5, .14, .7, TILE[0]); R = np.random.default_rng(6); C = ['#2f78b8', '#e3c04a', '#2f8a5c', '#d8683a', '#3aa0a8', '#f1ead8']
+    for j in range(3):
+        for i in range(8):
+            x, y = -2.7 + i * .77, .62 + j * .68; a, b = C[R.integers(5)], C[R.integers(6)]; r = .28 * R.uniform(.8, 1.1); m.lathe(x, y, -.19, [(r, 0, b), (r * .82, .03, a), (r * .45, .02, b), (.001, .02, a)], (14, 8, 5)[far], a, axis=(0, 0, -1), gloss=.6)
+    for i in range(6): x = -2.6 + i * 1.02 + R.uniform(-.15, .15); k = R.uniform(.7, 1.25); a, b = C[R.integers(5)], C[R.integers(6)]; m.lathe(x, 0, -.75 - .25 * (i % 2), [(.14 * k, 0, a), (.27 * k, .25 * k, b), (.25 * k, .5 * k, a), (.12 * k, .66 * k, b), (.17 * k, .76 * k, a)], (12, 8, 5)[far], a, gloss=.6)
+    return m
+
+
+def pergola(far):      # 6 m of a lemon terrace: chestnut poles and cross poles, the dark leaves over them, lemons hanging under
+    m = M(20); R = np.random.default_rng(9); L, D = 3.05, 2.3
+    for x in (-L + .1, 0, L - .1):
+        for z in (-D, 0, D): m.rod((x, -1.6, z), (x + R.uniform(-.06, .06), 2.55, z), .05, .04, 5, WOOD)
+    if far < 2: [m.rod((-L, 2.5 + R.uniform(-.03, .03), z), (L, 2.5, z), .035, .035, 4, '#8d6a46') for z in np.linspace(-D, D, 6)]; [m.rod((x, 2.56, -D - .2), (x, 2.56, D + .2), .035, .035, 4, WOOD) for x in (-L + .1, 0, L - .1)]
+    n = (92, 34, 12)[far]
+    for i in range(n):
+        x, z, s = R.uniform(-L, L), R.uniform(-D, D) * 1.05, R.uniform(.42, .78) * (1, 1.45, 2.3)[far]; m.ball(x, 2.72 + R.uniform(-.22, .35), z, s, rgb(LEAF[R.integers(4)]) * R.uniform(.8, 1.15), 5 if far else 6, sy=.42)
+    for i in range((46, 16, 0)[far]): m.ball(R.uniform(-L, L), 2.18 + R.uniform(-.12, .18), R.uniform(-D, D), .105 if not far else .15, rgb(LEMON) * R.uniform(.9, 1.05), 5, sy=1.25)
+    return m
+
+
+def chiesa(far):      # Praiano's church: a plain white front with a scroll gable, a tiled dome, a small belfry
+    m = M(22); m.box(0, -3, 8, 11, 12.5, 17, '#f3ecdc'); m.box(0, -3, -.4, 12, 13.6, .8, '#f6f1e4'); [m.box(x, -3, -.9, .9, 13.2, .5, '#e6dac0') for x in (-5.4, -2.1, 2.1, 5.4)]; m.box(0, 10.4, -.6, 12.6, .5, 1.3, '#e6dac0')
+    P = [(-6, 10.9), (-4.2, 11.5), (-3.2, 13.6), (-1.6, 14.4), (0, 15.6), (1.6, 14.4), (3.2, 13.6), (4.2, 11.5), (6, 10.9)]
+    for (a, b), (c, d) in zip(P, P[1:]): m.quad((c, 10.9, -.8), (a, 10.9, -.8), (a, b + .001, -.8), (c, d + .001, -.8), '#f3ecdc', both=True)
+    face(m, np.array([0, 0, -1.0]), AX[0], 2.2, 3.8, '#6b4a30', .02); m.lathe(0, 8.2, -1.02, [(1.15, 0, '#d9cba9'), (.85, .04, '#54656e'), (.001, .05, '#54656e')], 14, '#54656e', axis=(0, 0, -1)); dome(m, 0, 9.4, 10, 4.3, 2.4, (18, 12, 8)[far]); tower(m, 7.6, 0, 6, 3.2, 17, 0); m.box(0, -3, -3, 9, 3.05, 3.4, '#cdbfa5'); return m
+
+
+def rufolo(far):      # Ravello's garden over the gulf: a terrace on a high wall, beds of flowers, a stone rail, and below its edge the two small domes everyone knows
+    m = M(24); R = np.random.default_rng(12); W, D = 17, 9; m.box(0, -26, 0, 2 * W, 26, 2 * D, '#a89b83'); m.box(0, -.02, 0, 2 * W, .06, 2 * D, '#c9bca2')
+    for x, z, w, d in ((-9.5, -3.4, 11, 4.2), (9.5, -3.4, 11, 4.2), (-9.5, 3.4, 11, 4.2), (9.5, 3.4, 11, 4.2)):
+        m.box(x, 0, z, w, .26, d, '#5b7a3a'); m.box(x, 0, z, w - .7, .34, d - .7, '#4d6b31'); cols = ['#d8486a', '#e8c62e', '#c23a2e', '#f4efe6', '#a24ab0']
+        for i in range((90, 30, 10)[far]): a, b = R.uniform(-.46, .46), R.uniform(-.42, .42); m.ball(x + a * w, .40, z + b * d, (.16, .27, .45)[far], cols[int((abs(a) * 7 + abs(b) * 5)) % 5], 5, sy=.7)
+    for i in range((34, 17, 9)[far]): x = -W + .4 + (2 * W - .8) * i / (33, 16, 8)[far]; m.lathe(x, 0, -D + .3, [(.09, 0), (.13, .3), (.07, .55), (.11, .8)], 6, '#d9cdb4')
+    m.box(0, .8, -D + .3, 2 * W, .16, .36, '#e2d7bf'); [m.box(s * (W - .3), 0, 0, .36, .95, 2 * D, '#cdbfa5') for s in (-1, 1)]
+    for x in (-4.6, 4.6): m.box(x, -30, -D - 7.5, 5, 26, 5, '#d9cba9'); m.lathe(x, -4, -D - 7.5, [(2.5, 0), (2.5, 1.7), (2.8, 1.75), (2.75, 2.0), (2.4, 2.9), (1.5, 3.9), (.02, 4.5)], (16, 10, 7)[far], '#a79a84'); [face(m, np.array([x, -7.4, -D - 7.5]) + f * 2.5, f, 1.1, 2.4, '#3c362f', .05) for f in AX]
+    m.box(0, -30, -D - 8.5, 5, 23, 8, '#cdbf9f')
+    for x, z, H in ((-14.5, -6.2, 13.5), (13.6, 6.0, 11.0)):      # the umbrella pines
+        m.rod((x, 0, z), (x + .5, H * .62, z), .42, .28, (8, 6, 4)[far], '#7a5238'); T = [(math.cos(a) * r_, math.sin(a) * r_) for r_, n_ in ((0, 1), (2.4, 6), (4.6, 10)) for a in [6.2832 * k / n_ + r_ for k in range(n_)]]
+        for i, (a, b) in enumerate(T): far < 2 and m.rod((x + .5, H * .60, z), (x + .5 + a * .8, H * .84, z + b * .8), .12, .05, 4, '#7a5238'); m.ball(x + .5 + a, H * (.90 + .03 * (i % 3)) - .06 * math.hypot(a, b) ** 1.4, z + b, 1.75 * R.uniform(.85, 1.2), rgb(['#3f5a2a', '#48652f', '#36502a'][i % 3]) * R.uniform(.9, 1.12), (8, 6, 5)[far], sy=.5)
+    return m
+
+
+def gig(far):      # a rowing galleon of the regatta: eight at the oars and one at the helm, a gilded bow; the bow −z
+    m = M(26); L = 6.6; n = (14, 8, 5)[far]; S = [(1.0 * (1 - abs(t) ** 2.8) * .72 + .02, .02 + .5 * abs(t) ** 4, .62 + .75 * abs(t) ** 3) for t in np.linspace(-1, 1, n + 1)]; z = np.linspace(L, -L, n + 1); BLUE = '#1f5fa8'
+    for i in range(n):
+        for s in (-1, 1):
+            a, b = S[i], S[i + 1]; m.quad((0, a[1] - .2, z[i]), (0, b[1] - .2, z[i + 1]), (s * b[0], b[2] - .25, z[i + 1]), (s * a[0], a[2] - .25, z[i]), '#f2ede2', both=True); m.quad((s * a[0], a[2] - .25, z[i]), (s * b[0], b[2] - .25, z[i + 1]), (s * b[0] * 1.03, b[2], z[i + 1]), (s * a[0] * 1.03, a[2], z[i]), BLUE, both=True)
+        m.quad((-S[i][0], .22, z[i]), (S[i][0], .22, z[i]), (S[i + 1][0], .22, z[i + 1]), (-S[i + 1][0], .22, z[i + 1]), '#b98d58', both=True)
+    m.lathe(0, 1.2, -L - .1, [(.12, 0), (.30, .3), (.22, .75), (.05, 1.2)], 7, '#e0b24a', gloss=.6); m.box(0, 1.1, L - .2, .5, .9, .2, '#e0b24a')
+    for i in range(8):
+        zz = 3.6 - i * 1.02; s = 1 if i % 2 else -1; m.lathe(-s * .16, .45, zz, [(.17, 0), (.21, .4), (.06, .62)], 6, '#f3f3ee'); m.ball(-s * .16, 1.22, zz, .125, '#b98260', 6); m.ball(-s * .16, 1.27, zz, .127, '#2e2018', 6, sy=.8); m.rod((-s * .1, .85, zz - .35), (s * 3.5, .12, zz - .1), .03, .03, 4, '#e9d9b0'); m.box(s * 3.6, .02, zz - .1, .8, .05, .2, BLUE, .1 * s)
+    m.lathe(0, .6, 4.8, [(.17, 0), (.21, .4), (.06, .62)], 6, BLUE); m.ball(0, 1.38, 4.8, .125, '#b98260', 6); return m
+
+
+def sposi(far):      # a wedding at the garden wall: an arch of flowers, the two of them, a photographer, a small table
+    m = M(28); R = np.random.default_rng(5)
+    for i in range((44, 18, 8)[far]): a = math.pi * i / (43, 17, 7)[far]; m.ball(1.5 * math.cos(a), 1.35 + 1.35 * math.sin(a) if 0 < i else .2, .9, R.uniform(.13, .21) * (1, 1.6, 2.4)[far], ['#f6f1ea', '#f0c9cf', '#5b7a3a', '#f6f1ea'][i % 4], (8, 6, 5)[far])
+    for x in (-1.5, 1.5): [m.ball(x, .15 + .24 * j, .9, .19, ['#f6f1ea', '#5b7a3a', '#f0c9cf'][j % 3], 5) for j in range(6)]
+    figure(m, -.32, 0, .2, .5, '#fbf8f2', '#fbf8f2', skirt=True, hair='#5a3520', far=far); m.lathe(-.32, 0, .45, [(.62, 0), (.3, .6), (.12, 1.2)], 9, '#fdfbf6'); figure(m, .34, 0, .15, -.4, '#23304a', '#23304a', far=far); figure(m, 1.6, 0, -2.6, 3.4, '#5a5a56', '#2f2f2c', far=far, arm=.05); m.box(1.5, 1.45, -2.35, .2, .14, .14, '#1b1b1b'); return m
+
+
+def pack(m):
+    V, N, C = np.array(m.V), np.array(m.N, float), np.array(m.C); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; I = np.array(m.I); q = V[I] * SCALE; assert np.abs(q).max() < 32700; return {'position': b64(np.round(q).astype('<i2')), 'normal': b64(np.round(N[I] * 127).astype('i1')), 'color': b64(np.clip(C[I], 0, 255).astype('u1')), 'triangles': len(I) // 3}
+
+
+KIT = {'am_torre': torre, 'am_monazzeni_boathouse': monazzeni, 'am_trampolino_pier': trampolino, 'am_lido_beach': lido, 'am_limoni_stall': limoni, 'am_ceramiche': ceramiche, 'am_pergola': pergola, 'am_chiesa': chiesa, 'am_rufolo': rufolo, 'am_gig_boat': gig, 'am_sposi': sposi}
+if __name__ == '__main__':
+    import gzip; A = {}
+    for k, f in KIT.items():
+        for l, tail in ((0, ''), (1, '-lod1'), (2, '-lod2')): A[k + tail] = pack(f(l))
+    p = os.path.join(ROOT, 'models/amalfi/costiera.json'); json.dump({'format': json.load(open(os.path.join(ROOT, 'models/falls/bush.json')))['format'], 'positionScale': SCALE, 'note': 'The Amalfi Coast: towers, the fjord’s houses, lemons, ceramics, Ravello’s garden (tools/amalfi/kit.py)', 'assets': A}, open(p, 'w'), ensure_ascii=False, separators=(',', ':'))
+    print(os.path.getsize(p) // 1024, 'KB,', len(gzip.compress(open(p, 'rb').read(), 6, mtime=0)) // 1024, 'zipped', {k: v['triangles'] for k, v in A.items()})

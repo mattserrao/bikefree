@@ -13,7 +13,9 @@ S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float
 X = lambda la, lo: ((lo - 14.55) * W.KX, (la - 40.63) * W.R)
 
 # where the road hangs over the water: from, to, how steep (metres down for each metre out)
-CLIFFS = [(1010, 3330, 2.1), (3820, 6090, 2.1), (6600, 7010, 2.3), (7790, 8900, 2.2), (9130, 14330, 2.4), (14760, 16060, 2.3)]
+CLIFFS = [(590, 930, .85), (1010, 3330, 2.1), (3820, 6090, 2.1), (6600, 7010, 2.3), (7790, 8900, 2.2), (9130, 14330, 2.4), (14760, 16060, 2.3)]
+# rock knobs over the water where the old watchtowers stand: metre, metres right of the road, how high over it, how wide on top
+KNOBS = [(1046, 30, -7, 8), (2890, 32, -9, 8), (8606, 36, -13, 8), (12470, 40, -11, 9), (15080, 36, -15, 8)]
 BRIDGE = 10518; TUNNELS = [(9022, 9056), (10572, 10604)]
 
 
@@ -53,6 +55,8 @@ def shape(h0, la, lo, ms, K, ST):
     # the cliff: straight down from the wall, in buttresses (the rim comes and goes, the face leans more or less), to boulders under the water
     k = np.interp(m, ms, K) * (side > 0) * w; st = np.interp(m, ms, ST) * (1 + .24 * noise(x, y, 31, 3) + .12 * noise(x, y, 13, 5)); rim = 7.4 + 1.6 * noise(x, y, 26, 1); foot = -5 + 5.5 * np.clip(noise(x, y, 17, 8), 0, 1) ** 2 - .05 * np.maximum(r - 90, 0)
     face = np.maximum(road - .4 - st * np.maximum(r - rim, 0), foot); h = np.where(k > 0, h + (np.minimum(h, face) - h) * k, h)
+    for mk, rk, up, rad in KNOBS:      # (a buttress that stands out from the cliff, flat on top)
+        a, b = X(*W.at(mk, rk)); d = np.hypot(x - a, y - b); n = d < 90; h = np.where(n & (r > 9), np.maximum(h, W.ele(mk) + up - np.maximum(d - rad, 0) * (2.3 + .5 * noise(x, y, 11, 7))), h)
     # the fjord
     g = gorge(); from scipy.spatial import cKDTree; d, i = cKDTree(g[:, :2]).query(np.c_[x, y]); n = d < 170; t, hw, bed = g[i, 2], g[i, 3], g[i, 4]
     wall = bed + np.maximum(d - hw * (1 + .10 * noise(x, y, 19, 2)), 0) * (3.0 + .7 * noise(x, y, 23, 6)); h = np.where(n & (t > -68), np.minimum(h, wall), h); up = S(110, 30, d) * S(10, 60, t) * S(330, 210, t) * S(hw + 8, hw + 34, d); h = h + up * 34      # (its walls stand higher than the survey has them)
@@ -64,14 +68,25 @@ def shape(h0, la, lo, ms, K, ST):
 
 def main():
     G = original(); h = sampler(G); q = strength(h); G.each(lambda a, la, lo: shape(a, la, lo, *q)); G.path = os.path.join(ROOT, GRID); G.save('tools/amalfi/ground.py'); new = sampler(G)
+    # what lies beside the road, for the parts that stand things there: where the ground falls away on the right (the sea wall), and how high it lies over the road 6.5, 9, 13, 20 and 28 m out, every 10 m
+    rel = {n: [[round(new(*W.at(m, q * r)) - W.ele(m), 1) for r in (6.5, 9, 13, 20, 28)] for m in range(0, W.END + 1, 10)] for n, q in (('left', -1), ('right', 1))}; keepOff = [(0, 600), (6190, 6550), (10476, 10560), (16390, 17500), (17620, W.END), *[(a - 4, b + 4) for a, b in TUNNELS]]
+    on = [rel['right'][m // 10][2] < -2.2 and not any(a <= m <= b for a, b in keepOff) for m in range(0, W.END + 1, 10)]; drop = []
+    for i, v in enumerate(on):
+        if v: drop[-1:] = [[drop[-1][0], i * 10]] if drop and i * 10 - drop[-1][1] <= 40 and not any(a > drop[-1][1] - 1 and b < i * 10 + 1 for a, b in keepOff) else (drop[-1:] + [[i * 10, i * 10]])
+    json.dump({'drop': [q for q in drop if q[1] - q[0] >= 30], 'rel': rel}, open(os.path.join(HERE, 'land.json'), 'w'), separators=(',', ':'))
     # the map's houses: gone where their ground went, where they would hang on a cliff, and where a town's own model stands for them (towns.py)
     from amalfi import towns; raw = gzip.decompress(subprocess.run(['git', 'show', f'{BASE}:routes/scenes/amalfi-places.bin.gz'], cwd=ROOT, capture_output=True, check=True).stdout); n = struct.unpack('<I', raw[4:8])[0]; J = json.loads(raw[8:8 + n]); body = raw[8 + n + (4 - (8 + n) % 4) % 4:]; _, model = towns.chosen(); left = []; lost = 0
     for i, b in enumerate(J['buildings']):
         la, lo = b[0], b[1]
         if i in model: continue
         z = new(la, lo); e = 9 / W.R; ring = [new(la + e * c, lo + e * s) for c, s in ((1, 0), (-1, 0), (0, 1), (0, -1))]; r, m, *_ = W.near(la, lo); wild = 1000 < m[0] < 6100 or 6600 < m[0] < 16100 or m[0] > 17900
+        pts = np.array(b[2], float).reshape(-1, 2) / 10; big = max(np.ptp(pts[:, 0]), np.ptp(pts[:, 1])); near = min(W.near(la - y / W.R, lo + x / W.KX)[0][0] for x, y in np.r_[pts, (pts + np.roll(pts, 1, 0)) / 2])      # (nearest the road's middle: a house on the verge shows the rider a blank wall)
+        side = W.near(la, lo)[2][0]
+        if towns.in_view(la, lo) or (side > 0 and 585 < m[0] < 930 and r[0] < 70) or (near < 7.6 and wild) or (near < 7 and 16860 < m[0] < 17900) or (big > 26 and r[0] < 60 and wild): lost += 1; continue
         if abs(z - h(la, lo)) > 2 or z < 1.2 or (wild and max(ring) - min(ring) > 12): lost += 1; continue
         left.append(b)
+    keep = lambda q: not any(abs(new(la, lo) - h(la, lo)) > 2.5 or W.near(la, lo)[0][0] < 420 and 10300 < W.near(la, lo)[1][0] < 10760 for la, lo in q['pts'])      # (lanes and stairs that now cross a cliff would hang there as white shards)
+    had = len(J.get('streets') or []); J['streets'] = [q for q in J.get('streets') or [] if keep(q)]; print(had - len(J['streets']), 'of', had, 'lanes gone')
     J['buildings'] = left; js = json.dumps(J, separators=(',', ':'), ensure_ascii=False).encode(); head = raw[:4] + struct.pack('<I', len(js)) + js; head += b'\0' * ((4 - len(head) % 4) % 4); open(os.path.join(ROOT, 'routes/scenes/amalfi-places.bin.gz'), 'wb').write(gzip.compress(head + body, 9, mtime=0)); print(len(left), 'of the map\'s houses left,', len(model), 'in the towns\' models,', lost, 'without ground')
 
 

@@ -8,24 +8,30 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 from pittsburgh_kit import M, rgb
 from citylib.grid_edit import Grid
 from amalfi import way as W, ground
-SCALE = 50; b64 = lambda a: base64.b64encode(a.tobytes()).decode(); UP = np.array([0, 1., 0])
+SCALE = 25; b64 = lambda a: base64.b64encode(a.tobytes()).decode(); UP = np.array([0, 1., 0])
 # box: south, north, west, east; keep off the road by so much; how large; walls; how many flat white roofs; the way its fronts look where the ground is level
 TOWNS = {
     'positano': dict(box=(40.6262, 40.6362, 14.4785, 14.4935), clear=34, k=1.45, tall=1.3, look=150, vault=.5, walls=['#f3ede0', '#f6f1e6', '#efd9b8', '#eebf9c', '#e9a98c', '#e7b6a8', '#f0cf96', '#df9a78', '#f4e3c4', '#ecc6b4', '#f7f3ea', '#d98f72'], tiles=.22),
-    'amalfi': dict(box=(40.6325, 40.6395, 14.5975, 14.6085), clear=34, k=1.35, tall=1.3, look=170, vault=.4, walls=['#f5f0e4', '#f2e9d6', '#efe2c6', '#f7f3ea', '#ecd2ac', '#e8bfa0', '#f3e6cc', '#e6c79a'], tiles=.38),
-    'ravello': dict(box=(40.6425, 40.6525, 14.6060, 14.6165), clear=40, k=1.35, tall=1.25, look=170, vault=.3, walls=['#f3ead8', '#efe0c4', '#e9d3ae', '#f5efe2', '#dcc6a2', '#e4b996'], tiles=.62)}
+    'amalfi': dict(box=(40.6325, 40.6395, 14.5975, 14.6085), clear=34, k=1.6, tall=1.45, look=170, vault=.4, walls=['#f5f0e4', '#f2e9d6', '#efe2c6', '#f7f3ea', '#ecd2ac', '#e8bfa0', '#f3e6cc', '#e6c79a'], tiles=.38),
+    'ravello': dict(box=(40.6425, 40.6525, 14.6060, 14.6165), clear=40, k=1.65, tall=1.45, look=170, vault=.3, walls=['#f3ead8', '#efe0c4', '#e9d3ae', '#f5efe2', '#dcc6a2', '#e4b996'], tiles=.62)}
+FAR = {'positano': dict(k=3.0, tall=2.7)}      # (from past 420 m on, larger still: over the bay it is 3.3 km off, and a house of true size is three points on a screen)
 GREEN = ['#3f6a4a', '#4a7a6a', '#6a4a34', '#54707a', '#3d5a48']; TILE = ['#b8694a', '#a85c40', '#c4785a']
+
+
+VIEW = (23150, 130)      # (what the finish looks at: from this metre, this way)
+def in_view(la, lo, wide=30, far=230): d, a = W.off(la, lo, VIEW[0]); a = (a + W.head(VIEW[0]) - VIEW[1] + 180) % 360 - 180; return 18 < d < far and abs(a) < wide
 
 
 def buildings():
     raw = gzip.decompress(subprocess.run(['git', 'show', f'{ground.BASE}:routes/scenes/amalfi-places.bin.gz'], cwd=ROOT, capture_output=True, check=True).stdout); n = struct.unpack('<I', raw[4:8])[0]; return json.loads(raw[8:8 + n])['buildings']
 
 
-def chosen():
+def chosen(far=False):
     """{town: [(index of the map's house, x east, z south, turn, front, depth)]} and the set of all the houses a town's model stands for."""
     B = buildings(); out, gone = {}, set()
     for name, T in TOWNS.items():
-        a, b, c, d = T['box']; la0, lo0 = (a + b) / 2, (c + d) / 2; L = [(i, q) for i, q in enumerate(B) if a < q[0] < b and c < q[1] < d and W.near(q[0], q[1])[0][0] > T['clear']]; gone |= {i for i, _ in L}; put = []
+        if far and name not in FAR: continue
+        T = {**T, **(FAR[name] if far else {})}; a, b, c, d = T['box']; la0, lo0 = (a + b) / 2, (c + d) / 2; L = [(i, q) for i, q in enumerate(B) if a < q[0] < b and c < q[1] < d and W.near(q[0], q[1])[0][0] > T['clear']]; gone |= {i for i, _ in L}; put = []
         L = sorted(L, key=lambda t: -t[1][7] if len(t[1]) > 7 else 0); area = lambda q: abs(sum(q[2][j] * q[2][(j + 3) % len(q[2])] - q[2][(j + 2) % len(q[2])] * q[2][j + 1] for j in range(0, len(q[2]), 2))) / 200
         for i, q in sorted(L, key=lambda t: -area(t[1])):
             x, z = (q[1] - lo0) * W.KX, -(q[0] - la0) * W.R; s = math.sqrt(max(30, min(190, area(q)))) * T['k']; P = np.array(q[2], float).reshape(-1, 2); e = np.roll(P, -1, 0) - P; j = np.argmax((e ** 2).sum(1)); turn = math.atan2(e[j][1], e[j][0])
@@ -40,19 +46,20 @@ def face(m, p, f, w, h, col, out=.0):
     r = np.cross(UP, f); a = p + f * out - r * w / 2; b = a + r * w; m.quad(a, b, b + UP * h, a + UP * h, col)
 
 
-def house(m, x, z, turn, w, d, low, base, H, T, R):
+def house(m, x, z, turn, w, d, low, base, H, T, R, plain=False):
     """A tall narrow house on a slope: its walls down to the lowest ground under it, windows with shutters on the three sides that see the water, an arcade or a terrace below, a vaulted or a flat roof."""
     f = np.array([math.sin(turn), 0, -math.cos(turn)]); r = np.cross(UP, f); c = np.array([x, 0, z]); wall = rgb(T['walls'][R.integers(len(T['walls']))]) * R.uniform(.95, 1.03); top = base + H; P = lambda a, b, y: c + r * a + f * b + UP * y; W2, D2 = w / 2, d / 2
     for fx, L, D in ((f, w, D2), (-f, w, D2), (r, d, W2), (-r, d, W2)): face(m, c + fx * D + UP * low, fx, L, top - low, wall)
-    n = max(1, round(H / 3.9)); sh = GREEN[R.integers(len(GREEN))]; arc = R.random() < .45 and w > 8
+    n = max(1, round(H / (3.9 if not plain else 6.5))); sh = GREEN[R.integers(len(GREEN))]; arc = R.random() < .45 and w > 8
     for fx, L, D, front in ((f, w, D2, 1), (r, d, W2, 0), (-r, d, W2, 0)):
-        rr = np.cross(UP, fx); k = max(1, int(L / 3.7))
+        rr = np.cross(UP, fx); k = max(1, int(L / (3.7 if not plain else 6.4)))
         for s in range(n):
             y = base + H * s / n
             for i in range(k):
                 q = c + fx * D + rr * (L * ((i + .5) / k - .5)) + UP * y
                 if front and s == 0 and arc: face(m, q, fx, min(2.7, L / k * .72), 2.9, '#6b5b4c', .04); face(m, q + UP * 2.9, fx, min(1.8, L / k * .5), .55, '#6b5b4c', .04); continue
                 if R.random() < .12: continue
+                if plain: face(m, q + UP * .9, fx, 2.6, 3.0, '#4a5550', .2) if front or s % 2 else None; continue
                 if front: face(m, q + UP * .95, fx, 2.2, 2.0, sh, .05); face(m, q + UP * .95, fx, 1.05, 2.0, '#2f3336', .09)
                 else: face(m, q + UP * 1.0, fx, 1.15, 1.8, sh if R.random() < .5 else '#33383a', .05)
     if R.random() < .5 and n > 1:      # a terrace or a balcony along the front
@@ -101,18 +108,21 @@ def umbrellas(m, G, la0, lo0, line, rows, cols, gap, tones):
             if y > .4: m.lathe(p[0], y + 2.6, p[1], [(1.9, 0), (.02, .8)], 6, tones[(j // 2) % len(tones)]); m.box(p[0], y, p[1], .1, 2.7, .1, '#e8e2d2')
 
 
-def build(name, la0, lo0, put, G):
-    T = TOWNS[name]; m = M(5); R = np.random.default_rng(11); g = lambda x, z: G(la0 - z / W.R, lo0 + x / W.KX); keep = []; sights = []
+def build(name, la0, lo0, put, G, far=False):
+    T = {**TOWNS[name], **(FAR[name] if far else {})}; m = M(5); R = np.random.default_rng(11); g = lambda x, z: G(la0 - z / W.R, lo0 + x / W.KX); keep = []; sights = []
     if name == 'positano': la, lo = 40.62822, 14.48735; sights = [(la, lo, 22)]
     if name == 'amalfi': la, lo = 40.63445, 14.60305; sights = [(la, lo, 30)]
     if name == 'ravello': sights = [(40.64890, 14.61165, 20)]
     S = [((lo - lo0) * W.KX, -(la - la0) * W.R, r) for la, lo, r in sights]
     for i, x, z, turn, w, d in put:
         if any(math.hypot(x - a, z - b) < r + w * .5 for a, b, r in S): continue
+        if name == 'ravello' and in_view(la0 - z / W.R, lo0 + x / W.KX): continue
+        r_, m_, sd_, z_ = (v[0] for v in W.near(la0 - z / W.R, lo0 + x / W.KX))
+        if name == 'positano' and sd_ > 0 and 585 < m_ < 930 and r_ < 58: continue      # (the belvedere looks over the roofs)
         e = 9.; gx, gz = (g(x + e, z) - g(x - e, z)) / (2 * e), (g(x, z + e) - g(x, z - e)) / (2 * e); sl = math.hypot(gx, gz); want = math.atan2(-gx, gz) if sl > .08 else math.radians(T['look']); turn = min((turn + q * math.pi / 2 for q in range(4)), key=lambda t: -math.cos(t - want))      # (it keeps its own street's line, and looks down the slope)
         f, r = np.array([math.sin(turn), -math.cos(turn)]), np.array([math.cos(turn), math.sin(turn)]); C = [g(*(np.array([x, z]) + r * a * w / 2 + f * b * d / 2)) for a in (-1, 1) for b in (-1, 1)]; mid = g(x, z)
         if mid < 2 or sl > 1.25: continue
-        H = (R.choice([2, 3, 3, 4]) * 3.3 + .5) * T['tall']; house(m, x, z, turn, w, d, min(C) - 1.2, max(min(C), mid - d * .3), H, T, R); keep.append(i)
+        H = (R.choice([2, 3, 3, 4]) * 3.3 + .5) * T['tall']; house(m, x, z, turn, w, d, min(C) - 1.2, max(min(C), mid - d * .3), H, T, R, far or W.near(la0 - z / W.R, lo0 + x / W.KX)[0][0] > 150); keep.append(i)
     if name == 'positano':
         x, z, _ = S[0]; y = g(x, z); m.box(x, y - 8, z + 2, 26, 21, 20, '#f3ecdc'); m.box(x, y - 8, z + 17, 13, 17, 12, '#f1e8d4'); dome(m, x, y + 13, z, 10.5, 5.5); tower(m, x + 24, y, z + 6, 7.5, 27, 0)
         umbrellas(m, G, la0, lo0, ((40.62748, 14.48665), (40.62775, 14.48905)), 5, 38, 4.6, ['#e8873a', '#f1e6cf', '#e8873a']); umbrellas(m, G, la0, lo0, ((40.6266, 14.4822), (40.6268, 14.4838)), 3, 24, 4.6, ['#3f8fb0', '#f1e6cf'])
@@ -129,11 +139,12 @@ def build(name, la0, lo0, put, G):
 
 
 def pack(m):
-    V, N, C = np.array(m.V), np.array(m.N, float), np.array(m.C); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; I = np.array(m.I); q = V[I] * SCALE; assert np.abs(q).max() < 32700, np.abs(V).max(); return {'position': b64(np.round(q).astype('<i2')), 'normal': b64(np.round(N[I] * 127).astype('i1')), 'color': b64(np.clip(C[I], 0, 255).astype('u1')), 'triangles': len(I) // 3}
+    V, N, C = np.array(m.V), np.array(m.N, float), np.array(m.C); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; I = np.array(m.I); q = np.round(V[I] * SCALE); assert np.abs(q).max() < 32700, np.abs(V).max(); return {'position': b64(q.astype('<i2')), 'normal': b64(np.round(N[I] * 16) .astype(int).clip(-16, 16).__mul__(127).__floordiv__(16).astype('i1')), 'color': b64(np.clip(np.round(C[I] / 6) * 6, 0, 255).astype('u1')), 'triangles': len(I) // 3}
 
 
 if __name__ == '__main__':
     G = ground.sampler(Grid(os.path.join(ROOT, ground.GRID))); A, at = {}, {}; towns, _ = chosen()
     for name, (la0, lo0, put) in towns.items(): m, n = build(name, la0, lo0, put, G); A[f'am_{name}'] = pack(m); at[name] = [round(la0, 6), round(lo0, 6)]; print(name, n, 'houses', A[f'am_{name}']['triangles'], 'triangles')
+    for name, (la0, lo0, put) in chosen(True)[0].items(): m, n = build(name, la0, lo0, put, G, True); A[f'am_{name}-lod2'] = pack(m); print(name, 'from afar:', n, 'houses', A[f'am_{name}-lod2']['triangles'], 'triangles')
     os.makedirs(os.path.join(ROOT, 'models/amalfi'), exist_ok=True); p = os.path.join(ROOT, 'models/amalfi/towns.json'); json.dump({'format': json.load(open(os.path.join(ROOT, 'models/falls/bush.json')))['format'], 'positionScale': SCALE, 'note': 'The Amalfi Coast: Positano, Amalfi and Ravello as seen from over the water (tools/amalfi/towns.py)', 'assets': A}, open(p, 'w'), ensure_ascii=False, separators=(',', ':'))
     json.dump(at, open(os.path.join(HERE, 'towns-at.json'), 'w')); print(os.path.getsize(p) // 1024, 'KB,', len(gzip.compress(open(p, 'rb').read(), 6, mtime=0)) // 1024, 'zipped')
