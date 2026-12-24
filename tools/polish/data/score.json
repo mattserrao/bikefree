@@ -1170,6 +1170,122 @@
    ]
   },
   {
+   "id": "paris",
+   "name": "Paris",
+   "place": "Paris, France",
+   "kits": [],
+   "score": {
+    "full": 100,
+    "fresh": 13,
+    "landmarks": 0,
+    "textured": 0,
+    "looks": 17,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 19,
+   "km": 16.2,
+   "full": 0.9938271604938271,
+   "longest": 100.0,
+   "fresh": 0.08950617283950617,
+   "stale": 8850.0,
+   "landmarks": 0.0,
+   "landmarkGap": 16200.0,
+   "buildings": 3752,
+   "textured": 0.0,
+   "looks": 1,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     650.0,
+     8850.0
+    ],
+    [
+     10300.0,
+     5900.0
+    ]
+   ],
+   "landmarkAt": []
+  },
+  {
+   "id": "hanoi",
+   "name": "Hanoi",
+   "place": "Hà Nội, Vietnam",
+   "kits": [],
+   "score": {
+    "full": 100,
+    "fresh": 17,
+    "landmarks": 0,
+    "textured": 0,
+    "looks": 17,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 19,
+   "km": 19.2,
+   "full": 1.0,
+   "longest": 0,
+   "fresh": 0.11688311688311688,
+   "stale": 10300.0,
+   "landmarks": 0.0,
+   "landmarkGap": 19250.0,
+   "buildings": 10886,
+   "textured": 0.0,
+   "looks": 1,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     7550.0,
+     10300.0
+    ],
+    [
+     650.0,
+     6200.0
+    ]
+   ],
+   "landmarkAt": []
+  },
+  {
+   "id": "london",
+   "name": "London",
+   "place": "London, Britain",
+   "kits": [],
+   "score": {
+    "full": 100,
+    "fresh": 15,
+    "landmarks": 0,
+    "textured": 0,
+    "looks": 17,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 19,
+   "km": 11.6,
+   "full": 1.0,
+   "longest": 0,
+   "fresh": 0.1072961373390558,
+   "stale": 10400.0,
+   "landmarks": 0.0,
+   "landmarkGap": 11650.0,
+   "buildings": 685,
+   "textured": 0.0,
+   "looks": 1,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     650.0,
+     10400.0
+    ]
+   ],
+   "landmarkAt": []
+  },
+  {
    "id": "dynjandi",
    "name": "Dynjandi",
    "place": "Westfjords, Iceland",
@@ -1289,6 +1405,94 @@
    ],
    "landmarkAt": [
     32900.0
+   ]
+  },
+  {
+   "id": "sydney",
+   "name": "Sydney",
+   "place": "New South Wales, Australia",
+   "kits": [
+    "models/southern/sydney.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 20,
+    "landmarks": 26,
+    "textured": 0,
+    "looks": 33,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 26,
+   "km": 14.2,
+   "full": 1.0,
+   "longest": 0,
+   "fresh": 0.13732394366197184,
+   "stale": 6300.0,
+   "landmarks": 2.1182687550684856,
+   "landmarkGap": 6600.0,
+   "buildings": 1371,
+   "textured": 0.0,
+   "looks": 2,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     7900.0,
+     6300.0
+    ],
+    [
+     650.0,
+     5950.0
+    ]
+   ],
+   "landmarkAt": [
+    6600.0,
+    8300.0,
+    12050.0
+   ]
+  },
+  {
+   "id": "patios",
+   "name": "Alto de Patios",
+   "place": "Bogotá, Colombia",
+   "kits": [
+    "models/nextregions/patios.json",
+    "models/colombia/letras.json",
+    "models/ascenso/kit.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 41,
+    "landmarks": 17,
+    "textured": 0,
+    "looks": 33,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 27,
+   "km": 7.5,
+   "full": 0.9668874172185431,
+   "longest": 200.0,
+   "fresh": 0.2847682119205298,
+   "stale": 4650.0,
+   "landmarks": 1.3319355977052205,
+   "landmarkGap": 7400.0,
+   "buildings": 1299,
+   "textured": 0.0,
+   "looks": 2,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     650.0,
+     4650.0
+    ]
+   ],
+   "landmarkAt": [
+    7400.0
    ]
   },
   {
@@ -1612,6 +1816,56 @@
    ]
   },
   {
+   "id": "lavaux",
+   "name": "Lavaux",
+   "place": "Vaud, Switzerland",
+   "kits": [
+    "models/alpen/lavaux.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 47,
+    "landmarks": 13,
+    "textured": 0,
+    "looks": 83,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 35,
+   "km": 28.7,
+   "full": 0.9059233449477352,
+   "longest": 700.0,
+   "fresh": 0.32752613240418116,
+   "stale": 4600.0,
+   "landmarks": 1.0467571095455614,
+   "landmarkGap": 13850.0,
+   "buildings": 2218,
+   "textured": 0.0,
+   "looks": 5,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     23150.0,
+     4600.0
+    ],
+    [
+     14800.0,
+     2800.0
+    ],
+    [
+     6350.0,
+     2600.0
+    ]
+   ],
+   "landmarkAt": [
+    0.0,
+    14050.0,
+    19950.0
+   ]
+  },
+  {
    "id": "goingtothesun",
    "name": "Going-to-the-Sun Road",
    "place": "glacier-alpine",
@@ -1742,57 +1996,6 @@
     ]
    ],
    "landmarkAt": []
-  },
-  {
-   "id": "pghchristmas",
-   "name": "Pittsburgh",
-   "place": "Pittsburgh, United States",
-   "kits": [],
-   "score": {
-    "full": 100,
-    "fresh": 17,
-    "landmarks": 26,
-    "textured": 100,
-    "looks": 17,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 37,
-   "km": 28.9,
-   "full": 0.9948186528497409,
-   "longest": 150.0,
-   "fresh": 0.11917098445595854,
-   "stale": 9700.0,
-   "landmarks": 2.0738320158631103,
-   "landmarkGap": 9550.0,
-   "buildings": 6406,
-   "textured": 1.0,
-   "looks": 1,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     7850.0,
-     9700.0
-    ],
-    [
-     23100.0,
-     5650.0
-    ],
-    [
-     1700.0,
-     5500.0
-    ]
-   ],
-   "landmarkAt": [
-    1050.0,
-    3450.0,
-    6800.0,
-    7550.0,
-    17550.0,
-    22450.0
-   ]
   },
   {
    "id": "windypoint",
@@ -2588,61 +2791,6 @@
    ]
   },
   {
-   "id": "paris",
-   "name": "Paris",
-   "place": "Paris, France",
-   "kits": [
-    "models/france/paris.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 67,
-    "landmarks": 62,
-    "textured": 0,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 47,
-   "km": 16.2,
-   "full": 0.9969135802469136,
-   "longest": 50.0,
-   "fresh": 0.4660493827160494,
-   "stale": 2450.0,
-   "landmarks": 4.944771433079143,
-   "landmarkGap": 4250.0,
-   "buildings": 3822,
-   "textured": 0.0,
-   "looks": 15,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     1000.0,
-     2450.0
-    ],
-    [
-     7650.0,
-     1850.0
-    ],
-    [
-     10350.0,
-     1650.0
-    ]
-   ],
-   "landmarkAt": [
-    350.0,
-    3450.0,
-    4250.0,
-    4750.0,
-    9700.0,
-    12000.0,
-    13150.0,
-    14550.0
-   ]
-  },
-  {
    "id": "kigali",
    "name": "Kigali",
    "place": "Kigali, Rwanda",
@@ -2823,111 +2971,6 @@
    ],
    "landmarkAt": [
     13400.0
-   ]
-  },
-  {
-   "id": "milford",
-   "name": "Milford Road",
-   "place": "Fiordland, New Zealand",
-   "kits": [
-    "models/aotearoa/milford.json"
-   ],
-   "score": {
-    "full": 86,
-    "fresh": 61,
-    "landmarks": 41,
-    "textured": 55,
-    "looks": 100,
-    "life": 23,
-    "moving": 0
-   },
-   "data": 52,
-   "km": 18.3,
-   "full": 0.6757493188010899,
-   "longest": 750.0,
-   "fresh": 0.4223433242506812,
-   "stale": 3300.0,
-   "landmarks": 3.2714032877003705,
-   "landmarkGap": 6450.0,
-   "buildings": 66,
-   "textured": 0.5514518826324495,
-   "looks": 8,
-   "life": 0.01634877384196185,
-   "moving": 0.0,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     12800.0,
-     3300.0
-    ],
-    [
-     6600.0,
-     2800.0
-    ],
-    [
-     1650.0,
-     1650.0
-    ]
-   ],
-   "landmarkAt": [
-    0.0,
-    5100.0,
-    11800.0,
-    16600.0,
-    17000.0,
-    17850.0
-   ]
-  },
-  {
-   "id": "hanoi",
-   "name": "Hanoi",
-   "place": "Hà Nội, Vietnam",
-   "kits": [
-    "models/nextregions/vietnam.json",
-    "models/italia/kit.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 41,
-    "landmarks": 26,
-    "textured": 100,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 52,
-   "km": 19.2,
-   "full": 1.0,
-   "longest": 0,
-   "fresh": 0.2831168831168831,
-   "stale": 5450.0,
-   "landmarks": 2.08261828414072,
-   "landmarkGap": 13900.0,
-   "buildings": 10908,
-   "textured": 0.9954256403126333,
-   "looks": 6,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     9600.0,
-     5450.0
-    ],
-    [
-     3650.0,
-     3200.0
-    ],
-    [
-     1150.0,
-     1850.0
-    ]
-   ],
-   "landmarkAt": [
-    0.0,
-    3000.0,
-    17150.0,
-    19200.0
    ]
   },
   {
@@ -3135,6 +3178,112 @@
    ]
   },
   {
+   "id": "paine",
+   "name": "Torres del Paine",
+   "place": "Magallanes, Chile",
+   "kits": [
+    "models/austral/paine.json",
+    "models/paine/paine.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 90,
+    "landmarks": 22,
+    "textured": 80,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 56,
+   "km": 28.0,
+   "full": 0.9625668449197861,
+   "longest": 350.0,
+   "fresh": 0.6221033868092691,
+   "stale": 2100.0,
+   "landmarks": 1.7848139947538892,
+   "landmarkGap": 14550.0,
+   "buildings": 90,
+   "textured": 0.8006449961530616,
+   "looks": 14,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     17500.0,
+     2100.0
+    ],
+    [
+     24750.0,
+     2050.0
+    ],
+    [
+     5100.0,
+     1750.0
+    ]
+   ],
+   "landmarkAt": [
+    400.0,
+    7000.0,
+    9000.0,
+    12400.0,
+    27250.0
+   ]
+  },
+  {
+   "id": "ventoux",
+   "name": "Mont Ventoux",
+   "place": "Vaucluse, Provence, France",
+   "kits": [
+    "models/france/ventoux.json",
+    "models/italia/kit.json",
+    "models/ventoux/mountain.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 94,
+    "landmarks": 23,
+    "textured": 85,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 57,
+   "km": 21.3,
+   "full": 0.8735362997658079,
+   "longest": 650.0,
+   "fresh": 0.6510538641686182,
+   "stale": 2950.0,
+   "landmarks": 1.8770680316999062,
+   "landmarkGap": 15050.0,
+   "buildings": 920,
+   "textured": 0.8526273367594985,
+   "looks": 16,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     8350.0,
+     2950.0
+    ],
+    [
+     11950.0,
+     2100.0
+    ],
+    [
+     2350.0,
+     1300.0
+    ]
+   ],
+   "landmarkAt": [
+    15050.0,
+    18100.0,
+    18800.0,
+    20800.0
+   ]
+  },
+  {
    "id": "madrid",
    "name": "Madrid",
    "place": "Madrid, Spain",
@@ -3185,43 +3334,44 @@
    "name": "Lofoten",
    "place": "Nordland, Norway",
    "kits": [
-    "models/norge/lofoten.json"
+    "models/norge/lofoten.json",
+    "models/lofoten/finds.json"
    ],
    "score": {
     "full": 100,
-    "fresh": 90,
+    "fresh": 100,
     "landmarks": 40,
-    "textured": 68,
+    "textured": 59,
     "looks": 100,
     "life": 0,
     "moving": 0
    },
    "data": 57,
    "km": 25.1,
-   "full": 0.974155069582505,
-   "longest": 200.0,
-   "fresh": 0.6262425447316103,
-   "stale": 1800.0,
+   "full": 0.9920477137176938,
+   "longest": 100.0,
+   "fresh": 0.7654075546719682,
+   "stale": 1450.0,
    "landmarks": 3.184487030475624,
    "landmarkGap": 5850.0,
-   "buildings": 781,
-   "textured": 0.6767551264858366,
-   "looks": 11,
+   "buildings": 802,
+   "textured": 0.5896776175160945,
+   "looks": 15,
    "life": 0.0,
    "moving": 0.0,
    "emptyAt": [],
    "staleAt": [
     [
-     7600.0,
-     1800.0
+     10700.0,
+     1450.0
     ],
     [
      16500.0,
-     1350.0
+     1250.0
     ],
     [
-     10700.0,
-     1250.0
+     7600.0,
+     950.0
     ]
    ],
    "landmarkAt": [
@@ -3292,170 +3442,53 @@
    ]
   },
   {
-   "id": "lavaux",
-   "name": "Lavaux",
-   "place": "Vaud, Switzerland",
+   "id": "cartagena",
+   "name": "Cartagena",
+   "place": "Cartagena de Indias, Bolívar, Colombia",
    "kits": [
-    "models/alpen/lavaux.json"
+    "models/colombia/cartagena.json"
    ],
    "score": {
     "full": 100,
-    "fresh": 88,
-    "landmarks": 22,
-    "textured": 96,
+    "fresh": 53,
+    "landmarks": 52,
+    "textured": 100,
     "looks": 100,
     "life": 0,
     "moving": 0
    },
    "data": 58,
-   "km": 28.7,
-   "full": 0.9790940766550522,
-   "longest": 500.0,
-   "fresh": 0.60801393728223,
-   "stale": 2400.0,
-   "landmarks": 1.7445951825759356,
-   "landmarkGap": 10200.0,
-   "buildings": 3764,
-   "textured": 0.9578754716320823,
-   "looks": 10,
+   "km": 16.7,
+   "full": 0.9970149253731343,
+   "longest": 50.0,
+   "fresh": 0.3641791044776119,
+   "stale": 5600.0,
+   "landmarks": 4.191507231139048,
+   "landmarkGap": 7950.0,
+   "buildings": 2455,
+   "textured": 1.0,
+   "looks": 6,
    "life": 0.0,
    "moving": 0.0,
    "emptyAt": [],
    "staleAt": [
     [
-     6350.0,
-     2400.0
+     6900.0,
+     5600.0
     ],
     [
-     14800.0,
-     2350.0
-    ],
-    [
-     26050.0,
-     1550.0
+     650.0,
+     4200.0
     ]
    ],
    "landmarkAt": [
-    50.0,
-    3550.0,
-    14050.0,
-    19950.0,
-    28300.0
-   ]
-  },
-  {
-   "id": "falls",
-   "name": "Falls Creek",
-   "place": "Victoria, Australia",
-   "kits": [
-    "models/southern/falls.json"
-   ],
-   "score": {
-    "full": 57,
-    "fresh": 87,
-    "landmarks": 21,
-    "textured": 73,
-    "looks": 100,
-    "life": 66,
-    "moving": 0
-   },
-   "data": 58,
-   "km": 29.4,
-   "full": 0.44821731748726656,
-   "longest": 1900.0,
-   "fresh": 0.6027164685908319,
-   "stale": 1800.0,
-   "landmarks": 1.6985642340278053,
-   "landmarkGap": 14100.0,
-   "buildings": 257,
-   "textured": 0.7267092148494451,
-   "looks": 10,
-   "life": 0.04753820033955857,
-   "moving": 0.0,
-   "emptyAt": [
-    [
-     3650.0,
-     1900.0
-    ],
-    [
-     10750.0,
-     1600.0
-    ],
-    [
-     16150.0,
-     1600.0
-    ]
-   ],
-   "staleAt": [
-    [
-     26750.0,
-     1800.0
-    ],
-    [
-     4000.0,
-     1550.0
-    ],
-    [
-     16500.0,
-     1250.0
-    ]
-   ],
-   "landmarkAt": [
-    9950.0,
-    10500.0,
-    14600.0,
-    28850.0,
-    29200.0
-   ]
-  },
-  {
-   "id": "flanders",
-   "name": "Flemish Ardennes",
-   "place": "East Flanders, Belgium",
-   "kits": [
-    "models/france/nord.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 54,
-    "landmarks": 11,
-    "textured": 81,
-    "looks": 100,
-    "life": 42,
-    "moving": 20
-   },
-   "data": 58,
-   "km": 33.0,
-   "full": 0.9969742813918305,
-   "longest": 50.0,
-   "fresh": 0.3721633888048411,
-   "stale": 4850.0,
-   "landmarks": 0.9090166838343329,
-   "landmarkGap": 19950.0,
-   "buildings": 1605,
-   "textured": 0.8133597424855339,
-   "looks": 8,
-   "life": 0.030257186081694403,
-   "moving": 0.030257186081694403,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     25850.0,
-     4850.0
-    ],
-    [
-     4700.0,
-     4350.0
-    ],
-    [
-     14100.0,
-     3300.0
-    ]
-   ],
-   "landmarkAt": [
-    50.0,
-    12350.0,
-    32600.0
+    0.0,
+    5200.0,
+    6050.0,
+    6250.0,
+    14350.0,
+    15850.0,
+    16300.0
    ]
   },
   {
@@ -3503,67 +3536,6 @@
     ]
    ],
    "landmarkAt": []
-  },
-  {
-   "id": "letras",
-   "name": "Alto de Letras",
-   "place": "Herveo, Tolima, Colombia",
-   "kits": [
-    "models/colombia/letras.json",
-    "models/ascenso/kit.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 73,
-    "landmarks": 41,
-    "textured": 100,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 59,
-   "km": 39.4,
-   "full": 0.8032994923857868,
-   "longest": 600.0,
-   "fresh": 0.5025380710659898,
-   "stale": 4100.0,
-   "landmarks": 3.3030951435730875,
-   "landmarkGap": 14100.0,
-   "buildings": 265,
-   "textured": 1.0,
-   "looks": 24,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     26100.0,
-     4100.0
-    ],
-    [
-     1700.0,
-     3350.0
-    ],
-    [
-     11400.0,
-     2800.0
-    ]
-   ],
-   "landmarkAt": [
-    0.0,
-    14200.0,
-    18950.0,
-    19950.0,
-    21850.0,
-    22800.0,
-    24100.0,
-    26550.0,
-    28200.0,
-    29450.0,
-    34800.0,
-    38650.0,
-    39000.0
-   ]
   },
   {
    "id": "athens",
@@ -4028,69 +4000,6 @@
    ]
   },
   {
-   "id": "ventoux",
-   "name": "Mont Ventoux",
-   "place": "Vaucluse, Provence, France",
-   "kits": [
-    "models/france/ventoux.json",
-    "models/italia/kit.json"
-   ],
-   "score": {
-    "full": 76,
-    "fresh": 53,
-    "landmarks": 12,
-    "textured": 92,
-    "looks": 100,
-    "life": 68,
-    "moving": 33
-   },
-   "data": 62,
-   "km": 21.3,
-   "full": 0.5971896955503513,
-   "longest": 1800.0,
-   "fresh": 0.36768149882903983,
-   "stale": 4400.0,
-   "landmarks": 0.9385340158499531,
-   "landmarkGap": 15050.0,
-   "buildings": 887,
-   "textured": 0.9219846934402649,
-   "looks": 7,
-   "life": 0.04918032786885246,
-   "moving": 0.04918032786885246,
-   "emptyAt": [
-    [
-     6150.0,
-     1800.0
-    ],
-    [
-     16900.0,
-     1500.0
-    ],
-    [
-     10350.0,
-     1400.0
-    ]
-   ],
-   "staleAt": [
-    [
-     10300.0,
-     4400.0
-    ],
-    [
-     6050.0,
-     3600.0
-    ],
-    [
-     16700.0,
-     3050.0
-    ]
-   ],
-   "landmarkAt": [
-    15050.0,
-    20850.0
-   ]
-  },
-  {
    "id": "alpedhuez",
    "name": "Alpe d'Huez · Tour Stage 19",
    "place": "Hautes-Alpes and Isère, French Alps",
@@ -4140,60 +4049,66 @@
    ]
   },
   {
-   "id": "chicamocha",
-   "name": "Chicamocha",
-   "place": "Aratoca, Santander, Colombia",
+   "id": "letras",
+   "name": "Alto de Letras",
+   "place": "Herveo, Tolima, Colombia",
    "kits": [
-    "models/colombia/chicamocha.json",
-    "models/ascenso/kit.json"
+    "models/colombia/letras.json",
+    "models/ascenso/kit.json",
+    "models/letras/road.json",
+    "models/falls/bush.json",
+    "models/colombia/cocora.json"
    ],
    "score": {
     "full": 100,
-    "fresh": 95,
-    "landmarks": 42,
-    "textured": 100,
+    "fresh": 100,
+    "landmarks": 38,
+    "textured": 97,
     "looks": 100,
     "life": 0,
     "moving": 0
    },
    "data": 62,
-   "km": 27.0,
-   "full": 0.8484288354898336,
-   "longest": 650.0,
-   "fresh": 0.6561922365988909,
-   "stale": 1650.0,
-   "landmarks": 3.3298040180003845,
-   "landmarkGap": 6650.0,
-   "buildings": 607,
-   "textured": 1.0,
-   "looks": 16,
+   "km": 39.4,
+   "full": 0.8718274111675127,
+   "longest": 600.0,
+   "fresh": 0.7131979695431472,
+   "stale": 1550.0,
+   "landmarks": 3.0490109017597735,
+   "landmarkGap": 18850.0,
+   "buildings": 281,
+   "textured": 0.972944955310526,
+   "looks": 30,
    "life": 0.0,
    "moving": 0.0,
    "emptyAt": [],
    "staleAt": [
     [
-     21600.0,
-     1650.0
+     23800.0,
+     1550.0
     ],
     [
-     8150.0,
-     1350.0
+     28950.0,
+     1200.0
     ],
     [
-     11450.0,
-     1100.0
+     26600.0,
+     800.0
     ]
    ],
    "landmarkAt": [
-    6650.0,
-    7550.0,
-    9550.0,
-    13200.0,
-    15350.0,
-    19750.0,
-    23250.0,
-    24200.0,
-    26800.0
+    0.0,
+    1050.0,
+    2950.0,
+    4250.0,
+    5300.0,
+    7350.0,
+    8250.0,
+    13850.0,
+    15000.0,
+    18950.0,
+    19950.0,
+    39100.0
    ]
   },
   {
@@ -4202,7 +4117,8 @@
    "place": "Salento, Quindío, Colombia",
    "kits": [
     "models/colombia/cocora.json",
-    "models/ascenso/kit.json"
+    "models/ascenso/kit.json",
+    "models/cocora/roadside.json"
    ],
    "score": {
     "full": 100,
@@ -4215,84 +4131,28 @@
    },
    "data": 62,
    "km": 11.1,
-   "full": 0.8475336322869955,
+   "full": 0.8789237668161435,
    "longest": 400.0,
-   "fresh": 0.7757847533632287,
-   "stale": 1300.0,
+   "fresh": 0.8878923766816144,
+   "stale": 850.0,
    "landmarks": 2.6987153375048925,
-   "landmarkGap": 6450.0,
-   "buildings": 706,
-   "textured": 1.0,
-   "looks": 14,
+   "landmarkGap": 6550.0,
+   "buildings": 709,
+   "textured": 0.9986342654142869,
+   "looks": 17,
    "life": 0.0,
    "moving": 0.0,
    "emptyAt": [],
    "staleAt": [
     [
-     5450.0,
-     1300.0
+     5550.0,
+     850.0
     ]
    ],
    "landmarkAt": [
     0.0,
-    6750.0,
+    6850.0,
     10800.0
-   ]
-  },
-  {
-   "id": "paine",
-   "name": "Torres del Paine",
-   "place": "Magallanes, Chile",
-   "kits": [
-    "models/austral/paine.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 92,
-    "landmarks": 40,
-    "textured": 100,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 62,
-   "km": 28.0,
-   "full": 0.9893048128342246,
-   "longest": 150.0,
-   "fresh": 0.6399286987522281,
-   "stale": 2100.0,
-   "landmarks": 3.2126651905570007,
-   "landmarkGap": 7050.0,
-   "buildings": 99,
-   "textured": 1.0,
-   "looks": 13,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     17500.0,
-     2100.0
-    ],
-    [
-     24750.0,
-     1500.0
-    ],
-    [
-     2550.0,
-     1450.0
-    ]
-   ],
-   "landmarkAt": [
-    400.0,
-    5500.0,
-    7050.0,
-    8950.0,
-    16350.0,
-    19750.0,
-    21700.0,
-    24200.0,
-    27250.0
    ]
   },
   {
@@ -4398,45 +4258,6 @@
     17250.0,
     18200.0,
     19500.0
-   ]
-  },
-  {
-   "id": "patios",
-   "name": "Alto de Patios",
-   "place": "Bogotá, Colombia",
-   "kits": [
-    "models/nextregions/patios.json",
-    "models/colombia/letras.json",
-    "models/ascenso/kit.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 100,
-    "landmarks": 50,
-    "textured": 82,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 62,
-   "km": 7.5,
-   "full": 1.0,
-   "longest": 0,
-   "fresh": 0.8543046357615894,
-   "stale": 550.0,
-   "landmarks": 3.9958067931156616,
-   "landmarkGap": 4750.0,
-   "buildings": 1322,
-   "textured": 0.8176178977607663,
-   "looks": 15,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [],
-   "staleAt": [],
-   "landmarkAt": [
-    450.0,
-    1650.0,
-    6650.0
    ]
   },
   {
@@ -4696,6 +4517,70 @@
     24450.0,
     24800.0,
     27700.0
+   ]
+  },
+  {
+   "id": "milford",
+   "name": "Milford Road",
+   "place": "Fiordland, New Zealand",
+   "kits": [
+    "models/aotearoa/milford.json",
+    "models/falls/bush.json",
+    "models/milford/road.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 82,
+    "landmarks": 68,
+    "textured": 74,
+    "looks": 100,
+    "life": 23,
+    "moving": 0
+   },
+   "data": 64,
+   "km": 18.3,
+   "full": 0.888283378746594,
+   "longest": 900.0,
+   "fresh": 0.5667574931880109,
+   "stale": 1800.0,
+   "landmarks": 5.452338812833951,
+   "landmarkGap": 2800.0,
+   "buildings": 62,
+   "textured": 0.7428382682244156,
+   "looks": 8,
+   "life": 0.01634877384196185,
+   "moving": 0.0,
+   "emptyAt": [
+    [
+     16900.0,
+     900.0
+    ]
+   ],
+   "staleAt": [
+    [
+     4150.0,
+     1800.0
+    ],
+    [
+     15150.0,
+     1050.0
+    ],
+    [
+     12450.0,
+     1000.0
+    ]
+   ],
+   "landmarkAt": [
+    0.0,
+    1700.0,
+    3400.0,
+    6600.0,
+    9400.0,
+    10850.0,
+    11800.0,
+    14500.0,
+    16600.0,
+    17850.0
    ]
   },
   {
@@ -4977,104 +4862,6 @@
    ]
   },
   {
-   "id": "sydney",
-   "name": "Sydney",
-   "place": "New South Wales, Australia",
-   "kits": [
-    "models/southern/sydney.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 85,
-    "landmarks": 44,
-    "textured": 28,
-    "looks": 100,
-    "life": 100,
-    "moving": 0
-   },
-   "data": 65,
-   "km": 14.2,
-   "full": 1.0,
-   "longest": 0,
-   "fresh": 0.5915492957746479,
-   "stale": 2100.0,
-   "landmarks": 3.530447925114143,
-   "landmarkGap": 3950.0,
-   "buildings": 1444,
-   "textured": 0.28225569145046164,
-   "looks": 21,
-   "life": 0.2323943661971831,
-   "moving": 0.0,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     1850.0,
-     2100.0
-    ],
-    [
-     7900.0,
-     1950.0
-    ],
-    [
-     11700.0,
-     1200.0
-    ]
-   ],
-   "landmarkAt": [
-    3950.0,
-    4850.0,
-    6600.0,
-    8300.0,
-    12050.0
-   ]
-  },
-  {
-   "id": "castillo",
-   "name": "Cerro Castillo",
-   "place": "Aysén, Chile",
-   "kits": [
-    "models/austral/castillo.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 100,
-    "landmarks": 56,
-    "textured": 100,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 65,
-   "km": 15.7,
-   "full": 1.0,
-   "longest": 0,
-   "fresh": 0.697452229299363,
-   "stale": 2200.0,
-   "landmarks": 4.466808557622285,
-   "landmarkGap": 4300.0,
-   "buildings": 186,
-   "textured": 1.0,
-   "looks": 15,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     11800.0,
-     2200.0
-    ]
-   ],
-   "landmarkAt": [
-    0.0,
-    1400.0,
-    2300.0,
-    4300.0,
-    5150.0,
-    7050.0,
-    11050.0
-   ]
-  },
-  {
    "id": "capepoint",
    "name": "Cape Point",
    "place": "Western Cape, South Africa",
@@ -5128,114 +4915,95 @@
    ]
   },
   {
-   "id": "cartagena",
-   "name": "Cartagena",
-   "place": "Cartagena de Indias, Bolívar, Colombia",
+   "id": "skaneateles",
+   "name": "Skaneateles Lake",
+   "place": "New York, United States",
    "kits": [
-    "models/colombia/cartagena.json",
-    "models/ascenso/kit.json"
+    "models/fingerlakes/skaneateles.json",
+    "models/vehicles/style.json",
+    "models/life/boats.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 52,
+    "landmarks": 6,
+    "textured": 97,
+    "looks": 100,
+    "life": 79,
+    "moving": 28
+   },
+   "data": 66,
+   "km": 21.8,
+   "full": 0.9655963302752294,
+   "longest": 250.0,
+   "fresh": 0.3577981651376147,
+   "stale": 5300.0,
+   "landmarks": 0.4587551041759102,
+   "landmarkGap": 21450.0,
+   "buildings": 993,
+   "textured": 0.9739719723364988,
+   "looks": 7,
+   "life": 0.05733944954128441,
+   "moving": 0.04128440366972477,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     2050.0,
+     5300.0
+    ],
+    [
+     15450.0,
+     3150.0
+    ],
+    [
+     11600.0,
+     1400.0
+    ]
+   ],
+   "landmarkAt": [
+    0.0
+   ]
+  },
+  {
+   "id": "castillo",
+   "name": "Cerro Castillo",
+   "place": "Aysén, Chile",
+   "kits": [
+    "models/austral/castillo.json",
+    "models/castillo/castillo.json"
    ],
    "score": {
     "full": 100,
     "fresh": 100,
-    "landmarks": 67,
-    "textured": 100,
+    "landmarks": 56,
+    "textured": 86,
     "looks": 100,
-    "life": 0,
+    "life": 26,
     "moving": 0
    },
    "data": 67,
-   "km": 16.7,
-   "full": 1.0,
-   "longest": 0,
-   "fresh": 0.8208955223880597,
-   "stale": 950.0,
-   "landmarks": 5.389080725750205,
-   "landmarkGap": 4850.0,
-   "buildings": 2523,
-   "textured": 1.0,
-   "looks": 23,
-   "life": 0.0,
+   "km": 15.7,
+   "full": 0.9840764331210191,
+   "longest": 150.0,
+   "fresh": 0.8375796178343949,
+   "stale": 700.0,
+   "landmarks": 4.466808557622285,
+   "landmarkGap": 3650.0,
+   "buildings": 182,
+   "textured": 0.8550750825723914,
+   "looks": 20,
+   "life": 0.01910828025477707,
    "moving": 0.0,
    "emptyAt": [],
-   "staleAt": [
-    [
-     8600.0,
-     950.0
-    ]
-   ],
+   "staleAt": [],
    "landmarkAt": [
-    0.0,
-    4900.0,
-    6050.0,
-    6250.0,
-    7950.0,
-    9800.0,
-    14350.0,
-    15850.0,
-    16300.0
-   ]
-  },
-  {
-   "id": "silverton",
-   "name": "Silverton",
-   "place": "New South Wales, Australia",
-   "kits": [
-    "models/southern/silverton.json"
-   ],
-   "score": {
-    "full": 72,
-    "fresh": 95,
-    "landmarks": 8,
-    "textured": 95,
-    "looks": 100,
-    "life": 100,
-    "moving": 0
-   },
-   "data": 67,
-   "km": 31.2,
-   "full": 0.5592948717948718,
-   "longest": 1250.0,
-   "fresh": 0.6586538461538461,
-   "stale": 1450.0,
-   "landmarks": 0.641670696183317,
-   "landmarkGap": 24650.0,
-   "buildings": 889,
-   "textured": 0.95329495444229,
-   "looks": 12,
-   "life": 0.12179487179487179,
-   "moving": 0.0,
-   "emptyAt": [
-    [
-     13550.0,
-     1250.0
-    ],
-    [
-     22600.0,
-     1100.0
-    ],
-    [
-     21350.0,
-     950.0
-    ]
-   ],
-   "staleAt": [
-    [
-     1050.0,
-     1450.0
-    ],
-    [
-     29150.0,
-     1400.0
-    ],
-    [
-     8350.0,
-     1300.0
-    ]
-   ],
-   "landmarkAt": [
-    0.0,
-    25250.0
+    400.0,
+    4300.0,
+    5050.0,
+    7450.0,
+    9750.0,
+    13200.0,
+    14600.0
    ]
   },
   {
@@ -5501,6 +5269,72 @@
    "landmarkAt": []
   },
   {
+   "id": "eriecanal",
+   "name": "Erie Canal",
+   "place": "New York, United States",
+   "kits": [
+    "models/fingerlakes/erie.json",
+    "models/vehicles/style.json",
+    "models/life/boats.json"
+   ],
+   "score": {
+    "full": 94,
+    "fresh": 62,
+    "landmarks": 21,
+    "textured": 99,
+    "looks": 83,
+    "life": 100,
+    "moving": 25
+   },
+   "data": 69,
+   "km": 24.0,
+   "full": 0.735966735966736,
+   "longest": 1350.0,
+   "fresh": 0.4303534303534304,
+   "stale": 3650.0,
+   "landmarks": 1.664031170516299,
+   "landmarkGap": 14900.0,
+   "buildings": 795,
+   "textured": 0.9854498537001979,
+   "looks": 5,
+   "life": 0.07276507276507277,
+   "moving": 0.037422037422037424,
+   "emptyAt": [
+    [
+     3750.0,
+     1350.0
+    ],
+    [
+     17350.0,
+     1250.0
+    ],
+    [
+     19350.0,
+     1150.0
+    ]
+   ],
+   "staleAt": [
+    [
+     11850.0,
+     3650.0
+    ],
+    [
+     6800.0,
+     3500.0
+    ],
+    [
+     22150.0,
+     1500.0
+    ]
+   ],
+   "landmarkAt": [
+    1800.0,
+    16950.0,
+    18750.0,
+    20550.0
+   ]
+  },
+  {
    "id": "roubaix",
    "name": "Roubaix",
    "place": "Pévèle, Nord, France",
@@ -5554,6 +5388,59 @@
     6900.0,
     13450.0,
     21900.0
+   ]
+  },
+  {
+   "id": "falls",
+   "name": "Falls Creek",
+   "place": "Victoria, Australia",
+   "kits": [
+    "models/southern/falls.json",
+    "models/falls/bush.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 86,
+    "landmarks": 21,
+    "textured": 87,
+    "looks": 100,
+    "life": 96,
+    "moving": 0
+   },
+   "data": 70,
+   "km": 29.4,
+   "full": 0.8149405772495756,
+   "longest": 650.0,
+   "fresh": 0.5959252971137521,
+   "stale": 2650.0,
+   "landmarks": 1.6985642340278053,
+   "landmarkGap": 10100.0,
+   "buildings": 268,
+   "textured": 0.8663384771841581,
+   "looks": 10,
+   "life": 0.06960950764006792,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     25900.0,
+     2650.0
+    ],
+    [
+     6700.0,
+     1500.0
+    ],
+    [
+     10600.0,
+     1100.0
+    ]
+   ],
+   "landmarkAt": [
+    2150.0,
+    9950.0,
+    12350.0,
+    18400.0,
+    28850.0
    ]
   },
   {
@@ -5623,69 +5510,6 @@
    ]
   },
   {
-   "id": "apostles",
-   "name": "Twelve Apostles",
-   "place": "Victoria, Australia",
-   "kits": [
-    "models/southern/apostles.json"
-   ],
-   "score": {
-    "full": 83,
-    "fresh": 100,
-    "landmarks": 21,
-    "textured": 93,
-    "looks": 100,
-    "life": 100,
-    "moving": 0
-   },
-   "data": 71,
-   "km": 17.9,
-   "full": 0.6508379888268156,
-   "longest": 1300.0,
-   "fresh": 0.7569832402234636,
-   "stale": 1000.0,
-   "landmarks": 1.6798322639542638,
-   "landmarkGap": 16700.0,
-   "buildings": 236,
-   "textured": 0.9317176584362795,
-   "looks": 7,
-   "life": 0.1452513966480447,
-   "moving": 0.0,
-   "emptyAt": [
-    [
-     4100.0,
-     1300.0
-    ],
-    [
-     10450.0,
-     1200.0
-    ],
-    [
-     2600.0,
-     800.0
-    ]
-   ],
-   "staleAt": [
-    [
-     2600.0,
-     1000.0
-    ],
-    [
-     4450.0,
-     950.0
-    ],
-    [
-     10800.0,
-     850.0
-    ]
-   ],
-   "landmarkAt": [
-    0.0,
-    400.0,
-    17250.0
-   ]
-  },
-  {
    "id": "snaefell",
    "name": "Snaefell Mountain",
    "place": "Isle of Man",
@@ -5738,104 +5562,68 @@
    ]
   },
   {
-   "id": "atlantic",
-   "name": "Atlantic Road",
-   "place": "Møre og Romsdal, Norway",
+   "id": "apostles",
+   "name": "Twelve Apostles",
+   "place": "Victoria, Australia",
    "kits": [
-    "models/norge/atlanter.json"
+    "models/southern/apostles.json",
+    "models/apostles/coast.json"
    ],
    "score": {
-    "full": 100,
-    "fresh": 93,
-    "landmarks": 27,
-    "textured": 79,
+    "full": 82,
+    "fresh": 100,
+    "landmarks": 28,
+    "textured": 95,
     "looks": 100,
-    "life": 71,
-    "moving": 34
+    "life": 100,
+    "moving": 0
    },
    "data": 72,
-   "km": 23.4,
-   "full": 0.9424307036247335,
-   "longest": 600.0,
-   "fresh": 0.6439232409381663,
-   "stale": 1700.0,
-   "landmarks": 2.1334686953025623,
-   "landmarkGap": 13650.0,
-   "buildings": 640,
-   "textured": 0.786940752195755,
-   "looks": 13,
-   "life": 0.0511727078891258,
-   "moving": 0.0511727078891258,
-   "emptyAt": [],
-   "staleAt": [
+   "km": 17.9,
+   "full": 0.6424581005586593,
+   "longest": 1300.0,
+   "fresh": 0.7374301675977654,
+   "stale": 1150.0,
+   "landmarks": 2.2397763519390184,
+   "landmarkGap": 8700.0,
+   "buildings": 235,
+   "textured": 0.9451717465896926,
+   "looks": 7,
+   "life": 0.18994413407821228,
+   "moving": 0.0,
+   "emptyAt": [
     [
-     13850.0,
-     1700.0
-    ],
-    [
-     18300.0,
+     4100.0,
      1300.0
     ],
     [
-     5800.0,
+     10450.0,
+     1200.0
+    ],
+    [
+     1500.0,
+     800.0
+    ]
+   ],
+   "staleAt": [
+    [
+     2450.0,
+     1150.0
+    ],
+    [
+     10700.0,
+     1150.0
+    ],
+    [
+     4450.0,
      950.0
     ]
    ],
    "landmarkAt": [
-    2750.0,
-    16700.0,
-    18700.0,
-    20350.0,
-    21150.0
-   ]
-  },
-  {
-   "id": "picodeaguila",
-   "name": "Pico de Águila",
-   "place": "Cali, Valle del Cauca, Colombia",
-   "kits": [
-    "models/ascenso/kit.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 62,
-    "landmarks": 18,
-    "textured": 100,
-    "looks": 83,
-    "life": 100,
-    "moving": 48
-   },
-   "data": 73,
-   "km": 13.7,
-   "full": 0.8981818181818182,
-   "longest": 300.0,
-   "fresh": 0.4290909090909091,
-   "stale": 2150.0,
-   "landmarks": 1.4566095307634943,
-   "landmarkGap": 5500.0,
-   "buildings": 699,
-   "textured": 0.9983861572398515,
-   "looks": 5,
-   "life": 0.07272727272727272,
-   "moving": 0.07272727272727272,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     3150.0,
-     2150.0
-    ],
-    [
-     650.0,
-     1850.0
-    ],
-    [
-     8700.0,
-     1000.0
-    ]
-   ],
-   "landmarkAt": [
-    5500.0,
-    10400.0
+    0.0,
+    400.0,
+    8350.0,
+    17250.0
    ]
   },
   {
@@ -5936,43 +5724,177 @@
    ]
   },
   {
-   "id": "ghisallo",
-   "name": "Ghisallo",
-   "place": "Lago di Como, Lombardy, Italy",
+   "id": "atlantic",
+   "name": "Atlantic Road",
+   "place": "Møre og Romsdal, Norway",
    "kits": [
-    "models/italia/kit.json"
+    "models/norge/atlanter.json",
+    "models/atlantic/coast.json"
    ],
    "score": {
     "full": 100,
-    "fresh": 84,
-    "landmarks": 9,
-    "textured": 97,
-    "looks": 83,
-    "life": 97,
-    "moving": 47
+    "fresh": 99,
+    "landmarks": 27,
+    "textured": 77,
+    "looks": 100,
+    "life": 71,
+    "moving": 34
    },
-   "data": 74,
-   "km": 13.5,
-   "full": 0.9518518518518518,
-   "longest": 650.0,
-   "fresh": 0.5851851851851851,
-   "stale": 1500.0,
-   "landmarks": 0.7433813465794497,
-   "landmarkGap": 13350.0,
-   "buildings": 979,
-   "textured": 0.9730993210040304,
-   "looks": 5,
-   "life": 0.07037037037037037,
-   "moving": 0.07037037037037037,
+   "data": 73,
+   "km": 23.4,
+   "full": 0.9829424307036247,
+   "longest": 150.0,
+   "fresh": 0.6844349680170576,
+   "stale": 1700.0,
+   "landmarks": 2.132331090005147,
+   "landmarkGap": 13650.0,
+   "buildings": 660,
+   "textured": 0.7673486598262282,
+   "looks": 14,
+   "life": 0.0511727078891258,
+   "moving": 0.0511727078891258,
    "emptyAt": [],
    "staleAt": [
     [
-     7450.0,
-     1500.0
+     13850.0,
+     1700.0
+    ],
+    [
+     18300.0,
+     1400.0
+    ],
+    [
+     11500.0,
+     1300.0
     ]
    ],
    "landmarkAt": [
-    13350.0
+    2750.0,
+    16700.0,
+    18700.0,
+    20350.0,
+    21150.0
+   ]
+  },
+  {
+   "id": "silverton",
+   "name": "Silverton",
+   "place": "New South Wales, Australia",
+   "kits": [
+    "models/southern/silverton.json",
+    "models/silverton/outback.json"
+   ],
+   "score": {
+    "full": 95,
+    "fresh": 100,
+    "landmarks": 28,
+    "textured": 76,
+    "looks": 100,
+    "life": 100,
+    "moving": 15
+   },
+   "data": 73,
+   "km": 31.2,
+   "full": 0.7467948717948718,
+   "longest": 600.0,
+   "fresh": 0.6987179487179487,
+   "stale": 1800.0,
+   "landmarks": 2.2458474366416095,
+   "landmarkGap": 8700.0,
+   "buildings": 992,
+   "textured": 0.7559463417343213,
+   "looks": 27,
+   "life": 0.1875,
+   "moving": 0.022435897435897436,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     16400.0,
+     1800.0
+    ],
+    [
+     10100.0,
+     1450.0
+    ],
+    [
+     29150.0,
+     1400.0
+    ]
+   ],
+   "landmarkAt": [
+    600.0,
+    1550.0,
+    5800.0,
+    15100.0,
+    20250.0,
+    21100.0,
+    25100.0
+   ]
+  },
+  {
+   "id": "flanders",
+   "name": "Flemish Ardennes",
+   "place": "East Flanders, Belgium",
+   "kits": [
+    "models/flanders/kit.json"
+   ],
+   "score": {
+    "full": 90,
+    "fresh": 70,
+    "landmarks": 23,
+    "textured": 70,
+    "looks": 100,
+    "life": 100,
+    "moving": 62
+   },
+   "data": 74,
+   "km": 33.0,
+   "full": 0.7065052950075643,
+   "longest": 1150.0,
+   "fresh": 0.48411497730711045,
+   "stale": 2050.0,
+   "landmarks": 1.8180333676686657,
+   "landmarkGap": 20700.0,
+   "buildings": 1057,
+   "textured": 0.7001879243159893,
+   "looks": 11,
+   "life": 0.09531013615733737,
+   "moving": 0.09228441754916793,
+   "emptyAt": [
+    [
+     2400.0,
+     1150.0
+    ],
+    [
+     15100.0,
+     900.0
+    ],
+    [
+     29350.0,
+     900.0
+    ]
+   ],
+   "staleAt": [
+    [
+     28650.0,
+     2050.0
+    ],
+    [
+     5750.0,
+     1900.0
+    ],
+    [
+     11800.0,
+     1850.0
+    ]
+   ],
+   "landmarkAt": [
+    0.0,
+    1200.0,
+    22300.0,
+    28000.0,
+    31450.0,
+    32900.0
    ]
   },
   {
@@ -6040,44 +5962,40 @@
    "kits": [
     "models/andes/uyuni.json",
     "models/andes/salar.json",
-    "models/ascenso/kit.json"
+    "models/ascenso/kit.json",
+    "models/uyuni/flat.json"
    ],
    "score": {
     "full": 100,
     "fresh": 100,
     "landmarks": 95,
-    "textured": 31,
+    "textured": 30,
     "looks": 100,
     "life": 100,
     "moving": 0
    },
    "data": 75,
    "km": 11.8,
-   "full": 0.8270042194092827,
-   "longest": 350.0,
-   "fresh": 0.8312236286919831,
-   "stale": 850.0,
+   "full": 0.9873417721518988,
+   "longest": 100.0,
+   "fresh": 0.9282700421940928,
+   "stale": 550.0,
    "landmarks": 7.606979264049501,
-   "landmarkGap": 3600.0,
-   "buildings": 217,
-   "textured": 0.3146606330864256,
-   "looks": 24,
-   "life": 0.20675105485232068,
+   "landmarkGap": 4700.0,
+   "buildings": 240,
+   "textured": 0.29975240861032726,
+   "looks": 28,
+   "life": 0.23628691983122363,
    "moving": 0.0,
    "emptyAt": [],
-   "staleAt": [
-    [
-     2950.0,
-     850.0
-    ]
-   ],
+   "staleAt": [],
    "landmarkAt": [
     0.0,
     250.0,
     650.0,
+    1600.0,
     2850.0,
     3800.0,
-    4900.0,
     8800.0,
     10400.0,
     11650.0
@@ -6520,6 +6438,121 @@
    ]
   },
   {
+   "id": "ghisallo",
+   "name": "Ghisallo",
+   "place": "Lago di Como, Lombardy, Italy",
+   "kits": [
+    "models/italia/kit.json",
+    "models/ghisallo/shore.json",
+    "models/ghisallo/lario.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 92,
+    "landmarks": 56,
+    "textured": 95,
+    "looks": 100,
+    "life": 97,
+    "moving": 47
+   },
+   "data": 84,
+   "km": 13.5,
+   "full": 0.9518518518518518,
+   "longest": 650.0,
+   "fresh": 0.6370370370370371,
+   "stale": 1300.0,
+   "landmarks": 4.460288079476698,
+   "landmarkGap": 3900.0,
+   "buildings": 984,
+   "textured": 0.9502795570099466,
+   "looks": 9,
+   "life": 0.07037037037037037,
+   "moving": 0.07037037037037037,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     6350.0,
+     1300.0
+    ],
+    [
+     4150.0,
+     1150.0
+    ]
+   ],
+   "landmarkAt": [
+    1500.0,
+    2800.0,
+    4850.0,
+    7650.0,
+    9100.0,
+    13300.0
+   ]
+  },
+  {
+   "id": "chicamocha",
+   "name": "Chicamocha",
+   "place": "Aratoca, Santander, Colombia",
+   "kits": [
+    "models/colombia/chicamocha.json",
+    "models/ascenso/kit.json",
+    "models/chicamocha/canyon.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 100,
+    "landmarks": 69,
+    "textured": 87,
+    "looks": 100,
+    "life": 94,
+    "moving": 46
+   },
+   "data": 85,
+   "km": 27.0,
+   "full": 0.9168207024029574,
+   "longest": 350.0,
+   "fresh": 0.7615526802218114,
+   "stale": 1400.0,
+   "landmarks": 5.549673363333975,
+   "landmarkGap": 4050.0,
+   "buildings": 456,
+   "textured": 0.8720651891843731,
+   "looks": 27,
+   "life": 0.06839186691312385,
+   "moving": 0.06839186691312385,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     21850.0,
+     1400.0
+    ],
+    [
+     8150.0,
+     1300.0
+    ],
+    [
+     25200.0,
+     900.0
+    ]
+   ],
+   "landmarkAt": [
+    600.0,
+    2500.0,
+    6900.0,
+    7900.0,
+    9550.0,
+    11000.0,
+    11500.0,
+    13200.0,
+    15050.0,
+    18600.0,
+    19750.0,
+    23250.0,
+    24200.0,
+    26150.0,
+    26900.0
+   ]
+  },
+  {
    "id": "chapmans",
    "name": "Chapman’s Peak",
    "place": "Cape Town, South Africa",
@@ -6581,6 +6614,48 @@
    ]
   },
   {
+   "id": "picodeaguila",
+   "name": "Pico de Águila",
+   "place": "Cali, Valle del Cauca, Colombia",
+   "kits": [
+    "models/ascenso/kit.json",
+    "models/picodeaguila/domingo.json",
+    "models/life/air.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 100,
+    "landmarks": 54,
+    "textured": 86,
+    "looks": 100,
+    "life": 100,
+    "moving": 78
+   },
+   "data": 88,
+   "km": 13.7,
+   "full": 0.9636363636363636,
+   "longest": 200.0,
+   "fresh": 0.7890909090909091,
+   "stale": 700.0,
+   "landmarks": 4.3698285922904825,
+   "landmarkGap": 3550.0,
+   "buildings": 805,
+   "textured": 0.8578246414341725,
+   "looks": 28,
+   "life": 0.16727272727272727,
+   "moving": 0.11636363636363636,
+   "emptyAt": [],
+   "staleAt": [],
+   "landmarkAt": [
+    0.0,
+    2850.0,
+    6950.0,
+    10400.0,
+    12000.0,
+    13450.0
+   ]
+  },
+  {
    "id": "glockner",
    "name": "Grossglockner",
    "place": "Salzburg, Austria",
@@ -6637,42 +6712,35 @@
    "name": "KM18",
    "place": "Cali, Valle del Cauca, Colombia",
    "kits": [
-    "models/ascenso/kit.json"
+    "models/ascenso/kit.json",
+    "models/km18/valle.json"
    ],
    "score": {
     "full": 100,
-    "fresh": 92,
+    "fresh": 100,
     "landmarks": 82,
-    "textured": 99,
+    "textured": 98,
     "looks": 100,
-    "life": 100,
-    "moving": 65
+    "life": 98,
+    "moving": 47
    },
-   "data": 91,
+   "data": 89,
    "km": 16.8,
    "full": 0.9910979228486647,
    "longest": 150.0,
-   "fresh": 0.6409495548961425,
-   "stale": 1300.0,
+   "fresh": 0.8011869436201781,
+   "stale": 1000.0,
    "landmarks": 6.535474993788679,
-   "landmarkGap": 4800.0,
-   "buildings": 5153,
-   "textured": 0.9908307992687623,
-   "looks": 14,
-   "life": 0.09792284866468842,
-   "moving": 0.09792284866468842,
+   "landmarkGap": 3350.0,
+   "buildings": 5204,
+   "textured": 0.9799536995549932,
+   "looks": 19,
+   "life": 0.0712166172106825,
+   "moving": 0.0712166172106825,
    "emptyAt": [],
    "staleAt": [
     [
-     1150.0,
-     1300.0
-    ],
-    [
-     8750.0,
-     1150.0
-    ],
-    [
-     3400.0,
+     8900.0,
      1000.0
     ]
    ],
@@ -6683,10 +6751,10 @@
     4450.0,
     4750.0,
     5800.0,
-    8100.0,
+    6250.0,
+    9250.0,
     10000.0,
-    15350.0,
-    16300.0,
+    13900.0,
     16650.0
    ]
   },
@@ -6746,60 +6814,6 @@
     18300.0,
     23300.0,
     23900.0
-   ]
-  },
-  {
-   "id": "london",
-   "name": "London",
-   "place": "London, Britain",
-   "kits": [
-    "models/nextregions/london.json",
-    "models/nextregions/britain.json",
-    "models/italia/kit.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 81,
-    "landmarks": 97,
-    "textured": 79,
-    "looks": 100,
-    "life": 100,
-    "moving": 94
-   },
-   "data": 93,
-   "km": 11.6,
-   "full": 1.0,
-   "longest": 0,
-   "fresh": 0.5579399141630901,
-   "stale": 2500.0,
-   "landmarks": 7.755477042946595,
-   "landmarkGap": 2200.0,
-   "buildings": 727,
-   "textured": 0.785669125988173,
-   "looks": 10,
-   "life": 0.14163090128755365,
-   "moving": 0.14163090128755365,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     5750.0,
-     2500.0
-    ],
-    [
-     3250.0,
-     1850.0
-    ]
-   ],
-   "landmarkAt": [
-    0.0,
-    750.0,
-    1600.0,
-    2600.0,
-    5100.0,
-    7050.0,
-    9500.0,
-    10200.0,
-    11250.0
    ]
   },
   {

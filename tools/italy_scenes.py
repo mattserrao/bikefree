@@ -17,7 +17,7 @@ KM18's polish rules on top (eased bends, the finish's roll-out, near-only detail
   npm run routes:build
 Distances (atM) are metres along the built GPX: the landmark lists below come from OSM's places (15 Dec 2026).
 """
-import copy, json, math, os, random, re, sys
+import copy, importlib, json, math, os, random, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SC = os.path.join(ROOT, 'routes', 'scenes')
@@ -353,8 +353,9 @@ def ghisallo():
     S['places']['trimM'] = 5.2
     S['preview'] = {'positionM': 7000, 'camera': 'chase'}
     # [finish pilot] Bellagio, Guello and Civenna as old streets, in the low sun of an October afternoon
-    old_town(S, [(3880, 4420), (8790, 9050), (11290, 11650)], seed=11, sun=(18, 234), baked='afternoon', colours={'top': '#3d6ea8', 'horizon': '#9ab0c4', 'sun': '#ffc88e', 'hemiSky': '#eadcc6', 'hemiGround': '#8f7c66'}, saturation=.92, air=.35, busy=[(BELLAGIO - 150, BELLAGIO + 240)])
-    return S
+    old_town(S, [(2970, 3216, ['stretta', 'bottega', 'alta', 'osteria', 'stretta', 'rimessa', 'loggia']), (3642, 3877, ['giardino', 'stretta', 'loggia', 'bottega', 'giardino', 'osteria']), (3880, 4420), (4423, 4600, ['loggia', 'giardino', 'stretta', 'rimessa', 'giardino', 'bottega']), (8790, 9050), (11290, 11650)], seed=11, sun=(18, 234), baked='afternoon', colours={'top': '#3d6ea8', 'horizon': '#9ab0c4', 'sun': '#ffc88e', 'hemiSky': '#eadcc6', 'hemiGround': '#8f7c66'}, saturation=.92, air=.35, busy=[(BELLAGIO - 150, BELLAGIO + 240)])
+    from ghisallo import dress      # [ghisallo treatment, 24 Dec 2026] the far shore, the villages, the storm of leaves, the chapel's square: tools/ghisallo/
+    return dress(S, dict(way=importlib.import_module('ghisallo.way').W, END=END, FIN=FIN, R=R, put=put, at=at, along=along))
 
 
 # ====================================================================================== Tre Cime

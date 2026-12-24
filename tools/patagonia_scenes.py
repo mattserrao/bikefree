@@ -115,7 +115,7 @@ def chalten():
 def castillo():
     ARB, JUN, DIA = 8570, 9000, 11200
     S, END, FIN, R = PT.scene('castillo', 'Cerro Castillo', 'Aysén, Chile',
-        'A short, hard climb on the Carretera Austral in the two weeks of the year when the mountains catch colour. From the tin roofs of the village, under the black turrets of Cerro Castillo, the road leaves the Río Ibáñez behind and works up through pastures full of bleached logs. Then the Devil’s Slope: hairpin on hairpin through red and gold lenga, the castle swinging in and out of view over your shoulder, until the trees shrink and you roll over the pass into the wind.', 18103, ['models/austral/castillo.json'],
+        'A short, hard climb on the Carretera Austral in the two weeks of the year when the mountains catch colour. Out of the tin roofs of the village the road lifts, and there it is at the end of it: Cerro Castillo, a crown of black turrets. Pastures and gold lenga first, then the old fire country, silver trunks and a chimney where a house stood. The Devil’s Slope climbs hairpin on hairpin through red woods until the trees bend, then lie flat, and a gust carries their last leaves over the road. Above that there is only grass, stones and wind, and cloud tearing open on the castle.', 18103, ['models/austral/castillo.json'],
         light='clear', air='clear', snow=(1450, 1080), palette={**GREEN, 'forest': '#a8582e', 'canopy': '#b0602e', 'grass': '#94985a', 'meadow': '#a8a25e'}, clouds=10, weather={'clear': 'Autumn sun', 'clouds': 'Cloud on the Castle', 'rain': 'First sleet'},
         sights=[sight('Cerro Castillo', -46.0628, -72.2063, 3200, 3400, share=.04)])
     S['sound'] = {'note': 'dogs and chainsaws in the village, a stream under the road, wind in dry leaves; woodpeckers on the hairpins', 'base': {'woods': .4, 'open': .35}}
@@ -140,7 +140,12 @@ def castillo():
     S['treeRows'] = [pole_row(600, 900, 'both', 10, 8), pole_row(1400, 1560, up(1450), 44), pole_row(2220, 2440, up(2300), 40), pole_row(5300, 5500, up(5400), 44), pole_row(7200, 7420, up(7300), 40), row(3300, 4300, 10, 'both', ('lengaoro0', 'lengaroja0'), 22), row(ARB - 300, ARB - 60, 9.5, 'both', ('lengaroja0', 'lengaoro0'), 14)]
     P += PT.parked(R, [(m, R.choice(('left', 'right'))) for m in (140, 176, 236, 280, 336, 388, 430, ARB - 24, ARB + 44, DIA - 36, DIA - 22, DIA + 34, FIN - 170, FIN - 156)])
     PT.fill(S, [(640, 4300, [('pt_ovejas', 12, 5), ('pt_lenas', 10, 4), ('pt_tronco', 13, 4)]), (4500, 8500, [('pt_tronco', 13, 4), ('pt_casab', 16, 10), ('pt_ovejas', 12, 5)]), (8700, 11100, [('pt_piedras', 10, 4), ('pt_lenas', 10, 4)]), (11300, 13400, [('pt_tronco', 11, 4), ('pt_piedras', 10, 4)]), (13400, 15400, [('pt_piedras', 10, 4), ('pt_refugio', 14, 9)])], 150)
-    S['finishView'].update(bearingDeg=265, side='left', liftM=16, pushM=12); S['preview'] = {'positionM': 11900, 'camera': 'chase'}; return S
+    S['finishView'].update(bearingDeg=265, side='left', liftM=16, pushM=12); S['preview'] = {'positionM': 11900, 'camera': 'chase'}
+    # [castillo treatment, 24 Dec 2026] each part of the ride has a file of its own (tools/castillo/<part>.py: apply(S, api)); its models: tools/castillo/kit.py, its ground: tools/castillo/ground.py
+    import importlib
+    S['kits'].append('models/castillo/castillo.json'); api = dict(END=END, FIN=FIN, put=put, pinned=pinned, row=row, things=things, pave=pave, PT=PT, up=up, dn=dn, R=random.Random(2675))
+    for part in ('peaks', 'valley', 'high'): importlib.import_module(f'castillo.{part}').apply(S, api)
+    return S
 
 
 # ====================================================================================== Ushuaia

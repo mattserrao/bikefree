@@ -14,6 +14,7 @@ import * as THREE from '../../../../vendor/three.js';
 import { anchor } from '../core/shader-patch.js';
 import { BRITAIN } from './kinds-britain.js';
 import { AUSTRALIA } from './kinds-australia.js';
+import { LEMAN } from './kinds-leman.js';
 import { releaseAfterUpload } from '../core/release.js';
 import { TUBE_KINDS, TUBE_SHOPS, wideVn, uprightVn } from './tube-houses.js';      // [hanoi treatment]
 import { CARIBBEAN, CARIBBEAN_SHOPS, wideCo, uprightCo } from './caribbean-blocks.js';      // [cartagena treatment]
@@ -96,6 +97,7 @@ Object.assign(KINDS, CARIBBEAN);
 Object.assign(KINDS, ANDES);      // [patios treatment, 23 Dec 2026] kinds-andes.js
 Object.assign(KINDS, BRITAIN);      // [london treatment, 23 Dec 2026] kinds-britain.js
 Object.assign(KINDS, AUSTRALIA);      // [sydney treatment, 23 Dec 2026] kinds-australia.js
+Object.assign(KINDS, LEMAN);      // [lavaux treatment, 24 Dec 2026] kinds-leman.js
 const SNOW = new THREE.Color('#eef2fa');
 let spread = false;      // ([tokyo treatment] spreadNames: no shop's name twice within 90 m)
 let snowy = 0;      // (a build in the snow: what faces up is white; set by the city being built)
