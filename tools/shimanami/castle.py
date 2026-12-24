@@ -45,4 +45,5 @@ def apply(S, api):
     fv = S['finishView']; k = P(*KEEP); f = M.at(28388); b = k - f; S['finishView'] = {**fv, 'bearingDeg': round(math.degrees(math.atan2(b[0], -b[1])) % 360), 'liftM': 7, 'pitchDeg': 5, 'pushM': 4, 'wideDeg': -13}
     S['raceDay']['flammeRouge'] = False      # (its red arch stood across the old street)
     S['pavedTown'] = [{'lat': q[0], 'lon': q[1], 'r': R_} for q, R_ in ((M.spot(25800), 640), (M.spot(26800), 640), (M.spot(27440), 250), (M.spot(27700, -330), 332))]
+    for b in S['boards']: b['front'] = True      # (they showed the coming rider their plain backs)
     S['noGantryM'] = [26780, {'start': 26130}]      # (their arches stood before the castle at the street's end)
