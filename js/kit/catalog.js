@@ -210,6 +210,10 @@ export const KIT_ITEMS = [
   { id: 'helmet-hajar', slot: 'helmet', name: "Hajar", how: 'Climb Jebel Jais from the first hairpin', unlock: [{ type: 'achievement', ids: ['jebeljais-climb'] }], color: '#e8623a' },
   { id: 'jersey-tundra', slot: 'jersey', name: "Autumn tundra", how: 'Finish at Polychrome Overlook', unlock: [{ type: 'achievement', ids: ['denali-stage'] }], a: '#a8322a', b: '#e0a23a', p: '#5a6f86', pattern: 'bands3' },
   { id: 'gloves-pretty', slot: 'gloves', name: "Pretty Rocks", how: 'Ride over Sable Pass and the Pretty Rocks bridge', unlock: [{ type: 'achievement', ids: ['denali-road'] }], color: '#c98a5a' },
+  // [venice, 24 Dec 2026] Burano's house fronts, a gondolier's stripes, the masks' gold
+  { id: 'jersey-burano', slot: 'jersey', name: 'Burano', how: 'Finish in St Mark’s Square in Venice', unlock: [{ type: 'achievement', ids: ['venice-stage'] }], a: '#e0405a', b: '#1f9fb0', p: '#f4c23a', pattern: 'hoops' },
+  { id: 'socks-gondolier', slot: 'socks', name: 'Gondolier', how: 'Ride past the five great sights of Venice', unlock: [{ type: 'achievement', ids: ['venice-canalazzo'] }], color: '#c8282f' },
+  { id: 'glasses-carnevale', slot: 'glasses', name: 'Carnival gold', how: 'Ride to Burano’s leaning tower and back over the lagoon', unlock: [{ type: 'achievement', ids: ['venice-laguna'] }], color: '#d9a82f' },
   { id: 'jersey-boka', slot: 'jersey', name: "Boka", how: 'Finish in Njeguši', unlock: [{ type: 'achievement', ids: ['kotor-stage'] }], a: '#1f4f7a', b: '#f2e8d4', p: '#b8482e', pattern: 'sash' },
   { id: 'socks-serpentine', slot: 'socks', name: "Serpentine", how: 'Climb the twenty-five hairpins from Kotor', unlock: [{ type: 'achievement', ids: ['kotor-climb'] }], color: '#1f4f7a' },
   { id: 'jersey-sailcloth', slot: 'jersey', name: "Sailcloth", how: 'Finish on Bacon Hill', unlock: [{ type: 'achievement', ids: ['skaneateles-stage'] }], a: '#f2efe6', b: '#1f4f8a', p: '#c8322a', pattern: 'sash' },

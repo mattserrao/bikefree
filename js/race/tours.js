@@ -116,6 +116,10 @@ export const TOURS = [
   { id: 'tour-desert-tea-tundra', name: 'Desert, Tea and Tundra', where: 'The Emirates, Sri Lanka and Alaska · three climbs on three kinds of planet', region: 'World Classics', image: 'routes/places/nuwaraeliya.webp', field: { size: 30, mode: 'teams' },
     stages: [{ item: 'builtin-park-jebeljais', name: 'Jebel Jais', sub: 'The queen stage: 1,500 m up through bare rock' }, { item: 'builtin-park-nuwaraeliya', name: 'Tea Country', sub: 'Past the waterfalls and up through the tea' },
       { item: 'builtin-park-denali', name: 'Denali Park Road', sub: 'Gravel over Sable Pass to Polychrome, in autumn red' }] },
+  // [venice, 24 Dec 2026] owner: "New tour of water cities": four cities that live by their water, Venice last
+  { id: 'tour-water-cities', name: 'Tour of the Water Cities', where: 'Vietnam, Australia, Britain and Italy · a lake, a harbour, a river and a lagoon', region: 'World Classics', image: 'routes/places/venice.webp', field: { size: 30, mode: 'teams' },
+    stages: [{ item: 'builtin-park-hanoi', name: 'Hanoi', sub: 'A fast lap of West Lake as the lights come on' }, { item: 'builtin-park-sydney', name: 'Sydney', sub: 'Over the harbour bridge and home by the wharves' },
+      { item: 'builtin-park-london', name: 'London', sub: 'Along the Thames' }, { item: 'builtin-park-venice', name: 'Venice and Burano', sub: 'The queen stage: over the lagoon at sunrise, to St Mark’s Square' }] },
   // [france, 15 Dec] (owner: "Alp is stage 3, and a flat, fast finish is stage 4"; "1. Ventoux 2. Include Montmartre 3. Yes. Keep it"
   // — the Alpine tour stays beside it) the cobbles, the white mountain, the 21 bends, Paris
   { id: 'tour-legendes', name: 'Tour des Légendes', where: 'France · cobbles, two mountains and Paris', region: 'France', image: 'routes/places/paris.webp', field: { size: 30, mode: 'teams' },

@@ -20,7 +20,10 @@ def dress(S):
     S['treeRows'] = [{'fromM': m(a), 'toM': m(b), 'everyM': e, 'lateralM': l, 'sides': 'right', 'species': sp, 'gap': .06, **o} for a, b in ((L_.GI + 20, 8318), (10672, L_.H_GI - 20)) for e, l, sp, o in ((13, 12.6, ['cipresso0', 'cipresso1'], {}), (34, 26, ['pinodom0', 'pinodom1'], {'latToM': 64}))]
     S['paving'] = [{'fromM': 0, 'toM': END, 'reachM': 30, 'color': '#b3a892', 'pattern': 'plain', 'cellM': 5, 'mesh': False}]
     S['cityBlocks'] = {'dusk': .3, 'streetLight': 1, 'live': True, 'zones': [], 'areas': []}; S['streetFurniture'] = False
-    S['finishView'] = {**FINISH_VIEW}; S['preview'] = {'positionM': 3600, 'camera': 'chase'}
+    S['description'] = 'Along the lamplit Grand Canal, over the Rialto and past St Mark’s, out across the lagoon at sunrise to Burano’s painted houses, and home to a carnival finish.'
+    from region_kit import sight; from .plan import ll, off
+    S['sights'] = [sight(n, *(round(float(v), 6) for v in ll(*p)), topM=t, wideM=w) for n, p, t, w in (('Rialto Bridge', plan.at(land.RIALTO), 16, 50), ('Santa Maria della Salute', (-338, -347), 62, 78), ('The bell tower of St Mark’s', (0, 2), 98, 14), ('St Mark’s Basilica', (62, 62), 40, 60), ('The Doge’s Palace', (106, -114), 28, 74), ('Burano’s leaning tower', (3346, 2790), 48, 9))]
+    S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 98, 'side': 'left', 'liftM': 3, 'pitchDeg': 4, 'clearM': 60}; S['preview'] = {'positionM': 3600, 'camera': 'chase'}
     api = dict(END=END, FIN=FIN, m=m)
     import importlib
     for part in ('road', 'city', 'life'):
