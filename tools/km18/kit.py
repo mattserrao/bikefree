@@ -227,8 +227,12 @@ def talud(far):      # grass over the footbridge's bank, which is bare concrete-
         a, b, c, d = (np.array(v, float) for v in (T[i], T[(i + 1) % 4], U[(i + 1) % 4], U[i])); N = np.cross(b - a, d - a); N /= np.linalg.norm(N); N *= 1 if N[1] > 0 else -1; g = [[(a * (1 - u) + b * u) * (1 - v) + (d * (1 - u) + c * u) * v + N * (o + (.12 * r.random() if 0 < u < 1 and 0 < v < 1 else 0)) for u in np.linspace(0, 1, n + 1)] for v in np.linspace(0, 1, n + 1)]
         for p in range(n):
             for q in range(n): m.quad(g[p][q], g[p + 1][q], g[p + 1][q + 1], g[p][q + 1], cols[(p * 3 + q * 5 + i) % 4], both=True)
-    for y0, y1, c in ((-1.6, .5, '#24569c'), (.5, .8, '#c5302b'), (.8, 4.45, '#e6b24a')):      # the face at the road, a retaining wall: washed in ochre over a blue foot
-        w = lambda y: 11.0 - (y + 1.6) / 6.22 * 7.75; m.quad((-8.72, y0, w(y0)), (-8.72, y0, -w(y0)), (-8.72, y1, -w(y1)), (-8.72, y1, w(y1)), c, both=True)
+    # the face at the road, a battered retaining wall: ochre over a blue foot; its two flanks go under the grass too
+    S = [(-6.32, -1.5, 3.24, 6.7), (-6.32, 1.2, 3.24, 3.3), (-7.86, 2.98, 3.24, 3.3), (-8.82, 4.7, 3.24, 3.3)]; q = lambda i, w0, i1, w1, c: m.quad((S[i][0], S[i][1], w0), (S[i][0], S[i][1], -w0), (S[i1][0], S[i1][1], -w1), (S[i1][0], S[i1][1], w1), c, both=True)
+    q(0, 3.24, 1, 3.24, '#24569c'); q(1, 3.24, 2, 3.24, '#e0a63a'); q(2, 3.24, 3, 3.24, '#e0a63a'); m.box(-6.3, 1.12, 0, .1, .2, 6.5, '#c5302b')
+    for s in (-1, 1):
+        L = [(-6.30, -1.5, 6.72), (-7.84, -1.5, 8.86), (-8.80, -1.5, 11.0)]; H = [(-6.30, 1.26, 3.26), (-7.84, 3.0, 3.26), (-8.80, 4.72, 3.26)]; g = lambda p: (p[0], p[1], s * p[2]); m.quad(g((-6.30, -1.5, 3.2)), g(L[0]), g(H[0]), g(H[0]), cols[0], both=True)
+        for i in (0, 1): m.quad(g(L[i]), g(L[i + 1]), g(H[i + 1]), g(H[i]), cols[i + 1], both=True)
     if far < 2:
         for i in (0, 2, 3):
             for _ in range(9 if far == 0 else 4):

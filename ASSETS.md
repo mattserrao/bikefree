@@ -2678,7 +2678,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `kv_musica` | km18/valle.json | 732 / 444 / 444 | routes/scenes/km18.json |
 | `kv_perezoso` | km18/valle.json | 1846 / 1318 / 718 | routes/scenes/km18.json |
 | `kv_porteria` | km18/valle.json | 304 / 200 / 76 | routes/scenes/km18.json |
-| `kv_talud` | km18/valle.json | 7260 / 828 / 24 | routes/scenes/km18.json |
+| `kv_talud` | km18/valle.json | 7294 / 862 / 58 | routes/scenes/km18.json |
 | `kv_tinto` | km18/valle.json | 1134 / 780 / 556 | routes/scenes/km18.json |
 | `mv_balloon_a` | life/air.json | 3932 / 1348 / 458 | js/world/toolbox/life/map-life.js |
 | `mv_balloon_b` | life/air.json | 3932 / 1348 / 458 | js/world/toolbox/life/map-life.js |
@@ -5130,7 +5130,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `relief` | amount, drama, sharpen, gullyM, depth, clearM, peaks, spires, lakeBedM | [scenery] how the mountains are cut, baked into the height grid by tools/relief.py: gullies (amount, gullyM, depth), drama (how much taller what stands over the road is), sharpen (the real ridges and valleys), clearM [none, all] from the road | 59 |
 | `snowfield` | amount, dirt | [visual review, round 3] snowfields near the road: wind ripples, sun cups, melt streaks, dirty rims, rock through (off unless set) | 2 |
 | `rocks` | kind, amount, sizeM, veg, color, crags, clear, cutFace, lichen, faces | [shared rocks] what steep ground is made of: kind (karst, bedded, granite, gneiss, schist, volcanic), amount, sizeM, veg (grass on its ledges), crags (the stones standing out of it, toolbox/landscape/crags.js; 0: none) | 86 |
-| `homes` | set, kit, place, villages, fields, map, yards, walls, trims, seed, wear, skip | [building sets] a region's own free-standing houses, sheds, yards and village pieces (tools/blender/homes, models/homes): set: patagonia; place: [{ asset, atM, side, offM, turn?, paint? }]; villages: [{ fromM, toM, sides?, setbackM?, houses?, centre?: [ids], … | 91 |
+| `homes` | set, kit, place, villages, fields, map, yards, walls, trims, seed, wear, skip, yardFlat | ([km18 treatment] yardFlat: a yard's fence, gate and sheds only where the ground lies within so many m of the house's floor) [building sets] a region's own free-standing houses, sheds, yards and village pieces (tools/blender/homes, models/homes): set: patagon… | 91 |
 | `oldTown` | kit, stretches, seed, walls, busy, trims, under, wear, open, strings, things, sky, bounce, reachM, thinShadow | [finish pilot] ([paris treatment] thinShadow: the sun's maps draw the houses in their plainer models) an old street closed on both sides: stretches: [{ fromM, toM, sides?, houses?, roadM (half the road), walkM, gaps: [[fromM, toM, side]], slabs: false keeps t… | 37 |
 | `look` |  | cartoon look: "gentle" (the standard) \| "bold" | 6 |
 | `suite` | kit, clouds, trees, treesNote, vergeCards, note | [suite] the common scenery suite (as CNY, SKAN, Endless): kit "common" — no cartoon look, the shared sky dome, surface detail on ground and road, trees: { pack model → common kit species }, vergeCards: { density, tint, flowers } soft grass cards along the ver… | 102 |

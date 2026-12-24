@@ -1,6 +1,6 @@
 """Who is about on a Sunday morning: neighbours on the pavements of the three barrio streets and at a few corners, children with kites; no crowd, nobody cheering, nothing that drives."""
 SKIN = ['#c98f5e', '#b57a4c', '#8a5a3c', '#d6a070', '#6f4630', '#dcab7c']
-SHIRTS = ['#f4f1e8', '#e0b23c', '#2f6fa8', '#c23b2e', '#3f9a6a', '#e79aa6', '#23262d', '#d97a3a', '#7fb0c9', '#8a5aa0']
+SHIRTS = ['#f4f1e8', '#e0b23c', '#2f6fa8', '#c23b2e', '#3f9a6a', '#e79aa6', '#23262d', '#5b8f7a', '#7fb0c9', '#8a5aa0']
 
 
 def crowds(S):
