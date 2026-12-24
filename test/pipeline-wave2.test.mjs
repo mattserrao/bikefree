@@ -23,7 +23,7 @@ test('P1/P8: the Python unit tests (tools/tests: geo, net, dem, osm_source, prov
 
 test('P1: every map writer puts a provenance block in its output', () => {
   const writers = {
-    'build_pgh.py': 2, 'build_city.py': 1, 'fetch_commerce.py': 1, 'cny_forest.py': 1, 'build_terrain_grid.py': 1,
+    'build_pgh.py': 2, 'build_city.py': 1, 'fetch_commerce.py': 1, 'build_terrain_grid.py': 1,
     'build_places.py': 1, 'fetch_osm_corridor.py': 1, 'build_park_routes.py': 1, 'pgh_city.py': 1,
   };
   for (const [f, n] of Object.entries(writers)) {

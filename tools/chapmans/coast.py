@@ -14,9 +14,11 @@ def apply(S, api):
         out = 1 if sd == 'right' else -1
         for i, c in enumerate(kinds):
             a = i * 2.4 + R.uniform(-.4, .4); r = 0 if not i else {'a': 5.6, 'b': 4.8, 'c': 4.6, 'd': 7.0, 'e': 4.4}[c] * k * R.uniform(.9, 1.15); mm, ll = m + r * math.cos(a), l + r * math.sin(a) * .9; s = k * R.uniform(.88, 1.12)
-            if ll > 7.4 + 2.2 * s * (1 if c in 'ce' else 1.7): put(f'cp_round_wornrock{c}', mm, sd, ll, scale=round(s, 2), rot=R.randrange(360), y=round(-(.25 + .055 * min(ll, 24)) * s * (1.2 if sd == 'right' else 1.0) * (.5 if c in 'ce' else 1), 2), clearM=round(3 * k, 1), overRoad=True)
+            if ll > 7.4 + 2.2 * s * (1 if c in 'ce' else 1.7): put(f'cp_kransround_wornrock{c}', mm, sd, ll, scale=round(s, 2), rot=R.randrange(360), y=round(-(.25 + .055 * min(ll, 24)) * s * (1.2 if sd == 'right' else 1.0) * (.5 if c in 'ce' else 1), 2), clearM=round(3 * k, 1), overRoad=True)
     # ---- km 15.4 to 17.5: boulder country, a heap every few turns of the pedals, one split over the other
     for i, m in enumerate(range(15420, 17480, 74)): big(m + R.uniform(-16, 16), 'right', (14, 18, 13.5, 21)[i % 4], ('acbec', 'dbcce', 'bcaec', 'dacbe')[i % 4], (1.0, 1.2, 1.1, 1.3)[(i * 3) % 4])
+    for i, m in enumerate(range(15080, 17500, 118)): big(m + R.uniform(-20, 20), 'right', 10.8, ('bce', 'cec', 'ace')[i % 3], (.95, 1.15, .85)[i % 3])
+    for i, m in enumerate((6170, 6330, 6700, 7690, 7930, 8230, 21380, 21500, 5946, 5966)): big(m, 'right', 10.8, ('ace', 'bce', 'cce')[i % 3], (.9, 1.05, .85)[i % 3])
     for i, m in enumerate(range(15450, 17480, 128)): big(m + R.uniform(-20, 20), 'left', (15, 19, 16)[i % 3], ('bcec', 'dace', 'abcc')[i % 3], (1.0, 1.15, .95)[i % 3])
     for i, m in enumerate(range(15480, 17450, 96)): big(m, 'right', 34 + 9 * (i % 3), ('dbc', 'dac', 'dbb')[i % 3], 1.7 + .3 * (i % 2))
     # ---- km 17.5 to 19.3: groves of milkwood and pine between which the peaks stand

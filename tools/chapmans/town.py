@@ -14,7 +14,7 @@ def apply(S, api):
     M, END, R = api['M'], api['END'], api['R']; street = S['avenue']['streets']; mouth = lambda a, b, sd: any(q['side'] == sd and a - q['hw'] - 1.5 < q['s'] < b + q['hw'] + 1.5 for q in street)
     old = {'za_strooka', 'za_strookb', 'za_strookc', 'za_tuinmuur', 'za_tuinmuurb', 'za_tuinmuurc', 'za_villaa', 'za_villab', 'za_villac', 'za_woonstel', 'za_woonstelb', 'za_reling', 'za_lamp', 'za_palmrock', 'za_sambreel', 'za_benk', 'za_speelplek', 'za_kar', 'za_karb', 'za_bakkie', 'za_kraam', 'za_vlag'}
     drop(S, lambda a, m, sd: m > CITY and a in old)
-    import finish; finish.HOMES_ON.add('chapmans'); S['homes'] = {'set': 'cape', 'map': [[0, CITY]], 'seed': 843}
+    import finish; finish.HOMES_ON.add('chapmans'); S['homes'] = {'set': 'cape', 'map': [[0, CITY]], 'seed': 843, 'villages': [{'fromM': 9570, 'toM': 10230, 'setbackM': 15, 'yards': True}, {'fromM': 10840, 'toM': 11470, 'setbackM': 15, 'yards': True}, {'fromM': 11600, 'toM': 13900, 'setbackM': 17, 'sheds': .3}]}
     fill = []
     def houses(a, b, sd, kind, widths, gap, back):      # one after another, none over a street's mouth
         s, k = a, 0

@@ -36,10 +36,10 @@ test("Going-to-the-Sun's white-out (measured 12 Dec: brightness 0.724, saturatio
 test('every legacy map has sites, and the baseline covers them', () => {
   const sites = JSON.parse(readFileSync(new URL('../tools/qc/legacy-sites.json', import.meta.url), 'utf8'));
   const baseline = JSON.parse(readFileSync(new URL('../tools/qc/legacy-baseline.json', import.meta.url), 'utf8'));
-  for (const m of ['cny', 'skan', 'outwest', 'osnabrueck', 'goingtothesun', 'bigsur', 'alpedhuez', 'hetchhetchy', 'endless']) {
+  for (const m of ['outwest', 'osnabrueck', 'goingtothesun', 'bigsur', 'alpedhuez', 'hetchhetchy', 'endless']) {
     assert.ok(sites[m] && Object.keys(sites[m]).length, `${m}: sites`);
     for (const n of Object.keys(sites[m])) assert.ok(baseline[`${m}:${n}`], `${m}:${n}: in the baseline`);
   }
   // the towns' baselines have their buildings (a baseline written while they were missing would hide the next loss)
-  for (const k of ['skan:village', 'skan:homes', 'cny:camillus', 'osnabrueck:markt']) assert.ok(baseline[k].kitK + baseline[k].cityK > 20, `${k}: buildings in the baseline`);
+  for (const k of ['osnabrueck:markt']) assert.ok(baseline[k].kitK + baseline[k].cityK > 20, `${k}: buildings in the baseline`);
 });

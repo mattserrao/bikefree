@@ -36,7 +36,7 @@ def apply(S, api):
     S['mountainRoad']['guardwalls'] = [g for g in S['mountainRoad']['guardwalls'] if g['fromM'] < 24000]
     for g in S['mountainRoad']['guardwalls']: g.update(minRunM=18, toM=min(g['toM'], 21640))
     S['verge']['rails'] = False; S['streetFurniture'] = False
-    S['andenes']['zones'] = [[9700, 10900]]; S['paving'] = [q for q in S['paving'] if q['toM'] < 14000]
+    S['andenes'].update(zones=[], streetsM=0); S['paving'] = [q for q in S['paving'] if q['toM'] < 14000 and q.get('pattern') != 'slab' or q['toM'] < 100]
     sand = lambda a, b, r: {'fromM': a, 'toM': b, 'reachM': r, 'color': '#ecdcba', 'pattern': 'plain', 'cellM': 5}
     S['paving'] += [sand(22985, 23935, 118)]
     S['groundMesh'].update(easeM=[8, 24])

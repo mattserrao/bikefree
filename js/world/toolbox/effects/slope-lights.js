@@ -1,0 +1,23 @@
+// A string of small lights on a mountainside by night: skiers going up by the light of their headlamps, each with its pool on the snow. [lofoten treatment, 24 Dec 2026]
+//
+//   scene "slopeLights": [{ "fromM", "toM": the ride's metres where they are drawn, "path": [[metres along, metres right of the road's middle (− left)], …]: their track, on the ground, "count": 6, "gapM": 9, "mps": how fast they climb, .9, "color": "#ffe2b0", "size": 1, "k": brightness, 1 }]
+//   const L = new SlopeLights(parent, list, { frameAt, heightAt })      L.tick(dt, camera) · L.dispose()
+// Two draws for each string. A light is never smaller than a couple of pixels, so it stays a point far off. Off unless a scene asks.
+import * as THREE from '../../../../vendor/three.js';
+
+/** the point d metres along a track of [x, y, z] corners, there and back again        pure */
+export function along(track, d) { const L = []; let sum = 0; for (let i = 1; i < track.length; i++) { const q = Math.hypot(...track[i].map((v, j) => v - track[i - 1][j])); L.push(q); sum += q; } let u = ((d % (2 * sum)) + 2 * sum) % (2 * sum); if (u > sum) u = 2 * sum - u; for (let i = 0; i < L.length; i++) { if (u <= L[i] || i === L.length - 1) { const k = L[i] ? Math.min(1, u / L[i]) : 0; return track[i].map((v, j) => v + (track[i + 1][j] - v) * k); } u -= L[i]; } return track[0]; }
+
+export class SlopeLights {
+  constructor(parent, list, { frameAt, heightAt, where = null }) {
+    this.group = new THREE.Group(); this.group.name = 'Lights on the slope'; parent.add(this.group); this.t = 0; this.where = where; this.s = 0; this.sets = [];
+    for (const c of list || []) {
+      const o = { count: 6, gapM: 9, mps: .9, color: '#ffe2b0', size: 1, k: 1, ...c }, track = []; for (let i = 0; i < o.path.length; i++) { const [m, r] = o.path[i], n = i ? 6 : 1, [m0, r0] = o.path[Math.max(0, i - 1)]; for (let j = 1; j <= n; j++) { const k = j / n, f = frameAt(m0 + (m - m0) * k), q = r0 + (r - r0) * k, x = f.x - f.fz * q, z = f.z + f.fx * q; track.push([x, heightAt(x, z), z]); } }
+      const make = (flat) => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const a = new THREE.InstancedBufferAttribute(new Float32Array(o.count * 4), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aP', a); g.instanceCount = o.count;
+        const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, polygonOffset: flat, polygonOffsetFactor: -6, polygonOffsetUnits: -6, uniforms: { uC: { value: new THREE.Color(o.color).multiplyScalar(o.k * (flat ? .16 : 1.6)) }, uS: { value: o.size } }, vertexShader: `#include <common>\n#include <logdepthbuf_pars_vertex>\nattribute vec4 aP; uniform float uS; varying vec2 vQ; void main(){ vQ = position.xy; ${flat ? 'gl_Position = projectionMatrix * viewMatrix * vec4(aP.xyz + vec3(position.x * 3.6, aP.w * position.y * 3.6 + .25, position.y * 3.6) * uS, 1.);' : 'vec4 v = viewMatrix * vec4(aP.xyz, 1.); v.xy += position.xy * uS * max(.42, -v.z * .0034); gl_Position = projectionMatrix * v;'}\n#include <logdepthbuf_vertex>\n}`, fragmentShader: `#include <common>\n#include <logdepthbuf_pars_fragment>\nuniform vec3 uC; varying vec2 vQ; void main(){\n#include <logdepthbuf_fragment>\nfloat d = dot(vQ, vQ), a = max(0., 1. - d); gl_FragColor = vec4(uC * (${flat ? 'a * a' : 'pow(a, 6.) * 2.4 + a * a * .35'}), 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` })); m.frustumCulled = false; m.renderOrder = flat ? 4 : 7; m.name = flat ? 'Headlamp pools' : 'Headlamps'; this.group.add(m); return { m, a }; };
+      this.sets.push({ o, track, heightAt, lamp: make(false), pool: make(true) });
+    }
+  }
+  tick(dt, camera) { this.t += dt; const c = camera?.position, s = this.s = (c && this.where ? this.where(c) : null) ?? this.s; for (const q of this.sets) { const { o, track, lamp, pool } = q, on = s >= o.fromM && s <= o.toM; lamp.m.visible = pool.m.visible = on; if (!on) continue; for (let i = 0; i < o.count; i++) { const d = 20 + this.t * o.mps + i * o.gapM * (1 + .25 * Math.sin(i * 2.7)), [x, , z] = along(track, d), [x2, , z2] = along(track, d + 3.5), y = q.heightAt(x, z), y2 = q.heightAt(x2, z2); lamp.a.setXYZW(i, x, y + 1.7, z, 0); pool.a.setXYZW(i, x2, y2, z2, (q.heightAt(x2, z2 + 2) - q.heightAt(x2, z2 - 2)) / 4); } lamp.a.needsUpdate = pool.a.needsUpdate = true; } }
+  dispose() { for (const { lamp, pool } of this.sets) for (const { m } of [lamp, pool]) { m.geometry.dispose(); m.material.dispose(); } this.group.removeFromParent(); }
+}

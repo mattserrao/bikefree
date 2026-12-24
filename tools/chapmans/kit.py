@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Chapman's Peak's own models, in numpy, in the placed models' format, three levels each; front −z.
-  cp_cut_wornrock a-d: 10.9 m of the cutting: grey granite below, then level beds of maroon and ochre sandstone, the same beds in every piece, so that they run on from one to the next · cp_roof_wornrock a b, cp_hang_wornrock: the half-tunnel, the road at z 0, the wall at +z
-  cp_tier_wornrock a b: the same rock further up · cp_round_wornrock a-d: round granite · cp_whale · cp_seal_wornrock · cp_sailwing: a paraglider · cp_pool_wornrock: a tidal pool
+  cp_kranscut_wornrock a-d: 10.9 m of the cutting: grey granite below, then level beds of maroon and ochre sandstone, the same beds in every piece, so that they run on from one to the next · cp_kransroof_wornrock a b, cp_kranshang_wornrock: the half-tunnel, the road at z 0, the wall at +z
+  cp_kranstier_wornrock a b: the same rock further up · cp_kransround_wornrock a-d: round granite · cp_whale · cp_kransseal_wornrock · cp_sailwing: a paraglider · cp_kranspool_wornrock: a tidal pool
   python3 tools/chapmans/kit.py      → models/chapmans/coast.json"""
 import gzip, json, math, os, sys
 import numpy as np
@@ -171,7 +171,7 @@ def pool(far):      # a tidal pool: a low sea wall round still water, steps at t
     return m
 
 
-KIT = {**{f'cp_cut_wornrock{c}': cut(40 + i) for i, c in enumerate('abcd')}, 'cp_roof_wornrocka': gallery(51), 'cp_roof_wornrockb': gallery(52), 'cp_hang_wornrock': gallery(53, .6), 'cp_tier_wornrocka': crag(61), 'cp_tier_wornrockb': crag(62, 24, 1.8, 12), **{f'cp_round_wornrock{c}': boulder(70 + i, *q) for i, (c, q) in enumerate(dict(a=(3.6, 2.7, 3.1), b=(2.6, 2.7, 2.4), c=(1.7, 1.1, 1.4), d=(5.0, 3.1, 3.7), e=(.95, .65, .8)).items())}, 'cp_whale': whale, 'cp_seal_wornrock': seals, 'cp_sailwing': wing, 'cp_sailwingb': lambda f: wing(f, '#2f9fb4', '#f2b92e'), 'cp_pool_wornrock': pool}
+KIT = {**{f'cp_kranscut_wornrock{c}': cut(40 + i) for i, c in enumerate('abcd')}, 'cp_kransroof_wornrocka': gallery(51), 'cp_kransroof_wornrockb': gallery(52), 'cp_kranshang_wornrock': gallery(53, .6), 'cp_kranstier_wornrocka': crag(61), 'cp_kranstier_wornrockb': crag(62, 24, 1.8, 12), **{f'cp_kransround_wornrock{c}': boulder(70 + i, *q) for i, (c, q) in enumerate(dict(a=(3.6, 2.7, 3.1), b=(2.6, 2.7, 2.4), c=(1.7, 1.1, 1.4), d=(5.0, 3.1, 3.7), e=(.95, .65, .8)).items())}, 'cp_whale': whale, 'cp_kransseal_wornrock': seals, 'cp_sailwing': wing, 'cp_sailwingb': lambda f: wing(f, '#2f9fb4', '#f2b92e'), 'cp_kranspool_wornrock': pool}
 
 if __name__ == '__main__':
     A = {}

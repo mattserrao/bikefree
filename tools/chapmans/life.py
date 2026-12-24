@@ -79,7 +79,7 @@ def apply(S, api):
     # ---- wings over the promenade, seals on their rock at Hout Bay, the pool
     pin = lambda a, s, l, y, rot=0, k=1: P.append({'asset': a, **dict(zip(('lat', 'lon'), M.spot(s, l))), 'rot': rot, 'pinned': True, 'overRoad': True, 'yAbs': y, 'scale': k, 'keep': True})
     for i, (s, l, y) in enumerate(((28560, -70, 34), (28680, 46, 62), (28830, -52, 22), (29060, -96, 48), (25300, 120, 150), (25560, 150, 175))): pin(('cp_sailwing', 'cp_sailwingb')[i % 2], s, l, y, R.randrange(360), 1.35)
-    pin('cp_seal_wornrock', 10648, -84, .1, 30, 1.6); pin('cp_pool_wornrock', 23765, -112, 0, 20, 1)
+    pin('cp_kransseal_wornrock', 10648, -84, .1, 30, 1.6); pin('cp_kranspool_wornrock', 23765, -112, 0, 20, 1)
     import math
     from .ground import PEAK
     A = M.at(10615); v = [float(q) for q in M.xy(*PEAK)]; u = math.hypot(v[0] - A[0], v[1] - A[1]); d = ((v[0] - A[0]) / u, (v[1] - A[1]) / u)      # (moored boats in the water before the peak: metres towards it, metres aside)
