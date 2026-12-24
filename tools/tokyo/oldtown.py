@@ -37,7 +37,10 @@ def apply(S, api):
     def trees(rows):
         o = []
         for q in rows:
-            if 'ring' in q or q.get('fromM') is None: o.append(q); continue
+            if 'ring' in q:
+                if not any(A - 5 < f[0] < B + 6 and abs(f[1]) < 14 for f in (M.find(*M.xy(*v)) for v in q['ring'])): o.append(q)
+                continue
+            if q.get('fromM') is None: o.append(q); continue
             for a, b in ((A - 5, B + 6), (G0 - 8, G1 + 6)):
                 if q['fromM'] < b and q['toM'] > a:
                     if q['fromM'] < a - 6: o.append({**q, 'toM': a})
@@ -92,7 +95,7 @@ def apply(S, api):
             if sd < 0 and SQUARE - 17 < m < SQUARE + 17: continue
             if clear(q) and not clash(q): boxes.append(q); at('ot_wall', p, f); n['wall'] = n.get('wall', 0) + 1
     # ---- the square: the dancers' tower, dancers in two rings, houses and stalls round it
-    c = np.array(M.off(SQUARE, -(EDGE + 12.5)), float); o = unit(np.array(M.off(SQUARE, 0), float) - c); t = np.array([-o[1], o[0]]); at('ot_tower', c, o); here = []
+    c = np.array(M.off(SQUARE, -(EDGE + 10.4)), float); o = unit(np.array(M.off(SQUARE, 0), float) - c); t = np.array([-o[1], o[0]]); at('ot_tower', c, o); here = []
     for i in range(11): here.append({'x': c[0], 'z': c[1], 'r': 4.6, 'w': .11, 'a': round(i / 11 * 6.2832, 3), 'turn': 0, 'clip': 'wave' if i % 3 else 'clap'})
     for i in range(16): here.append({'x': c[0], 'z': c[1], 'r': 6.9, 'w': -.085, 'a': round(i / 16 * 6.2832 + .2, 3), 'turn': 3.1416, 'clip': ('clap', 'wave', 'cheer')[i % 3]})
     for k, l in enumerate((-10.2, -3.4, 3.4, 10.2)): a = ('ot_h7', 'ot_h2', 'ot_h1', 'ot_h0')[k]; at(a, c - o * 13.4 + t * l * 1.02, o, paint=CLOTH[(k * 3) % 9])
@@ -123,15 +126,19 @@ def apply(S, api):
     m, w = M.find(*PAGODA)[:2]; spot = lambda p, r, k, col='#ffcf98': (lambda f: CB['lightSpots'].append({'atM': round(float(f[0]), 1), 'side': 'left' if f[1] < 0 else 'right', 'lat': round(abs(float(f[1])), 1), 'r': r, 'p': k, 'color': col}))(M.find(*p)[:2])
     for e in (-26, -12): spot(PAGODA + U * e, 26, .6)
     spot(PAGODA, 34, .6); spot(c, 26, .75, '#ffb98a')
-    S['skyLanterns'] = {'fromM': 1890, 'toM': 2190, 'count': 420, 'areas': [{'x': round(float((PAGODA + U * 26)[0]), 1), 'z': round(float((PAGODA + U * 26)[1]), 1), 'r': 52}, {'x': round(float(c[0]), 1), 'z': round(float(c[1]), 1), 'r': 16}], 'y': round(float(M.y(2060)), 1), 'highM': 130, 'mps': 2.3, 'size': 1.05}
+    S['skyLanterns'] = {'fromM': 1700, 'toM': 2180, 'count': 760, 'areas': [{'x': round(float((PAGODA + U * 26)[0]), 1), 'z': round(float((PAGODA + U * 26)[1]), 1), 'r': 52}, {'x': round(float(c[0]), 1), 'z': round(float(c[1]), 1), 'r': 16}], 'y': round(float(M.y(2060)), 1), 'highM': 135, 'mps': 3.0, 'size': 1.15}
     # ---- the bamboo: four rows a side, their heads together over the road; lamps in the ground
     for sd in (-1, 1):
         for row, (l, step) in enumerate(((1.3, 3.1), (3.2, 3.6), (5.6, 4.4), (8.6, 5.6))):
             m = G0 + 3 + R.random() * 3 + row
             while m < G1 - 2:
-                k = R.randrange(3); lat = 5.8 + l + R.uniform(-.5, .5); p = np.array(M.off(m, sd * lat), float)
+                k = R.randrange(3) if row > 1 else 3 + R.randrange(2); lat = 5.8 + l + R.uniform(-.5, .5); p = np.array(M.off(m, sd * lat), float)
                 if not any(C.inside(p[0], p[1], w) for w in api.get('water', [])): put(f'ot_take{k}', m, sd, lat, .2, rot=R.uniform(-28, 28), scale=round(R.uniform(.88, 1.15), 2))
                 m += step * R.uniform(.8, 1.2)
         for i, m in enumerate(np.arange(G0 + 6 + (sd > 0) * 4, G1 - 2, 8.5)): put('ot_spot', m, sd, 6.5, .1)
         T['fences'].append({'fromM': G0 + 2, 'toM': G1 - 2, 'set': '', 'side': 'left' if sd < 0 else 'right', 'asset': 'takegaki', 'back': .15})
+    # ---- km 5.0, right: a red gate, stone lamps and lanterns up the side street that ran into the dark
+    q = next(q for q in AV['streets'] if 4990 < q['s'] < 5005 and q['side'] == 1); w = np.array(q['way']); D = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(w, axis=0).T))]); e = lambda d: np.array([np.interp(d, D, w[:, i]) for i in (0, 1)]); d = unit(e(40) - e(20)); s_ = np.array([-d[1], d[0]])
+    at('ot_torii', e(34), -d, scale=1.35); [at('tk_andon', e(a) + s_ * s * (q['hw'] + 1.0), -d) for a in (16, 22, 28) for s in (-1, 1)]; [at('ot_post', e(a) + s_ * s * (q['hw'] + 1.2), -s_ * s) for a in (42, 54) for s in (-1, 1)]; at('ot_h2', e(70), -d, paint='#7a2430'); at('ot_string0', e(46), d); at('ot_string1', e(58), d)
+    T['items'] = [z for z in T['items'] if not (z['asset'] == 'lamp' and 'xz' in z and np.hypot(*(np.array(z['xz']) - e(40))) < 36)]
     api['old'] = n

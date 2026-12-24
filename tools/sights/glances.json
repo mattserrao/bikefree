@@ -1399,6 +1399,8 @@
   }
  ],
  "tokyo": [
+  {"name": "The dancers' square", "fromM": 1838, "toM": 1872, "lat": 35.685306, "lon": 139.763035, "topM": 12, "maxDeg": 30, "backM": 1, "wideDeg": 6, "easeM": 26},
+  {"name": "The pagoda", "fromM": 1960, "toM": 2052, "lat": 35.687212, "lon": 139.763803, "topM": 62, "maxDeg": 30, "backM": 2, "wideDeg": 6, "easeM": 34},
   {"name": "The red-brick station", "fromM": 1196, "toM": 1292, "lat": 35.681237, "lon": 139.765975, "topM": 40, "maxDeg": 34, "backM": 1, "wideDeg": 4, "easeM": 34},
   {"name": "The white keep and the double bridge", "fromM": 5868, "toM": 5962, "lat": 35.677597, "lon": 139.755719, "topM": 58, "maxDeg": 34, "backM": 2, "wideDeg": 4, "easeM": 36},
   {"name": "The red tower down the avenue", "fromM": 4180, "toM": 4300, "lat": 35.65858, "lon": 139.74543, "topM": 680, "maxDeg": 16, "backM": 0, "wideDeg": -8, "easeM": 44}

@@ -291,11 +291,11 @@ def rack(far):      # a wall of paper lanterns in a red frame, at the way in
 
 
 # ---------------------------------------------------------------------------------------------------------------- timber bamboo: a clump of stems, leaning to −z (over the road) at their tops
-def bamboo(k, n, H):
+def bamboo(k, n, H, lean_=(2.2, 5.4)):
     def f(far):
         m = M(200 + k); R = m.R; G1, G2 = '#7d8a4c', '#5d6e3a'
         for i in range(n):
-            a = R.uniform(0, 6.28); r = R.uniform(.15, 1.0); p = np.array([math.cos(a) * r, 0, math.sin(a) * r]); h = H * R.uniform(.82, 1.1); lean = np.array([R.uniform(-.5, .5), 0, -R.uniform(2.2, 5.4)]); rad = R.uniform(.05, .085); at = lambda t: p + np.array([0, h * t, 0]) * (1 - .13 * t ** 4) + lean * t ** 2.4
+            a = R.uniform(0, 6.28); r = R.uniform(.15, 1.0); p = np.array([math.cos(a) * r, 0, math.sin(a) * r]); h = H * R.uniform(.82, 1.1); lean = np.array([R.uniform(-.5, .5), 0, -R.uniform(*lean_)]); rad = R.uniform(.05, .085); at = lambda t: p + np.array([0, h * t, 0]) * (1 - .13 * t ** 4) + lean * t ** 2.4
             s = 7 if not far else 3; col = G1 if R.random() < .6 else G2
             for j in range(s): t0, t1 = j / s, (j + 1) / s; u, v = at(t0), at(t1); d = v - u; g = .17 * max(0, 1 - t0 * 1.6) + .035; q = len(m.K); m.rod(u, v, rad * (1 - .75 * t0), rad * (1 - .75 * t1), 5 if not far else 3, tint(col, 1.05 - .2 * t0)); m.K[q:] = [(round(255 * g), b, c, e) for _, b, c, e in m.K[q:]]
             if not far:
@@ -308,6 +308,7 @@ def bamboo(k, n, H):
         return m
     return f
 for k, (n, H) in enumerate(((4, 14.0), (4, 12.4), (5, 15.2))): thing(f'ot_take{k}', 240, 0)(bamboo(k, n, H))
+for k, (n, H) in enumerate(((3, 14.6), (3, 13.4)), 3): thing(f'ot_take{k}', 240, 0)(bamboo(k, n, H, (6.2, 8.8)))      # (at the road's edge: bent right over it)
 @thing('ot_spot', 160, 0, [9, '#ffd792', .95, .3])
 def spot(far):      # a lamp in the ground, looking up the stems
     m = M(220); m.lathe(0, 0, 0, [(.2, 0), (.18, .16), (.12, .2)], 8, '#2a2c28'); m.lathe(0, .2, 0, [(.12, 0), (.001, .01)], 8, '#fff0c4', 1); return m
