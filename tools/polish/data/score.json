@@ -5266,6 +5266,59 @@
    ]
   },
   {
+   "id": "siena",
+   "name": "Siena",
+   "place": "Crete Senesi, Tuscany, Italy",
+   "kits": [
+    "models/italia/kit.json",
+    "models/ghisallo/lario.json",
+    "models/siena/siena.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 82,
+    "landmarks": 23,
+    "textured": 21,
+    "looks": 100,
+    "life": 100,
+    "moving": 50
+   },
+   "data": 68,
+   "km": 21.9,
+   "full": 0.9292237442922374,
+   "longest": 650.0,
+   "fresh": 0.5707762557077626,
+   "stale": 2050.0,
+   "landmarks": 1.8268779087603493,
+   "landmarkGap": 17850.0,
+   "buildings": 999,
+   "textured": 0.2067301451900218,
+   "looks": 13,
+   "life": 0.07534246575342465,
+   "moving": 0.07534246575342465,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     8150.0,
+     2050.0
+    ],
+    [
+     1550.0,
+     1550.0
+    ],
+    [
+     15000.0,
+     1450.0
+    ]
+   ],
+   "landmarkAt": [
+    17850.0,
+    18350.0,
+    20800.0,
+    21650.0
+   ]
+  },
+  {
    "id": "centralpark",
    "name": "Central Park",
    "place": "New York, United States",
@@ -5927,60 +5980,6 @@
     ]
    ],
    "landmarkAt": []
-  },
-  {
-   "id": "siena",
-   "name": "Siena",
-   "place": "Crete Senesi, Tuscany, Italy",
-   "kits": [
-    "models/italia/kit.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 69,
-    "landmarks": 11,
-    "textured": 92,
-    "looks": 100,
-    "life": 95,
-    "moving": 46
-   },
-   "data": 73,
-   "km": 21.9,
-   "full": 0.9383561643835616,
-   "longest": 800.0,
-   "fresh": 0.4771689497716895,
-   "stale": 3550.0,
-   "landmarks": 0.9134389543801746,
-   "landmarkGap": 20800.0,
-   "buildings": 1206,
-   "textured": 0.9240180661675347,
-   "looks": 6,
-   "life": 0.0684931506849315,
-   "moving": 0.0684931506849315,
-   "emptyAt": [
-    [
-     650.0,
-     800.0
-    ]
-   ],
-   "staleAt": [
-    [
-     14050.0,
-     3550.0
-    ],
-    [
-     4900.0,
-     2350.0
-    ],
-    [
-     18250.0,
-     2000.0
-    ]
-   ],
-   "landmarkAt": [
-    20800.0,
-    21650.0
-   ]
   },
   {
    "id": "atlantic",

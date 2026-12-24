@@ -5,7 +5,7 @@
 // A route that asks for neither gets the ground's shader as before, to the letter.
 import * as THREE from '../../vendor/three.js';
 import { Build, leaf, shrub, ss } from './plants.js';
-import { fieldUniforms, FIELD_PARS, FIELD_GLSL, MORE_FIELDS } from './land-fields.js';
+import { fieldUniforms, FIELD_PARS, FIELD_GLSL, softPlough, MORE_FIELDS } from './land-fields.js';
 
 const col = (h) => new THREE.Color(h);
 export const w2cUniforms = (p) => ({
@@ -46,7 +46,7 @@ const TUNDRA_LATE = /* glsl */`
         c *= .84 + .34 * smoothstep(.30, .66, wash); float l = dot(s.a, vec3(.333)) / .13; s.a = mix(s.a, c * clamp(l, .55, 1.4), k * .90); } }`;
 
 /** What makeGround adds for these uniforms: its key, declarations, what goes in before the rock and what after it. All empty for every other route. */
-export const w2cGround = (U) => ({ key: `${U.uStrata ? '-strata' : ''}${U.cBedScree ? '-scree' : ''}${U.uTundra ? '-tundra' : ''}${U.uFieldA ? '-fields' : ''}`, pars: `${U.uStrata ? STRATA_PARS : ''}${U.cBedScree ? 'uniform vec3 cBedScree;' : ''}${U.uTundra ? TUNDRA_PARS : ''}${U.uFieldA ? FIELD_PARS : ''}`, open: `${U.uTundra ? TUNDRA_OPEN : ''}${U.uFieldA ? FIELD_GLSL : ''}`, late: `${U.uStrata ? (U.cBedScree ? STRATA_LATE.replace('vec3(1.10, 1.0, .87)', 'cBedScree / max(dot(cBedScree, vec3(.36, .36, .28)), .02)') : STRATA_LATE) : ''}${U.uTundra ? TUNDRA_LATE : ''}` });
+export const w2cGround = (U) => ({ key: `${U.uStrata ? '-strata' : ''}${U.cBedScree ? '-scree' : ''}${U.uTundra ? '-tundra' : ''}${U.uFieldA ? '-fields' : ''}${U.uClods ? '-clods' : ''}`, pars: `${U.uStrata ? STRATA_PARS : ''}${U.cBedScree ? 'uniform vec3 cBedScree;' : ''}${U.uTundra ? TUNDRA_PARS : ''}${U.uFieldA ? FIELD_PARS : ''}`, open: `${U.uTundra ? TUNDRA_OPEN : ''}${U.uFieldA ? (U.uClods ? softPlough(U.uClods.value) : FIELD_GLSL) : ''}`, late: `${U.uStrata ? (U.cBedScree ? STRATA_LATE.replace('vec3(1.10, 1.0, .87)', 'cBedScree / max(dot(cBedScree, vec3(.36, .36, .28)), .02)') : STRATA_LATE) : ''}${U.uTundra ? TUNDRA_LATE : ''}` });
 
 /** The same patches as the shader's fall(): [crimson, gold], 0–1. */
 const n1 = [0, 0, 0, 0], n2 = [0, 0, 0, 0], n3 = [0, 0, 0, 0];
