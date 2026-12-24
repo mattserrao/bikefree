@@ -212,11 +212,14 @@ def gardenwall(paint, flower):
         for i in range((40, 14, 6)[m.l]): x = R.uniform(-3.9, 3.9); d = .5 + .5 * math.sin(x * 1.3 + 1); (m.ball(x, 2.32 + R.uniform(-.75, .22) * d, -.12 - R.uniform(0, .26), R.uniform(.16, .34) * (1, 1.5, 2.1)[m.l], (flower, '#4c6f34', '#3f6230', '#55783a', dark)[i % 5], (6, 5, 5)[m.l], sy=.75) if d > .3 else None)
     return f
 def hedge(m):      # 8 m of clipped hedge in flower
-    R = np.random.default_rng(11); n = (18, 8, 4)[m.l]; m.box(0, -1.4, 0, 8.02, 2.9, .75, '#36552a')
+    R = np.random.default_rng(11); n = (18, 8, 0)[m.l]; m.box(0, -1.4, 0, 8.02, 2.9, .75, '#36552a')
     for i in range(n * (4 if m.l == 0 else 2)): x, y = -4 + 8 * R.random(), R.uniform(.1, 1.62); m.ball(x, y, R.choice((-.38, .0, .38)), R.uniform(.30, .46) * (1, 1.4, 1.9)[m.l], ('#3f6230', '#4c6f34', '#365528', '#5a7d3a')[i % 4], (6, 5, 5)[m.l], sy=.8)
     for i in range((22, 8, 0)[m.l]): m.ball(-4 + 8 * R.random(), R.uniform(.5, 1.8), -.66, .10, ('#e0503c', '#f2c12e', '#f4f1e8')[i % 3], 5)
 def coffee(m):      # 10 m of a coffee row: glossy round bushes, red with fruit here and there, bare earth under them
     R = np.random.default_rng(4); n = (8, 8, 5)[m.l]
+    if m.l == 2:      # (seen from 400 m and more: five plain cones)
+        for i in range(5): m.lathe(-4 + 2 * i, -.2, 0, [(.85, 0, '#23401f'), (.80, .9, '#2f5629'), (.02, 1.9, '#4c7a38')], 4, '#2f5629')
+        return
     for i in range(n):
         x = -5 + 10 * (i + .5) / n; r = R.uniform(.50, .64) * (8 / n) ** .5; c = ('#2d5128', '#35602c', '#294a26', '#3d6a31')[i % 4]; q = (8, 6, 5)[m.l]
         m.lathe(x, -.35, R.uniform(-.1, .1), [(.12, 0, '#5b4a30'), (r * .8, .35, '#23401f'), (r * 1.05, .75, c), (r * .85, 1.2, c), (r * .42, 1.62, '#4c7a38'), (.02, 1.80, '#5b8a42')], q, c)
