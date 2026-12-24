@@ -129,3 +129,8 @@ Object.assign(ENGINE_ROUTES.apostles, { green: .80, trees: { mulga0: 'pefko', mu
   look: { label: 'Early sun after a night of swell', sun: [13, 84], sky: 'low-fair', exp: .50, key: .172, haze: .9, sat: 1.06, con: 1.03, fill: 1.6, veg: [1, .94, .84], lo: [.96, .985, 1.05], hi: [1.06, 1, .93] },
   ground: { wear: .4, steep0: .95, steep1: 1.5, turf: '#66713a', dry: '#8d8350', rock: '#a5834f', rock2: '#8e6a3e', soil: '#8b7558', gravel: '#a3937a', strata: { amount: .85, bedM: 9, colors: ['#a5895c', '#a87c44', '#7d5a36', '#c4a674'], dip: [.012, -.008] } },
   under: { grass: 1.1, tall: 1.1, shrub: 1, sage: .8, flower: .5, flowerC: ['#e8c63a', '#efe8d2', '#c98ab0'] } });
+// [ghisallo treatment, 24 Dec 2026] An October afternoon on the Lario: a low gold sun behind the rider's shoulder, mist on the water, the far shore's woods in their colours (far-crowns.js). The mist is thick on the lake road and thins as the road climbs.
+Object.assign(ENGINE_ROUTES.ghisallo, { green: .95,
+  look: { label: 'October gold, mist on the lake', cleared: true, sun: [15, 236], sky: 'low-fair', exp: .50, key: .172, haze: 1.45, sat: 1.07, con: 1.04, mist: 2.1, mistH: 30, clean: .6, fill: 1.55, shade: .7, veg: [.96, .86, .84], lo: [.96, .985, 1.06], hi: [1.07, 1, .91] },
+  lake: { water: '#2a5f70', shallow: '#4a7a78', gain: 1.15, mirror: .7 },
+  ground: { ...ENGINE_ROUTES.ghisallo.ground, wood: '#6b5524', steep0: 1.0, steep1: 1.5, crowns: { colors: ['#465322', '#7c6426', '#93531f', '#566028'], fromM: 850, sizeM: 13, steep: 1 } } });

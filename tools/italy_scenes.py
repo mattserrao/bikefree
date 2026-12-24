@@ -354,7 +354,8 @@ def ghisallo():
     S['preview'] = {'positionM': 7000, 'camera': 'chase'}
     # [finish pilot] Bellagio, Guello and Civenna as old streets, in the low sun of an October afternoon
     old_town(S, [(3880, 4420), (8790, 9050), (11290, 11650)], seed=11, sun=(18, 234), baked='afternoon', colours={'top': '#3d6ea8', 'horizon': '#9ab0c4', 'sun': '#ffc88e', 'hemiSky': '#eadcc6', 'hemiGround': '#8f7c66'}, saturation=.92, air=.35, busy=[(BELLAGIO - 150, BELLAGIO + 240)])
-    return S
+    from ghisallo import dress      # [ghisallo treatment, 24 Dec 2026] the far shore, the villages, the storm of leaves, the chapel's square: tools/ghisallo/
+    return dress(S, dict(END=END, FIN=FIN, R=R, put=put, at=at, along=along))
 
 
 # ====================================================================================== Tre Cime
