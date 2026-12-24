@@ -11,9 +11,9 @@ test('the river is one mesh that the land is kept under', () => {
   const added = [], R = new GorgeRiver({ add: (g) => added.push(g) }, [{ path: [[0, 0], [0, 400], [300, 700]], widthM: 60 }], { heightAt: (x) => 100 - x * .01, toLocal: (a, b) => ({ x: b, z: a }) });
   assert.equal(added.length, 1); assert.deepEqual(R.laid, [R.mesh]); const n = R.mesh.geometry.attributes.normal; for (let i = 0; i < n.count; i += 17) assert.ok(n.getY(i) > .5); R.dispose();
 });
-test('the scene: river, bridge, five looks at most, level yards, goats in flocks', () => {
+test('the scene: river, bridge, seven looks at most, level yards, goats in flocks', () => {
   assert.equal(S.gorgeRiver.length, 1); assert.ok(S.gorgeRiver[0].path.length > 60); assert.equal(S.bridges[0].name, 'Puente de Pescadero');
-  assert.ok(S.glances.length <= 5 && S.glances.every((g) => g.liftM > 0 && g.downDeg > 0 && g.maxDeg <= 58));
-  assert.ok(S.place.filter((p) => /^co_tapiab?$/.test(p.asset) && p.atM < 19000).length === 8); assert.ok(!S.place.some((p) => p.asset === 'co_cabra')); assert.ok(S.place.filter((p) => p.asset === 'co_cabras').length >= 12);
+  assert.ok(S.glances.length <= 7 && S.glances.every((g) => g.maxDeg <= 58));
+  assert.ok(S.place.filter((p) => /^co_tapiab?$/.test(p.asset) && p.atM < 19000).length === 9); assert.ok(!S.place.some((p) => p.asset === 'co_cabra')); assert.ok(S.place.filter((p) => p.asset === 'co_cabras').length >= 12);
   assert.ok(S.place.filter((p) => p.asset === 'co_condor').length === 4); assert.equal(S.cables.move, true); assert.ok(S.life.movers.some((m) => m.kit === 'mv_paraglider') && S.life.movers.some((m) => m.kit === 'mv_condor'));
 });

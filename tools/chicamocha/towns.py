@@ -24,6 +24,8 @@ def apply(S, api):
             for sd in ('left', 'right'):
                 if any(u - 6 < m < v + 6 for u, v in (PLAZA, SQUARE)) and sd == 'left': continue
                 if R.random() < .86: q(m + R.randrange(-4, 5), sd, [4.7, 5.7], R.choice((1, 2, 3, 3, 4)), R.choice(('talk', 'mixed', 'mixed')), R.choice(('around', 'road')), 1.4, roadYM=.17)
+    # the bare walls at which the rows of houses begin and end
+    S['murals'] = [{'ends': True, 'seed': 26}]; S['andenes']['zones'] = [z for z in S['andenes']['zones'] if z[0] > 26000]; S['treeRows'] = [{**v, 'toM': min(v['toM'], END - 150)} if v['fromM'] > 26000 else v for v in S['treeRows']]
     # the inside of the last bend is too tight for barriers and a crowd
     S['raceDay'].setdefault('noCrowd', []).append({'fromM': 26738, 'toM': 26768}); S['raceDay']['barriers'] = [v for b in S['raceDay']['barriers'] for v in ([{**b, 'toM': 26738}, {**b, 'fromM': 26768}] if b['fromM'] < 26738 < b['toM'] else [b])]
     # the last straight points at the church, its front turned a little to the sun

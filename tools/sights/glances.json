@@ -146,6 +146,20 @@
    "downDeg": 12
   },
   {
+   "name": "The gorge from close by",
+   "fromM": 2290,
+   "toM": 2600,
+   "lat": 6.81372,
+   "lon": -73.01119,
+   "topM": 0,
+   "maxDeg": 44,
+   "backM": 4,
+   "wideDeg": 5,
+   "easeM": 60,
+   "liftM": 5,
+   "downDeg": 13
+  },
+  {
    "name": "The gorge",
    "fromM": 4330,
    "toM": 4700,
@@ -158,6 +172,18 @@
    "easeM": 70,
    "liftM": 5.5,
    "downDeg": 15
+  },
+  {
+   "name": "The cable car",
+   "fromM": 5150,
+   "toM": 5400,
+   "lat": 6.78954,
+   "lon": -73.0141,
+   "topM": 85,
+   "maxDeg": 30,
+   "backM": 3,
+   "wideDeg": -13,
+   "easeM": 55
   },
   {
    "name": "The canyon from the ledge",

@@ -25,7 +25,7 @@ def main():
     for b in json.loads(raw[8:8 + n])['buildings']:
         x, y = way.local(b[0], b[1]); j, k = int(round((i['Y'][0] - y) / i['cell'])), int(round((x - i['X'][0]) / i['cell'])); fall = Z[j, k] - O[j, k]
         m = i['m'][j, k]; long_ = max(max(b[2][q::2]) - min(b[2][q::2]) for q in (0, 1)) / 10
-        if ((steep[j, k] > .62 or fall < -30) and m < 24000) or (long_ > 23 and 1200 < m < 25700): out.append([b[0], b[1], 3])      # (and the long blank blocks along the country road)
+        if ((steep[j, k] > .44 or fall < -30) and m < 24000) or (long_ > 23 and 1200 < m < 25700): out.append([b[0], b[1], 3])      # (and the long blank blocks along the country road)
     # where a wall or a fence can stand, and where a field can lie: every 10 m of the road, each side
     at = lambda m, l: (lambda x, y: float(ndimage.map_coordinates(Z, [[(i['Y'][0] - y) / i['cell']], [(x - i['X'][0]) / i['cell']]], order=1)[0]))(*way.xy(m, l)); level, flat = {}, {}
     for sd, q in (('left', -1), ('right', 1)):
