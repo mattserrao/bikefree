@@ -6,7 +6,7 @@ import importlib
 
 KEHREN = (9405, 9802, 10162, 10685, 13318, 13565, 14905, 15085, 16410, 16852, 17292, 19015, 19168, 19540)      # the 14 bends, by the map's own markers
 EBENE = (1392, 1434, 1468, 1523, 1762, 1782, 1915, 1927, 2075, 2117, 2155, 2326, 2337, 2370)      # their heights: the map's (1–6), the road's (7–14)
-PARTS = ('snow',)
+PARTS = ('snow', 'ferleiten', 'bends')
 
 
 def dress(S, api):

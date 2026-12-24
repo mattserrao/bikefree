@@ -10,7 +10,7 @@ D = json.load(open(os.path.join(HERE, 'road.json'))); STEP = D['stepM']; A = np.
 def row(m): i = max(0., min(len(A) - 1.001, m / STEP)); j = int(i); return A[j] * (1 - i + j) + A[j + 1] * (i - j)
 def at(m, right=0.): r = row(m); return round(float(r[0] - r[4] * right / K), 7), round(float(r[1] + r[3] * right / KX), 7)
 def h(m): return float(row(m)[2])
-def head(m): r = row(m); return math.degrees(math.atan2(-r[4], r[3])) % 360 - 90      # (compass bearing of the ride there)
+def head(m): r = row(m); return math.degrees(math.atan2(r[4], r[3])) % 360      # (compass bearing of the ride there)
 
 
 def metre(lat, lon, lo=0, hi=1e9):

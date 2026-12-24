@@ -32,14 +32,20 @@ export function section(h, s, seed) {
 export function snowWalls(road, cfg, end, clear = () => 99) {
   const o = { fromM: 0, stepM: 10, left: [], right: [], latM: 4.7, backM: 12, seed: 5, ...cfg }, L = road.L, last = Math.min(end, o.fromM + o.stepM * (Math.max(o.left.length, o.right.length) - 1)), meshes = [], mat = snowCut(), D = 1;
   const wall = (s, sd) => listAt(sd < 0 ? o.left : o.right, o.fromM, o.stepM, s), foot = (s, sd) => { const q = sd < 0 ? o.latL : o.latR; return q ? listAt(q, o.fromM, o.stepM, s) || o.latM : o.latM; };
+  // (the road's own frames turn in steps at its points: the wall goes by the way between two metres before and after)
+  const way = (s) => { const p = road.F(s), a = road.F(s - 3.5), b = road.F(s + 3.5), x = b.x - a.x, z = b.z - a.z, d = Math.hypot(x, z) || 1; return { x: p.x, y: p.y, z: p.z, fx: x / d, fz: z / d }; };
+  // how much room there is on each side, metre by metre: on the inside of a bend and between two legs of the road, no further than halfway to the next leg; smoothed, so the snow swells and sinks and never steps
+  const room = {}; for (const sd of [-1, 1]) {
+    const N = Math.ceil(last - o.fromM) + 1, raw = new Float32Array(N); for (let i = 0; i < N; i++) { const s = o.fromM + i, l0 = foot(s, sd); if (wall(s, sd) < .1) { raw[i] = o.backM; continue; } const p = way(s); let l = l0 + .5; for (; l < l0 + o.backM + .6; l += .5) if (clear(p.x - p.fz * l * sd, p.z + p.fx * l * sd, s) < Math.max(6.2, l - .4)) break; raw[i] = Math.max(0, l - l0 - 1.1); }
+    const low = raw.map((_, i) => { let v = 1e9; for (let k = -5; k <= 5; k++) v = Math.min(v, raw[Math.max(0, Math.min(N - 1, i + k))]); return v; }); room[sd] = low.map((_, i) => { let v = 0, w = 0; for (let k = -7; k <= 7; k++) { const q = 8 - Math.abs(k); v += low[Math.max(0, Math.min(N - 1, i + k))] * q; w += q; } return v / w; });
+  }
+  const roomAt = (s, sd) => { const g = Math.max(0, Math.min(room[sd].length - 1.001, s - o.fromM)), i = Math.floor(g); return room[sd][i] * (1 - g + i) + room[sd][i + 1] * (g - i); };
   for (let c = o.fromM; c < last; c += 120) {
     const P = [], S = [], I = [], IN = [], to = Math.min(last, c + 120), n = Math.max(1, Math.round((to - c) / D));
     for (const sd of [-1, 1]) { let was = false; for (let i = -1; i <= n + 1; i++) {
-      const s = c + (to - c) * i / n, seed = o.seed + (sd > 0 ? 40 : 0), raw = wall(s, sd), on = raw > .12, p = road.F(s), a = road.F(s - 4), b = road.F(s + 4), out = (l) => [p.x - p.fz * l * sd, p.z + p.fx * l * sd], l0 = foot(s, sd);
-      let h = raw * (.90 + .22 * n1(s / 13, seed + 1) - .06 + .10 * (n1(s / 3.1, seed + 2) - .5)); const q = P.length / 3, g0 = L.heightAt(...out(l0 + 1.3)) - p.y; if (raw > .5) h = Math.max(h, Math.min(h + 2.2, g0 + .5));
-      // the inside of a bend: no wider than the bend is round; and never over another leg of the road
-      const turn = ((b.fx - a.fx) * -p.fz + (b.fz - a.fz) * p.fx) * sd, R = turn > .02 ? 8 / turn : 1e3, X = section(h, s, seed), w0 = Math.min(o.backM, Math.max(2.2, 2.4 + h * 1.5, (h - g0) * 1.25)) * (.78 + .44 * n1(s / 4.2, seed + 12)); let w = Math.min(w0, Math.max(.9, R * .82 - l0 - .8));
-      for (let t = 0; t < 7 && w > .9; t++) { if (clear(...out(l0 + w + .8), s) > 6.2) break; w *= .74; }
+      const s = c + (to - c) * i / n, seed = o.seed + (sd > 0 ? 40 : 0), p = way(s), rm = roomAt(s, sd), raw = Math.min(wall(s, sd), rm * .72), on = raw > .12, out = (l) => [p.x - p.fz * l * sd, p.z + p.fx * l * sd], l0 = foot(s, sd);
+      let h = raw * (.90 + .22 * n1(s / 13, seed + 1) - .06 + .10 * (n1(s / 3.1, seed + 2) - .5)); const q = P.length / 3, g0 = L.heightAt(...out(l0 + 1.3)) - p.y; h = Math.max(h, h + (Math.min(h + 2.2, g0 + .5) - h) * ez(.3, 1.4, raw));
+      const w0 = Math.min(o.backM, Math.max(2.2, 2.4 + h * 1.5, (h - g0) * 1.25)) * (.78 + .44 * n1(s / 4.2, seed + 12)); const w = Math.min(w0, Math.max(.4, rm)); h = Math.min(h, w * .85 + .15); const X = section(h, s, seed);
       const put = (l, y, f) => { const [x, z] = out(l); P.push(x, y, z); S.push(y - p.y, s, f, h); };
       for (const [d, y, f] of X) put(l0 + d, p.y + y - (on ? 0 : .8), f);
       const d0 = X[X.length - 1][0], crown = X[X.length - 1][1];
@@ -73,7 +79,7 @@ export function snowCut() {
 }
 
 /** how far (x, z) is from any part of the road more than `skip` metres on or back: cells of 16 m        pure once built */
-export function otherLegs(road, from, to, skip = 40) {
-  const C = 16, map = new Map(), key = (i, j) => i * 100003 + j; for (let s = Math.max(0, from - 200); s <= to + 200; s += 4) { const p = road.F(s), k = key(Math.floor(p.x / C), Math.floor(p.z / C)); (map.get(k) || map.set(k, []).get(k)).push(p.x, p.z, s); }
+export function otherLegs(road, from, to, skip = 13) {
+  const C = 22, map = new Map(), key = (i, j) => i * 100003 + j; for (let s = Math.max(0, from - 200); s <= to + 200; s += 4) { const p = road.F(s), k = key(Math.floor(p.x / C), Math.floor(p.z / C)); (map.get(k) || map.set(k, []).get(k)).push(p.x, p.z, s); }
   return (x, z, s) => { let d = 99; const i = Math.floor(x / C), j = Math.floor(z / C); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const q = map.get(key(i + a, j + b)); if (q) for (let n = 0; n < q.length; n += 3) if (Math.abs(q[n + 2] - s) > skip) d = Math.min(d, Math.hypot(q[n] - x, q[n + 1] - z)); } return d; };
 }
