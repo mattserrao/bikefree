@@ -18,12 +18,12 @@ def apply(S, api):
         m = (a + b) / 2; T('ch_toldo0', ((m - 13, 'left', 13), (m + 7, 'left', 13))); T('ch_toldo1', ((m - 7.5, 'left', 13),)); T('ch_toldo2', ((m + 12.5, 'left', 13),)); T('ch_fique', ((m - 10.2, 'left', 10.6), (m + 9.8, 'left', 10.4), (m + 1.5, 'left', 12.4)), clearM=1)
         P.append(put('co_solar1', m, 'left', 25, clearM=4, keep=True, scale=1)); P.append(put('co_chiva', m + 17, 'left', 8.4, facing='along', clearM=3, keep=True) if k == 0 else put('co_camioneta', m + 17, 'left', 8.2, facing='along', clearM=2, keep=True)); T('as_moto', ((m - 17, 'left', 7.6), (m - 18.4, 'left', 7.7)), clearM=1, rot=70)
     Q = S.setdefault('roadsidePeople', []); q = lambda m, sd, lat, n, pose='talk', face='around', along=3, **o: Q.append({'atM': m, 'side': sd, 'lat': lat, 'alongM': along, 'count': n, 'pose': pose, 'face': face, **o})
-    for a, b in (PLAZA, SQUARE): m = (a + b) / 2; q(m - 10, 'left', [8.6, 10.6], 6, 'mixed', 'around', 5); q(m + 8, 'left', [8.4, 10.8], 7, 'mixed', 'around', 5); q(m, 'left', [15.5, 19], 5, 'talk', 'around', 6); q(m - 1, 'left', [5.2, 7], 3, 'mixed', 'road', 5)
+    for a, b in (PLAZA, SQUARE): m = (a + b) / 2; q(m - 10, 'left', [8.6, 10.6], 6, 'mixed', 'around', 5); q(m + 8, 'left', [8.4, 10.8], 7, 'mixed', 'around', 5); q(m, 'left', [15.5, 19], 5, 'talk', 'around', 6); q(m - 1, 'left', [5.2, 5.9], 3, 'mixed', 'road', 5, roadYM=.17)
     for a, b, step in ((546, 860, 8), (25900, 26490, 9)):      # (at the doors, in twos and threes)
         for k, m in enumerate(range(a, b, step)):
             for sd in ('left', 'right'):
                 if any(u - 6 < m < v + 6 for u, v in (PLAZA, SQUARE)) and sd == 'left': continue
-                if R.random() < .86: q(m + R.randrange(-4, 5), sd, [4.7, 5.7], R.choice((1, 2, 3, 3, 4)), R.choice(('talk', 'mixed', 'mixed')), R.choice(('around', 'road')), 1.4)
+                if R.random() < .86: q(m + R.randrange(-4, 5), sd, [4.7, 5.7], R.choice((1, 2, 3, 3, 4)), R.choice(('talk', 'mixed', 'mixed')), R.choice(('around', 'road')), 1.4, roadYM=.17)
     # the inside of the last bend is too tight for barriers and a crowd
     S['raceDay'].setdefault('noCrowd', []).append({'fromM': 26738, 'toM': 26768}); S['raceDay']['barriers'] = [v for b in S['raceDay']['barriers'] for v in ([{**b, 'toM': 26738}, {**b, 'fromM': 26768}] if b['fromM'] < 26738 < b['toM'] else [b])]
     # the last straight points at the church, its front turned a little to the sun

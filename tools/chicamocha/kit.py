@@ -97,10 +97,15 @@ def hamlet(m):      # a few white houses with red roofs and their trees, seen fr
         for s in (-1, 1): m.quad((x - w / 2 - e, h, z + s * (d / 2 + e)), (x + w / 2 + e, h, z + s * (d / 2 + e)), (x + w / 2 + e, h + 1.9, z), (x - w / 2 - e, h + 1.9, z), TILE, both=True)
         if m.l < 2: m.box(x - w * .2, 0, z - d / 2 - .03, 1.1, 2.1, .1, '#4d6f63'); m.box(x + w * .22, 1, z - d / 2 - .03, 1, 1, .1, '#4d6f63')
     for i, (x, z, r) in enumerate(((9, -9, 4), (-22, -3, 4.6), (25, -6, 3.8), (-4, 28, 4.4), (19, 22, 4))): m.solid(lambda u, v, x=x, z=z, r=r: (x + r * math.sin(max(.02, v * 3.1)) * math.cos(u * 6.283), .4 + r * .85 * (1 - math.cos(v * 3.1)), z + r * math.sin(max(.02, v * 3.1)) * math.sin(u * 6.283)), 10, 6, ('#4d6a34', '#5d7a3c')[i % 2], .1, i)
+def climber(m):      # the goat that stands on top of a pillar (its feet at the height of ch_hoodoo0's cap)
+    y = 9.42; x = .55; w = '#e9e2d2'; e = lambda cx, cy, cz, a, b, c, col, s=0: m.solid(lambda u, v: (cx + a * math.sin(max(.02, v * 3.1)) * math.cos(u * 6.283), cy - b * math.cos(v * 3.1), cz + c * math.sin(max(.02, v * 3.1)) * math.sin(u * 6.283)), 10, 7, col, .03, s)
+    for dx, dz in ((-.28, -.10), (-.28, .10), (.28, -.10), (.28, .10)): m.rod((x + dx, y - .08, dz), (x + dx * .9, y + .5, dz), .035, .05, 5, '#5b4a3a')
+    e(x, y + .66, 0, .50, .21, .19, w); m.rod((x + .36, y + .72, 0), (x + .60, y + 1.04, 0), .12, .09, 6, w); e(x + .70, y + 1.10, 0, .19, .10, .09, '#8a6a4c'); m.rod((x - .48, y + .74, 0), (x - .60, y + .86, 0), .03, .02, 4, w)
+    for dz in (-.05, .05): m.rod((x + .62, y + 1.18, dz), (x + .50, y + 1.42, dz * 2.2), .025, .01, 4, '#3b322a')
 def lowwall(m):      # a look-out's low wall of red stone, 6 m
     m.wall((-3, 0), (3, 0), -2.2, .62, '#b07a58', .45, (), .10, 3); m.box(0, .62, 0, 6.1, .12, .58, '#c9a07c')
 KIT = {'ch_hoodoo0': pillar(9.5, 1.9, 3), 'ch_hoodoo1': pillar(6.8, 1.6, 8, -.7, 1.6), 'ch_hoodoo2': pillar(13.5, 2.3, 21, .3, 1.2), 'ch_hoodoo3': gate(1), 'ch_hoodoo4': gate(-1), 'ch_ermita': hermitage, 'ch_manga': manga, 'ch_vela0': wing('#e2592c', '#f2e4c4'), 'ch_vela1': wing('#2f7fa8', '#f0c23a'), 'ch_letras': letters,
-       'ch_toldo0': awning('#c8452e', 'fruit'), 'ch_toldo1': awning('#2f7f86', 'hats'), 'ch_toldo2': awning('#d79a2c', 'bags'), 'ch_fique': fique, 'ch_alameda': alameda, 'ch_caserio': hamlet, 'ch_murete': lowwall}
+       'ch_toldo0': awning('#c8452e', 'fruit'), 'ch_toldo1': awning('#2f7f86', 'hats'), 'ch_toldo2': awning('#d79a2c', 'bags'), 'ch_fique': fique, 'ch_alameda': alameda, 'ch_caserio': hamlet, 'ch_murete': lowwall, 'ch_chivo': climber}
 
 
 def main():

@@ -132,6 +132,20 @@
  ],
  "chicamocha": [
   {
+   "name": "The river under the bridge",
+   "fromM": 934,
+   "toM": 1078,
+   "lat": 6.8246,
+   "lon": -73.00536,
+   "topM": 0,
+   "maxDeg": 46,
+   "backM": 3,
+   "wideDeg": 4,
+   "easeM": 46,
+   "liftM": 5,
+   "downDeg": 12
+  },
+  {
    "name": "The gorge",
    "fromM": 4330,
    "toM": 4700,
