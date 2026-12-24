@@ -37,7 +37,7 @@ def apply(S, api):
          # down to the Meer: willows and bald cypress by the water, lindens above the road
          row(4960, 5275, 12.5, 'right', ('linden0', 'bald0', 'linden1'), 19), row(4960, 5540, 13, 'left', ('linden0', 'tupelo0', 'linden1', 'sugar0'), 19),
          # the North Woods: close and tall on both sides, two trees deep
-         row(5545, 6305, 10.6, 'left', ('northoak0', 'beech0', 'northoak1', 'hickory0'), 12), row(5545, 6305, 10.6, 'right', ('northoak1', 'hickory1', 'northoak0', 'beech1'), 12), loose(5550, 6300, 16, 27, 10, ('northoak0', 'beech0', 'hickory0', 'northoak1', 'beech1')),
+         row(5545, 5592, 10.6, 'left', ('northoak0', 'beech0', 'northoak1'), 12), row(5706, 6305, 10.6, 'left', ('northoak0', 'beech0', 'northoak1', 'hickory0'), 12), row(5545, 6305, 10.6, 'right', ('northoak1', 'hickory1', 'northoak0', 'beech1'), 12), loose(5550, 6300, 16, 27, 10, ('northoak0', 'beech0', 'hickory0', 'northoak1', 'beech1')),
          # the Great Hill in pale gold; willows round the Pool
          row(6310, 6560, 12, 'right', ('linden0', 'linden1', 'hickory0'), 17), row(6310, 6790, 13, 'left', ('linden1', 'tupelo0', 'linden0'), 18), row(6765, 6800, 13, 'right', ('willow0',), 18),
          row(8115, 8385, 12, 'right', ('parkpine0', 'parkpine1', 'parkpine0', 'scarlet0'), 17), row(8115, 8385, 13.4, 'left', ('parkpine1', 'parkpine0'), 16), loose(8120, 8380, 20, 46, 9, ('parkpine0', 'parkpine1', 'parkpine0')), row(8385, END - 350, 12, 'right', ('elm0', 'pinoak0', 'sugar0', 'plane0', 'scarlet0', 'elm1'), 18, scale=.9), row(8385, END - 350, 13.4, 'left', ('redoak0', 'elm1', 'sugar1', 'late0', 'plane1'), 19, scale=.9),
@@ -47,6 +47,7 @@ def apply(S, api):
     S['treeRows'].append({'ring': [[40.770150, -73.973180], [40.772420, -73.971700], [40.772290, -73.971310], [40.770020, -73.972790]], 'species': ['elm0', 'elm1'], 'spacingM': 10.5, 'scale': 1.05})
     # a few trees each on slopes that lay bare
     S['treeRows'] += [loose(4870, 4960, 22, 44, 17, ('linden0', 'sugar0', 'hickory0'), 'right'), loose(9395, 9500, 24, 60, 17, ('elm0', 'sugar0', 'redoak0'), 'left')]
+    S['treeRows'].append({'ring': S.pop('_isle'), 'species': ['willow0', 'scarlet0', 'sugar1'], 'spacingM': 9, 'scale': .8})      # (the wooded point Bow Bridge leads to)
     S['treeTileM'] = 1024; S['parkGrounds'].update(tileM=768)      # (large pieces: half the draws)
     S['suite']['trees'].update(willow0='willow', willow1='willow', bald0='predoak', bald1='predoak', northoak0='predoak', northoak1='predoak', hickory0='pelm', hickory1='pelm', beech0='psugar', beech1='psugar', cherry0='pscarlet', cherry1='pscarlet', linden0='pginkgo', linden1='pginkgo', parkpine0='whitepine', parkpine1='whitepine')
     # the finish looks at Midtown: no crown between the last straight and the towers

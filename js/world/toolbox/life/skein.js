@@ -10,14 +10,14 @@ const ease = (k) => { const t = Math.max(0, Math.min(1, k)); return t * t * t * 
 export function place(b, t, D = null) {
   const u = t - b.wait; if (u <= 0) return { a: b.a + Math.sin(t * .11 + b.k * 9) * .5, l: b.l, y: 0, flap: 0 };
   const run = Math.min(u, 1.6), go = ease(u / 11), v = D == null ? 3.1 * run + Math.max(0, u - 1.6) * 8.6 : Math.max(0, D - b.wait * 6);      // (they run on the water first, then fly at 31 km/h, or D: as far as the rider has come since, so they keep their place ahead of him, and slowly in over the road)
-  return { a: b.a * (1 - go) + b.va * go + v, l: b.l * (1 - go) + b.vl * go - go * 20 - Math.max(0, u - 7) * 2.7, y: ease((u - 1.1) / 8) * (10.5 + b.k * 1.4) + Math.max(0, u - 9) * .55 + Math.sin(u * 1.1 + b.k * 8) * .35 * go, flap: 1 };
+  return { a: b.a * (1 - go) + b.va * go + v, l: b.l * (1 - go) + b.vl * go - go * 20 - Math.max(0, u - 9) * 1.9, y: ease((u - 1.1) / 8) * (10.5 + b.k * 1.4) + Math.max(0, u - 9) * .55 + Math.sin(u * 1.1 + b.k * 8) * .35 * go, flap: 1 };
 }
 /** the flock's own V: the first bird leads, the rest fall back to both sides by turns        pure */
 export function wedge(i, gap = 3.1) { const n = Math.ceil(i / 2), s = i % 2 ? 1 : -1; return { va: 26 - n * gap, vl: s * n * gap * .62 * (s > 0 ? 1 : .8) }; }
 
 export class Skein {
   constructor(parent, list, { frameAt, index = null, dist = null, low = false }) {
-    this.index = index; this.dist = dist; this.group = new THREE.Group(); this.group.name = 'Skein of geese'; parent.add(this.group); this.n = 0; this.s = NaN; let q = 11; const rnd = () => ((q = (q * 16807) % 2147483647) - 1) / 2147483646;
+    this.index = index; this.dist = dist; this.frameAt = frameAt; this.group = new THREE.Group(); this.group.name = 'Skein of geese'; parent.add(this.group); this.n = 0; this.s = NaN; let q = 11; const rnd = () => ((q = (q * 16807) % 2147483647) - 1) / 2147483646;
     this.flocks = list.map((c) => { const N = Math.max(5, Math.round((c.count || 34) * (low ? .66 : 1))); return { c, D: 0, f: frameAt(c.atM), sg: c.side === 'right' ? 1 : -1, t: -1, idle: 0, birds: Array.from({ length: N }, (_, i) => { const r = Math.sqrt(rnd()) * (c.spreadM || 30), w = rnd() * 6.283; return { a: Math.cos(w) * r, l: Math.sin(w) * r * .55, k: rnd(), wait: i * .055 + rnd() * .5, yaw: (rnd() - .5) * 1.6, beat: rnd() * 6, ...wedge(i, c.gapM) }; }) }; });
     const P = [], C = [], col = (h) => new THREE.Color(h), tri = (a, b, d, k) => { P.push(...a, ...b, ...d); for (let i = 0; i < 3; i++) C.push(k.r, k.g, k.b); }, mk = () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P.splice(0), 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C.splice(0), 3)); g.computeVertexNormals(); return g; };
     // a grey goose, head +z: [z, radius, height, colour above, colour below]
@@ -34,7 +34,7 @@ export class Skein {
     if (F.t < 0 && to < (F.c.riseM || 95) && to > -60) F.t = 0; else if (F.t >= 0) { F.t += dt; F.D += dt * Math.max(5, this.v ?? 9); if (to > 400) { F.t = -1; F.D = 0; } } if (F.t > 60) { this.group.visible = false; return; } F.idle += dt; this._put(F, dt);
   }
   _put(F, dt) {
-    const { f, sg, c } = F, S = c.size || 1.8, M = this._m ||= new THREE.Matrix4(), W = this._w ||= new THREE.Matrix4(), R = this._r ||= new THREE.Matrix4(), p = this._p ||= new THREE.Vector3(), q = this._q ||= new THREE.Vector3(), up = THREE.Object3D.DEFAULT_UP, z = this._z ||= new THREE.Vector3(S, S, S), set = (o, v) => { const l = sg * ((c.lat || 60) + o.l); v.set(f.x + f.fx * o.a - f.fz * l, (c.waterM || 0) + o.y - .02, f.z + f.fz * o.a + f.fx * l); return v; };
+    const { f, sg, c } = F, S = c.size || 1.8, M = this._m ||= new THREE.Matrix4(), W = this._w ||= new THREE.Matrix4(), R = this._r ||= new THREE.Matrix4(), p = this._p ||= new THREE.Vector3(), q = this._q ||= new THREE.Vector3(), up = THREE.Object3D.DEFAULT_UP, z = this._z ||= new THREE.Vector3(S, S, S), T = this.dist?.at(-1) || 1e9, set = (o, v) => { const e = o.flap ? this.frameAt((c.atM + o.a + T) % T) || f : f, l = sg * ((c.lat || 60) + o.l), a = o.flap ? 0 : o.a; v.set(e.x + e.fx * a - e.fz * l, (c.waterM || 0) + o.y - .02, e.z + e.fz * a + e.fx * l); return v; };      // (in the air they follow the road's own way, so a bend does not leave them behind it)
     F.birds.forEach((b, i) => {
       const t = F.t < 0 ? -1 : F.t, o = place(b, t < 0 ? -1 : t, F.D); set(o, p); if (o.flap) { set(place(b, t + .15, F.D + 1.4), q); M.lookAt(q, p, up); } else M.makeRotationY(Math.atan2(f.fx, f.fz) + b.yaw); M.scale(z); M.setPosition(p); this.body.setMatrixAt(i, M); b.beat += dt * (o.flap ? 14 : 0);
       const beat = o.flap ? Math.sin(b.beat) * .62 + .12 : 1.32; for (const s of [0, 1]) { W.copy(M); if (s) W.multiply(R.makeScale(-1, 1, 1)); W.multiply(R.makeRotationZ(beat * (o.flap ? 1 : -.16))); if (!o.flap) W.multiply(R.makeScale(.34, .6, 1)); this.wings.setMatrixAt(i * 2 + s, W); }

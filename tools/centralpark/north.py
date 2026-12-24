@@ -11,7 +11,7 @@ def apply(S, api):
     # schist breaking out of the wood's banks, larger on the uphill side
     for m, lat, a, k in ((5585, -17, 'cq_wornrocka', 1), (5668, 17, 'cq_wornrockc', .9), (5735, -18, 'cq_wornrockb', .9), (5822, -17, 'cq_wornrocka', .85), (5868, 18, 'cq_wornrockc', 1), (5935, -20, 'cq_wornrockb', .9), (6018, 17, 'cq_wornrocka', .8), (6062, -17, 'cq_wornrockc', 1.1), (6150, 19, 'cq_wornrockb', .85), (6212, -17, 'cq_wornrocka', .9), (6285, 17, 'cq_wornrockc', 1)): put(a, m, lat, R.uniform(-14, 14), y=-.7, scale=k, clearM=9)
     # the Blockhouse, on the brow over the drive, its knoll cleared: seen all the way up the hill
-    P[:] = [q for q in P if q['asset'] != 'pk_blockhouse']; m, lat = 5692, -37; la, lo = W.at(m, lat); b = bearing(la, lo, 5630); S['sites'].append(pad('view', la, lo, 26, 24, angle=round(b - 90, 1), levelM=20.6)); P.append(pinned('pk_blockhouse', la, lo, b, clearM=15, yAbs=20.5, scale=1.6))
+    P[:] = [q for q in P if q['asset'] != 'pk_blockhouse']; m, lat = 5692, -37; la, lo = W.at(m, lat); b = bearing(la, lo, 5630); S['sites'].append(pad('view', la, lo, 26, 24, angle=round(b - 90, 1), levelM=20.6)); P.append(pinned('cq_blockhouse', la, lo, b, clearM=16, yAbs=20.5, scale=1.45))
     S['viewLanes'] += lanes(la, lo, (5570, 5590, 5610, 5630, 5650, 5670, 5690), 8.5)
     # the Pool: the stream comes in over boulders on the far shore
     m, lat = 6682, 103; P += [pinned(a, *W.at(m, lat), W.head(m) - 90, clearM=12, yAbs=15.6, scale=1.5) for a in ('cq_poolfall', 'cq_wornrockp')]; S['viewLanes'] += lanes(*W.at(m, lat), (6590, 6620, 6650), 12)

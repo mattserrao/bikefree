@@ -3,6 +3,7 @@
   woods    the trees along the drive, chapter by chapter (which kinds grow where in the park itself: kinds(), used by tools/centralpark_park.py)
   north    meadows with ball fields, the North Woods' rock, the Pool
   life     geese off the Reservoir, the gust on Harlem Hill, the bronze cat, sailboats; spectators at the key places only
+  parklife the Reservoir's gate house and fountain, tennis, picnics, the pianist, rowers on the Lake, kites; houses along the avenues
 Models: tools/centralpark/kit.py. The engine's side: "centralpark" in js/engine/routes.js. The camera's turns: tools/sights/glances.json."""
 import importlib, math, random, sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -19,7 +20,7 @@ class Lap(Way):
 
 
 W = Lap('centralpark'); END = round(W.end, 1)
-PARTS = ('sights', 'woods', 'north', 'life')
+PARTS = ('sights', 'woods', 'north', 'life', 'parklife')
 
 
 def bearing(la, lo, m):

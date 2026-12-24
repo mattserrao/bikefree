@@ -2,9 +2,9 @@
 import math
 
 # where the roadside rows stand back, (side, from, to): the stretches from which the ride looks at something. What a sight line crosses, not the metre it starts from.
-OPEN = [('left', 1890, 2150), ('right', 2050, 2215), ('left', 3300, 3900), ('right', 5275, 5535), ('right', 6555, 6765), ('left', 7480, 8095), ('left', 8365, 8645), ('left', 9020, 9395)]
+OPEN = [('left', 1890, 2150), ('right', 2050, 2215), ('left', 3300, 4110), ('right', 5275, 5535), ('right', 6555, 6765), ('left', 7480, 8095), ('left', 8365, 8645), ('left', 9020, 9395)]
 LAKE = 16.3
-SIGHT = {'beth': (40.774200, -73.969950), 'bow': (40.776352, -73.973403), 'belv': (40.780374, -73.969097)}      # (where they stand here)
+SIGHT = {'beth': (40.774200, -73.969950), 'bow': (40.776352, -73.973403), 'belv': (40.78016, -73.969052)}      # (where they stand here)
 BARE = [(40.774000, -73.970150, 74), (*SIGHT['beth'], 66), (*SIGHT['belv'], 46)]      # (no path over the ground cut away beside Bethesda: tools/centralpark_park.py)
 
 
@@ -20,11 +20,11 @@ def apply(S, api):
     V += lanes(la, lo, span(1900, 2090, 19), 18)
     # Bow Bridge: half as long again as life, from the West Drive's own shore to a wooded point in the lake, broadside to the rider who comes down to it
     la, lo = SIGHT['bow']; ax = 37; r = math.radians(ax); P.append(pinned('cq_bow', la, lo, ax + 90, clearM=16, yAbs=LAKE, scale=1.5, boxM=[78, 10])); V += lanes(la, lo, span(9040, 9300, 20), 15)
-    pt = shift(la, lo, math.sin(r) * 68, math.cos(r) * 68); S['sites'] += [pad('view', *pt, 40, 46, angle=ax - 90, levelM=17.3), pad('view', *shift(la, lo, -math.sin(r) * 52, -math.cos(r) * 52), 18, 22, angle=ax - 90, levelM=17.2)]
-    S['treeRows'].append({'ring': [list(shift(*pt, e, n_)) for e, n_ in ((-6, -15), (15, -8), (16, 12), (-2, 18), (-9, 4))], 'species': ['willow0', 'scarlet0', 'sugar1'], 'spacingM': 9.5, 'scale': .8, 'clear': False})
+    pt = shift(la, lo, math.sin(r) * 68, math.cos(r) * 68); S['sites'] += [pad('view', *shift(*pt, e, n_), w, l, angle=an, levelM=17.2) for e, n_, w, l, an in ((0, 0, 34, 30, 37), (5, 6, 26, 40, 80), (-2, -8, 30, 22, 10), (10, -4, 20, 26, 60))] + [ pad('view', *shift(la, lo, -math.sin(r) * 52, -math.cos(r) * 52), 18, 22, angle=ax - 90, levelM=17.2)]
+    S['_isle'] = [list(shift(*pt, e, n_)) for e, n_ in ((-6, -15), (15, -8), (16, 12), (-2, 18), (-9, 4))]
     # Belvedere: twice as large in view, on the rock it was built to crown, at the head of the Great Lawn where the drive looks straight at it (the open-air theater in front of it makes room)
     P[:] = [q for q in P if q['asset'] != 'pk_delacorte']
-    la, lo = SIGHT['belv']; b = bearing(la, lo, 8450); P += [pinned('cq_wornrockv', la, lo, b + 8, clearM=42, yAbs=30.4, scale=1.45, boxM=[76, 64]), pinned('nyc_belvedere', la, lo, b, clearM=30, yAbs=45.9, scale=2.05)]
+    la, lo = SIGHT['belv']; b = bearing(la, lo, 8450); P += [pinned('cq_wornrockv', la, lo, b + 8, clearM=38, yAbs=31.0, scale=1.25, boxM=[66, 56]), pinned('nyc_belvedere', la, lo, b, clearM=30, yAbs=44.4, scale=1.8)]
     V += lanes(la, lo, span(8370, 8620, 18), 16)
     # the waters: the drive's own trees and those between it and the shore
     for m in [*span(3320, 3880, 28), *span(7500, 8080, 28)]: V += [{'lat': a, 'lon': o, 'widthM': 13} for r in (20, 33, 47) for a, o in [W.at(m, -r)]]

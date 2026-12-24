@@ -189,7 +189,11 @@ def ballfield(far):
         for i in range(n + 1): u = i / n; m.rod((a + (c - a) * u, -.5, b + (d - b) * u), (a + (c - a) * u, h + (q - h) * u, b + (d - b) * u), .07, .07, 5, GREEN)
         for j in range((9, 5, 3)[far]): u = (j + 1) / (9, 5, 3)[far]; m.rod((a, h * u, b), (c, q * u, d), .035 if j + 1 < (9, 5, 3)[far] else .07, .035, 4, GREEN)
         if far == 0: [m.rod((a + (c - a) * i / 22, 0, b + (d - b) * i / 22), (a + (c - a) * i / 22, h + (q - h) * i / 22, b + (d - b) * i / 22), .014, .014, 3, '#55675b') for i in range(23)]
-    for g in (-1, 1): m.box(g * 13, .45, -2.5, .4, .08, 6, '#9a7a55', yaw=g * -.2); [m.box(g * 13, 0, -2.5 + t, .12, .45, .12, GREEN) for t in (-2.4, 0, 2.4)]
+    # a covered bench each side, a stand of planks behind the wire
+    for g in (-1, 1):
+        x = g * 14; m.box(x, -.3, -2.5, 3.2, .34, 8.4, '#a49c90'); m.box(x + g * 1.45, .04, -2.5, .16, 2.3, 8.2, '#35594a'); m.box(x + g * .75, .46, -2.5, .5, .08, 7.4, '#9a7a55'); [m.rod((x - g * 1.4, 0, -2.5 + t), (x - g * 1.4, 2.5, -2.5 + t), .06, .06, 6, GREEN) for t in (-4, 0, 4)]
+        a, b = sorted((x - g * 1.8, x + g * 1.7)); hi, lo = 2.72, 2.42; ya, yb = (hi, lo) if g > 0 else (lo, hi); m.quad((b, yb, -6.9), (a, ya, -6.9), (a, ya, 1.9), (b, yb, 1.9), '#2f5a48', both=True)
+    for i in range(4): m.box(0, .35 + i * .42, 8.2 + i * .8, 11, .09, .42, '#a88a62'); m.box(0, .0, 8.4 + i * .8, 10.6, .36 + i * .42, .10, '#7f8b86')
     return m
 
 
@@ -258,12 +262,156 @@ def bouldermass(seed, rx, rz, h):
 
 
 def parapet(far):
-    """A length of an arch's parapet, 3 m along x: ashlar in two courses under a coping that laps its neighbours."""
-    m = M(11); r = np.random.default_rng(12); m.box(0, -.4, 0, 3.24, 1.16, .42, '#a2977f')
+    """A length of an arch's parapet, 2.5 m along x: a plinth, two courses of dressed ashlar, their joints broken, a rounded coping that runs on into its neighbours."""
+    m = M(11); r = np.random.default_rng(12); L = 2.52; m.box(0, -.5, 0, L, 1.32, .40, '#8d826c'); m.box(0, -.45, 0, L, .60, .60, '#a59b84')
     if not far:
         for j in range(2):
-            for i in range(4): x = -1.62 + .405 + i * .81 + (.405 if j else 0) - (.81 * 4 if j and i == 3 else 0) * 0; x = min(x, 1.4); m.box(x, .02 + j * .37, 0, .77 if x < 1.3 else .42, .34, .48, hexed(mix('#b3a88f', '#8f8672', r.uniform(0, 1))))
-    m.box(0, .74, 0, 3.30, .17, .62, '#cbbfa4'); return m
+            y = .16 + j * .345; e = [-L / 2, -L / 2 + .84, -L / 2 + 1.68, L / 2] if j else [-L / 2, -.42, .42, L / 2] ; e = e if j else [-L / 2, -L / 2 + .42, -L / 2 + 1.26, -L / 2 + 2.10, L / 2]
+            for a, b in zip(e, e[1:]): m.box((a + b) / 2, y, 0, b - a - .022, .325, .49 + r.uniform(0, .02), hexed(mix('#bdb298', '#a3987f', r.uniform(0, 1))))
+    else: m.box(0, .16, 0, L, .68, .49, '#b1a68d')
+    n = 5 if not far else 2; P = [(-.35, .84), (-.35, .93)] + [(-.35 * math.cos(math.pi * k / n), .93 + .11 * math.sin(math.pi * k / n)) for k in range(1, n)] + [(.35, .93), (.35, .84)]
+    for (a, b), (c, d) in zip(P, P[1:]): m.quad((-L / 2, b, a), (-L / 2, d, c), (L / 2, d, c), (L / 2, b, a), '#cdc2a8')
+    m.quad((-L / 2, .84, .35), (-L / 2, .84, -.35), (L / 2, .84, -.35), (L / 2, .84, .35), '#8d826c'); return m
+
+
+def archpier(far):
+    """What a parapet ends in: a square pier, a panel sunk in each face, a low pyramid on its cap."""
+    m = M(12); m.box(0, -.6, 0, 1.06, .96, 1.06, '#a59b84'); m.box(0, .30, 0, .86, .98, .86, '#b9ae95')
+    if not far:
+        for g in (-1, 1): m.box(0, .46, g * .425, .56, .66, .03, '#a3987f'); m.box(g * .425, .46, 0, .03, .66, .56, '#a3987f')
+    m.box(0, 1.28, 0, 1.08, .15, 1.08, '#d3c8ae'); q = [(-.50, 1.43, -.50), (.50, 1.43, -.50), (.50, 1.43, .50), (-.50, 1.43, .50)]
+    for a, b in zip(q, q[1:] + q[:1]): m.quad(b, a, (0, 1.72, 0), (0, 1.72, 0), '#cdc2a8')
+    return m
+
+
+def windowrow(m, x0, x1, n, y, h, w, z, far, sill='#e4dcc8', lit='#f0c070', arch=False):
+    """A row of windows in a wall that faces −z."""
+    for i in range(n):
+        x = x0 + (x1 - x0) * (i + .5) / n; m.quad((x + w / 2, y, z - .05), (x - w / 2, y, z - .05), (x - w / 2, y + h, z - .05), (x + w / 2, y + h, z - .05), lit, glow=.34); m.box(x, y - .16, z - .05, w + .36, .16, .28, sill)
+        if arch: k = (8, 5, 3)[far]; [m.quad((x, y + h, z - .05), (x + math.cos(math.pi * j / k) * w / 2, y + h + math.sin(math.pi * j / k) * w / 2, z - .05), (x + math.cos(math.pi * (j + 1) / k) * w / 2, y + h + math.sin(math.pi * (j + 1) / k) * w / 2, z - .05), (x, y + h, z - .05), lit, glow=.34, both=True) for j in range(k)]
+        if far < 2: m.box(x, y, z - .08, .07, h + (w / 2 if arch else 0), .06, '#3d4a42'); m.box(x, y + h * .5, z - .08, w, .07, .06, '#3d4a42'); [m.box(x + g * (w / 2 + .09), y, z - .04, .18, h, .16, sill) for g in (-1, 1)]
+
+
+def hip(m, x, y, z, w, d, h, col, over=.6, flat=.0):
+    """A hipped roof over a block w × d."""
+    a, b = w / 2 + over, d / 2 + over; r = max(0, a - b) + flat; s = flat * .5; P = [(x - a, y, z - b), (x + a, y, z - b), (x + a, y, z + b), (x - a, y, z + b)]; T = [(x - r, y + h, z - s), (x + r, y + h, z - s), (x + r, y + h, z + s), (x - r, y + h, z + s)]
+    for i in range(4): j = (i + 1) % 4; m.quad(P[j], P[i], T[i], T[j], col)
+    m.quad(T[1], T[0], T[3], T[2], col); m.quad(P[0], P[1], P[2], P[3], '#6b5f4c')
+
+
+def gatehouse(far):
+    """The Reservoir's gate house: a square block of grey granite over the water, tall round-headed windows, a cornice, a low copper roof with its lantern. Front −z."""
+    m = M(21); G, GL, GD = '#a8a39a', '#d5cebf', '#7f7b73'; m.box(0, -5, 0, 17.4, 5.6, 12.4, GD); m.box(0, .5, 0, 16, 7.6, 11, G); m.box(0, .5, 0, 16.3, .9, 11.3, GL)
+    if not far:
+        r = np.random.default_rng(3)
+        for g in (-1, 1):
+            for j in range(9): m.box(g * 7.75, 1.4 + j * .74, -5.42, .95 if j % 2 else .62, .70, .32, GL)
+        for j in range(8):
+            for i in range(9): x = -7.0 + i * 1.72 + (.8 if j % 2 else 0); (abs(x) < 7.1) and r.uniform() < .5 and m.box(x, 1.5 + j * .80, -5.50, 1.5, .70, .06, hexed(mix(G, GD, r.uniform(0, .45))))
+    windowrow(m, -7.2, 7.2, 5, 2.1, 3.4, 1.35, -5.55, far, GL, arch=True); m.box(0, .5, -5.62, 1.9, 3.5, .1, '#3f5a4c'); m.box(0, 7.7, 0, 17, .55, 12, GL); m.box(0, 8.25, 0, 16.4, .35, 11.4, G)
+    hip(m, 0, 8.5, 0, 16, 11, 2.7, '#6f9a86', .5, 1.4); m.box(0, 10.9, 0, 2.4, 1.5, 2.4, GL); windowrow(m, -1, 1, 1, 11.2, .9, 1.3, -1.2, far, GL); hip(m, 0, 12.4, 0, 2.4, 2.4, 1.1, '#6f9a86', .25); m.rod((0, 13.4, 0), (0, 15.6, 0), .05, .03, 5, '#d8b050'); return m
+
+
+def tennis(far):
+    """Three clay courts end on to the drive, their screens and nets, and the tennis house behind: brick and cream, a long porch, a clock in its lantern. Front −z; 60 m wide."""
+    m = M(22); C, L, S = '#4e7a5c', '#f4f1e6', '#2c4c3c'; m.box(0, -1.2, -3, 62, 1.25, 41, '#8a9a5c')
+    for k in (-1, 0, 1):
+        x = k * 19.6; m.quad((x + 8.8, .08, -22), (x - 8.8, .08, -22), (x - 8.8, .08, 14), (x + 8.8, .08, 14), '#b5714c'); m.quad((x + 5.49, .10, -15.9), (x - 5.49, .10, -15.9), (x - 5.49, .10, 7.9), (x + 5.49, .10, 7.9), C)
+        for a, b, c, d in ((-5.49, -15.9, 5.49, -15.75), (-5.49, 7.75, 5.49, 7.9), (-5.49, -15.9, -5.33, 7.9), (5.33, -15.9, 5.49, 7.9), (-4.19, -15.9, -4.05, 7.9), (4.05, -15.9, 4.19, 7.9), (-4.1, -10.45, 4.1, -10.31), (-4.1, 2.31, 4.1, 2.45), (-.07, -10.4, .07, 2.4)): m.quad((x + c, .125, b), (x + a, .125, b), (x + a, .125, d), (x + c, .125, d), L)
+        for g in (-1, 1): m.rod((x + g * 6.2, 0, -4), (x + g * 6.2, 1.12, -4), .06, .06, 6, S)
+        m.quad((x + 6.2, .95, -4), (x - 6.2, .95, -4), (x - 6.2, 1.09, -4), (x + 6.2, 1.09, -4), L, both=True)
+        if far < 2: [m.rod((x - 6.2, .2 + i * .19, -4), (x + 6.2, .2 + i * .19, -4), .014, .014, 3, '#3b4640') for i in range(4)]; [m.rod((x - 6.2 + i * .62, .1, -4), (x - 6.2 + i * .62, .95, -4), .012, .012, 3, '#3b4640') for i in range(21)] if not far else None
+        m.box(x + 8.2, .1, -4, 1.0, 2.1, .9, '#8a6f52'); m.box(x + 8.2, .1, 3, .5, .48, 2.4, '#8a6f52')
+    n = (20, 10, 5)[far]
+    for (a, b), (c, d), h in (((-29.6, -22.5), (-29.6, 14.6), 3.0), ((29.6, 14.6), (29.6, -22.5), 3.0), ((-29.6, 14.6), (29.6, 14.6), 3.0), ((29.6, -22.5), (-29.6, -22.5), 1.1)):
+        for i in range(n + 1): u = i / n; m.rod((a + (c - a) * u, 0, b + (d - b) * u), (a + (c - a) * u, h, b + (d - b) * u), .05, .05, 5, S)
+        m.rod((a, h, b), (c, h, d), .04, .04, 4, S)
+        if h > 2: m.quad((a, .15, b), (c, .15, d), (c, 2.2, d), (a, 2.2, b), '#33594a', both=True)
+        elif far < 2: m.rod((a, .55, b), (c, .55, d), .03, .03, 4, S)
+    B, K, z = '#a85b42', '#efe6d2', 23.0; m.box(0, -1.2, z + 4, 34, 1.7, 12, '#9c948a'); m.box(0, .5, z + 5, 30, 4.0, 8, B); m.box(0, 4.3, z + 5, 30.6, .4, 8.6, K); windowrow(m, -14.4, 14.4, 9, 1.5, 1.9, 1.5, z + 1.0, far, K)
+    for i in range(9): m.lathe(-14 + i * 3.5, .5, z - 1.6, [(.24, 0), (.19, .2), (.16, 3.1), (.25, 3.3)], (10, 6, 4)[far], K)
+    m.box(0, 3.75, z - 1.5, 30.4, .35, .5, K); m.quad((15.6, 3.95, z - 2.1), (-15.6, 3.95, z - 2.1), (-15.6, 5.0, z + 1.2), (15.6, 5.0, z + 1.2), '#5f6f68'); hip(m, 0, 4.7, z + 5, 30, 8, 3.4, '#5f6f68', .8); m.box(0, 7.2, z + 5, 2.8, 2.1, 2.8, K); hip(m, 0, 9.3, z + 5, 2.8, 2.8, 1.7, '#6f9a86', .35)
+    if far < 2: m.lathe(0, 8.25, z + 3.55, [(.92, 0), (.92, .08), (.01, .09)], 16, '#fbf8ee', axis=(0, 0, -1)); m.box(0, 8.25, z + 3.42, .08, .62, .04, '#2a2a2a'); m.box(.2, 8.22, z + 3.42, .5, .08, .04, '#2a2a2a')
+    return m
+
+
+def blockhouse(far):
+    """The old fort over the North Woods: walls of rough schist five feet thick, gun slits, a sunken door up its steps, the flag that still flies from the middle. Front −z; 10.6 m square."""
+    m = M(28); r = np.random.default_rng(8); D, H = 5.3, 6.2; m.box(0, -4, 0, 2 * D, 4 + H, 2 * D, '#8d877c'); m.box(0, -4, 0, 2 * D + .5, 4.7, 2 * D + .5, '#77726a')
+    if far < 2:
+        n, k = ((9, 7), (5, 4))[far]
+        for s in range(4):
+            c, q = ((0, -1), (1, 0), (0, 1), (-1, 0))[s]
+            for j in range(n if s != 2 or not far else 0):
+                for i in range(k):
+                    w = 2 * D / k; u = -D + (i + .5) * w + (w * .5 if j % 2 else 0); (abs(u) + w * .45 > D) and (u := math.copysign(D - w * .45, u)); y = .75 + j * (H - .9) / n; h = (H - .9) / n; col = hexed(mix('#a39c8f', '#6f6a62', r.uniform(0, 1))); o = D + r.uniform(.03, .13)
+                    m.box(c * o + (0 if c else u), y + .02, q * o + (0 if q else u), .16 if c else w * r.uniform(.82, .95), h - .05, .16 if q else w * r.uniform(.82, .95), col)
+    for s in range(4):
+        c, q = ((0, -1), (1, 0), (0, 1), (-1, 0))[s]
+        for u in (-3.1, 0, 3.1):
+            if s == 0 and u == 0: continue
+            m.box(c * (D + .16) + (0 if c else u), 3.2, q * (D + .16) + (0 if q else u), .10 if c else .42, 1.5, .10 if q else .42, '#1f1d1b'); m.box(c * (D + .16) + (0 if c else u), 4.7, q * (D + .16) + (0 if q else u), .22 if c else 1.0, .26, .22 if q else 1.0, '#c0b8a8')
+    m.box(0, .7, -D - .14, 1.5, 2.7, .12, '#1f1d1b'); m.box(0, 3.4, -D - .16, 2.3, .4, .3, '#c0b8a8'); [m.box(g * .95, .7, -D - .16, .4, 2.7, .3, '#b0a898') for g in (-1, 1)]; [m.box(0, -.6 + j * .22, -D - 2.6 + j * .42, 2.4, .8, .46, '#a8a194') for j in range(6)]
+    for g, a in ((0, 1), (1, 0)):
+        for z in (-1, 1): m.box(0 if a else z * (D - .35), H, z * (D - .35) if a else 0, 2 * D + .3 if a else .9, .34, .9 if a else 2 * D + .3, '#b7afa0')
+    m.lathe(0, H - 3, 0, [(.13, 0), (.07, 14.5)], 8, '#e9e4d6'); m.ball(0, H + 11.6, 0, .2, '#d8b050', 8); n = (12, 6, 3)[far]; f = lambda t: (.1 + 5.2 * t, .0, .34 * math.sin(5 * t) * (.3 + t))
+    for i in range(n):
+        u, v = f(i / n), f((i + 1) / n)
+        for j in range(13 if far < 2 else 3): y1 = H + 11.2 - j * 2.86 / (13 if far < 2 else 3); y0 = y1 - 2.86 / (13 if far < 2 else 3); blue = (i + .5) / n < .42 and (j < 7 if far < 2 else j < 2); m.quad((u[0], y1, u[2]), (v[0], y1, v[2]), (v[0], y0, v[2]), (u[0], y0, u[2]), '#2b3a6e' if blue else '#b7302f' if j % 2 == 0 else '#f3efe6', both=True)
+    return m
+
+
+def rowboat(hull, shirt, shirt2):
+    """A park rowboat, its bow −z: two on board, the oars out. Its own water line y 0."""
+    def f(far):
+        m = M(23); n = (12, 8, 5)[far]; w = lambda t: .72 * math.sin(math.pi * min(1, .12 + t * 1.0) ** .8) ** .6 if t < .98 else .42; Z = lambda t: -2.5 + 5.0 * t; W = [.02 if i == 0 else w(i / n) for i in range(n + 1)]; H = [.62 - .30 * math.sin(math.pi * i / n) for i in range(n + 1)]
+        for i in range(n):
+            for g in (-1, 1): a, b = (g * W[i], H[i], Z(i / n)), (g * W[i + 1], H[i + 1], Z((i + 1) / n)); c, d = (g * W[i] * .62, -.22, a[2] * .94), (g * W[i + 1] * .62, -.22, b[2] * .94); m.quad(a, b, d, c, hull, both=True); m.rod(a, b, .035, .035, 4, '#f3ecd8')
+            m.quad((W[i] * .7, .05, Z(i / n)), (-W[i] * .7, .05, Z(i / n)), (-W[i + 1] * .7, .05, Z((i + 1) / n)), (W[i + 1] * .7, .05, Z((i + 1) / n)), '#a9835a')
+        m.quad((-.42, .62, 2.5), (.42, .62, 2.5), (.3, -.2, 2.4), (-.3, -.2, 2.4), hull, both=True)
+        for z in (-.5, 1.3): m.box(0, .26, z, 1.3, .06, .32, '#c49a6a')
+        for z, c, g in ((-.4, shirt, 1), (1.3, shirt2, -1)):
+            ellipsoid(m, (0, .78, z), (.24, .36, .17), c, 9); ellipsoid(m, (0, 1.27, z), (.125, .155, .135), '#dba67e', 9); ellipsoid(m, (0, 1.33, z + .02 * g), (.137, .125, .145), '#3a2a20' if g > 0 else '#c9a24a', 8)
+            for s in (-1, 1): m.rod((s * .10, .42, z), (s * .14, .40, z + g * .46), .09, .075, 6, '#34455f'); m.rod((s * .14, .40, z + g * .46), (s * .14, .10, z + g * .52), .07, .06, 6, '#34455f'); m.rod((s * .24, .98, z), (s * .34, .72, z + g * .38), .06, .045, 6, c)
+        for s in (-1, 1): m.rod((s * .30, .72, .02), (s * 1.95, .10, -.55), .028, .028, 5, '#e2c79a'); m.quad((s * 1.95, .20, -.60), (s * 2.45, .0, -.74), (s * 2.45, -.10, -.72), (s * 1.95, .04, -.54), '#e2c79a', both=True)
+        return m
+    return f
+
+
+def picnic(seed, cloth, cloth2):
+    """A table in the grass with a checked cloth and lunch on it, a basket and a red cool box beside. Benches along x; y 0 the ground."""
+    def f(far):
+        m = M(seed); T = '#9a7450'; m.box(0, .70, 0, 1.9, .06, .82, T); [m.box(0, .42, g * .74, 1.9, .06, .28, T) for g in (-1, 1)]
+        for x in (-.7, .7): [m.rod((x, .72, g * .2), (x, -.1, g * .62), .04, .04, 4, '#7c5b3e') for g in (-1, 1)]; m.box(x, .38, 0, .08, .08, 1.7, '#7c5b3e')
+        k = (8, 4, 1)[far]
+        for i in range(k):
+            for j in range(max(1, k // 2)): a, b = -.98 + 1.96 * i / k, -.98 + 1.96 * (i + 1) / k; q = max(1, k // 2); c, d = -.44 + .88 * j / q, -.44 + .88 * (j + 1) / q; m.quad((b, .775, c), (a, .775, c), (a, .775, d), (b, .775, d), cloth if (i + j) % 2 else cloth2)
+        for g in (-1, 1): m.quad((.98, .52, g * .445), (-.98, .52, g * .445), (-.98, .775, g * .445), (.98, .775, g * .445), cloth, both=True)
+        for x, z, c in ((-.6, .15, '#f6f2e8'), (.5, -.2, '#f6f2e8'), (.1, .22, '#f6f2e8')): m.lathe(x, .78, z, [(.13, 0), (.15, .02), (.01, .025)], 10 if not far else 6, c); ellipsoid(m, (x, .83, z), (.07, .05, .07), '#c8783a', 6)
+        m.lathe(-.1, .78, -.12, [(.05, 0), (.05, .2), (.02, .27), (.02, .33)], 8, '#3f6f4c'); m.box(1.6, 0, .3, .55, .40, .36, '#b93a30'); m.box(1.6, .40, .3, .58, .06, .39, '#f1ece0'); m.lathe(-1.55, 0, -.3, [(.20, 0), (.27, .30)], 10, '#b98a4e'); m.ring(-1.55, .34, -.3, .2, .022, 12, '#8f6635'); return m
+    return f
+
+
+def piano(far):
+    """The pianist's grand, wheeled out under the trees: lid up on its stick, a stool, a tin for coins. The keys −z."""
+    m = M(24); K, KL = '#1d1a1b', '#3a3436'; n = (16, 10, 6)[far]
+    out = [(-.76, -.62), (.76, -.62), (.76, .10)] + [(.76 - .62 * (i / n) ** 1.5 - .10 * math.sin(math.pi * i / n), .10 + 1.25 * i / n) for i in range(1, n + 1)] + [(-.30, 1.52), (-.76, 1.40)]
+    for (a, b), (c, d) in zip(out, out[1:] + out[:1]): m.quad((c, .66, d), (a, .66, b), (a, 1.0, b), (c, 1.0, d), K, both=True); m.quad((a, .96, b), (c, .96, d), (-.1, .96, .3), (-.1, .96, .3), '#b98a3e', both=True); L = lambda u, v: (u, 1.02 + (u + .76) * .80, v); (min(b, d) > -.35) and (m.quad(L(a, b), L(c, d), L(-.76, .5), L(-.76, .5), K, both=True)); m.quad((a, .66, b), (c, .66, d), (-.1, .66, .3), (-.1, .66, .3), KL, both=True)
+    m.rod((.60, 1.0, .2), (.52, 1.98, .3), .02, .02, 4, '#c8a860'); m.box(0, .70, -.72, 1.42, .06, .24, KL); m.box(0, .76, -.74, 1.28, .025, .15, '#f7f3e8')
+    if not far: [m.box(-.60 + i * .0905 * (7 / 6), .785, -.70, .05, .02, .08, '#111111') for i in range(12)]
+    m.box(0, 1.0, -.46, .8, .32, .03, KL); m.box(0, 1.03, -.49, .44, .28, .01, '#f8f4e6')
+    for x, z in ((-.62, -.5), (.62, -.5), (-.25, 1.25)): m.lathe(x, 0, z, [(.05, 0), (.05, .08), (.085, .5), (.10, .68)], 7, K)
+    m.box(0, .44, -1.25, .74, .09, .36, '#5a2c26'); [m.rod((x, 0, -1.25 + z), (x, .45, -1.25 + z), .025, .025, 4, K) for x in (-.3, .3) for z in (-.13, .13)]; m.lathe(1.35, 0, -.9, [(.14, 0), (.16, .2), (.13, .2), (.12, .06), (.01, .06)], 10, '#c8a03a'); return m
+
+
+def scoreboard(far):
+    """A small green board beside a diamond, its numbers in white."""
+    m = M(25); G = '#24483a'; [m.rod((x, -.5, 0), (x, 2.0, 0), .09, .09, 6, '#4a4038') for x in (-2, 2)]; m.box(0, 1.6, 0, 5.6, 2.3, .22, G); m.box(0, 3.9, 0, 5.9, .16, .4, '#e8e0cc')
+    if far < 2:
+        for j, w in ((0, 1.1), (1, .9)):
+            m.box(-1.9, 2.1 + j * .72, -.12, w, .22, .03, '#efe9da')
+            for i in range(6): m.box(-.75 + i * .52, 2.02 + j * .72, -.12, .36, .46, .02, '#17362b'); m.box(-.75 + i * .52, 2.08 + j * .72, -.135, .06 if (i + j) % 3 else .2, .34, .02, '#f2c94c' if i == 5 else '#efe9da')
+    return m
 
 
 def cannon(far):
@@ -308,9 +456,14 @@ def pack(m):
 
 
 KIT = {'cq_bethesda': bethesda, 'cq_bow': bowbridge, 'cq_wornrockv': vistarock, 'cq_wornrocka': woodcrag(41, 9, 6, 5.4, 3), 'cq_wornrockb': woodcrag(47, 13, 6.5, 7.4, 4), 'cq_wornrockc': woodcrag(53, 6, 5, 3.4, 2), 'cq_wornrocks': lambda far: crag(M(7), 77, 5.2, 4.0, 2.4, 2, far, 2.6, SCHISTL, .12), 'cq_wornrockp': fallrock, 'cq_ballfield': ballfield, 'cq_cat_bronze': stillhunt,
-       'cq_sail': sailboat(1, '#f6f2e6', '#b7352c'), 'cq_sailb': sailboat(2, '#f3ead0', '#2f5f96'), 'cq_sailc': sailboat(3, '#fbf8ef', '#d98a2b'), 'cq_poolfall': poolfall, 'cq_cannon': cannon, 'cq_goal': goal, 'cq_metwalla': metwall(42, 20.4, 14), 'cq_metwallb': metwall(54, 20.4, 15), 'cq_metwallc': metwall(54, 14.4, 16), 'cq_metwalld': metwall(52, 11.9, 17), 'cq_metwalle': metwall(30, 11.9, 18), 'cq_metwallf': metwall(21, 14.4, 19)}
-PEOPLE = {'cq_bethesda': [[-9.5, .15, -14.5, 20, 's'], [-8.6, .15, -14.9, 150, 's'], [6.5, .15, -16, 175, 's'], [14.5, .15, -6, 90, 's'], [15.3, .15, -5.4, 250, 's'], [-15, .15, 3, 100, 's'], [-3, 7.2, 19.2, 0, 's'], [2, 7.2, 19.2, 0, 's'], [2.9, 7.2, 19.3, 10, 's'], [8, 7.2, 19.2, 0, 's']]}
-STREET = {'rock1': bouldermass(61, 3.4, 2.1, 1.7), 'rock2': bouldermass(62, 1.4, 1.1, .85), 'rock3': bouldermass(63, 2.4, 1.6, 1.25), 'rock4': bouldermass(64, 5.4, 3.0, 2.3), 'rock5': bouldermass(65, 3.0, 1.9, 1.0), 'archwall': parapet}
+       'cq_sail': sailboat(1, '#f6f2e6', '#b7352c'), 'cq_sailb': sailboat(2, '#f3ead0', '#2f5f96'), 'cq_sailc': sailboat(3, '#fbf8ef', '#d98a2b'), 'cq_poolfall': poolfall, 'cq_cannon': cannon, 'cq_goal': goal, 'cq_metwalla': metwall(42, 20.4, 14), 'cq_metwallb': metwall(54, 20.4, 15), 'cq_metwallc': metwall(54, 14.4, 16), 'cq_metwalld': metwall(52, 11.9, 17), 'cq_metwalle': metwall(30, 11.9, 18), 'cq_metwallf': metwall(21, 14.4, 19),
+       'cq_blockhouse': blockhouse, 'cq_gatehouse': gatehouse, 'cq_tennis': tennis, 'cq_rowboata': rowboat('#2f6f5e', '#c8402f', '#f0ead8'), 'cq_rowboatb': rowboat('#b8452f', '#2f5f96', '#e0a43a'), 'cq_rowboatc': rowboat('#2f5f96', '#f0ead8', '#7a3f6a'), 'cq_picnica': picnic(26, '#c8402f', '#f6f0e2'), 'cq_picnicb': picnic(27, '#2f6fa8', '#f6f0e2'), 'cq_piano': piano, 'cq_scoreboard': scoreboard}
+SEATS = [[-.5, 0, -.74, 0, 'c'], [.45, 0, -.74, 0, 'c'], [-.35, 0, .74, 180, 'c'], [.55, 0, .74, 180, 'c'], [1.5, 0, -1.1, -30, 's']]
+PEOPLE = {'cq_picnica': SEATS, 'cq_picnicb': SEATS[1:4], 'cq_piano': [[0, 0, -1.22, 0, 'c'], [-2.6, 0, -2.4, 40, 's'], [-3.3, 0, -.8, 75, 's'], [-1.4, 0, -3.3, 20, 's'], [1.9, 0, -3.0, -28, 's'], [3.0, 0, -1.9, -58, 's'], [3.2, 0, .1, -92, 's'], [-3.1, 0, .9, 105, 's']],
+          'cq_tennis': [[-19.4, .1, -17.2, 0, 's'], [-20.6, .1, 9.3, 180, 's'], [.8, .1, -16.8, 0, 's'], [-.6, .1, 9.4, 180, 's'], [20.4, .1, -17.0, 0, 's'], [18.6, .1, 9.2, 180, 's'], [-11.4, .1, 3, -90, 'c'], [8.2, .1, 2.6, -90, 'c'], [-9, .5, 21.4, 180, 's'], [-7.9, .5, 21.2, 160, 's'], [6, .5, 21.3, 190, 's']],
+          'cq_ballfield': [[0, .15, 1.6, 180, 's'], [.95, .15, .1, 270, 's'], [0, .3, -13.5, 0, 's'], [12.2, .15, -14, 30, 's'], [3.6, .15, -23.5, 10, 's'], [-12.4, .15, -14.6, -30, 's'], [-14.6, .1, -4.6, 90, 'c'], [-14.6, .1, -3.3, 90, 'c'], [-14.6, .1, -.9, 90, 'c'], [14.6, .1, -4.4, 270, 'c'], [14.6, .1, -2.2, 270, 'c'], [-3, .45, 8.1, 180, 'c'], [-1.8, .87, 8.9, 180, 'c'], [1.4, .45, 8.1, 180, 'c'], [2.6, 1.29, 9.7, 180, 'c']],
+          'cq_bethesda': [[-20, .15, -8, 200, 's'], [-19, .15, -7.2, 30, 's'], [-13.6, .15, -12, 40, 's'], [10, .15, -14.6, 330, 's'], [19, .15, 1, 260, 's'], [18.2, .15, 2, 80, 's'], [-22, .15, 6, 120, 's'], [22, .15, -14, 300, 's'], [-9.5, .15, -14.5, 20, 's'], [-8.6, .15, -14.9, 150, 's'], [6.5, .15, -16, 175, 's'], [14.5, .15, -6, 90, 's'], [15.3, .15, -5.4, 250, 's'], [-15, .15, 3, 100, 's'], [-3, 7.2, 19.2, 0, 's'], [2, 7.2, 19.2, 0, 's'], [2.9, 7.2, 19.3, 10, 's'], [8, 7.2, 19.2, 0, 's']]}
+STREET = {'rock1': bouldermass(61, 3.4, 2.1, 1.7), 'rock2': bouldermass(62, 1.4, 1.1, .85), 'rock3': bouldermass(63, 2.4, 1.6, 1.25), 'rock4': bouldermass(64, 5.4, 3.0, 2.3), 'rock5': bouldermass(65, 3.0, 1.9, 1.0), 'archwall': parapet, 'archpier': archpier}
 
 if __name__ == '__main__':
     A = {}

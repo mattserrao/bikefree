@@ -4,7 +4,7 @@
 def apply(S, api):
     W, END, at, pinned, lanes = (api[k] for k in ('W', 'END', 'at', 'pinned', 'lanes')); P = S['place']; RD = S['raceDay']
     RD['crowd'] = [c for c in RD['crowd'] if c.get('name') != 'Along the drive']      # (owner, 24 Dec: fans at the key places only)
-    S['skein'] = [{'atM': 7570, 'side': 'left', 'lat': 46, 'waterM': 29.4, 'count': 34, 'spreadM': 30, 'riseM': 105, 'size': 3.0, 'gapM': 4.3}]
+    S['skein'] = [{'atM': 7570, 'side': 'left', 'lat': 46, 'waterM': 29.4, 'count': 34, 'spreadM': 30, 'riseM': 84, 'size': 2.6, 'gapM': 4.3}]
     S['leafWaves'] = [{'fromM': 5600, 'toM': 5960, 'count': 4200, 'colors': ['#d98a2b', '#c4562a', '#e2b440', '#a8472a', '#c98a3a'], 'mps': 6.5}]
     # the bronze cat of Cat Hill, over the road past the crowd
     m = 2645; at_, look = W.at(m, -13.6), W.head(m) + 112; P += [pinned('cq_cat_bronze', *at_, look, clearM=11, y=1.95, scale=1.45), pinned('cq_wornrocks', *at_, look + 90, clearM=9, y=-.75)]

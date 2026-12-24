@@ -68,6 +68,14 @@ function trimmed(route) {
   return Object.create(route, { scene: { value: lean, writable: true, enumerable: true, configurable: true } });
 }
 
+/** [central park, second round, 24 Dec 2026] A route's own lakes (routes.js `lake.glitter`): the sun's broken path towards the rider and scattered sparks wherever a breeze ruffles the water. */
+function sparkle(m, k) {
+  const at = 'color += vec3(1., .93, .78) * sun * (.15 + gust * .45);'; if (!m.fragmentShader?.includes(at)) return;
+  m.fragmentShader = m.fragmentShader.replace(at, `${at}
+        { vec3 L = normalize(uSunDir); vec2 c = p / (.55 + dist * .010); vec2 i = floor(c), f = fract(c) - .5; vec3 h3 = fract(vec3(i.xyx) * .1031); h3 += dot(h3, h3.yzx + 33.33); float h = fract((h3.x + h3.y) * h3.z), tw = pow(max(0., sin(uTime * (1.6 + 2.6 * h) + h * 40.)), 12.);
+          float way = pow(max(dot(normalize(vec2(-V.x, -V.z)), normalize(L.xz)), 0.), 7.), dot0 = smoothstep(.34, .12, length(f * vec2(1., 1.6))); color += vec3(1., .90, .70) * dot0 * tw * step(.52, h) * (way * 1.5 + .16 * gust) * ${(+k).toFixed(2)} * smoothstep(900., 200., dist); }`); m.needsUpdate = true;
+}
+
 export class EngineWorld extends World {
   /** The files a scenery needs that it does not name itself (js/app/route-ahead.js fetches them early). */
   static filesFor(scene, id) { const l = looksFor(scene, ENGINE_ROUTES[id] || {}); return [`js/engine/skies/${l.own.sky}.webp`, ...(scene.trimSheet || scene.buildingKit ? ['textures/ktx2/os-trim-albedo.ktx2', 'textures/ktx2/os-trim-nra.ktx2'] : [])]; }
@@ -179,7 +187,7 @@ export class EngineWorld extends World {
     for (const q of this.raceRiders?.pool || []) if (!q.lamps) { q.lamps = true; L.light(q.model.group, { k: .8, up: .05, wrap: .2 }); }      // (the riders round you stand in the same light as you: they were black against the market)
   }
   // ---------- the frame ----------
-  _hide() { const walk = (o, d) => { for (const c of o.children) { if (REPLACED.test(c.name || '') && !c.name.startsWith('Engine')) { c.visible = false; c.userData.replaced = true; } else if (d < 3 && c.children.length) walk(c, d + 1); } }; walk(this.scene, 0); if (this.wallFalls) this.scene.traverse((o) => { if (/^Waterfalls( wet rock)?$/.test(o.name)) { o.visible = false; o.userData.replaced = true; } }); for (const o of [this.road, this.shoulder, ENGINE_ROUTES[this.route?.id]?.roadOn ? null : this.roadOn, this.sky, this.farLand?.mesh]) if (o) o.visible = false; for (const m of this.terrain.lakeMeshes || []) if (m.name !== 'Lake') m.visible = false; else if (this.own.lake && m.material.uniforms?.bfWater && !m.userData.own) { const L = this.own.lake, u = m.material.uniforms; m.userData.own = true; u.bfWater.value.set(L.water).multiplyScalar(L.gain ?? 1); u.bfShallow.value.set(L.shallow).multiplyScalar(L.gain ?? 1); u.bfMirror.value = L.mirror ?? 1; } }
+  _hide() { const walk = (o, d) => { for (const c of o.children) { if (REPLACED.test(c.name || '') && !c.name.startsWith('Engine')) { c.visible = false; c.userData.replaced = true; } else if (d < 3 && c.children.length) walk(c, d + 1); } }; walk(this.scene, 0); if (this.wallFalls) this.scene.traverse((o) => { if (/^Waterfalls( wet rock)?$/.test(o.name)) { o.visible = false; o.userData.replaced = true; } }); for (const o of [this.road, this.shoulder, ENGINE_ROUTES[this.route?.id]?.roadOn ? null : this.roadOn, this.sky, this.farLand?.mesh]) if (o) o.visible = false; for (const m of this.terrain.lakeMeshes || []) if (m.name !== 'Lake') m.visible = false; else if (this.own.lake && m.material.uniforms?.bfWater && !m.userData.own) { const L = this.own.lake, u = m.material.uniforms; m.userData.own = true; u.bfWater.value.set(L.water).multiplyScalar(L.gain ?? 1); u.bfShallow.value.set(L.shallow).multiplyScalar(L.gain ?? 1); u.bfMirror.value = L.mirror ?? 1; if (L.trees) u.bfTrees.value.set(L.trees).multiplyScalar(L.gain ?? 1); if (L.glitter) sparkle(m.material, L.glitter); } }
   _draw() {
     if (!this.engine) return; if (!this.pic.w) this._size(); this.gate.frame(this.camera, !this.land?.settled); if (!this.land) return; const c = this.view || this.camera, dt = Math.min(.1, (performance.now() - (this._lastDraw || performance.now())) / 1000); this._lastDraw = performance.now(); this.t += this.frozen ? 0 : dt; c.updateMatrixWorld(); const p = c.position, d = this._cd ||= new THREE.Vector3(); c.getWorldDirection(d);
     if (this.terrain.streetLight?.src && this._lampsOn) { const A = this.terrain.avenue; this.terrain.streetLight.follow(p, d, dt, (e, q) => { for (const t of [.35, .6, .82]) { const r = A.road(e.x + (q.x - e.x) * t, e.z + (q.z - e.z) * t); if (!r || Math.abs(r.lat) > 17) return false; } return true; }); }
