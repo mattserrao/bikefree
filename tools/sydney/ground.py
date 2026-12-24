@@ -20,12 +20,14 @@ ST = [
     (3905, 3962, 5.6, 4.0, 'lawn', 5.6, 4.0, 'lawn'),
     (3962, 4060, 6.0, 4.4, 'lawn', 6.0, 4.4, 'lawn'),                # Prince Albert Road
     (4060, 4150, 6.4, 5.0, 'lawn', 6.4, 6.0, 'lawn'),
-    (4150, 4392, 6.4, 5.0, 'lawn', 6.4, 6.0, 'stone'),               # College Street: Hyde Park, the cathedral
+    (4150, 4306, 6.4, 5.0, 'lawn', 6.4, 6.0, 'stone'),
+    (4306, 4392, 6.4, 5.0, 'lawn', 6.4, 6.0, 'lawn'),               # College Street: Hyde Park, the cathedral
     (4392, 4640, 6.2, 5.0, 'lawn', 6.2, 5.0, 'lawn'),                # Park Street through Hyde Park
     (4640, 4925, 5.6, 4.6, 'stone', 5.6, 4.6, 'stone'),
     (4925, 5052, 6.2, 6.4, 'stone', 6.2, 6.4, 'stone'),              # Town Hall
     (5052, 5905, 5.5, 4.4, 'stone', 5.5, 4.4, 'stone'),              # York Street
-    (5905, 6160, 5.2, 3.6, 'stone', 't'),
+    (5905, 5950, 5.2, 3.6, 'stone', 5.2, 2.0, 'stone'),              # (here the way home leaves it)
+    (5950, 6160, 5.2, 3.6, 'stone', 't'),
     (6160, 6726, 5.4, 2.6, 'lawn', 'b'),                             # up to the bridge
     (6726, 7728, 4.7, 0, 'none', 'b'),
     (7728, 8232, 5.4, 1.2, 'none', 'b'),
@@ -34,7 +36,8 @@ ST = [
     (8792, 9790, 4.7, 0, 'none', 'b'),
     (9790, 10352, 5.4, 2.6, 'lawn', 'b'),
     (10352, 10572, 5.2, 3.6, 'stone', 't'),
-    (10572, 10852, 5.5, 4.0, 'stone', 5.5, 4.0, 'stone'),
+    (10572, 10625, 5.5, 4.0, 'stone', 5.5, 4.0, 'stone'),
+    (10625, 10852, 5.5, 4.0, 'lawn', 5.5, 4.0, 'stone'),
     (10852, 11440, 5.5, 3.8, 'stone', 5.5, 3.8, 'stone'),            # Kent Street, Millers Point
     (11440, 11752, 5.0, 3.0, 'stone', 5.0, 3.0, 'none'),
     (11752, 12196, 5.6, 4.0, 'stone', 5.6, 4.6, 'stone'),            # Walsh Bay
@@ -43,7 +46,7 @@ ST = [
     (12846, 13382, 4.6, 3.6, 'stone', 4.6, 3.6, 'stone'),            # George Street, The Rocks
     (13382, 13806, 6.4, 6.0, 'stone', 6.4, 6.4, 'stone'),            # Circular Quay
     (13806, 13868, 6.2, 5.6, 'lawn', 6.2, 5.6, 'stone'),
-    (13868, 14026, 6.2, 5.6, 'stone', 't'),
+    (13868, 14026, 6.2, 5.6, 'lawn', 't'),
     (14026, END + 1, 6.4, 7.0, 'stone', 6.4, 6.4, 'stone'),          # to the line
 ]
 # the old streets: from, to, sides, kerb, pavement, houses, walls (None: honey sandstone)
@@ -120,7 +123,7 @@ def apply(S, api):
     S['scrub'] = {**S.get('scrub', {}), 'perHa': 0}; [b.update(front=True) for b in S['boards']]
     for b in S['bridges']: b.update(style='placed', halfM=17 if b['name'].startswith('Brad') else 24)      # (the approaches' own parapets, 5 m from the middle, stood in the new carriageway: tools/sydney/life.py sets others at its edge)
     S.pop('andenes', None); S['streetFurniture'] = False; S['verge'].update(markers=None, poles=[], posts=[], debris=[])
-    A = S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'chunkM': 640, 'apartM': 14, 'asphalt': '#75757a', 'walk': '#a8a29a', 'kerb': '#c4b8a4', 'stone': '#b3aa9c', 'gravel': '#b9a68c', 'lawn': '#6f9142', 'junctions': [], 'sills': []}
+    A = S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'chunkM': 640, 'apartM': 14, 'openEnd': 1, 'asphalt': '#75757a', 'walk': '#a8a29a', 'kerb': '#c4b8a4', 'stone': '#b3aa9c', 'gravel': '#b9a68c', 'lawn': '#6f9142', 'junctions': [], 'sills': []}
     A['stretches'], A['stops'] = stretches(); A['streets'] = streets(); A['crossings'] = [236, 560, 4110, 4376, 4630, 5040, 5410, 5880, 10872, 11400, 12000, 13020, 13400, 13640]
     flat = {'surface': 'fresh', 'tone': 1.08, 'warm': 0, 'edges': False, 'centre': 0}
     S['road'].update(one=1, summer=1, wear=.84, damp=[[0, .06], [5000, .1], [9000, .3], [11000, .5], [END, .62]], surface='fresh', zones=[z(0, END, **flat)]); [S['road'].pop(k, None) for k in ('tint', 'markings')]; S['road']['markings'] = 'fr'
@@ -134,7 +137,7 @@ def apply(S, api):
     # ("maxCutM" also keeps each cut near its own piece of road: without it a point's side runs on to the edge of the map, and the low quays took the ridge down to 5 m)
     T['openSides'] = [{'points': [[*M.ll(*M.at(s)), round(M.y(s), 2), round(float(sd * M.right(s)[0]), 3), round(float(-sd * M.right(s)[1]), 3)] for s in run], 'outM': w, 'slope': .05, 'maxCutM': 90} for run in ([s for s in ride if s < 6735], [s for s in ride if s > 9785]) for sd, w in ((1, 46), (-1, 44))]
     pv = lambda a, b, r=30, c='#a59e93', **o: {'fromM': a, 'toM': b, 'reachM': r, 'color': c, 'pattern': 'plain', 'cellM': 5, **o}
-    S['paving'] = [pv(0, 214), pv(214, 600), pv(700, 1112, 12), pv(4150, 4392, 13), pv(4640, 5905), pv(5905, 6160, 14), pv(10352, 11440), pv(11440, 11752, 9), pv(11752, 12196), pv(12196, 12640, 9), pv(12640, 13390), pv(13390, 13806, 74), pv(13806, END, 26)]
+    S['paving'] = [pv(0, 214), pv(214, 600), pv(700, 1112, 12), pv(4150, 4306, 13), pv(4640, 5905), pv(5905, 6160, 14), pv(10352, 11440), pv(11440, 11752, 9), pv(11752, 12196), pv(12196, 12640, 9), pv(12640, 13390), pv(13390, 13806, 74), pv(13806, END, 26)]
     S['treeTileM'] = 640; from .sights import CLEAR; S['viewLanes'] = [*({'lat': la, 'lon': lo, 'widthM': r} for la, lo, r in CLEAR), {'fromM': 1850, 'toM': 3450, 'widthM': 13}, {'fromM': 12200, 'toM': 12620, 'widthM': 60}, {'fromM': 13350, 'toM': END, 'widthM': 70}]
     # ---- the old streets
     gaps = [[q['s'] - q['hw'] - 2.6, q['s'] + q['hw'] + 2.6, 'left' if q['side'] < 0 else 'right'] for q in A['streets']]; O = S['oldTown']; O['kit'] = ['models/town/town-rk.json', 'models/town/town-things.json']; O.update(reachM=520, thinShadow=True, seed=77, stretches=[])
@@ -149,3 +152,8 @@ def apply(S, api):
     S['cityBlocks'] = {'seat': True, 'fine': True, 'dusk': .25, 'streetLight': 0, 'reliefM': 30, 'chunkM': 440, 'reachM': 700, 'reachFree': [[1200, 4100], [6500, 9900], [12200, 12620]], 'live': True, 'sky': {'top': '#3f78bc', 'horizon': '#f3dcb8'}, 'areas': [], 'special': [], 'sights': [], 'open': [z(1690, 2500, side='right', outM=300), z(1690, 2500, side='left', outM=300), z(2620, 3440, side='right', outM=300), z(2620, 3400, side='left', outM=300)], 'zones': [
         Q(0, 600, 'au-city'), Q(600, 1200, 'au-civic'), Q(1200, 3950, 'au-civic'), Q(3950, 4400, 'au-city', side='right'), Q(3950, 4400, 'au-civic', side='left'), Q(4400, 6190, 'au-city'), Q(6190, 7000, 'au-rocks'), Q(7000, 9500, 'au-flats'), Q(9500, 10352, 'au-rocks'), Q(10352, 10860, 'au-city'),
         Q(10860, 11760, 'au-terrace'), Q(11760, 12640, 'au-wharf'), Q(12640, 13400, 'au-rocks'), Q(13400, END + 1, 'au-city')]}
+    # (what the map has over or on the ridden road: a station, a viaduct drawn as a house: gone, or the ride goes through its rooms)
+    drop = S['cityBlocks']['areas']; line = [(s, M.off(s, l)) for s in range(0, int(END), 6) for l in (-kerb(s, -1) * .8, 0, kerb(s, 1) * .9)]; P = np.array([p for _, p in line])
+    for x, z, pts, r in C.houses(M):
+        near = np.nonzero(np.hypot(P[:, 0] - x, P[:, 1] - z) < r + 4)[0]
+        if any(C.inside(*P[i], pts) for i in near) and (r < 75 or not any(a['pts'] == [] for a in drop)): drop.append({'pts': [M.ll(x + i, z + j)[:2] for i, j in ((-1.5, -1.5), (1.5, -1.5), (1.5, 1.5), (-1.5, 1.5))], 'drop': True}); print(f'  off the road: a house {r / 1.5:.0f} m wide by', [round(float(v)) for v in M.find(x, z)])

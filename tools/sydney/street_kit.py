@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """[sydney treatment, 23 Dec 2026] What stands in Sydney's streets and sails on its harbour, a street kit (helpers: tools/pittsburgh_kit.py, tools/london/kit.py; placed by tools/sydney/life.py). All look out along −z, boats sail along −z.
-  sy_lamp a street's twin lamp, sy_lantern the old quarter's · sy_wall 12 m of the gardens' sandstone wall and railing, sy_gatepost its end · sy_rail 6 m of harbour rail, sy_bollard · sy_para 8 m of the bridge approach's parapet · sy_table tables under a parasol · sy_tub a palm in a tub, sy_bed blue flowers behind a hedge
+  sy_lamp a street's twin lamp, sy_lantern the old quarter's · sy_wall 12 m of the gardens' sandstone wall and railing, sy_gatepost its end · sy_rail 6 m of harbour rail, sy_bollard · sy_para 8 m of the bridge approach's parapet, sy_parab 4 m · sy_table tables under a parasol · sy_tub a palm in a tub, sy_bed blue flowers behind a hedge
   sy_tram, sy_bus · sy_flag · sy_ibis, sy_cockatoo · sy_cannon · sy_ferry, sy_yacht, sy_liner      python3 tools/sydney/street_kit.py      → models/sydney/street.json"""
 import base64, gzip, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -33,6 +33,8 @@ def rail(far):
 def bollard(far): m = M(6); m.lathe(0, 0, 0, [(.2, 0), (.2, .12), (.13, .2), (.11, .75), (.16, .8), (.16, .9), (.02, 1.02)], 8 if not far else 5, DARK); return m
 def para(far):      # the approach's concrete parapet: a rail on squat posts over a solid foot
     m = M(7); lx(m, -4, 4, -1.2, .46, -.2, .24, '#cfc6b4'); lx(m, -4, 4, .98, 1.2, -.27, .3, '#ddd5c4'); [lx(m, x - .13, x + .13, .46, .98, -.13, .13, '#c4bba8') for x in np.arange(-3.6, 3.7, .8 if not far else 2.4)]; lx(m, -4, -3.4, -1.2, 1.32, -.34, .37, '#ddd5c4'); return m
+def parab(far):      # the same on a bend, 4 m of it
+    m = M(20); lx(m, -2.1, 2.1, -1.2, .46, -.2, .24, '#cfc6b4'); lx(m, -2.1, 2.1, .98, 1.2, -.27, .3, '#ddd5c4'); [lx(m, x - .13, x + .13, .46, .98, -.13, .13, '#c4bba8') for x in np.arange(-1.6, 1.7, .8 if not far else 1.6)]; return m
 def table(far):
     m = M(8); R = np.random.default_rng(3)
     for x in (-1.25, 1.25):
@@ -119,7 +121,7 @@ def liner(far):      # a white ship at the overseas quay
 
 def main():
     G = lambda r, k=1.05, c='#ffdca8': {'glow': [r, c, k]}
-    for n, f, r, o in (('lamp', lamp, 420, G(17)), ('lantern', lantern, 320, G(13, 1.1, '#ffd08c')), ('wall', wall, 420, {}), ('gatepost', gatepost, 420, {}), ('rail', rail, 340, {}), ('bollard', bollard, 170, {'foot': 1}), ('para', para, 560, {}), ('table', table, 230, {'foot': 1, **G(6, .6, '#ffd08c')}), ('tub', tub, 190, {'foot': 1}),
+    for n, f, r, o in (('lamp', lamp, 420, G(17)), ('lantern', lantern, 320, G(13, 1.1, '#ffd08c')), ('wall', wall, 420, {}), ('gatepost', gatepost, 420, {}), ('rail', rail, 340, {}), ('bollard', bollard, 170, {'foot': 1}), ('para', para, 560, {}), ('parab', parab, 560, {}), ('table', table, 230, {'foot': 1, **G(6, .6, '#ffd08c')}), ('tub', tub, 190, {'foot': 1}),
                        ('bed', bed, 260, {}), ('tram', tram, 620, {'foot': 1, **G(9, .5)}), ('bus', bus, 460, {'foot': 1}), ('flag', flag, 620, {}), ('ibis', ibis, 120, {'foot': .7}), ('cockatoo', cockatoo, 120, {}), ('cannon', cannon, 260, {'foot': 1}), ('ferry', ferry, 2400, G(16, .6)), ('yacht', yacht, 2000, {}), ('liner', liner, 5000, {})): keep(f'sy_{n}', f, r, **o)
     was = json.load(open(P('models/paris/street.json')))      # (plain things any city has, as Paris drew them: tools/paris/street_kit.py)
     for n in ('hatch', 'sedan', 'suv', 'bikes', 'bench', 'borne'): L.ASSETS[n], L.REACH[n], L.FOOT[n] = was['assets'][n], was['reach'].get(n, 220), was.get('foot', {}).get(n, 1); L.GLOW.update({n: was['glow'][n]} if n in was.get('glow', {}) else {})

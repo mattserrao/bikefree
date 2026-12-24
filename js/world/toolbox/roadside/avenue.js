@@ -12,6 +12,7 @@
 //   const a = new Avenue(parent, landscape, route, index, cfg, { buildings, low })     a.topAt(s, lat) → y | null · a.profile(s) · a.sites (crossings, for signals) · a.dispose()
 //
 //               "apartM": m [sydney treatment, 23 Dec 2026] (with one) a road that passes this much higher or lower cuts nothing out of this one: a lap that rides under its own bridge
+//               "openEnd": 1 [sydney treatment] (with smooth) a street that ends where the ride ends, not a lap that closes: its last 10 m keep their way (they were drawn together into one point, a wedge of paving across the road)
 // Laid at the road's own height (the ground is 0.6 m lower). At a bend the strips meet along the line half way between the two legs: each piece of surface is
 // kept only where the road nearest to it is its own, so nothing lies over anything else. Paint is thin quads over it all.
 import * as THREE from '../../../../vendor/three.js';
@@ -113,7 +114,7 @@ export function surfaceMaterial(cfg) {
 
 export class Avenue {
   constructor(parent, landscape, route, index, cfg, { buildings = [], low = false } = {}) {
-    this.heightAt = (x, z) => landscape.heightAt(x, z); this.group = new THREE.Group(); this.group.name = 'Avenue'; parent.add(this.group); const end = this.end = route.turnS || route.total, F0 = (s) => landscape.frameAt(Math.max(0, Math.min(end - .5, s))), F = cfg.smooth ? smoothFrames(F0, end, !!cfg.link) : F0;
+    this.heightAt = (x, z) => landscape.heightAt(x, z); this.group = new THREE.Group(); this.group.name = 'Avenue'; parent.add(this.group); const end = this.end = route.turnS || route.total, F0 = (s) => landscape.frameAt(Math.max(0, Math.min(end - .5, s))), F = cfg.smooth ? smoothFrames(F0, end, !!cfg.link || !!cfg.openEnd) : F0;
     const prof = this.profile = avenueProfile(cfg, end), step = low ? 5 : 2.5, N = Math.floor(end / step), fr = []; for (let i = 0; i <= N; i++) { const f = F(i * step); fr.push({ s: i * step, x: f.x, y: f.y, z: f.z, fx: f.fx, fz: f.fz }); }
     // [central park] a lap that closes: the last piece runs on into the first, so kerbs and lanes have no gap at the line
     const loop = Math.hypot(fr[0].x - F(end).x, fr[0].z - F(end).z) < 25; if (loop) { fr.length = N; fr.push({ ...fr[0], s: end }); }

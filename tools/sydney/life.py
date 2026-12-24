@@ -33,8 +33,8 @@ def apply(S, api):
             if any(x < s < y for x, y in skip) or mouth(s, sd, L_ / 2 - 1): continue
             raw(asset, s, sd, kerb(s, sd) + walk(s, sd) + off, y=round(M.y(s) + .14, 2), **o)
     # ---- walls and rails: the gardens along Macquarie Street, the bridge's approaches, the water's edge
-    line('sy_wall', 226, 598, -1, .4, 12); [raw('sy_gatepost', s, -1, 11.2, y=round(M.y(s) + .14, 2)) for s in (306, 323)]
-    for a, b in ((6172, 6724), (7734, 8788), (9796, 10348)): line('sy_para', a, b, 1, .25, 8)
+    line('sy_wall', 226, 598, -1, .4, 12); line('sy_parab', 8206, 8332, 1, .25, 4); [raw('sy_gatepost', s, -1, 11.2, y=round(M.y(s) + .14, 2)) for s in (306, 323)]
+    for a, b in ((6172, 6724), (7734, 8206), (8332, 8788), (9796, 10348)): line('sy_para', a, b, 1, .25, 8)
     line('sy_rail', 12200, 12636, -1, -.3, 6); line('sy_rail', 11500, 11748, -1, .1, 6); line('sy_rail', 2500, 2620, 1, .1, 6)
     # ---- lamps
     for a, b, sides, step, asset in ((8, 150, (1,), 26, 'sy_lamp'), (218, 596, (1, -1), 28, 'sy_lamp'), (606, 1108, (1, -1), 30, 'sy_lamp'), (1200, 2496, (1,), 38, 'sy_lantern'), (2626, 3900, (1,), 38, 'sy_lantern'), (3966, 4636, (1, -1), 28, 'sy_lamp'), (4644, 5900, (1, -1), 27, 'sy_lamp'), (5910, 6156, (1,), 28, 'sy_lamp'), (6166, 6720, (1,), 32, 'sy_lamp'), (9800, 10346, (1,), 32, 'sy_lamp'), (10356, 10568, (1,), 28, 'sy_lamp'),
@@ -55,7 +55,9 @@ def apply(S, api):
     for i, (s, l) in enumerate(((10628, 13), (10650, 15), (10672, 13), (10690, 16), (10712, 14), (10734, 13))): tree(s, 1, l, FIG[i % 2], .5)
     for i, s in enumerate(range(3968, 4400, 16)): tree(s, 1, 13.4 if i % 2 else 16.2, FIG[i % 2], .68) if abs(s - 4262) > 19 else None; tree(s + 7, 1, 34 + 6 * (i % 3), FIG[(i + 1) % 2], .8) if abs(s + 7 - 4262) > 30 else None
     for i, s in enumerate(range(4398, 4640, 15)): [tree(s + 4 * (sd > 0), sd, 13.2, FIG[(i + (sd > 0)) % 2], .66) for sd in (1, -1)]; [tree(s + 7, sd, 28 + 5 * (i % 3), FIG[i % 2], .8) for sd in (1, -1)]
-    for s in (4322, 4340, 4358, 4376): tree(s, -1, 15, 'redgum1', .5)
+    for i, s in enumerate(range(4312, 4388, 12)): tree(s, -1, 15 + 5 * (i % 2), FIG[i % 2], .55); tree(s + 6, -1, 32 + 6 * (i % 3), FIG[(i + 1) % 2], .7)
+    line('sy_wall', 13878, 14006, 1, 3.2, 12)
+    for i, s in enumerate(range(10636, 10850, 14)): tree(s, 1, 19 + 6 * (i % 3), FIG[i % 2], .6)
     for i, s in enumerate([*range(6190, 6700, 24), *range(9830, 10330, 24)]): tree(s, 1, 14 + 3 * (i % 2), ('fig1', 'norfolk1', 'redgum0', 'fig0')[i % 4], .62)
     for i, s in enumerate(range(12330, 12636, 19)): tree(s, 1, 14 + 4 * (i % 3), ('fig0', 'norfolk0', 'fig1')[i % 3], .62) if s > 12470 else None
     for i, s in enumerate(range(11450, 11740, 20)): tree(s, 1, 13 + 2 * (i % 2), ('fig1', 'redgum0')[i % 2], .55)
