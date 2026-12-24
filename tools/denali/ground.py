@@ -33,6 +33,7 @@ def main():
         k = np.hanning(41); k /= k.sum(); want = np.convolve(np.pad(want, 20, 'edge'), k, 'valid'); beds.append((name, L, n, want, cKDTree(L[:, :2]))); print(name, len(L) * 8, 'm, bed', want[::40].round(1), 'deck', round(w.ele(mid), 1), 'bed under it', round(want[i0], 1))
     # Igloo Creek crosses square to the road
     im = sum(rivers.IGLB) / 2; ic = w.at(im); ix, iy = (ic[1] - lo0) * w.kx, (ic[0] - la0) * R; q = w.d[w.i(im)]
+    ck = np.array([((lo - lo0) * w.kx, (la - la0) * R) for la, lo in rivers.creek(w)]); ck = rivers.smooth(np.c_[ck, ck], 5.)[:, :2]; ckt = cKDTree(ck)      # (and its own shallow bed)
     # level yards for the log cabin at Igloo Creek
     yards = [((lo - lo0) * w.kx, (la - la0) * R, float(high(la, lo)[0]) - .15) for la, lo in (w.at(7790, 21),)]
 
@@ -45,6 +46,7 @@ def main():
             bridge = S(m0 - 4, m0 + 14, m) * S(m1 + 4, m1 - 14, m); free = np.maximum(S(16, 44, r), bridge); bank = 26 + 40 * (W > 100)
             k = S(bank, -4, over) * ends * free * ok; want = z[i] + .25 * np.sin(t / 23. + i / 9.); out = out + (np.where(over < 6, want, np.minimum(out, want + np.maximum(0, over) * .10)) - out) * k
         u, v = (x - ix) * q[0] + (y - iy) * q[1], np.abs((x - ix) * q[1] - (y - iy) * q[0]); out = out - 2.4 * S(13, 4, np.abs(u)) * S(70, 25, v)
+        cd = ckt.query(np.c_[x.ravel(), y.ravel()], distance_upper_bound=60)[0].reshape(shp); out = out - 1.5 * S(15, 5, np.minimum(cd, 60)) * S(9, 15, r)
         for a, b, c in yards: k = S(32, 19, np.hypot(x - a, y - b)) * S(7, 12, r); out = out + (c - out) * k
         return out
     G.each(shape); G.save(NOTE)

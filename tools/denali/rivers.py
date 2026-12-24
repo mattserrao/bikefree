@@ -31,6 +31,16 @@ def lines(w=None):
     return out
 
 
+def creek(w):
+    """Igloo Creek's line [[lat, lon], ...] downstream, never nearer than 17 m to the road but at its bridge"""
+    la0, lo0 = w.at(9000); P = np.array([((lo - lo0) * w.kx, (la - la0) * R, 0, 0) for la, lo in PATH]); L = smooth(P, 14.)[:, :2]; k = np.hanning(9); k /= k.sum(); L = np.stack([np.convolve(np.pad(L[:, i], 4, 'edge'), k, 'valid') for i in (0, 1)], 1); out = []
+    for x, y in L:
+        la, lo = la0 + y / R, lo0 + x / w.kx; r, m, side, _ = w.near(la, lo); r, m, side = float(np.ravel(r)[0]), float(np.ravel(m)[0]), int(np.ravel(side)[0])
+        if not IGLB[0] - 26 < m < IGLB[1] + 26 and r < 19: la, lo = w.at(m, side * 19)
+        out.append([round(la, 6), round(lo, 6)])
+    return out[::2]
+
+
 def smooth(P, step=8.):
     """the line's points every `step` metres on a soft curve (Catmull-Rom, as braid-plan.js lays it): [x, y, left, right] in, the same out"""
     P = np.asarray(P, float); out = []
@@ -43,4 +53,4 @@ def smooth(P, step=8.):
 def apply(S, api):
     look = {'Teklanika River': dict(channels=8, seed=5), 'East Fork': dict(channels=8, seed=12), 'Plains of Murie': dict(channels=7, seed=21), 'East Fork valley': dict(channels=6, seed=33)}
     w = Way(); S['braids'] = [{'name': n, 'path': p, **look[n]} for n, p in lines(w)]; S['braids'][0]['pools'] = [[*w.at(POND[0], POND[1]), POND[2]]]
-    S['streams'] = [{'name': 'Igloo Creek', 'path': PATH, 'widthM': 7, 'minRoadM': 15, 'bedM': 1.1, 'color': '#34555a', 'bank': '#8f8a80', 'wild': .5, 'riffle': .02}]
+    S['braids'].append({'name': 'Igloo Creek', 'path': [[*q, 9, 9] for q in creek(w)], 'channels': 2, 'seed': 4, 'flow': .42})

@@ -7,7 +7,7 @@ def apply(S, api):
     # the bridges stand where the water is: the Teklanika had none, Igloo Creek's and the East Fork's stood 1.6 km and 100 m off
     P[:] = [q for q in P if q['asset'] not in ('dn_girder', 'dn_plank')]
     P += [along('dn_girder', TEKB[0] + 6 + 12 * k) for k in range(12)] + [along('dn_girder', EFB[0] + 6 + 12 * k) for k in range(10)] + [along('dn_plank', sum(IGLB) / 2 + 9.3 * k) for k in (-1, 0, 1)]
-    S['bridges'] = [{'fromM': a, 'toM': b, 'name': n, 'style': 'placed', 'halfM': h} for (a, b), n, h in ((TEKB, 'Teklanika River', 5), (IGLB, 'Igloo Creek', 5), (EFB, 'East Fork', 5), (PRB, 'Pretty Rocks', 6))]
+    S['bridges'] = [{'fromM': a, 'toM': b, 'name': n, 'style': 'placed', 'halfM': h} for (a, b), n, h in ((TEKB, 'Teklanika River', 5), (IGLB, 'Igloo Creek', 3.6), (EFB, 'East Fork', 5), (PRB, 'Pretty Rocks', 6))]
     for q in S['boards']:
         if q['title'] == 'Igloo Creek': q['atM'] = IGLB[0] - 70
         if q['title'] == 'East Fork Toklat River': q['atM'] = EFB[0] - 90
@@ -36,4 +36,5 @@ def apply(S, api):
     # a park bus stopped for the white sheep, a ranger's truck where the bears are, and room for them beside the road
     S['lookouts'] += [{'atM': m, 'side': 'inland', 'widthM': 8, 'lengthM': n, 'style': 'gravel'} for m, n in ((12600, 36), (14150, 26))]; S['lookouts'].sort(key=lambda q: q['atM'])
     P += [put('dk_coach', 12604, 'left', 7.6, facing='along', clearM=3, keep=True), put('dk_truck', 14146, 'left', 7.4, facing='along', clearM=3, keep=True), put('dn_wayside', 14158, 'left', 9.4, clearM=2)]
+    P[:] = [q for q in P if not (q['asset'] == 'dn_antlers' and 7700 < q['atM'] < 7860)]
     P[:] = [q for q in P if not (q['asset'] == 'dk_shelter' and q['atM'] > 26000) and not (q['asset'] == 'dk_stone' and abs(q['atM'] - 2330) < 6)]
