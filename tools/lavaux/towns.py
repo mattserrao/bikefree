@@ -30,6 +30,8 @@ ONE = [a for a, b, l, r in WALK if not l]      # (quays with villas across the r
 _V, _C, _P, _B, _T, _M = 'vigneronlac', 'caveaulac', 'pavillonlac', 'bourgeoislac', 'villalac', 'manoirlac'
 COUNTRY = [(m, 'left', n, f) for m, n, f in ((905, _T, 12), (958, _P, 14), (1010, _M, 12), (1245, _B, 11), (1288, _T, 13), (11270, _V, 10), (11545, _B, 11), (11900, _V, 10), (11945, _C, 10), (12050, _P, 13), (12420, _V, 10), (12462, _B, 11), (12820, _T, 13), (13020, _V, 10), (13056, _C, 10), (13840, _V, 9), (13880, _P, 11), (15200, _P, 13), (17420, _V, 10), (17462, _C, 10), (17880, _T, 13), (18870, _V, 10), (18912, _C, 10), (18960, _B, 11), (19290, _P, 13), (19540, _V, 9), (20560, _T, 13), (21310, _V, 10), (21352, _C, 10), (21560, _P, 13), (23035, _V, 10), (23078, _C, 10), (23246, _P, 12))] + \
     [(m, 'right', n, f) for m, n, f in ((640, _P, 13), (1130, _T, 13), (1192, _M, 12), (1340, _B, 11), (1396, _T, 12), (12690, _V, 9), (17660, _C, 9), (21800, _V, 9))]      # along the lake and in the vines: where there is ground for a house
+EVENTS = [(4560, 'left', 'pergola', 12.0), (5900, 'left', 'gloriette', 13.5), (7300, 'right', 'orangerie', 15.0), (7760, 'left', 'pergola', 12.0), (25150, 'left', 'gloriette', 13.5), (25900, 'right', 'orangerie', 15.0), (27300, 'left', 'gloriette', 13.5), (27620, 'right', 'pergola', 12.0)]      # one thing of its own in every garden stretch, behind a low balustrade: metre, side, model, how far off
+CHARACTER = [(1500, 2190, ('platane1', 'platane0'), 'haie', 46), (4030, 5080, ('platane0', 'platane1'), 'grille', 46), (5080, 6420, ('pinodom0', 'cipresso0'), 'mur', 30), (6420, 8060, ('tilleul0',), 'haie', 32), (8470, 8960, ('marronnier0',), 'grille', 34), (10690, 11230, ('platane0', 'platane1'), 'haie', 42), (19600, 20350, ('tilleul0',), 'mur', 34), (23540, 24760, ('platane1', 'platane0'), 'grille', 42), (24760, 25540, ('cipresso0', 'pinodom0'), 'mur', 26), (25540, 26740, ('marronnier0',), 'haie', 34), (26740, 28040, ('pinodom0', 'pinodom1'), 'blanche', 36)]      # each stretch its own trees and garden edge: from, to, trees, edge, metres from tree to tree
 def villas():
     """one by one in their gardens between the towns: (from, to, side, model, how far the front stands from the road)"""
     out = []; W = {'villalac': 13, 'manoirlac': 14.4, 'pavillonlac': 11.6, 'bourgeoislac': 9.4, 'vigneronlac': 9.6}
@@ -38,7 +40,10 @@ def villas():
             if sd == 'left' and not _[0]: continue
             m = a + 14 + off; k = int(a) % 5 + (sd == 'right') * 3
             while m < b - 20:
-                n = VILLAS[k % 8]; h = math.sin(m * 12.9898 + (sd == 'left') * 78.2) * 43758.5; h -= math.floor(h); out.append((round(m, 1), round(m + W[n] * 1.02, 1), sd, n, round(12.5 + 6 * h, 1))); m += W[n] + 11 + 22 * h; k += 1 + (h > .6)
+                n = VILLAS[k % 8]
+                e = next((q for q in EVENTS if q[1] == sd and q[0] - 27 < m + W[n] and m < q[0] + 20), None)
+                if e: m = e[0] + 20.5; continue
+                h = math.sin(m * 12.9898 + (sd == 'left') * 78.2) * 43758.5; h -= math.floor(h); out.append((round(m, 1), round(m + W[n] * 1.02, 1), sd, n, round(12.5 + 6 * h, 1))); m += W[n] + 11 + 22 * h; k += 1 + (h > .6)
     W['caveaulac'] = 7.4; return out + [(float(m), round(m + W[n] * 1.02, 1), sd, n, float(f)) for m, sd, n, f in COUNTRY]
 
 

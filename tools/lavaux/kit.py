@@ -261,14 +261,15 @@ def chillon(far):      # the castle on its rock in the lake, larger than life: t
     for x, z in ((-50, -9), (-47, -14), (48, -3), (50, 5), (-52, 1), (12, -21.5), (-13, -22)): leafy(m, x, 1.0, z, 2.0, 1.6 + 1.4 * R.random(), 150 if not far else 12, far, (), '#4c7034')
     m.box(43, 0, -36, 3.4, .6, 40, WOOD); [m.box(43 + q * 1.6, .6, -36, .14, 1.1, 40, DKWOOD) for q in (-1, 1)]; [m.box(43, -14, -22 - i * 9, 1.6, 14, 1.6, '#8f8a78') for i in range(4)]
     return m
-@thing('rang', 260, 0)
-def rang(far):      # 12 m of vines on their wires along the slope, a low stone step under them
-    m = M(35); R = m.R; nb = 14 if not far else 9; [m.box(-6 + (i + .5) * 12 / nb + (.3 if j else 0), -1.7 + j * .8, .1, 12 / nb - .02, .79, .5, tint('#6e6a58', .84 + .34 * R.random())) for j in range(2) for i in range(nb)]; [m.rod((x, 0, 0), (x, 1.5, 0), .035, .03, 4, '#7a6750') for x in np.arange(-5.7, 6, 1.9 if not far else 3.8)]; m.lathe(0, 0, 0, [(.01, 0)], 3, LEAF) if False else None
-    for k in range(6 if not far else 3):
-        L = 12.0 / (6 if not far else 3); x = -6 + (k + .5) * L; h = 1.42 + .16 * math.sin(k * 2.3); m.box(x, .42, 0, L * .97, h - .52, .34, ('#3d5722', '#466125', '#415c23')[k % 3])
-    for i in range(210 if not far else 74):
-        k = 1 if not far else 1.9; x = -6 + 12 * R.random(); y = .38 + 1.2 * R.random(); z = (-1 if R.random() < .72 else 1) * (.17 + .13 * R.random()); q = np.array([R.random() - .5, .7, np.sign(z) * .9]); q /= np.linalg.norm(q); u = np.cross(q, [R.random() - .5, .4, R.random() - .5]); u /= np.linalg.norm(u); v = np.cross(q, u); c = np.array([x, y, z]); s = .15 * k * (.7 + .6 * R.random())
-        m.add([c - u * s, c - v * s * .8, c + u * s, c + v * s * .8], [q] * 4, rgb(('#566f2a', '#4a6426', '#6f7c30', '#5e762d')[i % 4]) * (.8 + .4 * R.random()), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
+@thing('rang', 270, 0)
+def rang(far):      # 6 m of vines on their wires along the slope, a low dry-stone step under them (short, so that the rows bend with the hill)
+    m = M(35); R = m.R; L = 6.1; rows, nb = (3, 9) if not far else (1, 4)
+    for j in range(rows):
+        for i in range(nb): w = L / nb; m.box(-L / 2 + (i + .5) * w + (w * .3 if j % 2 and i < nb - 1 else 0), -1.75 + j * 1.55 / rows, .12 + .04 * R.random(), w - .015, 1.55 / rows - .012, .46, tint('#6e6a58', .80 + .36 * R.random()))
+    [m.rod((x, 0, 0), (x, 1.62, 0), .035, .028, 4, '#7a6750') for x in (-2.6, -.85, .9, 2.65)]; n = 230 if not far else 84
+    for i in range(n):      # leaves only, in clumps: no box behind them
+        k = 1 if not far else 1.6; x = -L / 2 + L * R.random(); top = 1.42 + .16 * math.sin(x * 3.1) + .1 * math.sin(x * 7.3); y = -.02 + top * R.random() ** .8; z = (-1 if R.random() < .7 else 1) * (.05 + .20 * R.random()); q = np.array([R.random() - .5, .75, np.sign(z) * .8]); q /= np.linalg.norm(q); u = np.cross(q, [R.random() - .5, .4, R.random() - .5]); u /= np.linalg.norm(u); v = np.cross(q, u); c = np.array([x, y, z]); s = .235 * k * (.65 + .6 * R.random())
+        m.add([c - u * s, c - v * s * .8, c + u * s, c + v * s * .8], [q] * 4, rgb(('#566f2a', '#4a6426', '#6f7c30', '#5e762d', '#3f5a22')[i % 5]) * (.72 + .45 * R.random() + .12 * y), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
     return m
 @thing('vapeur', 900, 0, [26, '#ffdca8', .8, 5])
 def vapeur(far):      # a paddle steamer at the landing, its water at y 0: white hull, a red line, two decks under awnings, the funnel, the paddle box with its sun (bow to +x)
@@ -306,6 +307,54 @@ def tonneau(far):      # the winegrowers' great barrel, lying on its cradle besi
     for i in range(16 if not far else 8):      # a bunch of grapes and two leaves, painted large on the end
         x, y = ((i % 5) - 2) * .26 + (.13 if i // 5 % 2 else 0), cy + .45 - (i // 5) * .26; m.ball(x * (1 - .22 * (i // 5)), y, -L / 2 + .06, .15, '#6b3a72', 6)
     [m.quad((q * .1, cy + .62, -L / 2 + .05), (q * .5, cy + 1.05, -L / 2 + .05), (q * .95, cy + .8, -L / 2 + .05), (q * .55, cy + .5, -L / 2 + .05), '#5f8230', both=True) for q in (-1, 1)]; [m.box(0, -.3, z, 3.0, .85, .5, DKWOOD) for z in (-1.3, 1.3)]; m.box(0, .8, -L / 2 - .12, .12, .5, .2, IRON); return m
+
+@thing('mur', 170, 0)
+def mur(far):      # 5 m of a garden wall washed cream, a tiled coping, roses falling over it
+    m = M(40); R = m.R; m.box(0, -.8, .1, 5.02, 2.5, .34, '#efe4cc'); m.box(0, -.8, .1, 5.03, 1.15, .40, STONE2); [m.quad((-2.52, 1.68, .1 + q * .34), (-2.52, 1.9, .1), (2.52, 1.9, .1), (2.52, 1.68, .1 + q * .34), TILE, both=True) for q in (-1, 1)]
+    for c, w, dp in ((-1.35, .85, 1.35), (1.25, .62, .8)):      # each rose one thick mass hanging from the top, ragged at its foot
+        for i in range(330 if not far else 34):
+            k = 1 if not far else 2.6; u0 = 2 * R.random() - 1; x = c + w * u0; y = 2.0 - dp * (1 - u0 * u0) * R.random() ** 1.2 * (.8 + .3 * math.sin(x * 9)); z = -.14 - .10 * R.random() if y < 1.62 else .1 + .4 * (R.random() - .5); q = np.array([R.random() - .5, .6, -1.]); q /= np.linalg.norm(q); u = np.cross(q, [R.random() - .5, .4, R.random() - .5]); u /= np.linalg.norm(u); v = np.cross(q, u); p = np.array([x, y, z]); fl = i % 4 == 0; s = (.062 if fl else .088) * k; z -= .05 if fl else 0; p = np.array([x, y, z])
+            m.add([p - u * s, p - v * s, p + u * s, p + v * s], [q] * 4, rgb((('#e58aa0', '#f0b9c4') if c < 0 else ('#f3e9e2', '#f7f2ea'))[i // 4 % 2] if fl else ('#4a6c2e', '#3e5d28')[i % 2]) * (.85 + .3 * R.random()), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
+    return m
+@thing('blanche', 200, 0)
+def blanche(far):      # 5 m of a white balustrade, an urn of geraniums at its post: the lake stays in view over it
+    m = M(41); m.box(0, -.8, 0, 5.02, 1.05, .5, STONE); m.box(0, .98, 0, 5.02, .16, .42, WHITE); m.box(-2.25, .25, 0, .5, .95, .5, WHITE); m.box(-2.25, 1.2, 0, .62, .1, .62, WHITE); m.lathe(-2.25, 1.3, 0, [(.12, 0), (.1, .12), (.3, .42), (.33, .5), (.26, .5)], 10 if not far else 6, WHITE); leafy(m, -2.25, 1.95, 0, .36, .24, 90 if not far else 8, far, FLOWERS[:2])
+    for i in range(15 if not far else 5): m.lathe(-1.75 + i * (.29 if not far else .97), .25, 0, [(.075, 0), (.05, .1), (.10, .3), (.045, .58), (.075, .73)], 6 if not far else 4, WHITE)
+    return m
+@thing('gloriette', 460, .9, [15, '#ffdca8', .7, 3.2])
+def gloriette(far):      # a round white temple in the garden, eight columns under a shallow copper dome, steps, flowers round it
+    m = M(42); s = 24 if not far else 10; m.lathe(0, -.8, 0, [(4.3, 0), (4.3, 1.0), (3.9, 1.0), (3.9, 1.25), (3.5, 1.25), (3.5, 1.5), (.01, 1.5)], s, STONE)
+    for i in range(8): a = (i + .5) * math.pi / 4; x, z = 2.9 * math.cos(a), 2.9 * math.sin(a); m.lathe(x, .7, z, [(.30, 0), (.30, .14), (.22, .22), (.18, 3.1), (.30, 3.25), (.30, 3.4)], 10 if not far else 5, WHITE)
+    m.lathe(0, 4.1, 0, [(2.5, 0), (3.35, .02), (3.35, .45), (3.6, .5), (3.6, .7)], s, WHITE); m.lathe(0, 4.8, 0, [(3.5, 0), (3.1, .75), (2.2, 1.45), (1.0, 1.85), (.1, 1.95), (.08, 2.7), (.02, 2.75)], s, '#7fa394'); m.lathe(0, .7, 0, [(.5, 0), (.32, .15), (.28, .8), (.62, 1.0), (.62, 1.1), (.01, 1.1)], 12 if not far else 6, WHITE); leafy(m, 0, 2.0, 0, .55, .35, 150 if not far else 12, far, FLOWERS[:3])
+    for i in range(8): a = i * math.pi / 4; i != 6 and leafy(m, 4.9 * math.cos(a), .35, 4.9 * math.sin(a), .75, .5, 110 if not far else 9, far, FLOWERS[i % 3:i % 3 + 2])
+    return m
+@thing('orangerie', 460, .95, [22, '#ffe0b0', .8, 3.2])
+def orangerie(far):      # a glasshouse: a tall middle with an arched roof, a wing each side, white iron, palms and orange trees inside, tubs in front
+    m = M(43); G = '#a9c6c4'; W = '#f2f0e8'
+    def bay(x0, x1, h, r, d):
+        n = int((x1 - x0) / 1.3); k = 8 if not far else 4; P = [(-d / 2 * math.cos(math.pi * j / k), h + r * math.sin(math.pi * j / k)) for j in range(k + 1)]; m.box((x0 + x1) / 2, -.8, 0, x1 - x0, 1.4, d, STONE)
+        for q in (-1, 1): m.quad((x0, .6, q * d / 2), (x1, .6, q * d / 2), (x1, h, q * d / 2), (x0, h, q * d / 2), G, both=True)
+        for (a, b), (c, e) in zip(P, P[1:]): m.quad((x0, b, a), (x1, b, a), (x1, e, c), (x0, e, c), tint(G, 1.08), both=True); [m.add([(x, h, 0), (x, b, a), (x, e, c)], [(s, 0, 0)] * 3, rgb(G), [0, 1, 2, 0, 2, 1]) for x, s in ((x0, -1), (x1, 1))]
+        [m.quad((x, .6, -d / 2), (x, .6, d / 2), (x, h, d / 2), (x, h, -d / 2), G, both=True) for x in (x0, x1)]
+        for x in (x0, x1):      # the ends: upright bars to the arch, a rail at its spring, a white rim
+            for j in range(1, 6): z = -d / 2 + d * j / 6; m.box(x, .6, z, .12, h - .6 + r * math.sqrt(max(0, 1 - (2 * z / d) ** 2)), .09, W)
+            m.box(x, h - .05, 0, .16, .14, d, W); m.box(x, .55, 0, .16, .12, d, W); [m.rod((x, b, a), (x, e, c), .08, .08, 5 if not far else 4, W) for (a, b), (c, e) in zip(P, P[1:])]
+        for i in range(n + 1):
+            x = x0 + (x1 - x0) * i / n; m.box(x, .6, -d / 2, .10, h - .6, .12, W); m.box(x, .6, d / 2, .10, h - .6, .12, W); not far and [m.rod((x, b, a), (x, e, c), .045, .045, 4, W) for (a, b), (c, e) in zip(P, P[1:])]
+        for y in (.6, h * .55, h): m.box((x0 + x1) / 2, y - .05, -d / 2, x1 - x0, .12, .16, W); m.box((x0 + x1) / 2, y - .05, d / 2, x1 - x0, .12, .16, W)
+        m.box((x0 + x1) / 2, h + r - .03, 0, x1 - x0 + .1, .16, .3, W)
+    bay(-9.5, -3, 3.2, 1.9, 5.2); bay(3, 9.5, 3.2, 1.9, 5.2); bay(-3, 3, 4.9, 2.9, 6.6); face(m, -.9, .9, .2, 3.0, -3.38, '#dfe9e6'); [m.box(x, .2, -3.42, .1, 2.8, .1, W) for x in (-.95, 0, .95)]; m.box(0, .0, -4.2, 3.4, .25, 1.6, STONE)
+    for x in (-7.8, -5.6, -2.0, 2.0, 5.6, 7.8): m.box(x, 0, -5.0, .8, .75, .8, '#f2f0e8'); m.rod((x, .7, -5.0), (x, 1.5, -5.0), .05, .05, 5, '#6d5a44'); leafy(m, x, 2.0, -5.0, .62, .62, 130 if not far else 10, far, ('#f08a24', '#f5a83a'), '#3f6a2e')
+    return m
+@thing('pergola', 300, .9)
+def pergola(far):      # 12 m of a pergola: white columns, timber over them, wisteria hanging, a bench inside
+    m = M(44); R = m.R; m.box(0, -.8, 0, 12.4, .95, 3.6, STONE); H = 3.0
+    for i in range(5): [m.lathe(-5.6 + i * 2.8, .15, z, [(.24, 0), (.24, .14), (.17, .2), (.15, H - .35), (.24, H - .22), (.24, H - .15)], 9 if not far else 5, WHITE) for z in (-1.45, 1.45)]
+    [m.box(0, H, z, 12.6, .2, .18, '#8a6a4a') for z in (-1.45, 1.45)]; [m.box(-6 + i * 1.0, H + .2, 0, .12, .14, 4.0, '#8a6a4a') for i in range(13)]
+    for i in range(420 if not far else 46):
+        k = 1 if not far else 2.5; x = -6.1 + 12.2 * R.random(); z = 3.8 * (R.random() - .5); hang = i % 3 == 0; y = H + .3 + .28 * R.random() if not hang else H + .1 - .75 * R.random() * (abs(z) > 1.1); q = R.normal(size=3); q[1] = abs(q[1]) + .3; q /= np.linalg.norm(q); u = np.cross(q, [.3, .4, .9]); u /= np.linalg.norm(u); v = np.cross(q, u); p = np.array([x, y, math.copysign(1.5 + .2 * R.random(), z) if hang else z]); s = .14 * k
+        m.add([p - u * s, p - v * s, p + u * s, p + v * s], [q] * 4, rgb(('#a78bd0', '#bda6de', '#8f73bf')[i // 3 % 3] if hang else ('#5f8038', '#4d6d2e')[i % 2]) * (.85 + .3 * R.random()), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
+    [m.box(0, .6 + i * .16, 1.1, 3.0, .11, .05, '#2f6b4a') for i in range(3)]; m.box(0, .55, .85, 3.0, .06, .5, '#2f6b4a'); return m
 
 
 def main():

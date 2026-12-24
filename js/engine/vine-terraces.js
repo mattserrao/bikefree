@@ -2,17 +2,10 @@
 // lie, laid together), topM (none above), stepM (metres of height from wall to wall), leaf, leaf2, wall, soil: colours }. Drawn in the ground's own shader: far off the walls are taken two, four, eight at a time, so that they stay lines and never shimmer.
 // Nothing else grows in them (under.js). A route without vineTerraces has the ground's shader as before, to the letter. [lavaux treatment, 24 Dec 2026]
 import * as THREE from '../../vendor/three.js';
+import { vineMask, vineAt } from '../world/toolbox/materials/vine-slopes.js';
+export { vineMask, vineAt };
 
-const CELL = 24, EDGE = 46, col = (h) => new THREE.Color(h);
-/** Where they lie: { x0, z0, w, h (cells), cell, data (0–255) } from circles { x, z, r }, soft at the rim        pure */
-export function vineMask(C) {
-  const x0 = Math.min(...C.map((c) => c.x - c.r)) - CELL, z0 = Math.min(...C.map((c) => c.z - c.r)) - CELL, w = Math.ceil((Math.max(...C.map((c) => c.x + c.r)) + CELL - x0) / CELL) + 1, h = Math.ceil((Math.max(...C.map((c) => c.z + c.r)) + CELL - z0) / CELL) + 1, data = new Uint8Array(w * h);
-  for (const c of C) for (let j = Math.max(0, Math.floor((c.z - c.r - z0) / CELL)); j <= Math.min(h - 1, Math.ceil((c.z + c.r - z0) / CELL)); j++) for (let i = Math.max(0, Math.floor((c.x - c.r - x0) / CELL)); i <= Math.min(w - 1, Math.ceil((c.x + c.r - x0) / CELL)); i++) {
-    const v = Math.round(255 * Math.max(0, Math.min(1, (c.r - Math.hypot(x0 + i * CELL - c.x, z0 + j * CELL - c.z)) / EDGE))); if (v > data[j * w + i]) data[j * w + i] = v; }
-  return { x0, z0, w, h, cell: CELL, data };
-}
-/** The mask at a place (0–1)        pure */
-export function vineAt(K, x, z) { const i = Math.round((x - K.x0) / K.cell), j = Math.round((z - K.z0) / K.cell); return i < 0 || j < 0 || i >= K.w || j >= K.h ? 0 : K.data[j * K.w + i] / 255; }
+const col = (h) => new THREE.Color(h);
 export function vineUniforms(cfg, proj) {
   if (!cfg?.spots?.length) return {}; const K = vineMask(cfg.spots.map(([la, lo, r]) => { const p = proj.toLocal(la, lo); return { x: p.x, z: p.z, r }; })), t = new THREE.DataTexture(K.data, K.w, K.h, THREE.RedFormat); t.unpackAlignment = 1; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
   return { uVineM: { value: t }, uVineO: { value: new THREE.Vector4(K.x0 - K.cell / 2, K.z0 - K.cell / 2, 1 / (K.w * K.cell), 1 / (K.h * K.cell)) }, uVineP: { value: new THREE.Vector2(cfg.topM ?? 9000, cfg.stepM ?? 2.6) }, cVine: { value: col(cfg.leaf || '#6f8f2c') }, cVineB: { value: col(cfg.leaf2 || '#a3a83a') }, cVineW: { value: col(cfg.wall || '#cfc3a6') }, cVineS: { value: col(cfg.soil || '#8a7450') }, _vine: { value: K } };

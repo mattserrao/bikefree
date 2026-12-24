@@ -516,6 +516,7 @@ js/world/toolbox/
 | `city/kinds-britain.js` | British styles for `cityBlocks.zones`: `gb-ministry`, `gb-portland`, `gb-stucco`, `gb-mansion`, `gb-city`, `gb-street`, `gb-wharf`, `gb-bankside`. Sash windows and stone courses; no iron balconies, no shutters (London, 23 Dec) |
 | `city/kinds-leman.js` | [lavaux] For `cityBlocks.zones`: `ch-villa`, `ch-quay`, `ch-old`, `ch-wine`: cream, straw, rose and pearl plaster with shutters under brown tiles. Any mild lake or valley town of Switzerland, Savoy or northern Italy |
 | `js/engine/vine-terraces.js` | [lavaux] `vineTerraces: { spots: [[lat, lon, radius]], topM, stepM, leaf, leaf2, wall, soil }`: vineyard terraces painted on a slope at any distance, walls along the contour that never shimmer. Any wine slope (Douro, Cinque Terre, Moselle) |
+| `materials/vine-slopes.js` | `vineTerraces` | [lavaux treatment, 24 Dec 2026] The same terraces in the version phones draw, and the map of where they lie |
 | `tools/blender/town/town_leman.py` | [lavaux] `oldTown` kit `lm`: Belle Époque hotels, a café, old-town houses, winegrowers' houses and four-sided villas, in clean plaster |
 | `city/kinds-australia.js` | [sydney] Australian styles for `cityBlocks.zones`: `au-sandstone`, `au-civic`, `au-city`, `au-terrace`, `au-rocks`, `au-wharf`, `au-flats` |
 | `roadside/avenue.js` `apartM`, `openEnd` | [sydney] For `avenue` with `one`: a road that passes `apartM` m higher or lower cuts nothing out of this one (a lap under its own bridge); `openEnd: 1` keeps the last 10 m of a `smooth` street that ends where the ride ends |

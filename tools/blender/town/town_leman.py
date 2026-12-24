@@ -32,6 +32,17 @@ _mansard = mansard
 def mansard(m, W, H, D, xs, h=3.0, slate='#5d656d', top='#8b9297', flat=False):      # (the shared one leaves the roof's ends as bare plaster: a villa is seen from the side)
     _mansard(m, W, H, D, xs, h, slate, top, flat)
     for q in (-1, 1): x = q * (W / 2 + .05); m.face([(x, .12, H + .02), (x, -D, H + .02), (x, -D, H + h + .7), (x, -.9, H + h)], (q, .0, .3), slate, SL); m.box(min(x, x + q * .3), max(x, x + q * .3), -D, .3, H - .3, H, CREAM, IR); m.box(min(x, x + q * .1), max(x, x + q * .1), -D, -.9, H + h - .04, H + h + .10, top, IR)
+_eaves = eaves
+def eaves(m, W, H, D, out=.75, pitch=.32, raft=.5, gutter=True, col=T.TILE):      # (the shared one leaves the gables blank: a pair of attic windows, an oval over them, a stone course, painted boards along the slopes)
+    _eaves(m, W, H, D, out, pitch, raft, gutter, col); top = H + .1 + (out + D / 2) * pitch; mid = -D / 2
+    for s in (-1, 1):
+        x = s * (W / 2 + .02); F = lambda y0, y1, z0, z1, o, c, paint=0, gloss=0: m.face([(x + s * o, y0, z0), (x + s * o, y1, z0), (x + s * o, y1, z1), (x + s * o, y0, z1)], (s, 0, 0), c, T.IR, paint, gloss, ao=.95)
+        F(-D, 0, H - .16, H + .04, .035, CREAM)
+        if top - H < 2.2: continue
+        for y in (mid - 1.05, mid + 1.05): F(y - .5, y + .5, H + .42, H + 1.72, .03, CREAM); F(y - .37, y + .37, H + .54, H + 1.6, .04, T.GLASS, 0, 1); m.l < 2 and (F(y - .9, y - .42, H + .54, H + 1.6, .06, '#ffffff', 2), F(y + .42, y + .9, H + .54, H + 1.6, .06, '#ffffff', 2), F(y - .025, y + .025, H + .54, H + 1.6, .05, '#f0ece2'))
+        z = H + 2.45
+        if top - z > .75: n = 14 if m.l == 0 else 8; R = lambda r, o: [(x + s * o, mid + r * math.cos(2 * math.pi * i / n), z + r * 1.2 * math.sin(2 * math.pi * i / n)) for i in range(n)]; m.face(R(.40, .03), (s, 0, 0), CREAM, T.IR); m.face(R(.27, .045), (s, 0, 0), T.GLASS, T.IR, 0, 1)
+        for y0, y1, z0, z1 in ((out, mid, H + .1, top), (-D - .3, mid, H + .2, top)): m.face([(x + s * .10, y0, z0 - .24), (x + s * .10, y1, z1 - .24), (x + s * .10, y1, z1 + .02), (x + s * .10, y0, z0 + .02)], (s, 0, 0), '#ffffff', T.IR, 2)
 SETS = {}
 W_, MOL, MOL2, CREAM, SLATE, RED, FOOT = '#ffffff', '#cfcab8', '#b9b6a4', '#ece6d8', '#6a727a', '#a85f45', '#ddd6c4'      # (MOL: the green-grey sandstone of the lake)
 def kit(k, W, H, floors, **meta):
