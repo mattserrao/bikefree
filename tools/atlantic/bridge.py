@@ -16,5 +16,6 @@ def apply(S, api):
     at = lambda m, r=0: W.at(m, r)
     import finish
     finish.glances()['atlantic'] = [dict(name=n, fromM=a, toM=b, lat=at(m, r)[0], lon=at(m, r)[1], topM=t, maxDeg=d, backM=k, wideDeg=w, easeM=e, clearM=110) for n, a, b, m, r, t, d, k, e, w in (
+        ('The harbour at Hustad', 3190, 3325, 3340, -150, 2, 38, 2, 45, 0), ('The long inlet', 4660, 4850, 4880, -300, 2, 42, 2, 60, 0), ('The sands at Farstad', 7760, 8120, 8260, -520, 2, 32, 2, 90, 0), ('The harbour at Skotten', 10460, 10640, 10680, -170, 2, 42, 2, 50, 0), ('The fjord', 13260, 13560, 13700, 420, 2, 34, 2, 80, 0),
         ('Storseisundet Bridge', 18840, 19140, 19570, 0, 30, 34, 1, 80, -8), ('Storseisundet Bridge', 19190, 19385, 19560, 0, 30, 24, 1, 60, -8))]
     S['sights'] = [dict(name='Storseisundet Bridge', lat=at(19585)[0], lon=at(19585)[1], heightM=32, wideM=390, minDeg=3)]

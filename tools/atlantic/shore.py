@@ -34,9 +34,9 @@ def apply(S, api):
         P.append(pinned('at_pier', la, lo, out + 180, yAbs=0, clearM=8)); P.extend(put(a, m + d, 'right' if side > 0 else 'left', round((L.shore(m + d, side, 1.2) or r) - 7, 1), rot=rt, clearM=8, unlessBuilt=4) for a, d, rt in houses)
         if boat: b = W.at(m + 7.5, side * (r + 21)); A.append(dict(asset='at_boat', kind='boat', lat=b[0], lon=b[1], headDeg=round(out + 180), heaveM=.28, pitchDeg=2, rollDeg=3.5, everyS=4.6, phase=.3))
     A = []; T = -90
-    harbour(3480, -1, (('no_naustrad', -34, T), ('no_naustrad', 40, T))); harbour(4865, -1, (('no_naustrad', 34, T),)); harbour(10915, -1, (('no_naustrad', -40, T), ('no_sjohus', 32, T)))
+    harbour(3322, -1, (('no_naustrad', -36, T), ('no_naustrad', 38, T))); harbour(4862, -1, (('no_naustrad', 36, T),)); harbour(10650, -1, (('no_naustrad', -38, T), ('no_sjohus', 34, T)))
     # racks of cod by the road, where the wind gets at them
-    P += [put('at_rack', m + 16.4 * i, sd, l, facing='along', rot=90, clearM=9, unlessBuilt=6) for m, sd, l, k in ((1240, 'left', 15, 2), (3260, 'left', 16, 1), (6240, 'left', 15, 2), (8120, 'left', 15, 2), (9880, 'left', 14, 2), (11200, 'left', 16, 1), (13620, 'right', 15, 2), (15440, 'right', 14, 1), (17240, 'right', 15, 1), (22520, 'left', 15, 2)) for i in range(k)]
+    P += [put('at_rack', m + 16.4 * i, sd, l, facing='along', rot=90, clearM=9, unlessBuilt=6) for m, sd, l, k in ((1240, 'left', 15, 2), (3235, 'left', 15, 1), (6240, 'left', 15, 2), (8120, 'left', 15, 2), (9860, 'right', 14, 2), (11200, 'left', 16, 1), (13620, 'right', 15, 2), (15440, 'right', 14, 1), (17240, 'right', 15, 1), (22520, 'left', 15, 2)) for i in range(k)]
     P += [put('at_cairn', m, sd, l, clearM=3, scale=s) for m, sd, l, s in ((13030, 'left', 26, 1.3), (13900, 'left', 34, 1.5), (14560, 'left', 24, 1.2), (17480, 'left', 22, 1.3), (20180, 'left', 40, 1.6))]
     # a sea eagle on its post, twice
     P += [put('at_eagle', m, sd, l, rot=t, clearM=1.5, scale=1.35) for m, sd, l, t in ((14180, 'right', 7.6, 60), (18420, 'left', 7.2, -50))]
@@ -48,3 +48,15 @@ def apply(S, api):
     S['afloat'] = A
     # Eldhusøya's floating path: round the knoll at the height of its foot, not over it on stilts
     S['place'] = [p for p in P if p['asset'] != 'no_svevesti'] + api['path']([(20505, 15), (20540, 29), (20572, 60), (20612, 87), (20655, 101), (20700, 109), (20736, 103)], lambda m, r: L.height(m, r))
+    finish(S, api, L)
+
+
+def finish(S, api, L):
+    """What one looks back at from the line: the low sun over the skerries, the light on its rock, seas breaking round it."""
+    W = api['way']; END = api['END']; la0, lo0 = W.at(END - 24); see = lambda brg, d: (round(la0 + math.cos(math.radians(brg)) * d / 111319, 6), round(lo0 + math.sin(math.radians(brg)) * d / W.kx, 6)); P = S['place']; pin = api['pinned']
+    S['finishView'].update(bearingDeg=286, side='left', liftM=9, pushM=8, pitchDeg=-1, coastM=24); S['raceDay']['tentSide'] = 'right'
+    b, d = 288, 235; la, lo = see(b, d); P += [pin('at_skerryd', la, lo, 140, yAbs=-.5, scale=1.1), pin('no_fyr', la, lo, (b + 180) % 360, yAbs=6.4, scale=1.35)]
+    P += [pin(k, *see(b2, d2), t, yAbs=-.35, scale=s) for k, b2, d2, t, s in (('at_skerrya', 276, 190, 130, .9), ('at_skerryb', 299, 170, 120, 1), ('at_skerryc', 268, 130, 150, .9), ('at_skerrya', 306, 300, 135, 1.1), ('at_skerryb', 281, 330, 140, 1.2))]
+    def right(la, lo): r, m, s, _ = W.near(la, lo); return round(float(m[0])), round(float(r[0] * s[0]))
+    for i, (b2, d2, h) in enumerate(((284, 222, 22), (293, 226, 17), (277, 180, 14), (301, 160, 13), (282, 318, 18))): m, r = right(*see(b2, d2)); S['swellBursts'].append(burst(m, r, h, round(h * .8), 8 + i * .6, i * .29, puffs=80, sizeM=round(2 + h / 9, 1), gust=[2, -1]))
+    S['afloat'] += [dict(kind='lamp', lat=la, lon=lo, y=6.4 + 12.4 * 1.35, everyS=6, sizeM=9, phase=.5), dict(asset='at_boat', kind='boat', **dict(zip(('lat', 'lon'), see(293, 150))), headDeg=250, scale=1.1, heaveM=1.2, pitchDeg=9, rollDeg=7, everyS=5, goM=18, phase=.2)]

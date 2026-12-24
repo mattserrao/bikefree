@@ -10,11 +10,12 @@ from citylib.grid_edit import Grid
 BASE, FILE = '7e1da331', 'routes/scenes/atlantic-terrain.grid.bin.gz'
 
 s = lambda a, b, fall, floor=1.3, **o: dict(fromM=a, toM=b, fall=fall, floorM=floor, **{'startM': 11, 'reachM': 1900, **o})
-SLOPES = [s(2500, 4750, .05), s(4300, 5450, .04, startM=14), s(5900, 9000, .055), s(8800, 11650, .085),
-          s(12650, 14980, .13, side='right', reachM=520), s(15000, 15700, .10, side='right', reachM=420), s(16250, 16800, .10, reachM=700),
+SLOPES = [s(2500, 4750, .10, startM=10), s(4300, 5450, .08), s(5900, 9000, .12, startM=10), s(8800, 11650, .16, startM=9), s(11500, 12700, .05),
+          s(3225, 3425, .20, startM=8.5, reachM=220, easeM=50), s(4640, 5040, .27, startM=8.5, reachM=260, easeM=90), s(10440, 10735, .27, startM=8.5, reachM=240, easeM=70), s(7560, 8420, .20, startM=9, reachM=500), s(9120, 10260, .22, startM=8.5, reachM=400, easeM=160),
+          s(12650, 14980, .19, startM=8.5, side='right', reachM=560), s(15000, 15700, .16, startM=9, side='right', reachM=420), s(16250, 16800, .16, startM=9, reachM=700),
           s(19120, 19400, .22, .9, startM=7, reachM=260, easeM=40), s(19230, 19400, .2, .9, startM=7, reachM=260, easeM=40, side='right')]
-# the inlets, as (metres along, metres left of the road) from the open sea inwards: → width there, width at the mouth, bed
-INLETS = [([(3080, 250), (3420, 215), (3760, 165)][::-1], 80, 130, -3), ([(4850, 165), (4870, 420), (4960, 800), (5020, 1250), (5000, 1750)], 95, 420, -4), ([(10930, 165), (10880, 300), (10740, 560), (10480, 950)], 130, 460, -4)]
+# the inlets, as (metres along, metres left of the road) from their heads out to the open sea: → width at the head, width at the mouth, bed
+INLETS = [([(3740, 175), (3430, 165), (3310, 160), (3080, 250)], 80, 130, -3), ([(4850, 150), (4870, 420), (4960, 800), (5020, 1250), (5000, 1750)], 95, 420, -4), ([(10655, 135), (10715, 330), (10650, 600), (10500, 950)], 100, 420, -4)]
 PIERS = [19430, 19478, 19525, 19650, 19698, 19742]      # (bridge.py stands on the same)
 STRAIT = (19392, 19778)
 
