@@ -1,7 +1,7 @@
 // People at one place beside any road, town or not: at a stall's tables, on a bank, in a river up to the waist, at a finish. [pico de águila treatment, 23 Dec 2026]
 //
 //   scene "roadsidePeople": [{ "atM", "side": "left" | "right", "lat": m from the road's middle, or [from, to], "alongM": how far they spread each way along the road, 5, "count": 8,
-//     "pose": "mixed" | "sit" | "cheer" | "talk" | "swim", "face": "road" | "away" | "around" (each other's middle), "seatM": how high they sit, .45, "deepM": how deep they stand in the water, .7, "roadYM": the floor they stand on, m over the road there (a deck, a terrace), "kids": share, .12, "look": randomLook's options }]
+//     "pose": "mixed" | "sit" | "cheer" | "talk" | "swim", "face": "road" | "away" | "around" (each other's middle), "seatM": how high they sit, .45, "deepM": how deep they stand in the water, .7, "roadYM": the floor they stand on, m over the road there (a deck, a terrace), "at": [lat, lon] with "yM" (the ground there, m above the sea), "faceDeg" (the way "road" lies) and "lat": [9, 15]: a place on the map, not by the road [siena treatment]; "cap": a full square's worth of people at once, where one place asks for more than the usual 90–150 (the furthest are flat cards) [siena treatment], "kids": share, .12, "look": randomLook's options }]
 //   const P = new RoadsidePeople(parent, list, { frameAt, heightAt, waterAt, near, uTime, quality, land })      P.tick(dt, camera) · P.dispose()
 // The game's own figures in one pool, lit as the race's crowd is (figures/person-light.js); they dissolve in at the reach's edge. Nobody within 4.4 m of the road's middle, nobody in a river unless he swims. Silent.
 import * as THREE from '../../../../vendor/three.js';
@@ -27,15 +27,17 @@ export function group(c, rand) {
 }
 
 export class RoadsidePeople {
-  constructor(parent, list, { frameAt, heightAt, waterAt = null, near = null, uTime, quality = 'balanced', land = null }) {
+  constructor(parent, list, { frameAt, heightAt, toLocal = null, waterAt = null, near = null, uTime, quality = 'balanced', land = null }) {
     this.group = new THREE.Group(); this.group.name = 'Roadside people'; parent.add(this.group); this.land = land; const [cap, reach, nearM, share] = { low: [30, 90, 9, .5], balanced: [90, 150, 15, 1], high: [130, 180, 20, 1], ultra: [150, 200, 26, 1] }[quality] || [90, 150, 15, 1]; this.cap = cap; this.reach = reach;
-    this.near = { value: new THREE.Vector4(0, 0, 0, reach - 2) }; const rand = randomSequence(4711); this.people = [];
-    this.crowd = new Crowd(this.group, { uTime, name: 'Roadside people', capacity: cap, nearM, farM: 45, nearCapacity: Math.ceil(cap * .5), shadows: quality !== 'low', cloth: quality !== 'low', card: { near: this.near, ease: { value: new THREE.Vector2(-2, -1) } } });
+    if (quality !== 'low') this.cap = Math.max(cap, ...list.map((c) => Math.round((c.cap ?? 0) * (quality === 'balanced' ? .6 : 1)))); this.near = { value: new THREE.Vector4(0, 0, 0, reach - 2) }; const rand = randomSequence(4711); this.people = [];
+    this.crowd = new Crowd(this.group, { uTime, name: 'Roadside people', capacity: this.cap, nearM, farM: 45, nearCapacity: Math.ceil(cap * .5), shadows: quality !== 'low', cloth: quality !== 'low', card: { near: this.near, ease: { value: new THREE.Vector2(-2, -1) } } });
     for (const c of list) { const sg = c.side === 'left' ? -1 : 1, swim = c.pose === 'swim'; for (const q of group({ ...c, count: Math.max(1, Math.round((c.count ?? 8) * share)) }, rand)) {
-      const f = frameAt(c.atM + q.s), x = f.x - f.fz * sg * q.l, z = f.z + f.fx * sg * q.l; if (near?.(x, z, 4.2)) continue; const g0 = c.roadYM != null ? f.y + c.roadYM : heightAt(x, z), low = f.y + .12 - verge(q.l), floor = c.roadYM == null && !swim && q.l < 10.5 && g0 > low - 1.1 ? low : -1e9, g = Math.max(g0, floor), w = waterAt?.(x, z) ?? -Infinity, wet = w > g - .3; if (wet !== swim && c.roadYM == null) continue;
+      const F = c.at && toLocal ? this._spot(c, toLocal) : null, f = F || frameAt(c.atM + q.s), x = f.x - f.fz * sg * q.l + (F ? F.fx * q.s : 0), z = f.z + f.fx * sg * q.l + (F ? F.fz * q.s : 0); if (near?.(x, z, 4.2)) continue; const g0 = F ? c.yM : c.roadYM != null ? f.y + c.roadYM : heightAt(x, z), low = f.y + .12 - verge(q.l), floor = c.roadYM == null && !F && !swim && q.l < 10.5 && g0 > low - 1.1 ? low : -1e9, g = Math.max(g0, floor), w = waterAt?.(x, z) ?? -Infinity, wet = w > g - .3; if (wet !== swim && c.roadYM == null && !F) continue;
       const look = randomLook(rand, { packs: swim || c.pose === 'sit' ? 0 : .1, caps: .16, jackets: 0, hoodies: 0, shorts: .5, kids: q.kid ? 1 : 0, ...(c.look || {}) }), clip = CLIP[q.clip] ?? CLIP.idle;
-      this.people.push({ x, z, g, floor, set: c.roadYM != null, y: swim ? w - (c.deepM ?? .7) * (q.kid ? .65 : 1) : g - (q.clip === 'sit' ? .45 - (c.seatM ?? .45) : 0), swim, yaw: Math.atan2(f.fz * sg, -f.fx * sg) - sg * q.yaw, look, clip, phase: q.phase, rate: clipRate(clip) * (.8 + q.phase * .4) }); } }
+      this.people.push({ x, z, g, floor, set: c.roadYM != null || !!F, y: swim ? w - (c.deepM ?? .7) * (q.kid ? .65 : 1) : g - (q.clip === 'sit' ? .45 - (c.seatM ?? .45) : 0), swim, yaw: Math.atan2(f.fz * sg, -f.fx * sg) - sg * q.yaw, look, clip, phase: q.phase, rate: clipRate(clip) * (.8 + q.phase * .4) }); } }
   }
+  /** [siena treatment] a place on the map instead of beside the road: a frame whose "road" lies 12 m before it, looked at along faceDeg */
+  _spot(c, toLocal) { const o = toLocal(...c.at), a = (c.faceDeg ?? 0) * Math.PI / 180, nx = Math.sin(a), nz = -Math.cos(a); return { x: o.x + nx * 12, z: o.z + nz * 12, y: c.yM, fx: -nz, fz: nx }; }
   tick(dt, camera) {
     const cam = camera?.position || camera; if (!cam) return; this.near.value.set(cam.x, cam.y, cam.z, this.reach - 2); const G = this.land?.(), all = this._near ||= []; all.length = 0;
     for (const p of this.people) { const d = Math.hypot(p.x - cam.x, p.z - cam.z); if (d > this.reach) continue; if (!p.set && !p.swim && d < 90 && G?.ready && G.has(p.x, p.z)) { const y = Math.max(p.floor, G.linAt(p.x, p.z)), up = y - p.g; if (Math.abs(up) < 2.5) { p.y += up; p.g = y; } } all.push([d, p]); }
