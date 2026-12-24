@@ -1,6 +1,6 @@
 // Andean building styles for a city drawn from the map: Bogotá's brick flats with their balconies, shops along an avenue, tiled houses on a hillside, and a hill barrio's painted fronts and hollow brick, their boards in Spanish. [patios treatment, 23 Dec 2026]
 //
-//   "cityBlocks": { "boards": "co", "zones": [{ fromM, toM, side?, "kind": "co-flats" | "co-avenue" | "co-offices" | "co-hill-home" | "co-barrio-row" | "co-back-row" }] }      minM, maxM as for every kind
+//   "cityBlocks": { "boards": "bog", "zones": [{ fromM, toM, side?, "kind": "co-flats" | "co-avenue" | "co-offices" | "co-hill-home" | "co-barrio-row" | "co-back-row" }] }      minM, maxM as for every kind
 //
 // Only numbers, colours and words, as kinds-britain.js: the walls are drawn by city-blocks.js (its types: 1 curtain wall, 2 punched wall, 6 flats with balconies, 8 a plain front on a foot, 9.1 painted plaster with shutters and iron, 9.2 coursed brick). A route that names none of them is not touched. No words here are a real shop's.
 const LADRILLO = ['#a8583c', '#9c4f36', '#b4674a', '#8f4732', '#bd7656', '#a35f48'], CLARO = ['#e6dfd0', '#d9cfba', '#efe9dc'], PINTADO = ['#e2b84e', '#7fa8b8', '#d98a62', '#ece2c8', '#8fb08a', '#c9674c', '#e9d7a8', '#6f9ab0', '#d9a6a0', '#efe8d8', '#5f8f86', '#e0a04a'], BLOQUE = ['#b5694a', '#a85f44', '#c07a58', '#b8ada0'];
@@ -19,6 +19,6 @@ const NAME = ['LA LOMA', 'EL MIRLO', 'LOS CERROS', 'DOÑA ROSA', 'EL CÓNDOR', '
 const TRADE = [['MODA', 'ROPA'], ['JOYAS', 'RELOJES'], ['TIENDA', 'VÍVERES'], ['ASADERO', 'PIQUETE'], ['PAPELERÍA', 'LIBROS'], ['CAFÉ', 'TINTO'], ['PELUQUERÍA', 'BARBERÍA'], ['PANADERÍA', 'POSTRES'], ['CALZADO', 'BOTAS'], ['DROGUERÍA', 'SALUD'], ['HOTEL', 'EDIFICIO'], ['FLORES', 'PLANTAS'], ['FERRETERÍA', 'TALLER']];
 const TALL = ['CAFÉ', 'PAN', 'JUGOS', 'AREPAS', 'FLORES', 'LIBROS', 'ROPA', 'TINTO', 'FRUTA', 'CALDO', 'BICIS', 'MODA'];
 /** a wide board: its trade first, then its name; board i is for room i % 13, eight of each        pure */
-export const wideCo = (i) => `${TRADE[i % 13][Math.floor(i / 13) % 2]} ${NAME[(i * 11 + Math.floor(i / 13) * 5) % 24]}`;
+export const wideBog = (i) => `${TRADE[i % 13][Math.floor(i / 13) % 2]} ${NAME[(i * 11 + Math.floor(i / 13) * 5) % 24]}`;
 /** an upright one, a letter to a line        pure */
-export const uprightCo = (i) => TALL[(i * 7) % 12];
+export const uprightBog = (i) => TALL[(i * 7) % 12];
