@@ -8,7 +8,8 @@
 House set hajar: tools/blender/homes/homes_w2c.py. Landmarks emirates, denali: tools/blender/nextregions/nextregions_w2c.py. The ground's bands and autumn colour: js/engine/land-w2c.js.
 Names of races are invented. Far land snow: jebeljais 9000,9000; denali 1650,2250
 Denali itself stands 80 km off, past the far land's edge, and is in sight from km 16 to 21 (checked on the elevation model: about 3° up, half a degree over the ridges before it). After new_region.py build, once more:
-  python3 tools/far_terrain_route.py denali --snow 1650,2250 --cellM 300 --raise=63.4026,-150.1100,5200,1150     (one summit raised on the same bearing at 26 km, to stand for it)"""
+  python3 tools/far_terrain_route.py denali --snow 1650,2250 --cellM 300 --raise=63.4026,-150.1100,5200,1150     (one summit raised on the same bearing at 26 km, to stand for it)
+  python3 tools/denali/mountain.py; python3 tools/denali/ground.py     (that summit made a massif; the river beds)"""
 from newfive_scenes import *
 from newfive_scenes import from_template, region, crowd, boards, climbs, zones
 
@@ -132,9 +133,10 @@ def denali():
     S['life'].update(name='Denali', ravens=4, eagles=3, bears=[{'atM': 17400, 'radiusM': 110, 'lateralM': 170}], goats=[{'atM': m, 'radiusM': 150, 'count': n, 'lateralM': l} for m, n, l in ((9400, 7, 120), (12700, 8, 130), (24300, 9, 90), (25500, 6, 80))], squirrels=[{'atM': m, 'radiusM': 60, 'count': 3} for m in (15900, 19600, 26500)], soft={'goat': 'goatWhite'})
     for k in ('cows', 'marmots'): S['life'].pop(k, None)
     S['viewLanes'] = open_view((300, 2600, 60), (3300, 5200, 60), (6600, 8200, 40), (9400, 11200, 40)); S['paving'] = []
-    S['finishView'].update(bearingDeg=190, liftM=13, side='left')
-    S.pop('relief', None)      # (the grid is used as surveyed: tools/relief.py is not run on it)
-    return S
+    S['finishView'].update(bearingDeg=212, liftM=13, side='left')
+    S.pop('relief', None)      # (the grid is used as surveyed, but for the river beds: tools/denali/ground.py)
+    from denali import dress      # [denali treatment, 24 Dec 2026] the rivers, the animals, the park's own things: tools/denali/
+    return dress(S, dict(put=put, along=along, zones=zones, AK=AK, things=things, END=END, FIN=FIN, TEK=TEK, SAB=SAB, PRB=PRB, POLY=POLY))
 
 
 SCENES = {'jebeljais': jebeljais, 'denali': denali}

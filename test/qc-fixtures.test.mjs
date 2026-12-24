@@ -115,18 +115,18 @@ test('defects: ids are stable within a 4 m cell, differ by check; a run-to-run d
 
 test('qc_fix: a blocked view gets a corridor proposal in the heroes file; a defect no fixer knows is listed as unfixable', async () => {
   const { propose } = await import('../tools/qc_fix.mjs');
-  const d = { id: 'viewBlocked-x', check: 'viewBlocked', note: "Wilcox Octagon House: 3 trees", landmark: "Wilcox Octagon House", from: [40.7765, -73.9721] };
-  const { props, unfixable } = await propose('cny', [d, { id: 'sharpCorner-y', check: 'sharpCorner', note: '50°' }]);
+  const d = { id: 'viewBlocked-x', check: 'viewBlocked', note: "Kanab Creek Tunnel: 3 trees", landmark: "Kanab Creek Tunnel", from: [40.7765, -73.9721] };
+  const { props, unfixable } = await propose('outwest', [d, { id: 'sharpCorner-y', check: 'sharpCorner', note: '50°' }]);
   assert.equal(props.length, 1); assert.equal(unfixable.length, 1);
-  assert.equal(props[0].file, 'routes/cities/cny-heroes.json');
+  assert.equal(props[0].file, 'routes/cities/outwest-heroes.json');
   assert.deepEqual(props[0].after.views.at(-1), [40.7765, -73.9721]);
-  const json = { landmarks: [{ label: "Wilcox Octagon House", views: [] }] }; props[0].apply(json);
+  const json = { landmarks: [{ label: "Kanab Creek Tunnel", views: [] }] }; props[0].apply(json);
   assert.deepEqual(json.landmarks[0].views.at(-1), [40.7765, -73.9721]); assert.equal(json.landmarks[0].clearM, undefined, 'only the corridor: no outline clearing added');
 });
 
 test('qc.mjs: one entry for every map kind', async () => {
   const { kindOf, SEVERITY } = await import('../tools/qc.mjs');
-  assert.equal(await kindOf('skan'), 'graph'); assert.equal(await kindOf('endless'), 'endless');
+  assert.equal(await kindOf('outwest'), 'graph'); assert.equal(await kindOf('endless'), 'endless');
   assert.equal(await kindOf('bigsur'), 'route'); assert.equal(await kindOf('nowhere'), null);
   assert.equal(SEVERITY.floating, 'fail'); assert.equal(SEVERITY.sharpCorner, 'warn');
 });

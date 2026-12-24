@@ -287,6 +287,104 @@
    "easeM": 42
   }
  ],
+ "denali": [
+  {
+   "name": "Over the Teklanika",
+   "fromM": 1520,
+   "toM": 1790,
+   "lat": 63.653174,
+   "lon": -149.573463,
+   "topM": 0,
+   "maxDeg": 20,
+   "backM": 2,
+   "wideDeg": 8,
+   "easeM": 60
+  },
+  {
+   "name": "Moose by the beaver pond",
+   "fromM": 4900,
+   "toM": 4946,
+   "lat": 63.633545,
+   "lon": -149.580246,
+   "topM": 1,
+   "maxDeg": 20,
+   "backM": 0,
+   "wideDeg": -7,
+   "easeM": 24
+  },
+  {
+   "name": "White sheep in Igloo Canyon",
+   "fromM": 9262,
+   "toM": 9312,
+   "lat": 63.598994,
+   "lon": -149.603559,
+   "topM": 1,
+   "maxDeg": 24,
+   "backM": 0,
+   "wideDeg": -6,
+   "easeM": 24
+  },
+  {
+   "name": "The bears of Sable Pass",
+   "fromM": 16185,
+   "toM": 16238,
+   "lat": 63.555061,
+   "lon": -149.676708,
+   "topM": 2,
+   "maxDeg": 28,
+   "backM": 0,
+   "wideDeg": -8,
+   "easeM": 24
+  },
+  {
+   "name": "Denali out of the cloud",
+   "fromM": 17500,
+   "toM": 17740,
+   "lat": 63.4026,
+   "lon": -150.11,
+   "topM": 1500,
+   "maxDeg": 14,
+   "backM": 4,
+   "wideDeg": -10,
+   "easeM": 60
+  },
+  {
+   "name": "Down to the East Fork",
+   "fromM": 22110,
+   "toM": 22400,
+   "lat": 63.558372,
+   "lon": -149.78965,
+   "topM": 0,
+   "maxDeg": 20,
+   "backM": 2,
+   "wideDeg": 8,
+   "easeM": 60
+  },
+  {
+   "name": "The valley of the East Fork",
+   "fromM": 24255,
+   "toM": 24480,
+   "lat": 63.541471,
+   "lon": -149.794083,
+   "topM": 0,
+   "maxDeg": 24,
+   "backM": 2,
+   "wideDeg": 8,
+   "easeM": 60
+  },
+  {
+   "name": "The plain under Polychrome",
+   "fromM": 25640,
+   "toM": 25860,
+   "lat": 63.533672,
+   "lon": -149.812755,
+   "topM": 0,
+   "maxDeg": 24,
+   "backM": 2,
+   "wideDeg": 8,
+   "easeM": 60
+  }
+ ],
  "falls": [
   {
    "name": "Roper’s Lookout",
@@ -1495,5 +1593,13 @@
    "wideDeg": 6,
    "easeM": 60
   }
+ ],
+ "tokyo": [
+  {"name": "The clock gate at the finish", "fromM": 7310, "toM": 7425, "lat": 35.674277, "lon": 139.768223, "topM": 60, "maxDeg": 8, "backM": 4, "wideDeg": 8, "easeM": 36},
+  {"name": "The dancers' square", "fromM": 1838, "toM": 1872, "lat": 35.685306, "lon": 139.763035, "topM": 12, "maxDeg": 30, "backM": 1, "wideDeg": 6, "easeM": 26},
+  {"name": "The pagoda", "fromM": 1960, "toM": 2052, "lat": 35.687212, "lon": 139.763803, "topM": 62, "maxDeg": 30, "backM": 2, "wideDeg": 6, "easeM": 34},
+  {"name": "The red-brick station", "fromM": 1196, "toM": 1292, "lat": 35.681237, "lon": 139.765975, "topM": 40, "maxDeg": 34, "backM": 1, "wideDeg": 4, "easeM": 34},
+  {"name": "The white keep and the double bridge", "fromM": 5765, "toM": 5902, "lat": 35.677676, "lon": 139.755821, "topM": 74, "maxDeg": 11, "backM": 2, "wideDeg": 8, "easeM": 40},
+  {"name": "The red tower down the avenue", "fromM": 4180, "toM": 4300, "lat": 35.65858, "lon": 139.74543, "topM": 680, "maxDeg": 16, "backM": 0, "wideDeg": -8, "easeM": 44}
  ]
 }
