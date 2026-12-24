@@ -4149,6 +4149,15 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.90.0 — Linn Cove Viaduct, a new route (branch `new-linncove-test`, PR #325, 24 Dec)
+
+The Blue Ridge Parkway in peak fall colour, Thunder Hill to just past the viaduct: 23.4 km, 520 m of climbing, one way. Sunrise fog clears to gold; the cloud closes at Rough Ridge and opens on the viaduct at km 21.2.
+- Script `tools/blueridge_scenes.py`, parts in `tools/linncove/` (metres that match the app: `way.py`). Models `models/linncove/linncove.json` from `kit.py`. After building the grid and far land again, run `tools/linncove/ground.py` once.
+- Menu picture, globe, segments, achievements, "Fall Colors Tour", three pieces of kit.
+- Larger than life: the viaduct's ravine, Grandfather Mountain, the manor, Price Lake. Invented: Blowing Rock's street beside the road, fir and pumpkin farms, mill, chapel, cascade, fire tower, string band.
+- New shared parts, off unless a route asks (rows in `TOOLBOX.md`): `appalachian-trees.js`, `crown-mosaic.js`, `ground.pale.mown`, `tarPads`, `nameless`, `oneShape`, `fogSky.thick`, `bridges[].girder.color`, the hang glider.
+- Reviews 18 and 22 of 30 (Pittsburgh 26), own score 27 after the last fixes. Not checked: real frame rate, motion, a real phone.
+
 ## v1.89.0 — Siena: the Pittsburgh treatment (branch `treat-siena-test`, 24 Dec)
 
 An early summer morning on the Strade Bianche: white dust and ripe wheat, Siena on its ridge coming closer, in through the gate, round the full Campo. The route's own parts are in `tools/siena/`; the ride itself is not changed.
