@@ -4149,6 +4149,14 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.84.0 — Tokyo, the Pittsburgh treatment (branch `treat-tokyo-test`, 24 Dec)
+- [x] Accepted by the owner, 24 Dec, after two rounds. Review agent: 17, then 25 of 30 (the second review at his go-ahead)
+- [x] One wet road that mirrors every sign and lamp; the junctions by the moat as city squares; no car among the race's people; the evening stays an evening in the rain
+- [x] An old town on festival night in place of the offices' street (km 1.5–2.2): wooden houses, stalls, a dancers' square, a lit pagoda, lanterns rising into the sky
+- [x] The clock tower as a gate over the street just past the line; a bamboo grove (km 6.1–6.4); a bullet train over the street, a petal storm; the castle keep larger
+- [x] New parts, off unless asked: `cityBlocks.mirror`, `petals.storm`, `skyLanterns`, `streetPeople.here` / `hereLook` / `kerbM`, `raceDay.hats` and `crowd[].tops`, `cityBlocks.spreadNames`; in `routes.js` `keep`, `rainLook`
+- [ ] Left: a dark bank at km 5.05–5.45 right, a taxi rank at km 1.4, an ordinary boulevard at km 2.4–2.7; frame rate, motion and real phones not checked
+
 ## v1.83.0 — Denali Park Road, the Pittsburgh treatment (branch `treat-denali-test`, 24 Dec)
 - [x] Accepted by the owner, 24 Dec. Review agent: 18, then 24, then 24 of 30 (three reviews, two of them at his request)
 - [x] Wide gravel rivers in many channels at the Teklanika, the East Fork and under Polychrome; soft edges on the coloured slopes; a loose gravel road that runs on past the finish
