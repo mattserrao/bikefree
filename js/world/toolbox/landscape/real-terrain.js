@@ -492,8 +492,10 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     return pressed + (y - pressed) * k;
   };
   const fineRoad = mountain && config.groundMesh?.fineRoad;   // [peru-bolivia] the ground beside the whole road drawn finer
-  const fineCells = bendy || ledges || fineRoad ? (() => {
+  const worn = mountain && config.sunkLanes?.length ? config.sunkLanes : null;   // [flanders treatment] (the banks of a sunken lane too)
+  const fineCells = bendy || ledges || fineRoad || worn ? (() => {
     const set = new Set();
+    if (worn) for (let i = 0; i <= end; i++) if (worn.some((q) => route.dist[i] >= q.fromM - 20 && route.dist[i] <= q.toM + 20)) for (const dx of [-14, 14]) for (const dz of [-14, 14]) set.add(`${Math.floor((index.xs[i] + dx) / 96)},${Math.floor((index.zs[i] + dz) / 96)}`);
     if (ledges || fineRoad) for (let i = 0; i <= end; i++) if (fineRoad || ledges.some((q) => route.dist[i] >= q.fromM && route.dist[i] <= q.toM)) for (const dx of [-14, 14]) for (const dz of [-14, 14]) set.add(`${Math.floor((index.xs[i] + dx) / 96)},${Math.floor((index.zs[i] + dz) / 96)}`);
     if (!bendy) return set;
     for (let i = 0; i <= end; i++) if (bendy[i]) for (const dx of [-30, 0, 30]) for (const dz of [-30, 0, 30]) set.add(`${Math.floor((index.xs[i] + dx) / 96)},${Math.floor((index.zs[i] + dz) / 96)}`);

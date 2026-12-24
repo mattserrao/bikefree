@@ -11,8 +11,8 @@ export function sunkLanes(list) {
     for (const q of L) {
       if (s <= q.fromM || s >= q.toM || d >= (q.backM ?? 34)) continue; const e = q.easeM ?? 70, H0 = (side < 0 ? q.leftM : q.rightM) || 0, start = q.startM ?? 4.4; if (!H0 || d <= start) continue;
       const w = q.wave ?? .5, u = s + side * 137, n = Math.sin(u / 17.3 + Math.sin(u / 41) * 1.7) * .6 + Math.sin(u / 6.1 + 2) * .4, H = H0 * (1 + .16 * w * n) * st(0, e, s - q.fromM) * st(0, e, q.toM - s);
-      const x = (d - start - .35 * w * (n * .5 + .5)) * (q.slope ?? .95) / Math.max(.2, H0), rise = x <= 0 ? 0 : x < 1.35 ? 1 - (1 - x / 1.35) ** 2.1 : 1, y = road + .55 + H * rise * (1 - st(q.topM ?? 13, q.backM ?? 34, d));
-      out = Math.max(out, y * st(start, start + .5, d) + out * (1 - st(start, start + .5, d)));
+      const x = (d - start - .35 * w * (n * .5 + .5)) * (q.slope ?? .95) / Math.max(.2, H0), rise = x <= 0 ? 0 : x < 1.35 ? 1 - (1 - x / 1.35) ** 2.1 : 1, y = road + .35 * st(0, 1.2, d - start) + H * rise * st(0, 1.1, d - start) * (1 - st(q.topM ?? 13, q.backM ?? 34, d));
+      out = Math.max(out, y * st(start, start + .3, d) + out * (1 - st(start, start + .3, d)));
     }
     return out;
   };

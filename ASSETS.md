@@ -2194,22 +2194,22 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `vl_walburga` | flanders/kit.json | 4565 / 3269 / 645 | flanders |
 | `vl_watermolen` | flanders/kit.json | 1268 / 1132 / 740 | flanders |
 | `vl_wortel` | flanders/kit.json | 720 / 236 / 48 | flanders |
-| `fr_ballots` | france/nord.json | 396 / 252 / 180 | flanders, roubaix |
-| `fr_betteraves` | france/nord.json | 1381 / 522 / 203 | flanders, roubaix |
-| `fr_calvaire` | france/nord.json | 110 / 110 / 110 | flanders, roubaix |
-| `fr_cense` | france/nord.json | 616 / 616 / 496 | flanders, roubaix |
-| `fr_champble` | france/nord.json | 2202 / 157 / 64 | flanders, roubaix |
-| `fr_champcolza` | france/nord.json | 2167 / 172 / 80 | flanders, roubaix |
-| `fr_champlabour` | france/nord.json | 540 / 168 / 56 | flanders, roubaix |
-| `fr_eglise` | france/nord.json | 403 / 403 / 370 | flanders, roubaix |
-| `fr_estaminet` | france/nord.json | 777 / 777 / 288 | flanders, roubaix |
-| `fr_fourgon` | france/nord.json | 3496 / 1160 / 236 | flanders, roubaix |
-| `fr_moulinnord` | france/nord.json | 874 / 874 / 265 | flanders, roubaix |
-| `fr_paveor` | france/nord.json | 70 / 70 / 58 | flanders, roubaix |
-| `fr_tracteur` | france/nord.json | 1440 / 560 / 344 | flanders, roubaix |
-| `fr_tribune` | france/nord.json | 4074 / 234 / 234 | flanders, roubaix |
-| `fr_velodrome` | france/nord.json | 3622 / 2104 / 816 | flanders, roubaix |
-| `fr_voiture` | france/nord.json | 3076 / 1412 / 296 | flanders, roubaix |
+| `fr_ballots` | france/nord.json | 396 / 252 / 180 | roubaix |
+| `fr_betteraves` | france/nord.json | 1381 / 522 / 203 | roubaix |
+| `fr_calvaire` | france/nord.json | 110 / 110 / 110 | roubaix |
+| `fr_cense` | france/nord.json | 616 / 616 / 496 | roubaix |
+| `fr_champble` | france/nord.json | 2202 / 157 / 64 | roubaix |
+| `fr_champcolza` | france/nord.json | 2167 / 172 / 80 | roubaix |
+| `fr_champlabour` | france/nord.json | 540 / 168 / 56 | roubaix |
+| `fr_eglise` | france/nord.json | 403 / 403 / 370 | roubaix |
+| `fr_estaminet` | france/nord.json | 777 / 777 / 288 | roubaix |
+| `fr_fourgon` | france/nord.json | 3496 / 1160 / 236 | roubaix |
+| `fr_moulinnord` | france/nord.json | 874 / 874 / 265 | roubaix |
+| `fr_paveor` | france/nord.json | 70 / 70 / 58 | roubaix |
+| `fr_tracteur` | france/nord.json | 1440 / 560 / 344 | roubaix |
+| `fr_tribune` | france/nord.json | 4074 / 234 / 234 | roubaix |
+| `fr_velodrome` | france/nord.json | 3622 / 2104 / 816 | roubaix |
+| `fr_voiture` | france/nord.json | 3076 / 1412 / 296 | roubaix |
 | `fr_arc` | france/paris.json | 4292 / 4148 / 448 | — |
 | `fr_balustrade` | france/paris.json | 490 / 266 / 54 | — |
 | `fr_carrousel` | france/paris.json | 948 / 780 / 648 | — |
@@ -5251,7 +5251,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `bridgeDecks` | fullLength, lampGaps, why | [osn-g] a city: fullLength — a route bridge's deck reaches its mapped end (else it stops up to 5 m short); lampGaps — deck railings stop either side of the lamp posts standing on them | 1 |
 | `lamps` | clearHeroesM, why, unlit | [osn-g] a city's lamp posts: clearHeroesM — none on a hero's plan or within this of its walls (the heroes list their plans: out.plans); [osn-v2a] unlit: [{ fromM, toM, why }] — no route lamps along these stretches (OSM lit=no: park and forest paths) | 1 |
 | `routeWoods` | areasFile, areas, stretches, reachM, cellM, vergeM, pathHalfM, keep, views, mix, turn, crowdVerge, floor, nearM, note | [osn-v2a] broadleaf woods along a route's park and forest paths from the map's land use (wood dense, the park lighter, never on open land), the water's edge alder and willow with view windows, tunnel stretches whose crowns meet over the path; grown models nea… | 1 |
-| `glances` | name, fromM, toM, lat, lon, maxDeg, topM, backM, wideDeg, easeM, outM, clearM, upDeg | (tools/sights/ finds them; clearM: the wood stands clear that far along the lines to the sight) [pittsburgh showcase] stretches where the chase camera draws back, swings slowly round the rider towards a landmark and looks up to its top (topM over its foot), a… | 44 |
+| `glances` | name, fromM, toM, lat, lon, maxDeg, topM, backM, wideDeg, easeM, outM, clearM, upDeg | (tools/sights/ finds them; clearM: the wood stands clear that far along the lines to the sight) [pittsburgh showcase] stretches where the chase camera draws back, swings slowly round the rider towards a landmark and looks up to its top (topM over its foot), a… | 45 |
 | `greatTrees` | atM, side, lat, xz, h, r, up, k, seed, yaw, gifts, reach, moment | [pittsburgh showcase] tall lit firs; moment { wakeM, topM, holdM, seconds }: dim until the rider comes, then lit from the foot to the star | 1 |
 | `fireworks` | atM, side, lat, reachM, seconds | [pittsburgh showcase] fireworks from the roofs round a place when a ride or a race is finished (world.js _finishView) | 4 |
 | `sunkLanes` | fromM, toM, leftM, rightM, startM, slope, topM, backM, easeM, wave | [flanders treatment] a road worn deep between two earth banks: the ground itself rises beside it (leftM, rightM: how high), so grass, trees and spectators stand on the banks | 1 |

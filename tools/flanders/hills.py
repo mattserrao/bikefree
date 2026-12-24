@@ -22,7 +22,8 @@ def apply(S, api):
     # (stone from wall to wall where houses stand close)
     S['road']['zones'] = split(S['road']['zones'], [(11085, 11290), (11335, 11930)], pavedM=7.0)
     # the roads worn into the hills
-    S['sunkLanes'] = [dict(fromM=18600, toM=19270, leftM=4.6, rightM=4.2, startM=3.6, slope=1.05, topM=14, backM=40, easeM=90), dict(fromM=10540, toM=11060, leftM=1.9, rightM=1.6, startM=4.6, slope=.7, easeM=110), dict(fromM=13400, toM=13740, leftM=1.7, rightM=1.3, startM=4.6, slope=.75, easeM=80), dict(fromM=23440, toM=23660, leftM=2.0, rightM=2.0, startM=4.6, slope=.8, easeM=60), dict(fromM=24740, toM=25260, leftM=2.7, rightM=2.3, startM=4.4, slope=.9, easeM=90)]
+    S['groundMesh'] = {'fineCells': 64}
+    S['sunkLanes'] = [dict(fromM=18600, toM=19270, leftM=4.6, rightM=4.2, startM=4.6, slope=1.05, topM=14, backM=40, easeM=90), dict(fromM=10540, toM=11060, leftM=1.9, rightM=1.6, startM=4.6, slope=.7, easeM=110), dict(fromM=13400, toM=13740, leftM=1.7, rightM=1.3, startM=4.6, slope=.75, easeM=80), dict(fromM=23440, toM=23660, leftM=2.0, rightM=2.0, startM=4.6, slope=.8, easeM=60), dict(fromM=24740, toM=25260, leftM=2.7, rightM=2.3, startM=4.4, slope=.9, easeM=90)]
     BE_, ELM, HAW, KNO, POP = ('beech0', 'beech1'), ('ash0', 'ash1'), ('hawthorn0', 'hawthorn1'), ('knotwilg0', 'knotwilg1'), ('peuplier0', 'peuplier1')
     along = lambda a, b, l, sd, sp, e, s=1.0, **o: row(a, b, l, sd, sp, e, scale=s, **{'gap': .08, **o}); S['treeRows'] = [
         along(18640, 19190, 9.2, 'left', BE_, 9.5, .95), along(18645, 19190, 9.6, 'right', BE_, 10.5, .92), along(18660, 19180, 16, 'both', ELM, 13, .9), along(18700, 19150, 24, 'both', BE_, 15, .9),      # the Koppenberg's roof
@@ -40,7 +41,7 @@ def apply(S, api):
     a, b = W.at(13060), W.at(13775, 36); S['viewLanes'] = [dict(lat=round(a[0] + (b[0] - a[0]) * t / 12, 6), lon=round(a[1] + (b[1] - a[1]) * t / 12, 6), widthM=52) for t in range(1, 13)]      # (the mill seen from across the valley)
     # race day: people where the race is won
     C = [crowd(20, 420, .75, 2, .9, 'Oudenaarde'), crowd(11090, 11290, .7, 2, .95, 'Kwaremont'), crowd(11500, 11700, .8, 2, .95, 'Kwaremont'), crowd(12000, 12330, .5, 2, .95, 'Oude Kwaremont'), crowd(13480, 13830, 1.0, 3, .97, 'Paterberg'),
-         crowd(18740, 19240, 2.6, 4, 1.0, 'Koppenberg'), crowd(23460, 23640, .5, 2, .9, 'Stationsberg'), crowd(24960, 25260, .8, 2, .95, 'Taaienberg'), crowd(FIN - 330, END, 1.0, 3, .96, 'Oudenaarde Markt')]
+         crowd(18740, 19240, 1.7, 4, 1.0, 'Koppenberg'), crowd(23460, 23640, .5, 2, .9, 'Stationsberg'), crowd(24960, 25260, .8, 2, .95, 'Taaienberg'), crowd(FIN - 330, END, 1.0, 3, .96, 'Oudenaarde Markt')]
     R = BE.race(FIN, END, C, ['RONDE', 'KOPPENBERG', 'PATERBERG', 'KWAREMONT'], 30003, kom=[(12395, 'Oude Kwaremont'), (13835, 'Paterberg'), (19260, 'Koppenberg'), (25330, 'Taaienberg')])
     R.pop('startM', None); R['bankM'] = 4.4; R['barriers'] = [{'fromM': 20, 'toM': 300}, {'fromM': 13680, 'toM': 13835}, {'fromM': FIN - 330, 'toM': END}]
     for c in R['crowd']:
