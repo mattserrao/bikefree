@@ -983,32 +983,78 @@
   }
  ],
  "sydney": [
-  {
-   "name": "The Opera House",
-   "fromM": 8340,
-   "toM": 8760,
-   "lat": -33.85678,
-   "lon": 151.21528,
-   "topM": 66,
-   "maxDeg": 34,
-   "backM": 5,
-   "clearM": 110,
-   "wideDeg": 5,
-   "easeM": 90
-  },
-  {
-   "name": "The Opera House",
-   "fromM": 12380,
-   "toM": 12520,
-   "lat": -33.85678,
-   "lon": 151.21528,
-   "topM": 66,
-   "maxDeg": 45,
-   "backM": 5,
-   "clearM": 110,
-   "wideDeg": 5,
-   "easeM": 42
-  }
+   {
+    "name": "The Opera House and the bridge, from the Point",
+    "fromM": 2320,
+    "toM": 2470,
+    "lat": -33.8567806,
+    "lon": 151.2152775,
+    "topM": 66,
+    "maxDeg": 40,
+    "backM": 4,
+    "wideDeg": 5,
+    "easeM": 60
+   },
+   {
+    "name": "The cathedral",
+    "fromM": 4010,
+    "toM": 4190,
+    "lat": -33.8721681,
+    "lon": 151.213259,
+    "topM": 92,
+    "maxDeg": 34,
+    "backM": 3,
+    "wideDeg": 5,
+    "easeM": 42
+   },
+   {
+    "name": "Town Hall",
+    "fromM": 4720,
+    "toM": 4870,
+    "lat": -33.8732361,
+    "lon": 151.2067848,
+    "topM": 64,
+    "maxDeg": 18,
+    "backM": 2,
+    "wideDeg": 3,
+    "easeM": 46
+   },
+   {
+    "name": "The Opera House, from the bridge",
+    "fromM": 7020,
+    "toM": 7210,
+    "lat": -33.8567806,
+    "lon": 151.2152775,
+    "topM": 66,
+    "maxDeg": 46,
+    "backM": 4,
+    "wideDeg": 5,
+    "easeM": 70
+   },
+   {
+    "name": "The Opera House",
+    "fromM": 12380,
+    "toM": 12520,
+    "lat": -33.8567806,
+    "lon": 151.2152775,
+    "topM": 66,
+    "maxDeg": 45,
+    "backM": 4,
+    "wideDeg": 5,
+    "easeM": 42
+   },
+   {
+    "name": "Fireworks over the cove",
+    "fromM": 13450,
+    "toM": 13640,
+    "lat": -33.8545708,
+    "lon": 151.2124865,
+    "topM": 150,
+    "maxDeg": 30,
+    "backM": 0,
+    "wideDeg": 6,
+    "easeM": 60
+   }
  ],
  "tourmalet": [
   {
