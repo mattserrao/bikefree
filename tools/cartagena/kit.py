@@ -17,7 +17,8 @@ def thing(name, reach=120, foot=.6, glow=None):
     return f
 def cone(m, x, y, z, r, h, n, cols, glow=0):      # a cloth roof in gores, seen from below too
     for i in range(n):
-        a, b = i / n * 6.28318, (i + 1) / n * 6.28318; p, q = (x + r * math.cos(a), y, z + r * math.sin(a)), (x + r * math.cos(b), y, z + r * math.sin(b)); m.quad((x, y + h, z), (x, y + h, z), q, p, cols[i % len(cols)], glow, both=True)
+        a, b = i / n * 6.28318, (i + 1) / n * 6.28318; p, q, t = np.array((x + r * math.cos(a), y, z + r * math.sin(a))), np.array((x + r * math.cos(b), y, z + r * math.sin(b))), np.array((x, y + h, z)); u = np.cross(t - p, q - p); u = u / np.linalg.norm(u); u = u if u[1] > 0 else -u; c = rgb(cols[i % len(cols)])
+        m.add([p, q, t], [u] * 3, c, [0, 2, 1], glow); m.add([p, q, t], [-u] * 3, c * .82, [0, 1, 2], glow)
 def sheet(m, a, b, c, d, col, glow=0): m.quad(a, b, c, d, col, glow, both=True)
 
 
@@ -176,16 +177,24 @@ def vuelo(far):      # five pelicans low over the surf, one behind the other
 
 
 # ---------------------------------------------------------------------------------------------------------------- the pavements
-def bougain(m, x, y, z, w, h, d, far, col, n=60):      # a cloud of bracts over a wall
-    R = m.R
-    for i in range(n if not far else n // 3):
-        a, b, c = R.uniform(-1, 1), R.random(), R.uniform(-1, 1); q = (x + a * w / 2, y - h * b ** 1.5 * (1 - .4 * abs(a)), z + c * d / 2); r = .13 if not far else .24; k = tint(col if i % 4 else LEAF, R.uniform(.8, 1.15)); u = R.uniform(0, 3.1); dx, dz = r * math.cos(u), r * math.sin(u); sheet(m, (q[0] - dx, q[1] - r * .6, q[2] - dz), (q[0] + dx, q[1] - r * .5, q[2] + dz), (q[0] + dx * .7, q[1] + r, q[2] + dz * .4), (q[0] - dx * .7, q[1] + r * .9, q[2] - dz * .4), k, .04)
+def lump(m, x, y, z, r, col, far, sy=.8, rough=.22):      # a rounded clump of leaves or bracts, no two alike
+    s, n = (6, 4) if not far else (5, 3); R = m.R; V, C, I = [], [], []; base = rgb(col)
+    for j in range(n + 1):
+        t = math.pi * j / n
+        for i in range(s): a = i / s * 6.28318 + j * .4; q = r * (1 + R.uniform(-rough, rough)); V.append((math.sin(t) * math.cos(a) * q, math.cos(t) * q * sy, math.sin(t) * math.sin(a) * q)); C.append(base * (.70 + .22 * (1 + math.cos(t)) / 2 + R.uniform(-.10, .20)))
+    for j in range(n):
+        for i in range(s): a, b, c, d = j * s + i, j * s + (i + 1) % s, (j + 1) * s + i, (j + 1) * s + (i + 1) % s; I += [a, b, c, b, d, c]
+    V = np.array(V); N = V / (np.linalg.norm(V, axis=1)[:, None] + 1e-9); m.add(V + [x, y, z], N, np.array(C), I)
+def bougain(m, x, y, z, w, h, d, far, col, n=14):      # bracts in clumps along the top of a wall, hanging lower here and there, green behind
+    R = m.R; n = n if not far else max(3, n // 2)
+    for i in range(n):
+        t = (i + .5) / n * 2 - 1; hang = R.random() ** 1.6; r = R.uniform(.10, .17) * (1 if not far else 1.7); lump(m, x + t * w / 2 + R.uniform(-.1, .1), y - r * .6 - h * hang * (1 - .5 * abs(t)), z + R.uniform(-.5, .5) * d, r, LEAF if i % 4 == 3 else tint(col, R.uniform(.85, 1.15)), far)
 def verja(k):      # 4 m of a villa's garden wall: plaster and piers, iron between, a bush over it
     def f(far):
         m = M(60 + k); c = ['#f1e7d4', '#e6c48a', '#f3ecdc'][k]; m.box(0, 0, 0, 4.04, .85, .26, c); m.box(0, .85, 0, 4.04, .10, .36, tint(c, 1.08)); m.box(-2, 0, 0, .46, 2.15, .46, c); m.box(-2, 2.15, 0, .6, .12, .6, tint(c, 1.08)); m.ball(-2, 2.42, 0, .19, tint(c, 1.08), 7)
         for i in range(14 if not far else 6): x = -1.6 + i * (.26 if not far else .6); m.box(x, .95, 0, .035, 1.0, .035, IRON); 
         m.box(.1, 1.88, 0, 3.7, .05, .05, IRON); m.box(.1, 1.2, 0, 3.7, .04, .04, IRON)
-        if k != 2: m.lathe(.4, .1, .75, [(.5, 0), (.95, .6), (1.0, 1.3), (.6, 1.9), (.05, 2.2)], 8 if not far else 5, LEAF); bougain(m, .4, 2.35, .3, 3.0, 1.7, 1.2, far, ['#c8307c', '#e0609c'][k % 2], 90)
+        if k != 2: [lump(m, -1.2 + q * .95, 1.25 + .25 * (q % 2), .85, .72, LEAF, far) for q in range(4)]; bougain(m, .3, 2.45, .12, 3.1, 1.1, .5, far, ['#c8307c', '#d9508c'][k % 2], 30)
         return m
     return f
 for k in range(3): thing(f'ct_verja{k}', 200, 0)(verja(k))
@@ -194,7 +203,7 @@ def porton(far):      # its gate: two high piers with lamps, iron leaves
     m = M(64); [m.box(q * 1.9, 0, 0, .6, 2.7, .6, '#f3ecdc') or m.box(q * 1.9, 2.7, 0, .76, .14, .76, '#fff8ea') or m.lathe(q * 1.9, 2.84, 0, [(.10, 0), (.17, .36), (.04, .5)], 6, WARM, 1) for q in (-1, 1)]; [m.box(-1.5 + i * .3, .1, 0, .04, 1.7 + .5 * math.sin(math.pi * i / 10), .04, IRON) for i in range(11)]; [m.box(0, y, 0, 3.1, .06, .05, IRON) for y in (.35, 1.4)]; return m
 def pot(m, x, z, k, far, col='#b4603a'): m.lathe(x, 0, z, [(.22, 0), (.34, .36), (.30, .5), (.36, .54)], 9 if not far else 5, col); R = m.R; [m.quad((x, .5, z), (x + .05, .55, z + .05), (x + math.cos(a) * r, h, z + math.sin(a) * r), (x + math.cos(a) * r * .8, h + .1, z + math.sin(a) * r * .8 + .08), tint(LEAF, R.uniform(.8, 1.25)), both=True) for a, r, h in [(i * 2.4 + k, R.uniform(.3, .62), R.uniform(.9, 1.5)) for i in range(14 if not far else 6)]]
 @thing('ct_materas', 110, .5)
-def materas(far): m = M(65); pot(m, -.6, 0, 0, far); pot(m, .25, .1, 2, far, '#2f6f8a'); pot(m, .95, -.05, 4, far); bougain(m, .25, 1.35, 0, 1.0, .5, .6, far, '#e0609c', 24); return m
+def materas(far): m = M(65); pot(m, -.6, 0, 0, far); pot(m, .25, .1, 2, far, '#2f6f8a'); pot(m, .95, -.05, 4, far); bougain(m, .25, 1.45, 0, .7, .35, .4, far, '#e0609c', 8); return m
 def person(m, x, z, dress, skin='#5a3a28', yaw=0, far=False, h=1.68):      # a woman in a wide skirt, standing
     s = 9 if not far else 5; m.lathe(x, 0, z, [(.44, .06), (.40, .3), (.26, .78), (.17, .98), (.20, 1.22), (.21, 1.36), (.08, 1.45)], s, dress); m.lathe(x, 1.40, z, [(.055, 0), (.055, .12)], 6, skin); m.ball(x, h - .06, z, .115, skin, 8, sy=1.15); m.lathe(x, h - .02, z, [(.125, 0), (.12, .08), (.02, .12)], 7, '#e2433a')
     for q in (-1, 1): m.rod((x + q * .21, 1.32, z), (x + q * .30, 1.0, z - .10), .05, .04, 5, skin)
@@ -282,7 +291,7 @@ def mural(k):      # 5.4 × 7 m of paint on a bare end wall: a bird, a face of t
     return f
 for k in range(4): thing(f'ct_mural{k}', 220, 0)(mural(k))
 @thing('ct_vid', 170, 0)
-def vid(far): m = M(95); bougain(m, 0, 5.4, -.15, 2.6, 5.0, .5, far, '#c8307c', 150); return m
+def vid(far): m = M(95); bougain(m, 0, 5.6, -.1, 2.6, 4.6, .4, far, '#c8307c', 60); return m
 @thing('ct_zapatos', 330, .6)
 def zapatos(far):      # the old boots, bronze, taller than a man: a pair, one lying
     m = M(96); s = 12 if not far else 7; B, D = '#6f5a3a', '#4f4029'; m.lathe(0, 0, 0, [(4.6, 0), (4.6, .3), (4.2, .45), (.01, .46)], s * 2, '#c9bfa9')

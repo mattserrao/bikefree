@@ -21,7 +21,7 @@ def apply(S, api):
     edge = lambda s, sd: kerb(s, sd) + walk(s, sd)
     # ---- sights and finds
     for k, s in enumerate((7225, 7850, 8530, 8960)): near(f'ct_hotel{k % 3}', s, -1, edge(s, -1) + 2.8, 8)
-    near('ct_hotel1', 10560, -1, edge(10560, -1) + 2.8, 8); near('ct_zapatos', 1262, -1, 15, 5); near('ct_letras', 7475, 1, 13.5, 8, rot=0)
+    near('ct_hotel1', 10560, -1, edge(10560, -1) + 2.8, 8); near('ct_zapatos', 1262, -1, 16, 6, scale=1.5); near('ct_letras', 7475, 1, 13.5, 8, rot=0)
     for s, sd, l in ((250, -1, 5.4), (262, -1, 5.4), (274, -1, 5.4), (6120, -1, 6.6), (6131, -1, 6.6), (12320, 1, 8.8)): it('ct_coche', s, sd, l if s > 5000 else 5.35, 3.4, face='along', rot=0)
     for s, sd in ((7780, -1), (9840, 1), (11900, -1)): near('ct_chiva', s, sd, kerb(s, sd) - 1.3, 5, face='along', rot=0 if sd < 0 else 180)
     for s, sd in ((8390, -1), (10920, -1), (11560, 1)): near('ct_bus', s, sd, kerb(s, sd) - 1.35, 7, face='along', rot=0 if sd < 0 else 180); near('ct_parada', s + 9, sd, kerb(s, sd) + 1.6, 2.4)
@@ -55,21 +55,26 @@ def apply(S, api):
         over('ct_paraguas' if 5530 < s < 5636 else f'ct_banderin{k % 3}', s)
     for k, s in enumerate(range(15345, 16590, 38)): over(f'ct_banderin{k % 3}', s) if not any(abs(s - q) < 26 for q in (16418, 16497)) else None
     over('ct_arco', 5092)
+    lane = lambda s: round(M.y(s) + .25, 2)      # (the old streets' pavement stands on the road's own height)
     for a, b in ((5100, 5290), (5492, 5815), (15640, 16400)):
-        for sd in (1, -1): ev(a, b, ['ct_mesas', 'ct_materas', 'ct_materas', 'ct_carrito0'] if a < 15000 else ['ct_materas', 'ct_materas', 'ct_mesas'], sd, 5.0, 17, r=.5)
-    for s, sd in ((5128, 1), (5240, -1), (5555, 1), (5700, -1), (5786, 1), (15680, 1), (15930, -1), (16240, 1)): it('ct_palenquera', s, sd, 4.95, 1)
+        for sd in (1, -1):
+            s, k = a + (4 if sd > 0 else 12), 0
+            while s < b: it(('ct_mesas', 'ct_materas', 'ct_materas', 'ct_carrito0')[k % 4] if a < 15000 else ('ct_materas', 'ct_mesas', 'ct_materas')[k % 3], s, sd, 5.0, 1, y=lane(s)); s += 14 + 8 * R.random(); k += 1
+    for s, sd in ((5128, 1), (5240, -1), (5555, 1), (5700, -1), (5786, 1), (15680, 1), (15930, -1), (16240, 1)): it('ct_palenquera', s, sd, 4.95, 1, y=lane(s))
     # ---- trees
     row = lambda a, b, l, sd, sp, e, **o: {'fromM': a, 'toM': b, 'lateralM': l, 'everyM': e, 'species': list(sp), 'gap': .06, **({} if sd == 'both' else {'sides': sd}), **o}
     palm, shade = ('cocotero0', 'cocotero1'), ('almendro0', 'mango0')
-    S['treeRows'] = [row(100, 335, 13, 'left', shade, 12), row(110, 330, 21, 'left', ('almendro0', 'cocotero1'), 14), row(905, 1495, 11.5, 'left', palm, 15), row(905, 1495, 11, 'right', shade, 15), row(1505, 2285, 12.5, 'left', shade, 15), row(1505, 2285, 11, 'right', palm, 13), row(2300, 3715, 9.5, 'both', shade, 26), row(3740, 4555, 8.1, 'left', palm, 17), row(3740, 4555, 9, 'right', shade, 30), row(4570, 4730, 10, 'both', palm, 14), row(6190, 6640, 11.5, 'left', palm, 14), row(6190, 6640, 10.5, 'right', shade, 18),
+    S['treeRows'] = [row(100, 335, 13, 'left', shade, 12), row(110, 330, 21, 'left', ('almendro0', 'cocotero1'), 14), row(905, 1225, 11.5, 'left', palm, 15), row(1300, 1495, 11.5, 'left', palm, 15), row(905, 1495, 11, 'right', shade, 15), row(1505, 2285, 12.5, 'left', shade, 15), row(1505, 2285, 11, 'right', palm, 13), row(2300, 3715, 9.5, 'both', shade, 26), row(3740, 4555, 8.1, 'left', palm, 17), row(3740, 4555, 9, 'right', shade, 30), row(4570, 4730, 10, 'both', palm, 14), row(6190, 6640, 11.5, 'left', palm, 14), row(6190, 6640, 10.5, 'right', shade, 18),
                      row(6780, 9225, 12.4, 'right', palm, 14, gap=.14), row(6800, 9200, 19, 'right', palm, 46, gap=.3), row(6785, 7055, 13, 'left', palm, 11), row(7075, 9225, 9.3, 'left', palm, 23), row(9500, 10195, 8.9, 'right', shade, 27), row(10225, 11195, 8.1, 'right', palm, 15), row(10225, 11195, 9.2, 'left', shade, 27), row(11225, 12265, 9.4, 'both', palm, 20), row(12285, 12530, 10, 'both', palm, 12), row(12690, 14580, 10.4, 'right', palm, 16), row(12690, 14580, 17, 'right', ('almendro0', 'cocotero0'), 24), row(12700, 14560, 8.3, 'left', palm, 30), row(14620, 15300, 10, 'both', shade, 17)]
     S['treeTileM'] = 512
     # ---- people
     look = {'hairs': [0, 0, 1, 1, 2], 'skin': ['#8a5a3c', '#a9714a', '#c98f5e', '#6b442e', '#dcab7c'], 'jackets': 0, 'sleeves': .1, 'shorts': .5, 'skirts': .34, 'caps': .2, 'packs': .06, 'hoodies': 0, 'shirts': ['#f7f3e8', '#e2433a', '#f2c21a', '#2f9fb4', '#e0609c', '#f08a2c', '#7fc4c9', '#ffffff', '#2f9f76']}
     Zn = lambda a, b, n, w, **o: {'fromM': a, 'toM': b, 'per100': n, 'walk': list(w), **o}
-    S['streetPeople'] = {'seed': 57, 'smooth': 1, 'look': look, 'zones': [Zn(205, 335, 12, (1.4, 3.4)), Zn(345, 490, 10, (1.2, 2.8)), Zn(600, 900, 4, (1, 2.6)), Zn(905, 1495, 5, (1.2, 3.4)), Zn(1505, 2285, 2.5, (1.1, 2.6)), Zn(2300, 3720, 4.5, (.7, 1.7)), Zn(3735, 4560, 11, (1.1, 3.6), side='left', jog=1), Zn(3735, 4560, 3, (.7, 1.7), side='right'), Zn(4570, 5080, 3, (.7, 1.8)), Zn(5100, 5290, 15, (.5, 1.6)), Zn(5492, 5815, 15, (.5, 1.6)), Zn(5826, 5955, 13, (.8, 2.3)), Zn(6060, 6640, 7, (1.2, 3.6)),
+    S['streetPeople'] = {'seed': 57, 'smooth': 1, 'oldTown': 1, 'look': look, 'zones': [Zn(205, 335, 12, (1.4, 3.4)), Zn(345, 490, 10, (1.2, 2.8)), Zn(600, 900, 4, (1, 2.6)), Zn(905, 1495, 5, (1.2, 3.4)), Zn(1505, 2285, 2.5, (1.1, 2.6)), Zn(2300, 3720, 4.5, (.7, 1.7)), Zn(3735, 4560, 11, (1.1, 3.6), side='left', jog=1), Zn(3735, 4560, 3, (.7, 1.7), side='right'), Zn(4570, 5080, 3, (.7, 1.8)), Zn(5100, 5290, 15, (.5, 1.6)), Zn(5492, 5815, 15, (.5, 1.6)), Zn(5826, 5955, 13, (.8, 2.3)), Zn(6060, 6640, 7, (1.2, 3.6)),
                              Zn(6780, 9225, 9, (1.2, 4.2), side='right', jog=1.5), Zn(6780, 9225, 17, (9, 43), side='right'), Zn(8014, 8048, 24, (22, 32), side='right', jog=20), Zn(7080, 9225, 9, (1.0, 2.9), side='left'), Zn(9245, 9480, 12, (1, 2.8)), Zn(9500, 10195, 12, (.9, 2.5)), Zn(10215, 11205, 9, (1, 3.4), side='right', jog=1), Zn(10215, 11205, 6, (.9, 2.6), side='left'), Zn(11225, 12265, 11, (1, 2.9)), Zn(12685, 14590, 6, (1.1, 3.4), side='left', jog=1), Zn(14610, 15300, 6, (.9, 2.4)), Zn(15640, 16400, 13, (.5, 1.6)), Zn(16612, END - 4, 14, (1.5, 4.5))]}
-    S['company'] = 5
+    S['company'] = 5; S['life'] = {'kit': 'wildlife', 'name': 'Cartagena', 'birds': {'low': 'gallinazo', 'high': 'gallinazo'}, 'ravens': 0, 'eagles': 0, 'gulls': 14, 'moments': []}      # (no herd grazes in the city)
+    # ---- the square behind the clock: tables, a fare waiting, flowers round its edge
+    for a, s, l, t in (('ct_coche', 16690, -13, 60), ('ct_coche', 16705, -15, 75), ('ct_mesas', 16668, 13, 0), ('ct_mesas', 16680, 15, 20), ('ct_mesas', 16664, 18, -15), ('ct_mesas', 16672, -14, 10), ('ct_palenquera', 16694, 11, 20), ('ct_carrito2', 16686, 19, 0), ('ct_carrito0', 16660, -17, 0), ('ct_farol', 16690, 22, 0), ('ct_farol', 16704, 30, 0), ('ct_farol', 16676, 27, 0), ('ct_materas', 16698, 26, 0), ('ct_materas', 16684, 28, 0), ('ct_materas', 16711, 24, 0)): it(a, s, 1 if l > 0 else -1, abs(l), 1, rot=t, y=lane(s) if a != 'ct_farol' else lane(s))
     for b in S['boards']: b['front'] = True
 
 

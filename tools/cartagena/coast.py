@@ -12,15 +12,15 @@ CAMPS = [(6830, 6900), (7000, 7075), (7190, 7270), (7360, 7440), (7560, 7640), (
 def apply(S, api):
     M, END, R = api['M'], api['END'], api['R']; T = S['street']; items, every, movers = T['items'], T['every'], T['movers']; name = {1: 'right', -1: 'left'}
     def stand(asset, s, right, y=None, turn=0, **o): sd = 1 if right > 0 else -1; items.append({'asset': asset, 'atM': round(s, 1), 'side': name[sd], 'lat': round(abs(right), 2), 'r': .5, 'rot': turn, **({'y': y} if y is not None else {}), **o})
-    edge = lambda s, sd: kerb(s, sd) + walk(s, sd)
+    edge = lambda s, sd: kerb(s, sd) + walk(s, sd); top = lambda s: round(M.y(s) + .25, 2)      # (the pavement's own height: the ground beside it falls to the water)
     # ---- the bay walls: a coping to sit on, the water at its foot
     for a, b, sd in WALLS:
         n = round((b - a) / 12)
-        for i in range(n): s = a + (i + .5) * (b - a) / n; stand('ct_malecon', s, sd * (edge(s, sd) + .3), foot=False)
-        for i in range(1, n, 2): s = a + i * (b - a) / n; stand('ct_banca', s + 3, sd * (edge(s, sd) - .75))
+        for i in range(n): s = a + (i + .5) * (b - a) / n; stand('ct_malecon', s, sd * (edge(s, sd) + .3), top(s), foot=False)
+        for i in range(1, n, 2): s = a + i * (b - a) / n; stand('ct_banca', s + 3, sd * (edge(s, sd) - .75), top(s))
     a, b = ROCKS; n = round((b - a) / 12)
-    for i in range(n): s = a + (i + .5) * (b - a) / n; stand('ct_malecon', s, -(edge(s, -1) + .3), foot=False)
-    for i in range(round((b - a) / 9.4)): s = a + 5 + i * 9.4; stand(f'ct_rocas{i % 3}', s, -(edge(s, -1) + 1.0), foot=False, turn=180, y=.55) if s < b - 5 else None      # (its boulders fall away from the road)
+    for i in range(n): s = a + (i + .5) * (b - a) / n; stand('ct_malecon', s, -(edge(s, -1) + .3), top(s), foot=False)
+    for i in range(round((b - a) / 9.4)): s = a + 5 + i * 9.4; stand(f'ct_rocas{i % 3}', s, -(edge(s, -1) + 1.0), foot=False, y=round(top(s) - 1.6, 2), turn=180) if s < b - 5 else None      # (its boulders fall away from the road)
     for s, l in ((12900, 15.5), (12907, 16.5), (13330, 15), (13338, 16.2), (13344, 15.4), (13980, 15.8), (14260, 15), (14266, 16.6), (3900, 13), (3905, 14.5), (4310, 13.4), (10420, -13), (10427, -14), (10980, -13.5)): stand('ct_pelicano', s, -l, .1, turn=R.randrange(360), foot=False)
     # ---- the beach
     for k, (a, b) in enumerate(CAMPS):
