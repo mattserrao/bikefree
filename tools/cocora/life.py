@@ -1,11 +1,11 @@
-"""A few small things beside the road, one about every kilometre: a lookout, a milk stop, a muleteer, a nursery of palms, walkers, and parrots that go up."""
+"""A few small things beside the road, one about every kilometre: a lookout, a milk stop, a muleteer, a nursery of palms, walkers, and parrots that go up. The sides are written down, so that the script needs no elevation tiles."""
 THINGS = ('co_portadafinca', 'co_cantinas', 'co_renaultb', 'co_renault', 'co_willys', 'co_willysb', 'co_willysc', 'cc_', 'as_auto', 'as_moto')
 
 
 def apply(S, api):
-    put, up, dn, FIN, HEB, FON = (api[k] for k in ('put', 'up', 'dn', 'FIN', 'HEB', 'FON')); P = S['place']; S['kits'] = S['kits'] + ['models/cocora/roadside.json']
+    put, FIN, HEB, FON = (api[k] for k in ('put', 'FIN', 'HEB', 'FON')); P = S['place']; S['kits'] = S['kits'] + ['models/cocora/roadside.json']
     P[:] = [q for q in P if not (q['asset'] == 'co_cantinas' and q['atM'] == 4930)]
-    P += [put('cc_mirador', 1258, dn(1240), 9.5, clearM=9, unlessBuilt=4), put('cc_lechero', 4935, up(4900), 8.6, clearM=6, unlessBuilt=3), put('cc_arriero', 3420, dn(3420), 8.8, clearM=6, unlessBuilt=3), put('cc_vivero', 6540, up(6540), 13, clearM=8, unlessBuilt=4),
+    P += [put('cc_mirador', 1258, 'left', 9.5, clearM=9, unlessBuilt=4), put('cc_lechero', 4935, 'right', 8.6, clearM=6, unlessBuilt=3), put('cc_arriero', 3420, 'right', 8.8, clearM=6, unlessBuilt=3), put('cc_vivero', 6540, 'left', 13, clearM=8, unlessBuilt=4),
           put('cc_sendero', 8228, 'left', 9.2, clearM=6, unlessBuilt=3), put('cc_caminantes', 8258, 'left', 7.4, rot=35, clearM=2, unlessBuilt=2), put('co_willysb', 8334, 'left', 7, facing='along', clearM=2, unlessBuilt=1),
           put('cc_arriero', 9880, 'right', 9, clearM=5, unlessBuilt=3), put('cc_caminantes', 10330, 'left', 7.8, rot=-30, clearM=2, unlessBuilt=2), put('cc_caminantes', FON + 16, 'left', 7.3, rot=20), put('co_caballos', FON + 6, 'right', 11, clearM=5)]
     P += [put('co_muropiedra', m, 'left', 8.4, facing='along', rot=90, lean=True, unlessBuilt=2) for m in range(622, 662, 4)]

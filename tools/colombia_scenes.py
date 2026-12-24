@@ -283,7 +283,7 @@ def cocora():
     I.old_town(S, [(40, 606)], seed=5, sun=(17, 106), baked='morning', region='co', colours={'top': '#4a80b8', 'horizon': '#b4c6cc', 'sun': '#ffd9a4', 'hemiSky': '#ece6d8', 'hemiGround': '#8a8a66'}, hemiI=1.75, sunI=3.2, exposure=1.1, saturation=.92, air=.4, lines=True, bounce=.24,
                busy=[(0, 160)], grade={'saturation': .96, 'contrast': .07, 'warm': .1, 'lift': .016, 'sun': 1.12, 'sky': 1.0})
     from cocora import dress      # [cocora treatment, 23 Dec 2026] the valley opened, small scenes by the road: tools/cocora/
-    dress(S, dict(L=line('cocora'), put=put, up=up, dn=dn, N=N, R=R, END=END, FIN=FIN, HEB=HEB, FON=FON))
+    dress(S, dict(L=line('cocora'), put=put, N=N, FIN=FIN, HEB=HEB, FON=FON))
     S['preview'] = {'positionM': 9400, 'camera': 'chase'}; return S
 
 
