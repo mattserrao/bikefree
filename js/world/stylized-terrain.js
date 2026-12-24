@@ -360,6 +360,7 @@ export class StylizedTerrain {
     let frontPlace = [], homePlace = [];
     // [tokyo marquee, 19 Dec 2026] "cityBlocks": a modern city, every building from its own outline on the map (toolbox/city/city-blocks.js), in place of the front row, the building kit and the far city's boxes
     // [apostles treatment, 23 Dec 2026] white water thrown up by sea stacks and blowholes (toolbox/effects/swell-bursts.js)
+    if (this.config.fanSmoke && this.landscape.frameAt) yield { wait: import('./toolbox/effects/fan-smoke.js').then((x) => (this._ownFx ||= []).push(new x.FanSmoke(this.group, this.config.fanSmoke, { frameAt: (s) => this.landscape.frameAt(s), heightAt: (a, b) => this.surfaceH?.(a, b) ?? this.landscape.heightAt(a, b), low: this.qualityKey === 'low' }))) };   // [flanders treatment, 24 Dec 2026] smoke from fans' torches
     if (this.config.swellBursts?.length && this.landscape.frameAt) { let X = null; yield { wait: import('./toolbox/effects/swell-bursts.js').then((x) => { X = x; }) }; this.swellBursts = new X.SwellBursts(this.group, this.config.swellBursts, { frameAt: (s) => this.landscape.frameAt(s), heightAt: (x, z) => this.surfaceH?.(x, z) ?? this.heightAt(x, z), low: this.qualityKey === 'low' }); (this._ownFx ||= []).push(this.swellBursts); }
     const CB = !this.city && this.footprintPlan && this.config.cityBlocks;
     if (CB) {
@@ -2045,7 +2046,7 @@ export class StylizedTerrain {
     this.aurora?.tick(dt, camera); this.festive?.tick(dt, camera, this.renderer?.domElement?.height); this.glasshouses?.tick?.(dt, this.camera || camera, this.renderer?.domElement?.height); if (this.festive && !this.parkEdge) this._cullPark(camera); this.cityHaze?.tick(dt, camera);
     if (this.cityBlocks?.reachM && !((this._cbN = (this._cbN || 0) + 1) % 20 - 1)) { const p = (this.camera || camera)?.position; if (p) { const hit = this.index.nearest(p.x, p.z, 70), s = hit ? this.route.dist[hit.i] : -1; this.cityBlocks.within(p, (this.config.cityBlocks.reachFree || []).some(([a, b]) => s >= a && s <= b)); } }
     if (this._stars) { const q = this.config.cityBlocks.sparkle, on = this._gtS >= q.fromM && this._gtS < q.toM; for (const i of this._stars) i.hidden = !on; this.starU.value.set(this.uniforms.uTime.value % 100, on ? q.aboveM ?? 60 : 0); }
-    for (const o of this._ownFx || []) o.tick(dt);
+    for (const o of this._ownFx || []) o.tick(dt, this.camera || camera);
     if (this.greatTrees || this.skySleigh || this.fireworks || this.flypast || this.eveningFlight) { const c = this.camera || camera, h = this.renderer?.domElement?.height, p = c?.position; if (p && !((this._gtN = (this._gtN || 0) + 1) % 5 - 1)) { const hit = this.index.nearest(p.x, p.z, 70); this._gtS = hit ? this.route.dist[hit.i] : NaN; } this.greatTrees?.tick(dt, c, h, this._gtS); this.skySleigh?.tick(dt, c, h, this._gtS); this.flypast?.tick(dt, c, h, this._gtS); this.fireworks?.ride?.(this._gtS); this.eveningFlight?.tick(dt, this._gtS); this.fireworks?.tick(dt, c, h); }
     if (this.lineside) for (const q of this.lineside) q.tick?.(dt, this.camera || camera);   // [silverton treatment]
     if (this.petals) { const p = camera?.position || camera, hit = p && this.index.nearest(p.x, p.z, 60); this.petals.tick(dt, camera, hit ? this.route.dist[hit.i] : NaN); }   // [japan]
