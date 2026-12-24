@@ -10,7 +10,7 @@ from pittsburgh_kit import M, two, rgb
 from paris.street_kit import write, tbox, face, tint
 P = lambda *a: os.path.join(ROOT, *a)
 EXTRA, REACH, FOOT, GLOW = {}, {}, {}, {}
-MARBLE, OLD, HONEY, SHADE, ROCK, STEEL, IRON, WHITE, WARM = '#efe3c6', '#e3d2ac', '#dcc394', '#a58f6c', '#b3a488', '#c9ccc9', '#2c3234', '#f2efe7', '#ffd99a'
+MARBLE, OLD, HONEY, SHADE, ROCK, STEEL, IRON, WHITE, WARM = '#f0dcb0', '#e0c792', '#d8b577', '#a58f6c', '#b3a488', '#c9ccc9', '#2c3234', '#f2efe7', '#ffd99a'
 
 
 def thing(name, reach=400, glow=None, foot=0):
@@ -53,15 +53,15 @@ def vrachos(far):      # the rock: wooded talus, cliffs with their ribs and clef
         rib = .030 * np.sin(A * 47 + 1.7 * np.sin(A * 9) + y * .10) + .020 * np.sin(A * 83 + y * .25) + .035 * wob(A, y, 11); r = r0 * f * (1 + c * rib + (1 - c) * .03 * wob(A, y * .2, 7)); dy = c * 1.3 * np.sin(A * 31 + y)
         G.append(np.stack([np.cos(A) * r, y + dy * (0 if y > 34 else 1), np.sin(A) * r], 1)); v = .5 + .5 * np.sin(A * 47 + 1.7 * np.sin(A * 9) + y * .10); w = .5 + .5 * wob(A, y, 21)
         rock = (base[None] * (1 - .30 * w[:, None]) + och[None] * .30 * w[:, None]) * (.70 + .36 * v[:, None]) ; rock = rock + (grey - rock) * (.35 * (.5 + .5 * np.sin(A * 19 + y * .4)))[:, None]; soil = green[None] * (.75 + .35 * w[:, None]) + (dry - green)[None] * (.45 * v[:, None])
-        C.append(rock * c + soil * (1 - c) if c else soil); K.append(np.full(n, .30 * c * (1 - max(0, y - 16) / 34) + .03) if y > 12 else np.zeros(n))
+        C.append(rock * c + soil * (1 - c) if c else soil); K.append(np.full(n, .17 * c * (1 - max(0, y - 16) / 40) + .02) if y > 12 else np.zeros(n))
     mesh(m, G, C, K)
     # the walls: twelve metres of coursed stone, buttressed, straight between their corners
     R1 = r0 * .985; cor = np.round(A / (2 * math.pi) * 14) if False else None; W, WC, WK = [], [], []
-    for y, k in ((34.5, 1.012), (40, 1.0), (45.6, .99), (46.4, .99), (46.4, .965)): W.append(np.stack([np.cos(A) * R1 * k, np.full(n, y), np.sin(A) * R1 * k], 1)); s = .90 + .10 * np.sin(A * 61) + .05 * np.sin(A * 23 + y); WC.append(rgb('#dcc79c')[None] * s[:, None] * (1 if y < 46 else 1.06)); WK.append(np.full(n, .46 - .012 * (y - 34)))
+    for y, k in ((34.5, 1.012), (40, 1.0), (45.6, .99), (46.4, .99), (46.4, .965)): W.append(np.stack([np.cos(A) * R1 * k, np.full(n, y), np.sin(A) * R1 * k], 1)); s = .90 + .10 * np.sin(A * 61) + .05 * np.sin(A * 23 + y); WC.append(rgb('#dcc79c')[None] * s[:, None] * (1 if y < 46 else 1.06)); WK.append(np.full(n, .26 - .010 * (y - 34)))
     mesh(m, W, WC, WK)
-    top = np.stack([np.cos(A) * R1 * .965, np.full(n, 45.2), np.sin(A) * R1 * .965], 1); m.add([(0, 47.2, 0), *top], [(0, 1, 0)] * (n + 1), rgb('#cdbd98'), [v for i in range(n) for v in (0, 1 + (i + 1) % n, 1 + i)], .10)
+    top = np.stack([np.cos(A) * R1 * .965, np.full(n, 45.2), np.sin(A) * R1 * .965], 1); m.add([(0, 47.2, 0), *top], [(0, 1, 0)] * (n + 1), rgb('#cdbd98'), [v for i in range(n) for v in (0, 1 + (i + 1) % n, 1 + i)], .06)
     if not far:
-        for i in range(0, n, 9): a = A[i]; m.box(math.cos(a) * R1[i] * 1.0, 33, math.sin(a) * R1[i] * 1.0, 3.6, 12.2, 3.2, '#d3bd90', yaw=-a, glow=.36)
+        for i in range(0, n, 9): a = A[i]; m.box(math.cos(a) * R1[i] * 1.0, 33, math.sin(a) * R1[i] * 1.0, 3.6, 12.2, 3.2, '#d3bd90', yaw=-a, glow=.20)
         for _ in range(420):      # pines and olives on the talus
             a = rng.uniform(0, 6.283); f = rng.uniform(1.20, 1.80); r = outline(np.array([a]))[0] * f; y = np.interp(f, [1.075, 1.13, 1.24, 1.40, 1.62, 1.95], [19, 16, 12, 6, -2, -14]); h = rng.uniform(2.2, 4.2); m.ball(math.cos(a) * r, y + h * .5, math.sin(a) * r, h * .55, tint(('#4c6134', '#5c6e3e', '#6f7a4e', '#3f5630')[rng.integers(4)], rng.uniform(.8, 1.1)), 6, sy=rng.uniform(.8, 1.3))
     return m
@@ -72,7 +72,7 @@ def column(m, x, y, z, r, h, s, col, glow, flat=False):
     m.lathe(x, y, z, prof, s, col, glow); m.box(x, y + h * .975, z, r * 2.5, h * .025, r * 2.5, col, glow=glow)
 
 
-def temple(far, W, L, h, nx, nz, r, cella=True, broken=False, steps=3, seed=4, glow=.62):
+def temple(far, W, L, h, nx, nz, r, cella=True, broken=False, steps=3, seed=4, glow=.36):
     """a Doric temple, its long side along z: W by L on the step, columns h high, nx across and nz along; entablature, gables (one with its crown fallen), the hall inside lit"""
     m = M(seed); s = 14 if not far else 7; y = 0
     for i in range(steps): m.box(0, y, 0, W + (steps - i) * 1.5, .55, L + (steps - i) * 1.5, tint(OLD, .96 + .03 * i), glow=glow * .45); y += .55
@@ -109,19 +109,19 @@ def parthenon(far): return temple(far, 30.9, 69.5, 10.4, 8, 17, .97, broken=True
 def nike(far): return temple(far, 7.2, 9.6, 5.2, 4, 4, .36, cella=False, steps=2, seed=8)
 @thing('erechtheion', 9000)
 def erechtheion(far):      # the house with the porch of the maidens
-    m = M(6); s = 10 if not far else 5; m.box(0, 0, 0, 24.5, 1.0, 13.4, OLD, glow=.3); m.box(0, 1, 0, 22.6, 7.4, 11.2, tint(MARBLE, .97), glow=.5); m.box(0, 8.4, 0, 23.6, 1.3, 12.2, OLD, glow=.45)
+    m = M(6); s = 10 if not far else 5; m.box(0, 0, 0, 24.5, 1.0, 13.4, OLD, glow=0.18); m.box(0, 1, 0, 22.6, 7.4, 11.2, tint(MARBLE, .97), glow=0.30); m.box(0, 8.4, 0, 23.6, 1.3, 12.2, OLD, glow=0.27)
     for q in (-1, 1): m.quad((-12, 9.7, q * 6.3), (12, 9.7, q * 6.3), (12, 12.0, 0), (-12, 12.0, 0), tint('#b88a62', .95), .2, both=True)
-    for x in (-11.8, 11.8): m.add([(x, 9.7, -6.2), (x, 9.7, 6.2), (x, 12, 0)], [(np.sign(x), 0, 0)] * 3, rgb(OLD), [0, 1, 2, 0, 2, 1], .5)
-    for z in np.linspace(-5.2, 5.2, 6): column(m, 13.4, 1, z, .40, 6.9, s, MARBLE, .62)
-    m.box(13.4, 7.9, 0, 1.3, 1.6, 12.2, OLD, glow=.5); m.box(-6.5, 0, 8.6, 6.4, 2.6, 5.0, OLD, glow=.4); m.box(-6.5, 5.3, 8.6, 6.8, .8, 5.4, MARBLE, glow=.5)
-    for x in np.linspace(-9.0, -4.0, 4): m.lathe(x, 2.6, 10.6, [(.36, 0), (.42, .5), (.30, 1.3), (.36, 1.8), (.16, 2.1), (.24, 2.35), (.30, 2.7)], s, '#e9dcbc', .7)
+    for x in (-11.8, 11.8): m.add([(x, 9.7, -6.2), (x, 9.7, 6.2), (x, 12, 0)], [(np.sign(x), 0, 0)] * 3, rgb(OLD), [0, 1, 2, 0, 2, 1], .3)
+    for z in np.linspace(-5.2, 5.2, 6): column(m, 13.4, 1, z, .40, 6.9, s, MARBLE, .37)
+    m.box(13.4, 7.9, 0, 1.3, 1.6, 12.2, OLD, glow=0.30); m.box(-6.5, 0, 8.6, 6.4, 2.6, 5.0, OLD, glow=0.24); m.box(-6.5, 5.3, 8.6, 6.8, .8, 5.4, MARBLE, glow=0.30)
+    for x in np.linspace(-9.0, -4.0, 4): m.lathe(x, 2.6, 10.6, [(.36, 0), (.42, .5), (.30, 1.3), (.36, 1.8), (.16, 2.1), (.24, 2.35), (.30, 2.7)], s, '#e9dcbc', .42)
     return m
 @thing('propylaia', 9000)
 def propylaia(far):      # the gate at the west
-    m = M(7); s = 10 if not far else 5; m.box(0, 0, 0, 26, 1.4, 24, OLD, glow=.3)
-    for z in (-11, 11): [column(m, x, 1.4, z, .78, 8.6, s, MARBLE, .6) for x in np.linspace(-10, 10, 6)]; m.box(0, 10, z, 23, 2.3, 2.2, OLD, glow=.55); m.add([(-11.5, 12.3, z), (11.5, 12.3, z), (0, 15.0, z)], [(0, 0, np.sign(z))] * 3, rgb(MARBLE), [0, 1, 2, 0, 2, 1], .55)
-    for x in (-11.2, 11.2): m.box(x, 1.4, 0, 1.2, 8.6, 20, HONEY, glow=.5)
-    for q in (-1, 1): m.box(q * 18, 0, 5, 9, 9.5, 11, tint(OLD, .95), glow=.42)
+    m = M(7); s = 10 if not far else 5; m.box(0, 0, 0, 26, 1.4, 24, OLD, glow=0.18)
+    for z in (-11, 11): [column(m, x, 1.4, z, .78, 8.6, s, MARBLE, .36) for x in np.linspace(-10, 10, 6)]; m.box(0, 10, z, 23, 2.3, 2.2, OLD, glow=0.33); m.add([(-11.5, 12.3, z), (11.5, 12.3, z), (0, 15.0, z)], [(0, 0, np.sign(z))] * 3, rgb(MARBLE), [0, 1, 2, 0, 2, 1], .33)
+    for x in (-11.2, 11.2): m.box(x, 1.4, 0, 1.2, 8.6, 20, HONEY, glow=0.30)
+    for q in (-1, 1): m.box(q * 18, 0, 5, 9, 9.5, 11, tint(OLD, .95), glow=0.25)
     return m
 @thing('simaia_vrachou', 9000)
 def simaia_vrachou(far):      # the flag on the east bastion
@@ -131,18 +131,20 @@ def simaia_vrachou(far):      # the flag on the east bastion
 
 
 # ---------------------------------------------------------------------------------------------------------------- the chapel hill
+def hill(a, y):      # longer east to west, steeper to the south, a shoulder to the north-east
+    return (1 + .10 * np.cos(a * 2) + .13 * np.cos(a + .8) * (1 - np.clip(y, 0, 160) / 190) + .06 * np.sin(a * 3 + 1.2)) * np.where(np.sin(a) > 0, 1 - .10 * np.sin(a), 1)
 @thing('lofos', 12000)
 def lofos(far):      # Lycabettus: pines to two thirds of its height, bare pale rock above, a road's lamps winding up, the white chapel with its bell tower on the point
     m = M(12); n = 120 if not far else 44; A = np.arange(n) / n * 2 * math.pi; rng = np.random.default_rng(12); G, C, K = [], [], []; pine, gr, rk, pale = rgb('#4a5f33'), rgb('#77743f'), rgb('#b3a184'), rgb('#cdbf9f')
-    ell = 1 / np.sqrt((np.cos(A) / 1.25) ** 2 + (np.sin(A) / .86) ** 2); PR = [(-40, 300, 0), (0, 226, 0), (34, 168, 0), (62, 128, 0), (86, 98, .1), (100, 78, .7), (114, 62, 1), (130, 47, 1), (146, 31, 1), (156, 20, 1), (160, 13, 1)]; PR = PR if not far else PR[::2]
-    for y, r, c in PR:
-        q = r * ell * (1 + .05 * wob(A, y * .1, 31) + c * (.05 * np.sin(A * 37 + y * .2) + .04 * np.sin(A * 61))); G.append(np.stack([np.cos(A) * q, y + c * 2.0 * np.sin(A * 23 + y), np.sin(A) * q], 1)); w = (.5 + .5 * np.sin(A * 37 + y * .2))[:, None]; g = (.5 + .5 * wob(A, y, 41))[:, None]
-        C.append((rk * (.72 + .36 * w) + (pale - rk) * .5 * g) * c + (pine * (.8 + .3 * w) + (gr - pine) * .5 * g) * (1 - c)); K.append(np.full(n, .26 * c))
-    mesh(m, G, C, K); m.lathe(0, 158.5, 0, [(16, 0), (15.5, 2.4), (.01, 2.6)], 20 if not far else 10, '#e3d8c0', .35)
-    for _ in range(900 if not far else 160):
-        a = rng.uniform(0, 6.283); y = rng.uniform(-20, 88); r = np.interp(y, [-40, 0, 34, 62, 86], [300, 226, 168, 128, 98]) / math.sqrt((math.cos(a) / 1.25) ** 2 + (math.sin(a) / .86) ** 2); h = rng.uniform(4.5, 8.5) * (1 if not far else 1.9); m.ball(math.cos(a) * r, y + h * .5, math.sin(a) * r, h * .55, tint(('#40562e', '#4c6236', '#566b3c', '#36492a')[rng.integers(4)], rng.uniform(.82, 1.12)), 6 if not far else 5, sy=rng.uniform(.8, 1.25))
+    PR = [(-40, 300), (0, 232), (22, 196), (44, 166), (64, 141), (82, 120), (98, 102), (112, 87), (124, 74), (136, 60), (147, 46), (155, 33), (160, 22)]; FULL = PR; PR = PR if not far else PR[::2]
+    for y, r in PR:      # (its rock breaks through the pines in patches, more of it the higher, never in a ring)
+        n1, n2 = wob(A, y * .35, 31), wob(A * 1.0, y * .8, 77, 7); c = np.clip((y - 88) / 60 + .85 * n2 + .25 * n1, 0, 1) if y < 156 else np.ones(n); q = r * hill(A, y) * (1 + .055 * n1 + .045 * c * n2 + .016 * c * np.sin(A * 29 + 3 * n1)); G.append(np.stack([np.cos(A) * q, y + 3.2 * n2 * (y > 30) * (y < 150), np.sin(A) * q], 1)); w = (.5 + .5 * n2)[:, None]; g = (.5 + .5 * wob(A, y, 41))[:, None]; cc = c[:, None]
+        C.append((rk * (.80 + .24 * w) + (pale - rk) * .45 * g) * cc + (pine * (.8 + .3 * w) + (gr - pine) * .5 * g) * (1 - cc)); K.append(.24 * c)
+    mesh(m, G, C, K); m.lathe(0, 157.5, 0, [(23, 0), (22, 3.2), (.01, 3.6)], 20 if not far else 10, '#e3d8c0', .35)
+    for _ in range(1300 if not far else 210):
+        a = rng.uniform(0, 6.283); y = 134 * rng.random() ** 1.15 - 14; r = np.interp(y, [q[0] for q in FULL], [q[1] for q in FULL]) * float(hill(np.array(a), y)) * 1.005; h = rng.uniform(4.5, 8.5) * (1 if not far else 1.9); m.ball(math.cos(a) * r, y + h * .5, math.sin(a) * r, h * .55, tint(('#40562e', '#4c6236', '#566b3c', '#36492a')[rng.integers(4)], rng.uniform(.82, 1.12)), 6 if not far else 5, sy=rng.uniform(.8, 1.25))
     for i in range(46):      # lamps along the winding road
-        t = i / 45; a = 1.1 + t * 7.4; y = 6 + t * 146; r = np.interp(y, [0, 34, 62, 86, 100, 114, 130, 146, 156], [226, 168, 128, 98, 78, 62, 47, 31, 20]) / math.sqrt((math.cos(a) / 1.25) ** 2 + (math.sin(a) / .86) ** 2) + 3.5; m.ball(math.cos(a) * r, y + 3, math.sin(a) * r, .85, '#ffe0a0', 5, 1)
+        t = i / 45; a = 1.1 + t * 7.4; y = 6 + t * 146; r = np.interp(y, [q[0] for q in FULL], [q[1] for q in FULL]) * float(hill(np.array(a), y)) + 4; m.ball(math.cos(a) * r, y + 3, math.sin(a) * r, .85, '#ffe0a0', 5, 1)
     y = 161; m.box(0, y, 0, 13, 7.5, 8, '#f6f3ea', glow=.62); [m.quad((-6.9, y + 7.5, q * 4.4), (6.9, y + 7.5, q * 4.4), (6.9, y + 10.2, 0), (-6.9, y + 10.2, 0), '#c98a66', .3, both=True) for q in (-1, 1)]; m.lathe(0, y + 8.6, 0, [(2.9, 0), (2.9, 2.6), (3.2, 2.8), (2.8, 4.0), (1.7, 5.2), (.01, 5.8)], 12, '#f3efe4', .6)
     for d, h in ((3.4, 11), (2.6, 4), (1.7, 3)): m.box(9.5, y, 0, d, h, d, '#f8f5ec', glow=.68); y += h
     m.lathe(9.5, y, 0, [(1.2, 0), (.01, 2.4)], 8, '#c98a66', .4); return m
@@ -151,7 +153,7 @@ def lofos(far):      # Lycabettus: pines to two thirds of its height, bare pale 
 # ---------------------------------------------------------------------------------------------------------------- beside the road
 @thing('tymvos', 700)
 def tymvos(far):      # the soldiers' mound: a grassy cone nine metres high, a path round it, a stele at its foot, low cypresses in a ring
-    m = M(14); n = 48 if not far else 20; A = np.arange(n) / n * 2 * math.pi; G, C, K = [], [], []; g1, g2 = rgb('#8a8f4a'), rgb('#b0a05c')
+    m = M(14); n = 48 if not far else 20; A = np.arange(n) / n * 2 * math.pi; G, C, K = [], [], []; g1, g2 = rgb('#6f7440'), rgb('#8f8350')
     for y, r in ((-.6, 27.5), (.5, 25.5), (2.6, 21.5), (5.0, 16.4), (7.4, 11), (9.2, 6.2), (10.3, 2.6), (10.6, .05)): q = r * (1 + .03 * wob(A, y, 51)); G.append(np.stack([np.cos(A) * q, np.full(n, y) + .22 * np.sin(A * 7 + y), np.sin(A) * q], 1)); w = (.5 + .5 * wob(A, y * 2, 61))[:, None]; C.append((g1 + (g2 - g1) * w) * (.82 + .02 * y)); K.append(np.zeros(n))
     mesh(m, G, C, K); m.lathe(0, 0, 0, [(29.4, .05), (31.8, .08), (31.8, -.4)], n, '#d2c4a2'); m.box(0, .05, -30.4, 1.6, .5, 1.0, MARBLE); m.box(0, .55, -30.4, 1.0, 2.3, .34, MARBLE); m.lathe(0, 2.85, -30.4, [(.5, 0), (.36, .25), (.01, .5)], 8, MARBLE)
     if not far: [m.box(-.36 + .24 * (i % 4) + (.0), 1.3 + .34 * (i // 4), -30.59, .15, .10, .03, '#8a7a5c') for i in range(12)]; [m.box(q * 3.2, .05, -31.2, 2.2, .42, .55, '#d9ccae') for q in (-1, 1)]

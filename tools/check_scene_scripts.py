@@ -33,6 +33,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         for d in ('tools', 'routes'): shutil.copytree(os.path.join(ROOT, d), os.path.join(tmp, d), ignore=shutil.ignore_patterns('.cache', 'out', 'snapshots', '__pycache__', '*-terrain*.gz', '*-places*.gz', 'node_modules'))
         for f in glob.glob(os.path.join(ROOT, 'routes/scenes/paris-*.gz')): shutil.copy(f, os.path.join(tmp, 'routes/scenes'))      # (Paris stands its things on its own ground and beside its own houses: tools/paris/)
+        for f in glob.glob(os.path.join(ROOT, 'routes/scenes/athens-*.gz')): shutil.copy(f, os.path.join(tmp, 'routes/scenes'))      # (Athens likewise: tools/athens/)
         for d in ('js', 'vendor', 'models', 'node_modules', 'package.json'):      # (…which it reads off the game's own code: tools/polish/world.mjs)
             if os.path.exists(os.path.join(ROOT, d)): os.symlink(os.path.join(ROOT, d), os.path.join(tmp, d))
         os.makedirs(os.path.join(tmp, 'docs'), exist_ok=True); SC = os.path.join(tmp, 'routes', 'scenes'); read = lambda: {f: open(os.path.join(SC, f)).read() for f in os.listdir(SC) if f.endswith('.json')}; game = read()

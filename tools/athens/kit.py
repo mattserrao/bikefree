@@ -19,9 +19,9 @@ def thing(name, reach=120, foot=.6, glow=None):
 
 
 def leaves(m, x, y, z, r, col, far, n=9, sy=.8, sx=1.0):      # a bush: a dark heart and leaves turned every way over it
-    m.ball(x, y + r * .42 * sy, z, r * .74, tint(col, .55), 7 if not far else 5, sy=sy); k = int(n * 6) if not far else n * 2
+    m.ball(x, y + r * .42 * sy, z, r * .74, tint(col, .55), 7 if not far else 5, sy=sy); k = int(n * 6 * max(1, r / .62)) if not far else n * 2
     for i in range(k):
-        a, t = i * 2.39996, (i + .5) / k; e = math.acos(1 - 1.25 * t); d = np.array([math.sin(e) * math.cos(a), max(-.1, math.cos(e)), math.sin(e) * math.sin(a)]); q = r * m.R.uniform(.72, 1.04); c = np.array([x + d[0] * q * sx, y + r * .42 * sy + d[1] * q * sy, z + d[2] * q]); w = r * (.26 if not far else .5)
+        a, t = i * 2.39996, (i + .5) / k; e = math.acos(1 - 1.25 * t); d = np.array([math.sin(e) * math.cos(a), max(-.1, math.cos(e)), math.sin(e) * math.sin(a)]); q = r * m.R.uniform(.72, 1.04); c = np.array([x + d[0] * q * sx, y + r * .42 * sy + d[1] * q * sy, z + d[2] * q]); w = min(.17, r * .26) if not far else r * .5
         u = np.cross(d, [.2, 1, .1]); u /= np.linalg.norm(u) + 1e-9; v = np.cross(u, d); m.add([c - u * w * .5, c + v * w * .8, c + u * w * .5, c - v * w * .5], [d + [0, .3, 0]] * 4, rgb(tint(col, m.R.uniform(.8, 1.22))), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
 def blooms(m, x, y, z, r, cols, n, far):
     for i in range(n if not far else n // 3): a, q = m.R.uniform(0, 6.28), r * math.sqrt(m.R.random()); m.ball(x + q * math.cos(a), y + m.R.uniform(-.06, .14) + (r - q) * .5, z + q * math.sin(a), .05 if not far else .09, cols[i % len(cols)], 5 if not far else 4)
@@ -124,7 +124,10 @@ def sig(far):      # traffic lights, at red: the road is the race's
     for i, c in enumerate(('#123a22', '#4a3510', '#ff4636')): m.lathe(0, 2.65 + i * .28, -.22, [(.10, 0), (.001, .004)], 9 if not far else 5, c, 1 if i == 2 else 0, axis=(0, 0, -1))
     return m
 @thing('kados', 100, .7)
-def kados(far): m = M(14); m.box(0, .15, 0, 1.4, 1.05, .95, '#3f6a4a'); m.quad((.74, 1.2, -.5), (-.74, 1.2, -.5), (-.74, 1.38, .5), (.74, 1.38, .5), '#335a3e', both=True); return m
+def kados(far):      # a bin on wheels, its round lid
+    m = M(14); m.box(0, .12, 0, 1.15, .82, .78, '#4a6a52'); n = 6 if not far else 3; T = np.linspace(0, math.pi, n + 1)
+    for a, b in zip(T, T[1:]): m.quad((-.6, .94 + math.sin(a) * .26, -math.cos(a) * .42), (.6, .94 + math.sin(a) * .26, -math.cos(a) * .42), (.6, .94 + math.sin(b) * .26, -math.cos(b) * .42), (-.6, .94 + math.sin(b) * .26, -math.cos(b) * .42), '#3a5642', both=True)
+    [m.lathe(x, .1, z, [(.01, 0), (.1, 0), (.1, .07)], 7 if not far else 4, '#1c1e20', axis=(1, 0, 0)) for x in (-.5, .45) for z in (-.3, .3)]; m.box(0, .92, -.42, 1.2, .06, .06, '#2f4636'); return m
 @thing('gates', 90, .5)
 def gates(far):      # the cats of the corner, round their bowls
     m = M(15); C = ['#c98a4a', '#3a3632', '#e6dfd2', '#8f8a80', '#b9773a']
@@ -190,6 +193,9 @@ def wall(seed, kind):
         return m
     return f
 for k in range(4): thing(f'mantra{k}', 170, 0)(wall(30 + k, k))
+@thing('pezouli', 170, 0)
+def pezouli(far):      # 4 m of a low wall to sit on, white with a stone top
+    m = M(34); m.box(0, -.6, 0, 4.02, 1.08, .40, '#f1ece0'); m.box(0, .48, 0, 4.02, .10, .56, '#d9cfba'); return m
 @thing('porta', 170, 0)
 def porta(far):      # a garden gate between two posts, a lamp on one
     m = M(35); [m.box(q * 1.35, -.4, 0, .42, 2.3, .42, '#efe9db') or m.box(q * 1.35, 1.9, 0, .54, .1, .54, '#d9cfba') for q in (-1, 1)]; [m.box(-1.0 + i * .2, .1, 0, .035, 1.45, .035, '#2f5a7a') for i in range(11 if not far else 5)]; [m.box(0, y, 0, 2.2, .05, .05, '#2f5a7a') for y in (.2, 1.45)]; m.ball(1.35, 2.14, 0, .14, '#fff0cc', 6, .9); return m
@@ -209,18 +215,22 @@ def thermokipio(far):      # a tunnel of milky sheeting, 24 m long: tomatoes on 
     for z, q in ((-L / 2, -1), (L / 2, 1)): m.add([(0, 0, z)] + [(math.cos(t) * 3.9, math.sin(t) * 2.9, z) for t in T], [(0, 0, q)] * (n + 2), rgb('#cfdad4'), [v for i in range(n) for v in (0, i + 1, i + 2, 0, i + 2, i + 1)]); m.box(0, 0, z + q * .02, 1.6, 2.1, .06, '#7f9a8c')
     if not far: [m.ring(0, 0, z, 3.4, .04, 20, '#9fb0a8', sides=3) for z in ()]
     return m
-@thing('lachanika', 260, 0)
-def lachanika(far):      # rows of lettuce, cabbages, leeks: 9 by 12 m
-    m = M(38); m.quad((-4.6, .02, -6.2), (-4.6, .02, 6.2), (4.6, .02, 6.2), (4.6, .02, -6.2), '#7a5c40')
-    for i in range(8): c = ('#7fa24a', '#5f8a5a', '#a0b85a', '#4f7a4a')[i % 4]; m.box(-4.0 + i * 1.14, .0, 0, .55, .13, 12, '#6b4f36'); [m.ball(-4.0 + i * 1.14, .2, -5.6 + k * (.62 if not far else 1.9), .23 if not far else .42, tint(c, m.R.uniform(.85, 1.15)), 6 if not far else 4, sy=.8) for k in range(19 if not far else 7)]
-    return m
+def field(seed, cols, soil, sy=.8, size=.24):
+    def f(far):      # a bed 9.4 by 12.2 m: rows along the road's other way
+        m = M(seed); m.box(0, -.6, 0, 9.42, .63, 12.2, soil)
+        for i in range(8):
+            c = cols[i % len(cols)]; x = -4.1 + i * 1.17; m.box(x, .0, 0, .62, .14, 12.1, tint(soil, .86))
+            if c: [m.lathe(x, .12, -5.7 + k * (.76 if not far else 2.4), [(size * .5, 0), (size, size * .5 * sy), (size * .7, size * 1.1 * sy), (.01, size * 1.35 * sy)], 6 if not far else 4, tint(c, m.R.uniform(.85, 1.15))) for k in range(16 if not far else 5)]
+        return m
+    return f
+for n, a in (('lachanika', (38, ('#7fa24a', '#7fa24a', '#8fb055', '#7fa24a'), '#7a5c40')), ('lachanika1', (48, ('#5f8a5a', '#6a4a72', '#5f8a5a', '#4f7a4a'), '#735538', .9, .30)), ('orgomeno', (49, (None,), '#8a6444'))): thing(n, 330, 0)(field(*a))
 @thing('kypseles', 200, .6)
 def kypseles(far):      # beehives painted blue and white under the pines
     m = M(39); [m.box(x, .12, z, .52, .55, .46, c) or m.box(x, .67, z, .6, .08, .54, '#c9c9c4') or m.box(x, 0, z, .44, .12, .4, '#8f887a') for x, z, c in ((-1.8, 0, SKY), (-.9, .2, WHITE), (0, -.05, '#e6c86a'), (.9, .15, SKY), (1.8, 0, WHITE), (-1.3, 1.3, WHITE), (.4, 1.4, '#e6c86a'), (1.4, 1.25, SKY))]; return m
 @thing('ampeli', 210, 0)
 def ampeli(far):      # 8 m of a row of vines, red with autumn, on wires
     m = M(40); [m.rod((x, 0, 0), (x, 1.65, 0), .035, .03, 4, '#8a7a62') for x in (-4, 0, 4)]; [m.box(0, y, 0, 8, .015, .015, '#8f9290') for y in (.9, 1.45)]; [m.rod((x, 0, 0), (x + .1, .85, .03), .045, .03, 4, '#5a4636') for x in np.arange(-3.4, 4, 1.35)]
-    for x in np.arange(-3.7, 4, .72 if not far else 1.5): leaves(m, x, .72, 0, .50 if not far else .8, ('#a8622a', '#b88a34', '#8f4a2a', '#8a8a3a')[int(x * 7) % 4], far, 5, .95)
+    for x in np.arange(-3.7, 4, .72 if not far else 1.5): leaves(m, x, .72, 0, .50 if not far else .8, ('#a8602c', '#b07a34', '#9a5430', '#94803a')[int(x * 7) % 4], far, 11, .95)
     return m
 @thing('varka', 420, 0)
 def varka(far):      # a fishing boat, white and blue, a lamp on its stern
