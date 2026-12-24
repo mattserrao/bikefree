@@ -125,35 +125,6 @@ export const MAPS = {
     },
   },
 
-  outwest: {
-    kind: 'graph', name: 'Kanab', banner: US,
-    climbs: [
-      { name: 'US 89 Canyon', sub: 'from Kanab to Hoodoo Rim', roads: ['^US 89$'], foot: [37.0533, -112.5350] },
-      { name: 'US 89 from the Tunnel', sub: 'to Hoodoo Rim', roads: ['^US 89$'], foot: [37.1618, -112.6219] },
-      { name: 'Hancock Road', sub: 'to the Arch Garden bench', roads: ['^Hancock Road$'], foot: [37.1098, -112.5580] },
-      { name: 'BLM 48', sub: 'above the tunnel', roads: ['^BLM 48$'] },
-      { name: 'Sand Spring Road', roads: ['^Sand Spring Road$'] },
-      { name: 'Cliffs Trail', roads: ['^Cliffs Trail$'] },
-    ],
-    sprints: [
-      { name: 'Kanab Main Street', roads: ['^Main Street$'], near: [37.0475, -112.5263], radiusM: 1500, lengthM: 600 },
-      { name: 'US 89 East Flat', roads: ['^US 89$'], near: [37.03, -112.48], radiusM: 6000, lengthM: 1500 },
-    ],
-    achievements(ctx) {
-      const A = [], { sets } = ctx;
-      const heroes = ctx.heroes.landmarks.filter((l) => l.center);
-      for (const l of heroes) {
-        const sid = ctx.slug(l.label), p = ctx.landmark(sid, l.label, l.center, { pad: 90, maxRoad: 900 });
-        if (!p) continue;
-        sets[sid] = [p];
-        A.push({ id: sid, name: l.label, description: l.model === 'ow_tunnel' ? 'Ride through the Kanab Creek Tunnel' : `Ride to ${l.label}`, icon: 'landmark', criteria: visit(sid) });
-      }
-      const all = heroes.map((l) => ctx.slug(l.label)).filter((s) => sets[s]);
-      if (all.length >= 3) A.push({ id: 'all-sights', name: 'Grand Circle', description: `Visit all ${all.length} sights of the Kanab country`, icon: 'map', criteria: visit(...all) });
-      return [...A, ...standardAchievements(ctx, { name: 'Kanab', ride: 50, rideKm: 42, allKoms: 'Canyon King' })];
-    },
-  },
-
   // ---------- Scene routes ----------
   alpedhuez: {
     kind: 'scene', name: "Alpe d'Huez", banner: FR,
@@ -640,7 +611,7 @@ export const MAPS = {
     },
   },
   kanab: {
-    kind: 'scene', name: 'Kanab Canyon', banner: US,
+    kind: 'scene', name: 'Kanab Canyon', banner: US, retired: 'retired-outwest.json',
     climbs: [{ name: "The range", sub: 'Past the great arch and the first ranches', fromM: 3300, toM: 7200, slackM: 250 }, { name: "Kanab Creek Canyon", sub: 'Between the walls to Hoodoo Rim', fromM: 8280, toM: 11950, slackM: 250 }],
     achievements(ctx) {
       const A = [], { sets } = ctx, c = seg(ctx, "Kanab Creek Canyon");

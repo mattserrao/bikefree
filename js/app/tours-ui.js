@@ -45,14 +45,12 @@ function stageInfo(st) {
   return { name: `${st.name || r?.name || st.item}${st.part?.label ? ` · ${st.part.label}` : ''}${n > 1 ? ` · ${n} laps` : ''}`, sub: st.sub || r?.where || '', km, climb, ok: !!r };
 }
 // [brumes tours, 14 Dec] (owner: "tour cards should have an image from one of the route cards") a stage's route picture:
-// a Côte des Brumes route's own, a scenic route's, an Out West route's map picture
+// a Côte des Brumes route's own or a scenic route's
 function stageImage(st) {
   const id = String(st?.item || '');
   let m = /^builtin-graph-(lv-[\w-]+)$/.exec(id);
   if (m) return `routes/places/longvalley/${m[1]}.webp`;
   m = /^builtin-park-(\w+)$/.exec(id);
-  if (m && PLACE_HEROES.includes(m[1])) return `routes/places/${m[1]}.webp`;
-  m = /^builtin-graph-(outwest)-/.exec(id);
   return m && PLACE_HEROES.includes(m[1]) ? `routes/places/${m[1]}.webp` : null;
 }
 const tourImage = (def) => def.image || def.stages.map(stageImage).find(Boolean) || null;
