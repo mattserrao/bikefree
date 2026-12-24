@@ -16,6 +16,11 @@ def read(path):
     return raw[:4], json.loads(raw[8:8 + n]), raw[start:]
 
 
+def write(path, magic, H, blob, note):
+    H['landcover']['h'] = {'$bin': [0, len(blob)]}; H.setdefault('provenance', {}).setdefault('edits', []).append(note); js = json.dumps(H, separators=(',', ':'), ensure_ascii=False).encode(); js += b' ' * ((4 - (8 + len(js)) % 4) % 4)
+    open(path, 'wb').write(gzip.compress(magic + struct.pack('<I', len(js)) + js + blob, 9, mtime=0))
+
+
 def wide(H, body, box, sample):
     """The cover over box (south, west, north, east) in the cells H has: the corridor's own where it is known, else what sample(lat, lon) says → (landcover header, bytes)        pure"""
     L = H['landcover']; o, l = L['h']['$bin']; own = np.frombuffer(body, np.uint8, l, o).reshape(L['ny'], L['nx']); c = L['cellM']; dy, dx = c / L['mlat'], c / L['mlon']; s, w, n, e = box
@@ -31,8 +36,7 @@ def main(rid):
     if L['north'] >= box[2] and L['west'] <= box[1] and L['south'] <= box[0] and L['east'] >= box[3]: print('as wide as the ground already'); return
     _, sample = worldcover_window(box[0] - .01, box[1] - .01, box[2] + .01, box[3] + .01); o, l = L['h']['$bin']; N, blob = wide(H, body, box, sample)
     assert o == 0 and len(body) - l < 4, 'the cover must be the only data after the header'
-    N['h'] = {'$bin': [0, len(blob)]}; H['landcover'] = N; H.setdefault('provenance', {}).setdefault('edits', []).append('tools/far_cover.py'); js = json.dumps(H, separators=(',', ':'), ensure_ascii=False).encode(); js += b' ' * ((4 - (8 + len(js)) % 4) % 4)
-    was = os.path.getsize(p); open(p, 'wb').write(gzip.compress(magic + struct.pack('<I', len(js)) + js + blob, 9, mtime=0)); print(f'{rid}: cover {N["nx"]} × {N["ny"]} cells, {was // 1024} → {os.path.getsize(p) // 1024} KB')
+    H['landcover'] = N; was = os.path.getsize(p); write(p, magic, H, blob, 'tools/far_cover.py'); print(f'{rid}: cover {N["nx"]} × {N["ny"]} cells, {was // 1024} → {os.path.getsize(p) // 1024} KB')
 
 
 if __name__ == '__main__': main(sys.argv[1])

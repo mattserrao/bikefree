@@ -34,7 +34,7 @@ if __name__ == '__main__':
     h = heights(Grid(os.path.join(ROOT, 'routes/scenes/ghisallo-terrain.grid.bin.gz'))); M = range(0, END - 20, STEP); out = {'drop': {}, 'bank': {}}
     for sd, s in (('left', -1), ('right', 1)):
         d = [W.ele(m) - min(h(*W.at(m, s * 13)), h(*W.at(m, s * 18))) for m in M]; b = [h(*W.at(m, s * 11)) - W.ele(m) for m in M]
-        out['drop'][sd] = runs([v > 2.4 for v in d], 45, 30); out['bank'][sd] = runs([1.6 < v < 15 for v in b], 15, 24)
+        out['drop'][sd] = runs([v > 2.4 for v in d], 110, 30); out['bank'][sd] = runs([1.6 < v < 15 for v in b], 15, 24)
     # stretches where a mapped house comes close to the road: no wall across its door
     from far_cover import read
     _, P, _ = read(os.path.join(ROOT, 'routes/scenes/ghisallo-places.bin.gz')); out['built'] = {'left': [], 'right': []}

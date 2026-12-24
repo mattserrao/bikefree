@@ -220,6 +220,15 @@ def santuario(far):
     m.ball(TX, B1 + 3.2, TZ, .2, '#8a6a34', 8); m.box(TX, B1 + 3.3, TZ, .1, 1.5, .1, '#57524a'); m.box(TX, B1 + 4.2, TZ, .8, .1, .1, '#57524a'); return m
 
 
+def legna(far):      # split chestnut stacked to dry between two posts, under a strip of old tin
+    m = M(18); R = np.random.default_rng(6); n = (20, 11, 0)[far]; k = 6 if not far else 4
+    if far == 2: m.box(0, -.4, 0, 3.6, 1.7, 1.0, '#8a6a48')
+    for i in range(n):
+        for j in range((8, 5, 0)[far]): r = (.085 if not far else .15) * R.uniform(.8, 1.15); x = -1.7 + 3.4 * (i + .5 * (j % 2)) / n; y = .08 + j * (.155 if not far else .26); c = hexed(mix('#b98d5c', '#7a5636', R.random())); m.lathe(x, y, -.5, [(.001, 0), (r, .002), (r, 1.0), (.001, 1.002)], k, c, axis=(0, 0, 1))
+    for x in (-1.85, 1.85): m.rod((x, -.4, 0), (x, 1.65, 0), .05, .05, 5, '#5f4a34')
+    m.quad((2.0, 1.42, -.68), (-2.0, 1.42, -.68), (-2.0, 1.6, .68), (2.0, 1.6, .68), '#8a7f74', both=True); m.box(0, -.4, 0, 3.6, .42, .9, '#5a4a38'); return m
+
+
 def lampione(far):      # a lakeside lamp: a slim cast-iron post, dark green, one lantern
     m = M(16); k = (8, 6, 4)[far]; G = '#26382f'; m.lathe(0, -.3, 0, [(.17, 0), (.17, .45), (.11, .52), (.09, .9), (.055, 1.0), (.045, 3.2), (.08, 3.26), (.04, 3.34)], k, G)
     m.lathe(0, 3.34, 0, [(.001, 0), (.10, .004), (.19, .42)], 4 if far else 6, '#ece2c4'); m.lathe(0, 3.76, 0, [(.24, 0), (.20, .05), (.05, .22), (.001, .34)], 6 if far < 2 else 4, G); return m
@@ -243,7 +252,7 @@ def pack(m):
     V, N, C = np.array(m.V), np.array(m.N, float), np.array(m.C); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; I = np.array(m.I); q = V[I] * SCALE; assert np.abs(q).max() < 32000; return {'position': b64(np.round(q).astype('<i2')), 'normal': b64(np.round(N[I] * 127).astype('i1')), 'color': b64(np.clip(C[I], 0, 255).astype('u1')), 'triangles': len(I) // 3}
 
 
-KIT = {'gh_santuario': santuario, 'gh_secco_muretto': muretto, 'gh_giardino_muretto': giardino, 'gh_siepe_muretto': siepe, 'gh_cancello_muretto': cancello, 'gh_pilastro': pilastro, 'gh_barca': barca, 'gh_castagne': castagne, 'gh_bici': bici, 'gh_lampione': lampione, 'gh_sagrato': sagrato}
+KIT = {'gh_santuario': santuario, 'gh_secco_muretto': muretto, 'gh_giardino_muretto': giardino, 'gh_siepe_muretto': siepe, 'gh_cancello_muretto': cancello, 'gh_pilastro': pilastro, 'gh_barca': barca, 'gh_castagne': castagne, 'gh_bici': bici, 'gh_lampione': lampione, 'gh_sagrato': sagrato, 'gh_legna': legna}
 # small things that stand all along the road have fewer levels: each level is a draw, and two more in the shadows
 LEVELS = {'gh_secco_muretto': ((0, ''), (1, '-lod1')), 'gh_giardino_muretto': ((1, ''),), 'gh_siepe_muretto': ((0, ''),), 'gh_pilastro': ((1, ''),), 'gh_lampione': ((0, ''),), 'gh_cancello_muretto': ((1, ''),)}
 

@@ -30,7 +30,17 @@ def close(F, G):
     F['base'] = float(np.floor(H.min())); F['h'] = base64.b64encode(np.clip(np.round(H - F['base']), 0, 32767).astype('<i2').tobytes()).decode(); F['edits'] = [NOTE]; return F
 
 
+
+def gardens():
+    """The maps call the land round every house built-up, which the engine draws as bare plots with pale lines between them: within 420 m of the road it is meadow."""
+    from far_cover import read, write
+    p = os.path.join(ROOT, 'routes/scenes/ghisallo-places.bin.gz'); magic, H, body = read(p); L = H['landcover']
+    if NOTE in H.get('provenance', {}).get('edits', []): return
+    a = np.frombuffer(body, np.uint8, L['nx'] * L['ny']).reshape(L['ny'], L['nx']).copy(); J, I = np.nonzero(a == 10); r, *_ = way.W.near(L['north'] - (J + .5) * L['cellM'] / L['mlat'], L['west'] + (I + .5) * L['cellM'] / L['mlon']); k = r < 420; a[J[k], I[k]] = 4; write(p, magic, H, a.tobytes(), NOTE); print(int(k.sum()), 'cells of gardens')
+
+
 if __name__ == '__main__':
+    gardens()
     p = os.path.join(ROOT, 'routes/scenes/ghisallo-far.json'); F = json.load(open(p)); G = Grid(os.path.join(ROOT, 'routes/scenes/ghisallo-terrain.grid.bin.gz'))
     assert NOTE not in F.get('edits', []) and NOTE not in G.H.get('provenance', {}).get('edits', []), 'already shaped: git checkout the grid and build the far land again first'
     json.dump(close(F, G.H), open(p, 'w'), separators=(',', ':')); G.each(shape); G.save(NOTE)

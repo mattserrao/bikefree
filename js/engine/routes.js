@@ -152,5 +152,7 @@ Object.assign(ENGINE_ROUTES.apostles, { green: .80, trees: { mulga0: 'pefko', mu
 // [ghisallo treatment, 24 Dec 2026] An October afternoon on the Lario: a low gold sun behind the rider's shoulder, mist on the water, the far shore's woods in their colours (far-crowns.js). The mist is thick on the lake road and thins as the road climbs.
 Object.assign(ENGINE_ROUTES.ghisallo, { green: .95,
   look: { label: 'October gold, mist on the lake', cleared: true, sun: [15, 236], sky: 'low-fair', exp: .50, key: .172, haze: 1.45, sat: 1.07, con: 1.04, mist: 2.1, mistH: 30, clean: .6, fill: 1.55, shade: .7, veg: [.96, .86, .84], lo: [.96, .985, 1.06], hi: [1.07, 1, .91] },
+  // warmer and brighter in the wood's shade; the mist goes thin towards the end, so that the lake shows below the chapel
+  rideLook: [{ fromM: 5350, toM: 5750, look: { exp: .60, fill: 1.95, hi: [1.10, 1, .87], sat: 1.10 } }, { fromM: 8650, toM: 8900, look: { exp: .50, fill: 1.55, hi: [1.07, 1, .91], sat: 1.07 } }, { fromM: 11680, toM: 12100, look: { exp: .56, fill: 1.8, hi: [1.09, 1, .88], sat: 1.09, mist: .75, mistH: 22 } }],
   lake: { water: '#2a5f70', shallow: '#4a7a78', gain: 1.15, mirror: .7 },
-  ground: { ...ENGINE_ROUTES.ghisallo.ground, wood: '#6b5524', rock: '#6f6b5f', rock2: '#57564b', stain: .85, steep0: 1.02, steep1: 1.55, crowns: { colors: ['#3d4a22', '#66522a', '#7c4722', '#4a5228'], fromM: 850, sizeM: 13, steep: 1 } } });
+  ground: { ...ENGINE_ROUTES.ghisallo.ground, wood: '#6b5524', rock: '#6f6b5f', rock2: '#57564b', stain: .85, steep0: .92, steep1: 1.35, crowns: { colors: ['#3d4a22', '#66522a', '#7c4722', '#4a5228'], fromM: 850, sizeM: 13, steep: 1 } } });

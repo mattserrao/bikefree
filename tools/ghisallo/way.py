@@ -5,7 +5,7 @@ W = Way('ghisallo'); at, ele, END = W.at, W.ele, 13440
 S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 # (from m, to m, side −1 left 1 right, level this far out from the road's middle: from, to, metres over the road, how wide the slope back to the old ground)
 BENCHES = [(1612, 1682, 1, 9, 37, 1.6, 14),      # the villa's terrace
-           *[(a, b, s, 5, 22 if a < 3300 else 19, .1, 14) for a, b in ((2966, 3222), (3556, 3872), (4428, 4738)) for s in (-1, 1)]]      # Guggiate's street; the ways into Bellagio and out of it
+           *[(a, b, s, 5, 22 if a < 3300 else 19, .1, 14) for a, b in ((2940, 3262), (3556, 3872), (4428, 4738)) for s in (-1, 1)]]      # Guggiate's street; the ways into Bellagio and out of it
 
 # (from m, to m, side, from this far out, metres under the road there, metres down for each metre out): what stands higher goes, so that the lake shows from the saddle
 FALLS = [(-40, 640, -1, 7, .8, .55), (1640, 1900, -1, 9, 1., .22), (2080, 2420, -1, 12, 1.2, .16)]
