@@ -37,6 +37,10 @@ at = {(l.get('label') or l['name']): l['center'] for l in D['landmarks'] + D['sk
 # the waters at the levels the drive can look down on (the Reservoir really stands a little above it, behind its bank; the Pond lies deep)
 LEVEL = {'Jacqueline Kennedy Onassis Reservoir': 29.4, 'The Lake': 16.3, 'Harlem Meer': 4.6, 'The Pond': 13.2, 'Turtle Pond': 31.9, 'Conservatory Water': 12.8, 'The Pool': 15.6}
 LK = math.cos(math.radians(40.782)) * 111320
+def here(m):
+    """(lat, lon, height) of the ridden metre m, as the game counts it (the GPX's points stand 9.92 m apart, not 10)."""
+    from centralpark import W
+    return (*W.at(m), W.ele(m))
 def poly(ring):
     from shapely.geometry import Polygon
     return Polygon([((lo + 73.966) * LK, (la - 40.782) * 111320) for la, lo in ring]).buffer(0)
@@ -62,7 +66,7 @@ def path_mouths():
 def view(m, la, lo, width=56, drop=2.2, start=24, until=None):
     """The ground between the drive at metre m and a sight lowered to a gentle fall, so the sight is seen: two or three level steps (`sites`), and the trees out of the way (`viewLanes`)."""
     from shapely.geometry import LineString
-    a, b, e = line('centralpark')[m // 10]; ax, ay, bx, by = (b + 73.966) * LK, (a - 40.782) * 111320, (lo + 73.966) * LK, (la - 40.782) * 111320; L = math.hypot(bx - ax, by - ay); ux, uy = (bx - ax) / L, (by - ay) / L
+    a, b, e = here(m); ax, ay, bx, by = (b + 73.966) * LK, (a - 40.782) * 111320, (lo + 73.966) * LK, (la - 40.782) * 111320; L = math.hypot(bx - ax, by - ay); ux, uy = (bx - ax) / L, (by - ay) / L
     end = until or L - 10
     for p in D['pools']:
         hit = LineString([(ax, ay), (bx, by)]).intersection(poly(p['ring']).buffer(16))
@@ -79,7 +83,7 @@ def shore(m, name, width=90):
     """The drive at metre m looking over a near water: the bank between eased down to just over the water, its trees out of the way. → (sites, viewLanes, the point looked at)"""
     from shapely.geometry import Point
     from shapely.ops import nearest_points
-    a, b, e = line('centralpark')[m // 10]; ax, ay = (b + 73.966) * LK, (a - 40.782) * 111320; q = nearest_points(poly(next(p for p in D['pools'] if p['name'] == name)['ring']), Point(ax, ay))[0]; L = math.hypot(q.x - ax, q.y - ay); ux, uy = (q.x - ax) / L, (q.y - ay) / L
+    a, b, e = here(m); ax, ay = (b + 73.966) * LK, (a - 40.782) * 111320; q = nearest_points(poly(next(p for p in D['pools'] if p['name'] == name)['ring']), Point(ax, ay))[0]; L = math.hypot(q.x - ax, q.y - ay); ux, uy = (q.x - ax) / L, (q.y - ay) / L
     w = LEVEL[name]; st = []; s0, s1 = 12.5, L - 1; mid = (s0 + s1) / 2
     for a0, a1, lv in ((s0, mid, max(w + 1.3, (e - .7 + w + 1) / 2)), (mid, s1, w + 1.0)):
         c = (a0 + a1) / 2; st.append(pad('view', *geo(ax + ux * c, ay + uy * c), width, round(max(4, a1 - a0), 1), angle=round(math.degrees(math.atan2(-uy, ux)), 1), levelM=round(min(e - .5, lv), 2)))
@@ -110,7 +114,7 @@ def centralpark():
     # where the park's paths meet the drive: openings in the fences, and (the busier ones, clear of the arches and the crowds) a crossing
     mouths = path_mouths(); CROSS = [677, 1028, 1423, 1723, 1933, 2185, 3019, 4006, 4698, 4959, 5495, 6131, 6706, 7673, 8180, 8570, 8846, 9150]
     S['road'] = {'markings': 'fr', 'surface': 'fresh', 'tint': [1.3, 1.3, 1.25], 'zones': [{'fromM': 0, 'toM': END, 'surface': 'fresh', 'tone': 1.2, 'warm': 0, 'edges': False, 'centre': 0}]}
-    S['avenue'] = {'asphalt': '#8d867b', 'walk': '#a9a39a', 'kerb': '#a7a297', 'stone': '#958f85', 'lawn': '#5f7a3a', 'paint': 'park', 'bankM': 4.6, 'chunkM': 600, 'smooth': True, 'leaves': 1, 'leafFrom': 3.6, 'leafTo': 6.6,
+    S['avenue'] = {'asphalt': '#8d867b', 'walk': '#a9a39a', 'kerb': '#a7a297', 'stone': '#958f85', 'lawn': '#4d6430', 'paint': 'park', 'bankM': 4.6, 'chunkM': 600, 'smooth': True, 'round': True, 'leaves': 1, 'leafFrom': 3.6, 'leafTo': 6.6,
                    'stretches': [{'fromM': 0, 'toM': END, 'left': 7, 'right': 5.4, 'walkL': .55, 'walkR': .55, 'beyond': 'bank'}], 'crossings': CROSS, 'junctions': []}
     # ---- the city: the map's outlines round the park, the named towers at their real places
     Q = lambda a, b, kind, **o: {'fromM': a, 'toM': b, 'kind': kind, **o}
@@ -142,7 +146,7 @@ def centralpark():
                      row(10, 330, 17, 'left', ('elm0', 'elm1'), 18, scale=.95), row(END - 420, END - 10, 15, 'both', ('elm0', 'sugar0', 'elm1', 'plane0'), 15, scale=.95)]
     # ---- the views the owner asked to open: from the drive to what lies off it
     def lane(label, *ms, w=18):
-        la, lo = at[label]; return [{'lat': round(P0[0] + (la - P0[0]) * t / 12, 6), 'lon': round(P0[1] + (lo - P0[1]) * t / 12, 6), 'widthM': w} for m in ms for P0 in [line('centralpark')[m // 10]] for t in range(1, 13)]
+        la, lo = at[label]; return [{'lat': round(P0[0] + (la - P0[0]) * t / 12, 6), 'lon': round(P0[1] + (lo - P0[1]) * t / 12, 6), 'widthM': w} for m in ms for P0 in [here(m)] for t in range(1, 13)]
     S['viewLanes'] = [*lane('USS Maine Monument', 510, 560, w=13), *lane('Gapstow Bridge', 880, 910, 950, w=22), *lane('Wollman Rink', 1000, w=16), *lane('Friedsam Memorial Carousel', 1150, 1200, w=13), *lane('The Dairy', 1290, w=12), *lane('Naumburg Bandshell', 1700, w=14),
                       *lane('Bethesda Terrace & Fountain', 2030, 2070, w=18), *lane('Loeb Boathouse', 2170, w=14), *lane('Alice in Wonderland', 2270, w=13), *lane("Cleopatra's Needle", 2740, w=13), *lane('The Metropolitan Museum of Art', 2800, 2880, w=20), *lane('Belvedere Castle', 8560, 8640, w=20), *lane('Bow Bridge', 9330, 9420, w=22), *lane('The Dakota', 9250, w=14), *lane('The San Remo', 9120, w=14)]
     S['sites'] = []
@@ -191,7 +195,8 @@ def centralpark():
     S['life'].update(eagles=1, ravens=3)
     S['finishView'] = {**FINISH_VIEW, 'coastM': 36, 'brakeMps2': 2.8, 'side': 'left', 'lane': .2, 'bearingDeg': 206, 'pushM': -15, 'liftM': 5, 'pitchDeg': 0, 'arcM': 8, 'arcUpM': 4}
     S['preview'] = {'positionM': 820, 'camera': 'chase'}
-    return S
+    from centralpark import dress      # [central park treatment, 24 Dec 2026] sights, chapters, set pieces: tools/centralpark/
+    return dress(S, at)
 
 
 SCENES = {'centralpark': centralpark}

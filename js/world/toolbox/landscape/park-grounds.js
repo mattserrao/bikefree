@@ -12,7 +12,7 @@ const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return
 
 export async function loadGrounds(cfg) {
   const d = await (await fetch(new URL(`../../../../${cfg.file}`, import.meta.url))).json();
-  d.treeTiles = ({ toLocal, heightAt, index, low, tileM = 192 }) => {
+  d.treeTiles = ({ toLocal, heightAt, index, low, tileM = cfg.tileM || 192 }) => {      // (tileM: larger tiles, fewer draws)
     const tiles = {}; d.trees.forEach(([la, lo, sp, s], i) => {
       const p = toLocal(la, lo); if (index.nearest(p.x, p.z, 7.5) || low && !index.nearest(p.x, p.z, 260) && i % 2) return;
       const k = s * (cfg.treeScale || 1); (tiles[`park:${Math.floor(p.x / tileM)},${Math.floor(p.z / tileM)}`] ||= []).push({ x: p.x, y: heightAt(p.x, p.z) - .08, z: p.z, sp, v: 0, s: k, sy: k * (.94 + .12 * hash(i)), rot: hash(i * 1.7) * 6.283 });

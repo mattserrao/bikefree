@@ -1,0 +1,18 @@
+"""The northern half: ball fields on the meadows, the North Woods' schist and the Blockhouse above it, the little fall at the Pool."""
+from polish.banks import Banks
+
+
+def apply(S, api):
+    W, at, pad, pinned, bearing, R, lanes = (api[k] for k in ('W', 'at', 'pad', 'pinned', 'bearing', 'R', 'lanes')); P = S['place']; B = Banks('centralpark')
+    put = lambda a, m, lat, turn=0, **o: P.append(pinned(a, *W.at(m, lat), W.head(m) + (90 if lat < 0 else -90) + turn, **{'clearM': 8, **o}))      # (its front to the drive)
+    # ball fields: home plate far out, the clay fan opening to the road
+    for m, lat, turn in ((4370, -60, 8), (4560, -59, -10), (6905, -62, 6)):
+        la, lo = W.at(m, lat + 14); h = W.ele(m) + min(B.off(m, lat + 26), -1.5); S['sites'].append(pad('view', la, lo, 70, 66, angle=round(W.head(m) % 180, 1), levelM=round(h, 2))); P.append(pinned('cq_ballfield', *W.at(m, lat), W.head(m) + 90 + turn, clearM=40, yAbs=round(h + .04, 2), boxM=[60, 60])); S['viewLanes'] += lanes(*W.at(m, lat), (m - 40, m, m + 40), 16)
+    # schist breaking out of the wood's banks, larger on the uphill side
+    for m, lat, a, k in ((5585, -17, 'cq_wornrocka', 1), (5668, 17, 'cq_wornrockc', .9), (5700, -19, 'cq_wornrockb', 1), (5822, -17, 'cq_wornrocka', .85), (5868, 18, 'cq_wornrockc', 1), (5935, -20, 'cq_wornrockb', .9), (6018, 17, 'cq_wornrocka', .8), (6062, -17, 'cq_wornrockc', 1.1), (6150, 19, 'cq_wornrockb', .85), (6212, -17, 'cq_wornrocka', .9), (6285, 17, 'cq_wornrockc', 1)): put(a, m, lat, R.uniform(-14, 14), y=-.7, scale=k, clearM=9)
+    # the Blockhouse, seen up through the trees
+    for q in P:
+        if q['asset'] == 'pk_blockhouse': q.update(scale=1.35, clearM=17)
+    S['viewLanes'] += lanes(*at['Blockhouse No. 1'], (5625, 5650, 5675, 5700), 9)
+    # the Pool: the stream comes in over boulders on the far shore
+    m, lat = 6682, 103; P += [pinned(a, *W.at(m, lat), W.head(m) - 90, clearM=12, yAbs=15.6, scale=1.5) for a in ('cq_poolfall', 'cq_wornrockp')]; S['viewLanes'] += lanes(*W.at(m, lat), (6590, 6620, 6650), 12)

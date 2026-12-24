@@ -102,17 +102,78 @@
  ],
  "centralpark": [
   {
-   "name": "Belvedere Castle",
-   "fromM": 940,
-   "toM": 1120,
-   "lat": 40.7794,
-   "lon": -73.969,
+   "name": "Bethesda Terrace",
+   "fromM": 1890,
+   "toM": 2062,
+   "lat": 40.774315,
+   "lon": -73.970825,
+   "topM": 15,
+   "maxDeg": 32,
+   "backM": 3,
+   "wideDeg": -7,
+   "easeM": 56,
+   "outM": 46
+  },
+  {
+   "name": "Harlem Meer",
+   "fromM": 5300,
+   "toM": 5490,
+   "lat": 40.7970927,
+   "lon": -73.9514505,
+   "topM": 9,
+   "maxDeg": 24,
+   "backM": 4,
+   "wideDeg": 2,
+   "easeM": 60
+  },
+  {
+   "name": "The Pool",
+   "fromM": 6555,
+   "toM": 6665,
+   "lat": 40.794926,
+   "lon": -73.960376,
+   "topM": 6,
+   "maxDeg": 26,
+   "backM": 3,
+   "wideDeg": 0,
+   "easeM": 40
+  },
+  {
+   "name": "The Reservoir",
+   "fromM": 7530,
+   "toM": 7790,
+   "lat": 40.786714,
+   "lon": -73.964789,
    "topM": 26,
-   "maxDeg": 14,
-   "backM": 5,
-   "clearM": 110,
-   "wideDeg": 5,
-   "easeM": 54
+   "maxDeg": 40,
+   "backM": 4,
+   "wideDeg": 2,
+   "easeM": 64
+  },
+  {
+   "name": "Belvedere Castle",
+   "fromM": 8385,
+   "toM": 8560,
+   "lat": 40.779303,
+   "lon": -73.9688745,
+   "topM": 42,
+   "maxDeg": 26,
+   "backM": 3,
+   "wideDeg": -9,
+   "easeM": 56,
+   "outM": 46
+  },
+  {
+   "name": "Bow Bridge",
+   "fromM": 9115,
+   "toM": 9318,
+   "lat": 40.775696,
+   "lon": -73.971827,
+   "topM": 7,
+   "maxDeg": 38,
+   "backM": 3,
+   "wideDeg": -9,
+   "easeM": 60
   }
  ],
  "chapmans": [
