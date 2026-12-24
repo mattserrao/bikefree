@@ -53,14 +53,17 @@ def far():
 
 def main():
     G = Grid(PATH); assert NOTE not in G.H.get('provenance', {}).get('edits', []), 'already shaped: git checkout the grid first'
-    way = Way('paine'); H = G.H; lk = H['lakes']; mask = np.zeros(lk['nx'] * lk['ny'], np.uint8); i = 0
+    way = Way('paine'); H = G.H; lk = H['lakes']; mask = np.zeros(lk['nx'] * lk['ny'], np.int32); i = 0
     v = lk['rle']
-    for k in range(0, len(v), 2): n = v[k + 1]; mask[i:i + n] = 1 if v[k] else 0; i += n
+    for k in range(0, len(v), 2): n = v[k + 1]; mask[i:i + n] = v[k]; i += n
     from scipy import ndimage
     dist = ndimage.distance_transform_edt(mask.reshape(lk['ny'], lk['nx']) == 0) * lk['cellM']
+    ids = mask.reshape(lk['ny'], lk['nx']); inside = ndimage.distance_transform_edt(ids > 0) * lk['cellM']; level = np.zeros(ids.max() + 1); level[[q['id'] for q in lk['list']]] = [q['level'] for q in lk['list']]
     def fn(h, la, lo):
         la, lo = np.broadcast_to(la, h.shape), np.broadcast_to(lo, h.shape); x, y = massif.xy(la, lo); r, m, side, road = (q.reshape(h.shape) for q in way.near(la, lo))
         j = (H['north'] - la) / (H['north'] - H['south']) * (lk['ny'] - 1); i = (lo - H['west']) / (H['east'] - H['west']) * (lk['nx'] - 1); d = ndimage.map_coordinates(dist, [j, i], order=1, mode='nearest')
+        # (a lake's bed lies under its water: the rough survey stood through it in brown shards at the Lagunas Mellizas)
+        jj, ii = np.clip(np.round(j).astype(int), 0, lk['ny'] - 1), np.clip(np.round(i).astype(int), 0, lk['nx'] - 1); n = ids[jj, ii]; deep = ndimage.map_coordinates(inside, [j, i], order=1, mode='nearest'); h = np.where((n > 0) & (r > 14), np.minimum(h, level[n] - np.clip((deep - 8) * .09, .25, 7)), h)
         h = gap(x, y, h, r, way)
         for q in FALLS: h = fall(h, r, m, side, road, q)
         out = steppe(x, y, h, r, m, S(25, 140, d)); far = np.hypot(x - 1500, y - 1500) < 14000; far &= (r > 5200) & (d > 30); s = np.where(far, massif.shoulders(x, y, h), h); return np.where(far, out + (s - h) * S(5200, 6400, r) * S(30, 260, d), out)

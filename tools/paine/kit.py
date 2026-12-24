@@ -40,7 +40,7 @@ def crag(cell=46, tall=230):
 
 
 # ------------------------------------------------------------------------------------------------ the open country
-GREY, BONE, WHITE, RED, TIMBER, GLASS, STONE, TAWNY = '#6a6157', '#857b6d', '#ece7dc', '#a83a2c', '#8a6f52', '#2f3a44', '#77726a', '#97795a'
+GREY, BONE, WHITE, RED, TIMBER, GLASS, STONE, TAWNY = '#6a6157', '#857b6d', '#ece7dc', '#a83a2c', '#8a6f52', '#2f3a44', '#77726a', '#b18c60'
 def blob(m, x, y, z, a, b, c, col, nu=12, nv=7, yaw=0., var=.04, seed=0, lump=0.):
     """An egg of half axes a, b, c round (x, y, z), lumpy if asked."""
     ca, sa = math.cos(yaw), math.sin(yaw)
@@ -78,6 +78,14 @@ def puma(m):      # lying along the top of its boulder (pn_rockc, the same place
     blob(m, 1.27, y + .85, -.09, .20, .175, .165, T, 14, 8, .4); blob(m, 1.41, y + .80, -.16, .115, .085, .10, L_, 10, 6, .4); blob(m, 1.505, y + .825, -.20, .035, .03, .04, D, 6, 4)      # (its head turned a little to the road)
     for s in (-1, 1): blob(m, 1.19, y + 1.01, -.08 + s * .115, .055, .075, .035, D, 8, 5); blob(m, 1.40, y + .885, -.135 + s * .075, .022, .018, .022, '#1f1712', 6, 4); tube(m, (.80, y + .12, s * .17), (1.45, y + .03, s * .19), .095, .07, T); blob(m, 1.50, y + .04, s * .19, .11, .06, .08, L_, 8, 5)
     tube(m, (-.55, y + .13, -.30), (-.15, y + .05, -.42), .13, .075, T); q = [(-1.12, .26, .02), (-1.48, .10, .16), (-1.80, -.10, .22), (-2.02, -.38, .20), (-2.14, -.42, .10)]; [tube(m, (a[0], y + a[1], a[2]), (b[0], y + b[1], b[2]), .062, .055, T if i < 3 else D) for i, (a, b) in enumerate(zip(q, q[1:]))]
+def gate(m):      # a ranch's gate: two trunks, a beam, the three Towers sawn out of a plank, the leaves standing open along the track
+    T, D = '#6f5a45', '#4d3e30'
+    for s in (-1, 1): tube(m, (s * 3.4, -.6, 0), (s * 3.3, 4.5, 0), .19, .16, T, 8); tube(m, (s * 3.4, -.3, 0), (s * 4.5, 1.5, 0), .09, .08, D, 6)
+    tube(m, (-4.1, 4.35, 0), (4.1, 4.45, 0), .16, .15, T, 8); m.box(0, 3.35, 0, 3.6, .62, .07, '#8d7355'); [m.box(x, 3.95, 0, .03, .45, .03, D) for x in (-1.5, 1.5)]
+    for x, w, h in ((-.75, .34, .62), (0, .38, .82), (.72, .34, .56)): m.box(x, 3.95, 0, w, h, .07, '#8d7355')
+    for s in (-1, 1):
+        for y in (.35, .7, 1.05): m.box(s * 3.35, y, 1.55, .06, .11, 3.0, '#8a7a66')
+        m.box(s * 3.35, .2, 3.0, .08, 1.1, .1, D)
 def reeds(m):      # a stand of rushes in shallow water
     R = np.random.default_rng(4)
     for i in range((150, 60, 24)[m.l]): a, d = R.uniform(0, 6.28), R.uniform(0, 1) ** .6 * 4.6; x, z, h, w = d * math.cos(a), d * .55 * math.sin(a), R.uniform(1.0, 1.9), (.035, .07, .15)[m.l]; q = R.uniform(0, 3.14); dx, dz = w * math.cos(q), w * math.sin(q); m.quad((x - dx, -.6, z - dz), (x + .22 * h - dx * .3, h, z + .16 * h - dz * .3), (x + .22 * h + dx * .3, h, z + .16 * h + dz * .3), (x + dx, -.6, z + dz), ('#8d8350', '#a5965e', '#75703f')[i % 3], both=True)
@@ -102,7 +110,7 @@ def inn(m):
     for i, (x, z, h) in enumerate(((-27, -4, 3.2), (-24, 8, 2.6), (27, 6, 2.8), (25, -9, 2.2), (-6, 11, 2.4), (6, 12, 3.0))): blob(m, x + .5 * h, .9 + h * .52, z + .3 * h, h * .85, h * .42, h * .6, '#4f5a33', 11, 7, -.7, .16, i, .10); tube(m, (x, .3, z), (x + .35 * h, .9 + h * .5, z + .2 * h), .16, .08, BONE)
 
 
-KIT = {'pn_alambrado': fence, 'pn_rock': whaleback(1, 9.5, 2.9, 5.2), 'pn_rockb': whaleback(2.6, 6.2, 2.3, 3.9), 'pn_rockc': whaleback(5, 3.8, 1.9, 2.5), 'pn_puma': puma, 'pn_juncos': reeds, 'pn_hosteria': inn}
+KIT = {'pn_portal': gate, 'pn_alambrado': fence, 'pn_rock': whaleback(1, 9.5, 2.9, 5.2), 'pn_rockb': whaleback(2.6, 6.2, 2.3, 3.9), 'pn_rockc': whaleback(5, 3.8, 1.9, 2.5), 'pn_puma': puma, 'pn_juncos': reeds, 'pn_hosteria': inn}
 
 
 def main():

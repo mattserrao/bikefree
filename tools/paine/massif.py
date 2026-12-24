@@ -46,8 +46,9 @@ def rock(x, y):
 def shoulders(x, y, h):
     """The land under and before them: raised under each sight, so the walls grow out of a mountain; the summit in front (Almirante Nieto) lowered, so the Towers stand clear over it."""
     x, y, h = np.asarray(x, float), np.asarray(y, float), np.asarray(h, float); bump = lambda c, r, p=1.35: np.exp(-(np.hypot(x - c[0], y - c[1]) / r) ** p)
-    nx, ny = xy(-50.9775, -72.9585); ex, ey = xy(-50.966, -72.972); k = np.maximum(np.exp(-(((x - nx) / 2500) ** 2 + ((y - ny) / 2500) ** 2) ** 1.6), np.exp(-(((x - ex) / 1900) ** 2 + ((y - ey) / 1700) ** 2) ** 1.6)); low = 620 + (h - 620) * .33; h = np.where(h > 620, h + (low - h) * k, h)
+    nx, ny = xy(-50.9775, -72.9585); ex, ey = xy(-50.966, -72.972); k = np.maximum(np.exp(-(((x - nx) / 2500) ** 2 + ((y - ny) / 2500) ** 2) ** 1.6), np.exp(-(((x - ex) / 1900) ** 2 + ((y - ey) / 1700) ** 2) ** 1.6)); low = 620 + (h - 620) * .27; h = np.where(h > 620, h + (low - h) * k, h)
+    sx, sy = xy(-51.0030, -73.0180); k = np.exp(-(((x - sx) / 2500) ** 2 + ((y - sy) / 1850) ** 2) ** 1.7); h = np.where(h > 560, h + (560 + (h - 560) * .30 - h) * k, h)      # (the spur south of the Horns, which hid their walls and the Towers from the finish)
     rib = lambda c, n, ph: 1 + .13 * np.sin(np.arctan2(y - c[1], x - c[0]) * n + ph)
-    for c, top, r, n, ph in ((at(0, 60), 2150, 1500, 7, 1.), (at(1650, 80), 1950, 1050, 6, 2.), (at(-1650, 100), 1950, 1050, 6, .4), (to(0, 60), 2300, 1650, 7, 2.6), (to(-1700, 260), 2050, 950, 5, .2), (to(1700, 260), 1950, 950, 5, 1.2)):
+    for c, top, r, n, ph in ((at(0, 60), 1980, 1180, 7, 1.), (at(1650, 80), 1720, 900, 6, 2.), (at(-1650, 100), 1950, 1050, 6, .4), (to(0, 60), 2050, 1500, 7, 2.6), (to(-1700, 260), 1800, 900, 5, .2), (to(1700, 260), 1950, 950, 5, 1.2)):
         d = np.hypot(x - c[0], y - c[1]) / r * rib(c, n, ph); h = h + np.maximum(0, top - h) * np.exp(-d ** 1.7 * 1.05)
     px, py = xy(-50.9925, -73.0930); d = np.hypot((x - px) / 1.25, y - py) / 1700 * rib((px, py), 6, .8); return h + np.maximum(0, 3350 - h) * np.exp(-d ** 1.25 * 1.15)      # (Paine Grande, the great white mass at the left)
