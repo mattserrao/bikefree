@@ -129,7 +129,7 @@ class Net(unittest.TestCase):
     def test_tools_use_it(self):
         """No map tool opens its own connection for OSM or the DEM any more."""
         for n in ('build_pgh.py', 'build_city.py', 'build_park_routes.py', 'build_terrain_grid.py', 'fetch_osm_corridor.py',
-                  'fetch_commerce.py', 'cny_forest.py', 'citylib/warp.py', 'build_scene_terrain.py'):
+                  'fetch_commerce.py', 'citylib/warp.py', 'build_scene_terrain.py'):
             s = open(os.path.join(TOOLS, n), encoding='utf8').read()
             self.assertNotIn('urlopen(', s, n)
             self.assertNotIn('/ 256 - 32768', s, n)   # (the terrarium decode: citylib/dem.py)
@@ -180,13 +180,13 @@ class OsmSource(unittest.TestCase):
         self.assertEqual(osm_source.city_dir('pgh'), want)
         self.assertEqual(osm_source.city_dir('no-such-map', 'C'), os.path.join('C', 'osm-no-such-map'))
         # the later steps of a map read its tiles through it (a pinned date's tiles, not the live ones)
-        for n in ('pgh_city.py', 'cny_heroes.py', 'pgh_riverbank.py', 'skan_heroes.py', 'pgh_landmarks.py'):
+        for n in ('pgh_city.py', 'pgh_riverbank.py', 'pgh_landmarks.py'):
             src = open(os.path.join(TOOLS, n), encoding='utf8').read().split('"""', 2)[-1]   # (the code, not the docstring)
             src = '\n'.join(l.split('#')[0] for l in src.split('\n'))
             self.assertNotRegex(src, r"\.cache[/'\", ]+'?osm-(pgh|nyc|cny|skan|\{CITY\})", n)
 
     def test_tools_route_through_it(self):
-        for n in ('build_pgh.py', 'build_city.py', 'fetch_osm_corridor.py', 'fetch_commerce.py', 'cny_forest.py'):
+        for n in ('build_pgh.py', 'build_city.py', 'fetch_osm_corridor.py', 'fetch_commerce.py'):
             s = open(os.path.join(TOOLS, n), encoding='utf8').read()
             self.assertNotIn('api.openstreetmap.org', s.split('"""', 2)[-1], n)   # (outside the docstring)
             self.assertIn('osm_source.', s.replace('_osm.', 'osm_source.'), n)

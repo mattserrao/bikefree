@@ -36,7 +36,7 @@
   "terrainGridFile": "routes/scenes/chalten-terrain.grid.bin.gz",
   "osm": {"corridorM": 1200, "tileDeg": 0.02, "buildingRelations": true},
   "placesFile": "routes/scenes/chalten-places.bin.gz",
-  "places": {"buildingsM": 250, "liftsM": 0, "powerM": 0, "landcoverCellM": 20, "footprints": ["osm"], "landcover": "worldcover", "streets": true, "trimM": 5.6, "none": [[-49.332962, -72.885263, 7], [-49.332318, -72.886385, 7], [-49.331724, -72.886837, 7], [-49.331494, -72.886485, 7], [-49.334047, -72.884183, 7], [-49.333165, -72.885457, 7], [-49.333168, -72.884909, 7], [-49.331602, -72.886666, 7], [-49.332219, -72.886561, 7], [-49.333129, -72.885145, 7], [-49.333959, -72.883507, 7]]},
+  "places": {"buildingsM": 250, "liftsM": 0, "powerM": 0, "landcoverCellM": 20, "footprints": ["osm"], "landcover": "worldcover", "streets": true, "trimM": 5.6, "none": [[-49.332962, -72.885263, 7], [-49.332318, -72.886385, 7], [-49.331724, -72.886837, 7], [-49.331494, -72.886485, 7], [-49.334047, -72.884183, 7], [-49.333165, -72.885457, 7], [-49.333168, -72.884909, 7], [-49.331602, -72.886666, 7], [-49.332219, -72.886561, 7], [-49.333129, -72.885145, 7], [-49.333959, -72.883507, 7], [-49.343268, -72.860932, 9], [-49.345054, -72.858696, 9]]},
   "buildings": {"reachM": 6000, "chunkM": 1500},
   "buildingKit": {"detailM": 120, "dressingM": 70, "chunkM": 400, "detailBudgetMs": 2, "lowKeepM": 220, "reachM": 4000, "detailReachM": 400, "dusk": 0.35, "styles": [{"preset": "estancia"}]},
   "cables": {"lifts": false, "power": false, "reachM": 4000},

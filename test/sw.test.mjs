@@ -76,8 +76,8 @@ test('sw-assets.js lists the catalog\'s scenes and the city graphs with hashes',
   const ctx = { self: {} };
   vm.runInNewContext(readFileSync(new URL('../sw-assets.js', import.meta.url), 'utf8'), ctx);
   const data = ctx.self.BIKEFREE_DATA_FILES;
-  for (const p of ['routes/scenes/bigsur.json', 'routes/cities/cny.json', 'routes/cities/skan.json', 'models/rider.json']) {
+  for (const p of ['routes/scenes/bigsur.json', 'routes/cities/outwest.json', 'routes/cities/longvalley.json', 'models/rider.json']) {
     assert.match(data[p] || '', /^[0-9a-f]{10}$/, p);
   }
-  assert.ok(!ctx.self.BIKEFREE_APP_FILES.includes('routes/cities/cny.json'), 'big data is not precached');
+  assert.ok(!ctx.self.BIKEFREE_APP_FILES.includes('routes/cities/outwest.json'), 'big data is not precached');
 });
