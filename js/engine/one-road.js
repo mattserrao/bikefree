@@ -61,3 +61,10 @@ export const ONE_TURN = 'vec2 oneTurn(vec2 n, vec2 f){ return vec2(-f.y, f.x) * 
 /** The lanes beside: in place of adopt.js AVENUE's asphalt (vRd: s, d, to the kerb). */
 export const ONE_LANE = /* glsl */`{ vec3 c1; vec2 n1; float r1, o1, w1, k1; vec2 f1 = normalize(vec2(dFdx(vRd.x) * dFdy(vW.z) - dFdy(vRd.x) * dFdx(vW.z), dFdy(vRd.x) * dFdx(vW.x) - dFdx(vRd.x) * dFdy(vW.x)) * sign(dFdx(vW.x) * dFdy(vW.z) - dFdy(vW.x) * dFdx(vW.z)) + 1e-9);
   oneRoadAt(vW.xz, vRd.x, vRd.y, vRd.z, 1.3, c1, n1, r1, o1, w1, k1); if (k1 > .5) n1 = oneTurn(n1, f1); diffuseColor.rgb = c1; ao *= o1; bfGn = vec3(n1.x, 0., n1.y); avRough = r1; bfDampK = w1; bfDampN = n1; bfGloss = .5 + .5 * w1; }`;
+/** [london treatment, 23 Dec 2026] "colour": [[from, to, "#hex", [x, z, r]?], …]: asphalt of another colour from kerb to kerb (a ceremonial avenue's red), if given only within r metres of x, z in the ride's own frame: a side street counts its metres in its own way. Only a scene that asks has it in its shader; the key keeps the two apart. */
+const own = (scene) => scene?.road?.colour || [];
+export const oneKey = (scene) => own(scene).length ? `-c${JSON.stringify(own(scene)).replace(/[^\w]/g, '')}` : '';
+export function onePars(scene) {
+  if (!own(scene).length) return ONE_PARS; const v = (h) => new THREE.Color(h).toArray().map((q) => q.toFixed(4)).join(', '), at = 'c = base * mix(vec3(1.), a.a / m, .62)'; if (!ONE_PARS.includes(at)) throw new Error('one-road: the asphalt line has moved');
+  return ONE_PARS.replace(at, `${own(scene).map(([a, b, h, q]) => `base = mix(base, vec3(${v(h)}) * tone, step(${a.toFixed(1)}, s) * step(s, ${b.toFixed(1)})${q ? ` * step(distance(p, vec2(${q[0].toFixed(1)}, ${q[1].toFixed(1)})), ${q[2].toFixed(1)})` : ''});`).join(' ')} ${at}`);
+}
