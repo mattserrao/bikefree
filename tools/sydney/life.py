@@ -80,7 +80,7 @@ def apply(S, api):
     for a, b, sd, step in ((612, 700, 1, 9), (720, 1100, 1, 13), (4672, 4910, -1, 11), (5200, 5890, -1, 12), (5210, 5890, 1, 17), (10590, 10840, 1, 11), (10880, 11425, 1, 9.5), (10880, 11425, -1, 12), (11780, 12180, 1, 13)):
         s = a
         while s < b:
-            if free(s, sd, 2.6) and R.random() < .8 and not any(c['fromM'] - 12 < s < c['toM'] + 12 for c in S['raceDay']['crowd']): stand(('hatch', 'sedan', 'suv')[R.randrange(3)], s, sd, kerb(s, sd) - 1.02, 2.5, face='along', rot=180 if sd > 0 else 0, paint=R.choice(('#c9cdd0', '#3a4650', '#7a2e2a', '#e9e6de', '#25303c', '#5f6f7a', '#a9b4b0')))
+            if free(s, sd, 2.6) and R.random() < .8 and not (10640 < s < 10680 or 10820 < s < 10845) and not any(c['fromM'] - 12 < s < c['toM'] + 12 for c in S['raceDay']['crowd']): stand(('hatch', 'sedan', 'suv')[R.randrange(3)], s, sd, kerb(s, sd) - 1.02, 2.5, face='along', rot=180 if sd > 0 else 0, paint=R.choice(('#c9cdd0', '#3a4650', '#7a2e2a', '#e9e6de', '#25303c', '#5f6f7a', '#a9b4b0')))
             s += step
     for s, sd in ((470, 1), (4700, 1), (5330, 1)): stand('sy_bus', s, sd, kerb(s, sd) - 1.0, 6.4, face='along', rot=180 if sd > 0 else 0)
     # ---- small things: something every few metres
@@ -92,6 +92,7 @@ def apply(S, api):
             while s < b:
                 q = SET[set_][k % len(SET[set_])]; r, d = WIDE[q]
                 if not free(s, sd, r): s += 1; continue
+                if q == 'bikes' and 10560 < s < 10600: q = 'sy_bollard'      # (the way out passes close behind)
                 stand(q, s, sd, kerb(s, sd) + d, r, rot=180 if q in ('bikes', 'bench') else 0); s += gap * (.75 + .5 * R.random()); k += 1
     # ---- the last straight's flags, and those at the Point
     for a, b, sides in ((14034, END - 8, (1, -1)), (13430, 13790, (-1,))):
