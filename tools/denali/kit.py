@@ -70,16 +70,32 @@ def lodge(far):      # a beaver's: a dome of grey sticks and mud
     return m.shade(.6, .7)
 
 
-KIT = {'dk_coach': coach, 'dk_truck': truck, 'dk_stone': stone, 'dk_crag': stoneb, 'dk_lodge': lodge}
+def span(far, L=4.45):      # four metres of a park road bridge along x, laid end over end so that it can follow a bend: deck, two steel beams, a steel rail either side
+    m = M(4); S_, C_, R_ = '#6f7a74', '#a7a195', '#b7bcba'
+    m.box(0, -.52, 0, L, .40, 8.3, C_); [m.box(0, -1.75, z, L, 1.24, .30, S_) for z in (-2.7, 2.7)]
+    for z in (-3.86, 3.86):
+        m.box(0, -.12, z, L, .26, .42, C_)
+        for x in ((-1.1, 1.1) if L > 3 else (0,)): m.box(x, .10, z, .14, .98, .14, S_)
+        for y in (.46, .84): m.box(0, y, z - .10 * (1 if z > 0 else -1), L, .20, .07, R_, gloss=.4)
+    return m
+
+
+def pier(far): m = M(5); m.box(0, -16, 0, .95, 14.3, 6.2, '#9d978b'); m.box(0, -1.98, 0, 1.25, .30, 7.0, '#a7a195'); return m
+
+
+def spanb(far): return span(far, 2.3)      # half as long, for the tight bend at Pretty Rocks
+
+
+KIT = {'dk_spanb': spanb, 'dk_span': span, 'dk_pier': pier, 'dk_coach': coach, 'dk_truck': truck, 'dk_stone': stone, 'dk_crag': stoneb, 'dk_lodge': lodge}
 
 
 def cedar():      # the first kit's huts again, their green roofs in weathered cedar red-brown
     D = json.load(open(os.path.join(ROOT, 'models/nextregions/denali.json')))['assets']; out = {}
-    for k in ('shelter', 'toilets', 'cabin'):
+    for k in ('shelter', 'toilets', 'cabin', 'truss', 'trussend', 'plank'):
         for tail in ('', '-lod1', '-lod2'):
             a = D.get(f'dn_{k}{tail}')
             if not a: continue
-            c = np.frombuffer(base64.b64decode(a['color']), np.uint8).copy(); n = len(base64.b64decode(a['position'])) // 6; q = c.reshape(n, -1); r, g, b = (q[:, i].astype(float) for i in range(3)); on = (g > r * 1.02) & (g > b * 1.02); l = g[on] / 100; q[on, 0] = np.clip(104 * l, 0, 255); q[on, 1] = np.clip(70 * l, 0, 255); q[on, 2] = np.clip(54 * l, 0, 255); out[f'dk_{k}{tail}'] = {**a, 'color': b64(c)}
+            c = np.frombuffer(base64.b64decode(a['color']), np.uint8).copy(); n = len(base64.b64decode(a['position'])) // 6; q = c.reshape(n, -1); r, g, b = (q[:, i].astype(float) for i in range(3)); on = (g > r * 1.02) & (g > b * 1.02); l = g[on] / 100; q[on, 0] = np.clip(104 * l, 0, 255); q[on, 1] = np.clip(70 * l, 0, 255); q[on, 2] = np.clip(54 * l, 0, 255); out[f'dk_{k}{tail}'] = {q: v for q, v in {**a, 'color': b64(c)}.items() if q != 'osTrim' or k in ('shelter', 'toilets', 'cabin')}      # (bridges: clean steel and timber, no wall's pattern on them)
     return out
 
 

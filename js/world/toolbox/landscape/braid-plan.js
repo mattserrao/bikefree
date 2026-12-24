@@ -6,7 +6,7 @@
 // Pure: the engine draws it in the ground itself (js/engine/braid.js), other worlds as a sheet over it (braid-sheet.js).
 import { randomSequence } from '../core/random.js';
 
-export const CELL = 4, MOST = 5, GRAVEL_M = 40, WATER_M = 24;
+export const CELL = 5, MOST = 5, GRAVEL_M = 40, WATER_M = 24;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /** The line's points every `step` metres on a soft curve: [{ x, z, l, r, s, nx, nz }], n to the right of the flow        pure */
@@ -41,7 +41,7 @@ function layOne(q, toLocal, cell) {
 }
 export function planBraids(list, toLocal, cell = CELL) {
   const A = (list || []).slice(0, MOST).map((q) => layOne(q, toLocal, cell)); if (!A.length) return null; // (side by side on shelves, no picture side over 4096)
-  const wide = Math.max(1400, ...A.map((q) => q.w)); let x = 0, y = 0, tall = 0, w = 0; for (const q of [...A].sort((a, b) => b.h - a.h)) { if (x + q.w > wide) { x = 0; y += tall; tall = 0; } q.ox = x; q.oy = y; x += q.w; w = Math.max(w, x); tall = Math.max(tall, q.h); } const h = y + tall, data = new Uint8Array(w * h * 4), boxes = [], uv = [];
+  const wide = Math.max(1500, ...A.map((q) => q.w)); let x = 0, y = 0, tall = 0, w = 0; for (const q of [...A].sort((a, b) => b.h - a.h)) { if (x + q.w > wide) { x = 0; y += tall; tall = 0; } q.ox = x; q.oy = y; x += q.w; w = Math.max(w, x); tall = Math.max(tall, q.h); } const h = y + tall, data = new Uint8Array(w * h * 4), boxes = [], uv = [];
   for (const q of A) { for (let j = 0; j < q.h; j++) data.set(q.D.subarray(j * q.w * 4, (j + 1) * q.w * 4), ((q.oy + j) * w + q.ox) * 4); boxes.push([q.x0, q.z0, q.w * cell, q.h * cell]); uv.push([q.ox / w, q.oy / h, q.w / w, q.h / h]); }
   const read = (x, z, c) => { for (const q of A) { const i = Math.floor((x - q.x0) / cell), j = Math.floor((z - q.z0) / cell); if (i >= 0 && j >= 0 && i < q.w && j < q.h) { const v = q.D[(j * q.w + i) * 4 + c]; if (v || c) return v; } } return 0; };
   return { data, w, h, cell, boxes, uv, lines: A.map((q) => q.L), at: (x, z) => clamp((read(x, z, 0) - 122) / 12, 0, 1), water: (x, z) => (read(x, z, 1) - 128) * WATER_M / 255 };

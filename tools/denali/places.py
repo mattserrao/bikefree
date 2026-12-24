@@ -6,8 +6,10 @@ from . import rivers
 def apply(S, api):
     put, along, zones = api['put'], api['along'], api['zones']; P = S['place']; TEKB, IGLB, EFB = rivers.TEKB, rivers.IGLB, rivers.EFB; PRB = api['PRB']
     # the bridges stand where the water is: the Teklanika had none, Igloo Creek's and the East Fork's stood 1.6 km and 100 m off
-    P[:] = [q for q in P if q['asset'] not in ('dn_girder', 'dn_plank')]
-    P += [along('dn_girder', TEKB[0] + 6 + 12 * k) for k in range(12)] + [along('dn_girder', EFB[0] + 6 + 12 * k) for k in range(10)] + [along('dn_plank', sum(IGLB) / 2 + 9.3 * k) for k in (-1, 0, 1)]
+    P[:] = [q for q in P if q['asset'] not in ('dn_girder', 'dn_plank', 'dn_truss', 'dn_trussend')]; STEEL = PRB[0] + 72.5      # (Pretty Rocks: the truss stands on the straight; round the bend behind it goes a plain deck)
+    for a, b, step in ((*TEKB, 24), (*EFB, 24), (STEEL, PRB[1], 26)):
+        L = 2 if a == STEEL else 4; n = round((b - a) / L); P += [along('dk_spanb' if L == 2 else 'dk_span', round(a + (b - a) * (k + .5) / n, 2)) for k in range(n)] + [along('dk_pier', round(m, 2)) for m in (a + step * k for k in range(1, 8)) if m < b - 8]
+    P += [along('dk_truss', round(PRB[0] + 7.25 + 14.5 * k, 2)) for k in range(5)] + [along('dk_trussend', PRB[0] - .2)] + [{**along('dk_plank', sum(IGLB) / 2 + 9.3 * k), 'roadYM': .16} for k in (-1, 0, 1)]
     S['bridges'] = [{'fromM': a, 'toM': b, 'name': n, 'style': 'placed', 'halfM': h} for (a, b), n, h in ((TEKB, 'Teklanika River', 5), (IGLB, 'Igloo Creek', 3.6), (EFB, 'East Fork', 5), (PRB, 'Pretty Rocks', 6))]
     for q in S['boards']:
         if q['title'] == 'Igloo Creek': q['atM'] = IGLB[0] - 70
@@ -27,9 +29,14 @@ def apply(S, api):
         if q['asset'] == 'dn_parksign' and 22600 < q['atM'] < 22700: q['atM'] = EFB[0] - 130
     P[:] = [q for q in P if not (q['asset'] in ('dk_stone', 'dk_crag') and 17380 < q.get('atM', 0) < 17600)]      # (the herd's way)
     # nothing loose on the new bridges or in the water
-    P[:] = [q for q in P if q['asset'] in ('dn_girder', 'dn_plank') or not any(a - 14 < q.get('atM', -1) < b + 14 for a, b in (TEKB, IGLB, EFB))]
+    P[:] = [q for q in P if q['asset'] in ('dk_span', 'dk_pier', 'dk_plank') or not any(a - 14 < q.get('atM', -1) < b + 14 for a, b in (TEKB, IGLB, EFB))]
     from .way import Way
     w = Way(); P.append(put('dk_lodge', rivers.POND[0] - 6, 'right', rivers.POND[1] + 9, clearM=4, keep=True))
+    # gold aspens in three groves between the rivers, ground kept open where the herds are, a longer yard at the start
+    S['treeRows'] = [{'fromM': a, 'toM': b, 'everyM': e, 'lateralM': l, 'latToM': t, 'sides': sd, 'species': ['aspen1'], 'scale': sc, 'gap': .12} for a, b, e, l, t, sd, sc in ((3560, 3760, 9, 11, 32, ['left', 'right'], 1.0), (5640, 5980, 8, 10, 34, ['left', 'right'], 1.1), (6880, 7110, 9, 10, 32, ['left', 'right'], 1.05), (7960, 8120, 9, 12, 28, ['right'], 1.))]
+    S['viewLanes'] = S['viewLanes'] + [{'fromM': a, 'toM': b, 'widthM': n} for a, b, n in ((6480, 6640, 46), (16100, 17900, 110), (20500, 21100, 90))]
+    next(q for q in S['lookouts'] if q['atM'] == api['TEK']).update(atM=172, lengthM=150)
+    P += [put('dk_coach', m, 'right', 9.6, facing='along', clearM=3, keep=True) for m in (118, 132)]
     # what the first plan had half in the bank stands on the level side
     P[:] = [q for q in P if not (q['asset'] in ('dk_stone', 'dk_crag') and any(abs(q['atM'] - m) < 6 for m in (13900, 14150, 15500, 16230, 20100, 21050, 21500, 24430))) and not (q['asset'] in ('dk_cabin', 'dn_woodpile') and q['atM'] > 20000)]      # (the East Fork's hut really stands out of sight, by the water)
     for q in P:
