@@ -2675,7 +2675,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `lt_cantinas` | letras/road.json | 2374 / 1130 / 882 | letras |
 | `lt_derrumbe` | letras/road.json | 3918 / 1974 / 1178 | letras |
 | `lt_hortensias` | letras/road.json | 21236 / 5910 / 1636 | letras |
-| `lt_laguna` | letras/road.json | 4260 / 1026 / 362 | letras |
+| `lt_laguna` | letras/road.json | 9444 / 2898 / 986 | letras |
 | `lt_mirador` | letras/road.json | 1514 / 1020 / 682 | letras |
 | `lt_mulas` | letras/road.json | 6332 / 3472 / 2352 | letras |
 | `lt_oso` | letras/road.json | 3046 / 1562 / 1114 | letras |
@@ -5155,7 +5155,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `place` |  | [visual rework] any catalogued model (ASSETS.md) placed by id: [{ asset, lat, lon \| x, z, y, rot, scale }], its kit listed in "kits" | 100 |
 | `placeGlow` |  | [japan] how bright the placed models' lit parts are (a kit's <asset>-glow meshes: lanterns, signs, shop windows); 1 by default | 20 |
 | `petals` | zones, colors, count, light, snow | [pittsburgh] snow: true, round flakes falling straight; [japan] cherry petals on the wind round the rider: zones [{ fromM, toM, k 0–1 }]; off on Light | 7 |
-| `cloudSea` | topM, reliefM, cover, windMps, windDeg, lit, shade, rim, visibilityM, reachM, nearM, power, aboveM, riseM | [iconic] a sea of cloud below a high road (aboveM [from, to]: it gathers as the camera climbs through these heights; riseM [from, to, top]: and lifts to a new top between these): its top (m above the sea), how tall its billows stand, its lit, shaded and sun-s… | 5 |
+| `cloudSea` | topM, reliefM, cover, windMps, windDeg, lit, shade, rim, visibilityM, reachM, nearM, power, aboveM, riseM, nearGround | [iconic] a sea of cloud below a high road (aboveM [from, to]: it gathers as the camera climbs through these heights; riseM [from, to, top]: and lifts to a new top between these): its top (m above the sea), how tall its billows stand, its lit, shaded and sun-s… | 5 |
 | `aurora` | curtains, colors, strength | [norway] the northern lights, at night: curtains [{ bearingDeg, spanDeg, lowDeg, highDeg, k }], colors [low, high] | 1 |
 | `placeTrim` |  | [colombia 2] the placed models draw their kit's surface cells (clay tile, render, stone, brick, timber) from the trim-sheet atlas; off: plain colours. Light draws none | 13 |
 | `trimSheet` |  | the Osnabrück trim sheet (textures/ktx2/os-trim-*): kit pieces, the building kit's brick, render, sandstone, tile and slate, the city's sidewalks and setts read one atlas (a colour factor, one read; Ultra adds the normal/roughness/AO read, loaded lazily); Lig… | 5 |
@@ -5191,7 +5191,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `poles` | side, spacingM, lateralM, fromM, toM, style, where | utility poles with wires, by houses and fields (where "all": all along); style: structures/utility-poles.js | 41 |
 | `towns` | name, fromM, toM, setbackM, spacingM, skip | villages facing the road (forest-edge layout) | 0 |
 | `camps` |  | lakeside camps, docks and boats | 1 |
-| `bridges` | fromM, toM, name, creek, arch, style, side, halfM, towers, anchors, hangerM, colors, piers, haunchM | bridges by distance; [norway] style "haunch": a box girder deepening to its piers [atM] under steel rails; [japan] style "strait": a great suspension bridge (structures/strait-bridges.js) — towers [{ atM, topM }], anchors [atM]; arch: open-spandrel concrete a… | 102 |
+| `bridges` | fromM, toM, name, creek, arch, style, side, halfM, towers, anchors, hangerM, colors, piers, haunchM, joined | bridges by distance; joined: true: a parapet without gaps on a bend; [norway] style "haunch": a box girder deepening to its piers [atM] under steel rails; [japan] style "strait": a great suspension bridge (structures/strait-bridges.js) — towers [{ atM, topM }… | 102 |
 | `bridgeRanges` | name, fromM, toM, depthM, lateralM | authored bridge decks | 0 |
 | `bridgeColors` | structure, rail | bridge colours (masonry for stone) | 101 |
 | `subway` | kit, note, tunnelLit, heads, platforms | a light-rail tunnel with a lit cycle path beside the tracks, platforms, escalators (assisted conveyors) and headhouses, along the city data's routeUnderground / routeConveyors / subway; or (heads, platforms: tools/bake_subway_heads.mjs) only the stations' hea… | 2 |
@@ -5207,7 +5207,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `switchbacks` |  | real terrain: one bank between close legs of a switchback, the inside of tight turns at the lower level (Alpe d'Huez) | 99 |
 | `hairpinWalls` | minDropM, parapetM, color, skip, courses | dry-stone retaining walls under the upper leg of close switchbacks | 39 |
 | `groundMesh` | fineCells, easeM, riseM, fineRoad, fineRanges, pathsInBank, pathsInBankWhy | cells across the finest 96 m ground patch (16 = 6 m; 32 = 3 m for hairpin roads); a city: only along fineRanges [{fromM, toM, why}] of the route (a road cut into a steep hillside); pathsInBank: a city's paths and sidewalks beside the route's road (past its sh… | 102 |
-| `noGantryM` |  | [paris treatment] metres (within 150) where a timed segment ends without a gantry of its own: a sight stands behind it, or the race has its gate elsewhere | 3 |
+| `noGantryM` |  | [paris treatment] metres (within 150) where a timed segment ends without a gantry of its own: a sight stands behind it, or the race has its gate elsewhere | 4 |
 | `raceDay` | winter, look, crowd, camps, barriers, barrierStyle, boardColors, boardRun, kom, kmToGo, flammeRouge, finishM, helicopter, noCrowd, paint, paintWords, paintMany, spray, paintSeed, paintInks, paintLogos, paintClean, fanShirts, labels, flags, startM, peopleReachM, cardReachM, campReachM, banners, perches, fromM, tentSide | race day: crowds, flags, camper vans, barriers, banners, finish gantry, TV helicopter (no traffic); banners: false — no banners or finish gantry | 98 |
 | `eventDay` | name, taglines, startM, crowd, banners, kmBoards, closures, marshals, peopleReachM, cardReachM, crowdFromM, flags, barriers, camps | [osnabrueck] a city on event day (taglines: the three event-banner lines under the name, e.g. place, distance, motto — shared code carries no city words): crowd-control barriers across every side street the route meets (red-white boards, closed signs and hi-v… | 1 |
 | `visitors` | spots, lookouts, walking, kids, dogs, strollers | people at overlooks and sites | 6 |

@@ -32988,9 +32988,9 @@
    "kit": "models/letras/road.json",
    "kind": "other",
    "lods": [
-    4260,
-    1026,
-    362
+    9444,
+    2898,
+    986
    ],
    "format": "bikefree-scenery-1",
    "users": [
