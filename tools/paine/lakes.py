@@ -3,6 +3,8 @@
 # rows of places on Lake Nordenskjöld in full view: (the metre they are looked at from, how far off, [[metre, right of the road], …] down the wind)
 GUSTS = [(19500, 2700, [[20860, 2374], [20770, 2288], [20770, 2203], [20770, 2119], [20870, 2038], [20870, 1955], [20870, 1872], [20880, 1789]]), (19500, 3000, [[20260, 2901], [20250, 2816], [20250, 2731], [21190, 2558], [21150, 2481], [21130, 2404], [21100, 2326], [20220, 2309]]), (19500, 2700, [[19910, 2701], [21220, 2716], [20480, 2607], [21230, 2580], [21240, 2514], [20080, 2271], [20490, 2294]]), (19500, 3100, [[18600, 3877], [18620, 3792], [18650, 3707], [20520, 3078], [18610, 3538], [18610, 3453], [21270, 3036], [20640, 2788]]), (19500, 3500, [[20800, 3197], [20800, 3112], [20800, 3028], [20780, 2943], [20810, 2859], [20780, 2774], [20850, 2690], [20850, 2606]]), (19500, 3700, [[20660, 3590], [21800, 3121], [20480, 3471], [19960, 3299], [19960, 3217], [19930, 3133]]), (21500, 1500, [[21140, 1956], [20290, 1981], [20290, 1896], [20290, 1811], [20900, 1683], [20290, 1642], [20290, 1557], [20290, 1472]]), (21500, 1900, [[20910, 2287], [21230, 2228], [21240, 2162], [20920, 1927], [20940, 1859], [21280, 1859]]), (21500, 1300, [[20670, 1574], [21020, 1538], [20920, 1412]]), (21500, 2400, [[20740, 2963], [20740, 2880], [20740, 2796], [20460, 2806], [20890, 2647], [21810, 2024], [20460, 2554], [21190, 2351]])]
 
+KOM = 21260
+
 
 def apply(S, api):
     put, FIN, END = api['put'], api['FIN'], api['END']; P = S['place']
@@ -16,7 +18,7 @@ def apply(S, api):
     def squall(m, right, y, n, step, every, start, high, wide, size, puffs, dx, dy):
         for i in range(n): B.append({'atM': m, 'right': right + step * i, 'y': y, 'highM': round(high * (.8 + .35 * ((i * 5) % 3) / 2), 1), 'wideM': wide, 'everyS': every, 'phase': round((start - i * .055) % 1, 3), 'puffs': puffs, 'sizeM': size, 'gust': [dx, dy]})
     for k, (s, d, spots) in enumerate(GUSTS):
-        z = d / 2600; [B.append({'atM': m, 'right': r, 'y': 65, 'highM': round(62 * z * (.7 + .3 * ((i * 5) % 3)), 1), 'wideM': round(105 * z), 'everyS': 12 + k % 3, 'phase': round((.13 + .23 * k - i * .06) % 1, 3), 'puffs': 22, 'sizeM': round(44 * z), 'gust': [21, 19]}) for i, (m, r) in enumerate(spots)]
+        z = d / 2600; [B.append({'atM': m, 'right': r, 'y': 65, 'highM': round(z * (26, 58, 38, 84, 30, 66, 44, 22)[(i * 3 + k) % 8], 1), 'wideM': round(z * (150, 90, 120, 70)[(i + k) % 4]), 'everyS': 12 + k % 3, 'phase': round((.13 + .23 * k - i * .075) % 1, 3), 'puffs': 20, 'sizeM': round(z * (52, 34, 44, 28)[(i * 3 + k) % 4]), 'gust': [30, 27]}) for i, (m, r) in enumerate(spots)]
     squall(21090, -150, None, 5, 16, 11, .2, 4.5, 11, 4.5, 14, 9, 7)
     for q in B:
         if q['y'] is None: del q['y']
@@ -29,4 +31,6 @@ def apply(S, api):
     P += [put('pn_hosteria', 27430, 'left', 138, yAbs=34.1, clearM=0, scale=1.12), put('pt_catamaran', 27372, 'left', 92, yAbs=34, facing='along', scale=1.1), put('pt_catamaran', 27290, 'left', 330, yAbs=34, facing='along', scale=1.3)]
     S['paving'] = [q for q in S['paving'] if q['fromM'] < 200 or 9000 < q['fromM'] < 9300]      # (no slabs at Pudeto and the finish: grass and gravel up to the fence, no torn edge)
     P[:] = [p for p in P if not (p['asset'].startswith(('pt_camioneta', 'pt_auto', 'pt_mesa')) and 27150 < (p.get('atM') or 0) < 27420 and p['side'] == 'left')]      # (nothing parked before the inn)
+    S['mountainRoad']['guardwalls'] = [{**S['mountainRoad']['guardwalls'][0], 'fromM': a, 'toM': b} for a, b in ((24380, 25060), (27200, 27420))]      # (rails only where the water lies below: elsewhere they came out as single lengths)
+    S['noGantryM'] = [{'start': KOM}]      # (no arch where the climb begins, before the best view of the Horns: read once the Atlantic Road's part is in main)
     S['finishView'].update(bearingDeg=356, side='left', liftM=16, pitchDeg=4)

@@ -57,8 +57,8 @@ def back(seed, L, H, B):
     """Its height over its own middle: a low long back the ice wore down from the west and broke off on the east, split by joints into slabs."""
     ph = np.random.default_rng(int(seed * 10)).uniform(0, 6.28, 8)
     def h(x, z):
-        r = math.hypot(x * (1 + .10 * math.sin(z * 5 + ph[0])), z * (1 + .14 * math.sin(x * 4 + ph[1]))); k = max(0, 1 - r ** 2.4); q = x * 2.3 + z * .7 + ph[2]; slab = (math.floor(q) * .37) % 1; joint = max(0, 1 - abs(q - round(q)) * 7); lee = 1 if x < .40 else max(0, 1 - ((x - .40) / .48) ** .7 * (.80 + .20 * math.sin(z * 5 + ph[3])))
-        return H * k ** .6 * lee * (.74 + .16 * math.sin((x + 1) * 1.2) + .16 * slab) - .13 * H * joint * k + .035 * H * math.sin(x * 9 + ph[4]) * math.sin(z * 7 + ph[5]) * k - (2.8 if r > .96 else .35)
+        r = math.hypot(x * (1 + .10 * math.sin(z * 5 + ph[0])), z * (1 + .14 * math.sin(x * 4 + ph[1]))); k = max(0, 1 - r ** 2.4); q = x * 2.3 + z * .7 + ph[2]; slab = (math.floor(q) * .37) % 1; joint = max(0, 1 - abs(q - round(q)) * 7); lee = 1 - .78 * float(np.clip((x - .30) / .62, 0, 1)) ** 1.3 * (.85 + .15 * math.sin(z * 4 + ph[3]))
+        return H * k ** .5 * lee * (.74 + .16 * math.sin((x + 1) * 1.2) + .16 * slab) - .08 * H * joint * k + .02 * H * math.sin(x * 9 + ph[4]) * math.sin(z * 7 + ph[5]) * k - (2.8 if r > .96 else .35)
     return h, ph
 def whaleback(seed, L, H, B):
     def f(m):
@@ -72,8 +72,8 @@ def whaleback(seed, L, H, B):
         m.add(V, N, C, I)
         for i in range((8, 5, 2)[m.l]): a = i * 2.4 + seed; blob(m, L * (.66 + .20 * math.sin(a * 2.3)), .15, B * .8 * math.sin(a * 1.7), .55 + .5 * math.sin(a * 3) ** 2, .42, .5, STONE, 8, 5, a, .10, i, .12)
     return f
-def puma(m):      # lying along the top of a boulder, forepaws over its edge, head up, watching the road
-    whaleback(5, 3.8, 1.9, 2.5)(m); h, _ = back(5, 3.8, 1.9, 2.5); at = lambda x, z=0.: h(x / 3.8, z / 2.5); y = max(at(-.5), at(.2), at(.8)) - .06; T, D, L_ = TAWNY, '#5d4030', '#dccab0'
+def puma(m):      # lying along the top of its boulder (pn_rockc, the same place), head up, watching the road
+    h, _ = back(5, 3.8, 1.9, 2.5); at = lambda x, z=0.: h(x / 3.8, z / 2.5); y = max(at(-.5), at(.2), at(.8)) - .06; T, D, L_ = TAWNY, '#5d4030', '#dccab0'
     blob(m, -.05, y + .27, 0, .95, .27, .27, T, 18, 9); blob(m, -.78, y + .33, -.02, .42, .34, .31, T, 14, 8); blob(m, .68, y + .33, 0, .40, .31, .27, T, 14, 8); tube(m, (.86, y + .42, 0), (1.16, y + .74, -.05), .21, .155, T, 10)      # (loin, haunch, chest, neck)
     blob(m, 1.27, y + .85, -.09, .20, .175, .165, T, 14, 8, .4); blob(m, 1.41, y + .80, -.16, .115, .085, .10, L_, 10, 6, .4); blob(m, 1.505, y + .825, -.20, .035, .03, .04, D, 6, 4)      # (its head turned a little to the road)
     for s in (-1, 1): blob(m, 1.19, y + 1.01, -.08 + s * .115, .055, .075, .035, D, 8, 5); blob(m, 1.40, y + .885, -.135 + s * .075, .022, .018, .022, '#1f1712', 6, 4); tube(m, (.80, y + .12, s * .17), (1.45, y + .03, s * .19), .095, .07, T); blob(m, 1.50, y + .04, s * .19, .11, .06, .08, L_, 8, 5)
@@ -102,7 +102,7 @@ def inn(m):
     for i, (x, z, h) in enumerate(((-27, -4, 3.2), (-24, 8, 2.6), (27, 6, 2.8), (25, -9, 2.2), (-6, 11, 2.4), (6, 12, 3.0))): blob(m, x + .5 * h, .9 + h * .52, z + .3 * h, h * .85, h * .42, h * .6, '#4f5a33', 11, 7, -.7, .16, i, .10); tube(m, (x, .3, z), (x + .35 * h, .9 + h * .5, z + .2 * h), .16, .08, BONE)
 
 
-KIT = {'pn_alambrado': fence, 'pn_rock': whaleback(1, 9.5, 2.9, 5.2), 'pn_rockb': whaleback(2.6, 6.2, 2.3, 3.9), 'pn_puma': puma, 'pn_juncos': reeds, 'pn_hosteria': inn}
+KIT = {'pn_alambrado': fence, 'pn_rock': whaleback(1, 9.5, 2.9, 5.2), 'pn_rockb': whaleback(2.6, 6.2, 2.3, 3.9), 'pn_rockc': whaleback(5, 3.8, 1.9, 2.5), 'pn_puma': puma, 'pn_juncos': reeds, 'pn_hosteria': inn}
 
 
 def main():
