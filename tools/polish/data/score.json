@@ -2246,6 +2246,56 @@
    ]
   },
   {
+   "id": "athens",
+   "name": "Athens",
+   "place": "Marathon to Athens, Greece",
+   "kits": [
+    "models/ellada/athina.json",
+    "models/ellada/attiki.json",
+    "models/italia/kit.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 70,
+    "landmarks": 3,
+    "textured": 0,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 39,
+   "km": 42.1,
+   "full": 0.9988137603795967,
+   "longest": 50.0,
+   "fresh": 0.4875444839857651,
+   "stale": 5050.0,
+   "landmarks": 0.23728517799766982,
+   "landmarkGap": 41900.0,
+   "buildings": 4480,
+   "textured": 0.0,
+   "looks": 8,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     31450.0,
+     5050.0
+    ],
+    [
+     37150.0,
+     3050.0
+    ],
+    [
+     22950.0,
+     1500.0
+    ]
+   ],
+   "landmarkAt": [
+    0.0
+   ]
+  },
+  {
    "id": "buttertubs",
    "name": "Buttertubs",
    "place": "Yorkshire, Britain",
@@ -3038,6 +3088,60 @@
    ]
   },
   {
+   "id": "kanab",
+   "name": "Kanab Canyon",
+   "place": "Utah, United States",
+   "kits": [
+    "models/outwest/country.json",
+    "models/outwest/country-props.json",
+    "models/outwest/country-sites.json",
+    "models/vehicles/style.json"
+   ],
+   "score": {
+    "full": 84,
+    "fresh": 92,
+    "landmarks": 0,
+    "textured": 87,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 52,
+   "km": 16.1,
+   "full": 0.65527950310559,
+   "longest": 850.0,
+   "fresh": 0.639751552795031,
+   "stale": 1150.0,
+   "landmarks": 0.0,
+   "landmarkGap": 16100.0,
+   "buildings": 200,
+   "textured": 0.8670662377862046,
+   "looks": 7,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [
+    [
+     10850.0,
+     850.0
+    ]
+   ],
+   "staleAt": [
+    [
+     14550.0,
+     1150.0
+    ],
+    [
+     9400.0,
+     1050.0
+    ],
+    [
+     6550.0,
+     800.0
+    ]
+   ],
+   "landmarkAt": []
+  },
+  {
    "id": "cipressapoggio",
    "name": "Cipressa e Poggio",
    "place": "Riviera dei Fiori, Liguria, Italy",
@@ -3536,63 +3640,6 @@
     ]
    ],
    "landmarkAt": []
-  },
-  {
-   "id": "athens",
-   "name": "Athens",
-   "place": "Marathon to Athens, Greece",
-   "kits": [
-    "models/ellada/athina.json",
-    "models/ellada/attiki.json",
-    "models/italia/kit.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 100,
-    "landmarks": 24,
-    "textured": 92,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 59,
-   "km": 42.1,
-   "full": 1.0,
-   "longest": 0,
-   "fresh": 0.7164887307236062,
-   "stale": 2000.0,
-   "landmarks": 1.8982814239813586,
-   "landmarkGap": 15750.0,
-   "buildings": 4527,
-   "textured": 0.919221459114176,
-   "looks": 21,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     31450.0,
-     2000.0
-    ],
-    [
-     34600.0,
-     1900.0
-    ],
-    [
-     37150.0,
-     1900.0
-    ]
-   ],
-   "landmarkAt": [
-    0.0,
-    4600.0,
-    12250.0,
-    28300.0,
-    39050.0,
-    39600.0,
-    40350.0,
-    41850.0
-   ]
   },
   {
    "id": "merzouga",

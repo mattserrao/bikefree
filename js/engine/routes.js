@@ -223,3 +223,9 @@ ENGINE_ROUTES.eriecanal = { green: .70, trees: { amaple0: 'psugar', amaple1: 'ps
   look: { label: 'October morning', sun: [22, 138], exp: .52, haze: 1.4, sat: 1.05, fill: 1.6, mist: 2.2, mistH: 24, lo: [.97, .99, 1.05], hi: [1.05, 1, .94] },
   ground: { turf: '#667634', dry: '#a08f4e', wood: '#6e4d24', soil: '#6f5a42', rock: '#77736a', rock2: '#645f56', gravel: '#9a9280', town: [.9, .05], fields: { turn: 14, long: 240, wide: 130, mix: [.40, .02, .16, 0, 0], hayC: '#b59a58' } },
   under: { grass: 1, tall: 1.2, shrub: .5, sage: 0, fern: .5, flower: .35, stones: .1, shrubC: ['#6a5a26', '#a8602c'], flowerC: ['#d8a02c', '#8a78b8', '#efe8d2'] } };
+// [grid replacements, 24 Dec 2026] the invented red-rock country round Kanab (tools/kanab_scenes.py): October, late sun; sage, rabbitbrush in yellow, juniper and pinyon, gold cottonwoods
+ENGINE_ROUTES.kanab = { green: .16, rockKind: 'bedded', trees: { oak0: 'juniper', oak1: 'juniper', scots0: 'pinyon', scots1: 'pinyon', paloverde0: 'cottonwood', paloverde1: 'cottonwood' },
+  look: { label: 'Late October sun', sun: [18, 236], exp: .5, haze: 1.0, sat: 1.06, fill: 1.6, mist: .3, mistH: 20, lo: [.98, .98, 1.04], hi: [1.05, 1, .93] },
+  ground: { turf: '#8c7850', dry: '#a58a60', wood: '#86684a', soil: '#a3724f', rock: '#a0603f', rock2: '#8a4c34', gravel: '#a98468', town: [.35, .2] },
+  bore: { fromM: 15480, toM: 15865, dark: .95, inM: 40, outM: 24 },
+  under: { grass: .4, tall: .8, shrub: .5, sage: 1.9, fern: 0, flower: .8, agave: 0, stones: 1.1, shrubC: ['#6b7346', '#938f5a'], sageC: ['#7a8268', '#a4a688'], flowerC: ['#dcae2c', '#e2b93c', '#c99a30'] } };
