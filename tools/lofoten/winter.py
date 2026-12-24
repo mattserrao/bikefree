@@ -10,4 +10,4 @@ def apply(S, api):
     S['frontRow'] = {'sets': []}      # (the painted houses of the summer coast, bare roofs and dark windows)
     S['buildingKit']['litShare'] = .94
     S['raceDay']['winter'] = True
-    S['people'] = {'region': 'norway', 'tempC': -6}
+    S['people'] = {'region': 'norway', 'tempC': -4}
