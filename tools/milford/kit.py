@@ -41,7 +41,7 @@ def cairn(far):
     return m
 
 
-def cutlog(far, L=10.5, r=1.3):      # a fallen giant sawn through to let the road pass: moss and seedlings on its back, the rings of its cut end; front -z, lying away from the road
+def cutlog(far, L=15, r=1.85):      # a fallen giant sawn through to let the road pass: moss and seedlings on its back, the rings of its cut end; front -z, lying away from the road
     m = M(11); seg, n = (22, 13, 8)[far], (12, 7, 3)[far]; V, N, C, I = [], [], [], []
     for j in range(n + 1):
         z = -L / 2 + L * j / n; k = r * (1 - .16 * j / n)
@@ -74,7 +74,26 @@ def rockb(far):      # a tall slab leaning on a lower one
     return m
 
 
-KIT = {'mf_rock': rock, 'mf_rockb': rockb, 'mf_cutlog': cutlog, 'mf_swing': swing, 'mf_kiwi': kiwi, 'mf_cairn': cairn}
+def mossblock(far, seed=5):      # a boulder as high as a rider, under a coat of moss, ferns rooted in its cracks
+    m = M(seed); s = (22, 13, 8)[far]; lump(m, (0, 1.55, 0), (2.7, 2.1, 2.1), seed, s, ROCK, MOSS, .22, topfrom=.12); lump(m, (2.7, .5, .8), (1.3, .95, 1.1), 33, s, ROCK, '#7f9a42', .18, topfrom=.2); lump(m, (-2.5, .35, -.9), (1.0, .7, .9), 36, s, ROCK, MOSS, .18, topfrom=.2)
+    if far < 2:
+        for k in range(9 if not far else 4):
+            a0 = k * 2.4; x, z = math.cos(a0) * (.5 + .22 * k % 1.6), math.sin(a0) * (.4 + .17 * k % 1.3); y = 1.55 + 2.1 * math.sqrt(max(.1, 1 - (x / 2.7) ** 2 - (z / 2.1) ** 2)) * .93
+            for j in range(7): a = j * .898 + k; P = [(x + math.cos(a) * .6 * t, y + .5 * t - .55 * t * t, z + math.sin(a) * .6 * t) for t in (0, .35, .7, 1)]; cards(m, P, [.05, .11, .09, .015], hexed(mix('#4d7a2c', '#86a848', (j % 3) / 3)))
+    return m
+
+
+def kea(far):      # front -z: the mountain parrot, olive green, standing with his head up, a grey hooked bill
+    m = M(6); s = (16, 10, 6)[far]; G, D = '#6b663a', '#464428'; lump(m, (0, .27, .02), (.095, .12, .155), 3, s, G, '#85804e', .03, topfrom=.5); lump(m, (0, .37, -.07), (.075, .10, .085), 5, s, G, None, .02); m.ball(0, .465, -.115, .066, '#77723f', s // 2 + 3)
+    m.rod((0, .468, -.17), (0, .455, -.225), .024, .016, 6, '#4a4c4c'); m.rod((0, .455, -.225), (0, .412, -.238), .016, .004, 5, '#3c3e3e')
+    for x in (-1, 1):
+        cards(m, [(x * .098, .35, -.04), (x * .112, .27, .06), (x * .075, .19, .20), (x * .03, .15, .29)], [.05, .075, .055, .015], [D, G, '#4f6468', D], (x, .25, 0)); m.rod((x * .045, .17, .0), (x * .05, .02, -.01), .017, .012, 5, '#4a4338')
+        for a in (-.45, .15): m.rod((x * .05, .015, -.01), (x * .05 + math.sin(a) * .05, .008, -.065), .009, .006, 4, '#4a4338')
+        if not far: m.ball(x * .052, .478, -.140, .010, '#15110d', 5, gloss=.7)
+    cards(m, [(0, .22, .14), (0, .165, .27), (0, .13, .38)], [.045, .05, .035], [G, D, '#4f6468'], (0, 1, .3)); return m
+
+
+KIT = {'mf_mossrock': mossblock, 'mf_kea': kea, 'mf_rock': rock, 'mf_rockb': rockb, 'mf_cutlog': cutlog, 'mf_swing': swing, 'mf_kiwi': kiwi, 'mf_cairn': cairn}
 
 if __name__ == '__main__':
     A = {}

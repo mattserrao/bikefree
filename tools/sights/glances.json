@@ -270,7 +270,54 @@
    "easeM": 42
   }
  ],
- "hanoi": [{"name": "Turtle Tower", "fromM": 50, "toM": 150, "lat": 21.0307651, "lon": 105.8523138, "topM": 20, "maxDeg": 26, "backM": 3, "easeM": 40}, {"name": "Trấn Quốc pagoda", "fromM": 2760, "toM": 3040, "lat": 21.0481446, "lon": 105.8368309, "topM": 40, "maxDeg": 30, "backM": 5, "easeM": 80, "wideDeg": 6}, {"name": "West Lake", "fromM": 13380, "toM": 13900, "lat": 21.0459058, "lon": 105.8195462, "topM": 6, "maxDeg": 20, "backM": 3, "easeM": 80}, {"name": "Flag tower", "fromM": 17100, "toM": 17185, "lat": 21.0404756, "lon": 105.8413421, "topM": 40, "maxDeg": 20, "backM": 3, "easeM": 40, "wideDeg": 6}],
+ "hanoi": [
+  {
+   "name": "Turtle Tower",
+   "fromM": 50,
+   "toM": 150,
+   "lat": 21.0307651,
+   "lon": 105.8523138,
+   "topM": 20,
+   "maxDeg": 26,
+   "backM": 3,
+   "easeM": 40
+  },
+  {
+   "name": "Trấn Quốc pagoda",
+   "fromM": 2760,
+   "toM": 3040,
+   "lat": 21.0481446,
+   "lon": 105.8368309,
+   "topM": 40,
+   "maxDeg": 30,
+   "backM": 5,
+   "easeM": 80,
+   "wideDeg": 6
+  },
+  {
+   "name": "West Lake",
+   "fromM": 13380,
+   "toM": 13900,
+   "lat": 21.0459058,
+   "lon": 105.8195462,
+   "topM": 6,
+   "maxDeg": 20,
+   "backM": 3,
+   "easeM": 80
+  },
+  {
+   "name": "Flag tower",
+   "fromM": 17100,
+   "toM": 17185,
+   "lat": 21.0404756,
+   "lon": 105.8413421,
+   "topM": 40,
+   "maxDeg": 20,
+   "backM": 3,
+   "easeM": 40,
+   "wideDeg": 6
+  }
+ ],
  "hetchhetchy": [
   {
    "name": "Wapama Falls",
@@ -1143,6 +1190,18 @@
    "backM": 5,
    "wideDeg": 6,
    "easeM": 40
+  },
+  {
+   "name": "The fall under the walls",
+   "fromM": 10150,
+   "toM": 10200,
+   "lat": -44.727771,
+   "lon": 167.946326,
+   "topM": -2,
+   "maxDeg": 38,
+   "backM": 5,
+   "wideDeg": 6,
+   "easeM": 34
   },
   {
    "name": "The pouring walls",

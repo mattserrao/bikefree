@@ -1,6 +1,6 @@
 {
 "nz_boatshed|150|left|17": [150, "right", 19],
-"nz_hut|14612|left|15": [14647, "left", 15],
+"nz_hut|14612|left|15": [14662, "left", 18.5],
 "nz_ute|3630|left|5.9": [3630, "left", 6.9],
 "nz_wakab|6100|right|5.9": [6100, "right", 6.9],
 "nz_wakab|420|left|5.9": [420, "left", 6.9],
@@ -8,8 +8,5 @@
 "nz_waka|18140|left|5.9": [18175, "left", 5.9],
 "nz_waka|3642|left|5.9": [3642, "left", 6.9],
 "nz_waka|190|right|5.9": [190, "right", 6.9],
-"nz_kea|16230|right|6.4": [16210, "right", 7.4],
-"nz_kea|15118|left|6.3": [15128, "left", 7.3],
-"nz_kea|16645|left|6.8": [16655, "left", 6.8],
 "nz_picnic|3600|left|8.6": [3610, "left", 8.6]
 }
