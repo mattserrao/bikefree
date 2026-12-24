@@ -3281,87 +3281,6 @@
    ]
   },
   {
-   "id": "linncove",
-   "name": "Linn Cove Viaduct",
-   "place": "North Carolina, United States",
-   "kits": [
-    "models/linncove/linncove.json",
-    "models/vehicles/style.json"
-   ],
-   "score": {
-    "full": 82,
-    "fresh": 82,
-    "landmarks": 100,
-    "textured": 31,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 56,
-   "km": 23.4,
-   "full": 0.6439232409381663,
-   "longest": 1600.0,
-   "fresh": 0.5650319829424307,
-   "stale": 1750.0,
-   "landmarks": 8.538098221534495,
-   "landmarkGap": 2200.0,
-   "buildings": 33,
-   "textured": 0.30959356015143175,
-   "looks": 9,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [
-    [
-     13900.0,
-     1600.0
-    ],
-    [
-     3350.0,
-     1400.0
-    ],
-    [
-     11150.0,
-     800.0
-    ]
-   ],
-   "staleAt": [
-    [
-     17650.0,
-     1750.0
-    ],
-    [
-     14250.0,
-     1700.0
-    ],
-    [
-     7300.0,
-     1200.0
-    ]
-   ],
-   "landmarkAt": [
-    150.0,
-    2250.0,
-    4800.0,
-    5700.0,
-    6650.0,
-    7800.0,
-    8500.0,
-    9850.0,
-    10850.0,
-    12300.0,
-    13000.0,
-    13450.0,
-    15500.0,
-    16100.0,
-    18650.0,
-    19350.0,
-    19900.0,
-    20950.0,
-    21750.0,
-    22500.0
-   ]
-  },
-  {
    "id": "ventoux",
    "name": "Mont Ventoux",
    "place": "Vaucluse, Provence, France",
@@ -3667,6 +3586,89 @@
     ]
    ],
    "landmarkAt": []
+  },
+  {
+   "id": "linncove",
+   "name": "Linn Cove Viaduct",
+   "place": "North Carolina, United States",
+   "kits": [
+    "models/linncove/linncove.json",
+    "models/vehicles/style.json"
+   ],
+   "score": {
+    "full": 86,
+    "fresh": 94,
+    "landmarks": 100,
+    "textured": 27,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 58,
+   "km": 23.4,
+   "full": 0.6716417910447762,
+   "longest": 1600.0,
+   "fresh": 0.652452025586354,
+   "stale": 1700.0,
+   "landmarks": 9.391908043687945,
+   "landmarkGap": 1850.0,
+   "buildings": 36,
+   "textured": 0.27172072230518124,
+   "looks": 12,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [
+    [
+     13900.0,
+     1600.0
+    ],
+    [
+     3350.0,
+     1400.0
+    ],
+    [
+     11150.0,
+     800.0
+    ]
+   ],
+   "staleAt": [
+    [
+     14250.0,
+     1700.0
+    ],
+    [
+     21250.0,
+     1200.0
+    ],
+    [
+     9300.0,
+     1050.0
+    ]
+   ],
+   "landmarkAt": [
+    150.0,
+    2250.0,
+    2850.0,
+    4800.0,
+    5700.0,
+    6650.0,
+    7550.0,
+    8500.0,
+    9850.0,
+    10850.0,
+    12300.0,
+    13000.0,
+    13450.0,
+    15500.0,
+    16100.0,
+    18100.0,
+    18650.0,
+    19350.0,
+    19900.0,
+    20950.0,
+    21750.0,
+    22500.0
+   ]
   },
   {
    "id": "merzouga",

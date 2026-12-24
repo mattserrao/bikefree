@@ -225,7 +225,7 @@ def mill(far):      # a grist mill of weathered boards on a tall stone foot, a s
     for dz in (-.62, .62): m.box(5.9, fy, cz + dz, 9.6, .55, .08, wd)
     m.box(5.9, fy, cz, 9.6, .08, 1.24, wdd); m.box(5.9, fy + .30, cz, 9.6, .05, 1.12, '#7fa3ad', gloss=.8)
     for x in (4.4, 7.4, 10.3): [m.rod((x, -4, cz + dz * 1.4), (x, fy, cz + dz), .13, .11, 5, wd) for dz in (-.55, .55)]; m.rod((x, .3, cz - .7), (x, fy - .3, cz + .6), .07, .07, 4, wd)
-    m.box(11.6, -4.5, cz - .2, 2.6, fy + 5.0, 3.4, STONE); m.box(11.6, fy + .5, cz - .2, 2.9, .22, 3.7, STONED); m.box(12.9, -4.5, cz + 2.6, 5.2, fy + 4.4, 5.6, STONED)      # the race comes out of the hillside through a stone head
+    m.box(11.6, -4.5, cz - .2, 2.6, fy + 5.0, 3.0, '#857a68'); m.box(11.6, fy + .5, cz - .2, 2.9, .22, 3.3, '#6f675a')      # the race comes out of the hillside through a stone head
     m.box(cx, -1.75, cz, 9.0, .10, 3.2, '#4f7480', gloss=.8)      # the wheel turns in a walled pit of water
     for zz in (cz - 1.75, cz + 1.0): m.box(cx, -4.5, zz, 9.6, 3.35, .38, hue(STONE, STONED, .4))
     for xx in (cx - 4.7, cx + 4.7): m.box(xx, -4.5, cz - .3, .38, 3.35, 3.1, hue(STONE, STONED, .6))
