@@ -25,5 +25,7 @@ def apply(S, api):
     # along Fifth Avenue and Central Park West no two neighbours alike
     for z in S['cityBlocks']['zones']:
         if z['kind'] in ('fifth', 'prewar'): z['kind'] = 'parkside'
+    # where a path comes down a steep bank to the road its last metres lie level
+    S['sites'] += [pad('view', *W.at(m, lat), 13, 15, angle=round((W.head(m) + 90) % 180, 1), levelM=round(W.ele(m) - .15, 2)) for m, lat in ((9143, 14.5),)]
     # the ends of the arches' walls
     S['street']['items'] += [{'atM': round(m, 1), 'side': f['side'], 'asset': 'archpier', 'back': f['back']} for f in S['street']['fences'] if f['asset'] == 'archwall' for m in (f['fromM'], f['toM'])]

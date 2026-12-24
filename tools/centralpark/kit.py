@@ -249,14 +249,17 @@ def poolfall(far):
     m.lathe(0, .02, -1.0, [(2.6, 0), (1.5, .06), (.01, .08)], (14, 9, 6)[far], '#c4d9df'); return m
 
 def bouldermass(seed, rx, rz, h):
-    """Schist breaking out of a lawn, for the street kit: low split beds lying one over the other along the grain (x), moss on their backs."""
+    """Schist breaking out of a lawn, for the street kit: split beds stepping back over one another along the grain (x), each its own grey, a dark seam under every bed, moss and fallen leaves on their backs."""
     def f(far):
-        m = M(seed); r = np.random.default_rng(seed); n = max(2, round(rz / .75)) if not far else 2; big = rx > 2.8
-        for t in range(3 if h > 1 else 2):
-            k = 1 - .26 * t; y = h * (.42, .34, .24)[t]; base = h * (0, .40, .72)[t]
+        m = M(seed); r = np.random.default_rng(seed); T = (4 if h > 1.4 else 3 if h > 1 else 2) if not far else 2; COL = ('#8f887c', '#7c766d', '#a29a8c', '#6e6962', '#968c79')
+        for t in range(T):
+            k = 1 - .62 * t / T; y = h / T; base = y * t; n = max(1, round(rz * k / (.85 if not far else 1.6)))
             for i in range(n):
-                z = (-1 + 2 * (i + .5) / n) * rz * k * .78; L = rx * 2 * k * math.sqrt(max(.2, 1 - (z / rz) ** 2)); parts = (2 if big and not far and t < 2 else 1); x0 = -L / 2 + r.uniform(-.1, .1) * rx + .12 * rx * t
-                for j in range(parts): w = L / parts; slab(m, r, x0 + w * (j + .5), base - (.8 if t == 0 else .15), z, w * 1.06, y * r.uniform(.8, 1.2) + (.8 if t == 0 else .15), 2 * rz * k * .82 / n * 1.25, r.uniform(-.10, .10), '#928e86', .05)
+                z = (-1 + 2 * (i + .5) / n) * rz * k * .80 + r.uniform(-.06, .06) * rz; L = rx * 2 * k * math.sqrt(max(.25, 1 - (z / rz) ** 2)); parts = max(1, round(L / (1.7 if not far else 3.4))); x0 = -L / 2 + r.uniform(-.12, .12) * rx + .10 * rx * t; u = 0
+                cut = np.sort(r.uniform(.12, .88, parts - 1)) if parts > 1 else []; e = [0, *cut, 1]
+                for a, b in zip(e, e[1:]):
+                    w = max(.35, (b - a) * L); low = .8 if t == 0 else .12; H = y * r.uniform(.78, 1.22) + low; d = 2 * rz * k * .80 / n * r.uniform(1.05, 1.45); X = x0 + (a + b) / 2 * L; yaw = r.uniform(-.13, .13); slab(m, r, X, base - low, z, w * 1.03, H, d, yaw, COL[int(r.integers(5))], .05)
+                    if not far and r.random() < .42: m.quad((X - w * .36, base - low + H * 1.035, z + d * .28), (X + w * .34, base - low + H * 1.035 + .04 * w, z + d * .30), (X + w * .30, base - low + H * 1.035 + .04 * w, z - d * .22), (X - w * .30, base - low + H * 1.035, z - d * .26), ('#7d8450', '#9a6a34', '#74793f')[int(r.integers(3))])
         return m
     return f
 
@@ -457,7 +460,7 @@ def pack(m):
 
 
 KIT = {'cq_bethesda': bethesda, 'cq_bow': bowbridge, 'cq_wornrockv': vistarock, 'cq_wornrocka': woodcrag(41, 9, 6, 5.4, 3), 'cq_wornrockb': woodcrag(47, 13, 6.5, 7.4, 4), 'cq_wornrockc': woodcrag(53, 6, 5, 3.4, 2), 'cq_wornrocks': lambda far: crag(M(7), 77, 5.2, 4.0, 2.4, 2, far, 2.6, SCHISTL, .12), 'cq_wornrockp': fallrock, 'cq_ballfield': ballfield, 'cq_cat_bronze': stillhunt,
-       'cq_sail': sailboat(1, '#f6f2e6', '#b7352c'), 'cq_sailb': sailboat(2, '#f3ead0', '#2f5f96'), 'cq_sailc': sailboat(3, '#fbf8ef', '#d98a2b'), 'cq_poolfall': poolfall, 'cq_cannon': cannon, 'cq_goal': goal, 'cq_metwalla': metwall(42, 20.4, 14), 'cq_metwallb': metwall(54, 20.4, 15), 'cq_metwallc': metwall(54, 14.4, 16), 'cq_metwalld': metwall(52, 11.9, 17), 'cq_metwalle': metwall(30, 11.9, 18), 'cq_metwallf': metwall(21, 14.4, 19),
+       'cq_sail': sailboat(1, '#f6f2e6', '#b7352c'), 'cq_sailb': sailboat(2, '#f3ead0', '#2f5f96'), 'cq_sailc': sailboat(3, '#fbf8ef', '#d98a2b'), 'cq_poolfall': poolfall, 'cq_cannon': cannon, 'cq_goal': goal, 'cq_metwalla': metwall(42, 20.4, 14), 'cq_metwallb': metwall(54, 20.4, 15), 'cq_metwallc': metwall(54, 14.4, 16), 'cq_metwalld': metwall(52, 11.9, 17), 'cq_metwalle': metwall(30, 11.9, 18), 'cq_metwallf': metwall(21, 14.4, 19), 'cq_metwallg': metwall(34, 14.4, 20),
        'cq_blockhouse': blockhouse, 'cq_gatehouse': gatehouse, 'cq_tennis': tennis, 'cq_rowboata': rowboat('#2f6f5e', '#c8402f', '#f0ead8'), 'cq_rowboatb': rowboat('#b8452f', '#2f5f96', '#e0a43a'), 'cq_rowboatc': rowboat('#2f5f96', '#f0ead8', '#7a3f6a'), 'cq_picnica': picnic(26, '#c8402f', '#f6f0e2'), 'cq_picnicb': picnic(27, '#2f6fa8', '#f6f0e2'), 'cq_piano': piano, 'cq_scoreboard': scoreboard}
 SEATS = [[-.5, 0, -.74, 0, 'c'], [.45, 0, -.74, 0, 'c'], [-.35, 0, .74, 180, 'c'], [.55, 0, .74, 180, 'c'], [1.5, 0, -1.1, -30, 's']]
 PEOPLE = {'cq_picnica': SEATS, 'cq_picnicb': SEATS[1:4], 'cq_piano': [[0, 0, -1.22, 0, 'c'], [-2.6, 0, -2.4, 40, 's'], [-3.3, 0, -.8, 75, 's'], [-1.4, 0, -3.3, 20, 's'], [1.9, 0, -3.0, -28, 's'], [3.0, 0, -1.9, -58, 's'], [3.2, 0, .1, -92, 's'], [-3.1, 0, .9, 105, 's']],
