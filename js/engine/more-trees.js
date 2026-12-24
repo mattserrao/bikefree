@@ -19,6 +19,8 @@ export const KINDS = {
   pinocanario: ['canarypine', 24, 4.6, [.066, .112, .046]], drago: ['dragon', 8.5, 4.4, [.085, .135, .085]], cardonero: ['candelabra', 2.2, 1.6, [.105, .165, .075]],
   // East Africa
   umbrellathorn: ['thorn', 9, 7.2, [.092, .135, .036]], fevertree: ['fever', 16, 7.5, [.125, .185, .050]], euphorbia: ['candelabra', 9, 3.4, [.060, .108, .040]],
+  // [cocora treatment, 23 Dec 2026] cattle country in the Andes, so that not every tree is a ball: the yarumo's pale open crown, the guamo's wide flat one, a small bent cloud-forest tree
+  openyarumo: ['openyarumo', 14, 5.4, [.115, .165, .085]], guamoancho: ['acacia', 11, 7.4, [.044, .108, .026]], guadual: ['guadual', 19, 6, [.100, .168, .040]], nublado: ['cloudtree', 9, 5.4, [.052, .094, .032]],
   // Brazil, Vietnam
   araucaria: ['araucaria', 25, 6.2, [.030, .062, .028]], areca: ['palm', 13, 2.3, [.062, .130, .026]],
   // the Tian Shan's spruce, tall, narrow, almost black; Hunza's poplars and apricots in October
@@ -48,13 +50,15 @@ export const LOST = {
 
 /** crowns drawn by trees.js' own clump grower */
 export const CROWNS_MORE = {
+  cloudtree: { bare: .30, env: (t) => (t < .35 ? .7 + t * .85 : 1 - ((t - .35) / .72) ** 2 * .72), clumps: 15, per: 40, spray: 'small', size: .30, bend: .20, trunk: .026, flat: .58, stems: 3 },
+  openyarumo: { bare: .50, env: (t) => (t < .3 ? .55 + t * 1.5 : Math.sqrt(Math.max(0, 1 - ((t - .3) / .78) ** 2))), clumps: 13, per: 34, spray: 'broad', size: .36, bend: .06, trunk: .012, flat: .55 },
   grevillea: { bare: .34, env: (t) => Math.sin(Math.PI * (.22 + .66 * t)) ** .7 * (1.05 - .35 * t), clumps: 20, per: 30, spray: 'fine', size: .40, bend: .10, trunk: .015, flat: .85 },
   canarypine: { bare: .30, env: (t) => .55 + .62 * Math.sin(Math.PI * (.16 + .74 * t)) ** .8 * (1 - .45 * t), clumps: 24, per: 34, spray: 'long', size: .30, bend: .03, trunk: .016, flat: .66 },
   paloverde: { bare: .26, env: (t) => Math.sin(Math.PI * (.20 + .70 * t)) ** .7, clumps: 17, per: 34, spray: 'fine', size: .25, bend: .14, trunk: .030, flat: .74 },
   lenga: { bare: .30, env: (t) => (.42 + .62 * Math.sin(Math.PI * (.10 + .78 * t)) ** .8) * (.86 + .22 * Math.sin(t * 17.)), clumps: 24, per: 40, spray: 'small', size: .30, bend: .15, trunk: .017, flat: .50 },
   hawthorn: { bare: .22, env: (t) => Math.sin(Math.PI * (.16 + .76 * t)) ** .7, clumps: 17, per: 46, spray: 'small', size: .30, bend: .22, trunk: .032, flat: .72 },
 };
-export const BARK_MORE = { lenga: ['#8f887c', '#5d554a'], grevillea: ['#8d8375', '#564d43'], redwood: ['#80604f', '#4a352b'], thorn: ['#6e6052', '#40362d'], fever: ['#b9bd62', '#8b9546'], canarypine: ['#8a5238', '#4f3426'], paloverde: ['#8d9c45', '#65782f'], hawthorn: ['#7b7267', '#4a4339'], dragon: ['#a89f92', '#75695d'], candelabra: ['#7d7362', '#57503f'], araucaria: ['#6a4f41', '#3f2f28'], wands: ['#7d7a58', '#55523a'], saguaro: ['#7a6a4f', '#5a4c38'] };
+export const BARK_MORE = { guadual: ['#8f9a4a', '#6b7a34'], cloudtree: ['#8b8272', '#57503f'], openyarumo: ['#b3aea2', '#827c70'], lenga: ['#8f887c', '#5d554a'], grevillea: ['#8d8375', '#564d43'], redwood: ['#80604f', '#4a352b'], thorn: ['#6e6052', '#40362d'], fever: ['#b9bd62', '#8b9546'], canarypine: ['#8a5238', '#4f3426'], paloverde: ['#8d9c45', '#65782f'], hawthorn: ['#7b7267', '#4a4339'], dragon: ['#a89f92', '#75695d'], candelabra: ['#7d7362', '#57503f'], araucaria: ['#6a4f41', '#3f2f28'], wands: ['#7d7a58', '#55523a'], saguaro: ['#7a6a4f', '#5a4c38'] };
 
 /** A column along pts with `ribs` ridges (cacti, euphorbias): its colour is the leaves'. */
 function ribbed(g, pts, w, ribs, S, H, tone = .5) {
@@ -82,6 +86,11 @@ function parasol(g, { H, R, r, detail, SPRAY }, { stems, split, layers, leaf, si
 
 /** form → (g: the growing mesh, o: { H, R, r (random), detail 0 near · 1 middle · 2 for the card, along, trunkLine, SPRAY }) */
 export const FORMS = {
+  // [cocora treatment, 23 Dec 2026] guadua: arching culms leafy to their very tips at every distance (trees.js' own bamboo leaves its far tips bare, and they stand out as spikes)
+  guadual(g, { H, R, r, detail, along, SPRAY }) {
+    const n = [15, 8, 12][detail], m = [17, 10, 16][detail]; for (let k = 0; k < n; k++) { const a = k * GOLD, d = Math.sqrt(k / n) * R * .32, h = H * (.72 + .3 * r()), c = Math.cos(a), s = Math.sin(a), L = Array.from({ length: 7 }, (_, i) => { const t = i / 6, o = d + R * .66 * t ** 2.6; return v3(c * o, h * (t - .10 * t ** 4), s * o); });
+      g.tube(L, L.map((_, i) => .055 * (1 - .9 * i / 6) * H / 12), 5, .6, 0, H); for (let j = 0; j < m; j++) { const t = j === m - 1 ? 1 : .30 + .68 * (j + r()) / m, o = v3(r() - .5, r() * .5, r() - .5).normalize(); g.card(along(L, t).addScaledVector(o, t === 1 ? 0 : R * .2), o, R * (detail === 1 ? .38 : .28), r() * 6.283, SPRAY.long, v3(c * .7, .6, s * .7).normalize(), .35 + .6 * t, r(), H); } }
+  },
   // a black spruce: a thin pole with short drooping boughs of uneven length, gaps in it, and a tufted top
   taiga(g, { H, R, r, detail, along, trunkLine, SPRAY }) {
     const line = trunkLine(H * .99, .014, r, 8), n = [150, 54, 110][detail], ph = r() * 9; g.tube(line, line.map((_, i) => H * .0095 * (1 - .82 * i / 8) + .01), detail === 0 ? 8 : 5, .7, .5, H);
