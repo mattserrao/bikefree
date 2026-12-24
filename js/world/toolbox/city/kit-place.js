@@ -72,7 +72,7 @@ function cropMaterial() {
 }
 
 const ROW = /_(alambrado|fence|muretto|taiapa|zaun|heining|cerca|steingard|skigard|staccionata|toichos|tsuiji|takegaki|muroinca|klipmuur|pretil)\d*$/;
-export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () => 0, material = null, lodM = PLACE_LOD_M, glow = 1, trim = false } = {}) {   // ([route polish 4] trim: draw the surfaces the models name — osTrim: brick, plaster, tiles, glass — from the trim sheet)   // ([km18 perf] lodM: a scene's own LOD distances)
+export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () => 0, material = null, lodM = PLACE_LOD_M, reachM = null, glow = 1, trim = false } = {}) {   // ([route polish 4] trim: draw the surfaces the models name — osTrim: brick, plaster, tiles, glass — from the trim sheet)   // ([km18 perf] lodM: a scene's own LOD distances)
   const group = new THREE.Group(); group.name = 'Placed models';
   // [japan, 16 Dec] a model's lit parts — `<asset>-glow` in its kit (tools/blender/nippon: paper lanterns, shop windows, signs) — drawn with it as their own
   //  light, whatever the hour; `glow` (scene placeGlow) is how bright
@@ -109,7 +109,7 @@ export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () 
       im.castShadow = k === 0; im.receiveShadow = true; group.add(im); return im;
     });
     // [route polish, 18 Dec] how far off it is still drawn: a house 4 km, a great bridge or a mountain hut's rock more (it was any distance: a model 28 km ahead cost its draw call all the way)
-    const g0 = lods.find(Boolean); g0.boundingSphere || g0.computeBoundingSphere(); const reach = lodM[2] ?? Math.max(4000, g0.boundingSphere.radius * 130);   // ([central park] placeLodM's third number: past it nothing is drawn, where woods stand between)
+    const g0 = lods.find(Boolean); g0.boundingSphere || g0.computeBoundingSphere(); const reach = reachM?.[asset] ?? lodM[2] ?? Math.max(4000, g0.boundingSphere.radius * 130);   // ([central park] placeLodM's third number: past it nothing is drawn, where woods stand between)
     sets.push({ asset, items, meshes, reach });
     // [route polish 4] a building on a slope stands on a stone base, not on air (28 routes had a corner hanging)
     if (trim) { const g = lods[0]; g.boundingBox || g.computeBoundingBox(); const { min, max } = g.boundingBox, w = max.x - min.x, d = max.z - min.z;
