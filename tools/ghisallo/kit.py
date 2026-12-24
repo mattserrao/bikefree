@@ -110,10 +110,10 @@ def barca(far):      # a mahogany launch on two trestles, half its side varnishe
         for s in (-1, 1):
             R0 = [(0, S[i][1]), (S[i][0] * .72, S[i][1] + .30), (S[i][0], S[i][2] - .16), (S[i][0], S[i][2])]; R1 = [(0, S[i + 1][1]), (S[i + 1][0] * .72, S[i + 1][1] + .30), (S[i + 1][0], S[i + 1][2] - .16), (S[i + 1][0], S[i + 1][2])]
             for j in range(3):
-                shiny = i > n * .45 and j; c = ('#e9e4d6', '#8a3f1c' if shiny else '#a8764a', '#b5662e' if shiny else '#c08a58')[j]; q = [(s * R0[j][0], Y + R0[j][1], z[i]), (s * R1[j][0], Y + R1[j][1], z[i + 1]), (s * R1[j + 1][0], Y + R1[j + 1][1], z[i + 1]), (s * R0[j + 1][0], Y + R0[j + 1][1], z[i])]; m.quad(*(q if s < 0 else q[::-1]), c, gloss=.7 if shiny else .1)
+                shiny = i > n * .45 and j; c = ('#e9e4d6', '#8a3f1c' if shiny else '#a8764a', '#b5662e' if shiny else '#c08a58')[j]; q = [(s * R0[j][0], Y + R0[j][1], z[i]), (s * R1[j][0], Y + R1[j][1], z[i + 1]), (s * R1[j + 1][0], Y + R1[j + 1][1], z[i + 1]), (s * R0[j + 1][0], Y + R0[j + 1][1], z[i])]; m.quad(*(q if s < 0 else q[::-1]), c, gloss=.7 if shiny else .1, both=True)
         open_ = n * .22 < i < n * .62; a, b = S[i], S[i + 1]
         for s in (-1, 1):
-            w0 = .62 if open_ else 0; q = [(s * a[0] * w0, Y + a[2] + .03, z[i]), (s * a[0], Y + a[2], z[i]), (s * b[0], Y + b[2], z[i + 1]), (s * b[0] * w0, Y + b[2] + .03, z[i + 1])]; m.quad(*(q if s > 0 else q[::-1]), ('#7c3a1a', '#8f4a22')[i % 2], gloss=.6)
+            w0 = .62 if open_ else 0; q = [(s * a[0] * w0, Y + a[2] + .03, z[i]), (s * a[0], Y + a[2], z[i]), (s * b[0], Y + b[2], z[i + 1]), (s * b[0] * w0, Y + b[2] + .03, z[i + 1])]; m.quad(*(q if s > 0 else q[::-1]), ('#7c3a1a', '#8f4a22')[i % 2], gloss=.6, both=True)
     m.box(0, Y + .42, .55, 1.25, .28, .55, '#e6dfcd'); m.box(0, Y + .70, .86, 1.25, .42, .12, '#e6dfcd'); m.quad((.75, Y + .98, -.9), (-.75, Y + .98, -.9), (-.62, Y + 1.36, -.62), (.62, Y + 1.36, -.62), '#9fb4ba', gloss=.9, both=True)
     m.quad((S[0][0], Y + S[0][1], z[0]), (-S[0][0], Y + S[0][1], z[0]), (-S[0][0], Y + S[0][2], z[0]), (S[0][0], Y + S[0][2], z[0]), '#a8764a', both=True)
     for q in (-1.6, 1.5):
@@ -164,7 +164,7 @@ def arch(m, x, y, z, r, h, w, col, seg, dz):      # a round arch opening's stone
     for s in (-1, 1): m.box(x + s * (r + w / 2), y, z + dz / 2, w, h, dz, col)
     for i in range(seg):
         a, b = math.pi * i / seg, math.pi * (i + 1) / seg; P = lambda t, q: (x + math.cos(t) * q, y + h + math.sin(t) * q); c = rgb(col) * (1.06 if i % 2 else .92); (p0, q0), (p1, q1), (p2, q2), (p3, q3) = P(a, r), P(b, r), P(b, r + w), P(a, r + w)
-        m.quad((p0, q0, z), (p3, q3, z), (p2, q2, z), (p1, q1, z), c); m.quad((p1, q1, z), (p1, q1, z + dz), (p0, q0, z + dz), (p0, q0, z), c * .7)
+        m.quad((p0, q0, z), (p3, q3, z), (p2, q2, z), (p1, q1, z), c, both=True); m.quad((p1, q1, z), (p1, q1, z + dz), (p0, q0, z + dz), (p0, q0, z), c * .7, both=True)
 
 
 def tiles(m, a, b, c, d, n, k):      # a pitched roof a-b the eaves, c-d the ridge (c over b): courses of tiles, n along the slope, k across
@@ -222,7 +222,7 @@ def santuario(far):
 
 def lampione(far):      # a lakeside lamp: a slim cast-iron post, dark green, one lantern
     m = M(16); k = (8, 6, 4)[far]; G = '#26382f'; m.lathe(0, -.3, 0, [(.17, 0), (.17, .45), (.11, .52), (.09, .9), (.055, 1.0), (.045, 3.2), (.08, 3.26), (.04, 3.34)], k, G)
-    m.lathe(0, 3.34, 0, [(.10, 0), (.19, .42)], 4 if far else 6, '#ece2c4'); m.lathe(0, 3.76, 0, [(.24, 0), (.20, .05), (.05, .22), (.001, .34)], 6 if far < 2 else 4, G); return m
+    m.lathe(0, 3.34, 0, [(.001, 0), (.10, .004), (.19, .42)], 4 if far else 6, '#ece2c4'); m.lathe(0, 3.76, 0, [(.24, 0), (.20, .05), (.05, .22), (.001, .34)], 6 if far < 2 else 4, G); return m
 
 
 def sagrato(far):

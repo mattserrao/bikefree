@@ -40,7 +40,7 @@ def apply(S, api):
     # dry stone at the foot of the bank, on the climb and by the gardens; villa gardens by the lake and out of Bellagio
     gardens = [(1596, 1704, 'right', 6.6), (2560, 2700, 'right', 6.4), (3420, 3553, 'right', 6.2), (2750, 2960, 'left', 6.2), (9250, 9470, 'left', 6.2), (9700, 9900, 'right', 6.2), (4604, 4744, 'left', 6.4), (4604, 4744, 'right', 6.4), (4764, 5000, 'right', 6.2), (5060, 5330, 'left', 6.2), (9250, 9470, 'right', 6.2), (13010, 13120, 'left', 6.2)]
     for sd in ('left', 'right'):
-        for a, b in minus(WALLS['bank'][sd], STREETS + TOWN + [(0, 2060), (FIN - 420, END)] + [(q[0], q[1]) for q in gardens if q[2] == sd] + [tuple(q) for q in WALLS['drop'][sd] + WALLS['built'][sd]], 4):
+        for a, b in minus(WALLS['bank'][sd], STREETS + TOWN + [(0, 2060), (9062, 9100), (FIN - 420, END)] + [(q[0], q[1]) for q in gardens if q[2] == sd] + [tuple(q) for q in WALLS['drop'][sd] + WALLS['built'][sd]], 4):
             ms = along(a, b, sd, 5.6); P += [row('gh_secco_muretto', m, sd, 5.6) for m in ms]; P += [pier(m, sd, 5.6) for m in (ms[0] - 1.8, ms[-1] + 1.8)]
     for a, b in ((225, 1560), (1722, 2052)): ms = along(a, b, 'right', 6.1); P += [row('gh_secco_muretto', m, 'right', 6.1) for m in ms] + [pier(m, 'right', 6.1) for m in (ms[0] - 1.8, ms[-1] + 1.8)]      # at the foot of the cliff
     for a, b, sd, lat in [(a, b, sd, lat) for a0, b0, sd, lat in gardens for a, b in minus([(a0, b0)], WALLS['built'][sd], 1, 12)]:
@@ -67,6 +67,7 @@ def apply(S, api):
     S['placeReachM'] = {'gh_secco_muretto': 460, 'gh_giardino_muretto': 460, 'gh_siepe_muretto': 420, 'gh_cancello_muretto': 460, 'gh_pilastro': 420, 'gh_lampione': 420}
     # small finds: a launch being varnished by the water, chestnuts roasting at Guello, the old champions' bikes at the chapel
     P += [put('gh_sagrato', 3600, 'left', 15.2, scale=.52, clearM=15, keep=True, roadYM=.16), put('gh_barca', 3596, 'left', 12.4, rot=68, clearM=5, keep=True, roadYM=.17), put('it_gozzo', 3607, 'left', 13.5, rot=80, keep=True, roadYM=.17), put('it_gozzo', 3611, 'left', 14.2, rot=66, keep=True, roadYM=.17), put('gh_lampione', 3586, 'left', 8.2, keep=True, roadYM=.16)]
-    P += [put('gh_castagne', 9078, 'right', 6.9, clearM=3, keep=True), put('gh_castagne', FIN - 62, 'left', 9.5, clearM=3, keep=True), put('gh_bici', FIN + 26, 'left', 11.5, clearM=2, keep=True, yAbs=750.55)]
+    P += [put('gh_castagne', 9080, 'right', 6.2, clearM=3, keep=True), put('gh_castagne', FIN - 62, 'left', 9.5, clearM=3, keep=True), put('gh_bici', FIN + 26, 'left', 11.5, clearM=2, keep=True, yAbs=750.55)]
+    P[:] = [q for q in P if q['asset'] != 'it_ciclista']; P += [put('it_ciclista', 13421, 'left', 27, keep=True, yAbs=750.55), *[put('it_vaso', m, 'left', l, keep=True, yAbs=750.55) for m, l in ((13402, 38.5), (13412, 38.5), (13396, 16), (13440, 16))], *[put('it_tavolini', m, 'left', l, keep=True, yAbs=750.55) for m, l in ((13400, 31), (13400, 24))]]
     P.append(put('gh_sagrato', 13418, 'left', 24, rot=0, clearM=26, keep=True, yAbs=750.55))
     P.append({'yAbs': 750.53, 'asset': 'gh_santuario', 'lat': CHAPEL[0], 'lon': CHAPEL[1], 'pinned': True, 'rot': 62, 'clearM': 24, 'keep': True})
