@@ -14,7 +14,7 @@ export const APPALACHIA_KINDS = {
   hemlockdeep: ['spire', 25, 4.3, [.034, .062, .030]], redspruce: ['spire', 17, 2.5, [.030, .052, .028]],
   // on the high shoulders, kept low by the wind
   ridgeoak: ['wideoak', 9.5, 4.3, [.285, .110, .028]], ridgewine: ['wideoak', 8.5, 3.8, [.270, .056, .022]], ridgemaple: ['fullmaple', 9, 3.2, [.430, .060, .020]], ridgebirch: ['birch', 10, 2.7, [.560, .400, .050]], ridgegold: ['fullmaple', 10, 3.5, [.570, .265, .030]],
-  rhodotree: ['rhodo', 4.0, 2.7, [.040, .084, .032]], heathred: ['rhodo', 1.7, 1.7, [.330, .050, .026]], applefall: ['tierlow', 5.6, 3.3, [.250, .215, .048]],
+  rhodotree: ['rhodo', 3.7, 2.3, [.030, .064, .027]], heathred: ['rhodo', 1.25, 1.35, [.290, .056, .026]], applefall: ['tierlow', 5.6, 3.3, [.250, .215, .048]],
 };
 export const APPALACHIA_BARK = { fullmaple: ['#7b7166', '#463e36'], tulip: ['#8d857a', '#534b42'], wideoak: ['#6e655b', '#3b342d'], greyhall: ['#b3b3aa', '#85877e'], tierlow: ['#75695e', '#40372f'], rhodo: ['#8a7462', '#54443a'] };
 /** crowns drawn by trees.js' own clump grower */
@@ -24,5 +24,5 @@ export const APPALACHIA_CROWNS = {
   wideoak: { bare: .25, env: (t) => Math.sin(Math.PI * (.17 + .72 * t)) ** .58 * (.92 + .10 * Math.sin(t * 11)), clumps: 26, per: 44, spray: 'broad', size: .27, bend: .08, trunk: .026, flat: .78 },
   greyhall: { bare: .38, env: (t) => Math.sin(Math.PI * (.18 + .70 * t)) ** .7, clumps: 24, per: 44, spray: 'small', size: .28, bend: .03, trunk: .0165, flat: .72 },
   tierlow: { bare: .26, env: (t) => Math.sin(Math.PI * (.20 + .66 * t)) ** .6, clumps: 16, per: 42, spray: 'small', size: .30, bend: .12, trunk: .028, flat: .55 },
-  rhodo: { bare: .12, env: (t) => Math.sin(Math.PI * (.24 + .58 * t)) ** .45, clumps: 19, per: 50, spray: 'broad', size: .20, bend: .16, trunk: .022, flat: .74, stems: 4 },
+  rhodo: { bare: .14, env: (t) => Math.sin(Math.PI * (.24 + .58 * t)) ** .45 * (.86 + .16 * Math.sin(t * 17)), clumps: 15, per: 40, spray: 'broad', size: .25, bend: .20, trunk: .022, flat: .70, stems: 4 },
 };

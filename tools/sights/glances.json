@@ -474,9 +474,13 @@
   }
  ],
  "linncove": [
-  {"name":"Grandfather Mountain","fromM":160,"toM":460,"lat":36.1055,"lon":-81.818,"topM":1900,"maxDeg":16,"backM":9,"wideDeg":-18,"clearM":200,"easeM":90},
+  {"name":"Grandfather Mountain","fromM":160,"toM":460,"lat":36.1055,"lon":-81.818,"topM":1900,"maxDeg":16,"backM":9,"wideDeg":-18,"clearM":1500,"easeM":90},
+  {"name":"The bear in the apple tree","fromM":5185,"toM":5262,"lat":36.152408,"lon":-81.68613,"topM":3,"maxDeg":38,"backM":3,"clearM":0,"wideDeg":-14,"easeM":26},
+  {"name":"The manor at Moses Cone","fromM":5440,"toM":5730,"lat":36.150402,"lon":-81.692263,"topM":24,"maxDeg":26,"backM":5,"clearM":300,"wideDeg":-16,"easeM":70},
+  {"name":"Grandfather Mountain over Price Lake","fromM":10280,"toM":10680,"lat":36.100304,"lon":-81.797685,"topM":1920,"maxDeg":30,"backM":7,"clearM":1800,"wideDeg":-8,"easeM":90},
+  {"name":"The string band on the cabin porch","fromM":13455,"toM":13552,"lat":36.1299,"lon":-81.766312,"topM":4,"maxDeg":26,"backM":3,"clearM":0,"wideDeg":-14,"easeM":32},
   {"name":"Linn Cove Viaduct","fromM":19340,"toM":19800,"lat":36.0949,"lon":-81.8118,"topM":1332,"maxDeg":36,"backM":12,"wideDeg":-24,"clearM":260,"easeM":90},
-  {"name":"Linn Cove Viaduct","fromM":21040,"toM":21740,"lat":36.0949,"lon":-81.8118,"topM":1345,"maxDeg":62,"backM":14,"wideDeg":-26,"clearM":420,"easeM":110}
+  {"name":"Linn Cove Viaduct","fromM":21040,"toM":21740,"lat":36.0949,"lon":-81.8118,"topM":1345,"maxDeg":62,"backM":14,"wideDeg":-30,"clearM":420,"easeM":110}
  ],
  "lofoten": [
   {

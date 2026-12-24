@@ -12,6 +12,7 @@ S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float
 FOOT, MORE = 1420., .42                        # Grandfather: from this height up, this much more of what stands above it
 COVES = [(22982, 31, 40, 86), (23097, 27, 46, 98), (23208, 31, 40, 106), (22212, 18, 26, None), (21168, 16, 20, None), (21955, 14, 20, None), (20366, 13, 26, None), (20085, 11, 16, None)]      # ravines under the bridges: metre, how deep below the deck, half the width of its floor, the compass way it falls (None: square to the road)
 MANOR = (5830, -74)
+SEATS = [(13560, 18, 8, 17, .35), (5150, 40, 13, 26, 1.0)]      # level ground for the cabin, the barn: metre, right of the road, radius level, radius to where it ends, height over the road
 
 
 def higher(h, la, lo, k=MORE):
@@ -33,9 +34,11 @@ def shape(h, la, lo):
         o, rr, mm, ll, rd = out[near], r[near], m[near], lat[near], road[near]
         # the manor's lawn: nothing higher than the road between km 5.05 and the house, then a level seat for it
         on = S(5000, 5080, mm) * S(6040, 5960, mm) * S(-8, -16, ll) * S(-260, -190, ll); cap = rd - .5 - .012 * np.maximum(-ll - 10, 0); o = o + (np.minimum(o, cap) - o) * on
-        mx, my = w.xy(*MANOR); d = np.hypot(x[near] - mx, y[near] - my); top = w.ele(MANOR[0]) - 1.0; o = o + (top - o) * S(105, 52, d)
-        # Price Lake: the bank falls evenly from the road to just above the water
-        on = S(10140, 10230, mm) * S(11150, 11060, mm) * S(-5, -9, ll) * S(-210, -170, ll); bank = np.maximum(1031.5, rd - .5 - .20 * np.maximum(-ll - 6, 0)); o = o + (np.minimum(o, bank) - o) * on
+        mx, my = w.xy(*MANOR); d = np.hypot(x[near] - mx, y[near] - my); top = w.ele(MANOR[0]) - 1.0; o = o + (top - o) * S(110, 58, d)
+        # Price Lake reaches the road's foot: the marsh between them under water, an even bank down to it
+        on = S(10110, 10190, mm) * S(11110, 11030, mm) * S(-5, -9, ll) * S(-440, -400, ll); edge = np.where(rd > 1038, 31, 26); o = o - np.maximum(o - 1028.6, 0) * S(1047, 1043, o) * on * S(edge - 4, edge + 10, -ll)
+        bank = np.maximum(1031.0, rd - .5 - (rd - 1031.5) * S(8, edge, -ll)); o = o + (np.minimum(o, bank) - o) * on * (-ll < edge + 6)
+        for m0, l0, r0, r1, dy in SEATS: sx, sy = w.xy(m0, l0); d = np.hypot(x[near] - sx, y[near] - sy); o = o + (w.ele(m0) + dy - o) * S(r1, r0, d)
         out[near] = o
     return out
 
@@ -43,7 +46,15 @@ def shape(h, la, lo):
 def main():
     p = os.path.join(ROOT, 'routes/scenes/linncove-terrain.grid.bin.gz'); G = Grid(p)
     if NOTE in G.H.get('provenance', {}).get('edits', []): sys.exit('already shaped: build the grid and the far land again first')
-    G.each(shape); G.save(NOTE)
+    G.each(shape)
+    # the lake's own cells (20 m): Price Lake is number 2 in the grid's list
+    L = G.H['lakes']; ids = np.repeat(L['rle'][0::2], L['rle'][1::2]).reshape(L['ny'], L['nx']); H = G.H; J, I = np.mgrid[0:L['ny'], 0:L['nx']]; la = H['north'] - (J + .5) / L['ny'] * (H['north'] - H['south']); lo = H['west'] + (I + .5) / L['nx'] * (H['east'] - H['west'])
+    price = next(q['id'] for q in L['list'] if abs(q['lat'] - 36.13615) < .001 and abs(q['lon'] + 81.73447) < .001); r, m, lat, road = w.near(la, lo); box = (r < 440) & (lat < -24) & (m > 10120) & (m < 11100)
+    F = H['fine']; h = np.full(ids.shape, 9e3); jf, jg = la * 0, 0; jf = (H['north'] - la) / (H['north'] - H['south']) * (F['ny'] - 1); iF = (lo - H['west']) / (H['east'] - H['west']) * (F['nx'] - 1); B = F['block']; where = {k: n for n, k in enumerate(F['blocks'])}
+    for j, i in zip(*np.nonzero(box)):
+        a, b = int(jf[j, i]), int(iF[j, i]); k = where.get(a // B * F['bnx'] + b // B); h[j, i] = G.fine[k][a % B, b % B] if k is not None else 9e3
+    ids[box & (h < 1031.1)] = price; f = ids.ravel(); cut = np.r_[0, np.flatnonzero(np.diff(f)) + 1, len(f)]; L['rle'] = [int(v) for a, b in zip(cut, cut[1:]) for v in (f[a], b - a)]; print('Price Lake', int((ids == price).sum() * .04), 'ha')
+    G.save(NOTE)
     p = os.path.join(ROOT, 'routes/scenes/linncove-far.json'); F = json.load(open(p)); n, c = F['n'], F['cellM']; q = np.frombuffer(base64.b64decode(F['h']), '<u2').astype(float).reshape(n, n); k = w.kx / np.cos(np.radians((w.P[:, 0].min() + w.P[:, 0].max()) / 2)); J, I = np.mgrid[0:n, 0:n]; half = (n - 1) / 2
     la = F['center'][0] - (J - half) * c / k; lo = F['center'][1] + (I - half) * c / (k * np.cos(np.radians(F['center'][0]))); h = q + F['base']; new = higher(h, la, lo, .62); print('far land', round(h[(la > 36.07) & (la < 36.14) & (lo > -81.87) & (lo < -81.78)].max()), '→', round(new.max()))
     F['h'] = base64.b64encode(np.clip(np.round(new - F['base']), 0, 65535).astype('<u2').tobytes()).decode(); F['note'] += ' · ' + NOTE; json.dump(F, open(p, 'w'), separators=(',', ':'))

@@ -8,17 +8,20 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 from pittsburgh_kit import M, rgb
 from kit import lump, cards, pack, hexed, mix, SCALE      # Falls Creek's helpers (tools/falls/kit.py)
 
-WHITE, CREAM, SHADE, SLATE, SLATED, GLASS, GLASSL = '#f3f1ea', '#e6e2d6', '#cfcabc', '#6d7472', '#565d5c', '#2e3c46', '#55707e'
+WHITE, CREAM, SHADE, SLATE, SLATED, GLASS, GLASSL = '#f3f1ea', '#e6e2d6', '#cfcabc', '#59625f', '#434b49', '#2e3c46', '#55707e'
 LOG, LOGD, CHINK, SHAKE, SHAKED, STONE, STONED = '#8a6f55', '#5f4a38', '#d8cfbd', '#8f8475', '#6a6156', '#8f8b84', '#6b6862'
+GREENS = '#2f4a3c'
 RAIL, RAILD, GRAN, GRAND, LICH, HEATH = '#a59b8c', '#7b7164', '#9a978f', '#77746d', '#a9ab8f', '#8c3f26'
 hue = lambda a, b, k: hexed(mix(a, b, k))
 R01 = lambda k: (k * .6180339 + .137) % 1
 
 
-def window(m, x, y, z, w, h, far, face=-1, turn=0, frame=WHITE):      # on a wall facing −z (face −1) or +z; turn 1: on a wall facing x, face its side
+def window(m, x, y, z, w, h, far, face=-1, turn=0, frame=WHITE, shut=None):      # on a wall facing −z (face −1) or +z; turn 1: on a wall facing x, face its side
     e = .05; P = (lambda a, b, c: (x + a, y + b, z + face * c)) if not turn else (lambda a, b, c: (x + face * c, y + b, z + a)); f = -1 if (face < 0) != bool(turn) else 1
     q = lambda a0, a1, b0, b1, c, col, gl=0: m.quad(*([P(a1, b0, c), P(a0, b0, c), P(a0, b1, c), P(a1, b1, c)] if f > 0 else [P(a0, b0, c), P(a1, b0, c), P(a1, b1, c), P(a0, b1, c)][::1]), col, 0, gl, both=True)
     q(-w / 2 - .14, w / 2 + .14, -.14, h + .2, e * .5, frame); q(-w / 2, w / 2, 0, h, e, GLASS, .6)
+    if shut:
+        for s in (-1, 1): q(s * (w / 2 + .42) - .28, s * (w / 2 + .42) + .28, -.05, h + .05, e * .9, shut)
     if far == 0:
         q(-w / 2, w / 2, h * .52, h, e * 1.15, GLASSL, .5); q(-.035, .035, 0, h, e * 1.5, frame); q(-w / 2, w / 2, h * .49, h * .53, e * 1.6, frame)
         for k in (-.25, .25): q(w * k - .02, w * k + .02, h * .53, h, e * 1.5, frame)
@@ -46,7 +49,7 @@ def slope(m, a, b, c, d, col, dark, far, rows=9):      # a shingled roof plane a
 
 def manor(far):      # front −z: two tall storeys in white boards on a stone foot, a veranda round the front on paired columns, a bowed portico in the middle, a grey hipped roof with dormers and a railed deck, four chimneys
     m = M(4); W, D, H, G = 27., 15., 8.4, 1.3
-    m.box(0, -2.5, 0, W + .3, 2.5 + G, D + .3, STONE); m.box(0, G, 0, W, H, D, WHITE)
+    m.box(0, -2.5, 0, W + .3, 2.5 + G, D + .3, STONE); m.box(0, G, 0, W, H, D, '#ece8dd'); m.quad((W / 2, G, -D / 2 - .012), (-W / 2, G, -D / 2 - .012), (-W / 2, G + 3.9, -D / 2 - .012), (W / 2, G + 3.9, -D / 2 - .012), '#a9b0ae', both=True)      # (the wall under the veranda lies in its shade)
     if far == 0:
         for k in range(1, 24): y = G + H * k / 24; [m.box(0, y, sd * (D / 2 + .01), W + .03, .035, .03, SHADE) for sd in (-1, 1)]; [m.box(sd * (W / 2 + .01), y, 0, .03, .035, D + .03, SHADE) for sd in (-1, 1)]
     for sx in (-1, 1):
@@ -69,10 +72,10 @@ def manor(far):      # front −z: two tall storeys in white boards on a stone f
             zz = z + sd * .42; m.add([(x - w / 2 - .1, t, zz), (x + w / 2 + .1, t, zz), (x, t + 1.0, zz)], [(0, 0, sd)] * 3, rgb(WHITE), [0, 1, 2, 0, 2, 1])
     # windows: tall ones below, smaller above, on all four sides
     for sd in (-1, 1):
-        for x in (-11.2, -8.0, -4.9, 4.9, 8.0, 11.2): window(m, x, G + .75, sd * D / 2, 1.35, 2.5, far, sd); window(m, x, G + 5.0, sd * D / 2, 1.3, 2.0, far, sd)
+        for x in (-11.2, -8.0, -4.9, 4.9, 8.0, 11.2): window(m, x, G + .75, sd * (D / 2 + .015), 1.35, 2.5, far, sd, 0, WHITE, GREENS); window(m, x, G + 5.0, sd * D / 2, 1.3, 2.0, far, sd, 0, WHITE, GREENS)
         window(m, 0, G + 4.8, sd * D / 2, 2.7, 2.35, far, sd)
-        for z in (-5, -1.7, 1.7, 5): window(m, sd * W / 2, G + .75, z, 1.25, 2.4, far, sd, 1); window(m, sd * W / 2, G + 5.0, z, 1.25, 2.0, far, sd, 1)
-    window(m, 0, G + .05, -D / 2, 2.5, 3.1, far, -1); window(m, 0, G + .05, D / 2, 2.0, 2.9, far, 1)
+        for z in (-5, -1.7, 1.7, 5): window(m, sd * W / 2, G + .75, z, 1.25, 2.4, far, sd, 1, WHITE, GREENS); window(m, sd * W / 2, G + 5.0, z, 1.25, 2.0, far, sd, 1, WHITE, GREENS)
+    window(m, 0, G + .05, -D / 2 - .015, 2.5, 3.1, far, -1); window(m, 0, G + .05, D / 2, 2.0, 2.9, far, 1)
     # the veranda, 3.6 m deep, along the front; its middle bows forward on eight columns
     V, z0 = 3.7, -D / 2; m.box(0, G - .28, z0 - V / 2, W + 2.6, .28, V, SHADE); m.box(0, -2.5, z0 - V / 2, W + 2.2, 2.5 + G - .28, V - .3, STONED); hv = 3.9; yb = G + hv
     m.box(0, yb, z0 - V / 2, W + 3.0, .5, V + .5, WHITE); m.box(0, yb + .5, z0 - V / 2, W + 3.3, .14, V + .8, CREAM); xs = [-13.4, -12.3, -9.5, -8.4, -5.9, 5.9, 8.4, 9.5, 12.3, 13.4]
@@ -155,7 +158,7 @@ def boulder(kind):
     def f(far):
         m = M(5); s = (24, 14, 8)[far]
         if kind == 0: lump(m, (0, 1.5, 0), (3.6, 2.5, 2.7), 4, s, GRAN, LICH, .20, topfrom=.55); lump(m, (3.6, .5, .9), (1.6, 1.2, 1.3), 7, s, GRAND, LICH, .22, topfrom=.6); lump(m, (-3.2, .3, -1.0), (1.2, .9, 1.1), 10, s, GRAN, LICH, .22, topfrom=.6)
-        elif kind == 1: lump(m, (0, 2.4, 0), (2.4, 3.5, 2.2), 13, s, GRAN, LICH, .20, topfrom=.6); lump(m, (2.2, .9, -.5), (1.9, 1.7, 1.6), 16, s, GRAND, LICH, .22, topfrom=.6)
+        elif kind == 1: lump(m, (0, .9, 0), (3.1, 1.5, 2.3), 13, s, GRAND, LICH, .24, topfrom=.6); lump(m, (-.5, 2.35, .2), (2.3, 1.15, 1.8), 14, s, GRAN, LICH, .24, topfrom=.6); lump(m, (2.7, .5, -.7), (1.5, 1.0, 1.2), 16, s, GRAN, LICH, .24, topfrom=.6)
         else: [lump(m, (x, y, z), r, sd, max(6, s - 6), c, LICH, .22, topfrom=.6) for x, y, z, r, sd, c in ((0, .35, 0, (1.3, .85, 1.1), 19, GRAN), (1.7, .2, .5, (.8, .6, .7), 22, GRAND), (-1.5, .15, -.4, (.9, .55, .8), 25, GRAN), (.4, .1, 1.3, (.55, .42, .5), 28, GRAND))]
         return m
     return f
@@ -250,7 +253,7 @@ def hangglider(far):      # life.movers: a wide bent wing in red, white and gold
     s = (10, 7, 5)[far]; m.rod((0, -1.02, -.45), (0, -1.0, 1.15), .19, .12, s, '#2f5a8c'); m.ball(0, -1.0, -.66, .15, '#f2ede0', s); [m.rod((sd * .17, -1.0, -.38), (sd * .3, -1.33, -.36), .055, .045, 5, '#2f5a8c') for sd in (-1, 1)]; return m
 
 
-KIT = {'lc_manor': manor, 'lc_cabin': cabin, 'lc_worm': worm, 'lc_pastrail': pastrail, 'lc_boardwalk': boardwalk, 'lc_boulder': boulder(0), 'lc_boulderb': boulder(1), 'lc_stones': boulder(2), 'lc_canoe': canoe(True), 'lc_canoeb': canoe(False), 'lc_dock': dock, 'lc_beartree': beartree, 'lc_baskets': baskets}
+KIT = {'lc_manor': manor, 'lc_cabin': cabin, 'lc_worm': worm, 'lc_pastrail': pastrail, 'lc_boardwalk': boardwalk, 'lc_wornrocka': boulder(0), 'lc_wornrockb': boulder(1), 'lc_wornrockc': boulder(2), 'lc_canoe': canoe(True), 'lc_canoeb': canoe(False), 'lc_dock': dock, 'lc_beartree': beartree, 'lc_baskets': baskets}
 
 
 def write(path, kit, note):

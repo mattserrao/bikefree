@@ -12,4 +12,6 @@ def apply(S, api):
         elif q['fromM'] >= 20000: n = max(2, round((q['toM'] - q['fromM']) / 48)); q.update(style='haunch', piers=piers(q['fromM'], q['toM'], n), girder={'midM': 1.9, 'pierM': 3.0, 'wideM': 10.4, 'footM': 4.6})
     S['bridgeColors'] = {'structure': '#b3aca0', 'rail': '#8f8a82'}
     # the trees stand back wherever the viaduct or the mountain is to be seen
-    S['viewLanes'] += [{'fromM': 22860, 'toM': 23330, 'widthM': 70}, {'fromM': 19300, 'toM': 19860, 'widthM': 60}, {'fromM': 20960, 'toM': 21800, 'widthM': 75}]
+    S['viewLanes'] += [{'fromM': 22860, 'toM': 23330, 'widthM': 70}, {'fromM': 19300, 'toM': 19860, 'widthM': 60}, {'fromM': 20960, 'toM': 21800, 'widthM': 60}]
+    # the finish looks back at it: out over the slope, 22 m up, the whole curve and the mountain behind
+    S['finishView'].update(coastM=30, side='left', turnDeg=30, bearingDeg=24, pushM=34, liftM=22, pitchDeg=-7, arcM=16, arcUpM=6, swingS=5, holdS=6)

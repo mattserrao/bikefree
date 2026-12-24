@@ -27,7 +27,7 @@ def linncove():
         sights=[sight('Linn Cove Viaduct', 36.0949, -81.8118, topM=1332, wideM=380), sight('Grandfather Mountain', 36.1022, -81.8220, 1795, 2600), sight('Moses Cone Manor', 36.1504, -81.6922, heightM=26, wideM=42), sight('Price Lake', 36.1375, -81.7345, heightM=2, wideM=500)], sun=(12, 112))
     S['biome'] = 'forest'; S['treelineM'] = 9000; S['season'] = 'fall'
     S['sound'] = {'note': 'crows over the fog, leaves underfoot, a creek under the stone bridges, wind round the granite', 'base': {'woods': .4, 'open': .3}}
-    S['places'].update(buildingsM=300, trimM=5.4); S['terrainBuild'].update(padM=8000, minLakeHa=.5)
+    S['places'].update(buildingsM=300, trimM=5.4, none=[[36.0893, -81.8135, 260]]); S['terrainBuild'].update(padM=8000, minLakeHa=.5)
     S['osm'].update(corridorM=2600)
     BR.plant(S, [{'maxM': 1120, 'mix': {'elm': .28, 'sugar': .26, 'redoak': .18, 'late': .10, 'scarlet': .08, 'ahemlock': .10}}, {'maxM': 1245, 'mix': {'sugar': .30, 'late': .16, 'elm': .14, 'scarlet': .14, 'redoak': .15, 'ahemlock': .11}},
                  {'mix': {'pinoak': .36, 'tupelo': .20, 'ginkgo': .16, 'plane': .18, 'ahemlock': .10}}], {'sugar': .5, 'redoak': .3, 'scarlet': .2}, {'sugar': .3, 'elm': .25, 'redoak': .25, 'scarlet': .2}, {'ahemlock': 1}, forestDensity=.8)
@@ -38,7 +38,7 @@ def linncove():
     S['bridges'] = [{'fromM': a, 'toM': b} for a, b in LC.BRIDGES]; S['bridgeColors'] = {'structure': '#a9a59c', 'rail': '#a39d92'}
     S['buildingKit'] = kit([{'preset': 'northeast'}]); S['homes'] = {'set': 'northeast', 'map': True, 'seed': 41}; S['frontRow'] = {'sets': []}
     S['paving'] = []; S['lookouts'] = []; S['viewLanes'] = []; S['treeRows'] = []; S['boards'] = []
-    S['raceDay'] = BR.race(FIN, END, [(0, 122, .5, 2, .88, 'Thunder Hill'), (FIN - 122, END, 1.0, 2, .95, 'Finish')], ['LINN COVE'], 40101)
+    S['raceDay'] = BR.race(FIN, END, [(0, 122, .5, 2, .88, 'Thunder Hill'), (FIN - 74, END, 1.2, 3, .97, 'Finish')], ['LINN COVE'], 40101)
     S['preview'] = {'positionM': LC.LINN[0] + 40, 'camera': 'chase'}
     return LC.dress(S, dict(put=put, R=R, END=END, FIN=FIN, BR=BR))
 
