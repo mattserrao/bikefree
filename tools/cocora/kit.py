@@ -106,6 +106,18 @@ def caminantes(far):      # two walkers with their packs, one pointing up at the
     m.rod((.78, 0, -.12), (.76, 1.2, -.1), .014, .016, 5, WOOD); return m
 
 
+def foto(far):      # a mother taking a picture of the palms, her child on tiptoe beside her
+    m = M(7); person(m, -.3, 0, far, shirt='#d9566b', legs='#3a4560', hat=CREAM, face=math.pi - .5, arms=((.12, 1.58, -.36), (-.12, 1.58, -.36))); k = len(m.V); person(m, .62, .1, far, shirt='#f0c63c', legs='#4d7a55', hat='#d8584a', face=math.pi + .3, arms=((.34, 1.9, -.16), (-.30, .9, -.1)))
+    for i in range(k, len(m.V)): m.V[i] = np.array([.62 + (m.V[i][0] - .62) * .68, m.V[i][1] * .68, .1 + (m.V[i][2] - .1) * .68])
+    return m
+
+
+def tinto(far):      # two farmers at a small table with their coffee, a third with his mule at the rail
+    m = M(8); s = (12, 8, 5)[far]; m.lathe(0, 0, 0, [(.22, 0), (.05, .04), (.05, .68), (.42, .70), (.42, .74), (.01, .745)], s, '#c8452f'); [m.lathe(x, .745, z, [(.045, 0), (.05, .08), (.03, .085)], 6, '#f4efe2') for x, z in ((-.18, -.05), (.17, .1))]
+    for x, f, c, r in ((-.95, -1.5, '#e8e0cc', ('#7c5a3a', '#dccb9e')), (.95, 1.5, '#8fb0c8', None)): m.box(x, 0, 0, .42, .45, .42, WOOD); person(m, x, 0, far, shirt=c, legs='#4a4438', ruana=r, sit=True, face=f, arms=((.2, 1.18, -.4), (-.22, .92, -.3)))
+    m.rod((2.0, 0, .3), (2.0, 1.1, .3), .05, .05, s // 2 + 1, CANE); m.rod((3.6, 0, .3), (3.6, 1.1, .3), .05, .05, s // 2 + 1, CANE); m.rod((1.8, 1.05, .3), (3.8, 1.05, .3), .045, .045, s // 2 + 1, CANE); mule(m, 3.1, 1.0, far, '#7a553c', 'sacks'); return m
+
+
 def vivero(far):      # a nursery: young wax palms in rows under a strip of shade cloth, a woman watering them
     m = M(6); s = (8, 6, 4)[far]; R = np.random.default_rng(6); W, D = 7.2, 4.2
     for x in (-W / 2, 0, W / 2):
@@ -124,7 +136,7 @@ def vivero(far):      # a nursery: young wax palms in rows under a strip of shad
     return m
 
 
-KIT = {'cc_arriero': arriero, 'cc_lechero': lechero, 'cc_mirador': mirador, 'cc_sendero': sendero, 'cc_caminantes': caminantes, 'cc_vivero': vivero}
+KIT = {'cc_arriero': arriero, 'cc_lechero': lechero, 'cc_mirador': mirador, 'cc_sendero': sendero, 'cc_caminantes': caminantes, 'cc_foto': foto, 'cc_tinto': tinto, 'cc_vivero': vivero}
 
 if __name__ == '__main__':
     A = {}
