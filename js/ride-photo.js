@@ -14,15 +14,7 @@ const OAKLAND = [
   { atM: 2060, name: 'The skyline from the Warhol Bridge' },
   { atM: 25, name: 'The great tree, PPG Place' },
 ];
-const CHRISTMAS = [
-  { finish: true, name: 'The great tree, PPG Place' },
-  { atM: 28850, name: 'The Christmas market' },
-  { atM: 17100, name: 'East Carson Street' },
-  { atM: 4080, name: 'West End Bridge' },
-  { atM: 1180, name: 'Clemente Bridge' },
-  { atM: 20, name: 'The great tree, PPG Place' },
-];
-export const SPOTS = { pghoakland: OAKLAND, pghchristmas: CHRISTMAS };
+export const SPOTS = { pghoakland: OAKLAND };
 
 /** A route's views, best first, or null. */
 export const spotsOf = (route) => (route && SPOTS[route.base?.id || route.id]) || null;
