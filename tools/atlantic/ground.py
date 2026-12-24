@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""The Atlantic Road's land (the owner, 23 Dec 2026: "lower the fields and add inlets"; the great bridge higher and seen from the side):
+the fields fall to the sea, three invented inlets reach towards the road, and open water lies under the whole of the great bridge, its piers on skerries the swell breaks on.
+    python3 tools/atlantic/ground.py      starts from the grid as it was at BASE (git), so it can be run again"""
+import math, os, subprocess, sys
+import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from sea_slope import run, Way, ease, ROOT
+from citylib.grid_edit import Grid
+BASE, FILE = '7e1da331', 'routes/scenes/atlantic-terrain.grid.bin.gz'
+
+s = lambda a, b, fall, floor=1.3, **o: dict(fromM=a, toM=b, fall=fall, floorM=floor, **{'startM': 11, 'reachM': 1900, **o})
+SLOPES = [s(2500, 4750, .05), s(4300, 5450, .04, startM=14), s(5900, 9000, .055), s(8800, 11650, .085),
+          s(12650, 14980, .13, side='right', reachM=520), s(15000, 15700, .10, side='right', reachM=420), s(16250, 16800, .10, reachM=700),
+          s(19120, 19400, .22, .9, startM=7, reachM=260, easeM=40), s(19230, 19400, .2, .9, startM=7, reachM=260, easeM=40, side='right')]
+# the inlets, as (metres along, metres left of the road) from the open sea inwards: → width there, width at the mouth, bed
+INLETS = [([(3080, 250), (3420, 215), (3760, 165)][::-1], 80, 130, -3), ([(4850, 165), (4870, 420), (4960, 800), (5020, 1250), (5000, 1750)], 95, 420, -4), ([(10930, 165), (10880, 300), (10740, 560), (10480, 950)], 130, 460, -4)]
+PIERS = [19430, 19478, 19525, 19650, 19698, 19742]      # (bridge.py stands on the same)
+STRAIT = (19392, 19778)
+
+
+def strait(W):
+    """Under the great bridge: deep water, whatever the survey says; a skerry at every pier's foot."""
+    P = [(W.q[W.i(m)], 11 if m in (19525, 19650) else 8) for m in PIERS]
+    def fn(h, la, lo):
+        o = np.array(h, float).ravel(); la, lo = np.broadcast_to(la, np.shape(h)).ravel(), np.broadcast_to(lo, np.shape(h)).ravel(); r, m, side, _ = W.near(la, lo)
+        k = ease((m - STRAIT[0]) / 22) * ease((STRAIT[1] - m) / 22) * ease((150 - r) / 60); o = np.where(k > 0, np.minimum(o, o * (1 - k) - 9 * k), o)
+        q = np.c_[lo * W.kx, la * (6378137 * math.pi / 180)]
+        for p, rad in P: d = np.hypot(*(q - p).T); w = d < rad + 40; o[w] = np.maximum(o[w], .9 - np.maximum(d[w] - rad, 0) * .42)
+        return o.reshape(np.shape(h))
+    return fn
+
+
+if __name__ == '__main__':
+    open(os.path.join(ROOT, FILE), 'wb').write(subprocess.run(['git', 'show', f'{BASE}:{FILE}'], cwd=ROOT, capture_output=True, check=True).stdout)
+    W = Way('atlantic'); run('atlantic', SLOPES, [], [([W.at(m, -q) for m, q in L], a, b, bed) for L, a, b, bed in INLETS]); G = Grid(os.path.join(ROOT, FILE)); G.each(strait(W)); G.save('tools/atlantic/ground.py')

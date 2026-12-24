@@ -1461,7 +1461,7 @@
     "name": "Atlantic Road",
     "park": "Hustadvika → Storseisundet Bridge → Averøy, Møre og Romsdal, Norway",
     "km": 23.4,
-    "climbM": 110,
+    "climbM": 116,
     "file": "routes/parks/atlantic.gpx",
     "oneWay": true,
     "stops": [
@@ -1488,10 +1488,10 @@
     ],
     "stats": {
       "total": 46860,
-      "ascent": 226.62020061945117,
+      "ascent": 239.59340850768092,
       "turnS": 23430,
       "oneWay": {
-        "ascent": 109.68156083123863
+        "ascent": 116.1681647753535
       },
       "stageRoute": true
     },

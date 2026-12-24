@@ -7,6 +7,7 @@
 import * as THREE from '../../../../vendor/three.js';
 import { decorateSceneryMaterial } from '../materials/surfaces.js';
 import { ROAD_WIDTH } from '../core/road-frame.js';
+import { girderParts } from './box-girder.js';
 
 const DECK_HALF = ROAD_WIDTH / 2 + 1.7;   // road + walkway
 const RIB = 3.0;                           // ribs either side of the centre line
@@ -17,7 +18,7 @@ export class ArchBridges {
     this.L = landscape;
     this.boxes = [];       // [matrix] concrete
     this.rails = [];       // [matrix] parapet
-    for (const b of landscape.bridges) if (!b.style || b.style === 'quay' || b.style === 'haunch') this._bridge(b);   // ([greece] 'quay': the slab alone, deep, with no parapets or piers) styled ones (the Triple Arches) are built elsewhere
+    for (const b of landscape.bridges) if (!b.girder && (!b.style || b.style === 'quay' || b.style === 'haunch')) this._bridge(b);   // ([greece] 'quay': the slab alone, deep, with no parapets or piers) styled ones (the Triple Arches) are built elsewhere
     const unit = new THREE.BoxGeometry(1, 1, 1);
     this.geometry = unit;
     // a scene can dress them in its own stone (Glacier: rubble masonry)
@@ -30,6 +31,8 @@ export class ArchBridges {
       mesh.instanceMatrix.needsUpdate = true; mesh.castShadow = mesh.receiveShadow = true; mesh.name = name;
       mesh.computeBoundingSphere(); this.group.add(mesh);
     }
+    // [atlantic treatment] a bridge with a "girder": cast in one curve (structures/box-girder.js)
+    for (const b of landscape.bridges) if (b.girder) { const q = girderParts(b, { frameAt: (m) => this.L.frameAt(m), ground: (x, z) => this.L.baseHeight(x, z) }); for (const [g, m, name] of [[q.deck, this.concrete, 'Bridge structure cast'], [q.rails, this.railMaterial, 'Bridge parapets steel']]) { const mesh = new THREE.Mesh(g, m); mesh.castShadow = mesh.receiveShadow = true; mesh.name = name; this.group.add(mesh); } }
   }
 
   // A box from a to b (centre line), w wide (across), h tall (perpendicular), in the vertical plane of `right`.
@@ -159,7 +162,7 @@ export class ArchBridges {
 
   dispose() {
     this.group.removeFromParent();
-    this.group.children.forEach((m) => m.dispose());
+    this.group.children.forEach((m) => (m.dispose ? m.dispose() : m.geometry.dispose()));
     this.geometry.dispose(); this.concrete.dispose(); this.railMaterial.dispose();
   }
 }
