@@ -19,7 +19,7 @@ GREEN = ['#3f6a4a', '#4a7a6a', '#6a4a34', '#54707a', '#3d5a48']; TILE = ['#b8694
 
 
 VIEW = (23150, 130)      # (what the finish looks at: from this metre, this way)
-def in_view(la, lo, wide=44, far=230): d, a = W.off(la, lo, VIEW[0]); a = (a + W.head(VIEW[0]) - VIEW[1] + 180) % 360 - 180; return 18 < d < far and abs(a) < wide
+def in_view(la, lo, wide=44, far=230): d, a = W.off(la, lo, VIEW[0]); a = (a + W.head(VIEW[0]) - VIEW[1] + 180) % 360 - 180; return 7 < d < far and abs(a) < wide
 
 
 def buildings():

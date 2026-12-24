@@ -28,6 +28,8 @@ def apply(S, api):
     p = os.path.join(HERE, 'lights.json')
     if not os.environ.get('BIKEFREE_OFFLINE') or not os.path.exists(p): json.dump(lights(), open(p, 'w'), separators=(',', ':'))
     S['coastLights'] = {'fromM': 20400, 'fullM': 22900, 'points': json.load(open(p)), 'sizeM': .8, 'k': 1.5}
+    for q in S['raceDay']['crowd']: q['perM'] = {1.2: .82, .8: .72}.get(q['perM'], q['perM'])      # (as full to the eye, a third fewer: the heaviest thing at the finish)
+    S['oldTown'].update(thinShadow=True)
     S['niches'] = [{'atM': q['atM'], 'side': q['side'], 'halfM': 12.6, 'deepM': 21.5} for q in P if q['asset'].startswith('am_villa')]
     S['oldTown']['stretches'][-1]['gaps'] = [[23008, 23062, 'left']]      # (open towards the gulf at the finish)
     # the finish looks over Ravello's garden to the gulf: the terrace stands below the last houses, a wedding on it
