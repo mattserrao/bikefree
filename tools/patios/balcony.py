@@ -23,6 +23,8 @@ def apply(S, api):
     CB['far'] = {'file': FAR, 'kind': 'co-offices', 'storeys': [12, 30], 'floorM': 3.3, 'maxBlocks': 400}; CB['open'] = [{'fromM': 2330, 'toM': 3470, 'side': 'left', 'outM': 120}]
     # the towers that stood in the view, and the old look-outs' own things
     S['place'] = [p for p in S['place'] if not p['asset'].startswith('pk_torre') and not ('atM' in p and 2300 < p['atM'] < 3480)]
+    for p in S['place']:
+        if p['asset'].startswith('pk_ciudad'): p['y'] = 11      # (the plain that phones draw lies some metres over the surveyed one: the streets were under it)
     it = lambda a, m, sd, lat, **o: items.append({'asset': a, 'atM': m, 'side': 'left' if sd < 0 else 'right', 'lat': lat, 'r': .5, 'keep': True, **o})
     # railings along the open side, on the terrace's edge
     for a, b, lat in ((2648, 2788, 7.35), (2862, 3004, 13.1), (3222, 3318, 7.15), (3334, 3424, 13.1)):
