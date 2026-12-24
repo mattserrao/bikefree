@@ -4149,13 +4149,22 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.60.0 — Flemish Ardennes, the Pittsburgh treatment (branch `treat-flanders-test`, 24 Dec)
+## v1.61.0 — Flemish Ardennes, the Pittsburgh treatment (branch `treat-flanders-test`, 24 Dec)
 - [x] Flemish houses in Oudenaarde and four villages, white farms on the hills, spires; mist on the river, a clear day, low gold at the finish before the town hall (`tools/flanders/`, `models/flanders/`, home set `eastflanders`, old-town regions `vlaanderen` and `vlaamsdorp`)
 - [x] Kwaremont, Paterberg with its windmill, the Koppenberg as a sunken lane with its crowd, the bluebell wood, Taaienberg; crop fields, hops, orchards in blossom, a water mill, barges, a giant bicycle
 - [x] Shared, only where a scene asks: `ground.fields` (engine/land-fields.js), `sunkLanes`, `fanSmoke`, `raceDay.bankM`, `homes.yardWalls`, `kerb: false` on an old-town stretch, tree `pollard`, `tools/drop_houses.py`
 - [ ] Ride it on the Mac and a phone: frame rate, crowds and glances in motion
 - [ ] Plainest stretches: km 2–5 and 28.5–30; the white gable at km 28.5
 - [ ] Every route: a `raceDay` crowd whose length divides by 6 m shows nobody; `ride_check` does not see `homes`
+## v1.60.0 — Milford Road, the Pittsburgh treatment (branch `treat-milford-test`, 24 Dec)
+
+- Asked: real rainforest and a boulder valley before the tunnel; clean trees over exact species. Chosen: mist, then sun after the tunnel. Distance, climbs, segments, race rules and the shape of the mountains are unchanged
+- Forest: own trees (`js/engine/rain-trees.js`): mossy beech, rimu, tall ferns, small trees underneath. Boulder fields (`js/engine/talus.js`), bigger waterfalls (`js/engine/wall-falls.js`), streams with natural edges (`streams[].wild`)
+- Homer Tunnel: rough rock, dark inside, out into the light with the crowd (`tunnels[].hewn`, `js/engine/bore-light.js`)
+- Shared parts are off unless a route asks: Going-to-the-Sun (3 places) and Aoraki (2 places) look the same as on main
+- Review agent 18/30 before its fixes; the builder's own score after them 27/30. Heaviest view measured, with shadows: 296 draws, 2.6 M triangles
+- Left: 1.4 km without anything big beside the road (1.2 km of it is the tunnel); Mitre Peak shows only near the start. Not checked: real frame rate, motion by eye, a real phone
+- Shared faults found, not fixed: the kea model (`nz_kea`) lies in pieces, also on Aoraki; the photo tool and `ride_cost` can shoot before the undergrowth is in; the engine hides a stream whose name holds "forest"
 
 ## v1.59.0 — Hanoi, the Pittsburgh treatment (branch `treat-hanoi-test`, 23 Dec)
 - [x] The lakes, which were grass: Hoàn Kiếm, Trúc Bạch and West Lake; lantern light from start to finish; a wet road from kerb to kerb with its side streets (`tools/hanoi/`, `models/hanoi/`)
