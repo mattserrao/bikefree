@@ -1,0 +1,1 @@
+"""[paine treatment, 24 Dec 2026] Torres del Paine's own parts, called at the end of paine() in tools/patagonia_scenes.py: each file has apply(S, api). The mountains: massif.py (their shape), ground.py (the land under them), kit.py (the models)."""

@@ -92,7 +92,7 @@ push and pull request. Locally:
 
 | Command | Checks |
 | --- | --- |
-| `npm test` | the unit tests, the generated-files checks, the Python tests in `tools/tests` (the numpy / scipy / Pillow ones skip without the packages) and, where Chrome is installed, one real guard still (`BF_SKIP_BROWSER=1` skips it) |
+| `npm test` | the unit tests, the generated-files checks, the Python tests in `tools/tests` (the numpy / scipy / Pillow ones skip without the packages); no browser needed |
 | `npm run check` | the generated files are current |
 | `npm run guard -- record tools/.cache/guard/before` (old code), `… record tools/.cache/guard/after` (new code), then `npm run guard -- compare tools/.cache/guard/before tools/.cache/guard/after` | the refactor guard: fixed shots on every route and graph map with a frozen clock and seeded random; route stills pixel for pixel plus every object's fingerprint, graph maps within a tolerance. Add route or map ids after the folder to record only those |
 | `npm run qc:map -- <map> [--frozen]`, `npm run qc:all -- <map or route …>` | visual QC (`tools/qc_map.mjs`, `tools/qc.mjs`); evidence in `tools/.cache/qc/<map>`. `--frozen`: seeded, frozen clock, moving life hidden, for comparable runs |

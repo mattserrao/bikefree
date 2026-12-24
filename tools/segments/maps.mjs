@@ -89,28 +89,9 @@ export function ownNames(list) {
 
 export const MAPS = {
   // ---------- Graph maps ----------
-  // [pittsburgh, 21 Dec 2026] the Christmas lap that took the free-ride PGH map's place: the way up to Grandview and three more hills, two straights, the bridges and the market
-  pghchristmas: {
-    kind: 'scene', name: 'Pittsburgh', banner: US, retired: 'retired-pgh.json',
-    climbs: [{ name: 'McArdle Roadway', sub: 'Mount Washington', fromM: 7050, toM: 8820, slackM: 60, minGain: 80, minAvg: 4 }, { name: 'Oneida Street', sub: 'to Grandview', fromM: 9640, toM: 10000, slackM: 60, minGain: 18, minAvg: 4 },
-      { name: 'Arlington Avenue', sub: 'South Side Slopes', fromM: 13850, toM: 14420, slackM: 60, minGain: 18, minAvg: 3 }, { name: 'Fifth Avenue', sub: 'from the Birmingham Bridge to Oakland', fromM: 18000, toM: 19500, slackM: 60, minGain: 30, minAvg: 2 }],
-    sprints: [{ name: 'West Carson Street', sub: 'along the Ohio', a: 5800, b: 6300, lengthM: 500, maxAvg: 2.5 }, { name: 'Penn Avenue', sub: 'the Strip', a: 26500, b: 27100, lengthM: 500, maxAvg: 2.5 }],
-    achievements(ctx) {
-      const A = [], { sets } = ctx, at = (list, r) => list.map(([id, name, m]) => ctx.atPoint(id, name, m, r));
-      sets.bridges = at([['clemente', 'Roberto Clemente Bridge', 1310], ['westend', 'West End Bridge', 4000], ['birmingham', 'Birmingham Bridge', 18070], ['bloomfield', 'Bloomfield Bridge', 22820]], 60);
-      sets.lights = at([['tree', 'The great tree on the plaza', 60], ['market', 'The Christmas market', 28985], ['point', 'The tree of light at the Point', 500], ['ballpark', 'The ballpark', 1800], ['grandview', 'Grandview Avenue', 11000], ['carson', 'East Carson Street', 17200], ['oakland', 'Oakland', 20200], ['strip', 'The Strip', 27200]], 90);
-      sets.finish = [ctx.atPoint('finish', 'The line under the great tree', 60, 45)]; sets.grandview = [ctx.atPoint('view', 'Grandview Avenue', 11000, 70)];
-      A.push({ id: 'stage', name: 'Light-Up Night', description: 'Ride the whole Christmas lap of Pittsburgh in one ride (28.5 km)', icon: 'distance', criteria: { type: 'distance', km: 28.5, scope: 'ride' } });
-      A.push({ id: 'bridges', name: 'Four bridges', description: 'Cross the Allegheny, the Ohio, the Monongahela and Bloomfield’s ravine in one ride', icon: 'bridge', criteria: oneRide(visit('bridges')) });
-      A.push({ id: 'grandview', name: 'Grandview', description: 'Ride up to the view over the city', icon: 'view', criteria: visit('grandview') });
-      A.push({ id: 'lights', name: 'Every light in town', description: `Ride past all ${sets.lights.length} of the city’s Christmas sights`, icon: 'landmark', criteria: visit('lights') });
-      return [...A, ...standardAchievements(ctx, { name: 'Pittsburgh', ride: 58, total: [100, 500], allKoms: 'Steel legs', allSprints: 'Pittsburgh sprinter' })];
-    },
-  },
-
   // [pittsburgh showcase, 22 Dec 2026] the second lap, out to Oakland and through Phipps: the way up Forbes, Carson Street flat out, two campuses, the glass rooms, four bridges
   pghoakland: {
-    kind: 'scene', name: 'Pittsburgh: Oakland', banner: US,
+    kind: 'scene', name: 'Pittsburgh: Oakland', banner: US, retired: 'retired-pgh.json',
     climbs: [{ name: 'Forbes Avenue', sub: 'up to Oakland', fromM: 5650, toM: 6720, slackM: 80, minGain: 28, minAvg: 2.5 }],
     sprints: [{ name: 'East Carson Street', sub: 'the South Side', a: 15300, b: 16300, lengthM: 500, maxAvg: 2 },
       // (arch: false: timed, with no gantry of its own over the road — the glass rooms' doors and the bridge's portals stand there)
