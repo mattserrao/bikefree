@@ -45,15 +45,21 @@ def platz(far):
     return m
 
 
-def zwoelf(far):      # bend 12's number, as high as two riders, cut into the wall: blue in the depth, its upper edges in shade
-    from kit import glyphs
-    m = M(2); C = 19004; f = frame(C); out = 4.62; P = glyphs('12', 3.0); foot = 1.5
-    def put(c, col, deep): 
-        V = [f(C + p[0], -SIDE * -1 * (out + deep + .035 * (foot + p[1])), foot + p[1]) for p in c]; n = np.cross(V[1] - V[0], V[2] - V[0]); n /= np.linalg.norm(n) + 1e-9; mid = f(C, 0, foot + 1.5) - V[0]; V = V if n @ mid > 0 else V[::-1]; n = n if n @ mid > 0 else -n; m.add(V, [n] * 3, rgb(col), [0, 1, 2])
-    for c in P * (1 if SIDE > 0 else 1): put(c, '#5f7f9e', -.05)
-    for c in P: put([(p[0] - .07, p[1] + .08) for p in c], '#3f5d7c', -.03)
+BR = 15010      # the meltwater bridge between bends 7 and 8
+
+
+def bruecke(far):      # two parapets of hewn stone that follow the road, an arch's ring on the valley's side
+    import __main__ as kit; beam, STONEL, STONED = kit.beam, kit.STONEL, kit.STONED
+    m = M(3); f = frame(BR); n = (11, 6, 3)[far]; L = 11.
+    for sg in (-1, 1):
+        for i in range(n):
+            a, b = BR - L + 2 * L * i / n, BR - L + 2 * L * (i + 1) / n; beam(m, f(a, sg * 4.35, .28), f(b, sg * 4.35, .28), .50, 1.55, STONE if i % 2 else '#878982'); beam(m, f(a - .03, sg * 4.35, 1.10), f(b + .03, sg * 4.35, 1.10), .68, .18, STONEL)
+        for e in (-L, L): p = f(BR + e, sg * 4.35, -.6); m.box(*p, .8, 1.95, .8, STONE)
+        if far < 2:
+            V = [f(BR + math.cos(t) * 3.4, sg * 4.66, -3.6 + math.sin(t) * 3.0) for t in np.linspace(0, math.pi, 13)]
+            for a, b in zip(V, V[1:]): beam(m, a, b, .16, .5, STONEL)
+            for j in range(12): q = [V[j], V[j + 1], V[j + 1] * (1, 0, 1) + (0, f(BR, 0, -4.2)[1], 0), V[j] * (1, 0, 1) + (0, f(BR, 0, -4.2)[1], 0)]; m.quad(*q, '#2c3236', both=True)
     return m
 
 
-SIDE = 1
-KIT = {'gk_platz': platz}
+KIT = {'gk_platz': platz, 'gk_bruecke': bruecke}

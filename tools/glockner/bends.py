@@ -26,7 +26,7 @@ def apply(S, api):
     # 3  Piffalm: a hut, milk cans, the herd
     put(3, 'al_stadel', 6, 19, 0, .05); put(3, 'gk_kannen', -1, 13, 6); S.setdefault('herdSpots', []).append({'atM': KEHREN[2] - 15, 'side': OUT[3], 'lat': 17, 'kind': ['brownSwiss'], 'count': 6, 'spreadM': 8, 'walk': .2, 'scale': 1.1})
     # 4  white water down the rock behind it
-    la, lo = way.at(KEHREN[3] + 14, -21); S['mountainRoad']['waterfalls'].append({'name': 'Bend 4', 'lat': la, 'lon': lo, 'upM': 48, 'downM': 9, 'widthM': 5.5, 'wetM': 10, 'bold': 1, 'liftM': 1})
+    la, lo = way.at(KEHREN[3] + 14, -21); S['mountainRoad']['waterfalls'].append({'name': 'Bend 4', 'lat': la, 'lon': lo, 'upM': 48, 'downM': 12, 'widthM': 3.4, 'wetM': 10, 'bold': 1, 'liftM': 1})
     # 5  a terrace over the valley, a telescope
     put(5, 'gk_terrasse', 0, 12.2, 0, .05); S['roadsidePeople'].append({'atM': KEHREN[4] - 11, 'side': OUT[5], 'lat': 9.6, 'count': 2, 'pose': 'cheer', 'face': 'road'})
     # 6  a slope of alpine roses, marmots in it

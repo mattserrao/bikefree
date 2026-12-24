@@ -336,6 +336,60 @@
    "easeM": 90
   }
  ],
+ "glockner": [
+  {
+   "name": "Grossglockner",
+   "fromM": 13640,
+   "toM": 14060,
+   "lat": 47.0812,
+   "lon": 12.7105,
+   "topM": -300,
+   "maxDeg": 34,
+   "backM": 4,
+   "clearM": 110,
+   "wideDeg": 4,
+   "easeM": 90
+  },
+  {
+   "name": "Grossglockner",
+   "fromM": 16455,
+   "toM": 16600,
+   "lat": 47.0812,
+   "lon": 12.7105,
+   "topM": -300,
+   "maxDeg": 38,
+   "backM": 4,
+   "clearM": 110,
+   "wideDeg": 4,
+   "easeM": 45
+  },
+  {
+   "name": "The snow blower",
+   "fromM": 19120,
+   "toM": 19180,
+   "lat": 47.1198989,
+   "lon": 12.8258673,
+   "topM": 4,
+   "maxDeg": 26,
+   "backM": 2,
+   "clearM": 30,
+   "wideDeg": 2,
+   "easeM": 22
+  },
+  {
+   "name": "Grossglockner",
+   "fromM": 19575,
+   "toM": 19745,
+   "lat": 47.0812,
+   "lon": 12.7105,
+   "topM": -300,
+   "maxDeg": 62,
+   "backM": 4,
+   "clearM": 110,
+   "wideDeg": 4,
+   "easeM": 50
+  }
+ ],
  "haleakala": [
   {
    "name": "The summit",

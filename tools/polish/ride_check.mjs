@@ -102,6 +102,7 @@ export function rideCheck(id) {
   for (const s of S) {
     const A = about(s); let hit = false; const kinds = new Set();
     for (const t of A) { const dx = t.x - s.x, dz = t.z - s.z, f = dx * s.fx + dz * s.fz, l = Math.abs(dx * s.fz - dz * s.fx) - t.r * .6, d = Math.hypot(dx, dz); if (f < -10 || d > 110) continue; if (l < 42 && !t.fill && Math.max(t.h, t.w * .35) / Math.max(12, d) > .16) hit = true; if (d < 70 && !t.fill) kinds.add(t.house ? 'house' : t.n.replace(/\d|[a-d]$/g, '')); }
+    { const w = scene.mountainRoad?.snowWalls, i = w ? Math.round((s.m - w.fromM) / w.stepM) : -1, h = i < 0 ? 0 : Math.max(w.left[i] || 0, w.right[i] || 0) / 10; if (h > 2) hit = true; if (h > .4) kinds.add(h > 5 ? 'snow to the sky' : h > 2 ? 'snow overhead' : 'snowbank'); }      // (roadside/snow-walls.js: two metres of it five metres off is more than a sixth of the picture)
     const e = (o) => L.heightAt(s.x + s.fz * o, s.z - s.fx * o) - s.y, side = (v) => (v > 5 ? 'up' : v < -5 ? 'down' : 'flat'), win = (scene.viewLanes || []).some((w) => s.m >= w.fromM && s.m <= w.toM) ? 'open' : '';
     const band = (scene.vegetation?.zones?.bands || []).findIndex((b) => s.y <= (b.maxM ?? 1e9)), chap = (scene.vegetation?.chapters || []).findIndex((c) => s.m >= c.fromM && s.m < c.toM);
     sig.push([...kinds].sort().join('+') + `|${side(e(25))}|${side(e(-25))}|${win}|${band}|${chap}`);
