@@ -113,6 +113,7 @@ export class MountainRoad {
     // [ascenso polish, 12 Dec] style "concrete": the low cast kerb-wall (bordillo / cuneta) of a Colombian mountain road —
     // continuous, plain grey; where "cut": along the cut bank on the uphill side (riseM: the bank's rise 8 m out), not
     // the drop
+    // [atlantic treatment] "joined": true: every length of rail as long as its place, so they meet at the posts (without it they are cut long and short, with gaps)
     // style "wbeam": galvanised W-beam guardrail on its posts, on the drop (the defensa metálica of every Colombian
     // mountain road)
     const wbeam = c.style === 'wbeam';
@@ -130,7 +131,7 @@ export class MountainRoad {
       if (this._inTunnel(s, 4)) continue;
       const b0 = L.bridgeOfS?.(s, 4);
       if (b0 && !b0.style) continue;   // bridges carry their own parapets
-      const len = whole ? step + .01 : segM * (.92 + rand() * .16);
+      const len = whole || c.joined ? step + .01 : segM * (.92 + rand() * .16);
       const p = this.F(s), q = this.F(s + len);
       for (const side of [-1, 1]) {
         if (lookouts.some((l) => (l.side === 'inland' ? -1 : 1) === side && Math.abs(s - l.atM) < (l.lengthM || 32) / 2 + 9)) continue;

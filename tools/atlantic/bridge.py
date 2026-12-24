@@ -10,6 +10,7 @@ def apply(S, api):
     for g in S['mountainRoad']['guardwalls']:
         if g['toM'] == 19446: g['toM'] = FROM - 4
         if g['fromM'] == 19724: g['fromM'] = TO + 4
+    for g in S['mountainRoad']['guardwalls']: g['joined'] = True
     for c in S['raceDay']['crowd']:
         if c['name'] == 'Storseisundet': c.update(fromM=TO + 14, toM=TO + 150)
     S['place'] = [p for p in S['place'] if not (p.get('atM') is not None and FROM - 230 < p['atM'] < TO + 12 and p['asset'] in ('no_svarock', 'no_flagg'))]
@@ -20,5 +21,5 @@ def apply(S, api):
     import finish
     finish.glances()['atlantic'] = [dict(name=n, fromM=a, toM=b, lat=at(m, r)[0], lon=at(m, r)[1], topM=t, maxDeg=d, backM=k, wideDeg=w, easeM=e, clearM=110) for n, a, b, m, r, t, d, k, e, w in (
         ('The harbour at Hustad', 3190, 3325, 3340, -150, 2, 38, 2, 45, 0), ('The long inlet', 4808, 4985, 4960, -420, 2, 54, 2, 50, 0), ('The sands at Farstad', 8130, 8440, 8560, -520, 2, 40, 2, 70, 0), ('The harbour at Skotten', 10460, 10640, 10680, -170, 2, 42, 2, 50, 0), ('The fjord', 13260, 13560, 13700, 420, 2, 34, 2, 80, 0),
-        ('Storseisundet Bridge', 18840, 19140, 19570, 0, 30, 34, 1, 80, -8), ('Storseisundet Bridge', 19190, 19385, 19560, 0, 30, 24, 1, 60, -8))]
+        ('Storseisundet Bridge', 18380, 18650, 19570, 0, 30, 26, 1, 70, -14), ('Storseisundet Bridge', 18840, 19140, 19570, 0, 30, 34, 1, 80, -12), ('Storseisundet Bridge', 19190, 19385, 19560, 0, 30, 24, 1, 60, -8))]
     S['sights'] = [dict(name='Storseisundet Bridge', lat=at(19585)[0], lon=at(19585)[1], heightM=32, wideM=390, minDeg=3)]

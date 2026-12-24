@@ -43,8 +43,11 @@ def apply(S, api):
     # the first beach: boats drawn up on the sand across the road, a boathouse, cod in the wind behind them
     P += [put('no_robat', m, 'right', l, facing='along', rot=r, clearM=3, unlessBuilt=2) for m, l, r in ((1668, 13, 70), (1674, 16, 82), (1681, 12.5, 64), (1716, 14, 105), (1723, 17.5, 96))] + [put('at_rack', m, 'right', l, facing='along', rot=78, clearM=5, unlessBuilt=5) for m, l in ((1692, 27), (1709, 30))] + [put('no_naustrad', 1752, 'right', 27, rot=20, clearM=9, unlessBuilt=6), put('no_naustrad', 1640, 'right', 30, rot=-24, clearM=9, unlessBuilt=6)]
     P += [pinned('at_wornrockc', *W.at(m, r), strike(), yAbs=round(L.height(m, r) - .8, 2), scale=k) for m, r, k in ((1790, 19, .5), (1735, 40, .6), (1650, 15, .34))]
-    # a sea eagle on its post, twice
-    P += [put('at_eagle', m, sd, l, rot=t, clearM=1.5, scale=1.35) for m, sd, l, t in ((14180, 'right', 7.6, 25), (18420, 'left', 7.2, 0))]
+    # a cormorant drying its wings on a post, twice
+    P += [put('at_eagle', m, sd, l, rot=t, clearM=1.5, scale=1.25) for m, sd, l, t in ((15760, 'right', 9, 20), (18420, 'left', 7.2, 0))]
+    # wind turbines along the bare ridge, turning hard: the gale to be seen from km 11 on
+    for i, (m, r) in enumerate(((12180, -330), (12640, -395), (13120, -430), (13620, -410), (14130, -440))):
+        la, lo = W.at(m, r); h = L.at(la, lo); P.append(pinned('at_mast', la, lo, 250, yAbs=round(h, 1), clearM=5)); q = math.radians(250); A.append(dict(asset='at_rotor', kind='rotor', lat=round(la + math.cos(q) * 4.2 / 111319, 6), lon=round(lo + math.sin(q) * 4.2 / W.kx, 6), y=round(h + 67.2, 1), headDeg=250, rpm=15 + i % 3, phase=round(i * .13, 2)))
     # out in the seas
     far = lambda m, r: dict(zip(('lat', 'lon'), W.at(m, r)))
     A += [dict(asset='at_boat', kind='boat', **far(m, r), headDeg=h, scale=1.25, heaveM=v, pitchDeg=11, rollDeg=9, everyS=5.4, goM=40, phase=f) for m, r, h, v, f in ((8650, -720, 255, 1.7, .1), (17420, -190, 262, 2, .4), (18760, 170, 70, 1.4, .8), (20060, 150, 80, 1.3, .55), (22980, -170, 240, 1.6, .25))]
@@ -58,6 +61,11 @@ def apply(S, api):
                 l = l0 + R.uniform(0, 14); h = L.height(m, sd * l); k = R.uniform(.34, .62) if l0 > 11 else R.uniform(.24, .36)
                 if not .15 < h < 2.6 or 19385 < m < 19785 or any(b['fromM'] - 8 < m < b['toM'] + 8 for b in S['bridges']) or R.random() < .42 or l < 5 + 13 * k + 3 or 17090 < m < 17200 and sd > 0: continue
                 la, lo = W.at(m + R.uniform(-6, 6), sd * l); P.append(pinned(R.choice(('at_wornrocka', 'at_wornrockb', 'at_wornrockc')), la, lo, strike(), yAbs=round(h - .75, 2), scale=round(k, 2)))
+    # the causeway's flanks, km 21.4 to 21.7: boulders tipped along the water, weed-dark at their feet, not a bare strip
+    for m in range(21400, 21760, 9):
+        for sd in (1, -1):
+            l = 9.5 + R.uniform(0, 7); h = L.height(m, sd * l)
+            if h > .1: la, lo = W.at(m + R.uniform(-3, 3), sd * l); P.append(pinned('at_wornrockc' if m % 2 else 'at_wornrockb', la, lo, R.randrange(180), yAbs=round(h - .55, 2), scale=round(R.uniform(.16, .30), 2)))
     # Eldhusøya's floating path: round the knoll at the height of its foot, not over it on stilts
     S['place'] = [p for p in P if p['asset'] != 'no_svevesti'] + api['path']([(20505, 15), (20540, 29), (20572, 60), (20610, 104), (20655, 116), (20700, 121), (20738, 112)], lambda m, r: L.height(m, r))
     finish(S, api, L)

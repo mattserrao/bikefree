@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Atlantic Road's own models, made in numpy, three levels each: gneiss skerries the ice has rounded, a fishing boat, an orca, a sea eagle on its post, a stone pier, racks of drying cod, a cairn.
+"""The Atlantic Road's own models, made in numpy, three levels each: gneiss skerries the ice has rounded, a fishing boat, an orca, a cormorant drying its wings, a field gate, wind turbines, a stone pier, racks of drying cod, a cairn.
     python3 tools/atlantic/kit.py      → models/atlantic/coast.json ("bikefree-scenery-1", as js/world/toolbox/city/kit-loader.js reads it)
 Names that end in _wornrock?, _wornslab? or _cairn wear the engine's own stone (js/engine/adopt.js)."""
 import json, math, os, sys
@@ -49,11 +49,41 @@ def orca(lod):
 
 
 def eagle(lod):
-    """A white-tailed eagle on a weathered post, hunched into the wind. Looks to −z."""
-    M = Mesh(); s = (12, 8, 5)[lod]; BR, HEAD, BILL = rgb('#75603f'), rgb('#d2c3a2'), rgb('#e8b830'); M.rod((0, -.5, 0), (.05, 1.75, .02), .11, WOOD, s, .09); M.box((.04, 1.72, .02), (.26, .07, .22), WOOD2)
-    ball(M, (.04, 2.10, .05), (.21, .36, .24), BR, s); ball(M, (.04, 2.47, -.07), (.125, .14, .15), HEAD, s); M.rod((.04, 2.46, -.18), (.04, 2.40, -.33), .045, BILL, 5, .012)
-    for sg in (-1, 1): ball(M, (.04 + sg * .19, 2.06, .10), (.075, .38, .22), mix(BR, rgb('#3a2c20'), .5), s); M.rod((.04 + sg * .08, 1.86, .0), (.04 + sg * .08, 1.75, -.02), .035, BILL, 4)
-    M.box((.04, 1.72, .27), (.24, .34, .07), WHITE, 0, 0); return M
+    """A cormorant on its post, wings hung out to dry: the shape one knows it by from far off. Looks to −z."""
+    M = Mesh(); s = (12, 8, 6)[lod]; B, G, BILL = rgb('#1c211f'), rgb('#2f3a35'), rgb('#d9a83a'); M.rod((0, -.5, 0), (.04, 1.72, .02), .12, WOOD, s, .10)
+    ball(M, (.04, 2.10, .04), (.17, .34, .19), B, s); P = [(.04, 2.34, -.02), (.04, 2.58, -.05), (.04, 2.78, -.01), (.04, 2.92, -.06)]; [M.rod(a, b, r, B, s, q) for a, b, r, q in zip(P, P[1:], (.10, .075, .06), (.075, .06, .055))]; ball(M, (.04, 2.95, -.09), (.065, .065, .10), B, s); M.rod((.04, 2.95, -.16), (.04, 2.93, -.36), .028, BILL, 4, .010)
+    M.box((.04, 1.86, .20), (.18, .42, .05), G)
+    n = (13, 9, 5)[lod]
+    for sg in (-1, 1):      # (each wing a sheet from the shoulder: up to the wrist, out, the feathers hanging from it in fingers)
+        u = np.linspace(0, 1, n); x = sg * (.10 + 1.02 * u); top = 2.32 + .34 * np.sin(np.minimum(u / .42, 1) * 1.57) - .20 * np.maximum(u - .42, 0); hang = .30 + .46 * np.sin(np.clip(u * 1.1 + .1, 0, 1) * 2.6) ; hang = hang * (1 - .20 * (np.arange(n) % 2) * (u > .3)); z = .02 + .10 * u
+        V = np.stack([np.stack([.04 + x, top - hang * k, z + .05 * np.sin(k * 3) + .10 * k], 1) for k in (0, .35, .7, 1)]); C = np.stack([np.tile(mix(B, G, k), (n, 1)) for k in (0, .5, .9, 1)]); M.grid(V, C); M.grid(V + np.array((0, 0, .02)), C, flip=True)
+    return M
+
+
+def gate(lod):
+    """A field gate, shut, between two stone posts, a few metres of fence on either side. Along x, its front to −z."""
+    M = Mesh(); R = np.random.default_rng(5)
+    for sg in (-1, 1): M.box((sg * 2.35, .65, 0), (.42, 1.5, .42), mix(GREY, PALE, .5), .1 * sg)
+    for y in (.32, .58, .84, 1.12): M.box((0, y, 0), (4.2, .11, .05), mix(WOOD, WOOD2, R.random()))
+    for x in (-2.02, 2.02): M.box((x, .7, .03), (.10, 1.0, .07), WOOD2)
+    if lod < 2: M.rod((-2.0, .28, .05), (2.0, 1.14, .05), .045, WOOD, 4)
+    for sg in (-1, 1):
+        for k in range(3): x = sg * (3.7 + 1.55 * k); M.rod((x, -.4, 0), (x + R.uniform(-.05, .05), 1.15, .02), .06, WOOD2, 5)
+        for y in (.45, .8, 1.08): M.box((sg * 4.75, y, 0), (4.4, .07, .035), mix(WOOD, WOOD2, R.random()))
+    return M
+
+
+def mast(lod, H=66):
+    """A wind turbine's tower and the housing at its top. Front to −z."""
+    M = Mesh(); W = rgb('#d9dcdc'); M.rod((0, -4, 0), (0, H, 0), 2.1, W, (16, 10, 7)[lod], 1.15); M.box((0, H + 1.2, 1.4), (3.1, 3.0, 8.4), W); return M
+
+
+def rotor(lod, L=38):
+    """Its three blades and nose, round (0, 0, 0)."""
+    M = Mesh(); W = rgb('#e3e6e6'); ball(M, (0, 0, -.6), (1.5, 1.5, 2.0), W, (12, 8, 6)[lod]); n = (9, 6, 3)[lod]; t = np.linspace(0, 1, n)
+    for k in range(3):
+        a = k * math.tau / 3; r = 1 + L * t; w = np.interp(t, (0, .08, .22, 1), (1.0, 1.2, 2.5, .35)); c, s = math.cos(a), math.sin(a); V = np.stack([np.stack([c * r - s * w * q, s * r + c * w * q, -.6 + d * (1 - t) * .7 - .8 * q * (1 - t) * .4], 1) for q, d in ((-.32, 0), (.12, -.7), (.68, 0), (.12, .35))]); M.grid(np.transpose(V, (1, 0, 2)), np.tile(W, (n, 4, 1)), wrap=True)
+    return M
 
 
 def pier(lod, L=26):
@@ -100,7 +130,7 @@ def cairn(lod, H=3.0):
     M.box((0, H * .5, 0), (.8, H * .9, .8), DARK); return M
 
 
-MODELS = {'at_wornrocka': lambda l: rock(l, 4, 46, 21, 4.6, 4), 'at_wornrockb': lambda l: rock(l, 19, 27, 14, 3.1, 3), 'at_wornrockc': lambda l: rock(l, 33, 16, 10, 2.3, 2), 'at_wornrockd': lambda l: rock(l, 57, 60, 26, 7.5, 5), 'at_wornslaba': lambda l: rock(l, 71, 11, 6.2, 1.9, 3, False), 'at_wornslabb': lambda l: rock(l, 90, 8, 5.4, 1.5, 2, False), 'at_boat': boat, 'at_orca': orca, 'at_eagle': eagle, 'at_pier': pier, 'at_rack': rack, 'at_cairn': cairn}
+MODELS = {'at_wornrocka': lambda l: rock(l, 4, 46, 21, 4.6, 4), 'at_wornrockb': lambda l: rock(l, 19, 27, 14, 3.1, 3), 'at_wornrockc': lambda l: rock(l, 33, 16, 10, 2.3, 2), 'at_wornrockd': lambda l: rock(l, 57, 60, 26, 7.5, 5), 'at_wornslaba': lambda l: rock(l, 71, 11, 6.2, 1.9, 3, False), 'at_wornslabb': lambda l: rock(l, 90, 8, 5.4, 1.5, 2, False), 'at_boat': boat, 'at_orca': orca, 'at_eagle': eagle, 'at_pier': pier, 'at_rack': rack, 'at_cairn': cairn, 'at_gate': gate, 'at_mast': mast, 'at_rotor': rotor}
 
 if __name__ == '__main__':
     out = {}

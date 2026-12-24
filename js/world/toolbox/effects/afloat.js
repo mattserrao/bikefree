@@ -1,8 +1,9 @@
 // What lives on a rough sea: a fishing boat that climbs the swell and drops its bow into the next, backs and fins that come up, blow and go under, a lighthouse that turns its beam your way. [atlantic treatment, 23 Dec 2026]
 //
-//   scene "afloat": [{ "asset": a kit's model (bow or head at −z, y 0 the water), "kind": "boat" | "surface" | "lamp", "atM", "right" (+ right of the road, − left) or "lat", "lon", "headDeg": compass way it points, "scale", "phase": 0–1,
+//   scene "afloat": [{ "asset": a kit's model (bow or head at −z, y 0 the water), "kind": "boat" | "surface" | "rotor" | "lamp", "atM", "right" (+ right of the road, − left) or "lat", "lon", "headDeg": compass way it points, "scale", "phase": 0–1,
 //       boat:    "heaveM": 1.2 how far it rises and falls, "pitchDeg": 9, "rollDeg": 6, "everyS": 5.2, "goM": metres to and fro along its way (0)
 //       surface: "everyS": 14 from one breath to the next, "upS": 4 how long it shows, "deepM": 3 how far down it waits, "goM": 22 how far it swims while it shows
+//       rotor:   a wind turbine's blades (made in the x-y plane round 0, 0, 0, their front to −z): "y": the hub's height over the sea, "rpm": 14; seen to 5,000 m
 //       lamp:    no asset; "y": its height over the sea, "everyS": 6, "sizeM": 9, "color" }]
 //   const A = new Afloat(parent, list, { frameAt, kits, toLocal, low })      A.tick(dt, eye: { x, z }) · A.dispose()
 // One draw a thing, only within 1,600 m of the rider (lamps: 4,000 m). Nothing stands in the lane: that is up to the scene.
@@ -33,6 +34,7 @@ export class Afloat {
     this.t += Math.min(.1, dt || 0); const t = this.t;
     for (const { q, o, x, z, dx, dz, yaw } of this.items) {
       const far = eye ? Math.hypot(x - eye.x, z - eye.z) : 0; if (q.kind === 'lamp') { o.visible = far < 4000; o.material.opacity = lampAt(q, t); continue; }
+      if (q.kind === 'rotor') { o.visible = far < 5000; o.position.set(x, q.y || 0, z); o.rotation.set(0, yaw, -((t * (q.rpm ?? 14)) / 60 + (q.phase || 0)) * TAU); continue; }
       const s = q.kind === 'surface' ? backAt(q, t) : boatAt(q, t); o.visible = far < 1600 && s.up !== false; if (!o.visible) continue; o.position.set(x + dx * s.go, s.y + (q.y || 0), z + dz * s.go); o.rotation.set(s.pitch, yaw, s.roll || 0);
     }
   }
