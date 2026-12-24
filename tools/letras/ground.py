@@ -7,7 +7,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from citylib.grid_edit import Grid
-from letras import way, SHELVES, CUTS, BROOK
+from letras import way, SHELVES, CUTS, BROOK, FALLS
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); NOTE = 'tools/letras/ground.py'
 S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 M = np.arange(0, way.END, 10.); P = np.array([way.xy(m) for m in M]); Z = np.array([way.high(m) for m in M]); T = cKDTree(P); FX = np.array([way.heading(m) for m in M])
@@ -40,6 +40,9 @@ def shape(h, la, lo):
         # (measured from the road itself, so that a shelf follows its bend; ground that belongs to another stretch of the road is left alone)
         ms = np.arange(max(0, m - half - 40), min(way.END, m + half + 40), 5.); Q = np.array([way.xy(a) for a in ms]); t2 = cKDTree(Q); dd, kk = t2.query(np.c_[X[box], Y[box]]); mm = ms[kk]; mine = np.abs(M[k[box, 0]] - mm) < 60
         lev = np.array([way.high(a) for a in ms])[kk]; mid = way.high(m); lev = lev + (mid - lev) * S(7, 13, dd) * .92 + rise * S(6, 16, dd); w = S(half + 26, half, np.abs(mm - m)) * S(deep + 22, deep, dd) * mine * (v[box] > -2); new[box] += (lev - .12 - new[box]) * w
+    # the hill each small fall comes out of: as high as its rock a little behind it, so that the rock never stands alone
+    for m, side in FALLS:
+        cx, cy = way.xy(m); fx, fy = way.heading(m); sg = 1 if side == 'right' else -1; u, v = (X - cx) * fx + (Y - cy) * fy, ((X - cx) * fy - (Y - cy) * fx) * sg; b = (np.abs(u) < 75) & (v > 14) & (v < 175); want = way.high(m) + 27 * S(15, 36, v[b]) * S(75, 24, np.abs(u[b])) * S(175, 90, v[b]); new[b] = np.where(v[b] > 15, np.maximum(new[b], want), new[b])
     # a shallow bowl for the tarn at km 35.44, so that its water lies lower than the grass
     cx, cy = way.xy(35440, 20); fx, fy = way.heading(35440); new -= .5 * S(15, 8, np.hypot(((X - cx) * fx + (Y - cy) * fy) / 1.6, (X - cx) * fy - (Y - cy) * fx))
     o = out.ravel(); o[np.flatnonzero(q)] = new; return o.reshape(h.shape)

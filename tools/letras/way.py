@@ -19,7 +19,7 @@ def high(m): q = max(0, min(END - .01, m)) / 10; i = int(q); return L[i][2] + (L
 # metres ridden: the road file's points were laid 10 m apart before its bends were smoothed (tools/colombia_scenes.py, true_metres), so everything in this folder counts true metres
 import bisect
 D = [0.0]
-for _a, _b in zip(XY, XY[1:]): D.append(D[-1] + math.hypot(_b[0] - _a[0], _b[1] - _a[1]))
+for _a, _b in zip(XY, XY[1:]): D.append(D[-1] + math.hypot(_b[0] - _a[0], _b[1] - _a[1]) * 111195 / KY)      # (the app measures a ride on an earth of 6371 km and lays it out on one of 6378: without this the ground was shaped 44 m past its falls and houses at the top)
 END = D[-1]
 def _k(m): m = max(0, min(END - .01, m)); i = bisect.bisect_right(D, m) - 1; return i, (m - D[i]) / (D[i + 1] - D[i])
 def heading(m): i = _k(m)[0]; a, b = XY[max(0, i - 2)], XY[min(len(XY) - 1, i + 3)]; n = math.hypot(b[0] - a[0], b[1] - a[1]); return (b[0] - a[0]) / n, (b[1] - a[1]) / n

@@ -1,8 +1,6 @@
 """Something every kilometre or so: farms, stalls, a flower house, a milk stand, mules, potatoes, falls, a slip, a shrine, look-outs, a refuge, a tarn. Metres ridden; sides written down (no height tiles needed)."""
 
-import math
-
-from . import SHELVES, FALLS, BROOK, way
+from . import SHELVES, FALLS, BROOK
 
 HOUSE = lambda a, m, sd, off=9, **k: {'asset': a, 'atM': m, 'side': sd, 'offM': off, **k}
 
@@ -59,7 +57,7 @@ def apply(S, api):
     P += [K('lt_mirador', 31266, 'left', 9.2, clearM=9), along('co_renault', 31294, 'left', 7.2), K('co_obleas', 31242, 'left', 7.8)]
     P += [K('lt_refugio', 33074, 'right', 17, clearM=9, y=.4), K('co_caballos', 33052, 'right', 11.5), K('lt_campesinob', 33092, 'right', 7.2)]
     # 7 · the moor, km 33.5-38.8
-    P += [K('lt_laguna', 35440, 'right', 20, clearM=9, y=.2), K('lt_venados', 35476, 'right', 12)]
+    P += [K('lt_laguna', 35440, 'right', 20, clearM=14, y=.3), K('lt_venados', 35476, 'right', 12)]
     P += [K('lt_mirador', 36040, 'left', 9.0, clearM=9), along('co_renaultb', 36066, 'left', 7.2)]
     P += [K('co_vacas', 37326, 'left', 14, rot=30), K('co_vacas', 37346, 'left', 19, rot=200), K('lt_campesinoc', 37310, 'left', 7), along('co_willys', 37356, 'left', 7.6)]
     P += [K('lt_refugio', 38262, 'right', 15, clearM=9, y=.45), K('co_caballos', 38284, 'right', 11)]
@@ -67,9 +65,8 @@ def apply(S, api):
     P += [K('fc_tor', m, sd, l, rot=r, scale=s, clearM=3) for m, sd, l, r, s in ((32440, 'left', 10, 40, .6), (33420, 'right', 13, 200, .8), (34420, 'right', 11, 90, .7), (35020, 'left', 12, 10, .6), (36420, 'right', 12, 300, .9), (37020, 'left', 10, 130, .6), (37900, 'right', 13, 220, .8), (38660, 'left', 12, 80, .7))]
     P += [put('lt_puesto', 39096, 'right', 13, clearM=5), put('co_caballos', 39126, 'right', 15, clearM=5), put('co_fonda', 39060, 'right', 19, clearM=9), K('co_vacas', 28620, 'left', 13), K('co_vacas', 28760, 'left', 16, rot=70), K('lt_campesinoc', 28600, 'left', 7.2)] + fence(28480, 28900, 'left')
     # beyond the line, where the rider looks in the last metres: the pass's own inn, its name in big letters, a chiva and cars that came up to watch
-    def past(asset, on, lat, face, **o):      # on: metres past the road's end; face: degrees it is turned from looking back down the road
-        x, y = way.xy(END - .1); fx, fy = way.heading(END - 1); la, lo = way.geo(x + fx * on + fy * lat, y + fy * on - fx * lat); return {'asset': asset, 'lat': round(la, 6), 'lon': round(lo, 6), 'rot': round((math.degrees(math.atan2(fx, -fy)) + face) % 360, 1), **o}
-    P += [past('co_fonda', 66, -9, 14), past('lt_refugio', 50, 13, -20), past('co_chiva', 34, -10.5, 100), past('co_renault', 22, 8.5, 90), past('co_renaultb', 28, 8.5, 90), past('co_bandera', 48, -5.5, 0), past('co_bandera', 48, 5.5, 0), past('co_obleas', 24, -9, 30)]
+    e = 39350      # (where the app's road ends; past it a thing stands straight on along the last heading)
+    P += [put('co_fonda', e + 62, 'left', 15, rot=50), put('lt_refugio', e + 44, 'right', 13, rot=-35), put('co_chiva', e + 30, 'left', 9.5, facing='along', rot=172), put('co_renault', e + 20, 'right', 8, facing='along', rot=180), put('co_renaultb', e + 27, 'right', 8, facing='along', rot=180), put('co_bandera', e + 40, 'left', 5.8), put('co_bandera', e + 40, 'right', 5.8), put('co_obleas', e + 18, 'left', 9.5, rot=20)]
     # Mesones is a village now, not a stop; a few farms of the map's own set where the ground is level
     S['homes'] = {**S.get('homes', {'set': 'coffee', 'map': True, 'seed': 651}), 'fields': [{'fromM': 5496, 'toM': 5545, 'side': 'right', 'offM': [8, 16], 'asset': ['fm_platanos']}],
                   'place': [HOUSE('cf_iglesia', 10618, 'left', 12), HOUSE('cf_tienda', 10646, 'left', 9), HOUSE('cf_balcon', 10656, 'left', 9), HOUSE('cf_casa', 10668, 'left', 17), HOUSE('cf_esquina', 10540, 'left', 9), HOUSE('cf_casa', 10528, 'left', 9.5), HOUSE('cf_bareque', 10572, 'right', 10), HOUSE('cf_casa', 10588, 'right', 10), HOUSE('cf_balcon', 10604, 'right', 9.5), HOUSE('cf_tienda', 10614, 'right', 9.5), HOUSE('cf_finca', 10552, 'right', 13), HOUSE('cf_casa', 10672, 'right', 11),
