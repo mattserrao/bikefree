@@ -29,11 +29,15 @@ def apply(S):
     P += [put('kv_porteria', 4536, 'right', 9.0, facing='along', rot=0, keep=True), put('kv_porteria', 4558, 'right', 9.0, facing='along', rot=180, keep=True), put('as_frutas', 7560, 'right', 6.4, clearM=4, keep=True), put('as_moto', 7568, 'right', 6.4, facing='along', rot=8, keep=True), put('kv_arepas', 11360, 'right', 6.4, clearM=4, keep=True), put('as_moto', 11368, 'right', 6.6, facing='along', rot=-10, keep=True)]
     # El Saladito: a chiva stopped before the shops, a grill, the fruit stand that was there
     P += [put('kv_chiva', SALADITO + 84, 'right', 6.9, clearM=9, roadYM=-.2, keep=True), put('kv_arepas', SALADITO + 72, 'right', 6.2, clearM=4, roadYM=-.25, keep=True)]
-    S['heroFronts']['assets'] = {k: v for k, v in S['heroFronts']['assets'].items() if k[-1] in '036'}      # (three kinds between the streets, not eight: each kind costs up to six draws)
+    S['heroFronts']['assets'] = {k: v for k, v in S['heroFronts']['assets'].items() if k[-1] in '0257'}      # (four kinds between the streets, one brick and three painted, not eight: each kind costs up to six draws)
+    S['cables']['power'] = False      # (the high-voltage lines: their wires stood black in the fog that hid their pylons, and one pylon's legs stood by the road at km 10.76)
+    # no single-pitch roofs on the mapped houses: on a deep plot one climbed 12 m into the sky (km 4.0)
+    for q in S['buildingKit']['styles']:
+        if q['preset'] == 'cali-ladera': q.update(forms={'gable': .62, 'hip': .38}, roofs={'corrugated': .32, 'flat': .6, 'canal': .08})
     # lighter to draw: the city's houses past 3.2 km are specks in the haze (the far city stays), fewer and larger pieces, larger tiles of trees
     S['buildingKit'].update(reachM=1700, chunkM=1000, detailM=90); S['buildings']['reachM'] = 2600; S['treeTileM'] = 1500; S['life']['cows'] = [{**S['life']['cows'][0], 'count': 3}]; S['vegetation']['forestDensity'] = .86
     # fewer kinds at one spot (each costs three draws along the whole view): the rare ones give their share to their neighbours
-    Z = S['vegetation']['zones']; Z['bands'][1]['mix'] = {'guamo': .28, 'yarumo': .24, 'encenillo': .24, 'guadua': .24}; Z['town'] = {'mango': .40, 'platano': .28, 'palma': .22, 'guayacan': .06, 'gualanday': .04}
+    Z = S['vegetation']['zones']; Z['bands'][0].update(mix={'guamo': .42, 'guadua': .24, 'yarumo': .22, 'palma': .12}, sunny={'guamo': .6, 'yarumo': .4}, wet={'guadua': .65, 'yarumo': .35}); Z['bands'][1].update(wet={'guadua': .6, 'yarumo': .4}, shady={'encenillo': .6, 'yarumo': .4}); Z['bands'][1]['mix'] = {'guamo': .28, 'yarumo': .24, 'encenillo': .24, 'guadua': .24}; Z['town'] = {'mango': .40, 'platano': .28, 'palma': .22, 'guayacan': .06, 'gualanday': .04}
     # the cloud forest: a garden for hummingbirds, a sloth
     P += [put('kv_colibri', 12620, 'left', 8.0, rot=-48, scale=1.45, clearM=14, roadYM=-.3, overRoad=True, keep=True), put('kv_perezoso', 14060, 'right', 8.0, rot=62, scale=1.5, clearM=6, overRoad=True, keep=True)]      # (overRoad: his bough may reach over the verge)
     P += [put('as_frutas', 8388, 'right', 6.6, clearM=23, roadYM=-.3, keep=True), put('as_mesas', 8396, 'right', 8.4, roadYM=-.4, keep=True)]      # (in place of a blank grey wall by the road)
@@ -41,6 +45,8 @@ def apply(S):
     # km 12.95–13.07: a tunnel of guadua, the clumps of both sides bowing to each other; an orchid seller where it opens
     r = random.Random(12); P += [put('kv_guadua', round(12950 + i * 5.4 + (2.7 if sd == 'left' else 0), 1), sd, round(5.7 + r.random() * .7, 2), rot=round(r.uniform(-16, 16)), scale=round(r.uniform(.94, 1.12), 2), clearM=5, overRoad=True, keep=True) for i in range(23) for sd in ('left', 'right')]
     P += [put('kv_orquideas', 13190, 'right', 6.6, rot=20, clearM=6, roadYM=-.3, keep=True), put('as_moto', 13197, 'right', 6.8, facing='along', rot=9, keep=True)]
+    # heliconias where a verge was bare: Vista Hermosa's right side, the shade below Los Pinos
+    P += [put('kv_heliconia', m + r.randint(-4, 4), sd, round(r.uniform(6.4, 9.2), 1), rot=r.randint(0, 359), scale=round(r.uniform(.85, 1.2), 2), clearM=2, keep=True) for a, b, st, sds in ((3560, 4240, 38, ['right']), (4610, 4790, 16, ['right']), (5010, 5440, 36, ['right']), (10580, 11080, 34, ['left', 'right']), (13400, 13640, 24, ['left']), (14390, 14700, 15, ['left', 'right'])) for m in range(a, b, st) for sd in sds]
     # the white figure on its hill over Cali (toolbox/landmarks/far-city.js) four times its size, so that it stands on the skyline from the lookout
     next(q for q in S['farCity']['landmarks'] if q['kind'] == 'cristo')['heightM'] = 110
     # km 16.43: a blank white house stood in the crowd's back; a restaurant with its tables takes the place

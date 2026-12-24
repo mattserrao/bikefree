@@ -12,6 +12,7 @@ def crowds(S):
         out += [{**c, 'fromM': u, 'toM': odd(u, v), **({'sides': s} if s else {})} for u, v, s in cut]
     for c in out:
         if c['name'] == 'La curva de San Ignacio': c.update(rows=2, perM=.7)
+        elif c.get('perM', 0) >= .9 and c.get('rows', 1) >= 3: c['perM'] = .7      # (three rows deep: nobody counts them, the graphics card does)
     S['raceDay']['crowd'] = out
     for q in S['raceDay']['paint']:      # fewer words: they lay on top of each other
         if q['perKm'] > 20: q['perKm'] = 15

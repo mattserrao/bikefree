@@ -2,7 +2,7 @@
 
 
 def apply(S):
-    S['andenes'].update(apronFlat=.16, maxGrade=.2)
+    S['andenes'].update(apronFlat=.16, maxGrade=.2, forecourts=[], streetsM=0)      # (between the streets grass runs to the doors: the gravel fronts and the first metres of the alleys lay about as loose brown slabs)
     S['homes']['yardFlat'] = 1.2
     # the asphalt of each street runs into the country road over 50 m, not at a line across it
     Z = S['road']['zones']; near = lambda s: next(z for z in Z if z['fromM'] <= s <= z['toM']); add = []

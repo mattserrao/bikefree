@@ -167,6 +167,17 @@ def guadua(far):      # a clump of guadua by the road (front −z), its culms bo
     return m
 
 
+def heliconia(far):      # a stand of heliconias as tall as a man and a half: broad upright leaves, hanging chains of red and yellow bracts
+    m = M(19); r = np.random.default_rng(31)
+    for i in range(22 if far == 0 else 13 if far == 1 else 7):
+        a, d, h = r.uniform(0, 6.28), 1.5 * math.sqrt(r.random()), r.uniform(1.5, 2.7); x, z, b = math.cos(a) * d, math.sin(a) * d * .8, r.uniform(0, 6.28); o = np.array([math.cos(b), 0, math.sin(b)]) * r.uniform(.35, .9); k = 1 if far == 0 else 1.35
+        cards(m, [(x, -.3, z), (x + o[0] * .25, h * .45, z + o[2] * .25), (x + o[0] * .6, h * .8, z + o[2] * .6), (x + o[0], h, z + o[2]), (x + o[0] * 1.5, h * .93, z + o[2] * 1.5)], [.03, .05, .24 * k, .20 * k, .02], ['#3f7a34', '#3f7a34', '#4f9040', '#6aa84c', '#86bd5a'], normal=(o[0] + .01, .5, o[2]))
+    for i in range(9 if far == 0 else 6 if far == 1 else 4):
+        a, d, h = r.uniform(0, 6.28), 1.5 * math.sqrt(r.random()), r.uniform(1.5, 2.3); x, z = math.cos(a) * d, math.sin(a) * d * .8 - .2; m.rod((x, 0, z), (x, h, z), .025, .02, 4, '#6b5a2c')
+        for j in range(6 if far == 0 else 3): s = 1 if j % 2 else -1; q = .30 - .035 * j; m.rod((x, h - .13 * j * (1 if far == 0 else 2), z), (x + s * q, h - .13 * j * (1 if far == 0 else 2) + .10, z - .05), .075, .012, 4, RED if j % 3 else YEL)
+    return m
+
+
 def orquideas(far):      # a flower seller's stand by the road: three steps of pots, orchids in white, violet, pink and yellow, a cane roof
     m = M(18); COLS = ['#f4eef2', '#a04fb8', '#e06aa6', '#f0c23c', '#c9307a']; r = np.random.default_rng(6)
     for x in (-1.9, 1.9): [m.rod((x, 0, z), (x, h, z), .055, .05, 6, '#b9a55a') for z, h in ((-.8, 2.35), (.9, 2.75))]
@@ -270,7 +281,7 @@ def talud(far):      # grass over the footbridge's bank, which is bare concrete-
     return m
 
 
-KIT = {'kv_guadua': guadua, 'kv_orquideas': orquideas, 'kv_talud': talud, 'kv_iglesia': iglesia, 'kv_escuela': escuela, 'kv_chiva': chiva, 'kv_tinto': tinto, 'kv_domino': domino, 'kv_musica': musica, 'kv_porteria': goal, 'kv_arepas': arepas, 'kv_colibri': colibri, 'kv_perezoso': perezoso}
+KIT = {'kv_heliconia': heliconia, 'kv_guadua': guadua, 'kv_orquideas': orquideas, 'kv_talud': talud, 'kv_iglesia': iglesia, 'kv_escuela': escuela, 'kv_chiva': chiva, 'kv_tinto': tinto, 'kv_domino': domino, 'kv_musica': musica, 'kv_porteria': goal, 'kv_arepas': arepas, 'kv_colibri': colibri, 'kv_perezoso': perezoso}
 
 if __name__ == '__main__':
     A = {}
