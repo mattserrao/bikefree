@@ -170,7 +170,7 @@ export class MountainRoad {
         // footing: down to the ground where it falls away under the wall (on the arches the arcade carries it)
         if (b0?.style || cut || wbeam) continue;
         const ground = Math.min(L.heightAt(a.x, a.z), L.heightAt(b.x, b.z));
-        const depth = Math.min(7, Math.min(a.y, b.y) - ground + 1.3);
+        const depth = Math.min(c.footM ?? 7, Math.min(a.y, b.y) - ground + 1.3);
         if (depth < .2) continue;
         const fa = a.clone().addScaledVector(up, -depth + .06);
         m.makeBasis(x.clone().multiplyScalar(width + .14), up.clone().multiplyScalar(depth), f).setPosition(fa);
@@ -183,11 +183,12 @@ export class MountainRoad {
       : makeMasonryMaterial({ stones: c.stones || c.stones || STONEWORK, mortar: c.mortar || '#6f6a62', courseM: .27 });
     // one mesh per ~1.5 km of road, so the walls out of view are culled (a call or two per visible stretch)
     const footBox = new THREE.BoxGeometry(1, 1, 1).translate(0, .5, .5);
+    const bare = c.footRock ? new THREE.MeshStandardMaterial({ color: '#6a7072', roughness: .9 }) : material; if (bare !== material) this.disposables.push(bare);
     const build = (geometry, list, tint, name) => {
       const chunks = new Map(), col = new THREE.Color(), p3 = V(0, 0, 0);
       list.forEach((mm, i) => { p3.setFromMatrixPosition(mm); const k = `${Math.floor(p3.x / 1500)},${Math.floor(p3.z / 1500)}`; (chunks.get(k) || chunks.set(k, []).get(k)).push(i); });
       for (const ids of chunks.values()) {
-        const mesh = new THREE.InstancedMesh(geometry, material, ids.length);
+        const mesh = new THREE.InstancedMesh(geometry, geometry === footBox ? bare : material, ids.length);
         ids.forEach((i, j) => { mesh.setMatrixAt(j, list[i]); mesh.setColorAt(j, col.setScalar(tint[i])); });
         mesh.instanceMatrix.needsUpdate = true; mesh.castShadow = !(mesh.userData.noShadow = !!c.joined && geometry !== footBox); mesh.receiveShadow = true; mesh.name = name;
         mesh.computeBoundingSphere(); this.group.add(mesh);
@@ -196,7 +197,7 @@ export class MountainRoad {
       this.disposables.push(geometry);
     };
     build(wbeam ? wBeamGeometry() : concrete ? new THREE.BoxGeometry(1, 1, 1).translate(0, .5, .5) : makeParapetGeometry(), walls, tints, wbeam ? 'W-beam guardrail' : concrete ? 'Concrete kerb walls' : 'Stone guardwalls');
-    if (feet.length) build(footBox, feet, footTints, wbeam ? 'W-beam guardrail posts' : c.footRock ? 'Footing_crag' : 'Guardwall footings');      // ([trollstigen treatment] footRock: the engine draws the footing as the rock it stands on)
+    if (feet.length) build(footBox, feet, footTints, wbeam ? 'W-beam guardrail posts' : c.footRock ? 'Footing_wornrock' : 'Guardwall footings');      // ([trollstigen treatment] footRock: the engine draws the footing as the rock it stands on)
     this.disposables.push(material);
     this.guardwallCount = (this.guardwallCount || 0) + walls.length;
   }

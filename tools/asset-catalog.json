@@ -76391,7 +76391,7 @@
    "kit": "models/trollstigen/troll.json",
    "kind": "other",
    "lods": [
-    9931
+    13633
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -78204,6 +78204,7 @@
     "js/world/stylized-terrain.js",
     "js/world/toolbox/atmosphere/post.js",
     "js/world/toolbox/city/old-town.js",
+    "js/world/toolbox/landscape/cliff-face.js",
     "js/world/toolbox/landscape/grass-cards.js",
     "js/world/toolbox/landscape/ground-cover.js",
     "js/world/toolbox/landscape/scrub.js",
@@ -78337,6 +78338,7 @@
     "js/world/stylized-terrain.js",
     "js/world/toolbox/atmosphere/post.js",
     "js/world/toolbox/city/old-town.js",
+    "js/world/toolbox/landscape/cliff-face.js",
     "js/world/toolbox/landscape/grass-cards.js",
     "js/world/toolbox/landscape/ground-cover.js",
     "js/world/toolbox/landscape/scrub.js",
@@ -80556,6 +80558,7 @@
    "folder": "landscape",
    "exports": [
     "reachAt",
+    "uneven",
     "CliffFaces"
    ],
    "desc": "A great rock wall as rock, not as steep ground with a pattern on it: beds, joints and blocks standing out of the hillside wherever it is steep, wet in long stre",

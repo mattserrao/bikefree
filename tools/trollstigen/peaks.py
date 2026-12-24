@@ -15,10 +15,12 @@ ROCKS = [
     ((-2080., 4790.), 1600, 1230, 300, .6, .9, HORN, (40, 0), 2.5)]
 _r = np.random.default_rng(17)
 def _teeth(a, b, n, top, foot, w):
-    """a row of needles along a rim, no two alike"""
+    """a crest along a rim: a few great horns, broken ground and small needles between them, no two alike"""
+    at = np.cumsum(_r.uniform(.45, 1.7, n)); at = (at - at[0] * .5) / at[-1]; way = math.atan2(b[1] - a[1], b[0] - a[0]); chief = {int(n * .3), int(n * .72)}
     for k in range(n):
-        t = (k + .5) / n; x, z = (a[i] + (b[i] - a[i]) * t + _r.uniform(-28, 28) for i in (0, 1)); big = (.55, 1., .7, .9, .45, .8)[k % 6]
-        ROCKS.append(((x, z), foot + (top - foot) * (.45 + .55 * big) + _r.uniform(-14, 14), foot, w * (.75 + .5 * big), .72, math.atan2(b[1] - a[1], b[0] - a[0]), TOOTH, (_r.uniform(-26, 26), _r.uniform(-16, 16)), 2.4))
+        x, z = (a[i] + (b[i] - a[i]) * at[k] + _r.uniform(-45, 45) for i in (0, 1)); big = 1. if k == max(chief) else .82 if k in chief else float(_r.uniform(.10, .55)); wide = w * (.55 + 1.15 * big) * float(_r.uniform(.85, 1.2)); y = foot + (top - foot) * (.28 + .72 * big); turn = way + float(_r.uniform(-.6, .6)); prof = TOOTH if big < .5 or k % 2 else HORN
+        ROCKS.append(((x, z), y, foot, wide, float(_r.uniform(.55, .9)), turn, prof, (float(_r.uniform(-.4, .4)) * wide, float(_r.uniform(-.25, .25)) * wide), 2.4))
+        if big > .4: q = 1 if k % 2 else -1; ROCKS.append(((x + math.cos(way) * wide * .55 * q, z + math.sin(way) * wide * .55 * q), foot + (y - foot) * float(_r.uniform(.5, .72)), foot, wide * .62, .8, turn, TOOTH, (float(_r.uniform(-14, 14)), 0), 2.5))
 _teeth((470, 1420), (690, 2560), 11, 2160, 1720, 105)      # Trolltindene, over the camping and the farms
 _teeth((110, 235), (1130, 560), 8, 1420, 1080, 95)      # the first teeth, straight ahead from the river flats
 _teeth((500, 4180), (590, 5160), 8, 1790, 1420, 95)      # and those over the foot of the climb

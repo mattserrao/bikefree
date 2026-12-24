@@ -4,7 +4,18 @@ from . import foss, way
 
 def apply(S, api):
     P, put, pinned, FIN, END = S['place'], api['put'], api['pinned'], api['FIN'], api['END']
-    S['mountainRoad']['guardwalls'] = [{**g, 'minRunM': 40, 'footRock': True} for g in S['mountainRoad']['guardwalls']]; P[:] = [q for q in P if q['asset'] != 'no_mur']
+    S['mountainRoad']['guardwalls'] = [{**g, 'minRunM': 40, 'footRock': True, 'footM': 15} for g in S['mountainRoad']['guardwalls']]; P[:] = [q for q in P if q['asset'] != 'no_mur']
+    # room to see the fall and its pool past the crowd on the inside of the bend
+    for k, step in (('crowd', 31), ('barriers', 34)):
+        L = S['raceDay'][k]; q = next(c for c in L if 16230 < c['fromM'] < 16240); L.insert(L.index(q) + 1, {**q, 'fromM': 16285, 'toM': 16285 + step, 'sides': 'right'}); q['toM'] = 16285
+    S['raceDay']['crowd'][0]['toM'] = 178      # (a stretch that six metres go into shows nobody)
+    S['mountainRoad']['guardwalls'] = [{**g, 'gaps': [{'fromM': 16322, 'toM': 16364, 'side': 1}, {'fromM': 16333, 'toM': 16364, 'side': -1}]} for g in S['mountainRoad']['guardwalls']]
+    B = S['vegetation']['zones']['bands']      # (more pine among the birch all the way in, the wood at km 8 still the darkest)
+    for b in B:
+        if b.get('maxM') == 34: b['mix'] = {'furu': .5, 'bjork': .4, 'rogn': .1}
+        if b.get('maxM') == 43: b['mix'] = {'older': .35, 'furu': .4, 'bjork': .25}
+        if b.get('maxM') == 125: b['mix'] = {'bjork': .5, 'furu': .4, 'rogn': .1}
+        if b.get('maxM') == 200: b['mix'] = {'bjork': .42, 'furu': .43, 'rogn': .15}
     for c in S['raceDay']['crowd']:      # (clear of the red kilometre's arch)
         if c['name'] == 'Bispesvingen': c['toM'] = 18236
     t = S['mountainRoad']['tunnels'][0]; t.update(hewn={'lampM': 18, 'glow': .6, 'frame': '#74776f'}, rock=['#565b5b', '#626766', '#4d5252'])

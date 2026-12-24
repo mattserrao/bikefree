@@ -13,7 +13,10 @@ b64 = lambda a, t: base64.b64encode(np.ascontiguousarray(a.astype(t)).tobytes())
 def packed(V, N, C): return {'position': b64(np.round(V * SCALE), np.int16), 'normal': b64(np.round(N * 127), np.int8), 'color': b64(np.round(np.clip(C, 0, 255)), np.uint8), 'triangles': len(V) // 3, 'osTrim': base64.b64encode(bytes(len(V))).decode()}
 
 
-def summits(cell=30, tall=120):
+S_ = lambda b: np.clip((b - .3) / .4, 0, 1)
+
+
+def summits(cell=22, tall=120):
     from citylib.grid_edit import Grid
     from scipy import ndimage
     G = Grid(os.path.join(ROOT, 'routes/scenes/trollstigen-terrain.grid.bin.gz')); H = G.H; assert 'tools/trollstigen/ground.py' in H['provenance'].get('edits', []), 'shape the ground first: tools/trollstigen/ground.py'; c = G.coarse; out = []; R = np.random.default_rng(9)
@@ -32,9 +35,10 @@ def summits(cell=30, tall=120):
     patch(-3300, -900, 3300, 6300, cell)
     for x0, x1, z0, z1 in ((100, 1050, 1050, 2950), (-480, 1500, -260, 980), (150, 950, 3820, 5520)): patch(x0, x1, z0, z1, 17)
     A = np.array(out); n = np.cross(A[:, 1] - A[:, 0], A[:, 2] - A[:, 0]); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9; mid = A.mean(1); x, y, z = mid.T; h, cr, up = peaks.rock(x, z); steep = np.hypot(n[:, 0], n[:, 2]) / (np.abs(n[:, 1]) + 1e-6); assert (n[:, 1] > 0).mean() > .98
-    PAL = [rgb(q) for q in ('#50565a', '#5f6568', '#6f7474', '#474c50')]; stripe = np.sin(x * .031 + np.sin(z * .017) * 2) * np.cos(z * .029 + 1); w = np.clip(((stripe + 1) * 2 + R.uniform(-.5, .5, len(x))).astype(int), 0, 3); bed = ((y + .06 * x) / 26) % 1
-    C = np.array([PAL[q] for q in w]) * (1 - .32 * cr[:, None]) * (.86 + .22 * (bed > .5))[:, None] * R.uniform(.94, 1.06, (len(x), 1)); C[(steep < .95) & (y > 1230) | (steep < 1.8) & (cr > .5) & (y > 1330)] = rgb('#eef3f8')
-    V = (A - np.array([peaks.BISPEN[0], 0, peaks.BISPEN[1]])).reshape(-1, 3) / BIG; assert np.abs(V).max() * SCALE < 32767; return packed(V, np.repeat(n, 3, 0), np.repeat(C, 3, 0))
+    PAL = np.array([rgb(q) for q in ('#50565a', '#5f6568', '#6f7474', '#474c50')]); p = A.reshape(-1, 3); X, Y, Z = p.T; _, crv, _ = peaks.rock(X, Z); stripe = np.sin(X * .031 + np.sin(Z * .017) * 2) * np.cos(Z * .029 + 1); w = np.clip((stripe + 1) * 1.5, 0, 2.999); wi = w.astype(int); bed = np.abs(((Y + .06 * X) / 52) % 1 - .5) * 2
+    C = (PAL[wi] * (1 - (w - wi))[:, None] + PAL[wi + 1] * (w - wi)[:, None]) * (1 - .32 * crv[:, None]) * (.86 + .22 * S_(bed))[:, None]; white = np.repeat((steep < .95) & (y > 1230) | (steep < 1.8) & (cr > .5) & (y > 1330), 3); C[white] = rgb('#eef3f8')      # (coloured by the corner, so no face stands out on its own)
+    V = (A - np.array([peaks.BISPEN[0], 0, peaks.BISPEN[1]])).reshape(-1, 3) / BIG; assert np.abs(V).max() * SCALE < 32767; p = A.reshape(-1, 3); e = 9.; gx = (peaks.rock(p[:, 0] + e, p[:, 2])[0] - peaks.rock(p[:, 0] - e, p[:, 2])[0]) / (2 * e); gz = (peaks.rock(p[:, 0], p[:, 2] + e)[0] - peaks.rock(p[:, 0], p[:, 2] - e)[0]) / (2 * e)      # (its own slope in every corner, half and half with the face's: big faces no longer stand out like cut glass)
+    s = np.c_[-np.clip(gx, -9, 9), np.ones(len(p)), -np.clip(gz, -9, 9)]; s /= np.linalg.norm(s, axis=1, keepdims=True); f = np.repeat(n, 3, 0); q = s * .68 + f * .32; q /= np.linalg.norm(q, axis=1, keepdims=True); return packed(V, q, C)
 
 
 from kit import lump, cards, pack, hexed, mix      # Falls Creek's helpers (tools/falls/kit.py)

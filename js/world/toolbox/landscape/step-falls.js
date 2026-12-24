@@ -4,7 +4,7 @@
 //     "line": [[along, height above the sea, half the water's width, the rock's reach to the left, to the right (as the water runs), how far its rim curves forward], …] from the top down: two places nearly above each other are a leap,
 //     "bedM": 2.6, "jointM": 6, "deepM": 1.6, "color", "color2": the rock's greys, "pool": the still water's colour, "deepWater": 0–1,
 //     "spray": [{ "along", "y", "across": 0, "wide", "n", "size", "rise", "rate", "drift": [m along, m across] }],
-//     "bow": { "sun": [height, compass way], "along", "y", "across", "size": metres, "from": [lat, lon], "nearM": seen from within so many metres of that place, 150; "eyeY": and about this high; "strength": 1 } }]
+//     "foam": 0–1, how white it lies in its pools, 1; "bow": { "sun": [height, compass way], "along", "y", "across", "size": metres, "from": [lat, lon], "nearM": seen from within so many metres of that place, 150; "eyeY": and about this high; "strength": 1 } }]
 //   const F = new StepFalls(parent, list, { heightAt, toLocal, uTime, low, gain: how much brighter the rock is painted (a renderer without a stone skin of its own) })      F.group · F.tick(dt, camera) · F.dispose()
 // The ground under it is lowered beforehand (citylib/grid_edit.py; tools/trollstigen/ground.py for one): the rock stands over it, and its rim goes down into the hillside. Two draws, three with spray, one more with a bow.
 import * as THREE from '../../../../vendor/three.js';
@@ -49,7 +49,7 @@ export class StepFalls {
       const M = low ? 8 : 16, deep = new THREE.Color(q.pool || '#1d3b3c'), white = new THREE.Color('#e9f1f3'); let since = 0;
       const jump = R.map((r, j) => { since = r.steep > .3 && j ? since + R[j - 1].y - r.y : 0; return since; });
       for (const sheet of [0, 1]) {
-        const b0 = P.length / 3; R.forEach((r, j) => { const fall = Math.min(1, jump[j] / 12), w = r.w * (1 + .22 * sheet * Math.min(1, jump[j] / 30)) * (1 + .10 * wave(r.run / 11, 8 + sheet)); for (let i = 0; i <= M; i++) { const t = i / M * 2 - 1, u = t * w + (1 - r.steep) * .5 * wave(r.run / 7, 2), clear = r.steep * (1.1 + sheet * (.8 + 2.4 * Math.sqrt(fall)) * (1 - .55 * t * t)), [x, z] = at2(r.s + bend(r, u) + clear, u); P.push(x, r.y + (r.steep > .3 ? 0 : .12 + sheet * .10) - (Math.abs(t) > .99 ? .35 : 0), z); const ny = mix(1, .45, r.steep); N.push(fx * Math.sqrt(1 - ny * ny), ny, fz * Math.sqrt(1 - ny * ny)); c.copy(deep).lerp(white, Math.max(r.steep, r.foam ** 1.5 * .9)); C.push(c.r, c.g, c.b); W.push(u, r.run, r.steep, sheet + (1 - Math.abs(t)) * .98); } });
+        const b0 = P.length / 3; R.forEach((r, j) => { const fall = Math.min(1, jump[j] / 12), w = r.w * (1 + .22 * sheet * Math.min(1, jump[j] / 30)) * (1 + .10 * wave(r.run / 11, 8 + sheet)); for (let i = 0; i <= M; i++) { const t = i / M * 2 - 1, u = t * w + (1 - r.steep) * .5 * wave(r.run / 7, 2), clear = r.steep * (1.1 + sheet * (.8 + 2.4 * Math.sqrt(fall)) * (1 - .55 * t * t)), [x, z] = at2(r.s + bend(r, u) + clear, u); P.push(x, r.y + (r.steep > .3 ? 0 : .12 + sheet * .10) - (Math.abs(t) > .99 ? .35 : 0), z); const ny = mix(1, .45, r.steep); N.push(fx * Math.sqrt(1 - ny * ny), ny, fz * Math.sqrt(1 - ny * ny)); c.copy(deep).lerp(white, Math.max(r.steep, r.foam ** 1.5 * .9 * (q.foam ?? 1))); C.push(c.r, c.g, c.b); W.push(u, r.run, r.steep, sheet + (1 - Math.abs(t)) * .98); } });
         for (let j = 1; j < R.length; j++) { if (sheet && R[j].steep < .3 && R[j].foam < .25) continue; for (let i = 1; i <= M; i++) { const d = b0 + j * (M + 1) + i, e = d - M - 1; I.push(e - 1, d - 1, d, e - 1, d, e); } }
       }
       for (const k of q.spray || []) for (let i = 0; i < (low ? Math.ceil(k.n / 2) : k.n); i++) {
@@ -69,7 +69,7 @@ export class StepFalls {
           float torn = smoothstep(0., mix(.16, .34, sheet), edge + (a - .5) * .22 + (b - .5) * .12), fall = torn * mix(mix(.62, 1., thread), smoothstep(.36, .62, a * .55 + b * .45) * .85, sheet); fall = mix(fall, torn * .82, far * .6);
           float foam = clamp(dot(diffuseColor.rgb, vec3(.333)) * 1.15, 0., 1.), lace = smoothstep(.72 - foam * .62, .92 - foam * .5, vn2(vec2(u * .8, v * .7)) * .6 + vn2(vec2(u * 2.3, v * 1.9)) * .4), pool = smoothstep(0., .10, edge) * mix(.94, lace * .8, sheet);
           vec3 run = mix(vec3(.42, .52, .55), vec3(.95, .98, 1.), thread), still = mix(diffuseColor.rgb, vec3(.86, .92, .94), lace * foam); diffuseColor.rgb = mix(still, run, st); diffuseColor.a = mix(pool, fall, st); if (diffuseColor.a < .02) discard; }`)
-        .replace(anchor('#include <roughnessmap_fragment>'), '#include <roughnessmap_fragment>\nroughnessFactor = mix(.16, .8, smoothstep(.1, .5, vFall.z));');
+        .replace(anchor('#include <roughnessmap_fragment>'), '#include <roughnessmap_fragment>\nroughnessFactor = mix(.46, .8, smoothstep(.1, .5, vFall.z));');
     };
     const w = new THREE.Mesh(geo({ position: [P, 3], normal: [N, 3], color: [C, 3], aFall: [W, 4] }, I), water); w.name = 'Step falls water'; w.renderOrder = 8; w.receiveShadow = true; w.userData.engS = 1; w.userData.bake = false; this.group.add(w); this.mats.push(water);
     if (puffs.i.length) {

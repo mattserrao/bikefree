@@ -4691,7 +4691,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `tr_stang` | trollstigen/troll.json | 26 / 26 / 26 | trollstigen |
 | `tr_steingard` | trollstigen/troll.json | 316 / 12 | trollstigen |
 | `tr_stigbru` | trollstigen/troll.json | 5077 / 1832 | trollstigen |
-| `tr_troll_crag` | trollstigen/troll.json | 9931 | trollstigen |
+| `tr_troll_crag` | trollstigen/troll.json | 13633 | trollstigen |
 | `tr_ved` | trollstigen/troll.json | 2052 / 1368 / 432 | trollstigen |
 | `uy_bloques` | uyuni/flat.json | 728 / 728 / 280 | uyuni |
 | `uy_charco` | uyuni/flat.json | 640 / 384 / 224 | uyuni |
@@ -5473,7 +5473,7 @@ Map-owned modules (built for one map; their pieces are still usable through thei
 | `landscape/bocage.js` | `planBocage` `hedgePlants` `drawBocage` | Bocage (Long Valley visual pass, 9 Dec 2026 — user chose "bocage hedgerows and walls along the fields and lanes"; the |
 | `landscape/braid-plan.js` | `CELL` `braidLine` `braidChannels` `planBraids` `braidClearings` | A gravel river in many channels, laid out from a line down its floor: which ground is gravel, where the channels weave, where willow bars stand. [denali treatme |
 | `landscape/braid-sheet.js` | `BraidSheet` | A braided river (braid-plan.js) laid over the ground as a sheet, for the worlds whose ground can't draw it itself (phones; the engine has js/engine/braid.js and |
-| `landscape/cliff-face.js` | `reachAt` `CliffFaces` | A great rock wall as rock, not as steep ground with a pattern on it: beds, joints and blocks standing out of the hillside wherever it is steep, wet in long stre |
+| `landscape/cliff-face.js` | `reachAt` `uneven` `CliffFaces` | A great rock wall as rock, not as steep ground with a pattern on it: beds, joints and blocks standing out of the hillside wherever it is steep, wet in long stre |
 | `landscape/cover-fade.js` | `COVER_FADE_GLSL` `COVER_FADE_DECL` `coverFade` | The ground cover's fade toward the edge of its reach, in the vertex shader (ground-cover.js sets uCoverFade). |
 | `landscape/crags.js` | `loadRocks` `planCrags` `cragMaterial` `Crags` | Crags: stones that stand out of steep ground near the road — outcrops and ledges on cuts and cliffs, blocks fallen at their feet. [shared rocks, 19 Dec 2026] |
 | `landscape/desert-air.js` | `sandMaterial` `devilMaterial` `dustDevilGeometry` | Toolbox: the desert's air — sand blowing off the dunes' crests and dust devils (11 Dec 2026: lifted out of Long Valley's |
@@ -5938,8 +5938,8 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `braidSheet` |  | [denali treatment] false: no sheet for the braids (the engine sets it: its ground draws them) | 0 |
 | `braids` | name, path, channels, seed, flow, colors, pools | [denali treatment] a gravel river in many channels: path [[lat, lon, m of bed left, m right]] downstream over a floor levelled beforehand; drawn in the engine's ground (js/engine/braid.js) | 1 |
 | `dryCreeks` | atM, widthM, reachM, bends, color, edge, roadM, turn, sides, stepM, liftM | [silverton treatment] a bed of pale sand winding across the road (its bed cut in the ground beforehand) | 4 |
-| `stepFalls` | name, at, bearing, line, bedM, jointM, deepM, seed, color, color2, pool, spray, bow | [trollstigen treatment] a great waterfall that comes down a mountainside in leaps: a bowl of bedded rock, water that jumps clear of the ledges, a pool, spray over the road, a rainbow in it | 1 |
-| `cliffFaces` | from, to, into, reachM, low, high, steep, stepM, bedM, jointM, deepM, dip, color, color2, rim, wet, roadM, seed | [trollstigen treatment] a great rock wall drawn as beds, joints and blocks wherever the hillside is steep, wet in streaks; the gentler ledges between stay grass | 1 |
+| `stepFalls` | name, at, bearing, line, bedM, jointM, deepM, seed, color, color2, pool, foam, spray, bow | [trollstigen treatment] a great waterfall that comes down a mountainside in leaps: a bowl of bedded rock, water that jumps clear of the ledges, a pool, spray over the road, a rainbow in it | 1 |
+| `cliffFaces` | from, to, into, reachM, low, high, steep, stepM, bedM, jointM, deepM, dip, color, color2, rim, wet, roadM, bare, merge, seed | [trollstigen treatment] a great rock wall drawn as beds, joints and blocks wherever the hillside is steep, wet in streaks; the gentler ledges between stay grass | 1 |
 | `rockCuts` | fromM, toM, side, footM, maxM, minM, backM, bedM, jointM, deepM, color, color2, wet, seed | [trollstigen treatment] bare rock in level beds where a mountain road is blasted into the hillside, as high as the land behind it asks, wet in places | 1 |
 | `bankWalls` | fromM, toM, side, offM, minM, maxM, parapetM, fallM, closeM, color, cap, bed | [patios treatment] low walls behind an avenue's pavements, as high as the hillside asks, with a planted bed up to the slope; a parapet where the land falls away | 1 |
 | `redRock` | file | [grid replacements] red-rock country from a file of landmarks: canyon walls, hoodoos, arches, buttes, a bored tunnel | 2 |
