@@ -53,10 +53,10 @@ def shaped(G):
     rng = np.random.default_rng(1712); n = lambda sig, pw=1: (lambda a: a / a.std())(ndimage.zoom(ndimage.gaussian_filter(rng.standard_normal((ny // 4 + 2, nx // 4 + 2)), sig / cell / 4), (ny / (ny // 4 + 2), nx / (nx // 4 + 2)), order=1)[:ny, :nx]).astype(np.float32)
     n1, n2, n3 = n(330), n(120), n(48); detail = O - ndimage.gaussian_filter(O, 260 / cell)
     # 1. between the river and the road: t from 0 (water) to 1 (45 m below the road's edge); cliffs and benches, never above the straight line of sight from the road to the water
-    out_ = np.maximum(0, d - 42); t0 = r / np.maximum(r + out_, 1); t1 = np.clip(t0 - (.045 * np.abs(n1) + .030 * np.abs(n2) + .012 * n3) * S(.04, .2, t0) * S(1, .93, t0), 0, 1)
-    Q = np.interp(t1, [0, .04, .10, .125, .27, .30, .47, .50, .69, .72, .865, .885, .955, .97, 1], [0, .004, .03, .085, .13, .245, .30, .415, .48, .59, .64, .755, .80, .93, 1]); cap = bed + 2 + (road - 3 - bed) * Q + detail * .30 * S(.1, .3, t0) * S(1, .85, t0)
+    out_ = np.maximum(0, d - 42); t0 = r / np.maximum(r + out_, 1); t1 = np.clip(t0 - (.045 * np.abs(n1) + .030 * np.abs(n2) + .012 * n3) * S(.04, .2, t0) * S(1, .80, t0), 0, 1)
+    Q = np.interp(t1, [0, .04, .10, .125, .27, .30, .47, .50, .69, .72, .855, .90, .95, 1], [0, .004, .03, .085, .13, .245, .30, .415, .48, .59, .64, .76, .82, 1]); cap = bed + 2 + (road - 3 - bed) * Q + detail * .30 * S(.1, .3, t0) * S(1, .85, t0)
     near = ndimage.minimum_filter(np.where(d < 60, r, 1e6)[::4, ::4], 151); D = np.minimum(ndimage.zoom(near, (ny / near.shape[0], nx / near.shape[1]), order=1)[:ny, :nx], 3600); k = S(1.75, 1.22, (r + d) / np.maximum(D, 60)) * np.interp(m, *zip(*SPOTS)) * S(3300, 2700, D) * below      # (below: 1 on the river's side of the road, 0 on the hill's)
-    fall = np.clip(1.5 * (road - bed) / np.maximum(D, 60), .2, 1.1); verge = road - .4 - fall * np.maximum(0, d - 12); Z += np.minimum(0, verge - Z) * k * S(11, 16, d) * S(62, 40, d)      # (the shoulder: from the rail to the edge it only falls)
+    fall = np.clip(1.5 * (road - bed) / np.maximum(D, 60), .2, 1.1); u = np.maximum(0, d - 11); verge = road - .4 - fall * u * u / (u + 13); Z += np.minimum(0, verge - Z) * k * S(11, 16, d) * S(62, 40, d)      # (the shoulder: from the rail to the edge it only falls)
     k = k * S(30, 62, d)
     Z += np.minimum(0, cap - Z) * k
     # 2. the river's own gorge, both banks: a flat bed, a low cliff, a talus, the inner wall; and across the water a wall that climbs in steps to a far rim
@@ -70,7 +70,7 @@ def shaped(G):
         e = np.hypot(np.maximum(0, np.abs(u) - half), np.maximum(0, np.maximum(a - v, v - b))); top = np.interp(m0 + u, ms, [way.high(q) for q in ms]) + up_ + tilt * np.maximum(0, v - 6); q = S(13, 0, e) * np.where(a < 0, 1, S(4, 7, v)) * S(3, 6.5, d[w]); Z[w] += (top - Z[w]) * q
     x, y = np.meshgrid(X, Y, sparse=True); e = np.maximum(0, np.hypot(x - CHURCH[0], y - CHURCH[1]) - 27); Z += (way.high(way.END) + .05 - Z) * S(24, 0, e) * S(3, 6.5, d)      # (the church's square)
     # (a cliff's lip across the grid came out as a saw: a breath of softness past the road)
-    Z += (ndimage.gaussian_filter(Z, .85) - Z) * S(11, 19, d) * S(5200, 3800, r); Z += (ndimage.gaussian_filter(Z, 1.7) - Z) * S(12, 24, d) * S(260, 90, d) * (road - bed > 40)
+    Z += (ndimage.gaussian_filter(Z, .85) - Z) * S(11, 19, d) * S(5200, 3800, r); Z += (ndimage.gaussian_filter(Z, 1.7) - Z) * S(12, 24, d) * S(260, 90, d) * below
     # 5. the bed itself, level across, and the gorge under the bridge
     Z += (np.minimum(Z, bed - 3) - Z) * S(WIDE * .5 + 22, WIDE * .5 + 8, r) * S(24, 46, d)
     s = np.abs(m - 1005); u = np.interp(s, [0, 30, 40, 55, 78, 90], [0, 0, 5, 17, 40, 52]) + n3 * 1.2; under = (m > BRIDGE[0] - 6) & (m < BRIDGE[1] + 6) & (d < 75) & (r < 260); Z = np.where(under, np.minimum(Z, bed - 1.5 + np.maximum(np.interp(np.maximum(0, r - WIDE * .5), [0, 10, 22, 40, 60, 90], [0, 6, 20, 40, 54, 60]), 0)), Z)

@@ -32,7 +32,7 @@ def apply(S, api):
     # km 18.76: where the paragliders start
     P += [put('ch_vela0', 18750, 'left', 25, rot=180, clearM=5, keep=True), put('ch_vela1', 18768, 'left', 23, rot=168, clearM=5, keep=True)]; T('ch_manga', ((18782, 'left', 27),), clearM=1); T('ch_toldo1', ((18738, 'left', 12),)); T('co_camioneta', ((18776, 'left', 10.5),), rot=80, clearM=2)
     M = S['life'].setdefault('movers', []); over = lambda m, l: [round(v, 6) for v in way.at(m, l)]
-    for m, l, h, n, r in ((17230, -150, 1530, 4, (45, 95)), (18420, -170, 1604, 4, (50, 110))): M.append({'kind': 'gliders', 'kit': 'mv_paraglider', 'label': 'paragliders over the great canyon', 'center': over(m, l), 'altAbs': h, 'count': n, 'alt': [-30, 48], 'r': list(r), 'spread': 110, 'speed': 9, 'bob': 12, 'bank': .3, 'scale': 1.5, 'when': 'day'})
+    for m, l, h, n, r in ((17260, -120, 1534, 4, (36, 80)), (18460, -110, 1612, 4, (36, 84))): M.append({'kind': 'gliders', 'kit': 'mv_paraglider', 'label': 'paragliders over the great canyon', 'center': over(m, l), 'altAbs': h, 'count': n, 'alt': [-22, 34], 'r': list(r), 'spread': 90, 'speed': 9, 'bob': 12, 'bank': .3, 'scale': 1.5, 'when': 'day'})
     for m, l, h, n in ((9560, -95, 1090, 2), (14720, -110, 1372, 2), (17060, -120, 1518, 4), (18500, -130, 1606, 3)): M.append({'kind': 'gliders', 'kit': 'mv_condor', 'label': 'condors level with the road', 'center': over(m, l), 'altAbs': h, 'count': n, 'alt': [-8, 26], 'r': [34, 72], 'spread': 46, 'speed': 11, 'bob': 6, 'bank': .34, 'scale': 1.6, 'when': 'day'})
     # far below, for scale: the river's trees, hamlets on its banks
     C, lev, at = course(); near = lambda m: min(range(2, len(C) - 2), key=lambda k: math.dist(C[k], way.xy(m)))
