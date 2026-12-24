@@ -357,7 +357,11 @@ const GLSL_FRAG = /* glsl */`
       // a window's lamp: each pane comes on at its own point of the dusk (a hash of the building, floor and bay), about three in five ever do;
       // warm tungsten mostly, a paler kitchen light, now and then the cold flicker of a screen; curtains dim the lower part of some
       float hl = hw21(vec2(bi * 1.37, fi * 2.11) + seed * 57.3), hc = hw21(vec2(fi * 3.7, bi * .93) + seed * 29.1);
-      float on = step(hl, .62 * smoothstep(.02, .55, uBkNight)) * (1. - open) * (1. - clamp(m, 0., 1.));
+      
+      #ifndef BK_LITK
+      #define BK_LITK .62
+      #endif
+      float on = step(hl, BK_LITK * smoothstep(.02, .55, uBkNight)) * (1. - open) * (1. - clamp(m, 0., 1.));
       vec3 lc = hc > .92 ? vec3(.55, .72, 1.) : hc > .55 ? vec3(1., .8, .5) : vec3(1., .6, .28);
       float curt = 1. - .45 * step(.55, h2) * smoothstep(-hw.y * .2, hw.y, q.y);
       bkGlow = lc * (on * inW * curt * (.9 + .5 * hc));
@@ -616,7 +620,7 @@ export function makeFacadeMaterial(uniforms = {}, opts = {}) {
   const night = opts.night || null;   // [LV pass 3] lit windows at night (BK_NIGHT)
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, metalness: 0 });
   const sun = uniforms.uSunDir || { value: new THREE.Vector3(.3, .8, .2) };
-  m.defines = { ...(m.defines || {}), BK_SKY: '', ...(night ? { BK_NIGHT: '' } : {}) };
+  m.defines = { ...(m.defines || {}), BK_SKY: '', ...(night ? { BK_NIGHT: '' } : {}), ...(night && opts.litShare ? { BK_LITK: (+opts.litShare).toFixed(2) } : {}) };   // ([lofoten treatment] litShare: how many of the windows ever light up, .62)
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uSunDir = sun; shader.uniforms.uBkTime = BK_TIME; shader.uniforms.uBkRenderK = FACADE_LOOK.render; shader.uniforms.uBkShopK = FACADE_LOOK.shops; shader.uniforms.uWindDir = WIND.uWindDir; shader.uniforms.uWindK = WIND.uWindK;
     if (night) shader.uniforms.uBkNight = night;
