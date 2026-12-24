@@ -60,6 +60,13 @@ vec3 air(vec3 c, vec3 w){
 
 const LIGHTS = THREE.ShaderChunk.lights_fragment_begin.replace('getSunLightInfo( sunLight, directLight );', 'getSunLightInfo( sunLight, directLight ); directLight.color *= bfSun; bfRaw = directLight.color;')
   .replace(/(getSunShadow\([^;]*;\s*#endif)/, '$1\n bfLit = directLight.color;');
+/** [central park, second round, 24 Dec 2026] Sun flecks: light that comes through the crowns onto the road and its verges, a route's own (routes.js `flecks`: 0–1; 0: none, and nothing in any shader). Long under a low sun, thick here and
+ *  thin there; none in the rider's own shadow. Without them a single gap between two crowns lay on the shaded road as one pale smudge. For routes whose shade is all trees': houses' shadows would get them too. */
+export const flecks = { k: 0 };
+const FLECKS = () => LIGHTS.replace('bfLit = directLight.color;', `bfLit = directLight.color; { float s0 = dot(bfLit, vec3(1.)) / max(dot(bfRaw, vec3(1.)), 1e-5); if (s0 < .97) { vec2 sd = normalize(uSunDir.xz + 1e-5), p = vW.xz, r = p - uRider.xz; vec2 q = vec2(dot(p, sd) * max(uSunDir.y, .22) * 1.15, dot(p, vec2(-sd.y, sd.x)));
+          float n = texture2D(uNoise, q / 7.3).r * .62 + texture2D(uNoise, q / 3.1 + .37).g * .38, m = texture2D(uNoise, p / 61.).b, far = distance(vW, uCam), w = .02 + .05 * smoothstep(10., 60., far), f = smoothstep(.60 - w - .10 * m, .60 + w - .10 * m, n);
+          float al = -dot(r, sd), ac = abs(dot(r, vec2(-sd.y, sd.x))); f *= 1. - (1. - smoothstep(.5, 1.1, ac)) * smoothstep(-1.4, -.6, al) * (1. - smoothstep(6., 8., al)); f = mix(f, .14, smoothstep(45., 130., far));
+          directLight.color = bfRaw * max(s0, f * ${flecks.k.toFixed(2)}); bfLit = directLight.color; } }`);
 if (!LIGHTS.includes('bfLit =')) console.warn('showcase: the sun patch did not take');
 
 /**
@@ -67,7 +74,7 @@ if (!LIGHTS.includes('bfLit =')) console.warn('showcase: the sun patch did not t
  * pars, vpars, vertex (GLSL after begin_vertex: may change transformed / vNw), uniforms, key }
  */
 export function lit(mat, o = {}) {
-  const prev = mat.onBeforeCompile;
+  const prev = mat.onBeforeCompile, dap = () => flecks.k > 0 && (o.ground || o.flecks);
   mat.onBeforeCompile = (sh, r) => {
     prev?.call(mat, sh, r);
     Object.assign(sh.uniforms, G, o.uniforms || {});
@@ -78,7 +85,7 @@ export function lit(mat, o = {}) {
     let f = sh.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON}\nvarying vec3 vW; vec3 bfLit = vec3(0.), bfRaw = vec3(0.); float bfGloss = 1., bfRock = 0.;\n${o.pars || ''}`)
       .replace('#include <lights_fragment_begin>', `float bfSun = 1., bfOpen = 1.; { vec4 L = lightAt(vW.xz); float up = vW.y - landLin(vW.xz), k = clamp(up / 14., 0., 1.);
           bfSun = mix(L.r, max(L.r, smoothstep(0., .35, L.r)), k); bfOpen = mix(L.g, 1., k * .6); ${o.ground ? '' : 'if (up < -3. && vW.y > uSea + 20.) { bfSun = 0.; bfOpen = .16 + uLamp.w; }'} bfSun *= cloudShade(vW.xz); }
-        ${LIGHTS}`)
+        ${dap() ? FLECKS() : LIGHTS}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         { float occ = ao * bfOpen;
           // rock in the shade (bfRock 0–1): more of the open sky and of the sunlit land opposite reaches it, so its shape reads; none where the sun is on it
@@ -101,7 +108,7 @@ export function lit(mat, o = {}) {
     sh.fragmentShader = f;
   };
   const k0 = mat.customProgramCacheKey?.bind(mat);
-  mat.customProgramCacheKey = () => `sc:${o.key || ''}:${prev && k0 ? k0() : ''}`;
+  mat.customProgramCacheKey = () => `sc${dap() ? 'f' + flecks.k : ''}:${o.key || ''}:${prev && k0 ? k0() : ''}`;
   return mat;
 }
 

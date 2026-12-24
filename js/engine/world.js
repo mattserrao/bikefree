@@ -8,7 +8,7 @@ import { CloudSea } from '../world/toolbox/effects/cloud-sea.js';
 import { FarTerrain } from '../world/toolbox/landscape/far-terrain.js';
 import { RIDER_RIM } from '../world/rider.js';
 import { riderPose } from '../world/pose.js';
-import { G, SUN, lit } from './lit.js';
+import { G, SUN, flecks, lit } from './lit.js';
 import { makeTextures } from './textures.js';
 import { makeSky, lightSky } from './sky.js';
 import { RideLight } from './ride-light.js';
@@ -73,7 +73,7 @@ export class EngineWorld extends World {
   static filesFor(scene, id) { const l = looksFor(scene, ENGINE_ROUTES[id] || {}); return [`js/engine/skies/${l.own.sky}.webp`, ...(scene.trimSheet || scene.buildingKit ? ['textures/ktx2/os-trim-albedo.ktx2', 'textures/ktx2/os-trim-nra.ktx2'] : [])]; }
   constructor(container, route, opts = {}) {
     super(container, trimmed(route), opts);
-    this.full = route.scene; this.rid = route.id; this.own = ENGINE_ROUTES[route.id] || {}; this.engine = true; this.t = 0; this.steps2 = { land: 0, sky: 0, dress: 0 };
+    this.full = route.scene; this.rid = route.id; this.own = ENGINE_ROUTES[route.id] || {}; this.engine = true; flecks.k = this.own.flecks || 0; this.t = 0; this.steps2 = { land: 0, sky: 0, dress: 0 };
     const R = this.renderer, L = LEVEL[this.qualityKey]; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; this.scene.fog = null;
     this.sun.castShadow = false; this.sun.intensity = 0; this.hemi.intensity = 0; this.scene.remove(this.sky, this.sun, this.sun.target, this.hemi);
     this.camera.near = .35; this.camera.far = 45000; this.camera.updateProjectionMatrix();
