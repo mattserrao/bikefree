@@ -14,4 +14,4 @@ def apply(S, api):
     for k in ('homes', 'buildingKit', 'frontRow', 'buildings'): S.pop(k, None)
     S['cityBlocks'] = {'seat': True, 'fine': True, 'live': True, 'dusk': .0, 'streetLight': 0, 'keepStreets': True, 'boards': 'co', 'reliefM': 30, 'chunkM': 420, 'reachM': 900, 'sky': {'top': '#4a86c8', 'horizon': '#dfe0d6'}, 'otherwise': 'co-flats',
                        'zones': [{'fromM': a, 'toM': b, 'kind': k} for a, b, k in ZONES], 'split': [{'fromM': 4960, 'toM': END, 'widthM': 6.4}], 'infill': [], 'areas': []}
-    S['street'] = {'kit': 'models/hanoi/street.json', 'kits': [], 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'cars': [], 'fences': [], 'items': [], 'every': [], 'movers': []}
+    S['street'] = {'kit': 'models/patios/street.json', 'kits': [], 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'cars': [], 'fences': [], 'items': [], 'every': [], 'movers': []}
