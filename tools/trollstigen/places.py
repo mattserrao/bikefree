@@ -8,6 +8,8 @@ def apply(S, api):
     # room to see the fall and its pool past the crowd on the inside of the bend
     for k, step in (('crowd', 31), ('barriers', 34)):
         L = S['raceDay'][k]; q = next(c for c in L if 16230 < c['fromM'] < 16240); L.insert(L.index(q) + 1, {**q, 'fromM': 16285, 'toM': 16285 + step, 'sides': 'right'}); q['toM'] = 16285
+    for c in S['raceDay']['crowd']:
+        if c['fromM'] in (9884, 18830): c['toM'] -= 1
     S['raceDay']['crowd'][0]['toM'] = 178      # (a stretch that six metres go into shows nobody)
     S['mountainRoad']['guardwalls'] = [{**g, 'gaps': [{'fromM': 16322, 'toM': 16364, 'side': 1}, {'fromM': 16333, 'toM': 16364, 'side': -1}]} for g in S['mountainRoad']['guardwalls']]
     B = S['vegetation']['zones']['bands']      # (more pine among the birch all the way in, the wood at km 8 still the darkest)
