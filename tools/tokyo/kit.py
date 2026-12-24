@@ -50,15 +50,15 @@ def clockhouse(far):
     if not far:      # the awnings' line over the shops, small lamps in the cornice's shade
         for x in np.linspace(-6.6, 6.6, 7): m.box(x, 6.52, -8.2 if abs(x) < 4.5 else -6.6, .5, .16, .3, '#fff0d0', glow=1)
     sq = lambda r: [(-r, r), (r, r), (r, -r), (-r, -r)][::-1]; Y = 22.2
-    up(m, sq(4.4), Y, Y + 3.2, STONE, .22); slab(m, sq(4.4), Y + 3.2, Y + 3.8, .4, TRIM, .2); up(m, sq(3.6), Y + 3.8, Y + 11.4, STONE, .30); slab(m, sq(3.6), Y + 11.4, Y + 12.2, .6, TRIM, .2)
-    for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1)): m.box(i * 3.6, Y + 3.8, j * 3.6, .9, 7.8, .9, TRIM, glow=.2); m.lathe(i * 3.7, Y + 12.2, j * 3.7, [(.42, 0), (.3, .5), (.36, .7), (.02, 1.7)], 6, TRIM)
+    up(m, sq(5.6), Y, Y + 1.6, STONE, .22); slab(m, sq(5.6), Y + 1.6, Y + 2.2, .4, TRIM, .2); up(m, sq(4.9), Y + 2.2, Y + 12.4, STONE, .30); slab(m, sq(4.9), Y + 12.4, Y + 13.2, .7, TRIM, .2)
+    for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1)): m.box(i * 4.9, Y + 2.2, j * 4.9, .9, 10.4, .9, TRIM, glow=.2); m.lathe(i * 5.0, Y + 13.2, j * 5.0, [(.42, 0), (.3, .5), (.36, .7), (.02, 1.7)], 6, TRIM)
     for k in range(4):
-        a = k * math.pi / 2; ca, sa = round(math.cos(a)), round(math.sin(a)); T = lambda x, y, z: (x * ca + z * sa, y, -x * sa + z * ca); cy = Y + 7.6; s = 24 if not far else 10
+        a = k * math.pi / 2; ca, sa = round(math.cos(a)), round(math.sin(a)); T = lambda x, y, z: (x * ca + z * sa, y, -x * sa + z * ca); cy = Y + 7.3; KR = 1.5; T0 = T; T = lambda x, y, z: T0(x * KR, cy + (y - cy) * KR, z - 1.3); s = 24 if not far else 10
         for R, z, col, g in ((3.0, -3.66, '#8a6a34', .25), (2.72, -3.70, '#fff6e2', 1)):
             for i in range(s): t, u = i / s * 2 * math.pi, (i + 1) / s * 2 * math.pi; m.add([T(0, cy, z), T(math.cos(t) * R, cy + math.sin(t) * R, z), T(math.cos(u) * R, cy + math.sin(u) * R, z)], [T(0, 0, -1)] * 3, rgb(col), [0, 1, 2, 0, 2, 1], g)
         for i in range(12): t = i / 12 * 2 * math.pi; r0, r1, w = (2.0 if i % 3 == 0 else 2.2), 2.52, (.13 if i % 3 == 0 else .07); c, q = math.cos(t), math.sin(t); m.quad(T(c * r0 - q * w, cy + q * r0 + c * w, -3.74), T(c * r0 + q * w, cy + q * r0 - c * w, -3.74), T(c * r1 + q * w, cy + q * r1 - c * w, -3.74), T(c * r1 - q * w, cy + q * r1 + c * w, -3.74), '#1c1b1a', both=True)
         for t, L, w in ((math.radians(90 + 22), 1.45, .15), (math.radians(90 - 60), 2.15, .10)): c, q = math.cos(t), math.sin(t); m.quad(T(-q * w, cy + c * w, -3.77), T(q * w, cy - c * w, -3.77), T(c * L + q * w * .4, cy + q * L - c * w * .4, -3.77), T(c * L - q * w * .4, cy + q * L + c * w * .4, -3.77), '#1c1b1a', both=True)
-    z = Y + 12.2; m.lathe(0, z, 0, [(4.3, 0), (3.9, .9), (2.7, 1.5), (2.5, 2.9), (2.7, 3.1), (2.1, 4.1), (1.0, 5.0), (.35, 5.6), (.3, 7.0), (.02, 8.8)], 8 if far else 16, COPPER, .16); m.ball(0, z + 7.2, 0, .42, '#ffe2a0', 8, glow=1)
+    z = Y + 13.2; m.lathe(0, z, 0, [(5.7, 0), (5.1, 1.0), (3.6, 1.7), (3.3, 3.1), (3.5, 3.3), (2.7, 4.4), (1.3, 5.3), (.45, 5.9), (.35, 7.2), (.02, 9.0)], 8 if far else 16, COPPER, .16); m.ball(0, z + 7.2, 0, .42, '#ffe2a0', 8, glow=1)
     return m
 
 
@@ -180,9 +180,37 @@ def heron(far):      # grey, on one leg
     for a, b, r in (((0, .96, -.02), (0, 1.16, -.16), .05), ((0, 1.16, -.16), (0, 1.36, -.04), .04), ((0, 1.36, -.04), (0, 1.52, -.1), .035)): m.rod(a, b, r, r * .85, 5, '#dfe4e6')
     m.ball(0, 1.55, -.13, .06, '#f0f2f2', 6, glow=.08); m.rod((0, 1.55, -.18), (0, 1.51, -.44), .02, .004, 4, '#d8a23a'); m.rod((0, 1.59, -.1), (0, 1.54, .14), .014, .003, 3, '#20242a'); return m
 
+@thing('tk_plate', 240, 0)
+def plate(far):      # the bridge's sign: blue enamel, a white rim, an arrow for the way under it
+    m = M(40); m.box(0, 0, 0, 2.7, 1.35, .08, '#f2f4f4', glow=.25); z = -.05; m.quad((1.24, .11, z), (-1.24, .11, z), (-1.24, 1.24, z), (1.24, 1.24, z), '#1f55a5', .35)
+    z = -.06; m.quad((.12, .25, z), (-.12, .25, z), (-.12, .75, z), (.12, .75, z), '#f6f8f8', .5); m.add([(.36, .72, z), (-.36, .72, z), (0, 1.12, z)], [(0, 0, -1)] * 3, rgb('#f6f8f8'), [0, 1, 2], .5); return m
+def kasa(col, k):
+    def f(far):      # an open umbrella, held a little aslant over someone's head
+        m = M(41 + k); n = 8; t = .13 * (1 if k % 2 else -1); top = np.array([t * .9, 2.34, 0]); rim = [np.array([math.cos(i / n * 6.2832) * .56 + t * .5, 2.05 + math.cos(i / n * 6.2832) * -t * .4, math.sin(i / n * 6.2832) * .56]) for i in range(n + 1)]
+        for a, b in zip(rim, rim[1:]):
+            q = (a + b) / 2 - top; nn = np.array([q[0], .6, q[2]]); nn /= np.linalg.norm(nn); m.add([a, b, top], [nn] * 3, rgb(col), [0, 2, 1], .04, .5); m.add([a, b, top], [-nn] * 3, rgb(col) * .55, [0, 1, 2], .02)
+        m.rod((0, 1.12, 0), tuple(top + [0, .07, 0]), .011, .009, 4, '#3a3f45'); return m
+    return f
+for k, col in enumerate(('#e9eef2', '#22345a', '#a8323a', '#2f3338', '#cfdbe4')): thing(f'tk_kasa{k}', 130, 0)(kasa(col, k))
+def lanterns(k):      # over the street from lamp to lamp: paper lanterns, white and red by turns, on two wires
+    def f(far):
+        m = M(50 + k); W = 11.2; n = 15; w = lambda t: 7.7 - 4 * t * (1 - t) * .9
+        for s in range(10 if not far else 4): N_ = 10 if not far else 4; a, b = s / N_, (s + 1) / N_; m.rod((-W + 2 * W * a, w(a), 0), (-W + 2 * W * b, w(b), 0), .014, .014, 3, '#2a2c2e')
+        for i in range(n):
+            t = (i + .5) / n; r = .30; x, y = -W + 2 * W * t, w(t) - .42; red = (i + k) % 3 == 0; m.lathe(x, y, 0, [(.13, -.36), (.27, -.24), (r, 0), (.27, .24), (.13, .36)], 9 if not far else 5, '#ff6a4c' if red else '#ffe9cf', .92)
+            if not far: m.lathe(x, y, 0, [(.13, .36), (.12, .42)], 7, '#2a2422'); m.lathe(x, y, 0, [(.12, -.42), (.13, -.36)], 7, '#2a2422')
+        for q in (-1, 1): m.rod((q * W, 0, 0), (q * W, 7.8, 0), .06, .05, 6, '#2f3436')
+        return m
+    return f
+for k in range(3): thing(f'tk_lanterns{k}', 420, 0, [15, '#ffc29a', .55, 6.4])(lanterns(k))
+
+
+def plain(L):      # the signals' street sign without its one printed name, which hung at every corner of the city
+    import base64; B = lambda k, t: np.frombuffer(base64.b64decode(L[k]), t).copy(); u = B('u', np.uint16).reshape(-1, 2); c = B('c', np.uint8).reshape(-1, 4); m = u.any(1); u[m] = 0; c[m, :3] = (24, 74, 150); return {**L, 'u': base64.b64encode(u.tobytes()).decode(), 'c': base64.b64encode(c.tobytes()).decode()}
+
 
 def main():
-    T = json.load(open(P('models/nippon/tokyo-street.json'))); A = {n: two(f) for n, f in EXTRA.items()}
+    T = json.load(open(P('models/nippon/tokyo-street.json'))); A = {n: two(f) for n, f in EXTRA.items()}; A['signal'] = [plain(L) for L in T['assets']['signal']]
     from pack_kit import pack
     d = {'format': T['format'], 'note': 'Tokyo, second kit: tools/tokyo/kit.py', 'sheet': T['sheet'], 'assets': A, 'glow': GLOW, 'reach': REACH, 'foot': FOOT}; os.makedirs(P('models/tokyo'), exist_ok=True); out = P('models/tokyo/street.json'); open(out, 'w').write(json.dumps(d, separators=(',', ':'), ensure_ascii=False)); pack(out)
     b = open(out, 'rb').read(); print(len(A), 'things,', len(gzip.compress(b, 6, mtime=0)) // 1024, 'KB zipped')

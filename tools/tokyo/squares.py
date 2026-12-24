@@ -5,7 +5,7 @@ from . import C, M
 from .road import SKIP
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
-AT = [(325, 52), (790, 78), (1180, 40), (1465, 62), (1575, 46), (1675, 66), (1880, 40), (2060, 70), (2235, 74), (4035, 62)]      # the corner, how far each way
+AT = [(325, 52), (790, 78), (1180, 40), (1465, 62), (1575, 46), (1675, 66), (1880, 40), (2060, 70), (2235, 74), (4035, 62), (4080, 40), (4480, 40)]      # the corner, how far each way
 FULL = [(-1, 300), (352, 776), (1070, 1395)]      # (houses to the pavement's back; the race's people)
 
 
@@ -55,7 +55,6 @@ def apply(S, api):
                 if any(a <= m <= b for a, b in FULL): continue
                 l = G.edge(m, sd) + 2.6; p = np.array(M.off(m, sd * l))
                 if abs(M.find(*p)[1]) > l - 1.2 and G.free(p, 1.2, out=-1.0): put('bench', m, sd, l, 1); G.take(p, 1.8); n['bench'] += 1
-    S['treeRows'] += [{'fromM': round(m, 1), 'toM': round(m + 1, 1), 'lateralM': round(l, 1), 'sides': 'left' if sd < 0 else 'right', 'everyM': 9, 'species': ['kuromatsu0' if i % 2 else 'kuromatsu1'], 'scale': round(R.uniform(.6, .84), 2)} for i, (m, sd, l) in enumerate(pines)]
     S['streetPeople']['zones'] += [{'fromM': m - w, 'toM': m + w, 'per100': 9, 'walk': [1.6, 4]} for m, w in ((325, 22), (790, 34), (1465, 40), (1675, 40), (2060, 40), (2235, 34))]
     # the squares' own light, from the houses and lamps round them
     S['cityBlocks']['lightSpots'] = [{'atM': m, 'side': 'left' if sd < 0 else 'right', 'lat': round(G.edge(m, sd) + 11, 1), 'r': 34, 'p': .42, 'color': '#ffdcae'} for s0, w in AT for m in (s0 - w * .55, s0 + w * .55) for sd in (-1, 1) if not any(a <= m <= b for a, b in FULL)]
@@ -67,10 +66,22 @@ def apply(S, api):
     S['cityBlocks']['lightSpots'] += [{'atM': 1301 + d, 'side': 'right', 'lat': l, 'r': r, 'p': p, 'color': '#ffd9a4'} for d, l, r, p in ((0, 34, 34, .5), (0, 66, 34, .55), (-110, 104, 42, .7), (-55, 104, 42, .7), (0, 104, 42, .9), (55, 104, 42, .7), (110, 104, 42, .7), (-60, 50, 44, .32), (60, 50, 44, .32))]
     S['cityBlocks']['lightSpots'] += [{'atM': m, 'side': 'left' if sd < 0 else 'right', 'lat': round(G.edge(m, sd) + 2, 1), 'r': 26, 'p': .34, 'color': '#ffdcae'} for a, b, sides in ((1690, 2240, (-1, 1)), (2240, 2960, (1,)), (4560, 4960, (1,)), (6430, 6540, (-1, 1))) for m in range(a, b, 30) for sd in sides]
     S['cityBlocks']['lightSpots'] += [{'atM': q['s'], 'side': 'left' if q['side'] < 0 else 'right', 'lat': 15, 'r': 24, 'p': .3, 'color': '#ffdcae'} for q in S['avenue']['streets']]
+    S['cityBlocks']['lightSpots'] += [{'atM': 4996 + d, 'side': 'right', 'lat': l, 'r': 30, 'p': p, 'color': '#ffdcae'} for d, l, p in ((-14, 7, .4), (14, 7, .4), (0, 26, .45), (0, 48, .35))]   # the dark crossing at km 5.0
     def before(q):
         if 'ring' not in q: return False
         s, l = M.find(*M.xy(*np.mean(np.array(q['ring']), 0)))[:2]; return 1190 < s < 1425 and l > 0
-    S['treeRows'] = [q for q in S['treeRows'] if not before(q)]
+    S['treeRows'] = [q for q in S['treeRows'] if not before(q) and not (q.get('sides') == 'right' and 1180 < q.get('fromM', 0) < 1420 and q['toM'] < 1470)]      # (nor a street tree: the domes stand clear)
+    S['cityBlocks']['areas'].append({'drop': True, 'pts': [M.ll(*M.off(m, l)) for m, l in ((6108, 28), (6140, 28), (6140, 52), (6108, 52))]})      # (a lone box on the park's lawn)
+    # the spits of grass at the palace moat: pines, azaleas, stones, where there was bare turf
+    k = 0
+    for m in range(5700, 6480, 7):
+        for l in (15.5, 21, 27, 34, 42):
+            p = np.array(M.off(m, -l)); near = M.find(*p)
+            if 5905 < m < 5990 or abs(near[1]) < l - 1.5 or not G.free(p, 1.2, out=1.0): continue
+            k += 1
+            if k % 3 == 0 and not 5820 < m < 6060: pines.append((m, -1, l)); G.take(p, 5.5)
+            else: put('iwa' if k % 5 == 0 else 'satsuki', m, -1, l, .5, rot=R.randrange(360), scale=1.25); G.take(p, 2.6)
+    n['spit'] = k
     # lamps down the streets that leave (they ran off into the dark)
     k = 0
     for q in S['avenue']['streets']:
@@ -80,4 +91,5 @@ def apply(S, api):
             p, u = at(a), at(a + 2) - at(a - 2); u /= np.hypot(*u); sd = 1 if i % 2 else -1; e = p + np.array([-u[1], u[0]]) * sd * (q['hw'] + .7); m, l = M.find(*e)[:2]
             if abs(l) < G.edge(m, 1 if l > 0 else -1) + 2: continue
             f = -np.array([-u[1], u[0]]) * sd; T['items'].append({'asset': 'lamp', 'atM': round(q['s'], 1), 'side': 'right', 'lat': 0, 'r': .1, 'xz': [round(float(e[0]), 2), round(float(e[1]), 2)], 'yaw': round(math.degrees(math.atan2(-f[0], -f[1])), 1), 'foot': False}); k += 1
+    S['treeRows'] += [{'fromM': round(m, 1), 'toM': round(m + 1, 1), 'lateralM': round(l, 1), 'sides': 'left' if sd < 0 else 'right', 'everyM': 9, 'species': ['kuromatsu0' if i % 2 else 'kuromatsu1'], 'scale': round(R.uniform(.6, .84), 2)} for i, (m, sd, l) in enumerate(pines)]
     n['lamps'] = k; api['squares'] = n

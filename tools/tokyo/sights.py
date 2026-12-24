@@ -13,7 +13,7 @@ def box(p, r): return [M.ll(p[0] + i * r, p[1] + j * r) for i, j in ((-1, -1), (
 def apply(S, api):
     T, CB = S['street'], S['cityBlocks']; T.setdefault('kits', []).append('models/tokyo/street.json'); it = lambda asset, m, p, a, y=None, **o: T['items'].append({'asset': asset, 'atM': m, 'side': 'right', 'lat': 30, 'r': 1, 'xz': [round(float(p[0]), 2), round(float(p[1]), 2)], 'yaw': a, **({} if y is None else {'y': round(float(y), 2)}), 'foot': False, **o})
     # ---- the clock house: it looks at who comes up from Hibiya; the old small clock on the roof across is taken down, no other house on its ground
-    it('tk_clockhouse', 7110, CLOCK, yaw(unit(M.at(7030) - CLOCK)), M.y(7100) + .2); CB['landmarks'] = [q for q in CB['landmarks'] if q['kind'] != 'clocktower']; CB['areas'].append({'drop': True, 'pts': box(CLOCK, 15)})
+    it('tk_clockhouse', 7110, CLOCK, yaw(unit(M.at(7030) - CLOCK)), M.y(7100) + .2, scale=.92); CB['landmarks'] = [q for q in CB['landmarks'] if q['kind'] != 'clocktower']; CB['areas'].append({'drop': True, 'pts': box(CLOCK, 15)})
     for q in CB['infill']:
         if q['fromM'] == 7120 and q['side'] == 'right': q['fromM'] = 7138
         if q['toM'] == 7070 and q['side'] == 'left': q['toM'] = 7012      # (so that it shows from further down the street)
