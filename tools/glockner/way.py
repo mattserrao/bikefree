@@ -1,4 +1,4 @@
-"""The road as the ride counts it (tools/road_frames.mjs glockner > tools/glockner/road.json): the scene's older metres run up to 48 m short of it near the top, so everything here is laid by this line.
+"""The road as the ride counts it (tools/road_rows.mjs glockner > tools/glockner/road.json): the scene's older metres run up to 48 m short of it near the top, so everything here is laid by this line.
 at(m, right) → (lat, lon) · h(m) the road's height · metre(lat, lon) → (metre, how far off, + right of the road) · ground(lat, lon) the scene's own land · uphill(m) → 'left' | 'right'"""
 import functools, json, math, os, sys
 import numpy as np

@@ -4149,6 +4149,15 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.89.0 — Siena: the Pittsburgh treatment (branch `treat-siena-test`, 24 Dec)
+
+An early summer morning on the Strade Bianche: white dust and ripe wheat, Siena on its ridge coming closer, in through the gate, round the full Campo. The route's own parts are in `tools/siena/`; the ride itself is not changed.
+
+- [x] Pale dusty gravel on the white roads, clay hills with ripe wheat, farms on ridges, one oak wood (km 8.7); the city half as large again from afar, true size from km 17.25
+- [x] Km 14–20: garden walls, hedges, villas, a tree-lined avenue, the city walls; the Campo rebuilt with its shell, palaces, tower and about 900 people; flags thrown on the way in; the finish view shows the whole tower
+- [x] For any route, off unless asked: `flagToss`; `roadsidePeople` placed on the map (`at`, `yM`, `faceDeg`, `cap`); `rideM` on placed models; in `js/engine/routes.js` dusty gravel (`road.dusty`), ripe and hedged fields, soft ploughed clay
+- [ ] Left: smooth grey ground outside the gate (km 20.9), a plain shed at km 20.3, tractors stand still. Not checked: frame rate, motion, a real phone
+
 ## v1.88.0 — Fitz Roy: the Pittsburgh treatment (branch `treat-chalten-test`, PR #331, 24 Dec)
 
 Out of the dark towards a wall that catches fire: dawn at the start, sun up at km 4, gold morning in El Chaltén. Review agent 20/30 before its fixes, self-scored 24/30 after them.
