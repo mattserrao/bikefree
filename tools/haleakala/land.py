@@ -9,8 +9,11 @@ def latlon(x, y): return LAT0 + y / KY, LON0 + x / KX
 CONES = [('oo', 20.7178, -156.2338, 165, '#4a2f2c', '#8c3b26'), ('kamaolii', 20.7146, -156.2268, 215, '#a2452a', '#d0743c'), ('maui', 20.7188, -156.2176, 270, '#b5653a', '#e0a060'), ('pele', 20.7102, -156.2196, 180, '#2c2527', '#5b3a40'),
          ('naue', 20.7152, -156.2050, 235, '#7d4a5a', '#b06a5a'), ('halalii', 20.7198, -156.1955, 205, '#b98a4a', '#d9b06a'), ('mamane', 20.7125, -156.1825, 210, '#96402a', '#c8683a'), ('nole', 20.7262, -156.2272, 130, '#3a2b2e', '#7a4450'),
          ('kihapa', 20.7286, -156.2160, 160, '#b0522e', '#dc8a4a'), ('oili', 20.7248, -156.2064, 170, '#5a3338', '#96506a'), ('nui', 20.7384, -156.2076, 165, '#a84a2c', '#d88a4c'), ('kumu', 20.7330, -156.1985, 140, '#4a3438', '#8a5a52')]
-ROADCONE = ('halemauu', 8700, 285, 118, '#9c3c24', '#c9632f')      # (beside the road, metres along and to the right)
+ROADCONE = ('halemauu', 8720, 262, 142, '#75392b', '#a05c40')      # (beside the road, metres along and to the right)
 FLOW = (3480, 5130)      # (the young flow lies across the road here)
+# level places for what stands beside the road: metres along, metres right (− left), radius, height over the road
+PADS = [(2030, 19, 10, .2), (2392, 26, 12, .4), (3760, -27, 10, 1.0), (4150, -25, 14, .4), (4690, -30, 11, .8), (4960, 26, 10, -1.0), (7062, -14, 9, .2), (13108, -15, 14, .3), (16592, 33, 22, .3)]
+BENCH = [(1600, 3190, 1, 9.6), (1610, 1800, -1, 9.6), (3410, 3530, -1, 9.6)]      # (a level verge as wide as this, where a wall runs: from, to, side, metres)
 def noise(x, y, s, seed=0):
     """Value noise 0–1, the same everywhere for the same place."""
     x, y = np.asarray(x) / s + seed * 17.3, np.asarray(y) / s - seed * 9.1; i, j = np.floor(x).astype(np.int64), np.floor(y).astype(np.int64); u, v = x - i, y - j; u, v = u * u * (3 - 2 * u), v * v * (3 - 2 * v)

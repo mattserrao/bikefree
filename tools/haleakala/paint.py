@@ -34,7 +34,7 @@ def main():
         ang = np.arctan2(dy, dx); st = noise(ang * 5 + 40, r / 260, 1, 90 + i); C = mix(C, rgb(lip), S(1.05, .15, r / R * jit) * (.45 + .75 * st) * .95); C = mix(C, rgb(body) * .52, S(.62, .80, noise(ang * 8 + 9, r / 400, 1, 110 + i)) * S(1.1, .8, r / R) * .55); C = mix(C, rgb(body) * .55, S(.17, .06, r / R))
     ins = inside(x, y); A = S(-150, 90, ins + 190 * (fbm(x, y, 170, 41) - .5))
     # round the summit and along the rim road: red cinder over the brown
-    W_ = way(); r, m, _, _ = (np.asarray(t).reshape(h.shape) for t in W_.near(la, lo)); up = S(2700, 2850, h + 150 * (fbm(x, y, 230, 42) - .5)); red = mix(np.ones((H, W, 3)) * rgb('#8a4632'), rgb('#5a342e'), S(.40, .60, fbm(x, y, 260, 43))); red = mix(red, rgb('#b06a44'), S(.54, .68, fbm(x, y, 170, 44)) * .8)
+    W_ = way(); r, m, _, _ = (np.asarray(t).reshape(h.shape) for t in W_.near(la, lo)); up = S(2700, 2850, h + 150 * (fbm(x, y, 230, 42) - .5)); red = mix(np.ones((H, W, 3)) * rgb('#7c493a'), rgb('#543630'), S(.40, .60, fbm(x, y, 260, 43))); red = mix(red, rgb('#99694e'), S(.54, .68, fbm(x, y, 170, 44)) * .8)
     o = np.clip(A, 0, 1)[..., None]; C = C * o + red * (1 - o); A = np.maximum(A, up * .82)
     # the red cone beside the road
     cx, cy = xy(*W_.at(ROADCONE[1], ROADCONE[2])); R = ROADCONE[3] / .58; rr = np.hypot(x - cx, y - cy) / R * (1 + .3 * (noise(x, y, 40, 45) - .5)); k = S(1.7, 1.05, rr); C = C * (1 - k[..., None]) + (rgb(ROADCONE[4]) + (rgb(ROADCONE[5]) - rgb(ROADCONE[4])) * (S(.9, .1, rr) * (.4 + .6 * noise(x, y, 26, 46)))[..., None]) * k[..., None]; A = np.maximum(A, k)

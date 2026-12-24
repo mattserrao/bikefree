@@ -18,4 +18,22 @@ def apply(S, api):
     import importlib
     for part in ('lower', 'upper', 'rim', 'air'):
         importlib.import_module(f'haleakala.{part}').apply(S, api)
+    S['place'] = [p for p in S['place'] if settle(p, api['level'])]; near = {}
+    for p in S['place']:      # (no two of the small things in one another)
+        if p.get('atM') and p['asset'] in SMALL: near.setdefault(p['side'], []).append(p)
+    for L in near.values():
+        L.sort(key=lambda p: p['atM'])
+        for a, b in zip(L, L[1:]):
+            if math.hypot(a['atM'] - b['atM'], a['lateralM'] - b['lateralM']) < 1.0 * (SMALL[a['asset']] * a.get('scale', 1) + SMALL[b['asset']] * b.get('scale', 1)) and a in S['place']: S['place'].remove(a)
     return S
+
+
+SMALL = {'ha_silver': .9, 'ha_silverb': 1., 'hk_bloom': 1.4, 'hk_bombs': 2.2, 'hk_bombsb': 2.2, 'hk_nene': 1.6, 'ha_bench': 1., 'ha_watch': 1.6, 'ha_aid': 2., 'ha_car': 2., 'ha_carb': 2., 'ha_suv': 2.2, 'ha_suvb': 2.2, 'ha_bus': 4.}
+def settle(p, level, W=[]):
+    """Nothing small stands with a foot in the air: a little along, a little out, or not at all."""
+    if not p.get('atM') or p['asset'] not in SMALL: return True
+    W or W.append(way()); turn = lambda m: abs((W[0].head(m + 22) - W[0].head(m - 22) + 180) % 360 - 180)
+    r = SMALL[p['asset']] * p.get('scale', 1); least = min(p['lateralM'], 7.2 + r * .5) if p['asset'][:2] == 'ha' and p['asset'][3:6] != 'sil' else 6.9 + r * .7
+    best = min((level(p['atM'] + a, p['side'], p['lateralM'] + o, r) + .003 * abs(a) + (9 if turn(p['atM'] + a) > 38 else 0) + .03 * abs(o), p['atM'] + a, p['lateralM'] + o) for a in (0, 4, -4, 9, -9, 15, -15, 24, -24, 36, -36) for o in (0, 1.5, 3, 5, -1.5, -3) if p['lateralM'] + o >= least) if p['lateralM'] + 5 >= least else None
+    if best is None or best[0] > (.42 if r < 1.7 else .5 + .22 * r): return False
+    p['atM'], p['lateralM'] = round(best[1], 1), round(best[2], 1); return True

@@ -7,10 +7,10 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from citylib.grid_edit import Grid
 from haleakala import way
-from haleakala.land import CONES, KX, KY, LAT0, LON0, ROADCONE, S, cone, flow, inside, latlon, noise, xy
+from haleakala.land import BENCH, CONES, KX, KY, LAT0, LON0, PADS, ROADCONE, S, cone, flow, inside, latlon, noise, xy
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); PATH = os.path.join(ROOT, 'routes/scenes/haleakala-terrain.grid.bin.gz'); FAR = os.path.join(ROOT, 'routes/scenes/haleakala-far.json'); NOTE = 'tools/haleakala/ground.py'
 # from where, to where, and how high on it must stay clear: (metres along, cone or place, height), and how the opening widens
-EYES = [(m, (20.7384, -156.2076), 2215, 70, .42) for m in range(11500, 11640, 20)] + [(m, (20.7150, -156.2262), 2520, 90, .40) for m in range(14620, 15300, 60)] + [(m, (20.7165, -156.2235), 2480, 120, .55) for m in range(15300, 16420, 60)] + [(m, (20.7180, -156.2190), 2440, 110, .55) for m in range(16420, 16900, 40)] + [(m, (20.7170, -156.2200), 2420, 140, .60) for m in range(16900, 17557, 60)]
+EYES = [(m, (20.7384, -156.2076), 2215, 70, .42) for m in range(11500, 11640, 20)] + [(m, (20.7420, -156.2790), 2230, 60, .30) for m in range(12480, 13180, 50)] + [(m, (20.7150, -156.2262), 2520, 90, .40) for m in range(14620, 15300, 60)] + [(m, (20.7165, -156.2235), 2480, 120, .55) for m in range(15300, 16420, 60)] + [(m, (20.7180, -156.2190), 2440, 110, .55) for m in range(16420, 16900, 40)] + [(m, (20.7170, -156.2200), 2420, 140, .60) for m in range(16900, 17557, 60)]
 
 
 def shape(W, floor):
@@ -24,6 +24,9 @@ def shape(W, floor):
             cx, cy = xy(a, b); q, u = cone(x, y, cx, cy, H, seed=i); k = S(1.18, .9, u); h = np.where(u < 1.18, np.maximum(h * (1 - .0 * k), floor[i] + q) * k + h * (1 - k), h)
         cx, cy = xy(*W.at(ROADCONE[1], ROADCONE[2])); q, u = cone(x, y, cx, cy, ROADCONE[3], k=.58, seed=20); h = h + np.where(u < 1.18, np.maximum(q, 0), 0) * S(24, 62, r)
         k, _, rough = flow(W, la, lo); h = h + k * S(7.5, 17, r) * (.8 + 4.6 * rough) + k * S(20, 60, r) * 2.4
+        road = np.asarray(W.near(la, lo)[3]).reshape(h.shape)
+        for a, b, sd, wide in BENCH: k = S(a - 20, a + 5, m) * S(b + 20, b - 5, m) * (side == sd) * S(wide + 11, wide + 3, r); h = h + (np.clip(h, road - .5, road + .25) - h) * k * (r > 4)
+        for a, right, R, up in PADS: cx, cy = xy(*W.at(a, right)); k = S(R + 11, R + 1, np.hypot(x - cx, y - cy)) * (r > 5); h = h + (W.ele(a) + up - h) * k
         cut = np.zeros(h.shape)
         for m0, to, clear, w0, w1 in EYES:
             ex, ey = xy(*W.at(m0)); eye = W.ele(m0) + 2.0; tx, ty = xy(*to); D = math.hypot(tx - ex, ty - ey); ux, uy = (tx - ex) / D, (ty - ey) / D; dx, dy = x - ex, y - ey; along = dx * ux + dy * uy; off = np.abs(dy * ux - dx * uy); wide = w0 + w1 * np.clip(along, 0, None)

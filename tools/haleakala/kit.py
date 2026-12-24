@@ -114,7 +114,7 @@ def rock(m, f, nu, nv, cols, seed, rough=.10):
     t = P[-1].mean(0)
     for i in range(nu): V += [P[-1, i], t, P[-1, (i + 1) % nu]]; N += [(0, 1, 0)] * 3; C += [rgb(cols[0]) * 1.1] * 3
     m.add(V, N, np.array(C), list(range(len(V))))
-BLACK = ('#2f2a2a', '#262222', '#3a302d', '#332b2b'); RIB = ('#5a4a45', '#4a3f3d', '#6b5147', '#54463f', '#7a5644')
+BLACK = ('#4a4242', '#3b3534', '#5a4640', '#4f4342'); RIB = ('#8d7466', '#786459', '#a07c66', '#84695b', '#6a5a53')
 def tube_mouth(m):
     """Where the roof of a lava tube fell in: a low arch of black rock, layered at the lip, dark behind it, blocks before it."""
     n = (22, 14, 8)[m.l]; R = np.random.default_rng(3); A = lambda t, r, h: (math.cos(t) * r, math.sin(t) * h)
@@ -130,12 +130,12 @@ def hornito(m):
     rock(m, lambda u, v: (lambda r, a: (math.cos(a) * r, -.8 + 5.4 * v, math.sin(a) * r))((3.5 * (1 - v) ** 1.25 + .85) * (1 + .10 * math.sin(u * 25)), u * math.tau), 24, 13, (*BLACK, '#5b2d20'), 5, .13); m.lathe(0, 4.45, 0, [(.95, .1), (.7, .22), (.35, -.7), (.01, -.9)], 12, '#120d0c')
 def rib(seed, L, H, T):
     """A rib of old lava standing out of the slope: beds one on another, broken along its crest; it runs out into the ground at both ends."""
-    def f(u, v): a = u * math.tau; cx, sx = math.cos(a), math.sin(a); e = abs(cx) ** .6 * (1 if cx > 0 else -1); x = e * L / 2 * (1 - .16 * v); k = max(0, 1 - (abs(x) / (L / 2)) ** 2.4); crest = (H * (.80 + .13 * math.sin(x * .55 + seed) + .10 * math.sin(x * 1.31 + seed * 2) + .05 * math.sin(x * 3.1))) * k ** .45; return (x, -2.2 + (crest + 2.2) * v, sx * T / 2 * (1.25 - .62 * v) * (.35 + .65 * k) + .5 * math.sin(x * .4 + seed))
-    return lambda m: rock(m, f, 40, 12, RIB, seed, .085)
+    def f(u, v): a = u * math.tau; cx, sx = math.cos(a), math.sin(a); e = abs(cx) ** .6 * (1 if cx > 0 else -1); x = e * L / 2 * (1 - .16 * v); k = max(0, 1 - (abs(x) / (L / 2)) ** 2.4); crest = (H * (.80 + .13 * math.sin(x * .55 + seed) + .10 * math.sin(x * 1.31 + seed * 2) + .05 * math.sin(x * 3.1))) * k ** .45; return (x, -2.2 + (crest + 2.2) * v, sx * T / 2 * (1.25 - .34 * v) * (.35 + .65 * k) + .5 * math.sin(x * .4 + seed))
+    return lambda m: rock(m, f, 58, 16, RIB, seed, .060)
 def bombs(seed, cols, n):
     def f(m):
         R = np.random.default_rng(seed)
-        for k in range((n, n, max(2, n // 2))[m.l]): r = R.uniform(.45, 1.0) * (1.7 if k == 0 else 1); a = k * 2.4 + seed; d = 0 if k == 0 else 1.5 + R.uniform(0, 2.4); x, z = math.cos(a) * d, math.sin(a) * d; h = R.uniform(.72, 1.0); rock(m, lambda u, v, x=x, z=z, r=r, h=h: (lambda t, q: (x + r * math.sin(t) * math.cos(q), r * h * (.42 - math.cos(t)), z + r * .86 * math.sin(t) * math.sin(q)))(.25 + v * 2.80, u * math.tau), 11, 6, cols, seed + k, .17)
+        for k in range((n, n, max(2, n // 2))[m.l]): r = R.uniform(.35, .62) * (2.6 if k == 0 else 1); a = k * 2.4 + seed; d = 0 if k == 0 else 1.2 + R.uniform(0, .7); x, z = math.cos(a) * d, math.sin(a) * d; h = R.uniform(.72, 1.0); rock(m, lambda u, v, x=x, z=z, r=r, h=h: (lambda t, q: (x + r * math.sin(t) * math.cos(q), r * h * (.16 - math.cos(t)), z + r * .86 * math.sin(t) * math.sin(q)))(.25 + v * 2.80, u * math.tau), 11, 6, cols, seed + k, .17)
     return f
 def silver(m, x, y, z, r, seed, n=None):
     """The ball of silver blades every silversword is until it flowers."""
@@ -145,9 +145,9 @@ def silver(m, x, y, z, r, seed, n=None):
         V = [b - s * w * .6, b + s * w * .6, mid + s * w, t, mid - s * w]; C = np.array([S2 * .62, S2 * .62, S1 * .92, S1 * 1.08, S1 * .92]); m.add(V, [nn] * 5, C, [0, 1, 2, 0, 2, 4, 4, 2, 3]); m.add(V, [nn] * 5, C, [0, 2, 1, 0, 4, 2, 4, 3, 2])
 def bloom(m):
     """A silversword in flower, once in its life: a tall spike of maroon daisies over the silver ball; two that wait their turn beside it."""
-    silver(m, 0, -.05, 0, .62, 1); silver(m, 1.35, -.05, .5, .42, 2, (70, 40, 18)[m.l]); silver(m, -1.05, -.05, -.65, .34, 3, (60, 32, 16)[m.l]); limb(m, [(0, .5, 0), (.02, 1.5, 0), (-.01, 2.65, 0)], [.10, .09, .03], '#8a8f6a', 8); R = np.random.default_rng(8); n = (170, 80, 30)[m.l]
+    silver(m, 0, -.05, 0, .62, 1); silver(m, 1.35, -.05, .5, .42, 2, (70, 40, 18)[m.l]); silver(m, -1.05, -.05, -.65, .34, 3, (60, 32, 16)[m.l]); limb(m, [(0, .5, 0), (.02, 1.5, 0), (-.01, 2.65, 0)], [.10, .09, .03], '#7a5a56', 8); R = np.random.default_rng(8); n = (210, 95, 36)[m.l]
     for i in range(n):
-        v = (i + .5) / n; y = .75 + 1.9 * v; r = .33 * math.sin(min(1, .30 + v * 1.0) * math.pi) ** .6 * (1.12 - .55 * v) + .05; a = i * 2.39996; o = np.array([math.cos(a), .25, math.sin(a)]); o /= np.linalg.norm(o); c = np.array([math.cos(a) * r, y, math.sin(a) * r]); s = np.cross(o, (0, 1, 0)); s /= np.linalg.norm(s); u = np.cross(s, o); k = (.075, .11, .18)[m.l]; col = rgb(('#8c2f55', '#a8466a', '#73284a')[i % 3]) * R.uniform(.9, 1.15); m.add([c + (s * math.cos(q * 1.0472) + u * math.sin(q * 1.0472)) * k - o * .02 for q in range(6)] + [c + o * .03], [o] * 7, np.array([col] * 6 + [rgb('#e0b04a')]), [t for q in range(6) for t in (6, q, (q + 1) % 6)])
+        v = (i + .5) / n; y = .75 + 1.9 * v; r = .33 * math.sin(min(1, .30 + v * 1.0) * math.pi) ** .6 * (1.12 - .55 * v) + .05; a = i * 2.39996; o = np.array([math.cos(a), .25, math.sin(a)]); o /= np.linalg.norm(o); c = np.array([math.cos(a) * r, y, math.sin(a) * r]); s = np.cross(o, (0, 1, 0)); s /= np.linalg.norm(s); u = np.cross(s, o); k = (.098, .14, .21)[m.l]; col = rgb(('#8c3457', '#9c4767', '#74304c')[i % 3]) * R.uniform(.9, 1.15); m.add([c + (s * math.cos(q * 1.0472) + u * math.sin(q * 1.0472)) * k - o * .02 for q in range(6)] + [c + o * .03], [o] * 7, np.array([col] * 6 + [rgb('#b8783f')]), [t for q in range(6) for t in (6, q, (q + 1) % 6)])
 def goose(m, x, z, yaw, k=1., head=1, chick=0):
     sm = (.62 if not chick else .5) if m.l == 0 else .75
     c, s = math.cos(yaw), math.sin(yaw); w = lambda p: (x + (p[0] * c + p[2] * s) * k, p[1] * k, z + (-p[0] * s + p[2] * c) * k); B, BL, BUFF, PALE = ('#a39372', '#a39372', '#b9a884', '#c7b896') if chick else ('#7d6a55', '#1d1a1a', '#d8bd8c', '#cbb99a'); T = lambda P, r, col, n=9: limb(m, [w(p) for p in P], [q * k for q in r], col, max(4, int(n * sm)))
@@ -160,7 +160,7 @@ def family(m):
     goose(m, 0, 0, .3, 1.5, 1); goose(m, 1.35, .75, -.5, 1.42, 0)
     for i, (x, z, y) in enumerate(((.62, .95, .2), (.95, 1.45, 1.1), (.28, 1.35, -.6), (1.7, 1.55, .5))): goose(m, x, z, y, .62, 1, 1)
 KIT = {'hk_wall': wall(1), 'hk_wallb': wall(7), 'hk_fence': fence, 'hk_gate': gate, 'hk_tank': tank, 'hk_shed': shed, 'hk_paniolo': paniolo, 'hk_rail': rail, 'hk_tube': tube_mouth, 'hk_hornito': hornito, 'hk_rib': rib(2, 17, 5.6, 4.4), 'hk_ribb': rib(5, 24, 7.4, 5.4), 'hk_ribc': rib(9, 11, 3.8, 3.4),
-       'hk_bombs': bombs(3, ('#7a3a28', '#8c4630', '#63302a', '#a05a3c'), 6), 'hk_bombsb': bombs(8, ('#3a3231', '#4a3d3a', '#2e2828', '#5a3f38'), 5), 'hk_bloom': bloom, 'hk_nene': family}
+       'hk_bombs': bombs(3, ('#5c3a30', '#6a4436', '#4c322c', '#74503f'), 4), 'hk_bombsb': bombs(8, ('#4e4543', '#5e504b', '#403938', '#6a534a'), 4), 'hk_bloom': bloom, 'hk_nene': family}
 
 
 def main():
