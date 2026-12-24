@@ -27,8 +27,9 @@ def apply(S, api):
     S['weather']['mist'] = {'fromM': 16850, 'rampM': 900, 'toM': 18420, 'fadeM': 420, 'amount': .75, 'closeM': 260, 'grey': .25}
     # (no houses on the shore side at Pudeto: they stood before the inn; taken out of the baked paine-places file by hand as well)
     S['places']['none'] = [[-51.061462, -72.989497, 14], [-51.061415, -72.989796, 14]]
+    S['homes'] = {'set': 'patagonia', 'map': True, 'seed': 525, 'yards': False}      # (a garden fence and a hen-house stood askew at the road's edge, km 27.2)
     # Lake Pehoé: the islet stands where the road, coming down, looks at it
-    P += [put('pn_hosteria', 27430, 'left', 138, yAbs=34.1, clearM=0, scale=1.12), put('pt_catamaran', 27372, 'left', 92, yAbs=34, facing='along', scale=1.1), put('pt_catamaran', 27290, 'left', 330, yAbs=34, facing='along', scale=1.3)]
+    P += [put('pn_hosteria', 27430, 'left', 138, yAbs=34.1, clearM=0, scale=1.3), put('pt_catamaran', 27372, 'left', 92, yAbs=34, facing='along', scale=1.1), put('pt_catamaran', 27290, 'left', 330, yAbs=34, facing='along', scale=1.3)]
     S['paving'] = [q for q in S['paving'] if q['fromM'] < 200]      # (no slabs at the gate, at Pudeto and at the finish: grass and gravel, no torn edge)
     for q in S['raceDay']['crowd']:      # (the last 260 m held 2.9 M triangles)
         if q['toM'] > 27700: q['perM'] = round(q['perM'] * .68, 2)
