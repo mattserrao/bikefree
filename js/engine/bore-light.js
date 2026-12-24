@@ -7,8 +7,8 @@ import { RIDER_RIM } from '../world/rider.js';
 export const dayIn = (s, { fromM, toM, dark = .1, inM = 55, outM = 26 }) => { const k = Math.max(0, Math.min(1, Math.min((s - fromM) / inM, (toM - s) / outM))), e = k * k * (3 - 2 * k); return 1 - (1 - dark) * e; };
 /** once a frame, after the look and the mist are set: world is EngineWorld, G lit.js' shared uniforms. */
 export function boreLight(world, G) {
-  const B = world.own.bore, k = dayIn(world.s || 0, B), was = world._boreK ?? 1; world._boreK = k; if (k >= 1) { if (was < 1) { world.scene.environmentIntensity = 1; world.sun2.intensity = 1; world._sunLight(); } return k; }
+  const B = world.own.bore, k = dayIn(world.s || 0, B), was = world._boreK ?? 1; world._boreK = k; if (k >= 1) { if (was < 1) { G.uLamp.value.w = 0; world.scene.environmentIntensity = 1; world.sun2.intensity = 1; world._sunLight(); } return k; }
   world.scene.environmentIntensity = k; world.sun2.intensity = Math.max(0, (k - (B.dark ?? .1)) / (1 - (B.dark ?? .1))); G.uMist.value.x *= k ** 2; G.uMist.value.y *= k ** 2; G.uLook.value.z = world.look2.haze * k;
   // his own lamp on the road ahead, and the tunnel's on his back
-  const q = world.at(world.s || 0, 0).f, n = Math.hypot(q.x, q.z) || 1; G.uLamp.value.set(q.x / n, q.z / n, 2.6 * (1 - k), 0); RIDER_RIM.value.setRGB(1.5, 1.3, 1.05).multiplyScalar(1 - k); return k;
+  const q = world.at(world.s || 0, 0).f, n = Math.hypot(q.x, q.z) || 1; G.uLamp.value.set(q.x / n, q.z / n, 2.6 * (1 - k), Math.min(1, (1 - k) * 2.2)); RIDER_RIM.value.setRGB(.30, .27, .22).multiplyScalar(1 - k); return k;
 }

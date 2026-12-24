@@ -52,7 +52,7 @@ def cutlog(far, L=10.5, r=1.3):      # a fallen giant sawn through to let the ro
         for i in range(seg): a, b, c, d = j * seg + i, j * seg + (i + 1) % seg, (j + 1) * seg + i, (j + 1) * seg + (i + 1) % seg; I += [a, b, c, b, d, c]
     m.add(V, N, np.array(C), I); R = (.0, .12, .26, .40, .53, .66, .78, .90, 1.0) if far < 2 else (0, .9, 1)
     for k, (u, v) in enumerate(zip(R, R[1:])):
-        c = '#5b4937' if v == 1.0 else hexed(mix('#c79a63', '#9a6c40', (k % 2) * .55 + u * .2)); V, I = [], []
+        c = '#5b4937' if v == 1.0 else hexed(mix('#a07a50', '#7b5636', (k % 2) * .55 + u * .2)); V, I = [], []
         for i in range(seg):
             a = 2 * math.pi * i / seg; e = 1 + .035 * math.sin(a * 6 - L / 2) + .04 * math.sin(-L * .65 + a * 2); V += [(math.cos(a) * r * u * e, r * .80 + math.sin(a) * r * u * e, -L / 2 - .01), (math.cos(a) * r * v * e, r * .80 + math.sin(a) * r * v * e, -L / 2 - .01)]
         for i in range(seg): a, b, c2, d = 2 * i, 2 * i + 1, 2 * ((i + 1) % seg), 2 * ((i + 1) % seg) + 1; I += [a, c2, b, b, c2, d]

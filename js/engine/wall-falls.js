@@ -13,15 +13,15 @@ export function course(h, x, z, up, down, step = 6) {
 }
 const VERT = /* glsl */`${COMMON}
 attribute vec4 aW; attribute vec2 aC, aO; varying vec4 vF; varying vec3 vW; varying float vL;   // aW: across −1…1, m from the lip, the whole length, chance; aC: the middle's x, z; aO: outward
-void main() { vF = aW; vec3 p = position; p.y = mix(max(land(aC), landLin(aC)), p.y, .0); float L = distance(p, uCam); p.xz += aO * 1.4; p += normalize(uCam - p) * min(L * .3, 2.5 + L * .016); vW = p; vL = position.y; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`;
+void main() { vF = aW; vec3 p = position; p.y = clamp(max(land(aC), landLin(aC)), p.y - 30., p.y + 30.); float L = distance(p, uCam); p.xz += aO * 1.4; p += normalize(uCam - p) * min(L * .3, 2.5 + L * .016); vW = p; vL = position.y; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`;
 const FRAG = /* glsl */`${COMMON}
 uniform float uWet; varying vec4 vF; varying vec3 vW; varying float vL;
 void main() {
   float u = vF.x, v = vF.y, t = v / vF.z, id = vF.w * 37., far = smoothstep(300., 1800., distance(vW, uCam)), fall = v / 34. - uTime * .42;
   float wob = (texture2D(uNoise, vec2(v / 190., id)).r - .5) * .9 + (texture2D(uNoise, vec2(v / 37., id + .6)).g - .5) * .35, x = u * 1.55 + wob, bodyW = .26 + .92 * texture2D(uNoise, vec2(v / 83., id + .3)).g * (.55 + .45 * smoothstep(0., .5, t)), rag = texture2D(uNoise, vec2(u * .22 + id, v / 60.)).b - .5;
-  float body = smoothstep(bodyW, bodyW - mix(.55, .75, t), abs(x) + rag * .7);
+  float body = smoothstep(bodyW, bodyW - mix(.60, .95, t), abs(x) + rag * .7 * (1. - .55 * far));
   float s1 = texture2D(uNoise, vec2(u * .35 + id, fall * .5)).r, s2 = texture2D(uNoise, vec2(u * .95 + id * 1.7, fall * .9)).g, thread = smoothstep(.34, .64, s1 * .6 + s2 * .4 + .12 * (1. - t));
-  float leap = .72 + .28 * smoothstep(.35, .6, texture2D(uNoise, vec2(id * .7, v / 260.)).a), top = smoothstep(0., .03, t), foot = smoothstep(1., .86, t);
+  float leap = .72 + .28 * smoothstep(.35, .6, texture2D(uNoise, vec2(id * .7, v / 260.)).a), top = smoothstep(0., .03, t), foot = smoothstep(1., .70, t);
   float a = body * mix(mix(.34, 1., thread), .80, far * .4) * leap * top * foot, veil = smoothstep(1., .1, abs(u)) * (smoothstep(.25, 1., t) * .20 + smoothstep(.80, .97, t) * .42) * smoothstep(1., .95, t);
   float dark = uWet * smoothstep(1., .45, abs(u) + rag * .8) * top * foot * (1. - a);
   vec4 L = lightAt(vW.xz); float sun = L.r * cloudShade(vW.xz); vec3 lightC = uSunCol * .17 * (.25 + .75 * sun) + uSkyAmb * .95, water = mix(vec3(.66, .73, .77), vec3(.97, .98, 1.), clamp(thread * .8 + far * .4, 0., 1.)) * lightC, wetC = vec3(.030, .032, .031) * lightC;
