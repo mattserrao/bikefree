@@ -108,6 +108,7 @@
   {"id":"hardknott","name":"Hardknott","kind":"scene","segments":2,"achievements":8},
   {"id":"bealach","name":"Bealach na Bà","kind":"scene","segments":1,"achievements":7},
   {"id":"london","name":"London","kind":"scene","segments":0,"achievements":5},
-  {"id":"skaneateles","name":"Skaneateles Lake","kind":"scene","segments":2,"achievements":9}
+  {"id":"skaneateles","name":"Skaneateles Lake","kind":"scene","segments":2,"achievements":9},
+  {"id":"eriecanal","name":"Erie Canal","kind":"scene","segments":2,"achievements":9}
  ]
 }

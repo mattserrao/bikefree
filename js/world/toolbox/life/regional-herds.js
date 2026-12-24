@@ -80,7 +80,7 @@ export function planHerds(L, route, index, { groups = [], buildings = [], everyM
 export class RegionalHerds {
   constructor(parent, landscape, route, index, uTime, { country, id, buildings, low = false } = {}) {
     this.group = new THREE.Group(); this.group.name = 'Animals of the region'; parent.add(this.group);
-    this.plan = planHerds(landscape, route, index, { groups: herdsFor(country, id), buildings, ...(country === 'japan' ? { most: low ? 4 : 7 } : {}), ...(/^uyuni/.test(id) ? { toM: 2700, everyM: 600 } : {}),   /* (nothing grazes on the salt) */ ...(low ? { most: 9, everyM: 1800 } : {}) });
+    this.plan = planHerds(landscape, route, index, { groups: herdsFor(country, id), buildings, ...(country === 'japan' ? { most: low ? 4 : 7 } : {}), ...(/^uyuni/.test(id) ? { toM: 2700, everyM: 600 } : {}), ...(/^athens/.test(id) ? { toM: 24800 } : {}),   /* ([athens treatment] nor in the city's parks) */   /* (nothing grazes on the salt) */ ...(low ? { most: 9, everyM: 1800 } : {}) });
     this.materials = new Map(); this.sets = []; this.t = 0;
     for (const g of this.plan) { const h = new Herds(); for (const a of g.list) h.add(a.kind, a.x, a.y, a.z, a.yaw, a); const meshes = h.meshes(this.materials, uTime, 'Herd'); meshes.forEach((m) => { m.visible = false; this.group.add(m); }); this.sets.push({ x: g.x, z: g.z, meshes }); }
     this.count = this.plan.reduce((a, g) => a + g.list.length, 0);
