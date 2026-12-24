@@ -25,7 +25,7 @@ function grizzly(M, P, { cub = false } = {}) {
   M.paint(fur, P.TAIL, .95 * k, -.94 * k, .1).blob(v([0, .92, -.95]), v([.05, .05, .04]), 0, 2, 5); for (const [x, z, part] of [[.22, .42, P.FL], [-.22, .42, P.FR], [.23, -.58, P.BL], [-.23, -.58, P.BR]]) { M.paint(dark, part, .72 * k, z * k, .30).rod(v([x, .72, z]), v([x, .10, z + .02]), .135 * k, 8); M.paint(dark, part, .72 * k, z * k, .30).blob(v([x, .055, z + .08]), v([.115, .055, .17]), 0, 3, 7); }
 }
 function dall(M, P) {
-  const wool = '#f2efe6', H = [P.HEAD, .98, .42, .6]; M.shadow(.34, .66); M.paint(wool).blob([0, .80, -.04], [.255, .27, .56], 0, 6, 10); M.paint(wool).blob([0, .86, .32], [.235, .28, .26], .1, 5, 9); M.paint(wool).blob([0, .84, -.42], [.245, .25, .25], 0, 5, 9); M.paint(wool, ...H).blob([0, 1.04, .56], [.135, .23, .17], -.45, 5, 9); M.paint(wool, ...H).blob([0, 1.17, .78], [.085, .10, .175], .5, 5, 8); M.paint('#c9bfb0', ...H).blob([0, 1.07, .92], [.052, .045, .05], .3, 3, 6);
+  const wool = '#e2dccd', H = [P.HEAD, .98, .42, .6]; M.shadow(.34, .66); M.paint(wool).blob([0, .80, -.04], [.225, .245, .54], 0, 6, 10); M.paint(wool).blob([0, .86, .32], [.235, .28, .26], .1, 5, 9); M.paint(wool).blob([0, .84, -.42], [.245, .25, .25], 0, 5, 9); M.paint(wool, ...H).blob([0, 1.04, .56], [.135, .23, .17], -.45, 5, 9); M.paint(wool, ...H).blob([0, 1.17, .78], [.085, .10, .175], .5, 5, 8); M.paint('#c9bfb0', ...H).blob([0, 1.07, .92], [.052, .045, .05], .3, 3, 6);
   M.paint('#b98f54', ...H); for (const s of [1, -1]) { const q = Array.from({ length: 9 }, (_, i) => { const a = -.5 + i * .62; return [s * (.075 + .020 * i), 1.18 + Math.cos(a) * .155, .62 - Math.sin(a) * .155]; }); q.slice(0, -1).forEach((a, i) => M.rod(a, q[i + 1], .050 * (1 - i * .095), 6)); }
   M.paint(wool, P.TAIL, .92, -.62, .3).blob([0, .86, -.65], [.045, .07, .035], 0, 2, 5); LEGS(M, P, [[.12, .28, P.FL, .056], [-.12, .28, P.FR, .056], [.12, -.38, P.BL, .060], [-.12, -.38, P.BR, .060]], .66, '#e6e1d5', '#2a231d', .34);
 }
@@ -40,5 +40,5 @@ function ptarmigan(M, P) {
 }
 export const northAnimals = (P) => ({
   caribouBull: { walk: .55, size: 1.8, build: (M) => caribou(M, P) }, caribouCow: { walk: .55, size: 1.7, build: (M) => caribou(M, P, { bull: false }) }, moose: { walk: .4, size: 2.2, build: (M) => moose(M, P) }, mooseCalf: { walk: .5, build: (M) => moose(M, P, { calf: true }) },
-  grizzly: { walk: .45, size: 2, build: (M) => grizzly(M, P) }, grizzlyCub: { walk: .5, build: (M) => grizzly(M, P, { cub: true }) }, dall: { walk: .4, build: (M) => dall(M, P) }, wolf: { walk: .9, build: (M) => wolf(M, P) }, ptarmigan: { walk: .2, peck: true, build: (M) => ptarmigan(M, P) },
+  grizzly: { walk: .45, size: 2, build: (M) => grizzly(M, P) }, grizzlyCub: { walk: .5, build: (M) => grizzly(M, P, { cub: true }) }, dallSheep: { walk: .4, build: (M) => dall(M, P) }, wolf: { walk: .9, build: (M) => wolf(M, P) }, ptarmigan: { walk: .2, peck: true, build: (M) => ptarmigan(M, P) },
 });

@@ -13,7 +13,7 @@ def apply(S, api):
         if q['title'] == 'East Fork Toklat River': q['atM'] = EFB[0] - 90
     S['boards'].append({**next(q for q in S['boards'] if q['title'] == 'Igloo Creek'), 'atM': TEKB[0] - 90, 'title': 'Teklanika River'}); S['boards'].sort(key=lambda q: q['atM'])
     for q in S['boards']: q['front'] = True
-    S['noGantryM'] = [EFB[0], EFB[1], 22850]      # (nothing across the road where the East Fork opens)
+    S['noStartGantryM'] = [22700]      # (nothing across the road where the East Fork opens)
     S['homes']['map'] = False; S['places']['buildingsM'] = 0      # (the park's few huts are models of its own; the map's plain ones came out as chalets)
     # the park's own things in clean paint, cedar and grey stone (tools/denali/kit.py) for the first kit's leaf-green ones
     S['kits'] = S['kits'] + ['models/denali/park.json']; new = {'dn_bus': 'dk_coach', 'dn_rangertruck': 'dk_truck', 'dn_shelter': 'dk_shelter', 'dn_toilets': 'dk_toilets', 'dn_cabin': 'dk_cabin', 'dn_erratic': 'dk_stone', 'dn_erraticb': 'dk_crag'}
