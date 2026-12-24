@@ -3,11 +3,12 @@
 
     python3 tools/kanab_source.py <route>      → routes/scenes/<route>-terrain.grid.bin.gz, -far.json · tools/.cache/osm-<route>/features.json (then: python3 tools/build_places.py <route>)
 
-Reads routes/cities/outwest* (in git before that map was removed). Don't run fetch_osm_corridor, build_terrain_grid or far_terrain_route on these routes: they would bring the real Kanab."""
+Reads tools/sources/outwest/ (that map's own files: it is gone from the app since v1.87.0). Don't run fetch_osm_corridor, build_terrain_grid or far_terrain_route on these routes: they would bring the real Kanab."""
 import base64, gzip, json, os, shutil, sys
 import numpy as np
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); C = os.path.join(ROOT, 'routes', 'cities'); rid = sys.argv[1]; SC = os.path.join(ROOT, 'routes', 'scenes', rid)
-BENCH = {'kanab': [(2790, 78, 44, 3), (4150, 62, 40, 3.5), (9000, 84, 46, 4), (6000, -46, 26, None), (7450, -46, 26, None), (10050, 46, 26, None), (13400, 46, 26, None)]}      # metre, metres to the right, radius, height over the road (None: the land's own there); the last four are ranches
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); C = os.path.join(ROOT, 'tools', 'sources', 'outwest'); rid = sys.argv[1]; SC = os.path.join(ROOT, 'routes', 'scenes', rid)
+BENCH = {'kanab': [(2790, 78, 44, 3), (4150, 62, 40, 3.5), (9000, 84, 46, 4), (6000, -46, 26, None), (7450, -46, 26, None), (10050, 46, 26, None), (13400, 46, 26, None)],
+         'buttevalley': [(2500, 46, 26, None), (5750, -46, 26, None), (11500, 46, 26, None), (15650, -46, 26, None), (19800, 0, 34, 0), (19710, 0, 34, 0)]}      # metre, metres to the right, radius, height over the road (None: the land's own there); the last four are ranches
 KIND = {13: 'barn', 14: 'shed', 20: 'farm', 4: 'commercial', 5: 'commercial', 2: 'commercial'}
 
 
@@ -31,7 +32,7 @@ def ground():
         for i in range(bnx):
             cx, cz = (i + .5) * N, (j + .5) * N
             if np.sqrt(np.min(np.maximum(np.abs(rx - cx) - N / 2, 0) ** 2 + np.maximum(np.abs(rz - cz) - N / 2, 0) ** 2)) * fm <= 800: blocks.append(j * bnx + i); data.append(Q[j * N:j * N + N + 1, i * N:i * N + N + 1])
-    out = {'format': 'bikefree-terrain-grid-1', 'rowDelta': True, 'attribution': 'Elevation: AWS Terrain Tiles (USGS 3DEP, NOAA and others)', 'provenance': {'tool': 'tools/kanab_source.py', 'sources': ['routes/cities/outwest-ground.grid.bin.gz: AWS Terrain Tiles (USGS 3DEP), squeezed and shaped for the free-ride map Out West']},
+    out = {'format': 'bikefree-terrain-grid-1', 'rowDelta': True, 'attribution': 'Elevation: AWS Terrain Tiles (USGS 3DEP, NOAA and others)', 'provenance': {'tool': 'tools/kanab_source.py', 'sources': ['tools/sources/outwest/outwest-ground.grid.bin.gz: AWS Terrain Tiles (USGS 3DEP), squeezed and shaped for the free-ride map Out West']},
            'north': G.n, 'west': G.w, 'south': G.s, 'east': G.e, 'base': B.BASE, 'scale': B.SCALE, 'floorM': -45, 'coarse': {'nx': nx, 'ny': ny, 'step': K, 'h': B.pack(H, -45)},
            'fine': {'cellM': fm, 'block': N, 'bnx': bnx, 'bny': bny, 'nx': fnx, 'ny': fny, 'blocks': blocks, 'h': B.pack(np.stack(data), -45)}}
     open(f'{SC}-terrain.grid.bin.gz', 'wb').write(B.pack_terrain_grid(out)); print(len(blocks), 'fine blocks')
@@ -49,7 +50,7 @@ def features():
     for e in J['edges']:
         la, lo = np.cumsum(e['lat']) * 1e-6, np.cumsum(e['lon']) * 1e-6; L.append({'pts': [[round(x, 6), round(y, 6)] for x, y in zip(la.tolist(), lo.tolist())], 'tags': {'highway': {'alley': 'service', 'plaza': 'footway'}.get(e.get('kind'), e.get('kind') or 'residential'), 'name': e.get('name', '')}})
     box = [36.98, -112.75, 37.22, -112.34]; A = [{'ring': [[box[0], box[1]], [box[0], box[3]], [box[2], box[3]], [box[2], box[1]], [box[0], box[1]]], 'tags': {'natural': 'scrub'}}]
-    d = os.path.join(ROOT, 'tools', '.cache', f'osm-{rid}'); os.makedirs(d, exist_ok=True); json.dump({'buildings': out, 'areas': A, 'lines': L, 'points': [], 'provenance': {'tool': 'tools/kanab_source.py', 'sources': ['routes/cities/outwest* (OpenStreetMap, ODbL)'], 'bbox': box}}, open(f'{d}/features.json', 'w')); print(len(out), 'houses', len(L), 'roads')
+    d = os.path.join(ROOT, 'tools', '.cache', f'osm-{rid}'); os.makedirs(d, exist_ok=True); json.dump({'buildings': out, 'areas': A, 'lines': L, 'points': [], 'provenance': {'tool': 'tools/kanab_source.py', 'sources': ['tools/sources/outwest (OpenStreetMap, ODbL)'], 'bbox': box}}, open(f'{d}/features.json', 'w')); print(len(out), 'houses', len(L), 'roads')
 
 
 ground(); features()

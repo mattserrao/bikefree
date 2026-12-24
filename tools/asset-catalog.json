@@ -4,7 +4,7 @@
  "counts": {
   "models": 5134,
   "textures": 58,
-  "kits": 385
+  "kits": 384
  },
  "models": [
   {
@@ -21446,13 +21446,13 @@
    "landmark": false
   },
   {
-   "id": "hk_bombs",
+   "id": "hk_cono",
    "kit": "models/haleakala/haleakala.json",
    "kind": "other",
    "lods": [
-    564,
-    244,
-    122
+    719,
+    281,
+    159
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -21461,13 +21461,43 @@
    "landmark": false
   },
   {
-   "id": "hk_bombsb",
+   "id": "hk_crag",
    "kit": "models/haleakala/haleakala.json",
    "kind": "other",
    "lods": [
-    564,
-    244,
-    122
+    2288,
+    728,
+    168
+   ],
+   "format": "bikefree-scenery-1",
+   "users": [
+    "haleakala"
+   ],
+   "landmark": false
+  },
+  {
+   "id": "hk_cragb",
+   "kit": "models/haleakala/haleakala.json",
+   "kind": "other",
+   "lods": [
+    2288,
+    728,
+    168
+   ],
+   "format": "bikefree-scenery-1",
+   "users": [
+    "haleakala"
+   ],
+   "landmark": false
+  },
+  {
+   "id": "hk_cragc",
+   "kit": "models/haleakala/haleakala.json",
+   "kind": "other",
+   "lods": [
+    2288,
+    728,
+    168
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -21504,21 +21534,6 @@
     "haleakala"
    ],
    "landmark": true
-  },
-  {
-   "id": "hk_hornito",
-   "kit": "models/haleakala/haleakala.json",
-   "kind": "other",
-   "lods": [
-    719,
-    281,
-    159
-   ],
-   "format": "bikefree-scenery-1",
-   "users": [
-    "haleakala"
-   ],
-   "landmark": false
   },
   {
    "id": "hk_nene",
@@ -21566,13 +21581,13 @@
    "landmark": false
   },
   {
-   "id": "hk_rib",
+   "id": "hk_rock",
    "kit": "models/haleakala/haleakala.json",
-   "kind": "other",
+   "kind": "rock",
    "lods": [
-    1913,
-    645,
-    259
+    564,
+    244,
+    122
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -21581,28 +21596,13 @@
    "landmark": false
   },
   {
-   "id": "hk_ribb",
+   "id": "hk_rockb",
    "kit": "models/haleakala/haleakala.json",
-   "kind": "other",
+   "kind": "rock",
    "lods": [
-    1913,
-    645,
-    259
-   ],
-   "format": "bikefree-scenery-1",
-   "users": [
-    "haleakala"
-   ],
-   "landmark": false
-  },
-  {
-   "id": "hk_ribc",
-   "kit": "models/haleakala/haleakala.json",
-   "kind": "other",
-   "lods": [
-    1913,
-    645,
-    259
+    564,
+    244,
+    122
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -21645,9 +21645,9 @@
    "kit": "models/haleakala/haleakala.json",
    "kind": "other",
    "lods": [
-    1044,
-    680,
-    372
+    1380,
+    848,
+    400
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -56512,8 +56512,8 @@
    "format": "bikefree-scenery-1",
    "users": [
     "bigsur",
-    "kanab",
-    "outwest"
+    "buttevalley",
+    "kanab"
    ],
    "landmark": false
   },
@@ -56529,8 +56529,8 @@
    "format": "bikefree-scenery-1",
    "users": [
     "bigsur",
-    "kanab",
-    "outwest"
+    "buttevalley",
+    "kanab"
    ],
    "landmark": false
   },
@@ -56546,8 +56546,8 @@
    "format": "bikefree-scenery-1",
    "users": [
     "bigsur",
-    "kanab",
-    "outwest"
+    "buttevalley",
+    "kanab"
    ],
    "landmark": false
   },
@@ -56563,8 +56563,8 @@
    "format": "bikefree-scenery-1",
    "users": [
     "bigsur",
-    "kanab",
-    "outwest"
+    "buttevalley",
+    "kanab"
    ],
    "landmark": false
   },
@@ -56580,8 +56580,8 @@
    "format": "bikefree-scenery-1",
    "users": [
     "bigsur",
-    "kanab",
-    "outwest"
+    "buttevalley",
+    "kanab"
    ],
    "landmark": false
   },
@@ -56597,8 +56597,8 @@
    "format": "bikefree-scenery-1",
    "users": [
     "bigsur",
-    "kanab",
-    "outwest"
+    "buttevalley",
+    "kanab"
    ],
    "landmark": false
   },
@@ -56613,8 +56613,8 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "kanab",
-    "outwest"
+    "buttevalley",
+    "kanab"
    ],
    "landmark": false
   },
@@ -56629,8 +56629,8 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "kanab",
-    "outwest"
+    "buttevalley",
+    "kanab"
    ],
    "landmark": false
   },
@@ -56645,8 +56645,8 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "kanab",
-    "outwest"
+    "buttevalley",
+    "kanab"
    ],
    "landmark": false
   },
@@ -56661,8 +56661,8 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "kanab",
-    "outwest"
+    "buttevalley",
+    "kanab"
    ],
    "landmark": false
   },
@@ -56677,8 +56677,8 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "kanab",
-    "outwest"
+    "buttevalley",
+    "kanab"
    ],
    "landmark": false
   },
@@ -56693,8 +56693,8 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "kanab",
-    "outwest"
+    "buttevalley",
+    "kanab"
    ],
    "landmark": false
   },
@@ -56709,8 +56709,8 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "kanab",
-    "outwest"
+    "buttevalley",
+    "kanab"
    ],
    "landmark": false
   },
@@ -56725,8 +56725,8 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "kanab",
-    "outwest"
+    "buttevalley",
+    "kanab"
    ],
    "landmark": false
   },
@@ -56741,8 +56741,8 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "kanab",
-    "outwest"
+    "buttevalley",
+    "kanab"
    ],
    "landmark": false
   },
@@ -56757,8 +56757,8 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "kanab",
-    "outwest"
+    "buttevalley",
+    "kanab"
    ],
    "landmark": true
   },
@@ -56773,8 +56773,8 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "kanab",
-    "outwest"
+    "buttevalley",
+    "kanab"
    ],
    "landmark": false
   },
@@ -56789,8 +56789,8 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "kanab",
-    "outwest"
+    "buttevalley",
+    "kanab"
    ],
    "landmark": false
   },
@@ -56805,8 +56805,8 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
-    "kanab",
-    "outwest"
+    "buttevalley",
+    "kanab"
    ],
    "landmark": false
   },
@@ -66243,6 +66243,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -66362,6 +66363,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -66482,6 +66484,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -66602,6 +66605,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -66722,6 +66726,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -66841,6 +66846,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -66960,6 +66966,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -67079,6 +67086,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -67198,6 +67206,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -67317,6 +67326,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -67437,6 +67447,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -67557,6 +67568,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -67676,6 +67688,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -67795,6 +67808,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -67914,6 +67928,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -68033,6 +68048,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -68152,6 +68168,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -68271,6 +68288,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -68403,6 +68421,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -68524,6 +68543,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -68645,6 +68665,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -68765,6 +68786,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -68886,6 +68908,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -69007,6 +69030,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -69128,6 +69152,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -69248,6 +69273,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -69368,6 +69394,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -69488,6 +69515,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -75018,6 +75046,7 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "buttevalley",
     "eriecanal",
     "kanab",
     "roubaix",
@@ -75036,6 +75065,7 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "buttevalley",
     "eriecanal",
     "kanab",
     "roubaix",
@@ -75054,6 +75084,7 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "buttevalley",
     "eriecanal",
     "kanab",
     "roubaix",
@@ -75072,6 +75103,7 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "buttevalley",
     "eriecanal",
     "kanab",
     "roubaix",
@@ -75444,6 +75476,7 @@
     "amalfi",
     "angliru",
     "athens",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "chicamocha",
@@ -75498,6 +75531,7 @@
     "amalfi",
     "angliru",
     "athens",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "chicamocha",
@@ -75552,6 +75586,7 @@
     "amalfi",
     "angliru",
     "athens",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "chicamocha",
@@ -75606,6 +75641,7 @@
     "amalfi",
     "angliru",
     "athens",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "chicamocha",
@@ -75660,6 +75696,7 @@
     "amalfi",
     "angliru",
     "athens",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "chicamocha",
@@ -75714,6 +75751,7 @@
     "amalfi",
     "angliru",
     "athens",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "chicamocha",
@@ -75768,6 +75806,7 @@
     "amalfi",
     "angliru",
     "athens",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "chicamocha",
@@ -75822,6 +75861,7 @@
     "amalfi",
     "angliru",
     "athens",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "chicamocha",
@@ -75876,6 +75916,7 @@
     "amalfi",
     "angliru",
     "athens",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "chicamocha",
@@ -75930,6 +75971,7 @@
     "amalfi",
     "angliru",
     "athens",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "chicamocha",
@@ -75984,6 +76026,7 @@
     "amalfi",
     "angliru",
     "athens",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "chicamocha",
@@ -76038,6 +76081,7 @@
     "amalfi",
     "angliru",
     "athens",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "chicamocha",
@@ -76092,6 +76136,7 @@
     "amalfi",
     "angliru",
     "athens",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "chicamocha",
@@ -76292,6 +76337,7 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "buttevalley",
     "eriecanal",
     "kanab",
     "skaneateles"
@@ -76309,6 +76355,7 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "buttevalley",
     "eriecanal",
     "kanab",
     "skaneateles"
@@ -76326,6 +76373,7 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "buttevalley",
     "eriecanal",
     "kanab",
     "skaneateles"
@@ -76343,6 +76391,7 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "buttevalley",
     "eriecanal",
     "kanab",
     "skaneateles"
@@ -76360,6 +76409,7 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "buttevalley",
     "eriecanal",
     "kanab",
     "skaneateles"
@@ -76377,6 +76427,7 @@
    ],
    "format": "bikefree-town-1",
    "users": [
+    "buttevalley",
     "eriecanal",
     "kanab",
     "skaneateles"
@@ -76708,6 +76759,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "buttevalley",
     "eriecanal",
     "js/app/route-ahead.js",
     "js/engine/kit-parts.js",
@@ -76727,6 +76779,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "buttevalley",
     "eriecanal",
     "js/app/route-ahead.js",
     "js/engine/kit-parts.js",
@@ -76746,6 +76799,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "buttevalley",
     "eriecanal",
     "js/app/route-ahead.js",
     "js/engine/kit-parts.js",
@@ -76765,6 +76819,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "buttevalley",
     "eriecanal",
     "js/app/route-ahead.js",
     "js/engine/kit-parts.js",
@@ -76784,6 +76839,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "buttevalley",
     "eriecanal",
     "js/app/route-ahead.js",
     "js/engine/kit-parts.js",
@@ -76803,6 +76859,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "buttevalley",
     "eriecanal",
     "js/app/route-ahead.js",
     "js/engine/kit-parts.js",
@@ -76822,6 +76879,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "buttevalley",
     "eriecanal",
     "js/app/route-ahead.js",
     "js/engine/kit-parts.js",
@@ -76841,6 +76899,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "buttevalley",
     "eriecanal",
     "js/app/route-ahead.js",
     "js/engine/kit-parts.js",
@@ -76860,6 +76919,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "buttevalley",
     "eriecanal",
     "js/app/route-ahead.js",
     "js/engine/kit-parts.js",
@@ -76879,6 +76939,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "buttevalley",
     "eriecanal",
     "js/app/route-ahead.js",
     "js/engine/kit-parts.js",
@@ -76898,6 +76959,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "buttevalley",
     "eriecanal",
     "js/app/route-ahead.js",
     "js/engine/kit-parts.js",
@@ -76917,6 +76979,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "buttevalley",
     "eriecanal",
     "js/app/route-ahead.js",
     "js/engine/kit-parts.js",
@@ -77498,6 +77561,7 @@
    "users": [
     "alpedhuez",
     "angliru",
+    "buttevalley",
     "cartagena",
     "castillo",
     "cny",
@@ -77556,7 +77620,6 @@
     "longvalley",
     "merzouga",
     "osnabrueck",
-    "outwest",
     "paris",
     "roubaix",
     "siena",
@@ -77573,6 +77636,7 @@
    "users": [
     "alpedhuez",
     "angliru",
+    "buttevalley",
     "cartagena",
     "castillo",
     "cny",
@@ -77631,7 +77695,6 @@
     "longvalley",
     "merzouga",
     "osnabrueck",
-    "outwest",
     "paris",
     "roubaix",
     "siena",
@@ -77763,6 +77826,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -77797,7 +77861,6 @@
     "hetchhetchy",
     "hunza",
     "icefields",
-    "index",
     "iten",
     "jaizkibel",
     "jebeljais",
@@ -77951,6 +78014,7 @@
     "roubaix",
     "routes/scenes/km18.json",
     "routes/scenes/pittsburgh-oakland-city.json",
+    "routes/scenes/rocks/buttevalley.json",
     "routes/scenes/rocks/kanab.json",
     "sacalobra",
     "santorini",
@@ -77995,6 +78059,7 @@
     "bealach",
     "bigsur",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -78029,7 +78094,6 @@
     "hetchhetchy",
     "hunza",
     "icefields",
-    "index",
     "iten",
     "jaizkibel",
     "jebeljais",
@@ -78183,6 +78247,7 @@
     "roubaix",
     "routes/scenes/km18.json",
     "routes/scenes/pittsburgh-oakland-city.json",
+    "routes/scenes/rocks/buttevalley.json",
     "routes/scenes/rocks/kanab.json",
     "sacalobra",
     "santorini",
@@ -78224,6 +78289,7 @@
     "atlantic",
     "bealach",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -78357,6 +78423,7 @@
     "atlantic",
     "bealach",
     "buttertubs",
+    "buttevalley",
     "capepoint",
     "cartagena",
     "castillo",
@@ -80538,16 +80605,6 @@
     "westModels"
    ],
    "desc": "Osnabrück · west (work package B of v2, docs/osnabrueck/AGENTS.md): the Westerberg, 4200–6450 m outbound — the owner",
-   "mapOwned": true
-  },
-  {
-   "module": "landmarks/outwest-country.js",
-   "folder": "landmarks",
-   "exports": [
-    "OW_COUNTRY_BANDS",
-    "outwestCountryModels"
-   ],
-   "desc": "Out West — the range country between the heroes (11 Dec 2026, the map review: 10 of 11 rides 65–100 % empty, Johnson",
    "mapOwned": true
   },
   {
