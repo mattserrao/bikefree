@@ -42,9 +42,9 @@ test('the kit hangs on achievements and a tour that exist', () => {
   for (const id of IDS) assert.equal(countryOf(PARK[id].park), 'Norway');
 });
 
-test('the Atlantic Road: up and over Storseisundet, the sea under every bridge, a finish by the water', () => {
+test('the Atlantic Road: up and over Storseisundet (28 m since 23 Dec 2026, his choice), the sea under every bridge, a finish by the water', () => {
   const s = read('routes/scenes/atlantic.json'), e = points('atlantic').map((p) => p[2]), b = s.bridges.find((x) => x.style === 'haunch');
-  const top = Math.max(...e.slice(b.fromM / 10 | 0, b.toM / 10 | 0)); assert.ok(top > 19 && top < 24, String(top)); assert.equal(s.bridges.length, 5); assert.ok(b.piers.every((m) => m > b.fromM && m < b.toM)); assert.ok(e.at(-1) < 5);
+  const top = Math.max(...e.slice(b.fromM / 10 | 0, b.toM / 10 | 0)); assert.ok(top > 26 && top < 30, String(top)); assert.equal(s.bridges.length, 5); assert.ok(b.piers.every((m) => m > b.fromM && m < b.toM)); assert.ok(e.at(-1) < 5);
 });
 
 test('Trollstigen: eight named bends that turn back on themselves', () => {
