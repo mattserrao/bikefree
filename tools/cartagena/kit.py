@@ -332,7 +332,7 @@ def arco(far):      # the quarter's gate of iron over its street
 
 
 def main():
-    T = json.load(open(P('models/nippon/tokyo-street.json'))); A = {n: T['assets'][n] for n in ('sedan', 'hatch', 'suv', 'taxi', 'bikes', 'scooter', 'shitsugaiki', 'suiso')}
+    T = json.load(open(P('models/nippon/tokyo-street.json'))); A = {n: T['assets'][n] for n in ('sedan', 'hatch', 'suv', 'bikes', 'scooter', 'shitsugaiki', 'suiso')}
     for n, f in EXTRA.items(): A[n] = two(f)
     from pack_kit import pack
     d = {'format': T['format'], 'note': 'Cartagena: tools/cartagena/kit.py', 'sheet': T['sheet'], 'assets': A, 'glow': GLOW, 'reach': REACH, 'foot': FOOT}; b = json.dumps(d, separators=(',', ':'), ensure_ascii=False).encode(); os.makedirs(P('models/cartagena'), exist_ok=True); open(P('models/cartagena/street.json'), 'wb').write(b)

@@ -36,7 +36,7 @@ def apply(S, api):
         while s < b: near(kind, s, sides[k % len(sides)], kerb(s, sides[k % len(sides)]) + off, .4); s += step; k += 1
     for a, b, kind, step, sides in ((14, 490, 'ct_farol', 16, (1, -1)), (600, 5080, 'ct_farol', 17, (1, -1)), (5826, 5955, 'ct_farol', 14, (1, -1)), (6060, 6640, 'ct_farol', 17, (1, -1)), (6775, 12530, 'ct_poste', 19, (1, -1)), (12680, 14595, 'ct_poste', 19, (-1, 1)), (14605, 15305, 'ct_farol', 16, (1, -1)), (16612, 16676, 'ct_farol', 12, (1, -1))): lamps(a, b, kind, step, sides)
     # ---- parked cars where there is room for them: taxis yellow, the rest pale
-    CARS = [('taxi', YELLOW, 3), ('sedan', '#e9ebea', 2), ('hatch', '#c9ccce', 2), ('suv', '#f1f2f0', 1.6), ('sedan', '#9fb4c0', 1), ('hatch', '#b8463c', 1), ('suv', '#2b2e33', 1), ('taxi', YELLOW, 2)]
+    CARS = [('hatch', YELLOW, 3), ('sedan', '#e9ebea', 2), ('hatch', '#c9ccce', 2), ('suv', '#f1f2f0', 1.6), ('sedan', '#9fb4c0', 1), ('hatch', '#b8463c', 1), ('suv', '#2b2e33', 1), ('sedan', YELLOW, 1.6)]
     for a, b, sd, gap in ((110, 235, -1, 9), (7075, 9225, -1, 8), (9500, 10195, 1, 5), (10215, 11205, -1, 8), (11225, 12265, 1, 7), (11225, 12265, -1, 7)):
         s = a + 4
         while s < b:
@@ -91,6 +91,14 @@ def apply(S, api):
     palm, shade = ('cocotero0', 'cocotero1'), ('almendro0', 'mango0')
     S['treeRows'] = [row(100, 335, 13, 'left', shade, 12), row(110, 330, 21, 'left', ('almendro0', 'cocotero1'), 14), row(905, 1225, 11.5, 'left', palm, 15), row(1300, 1495, 11.5, 'left', palm, 15), row(905, 1495, 11, 'right', shade, 15), row(1505, 2285, 12.5, 'left', shade, 15), row(1505, 2285, 11, 'right', palm, 13), row(2300, 3715, 9.5, 'both', shade, 26), row(3740, 4555, 8.1, 'left', palm, 17), row(3740, 4555, 9, 'right', shade, 30), row(4570, 4730, 10, 'both', palm, 14), row(5966, 6178, 12.4, 'left', palm, 13), row(5970, 6178, 20, 'left', palm, 15), row(5966, 6178, 28, 'left', shade, 17), row(6190, 6640, 11.5, 'left', palm, 14), row(6190, 6640, 10.5, 'right', shade, 18),
                      row(6780, 9225, 12.4, 'right', palm, 14, gap=.14), row(6800, 9200, 19, 'right', palm, 46, gap=.3), row(6785, 7055, 13, 'left', palm, 11), row(7075, 9225, 9.3, 'left', palm, 23), row(9500, 10195, 8.9, 'right', shade, 27), row(10225, 11195, 8.1, 'right', palm, 15), row(10225, 11195, 9.2, 'left', shade, 27), row(11225, 12265, 9.4, 'both', palm, 20), row(12285, 12530, 10, 'both', palm, 12), row(12690, 14580, 10.4, 'right', palm, 16), row(12690, 14580, 17, 'right', ('almendro0', 'cocotero0'), 24), row(12700, 14560, 8.3, 'left', palm, 30), row(14620, 15300, 10, 'both', shade, 17), row(14540, 14800, 21, 'right', shade, 21), row(14550, 14800, 33, 'right', ('cocotero0', 'almendro1'), 19), row(14620, 15290, 20, 'left', shade, 26), row(2300, 3715, 18, 'both', ('mango0', 'cocotero1', 'almendro1'), 31, gap=.2), row(10225, 11195, 15, 'left', palm, 24)]
+    single = []      # (one by one: none in the mouth of a side street)
+    for q in S['treeRows']:
+        for sd in ((1, -1) if 'sides' not in q else (1,) if q['sides'] == 'right' else (-1,)):
+            s, k = q['fromM'], 0
+            while s <= q['toM']:
+                if not any(t['side'] == sd and abs(t['s'] - s) < t['hw'] + 4 + q['lateralM'] * .25 for t in streets) and R.random() > q.get('gap', .06): single.append({'fromM': round(s, 1), 'toM': round(s + .5, 1), 'lateralM': round(q['lateralM'] + R.uniform(-.25, .25), 2), 'everyM': 5, 'species': [q['species'][k % len(q['species'])]], 'sides': name[sd], 'scale': round(R.uniform(.86, 1.08), 2)})
+                s += q['everyM'] * R.uniform(.9, 1.1); k += 1
+    S['treeRows'] = single
     S['treeTileM'] = 512
     # ---- people
     look = {'hairs': [0, 0, 1, 1, 2], 'skin': ['#8a5a3c', '#a9714a', '#c98f5e', '#6b442e', '#dcab7c'], 'jackets': 0, 'sleeves': .1, 'shorts': .5, 'skirts': .34, 'caps': .2, 'packs': .06, 'hoodies': 0, 'shirts': ['#f7f3e8', '#e2433a', '#f2c21a', '#2f9fb4', '#e0609c', '#f08a2c', '#7fc4c9', '#ffffff', '#2f9f76']}
