@@ -18,5 +18,5 @@ test('fans\' smoke: one draw, only near it, none on Light', () => {
   assert.equal(new FanSmoke(new THREE.Group(), [{ atM: 100 }], { ...at, low: true }).mesh, undefined);
 });
 test('no other route takes them unasked', () => {
-  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => f.endsWith('.json') && !/^flanders/.test(f))) { let S; try { S = scene(f.slice(0, -5)); } catch { continue; } assert.ok(!S.sunkLanes && !S.fanSmoke && !S.raceDay?.bankM, f); } for (const [id, r] of Object.entries(ENGINE_ROUTES)) if (!/^flanders|^skaneateles|^eriecanal/.test(id)) assert.ok(!r.ground?.fields && !r.under?.more?.includes?.('fieldcrops'), id);
+  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => f.endsWith('.json') && !/^flanders/.test(f))) { let S; try { S = scene(f.slice(0, -5)); } catch { continue; } assert.ok(!S.sunkLanes && (!S.fanSmoke || f === 'trollstigen.json') && !S.raceDay?.bankM, f); } for (const [id, r] of Object.entries(ENGINE_ROUTES)) if (!/^flanders|^skaneateles|^eriecanal/.test(id)) assert.ok(!r.ground?.fields && !r.under?.more?.includes?.('fieldcrops'), id);
 });

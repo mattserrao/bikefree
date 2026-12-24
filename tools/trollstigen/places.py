@@ -15,6 +15,8 @@ def apply(S, api):
     S['places']['none'] = S['places']['none'] + [[*way.at(60, 20.2), 6]]      # (a house whose porch stood at the kerb; python3 tools/drop_houses.py trollstigen)
     for q in P:
         if q['asset'] == 'no_stigbru': q['asset'] = 'tr_stigbru'
+    for b in S['bridges']:
+        if b.get('style') == 'quay': b['sinkM'] = .32
     S['bridgeColors']['structure'] = '#474846'
     S['hairpinWalls'].update(minDropM=2.4, color='#5b605e', courses=True)
     S['andenes'].update(zones=[[0, 122]], frontM=7)      # (pavements in the station street only; past it the forecourts lay as torn slabs in the grass)

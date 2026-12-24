@@ -88,6 +88,7 @@ def ved(far):      # birch logs stacked at the forest's edge, two metres high, a
 
 def bridge(old, far):      # the fjord kit's arch and piers, darker; its row of upright blocks gives way to a wall of laid stone with a cap, like the road's own; the walkers' flags as dark as the road
     get = lambda k, t: np.frombuffer(base64.b64decode(old[k]), t).reshape(-1, 3, 3); V, N, C = get('position', np.int16), get('normal', np.int8), get('color', np.uint8).astype(float) * .60; top = V[:, :, 1].max(1) / SCALE; flag = (V[:, :, 1].min(1) / SCALE > -.06) & (top < .06)
+    V = V.copy(); V[flag, :, 1] -= int(.44 * SCALE)      # (under the deck's slab, which runs with the road)
     C[flag] = C[flag] * .30 + rgb('#3b3c3b') * .70; keep = top < .30; V, N, C = V[keep], N[keep], C[keep]; m = M(8); R = np.random.default_rng(8); COL = ['#656866', '#717370', '#5b5f5d', '#7b7c76', '#6c6b64']
     for X, z in ((17, 8.1), (12.5, -5.5)):
         m.box(0, -.12, z, 2 * X, .92, .40, '#3d403e')
