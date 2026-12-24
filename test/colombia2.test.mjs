@@ -22,7 +22,7 @@ test('every planted species, building style and placed model exists', () => {
   for (const id of IDS) {
     const s = read(`routes/scenes/${id}.json`), z = s.vegetation.zones, models = new Set(s.kits.flatMap((k) => Object.keys(read(k.file || k).assets)));
     for (const m of [...z.bands.flatMap((b) => [b.mix, b.sunny, b.shady, b.wet]), z.town, z.broadleaf, z.conifer].filter(Boolean)) for (const k of Object.keys(m)) assert.ok(known.has(k), `${id}: ${k}`);
-    for (const st of s.buildingKit.styles) assert.ok(STYLE_PRESETS[st.preset], `${id}: ${st.preset}`);
+    for (const st of s.buildingKit?.styles || []) assert.ok(STYLE_PRESETS[st.preset], `${id}: ${st.preset}`);
     for (const p of s.place) assert.ok(models.has(p.asset), `${id}: ${p.asset}`);
     for (const r of s.treeRows || []) for (const k of r.species) assert.ok(s.suite.trees[k], `${id}: ${k}`);
   }

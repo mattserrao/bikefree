@@ -7,7 +7,7 @@
 // [pittsburgh showcase, second polish, 22 Dec 2026] "smooth": nobody comes, goes or turns about within a frame. Each walks between two points of his own stretch where the way is clear (walls, the carriageway; he steps round
 // what stands in it), turns over a second at each end; those off screen take no place in the pool, and its reach eases. With it dogs on leads, prams, strollers and striders; "skate": [from, to], the ring of ice m from the rink's middle.
 //
-//   "streetPeople": { "zones": [{ fromM, toM, side?: 'left' | 'right', per100: n, walk?: [from, to] (m from the kerb) }], "look": randomLook's options }
+//   "streetPeople": { "zones": [{ fromM, toM, side?: 'left' | 'right', per100: n, walk?: [from, to] (m from the kerb) }], "look": randomLook's options, "oldTown": 1 (they stand on the pavement of a scene's "oldTown" too, which is higher than the ground) [cartagena treatment] }
 //
 // The game's own figures, drawn as the race's crowd is at its hand-off (figures/person-light.js): one light at every distance, so nobody brightens as you come near;
 // they dissolve in at the reach's edge, 110 m off, where a person is a few pixels tall. One pool, two levels of detail, kept round the camera.
@@ -17,8 +17,8 @@ import { randomSequence } from '../core/random.js';
 import * as THREE from '../../../../vendor/three.js';
 
 export class StreetPeople {
-  constructor(parent, landscape, route, uTime, cfg, quality, { avenue = null, crowdAt = null, buildings = [], spots = [], wet = null, solids = [], shape = null, land = null } = {}) {
-    this.land = land; if (shape) for (const q of solids) if (!q.r) this._boxes(q.asset, shape);      // (worked out now: the models themselves are let go once the graphics card has them)
+  constructor(parent, landscape, route, uTime, cfg, quality, { avenue = null, crowdAt = null, buildings = [], spots = [], wet = null, solids = [], shape = null, land = null, old = null } = {}) {
+    this.old = old; this.land = land; if (shape) for (const q of solids) if (!q.r) this._boxes(q.asset, shape);      // (worked out now: the models themselves are let go once the graphics card has them)
     this.group = new THREE.Group(); this.group.name = 'Street people'; parent.add(this.group); this.L = landscape; this.A = avenue; this.end = route.turnS || route.total; this.zones = cfg.zones || []; this.crowdAt = crowdAt;
     const [cap, reach, nearM] = { low: [26, 70, 10], balanced: [84, 115, 16], high: [130, 135, 22], ultra: [170, 150, 28] }[quality] || [84, 115, 16]; this.cap = cap; this.reach = reach;
     const smooth = this.smooth = !!cfg.smooth; this.buildings = buildings; this.solids = solids; this.near = { value: new THREE.Vector4(0, 0, 0, reach - 2) };
@@ -79,7 +79,7 @@ export class StreetPeople {
   }
   /** (smooth) The height a foot stands at: a street or pavement as it is laid; past them whatever is drawn, the snow over it or the land beside it. */
   _y(s, lat, x, z) {
-    const A = this.A, laid = A?.side?.at(x, z); if (laid != null) return laid; const p = A?.profile(s), l = lat < 0, top = A?.topAt(s, lat); if (p && top != null && Math.abs(lat) <= (l ? p.left + p.walkL : p.right + p.walkR)) return top;
+    const o = this.old?.topAt(s, lat); if (o != null) return o; const A = this.A, laid = A?.side?.at(x, z); if (laid != null) return laid; const p = A?.profile(s), l = lat < 0, top = A?.topAt(s, lat); if (p && top != null && Math.abs(lat) <= (l ? p.left + p.walkL : p.right + p.walkR)) return top;
     const G = this.land?.(), g = G?.ready && G.has(x, z) ? G.linAt(x, z) : this.L.heightAt(x, z); return top == null || p && (l ? p.beyondL : p.beyondR) === 'none' ? g : Math.max(top, g);
   }
   tick(dt, camera, camS = null) {
