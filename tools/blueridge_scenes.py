@@ -27,7 +27,7 @@ def linncove():
         sights=[sight('Linn Cove Viaduct', 36.0949, -81.8118, topM=1332, wideM=380), sight('Grandfather Mountain', 36.1022, -81.8220, 1795, 2600), sight('Moses Cone Manor', 36.1504, -81.6922, heightM=26, wideM=42), sight('Price Lake', 36.1375, -81.7345, heightM=2, wideM=500)], sun=(12, 112))
     S['biome'] = 'forest'; S['treelineM'] = 9000; S['season'] = 'fall'
     S['sound'] = {'note': 'crows over the fog, leaves underfoot, a creek under the stone bridges, wind round the granite', 'base': {'woods': .4, 'open': .3}}
-    S['places'].update(buildingsM=300, trimM=5.4, none=[[36.0893, -81.8135, 260]]); S['terrainBuild'].update(padM=8000, minLakeHa=.5)
+    S['places'].update(buildingsM=300, trimM=5.4, none=[[36.0893, -81.8135, 260], [36.13798, -81.73581, 12], [36.13565, -81.7386, 14]]); S['terrainBuild'].update(padM=8000, minLakeHa=.5)
     S['osm'].update(corridorM=2600)
     BR.plant(S, [{'maxM': 1120, 'mix': {'elm': .28, 'sugar': .26, 'redoak': .18, 'late': .10, 'scarlet': .08, 'ahemlock': .10}}, {'maxM': 1245, 'mix': {'sugar': .30, 'late': .16, 'elm': .14, 'scarlet': .14, 'redoak': .15, 'ahemlock': .11}},
                  {'mix': {'pinoak': .36, 'tupelo': .20, 'ginkgo': .16, 'plane': .18, 'ahemlock': .10}}], {'sugar': .5, 'redoak': .3, 'scarlet': .2}, {'sugar': .3, 'elm': .25, 'redoak': .25, 'scarlet': .2}, {'ahemlock': 1}, forestDensity=.8)

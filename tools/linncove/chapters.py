@@ -32,22 +32,27 @@ def apply(S, api):
     P.append(put('lc_manor', 5830, 'left', 74, rot=-46, scale=1.7, clearM=48, keep=True)); P.append(put('lc_barn', 5150, 'right', 36, rot=38, clearM=16, keep=True)); P.append(put('lc_beartree', 5243, 'right', 10.2, clearM=7, scale=1.25, keep=True, rot=24)); P += [put('lc_baskets', m, 'right', l, rot=o, clearM=2, keep=True) for m, l, o in ((5345, 11.4, 20), (5520, 12, -30), (5610, 11.2, 60))]
     S['herdSpots'] = [{'atM': 5480, 'side': 'left', 'lat': 21, 'kind': ['horseChestnut', 'horseBay', 'horseGrey'], 'count': 6, 'spreadM': 9, 'walk': .2, 'scale': 1.15}, {'atM': 4640, 'side': 'left', 'lat': 22, 'kind': ['holstein', 'jersey', 'brownSwiss'], 'count': 9, 'spreadM': 20, 'walk': .15}, {'atM': 7300, 'side': 'left', 'lat': 15, 'kind': ['muleDeer', 'muleDeerBuck'], 'count': 4, 'spreadM': 7, 'walk': 0},
                       {'atM': 14650, 'side': 'right', 'lat': 14, 'kind': ['muleDeerBuck', 'muleDeer'], 'count': 3, 'spreadM': 6, 'walk': 0}, {'atM': POND, 'side': 'left', 'lat': 24, 'kind': ['gooseGrey', 'goose'], 'count': 9, 'spreadM': 9, 'walk': .3}, {'atM': 1420, 'side': 'left', 'lat': 18, 'kind': ['brownSwiss', 'jersey'], 'count': 7, 'spreadM': 15, 'walk': .15}]
-    wall(US221[0] - 16, US221[1] + 16, 'both')
+    # 3b a hill farm in the open at km 6.7: a tobacco barn, pumpkins in rows, a wagon
+    P.append(put('lc_tobacco', 6770, 'left', 36, rot=-38, clearM=20, keep=True, scale=1.25)); P.append(put('lc_haywagon', 6722, 'left', 12.5, rot=-20, clearM=5, keep=True, scale=1.25)); fence(6860, 6960, 'left', 8.2)
+    P += [put('lc_pumpkins', 6610 + k * 9.2, 'left', l, facing='along', rot=90, clearM=2, keep=True, scale=1.12) for l, a, b in ((13.5, 0, 11), (18.5, 0, 14), (23.5, 1, 13)) for k in range(a, b) if not (l < 14 and k > 9)]
+    wall(US221[0] - 16, US221[1] + 16, 'right'); wall(US221[0] - 5, US221[1] + 5, 'left')
     # 4 Price Lake
-    wall(SIMS[0] - 18, SIMS[1] + 18, 'both'); wall(8520, 8790, 'left'); wall(9965, 10130, 'both'); fence(10440, 10780, 'left', 7.6, wave=.3); fence(9200, 9860, 'right', 8.6, wave=.5)
-    P += [afloat('lc_canoe', 10345, -58, 62, 1.6), afloat('lc_canoeb', 10560, -120, -20, 1.2), afloat('lc_canoeb', 10770, -88, 100, 1.2)]
+    wall(SIMS[0] - 18, SIMS[1] + 18, 'both'); wall(8660, 8790, 'left'); wall(8500, 8596, 'left'); P.append(put('lc_mill', 8632, 'left', 23, rot=-24, clearM=16, keep=True, scale=1.15)); wall(9965, 10130, 'both'); fence(10700, 10860, 'left', 7.6, wave=.3); fence(9200, 9860, 'right', 8.6, wave=.5)
+    P += [{'asset': 'lc_canoe', 'lat': 36.138411, 'lon': -81.735212, 'pinned': True, 'rot': 150, 'scale': 3, 'yAbs': 1031.22, 'clearM': 1, 'keep': True}, afloat('lc_canoeb', 10560, -120, -20, 1.2), afloat('lc_canoeb', 10770, -88, 100, 1.2)]
     P.append(afloat('lc_dock', BOATS - 20, -37, 60, 1.25)); look(BOATS + 40, 'left', 8, 44)
     # 5 the forest climb
-    fence(11200, 11640, 'right', 8.0, wave=.4); fence(12300, 12900, 'left', 8.0, wave=.4); wall(BOONE[0] - 16, BOONE[1] + 16, 'both'); P.append(put('lc_cabin', 13560, 'right', 17, rot=30, clearM=24, keep=True, scale=1.15)); fence(13400, 13520, 'right', 8.2); fence(13610, 14300, 'right', 8.2, wave=.4); fence(14900, 15560, 'left', 8.2, wave=.4)
+    fence(11200, 11640, 'right', 8.0, wave=.4); fence(12470, 12900, 'left', 8.0, wave=.4); P += [put(a, 12400, 'left', 12.5, clearM=9, keep=True) for a in ('lc_wornrockf', 'lc_veil')]; wall(BOONE[0] - 16, BOONE[1] + 16, 'both'); P.append(put('lc_cabin', 13560, 'right', 17, rot=30, clearM=24, keep=True, scale=1.15)); fence(13380, 13500, 'right', 8.2); fence(13800, 14300, 'right', 8.2, wave=.4)
+    P += [put('lc_haywagon', 13628, 'right', 11.5, rot=20, clearM=4, keep=True, scale=1.2), put('lc_tobacco', 13716, 'right', 27, rot=34, clearM=16, keep=True, scale=1.15), put('lc_baskets', 13462, 'right', 12, clearM=2, keep=True)] + [put('lc_pumpkins', 13650 + k * 9.2, 'right', l, facing='along', rot=90, clearM=2, keep=True) for l in (13, 18) for k in range(5)]; fence(14900, 15560, 'left', 8.2, wave=.4)
+    P.append(put('lc_band', 13535, 'right', 9.6, rot=28, clearM=7, keep=True, scale=1.15))
     wall(15590, 15690, 'both'); wall(16232, 16380, 'both')
     # 6 the long views
     look(GREEN, 'left', 9, 60); look(PILOT, 'left', 8, 46); look(WILSON, 'left', 9, 56); look(BOULDER, 'left', 8, 44)
     for a, b in ((16430, 16560), (16640, 16900), (17240, 17620), (18540, 18755), (18820, 19020), (19300, 19420), (19492, 19655), (19716, 19990)): wall(a, b, 'left')
     B = ('lc_wornrocka', 'lc_wornrockb', 'lc_wornrockc')
-    P += [put(B[k % 3], m, sd, l, rot=(k * 77) % 360 - 180, clearM=4, scale=s, keep=True) for k, (m, sd, l, s) in enumerate(((16080, 'right', 12, .9), (16740, 'right', 12, 1), (17120, 'right', 13, .9), (17900, 'right', 12, 1), (18380, 'right', 12, .8), (18700, 'right', 13, 1.1), (19180, 'right', 12, .9), (19600, 'right', 12, 1), (19660, 'right', 11, 1.2), (19700, 'right', 13, 1.3), (19735, 'right', 11, 1.1), (19770, 'right', 12, 1.2), (19830, 'right', 12, .9)))]
+    P += [put(B[k % 3], m, sd, l, rot=(k * 77) % 360 - 180, clearM=4, scale=s, keep=True) for k, (m, sd, l, s) in enumerate(((16080, 'right', 12, .9), (16740, 'right', 12, 1), (17120, 'right', 13, .9), (17900, 'right', 12, 1), (18380, 'right', 12, .8), (18700, 'right', 13, 1.1), (19180, 'right', 12, .9), (19600, 'right', 12, 1), (19830, 'right', 12, .9)))]
     # 7 Rough Ridge
     look(ROUGH, 'right', 9, 50); look(CREEK[0] - 40, 'left', 8, 36); look(YONA, 'left', 9, 50)
-    for a, b in ((20160, 20290), (20450, 21090), (21240, 21880), (22030, 22070), (22300, 22575), (22645, 22890)): wall(a, b, 'left')
+    for a, b in ((20160, 20290), (20450, 21090), (21240, 21880), (22030, 22070), (22300, 22575), (22645, 22899)): wall(a, b, 'left')
     P += run(put, 'lc_boardwalk', 20716, 20842, 'right', 14.5, 6.0, keep=True, clearM=2, y=.9)
     P += [put(B[k % 3], m, sd, l, rot=(k * 77) % 360 - 180, clearM=4, scale=s, keep=True) for k, (m, sd, l, s) in enumerate(((20130, 'right', 11, 1.1), (20320, 'right', 12, 1), (20560, 'right', 12, 1.2), (20868, 'right', 12, 1.1), (20960, 'right', 11, 1.2), (21060, 'right', 12, 1.2), (21470, 'right', 11, 1.2), (21560, 'right', 12, 1), (21700, 'right', 11, 1.2), (21840, 'right', 12, 1), (22050, 'right', 11, 1.1), (22330, 'right', 12, 1.2), (22480, 'right', 11, 1), (22660, 'right', 12, 1.3), (22780, 'right', 11, 1.1), (22860, 'right', 12, 1.4), (23330, 'right', 12, 1.3), (23440, 'right', 12, 1.1)))]
     # 8 past the viaduct

@@ -11,8 +11,8 @@ NOTE = 'tools/linncove/ground.py'; w = Way()
 S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 FOOT, MORE = 1420., .42                        # Grandfather: from this height up, this much more of what stands above it
 COVES = [(22982, 31, 40, 86), (23097, 27, 46, 98), (23208, 31, 40, 106), (22212, 18, 26, None), (21168, 16, 20, None), (21955, 14, 20, None), (20366, 13, 26, None), (20085, 11, 16, None)]      # ravines under the bridges: metre, how deep below the deck, half the width of its floor, the compass way it falls (None: square to the road)
-MANOR = (5830, -74)
-SEATS = [(13560, 18, 8, 17, .35), (5150, 36, 14, 34, .8)]      # level ground for the cabin, the barn: metre, right of the road, radius level, radius to where it ends, height over the road
+MANOR = (5830, -74); ROAD = []
+SEATS = [(13560, 18, 8, 17, .35), (5150, 36, 14, 34, .8), (6770, -36, 13, 30, -1.2), (8632, -24, 8, 20, -5.5), (13535, 9.6, 5, 11, -.15), (13716, 27, 9, 20, -.3)]      # level ground for the cabin, the barn: metre, right of the road, radius level, radius to where it ends, height over the road
 
 
 def higher(h, la, lo, k=MORE):
@@ -22,14 +22,16 @@ def higher(h, la, lo, k=MORE):
 def cove(h, x, y, q):
     """A ravine from the slope above the road down across it, its floor falling more gently than the hillside until the two meet: open below, so that the piers show their whole height."""
     m, deep, half, way = q; cx, cy = w.xy(m); a = np.radians((w.head(m) - 90) if way is None else way); dx, dy = np.sin(a), np.cos(a); u = (x - cx) * dx + (y - cy) * dy; v = np.abs(-(x - cx) * dy + (y - cy) * dx + 7 * np.sin(u / 31 + m)); road = w.ele(m)
-    floor = road - deep * np.interp(-u, [-1, 9, 26, 42], [1, .94, .58, .10]) + 1.5 * np.maximum(-u - 42, 0) - .15 * np.maximum(u, 0); wall = floor + np.maximum(v - half * np.interp(u, [-60, 0, 220], [.55, 1, 2.1]), 0) * .85; k = 3.; over = h - wall; soft = np.where(over > -k, np.where(over < k, (over + k) ** 2 / (4 * k), over), 0); return h - soft * S(420, 330, np.hypot(u, v))
+    floor = road - deep * np.interp(-u, [-1, 9, 26, 42], [1, .94, .58, .10]) + 1.5 * np.maximum(-u - 42, 0) - .15 * np.maximum(u, 0); wall = floor + np.maximum(v - half * np.interp(u, [-60, 0, 220], [.55, 1, 2.1]), 0) * .85; k = 3.; over = h - wall; soft = np.where(over > -k, np.where(over < k, (over + k) ** 2 / (4 * k), over), 0); at_ends = 1. if abs(m - 23097) > 120 else 1 - S(46, 26, np.abs(ROAD[2])) * (1 - S(22884, 22912, ROAD[1]) * S(23306, 23280, ROAD[1]))      # (at the viaduct's ends the road keeps its own ground to the last metre)
+    return h - soft * S(420, 330, np.hypot(u, v)) * at_ends
 
 
 def shape(h, la, lo):
     out = higher(np.array(h, float), la, lo); x, y = w.local(la, lo)
+    ROAD[:] = w.near(la, lo)
     for q in COVES: out = cove(out, x, y, q)
     sx, sy = w.xy(22775, -205); out = out - 38 * np.exp(-(((x - sx) / 150) ** 2 + ((y - sy) / 150) ** 2)) * S(.0, 40, np.hypot(x - w.xy(22700)[0], y - w.xy(22700)[1]) - 40)      # the spur before the viaduct, seen from km 21-21.7, let down
-    r, m, lat, road = w.near(la, lo); near = r < 420
+    r, m, lat, road = ROAD; near = r < 420
     if near.any():
         o, rr, mm, ll, rd = out[near], r[near], m[near], lat[near], road[near]
         # the manor's lawn: nothing higher than the road between km 5.05 and the house, then a level seat for it

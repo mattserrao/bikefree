@@ -9,7 +9,7 @@ def apply(S, api):
     B = S['bridges']
     for q in B:
         if q['fromM'] == LINN[0]: q.update(name='Linn Cove Viaduct', style='haunch', piers=piers(*LINN, 8), girder={'midM': 4.4, 'pierM': 7.4, 'wideM': 11.6, 'footM': 6.0})
-        elif q['fromM'] >= 20000: n = max(2, round((q['toM'] - q['fromM']) / 48)); q.update(style='haunch', piers=piers(q['fromM'], q['toM'], n), girder={'midM': 1.9, 'pierM': 3.0, 'wideM': 10.4, 'footM': 4.6})
+        elif q['fromM'] >= 20000: n = max(2, round((q['toM'] - q['fromM']) / 48)); q.update(style='haunch', piers=piers(q['fromM'], q['toM'], n), girder={'midM': 1.9, 'pierM': 3.0, 'wideM': 10.4, 'footM': 4.6, 'color': '#6f6a5e'})
     S['bridgeColors'] = {'structure': '#c6beb0', 'rail': '#8f8a82'}
     # the trees stand back wherever the viaduct or the mountain is to be seen
     S['viewLanes'] += [{'fromM': 22860, 'toM': 23060, 'widthM': 34}, {'fromM': 23060, 'toM': 23200, 'widthM': 44}, {'fromM': 23200, 'toM': 23330, 'widthM': 62}, {'fromM': 19300, 'toM': 19860, 'widthM': 60}, {'fromM': 20960, 'toM': 21800, 'widthM': 60}]
