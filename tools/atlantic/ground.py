@@ -40,6 +40,15 @@ def banks(W):
     return fn
 
 
+def onward(W):
+    """The neck past the finish, a little wider and higher: the road has to have somewhere to run on to (roadside/road-on.js finds its way by the ground)."""
+    (e, n), (a, b) = W.q[W.i(23432)], W.q[W.i(23404)]; f = math.hypot(e - a, n - b); fx, fy = (e - a) / f, (n - b) / f
+    def fn(h, la, lo):
+        o = np.array(h, float).ravel(); la, lo = np.broadcast_to(la, np.shape(h)).ravel(), np.broadcast_to(lo, np.shape(h)).ravel(); x, y = lo * W.kx - e, la * (6378137 * math.pi / 180) - n
+        u, v = x * fx + y * fy, np.abs(x * fy - y * fx); k = ease((u + 6) / 12) * ease((250 - u) / 60); t = 1.15 + np.clip(u, 0, 110) * .009; c = k * ease((13 - v) / 6); o = np.where((c > 0) & (o > t), o + (t - o) * c, o); t = t - np.maximum(v - 13, 0) * .3; return np.where(k > 0, np.maximum(o, o + (t - o) * k), o).reshape(np.shape(h))
+    return fn
+
+
 if __name__ == '__main__':
     open(os.path.join(ROOT, FILE), 'wb').write(subprocess.run(['git', 'show', f'{BASE}:{FILE}'], cwd=ROOT, capture_output=True, check=True).stdout)
-    W = Way('atlantic'); run('atlantic', SLOPES, [], [([W.at(m, -q) for m, q in L], a, b, bed) for L, a, b, bed in INLETS]); G = Grid(os.path.join(ROOT, FILE)); G.each(banks(W)); G.each(strait(W)); G.save('tools/atlantic/ground.py')
+    W = Way('atlantic'); run('atlantic', SLOPES, [], [([W.at(m, -q) for m, q in L], a, b, bed) for L, a, b, bed in INLETS]); G = Grid(os.path.join(ROOT, FILE)); G.each(banks(W)); G.each(strait(W)); G.each(onward(W)); G.save('tools/atlantic/ground.py')
