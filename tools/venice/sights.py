@@ -172,7 +172,7 @@ def arcade(far):
     rail(m, -W / 2, W / 2, 6.6, -.2, far, .8, step=.45) if not far else None
     def back():
         for i in range(n):
-            x = -W / 2 + (i + .5) * p; [window(m, x, y, y + h, 1.5, True, 's', lamps(m, .2), frame=ISTRIA) for y, h in ((1.4, 2.4), (6.8, 2.5), (11.8, 2.4))]
+            x = -W / 2 + (i + .5) * p; [window(m, x, y, y + h, 1.5, far, 'r', lamps(m, .2), frame=MARBLE, shut=None if y < 5 else '#4a6a5a') for y, h in ((6.8, 2.5), (11.8, 2.4))]; A_ = outline('r', x, 0, 3.1, 2.7, 5 if far else 10); m.poly(A_, -.05, ['#e0a45c', '#8a2f3a', '#cfe0dc'][i % 3], .4); m.band(A_, outline('r', x, 0, 3.1, 2.7, 5 if far else 10, .35), -.2, MARBLE); far or [m.box(x + q_, 0, -.1, .09, 4.3, .07, '#33483e') for q_ in (-.45, .45)]
         m.box(0, 5.4, 0, W, .4, .3, ISTRIA); m.box(0, 16.2, 0, W, .7, .5, ISTRIA)
     m.turned(back, 0, 12.02, 180)
     m.box(0, H, 7.5, W, 1.2, 9, TILE); return m
@@ -313,4 +313,4 @@ def buchurch(far):      # Burano's church beside its tower: a plain rose front w
 for _n, _k, _h in (('sa_salute', .27, 20), ('gi_chiesa', .28, 18), ('gi_campanile', .40, 40), ('sm_campanile', .40, 46), ('sm_basilica', .34, 18), ('sm_ducale', .20, 12), ('sm_arcade', .20, 10), ('sm_clock', .28, 16), ('sm_colonna', .34, 9), ('sm_colonna2', .34, 9), ('sm_sospiri', .26, 14), ('ar_gate', .24, 10), ('ri_ponte', .10, 12)):
     THINGS[_n] = (lambda f, k, h: lambda far: f(far).flood(k, h))(THINGS[_n], _k, _h)
 from .houses import REACH
-REACH.update({n: 620 for n in ('ve_h1', 've_h2', 've_h3', 've_h4', 've_h5', 've_h6')} | {n: 820 for n in ('ve_p1', 've_p2', 've_p3', 've_p4', 've_p5', 've_p6', 've_p7', 've_p8')} | {'sm_arcade': 850, 'sm_ducale': 1700, 'sm_basilica': 2800, 've_m1': 900, 've_m2': 900, 've_m3': 900, 've_m4': 900})      # (in full to a sixth of it)
+REACH.update({n: 620 for n in ('ve_h7', 've_h8', 've_h9', 've_h1', 've_h2', 've_h3', 've_h4', 've_h5', 've_h6')} | {n: 820 for n in ('ve_p1', 've_p2', 've_p3', 've_p4', 've_p5', 've_p6', 've_p7', 've_p8')} | {'sm_arcade': 850, 'sm_ducale': 1700, 'sm_basilica': 2800, 've_m1': 900, 've_m2': 900, 've_m3': 900, 've_m4': 900})      # (in full to a sixth of it)

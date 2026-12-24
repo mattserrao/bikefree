@@ -116,18 +116,18 @@ def ramps():
                         for sg in (-1, 1): m0, m1 = off(M_ + t, sg * OUTER), off(M_ + t, sg * (land.EDGE if land.wet(M_ + t, sg) else 8.9)); W = (m0, m1); c.look(al, P(W[0], -1.5), P(W[1], -1.5), P(W[1], TOP), P(W[0], TOP), tint(BRICK, .85))
 
 
-def lay(c, P_, col, h):
+def lay(c, P_, col, h, glow=0, gloss=0):
     from shapely import constrained_delaunay_triangles as cdt
     for g in getattr(P_, 'geoms', [P_]):
         if g.geom_type != 'Polygon' or g.area < .02: continue
         for t in cdt(g).geoms:
-            p = [np.array(v) for v in t.exterior.coords[:3]]; cr = (p[1] - p[0])[0] * (p[2] - p[0])[1] - (p[1] - p[0])[1] * (p[2] - p[0])[0]; p = p if cr > 0 else p[::-1]; [m.add([c.P(v, h) for v in p], [(0, 1, 0)] * 3, rgb(col), [0, 1, 2]) for m in c.m.values()]
+            p = [np.array(v) for v in t.exterior.coords[:3]]; cr = (p[1] - p[0])[0] * (p[2] - p[0])[1] - (p[1] - p[0])[1] * (p[2] - p[0])[0]; p = p if cr > 0 else p[::-1]; [m.add([c.P(v, h) for v in p], [(0, 1, 0)] * 3, rgb(col), [0, 1, 2], glow, gloss) for m in c.m.values()]
 FLOORS = []      # (polygon, colour, colour of the bands, their distance, their bearing): the squares
 def floors():
-    for i, (poly, y, col, bands) in enumerate(FLOORS):
+    for i, (poly, y, col, bands, *how) in enumerate(FLOORS):
         c = Piece(f'fl{i}', *poly.centroid.coords[0]); pieces[('fl', i)] = c; x0, y0, x1, y1 = poly.bounds; sz = 6.0
-        lay(c, poly, col, y)
-        if bands: [lay(c, poly.intersection(b), bands[0], y + .012) for b in bands[1]]; [lay(c, poly.intersection(b), tint(col, .86), y + .006) for b in bands[2]]
+        g_ = dict(glow=.10, gloss=.85) if how else {}; lay(c, poly, col, y, **g_)
+        if bands: [lay(c, poly.intersection(b), bands[0] if not how else '#cbbfa8', y + .012, **({'glow': .04, 'gloss': .6} if how else {})) for b in bands[1]]; [lay(c, poly.intersection(b), tint(col, .86), y + .006) for b in bands[2]]
 
 
 def aprons():
@@ -139,7 +139,7 @@ def aprons():
         for j in range(int(y0 // 110), int(y1 // 110) + 1):
             q = band.intersection(box(i * 110, j * 110, i * 110 + 110, j * 110 + 110))
             for g in getattr(q, 'geoms', [q]):
-                if g.geom_type == 'Polygon' and g.area > 1.5: c = cell(g.representative_point().coords[0], 'ap'); green = land.ISLA.contains(g.representative_point()) and not land.LANDING.intersects(g.representative_point()) or land.WEDGE.contains(g.representative_point()); lay(c, g, '#7d8f4e' if green else '#b9ad98', TOP - .05); n += 1
+                if g.geom_type == 'Polygon' and g.area > 1.5: c = cell(g.representative_point().coords[0], 'ap'); green = land.ISLA.contains(g.representative_point()) and not land.LANDING.intersects(g.representative_point()) or land.WEDGE.contains(g.representative_point()); lay(c, g, '#5f7c38' if green else '#b9ad98', TOP - .05); n += 1
     print('  bare ground covered:', n, 'pieces')
 
 

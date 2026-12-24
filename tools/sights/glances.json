@@ -1544,7 +1544,7 @@
  "venice": [
   {"name": "The Rialto Bridge", "fromM": 1560, "toM": 1700, "lat": 45.438509, "lon": 12.334802, "topM": 22, "maxDeg": 22, "backM": 3, "wideDeg": 4, "easeM": 50},
   {"name": "Santa Maria della Salute", "fromM": 3300, "toM": 3500, "lat": 45.430441, "lon": 12.333779, "topM": 62, "maxDeg": 46, "backM": 4, "wideDeg": 4, "easeM": 50},
-  {"name": "The Doge’s Palace and the bell tower", "fromM": 3930, "toM": 4060, "lat": 45.4333, "lon": 12.3396, "topM": 60, "maxDeg": 44, "backM": 4, "wideDeg": 4, "easeM": 50},
+  {"name": "The Doge’s Palace and the bell tower", "fromM": 3950, "toM": 4090, "lat": 45.4333, "lon": 12.3396, "topM": 60, "maxDeg": 44, "backM": 4, "wideDeg": 4, "easeM": 50},
   {"name": "The Bridge of Sighs", "fromM": 4168, "toM": 4205, "lat": 45.433186, "lon": 12.340786, "topM": 14, "maxDeg": 52, "backM": 2, "wideDeg": 3, "easeM": 18},
   {"name": "The glass furnace", "fromM": 6630, "toM": 6668, "lat": 45.442377, "lon": 12.367351, "topM": 6, "maxDeg": 34, "backM": 2, "wideDeg": 2, "easeM": 20},
   {"name": "The leaning tower of Burano", "fromM": 9950, "toM": 10062, "lat": 45.458963, "lon": 12.381734, "topM": 46, "maxDeg": 48, "backM": 4, "wideDeg": 4, "easeM": 50}

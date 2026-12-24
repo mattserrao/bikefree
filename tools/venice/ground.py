@@ -24,7 +24,7 @@ def main():
     H = np.where(inn > .5, UP, UP - np.maximum(0, d - 1) * .85); H = np.maximum(H, -1.4 - np.minimum(d * .004, 3.2))
     road = raster((ny, nx), x0, y1, land.LineString(plan.L).buffer(6)); r = ndimage.distance_transform_edt(road < .5) * CELL; H = np.where(inn > .5, np.minimum(H, .64 + (UP - .64) * np.clip((r - 6) / 5, 0, 1)), H)      # (beside the road the pavements lie on it: it stays well under them)
     isla = raster((ny, nx), x0, y1, land.ISLA.buffer(-4.2)); H = np.where((inn > .5) & (isla > .5), np.where(r < 6, 1.0, 1.0 + (plan.QUAY + .16 - 1.0) * np.clip((r - 6) / 4, 0, 1)), H)      # (the garden island is grass: it comes up to the pavement)
-    dry = land.LineString(plan.L).buffer(4.6).difference(land.unary_union([land.LineString([tuple(plan.at(v)) for v in np.arange(b['m'] - b['gap'] - 2, b['m'] + b['gap'] + 2.1, 2)]).buffer(9, cap_style=2) for b in plan.BR])); H = np.where(raster((ny, nx), x0, y1, dry) > .25, np.maximum(H, .5), H)      # (a causeway's own core stands out of the water, inside its walls)
+    dry = land.LineString(plan.L).buffer(4.4).difference(land.unary_union([land.LineString([tuple(plan.at(v)) for v in np.arange(b['m'] - b['gap'] - 2, b['m'] + b['gap'] + 2.1, 2)]).buffer(9, cap_style=2) for b in plan.BR])); H = np.where(raster((ny, nx), x0, y1, dry) > .2, np.maximum(H, .5), H)      # (a causeway's own core stands out of the water, inside its walls)
     m = sum(raster((ny, nx), x0, y1, g) for g in soft); m = ndimage.gaussian_filter(np.clip(m, 0, 1), 1.6); H = np.maximum(H, np.where(m > .02, -1.6 + 2.35 * m, -99))      # (salt marsh: just out of the water)
     g = open(os.path.join(B.ROOT, 'routes/parks/venice.gpx')).read(); pts = np.array([(float(a), float(b)) for a, b in re.findall(r'lat="([\d.-]+)" lon="([\d.-]+)"', g)])
     north, west = plan.ll(x0, y1); south, east = plan.ll(x1, y0); cfg = dict(padM=PAD, coarseM=40, fineM=700, fineCellM=CELL, floorM=-8); mlat, mlon = plan.KY, plan.KX
@@ -37,7 +37,7 @@ def cover(x0, x1, y0, y1):
     """a map of places with one shed in a yard nobody sees (the city's builder wants a house on the map; no real one belongs here) with its land cover: town on the islands, scrub on the marsh and in the gardens, water between"""
     import base64, gzip, json, struct
     c = 20; nx, ny = int((x1 - x0) / c) + 1, int((y1 - y0) / c) + 1; im = Image.new('L', (nx, ny), 11); d = ImageDraw.Draw(im); at = lambda P: [((x - x0) / c, (y1 - y) / c) for x, y in P]
-    for geom, v in [(land.LAND.buffer(6), 10), (land.ISLA.buffer(16), 4), *[(g, 6) for g in land.MARSH]]:
+    for geom, v in [(land.LAND.buffer(6), 10), (land.BURANO.buffer(-14), 4), (land.ISLA.buffer(16), 4), *[(g, 6) for g in land.MARSH]]:
         for g in getattr(geom, 'geoms', [geom]): d.polygon(at(g.exterior.coords), fill=v)
     lc = np.asarray(im, np.uint8); north, west = plan.ll(x0, y1); south, east = plan.ll(x1, y0)
     H = {'format': 'bikefree-places-1', 'attribution': 'An invented place (tools/venice/plan.py)', 'kinds': ['house', 'farm', 'barn', 'shed', 'church', 'chapel', 'apartments', 'hotel', 'commercial', 'public', 'garage', 'industrial', 'chalet', 'ruin'], 'roofs': ['gabled', 'hipped', 'flat', 'pyramidal', 'skillion'],

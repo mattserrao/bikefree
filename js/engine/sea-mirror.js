@@ -15,6 +15,7 @@ export class SeaMirror {
   _hide(o) { let any = this.keep.test(o.name || '') && !/dark under/.test(o.name); if (any) { for (const c of o.children) if (/dark under/.test(c.name) && c.visible) { c.visible = false; this.off.push(c); } return true; } if (o.isLight) return true; const out = []; for (const c of o.children) { if (!c.visible) continue; if (this._hide(c)) any = true; else out.push(c); } if (any) for (const c of out) { c.visible = false; this.off.push(c); } return any; }
   frame(c) {
     const W = this.w, S = W.scene; this.u.uMirK.value.x = 0; if (!this.width || !W.ocean?.mesh.visible) return; this.off.length = 0; const r = W.renderer, was = r.getClearAlpha(), col = r.getClearColor(this._c ||= new THREE.Color());
+    if (r.capabilities.reversedDepthBuffer && !c.reversedDepth) { c._reversedDepth = true; c.updateProjectionMatrix(); }      // (a camera's very first frame: three marks it only as it draws)
     const ok = this.view.draw(r, S, c, .05, this.width, { before: () => { const own = S.background; this._bg = own; S.background = null; for (const o of S.children) if (o.visible && !this._hide(o)) { o.visible = false; this.off.push(o); } r.setClearColor(this.clear, 0); }, after: () => { for (const o of this.off) o.visible = true; S.background = this._bg; r.setClearColor(col, was); } });
     if (ok) { this.u.uMirT.value = this.view.texture; this.u.uMirK.value.x = this.cfg.k ?? .9; }
   }

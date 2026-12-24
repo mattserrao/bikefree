@@ -6,6 +6,7 @@ from . import land, plan
 from .plan import BR, END, QUAY, at, find, off, reach, way
 from .land import EDGE, GC, RIALTO
 TOP = QUAY + .27; W0 = .06      # the water
+LV = land.LEAVE
 PAINT = ['#2f7fc4', '#d8343a', '#f2b51e', '#2f9a5a', '#f07a24', '#f4efe2', '#19a7b0', '#7a2f5a']; POLES = ['#2f5fa8', '#b8322a', '#2f7a5a', '#c98a2f', '#7a3f8a']
 city_road = LineString(plan.L)
 bridged = lambda m, pad=0: any(abs(m - b['m']) < reach(b) + pad for b in BR)
@@ -68,15 +69,16 @@ def stand(api):
             m += R.uniform(5, 13)
     for m0, m1 in ((8322, 8352), (10640, 10668)):      # the landing between the vines and the bridge
         for i, m in enumerate(np.arange(m0, m1, 5.2)): bridged(m, -6) or beside(['st_oleander', 'st_pots', 'st_oleander', 'st_cafe', 'st_bench'][i % 5], m, 10.4 if i % 5 != 3 else 11.5, 'road', foot=True, paint='#f0e6d0' if i % 5 == 3 else None)
-    put('ba_arrivo', at(15504 + 26), way(15530) * -1, y=TOP - .1); put('ba_line', at(15530), way(15530) * -1, y=QUAY + .05)
-    for p, k in (((3330, 2700), 'st_pozzo'), ((3345, 2660), 'st_cafe'), ((3322, 2676), 'st_oleander'), ((3356, 2690), 'st_market'), ((3326, 2735), 'st_cafe'), ((3352, 2726), 'st_oleander'), ((3372, 2742), 'st_cafe'), ((3318, 2640), 'st_oleander'), ((3385, 2790), 'st_pozzo'), ((3336, 2756), 'st_bench')): put(k, p, (1, 0), y=TOP - .02, foot=True, paint=R.choice(['#c9543a', '#e2b04a', '#2f7a7a']) if k in ('st_cafe', 'st_market') else None)
-    # market day in Burano's square: two rows of stalls between the road and the tower, tables along the houses, a boat drawn up as a flower bed's neighbour
-    for i in range(6):
-        for s_, y0 in ((1, 2772), (-1, 2782)): put('st_market', (3372 + 9.5 * i, y0 + 2.2 * i * .3), (0, -s_), y=TOP - .02, foot=True, paint=['#c9543a', '#f0e6d0', '#2f7a7a', '#e2b04a'][(i + (s_ > 0)) % 4])
-    for i in range(7): put(['st_oleander', 'st_cafe', 'st_bench'][i % 3], (3310, 2752 + 14 * i), (1, 0), y=TOP - .02, foot=True, paint='#e2b04a' if i % 3 == 1 else None)
+    put('ba_arrivo', at(15504 + 26), way(15530) * -1, y=TOP - .1); put('ba_line', at(15530), way(15530) * -1, y=QUAY + .16)
+    # market day in Burano's square: stalls along the kerb and before the tower, tables under the houses
+    mk = find(3440, 2790, 9500)
+    for i, m in enumerate(np.arange(mk - 14, mk + 34, 6.4)): beside('st_market', m, 11.0, 'road', y=TOP - .02, foot=True, paint=['#c9543a', '#f0e6d0', '#2f7a7a', '#e2b04a'][i % 4])
+    for i in range(6): put('st_market', (3368 + 8.6 * i, 2779 + 1.6 * i), (.18, -1), y=TOP - .02, foot=True, paint=['#e2b04a', '#2f7a7a', '#c9543a', '#f0e6d0'][i % 4])
+    for i in range(8): put(['st_cafe', 'st_oleander', 'st_cafe', 'st_pots'][i % 4], (3312 + 12.5 * i, 2757.5), (0, 1), y=TOP - .02, foot=True, paint=['#c9543a', '#2f7a7a'][i % 2])
+    for i in range(6): put(['st_oleander', 'st_cafe', 'st_bench'][i % 3], (3306, 2762 + 15 * i), (1, 0), y=TOP - .02, foot=True, paint='#e2b04a')
     for i in range(9): put(['st_oleander', 'st_cafe', 'st_pots'][i % 3], (3316 + 15 * i, 2842), (0, -1), y=TOP - .02, foot=True, paint='#c9543a' if i % 3 == 1 else None)
-    for i in range(6): put(['st_oleander', 'st_cafe'][i % 2], (3364 - 11 * i, 2674 + 13.2 * i), (.76, .65), y=TOP - .02, foot=True, paint='#2f7a7a' if i % 2 else None)
-    for x, y in ((3330, 2720), (3360, 2700), (3336, 2768), (3368, 2796), (3400, 2812), (3432, 2822), (3352, 2826), (3392, 2756)): put('la_lamp', (x, y), (0, -1), y=TOP - .02)
+    put('st_pozzo', (3398, 2806), (1, 0), y=TOP - .02)
+    for x, y in ((3330, 2772), (3368, 2800), (3400, 2822), (3432, 2826), (3352, 2832), (3386, 2768)): put('la_lamp', (x, y), (0, -1), y=TOP - .02)
     r = next(b['m'] for b in BR if b['name'] == 'Ponte dei Sospiri'); [put('wa_line2', off(r, -d), way(r), y=TOP + 6.2) for d in (22, 30)]
     beside('fi_lacemaker', 8566, 7.4, 'road', turn=-24, foot=True, scale=1.12); beside('st_pots', 8569, 8.1, 'road')
     # ---- the open corners between houses: a well, oleanders, benches, tables, a lamp, wherever the rider can see one
@@ -144,6 +146,22 @@ def stand(api):
             a = a0 + j * 6.283 / k; q = (p[0] + .85 * math.cos(a) * (k > 1), p[1] + .85 * math.sin(a) * (k > 1)); f = (p[0] - q[0], p[1] - q[1]) if k > 1 and d > 9 else (-.55 + R.uniform(-.5, .5), -sd); put(f'ma_figure{R.randrange(6)}', q, f, y=TOP - .1, foot=True, scale=R.uniform(1.04, 1.14)); n += 1
     for i in range(16): p = (R.uniform(8, 56), R.uniform(-112, -20)); put(f'ma_figure{R.randrange(6)}', p, (R.uniform(-1, 1), -1), y=TOP - .1, foot=True, scale=1.08)
     put('st_pozzo', (30, -64), (0, -1), y=TOP - .1); api['lamps'] = lamps
+    # the last metres: masks and banners in two half circles round the wind rose
+    for i in range(18):
+        a = math.radians(38 + 104 * (i % 9) / 8) * (1 if i < 9 else -1); r = 15.4 + .9 * (i % 2); p = (X1 - 44 + r * math.cos(a), PY + r * math.sin(a)); put(f'ma_figure{(i * 5 + 1) % 6}', p, (X1 - 44 - p[0], PY - p[1]), y=TOP - .1, foot=True, scale=1.12)
+    for a in (50, 90, 130):
+        for s_ in (-1, 1): put('ba_gonfalon', (X1 - 44 + 18.6 * math.cos(math.radians(a)), PY + s_ * 18.6 * math.sin(math.radians(a))), (0, -s_), y=TOP - .1)
+    # the Piazzetta by lamplight: cafes under the palace and the library, close to the road
+    for i, x in enumerate(range(-40, 66, 13)): put('st_cafe' if i % 3 else 'st_oleander', (x, -121 if -14 < x < 68 else -124.5), (0, -1), y=TOP - .1, foot=True, paint=['#7a1f2e', '#f0e6d0', '#c9a03a'][i % 3])
+    for x in (-34, -8, 28, 60): put('la_lamp', (x, -127.0 if x < 60 else -125), (0, -1), y=TOP - .1)
+    # the garden island: a pergola heavy with grapes over the way out, the harvest on the way home, a planted point at the lagoon's gate
+    for m in np.arange(8120, 8206, 12): put('gd_pergola', at(m), way(m), y=TOP - .27)
+    for m, d in ((11010, 8.8), (11046, 9.2), (8060, 8.8)): beside('gd_cart', m, d, 'along', foot=True)
+    for a, b in ((LV - 44, LV + 40),):
+        for m in np.arange(a, b, 6.2):
+            p = off(m, -6.6 if m > LV - 6 else -9.4)
+            if land.WEDGE.contains(Point(*p).buffer(.9)): put('gd_bed', p, way(m), y=TOP - .1)
+    for t in (.22, .42, .62): put('st_oleander', np.array(land.WEDGE.centroid.coords[0]) + way(LV) * 26 * (t - .42), (0, -1), y=TOP - .06, scale=1.25)
 
 
 def apply(S, api):
@@ -172,14 +190,15 @@ def apply(S, api):
         'zones': [z(150, RIALTO - 100, 12, side='right', walk=HO), z(150, RIALTO - 100, 5, side='left', walk=QU), z(RIALTO + 100, 3950, 12, side='left', walk=HO), z(RIALTO + 100, 4120, 5, side='right', walk=QU), z(4240, 4570, 14, side='left', walk=HO), z(4600, 5140, 10, side='right', walk=HO), z(4770, 5140, 7, side='left', walk=HO), z(6380, 7070, 12, side='right', walk=HO), z(8450, 10500, 14, side='right', walk=HO), z(8470, 10480, 8, side='left', walk=HO), z(12010, 12690, 10, side='right', walk=HO), z(14260, 15050, 12, side='right', walk=HO), z(14260, 15050, 7, side='left', walk=HO), z(15080, 15300, 12, walk=[.7, 1.5])]}
     from .way import scene_xz
     H = []; crowd = lambda x, y, n, r, clips=('look', 'phone', 'chat', 'idle', 'chat'): [H.append((x + r * math.sqrt(R.random()) * math.cos(t), y + r * math.sqrt(R.random()) * math.sin(t), R.uniform(-3.1, 3.1), R.choice(clips))) for t in [R.uniform(0, 6.28) for _ in range(n)]]
-    for x, y, n in ((30, -70, 7), (52, -40, 6), (30, -20, 6), (28, -112, 6), (55, -92, 5), (-60, 36, 6), (-110, 36, 5), (-150, 90, 5), (-90, 88, 6), (-20, 90, 5), (-540, -338, 6), (-490, -340, 6), (-420, -338, 7), (3362, 2790, 7), (3390, 2820, 6), (3420, 2805, 6), (3380, 2777, 8), (3396, 2779, 8), (3412, 2781, 7), (3340, 2716, 5), (3324, 2760, 5)): crowd(x, y, n, 9)
+    for x, y, n in ((30, -70, 7), (52, -40, 6), (30, -20, 6), (28, -112, 6), (55, -92, 5), (-60, 36, 6), (-110, 36, 5), (-150, 90, 5), (-90, 88, 6), (-20, 90, 5), (-540, -338, 6), (-490, -340, 6), (-420, -338, 7), (3362, 2790, 7), (3390, 2820, 6), (3420, 2805, 6), (3380, 2774, 9), (3396, 2776, 9), (3412, 2778, 9), (3424, 2774, 8), (3436, 2788, 8), (3340, 2766, 6), (3324, 2776, 5), (-197, 50, 7), (-198, 75, 7), (-206, 86, 5), (40, -122, 6), (0, -124, 5), (62, -118, 5), (-10, -116, 5), (-14, 44, 6), (-14, 80, 6), (6, 78, 5), (8, 46, 5)): crowd(x, y, n, 9)
     BRG = [(off(land.RIALTO + e, s * 4.45), plan.height(land.RIALTO + e) + .26, R.uniform(-3, 3), R.choice(('look', 'chat', 'idle', 'phone'))) for e in (-46, -40, -33, -27, -20, -13, -8, -2, 3, 9, 16, 22, 30, 37, 44) for s in (-1, 1) if R.random() < .72]
-    ar = next(b['m'] for b in BR if b['name'].endswith('Arsenale')); [crowd(*off(ar + e, d), 4, 4) for e, d in ((-20, -16), (18, -20), (-22, -26))]; [crowd(*off(q, d), 3, 2.5) for q, d in ((10510, 12), (10525, -13), (10545, 13), (8335, 9), (8180, 7.2))]
+    ar = next(b['m'] for b in BR if b['name'].endswith('Arsenale')); [crowd(*off(ar + e, d), 4, 4) for e, d in ((-20, -16), (18, -20), (-22, -26))]; [crowd(*off(q, d), 3, 2.5) for q, d in ((10510, 12), (10525, -13), (10545, 13), (8335, 9), (8066, 9.5), (11014, 10), (11030, 12), (11050, 10.6))]
     def spot(x, y, a, c): q = scene_xz(x, y); return {'x': round(float(q[0]), 2), 'z': round(float(q[1]), 2), 'y': round(TOP - .06, 2), 'yaw': round(a, 2), 'clip': c}
+    S['streetPeople']['hereLook'] = {'shirts': ['#f4f1ea', '#e8c49a', '#e2b04a', '#d98a7a', '#9ac0d0', '#c9d8b0', '#f0b0a0'], 'pants': ['#8b7a5c', '#e4dccb', '#6a7a90'], 'skirts': .35, 'jackets': .1}
     S['streetPeople']['here'] = [spot(*q) for q in H] + [{**spot(p[0], p[1], a_, c), 'y': round(float(y), 2)} for p, y, a_, c in BRG]
     from italy_scenes import race
-    C = [(4, 131, .8, 2, .9, 'Partenza'), (13740, 14021, .55, 2, .9, 'Fondamenta'), (15362, 15537, .62, 2, .97, 'Piazza San Marco')]
-    S['raceDay'] = {**race(END_ - 60, END_, [(m(a), min(END_, m(b)), p, r, c, n) for a, b, p, r, c, n in C], words=['LAGUNA', 'BURANO', 'SAN MARCO', 'VAI VAI', 'DUCA'], seed=1204, heli=False), 'barriers': [{'fromM': 0, 'toM': m(140)}, {'fromM': m(15350), 'toM': END_}], 'kmToGo': [10, 5, 3], 'paint': [], 'spray': False, 'ownLook': True, 'ownArch': True, 'cheers': ['DAI DAI DAI', 'VAI!', 'FORZA!', 'ANDIAMO!']}
+    C = [(4, 131, .8, 2, .9, 'Partenza'), (13740, 14021, .55, 2, .9, 'Fondamenta'), (15362, 15531, .5, 2, .97, 'Piazza San Marco')]
+    S['raceDay'] = {**race(END_ - 60, END_, [(m(a), min(END_, m(b)), p, r, c, n) for a, b, p, r, c, n in C], words=['LAGUNA', 'BURANO', 'SAN MARCO', 'VAI VAI', 'DUCA'], seed=1204, heli=False), 'barriers': [{'fromM': 0, 'toM': m(140)}, {'fromM': m(15350), 'toM': m(15532)}], 'kmToGo': [10, 5, 3], 'paint': [], 'spray': False, 'ownLook': True, 'ownArch': True, 'cheers': ['DAI DAI DAI', 'VAI!', 'FORZA!', 'ANDIAMO!']}
     # ---- birds: pigeons in the square, gulls on the causeway, flamingos that go up
     S['groundFlocks'] = [{'atM': m(15420), 'side': 'left', 'lat': 9, 'count': 60, 'spreadM': 10, 'riseM': 44, 'span': .72, 'body': '#8a90a0', 'back': '#6f7686', 'wing': '#a4aab8'}, {'atM': m(4075), 'side': 'left', 'lat': 15, 'count': 46, 'spreadM': 9, 'riseM': 40, 'span': .72}, {'atM': m(7735), 'side': 'right', 'lat': 24, 'count': 30, 'spreadM': 13, 'riseM': 62, 'span': 1.7}, {'atM': m(13900), 'side': 'left', 'lat': 6, 'count': 0, 'spreadM': 6}][:3]
     # ---- confetti over the last street

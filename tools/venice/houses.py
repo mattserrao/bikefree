@@ -51,7 +51,7 @@ for n, W, D, a in (('ve_p1', 15, 14, dict(seed=1, kind='g', floors=2, mid=5, sid
     thing(n, W, D, 1000)(palace(W, D, **a))
 
 
-def plain(W, D, seed, floors, cols, shop=False, shut='#3f5a48', h=3.1, rise=None, flowers=True, kind='s', deck=False, awn=None):
+def plain(W, D, seed, floors, cols, shop=False, shut='#3f5a48', h=3.1, rise=None, flowers=True, kind='s', deck=False, awn=None, wares='books'):
     """a house on a quay or a back street: shutters, flower boxes, a shop below"""
     def f(far):
         m = V(seed); H = 3.7 + h * (floors - 1); walls(m, W, D, H, WHITE, '#c4bab0'); X = list(np.linspace(-W / 2 + 1.35, W / 2 - 1.35, cols)); dx = X[cols // 2] if not shop else X[-1]
@@ -59,10 +59,24 @@ def plain(W, D, seed, floors, cols, shop=False, shut='#3f5a48', h=3.1, rise=None
         if shop:
             a, b = -W / 2 + .7, X[-1] - 1.15; m.box((a + b) / 2, 0, -.04, b - a + .5, 3.0, .12, ISTRIA2)
             m.F(a, b, .55, 2.65, -.13, ['#e0a45c', '#d8b070', '#c98f5a'][seed % 3], .42); m.F(a, b, 1.95, 2.65, -.135, '#8a5a34', .3); m.box((a + b) / 2, 0, -.2, b - a, .55, .24, ['#33483e', '#5a2f26', '#2f3f52'][seed % 3])
+            if wares != 'books': m.F(a, b, .55, 2.65, -.136, {'masks': '#8a2f3a', 'glass': '#cfe0dc', 'bread': '#f0c27a', 'lace': '#5f7f8a'}[wares], .42 if wares != 'glass' else .55)
             if not far:
+                if wares == 'masks':
+                    for i in range(int((b - a) / .52)):
+                        for j in (0, 1): x, y_ = a + .34 + i * .52, 1.05 + .8 * j; m.ball(x, y_, -.17, .17, ['#fbf7ee', GOLD, '#fbf7ee', '#c9b8e0'][(i + j) % 4], 8, .4, sy=1.3); [m.box(x + e, y_ + .03, -.345, .07, .03, .02, '#1a1416') for e in (-.07, .07)]; m.quad((x - .16, y_ + .16, -.2), (x + .16, y_ + .16, -.2), (x + .24, y_ + .44, -.2), (x - .24, y_ + .44, -.2), [GOLD, '#b8322a', '#2f6a8a'][(i + j) % 3], .35, both=True)
+                elif wares == 'glass':
+                    for y_ in (.57, 1.25, 1.92):
+                        m.box((a + b) / 2, y_ - .04, -.17, b - a, .04, .12, '#e8f0ee', glow=.3)
+                        for i in range(int((b - a) / .36)): c = ['#d8343a', '#2f8fc4', '#f0b02a', '#2f9a6a', '#8a4ab0', '#19a7b0'][m.R.integers(6)]; h_ = .28 + .2 * m.R.random(); m.lathe(a + .22 + i * .36, y_, -.17, [(.05, 0), (.11, h_ * .35), (.04, h_ * .7), (.09, h_)], 6, c, .5, .5)
+                elif wares == 'bread':
+                    for y_ in (.57, 1.2, 1.8):
+                        m.box((a + b) / 2, y_ - .04, -.17, b - a, .05, .14, '#7a4a26', glow=.15)
+                        for i in range(int((b - a) / .30)): m.ball(a + .2 + i * .30, y_ + .1, -.18, .115, ['#b06a2a', '#d09a4a', '#8a4a20', '#e8d0a0'][m.R.integers(4)], 6, .3, sy=.8 + .5 * m.R.random())
+                elif wares == 'lace':
+                    for i in range(int((b - a) / .8)): x = a + .5 + i * .8; [m.poly([(x + r_ * math.cos(t), 1.6 + r_ * math.sin(t)) for t in np.linspace(0, 6.283, 11)[:-1]], -.15 - .006 * k_, c, .45) for k_, (r_, c) in enumerate(((.34, '#ffffff'), (.25, '#7f97a0'), (.17, '#ffffff'), (.08, '#7f97a0')))]
                 for x in np.linspace(a, b, 4): m.box(x, .55, -.2, .07, 2.1, .1, ['#33483e', '#5a2f26', '#2f3f52'][seed % 3])
-                cols_ = ['#b8543a', '#d9a94a', '#4f7a7a', '#c98a7a', '#efe4cc', '#7a8a58']; [m.box((a + b) / 2, y_, -.17, b - a, .04, .1, '#5a3c26', glow=.12) for y_ in (1.22, 1.72)]
-                for i in range(int((b - a) / .26)):
+                cols_ = [] if wares != 'books' else ['#b8543a', '#d9a94a', '#4f7a7a', '#c98a7a', '#efe4cc', '#7a8a58']; cols_ and [m.box((a + b) / 2, y_, -.17, b - a, .04, .1, '#5a3c26', glow=.12) for y_ in (1.22, 1.72)]
+                for i in range(int((b - a) / .26) if cols_ else 0):
                     x = a + .16 + i * .26
                     for y_ in (.57, 1.26, 1.76): hh = .12 + .22 * m.R.random(); m.R.random() < .8 and m.box(x, y_, -.17, .13 + .07 * m.R.random(), hh, .06, cols_[m.R.integers(6)], glow=.22)
             def aw():
@@ -79,11 +93,12 @@ def plain(W, D, seed, floors, cols, shop=False, shut='#3f5a48', h=3.1, rise=None
         cornice(m, W, D, H - .22, h=.24, o=.14); roof(m, W, D, H, far, rise); chimney(m, W * .28, D * .35, H + .2, 2.3, far)
         if deck: altana(m, -W * .1, D * .45, H + 1.3, far)
         [m.box(0, yy - .75, D / 2, W + .10, .16, D + .10, ISTRIA2) for yy in np.arange(4.6, H - 1.8, h)[:1 if far else 9]]
-        if not far: [window_side(m, s, W, zz, yy, far, lamps(m, .3)) for s in (-1, 1) for zz in (D * .2, D * .5, D * .8) for yy in np.arange(4.6, H - 1.8, h)]
+        if not far: [window_side(m, s, W, zz, yy, far, lamps(m, .3)) for s in (-1, 1) for zz in (D * .2, D * .5, D * .8) for yy in (1.0, *np.arange(4.6, H - 1.8, h))]
         return m
     return f
 for n, W, D, a in (('ve_h1', 8.6, 11, dict(seed=11, floors=4, cols=3)), ('ve_h2', 11, 11, dict(seed=12, floors=3, cols=4, shop=True)), ('ve_h3', 7, 10, dict(seed=13, floors=3, cols=3, deck=True)), ('ve_h4', 9.6, 11, dict(seed=14, floors=4, cols=4, shut='#5a4030')),
-                  ('ve_h5', 8, 10, dict(seed=15, floors=3, cols=3, shop=True, awn='#2f6a6a')), ('ve_h6', 12.5, 12, dict(seed=16, floors=4, cols=5, shop=True, awn='#c98a2f', deck=True))): thing(n, W, D, 900)(plain(W, D, **a))
+                  ('ve_h5', 8, 10, dict(seed=15, floors=3, cols=3, shop=True, awn='#2f6a6a')), ('ve_h6', 12.5, 12, dict(seed=16, floors=4, cols=5, shop=True, awn='#c98a2f', deck=True)), ('ve_h7', 10, 11, dict(seed=17, floors=3, cols=4, shop=True, awn='#7a2438', wares='masks')),
+                  ('ve_h8', 11.5, 11, dict(seed=18, floors=4, cols=4, shop=True, awn='#2f5f8a', wares='glass')), ('ve_h9', 9, 10, dict(seed=19, floors=3, cols=3, shop=True, awn='#c9742f', wares='bread'))): thing(n, W, D, 900)(plain(W, D, **a))
 
 
 def mass(W, D, H, seed):      # roofs behind the front rows, seen over them and from the bridges
@@ -96,7 +111,8 @@ def mass(W, D, H, seed):      # roofs behind the front rows, seen over them and 
             for z in np.arange(1.6, D - 1, 3.4):
                 for s in (-1, 1): a, b = (z + .5, z - .5)[::s]; m.quad((s * (W / 2 + .04), y, a), (s * (W / 2 + .04), y, b), (s * (W / 2 + .04), y + 1.6, b), (s * (W / 2 + .04), y + 1.6, a), '#4a5558')
         m.box(0, H - 3.5, D / 2, W + .12, .18, D + .12, ISTRIA2)
-        if not far:      # shutters, and a door at its foot
+        if not far:      # shutters, windows down at the pavement, and a door
+            [window_side(m, s_, W, zz, 1.0, far) for s_ in (-1, 1) for zz in np.arange(2.2, D - 1.4, 4.6)]; [window(m, x, 1.1, 2.6, .95, far, 's', shut=SHUT[seed % len(SHUT)]) for x in np.arange(-W / 2 + 2.2, W / 2 - 1.5, 4.2) if abs(x) > 1.8]
             sh = SHUT[seed % len(SHUT)]
             for y in np.arange(H - 2.6, 2, -3.2):
                 for x in np.arange(-W / 2 + 1.6, W / 2 - 1, 3.1): [m.F(x + q * .82 - .26, x + q * .82 + .26, y - .04, y + 1.66, -.09, sh) for q in (-1, 1)]; [m.quad((x + q * .82 - .26, y - .04, D + .09), (x + q * .82 + .26, y - .04, D + .09), (x + q * .82 + .26, y + 1.66, D + .09), (x + q * .82 - .26, y + 1.66, D + .09), sh) for q in (-1, 1)]

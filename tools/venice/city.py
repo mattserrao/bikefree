@@ -58,11 +58,15 @@ PIAZZA = Polygon([(X0, 24), (X0, 100), (X1, 100), (X1, 31), (69, 24), (69, -113)
 MOLO = find(28, -140, 2500, 4400)
 SAL = (-405, -352); CAMPO = Polygon([(-592, -375), (-592, -300), (-230, -300), (-230, -430), (-592, -430)]).intersection(land.DORSO.buffer(-1.0))
 def squares():
-    p = (3352, 2796); BP = Polygon([(3300, 2745), (3300, 2850), (3460, 2850), (3460, 2801), tuple(off(find(3440, 2790, 9500) - 4, 8.0)), *[tuple(off(m, 8.0)) for m in np.arange(find(3440, 2790, 9500), find(3380, 2660, 9500), 6)]]).buffer(0)
+    a_ = find(3440, 2790, 9500) - 4; e_ = next(m for m in np.arange(a_, a_ + 200, 2) if off(m, 8.0)[1] < 2752); BP = Polygon([(3300, 2752), (3300, 2850), (3460, 2850), (3460, 2801), *[tuple(off(m, 8.0)) for m in np.arange(a_, e_ + .1, 2)]]).buffer(0)
     return {'piazza': PIAZZA, 'burano': BP}
 def floors_wanted(F):
     F.clear(); q = squares(); road = LineString(L[(S > END - 300) & (S < 15536)]).buffer(3.45, cap_style=2); P = q['piazza'].difference(road); bands = [box(x - .45, -140, x + .45, 101) for x in np.arange(X0 + 6, X1, 14.2)] + [box(X0, y - .45, X1 + 30, y + .45) for y in (30, 52.5, 71.5, 94)]
-    fine = [box(x - .035, -140, x + .035, 101) for x in np.arange(X0, 144, 2.37)] + [box(X0, y - .035, 144, y + .035) for y in np.arange(-139, 100, 1.9)]; F.append((P, QUAY + .085, '#aba292', ('#e6dfd0', bands, fine))); F.append((q['burano'], TOP - .02, '#a89c88', ('#ddd4c2', [box(x - .35, 2600, x + .35, 2880) for x in range(3270, 3480, 16)] + [box(3270, y - .35, 3480, y + .35) for y in range(2640, 2880, 16)], [box(x - .03, 2600, x + .03, 2880) for x in np.arange(3270, 3480, 3.2)] + [box(3270, y - .03, 3480, y + .03) for y in np.arange(2640, 2880, 1.6)])))
+    fine = [box(x - .035, -140, x + .035, 101) for x in np.arange(X0, 144, 2.37)] + [box(X0, y - .035, 144, y + .035) for y in np.arange(-139, 100, 1.9)]; keep = LineString(L[(S > END - 300)]).buffer(8.4, cap_style=2); cx, cy = X1 - 44, PY; bands = [b_.difference(keep) for b_ in bands]; wet = box(-60, -160, 160, 23.9)
+    F.append((P.difference(wet), QUAY + .085, '#aba292', ('#e6dfd0', bands, fine))); F.append((P.intersection(wet), QUAY + .085, '#a89a86', ('#e6dfd0', bands, fine), 'wet'))
+    # before the basilica's doors: a sill of white stone where the road ends, and a wind rose in marble that the ride rolls out on
+    ring = lambda r0, r1: Point(cx, cy).buffer(r1, 48).difference(Point(cx, cy).buffer(r0, 48)); star = lambda n, r0, r1, a0=0: Polygon([(cx + r * math.cos(a0 + math.pi * i / n), cy + r * math.sin(a0 + math.pi * i / n)) for i in range(2 * n) for r in ((r1, r0)[i % 2],)])
+    for q_, c_, h_ in ((ring(0, 12.4), '#d9cdb8', .014), (ring(11.4, 12.4), '#8a3a34', .022), (ring(10.2, 10.6), '#5f6f78', .022), (star(8, 3.6, 9.8, math.pi / 8), '#8f9aa0', .022), (star(4, 3.0, 10.2), '#8a3a34', .03), (star(4, 2.0, 6.0, math.pi / 4), '#c9a03a', .036), (ring(0, 1.5), '#efe8da', .044)): F.append((q_, QUAY + .165 + h_, c_, None)); F.append((q['burano'], TOP - .02, '#a89c88', ('#ddd4c2', [box(x - .35, 2600, x + .35, 2880) for x in range(3270, 3480, 16)] + [box(3270, y - .35, 3480, y + .35) for y in range(2640, 2880, 16)], [box(x - .03, 2600, x + .03, 2880) for x in np.arange(3270, 3480, 3.2)] + [box(3270, y - .03, 3480, y + .03) for y in np.arange(2640, 2880, 1.6)])))
     F.append((CAMPO, TOP - .03, '#b3a994', ('#d8d0bf', [box(x - .4, -440, x + .4, -290) for x in range(-590, -230, 18)], [box(-600, y - .04, -220, y + .04) for y in range(-430, -300, 3)])))
     for a, b, l0, l1 in OPEN: F.append((strip(a, b, l0, l1), TOP - .01, '#b9ad98', None))
 _AR = next(b['m'] for b in BR if b['name'].endswith('Arsenale')); OPEN = [(_AR - 32, _AR - 9.2, -42, -8.7), (_AR + 9.2, _AR + 26, -42, -8.7)]      # other bare places beside the pavement: from, to, left, right
@@ -72,7 +76,7 @@ def lay():
     """everything, once"""
     if ITEMS: return ITEMS
     from . import houses, sights, things; SZ = houses.SIZE
-    PAL = ['ve_p1', 've_p2', 've_p3', 've_p4', 've_p5', 've_p6', 've_p7', 've_p8']; MIX = ['ve_p1', 've_p4', 've_p6', 've_p8', 've_h2', 've_h5', 've_h6', 've_p7', 've_h1']; LANE = ['ve_h1', 've_h3', 've_h4', 've_h5', 've_h2', 've_p4']; BUR = ['bu_a', 'bu_b', 'bu_c', 'bu_d', 'bu_e', 'bu_f', 'bu_g', 'bu_shop']
+    PAL = ['ve_p1', 've_p2', 've_p3', 've_p4', 've_p5', 've_p6', 've_p7', 've_p8']; MIX = ['ve_h7', 've_h8', 've_h9', 've_p1', 've_p4', 've_p6', 've_p8', 've_h2', 've_h5', 've_h6', 've_p7', 've_h1']; LANE = ['ve_h7', 've_h9', 've_h8', 've_h1', 've_h3', 've_h4', 've_h5', 've_h2', 've_p4']; BUR = ['bu_a', 'bu_b', 'bu_c', 'bu_d', 'bu_e', 'bu_f', 'bu_g', 'bu_shop']
     # ---- the sights first; what they need stays free
     def sight(a, p, f, W, D, grow=0, **o): put(a, p, f, **o); reserve(foot(p, f, W, D, grow))
     reserve(PIAZZA); reserve(squares()['burano'].buffer(-.5))
@@ -101,14 +105,14 @@ def lay():
     n['riva'] = row(pts(4204, 4600, -8.85), 1, ['ve_p2', 've_p7', 've_h6', 've_p1', 've_p8', 've_h2'], seed=9, **kw)
     n['inland'] = row(pts(4598, 5140, 8.85), -1, LANE + ['ve_p6'], seed=10, **kw) + row(pts(4590, 4760, -(EDGE + 11.2)), 1, LANE + ['ve_p8'], seed=11, wet=.1, **kw) + row(pts(4770, 5150, -8.85), 1, LANE + ['ve_p6'], seed=12, **kw) + row(pts(4876, 5136, EDGE + 12.2), -1, LANE + ['ve_p4'], seed=13, wet=.1, **kw) + row(pts(5262, 5400, 8.85), -1, LANE, seed=14, **kw) + row(pts(5270, 5400, -8.85), 1, LANE, seed=15, **kw)
     # ---- the glassmakers' island, both ways
-    MU = ['ve_h2', 've_h5', 've_h3', 've_h1', 've_p4', 've_h6']; fm = land.G0 + 330; put('gl_furnace', off(fm, 8.9), -np.array((way(fm)[1], -way(fm)[0])), y=TOP); reserve(foot(off(fm, 8.9), -np.array((way(fm)[1], -way(fm)[0])), 11.4, 9))
+    MU = ['ve_h8', 've_h2', 've_h5', 've_h3', 've_h1', 've_p4', 've_h6']; fm = land.G0 + 330; put('gl_furnace', off(fm, 8.9), -np.array((way(fm)[1], -way(fm)[0])), y=TOP); reserve(foot(off(fm, 8.9), -np.array((way(fm)[1], -way(fm)[0])), 11.4, 9))
     n['glass'] = row(pts(land.G0 + 34, land.G1 - 30, 8.85), -1, MU, seed=16, **kw) + row(pts(land.H1 + 30, land.H0 - 34, 8.85), -1, MU, seed=17, **kw); put('gl_lighthouse', off(land.G1 - 6, 24), (0, -1)); reserve(Point(*off(land.G1 - 6, 24)).buffer(6)); put('gl_lighthouse', off(land.G0 + 10, 60), (0, -1), scale=.62); reserve(Point(*off(land.G0 + 10, 60)).buffer(5))
     # ---- Burano: cottages on both sides, on the canals' far banks too
     kb = dict(SIZE=SZ, colours=BRIGHT); a, b_ = 8450, 10510
     n['burano'] = row(pts(a, b_, 8.85), -1, BUR, seed=18, **kb) + row(pts(a, b_, -8.85), 1, BUR, seed=19, **kb)
     for i, (x, y, sd, w) in enumerate(land.ALONG):
         if 8450 < x < 10600: n['burano'] += row(pts(x - 6, y + 6, sd * (EDGE + 2 * w + .25)), -sd, BUR, seed=20 + i, wet=.1, **kb)
-    n['campo'] = row([(3370, 2657), (3298.6, 2743)], 1, BUR, seed=61, **kb) + row([(3298.6, 2747), (3298.6, 2850)], 1, BUR, seed=62, **kb) + row([(3300, 2851), (3458, 2851)], 1, BUR, seed=63, **kb)
+    n['campo'] = row([(3298.6, 2753), (3298.6, 2850)], 1, BUR, seed=62, **kb) + row([(3300, 2851), (3458, 2851)], 1, BUR, seed=63, **kb) + row([(3412, 2751), (3299, 2751)], 1, BUR, seed=61, **kb)
     # ---- home: the north quay, the canal, the lanes to the square
     n['home'] = row(pts(13720, 14235, -8.85), 1, MIX, seed=40, **kw) + row(pts(14240, 14990, 8.85), -1, LANE + ['ve_p6'], seed=41, **kw) + row(pts(14991, 15060, 9.4), -1, LANE, seed=46, **kw) + row(pts(14962, 15060, -9.4), 1, LANE, seed=47, **kw) + row(pts(14636, 14960, -(EDGE + 10.2)), 1, LANE + ['ve_p4'], seed=42, wet=.1, **kw) + row(pts(14240, 14640, -8.85), 1, LANE, seed=43, **kw) + row(pts(15060, 15334, 6.15), -1, LANE, seed=44, road=5.0, **kw) + row(pts(15060, 15334, -6.15), 1, LANE, seed=45, road=5.0, **kw)
     # ---- the small canals' own banks, then roofs over the rest of the land
@@ -123,12 +127,12 @@ def lay():
     # ---- the garden island: the cloister among its vines, a flowering edge all along
     for a, b, conv in ((land.GI + 8, 8290, land.GI + 210), (10702, land.H_GI - 6, 10980)):
         u = way(conv); f = -np.array((u[1], -u[0])); q = off(conv, 36); put('gd_convento', q, f, y=TOP - .15, paint=None, scale=1 if a < 9000 else .86); reserve(foot(q, f, 50, 38, 1)) if a < 9000 else (reserve(foot(q, f, 44, 34, 1)))
-        for m in np.arange(a, b, 6.2): p = off(m, 9.9); g = Point(*p).buffer(1.2); G.hit(g, .01) or beside('gd_bed', m, 9.9, 'road', y=TOP - .16)
-        for d in np.arange(15.5, 62, 3.3):
+        for m in np.arange(a, b, 6.2): p = off(m, 7.0); g = Point(*p).buffer(.8); G.hit(g, .01) or beside('gd_bed', m, 7.0, 'road', y=TOP - .16)
+        for d in np.arange(10.2, 62, 3.3):
             for m in np.arange(a + 4, b, 10.1):
                 p = off(m, d); c = foot(p, f, 9.6, 1.0)
-                if abs(m - conv) < 6 or not land.ISLA.buffer(-5).contains(c) or not clear(c, 12, .01): continue
-                put('gd_vine', p, -np.array((way(m)[1], -way(m)[0])), y=TOP - .16)
+                if abs(m - conv) < 6 or not land.ISLA.buffer(-5).contains(c) or not clear(c, 8.6, .01): continue
+                put('gd_sun' if a > 9000 and m < conv - 26 else 'gd_vine', p, -np.array((way(m)[1], -way(m)[0])), y=TOP - .16)
     reserve(land.ISLA.buffer(-2).intersection(ROAD.buffer(90)))
     # ---- fronts, not backs, on every shore the rider looks at over the water
     n['shores'] = 0; done = unary_union([g.buffer(3) for g in land.SMALL])
@@ -186,6 +190,6 @@ def walks():
         W = o
     k = lambda v: 5 * round(v / 5)
     for a, b, sd in land.QUAYS: cut(k(a), k(b), *((land.EDGE - 4.2, None) if sd < 0 else (None, land.EDGE - 4.2)))
-    cut(k(land.LEAVE - 20), k(land.G0), 2.35, 1.35); cut(k(land.G1), k(land.GI), 2.35, 1.35); cut(k(land.H_GI), k(land.H1), 2.35, 1.35); cut(k(land.H0), k(land.BACK + 20), 2.35, 1.35); cut(15070, 15325, 2.45, 2.45)
+    cut(k(land.LEAVE - 20), k(land.G0), 2.35, 1.35); cut(k(land.G1), k(land.GI), 2.35, 1.35); cut(k(land.H_GI), k(land.H1), 2.35, 1.35); cut(k(land.H0), k(land.BACK + 20), 2.35, 1.35); cut(15070, 15325, 2.45, 2.45); cut(k(land.GI + 10), 8290, None, 2.1); cut(10700, k(land.H_GI - 8), None, 2.1)
     for b in BR: cut(k(b['m'] - reach(b)), k(b['m'] + reach(b)), 1.25 if b['kind'] != 'causeway' else 1.25, 1.25)
     cut(k(find(X0 - 12, PY, 15000)), END + 9, 0, 0); return sorted(W)

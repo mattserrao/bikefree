@@ -324,3 +324,34 @@ def arrivo(far):      # the finish: two tall striped masts, a slim crimson cloth
 @thing('ba_line', reach=300)
 def line_(far):      # the chequered line on the stones
     m = V(384); [m.quad((-3.4 + .4 * (i + 1), 0, .4 * j), (-3.4 + .4 * i, 0, .4 * j), (-3.4 + .4 * i, 0, .4 * j + .4), (-3.4 + .4 * (i + 1), 0, .4 * j + .4), '#f4efe2' if (i + j) % 2 else '#1c1c20', both=True) for i in range(17) for j in (0, 1)]; return m
+
+@thing('gd_sun', reach=300)
+def sunrow(far):      # ten metres of sunflowers
+    m = V(385); R = m.R; n = 9 if far else 22
+    if far: m.lathe(-5, .7, 0, [(.1, 0), (.42, 1), (.42, 9), (.1, 10)], 5, '#5a7a34', axis=(1, 0, 0))
+    for i in range(n):
+        x = -5 + 10 * (i + .5) / n; z = R.uniform(-.18, .18); y = R.uniform(1.35, 1.75); k = .30 if far else .22
+        if not far: m.rod((x, 0, z), (x, y, z), .03, .025, 4, '#5a7a34'); [m.quad((x, .5 + .4 * j, z), (x + s * .34, .66 + .4 * j, z - .1), (x + s * .5, .5 + .4 * j, z), (x + s * .3, .42 + .4 * j, z + .1), '#4f7a30', both=True) for j, s in ((0, 1), (1, -1))]
+        m.poly([(x + k * math.cos(t), y + k * math.sin(t)) for t in np.linspace(0, 6.283, 7 if far else 11)[:-1]], z - .08, '#f2b81e', .04); m.poly([(x + k * .45 * math.cos(t), y + k * .45 * math.sin(t)) for t in np.linspace(0, 6.283, 7)[:-1]], z - .11, '#5a3418')
+        m.quad((x - k, y - k, z - .05), (x + k, y - k, z - .05), (x + k, y + k, z - .05), (x - k, y + k, z - .05), '#6f8a3a') if not far else None
+    return m
+@thing('gd_pergola', reach=700)
+def pergola(far):      # one bay of a vine pergola over the road, twelve metres of it along z
+    m = V(386); R = m.R; X, H = 5.6, 5.0
+    for s in (-1, 1):
+        for z in (-6, 0): m.lathe(s * X, 0, z, [(.34, 0), (.34, .3), (.24, .4), (.22, H - .3), (.32, H - .1), (.32, H)], 6 if far else 12, '#e9dcc6')
+        m.box(s * X, H, 0, .2, .24, 12.1, '#7a5a3c')
+    for z in np.arange(-6, 6, 2.0 if not far else 4.0): m.box(0, H + .24, z, 2 * X + 1.6, .16, .14, '#8a6846')
+    n = 60 if far else 210
+    for i in range(n):
+        x, z = R.uniform(-X - .6, X + .6), R.uniform(-6, 6); e = abs(x) / X; m.ball(x, H + .44 + R.uniform(-.06, .16) - max(0, e - .9) * 3, z, (.62 if far else .40) * R.uniform(.8, 1.15), ['#6f8a3a', '#8a9a40', '#5a7a34', '#a8a03e'][R.integers(4)], 5, sy=.45)
+    if not far:
+        for i in range(34): x, z = R.uniform(-X + .4, X - .4), R.uniform(-6, 6); m.lathe(x, H - .42, z, [(.02, 0), (.10, .2), (.13, .44), (.04, .56)], 5, ['#4a2a5a', '#5a2f6a', '#7a3a5a'][R.integers(3)])
+        for s in (-1, 1):
+            for z in (-6, 0): [m.ball(s * X + R.uniform(-.3, .3), .3 + .5 * j, z + R.uniform(-.3, .3), R.uniform(.22, .34), '#64803c', 5) for j in range(9)]
+    return m
+@thing('gd_cart', reach=260, foot=.7)
+def cart(far):      # the harvest: a hand cart full of grapes, baskets beside it
+    m = V(387); m.box(0, .55, 0, 1.3, .5, 2.0, '#8a5a34'); [m.lathe(s * .74, .45, .2, [(.45, 0), (.45, .08)], 8 if far else 16, '#5a3c26', axis=(1, 0, 0)) for s in (-1, 1)]; [m.ball(m.R.uniform(-.45, .45), 1.1 + .12 * m.R.random(), m.R.uniform(-.8, .8), .2, ['#4a2a5a', '#7a3a5a', '#8a9a40'][m.R.integers(3)], 6) for _ in range(8 if far else 26)]; [m.rod((s * .4, .7, -1.0), (s * .4, .9, -2.1), .04, .04, 4, '#6a4a30') for s in (-1, 1)]
+    for x, z in ((1.5, -.5), (1.7, .5), (-1.5, .6)): m.lathe(x, 0, z, [(.24, 0), (.34, .4), (.30, .42)], 8, '#b08a4a'); m.ball(x, .42, z, .27, '#5a2f6a', 7, sy=.5)
+    return m
