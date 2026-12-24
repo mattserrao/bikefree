@@ -12,7 +12,7 @@ def apply(S, api):
     old = [q for q in S['treeRows'] if q['species'][0].startswith('alamo')]      # (the ranches' poplars stay where they are, yellow now)
     S['treeRows'] = old + [
         row(3020, 4400, 9.5, 'both', gold, 15, latToM=17, gap=.12), row(3020, 4400, 20, 'right', gold, 12, latToM=46, gap=.1),      # (the avenue; its left side thin farther out: the castle stands there)
-        row(4650, 5950, 12, 'both', dead, 17, latToM=90, gap=.1), row(6950, 8250, 12, 'both', dead, 17, latToM=90, gap=.1), row(4650, 8300, 13, 'both', nire, 44, latToM=60, gap=.15),
+        row(4650, 5950, 12, 'both', dead, 17, latToM=90, gap=.1), row(6950, 8380, 12, 'both', dead, 12, latToM=80, gap=.1), row(860, 1260, 13, 'right', gold, 13, latToM=52, gap=.1), row(900, 1240, 16, 'left', nire, 30, latToM=50), row(4650, 8300, 13, 'both', nire, 44, latToM=60, gap=.15),
         row(9300, 9850, 10, 'both', red, 17, latToM=34, gap=.12), row(9850, 9950, 10, 'right', red, 17, latToM=34), row(9950, 11000, 10, 'both', red, 17, latToM=34, gap=.12), row(11000, 11950, 11, 'both', ('lengaroja0', 'lengaoro1'), 24, latToM=42, gap=.2)]
     S['treeTileM'] = 640
     # the two great scars of the old fires: silver snags, low regrowth, grass, and over them the castle
@@ -23,7 +23,7 @@ def apply(S, api):
     # fallen leaves along the avenue and through the red bends
     S['paving'] = S['paving'] + [{'fromM': a, 'toM': b, 'reachM': 8.4, 'color': c, 'pattern': 'gravel', 'mesh': False, 'town': False} for a, b, c in ((3060, 4380, '#8f6c2c'), (9360, 9840, '#86552a'), (10440, 10980, '#86552a'))]
     # one tree alone: El Arbolito, "the little tree" the place is named for (at 14.5 m: the game's rule keeps every second tree by its place, and drops one at 13)
-    S['treeRows'].append(row(8584, 8590, 14.5, 'left', ('bandera1',), 30, gap=0, scale=1.15))
+    S['treeRows'].append(row(8584, 8590, 14.5, 'left', ('bandera1',), 30, gap=0, scale=1.45))
     # broken stone paving in open country: gone; a gravel lay-by at El Arbolito and at the top in its place
     F, E = api['FIN'], api['END']; S['paving'] = [q for q in S['paving'] if q['fromM'] < 100] + [{'fromM': a, 'toM': b, 'reachM': 8, 'color': '#8d8374', 'pattern': 'gravel', 'mesh': False, 'town': False} for a, b in ((8540, 8620), (F - 70, E))]
     S['mountainRoad']['guardwalls'] = [{**q, 'tidy': True, 'minRunM': 60} for q in S['mountainRoad']['guardwalls']]
