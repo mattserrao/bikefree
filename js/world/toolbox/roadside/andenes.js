@@ -42,6 +42,12 @@ export class Quads {
   }
 }
 
+/** [km18 treatment, 24 Dec 2026] Whether an apron would lie in folds: the ground under it bends more than flat m out of its own plane, climbs from the road steeper than 1 in 7, or starts over 45 cm off the road's height.        pure */
+export function crumpled(y, N, deepM, roadY, flat) {
+  const a = y(0, 0), b = y(N, 0), c = y(0, N), d = y(N, N); if (Math.abs((c + d - a - b) / 2) > deepM / 7 || Math.abs((a + b) / 2 - roadY) > .45) return true;
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { const u = i / N, v = j / N; if (Math.abs(y(i, j) - ((a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v)) > flat) return true; } return Math.abs(a + d - b - c) > flat * 4;
+}
+
 export class Andenes {
   constructor(parent, route, index, landscape, buildings, cfg = {}, places = null, proj = null) {
     this.group = new THREE.Group(); this.group.name = 'Sidewalks, aprons and side streets'; parent.add(this.group);
@@ -131,6 +137,7 @@ export class Andenes {
       if (l1 - l0 > o.frontM) continue;
       const col = f.court ? (rand() < .6 ? GRAVEL : GRAVEL2) : rand() < .65 ? (rand() < .5 ? CONC : CONC2) : EARTH, q = Q(s), N = 3;
       const P = (a, l) => { const v = at(s + a, sg * l); v.y = L.heightAt(v.x, v.z) + .05; return v; };
+      if (o.apronFlat && crumpled((i, j) => P(-half + 2 * half * i / N, l0 + (l1 - l0) * j / N).y, N, l1 - l0, at(s, sg * l0).y, o.apronFlat)) continue;   // ([km18 treatment] a bank gets no apron)
       for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
         const a0 = -half + 2 * half * i / N, a1 = -half + 2 * half * (i + 1) / N, m0 = l0 + (l1 - l0) * j / N, m1 = l0 + (l1 - l0) * (j + 1) / N;
         if (side) q.quad(P(a0, m0), P(a0, m1), P(a1, m1), P(a1, m0), col); else q.quad(P(a0, m1), P(a0, m0), P(a1, m0), P(a1, m1), col);
