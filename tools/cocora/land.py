@@ -24,9 +24,10 @@ def apply(S, api):
     Z['broadleaf'] = {'guamo': .34, 'encenillo': .32, 'yarumo': .34}
     # the first palms, each a sight of its own; more and more of them; from km 7.6 the rows are as they were
     row = lambda a, b, e, lat, t: {**N.row(a, b, lat, 'both', PA, e), 'latToM': t}
-    S['treeRows'] = [row(2480, 3600, 52, 15, 120), row(3600, 5400, 26, 14, 170), row(5400, 7600, 12.5, 13, 200)] + [q for q in S['treeRows'] if q['fromM'] >= 7600]
+    was = S['treeRows'][2:]; S['treeRows'] = [row(3600, 5400, 26, 14, 170), row(5400, 7600, 12.5, 13, 200)] + was + [row(2480, 3600, 52, 15, 120)]      # (a row's place in the list decides where its trees fall: those two stay third and fourth)
     # where Salento's last house ends, a garden in place of a bare bank; by La Playa bamboo and bananas in front of the plain white houses
     S['treeRows'] += [{**N.row(622, 672, 11, 'left', ('platano0', 'platano1'), 5), 'latToM': 24}, {**N.row(640, 690, 15, 'left', ('guayacan0',), 26), 'latToM': 22}, {**N.row(2290, 2400, 30, 'right', ('platano0', 'guadua0', 'platano1'), 7), 'latToM': 46},
                        {**N.row(3925, 4030, 17, 'right', ('guadua0', 'yarumo0', 'guadua1', 'platano0'), 5), 'latToM': 44}]      # (the last: on a steep bare bank that glared in the low sun)
     clear = rings(api['L'], [(m, sd, l) for m, sd, l in api['spots']])
-    for q in S['treeRows']: q['clear'] = clear
+    for q in S['treeRows']:
+        if q not in was: q['clear'] = clear
