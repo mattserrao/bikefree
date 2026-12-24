@@ -29,7 +29,8 @@ SC_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 
 
 def from_template(rid, tid, title, region, desc, seed, sights, **o):
-    T = json.load(open(os.path.join(SC_DIR, f'{tid}.json'))); L = line(rid); END = (len(L) - 1) * 10; FIN = END - 60
+    # (tools/<route>/template.json: a route treated since keeps there what others copied from it)
+    kept = os.path.join(os.path.dirname(os.path.abspath(__file__)), tid, 'template.json'); T = json.load(open(kept if os.path.exists(kept) else os.path.join(SC_DIR, f'{tid}.json'))); L = line(rid); END = (len(L) - 1) * 10; FIN = END - 60
     S = {k: copy.deepcopy(T[k]) for k in KEEP if k in T}
     S.update(title=title, region=region, description=desc, seed=seed, sights=list(sights), terrainGridFile=f'routes/scenes/{rid}-terrain.grid.bin.gz', placesFile=f'routes/scenes/{rid}-places.bin.gz',
              farLand={'file': f'routes/scenes/{rid}-far.json', 'nearM': 8200, 'holeM': 5200, 'visibilityM': 120000}, bridges=[], lookouts=[], signs=[], place=[], boards=[], paving=[])

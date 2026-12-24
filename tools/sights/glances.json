@@ -1187,6 +1187,47 @@
    "easeM": 90
   }
  ],
+ "letras": [
+  {
+   "name": "The hills from El Alto",
+   "fromM": 11700,
+   "toM": 11800,
+   "lat": 5.13864,
+   "lon": -75.20438,
+   "topM": 2380,
+   "maxDeg": 38,
+   "backM": 4,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 60
+  },
+  {
+   "name": "The Cascada",
+   "fromM": 26560,
+   "toM": 26640,
+   "lat": 5.102987,
+   "lon": -75.278851,
+   "topM": 3084,
+   "maxDeg": 26,
+   "backM": 4,
+   "clearM": 40,
+   "wideDeg": 5,
+   "easeM": 50
+  },
+  {
+   "name": "Nevado del Ruiz",
+   "fromM": 35940,
+   "toM": 36180,
+   "lat": 4.892,
+   "lon": -75.324,
+   "topM": 6200,
+   "maxDeg": 30,
+   "backM": 2,
+   "clearM": 110,
+   "wideDeg": -6,
+   "easeM": 80
+  }
+ ],
  "milford": [
   {
    "name": "Mitre Peak",
