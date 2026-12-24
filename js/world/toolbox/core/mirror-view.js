@@ -1,0 +1,34 @@
+// A still sheet of water that mirrors whatever stands on it: the scene drawn a second time from under the surface (Lengyel's oblique near plane, as three's Reflector does it). [uyuni treatment, 24 Dec 2026]
+//
+//   const M = new MirrorView()      M.draw(renderer, scene, camera, level, widthPx, { before, after }) → its picture: M.texture, and M.matrix from a world point to its place in it (x / w, y / w)
+//
+// The caller hides the water itself (before) and shows it again (after). The shadows are those of the last frame.
+import * as THREE from '../../../../vendor/three.js';
+
+const V = () => new THREE.Vector3();
+/** The camera's own place and turn mirrored in the level (cam: a PerspectiveCamera to write to), its near plane laid along the water.        pure but for cam */
+export function mirrored(cam, c, level, keep = {}) {
+  const n = keep.n ||= V().set(0, 1, 0), look = keep.look ||= V(), tgt = keep.tgt ||= V(), rot = keep.rot ||= new THREE.Matrix4(), plane = keep.plane ||= new THREE.Plane(), clip = keep.clip ||= new THREE.Vector4(), q = keep.q ||= new THREE.Vector4(), at = keep.at ||= V();
+  c.updateMatrixWorld(); rot.extractRotation(c.matrixWorld); at.setFromMatrixPosition(c.matrixWorld);
+  cam.position.set(at.x, 2 * level - at.y, at.z); look.set(0, 0, -1).applyMatrix4(rot).add(at); tgt.set(look.x, 2 * level - look.y, look.z);
+  cam.layers.mask = c.layers.mask; cam.up.set(0, 1, 0).applyMatrix4(rot).reflect(n); cam.lookAt(tgt); cam.far = c.far; cam.near = c.near; cam.fov = c.fov; cam.aspect = c.aspect; cam.updateMatrixWorld(); cam.projectionMatrix.copy(c.projectionMatrix);
+  plane.setFromNormalAndCoplanarPoint(n, tgt.set(0, level - .02, 0)).applyMatrix4(cam.matrixWorldInverse); clip.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant); const e = cam.projectionMatrix.elements;
+  if (c.reversedDepth) {      // (near 1, far 0: the near condition is z <= w, so z = w - k (C . v), k just small enough that nothing in the view has a negative z; three keeps its hands off a camera already marked as reversed)
+    cam._reversedDepth = true; let m = 1e-6; for (const a of [-1, 1]) for (const b of [-1, 1]) m = Math.max(m, clip.x * (a + e[8]) / e[0] + clip.y * (b + e[9]) / e[5] - clip.z);
+    const k = .999 / m; e[2] = -k * clip.x; e[6] = -k * clip.y; e[10] = -1 - k * clip.z; e[14] = -k * clip.w;
+  } else { q.set((Math.sign(clip.x) + e[8]) / e[0], (Math.sign(clip.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); clip.multiplyScalar(2 / clip.dot(q)); e[2] = clip.x; e[6] = clip.y; e[10] = clip.z + 1; e[14] = clip.w; }
+  cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); return cam;
+}
+
+export class MirrorView {
+  constructor() { this.cam = new THREE.PerspectiveCamera(); this.matrix = new THREE.Matrix4(); this.keep = {}; this.target = null; }
+  get texture() { return this.target?.texture || null; }
+  draw(r, scene, c, level, width, { before = null, after = null } = {}) {
+    if (c.getWorldPosition(this.keep.p ||= V()).y <= level + .05) return false; const s = r.getDrawingBufferSize(this.keep.s ||= new THREE.Vector2()), W = Math.max(64, Math.min(width, s.x)), H = Math.max(36, Math.round(W * s.y / Math.max(1, s.x)));
+    if (!this.target || this.target.width !== W || this.target.height !== H) { this.target?.dispose(); this.target = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 0 }); }
+    const cam = mirrored(this.cam, c, level, this.keep); this.matrix.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
+    const was = r.getRenderTarget(), tone = r.toneMapping, sh = r.shadowMap.autoUpdate; before?.(); r.toneMapping = THREE.NoToneMapping; r.shadowMap.autoUpdate = false; r.setRenderTarget(this.target); r.clear(); r.render(scene, cam);
+    this.info = { calls: r.info.render.calls, tris: r.info.render.triangles }; r.setRenderTarget(was); r.toneMapping = tone; r.shadowMap.autoUpdate = sh; after?.(); return true;
+  }
+  dispose() { this.target?.dispose(); this.target = null; }
+}

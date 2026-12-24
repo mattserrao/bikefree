@@ -67,7 +67,7 @@ export function lightSky() {
   if (G.uDusk.value > 0) duskSky(G.uDusk.value);
   skyMean();
 }
-export function makeSky(renderer, deck = null) {      // (deck: storm-deck.js, for the routes that ask)
+export function makeSky(renderer, deck = null, earth = [.030, .050, .045]) {      // (deck: storm-deck.js, for the routes that ask; earth: what the ground gives back of the light; white salt lights things from below)
   lightSky();
   const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { ...G, ...(deck ? { uDeck: deck.DECK } : {}), uDisc: { value: 1 }, uGround: { value: 0 }, uSunset: { value: 0 } },
     vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww;\n#ifdef USE_REVERSED_DEPTH_BUFFER\ngl_Position.z = 0.;\n#endif\n }',
@@ -76,7 +76,7 @@ export function makeSky(renderer, deck = null) {      // (deck: storm-deck.js, f
         float el = asin(clamp(d.y, 0., 1.)); float cov = textureLod(uClouds, vec2(atan(d.z, d.x) / PI2x + uSkyTurn + uTime * .0000035, sqrt(el / 1.5707963)), 0.).b;
         c += (uSunset > .5 ? max(0., 1. - uDusk * 2.) : 1. - step(.001, uDusk)) * uDisc * uSunCol * ((uNight > 0. ? smoothstep(.99988, .99992, mu) * 6. : smoothstep(.99994, .99997, mu) * 60.) + .9 * pow(max(mu, 0.), 900.) + .10 * pow(max(mu, 0.), 60.)) * pow(1. - cov * .98, 3.);
         if (uLook.y > .5 && uGround < .5) { float a = degrees(acos(clamp(-mu, -1., 1.))), k = (a - 40.4) / 2.2, k2 = (53. - a) / 3.4; vec3 b1 = clamp(1.5 - abs(vec3(k) * 4. - vec3(3.3, 2., .7)), 0., 1.) * step(0., k) * step(k, 1.), b2 = clamp(1.5 - abs(vec3(k2) * 4. - vec3(3.3, 2., .7)), 0., 1.) * step(0., k2) * step(k2, 1.); c += uSunCol * (b1 * .030 + b2 * .007 + .004 * smoothstep(40.4, 36., a)) * smoothstep(-.01, .03, d.y) * smoothstep(.62, .25, d.y); }
-        if (uGround > .5 && d.y < 0.) c = mix(c, vec3(.030, .050, .045) * (uSunCol * .32 + uSkyAmb) , smoothstep(0., -.08, d.y));
+        if (uGround > .5 && d.y < 0.) c = mix(c, vec3(${earth.map((v) => v.toFixed(3)).join(', ')}) * (uSunCol * .32 + uSkyAmb) , smoothstep(0., -.08, d.y));
         if (uCam.y < uSea - 1.5 && uGround < .5) c = vec3(.006, .085, .115) * uSkyAmb.g * 1.6;
         gl_FragColor = vec4(c, 1.); }`) });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), mat); mesh.name = 'Sky'; mesh.frustumCulled = false; mesh.renderOrder = -5;

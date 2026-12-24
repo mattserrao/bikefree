@@ -4149,10 +4149,17 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.70.0 — the Pittsburgh Christmas lap is gone (branch `remove-pgh-christmas-test`, 24 Dec)
+## v1.71.0 — the Pittsburgh Christmas lap is gone (branch `remove-pgh-christmas-test`, 24 Dec)
 - [x] Owner, 24 Dec: "remove Pittsburgh route which is not Oakland nor the highlights route". The Christmas lap (`pghchristmas`), its scene, segments and pictures are out of the app; Pittsburgh: Oakland and Pittsburgh: Highlights stay
 - [x] Its ten achievements stay with who earned them (listed under Pittsburgh: Oakland); old rides count for Oakland; a workout with it as scenery opens Oakland
 - [x] The Three Rivers jersey and the Christmas Jumper are earned on Oakland now; the Tour of Lights ends there
+## v1.70.0 — Salar de Uyuni, the Pittsburgh treatment (branch `treat-uyuni-test`, 24 Dec)
+One session, one review agent. Scripts: `tools/uyuni/` (ground, plain, flat, kit), models `models/uyuni/`.
+- [x] Six-sided salt plates with raised rims, polished wheel tracks in place of the gravel road (`js/engine/salt-pan.js`, `salt-ground.js`); plates also larger and more even in the version phones use
+- [x] The way home as its own act: water over the track that mirrors everything on it, gold to dusk, a full moon ahead (`js/engine/moon.js`), hot-air balloons; the finish view over the flooded salt
+- [x] Colchani and its fields on level ground, a brown plain with quinoa, ponds, a herder's place; salt cones, a quarry, springs, a stairway of salt; nothing floats or sinks
+- [x] Shared, only where a route asks: `balloons` (toolbox/effects/balloons.js), a water mirror (toolbox/core/mirror-view.js), `ichu` bunch grass, `rideLight.drift`, `moon`, `earth`; `place_check.py` knows a salt flat's crust
+- [ ] Left: the sprint gate at the turn says "META"; km 19, off the water, is the dullest moment of the ride home; phones show the plain's road grey. Never checked: real frame rate, motion, a real phone
 
 ## v1.69.0 — Alto de Patios, the Pittsburgh treatment (branch `treat-patios-test`, 24 Dec)
 - [x] One great view over Bogotá at km 2.7–3.3: the hillside opened, the city larger and closer, look-outs, hot-air balloons (invented); the finish looks back over San Luis to the city (`tools/patios/`, `models/patios/`)
