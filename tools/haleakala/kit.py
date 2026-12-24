@@ -135,7 +135,7 @@ def hornito(m):
     rock(m, lambda u, v: (lambda r, a: (math.cos(a) * r, -.8 + 5.4 * v, math.sin(a) * r))((3.5 * (1 - v) ** 1.25 + .85) * (1 + .10 * math.sin(u * 25)), u * math.tau), 24, 13, (*BLACK, '#5b2d20'), 5, .13); m.lathe(0, 4.45, 0, [(.95, .1), (.7, .22), (.35, -.7), (.01, -.9)], 12, '#120d0c')
 def rib(seed, L, H, T):
     """A rib of old lava standing out of the slope: beds one on another, broken along its crest; it runs out into the ground at both ends."""
-    def f(u, v): a = u * math.tau; cx, sx = math.cos(a), math.sin(a); e = abs(cx) ** .8 * (1 if cx > 0 else -1); x = e * L / 2 * (1 - .10 * v); k = max(0, 1 - abs(e + .22 * math.sin(seed)) ** 1.7 / (1 + .22 * abs(math.sin(seed))) ** 1.7); crest = (H * (.80 + .13 * math.sin(x * .55 + seed) + .10 * math.sin(x * 1.31 + seed * 2) + .05 * math.sin(x * 3.1))) * k ** .8; return (x, -5 + (crest + 5) * v, sx * T / 2 * (1.45 - 1.12 * v ** 1.5) * (.35 + .65 * k) + .5 * math.sin(x * .4 + seed))
+    def f(u, v): a = u * math.tau; cx, sx = math.cos(a), math.sin(a); e = abs(cx) ** .8 * (1 if cx > 0 else -1); x = e * L / 2 * (1 - .10 * v); k = max(0, 1 - abs(e + .22 * math.sin(seed)) ** 1.7 / (1 + .22 * abs(math.sin(seed))) ** 1.7); crest = (H * (.80 + .13 * math.sin(x * .55 + seed) + .10 * math.sin(x * 1.31 + seed * 2) + .05 * math.sin(x * 3.1))) * k ** .8; return (x, -5 + (crest + 5) * v, sx * T / 2 * (1.45 - 1.32 * v ** 1.6) * (.35 + .65 * k) + .5 * math.sin(x * .4 + seed))
     return lambda m: rock(m, f, 58, 16, RIB, seed, .060)
 def bombs(seed, cols, n):
     def f(m):

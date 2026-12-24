@@ -36,6 +36,7 @@ def main():
     # round the summit and along the rim road: red cinder over the brown
     W_ = way(); r, m, _, _ = (np.asarray(t).reshape(h.shape) for t in W_.near(la, lo)); up = S(2700, 2850, h + 150 * (fbm(x, y, 230, 42) - .5)); red = mix(np.ones((H, W, 3)) * rgb('#7c493a'), rgb('#543630'), S(.40, .60, fbm(x, y, 260, 43))); red = mix(red, rgb('#99694e'), S(.54, .68, fbm(x, y, 170, 44)) * .8)
     o = np.clip(A, 0, 1)[..., None]; C = C * o + red * (1 - o); A = np.maximum(A, up * .82)
+    A = np.maximum(A, S(14250, 14420, m) * S(420, 300, r))      # (no pale band between the rim road and the crater)
     # the red cone beside the road
     cx, cy = xy(*W_.at(ROADCONE[1], ROADCONE[2])); R = ROADCONE[3] / .58; rr = np.hypot(x - cx, y - cy) / R * (1 + .3 * (noise(x, y, 40, 45) - .5)); k = S(1.7, 1.05, rr); C = C * (1 - k[..., None]) + (rgb(ROADCONE[4]) + (rgb(ROADCONE[5]) - rgb(ROADCONE[4])) * (S(.9, .1, rr) * (.4 + .6 * noise(x, y, 26, 46)))[..., None]) * k[..., None]; A = np.maximum(A, k)
     # the young flow

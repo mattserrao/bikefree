@@ -24,11 +24,11 @@ def apply(S, api):
     S['boards'] = [b for b in S['boards'] if b['title'] != 'Nēnē crossing' or b.update(atM=2560) is None]
     for p in P:      # (the aid tents of the stops that have no crowd any more)
         if p['asset'] in ('ha_aid', 'ha_feather') and p.get('atM') and not (p['atM'] < 200 or LEL - 60 < p['atM'] < LEL + 130 or p['atM'] > VIS - 140): p['asset'] = None
-    P[:] = [p for p in P if p['asset']]
+    P[:] = [p for p in P if p['asset'] and not (p['asset'][:6] in ('ha_car', 'ha_suv') and abs((p.get('atM') or 0) - KAL) < 70)]
     # the rim: red blocks on the outer side, nothing between the rider and the crater
     for k, m in enumerate(range(14680, 17150, 88)):
         if not VIS - 120 < m < VIS + 90: P.append(put(('hk_bombs', 'hk_bombsb', 'hk_bombs')[k % 3], m, 'right', 10 + (k * 7) % 14, clearM=4, unlessBuilt=3, rot=(k * 61) % 360, scale=round(.75 + .35 * (k % 4), 2)))
-    P += [put('hk_ribc', m, 'right', l, clearM=6, unlessBuilt=4, facing='along', rot=2 * r, scale=s, keep=True) for m, l, s, r in ((14930, 17, 1.0, 6), (15470, 18, 1.25, -5), (16210, 17, 1.1, 8))]
+    P += [put('hk_ribc', m, 'right', l, clearM=6, unlessBuilt=4, facing='along', rot=2 * r, scale=s, keep=True) for m, l, s, r in ((14390, 14, 1.3, 6), (14640, 14, 1.35, -4), (14930, 14, 1.25, 6), (15470, 15, 1.3, -5), (15740, 14, 1.2, 5), (16210, 14, 1.25, 8), (16990, 15, 1.4, 0))]
     S['kits'].append('models/haleakala/haleakala.json'); S['placeReachM'] = {**S.get('placeReachM', {}), 'hk_wall': 420, 'hk_wallb': 420, 'hk_fence': 260, 'hk_bombs': 380, 'hk_bombsb': 380, 'hk_bloom': 220, 'ha_silver': 200, 'ha_silverb': 200}; S['placeLodM'] = [60, 190]
     S['sights'] = [{'name': 'The crater\'s wall', 'lat': 20.7128, 'lon': -156.2488, 'topM': 2990, 'wideM': 600}, *S.get('sights', [])]
     S['finishView'] = {**S['finishView'], 'bearingDeg': 77, 'liftM': 68, 'pitchDeg': -15, 'pushM': 200, 'arcUpM': 14, 'swingS': 9, 'wideDeg': 5}; S['finishView'].pop('viewDeg')
