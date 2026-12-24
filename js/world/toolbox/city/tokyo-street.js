@@ -162,7 +162,7 @@ export function planStreet(cfg, { A, frameAt, buildings = [], clear = [], crowd 
   }
   for (const z of cfg.cars || []) for (const sd of z.side ? [z.side === 'left' ? -1 : 1] : [1, -1]) for (let s = z.fromM + 8 * h01(z.fromM, sd * 2), n = 0; s < z.toM - 6; n++) {
     const r = h01(s * .7, sd * 8.1), [a, paint] = z.rank ? CARS[Math.floor(r * 4)] : h01(s, 33) < .045 && !low ? ['bus', null] : choose(CARS, r, 2), L = LEN[a], [h] = half(s + L / 2, sd); s += L / 2;
-    if (h > 6.1 && !road(s, L / 2 + 5) && !crowd(s) && !built(F(s).x, F(s).z)) { const f = F(s), lat = h - (a === 'bus' || a === 'truck' ? 1.45 : 1.12), x = f.x - f.fz * sd * lat, zz = f.z + f.fx * sd * lat, dir = sd < 0 ? 1 : -1; out.push({ asset: a, x, y: f.y + .09, z: zz, rot: Math.atan2(-f.fx * dir, -f.fz * dir) * 180 / Math.PI + (h01(s, 3) - .5) * 1.6, paint }); }
+    if (h > 6.1 && !road(s, L / 2 + 5) && !crowd(s) && !built(F(s).x, F(s).z)) { const f = F(s), lat = h - (a === 'bus' || a === 'truck' ? 1.45 : 1.12), x = f.x - f.fz * sd * lat, zz = f.z + f.fx * sd * lat, dir = (sd < 0 ? 1 : -1) * (cfg.drive === 'right' ? -1 : 1); out.push({ asset: a, x, y: f.y + .09, z: zz, rot: Math.atan2(-f.fx * dir, -f.fz * dir) * 180 / Math.PI + (h01(s, 3) - .5) * 1.6, paint }); }
     s += L / 2 + (z.rank ? .9 : 1.2 + h01(s, 21) ** 2.2 * (z.gapM || 46));
   }
   // rooftop plant on the roofs one can see
