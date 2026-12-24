@@ -106,7 +106,7 @@ def ledge(far, seed=3, L=15, top=3.6, green=.8, pale=LIME):
     def tri(a, b, c, s, green=0):
         n = np.cross(b - a, c - a); n /= np.linalg.norm(n) + 1e-9
         if n[2] > 0 and n[1] < .3: n = -n; b, c = c, b
-        w = np.clip(noise((a + b + c) / 3 * .9, seed + 40) * .5 + .3, 0, 1); col = (mix(pale, OCHRE, (.42 if green else .12) * w) * (1 - s * .55) + rgb(LIMES) * s * .30) * (.93 + .10 * max(0, n[1])); up = green * np.clip((n[1] - .55) * 2.2, 0, 1); col = col * (1 - up) + rgb('#7c7a4c') * up; m.add([a, b, c], [n] * 3, col, [0, 1, 2])
+        w = np.clip(noise((a + b + c) / 3 * .9, seed + 40) * .5 + .3, 0, 1); col = (mix(pale, OCHRE, (.42 if green else .12) * w) * (1 - s * (.55 if green else .34)) + rgb(LIMES) * s * (.30 if green else .20)) * (.93 + .10 * max(0, n[1])); up = green * np.clip((n[1] - .55) * 2.2, 0, 1); col = col * (1 - up) + rgb('#7c7a4c') * up; m.add([a, b, c], [n] * 3, col, [0, 1, 2])
     for i in range(nu):
         for k in range(nv): a, b, c, d = P[i, k], P[i + 1, k], P[i + 1, k + 1], P[i, k + 1]; s = (K[i, k] + K[i + 1, k] + K[i + 1, k + 1] + K[i, k + 1]) / 4; tri(a, c, b, s, green); tri(a, d, c, s, green)
         a, b = P[i, nv], P[i + 1, nv]; c, d = b + [0, -.25, 2.6], a + [0, -.25, 2.6]; n = (0, 1, 0); m.add([a, b, c, d], [n] * 4, [mix(LIME, '#8c8656', .55)] * 2 + [rgb('#837f50')] * 2 if green else [rgb(pale)] * 4, [0, 2, 1, 0, 3, 2])      # (its back runs into the bank)
@@ -158,6 +158,19 @@ def fold(far):
         for y in (.25, .6, .95): m.rod((a + 3.3, y, -3.6), (a + 2.9, y, -5.3), .045, .045, 5, WOOD)
         for q in ((a + 3.3, -3.6), (a + 2.9, -5.3), (a + 5.0, -3.7)): m.rod((q[0], -.3, q[1]), (q[0], 1.25, q[1]), .07, .06, 6, WOODD)
     return m
+
+
+def borie(far):
+    """A field hut of dry stone, no mortar and no wood: rings of flat stones, each a little further in, a low doorway."""
+    m = M(35); r = np.random.default_rng(35); rows, y = (17, 9, 5)[far], -.5
+    for j in range(rows):
+        t = j / rows; h = 3.7 / rows; R = 2.15 * (1 - max(0, t - .16) ** 1.7 * 1.05); n = max(5, round((26, 13, 8)[far] * (R / 2.15 + .1))); a0 = r.uniform(0, 6)
+        for i in range(n):
+            a = a0 + i / n * 6.283; z = -math.cos(a) * R
+            if y < 1.25 and z < -R * .86 and abs(math.sin(a) * R) < .62: continue
+            block(m, (math.sin(a) * R, y, z), (6.283 * R / n * 1.12, h * r.uniform(.95, 1.12), .62), int(r.integers(1e6)), hexed(mix(LIME, OCHRE, r.uniform(0, .45))), LIMES, yaw=-a if False else a * -1, rough=.05)
+        y += h
+    m.box(0, 1.2, -1.95, 1.7, .22, .7, LIMED); m.box(0, -.4, -1.62, 1.3, 1.7, .1, '#1f1b17'); block(m, (0, y - .12, 0), (.95, .22, .95), 77, LIMED, rough=.06); return m
 
 
 def spring(far):      # a spring by the road: a stone trough, water standing in it, a spout in a low wall
@@ -221,7 +234,7 @@ def pack(m):
     V, N, C = np.array(m.V), np.array(m.N, float), np.array(m.C); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; I = np.array(m.I); return {'position': b64(np.round(V[I] * SCALE).astype('<i2')), 'normal': b64(np.round(N[I] * 127).astype('i1')), 'color': b64(np.clip(C[I], 0, 255).astype('u1')), 'triangles': len(I) // 3}
 
 
-KIT = {'vx_tower': tower, 'vx_ledge': ledge, 'vx_ledgeb': lambda f: ledge(f, 8, 10, 2.5), 'vx_ledgec': lambda f: ledge(f, 13, 21, 5.2), 'vx_crag': lambda f: ledge(f, 17, 14, 3.4, 0, '#dcd8cd'), 'vx_cragc': lambda f: ledge(f, 23, 22, 5.6, 0, '#dcd8cd'), 'vx_boulder': boulder, 'vx_fold': fold, 'vx_spring': spring, 'vx_timber': timber, 'vx_fence': fence, 'vx_cairn': cairn, 'vx_sign': signpost, 'vx_truffle': truffle}
+KIT = {'vx_tower': tower, 'vx_ledge': ledge, 'vx_ledgeb': lambda f: ledge(f, 8, 10, 2.5), 'vx_ledgec': lambda f: ledge(f, 13, 21, 5.2), 'vx_crag': lambda f: ledge(f, 17, 14, 3.4, 0, '#ebe8de'), 'vx_cragc': lambda f: ledge(f, 23, 22, 5.6, 0, '#ebe8de'), 'vx_boulder': boulder, 'vx_fold': fold, 'vx_borie': borie, 'vx_spring': spring, 'vx_timber': timber, 'vx_fence': fence, 'vx_cairn': cairn, 'vx_sign': signpost, 'vx_truffle': truffle}
 PEOPLE = {'vx_truffle': [[-.95, 0, .75, 150, 's']], 'vx_fold': [[1.6, 0, -4.4, 20, 's']]}
 
 if __name__ == '__main__':

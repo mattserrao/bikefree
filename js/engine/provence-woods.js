@@ -12,7 +12,7 @@ export const PROVENCE_KINDS = {
   downyoak: ['downy', 10.5, 4.7, [.104, .152, .048]],       // lighter, open, crooked
   atlascedar: ['cedar', 29, 7.6, [.066, .112, .088]],       // flat tiers, silver-blue
   youngcedar: ['cedar', 14, 4.0, [.078, .130, .100]],
-  beechhall: ['hall', 29, 6.6, [.112, .212, .040]],         // no branch for half its height
+  beechhall: ['hall', 29, 6.6, [.098, .172, .044]],         // no branch for half its height
   blackpinetall: ['noir', 22, 4.7, [.036, .064, .032]],
   windpine: ['windpine', 6.4, 3.4, [.046, .076, .036]],     // the last ones before the stone
   cherrygreen: ['orchard', 5.4, 2.7, [.062, .132, .030]],

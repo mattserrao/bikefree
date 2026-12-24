@@ -7,3 +7,5 @@ def apply(S, api):
     S['homes'] = {'set': 'provence', 'map': True, 'seed': 793, 'trims': TRIMS}
     K = S['buildingKit']['styles'][0]; K['schemes'] = SCHEMES
     S['buildingKit']['styles'] = [{**K, 'toM': 12500}, {**K, 'fromM': 12500, 'walls': {'render': .1, 'rough': .1, 'rubble': .8}, 'maxFloors': 2, 'maxBlockFloors': 2}]      # up at Chalet Reynard: low, of stone
+    for b in S['boards']: b['front'] = True      # (their faces to the rider)
+    P = S['place']; P[:] = [{**q, 'asset': 'vx_borie'} if q['asset'] == 'fr_borie' else q for q in P if not (q['asset'] == 'it_muretto' and 3560 <= q['atM'] <= 3720)]      # (a wall that ended inside a house)
