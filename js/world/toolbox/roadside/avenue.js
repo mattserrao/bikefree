@@ -11,6 +11,7 @@
 //
 //   const a = new Avenue(parent, landscape, route, index, cfg, { buildings, low })     a.topAt(s, lat) → y | null · a.profile(s) · a.sites (crossings, for signals) · a.dispose()
 //
+//               "skin": 1 [central park treatment, 24 Dec 2026] (without one; the scene's road.one with it) this street's own shape, kerbs, banks and lines as they are, only its asphalt the ridden road's: no seam between the lanes
 //               "apartM": m [sydney treatment, 23 Dec 2026] (with one) a road that passes this much higher or lower cuts nothing out of this one: a lap that rides under its own bridge
 //               "openEnd": 1 [sydney treatment] (with smooth) a street that ends where the ride ends, not a lap that closes: its last 10 m keep their way (they were drawn together into one point, a wedge of paving across the road)
 // Laid at the road's own height (the ground is 0.6 m lower). At a bend the strips meet along the line half way between the two legs: each piece of surface is
@@ -89,7 +90,7 @@ export function surfaceMaterial(cfg) {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uAv: { value: [C(cfg.asphalt || '#5b5f63'), C(cfg.walk || '#a8a399'), C(cfg.kerb || '#b4b1aa'), C(cfg.stone || '#b3aa9a'), C(cfg.lawn || '#5f7d3c'), C(cfg.gravel || '#b9b0a0')] } });
     s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute vec2 aK; flat varying float vK; varying float vL; varying vec3 vAw;').replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvK = aK.x; vL = aK.y; vAw = (modelMatrix * vec4(position, 1.)).xyz;');
-    if (cfg.one) { s.vertexShader = s.vertexShader.replace('attribute vec2 aK;', 'attribute vec2 aK; attribute vec3 aR; varying vec3 vRd;').replace('vK = aK.x;', 'vK = aK.x; vRd = aR;'); s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vRd; float avRough = -1.;').replace(anchor('#include <roughnessmap_fragment>'), '#include <roughnessmap_fragment>\nif (avRough > 0.) roughnessFactor = avRough;'); }
+    if (cfg.one || cfg.skin) { s.vertexShader = s.vertexShader.replace('attribute vec2 aK;', 'attribute vec2 aK; attribute vec3 aR; varying vec3 vRd;').replace('vK = aK.x;', 'vK = aK.x; vRd = aR;'); s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vRd; float avRough = -1.;').replace(anchor('#include <roughnessmap_fragment>'), '#include <roughnessmap_fragment>\nif (avRough > 0.) roughnessFactor = avRough;'); }
     if (cfg.leaves || cfg.upright) s.fragmentShader = s.fragmentShader.replace(anchor('#include <normal_fragment_begin>'), '#include <normal_fragment_begin>\nnormal = normalize(vNormal);');   // (seen from either side a surface keeps its own normal: a kerb's face turned down took the ground's gold light)
     s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nuniform vec3 uAv[6]; flat varying float vK; varying float vL; varying vec3 vAw;\n${HASH_GLSL}\n${ASPHALT}\nfloat avJ(vec2 p, float w) { vec2 q = abs(fract(p) - .5); vec2 e = fwidth(p) + 1e-4; vec2 j = smoothstep(.5 - w - e, .5 - w + e * .2, q); return max(j.x, j.y) * (1. - smoothstep(.25, .7, max(e.x, e.y))); }`)
       .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
@@ -109,7 +110,7 @@ export function surfaceMaterial(cfg) {
         else if (vK > .5 && vK < 1.5) c = mix(c, c * .8, .5 * smoothstep(.35, .0, vL));` : ''}
         diffuseColor.rgb = c; }`);
   };
-  m.customProgramCacheKey = () => `bf-avenue-4${cfg.one ? 'o' : ''}${cfg.snow ? 's' : ''}${cfg.summer ? 'd' : ''}${cfg.upright ? 'u' : ''}${cfg.leaves ? `l${cfg.leaves}|${cfg.leafFrom}|${cfg.leafTo}` : ''}`; return m;
+  m.customProgramCacheKey = () => `bf-avenue-4${cfg.one ? 'o' : cfg.skin ? 'k' : ''}${cfg.snow ? 's' : ''}${cfg.summer ? 'd' : ''}${cfg.upright ? 'u' : ''}${cfg.leaves ? `l${cfg.leaves}|${cfg.leafFrom}|${cfg.leafTo}` : ''}`; return m;
 }
 
 export class Avenue {
@@ -136,14 +137,14 @@ export class Avenue {
       this.stubs.push({ x: x0, z: z0, y, fx, fz, hl, hr, L, j, dir });
     }
     const inStub = (x, z, pad = 0) => this.stubs.find((q) => { const dx = x - q.x, dz = z - q.z, a = dx * q.fx + dz * q.fz, l = dx * -q.fz + dz * q.fx; return a > 0 && a < q.L && l > -q.hl - pad && l < q.hr + pad; });
-    const CH = cfg.chunkM || 200, chunks = new Map(), surf = (s) => { const k = Math.floor(s / CH); return chunks.get(k) || chunks.set(k, new Surface(!!cfg.one)).get(k); };
+    const CH = cfg.chunkM || 200, chunks = new Map(), surf = (s) => { const k = Math.floor(s / CH); return chunks.get(k) || chunks.set(k, new Surface(!!(cfg.one || cfg.skin))).get(k); }; if (cfg.skin && !cfg.one) { rider.road = road; rider.lap = end; this.skin = { kerbAt: (s, sd) => { const p = prof(s); return sd < 0 ? p.left : p.right; }, lineAt: () => 0 }; }
     if (cfg.one) { this.cfg = cfg; rider.road = road; rider.lap = end; this.side = new SideStreets(this, cfg.streets || [], { F: (s) => { const i = Math.max(0, Math.min(soft.length - 2, Math.floor(s / step))), f = soft[i], g = soft[i + 1], t = Math.max(0, Math.min(1, (s - f.s) / (g.s - f.s || 1))), k = (n) => f[n] + (g[n] - f[n]) * t, fx = k('fx'), fz = k('fz'), l = Math.hypot(fx, fz) || 1; return { s, x: k('x'), y: k('y'), z: k('z'), fx: fx / l, fz: fz / l }; }, prof, road, heightAt: this.heightAt, end, wet: (x, z, y) => !!landscape.isWater?.(x, z, landscape.heightAt(x, z)) || landscape.heightAt(x, z) < y - 3 }); this._one(soft, prof, road, surf, N, step, end, low); }
     const out = low ? 14 : 22;
     if (!cfg.one) for (let i = 0; i < N; i++) for (const sd of [-1, 1]) {
       const f = soft[i], g = soft[i + 1], a = prof(f.s), b = prof(g.s), ha = sd < 0 ? a.left : a.right, hb = sd < 0 ? b.left : b.right, wa = sd < 0 ? a.walkL : a.walkR, wb = sd < 0 ? b.walkL : b.walkR, by = sd < 0 ? a.beyondL : a.beyondR; if (ha < ROAD_HALF + .3 && hb < ROAD_HALF + .3 && !wa && !wb) continue; const S = surf(f.s);
       const strip = (l0, m0, l1, m1, kind, y0, y1, n = 1, e0 = 0, e1 = 0, Y = null) => { for (let k = 0; k < n; k++) { const t = k / n, u = (k + 1) / n, A = l0 + (l1 - l0) * t, B = m0 + (m1 - m0) * t, C = m0 + (m1 - m0) * u, D = l0 + (l1 - l0) * u, ya = y0 + (y1 - y0) * t, yb = y0 + (y1 - y0) * u;
         const mx = (A + B + C + D) / 4, cx = (f.x + g.x) / 2 - (f.fz + g.fz) / 2 * sd * mx, cz = (f.z + g.z) / 2 + (f.fx + g.fx) / 2 * sd * mx, r = road(cx, cz); if (!r || Math.abs(r.lat) < mx - .9 && Math.abs(r.k - i) > 4) continue; const st = kind !== KIND.asphalt && inStub(cx, cz); if (st) continue;
-        S.quad(P(f, sd * A, Y ? Y[0] : ya), P(g, sd * B, Y ? Y[1] : ya), P(g, sd * C, Y ? Y[2] : yb), P(f, sd * D, Y ? Y[3] : yb), kind, A - e0, B - e0, C - e0, D - e0, cfg.leaves && kind === KIND.kerb); } };
+        S.quad(P(f, sd * A, Y ? Y[0] : ya), P(g, sd * B, Y ? Y[1] : ya), P(g, sd * C, Y ? Y[2] : yb), P(f, sd * D, Y ? Y[3] : yb), kind, A - e0, B - e0, C - e0, D - e0, cfg.leaves && kind === KIND.kerb, cfg.skin && kind === KIND.asphalt ? [[f.s, sd * A, ha - A], [g.s, sd * B, hb - B], [g.s, sd * C, hb - C], [f.s, sd * D, ha - D]] : null); } };
       // [pittsburgh, 21 Dec 2026] "rails": a road bridge's side, one running piece: a kerb with snow on it, posts, three steel rails
       if (cfg.rails?.some((q) => f.s >= q.fromM - .1 && f.s < q.toM && (!q.side || (q.side === 'left') === (sd < 0)))) { const V = (l, a, b, kd) => strip(ha + l, hb + l, ha + l, hb + l, kd, 0, 0, 1, 0, 0, [a, a, b, b]);
         V(-.08, -.05, .42, KIND.kerb); strip(ha - .08, hb - .08, ha + .3, hb + .3, KIND.lawn, 0, 0, 1, 0, 0, [.47, .47, .45, .45]); V(-.08, .42, .47, KIND.lawn); V(.3, -1.4, .45, KIND.kerb); for (const y of [.68, .9, 1.14]) V(.1, y, y + .07, KIND.steel);
@@ -172,7 +173,7 @@ export class Avenue {
     this.shores = []; for (const q of cfg.banks || []) { const sd = q.side === 'left' ? -1 : 1, st = 10, E = []; for (let m = q.fromM; m <= q.toM; m += st) { const f = soft[Math.min(soft.length - 1, Math.round(m / step))]; let e = q.from; for (; e < (q.most || 210); e += 4) { const [a, b] = [0, 4].map((d) => { const [x, , z] = P(f, sd * (e + d)); return !landscape.isWater?.(x, z, landscape.heightAt(x, z)); }); if (a && b) break; } E.push({ m, f, e }); }
       const lat = E.map((_, i) => { let t = 0, n = 0; for (let k = -3; k <= 3; k++) if (E[i + k]) { t += E[i + k].e; n++; } return t / n; }), L = [[-5, -.9], [0, .35], [2.5, 1.1], [12, 1.3], [17, -.4], [24, -7]], at = (i, d, y) => { const p = P(E[i].f, sd * (lat[i] + d)); return [p[0], q.y + y, p[2]]; }; this.shores.push({ ...q, sd, pts: E.map((v, i) => ({ m: v.m, p: at(i, 5, 1.15), w: at(i, -2, 0) })) });
       for (let i = 0; i + 1 < E.length; i++) { if (Math.abs(lat[i + 1] - lat[i]) > 22) continue; const S = surf(E[i].m); for (let k = 0; k + 1 < L.length; k++) S.quad(at(i, ...L[k]), at(i + 1, ...L[k]), at(i + 1, ...L[k + 1]), at(i, ...L[k + 1]), KIND.lawn, 0, 0, 0, 0); } }
-    this.surface = surfaceMaterial(cfg); for (const [k, S] of chunks) if (S.p.length) { this.group.add(...(cfg.one ? S.lean(this.surface, `Avenue ${k * CH} m`) : [S.mesh(this.surface, `Avenue ${k * CH} m`)])); if (cfg.one) S.p = S.n = S.k = S.r = null; } if (cfg.one) chunks.clear();
+    this.surface = surfaceMaterial(cfg); for (const [k, S] of chunks) if (S.p.length) { this.group.add(...(S.r ? S.lean(this.surface, `Avenue ${k * CH} m`) : [S.mesh(this.surface, `Avenue ${k * CH} m`)])); if (S.r) S.p = S.n = S.k = S.r = null; } if (cfg.one || cfg.skin) chunks.clear();
     this._paint(cfg, F, P, soft, road, inStub, low); if (cfg.summer) this._light();
   }
 
