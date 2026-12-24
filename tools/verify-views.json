@@ -118,28 +118,6 @@
       ]
     },
     {
-      "name": "ow-cattleguard",
-      "map": "outwest",
-      "look": [
-        37.053305,
-        -112.398169,
-        0.3,
-        25
-      ],
-      "what": "cattle guard across the BLM road"
-    },
-    {
-      "name": "ow-townsign",
-      "map": "outwest",
-      "look": [
-        37.062881,
-        -112.5370368,
-        1.8,
-        30
-      ],
-      "what": "Welcome to Kanab sign"
-    },
-    {
       "name": "alpe-borne",
       "scene": "alpedhuez",
       "at": 114980,
