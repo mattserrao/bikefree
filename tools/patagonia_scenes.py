@@ -136,7 +136,12 @@ def castillo():
     S['treeRows'] = [pole_row(600, 900, 'both', 10, 8), pole_row(1400, 1560, up(1450), 44), pole_row(2220, 2440, up(2300), 40), pole_row(5300, 5500, up(5400), 44), pole_row(7200, 7420, up(7300), 40), row(3300, 4300, 10, 'both', ('lengaoro0', 'lengaroja0'), 22), row(ARB - 300, ARB - 60, 9.5, 'both', ('lengaroja0', 'lengaoro0'), 14)]
     P += PT.parked(R, [(m, R.choice(('left', 'right'))) for m in (140, 176, 236, 280, 336, 388, 430, ARB - 24, ARB + 44, DIA - 36, DIA - 22, DIA + 34, FIN - 170, FIN - 156)])
     PT.fill(S, [(640, 4300, [('pt_ovejas', 12, 5), ('pt_lenas', 10, 4), ('pt_tronco', 13, 4)]), (4500, 8500, [('pt_tronco', 13, 4), ('pt_casab', 16, 10), ('pt_ovejas', 12, 5)]), (8700, 11100, [('pt_piedras', 10, 4), ('pt_lenas', 10, 4)]), (11300, 13400, [('pt_tronco', 11, 4), ('pt_piedras', 10, 4)]), (13400, 15400, [('pt_piedras', 10, 4), ('pt_refugio', 14, 9)])], 150)
-    S['finishView'].update(bearingDeg=265, side='left', liftM=16, pushM=12); S['preview'] = {'positionM': 11900, 'camera': 'chase'}; return S
+    S['finishView'].update(bearingDeg=265, side='left', liftM=16, pushM=12); S['preview'] = {'positionM': 11900, 'camera': 'chase'}
+    # [castillo treatment, 24 Dec 2026] each part of the ride has a file of its own (tools/castillo/<part>.py: apply(S, api)); its models: tools/castillo/kit.py, its ground: tools/castillo/ground.py
+    import importlib
+    S['kits'].append('models/castillo/castillo.json'); api = dict(END=END, FIN=FIN, put=put, pinned=pinned, row=row, things=things, pave=pave, PT=PT, up=up, dn=dn, R=random.Random(2675))
+    for part in ('peaks', 'valley', 'high'): importlib.import_module(f'castillo.{part}').apply(S, api)
+    return S
 
 
 # ====================================================================================== Ushuaia
