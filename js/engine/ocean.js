@@ -28,9 +28,10 @@ const RESOLVE = `${HEAD} uniform sampler2D uS; uniform int uC; layout(location =
   void main(){ ivec2 i = ivec2(gl_FragCoord.xy); float e = 2. * SZ[uC] / ${N}.; vec3 d = D(i), l = D(i - ivec2(1, 0)), r = D(i + ivec2(1, 0)), u = D(i - ivec2(0, 1)), v = D(i + ivec2(0, 1)); vec3 a = (r - l) / e, b = (v - u) / e; const float C = 1.15;
     float J = (1. + C * a.x) * (1. + C * b.z) - C * C * a.z * b.x; pc_fragColor = vec4(d.x * C, d.y, d.z * C, 1.); vec2 s = vec2(a.y / max(.4, 1. + C * a.x), b.y / max(.4, 1. + C * b.z)); oB = vec4(s, J, dot(s, s)); }`;
 
+/** bay.deck: storm-deck.js, whose clouds it then mirrors. bay.swell: the open sea's waves that many times as high (1), its surf with them. */
 /** bay.calm (0–1): a landlocked bay's water: that much of the open sea's waves, and no surf. bay.water, bay.shoal: its colours (hex). */
 export function makeOcean(renderer, bay = {}) {
-  const quiet = (g) => (bay.calm == null ? g : g.replace(/float calm = mix\(/, `float calm = ${bay.calm.toFixed(3)} * mix(`).replace(/vec4 (b|br) = roller\(([^;]*)\);/, 'vec4 $1 = vec4(0.);').replace('vec3(.42, .39, .30)', 'vec3(.07, .10, .115)'));   // (and a dark bottom: no pale reef)
+  const big = bay.swell ? bay.swell.toFixed(2) : null, high = (g) => (big ? g.replace('float calm = mix(', `float calm = ${big} * mix(`).replace('float A = 2.1 * set', `float A = ${(2.1 * Math.min(1.7, bay.swell ** .7)).toFixed(2)} * set`) : g), quiet = (g) => high(bay.calm == null ? g : g.replace(/float calm = mix\(/, `float calm = ${bay.calm.toFixed(3)} * mix(`).replace(/vec4 (b|br) = roller\(([^;]*)\);/, 'vec4 $1 = vec4(0.);').replace('vec3(.42, .39, .30)', 'vec3(.07, .10, .115)'));   // (and a dark bottom: no pale reef)
   const S = spectrum(), scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; scene.add(quad);
   const m = (fragmentShader, uniforms) => new THREE.ShaderMaterial({ vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader, uniforms, depthTest: false, depthWrite: false });
   const o = { type: THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false }, rt = [0, 1].map(() => new THREE.WebGLRenderTarget(N * 3, N, o));
@@ -43,7 +44,7 @@ export function makeOcean(renderer, bay = {}) {
     for (let c = 0; c < 3; c++) { mr.uniforms.uS.value = rt[a].texture; mr.uniforms.uC.value = c; draw(mr, out[c]); }
     renderer.setRenderTarget(keep); renderer.shadowMap.autoUpdate = auto;
   };
-  const U = { ...G, ...(bay.water ? { uWaterC: { value: new THREE.Color(bay.water) } } : {}), ...(bay.shoal ? { uShoal: { value: new THREE.Color(bay.shoal) } } : {}), uW: { value: out.map((t) => t.textures[0]) }, uD: { value: out.map((t) => t.textures[1]) } };
+  const U = { ...G, ...(bay.deck ? { uDeck: bay.deck.DECK } : {}), ...(bay.water ? { uWaterC: { value: new THREE.Color(bay.water) } } : {}), ...(bay.shoal ? { uShoal: { value: new THREE.Color(bay.shoal) } } : {}), uW: { value: out.map((t) => t.textures[0]) }, uD: { value: out.map((t) => t.textures[1]) } };
   // the surf: rollers that travel up the beach, lean, break and run out as foam. x: rise, y: push to the shore, z: foam, w: how far through the break
   const SURF = /* glsl */`
   vec4 roller(vec2 p, float sd, float t){ float w = texture2D(uNoise, p / 330.).r, along = texture2D(uNoise, p / 120. + .3).r; float L = 26., ph = (-sd + (w - .5) * 46.) / L + t / 8.2; float f = fract(ph), id = floor(ph);
@@ -57,7 +58,7 @@ export function makeOcean(renderer, bay = {}) {
         float calm = mix(.10, 1., smoothstep(.6, 11., dep)); vec3 d = textureLod(uW[0], p / ${SIZE[0].toFixed(2)}, 0.).xyz * calm * smoothstep(3200., 900., r) + textureLod(uW[1], p / ${SIZE[1].toFixed(2)}, 0.).xyz * calm * smoothstep(420., 120., r) + textureLod(uW[2], p / ${SIZE[2].toFixed(2)}, 0.).xyz * smoothstep(70., 20., r) * calm;
         vec4 b = roller(p, sd, uTime); vec2 g = vec2(shoreAt(p + vec2(9., 0.)) - shoreAt(p - vec2(9., 0.)), shoreAt(p + vec2(0., 9.)) - shoreAt(p - vec2(0., 9.))); g = sd < -299. ? vec2(0.) : normalize(g + 1e-5);
         float run = .20 + .30 * sin(uTime * .766 + texture2D(uNoise, p / 170.).g * 11.) ; vec3 q = vec3(p.x, uSea, p.y) + d; q.y += b.x + run * smoothstep(-26., -4., sd); q.xz += g * b.y; vUp = d.y + b.x; vW = q; gl_Position = projectionMatrix * viewMatrix * vec4(q, 1.); }`),
-    fragmentShader: quiet(`${COMMON}${SKY_GLSL} uniform vec3 uWaterC, uShoal, uBed; uniform sampler2D uW[3], uD[3]; ${SURF} varying vec3 vW; varying vec2 vP; varying float vUp;
+    fragmentShader: quiet(`${COMMON}${bay.deck ? bay.deck.decked(SKY_GLSL) : SKY_GLSL} uniform vec3 uWaterC, uShoal, uBed; uniform sampler2D uW[3], uD[3]; ${SURF} varying vec3 vW; varying vec2 vP; varying float vUp;
       float D(float nh, float a){ float x = nh * nh * (a - 1.) + 1.; return a / (3.14159 * x * x); }
       void main(){ vec3 V = uCam - vW; float R = length(V); V /= R; float ground = landLin(vW.xz), dep = max(0., vW.y - ground), still = max(0., uSea - ground), sd = shoreAt(vP);
         float calm = mix(.16, 1., smoothstep(.4, 9., still)); vec4 a = texture2D(uD[0], vP / ${SIZE[0].toFixed(2)}), b = texture2D(uD[1], vP / ${SIZE[1].toFixed(2)}), c = texture2D(uD[2], vP / ${SIZE[2].toFixed(2)}); vec4 c2 = texture2D(uD[2], mat2(.8, .6, -.6, .8) * vP / 5.3 + uTime * .01);
