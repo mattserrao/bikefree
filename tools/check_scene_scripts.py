@@ -32,8 +32,7 @@ def main():
     scripts = sorted(glob.glob(os.path.join(ROOT, 'tools', '*_scenes.py')) + [os.path.join(ROOT, 'tools', f'{n}_scene.py') for n in ('km18', 'picodeaguila')]); name = lambda p: os.path.basename(p).rsplit('_', 1)[0]
     with tempfile.TemporaryDirectory() as tmp:
         for d in ('tools', 'routes'): shutil.copytree(os.path.join(ROOT, d), os.path.join(tmp, d), ignore=shutil.ignore_patterns('.cache', 'out', 'snapshots', '__pycache__', '*-terrain*.gz', '*-places*.gz', 'node_modules'))
-        for f in glob.glob(os.path.join(ROOT, 'routes/scenes/cartagena-*.gz')): shutil.copy(f, os.path.join(tmp, 'routes/scenes'))      # (the same: tools/cartagena/)
-        for f in glob.glob(os.path.join(ROOT, 'routes/scenes/paris-*.gz')): shutil.copy(f, os.path.join(tmp, 'routes/scenes'))      # (Paris stands its things on its own ground and beside its own houses: tools/paris/)
+        for f in [q for r in ('paris', 'sydney', 'cartagena') for q in glob.glob(os.path.join(ROOT, f'routes/scenes/{r}-*.gz'))]: shutil.copy(f, os.path.join(tmp, 'routes/scenes'))      # (Paris stands its things on its own ground and beside its own houses: tools/paris/, tools/sydney/, tools/cartagena/)
         for d in ('js', 'vendor', 'models', 'node_modules', 'package.json'):      # (…which it reads off the game's own code: tools/polish/world.mjs)
             if os.path.exists(os.path.join(ROOT, d)): os.symlink(os.path.join(ROOT, d), os.path.join(tmp, d))
         os.makedirs(os.path.join(tmp, 'docs'), exist_ok=True); SC = os.path.join(tmp, 'routes', 'scenes'); read = lambda: {f: open(os.path.join(SC, f)).read() for f in os.listdir(SC) if f.endswith('.json')}; game = read()
