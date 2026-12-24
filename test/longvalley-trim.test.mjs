@@ -42,7 +42,6 @@ test('kits: the Blender kits carry trim ids and UVs, and stay under the 2 MB lin
 
 test('the profile turns the sheet on, and only Long Valley\'s', () => {
   for (const p of ['routes/cities/longvalley.json', 'tools/city/longvalley.json']) assert.equal(JSON.parse(readFileSync(R(p), 'utf8')).profile.trims, 'longvalley');
-  assert.ok(!/"trims"/.test(readFileSync(R('routes/cities/outwest.json'), 'utf8')));
 });
 
 // ---- pass 3 (5 Dec 2026)

@@ -235,9 +235,9 @@ def canopy(m, x0, x1, z0, z1, y, far, seed):      # a chestnut pergola over lemo
         for z in (z0, (z0 + z1) / 2, z1): m.rod((x, y - .2, z), (x + R.uniform(-.05, .05), y + 2.5, z), .05, .042, 5 if far == 0 else 4, WOOD)
         far < 2 and m.rod((x, y + 2.48, z0 - .25), (x, y + 2.48, z1 + .2), .035, .035, 4, WOOD)
     if far < 2: [m.rod((x0, y + 2.42, z), (x1, y + 2.42, z), .03, .03, 4, '#8d6a46') for z in np.linspace(z0, z1, 5)]
-    A = (x1 - x0) * (z1 - z0); n = int(A * (3.9, 1.25, .5)[far]); big = (1.32, 2.1, 3.2)[far]
+    A = (x1 - x0) * (z1 - z0); n = int(A * (3.9, .85, .4)[far]); big = (1.32, 2.55, 3.6)[far]
     for i in range(n): x, z = R.uniform(x0, x1), R.uniform(z0 - .2, z1 + .1); m.ball(x, y + 2.62 + .16 * math.sin(x * 1.9 + seed) + R.uniform(-.16, .24), z, R.uniform(.20, .40) * big, rgb(LEAF[R.integers(4)]) * R.uniform(.78, 1.2), (5, 5, 4)[far], sy=.55)
-    for i in range(int(A * (1.0, .35, 0)[far])): m.ball(R.uniform(x0, x1), y + 2.24 + R.uniform(-.16, .1), R.uniform(z0 - .15, z1), .095 if not far else .14, rgb(LEMON) * R.uniform(.9, 1.05), 5, sy=1.25)
+    for i in range(int(A * (1.0, .25, 0)[far])): m.ball(R.uniform(x0, x1), y + 2.24 + R.uniform(-.16, .1), R.uniform(z0 - .15, z1), .095 if not far else .14, rgb(LEMON) * R.uniform(.9, 1.05), 5, sy=1.25)
 
 
 def fascia(far, seed=1):      # 12 m of lemon terraces cut into the slope: a dry wall, a pergola on its earth, a second wall and pergola above

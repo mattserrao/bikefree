@@ -80,4 +80,4 @@ def apply(S, api):
     # the hairpins below Praiano: olives and pines on the open slope
     S['treeRows'] = (S.get('treeRows') or []) + [{'fromM': 7200, 'toM': 7760, 'everyM': 15, 'lateralM': l, 'sides': [sd], 'species': ['olivo0', 'olivo1'], 'scale': 1.05, 'gap': .3} for l, sd in ((10, 'right'), (13, 'left'), (21, 'left'))]
     P += [put('am_pino_tree', m, sd, 9, rot=m % 360, keep=True, overRoad=True) for m, sd in ((7120, 'right'), (7300, 'left'), (7430, 'right'), (7640, 'left')) if abs(ground_at(m, sd, 9)) < 3]
-    S['placeReachM'] = {**S['placeReachM'], **{k: 1600 for k in VILLE}, 'am_pino_tree': 1500, 'am_bouganville': 420}
+    S['placeReachM'] = {**S['placeReachM'], **{k: 1600 for k in VILLE}, 'am_pino_tree': 1500, 'am_bouganville': 420, 'am_fascia': 460, 'am_muro': 420, 'am_ringhiera': 460, 'am_edicola': 420, 'am_tavoli': 160, 'am_bar': 900, 'am_pergola': 460}

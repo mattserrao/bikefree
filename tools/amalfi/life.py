@@ -32,6 +32,7 @@ def apply(S, api):
     S['coastLights'] = {'fromM': 20400, 'fullM': 22900, 'points': json.load(open(p)), 'sizeM': 2.6, 'k': 2.6}
     for q in S['raceDay']['crowd']: q['perM'] = {1.2: .82, .8: .72}.get(q['perM'], q['perM'])      # (as full to the eye, a third fewer: the heaviest thing at the finish)
     S['oldTown'].update(thinShadow=True)
+    S['raceDay']['kmToGo'] = [10, 4, 3, 2]      # (the arch for 5 km stood with one leg in the hairpin below it)
     S['niches'] = [{'atM': q['atM'], 'side': q['side'], 'halfM': 12.6, 'deepM': 21.5} for q in P if q['asset'].startswith('am_villa')] + [{'atM': m, 'side': 'left', 'halfM': 6.4, 'deepM': 17} for m in S.pop('bars')] + [{'atM': a + 6 * (k - 1), 'side': sd, 'halfM': 6 * k + .8, 'deepM': 17.5} for a, k, sd in [q for q in S['fasce'] if len(q) == 3]] + [{'atM': 22666, 'side': q[2], 'halfM': 59, 'deepM': 7.6} for q in S.pop('fasce') if len(q) == 4]
     S['oldTown']['stretches'][-1]['gaps'] = [[23008, 23062, 'left']]      # (open towards the gulf at the finish)
     S['cables'] = {**(S.get('cables') or {}), 'power': False}      # (a power line hung across the fjord like a black bar)

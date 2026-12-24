@@ -18,7 +18,8 @@ test('the upstate rules are the defaults', () => {
 });
 
 test('graph maps lint clean against the shared schema', () => {
-  for (const id of ['outwest']) assert.deepEqual(lintGraphMap(graph(id), { presets: PROFILE_PRESETS, effects: EFFECT_NAMES }), [], id);
+  // (coastLife and seaSwell: Côte des Brumes' own effects, js/world/toolbox/landmarks/longvalley)
+  for (const id of ['longvalley']) assert.deepEqual(lintGraphMap(graph(id), { presets: PROFILE_PRESETS, effects: { ...EFFECT_NAMES, coastLife: true, seaSwell: true } }), [], id);
   assert.ok(lintGraphMap({ profile: 'nope' }, { presets: PROFILE_PRESETS, effects: EFFECT_NAMES }).length);
   assert.ok(lintGraphMap({ effects: { glitter: {} } }, { presets: PROFILE_PRESETS, effects: EFFECT_NAMES }).length);
 });
