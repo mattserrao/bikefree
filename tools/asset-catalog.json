@@ -7785,19 +7785,6 @@
    "landmark": false
   },
   {
-   "id": "pt_macizopaine",
-   "kit": "models/austral/paine.json",
-   "kind": "other",
-   "lods": [
-    13109
-   ],
-   "format": "bikefree-scenery-1",
-   "users": [
-    "paine"
-   ],
-   "landmark": false
-  },
-  {
    "id": "pt_mesa",
    "kit": "models/austral/paine.json",
    "kind": "other",
@@ -51392,6 +51379,19 @@
    "format": "bikefree-scenery-1",
    "users": [
     "outwest"
+   ],
+   "landmark": false
+  },
+  {
+   "id": "pn_crag",
+   "kit": "models/paine/paine.json",
+   "kind": "other",
+   "lods": [
+    18448
+   ],
+   "format": "bikefree-scenery-1",
+   "users": [
+    "paine"
    ],
    "landmark": false
   },
