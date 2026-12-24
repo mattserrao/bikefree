@@ -225,6 +225,7 @@ export class SceneSegmentArches {
       const [start, finish] = bannerTexts(s, doc.banner);
       for (const [m, words, kind] of [[r.fromM, start, 'start'], [r.toM, finish, 'finish']]) {
         if (kind === 'finish' && skipM.some((k) => Math.abs(k - m) < 150)) { this.skipped++; continue; }
+        if (kind === 'start' && skipM.some((k) => Math.abs(k?.start - m) < 150)) { this.skipped++; continue; }   // [atlantic treatment] { "start": metres }: no gate where a sight first shows
         const f = landscape.frameAt(Math.max(0, Math.min(end, m)));
         if (!f || !Number.isFinite(f.y)) continue;
         try { kit.gantry({ seg: s.id, kind: s.kind, end: kind, acrossM: acrossM?.(m) || 0, ...words }, { x: f.x, z: f.z }, { x: f.fx * dir, z: f.fz * dir }, f.y, H); } catch (err) { console.warn(`Segment gantry ${s.name}: ${err.message}`); }

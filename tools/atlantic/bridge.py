@@ -13,6 +13,9 @@ def apply(S, api):
     for c in S['raceDay']['crowd']:
         if c['name'] == 'Storseisundet': c.update(fromM=TO + 14, toM=TO + 150)
     S['place'] = [p for p in S['place'] if not (p.get('atM') is not None and FROM - 230 < p['atM'] < TO + 12 and p['asset'] in ('no_svarock', 'no_flagg'))]
+    for b in S['boards']:
+        if b['title'] == 'Storseisundbrua': b.update(atM=19165, side='right', lines=['390 m'])      # (it stood before the bridge)
+    S['noGantryM'] = [{'start': 19220}]      # (it stood in the first side view of the bridge)
     at = lambda m, r=0: W.at(m, r)
     import finish
     finish.glances()['atlantic'] = [dict(name=n, fromM=a, toM=b, lat=at(m, r)[0], lon=at(m, r)[1], topM=t, maxDeg=d, backM=k, wideDeg=w, easeM=e, clearM=110) for n, a, b, m, r, t, d, k, e, w in (

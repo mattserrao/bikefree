@@ -15,7 +15,7 @@ const G = 7.5;      // (slower than a real fall: a tall thing seems to fall slow
 
 /** the same burst as water that tears: half its puffs small beads flung wider, the rest drawn out along their flight, with holes */
 function shatter(sh) {
-  sh.vertexShader = sh.vertexShader.replace(anchor('a = aPuff.x, v0'), 'a = aPuff.x * (1.08 - .86 * aPuff.w), v0').replace(anchor('vec3 right = vec3(viewMatrix[0][0]'), 'float bead = step(.50, fract(aPuff.z * 7.31 + a * 3.7)); size *= mix(.86, .035 + .035 * aPuff.w, bead); reach *= mix(.80, 1.45, bead);\n            vec3 right = vec3(viewMatrix[0][0]')
+  sh.vertexShader = sh.vertexShader.replace(anchor('a = aPuff.x, v0'), 'a = aPuff.x * (1.10 - .80 * aPuff.w * aPuff.w) * (.62 + .38 * sin(aPuff.z * 12.566 + aSw.y * 9.)), v0').replace(anchor('aPuff.y * .55'), 'aPuff.y * 1.05').replace(anchor('vec3 right = vec3(viewMatrix[0][0]'), 'float bead = step(.50, fract(aPuff.z * 7.31 + a * 3.7)); size *= mix(.86, .020 + .022 * aPuff.w, bead); reach *= mix(.80, 1.45, bead);\n            vec3 right = vec3(viewMatrix[0][0]')
     .replace(anchor('mix(1.35, 1., smoothstep(0., 1.5, t))'), 'mix(mix(1.75, 1.05, smoothstep(0., 1.5, t)), 1., bead)').replace(anchor('vPuff = vec4(aCor, aPuff.w * 40. + a * 17.,'), 'vThin *= mix(.92, 1., bead); vPuff = vec4(aCor, aPuff.w * 40. + a * 17. + bead * 100.,');
   sh.fragmentShader = sh.fragmentShader.replace(anchor('float n = vn(vPuff.xy * 2.3 + vPuff.z) * .55 + vn(vPuff.xy * vec2(7., 4.6) - vPuff.z) * .45'), 'float n = vPuff.z > 99. ? .8 : vn(vPuff.xy * vec2(6.5, 1.9) + vPuff.z) * .46 + vn(vPuff.xy * vec2(15., 5.2) - vPuff.z) * .34 + vn(vPuff.xy * 23. + vPuff.z) * .20').replace(anchor('smoothstep(.10, 1.0, k * (.55 + 1.5 * n)'), '.86 * smoothstep(.40, 1.02, k * (.16 + 2.15 * n)');
 }
