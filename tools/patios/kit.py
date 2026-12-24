@@ -212,7 +212,7 @@ for k, (a, b, c) in enumerate((('#e2703a', '#f2c230', '#2f8f8a'), ('#2458a6', '#
     def escalera(far, a=a, b=b, c=c, k=k):      # stairs up between two houses, each riser painted
         m = M(45 + k); n = 16; C = (a, b, c, WHT)
         for i in range(n): y = i * .2; m.box(0, -.4, 1.0 + i * .34, 2.4, .4 + y + .2, .35, C[i % 4])
-        for q in (-1, 1): m.quad((q * 1.3, -.4, .7), (q * 1.3, -.4, 6.6), (q * 1.3, 4.1, 6.6), (q * 1.3, .95, .7), BRICK, both=True); m.rod((q * 1.2, 1.1, .8), (q * 1.2, 4.2, 6.3), .03, .03, 4, STEEL); m.box(q * 1.3, -.4, .72, .22, 1.5, .22, LIME)
+        for q in (-1, 1): m.quad((q * 1.3, -.4, .7), (q * 1.3, -.4, 6.6), (q * 1.3, 4.1, 6.6), (q * 1.3, .95, .7), '#d8c4a8', both=True); m.rod((q * 1.2, 1.1, .8), (q * 1.2, 4.2, 6.3), .03, .03, 4, STEEL); m.box(q * 1.3, -.4, .72, .22, 1.5, .22, LIME)
         return m
     thing(f'escalera{k}', 230, 0)(escalera)
 @thing('ropa', 110, 0)

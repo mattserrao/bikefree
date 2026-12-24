@@ -42,9 +42,9 @@ def apply(S, api):
         m, k = FROM - 4, 0
         while m < TO:
             e = m + 36
-            if rise(m + 18, sd, 9) < 1.4: T['fences'].append({'fromM': m, 'toM': e, 'side': name[sd], 'asset': kinds[(k + (sd > 0)) % 6], 'stepM': 3.0, 'back': .35})
+            T['fences'].append({'fromM': m, 'toM': e, 'side': name[sd], 'asset': kinds[(k + (sd > 0)) % 6] if rise(m + 18, sd, 9) < 2.4 else ('murobajo', 'seto')[k % 2], 'stepM': 3.0, 'back': .35})
             m = e; k += 1
-    S.setdefault('bankWalls', []).append({'fromM': FROM - 6, 'toM': TO + 4, 'minM': .9, 'maxM': 2.3, 'parapetM': 0, 'color': '#c49a82', 'cap': '#d8cfbf', 'bed': '#4a5f2e'})
+    S.setdefault('bankWalls', []).append({'fromM': FROM - 6, 'toM': TO + 4, 'minM': .65, 'maxM': 2.3, 'parapetM': 0, 'color': '#c49a82', 'cap': '#d8cfbf', 'bed': '#4a5f2e'})
     # plots: a stair up, a gate, a café's tables, washing and hens
     for k, (a, b, sd) in enumerate(plots):
         m, l = (a + b) / 2, edge((a + b) / 2, sd)

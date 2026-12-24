@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
 """[patios treatment, 23 Dec 2026] How the land lies beside the climb, written down so that the scene script needs neither the grid nor the map's cache: metres over (+) or under (−) the road at 9, 15, 25 and 40 m, every 10 m, left and right.
-  python3 tools/patios/ground.py      → tools/patios/ground.json   (again after a change to the terrain grid or the line)"""
+  python3 tools/patios/ground.py          → tools/patios/ground.json   (again after a change to the terrain grid or the line)
+  python3 tools/patios/ground.py --edge   first, once after tools/build_terrain_grid.py patios: along the balcony the land falls away from the railing at once, so that the city shows (tools/sea_slope.py, which refuses to do it twice)"""
 import json, os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE)); OUT = (9, 15, 25, 40)
+
+
+def edge():
+    from sea_slope import run
+    run('patios', slopes=[dict(fromM=2625, toM=2835, side='left', startM=8, fall=.46, floorM=2400, reachM=330, easeM=25), dict(fromM=2850, toM=3040, side='left', startM=14, fall=.46, floorM=2400, reachM=330, easeM=30), dict(fromM=3150, toM=3326, side='left', startM=8, fall=.50, floorM=2400, reachM=330, easeM=30), dict(fromM=3300, toM=3445, side='left', startM=14, fall=.50, floorM=2400, reachM=330, easeM=25)])
 
 
 def main():
@@ -24,4 +30,6 @@ def rise(m, sd, out=15):
     L = _D['left' if sd < 0 else 'right']; return L[max(0, min(len(L) - 1, round(m / 10)))][OUT.index(out)]
 
 
-if __name__ == '__main__': main()
+if __name__ == '__main__':
+    if '--edge' in sys.argv: edge()
+    main()

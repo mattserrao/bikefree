@@ -17,9 +17,11 @@ def apply(S, api):
                      loose(3470, 4960, 7.4, 20, 15, ('eucalipto0', 'eucalipto1', 'eucalipto1'), .12), loose(3480, 4950, 8, 14, 88, ('guayacan0',), .2, scale=.8), loose(3500, 4960, 9, 17, 30, ('encenillo0',), .2)]
     S['treeTileM'] = 640
     it = lambda a, m, sd, lat, **o: T.append({'asset': a, 'atM': m, 'side': 'left' if sd < 0 else 'right', 'lat': lat, 'r': .6, **o})
-    it('oso', 4478, 1, 8.4, rot=-25)
-    for m, sd in ((2062, 1), (2084, 1), (2106, 1), (2122, 1), (3556, 1), (3572, 1), (3608, -1), (4036, 1), (4052, -1), (4150, 1), (4252, 1), (4270, 1), (4286, 1), (4702, 1), (4716, 1), (5122, 1), (5130, -1), (5380, -1), (5386, 1), (6100, -1)): it('hoja', m, sd, 7.4 + (m % 5) * .5, scale=.7); it('hoja', m + 2.2, sd, 9.0 + (m % 3) * .5, scale=.95, rot=70)
+    it('oso', 4470, 1, 7.0, rot=-40, keep=True)
+    for m, sd in ((2062, 1), (2084, 1), (2106, 1), (2122, 1), (3556, 1), (3572, 1), (3608, -1), (4150, 1), (4702, 1), (4716, 1), (5122, 1), (5130, -1), (5380, -1), (5386, 1), (6100, -1)): it('hoja', m, sd, 7.4 + (m % 5) * .5, scale=.7); it('hoja', m + 2.2, sd, 9.0 + (m % 3) * .5, scale=.95, rot=70)
     # the foot of the cut hillside: big leaves and flowering bushes where it was bare earth
     ev = lambda a, b, things, sd, lat, step, **o: S['street']['every'].append({'fromM': a, 'toM': b, 'assets': list(things), 'side': 'left' if sd < 0 else 'right', 'lat': lat, 'everyM': step, 'r': .6, 'turn': 160, **o})
-    for a, b in ((2160, 2630), (2800, 3205), (3360, 3440), (3440, 4940)): ev(a, b, ('hoja', 'mata0', 'mata1', 'mata0', 'hoja', 'mata2'), 1, 6.2, 9 if b < 3441 else 15, spread=1.6, scales=[.7, 1.15])
-    ev(3440, 4940, ('mata1', 'hoja', 'mata0'), -1, 6.4, 19, spread=1.6, scales=[.7, 1.1])
+    for a, b in ((2160, 2630), (2800, 3205), (3360, 3440), (3440, 4940)): ev(a, b, ('mata0', 'mata1', 'mata0', 'mata2'), 1, 6.2, 9 if b < 3441 else 15, spread=1.6, scales=[.7, 1.15])
+    ev(3440, 4940, ('mata1', 'mata2', 'mata0'), -1, 6.4, 19, spread=1.6, scales=[.7, 1.1])
+    ev(4180, 4345, ('seto', 'maceta0', 'seto', 'maceta1'), 1, 6.0, 6)      # before the houses in the wood
+    ev(2215, 2290, ('maceta0', 'maceta2', 'banca'), 1, 4.7, 8)

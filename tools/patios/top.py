@@ -17,7 +17,7 @@ def apply(S, api):
     # ---- rows at the top, open where the ground is not level
     for a, b, sd in ((6900, 6990, -1), (6904, 6968, 1), (7006, 7090, -1), (7000, 7060, 1), (7104, 7160, -1), (7092, 7150, 1), (7196, 7290, -1), (7300, 7376, -1), (7210, 7262, 1)):
         if abs(rise(a + 20, sd, 15)) < 9: CB['infill'].append({'fromM': a, 'toM': b, 'side': name[sd], 'lat': round(edge(a + 5, sd) + .35, 2), 'kind': 'co-barrio-row', 'widths': [7.2, 6.0, 8.4, 6.6, 7.8]})
-    S['bankWalls'].append({'fromM': 6884, 'toM': END - 6, 'minM': .7, 'maxM': 2.6, 'parapetM': .8, 'color': '#c49a82', 'cap': '#d8cfbf', 'bed': '#4a5f2e'})
+    S['bankWalls'].append({'fromM': 6884, 'toM': END - 6, 'minM': .4, 'maxM': 2.6, 'parapetM': .8, 'color': '#c49a82', 'cap': '#d8cfbf', 'bed': '#4a5f2e'})
     seq = ['mesas0', 'pizarra', 'bicis', 'jugos', 'maceta0', 'mesas1', 'arepas', 'maceta1', 'bicis', 'mesas2', 'frutas', 'pizarra', 'maceta2', 'banca']
     crowd = [(z['fromM'] - 6, z['toM'] + 6) for z in S['raceDay']['crowd'] if z['fromM'] > 6600]
     for sd in (-1, 1):
@@ -26,7 +26,7 @@ def apply(S, api):
             if not any(a < m < b for a, b in crowd): it(seq[(k + (sd > 0) * 5) % len(seq)], m, sd, edge(m, sd) - .95, scale=.9)
             m += 9.5; k += 1
     for m, sd, a in ((7178, -1, 'bicis'), (7184, 1, 'jugos'), (7170, 1, 'mesas1'), (7294, -1, 'arepas'), (7284, 1, 'bicis')): it(a, m, sd, edge(m, sd) + 1.3)
-    for m in range(6900, END - 40, 30): it('poste', m, -1, kerb(m, -1) + .45, foot=False)
+    for m in range(6900, 7340, 30): it('poste', m, -1, kerb(m, -1) + .45, foot=False)
     # ---- the avenue: lamps to both sides, a kiosk at the corners, flowers, the bus that goes up to San Luis
     for m in range(36, 2120, 34):
         sd = (-1, 1)[(m // 34) % 2]; it('farol', m, sd, kerb(m, sd) + .55, foot=False)
@@ -35,8 +35,11 @@ def apply(S, api):
         for sd in (-1, 1):
             if R.random() < .55: it(R.choice(('maceta0', 'maceta1', 'maceta2', 'banca', 'pizarra') if m < 760 else ('maceta0', 'maceta2', 'banca')), m + R.uniform(-5, 5), sd, edge(m, sd) - .5)
     for m, sd, c in ((205, 1, YEL), (404, -1, '#c9ccce'), (592, 1, '#7a1f24'), (706, -1, '#2458a6')): it('taxi' if c == YEL else 'hatch', m, sd, kerb(m, sd) - 1.0, face='along', rot=0 if sd > 0 else 180, paint=c, foot=True)
-    for a, b, sd in ((1000, 4960, 1),): T['movers'] += []
     for b in S['boards']: b['front'] = True
+    # ---- round the finish: trees behind the crowd, tables and bicycles on the grass
+    S['treeRows'] += [{'fromM': 7378, 'toM': END - 24, 'lateralM': 15, 'latToM': 30, 'everyM': 17, 'species': ['guamo0', 'gualanday0', 'guayacan0', 'guamo1'], 'gap': .1, 'scale': .8}]
+    ev = lambda things, sd, lat, step: T['every'].append({'fromM': 7384, 'toM': 7470, 'assets': list(things), 'side': name[sd], 'lat': lat, 'everyM': step, 'r': 1.2, 'inCrowd': True, 'spread': 1.2})
+    for sd in (-1, 1): ev(('mesas0', 'jugos', 'mesas1', 'bicis', 'mesas2', 'arepas'), sd, 11.6, 10); ev(('mata0', 'mata1', 'maceta0', 'mata2'), sd, 15.5, 6)
 
 
 YEL = '#f2c230'
