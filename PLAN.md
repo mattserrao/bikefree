@@ -4149,6 +4149,11 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.76.0 — Erie Canal, first pass (branch `erie-canal-test`, 24 Dec)
+- [x] The route that takes the CNY grid map's place: 24.0 km in October colour from Camillus along the towpath, over the farm hills by Warners, past the Nine Mile Creek Aqueduct and up through Camillus Forest
+- [x] Toolbox: scene "streams" can be a canal (`levelM`, `mirror`, `leaves`, `roadKeepM`): level, still, dark water with leaves along its banks
+- [x] The aqueduct, the canal store, a footbridge and trail boards (`tools/blender/fingerlakes/`), two climbs, achievements, a jersey and socks; stage 2 of the Upstate NY tour
+- [ ] The CNY and Skaneateles grid maps go once this is accepted
 ## v1.75.0 — Skaneateles Lake, first pass (branch `skaneateles-test`, 24 Dec)
 - [x] The first of four routes that take the grid maps' place (Project doc grid-map-replacement-plan-2026-12-24): 21.8 km from the village and its pier, along East Lake Road, up Nunnery Road to the ridge and down to Bacon Hill, the lake in front
 - [x] The inn, the pier and the gazebo (`tools/blender/fingerlakes/`), two climbs, achievements, a jersey and socks, a fourth stage in the Upstate NY tour

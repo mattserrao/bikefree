@@ -5274,6 +5274,72 @@
    "landmarkAt": []
   },
   {
+   "id": "eriecanal",
+   "name": "Erie Canal",
+   "place": "New York, United States",
+   "kits": [
+    "models/fingerlakes/erie.json",
+    "models/vehicles/style.json",
+    "models/life/boats.json"
+   ],
+   "score": {
+    "full": 94,
+    "fresh": 62,
+    "landmarks": 21,
+    "textured": 99,
+    "looks": 83,
+    "life": 100,
+    "moving": 25
+   },
+   "data": 69,
+   "km": 24.0,
+   "full": 0.735966735966736,
+   "longest": 1350.0,
+   "fresh": 0.4303534303534304,
+   "stale": 3650.0,
+   "landmarks": 1.664031170516299,
+   "landmarkGap": 14900.0,
+   "buildings": 795,
+   "textured": 0.9854498537001979,
+   "looks": 5,
+   "life": 0.07276507276507277,
+   "moving": 0.037422037422037424,
+   "emptyAt": [
+    [
+     3750.0,
+     1350.0
+    ],
+    [
+     17350.0,
+     1250.0
+    ],
+    [
+     19350.0,
+     1150.0
+    ]
+   ],
+   "staleAt": [
+    [
+     11850.0,
+     3650.0
+    ],
+    [
+     6800.0,
+     3500.0
+    ],
+    [
+     22150.0,
+     1500.0
+    ]
+   ],
+   "landmarkAt": [
+    1800.0,
+    16950.0,
+    18750.0,
+    20550.0
+   ]
+  },
+  {
    "id": "roubaix",
    "name": "Roubaix",
    "place": "Pévèle, Nord, France",
