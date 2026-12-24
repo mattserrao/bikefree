@@ -47,14 +47,20 @@ def apply(S, api):
     for a, b, sd in ((2296, 3722, 1), (2296, 3722, -1), (3730, 4730, 1), (4568, 4730, -1)):      # each garden its own wall, its gate in the middle
         s = a
         while s < b - 8:
-            e = min(b, s + R.choice((26, 34, 42))); g = s + 4 * round((e - s) / 8); l = edge(g, sd) + .22; ok = not mouth(g, sd, 4) and not any(built(M.off(g + d, sd * (l + o))) for d in (-2.2, 0, 2.2) for o in (0, .6))
+            e = min(b, s + R.choice((28, 36, 44))); g = s + 4 * round((e - s) / 8); l = edge(g, sd) + .22; ok = not mouth(g, sd, 4) and not any(built(M.off(g + d, sd * (l + o))) for d in (-2.2, 0, 2.2) for o in (0, .6))
             fences.append({'fromM': s - 2, 'toM': e, 'side': name[sd], 'asset': f'ct_verja{(k * 2 + k // 3) % 3}', 'back': .22, 'stepM': 4, **({'gates': [g], 'gateM': 2.1} if ok else {})})
             if ok: it('ct_porton', g, sd, l, 2.4)
             s = e; k += 1
     fences += [{'fromM': 1505, 'toM': 2285, 'side': 'left', 'asset': 'ct_verja2', 'back': .3, 'stepM': 4}, {'fromM': 902, 'toM': 990, 'side': 'right', 'asset': 'ct_verja2', 'back': .3, 'stepM': 4}]
     fences += [{'fromM': a, 'toM': b, 'side': sd, 'asset': 'ct_baranda', 'back': .15, 'stepM': 4} for a, b, sd in ((702, 898, 'left'), (702, 898, 'right'), (4738, 5084, 'left'), (4738, 5084, 'right'), (1700, 2285, 'right'), (6300, 6640, 'left'))]
     # ---- small things by chapter
-    ev = lambda a, b, things, sd, lat, step, **o: every.append({'fromM': a, 'toM': b, 'assets': list(things), 'side': name[sd], 'lat': round(lat, 2), 'everyM': step, **o})
+    crowds = [(q['fromM'] - 3, q['toM'] + 3) for q in S['raceDay']['crowd'] if q['perM'] >= .2]
+    def ev(a, b, things, sd, lat, step, r=1.1, turn=0, spread=0):      # one after another, out of side streets, crossings, houses, crowds and each other's way
+        s, k, off = a + step * .4, R.randrange(len(things)), lat - kerb(a, sd)
+        while s < b:
+            l = kerb(s, sd) + off + spread * R.random()
+            if free(s, sd, r) and not any(u < s < v for u, v in crowds) and not any(built(M.off(s + i * r, sd * (l + j))) for i in (-1, 0, 1) for j in (-.6, 0, .8)): it(things[k % len(things)], s, sd, l, r * .9, hold=off < 4, rot=round(turn * (R.random() - .5), 1)); k += 1; s += step * (.85 + .3 * R.random())
+            else: s += 1.5
     for a, b, sides, things, step in ((210, 480, (1, -1), ['ct_carrito0', 'ct_materas', 'ct_banca', 'ct_carrito1', 'scooter'], 15), (600, 695, (1, -1), ['ct_materas', 'ct_carrito1'], 16), (2300, 3700, (1, -1), ['ct_materas', 'bikes', 'ct_materas', 'scooter'], 34), (5826, 5955, (1, -1), ['ct_mesas', 'ct_materas', 'ct_carrito0'], 11), (7080, 9225, (-1,), ['ct_materas', 'ct_mesas', 'ct_carrito2', 'ct_materas', 'bikes', 'ct_mesas'], 14), (6780, 9225, (1,), ['ct_carrito1', 'ct_banca', 'ct_banca', 'ct_carrito0', 'bikes', 'ct_carrito2'], 27),
                                       (9245, 9480, (1, -1), ['ct_mesas', 'ct_materas', 'ct_carrito1'], 13), (9500, 10195, (1, -1), ['ct_mesas', 'ct_materas', 'ct_carrito2', 'scooter', 'ct_materas'], 13), (10215, 11205, (-1,), ['ct_materas', 'ct_mesas', 'bikes', 'ct_materas'], 18), (11225, 12265, (1, -1), ['ct_materas', 'ct_mesas', 'ct_carrito0', 'bikes', 'ct_materas', 'scooter'], 13), (12690, 14590, (-1,), ['ct_banca', 'ct_banca', 'ct_carrito1'], 46), (14610, 15305, (1, -1), ['ct_materas', 'ct_carrito0', 'ct_banca'], 26)):
         for sd in sides: q = kerb(a, sd) + min(2.3, walk(a, sd) * .62); ev(a, b, things, sd, q, step, r=1.1, turn=12)
@@ -62,7 +68,7 @@ def apply(S, api):
     for a, b, sd, l, e in ((12700, 14585, 1, 9.6, 13), (14610, 15300, 1, 9.6, 12), (14610, 15300, -1, 9.6, 12), (6190, 6640, 1, 10, 13), (910, 1230, -1, 10.6, 11), (1300, 1490, -1, 10.6, 11), (12280, 12530, 1, 9.4, 12)): ev(a, b, beds, sd, l, e, r=1.6, spread=.8)
     for s in (980, 1000, 1020, 1100, 1120, 1140): it('ct_canon', s, -1, 14.5, 1.5)
     for s in range(13360, 14560, 90): near('ct_canon', s, 1, 12.6, 1.5)
-    it('ct_mural3', 15315.2, 1, 9.4, 1, hold=False, face='along', rot=180, foot=False); it('ct_vid', 15315.0, -1, 8.6, 1, hold=False, face='along', rot=180, foot=False)
+    it('ct_mural3', 15315.2, 1, 9.4, 1, hold=False, face='along', rot=180, foot=False); it('ct_mural1', 15315.2, -1, 9.0, 1, hold=False, face='along', rot=180, foot=False)
     for a, b, l, e in ((7080, 9225, 13.2, 12), (10215, 11205, 13, 11), (7080, 9225, 17.5, 16), (10215, 11205, 17.5, 14)): ev(a, b, ['ct_mesas', 'ct_arbusto0', 'ct_materas', 'ct_arbusto2', 'ct_banca'], -1, l, e, r=2.2)      # (the forecourts between the hotels)
     it('ct_mural0', 5087.6, -1, 9.2, 1, hold=False, face='along', rot=180, foot=False)
     # the square before the clock, on the way back: palms in rows, stalls and tables between them

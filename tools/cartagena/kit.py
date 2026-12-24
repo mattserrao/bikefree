@@ -253,7 +253,12 @@ def chiva(far):      # the party bus of painted wood: open benches, stripes, bul
     for q in (-1, 1): [m.box(q * 1.19, .93, -2.6 + i * 1.0, .02, .3, .3, [WHITE, RED, YEL][i % 3], yaw=0) for i in range(7)]
     [m.lathe(x, 2.56, z, [(.3, 0), (.42, .3), (.3, .42)], 7, '#c9a264') for x, z in ((-.5, -1.5), (.5, -.3), (-.4, 1.2), (.45, 2.4))]; m.rod((-1.0, 2.75, 3.9), (1.0, 2.75, 3.9), .02, .02, 3, IRON); m.box(0, 1.5, 4.0, 2.2, .7, .08, BLU); write(m, 'RUMBA', 0, 1.62, 4.0, .4, YEL, .2, 1.8); return m
 @thing('ct_bus', 300, .7)
-def bus(far): m = M(75); m.box(0, .45, 0, 2.5, 1.0, 11, '#e9e6dc', gloss=.4); m.box(0, 1.45, 0, 2.48, 1.15, 10.95, '#22313a', gloss=.8); m.box(0, 2.6, 0, 2.5, .45, 11, '#d9542a', gloss=.4); m.box(0, .8, 0, 2.53, .22, 11.02, '#d9542a'); [m.box(q * 1.25, 1.45, z, .03, 1.15, .14, '#e9e6dc') for q in (-1, 1) for z in np.arange(-4, 5, 1.6)]; [m.lathe(q * 1.0 - .13, .46, z, [(.02, 0), (.46, .01), (.46, .28), (.02, .29)], 11 if not far else 6, '#1b1c1e', axis=(1, 0, 0)) for q in (-1, 1) for z in (-3.4, 3.2)]; m.box(0, 2.66, -5.52, 1.7, .3, .04, '#1a1c1e'); write(m, 'BOCAGRANDE', 0, 2.72, -5.55, .18, '#ffb03a', .9, 1.6); [m.box(q * .9, .75, -5.52, .32, .18, .04, '#fff3da', glow=.7) for q in (-1, 1)]; return m
+def bus(far):
+    m = M(75); m.box(0, .34, 0, 2.5, 1.11, 11, '#e9e6dc', gloss=.4); m.box(0, 1.45, 0, 2.48, 1.15, 10.95, '#22313a', gloss=.8); m.box(0, 2.6, 0, 2.5, .45, 11, '#d9542a', gloss=.4); m.box(0, 3.05, .8, 1.7, .22, 5, '#d8d5cb'); m.box(0, .8, 0, 2.53, .22, 11.02, '#d9542a'); [m.box(q * 1.25, 1.45, z, .03, 1.15, .14, '#e9e6dc') for q in (-1, 1) for z in np.arange(-4, 5, 1.6)]
+    for q in (-1, 1):
+        for z in (-3.4, 3.2): m.box(q * 1.255, .34, z, .02, .72, 1.25, '#15171a'); m.lathe(q * 1.13 - .15, .50, z, [(.02, 0), (.50, .01), (.50, .29), (.24, .30), (.02, .30)], 14 if not far else 7, '#24262a', axis=(1, 0, 0)); m.lathe(q * 1.285 - .01, .50, z, [(.02, 0), (.24, .01), (.02, .03)], 8, '#9da2a4', axis=(1, 0, 0))
+    m.box(0, 2.66, -5.52, 1.7, .3, .04, '#1a1c1e'); write(m, 'BOCAGRANDE', 0, 2.72, -5.55, .18, '#ffb03a', .9, 1.6); [m.box(q * .9, .75, -5.52, .32, .18, .04, '#fff3da', glow=.7) for q in (-1, 1)]
+    m.box(0, 1.5, 5.49, 2.0, .95, .03, '#2b3c46', gloss=.8); [m.box(q * 1.05, .86, 5.52, .22, .5, .04, '#ff3a28', glow=.5) for q in (-1, 1)]; m.box(0, .95, 5.52, .6, .22, .04, '#f2c21a'); m.box(0, .34, 5.5, 2.4, .2, .08, '#2a2d30'); return m
 @thing('ct_parada', 200, .5)
 def parada(far): m = M(76); [m.rod((x, 0, .7), (x, 2.5, .7), .045, .045, 5, '#8d9496') for x in (-1.8, 1.8)]; m.box(0, 2.5, .1, 4.2, .10, 1.7, '#2f7f9f'); m.box(0, .3, .74, 3.6, 1.9, .03, '#a9c4c9', gloss=.8); m.box(0, .45, .45, 2.8, .07, .42, WOOD); m.box(1.55, .3, -.2, .08, 1.9, 1.0, '#ffe9c2', glow=.35); return m
 
@@ -301,8 +306,6 @@ for k in range(3): thing(f'ct_arbusto{k}', 200, .6)(arbusto(k))
 @thing('ct_canon', 190, .7)
 def canon(far):      # an iron gun on its stone bed
     m = M(104); s = 10 if not far else 6; m.box(0, 0, .2, 1.1, .5, 1.9, '#c2b294'); m.lathe(0, .82, 1.15, [(.05, 0), (.30, .06), (.27, .6), (.24, 1.0), (.19, 2.4), (.24, 2.5), (.23, 2.6), (.12, 2.58)], s, '#2a2d2e', axis=(0, .06, -1)); [m.box(0, .5, z, .7, .16, .24, '#a99a7e') for z in (-.4, .8)]; return m
-@thing('ct_vid', 170, 0)
-def vid(far): m = M(95); bougain(m, 0, 5.6, -.1, 2.6, 4.6, .4, far, '#c8307c', 90, 2.1); return m
 @thing('ct_zapatos', 330, .6)
 def zapatos(far):      # the old boots, bronze, taller than a man: a pair, one lying
     m = M(96); s = 12 if not far else 7; B, D = '#6f5a3a', '#4f4029'; m.lathe(0, 0, 0, [(4.6, 0), (4.6, .3), (4.2, .45), (.01, .46)], s * 2, '#c9bfa9')
