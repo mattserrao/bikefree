@@ -494,7 +494,7 @@ export class CityBlocks {
       if (q.skin.p.length) { const m = new THREE.Mesh(q.skin.build(), this.material); m.name = `City blocks ${k}`; if (cfg.reachM) (this.parts ||= []).push({ m, near: q.near ?? 0 }); m.castShadow = cfg.shadows !== false; m.receiveShadow = true; this.group.add(m); }
       if (q.signs.p.length) { const m = new THREE.Mesh(q.signs.build(), this.signMaterial); m.name = `City signs ${k}`; if (cfg.reachM) (this.parts ||= []).push({ m, near: q.near ?? 0 }); this.group.add(m); }
     }
-    if (far?.length) { const S = new Map(), B = low ? 1800 : 900; for (const f of far) { const k = `${Math.floor(f.x / B)},${Math.floor(f.z / B)}`, s = S.get(k) || S.set(k, new Skin()).get(k); farBlock(s, f); } for (const [k, s] of S) { const m = new THREE.Mesh(s.build(), this.material); m.name = `City beyond ${k}`; m.receiveShadow = false; m.userData.bake = false; this.group.add(m); } }
+    if (far?.length) { const S = new Map(), B = low ? 1800 : (cfg.far?.tileM || 900); for (const f of far) { const k = `${Math.floor(f.x / B)},${Math.floor(f.z / B)}`, s = S.get(k) || S.set(k, new Skin()).get(k); farBlock(s, f); } for (const [k, s] of S) { const m = new THREE.Mesh(s.build(), this.material); m.name = `City beyond ${k}`; m.receiveShadow = false; m.userData.bake = false; this.group.add(m); } }
     this.count = plan.length; snowy = 0; this.reachM = cfg.reachM || 0; for (const q of this.parts || []) { q.m.geometry.computeBoundingSphere(); q.c = q.m.geometry.boundingSphere; }
   }
   /** [paris treatment, 23 Dec 2026] (reachM) blocks away from the ride are drawn that far, those along it twice as far; all of them where the ride looks out over the roofs. */

@@ -8,6 +8,6 @@ def apply(S, api):
     S['effects']['grade'] = {'saturation': 1.0, 'contrast': .07, 'warm': .2, 'lift': .02, 'sun': 1.12, 'sky': .98}
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Gold to lamplight', 'clouds': 'Cloud over Hymettus', 'rain': 'November rain'}}
     S['lighting']['fine'] = {'spanM': 170, 'aheadM': 45, 'zones': [[0, 260], [8800, 10380], [20900, 22440], [25950, 27960], [29000, END]]}
-    S['fireworks'] = {'atM': 42000, 'side': 'left', 'lat': 0, 'reachM': 420, 'seconds': 28}; S['treeTileM'] = 512
-    S['finishView'].update(liftM=24, pitchDeg=2, bearingDeg=286)
+    S['fireworks'] = {'atM': 42000, 'side': 'left', 'lat': 0, 'reachM': 420, 'seconds': 28}; S['treeTileM'] = 900
+    S['finishView'].update(liftM=24, pitchDeg=2, bearingDeg=296)
     S['description'] = 'The road the messenger ran, all forty-two kilometres, on a clear November afternoon. Past the soldiers’ mound and along the sea, up through the vines to the pass at Stavros, then down the great avenues as the sun sets behind the Acropolis. Its lamps come on as you ride towards it; torches light the last street to the marble stadium.'

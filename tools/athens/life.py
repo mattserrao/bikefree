@@ -1,5 +1,6 @@
 """[athens treatment, 24 Dec 2026] The city's streets and who is in them: lamps, the planted strip, traffic that stands (owner, 24 Dec: "Standing only"): queues at red on the far carriageway, cars at the kerb, a rank of yellow taxis; people out for the
 race; kiosks, cafés, shelters; the finds; torches down the last street, the flame in the stadium."""
+import math
 from athens import lap
 from athens.country import YARDS
 from athens.road import CROSS, FAR, MESO, OPEN, WALK, at, divided, kerb, walk
@@ -112,6 +113,15 @@ def apply(S, api):
     for q in items:      # (further out than the stone is level with the pavement a thing would stand on the ground below it)
         s, sd = q['atM'], -1 if q['side'] == 'left' else 1
         if 'y' not in q and 'xz' not in q and s > 29000 and q['lat'] > (WALK[1] if sd < 0 and divided(s) else kerb(s, sd) + walk(s, sd)) + 1 and q['asset'] not in ('kagkela', 'sinema', 'megaron', 'pyrgos', 'thyrorio', 'dromeas', 'floga'): q['y'] = round(float(M.y(s)) + .27, 2)
+    # ---- the stadium lit: floodlights behind the tiers, a lamp of iron every sixteen metres round the rim, oil lamps along the middle tier (metres in from its mouth, and to the right)
+    o, u, r = M.at(42000), M.dir(42000), M.right(42000)
+    def stad(asset, a, l, h, yaw=0, k=1): p = o + u * a + r * l; items.append({'asset': asset, 'atM': 42060, 'side': 'right', 'lat': 9, 'r': .1, 'xz': [round(float(v), 2) for v in p], 'yaw': round(yaw, 1), 'y': round(94.62 + h, 2), 'scale': k, 'foot': False})
+    turn = math.degrees(math.atan2(-u[0], -u[1]))
+    for a, l in ((34, -57), (34, 59), (150, -57), (150, 59)): stad('provoleas', a, l, 9, turn + (90 if l > 0 else -90))
+    for a in range(22, 196, 16): stad('fanos', a, -52, 16.7); stad('fanos', a, 53.5, 16.7)
+    for a in range(12, 196, 5): stad('lychnos', a, -31.2, 9.6); stad('lychnos', a, 32.4, 9.0)
+    for k in range(1, 12): t = math.pi * k / 12; stad('fanos', 196 + 52 * math.sin(t), .7 - 52.5 * math.cos(t), 16.7)
+    for k in range(1, 20): t = math.pi * k / 20; stad('lychnos', 196 + 31 * math.sin(t), .6 - 31.6 * math.cos(t), 9.4)
     # ---- trees of the city: bitter oranges, planes, olives on the strip; narrow and low where the Acropolis stands ahead
     row = lambda a, b, l, sd, sp, e, **o: {'fromM': a, 'toM': b, 'lateralM': l, 'everyM': e, 'species': list(sp), 'gap': .06, 'sides': name[sd], **o}; OR, PL, O = ('tilleul0',), ('platane0', 'platane1'), ('olivo0',)
     S['treeRows'] += [row(29020, 30540, 7.6, 1, OR, 13), row(29030, 30540, 7.6, -1, OR, 13), row(30890, 36980, 6.3, -1, O, 25, scale=.72), row(37600, 38540, 6.3, -1, O, 25, scale=.72), row(30890, 34200, 7.7, 1, OR, 12), row(34230, 36250, 7.7, 1, PL, 17, scale=.52), row(37620, 38660, 7.7, 1, OR, 12), row(30900, 36290, 17.6, -1, PL, 19, scale=.5), row(37680, 38540, 17.6, -1, PL, 19, scale=.5),

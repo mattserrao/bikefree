@@ -51,7 +51,7 @@ export function greekFront(S, b, w, { y, gh, fh, floors, n, bw, shop, low }) {
     const y0 = y + gh + f * fh, down = h01(b.z + f, 23) * .5 + K.tents * .75;
     for (let i = 0; i < n; i++) { const r = h01(w.x + i * 3.1, w.z + f * 7.7), u0 = i * bw + .3, u1 = Math.min(w.L - .25, (i + 1) * bw - .3); if (u1 - u0 < 1.6) continue;
       if (r < down * .72) flap(u0, u1, y0 + fh * (r < .16 ? .42 : .60), y0 + fh - .16, .1, D + .22, hue);
-      if (b.near < 34 && r > .5 && r < .78) { const u = u0 + (u1 - u0) * h01(r, 3), o = D - .02; S.out({ ...w, x: P(0, o)[0], z: P(0, o)[1], u: P(w.L, o)[0], w: P(w.L, o)[1] }, u - .16, u + .16, y0 + 1.0, y0 + 1.22, .22, new THREE.Color(POT[i % 3])); S.out({ ...w, x: P(0, o - .12)[0], z: P(0, o - .12)[1], u: P(w.L, o - .12)[0], w: P(w.L, o - .12)[1] }, u - .3, u + .3, y0 + 1.2, y0 + 1.56, .44, new THREE.Color(LEAF[(i + f) % 4])); }
+      if (b.near < 34 && r > .5 && r < .78) { const u = u0 + (u1 - u0) * h01(r, 3), o = D - .02; S.out({ ...w, x: P(0, o)[0], z: P(0, o)[1], u: P(w.L, o)[0], w: P(w.L, o)[1] }, u - .12, u + .12, y0 + 1.0, y0 + 1.17, .18, new THREE.Color(POT[i % 3])); S.out({ ...w, x: P(0, o - .12)[0], z: P(0, o - .12)[1], u: P(w.L, o - .12)[0], w: P(w.L, o - .12)[1] }, u - .19, u + .19, y0 + 1.16, y0 + 1.36, .28, new THREE.Color(LEAF[(i + f) % 4])); }
     }
   }
   if (shop && w.front && b.near < 46) for (let i = 0; i < n; i += 2) { if (h01(w.x + i, w.z) > .58) continue; const u0 = i * bw + .2, u1 = Math.min(w.L - .1, (i + 2) * bw - .2); if (u1 - u0 < 2) continue; const g = w.steps?.find((q) => u0 < q.u1) || { y, gh }; flap(u0, u1, g.y + g.gh - 1.75, g.y + g.gh - 1.05, .06, 1.7, new THREE.Color(TENT[Math.floor(h01(w.z + i, 5) * TENT.length)])); }

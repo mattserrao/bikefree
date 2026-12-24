@@ -268,6 +268,12 @@ def sinema(far):      # the open-air cinema on its last warm night: a white wall
         for i in range(12 if not far else 4): x, z = -W / 2 + 1.6 + i * (W - 3.2) / (11 if not far else 3), 2.6 + j * (1.35 if not far else 2.7); m.box(x, .4, z, .52, .05, .5, ('#2f6a9e', '#c8702f')[j % 2]); m.box(x, .45, z - .24, .52, .5, .05, ('#2f6a9e', '#c8702f')[j % 2]); [m.box(x + q * .24, 0, z, .04, .42, .44, WOOD) for q in (-1, 1)] if not far else None
     for q in (-1, 1): m.box(q * 5.0, 0, 0, 6.4, 3.0, .3, '#efe8d8'); face(m, q * 5.0 - 2.4, q * 5.0 + 2.4, .7, 2.5, -.17, '#efe8d8'); [face(m, q * 5.0 - 2.1 + i * 1.5, q * 5.0 - .9 + i * 1.5, .8, 2.4, -.18, c, .45) for i, c in enumerate(('#c8702f', '#2f6a9e', '#a8302a'))]
     m.box(0, 3.0, 0, 9.0, 1.15, .4, '#1f2a3a'); write(m, 'ΘΕΡΙΝΟ ΣΙΝΕΜΑ', 0, 3.28, -.23, .56, '#ffe2a0', 1, 7.6); [m.ball(-4.4 + i * 8.8 / 21, y, -.24, .07, '#fff0c0', 4, 1) for i in range(22 if not far else 0) for y in (3.08, 4.07)]; return m
+@thing('lychnos', 900, 0, [7, '#ffb65a', .6, .6])
+def lychnos(far):      # an oil lamp on a tier of the stadium
+    m = M(47); m.lathe(0, 0, 0, [(.20, 0), (.26, .12), (.22, .22)], 7 if not far else 4, '#b98a4a'); m.lathe(0, .2, 0, [(.11, 0), (.17, .16), (.09, .42), (.01, .66)], 5 if not far else 4, '#ffc66a', 1); return m
+@thing('provoleas', 1600, 0, [46, '#fff0d4', .9, 22])
+def provoleas(far):      # a floodlight mast behind the last tier
+    m = M(48); m.lathe(0, -8, 0, [(.45, 0), (.22, 30)], 8 if not far else 5, '#8f9698'); m.box(0, 21.4, 0, 5.2, 2.6, .5, '#4a5052'); [m.box(-2.0 + i * 1.0, 21.6 + j * 1.15, -.30, .78, .9, .1, '#fff6e2', glow=1) for i in range(5) for j in range(2)]; return m
 @thing('simaiostolismos', 230, .3)
 def simaiostolismos(far):      # a flagpole
     m = M(45); m.lathe(0, 0, 0, [(.16, 0), (.12, .2), (.05, .25), (.04, 6.4)], 7 if not far else 4, WHITE); m.ball(0, 6.48, 0, .09, '#d8b04a', 6); flag(m, .05, 6.3, 0, 2.1); return m
