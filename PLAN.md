@@ -4149,6 +4149,29 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.70.0 — Salar de Uyuni, the Pittsburgh treatment (branch `treat-uyuni-test`, 24 Dec)
+One session, one review agent. Scripts: `tools/uyuni/` (ground, plain, flat, kit), models `models/uyuni/`.
+- [x] Six-sided salt plates with raised rims, polished wheel tracks in place of the gravel road (`js/engine/salt-pan.js`, `salt-ground.js`); plates also larger and more even in the version phones use
+- [x] The way home as its own act: water over the track that mirrors everything on it, gold to dusk, a full moon ahead (`js/engine/moon.js`), hot-air balloons; the finish view over the flooded salt
+- [x] Colchani and its fields on level ground, a brown plain with quinoa, ponds, a herder's place; salt cones, a quarry, springs, a stairway of salt; nothing floats or sinks
+- [x] Shared, only where a route asks: `balloons` (toolbox/effects/balloons.js), a water mirror (toolbox/core/mirror-view.js), `ichu` bunch grass, `rideLight.drift`, `moon`, `earth`; `place_check.py` knows a salt flat's crust
+- [ ] Left: the sprint gate at the turn says "META"; km 19, off the water, is the dullest moment of the ride home; phones show the plain's road grey. Never checked: real frame rate, motion, a real phone
+
+## v1.69.0 — Alto de Patios, the Pittsburgh treatment (branch `treat-patios-test`, 24 Dec)
+- [x] One great view over Bogotá at km 2.7–3.3: the hillside opened, the city larger and closer, look-outs, hot-air balloons (invented); the finish looks back over San Luis to the city (`tools/patios/`, `models/patios/`)
+- [x] San Luis, km 5–6.8, as a street: painted houses with shops, fences, stairs, walls, a chapel, murals, people; smooth pavement edges all the way, no house on the pavement; early sun
+- [x] Shared, only where a scene asks: `bankWalls` (toolbox/roadside/bank-walls.js), Colombian houses and boards for `cityBlocks` (toolbox/city/kinds-andes.js) with `far.tileM`, Bogotá's trees (js/engine/andes-trees.js), `avenue.lines` `yellow`, `street.fences` `tight`, `least`, `clearM`
+- [ ] Ride it on the Mac and a phone: frame rate, balloons and camera glances in motion
+- [ ] Mapped streets show as thin lines on the grass in the finish view; km 3.6–4.8 is plain wood; the toll is seen only at the very end
+
+## v1.68.0 — Atlantic Road, the Pittsburgh treatment (branch `treat-atlantic-test`, 24 Dec)
+One session, one review agent. Scripts: `tools/atlantic/` (ground, road, light, bridge, shore, fields, kit), models `models/atlantic/`.
+- [x] A gale all the way out to the skerries; the sun breaks through on the great bridge, a rainbow over it (`js/engine/storm-deck.js`, `rideLight`)
+- [x] Storseisundet Bridge cast in one curve over open water, raised to 28 m and bent harder past its top than the real one; a great wave at its side; seen from km 18 on. Its climb and the segment times there no longer compare with before
+- [x] The fields lowered to the sea, three invented inlets with harbours; boats, orcas, wind turbines, drying racks, field gates, small groups of fans
+- [x] Toolbox, off unless a route asks: `girder`, `afloat`, `shoreRocks`, `swellBursts.form: 'shatter'`, `guardwalls.joined`; engine: `deck`, `sea.swell`, `fallow`, wind-bent trees, `roadOn`, `softVerge`, `quiet`, `herdM`
+- [ ] Never checked: real frame rate, motion, a real phone
+
 ## v1.67.0 — Pico de Águila, the Pittsburgh treatment (branch `treat-picodeaguila-test`, 24 Dec)
 One session, one review agent. Scripts: `tools/picodeaguila/` (ground, kit, road, river, places, climb, summit, life), models `models/picodeaguila/`.
 - [x] A summit to ride to: a guadua arch, the eagle on its rock, eating houses, a club's crowd, kites and paragliders, the valley's mist below (`cloudSea`)
