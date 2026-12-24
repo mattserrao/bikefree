@@ -74,7 +74,7 @@
   "parkGrounds": {"file": "routes/parks/centralpark-grounds.json", "reachM": 420, "path": "#8f8b83", "bridle": "#9a8468", "drive": "#83827e", "tileM": 768},
   "treeTileM": 1024,
   "skein": [{"atM": 7600, "side": "left", "lat": 50, "waterM": 29.4, "count": 40, "spreadM": 34, "riseM": 110, "size": 2.3}],
-  "leafGust": [{"fromM": 5600, "toM": 5960, "count": 4200, "colors": ["#d98a2b", "#c4562a", "#e2b440", "#a8472a", "#c98a3a"], "mps": 6.5}],
+  "leafWaves": [{"fromM": 5600, "toM": 5960, "count": 4200, "colors": ["#d98a2b", "#c4562a", "#e2b440", "#a8472a", "#c98a3a"], "mps": 6.5}],
   "noGantryM": [9500],
   "glances": [{"name": "Bethesda Terrace", "fromM": 1890, "toM": 2062, "lat": 40.774315, "lon": -73.970825, "topM": 15, "maxDeg": 32, "backM": 3, "wideDeg": -10, "easeM": 56, "outM": 46}, {"name": "Harlem Meer", "fromM": 5300, "toM": 5490, "lat": 40.7970927, "lon": -73.9514505, "topM": 9, "maxDeg": 24, "backM": 4, "wideDeg": 2, "easeM": 60}, {"name": "The Pool", "fromM": 6555, "toM": 6665, "lat": 40.794926, "lon": -73.960376, "topM": 6, "maxDeg": 26, "backM": 3, "wideDeg": 0, "easeM": 40}, {"name": "The Reservoir", "fromM": 7530, "toM": 7790, "lat": 40.786714, "lon": -73.964789, "topM": 26, "maxDeg": 32, "backM": 4, "wideDeg": 2, "easeM": 64}, {"name": "Belvedere Castle", "fromM": 8385, "toM": 8560, "lat": 40.779303, "lon": -73.9688745, "topM": 78, "maxDeg": 26, "backM": 3, "wideDeg": -8, "easeM": 56, "outM": 46}, {"name": "Bow Bridge", "fromM": 9115, "toM": 9318, "lat": 40.775696, "lon": -73.971827, "topM": 7, "maxDeg": 38, "backM": 3, "wideDeg": -13, "easeM": 60}]
 }

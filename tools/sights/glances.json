@@ -73,32 +73,15 @@
   }
  ],
  "castillo": [
-  {
-   "name": "Cerro Castillo",
-   "fromM": 280,
-   "toM": 600,
-   "lat": -46.0628,
-   "lon": -72.2063,
-   "topM": 627,
-   "maxDeg": 38,
-   "backM": 5,
-   "clearM": 110,
-   "wideDeg": 5,
-   "easeM": 90
-  },
-  {
-   "name": "Cerro Castillo",
-   "fromM": 11400,
-   "toM": 11640,
-   "lat": -46.0628,
-   "lon": -72.2063,
-   "topM": 627,
-   "maxDeg": 35,
-   "backM": 5,
-   "clearM": 110,
-   "wideDeg": 5,
-   "easeM": 72
-  }
+  {"name": "Cerro Castillo", "fromM": 1540, "toM": 1960, "lat": -46.04841, "lon": -72.06759, "topM": 930, "maxDeg": 20, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 95},
+  {"name": "Cerro Castillo", "fromM": 3020, "toM": 3440, "lat": -46.04841, "lon": -72.06759, "topM": 930, "maxDeg": 42, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 95},
+  {"name": "Cerro Castillo", "fromM": 4860, "toM": 5280, "lat": -46.04841, "lon": -72.06759, "topM": 930, "maxDeg": 37, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 95},
+  {"name": "Cerro Castillo", "fromM": 6400, "toM": 6660, "lat": -46.04841, "lon": -72.06759, "topM": 930, "maxDeg": 64, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90},
+  {"name": "Cerro Castillo", "fromM": 9190, "toM": 9460, "lat": -46.04841, "lon": -72.06759, "topM": 930, "maxDeg": 57, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90},
+  {"name": "Down over the hairpins", "fromM": 10450, "toM": 10660, "lat": -46.118484, "lon": -72.05837, "topM": -40, "maxDeg": 50, "backM": 4, "clearM": 110, "wideDeg": 3, "easeM": 80},
+  {"name": "Cerro Castillo", "fromM": 12440, "toM": 12860, "lat": -46.04841, "lon": -72.06759, "topM": 930, "maxDeg": 24, "backM": 3, "clearM": 110, "wideDeg": 3, "easeM": 95},
+  {"name": "Cerro Castillo", "fromM": 13180, "toM": 13700, "lat": -46.04841, "lon": -72.06759, "topM": 930, "maxDeg": 14, "backM": 3, "clearM": 110, "wideDeg": 3, "easeM": 110},
+  {"name": "Cerro Castillo", "fromM": 14060, "toM": 14860, "lat": -46.04841, "lon": -72.06759, "topM": 930, "maxDeg": 52, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 95}
  ],
  "centralpark": [
   {
@@ -632,32 +615,85 @@
    "easeM": 42
   }
  ],
- "lofoten": [
+ "lavaux": [
   {
-   "name": "Olstind",
-   "fromM": 18640,
-   "toM": 19060,
-   "lat": 67.948,
-   "lon": 13.141,
-   "topM": 683,
-   "maxDeg": 22,
+   "name": "Chillon",
+   "fromM": 2,
+   "toM": 150,
+   "lat": 46.41412,
+   "lon": 6.92752,
    "backM": 5,
-   "clearM": 110,
    "wideDeg": 5,
+   "topM": 44,
+   "maxDeg": 62,
+   "easeM": 30,
+   "clearM": 70
+  },
+  {
+   "name": "Glérolles",
+   "fromM": 14690,
+   "toM": 14940,
+   "lat": 46.47395,
+   "lon": 6.78553,
+   "backM": 5,
+   "wideDeg": 5,
+   "topM": 17,
+   "maxDeg": 36,
+   "easeM": 60,
+   "clearM": 60
+  },
+  {
+   "name": "The terraces",
+   "fromM": 16650,
+   "toM": 17080,
+   "lat": 46.48291,
+   "lon": 6.76182,
+   "backM": 5,
+   "wideDeg": 5,
+   "topM": 60,
+   "maxDeg": 38,
    "easeM": 90
   },
   {
-   "name": "Reinebringen",
-   "fromM": 23560,
-   "toM": 23880,
-   "lat": 67.93,
-   "lon": 13.07,
-   "topM": 281,
-   "maxDeg": 43,
-   "backM": 5,
-   "clearM": 110,
+   "name": "The paddle steamer",
+   "fromM": 26440,
+   "toM": 26545,
+   "lat": 46.50608,
+   "lon": 6.65255,
+   "backM": 4,
    "wideDeg": 5,
-   "easeM": 90
+   "topM": 14,
+   "maxDeg": 34,
+   "easeM": 40,
+   "clearM": 40
+  }
+ ],
+ "lofoten": [
+  {
+   "name": "The lighthouse and the orcas",
+   "fromM": 5600,
+   "toM": 5930,
+   "lat": 68.054233,
+   "lon": 13.180132,
+   "topM": 14,
+   "maxDeg": 34,
+   "backM": 2,
+   "clearM": 40,
+   "wideDeg": 5,
+   "easeM": 80
+  },
+  {
+   "name": "Hamnøy",
+   "fromM": 20130,
+   "toM": 20345,
+   "lat": 67.9563,
+   "lon": 13.0768,
+   "topM": -330,
+   "maxDeg": 27,
+   "backM": 3,
+   "clearM": 60,
+   "wideDeg": 6,
+   "easeM": 80
   }
  ],
  "london": [

@@ -1,12 +1,12 @@
 // A gust that sweeps fallen leaves over the road: they lift from one bank, stream across the rider's way in waves and settle on the other. [central park treatment, 24 Dec 2026]
 //
-//   scene "leafGust": [{ "fromM", "toM", "count": 1500, "colors": ['#d98a2b', …], "mps": the wind across the road, 6.5 (minus: from the right) }]
-//   const G = new LeafGust(parent, list, { frameAt, heightAt, index, dist })      G.tick(dt, camera, light) · G.dispose()
+//   scene "leafWaves": [{ "fromM", "toM", "count": 1500, "colors": ['#d98a2b', …], "mps": the wind across the road, 6.5 (minus: from the right) }]
+//   const G = new LeafWaves(parent, list, { frameAt, heightAt, index, dist })      G.tick(dt, camera, light) · G.dispose()
 // Leaves live in a box that goes with the rider and wraps at its edges, so each keeps its place in the world. One draw, only in its stretch (eased over 50 m); off on Light. Silent.
 import * as THREE from '../../../../vendor/three.js';
 import { randomSequence } from '../core/random.js';
 
-export class LeafGust {
+export class LeafWaves {
   constructor(parent, list, { frameAt, index = null, dist = null }) {
     this.list = list; this.frameAt = frameAt; this.index = index; this.dist = dist; this.n = 0; this.s = NaN; const c = list[0] || {}, N = Math.round(Math.max(...list.map((q) => q.count || 1500), 1)), rand = randomSequence(2417), g = new THREE.InstancedBufferGeometry(), seed = new Float32Array(N * 4), tint = new Float32Array(N * 3), cols = (c.colors || ['#d98a2b', '#c4562a', '#e2b440']).map((h) => new THREE.Color(h));
     g.setIndex([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5]); g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, -.18, -.34, .10, .24, -.26, .06, .5, 0, -.04, .24, .26, .06, -.18, .34, .10], 3)); g.instanceCount = N;

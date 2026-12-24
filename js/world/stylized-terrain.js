@@ -3,6 +3,7 @@ import { randomSequence, smoothstep, vhash, vnoise } from './toolbox/core/random
 import { makeTreeCards } from './toolbox/vegetation/tree-cards.js';
 import { loadSceneryAssets } from './toolbox/packs/blender-kits.js';
 import { cityCourse, countryKey, soilOf } from './toolbox/region.js';   // [route polish 3]
+import { vineSlopes } from './toolbox/materials/vine-slopes.js';
 import { makeGroundMaterial, setGroundHandoff, makeSeaMaterial, makeLakeWaterMaterial, makeLakeMistMaterial, decorateSceneryMaterial } from './toolbox/materials/surfaces.js';
 import { scenePacks, PACK_META } from './toolbox/packs/index.js';
 import { normalizeScene, lifeKit } from './toolbox/scene-schema.js';
@@ -32,6 +33,7 @@ import { drain, due, runSlice } from './toolbox/core/jobs.js';   // [F30] built 
 import { CityScene } from './toolbox/city/city.js';
 import { ArchBridges } from './toolbox/structures/arch-bridges.js';
 import { Petals } from './toolbox/effects/petals.js';   // [japan]
+import { LeafStorm } from './toolbox/effects/leaf-storm.js';   // [ghisallo treatment]
 import { Aurora } from './toolbox/effects/aurora.js';   // [norway]
 import { HighwayTraffic } from './toolbox/life/traffic.js';
 import { CoastLife } from './toolbox/life/coast-life.js';
@@ -304,7 +306,7 @@ export class StylizedTerrain {
       this._fieldTex = tex;   // (freed in dispose())
       return { tex, box: [fr.x0, fr.z0, fr.cell] };
     })();
-    this.groundMaterial = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr(), { ...(this.config.rocks ? { rocks: this.rockUniforms = rockUniforms(this.config.rocks, this.qualityKey === 'low') } : {}), noCut, ...(fields ? { fields } : {}) });
+    this.groundMaterial = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr(), { ...(this.config.rocks ? { rocks: this.rockUniforms = rockUniforms(this.config.rocks, this.qualityKey === 'low') } : {}), noCut, ...(fields ? { fields } : {}), ...(this.config.vineTerraces && !this.config.engine2 ? { vines: this._vines = vineSlopes(this.config.vineTerraces, (la, lo) => this.proj.toLocal(la, lo)) } : {}) });
     if (countryKey(this.config)) this.groundMaterial.userData.shadeLift = .85;   // ([route polish, 18 Dec] baked-light.js)
     this._makeOcean();
     if (due()) yield;
@@ -361,6 +363,9 @@ export class StylizedTerrain {
     // [tokyo marquee, 19 Dec 2026] "cityBlocks": a modern city, every building from its own outline on the map (toolbox/city/city-blocks.js), in place of the front row, the building kit and the far city's boxes
     // [apostles treatment, 23 Dec 2026] white water thrown up by sea stacks and blowholes (toolbox/effects/swell-bursts.js)
     if (this.config.fanSmoke && this.landscape.frameAt) yield { wait: import('./toolbox/effects/fan-smoke.js').then((x) => (this._ownFx ||= []).push(new x.FanSmoke(this.group, this.config.fanSmoke, { frameAt: (s) => this.landscape.frameAt(s), heightAt: (a, b) => this.surfaceH?.(a, b) ?? this.landscape.heightAt(a, b), low: this.qualityKey === 'low' }))) };   // [flanders treatment, 24 Dec 2026] smoke from fans' torches
+    // [lofoten treatment, 24 Dec 2026] orcas along the shore; skiers' headlamps on a slope
+    if (this.config.seaPods && this.landscape.frameAt) yield { wait: import('./toolbox/life/sea-pod.js').then((x) => (this._ownFx ||= []).push(new x.SeaPods(this.group, this.config.seaPods, { frameAt: (s) => this.landscape.frameAt(s), heightAt: (a, b) => this.landscape.heightAt(a, b), where: (c) => { const h = this.index.nearest(c.x, c.z, 60); return h ? this.route.dist[h.i] : null; }, low: this.qualityKey === 'low' }))) };
+    if (this.config.slopeLights && this.landscape.frameAt) yield { wait: import('./toolbox/effects/slope-lights.js').then((x) => (this._ownFx ||= []).push(new x.SlopeLights(this.group, this.config.slopeLights, { frameAt: (s) => this.landscape.frameAt(s), heightAt: (a, b) => (this.drawnLand?.has(a, b) ? this.drawnLand.linAt(a, b) : this.landscape.heightAt(a, b)), where: (c) => { const h = this.index.nearest(c.x, c.z, 60); return h ? this.route.dist[h.i] : null; }, low: this.qualityKey === 'low' }))) };
     if (this.config.balloons && this.landscape.frameAt) yield { wait: import('./toolbox/effects/balloons.js').then((x) => { this.balloons = new x.Balloons(this.group, this.config.balloons, { frameAt: (s) => this.landscape.frameAt(s), heightAt: (x2, z2) => this.landscape.heightAt(x2, z2), low: this.qualityKey === 'low' }); }) };      // [uyuni treatment]
     if (this.config.swellBursts?.length && this.landscape.frameAt) { let X = null; yield { wait: import('./toolbox/effects/swell-bursts.js').then((x) => { X = x; }) }; this.swellBursts = new X.SwellBursts(this.group, this.config.swellBursts, { frameAt: (s) => this.landscape.frameAt(s), heightAt: (x, z) => this.surfaceH?.(x, z) ?? this.heightAt(x, z), low: this.qualityKey === 'low' }); (this._ownFx ||= []).push(this.swellBursts); }
     const CB = !this.city && this.footprintPlan && this.config.cityBlocks;
@@ -525,12 +530,12 @@ export class StylizedTerrain {
       // ([km18 perf, 13 Dec] placeLodM: the scene's LOD distances for its placed models; default kit-place PLACE_LOD_M)
       const surfaces = !!this.surfaceSheet || !!this.config.placeTrim && this.qualityKey !== 'low';   // (the models' surfaces: every country route, and [colombia 2] a scene that asks with placeTrim)
       if (surfaces && !this.surfaceSheet) installTrimSheet(this.renderer, this.qualityKey);
-      this.placed = placeKitAssets(this.routeKits, list, { heightAt: (x, z) => this.landscape.heightAt(x, z), glow: this.config.placeGlow ?? 1, trim: surfaces, ...(this.config.placeLodM ? { lodM: this.config.placeLodM } : {}) });
+      this.placed = placeKitAssets(this.routeKits, list, { heightAt: (x, z) => this.landscape.heightAt(x, z), glow: this.config.placeGlow ?? 1, trim: surfaces, ...(this.config.placeLodM ? { lodM: this.config.placeLodM } : {}), ...(this.config.placeReachM ? { reachM: this.config.placeReachM } : {}) });
       this.placed.group.name = 'Placed models (route kit)';
       // [silverton treatment, 23 Dec 2026] a railway and its train beside the road (toolbox/life/lineside-train.js), a dry creek's sand (toolbox/roadside/dry-creek.js); laidGround: what the engine keeps its land under
       if ((this.config.linesideTrain || this.config.dryCreeks || this.config.groundFlocks || this.config.herdSpots) && this.landscape.frameAt) { const o = { frameAt: (s) => this.landscape.frameAt(s), heightAt: (x, z) => this.landscape.heightAt(x, z), kits: this.routeKits, index: this.index, dist: this.route.dist, low: this.qualityKey === 'low' }; this.lineside = []; if (this.config.dryCreeks) yield { wait: import('./toolbox/roadside/dry-creek.js').then((x) => { this.lineside.push(new x.DryCreeks(this.group, this.config.dryCreeks, o)); }) }; if (this.config.linesideTrain) yield { wait: import('./toolbox/life/lineside-train.js').then((x) => { this.lineside.push(new x.LinesideTrain(this.group, this.config.linesideTrain, o)); }) }; if (this.config.groundFlocks) yield { wait: import('./toolbox/life/ground-flock.js').then((x) => { this.lineside.push(new x.GroundFlocks(this.group, this.config.groundFlocks, o)); }) }; if (this.config.herdSpots) yield { wait: import('./toolbox/life/herd-spots.js').then((x) => { this.lineside.push(new x.HerdSpots(this.group, this.config.herdSpots, { ...o, uTime: this.uniforms.uTime })); }) }; this.laidGround = this.lineside.flatMap((q) => q.laid || []); }
       // [central park treatment] geese off a water, leaves over the road
-      if ((this.config.skein || this.config.leafGust) && this.landscape.frameAt) { const o = { frameAt: (s) => this.landscape.frameAt(s), index: this.index, dist: this.route.dist, low: this.qualityKey === 'low' }; if (this.config.skein) yield { wait: import('./toolbox/life/skein.js').then((x) => { (this.lineside ||= []).push(new x.Skein(this.group, this.config.skein, o)); }) }; if (this.config.leafGust && !o.low) yield { wait: import('./toolbox/effects/leaf-gust.js').then((x) => { (this.lineside ||= []).push(new x.LeafGust(this.group, this.config.leafGust, o)); }) }; }
+      if ((this.config.skein || this.config.leafWaves) && this.landscape.frameAt) { const o = { frameAt: (s) => this.landscape.frameAt(s), index: this.index, dist: this.route.dist, low: this.qualityKey === 'low' }; if (this.config.skein) yield { wait: import('./toolbox/life/skein.js').then((x) => { (this.lineside ||= []).push(new x.Skein(this.group, this.config.skein, o)); }) }; if (this.config.leafWaves && !o.low) yield { wait: import('./toolbox/effects/leaf-waves.js').then((x) => { (this.lineside ||= []).push(new x.LeafWaves(this.group, this.config.leafWaves, o)); }) }; }
       if (this.config.roadsidePeople && this.landscape.frameAt) yield { wait: import('./toolbox/life/roadside-people.js').then((x) => { (this.lineside ||= []).push(new x.RoadsidePeople(this.group, this.config.roadsidePeople, { frameAt: (s) => this.landscape.frameAt(s), heightAt: (a, b) => this.landscape.heightAt(a, b), waterAt: this.landscape.waterLevelAt, near: (a, b, r) => this.index.nearest(a, b, r), uTime: this.uniforms.uTime, quality: this.qualityKey, land: () => this.drawnLand })); }) };      // [pico de águila treatment]
       if (this.config.gorgeRiver) yield { wait: import('./toolbox/landscape/gorge-river.js').then((x) => { const R = new x.GorgeRiver(this.group, this.config.gorgeRiver, { heightAt: (a, b) => this.landscape.heightAt(a, b), toLocal: (a, b) => this.proj.toLocal(a, b), uTime: this.uniforms.uTime, low: this.qualityKey === 'low' }); (this.lineside ||= []).push(R); this.laidGround = [...(this.laidGround || []), ...R.laid]; }) };      // [chicamocha treatment]
       // [atlantic treatment, 23 Dec 2026] boats in the swell, orcas, a lighthouse's lamp (toolbox/effects/afloat.js)
@@ -550,6 +555,7 @@ export class StylizedTerrain {
     if (this.landscape.real) this.bridges = new ArchBridges(this.group, this.landscape, this.uniforms);
     if (this.landscape.real && this.config.bridges?.some((b) => b.style === 'strait')) { let m = null; yield { wait: import('./toolbox/structures/strait-bridges.js').then((x) => { m = x; }) }; this.straitBridges = new m.StraitBridges(this.group, this.landscape, this.uniforms); }   // [japan]
     if (this.config.aurora) { this.aurora = new Aurora(this.group, this.config.aurora); this.aurora.setNight(this._night || 0); }   // [norway]
+    if (this.config.leafStorm) this.leafStorm = new LeafStorm(this.group, this.config.leafStorm, { quality: this.qualityKey, end: this.route.turnS || this.route.total, frameAt: (s, lat) => roadFrame(this.route, this.index, s, lat) });   // [ghisallo treatment]
     if (this.config.petals && this.qualityKey !== 'low') this.petals = new Petals(this.group, this.config.petals, this.qualityKey, this.streetLight);
     // life kit (toolbox/life): wildlife or coast life, by "life.kit" or the landform
     const life = lifeKit(this.config, this.landscape);
@@ -2062,6 +2068,7 @@ export class StylizedTerrain {
     if (this.lineside) for (const q of this.lineside) q.tick?.(dt, this.camera || camera);   // [silverton treatment]
     this.afloat?.tick(dt, (this.camera || camera)?.position);   // [atlantic treatment]
     if (this.petals) { const p = camera?.position || camera, hit = p && this.index.nearest(p.x, p.z, 60); this.petals.tick(dt, camera, hit ? this.route.dist[hit.i] : NaN); }   // [japan]
+    if (this.leafStorm) { const p = camera?.position || camera, hit = p && this.index.nearest(p.x, p.z, 60); this.leafStorm.tick(dt, camera, hit ? this.route.dist[hit.i] : NaN); }   // [ghisallo treatment]
     this.footprints?.step?.();   // [ascenso polish] the building kit's near detail, a slice a frame
     this.furniture?.tick(camera?.position ? camera : { position: camera });
     this.crags?.tick(camera);   // [shared rocks]
@@ -2108,7 +2115,7 @@ export class StylizedTerrain {
     for (const pool of Object.values(this.pools || {})) pool.dispose();
     this.farCards?.dispose();
     this.details?.dispose(); this.verge?.dispose(); this.paving?.dispose(); this.visitors?.dispose();
-    this.farCity?.dispose(); this.andenes?.dispose?.(); this.roadWalls?.dispose(); this.smallBirds?.dispose(); this.straitBridges?.dispose(); this.petals?.dispose(); this.aurora?.dispose();   // [ascenso polish]
+    this.farCity?.dispose(); this.andenes?.dispose?.(); this.roadWalls?.dispose(); this.smallBirds?.dispose(); this.straitBridges?.dispose(); this.petals?.dispose(); this.leafStorm?.dispose(); this.aurora?.dispose();   // [ascenso polish]
     this.city?.dispose(); this.subway?.dispose();
     this.landmarkGeometries.forEach((g) => g.dispose()); this.landmarkGeometries.clear();
     this.surf?.geometry.dispose(); this.surf?.material.dispose(); this.landmarks?.dispose(); this.shoreTexture?.dispose(); this.bridges?.dispose(); this.traffic?.dispose(); this.life?.dispose(); this.herds?.dispose(); this.mapLife?.dispose();
@@ -2123,7 +2130,7 @@ export class StylizedTerrain {
     if (this.shadowAsset) { this.shadowAsset.geometry.dispose(); this.shadowAsset.material.map.dispose(); this.shadowAsset.material.dispose(); }
     this.roadside?.children.forEach((m) => { m.geometry.dispose(); m.dispose(); });
     this.roadside?.children[0]?.material.dispose();
-    this.groundMaterial?.dispose(); this.kit?.dispose();
+    this._vines?.texture.dispose(); this.groundMaterial?.dispose(); this.kit?.dispose();
     this.patches.clear(); this.scatter.clear(); this.cover.clear();
   }
 }
