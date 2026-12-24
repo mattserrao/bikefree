@@ -44,15 +44,15 @@ test('only the Atlantic Road asks for them (Lofoten for the shore rocks, Amalfi 
   for (const q of S.swellBursts) assert.ok(q.everyS >= 2 * Math.sqrt(2 * q.highM / 7.5) + .6 && Math.abs(q.right) > 9, JSON.stringify(q)); const kit = read('models/atlantic/coast.json').assets; for (const q of S.afloat) if (q.asset) assert.ok(kit[q.asset], q.asset);
 });
 
-test('the guardrail joins only where asked; the road past the finish is kept by the engine for the routes that ask (this one, Torres del Paine, Linn Cove)', () => {
+test('the guardrail joins only where asked; the road past the finish is kept by the engine for the routes that ask (this one, Torres del Paine, Linn Cove, Hunza)', () => {
   const S = JSON.parse(readFileSync(new URL('../routes/scenes/atlantic.json', import.meta.url))), src = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
   assert.ok(S.mountainRoad.guardwalls.every((g) => g.joined)); assert.ok(S.afloat.filter((q) => q.kind === 'rotor').length >= 3);
-  assert.match(src('js/world/toolbox/structures/mountain-road.js'), /whole \|\| c\.joined \? step/); assert.equal((src('js/engine/routes.js').match(/roadOn: true/g) || []).length, 3);
+  assert.match(src('js/world/toolbox/structures/mountain-road.js'), /whole \|\| c\.joined \? step/); assert.equal((src('js/engine/routes.js').match(/roadOn: true/g) || []).length, 4);
 });
 
 test('the soft verge, the quiet names and the herds\' reach are off unless a route asks', () => {
   const src = (f) => readFileSync(new URL('../js/engine/' + f, import.meta.url), 'utf8');
   assert.match(src('ground.js'), /o\.softVerge \?/); assert.match(src('adopt.js'), /own\?\.quiet\?\.test/); assert.match(src('props.js'), /own\?\.herdM/);
-  for (const [k, n] of [['softVerge:', 8], ['quiet:', 1]]) assert.equal(src('routes.js').split(k).length - 1, n, k);      // (softVerge: amalfi, atlantic, castillo, chalten, denali, lavaux, siena, linncove)
+  for (const [k, n] of [['softVerge:', 9], ['quiet:', 1]]) assert.equal(src('routes.js').split(k).length - 1, n, k);      // (softVerge: amalfi, atlantic, castillo, chalten, denali, lavaux, siena, linncove, hunza)
   assert.deepEqual(src('routes.js').split('\n').filter((l) => l.includes('herdM:')).map((l) => l.trim().split(':')[0]), ['atlantic', 'chicamocha']);      // (the routes that asked)
 });
