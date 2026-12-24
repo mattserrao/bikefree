@@ -4149,7 +4149,7 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.61.0 — Alto de Letras, the Pittsburgh treatment (branch `treat-letras-test`, 24 Dec)
+## v1.62.0 — Alto de Letras, the Pittsburgh treatment (branch `treat-letras-test`, 24 Dec)
 One session, one review agent (18/30 before its fixes). Scripts: `tools/letras/` (ground, cover, kit, light, forest, moor, events, life), models `models/letras/`.
 - [x] Something small all along the climb: farms, stalls, mules, look-outs, five waterfalls at the road, a bridge over a real ravine, a tarn; coffee slopes below, cloud forest from km 20, then the open moor with silver and gold grass and frailejones
 - [x] Out of the fog above a sea of cloud (km 33–35), the Ruiz raised and in view; one arch at the top and an inn beyond the line
@@ -4157,6 +4157,14 @@ One session, one review agent (18/30 before its fixes). Scripts: `tools/letras/`
 - [x] Shared, only where a route asks: moor trees and grass (`js/engine/paramo-trees.js`, `paramo-grass.js`), `tidy` and `gaps` for guardrails, `joined` for bridges, `nearGround` for `cloudSea`, `ground.gully`, `under.woodyTopM`; routes built from Letras's scene now read `tools/letras/template.json`
 - [ ] Left: the forest at km 25–28 looks alike, a thin crowd in Mesones, ragged gravel edges at km 24.3 and 26.8. Never checked: real frame rate, motion, a real phone
 - [ ] Shared faults found: `ride_check` doesn't see tree rows or old-town houses; pictures after a jump can miss the undergrowth; far grass slopes on other routes can show bands (`ground.ledge`)
+## v1.61.0 — Sydney, the Pittsburgh treatment (branch `treat-sydney-test`, 24 Dec)
+**Accepted by the owner on 24 Dec 2026.** Gold evening light at the start, blue hour from the bridge on, harbour lights and fireworks at the finish.
+- [x] Fronts of its own: a kit of Rocks houses (`models/town/town-rk.json`, terraces with iron lace, bond and wool stores, wharf sheds), St Mary's Cathedral, the Town Hall, the art gallery, a glasshouse, a bandstand, the observatory, a quay along the cove
+- [x] The Domain in four parts: jacarandas, the bay, rock ledges, palms; fruit bats over the road; cockatoos; a ferry under the bridge
+- [x] Fireworks off the Harbour Bridge from km 13.4; the finish looks at the Opera House over an open cove
+- [x] Toolbox, all off unless a scene asks: `eveningFlight`; `fireworks.from/high/sizeK/during`; `avenue.apartM/openEnd`; `oldTown.dressed` and stretch `even`; `tools/pack_town.py` (house kits stored without loss at a third of their zipped size); `kinds-australia.js`; `jacarandablue`
+- Review agent 17/30 before its fixes; own score 28/30 after them. 233 → 155 draws, 1.38 → 0.94 M triangles on average; new download 1.2 MB zipped
+- Left: phones show the jacarandas as green trees; rain turns the evening into day (shared fault); frame rate and motion not checked
 
 ## v1.60.0 — Milford Road, the Pittsburgh treatment (branch `treat-milford-test`, 24 Dec)
 
