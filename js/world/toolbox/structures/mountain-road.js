@@ -15,6 +15,7 @@ import * as THREE from '../../../../vendor/three.js';
 import { hewnTunnel, hewnFace, hewnFrame } from './hewn-tunnel.js';
 import { openGallery } from './open-gallery.js';
 import { snowBanks } from '../roadside/snow-banks.js';
+import { snowWalls, otherLegs } from '../roadside/snow-walls.js';
 import { randomSequence, smoothstep } from '../core/random.js';
 import { Builder, M, blob, box } from '../core/model-builder.js';
 import { decorateSceneryMaterial } from '../materials/surfaces.js';
@@ -90,12 +91,16 @@ export class MountainRoad {
     if (built.pos.length) this._mesh(built.build(), 'Lodges and visitor centres');
     this._islandTrees();
     if (this.cfg.ploughed) this._ploughed(this.cfg.ploughed);
+    if (this.cfg.snowWalls) this._snowWalls(this.cfg.snowWalls);
   }
   /** [lofoten treatment] the plough's banks (roadside/snow-banks.js), open at galleries, bridges and house fronts */
   _ploughed(c) {
     const gaps = [...(c.skip || []).map(([a, b, side]) => [a, b, side === 'left' ? -1 : side === 'right' ? 1 : 0]), ...this.tunnels.map((t) => [t.fromM - 3, t.toM + 3, 0]), ...(this.config.bridges || []).map((b) => [b.fromM - 5, b.toM + 5, 0])], B = snowBanks(this, c, this.oneWay - 1, gaps);
     for (const m of B.meshes) { this.group.add(m); (this.wallChunks ||= []).push(m); } this.disposables.push(B.material, ...B.geometries);
   }
+
+  /** [glockner treatment] walls of cut snow (roadside/snow-walls.js) */
+  _snowWalls(c) { const B = snowWalls(this, c, this.oneWay - 1, otherLegs(this, c.fromM || 0, this.oneWay - 1)); for (const m of B.meshes) { this.group.add(m); (this.wallChunks ||= []).push(m); } this.disposables.push(B.material, ...B.geometries); }
 
   // ---- helpers ----
   F(s) { return this.L.frameAt(Math.max(0, Math.min(this.oneWay - .5, s))); }
