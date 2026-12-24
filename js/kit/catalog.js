@@ -214,6 +214,8 @@ export const KIT_ITEMS = [
   { id: 'socks-serpentine', slot: 'socks', name: "Serpentine", how: 'Climb the twenty-five hairpins from Kotor', unlock: [{ type: 'achievement', ids: ['kotor-climb'] }], color: '#1f4f7a' },
   { id: 'jersey-sailcloth', slot: 'jersey', name: "Sailcloth", how: 'Finish on Bacon Hill', unlock: [{ type: 'achievement', ids: ['skaneateles-stage'] }], a: '#f2efe6', b: '#1f4f8a', p: '#c8322a', pattern: 'sash' },
   { id: 'socks-chicory', slot: 'socks', name: "Chicory", how: 'Climb Nunnery Road on Skaneateles Lake', unlock: [{ type: 'achievement', ids: ['skaneateles-climb'] }], color: '#5f7fd0' },
+  { id: 'jersey-towpath', slot: 'jersey', name: "Towpath", how: 'Finish on the hilltop in Camillus Forest', unlock: [{ type: 'achievement', ids: ['eriecanal-stage'] }], a: '#c8642a', b: '#2f4a3a', p: '#e8b84a', pattern: 'sash' },
+  { id: 'socks-maple', slot: 'socks', name: "Sugar maple", how: 'Climb the forest trail on the Erie Canal route', unlock: [{ type: 'achievement', ids: ['eriecanal-climb'] }], color: '#c8502a' },
   { id: 'jersey-offmap', slot: 'jersey', name: "Off the map", how: 'Ride all six far places', unlock: [{ type: 'achievement', ids: ['general-region-w2'] }], a: '#22303a', b: '#e0b45a', p: '#1f8f9a', pattern: 'hoops' },
   // ---------- jerseys: Morocco ([morocco, 17 Dec] one for each route, one for all four; the star tiling is invented, in blue, green and saffron)
   { id: 'jersey-erg', slot: 'jersey', name: 'Erg Chebbi', how: 'Finish at Merzouga', unlock: [{ type: 'achievement', ids: ['merzouga-stage'] }],

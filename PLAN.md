@@ -4149,6 +4149,55 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.84.0 — Tokyo, the Pittsburgh treatment (branch `treat-tokyo-test`, 24 Dec)
+- [x] Accepted by the owner, 24 Dec, after two rounds. Review agent: 17, then 25 of 30 (the second review at his go-ahead)
+- [x] One wet road that mirrors every sign and lamp; the junctions by the moat as city squares; no car among the race's people; the evening stays an evening in the rain
+- [x] An old town on festival night in place of the offices' street (km 1.5–2.2): wooden houses, stalls, a dancers' square, a lit pagoda, lanterns rising into the sky
+- [x] The clock tower as a gate over the street just past the line; a bamboo grove (km 6.1–6.4); a bullet train over the street, a petal storm; the castle keep larger
+- [x] New parts, off unless asked: `cityBlocks.mirror`, `petals.storm`, `skyLanterns`, `streetPeople.here` / `hereLook` / `kerbM`, `raceDay.hats` and `crowd[].tops`, `cityBlocks.spreadNames`; in `routes.js` `keep`, `rainLook`
+- [ ] Left: a dark bank at km 5.05–5.45 right, a taxi rank at km 1.4, an ordinary boulevard at km 2.4–2.7; frame rate, motion and real phones not checked
+
+## v1.83.0 — Denali Park Road, the Pittsburgh treatment (branch `treat-denali-test`, 24 Dec)
+- [x] Accepted by the owner, 24 Dec. Review agent: 18, then 24, then 24 of 30 (three reviews, two of them at his request)
+- [x] Wide gravel rivers in many channels at the Teklanika, the East Fork and under Polychrome; soft edges on the coloured slopes; a loose gravel road that runs on past the finish
+- [x] Denali broad and white at km 17.4, 20 and the finish; a caribou herd crosses the road as it comes out of cloud; moose, bears, white sheep, a wolf, all with fur
+- [x] New parts, off unless asked: `braids`, `summitCloud`, `herdCrossing`, northern animals; in `routes.js` `seat`, `roadPast`, `softVerge: 'fine'`, `gravelPads`, `road.loose`
+- [ ] Left: km 9.4–13.5 changes little, wolf and moose are plain close up, the rider's shadow smears (shared), frame rate, motion and real phones not checked
+
+## v1.82.0 — the CNY and Skaneateles free-ride maps are gone (branch `retire-ny-grids-test`, 24 Dec)
+- [x] Owner, 24 Dec: the routes Erie Canal and Skaneateles Lake take their place. Both maps, their 24 rides, segments, pictures and build steps are out; Côte des Brumes and Out West stay as they were
+- [x] Earned achievements stay with who earned them; old rides count for the new routes; a scenery choice or a tour stage on an old map opens the new route
+- [x] The Upstate NY tour: Towpath Time Trial, Erie Canal, Skaneateles Lake
+- [ ] Shared code only CNY used (the old-growth forest, its aqueduct and canal store models) goes with Out West, in one clean-up
+## v1.81.0 — Athens, the Pittsburgh treatment (branch `treat-athens-test`, 24 Dec)
+- [x] Marathon to Athens in one ride from a clear afternoon to the blue hour: the sun down behind the avenues, floodlights on the Acropolis, torches on the last street, fireworks when a race is finished
+- [x] The Acropolis and Lycabettus larger and in the clear; an avenue of two carriageways with a planted strip and standing traffic (km 31–38.5); pavements, garden walls and gates before every village house
+- [x] Own things: Greek blocks of flats and boards (`toolbox/city/kinds-greece.js`), a bay at the sea road, a dig and a wine-grower at Pikermi, an open-air cinema, the stadium with a seated crowd (`tools/athens/`, `models/athens/`)
+- [x] Toolbox: `cityBlocks.leave` and `far.tileM`, `raceDay.crowd[].yAbs`, the clipped street tree `neratzi`. Draws 202 to 174, triangles 1.6 to 1.3 M on average
+- [ ] Ride it on the Mac and a phone: frame rate, motion; km 26.9 and 41.6 are a little over the drawing limit; phones have no evening light
+
+## v1.80.0 — Erie Canal, first pass (branch `erie-canal-test`, 24 Dec)
+- [x] The route that takes the CNY grid map's place: 24.0 km in October colour from Camillus along the towpath, over the farm hills by Warners, past the Nine Mile Creek Aqueduct and up through Camillus Forest
+- [x] Toolbox: scene "streams" can be a canal (`levelM`, `mirror`, `leaves`, `roadKeepM`): level, still, dark water with leaves along its banks
+- [x] The aqueduct, the canal store, a footbridge and trail boards (`tools/blender/fingerlakes/`), two climbs, achievements, a jersey and socks; stage 2 of the Upstate NY tour
+- [ ] The CNY and Skaneateles grid maps go once this is accepted
+## v1.79.0 — Lavaux, the Pittsburgh treatment (branch `treat-lavaux-test`, 24 Dec)
+The owner's choices: gold to sunset, sights larger and closer, two dense centres, fireworks at the finish. Built by `tools/lavaux/` (called at the end of `lavaux()` in `tools/alps_scenes.py`).
+- **Towns:** Montreux and Vevey as streets with quays, La Tour-de-Peilz, Cully, Lutry, Saint-Saphorin and Ouchy; 14 clean house models (`models/town/town-lm.json`); villas between them, each stretch with its own trees, garden edge and sight.
+- **Sights:** a new, larger Chillon at the start; terraces a third taller, painted at any distance, with rows of vines beside the road; Glérolles; Ouchy's castle on an island, with fireworks mirrored in the lake.
+- **Small finds:** paddle steamer, merry-go-rounds, rack trains, wine tables, great barrels.
+- **Toolbox, off unless a scene asks:** `vineTerraces` (`js/engine/vine-terraces.js`, `materials/vine-slopes.js` for phones), `cityBlocks` kinds `ch-*` (`city/kinds-leman.js`), `fireworks` keys `salvo`, `sparkK`, `waterM`, `oldTown.stretches[].kerb: false` around lone houses.
+- Review agent 19/30 before its fixes; self-scored 28/30 after them and one more round.
+
+## v1.78.0 — Lofoten, the Pittsburgh treatment (branch `treat-lofoten-test`, 24 Dec)
+
+Owner: an aurora surge at Hamnøy, Hamnøy bigger and closer with a taller peak behind, all four galleries open, orcas, an arctic fox, aurora photographers and skiers with headlamps. Accepted 24 Dec.
+
+- [x] Winter on everything: snow on every roof, ploughed banks, soft snow over the road's edge, warm clothes; no hedges, turf roofs or sheep. Lit windows through Hamnøy and Reine. The floating cabin at km 5.0 stands on the shore.
+- [x] The galleries at km 16.0–17.6 are open to the sea. Rock steps with frozen water, avalanche fences, about 40 plain map blocks gone, no "MÅL" arch at km 23.2, no camera turns at Olstind and Reinebringen (they missed the peaks). All in `tools/lofoten/`, `models/lofoten/`.
+- [x] Off unless a scene asks: `mountainRoad.tunnels[].open`, `mountainRoad.ploughed`, `seaPods`, `slopeLights`, `homes.snow`/`lit`/`without`/`core`, `buildingKit.litShare`; in routes.js `road.snowy`, `ground.snowy`, `look.aurora`.
+- [ ] Left: open sea and no peak ahead at km 24.6, km 0.9–2 is quiet, km 24.9 is exactly at the limit of 300 draws. Never checked: real frame rate, motion, a real phone. Review 20/30 before its fixes, self-scored 26/30 after.
+
 ## v1.77.0 — Ghisallo, the Pittsburgh treatment (branch `treat-ghisallo-test`, 24 Dec)
 - [x] An October afternoon in low gold sun with mist on the lake: a wooded far shore with villages and bell towers, streets that close in at km 3.1 and stay narrow to km 4.6, a storm of leaves through the hairpins (km 6.4–7.2), the chapel at the finish with the lake behind it
 - [x] Faults gone: the bare far shore, the villa on concrete (km 1.6), empty paving at km 3.5–4.7, the broken wall at km 6.4; walls are laid end to end on the drawn road (`tools/ghisallo/`, `models/ghisallo/`)

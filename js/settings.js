@@ -87,6 +87,8 @@ export function loadSettings() {
     // [1.4.0] the velodrome is the workouts' and the FTP test's home: the old default scenery (Going-to-the-Sun) moves there
     // once; a choice made after that is kept
     if (s.scenery === 'builtin-graph-pgh' || s.scenery === 'builtin-park-pghchristmas') s.scenery = 'builtin-park-pghoakland';   // [pittsburgh, 21 Dec 2026]
+    if (/^builtin-graph-cny\b/.test(s.scenery)) s.scenery = 'builtin-park-eriecanal';   // [grid replacements, 24 Dec 2026]
+    if (/^builtin-graph-skan\b/.test(s.scenery)) s.scenery = 'builtin-park-skaneateles';
     if (s.scenery === 'builtin-graph-nyc') s.scenery = 'builtin-park-centralpark';   // [central park, 19 Dec 2026]
     if (!s.veloHome) { if (s.scenery === 'builtin-park-goingtothesun') s.scenery = 'builtin-velodrome'; s.veloHome = true; }
     if (s.worldQuality === 'ultra') s.worldQuality = 'high';   // [visual rework, 6 Dec] Ultra folded into High (its PBR trims and look are High's now)

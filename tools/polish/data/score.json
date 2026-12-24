@@ -1816,6 +1816,56 @@
    ]
   },
   {
+   "id": "lavaux",
+   "name": "Lavaux",
+   "place": "Vaud, Switzerland",
+   "kits": [
+    "models/alpen/lavaux.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 47,
+    "landmarks": 13,
+    "textured": 0,
+    "looks": 83,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 35,
+   "km": 28.7,
+   "full": 0.9059233449477352,
+   "longest": 700.0,
+   "fresh": 0.32752613240418116,
+   "stale": 4600.0,
+   "landmarks": 1.0467571095455614,
+   "landmarkGap": 13850.0,
+   "buildings": 2218,
+   "textured": 0.0,
+   "looks": 5,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     23150.0,
+     4600.0
+    ],
+    [
+     14800.0,
+     2800.0
+    ],
+    [
+     6350.0,
+     2600.0
+    ]
+   ],
+   "landmarkAt": [
+    0.0,
+    14050.0,
+    19950.0
+   ]
+  },
+  {
    "id": "goingtothesun",
    "name": "Going-to-the-Sun Road",
    "place": "glacier-alpine",
@@ -3284,43 +3334,44 @@
    "name": "Lofoten",
    "place": "Nordland, Norway",
    "kits": [
-    "models/norge/lofoten.json"
+    "models/norge/lofoten.json",
+    "models/lofoten/finds.json"
    ],
    "score": {
     "full": 100,
-    "fresh": 90,
+    "fresh": 100,
     "landmarks": 40,
-    "textured": 68,
+    "textured": 59,
     "looks": 100,
     "life": 0,
     "moving": 0
    },
    "data": 57,
    "km": 25.1,
-   "full": 0.974155069582505,
-   "longest": 200.0,
-   "fresh": 0.6262425447316103,
-   "stale": 1800.0,
+   "full": 0.9920477137176938,
+   "longest": 100.0,
+   "fresh": 0.7654075546719682,
+   "stale": 1450.0,
    "landmarks": 3.184487030475624,
    "landmarkGap": 5850.0,
-   "buildings": 781,
-   "textured": 0.6767551264858366,
-   "looks": 11,
+   "buildings": 802,
+   "textured": 0.5896776175160945,
+   "looks": 15,
    "life": 0.0,
    "moving": 0.0,
    "emptyAt": [],
    "staleAt": [
     [
-     7600.0,
-     1800.0
+     10700.0,
+     1450.0
     ],
     [
      16500.0,
-     1350.0
+     1250.0
     ],
     [
-     10700.0,
-     1250.0
+     7600.0,
+     950.0
     ]
    ],
    "landmarkAt": [
@@ -3438,58 +3489,6 @@
     14350.0,
     15850.0,
     16300.0
-   ]
-  },
-  {
-   "id": "lavaux",
-   "name": "Lavaux",
-   "place": "Vaud, Switzerland",
-   "kits": [
-    "models/alpen/lavaux.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 88,
-    "landmarks": 22,
-    "textured": 96,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 58,
-   "km": 28.7,
-   "full": 0.9790940766550522,
-   "longest": 500.0,
-   "fresh": 0.60801393728223,
-   "stale": 2400.0,
-   "landmarks": 1.7445951825759356,
-   "landmarkGap": 10200.0,
-   "buildings": 3764,
-   "textured": 0.9578754716320823,
-   "looks": 10,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     6350.0,
-     2400.0
-    ],
-    [
-     14800.0,
-     2350.0
-    ],
-    [
-     26050.0,
-     1550.0
-    ]
-   ],
-   "landmarkAt": [
-    50.0,
-    3550.0,
-    14050.0,
-    19950.0,
-    28300.0
    ]
   },
   {
@@ -4863,52 +4862,6 @@
    ]
   },
   {
-   "id": "castillo",
-   "name": "Cerro Castillo",
-   "place": "Aysén, Chile",
-   "kits": [
-    "models/austral/castillo.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 100,
-    "landmarks": 56,
-    "textured": 100,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 65,
-   "km": 15.7,
-   "full": 1.0,
-   "longest": 0,
-   "fresh": 0.697452229299363,
-   "stale": 2200.0,
-   "landmarks": 4.466808557622285,
-   "landmarkGap": 4300.0,
-   "buildings": 186,
-   "textured": 1.0,
-   "looks": 15,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     11800.0,
-     2200.0
-    ]
-   ],
-   "landmarkAt": [
-    0.0,
-    1400.0,
-    2300.0,
-    4300.0,
-    5150.0,
-    7050.0,
-    11050.0
-   ]
-  },
-  {
    "id": "capepoint",
    "name": "Cape Point",
    "place": "Western Cape, South Africa",
@@ -5009,6 +4962,48 @@
    ],
    "landmarkAt": [
     0.0
+   ]
+  },
+  {
+   "id": "castillo",
+   "name": "Cerro Castillo",
+   "place": "Aysén, Chile",
+   "kits": [
+    "models/austral/castillo.json",
+    "models/castillo/castillo.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 100,
+    "landmarks": 56,
+    "textured": 86,
+    "looks": 100,
+    "life": 26,
+    "moving": 0
+   },
+   "data": 67,
+   "km": 15.7,
+   "full": 0.9840764331210191,
+   "longest": 150.0,
+   "fresh": 0.8375796178343949,
+   "stale": 700.0,
+   "landmarks": 4.466808557622285,
+   "landmarkGap": 3650.0,
+   "buildings": 182,
+   "textured": 0.8550750825723914,
+   "looks": 20,
+   "life": 0.01910828025477707,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [],
+   "landmarkAt": [
+    400.0,
+    4300.0,
+    5050.0,
+    7450.0,
+    9750.0,
+    13200.0,
+    14600.0
    ]
   },
   {
@@ -5272,6 +5267,72 @@
     ]
    ],
    "landmarkAt": []
+  },
+  {
+   "id": "eriecanal",
+   "name": "Erie Canal",
+   "place": "New York, United States",
+   "kits": [
+    "models/fingerlakes/erie.json",
+    "models/vehicles/style.json",
+    "models/life/boats.json"
+   ],
+   "score": {
+    "full": 94,
+    "fresh": 62,
+    "landmarks": 21,
+    "textured": 99,
+    "looks": 83,
+    "life": 100,
+    "moving": 25
+   },
+   "data": 69,
+   "km": 24.0,
+   "full": 0.735966735966736,
+   "longest": 1350.0,
+   "fresh": 0.4303534303534304,
+   "stale": 3650.0,
+   "landmarks": 1.664031170516299,
+   "landmarkGap": 14900.0,
+   "buildings": 795,
+   "textured": 0.9854498537001979,
+   "looks": 5,
+   "life": 0.07276507276507277,
+   "moving": 0.037422037422037424,
+   "emptyAt": [
+    [
+     3750.0,
+     1350.0
+    ],
+    [
+     17350.0,
+     1250.0
+    ],
+    [
+     19350.0,
+     1150.0
+    ]
+   ],
+   "staleAt": [
+    [
+     11850.0,
+     3650.0
+    ],
+    [
+     6800.0,
+     3500.0
+    ],
+    [
+     22150.0,
+     1500.0
+    ]
+   ],
+   "landmarkAt": [
+    1800.0,
+    16950.0,
+    18750.0,
+    20550.0
+   ]
   },
   {
    "id": "roubaix",
@@ -5768,46 +5829,6 @@
     20250.0,
     21100.0,
     25100.0
-   ]
-  },
-  {
-   "id": "ghisallo",
-   "name": "Ghisallo",
-   "place": "Lago di Como, Lombardy, Italy",
-   "kits": [
-    "models/italia/kit.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 84,
-    "landmarks": 9,
-    "textured": 97,
-    "looks": 83,
-    "life": 97,
-    "moving": 47
-   },
-   "data": 74,
-   "km": 13.5,
-   "full": 0.9518518518518518,
-   "longest": 650.0,
-   "fresh": 0.5851851851851851,
-   "stale": 1500.0,
-   "landmarks": 0.7433813465794497,
-   "landmarkGap": 13350.0,
-   "buildings": 979,
-   "textured": 0.9730993210040304,
-   "looks": 5,
-   "life": 0.07037037037037037,
-   "moving": 0.07037037037037037,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     7450.0,
-     1500.0
-    ]
-   ],
-   "landmarkAt": [
-    13350.0
    ]
   },
   {
@@ -6414,6 +6435,57 @@
     17150.0,
     17500.0,
     19000.0
+   ]
+  },
+  {
+   "id": "ghisallo",
+   "name": "Ghisallo",
+   "place": "Lago di Como, Lombardy, Italy",
+   "kits": [
+    "models/italia/kit.json",
+    "models/ghisallo/shore.json",
+    "models/ghisallo/lario.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 92,
+    "landmarks": 56,
+    "textured": 95,
+    "looks": 100,
+    "life": 97,
+    "moving": 47
+   },
+   "data": 84,
+   "km": 13.5,
+   "full": 0.9518518518518518,
+   "longest": 650.0,
+   "fresh": 0.6370370370370371,
+   "stale": 1300.0,
+   "landmarks": 4.460288079476698,
+   "landmarkGap": 3900.0,
+   "buildings": 984,
+   "textured": 0.9502795570099466,
+   "looks": 9,
+   "life": 0.07037037037037037,
+   "moving": 0.07037037037037037,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     6350.0,
+     1300.0
+    ],
+    [
+     4150.0,
+     1150.0
+    ]
+   ],
+   "landmarkAt": [
+    1500.0,
+    2800.0,
+    4850.0,
+    7650.0,
+    9100.0,
+    13300.0
    ]
   },
   {

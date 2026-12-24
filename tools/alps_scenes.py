@@ -16,7 +16,7 @@ It stands on tools/italy_scenes.py's Alpine base (the "alps" pack) and the Norwa
   npm run routes:build
 Distances (atM) are metres along the built GPX; places read off OSM (17 Dec 2026).
 """
-import math, os, random, sys
+import importlib, math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import italy_scenes as I
 import newzealand_scenes as N
@@ -242,7 +242,10 @@ def lavaux():
     P += parked(R, [(m, R.choice(('left', 'right'))) for m in (140, 1700, 2300, 3600, 4400, 5100, 6100, 6900, 7700, 8500, 9200, 10500, 11900, SAP - 200, SAP + 160, 17300, CUL - 300, CUL + 260, 22400, 24600, 25400, 26200, 26900)], kinds=('al_bil', 'al_bilb'))
     S['life'] = {'kit': 'wildlife', 'name': 'Léman', 'ravens': 2, 'eagles': 0, 'gulls': 8, 'moments': []}
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'bearingDeg': 165, 'side': 'left', 'pushM': 8, 'liftM': 9, 'pitchDeg': 2, 'arcM': 8, 'arcUpM': 4}
-    S['preview'] = {'positionM': 17000, 'camera': 'chase'}; return S
+    S['preview'] = {'positionM': 17000, 'camera': 'chase'}
+    from lavaux import LEN, life as LV; LV.street(S); api = {'END': int(LEN), 'FIN': FIN, 'ROOT': os.path.dirname(os.path.dirname(os.path.abspath(__file__)))}      # [lavaux treatment, 24 Dec 2026] tools/lavaux/
+    for part in ('light', 'towns', 'vines', 'sights', 'life'): importlib.import_module(f'lavaux.{part}').apply(S, api)
+    return S
 
 
 SCENES = {'tremola': tremola, 'furka': furka, 'glockner': glockner, 'lavaux': lavaux}

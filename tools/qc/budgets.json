@@ -14,10 +14,6 @@
    "heapMB": 600
   }
  },
- "skan": {
-  "calls": 600,
-  "triangles": 3000000
- },
  "endless": {
   "calls": 600,
   "triangles": 3000000

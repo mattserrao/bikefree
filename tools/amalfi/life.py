@@ -29,9 +29,10 @@ def apply(S, api):
     if not os.environ.get('BIKEFREE_OFFLINE') or not os.path.exists(p): json.dump(lights(), open(p, 'w'), separators=(',', ':'))
     S['coastLights'] = {'fromM': 20400, 'fullM': 22900, 'points': json.load(open(p)), 'sizeM': .8, 'k': 1.5}
     S['niches'] = [{'atM': q['atM'], 'side': q['side'], 'halfM': 12.6, 'deepM': 21.5} for q in P if q['asset'].startswith('am_villa')]
+    S['oldTown']['stretches'][-1]['gaps'] = [[23008, 23062, 'left']]      # (open towards the gulf at the finish)
     # the finish looks over Ravello's garden to the gulf: the terrace stands below the last houses, a wedding on it
     v, br = towns.VIEW; at = lambda d, a=0.: (lambda la, lo, t: (round(la + math.cos(t) * d / W.R, 7), round(lo + math.sin(t) * d / W.KX, 7)))(*W.at(v), math.radians(br + a)); floor = round(W.ele(v) - 1.5, 1)
     P += [pinned('am_rufolo', *at(60), br, yAbs=floor, keep=True), pinned('am_sposi', *at(56.5), br + 180, yAbs=floor + .05, keep=True)]; S['placeReachM'] = {**S['placeReachM'], 'am_rufolo': 2500}
-    S['finishView'].update(bearingDeg=br, liftM=19, pitchDeg=11, pushM=14)
+    S['finishView'].update(bearingDeg=br, liftM=19, pitchDeg=-8, pushM=14)
     S['weather'] = {**S['weather'], 'labels': {'clear': 'Gold, then sunset over the gulf', 'clouds': 'Clouds off the sea', 'rain': 'A wet classic'}}
     S['description'] = 'The coast road that hangs over the sea, ridden into the evening. Out of Positano’s stacked pastel houses, along the cliffs past Praiano and its watchtowers, over the bridge of the Fiordo di Furore while the divers leap, and down into Amalfi under its cathedral. Then the climb: through Atrani’s one square and up the valley in lemon terraces to Ravello, as the sun goes down and the lights come on along the gulf.'
