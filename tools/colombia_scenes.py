@@ -381,7 +381,11 @@ def true_metres(rid, S):
     for b in S['boards']:
         if b.get('lines'): b['lines'] = [x.replace(f'{(len(F) - 1) / 100:.1f} km', f'{t[-1] / 1000:.1f} km') for x in b['lines']]
     return S
-def main(): I.SCENES = {k: (lambda k=k, f=f: true_metres(k, f())) for k, f in SCENES.items()}; I.main()
+def own(rid, S):
+    """[cartagena treatment, 23 Dec 2026] a route's own parts (tools/<id>/), last, in the metres the app reads"""
+    if rid == 'cartagena': import cartagena as C; C.apply(S)
+    return S
+def main(): I.SCENES = {k: (lambda k=k, f=f: own(k, true_metres(k, f()))) for k, f in SCENES.items()}; I.main()
 
 
 if __name__ == '__main__': main()
