@@ -8,13 +8,13 @@ export const RAIN_KINDS = {
   polebeech: ['layered', 17, 3.5, [.066, .118, .034]],      // a young one, reaching for the light
   hillbeech: ['layered', 11.5, 4.0, [.070, .104, .036]],    // mountain beech: lower and broader
   rimutree: ['weeping', 29, 4.7, [.092, .118, .034]],       // a conifer of hanging, bronze-green strings
-  underwood: ['thicket', 5.2, 2.7, [.040, .076, .022]],     // what fills the forest below the crowns
+  underwood: ['thicket', 4.3, 2.2, [.040, .076, .022]],     // what fills the forest below the crowns
   tallfern: ['softfern', 6.6, 3.7, [.090, .190, .042]],     // the tree fern of the gullies (gum-trees.js softfern, grown)
 };
 export const RAIN_CROWNS = {
-  layered: { bare: .27, env: (t) => (.50 + .58 * Math.sin(Math.PI * (.12 + .74 * t)) ** .8) * (.84 + .20 * Math.sin(t * 21)), clumps: 27, per: 42, spray: 'small', size: .30, bend: .085, trunk: .0205, flat: .40 },
-  weeping: { bare: .24, env: (t) => 1.02 - .66 * t ** 1.15, clumps: 26, per: 38, spray: 'long', size: .30, bend: .035, trunk: .0165, flat: .95, weep: 1 },
-  thicket: { bare: .06, env: (t) => Math.sin(Math.PI * (.24 + .66 * t)) ** .7, clumps: 14, per: 36, spray: 'fine', size: .38, bend: .12, trunk: .018, flat: .8, stems: 2 },
+  layered: { bare: .27, env: (t) => (.50 + .58 * Math.sin(Math.PI * (.12 + .74 * t)) ** .8) * (.84 + .20 * Math.sin(t * 21)), clumps: 26, per: 31, spray: 'small', size: .345, bend: .085, trunk: .0205, flat: .40 },
+  weeping: { bare: .24, env: (t) => 1.02 - .66 * t ** 1.15, clumps: 25, per: 30, spray: 'long', size: .33, bend: .035, trunk: .0165, flat: .95, weep: 1 },
+  thicket: { bare: .06, env: (t) => Math.sin(Math.PI * (.24 + .66 * t)) ** .7, clumps: 13, per: 28, spray: 'fine', size: .42, bend: .12, trunk: .018, flat: .8, stems: 2 },
 };
 /** Moss from the ground to the first limbs: green above brown, wet. */
 export const RAIN_BARK = { layered: ['#6b7044', '#3d3f28'], weeping: ['#71634c', '#42392b'], thicket: ['#62613f', '#3b3a27'] };

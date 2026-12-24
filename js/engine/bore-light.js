@@ -6,5 +6,5 @@ export const dayIn = (s, { fromM, toM, dark = .1, inM = 55, outM = 26 }) => { co
 /** once a frame, after the look and the mist are set: world is EngineWorld, G lit.js' shared uniforms. */
 export function boreLight(world, G) {
   const B = world.own.bore, k = dayIn(world.s || 0, B), was = world._boreK ?? 1; world._boreK = k; if (k >= 1 && was >= 1) return k;
-  world.scene.environmentIntensity = k; world.sun2.intensity = k; G.uMist.value.x *= k ** 2; G.uMist.value.y *= k ** 2; G.uLook.value.z = world.look2.haze * k; return k;
+  world.scene.environmentIntensity = k; world.sun2.intensity = Math.max(0, (k - (B.dark ?? .1)) / (1 - (B.dark ?? .1))); G.uMist.value.x *= k ** 2; G.uMist.value.y *= k ** 2; G.uLook.value.z = world.look2.haze * k; return k;
 }

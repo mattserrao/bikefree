@@ -248,7 +248,7 @@ export class MountainRoad {
       }
     }
     // the rock mass: lateral from the valley wall to 34 m uphill, at least 8.8 m over the road
-    const HV = hewn ? HW + 1.6 : HW, lats = [];   // (its valley side; clear of a hewn bore's rough wall)
+    const HV = hewn ? UPHILL : HW, lats = [];   // (its valley side: a hewn bore has the whole mountain put back over it, both ways, or the sky shows through the cut)
     for (let l = -UPHILL; l <= HV + .01; l += 3) lats.push(l);
     if (lats.at(-1) < HV) lats.push(HV);
     const lat = (k) => lats[k] * valley;   // lateral: the valley side at +HW·valley, uphill at −34·valley

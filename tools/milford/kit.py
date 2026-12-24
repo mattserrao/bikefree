@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Milford Road's own models, in numpy: the swing bridge at the Tūtoko, a kiwi, the hut at the tunnel's mouth, a stone cairn. Three levels each, in the placed models' format.
+  python3 tools/milford/kit.py      → models/milford/road.json"""
+import json, math, os, sys
+import numpy as np
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'tools', 'falls'))
+from pittsburgh_kit import M
+from kit import lump, cards, pack, hexed, mix, SCALE      # Falls Creek's helpers (tools/falls/kit.py)
+
+STEEL, WOOD, WOODD, CONC, ROCK, MOSS = '#7d8482', '#8d7b61', '#5f5140', '#94958c', '#6f726c', '#55702f'
+
+
+def swing(far, L=54, W=1.25):      # a footbridge hung from two cables: timber towers, a sagging deck of planks, wire at its sides; along x, its deck ends at y 0
+    m = M(3); n = (54, 20, 8)[far]; sag = lambda x: -.9 * (1 - (2 * x / L) ** 2); cab = lambda x: 4.6 - 3.9 * (1 - (2 * x / L) ** 2); s = (6, 4, 3)[far]
+    for k in range(n): x = -L / 2 + (k + .5) * L / n; m.box(x, sag(x) - .07, 0, L / n * (.86 if not far else 1), .07, W, hexed(mix(WOOD, WOODD, (k * 37 % 10) / 11)))
+    for z in (-W / 2 - .06, W / 2 + .06):
+        P = [-L / 2 + L * k / (n // 2) for k in range(n // 2 + 1)]
+        for a, b in zip(P, P[1:]): m.rod((a, cab(a), z), (b, cab(b), z), .035, .035, s, STEEL); m.rod((a, sag(a) - .12, z), (b, sag(b) - .12, z), .05, .05, s, STEEL); m.rod((a, sag(a) + .95, z), (b, sag(b) + .95, z), .018, .018, 3, STEEL)
+        if far < 2:
+            for x in P[1:-1]: m.rod((x, sag(x) - .1, z), (x, max(sag(x) + .95, cab(x)), z), .014, .014, 3, STEEL)
+        for e in (-1, 1): m.rod((e * L / 2, 4.6, z), (e * (L / 2 + 6), -.6, z), .035, .035, s, STEEL)
+    for e in (-1, 1):
+        for z in (-W / 2 - .18, W / 2 + .18): m.box(e * L / 2, -3.2, z, .34, 8.0, .30, WOODD)
+        m.box(e * L / 2, 4.35, 0, .3, .34, W + 1.1, WOODD); m.box(e * L / 2, 2.75, 0, .2, .22, W + .6, WOODD); m.box(e * (L / 2 + 1.6), -2.4, 0, 3.4, 2.36, W + .5, CONC)
+    return m
+
+
+def kiwi(far):      # front −z: a round brown bird, head down, its long bill in the leaves
+    m = M(8); s = (16, 10, 6)[far]; F, D = '#6b523c', '#4b3829'; lump(m, (0, .33, .06), (.155, .16, .23), 3, s, F, '#7d624a', .05, topfrom=.4); lump(m, (0, .37, -.17), (.075, .08, .12), 5, s, F, None, .04); m.ball(0, .34, -.28, .062, '#735a43', s // 2 + 3)
+    m.rod((0, .33, -.33), (0, .10, -.52), .014, .006, 5, '#d8c9a8')
+    for x in (-.07, .07):
+        m.rod((x, .22, .06), (x, .10, .02), .028, .018, 5, D); m.rod((x, .10, .02), (x, .015, -.0), .014, .012, 5, '#9a8468')
+        for a in (-.5, 0, .5): m.rod((x, .015, 0), (x + math.sin(a) * .08, .008, -math.cos(a) * .09), .010, .006, 4, '#9a8468')
+        if not far: m.ball(x * .75, .365, -.315, .010, '#15110d', 5, gloss=.7)
+    return m
+
+
+def cairn(far):
+    m = M(5); s = (12, 8, 5)[far]; y = 0
+    for k, r in enumerate((.62, .52, .44, .34, .25, .16)): lump(m, (.05 * math.sin(k * 2), y + r * .38, .05 * math.cos(k * 3)), (r, r * .42, r * .86), 30 + k, s, hexed(mix(ROCK, '#8d918a', (k % 3) / 3)), MOSS if k < 2 else None, .10, topfrom=.6); y += r * .70
+    return m
+
+
+KIT = {'mf_swing': swing, 'mf_kiwi': kiwi, 'mf_cairn': cairn}
+
+if __name__ == '__main__':
+    A = {}
+    for k, f in KIT.items():
+        for l, tail in enumerate(('', '-lod1', '-lod2')): A[k + tail] = pack(f(l))
+    p = os.path.join(ROOT, 'models', 'milford', 'road.json'); json.dump({'format': json.load(open(os.path.join(ROOT, 'models/southern/falls.json')))['format'], 'positionScale': SCALE, 'note': 'Milford Road: its swing bridge, a kiwi, a cairn — tools/milford/kit.py', 'assets': A}, open(p, 'w'), separators=(',', ':')); print(os.path.getsize(p))

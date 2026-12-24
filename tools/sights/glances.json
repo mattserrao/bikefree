@@ -1077,5 +1077,45 @@
    "wideDeg": 5,
    "easeM": 90
   }
+ ],
+ "milford": [
+  {
+   "name": "Mitre Peak",
+   "fromM": 12,
+   "toM": 96,
+   "lat": -44.6328,
+   "lon": 167.8567,
+   "topM": 0,
+   "maxDeg": 58,
+   "backM": 4,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 34
+  },
+  {
+   "name": "Tūtoko River",
+   "fromM": 3530,
+   "toM": 3610,
+   "lat": -44.6755,
+   "lon": 167.9685,
+   "topM": 30,
+   "maxDeg": 35,
+   "backM": 4,
+   "wideDeg": 4,
+   "easeM": 40
+  },
+  {
+   "name": "The pouring walls",
+   "fromM": 16130,
+   "toM": 16250,
+   "lat": -44.753328,
+   "lon": 167.963,
+   "topM": 140,
+   "maxDeg": 45,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 6,
+   "easeM": 60
+  }
  ]
 }

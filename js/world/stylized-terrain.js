@@ -543,7 +543,7 @@ export class StylizedTerrain {
     else if (life === 'coast') this.life = new CoastLife(this.group, this.landscape, this.proj, this.route, this.index, this.uniforms, this.config.life);
     this.life?.setNight(this._night || 0);
     // [route polish 5, 17 Dec] the regions' own animals beside the road (toolbox/life/regional-herds.js)
-    if (countryKey(this.config) && !this.city && !globalThis.BF_NO_HERDS) {
+    if (countryKey(this.config) && !this.city && !this.config.noHerds && !globalThis.BF_NO_HERDS) {
       let m = null; yield { wait: import('./toolbox/life/regional-herds.js').then((x) => { m = x; }) };
       this.herds = new m.RegionalHerds(this.group, this.landscape, this.route, this.index, this.uniforms.uTime, { country: countryKey(this.config), id: (this.config.placesFile || '').split('/').pop(), buildings: [...(this.footprintPlan?.buildings || []), ...frontPlace], low: this.qualityKey === 'low' });
     }

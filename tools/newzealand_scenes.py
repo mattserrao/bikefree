@@ -236,7 +236,7 @@ def milford():
     S['qcAccept'] = [{'check': c, 'fromM': T0, 'toM': T1, 'why': 'inside Homer Tunnel: the mountain beside the bore, hidden behind the lining (looked at from the saddle; clipping check clean)'} for c in ('verge-wall', 'mesh-coarse')]
     S['preview'] = {'positionM': 13600, 'camera': 'chase'}
     from milford import dress      # [milford treatment, 23 Dec 2026] the rainforest, mist and light, rivers, boulders, the bare rock of Homer Tunnel: tools/milford/
-    return dress(S, {'put': put, 'up': up, 'dn': dn, 'R': random.Random(1953), 'END': END, 'FIN': FIN, 'T0': T0, 'T1': T1, 'pinned': pinned, 'info': info, 'parked': parked, 'falls': falls})
+    return dress(S, {'put': put, 'up': up, 'dn': dn, 'R': random.Random(1953), 'END': END, 'FIN': FIN, 'T0': T0, 'T1': T1, 'pinned': pinned, 'info': info, 'parked': parked, 'falls': falls, 'line': line})
 
 
 # ====================================================================================== Crown Range
