@@ -4149,6 +4149,13 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.59.0 — Hanoi, the Pittsburgh treatment (branch `treat-hanoi-test`, 23 Dec)
+- [x] The lakes, which were grass: Hoàn Kiếm, Trúc Bạch and West Lake; lantern light from start to finish; a wet road from kerb to kerb with its side streets (`tools/hanoi/`, `models/hanoi/`)
+- [x] A proper old quarter, the empty lots filled, a night market, peach gardens, the dyke's mosaic wall, street paintings on bare end walls; Turtle Tower, the red bridge, Trấn Quốc, the north gate and the flag tower larger and closer; lanterns afloat; the finish looks over Hoàn Kiếm
+- [x] Shared, only where a scene asks: `waterLanterns` (toolbox/effects/water-lanterns.js), Vietnamese houses and boards for `cityBlocks` (toolbox/city/tube-houses.js), `terrainBuild.lakeClearM`
+- [ ] Ride it on the Mac and a phone: frame rate, camera glances and lanterns in motion
+- [ ] Every route: the rain look turns an evening ride to daylight
+
 ## v1.58.0 — Silverton, the Pittsburgh treatment (branch `treat-silverton-test`, 23 Dec)
 Fifth route of the list. One session, no subagents. Scripts: `tools/silverton/` (ground, kit, town, plain, edge), models `models/silverton/`.
 - [x] Sunset from the first metre (the owner's choice), on phones too
