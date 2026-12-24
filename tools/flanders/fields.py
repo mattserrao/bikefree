@@ -3,7 +3,7 @@ KNO, POP, ELM, BEU, HAW = ('knotwilg0', 'knotwilg1'), ('peuplier0', 'peuplier1')
 
 
 def apply(S, api):
-    W, END, put, pinned, row = (api[k] for k in ('way', 'END', 'put', 'pinned', 'row')); P = S['place']; S['treeTileM'] = 640
+    W, END, put, pinned, row = (api[k] for k in ('way', 'END', 'put', 'pinned', 'row')); P = S['place']; S['treeTileM'] = 960
     V = S['vegetation']; V['forestDensity'] = .55; V['windows'] = {**V.get('windows', {}), 'everyM': 500, 'lengthM': 260, 'reachM': 420}; V['zones']['bands'] = [{'mix': {'ash': .32, 'beech': .22, 'fieldmaple': .14, 'eik': .2, 'peuplier': .12}, 'wet': {'knotwilg': .35, 'peuplier': .4, 'ash': .25}}]
     along = lambda a, b, l, sd, sp, e, s=1.0, **o: row(a, b, l, sd, sp, e, scale=s, **{'gap': .06, **o}); ring = lambda a, b, l0, l1, sp, gap, s=1.0: {'ring': [list(W.at(m, l)) for m, l in ((a, l0), (b, l0), (b, l1), (a, l1))], 'species': list(sp), 'spacingM': gap, 'edgeM': .5, 'scale': s}
     S['treeRows'] = S['treeRows'] + [
@@ -28,3 +28,5 @@ def apply(S, api):
     # (April: an orchard in blossom on both sides of the road)
     S['treeRows'] += [along(14700, 15060, l, 'both', ('walnut0', 'walnut1'), 7, .95, gap=.03) for l in (8.6, 14.5, 20.5)]
     P += [put('vl_hop', m, sd, 14.6, facing='along', clearM=0) for m in range(16256, 16496, 12) for sd in ('left', 'right')]
+    # apples on wires, and hay lying out, where the valley would run on without a change
+    S['homes']['fields'] = [dict(fromM=a, toM=c, side=sd, offM=[o, p], asset=list(k), crop=1 if k[0] == 'fm_meli' else 0, extras=.3, plotM=80) for a, c, sd, o, p, k in ((2120, 2520, 'right', 13, 44, ('fm_meli',)), (3410, 3770, 'right', 14, 80, ('fm_rotoballe', 'fm_trattore')), (5880, 6050, 'left', 13, 60, ('fm_rotoballe',)), (7340, 7700, 'left', 14, 46, ('fm_meli',)), (17440, 17580, 'left', 13, 50, ('fm_rotoballe', 'fm_trattore')), (26120, 26420, 'right', 13, 44, ('fm_meli',)), (30560, 30900, 'right', 14, 60, ('fm_rotoballe',)))]

@@ -57,6 +57,9 @@ def flank(m, W, H, D, col='#ffffff', h=0, foot=.6, tar=TAR, rows_=None, gable=Tr
                 q(y - .66, y + .66, z - .12, z + 1.52, .03, SAND, GR); q(y - .5, y + .5, z, z + 1.4, .045, GLASS, IR, 0, 1)
                 if m.l < 2: q(y - .03, y + .03, z, z + 1.4, .06, FRAME, WD); q(y - .5, y + .5, z + .9, z + .96, .06, FRAME, WD); [q(y + e * .92 - .27, y + e * .92 + .27, z - .02, z + 1.42, .07, W_, WD, 2) for e in (-1, 1)]; m.box(x, x + s * .14, y - .75, y + .75, z - .2, z - .1, SAND, GR)
         if gable and h: z = H + .35; y = -D / 2; q(y - .5, y + .5, z - .1, z + 1.25, .03, SAND, GR); q(y - .36, y + .36, z, z + 1.1, .045, GLASS, IR, 0, 1); m.l < 2 and (q(y - .03, y + .03, z, z + 1.1, .06, FRAME, WD), q(y - .36, y + .36, z + .6, z + .66, .06, FRAME, WD))
+        if rows_ and s > 0:      # (the back too: at a square's corner it is seen)
+            for z in rows_:
+                for u in (-W * .27, W * .27): p = lambda a, c, e, f, o, col, mat, paint=0, gloss=0: m.face([(u + a, -D - o, e), (u + c, -D - o, e), (u + c, -D - o, f), (u + a, -D - o, f)], (0, -1, 0), col, mat, paint, gloss, ao=.92); p(-.66, .66, z - .12, z + 1.52, .03, SAND, GR); p(-.5, .5, z, z + 1.4, .045, GLASS, IR, 0, 1); m.l < 2 and [p(e * .92 - .27, e * .92 + .27, z - .02, z + 1.42, .07, W_, WD, 2) for e in (-1, 1)]
         m.l == 0 and [m.box(x, x + s * .05, y - .035, y + .035, H - .55, H + .05, IRON, IR) for y in (-D * .14, -D * .48, -D * .86)]
 
 

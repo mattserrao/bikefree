@@ -129,7 +129,7 @@ def molen(lod):
 
 def watermolen(lod):
     """a brick water mill between two stepped gables, its great iron-shod wheel turning in the race on the side a rider comes from"""
-    M = Mesh(); BR = rgb('#9a4f3a'); G = rgb('#2f5a42'); M.box((0, 4.2, 0), (13, 8.4, 8.6), BR); M.box((0, .5, 0), (13.3, 1.6, 8.9), SAND2); y, r = 8.4, 14.0
+    M = Mesh(); BR = rgb('#8a5a44'); G = rgb('#2f5a42'); M.box((0, 4.2, 0), (13, 8.4, 8.6), BR); M.box((0, .5, 0), (13.3, 1.6, 8.9), SAND2); y, r = 8.4, 14.0
     for z, s in ((-1, 1), (1, -1)): a, b, c, d = (-6.4, y - .35, z * 4.75), (6.4, y - .35, z * 4.75), (6.4, r, 0), (-6.4, r, 0); quad(M, *((b, a, d, c) if z < 0 else (a, b, c, d)), RED)
     for x in (-6.5, 6.5):      # the stepped gables, pale stone on every step
         n = 6; [(M.box((x, y + (i + .5) * 1.0, 0), (.5, 1.0, 9.4 * (1 - i / n) + .3), BR), [M.box((x, y + i + 1.06, e * (4.7 * (1 - i / n) - .2)), (.62, .14, .95), SAND3) for e in (-1, 1)] if lod < 2 else 0) for i in range(n)]
