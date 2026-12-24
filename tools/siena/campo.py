@@ -18,12 +18,16 @@ def apply(S, api):
     S['paving'] = [q for q in S['paving'] if q.get('pattern') != 'brick']; S['paving'][-1].update(toM=21600); S['paving'].append({'fromM': 21600, 'toM': END, 'reachM': 128, 'color': '#a89a84', 'pattern': 'slab'})
     # people all over it: they sit on the slope, stand talking, cheer at its edge
     folk, spots, rnd = [], [(HUB[0] + (float(rim(t)) - 7) * math.cos(math.radians(t)) + d * .6, HUB[1] + (float(rim(t)) - 7) * math.sin(math.radians(t)) + d) for t in (12, 34, 62) for d in (-8, 0, 8)], random.Random(11)
-    def group(t, r, n, pose, face, across=3.): u, f = HUB[0] + r * math.cos(math.radians(t)), HUB[1] + r * math.sin(math.radians(t)); spots.append((u, f)); folk.append({'at': list(loc(u, f)), 'yM': round(float(level(r, t)), 2), 'faceDeg': round((39.4 - t + (180 if face == 'down' else 0)) % 360, 1), 'lat': [round(12 - across, 1), round(12 + across, 1)], 'alongM': 4, 'count': n, 'pose': pose, 'face': 'around' if face == 'around' else 'road', 'seatM': .05, 'cap': 680})
+    def group(t, r, n, pose, face, across=3.): u, f = HUB[0] + r * math.cos(math.radians(t)), HUB[1] + r * math.sin(math.radians(t)); spots.append((u, f)); folk.append({'at': list(loc(u, f)), 'yM': round(float(level(r, t)), 2), 'faceDeg': round((39.4 - t + (180 if face == 'down' else 0)) % 360, 1), 'lat': [round(12 - across, 1), round(12 + across, 1)], 'alongM': 4, 'count': n, 'pose': pose, 'face': 'around' if face == 'around' else 'road', 'seatM': .05, 'cap': 800})
     for t in (24, 46, 53, *range(76, 172, 9)): group(t, float(rim(t)) - 4, 8, 'cheer' if t < 80 else 'mixed', 'up' if t < 80 else 'down', 1.6)
     while len(spots) < 104:
         t = rnd.uniform(14, 176); r = float(rim(t)) * rnd.uniform(.16, .93) ** .75; u, f = HUB[0] + r * math.cos(math.radians(t)), HUB[1] + r * math.sin(math.radians(t))
         if f < float(near_edge(u)) + 4 or any(math.hypot(u - a, f - b) < 6.4 for a, b in spots): continue
         k = len(spots); group(t, r, 7 + k % 3, ('sit', 'sit', 'talk', 'mixed')[k % 4], 'down' if k % 4 < 2 else 'around')
+    for u in range(-44, 56, 9):   # (and along the shell's foot, before the town hall: the right of the last picture)
+        for d in (2.5, 9.5):
+            v = u + rnd.uniform(-2, 2) + d * .4; f = float(near_edge(v)) + d; r, t = math.hypot(v - HUB[0], f - HUB[1]), math.degrees(math.atan2(f - HUB[1], v - HUB[0]))
+            if r < float(rim(t)) - 3 and not any(math.hypot(v - a, f - b) < 5.5 for a, b in spots): group(t, r, 7, ('talk', 'mixed', 'sit')[len(spots) % 3], 'around', 2.4)
     S['roadsidePeople'] = S.get('roadsidePeople', []) + folk
     # the flags: three companies on the shell's edge, met one after the other
     S['flagToss'] = []
