@@ -45,6 +45,7 @@ import { CloudShreds } from './cloud-shreds.js';
 import { SummitCloud } from './summit-cloud.js';
 import { LeafGust } from './leaf-gust.js';
 import { SummitLight } from './summit-light.js';
+import { StillLake } from './still-lake.js';
 import { CloudVeil } from './cloud-veil.js';
 import { boreLight } from './bore-light.js';
 import * as stormDeck from './storm-deck.js';
@@ -122,6 +123,7 @@ export class EngineWorld extends World {
     if (S.cloudShreds) { this.shreds = new CloudShreds(S.cloudShreds, (s) => this.at(s, 0), this.qualityKey === 'low'); this.scene.add(this.shreds.mesh); }
     if (S.leafGust && this.qualityKey !== 'low') { this.gust = new LeafGust(S.leafGust); this.scene.add(this.gust.mesh); } if (S.cloudVeil) { this.veil = new CloudVeil(S.cloudVeil, (la, lo) => this.proj.toLocal(la, lo)); this.scene.add(this.veil.mesh); }      // [castillo treatment]
     if (S.summitLight) this.summit = new SummitLight(S.summitLight);      // [chalten treatment]
+    if (S.stillLake) this.still = new StillLake(S.stillLake, this.proj.toLocal(S.stillLake.lat, S.stillLake.lon));      // [trecime treatment]
     this.beasts = new Beasts(this); this.props = new Props(this); this.scene.add(this.props.group);
     this._lightOld(); this.steps2.dress = 1;
   }
@@ -190,7 +192,7 @@ export class EngineWorld extends World {
     const f = Math.hypot(d.x, d.z) || 1; G.uCam.value.copy(p); G.uTime.value = this.t; G.uCentre.value.set(p.x + (d.x / f) * 11, p.z + (d.z / f) * 11); G.uRider.value.copy(this.rider.group.position); if (this.look2.night) { const q = this.at(this.s || 0, 0).f, n = Math.hypot(q.x, q.z) || 1; G.uLamp.value.set(q.x / n, q.z / n, 3.4, 0); } else G.uLamp.value.z = 0; this._rideLook(); this._mist(p, dt); this.shreds?.tick(this.s || 0); this.gust?.tick(this.s || 0); this.veil?.tick(this.s || 0); this.summit?.tick(this.lookKey2 === 'own' ? this.s || 0 : 1e9, this.scene); this.summitCloud?.tick(this.s || 0); if (this.own.bore) boreLight(this, G); if (this.under) { const f2 = Math.hypot(d.x, d.z) || 1, tan = Math.tan((c.fov * Math.PI) / 360) * c.aspect; this.race2?.update(p, d, tan * 1.15); if (this.road2) nearOnly(this.road2.children, p, 2300); this.under.update(p.x + (d.x / f2) * 11, p.z + (d.z / f2) * 11, p, d, tan * 1.15); this.props?.update(p, d, tan * 1.15, LEVEL[this.qualityKey].dens); this.beasts?.update(p); } this._tickRoute?.(c, d, dt); if (this.ocean && this.own.seaToM) this.ocean.mesh.visible = (this.s || 0) < this.own.seaToM;   // (seaToM: beyond this metre no sea is in sight, and none is drawn)
     this.ocean?.update(this.t + 200); const te = this.terrain._te; if (te?.frame) { te.land = this.land; te.frame(c, d, this._preload || this._drawn2 < 3 ? 40 : 2); }
     this.ground2?.userData.look(c); this.ocean?.mesh.userData.look?.(c); this.thin.update(c, this.sun2.shadow.camera.far); if (this.own.shade && (this._shadeN = (this._shadeN || 0) + 1) % 45 === 1) lessShade(this.sun2.shadow, this.scene, this.own.shade);
-    this._size(); this.moon?.frame(); this.salt?.frame(c); this.pic.render(this.scene, c, this.t); this._drewOnce = true; this.steps2.land = 1; this._drawn2 = (this._drawn2 || 0) + 1;
+    this._size(); this.moon?.frame(); this.salt?.frame(c); this.still?.frame(this, c); this.pic.render(this.scene, c, this.t); this._drewOnce = true; this.steps2.land = 1; this._drawn2 = (this._drawn2 || 0) + 1;
   }
   _size() { const w = this.container.clientWidth || 1, h = this.container.clientHeight || 1, pr = this.renderer.getPixelRatio(); this.pic.setSize(w * pr, h * pr); }
   /** Before the first picture: every shader it needs built (js/world/toolbox/core/shader-gate.js), with the route's own models among them. Half a minute at the most. */
@@ -201,5 +203,5 @@ export class EngineWorld extends World {
   get arrived() { return !this.engine || (super.arrived && !this.land?.leap && (this.land?.ring ?? 9) >= 3 && this.gate.idle && this.gate.wait.size === 0); }
   /** A place on the road: d metres right of the middle at s. */
   at(s, d) { const q = riderPose(this.route, this.index, s, 0, { uturns: false }), f = q.flat; return { x: q.pos.x - f.z * d, y: q.pos.y, z: q.pos.z + f.x * d, a: Math.atan2(f.x, f.z), grade: 0, curve: 0, f }; }
-  dispose() { this.engine = false; this.disposed = true; this.gate?.dispose(); this.thin?.dispose(); this.land?.dispose(); this.ocean?.dispose(); this.skyMesh?.dispose(); this.tex?.dispose(); this.env2?.dispose(); this.pic?.dispose(); this.sun2?.dispose(); this.under?.dispose(); this.props?.dispose(); this.beasts?.dispose(); this.race2?.dispose(); this.salt?.dispose(); this.moon?.dispose(); this._disposeRoute?.(); G.uClouds.value?.dispose(); G.uClouds.value = null; G.uSkyTurn.value = 0; G.uShade.value = 0; G.uNight.value = 0; G.uAurora.value.set(1, 0); G.uMist.value.set(0, 0, 0, 34); G.uLamp.value.z = 0; G.uSea.value = 0; super.dispose(); }
+  dispose() { this.engine = false; this.disposed = true; this.gate?.dispose(); this.thin?.dispose(); this.land?.dispose(); this.ocean?.dispose(); this.skyMesh?.dispose(); this.tex?.dispose(); this.env2?.dispose(); this.pic?.dispose(); this.sun2?.dispose(); this.under?.dispose(); this.props?.dispose(); this.beasts?.dispose(); this.race2?.dispose(); this.salt?.dispose(); this.still?.dispose(); this.moon?.dispose(); this._disposeRoute?.(); G.uClouds.value?.dispose(); G.uClouds.value = null; G.uSkyTurn.value = 0; G.uShade.value = 0; G.uNight.value = 0; G.uAurora.value.set(1, 0); G.uMist.value.set(0, 0, 0, 34); G.uLamp.value.z = 0; G.uSea.value = 0; super.dispose(); }
 }

@@ -404,7 +404,10 @@ def trecime():
                  'cows': [{'atM': 3400, 'radiusM': 260, 'count': 10, 'lateralM': 90}, {'atM': 2900, 'radiusM': 200, 'count': 6, 'lateralM': 90}], 'marmots': [{'atM': 5200, 'radiusM': 160, 'count': 4}, {'atM': 6900, 'radiusM': 140, 'count': 3}]}
     S['finishView'] = {**FINISH_VIEW, 'bearingDeg': 36, 'side': 'right', 'pushM': -20, 'liftM': 8, 'pitchDeg': 20}   # (up at the three towers)
     S['roadStub'] = {'lengthM': 24, 'markings': 'it'}
-    S['preview'] = {'positionM': 6300, 'camera': 'chase'}
+    S['preview'] = {'positionM': 6800, 'camera': 'chase'}
+    # [trecime treatment, 24 Dec 2026] each part of the ride has a file of its own (tools/trecime/<part>.py: apply(S, api)); its models: tools/trecime/kit.py, its ground: tools/trecime/ground.py
+    S['kits'] = [*S.get('kits', []), 'models/trecime/trecime.json']; api = dict(END=END, FIN=FIN, put=put, along=along, info=info, race=race, R=random.Random(746), pinned=lambda a, la, lo, b, **o: {'asset': a, 'lat': round(la, 6), 'lon': round(lo, 6), 'rot': -b, 'pinned': True, 'overRoad': True, **o})
+    for part in ('peaks', 'lake', 'wood', 'rock'): importlib.import_module(f'trecime.{part}').apply(S, api)
     return S
 
 
