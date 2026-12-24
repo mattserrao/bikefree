@@ -25,6 +25,8 @@ def shape(h, la, lo):
     for a, b, sd, n, f in villas():
         q = (side == (-1 if sd == 'left' else 1)) & (r < f + 26) & (m > a - 12) & (m < b + 12)
         if q.any(): k = S(a - 11, a - 3, m[q]) * S(b + 11, b + 3, m[q]) * S(f + 25, f + 13, r[q]); o[q] += (road[q] - .3 - o[q]) * k
+    # an old embankment between the road and the lake (km 22–23.4), which hid the water: gone
+    q = left & (m > 22020) & (m < 23440) & (r > 6) & (r < 170); k = S(22020, 22090, m) * S(23440, 23380, m) * q; o += (np.minimum(o, np.maximum(road - .5 - .11 * np.maximum(r - 8, 0), np.where(o > LAKE + .4, LAKE + .8, LAKE - 2))) - o) * k
     # the quays: level to the balustrade, then down to the lake's bed
     for a, b, e in QUAYS:
         q = left & (r < 520); k = bay(m, a, b) * q; bed = np.where(r < e, road - .3, np.interp(r, [e, e + 9, e + 24, 520], [0, 1, 1.06, 1.12]) * (LAKE - 3.5 - road) + road - .3); o += (np.where(r < e, bed, np.minimum(o, bed)) - o) * k

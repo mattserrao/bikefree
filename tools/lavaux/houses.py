@@ -17,6 +17,7 @@ def main():
         P = np.array(b[2], float).reshape(-1, 2) / 10; w = P.max(0) - P.min(0); big = float(max(w)); area = abs(float(np.dot(P[:, 0], np.roll(P[:, 1], 1)) - np.dot(P[:, 1], np.roll(P[:, 0], 1)))) / 2; turns = len(P); go = None
         if sd < 0 and inside(s, QUAYS, 30) and d < 540: go = 'quay'
         elif sd > 0 and inside(s, VINES) and d > 7 and (big > 17 or area > 190 or (b[3] or 0) > 3): go = 'block in the vines'
+        elif sd < 0 and 22000 < s < 23500 and d < 170: go = 'on the old embankment'
         elif sd < 0 and inside(s, VINES) and big > 26: go = 'block by the lake'
         elif d < 46 and not inside(s, CLOSED): go = 'beside the road: our own houses stand there (towns.py)'
         elif d < 110 and (turns > 16 or big > 48 or area > 900): go = 'odd or broad'

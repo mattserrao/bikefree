@@ -16,6 +16,16 @@ import town_medi as T2
 T2.PL = T2.GR = T.IR
 from town import BL, GLASS, GR, IR, IRON, O, OAK, PL, SL, TI, WD, ZN, awning, body, chimney, door, downpipe, eaves, flowerbox, glazing, house, lamp, pot, rows, shutters, steps, surround, wall
 from town_medi import iron, mansard, shop
+def _ends(m, W, H, D):      # (town.py's flanks had two small windows a wall: at the end of a row that is a blank house)
+    n = 3; F = max(1, int((H - 1.6) / 3.05))
+    for f in range(F):
+        z = 1.15 + f * (H - 1.4) / F
+        for i in range(n):
+            y = -D * (i + .5) / n
+            for s in (-1, 1):
+                x = s * W / 2; q = lambda a, b, c, d, o, col, paint=0, gloss=0: m.face([(x + s * o, y + a, z + c), (x + s * o, y + b, z + c), (x + s * o, y + b, z + d), (x + s * o, y + a, z + d)], (s, 0, 0), col, T.IR, paint, gloss, ao=.95)
+                q(-.64, .64, -.12, 1.62, .02, '#ece6d8'); q(-.48, .48, 0, 1.5, .03, T.GLASS, 0, 1); m.l < 2 and (q(-1.08, -.52, 0, 1.5, .055, '#ffffff', 2), q(.52, 1.08, 0, 1.5, .055, '#ffffff', 2), q(-.025, .025, 0, 1.5, .04, '#f0ece2'))
+T.sides = _ends
 SETS = {}
 W_, MOL, MOL2, CREAM, SLATE, RED, FOOT = '#ffffff', '#cfcab8', '#b9b6a4', '#ece6d8', '#6a727a', '#a85f45', '#ddd6c4'      # (MOL: the green-grey sandstone of the lake)
 def kit(k, W, H, floors, **meta):
@@ -173,22 +183,13 @@ def caveaulac(m):
 
 
 # ============================================================================================== villas between the towns: seen from all sides
-def flank(m, W, H, D, floors, fh=3.0, gf=0.0, n=2):
-    """windows with shutters on both sides (the front and the garden side have their own)"""
-    for f in range(floors):
-        z = gf + fh * f + .95
-        for i in range(n):
-            y = -D * (i + .5) / n
-            for s in (-1, 1):
-                x = s * W / 2; q = lambda a, b, c, d, o, col, paint=0, gloss=0: m.face([(x + s * o, y + a, z + c), (x + s * o, y + b, z + c), (x + s * o, y + b, z + d), (x + s * o, y + a, z + d)], (s, 0, 0), col, IR, paint, gloss, ao=.95)
-                q(-.66, .66, -.12, 1.68, .02, CREAM); q(-.5, .5, 0, 1.55, .03, GLASS, 0, 1); m.l < 2 and (q(-1.1, -.54, 0, 1.55, .06, W_, 2), q(.54, 1.1, 0, 1.55, .06, W_, 2), q(-.03, .03, 0, 1.55, .045, '#f0ece2'))
 def terrace(m, W, d=2.4, h=.45): m.box(-W / 2 + .6, W / 2 - .6, 0, d, -1.4, h, FOOT, IR, skip='bu'); m.l < 2 and [m.box(x - .2, x + .2, d - .4, d, h, h + .85, CREAM, IR, skip='u') for x in (-W / 2 + .8, -1.1, 1.1, W / 2 - .8)]
 
 
 @kit('lm', 13.0, 11.6, 2)
 def villalac(m):
     """a villa of 1890: two floors under a hipped roof, a tower with a pointed cap at one corner, a terrace"""
-    W, H, D = 13.0, 7.0, 10.5; X = (-4.6, -1.6, 1.4); G = [O(-4.6, 1.0, 1.2, 1.75, d=.24), O(-1.6, .46, 1.3, 2.5, .3, d=.3), O(1.4, 1.0, 1.2, 1.75, d=.24)]; F = rows(X, 4.4, 1.15, 1.7, d=.24); body(m, W, H, D, G + F, W_, PL, 1, base=.45); flank(m, W, H, D, 2, 3.4)
+    W, H, D = 13.0, 7.0, 10.5; X = (-4.6, -1.6, 1.4); G = [O(-4.6, 1.0, 1.2, 1.75, d=.24), O(-1.6, .46, 1.3, 2.5, .3, d=.3), O(1.4, 1.0, 1.2, 1.75, d=.24)]; F = rows(X, 4.4, 1.15, 1.7, d=.24); body(m, W, H, D, G + F, W_, PL, 1, base=.45)
     surround(m, G[1], 0, .18, .06, CREAM, sill=False); door(m, G[1], 0, W_, False, True, 2); [pane(m, o, sh=True, box=o.z > 4) for o in G[::2] + F]; terrace(m, W - 1); hip(m, W, H, D, 2.7, .75, RED, (-2.6,)); iron(m, -2.9, -.3, 4.3, 1.0, CREAM)
     c = (4.6, -1.0); r = 1.95; n = 12 if m.l == 0 else 8; m.bar((*c, -1.4), (*c, 9.4), r, W_, n, r, PL, paint=1); m.bar((*c, 9.2), (*c, 9.5), r + .25, CREAM, n, r + .25, IR, caps=True); m.bar((*c, 9.5), (*c, 13.4), r + .3, RED, n, .05, TI)
     for z in (1.0, 4.4, 7.4):
@@ -198,7 +199,7 @@ def villalac(m):
 @kit('lm', 14.4, 10.4, 3)
 def manoirlac(m):
     """a country house: five even windows, a middle bay with a pediment, a mansard of slate"""
-    W, H, D = 14.4, 6.8, 11; X = (-5.6, -2.9, 0, 2.9, 5.6); G = [O(x, .5 if i == 2 else .95, 1.4 if i == 2 else 1.2, 2.6 if i == 2 else 1.9, .5 if i == 2 else 0, d=.26) for i, x in enumerate(X)]; F = rows(X, 4.1, 1.15, 1.8, d=.24); body(m, W, H, D, G + F, W_, PL, 1, base=.5); flank(m, W, H, D, 2, 3.2)
+    W, H, D = 14.4, 6.8, 11; X = (-5.6, -2.9, 0, 2.9, 5.6); G = [O(x, .5 if i == 2 else .95, 1.4 if i == 2 else 1.2, 2.6 if i == 2 else 1.9, .5 if i == 2 else 0, d=.26) for i, x in enumerate(X)]; F = rows(X, 4.1, 1.15, 1.8, d=.24); body(m, W, H, D, G + F, W_, PL, 1, base=.5)
     for i, o in enumerate(G + F): (surround(m, o, 0, .2, .07, CREAM, sill=False, key=True), door(m, o, 0, W_, False, True, 2)) if i == 2 else pane(m, o, sh=i != 7, head=i > 4)
     quoins(m, W, .5, H - .7, CREAM); course(m, W, 3.6); terrace(m, W); mansard(m, W, H, D, (-5.6, -2.9, 2.9, 5.6), 2.5, SLATE, '#8f979c'); m.box(-1.9, 1.9, -.6, .5, H - .1, H + .15, CREAM, IR); m.face([(-1.9, .45, H + .15), (1.9, .45, H + .15), (0, .45, H + 1.7)], (0, 1, 0), W_, PL, 1); [m.face([(s * 2.05, .6, H + .1), (0, .6, H + 1.85), (0, -1.2, H + 1.85), (s * 2.05, -1.2, H + .1)], (s, 0, 1), SLATE, SL) for s in (-1, 1)]; iron(m, -1.2, 1.2, 4.0, .9, CREAM)
 
@@ -206,7 +207,7 @@ def manoirlac(m):
 @kit('lm', 11.6, 9.2, 2)
 def pavillonlac(m):
     """a garden house: a glazed veranda across the front, a balcony over it, a wide tiled roof with its gable to the lake"""
-    W, H, D = 11.6, 6.2, 10; F = rows((-3.6, 0, 3.6), 3.7, 1.3, 1.9, d=.24); body(m, W, H, D, F, W_, PL, 1, base=.4); flank(m, W, H, D, 2, 3.1); [pane(m, o, sh=True) for o in F]
+    W, H, D = 11.6, 6.2, 10; F = rows((-3.6, 0, 3.6), 3.7, 1.3, 1.9, d=.24); body(m, W, H, D, F, W_, PL, 1, base=.4); [pane(m, o, sh=True) for o in F]
     v = 2.2; m.box(-W / 2 + .8, W / 2 - .8, 0, v, -1.4, .5, FOOT, IR, skip='bu'); m.box(-W / 2 + .8, W / 2 - .8, 0, v, 2.95, 3.2, CREAM, IR, skip='b'); n = 8
     for i in range(n + 1): x = -W / 2 + .85 + (W - 1.7) * i / n; m.box(x - .05, x + .05, v - .12, v - .02, .5, 2.95, '#f4f0e6', IR, skip='u')
     m.face([(-W / 2 + .85, v - .08, .5), (W / 2 - .85, v - .08, .5), (W / 2 - .85, v - .08, 2.95), (-W / 2 + .85, v - .08, 2.95)], (0, 1, 0), GLASS, IR, 0, 1, .5); m.box(-W / 2 + .8, W / 2 - .8, v - .16, v, 1.15, 1.25, '#f4f0e6', IR, skip='b'); [m.face([(s * (W / 2 - .82), 0, .5), (s * (W / 2 - .82), v, .5), (s * (W / 2 - .82), v, 2.95), (s * (W / 2 - .82), 0, 2.95)], (s, 0, 0), GLASS, IR, 0, 1, .3) for s in (-1, 1)]

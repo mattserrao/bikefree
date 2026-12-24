@@ -24,16 +24,18 @@ CLOSED = [
 ]
 WALLS = ['#f3ecdc', '#f0dfb4', '#ecc9b8', '#e4e2da', '#f6f0e4', '#e9d2a0', '#d9dfdc', '#f1d9c6', '#efe6cf', '#cfd9d2']      # cream, straw, rose, pearl
 TRIMS = [['#2f6b4a', '#e0a93a'], ['#6f8a94', '#f0ead8'], ['#7a3a2c', '#c9412e'], ['#4a6f8c', '#e3b23c'], ['#5d7a5c', '#d86a3a'], ['#8a8f8c', '#2f6f9a']]
-WALK = [(1500, 2190, 2.6, 2.6), (4030, 5080, 2.6, 2.4), (5480, 8060, 2.4, 2.4), (8470, 8960, 2.6, 2.4), (10690, 11230, 2.2, 2.2), (24190, 27930, 2.2, 2.6)]      # pavements where the villas are: left, right
+WALK = [(1500, 2190, 2.6, 2.6), (4030, 5080, 2.6, 2.4), (5080, 5480, 0, 2.4), (5480, 6420, 2.4, 2.4), (6420, 6840, 0, 2.4), (6840, 8060, 2.4, 2.4), (8470, 8960, 2.6, 2.4), (10690, 11230, 2.2, 2.2), (24190, 24420, 2.2, 2.6), (24420, 24760, 0, 2.4), (24760, 26340, 2.2, 2.6), (26340, 26740, 0, 2.4), (26740, 27930, 2.2, 2.6)]      # pavements where the villas are: left, right
 VILLAS = ['villalac', 'manoirlac', 'pavillonlac', 'bourgeoislac', 'villalac', 'pavillonlac', 'manoirlac', 'vigneronlac']
+ONE = [a for a, b, l, r in WALK if not l]      # (quays with villas across the road)
 _V, _C, _P, _B, _T, _M = 'vigneronlac', 'caveaulac', 'pavillonlac', 'bourgeoislac', 'villalac', 'manoirlac'
-COUNTRY = [(m, 'left', n, f) for m, n, f in ((905, _T, 12), (958, _P, 14), (1010, _M, 12), (1245, _B, 11), (1288, _T, 13), (11270, _V, 10), (11545, _B, 11), (11900, _V, 10), (11945, _C, 10), (12050, _P, 13), (12420, _V, 10), (12462, _B, 11), (12820, _T, 13), (13020, _V, 10), (13056, _C, 10), (13840, _V, 9), (13880, _P, 11), (15200, _P, 13), (17420, _V, 10), (17462, _C, 10), (17880, _T, 13), (18870, _V, 10), (18912, _C, 10), (18960, _B, 11), (19290, _P, 13), (19540, _V, 9), (19580, _C, 9), (19625, _B, 9), (20320, _V, 9), (20362, _P, 11), (20560, _T, 13), (21310, _V, 10), (21352, _C, 10), (21560, _P, 13), (22110, _V, 10), (22160, _B, 11), (23035, _V, 10), (23078, _C, 10), (23246, _P, 12))] + \
+COUNTRY = [(m, 'left', n, f) for m, n, f in ((905, _T, 12), (958, _P, 14), (1010, _M, 12), (1245, _B, 11), (1288, _T, 13), (11270, _V, 10), (11545, _B, 11), (11900, _V, 10), (11945, _C, 10), (12050, _P, 13), (12420, _V, 10), (12462, _B, 11), (12820, _T, 13), (13020, _V, 10), (13056, _C, 10), (13840, _V, 9), (13880, _P, 11), (15200, _P, 13), (17420, _V, 10), (17462, _C, 10), (17880, _T, 13), (18870, _V, 10), (18912, _C, 10), (18960, _B, 11), (19290, _P, 13), (19540, _V, 9), (19580, _C, 9), (19625, _B, 9), (20320, _V, 9), (20362, _P, 11), (20560, _T, 13), (21310, _V, 10), (21352, _C, 10), (21560, _P, 13), (23035, _V, 10), (23078, _C, 10), (23246, _P, 12))] + \
     [(m, 'right', n, f) for m, n, f in ((640, _P, 13), (1130, _T, 13), (1192, _M, 12), (1340, _B, 11), (1396, _T, 12), (12690, _V, 9), (17660, _C, 9), (21800, _V, 9))]      # along the lake and in the vines: where there is ground for a house
 def villas():
     """one by one in their gardens between the towns: (from, to, side, model, how far the front stands from the road)"""
     out = []; W = {'villalac': 13, 'manoirlac': 14.4, 'pavillonlac': 11.6, 'bourgeoislac': 9.4, 'vigneronlac': 9.6}
     for a, b, *_ in WALK:
         for sd, off in (('left', 0), ('right', 17)):
+            if sd == 'left' and not _[0]: continue
             m = a + 14 + off; k = int(a) % 5 + (sd == 'right') * 3
             while m < b - 20:
                 n = VILLAS[k % 8]; h = math.sin(m * 12.9898 + (sd == 'left') * 78.2) * 43758.5; h -= math.floor(h); out.append((round(m, 1), round(m + W[n] * 1.02, 1), sd, n, round(12.5 + 6 * h, 1))); m += W[n] + 11 + 22 * h; k += 1 + (h > .6)
@@ -46,11 +48,11 @@ def apply(S, api):
     S['oldTown']['strings'] = [[2230, 2750, 30], [9020, 9860, 28], [14070, 14180, 24], [19800, 20200, 26], [23680, 24160, 26]]
     S['oldTown']['stretches'] += [{'fromM': a, 'toM': b, 'roadM': 3.5, 'walkM': round(f - 3.5, 1), 'slabs': False, 'pave': False, 'sides': [sd], 'houses': [n], 'clearM': 9} for a, b, sd, n, f in villas()]
     # pavements, the quays' promenades: laid by the avenue module, from the same kerb
-    av = [{'fromM': a, 'toM': b, 'left': 3.5, 'right': 3.5, 'walkL': l, 'walkR': r, 'beyondL': 'lawn', 'beyondR': 'lawn'} for a, b, l, r in WALK]
+    av = [{'fromM': a, 'toM': b, 'left': 3.5, 'right': 3.5, 'walkL': l, 'walkR': r, 'beyondL': 'lawn', 'beyondR': 'lawn'} for a, b, l, r in WALK if l]
     cuts = sorted({m for q in (*CLOSED, *QUAYS) for m in q[:2]})
     for a, b in zip(cuts, cuts[1:]):
         m = (a + b) / 2; Q = next((q for q in QUAYS if q[0] < m < q[1]), None); C = {sd: q for q in CLOSED if q[0] < m < q[1] for sd in q[2]}
-        if Q or C: av.append({'fromM': a, 'toM': min(b, END), 'left': 3.5, 'right': 3.5, 'walkL': round(Q[2] - 3.8, 1) if Q else round(C['left'][4] + .5, 1) if 'left' in C else 0, 'walkR': round(C['right'][4] + .5, 1) if 'right' in C else 2.4 if a == 5080 else 0, 'beyondL': 'none', 'beyondR': 'lawn' if a == 5080 else 'none'})
+        if Q or C: av.append({'fromM': a, 'toM': min(b, END), 'left': 3.5, 'right': 3.5, 'walkL': round(Q[2] - 3.8, 1) if Q else round(C['left'][4] + .5, 1) if 'left' in C else 0, 'walkR': round(C['right'][4] + .5, 1) if 'right' in C else 2.4 if Q and Q[0] in ONE else 0, 'beyondL': 'none', 'beyondR': 'lawn' if Q and Q[0] in ONE else 'none'})
     S['avenue'] = {'smooth': 1, 'chunkM': 640, 'asphalt': '#7d7a74', 'walk': '#bdb3a0', 'kerb': '#c9c2b2', 'stone': '#b5aa96', 'lawn': '#5c7a34', 'junctions': [], 'crossings': [2300, 2790, 3140, 3700, 5100, 8240, 9100, 9480, 9870, 10200, 19990, 23900, 28100, 28420], 'streets': [], 'stops': [0, END - 30], 'stretches': sorted(({**q, 'toM': min(q['toM'], END - 30)} for q in av), key=lambda q: q['fromM'])}      # (the module's strips fold over where the road turns back at a one-way ride's end)
     S['andenes']['zones'] = []; S['paving'] = [{'fromM': END - 31, 'toM': END, 'reachM': 16, 'color': '#bdb3a0', 'pattern': 'slab'}]; S['streetFurniture'] = False
     # every other house: the map's own outlines in clean plaster under brown tiles (kinds-leman.js), in place of the mountain set that had left one model standing everywhere

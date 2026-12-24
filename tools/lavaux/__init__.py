@@ -4,8 +4,8 @@ the houses: tools/blender/town/town_leman.py → models/town/town-lm.json. The l
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # the quays: from, to (m), how far the promenade reaches left of the road; behind it the bank is cut down to the lake, which comes right up to it
-QUAYS = [(2770, 3150, 33), (3370, 4030, 14), (5080, 5480, 13), (9890, 10180, 30), (10180, 10460, 14), (27930, 28650, 16)]
-VINES = [(11330, 13900), (14420, 19620), (20330, 23560)]      # right of the road
+QUAYS = [(2770, 3150, 33), (3370, 4030, 14), (5080, 5480, 13), (6420, 6840, 13), (9890, 10180, 30), (10180, 10460, 14), (24420, 24760, 13), (26340, 26740, 14), (27930, 28650, 16)]
+VINES = [(250, 1230), (11240, 13900), (14420, 19680), (20270, 23560)]      # right of the road
 BEST = (15300, 18700)      # the steepest: raised a third
 
 

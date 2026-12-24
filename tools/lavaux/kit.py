@@ -146,7 +146,11 @@ def haie(far):      # 5 m of a clipped hedge behind a low wall
         m.add([c - u * s, c - v * s * .7, c + u * s, c + v * s * .7], [n] * 4, rgb('#55773a') * (.72 + .55 * R.random()), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
     return m
 @thing('haiefleurie', 170, 0)
-def haiefleurie(far): m = haie(far); [m.ball(-2.4 + 4.8 * m.R.random(), 1.0 + .75 * m.R.random(), .12, .12, FLOWERS[int(m.R.random() * 3) % 3 + (i % 2)], 5) for i in range(26 if not far else 6)]; return m
+def haiefleurie(far): m = haie(far); [m.ball(-2.4 + 4.8 * m.R.random(), .85 + .85 * m.R.random(), .13, .06 if not far else .10, FLOWERS[1 + i % 2], 4) for i in range(70 if not far else 10)]; return m
+@thing('grille', 170, 0)
+def grille(far):      # 5 m of iron railing on a low wall, box balls behind it
+    m = M(18); m.box(0, -.8, 0, 5.02, 1.45, .4, STONE); m.box(0, .65, 0, 5.02, .1, .5, tint(STONE, 1.06)); [m.box(0, y, 0, 5.0, .045, .045, IRON) for y in (.92, 1.62)]; [m.box(-2.4 + i * .2, .75, 0, .026, 1.05, .026, IRON) for i in range(25)] if not far else [m.box(-2.2 + i * .75, .75, 0, .05, 1.0, .03, IRON) for i in range(7)]
+    leafy(m, -1.3, 1.0, .95, .62, .6, 110 if not far else 9, far, (), '#44692f'); leafy(m, 1.2, .95, 1.0, .5, .5, 90 if not far else 8, far, FLOWERS[1:3]); return m
 @thing('portail', 170, .3)
 def portail(far):      # two gate piers with a ball, an iron gate
     m = M(17); [m.box(q * 1.6, -.6, 0, .5, 2.5, .5, STONE) or m.box(q * 1.6, 1.9, 0, .64, .12, .64, tint(STONE, 1.06)) or m.ball(q * 1.6, 2.24, 0, .22, STONE, 8 if not far else 5) for q in (-1, 1)]; [m.box(-1.25 + i * .22, .1, 0, .03, 1.5 - .25 * abs(math.sin(i * .285)), .03, IRON) for i in range(12 if not far else 0)]; [m.box(0, y, 0, 2.7, .05, .05, IRON) for y in (.2, 1.3)]; return m

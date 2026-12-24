@@ -21,9 +21,9 @@ def apply(S, api):
     it('halle', 2958, 'left', 22.5, foot=False)
     it('kiosque', 3560, 'left', 9.0); [it('etal', s, 'left', l) for s in range(9940, 10170, 15) for l in (13.5, 20.5)]; [it('parasols', s, 'left', 8.0) for s in (9905, 9921)]
     [it('parasols', s, 'left', 8.4) for s in (2800, 2816, 3110, 3126, 3400, 28140, 28156, 28172)]; [it('massif', s, 'left', 11.5) for s in (2800, 2830, 2860, 3060, 3090, 3120)]
-    for m, l in ((5270, 44), (20075, 0), (23900, 0), (28240, 60)):
+    for m, l in ((5270, 44), (26560, 44), (28240, 60)):
         if l: it('port', m, 'left', l, y=371.15, foot=False, rot=180)
-    for m, l in ((3480, 26), (3900, 24), (5180, 24), (10330, 25), (28080, 27), (28520, 26)): it('cygnes', m, 'left', l, y=371.1, foot=False)
+    for m, l in ((3480, 26), (3900, 24), (5180, 24), (6600, 23), (24600, 23), (26480, 24), (10330, 25), (28080, 27), (28520, 26)): it('cygnes', m, 'left', l, y=371.1, foot=False)
     # the streets: lamps at the kerb, the café's tables
     for a, b, sides, names, w in CLOSED:
         for sd in sides:
@@ -33,9 +33,13 @@ def apply(S, api):
     V = villas()
     for a, b, l, r in WALK:
         for sd, w in (('left', l), ('right', r)):
+            if not w: continue
             s = a + 5
             while s < b - 5:
-                g = any(v[2] == sd and abs((v[0] + v[1]) / 2 - s) < 2.6 for v in V); it('portail' if g else ('haie', 'haiefleurie')[int(s * 7) % 3 == 0], s, sd, 3.5 + w + .35, foot=False); s += 5.0
+                g = any(v[2] == sd and abs((v[0] + v[1]) / 2 - s) < 2.6 for v in V); it('portail' if g else 'grille' if int(s) // 170 % 3 == 1 else ('haie', 'haiefleurie')[int(s * 7) % 3 == 0], s, sd, 3.5 + w + .35, foot=False); s += 5.0
+    from lavaux.vines import STEEP
+    for a, b in STEEP:      # a dry-stone wall along the road where the modelled terraces give way to the painted ones
+        for s in range(a + 3, b, 6): it('murette', s, 'right', 8.4, foot=False)
     # the vines: huts, the rack train on its rail, a table with glasses, crates in the rows
     for m in (12150, 13300, 15900, 16900, 17900, 19000, 21000, 22500): it('cabane', m, 'right', 58 + 17 * R.random())
     for m, k in ((12320, ''), (18330, '2'), (21460, '')): it('cremaillere' + k, m, 'right', 22, foot=False)
@@ -43,8 +47,8 @@ def apply(S, api):
     for m in (11700, 15600, 16050, 18200, 20800, 23100): it('vendange', m, 'right', 6.4)
     # people: many on the quays, a few in the villages
     look = {'hairs': [0, 1, 2, 2, 3], 'jackets': .12, 'sleeves': .5, 'skirts': .25, 'caps': .2, 'packs': .1, 'shirts': ['#f4f0e4', '#c8433a', '#3f6f9a', '#e6bd55', '#6d9a72', '#e2a3a8', '#2f3f5a', '#d9d4c4']}
-    S['streetPeople'] = {'seed': 24, 'smooth': 1, 'look': look, 'zones': [{'fromM': a, 'toM': min(b, END), 'per100': n, 'walk': [1.2, 3.0], **o} for a, b, n, o in ((2200, 2760, 7, {}), (2775, 3145, 12, {}), (3155, 3365, 8, {}), (3375, 4025, 9, {}), (5090, 5470, 4, {}), (8070, 8460, 5, {}), (8970, 9880, 7, {}), (9895, 10450, 11, {}), (10470, 10680, 5, {}), (14070, 14180, 4, {}), (19780, 20220, 5, {}), (23650, 24180, 6, {}), (27940, 28380, 10, {}))]}
+    S['streetPeople'] = {'seed': 24, 'smooth': 1, 'look': look, 'zones': [{'fromM': a, 'toM': min(b, END), 'per100': n, 'walk': [1.2, 3.0], **o} for a, b, n, o in ((2200, 2760, 7, {}), (2775, 3145, 12, {}), (3155, 3365, 8, {}), (3375, 4025, 9, {}), (5090, 5470, 4, {}), (6430, 6830, 4, {}), (24430, 24750, 4, {}), (26350, 26730, 5, {}), (8070, 8460, 5, {}), (8970, 9880, 7, {}), (9895, 10450, 11, {}), (10470, 10680, 5, {}), (14070, 14180, 4, {}), (19780, 20220, 5, {}), (23650, 24180, 6, {}), (27940, 28380, 10, {}))]}
     row = lambda a, b, l, sd, sp, e, **o: {'fromM': a, 'toM': b, 'lateralM': l, 'everyM': e, 'species': list(sp), 'gap': .08, 'sides': sd, **o}
-    S['treeRows'] = [row(a + 10, b - 10, 8.6, sd, ('platane0', 'platane1'), 46) for a, b, *_ in WALK for sd in ('left', 'right')]
+    S['treeRows'] = [row(a + 10, b - 10, 8.6, sd, ('platane0', 'platane1'), 46) for a, b, l, r in WALK for sd in ('left', 'right') if l or sd == 'right']
     S['treeTileM'] = 512; S['company'] = 4
     for b in S['boards']: b['front'] = True
