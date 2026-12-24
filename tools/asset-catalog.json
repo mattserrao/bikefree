@@ -67865,9 +67865,9 @@
    "kit": "models/town/town-vl.json",
    "kind": "building",
    "lods": [
-    2469,
-    1461,
-    539
+    2737,
+    1657,
+    575
    ],
    "format": "bikefree-town-1",
    "users": [
@@ -67880,9 +67880,9 @@
    "kit": "models/town/town-vl.json",
    "kind": "building",
    "lods": [
-    1680,
-    1346,
-    656
+    1964,
+    1558,
+    700
    ],
    "format": "bikefree-town-1",
    "users": [
@@ -67895,9 +67895,9 @@
    "kit": "models/town/town-vl.json",
    "kind": "building",
    "lods": [
-    1322,
-    924,
-    448
+    1510,
+    1040,
+    476
    ],
    "format": "bikefree-town-1",
    "users": [
@@ -67910,9 +67910,9 @@
    "kit": "models/town/town-vl.json",
    "kind": "building",
    "lods": [
-    1772,
-    1198,
-    502
+    2056,
+    1410,
+    546
    ],
    "format": "bikefree-town-1",
    "users": [
@@ -67925,9 +67925,9 @@
    "kit": "models/town/town-vl.json",
    "kind": "building",
    "lods": [
-    1652,
-    1174,
-    506
+    1936,
+    1386,
+    550
    ],
    "format": "bikefree-town-1",
    "users": [
@@ -67940,9 +67940,9 @@
    "kit": "models/town/town-vl.json",
    "kind": "building",
    "lods": [
-    4435,
-    3153,
-    1447
+    4799,
+    3445,
+    1499
    ],
    "format": "bikefree-town-1",
    "users": [
@@ -67955,9 +67955,9 @@
    "kit": "models/town/town-vl.json",
    "kind": "building",
    "lods": [
-    1613,
-    1339,
-    783
+    1977,
+    1631,
+    835
    ],
    "format": "bikefree-town-1",
    "users": [
@@ -67970,9 +67970,9 @@
    "kit": "models/town/town-vl.json",
    "kind": "building",
    "lods": [
-    2769,
-    2257,
-    1155
+    3133,
+    2549,
+    1207
    ],
    "format": "bikefree-town-1",
    "users": [
@@ -67985,9 +67985,9 @@
    "kit": "models/town/town-vl.json",
    "kind": "building",
    "lods": [
-    2979,
-    2209,
-    915
+    3343,
+    2501,
+    967
    ],
    "format": "bikefree-town-1",
    "users": [
@@ -68000,9 +68000,9 @@
    "kit": "models/town/town-vl.json",
    "kind": "building",
    "lods": [
-    2499,
-    1967,
-    805
+    2863,
+    2259,
+    857
    ],
    "format": "bikefree-town-1",
    "users": [

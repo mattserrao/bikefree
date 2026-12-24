@@ -1003,16 +1003,16 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `sandstone` | town/town-sy.json | 4372 / 2900 / 984 | sydney |
 | `victorian` | town/town-sy.json | 2828 / 1684 / 670 | sydney |
 | `woolstore` | town/town-sy.json | 5038 / 3314 / 778 | sydney |
-| `brouwershuis` | town/town-vl.json | 2469 / 1461 / 539 | flanders |
-| `dorpscafe` | town/town-vl.json | 1680 / 1346 / 656 | flanders |
-| `dorpshuis` | town/town-vl.json | 1322 / 924 / 448 | flanders |
-| `dorpssteen` | town/town-vl.json | 1772 / 1198 / 502 | flanders |
-| `dorpswit` | town/town-vl.json | 1652 / 1174 / 506 | flanders |
-| `gildehuis` | town/town-vl.json | 4435 / 3153 / 1447 | flanders |
-| `krulgevel` | town/town-vl.json | 1613 / 1339 / 783 | flanders |
-| `stadshuis` | town/town-vl.json | 2769 / 2257 / 1155 | flanders |
-| `trapgevel` | town/town-vl.json | 2979 / 2209 / 915 | flanders |
-| `trapgevelsteen` | town/town-vl.json | 2499 / 1967 / 805 | flanders |
+| `brouwershuis` | town/town-vl.json | 2737 / 1657 / 575 | flanders |
+| `dorpscafe` | town/town-vl.json | 1964 / 1558 / 700 | flanders |
+| `dorpshuis` | town/town-vl.json | 1510 / 1040 / 476 | flanders |
+| `dorpssteen` | town/town-vl.json | 2056 / 1410 / 546 | flanders |
+| `dorpswit` | town/town-vl.json | 1936 / 1386 / 550 | flanders |
+| `gildehuis` | town/town-vl.json | 4799 / 3445 / 1499 | flanders |
+| `krulgevel` | town/town-vl.json | 1977 / 1631 / 835 | flanders |
+| `stadshuis` | town/town-vl.json | 3133 / 2549 / 1207 | flanders |
+| `trapgevel` | town/town-vl.json | 3343 / 2501 / 967 | flanders |
+| `trapgevelsteen` | town/town-vl.json | 2863 / 2259 / 857 | flanders |
 | `cottage` | town/town-wb.json | 720 / 482 / 226 | — |
 | `falsefront` | town/town-wb.json | 1052 / 564 / 154 | — |
 | `fjordhus` | town/town-wb.json | 970 / 622 / 192 | — |
@@ -5119,7 +5119,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `roadWalls` | fromM, toM, side, offM, heightM, graffiti, seed | [km18 feel] retaining walls that follow the road between two distances on one side (side −1 the rider's left), graffiti 0–1 painted into the face | 1 |
 | `boards` | front, atM, kind, side, lateralM, number, alt, title, lines, auto, style, symbol, label | roadside boards in one atlas: bend (numbered hairpins), town / townEnd, col, info (tools/place_boards.py writes towns and cols) | 99 |
 | `placesFile` |  | real places from OpenStreetMap: land cover, buildings, lifts, power (tools/build_places.py) | 99 |
-| `places` | none, extra, buildingsM, liftsM, powerM, landcoverCellM, footprints, landcover, splitLots, streets, trimM, lawn, recast, reachCells | settings for tools/build_places.py ([italy] trimM: houses reaching into the road are trimmed back to this many metres from its centre line, not dropped — old towns with lanes narrower than the road) | 99 |
+| `places` | none, extra, buildingsM, liftsM, powerM, landcoverCellM, footprints, landcover, splitLots, streets, trimM, lawn, recast, reachCells, lanes | settings for tools/build_places.py (lanes: false: tools/drop_houses.py takes the map's side lanes out) ([italy] trimM: houses reaching into the road are trimmed back to this many metres from its centre line, not dropped — old towns with lanes narrower than th… | 99 |
 | `osm` | corridorM, tileDeg, buildingRelations | OpenStreetMap corridor for the real-place tools (tools/fetch_osm_corridor.py; [italy] buildingRelations: the buildings with courtyards too) | 110 |
 | `farLand` | file, nearM, holeM, visibilityM, why | [km18 open items] the land out to ~45 km beyond a route scene's ground (tools/far_terrain_route.py): far ridges across a valley; sunk under the ground inside nearM | 80 |
 | `realHorizon` |  | false: the stylized ground reaches the horizon (no streamed real terrain) | 114 |
@@ -5374,7 +5374,7 @@ Functions another kit can import instead of drawing the thing again (`tools/blen
 | town/town_medi.py | `kit(k, W, H, floors, **meta)` `shop(m, o, y, lit=.9, sign=True, tint=2)` `timber(m, W, zs, xs, y=.035, brace=True, b=.15, col=W_, paint=2)` `iron(m, x0, x1, z, dp=.55, slab=PALE, h=1.0, brackets=True)` `stone_window(m, o, y, head=True, lit=None, leaf=2, bars=3, sh=False)` `rustic(m, W, ops, z1, step=.52, y=.05, col=CUT)` `mansard(m, W, H, D, xs, h=3.0, slate='#5d656d', top='#8b9297', flat…)` `vigas(m, W, H, D, out=1.05)` `vasca(m)` `marinera(m)` `solariega(m)` `taberna(m)` `caserioa(m)` `estrechaeu(m)` `mirador(m, x, w, z0, z1, dp=.8, fh=3.2, col=W_, paint=2)` `casona_as(m)` `galeria(m)` `horreo(m)` `urban(m, W, H, D, n, gf, floors, flats=()` `ensanche(m)` `cafegran(m)` `granvia(m)` `balcones(m)` `hotelito(m)` `maison(m, W, H, D, ops_g, F, dark=False, base='#6f6a64')` `lintel(m, o, sh=False)` `brique(m)` `bourgeois(m)` `estaminet(m)` `filature(m)` `toit(m, W, H, D, out=1.5, h=2.6, col='#7d7670')` `chalet(m)` `hotelalp(m)` `dauphine(m)` `grange(m)` `creneaux(m, W, H, D, step=.62, h=.42, stepped=False)` `horseshoe(m, o, y, b=.28, tiles=False)` `moucharabieh(m, o, y, out=.45)` `riad(m)` `souk(m)` `tighremt(m)` `arcades(m)` `dar(m)` `jnane(m)` `rempart(m)` `bastion(m)` |
 | town/town_metro.py | `kit(k, W, H, floors, **meta)` `course(m, W, z, h=.22, p=.12, col=SAND, mat=GR)` `parapet(m, W, H, D, col, mat, n, h=1.0, paint=0, pediment=None, nam…)` `sash(m, o, y=0, frame='#efe9da', lit=None)` `streetawning(m, W, z=3.55, dp=2.5)` `sandstone(m)` `woolstore(m)` `victorian(m)` `cornerpub(m)` `block70(m)` `garde(m, o, h=.95)` `lepic(m, W, n, floors, gf=3.8, fh=3.0, door_=None, shops=()` `immeuble(m)` `etroite(m)` `bistrot(m)` `montmartroise(m)` `rapport(m)` |
 | town/town_timber.py | `kit(k, W, H, floors, **meta)` `boards(m, W, H, y=.01, step=.22, x0=None)` `corners(m, W, H, y=0)` `framed(m, o, y=0, panes=2)` `posts(m, x0, x1, y, z0, z1, n)` `cottage(m)` `gablehouse(m)` `falsefront(m)` `hotel(m)` `fjordhus(m)` `kirke(m)` |
-| town/town_vlaanderen.py | `kit(k, W, H, floors, **meta)` `cross(m, o, y=0, sur=SAND, sh=False, lit=None)` `back(m, W, H, D, h, col, mat, paint=0, roof=TILE_, rm=TI, inset=…)` `stepped(m, W, H, h, n, col, mat=BR, paint=0, cope=SAND, ops=()` `bands(m, W, zs, col=SAND, p=.05, h=.16)` `plinth(m, W, ops, h=.55, col='#6f6b66')` `trapgevel(m)` `trapgevelsteen(m)` `krulgevel(m)` `gildehuis(m)` `stadshuis(m)` `brouwershuis(m)` `long_roof(m, W, H, D, h, col, mat, out=.42)` `dorm(m, x, z, wall, mat, paint, col, rm, w=1.25, h=1.5)` `low(m, W, H, D, d, F, white=True, h=3.9, foot=.7)` `pane(m, o, sh=True)` `dorpshuis(m)` `dorpswit(m)` `dorpssteen(m)` `dorpscafe(m)` |
+| town/town_vlaanderen.py | `kit(k, W, H, floors, **meta)` `cross(m, o, y=0, sur=SAND, sh=False, lit=None)` `back(m, W, H, D, h, col, mat, paint=0, roof=TILE_, rm=TI, inset=…)` `stepped(m, W, H, h, n, col, mat=BR, paint=0, cope=SAND, ops=()` `flank(m, W, H, D, col='#ffffff', h=0, foot=.6, tar=TAR, rows_=Non…)` `bands(m, W, zs, col=SAND, p=.05, h=.16)` `plinth(m, W, ops, h=.55, col='#6f6b66')` `trapgevel(m)` `trapgevelsteen(m)` `krulgevel(m)` `gildehuis(m)` `stadshuis(m)` `brouwershuis(m)` `long_roof(m, W, H, D, h, col, mat, out=.42)` `dorm(m, x, z, wall, mat, paint, col, rm, w=1.25, h=1.5)` `low(m, W, H, D, d, F, white=True, h=3.9, foot=.7)` `pane(m, o, sh=True)` `dorpshuis(m)` `dorpswit(m)` `dorpssteen(m)` `dorpscafe(m)` |
 | vehicles/regional.py | `luggage(m, lod, y0, y1, w, z, cols=('#3a5f8a', '#c9a24a', '#7a3a2a'…)` `tarp_load(m, lod, y0, y1, w, z0=1.0, h=1.6, col='#3f6f9a', ropes='#d8…)` `salt(m, lod, y0, y1, w)` `crates(m, lod, y0, y1, w, cols=('#c98a3a', '#7a9a4a', '#b85a3a', '…)` `dog(m, lod, y, z, col='#2a2420')` `chairs(m, lod, x, y)` `stripe(m, lod, W, y0, y1, z0, z1, col)` `band(m, lod, W, y0, y1, z, col, tilt=.6)` `ribs(m, lod, W, y0, y1, z0, z1, col, step=.11)` `three_in_file(fn, gap)` `scooters_in_row(paints, gap=.8)` `bikes_in_row(n, paints, gap=.9)` `taxi_sign(col='#f4f4ee', w=.5, z=1.42)` `swap(g)` |
 | vehicles/shared.py | `build(fn)` `rack(m, lod, L, W, z, y0, y1)` `stakes(m, lod, y0, y1, w)` `rv(m, lod, paint=PAINT)` `camper(m, lod, paint=PAINT)` |
 | vehicles/style.py | `crates(m, lod, y0, y1, w)` `sacks(m, lod, y0, y1, w)` |
