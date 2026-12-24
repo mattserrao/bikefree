@@ -8,9 +8,13 @@ def crowds(S):
     Before the painted wall nobody stands on the wall's side; past the last shop the right side is left to the chiva."""
     out = []; odd = lambda a, b: b + 1 if (b - a) % 6 == 0 else b
     for c in S['raceDay']['crowd']:
-        a, b = c['fromM'], c['toM']; cut = [(a, 2866, None), (2866, 3015, ['right']), (3015, b, None)] if c['name'] == 'La curva de San Ignacio' else [(a, 10424, None), (10424, b, ['left'])] if c['name'] == 'El Saladito' else [(a, b, None)]
+        a, b = c['fromM'], c['toM']; cut = [(a, 2866, None), (2866, 3015, 'right'), (3015, b, None)] if c['name'] == 'La curva de San Ignacio' else [(a, 10424, None), (10424, b, 'left')] if c['name'] == 'El Saladito' else [(a, b, None)]
         out += [{**c, 'fromM': u, 'toM': odd(u, v), **({'sides': s} if s else {})} for u, v, s in cut]
+    for c in out:
+        if c['name'] == 'La curva de San Ignacio': c.update(rows=2, perM=.7)
     S['raceDay']['crowd'] = out
+    for q in S['raceDay']['paint']:      # fewer words: they lay on top of each other
+        if q['perKm'] > 20: q['perKm'] = 15
 
 
 def spot(m, side, lat, clip='idle', turn=0, **o): return {'atM': m, 'side': side, 'lat': lat, 'clip': clip, **({'turn': turn} if turn else {}), **o}

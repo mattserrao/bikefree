@@ -24,7 +24,9 @@ def apply(S):
     # El Saladito: a chiva stopped before the shops, a grill, the fruit stand that was there
     P += [put('kv_chiva', SALADITO + 84, 'right', 6.9, clearM=9, roadYM=-.2, keep=True), put('kv_arepas', SALADITO + 72, 'right', 6.2, clearM=4, roadYM=-.25, keep=True)]
     # lighter to draw: the city's houses past 3.2 km are specks in the haze (the far city stays), fewer and larger pieces, larger tiles of trees
-    S['buildingKit'].update(reachM=3200, chunkM=600); S['treeTileM'] = 640; S['life']['cows'] = [{**c, 'count': n} for c, n in zip(S['life']['cows'], (5, 3))]
+    S['buildingKit'].update(reachM=2600, chunkM=1000); S['buildings']['reachM'] = 3200; S['treeTileM'] = 900; S['life']['cows'] = [{**c, 'count': n} for c, n in zip(S['life']['cows'], (3, 2))]; S['vegetation']['forestDensity'] = .86
+    # fewer kinds at one spot (each costs three draws along the whole view): the rare ones give their share to their neighbours
+    Z = S['vegetation']['zones']; Z['bands'][1]['mix'] = {'guamo': .24, 'yarumo': .2, 'encenillo': .2, 'roble': .16, 'guadua': .2}; Z['town'] = {'mango': .32, 'platano': .24, 'palma': .16, 'guamo': .18, 'guayacan': .06, 'gualanday': .04}
     # the cloud forest: a garden for hummingbirds, a sloth
     P += [put('kv_colibri', 12620, 'left', 7.2, clearM=9, roadYM=-.3, keep=True), put('kv_perezoso', 14060, 'right', 6.4, rot=-45, scale=1.45, clearM=6, overRoad=True, keep=True)]      # (overRoad: his bough may reach over the verge)
     # km 16.43: a blank white house stood in the crowd's back; a restaurant with its tables takes the place
