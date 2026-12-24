@@ -36,7 +36,7 @@ def rocks(cell=8, k=3):
     hollow = np.clip((at(wide, X, Y) - Z) / 300, -.6, 1) * .55 + np.clip((at(close, X, Y) - Z) / 46, -.7, 1) * .45; f = at(deep, X, Y); steep = np.hypot(N[..., 0], N[..., 1]) / N[..., 2]
     bed = (np.sin(Z / 38 + X / 800 + np.sin(Y / 300)) * .5 + .5)[..., None]; C = rgb('#7d6f5e') * (1 - bed) + rgb('#94846d') * bed; warm = np.clip(np.sin(Z / 103 + X / 1500) * 1.7 - .8, 0, 1)[..., None] * .55; C = C * (1 - warm) + rgb('#a58f72') * warm
     scree = (np.clip((1.15 - steep) / .3, 0, 1) * np.clip((3080 - Z) / 160, 0, 1))[..., None] * .8; C = C * (1 - scree) + rgb('#a09281') * scree; C = C * np.clip(1.0 - .50 * hollow - .34 * f, .36, 1.3)[..., None] * R.uniform(.97, 1.03, (len(T), 1, 1))
-    snow = (np.clip((Z - 3330 - 120 * np.sin(X / 260)) / 80, 0, 1) * np.clip((f - .16) / .2, 0, 1) * np.clip((2.6 - steep) / .5, 0, 1))[..., None]; C = C * (1 - snow) + rgb('#e3e9ee') * snow
+    snow = (np.clip((Z - 3330 - 120 * np.sin(X / 260)) / 80, 0, 1) * np.clip((f - .16) / .2, 0, 1) * np.clip((2.6 - steep) / .5, 0, 1))[..., None]; C = C * .86; C = C * (1 - snow) + rgb('#d8dfe6') * snow
     V = np.stack([X, Z, -Y], 2).reshape(-1, 3) / S; N = np.stack([N[..., 0], N[..., 2], -N[..., 1]], 2).reshape(-1, 3); assert np.abs(V).max() * SCALE < 32767, np.abs(V).max(); return packed(V, N, C.reshape(-1, 3))
 
 

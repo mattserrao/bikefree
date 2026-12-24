@@ -19,7 +19,7 @@ def apply(S, api):
         if q['name'].startswith('Hussaini'): q.update(lat=round(float(la), 6), lon=round(float(lo), 6), topM=2437, wideM=300)
     S['finishView'].update(bearingDeg=349, liftM=5, pitchDeg=7, pushM=4, side='right')
     # ---- the cloud that hangs on them after the pass and tears open on the way into Passu
-    S['cloudVeil'] = {'lat': 36.5375, 'lon': 74.8790, 'reachM': [200, 3900], 'highM': [2900, 3800], 'sizeM': [420, 980], 'count': 120, 'windDeg': 70, 'mps': 14, 'acrossM': 2600, 'keys': [[0, .12], [16500, .18], [19200, .75], [22200, .95], [24500, .92], [25300, .45], [25900, .14], [29470, .10]]}
+    S['cloudVeil'] = {'lat': 36.5375, 'lon': 74.8790, 'reachM': [300, 3700], 'highM': [2980, 3600], 'sizeM': [480, 980], 'count': 190, 'windDeg': 70, 'mps': 14, 'acrossM': 2600, 'keys': [[0, .12], [16500, .18], [18600, .25], [20500, .90], [24500, 1], [25050, .80], [25900, .12], [29470, .10]]}
     S['viewLanes'] += [{'fromM': 12000, 'toM': 12560, 'widthM': 70}]
     # ---- the water: the lake's upper arm under the bridge; braids on the gravel before the finish (the thin stream of the map goes where they run)
     S['streams'] = []

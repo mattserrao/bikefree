@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hunza import Road
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); W = Road()
 # from, to, side (0 both), within so many metres, larger than so many square metres
-GO = [(8040, 9010, 0, 34, 0), (12050, 12640, 1, 90, 0), (12640, 13010, 1, 60, 0), (4230, 4480, 0, 26, 0), (13640, 13900, 0, 24, 0), (22180, 22900, 0, 26, 0), (0, 29470, 0, 170, 210)]
+GO = [(8040, 9010, 0, 34, 0), (12050, 12640, 1, 90, 0), (12640, 13010, 1, 60, 0), (4230, 4480, 0, 26, 0), (13640, 13900, 0, 24, 0), (22180, 22900, 0, 26, 0), (0, 29470, 0, 170, 210), (21380, 21700, 1, 24, 0), (0, 29470, 0, 8.5, 0)]
 
 
 def main():

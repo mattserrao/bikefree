@@ -233,11 +233,11 @@ for q in ('bat', 'bowl', 'field', 'field2', 'woman', 'herder'): thing(f'log_{q}'
 
 def rock(k):
     def f(far):      # a block the ice left: planes, a pale top, a dark foot
-        m = M(30 + k); R = np.random.default_rng(90 + k); n, v = (7, 4) if far else (11, 7); a = np.array([1.5, 1.05, 1.2]) * (1, .85, .7)[k % 3]; F = [(d / np.linalg.norm(d), R.uniform(.68, .98)) for d in R.normal(size=(9, 3))]; Q = np.zeros((v + 1, n, 3))
+        m = M(30 + k); R = np.random.default_rng(90 + k); n, v = (9, 6) if far else (15, 10); a = np.array([1.5, 1.05, 1.2]) * (1, .85, .7)[k % 3]; F = [(d / np.linalg.norm(d), R.uniform(.68, .98)) for d in R.normal(size=(14, 3))]; Q = np.zeros((v + 1, n, 3))
         for i in range(v + 1):
             t = i / v * math.pi
             for j in range(n): u = j / n * math.tau + (i % 2) * math.pi / n; d = np.array([math.sin(t) * math.cos(u), -math.cos(t), math.sin(t) * math.sin(u)]); r = min([1.] + [h / max(1e-6, float(d @ e)) for e, h in F if d @ e > .05]); Q[i, j] = d * r * a + (0, a[1] * .52, 0)
-        c = rgb(('#9a8f80', '#857c70', '#a89c89')[k % 3])
+        c = rgb(('#8f8272', '#7d7264', '#9a8c78')[k % 3])
         for i in range(v):
             for j in range(n):
                 p = [Q[i, j], Q[i + 1, j], Q[i + 1, (j + 1) % n], Q[i, (j + 1) % n]]; N = np.cross(p[1] - p[0], p[2] - p[0]) + np.cross(p[2] - p[0], p[3] - p[0]); N /= np.linalg.norm(N) + 1e-9
@@ -248,9 +248,26 @@ def rock(k):
 for k in range(3): thing(f'pathar{k}', 420, .5)(rock(k))
 
 
+def chattan(k):
+    def f(far):      # a block as large as a house: beds of rock, broken edges, a skirt of rubble; 9 m long, 5 m high
+        m = M(60 + k); R = np.random.default_rng(140 + k); n, v = (20, 13) if far else (34, 20); F = [(d / np.linalg.norm(d), R.uniform(.72, 1.0)) for d in R.normal(size=(16, 3))]; ph = R.uniform(0, 6.3, 6); Q = np.zeros((v + 1, n, 3)); c = rgb(('#8d7f6d', '#7f7466')[k % 2])
+        for i in range(v + 1):
+            t = i / v * math.pi
+            for j in range(n):
+                u = j / n * math.tau; d = np.array([math.sin(t) * math.cos(u), -math.cos(t), math.sin(t) * math.sin(u)]); r = min([1.08] + [h / max(1e-6, float(d @ e)) for e, h in F if d @ e > .05]); r *= 1 + .035 * math.sin(d[1] * 17 + ph[0] + d[0] * 2) + .03 * math.sin(d[0] * 11 + ph[1] + d[2] * 7) + .022 * math.sin(d[2] * 23 + ph[2] - d[1] * 9) + R.uniform(-.012, .012); Q[i, j] = d * r * (4.3, 4.3, 3.6) + (0, 1.9, 0)
+        for i in range(v):
+            for j in range(n):
+                p = [Q[i, j], Q[i + 1, j], Q[i + 1, (j + 1) % n], Q[i, (j + 1) % n]]; N = np.cross(p[1] - p[0], p[2] - p[0]) + np.cross(p[2] - p[0], p[3] - p[0]); N /= np.linalg.norm(N) + 1e-9; mid = sum(p) / 4
+                if N @ (mid - (0, 1.5, 0)) < 0: N = -N; p = p[::-1]
+                bed = 1 + .10 * math.sin(mid[1] * 4.1 + mid[0] * .5 + ph[3]) + .05 * math.sin(mid[1] * 11 + ph[4]); m.add(p, [N] * 4, c * bed * R.uniform(.95, 1.05) * (.78 + .20 * max(0, N[1])) * (.78 + .22 * min(1, max(0, mid[1]) / 1.6)), [0, 1, 2, 0, 2, 3])
+        return m
+    return f
+for k in range(3): thing(f'chattan{k}', 700, .4)(chattan(k))
+
+
 @thing('ullu', 520, .3)
 def ullu(far):      # the hidden owl: a crag 9 m high in which wind and ice have left two eyes, a beak and the shoulders of an owl
-    m = M(40); R = np.random.default_rng(4); n, v = (14, 10) if far else (30, 22); c = rgb('#a39581'); H = 9.
+    m = M(40); R = np.random.default_rng(4); n, v = (14, 10) if far else (30, 22); c = rgb('#c9b898'); H = 9.
     def at(u, t):
         a = u * math.tau; y = t * H; w = np.interp(t, [0, .12, .34, .58, .70, .84, .93, 1], [3.5, 3.3, 3.25, 2.9, 2.35, 2.55, 2.0, .3]); d = np.interp(t, [0, .3, .6, .85, 1], [2.9, 2.6, 2.1, 1.8, .3]); x, z = math.cos(a) * w, math.sin(a) * d; k = 1 + .07 * math.sin(a * 5 + t * 9) + .04 * math.sin(a * 11 - t * 21)
         ear = max(0, 1 - abs(abs(x) - 1.55) / .8) * max(0, (t - .86) / .14) * 1.9; return np.array([x * k, y + ear, z * k])
@@ -258,8 +275,8 @@ def ullu(far):      # the hidden owl: a crag 9 m high in which wind and ice have
         for j in range(n):
             p = [at(j / n, i / v), at(j / n, (i + 1) / v), at((j + 1) / n, (i + 1) / v), at((j + 1) / n, i / v)]; N = np.cross(p[1] - p[0], p[2] - p[0]) + np.cross(p[2] - p[0], p[3] - p[0]); N /= np.linalg.norm(N) + 1e-9
             if N @ (sum(p) / 4 - (0, 4, 0)) < 0: N = -N; p = p[::-1]
-            mid = sum(p) / 4; feather = .9 + .12 * math.sin(mid[1] * 5.2 + abs(mid[0]) * 1.8) if mid[2] < 0 and mid[1] < 5.6 else 1.; m.add(p, [N] * 4, c * R.uniform(.95, 1.04) * feather * (.86 + .16 * max(0, N[1])), [0, 1, 2, 0, 2, 3])
-    for q in (-1, 1): m.ball(q * 1.02, 7.05, -1.62, .86, '#c4b59c', 9 if far else 16, sy=1.); m.ball(q * 1.0, 7.05, -2.12, .50, '#33291f', 8 if far else 14, sy=1.); m.ball(q * .92, 7.24, -2.54, .12, '#efe8d6', 6)
+            mid = sum(p) / 4; feather = .9 + .12 * math.sin(mid[1] * 5.2 + abs(mid[0]) * 1.8) if mid[2] < 0 and mid[1] < 5.6 else 1.; m.add(p, [N] * 4, c * R.uniform(.985, 1.015) * feather * (.86 + .16 * max(0, N[1])), [0, 1, 2, 0, 2, 3])
+    for q in (-1, 1): m.ball(q * 1.02, 7.05, -1.62, .90, '#e2d3b4', 9 if far else 16, sy=1.); m.ball(q * 1.0, 7.05, -2.12, .50, '#33291f', 8 if far else 14, sy=1.); m.ball(q * .92, 7.24, -2.54, .12, '#efe8d6', 6)
     m.rod((0, 6.75, -1.7), (0, 5.95, -2.55), .42, .05, 6 if far else 9, '#7a6b57'); return m
 
 

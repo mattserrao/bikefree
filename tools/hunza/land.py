@@ -25,9 +25,9 @@ def apply(S, api):
     for m in range(14620, 21440, 23):
         for sd in ('left', 'right'):
             if R.random() < .42:
-                l = R.uniform(9, 34); k = R.choice((.6, .8, 1., 1.3, 1.7, 2.2)); it(f'pathar{R.randrange(3)}', m + R.uniform(-9, 9), sd, l + k * 1.6, scale=k, rot=R.randrange(360), up=round(-.3 * k, 2))
+                l = R.uniform(9, 34); k = R.choice((.6, .8, 1., 1.3, 1.6, 1.9)); it(f'pathar{R.randrange(3)}', m + R.uniform(-9, 9), sd, l + k * 1.6, scale=k, rot=R.randrange(360), up=round(-.3 * k, 2))
     for k, m in enumerate((14780, 15240, 15530, 15950, 16380, 16640, 17480, 17900, 18420, 18760, 19120, 19520, 20120, 20640, 21080, 23420, 23760, 26560, 26760, 27160, 27980, 28300, 28560)):
-        sd = ('left', 'right')[(k * 5 // 3) % 2]; s = (3.4, 2.7, 4.2, 3.0)[k % 4]; it(f'pathar{k % 3}', m, sd, 8 + s * 1.9, scale=s, rot=k * 77, up=round(-.34 * s, 2))
+        sd = ('left', 'right')[(k * 5 // 3) % 2]; s = (1., .7, 1.35, .85)[k % 4]; it(f'chattan{k % 3}', m, sd, 8 + s * 4.9, scale=s, rot=k * 77, up=round(-.5 * s, 2))
         for q in range(4): it(f'pathar{(k + q) % 3}', m + R.uniform(-13, 13), sd, 8 + R.uniform(1, 13), scale=round(R.uniform(.5, 1.2), 2), rot=R.randrange(360), up=-.2)
     # ---- small finds. A game of cricket on the gravel, km 26.7; yaks and their herder, km 26.9 and 28.1; the owl in the rock, km 28.7
     m = 26690; pitch = (('log_bat', 0, 21, 0), ('log_bowl', 12.5, 21, 180), ('log_field', 4, 30, 160), ('log_field2', -6, 25, 60), ('log_field', 17, 29, 200), ('log_field2', 9, 14, -20), ('log_field', -3, 15, 20))
@@ -40,5 +40,12 @@ def apply(S, api):
     for q in range(9): it(f'pathar{q % 3}', 28726 + R.uniform(-15, 15), 'left', 15 + R.uniform(0, 15), scale=round(R.uniform(.7, 1.9), 2), rot=q * 50, up=-.3)
     # the shapeless beast of the old meadow, stones and cairns that hung in the air, goods on the roadside filled in by rote
     P[:] = [p for p in P if not (p['asset'] in ('kk_khubani', 'kk_drishya', 'kk_chai') and 'atM' in p) and not (p['asset'] in ('kk_truckb', 'kk_cairn') and p.get('atM') in (12650, 14580))]
+    P[:] = [p for p in P if not (p['asset'] == 'kk_gabion' and p.get('atM', 0) > 14000)]
+    P += [put(a, m, sd, l, facing='along', rot=r, clearM=3) for a, m, sd, l, r in (('kk_truck', 18060, 'right', 8.4, 180), ('kk_truckb', 18165, 'right', 8.6, 176), ('kk_jeep', 16950, 'left', 8, 4), ('kk_jeep', 1120, 'right', 8, 170), ('kk_truck', 5650, 'right', 8.6, 180), ('kk_jeep', 15165, 'right', 8, 172), ('kk_truckb', 26620, 'left', 8.6, 2))]
+    for m, n in ((16900, 5), (17120, 4), (19060, 5)): [it('pathar2', m + 1.6 * q, 'right', 8.5 + (q % 2), scale=.5 + .1 * (q % 3), rot=q * 60) for q in range(n)]
+    # poplars where a house stands alone: somebody has led water there
+    S['treeRows'] += [row(a, b, l, sd, ('poplar0', 'poplar1'), 6) for a, b, l, sd in ((1076, 1130, 21, 'right'), (1956, 2010, 21, 'right'), (5586, 5650, 21, 'right'), (6030, 6090, 21, 'left'), (10556, 10620, 21, 'right'), (11950, 12000, 21, 'left'), (15110, 15170, 21, 'right'), (15970, 16030, 21, 'left'), (16840, 17100, 21, 'left'), (18070, 18170, 21, 'right'), (19410, 19470, 21, 'left'), (23390, 23460, 21, 'right'), (26550, 26620, 21, 'left'), (27000, 27060, 21, 'left'), (28250, 28310, 21, 'left'))]
+    # what the last picture looks over: beasts on the grass before the river
+    for q in range(9): it(('yak', 'yak2', 'yak3')[q % 3], 29468, 'right', 26 + 7 * q, ll=[round(float(v), 7) for v in W.ll(W.pos(29468)[0] + 14 + 15 * (q % 5) - 20, W.pos(29468)[1] + 62 + 13 * (q % 4) + 5 * q)], yaw=q * 57, scale=1.15)
     for p in P:
         if p['asset'] == 'kk_gilas': p['scale'] = 13
