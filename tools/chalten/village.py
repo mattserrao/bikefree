@@ -16,4 +16,8 @@ def apply(S, api):
     S.pop('andenes', None)      # (no town pavements: grass to the road's edge, trodden ground before the doors)
     S['paving'] += [{'fromM': 22872, 'toM': END, 'reachM': 15, 'color': '#9c8a66', 'pattern': 'plain', 'mesh': False, 'town': False}]      # (trodden ground before the doors, no hay)
     S['places']['none'] = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'onpath.json')))      # (map houses where the new fronts stand and before the last view; then python3 tools/drop_houses.py chalten)
+    # what the last view goes over: the camp under the wall, horses, bent ñirre, walkers on their way
+    S['treeRows'] += [row(23085, 23119, 26, 'left', ('nire0', 'nire1'), 7, latToM=150, gap=.1), row(23085, 23119, 34, 'left', ('bandera0', 'bandera1'), 15, latToM=170, gap=.1)]
+    P += [put('ch_carpas', 23112, 'left', 40, clearM=0), put('ch_rock', 23106, 'left', 62, clearM=0, scale=.9, rot=30), put('pt_gaucho', 23116, 'left', 30, clearM=0)]
+    S['herdSpots'] += [{'atM': 23112, 'side': 'left', 'lat': 64, 'kind': ['ponyBay', 'ponyChestnut'], 'count': 6, 'spreadM': 10, 'walk': .1, 'scale': 1.15}]; S['roadsidePeople'] += [{'atM': 23112, 'side': 'left', 'lat': [30, 36], 'alongM': 5, 'count': 6, 'pose': 'mixed', 'face': 'away', 'kids': 0}]
     S['finishView'].update(bearingDeg=301, side='right', liftM=9, pitchDeg=9, pushM=6)

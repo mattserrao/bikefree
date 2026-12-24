@@ -16,7 +16,7 @@ def apply(S, api):
         if p['asset'] == 'pt_molino': p['asset'] = 'ch_molino'
         if p['asset'] == 'pt_animita': p['lateralM'] = 11.5
     OPEN = ((2920, 5560, 'left'), (4860, 5740, 'right'), (13500, 14250, 'left'), (8560, 9010, 'both'), (9900, 10480, 'both'), (14250, 21100, 'both')); inside = lambda m, sd, Z: any(a < m < b and s in ('both', sd) for a, b, s in Z)
-    P[:] = [p for p in P if p.get('atM') is None or not (p['asset'].startswith(('pt_camper', 'pt_refugio')) and not 11200 < p['atM'] < 11400 or p['asset'] == 'pt_mirador' or p['asset'] in ('pt_galpon', 'pt_estancia', 'ch_molino', 'ch_porton', 'pt_lenas', 'pt_mesa') and p['atM'] > 4000 and p['atM'] < 22000
+    P[:] = [p for p in P if p.get('atM') is None or not (p['asset'].startswith(('pt_camper', 'pt_refugio')) and not 11200 < p['atM'] < 11400 or p['asset'] in ('pt_mirador', 'pt_tronco') or p['asset'] in ('pt_galpon', 'pt_estancia', 'ch_molino', 'ch_porton', 'pt_lenas', 'pt_mesa') and p['atM'] > 4000 and p['atM'] < 22000
         or p['asset'] in ('pt_animita',) and p['atM'] != 2750 or p['asset'] in ('ch_alambrado', 'pt_ovejas', 'pt_tronco', 'pt_gaucho', 'pt_guanacos', 'pt_piedras') and inside(p['atM'], p['side'], OPEN) or p['asset'] in ('ch_alambrado', 'pt_ovejas', 'pt_tronco', 'pt_gaucho', 'pt_guanacos') and 5600 < p['atM'] < 7450)]
     wire = {(round(p['atM'] / 12), p['side']) for p in P if p['asset'] == 'ch_alambrado'}
     for p in P:
