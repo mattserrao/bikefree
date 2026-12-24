@@ -19,7 +19,7 @@ def summits(cell=30, tall=120):
     G = Grid(os.path.join(ROOT, 'routes/scenes/trollstigen-terrain.grid.bin.gz')); H = G.H; assert 'tools/trollstigen/ground.py' in H['provenance'].get('edits', []), 'shape the ground first: tools/trollstigen/ground.py'; c = G.coarse; out = []; R = np.random.default_rng(9)
     def land(x, z): la, lo = way.LA - z / way.K, way.LO + x / way.KX; return ndimage.map_coordinates(c, [(H['north'] - la) / (H['north'] - H['south']) * (c.shape[0] - 1), (lo - H['west']) / (H['east'] - H['west']) * (c.shape[1] - 1)], order=1, mode='nearest')
     def patch(x0, x1, z0, z1, cell):
-        gx, gz = np.meshgrid(np.arange(x0, x1, cell), np.arange(z0, z1, cell), indexing='ij'); gx = gx + R.uniform(-.25, .25, gx.shape) * cell; gz = gz + R.uniform(-.25, .25, gx.shape) * cell; h, *_ = peaks.rock(gx, gz); g = land(gx, gz); P = np.dstack([gx, np.maximum(h, g - 90), gz]); T = []
+        gx, gz = np.meshgrid(np.arange(x0, x1, cell), np.arange(z0, z1, cell), indexing='ij'); gx = gx + R.uniform(-.25, .25, gx.shape) * cell; gz = gz + R.uniform(-.25, .25, gx.shape) * cell; h, _, up = peaks.rock(gx, gz); g = land(gx, gz); drop = 1 - up; h = np.where(drop > .8, np.minimum(h, g + 240 * np.clip((1.35 - drop) / .55, 0, 1) - 40 * np.clip((drop - 1.2) / .2, 0, 1)), h); P = np.dstack([gx, np.maximum(h, g - 90), gz]); T = []
         for i in range(gx.shape[0] - 1):
             for j in range(gx.shape[1] - 1):
                 I = ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))
@@ -30,13 +30,66 @@ def summits(cell=30, tall=120):
             if L[k] < tall: out.append(t); continue
             a, b, d = t[k], t[(k + 1) % 3], t[(k + 2) % 3]; m = (a + b) / 2; T += [(a, m, d), (m, b, d)]
     patch(-3300, -900, 3300, 6300, cell)
-    for x0, x1, z0, z1 in ((250, 900, 1200, 2800), (-300, 1350, 0, 780), (280, 820, 3960, 5380)): patch(x0, x1, z0, z1, 17)
+    for x0, x1, z0, z1 in ((100, 1050, 1050, 2950), (-480, 1500, -260, 980), (150, 950, 3820, 5520)): patch(x0, x1, z0, z1, 17)
     A = np.array(out); n = np.cross(A[:, 1] - A[:, 0], A[:, 2] - A[:, 0]); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9; mid = A.mean(1); x, y, z = mid.T; h, cr, up = peaks.rock(x, z); steep = np.hypot(n[:, 0], n[:, 2]) / (np.abs(n[:, 1]) + 1e-6); assert (n[:, 1] > 0).mean() > .98
     PAL = [rgb(q) for q in ('#3d4245', '#4b5052', '#5b5f5f', '#34383b')]; stripe = np.sin(x * .031 + np.sin(z * .017) * 2) * np.cos(z * .029 + 1); w = np.clip(((stripe + 1) * 2 + R.uniform(-.5, .5, len(x))).astype(int), 0, 3); bed = ((y + .06 * x) / 26) % 1
     C = np.array([PAL[q] for q in w]) * (1 - .32 * cr[:, None]) * (.86 + .22 * (bed > .5))[:, None] * R.uniform(.94, 1.06, (len(x), 1)); C[(steep < .95) & (y > 1230) | (steep < 1.8) & (cr > .5) & (y > 1330)] = rgb('#eef3f8')
     V = (A - np.array([peaks.BISPEN[0], 0, peaks.BISPEN[1]])).reshape(-1, 3) / BIG; assert np.abs(V).max() * SCALE < 32767; return packed(V, np.repeat(n, 3, 0), np.repeat(C, 3, 0))
 
 
+from kit import lump, cards, pack, hexed, mix      # Falls Creek's helpers (tools/falls/kit.py)
+ROCK, ROCKD, MOSS, MOSSL, HAY, HAYD, POLE = '#6b6f6c', '#474c4b', '#4f6a2c', '#7d9640', '#a89a55', '#7f7a3c', '#8a7a62'
+
+
+def trollhead(far):      # front −z: a giant that the sun caught, up to his chin in the hillside: brow, nose, a crooked mouth, birch and moss for hair. 8 m high
+    m = M(6); s = (24, 15, 9)[far]; L = lambda at, size, seed, a=ROCK, top=None, r=.09, t=.5: lump(m, at, size, seed, s, a, top, r, topfrom=t)
+    L((0, 3.3, 1.5), (3.5, 4.3, 3.3), 23, ROCK, MOSS, .10, .45); L((0, 5.25, -1.05), (3.0, .85, 1.15), 25, ROCK, MOSS, .10, .55); L((-1.25, 3.05, -1.35), (1.05, .85, .8), 26); L((1.3, 3.0, -1.35), (1.1, .8, .8), 27)      # skull, brow, cheeks
+    L((.05, 3.6, -2.35), (.72, 1.55, 1.0), 28, hexed(mix(ROCK, '#8d918a', .35))); L((.12, 2.65, -2.95), (.98, .78, .85), 29, hexed(mix(ROCK, '#8d918a', .4)))      # the nose, its heavy tip
+    L((0, 1.62, -1.65), (1.75, .34, .75), 31, hexed(mix(ROCK, ROCKD, .2))); L((.1, 1.05, -1.55), (1.55, .36, .8), 32, ROCK); L((.1, .15, -1.15), (2.1, .95, 1.3), 33, ROCK, MOSS, .1, .7)      # lips, chin
+    m.box(-.2, 1.30, -2.02, 2.5, .16, .5, '#1d2120')
+    for x in (-1.12, 1.18): lump(m, (x, 4.32, -1.72), (.66, .40, .42), 34, s, '#1f2423', None, .03); lump(m, (x + .04, 4.26, -1.98), (.30, .19, .20), 35, s, '#8b8f86', None, .02)      # the eyes, half shut
+    for x in (-1, 1): L((x * 3.45, 3.6, .7), (.55, 1.15, .9), 36 + x, ROCK, MOSS)      # ears
+    if far < 2:
+        for k in range(26 if not far else 12): a = k * 2.4; r = .5 + 2.4 * ((k * .618) % 1); x, z = math.cos(a) * r, 1.3 + math.sin(a) * r * .8; y = 3.3 + 4.3 * math.sqrt(max(.05, 1 - (x / 3.5) ** 2 - ((z - 1.5) / 3.3) ** 2)) * .97; cards(m, [(x, y, z), (x * 1.08, y + .5, z), (x * 1.2, y + .78, z - .1)], [.10, .16, .03], hexed(mix(MOSS, MOSSL, (k % 4) / 4)))
+        for k in range(9): x = -1.5 + k * .38; cards(m, [(x, .95, -2.2), (x + .06, .2, -2.3), (x + .02, -.6 - .3 * (k % 3), -2.2)], [.14, .11, .02], hexed(mix(MOSS, MOSSL, (k % 3) / 3)), (0, 0, -1))      # a beard of moss
+    return m
+
+
+def hesje(far):      # hay hung to dry on wires between poles, as it was done here: a green-gold wall ten metres long, along x
+    m = M(4); L = 10.0; n = 40 if not far else 16 if far == 1 else 6
+    for i in range(6): x = -L / 2 + i * L / 5; m.rod((x, -.4, 0), (x + .03, 1.95, 0), .05, .04, 6 if not far else 4, POLE)
+    for e in (-1, 1): m.rod((e * L / 2, 1.7, 0), (e * (L / 2 + 1.1), -.3, 0), .045, .04, 5, POLE)
+    R = np.random.default_rng(2); rows = 5 if far < 2 else 2
+    for r in range(rows):
+        y1 = 1.82 - r * 1.62 / rows
+        for i in range(n):
+            x = -L / 2 + (i + .5) * L / n; d = 1.62 / rows * R.uniform(1.15, 1.75); w = L / n * .72
+            for sd in (-1, 1): c = hexed(mix(HAY, HAYD, R.uniform(0, 1)) * R.uniform(.82, 1.1)); m.add([(x - w, y1, sd * .05), (x + w, y1 - .02, sd * .05), (x + w * R.uniform(.6, 1.1), y1 - d, sd * R.uniform(.15, .27)), (x - w * R.uniform(.6, 1.1), y1 - d * .94, sd * R.uniform(.15, .27))], [(0, .35, sd * .94)] * 4, rgb(c), [0, 1, 2, 0, 2, 3] if sd < 0 else [0, 2, 1, 0, 3, 2])
+    return m
+
+
+def rod_(far):      # a fishing rod leaning out over the water, and the angler's basket
+    m = M(3); m.rod((0, .95, 0), (0, 2.7, -3.4), .018, .006, 5, '#3a332c'); m.rod((0, 2.7, -3.4), (0, -1.6, -5.2), .006, .006, 3, '#d8dcdc'); m.box(.75, 0, .2, .42, .32, .30, '#9c7b4c', .2); return m
+
+
+def stein(far):      # a block as big as a hut, come down off the wall long ago: moss and blueberry on its back
+    m = M(8); s = (24, 14, 8)[far]; lump(m, (0, 2.0, 0), (4.0, 2.9, 3.0), 7, s, ROCK, MOSS, .20, topfrom=.42); lump(m, (3.9, .7, 1.2), (1.6, 1.2, 1.4), 11, s, ROCK, MOSS, .2, topfrom=.5); lump(m, (-3.4, .4, -1.6), (1.2, .9, 1.1), 13, s, ROCK, MOSS, .2, topfrom=.5); return m
+
+
+def ved(far):      # birch logs stacked at the forest's edge, two metres high, along x
+    m = M(9); R = np.random.default_rng(4); sg = (9, 6, 4)[far]; n = 0
+    for r in range(6):
+        for k in range(12 - r):
+            if far == 2 and (r + k) % 2: continue
+            x = -2.9 + r * .26 + k * .52; y = .22 + r * .42; q = .235 * R.uniform(.85, 1.1); z = R.uniform(-.12, .12); m.rod((x, y, -1.5 + z), (x, y, 1.5 + z), q, q * .95, sg, '#cfc8b8' if (k * 7 + r) % 5 else '#8a7a68')
+            for e in (-1, 1): a = np.linspace(0, 2 * np.pi, sg, endpoint=False); V = [(x, y, z + e * 1.505)] + [(x + np.cos(t) * q, y + np.sin(t) * q, z + e * 1.5) for t in a]; m.add(V, [(0, 0, e)] * len(V), rgb('#c79a62'), [i for t in range(sg) for i in ((0, 1 + t, 1 + (t + 1) % sg) if e > 0 else (0, 1 + (t + 1) % sg, 1 + t))])
+    return m
+
+
+KIT = {'tr_stein_crag': stein, 'tr_ved': ved, 'tr_hode_crag': trollhead, 'tr_hesje': hesje, 'tr_stang': rod_}
+
 if __name__ == '__main__':
     A = {'tr_troll_crag': summits()}
+    for k, f in KIT.items():
+        for l, tail in enumerate(('', '-lod1', '-lod2')): A[k + tail] = pack(f(l))
     p = os.path.join(ROOT, 'models/trollstigen'); os.makedirs(p, exist_ok=True); p = os.path.join(p, 'troll.json'); json.dump({'format': 'bikefree-scenery-1', 'positionScale': SCALE, 'note': 'GENERATED by tools/trollstigen/kit.py', 'assets': A}, open(p, 'w'), separators=(',', ':')); print({k: v['triangles'] for k, v in A.items()}, os.path.getsize(p) // 1024, 'KB')

@@ -312,7 +312,7 @@ export class RoadsideDetails {
             const y = bank ? this.landscape.heightAt(x, z) + .025 : creek.waterAt(t);
             positions.push(x, y, z); uv.push(offset / width + .5, t / 16);
             // white water where the creek drops quickly (rapids, cascades)
-            foam.push(Math.min(1, Math.max(0, (creek.waterAt(t - 8) - creek.waterAt(t + 8)) / 16 - .012) * 18));
+            foam.push(Math.min(1, Math.max(0, (creek.waterAt(t - 8) - creek.waterAt(t + 8)) / 16 - .012) * 18) * (creek.stream?.foam ?? 1));   // ([trollstigen treatment] foam 0–1: less white on a river that falls all the way)
           }
           if (i) for (const pair of bank ? [0, 2] : [0]) {
             const a = (i - 1) * columns + pair;

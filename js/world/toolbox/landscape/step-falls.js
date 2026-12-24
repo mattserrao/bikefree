@@ -37,7 +37,7 @@ export class StepFalls {
       // the rock: the water's own bed, its banks rising away from it, the leaps' faces broken into blocks; at its rim it goes down into the hill
       const V = R.map((r, j) => Array.from({ length: K + 1 }, (_, i) => {
         const t = i / K * 2 - 1, u = Math.sign(t) * Math.abs(t) ** 1.18 * (t < 0 ? r.l : r.r), e = Math.abs(u) / (u < 0 ? r.l : r.r), off = Math.max(0, Math.abs(u) - r.w), out = blockOut(r.bed, u, J), s0 = r.s + bend(r, u) + r.steep * (out - .9 + .8 * wave(u / 13, 4)) * ss(0, 3, off + 1);
-        const bank = .16 * off + 2.2 * ss(0, 7, off) + (1 - r.steep) * (.9 * out * ss(1, 5, off) + 1.6 * wave(u / 9 + r.s / 15, 6) * ss(3, 10, off)), rim = ss(.74, 1, e), [x, z] = at2(s0, u), g = heightAt(x, z);
+        const bank = .16 * off + 2.2 * ss(0, 7, off) + (1 - r.steep) * (.9 * out * ss(1, 5, off) + 1.6 * wave(u / 9 + r.s / 15, 6) * ss(3, 10, off)), rim = Math.max(ss(.74, 1, e), 1 - ss(0, 16, r.s - R[0].s), 1 - ss(0, 14, R.at(-1).s - r.s)), [x, z] = at2(s0, u), g = heightAt(x, z);
         const y = r.y - (off ? .25 : .9) + bank; return [x, mix(Math.max(y, mix(-1e4, g + .4, off > 6 ? 1 : 0)), g - 2.2, rim), z, u];
       }));
       for (let j = 1; j < R.length; j++) for (let i = 1; i <= K; i++) {
