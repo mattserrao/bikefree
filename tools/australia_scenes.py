@@ -216,7 +216,9 @@ def falls():
     P += lamps(40, 700, 46) + lamps(29000, END - 10, 40) + parked(R, [(m, R.choice(('left', 'right'))) for m in (120, 220, 340, 470, 610, LOO + 20, 14420, HOW - 30, HOW - 18, 28700, 28712, 28900, 29120, 29200, 29330)], kinds=CARS + ('au_van',))
     S['life'] = {'kit': 'wildlife', 'name': 'High Country', 'ravens': 4, 'eagles': 1, 'moments': []}
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'bearingDeg': 250, 'side': 'left', 'pushM': 8, 'liftM': 14, 'pitchDeg': -2, 'arcM': 8, 'arcUpM': 5}
-    S['preview'] = {'positionM': 20800, 'camera': 'chase'}; return S
+    S['preview'] = {'positionM': 20800, 'camera': 'chase'}
+    from falls import dress      # [falls treatment, 23 Dec 2026] the forest in acts, fog and cloud, the towns, what lives there: tools/falls/
+    return dress(S, dict(put=put, up=up, dn=dn, R=R, END=END, FIN=FIN, BOG=BOG))
 
 
 # ====================================================================================== Sydney

@@ -4149,12 +4149,20 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.57.0 — Hanoi, the Pittsburgh treatment (branch `treat-hanoi-test`, 23 Dec)
+## v1.58.0 — Hanoi, the Pittsburgh treatment (branch `treat-hanoi-test`, 23 Dec)
 - [x] The lakes, which were grass: Hoàn Kiếm, Trúc Bạch and West Lake; lantern light from start to finish; a wet road from kerb to kerb with its side streets (`tools/hanoi/`, `models/hanoi/`)
 - [x] A proper old quarter, the empty lots filled, a night market, peach gardens, the dyke's mosaic wall, street paintings on bare end walls; Turtle Tower, the red bridge, Trấn Quốc, the north gate and the flag tower larger and closer; lanterns afloat; the finish looks over Hoàn Kiếm
 - [x] Shared, only where a scene asks: `waterLanterns` (toolbox/effects/water-lanterns.js), Vietnamese houses and boards for `cityBlocks` (toolbox/city/tube-houses.js), `terrainBuild.lakeClearM`
 - [ ] Ride it on the Mac and a phone: frame rate, camera glances and lanterns in motion
 - [ ] Every route: the rain look turns an evening ride to daylight
+
+## v1.57.0 — Falls Creek, the Pittsburgh treatment (branch `treat-falls-test`, 23 Dec)
+
+- The forest in acts: open candlebarks, a gully of tree ferns, pale ash, the grey trees of an old fire, snow gums. New trees in `js/engine/gum-trees.js`, by name only.
+- Fog to km 19 that closes over the sky too (`js/engine/fog-sky.js`), open at Roper's Lookout and Bogong; above it the cloud lies in the valley (`cloudSea` with `aboveM`, `riseM`).
+- A waterfall at the road (km 18.5), Bogong as a small village, low timber and brick houses in Mount Beauty, a hut, a lyrebird, wombats; the finish looks back over the cloud.
+- The route's own parts are in `tools/falls/`, its models in `models/falls/`. New settings are off unless a route asks; no other route changes.
+- Open: Lake Guy is hidden from the road; phones keep the older trees; frame rate and motion not measured on a real machine.
 
 ## v1.56.0 — Twelve Apostles, the Pittsburgh treatment (branch `treat-apostles-test`, 23 Dec)
 - [x] Early sun behind the rider; new layered limestone stacks and arches in a heavy swell that bursts against them; the fields fall to the sea, so it is open to view on 97 % of km 4.7–17.3 (62 % before; land shape only); the coastline stays, the mapped Sherbrooke River and Loch Ard inlet are cut in (`tools/apostles/`, `models/apostles/`)

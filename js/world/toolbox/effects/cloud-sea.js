@@ -1,6 +1,6 @@
 // Toolbox effect: a sea of cloud below a mountain road. [iconic, 17 Dec 2026] (owner: Haleakalā "sunrise above the clouds", Wuling "late sun over a sea of cloud")
 //
-//   "cloudSea": { topM, reliefM, cover, windMps, lit, shade, rim, visibilityM, reachM }
+//   "cloudSea": { topM, reliefM, cover, windMps, lit, shade, rim, visibilityM, reachM }      aboveM: [from, to] (m above the sea): for a road that climbs out of it, the cloud gathers while the camera rises through these heights and is not drawn below them (off unless given); riseM: [height, height, top]: between these two heights of the camera its top lifts from topM to top, so the cloud stays near below a road that goes on climbing (off unless given)
 //
 // One mesh that stands still in the world: a disc of rings round the middle of the route, 160 m apart near it and wider and wider out to the
 // horizon, heaped into billows in the vertex shader (so it costs no texture and has no seam as the camera moves) and drifting on the wind. Peaks
@@ -45,17 +45,17 @@ export class CloudSea {
     const R = cfg.reachM ?? 95000, near = cfg.nearM ?? 11000, low = quality === 'low', sec = low ? 120 : 220, step = low ? 280 : 165, top = cfg.topM, rings = [0];
     for (let r = step; r <= near; r += step) rings.push(r); for (let r = near * 1.07; r < R; r *= low ? 1.13 : 1.07) rings.push(r); rings.push(R);
     const pos = [], room = [], idx = [];
-    rings.forEach((r, i) => { for (let k = 0; k <= sec; k++) { const a = k / sec * Math.PI * 2, x = at.x + Math.cos(a) * r, z = at.z + Math.sin(a) * r; pos.push(x, top, z); let h = null; if (heightAt && r < near) { try { h = heightAt(x, z); } catch { h = null; } } room.push(Number.isFinite(h) ? Math.min(900, top - h) : 900); if (i && k) { const o = i * (sec + 1) + k; idx.push(o, o - 1, o - sec - 1, o - 1, o - sec - 2, o - sec - 1); } } });
+    rings.forEach((r, i) => { for (let k = 0; k <= sec; k++) { const a = k / sec * Math.PI * 2, x = at.x + Math.cos(a) * r, z = at.z + Math.sin(a) * r; pos.push(x, top, z); let h = null; if (heightAt && r < near) { try { h = heightAt(x, z); } catch { h = null; } } room.push(Number.isFinite(h) ? Math.min(900, (cfg.riseM ? Math.max(top, cfg.riseM[2]) : top) - h) : 900); if (i && k) { const o = i * (sec + 1) + k; idx.push(o, o - 1, o - sec - 1, o - 1, o - sec - 2, o - sec - 1); } } });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aRoom', new THREE.Float32BufferAttribute(room, 1)); g.setIndex(idx);
     const col = (c, d) => new THREE.Color(c || d), w = cfg.windMps ?? 5, b = (cfg.windDeg ?? 70) * Math.PI / 180;
     this.uniforms = { uT: { value: 0 }, uTop: { value: top }, uRelief: { value: cfg.reliefM ?? 190 }, uWind: { value: new THREE.Vector2(Math.sin(b) * w, -Math.cos(b) * w) }, uCam: { value: new THREE.Vector3() }, uSun: { value: new THREE.Vector3(0, 1, 0) },
       uLit: { value: col(cfg.lit, '#fff4e6') }, uShade: { value: col(cfg.shade, '#8f9fba') }, uRim: { value: col(cfg.rim, '#ffd2a0') }, uHaze: { value: new THREE.Color(.7, .75, .82) }, uVis: { value: cfg.visibilityM ?? 60000 }, uCover: { value: cfg.cover ?? 1 }, uPower: { value: cfg.power ?? 1 } };
     const m = new THREE.ShaderMaterial({ uniforms: this.uniforms, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: true, side: THREE.DoubleSide, fog: false });
-    this.mesh = new THREE.Mesh(g, m); this.mesh.name = 'Sea of cloud'; this.mesh.frustumCulled = false; this.mesh.renderOrder = 6; this.mesh.castShadow = this.mesh.receiveShadow = false; this.mesh.raycast = () => {}; this.mesh.userData.bake = false;
+    this.above = cfg.aboveM || null; this.power = cfg.power ?? 1; this.rise = cfg.riseM || null; this.top = top; this.cover = cfg.cover ?? 1; this.mesh = new THREE.Mesh(g, m); this.mesh.name = 'Sea of cloud'; this.mesh.frustumCulled = false; this.mesh.renderOrder = 6; this.mesh.castShadow = this.mesh.receiveShadow = false; this.mesh.raycast = () => {}; this.mesh.userData.bake = false;
   }
 
   /** Each frame: the camera, the wind's clock, the sun and the haze from the scene. */
-  tick(dt, camera, { sunDir, fogColor } = {}) { const U = this.uniforms; U.uT.value += Math.min(.1, dt || 0); U.uCam.value.copy(camera.position); if (sunDir) U.uSun.value.copy(sunDir).normalize(); if (fogColor) U.uHaze.value.copy(fogColor); }
+  tick(dt, camera, { sunDir, fogColor } = {}) { const U = this.uniforms; U.uT.value += Math.min(.1, dt || 0); U.uCam.value.copy(camera.position); if (sunDir) U.uSun.value.copy(sunDir).normalize(); if (fogColor) U.uHaze.value.copy(fogColor); if (this.above) { const [a, b] = this.above, k = Math.max(0, Math.min(1, (camera.position.y - a) / Math.max(1, b - a))); this.mesh.visible = k > 0; if (U.uPower.value === 1) U.uPower.value = this.power; U.uCover.value = this.cover * k * k * (3 - 2 * k); } if (this.rise) { const [a, b, to] = this.rise; U.uTop.value = this.top + (to - this.top) * Math.max(0, Math.min(1, (camera.position.y - a) / Math.max(1, b - a))); } }
 
   setNight(on) { this.uniforms.uPower.value = on ? .12 : 1; }
 
