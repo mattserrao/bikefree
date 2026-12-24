@@ -57,6 +57,7 @@
   "grade": {"contact": 0},
   "season": "fall",
   "sound": {"note": "the park’s birds, leaves underfoot, a band at the line, the city’s hum behind the wall", "base": {"woods": 0.3, "open": 0.25}},
+  "placeReachM": {"cq_picnica": 450, "cq_picnicb": 450, "cq_goal": 450, "cq_cannon": 450, "cq_scoreboard": 450, "cq_piano": 450, "cq_wornrockoa": 450, "cq_wornrockob": 450, "cq_wornrockoc": 450, "cq_wornrockod": 450, "cq_ballfield": 600, "cq_tennis": 600},
   "streetFurniture": false,
   "placeGlow": 0.5,
   "avenue": {"asphalt": "#8d867b", "walk": "#a9a39a", "kerb": "#a7a297", "stone": "#958f85", "lawn": "#435628", "paint": "park", "bankM": 4.6, "chunkM": 1000, "smooth": true, "round": true, "leaves": 1.9, "leafFrom": 3.9, "leafTo": 6.6, "stretches": [{"fromM": 0, "toM": 9820, "left": 7, "right": 5.4, "walkL": 0.55, "walkR": 0.55, "beyond": "bank"}], "crossings": [677, 1028, 1423, 1723, 1933, 2185, 3019, 4006, 4698, 4959, 5495, 6131, 6706, 7673, 8180, 8570, 8846, 9150], "junctions": [], "skin": 1},

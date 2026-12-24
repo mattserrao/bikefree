@@ -195,7 +195,9 @@ def glockner():
     P += [put('al_motorrad', m, sd, 7.5, facing='along', rot=0, clearM=3, unlessBuilt=2) for m, sd in ((MAU + 70, 'right'), (TOR - 150, 'left'), (FIN - 130, 'right'))] + parked(R, [(m, R.choice(('left', 'right'))) for m in (150, 162, 420, 1800, 3600, MAU - 180, MAU - 168, MAU - 150, 10280, 11830, 13700, HEX - 90, HAU + 60, TOR - 190, TOR - 60)])
     S['life'] = {'kit': 'wildlife', 'name': 'Hohe Tauern', 'ravens': 6, 'eagles': 3, 'moments': [{'kind': 'marmot', 'atM': 14000, 'count': 2, 'where': 'uphill', 'lateralM': [10, 20], 'spacingM': 7}, {'kind': 'cow', 'atM': 8600, 'count': 3, 'where': 'valley', 'lateralM': [14, 28], 'spacingM': 12}], 'cows': cows((1350, 220, 9), (2200, 220, 9), (3500, 240, 10), (4350, 200, 8), (6000, 220, 9), (10400, 260, 10)), 'marmots': [{'atM': 13900, 'radiusM': 160, 'count': 3}]}
     S['finishView'] = {**FINISH_VIEW, 'brakeMps2': 4, 'bearingDeg': 205, 'side': 'left', 'pushM': 10, 'liftM': 18, 'pitchDeg': 0, 'arcM': 8, 'arcUpM': 5}
-    S['preview'] = {'positionM': 17700, 'camera': 'chase'}; return S
+    S['preview'] = {'positionM': 17700, 'camera': 'chase'}
+    from glockner import dress      # [glockner treatment, 24 Dec 2026] the snow walls, Ferleiten's toll gate, the fourteen bends: tools/glockner/
+    return dress(S, sys.modules[__name__])
 
 
 # ====================================================================================== Lavaux

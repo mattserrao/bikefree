@@ -44,7 +44,9 @@ test('Tremola: granite setts from the Val Tremola to the pass, bends that turn b
 test('the Furka tops out above 2,420 m; the Grossglockner climbs 1,700 m, with a start at Ferleiten and snow walls up high', () => {
   assert.ok(points('furka').at(-1)[2] > 2420); const P = points('glockner'), e = P.map((p) => p[2]); assert.ok(e.at(-1) - e[0] > 1690);
   assert.ok(read('routes/catalog.json').find((r) => r.id === 'glockner').routing.pois.Ferleiten);
-  const w = read('routes/scenes/glockner.json').place.filter((p) => p.asset === 'al_snokant'); assert.ok(w.length > 300); for (const p of w) assert.ok(e[Math.round(p.atM / 10)] > 1950, `${p.atM}`);
+  const g = read('routes/scenes/glockner.json'), w = g.mountainRoad.snowWalls, high = Math.max(...w.left, ...w.right) / 10; assert.ok(high > 6 && high < 8, `${high}`);      // [glockner treatment] one wall that grows, not pieces: none of it below 1,900 m, over a rider's head for a kilometre and a half and more
+  for (let i = 0; i < w.left.length; i++) if (w.left[i] || w.right[i]) assert.ok(e[Math.round((w.fromM + i * w.stepM) / 10)] > 1900); assert.ok(w.left.filter((h, i) => Math.max(h, w.right[i]) > 25).length * w.stepM > 1500);
+  assert.equal(g.place.filter((p) => /^gk_kehre\d\d$/.test(p.asset)).length, 14);
 });
 
 test('Lavaux stays above the lake and ends beside it', () => { const e = points('lavaux').map((p) => p[2]); assert.ok(Math.min(...e) > 372); assert.ok(e.at(-1) < 377); });

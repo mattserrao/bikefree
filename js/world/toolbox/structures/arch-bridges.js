@@ -77,7 +77,7 @@ export class ArchBridges {
     for (let s = d0, k = 0; s < d1 - .01; s += step, k++) {
       const e = Math.min(d1, s + step), p = P(s), q = P(e);
       const f = new THREE.Vector3(p.fx, 0, p.fz), r = new THREE.Vector3(-p.fz, 0, p.fx);
-      const a = new THREE.Vector3(p.x, p.y - .75, p.z), c = new THREE.Vector3(q.x, q.y - .75, q.z);
+      const sk = .75 + (b.sinkM || 0), a = new THREE.Vector3(p.x, p.y - sk, p.z), c = new THREE.Vector3(q.x, q.y - sk, q.z);      // ([trollstigen treatment] sinkM: the deck lies so much lower, where a steep bend tipped its corners up through the road)
       const here = dirOf(s, e), before = s > d0 ? dirOf(Math.max(d0, s - step), s) : here, after = e < d1 ? dirOf(e, Math.min(d1, e + step)) : here;
       const ext = (t) => Math.min(2.5, DECK_HALF * Math.tan(Math.min(.6, t)));
       const d = c.clone().sub(a).normalize(), lo = k % 2 ? .02 : 0;

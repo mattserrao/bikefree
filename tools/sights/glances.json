@@ -679,6 +679,60 @@
    "easeM": 90
   }
  ],
+ "glockner": [
+  {
+   "name": "Grossglockner",
+   "fromM": 13640,
+   "toM": 14060,
+   "lat": 47.0812,
+   "lon": 12.7105,
+   "topM": -300,
+   "maxDeg": 34,
+   "backM": 4,
+   "clearM": 110,
+   "wideDeg": 4,
+   "easeM": 90
+  },
+  {
+   "name": "Grossglockner",
+   "fromM": 16455,
+   "toM": 16600,
+   "lat": 47.0812,
+   "lon": 12.7105,
+   "topM": -300,
+   "maxDeg": 38,
+   "backM": 4,
+   "clearM": 110,
+   "wideDeg": 4,
+   "easeM": 45
+  },
+  {
+   "name": "The snow blower",
+   "fromM": 19105,
+   "toM": 19160,
+   "lat": 47.1199742,
+   "lon": 12.8254114,
+   "topM": 4,
+   "maxDeg": 26,
+   "backM": 2,
+   "clearM": 30,
+   "wideDeg": 2,
+   "easeM": 22
+  },
+  {
+   "name": "Grossglockner",
+   "fromM": 19575,
+   "toM": 19745,
+   "lat": 47.0812,
+   "lon": 12.7105,
+   "topM": -300,
+   "maxDeg": 62,
+   "backM": 4,
+   "clearM": 110,
+   "wideDeg": 4,
+   "easeM": 50
+  }
+ ],
  "haleakala": [
   {
    "name": "Down on the cloud",
@@ -1790,29 +1844,69 @@
  "trollstigen": [
   {
    "name": "Bispen",
-   "fromM": 9400,
-   "toM": 9820,
-   "lat": 62.462,
-   "lon": 7.645,
-   "topM": 276,
-   "maxDeg": 14,
+   "fromM": 3040,
+   "toM": 3420,
+   "lat": 62.461821,
+   "lon": 7.650109,
+   "topM": 1800,
+   "maxDeg": 16,
+   "backM": 4,
+   "clearM": 120,
+   "wideDeg": 4,
+   "easeM": 90
+  },
+  {
+   "name": "Bispen and Kongen",
+   "fromM": 9420,
+   "toM": 9860,
+   "lat": 62.461821,
+   "lon": 7.650109,
+   "topM": 1800,
+   "maxDeg": 16,
    "backM": 5,
-   "clearM": 110,
+   "clearM": 130,
    "wideDeg": 5,
    "easeM": 90
   },
   {
+   "name": "The troll",
+   "fromM": 12400,
+   "toM": 12516,
+   "lat": 62.475735,
+   "lon": 7.670267,
+   "topM": 145,
+   "maxDeg": 20,
+   "backM": 3,
+   "clearM": 60,
+   "wideDeg": 2,
+   "easeM": 34,
+   "outM": 18
+  },
+  {
    "name": "Stigfossen",
-   "fromM": 17040,
-   "toM": 17360,
-   "lat": 62.453,
-   "lon": 7.672,
-   "topM": 240,
-   "maxDeg": 14,
+   "fromM": 16275,
+   "toM": 16366,
+   "lat": 62.456562,
+   "lon": 7.673289,
+   "topM": 62,
+   "maxDeg": 72,
+   "backM": 4,
+   "clearM": 60,
+   "wideDeg": 9,
+   "easeM": 34
+  },
+  {
+   "name": "Stigfossen from above",
+   "fromM": 17090,
+   "toM": 17350,
+   "lat": 62.455559,
+   "lon": 7.672678,
+   "topM": 150,
+   "maxDeg": 26,
    "backM": 5,
    "clearM": 110,
-   "wideDeg": 5,
-   "easeM": 90
+   "wideDeg": 7,
+   "easeM": 70
   }
  ],
  "uyuni": [
