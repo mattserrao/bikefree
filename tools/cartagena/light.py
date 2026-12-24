@@ -13,6 +13,7 @@ def apply(S, api):
         x, z = (float(v) for v in M.xy(q['lat'], q['lon'])); s, l = M.find(x, z)
         if abs(l) < 62 and (last is None or math.hypot(x - last[0], z - last[1]) > 34): last = (x, z); CB['lightSpots'].append(spot(s, l - math.copysign(5, l), 26, .8))
     S['finishView'] = {**S['finishView'], 'bearingDeg': 144, 'pitchDeg': 2, 'liftM': 5}
+    S['raceDay']['barriers'][0]['toM'] = 196
     S['raceDay']['paintWords'] = ['CARTAGENA', 'LA HEROICA', 'EMBALAJE', 'GETSEMANÍ', 'VAMOS']
     CB['lightSpots'] += [spot(16719, 40, 30, .9), spot(16672, 34, 26, 1.5), spot(16686, 38, 24, 1.6), spot(16699, 34, 24, 1.6), spot(16660, 26, 26, 1.1)]
     for q in S['raceDay']['crowd']: q['perM'] = {1.5: 1.05, 1.0: .75, .9: .7, .6: .45, .5: .7}.get(q['perM'], q['perM'])      # (the same rows, a little looser: they were the heaviest thing at the start and the finish)

@@ -36,7 +36,7 @@ def apply(S, api):
         while s < b: near(kind, s, sides[k % len(sides)], kerb(s, sides[k % len(sides)]) + off, .4); s += step; k += 1
     for a, b, kind, step, sides in ((14, 490, 'ct_farol', 16, (1, -1)), (600, 5080, 'ct_farol', 17, (1, -1)), (5826, 5955, 'ct_farol', 14, (1, -1)), (6060, 6686, 'ct_farol', 17, (1, -1)), (6722, 12564, 'ct_poste', 19, (1, -1)), (12600, 14595, 'ct_poste', 19, (-1, 1)), (14605, 15305, 'ct_farol', 16, (1, -1)), (16612, 16676, 'ct_farol', 12, (1, -1))): lamps(a, b, kind, step, sides)
     # ---- parked cars where there is room for them: taxis yellow, the rest pale
-    CARS = [('hatch', YELLOW, 3), ('sedan', '#e9ebea', 2), ('hatch', '#c9ccce', 2), ('suv', '#f1f2f0', 1.6), ('sedan', '#9fb4c0', 1), ('hatch', '#b8463c', 1), ('suv', '#2b2e33', 1), ('sedan', YELLOW, 1.6)]
+    CARS = [('hatch', YELLOW, 1.8), ('sedan', '#e9ebea', 2), ('hatch', '#c9ccce', 2), ('suv', '#f1f2f0', 1.6), ('sedan', '#9fb4c0', 1), ('hatch', '#b8463c', 1), ('suv', '#2b2e33', 1), ('sedan', YELLOW, 1)]
     for a, b, sd, gap in ((110, 235, -1, 9), (7075, 9225, -1, 8), (9500, 10195, 1, 5), (10215, 11205, -1, 8), (11225, 12265, 1, 7), (11225, 12265, -1, 7)):
         s = a + 4
         while s < b:
