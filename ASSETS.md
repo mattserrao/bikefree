@@ -5657,7 +5657,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `riverfront` | maxGapM, spans, waterSteps | river walls, steps, trails | 10 |
 | `riverFlow` |  | river flow directions | 10 |
 | `qcAccept` |  | course QC warnings reviewed and accepted: [{check, fromM, toM, why}] (reported as info) | 29 |
-| `ledge` | fromM, toM, benchM, wall, wallM, drop, dropM | [peru-bolivia] a road cut into a cliff: the ground rises straight from its inner edge and falls from its outer one | 4 |
+| `ledge` | fromM, toM, benchM, wall, wallM, drop, dropM | [peru-bolivia] a road cut into a cliff: the ground rises straight from its inner edge and falls from its outer one | 5 |
 | `rideLight` | fromM, toM, to | [peru-bolivia] the light eased to another along the ride (metres ridden): to: { elev, az, top, horizon, sun, sunI, hemiSky, hemiGround, hemiI, exposure }; live light only | 2 |
 | `winterTrees` |  | [pittsburgh showcase] the engine draws the norge pack's bare oaks and dark spruces (js/engine/species.js WINTER); without it those names plant nothing there | 1 |
 | `treeTileM` |  | [pittsburgh showcase] how much ground one tile of the planted woods covers, m (192): larger, fewer draws; the engine only | 21 |
