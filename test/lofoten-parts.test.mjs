@@ -24,3 +24,9 @@ test('a track is walked up and back down', () => {
 test('Lofoten in February: open galleries, no sheep, no summer gardens, snow on the roofs', () => {
   const s = JSON.parse(readFileSync(new URL('../routes/scenes/lofoten.json', import.meta.url), 'utf8')); assert.ok(s.mountainRoad.tunnels.every((t) => t.open)); assert.ok(s.noHerds && s.homes.snow && s.raceDay.winter && s.homes.without.includes('yd_seto')); assert.ok(!s.place.some((p) => p.asset === 'no_snowport'));
 });
+
+test('a snowed turf roof loses its tufts, not its plane', async () => {
+  const { shorn } = await import('../js/world/toolbox/city/old-town.js');
+  const p = new Float32Array([0, 5, 0, .2, 5, 0, 0, 5.05, .2, 0, 5, 0, 4, 5, 0, 0, 7, 4]), c = new Uint8Array(Array(6).fill([95, 106, 58, 255]).flat());
+  assert.deepEqual([...shorn(new Uint16Array([0, 1, 2, 3, 4, 5]), c, p)], [3, 4, 5]);
+});

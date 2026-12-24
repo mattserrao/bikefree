@@ -74652,6 +74652,7 @@
    "exports": [
     "unstep",
     "evenShade",
+    "shorn",
     "loadTown",
     "townMaterial",
     "planOldTown",
