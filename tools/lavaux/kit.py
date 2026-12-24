@@ -35,8 +35,13 @@ def balustre(far):      # 6 m of the quay's rail: a stone kerb, two posts with a
 def quailampe(far):      # a cast post with three frosted globes
     m = M(2); s = 9 if not far else 5; m.lathe(0, 0, 0, [(.26, 0), (.26, .16), (.17, .26), (.13, .9), (.085, 1.05), (.06, 3.7), (.11, 3.8), (.05, 4.5)], s, IRON); m.ball(0, 4.75, 0, .25, '#fff0d2', s, .95)
     for q in (-1, 1): m.rod((0, 3.55, 0), (q * .62, 3.85, 0), .035, .03, 4, IRON); m.ball(q * .62, 4.08, 0, .21, '#fff0d2', s, .95)
-    if not far: [m.ball(math.cos(i * 1.05) * .30, 2.86 + .10 * math.sin(i * 2.3), math.sin(i * 1.05) * .30, .17, FLOWERS[i % 3] if i % 2 else LEAF, 6) for i in range(9)]; m.lathe(0, 2.6, 0, [(.08, 0), (.34, .22)], 8, '#7a5a40')
+    m.lathe(0, 2.62, 0, [(.08, 0), (.30, .2)], 8 if not far else 5, '#5d4a38'); leafy(m, 0, 2.92, 0, .40, .26, 120 if not far else 12, far, FLOWERS[:3])
     return m
+def leafy(m, x, y, z, r, h, n, far, heads=(), base='#4f7436'):      # a rounded bush of small leaves, flowers among them
+    k = 1 if not far else 2.6; m.lathe(x, y - h, z, [(.02, 0), (r * .72, h * .5), (r * .78, h), (r * .5, h * 1.6), (.02, h * 1.9)], 7 if not far else 5, tint(base, .7))
+    for i in range(n):
+        v = m.R.normal(size=3); v /= np.linalg.norm(v); c = np.array([x, y, z]) + v * [r, h, r] * (.86 + .2 * m.R.random()); u = np.cross(v, m.R.normal(size=3)); u /= np.linalg.norm(u); w = np.cross(v, u); f = heads and i % 3 == 0; s = (.055 if f else .075) * k * (r / .4) ** .5; col = rgb(heads[i // 3 % len(heads)]) if f else rgb(base) * (.75 + .6 * m.R.random())
+        m.add([c - u * s, c - w * s, c + u * s, c + w * s], [v] * 4, col, [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
 def palm(m, x, z, h, far, seed=0):
     s = 7 if not far else 5; m.lathe(x, 0, z, [(.24, 0), (.17, h * .3), (.15, h * .9), (.22, h * .97), (.05, h)], s, '#8a7256'); n = 17 if not far else 9
     for i in range(n):
@@ -53,7 +58,7 @@ def palmier2(far): m = M(4); palm(m, -.3, 0, 6.6, far, 1); palm(m, .7, .4, 4.4, 
 def massif(far):      # a long flower bed in a stone rim, in bands of one colour
     m = M(5); m.box(0, -.3, 0, 5.2, .52, 1.7, STONE); [blooms(m, -2.45, 2.45, -.7 + i * .47, -.27 + i * .47, .3, 34, [FLOWERS[k]], far, .12) for i, k in enumerate((0, 2, 3))]; return m
 @thing('massif2', 160, 0)
-def massif2(far): m = M(6); m.lathe(0, -.3, 0, [(1.9, 0), (1.9, .5), (1.7, .52)], 16 if not far else 8, STONE); blooms(m, -1.25, 1.25, -1.25, 1.25, .3, 90, [FLOWERS[5], FLOWERS[1], FLOWERS[2]], far, .13); m.lathe(0, .3, 0, [(.12, 0), (.55, .5), (.75, 1.3), (.35, 2.2), (.03, 2.8)], 9 if not far else 6, '#3f6a33'); return m
+def massif2(far): m = M(6); m.lathe(0, -.3, 0, [(1.9, 0), (1.9, .5), (1.7, .52)], 16 if not far else 8, STONE); blooms(m, -1.25, 1.25, -1.25, 1.25, .3, 90, [FLOWERS[5], FLOWERS[1], FLOWERS[2]], far, .13); [leafy(m, 0, y, 0, r, h, 90 if not far else 9, far, (), '#44692f') for y, r, h in ((.9, .62, .55), (1.75, .48, .5), (2.45, .30, .42))]; return m
 @thing('bancquai', 130, .7)
 def bancquai(far):      # a green slatted bench looking at the water (its front −z)
     m = M(7); [m.box(0, .42, -.18 + i * .13, 1.9, .035, .1, '#2f6b4a') for i in range(4)]; [m.box(0, .62 + i * .14, .30 + i * .03, 1.9, .1, .035, '#2f6b4a') for i in range(3)]; [m.box(q * .8, 0, .05, .06, .44, .5, IRON) or m.box(q * .8, .42, .3, .05, .55, .05, IRON) for q in (-1, 1)]; return m
@@ -148,12 +153,12 @@ def portail(far):      # two gate piers with a ball, an iron gate
 
 
 # ---------------------------------------------------------------------------------------------------------------- the vines
-@thing('cremaillere', 420, 0)
-def cremaillere(far):      # the winegrowers' rack train climbing its rail (28° up, towards +z): an engine with a rider, two trucks of crates
-    m = M(20); t = math.tan(math.radians(28)); up = lambda z: z * t
+def cremaillere(far, t):      # the winegrowers' rack train climbing its rail (t up for one along, towards +z): an engine with a rider, two trucks of crates
+    m = M(20); up = lambda z: z * t
     m.rod((0, up(-14) + .5, -14), (0, up(22) + .5, 22), .055, .055, 4, '#8c9296'); [m.rod((0, up(z) - .8, z), (0, up(z) + .5, z), .035, .035, 4, '#7d8286') for z in np.arange(-14, 22.1, 2.0 if not far else 4.0)]
     def truck(z, col, load): y = up(z) + .62; L = 1.8; p = lambda a, b, h: (a, up(z + b) + .62 + h, z + b); [m.quad(p(q * .5, -L / 2, 0), p(q * .5, -L / 2, .5), p(q * .5, L / 2, .5), p(q * .5, L / 2, 0), col, both=True) for q in (-1, 1)]; m.quad(p(-.5, -L / 2, 0), p(-.5, L / 2, 0), p(.5, L / 2, 0), p(.5, -L / 2, 0), tint(col, .7), both=True); [m.quad(p(-.5, b, 0), p(-.5, b, .5), p(.5, b, .5), p(.5, b, 0), col, both=True) for b in (-L / 2, L / 2)]; [m.box(a, up(z + b) + .66, z + b, .44, .42, .62, '#e9c23a' if (i + int(z)) % 2 else '#d8432a') for i, (a, b) in enumerate(((-.24, -.45), (.24, -.45), (-.24, .35), (.24, .35)))] if load else None
     truck(1.0, '#c8ccce', 1); truck(3.4, '#c8ccce', 1); y = up(-1.3) + .6; m.box(0, y, -1.3, .75, .7, 1.4, '#c0322c', gloss=.3); m.box(0, y + .7, -1.0, .5, .1, .5, '#23282b'); m.box(0, y + .8, -.95, .42, .62, .28, '#3a5f8a'); m.ball(0, y + 1.6, -.95, .14, '#e6b98c', 7); m.lathe(0, y + 1.66, -.95, [(.26, 0), (.15, .03), (.13, .14), (.01, .16)], 8, '#e2cf9a'); [m.rod((q * .2, y + 1.3, -.95), (q * .26, y + .95, -1.45), .05, .045, 4, '#3a5f8a') for q in (-1, 1)]; return m
+thing('cremaillere', 420, 0)(lambda far: cremaillere(far, .30)); thing('cremaillere2', 420, 0)(lambda far: cremaillere(far, .54))      # (gentle and steep: the slopes at km 12.3 and 18.3)
 def person(m, x, z, shirt, yaw, hat=1, up=0):
     c, s = math.cos(yaw), math.sin(yaw); [m.rod((x + q * .1 * c, up, z - q * .1 * s), (x + q * .09 * c, up + .85, z - q * .09 * s), .07, .085, 5, '#3f4a5a') for q in (-1, 1)]; m.lathe(x, up + .8, z, [(.15, 0), (.17, .3), (.2, .55), (.08, .66)], 7, shirt); m.ball(x, up + 1.6, z, .125, '#e6b98c', 7)
     if hat: m.lathe(x, up + 1.65, z, [(.27, 0), (.14, .03), (.12, .13), (.01, .15)], 8, '#e2cf9a')

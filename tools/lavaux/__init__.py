@@ -4,11 +4,21 @@ the houses: tools/blender/town/town_leman.py → models/town/town-lm.json. The l
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # the quays: from, to (m), how far the promenade reaches left of the road; behind it the bank is cut down to the lake, which comes right up to it
-QUAYS = [(2770, 3150, 33), (3370, 4030, 14), (5080, 5480, 13), (9890, 10180, 30), (10180, 10460, 14), (27930, 28700, 16)]
+QUAYS = [(2770, 3150, 33), (3370, 4030, 14), (5080, 5480, 13), (9890, 10180, 30), (10180, 10460, 14), (27930, 28650, 16)]
 VINES = [(11330, 13900), (14420, 19620), (20330, 23560)]      # right of the road
 BEST = (15300, 18700)      # the steepest: raised a third
 
 
+LEN = 28650.      # the ride's length as the game counts it
+
+
 def way(_c={}):
-    from sea_slope import Way
-    return _c.setdefault('w', Way('lavaux'))
+    """tools/sea_slope.py's lap helper in the game's own metres: its curve comes out 65 m longer over the whole way, which had put things up to 60 m off by Ouchy"""
+    if 'w' not in _c:
+        from sea_slope import Way
+        class W(Way):
+            def __init__(s, rid): super().__init__(rid); s.k = s.total / LEN; s.total = LEN
+            def i(s, m): return super().i(m * s.k)
+            def near(s, lat, lon): r, m, side, road = super().near(lat, lon); return r, m / s.k, side, road
+        _c['w'] = W('lavaux')
+    return _c['w']

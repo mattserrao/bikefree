@@ -18,7 +18,8 @@ def main():
         if sd < 0 and inside(s, QUAYS, 30) and d < 540: go = 'quay'
         elif sd > 0 and inside(s, VINES) and d > 7 and (big > 17 or area > 190 or (b[3] or 0) > 3): go = 'block in the vines'
         elif sd < 0 and inside(s, VINES) and big > 26: go = 'block by the lake'
-        elif d < 45 and not inside(s, CLOSED) and (turns > 14 or big > 38 or area > 620): go = 'odd or broad'
+        elif d < 46 and not inside(s, CLOSED): go = 'beside the road: our own houses stand there (towns.py)'
+        elif d < 110 and (turns > 16 or big > 48 or area > 900): go = 'odd or broad'
         if go: why[go] = why.get(go, 0) + 1
         else: out.append(b)
     if len(out) == len(B): print('nothing to take out'); return

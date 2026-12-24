@@ -473,6 +473,46 @@
    "easeM": 42
   }
  ],
+ "lavaux": [
+  {
+   "name": "Chillon",
+   "fromM": 2,
+   "toM": 150,
+   "lat": 46.41412,
+   "lon": 6.92752,
+   "backM": 5,
+   "wideDeg": 5,
+   "topM": 31,
+   "maxDeg": 62,
+   "easeM": 30,
+   "clearM": 70
+  },
+  {
+   "name": "Glérolles",
+   "fromM": 14690,
+   "toM": 14940,
+   "lat": 46.47395,
+   "lon": 6.78553,
+   "backM": 5,
+   "wideDeg": 5,
+   "topM": 17,
+   "maxDeg": 36,
+   "easeM": 60,
+   "clearM": 60
+  },
+  {
+   "name": "The terraces",
+   "fromM": 16650,
+   "toM": 17080,
+   "lat": 46.48291,
+   "lon": 6.76182,
+   "backM": 5,
+   "wideDeg": 5,
+   "topM": 60,
+   "maxDeg": 38,
+   "easeM": 90
+  }
+ ],
  "lofoten": [
   {
    "name": "Olstind",

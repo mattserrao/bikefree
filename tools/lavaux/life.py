@@ -38,7 +38,7 @@ def apply(S, api):
                 g = any(v[2] == sd and abs((v[0] + v[1]) / 2 - s) < 2.6 for v in V); it('portail' if g else ('haie', 'haiefleurie')[int(s * 7) % 3 == 0], s, sd, 3.5 + w + .35, foot=False); s += 5.0
     # the vines: huts, the rack train on its rail, a table with glasses, crates in the rows
     for m in (12150, 13300, 15900, 16900, 17900, 19000, 21000, 22500): it('cabane', m, 'right', 58 + 17 * R.random())
-    for m in (12800, 16450, 21450): it('cremaillere', m, 'right', 22, rot=180, foot=False)
+    for m, k in ((12320, ''), (18330, '2'), (21460, '')): it('cremaillere' + k, m, 'right', 22, foot=False)
     for m in (13500, 17350, 22900): it('tablevin', m, 'right', 6.3)
     for m in (11700, 15600, 16050, 18200, 20800, 23100): it('vendange', m, 'right', 6.4)
     # people: many on the quays, a few in the villages

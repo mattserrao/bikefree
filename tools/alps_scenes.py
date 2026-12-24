@@ -243,7 +243,7 @@ def lavaux():
     S['life'] = {'kit': 'wildlife', 'name': 'Léman', 'ravens': 2, 'eagles': 0, 'gulls': 8, 'moments': []}
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'bearingDeg': 165, 'side': 'left', 'pushM': 8, 'liftM': 9, 'pitchDeg': 2, 'arcM': 8, 'arcUpM': 4}
     S['preview'] = {'positionM': 17000, 'camera': 'chase'}
-    from lavaux import life as LV; LV.street(S); api = {'END': END, 'FIN': FIN, 'ROOT': os.path.dirname(os.path.dirname(os.path.abspath(__file__)))}      # [lavaux treatment, 24 Dec 2026] tools/lavaux/
+    from lavaux import LEN, life as LV; LV.street(S); api = {'END': int(LEN), 'FIN': FIN, 'ROOT': os.path.dirname(os.path.dirname(os.path.abspath(__file__)))}      # [lavaux treatment, 24 Dec 2026] tools/lavaux/
     for part in ('light', 'towns', 'vines', 'sights', 'life'): importlib.import_module(f'lavaux.{part}').apply(S, api)
     return S
 
