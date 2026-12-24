@@ -4149,11 +4149,26 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.76.0 — Erie Canal, first pass (branch `erie-canal-test`, 24 Dec)
+## v1.78.0 — Erie Canal, first pass (branch `erie-canal-test`, 24 Dec)
 - [x] The route that takes the CNY grid map's place: 24.0 km in October colour from Camillus along the towpath, over the farm hills by Warners, past the Nine Mile Creek Aqueduct and up through Camillus Forest
 - [x] Toolbox: scene "streams" can be a canal (`levelM`, `mirror`, `leaves`, `roadKeepM`): level, still, dark water with leaves along its banks
 - [x] The aqueduct, the canal store, a footbridge and trail boards (`tools/blender/fingerlakes/`), two climbs, achievements, a jersey and socks; stage 2 of the Upstate NY tour
 - [ ] The CNY and Skaneateles grid maps go once this is accepted
+## v1.77.0 — Ghisallo, the Pittsburgh treatment (branch `treat-ghisallo-test`, 24 Dec)
+- [x] An October afternoon in low gold sun with mist on the lake: a wooded far shore with villages and bell towers, streets that close in at km 3.1 and stay narrow to km 4.6, a storm of leaves through the hairpins (km 6.4–7.2), the chapel at the finish with the lake behind it
+- [x] Faults gone: the bare far shore, the villa on concrete (km 1.6), empty paving at km 3.5–4.7, the broken wall at km 6.4; walls are laid end to end on the drawn road (`tools/ghisallo/`, `models/ghisallo/`)
+- [x] New, only where a route asks: `leafStorm`, `placeReachM`, `ground.crowns` (`js/engine/far-crowns.js`) and `treesNear` in routes.js, `tools/far_cover.py` (land cover for the far shore)
+- [ ] Left: km 0–1.4 has little close to the road, the terraces at km 12.2 look blocky, shaped ground drifts up to about 15 m along the road from the app's metres near the top. Never checked: real frame rate, motion, a real phone; Light at up to 1.77 M triangles (km 6.7; limit 1.5 M). Review 18/30 before its fixes, self-scored about 25/30 after
+
+## v1.76.0 — Cerro Castillo, the Pittsburgh treatment (branch `treat-castillo-test`, 24 Dec)
+
+Owner: the castle beside the pass (ten kilometres east of its true place), a cold bright morning with wind at the pass, the leaf storm. Accepted 24 Dec.
+
+- [x] The castle: a crown of black turrets on ground shaped for it (`tools/castillo/massif.py`, `ground.py`, `kit.py`), in view for 29 % of the ride (6 % before); eight slow camera turns; the finish looks at it.
+- [x] Tall layered lenga in autumn, bent ones, then mats (`js/engine/lenga-trees.js`); a gold avenue; the old fire country with silver trunks, a sawmill and a settler's chimney; a new church; huemules, a woodpecker, El Arbolito.
+- [x] Off unless a scene asks: `leafGust` (a gust carries leaves over the road), `cloudVeil` (cloud round a peak that closes in and tears open).
+- [x] Left: km 7–9 is the quietest part, the village no longer sees the castle, thin footpaths at km 3.3 and by the church. Not checked: frame rate, motion, a real phone.
+
 ## v1.75.0 — Skaneateles Lake, first pass (branch `skaneateles-test`, 24 Dec)
 - [x] The first of four routes that take the grid maps' place (Project doc grid-map-replacement-plan-2026-12-24): 21.8 km from the village and its pier, along East Lake Road, up Nunnery Road to the ridge and down to Bacon Hill, the lake in front
 - [x] The inn, the pier and the gazebo (`tools/blender/fingerlakes/`), two climbs, achievements, a jersey and socks, a fourth stage in the Upstate NY tour
