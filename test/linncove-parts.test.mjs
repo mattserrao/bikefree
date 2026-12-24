@@ -1,11 +1,11 @@
 // The parts Linn Cove Viaduct brought (24 Dec 2026): woods seen from across a valley, a fog bank that lies thicker on a stretch, October's trees, a hang glider. Off for every route that does not ask.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import { crownUniforms, crownGround } from '../js/engine/crown-mosaic.js'; import { bankAt } from '../js/engine/fog-sky.js'; import { ENGINE_ROUTES } from '../js/engine/routes.js'; import { kindOf } from '../js/engine/species.js';
+import { mosaicUniforms, mosaicGround } from '../js/engine/crown-mosaic.js'; import { bankAt } from '../js/engine/fog-sky.js'; import { ENGINE_ROUTES } from '../js/engine/routes.js'; import { kindOf } from '../js/engine/species.js';
 import { APPALACHIA_KINDS, APPALACHIA_BARK, APPALACHIA_CROWNS } from '../js/engine/appalachian-trees.js'; import { kitFileOf } from '../js/world/toolbox/life/map-life.js';
 
 test('crowns on the far ground: nothing without the field, four colours with it', () => {
-  assert.deepEqual(crownUniforms({}), {}); assert.deepEqual(crownGround({}), { key: '', pars: '', late: '' });
-  const u = crownUniforms({ crowns: { colors: ['#9a7030', '#25331f'] } }); assert.equal(u.uCrC.value.length, 4); assert.ok(u.uCrown.value.z < u.uCrown.value.w); assert.match(crownGround(u).late, /uCrC\[3\]/);
+  assert.deepEqual(mosaicUniforms({}), {}); assert.deepEqual(mosaicGround({}), { key: '', pars: '', late: '' });
+  const u = mosaicUniforms({ mosaic: { colors: ['#9a7030', '#25331f'] } }); assert.equal(u.uMosC.value.length, 4); assert.ok(u.uMosaic.value.z < u.uMosaic.value.w); assert.match(mosaicGround(u).late, /uMosC\[3\]/);
   assert.deepEqual(Object.entries(ENGINE_ROUTES).filter(([, r]) => r.ground?.crowns).map(([id]) => id), ['linncove']);
 });
 test('a fog bank lies as before without "thick", and that many times as thick inside a stretch', () => {

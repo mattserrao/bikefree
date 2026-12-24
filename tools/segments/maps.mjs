@@ -687,6 +687,18 @@ export const MAPS = {
       return [...A, ...japanStage(ctx, 'Njeguši', 'Ride up the hairpins to the line in Njeguši'), ...standardAchievements(ctx, { name: 'Kotor', ride: 20, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the Boka' })];
     },
   },
+  // [grid replacements, 24 Dec 2026] the road that takes the SKAN map's place
+  skaneateles: {
+    kind: 'scene', name: 'Skaneateles Lake', banner: US,
+    climbs: [{ name: "Nunnery Road", sub: 'Up through the hemlocks, away from the shore', fromM: 9550, toM: 10400, slackM: 150 }, { name: "The ridge", sub: 'From Borodino to the overlook', fromM: 13950, toM: 15050, slackM: 200 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, "Nunnery Road");
+      sets.shore = [['pier', "The pier at Clift Park", 190], ['shore', "East Lake Road", 6200], ['borodino', "Borodino", 13260], ['overlook', "The overlook", 15000]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'shore', name: "Round the lake's shoulder", description: 'Ride past the pier, along East Lake Road, through Borodino and up to the overlook', icon: 'landmark', criteria: visit('shore') });
+      if (c) { A.push({ id: 'climb', name: "Out of the trees", description: 'Climb Nunnery Road from the shore road', icon: 'kom', criteria: c }); A.push({ id: 'climb-3', name: "Eyes on the road, lake behind", description: 'Climb Nunnery Road from the shore road in under 3 minutes', icon: 'kom', criteria: { ...c, maxS: 180 } }); }
+      return [...A, ...japanStage(ctx, 'Bacon Hill', 'Ride from the village to the line on Bacon Hill'), ...standardAchievements(ctx, { name: 'Skaneateles Lake', ride: 20, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the Finger Lakes' })];
+    },
+  },
   letras: {
     kind: 'scene', name: 'Alto de Letras', banner: ES,
     climbs: [{ name: 'Alto de Letras', sub: 'Delgaditas → the pass', fromM: 19160, toM: 39285, slackM: 300 }, { name: 'Padua – Delgaditas', sub: 'The coffee and the pastures', fromM: 0, toM: 19120, slackM: 300 }, { name: 'El páramo', sub: 'The last bends in the sun', fromM: 32950, toM: 39285, slackM: 300 }],
