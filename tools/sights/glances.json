@@ -130,6 +130,104 @@
    "easeM": 90
   }
  ],
+ "chicamocha": [
+  {
+   "name": "The river under the bridge",
+   "fromM": 934,
+   "toM": 1078,
+   "lat": 6.8246,
+   "lon": -73.00536,
+   "topM": 0,
+   "maxDeg": 46,
+   "backM": 3,
+   "wideDeg": 4,
+   "easeM": 46,
+   "liftM": 5,
+   "downDeg": 12
+  },
+  {
+   "name": "The gorge from close by",
+   "fromM": 2290,
+   "toM": 2600,
+   "lat": 6.81372,
+   "lon": -73.01119,
+   "topM": 0,
+   "maxDeg": 44,
+   "backM": 4,
+   "wideDeg": 5,
+   "easeM": 60,
+   "liftM": 5,
+   "downDeg": 13
+  },
+  {
+   "name": "The gorge",
+   "fromM": 4330,
+   "toM": 4700,
+   "lat": 6.79971,
+   "lon": -73.01759,
+   "topM": 0,
+   "maxDeg": 36,
+   "backM": 5,
+   "wideDeg": 5,
+   "easeM": 70,
+   "liftM": 5.5,
+   "downDeg": 15
+  },
+  {
+   "name": "The cable car",
+   "fromM": 5150,
+   "toM": 5400,
+   "lat": 6.78954,
+   "lon": -73.0141,
+   "topM": 85,
+   "maxDeg": 30,
+   "backM": 3,
+   "wideDeg": -13,
+   "easeM": 55
+  },
+  {
+   "name": "The canyon from the ledge",
+   "fromM": 9330,
+   "toM": 9720,
+   "lat": 6.81282,
+   "lon": -73.01165,
+   "topM": 0,
+   "maxDeg": 44,
+   "backM": 5,
+   "wideDeg": 5,
+   "easeM": 80,
+   "liftM": 8,
+   "downDeg": 15
+  },
+  {
+   "name": "The rim",
+   "fromM": 14420,
+   "toM": 14920,
+   "lat": 6.77786,
+   "lon": -72.99122,
+   "topM": 0,
+   "maxDeg": 42,
+   "backM": 5,
+   "wideDeg": 5,
+   "easeM": 90,
+   "liftM": 5.5,
+   "downDeg": 15
+  },
+  {
+   "name": "The great canyon",
+   "fromM": 16690,
+   "toM": 17330,
+   "lat": 6.75933,
+   "lon": -72.99194,
+   "topM": 0,
+   "maxDeg": 50,
+   "backM": 5,
+   "wideDeg": 5,
+   "easeM": 100,
+   "liftM": 5.5,
+   "downDeg": 15
+  }
+ ],
  "dades": [
   {
    "name": "The Tamellalt fingers",
