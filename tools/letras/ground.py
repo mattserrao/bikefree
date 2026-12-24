@@ -29,6 +29,7 @@ def shape(h, la, lo):
     soft = lambda v, lim: np.where(v > lim, lim + (v - lim) * .10, v)      # (a tenth of what is too much stays, so that the banks keep their folds)
     new = soft(H, up + wob * S(9, 30, near))
     ex, ey = way.xy(way.END); r = np.hypot(X - ex, Y - ey); off = np.abs((np.degrees(np.arctan2(X - ex, Y - ey)) - 182 + 180) % 360 - 180); k_ = S(82, 58, off) * S(190, 130, r)      # the hummock behind the line, which hid the Ruiz from the finish
+    hx, hy = way.heading(way.END); u_, v_ = (X - ex) * hx + (Y - ey) * hy, (X - ex) * hy - (Y - ey) * hx; k_ = np.maximum(k_, S(24, 13, np.abs(v_)) * S(-6, 2, u_) * S(104, 74, u_))      # (and level ground where the road goes on)
     new += (np.minimum(new, way.high(way.END) + .2 - .035 * r) - new) * k_; new = np.maximum(new, lo_)
     # the shelves: level ground at the road's height (rise: metres above it), from the road's edge to `deep`
     for m, side, half, deep, rise in SHELVES:
