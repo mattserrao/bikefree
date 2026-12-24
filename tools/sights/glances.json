@@ -1170,15 +1170,15 @@
   },
   {
    "name": "Nevado del Ruiz",
-   "fromM": 35960,
-   "toM": 36150,
+   "fromM": 35940,
+   "toM": 36180,
    "lat": 4.892,
    "lon": -75.324,
    "topM": 6200,
-   "maxDeg": 46,
-   "backM": 4,
+   "maxDeg": 30,
+   "backM": 2,
    "clearM": 110,
-   "wideDeg": 4,
+   "wideDeg": -6,
    "easeM": 80
   }
  ]

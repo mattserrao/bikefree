@@ -24,6 +24,7 @@ def main():
     A[land & (m > 32300) & (z > 3400) & np.isin(A, WOOD + (5, ORCHARD, PASTURE))] = MEADOW
     for s, _, half, deep, _ in SHELVES: near = np.abs(m - s) < half + 22; A[land & near & (d < deep + 22) & (A == ORCHARD)] = MEADOW      # (yards and stalls stand on grass)
     A[np.isin(A, (7, 8)) & (d < 170)] = MEADOW      # (the satellite's bare rock drew cracks over level ground beside the road)
+    A[(A == 10) & (d < 90) & (((m > 700) & (m < 10450)) | ((m > 10760) & (m < 18700)) | ((m > 19500) & (m < 38700)))] = MEADOW      # (a mapped farm's yard is grass, not a bare town lot)
     if (A == was).all(): print('nothing to change'); return
     body = bytearray(raw); body[start + o:start + o + l] = A.tobytes(); open(PATH, 'wb').write(gzip.compress(bytes(body), 9, mtime=0)); print('cells changed:', int((A != was).sum()), os.path.getsize(PATH) // 1024, 'KB')
 

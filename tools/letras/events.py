@@ -32,7 +32,7 @@ def apply(S, api):
     P += [K('lt_puesto', 15074, 'left', 9.5), K('co_fincac', 15094, 'left', 21, clearM=10)] + fence(15110, 15200, 'left')
     P += [K('co_fonda', 15896, 'left', 13.5, clearM=9), K('co_caballos', 15918, 'left', 11), along('co_renaultb', 15874, 'left', 7.8)]
     P += [K('lt_campesinob', 17012, 'left', 7.2, rot=30), gate(17034, 'left')] + fence(16760, 17026, 'left') + fence(17042, 17380, 'left')
-    P += [K('lt_papa', 18102, 'right', 18, clearM=13), along('co_willysc', 18078, 'right', 7.8), K('lt_campesinoa', 18126, 'right', 7.4)]
+    P += [K('lt_papa', 18102, 'right', 18, clearM=13, lean=True), along('co_willysc', 18078, 'right', 7.8), K('lt_campesinoa', 18126, 'right', 7.4)]
     for a, b, sd in ((11040, 11480, 'right'), (11980, 12560, 'right'), (13060, 13480, 'left'), (14420, 14980, 'left'), (15260, 15760, 'right'), (15960, 16640, 'right'), (17440, 17960, 'right'), (18180, 18700, 'left')): P += fence(a, b, sd, 7.9 if sd == 'right' else 7.4)
     P += [K('co_vacas', m, sd, l, rot=r) for m, sd, l, r in ((11300, 'right', 15, 20), (12250, 'right', 14, 200), (14560, 'left', 12, 80), (16320, 'right', 14, 140), (17700, 'right', 13, 10))]
     # 4 · Delgaditas and La Albania
@@ -53,7 +53,7 @@ def apply(S, api):
     # 7 · the moor, km 33.5-38.8
     P += [K('lt_laguna', 35440, 'right', 21, clearM=16), K('lt_venados', 35476, 'right', 12)]
     P += [K('lt_mirador', 36040, 'left', 9.0, clearM=9), along('co_renaultb', 36066, 'left', 7.2)]
-    P += [K('lt_papa', 37332, 'left', 17.5, clearM=13), K('lt_campesinoc', 37310, 'left', 7), along('co_willys', 37356, 'left', 7.6)]
+    P += [K('lt_papa', 37332, 'left', 17.5, clearM=13, lean=True), K('lt_campesinoc', 37310, 'left', 7), along('co_willys', 37356, 'left', 7.6)]
     P += [K('lt_refugio', 38262, 'right', 15, clearM=9), K('co_caballos', 38284, 'right', 11)]
     P += [K('lt_venados', m, sd, l) for m, sd, l in ((34240, 'left', 13), (36700, 'right', 15), (38540, 'left', 12))]
     P += [K('fc_tor', m, sd, l, rot=r, scale=s, clearM=3) for m, sd, l, r, s in ((32440, 'left', 10, 40, .6), (33420, 'right', 13, 200, .8), (34420, 'right', 11, 90, .7), (35020, 'left', 12, 10, .6), (36420, 'right', 12, 300, .9), (37020, 'left', 10, 130, .6), (37900, 'right', 13, 220, .8), (38660, 'left', 12, 80, .7))]
@@ -63,7 +63,7 @@ def apply(S, api):
                             HOUSE('cf_secadero', 1172, 'right', 30), HOUSE('cf_secadero', 3102, 'right', 33), HOUSE('cf_casa', 4434, 'right', 20), HOUSE('cf_casa', 7520, 'right', 13), HOUSE('cf_bareque', 9362, 'left', 26), HOUSE('cf_finca', 15882, 'left', 24), HOUSE('cf_bareque', 25568, 'right', 24)]}
     # the rail in whole runs, its ends turned down, open at every shelf; the old veils of water give way to real falls (js/engine/routes.js)
     from . import SHELVES, FALLS
-    MR = S['mountainRoad']; gaps = [{'fromM': m - h - 6, 'toM': m + h + 6, 'side': 1 if sd == 'right' else -1} for m, sd, h, *_ in SHELVES] + [{'fromM': 8404, 'toM': 8436}] + [{'fromM': m - 16, 'toM': m + 16, 'side': 1 if sd == 'right' else -1} for m, sd in FALLS]
+    MR = S['mountainRoad']; gaps = [{'fromM': m - h - 6, 'toM': m + h + 6, 'side': 1 if sd == 'right' else -1} for m, sd, h, *_ in SHELVES] + [{'fromM': 8360, 'toM': 8475}, {'fromM': 13500, 'toM': 13645, 'side': 1}] + [{'fromM': m - 16, 'toM': m + 16, 'side': 1 if sd == 'right' else -1} for m, sd in FALLS]
     for g in MR['guardwalls']: g.update(tidy=True, dropM=3.4, gaps=gaps)
     MR['waterfalls'] = []; MR['chevrons']['chevronDeg'] = 70
     S['rocks'] = {'kind': 'granite', 'amount': .45, 'sizeM': 11, 'veg': 1, 'crags': .35, 'color': '#716b5c'}

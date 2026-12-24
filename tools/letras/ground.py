@@ -34,7 +34,7 @@ def shape(h, la, lo):
         if not box.any(): continue
         # (measured from the road itself, so that a shelf follows its bend; ground that belongs to another stretch of the road is left alone)
         ms = np.arange(max(0, m - half - 40), min(way.END, m + half + 40), 5.); Q = np.array([way.xy(a) for a in ms]); t2 = cKDTree(Q); dd, kk = t2.query(np.c_[X[box], Y[box]]); mm = ms[kk]; mine = np.abs(M[k[box, 0]] - mm) < 60
-        lev = np.array([way.high(a) for a in ms])[kk]; mid = way.high(m); lev = lev + (mid - lev) * S(9, 22, dd) * .75 + rise * S(6, 16, dd); w = S(half + 26, half, np.abs(mm - m)) * S(deep + 22, deep, dd) * mine * (v[box] > -2); new[box] += (lev - .12 - new[box]) * w
+        lev = np.array([way.high(a) for a in ms])[kk]; mid = way.high(m); lev = lev + (mid - lev) * S(7, 13, dd) * .92 + rise * S(6, 16, dd); w = S(half + 26, half, np.abs(mm - m)) * S(deep + 22, deep, dd) * mine * (v[box] > -2); new[box] += (lev - .12 - new[box]) * w
     o = out.ravel(); o[np.flatnonzero(q)] = new; return o.reshape(h.shape)
 
 
