@@ -288,7 +288,8 @@ def chapmans():
     S['life'] = {'kit': 'wildlife', 'name': 'Cape Town', 'ravens': 1, 'eagles': 0, 'gulls': 12, 'moments': []}
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'bearingDeg': 272, 'side': 'left', 'pushM': 8, 'liftM': 10, 'pitchDeg': 2, 'arcM': 8, 'arcUpM': 4}
     S['qcAccept'] = [{'check': c, 'fromM': 1900, 'toM': 9300, 'why': 'the ledge and the half-tunnel: rock straight up from the road’s inner edge and a drop off its outer one are what this road is (scene "ledge")'} for c in ('verge-wall', 'verge-step', 'mesh-coarse')]
-    S['preview'] = {'positionM': TOP - 500, 'camera': 'chase'}; return S
+    S['preview'] = {'positionM': TOP - 500, 'camera': 'chase'}
+    from chapmans import dress; return dress(S)      # [chapmans treatment, 24 Dec 2026] tools/chapmans/
 
 
 SCENES = {'capepoint': capepoint, 'franschhoek': franschhoek, 'swartberg': swartberg, 'chapmans': chapmans}
