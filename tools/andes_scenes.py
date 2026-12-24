@@ -36,7 +36,7 @@ def base(rid, title, region, desc, seed, kits):
     S['vegetation']['windows'].pop('at', None); S['vegetation']['offRoad'] = True
     S['snowLineM'], S['treelineM'] = 9000, 5200
     S['bridgeColors'] = {'structure': '#9a948a', 'rail': '#b0aba2'}
-    S['life'] = {**copy.deepcopy(AND['life']), 'name': region, 'moments': [], 'cows': []}; S['life'].pop('smallBirds', None)
+    S['life'] = {**copy.deepcopy(AND['life']), 'name': region, 'moments': [], 'cows': []}; S['life'].pop('smallBirds', None); S['life'].pop('movers', None)
     S['farLand'] = {'file': f'routes/scenes/{rid}-far.json', 'nearM': 8000, 'holeM': 5000, 'visibilityM': 90000}
     S['buildingKit'] = kit([{'preset': 'andino'}])
     S['switchbacks'] = False; S.pop('hairpinWalls', None); S['places']['footprints'] = ['osm', 'ms']
