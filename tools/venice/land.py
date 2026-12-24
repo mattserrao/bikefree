@@ -40,7 +40,7 @@ MURANO = unary_union([strip(G0 - 4, G1 + 4, -EDGE, 95), strip(H1 - 4, H0 + 4, -E
 GLASSRIO = LineString([tuple(np.array(p)) for p in [CROSS1[-1], *GLASS, CROSS2[0]]]).buffer(19 - EDGE).intersection(LineString([(1965, 822), *GLASS, (2520, 1180)]).buffer(19 - EDGE, cap_style=2))
 ISLA = unary_union([around([CROSS2[-1], *GARDEN], 64), Polygon([(3080, 1900), (3180, 1840), (3360, 1990), (3390, 2090), (3330, 2170), (3200, 2160), (3080, 2010)])]).buffer(18)
 GAPS = [cross(by['Ponte Longo'][0], 90, 200, 15), cross(by['Ponte Longo'][1], 200, 60, 12.5)]
-BURANO = Polygon([tuple(at(m)) for m in np.arange(BUR - 20, H_BUR + 480, 12)]).buffer(92).buffer(40).buffer(-40)
+BURANO = Polygon([tuple(at(m)) for m in np.arange(BUR - 20, H_BUR + 480, 12)]).buffer(92).buffer(40).buffer(-40).union(Polygon([(3276, 2640), (3276, 2872), (3470, 2872), (3470, 2780), (3400, 2640)]))
 ISLETS = [(1690, 1010, 34), (1560, 390, 26), (2560, 1600, 40), (3010, 1420, 30), (2350, 1980, 55), (2900, 2560, 46), (1350, 1010, 30)]      # low salt-marsh islets
 MARSH = [Point(x, y).buffer(r).union(Point(x + r * .9, y + r * .35).buffer(r * .62)).union(Point(x - r * .7, y - r * .5).buffer(r * .5)) for x, y, r in ISLETS]
 CAUSE = [LineString(CROSS1).buffer(11.4, cap_style=2), LineString(CROSS2).buffer(11.4, cap_style=2)]

@@ -32,12 +32,17 @@ def palace(W, D, seed, kind, floors, mid, side, water=True, hs=(4.6, 5.2, 4.6), 
         if deck: altana(m, W * .12, D * .4, H + 1.6, far)
         if not far:
             for x in side_x[:1]: m.lathe(x + .75, hs[0] + 1.6, -.28, [(.05, 0), (.13, .1), (.15, .4), (.03, .5)], 6, '#ffdca0', .9)
-            for s in (-1, 1): [window_side(m, s, W, zz, yy, far, lamps(m, .3)) for zz in np.linspace(2.5, D - 2.5, 3) for yy in (hs[0] + 1, hs[0] + hs[1] + 1)]
+            for s in (-1, 1): [window_side(m, s, W, zz, yy, far, lamps(m, .3)) for zz in np.linspace(2.5, D - 2.5, 3) for yy in (1.3, hs[0] + 1, hs[0] + hs[1] + 1, H - top + .7)]; [m.box(0, yy, D / 2, W + .12, .2, D + .12, ISTRIA2) for yy in (hs[0] - .2, hs[0] + hs[1] - .2)]
         return m
     return f
+SHUT = ['#3f5a48', '#5a3a2a', '#4a5a4c', '#6a7a6a', '#7a4a34']
+def leaf(m, x, y, z, h, w, col, s):      # a flat piece on a side wall, its one face outwards
+    a, b = (z - w / 2, z + w / 2)[::s]; m.quad((x, y, b), (x, y, a), (x, y + h, a), (x, y + h, b), col, both=False); n = m.N[-1]; (n[0] * s < 0) and m.I.__setitem__(slice(-6, None), m.I[-6:][::-1]); m.N[-4:] = [(s, 0, 0)] * 4
 def window_side(m, s, W, z, y, far, lit=0):      # a plain window in a side wall
     x = s * (W / 2 + .02); a, b = (z - .5, z + .5)[::s]; c = tint(LIT, .9) if lit else GLASS
     m.quad((x + s * .03, y - .15, b + s * .18), (x + s * .03, y - .15, a - s * .18), (x + s * .03, y + 1.9, a - s * .18), (x + s * .03, y + 1.9, b + s * .18), ISTRIA, both=True); m.quad((x + s * .06, y, b), (x + s * .06, y, a), (x + s * .06, y + 1.75, a), (x + s * .06, y + 1.75, b), c, lit, 0 if lit else .4, both=True)
+    if not far:      # its sill, its bars and its shutters
+        col = SHUT[int(W * 10) % len(SHUT)]; m.box(x + s * .1, y - .28, z, .26, .14, 1.4, ISTRIA); leaf(m, x + s * .09, y, z, 1.75, .06, '#4a3a2c', s); leaf(m, x + s * .09, y + 1.05, z, .06, 1.0, '#4a3a2c', s); [leaf(m, x + s * .08, y - .05, z + q * .98, 1.85, .56, col, s) for q in (-1, 1)]
 
 
 for n, W, D, a in (('ve_p1', 15, 14, dict(seed=1, kind='g', floors=2, mid=5, side=6, chim=2)), ('ve_p2', 20, 15, dict(seed=2, kind='g', floors=2, mid=7, side=8, chim=3, bal2=True)), ('ve_p3', 17, 14, dict(seed=3, kind='r', floors=2, mid=4, side=6, stone=True, chim=2)),
@@ -73,7 +78,8 @@ def plain(W, D, seed, floors, cols, shop=False, shut='#3f5a48', h=3.1, rise=None
         if far and flowers: pass
         cornice(m, W, D, H - .22, h=.24, o=.14); roof(m, W, D, H, far, rise); chimney(m, W * .28, D * .35, H + .2, 2.3, far)
         if deck: altana(m, -W * .1, D * .45, H + 1.3, far)
-        if not far: [window_side(m, s, W, zz, yy, far, lamps(m, .3)) for s in (-1, 1) for zz in (D * .3, D * .7) for yy in np.arange(4.6, H - 1.8, h)]
+        [m.box(0, yy - .75, D / 2, W + .10, .16, D + .10, ISTRIA2) for yy in np.arange(4.6, H - 1.8, h)[:1 if far else 9]]
+        if not far: [window_side(m, s, W, zz, yy, far, lamps(m, .3)) for s in (-1, 1) for zz in (D * .2, D * .5, D * .8) for yy in np.arange(4.6, H - 1.8, h)]
         return m
     return f
 for n, W, D, a in (('ve_h1', 8.6, 11, dict(seed=11, floors=4, cols=3)), ('ve_h2', 11, 11, dict(seed=12, floors=3, cols=4, shop=True)), ('ve_h3', 7, 10, dict(seed=13, floors=3, cols=3, deck=True)), ('ve_h4', 9.6, 11, dict(seed=14, floors=4, cols=4, shut='#5a4030')),
@@ -89,6 +95,13 @@ def mass(W, D, H, seed):      # roofs behind the front rows, seen over them and 
                 for z, s in ((-.04, 1), (D + .04, -1)): a, b = (x + .5, x - .5)[::s]; m.quad((a, y, z), (b, y, z), (b, y + 1.6, z), (a, y + 1.6, z), LIT if g else '#3f4b50', g); m.quad((a, y - .0, z), (b, y - .0, z), (b, y - .16, z), (a, y - .16, z), ISTRIA, both=True) if not far else None
             for z in np.arange(1.6, D - 1, 3.4):
                 for s in (-1, 1): a, b = (z + .5, z - .5)[::s]; m.quad((s * (W / 2 + .04), y, a), (s * (W / 2 + .04), y, b), (s * (W / 2 + .04), y + 1.6, b), (s * (W / 2 + .04), y + 1.6, a), '#4a5558')
+        m.box(0, H - 3.5, D / 2, W + .12, .18, D + .12, ISTRIA2)
+        if not far:      # shutters, and a door at its foot
+            sh = SHUT[seed % len(SHUT)]
+            for y in np.arange(H - 2.6, 2, -3.2):
+                for x in np.arange(-W / 2 + 1.6, W / 2 - 1, 3.1): [m.F(x + q * .82 - .26, x + q * .82 + .26, y - .04, y + 1.66, -.09, sh) for q in (-1, 1)]; [m.quad((x + q * .82 - .26, y - .04, D + .09), (x + q * .82 + .26, y - .04, D + .09), (x + q * .82 + .26, y + 1.66, D + .09), (x + q * .82 - .26, y + 1.66, D + .09), sh) for q in (-1, 1)]
+                for z in np.arange(1.6, D - 1, 3.4): [leaf(m, s_ * (W / 2 + .09), y - .04, z + q * .82, 1.7, .52, sh, s_) for q in (-1, 1) for s_ in (-1, 1)]
+            door(m, 0, 1.4, 2.8, far, kind='r', col='#3a4c3c')
         roof(m, W, D, H, far); [chimney(m, x, z, H + .4, 2.4, True) for x, z in ((-W * .25, D * .3), (W * .3, D * .6))]
         return m
     return f
@@ -126,7 +139,7 @@ for n, W, a in (('bu_a', 5.2, dict(seed=51, floors=2, cols=2)), ('bu_b', 6.6, di
                 ('bu_e', 5.8, dict(seed=55, floors=3, cols=2, shut='#2f5a40', stripe=True)), ('bu_f', 4.9, dict(seed=56, floors=2, cols=2, shut='#f0ece0', dcol='#8a2f2a', tall=.5)), ('bu_g', 8.2, dict(seed=57, floors=3, cols=4, shut='#3f6a5a', dcol='#e8e2d4', stripe=True))): thing(n, W, 8.5, 700)(cottage(W, 8.5, **a))
 @thing('bu_shop', 7.6, 8.5, 700)
 def bushop(far):      # lace on its door and in its window
-    m = cottage(7.6, 8.5, 58, 2, 3, '#f4f0e6', '#2f5a40')(far); m.F(-3.3, .1, .5, 2.4, -.2, '#fdf3dc', .4); m.box(-1.6, 2.5, -.9, 4.0, .08, 1.8, '#f4eee0'); m.box(-1.6, .42, -.24, 3.7, .1, .3, '#f7f4ec')
+    m = cottage(7.6, 8.5, 58, 2, 3, '#f4f0e6', '#2f5a40')(far); m.F(-3.3, .1, .5, 2.4, -.18, '#31434b', .06, .4); [m.box(x, .5, -.2, .1, 1.95, .12, '#f7f4ec') for x in (-3.3, -1.6, .1)]; m.box(-1.6, 2.36, -.2, 3.5, .12, .12, '#f7f4ec'); m.box(-1.6, 2.5, -.9, 4.0, .08, 1.8, '#f4eee0'); m.box(-1.6, .42, -.24, 3.7, .1, .3, '#f7f4ec')
     if not far:
-        for i in range(6): x = -3.0 + i * .56; [m.poly([(x + .2 * math.cos(t) * r, 1.55 + .42 * (i % 2) + .2 * math.sin(t) * r) for t in np.linspace(0, 6.283, 9)[:-1]], -.21 - .01 * k, c) for k, (r, c) in enumerate(((1.15, '#ffffff'), (.85, '#e6dcc4'), (.55, '#ffffff')))]
+        for i in range(6): x = -3.0 + i * .56; [m.poly([(x + .2 * math.cos(t) * r, 1.40 + .40 * (i % 2) + .2 * math.sin(t) * r) for t in np.linspace(0, 6.283, 9)[:-1]], -.21 - .01 * k, c) for k, (r, c) in enumerate(((1.15, '#ffffff'), (.85, '#e6dcc4'), (.55, '#ffffff')))]
     return m

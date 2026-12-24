@@ -7,7 +7,7 @@ def dress(S):
     END = round(way.END, 1); FIN = END - 60; m = way.m
     for k in ('osm', 'farLand', 'cables', 'buildings', 'verge', 'mountainRoad', 'scrub'): S.pop(k, None)
     S['terrain'] = 'real-mountain'; S['sea'] = True; S['terrainBuild'] = {}; S['kits'] = []; S['places'] = {'buildingsM': 400, 'liftsM': 0, 'powerM': 0, 'landcoverCellM': 20, 'streets': True, 'trimM': 5}
-    S['groundMesh'] = {'fineCells': 32, 'easeM': [3.0, 4.6]}; S['roadAlign'] = {'turns': {'minRadiusM': 11, 'maxShiftM': 3, 'marginM': 25}}; S['switchbacks'] = False; S['noHerds'] = True; S['reflectorPosts'] = False
+    S['shoreCellM'] = 5; S['groundMesh'] = {'fineCells': 32, 'easeM': [3.0, 4.6]}; S['roadAlign'] = {'turns': {'minRadiusM': 11, 'maxShiftM': 3, 'marginM': 25}}; S['switchbacks'] = False; S['noHerds'] = True; S['reflectorPosts'] = False
     S['bridges'] = [{'fromM': m(b['m'] - plan.reach(b) + 2), 'toM': m(b['m'] + plan.reach(b) - 2), 'name': b['name'], 'style': 'placed', 'halfM': 5} for b in plan.BR]
     S['farLand'] = {'file': 'routes/scenes/venice-far.json', 'nearM': 5200, 'holeM': 3600, 'visibilityM': 160000}
     S['vegetation'].update(forestDensity=0, vergeDensity=0, coverBoost=0); S['vegetation'].get('zones', {}).update(bands=[], town={}); S.pop('suite', None)

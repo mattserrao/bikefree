@@ -61,8 +61,8 @@ def squares():
     p = (3352, 2796); BP = Polygon([(3300, 2745), (3300, 2850), (3460, 2850), (3460, 2801), tuple(off(find(3440, 2790, 9500) - 4, 8.0)), *[tuple(off(m, 8.0)) for m in np.arange(find(3440, 2790, 9500), find(3380, 2660, 9500), 6)]]).buffer(0)
     return {'piazza': PIAZZA, 'burano': BP}
 def floors_wanted(F):
-    F.clear(); q = squares(); road = LineString(L[(S > END - 300)]).buffer(3.45, cap_style=2); P = q['piazza'].difference(road); bands = [box(x - .45, -140, x + .45, 101) for x in np.arange(X0 + 6, X1, 14.2)] + [box(X0, y - .45, X1 + 30, y + .45) for y in (30, 52.5, 71.5, 94)]
-    fine = [box(x - .035, -140, x + .035, 101) for x in np.arange(X0, 144, 2.37)] + [box(X0, y - .035, 144, y + .035) for y in np.arange(-139, 100, 1.9)]; F.append((P, QUAY + .085, '#aba292', ('#e6dfd0', bands, fine))); F.append((q['burano'], TOP - .02, '#b8ab96', None))
+    F.clear(); q = squares(); road = LineString(L[(S > END - 300) & (S < 15536)]).buffer(3.45, cap_style=2); P = q['piazza'].difference(road); bands = [box(x - .45, -140, x + .45, 101) for x in np.arange(X0 + 6, X1, 14.2)] + [box(X0, y - .45, X1 + 30, y + .45) for y in (30, 52.5, 71.5, 94)]
+    fine = [box(x - .035, -140, x + .035, 101) for x in np.arange(X0, 144, 2.37)] + [box(X0, y - .035, 144, y + .035) for y in np.arange(-139, 100, 1.9)]; F.append((P, QUAY + .085, '#aba292', ('#e6dfd0', bands, fine))); F.append((q['burano'], TOP - .02, '#a89c88', ('#ddd4c2', [box(x - .35, 2600, x + .35, 2880) for x in range(3270, 3480, 16)] + [box(3270, y - .35, 3480, y + .35) for y in range(2640, 2880, 16)], [box(x - .03, 2600, x + .03, 2880) for x in np.arange(3270, 3480, 3.2)] + [box(3270, y - .03, 3480, y + .03) for y in np.arange(2640, 2880, 1.6)])))
     F.append((CAMPO, TOP - .03, '#b3a994', ('#d8d0bf', [box(x - .4, -440, x + .4, -290) for x in range(-590, -230, 18)], [box(-600, y - .04, -220, y + .04) for y in range(-430, -300, 3)])))
     for a, b, l0, l1 in OPEN: F.append((strip(a, b, l0, l1), TOP - .01, '#b9ad98', None))
 _AR = next(b['m'] for b in BR if b['name'].endswith('Arsenale')); OPEN = [(_AR - 32, _AR - 9.2, -42, -8.7), (_AR + 9.2, _AR + 26, -42, -8.7)]      # other bare places beside the pavement: from, to, left, right
@@ -108,6 +108,7 @@ def lay():
     n['burano'] = row(pts(a, b_, 8.85), -1, BUR, seed=18, **kb) + row(pts(a, b_, -8.85), 1, BUR, seed=19, **kb)
     for i, (x, y, sd, w) in enumerate(land.ALONG):
         if 8450 < x < 10600: n['burano'] += row(pts(x - 6, y + 6, sd * (EDGE + 2 * w + .25)), -sd, BUR, seed=20 + i, wet=.1, **kb)
+    n['campo'] = row([(3370, 2657), (3298.6, 2743)], 1, BUR, seed=61, **kb) + row([(3298.6, 2747), (3298.6, 2850)], 1, BUR, seed=62, **kb) + row([(3300, 2851), (3458, 2851)], 1, BUR, seed=63, **kb)
     # ---- home: the north quay, the canal, the lanes to the square
     n['home'] = row(pts(13720, 14235, -8.85), 1, MIX, seed=40, **kw) + row(pts(14240, 14990, 8.85), -1, LANE + ['ve_p6'], seed=41, **kw) + row(pts(14991, 15060, 9.4), -1, LANE, seed=46, **kw) + row(pts(14962, 15060, -9.4), 1, LANE, seed=47, **kw) + row(pts(14636, 14960, -(EDGE + 10.2)), 1, LANE + ['ve_p4'], seed=42, wet=.1, **kw) + row(pts(14240, 14640, -8.85), 1, LANE, seed=43, **kw) + row(pts(15060, 15334, 6.15), -1, LANE, seed=44, road=5.0, **kw) + row(pts(15060, 15334, -6.15), 1, LANE, seed=45, road=5.0, **kw)
     # ---- the small canals' own banks, then roofs over the rest of the land

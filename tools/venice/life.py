@@ -68,6 +68,16 @@ def stand(api):
             m += R.uniform(5, 13)
     for m0, m1 in ((8322, 8352), (10640, 10668)):      # the landing between the vines and the bridge
         for i, m in enumerate(np.arange(m0, m1, 5.2)): bridged(m, -6) or beside(['st_oleander', 'st_pots', 'st_oleander', 'st_cafe', 'st_bench'][i % 5], m, 10.4 if i % 5 != 3 else 11.5, 'road', foot=True, paint='#f0e6d0' if i % 5 == 3 else None)
+    put('ba_arrivo', at(15504 + 26), way(15530) * -1, y=TOP - .1); put('ba_line', at(15530), way(15530) * -1, y=QUAY + .05)
+    for p, k in (((3330, 2700), 'st_pozzo'), ((3345, 2660), 'st_cafe'), ((3322, 2676), 'st_oleander'), ((3356, 2690), 'st_market'), ((3326, 2735), 'st_cafe'), ((3352, 2726), 'st_oleander'), ((3372, 2742), 'st_cafe'), ((3318, 2640), 'st_oleander'), ((3385, 2790), 'st_pozzo'), ((3336, 2756), 'st_bench')): put(k, p, (1, 0), y=TOP - .02, foot=True, paint=R.choice(['#c9543a', '#e2b04a', '#2f7a7a']) if k in ('st_cafe', 'st_market') else None)
+    # market day in Burano's square: two rows of stalls between the road and the tower, tables along the houses, a boat drawn up as a flower bed's neighbour
+    for i in range(6):
+        for s_, y0 in ((1, 2772), (-1, 2782)): put('st_market', (3372 + 9.5 * i, y0 + 2.2 * i * .3), (0, -s_), y=TOP - .02, foot=True, paint=['#c9543a', '#f0e6d0', '#2f7a7a', '#e2b04a'][(i + (s_ > 0)) % 4])
+    for i in range(7): put(['st_oleander', 'st_cafe', 'st_bench'][i % 3], (3310, 2752 + 14 * i), (1, 0), y=TOP - .02, foot=True, paint='#e2b04a' if i % 3 == 1 else None)
+    for i in range(9): put(['st_oleander', 'st_cafe', 'st_pots'][i % 3], (3316 + 15 * i, 2842), (0, -1), y=TOP - .02, foot=True, paint='#c9543a' if i % 3 == 1 else None)
+    for i in range(6): put(['st_oleander', 'st_cafe'][i % 2], (3364 - 11 * i, 2674 + 13.2 * i), (.76, .65), y=TOP - .02, foot=True, paint='#2f7a7a' if i % 2 else None)
+    for x, y in ((3330, 2720), (3360, 2700), (3336, 2768), (3368, 2796), (3400, 2812), (3432, 2822), (3352, 2826), (3392, 2756)): put('la_lamp', (x, y), (0, -1), y=TOP - .02)
+    r = next(b['m'] for b in BR if b['name'] == 'Ponte dei Sospiri'); [put('wa_line2', off(r, -d), way(r), y=TOP + 6.2) for d in (22, 30)]
     beside('fi_lacemaker', 8566, 7.4, 'road', turn=-24, foot=True, scale=1.12); beside('st_pots', 8569, 8.1, 'road')
     # ---- the open corners between houses: a well, oleanders, benches, tables, a lamp, wherever the rider can see one
     from .city import G; from shapely.geometry import Polygon; seen = []
@@ -80,6 +90,16 @@ def stand(api):
                 k = R.choices(['st_oleander', 'st_bench', 'st_cafe', 'st_crates', 'la_lamp', 'st_pozzo', 'st_market', None], [5, 2, 3, 1.4, 2, 1, .8, 2])[0]; seen.append(p)
                 if k: beside(k, m, sd * d, 'road', turn=R.uniform(-20, 20), foot=True, paint=R.choice(['#f0e6d0', '#c9543a', '#2f7a7a', '#e2b04a']) if k in ('st_cafe', 'st_market') else None)
     print('  corners dressed', len(seen))
+    # where the two roads draw together before a causeway: a planted strip between them
+    outw = LineString([tuple(at(q)) for q in np.arange(5200, 8400, 5)]); n_ = 0
+    for m0, m1 in ((land.H_GI - 70, land.H_GI - 4), (land.H1 + 6, land.H1 + 80), (land.H0 - 80, land.H0 - 6)):
+        for i, m in enumerate(np.arange(m0, m1, 6.5)):
+            w = outw.distance(Point(*at(m)))
+            if not 11.5 < w < 24: continue
+            p = off(m, -w / 2)
+            if not land.TOWNS.contains(Point(*p).buffer(1.1)): continue
+            put(['st_oleander', 'st_pots', 'st_oleander', 'st_bench'][i % 4], p, way(m), y=TOP - .02, foot=True); n_ += 1
+    print('  planted between the roads', n_)
     # ---- the lagoon: channel marks, huts on stilts with their nets, reeds and wading flamingos
     def lagoon(a, b, sd, d, k, step, **o):
         for m in np.arange(a, b, step):
@@ -141,7 +161,7 @@ def apply(S, api):
     # ---- the second: the historic regatta, gilded barges first, then the racing crews, rowing home to Venice beside you
     a, b = land.H0 + 20, land.BACK + 30
     for i in range(8): line([f're_parade{i % 4}'], lane(a, b, 15 + 5 * (i % 2)), 2.6, offset=i * 105 + 20 * (i % 2), scale=1.25)
-    for i in range(24): line([f're_racer{i % 6}'], lane(a, b, 27 + 5 * (i % 4)), 3.0 + .18 * (i % 5), offset=i * 35, scale=1.25)
+    for i in range(42): line([f're_racer{i % 6}'], lane(a, b, 22 + 5.5 * (i % 4)), 3.0 + .18 * (i % 5), offset=i * 20.5, scale=1.3)
     for i in range(5): line([f'sv_vela{i}'], lane(a, b, 62 + 9 * (i % 2)), 1.6, y=0, offset=i * 180, scale=1.1)
     for i in range(9): line([f'sv_vela{(i * 5 + 1) % 6}'], lane(land.H_GI + 20, land.H1 - 20, 21 + 13 * (i % 4)), 1.5, y=0, offset=i * 92, scale=1.1)
     for i in range(6): line([['bo_topo', 'bo_sandolo'][i % 2]], lane(land.H1 - 30, land.H_GI + 30, 15 + 6 * (i % 2)), 1.7, offset=i * 130, paints=[PAINT[i]])
@@ -152,13 +172,14 @@ def apply(S, api):
         'zones': [z(150, RIALTO - 100, 12, side='right', walk=HO), z(150, RIALTO - 100, 5, side='left', walk=QU), z(RIALTO + 100, 3950, 12, side='left', walk=HO), z(RIALTO + 100, 4120, 5, side='right', walk=QU), z(4240, 4570, 14, side='left', walk=HO), z(4600, 5140, 10, side='right', walk=HO), z(4770, 5140, 7, side='left', walk=HO), z(6380, 7070, 12, side='right', walk=HO), z(8450, 10500, 14, side='right', walk=HO), z(8470, 10480, 8, side='left', walk=HO), z(12010, 12690, 10, side='right', walk=HO), z(14260, 15050, 12, side='right', walk=HO), z(14260, 15050, 7, side='left', walk=HO), z(15080, 15300, 12, walk=[.7, 1.5])]}
     from .way import scene_xz
     H = []; crowd = lambda x, y, n, r, clips=('look', 'phone', 'chat', 'idle', 'chat'): [H.append((x + r * math.sqrt(R.random()) * math.cos(t), y + r * math.sqrt(R.random()) * math.sin(t), R.uniform(-3.1, 3.1), R.choice(clips))) for t in [R.uniform(0, 6.28) for _ in range(n)]]
-    for x, y, n in ((30, -70, 7), (52, -40, 6), (30, -20, 6), (28, -112, 6), (55, -92, 5), (-60, 36, 6), (-110, 36, 5), (-150, 90, 5), (-90, 88, 6), (-20, 90, 5), (-540, -338, 6), (-490, -340, 6), (-420, -338, 7), (3362, 2790, 7), (3390, 2820, 6), (3420, 2805, 6)): crowd(x, y, n, 9)
+    for x, y, n in ((30, -70, 7), (52, -40, 6), (30, -20, 6), (28, -112, 6), (55, -92, 5), (-60, 36, 6), (-110, 36, 5), (-150, 90, 5), (-90, 88, 6), (-20, 90, 5), (-540, -338, 6), (-490, -340, 6), (-420, -338, 7), (3362, 2790, 7), (3390, 2820, 6), (3420, 2805, 6), (3380, 2777, 8), (3396, 2779, 8), (3412, 2781, 7), (3340, 2716, 5), (3324, 2760, 5)): crowd(x, y, n, 9)
+    BRG = [(off(land.RIALTO + e, s * 4.45), plan.height(land.RIALTO + e) + .26, R.uniform(-3, 3), R.choice(('look', 'chat', 'idle', 'phone'))) for e in (-46, -40, -33, -27, -20, -13, -8, -2, 3, 9, 16, 22, 30, 37, 44) for s in (-1, 1) if R.random() < .72]
     ar = next(b['m'] for b in BR if b['name'].endswith('Arsenale')); [crowd(*off(ar + e, d), 4, 4) for e, d in ((-20, -16), (18, -20), (-22, -26))]; [crowd(*off(q, d), 3, 2.5) for q, d in ((10510, 12), (10525, -13), (10545, 13), (8335, 9), (8180, 7.2))]
     def spot(x, y, a, c): q = scene_xz(x, y); return {'x': round(float(q[0]), 2), 'z': round(float(q[1]), 2), 'y': round(TOP - .06, 2), 'yaw': round(a, 2), 'clip': c}
-    S['streetPeople']['here'] = [spot(*q) for q in H]
+    S['streetPeople']['here'] = [spot(*q) for q in H] + [{**spot(p[0], p[1], a_, c), 'y': round(float(y), 2)} for p, y, a_, c in BRG]
     from italy_scenes import race
-    C = [(4, 131, .8, 2, .9, 'Partenza'), (13740, 14021, .55, 2, .9, 'Fondamenta'), (15362, 15537, .72, 2, .97, 'Piazza San Marco')]
-    S['raceDay'] = {**race(END_ - 60, END_, [(m(a), min(END_, m(b)), p, r, c, n) for a, b, p, r, c, n in C], words=['LAGUNA', 'BURANO', 'SAN MARCO', 'VAI VAI', 'DUCA'], seed=1204, heli=False), 'barriers': [{'fromM': 0, 'toM': m(140)}, {'fromM': m(15350), 'toM': END_}], 'kmToGo': [10, 5, 3], 'paint': [], 'spray': False, 'ownLook': True, 'cheers': ['DAI DAI DAI', 'VAI!', 'FORZA!', 'ANDIAMO!']}
+    C = [(4, 131, .8, 2, .9, 'Partenza'), (13740, 14021, .55, 2, .9, 'Fondamenta'), (15362, 15537, .62, 2, .97, 'Piazza San Marco')]
+    S['raceDay'] = {**race(END_ - 60, END_, [(m(a), min(END_, m(b)), p, r, c, n) for a, b, p, r, c, n in C], words=['LAGUNA', 'BURANO', 'SAN MARCO', 'VAI VAI', 'DUCA'], seed=1204, heli=False), 'barriers': [{'fromM': 0, 'toM': m(140)}, {'fromM': m(15350), 'toM': END_}], 'kmToGo': [10, 5, 3], 'paint': [], 'spray': False, 'ownLook': True, 'ownArch': True, 'cheers': ['DAI DAI DAI', 'VAI!', 'FORZA!', 'ANDIAMO!']}
     # ---- birds: pigeons in the square, gulls on the causeway, flamingos that go up
     S['groundFlocks'] = [{'atM': m(15420), 'side': 'left', 'lat': 9, 'count': 60, 'spreadM': 10, 'riseM': 44, 'span': .72, 'body': '#8a90a0', 'back': '#6f7686', 'wing': '#a4aab8'}, {'atM': m(4075), 'side': 'left', 'lat': 15, 'count': 46, 'spreadM': 9, 'riseM': 40, 'span': .72}, {'atM': m(7735), 'side': 'right', 'lat': 24, 'count': 30, 'spreadM': 13, 'riseM': 62, 'span': 1.7}, {'atM': m(13900), 'side': 'left', 'lat': 6, 'count': 0, 'spreadM': 6}][:3]
     # ---- confetti over the last street

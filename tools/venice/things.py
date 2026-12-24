@@ -308,3 +308,19 @@ def convento(far):      # the cloister: a long arcade of white stone, a plain ro
     C = 9.6; h = 12.4; m.box(0, 0, 14, C, h, 29, '#e6b8a0'); m.box(0, h, -.3, C + .7, .6, 1.0, ISTRIA); a = C / 2 + .4; m.add([(-a, h + .6, -.6), (a, h + .6, -.6), (0, h + 4, -.6)], [(0, 0, -1)] * 3, rgb('#f0dccc'), [0, 2, 1]); [m.quad((q * a, h + .6, -.8), (0, h + 4.3, -.8), (0, h + 4.3, 28), (q * a, h + .6, 28), TILE, both=True) for q in (-1, 1)]
     [m.box(x, 0, -.7, .8, h, .5, ISTRIA) for x in (-4.4, 4.4)]; m.turned(lambda: (door(m, 0, 2.2, 4.4, far, col='#5a4030'), m.poly([(1.1 * math.cos(t), 8.6 + 1.1 * math.sin(t)) for t in np.linspace(0, 6.283, 17)[:-1]], -.12, '#4a555c', .1, .4)), z=-.55)
     m.box(9.5, 0, 19, 4.6, 23, 4.6, '#cf8a70'); [m.box(9.5 + x, 17.4, 19 + z, 1.5 if x == 0 else .1, 3.6, .1 if x == 0 else 1.5, '#3a3230') for x, z in ((0, -2.32), (0, 2.32), (-2.32, 0), (2.32, 0))]; m.box(9.5, 22.4, 19, 5.4, .7, 5.4, ISTRIA); m.lathe(9.5, 23.1, 19, [(3.3, 0, TILE), (.12, 6.4, TILE), (.05, 8.4, GOLD)], 4 if far else 8, TILE); return m
+
+@thing('ba_arrivo', reach=700)
+def arrivo(far):      # the finish: two tall striped masts, a slim crimson cloth between them high over the road, a gold lion on it
+    from .sights import lion; m = V(383); H, X = 13.2, 7.6
+    for s in (-1, 1):
+        for i in range(11): m.lathe(s * X, i * 1.2, 0, [(.17, 0), (.17, 1.2)], 6 if far else 12, '#9a2430' if i % 2 else '#f4efe2')
+        m.lathe(s * X, 0, 0, [(.7, 0), (.7, .25), (.4, .5), (.34, .9), (.2, 1.0)], 8 if far else 14, ISTRIA); m.ball(s * X, H + .25, 0, .36, GOLD, 8, .1, .5)
+    n = 6 if far else 20; Y = lambda x: H - .5 - .7 * (1 - (x / X) ** 2)
+    for i in range(n):
+        a, c = -X + 2 * X * i / n, -X + 2 * X * (i + 1) / n
+        for z, f in ((-.03, 1), (.03, -1)): p, q = (c, a)[::f]; m.quad((p, Y(p) - 1.5, z), (q, Y(q) - 1.5, z), (q, Y(q), z), (p, Y(p), z), '#9a2430', .06); m.quad((p, Y(p) - 1.62, z * 1.4), (q, Y(q) - 1.62, z * 1.4), (q, Y(q) - 1.36, z * 1.4), (p, Y(p) - 1.36, z * 1.4), GOLD, .1, .4)
+    lion(m, 0, H - 2.55, -.12, .42)
+    return m
+@thing('ba_line', reach=300)
+def line_(far):      # the chequered line on the stones
+    m = V(384); [m.quad((-3.4 + .4 * (i + 1), 0, .4 * j), (-3.4 + .4 * i, 0, .4 * j), (-3.4 + .4 * i, 0, .4 * j + .4), (-3.4 + .4 * (i + 1), 0, .4 * j + .4), '#f4efe2' if (i + j) % 2 else '#1c1c20', both=True) for i in range(17) for j in (0, 1)]; return m

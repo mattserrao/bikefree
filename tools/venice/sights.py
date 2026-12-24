@@ -252,7 +252,7 @@ def arsenal(far):
 def rialto(far):
     """the covered bridge, made to be ridden through: its road along z between two rows of shops, a tall white arch over the middle. Its deck follows plan.height"""
     from . import plan
-    b = next(q for q in plan.BR if q['kind'] == 'rialto'); m = V(109); W0, W1 = 4.9, 11.0; h = lambda z: plan.height(b['m'] + z) - plan.QUAY; R = plan.reach(b) - 8; Z = np.arange(-R, R + .1, 3.0 if far else 1.5); g = b['gap']; under = lambda z: -1.9 + (h(0) + 1.05) * math.sqrt(max(0, 1 - (z / (g + .3)) ** 2)) if abs(z) < g + .3 else DEEP
+    b = next(q for q in plan.BR if q['kind'] == 'rialto'); m = V(109); W0, W1 = 4.9, 11.0; h = lambda z: plan.height(b['m'] + z) - plan.QUAY + .24; R = plan.reach(b) + 2; Z = np.arange(-R, R + .1, 3.0 if far else 2.4); g = b['gap']; under = lambda z: -1.9 + (h(0) + 1.05) * math.sqrt(max(0, 1 - (z / (g + .3)) ** 2)) if abs(z) < g + .3 else DEEP
     for s in (-1, 1):      # its two great sides: the arch over the water, rings of stone, the balustrade
         X = s * W1
         for a, c in zip(Z, Z[1:]):
@@ -261,7 +261,7 @@ def rialto(far):
             if abs(a) < g + 1 and abs(c) < g + 1: m.quad((-W1, under(a), a), (W1, under(a), a), (W1, under(c), c), (-W1, under(c), c), ISTRIA2, both=True); q(under(a), under(c), under(a) + 1.1, under(c) + 1.1, X + s * .22, MARBLE)
             m.quad((X + s * .3, h(a) + .0, a), (X + s * .3, h(c) + .0, c), (X + s * .3, h(c) - .5, c), (X + s * .3, h(a) - .5, a), MARBLE, both=True)
         if not far:
-            for z in np.arange(-R + .4, R, .55): m.lathe(X, h(z), z, [(.07, 0), (.11, .25), (.05, .5), (.07, .85)], 5, ISTRIA)
+            for z in np.arange(-R + .4, R, .7): m.lathe(X, h(z), z, [(.08, 0), (.13, .25), (.06, .5), (.08, .85)], 5, ISTRIA)
         for a, c in zip(Z, Z[1:]):
             y0, y1 = h(a) + .95, h(c) + .95; [m.quad((X - s * .2 + o0, y0 + p0, a), (X - s * .2 + o1, y0 + p1, a), (X - s * .2 + o1, y1 + p1, c), (X - s * .2 + o0, y1 + p0, c), ISTRIA, both=True) for o0, p0, o1, p1 in ((0, 0, s * .4, 0), (0, 0, 0, .14), (0, .14, s * .4, .14), (s * .4, .14, s * .4, 0))]
         lion(m, 0, 0, 0, .001)
@@ -273,11 +273,17 @@ def rialto(far):
                 if i == n - 1: m.turned(lambda: (m.band(outline('r', 0, 0, 2.7, 2.5, 8), outline('r', 0, 0, 2.7, 2.5, 8, .32), -.14, MARBLE), m.poly(outline('r', 0, 0, 2.7, 2.5, 8), -.06, '#ffb868', .7), [m.box(q, 0, -.1, .09, 3.8, .06, '#5a3c26') for q in (-.42, .42)], [m.box(0, q, -.1, 2.5, .09, .06, '#5a3c26') for q in (.9, 1.8, 2.7)], [m.box(q * (w / 2 - .1), 0, -.1, .3, H, .24, ISTRIA) for q in (-1, 1)], m.box(0, H - .4, -.12, w, .3, .3, ISTRIA)), xm, zc + d * p / 2, 0 if d < 0 else 180, f)
                 fy = h(zc)
                 def shop(road):
-                    A = outline('r', 0, 0, 2.9, p * .7, 4 if far else 10); m.poly(A, -.05, '#ffb860', .95 if road else .5); m.band(A, outline('r', 0, 0, 2.9, p * .7, 4 if far else 10, .3), -.2, MARBLE)
+                    A = outline('r', 0, 0, 2.9, p * .7, 4 if far else 10); m.poly(A, -.05, '#ffb860', .95 if road else .5); far or not road or [(m.box(0, yy, -.09, p * .62, .07, .08, '#7a5030'), [m.box(xx, yy + .07, -.1, .16, .16 + .26 * m.R.random(), .06, ['#8a3a2a', '#3f6a6a', '#b8862e', '#6a3f6a', '#e8dcc0'][m.R.integers(5)], glow=.35) for xx in np.arange(-p * .26, p * .27, .56)]) for yy in (1.55, 2.35)]; m.band(A, outline('r', 0, 0, 2.9, p * .7, 4 if far else 10, .3), -.2, MARBLE)
                     if far or not road: return
                     C = ['#c9543a', '#e2b04a', '#4f8a8a', '#d98aa0', '#7a9a58', '#e8dcc0', '#3f6aa0']; m.box(0, 0, -.35, p * .66, .8, .6, '#5a3c26'); [m.box(x, .8, -.35, .3, .2 + .3 * m.R.random(), .3, C[m.R.integers(7)], glow=.3) for x in np.arange(-p * .28, p * .3, .36)]; [m.ball(x, 2.3 + .3 * m.R.random(), -.3, .13, C[m.R.integers(7)], 6, .45) for x in np.arange(-p * .28, p * .3, .42)]
                     c = ['#a8442f', '#2f6a6a', '#c98a2f'][(i + (s > 0)) % 3]; m.quad((p * .4, 3.5, -.2), (-p * .4, 3.5, -.2), (-p * .4, 3.0, -1.15), (p * .4, 3.0, -1.15), c, .03, both=True)
                 m.turned(lambda: shop(True), x0, zc, 90 if s > 0 else -90, fy - .02); m.turned(lambda: shop(False), x1, zc, -90 if s > 0 else 90, f)
+    if not far:      # garlands of lanterns from side to side, one before every pair of shops
+        for i in range(-6, 7):
+            if i == 0: continue
+            z = 5.0 * np.sign(i) + 6.5 * (abs(i) - 1) * np.sign(i) + .2; y = h(z) + 6.0; X = np.linspace(-5.4, 5.4, 9)
+            for a, c in zip(X, X[1:]): ya, yc = y - 1.0 * (1 - (a / 5.4) ** 2), y - 1.0 * (1 - (c / 5.4) ** 2); m.rod((a, ya, z), (c, yc, z), .02, .02, 3, '#2a2320')
+            [m.ball(a, y - 1.0 * (1 - (a / 5.4) ** 2) - .2, z, .19, ['#ffd98a', '#ff9a6a', '#ffe6b8'][k % 3], 5, .95, sy=1.25) for k, a in enumerate(X[1:-1])]
     f0 = h(0); n = 6 if far else 18      # the portico at the crown
     for z, k in ((-4.2, -1), (4.2, 1)):
         def ps():
@@ -286,6 +292,8 @@ def rialto(far):
             if not far: m.lathe(0, 9.6, -.3, [(.05, 0), (.34, .15), (.4, .75), (.1, .95)], 8, '#ffe2ae', .95); lion(m, 0, 13.1, -.6, .55, GOLD)
         m.turned(ps, 0, z, 0 if k < 0 else 180, f0)
         def bay(): A = outline('r', 0, 0, 2.7, 2.5, 4 if far else 10); m.poly(A, -.04, '#ffb860', .9); m.band(A, outline('r', 0, 0, 2.7, 2.5, 4 if far else 10, .3), -.16, MARBLE); far or ([m.box(q, 0, -.1, .08, 3.9, .06, '#5a3c26') for q in (-.42, .42)], m.box(0, 0, -.4, 2.3, .8, .6, '#5a3c26'), [m.box(e, .8, -.4, .3, .25 + .3 * m.R.random(), .3, c, glow=.3) for e, c in zip(np.arange(-.9, 1, .36), ['#c9543a', '#e2b04a', '#4f8a8a', '#d98aa0', '#7a9a58', '#e8dcc0'])], [m.box(q * 1.86, 0, -.12, .34, 5.0, .26, ISTRIA) for q in (-1, 1)])
+        def flank(): m.F(-4.25, 4.25, 0, 11.7, 0, ISTRIA); m.box(0, 11.3, 0, 8.7, .4, .5, MARBLE); m.box(0, 0, 0, 8.7, .5, .4, ISTRIA2); m.poly(outline('r', 0, 3.4, 7.2, 3.2, 4 if far else 12), -.05, '#ffb860', .8); m.band(outline('r', 0, 3.4, 7.2, 3.2, 4 if far else 12), outline('r', 0, 3.4, 7.2, 3.2, 4 if far else 12, .45), -.2, MARBLE); far or ([m.box(q, 3.4, -.1, .1, 5.2, .08, '#5a3c26') for q in (-.55, .55)], m.box(0, 6.2, -.1, 3.1, .1, .08, '#5a3c26'), balcony(m, -2.4, 2.4, 3.1, far, 1.1))
+        z < 0 and [m.turned(flank, s * 8.42, 0, -90 if s > 0 else 90, f0) for s in (-1, 1)]
         [m.turned(bay, s * 4.56, z / 2, 90 if s > 0 else -90, f0) for s in (-1, 1)]
     return m
 thing('ri_ponte', 0, 0, 3000)(rialto)
@@ -305,4 +313,4 @@ def buchurch(far):      # Burano's church beside its tower: a plain rose front w
 for _n, _k, _h in (('sa_salute', .27, 20), ('gi_chiesa', .28, 18), ('gi_campanile', .40, 40), ('sm_campanile', .40, 46), ('sm_basilica', .34, 18), ('sm_ducale', .20, 12), ('sm_arcade', .20, 10), ('sm_clock', .28, 16), ('sm_colonna', .34, 9), ('sm_colonna2', .34, 9), ('sm_sospiri', .26, 14), ('ar_gate', .24, 10), ('ri_ponte', .10, 12)):
     THINGS[_n] = (lambda f, k, h: lambda far: f(far).flood(k, h))(THINGS[_n], _k, _h)
 from .houses import REACH
-REACH.update({n: 620 for n in ('ve_h1', 've_h2', 've_h3', 've_h4', 've_h5', 've_h6')} | {'sm_arcade': 1300, 'sm_ducale': 2400, 'sm_basilica': 2800, 've_m1': 1200, 've_m2': 1200, 've_m3': 1200, 've_m4': 1200})      # (in full to a sixth of it)
+REACH.update({n: 620 for n in ('ve_h1', 've_h2', 've_h3', 've_h4', 've_h5', 've_h6')} | {n: 820 for n in ('ve_p1', 've_p2', 've_p3', 've_p4', 've_p5', 've_p6', 've_p7', 've_p8')} | {'sm_arcade': 850, 'sm_ducale': 1700, 'sm_basilica': 2800, 've_m1': 900, 've_m2': 900, 've_m3': 900, 've_m4': 900})      # (in full to a sixth of it)
