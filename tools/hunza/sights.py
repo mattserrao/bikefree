@@ -2,7 +2,7 @@
 import math
 from hunza import cones, rivers
 
-BRIDGE = (12452, 17., 66., 300., -.55)      # its near end beside the road: metres along, metres right; which way it goes (degrees off the road's own way), how long, its height over the road
+BRIDGE = (12446, 18., 66., 292., .2)      # its near end beside the road: metres along, metres right; which way it goes (degrees off the road's own way), how long, its height over the road
 
 
 def bridge_ends(W):
@@ -21,7 +21,7 @@ def apply(S, api):
         if q['name'].startswith('Hussaini'): q.update(lat=round(float(la), 6), lon=round(float(lo), 6), topM=2437, wideM=300)
     S['finishView'].update(bearingDeg=349, liftM=5, pitchDeg=7, pushM=4, side='right')
     # ---- the cloud that hangs on them after the pass and tears open on the way into Passu
-    S['cloudVeil'] = {'lat': 36.5375, 'lon': 74.8790, 'reachM': [300, 3700], 'highM': [3260, 3640], 'sizeM': [300, 580], 'count': 260, 'windDeg': 70, 'mps': 14, 'acrossM': 2600, 'keys': [[0, .12], [16500, .18], [18600, .25], [20500, .90], [24500, 1], [25050, .80], [25900, .12], [29470, .10]]}
+    S['cloudVeil'] = {'lat': 36.5340, 'lon': 74.8850, 'along': [11500, 900, 95], 'highM': [3020, 3820], 'sizeM': [420, 760], 'count': 170, 'dense': .95, 'windDeg': 95, 'mps': 16, 'acrossM': 2600, 'keys': [[0, 0], [18200, 0], [20200, 1], [24650, 1], [25250, .62], [25900, .10], [26600, .05]]}
     S['viewLanes'] += [{'fromM': 12000, 'toM': 12560, 'widthM': 70}]
     # ---- the water: the lake's upper arm under the bridge; braids on the gravel before the finish (the thin stream of the map goes where they run)
     S['streams'] = []

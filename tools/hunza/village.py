@@ -39,14 +39,16 @@ def apply(S, api):
         for m, w, h in street(items, R, a, b, sd, 10.2, order, gap=(3.2, 7)):
             it(('lakri', 'charpai', 'bori', 'khubani')[int(m) % 4], m + w / 2 + 1.5, sd, 9.2)
             for q in (0, 1): it('deewar', m + w / 2 + 1.7, sd, 12.5 + 4 * q, rot=90, foot=False)
-    S['raceDay'].update(look=CLOTHES, winter=True); S['streetPeople'] = {'seed': 5, 'zones': [], 'smooth': CLOTHES}
+    S['raceDay'].update(look=CLOTHES, winter=True, trousers=True, tops=CLOTHES['shirts']); S['people'] = {'region': 'maghreb', 'tempC': 24}; S['homes']['under'] = {'color': '#9c8f7c', 'surface': 2}; S['streetPeople'] = {'seed': 5, 'zones': [], 'smooth': CLOTHES}
     S['roadsidePeople'] = [{'atM': m, 'side': sd, 'lat': [6.4, 8.2], 'alongM': 7, 'count': n, 'pose': p, 'face': f, 'look': CLOTHES} for m, sd, n, p, f in ((8130, 'left', 5, 'talk', 'around'), (8176, 'right', 5, 'mixed', 'road'), (8262, 'left', 6, 'mixed', 'road'), (8330, 'right', 6, 'talk', 'around'), (8790, 'left', 6, 'mixed', 'road'), (8850, 'right', 7, 'talk', 'around'), (8925, 'left', 5, 'mixed', 'road'), (4300, 'left', 5, 'mixed', 'road'), (4440, 'left', 4, 'talk', 'around'), (13690, 'right', 5, 'mixed', 'road'), (13840, 'left', 4, 'talk', 'around'), (22240, 'left', 5, 'mixed', 'road'), (22760, 'right', 5, 'mixed', 'road'), (1095, 'right', 4, 'talk', 'around'), (1975, 'right', 4, 'mixed', 'road'), (5608, 'right', 4, 'talk', 'around'), (10580, 'right', 4, 'mixed', 'road'), (15135, 'right', 3, 'talk', 'around'), (18115, 'right', 6, 'mixed', 'road'), (25100, 'left', 6, 'photo', 'away'), (27025, 'left', 4, 'mixed', 'road'), (28275, 'left', 4, 'mixed', 'road'))]
     # what the old map stood in the street's place goes
     P = S['place']; P[:] = [p for p in P if not ('atM' in p and 8040 < p['atM'] < 9010)]
     S['homes']['place'] = [q for q in S['homes']['place'] if not 8000 < q['atM'] < 9010]
     S['treeRows'] = [r for r in S['treeRows'] if not 8000 < r['fromM'] < 8500]
     S['treeRows'] += [row(8060, 8985, 31, 'left', ('poplar0', 'poplar1'), 9), row(8060, 8985, 33, 'right', ('poplar0', 'poplar1'), 11), row(8240, 8980, 20, 'left', ('maplegold0', 'maplered0'), 62), row(8120, 8980, 21, 'right', ('maplegold0', 'maplered0'), 74)]
-    S['viewLanes'] += [{'fromM': 7995, 'toM': 9000, 'widthM': 18}]
+    S['treeRows'] = [r for r in S['treeRows'] if r['fromM'] != 13620] + [row(13900, 14500, 8.4, 'right', ('poplar0', 'poplar1'), 6), row(13900, 14450, 18, 'left', ('poplar0', 'poplar1'), 6), row(13640, 13890, 22, 'both', ('poplar0', 'poplar1'), 9)]
+    S['lookouts'] = [q for q in S['lookouts'] if q['atM'] > 20000]
+    S['viewLanes'] += [{'fromM': 13630, 'toM': 13890, 'widthM': 17}, {'fromM': 7995, 'toM': 9000, 'widthM': 18}]
     S['paving'] = [q for q in S['paving'] if not 8000 < q['fromM'] < 9000] + [api['pave'](8000, 8990, 8.6, '#a89b87', 'plain')]
     S['poles']['gaps'] = [[8040, 9010], [12060, 12700], [26610, 26790]] if 'gaps' not in S['poles'] else S['poles']['gaps']
     # stubble and hay between dry-stone walls: in October nothing is green

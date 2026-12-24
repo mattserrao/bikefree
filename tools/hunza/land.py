@@ -1,9 +1,10 @@
 """What stands beside the road between the villages: boats and landing stages on Attabad, orchards and walls, the ice's own blocks over Borith, a game of cricket, yaks on the river's grass, the owl in the rock."""
 import math
+import numpy as np
 
 
 def apply(S, api):
-    R, put, row, W, FIN = api['R'], api['put'], api['row'], api['W'], api['FIN']; items = S['roadKit']['items']; P = S['place']; it = lambda a, m, sd, lat, **o: items.append({'asset': a, 'atM': round(m, 1), 'side': sd, 'lat': round(lat, 1), **o})
+    R, put, row, W, FIN = api['R'], api['put'], api['row'], api['W'], api['FIN']; items = S['roadKit']['items']; from hunza.ground import ground_at; P = S['place']; it = lambda a, m, sd, lat, **o: items.append({'asset': a, 'atM': round(m, 1), 'side': sd, 'lat': round(lat, 1), **o})
     # ---- the lake (its water stands at 2,417 m): landing stages where the shore comes near the road, boats at them and out on the water; metres along, side, metres to the shore
     for n, (m, sd, r) in enumerate(((360, 'left', 76), (1380, 'left', 76), (3060, 'left', 68), (4990, 'left', 38), (7140, 'right', 24))):
         it('ghat', m, sd, r - 3, rot=180, y=2417.05, foot=False, scale=1.3)
@@ -16,7 +17,8 @@ def apply(S, api):
     for a, b, sd in ((3560, 4180, 'left'), (4490, 5100, 'right'), (7000, 7880, 'left'), (9080, 9700, 'right'), (9900, 10480, 'left'), (11160, 11600, 'right'), (13900, 14480, 'left'), (22020, 22180, 'right'), (22560, 22690, 'left'), (22860, 23140, 'right'), (24080, 24900, 'left'), (25660, 26280, 'left')):
         m = a
         while m < b:
-            if (int(m) // 60) % 5 != 3: it('deewar', m, sd, 7.6, foot=False)
+            h = [ground_at(*W.pos(q, (-1 if sd == 'left' else 1) * 7.6)) for q in (m - 2, m + 2)]
+            if (int(m) // 60) % 5 != 3 and abs(h[0] - h[1]) < .17: it('deewar', m, sd, 7.6, foot=False)      # (none where it would climb in steps)
             m += 4.02
     for m, sd, l, a in ((3700, 'left', 13, 'bakri'), (4900, 'right', 14, 'gadha'), (7180, 'left', 13, 'khubani'), (7420, 'right', 12, 'bakri'), (9250, 'left', 9.5, 'khubani'), (9480, 'right', 13, 'bakri'), (10180, 'left', 13, 'gadha'), (11350, 'right', 12.5, 'khubani'), (14060, 'right', 10, 'khubani'), (14300, 'left', 13, 'bakri'), (22100, 'left', 10, 'khubani'), (22980, 'left', 10, 'khubani'), (24420, 'right', 12, 'bakri'), (26000, 'right', 12, 'gadha')):
         it(a, m, sd, l, rot=R.randrange(-40, 40)); it('log_woman' if a == 'khubani' else 'log_herder', m + 3.4, sd, l + .6, rot=R.randrange(-50, 50))
@@ -30,14 +32,28 @@ def apply(S, api):
         sd = ('left', 'right')[(k * 5 // 3) % 2]; s = (1., .7, 1.35, .85)[k % 4]; it(f'chattan{k % 3}', m, sd, 8 + s * 4.9, scale=s, rot=k * 77, up=round(-.5 * s, 2))
         for q in range(4): it(f'pathar{(k + q) % 3}', m + R.uniform(-13, 13), sd, 8 + R.uniform(1, 13), scale=round(R.uniform(.5, 1.2), 2), rot=R.randrange(360), up=-.2)
     # ---- small finds. A game of cricket on the gravel, km 26.7; yaks and their herder, km 26.9 and 28.1; the owl in the rock, km 28.7
-    m = 26690; pitch = (('log_bat', 0, 21, 0), ('log_bowl', 12.5, 21, 180), ('log_field', 4, 30, 160), ('log_field2', -6, 25, 60), ('log_field', 17, 29, 200), ('log_field2', 9, 14, -20), ('log_field', -3, 15, 20))
-    for a, d, l, r in pitch: it(a, m + d * 1.2, 'right', l - 5, face='along', rot=r, scale=1.35)
-    for d, l in ((-13, 10), (-10, 11.5)): it('charpai', m + d, 'right', l)
+    m = 26700      # the strip lies along the road, a wicket at either end, so that a rider sees who bats and who bowls
+    it('pitch', m, 'right', 14.5, face='along', foot=False, up=.03)
+    for a, d, l, r in (('log_bat', 9, 17.4, 180), ('log_bowl', -10, 16.2, 0), ('log_field', 15, 17, 180), ('log_field2', 3, 26, 90), ('log_field', -4, 11.5, -90), ('log_field2', 13, 11.5, -120), ('log_field', -16, 24, 30)): it(a, m + d, 'right', l - 2.5, face='along', rot=r, scale=1.6)
+    for d in (30, 33): it('charpai', m + d, 'right', 11)
     for c, sd, n in ((27060, 'right', 6), (28130, 'right', 8), (15700, 'right', 4), (19180, 'right', 5), (17560, 'left', 4)):
-        for k in range(n): it(('yak', 'yak2', 'yak3', 'yak2')[k % 4], c + R.uniform(-26, 26), sd, 11 + 5 * (k % 4) + R.uniform(0, 5), rot=R.randrange(360), scale=round(R.uniform(.95, 1.2), 2))
-        it('log_herder', c + 8, sd, 9.6, rot=30)
+        for k in range(n): it(('yak', 'yak2', 'yak3', 'yak2')[k % 4], c + R.uniform(-26, 26), sd, (10.5 + 2.4 * (k % 4) if c > 28000 else 13.5 + 4.5 * (k % 4)) + R.uniform(0, 3), rot=(k * 83) % 360, scale=round(R.uniform(.95, 1.2), 2))
+        it('log_herder', c + 8, sd, 12.5, rot=30)
     it('ullu', 28726, 'left', 19, rot=-62, scale=1.7, up=-.6, foot=False)
     for q in range(9): it(f'pathar{q % 3}', 28726 + R.uniform(-15, 15), 'left', 15 + R.uniform(0, 15), scale=round(R.uniform(.7, 1.9), 2), rot=q * 50, up=-.3)
+    # folds of dry stone for the flocks on the moraine, goats in them and a shepherd's hut beside: something to ride towards every few hundred metres
+    for c, sd, l in ((14900, 'right', 22), (15420, 'left', 24), (16480, 'right', 23), (17420, 'left', 24), (18620, 'left', 22), (19620, 'left', 23), (20080, 'right', 22), (26860, 'left', 24)):
+        # (only where the ground is level enough: on a slope the fold would climb in steps)
+        lie = lambda m, side: (lambda h: max(h) - min(h))([ground_at(*(np.array(W.pos(m, (-1 if side == 'left' else 1) * l)) + 8.7 * np.array([math.cos(q), math.sin(q)]))) for q in np.linspace(0, 6.28, 12)] + [ground_at(*W.pos(m + 15, (-1 if side == 'left' else 1) * (l - 5)))])
+        best = min(((lie(m, x), abs(m - c), m, x) for m in range(c - 240, c + 241, 20) for x in ('left', 'right')), key=lambda t: t[0] + t[1] / 200)
+        if best[0] > 2.1: print('  no level place for a fold near', c); continue
+        c, sd = best[2:]
+        for q in range(14):
+            a = q / 14 * math.tau
+            if q != 3: x, y = W.pos(c, (-1 if sd == 'left' else 1) * l); x += math.cos(a) * 8.7; y += math.sin(a) * 8.7; la, lo = W.ll(x, y); it('deewar', c, sd, l, ll=[round(float(la), 7), round(float(lo), 7)], yaw=round(math.degrees(a) + 90, 1), foot=False)
+        for q in range(3): it('bakri', c - 4 + 4 * q, sd, l - 2 + 2 * (q % 2), rot=q * 110)
+        it('ghar4', c + 15, sd, l - 5, scale=.8, foot=False); it('log_herder', c + 7, sd, l - 11, rot=20); it('lakri', c + 21, sd, l - 6)
+        S['treeRows'] += [row(c + 8, c + 40, l + 9, sd, ('poplar0', 'poplar1'), 6)]
     # the shapeless beast of the old meadow, stones and cairns that hung in the air, goods on the roadside filled in by rote
     P[:] = [p for p in P if not (p['asset'] in ('kk_khubani', 'kk_drishya', 'kk_chai') and 'atM' in p) and not (p['asset'] in ('kk_truckb', 'kk_cairn') and p.get('atM') in (12650, 14580))]
     P[:] = [p for p in P if not (p['asset'] == 'kk_gabion' and p.get('atM', 0) > 14000) and not (p['asset'] in ('kk_cairn', 'kk_jeep') and any(abs(p.get('atM', 0) - m) < 9 for m in (14580, 17450, 19810, 27410)))]

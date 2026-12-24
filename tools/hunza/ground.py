@@ -16,9 +16,9 @@ W = Road()
 EYES = [(24900, 8, 34), (25500, 8, 36), (26300, 14, 42), (27200, 22, 46), (28400, 342, 44), (29000, 345, 46), (29460, 350, 52)]
 RISE = ([0, 900, 2300, 3300, 4600, 7000, 14000], [.4, .8, 1.6, 3.6, 7.0, 9.5, 11.])      # (how high the land may stand there, in degrees over the rider, by its distance)
 FALLS = [dict(a=40, b=3440, side=-1, r0=7.5, drop=.7, fall=.46, floor=2415.5, reach=330),      # the lake's bank
-         dict(a=12060, b=12500, side=1, r0=9, drop=.6, fall=.52, floor=2411.6, reach=300),       # the gorge under the rope bridge
+         dict(a=12060, b=12470, side=1, r0=7, drop=.8, fall=.58, floor=2411.6, reach=300),       # the gorge under the rope bridge
          dict(a=11650, b=12120, side=1, r0=10, drop=.4, fall=.05, floor=2400, reach=420)]      # the knolls before it
-BENCHES = [(8004, 8985, sd, 4.4, 27, .12, 15) for sd in (-1, 1)] + [(12438, 12466, 1, 4.6, 24, -.25, 7)]      # Gulmit's street; the place before the rope bridge
+BENCHES = [(8004, 8985, sd, 4.4, 27, .12, 15) for sd in (-1, 1)] + [(12442, 12460, 1, 4.6, 20, -.1, 6), (26668, 26742, 1, 6.5, 31, -.25, 14)]      # Gulmit's street; the place before the rope bridge
 MORAINE = [(14700, 21300, 1.), (23300, 24700, .5)]
 FLATS = [(26850, 29470, 1, 8, 640, 1.2, .25), (27400, 29470, -1, 8, 260, .8, .012)]      # (from, to, side, from, reach, how far under the road, and by the metre out): never below the river's gravel
 
@@ -50,7 +50,7 @@ def shape(h, la, lo, down):
     for q in FALLS:
         k = S(q['a'] - 30, q['a'] + 40, m) * S(q['b'] + 30, q['b'] - 40, m) * S(q['reach'] + 70, q['reach'], r) * S(q['r0'] - 2.5, q['r0'] + 1, r) * (side == q['side']); plane = np.maximum(road - q['drop'] - q['fall'] * np.maximum(r - q['r0'], 0), q['floor']); out = out + (np.minimum(out, plane + .8 * noise(x, y, 23, 4) * S(12, 40, r)) - out) * k
     for a, b, sd, r0, r1, up, soft in BENCHES:
-        k = S(a - 30, a + 10, m) * S(b + 30, b - 10, m) * S(r1 + soft, r1, r) * S(r0 - 2.5, r0, r) * (side == sd); out = out + (road + up - out) * k
+        e_ = 30 if b - a > 60 else 8; k = S(a - e_, a + e_ / 3, m) * S(b + e_, b - e_ / 3, m) * S(r1 + soft, r1, r) * S(r0 - 2.5, r0, r) * (side == sd); out = out + (road + up - out) * k
     for a, b, w in MORAINE:
         k = w * S(a - 200, a + 300, m) * S(b + 200, b - 300, m) * S(13, 60, r) * S(1300, 700, r); wx, wy = x + 40 * noise(x, y, 300, 5), y + 40 * noise(x, y, 300, 6); out = out + k * (5.5 * np.maximum(0, noise(wx / 1.7, wy, 74, 1) + .15) ** 1.2 + 2.6 * noise(wx, wy, 33, 2) - 1.) * S(13, 90, r)
     ex, ey = W.pos(29470); hd = math.radians(W.head(29440)); beyond = S(-60, 60, (x - ex) * math.sin(hd) + (y - ey) * math.cos(hd)) * (np.hypot(x - ex, y - ey) < 3000)

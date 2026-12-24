@@ -2,8 +2,8 @@
 import math
 import numpy as np
 from silverton.kit import rgb
-SPAN, SAG = 300., 15.
-WOOD, WOOD_D, ROPE, STONE = ('#b89c74', '#cdb48c', '#a3875f', '#d9c39c', '#94794f'), '#5b4934', '#2f2b26', '#a39684'
+SPAN, SAG = 292., 14.
+WOOD, WOOD_D, ROPE, STONE = ('#e6d2ac', '#f2e2c2', '#d8c096', '#f6ead0', '#ccb088'), '#5b4934', '#2b2621', '#a39684'
 
 
 def person(m, x, y, z, yaw=0., coat='#7a4a38', legs='#4c4a48', head='#e9e2d2', k=1., arm=0., skirt=False):
@@ -21,24 +21,27 @@ def bridge(m):
     """Hussaini's bridge: four cables over the gorge, a stair of odd planks with air between them, no two at one height."""
     R = np.random.default_rng(77); L = SPAN / 2; y = lambda x: -SAG * (1 - (x / L) ** 2); step = (1.55, 3.1, 6.2)[m.l]; wide = (.44, .52, .66)[m.l]; x = -L + 1
     while x < L - 1:
-        w = 4.5 * R.uniform(.86, 1.06); tilt = R.uniform(-.09, .09); o = R.uniform(-.18, .18); d = step * wide * R.uniform(.7, 1.15); a, b = x - d / 2, x + d / 2; col = rgb(WOOD[R.integers(5)]) * R.uniform(.9, 1.1); h = .13
+        w = 6.0 * R.uniform(.86, 1.06); tilt = R.uniform(-.09, .09); o = R.uniform(-.18, .18); d = step * wide * R.uniform(.7, 1.15); a, b = x - d / 2, x + d / 2; col = rgb(WOOD[R.integers(5)]) * R.uniform(.9, 1.1); h = .13
         if R.random() > .04:
             p = [(a, y(a) - tilt, -w / 2 + o), (b, y(b) - tilt, -w / 2 + o), (b, y(b) + tilt, w / 2 + o), (a, y(a) + tilt, w / 2 + o)]; t = [(q[0], q[1] + h, q[2]) for q in p]; m.quad(t[0], t[3], t[2], t[1], col); m.quad(p[0], p[1], p[2], p[3], col * .55)
             for i in range(4): j = (i + 1) % 4; m.quad(p[i], t[i], t[j], p[j], col * .72, both=True)
         x += step
-    seg = (48, 24, 12)[m.l]; X = np.linspace(-L - 9, L + 9, seg + 1); f = lambda q: y(q) if abs(q) <= L else (abs(q) - L) * .10
-    for z in (-1.9, -.65, .65, 1.9):
+    seg = (48, 24, 12)[m.l]; X = np.linspace(-L - 3, L + 3, seg + 1); f = lambda q: y(q) if abs(q) <= L else (abs(q) - L) * .10
+    for z in (-2.4, -.8, .8, 2.4):
         for a, b in zip(X, X[1:]): m.rod((a, f(a) - .06, z), (b, f(b) - .06, z), .10, .10, (5, 4, 3)[m.l], ROPE)
-    g = lambda q: 3.0 + f(q) * .93 if abs(q) <= L else 3.0 + (abs(q) - L) * -.30
-    for z in (-2.45, 2.45):
-        for a, b in zip(X, X[1:]): m.rod((a, g(a), z), (b, g(b), z), .13, .13, (5, 4, 3)[m.l], ROPE)
-        for a, b in zip(X, X[1:]): m.rod((a, (f(a) + g(a)) / 2, z * .99), (b, (f(b) + g(b)) / 2, z * .99), .07, .07, 3, '#5a5348')
-        for q in np.arange(-L + 2, L, (3.1, 6.2, 12.4)[m.l]): m.rod((q, f(q), z * .80), (q, g(q), z), .06, .06, 3, '#4a4238')
+    g = lambda q: 3.0 + f(q) * .93 if abs(q) <= L else 3.0 - (abs(q) - L) * .8
+    for z in (-3.0, 3.0):
+        for a, b in zip(X, X[1:]): m.rod((a, g(a), z), (b, g(b), z), .20, .20, (5, 4, 3)[m.l], ROPE)
+        for a, b in zip(X, X[1:]): m.rod((a, (f(a) + g(a)) / 2, z * .99), (b, (f(b) + g(b)) / 2, z * .99), .07, .07, 3, '#3a332b')
+        for q in np.arange(-L + 2, L, (3.1, 6.2, 12.4)[m.l]): m.rod((q, f(q), z * .80), (q, g(q), z), .06, .06, 3, '#3a332b')
+    # race day: small flags in the race's plain colours along both hand ropes, so that the bridge is seen from far down the road
+    for z in (-3.05, 3.05):
+        for i, q in enumerate(np.arange(-L + 3, L - 2, (2.6, 5.2, 7.8)[m.l])): k = (1, 1.5, 2.)[m.l]; c = ('#e0672a', '#f4f2ec', '#1f7a4c', '#e8b83a', '#1f9fae')[i % 5]; m.quad((q - .85 * k, g(q - .85 * k), z), (q + .85 * k, g(q + .85 * k), z), (q + .1, g(q) - 1.75 * k ** .5, z), (q - .1, g(q) - 1.75 * k ** .5, z), c, both=True)
     for e in (-1, 1):      # its ends: a pier of dry stone, a gate of two trunks and a beam, the cables let into the rock behind
-        for k in range(5): m.box(e * (L + 3.2), -7 + 1.42 * k, 0, 7.2 - .25 * k, 1.40, 8.4 - .3 * k, rgb('#8f8475') * (.84 + .06 * ((k * 7) % 4)))
-        for z in (-2.7, 2.7): m.rod((e * L, -.2, z), (e * (L + .5), 6.4, z * .94), .30, .22, (9, 7, 5)[m.l], WOOD_D)
-        m.rod((e * (L + .42), 5.5, -3.4), (e * (L + .42), 5.6, 3.4), .20, .17, (8, 6, 4)[m.l], '#6b563c'); [m.box(e * (L + 9.4 + 1.6 * i), -2.4, z, 1.7, 2.2 + .5 * ((i * 3 + j) % 3), 1.7, rgb('#8f8475') * (.82 + .09 * ((i + j * 2) % 4)), yaw=.12 * (i - j)) for i in range(3) for j, z in enumerate((-2.7, -.9, .9, 2.7))]
-    for q, z, yaw, coat, head, sk in ((-128, .3, 1.5, '#c8452e', '#efe8d8', 0), (-116, -.5, 1.5, '#d9a23a', '#7a3a22', 1), (-96, -.7, 1.5, '#a8432f', '#efe8d8', 0), (-91, .6, 1.6, '#2f5d6b', '#d9b44a', 1), (-28, .2, -1.6, '#55663a', '#efe8d8', 0), (40, -.4, 1.5, '#7c4a6a', '#e6dcc8', 1), (74, .5, -1.5, '#40464f', '#c9bfae', 0)): person(m, q, y(q) + .12, z, yaw, coat, '#4c4540', head, 1.75, .8, sk)
+        for k in range(5): m.box(e * (L + 3.2), -7 + 1.42 * k, 0, 7.2 - .25 * k, 1.40, 9.4 - .3 * k, rgb('#8f8475') * (.84 + .06 * ((k * 7) % 4)))
+        for z in (-3.2, 3.2): m.rod((e * L, -.2, z), (e * (L + .5), 6.4, z * .94), .30, .22, (9, 7, 5)[m.l], WOOD_D)
+        m.rod((e * (L + .42), 5.5, -4.0), (e * (L + .42), 5.6, 4.0), .20, .17, (8, 6, 4)[m.l], '#6b563c'); m.box(e * (L + 4.6), -.9, 0, 3.6, 1.0, 8.0, rgb('#8f8475') * .95)
+    for q, z, yaw, coat, head, sk in ((-128, .3, 1.5, '#c8452e', '#efe8d8', 0), (-116, -.5, 1.5, '#d9a23a', '#7a3a22', 1), (-96, -.7, 1.5, '#a8432f', '#efe8d8', 0), (-91, .6, 1.6, '#2f5d6b', '#d9b44a', 1), (-28, .2, -1.6, '#55663a', '#efe8d8', 0), (40, -.4, 1.5, '#7c4a6a', '#e6dcc8', 1), (74, .5, -1.5, '#40464f', '#c9bfae', 0)): person(m, q, y(q) + .12, z, yaw, coat, '#4c4540', head, 2.3, .8, sk)
 
 
 KIT = {'hz_jhula': bridge}

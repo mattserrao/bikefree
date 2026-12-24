@@ -143,10 +143,10 @@ def deewar(far):      # 4 m of dry-stone wall
 def charpai(far):      # a rope bed to sit on, and a low table with a kettle and glasses
     m = M(4); 
     for x in (-.95, .95):
-        for z in (-.42, .42): m.rod((x, 0, z), (x, .52, z), .05, .055, 5 if far else 8, '#8a4a2a')
-    for z in (-.42, .42): m.rod((-1, .42, z), (1, .42, z), .04, .04, 5, '#8a4a2a')
-    for x in (-.95, .95): m.rod((x, .42, -.45), (x, .42, .45), .04, .04, 5, '#8a4a2a')
-    m.box(0, .40, 0, 1.86, .05, .8, '#d9cba6'); m.box(-.5, .45, .05, .55, .13, .5, '#a8432f')
+        for z in (-.42, .42): m.rod((x, 0, z), (x, .52, z), .05, .055, 5 if far else 8, '#6e4a30')
+    for z in (-.42, .42): m.rod((-1, .42, z), (1, .42, z), .04, .04, 5, '#6e4a30')
+    for x in (-.95, .95): m.rod((x, .42, -.45), (x, .42, .45), .04, .04, 5, '#6e4a30')
+    m.box(0, .40, 0, 1.86, .05, .8, '#d9cba6'); m.box(-.62, .45, 0, .42, .16, .7, '#e9e0cc')
     if not far: [m.box(x, .452, 0, .03, .01, .8, '#b8a478') for x in np.arange(-.85, .9, .15)]
     m.box(.2, .1, -1.15, .8, .34, .5, '#7a5a3a'); m.lathe(.1, .44, -1.15, [(.09, 0), (.12, .07), (.10, .16), (.03, .2), (.02, .24)], 6 if far else 10, '#3a5f8a'); [m.lathe(.32 + .1 * i, .44, -1.1, [(.03, 0), (.035, .09)], 5, '#d8a45a') for i in range(3)]; return m
 
@@ -192,10 +192,8 @@ def beast(m, L, h, coat, far, shag=0., head=0., horns=None, x=0., z=0., yaw=0., 
     m.ball(*w(-.34 * L, h * .92, 0), W_ * .80, coat, n)      # the shoulder's hump (its head is at −x)
     for a in (-.30, .32):
         for q in (-1, 1): m.rod(w(a * L, h * .55, q * W_ * .55), w(a * L, .0, q * W_ * .55), h * .075, h * .055, 5 if far else 7, D)
-    if shag:
-        for q in (-1, 1):
-            k = 9 if not far else 4
-            for i in range(k): a = -.42 + i * .84 / (k - 1); m.quad(w((a - .5 / k) * L, h * .66, q * W_ * .98), w((a + .5 / k) * L, h * .66, q * W_ * .98), w((a + .42 / k) * L, h * (.66 - shag * (1 + .22 * ((i * 7) % 3))), q * W_ * 1.02), w((a - .30 / k) * L, h * (.66 - shag * (1 + .22 * ((i * 5) % 3))), q * W_ * 1.02), D, both=True)
+    if shag:      # its long hair: a second, darker body hanging under the first
+        for a in np.linspace(-.30, .33, 5 if far else 11): m.lathe(*w(a * L, h * .20, 0), [(W_ * .62, 0), (W_ * .88, h * .12), (W_ * 1.02, h * .34), (W_ * .99, h * .52)], n, tint(coat, .80 + .05 * ((int(a * 40)) % 3)))
     hx, hy = -.62 * L, h * (.74 - .42 * head); m.rod(w(-.40 * L, h * .80, 0), w(hx, hy, 0), W_ * .62, W_ * .42, n, coat); m.ball(*w(hx - .04 * L, hy, 0), W_ * .50, coat, n, sy=.95); m.rod(w(hx - .05 * L, hy, 0), w(hx - .17 * L, hy - h * .14, 0), W_ * .36, W_ * .25, n, tint(coat, 1.12))
     for q in (-1, 1): m.ball(*w(hx + .01 * L, hy + W_ * .30, q * W_ * .55), W_ * .16, D, 5)
     if horns == 'yak':
@@ -227,7 +225,7 @@ def figure(pose):
     def f(far):
         m = M(16); m.l = 1 if far else 0
         if pose == 'bat':      # at the wicket, bat raised; three stumps behind him
-            person(m, 0, 0, 0, 0, '#e8e2d2', '#d8d0be', '#7a5a42', 1.12, 1.); m.box(.55, 1.25, -.28, .12, .9, .05, '#d2b27a', yaw=.4); [m.rod((.9 + .14 * i, 0, .7), (.9 + .14 * i, .78, .7), .025, .025, 5, '#c9a468') for i in range(3)]
+            person(m, 0, 0, 0, 0, '#e8e2d2', '#d8d0be', '#7a5a42', 1.12, 1.); m.rod((.42, 1.25, -.3), (.95, 2.05, -.35), .05, .05, 5, '#e6d2a4'); m.box(1.02, 2.0, -.36, .20, .95, .09, '#e6d2a4', yaw=.4); [m.rod((-.2 + .22 * i, 0, 1.3), (-.2 + .22 * i, .95, 1.3), .05, .05, 5, '#c9a468') for i in range(3)]
         if pose == 'bowl': person(m, 0, 0, 0, 0, '#3f7f6a', '#4c4540', '#e9e2d2', 1.12, 1.35); m.ball(.46, 2.2, -.2, .06, '#c8322c', 6)
         if pose == 'field': person(m, 0, 0, 0, 0, '#a8562f', '#3d3a38', '#c9b48a', 1.05, .55)
         if pose == 'field2': person(m, 0, 0, 0, 0, '#46607e', '#5a5046', '#e9e2d2', .92, .25)
@@ -236,6 +234,14 @@ def figure(pose):
         return m
     return f
 for q in ('bat', 'bowl', 'field', 'field2', 'woman', 'herder'): thing(f'log_{q}', 210, .8)(figure(q))
+
+
+@thing('pitch', 330, 0)
+def pitch(far):      # a strip of rolled earth 24 m long with its creases, stumps at the far end
+    m = M(17); m.box(0, -.25, 0, 3.4, .29, 24, '#d3bd94')
+    for z in (-10, 10): m.box(0, .045, z, 3.2, .02, .16, '#f4efe2')
+    for i in range(3): m.rod((-.22 + .22 * i, 0, 11), (-.22 + .22 * i, .95, 11), .05, .05, 5, '#e6d2a4'); m.rod((-.22 + .22 * i, 0, -11), (-.22 + .22 * i, .95, -11), .05, .05, 5, '#e6d2a4')
+    return m
 
 
 def rock(k):
@@ -271,8 +277,8 @@ def chattan(k):
                     if N @ (sum(P3) / 3 - O) < 0: N = -N; q = q[::-1]
                     for w in q: G[w] += N
                     T.append((q, N / (np.linalg.norm(N) + 1e-9)))
-        G /= np.linalg.norm(G, axis=2, keepdims=True) + 1e-9; tone = lambda w: c * (1 + .09 * math.sin(Q[w][1] * 3.1 + Q[w][0] * .45 + ph[3]) + .05 * math.sin(Q[w][1] * 7.3 + ph[4]) + .05 * math.sin(Q[w][0] * 1.7 + Q[w][2] * 2.3 + ph[5])) * (.72 + .28 * min(1, max(0, Q[w][1] + .4) / 2.2)) * (.90 + .16 * max(0, G[w][1]))
-        for q, N in T: k3 = [N * .5 + G[w] * .5 for w in q]; m.add([Q[w] for w in q], k3, np.array([tone(w) for w in q]), [0, 1, 2])
+        G /= np.linalg.norm(G, axis=2, keepdims=True) + 1e-9; tone = lambda w: c * (1 + .045 * math.sin(Q[w][1] * 3.1 + Q[w][0] * .45 + ph[3]) + .02 * math.sin(Q[w][1] * 7.3 + ph[4]) + .05 * math.sin(Q[w][0] * 1.7 + Q[w][2] * 2.3 + ph[5])) * (.72 + .28 * min(1, max(0, Q[w][1] + .4) / 2.2)) * (.90 + .16 * max(0, G[w][1]))
+        for q, N in T: k3 = [N * .85 + G[w] * .15 for w in q]; m.add([Q[w] for w in q], k3, np.array([tone(w) for w in q]), [0, 1, 2])
         return m
     return f
 for k in range(3): thing(f'chattan{k}', 700, .4)(chattan(k))
@@ -282,7 +288,7 @@ for k in range(3): thing(f'chattan{k}', 700, .4)(chattan(k))
 def ullu(far):      # the hidden owl: a crag 9 m high in which wind and ice have left two eyes, a beak and the shoulders of an owl
     m = M(40); R = np.random.default_rng(4); n, v = (14, 10) if far else (30, 22); c = rgb('#ab9472'); H = 9.
     def at(u, t):
-        a = u * math.tau; y = t * H; w = np.interp(t, [0, .12, .34, .58, .70, .84, .93, 1], [3.5, 3.3, 3.25, 2.9, 2.35, 2.55, 2.0, .3]); d = np.interp(t, [0, .3, .6, .85, 1], [2.9, 2.6, 2.1, 1.8, .3]); x, z = math.cos(a) * w, math.sin(a) * d; k = 1 + .07 * math.sin(a * 5 + t * 9) + .04 * math.sin(a * 11 - t * 21)
+        a = u * math.tau; y = t * H; w = np.interp(t, [0, .12, .34, .58, .70, .84, .93, 1], [3.5, 3.3, 3.25, 2.9, 2.35, 2.55, 2.0, .3]); d = np.interp(t, [0, .3, .6, .85, 1], [2.9, 2.6, 2.1, 1.8, .3]); x, z = math.cos(a) * w, math.sin(a) * d; k = 1 + .07 * math.sin(a * 5 + t * 9) + .04 * math.sin(a * 11 - t * 21) + .035 * math.sin(a * 17 + t * 33) + .03 * math.sin(t * 47 + a * 3)
         ear = max(0, 1 - abs(abs(x) - 1.55) / .8) * max(0, (t - .86) / .14) * 1.9; return np.array([x * k, y + ear, z * k])
     Q = np.array([[at(j / n, i / v) for j in range(n)] for i in range(v + 1)]); G = np.zeros(Q.shape); T = []
     for i in range(v):
@@ -296,8 +302,9 @@ def ullu(far):      # the hidden owl: a crag 9 m high in which wind and ice have
     G /= np.linalg.norm(G, axis=2, keepdims=True) + 1e-9
     def tone(w_): x, y, z = Q[w_]; bed = 1 + .07 * math.sin(y * 2.3 + x * .3) + .04 * math.sin(y * 6.1 + z); breast = 1.14 if z < -.6 and y < 5.8 and abs(x) < 1.9 else 1.; return c * bed * breast * (.74 + .26 * min(1, max(0, y) / 1.8))
     for q, N in T: m.add([Q[w_] for w_ in q], [N * .4 + G[w_] * .6 for w_ in q], np.array([tone(w_) for w_ in q]), [0, 1, 2])
-    for q in (-1, 1): m.ball(q * 1.02, 7.05, -1.62, .90, '#e2d3b4', 9 if far else 16, sy=1.); m.ball(q * 1.0, 7.05, -2.16, .56, '#3d3024', 8 if far else 14, sy=1.); m.ball(q * .90, 7.26, -2.68, .10, '#efe8d6', 6)
-    m.rod((0, 6.75, -1.7), (0, 5.95, -2.55), .42, .05, 6 if far else 9, '#7a6b57'); return m
+    for q in (-1, 1):      # two hollows the wind has made, a brow over each, a ledge for a beak
+        m.ball(q * 1.0, 6.95, -1.30, .98, '#b8a07c', 9 if far else 16); m.ball(q * .98, 6.95, -1.98, .56, '#4b3e30', 8 if far else 14); m.rod((q * .15, 7.35, -2.15), (q * 1.95, 8.05, -1.55), .30, .22, 6 if far else 9, '#b8a07c')
+    m.rod((0, 6.75, -1.7), (0, 5.85, -2.45), .40, .08, 6 if far else 9, '#8a765a'); return m
 
 
 def boat(col, trim, cloth):
