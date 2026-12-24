@@ -6,6 +6,7 @@ import * as THREE from '../../vendor/three.js';
 import { GUM_KINDS, GUM_FORMS, GUM_BARK, GUM_CROWNS } from './gum-trees.js';
 import { PARAMO_KINDS, PARAMO_FORMS, PARAMO_BARK, PARAMO_CROWNS } from './paramo-trees.js';
 import { RAIN_KINDS, RAIN_CROWNS, RAIN_BARK } from './rain-trees.js';
+import { PROVENCE_KINDS, PROVENCE_FORMS, PROVENCE_BARK, PROVENCE_CROWNS } from './provence-woods.js';
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = v3(0, 1, 0), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), GOLD = 2.39996;
 
@@ -144,3 +145,4 @@ KINDS.jacarandablue = ['round', 11, 6, [.29, .17, .56], 'bloom'];      // [sydne
 Object.assign(KINDS, GUM_KINDS); Object.assign(FORMS, GUM_FORMS); Object.assign(BARK_MORE, GUM_BARK); Object.assign(CROWNS_MORE, GUM_CROWNS);   // (Australia's mountain trees, by name only: gum-trees.js)
 Object.assign(KINDS, PARAMO_KINDS); Object.assign(FORMS, PARAMO_FORMS); Object.assign(BARK_MORE, PARAMO_BARK); Object.assign(CROWNS_MORE, PARAMO_CROWNS);   // (the high Andes', by name only: paramo-trees.js)
 Object.assign(KINDS, RAIN_KINDS); Object.assign(BARK_MORE, RAIN_BARK); Object.assign(CROWNS_MORE, RAIN_CROWNS);   // (a temperate rainforest's, by name only: rain-trees.js)
+Object.assign(KINDS, PROVENCE_KINDS); Object.assign(FORMS, PROVENCE_FORMS); Object.assign(BARK_MORE, PROVENCE_BARK); Object.assign(CROWNS_MORE, PROVENCE_CROWNS);   // (a southern mountain's woods, by name only: provence-woods.js)

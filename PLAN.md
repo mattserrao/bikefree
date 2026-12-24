@@ -4149,13 +4149,23 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.66.0 — Pico de Águila, the Pittsburgh treatment (branch `treat-picodeaguila-test`, 24 Dec)
+## v1.67.0 — Pico de Águila, the Pittsburgh treatment (branch `treat-picodeaguila-test`, 24 Dec)
 One session, one review agent. Scripts: `tools/picodeaguila/` (ground, kit, road, river, places, climb, summit, life), models `models/picodeaguila/`.
 - [x] A summit to ride to: a guadua arch, the eagle on its rock, eating houses, a club's crowd, kites and paragliders, the valley's mist below (`cloudSea`)
 - [x] Pance as a village street with its church; the start and La Vorágine with people; the Río Pance beside the road with bathers, shelters and a hanging bridge; coffee, plantain and a bamboo tunnel on the climb
 - [x] KM18's street paving, tree gaps and summit fog, copied over with its scene, taken out; mist on the first 4 km instead; the sunk motorbikes stand
 - [x] Toolbox, off unless a scene asks: `roadsidePeople` (life/roadside-people.js), `streams.riffle`, `paving.town: false`, `roadStub.markings: 'none'`
 - [ ] Left: a hard edge of gravel at km 8.25, plain backs of houses at the bridge (km 7.24); picture plus shadows up to 390 draws (La Vorágine) and 2.81 M triangles (km 8.75), over the limits. Never checked: real frame rate, motion, a real phone
+
+## v1.66.0 — Mont Ventoux, the Pittsburgh treatment (branch `treat-ventoux-test`, 24 Dec)
+
+A forest in acts, a white stony top, the tower over the line. Morning gold in the vines turns to white noon at the summit (`rideLight`).
+
+- [x] Four pure woods (oak, cedar, beech, black pine) with trees of their own (`js/engine/provence-woods.js`), glades and fallen leaves; lavender and vines in rows (`rowFields`); Bédoin's street runs on to its plane trees.
+- [x] The white mountain: broken pale limestone (`js/engine/pale-stone.js`), a shepherd's fold, a refuge, rock towers, a viewpoint and a red bicycle five metres high.
+- [x] The Mistral at the Col des Tempêtes (`cloudShreds`), then the tower, a quarter larger, clear in the sun; a chapel over the finish line. Finds: truffle stall, wild boar, chamois (`herdSpots`).
+- [x] Spectators stand on the ground as it is drawn (`settle` in `js/engine/routes.js`, off unless a route asks).
+- [ ] Open: frame rate, motion and real phones not checked. Other routes' spectators can still sink in on steep verges.
 
 ## v1.65.0 — Flemish Ardennes, the Pittsburgh treatment (branch `treat-flanders-test`, 24 Dec)
 - [x] Flemish houses in Oudenaarde and four villages, white farms on the hills, spires; mist on the river, a clear day, low gold at the finish before the town hall (`tools/flanders/`, `models/flanders/`, home set `eastflanders`, old-town regions `vlaanderen` and `vlaamsdorp`)
