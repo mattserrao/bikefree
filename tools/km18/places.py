@@ -19,8 +19,11 @@ def apply(S):
     # what belongs where it is (the finish street, the race's things, the grottoes): not for settle.py to move
     for q in P:
         if q.get('atM', 0) > 16560 or q['asset'] in ('as_gruta', 'as_llantas', 'as_mulata', 'as_mirador', 'as_torre', 'as_torre_at'): q['keep'] = True
+    P.append({**next(q for q in P if q['asset'] == 'as_puente'), 'asset': 'kv_talud', 'clearM': 0, 'keep': True})      # grass on the footbridge's bank
     # San Ignacio: the long wall painted from end to end
-    w = S['roadWalls'][0]; w.update(graffiti=0); S['murals'] = [{'fromM': w['fromM'] + .4, 'toM': w['toM'] - .4, 'side': 'left', 'offM': 3.5 + w['offM'], 'heightM': w['heightM'] - .05, 'footM': .22, 'seed': 5, 'words': ['CALI', 'KM 18', '¡SUBE!']}]
+    w = S['roadWalls'][0]; w.update(graffiti=0); S['murals'] = [{'fromM': w['fromM'] + .4, 'toM': w['toM'] - .4, 'side': 'left', 'offM': 3.5 + w['offM'], 'heightM': w['heightM'] - .05, 'footM': .22, 'seed': 5, 'words': ['CALI', 'KM 18', '¡SUBE!']}, {'ends': True, 'seed': 3}]
+    # Vista Hermosa: a street pitch on the level ground by the road; higher up a fruit stand where the pastures begin, another at the last houses before the forest
+    P += [put('kv_porteria', 4536, 'right', 9.0, facing='along', rot=0, keep=True), put('kv_porteria', 4558, 'right', 9.0, facing='along', rot=180, keep=True), put('as_frutas', 7560, 'right', 6.4, clearM=4, keep=True), put('as_moto', 7568, 'right', 6.4, facing='along', rot=8, keep=True), put('kv_arepas', 11360, 'right', 6.4, clearM=4, keep=True), put('as_moto', 11368, 'right', 6.6, facing='along', rot=-10, keep=True)]
     # El Saladito: a chiva stopped before the shops, a grill, the fruit stand that was there
     P += [put('kv_chiva', SALADITO + 84, 'right', 6.9, clearM=9, roadYM=-.2, keep=True), put('kv_arepas', SALADITO + 72, 'right', 6.2, clearM=4, roadYM=-.25, keep=True)]
     # lighter to draw: the city's houses past 3.2 km are specks in the haze (the far city stays), fewer and larger pieces, larger tiles of trees

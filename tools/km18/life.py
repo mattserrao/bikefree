@@ -35,6 +35,10 @@ def apply(S):
     s += [{**q, 'upM': .1} for q in (spot(6436, 'right', 8.9, 'photo', 180), spot(6444, 'right', 8.8, 'look', 170), spot(6445, 'right', 8.8, 'look', 195), spot(6462, 'right', 8.9, 'photo', 160), spot(6474, 'right', 8.6, 'chat', 90, along=-.45), spot(6474, 'right', 8.6, 'chat', -90, along=.45), spot(9372, 'right', 8.0, 'photo', 175), spot(9374, 'right', 8.0, 'look', 185))]
     # beside the chiva; the children with their kites on the slope past the school
     s += [spot(10446, 'right', 5.6, 'chat', 90, along=-.45), spot(10446, 'right', 5.6, 'chat', -90, along=.45), spot(10462, 'right', 5.7, 'hips', 20)]
+    # the pitch, the stands, the forest's restaurants on a Sunday
+    s += [spot(4541, 'right', 8.6, 'jog', 90, kid=True), spot(4545, 'right', 7.4, 'jog', -60, kid=True), spot(4547, 'right', 9.6, 'jog', 120, kid=True), spot(4550, 'right', 8.2, 'jog', -90, kid=True), spot(4556, 'right', 9.0, 'hips', -90, kid=True), spot(4538, 'right', 9.0, 'crossed', 90, kid=True), spot(4546, 'right', 5.7, 'clap', 180)]
+    s += [spot(7557, 'right', 5.5, 'chat', 160), spot(7562, 'right', 5.5, 'look', 185)]
+    for m, sd, l in ((13350, 'right', 8.6), (14330, 'right', 7.4), (15640, 'right', 9.5)): s += [spot(m - 3, sd, l, 'chat', 90, along=-.45), spot(m - 3, sd, l, 'chat', -90, along=.45), spot(m + 2.5, sd, l + .4, 'idle', 15), spot(m + 4.4, sd, l, 'phone', -20)]
     K = [(5944, 7.0, 15, 2.3), (5951, 7.8, 10, 2.0), (5966, 7.2, 19, 2.4), (5976, 8.0, 13, 2.1), (5990, 7.4, 17, 2.3)]
     S['kites'] = [{'atM': m, 'side': 'right', 'lat': l, 'upM': u, 'awayM': 20, 'toDeg': 28, 'sizeM': z} for m, l, u, z in K]; s += [spot(m, 'right', l, 'wave', 180, kid=i % 2 == 0) for i, (m, l, u, z) in enumerate(K)]
     S['streetPeople'] = {'seed': 18, 'smooth': 1, 'zones': Z, 'spots': s, 'look': {'skin': SKIN, 'shirts': SHIRTS, 'hairs': [0, 0, 1, 1, 3, 2], 'jackets': .03, 'sleeves': .15, 'skirts': .26, 'caps': .16, 'packs': .08, 'hoodies': 0}}

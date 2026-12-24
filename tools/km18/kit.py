@@ -220,7 +220,23 @@ def escuela(far):      # the school on the road: two floors of classrooms behind
     return m
 
 
-KIT = {'kv_iglesia': iglesia, 'kv_escuela': escuela, 'kv_chiva': chiva, 'kv_tinto': tinto, 'kv_domino': domino, 'kv_musica': musica, 'kv_porteria': goal, 'kv_arepas': arepas, 'kv_colibri': colibri, 'kv_perezoso': perezoso}
+def talud(far):      # grass over the footbridge's bank, which is bare concrete-grey: its four slopes and its top, a hand thicker, tufts and heliconias on it; in the bridge's own metres
+    m = M(15); r = np.random.default_rng(5); o = .14; T = [(-20.8, -1.6, -11.2), (-8.6, -1.6, -11.2), (-8.6, -1.6, 11.2), (-20.8, -1.6, 11.2)]; U = [(-13.9, 4.62, -3.3), (-8.75, 4.62, -3.3), (-8.75, 4.62, 3.3), (-13.9, 4.62, 3.3)]; n = 8 if far == 0 else 4 if far == 1 else 1
+    cols = ['#5f7a38', '#6d8742', '#546f33', '#78904a']
+    for i in (0, 2, 3):
+        a, b, c, d = (np.array(v, float) for v in (T[i], T[(i + 1) % 4], U[(i + 1) % 4], U[i])); N = np.cross(b - a, d - a); N /= np.linalg.norm(N); N *= 1 if N[1] > 0 else -1; g = [[(a * (1 - u) + b * u) * (1 - v) + (d * (1 - u) + c * u) * v + N * (o + (.12 * r.random() if 0 < u < 1 and 0 < v < 1 else 0)) for u in np.linspace(0, 1, n + 1)] for v in np.linspace(0, 1, n + 1)]
+        for p in range(n):
+            for q in range(n): m.quad(g[p][q], g[p + 1][q], g[p + 1][q + 1], g[p][q + 1], cols[(p * 3 + q * 5 + i) % 4], both=True)
+    for y0, y1, c in ((-1.6, .5, '#24569c'), (.5, .8, '#c5302b'), (.8, 4.45, '#e6b24a')):      # the face at the road, a retaining wall: washed in ochre over a blue foot
+        w = lambda y: 11.0 - (y + 1.6) / 6.22 * 7.75; m.quad((-8.72, y0, w(y0)), (-8.72, y0, -w(y0)), (-8.72, y1, -w(y1)), (-8.72, y1, w(y1)), c, both=True)
+    if far < 2:
+        for i in (0, 2, 3):
+            for _ in range(9 if far == 0 else 4):
+                u, v = r.uniform(.12, .88), r.uniform(.08, .85); a, b, c, d = (np.array(k, float) for k in (T[i], T[(i + 1) % 4], U[(i + 1) % 4], U[i])); p = (a * (1 - u) + b * u) * (1 - v) + (d * (1 - u) + c * u) * v; k = len(m.V); flowers(m, p[0], p[2], .5, 5, (RED, ORA, YEL), int(r.integers(99)), far); [m.V.__setitem__(j, np.array(m.V[j]) + [0, p[1] + .05, 0]) for j in range(k, len(m.V))]
+    return m
+
+
+KIT = {'kv_talud': talud, 'kv_iglesia': iglesia, 'kv_escuela': escuela, 'kv_chiva': chiva, 'kv_tinto': tinto, 'kv_domino': domino, 'kv_musica': musica, 'kv_porteria': goal, 'kv_arepas': arepas, 'kv_colibri': colibri, 'kv_perezoso': perezoso}
 
 if __name__ == '__main__':
     A = {}

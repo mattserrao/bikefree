@@ -3,6 +3,7 @@
 //
 //   "kites": [{ "atM", "side": "left" | "right", "lat" (m from the road's middle, where the string is held), "upM" (30), "awayM"? (how far the wind carries it, 18), "toDeg"? (which way the wind blows, against the road's own way; 60), "sizeM"? (1.5), "paints"?: ["#…", "#…"] }]
 import * as THREE from '../../../../vendor/three.js';
+import { anchor } from '../core/shader-patch.js';
 
 const PAINTS = [['#e2453a', '#f6c53a'], ['#2f6fc4', '#f4f0e2'], ['#2f9a58', '#f6c53a'], ['#e07a2c', '#7a3fa0'], ['#f6c53a', '#2f6fc4'], ['#e88bab', '#1f8a8c']];
 const SWAY = /* glsl */`vec3 sway(float ph, float k) { float t = uT * .55 + ph * 6.3; return vec3(sin(t) * 2.2 + sin(t * 2.7 + ph) * .7, sin(t * 1.31 + 2.) * 1.1, cos(t * .83) * 1.6) * k * k; }`;
@@ -24,7 +25,7 @@ export class Kites {
       const rx = -dz, rz = dx, lean = .5, cl = Math.cos(lean), sl = Math.sin(lean); for (const [u, v, w, k] of kiteShape(q.sizeM ?? 1.5)) { const vy = v * cl - w * sl, vd = v * sl + w * cl; V.push(K[0] + rx * u + dx * vd, K[1] + vy, K[2] + rz * u + dz * vd); N.push(-dx * .5, .6, -dz * .5); c.set(P[k ? 1 : 0]); C.push(c.r, c.g, c.b); A.push(ph, 1); }
       for (let j = 0; j < 14; j++) for (const e of [j, j + 1]) { const k = e / 14; S.push(x + dx * out * k, y + up * k - Math.sin(k * Math.PI) * up * .10, z + dz * out * k); SA.push(ph, k); }
     });
-    const sway = (m) => { m.onBeforeCompile = (s) => { s.uniforms.uT = uT; s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uT; attribute vec2 aK;\n${SWAY}`).replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += sway(aK.x, aK.y);'); }; m.customProgramCacheKey = () => 'kites'; return m; };
+    const sway = (m) => { m.onBeforeCompile = (s) => { s.uniforms.uT = uT; s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), `#include <common>\nuniform float uT; attribute vec2 aK;\n${SWAY}`).replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\ntransformed += sway(aK.x, aK.y);'); }; m.customProgramCacheKey = () => 'kites'; return m; };
     const mesh = (P, K, extra, mat, Kind, name) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aK', new THREE.Float32BufferAttribute(K, 2)); for (const [n, a] of Object.entries(extra)) g.setAttribute(n, new THREE.Float32BufferAttribute(a, 3)); g.computeBoundingSphere(); g.boundingSphere.radius += 5; const o = new Kind(g, mat); o.name = name; o.userData.engS = 1; this.group.add(o); return o; };
     this.parts = [mesh(V, A, { normal: N, color: C }, sway(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })), THREE.Mesh, 'Kites'), mesh(S, SA, {}, sway(new THREE.LineBasicMaterial({ color: '#e9e6dc', transparent: true, opacity: .55 })), THREE.LineSegments, 'Kite strings')];
   }
