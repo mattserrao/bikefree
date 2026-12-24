@@ -331,7 +331,7 @@ js/world/toolbox/
 | `materials/night-glow.js` | (used by kits) | `withNightGlow` / `nightGlowShader`: the after-dark emissive glow on a lit material. |
 | `effects/swell-bursts.js` | `swellBursts` | [Twelve Apostles, 23 Dec 2026] White water thrown up where a heavy swell meets sea stacks, a reef or a blowhole; small, a whale's breath. One draw for all, moved on the graphics card. Leave out `y` and it starts from the ground there. Each needs `everyS` longer than 2·√(2·highM / 7.5) + 0.6 s, so that it is down before the next. |
 | `tools/sea_slope.py` (Python) | (changes the baked ground) | [Twelve Apostles, 23 Dec 2026] The land between a cliff-top road and the sea falls away, so the water shows; the coastline and the road stay. Also rock shelves under sea stacks, on which the engine's own surf breaks, and a tidal river along its mapped line. `Way(id)`: metres along and beside a route ↔ lat, lon, with the engine's earth radius. Pattern: `tools/apostles/ground.py` |
-| `js/engine/pale-stone.js` | `ground.pale` in ENGINE_ROUTES | [ventoux treatment, 23 Dec 2026] A mountain of broken pale stone above `ground.screeM`: rubble in three sizes, fall lines, islands of turf. `floors: [[to height, colour], …]`: each wood's own litter, also on the road's edge in place of grey gravel. `plainM`: far land below that height as a patchwork of fields. Plants for `under.more`: `slabs` (split stones), `dryverge` (straw grass up to the asphalt) |
+| `js/engine/pale-stone.js` | `ground.pale` in ENGINE_ROUTES | [ventoux treatment, 23 Dec 2026] A mountain of broken pale stone above `ground.screeM`: rubble in three sizes, fall lines, islands of turf. `floors: [[to height, colour], …]`: each wood's own litter, also on the road's edge in place of grey gravel. `plainM`: far land below that height as a patchwork of fields. Plants for `under.more`: `slabs` (split stones), `dryverge` (straw grass up to the asphalt) Plants for `under.more`: `slabs` (flat stones), `dryverge` (stalks at the edge), `litter` (fallen leaves in each wood's own colour). |
 | `js/engine/row-fields.js`, `tools/row_fields.py` | `rowFields` | [ventoux treatment, 23 Dec 2026] Lavender in flower and vines in rows that follow the ground, at most twelve fields, two draws a kind for all of them; the ground carries the same rows further off. The Python works out the places from metres beside the road, keeps them 7.5 m clear of it, and gives the `viewLanes` that keep trees out |
 | `js/engine/cloud-shreds.js` | `cloudShreds` | [ventoux treatment, 23 Dec 2026] Shreds of cloud torn over a ridge and across the road by a hard wind, on one stretch. One draw |
 | `tools/polish/banks.py` | – | [ventoux treatment, 23 Dec 2026] How far the ground lies above or below the road at 8–120 m on both sides; `Banks(id).up(m)` says which side is uphill |
@@ -426,6 +426,7 @@ js/world/toolbox/
 | `landmarks/far-city.js` | `farCity` | [ascenso polish] A distant city below a climb: one instanced box per WorldCover built-up cell (`tools/build_far_city.py`, ≤ 6,000 blocks, 10 triangles each, one draw call), taller toward `cores`; landmarks on its hills (`cristo`, `cruces`). Balanced and High; `lowBlocks`: an even sample on Light. |
 | `atmosphere/post.js` | `post` | HDR pipeline, bloom, grade, vignette and the ink pass. |
 | `atmosphere/canopy-shade.js` | (effect `canopyShade`) | Dappled sun under the crowns: a canopy-plane map of every crown near the camera along the sun ray; `bfCanopy()` in every baked-lit material (sun flecks through the leaves). |
+| `effects/water-lanterns.js` | `waterLanterns` | [hanoi] Paper lanterns afloat on a lake beside the road, each with its reflection: one draw for all. `zones: [{ fromM, toM, side, lat: [near, far], per100, y }]`, `size`, `colors` |
 | `js/engine/fog-sky.js` | The route's fog bank (`weather.mist`) closes over the sky too, so no blue stands above grey hills: `fogSky: { heightM, reachM, bank, gaps: [[fromM, toM]] }` (`gaps`: the bank opens there for a view) in `js/engine/routes.js` (Falls Creek) |
 | `effects/cloud-sea.js` `aboveM`, `riseM` | For a road that climbs out of the cloud: `aboveM: [from, to]` lets it gather as the camera rises through these heights, `riseM: [from, to, top]` lifts it to a new top (Falls Creek) |
 | `js/engine/falls.js` `y`, `spray` | A waterfall close to the road: its foot at a height of its own, and less spray (`falls: [{ …, y, spray }]` in `js/engine/routes.js`) |
@@ -470,6 +471,7 @@ js/world/toolbox/
 | `city/river-lights.js` `followEvening` | `cityBlocks.riverLights.day: [top, horizon]`: the river holds the day's sky first, and goes over to the lit evening with the lamps (London, 23 Dec) |
 | `city/heroes.js` | Hero towers |
 | `city/life.js` | People, cars, buses (from the figures kit), trains, inclines and boats. People and traffic keep off the route's road: walk and drive ways along it are cut out at load, crossings wait at the kerb or stop line while the rider is near, moves are eased (no snapping), and new agents appear out of sight. Checked by `test/city-life.test.mjs` |
+| `city/tube-houses.js` | [hanoi] For `cityBlocks`: zone kinds `vn-row`, `vn-low-row`, `vn-mid-row`, `vn-villa-home`, `vn-office` (narrow painted Vietnamese fronts, villas, hotels) and `"boards": "vn"`, shop boards in Vietnamese. Any Vietnamese town: Hội An's or Đồng Văn's streets |
 
 Some Pittsburgh content is still in code: stadiums, the fountain, USS Requin and the hero models.
 
@@ -566,6 +568,9 @@ Styles can be picked by map kind (`kinds`) instead of by stretch. **Added for ci
 `docs/toolbox/standard-look-check.jpg` shows four routes as they are now beside the standard.
 
 ---
+
+**For any city route** [hanoi, 23 Dec 2026]:
+- `terrainBuild.lakeClearM` with `mapLakes` (`tools/build_terrain_grid.py`): keeps a lake that many metres off a shore road, with a clean bank between; off unless asked
 
 ## What each route uses
 

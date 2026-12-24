@@ -424,6 +424,7 @@ export class StylizedTerrain {
         if (W) { const q = this.config.fireworks, p = spot(q); this.fireworks = new W.Fireworks(this.group, plan.filter((b) => b.H > 12 && Math.hypot(b.x - p.x, b.z - p.z) < (q.reachM || 220)).map((b) => ({ x: b.x, y: (b.y || 0) + b.H, z: b.z, pts: b.pts, r: Math.max(...b.pts.map(([x, z]) => Math.hypot(x - b.x, z - b.z))) })), { low, light, seconds: q.seconds }); }
         if (Y) this.skySleigh = new Y.SkySleigh(this.group, this.config.skySleigh, { frameAt: (s) => this.landscape.frameAt(s), low });
       }
+      if (this.config.waterLanterns && this.landscape.frameAt) yield { wait: import('./toolbox/effects/water-lanterns.js').then((x) => { (this._glassOwn ||= []).push(new x.WaterLanterns(this.group, this.config.waterLanterns, { frameAt: (s) => this.landscape.frameAt(s), heightAt, low })); }) };      // [hanoi treatment]
       // [pittsburgh showcase, 22 Dec 2026] a conservatory the road goes through (toolbox/structures/glasshouse.js), its lamps and domes lit after dark
       if (this.config.glasshouses?.length) {
         if (this.config.streetPeople?.smooth) setClimate(climateOf(this.config, 0));   // (its visitors are dressed as they are made: for the winter outside, boots and all)
