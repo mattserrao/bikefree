@@ -118,14 +118,7 @@ const KIT_CFG = { detailM: 150, dressingM: 80, detailReachM: 550,
   styles: [{ preset: 'pittsburgh-rowhouse', kinds: ['rowhouse'] }, { preset: 'pittsburgh-frame', kinds: ['house', 'barn', 'shed'] }] };
 /** Each road-graph city's homes (CNY: the suburbs' ranches and colonials, the villages' older houses, the farmhouses:
  *  presets.js cny-*; tools/pgh_city.py's zones give kinds 23 and 20). */
-// (Out West: half the homes adobe, town and country — user, 26 Nov 2026; the shares pick by the building's place)
-const OUTWEST_STYLES = [{ preset: 'kanab-pueblo', kinds: ['house', 'village-house'], share: .5 }, { preset: 'kanab-adobe-ranch', kinds: ['barn', 'shed'], share: .2 },
-  { preset: 'kanab-pioneer', kinds: ['village-house'] }, { preset: 'kanab-barn', kinds: ['barn', 'shed', 'farmhouse-ny'] },
-  { preset: 'kanab-western', kinds: ['house', 'rowhouse'] }];
-export const KIT_STYLES = {
-  // Out West's Kanab (user, 26 Nov: "restyle", mixed and true to Kanab): ranch homes in stucco, brick and the odd
-  // sandstone or siding; the pioneer brick and sandstone houses of the old town centre; pole barns in metal
-  outwest: OUTWEST_STYLES };
+export const KIT_STYLES = {};
 const ROADS = new Set(['primary', 'secondary', 'tertiary', 'residential', 'alley']);
 const MAIN = new Set(['primary', 'secondary', 'tertiary']);
 const ROAD_RANK = { primary: 3, secondary: 2, tertiary: 1 };   // (Kanab's false fronts: which street a block faces)

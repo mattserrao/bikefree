@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """[grid replacements, 24 Dec 2026] The routes that take the free-ride map Out West's place, a first pass each (the polish comes later: claude/pittsburgh-treatment-guide.md).
 
-  kanab   Kanab Canyon   Utah, United States   Kanab's Center Street, US 89 over the range, the arches, the canyon's walls, Hoodoo Rim, the tunnel
+  kanab         Kanab Canyon   Utah, United States   Kanab's Center Street, US 89 over the range, the arches, the canyon's walls, Hoodoo Rim, the tunnel
+  buttevalley   Butte Valley   Utah, United States   the highway east, the Three Sisters, gravel round the Mittens, Merrick Butte, Totem Spire, Johnson Canyon, the movie street
 
 An invented country round a real town: that map had the empty miles cut out and the parks' rocks brought beside the road. Ground, far land and houses: tools/kanab_source.py. The rocks: js/world/toolbox/landscape/red-rock.js,
 its list routes/scenes/rocks/<id>.json is written here. Names of races and ranches are invented.
@@ -12,10 +13,11 @@ from wave2b_scenes import side_of
 from andes_scenes import pinned
 import json, math, os
 
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); C = os.path.join(HERE, 'routes', 'cities')
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); C = os.path.join(HERE, 'tools', 'sources', 'outwest')      # (the old free-ride map's landmarks and range pieces)
 UT = region('us', ['GO GO GO!', 'YEE-HAW', 'YOU GOT THIS', 'DIG DEEP', 'ALMOST THERE', 'RIDE ON'], ['#a8432a', '#1f4f7a', '#f2efe6', '#e0a03a', '#3d6b5c'], [['us'], ['h', '#a8432a', '#f0d9a8', '#2f6f8a']],
             {'finish': 'FINISH', 'flamme': 'LAST KM', 'km': '{n} KM TO GO', 'start': 'START'}, ('vx_pickup', 'vx_suv', 'vx_sedan'), 'sonora')
 GOLD = {'top': '#3a74b8', 'horizon': '#f0d2ac', 'sun': '#ffcf94', 'hemiSky': '#eee6dc', 'hemiGround': '#b07c58', 'hemiI': 1.55, 'sunI': 3.1, 'exposure': 1.08}
+GLOW = {'top': '#3d62a8', 'horizon': '#ecc9ac', 'sun': '#ffc894', 'hemiSky': '#ecdcd8', 'hemiGround': '#b06f50', 'hemiI': 1.5, 'sunI': 3.1, 'exposure': 1.1}      # (the last hour of a June day)
 DESERT = {'grass': '#a08a58', 'meadow': '#ab9560', 'rock': '#a86444', 'cliff': '#a4583a', 'cutRock': '#ad6446', 'scree': '#a8694a', 'sand': '#c08a62', 'forest': '#5d6240', 'canopy': '#59603c', 'shrub': '#8c8a62', 'village': '#b28a68', 'farmland': '#9aa058', 'hay': '#c4a468', 'farTint': '#b8a0a0'}
 
 
@@ -26,7 +28,7 @@ def near(L, p):
     return i * 10, 'left' if s > 0 else 'right', km(L[i], p)
 
 
-def rocks(rid, L, arches=(), reach=2600, far=9000, skip=()):
+def rocks(rid, L, arches=(), reach=2600, far=9000, skip=(), buttes=None, street=None):
     """The map's landmarks that this road can see, as the route's own list; the arches where the route wants them. → the land its rocks stand on, [lat, lon, metres], for viewLanes"""
     H = json.load(open(f'{C}/outwest-heroes.json')); d = lambda p: min(km(q, p) for q in L[::8]); out, keep = [], []
     for l in H['landmarks']:
@@ -41,8 +43,14 @@ def rocks(rid, L, arches=(), reach=2600, far=9000, skip=()):
             l['center'] = l['arches'][0]['center']; out.append(l)
         elif m == 'ow_adobe': l['sites'] = [s for s in l['sites'] if d(s['center']) < 700]; out += [l] if l['sites'] else []; keep += [[*s['center'], 14] for s in l['sites']]
         elif m == 'ow_landforms':
-            l['cliffs'] = [c for c in l['cliffs'] if min(d(p) for p in c['path'][::3]) < far]; l['dunes'] = []; l['spouts'] = []; l['devils'] = [p for p in l['devils'] if d(p) < 4000]; out.append(l); keep += [[*p, 60] for c in l['cliffs'] for p in c['path'][::2] if d(p) < 1500]
+            l['cliffs'] = [c for c in l['cliffs'] if min(d(p) for p in c['path'][::3]) < far]
+            for c in l['cliffs']:      # (a wall's cut end keeps 130 m off the road)
+                k = [i for i, p in enumerate(c['path']) if d(p) > 130]; c.update({q: c[q][k[0]:k[-1] + 1] for q in ('path', 'back', 'base')})
+            l['dunes'] = []; l['spouts'] = []; l['devils'] = [p for p in l['devils'] if d(p) < 4000]; out.append(l); keep += [[*p, 60] for c in l['cliffs'] for p in c['path'][::2] if d(p) < 1500]
+        elif m == 'ow_buttes' and buttes: l['buttes'] = [{**b, 'center': list(side_of(rid, q[0], q[1]))} for b in l['buttes'] if (q := buttes.get(b['name']))]; out.append(l); keep += [[*b['center'], (3 if b['kind'] in ('spire', 'sisters') else 2) * b['R']] for b in l['buttes']]      # (stood where the road sees them: metre, metres to the right)
         elif m == 'ow_buttes': l['buttes'] = [b for b in l['buttes'] if d(b['center']) < far]; out += [l] if l['buttes'] else []; keep += [[*b['center'], 2.2 * b['R']] for b in l['buttes'] if d(b['center']) < 1800]
+        elif m == 'ow_frontier' and street:      # (the route's own street of false fronts runs through; the set's church, water tower and wagon stand by it)
+            a, b = L[street // 10 - 3], L[street // 10 + 3]; l.update(center=list(L[street // 10][:2]), axisDeg=round(math.degrees(math.atan2((b[1] - a[1]) * 88800, (b[0] - a[0]) * 111320)) + 180, 1), drive=True, church=[-42, 19], tower=[-22, -17], wagon=[-60, -10]); out.append(l); keep += [[*side_of(rid, street + 42, -19), 14], [*side_of(rid, street + 22, 17), 8]]
         elif m == 'ow_frontier' and d(l['center']) < reach: out.append(l); keep.append([*l['center'], 80])
     json.dump({'format': 'bikefree-red-rock-1', 'landmarks': out}, open(os.path.join(HERE, 'routes', 'scenes', 'rocks', f'{rid}.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
     return [{'lat': round(a, 6), 'lon': round(b, 6), 'widthM': round(r)} for a, b, r in keep]
@@ -70,9 +78,10 @@ def ranges(L, a, b, clear=()):
     return out
 
 
-def desert(S):
+def desert(S, fall=True):
     """October on the Colorado Plateau: pinyon and juniper on the benches, sagebrush and rabbitbrush between them, cottonwoods in gold by the washes and in town"""
-    S['season'] = 'fall'; S['packs'] = ['sonora', 'kaap', 'italia', 'alps']; V = S['vegetation']
+    if fall: S['season'] = 'fall'
+    S['packs'] = ['sonora', 'kaap', 'italia', 'alps']; V = S['vegetation']
     V.update(cover=['karoobos', 'geelgras', 'renosterbos', 'karoobos', 'brakbos', 'geelgras', 'karoobos', 'renosterbos'], coverScale=[.6, 1.2], forestDensity=.34, coverBoost=1.5, canopyM=6)
     PJ = {'scots': .42, 'oak': .58}; Z = V['zones']; Z.update(pack='sonora', dryBelowM=0, bands=[{'maxM': 1560, 'mix': {'oak': .8, 'scots': .2}, 'wet': {'paloverde': 1}}, {'mix': PJ, 'wet': {'paloverde': .6, 'oak': .4}}], town={'paloverde': .8, 'oak': .2}, broadleaf={'paloverde': 1}, conifer=PJ, alpine=PJ); Z['crowns'].update(paloverde=[6, 5], oak=[2.4, 1], scots=[2.8, 1.6])
     Z['roles'].update(snag=['oak0', 'scots0'], regrowth=['oak0', 'scots0'], giants='paloverde')
@@ -110,5 +119,37 @@ def kanab():
     return S
 
 
-SCENES = {'kanab': kanab}
+def buttevalley():
+    US89, GRAVEL, NORTH, PAVED = 800, 6700, 9010, 16860; rid = 'buttevalley'; L = line(rid); RANCH = ((2500, 'right'), (5750, 'left'), (11500, 'right'), (15650, 'left'))
+    S, END, FIN, R = land(rid, 'swartberg', 'Butte Valley', 'Utah, United States',
+        'The last hour of a June day, and the light going red. East from Kanab on the highway, past the Three Sisters, then off onto the gravel: down one side of the valley and back up the other, with the two great Mittens standing over you. '
+        'Under Merrick Butte, along the back road past Totem Spire, and up Johnson Canyon to a street of false fronts where the westerns were made. A country put together from the best of southern Utah.', 34004,
+        [sight('West Mitten Butte', *side_of(rid, 7970, 430), heightM=160, wideM=190, minDeg=8), sight('East Mitten Butte', *side_of(rid, 9700, 400), heightM=150, wideM=180, minDeg=8), sight('Merrick Butte', *side_of(rid, 12510, -500), heightM=120, wideM=240, minDeg=8)],
+        UT, 'sonora', [], 'tucson', [{'mix': {'oak': 1}}], {'oak': 1}, (11, 288), 'kanab-western', light='golden', tune=GLOW, forest=.12, rocks='bedded', markings='us', palette=DESERT, preview=9200, paved=7)
+    S['kits'] = ['models/outwest/country.json', 'models/outwest/country-props.json', 'models/outwest/country-sites.json', 'models/vehicles/style.json']; desert(S, fall=False)
+    S['vegetation']['forestDensity'] = .12; S['suite']['treesNote'] = 'June in the red-rock country: juniper and pinyon, green cottonwoods by the washes'
+    S['sound'] = {'note': 'gravel under the tyres, a meadowlark on a fence post, cattle, wind round the foot of the buttes', 'base': {'woods': .08, 'open': .5}}
+    S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'June sunset', 'clouds': 'High cloud at sunset', 'rain': 'A summer storm'}}
+    S['homes'] = {'set': 'tucson', 'map': [[END - 10, END]], 'seed': 74}; S['buildingKit']['styles'] = [{'preset': 'kanab-western', 'fromM': 0, 'toM': 1500}, {'preset': 'kanab-adobe-ranch', 'fromM': 1500}]
+    S['places'].update(buildingsM=500, trimM=5.4, powerM=0, landcover='osm', footprints=['osm']); S['terrainBuild'] = {'given': True}; S['roadAlign'] = {'turns': {'minRadiusM': 11, 'maxShiftM': 5, 'marginM': 25}}
+    S['atmosphere'].update(fogNearM=8000, fogFarM=90000, airDensity=5e-5, haze=.15); S['vista']['haze'] = {'strength': .24, 'rangeM': 16000, 'falloffM': 1400, 'blue': .25}
+    ST = {'surface': 'worn', 'edges': True, 'centre': 1, 'pavedM': 7}; DIRT = {'surface': 'gravel', 'tone': 1.12, 'warm': .5, 'pavedM': 5.6, 'centre': 0, 'patches': 0, 'edges': False}
+    zones(S, (0, US89, {**ST, 'surface': 'fresh', 'tone': 1.08, 'pavedM': 9, 'patches': .1}), (US89, GRAVEL, {**ST, 'tone': 1.16, 'warm': .1, 'patches': .2}), (GRAVEL, PAVED, DIRT), (PAVED, END, {**ST, 'tone': 1.18, 'warm': .12, 'pavedM': 6.2, 'patches': .3, 'edges': False}))
+    climbs(S)
+    views = rocks(rid, L, far=15000, buttes={'Three Sisters': (4650, -132), 'West Mitten': (7970, 430), 'East Mitten': (9700, 400), 'Merrick Butte': (12510, -500), 'Totem Spire': (13610, 270), 'Sentinel Mesa': (10900, 2100)}, street=END - 60); S['redRock'] = {'file': f'routes/scenes/rocks/{rid}.json'}
+    S['raceDay'] = UT.race(FIN, END, [crowd(0, 260, .6, 2, .88, 'Kanab'), crowd(4580, 4740, .5, 2, .88, 'The Three Sisters'), crowd(NORTH - 60, NORTH + 120, .6, 2, .9, 'The Mittens'), crowd(11420, 11580, .5, 2, .9, 'Merrick Butte'), crowd(FIN - 240, END, 1.0, 3, .95, 'The movie set')], ['BUTTE VALLEY', 'GRAVEL', 'JOHNSON CANYON', 'KANAB'], 34004, kom=[])
+    S['boards'] = [{**b, 'front': True} for b in boards(UT, ('info', 60, 'Sundown Gravel Classic', (f'The movie set {END / 1000:.1f} km',)), ('town', 110, 'Kanab', ()), ('info', US89 + 160, 'US 89 east', ('Butte Valley',)), ('info', 4400, 'The Three Sisters', ()), ('info', GRAVEL - 180, 'Butte Valley', ('Gravel 10.2 km',)), ('info', 12200, 'Merrick Butte', ()), ('info', 13350, 'Totem Spire', ()), ('info', PAVED + 120, 'Johnson Canyon', ('The movie set 3 km',)), ('info', END - 330, 'Movie set', ('Western street',)))]
+    S['place'] += ranges(L, 1500, END - 260, clear=((4500, 4800), *((m - 200, m + 200) for m, _ in RANCH))) + [q for m, sd in RANCH for q in ranch(rid, L, m, sd)] + UT.parked(R, [(90, 'left'), (120, 'right'), (330, 'left'), (420, 'right'), (650, 'left'), (4530, 'left'), (4540, 'left'), (2550, 'right'), (5700, 'left'), (8980, 'right'), (8990, 'right'), (9000, 'right'), (11540, 'right'), (11860, 'left'), (15600, 'left')], 7.4)
+    S['place'] += [put(k, m, sd, o, clearM=6, unlessBuilt=4, **q) for k, m, sd, o, q in (('ow_petroglyph', 13050, 'left', 24, {}), ('ow_headframe', 14480, 'right', 30, {}), ('ow_lineshack', 14440, 'right', 24, {}), ('ow_wreck', 14950, 'left', 14, {'facing': 'along'}), ('ow_hogan', 16280, 'right', 27, {}), ('ow_corral', 16330, 'right', 38, {}), ('ow_wreck', 10800, 'right', 13, {'facing': 'along'}), ('ow_kiosk', 8960, 'left', 11, {}))]
+    S['herdSpots'] = [{'atM': m, 'side': sd, 'lat': o - 15, 'kind': ['horseBay', 'horseChestnut', 'horseGrey'] if m == 8450 else ['jersey', 'brownSwiss'], 'count': n, 'spreadM': 24} for m, sd, o, n in ((3150, 'left', 40, 9), (6350, 'right', 38, 8), (8450, 'left', 34, 8), (10450, 'left', 40, 10), (14350, 'right', 36, 9), (16500, 'left', 40, 8), (17950, 'right', 38, 7))]
+    S['treeRows'] = [row(470, US89 - 20, 10, 'both', ('paloverde0', 'paloverde1'), 27)]
+    S['viewLanes'] = open_view((4300, 4750, 120), (GRAVEL, 12900, 260), (13100, 13800, 200), *((m - 120, m + 40, 60) for m, _ in RANCH), (END - 220, END, 40)) + views
+    S['places']['none'] = [[*side_of(rid, END - m, o), 40] for m in (30, 90, 150, 210) for o in (-26, 26)] + [[*side_of(rid, 4650, -132), 130]]
+    S['paving'] = [pave(0, 470, 9, '#b8a894'), pave(FIN - 60, END, 9, '#b08e74')]
+    old_town(S, [(20, 465, None, {}), (END - 205, END - 48, ['falsefront', 'falsefront', 'cottage'], {})], region='western', seed=84, sun=(11, 288), baked='golden', colours=GLOW, light=False)
+    S['poles'] = {'side': 'left', 'spacingM': 52, 'lateralM': 9, 'gaps': [[0, 480], [4350, 4950], [GRAVEL, PAVED], [END - 260, END]]}; S['finishView'].update(bearingDeg=230, liftM=15, pushM=8, side='left', clearM=200)
+    return S
+
+
+SCENES = {'kanab': kanab, 'buttevalley': buttevalley}
 if __name__ == '__main__': IT.main(SCENES)

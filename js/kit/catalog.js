@@ -28,7 +28,7 @@ export const KIT_ITEMS = [
     a: '#f3f3ee', b: '#1f4fa8', p: '#1f4fa8', pattern: 'sash' },
   { id: 'jersey-mariniere', slot: 'jersey', name: 'Marinière des Brumes', how: 'Ride through Kerbrume on the Côte des Brumes', unlock: [{ type: 'achievement', ids: ['lv-kerbrume', 'lv-grand-tour'] }],
     a: '#eef1f4', b: '#1d3f66', p: '#1d5a8c', pattern: 'hoops' },
-  { id: 'jersey-canyon', slot: 'jersey', name: 'Kanab Canyon', how: 'Visit every sight of the Kanab country', unlock: [{ type: 'achievement', ids: ['outwest-all-sights'] }],
+  { id: 'jersey-canyon', slot: 'jersey', name: 'Kanab Canyon', how: 'Ride past every sight on the Kanab Canyon route', unlock: [{ type: 'achievement', ids: ['kanab-redrock', 'outwest-all-sights'] }],
     a: '#e3a24a', b: '#4a2c22', p: '#a8432a', pattern: 'fade' },
   { id: 'jersey-logan', slot: 'jersey', name: 'Logan Pass', how: 'Reach Logan Pass on Going-to-the-Sun Road', unlock: [{ type: 'achievement', ids: ['goingtothesun-logan-pass', 'goingtothesun-crossing'] }],
     a: '#2c6e49', b: '#173d29', p: '#f2b134', pattern: 'fade' },
@@ -218,6 +218,8 @@ export const KIT_ITEMS = [
   { id: 'socks-maple', slot: 'socks', name: "Sugar maple", how: 'Climb the forest trail on the Erie Canal route', unlock: [{ type: 'achievement', ids: ['eriecanal-climb'] }], color: '#c8502a' },
   { id: 'jersey-redrock', slot: 'jersey', name: "Red rock", how: 'Finish beyond the tunnel on the Kanab Canyon route', unlock: [{ type: 'achievement', ids: ['kanab-stage'] }], a: '#b8502c', b: '#5a2a1e', p: '#f0c890', pattern: 'sash' },
   { id: 'socks-hoodoo', slot: 'socks', name: "Hoodoo", how: 'Climb Kanab Creek Canyon to Hoodoo Rim', unlock: [{ type: 'achievement', ids: ['kanab-climb'] }], color: '#e08a50' },
+  { id: 'jersey-sundown', slot: 'jersey', name: "Sundown", how: 'Finish on the movie street on the Butte Valley route', unlock: [{ type: 'achievement', ids: ['buttevalley-stage'] }], a: '#c84a2c', b: '#3a2a5a', p: '#ffb45a', pattern: 'sash' },
+  { id: 'socks-mitten', slot: 'socks', name: "Mittens", how: 'Ride past every butte on the Butte Valley route', unlock: [{ type: 'achievement', ids: ['buttevalley-monuments'] }], color: '#a83e28' },
   { id: 'jersey-offmap', slot: 'jersey', name: "Off the map", how: 'Ride all six far places', unlock: [{ type: 'achievement', ids: ['general-region-w2'] }], a: '#22303a', b: '#e0b45a', p: '#1f8f9a', pattern: 'hoops' },
   // ---------- jerseys: Morocco ([morocco, 17 Dec] one for each route, one for all four; the star tiling is invented, in blue, green and saffron)
   { id: 'jersey-erg', slot: 'jersey', name: 'Erg Chebbi', how: 'Finish at Merzouga', unlock: [{ type: 'achievement', ids: ['merzouga-stage'] }],

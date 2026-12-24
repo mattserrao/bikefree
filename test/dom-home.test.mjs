@@ -75,8 +75,6 @@ test('[france] Routes: the painted map on top, a row of cards a region; a card o
   assert.equal($('pmName').textContent, 'Siena');
   assert.equal($('pmBack').hidden, false);
   assert.ok($('routeCarousels').querySelector('[data-id="builtin-park-siena"]').classList.contains('on'));
-  $('routeCarousels').querySelector('[data-place="builtin-graph-outwest"]').click();
-  assert.equal($('placePanel').hidden, false, "a city's routes under its map");
   $('pmBack').click();
   await page.until(() => $('placeMap').classList.contains('at-home'), 4000, 'back to Côte des Brumes');
   assert.equal($('placePanel').hidden, true);
@@ -100,7 +98,7 @@ test('Endless is a card in Other, and it opens Endless', async () => {
   assert.deepEqual(page.errors.map(String), []);
 });
 
-test('[1.0.2] Routes opens with no route picked: the preview is the prompt until one is clicked; another place empties it again', async () => {
+test('[1.0.2] Routes opens with no route picked: the preview is the prompt until one is clicked; coming back to Routes empties it again', async () => {
   doc.querySelector('.hub-mode[data-view="routes"]').click();
   await page.until(() => $('pvAside').classList.contains('is-empty'), 4000, 'the empty preview');
   assert.equal($('pvEmpty').hidden, false);
@@ -108,9 +106,6 @@ test('[1.0.2] Routes opens with no route picked: the preview is the prompt until
   await page.until(() => $('cityList').querySelector('.city-row-btn, [data-id]'), 4000, 'the routes listed');
   ($('cityList').querySelector('.city-row-btn') || $('cityList').querySelector('[data-id]')).click();
   await page.until(() => !$('pvAside').classList.contains('is-empty'), 4000, 'a route picked');
-  $('routeCarousels').querySelector('[data-place="builtin-graph-outwest"]').click();
-  await page.until(() => $('pvAside').classList.contains('is-empty'), 4000, "empty again on a city's card");
-  $('pmBack').click();
   $('homeLink').click();
   doc.querySelector('.hub-mode[data-view="routes"]').click();
   assert.ok($('pvAside').classList.contains('is-empty'), 'and on coming back to Routes');

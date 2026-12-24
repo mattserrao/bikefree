@@ -42,7 +42,7 @@ npm test      # Node 18+
 
 ## Building the maps
 
-The graph maps (Pittsburgh, CNY, Skaneateles, NYC, Out West) are generated offline from OpenStreetMap, AWS Terrain
+The old free-ride maps (Pittsburgh, CNY, Skaneateles, NYC, Out West; routes have taken their place) were generated offline from OpenStreetMap, AWS Terrain
 Tiles and ESA WorldCover by the tools in `tools/`, and the results are committed under `routes/cities/`. You only
 need this to change a map; riding never runs it.
 
