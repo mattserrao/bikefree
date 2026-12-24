@@ -278,13 +278,13 @@ def needles(far, seed=97):
     for px, pz, top, R in ((-3.2, .4, 8.4, 1.75), (.9, -.5, 11.6, 2.15), (4.6, .9, 6.0, 1.55)):
         y, k, dx, dz = -2.6, 0, 0, 0; ph = r.uniform(0, 6, 3); worn = r.uniform(.93, 1.09, n)
         while y < top:
-            t = max(0, y / top); h = min((.5 if k % 3 == 2 else r.uniform(1.5, 2.6)) * r.uniform(.85, 1.15), top - y + .2); worn = worn * .5 + .5 * r.uniform(.74, 1.2, n); q = R * (1.55 - .95 * t ** .8 + (.10 if t > .86 else 0)) * (.86 if k % 3 == 2 else 1) * r.uniform(.86, 1.10); dx += r.uniform(-.16, .16); dz += r.uniform(-.08, .08); col = hexed(mix('#e0d9c8', OCHRE, r.uniform(.05, .25) if k % 3 != 2 else .7)); c = min(.10, h * .12)
+            t = max(0, y / top); h = min((.5 if k % 3 == 2 else r.uniform(1.5, 2.6)) * r.uniform(.85, 1.15), top - y + .2); worn = worn * .5 + .5 * r.uniform(.74, 1.2, n); q = R * (1.55 - .95 * t ** .8 + (.10 if t > .86 else 0)) * (.95 if k % 3 == 2 else 1) * r.uniform(.86, 1.10); dx += r.uniform(-.16, .16); dz += r.uniform(-.08, .08); col = hexed(mix('#e0d9c8', OCHRE, r.uniform(.05, .25) if k % 3 != 2 else .7)); c = min(.10, h * .12)
             ring = lambda yy, s: [np.array((px + dx + math.cos(i / n * 6.283 + ph[0]) * q * worn[i] * s, yy, pz + dz + math.sin(i / n * 6.283 + ph[0]) * q * worn[i] * s * .88)) for i in range(n)]
             S = [ring(y, .97), ring(y + c, 1), ring(y + h - c, 1), ring(y + h, .965)]
             for l in range(3):
                 for i in range(n):
                     A, B, C, E = S[l][i], S[l][(i + 1) % n], S[l + 1][(i + 1) % n], S[l + 1][i]; nn = np.cross(E - A, B - A); nn /= np.linalg.norm(nn) + 1e-9; o = (A + B) / 2 - np.array((px + dx, A[1], pz + dz)); s = 1 if nn @ o > 0 else -1; m.add([A, B, C, E], [nn * s] * 4, rgb(col) * (.80 if l == 0 else 1.0 if l == 1 else 1.05) * r.uniform(.97, 1.03), [0, 2, 1, 0, 3, 2] if np.cross(B - A, C - A) @ (nn * s) < 0 else [0, 1, 2, 0, 2, 3])
-            cen = np.array((px + dx, y + h, pz + dz)); m.add([cen] + S[3], [(0, 1, 0)] * (n + 1), rgb('#e6e2d8'), [v for i in range(n) for v in (0, (i + 1) % n + 1, i + 1)]); y += h * .985; k += 1
+            cen = np.array((px + dx, y + h, pz + dz)); m.add([cen] + S[3], [(0, 1, 0)] * (n + 1), rgb('#cfc6b3'), [v for i in range(n) for v in (0, (i + 1) % n + 1, i + 1)]); y += h * .985; k += 1
     return m
 
 
@@ -298,6 +298,14 @@ def chapel(far):
     for x in (-.75, .75): m.box(x, H + 1.5, -Z + .1, .42, 2.5, .6, PALE)      # the open gable
     m.box(0, H + 3.9, -Z + .1, 2.2, .35, .75, PALE); m.lathe(0, H + 2.65, -Z + .1, [(.36, 0), (.30, .16), (.24, .55), (.05, .72)], 12 if not far else 7, '#8c6d34'); m.rod((0, H + 3.3, -Z + .1), (0, H + 3.95, -Z + .1), .04, .04, 5, WOODD)
     m.box(0, H + 4.25, -Z + .1, .16, 1.7, .16, '#4a4d50'); m.box(0, H + 5.2, -Z + .1, 1.0, .16, .16, '#4a4d50')
+    return m
+
+
+def tub(far):      # a big clay pot with a clipped ball of box and lavender round it
+    m = M(99); r = np.random.default_rng(99); s = (16, 10, 6)[far]; m.lathe(0, -.25, 0, [(.30, 0), (.42, .55), (.47, .80), (.52, .82), (.52, .94), (.45, .95), (.44, .88), (.01, .88)], s, '#b5653f')
+    m.ball(0, 1.16, 0, .46, '#4a6433', s); m.ball(.05, 1.30, -.06, .38, '#58753c', s)
+    if far < 2:
+        for k in range(18): a = k / 18 * 6.283; q = .40; m.rod((math.cos(a) * q, .66, math.sin(a) * q), (math.cos(a) * (q + .15), .66 + r.uniform(.22, .34), math.sin(a) * (q + .15)), .035, .02, 4, hexed(mix('#7a62b0', '#9b86c9', r.random())))
     return m
 
 
@@ -319,7 +327,7 @@ def pack(m):
     V, N, C = np.array(m.V), np.array(m.N, float), np.array(m.C); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; I = np.array(m.I); return {'position': b64(np.round(V[I] * SCALE).astype('<i2')), 'normal': b64(np.round(N[I] * 127).astype('i1')), 'color': b64(np.clip(C[I], 0, 255).astype('u1')), 'triangles': len(I) // 3}
 
 
-KIT = {'vx_tower': tower, 'vx_ledge': ledge, 'vx_ledgeb': lambda f: ledge(f, 8, 10, 2.5), 'vx_ledgec': lambda f: ledge(f, 13, 21, 5.2), 'vx_crag': lambda f: ledge(f, 17, 14, 3.4, 0, '#d3cfc5'), 'vx_cragc': lambda f: ledge(f, 23, 22, 5.6, 0, '#d3cfc5'), 'vx_boulder': boulder, 'vx_fold': fold, 'vx_borie': borie, 'vx_spring': spring, 'vx_timber': timber, 'vx_fence': fence, 'vx_cairn': cairn, 'vx_sign': signpost, 'vx_truffle': truffle, 'vx_refuge': refuge, 'vx_needles': needles, 'vx_chapel': chapel}
+KIT = {'vx_tower': tower, 'vx_ledge': ledge, 'vx_ledgeb': lambda f: ledge(f, 8, 10, 2.5), 'vx_ledgec': lambda f: ledge(f, 13, 21, 5.2), 'vx_crag': lambda f: ledge(f, 17, 14, 3.4, 0, '#d3cfc5'), 'vx_cragc': lambda f: ledge(f, 23, 22, 5.6, 0, '#d3cfc5'), 'vx_boulder': boulder, 'vx_fold': fold, 'vx_borie': borie, 'vx_spring': spring, 'vx_timber': timber, 'vx_fence': fence, 'vx_cairn': cairn, 'vx_sign': signpost, 'vx_truffle': truffle, 'vx_refuge': refuge, 'vx_needles': needles, 'vx_chapel': chapel, 'vx_tub': tub}
 PEOPLE = {'vx_cairn': [[-1.7, 0, -.6, 10, 's'], [1.6, 0, -.9, -25, 's']], 'vx_spring': [[2.4, 0, -.9, 40, 's']], 'vx_sign': [[1.5, 0, .4, 200, 's'], [2.3, 0, 0, 160, 's']], 'vx_truffle': [[-.95, 0, .75, 150, 's'], [3.4, 0, 1.75, 0, 's'], [2.3, 0, -1.2, 175, 's']], 'vx_refuge': [[2.6, 0, -5.2, 15, 's'], [3.5, 0, -5.0, -25, 's']], 'vx_fold': [[1.6, 0, -4.4, 20, 's']]}
 
 if __name__ == '__main__':
