@@ -44,14 +44,14 @@ def rise(m, right, r):      # how far the land rises within r metres of a spot b
 
 
 @functools.lru_cache(None)
-def level(m, side, lat, r, reach=24, most=1.6, out=7):      # the most level spot for a thing of radius r near metre m on that side: (metre, metres out), or None
+def level(m, side, lat, r, reach=24, most=1.6, out=7, wide=None):      # the most level spot for a thing of radius r near metre m on that side: (metre, metres out), or None
     sg = 1 if side == 'right' else -1; best = None
     for dm in range(-reach, reach + 1, 4):
         for dl in range(-3, out + 1, 2):
-            l = max(lat + dl, 4.6 + r)
+            l = max(lat + dl, 4.6 + (wide or r))
             if not 0 < m + dm < END: continue
             k, near = rise(m + dm, sg * l, r)
-            if near < 4.4 + r * .95: continue
+            if near < 4.4 + (wide or r) * .95: continue
             q = k + abs(dm) * .012 + abs(dl) * .05
             if best is None or q < best[0]: best = (q, k, m + dm, l)
     return (best[2], best[3]) if best and best[1] <= most else None
