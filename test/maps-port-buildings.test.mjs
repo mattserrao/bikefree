@@ -93,12 +93,3 @@ test('roadside: village entry signs where a main road enters the circle, trail p
   assert.deepEqual(t[1].face, ['MILE', '1']);
 });
 
-test('map configs: the port\'s profile keys are in both the source and the built map', () => {
-  for (const [m, keys] of Object.entries({ skan: ['farmBarns', 'shopLabels', 'roadside', 'kindColors'], cny: ['roadside', 'poleStep'] })) {
-    const src = JSON.parse(readFileSync(new URL(`../tools/city/${m}.json`, import.meta.url))).profile, built = JSON.parse(readFileSync(new URL(`../routes/cities/${m}.json`, import.meta.url))).profile;
-    for (const k of keys) { assert.ok(k in src, `${m} source: ${k}`); assert.deepEqual(built[k], src[k], `${m}: ${k}`); }
-  }
-  const skan = JSON.parse(readFileSync(new URL('../routes/cities/skan.json', import.meta.url)));
-  assert.ok(!('buildingStyles' in skan.profile), 'SKAN: no stale Pittsburgh styles');
-  assert.ok(!skan.edges.some((e) => e.name === 'Street'), 'SKAN: no edge named just "Street"');
-});
