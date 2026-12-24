@@ -309,6 +309,43 @@ def tub(far):      # a big clay pot with a clipped ball of box and lavender roun
     return m
 
 
+def bicycle(m, x, y, z, k, yaw, col, far, tyre='#2b2e33', fat=1, lean=0):
+    """A racing bicycle of tubes, its wheels of .34 m times k standing on y, along the x axis turned by yaw; lean: metres its saddle leans over (toward +z), at k = 1."""
+    ca, sa = math.cos(yaw), math.sin(yaw); P = lambda u, v, w=0: (x + (u * ca + (w + v * lean) * sa) * k, y + v * k, z + (-u * sa + (w + v * lean) * ca) * k); n = (26, 16, 9)[far]; t = .024 * k * fat; ax = (sa, -lean, ca)
+    rod = lambda a, b, r=1, c=col: m.rod(P(*a), P(*b), t * r, t * r, (9, 6, 4)[far], c)
+    for u in (-.50, .50):
+        c = P(u, .34); m.ring(*c, .325 * k, .026 * k * min(fat, 1.5), n, tyre, axis=ax, sides=(7, 5, 3)[far]); m.ring(*c, .292 * k, .014 * k * fat, n, '#e8e6e0', axis=ax, sides=4); q = .012 * k * fat
+        for i in range((12, 8, 5)[far]): a = i / (12, 8, 5)[far] * 6.283; m.rod(c, P(u + math.cos(a) * .29, .34 + math.sin(a) * .29), q * .45, q * .45, 4, '#e8e6e0')
+        rod((u, .34, -.05), (u, .34, .05), 1.3, '#e8e6e0')
+    A, B, S, H, F = (-.50, .34), (-.08, .28), (-.20, .80), (.335, .82), (.50, .34); h2 = (.365, .70)
+    for a, b, r in ((A, B, .8), (A, S, .7), (B, S, 1.1), (B, h2, 1.25), (S, H, 1.1), (H, h2, 1.3), (h2, F, .85)): rod(a, b, r)
+    rod(S, (-.232, .93), .8, '#e8e6e0'); m.rod(P(-.36, .945), P(-.09, .935), .055 * k, .022 * k, 7, tyre); rod(H, (.325, .89), 1, '#e8e6e0'); rod((.325, .89), (.41, .90), .9, '#e8e6e0'); rod((.41, .90, -.2), (.41, .90, .2), .9, tyre)
+    for w in (-.2, .2): rod((.41, .90, w), (.50, .885, w), .9, tyre); rod((.50, .885, w), (.50, .79, w), .9, tyre); rod((.50, .79, w), (.41, .765, w), .9, tyre)
+    m.ring(*P(-.08, .28, .03), .085 * k, .012 * k * fat, max(8, n // 2), '#e8e6e0', axis=ax, sides=4); rod((-.08, .28, .05), (.06, .20, .05), .7, '#e8e6e0'); rod((-.08, .28, -.05), (-.22, .36, -.05), .7, '#e8e6e0')
+
+
+def bigbike(far):
+    """The riders' monument on the scree: a red racing bicycle five metres high on a plinth of the mountain's stone."""
+    m = M(103); r = np.random.default_rng(103); W, D = 8.6, 2.2
+    for a, b in (((-W / 2, -D / 2), (W / 2, -D / 2)), ((-W / 2, D / 2), (W / 2, D / 2)), ((-W / 2, -D / 2), (-W / 2, D / 2)), ((W / 2, -D / 2), (W / 2, D / 2))): courses(m, r, far, a, b, -2.2, 3.1, t=.4)
+    m.box(0, .86, 0, W + .7, .2, D + .7, LIMED); m.box(0, .22, -D / 2 - .23, 2.5, .42, .06, '#3a4a52')
+    bicycle(m, 0, 1.04, 0, 5.6, 0, '#cf2f27', far, fat=1.5); return m
+
+
+def belvedere(far):
+    """A viewpoint over the plain: a round terrace of stone with a low wall on the valley side, a table that names what one sees, a telescope, a bench, and two bicycles against the wall."""
+    m = M(105); r = np.random.default_rng(105); R = 4.9; n = (22, 14, 8)[far]; m.lathe(0, -5, 0, [(R + .1, 0, LIMED), (R + .1, 4.86, LIMED), (R + .1, 4.98, LIME), (R - .3, 5.0, LIME), (.01, 5.0, '#cbc5b6')], (32, 20, 10)[far], LIME)
+    for i in range(n):      # the wall: open to the road
+        a = math.radians(-22 + 224 * (i + .5) / n); w = 2 * math.pi * R * 224 / 360 / n; c, s = math.cos(a) * (R - .15), math.sin(a) * (R - .15)
+        for j in range(2 if far < 2 else 1): block(m, (c, j * .42, s), (w * 1.03, .43 if far < 2 else .85, .42), int(r.integers(1e6)), hexed(mix(LIME, OCHRE, r.uniform(0, .3))), None, yaw=math.pi / 2 - a, rough=.02)
+        m.box(c, .84, s, w * 1.06, .13, .56, LIMED, yaw=math.pi / 2 - a)
+    m.lathe(0, 0, 1.2, [(.42, 0), (.36, .12), (.30, .75), (.62, .86), (.98, .92), (.98, 1.0), (.94, 1.02)], (20, 12, 8)[far], LIMED); m.lathe(0, 1.0, 1.2, [(.93, .02), (.93, .04), (.62, .045, '#f2ede0'), (.60, .046, '#2f6f9a'), (.01, .05, '#3d86b4')], (20, 12, 8)[far], '#2f6f9a')
+    m.rod((2.5, 0, 2.6), (2.5, 1.25, 2.6), .09, .07, 8, '#3f6d5c'); m.rod((2.3, 1.36, 2.2), (2.75, 1.48, 3.1), .17, .13, 10, '#3f6d5c'); m.ball(2.5, 1.32, 2.6, .17, '#3f6d5c', 8)
+    m.box(-2.6, .42, 2.2, 1.9, .09, .5, WOOD, yaw=.9); [m.box(-2.6 + s * .7 * math.cos(.9), 0, 2.2 - s * .7 * math.sin(.9), .14, .42, .42, LIMED, yaw=.9) for s in (-1, 1)]
+    if far < 2: bicycle(m, 3.55, 0, .55, 1, 1.45, '#cf2f27', far, lean=.2); bicycle(m, -3.75, 0, .2, 1, -1.5, '#2f6f9a', far, lean=-.2)
+    return m
+
+
 def truffle(far):      # under a downy oak: turned earth, a basket with a cloth, a short spade; its hunter stands by (people: life/scene-people.js)
     m = M(81); r = np.random.default_rng(81)
     for k in range(16 if far < 2 else 5): a, d = r.uniform(0, 6.283), r.uniform(0, .62); m.ball(math.cos(a) * d, .02, math.sin(a) * d, r.uniform(.08, .19), hexed(mix('#4b3626', '#6d5139', r.random())), 6, sy=.55)
@@ -327,8 +364,8 @@ def pack(m):
     V, N, C = np.array(m.V), np.array(m.N, float), np.array(m.C); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; I = np.array(m.I); return {'position': b64(np.round(V[I] * SCALE).astype('<i2')), 'normal': b64(np.round(N[I] * 127).astype('i1')), 'color': b64(np.clip(C[I], 0, 255).astype('u1')), 'triangles': len(I) // 3}
 
 
-KIT = {'vx_tower': tower, 'vx_ledge': ledge, 'vx_ledgeb': lambda f: ledge(f, 8, 10, 2.5), 'vx_ledgec': lambda f: ledge(f, 13, 21, 5.2), 'vx_crag': lambda f: ledge(f, 17, 14, 3.4, 0, '#d3cfc5'), 'vx_cragc': lambda f: ledge(f, 23, 22, 5.6, 0, '#d3cfc5'), 'vx_boulder': boulder, 'vx_fold': fold, 'vx_borie': borie, 'vx_spring': spring, 'vx_timber': timber, 'vx_fence': fence, 'vx_cairn': cairn, 'vx_sign': signpost, 'vx_truffle': truffle, 'vx_refuge': refuge, 'vx_needles': needles, 'vx_chapel': chapel, 'vx_tub': tub}
-PEOPLE = {'vx_cairn': [[-1.7, 0, -.6, 10, 's'], [1.6, 0, -.9, -25, 's']], 'vx_spring': [[2.4, 0, -.9, 40, 's']], 'vx_sign': [[1.5, 0, .4, 200, 's'], [2.3, 0, 0, 160, 's']], 'vx_truffle': [[-.95, 0, .75, 150, 's'], [3.4, 0, 1.75, 0, 's'], [2.3, 0, -1.2, 175, 's']], 'vx_refuge': [[2.6, 0, -5.2, 15, 's'], [3.5, 0, -5.0, -25, 's']], 'vx_fold': [[1.6, 0, -4.4, 20, 's']]}
+KIT = {'vx_tower': tower, 'vx_ledge': ledge, 'vx_ledgeb': lambda f: ledge(f, 8, 10, 2.5), 'vx_ledgec': lambda f: ledge(f, 13, 21, 5.2), 'vx_crag': lambda f: ledge(f, 17, 14, 3.4, 0, '#d3cfc5'), 'vx_cragc': lambda f: ledge(f, 23, 22, 5.6, 0, '#d3cfc5'), 'vx_boulder': boulder, 'vx_fold': fold, 'vx_borie': borie, 'vx_spring': spring, 'vx_timber': timber, 'vx_fence': fence, 'vx_cairn': cairn, 'vx_sign': signpost, 'vx_truffle': truffle, 'vx_refuge': refuge, 'vx_needles': needles, 'vx_chapel': chapel, 'vx_tub': tub, 'vx_bigbike': bigbike, 'vx_belvedere': belvedere}
+PEOPLE = {'vx_cairn': [[-1.7, 0, -.6, 10, 's'], [1.6, 0, -.9, -25, 's']], 'vx_spring': [[2.4, 0, -.9, 40, 's']], 'vx_sign': [[1.5, 0, .4, 200, 's'], [2.3, 0, 0, 160, 's']], 'vx_truffle': [[-.95, 0, .75, 150, 's'], [3.4, 0, 1.75, 0, 's'], [2.3, 0, -1.2, 175, 's']], 'vx_belvedere': [[-.9, 0, .2, 160, 's'], [1.35, 0, .6, 215, 's'], [2.35, 0, 1.75, 180, 's'], [-.3, 0, -1.6, 20, 's']], 'vx_bigbike': [[-1.6, 0, -3.0, 175, 's'], [.6, 0, -3.3, 15, 's']], 'vx_refuge': [[2.6, 0, -5.2, 15, 's'], [3.5, 0, -5.0, -25, 's']], 'vx_fold': [[1.6, 0, -4.4, 20, 's']]}
 
 if __name__ == '__main__':
     A = {}
