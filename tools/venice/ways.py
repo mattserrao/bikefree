@@ -95,13 +95,13 @@ def ramps():
                 if h0 > QUAY + .22 or h1 > QUAY + .22: lace(c, q(t0, -.12), q(t1, -.12), h0 + .1, h1 + .1, .95, ISTRIA if kind in ('stone', 'causeway') else col, 'brick' if kind == 'brick' else 'wood' if kind in ('wood', 'timber') else 'stone')
                 # the lower pavement goes on beside the ramp, on the land
                 if kind != 'causeway' and not inside:
-                    f0, f1 = off(M_ + t0, s * 8.75), off(M_ + t1, s * 8.75)
+                    rim = lambda t: land.EDGE if land.wet(M_ + t, s) else 8.9; f0, f1 = off(M_ + t0, s * rim(t0)), off(M_ + t1, s * rim(t1))
                     c.q(*((P(a, TOP), P(e, TOP), P(f1, TOP), P(f0, TOP)) if s < 0 else (P(f0, TOP), P(f1, TOP), P(e, TOP), P(a, TOP))), '#b9ad98')
             if kind not in ('timber',):
                 for t in (-g, g):      # the abutment's face in the water
                     a, e = off(M_ + t, -OUTER), off(M_ + t, OUTER); w = (a, e) if t < 0 else (e, a); c.q(P(w[0], -2.2), P(w[1], -2.2), P(w[1], spring + .1), P(w[0], spring + .1), tint(col, .7), far=False)
                     if s > 0 and kind != 'causeway':
-                        for sg in (-1, 1): m0, m1 = off(M_ + t, sg * OUTER), off(M_ + t, sg * 8.75); W = (m0, m1) if (sg > 0) == (t < 0) else (m1, m0); c.q(P(W[0], -1.5), P(W[1], -1.5), P(W[1], TOP), P(W[0], TOP), tint(BRICK, .85))
+                        for sg in (-1, 1): m0, m1 = off(M_ + t, sg * OUTER), off(M_ + t, sg * (land.EDGE if land.wet(M_ + t, sg) else 8.9)); W = (m0, m1) if (sg > 0) == (t < 0) else (m1, m0); c.q(P(W[0], -1.5), P(W[1], -1.5), P(W[1], TOP), P(W[0], TOP), tint(BRICK, .85))
 
 
 FLOORS = []      # (polygon, colour, colour of the bands, their distance, their bearing): the squares

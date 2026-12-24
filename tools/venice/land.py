@@ -5,7 +5,7 @@ from shapely.geometry import LineString, MultiPolygon, Point, Polygon
 from shapely.ops import unary_union
 from .plan import BR, CROSS1, CROSS2, END, GARDEN, GLASS, L, S, at, find, off, way, beside
 
-EDGE = 8.6      # from the road's middle to the water, where a quay runs beside it
+EDGE = 6.4      # from the road's middle to the water, where a quay runs beside it
 GC = 22         # half the Grand Canal
 def line(a, b, d=0, step=4): return LineString([tuple(off(m, d)) for m in np.arange(a, b, step)])
 def strip(a, b, l, r):
@@ -31,12 +31,12 @@ SIDE = [strip(a, b, *sorted((sd * EDGE, sd * (EDGE + 2 * w)))) for a, b, sd, w i
 # ---- the islands
 def around(P, r): return LineString(P).buffer(r)
 far = lambda P: Polygon(P).buffer(30).buffer(-30)
-VENICE = unary_union([Polygon([(-2300, 250), (-2300, 1000), (-1700, 1180), (-900, 1260), (-250, 1120), (300, 830), tuple(off(INLAND + 40, 9.2)), *[tuple(off(m, 9.2)) for m in np.arange(INLAND, BACK, -8)], tuple(off(BACK, 14)), (1112, 400), *[tuple(off(m, 10)) for m in np.arange(LEAVE, LEAVE - 90, -8)],
-                               (1120, 230), (900, 60), tuple(off(find(640, -92, 0, 5000) - 60, 10.5)), *[tuple(off(m, 10.5)) for m in np.arange(find(640, -92, 0, 5000) - 60, SALUTE + 130, -8)], tuple(off(SALUTE + 60, 9)), (-700, -260), (-1300, -100), (-1700, 60)])]).buffer(0)
+VENICE = unary_union([Polygon([(-2300, 250), (-2300, 1000), (-1700, 1180), (-900, 1260), (-250, 1120), (300, 830), tuple(off(INLAND + 40, EDGE)), *[tuple(off(m, EDGE)) for m in np.arange(INLAND, BACK, -8)], tuple(off(BACK, 14)), (1112, 400), *[tuple(off(m, 9)) for m in np.arange(LEAVE, LEAVE - 90, -8)],
+                               (1120, 230), (900, 60), tuple(off(find(640, -92, 0, 5000) - 60, EDGE)), *[tuple(off(m, EDGE)) for m in np.arange(find(640, -92, 0, 5000) - 60, SALUTE + 130, -8)], tuple(off(SALUTE + 60, EDGE)), (-700, -260), (-1300, -100), (-1700, 60)])]).buffer(0)
 DORSO = Polygon([(-1500, -60), (-1260, -330), (-900, -560), (-560, -560), (-300, -430), (-236, -388), (-250, -350), (-420, -330), (-800, -400), (-1000, -250), (-1040, 60)]).buffer(0)
 GIORGIO = Polygon([(150, -640), (180, -560), (330, -540), (430, -580), (440, -700), (300, -760), (180, -730)]).buffer(14)
-MURANO = unary_union([strip(G0 - 4, G1 + 4, -9, 95), strip(H1 - 4, H0 + 4, -9, 100)]).buffer(24).buffer(-24)
-GLASSRIO = LineString([tuple(np.array(p)) for p in [CROSS1[-1], *GLASS, CROSS2[0]]]).buffer(8.6).intersection(LineString([(1965, 822), *GLASS, (2520, 1180)]).buffer(9.5, cap_style=2))
+MURANO = unary_union([strip(G0 - 4, G1 + 4, -EDGE, 95), strip(H1 - 4, H0 + 4, -EDGE, 100)]).buffer(24).buffer(-24)
+GLASSRIO = LineString([tuple(np.array(p)) for p in [CROSS1[-1], *GLASS, CROSS2[0]]]).buffer(19 - EDGE).intersection(LineString([(1965, 822), *GLASS, (2520, 1180)]).buffer(19 - EDGE, cap_style=2))
 ISLA = unary_union([around([CROSS2[-1], *GARDEN], 64), Polygon([(3080, 1900), (3180, 1840), (3360, 1990), (3390, 2090), (3330, 2170), (3200, 2160), (3080, 2010)])]).buffer(18)
 GAPS = [cross(by['Ponte Longo'][0], 90, 200, 15), cross(by['Ponte Longo'][1], 200, 60, 12.5)]
 BURANO = Polygon([tuple(at(m)) for m in np.arange(BUR - 20, H_BUR + 480, 12)]).buffer(92).buffer(40).buffer(-40)
@@ -47,6 +47,9 @@ ARCH = [LineString([tuple(off(b['m'], -26)), tuple(off(b['m'], 26))]).buffer(b['
 WATER = unary_union([GRAND, *SMALL, *SIDE, GLASSRIO, *GAPS])
 TOWNS = unary_union([VENICE, DORSO, GIORGIO, MURANO, ISLA, BURANO]).difference(WATER).buffer(-.6).buffer(.6)
 LAND = unary_union([TOWNS, *[k.difference(unary_union(ARCH)) for k in CAUSE]])
+CORNER = find(640, -92, 0, 5000)
+QUAYS = [(0, RIALTO - 92, -1), (RIALTO + 92, CORNER - 40, 1), (G0 + 26, G1 - 26, -1), (H1 + 26, H0 - 26, -1), (BACK + 60, INLAND + 20, 1)] + [(a, b, sd) for a, b, sd, w in ALONG]      # where the water lies at the pavement's edge: from, to, side
+def wet(m, sd): return any(a <= m <= b and s == sd for a, b, s in QUAYS)
 if __name__ == '__main__':
     import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt, sys
     f, ax = plt.subplots(figsize=(17, 11)); ax.set_facecolor('#a9d3da')

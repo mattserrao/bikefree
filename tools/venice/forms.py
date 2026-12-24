@@ -5,7 +5,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from pittsburgh_kit import M, rgb
 from paris.street_kit import tint
-ISTRIA, ISTRIA2, MARBLE, BRICK, BRICK2, TILE, TILE2, LEAD, GLASS, LIT, IRON, WOOD, GOLD, ALGA = '#ece5d6', '#d6ccb8', '#f3ede1', '#b5694a', '#a35a40', '#c0714a', '#a85c3c', '#a9b3b8', '#2f3f49', '#ffd694', '#2c2f31', '#6b4a30', '#d9a93c', '#4d5a40'
+ISTRIA, ISTRIA2, MARBLE, BRICK, BRICK2, TILE, TILE2, LEAD, GLASS, LIT, IRON, WOOD, GOLD, ALGA = '#ece5d6', '#d6ccb8', '#f3ede1', '#b5694a', '#a35a40', '#c0714a', '#a85c3c', '#a9b3b8', '#2f3f49', '#ffc070', '#2c2f31', '#6b4a30', '#d9a93c', '#4d5a40'
 DEEP = -2.4
 
 

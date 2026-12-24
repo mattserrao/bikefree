@@ -63,7 +63,7 @@ def floors_wanted(F):
     F.clear(); q = squares(); road = LineString(L[(S > END - 300)]).buffer(3.45, cap_style=2); P = q['piazza'].difference(road); bands = [box(x - .45, -140, x + .45, 101) for x in np.arange(X0 + 6, X1, 14.2)] + [box(X0, y - .45, X1 + 30, y + .45) for y in (30, 52.5, 71.5, 94)]
     F.append((P, QUAY + .085, '#a49c90', ('#e6dfd0', bands))); F.append((q['burano'], TOP - .02, '#b8ab96', None))
     for a, b, l0, l1 in OPEN: F.append((strip(a, b, l0, l1), TOP - .01, '#b9ad98', None))
-OPEN = [(3870, MOLO - 40, -24, -7.9), (5120, 5150, -30, -7.9)]      # other bare places beside the pavement: from, to, left, right
+OPEN = [(MOLO - 62, MOLO - 40, -24, -8.7)]      # other bare places beside the pavement: from, to, left, right
 
 
 def lay():
@@ -94,7 +94,7 @@ def lay():
     n['far 1'] = row(far(0, RIALTO - 100, -(EDGE + 2 * GC) - .3), 1, PAL, wet=.12, y=TOP, seed=2, **kw)
     n['rialto w'] = row(pts(RIALTO - 90, RIALTO - 48, 13.5), -1, MIX, seed=3, **kw) + row([(-520, 830), (-420, 700), (-372, 612), (-330, 585)], 1, PAL, seed=4, wet=.2, **kw)
     n['rialto e'] = row(pts(RIALTO + 40, RIALTO + 104, -13.0), 1, MIX, seed=5, **kw) + row(pts(RIALTO + 60, RIALTO + 112, 13.5), -1, MIX, seed=6, **kw)
-    n['quay 2'] = row(pts(RIALTO + 96, 3860, -8.85), 1, MIX, seed=7, **kw); n['far 2'] = row(far(RIALTO + 118, 3330, EDGE + 2 * GC + .3), -1, PAL, seed=8, wet=.12, skip=(foot((-338, -347), (.1, 1), 92, 90, 6),), **kw)
+    n['quay 2'] = row(pts(RIALTO + 96, MOLO - 58, -8.85), 1, MIX, seed=7, **kw); n['far 2'] = row(far(RIALTO + 118, 3330, EDGE + 2 * GC + .3), -1, PAL, seed=8, wet=.12, skip=(foot((-338, -347), (.1, 1), 92, 90, 6),), **kw)
     # ---- the waterfront past the palace, the back canals, the Arsenal
     n['riva'] = row(pts(4204, 4600, -8.85), 1, ['ve_p2', 've_p7', 've_h6', 've_p1', 've_p8', 've_h2'], seed=9, **kw)
     n['inland'] = row(pts(4598, 5140, 8.85), -1, LANE + ['ve_p6'], seed=10, **kw) + row(pts(4590, 4760, -(EDGE + 11.2)), 1, LANE + ['ve_p8'], seed=11, wet=.1, **kw) + row(pts(4770, 5150, -8.85), 1, LANE + ['ve_p6'], seed=12, **kw) + row(pts(4876, 5136, EDGE + 12.2), -1, LANE + ['ve_p4'], seed=13, wet=.1, **kw) + row(pts(5262, 5400, 8.85), -1, LANE, seed=14, **kw) + row(pts(5270, 5400, -8.85), 1, LANE, seed=15, **kw)
@@ -138,7 +138,7 @@ def fill(SZ):
 
 def apply(S_, api):
     from .way import scene_xz
-    T = S_.setdefault('street', {'kit': 'models/venice/city.json', 'kits': ['models/venice/lagoon.json', 'models/venice/ways.json'], 'fade': True, 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': []}); lay(); api['put'], api['beside'] = put, beside
+    T = S_.setdefault('street', {'name': 'City houses', 'kit': 'models/venice/city.json', 'kits': ['models/venice/lagoon.json', 'models/venice/ways.json'], 'fade': True, 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': []}); lay(); api['put'], api['beside'] = put, beside
     W = json.load(open(os.path.join(plan.ROOT, 'tools/venice/pieces.json')))
     for n, p in W.items(): put(n, p, (0, 1), y=0)
     from . import life
@@ -151,7 +151,7 @@ def apply(S_, api):
 
 def walks():
     """the pavements' widths, left and right, by stretch"""
-    W = [(0, END + 9, 4.45, 4.45)]
+    W = [(0, END + 9, 5.25, 5.25)]
     def cut(a, b, l, r):
         nonlocal W; o = []
         for x, y, p, q in W:
@@ -161,6 +161,7 @@ def walks():
             if y > b: o.append((b, y, p, q))
         W = o
     k = lambda v: 5 * round(v / 5)
+    for a, b, sd in land.QUAYS: cut(k(a), k(b), *((land.EDGE - 4.2, None) if sd < 0 else (None, land.EDGE - 4.2)))
     cut(k(land.LEAVE - 20), k(land.G0), 2.35, 1.35); cut(k(land.G1), k(land.GI), 2.35, 1.35); cut(k(land.H_GI), k(land.H1), 2.35, 1.35); cut(k(land.H0), k(land.BACK + 20), 2.35, 1.35); cut(15070, 15325, 2.45, 2.45)
     for b in BR: cut(k(b['m'] - reach(b)), k(b['m'] + reach(b)), 1.25 if b['kind'] != 'causeway' else 1.25, 1.25)
     cut(k(find(X0 - 12, PY, 15000)), END + 9, 0, 0); return sorted(W)

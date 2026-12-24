@@ -84,13 +84,13 @@ def mass(W, D, H, seed):      # roofs behind the front rows, seen over them and 
         for y in np.arange(H - 2.6, 2, -3.2):
             for x in np.arange(-W / 2 + 1.6, W / 2 - 1, 3.1):
                 g = lamps(m, .22)
-                for z, s in ((-.04, 1), (D + .04, -1)): a, b = (x + .5, x - .5)[::s]; m.quad((a, y, z), (b, y, z), (b, y + 1.6, z), (a, y + 1.6, z), LIT if g else '#4a5558', g)
+                for z, s in ((-.04, 1), (D + .04, -1)): a, b = (x + .5, x - .5)[::s]; m.quad((a, y, z), (b, y, z), (b, y + 1.6, z), (a, y + 1.6, z), LIT if g else '#3f4b50', g); m.quad((a, y - .0, z), (b, y - .0, z), (b, y - .16, z), (a, y - .16, z), ISTRIA, both=True)
             for z in np.arange(1.6, D - 1, 3.4):
                 for s in (-1, 1): a, b = (z + .5, z - .5)[::s]; m.quad((s * (W / 2 + .04), y, a), (s * (W / 2 + .04), y, b), (s * (W / 2 + .04), y + 1.6, b), (s * (W / 2 + .04), y + 1.6, a), '#4a5558')
         roof(m, W, D, H, far); [chimney(m, x, z, H + .4, 2.4, True) for x, z in ((-W * .25, D * .3), (W * .3, D * .6))]
         return m
     return f
-for n, W, D, H in (('ve_m1', 18, 16, 13.5), ('ve_m2', 24, 14, 15.5), ('ve_m3', 14, 20, 12), ('ve_m4', 28, 18, 14.5)): thing(n, W, D, 1500)(mass(W, D, H, int(n[-1]) + 30))
+for n, W, D, H in (('ve_m1', 18, 16, 13), ('ve_m2', 24, 14, 14.5), ('ve_m3', 14, 20, 11.5), ('ve_m4', 28, 18, 13.5)): thing(n, W, D, 1500)(mass(W, D, H, int(n[-1]) + 30))
 
 
 # ---------------------------------------------------------------------------------------------------------------- Burano
@@ -115,6 +115,7 @@ def cottage(W, D, seed, floors, cols, shut='#2f5a40', dcol='#2f5a40', kind='s', 
                     m.box(x, yy - .36, -.3, 1.05, .2, .24, BRICK2); c = ['#e0405a', '#f07a90', '#f4e8e8', '#e8a02c', '#c23b8a'][m.R.integers(5)]
                     if far: m.box(x, yy - .18, -.3, 1.1, .22, .3, c)
                     else: [m.ball(x + e, yy - .08 + .05 * m.R.random(), -.32, .13 + .04 * m.R.random(), c if m.R.random() < .7 else '#5a7f3c', 5) for e in np.linspace(-.46, .46, 8)]
+        [window_side(m, s_, W, zz, yy, far, lamps(m, .2)) for s_ in (-1, 1) for zz in (D * .3, D * .72) for yy in np.arange(1.0 if False else 3.9, H - 1.6, 2.75)]; [(m.F(x - .6, x + .6, yy - .12, yy + 1.5, D + .03, w), m.quad((x - .42, yy, D + .06), (x + .42, yy, D + .06), (x + .42, yy + 1.36, D + .06), (x - .42, yy + 1.36, D + .06), '#3b4c55', 0, .4), m.quad((x - .6, yy - .12, D + .03), (x + .6, yy - .12, D + .03), (x + .6, yy + 1.5, D + .03), (x - .6, yy + 1.5, D + .03), w)) for x in X for yy in np.arange(1.0, H - 1.4, 2.8)]
         m.box(0, H - .16, D / 2, W + .2, .16, D + .2, w); roof(m, W, D, H, far, D * .16, .25, hip=False if W < D else True); chimney(m, W * .25, D * .3, H + .1, 2.0, far, col=['#e8d8c0', '#d8b8a0', '#c9d0c8'][seed % 3])
         if not far: m.lathe(-W / 2 + .12, .1, -.14, [(.055, 0), (.055, H - .4)], 5, '#c9ccc8'); [m.lathe(dx + s * 1.15, 0, -.42, [(.16, 0), (.23, .34), (.2, .36)], 8, BRICK) or [m.ball(dx + s * 1.15 + m.R.uniform(-.12, .12), .5 + .16 * k, -.42 + m.R.uniform(-.1, .1), .2, '#4f7a3a' if k < 2 else '#e0506a', 6) for k in range(3)] for s in (-1, 1)]
         return m
