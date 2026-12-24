@@ -4,7 +4,7 @@ from . import foss, way
 
 def apply(S, api):
     P, put, pinned, FIN, END = S['place'], api['put'], api['pinned'], api['FIN'], api['END']
-    S['mountainRoad']['guardwalls'] = [{**g, 'minRunM': 40} for g in S['mountainRoad']['guardwalls']]; P[:] = [q for q in P if q['asset'] != 'no_mur']
+    S['mountainRoad']['guardwalls'] = [{**g, 'minRunM': 40, 'footRock': True} for g in S['mountainRoad']['guardwalls']]; P[:] = [q for q in P if q['asset'] != 'no_mur']
     for c in S['raceDay']['crowd']:      # (clear of the red kilometre's arch)
         if c['name'] == 'Bispesvingen': c['toM'] = 18236
     t = S['mountainRoad']['tunnels'][0]; t.update(hewn={'lampM': 18, 'glow': .6, 'frame': '#74776f'}, rock=['#565b5b', '#626766', '#4d5252'])
@@ -12,6 +12,10 @@ def apply(S, api):
     P[:] = [q for q in P if not (q['asset'] == 'no_plattform')]
     P += [put('no_plattform', 18640, 'left', 17, rot=180, roadYM=-.5, clearM=6, keep=True, overRoad=True), put('no_plattform', 18935, 'left', 18, rot=170, roadYM=-.6, clearM=6, keep=True, overRoad=True)]
     for q in S['paving']: q['mesh'] = False; q['town'] = False
+    S['places']['none'] = S['places']['none'] + [[*way.at(60, 20.2), 6]]      # (a house whose porch stood at the kerb; python3 tools/drop_houses.py trollstigen)
+    for q in P:
+        if q['asset'] == 'no_stigbru': q['asset'] = 'tr_stigbru'
+    S['bridgeColors']['structure'] = '#474846'
     S['hairpinWalls'].update(minDropM=2.4, color='#5b605e', courses=True)
     S['andenes'].update(zones=[[0, 122]], frontM=7)      # (pavements in the station street only; past it the forecourts lay as torn slabs in the grass)
     S['places']['lanes'] = False

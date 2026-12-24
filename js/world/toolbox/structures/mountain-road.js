@@ -174,7 +174,7 @@ export class MountainRoad {
         if (depth < .2) continue;
         const fa = a.clone().addScaledVector(up, -depth + .06);
         m.makeBasis(x.clone().multiplyScalar(width + .14), up.clone().multiplyScalar(depth), f).setPosition(fa);
-        feet.push(m.clone()); footTints.push(.82 + rand() * .1);
+        feet.push(m.clone()); footTints.push((.82 + rand() * .1) * (c.footRock ? .5 : 1));
       }
     }
     if (!walls.length) return;
@@ -196,7 +196,7 @@ export class MountainRoad {
       this.disposables.push(geometry);
     };
     build(wbeam ? wBeamGeometry() : concrete ? new THREE.BoxGeometry(1, 1, 1).translate(0, .5, .5) : makeParapetGeometry(), walls, tints, wbeam ? 'W-beam guardrail' : concrete ? 'Concrete kerb walls' : 'Stone guardwalls');
-    if (feet.length) build(footBox, feet, footTints, wbeam ? 'W-beam guardrail posts' : 'Guardwall footings');
+    if (feet.length) build(footBox, feet, footTints, wbeam ? 'W-beam guardrail posts' : c.footRock ? 'Footing_crag' : 'Guardwall footings');      // ([trollstigen treatment] footRock: the engine draws the footing as the rock it stands on)
     this.disposables.push(material);
     this.guardwallCount = (this.guardwallCount || 0) + walls.length;
   }
