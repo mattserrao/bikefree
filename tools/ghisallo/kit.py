@@ -33,10 +33,10 @@ def hump(m, x0, x1, y, rz, ry, nx, seed, cols, low=0.):      # a clipped or shag
 
 def muretto(far):      # 3 m of dry-stone wall, .95 high
     m = M(5); L, H, W = 1.51, .95, .26
-    if far == 2: m.box(0, -.9, 0, 3.02, H + .9, .5, '#978e7c'); return m
-    for back in (False, True): stones(m, -L, L, -.9, H - .14, W if back else -W, 3 + back, h=.26 if not far else .5, w=.46 if not far else .9, back=back, moss=.45)
+    if far == 2: m.box(0, -2.2, 0, 3.02, H + 2.2, .5, '#978e7c'); return m
+    for back in (False, True): m.box(0, -2.2, 0, 2 * L, 2.0, 2 * W, '#7d7566'); stones(m, -L, L, -.3, H - .14, W if back else -W, 3 + back, h=.26 if not far else .5, w=.46 if not far else .9, back=back, moss=.45)
     R = np.random.default_rng(8); x = -L
-    while x < L - .01: e = min(L, x + R.uniform(.38, .62) * (1 + far)); e = L if L - e < .2 else e; m.box((x + e) / 2, H - .15, 0, e - x - .015, .15 + R.uniform(-.02, .02), .60, hexed(rgb(STONE[R.integers(6)]) * R.uniform(.92, 1.1))); x = e
+    while x < L - .01: e = min(L, x + R.uniform(.38, .62) * (1 + far)); e = L if L - e < .2 else e; m.box((x + e) / 2, H - .15, 0, e - x - .015, .15 + R.uniform(-.05, .05), .60, hexed((rgb(STONE[R.integers(6)]) * .62 + rgb(MOSS) * .22) * R.uniform(.82, 1.08))); x = e
     return m
 
 
@@ -45,9 +45,9 @@ def giardino(far, green=True):      # 3 m of a villa's garden wall: a stone foot
     for s in (-1, 1):
         for i in range(3 if far < 2 else 1):
             n = 3 if far < 2 else 1; a, b = -L + 2 * L * i / n, -L + 2 * L * (i + 1) / n; q = ((b, .5, s * W), (a, .5, s * W), (a, H, s * W), (b, H, s * W)); q = q if s < 0 else (q[1], q[0], q[3], q[2]); m.quad(*q, rgb(P[i]) * (1 if s < 0 else .9))
-    if far < 2: [stones(m, -L, L, -.9, .52, s * (W + .02), 21 + s, h=.35 if not far else .7, w=.6 if not far else 1.2, back=s > 0, moss=.3) for s in (-1, 1)]
+    if far < 2: [stones(m, -L, L, -.35, .52, s * (W + .02), 21 + s, h=.35 if not far else .7, w=.6 if not far else 1.2, back=s > 0, moss=.3) for s in (-1, 1)]
     else: m.box(0, -.9, 0, 2 * L, 1.42, 2 * W + .06, '#978e7c')
-    n = (11, 5, 1)[far]
+    m.box(0, -2.2, 0, 2 * L, 2.0, 2 * W, '#7d7566'); n = (11, 5, 1)[far]
     for i in range(n):
         a, b = -L + 2 * L * i / n, -L + 2 * L * (i + 1) / n; c = rgb(TILE[i % 4])
         for s in (-1, 1): q = ((b, H - .05, s * .34), (a, H - .05, s * .34), (a, H + .17, 0), (b, H + .17, 0)); q = q if s < 0 else (q[1], q[0], q[3], q[2]); m.quad(*q, c * (1.05 if i % 2 else .92)); m.quad(*[(x, y - .05, z) for x, y, z in q][::-1], c * .5)
@@ -56,7 +56,7 @@ def giardino(far, green=True):      # 3 m of a villa's garden wall: a stone foot
 
 
 def siepe(far):      # 3 m of clipped hedge
-    m = M(9); L = 1.51; n = (9, 5, 1)[far]; R = np.random.default_rng(4); H = 1.35; W = .42; ys = [-.5, .35, .85, 1.2, H] if far < 2 else [-.5, H]; J = R.uniform(-.05, .05, (n + 1, len(ys))); J[0], J[-1] = 0, 0
+    m = M(9); L = 1.51; n = (9, 5, 1)[far]; R = np.random.default_rng(4); H = 1.35; W = .42; ys = [-1.4, .35, .85, 1.2, H] if far < 2 else [-1.4, H]; J = R.uniform(-.05, .05, (n + 1, len(ys))); J[0], J[-1] = 0, 0
     for s in (-1, 1):
         for i in range(n):
             for j in range(len(ys) - 1):
@@ -67,20 +67,20 @@ def siepe(far):      # 3 m of clipped hedge
 
 def cancello(far):      # a villa's gate: two rendered piers with stone balls, the iron leaves shut
     m = M(10)
-    for x in (-1.75, 1.75): m.box(x, -.9, 0, .62, 3.1, .62, '#d6b47e'); m.box(x, -.9, 0, .70, 1.35, .70, '#9c9382'); m.box(x, 2.2, 0, .82, .16, .82, '#b5ab97'); m.ball(x, 2.62, 0, .27, '#b0a690', (12, 8, 5)[far])
+    for x in (-1.24, 1.24): m.box(x, -.2, 0, .62, 2.4, .62, '#d6b47e'); m.box(x, -2.2, 0, .70, 2.65, .70, '#9c9382'); m.box(x, 2.2, 0, .82, .16, .82, '#b5ab97'); m.ball(x, 2.62, 0, .27, '#b0a690', (12, 8, 5)[far])
     n = (13, 7, 0)[far]
-    for i in range(n): x = -1.36 + 2.72 * i / (n - 1); h = 1.75 + .35 * math.cos(x * 1.1); m.box(x, .1, 0, .035, h, .035, IRON); m.lathe(x, .1 + h, 0, [(.03, 0), (.001, .13)], 4, IRON)
-    for y in (.2, 1.0, 1.72): m.box(0, y, 0, 2.86, .05, .045, IRON) if far < 2 else None
-    if far == 2: m.quad((1.4, .1, 0), (-1.4, .1, 0), (-1.4, 1.9, 0), (1.4, 1.9, 0), '#4c5046', both=True)
+    for i in range(n): x = -.86 + 1.72 * i / (n - 1); h = 1.75 + .35 * math.cos(x * 1.1); m.box(x, .1, 0, .035, h, .035, IRON); m.lathe(x, .1 + h, 0, [(.03, 0), (.001, .13)], 4, IRON)
+    for y in (.2, 1.0, 1.72): m.box(0, y, 0, 1.86, .05, .045, IRON) if far < 2 else None
+    if far == 2: m.quad((.9, .1, 0), (-.9, .1, 0), (-.9, 1.9, 0), (.9, 1.9, 0), '#4c5046', both=True)
     return m
 
 
 def pilastro(far):      # where a wall begins or ends: a stone pier, its cap in two weathered slopes
     m = M(11)
-    if far == 2: m.box(0, -.9, 0, .78, 1.98, .84, '#a39a88'); return m
+    if far == 2: m.box(0, -2.2, 0, .78, 3.28, .84, '#a39a88'); return m
     for yaw in range(4):
         q = M(1); stones(q, -.36, .36, -.9, .92, -.36, 40 + yaw, h=.3, w=.42, depth=.04, moss=.25); c, s = [(1, 0), (0, 1), (-1, 0), (0, -1)][yaw]; T = lambda v: (v[0] * c + v[2] * s, v[1], -v[0] * s + v[2] * c); m.add([T(v) for v in q.V], [T(v) for v in q.N], np.array(q.C), q.I)
-    m.box(0, .92, 0, .88, .12, .88, '#b8ae9a'); m.lathe(0, 1.04, 0, [(.56, 0), (.02, .2)], 4, '#a89e8a'); return m
+    m.box(0, -2.2, 0, .70, 1.4, .70, '#7d7566'); m.box(0, .92, 0, .88, .12, .88, '#b8ae9a'); m.lathe(0, 1.04, 0, [(.56, 0), (.02, .2)], 4, '#a89e8a'); return m
 
 
 def barca(far):      # a mahogany launch on two trestles, half its side varnished, the pots beside it
@@ -202,11 +202,30 @@ def santuario(far):
     m.ball(TX, B1 + 3.2, TZ, .2, '#8a6a34', 8); m.box(TX, B1 + 3.3, TZ, .1, 1.5, .1, '#57524a'); m.box(TX, B1 + 4.2, TZ, .8, .1, .1, '#57524a'); return m
 
 
+def lampione(far):      # a lakeside lamp: a slim cast-iron post, dark green, one lantern
+    m = M(16); k = (8, 6, 4)[far]; G = '#26382f'; m.lathe(0, -.3, 0, [(.17, 0), (.17, .45), (.11, .52), (.09, .9), (.055, 1.0), (.045, 3.2), (.08, 3.26), (.04, 3.34)], k, G)
+    m.lathe(0, 3.34, 0, [(.10, 0), (.19, .42)], 4 if far else 6, '#ece2c4'); m.lathe(0, 3.76, 0, [(.24, 0), (.20, .05), (.05, .22), (.001, .34)], 6 if far < 2 else 4, G); return m
+
+
+def sagrato(far):
+    """The chapel's square, 58 m along the road (x) and 34 m deep (z): great worn slabs in courses, a paler band round them, a low wall with stone seats towards the lake (+z) and at both ends."""
+    m = M(17); X, Z = 29., 17.; R = np.random.default_rng(12); m.box(0, -2.4, 0, 2 * X, 2.36, 2 * Z, '#8d8371'); n = (24, 12, 1)[far]; TONE = ['#a39985', '#998f7c', '#ada38f', '#928876', '#a89d87']
+    for i in range(n):
+        z0, z1 = -Z + 1.2 + (2 * Z - 2.4) * i / n, -Z + 1.2 + (2 * Z - 2.4) * (i + 1) / n; x = -X + 1.2
+        while x < X - 1.25: e = min(X - 1.2, x + (R.uniform(1.5, 3.0) if far < 2 else 60) * (1 + far)); g = .025 if far < 2 else 0; m.quad((e - g, 0, z0 + g), (x + g, 0, z0 + g), (x + g, 0, z1 - g), (e - g, 0, z1 - g), rgb(TONE[R.integers(5)]) * R.uniform(.93, 1.06)); x = e
+    for a, b, c, d in ((-X, X, -Z, -Z + 1.2), (-X, X, Z - 1.2, Z), (-X, -X + 1.2, -Z + 1.2, Z - 1.2), (X - 1.2, X, -Z + 1.2, Z - 1.2)): m.quad((b, .004, c), (a, .004, c), (a, .004, d), (b, .004, d), '#c0b6a1')
+    def wall(x0, z0, x1, z1): L = math.hypot(x1 - x0, z1 - z0); yaw = -math.atan2(z1 - z0, x1 - x0); cx, cz = (x0 + x1) / 2, (z0 + z1) / 2; m.box(cx, -.6, cz, L, 1.32, .42, '#a59b87', yaw); m.box(cx, .72, cz, L + .1, .14, .62, '#c4baa5', yaw)
+    wall(-X + .3, Z - .3, X - .3, Z - .3); wall(-X + .3, Z - .3, -X + .3, 2); wall(X - .3, Z - .3, X - .3, 2)
+    for x in (-X + .3, -14.5, 0, 14.5, X - .3): m.box(x, -.6, Z - .3, .8, 1.62, .8, '#b3a994'); m.box(x, 1.02, Z - .3, .96, .14, .96, '#c9bfa9'); m.ball(x, 1.36, Z - .3, .24, '#b8ae98', (10, 7, 5)[far])
+    for x in (-22, -7.3, 7.3, 22): m.box(x, 0, Z - 1.35, 2.4, .42, .5, '#b3a994'); m.box(x, .42, Z - 1.35, 2.6, .1, .62, '#c9bfa9')
+    return m
+
+
 def pack(m):
     V, N, C = np.array(m.V), np.array(m.N, float), np.array(m.C); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; I = np.array(m.I); q = V[I] * SCALE; assert np.abs(q).max() < 32000; return {'position': b64(np.round(q).astype('<i2')), 'normal': b64(np.round(N[I] * 127).astype('i1')), 'color': b64(np.clip(C[I], 0, 255).astype('u1')), 'triangles': len(I) // 3}
 
 
-KIT = {'gh_santuario': santuario, 'gh_secco_muretto': muretto, 'gh_giardino_muretto': giardino, 'gh_siepe_muretto': siepe, 'gh_cancello_muretto': cancello, 'gh_pilastro': pilastro, 'gh_barca': barca, 'gh_castagne': castagne, 'gh_bici': bici}
+KIT = {'gh_santuario': santuario, 'gh_secco_muretto': muretto, 'gh_giardino_muretto': giardino, 'gh_siepe_muretto': siepe, 'gh_cancello_muretto': cancello, 'gh_pilastro': pilastro, 'gh_barca': barca, 'gh_castagne': castagne, 'gh_bici': bici, 'gh_lampione': lampione, 'gh_sagrato': sagrato}
 
 if __name__ == '__main__':
     A = {}

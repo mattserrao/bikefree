@@ -133,4 +133,4 @@ Object.assign(ENGINE_ROUTES.apostles, { green: .80, trees: { mulga0: 'pefko', mu
 Object.assign(ENGINE_ROUTES.ghisallo, { green: .95,
   look: { label: 'October gold, mist on the lake', cleared: true, sun: [15, 236], sky: 'low-fair', exp: .50, key: .172, haze: 1.45, sat: 1.07, con: 1.04, mist: 2.1, mistH: 30, clean: .6, fill: 1.55, shade: .7, veg: [.96, .86, .84], lo: [.96, .985, 1.06], hi: [1.07, 1, .91] },
   lake: { water: '#2a5f70', shallow: '#4a7a78', gain: 1.15, mirror: .7 },
-  ground: { ...ENGINE_ROUTES.ghisallo.ground, wood: '#6b5524', steep0: 1.0, steep1: 1.5, crowns: { colors: ['#465322', '#7c6426', '#93531f', '#566028'], fromM: 850, sizeM: 13, steep: 1 } } });
+  ground: { ...ENGINE_ROUTES.ghisallo.ground, wood: '#6b5524', rock: '#6f6b5f', rock2: '#57564b', stain: .85, steep0: 1.15, steep1: 1.75, crowns: { colors: ['#3d4a22', '#66522a', '#7c4722', '#4a5228'], fromM: 850, sizeM: 13, steep: 1 } } });
