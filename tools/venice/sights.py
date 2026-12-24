@@ -1,6 +1,6 @@
 """The famous things, a little larger than life: St Mark's basilica and bell tower, the Doge's palace, the Bridge of Sighs, the clock tower, the arcades of the square, the two columns, the Salute, San Giorgio, the Arsenal's gate, the Rialto; Burano's leaning tower. Drawn freely, fronts along −z."""
 from .forms import *
-from .houses import thing, WHITE, lamps, window_side
+from .houses import thing, WHITE, lamps, window_side, THINGS
 PINK, PINK2, MOSAIC, BLUE = '#e6c0a8', '#f1e2d2', '#d8a540', '#2f5fa8'
 
 
@@ -117,7 +117,7 @@ def ducale(far):
         m.box(0, H, -.05, W + .5, .6, .8, ISTRIA)
         c = round(W / (2.4 if far else 1.6))
         for i in range(c): x = -w + W * (i + .5) / c; m.lathe(x, H + .6, .1, [(.45, 0), (.5, .7), (.2, 1.2), (.32, 1.6), (.02, 2.6)] if not far else [(.6, 0), (.02, 2.4)], 4 if far else 6, MARBLE)
-    front(W); m.turned(lambda: front(D), W / 2, D / 2, -90)
+    front(W); m.turned(lambda: front(D), W / 2, D / 2, -90); m.turned(lambda: front(D), -W / 2, D / 2, 90)
     for x, z in ((W / 2, 0), (-W / 2, 0), (W / 2, D)): m.lathe(x, 0, z, [(.8, 0), (.8, H + 2), (.2, H + 6)], 8, MARBLE)
     m.paint(lambda: None); roof(m, W - 4, D - 4, H + .4, True, 5); return m
 
@@ -129,7 +129,7 @@ def sospiri(far):
     for s in (-1, 1):
         def side():
             A = [(-w / 2 * math.cos(t), y0 + 2.6 * math.sin(t)) for t in np.linspace(0, math.pi, n)]; T = [(x, y0 + 7.0) for x, _ in A]; m.band(A, T, 0, MARBLE, 0); m.band(A, [(x * 1.0, y + .5) for x, y in A], -.3, ISTRIA2, -.3)
-            for x in (-3.0, 3.0): m.box(x, y0 + 4.0, -.08, 2.3, 2.1, .1, '#46535a'); not far and [m.box(x + e, y0 + 4.0, -.18, .09, 2.1, .1, ISTRIA) for e in np.linspace(-1.1, 1.1, 8)] and [m.box(x, y0 + 4.0 + e, -.18, 2.3, .09, .1, ISTRIA) for e in (0, .7, 1.4, 2.05)]
+            for x in (-3.0, 3.0): m.box(x, y0 + 4.0, -.08, 2.3, 2.1, .1, '#ffbf72', glow=.62); not far and [m.box(x + e, y0 + 4.0, -.18, .09, 2.1, .1, ISTRIA) for e in np.linspace(-1.1, 1.1, 8)] and [m.box(x, y0 + 4.0 + e, -.18, 2.3, .09, .1, ISTRIA) for e in (0, .7, 1.4, 2.05)]
             for x in (-6.2, -4.6, -1.4, 1.4, 4.6, 6.2): m.box(x, y0 + 2.7, -.2, .5, 4.2, .4, ISTRIA)
             m.box(0, y0 + 6.7, -.25, w + .4, .6, .7, ISTRIA); H = [(a, y0 + 7.2 + b * .36) for a, b in head('r', w, n)]; m.poly(H, -.1, MARBLE); m.band(H, [(a * 1.03, b + .35) for a, b in H], -.3, ISTRIA); not far and (m.lathe(0, y0 + 8.3, -.15, [(1.0, 0), (.9, .2)], 12, ISTRIA, axis=(0, 0, -1)), [m.lathe(x, y0 + 7.6 + .7 * (1 - abs(x) / 6), -.3, [(.35, 0), (.5, .4), (.2, .8)], 6, MARBLE) for x in (-6, -3, 3, 6)])
         m.turned(side, 0, s * 2.1, 0 if s < 0 else 180)
@@ -194,7 +194,7 @@ def salute(far):
     octa(R0, 0, 21, C)
     for i in range(8):      # the chapels' fronts: a great arched window each, a pediment
         def bay():
-            h = 0 if i else 0; w = 13.5; m.box(0, y, .6, w + 2.2, 16.2, 4.4, C); s = 9.4; A = outline('r', 0, y + 4.8, y + s, 7.6, 5 if far else 14); m.poly(A, -1.66, '#5a6a74', .12, .4); m.band(A, outline('r', 0, y + 4.8, y + s, 7.6, 5 if far else 14, .6), -1.9, ISTRIA2)
+            h = 0 if i else 0; w = 13.5; m.box(0, y, .6, w + 2.2, 16.2, 4.4, C); s = 9.4; A = outline('r', 0, y + 4.8, y + s, 7.6, 5 if far else 14); m.poly(A, -1.66, '#ffc07a', .62); m.band(A, outline('r', 0, y + 4.8, y + s, 7.6, 5 if far else 14, .6), -1.9, ISTRIA2)
             if not far: [m.box(e, y + 4.8, -1.78, .22, 7.6 if abs(e) < 1 else 6.6, .12, ISTRIA) for e in (-1.4, 1.4)]; m.box(0, y + s, -1.78, 7.6, .22, .12, ISTRIA); [m.lathe(e, y, -1.9, [(.7, 0), (.55, .5), (.5, 13.2), (.85, 14.2)], 9, C) for e in (-7.2, -5.2, 5.2, 7.2)]
             m.box(0, y + 14.4, -.6, w + 3.6, 1.5, 3.6, ISTRIA); a = (w + 3.6) / 2; m.add([(-a, y + 15.9, -2.3), (a, y + 15.9, -2.3), (0, y + 20.4, -2.3)], [(0, 0, -1)] * 3, rgb(C), [0, 2, 1]); [m.quad((q * a, y + 15.9, -2.5), (0, y + 20.8, -2.5), (0, y + 20.8, 1.8), (q * a, y + 15.9, 1.8), ISTRIA2, both=True) for q in (-1, 1)]
             [angel(m, e, y + 16 if e else y + 20.6, -1.8, .8, C) for e in (-a + .8, 0, a - .8)]
@@ -213,7 +213,7 @@ def salute(far):
         for sg in (-1, 1): m.add([O + U * q + np.array((0, h, 0)) + t * sg * .85 for q, h in Q], [t * sg] * len(Q), rgb(ISTRIA), [k for j in range(1, len(Q) - 1) for k in ((0, j, j + 1) if sg > 0 else (0, j + 1, j))])
         for (q0, h0), (q1, h1) in zip(Q[1:], Q[2:]): m.quad(O + U * q0 + (0, h0, 0) - t * .85, O + U * q0 + (0, h0, 0) + t * .85, O + U * q1 + (0, h1, 0) + t * .85, O + U * q1 + (0, h1, 0) - t * .85, C, both=True)
         if not far: m.lathe(*(O + U * (r + 6.6) + (0, 24.6, 0) - t * .95), [(1.9, 0), (1.9, 1.9), (.4, 1.95)], 14, C, axis=t); angel(m, *(O + U * (r + 7.0) + (0, 26.6, 0)), .8, C)
-        a = i * math.pi / 8; c, s = math.sin(a), -math.cos(a); t = np.array((-s, 0, c)); U = np.array((c, 0, s)); p = lambda e, h: O + U * (r * 1.006) + t * e + np.array((0, h, 0)); m.quad(p(-1.4, 26), p(1.4, 26), p(1.4, 33.6), p(-1.4, 33.6), '#55656f', .1, .4, both=True)
+        a = i * math.pi / 8; c, s = math.sin(a), -math.cos(a); t = np.array((-s, 0, c)); U = np.array((c, 0, s)); p = lambda e, h: O + U * (r * 1.006) + t * e + np.array((0, h, 0)); m.quad(p(-1.4, 26), p(1.4, 26), p(1.4, 33.6), p(-1.4, 33.6), '#ffc888', .5, 0, both=True)
     dome(m, cx, 38.4, cz, 17.0, far, 17.5, '#9fb0b4', 24, lantern=False, cross_=False); y = 55.4; m.lathe(cx, y, cz, [(4.2, 0), (4.4, .8), (3.2, 1.0), (3.1, 6.6), (4.0, 7.2), (3.9, 7.8), (3.0, 9.6), (.9, 11.2), (.6, 13)], 10 if far else 20, ISTRIA); angel(m, cx, y + 13, cz, 1.2, ISTRIA)
     m.lathe(cx, 0, cz + 36, [(13, 0), (13, 23), (13.6, 23.4), (12, 24)], 10 if far else 28, C); m.lathe(cx, 24, cz + 36, [(9.6, 0), (9.6, 6.5), (10.4, 7), (9.8, 7.6)], 10 if far else 28, C); dome(m, cx, 31.6, cz + 36, 9.6, far, 10.4, '#9fb0b4', 16); m.box(cx, 0, cz + 24, 24, 22, 16, C)
     for q in (-1, 1): x = cx + q * 17; m.box(x, 0, cz + 38, 6.4, 38, 6.4, C); [m.poly(outline('r', x + e, 32, 35.4, 1.5, 3 if far else 8), cz + 34.7, '#4a555c') for e in (-1.4, 1.4)]; m.box(x, 38, cz + 38, 7.4, .9, 7.4, ISTRIA); dome(m, x, 39.4, cz + 38, 3.0, far, 4.2, '#9fb0b4', 8, lantern=False, onion=True)
@@ -280,6 +280,8 @@ def rialto(far):
             [m.box(q * 6.7, 0, -.15, .9, 11.6, .5, ISTRIA) for q in (-1, 1)]; [m.quad((*a_, 4.3), (*a_, 0), (*b_, 0), (*b_, 4.3), '#d8ccb6', .05, both=True) for a_, b_ in zip(A, A[1:])]
             if not far: m.lathe(0, 9.6, -.3, [(.05, 0), (.34, .15), (.4, .75), (.1, .95)], 8, '#ffe2ae', .95); lion(m, 0, 13.1, -.6, .55, GOLD)
         m.turned(ps, 0, z, 0 if k < 0 else 180, f0)
+        def bay(): A = outline('r', 0, 0, 2.7, 2.5, 4 if far else 10); m.poly(A, -.04, '#ffb860', .9); m.band(A, outline('r', 0, 0, 2.7, 2.5, 4 if far else 10, .3), -.16, MARBLE); far or ([m.box(q, 0, -.1, .08, 3.9, .06, '#5a3c26') for q in (-.42, .42)], m.box(0, 0, -.4, 2.3, .8, .6, '#5a3c26'), [m.box(e, .8, -.4, .3, .25 + .3 * m.R.random(), .3, c, glow=.3) for e, c in zip(np.arange(-.9, 1, .36), ['#c9543a', '#e2b04a', '#4f8a8a', '#d98aa0', '#7a9a58', '#e8dcc0'])], [m.box(q * 1.86, 0, -.12, .34, 5.0, .26, ISTRIA) for q in (-1, 1)])
+        [m.turned(bay, s * 4.56, z / 2, 90 if s > 0 else -90, f0) for s in (-1, 1)]
     return m
 thing('ri_ponte', 0, 0, 3000)(rialto)
 @thing('sm_ala', 21, 12, 2200)
@@ -293,3 +295,7 @@ def ala(far):      # the square's west gate: one tall arch the road goes through
 def buchurch(far):      # Burano's church beside its tower: a plain rose front with a white pediment
     m = V(111); W, D, H = 15, 28, 11; m.box(0, -.5, D / 2, W, H + .5, D, '#e0a898'); [m.box(x, 0, -.1, 1.0, H, .5, ISTRIA) for x in (-7, -3.4, 3.4, 7)]; m.box(0, H, -.1, W + .8, .8, 1.0, ISTRIA); a = W / 2 + .4; m.add([(-a, H + .8, -.3), (a, H + .8, -.3), (0, H + 5.2, -.3)], [(0, 0, -1)] * 3, rgb('#ead0c0'), [0, 2, 1])
     [m.quad((q * a, H + .8, -.6), (0, H + 5.6, -.6), (0, H + 5.6, D), (q * a, H + .8, D), ISTRIA2 if False else TILE, both=True) for q in (-1, 1)]; door(m, 0, 2.6, 5, far, col='#4a6a5a'); m.poly([(1.3 * math.cos(t), 8.6 + 1.3 * math.sin(t)) for t in np.linspace(0, 6.283, 17)[:-1]], -.2, '#4a555c', .1, .4); [window(m, x, 4.6, 7.4, 1.2, far, 'r') for x in (-5.2, 5.2)]; m.box(0, H + 5.4, -.3, .2, 2, .2, GOLD); m.box(0, H + 6.6, -.3, 1.1, .2, .2, GOLD); return m
+
+# ---- the great sights stand in light at night: lamps at their feet (they go out with the city's: kit glow is the lamps')
+for _n, _k, _h in (('sa_salute', .46, 34), ('gi_chiesa', .42, 24), ('gi_campanile', .40, 40), ('sm_campanile', .40, 46), ('sm_basilica', .34, 18), ('sm_ducale', .20, 12), ('sm_arcade', .20, 10), ('sm_clock', .28, 16), ('sm_colonna', .34, 9), ('sm_colonna2', .34, 9), ('sm_sospiri', .26, 14), ('ar_gate', .24, 10), ('ri_ponte', .10, 12)):
+    THINGS[_n] = (lambda f, k, h: lambda far: f(far).flood(k, h))(THINGS[_n], _k, _h)

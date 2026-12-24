@@ -56,12 +56,14 @@ def shore(geom, near, step=3):      # the part of an outline inside `near`, as l
 X0, X1, PY = -182, 48, 62      # St Mark's Square from its west end to the basilica, the road's line through it
 PIAZZA = Polygon([(X0, 24), (X0, 100), (X1, 100), (X1, 31), (69, 24), (69, -113), (143.2, -113), *[tuple(off(m, -8.7)) for m in np.arange(find(139, -140, 2500, 4400), find(-44, -140, 2500, 4400), -5)], (-44, -127.5), (-14, -127.5), (-14, 24)]).buffer(0)
 MOLO = find(28, -140, 2500, 4400)
+SAL = (-405, -352); CAMPO = Polygon([(-592, -375), (-592, -300), (-230, -300), (-230, -430), (-592, -430)]).intersection(land.DORSO.buffer(-1.0))
 def squares():
     p = (3352, 2796); BP = Polygon([(3300, 2745), (3300, 2850), (3460, 2850), (3460, 2801), tuple(off(find(3440, 2790, 9500) - 4, 8.0)), *[tuple(off(m, 8.0)) for m in np.arange(find(3440, 2790, 9500), find(3380, 2660, 9500), 6)]]).buffer(0)
     return {'piazza': PIAZZA, 'burano': BP}
 def floors_wanted(F):
     F.clear(); q = squares(); road = LineString(L[(S > END - 300)]).buffer(3.45, cap_style=2); P = q['piazza'].difference(road); bands = [box(x - .45, -140, x + .45, 101) for x in np.arange(X0 + 6, X1, 14.2)] + [box(X0, y - .45, X1 + 30, y + .45) for y in (30, 52.5, 71.5, 94)]
     fine = [box(x - .035, -140, x + .035, 101) for x in np.arange(X0, 144, 2.37)] + [box(X0, y - .035, 144, y + .035) for y in np.arange(-139, 100, 1.9)]; F.append((P, QUAY + .085, '#aba292', ('#e6dfd0', bands, fine))); F.append((q['burano'], TOP - .02, '#b8ab96', None))
+    F.append((CAMPO, TOP - .03, '#b3a994', ('#d8d0bf', [box(x - .4, -440, x + .4, -290) for x in range(-590, -230, 18)], [box(-600, y - .04, -220, y + .04) for y in range(-430, -300, 3)])))
     for a, b, l0, l1 in OPEN: F.append((strip(a, b, l0, l1), TOP - .01, '#b9ad98', None))
 _AR = next(b['m'] for b in BR if b['name'].endswith('Arsenale')); OPEN = [(_AR - 32, _AR - 9.2, -42, -8.7), (_AR + 9.2, _AR + 26, -42, -8.7)]      # other bare places beside the pavement: from, to, left, right
 
@@ -75,9 +77,9 @@ def lay():
     def sight(a, p, f, W, D, grow=0, **o): put(a, p, f, **o); reserve(foot(p, f, W, D, grow))
     reserve(PIAZZA); reserve(squares()['burano'].buffer(-.5))
     b = next(q for q in BR if q['kind'] == 'rialto'); u = way(b['m']); put('ri_ponte', at(b['m']), -u, y=QUAY + .02); reserve(LineString([tuple(at(m)) for m in np.arange(b['m'] - 74, b['m'] + 75, 4)]).buffer(11.6, cap_style=2))
-    sight('sa_salute', (-338, -347), (.10, 1), 78, 86, y=TOP - .1); sight('gi_chiesa', (268, -566), (-.05, 1), 36, 62); sight('gi_campanile', (318, -640), (0, 1), 12, 12)
+    sight('sa_salute', SAL, (.10, 1), 98, 100, y=TOP - .1, scale=1.25); reserve(CAMPO); sight('gi_chiesa', (268, -566), (-.05, 1), 36, 62); sight('gi_campanile', (318, -640), (0, 1), 12, 12)
     sight('sm_basilica', (X1 + .3, 62), (-1, 0), 62, 59, y=TOP - .1); sight('sm_campanile', (0, 2), (0, 1), 17, 17, y=TOP - .1); sight('sm_ducale', (106, -114), (0, -1), 74, 64, y=TOP - .1)
-    r = next(q for q in BR if q['name'] == 'Ponte dei Sospiri'); q = off(r['m'], -58); u = way(r['m']); put('sm_sospiri', q, -np.array((-u[1], u[0])), y=TOP - .4)
+    r = next(q for q in BR if q['name'] == 'Ponte dei Sospiri'); q = off(r['m'], -44); u = way(r['m']); put('sm_sospiri', q, -np.array((-u[1], u[0])), y=TOP - .4, scale=1.3)
     sight('sm_clock', (12, 100.5), (0, -1), 26, 9, y=TOP - .1); sight('ve_p5', (69.5, 4), (-1, 0), 26, 17, paint='#ffffff', y=TOP - .1); sight('ve_p3', (70, -30), (-1, 0), 17, 14, paint='#fff6ea', y=TOP - .1)
     for x in (-16 - 14 - 28 * k for k in range(5)): sight('sm_arcade', (x, 100.5), (0, -1), 28, 12, y=TOP - .1)
     for x in (-37 - 28 * k for k in range(5)): sight('sm_arcade', (x, 23.5), (0, 1), 28, 12, y=TOP - .1)
@@ -94,7 +96,7 @@ def lay():
     n['far 1'] = row(far(0, RIALTO - 100, -(EDGE + 2 * GC) - .3), 1, PAL, wet=.12, y=TOP, seed=2, **kw)
     n['rialto w'] = row(pts(RIALTO - 90, RIALTO - 48, 13.5), -1, MIX, seed=3, **kw) + row([(-520, 830), (-420, 700), (-372, 612), (-330, 585)], 1, PAL, seed=4, wet=.2, **kw)
     n['rialto e'] = row(pts(RIALTO + 40, RIALTO + 104, -13.0), 1, MIX, seed=5, **kw) + row(pts(RIALTO + 60, RIALTO + 112, 13.5), -1, MIX, seed=6, **kw)
-    n['quay 2'] = row(pts(RIALTO + 96, find(-46, -140, 2500, 4400), -8.85), 1, MIX, seed=7, **kw); n['far 2'] = row(far(RIALTO + 118, 3330, EDGE + 2 * GC + .3), -1, PAL, seed=8, wet=.12, skip=(foot((-338, -347), (.1, 1), 92, 90, 6),), **kw)
+    n['quay 2'] = row(pts(RIALTO + 96, find(-46, -140, 2500, 4400), -8.85), 1, MIX, seed=7, **kw); n['far 2'] = row(far(RIALTO + 118, 3420, EDGE + 2 * GC + .3), -1, PAL, seed=8, wet=.12, **kw)
     # ---- the waterfront past the palace, the back canals, the Arsenal
     n['riva'] = row(pts(4204, 4600, -8.85), 1, ['ve_p2', 've_p7', 've_h6', 've_p1', 've_p8', 've_h2'], seed=9, **kw)
     n['inland'] = row(pts(4598, 5140, 8.85), -1, LANE + ['ve_p6'], seed=10, **kw) + row(pts(4590, 4760, -(EDGE + 11.2)), 1, LANE + ['ve_p8'], seed=11, wet=.1, **kw) + row(pts(4770, 5150, -8.85), 1, LANE + ['ve_p6'], seed=12, **kw) + row(pts(4876, 5136, EDGE + 12.2), -1, LANE + ['ve_p4'], seed=13, wet=.1, **kw) + row(pts(5262, 5400, 8.85), -1, LANE, seed=14, **kw) + row(pts(5270, 5400, -8.85), 1, LANE, seed=15, **kw)
@@ -107,7 +109,7 @@ def lay():
     for i, (x, y, sd, w) in enumerate(land.ALONG):
         if 8450 < x < 10600: n['burano'] += row(pts(x - 6, y + 6, sd * (EDGE + 2 * w + .25)), -sd, BUR, seed=20 + i, wet=.1, **kb)
     # ---- home: the north quay, the canal, the lanes to the square
-    n['home'] = row(pts(13720, 14235, -8.85), 1, MIX, seed=40, **kw) + row(pts(14240, 14990, 8.85), -1, LANE + ['ve_p6'], seed=41, **kw) + row(pts(14636, 14960, -(EDGE + 10.2)), 1, LANE + ['ve_p4'], seed=42, wet=.1, **kw) + row(pts(14240, 14640, -8.85), 1, LANE, seed=43, **kw) + row(pts(15060, 15334, 6.15), -1, LANE, seed=44, road=5.0, **kw) + row(pts(15060, 15334, -6.15), 1, LANE, seed=45, road=5.0, **kw)
+    n['home'] = row(pts(13720, 14235, -8.85), 1, MIX, seed=40, **kw) + row(pts(14240, 14990, 8.85), -1, LANE + ['ve_p6'], seed=41, **kw) + row(pts(14991, 15060, 9.4), -1, LANE, seed=46, **kw) + row(pts(14962, 15060, -9.4), 1, LANE, seed=47, **kw) + row(pts(14636, 14960, -(EDGE + 10.2)), 1, LANE + ['ve_p4'], seed=42, wet=.1, **kw) + row(pts(14240, 14640, -8.85), 1, LANE, seed=43, **kw) + row(pts(15060, 15334, 6.15), -1, LANE, seed=44, road=5.0, **kw) + row(pts(15060, 15334, -6.15), 1, LANE, seed=45, road=5.0, **kw)
     # ---- the small canals' own banks, then roofs over the rest of the land
     for i, g in enumerate(land.SMALL):
         for l in shore(land.TOWNS.boundary, g.buffer(1.5).intersection(ROAD.buffer(230))):
@@ -140,7 +142,7 @@ def fill(SZ):
                 if not near[names[0][0] == 'b'].contains(Point(*p)): continue
                 m = find(*p); u = way(m); a = math.atan2(u[1], u[0]) + rr.choice((0, math.pi / 2, math.pi)); f = np.array((math.cos(a), math.sin(a))); d = ROAD.distance(Point(*p))
                 if names[0][:4] == 've_m' and d > 90 and rr.random() < .2: continue
-                for q in rr.sample(names, len(names)):
+                for q in ((rr.sample(['ve_h1', 've_h4', 've_h5', 've_h3'], 4) if names[0][:4] == 've_m' and d < 48 else []) + rr.sample(names, len(names))):
                     g = foot(p, f, *SZ[q])
                     if clear(g, 17, .002): put(q, p, f, paint=rr.choice(cols)); G.add(g); k += 1; break
     return k

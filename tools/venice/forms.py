@@ -16,6 +16,8 @@ class V(M):
     def grad(s, a, b, c, d, lo, hi, glow=0, up=0):      # a wall darker at its foot; up: how much light it takes from the lamps below it
         i = len(s.C); s.quad(a, b, c, d, hi, glow); s.C[i] = rgb(lo); s.C[i + 1] = rgb(lo)
         if up: s.K[i] = s.K[i + 1] = (round(255 * up), 0, 0, 0); s.K[i + 2] = s.K[i + 3] = (round(255 * up * .22), 0, 0, 0)
+    def flood(s, k, h):      # lit from lamps at its foot: k at the ground, less by e every h metres up
+        s.K = [(round(255 * k * math.exp(-max(0, v[1]) / h)), *q[1:]) if q[0] == 0 else q for v, q in zip(s.V, s.K)]; return s
     def poly(s, P, z, col, glow=0, gloss=0):      # a flat shape that looks along −z
         n = len(P); c = np.mean(P, 0); P = list(P) if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(P, [*P[1:], P[0]])) > 0 else list(P)[::-1]; s.add([(c[0], c[1], z)] + [(x, y, z) for x, y in P], [(0, 0, -1)] * (n + 1), np.array([rgb(tint(col, 1.06))] + [rgb(tint(col, .70 + .22 * (y - min(q[1] for q in P)) / (max(q[1] for q in P) - min(q[1] for q in P) + 1e-6))) for _, y in P]) if glow > .25 else rgb(col), [k for i in range(n) for k in (0, 1 + (i + 1) % n, 1 + i)], glow, gloss)
     def band(s, P, Q, z, col, z2=None, glow=0):      # between two outlines of as many points

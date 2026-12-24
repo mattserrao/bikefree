@@ -86,6 +86,17 @@ def stand(api):
     from .city import PY, X0, X1
     for x in (X0 + 178, X0 + 178): pass
     for y in (43, 62.0001, 81): put('ba_gonfalon', (30, y + (0 if y != 62.0001 else 12)), (-1, 0), y=TOP - .1) if y != 62.0001 else None
+    # ---- the Piazzetta and the campo before the Salute: lamps, benches, tables; the Arsenal's yard and Burano's last corner
+    for x in (20, 41, 62):
+        for y in (-104, -80, -56, -32, -8): put('la_lamp', (x, y), (0, -1), y=TOP - .1)
+    for i in range(7): put('st_cafe' if i % 2 else 'st_bench', (66.2, -100 + 14 * i), (-1, 0), y=TOP - .1, foot=True, paint='#7a1f2e')
+    for x in range(-575, -250, 27): put('la_lamp', (x, -336 if x < -420 else -341), (0, 1), y=TOP - .1)
+    for i, x in enumerate(range(-570, -470, 17)): put(['st_oleander', 'st_cafe', 'st_bench'][i % 3], (x, -352), (0, 1), y=TOP - .1, foot=True, paint='#f0e6d0')
+    ar = next(b['m'] for b in BR if b['name'].endswith('Arsenale'))
+    for e, d, k in ((-13, -12, 'la_lamp'), (-13, -24, 'la_lamp'), (13, -12, 'la_lamp'), (13, -24, 'la_lamp'), (-17, -14, 'st_crates'), (-22, -20, 'st_oleander'), (-27, -13, 'st_cafe'), (-18, -28, 'st_bench'), (17, -16, 'st_oleander'), (21, -24, 'st_cafe'), (18, -30, 'st_crates')): beside(k, ar + e, d, 'road', foot=True, paint='#c9543a' if k == 'st_cafe' else None)
+    for m in np.arange(10506, 10570, 6.5):
+        for sd in (-1, 1): k = R.choice(['st_oleander', 'st_pots', 'st_cafe', 'st_crates', 'st_bench', 'st_oleander']); bridged(m, -9) or beside(k, m, sd * (10.6 + 3.4 * (int(m) % 2)), 'road', foot=True, paint=R.choice(['#f0e6d0', '#c9543a', '#2f7a7a']) if k == 'st_cafe' else None)
+    for m, d in ((10512, 19), (10528, -19), (10543, 18), (10520, -24)): beside('lg_nets', m, d, 'road', turn=12, y=TOP - .1)
     spots = []
     def free(p, r): return all(math.dist(p, q) > r + s for q, s in spots)
     for i in range(9):
@@ -122,7 +133,13 @@ def apply(S, api):
     # ---- people: walkers by stretch, a crowd at the start, along the regatta's quay and in the square
     z = lambda a, b, n, **o: {'fromM': m(a), 'toM': min(END_, m(b)), 'per100': n, **o}; QU = [1.0, 1.9]; HO = [1.2, 3.0]
     S['streetPeople'] = {'seed': 1204, 'smooth': True, 'kerbM': .5, 'look': {'shirts': ['#f2efe6', '#c9543a', '#2f5a8a', '#e2b04a', '#d9c3a0', '#7a9ab0', '#e8b0a0', '#3f6a5a', '#f4f1ea', '#a83a4a'], 'pants': ['#2c3446', '#8b7a5c', '#e4dccb', '#4a5060', '#3c3f45'], 'sleeves': .45, 'skirts': .3, 'jackets': .2, 'caps': .06, 'packs': .08},
-        'zones': [z(150, RIALTO - 100, 7, side='right', walk=HO), z(150, RIALTO - 100, 3, side='left', walk=QU), z(RIALTO + 100, 3950, 7, side='left', walk=HO), z(RIALTO + 100, 4120, 3, side='right', walk=QU), z(4240, 4570, 8, side='left', walk=HO), z(4600, 5140, 6, side='right', walk=HO), z(4770, 5140, 4, side='left', walk=HO), z(6380, 7070, 7, side='right', walk=HO), z(8450, 10500, 8, side='right', walk=HO), z(8470, 10480, 5, side='left', walk=HO), z(12010, 12690, 6, side='right', walk=HO), z(14260, 15050, 7, side='right', walk=HO), z(14260, 15050, 4, side='left', walk=HO), z(15080, 15300, 7, walk=[.7, 1.5])]}
+        'zones': [z(150, RIALTO - 100, 12, side='right', walk=HO), z(150, RIALTO - 100, 5, side='left', walk=QU), z(RIALTO + 100, 3950, 12, side='left', walk=HO), z(RIALTO + 100, 4120, 5, side='right', walk=QU), z(4240, 4570, 14, side='left', walk=HO), z(4600, 5140, 10, side='right', walk=HO), z(4770, 5140, 7, side='left', walk=HO), z(6380, 7070, 12, side='right', walk=HO), z(8450, 10500, 14, side='right', walk=HO), z(8470, 10480, 8, side='left', walk=HO), z(12010, 12690, 10, side='right', walk=HO), z(14260, 15050, 12, side='right', walk=HO), z(14260, 15050, 7, side='left', walk=HO), z(15080, 15300, 12, walk=[.7, 1.5])]}
+    from .way import scene_xz
+    H = []; crowd = lambda x, y, n, r, clips=('look', 'phone', 'chat', 'idle', 'chat'): [H.append((x + r * math.sqrt(R.random()) * math.cos(t), y + r * math.sqrt(R.random()) * math.sin(t), R.uniform(-3.1, 3.1), R.choice(clips))) for t in [R.uniform(0, 6.28) for _ in range(n)]]
+    for x, y, n in ((30, -70, 7), (52, -40, 6), (30, -20, 6), (28, -112, 6), (55, -92, 5), (-60, 36, 6), (-110, 36, 5), (-150, 90, 5), (-90, 88, 6), (-20, 90, 5), (-540, -338, 6), (-490, -340, 6), (-420, -338, 7), (3362, 2790, 7), (3390, 2820, 6), (3420, 2805, 6)): crowd(x, y, n, 9)
+    ar = next(b['m'] for b in BR if b['name'].endswith('Arsenale')); [crowd(*off(ar + e, d), 4, 4) for e, d in ((-20, -16), (18, -20), (-22, -26))]; [crowd(*off(q, d), 3, 2.5) for q, d in ((10510, 12), (10525, -13), (10545, 13), (8335, 9), (8180, 7.2))]
+    def spot(x, y, a, c): q = scene_xz(x, y); return {'x': round(float(q[0]), 2), 'z': round(float(q[1]), 2), 'y': round(TOP - .06, 2), 'yaw': round(a, 2), 'clip': c}
+    S['streetPeople']['here'] = [spot(*q) for q in H]
     from italy_scenes import race
     C = [(4, 131, .8, 2, .9, 'Partenza'), (13740, 14021, .55, 2, .9, 'Fondamenta'), (15362, 15537, .9, 2, .97, 'Piazza San Marco')]
     S['raceDay'] = {**race(END_ - 60, END_, [(m(a), min(END_, m(b)), p, r, c, n) for a, b, p, r, c, n in C], words=['LAGUNA', 'BURANO', 'SAN MARCO', 'VAI VAI', 'DUCA'], seed=1204, heli=False), 'barriers': [{'fromM': 0, 'toM': m(140)}, {'fromM': m(15350), 'toM': END_}], 'kmToGo': [10, 5, 3], 'paint': [], 'spray': False, 'ownLook': True, 'cheers': ['DAI DAI DAI', 'VAI!', 'FORZA!', 'ANDIAMO!']}

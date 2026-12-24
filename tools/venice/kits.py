@@ -20,5 +20,5 @@ if __name__ == '__main__':
     T, R, F, G = houses.THINGS, houses.REACH, houses.FOOT, houses.GLOW; town = [n for n in T if n[:3] in ('ve_', 'sm_', 'sa_', 'gi_', 'ar_', 'ri_')]; pick = lambda D, L: {n: D[n] for n in L if n in D}
     for name, L, note in (('city', town, "Venice's palaces, houses and sights: tools/venice/"), ('lagoon', [n for n in T if n not in town], "Venice's boats, posts and street things, Burano: tools/venice/")): write(name, pick(T, L), note, pick(R, L), pick(F, L), pick(G, L))
     from venice import ways
-    A, reach = ways.build(); write('ways', A, "Venice's quays, bridges and causeway, laid along the road: tools/venice/ways.py", reach, {n: 0 for n in A}, {})
-    json.dump({n: [round(v, 2) for v in p] for n, p in ways.PIECES.items() if n in A}, open(os.path.join(ROOT, 'tools/venice/pieces.json'), 'w'), separators=(',', ':'))
+    A, reach = ways.build(); A = {'wy_' + n: q for n, q in A.items()}; reach = {'wy_' + n: q for n, q in reach.items()} if isinstance(reach, dict) else reach; write('ways', A, "Venice's quays, bridges and causeway, laid along the road: tools/venice/ways.py", reach, {n: 0 for n in A}, {})
+    json.dump({n: [round(v, 2) for v in p] for n, p in (('wy_' + k, v) for k, v in ways.PIECES.items()) if n in A}, open(os.path.join(ROOT, 'tools/venice/pieces.json'), 'w'), separators=(',', ':'))
