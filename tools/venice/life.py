@@ -65,6 +65,8 @@ def stand(api):
                 k = R.choices(['st_cafe', 'st_oleander', 'st_pots', 'st_market', 'st_bench', 'st_crates', None], [3, 3, 4, 1 if not 8400 < m < 10600 else .4, 1, 2 if 4500 < m < 11000 else .4, 4])[0]
                 if k: beside(k, m, sd * (7.0 if k in ('st_cafe', 'st_market') else 8.2), 'road', paint=R.choice(['#f0e6d0', '#c9543a', '#2f7a7a', '#e2b04a', '#f0e6d0']) if k in ('st_cafe', 'st_market') else None, foot=True)
             m += R.uniform(5, 13)
+    for m0, m1 in ((8322, 8352), (10640, 10668)):      # the landing between the vines and the bridge
+        for i, m in enumerate(np.arange(m0, m1, 5.2)): bridged(m, -6) or beside(['st_oleander', 'st_pots', 'st_oleander', 'st_cafe', 'st_bench'][i % 5], m, 10.4 if i % 5 != 3 else 11.5, 'road', foot=True, paint='#f0e6d0' if i % 5 == 3 else None)
     beside('fi_lacemaker', 8566, 7.4, 'road', turn=-24, foot=True, scale=1.12); beside('st_pots', 8569, 8.1, 'road')
     # ---- the lagoon: channel marks, huts on stilts with their nets, reeds and wading flamingos
     def lagoon(a, b, sd, d, k, step, **o):

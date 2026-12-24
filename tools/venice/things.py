@@ -281,3 +281,30 @@ from .sights import lion      # noqa: E402
 def bench(far): m = V(371); [m.box(x, 0, 0, .3, .42, .5, ISTRIA2) for x in (-.8, .8)]; m.box(0, .42, 0, 2.2, .12, .56, ISTRIA); return m
 @thing('st_crates', reach=200, foot=.7)
 def crates(far): m = V(372); [m.box(x, y, z, .8, .42, .5, c) for x, y, z, c in ((-.5, 0, 0, '#c9743a'), (.4, 0, .1, '#3f7a8a'), (-.1, .42, .05, '#d9b04a'))]; m.lathe(1.2, 0, .1, [(.4, 0), (.42, .2), (.15, .24)], 8, '#3f6a4a'); m.ball(1.2, .3, .1, .13, '#e8803a', 6); return m
+
+
+# ---- the garden island: vines in rows, a flowering edge, the monks' cloister
+@thing('gd_vine', reach=520)
+def vine(far):      # ten metres of a row, along x: posts, wire, leaves in the first gold of the year, dark grapes
+    m = V(380); R = m.R; [m.rod((x, 0, 0), (x, 1.75, 0), .05, .045, 4, '#7a6248') for x in (-5, 0, 5)]
+    for i in range(9 if far else 30):
+        x = -5 + 10 * (i + .5) / (9 if far else 30); m.ball(x, 1.12 + .3 * R.random(), R.uniform(-.1, .1), .62 if far else R.uniform(.34, .48), ['#6f8a3a', '#8a9a40', '#5a7a34', '#a89a3a'][R.integers(4)], 5, sy=.9)
+    if not far: [m.ball(R.uniform(-4.8, 4.8), R.uniform(.62, .95), s * .3, .1, '#4a2a5a', 4, sy=1.6) for s in (-1, 1) for _ in range(9)]; [m.rod((x, 0, 0), (x + .08, .8, 0), .045, .035, 4, '#5a4632') for x in np.arange(-4.4, 5, 1.1)]
+    return m
+@thing('gd_bed', reach=300)
+def bed(far):      # six metres of lavender and roses along the pavement
+    m = V(381); R = m.R; n = 8 if far else 26
+    for i in range(n): x = -3 + 6 * (i + .5) / n; m.ball(x, .22, R.uniform(-.22, .22), .42 if far else .30, tint('#66804a', .85 + .3 * R.random()), 5)
+    for i in range(n * (1 if far else 4)): x, z = R.uniform(-3, 3), R.uniform(-.42, .42); m.ball(x, .52 + .2 * R.random(), z, .16 if far else .085, ['#8a6ac0', '#a58ad8', '#7a5ab4', '#f09ab0', '#f6e6ea'][R.integers(5)], 4)
+    return m
+@thing('gd_convento', 46, 34, 1800)
+def convento(far):      # the cloister: a long arcade of white stone, a plain rose church front in its middle, a tower behind
+    m = V(382); W, D, H = 46, 30, 6.2; n = 11; p = W / n; ro = '#d99a80'; m.box(0, -.5, D / 2 + 2, W, H + .5, D - 4, ro)
+    for i in range(n):
+        x = -W / 2 + (i + .5) * p
+        if abs(x) < 5: continue
+        k = 4 if far else 8; A = outline('r', x, 0, 2.6, p * .74, k); T = [(x - p / 2, 0)] + [(x - p / 2 + p * j / (len(A) - 3), 4.7) for j in range(len(A) - 2)] + [(x + p / 2, 0)]; m.band(A, T, 0, ISTRIA, 0); m.poly(A, 2.0, '#8a6a58', .06); [m.quad((*a, 2.0), (*a, 0), (*b, 0), (*b, 2.0), '#e4d2bc', both=True) for a, b in zip(A, A[1:])]; far or m.lathe(x - p / 2, 0, -.1, [(.3, 0), (.24, .25), (.22, 2.5), (.34, 2.8)], 7, MARBLE)
+    m.F(-W / 2, W / 2, 4.7, H, 0, ro); m.box(0, 4.6, -.1, W, .3, .4, ISTRIA); m.quad((W / 2 + .4, H - .1, -.6), (-W / 2 - .4, H - .1, -.6), (-W / 2 - .4, H + 2.6, 7), (W / 2 + .4, H + 2.6, 7), TILE, both=True); m.quad((W / 2 + .4, H + 2.6, 7), (-W / 2 - .4, H + 2.6, 7), (-W / 2 - .4, H - .1, 14), (W / 2 + .4, H - .1, 14), TILE, both=True)
+    C = 9.6; h = 12.4; m.box(0, 0, 14, C, h, 29, '#e6b8a0'); m.box(0, h, -.3, C + .7, .6, 1.0, ISTRIA); a = C / 2 + .4; m.add([(-a, h + .6, -.6), (a, h + .6, -.6), (0, h + 4, -.6)], [(0, 0, -1)] * 3, rgb('#f0dccc'), [0, 2, 1]); [m.quad((q * a, h + .6, -.8), (0, h + 4.3, -.8), (0, h + 4.3, 28), (q * a, h + .6, 28), TILE, both=True) for q in (-1, 1)]
+    [m.box(x, 0, -.7, .8, h, .5, ISTRIA) for x in (-4.4, 4.4)]; m.turned(lambda: (door(m, 0, 2.2, 4.4, far, col='#5a4030'), m.poly([(1.1 * math.cos(t), 8.6 + 1.1 * math.sin(t)) for t in np.linspace(0, 6.283, 17)[:-1]], -.12, '#4a555c', .1, .4)), z=-.55)
+    m.box(9.5, 0, 19, 4.6, 23, 4.6, '#cf8a70'); [m.box(9.5 + x, 17.4, 19 + z, 1.5 if x == 0 else .1, 3.6, .1 if x == 0 else 1.5, '#3a3230') for x, z in ((0, -2.32), (0, 2.32), (-2.32, 0), (2.32, 0))]; m.box(9.5, 22.4, 19, 5.4, .7, 5.4, ISTRIA); m.lathe(9.5, 23.1, 19, [(3.3, 0, TILE), (.12, 6.4, TILE), (.05, 8.4, GOLD)], 4 if far else 8, TILE); return m

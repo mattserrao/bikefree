@@ -126,7 +126,7 @@ def floors():
 def aprons():
     """the ground between the pavement and whatever comes next, where no house and no square lies: paved in the towns, grass on the garden island"""
     from . import city; city.lay(); houses = [g for L_ in city.G.c.values() for g in L_]; tree = city.STRtree(houses); n = 0
-    band = ROAD.buffer(34, cap_style=2).difference(ROAD.buffer(8.55, cap_style=2)).intersection(unary_union([land.TOWNS, land.WEDGE]).buffer(-.7)); taken = unary_union([houses[i].buffer(.02) for i in sorted(set(tree.query(band)))] + [strip_ for strip_ in (Polygon(f[0].exterior) if f[0].geom_type == 'Polygon' else f[0] for f in FLOORS)]); ramps_ = unary_union([LineString([tuple(at(m)) for m in np.arange(b['m'] - reach(b), b['m'] + reach(b) + 1, 4)]).buffer(8.95, cap_style=2) for b in BR]); band = band.difference(taken).difference(ramps_).simplify(.15)
+    band = ROAD.buffer(34, cap_style=2).difference(ROAD.buffer(8.55, cap_style=2)).intersection(unary_union([land.TOWNS.difference(land.ISLA.difference(ROAD.buffer(13))), land.WEDGE]).buffer(-.7)).union(land.WEDGE.difference(ROAD.buffer(5.8, cap_style=2)).buffer(0)); taken = unary_union([houses[i].buffer(.02) for i in sorted(set(tree.query(band)))] + [strip_ for strip_ in (Polygon(f[0].exterior) if f[0].geom_type == 'Polygon' else f[0] for f in FLOORS)]); ramps_ = unary_union([LineString([tuple(at(m)) for m in np.arange(b['m'] - reach(b), b['m'] + reach(b) + 1, 4)]).buffer(8.95, cap_style=2) for b in BR]); band = band.difference(taken).difference(ramps_).simplify(.15)
     x0, y0, x1, y1 = band.bounds
     for i in range(int(x0 // 110), int(x1 // 110) + 1):
         for j in range(int(y0 // 110), int(y1 // 110) + 1):

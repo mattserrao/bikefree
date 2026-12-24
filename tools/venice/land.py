@@ -31,7 +31,7 @@ SIDE = [strip(a, b, *sorted((sd * EDGE, sd * (EDGE + 2 * w)))) for a, b, sd, w i
 # ---- the islands
 def around(P, r): return LineString(P).buffer(r)
 far = lambda P: Polygon(P).buffer(30).buffer(-30)
-WEDGE = Polygon([tuple(off(m, -4.0)) for m in np.arange(LEAVE - 66, LEAVE + 8, 4)] + [tuple(off(m, -4.0)) for m in np.arange(BACK - 6, BACK + 96, 4)]).buffer(0)      # the green point between the way out and the way home
+WEDGE = Polygon([tuple(off(m, -4.0)) for m in np.arange(LEAVE - 66, LEAVE + 72, 4)] + [tuple(off(m, -4.0)) for m in np.arange(BACK - 70, BACK + 96, 4)]).buffer(0)      # the green point between the way out and the way home
 VENICE = unary_union([Polygon([(-2300, 250), (-2300, 1000), (-1700, 1180), (-900, 1260), (-250, 1120), (300, 830), tuple(off(INLAND + 40, EDGE)), *[tuple(off(m, EDGE)) for m in np.arange(INLAND, BACK + 60, -8)], tuple(off(BACK + 60, -4)), tuple(off(LEAVE - 60, -4)), tuple(off(LEAVE - 60, 9)),
                                (1090, 250), (900, 60), tuple(off(find(640, -92, 0, 5000) - 60, EDGE)), *[tuple(off(m, EDGE)) for m in np.arange(find(640, -92, 0, 5000) - 60, SALUTE + 130, -8)], tuple(off(SALUTE + 60, EDGE)), (-700, -260), (-1300, -100), (-1700, 60)]).buffer(0), strip(LEAVE - 70, LEAVE + 6, -5, EDGE), strip(BACK - 6, BACK + 70, -5, EDGE), WEDGE])
 DORSO = Polygon([(-1500, -60), (-1260, -330), (-900, -560), (-560, -560), (-300, -430), (-236, -388), (-250, -350), (-420, -330), (-800, -400), (-1000, -250), (-1040, 60)]).buffer(0)
