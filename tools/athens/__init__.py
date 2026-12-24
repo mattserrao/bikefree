@@ -3,13 +3,14 @@ road.py (surface, kerbs, the avenue's two carriageways, side streets) · city.py
 life.py (lamps, standing traffic, people, small finds, torches) · light.py (gold to blue hour). Models: kit.py → models/athens/street.json, sights_kit.py → models/athens/sights.json; then tools/pack_kit.py. Side streets: python3 tools/city_lap.py athens → junctions.json"""
 import importlib
 
+RODE = 6371008.8 / 6378137      # (the app counts a ride's metres on a sphere of 6,371,009 m and lays the world out on one of 6,378,137: 47 m apart at the end of this ride. All metres here are those ridden)
 PARTS = ('road', 'city', 'sights', 'country', 'life', 'light')
 
 
 def lap():
     """the ride in the engine's metres (tools/city_lap.py), and spot(m, right): [lat, lon] beside it"""
     from city_lap import city
-    M = city('athens').Lap(); M.geo = M.ll; M.spot = lambda m, right=0: M.ll(*M.off(m, right)); return M
+    M = city('athens').Lap(); M.D = M.D * RODE; M.end = float(M.D[-1]); M.geo = M.ll; M.spot = lambda m, right=0: M.ll(*M.off(m, right)); return M
 
 
 def dress(S, api):

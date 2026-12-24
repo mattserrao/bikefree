@@ -125,7 +125,7 @@ export function planSettlement(config, route, index, landscape, buildings = []) 
         const f = roadFrame(route, index, s + ds, side * (lat + dl)); if (!taken(f.position)) { at = f; free = true; break; }
       }
       const { position: p, forward } = at;
-      if (landscape.bridgeAt(p.x, p.z, 10) || shoreAt(p.x, p.z) < 2 || !free) { poles.push(null); continue; }
+      if (landscape.bridgeAt(p.x, p.z, 10) || shoreAt(p.x, p.z) < 2 || !free || poleCfg.gaps?.some(([a, b]) => s >= a && s <= b)) { poles.push(null); continue; }   // ([km18 treatment] gaps: no line across a sight)
       poles.push({ x: p.x, y: landscape.heightAt(p.x, p.z) - .3, z: p.z, rot: Math.atan2(forward.x, forward.z) });
     }
     // [route polish 1] by houses and fields only: a line through wild country adds nothing (owner, 17 Dec)

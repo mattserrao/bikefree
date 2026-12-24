@@ -1158,17 +1158,20 @@ export class World {
    *  draws back (its view wideDeg wider), swings slowly round the rider towards a landmark and looks up to its top (topM over its foot), then comes back behind. The rider is held above the foot of the frame, clear of the
    *  app's panels: that sets how far it may look up. → the metres it draws back (lockedChase holds the camera that far). */
   _glance(rider, pos, look, step, fov) {
-    const G = this._gl ||= { a: 0, up: 0, back: 0, wide: 0, list: this.route.scene.glances.map((g) => { if (g.upDeg) return g; const at = this.proj.toLocal(g.lat, g.lon); return { ...g, at, y: (this.terrain.heightAt(at.x, at.z) ?? rider.y) + (g.topM ?? 30) }; }) }, s = this.s || 0, T = this.route.total; let a = 0, up = 0, back = 0, wide = 0;
+    const G = this._gl ||= { a: 0, up: 0, back: 0, wide: 0, rise: 0, list: this.route.scene.glances.map((g) => { if (g.upDeg) return g; const at = this.proj.toLocal(g.lat, g.lon); return { ...g, at, y: (this.terrain.heightAt(at.x, at.z) ?? rider.y) + (g.topM ?? 30) }; }) }, s = this.s || 0, T = this.route.total; let a = 0, up = 0, back = 0, wide = 0, rise = 0;
     const hd = Math.hypot(look.x - pos.x, look.z - pos.z), p0 = Math.atan2(look.y - pos.y, hd), D0 = Math.hypot(pos.x - rider.x, pos.z - rider.z), tan = Math.tan(fov * Math.PI / 360);
     for (const g of G.list) {
       const L = ((g.toM - g.fromM) % T + T) % T, d = ((s - g.fromM) % T + T) % T; if (d >= L) continue; const t = Math.min(1, d / (g.easeM ?? 60), (L - d) / (g.outM ?? g.easeM ?? 60)), w = t * t * t * (t * (t * 6 - 15) + 10), max = (g.maxDeg ?? 30) * Math.PI / 180;
       if (g.upDeg) { if (up || a) continue; back = (g.backM ?? 0) * w; up = Math.max(0, Math.min(g.upDeg * Math.PI / 180, Math.atan(.5 * tan) - Math.atan2(pos.y - rider.y, D0 + back - .9) - p0)) * w; continue; }
-      let q = Math.atan2(g.at.z - rider.z, g.at.x - rider.x) - Math.atan2(look.z - pos.z, look.x - pos.x); q = Math.atan2(Math.sin(q), Math.cos(q)); a = Math.max(-max, Math.min(max, q)) * w; back = (g.backM ?? 6) * w; wide = (g.wideDeg ?? 0) * w;
+      let q = Math.atan2(g.at.z - rider.z, g.at.x - rider.x) - Math.atan2(look.z - pos.z, look.x - pos.x); q = Math.atan2(Math.sin(q), Math.cos(q)); a = Math.max(-max, Math.min(max, q)) * w; back = (g.backM ?? 6) * w; wide = (g.wideDeg ?? 0) * w; rise = (g.riseM ?? 0) * w;
       const want = Math.atan2(g.y - pos.y, Math.hypot(g.at.x - rider.x, g.at.z - rider.z) + D0) - Math.atan(.86 * tan), most = Math.atan(.44 * tan) - Math.atan2(pos.y - rider.y, D0 + back - .9); up = Math.max(0, Math.min(want, most) - p0) * w;
     }
-    const k = this._camInit && step > 0 ? 1 - Math.exp(-step * 1.8) : 1; for (const [n, v] of [['a', a], ['up', up], ['back', back], ['wide', wide]]) G[n] += (v - G[n]) * k; if (Math.abs(G.a) < 1e-4 && G.up < 1e-4 && G.back < 1e-3) return 0;
+    const k = this._camInit && step > 0 ? 1 - Math.exp(-step * 1.8) : 1; for (const [n, v] of [['a', a], ['up', up], ['back', back], ['wide', wide], ['rise', rise]]) G[n] += (v - G[n]) * k; if (Math.abs(G.a) < 1e-4 && G.up < 1e-4 && G.back < 1e-3) return 0;
     const c = Math.cos(G.a), n = Math.sin(G.a), r = 1 + G.back / (D0 || 1); for (const o of [pos, look]) { const x = o.x - rider.x, z = o.z - rider.z; o.x = rider.x + x * c - z * n; o.z = rider.z + x * n + z * c; }
-    pos.x = rider.x + (pos.x - rider.x) * r; pos.z = rider.z + (pos.z - rider.z) * r; look.y = pos.y + Math.tan(p0 + G.up) * Math.hypot(look.x - pos.x, look.z - pos.z); return G.back;
+    pos.x = rider.x + (pos.x - rider.x) * r; pos.z = rider.z + (pos.z - rider.z) * r; look.y = pos.y + Math.tan(p0 + G.up) * Math.hypot(look.x - pos.x, look.z - pos.z);
+    // [km18 treatment, 24 Dec 2026] riseM: it climbs too, so that it looks over a balustrade into a valley; the rider stays in the lower part of the frame
+    if (G.rise > 1e-3) { pos.y += G.rise; const p1 = Math.atan2(rider.y + .9 - pos.y, Math.hypot(pos.x - rider.x, pos.z - rider.z)) + Math.atan(.38 * tan); look.y = pos.y + Math.tan(Math.min(p0 + G.up, p1)) * Math.hypot(look.x - pos.x, look.z - pos.z); }
+    return G.back;
   }
 
   // The one camera: chase, behind and above the rider (the drone, scenic, side and eye views were retired).

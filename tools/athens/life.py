@@ -1,7 +1,7 @@
 """[athens treatment, 24 Dec 2026] The city's streets and who is in them: lamps, the planted strip, traffic that stands (owner, 24 Dec: "Standing only"): queues at red on the far carriageway, cars at the kerb, a rank of yellow taxis; people out for the
 race; kiosks, cafés, shelters; the finds; torches down the last street, the flame in the stadium."""
 import math
-from athens import lap
+from athens import RODE, lap
 from athens.country import YARDS
 from athens.road import CROSS, FAR, MESO, OPEN, WALK, at, divided, kerb, walk
 
@@ -114,13 +114,13 @@ def apply(S, api):
     lev = round(float(M.y(41990)) + .02, 2)
     for s, l in ((41926, 15.5),):
         for sd in (1, -1): items.append({'asset': 'floga', 'atM': s, 'side': name[sd], 'lat': l, 'r': .5, 'foot': False})
-    p = M.at(42000) + M.dir(42000) * 196; items.append({'asset': 'floga', 'atM': 42140, 'side': 'right', 'lat': 12, 'r': .5, 'xz': [round(float(v), 2) for v in p], 'yaw': 0, 'y': lev - .1, 'scale': 1.7, 'foot': False})
+    p = M.at(42000 * RODE) + M.dir(42000 * RODE) * 196; items.append({'asset': 'floga', 'atM': 42140, 'side': 'right', 'lat': 12, 'r': .5, 'xz': [round(float(v), 2) for v in p], 'yaw': 0, 'y': lev - .1, 'scale': 1.7, 'foot': False})
     for s in range(41960, 42130, 24): [items.append({'asset': 'dada', 'atM': s, 'side': name[sd], 'lat': 9.6, 'r': .5, 'foot': False}) for sd in (1, -1)]
     for q in items:      # (further out than the stone is level with the pavement a thing would stand on the ground below it)
         s, sd = q['atM'], -1 if q['side'] == 'left' else 1
         if 'y' not in q and 'xz' not in q and s > 29000 and q['lat'] > (WALK[1] if sd < 0 and divided(s) else kerb(s, sd) + walk(s, sd)) + 1 and q['asset'] not in ('kagkela', 'sinema', 'megaron', 'pyrgos', 'thyrorio', 'dromeas', 'floga'): q['y'] = round(float(M.y(s)) + .27, 2)
     # ---- the stadium lit: floodlights behind the tiers, a lamp of iron every sixteen metres round the rim, oil lamps along the middle tier (metres in from its mouth, and to the right)
-    o, u, r = M.at(42000), M.dir(42000), M.right(42000)
+    o, u, r = M.at(42000 * RODE), M.dir(42000 * RODE), M.right(42000 * RODE)
     def stad(asset, a, l, h, yaw=0, k=1): p = o + u * a + r * l; items.append({'asset': asset, 'atM': 42060, 'side': 'right', 'lat': 9, 'r': .1, 'xz': [round(float(v), 2) for v in p], 'yaw': round(yaw, 1), 'y': round(94.62 + h, 2), 'scale': k, 'foot': False})
     turn = math.degrees(math.atan2(-u[0], -u[1]))
     for a, l in ((34, -57), (34, 59), (150, -57), (150, 59)): stad('provoleas', a, l, 9, turn + (90 if l > 0 else -90))
