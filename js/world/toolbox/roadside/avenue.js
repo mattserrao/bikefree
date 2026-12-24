@@ -11,6 +11,7 @@
 //
 //   const a = new Avenue(parent, landscape, route, index, cfg, { buildings, low })     a.topAt(s, lat) → y | null · a.profile(s) · a.sites (crossings, for signals) · a.dispose()
 //
+//               "tactile": 1 [tokyo treatment, 24 Dec 2026] (with one) the pavements keep the slabs and the yellow line for the blind that a Japanese street has, whatever lies beyond them
 //               "apartM": m [sydney treatment, 23 Dec 2026] (with one) a road that passes this much higher or lower cuts nothing out of this one: a lap that rides under its own bridge
 //               "openEnd": 1 [sydney treatment] (with smooth) a street that ends where the ride ends, not a lap that closes: its last 10 m keep their way (they were drawn together into one point, a wedge of paving across the road)
 // Laid at the road's own height (the ground is 0.6 m lower). At a bend the strips meet along the line half way between the two legs: each piece of surface is
@@ -96,7 +97,7 @@ export function surfaceMaterial(cfg) {
       { vec2 w = vAw.xz; float fine = 1. - smoothstep(.02, .09, fwidth(w.x) + fwidth(w.y)); vec3 c;
         if (vK < .5) c = avAsphalt(w, uAv[0], fine);
         else if (vK < 1.5) { vec2 g = mat2(.8, .6, -.6, .8) * w / .4; float id = hw21(floor(g)); c = uAv[1] * (.93 + .12 * id) * (1. - .2 * avJ(g, .02)); c *= .94 + .1 * vn2(w * .5);
-          float t = ${cfg.snow || cfg.summer ? '0.' : '1.'} * smoothstep(1.05, 1.08, vL) * (1. - smoothstep(1.35, 1.38, vL)); float bump = smoothstep(.36, .2, length(fract(w * 9.) - .5)) * fine; c = mix(c, vec3(.62, .47, .13) * (.82 + .3 * bump), t); }
+          float t = ${cfg.snow || cfg.summer && !cfg.tactile ? '0.' : '1.'} * smoothstep(1.05, 1.08, vL) * (1. - smoothstep(1.35, 1.38, vL)); float bump = smoothstep(.36, .2, length(fract(w * 9.) - .5)) * fine; c = mix(c, vec3(.62, .47, .13) * (.82 + .3 * bump), t); }
         else if (vK < 2.5) c = uAv[2] * (.9 + .18 * vn2(w * 3.));
         else if (vK > 5.5) c = vec3(.1, .115, .13);
         else if (vK > 4.5) { float g = vn2(w * 31.), rake = sin((w.x * .8 + w.y * .6) * 21. + 2. * vn2(w * .3)); c = uAv[5] * (.86 + .26 * vn2(w * .5)) * (1. + ((g - .5) * .55 + rake * .06) * fine); }
@@ -200,7 +201,7 @@ export class Avenue {
         if (rail) { strip(ha - .08, hb - .08, ha - .08, hb - .08, KIND.kerb, -.05, .42, 0, 0, -.05, .42); strip(ha - .08, hb - .08, ha + .3, hb + .3, KIND.lawn, .47, .45); strip(ha - .08, hb - .08, ha - .08, hb - .08, KIND.lawn, .42, .47); strip(ha + .3, hb + .3, ha + .3, hb + .3, KIND.kerb, -1.4, .45); for (const y of [.68, .9, 1.14]) strip(ha + .1, hb + .1, ha + .1, hb + .1, KIND.steel, y, y + .07);
           const x = V(f, sd * (ha + .1), 0), t = .055; S.quad([x[0] - f.fx * t, x[1] + .44, x[2] - f.fz * t], [x[0] + f.fx * t, x[1] + .44, x[2] + f.fz * t], [x[0] + f.fx * t, x[1] + 1.24, x[2] + f.fz * t], [x[0] - f.fx * t, x[1] + 1.24, x[2] - f.fz * t], KIND.steel, 0, 0, 0, 0); }
         if (!wa && !wb) continue;
-        strip(ha, hb, ha + .02, hb + .02, KIND.kerb, top - .06, ka, 0, 0, top - .06, kb); strip(ha, hb, ha + .2, hb + .2, KIND.kerb, ka, ka, 0, 0, kb, kb); { const n = Math.max(1, Math.ceil(wa / 2.5)), kd = slab ? KIND.kerb + .3 : by !== 'street' ? KIND.stone : KIND.walk; for (let k = 0; k < n; k++) { const t = k / n, u = (k + 1) / n; strip(ha + .2 + (wa - .2) * t, hb + .2 + (wb - .2) * t, ha + .2 + (wa - .2) * u, hb + .2 + (wb - .2) * u, kd, ka + .03 * t, ka + .03 * u, ha, hb, kb + .03 * t, kb + .03 * u); } }
+        strip(ha, hb, ha + .02, hb + .02, KIND.kerb, top - .06, ka, 0, 0, top - .06, kb); strip(ha, hb, ha + .2, hb + .2, KIND.kerb, ka, ka, 0, 0, kb, kb); { const n = Math.max(1, Math.ceil(wa / 2.5)), kd = slab ? KIND.kerb + .3 : by !== 'street' && !cfg.tactile ? KIND.stone : KIND.walk; for (let k = 0; k < n; k++) { const t = k / n, u = (k + 1) / n; strip(ha + .2 + (wa - .2) * t, hb + .2 + (wb - .2) * t, ha + .2 + (wa - .2) * u, hb + .2 + (wb - .2) * u, kd, ka + .03 * t, ka + .03 * u, ha, hb, kb + .03 * t, kb + .03 * u); } }
         if (cfg.snowbank && by !== 'stone' && !rail && !slab) { const open = (s) => { let k = Math.min(1, ez(.7, 2.4, byLamp(s, sd))); for (const e of stops) k *= ez(3, 9, Math.abs(s - e)); for (const e of sills) k *= ez(.6, 2.6, Math.abs(s - e)); for (const e of stoneAt) k *= ez(.2, 5, Math.abs(s - e)); { const p = prof(s); k *= ez(.4, 1.7, sd < 0 ? p.walkL : p.walkR); } for (const q of cfg.rails || []) k *= Math.max(ez(0, 5, q.fromM - s), ez(0, 5, s - q.toM)); for (const q of T.gaps[sd]) { if (s < q[0] - 8 || s > q[1] + 8) continue; k *= Math.max(ez(.3, 5, q[0] - s), ez(.3, 5, s - q[1])); } return k; };
           this._bank(S, (s, o, y) => { const t = (s - a) / (b - a), q = lerp(f, g, t); return V(q, sd * (ha + (hb - ha) * t + o), ka + (kb - ka) * t + y); }, a, b, sd * 57, sd, open(a), open(b), 1, (p) => { const r = road(p[0], p[2]); return r && Math.abs(r.k - i) < 5 && Math.abs(r.lat) > ha - .5; }); }
         if (by === 'none') { if (!rail) strip(ha + wa, hb + wb, ha + wa + .25, hb + wb + .25, KIND.kerb, ka + .03, -1.1, 0, 0, kb + .03, -1.1); continue; }

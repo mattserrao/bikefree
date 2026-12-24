@@ -550,7 +550,8 @@ def tokyo():
     S.pop('roadStub')
     S['preview'] = {'positionM': 200, 'camera': 'chase'}
     S['vegetation']['petalGlow'] = .85
-    return S
+    import tokyo as T      # [tokyo treatment, 24 Dec 2026] its own parts
+    return T.dress(S)
 
 
 SCENES = {'shimanami': shimanami, 'kyoto': kyoto, 'fuji': fuji, 'tokyo': tokyo}
