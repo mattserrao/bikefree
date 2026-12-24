@@ -137,8 +137,15 @@ def apply(S, api):
                 m += step * R.uniform(.8, 1.2)
         for i, m in enumerate(np.arange(G0 + 6 + (sd > 0) * 4, G1 - 2, 8.5)): put('ot_spot', m, sd, 6.5, .1)
         T['fences'].append({'fromM': G0 + 2, 'toM': G1 - 2, 'set': '', 'side': 'left' if sd < 0 else 'right', 'asset': 'takegaki', 'back': .15})
-    # ---- km 5.0, right: a red gate, stone lamps and lanterns up the side street that ran into the dark
-    q = next(q for q in AV['streets'] if 4990 < q['s'] < 5005 and q['side'] == 1); w = np.array(q['way']); D = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(w, axis=0).T))]); e = lambda d: np.array([np.interp(d, D, w[:, i]) for i in (0, 1)]); d = unit(e(40) - e(20)); s_ = np.array([-d[1], d[0]])
-    at('ot_torii', e(34), -d, scale=1.35); [at('tk_andon', e(a) + s_ * s * (q['hw'] + 1.0), -d) for a in (16, 22, 28) for s in (-1, 1)]; [at('ot_post', e(a) + s_ * s * (q['hw'] + 1.2), -s_ * s) for a in (42, 54) for s in (-1, 1)]; at('ot_h2', e(70), -d, paint='#7a2430'); at('ot_string0', e(46), d); at('ot_string1', e(58), d)
-    T['items'] = [z for z in T['items'] if not (z['asset'] == 'lamp' and 'xz' in z and np.hypot(*(np.array(z['xz']) - e(40))) < 36)]
+    # ---- km 5.0, right: a small shrine on the corner's lawn, where the crossing lay dark: a red gate to the road, lamps up to its hall
+    p = lambda l, a=0: np.array(M.off(5020 + a, l), float); f = -unit(p(20) - p(0)); at('ot_torii', p(15.5), f, scale=1.25); [at('tk_andon', p(l, a), f) for l in (13, 18, 22.5, 27) for a in (-3.4, 3.4)]; at('ot_h2', p(33), f, paint='#7a2430'); at('ot_wall', p(33.4, -7.3), f); at('ot_wall', p(33.4, 7.3), f)
+    [at('ot_post', p(12.6, a), f) for a in (-9, 9)]; T['items'] = [z for z in T['items'] if z['asset'] in ('ot_torii', 'tk_andon', 'ot_h2', 'ot_wall', 'ot_post') or not (5007 < z['atM'] < 5033 and z['side'] == 'right' and (z.get('lat') or 0) > 12 and 'xz' not in z)]
+    for l, k in ((15, .5), (27, .6)): CB['lightSpots'].append({'atM': 5020, 'side': 'right', 'lat': l, 'r': 24, 'p': k, 'color': '#ffc894'})
+    keep = lambda q: 'ring' not in q or not any(5004 < v[0] < 5036 and 9 < v[1] < 40 for v in (M.find(*M.xy(*u)) for u in q['ring']))
+    S['treeRows'] = [z for q in S['treeRows'] if keep(q) for z in ([q] if 'ring' in q or q.get('fromM') is None or q.get('sides') == 'left' or q['toM'] < 5000 or q['fromM'] > 5038 or q['lateralM'] < 9 and q['toM'] - q['fromM'] < 3 else [{**q, 'fromM': a, 'toM': b} for a, b in ((q['fromM'], 5000), (5038, q['toM'])) if b - a > 6])]
+    # ---- after the old town: the moat's railing from its first metre; no bed on the bank below it
+    T['items'] = [z for z in T['items'] if not (z['asset'] in ('tk_bed0', 'tk_bed1', 'tk_bed2', 'bench') and z['side'] == 'left' and 2236 < z['atM'] < 2330)]
+    r = next(z for z in S['place'] if z['asset'] == 'jp_saku' and z.get('atM') == 2262); S['place'] += [{**r, 'atM': m} for m in (2238, 2244, 2250)]
+    # ---- the finish looks at the clock gate
+    q = np.array(M.off(60, 0), float) - M.off(8, 0); S['finishView'].update(bearingDeg=round(math.degrees(math.atan2(q[0], -q[1])) % 360), turnDeg=12, liftM=2.5, pitchDeg=-12, pushM=2, arcUpM=2)
     api['old'] = n
