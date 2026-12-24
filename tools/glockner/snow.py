@@ -1,0 +1,47 @@
+"""The snow: rags beside the road from km 15.2, knee-high at 16, over the rider from 17.4, seven metres at 18.7–19.5; open where there is something to see (js/world/toolbox/roadside/snow-walls.js)."""
+import math
+from . import way
+
+# metre: (uphill side, valley side) in metres
+HIGH = [(15180, 0, 0), (15200, .5, 0), (15225, .6, 0), (15245, 0, 0), (15330, 0, 0), (15350, 0, .5), (15370, 0, 0), (15430, 0, 0), (15450, .8, 0), (15490, .7, 0), (15515, 0, 0), (15570, 0, 0), (15590, .5, .6), (15640, .9, .5), (15670, 0, .2), (15710, 0, 0), (15735, 1.0, .5), (15800, 1.1, .4), (15835, .3, 0), (15880, 1.1, .5), (15940, .8, .7), (16000, 1.3, .6), (16150, 1.6, .7), (16300, 1.9, .9), (16370, 1.6, .8), (16400, .9, .9), (16440, 1.2, 1.4), (16520, 2.3, 1.4), (16700, 2.7, 1.6), (16800, 2.6, 1.2), (16850, 1.6, .7), (16920, 2.2, .8), (17020, 2.0, .9), (17070, 1.0, .5), (17210, 1.0, .5), (17260, 1.8, 1.0), (17330, 2.4, 1.6),
+        (17420, 3.6, 2.6), (17600, 4.6, 3.4), (17800, 5.2, 3.9), (17980, 5.2, 3.6), (18090, 4.0, 1.8), (18160, 1.6, .7), (18330, 1.4, .7), (18420, 3.6, 2.6), (18540, 5.2, 4.2), (18680, 6.6, 5.6), (18900, 7.0, 6.0), (19010, 7.0, 6.2), (19100, 6.8, 5.8), (19190, 6.6, 5.6), (19330, 7.0, 5.6), (19440, 6.4, 4.4), (19510, 5.4, 1.4), (19570, 4.6, .7), (19650, 4.4, 1.0), (19740, 2.8, 1.1), (19810, 1.4, .8), (19850, .9, .7), (20040, .9, .6), (20100, 1.2, .7), (20170, 2.4, .9), (20330, 3.0, .9), (20440, 2.2, .8), (20520, 1.6, .8), (20600, 2.2, .7), (20800, 2.0, .6), (20900, .9, .4), (20960, 0, 0)]
+CROWD = [(17035, 17215, 8.6), (19790, 20060, 8.8), (20570, 20960, 8.6)]      # behind the crowds the snow stands further back
+FROM, STEP = 15180, 10
+
+
+def lerp(m, k):
+    for a, b in zip(HIGH, HIGH[1:]):
+        if a[0] <= m <= b[0]: u = (m - a[0]) / (b[0] - a[0]); return a[k] * (1 - u) + b[k] * u
+    return 0
+
+
+def foot(m):
+    d = 4.75
+    for a, b, l in CROWD: k = max(0, min(1, (m - a + 40) / 40, (b + 40 - m) / 40)); d = max(d, 4.75 + (l - 4.75) * k)
+    return d
+
+
+def apply(S, api):
+    L, R, l0 = [], [], []; side = None
+    for m in range(FROM, HIGH[-1][0] + 1, STEP):
+        s = sum(way.beside(m + q, 14) - way.beside(m + q, -14) for q in (-20, 0, 20)) / 3; w = max(0, min(1, .5 + s / 5)); up, dn = lerp(m, 1), lerp(m, 2); R.append(round(10 * (dn + (up - dn) * w))); L.append(round(10 * (up + (dn - up) * w))); l0.append(round(10 * foot(m)))
+    S['mountainRoad']['snowWalls'] = {'fromM': FROM, 'stepM': STEP, 'left': L, 'right': R, 'latL': l0, 'latR': l0, 'backM': 12, 'seed': 5}
+    S['place'] = [p for p in S['place'] if p['asset'] != 'al_snokant']
+    S['mountainRoad'].pop('snowbanks', None)
+    S['snowLineM'] = 2070      # (last winter's snow lies closed from about 2,150 m, in patches from 1,950)
+    tall = lambda m, right: (R if right else L)[max(0, min(len(L) - 1, round((m - FROM) / STEP)))] if FROM <= m <= HIGH[-1][0] else 0
+    # no stone parapet inside the snow
+    G = []
+    for q in S['mountainRoad']['guardwalls']:
+        if q['toM'] <= 16350: G.append(q); continue
+        if q['fromM'] < 16000: G.append({**q, 'toM': 16000}); q = {**q, 'fromM': 16000}
+        run = None
+        for m in range(q['fromM'], q['toM'] + 1, 10):
+            low = max(tall(m, True), tall(m, False)) < 15 and min(tall(m, True), tall(m, False)) < 6
+            if low and run is None: run = m
+            if run is not None and (not low or m >= q['toM'] - 9):
+                if m - run > 30: G.append({**q, 'fromM': run, 'toM': m})
+                run = None
+    S['mountainRoad']['guardwalls'] = G
+    if isinstance(S['mountainRoad'].get('chevrons'), dict): S['mountainRoad']['chevrons']['toM'] = 15300      # (their posts would stand in the snow; the bends have their number stones)
+    S['verge']['poles'] = [{'fromM': 13900, 'toM': 15900, 'spacingM': 40}]
