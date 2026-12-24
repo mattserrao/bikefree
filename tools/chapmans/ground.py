@@ -29,6 +29,14 @@ def peak(h, la, lo):
     off = W.near(la, lo)[0].reshape(np.shape(h)); w = w * S(45, 190, off); up = h + np.maximum(h - 150, 0) * .36 * w; return up + (bands(up, 250, 62, .8) - up) * w
 
 
+def harbour(h, la, lo):
+    """Hout Bay's water brought up to 40 m from the road, where the ride looks back over it at the peak        pure"""
+    from chapmans import lap
+    A = lap().spot(10615); e, n = local(la, lo, A); pe, pn = local(*PEAK, A); u = math.hypot(pe, pn); f = (e * pe + n * pn) / u; s = (e * pn - n * pe) / u; d = np.hypot(e, n)
+    if not ((d < 900) & (f > 0)).any(): return h
+    off = W.near(la, lo)[0].reshape(np.shape(h)); edge = 38 + 9 * np.sin(s / 31 + 1) + 6 * np.sin(f / 23); k = S(0, 26, off - edge) * S(0, 40, .72 * f + 16 - np.abs(s - 14 * np.sin(f / 70))) * S(900, 760, d); return np.where(h < 22, np.minimum(h, h + (-3.4 - .012 * np.maximum(d - 60, 0) - h) * k), h)
+
+
 def table(h, la, lo):
     e, n = local(la, lo, FINISH); a = math.radians(AHEAD); v = e * math.sin(a) + n * math.cos(a); u = e * math.cos(a) - n * math.sin(a)      # v ahead, u to the right
     if not ((v > 2300) & (v < 8200) & (np.abs(u) < 5200)).any(): return h
@@ -42,7 +50,7 @@ def table(h, la, lo):
     m = m * S(2350, 3100, v); return np.where(m > 14, np.maximum(h, m), h)
 
 
-shape = lambda h, la, lo: table(peak(np.array(h, float), *(np.broadcast_to(q, np.shape(h)) for q in (la, lo))), *(np.broadcast_to(q, np.shape(h)) for q in (la, lo)))
+shape = lambda h, la, lo: table(harbour(peak(np.array(h, float), *(np.broadcast_to(q, np.shape(h)) for q in (la, lo))), *(np.broadcast_to(q, np.shape(h)) for q in (la, lo))), *(np.broadcast_to(q, np.shape(h)) for q in (la, lo)))
 
 if __name__ == '__main__':
     p = os.path.join(ROOT, 'routes/scenes/chapmans-far.json'); F = json.load(open(p)); G = Grid(os.path.join(ROOT, 'routes/scenes/chapmans-terrain.grid.bin.gz'))

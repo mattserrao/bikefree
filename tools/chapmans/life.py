@@ -2,7 +2,7 @@
 from . import drop
 from .road import at, kerb, walk
 
-PALM = ('palmizio0',)
+WALLS = (770, 830, 880, 900, 920, 940, 950, 960, 970, 980, 1010, 1110, 1120, 9540, 10880, 10890, 10910, 10940, 11020, 11840, 11850, 13530, 13670)
 
 
 def apply(S, api):
@@ -18,6 +18,8 @@ def apply(S, api):
     rows = S['treeRows']; single = lambda s, sd, lat, sp, k: rows.append({'fromM': round(s, 1), 'toM': round(s + .5, 1), 'lateralM': round(lat, 1), 'everyM': 5, 'species': [sp], 'sides': name[sd], 'scale': round(k * R.uniform(.88, 1.12), 2)})
     crowds = [(q['fromM'] - 3, q['toM'] + 3) for q in S['raceDay']['crowd']]; packed = lambda s: any(a < s < b for a, b in crowds)
     drop(S, lambda a, m, sd: 10530 < m < 10830 and a.startswith('za_') and a not in ('za_treiler', 'za_treilerb', 'za_skuit')); P = S['place']      # (where the camera swings round to look back at the peak)
+    # garden walls that the ground swallows or leaves in the air (tools/polish/place_check.py)
+    drop(S, lambda a, m, sd: a.startswith('za_tuinmuur') and any(abs(m - q) < 7 for q in WALLS)); P = S['place']
     # ---- lamps
     for a, b, step, sides in ((22710, 22950, 30, (1, -1)), (22970, 23950, 27, (-1, 1)), (23990, 26870, 34, (-1, 1)), (26890, 27970, 26, (1, -1)), (27990, 29890, 26, (-1, 1)), (29910, 30370, 22, (1, -1))):
         s, k = a + 6, 0
@@ -42,16 +44,24 @@ def apply(S, api):
     for s in (28120, 29120): it('cp_gym', s, -1, 17, hold=False)
     # ---- Clifton: heads of the stairs down to its four beaches; garden walls and gates above the road
     for s in (24420, 24790, 25210, 25640, 26080, 26470): near('cp_steps', s, -1, edge(s, -1) + .3, 2.4, rot=180)
+    # garden walls with bougainvillea wherever a house leaves the hill road open; the sea side keeps its views
+    k = 0
+    for a, b, sd, share in ((21670, 22690, 1, .8), (21670, 22690, -1, .45), (23975, 26870, 1, .82), (23975, 26870, -1, .34)):
+        s = a
+        while s < b - 12:
+            e = min(b, s + R.choice((24, 32, 44, 28)))
+            if R.random() < share: fences.append({'fromM': s, 'toM': e, 'side': name[sd], 'asset': f'cp_wall{(k * 2 + k // 3) % 3}', 'back': .25, 'stepM': 4}); k += 1
+            s = e + R.choice((0, 0, 4))
     # ---- the promenade: its wall over the rocks, boulders below
     n = round((29890 - 27990) / 12)
     for i in range(n): s = 27990 + (i + .5) * (29890 - 27990) / n; it('cp_seawall', s, -1, 21.5, hold=False, foot=False, y=round(float(M.y(s)) - .15, 2), rot=180)
     for i in range(110): s = 28010 + i * 17; it(f'cp_rocks{i % 3}', s, -1, 24.5 + R.uniform(0, 2), hold=False, foot=False, y=round(float(M.y(s)) - 2.6, 2), rot=180) if s < 29870 else None
     # ---- parked cars, two red buses
     paint = ('#e9ebea', '#c9ccce', '#f1f2f0', '#9fb4c0', '#b8463c', '#2b2e33', '#2f6f9a', '#d9c8a8')
-    for a, b, sd, gap in ((22970, 23950, -1, 4), (22970, 23950, 1, 6), (27990, 29840, 1, 6), (27990, 29840, -1, 11)):
+    for a, b, sd, gap in ((22970, 23950, -1, 4), (22970, 23950, 1, 6), (27990, 29840, 1, 13), (27990, 29840, -1, 15)):
         s = a + 4
         while s < b:
-            if free(s, sd, 2.7) and not packed(s): it(R.choice(('hatch', 'sedan', 'suv')), s, sd, kerb(s, sd) - 1.05, 2.5, face='along', rot=(0 if sd < 0 else 180) + R.uniform(-1.5, 1.5), paint=R.choice(paint)); s += 5.2 + gap * R.random() ** 1.8
+            if free(s, sd, 2.7) and not packed(s): it(R.choice(('hatch', 'sedan', 'suv')), s, sd, kerb(s, sd) - .98, 2.5, face='along', rot=(0 if sd < 0 else 180) + R.uniform(-1.5, 1.5), paint=R.choice(paint)); s += 5.2 + gap * R.random() ** 1.8
             else: s += 2
     for s, sd in ((23260, 1), (28640, -1)): near('cp_bus', s, sd, kerb(s, sd) - 1.35, 6, face='along', rot=0 if sd < 0 else 180); near('cp_stop', s + 11, sd, kerb(s, sd) + 1.7, 2.4)
     # ---- small things
@@ -69,7 +79,12 @@ def apply(S, api):
     # ---- wings over the promenade, seals on their rock at Hout Bay, the pool
     pin = lambda a, s, l, y, rot=0, k=1: P.append({'asset': a, **dict(zip(('lat', 'lon'), M.spot(s, l))), 'rot': rot, 'pinned': True, 'overRoad': True, 'yAbs': y, 'scale': k, 'keep': True})
     for i, (s, l, y) in enumerate(((28560, -70, 34), (28680, 46, 62), (28830, -52, 22), (29060, -96, 48), (25300, 120, 150), (25560, 150, 175))): pin(('cp_sailwing', 'cp_sailwingb')[i % 2], s, l, y, R.randrange(360), 1.35)
-    pin('cp_seal_wornrock', 10690, -62, .1, 30, 1.5); pin('cp_pool_wornrock', 23765, -92, 0, 20, 1)
+    pin('cp_seal_wornrock', 10648, -84, .1, 30, 1.6); pin('cp_pool_wornrock', 23765, -112, 0, 20, 1)
+    import math
+    from .ground import PEAK
+    A = M.at(10615); v = [float(q) for q in M.xy(*PEAK)]; u = math.hypot(v[0] - A[0], v[1] - A[1]); d = ((v[0] - A[0]) / u, (v[1] - A[1]) / u)      # (moored boats in the water before the peak: metres towards it, metres aside)
+    for a, f, l, rot, k in (('za_treiler', 118, -30, 70, 1.15), ('za_treilerb', 150, 34, 110, 1.15), ('za_skuit', 92, 8, 40, 1.2), ('za_treiler', 215, 78, 80, 1.15), ('za_treilerb', 240, -72, 60, 1.15), ('za_skuit', 180, 4, 95, 1.2), ('za_skuit', 128, 58, 150, 1.2), ('za_treiler', 310, 20, 100, 1.15), ('za_skuit', 270, 120, 20, 1.2)):
+        la, lo = M.ll(float(A[0] + d[0] * f - d[1] * l), float(A[1] + d[1] * f + d[0] * l))[:2]; P.append({'asset': a, 'lat': la, 'lon': lo, 'rot': rot, 'pinned': True, 'overRoad': True, 'yAbs': -.1, 'scale': k, 'keep': True})
     # ---- people
     look = {'hairs': [0, 0, 1, 1, 2], 'jackets': 0, 'sleeves': .15, 'shorts': .55, 'skirts': .3, 'caps': .3, 'packs': .08, 'hoodies': .04, 'shirts': ['#f7f3e8', '#e2849a', '#f2b92e', '#2f6f9a', '#1f7a4c', '#ffffff', '#e2433a', '#7fc4c9']}
     from old_town import cut
@@ -81,4 +96,4 @@ def apply(S, api):
     S['visitors'] = {**S['visitors'], 'spots': []}
     for q in S['raceDay']['crowd']:
         if q['fromM'] > 22000 or q['fromM'] < 200: q['perM'] = round(q['perM'] * .72, 2)
-    for i, m in enumerate((8380, 8440)): P.append({'asset': 'za_bobbejaan', 'atM': m, 'side': 'left', 'lateralM': 5.2, 'clearM': 2, 'keep': True, 'scale': 1.3})
+    for i, m in enumerate((8380, 8440)): P.append({'asset': 'za_bobbejaan', 'atM': m, 'side': 'left', 'lateralM': 6.6, 'clearM': 2, 'keep': True, 'scale': 1.3})

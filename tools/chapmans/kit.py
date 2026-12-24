@@ -96,32 +96,34 @@ def crag(seed, L=34, k=2.1, n=13):
 
 
 def ball(m, x, y, z, rx, ry, rz, seed, col, far, streak=.5):
-    """a boulder worn round: a sphere pressed and dented, water marks down its sides, lichen on its top"""
-    n, k = ((14, 9), (9, 6), (6, 4))[far]; q = np.random.default_rng(seed); ph = q.uniform(0, 6.283, 6); P = []; C = []
+    """a boulder of weathered granite: a blunt block worn round, flat on some sides, tilted, water marks down it, lichen on its top"""
+    n, k = ((16, 10), (10, 7), (7, 4))[far]; q = np.random.default_rng(seed); ph = q.uniform(0, 6.283, 6); P = []; C = []; pw = q.uniform(.58, .8); tilt, turn = q.uniform(-.24, .24), q.uniform(0, 3.14)
+    cuts = [(lambda v: v / np.linalg.norm(v))(np.array([math.cos(a), q.uniform(-.1, .75), math.sin(a)])) for a in q.uniform(0, 6.283, 4)]; deep = q.uniform(.70, .92, 4); sq = lambda v: math.copysign(abs(v) ** pw, v)
     for j in range(k + 1):
         t = math.pi * j / k
         for i in range(n):
-            a = 6.2832 * i / n; d = 1 + .10 * math.sin(2 * a + ph[0]) * math.sin(t) + .07 * math.sin(3 * a + ph[1] + 2 * t) * math.sin(t) + .06 * math.sin(3 * t + ph[2]) - .10 * max(0, math.cos(a - ph[3])) ** 6
-            sq = lambda v: math.copysign(abs(v) ** .86, v); P.append((x + rx * d * sq(math.sin(t) * math.cos(a)), y + ry * d * sq(math.cos(t)), z + rz * d * sq(math.sin(t) * math.sin(a))))
-            up = math.cos(t); st = max(0, math.sin(a * 5 + ph[4]) * math.sin(a * 2 + ph[5])) * max(0, math.sin(t)); C.append(np.clip(arr(mix(mix(col, '#5f5a52', streak * st), '#c9bfa8' if q.random() < .7 else '#b58a4c', .30 * max(0, up))) * (.80 + .22 * (up * .5 + .5)), 0, 255))
-    P = np.array(P); N = np.zeros_like(P); I = []
+            a = 6.2832 * i / n; v = np.array([sq(math.sin(t) * math.cos(a)), sq(math.cos(t)), sq(math.sin(t) * math.sin(a))]) * (1 + .07 * math.sin(2 * a + ph[0]) * math.sin(t) + .05 * math.sin(3 * a + ph[1] + 2 * t) * math.sin(t))
+            for c, d in zip(cuts, deep): e = v @ c - d; v = v - c * max(0, e) * .82
+            X, Y, Z = v * (rx, ry, rz); X, Y = X * math.cos(tilt) - Y * math.sin(tilt), X * math.sin(tilt) + Y * math.cos(tilt); P.append((x + X * math.cos(turn) + Z * math.sin(turn), y + Y, z - X * math.sin(turn) + Z * math.cos(turn)))
+            up = math.cos(t); st = max(0, math.sin(a * 5 + ph[4]) * math.sin(a * 2 + ph[5])) * max(0, math.sin(t)); C.append(np.clip(arr(mix(mix(col, '#4f4b46', streak * st), '#b9b1a0' if q.random() < .75 else '#a8854c', .26 * max(0, up))) * (.74 + .28 * (up * .5 + .5)), 0, 255))
+    P = np.array(P); N = np.zeros_like(P); I = []; mid = np.array((x, y, z))
     for j in range(k):
         for i in range(n):
             a, b, c, d = j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i
             for T in ((a, b, c), (a, c, d)):
                 g = np.cross(P[T[1]] - P[T[0]], P[T[2]] - P[T[0]])
                 if g @ g < 1e-12: continue
-                if g @ (P[T[0]] + P[T[1]] + P[T[2]] - 3 * np.array((x, y, z))) < 0: T = T[::-1]; g = -g
+                if g @ (P[T[0]] + P[T[1]] + P[T[2]] - 3 * mid) < 0: T = T[::-1]; g = -g
                 I += T
                 for v in T: N[v] += g
     N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; m.add(list(P), list(N), C, I)
 
 
-def boulders(seed, spec, wet=False):
+def boulder(seed, rx, ry, rz, up=.42):
+    """one boulder, its foot well in the ground (a heap is several of them, each on its own ground)"""
     def f(far):
-        m = M(seed)
-        for i, (x, z, a, b, c, sink) in enumerate(spec): ball(m, x, b * sink, z, a, b, c, seed * 31 + i, hexed(mix('#8f8c87', '#75716c', m.R.random())), far)
-        if not wet and far < 2: [tuft(m, x + a * .9, 0, z - c * .8, 1.5, far, BUSHD) for x, z, a, b, c, s in spec[:4]]
+        m = M(seed); ball(m, 0, ry * up, 0, rx, ry, rz, seed, hexed(mix('#8f8c87', '#75716c', m.R.random())), far)
+        if far < 2: [tuft(m, rx * math.cos(a) * .95, -.1, rz * math.sin(a) * .95, min(1.3, .5 * rx), far, BUSHD) for a in (2.2, 4.9)]
         return m
     return f
 
@@ -169,8 +171,7 @@ def pool(far):      # a tidal pool: a low sea wall round still water, steps at t
     return m
 
 
-SPEC = {'a': [(0, 0, 3.4, 2.7, 2.8, .55), (4.6, .8, 2.2, 1.7, 1.9, .5), (-4.2, .4, 2.4, 1.9, 2.1, .5), (1.6, -2.8, 1.2, .9, 1.1, .45), (-1.8, 2.6, 2.0, 2.4, 1.7, .6), (6.9, -.6, 1.0, .8, .9, .4)], 'b': [(0, 0, 4.6, 4.2, 3.7, .6), (1.4, -.6, 2.3, 1.8, 2.0, 4.0), (-5.0, 1, 2.6, 2.1, 2.2, .5), (5.4, .6, 2.1, 1.5, 2.0, .5), (-2.6, -3.3, 1.3, 1.0, 1.1, .4)], 'c': [(0, 0, 2.3, 1.6, 1.9, .5), (2.9, .5, 1.5, 1.1, 1.3, .45), (-2.6, .7, 1.7, 1.2, 1.4, .45), (.9, -1.9, .8, .6, .7, .4)], 'd': [(-2.8, 0, 3.6, 3.4, 3.0, .6), (3.4, .4, 3.8, 2.8, 3.2, .5), (.3, -.6, 2.5, 1.9, 2.1, 3.15), (7.6, -.4, 1.7, 1.2, 1.5, .45), (-7.0, .8, 1.9, 1.5, 1.7, .5), (-.4, -3.2, 1.1, .8, 1.0, .4)]}
-KIT = {**{f'cp_cut_wornrock{c}': cut(40 + i) for i, c in enumerate('abcd')}, 'cp_roof_wornrocka': gallery(51), 'cp_roof_wornrockb': gallery(52), 'cp_hang_wornrock': gallery(53, .6), 'cp_tier_wornrocka': crag(61), 'cp_tier_wornrockb': crag(62, 24, 1.8, 12), **{f'cp_round_wornrock{c}': boulders(70 + i, s) for i, (c, s) in enumerate(SPEC.items())}, 'cp_whale': whale, 'cp_seal_wornrock': seals, 'cp_sailwing': wing, 'cp_sailwingb': lambda f: wing(f, '#2f9fb4', '#f2b92e'), 'cp_pool_wornrock': pool}
+KIT = {**{f'cp_cut_wornrock{c}': cut(40 + i) for i, c in enumerate('abcd')}, 'cp_roof_wornrocka': gallery(51), 'cp_roof_wornrockb': gallery(52), 'cp_hang_wornrock': gallery(53, .6), 'cp_tier_wornrocka': crag(61), 'cp_tier_wornrockb': crag(62, 24, 1.8, 12), **{f'cp_round_wornrock{c}': boulder(70 + i, *q) for i, (c, q) in enumerate(dict(a=(3.6, 2.7, 3.1), b=(2.6, 2.7, 2.4), c=(1.7, 1.1, 1.4), d=(5.0, 3.1, 3.7), e=(.95, .65, .8)).items())}, 'cp_whale': whale, 'cp_seal_wornrock': seals, 'cp_sailwing': wing, 'cp_sailwingb': lambda f: wing(f, '#2f9fb4', '#f2b92e'), 'cp_pool_wornrock': pool}
 
 if __name__ == '__main__':
     A = {}

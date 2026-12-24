@@ -12,7 +12,7 @@ def lap(_c=[]):
     return _c[0]
 
 
-CITY = 22300      # from here on the map's houses are the city's (cityBlocks.fromM); before it the Cape's country houses
+CITY = 21650      # from here on the map's houses are the city's (cityBlocks.fromM); before it the Cape's country houses
 PARTS = ('road', 'cliff', 'coast', 'town', 'life', 'light')
 
 
