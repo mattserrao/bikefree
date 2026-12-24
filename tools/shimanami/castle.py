@@ -1,0 +1,42 @@
+"""[shimanami treatment, 24 Dec 2026] The white castle (owner, 24 Dec: "About 1.5 times life size"): the keep, four turrets, the gate house and a rampart of fitted stone round an island that comes up to the road, the moat between; seen down the last three kilometres of street, then across the water at the finish."""
+import math
+import numpy as np
+from shimanami import CASTLE, QUAY, frame, lap, yaw
+
+KEEP = (28300, 166)
+
+
+def apply(S, api):
+    M = lap(); P, d, r = frame(); C = CASTLE; items = S['street']['items']
+    def put(asset, a, v, look, y=0, k=1): x, z = P(a, v); items.append({'asset': asset, 'atM': 28240, 'side': 'right', 'lat': 0, 'r': .1, 'xz': [round(float(x), 2), round(float(z), 2)], 'yaw': yaw(look), 'y': y, 'scale': k, 'foot': False})
+    A, B, F, K = C['a'], C['b'], C['front'], C['back']; gate = 28190
+    # the rampart: front, both ends, the back (what looks out: away from the island)
+    n = 0
+    for v, look, u0, u1 in ((F, -r, A, B), (K, r, A, B)):
+        for u in np.arange(u0 + 5, u1, 10):
+            if v == F and abs(u - gate) < 6: continue
+            put('jokaku' if n % 2 else 'jokaku1', u, v, look); n += 1
+    for u, look in ((A, -d), (B, d)):
+        for v in np.arange(F + 5, K, 10): put('jokaku' if n % 2 else 'jokaku1', u, v, look); n += 1
+    # corners: the model's faces look −z and +x
+    for u, v, look in ((A, F, -d), (B, F, -r), (B, K, d), (A, K, r)): put('sumi', u, v, look)
+    for u, v, look in ((A + 8.5, F + 8, -r), (B - 8.5, F + 8, -r), (B - 8.5, K - 8, r), (A + 8.5, K - 8, r)): put('yagura', u, v, look, 7.7)
+    put('tenshu', *KEEP, -r * .94 - d * .34, 7.4); put('yaguramon', gate, F + 4.4, -r, 4.9)
+    x0 = F - C['moat'] - 1.4
+    # the bridge starts on the promenade and climbs to the gate: its own +z points at the castle
+    put('hashi', gate, x0, -r)
+    # the moat's outer bank, along the promenade and round both ends as far as one sees
+    lo, hi = A - C['moat'], B + C['moat']; e = F - C['moat']
+    for u in np.arange(lo + 4, hi + 30, 8):
+        if abs(u - gate) < 5: continue
+        put('ishigaki', u, e, r)
+    for v in np.arange(e + 4, 150, 8): put('ishigaki', lo, v, d)
+    # the harbour basin's quay
+    for s in np.arange(QUAY[0] + 4, QUAY[1], 8): x, z = M.off(s, -13.2); items.append({'asset': 'ishigaki', 'atM': float(s), 'side': 'left', 'lat': 0, 'r': .1, 'xz': [round(float(x), 2), round(float(z), 2)], 'yaw': yaw(-M.right(s)), 'y': round(float(M.y(s)) - 2.08, 2), 'foot': False})
+    S['place'] = [q for q in S['place'] if q['asset'] not in ('jp_shiro', 'jp_yagura', 'jp_shiromon')]
+    la, lo_ = M.ll(*P(*KEEP)); S['sights'] = [{'name': 'Kurushima-Kaikyō Bridge', 'lat': 34.12, 'lon': 132.99, 'heightM': 180, 'wideM': 4000, 'minDeg': 4}, {'name': 'Imabari Castle', 'lat': la, 'lon': lo_, 'heightM': 48, 'wideM': 30, 'minDeg': 1.5}]
+    # still water: the moat, the basin, the town's rivers
+    S['stillWater'] = [{'lat': q[0], 'lon': q[1], 'r': R_} for q, R_ in ((M.ll(*P(28285, 170)), 420), (M.spot(26095, -150), 260), (M.spot(27300, -420), 420), (M.spot(25600, -420), 420))]
+    # old pines and cherries on the island; none before the keep
+    S['terrainBuild'].pop('moats', None); S['places']['none'] = [[*M.ll(*P(28285, 170)), 215]]
+    fv = S['finishView']; k = P(*KEEP); f = M.at(28388); b = k - f; S['finishView'] = {**fv, 'bearingDeg': round(math.degrees(math.atan2(b[0], -b[1])) % 360), 'liftM': 7, 'pitchDeg': 5, 'pushM': 4}
