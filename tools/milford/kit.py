@@ -26,7 +26,7 @@ def swing(far, L=54, W=1.25):      # a footbridge hung from two cables: timber t
 
 
 def kiwi(far):      # front −z: a round brown bird, head down, its long bill in the leaves
-    m = M(8); s = (16, 10, 6)[far]; F, D = '#6b523c', '#4b3829'; lump(m, (0, .33, .06), (.155, .16, .23), 3, s, F, '#7d624a', .05, topfrom=.4); lump(m, (0, .37, -.17), (.075, .08, .12), 5, s, F, None, .04); m.ball(0, .34, -.28, .062, '#735a43', s // 2 + 3)
+    m = M(8); s = (16, 10, 6)[far]; F, D = '#4f3c2c', '#35281e'; lump(m, (0, .33, .06), (.155, .16, .23), 3, s, F, '#604a37', .05, topfrom=.4); lump(m, (0, .37, -.17), (.075, .08, .12), 5, s, F, None, .04); m.ball(0, .34, -.28, .062, '#57432f', s // 2 + 3)
     m.rod((0, .33, -.33), (0, .10, -.52), .014, .006, 5, '#d8c9a8')
     for x in (-.07, .07):
         m.rod((x, .22, .06), (x, .10, .02), .028, .018, 5, D); m.rod((x, .10, .02), (x, .015, -.0), .014, .012, 5, '#9a8468')

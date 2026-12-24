@@ -24,7 +24,7 @@ def apply(S, api):
     S['treeRows'] = [
         *[loose(a, b, 8.0, 24, 21, BEECH, .15) for a, b in ((760, 1950), (2130, 3420))], *[loose(a, b, 7.6, 14, 17, FERN, .2) for a, b in ((760, 1950), (2130, 3420))], *[loose(a, b, 7.4, 13, 21, UNDER, .2) for a, b in ((760, 1950), (2130, 3420))], loose(1300, 1940, 9, 22, 46, RIMU, .2), loose(2140, 3420, 9, 22, 46, RIMU, .2),
         # tall beech, close and dim
-        loose(3700, 5000, 8.0, 20, 15, BEECH, .1), loose(3700, 5000, 7.4, 13, 27, FERN, .2), loose(3700, 5000, 8.2, 15, 24, UNDER, .15), loose(3800, 5000, 7.8, 14, 26, POLE, .2),
+        loose(3700, 5000, 8.0, 20, 17, BEECH, .1), loose(3700, 5000, 7.4, 13, 27, FERN, .2), loose(3700, 5000, 8.2, 15, 24, UNDER, .15), loose(3800, 5000, 7.8, 14, 38, POLE, .2),
         # a gully of tree ferns, frond to frond over the verge
         loose(5000, 5760, 7.3, 9.6, 6.5, FERN, .05), loose(5000, 5760, 9.6, 14, 9, FERN, .1), loose(5000, 5760, 12, 22, 30, BEECH, .15),
         # the river's bend: open on the right
