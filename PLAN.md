@@ -4149,6 +4149,38 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.67.0 — Pico de Águila, the Pittsburgh treatment (branch `treat-picodeaguila-test`, 24 Dec)
+One session, one review agent. Scripts: `tools/picodeaguila/` (ground, kit, road, river, places, climb, summit, life), models `models/picodeaguila/`.
+- [x] A summit to ride to: a guadua arch, the eagle on its rock, eating houses, a club's crowd, kites and paragliders, the valley's mist below (`cloudSea`)
+- [x] Pance as a village street with its church; the start and La Vorágine with people; the Río Pance beside the road with bathers, shelters and a hanging bridge; coffee, plantain and a bamboo tunnel on the climb
+- [x] KM18's street paving, tree gaps and summit fog, copied over with its scene, taken out; mist on the first 4 km instead; the sunk motorbikes stand
+- [x] Toolbox, off unless a scene asks: `roadsidePeople` (life/roadside-people.js), `streams.riffle`, `paving.town: false`, `roadStub.markings: 'none'`
+- [ ] Left: a hard edge of gravel at km 8.25, plain backs of houses at the bridge (km 7.24); picture plus shadows up to 390 draws (La Vorágine) and 2.81 M triangles (km 8.75), over the limits. Never checked: real frame rate, motion, a real phone
+
+## v1.66.0 — Mont Ventoux, the Pittsburgh treatment (branch `treat-ventoux-test`, 24 Dec)
+
+A forest in acts, a white stony top, the tower over the line. Morning gold in the vines turns to white noon at the summit (`rideLight`).
+
+- [x] Four pure woods (oak, cedar, beech, black pine) with trees of their own (`js/engine/provence-woods.js`), glades and fallen leaves; lavender and vines in rows (`rowFields`); Bédoin's street runs on to its plane trees.
+- [x] The white mountain: broken pale limestone (`js/engine/pale-stone.js`), a shepherd's fold, a refuge, rock towers, a viewpoint and a red bicycle five metres high.
+- [x] The Mistral at the Col des Tempêtes (`cloudShreds`), then the tower, a quarter larger, clear in the sun; a chapel over the finish line. Finds: truffle stall, wild boar, chamois (`herdSpots`).
+- [x] Spectators stand on the ground as it is drawn (`settle` in `js/engine/routes.js`, off unless a route asks).
+- [ ] Open: frame rate, motion and real phones not checked. Other routes' spectators can still sink in on steep verges.
+
+## v1.65.0 — Flemish Ardennes, the Pittsburgh treatment (branch `treat-flanders-test`, 24 Dec)
+- [x] Flemish houses in Oudenaarde and four villages, white farms on the hills, spires; mist on the river, a clear day, low gold at the finish before the town hall (`tools/flanders/`, `models/flanders/`, home set `eastflanders`, old-town regions `vlaanderen` and `vlaamsdorp`)
+- [x] Kwaremont, Paterberg with its windmill, the Koppenberg as a sunken lane with its crowd, the bluebell wood, Taaienberg; crop fields, hops, orchards in blossom, a water mill, barges, a giant bicycle
+- [x] Shared, only where a scene asks: `ground.fields` (engine/land-fields.js), `sunkLanes`, `fanSmoke`, `raceDay.bankM`, `homes.yardWalls`, `kerb: false` on an old-town stretch, tree `pollard`, `tools/drop_houses.py`
+- [ ] Ride it on the Mac and a phone: frame rate, crowds and glances in motion
+- [ ] Plainest stretches: km 2–5 and 28.5–30; the white gable at km 28.5
+- [ ] Every route: a `raceDay` crowd whose length divides by 6 m shows nobody; `ride_check` does not see `homes`
+## v1.64.0 — Valle de Cocora, the Pittsburgh treatment (branch `treat-cocora-test`, 24 Dec)
+- [x] The far palms stand dark on their ridges (thick mist had bleached them); the belt of round trees at km 2.4–7 opened into pasture, the first wax palms from km 2.5; the palms from km 7.6 and Salento's street are as they were (`tools/cocora/`)
+- [x] Small scenes: a lookout, muleteers, a milk stop, a nursery of palms, the fonda, a footpath gate and lay-by, parrots that go up at km 10.15 (`models/cocora/`); the finish looks up the valley; survey needles taken off the hills (`tools/cocora/ground.py`)
+- [x] New tree kinds any route can name: `openyarumo`, `guamoancho`, `nublado`, `guadual` (js/engine/more-trees.js)
+- [ ] Ride it on the Mac and a phone: frame rate, parrots in motion
+- [ ] Phones, main has it too: far palm tops float without trunks
+
 ## v1.63.0 — Cartagena, the Pittsburgh treatment (branch `treat-cartagena-test`, 24 Dec)
 - [x] Late gold to blue hour along the ride; the lamps and windows come on, and fireworks stand over the clock tower at the finish (`tools/cartagena/`, `models/cartagena/`)
 - [x] The beach side of Bocagrande opened: no weeds before the sea, a wide beach with camps, football, boats and pelicans; the bay walls, a galleon and a cruise ship

@@ -1,0 +1,2 @@
+"""[flanders treatment, 24 Dec 2026] The Flemish Ardennes' own parts: kit.py (its landmarks' models), town.py (Oudenaarde and the villages), hills.py (Kwaremont, Paterberg, Koppenberg, Steenbeekdries, Taaienberg), fields.py (the valley and the farms), life.py, light.py. Each scene part has apply(S, api): tools/newfive_scenes.py, end of flanders().
+template.json: what London's script still copies from this route (as it was before), read by from_template there."""

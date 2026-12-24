@@ -706,7 +706,8 @@ export const MAPS = {
     },
   },
   cocora: {
-    kind: 'scene', name: 'Valle de Cocora', banner: ES,
+    kind: 'scene', name: 'Valle de Cocora', banner: { ...ES, summit: 'COCORA' },   // (a hamlet up its valley, not a summit)
+   
     climbs: [{ name: 'Valle de Cocora', sub: 'Río Quindío → Cocora', fromM: 2400, toM: 11040, slackM: 250 }],
     sprints: [{ name: 'Las palmas', sub: 'Under the wax palms', a: 7000, b: 10000, lengthM: 600, maxAvg: 6 }],
     achievements(ctx) {

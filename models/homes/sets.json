@@ -2506,6 +2506,48 @@
   ],
   "wear": 0.15
  },
+ "vl": {
+  "farm": [
+   "fm_mais",
+   "fm_rotoballe",
+   "fm_balle",
+   "fm_meli"
+  ],
+  "name": "eastflanders",
+  "native": [
+   "flanders"
+  ],
+  "trims": [
+   [
+    "#2f5a42",
+    "#7a3a2a"
+   ],
+   [
+    "#f2eee4",
+    "#7a3a2a"
+   ],
+   [
+    "#2f4f6a",
+    "#7a3a2a"
+   ],
+   [
+    "#7a2a24",
+    "#7a3a2a"
+   ],
+   [
+    "#3a3f3c",
+    "#7a3a2a"
+   ]
+  ],
+  "walls": [
+   "#f7f4ec",
+   "#f4efe2",
+   "#f8f6f0",
+   "#f1ead9",
+   "#f6f0e4"
+  ],
+  "wear": 0.12
+ },
  "vn": {
   "farm": [
    "fm_risaia",
