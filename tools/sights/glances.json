@@ -1333,7 +1333,7 @@
   }
  ],
  "trecime": [
-  {"name": "The towers over the lake", "fromM": 90, "toM": 340, "lat": 46.6206, "lon": 12.3050, "topM": 160, "maxDeg": 32, "backM": 2, "wideDeg": 0, "easeM": 60, "clearM": 90, "riseM": 2.6},
+  {"name": "The towers over the lake", "fromM": 90, "toM": 340, "lat": 46.6206, "lon": 12.3050, "topM": 300, "maxDeg": 32, "backM": 1, "wideDeg": 5, "easeM": 60, "clearM": 90, "riseM": 1.4},
   {"name": "The towers over the hotel", "fromM": 470, "toM": 640, "lat": 46.6206, "lon": 12.3050, "topM": 420, "maxDeg": 14, "backM": 1, "wideDeg": -8, "easeM": 60, "clearM": 70},
   {"name": "Between the larches", "fromM": 1560, "toM": 1740, "lat": 46.6206, "lon": 12.3050, "topM": 420, "maxDeg": 18, "backM": 1, "wideDeg": -8, "easeM": 60, "clearM": 60},
   {"name": "Over the small lake", "fromM": 2370, "toM": 2660, "lat": 46.6206, "lon": 12.3050, "topM": 440, "maxDeg": 16, "backM": 1, "wideDeg": -4, "easeM": 80, "clearM": 80},

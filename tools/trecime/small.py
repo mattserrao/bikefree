@@ -1,4 +1,4 @@
-"""[trecime treatment, 24 Dec 2026] The small things of the ride: the grand hotel and the boats at Misurina, hay huts and hay on poles, the toll house, fallen blocks and needles of the towers' own rock, a gun gallery of 1915, a chapel, climbers. Our own shapes; no real names. Front −z."""
+"""[trecime treatment, 24 Dec 2026] The small things of the ride: the grand hotel and the boats at Misurina, hay huts and hay on poles, the toll house, a gun gallery of 1915, a chapel, climbers' ropes. Our own shapes; no real names. Front −z."""
 import math
 import numpy as np
 from silverton.kit import rgb
@@ -30,6 +30,10 @@ def hotel(m):
                 if m.l < 2: m.box(a, y - .12, f - .08, 1.4, .12, .16, W); [m.box(a + s * .78, y - .02, f - .06, .46, 1.68, .07, G) for s in (-1, 1)]
                 if m.l < 1: m.box(a, y, f - .09, .06, 1.62, .04, W); m.box(a, y + .95, f - .09, 1.05, .06, .04, W)
             if m.l < 2 and k in (1, 2, 3): m.box(x, y - .34, f - .62, w * (.92 if x else .6), .12, 1.15, PLANK); m.box(x, y + .62, f - 1.16, w * (.92 if x else .6), .09, .09, LOG); q = w * (.92 if x else .6); [m.box(x - q / 2 + q * (i + .5) / 22, y - .24, f - 1.16, .11, .86, .05, PLANK) for i in range(0, 22, 1 + m.l)]
+        if x and m.l < 2:      # (its end walls)
+            s = 1 if x > 0 else -1
+            for k in range(4):
+                for j in (-1, 0, 1): lit = R.uniform() < .4; y, q = 2.35 + k * 3.05, z + j * d * .29; m.box(x + s * (w / 2 + .03), y, q, .08, 1.62, 1.05, PANE if lit else '#4a5358', glow=.55 if lit else 0); m.box(x + s * (w / 2 + .08), y - .12, q, .16, .12, 1.4, W); [m.box(x + s * (w / 2 + .06), y - .02, q + e * .78, .07, 1.68, .46, G) for e in (-1, 1)]
         for i in (-1, 1): m.box(x + i * w * .28, h + 1.2, z - d * .30, 1.7, 1.7, 1.4, Y); m.box(x + i * w * .28, h + 1.5, z - d * .30 - .74, .9, 1.1, .06, PANE, glow=.5); m.box(x + i * w * .28, h + 2.9, z - d * .30, 2.1, .14, 1.9, ROOF)
     m.box(0, 0, -2.6, 9, .35, 5, STONE); [m.box(x, .35, -4.7, .28, 3.0, .28, W) for x in (-4, -1.4, 1.4, 4)]; m.box(0, 3.35, -2.5, 9.6, .3, 5.4, W); m.box(0, .4, -.75, 2.2, 2.6, .1, PANE, glow=.7); letters(m, 'GRAND HOTEL', 0, 3.95, -5.1, .75, '#7a5a2c')
 
@@ -91,49 +95,19 @@ def tollhouse(m):
     m.box(-4.4, -.3, -2.2, .34, 1.35, .34, '#c9c1b2'); tube(m, (-4.4, .95, -2.2), (-3.2, 5.9, -2.2), .07, .05, '#e9e4d8', 7); [tube(m, (-4.4 + 1.2 * t, .95 + 4.95 * t, -2.2), (-4.4 + 1.2 * (t + .1), .95 + 4.95 * (t + .1), -2.2), .075, .072, '#b2352b', 7) for t in (.1, .34, .58, .82)]
 
 
-def rock(seed, a, h, b, cuts=9):
-    """A block fallen from the towers: a hull of flat broken faces, yellow where it is fresh, grey where it is old, dust on its top."""
-    def f(m):
-        from scipy.spatial import ConvexHull, HalfspaceIntersection
-        R = np.random.default_rng(seed); H = [(1, 0, 0, -a), (-1, 0, 0, -a), (0, 1, 0, -h), (0, -1, 0, -.9), (0, 0, 1, -b), (0, 0, -1, -b)]
-        for i in range(cuts + 7): n = R.normal(size=3) * (1, .8, 1); n[1] = abs(n[1]) * (1 if R.uniform() < .8 else -.3); n /= np.linalg.norm(n); H.append((*n, -float(np.dot(np.abs(n), (a, h, b))) * R.uniform(.60, .80)))
-        P = HalfspaceIntersection(np.array(H, float), np.array([0, h * .25, 0])).intersections; Q = ConvexHull(P); C = P.mean(0); faces = {}
-        for s, eq in zip(Q.simplices, Q.equations): faces.setdefault(tuple(np.round(eq, 3)), set()).update(s)
-        for eq, vs in faces.items():
-            n = np.array(eq[:3]); v = P[list(vs)]; c = v.mean(0); u = v[0] - c; u /= np.linalg.norm(u) + 1e-9; w = np.cross(n, u); v = v[np.argsort(np.arctan2((v - c) @ w, (v - c) @ u))]; q = R.uniform(); base = rgb('#d6c7ab') if n[1] > .6 else rgb('#cdb48c') * (1 - q) + rgb('#a9a094') * q; base = base * R.uniform(.92, 1.06); k = (3, 1, 0)[m.l]
-            # (level beds and upright cracks run through the whole block: each face is cut along them and the pieces stand a hand's breadth in or out)
-            if m.l == 2: [tri(m, c, p0, p1, base) for p0, p1 in zip(v, np.roll(v, -1, 0))]; continue
-            e1, e2 = (u, w); X = np.c_[(v - c) @ e1, (v - c) @ e2]; polys = [v]
-            for ax, step_, ph in ((np.array([.12, 1., .07]), h / (4 if m.l == 0 else 2), .3), (np.array([1., .06, .35]), a / (1.7 if m.l == 0 else 1.), .55)):
-                new = []
-                for p in polys:
-                    d = p @ ax / step_ + ph
-                    for q0 in range(int(math.floor(d.min())), int(math.floor(d.max())) + 1):
-                        r_ = p
-                        for sg, lim in ((1, q0), (-1, -(q0 + 1))):
-                            o, D = [], (r_ @ ax / step_ + ph) * sg - lim
-                            for A_, B_, da, db in zip(r_, np.roll(r_, -1, 0), D, np.roll(D, -1)):
-                                if da >= 0: o.append(A_)
-                                if (da >= 0) != (db >= 0): o.append(A_ + (B_ - A_) * da / (da - db))
-                            r_ = np.array(o)
-                            if len(r_) < 3: break
-                        if len(r_) >= 3: new.append(r_)
-                polys = new
-            for p in polys:
-                k0 = p.mean(0); bed = math.floor(float(k0 @ np.array([.12, 1., .07])) / (h / 4) + .3); rs = np.random.default_rng(seed * 100 + bed * 7 + int(abs(k0[0]) * 3)); off = n * rs.uniform(-.22, .05) * a / 4; g = base * (1 + .11 * math.sin(bed * 2.4)) * rs.uniform(.93, 1.06); s_ = .985; top = [k0 + (x - k0) * s_ + off for x in p]
-                [tri(m, top[0], b0, b1, g) for b0, b1 in zip(top[1:], top[2:])]
-                for b0, b1, t0, t1 in zip(p, np.roll(p, -1, 0), top, top[1:] + top[:1]): lo = n * -.30 * a / 4; tri(m, t0, b0 + lo, b1 + lo, base * .74); tri(m, t0, b1 + lo, t1, base * .74)
-        if m.l < 2: [blob(m, *(P[i] * (1.0, 0, 1.0) + np.array([R.uniform(-.5, .5), .05, R.uniform(-.5, .5)])), .55 * R.uniform(.6, 1.2), .4, .5, '#bdb09a', 6, 4, R.uniform(0, 3), .05, i, .1) for i in range(0, len(P), 4)]
-    return f
+def banner(m):
+    """A cloth the fans have put up on larch posts: the towers in their evening colour, a cheer."""
+    for x in (-7, 0, 7): tube(m, (x, -1, .12), (x, 6.4, .12), .13, .10, LOG, 7)
+    n = 14 if m.l == 0 else 6
+    for i in range(n): a, b = -7.2 + 14.4 * i / n, -7.2 + 14.4 * (i + 1) / n; g = lambda x: .10 * math.sin(x * 1.9); m.quad((b, 1.0, g(b)), (b, 6.0, g(b)), (a, 6.0, g(a)), (a, 1.0, g(a)), '#f1ead8', both=True)
+    for y, c in ((1.0, '#2f8a4e'), (5.62, '#c5332c')): m.box(0, y, -.13, 14.5, .38, .05, c)
+    for x, w, h in ((5.4, .5, 1.5), (4.3, 1.0, 2.4), (3.0, 1.1, 2.1)): m.box(x, 1.9, -.16, w, h, .05, '#e0785a')
+    letters(m, 'TUTTI SU!', -1.9, 2.5, -.2, 1.5, '#2b3f6b')
 
 
-def climbers(m):
-    """The big block at the last bends, where climbers train: two on the rope, one below who holds it, mats and packs at its foot."""
-    rock(77, 5.2, 9.4, 4.2, 6)(m)
-    def man(x, y, z, shirt, helm, arms):
-        blob(m, x, y + 1.05, z, .21, .33, .15, shirt, 9, 6); m.ball(x, y + 1.62, z, .15, helm, 9); m.ball(x, y + 1.53, z - .05, .11, '#d9a57e', 7); [tube(m, (x + s * .1, y + .8, z), (x + s * (.16 + .1 * (s > 0)), y + .02 + .22 * (s > 0), z + .05), .08, .06, '#3c4654', 6) for s in (-1, 1)]
-        [tube(m, (x + s * .2, y + 1.28, z), (x + s * .32, y + 1.28 + a, z + .08), .055, .045, shirt, 6) for s, a in zip((-1, 1), arms)]
-    man(-1.2, 5.2, -4.05, '#c63b2f', '#e9e4d8', (.62, .35)); man(1.5, 2.4, -4.3, '#2f7f95', '#e5b22f', (.3, .6)); man(.4, 0, -7.2, '#e0a52c', '#c9372c', (.5, .35)); tube(m, (-1.2, 6.2, -4.2), (-.6, 9.2, -3.2), .02, .02, '#e04f8a', 4); tube(m, (.4, 1.3, -7.2), (-1.2, 6.1, -4.3), .02, .02, '#e04f8a', 4); pack(m, 2.8, -6.6, '#5a7f4a'); pack(m, 3.5, -6.3, '#a8372b'); m.box(-1, 0, -5.6, 2.2, .16, 1.4, '#44506a')
+def ropes(m):
+    """Climbers' things at the foot of the rock: a mat, two ropes, three rucksacks, helmets."""
+    m.box(0, -.02, 0, 2.6, .10, 1.7, '#44506a'); coil(m, -.5, .16, -.2, '#e04f8a', .34); coil(m, .5, .16, .2, '#4fae8a', .34); pack(m, -1.8, .3, '#5a7f4a'); pack(m, 1.75, .1, '#a8372b'); pack(m, 2.25, .6, '#c9a233'); [m.ball(x, .22, z, .15, c, 9) for x, z, c in ((0, -.55, '#e9e4d8'), (.45, -.6, '#e5b22f'))]
 
 
 def gallery(m):
@@ -186,4 +160,4 @@ def camp(m):
 
 
 KIT = {'tc_hotel': hotel, 'tc_rimessa': boathouse, 'tc_barca': boat('#a5382c', CREAM), 'tc_barcab': boat('#2f6f8a', CREAM), 'tc_barcac': boat('#e0b23a', '#5a3d2a'), 'tc_fienile': hayhut(6.2, 4.6, 2.5, 3), 'tc_fienileb': hayhut(4.6, 4.0, 2.2, 8, False), 'tc_covoni': haypoles, 'tc_casello': tollhouse,
-       'tc_scalatori': climbers, 'tc_galleria': gallery, 'tc_cappella': chapel, 'tc_cavalletto': easel, 'tc_segnavia': signpost, 'tc_legna': logs, 'tc_tende': camp}
+       'tc_striscione': banner, 'tc_corde': ropes, 'tc_galleria': gallery, 'tc_cappella': chapel, 'tc_cavalletto': easel, 'tc_segnavia': signpost, 'tc_legna': logs, 'tc_tende': camp}

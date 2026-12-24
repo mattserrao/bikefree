@@ -32,6 +32,8 @@ def main():
         s, st = pick(soft, la, lo), pick(steep, la, lo); k = S(.30, .55, st) * S(70, 260, r)
         # (walls in big uneven steps: a face, a shelf, a face; a few wide couloirs)
         z = s + 26 * noise(x, y, 520, 21); step = 74.; q = z / step - np.floor(z / step); stair = (np.floor(z / step) + S(.42, .95, q)) * step - z; coul = np.clip(noise(x, y, 380, 24) - .25, 0, 1) * 60; h = h + (s + stair * .55 * S(.55, 1.0, st) - coul * S(.5, .9, st) + 9 * noise(x, y, 130, 22) - h) * k
+        # the skyline of the Dolomites: horns, notches and sheer steps where the blurred survey left domes
+        alp = S(2120, 2420, s) * S(1100, 2100, r) * S(.12, .32, st); tooth = lambda c, k: 1 - 2 * np.abs(noise(x + 40 * noise(x, y, 150, k + 5), y, c, k)); h = h + alp * (210 * np.maximum(tooth(460, 31), -.05) + 125 * np.maximum(tooth(230, 32), -.25) + 45 * tooth(120, 33) - 70)
         h = under(u, v, h, r, m, side); q = np.maximum(S(7380, 7470, m) * S(64, 26, r), S(6760, 6830, m) * S(26, 13, r)); h = h + (road - .15 - h) * q * (r > 5)
         # Misurina: the bank falls straight from the road to the water, so the lake lies open
         b = (side > 0) * S(40, 90, m) * S(720, 660, m) * S(120, 90, r); plane = np.maximum(road - .3 - .75 * np.maximum(r - 8.5, 0), 1741.5); return np.where(h > plane, h - (h - plane) * b * (r > 7), h)

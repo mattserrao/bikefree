@@ -79,10 +79,6 @@ def main():
     a, TT = crag(); A = {'tc_cime': a}; print('tc_cime', a['triangles'])
     if '--look' in sys.argv: p = sys.argv[sys.argv.index('--look') + 1]; look(TT, p); look(TT, p.replace('.jpg', '-far.jpg'), dist=5800, eye=(0, 1756), fov=24, up=9, H=600); return
     from trecime.small import KIT
-    # needles of the same rock beside the last bends: small towers a rider can touch
-    for n, ks in {'tc_guglia': ('frida', 'gialla'), 'tc_gugliab': ('pilastro',), 'tc_gugliac': ('spigolo', 'piccolissima')}.items():
-        Q = [tower({**massif.TOWERS[k], 'u': 38. * i, 'v': 16. * i, 'foot': 1.9}) for i, k in enumerate(ks)]; T = np.concatenate([a for a, _ in Q]); c = np.concatenate([b for _, b in Q]); T[..., 2] -= massif.BASE + 10; q = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); L = np.linalg.norm(q, axis=1); ok = L > .5; T, c, q = T[ok] / S, c[ok], q[ok] / L[ok][:, None]
-        A[n] = packed(np.dstack([-T[..., 0], T[..., 2], T[..., 1]]).reshape(-1, 3), np.repeat(np.c_[-q[:, 0], q[:, 2], q[:, 1]], 3, 0), np.repeat(c, 3, 0)); print(f'{n:16}', len(T))
     for n, f in KIT.items():
         T = []
         for l in range(3):

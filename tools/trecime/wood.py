@@ -11,6 +11,7 @@ def apply(S, api):
     S['herdSpots'] += [{'atM': m, 'side': sd, 'lat': l, 'kind': k, 'count': n, 'spreadM': w, 'walk': .1} for m, sd, l, k, n, w in ((2760, 'left', 30, 'brownSwiss', 5, 13), (2915, 'right', 22, 'brownSwiss', 7, 14), (3300, 'right', 30, 'brownSwiss', 8, 18), (3400, 'left', 26, 'horseChestnut', 3, 8), (3610, 'left', 32, 'brownSwiss', 6, 15), (3790, 'left', 17, 'goatBrown', 6, 7))]
     people(S, (3066, 'left', [5.6, 7.6], 6, 4, 'cheer', 'road', .2), (3215, 'right', [11, 13], 4, 3, 'talk', 'around', .1))
     # the steep wood
+    G = S['mountainRoad']['guardwalls']; w = G[-1]; G[-1:] = [{**w, 'toM': 6335}, {**w, 'fromM': 6445}]      # (none inside the hairpin of km 6.4, where two runs of it met)
     P += [put(a, m, sd, l, clearM=c, rot=r, scale=s) for a, m, sd, l, c, r, s in (('tc_legna', 4330, 'left', 8.5, 4, 90, 1.), ('it_edicola', 4560, 'right', 7, 3, 0, 1.), ('tc_segnavia', 4780, 'left', 5.8, 1, 0, 1.), ('tc_legna', 5085, 'left', 9, 4, 90, 1.), )]
     people(S, (4210, 'left', [5.4, 7.4], 10, 7, 'cheer', 'road', .2), (4800, 'right', [5.4, 7], 6, 4, 'cheer', 'road', .1))
     S['herdSpots'].append({'atM': 4640, 'side': 'left', 'lat': 20, 'kind': 'muleDeer', 'count': 3, 'spreadM': 6, 'walk': .05})
