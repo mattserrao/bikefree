@@ -10,12 +10,18 @@ BOATS = ((720, 'left'), (3340, 'left'), (4880, 'left'), (8690, 'right'), (10600,
 def apply(S, api):
     P, put = S['place'], api['put']
     P[:] = [p for p in P if not any(abs((p.get('atM') or -99) - m) < 16 for m in GONE.get(p['asset'], ()))]
+    for p in P:
+        if p['asset'] in ('no_snowberg', 'no_snowbergb'): p['asset'] = 'lo_berg' if p['asset'] == 'no_snowberg' else 'lo_bergb'      # (their black facets read as wedges by moonlight)
     S['homes']['place'] = [{'asset': a, 'atM': m, 'side': sd, 'offM': 14 if a == 'lf_hus' else 12} for m, sd, a in HOUSES]
     P += [put('lo_fence', m, sd, q, clearM=8, keep=True) for m, sd, q in FENCES]
     P += [put('lo_skur', m, sd, 7.9, clearM=3, keep=True, roadYM=-.12) for m, sd in SHELTERS]
     P += [put('lo_baat', m, sd, 12.5, rot=r, clearM=3) for (m, sd), r in zip(BOATS, (8, -14, 10, -6, 12, -10, 6, 14, -8))]
+    # the plain stretches: racks for the cod, birches in the lee, a fence or two more
+    P += [put('no_snowhjell', m, sd, q, clearM=12, rot=r, keep=True) for m, sd, q, r in ((1900, 'left', 25, 0), (6790, 'right', 24, 0), (8160, 'left', 26, 6))]
+    P += [put('no_snowbjork', m, sd, q, rot=r, unlessBuilt=6) for m, sd, q, r in ((3300, 'left', 14, 0), (4320, 'left', 15, 40), (4385, 'left', 17, 200), (6330, 'left', 14, 0), (12330, 'right', 15, 20), (12480, 'right', 17, 190), (13060, 'right', 15, 60), (13215, 'right', 17, 0), (23800, 'right', 15, 30))]
+    P += [put('lo_fence', m, sd, 15, clearM=8, keep=True) for m, sd in ((12660, 'right'), (12790, 'right'), (6440, 'left'), (23905, 'right'))]
     P += [put('lo_varsel', m, sd, 5.6, keep=True, roadYM=-.1) for m, sd in ((15705, 'right'), (15705, 'left'))]
     # snow lanterns: at the shelters, by the start, over the bridge head at Hamnøy, along the way into Reine
-    LAMPS = [(m + d, sd, 6.9) for m, sd in SHELTERS for d in (-3.4, 3.4)] + [(m + d, sd, 7.6) for m, sd, a in HOUSES if a == 'lf_hus' for d in (-1.6, 1.6)] + [(12991, 'left', 6.8)] + [(m, sd, 5.0) for m in range(19960, 20062, 14) for sd in ('left', 'right')] + [(m, sd, 5.0) for m in range(24150, 24500, 25) for sd in ('left', 'right')]
-    P += [put('lo_lykt', m, sd, q, keep=True, roadYM=.02 if q < 6 else -.10, scale=1.05) for m, sd, q in LAMPS]
+    LAMPS = [(m + d, sd, 6.9) for m, sd in SHELTERS for d in (-3.4, 3.4)] + [(m + d, sd, 7.6) for m, sd, a in HOUSES if a == 'lf_hus' for d in (-1.6, 1.6)] + [(12991, 'left', 6.8)] + [(m, sd, 6.3) for m in range(19960, 20062, 14) for sd in ('left', 'right')] + [(m, sd, 6.3) for m in range(24150, 24500, 25) for sd in ('left', 'right')]
+    P += [put('lo_lykt', m, sd, q, keep=True, roadYM=-.12, scale=1.05) for m, sd, q in LAMPS]
     S['mountainRoad']['ploughed']['skip'] += [[m - 5, m + 5, sd] for m, sd in SHELTERS] + [[m - 5, m + 5, sd] for m, sd, _ in HOUSES] + [[19952, 20062], [24140, 24500]]

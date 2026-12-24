@@ -32,6 +32,13 @@ def fox(far):      # front −z, standing, its head turned to the road: thick wi
     return m
 
 
+def berg(far, seed=31, size=(4.6, 2.1, 2.9)):      # a back of dark gneiss, worn round, half under the snow
+    m = M(12); s = (22, 13, 8)[far]; lump(m, (0, .25, 0), size, seed, s, '#59616c', SNOWC, .24, topfrom=.38); lump(m, (size[0] * .72, -.1, .5), (size[0] * .42, size[1] * .55, size[2] * .55), seed + 4, max(7, s - 6), '#4e5660', SNOWC, .13, topfrom=.40); return m
+
+
+def bergb(far): return berg(far, 47, (2.1, 1.15, 1.6))
+
+
 def tripod(far):      # front −z: three legs, a camera with a long hood tilted at the sky, a bag in the snow
     m = M(9); D, G = '#23262b', '#4a5058'
     for a in (.3, 2.4, 4.5): m.rod((0, 1.28, 0), (math.cos(a) * .48, -.05, math.sin(a) * .48), .020, .013, (6, 5, 3)[far], D)
@@ -91,7 +98,7 @@ def snowlamp(far, glow=False):      # a snølykt: snowballs stacked in a ring, a
     m = M(8); s = (8, 6, 4)[far]
     if glow: m.lathe(0, .03, 0, [(.17, 0, '#ffb04a'), (.16, .22, '#ff9d38'), (.09, .42, '#ffcf7a'), (.01, .56, '#fff0c0')], s, '#ffb04a'); return m
     for r, y, n, a0 in ((.30, .09, 9, 0), (.23, .25, 7, .3), (.155, .40, 5, .1), (.07, .54, 3, .5)):
-        for k in range(n): a = a0 + 2 * math.pi * k / n; m.ball(math.cos(a) * r, y, math.sin(a) * r, .098, SNOWC if k % 2 else '#dde6f1', s)
+        for k in range(n): a = a0 + 2 * math.pi * k / n; m.ball(math.cos(a) * r, y, math.sin(a) * r, .098, '#f6f9fd' if k % 2 else '#e9f0f8', s)
     return m
 
 
@@ -106,7 +113,7 @@ def warning(far, glow=False):      # the slide warning before the galleries: two
     return m
 
 
-KIT = {'lo_fox': fox, 'lo_tripod': tripod, 'lo_fence': fence, 'lo_baat': boat, 'lo_skur': shelter, 'lo_lykt': snowlamp, 'lo_varsel': warning}
+KIT = {'lo_berg': berg, 'lo_bergb': bergb, 'lo_fox': fox, 'lo_tripod': tripod, 'lo_fence': fence, 'lo_baat': boat, 'lo_skur': shelter, 'lo_lykt': snowlamp, 'lo_varsel': warning}
 LIT = {'lo_skur': shelter, 'lo_lykt': snowlamp, 'lo_varsel': warning}      # (their lit parts: js/world/toolbox/city/kit-place.js)
 if __name__ == '__main__':
     A = {}
