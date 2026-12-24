@@ -118,6 +118,7 @@ def build(name, la0, lo0, put, G, far=False):
         if any(math.hypot(x - a, z - b) < r + w * .5 for a, b, r in S): continue
         if name == 'ravello' and in_view(la0 - z / W.R, lo0 + x / W.KX): continue
         r_, m_, sd_, z_ = (v[0] for v in W.near(la0 - z / W.R, lo0 + x / W.KX))
+        if name == 'ravello' and r_ < 95 and (m_ > 23050 or sd_ > 0 and 22450 < m_ < 22760): continue      # (blank boxes on a bare slope, seen from the road and at the finish)
         if name == 'positano' and sd_ > 0 and 585 < m_ < 930 and r_ < 58: continue      # (the belvedere looks over the roofs)
         e = 9.; gx, gz = (g(x + e, z) - g(x - e, z)) / (2 * e), (g(x, z + e) - g(x, z - e)) / (2 * e); sl = math.hypot(gx, gz); want = math.atan2(-gx, gz) if sl > .08 else math.radians(T['look']); turn = min((turn + q * math.pi / 2 for q in range(4)), key=lambda t: -math.cos(t - want))      # (it keeps its own street's line, and looks down the slope)
         f, r = np.array([math.sin(turn), -math.cos(turn)]), np.array([math.cos(turn), math.sin(turn)]); C = [g(*(np.array([x, z]) + r * a * w / 2 + f * b * d / 2)) for a in (-1, 1) for b in (-1, 1)]; mid = g(x, z)

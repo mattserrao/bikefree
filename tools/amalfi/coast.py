@@ -2,19 +2,19 @@
 import json, math, os
 from . import ground, way as W
 HERE = os.path.dirname(os.path.abspath(__file__)); AT = json.load(open(os.path.join(HERE, 'towns-at.json'))); LAND = json.load(open(os.path.join(HERE, 'land.json')))      # (land.json: what ground.py found beside the road)
-B = ground.BRIDGE; VILLE = ('am_villa', 'am_villa_rosa', 'am_villa_blu', 'am_villa_terra', 'am_villa_gialla')
+B = ground.BRIDGE; VILLE = ('am_villa', 'am_villa_rosa', 'am_villa_blu', 'am_villa_terra')
 
 
-def put_villas(S, api, spans, sides):
+def put_villas(S, api, spans, sides, keepOff=()):
     """Houses let into the bank along the climb, on whichever side it rises."""
     from .villages import ground_at; put = api['put']; bend = lambda m, d=13: abs((W.head(m + d) - W.head(m - d) + 180) % 360 - 180); n = 1
     for a, b, gap in spans:
         last = a - gap
         for m in range(a, b, 10):
-            if m - last < gap or bend(m) > 9 or bend(m, 24) > 26: continue
+            if m - last < gap or bend(m) > 9 or bend(m, 24) > 26 or any(a - 22 < m < a + 12 * k + 10 for a, k, _ in keepOff): continue
             for sd in ('left', 'right'):
                 if min(ground_at(q, sd, 9) for q in (m - 10, m, m + 10)) > 2 and all(W.near(*W.at(q, (l if sd == 'right' else -l)))[0][0] > l - 1.5 for q in (m - 12, m, m + 12) for l in (9, 15, 20)):
-                    S['place'].append(put(VILLE[(n * 2 + 1) % 5], m, sd, 7.6, roadYM=0, keep=True, overRoad=True)); n += 1; last = m; break
+                    S['place'].append(put(VILLE[(n * 3 + 1) % 4], m, sd, 7.6, roadYM=0, keep=True, overRoad=True)); n += 1; last = m; break
 
 
 def apply(S, api):
@@ -26,9 +26,9 @@ def apply(S, api):
     S['qcAccept'] = S['qcAccept'] + [{'check': c, 'fromM': a, 'toM': b, 'why': why} for a, b in ((580, 6100), (6560, 16150), (17900, 22700)) for c in ('verge-wall', 'verge-step', 'mesh-coarse')]
     # one stone wall along every drop, unbroken
     gaps = [{'fromM': 0, 'toM': W.END, 'side': -1}]; at = 0
-    for a, b in LAND['drop']: gaps.append({'fromM': at, 'toM': a, 'side': 1}); at = b
+    for a, b in [*(q for q in LAND['drop'] if q[0] < 16870), [16880, 17492]]: gaps.append({'fromM': at, 'toM': a, 'side': 1}); at = b
     gaps.append({'fromM': at, 'toM': W.END, 'side': 1}); old = S['mountainRoad']['guardwalls']
-    S['mountainRoad']['guardwalls'] = [{'fromM': 0, 'toM': W.END, 'dropM': -99, 'segmentM': 2.6, 'openingM': .015, 'gaps': gaps}, {**old[-1], 'openAtBuildingsM': 9}]
+    S['mountainRoad']['guardwalls'] = [{'fromM': 0, 'toM': W.END, 'dropM': -99, 'segmentM': 2.6, 'openingM': .015, 'gaps': gaps}, {**old[-1], 'openAtBuildingsM': 9, 'segmentM': 2.6, 'openingM': .015, 'hairpins': False, 'minRunM': 16}]; S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .5, 'color': '#c0b193', 'courses': True, 'skip': [[0, 17880]]}
     S['kits'] = S['kits'] + ['models/amalfi/towns.json', 'models/amalfi/costiera.json']
     P += [pinned(f'am_{n}', la, lo, 0, yAbs=0, keep=True) for n, (la, lo) in AT.items()]; S['placeReachM'] = {**S.get('placeReachM', {}), 'am_positano': 9000, 'am_amalfi': 9000, 'am_ravello': 9000, 'am_torre': 3500, 'am_monazzeni_boathouse': 900, 'am_trampolino_pier': 900}
     P += [pinned('am_torre', *W.at(m, r), W.head(m) + 20, yAbs=round(W.ele(m) + up, 1), keep=True) for m, r, up, _ in ground.KNOBS]
@@ -46,8 +46,8 @@ def apply(S, api):
     S['cliffDivers'] = [{'atM': B, 'right': -8.2, 'upM': 3.3, 'headDeg': round(inland, 1), 'waterY': 0, 'everyS': 10.5, 'phase': round(i / 3, 2), 'outM': 6.5 + i, 'scale': 1.3} for i in range(3)]
     P.append(pinned('am_monazzeni_boathouse', *spot(86), (inland + 180) % 360, yAbs=3.0, keep=True))
     S['roadsidePeople'] = [{'atM': B, 'side': 'left', 'lat': [46, 58], 'alongM': 10, 'count': 34, 'pose': 'cheer', 'face': 'road', 'look': {'shorts': .9}, 'note': 'the beach of the fjord'}, {'atM': B, 'side': 'left', 'lat': [59, 70], 'alongM': 9, 'count': 16, 'pose': 'sit', 'face': 'road', 'note': 'behind them'},
-                           {'atM': B - 14, 'side': 'left', 'lat': [4.5, 5.0], 'alongM': 10, 'count': 9, 'pose': 'cheer', 'face': 'away', 'roadYM': .12}, {'atM': B + 14, 'side': 'left', 'lat': [4.5, 5.0], 'alongM': 8, 'count': 7, 'pose': 'cheer', 'face': 'away', 'roadYM': .12},
-                           {'atM': B, 'side': 'right', 'lat': [4.5, 5.0], 'alongM': 24, 'count': 16, 'pose': 'cheer', 'face': 'road', 'roadYM': .12}]
+                           {'atM': B - 14, 'side': 'left', 'lat': [4.05, 4.3], 'alongM': 10, 'count': 9, 'pose': 'cheer', 'face': 'away', 'roadYM': .12}, {'atM': B + 14, 'side': 'left', 'lat': [4.05, 4.3], 'alongM': 8, 'count': 7, 'pose': 'cheer', 'face': 'away', 'roadYM': .12},
+                           {'atM': B, 'side': 'right', 'lat': [4.05, 4.3], 'alongM': 24, 'count': 16, 'pose': 'cheer', 'face': 'road', 'roadYM': .12}]
     S['roadsidePeople'] += [{'atM': m, 'side': 'left', 'lat': [4.7, 5.2], 'alongM': 11, 'count': 8, 'pose': 'cheer', 'face': 'road', 'roadYM': .06, 'note': 'they announce it round the last bend'} for m in (10388, 10412, 10436, 10460)]
     P += [put('am_bandiere', m, 'left', 5.5, roadYM=0, keep=True, overRoad=True) for m in range(10372, 10476, 13)] + [put('am_bandiere', m, 'right', 5.6, roadYM=0, keep=True, overRoad=True) for m in range(10378, 10476, 13)]
     boat = lambda a, la, lo, hd, k=1., **o: {'asset': a, 'kind': 'boat', 'lat': round(la, 6), 'lon': round(lo, 6), 'headDeg': round(hd) % 360, 'heaveM': .14, 'pitchDeg': 1.6, 'rollDeg': 3, 'everyS': 4.8, 'phase': round((la * 9973 + lo * 7919) % 1, 2), 'scale': k, **o}
@@ -60,7 +60,7 @@ def apply(S, api):
     for m in range(1180, 16020, 10):
         want = 760 if 6600 < m < 9000 else 560
         if m - last < want or 5980 < m < 6700 or 7000 < m < 7990 or not free(m) or bend(m) > 9 or bend(m, 24) > 26 or min(ground_at(q, 'left', 9) for q in (m - 10, m, m + 10)) < 1.5 or not all(W.near(*W.at(q, -l))[0][0] > l - 1.5 for q in (m - 12, m, m + 12) for l in (9, 15, 21)): continue
-        P.append(put(VILLE[n % 5], m, 'left', 7.4, roadYM=0, keep=True, overRoad=True)); villas.append(m); n += 1; last = m
+        P.append(put(VILLE[n % 4], m, 'left', 7.4, roadYM=0, keep=True, overRoad=True)); villas.append(m); n += 1; last = m
     n = 0; last = 0
     for m in range(1130, 16020, 10):      # (the pines stand where the road bends out over the sea: seen against it)
         if m - last < (520 if 6600 < m < 9000 else 300) or 5980 < m < 6700 or 7000 < m < 7990 or not free(m) or ground_at(m, 'right', 9) > -2 or 12640 < m < 13080 or 13380 < m < 13760 or 8180 < m < 8480: continue
@@ -69,6 +69,14 @@ def apply(S, api):
     for m in range(1100, 15980, 6):
         if m - last < (230 if m < 9000 else 170) or 5980 < m < 6620 or 7000 < m < 7990 or not free(m) or bend(m, 4) > 7 or any(abs(m - v) < 22 for v in villas) or ground_at(m, 'left', 9) < 2.5: continue
         P += [put('am_bouganville', m + 6 * k, 'left', 5.7, roadYM=0, keep=True, overRoad=True) for k in range(2 + (m // 6) % 2)]; last = m
+    # what one rides to next, every six hundred metres or so: little bars let into the rock at the bends, shrines, people come out to cheer
+    taken = lambda m, r: any(abs(m - v) < r for v in villas); flat = lambda m: bend(m) < 12 and bend(m, 20) < 24 and ground_at(m, 'left', 9) > 1.5 and free(m) and all(W.near(*W.at(q, -l))[0][0] > l - 1.5 for q in (m - 7, m, m + 7) for l in (8, 13)); bars = []
+    for want in (1500, 2650, 4450, 5250, 8250, 9400, 11330, 12420, 13560, 14900): m = next((want + d * s for d in range(0, 260, 10) for s in (1, -1) if flat(want + d * s) and not taken(want + d * s, 24)), None); m and bars.append(m)
+    P += [put('am_bar', m, 'left', 6.2, roadYM=0, keep=True, overRoad=True) for m in bars]; villas += bars; P += [put(a, m + d, 'left', 5.3, facing='along', rot=r, roadYM=0, keep=True, overRoad=True) for m in bars for a, d, r in (('it_vespa', -7.5, 20), ('it_vespa', -9.2, 14))]
+    P += [q for m in (2050, 4800, 8800, 11900, 13050, 15450) for v in [next((m + d * s for d in range(0, 200, 10) for s in (1, -1) if ground_at(m + d * s, 'left', 9) > 2 and free(m + d * s) and not taken(m + d * s, 20)), None)] if v for q in [put('am_edicola', v, 'left', 5.5, roadYM=0, keep=True, overRoad=True)]]
+    S['roadsidePeople'] += [{'atM': m, 'side': 'left', 'lat': [4.5, 5.1], 'alongM': 9, 'count': 9, 'pose': 'cheer', 'face': 'road', 'look': {'shorts': .6}, 'roadYM': .05, 'note': 'come out to see the race'} for b in bars for m in (b + 9,)] + [{'atM': m, 'side': 'left', 'lat': [4.5, 5.1], 'alongM': 14, 'count': 11, 'pose': 'cheer', 'face': 'road', 'roadYM': .05, 'note': 'at a bend'} for m in (3240, 5560, 11640, 12960, 13900, 14640, 15760)]
+    S['company'] = 5; S['afloat'] += [boat('it_gozzo', *W.at(m + 14 * i, 96 + 23 * ((i * 3) % 4)), 40 + 67 * i, 1.35) for m in (4500, 11400, 13000, 14100, 15300) for i in range(4)]
+    S['bars'] = bars
     # the hairpins below Praiano: olives and pines on the open slope
     S['treeRows'] = (S.get('treeRows') or []) + [{'fromM': 7200, 'toM': 7760, 'everyM': 15, 'lateralM': l, 'sides': [sd], 'species': ['olivo0', 'olivo1'], 'scale': 1.05, 'gap': .3} for l, sd in ((10, 'right'), (13, 'left'), (21, 'left'))]
     P += [put('am_pino_tree', m, sd, 9, rot=m % 360, keep=True, overRoad=True) for m, sd in ((7120, 'right'), (7300, 'left'), (7430, 'right'), (7640, 'left')) if abs(ground_at(m, sd, 9)) < 3]

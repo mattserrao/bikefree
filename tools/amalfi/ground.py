@@ -85,7 +85,7 @@ def main():
         z = new(la, lo); e = 9 / W.R; ring = [new(la + e * c, lo + e * s) for c, s in ((1, 0), (-1, 0), (0, 1), (0, -1))]; r, m, *_ = W.near(la, lo); wild = 1000 < m[0] < 6100 or 6600 < m[0] < 16100 or m[0] > 17900
         pts = np.array(b[2], float).reshape(-1, 2) / 10; big = max(np.ptp(pts[:, 0]), np.ptp(pts[:, 1])); near = min(W.near(la - y / W.R, lo + x / W.KX)[0][0] for x, y in np.r_[pts, (pts + np.roll(pts, 1, 0)) / 2])      # (nearest the road's middle: a house on the verge shows the rider a blank wall)
         side = W.near(la, lo)[2][0]
-        if towns.in_view(la, lo) or (side > 0 and (585 < m[0] < 930 or 3690 < m[0] < 3900) and r[0] < 70) or (near < 7.6 and wild) or (near < 7 and 16860 < m[0] < 17900) or (big > 26 and r[0] < 60 and wild): lost += 1; continue
+        if len(b) > 9 and 'Giovanni Battista' in str(b[9]) or (side > 0 and 16380 < m[0] < 16900 and r[0] < 40) or (side < 0 and 16930 < m[0] < 17440 and r[0] < 32) or (22480 < m[0] < 22700 and r[0] < 60) or m[0] > 23100 and r[0] < 40 or towns.in_view(la, lo) or (side > 0 and (585 < m[0] < 930 or 3690 < m[0] < 3900) and r[0] < 70) or (near < 7.6 and wild) or (near < 7 and 16860 < m[0] < 17900) or (big > 26 and r[0] < 60 and wild): lost += 1; continue
         if abs(z - h(la, lo)) > 2 or z < 1.2 or (wild and max(ring) - min(ring) > 12): lost += 1; continue
         left.append(b)
     keep = lambda q: not any((lambda r, m, *_: r[0] < 90 and (17900 < m[0] < 22700 or 3300 < m[0] < 3800 or 6600 < m[0] < 9400))(*W.near(la, lo)) or abs(new(la, lo) - h(la, lo)) > 2.5 or W.near(la, lo)[0][0] < 420 and 10300 < W.near(la, lo)[1][0] < 10760 for la, lo in q['pts'])      # (lanes and stairs that now cross a cliff would hang there as white shards)
