@@ -2,7 +2,7 @@
 
 
 def apply(S, api):
-    CB = S['cityBlocks']; CB['mirror'] = {'signs': 1.1, 'shops': .55, 'lamps': .8, 'things': .6}; CB.update(live=True, treeLight=.5, litK=1.1, downtown={'at': [35.6832, 139.7625], 'rM': 1500, 'plain': True}, nightGlow=.3, roadFill={'min': .32, 'r': 13, 'color': '#ffcf9c'})      # (no black holes between two lamps)
+    CB = S['cityBlocks']; CB['mirror'] = {'signs': 1.1, 'shops': .55, 'lamps': .8, 'things': .6}; CB.update(live=True, treeLight=.38, litK=1.1, downtown={'at': [35.6832, 139.7625], 'rM': 1500, 'plain': True}, nightGlow=.3, roadFill={'min': .32, 'r': 13, 'color': '#ffcf9c'})      # (no black holes between two lamps)
 
 
 def weight(S, api):

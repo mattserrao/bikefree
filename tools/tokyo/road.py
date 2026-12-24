@@ -4,7 +4,7 @@ from . import RIDE
 
 HERE = os.path.dirname(os.path.abspath(__file__)); CORNERS = (325, 790, 1180, 1465, 1675, 2060, 2235, 4035, 7095)
 SHORT = {4039.9: 46, 4073.9: 46}      # (the map's ground comes up through them further on)
-SKIP = {799.9}      # (it is the lap's own way on)
+SKIP = {799.9, 6084.5}      # (it is the lap's own way on; it ends in the moat)
 CLEAR = [(-60, 325), (1060, 1395), (3540, 3660), (5625, 6066), (6960, 7480)]      # the barriers, and a car's length more
 
 
@@ -42,4 +42,4 @@ def apply(S, api):
     S['place'] += [{**k, 'atM': m, 'lateralM': 10} for k in [next(p for p in S['place'] if p['asset'] == 'jp_saku' and p.get('side') == 'left' and p.get('atM') == 5464)] for m in range(5480, 5640, 12)]      # (the moat's railing had a gap there)
     # the race's people have the kerb to themselves (the engine lays the street without knowing of them: js/engine/world.js drops raceDay first)
     for q in [q for q in T['zones'] if q['set'] == 'shops' and q['fromM'] < 1085 < q['toM']]: T['zones'].append({**q, 'fromM': 1085, 'set': 'ginza'}); q['toM'] = 1085      # (no scooters behind the people)
-    T['cars'] = cut(T['cars'], CLEAR + [(m - 34, m + 34) for m in CORNERS]); T['items'] = [q for q in T['items'] if not (q['asset'] == 'teamcar' and any(a < q['atM'] < b for a, b in CLEAR))]
+    T['cars'] = cut(T['cars'], CLEAR + [(m - 34, m + 34) for m in CORNERS] + [(q['s'] - q['hw'] - 9, q['s'] + q['hw'] + 9) for q in streets if q['hw'] > 4]); T['items'] = [q for q in T['items'] if not (q['asset'] == 'teamcar' and any(a < q['atM'] < b for a, b in CLEAR))]

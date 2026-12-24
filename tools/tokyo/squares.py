@@ -66,6 +66,7 @@ def apply(S, api):
         for d in (-19, 19): put(f'tk_bed{(l + d) % 3}', 1301 + d, 1, l, 3.4, rot=90)
     S['cityBlocks']['lightSpots'] += [{'atM': 1301 + d, 'side': 'right', 'lat': l, 'r': r, 'p': p, 'color': '#ffd9a4'} for d, l, r, p in ((0, 34, 34, .5), (0, 66, 34, .55), (-110, 104, 42, .7), (-55, 104, 42, .7), (0, 104, 42, .9), (55, 104, 42, .7), (110, 104, 42, .7), (-60, 50, 44, .32), (60, 50, 44, .32))]
     S['cityBlocks']['lightSpots'] += [{'atM': m, 'side': 'left' if sd < 0 else 'right', 'lat': round(G.edge(m, sd) + 2, 1), 'r': 26, 'p': .34, 'color': '#ffdcae'} for a, b, sides in ((1690, 2240, (-1, 1)), (2240, 2960, (1,)), (4560, 4960, (1,)), (6430, 6540, (-1, 1))) for m in range(a, b, 30) for sd in sides]
+    S['cityBlocks']['lightSpots'] += [{'atM': q['s'], 'side': 'left' if q['side'] < 0 else 'right', 'lat': 15, 'r': 24, 'p': .3, 'color': '#ffdcae'} for q in S['avenue']['streets']]
     def before(q):
         if 'ring' not in q: return False
         s, l = M.find(*M.xy(*np.mean(np.array(q['ring']), 0)))[:2]; return 1190 < s < 1425 and l > 0
@@ -78,5 +79,5 @@ def apply(S, api):
             if a > min(q['L'], D[-1]) - 3: break
             p, u = at(a), at(a + 2) - at(a - 2); u /= np.hypot(*u); sd = 1 if i % 2 else -1; e = p + np.array([-u[1], u[0]]) * sd * (q['hw'] + .7); m, l = M.find(*e)[:2]
             if abs(l) < G.edge(m, 1 if l > 0 else -1) + 2: continue
-            f = -np.array([-u[1], u[0]]) * sd; T['items'].append({'asset': 'lamp', 'atM': round(q['s'], 1), 'side': 'right', 'lat': 0, 'r': .1, 'xz': [round(float(e[0]), 2), round(float(e[1]), 2)], 'yaw': round(math.degrees(math.atan2(-f[0], -f[1])), 1)}); k += 1
+            f = -np.array([-u[1], u[0]]) * sd; T['items'].append({'asset': 'lamp', 'atM': round(q['s'], 1), 'side': 'right', 'lat': 0, 'r': .1, 'xz': [round(float(e[0]), 2), round(float(e[1]), 2)], 'yaw': round(math.degrees(math.atan2(-f[0], -f[1])), 1), 'foot': False}); k += 1
     n['lamps'] = k; api['squares'] = n
