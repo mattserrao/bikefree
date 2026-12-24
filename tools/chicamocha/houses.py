@@ -11,9 +11,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 
 def main():
     from chicamocha import ground; from citylib.grid_edit import Grid
-    old = os.path.join('/', 'dev', 'shm', 'chicamocha-before.gz'); open(old, 'wb').write(subprocess.run(['git', 'show', sys.argv[1] if len(sys.argv) > 1 else 'origin/main:routes/scenes/chicamocha-terrain.grid.bin.gz'], cwd=ROOT, capture_output=True, check=True).stdout)
+    old = os.path.join('/', 'dev', 'shm', 'chicamocha-before.gz'); open(old, 'wb').write(subprocess.run(['git', 'show', sys.argv[1] if len(sys.argv) > 1 else '4e6c7d17:routes/scenes/chicamocha-terrain.grid.bin.gz'], cwd=ROOT, capture_output=True, check=True).stdout)
     O, Z, i = ground.shaped(Grid(old)); os.remove(old); gy, gx = np.gradient(Z, i['cell']); steep = ndimage.maximum_filter(np.hypot(gx, gy), 3)
-    raw = gzip.decompress(subprocess.run(['git', 'show', 'origin/main:routes/scenes/chicamocha-places.bin.gz'], cwd=ROOT, capture_output=True, check=True).stdout); n = struct.unpack('<I', raw[4:8])[0]; out = []
+    raw = gzip.decompress(subprocess.run(['git', 'show', '4e6c7d17:routes/scenes/chicamocha-places.bin.gz'], cwd=ROOT, capture_output=True, check=True).stdout); n = struct.unpack('<I', raw[4:8])[0]; out = []
     for b in json.loads(raw[8:8 + n])['buildings']:
         x, y = way.local(b[0], b[1]); j, k = int(round((i['Y'][0] - y) / i['cell'])), int(round((x - i['X'][0]) / i['cell'])); fall = Z[j, k] - O[j, k]
         if (steep[j, k] > .62 or fall < -30) and i['m'][j, k] < 24000: out.append([b[0], b[1], 3])

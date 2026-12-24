@@ -384,7 +384,11 @@ def true_metres(rid, S):
     for b in S['boards']:
         if b.get('lines'): b['lines'] = [x.replace(f'{(len(F) - 1) / 100:.1f} km', f'{t[-1] / 1000:.1f} km') for x in b['lines']]
     return S
-def main(): I.SCENES = {k: (lambda k=k, f=f: true_metres(k, f())) for k, f in SCENES.items()}; I.main()
+def dressed(rid, S):
+    if rid == 'letras':      # [letras treatment, 23 Dec 2026] its cloud, its forest and moor, what stands beside the road: tools/letras/
+        from letras import dress, way; return dress(S, dict(put=put, info=info, END=way.END, FIN=way.END - 60))
+    return S
+def main(): I.SCENES = {k: (lambda k=k, f=f: dressed(k, true_metres(k, f()))) for k, f in SCENES.items()}; I.main()
 
 
 if __name__ == '__main__': main()
