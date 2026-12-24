@@ -142,7 +142,7 @@ export const TOURS = [
 ];
 export const TOUR_BY_ID = Object.fromEntries(TOURS.map((t) => [t.id, t]));
 /** A stage on a map or route that is gone → the one that took its place (tours under way and tours of your own). */
-export const itemNow = (id) => { const s = String(id || ''); return /^builtin-graph-cny\b/.test(s) ? 'builtin-park-eriecanal' : /^builtin-graph-skan\b/.test(s) ? 'builtin-park-skaneateles' : s === 'builtin-park-pghchristmas' || /^builtin-graph-pgh\b/.test(s) ? 'builtin-park-pghoakland' : /^builtin-graph-nyc\b/.test(s) ? 'builtin-park-centralpark' : id; };
+export const itemNow = (id) => { const s = String(id || ''); return /^builtin-graph-cny\b/.test(s) ? 'builtin-park-eriecanal' : /^builtin-graph-skan\b/.test(s) ? 'builtin-park-skaneateles' : /^builtin-graph-(outwest|ow)\b/.test(s) ? (/butte-valley|johnson-canyon/.test(s) ? 'builtin-park-buttevalley' : 'builtin-park-kanab') : s === 'builtin-park-pghchristmas' || /^builtin-graph-pgh\b/.test(s) ? 'builtin-park-pghoakland' : /^builtin-graph-nyc\b/.test(s) ? 'builtin-park-centralpark' : id; };
 /** A rider's saved tours ({ active, mine }) with every stage on a route that is still there: a replaced one is ridden whole. */
 export function stagesNow(d) {
   for (const t of [d?.active, ...(d?.mine || [])]) for (const st of t?.stages || []) { const now = itemNow(st.item); if (now === st.item) continue; st.item = now; for (const k of ['startM', 'lengthM', 'km', 'climbM', 'part', 'name', 'sub']) delete st[k]; }

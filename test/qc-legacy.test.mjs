@@ -36,7 +36,7 @@ test("Going-to-the-Sun's white-out (measured 12 Dec: brightness 0.724, saturatio
 test('every legacy map has sites, and the baseline covers them', () => {
   const sites = JSON.parse(readFileSync(new URL('../tools/qc/legacy-sites.json', import.meta.url), 'utf8'));
   const baseline = JSON.parse(readFileSync(new URL('../tools/qc/legacy-baseline.json', import.meta.url), 'utf8'));
-  for (const m of ['outwest', 'osnabrueck', 'goingtothesun', 'bigsur', 'alpedhuez', 'hetchhetchy', 'endless']) {
+  for (const m of ['osnabrueck', 'goingtothesun', 'bigsur', 'alpedhuez', 'hetchhetchy', 'endless']) {
     assert.ok(sites[m] && Object.keys(sites[m]).length, `${m}: sites`);
     for (const n of Object.keys(sites[m])) assert.ok(baseline[`${m}:${n}`], `${m}:${n}: in the baseline`);
   }

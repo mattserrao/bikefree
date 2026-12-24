@@ -4,7 +4,7 @@
  "counts": {
   "models": 5143,
   "textures": 57,
-  "kits": 384
+  "kits": 383
  },
  "models": [
   {
@@ -56707,8 +56707,7 @@
    "users": [
     "bigsur",
     "buttevalley",
-    "kanab",
-    "outwest"
+    "kanab"
    ],
    "landmark": false
   },
@@ -56725,8 +56724,7 @@
    "users": [
     "bigsur",
     "buttevalley",
-    "kanab",
-    "outwest"
+    "kanab"
    ],
    "landmark": false
   },
@@ -56743,8 +56741,7 @@
    "users": [
     "bigsur",
     "buttevalley",
-    "kanab",
-    "outwest"
+    "kanab"
    ],
    "landmark": false
   },
@@ -56761,8 +56758,7 @@
    "users": [
     "bigsur",
     "buttevalley",
-    "kanab",
-    "outwest"
+    "kanab"
    ],
    "landmark": false
   },
@@ -56779,8 +56775,7 @@
    "users": [
     "bigsur",
     "buttevalley",
-    "kanab",
-    "outwest"
+    "kanab"
    ],
    "landmark": false
   },
@@ -56797,8 +56792,7 @@
    "users": [
     "bigsur",
     "buttevalley",
-    "kanab",
-    "outwest"
+    "kanab"
    ],
    "landmark": false
   },
@@ -56814,8 +56808,7 @@
    "format": "bikefree-scenery-1",
    "users": [
     "buttevalley",
-    "kanab",
-    "outwest"
+    "kanab"
    ],
    "landmark": false
   },
@@ -56831,8 +56824,7 @@
    "format": "bikefree-scenery-1",
    "users": [
     "buttevalley",
-    "kanab",
-    "outwest"
+    "kanab"
    ],
    "landmark": false
   },
@@ -56848,8 +56840,7 @@
    "format": "bikefree-scenery-1",
    "users": [
     "buttevalley",
-    "kanab",
-    "outwest"
+    "kanab"
    ],
    "landmark": false
   },
@@ -56865,8 +56856,7 @@
    "format": "bikefree-scenery-1",
    "users": [
     "buttevalley",
-    "kanab",
-    "outwest"
+    "kanab"
    ],
    "landmark": false
   },
@@ -56882,8 +56872,7 @@
    "format": "bikefree-scenery-1",
    "users": [
     "buttevalley",
-    "kanab",
-    "outwest"
+    "kanab"
    ],
    "landmark": false
   },
@@ -56899,8 +56888,7 @@
    "format": "bikefree-scenery-1",
    "users": [
     "buttevalley",
-    "kanab",
-    "outwest"
+    "kanab"
    ],
    "landmark": false
   },
@@ -56916,8 +56904,7 @@
    "format": "bikefree-scenery-1",
    "users": [
     "buttevalley",
-    "kanab",
-    "outwest"
+    "kanab"
    ],
    "landmark": false
   },
@@ -56933,8 +56920,7 @@
    "format": "bikefree-scenery-1",
    "users": [
     "buttevalley",
-    "kanab",
-    "outwest"
+    "kanab"
    ],
    "landmark": false
   },
@@ -56950,8 +56936,7 @@
    "format": "bikefree-scenery-1",
    "users": [
     "buttevalley",
-    "kanab",
-    "outwest"
+    "kanab"
    ],
    "landmark": false
   },
@@ -56967,8 +56952,7 @@
    "format": "bikefree-scenery-1",
    "users": [
     "buttevalley",
-    "kanab",
-    "outwest"
+    "kanab"
    ],
    "landmark": true
   },
@@ -56984,8 +56968,7 @@
    "format": "bikefree-scenery-1",
    "users": [
     "buttevalley",
-    "kanab",
-    "outwest"
+    "kanab"
    ],
    "landmark": false
   },
@@ -57001,8 +56984,7 @@
    "format": "bikefree-scenery-1",
    "users": [
     "buttevalley",
-    "kanab",
-    "outwest"
+    "kanab"
    ],
    "landmark": false
   },
@@ -57018,8 +57000,7 @@
    "format": "bikefree-scenery-1",
    "users": [
     "buttevalley",
-    "kanab",
-    "outwest"
+    "kanab"
    ],
    "landmark": false
   },
@@ -77874,7 +77855,6 @@
     "longvalley",
     "merzouga",
     "osnabrueck",
-    "outwest",
     "paris",
     "roubaix",
     "siena",
@@ -77949,7 +77929,6 @@
     "longvalley",
     "merzouga",
     "osnabrueck",
-    "outwest",
     "paris",
     "roubaix",
     "siena",
@@ -78116,7 +78095,6 @@
     "hetchhetchy",
     "hunza",
     "icefields",
-    "index",
     "iten",
     "jaizkibel",
     "jebeljais",
@@ -78350,7 +78328,6 @@
     "hetchhetchy",
     "hunza",
     "icefields",
-    "index",
     "iten",
     "jaizkibel",
     "jebeljais",
@@ -80841,16 +80818,6 @@
     "westModels"
    ],
    "desc": "Osnabrück · west (work package B of v2, docs/osnabrueck/AGENTS.md): the Westerberg, 4200–6450 m outbound — the owner",
-   "mapOwned": true
-  },
-  {
-   "module": "landmarks/outwest-country.js",
-   "folder": "landmarks",
-   "exports": [
-    "OW_COUNTRY_BANDS",
-    "outwestCountryModels"
-   ],
-   "desc": "Out West — the range country between the heroes (11 Dec 2026, the map review: 10 of 11 rides 65–100 % empty, Johnson",
    "mapOwned": true
   },
   {

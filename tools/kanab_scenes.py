@@ -13,7 +13,7 @@ from wave2b_scenes import side_of
 from andes_scenes import pinned
 import json, math, os
 
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); C = os.path.join(HERE, 'routes', 'cities')
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); C = os.path.join(HERE, 'tools', 'sources', 'outwest')      # (the old free-ride map's landmarks and range pieces)
 UT = region('us', ['GO GO GO!', 'YEE-HAW', 'YOU GOT THIS', 'DIG DEEP', 'ALMOST THERE', 'RIDE ON'], ['#a8432a', '#1f4f7a', '#f2efe6', '#e0a03a', '#3d6b5c'], [['us'], ['h', '#a8432a', '#f0d9a8', '#2f6f8a']],
             {'finish': 'FINISH', 'flamme': 'LAST KM', 'km': '{n} KM TO GO', 'start': 'START'}, ('vx_pickup', 'vx_suv', 'vx_sedan'), 'sonora')
 GOLD = {'top': '#3a74b8', 'horizon': '#f0d2ac', 'sun': '#ffcf94', 'hemiSky': '#eee6dc', 'hemiGround': '#b07c58', 'hemiI': 1.55, 'sunI': 3.1, 'exposure': 1.08}

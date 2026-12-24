@@ -27,7 +27,7 @@ async function places() {
   placeIndex = (name) => {
     const n = String(name || '').replace(/^Demo · /, '').replace(' (built-in)', '');
     if (byName.has(n)) return byName.get(n);
-    const head = n.split(' · ')[0]; if (head === 'PGH' || head === 'Pittsburgh') return 'pghoakland'; if (head === 'NYC') return 'centralpark'; if (head === 'CNY') return 'eriecanal'; if (head === 'SKAN') return 'skaneateles';   // [central park, 19 Dec 2026] rides on the old free-ride map count for the route that took its place
+    const head = n.split(' · ')[0]; if (head === 'PGH' || head === 'Pittsburgh') return 'pghoakland'; if (head === 'NYC') return 'centralpark'; if (head === 'CNY') return 'eriecanal'; if (head === 'SKAN') return 'skaneateles'; if (head === 'Out West') return /Butte Valley|Little Hollywood/.test(n) ? 'buttevalley' : 'kanab';   // [central park, 19 Dec 2026] rides on the old free-ride map count for the route that took its place
     return byCity.get(head) ?? byName.get(head) ?? null;
   };
   return placeIndex;

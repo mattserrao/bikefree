@@ -1,11 +1,11 @@
 {
- "outwest": {
-  "nodes": 268,
-  "trims": 432,
-  "plan": "21a0094c03fe9055b8ccb778",
-  "curvePoints": "d9fd6ebed4e72b320a0b80af",
-  "curves": "79b72042e97b473bfde2fb3c",
-  "roadHash": "bacd5968b88244531d9d0cfe",
-  "roadProbes": "d584ce7e4d2ec7f9a608cf74"
+ "longvalley": {
+  "nodes": 30,
+  "trims": 60,
+  "plan": "b996c813b7b3410c83a30a34",
+  "curvePoints": "ad24cd412a8fe76814403fb7",
+  "curves": "04a94504e6a6e8251313c967",
+  "roadHash": "3827b4be4c95b65526f27c2b",
+  "roadProbes": "2e96d9563866c0cbec926059"
  }
 }
