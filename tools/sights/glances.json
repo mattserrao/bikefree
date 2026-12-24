@@ -853,6 +853,32 @@
    "easeM": 55
   }
  ],
+ "patios": [
+  {
+   "name": "Bogotá",
+   "fromM": 2655,
+   "toM": 2800,
+   "lat": 4.685,
+   "lon": -74.052,
+   "topM": 0,
+   "maxDeg": 38,
+   "backM": 3,
+   "wideDeg": 6,
+   "easeM": 60
+  },
+  {
+   "name": "Bogotá",
+   "fromM": 3222,
+   "toM": 3345,
+   "lat": 4.685,
+   "lon": -74.056,
+   "topM": 0,
+   "maxDeg": 42,
+   "backM": 3,
+   "wideDeg": 6,
+   "easeM": 60
+  }
+ ],
  "queenstown": [
   {
    "name": "The Remarkables",

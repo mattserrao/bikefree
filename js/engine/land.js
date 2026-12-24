@@ -15,6 +15,7 @@ export function laidFaces(terrain) {
 }
 export class LandWindow {
   constructor(renderer, setup, onError) {
+    this.fallow = !!setup.fallow;
     this.r = renderer; this.h = new Float32Array(N * N); this.road = new Uint8Array(N * N).fill(255); this.wet = new Uint8Array(N * N); this.cover = new Uint8Array(512 * 512 * 4); this.shore = new Uint16Array(512 * 512);
     this.have = new Map(); this.hv = new Float64Array(256).fill(NaN); this.since = new Float32Array(256); this.stale = new Set(); this.v = 1; this.queue = []; this.up = []; this.pend = new Set(); this.fresh = 0; this.onError = onError; this.clock = 0; this.ring = 0; this.speed = 8; this.w = new Float32Array(256); this.wk = new Float64Array(256).fill(NaN); this.sun = 1;
     const rep = { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping }, tex = (a, n, f, t, o, rows = n) => { const x = new THREE.DataTexture(a, n, rows, f, t); Object.assign(x, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, ...o }); x.needsUpdate = true; renderer.initTexture(x); x.image.data = null; x.onUpdate = null; return x; }, mip = { ...rep, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 8 };
@@ -90,6 +91,7 @@ export class LandWindow {
   _put(key, m) {
     const X = (m.i & 15) * TN, Z = (m.j & 15) * TN; const slot = ((m.j & 15) << 4) | (m.i & 15); this.stale.delete(this.have.get(slot)); this.have.set(slot, key); this.hv[slot] = KEY(m.i, m.j); this.since[slot] = this.snap ? -9 : this.clock; this.stale.delete(key); this.fresh++;
     for (let j = 0; j < TN; j++) { const o = (Z + j) * N + X; this.h.set(m.H.subarray(j * TN, (j + 1) * TN), o); for (let i = 0; i < TN; i++) { const q = (j * TN + i) * 4; this.road[o + i] = THREE.DataUtils.fromHalfFloat(m.info[q + 3]) * 255; this.wet[o + i] = THREE.DataUtils.fromHalfFloat(m.info[q + 2]) * 255; } } this.onTile?.(m.i * TILE - 2048, m.j * TILE - 2048, TILE);   // (once its heights are here)
+    if (this.fallow) for (let i = 3; i < m.cv.length; i += 4) if (m.cv[i] > 122 && m.cv[i] < 216) m.cv[i] = 107;   // [atlantic treatment] a route's own "fallow": the map's farmland lies as meadow, with its grass
     const x = X / 4, z = Z / 4; for (let j = 0; j < 32; j++) { this.cover.set(m.cv.subarray(j * 128, j * 128 + 128), ((z + j) * 512 + x) * 4); this.shore.set(m.sh.subarray(j * 32, j * 32 + 32), (z + j) * 512 + x); }
     this._bind(() => { this._sub(this.tex.height, X, Z, TN, 'RED', 'FLOAT', m.H); for (let l = 1, o = 0; l < 5; l++) { const n = TN >> l; this._sub(this.tex.height, WIDE[l - 1] + (X >> l), N + (Z >> l), n, 'RED', 'FLOAT', m.wide.subarray(o, o + n * n)); o += n * n; }
       this._sub(this.tex.info, X, Z, TN, 'RGBA', 'HALF_FLOAT', m.info); this._sub(this.tex.light, x, z, 32, 'RGBA', 'UNSIGNED_BYTE', m.li); this._sub(this.tex.shore, x, z, 32, 'RED', 'HALF_FLOAT', m.sh); this._sub(this.tex.cover, x, z, 32, 'RGBA', 'UNSIGNED_BYTE', m.cv); }); this.mips = true; this.mipWait ||= 0;

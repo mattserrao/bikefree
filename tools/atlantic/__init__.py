@@ -1,0 +1,1 @@
+"""[atlantic treatment, 23 Dec 2026] The Atlantic Road's own parts: ground.py (once, on the built grid), light.py, bridge.py, coast.py, shore.py, life.py. Each scene part has apply(S, api): tools/norway_scenes.py, end of atlantic()."""
