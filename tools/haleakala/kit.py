@@ -95,7 +95,7 @@ def paniolo(m): horse(m, 0, 0, .15, '#7a4a2c', '#241a16', 1, '#5a3420'); person_
 def rail(m):
     """The hitching rail at the trailhead, two horses saddled for the crater."""
     for x in (-2.2, 2.2): m.box(x, -.5, 0, .16, 1.65, .16, POST_D)
-    m.rod((-2.5, 1.05, 0), (2.5, 1.05, 0), .07, .07, 7, POST); horse(m, -1.1, 1.45, 1.65, '#8d5d3a', '#2a1d18', 1, '#6b3d24'); horse(m, 1.2, 1.5, 1.42, '#c9b89c', '#e8dfca', 0, '#4a2c1c')
+    m.rod((-2.5, 1.05, 0), (2.5, 1.05, 0), .07, .07, 7, POST); horse(m, -1.1, 1.45, 1.65, '#8d5d3a', '#2a1d18', 1, '#6b3d24'); horse(m, 1.2, 1.5, 1.42, '#5f4636', '#1f1814', 1, '#4a2c1c')
 
 
 def rock(m, f, nu, nv, cols, seed, rough=.10):
@@ -118,25 +118,38 @@ def rock(m, f, nu, nv, cols, seed, rough=.10):
             n = np.cross(T[1] - T[0], T[2] - T[0]); l = np.linalg.norm(n)
             if l < 1e-7: continue
             n = n / l; T = T if n[1] > 0 else (T[0], T[2], T[1]); n = n if n[1] > 0 else -n; V += list(T); N += [n] * 3; C += [rgb(cols[i % len(cols)]) * 1.08] * 3
+    V, N = np.array(V), np.array(N); _, at = np.unique(np.round(V, 3), axis=0, return_inverse=True); at = at.ravel(); S = np.zeros((at.max() + 1, 3)); np.add.at(S, at, N); S /= np.linalg.norm(S, axis=1, keepdims=True) + 1e-9; N = N * .30 + S[at] * .70      # (rounded by weather: the breaks come from the stone's own picture)
     m.add(V, N, np.array(C), list(range(len(V))))
-BLACK = ('#4a4242', '#3b3534', '#5a4640', '#4f4342'); RIB = ('#8d7466', '#786459', '#a07c66', '#84695b', '#6a5a53')
+BLACK = ('#4a4242', '#3b3534', '#5a4640', '#4f4342'); RIB = ('#7a675c', '#6b5a51', '#836b5e', '#72605a', '#5f524c')
 def tube_mouth(m):
     """Where the roof of a lava tube fell in: a low arch of black rock, layered at the lip, dark behind it, blocks before it."""
-    n = (22, 14, 8)[m.l]; R = np.random.default_rng(3); A = lambda t, r, h: (math.cos(t) * r, math.sin(t) * h)
-    for k, (r0, h0, r1, h1, z0, z1, col) in enumerate(((4.3, 3.1, 5.4, 4.0, -.6, .5, BLACK[0]), (4.7, 3.5, 6.8, 4.7, -.1, 1.2, BLACK[2]), (5.8, 4.0, 8.9, 5.1, .7, 3.2, BLACK[1]))):
+    n = (34, 20, 9)[m.l]; R = np.random.default_rng(3); A = lambda t, r, h: (math.cos(t) * r, math.sin(t) * h)
+    for k, (r0, h0, r1, h1, z0, z1, col) in enumerate(((4.4, 4.3, 5.7, 5.3, -.9, .3, BLACK[2]), (4.9, 4.7, 7.2, 6.0, -.2, 1.3, BLACK[0]), (6.1, 5.2, 9.4, 6.4, .8, 3.4, BLACK[1]))):
         for i in range(n):
             t0, t1 = math.pi * i / n, math.pi * (i + 1) / n; j = lambda t: 1 + .06 * math.sin(t * 9 + k * 2) + .04 * math.sin(t * 23 + k); a, b, c, d = A(t0, r0 * j(t0), h0 * j(t0)), A(t1, r0 * j(t1), h0 * j(t1)), A(t1, r1 * j(t1), h1 * j(t1)), A(t0, r1 * j(t0), h1 * j(t0)); q = rgb(col) * R.uniform(.85, 1.15); y = -.7
             m.quad((*a[:1], a[1] + y, z0), (*d[:1], d[1] + y, z0), (*c[:1], c[1] + y, z0), (*b[:1], b[1] + y, z0), q, both=True); m.quad((d[0], d[1] + y, z0), (d[0], d[1] + y, z1 + 5), (c[0], c[1] + y, z1 + 5), (c[0], c[1] + y, z0), q * 1.1, both=True)
             if k == 0: m.quad((a[0], a[1] + y, z0), (b[0], b[1] + y, z0), (b[0] * .7, b[1] * .72 + y, 7), (a[0] * .7, a[1] * .72 + y, 7), rgb('#3a1f18') * R.uniform(.35, .75), both=True)
-    m.quad((-4, -.7, 6.9), (4, -.7, 6.9), (4, 3, 6.9), (-4, 3, 6.9), '#070606', both=True); m.quad((-4.2, -.55, -.6), (4.2, -.55, -.6), (3.4, -.9, 7), (-3.4, -.9, 7), '#1a1413', both=True)
+    m.quad((-4, -.7, 6.9), (4, -.7, 6.9), (4, 4.2, 6.9), (-4, 4.2, 6.9), '#070606', both=True); m.quad((-4.2, -.55, -.6), (4.2, -.55, -.6), (3.4, -.9, 7), (-3.4, -.9, 7), '#1a1413', both=True)
     for i in range((12, 8, 4)[m.l]): a = R.uniform(-5.2, 5.2); s = R.uniform(.35, .95); stone(m, a, s * .2 - .2, -1.0 - R.uniform(0, 2.4), s, s * .6, s * .8, BLACK[i % 4], R, 7)
 def hornito(m):
     """A spatter cone: gobs of lava thrown out and stuck one on another, a black throat, rust at its lip."""
     rock(m, lambda u, v: (lambda r, a: (math.cos(a) * r, -.8 + 5.4 * v, math.sin(a) * r))((3.5 * (1 - v) ** 1.25 + .85) * (1 + .10 * math.sin(u * 25)), u * math.tau), 24, 13, (*BLACK, '#5b2d20'), 5, .13); m.lathe(0, 4.45, 0, [(.95, .1), (.7, .22), (.35, -.7), (.01, -.9)], 12, '#120d0c')
 def rib(seed, L, H, T):
-    """A rib of old lava standing out of the slope: beds one on another, broken along its crest; it runs out into the ground at both ends."""
-    def f(u, v): a = u * math.tau; cx, sx = math.cos(a), math.sin(a); e = abs(cx) ** .8 * (1 if cx > 0 else -1); x = e * L / 2 * (1 - .10 * v); k = max(0, 1 - abs(e + .22 * math.sin(seed)) ** 1.7 / (1 + .22 * abs(math.sin(seed))) ** 1.7); crest = (H * (.80 + .13 * math.sin(x * .55 + seed) + .10 * math.sin(x * 1.31 + seed * 2) + .05 * math.sin(x * 3.1))) * k ** .8; return (x, -5 + (crest + 5) * v, sx * T / 2 * (1.45 - 1.32 * v ** 1.6) * (.35 + .65 * k) + .5 * math.sin(x * .4 + seed))
-    return lambda m: rock(m, f, 58, 16, RIB, seed, .060)
+    """A rib of old lava standing out of the slope: one closed body, its crest rounded by weather, beds stepping out of its flanks; it runs out into the ground at both ends."""
+    w = lambda x, y, z: math.sin(x * .9 + z * 1.3 + seed) * .5 + math.sin(x * 2.1 - y * 1.7 + seed * 2.3) * .3 + math.sin(z * 2.9 + y * 2.3 + x * 1.1 + seed * 1.7) * .22
+    def at(u, v):
+        e = 2 * u - 1; k = max(0, 1 - abs(e) ** 2.3) ** .75; h = H * (.80 + .14 * math.sin(e * 2.6 + seed) + .07 * math.sin(e * 6.1 + seed * 2)) * k - 3.4 * (1 - k); x = e * L / 2; q = math.cos(math.pi * v); up = max(0, 1 - abs(q) ** 2.2) ** .62; y = -4 + (h + 4) * up; z = -(1 if q > 0 else -1) * abs(q) ** .8 * T / 2 * (.12 + .88 * k)
+        o = w(x, y, z) * .46 * k + .34 * k * (1 - up) ** .3 * (((y * .85 + .25 * math.sin(x * .7 + seed)) % 1) ** 2 * 2 - .6); r = math.hypot(z, h * .5) + 1e-6
+        return np.array([x + .30 * w(z, x, y) * k, y + o * .55 * up, z * (1 + o / max(.9, r)) + .5 * math.sin(x * .4 + seed)])
+    def f(m):
+        nu, nv = ((44, 26), (26, 14), (12, 7))[m.l]; P = np.array([[at(i / nu, j / nv) for i in range(nu + 1)] for j in range(nv + 1)]); N = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)); N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-9
+        if N[nv // 2, nu // 2, 1] < 0: N = -N; flip = True
+        else: flip = False
+        A, B = rgb('#5e4f48'), rgb('#77645a'); C = [[(A + (B - A) * (.5 + .5 * math.sin(p[1] * 1.5 + .5 * math.sin(p[0] * .5 + seed)))) * (.86 + .20 * max(0, n[1])) for p, n in zip(a, b)] for a, b in zip(P, N)]; I = []
+        for j in range(nv):
+            for i in range(nu): a, b, c, e = j * (nu + 1) + i, j * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i, (j + 1) * (nu + 1) + i + 1; I += [a, c, b, b, c, e] if flip else [a, b, c, b, e, c]
+        m.add(P.reshape(-1, 3), N.reshape(-1, 3), np.array(C).reshape(-1, 3), I)
+    return f
 def bombs(seed, cols, n):
     def f(m):
         R = np.random.default_rng(seed)
@@ -164,8 +177,8 @@ def goose(m, x, z, yaw, k=1., head=1, chick=0):
 def family(m):
     goose(m, 0, 0, .3, 1.5, 1); goose(m, 1.35, .75, -.5, 1.42, 0)
     for i, (x, z, y) in enumerate(((.62, .95, .2), (.95, 1.45, 1.1), (.28, 1.35, -.6), (1.7, 1.55, .5))): goose(m, x, z, y, .62, 1, 1)
-KIT = {'hk_wall': wall(1), 'hk_wallb': wall(7), 'hk_fence': fence, 'hk_gate': gate, 'hk_tank': tank, 'hk_shed': shed, 'hk_paniolo': paniolo, 'hk_rail': rail, 'hk_tube': tube_mouth, 'hk_hornito': hornito, 'hk_rib': rib(2, 17, 5.6, 4.4), 'hk_ribb': rib(5, 24, 7.4, 5.4), 'hk_ribc': rib(9, 11, 3.8, 3.4),
-       'hk_bombs': bombs(3, ('#5c3a30', '#6a4436', '#4c322c', '#74503f'), 4), 'hk_bombsb': bombs(8, ('#4e4543', '#5e504b', '#403938', '#6a534a'), 4), 'hk_bloom': bloom, 'hk_nene': family}
+KIT = {'hk_wall': wall(1), 'hk_wallb': wall(7), 'hk_fence': fence, 'hk_gate': gate, 'hk_tank': tank, 'hk_shed': shed, 'hk_paniolo': paniolo, 'hk_rail': rail, 'hk_tube': tube_mouth, 'hk_cono': hornito, 'hk_crag': rib(2, 17, 5.6, 4.4), 'hk_cragb': rib(5, 24, 7.4, 5.4), 'hk_cragc': rib(9, 11, 3.8, 3.4),
+       'hk_rock': bombs(3, ('#5c3a30', '#6a4436', '#4c322c', '#74503f'), 4), 'hk_rockb': bombs(8, ('#4e4543', '#5e504b', '#403938', '#6a534a'), 4), 'hk_bloom': bloom, 'hk_nene': family}
 
 
 def main():

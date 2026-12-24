@@ -2,7 +2,7 @@
 
 
 def apply(S, api):
-    S['cloudSea'] = {**S['cloudSea'], 'topM': 2035, 'reliefM': 150, 'aboveM': [2118, 2182], 'nearGround': True, 'cover': 1}
+    S['cloudSea'] = {**S['cloudSea'], 'topM': 1990, 'reliefM': 150, 'aboveM': [2118, 2182], 'nearGround': True, 'cover': 1}
     S['weather'] = {**S['weather'], 'labels': {'clear': 'Out of the cloud, into the sunrise', 'clouds': 'High cloud, red sun', 'rain': 'Cloud over the rim'}, 'mist': {'fromM': -2000, 'rampM': 900, 'toM': 900, 'fadeM': 1000, 'amount': .8, 'closeM': 120, 'grey': .5}}
     S['cloudShreds'] = {'fromM': 1150, 'toM': 1950, 'windDeg': 235, 'mps': 7, 'amount': .55, 'count': 90, 'sizeM': [16, 46], 'highM': [.5, 26], 'acrossM': 300}
     S['landPaint'] = {'file': 'textures/land/haleakala.webp', 'box': [20.77, 20.70, -156.26, -156.17]}

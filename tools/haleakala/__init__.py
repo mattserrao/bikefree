@@ -28,7 +28,7 @@ def apply(S, api):
     return S
 
 
-SMALL = {'ha_silver': .9, 'ha_silverb': 1., 'hk_bloom': 1.4, 'hk_bombs': 2.2, 'hk_bombsb': 2.2, 'hk_nene': 1.6, 'ha_bench': 1., 'ha_watch': 1.6, 'ha_aid': 2., 'ha_car': 2., 'ha_carb': 2., 'ha_suv': 2.2, 'ha_suvb': 2.2, 'ha_bus': 4.}
+SMALL = {'ha_silver': .9, 'ha_silverb': 1., 'hk_bloom': 1.4, 'hk_rock': 2.2, 'hk_rockb': 2.2, 'hk_nene': 1.6, 'ha_bench': 1., 'ha_watch': 1.6, 'ha_aid': 2., 'ha_car': 2., 'ha_carb': 2., 'ha_suv': 2.2, 'ha_suvb': 2.2, 'ha_bus': 4.}
 def settle(p, level, W=[]):
     """Nothing small stands with a foot in the air: a little along, a little out, or not at all."""
     if not p.get('atM') or p['asset'] not in SMALL: return True

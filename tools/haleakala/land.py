@@ -12,7 +12,7 @@ CONES = [('oo', 20.7178, -156.2338, 165, '#4a2f2c', '#8c3b26'), ('kamaolii', 20.
 ROADCONE = ('halemauu', 8720, 262, 142, '#75392b', '#a05c40')      # (beside the road, metres along and to the right)
 FLOW = (3480, 5130)      # (the young flow lies across the road here)
 # level places for what stands beside the road: metres along, metres right (− left), radius, height over the road
-PADS = [(2030, 19, 10, .2), (2392, 26, 12, .4), (3760, -27, 10, 1.0), (4150, -25, 14, .4), (4690, -30, 11, .8), (4960, 26, 10, -1.0), (7062, -14, 9, .2), (13108, -15, 14, .3), (16592, 33, 22, .3)]
+PADS = [(2030, 19, 10, .2), (2392, 26, 12, .4), (3760, -27, 10, 1.0), (4150, -25, 14, .4), (4690, -30, 11, .8), (4960, 26, 10, -1.0), (7062, -14, 9, .2), (13108, -15, 14, .3), (16592, 33, 24, 1.9)]
 BENCH = [(1600, 3190, 1, 9.6), (1610, 1800, -1, 9.6), (3410, 3530, -1, 9.6)]      # (a level verge as wide as this, where a wall runs: from, to, side, metres)
 def noise(x, y, s, seed=0):
     """Value noise 0–1, the same everywhere for the same place."""
