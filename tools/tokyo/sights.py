@@ -16,6 +16,15 @@ def apply(S, api):
     it('tk_clockhouse', 7110, CLOCK, yaw(unit(M.at(7030) - CLOCK)), M.y(7100) + .2); CB['landmarks'] = [q for q in CB['landmarks'] if q['kind'] != 'clocktower']; CB['areas'].append({'drop': True, 'pts': box(CLOCK, 15)})
     for q in CB['infill']:
         if q['fromM'] == 7120 and q['side'] == 'right': q['fromM'] = 7138
+        if q['toM'] == 7070 and q['side'] == 'left': q['toM'] = 7036      # (so that it shows from further down the street)
     # ---- the keep, in place of the small turret behind the bridge
     k = np.array(M.off(*KEEP)); o = [float(v) for v in M.ll(*k)]; S['place'] = [p for p in S['place'] if not (p['asset'] == 'jp_fujimi' and 'lat' in p and math.hypot(p['lat'] - o[0], p['lon'] - o[1]) < 3e-4)]
     it('tk_keep', 6008, k, yaw(unit(M.at(5925) - k)), M.y(5975) - .6, scale=1.12)
+    # no tree between the road and the keep; the moat's single cherries from the park's own grove (the street's kind went purple in the blue light)
+    rows = []
+    for q in S['treeRows']:
+        sp = [a for a in q['species'] if not a.startswith(('sakura', 'shidare'))]
+        if len(sp) == len(q['species']): rows.append(q); continue
+        one = q['everyM'] * len(q['species']) / max(1, len(sp)); S['sakura']['rows'] += [{'fromM': a, 'toM': b, 'side': q['sides'], 'lateralM': round(max(q['lateralM'], 8.6), 1), 'everyM': 52, 'scale': 1.0} for a, b in ((q['fromM'] + 6, min(q['toM'], 5862)), (max(q['fromM'] + 6, 6075), q['toM'])) if b - a > 20]
+        rows += [{**q, 'species': sp, 'everyM': round(one, 1), 'fromM': a, 'toM': b} for a, b in ((q['fromM'], min(q['toM'], 5862)), (max(q['fromM'], 6075), q['toM'])) if b - a > 20]
+    S['treeRows'] = rows

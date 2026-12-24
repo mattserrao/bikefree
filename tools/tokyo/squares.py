@@ -1,7 +1,8 @@
 """[tokyo treatment, 24 Dec 2026] The big junctions as city squares (owner, 24 Dec): black pines, beds in a granite kerb, low stone lamps, benches, a police box, people about. Nothing where a street leaves, a house stands or water lies."""
 import json, math, os, random
 import numpy as np
-from . import C, M, RIDE
+from . import C, M
+from .road import SKIP
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 AT = [(325, 52), (790, 78), (1180, 40), (1465, 62), (1675, 66), (2060, 70), (2235, 74), (4035, 62)]      # the corner, how far each way
@@ -11,7 +12,7 @@ FULL = [(-1, 300), (352, 776), (1070, 1395)]      # (houses to the pavement's ba
 class Room:
     """where something may stand"""
     def __init__(s, S):
-        s.H = [q for q in C.houses(M)]; s.ST = S['avenue']['stretches']; s.J = [(np.array(q['way']), min(q['hw'], 6), q['L']) for q in json.load(open(os.path.join(HERE, 'junctions.json')))]; s.on = []
+        s.H = [q for q in C.houses(M)]; s.ST = S['avenue']['stretches']; s.J = [(np.array(q['way']), min(q['hw'], 6), q['L']) for q in json.load(open(os.path.join(HERE, 'junctions.json'))) if q['s'] not in SKIP]; s.on = []
         s.W = [np.array([M.xy(a, b) for a, b in q['ring']]) for q in json.load(open(os.path.join(ROOT, 'tools/sources/moats-tokyo.json')))]
     def edge(s, m, sd): q = next((q for q in s.ST if q['fromM'] <= m < q['toM']), s.ST[-1]); return q['left'] + q['walkL'] if sd < 0 else q['right'] + q['walkR']
     def free(s, p, r, gap=None, out=.4):
@@ -46,7 +47,7 @@ def apply(S, api):
                         if G.free(p, 4.6, out=.1 - 2.3): put(f"tk_bed{n['bed'] % 3}", m, sd, l, 3.4); G.take(p, 5.2); n['bed'] += 1; m += 15; continue
                         if G.free(p, 1.0, out=-.2): put('tk_andon', m, sd, l - 1.2, .4); G.take(p, 2.6); n['andon'] += 1
                         m += 7; continue
-                    if G.free(p, 2.2): pines.append((m, sd, l)); G.take(p, 4.4); n['pine'] += 1; m += 9.5
+                    if G.free(p, 2.2): pines.append((m, sd, l)); G.take(p, 6.4); n['pine'] += 1; m += 15
                     elif row == 1 and G.free(p, 1.0): put('tk_andon', m, sd, l, .4); G.take(p, 2.2); n['andon'] += 1; m += 6
                     else: m += 5
             # a bench and a lamp between the beds
@@ -54,6 +55,6 @@ def apply(S, api):
                 if any(a <= m <= b for a, b in FULL): continue
                 l = G.edge(m, sd) + 2.6; p = np.array(M.off(m, sd * l))
                 if abs(M.find(*p)[1]) > l - 1.2 and G.free(p, 1.2, out=-1.0): put('bench', m, sd, l, 1); G.take(p, 1.8); n['bench'] += 1
-    S['treeRows'] += [{'fromM': round(m, 1), 'toM': round(m + 1, 1), 'lateralM': round(l, 1), 'sides': 'left' if sd < 0 else 'right', 'everyM': 9, 'species': ['kuromatsu0' if i % 2 else 'kuromatsu1'], 'scale': round(R.uniform(.78, 1.02), 2)} for i, (m, sd, l) in enumerate(pines)]
+    S['treeRows'] += [{'fromM': round(m, 1), 'toM': round(m + 1, 1), 'lateralM': round(l, 1), 'sides': 'left' if sd < 0 else 'right', 'everyM': 9, 'species': ['kuromatsu0' if i % 2 else 'kuromatsu1'], 'scale': round(R.uniform(.6, .84), 2)} for i, (m, sd, l) in enumerate(pines)]
     S['streetPeople']['zones'] += [{'fromM': m - w, 'toM': m + w, 'per100': 9, 'walk': [1.6, 4]} for m, w in ((325, 22), (790, 34), (1465, 40), (1675, 40), (2060, 40), (2235, 34))]
     api['squares'] = n

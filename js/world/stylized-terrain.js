@@ -438,7 +438,7 @@ export class StylizedTerrain {
         this.glasshouses = yield* g.buildGlasshousesJob(H);
       }
       if (CB.live && light) { let l = null; yield { wait: import('./toolbox/city/live-light.js').then((x) => { l = x; }) }; l.feedLamps(light, { list: this.streetList, kit: kitData, placed: this._routePlace, frameAt: (s) => this.landscape.frameAt(s), end: this.route.turnS || this.route.dist.at(-1), fill: CB.roadFill, side: this.avenue?.side, spots: (CB.lightSpots || []).map((q) => { if (q.atM == null) return { ...q, ...toLocal(q.lat, q.lon) }; const f = this.landscape.frameAt(q.atM), l = (q.side === 'left' ? -1 : 1) * q.lat; return { ...q, x: f.x - f.fz * l, z: f.z + f.fx * l }; }), floorAt }); for (const k of [this.streetKit, this.movers?.kit, this.trafficKit, this.drawbridge?.kit]) l.liveKit(k?.material, this.duskU, CB.sparkle ? this.starU ||= { value: new THREE.Vector2() } : null); if (CB.sparkle) this._stars = (this.streetKit?.items || []).filter((q) => q.asset === CB.sparkle.asset); }
-      if (light && CB.mirror) { let w = null; yield { wait: import('./toolbox/city/wet-mirror.js').then((x) => { w = x; }) }; w.streetSources(light, CB.mirror, { list: this.streetList, kit: kitData }); }      // [tokyo treatment]
+      if (light && CB.mirror) { let w = null; yield { wait: import('./toolbox/city/wet-mirror.js').then((x) => { w = x; }) }; w.streetSources(light, CB.mirror, { list: this.streetList, kit: kitData, live: !!CB.live }); }      // [tokyo treatment]
       if (light) { if (CB.evenRoad) light.even(CB.evenRoad, (s) => this.landscape.frameAt(s)); light.ground(floorAt); this.streetLight = light.bake(); }
     }
     // [shared rocks, 19 Dec 2026] stones standing out of the steep ground beside the road (toolbox/landscape/crags.js)

@@ -16,6 +16,6 @@ def apply(S, api):
         for j in range(3):
             la, lo = rail(s * 8.02, -(-5.5 + 1.8 + j * 3.4)); x, z = M.xy(la, lo); a = math.radians(BRG); n = (-s * math.sin(a), s * math.cos(a)); T['items'].append({'asset': 'tk_print', 'atM': 782, 'side': 'left', 'lat': 0, 'r': .1, 'xz': [round(float(x), 2), round(float(z), 2)], 'yaw': round(math.degrees(math.atan2(-n[0], -n[1])), 1), 'y': 2.9 + 1.95, 'foot': False, 'scale': 1.06})
     # ---- the gust
-    S['petals']['storm'] = {'fromM': 3380, 'toM': 3780, 'count': 2800, 'wind': 6.5, 'from': 'left'}
+    S['petals']['storm'] = {'fromM': 3380, 'toM': 3780, 'count': 4200, 'wind': 6.5, 'from': 'left', 'base': .42}
     # ---- small finds
     T['items'] += [{'asset': 'tk_cat', 'atM': 818.5, 'side': 'left', 'lat': 11.2, 'r': .3, 'scale': 1.5}, {'asset': 'tk_cat', 'atM': 5903, 'side': 'left', 'lat': 9.4, 'r': .3, 'scale': 1.5}, {'asset': 'tk_heron', 'atM': 2412, 'side': 'left', 'lat': 9.6, 'r': .3, 'scale': 1.35, 'rot': 25}, {'asset': 'tk_heron', 'atM': 4246, 'side': 'left', 'lat': 8.6, 'r': .3, 'scale': 1.35, 'rot': -30}]

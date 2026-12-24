@@ -2,5 +2,4 @@
 
 
 def apply(S, api):
-    CB = S['cityBlocks']; CB['mirror'] = {'signs': 1.1, 'shops': .55, 'lamps': .8, 'things': .6}; CB['treeLight'] = .7
-    CB['evenRoad'] = [{'fromM': 0, 'toM': api['END'], 'min': .3, 'r': 13, 'color': '#ffcf9c'}]      # (no black holes between two lamps)
+    CB = S['cityBlocks']; CB['mirror'] = {'signs': 1.1, 'shops': .55, 'lamps': .8, 'things': .6}; CB.update(live=True, treeLight=.9, roadFill={'min': .32, 'r': 13, 'color': '#ffcf9c'})      # (no black holes between two lamps)

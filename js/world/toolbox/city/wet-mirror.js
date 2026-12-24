@@ -19,9 +19,9 @@ export function shopSource(light, k, w, y, hue) { if (!k || w.L < 3) return; con
 // what shines by itself in a street kit: [its colour, its power, how far under its top the light hangs (m)]
 const LAMP = { lamp: ['#fff0d8', 1, .4], gaslamp: ['#ffd69a', .9, .5], bonbori: ['#ffc2b0', .6, .3], toro: ['#ffbe7a', .4, .6], uplight: null };
 const THING = { jihans: ['#cfe4ff', .7, .8], koban: ['#ff6a54', .8, .5], busstop: ['#e8f1ff', .5, .6], chika: ['#dcecff', .6, .5], chochins: ['#ff9a5a', .8, .4], izaka: ['#ffa860', .8, .8] };
-export function streetSources(light, cfg, { list = [], kit = null }) {
+export function streetSources(light, cfg, { list = [], kit = null, live = false }) {
   let n = 0; for (const [table, k] of [[LAMP, cfg.lamps], [THING, cfg.things]]) if (k) for (const q of list) { const g = table[q.asset]; if (!g) continue; const top = kit?.get?.(q.asset)?.geos?.[0]?.boundingBox?.max.y ?? 4; light.source(q.x, q.y + (top - g[2]) * (q.scale || 1), q.z, g[0], g[1] * k); n++; }
   // (and whatever a further kit says of its own things: glow [reach m, colour, power, height of its lamp])
-  if (cfg.things && kit?.glow) for (const q of list) { const g = kit.glow[q.asset]; if (!g) continue; const k = q.scale || 1; light.spot(q.x, q.z, g[0] * k, g[1], g[2]); if (g[3]) light.source(q.x, q.y + g[3] * k, q.z, g[1], Math.min(1.2, g[2]) * cfg.things); n++; }
+  if (cfg.things && !live && kit?.glow) for (const q of list) { const g = kit.glow[q.asset]; if (!g) continue; const k = q.scale || 1; light.spot(q.x, q.z, g[0] * k, g[1], g[2]); if (g[3]) light.source(q.x, q.y + g[3] * k, q.z, g[1], Math.min(1.2, g[2]) * cfg.things); n++; }
   return n;
 }

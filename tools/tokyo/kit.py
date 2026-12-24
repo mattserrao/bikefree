@@ -73,7 +73,7 @@ def roof(m, w, d, y, out, rise, top, far):
             t0, t1 = (j / 3, (j + 1) / 3) if not far else (0, 1); g = lambda t: 1 - (1 - t) ** 1.0; h = lambda t: rise * (t ** 1.5)
             for i in range(n):
                 f0, f1 = -1 + 2 * i / n, -1 + 2 * (i + 1) / n; lift = lambda f, t: .75 * abs(f) ** 4 * (1 - t) ** 2
-                q = lambda f, t: T(f * (A + (U - A) * g(t)), y + h(t) + lift(f, t), -(B + (V_ - B) * g(t))); m.quad(q(f1, t0), q(f0, t0), q(f0, t1), q(f1, t1), TILE if (i + j) % 2 else TILE2, .05, .2)
+                q = lambda f, t: T(f * (A + (U - A) * g(t)), y + h(t) + lift(f, t), -(B + (V_ - B) * g(t))); m.quad(q(f1, t0), q(f0, t0), q(f0, t1), q(f1, t1), TILE if j % 2 else tint(TILE, 1.12), .05, .2)
         for i in range(n): f0, f1 = -1 + 2 * i / n, -1 + 2 * (i + 1) / n; e = lambda f: .75 * abs(f) ** 4; m.quad(T(f1 * A, y - .32 + e(f1), -B), T(f0 * A, y - .32 + e(f0), -B), T(f0 * A, y + e(f0), -B), T(f1 * A, y + e(f1), -B), '#e8e2d2', .30); m.quad(T(f0 * A, y - .32 + e(f0), -B), T(f1 * A, y - .32 + e(f1), -B), T(f1 * (w / 2 if k % 2 == 0 else d / 2), y - .2, -(d / 2 if k % 2 == 0 else w / 2)), T(f0 * (w / 2 if k % 2 == 0 else d / 2), y - .2, -(d / 2 if k % 2 == 0 else w / 2)), '#cfc6b2', .35)
 def white(m, w, d, y, h, far, lit=.62):
     """a floor: plaster, brighter towards the lamps at its foot, a dark row of slats"""
@@ -94,7 +94,7 @@ def keep(far):
         a = q * math.pi / 2; ca, sa = round(math.cos(a)), round(math.sin(a)); T = lambda x, h, z: (x * ca + z * sa, h, -x * sa + z * ca)
         for j in range(k):
             t0, t1 = j / k, (j + 1) / k
-            for i in range(n): o = (j % 2) * .5; f0, f1 = max(-1, -1 + 2 * (i - o) / n + .0), min(1, -1 + 2 * (i + 1 - o) / n) if i + 1 < n else 1; m.quad(T(f1 * half(t0), t0 * 10, -half(t0)), T(f0 * half(t0), t0 * 10, -half(t0)), T(f0 * half(t1), t1 * 10, -half(t1)), T(f1 * half(t1), t1 * 10, -half(t1)), tint(ROCK, .78 + .4 * R.random()), .16 + .16 * (1 - t0))
+            for i in range(n): o = (j % 2) * .5; f0, f1 = max(-1, -1 + 2 * (i - o) / n + .0), min(1, -1 + 2 * (i + 1 - o) / n) if i + 1 < n else 1; m.quad(T(f1 * half(t0), t0 * 10, -half(t0)), T(f0 * half(t0), t0 * 10, -half(t0)), T(f0 * half(t1), t1 * 10, -half(t1)), T(f1 * half(t1), t1 * 10, -half(t1)), tint(ROCK, .78 + .4 * R.random()), .06 + .20 * (1 - t0))
     y = 10
     for w, d, h, lit in ((20, 20, 5.4, .66), (15.4, 15.4, 4.6, .58), (11, 11, 4.4, .52)):
         white(m, w, d, y, h, far, lit); nw = {20: 15.4, 15.4: 11}.get(w); y += h

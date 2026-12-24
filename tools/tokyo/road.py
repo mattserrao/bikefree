@@ -3,6 +3,7 @@ import json, math, os
 from . import RIDE
 
 HERE = os.path.dirname(os.path.abspath(__file__)); CORNERS = (325, 790, 1180, 1465, 1675, 2060, 2235, 4035, 7095)
+SHORT = {4039.9: 46, 4073.9: 46}      # (the map's ground comes up through them further on)
 SKIP = {799.9}      # (it is the lap's own way on)
 CLEAR = [(-60, 325), (1060, 1395), (3540, 3660), (5625, 6066), (6960, 7480)]      # the barriers, and a car's length more
 
@@ -29,7 +30,7 @@ def apply(S, api):
         if q['s'] in SKIP: continue
         s, sd = round(q['s'] * RIDE, 1), q['side']
         if s < 24 or s > END - 24 or any(a[1] == sd and abs(a[0] - s) < 22 and apart(a[2], q) < 1 for a in seen): continue      # (two at one corner: the street that goes on, and the one across)
-        seen.append((s, sd, q)); streets.append({'s': s, 'side': sd, 'name': q['name'].split(';')[0], 'hw': min(q['hw'], 6), 'L': q['L'], 'way': q['way'], 'cars': 0, **({'one': 1} if q['one'] else {})})
+        seen.append((s, sd, q)); streets.append({'s': s, 'side': sd, 'name': q['name'].split(';')[0], 'hw': min(q['hw'], 6), 'L': SHORT.get(q['s'], q['L']), 'way': q['way'], 'cars': 0, **({'one': 1} if q['one'] else {})})
     TACTILE = [[q['fromM'], q['toM']] for q in A['stretches'] if q.get('beyond') == 'street' and not q.get('beyondL')]      # (the city's streets; not the park, not the moat's path)
     for q in A['stretches']:
         for k in ('beyond', 'beyondL', 'beyondR'):
