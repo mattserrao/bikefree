@@ -55,7 +55,7 @@ def check(ids):
             if not re.search(rf"\b(builtin-park-)?{i}\b", read(f)): no(i, f'not in {f}', what)
         if not re.search(rf"^  {i}: \{{", read('tools/segments/maps.mjs'), re.M): no(i, 'no segments or achievements', 'tools/segments/maps.mjs, then npm run segments')
         elif not os.path.exists(f'routes/cities/{i}-achievements.json'): no(i, 'segments not built', 'npm run segments')
-        if f'"{i}"' not in read('tools/polish/spots.json'): no(i, 'no photo spots', f'python3 tools/polish/score.py {i}')
+        if f'"{i}"' not in read('tools/polish/spots.json'): no(i, 'no photo spots', 'python3 tools/polish/score.py (all routes: with an id it only prints)')
         if f'"{i}"' not in read('routes/about.json'): no(i, 'no text for the menu', 'routes/about.json')
         if not re.search(rf"ids: \['{i}-", read('js/kit/catalog.js')): no(i, 'no kit to win here', 'js/kit/catalog.js')
         land = park[i]['park'].split(',')[-1].strip()
