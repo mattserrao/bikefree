@@ -34,7 +34,7 @@ def skirt(m, W, D, w, d, y, rise, far, lift=.9, col=TILE, soffit=PLASTER, low=.3
         turn = lambda x, y_, z: ((x, y_, -z), (z, y_, x), (-x, y_, z), (-z, y_, -x))[ax]
         def at(i, t): s = -1 + 2 * i / n; h = L / 2 + (l / 2 - L / 2) * t; return turn(s * h, y + rise * (low * t + (1 - low) * t * t) + lift * abs(s) ** 3.5 * (1 - t) ** 1.5, E + (e - E) * t)
         for i in range(n):
-            c = tint(col, 1.0 + (.13 if i % 2 else -.10))
+            c = tint(col, 1.0 + (.05 if i % 2 else -.05))
             for k in range(rows): a, b = k / rows, (k + 1) / rows; up(m, at(i, a), at(i + 1, a), at(i + 1, b), at(i, b), c)
             p, q = at(i, 0), at(i + 1, 0); m.quad((p[0], p[1] - .34, p[2]), (p[0], p[1], p[2]), (q[0], q[1], q[2]), (q[0], q[1] - .34, q[2]), tint(col, 1.3), both=True)      # (the tile ends)
             if not far or i % 2 == 0:
@@ -70,7 +70,7 @@ def crown(m, W, D, y, rise, far, w=None, lift=1.0, tip=GOLD):      # the top roo
     for s in (-1, 1):
         n = 5 if not far else 2; pr = [(s * d / 2 * (1 - t), R * (t * .8 + .2 * t * t)) for t in np.linspace(0, 1, n + 1)]; k = max(4, round(w / (.62 if not far else 2.6)))
         for (z0, v0), (z1, v1) in zip(pr, pr[1:]):
-            for i in range(k): a, b = -w / 2 - .5 + (w + 1) * i / k, -w / 2 - .5 + (w + 1) * (i + 1) / k; up(m, (a, y1 + v0, z0), (b, y1 + v0, z0), (b, y1 + v1, z1), (a, y1 + v1, z1), tint(TILE, 1.13 if i % 2 else .9))
+            for i in range(k): a, b = -w / 2 - .5 + (w + 1) * i / k, -w / 2 - .5 + (w + 1) * (i + 1) / k; up(m, (a, y1 + v0, z0), (b, y1 + v0, z0), (b, y1 + v1, z1), (a, y1 + v1, z1), tint(TILE, 1.06 if i % 2 else .96))
         tri(m, (s * w / 2, y1 - .1, -d / 2), (s * w / 2, y1 - .1, d / 2), (s * w / 2, y1 + R * .96, 0), PLASTER)
     m.box(0, y1 + R - .1, 0, w + 1.5, .75, .6, tint(TILE, .85))
     if tip is None: [m.box(s * (w / 2 + .62), y1 + R - .25, 0, .22, 1.15, .8, tint(TILE, .7)) for s in (-1, 1)]; return
@@ -100,7 +100,7 @@ def parapet(m, x0, x1, far, R, z=.9, face=lambda x, y, z: (x, y, z), top=TOP):  
     n = round(w / (.5 if not far else 2.5))
     for i in range(n):
         a, b = x0 + w * i / n, x0 + w * (i + 1) / n
-        for s in (-1, 1): up(m, face(a, top + 2.14, z + s * .72), face(b, top + 2.14, z + s * .72), face(b, top + 2.62, z), face(a, top + 2.62, z), tint(TILE, 1.14 if i % 2 else .9))
+        for s in (-1, 1): up(m, face(a, top + 2.14, z + s * .72), face(b, top + 2.14, z + s * .72), face(b, top + 2.62, z), face(a, top + 2.62, z), tint(TILE, 1.07 if i % 2 else .95))
     B(mid, top + 2.55, z, w, .22, .26, tint(TILE, .8))
     if not far: [m.quad(*[face(x + a, top + 1.05 + b, z - .23) for a, b in ((-.13, 0), (-.13, .5), (.13, .5), (.13, 0))], '#4a443d', both=True) for x in np.arange(x0 + 1.25, x1, 2.5)]
 
@@ -272,7 +272,7 @@ def kadoya2(far): return kadoya(far, 33, '#f0eadf', '#8a2f2a', 2)
 def dobei(far):      # 4 m of a temple's wall: stone foot, white plaster between posts, tiles on top (its face −z)
     m = M(34); m.box(0, -.5, 0, 4, .95, .55, '#9a9486'); m.box(0, .45, 0, 4, 1.45, .3, '#efe8da'); [m.box(x, .45, 0, .13, 1.5, .36, '#4a372a') for x in (-1.93, -.66, .66, 1.93)]
     n = 12 if not far else 3
-    for i in range(n): a, b = -2 + 4 * i / n, -2 + 4 * (i + 1) / n; [up(m, (a, 1.92, s * .52), (b, 1.92, s * .52), (b, 2.32, 0), (a, 2.32, 0), tint(TILE, 1.14 if i % 2 else .92)) for s in (-1, 1)]
+    for i in range(n): a, b = -2 + 4 * i / n, -2 + 4 * (i + 1) / n; [up(m, (a, 1.92, s * .52), (b, 1.92, s * .52), (b, 2.32, 0), (a, 2.32, 0), tint(TILE, 1.07 if i % 2 else .95)) for s in (-1, 1)]
     m.box(0, 2.24, 0, 4, .18, .2, tint(TILE, .8)); m.box(0, 1.86, 0, 4, .08, .9, '#5a4536'); return m
 
 # ---------- the islands' houses, standing free: tiled roofs, dark boards below or pale walls, sliding windows (front −z, the front wall on z 0)

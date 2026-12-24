@@ -45,7 +45,7 @@ def main():
         for sd in (-1, 1):
             for s in range(a, b, 27):
                 C = [M.off(s + u, sd * l) for u in (-12, 0, 12) for l in (10, 17, 25)]; hs = [g.at(*M.ll(*c)) for c in C]; mid = M.off(s, sd * 17.5)
-                if None in hs or min(hs) < 1.15 or max(hs) - min(hs) > .7 or min(float(np.hypot(*(W - c).T).min()) for c in C) < 9 or any(np.hypot(*(mid - q)) < 27 for q in own) or any(np.hypot(*(mid - q)) < 22 for q, _ in taken): continue
+                if None in hs or min(hs) < 1.15 or max(hs) - min(hs) > .7 or min(float(np.hypot(*(W - c).T).min()) for c in C) < 9 or any(np.hypot(*(mid - q)) < 37 for q in own) or any(np.hypot(*(mid - q)) < 22 for q, _ in taken): continue
                 fields.append([s, sd])
     for m, x, z, yaw, y, s in out:
         if m in ('kura', 'naya'): continue

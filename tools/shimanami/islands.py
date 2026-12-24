@@ -21,7 +21,7 @@ def apply(S, api):
     for s0, sd in ((9680, 'right'), (14560, 'right'), (16470, 'right'), (23300, 'left')):
         it('takotsubo', s0 - 15, sd, 7.6); it('ami', s0 - 23, sd, 8.2, 8); it('himono', s0 + 13, sd, 7.8, -6); it('neko', s0 + 20, sd, 7.0, 10); it('ami', s0 + 28, sd, 8.0, -5)
     for s, sd in ((4590, 'left'), (7440, 'left'), (10490, 'left'), (15130, 'left')): it('mikan', s, sd, 6.5)
-    it('koinobori', 14640, 'right', 17, 90, foot=False); it('koinobori', 5250, 'right', 30, 90, foot=False)
+    it('koinobori', 14640, 'right', 27, 90, foot=False); it('koinobori', 5250, 'right', 30, 90, foot=False)
     for s, sd in ((6318, 'right'), (8960, 'right'), (15760, 'right')): it('bench', s, sd, 6.4)
     for s in (12880, 12915, 12955): it('ami', s, 'right', 15, 20)
     # the town's basin: streamers along the quay, a bench under each second cherry, pots and a cat
