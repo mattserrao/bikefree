@@ -219,11 +219,11 @@
    "easeM": 60
   },
   {
-   "name": "Back over the East Fork",
-   "fromM": 23120,
-   "toM": 23340,
-   "lat": 63.55167,
-   "lon": -149.785909,
+   "name": "The valley of the East Fork",
+   "fromM": 24255,
+   "toM": 24480,
+   "lat": 63.541471,
+   "lon": -149.794083,
    "topM": 0,
    "maxDeg": 24,
    "backM": 2,

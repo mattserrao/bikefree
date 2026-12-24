@@ -14,7 +14,7 @@ def apply(S, api):
     S['boards'].append({**next(q for q in S['boards'] if q['title'] == 'Igloo Creek'), 'atM': TEKB[0] - 90, 'title': 'Teklanika River'}); S['boards'].sort(key=lambda q: q['atM'])
     for q in S['boards']: q['front'] = True
     S['noStartGantryM'] = [22700]      # (nothing across the road where the East Fork opens)
-    S['homes']['map'] = False; S['places']['buildingsM'] = 0; S['places']['none'] = [[63.60, -149.70, 60000]]      # (the park's few huts are models of its own; the map's came out as chalets: python3 tools/drop_houses.py denali)
+    S['homes']['map'] = False; S['places']['none'] = [[63.60, -149.70, 60000]]      # (the park's few huts are models of its own; the map's came out as chalets: python3 tools/drop_houses.py denali)
     # the park's own things in clean paint, cedar and grey stone (tools/denali/kit.py) for the first kit's leaf-green ones
     S['kits'] = S['kits'] + ['models/denali/park.json']; new = {'dn_bus': 'dk_coach', 'dn_rangertruck': 'dk_truck', 'dn_shelter': 'dk_shelter', 'dn_toilets': 'dk_toilets', 'dn_cabin': 'dk_cabin', 'dn_erratic': 'dk_stone', 'dn_erraticb': 'dk_crag'}
     for q in P: q['asset'] = new.get(q['asset'], q['asset'])
@@ -30,7 +30,10 @@ def apply(S, api):
     from .way import Way
     w = Way(); P.append(put('dk_lodge', rivers.POND[0] - 6, 'right', rivers.POND[1] + 9, clearM=4, keep=True))
     # what the first plan had half in the bank stands on the level side
+    P[:] = [q for q in P if not (q['asset'] in ('dk_stone', 'dk_crag') and any(abs(q['atM'] - m) < 6 for m in (13900, 14150, 15500, 16230, 20100, 21050, 21500, 24430))) and not (q['asset'] in ('dk_cabin', 'dn_woodpile') and q['atM'] > 20000)]      # (the East Fork's hut really stands out of sight, by the water)
     for q in P:
-        if q['asset'] in ('dk_stone', 'dk_crag') and any(abs(q['atM'] - m) < 6 for m in (13900, 14150, 15500, 16230, 20100, 21050, 24430)): q['side'] = 'left'; q['lateralM'] = 10
         if q['asset'] == 'dk_cabin': q['lateralM'] = 21
+    # a park bus stopped for the white sheep, a ranger's truck where the bears are, and room for them beside the road
+    S['lookouts'] += [{'atM': m, 'side': 'inland', 'widthM': 8, 'lengthM': n, 'style': 'gravel'} for m, n in ((12600, 36), (14150, 26))]; S['lookouts'].sort(key=lambda q: q['atM'])
+    P += [put('dk_coach', 12604, 'left', 7.6, facing='along', clearM=3, keep=True), put('dk_truck', 14146, 'left', 7.4, facing='along', clearM=3, keep=True), put('dn_wayside', 14158, 'left', 9.4, clearM=2)]
     P[:] = [q for q in P if not (q['asset'] == 'dk_shelter' and q['atM'] > 26000) and not (q['asset'] == 'dk_stone' and abs(q['atM'] - 2330) < 6)]
