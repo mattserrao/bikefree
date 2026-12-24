@@ -33,7 +33,7 @@ def apply(S):
     S['cables']['power'] = False      # (the high-voltage lines: their wires stood black in the fog that hid their pylons, and one pylon's legs stood by the road at km 10.76)
     # no single-pitch roofs on the mapped houses: on a deep plot one climbed 12 m into the sky (km 4.0)
     for q in S['buildingKit']['styles']:
-        if q['preset'] == 'cali-ladera': q.update(forms={'gable': .62, 'hip': .38}, roofs={'corrugated': .32, 'flat': .6, 'canal': .08})
+        if q['preset'] == 'cali-ladera': q.update(forms={'gable': .62, 'hip': .38}, roofs={'corrugated': .32, 'flat': .6, 'canal': .08}, walls={'brick': .34, 'render': .66})      # (no bare grey block: whole houses of it stood blank at km 3.95)
     # lighter to draw: the city's houses past 3.2 km are specks in the haze (the far city stays), fewer and larger pieces, larger tiles of trees
     S['buildingKit'].update(reachM=1700, chunkM=1000, detailM=90); S['buildings']['reachM'] = 2600; S['treeTileM'] = 1500; S['life']['cows'] = [{**S['life']['cows'][0], 'count': 3}]; S['vegetation']['forestDensity'] = .86
     # fewer kinds at one spot (each costs three draws along the whole view): the rare ones give their share to their neighbours

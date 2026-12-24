@@ -11,7 +11,8 @@ export function steadySunShadow(renderer, light, where, facing = null, every = 2
   // (S.only: a list of things, the only ones whose shadows can be seen where the eye is now — under a roof; null: the whole scene's)
   const SM = renderer.shadowMap, draw = SM.render, few = { visible: true, layers: { test: () => false }, children: [], traverse() {} }; 
   // (S.near: groups whose shadow, when they are close, falls wholly in the near map: they are left out of the far one. Its lit part begins where the near one starts to fade.)
-  const view = S.getViewport, hid = []; S.getViewport = function (i) { if (drawing && i === 1 && S.near) { const reach = S._cascadeData[0].z - SHADE_M, p = where(); for (const g of S.near) if (g.visible && g.position.distanceTo(p) < reach) g.traverse((o) => { if (o.castShadow) { o.castShadow = false; hid.push(o); } }); } return view.call(S, i); };
+  // (S.small: things too small for their shadow to be seen out there: left out of the far map; lessShade below)
+  const view = S.getViewport, hid = []; S.getViewport = function (i) { if (drawing && S.small) { for (const o of hid) o.castShadow = true; hid.length = 0; for (const o of i ? S.small : S.farOnly) if (o.castShadow) { o.castShadow = false; hid.push(o); } } if (drawing && i === 1 && S.near) { const reach = S._cascadeData[0].z - SHADE_M, p = where(); for (const g of S.near) if (g.visible && g.position.distanceTo(p) < reach) g.traverse((o) => { if (o.castShadow) { o.castShadow = false; hid.push(o); } }); } return view.call(S, i); };
   let drawing = false; SM.render = function (lights, scene, camera) { drawing = true; try { if (S.only) few.children = S.only; return draw.call(SM, lights, S.only ? few : scene, camera); } finally { drawing = false; for (const o of hid) o.castShadow = true; hid.length = 0; } };
   S.getViewportCount = () => {
     if (!drawing) return both;
@@ -22,4 +23,10 @@ export function steadySunShadow(renderer, light, where, facing = null, every = 2
   };
   S.updateMatrices = function (l, c) { if (skip) held.copy(S._matrices[1]); base.call(S, l, c); if (skip) S._matrices[1].copy(held); };
   return S;
+}
+
+/** [km18 treatment] Fewer draws in the sun's maps, a route's own (routes.js `shade`: { smallM, near, far, none }). none: names (a pattern) that throw no shadow at all: the plainest models of houses stand farther off than the maps reach, but
+ * one mesh holds those of the whole route, so it was drawn into them all the same. near: names in the near map only; far: in the far one only (what begins beyond the near one's reach); smallM: so too what is no larger than this (its own radius, m). Called now and then: models come as the ride goes on. */
+export function lessShade(S, scene, { smallM = 0, near = null, far = null, none = null }) {
+  const no = none && new RegExp(none), by = near && new RegExp(near), off = far && new RegExp(far), list = [], away = []; scene.traverse((o) => { if (!o.isMesh || !o.castShadow) return; if (no?.test(o.name)) { o.castShadow = false; return; } if (by?.test(o.name)) { list.push(o); return; } if (off?.test(o.name)) { away.push(o); return; } if (/^(rider|ghost|pacer|Engine|Spectators)/.test(o.name)) return; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); if ((g.boundingSphere?.radius ?? 1e9) < smallM) list.push(o); }); S.small = list; S.farOnly = away; return list;
 }
