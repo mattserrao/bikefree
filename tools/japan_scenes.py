@@ -442,7 +442,7 @@ def tokyo():
     N = lambda la, lo: near('tokyo', la, lo)
     KAJ, EKI, EKE, HIB, OTE, TAK, CHI, HAN, MIY, SAK, NIJ, HBC, SUK, G4 = (N(*q)[0] for q in ((35.67627, 139.76981), (35.67975, 139.76566), (35.6826, 139.7651), (35.6858, 139.7634), (35.6868, 139.7616), (35.69077, 139.7572), (35.6888, 139.7500), (35.6848, 139.7443), (35.6790, 139.7470), (35.67735, 139.7525), (35.6773, 139.7548), (35.6746, 139.7602), (35.6732, 139.7627), (35.67131, 139.76504)))
     S = base('tokyo', 'Tokyo', 'Tokyo, Japan',
-             'The last stage: four laps just after sunset. Up Ginza under its lit signs, past the red-brick station, round the moats and stone walls of the Imperial Palace with the cherries of Chidorigafuchi hanging over the water, down the hill to Sakuradamon and back through Hibiya to the clock corner and the line.', 8404,
+             'The last stage: four laps just after sunset. Up Ginza under its lit signs, past the red-brick station and through an old town on festival night, round the moats and stone walls of the Imperial Palace with the cherries of Chidorigafuchi hanging over the water, down the hill to Sakuradamon and back through a bamboo grove to Ginza, the clock gate and the line.', 8404,
              ['models/nippon/tokyo.json', 'models/nippon/machi.json'])
     S['biome'] = 'forest'; S['osm'].update(corridorM=560, tileDeg=.006); S['places'].update(buildingsM=230, trimM=11.8, powerM=0)
     S['terrainBuild'].update(padM=5000, lakes=True, minLakeHa=.4)

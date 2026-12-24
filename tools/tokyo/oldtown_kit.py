@@ -89,11 +89,11 @@ def shell(m, W, D, y1, col, base=WOOD):
 def house(W, D, bays, up2, seed, wall=PLASTER, h1=2.95, h2=2.35, floors=2, lamps='two', roofcol=TILE, extra=None, rise=1.75):
     def f(far):
         m = M(seed); H = h1 + .35 + h2 * (floors - 1); shell(m, W, D, H, wall); n = len(bays); bw = W / n; m.box(0, 0, -.12, W, .16, .5, STONE)
-        m.quad((W / 2, 2.5, .02), (-W / 2, 2.5, .02), (-W / 2, H, .02), (W / 2, H, .02), wall, .07)      # the front over the shop
+        m.quad((W / 2, 2.5, .13), (-W / 2, 2.5, .13), (-W / 2, H, .13), (W / 2, H, .13), wall, .07)      # the front over the shop
         open_ = [i for i, b in enumerate(bays) if b == 'o']
         for i, b in enumerate(bays):
             x0, x1 = -W / 2 + i * bw + .09, -W / 2 + (i + 1) * bw - .09
-            if far: m.quad((x1, .3, .02), (x0, .3, .02), (x0, 2.5, .02), (x1, 2.5, .02), '#ffc67e' if b != 'w' else wall, .7 if b != 'w' else .06); continue
+            if far: m.quad((x1, .3, -.02), (x0, .3, -.02), (x0, 2.5, -.02), (x1, 2.5, -.02), '#ffc67e' if b != 'w' else wall, .7 if b != 'w' else .06); continue
             if b == 'o': goods(m, x0, x1, 1.7, seed + i); m.quad((x0, .16, 1.7), (x0, .16, 0), (x0, 2.7, 0), (x0, 2.7, 1.7), '#a87a4a', .35, both=True); m.quad((x1, .16, 0), (x1, .16, 1.7), (x1, 2.7, 1.7), (x1, 2.7, 0), '#a87a4a', .35, both=True); m.quad((x0, 2.66, 0), (x1, 2.66, 0), (x1, 2.66, 1.7), (x0, 2.66, 1.7), '#c89a5a', .45, both=True)
             elif b == 'l': m.box((x0 + x1) / 2, .16, .02, x1 - x0, .6, .1, WOOD2, glow=.05); slats(m, x0, x1, .76, 2.5, 0, far, .13)
             elif b == 'd':
@@ -136,7 +136,7 @@ def up_slats(m, W, y, t, far, q):
     m.box(0, y + .22, -.05, W, .12, .16, WOOD, glow=.05)
 def up_rail(m, W, y, t, far, q):      # paper screens behind a balcony
     n = max(3, round(W / 1.5)); w = W / n
-    for i in range(n): slats(m, -W / 2 + i * w + .07, -W / 2 + (i + 1) * w - .07, y + .1, t - .06, .02, far, .36, WOOD2, .85 if (i * 7 + q) % 4 else .4, '#ffdca2', 3)
+    for i in range(n): slats(m, -W / 2 + i * w + .07, -W / 2 + (i + 1) * w - .07, y + .1, t - .06, -.04, far, .36, WOOD2, .85 if (i * 7 + q) % 4 else .4, '#ffdca2', 3)
     m.box(0, y - .02, -.38, W + .1, .09, .78, WOOD, glow=.06); m.box(0, y + .82, -.72, W + .1, .07, .07, WOOD2, glow=.08); m.box(0, y + .45, -.72, W + .1, .05, .05, WOOD2, glow=.08)
     for i in range(round(W / (.4 if not far else 1.6)) + 1): m.box(-W / 2 + i * W / round(W / (.4 if not far else 1.6)), y, -.72, .05, .84, .05, WOOD2, glow=.08)
     [lantern(m, x, t - .18, -.62, .15, RED if i % 2 else LAMP, far) for i, x in enumerate(np.linspace(-W / 2 + .5, W / 2 - .5, round(W / 1.1)))]
@@ -162,10 +162,12 @@ thing('ot_h4', 398, 0, G)(house(5.2, 6, 'wdw', up_small, 105, WHITE, h2=2.5, lam
 thing('ot_h5', 398, 0, G)(house(7.0, 6, 'wool', up_slats, 106, '#caa878', lamps='one', extra=barrels, roofcol='#3f4a50'))
 thing('ot_h6', 398, 0, [8, '#ff9a62', .66, 1.9])(house(4.4, 6, 'do', up_rail, 107, '#94744c', floors=3, h2=2.2, lamps='row', extra=pots))
 thing('ot_h7', 398, 0, G)(house(5.8, 6, 'ooo', up_slats, 108, '#d0b98e', lamps='row', extra=wheels))
-@thing('ot_wall', 220, 0, [6, '#ffc684', .4, 1.4])
-def gwall(far):      # a garden wall 5 m long: boards and plaster under a cap of tiles
-    m = M(120); W = 5; m.box(0, 0, .12, W, .35, .3, STONE); m.box(0, .35, .12, W, .95, .14, WOOD, glow=.05); m.box(0, 1.3, .12, W, .7, .14, WHITE, glow=.14); [m.box(x, .3, .12, .14, 1.75, .2, WOOD2, glow=.06) for x in (-2.5, 0, 2.5)]
+def gwall_(W):
+  def gwall(far):      # a garden wall: boards and plaster under a cap of tiles
+    m = M(120); m.box(0, 0, .12, W, .35, .3, STONE); m.box(0, .35, .12, W, .95, .14, WOOD, glow=.05); m.box(0, 1.3, .12, W, .7, .14, WHITE, glow=.14); [m.box(x, .3, .12, .14, 1.75, .2, WOOD2, glow=.06) for x in (-W / 2, 0, W / 2)]
     tiles(m, W, -.35, 2.0, .12, 2.3, far); tiles(m, W, .6, 2.0, .12, 2.3, True); m.box(0, 2.27, .12, W, .14, .2, tint(TILE, 1.1), glow=.04); lantern(m, 0, 1.6, -.2, .16, LAMP, far); return m
+  return gwall
+for n_, w_ in (('ot_wall', 5), ('ot_wall2', 1.8)): thing(n_, 220, 0, [6, '#ffc684', .4, 1.4])(gwall_(w_))
 
 
 # ---------------------------------------------------------------------------------------------------------------- the pagoda: five red storeys, each a little narrower, golden light under every roof, a bronze spire

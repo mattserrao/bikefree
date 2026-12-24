@@ -94,6 +94,10 @@ def apply(S, api):
             p = np.array(M.off(m, sd * (EDGE + 1.2)), float); f = -unit(np.array(M.off(m, sd * 8), float) - M.off(m, 0)); q = rect(p, f, 5.0, .6)
             if sd < 0 and SQUARE - 17 < m < SQUARE + 17: continue
             if clear(q) and not clash(q): boxes.append(q); at('ot_wall', p, f); n['wall'] = n.get('wall', 0) + 1
+        for m in np.arange(A + 4, B, .4):      # (a slit between two houses: a short one, further back)
+            p = np.array(M.off(m, sd * (EDGE + 2.2)), float); f = -unit(np.array(M.off(m, sd * 8), float) - M.off(m, 0)); q = rect(p, f, 1.8, .4)
+            if sd < 0 and SQUARE - 17 < m < SQUARE + 17: continue
+            if clear(q) and not clash(q): boxes.append(q); at('ot_wall2', p, f); n['slit'] = n.get('slit', 0) + 1
     # ---- the square: the dancers' tower, dancers in two rings, houses and stalls round it
     c = np.array(M.off(SQUARE, -(EDGE + 10.4)), float); o = unit(np.array(M.off(SQUARE, 0), float) - c); t = np.array([-o[1], o[0]]); at('ot_tower', c, o); here = []
     for i in range(11): here.append({'x': c[0], 'z': c[1], 'r': 4.6, 'w': .11, 'a': round(i / 11 * 6.2832, 3), 'turn': 0, 'clip': 'wave' if i % 3 else 'clap'})
@@ -108,7 +112,8 @@ def apply(S, api):
         q = p - f * .1; here.append({'x': q[0], 'z': q[1], 'yaw': math.atan2(f[0], f[1]), 'clip': 'idle'})
     for i in range(12): a = math.atan2(o[1], o[0]) + (i - 5.5) * .2; q = c + 9.0 * np.array([math.cos(a), math.sin(a)]); here.append({'x': q[0], 'z': q[1], 'yaw': math.atan2(*(c - q)), 'clip': ('look', 'clap', 'photo', 'idle')[i % 4]})
     S['streetPeople']['here'] = [{k: round(float(v), 2) if not isinstance(v, str) else v for k, v in q.items()} for q in here]
-    zone = lambda a, b, **o: {'fromM': a, 'toM': b, **o}
+    FEAST = {'hairs': [0, 0, 1, 1, 2], 'jackets': .06, 'sleeves': .95, 'skirts': .5, 'caps': 0, 'packs': 0, 'shirts': ['#27407a', '#e8e2d4', '#b8344a', '#2f7a78', '#e79ab0', '#4a3a78', '#d98a2e', '#5a86b8', '#c84a3a', '#f0c8d0', '#1f5a5f'], 'skirtCols': ['#27407a', '#b8344a', '#2f7a78', '#e79ab0', '#4a3a78', '#e8e2d4', '#5a86b8'], 'pants': ['#27407a', '#2c3446', '#3c3f45', '#5a4a3a']}
+    S['streetPeople']['hereLook'] = FEAST; zone = lambda a, b, **o: {'fromM': a, 'toM': b, **({'look': FEAST} if a < 3000 else {}), **o}
     S['streetPeople']['zones'] += [zone(A + 4, 1690, per100=13, walk=[.9, 2.1]), zone(1690, 2050, per100=20, walk=[.9, 2.1]), zone(2050, B, per100=10, walk=[.9, 2.1]), zone(G0 + 4, G1 - 4, per100=4, walk=[.7, 1.5])]
     # ---- light and lanterns: posts at the kerb, strings from eave to eave, two walls of lanterns where the lane begins
     for i, m in enumerate(np.arange(A + 12, B - 6, 17.0)):
@@ -146,6 +151,24 @@ def apply(S, api):
     # ---- after the old town: the moat's railing from its first metre; no bed on the bank below it
     T['items'] = [z for z in T['items'] if not (z['asset'] in ('tk_bed0', 'tk_bed1', 'tk_bed2', 'bench') and z['side'] == 'left' and 2236 < z['atM'] < 2330)]
     r = next(z for z in S['place'] if z['asset'] == 'jp_saku' and z.get('atM') == 2262); S['place'] += [{**r, 'atM': m} for m in (2238, 2244, 2250)]
+    for s_ in (-1, 1):      # two cherries in the square's far corners
+        m, w = M.find(*(c - o * 8.6 + t * s_ * 10.5))[:2]; S['sakura']['rows'].append({'fromM': round(float(m), 1), 'toM': round(float(m) + 2, 1), 'side': 'left' if w < 0 else 'right', 'lateralM': round(abs(float(w)), 1), 'everyM': 12, 'jitterM': 0, 'scale': .7})
+    # ---- the grove's ends: thickets and azaleas where the broad pavement draws in, no bare bank
+    for m0, d in ((G0, -1), (G1, 1)):
+        for sd in (-1, 1):
+            for i in range(5):
+                m = m0 + d * (i * 1.9 - 3); l = 7.4 + i * 1.05; put('satsuki' if i % 2 else 'iwa', m, sd, l + .4, .3, rot=R.randrange(360), scale=1.5)
+                if i > 1: put(f'ot_take{i % 3}', m - d * 1.5, sd, l + 3.0, .2, rot=R.uniform(-30, 30), scale=round(.95 - .1 * (i - 2), 2))
+    for m in (6092, 6411):
+        for sd in ('left', 'right'): CB['lightSpots'].append({'atM': m, 'side': sd, 'lat': 6, 'r': 24, 'p': .5, 'color': '#ffdba8'})
+    CB['areas'].insert(0, {'drop': True, 'pts': [M.ll(*M.off(m, l)) for m, l in ((6085, 22), (6190, 22), (6190, 75), (6085, 75))]})
+    # ---- the broad pavements by the first moat (km 2.3-2.95, right): beds, tables under parasols, low lamps
+    from .squares import Room
+    G = Room(S); k = 0
+    for m in np.arange(2318, 2950, 21.0):
+        q = np.array(M.off(m, 15.6), float)
+        if any(z['s'] - 13 < m < z['s'] + 13 for z in AV['streets'] if z['side'] == 1) or not G.free(q, 3.4, out=-2.0): continue
+        k += 1; a = ('tk_bed0', 'cafe', 'tk_bed2', 'tk_bed1', 'cafe')[k % 5]; T['items'] = [z for z in T['items'] if not (z['side'] == 'right' and 'xz' not in z and abs(z['atM'] - m) < 6 and 12.6 < (z.get('lat') or 0) < 20)]; put(a, m, 1, 15.6, 3); put('tk_andon', m + 8.5, 1, 14.4, .3)
     # ---- round the rest of the lap: the dark banks, lawns and forecourts on the right get low lamps, flowers and light
     k = 0
     for a, b, l, every in ((4085, 4460, 14.5, 26), (4830, 4990, 13.4, 18), (5050, 5630, 13.6, 18), (5800, 6075, 14.4, 20), (6410, 6490, 12.6, 16)):
