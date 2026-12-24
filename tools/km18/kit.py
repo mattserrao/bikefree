@@ -7,7 +7,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from pittsburgh_kit import M, rgb
 from falls.kit import pack, cards, SCALE
-RED, YEL, BLU, GRN, ORA, CREAM, WOOD, WOODD, IRON, TIRE, STEEL = '#c5302b', '#f0b62c', '#24569c', '#2f8a4e', '#e27a2c', '#f0e4c8', '#a8713f', '#6d472a', '#2b2e31', '#1e1f21', '#b9bcbc'
+RED, YEL, BLU, GRN, ORA, CREAM, WOOD, WOODD, IRON, TIRE, STEEL = '#c5302b', '#f0b62c', '#24569c', '#2a8580', '#e27a2c', '#f0e4c8', '#a8713f', '#6d472a', '#2b2e31', '#1e1f21', '#b9bcbc'
 PEOPLE = {'kv_tinto': [[.95, 0, .35, -120, 's'], [-1.25, 0, -.5, 70, 's'], [-.9, 0, -1.35, 30, 's']], 'kv_domino': [[0, 0, -.95, 0, 'c'], [0, 0, .95, 180, 'c'], [-.95, 0, 0, 90, 'c'], [.95, 0, 0, -90, 'c'], [1.35, 0, 1.2, -130, 's']],
           'kv_musica': [[-1.5, 0, -1.4, 60, 's'], [-.5, 0, -1.9, -110, 's'], [1.5, 0, -.5, 200, 's']], 'kv_arepas': [[.2, 0, .75, 180, 's'], [-.7, 0, -1.3, 10, 's'], [.6, 0, -1.4, -15, 's']], 'kv_colibri': [[-1.5, 0, -2.2, 20, 's'], [1.2, 0, 1.55, 180, 'c'], [1.9, 0, 1.55, 180, 'c']]}
 
@@ -139,7 +139,7 @@ def colibri(far):      # a garden where feeders hang for the hummingbirds: a ben
 
 
 def perezoso(far):      # front −z: a sloth on the pale trunk of a yarumo, one arm out along a bough, looking at the road
-    m = M(12); bark, FUR, FURD, FACE = '#b9b3a2', '#8d7d60', '#6d6048', '#d9c9a4'; m.rod((0, -.6, 0), (.12, 6.2, .05), .17, .12, 10 if far == 0 else 6, bark)
+    m = M(12); bark, FUR, FURD, FACE = '#b9b3a2', '#6f5a3c', '#4a3b27', '#d8c49a'; m.rod((0, -.6, 0), (.12, 6.2, .05), .17, .12, 10 if far == 0 else 6, bark)
     if far < 2: [m.lathe(.12 * y / 6.2, y, .05 * y / 6.2, [(.178 - .008 * y, 0), (.178 - .008 * y, .03)], 10, '#8f8a7a') for y in np.arange(.4, 6, .42)]
     m.rod((.10, 4.35, .03), (1.75, 5.1, -.25), .075, .05, 7, bark); m.rod((.11, 5.6, .04), (-1.2, 6.5, .3), .07, .04, 7, bark); m.rod((.12, 6.1, .05), (.5, 7.2, .2), .09, .04, 7, bark)
     for cx, cy, cz, s in ((1.8, 5.25, -.25, 1), (-1.25, 6.65, .3, 2), (.5, 7.35, .2, 3), (.0, 7.0, .4, 4)):      # the leaves: open hands on long stalks
@@ -153,7 +153,74 @@ def perezoso(far):      # front −z: a sloth on the pale trunk of a yarumo, one
     return m
 
 
-KIT = {'kv_chiva': chiva, 'kv_tinto': tinto, 'kv_domino': domino, 'kv_musica': musica, 'kv_porteria': goal, 'kv_arepas': arepas, 'kv_colibri': colibri, 'kv_perezoso': perezoso}
+def arch(m, x, y0, w, h, z, col, far, out=.05, rim=None):      # an arched opening on a wall that faces −z
+    n = 8 if far == 0 else 4
+    if rim: arch(m, x, y0 - .02, w + .5, h + .25, z, rim, far, out * .5)
+    pts = [(x - w / 2, y0), (x - w / 2, y0 + h - w / 2)] + [(x - math.cos(i / n * math.pi) * w / 2, y0 + h - w / 2 + math.sin(i / n * math.pi) * w / 2) for i in range(1, n)] + [(x + w / 2, y0 + h - w / 2), (x + w / 2, y0)]
+    for i in range(1, len(pts) - 1): m.quad(*[(u, v, z - out) for u, v in (pts[0], pts[i], pts[i + 1], pts[i + 1])], col, both=True)
+
+
+def gable(m, x0, x1, y, h, z0, z1, wall):      # the triangle over a front and over a back
+    for z in (z0, z1): m.quad((x0, y, z), ((x0 + x1) / 2, y + h, z), (x1, y, z), (x1, y, z), wall, both=True)
+
+
+def iglesia(far):      # the barrio's church: limewash, ochre round every opening, a stepped gable with its cross, a bell tower at the corner; front −z
+    m = M(13); LIME, OCH, BLUE, TILE, STONE = '#f1e8d3', '#d39a35', '#2f6795', '#b0573a', '#a59d8d'; W, z0, z1, H = 12.4, -13.0, 14.5, 7.4
+    m.box(0, -2.5, (z0 + z1) / 2, W, 2.5 + H, z1 - z0, LIME); m.box(0, -2.5, (z0 + z1) / 2, W + .16, 3.3, z1 - z0 + .16, STONE)
+    gable(m, -W / 2, W / 2, H, 3.5, z0 + .4, z1, LIME)
+    n = 26 if far == 0 else 9 if far == 1 else 1      # the roof, in courses of tile
+    for s in (-1, 1):
+        m.quad((s * (W / 2 + .5), H - .37, z0 + .2), (0, H + 3.42, z0 + .2), (0, H + 3.42, z1 + .4), (s * (W / 2 + .5), H - .37, z1 + .4), rgb(TILE) * .7, both=True)
+        for i in range(n): u0, u1 = i / n, (i + 1) / n; X = lambda u: s * (W / 2 + .6) * (1 - u); Y = lambda u: H - .33 + 3.85 * u; m.quad((X(u0), Y(u0) + .06, z0 + .2), (X(u1), Y(u1), z0 + .2), (X(u1), Y(u1), z1 + .5), (X(u0), Y(u0) + .06, z1 + .5), rgb(TILE) * (.86 + .22 * ((i * 7) % 5) / 5), both=True)
+    # the front: a flat screen wall with steps and scrolls, ochre pilasters, the door, a rose, two niches
+    m.box(0, 0, z0 - .1, W + .2, 8.0, .7, LIME); m.box(0, 8.0, z0 - .1, W * .66, 1.7, .7, LIME); m.box(0, 9.7, z0 - .1, W * .34, 1.5, .7, LIME); m.box(0, 11.2, z0 - .1, 1.0, .5, .7, OCH)
+    for x, y, w in ((0, 7.85, W + .5), (0, 9.62, W * .66 + .3), (0, 11.12, W * .34 + .3)): m.box(x, y, z0 - .1, w, .2, 1.0, OCH)
+    m.box(0, 11.7, z0 - .1, .12, 1.7, .12, IRON); m.box(0, 12.65, z0 - .1, .95, .12, .12, IRON)
+    for x in (-5.75, -2.75, 2.75, 5.75): m.box(x, 0, z0 - .5, .62, 7.85, .22, OCH); m.box(x, 0, z0 - .52, .85, .7, .34, STONE)
+    f = z0 - .46; arch(m, 0, 0, 2.7, 4.3, f, WOODD, far, .08, OCH)
+    if far < 2: [m.box(x, .1, f - .10, .10, 3.6, .04, WOOD) for x in (-1.0, -.5, 0, .5, 1.0)]; [m.box(0, y, f - .10, 2.5, .10, .04, WOOD) for y in (.6, 1.7, 2.8)]
+    k = 14 if far == 0 else 8; m.lathe(0, 6.35, f - .02, [(1.05, 0, OCH), (1.05, .08, OCH), (.82, .08, BLUE), (.01, .08, '#6fb0cf')], k, BLUE, axis=(0, 0, -1))
+    if far == 0: [m.box(0, 6.35 - .8, f - .14, .07, 1.6, .05, OCH), m.box(0, 6.31, f - .14, 1.6, .07, .05, OCH)]
+    for x in (-4.25, 4.25): arch(m, x, 2.0, 1.15, 2.3, f, BLUE, far, .06, OCH); m.lathe(x, 2.02, f - .12, [(.2, 0), (.16, .9), (.07, 1.05), (.12, 1.2), (.01, 1.4)], 7, '#efe9da')
+    for i in range(4): m.box(0, -2.5, z0 - 1.0 - i * .38, 5.4 + i * .5, 2.5 - i * .16, .42, STONE)
+    # the long sides: tall blue windows with an ochre band, buttresses
+    for s in (-1, 1):
+        x = s * W / 2
+        for i in range(6):
+            z = z0 + 3.4 + i * 4.3; m.box(x + s * .12, 0, z - 2.15, .5, 6.2, .7, LIME); m.box(x + s * .02, 2.0, z, .10, 3.7, 1.35, OCH); m.box(x + s * .05, 2.15, z, .10, 3.35, 1.0, BLUE)
+            if far == 0: m.box(x + s * .08, 3.6, z, .10, .08, 1.0, LIME); m.box(x + s * .08, 2.15, z, .10, 3.35, .08, LIME)
+        m.box(x + s * .03, 6.7, (z0 + z1) / 2, .12, .3, z1 - z0, OCH)
+    # the tower
+    tx, tz, w = -8.0, z0 + 2.0, 3.6; m.box(tx, -2.5, tz, w, 14.7, w, LIME); m.box(tx, -2.5, tz, w + .16, 3.3, w + .16, STONE)
+    for y in (4.6, 8.6, 12.1): m.box(tx, y, tz, w + .35, .24, w + .35, OCH)
+    for a in range(4):      # an arch with its bell to every side
+        ca, sa = math.cos(a * math.pi / 2), math.sin(a * math.pi / 2); q = M(1); arch(q, 0, 9.1, 1.5, 2.6, -w / 2, '#2a2420', far, .05, OCH); q.lathe(0, 10.1, -w / 2 - .12, [(.42, 0), (.34, .16), (.24, .55), (.1, .68), (.01, .7)], 9 if far == 0 else 6, '#b98a3a'); arch(q, 0, 5.6, .8, 2.0, -w / 2, BLUE, far, .05, OCH)
+        for l in (q.V, q.N): l[:] = [np.array([v[0] * ca + v[2] * sa, v[1], -v[0] * sa + v[2] * ca]) for v in l]
+        m.add([v + [tx, 0, tz] for v in q.V], q.N, np.array(q.C), q.I)
+    P = [(tx - w / 2 - .25, tz - w / 2 - .25), (tx + w / 2 + .25, tz - w / 2 - .25), (tx + w / 2 + .25, tz + w / 2 + .25), (tx - w / 2 - .25, tz + w / 2 + .25)]
+    for i in range(4): a, b = P[i], P[(i + 1) % 4]; m.quad((a[0], 12.3, a[1]), (b[0], 12.3, b[1]), (tx, 15.6, tz), (tx, 15.6, tz), rgb(TILE) * (.9 + .1 * (i % 2)), both=True)
+    m.box(tx, 15.5, tz, .1, 1.3, .1, IRON); m.box(tx, 16.2, tz, .7, .1, .1, IRON); return m
+
+
+def escuela(far):      # the school on the road: two floors of classrooms behind an open gallery, every bay in its own paint, a flag, the name of nobody; front −z
+    m = M(14); L, F0, F1, D = 34.0, 0.0, 3.35, 7.2; WALL, BAYS = '#efe4c8', ['#e0a63a', '#2f7fa8', '#d9604a', '#3f8a88']; n = 8; b = L / n
+    m.box(0, -3.2, 1.0, L + .4, 3.2, D + 2.4, '#a59d8d'); m.box(0, 0, 1.6, L, 6.7, D - 1.8, WALL)
+    m.box(0, F1 - .16, -1.4 - .9, L + .3, .22, 2.4, '#b7b0a2'); m.box(0, 6.62, .6, L + 1.1, .16, D + 1.9, '#8f9698'); m.box(0, 6.78, .6, L + .7, .10, D + 1.4, '#a4abab')
+    f = 1.6 - (D - 1.8) / 2
+    for i in range(n + 1): x = -L / 2 + i * b; [m.box(x, y, -3.35, .32, h, .32, WALL) for y, h in ((F0, F1), (F1, 3.3))]
+    for i in range(n):
+        x = -L / 2 + (i + .5) * b
+        for k, y in enumerate((F0, F1)):
+            c = BAYS[(i + k * 2) % 4]; m.box(x, y + .06, f - .02, b - .3, 1.05, .10, c); m.box(x + b * .16, y + 1.2, f - .02, b * .52, 1.25, .10, '#2f3e48'); m.box(x - b * .33, y + .06, f - .05, .95, 2.35, .10, c)
+            if far == 0: m.box(x + b * .16, y + 1.2, f - .08, .06, 1.25, .04, WALL); m.box(x + b * .16, y + 1.8, f - .08, b * .52, .06, .04, WALL)
+        if far < 2: [m.box(x, F1 + h, -3.4, b - .3, .06, .06, '#2f7fa8') for h in (1.0, .55)]; [m.box(x + (j - 3) * b / 7, F1 + .1, -3.4, .04, .9, .04, '#2f7fa8') for j in range(7 if far == 0 else 0)]
+        else: m.box(x, F1 + .1, -3.4, b - .3, .9, .04, '#7fa9bd')
+        c = BAYS[(i + 1) % 4]; m.box(x, F1 - .20, -3.52, b - .3, .46, .06, c)
+    m.box(L / 2 - 3, 0, -4.6, .09, 8.6, .09, CREAM); [m.quad((L / 2 - 2.95, 7.1 + y, -4.6), (L / 2 - 1.0, 7.0 + y, -4.5), (L / 2 - 1.0, 7.0 + y + h, -4.5), (L / 2 - 2.95, 7.1 + y + h, -4.6), c, both=True) for y, h, c in ((.62, .62, YEL), (.31, .31, BLU), (0, .31, RED))]
+    return m
+
+
+KIT = {'kv_iglesia': iglesia, 'kv_escuela': escuela, 'kv_chiva': chiva, 'kv_tinto': tinto, 'kv_domino': domino, 'kv_musica': musica, 'kv_porteria': goal, 'kv_arepas': arepas, 'kv_colibri': colibri, 'kv_perezoso': perezoso}
 
 if __name__ == '__main__':
     A = {}

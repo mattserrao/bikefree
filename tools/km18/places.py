@@ -6,6 +6,9 @@ def apply(S):
     from . import put
     P = S['place']; gone = lambda q: (q['asset'] == 'as_banca' and 8200 < (q.get('atM') or 0) < 8300) or (q['asset'] == 'as_cerca' and q['side'] == 'right' and SECOND - 40 < q['atM'] < SECOND + 40)
     P[:] = [q for q in P if not gone(q)]
+    for q in P:      # the church and the school, modelled for this place
+        if q['asset'] == 'as_iglesia': q.update(asset='kv_iglesia')
+        if q['asset'] == 'as_escuela': q.update(asset='kv_escuela')
     S['kits'] = [*S['kits'], 'models/km18/valle.json']
     # the lookout had looked at a rock face; now it stands where the road leaves the cloud (style concrete: a poured pad and a balustrade)
     S['lookouts'] = [{'atM': MIRADOR, 'side': 'right', 'widthM': 6.2, 'lengthM': 56, 'style': 'concrete'}, {'atM': SECOND, 'side': 'right', 'widthM': 5.4, 'lengthM': 26, 'style': 'concrete'}]
@@ -23,4 +26,6 @@ def apply(S):
     # lighter to draw: the city's houses past 3.2 km are specks in the haze (the far city stays), fewer and larger pieces, larger tiles of trees
     S['buildingKit'].update(reachM=3200, chunkM=600); S['treeTileM'] = 640; S['life']['cows'] = [{**c, 'count': n} for c, n in zip(S['life']['cows'], (5, 3))]
     # the cloud forest: a garden for hummingbirds, a sloth
-    P += [put('kv_colibri', 12620, 'left', 7.2, clearM=9, roadYM=-.3, keep=True), put('kv_perezoso', 14060, 'right', 6.4, rot=-45, scale=1.45, clearM=6, keep=True)]
+    P += [put('kv_colibri', 12620, 'left', 7.2, clearM=9, roadYM=-.3, keep=True), put('kv_perezoso', 14060, 'right', 6.4, rot=-45, scale=1.45, clearM=6, overRoad=True, keep=True)]      # (overRoad: his bough may reach over the verge)
+    # km 16.43: a blank white house stood in the crowd's back; a restaurant with its tables takes the place
+    P += [put('as_restaurante', 16436, 'right', 15.5, clearM=15, keep=True)]
