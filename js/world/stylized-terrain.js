@@ -526,6 +526,7 @@ export class StylizedTerrain {
       this.placed.group.name = 'Placed models (route kit)';
       // [silverton treatment, 23 Dec 2026] a railway and its train beside the road (toolbox/life/lineside-train.js), a dry creek's sand (toolbox/roadside/dry-creek.js); laidGround: what the engine keeps its land under
       if ((this.config.linesideTrain || this.config.dryCreeks || this.config.groundFlocks || this.config.herdSpots) && this.landscape.frameAt) { const o = { frameAt: (s) => this.landscape.frameAt(s), heightAt: (x, z) => this.landscape.heightAt(x, z), kits: this.routeKits, index: this.index, dist: this.route.dist, low: this.qualityKey === 'low' }; this.lineside = []; if (this.config.dryCreeks) yield { wait: import('./toolbox/roadside/dry-creek.js').then((x) => { this.lineside.push(new x.DryCreeks(this.group, this.config.dryCreeks, o)); }) }; if (this.config.linesideTrain) yield { wait: import('./toolbox/life/lineside-train.js').then((x) => { this.lineside.push(new x.LinesideTrain(this.group, this.config.linesideTrain, o)); }) }; if (this.config.groundFlocks) yield { wait: import('./toolbox/life/ground-flock.js').then((x) => { this.lineside.push(new x.GroundFlocks(this.group, this.config.groundFlocks, o)); }) }; if (this.config.herdSpots) yield { wait: import('./toolbox/life/herd-spots.js').then((x) => { this.lineside.push(new x.HerdSpots(this.group, this.config.herdSpots, { ...o, uTime: this.uniforms.uTime })); }) }; this.laidGround = this.lineside.flatMap((q) => q.laid || []); }
+      if (this.config.roadsidePeople && this.landscape.frameAt) yield { wait: import('./toolbox/life/roadside-people.js').then((x) => { (this.lineside ||= []).push(new x.RoadsidePeople(this.group, this.config.roadsidePeople, { frameAt: (s) => this.landscape.frameAt(s), heightAt: (a, b) => this.landscape.heightAt(a, b), waterAt: this.landscape.waterLevelAt, near: (a, b, r) => this.index.nearest(a, b, r), uTime: this.uniforms.uTime, quality: this.qualityKey, land: () => this.drawnLand })); }) };      // [pico de águila treatment]
       if (CB?.trains) { let m = null; yield { wait: import('./toolbox/city/tokyo-landmarks.js').then((x) => { m = x; }) }; this.trains = new m.Trains(this.group, this.routeKits, CB.trains, (la, lo) => this.proj.toLocal(la, lo)); }
       this.group.add(this.placed.group);
       // [people v2] and who stands at them (their places were in the models: life/scene-people.js)
@@ -1084,12 +1085,12 @@ export class StylizedTerrain {
    *  edges, on the last grade, never under the ground. One mesh. */
   _buildStub() {
     const S = this._stub, cv = document.createElement('canvas'); cv.width = 64; cv.height = 256;
-    const g = cv.getContext('2d'); g.fillStyle = '#505257'; g.fillRect(0, 0, 64, 256);
+    const g = cv.getContext('2d'); const plain = this.config.roadStub.markings === 'none'; g.fillStyle = plain ? '#5d5853' : '#505257'; g.fillRect(0, 0, 64, 256);      // ([pico de águila treatment] 'none': a narrow country road without lines, worn as the one that leads to it)
     for (let i = 0; i < 900; i++) { const v = 70 + Math.random() * 25; g.fillStyle = `rgb(${v},${v},${v + 3})`; g.fillRect(Math.random() * 64, Math.random() * 256, 1, 1); }
-    if (S.white) { g.fillStyle = '#d8d8d2'; g.fillRect(31, 0, 1.4, 90); } else { g.fillStyle = '#d9b02a'; g.fillRect(30, 0, 1.2, 256); g.fillRect(33, 0, 1.2, 256); }
-    g.fillStyle = '#d8d8d2'; g.fillRect(3, 0, 1.2, 256); g.fillRect(60, 0, 1.2, 256);
+    if (plain); else if (S.white) { g.fillStyle = '#d8d8d2'; g.fillRect(31, 0, 1.4, 90); } else { g.fillStyle = '#d9b02a'; g.fillRect(30, 0, 1.2, 256); g.fillRect(33, 0, 1.2, 256); }
+    if (!plain) { g.fillStyle = '#d8d8d2'; g.fillRect(3, 0, 1.2, 256); g.fillRect(60, 0, 1.2, 256); }
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = 8;
-    const pos = [], uv = [], idx = [], W = 3.5, n = S.path ? S.path.length - 1 : Math.floor(S.L / 3);
+    const pos = [], uv = [], idx = [], W = plain ? 3.3 : 3.5, n = S.path ? S.path.length - 1 : Math.floor(S.L / 3);
     let rx = -S.fz, rz = S.fx;
     for (let d = 0, k = 0; k <= n; d += 3, k++) {
       const p = S.path?.[k], cx = p ? p.x : S.x + S.fx * d, cz = p ? p.z : S.z + S.fz * d, line = S.y + S.g * d;
