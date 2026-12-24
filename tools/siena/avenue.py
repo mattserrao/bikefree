@@ -4,7 +4,7 @@
 def apply(S, api):
     put, PORTA, P = api['put'], api['PORTA'], S['place']; O = S['oldTown']
     BIG = ['palazzo', 'bottega', 'alta', 'osteria', 'palazzo', 'loggia', 'alta', 'bottega']; W = {'roadM': 4.0, 'walkM': 4.8, 'slabs': False}
-    O['stretches'] = O['stretches'] + [{'fromM': 17300, 'toM': 17640, 'houses': BIG, **W, 'gaps': [[17462, 17474, 'left'], [17550, 17562, 'right']]}, {'fromM': 17650, 'toM': 17970, 'houses': BIG[3:] + BIG[:3], **W, 'gaps': [[17800, 17812, 'right'], [17880, 17892, 'left']]}, {'fromM': 18020, 'toM': 18290, 'houses': BIG[5:] + BIG[:5], **W, 'gaps': [[18120, 18132, 'left']]}]
+    O['stretches'] = O['stretches'] + [{'fromM': 17268, 'toM': 17640, 'houses': BIG, **W, 'gaps': [[17462, 17474, 'left'], [17550, 17562, 'right']]}, {'fromM': 17650, 'toM': 17986, 'houses': BIG[3:] + BIG[:3], **W, 'gaps': [[17800, 17812, 'right'], [17880, 17892, 'left']]}, {'fromM': 18004, 'toM': 18300, 'houses': BIG[5:] + BIG[:5], **W, 'gaps': [[18120, 18132, 'left']]}]
     O['busy'] = O['busy'] + [[17360, 17440], [17700, 17780], [18060, 18110], [18200, 18260]]
     O['reachM'] = 1500; O['thinShadow'] = True
     PLANE = ['castagno0', 'castagno1']      # (planes: js/engine/routes.js)
