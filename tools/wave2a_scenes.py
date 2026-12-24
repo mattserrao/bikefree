@@ -79,6 +79,9 @@ def hunza():
     S['paving'] = [pave(0, 60, 11, '#a39a8c', 'plain'), pave(GUL - 40, GUL + 220, 11, '#a39a8c', 'plain'), pave(FIN - 120, END, 14, '#a39a8c', 'plain')]
     S['lookouts'] = [{'atM': m, 'side': sd, 'widthM': 10, 'lengthM': 44, 'style': 'gravel'} for m, sd in ((TOP - 45, 'left'), (25170, 'left'))]
     S['finishView'].update(bearingDeg=66, liftM=14, pitchDeg=9, pushM=8, side='right')
+    # [hunza treatment, 24 Dec 2026] each part of the ride has a file of its own (tools/hunza/<part>.py: apply(S, api)); its models: tools/hunza/kit.py, its ground: tools/hunza/ground.py
+    import importlib; from hunza import Road; S['kits'].append('models/hunza/hunza.json'); api = dict(END=END, FIN=FIN, put=put, pinned=pinned, row=row, things=things, pave=pave, crowd=crowd, boards=boards, PK=PK, W=Road(), R=random.Random(524))
+    for part in ('sights',): importlib.import_module(f'hunza.{part}').apply(S, api)
     return S
 
 
