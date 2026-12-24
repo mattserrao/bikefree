@@ -4149,12 +4149,22 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.58.0 — Hanoi, the Pittsburgh treatment (branch `treat-hanoi-test`, 23 Dec)
+## v1.59.0 — Hanoi, the Pittsburgh treatment (branch `treat-hanoi-test`, 23 Dec)
 - [x] The lakes, which were grass: Hoàn Kiếm, Trúc Bạch and West Lake; lantern light from start to finish; a wet road from kerb to kerb with its side streets (`tools/hanoi/`, `models/hanoi/`)
 - [x] A proper old quarter, the empty lots filled, a night market, peach gardens, the dyke's mosaic wall, street paintings on bare end walls; Turtle Tower, the red bridge, Trấn Quốc, the north gate and the flag tower larger and closer; lanterns afloat; the finish looks over Hoàn Kiếm
 - [x] Shared, only where a scene asks: `waterLanterns` (toolbox/effects/water-lanterns.js), Vietnamese houses and boards for `cityBlocks` (toolbox/city/tube-houses.js), `terrainBuild.lakeClearM`
 - [ ] Ride it on the Mac and a phone: frame rate, camera glances and lanterns in motion
 - [ ] Every route: the rain look turns an evening ride to daylight
+
+## v1.58.0 — Silverton, the Pittsburgh treatment (branch `treat-silverton-test`, 23 Dec)
+Fifth route of the list. One session, no subagents. Scripts: `tools/silverton/` (ground, kit, town, plain, edge), models `models/silverton/`.
+- [x] Sunset from the first metre (the owner's choice), on phones too
+- [x] A true edge at Mundi Mundi: the scarp made deeper, two headlands, a dry river over the plain; a first sight of it at km 29.7
+- [x] Low veranda street in Broken Hill, Silverton in stone and iron with its hotel and church at the road; between them sandstone figures, a dry creek, the old mine, a sheep station, a second creek and the turbines nearer
+- [x] The set piece: a steam train that waits, keeps the rider's pace (km 18.2–23.3) and turns away; galahs that go up as the rider comes
+- [x] Toolbox, off unless a scene asks: `linesideTrain`, `dryCreeks` (also dirt tracks), `groundFlocks`
+- [ ] Left: Broken Hill's houses change little for 3 km (km 0.75–3.8), a plain red slope at km 1.3, km 2.05 at the limit of 300 draws. Never checked: real frame rate, motion, a real phone
+- [ ] Shared fault found: the `visitors` setting shows nobody (walking people are off for the whole game)
 
 ## v1.57.0 — Falls Creek, the Pittsburgh treatment (branch `treat-falls-test`, 23 Dec)
 
