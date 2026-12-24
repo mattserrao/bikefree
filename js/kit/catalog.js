@@ -216,6 +216,8 @@ export const KIT_ITEMS = [
   { id: 'socks-chicory', slot: 'socks', name: "Chicory", how: 'Climb Nunnery Road on Skaneateles Lake', unlock: [{ type: 'achievement', ids: ['skaneateles-climb'] }], color: '#5f7fd0' },
   { id: 'jersey-towpath', slot: 'jersey', name: "Towpath", how: 'Finish on the hilltop in Camillus Forest', unlock: [{ type: 'achievement', ids: ['eriecanal-stage'] }], a: '#c8642a', b: '#2f4a3a', p: '#e8b84a', pattern: 'sash' },
   { id: 'socks-maple', slot: 'socks', name: "Sugar maple", how: 'Climb the forest trail on the Erie Canal route', unlock: [{ type: 'achievement', ids: ['eriecanal-climb'] }], color: '#c8502a' },
+  { id: 'jersey-redrock', slot: 'jersey', name: "Red rock", how: 'Finish beyond the tunnel on the Kanab Canyon route', unlock: [{ type: 'achievement', ids: ['kanab-stage'] }], a: '#b8502c', b: '#5a2a1e', p: '#f0c890', pattern: 'sash' },
+  { id: 'socks-hoodoo', slot: 'socks', name: "Hoodoo", how: 'Climb Kanab Creek Canyon to Hoodoo Rim', unlock: [{ type: 'achievement', ids: ['kanab-climb'] }], color: '#e08a50' },
   { id: 'jersey-offmap', slot: 'jersey', name: "Off the map", how: 'Ride all six far places', unlock: [{ type: 'achievement', ids: ['general-region-w2'] }], a: '#22303a', b: '#e0b45a', p: '#1f8f9a', pattern: 'hoops' },
   // ---------- jerseys: Morocco ([morocco, 17 Dec] one for each route, one for all four; the star tiling is invented, in blue, green and saffron)
   { id: 'jersey-erg', slot: 'jersey', name: 'Erg Chebbi', how: 'Finish at Merzouga', unlock: [{ type: 'achievement', ids: ['merzouga-stage'] }],
