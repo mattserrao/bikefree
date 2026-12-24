@@ -177,8 +177,8 @@ def vuelo(far):      # five pelicans low over the surf, one behind the other
 
 
 # ---------------------------------------------------------------------------------------------------------------- the pavements
-def lump(m, x, y, z, r, col, far, sy=.8, rough=.22):      # a rounded clump of leaves or bracts, no two alike
-    s, n = (6, 4) if not far else (5, 3); R = m.R; V, C, I = [], [], []; base = rgb(col)
+def lump(m, x, y, z, r, col, far, sy=.8, rough=.22, seg=(6, 4)):      # a rounded clump of leaves or bracts, no two alike
+    s, n = seg if not far else (5, 3); R = m.R; V, C, I = [], [], []; base = rgb(col)
     for j in range(n + 1):
         t = math.pi * j / n
         for i in range(s): a = i / s * 6.28318 + j * .4; q = r * (1 + R.uniform(-rough, rough)); V.append((math.sin(t) * math.cos(a) * q, math.cos(t) * q * sy, math.sin(t) * math.sin(a) * q)); C.append(base * (.70 + .22 * (1 + math.cos(t)) / 2 + R.uniform(-.10, .20)))
@@ -186,15 +186,15 @@ def lump(m, x, y, z, r, col, far, sy=.8, rough=.22):      # a rounded clump of l
         for i in range(s): a, b, c, d = j * s + i, j * s + (i + 1) % s, (j + 1) * s + i, (j + 1) * s + (i + 1) % s; I += [a, b, c, b, d, c]
     V = np.array(V); N = V / (np.linalg.norm(V, axis=1)[:, None] + 1e-9); m.add(V + [x, y, z], N, np.array(C), I)
 def bougain(m, x, y, z, w, h, d, far, col, n=14, k=1):      # bracts in clumps along the top of a wall, hanging lower here and there, green behind
-    R = m.R; n = n if not far else max(3, n // 2)
+    R = m.R; n = n if not far else max(3, n // 3)
     for i in range(n):
-        t = (i + .5) / n * 2 - 1; hang = R.random() ** 1.6; r = k * R.uniform(.10, .17) * (1 if not far else 1.7); lump(m, x + t * w / 2 + R.uniform(-.1, .1), y - r * .6 - h * hang * (1 - .5 * abs(t)), z + R.uniform(-.5, .5) * d, r, LEAF if i % 4 == 3 else tint(col, R.uniform(.85, 1.15)), far)
+        t = (i + .5) / n * 2 - 1; hang = R.random() ** 1.6; r = k * R.uniform(.07, .125) * (1 if not far else 2); lump(m, x + t * w / 2 + R.uniform(-.1, .1), y - r * .6 - h * hang * (1 - .5 * abs(t)), z + R.uniform(-.5, .5) * d, r, LEAF if i % 4 == 3 else tint(col, R.uniform(.85, 1.15)), far)
 def verja(k):      # 4 m of a villa's garden wall: plaster and piers, iron between, a bush over it
     def f(far):
         m = M(60 + k); c = ['#f1e7d4', '#e6c48a', '#f3ecdc'][k]; m.box(0, 0, 0, 4.04, .85, .26, c); m.box(0, .85, 0, 4.04, .10, .36, tint(c, 1.08)); m.box(-2, 0, 0, .46, 2.15, .46, c); m.box(-2, 2.15, 0, .6, .12, .6, tint(c, 1.08)); m.ball(-2, 2.42, 0, .19, tint(c, 1.08), 7)
         for i in range(14 if not far else 6): x = -1.6 + i * (.26 if not far else .6); m.box(x, .95, 0, .035, 1.0, .035, IRON); 
         m.box(.1, 1.88, 0, 3.7, .05, .05, IRON); m.box(.1, 1.2, 0, 3.7, .04, .04, IRON)
-        if k != 2: [lump(m, -1.2 + q * .95, 1.25 + .25 * (q % 2), .85, .72, LEAF, far) for q in range(4)]; bougain(m, .3, 2.45, .12, 3.1, 1.1, .5, far, ['#c8307c', '#d9508c'][k % 2], 30)
+        if k != 2: [lump(m, -1.2 + q * .95, 1.25 + .25 * (q % 2), .85, .74, LEAF, far, .85, .09, (11, 7)) for q in range(4)]; bougain(m, .3, 2.45, .12, 3.1, 1.1, .5, far, ['#c8307c', '#d9508c'][k % 2], 46)
         return m
     return f
 for k in range(3): thing(f'ct_verja{k}', 200, 0)(verja(k))
@@ -202,6 +202,9 @@ for k in range(3): thing(f'ct_verja{k}', 200, 0)(verja(k))
 def porton(far):      # its gate: two high piers with lamps, iron leaves
     m = M(64); [m.box(q * 1.9, 0, 0, .6, 2.7, .6, '#f3ecdc') or m.box(q * 1.9, 2.7, 0, .76, .14, .76, '#fff8ea') or m.lathe(q * 1.9, 2.84, 0, [(.10, 0), (.17, .36), (.04, .5)], 6, WARM, 1) for q in (-1, 1)]; [m.box(-1.5 + i * .3, .1, 0, .04, 1.7 + .5 * math.sin(math.pi * i / 10), .04, IRON) for i in range(11)]; [m.box(0, y, 0, 3.1, .06, .05, IRON) for y in (.35, 1.4)]; return m
 def pot(m, x, z, k, far, col='#b4603a'): m.lathe(x, 0, z, [(.22, 0), (.34, .36), (.30, .5), (.36, .54)], 9 if not far else 5, col); R = m.R; [m.quad((x, .5, z), (x + .05, .55, z + .05), (x + math.cos(a) * r, h, z + math.sin(a) * r), (x + math.cos(a) * r * .8, h + .1, z + math.sin(a) * r * .8 + .08), tint(LEAF, R.uniform(.8, 1.25)), both=True) for a, r, h in [(i * 2.4 + k, R.uniform(.3, .62), R.uniform(.9, 1.5)) for i in range(14 if not far else 6)]]
+@thing('ct_letrero', 260, 0, [9, '#ffcf94', .8])
+def letrero(far):      # the board over the middle arch of the Clock Tower
+    m = M(63); m.box(0, 0, 0, 3.3, .62, .12, '#23463c'); m.box(0, .62, 0, 3.4, .07, .2, '#d9b45a'); m.box(0, -.07, 0, 3.4, .07, .2, '#d9b45a'); write(m, 'TORRE DEL RELOJ', 0, .17, -.07, .30, '#ffe6b0', .9, 3.0); return m
 @thing('ct_materas', 110, .5)
 def materas(far): m = M(65); pot(m, -.6, 0, 0, far); pot(m, .25, .1, 2, far, '#2f6f8a'); pot(m, .95, -.05, 4, far); bougain(m, .25, 1.45, 0, .7, .35, .4, far, '#e0609c', 8); return m
 def person(m, x, z, dress, skin='#5a3a28', yaw=0, far=False, h=1.68):      # a woman in a wide skirt, standing
@@ -298,7 +301,7 @@ for k in range(4): thing(f'ct_mural{k}', 220, 0)(mural(k))
 def arbusto(k):      # a bed of flowering shrubs, 5 m of it
     def f(far):
         m = M(100 + k); R = m.R
-        for i in range(9 if not far else 5): x = -2.3 + i * (.58 if not far else 1.15); lump(m, x, .42, R.uniform(-.3, .3), R.uniform(.45, .62), LEAF if (i + k) % 3 else '#567f3c', far, .85)
+        for i in range(9 if not far else 5): x = -2.3 + i * (.58 if not far else 1.15); lump(m, x, .42, R.uniform(-.3, .3), R.uniform(.5, .62), LEAF if (i + k) % 3 else '#4a7a3a', far, .85, .09, (10, 6))
         for i in range(26 if not far else 8): lump(m, R.uniform(-2.5, 2.5), R.uniform(.66, .95), R.uniform(-.5, .4), .12 if not far else .2, tint([['#c8307c', '#e0609c'], ['#e2733a', '#f2c21a'], ['#f2efe6', '#e0609c']][k][i % 2], R.uniform(.9, 1.1)), far)
         return m
     return f
@@ -332,7 +335,7 @@ def arco(far):      # the quarter's gate of iron over its street
 
 
 def main():
-    T = json.load(open(P('models/nippon/tokyo-street.json'))); A = {n: T['assets'][n] for n in ('sedan', 'hatch', 'suv', 'bikes', 'scooter', 'shitsugaiki', 'suiso')}
+    T = json.load(open(P('models/nippon/tokyo-street.json'))); A = {n: T['assets'][n] for n in ('sedan', 'hatch', 'suv', 'cafe', 'bikes', 'scooter', 'shitsugaiki', 'suiso')}
     for n, f in EXTRA.items(): A[n] = two(f)
     from pack_kit import pack
     d = {'format': T['format'], 'note': 'Cartagena: tools/cartagena/kit.py', 'sheet': T['sheet'], 'assets': A, 'glow': GLOW, 'reach': REACH, 'foot': FOOT}; b = json.dumps(d, separators=(',', ':'), ensure_ascii=False).encode(); os.makedirs(P('models/cartagena'), exist_ok=True); open(P('models/cartagena/street.json'), 'wb').write(b)
