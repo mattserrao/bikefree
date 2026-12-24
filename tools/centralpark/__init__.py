@@ -40,9 +40,20 @@ def lanes(la, lo, ms, w, upto=1.0, start=16, step=13):
     return out
 
 
+def clear(S, things):
+    """The drive's fences, benches and bins broken off where a thing reaches over them."""
+    import numpy as np
+    f = lambda v: float(np.ravel(v)[0]); R = {'cq_wornrockcat': (7.2, 4.4), 'cq_wornrockoa': (11, 6.2), 'cq_wornrockob': (15, 7), 'cq_wornrockoc': (8.5, 5.2), 'cq_wornrockod': (6.5, 5.4)}
+    for q in things:
+        d, m, side, _ = (f(v) for v in W.near(q['lat'], q['lon'])); rx, rz = (v * q.get('scale', 1) for v in R[q['asset']]); sd = 'left' if side < 0 else 'right'
+        if d - rz * 1.15 > 11.4: continue
+        a, b = m - rx * .8, m + rx * .8; S['street']['fences'] = [v for w in S['street']['fences'] for v in ([w] if w['side'] != sd or w['asset'] == 'archwall' or b < w['fromM'] or a > w['toM'] else [{**w, 'toM': round(a, 1)}, {**w, 'fromM': round(b, 1)}])]
+        S['street']['every'] = [v for w in S['street']['every'] for v in ([w] if w['side'] != sd or b < w['fromM'] or a > w['toM'] else [{**w, 'toM': round(a, 1)}, {**w, 'fromM': round(b + w['everyM'] * .3, 1)}])]
+
+
 def dress(S, at):
     from region_kit import pad, pinned
-    api = dict(W=W, END=END, at=at, pad=pad, pinned=pinned, R=random.Random(1858), bearing=bearing, shift=shift, lanes=lanes)
+    api = dict(W=W, END=END, at=at, pad=pad, pinned=pinned, R=random.Random(1858), bearing=bearing, shift=shift, lanes=lanes, clear=clear)
     S['kits'] = S['kits'] + ['models/centralpark/sights.json']; S['street']['kits'] = ['models/centralpark/street.json']
     for p in PARTS: importlib.import_module(f'centralpark.{p}').apply(S, api)
     return S

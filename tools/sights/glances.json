@@ -85,6 +85,18 @@
  ],
  "centralpark": [
   {
+   "name": "Midtown",
+   "fromM": 590,
+   "toM": 790,
+   "lat": 40.76497,
+   "lon": -73.97745,
+   "topM": 150,
+   "maxDeg": 20,
+   "backM": 3,
+   "wideDeg": 4,
+   "easeM": 50
+  },
+  {
    "name": "Bethesda Terrace",
    "fromM": 1895,
    "toM": 2045,
@@ -96,6 +108,54 @@
    "wideDeg": -2,
    "easeM": 56,
    "outM": 46
+  },
+  {
+   "name": "The pianist",
+   "fromM": 2052,
+   "toM": 2098,
+   "lat": 40.774492,
+   "lon": -73.969059,
+   "topM": 4,
+   "maxDeg": 20,
+   "backM": 2,
+   "wideDeg": -9,
+   "easeM": 22
+  },
+  {
+   "name": "The boat pond",
+   "fromM": 2106,
+   "toM": 2182,
+   "lat": 40.774686,
+   "lon": -73.968068,
+   "topM": 3,
+   "maxDeg": 30,
+   "backM": 2,
+   "wideDeg": 0,
+   "easeM": 28
+  },
+  {
+   "name": "The cat of Cat Hill",
+   "fromM": 2505,
+   "toM": 2566,
+   "lat": 40.778145,
+   "lon": -73.966699,
+   "topM": 8,
+   "maxDeg": 14,
+   "backM": 1,
+   "wideDeg": -6,
+   "easeM": 26
+  },
+  {
+   "name": "The Met's front",
+   "fromM": 2592,
+   "toM": 2690,
+   "lat": 40.778626,
+   "lon": -73.964993,
+   "topM": 20,
+   "maxDeg": 30,
+   "backM": 2,
+   "wideDeg": 2,
+   "easeM": 36
   },
   {
    "name": "The Reservoir's fountain",
@@ -111,14 +171,14 @@
   },
   {
    "name": "The Blockhouse",
-   "fromM": 5570,
-   "toM": 5672,
-   "lat": 40.798827,
-   "lon": -73.955729,
-   "topM": 17,
+   "fromM": 5560,
+   "toM": 5668,
+   "lat": 40.798886,
+   "lon": -73.955588,
+   "topM": 14,
    "maxDeg": 20,
    "backM": 2,
-   "wideDeg": 0,
+   "wideDeg": -4,
    "easeM": 40
   },
   {
@@ -130,19 +190,19 @@
    "topM": 12,
    "maxDeg": 28,
    "backM": 2,
-   "wideDeg": 0,
+   "wideDeg": -5,
    "easeM": 40
   },
   {
    "name": "A ball game",
    "fromM": 4250,
-   "toM": 4362,
-   "lat": 40.790840,
-   "lon": -73.957182,
+   "toM": 4352,
+   "lat": 40.790719,
+   "lon": -73.957169,
    "topM": 7,
    "maxDeg": 28,
    "backM": 2,
-   "wideDeg": 0,
+   "wideDeg": -9,
    "easeM": 40
   },
   {

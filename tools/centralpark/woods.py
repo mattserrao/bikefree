@@ -27,7 +27,7 @@ def cut(rows):
 
 
 def apply(S, api):
-    END = api['END']; A = ('elm0', 'sugar0', 'plane0', 'elm1'); B = ('elm1', 'scarlet0', 'plane1', 'sugar1', 'elm0')
+    END = api['END']; A = ('elm0', 'sugar0', 'elm1', 'pinoak0'); B = ('elm1', 'scarlet0', 'plane1', 'elm0')
     T = [row(330, 560, 11.5, 'right', A, 27, scale=.9), row(560, 900, 11.5, 'right', A, 16, scale=.9), row(340, 560, 12.8, 'left', B, 27, scale=.9), row(560, 1180, 12.8, 'left', B, 16, scale=.9), row(1150, 2050, 11.5, 'right', ('plane0', 'elm0', 'sugar0', 'elm1', 'redoak0'), 14, scale=.92), row(1230, 1910, 12.8, 'left', ('elm0', 'elm1', 'scarlet1', 'elm0'), 14, scale=.95),
          row(2215, 3300, 12, 'right', ('elm0', 'pinoak0', 'sugar0', 'plane0', 'scarlet0', 'elm1'), 18, scale=.9), row(2184, 3300, 13.4, 'left', ('redoak0', 'elm1', 'sugar1', 'late0', 'plane1'), 19, scale=.9),
          # the Reservoir, both times: low cherries, far apart, on the water's side; elms along the city's

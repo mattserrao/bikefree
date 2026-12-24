@@ -197,19 +197,63 @@ def ballfield(far):
     return m
 
 
+def skin(m, V, cols, C):
+    """A closed net of points, rows × columns, as one smooth skin: every corner takes the mean of its faces."""
+    V = np.asarray(V, float); R, K = V.shape[:2]; P = V.reshape(-1, 3); I = [];
+    for r in range(R - 1):
+        for k in range(K if cols else K - 1): a, b, c, d = r * K + k, r * K + (k + 1) % K, (r + 1) * K + k, (r + 1) * K + (k + 1) % K; I += [a, b, c, b, d, c]
+    F = np.array(I).reshape(-1, 3); n = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); N = np.zeros_like(P); [np.add.at(N, F[:, q], n) for q in range(3)]; N /= np.linalg.norm(N, axis=1)[:, None] + 1e-9; m.add(P, N, np.asarray(C, float).reshape(-1, 3), I)
+
+
+def loft(m, S, seg, col, top=None):
+    """A body drawn over ribs along a line: S = [(x, y, z, half width, half height), …] from one end to the other, rounded off at both."""
+    S = np.array(S, float); n = len(S); T = np.gradient(S[:, :3], axis=0); T /= np.linalg.norm(T, axis=1)[:, None] + 1e-9; V, C = [], []; A, B = rgb(col), rgb(top or col)
+    for (x, y, z, a, b), t in zip(S, T):
+        s = np.cross(t, (0, 1, 0)); s /= np.linalg.norm(s) + 1e-9; u = np.cross(s, t); V.append([np.array((x, y, z)) + s * math.cos(k / seg * 2 * math.pi) * a + u * math.sin(k / seg * 2 * math.pi) * b for k in range(seg)]); C.append([A * (1 - q) + B * q for k in range(seg) for q in (max(0, .5 + .5 * math.sin(k / seg * 2 * math.pi)) ** 1.6,)])
+    V = np.array(V); d = np.cross(V[1, 1] - V[0, 0], V[1, 0] - V[0, 1]) @ (V[0, 0] - S[0, :3]); V = V if d > 0 else V[:, ::-1]; C = np.array(C); C = C if d > 0 else C[:, ::-1]; skin(m, V, True, C)
+
+
+def curve(P, n):
+    """Points through P, evenly spaced and smooth (Catmull–Rom), each with all its numbers."""
+    P = np.array(P, float); Q = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]]); out = []
+    for t in np.linspace(0, len(P) - 1 - 1e-6, n): i = int(t); f = t - i; a, b, c, d = Q[i:i + 4]; out.append(.5 * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - d) * f * f + (3 * b - a - 3 * c + d) * f ** 3))
+    return np.array(out)
+
+
 def stillhunt(far):
-    """The bronze cat that gave Cat Hill its name: long and low, one paw forward, tail trailing. Its nose −z."""
-    m = M(7); C, D = '#77866a', '#a9b592'; s = (14, 9, 6)[far]; Q = math.pi / 2; e = lambda c, r, pitch=0., col=C: ellipsoid(m, c, r, col, s, yaw=Q, pitch=pitch, top=D)
-    e((0, .98, .55), (1.75, .34, .36)); e((0, 1.10, 1.85), (.72, .48, .46), -.15); e((0, 1.16, -.95), (.66, .46, .42), .1); e((0, 1.22, -1.75), (.62, .25, .24), .12)      # belly, haunches, shoulders, neck
-    e((0, 1.40, -2.42), (.36, .28, .29)); e((0, 1.30, -2.74), (.20, .13, .17)); m.box(0, 1.31, -2.93, .12, .07, .05, '#3c463a')
+    """The bronze cat that gave Cat Hill its name: a panther crouched on the edge of its rock, shoulders up, head low, looking down at who comes by; its tail hangs behind. Nose −z, belly at y 0."""
+    m = M(7); C, D = '#4a3a28', '#a8814a'; s = (20, 12, 8)[far]; n = (30, 16, 9)[far]
+    loft(m, [(q[0], q[1], q[2], max(.01, q[3]), max(.01, q[4])) for q in curve([(0, .62, 2.55, .05, .05), (0, .70, 2.36, .44, .44), (0, .78, 1.85, .60, .60), (0, .76, 1.25, .55, .52), (0, .66, .55, .45, .40), (0, .70, -.15, .47, .44), (0, .86, -.75, .54, .54), (0, .98, -1.18, .44, .46), (0, 1.02, -1.60, .31, .33), (0, 1.02, -1.88, .28, .28)], n)], s, C, D)      # trunk and neck
+    loft(m, [(q[0], q[1], q[2], max(.01, q[3]), max(.01, q[4])) for q in curve([(0, 1.06, -1.70, .22, .22), (0, 1.10, -1.96, .345, .315), (0, 1.08, -2.24, .33, .30), (0, 1.00, -2.46, .215, .20), (0, .96, -2.66, .175, .150), (0, .95, -2.76, .03, .03)], max(7, n // 2))], s, C, D)      # head and muzzle
     for g in (-1, 1):
-        ellipsoid(m, (g * .19, 1.67, -2.36), (.09, .13, .05), C, 7, top=D); m.box(g * .13, 1.42, -2.68, .07, .05, .04, '#e0b04a')
-        f = -.55 if g > 0 else .35      # (one foreleg reaching, one drawn back)
-        m.rod((g * .30, 1.05, -1.05), (g * .33, .58, -1.05 + f * .55), .19, .12, 8, C); m.rod((g * .33, .58, -1.05 + f * .55), (g * .33, .10, -1.10 + f * 1.15), .12, .09, 8, C); e((g * .33, .08, -1.24 + f * 1.15), (.25, .09, .13))
-        m.rod((g * .30, 1.02, 1.95), (g * .36, .62, 1.45), .24, .15, 8, C); m.rod((g * .36, .62, 1.45), (g * .36, .34, 2.05), .14, .09, 8, C); m.rod((g * .36, .34, 2.05), (g * .36, .08, 1.80), .09, .09, 7, C); e((g * .36, .08, 1.62), (.26, .09, .13))
-    P = [(0, 1.18, 2.45), (.06, .88, 3.0), (.14, .52, 3.5), (.24, .34, 4.05), (.34, .42, 4.5), (.38, .66, 4.72)]
-    for a, b in zip(P, P[1:]): m.rod(a, b, .10, .09, 8, C)
-    ellipsoid(m, P[-1], (.12, .12, .12), C, 8); return m
+        k = max(5, n // 3); L = lambda P, a=s * 2 // 3: loft(m, [(q[0], q[1], q[2], max(.01, q[3]), max(.01, q[4])) for q in curve(P, k * 2)], max(6, a), C, D)
+        L([(g * .30, 1.10, -.72, .10, .10), (g * .44, .92, -.70, .24, .34), (g * .46, .50, -.62, .19, .24), (g * .42, .20, -.86, .15, .16), (g * .40, .12, -1.45, .14, .12), (g * .40, .10, -1.95, .17, .11), (g * .40, .09, -2.18, .06, .05)])      # the forelegs, laid out along the rock
+        L([(g * .34, 1.02, 1.95, .10, .10), (g * .54, .80, 1.80, .28, .46), (g * .62, .46, 1.35, .24, .30), (g * .60, .20, 1.02, .16, .17), (g * .58, .12, 1.45, .13, .12), (g * .58, .10, .82, .15, .10), (g * .58, .09, .60, .05, .05)])      # the haunches, folded
+        loft(m, [(g * .20, 1.30, -1.98, .10, .05), (g * .235, 1.42, -1.99, .085, .045), (g * .25, 1.51, -2.0, .02, .015)], max(6, s // 2), C, D)      # ears
+        ellipsoid(m, (g * .155, 1.10, -2.44), (.045, .035, .03), '#e8c45a', 6)
+    ellipsoid(m, (0, 1.02, -2.74), (.06, .04, .04), '#1c1712', 6)
+    loft(m, [(q[0], q[1], q[2], max(.01, q[3]), max(.01, q[4])) for q in curve([(0, .72, 2.40, .15, .15), (.05, .50, 2.90, .12, .12), (.16, .12, 3.22, .10, .10), (.26, -.45, 3.30, .09, .09), (.28, -1.02, 3.22, .09, .09), (.14, -1.40, 3.00, .10, .10), (-.02, -1.42, 2.78, .05, .05)], n)], max(6, s // 2), C, D); return m
+
+
+def outcrop(seed, rx, rz, H, lean=.35, ledge=.55, shelf=False):
+    """Manhattan schist as the ice left it: a long whale's back along x, smooth on one end and broken off on the other, its beds showing as steps along the sides, moss and fallen leaves where they can lie, a skirt of leaves where it meets the grass. shelf: level on top."""
+    def f(far):
+        m = M(seed); r = np.random.default_rng(seed); n, k = ((22, 56), (12, 30), (7, 16))[far]; ph = r.uniform(0, 6.28, 8); V = np.zeros((n + 1, k, 3)); w = lambda a, b, s: math.sin(a * 1.9 + ph[0]) * math.sin(b * 2.3 + ph[1]) * .5 + math.sin(a * 4.7 + ph[2] + b) * .28 + math.sin(b * 6.1 + ph[3] - a * 1.3) * .22; S = H / max(2, round(H / 1.15))
+        for i in range(n + 1):
+            u = i / n
+            for j in range(k):
+                a = j / k * 2 * math.pi; out = 1 + .13 * math.sin(2 * a + ph[4]) + .09 * math.sin(3 * a + ph[5]) + .05 * math.sin(7 * a + ph[6]); x, z = math.cos(a) * u * out, math.sin(a) * u * out; e = 2.0 + 2.6 * max(0, math.cos(a)) ** .7
+                h = 1 - u ** e; h = h * (1 - lean * (.5 - .5 * math.cos(a)) * u) + .10 * w(x * 2.4, z * 5.2, 0) * (1 - u ** 3) * (0 if shelf and u < .55 else 1); y = H * (min(h, .86) / .86 if shelf else h); b = math.floor(y / S + .12 * w(x * 2, z * 2, 0)) * S; q = (y - b) / S; q = q * q * q * (q * (q * 6 - 15) + 10); y = y * (1 - ledge) + (b + q * S) * ledge if y > .15 * H and u > .12 else y
+                V[i, j] = (x * rx, y if i < n else -1.6, z * rz)
+        V[n, :, 0] *= 1.02; V[n, :, 2] *= 1.02; dx = np.gradient(V, axis=0); N = np.cross(np.roll(V, -1, 1) - np.roll(V, 1, 1), dx); up = np.abs(N[..., 1]) / (np.linalg.norm(N, axis=2) + 1e-9); C = np.zeros_like(V)
+        G = [rgb(c) for c in ('#7d766b', '#938b7d', '#5f5a53', '#85786a')]; MO, LE, SO = rgb('#6f7a3c'), rgb('#9a6530'), rgb('#5c4a2a')
+        for i in range(n + 1):
+            for j in range(k):
+                x, y, z = V[i, j]; b = int(y / S * 1.0 + 7 + .5 * w(x * .5, z * .9, 0)); c = G[b % 4] * (.92 + .10 * w(x * 1.3, z * 3.1, 0)); c = c * (1 - .28 * max(0, 1 - abs((y / S) % 1 - .06) / .10)) if y > .3 else c; g = w(x * .7 + 3, z * .8, 0) + w(x * 2.1, z * 2.4 + 1, 0) * .6
+                if up[i, j] > .80 and g > .16 and i > 0: c = c * .15 + (MO if g < .46 else LE) * .85
+                s = max(0, 1 - y / (.16 * H + .25)); c = c * (1 - .75 * s) + (LE if w(x * 1.6, z * 1.6, 0) > .22 else SO) * .75 * s; C[i, j] = c
+        skin(m, V, True, C); return m
+    return f
 
 
 def sailboat(seed, sail, stripe):
@@ -408,6 +452,34 @@ def piano(far):
     m.box(0, .44, -1.25, .74, .09, .36, '#5a2c26'); [m.rod((x, 0, -1.25 + z), (x, .45, -1.25 + z), .025, .025, 4, K) for x in (-.3, .3) for z in (-.13, .13)]; m.lathe(1.35, 0, -.9, [(.14, 0), (.16, .2), (.13, .2), (.12, .06), (.01, .06)], 10, '#c8a03a'); return m
 
 
+def pond(far):
+    """The model-boat pond: a long round-ended basin with a broad granite rim, still water a hand below it, a low step round it, flower tubs at the ends. 2 × 25 m by 2 × 14.5 m, y 0 the lawn."""
+    m = M(31); n = (64, 36, 20)[far]; A, B = 25., 14.5; f = lambda a, d: ((A + d) * math.copysign(abs(math.cos(a)) ** .82, math.cos(a)), (B + d) * math.copysign(abs(math.sin(a)) ** .82, math.sin(a)))
+    def band(d0, y0, d1, y1, c, **o):
+        for i in range(n): a, b = i / n * 2 * math.pi, (i + 1) / n * 2 * math.pi; p, q, u, v = f(a, d0), f(b, d0), f(b, d1), f(a, d1); m.quad((p[0], y0, p[1]), (q[0], y0, q[1]), (u[0], y1, u[1]), (v[0], y1, v[1]), c if isinstance(c, str) else c[i % 2], both=True, **o)
+    band(3.4, -1.2, 3.4, .10, '#a59b88'); band(3.4, .10, 1.25, .12, ('#c2b8a3', '#b6ab95')); band(1.25, .12, 1.2, .50, '#b0a692'); band(1.2, .50, 0, .52, ('#ddd4c1', '#d2c8b3')); band(0, .52, -.05, .10, '#8d8574'); band(-.05, .26, -6, .26, '#3c6c86', gloss=.9); band(-6, .26, -14.5, .26, '#2f5d7c', gloss=.9)
+    for g in (-1, 1): urn(m, g * (A + 2.2), .12, 0, 1.5, seg=(10, 7, 5)[far])
+    return m
+
+
+def metfront(far):
+    """The museum's face to the drive as one comes up to it: a flight of steps, four pairs of columns, three great arches lit from within, a deep cornice with its figures' plinths, banners between. 34 m wide, front −z."""
+    m = M(32); ST, LT, DK = '#dccfb4', '#eee4cd', '#b9a98a'; W, H = 34., 16.5; k = (12, 8, 5)[far]
+    for i in range((9, 6, 3)[far]): q = (9, 6, 3)[far]; d = 6.2 * (1 - i / q); m.box(0, -3, -d / 2 - 1.6, W - 3 + d * .55, 3 + 1.75 * (i + 1) / q, d + 3.2, LT if i % 2 else ST)
+    m.box(0, -3, 2.2, W, H + 3, 4.6, ST); m.box(0, 1.75, -.35, W + .4, .7, 1.0, DK); m.box(0, H - 4.1, -.7, W + .8, 1.0, 2.6, LT); m.box(0, H - 3.1, -.4, W, 1.6, 2.0, ST); m.box(0, H - 1.5, -.9, W + 1.8, .7, 3.2, LT); m.box(0, H - .8, .2, W - 1, 1.9, 3.4, ST)
+    for x in (-10.6, 0, 10.6):
+        r = 2.7; y0, y1 = 1.8, 8.0; P = [(x + r, y0), (x + r, y1)] + [(x + math.cos(math.pi * j / k) * r, y1 + math.sin(math.pi * j / k) * r) for j in range(1, k + 1)] + [(x - r, y0)]; c = (x, 5.4, -.14)
+        for (a, b), (d, e) in zip(P, P[1:] + P[:1]): m.quad((d, e, -.14), (a, b, -.14), c, c, '#f3cc80' if e > 4 else '#d9a55a', glow=.45)
+        for (a, b), (d, e) in zip(P, P[1:]): z = 1.17; g = lambda u, v: (x + (u - x) * z, v if v <= y0 else y1 + (v - y1) * z if v > y1 else v, -.30); m.quad(g(d, e), g(a, b), (a, b, -.30), (d, e, -.30), LT, both=True); m.quad((a, b, -.30), (d, e, -.30), (d, e, -.10), (a, b, -.10), DK, both=True)
+        if far < 2: [m.box(x + u, y0, -.24, .12, 8.4 - abs(u) * .7, .08, '#6b5f4c') for u in (-1.35, 0, 1.35)]; [m.box(x, v, -.24, 2 * r, .12, .08, '#6b5f4c') for v in (4.0, 6.2, 8.0)]
+    for x in (-16.2, -5.3, 5.3, 16.2):
+        for g in (-.95, .95): m.box(x + g, 1.75, -1.7, 1.35, .5, 1.35, LT); m.lathe(x + g, 2.25, -1.7, [(.60, 0), (.55, .25), (.52, 3.5), (.45, 9.3), (.62, 9.6), (.72, 10.1)], (14, 9, 6)[far], LT); m.box(x + g, 12.2, -1.7, 1.45, .3, 1.45, LT)
+        m.box(x, 15.0, -1.5, 3.4, 2.2, 1.8, LT); m.box(x, 17.2, -1.5, 2.6, 1.0, 1.4, ST)
+    for x, c in ((-5.3, '#a8322b'), (5.3, '#2f4f7a')):
+        if far < 2: m.quad((x + .62, 3.0, -2.5), (x - .62, 3.0, -2.5), (x - .62, 11.6, -2.5), (x + .62, 11.6, -2.5), c, both=True); m.box(x, 11.6, -2.45, 1.6, .1, .1, '#c8a860'); m.ring(x, 9.6, -2.53, .34, .05, 12, '#efe6d2', sides=4)
+    return m
+
+
 def scoreboard(far):
     """A small green board beside a diamond, its numbers in white."""
     m = M(25); G = '#24483a'; [m.rod((x, -.5, 0), (x, 2.0, 0), .09, .09, 6, '#4a4038') for x in (-2, 2)]; m.box(0, 1.6, 0, 5.6, 2.3, .22, G); m.box(0, 3.9, 0, 5.9, .16, .4, '#e8e0cc')
@@ -459,7 +531,7 @@ def pack(m):
     V, N, C = np.array(m.V), np.array(m.N, float), np.array(m.C); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; I = np.array(m.I); return {'position': b64(np.round(V[I] * SCALE).astype('<i2')), 'normal': b64(np.round(N[I] * 127).astype('i1')), 'color': b64(np.clip(C[I], 0, 255).astype('u1')), 'triangles': len(I) // 3}
 
 
-KIT = {'cq_bethesda': bethesda, 'cq_bow': bowbridge, 'cq_wornrockv': vistarock, 'cq_wornrocka': woodcrag(41, 9, 6, 5.4, 3), 'cq_wornrockb': woodcrag(47, 13, 6.5, 7.4, 4), 'cq_wornrockc': woodcrag(53, 6, 5, 3.4, 2), 'cq_wornrocks': lambda far: crag(M(7), 77, 5.2, 4.0, 2.4, 2, far, 2.6, SCHISTL, .12), 'cq_wornrockp': fallrock, 'cq_ballfield': ballfield, 'cq_cat_bronze': stillhunt,
+KIT = {'cq_bethesda': bethesda, 'cq_bow': bowbridge, 'cq_wornrockov': outcrop(31, 28, 20, 11.5, lean=.10, ledge=.92, shelf=True), 'cq_wornrockoa': outcrop(41, 11, 6.2, 4.6, ledge=.88), 'cq_wornrockob': outcrop(47, 15, 7, 6.4, lean=.55, ledge=.92), 'cq_wornrockoc': outcrop(53, 8.5, 5.2, 3.0, lean=.2, ledge=.85), 'cq_wornrockod': outcrop(59, 6.5, 5.4, 5.2, lean=.15, ledge=.95), 'cq_wornrockcat': outcrop(67, 7.2, 4.4, 3.1, lean=.12, ledge=.9, shelf=True), 'cq_pondbasin': pond, 'cq_metfront': metfront,  'cq_wornrocks': lambda far: crag(M(7), 77, 5.2, 4.0, 2.4, 2, far, 2.6, SCHISTL, .12), 'cq_wornrockp': fallrock, 'cq_ballfield': ballfield, 'cq_cat_bronze': stillhunt,
        'cq_sail': sailboat(1, '#f6f2e6', '#b7352c'), 'cq_sailb': sailboat(2, '#f3ead0', '#2f5f96'), 'cq_sailc': sailboat(3, '#fbf8ef', '#d98a2b'), 'cq_poolfall': poolfall, 'cq_cannon': cannon, 'cq_goal': goal, 'cq_metwalla': metwall(42, 20.4, 14), 'cq_metwallb': metwall(54, 20.4, 15), 'cq_metwallc': metwall(54, 14.4, 16), 'cq_metwalld': metwall(52, 11.9, 17), 'cq_metwalle': metwall(30, 11.9, 18), 'cq_metwallf': metwall(21, 14.4, 19), 'cq_metwallg': metwall(34, 14.4, 20),
        'cq_blockhouse': blockhouse, 'cq_gatehouse': gatehouse, 'cq_tennis': tennis, 'cq_rowboata': rowboat('#2f6f5e', '#c8402f', '#f0ead8'), 'cq_rowboatb': rowboat('#b8452f', '#2f5f96', '#e0a43a'), 'cq_rowboatc': rowboat('#2f5f96', '#f0ead8', '#7a3f6a'), 'cq_picnica': picnic(26, '#c8402f', '#f6f0e2'), 'cq_picnicb': picnic(27, '#2f6fa8', '#f6f0e2'), 'cq_piano': piano, 'cq_scoreboard': scoreboard}
 SEATS = [[-.5, 0, -.74, 0, 'c'], [.45, 0, -.74, 0, 'c'], [-.35, 0, .74, 180, 'c'], [.55, 0, .74, 180, 'c'], [1.5, 0, -1.1, -30, 's']]

@@ -2,10 +2,10 @@
 import math
 
 # where the roadside rows stand back, (side, from, to): the stretches from which the ride looks at something. What a sight line crosses, not the metre it starts from.
-OPEN = [('right', 690, 800), ('left', 1890, 2150), ('right', 2050, 2215), ('left', 3300, 4110), ('right', 5275, 5535), ('right', 6555, 6765), ('left', 7480, 8095), ('left', 8365, 8645), ('left', 9020, 9395)]
+OPEN = [('right', 575, 830), ('left', 4195, 4390), ('left', 2490, 2590), ('left', 1890, 2150), ('right', 2050, 2215), ('left', 3300, 4110), ('right', 5275, 5535), ('right', 6555, 6765), ('left', 7480, 8095), ('left', 8365, 8645), ('left', 9020, 9395)]
 LAKE = 16.3
 SIGHT = {'beth': (40.774200, -73.969950), 'bow': (40.776352, -73.973403), 'belv': (40.78016, -73.969052)}      # (where they stand here)
-BARE = [(40.774000, -73.970150, 74), (*SIGHT['beth'], 66), (*SIGHT['belv'], 46), (40.790829, -73.957261, 36), (40.792238, -73.955713, 36), (40.792658, -73.961228, 36), (40.788052, -73.957599, 42)]      # (no path over the ground cut away beside Bethesda: tools/centralpark_park.py)
+BARE = [(40.774000, -73.970150, 74), (*SIGHT['beth'], 66), (*SIGHT['belv'], 46), (40.790829, -73.957261, 36), (40.792238, -73.955713, 36), (40.792658, -73.961228, 36), (40.788052, -73.957599, 42), (40.772703, -73.968667, 21), (40.774660, -73.968052, 32)]      # (no path over the ground cut away beside Bethesda: tools/centralpark_park.py)
 
 
 def apply(S, api):
@@ -24,10 +24,10 @@ def apply(S, api):
     S['_isle'] = [list(shift(*pt, e, n_)) for e, n_ in ((-6, -15), (15, -8), (16, 12), (-2, 18), (-9, 4))]
     # Belvedere: twice as large in view, on the rock it was built to crown, at the head of the Great Lawn where the drive looks straight at it (the open-air theater in front of it makes room)
     P[:] = [q for q in P if q['asset'] != 'pk_delacorte']
-    la, lo = SIGHT['belv']; b = bearing(la, lo, 8450); P += [pinned('cq_wornrockv', la, lo, b + 8, clearM=46, yAbs=31.0, scale=1.25, boxM=[66, 56]), pinned('nyc_belvedere', la, lo, b, clearM=30, yAbs=44.4, scale=1.8)]
+    la, lo = SIGHT['belv']; b = bearing(la, lo, 8450); P += [pinned('cq_wornrockov', la, lo, b + 8, clearM=46, yAbs=31.0, scale=1.25, boxM=[66, 56]), pinned('nyc_belvedere', la, lo, b, clearM=30, yAbs=44.4, scale=1.8)]
     V += lanes(la, lo, span(8370, 8620, 18), 16)
-    # one window to the glass towers along the park's south side
-    V += [{'lat': a, 'lon': o, 'widthM': 17} for m in (700, 725, 750, 775, 800) for r in (22, 40, 58) for a, o in [W.at(m, r)]]
+    # Midtown's towers stand ahead on the right as the drive comes round under them: the crowns between are out of the way
+    for q, far in (((40.76497, -73.97745), .62), ((40.76162, -73.97184), .24), ((40.7649, -73.9748), .40)): V += lanes(*q, span(560, 800, 30), 21, upto=far)
     # the waters: the drive's own trees and those between it and the shore
     for m in [*span(3320, 3880, 28), *span(7500, 8080, 28)]: V += [{'lat': a, 'lon': o, 'widthM': 13} for r in (20, 33, 47) for a, o in [W.at(m, -r)]]
     for m in span(5290, 5520, 23): V += [{'lat': a, 'lon': o, 'widthM': 13} for r in (20, 33, 46) for a, o in [W.at(m, r)]]

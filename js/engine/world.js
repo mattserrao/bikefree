@@ -10,7 +10,7 @@ import { RIDER_RIM } from '../world/rider.js';
 import { riderPose } from '../world/pose.js';
 import { G, SUN, flecks, lit } from './lit.js';
 import { makeTextures } from './textures.js';
-import { makeSky, lightSky } from './sky.js';
+import { makeSky, lightSky, amber } from './sky.js';
 import { RideLight } from './ride-light.js';
 import { LandWindow, laidFaces } from './land.js';
 import { cloudMap } from './cloud-map.js';
@@ -94,7 +94,7 @@ export class EngineWorld extends World {
     this.ready2 = this._buildEngine().catch((err) => { this.failed2 = err.message; this.log('3d', `Engine: ${err.message}`, 'error'); console.error(err); });
   }
   _setLook(key) { const l = this.look2 = this.looks[key]; this.lookKey2 = this.timeKey = key; if (this.own.deck) stormDeck.setDeck(key === 'own' ? l.deck : this.own.deck.looks?.[key]); const el = (l.sun[0] * Math.PI) / 180, az = (l.sun[1] * Math.PI) / 180; SUN.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); this.sunDir = SUN.clone();
-    G.uSkyTurn.value = -Math.atan2(SUN.z, SUN.x) / (Math.PI * 2); G.uVeg.value.fromArray(l.veg); G.uNight.value = l.night || 0; this._aur = l.aurora || [1, 0]; if (!l.aurora) G.uAurora.value.set(1, 0); G.uDusk.value = l.dusk || 0; G.uShade.value = l.shade ?? .6; G.uLook.value.set(l.clean, l.wet, l.haze, l.storm); if (this.U?.uMirror) this.U.uMirror.value = l.mirror || 0; if (this.pic) { const U = this.pic.m.final.uniforms; U.uSat.value = l.sat; U.uCon.value = l.con; U.uLo.value.fromArray(l.lo); U.uHi.value.fromArray(l.hi); U.uExp.value = l.exp; U.uAuto.value = .66; U.uKey.value = l.key; } }
+    G.uSkyTurn.value = -Math.atan2(SUN.z, SUN.x) / (Math.PI * 2); G.uVeg.value.fromArray(l.veg); G.uNight.value = l.night || 0; this._aur = l.aurora || [1, 0]; if (!l.aurora) G.uAurora.value.set(1, 0); G.uDusk.value = l.dusk || 0; amber.k = l.amber || 0; G.uShade.value = l.shade ?? .6; G.uLook.value.set(l.clean, l.wet, l.haze, l.storm); if (this.U?.uMirror) this.U.uMirror.value = l.mirror || 0; if (this.pic) { const U = this.pic.m.final.uniforms; U.uSat.value = l.sat; U.uCon.value = l.con; U.uLo.value.fromArray(l.lo); U.uHi.value.fromArray(l.hi); U.uExp.value = l.exp; U.uAuto.value = .66; U.uKey.value = l.key; } }
   /** The sun kept off the mountains: when most of the road would lie in their shade, the look's sun is turned (and lifted a little) until it reaches it. */
   _clearSun(l) {
     if (l.cleared || l.night || l.dusk || !this.terrain?.heightAt) return; l.cleared = true; const R = this.route, end = R.turnS || R.dist.at(-1), P = []; for (let k = 0; k < 70; k++) { const q = this.at(end * (k + .5) / 70, 0); P.push([q.x, q.y + 2, q.z, q.f.x, q.f.z]); }
