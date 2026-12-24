@@ -28,7 +28,7 @@
   "terrainBuild": {"lakes": true, "padM": 9000, "coarseM": 40, "fineM": 900, "fineCellM": 10, "minLakeHa": 3, "osmWater": true, "mapLakes": true},
   "timeOfDay": "afternoon",
   "lighting": {"windowM": 5000, "baked": "afternoon", "sun": {"elev": 11, "az": 76}, "shade": [1, 0.62], "tune": {"elev": 11, "az": 76, "top": "#4a80c2", "horizon": "#e6dccb", "sun": "#ffd6a2", "hemiSky": "#e8ebf0", "hemiGround": "#8f9674", "hemiI": 1.6, "sunI": 3.1, "exposure": 1.1}},
-  "mountainRoad": {"tunnels": [], "waterfalls": [], "guardwalls": [{"fromM": 24380, "toM": 25060, "style": "wbeam", "dropM": 4, "openAtBuildingsM": 14}, {"fromM": 27200, "toM": 27420, "style": "wbeam", "dropM": 4, "openAtBuildingsM": 14}], "culverts": {"fromM": 900, "toM": 27000, "minDepthM": 2, "maxCount": 20}, "chevrons": {"fromM": 9000, "chevronDeg": 55}},
+  "mountainRoad": {"tunnels": [], "waterfalls": [], "guardwalls": [{"fromM": 24380, "toM": 25060, "style": "wbeam", "dropM": 4, "openAtBuildingsM": 14, "joined": true}, {"fromM": 27200, "toM": 27420, "style": "wbeam", "dropM": 4, "openAtBuildingsM": 14, "joined": true}], "culverts": {"fromM": 900, "toM": 27000, "minDepthM": 2, "maxCount": 20}, "chevrons": {"fromM": 9000, "chevronDeg": 55}},
   "bridges": [],
   "signs": [],
   "lookouts": [],

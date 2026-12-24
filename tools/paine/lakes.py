@@ -37,7 +37,7 @@ def apply(S, api):
     for q in S['raceDay']['crowd']:      # (the last 260 m held 2.9 M triangles)
         if q['toM'] > 27700: q['perM'] = round(q['perM'] * .68, 2)
     P[:] = [p for p in P if not (p['asset'].startswith(('pt_camioneta', 'pt_auto', 'pt_mesa')) and 27150 < (p.get('atM') or 0) < 27420 and p['side'] == 'left')]      # (nothing parked before the inn)
-    S['mountainRoad']['guardwalls'] = [{**S['mountainRoad']['guardwalls'][0], 'fromM': a, 'toM': b} for a, b in ((24380, 25060), (27200, 27420))]      # (rails only where the water lies below: elsewhere they came out as single lengths)
+    S['mountainRoad']['guardwalls'] = [{**S['mountainRoad']['guardwalls'][0], 'fromM': a, 'toM': b, 'joined': True} for a, b in ((24380, 25060), (27200, 27420))]      # (rails only where the water lies below: elsewhere they came out as single lengths)
     S['noGantryM'] = [{'start': KOM}]      # (no arch where the climb begins, before the best view of the Horns: read once the Atlantic Road's part is in main)
     S['raceDay']['barriers'] = [{**q, 'fromM': max(q['fromM'], 27740)} if q['fromM'] > 1000 else q for q in S['raceDay']['barriers']]      # (from the lake they drew a white line over the hill behind the inn)
     # the field the last look back goes over: bent lenga and ñirre, rock, a herd
