@@ -5,7 +5,7 @@ from atlantic.land import Land
 SEAROAD = 16830      # (from here on the road is out on the skerries)
 
 
-def burst(m, right, high, wide, every, phase, **o): return dict(atM=m, right=right, y=0, highM=high, wideM=wide, everyS=round(max(every, 2 * math.sqrt(2 * high / 7.5) + 1.2), 1), phase=round(phase % 1, 2), **o)
+def burst(m, right, high, wide, every, phase, **o): return dict(atM=m, right=right, y=0, highM=high, wideM=wide, everyS=round(max(every, 2 * math.sqrt(2 * high / 7.5) + 1.2), 1), phase=round(phase % 1, 2), form='shatter', **o)
 
 
 def apply(S, api):
@@ -18,15 +18,16 @@ def apply(S, api):
         if 19380 < m < 19790 and r < 60 or r < 34 or L.at(p['lat'], p['lon']) > .4: continue
         big = p['asset'] == 'no_skjerrock' and r > 60; n += 1; k = 'at_skerrya' if big and n % 2 else 'at_skerryb' if big or n % 3 == 0 and r > 60 else 'at_skerryc'
         P.append(pinned(k, p['lat'], p['lon'], strike(), yAbs=-.35, scale=round(R.uniform(.7, 1.15) if r > 60 else R.uniform(.55, .85), 2)))
-        if r < 230 and (p['asset'] == 'no_brenning' or n % 3 == 0): h = R.uniform(7, 15) * (1 if r > 60 else .8); B.append(burst(round(m), round(off - 5), round(h), round(h * .7), R.uniform(7.5, 11), n * .381, puffs=44, sizeM=round(1.8 + h / 7, 1)))
+        if r < 230 and (p['asset'] == 'no_brenning' or n % 3 == 0): h = R.uniform(7, 15) * (1 if r > 60 else .8); B.append(burst(round(m), round(off - 5), round(h), round(h * .7), R.uniform(7.5, 11), n * .381, puffs=70, sizeM=round(1.5 + h / 9, 1)))
     # the lighthouse on a rock of its own
     fyr = next(p for p in P if p['asset'] == 'no_fyr'); P.append(pinned('at_skerryd', fyr['lat'], fyr['lon'], 135, yAbs=-.4, scale=1)); fyr['yAbs'] = 5.8
     S['place'] = P
     # seas over the low bridges: up beside the rails, blown across
-    for i, (m, r, h) in enumerate(((16872, -15, 11), (16935, -17, 14), (16968, 16, 8), (18842, -16, 12), (18905, -18, 15), (18962, -15, 12), (19008, 17, 8), (19075, -15, 13), (19118, -17, 15), (21318, -15, 10), (21352, -17, 12), (21560, -16, 9), (21700, -17, 11), (17030, -34, 12), (18040, -46, 13), (18330, -52, 14), (18560, -60, 13))): B.append(burst(m, r, h, round(h * .75), 7.6 + (i * .618 % 1) * 3, i * .271, puffs=70, sizeM=round(1.7 + h / 8, 1), gust=[2.2, -1.2]))
+    for i, (m, r, h) in enumerate(((16872, -15, 11), (16935, -17, 14), (16968, 16, 8), (18842, -16, 12), (18905, -18, 15), (18962, -15, 12), (19008, 17, 8), (19075, -15, 13), (19118, -17, 15), (21318, -15, 10), (21352, -17, 12), (21560, -16, 9), (21700, -17, 11), (17030, -34, 12), (18040, -46, 13), (18330, -52, 14), (18560, -60, 13))): B.append(burst(m, r, h, round(h * .75), 7.6 + (i * .618 % 1) * 3, i * .271, puffs=170, sizeM=round(1.2 + h / 12, 1), gust=[2.2, -1.2]))
     # the set piece: the great wave at the great bridge, both sides of it as one climbs, over the rail at the top
-    for i, (m, r, h, w) in enumerate(((19428, -20, 24, 12), (19478, -21, 31, 14), (19522, -22, 40, 18), (19528, 21, 30, 14), (19575, -40, 36, 20), (19648, -22, 39, 18), (19654, 21, 28, 13), (19700, -21, 30, 14), (19744, -20, 23, 11))): B.append(burst(m, r, h, w, 8.8 + (i * .618 % 1) * 2.4, i * .37, puffs=130, sizeM=round(2.6 + h / 12, 1), gust=[2.4, -1.4]))
-    S['swellBursts'] = B; S['shoreRocks'] = {'color': '#85847f', 'wet': '#32342d', 'share': .55, 'low': .55}
+    # (the tall ones on the far side as one comes up to it, white behind the girder; those before it low, or they would hide it)
+    for i, (m, r, h, w) in enumerate(((19430, 19, 26, 11), (19480, 20, 34, 13), (19526, 22, 43, 17), (19526, -22, 22, 12), (19590, -44, 26, 17), (19600, 34, 40, 19), (19650, -21, 38, 16), (19652, 22, 42, 17), (19700, -20, 32, 13), (19744, 19, 26, 11))): B.append(burst(m, r, h, w, 8.8 + (i * .618 % 1) * 2.4, i * .37, puffs=330, sizeM=round(1.7 + h / 19, 1), gust=[2.4, -1.4]))
+    S['swellBursts'] = B; S['shoreRocks'] = {'color': '#66655f', 'wet': '#2b2d27', 'share': .55, 'low': .55}
     for m, r, k, s in ((19478, -30, 'at_skerryc', .9), (19522, -34, 'at_skerryb', .8), (19580, -52, 'at_skerrya', .8), (19648, -35, 'at_skerryb', .75), (19530, 33, 'at_skerryc', 1), (19700, -33, 'at_skerryc', .9)): la, lo = W.at(m, r); P.append(pinned(k, la, lo, strike(), yAbs=-.3, scale=s))
     # harbours where the inlets come nearest: a pier with its shore end on the bank, boathouses beside it, a boat at its berth
     def harbour(m, side, houses, boat=True):
@@ -46,8 +47,15 @@ def apply(S, api):
     A += [dict(asset='at_orca', kind='surface', **far(18470 + d, r), headDeg=62, scale=1.35, everyS=e, upS=4.4, goM=26, phase=f) for d, r, e, f in ((0, -84, 9, 0), (14, -93, 9.6, .22), (-12, -100, 10.4, .5), (24, -80, 11, .75))]
     A += [dict(kind='lamp', lat=fyr['lat'], lon=fyr['lon'], y=round(fyr['yAbs'] + 12.4, 1), everyS=5, sizeM=11)]
     S['afloat'] = A
+    # the grey flats beside the road are rock, not sand: low worn backs lying across them
+    for m in range(16900, 23340, 21):
+        for sd in (1, -1):
+            for l0 in (11, 26, 44):
+                l = l0 + R.uniform(0, 14); h = L.height(m, sd * l); k = R.uniform(.34, .62) if l0 > 11 else R.uniform(.24, .36)
+                if not .15 < h < 2.6 or 19385 < m < 19785 or any(b['fromM'] - 8 < m < b['toM'] + 8 for b in S['bridges']) or R.random() < .42 or l < 5 + 13 * k + 3: continue
+                la, lo = W.at(m + R.uniform(-6, 6), sd * l); P.append(pinned(R.choice(('at_skerrya', 'at_skerryb', 'at_skerryc')), la, lo, strike(), yAbs=round(h - .75, 2), scale=round(k, 2)))
     # Eldhusøya's floating path: round the knoll at the height of its foot, not over it on stilts
-    S['place'] = [p for p in P if p['asset'] != 'no_svevesti'] + api['path']([(20505, 15), (20540, 29), (20572, 60), (20612, 87), (20655, 101), (20700, 109), (20736, 103)], lambda m, r: L.height(m, r))
+    S['place'] = [p for p in P if p['asset'] != 'no_svevesti'] + api['path']([(20505, 15), (20540, 29), (20572, 60), (20610, 104), (20655, 116), (20700, 121), (20738, 112)], lambda m, r: L.height(m, r))
     finish(S, api, L)
 
 
@@ -58,5 +66,5 @@ def finish(S, api, L):
     b, d = 288, 235; la, lo = see(b, d); P += [pin('at_skerryd', la, lo, 140, yAbs=-.5, scale=1.1), pin('no_fyr', la, lo, (b + 180) % 360, yAbs=6.4, scale=1.35)]
     P += [pin(k, *see(b2, d2), t, yAbs=-.35, scale=s) for k, b2, d2, t, s in (('at_skerrya', 276, 190, 130, .9), ('at_skerryb', 299, 170, 120, 1), ('at_skerryc', 268, 130, 150, .9), ('at_skerrya', 306, 300, 135, 1.1), ('at_skerryb', 281, 330, 140, 1.2))]
     def right(la, lo): r, m, s, _ = W.near(la, lo); return round(float(m[0])), round(float(r[0] * s[0]))
-    for i, (b2, d2, h) in enumerate(((284, 222, 22), (293, 226, 17), (277, 180, 14), (301, 160, 13), (282, 318, 18))): m, r = right(*see(b2, d2)); S['swellBursts'].append(burst(m, r, h, round(h * .8), 8 + i * .6, i * .29, puffs=80, sizeM=round(2 + h / 9, 1), gust=[2, -1]))
+    for i, (b2, d2, h) in enumerate(((284, 222, 22), (293, 226, 17), (277, 180, 14), (301, 160, 13), (282, 318, 18))): m, r = right(*see(b2, d2)); S['swellBursts'].append(burst(m, r, h, round(h * .8), 8 + i * .6, i * .29, puffs=170, sizeM=round(1.5 + h / 12, 1), gust=[2, -1]))
     S['afloat'] += [dict(kind='lamp', lat=la, lon=lo, y=6.4 + 12.4 * 1.35, everyS=6, sizeM=9, phase=.5), dict(asset='at_boat', kind='boat', **dict(zip(('lat', 'lon'), see(293, 150))), headDeg=250, scale=1.1, heaveM=1.2, pitchDeg=9, rollDeg=7, everyS=5, goM=18, phase=.2)]

@@ -7,19 +7,19 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from apostles.kit import Mesh, rgb, mix, st, waves, ball, ROOT, SCALE
 
-GREY, PALE, DARK, WEED, RUST, WHITE, WOOD, WOOD2 = map(rgb, ('#8b8a85', '#a3a19a', '#6a6964', '#33352e', '#9a7a4a', '#ece9e0', '#8d8577', '#6f675b'))
+GREY, PALE, DARK, WEED, RUST, WHITE, WOOD, WOOD2 = map(rgb, ('#64635f', '#7d7b75', '#454541', '#2b2d27', '#7c6540', '#ece9e0', '#8d8577', '#6f675b'))
 
 
-def rock(lod, seed, L, W, H, backs=3):
+def rock(lod, seed, L, W, H, backs=3, sea=True):
     """A roche moutonnée: long backs side by side, smooth on the side the ice came from, broken off on the other; joints across, a dark tide line, lichen above it. Its long way is z."""
-    n, m = ((52, 40), (28, 22), (13, 10))[lod]; R = np.random.default_rng(seed); u, v = np.meshgrid(np.linspace(-1, 1, m), np.linspace(-1, 1, n)); a, b, c = waves(seed + 1, 5, 1, 5), waves(seed + 2, 6, 3, 9), waves(seed + 3, 6, 8, 19)
+    n, m = ((44, 32), (24, 18), (12, 9))[lod]; R = np.random.default_rng(seed); u, v = np.meshgrid(np.linspace(-1, 1, m), np.linspace(-1, 1, n)); a, b, c = waves(seed + 1, 5, 1, 5), waves(seed + 2, 6, 3, 9), waves(seed + 3, 6, 8, 19)
     x, z = u * W * .62, v * L * .56; h = np.full(u.shape, -9.)
     for k in range(backs):
         cx, cz, w, l, t = (R.uniform(-.38, .38) if k else 0) * W, (R.uniform(-.42, .42) if k else 0) * L, W * R.uniform(.26, .40) * (1.15 if k == 0 else 1), L * R.uniform(.24, .40) * (1.2 if k == 0 else 1), H * (1 if k == 0 else R.uniform(.45, .85))
         d = np.hypot((x - cx) / w, (z - cz) / np.where(z > cz, l * .72, l)); q = t * (1 - d ** 2.3) ; h = np.maximum(h, q)      # (steeper at its lee end)
     e = np.maximum(np.abs(u), np.abs(v)); th = np.arctan2(v, u); h = h + H * (.10 * a(u * 2.2 + v) + .06 * b(v * 3.1 - u)) ; step = H * .17; ter = np.round(h / step + .3 * a(v * 2)) * step; h = np.where(z > 0, mix(h, ter, .55), mix(h, ter, .18)); joint = np.exp(-((((v * 5.3 + u * 1.1 + .3 * b(u)) % 1) - .5) / .06) ** 2); h -= joint * H * .07 * (h > .2)
     h = np.where(e > .93, -2.6, np.maximum(h, -2.4)); x = x + .02 * W * b(v * 3); V = np.stack([x, h, z], 2)
-    col = mix(GREY, PALE, np.clip(.5 + .5 * c(v * 2 + u * 5), 0, 1)[..., None]); col = mix(col, DARK, (np.clip(joint, 0, 1) * .6)[..., None]); col = mix(col, RUST, (np.clip(a(u * 3 + v * 4) - .15, 0, 1) * .5 * st(.9, 1.8, h))[..., None]); col = mix(col, WEED, (st(1.25, .45, h + .15 * b(th)) * .92)[..., None]); col = mix(col, WHITE * .62, (st(.78, .97, h / H) * np.clip(c(u * 6 - v * 3), 0, 1) * .55)[..., None])
+    col = mix(GREY, PALE, np.clip(.5 + .5 * c(v * 2 + u * 5), 0, 1)[..., None]); col = mix(col, DARK, (np.clip(joint, 0, 1) * .6)[..., None]); col = mix(col, RUST, (np.clip(a(u * 3 + v * 4) - .15, 0, 1) * .5 * st(.9, 1.8, h))[..., None]); col = mix(col, WEED, (st(1.25, .45, h + .15 * b(th)) * .92)[..., None]) if sea else mix(col, rgb('#5f6638'), (np.clip(c(v * 7 + u * 4) * 1.6 - .35, 0, 1) * st(.2, .8, h / H) * .75)[..., None]); col = mix(col, WHITE * .62, (st(.78, .97, h / H) * np.clip(c(u * 6 - v * 3), 0, 1) * .55)[..., None])
     M = Mesh(); M.grid(V, col); return M
 
 
@@ -100,7 +100,7 @@ def cairn(lod, H=3.0):
     M.box((0, H * .5, 0), (.8, H * .9, .8), DARK); return M
 
 
-MODELS = {'at_skerrya': lambda l: rock(l, 4, 46, 21, 4.6, 4), 'at_skerryb': lambda l: rock(l, 19, 27, 14, 3.1, 3), 'at_skerryc': lambda l: rock(l, 33, 16, 10, 2.3, 2), 'at_skerryd': lambda l: rock(l, 57, 60, 26, 7.5, 5), 'at_boat': boat, 'at_orca': orca, 'at_eagle': eagle, 'at_pier': pier, 'at_rack': rack, 'at_cairn': cairn}
+MODELS = {'at_skerrya': lambda l: rock(l, 4, 46, 21, 4.6, 4), 'at_skerryb': lambda l: rock(l, 19, 27, 14, 3.1, 3), 'at_skerryc': lambda l: rock(l, 33, 16, 10, 2.3, 2), 'at_skerryd': lambda l: rock(l, 57, 60, 26, 7.5, 5), 'at_slaba': lambda l: rock(l, 71, 11, 6.2, 1.9, 3, False), 'at_slabb': lambda l: rock(l, 90, 8, 5.4, 1.5, 2, False), 'at_boat': boat, 'at_orca': orca, 'at_eagle': eagle, 'at_pier': pier, 'at_rack': rack, 'at_cairn': cairn}
 
 if __name__ == '__main__':
     out = {}

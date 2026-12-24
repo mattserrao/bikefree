@@ -43,5 +43,8 @@ def apply(S, api):
     S['place'] = [p for p in P if not (p['asset'] in ('no_steingard', 'no_skigard') and any(abs(p['atM'] - m) < 6 and p['side'] == T(s) for m, _, s in TRACKS))]
     S['place'] += [put('no_postkasse', m + 5, T(s), 6.4, unlessBuilt=2) for m, _, s in TRACKS if s > 0]
     for b in S['boards']: b['front'] = True
+    # (all of them in the same worn grey rock as the skerries: tools/atlantic/kit.py)
+    for i, p in enumerate(S['place']):
+        if p['asset'] == 'no_svarock': p.update(asset='at_slaba' if i % 3 else 'at_slabb', y=round(p.get('y', 0) - .3 * p.get('scale', 1), 2))
     # sheep on the heather, more of them where nothing else moves
     S['place'] += [put('no_sau', m, T(s), l, clearM=7, unlessBuilt=6, scale=1.05) for m, s, l in ((4380, -1, 24), (5600, 1, 22), (8420, -1, 22), (11650, 1, 20), (12700, -1, 22), (13380, -1, 17), (13960, 1, 19), (14700, -1, 18), (15100, -1, 20), (18080, 1, 14))]
