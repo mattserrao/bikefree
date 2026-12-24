@@ -44,7 +44,7 @@ const ROUTE = {
   sacalobra: [{ k: ['goatBrown'], n: [4, 8], w: 2 }, { k: ['sheep'], n: [6, 10] }], santorini: [{ k: ['donkey', 'donkeyBrown'], n: [2, 4], w: 2 }, { k: ['goatWhite'], n: [4, 7] }], lofoten: [{ k: ['sheep', 'sheepSuffolk'], n: [5, 10] }, { k: ['reindeer'], n: [3, 6], w: .6 }],
   roubaix: [{ k: ['charolais', 'holstein'], n: [5, 9], w: 2 }, { k: ['ponyGrey', 'ponyBay'], n: [2, 4] }, { k: ['sheep'], n: [7, 12] }], falls: [{ k: ['kangaroo'], n: [4, 8], w: 2 }, { k: ['angus'], n: [4, 8] }, { k: ['emu'], n: [2, 4], w: .6 }],
   denali: [{ k: ['reindeer'], n: [5, 12], w: 2.4 }],
-  paris: [], madrid: [], tokyo: [], sydney: [], marrakech: [{ k: ['dromedarySaddle'], n: [3, 4] }, { k: ['donkey'], n: [2, 3] }],
+  lavaux: [], paris: [], madrid: [], tokyo: [], sydney: [], marrakech: [{ k: ['dromedarySaddle'], n: [3, 4] }, { k: ['donkey'], n: [2, 3] }],
 };
 const SIZE = { giraffe: 3.4, buffalo: 1.9, ankole: 2, waterbuffalo: 1.8, highland: 1.8, puffin: .5, penguin: .7, dromedary: 2.6, dromedarySaddle: 2.6 };
 export const herdsFor = (country, id = '') => ROUTE[Object.keys(ROUTE).find((k) => String(id).startsWith(k))] || REGION[country] || [];

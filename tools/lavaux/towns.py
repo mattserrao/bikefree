@@ -1,0 +1,59 @@
+"""[lavaux treatment, 24 Dec 2026] The towns: Montreux and Vevey as streets closed with houses, opening on quays where the lake comes up to the balustrade; La Tour-de-Peilz, Saint-Saphorin, Cully, Lutry and Ouchy smaller; pavements and
+gardens between them. Houses: tools/blender/town/town_leman.py (old-town.js "oldTown")."""
+import math
+from lavaux import QUAYS
+from old_town import cut, old_town
+
+HOTELS = ['palacelac', 'pensionlac', 'cafelac', 'epoquelac', 'pensionlac', 'cafelac', 'epoquelac', 'arcadelac', 'bourgeoislac']
+OLD = ['etroitelac', 'bourgeoislac', 'epicerielac', 'arcadelac', 'cafelac', 'etroitelac', 'epoquelac', 'epicerielac']
+WINE = ['vigneronlac', 'caveaulac', 'etroitelac', 'epicerielac', 'bourgeoislac', 'vigneronlac', 'jardinlac']
+# from, to, which sides, the houses, the pavement (m)
+CLOSED = [
+    (2190, 2770, ('left', 'right'), HOTELS, 3.6),       # Montreux: the Grand-Rue
+    (2770, 3150, ('right',), HOTELS, 4.2),              # the market hall's square, open to the lake
+    (3150, 3370, ('left', 'right'), HOTELS, 3.6),
+    (3370, 4030, ('right',), HOTELS, 4.2),              # the quay of flowers
+    (8060, 8470, ('left', 'right'), OLD, 2.4),          # La Tour-de-Peilz
+    (8960, 9890, ('left', 'right'), OLD, 2.4),          # Vevey: the old town
+    (9890, 10460, ('right',), OLD, 4.2),                # the market square and the quay
+    (10460, 10690, ('left', 'right'), OLD, 2.6),
+    (13985, 14060, ('right',), WINE, 1.6), (14060, 14190, ('left', 'right'), WINE, 1.6), (14190, 14330, ('right',), WINE, 1.6),      # Saint-Saphorin
+    (19770, 20230, ('left', 'right'), WINE, 1.8),       # Cully
+    (23640, 24190, ('left', 'right'), OLD + WINE[:2], 2.2),      # Lutry
+    (28040, 28690, ('right',), HOTELS, 4.2),            # Ouchy
+]
+WALLS = ['#f3ecdc', '#f0dfb4', '#ecc9b8', '#e4e2da', '#f6f0e4', '#e9d2a0', '#d9dfdc', '#f1d9c6', '#efe6cf', '#cfd9d2']      # cream, straw, rose, pearl
+TRIMS = [['#2f6b4a', '#e0a93a'], ['#6f8a94', '#f0ead8'], ['#7a3a2c', '#c9412e'], ['#4a6f8c', '#e3b23c'], ['#5d7a5c', '#d86a3a'], ['#8a8f8c', '#2f6f9a']]
+WALK = [(1500, 2190, 2.6, 2.6), (4030, 5080, 2.6, 2.4), (5480, 8060, 2.4, 2.4), (8470, 8960, 2.6, 2.4), (10690, 11230, 2.2, 2.2), (24190, 27930, 2.2, 2.6)]      # pavements where the villas are: left, right
+VILLAS = ['villalac', 'manoirlac', 'pavillonlac', 'bourgeoislac', 'villalac', 'pavillonlac', 'manoirlac', 'vigneronlac']
+def villas():
+    """one by one in their gardens between the towns: (from, to, side, model, how far the front stands from the road)"""
+    out = []; W = {'villalac': 13, 'manoirlac': 14.4, 'pavillonlac': 11.6, 'bourgeoislac': 9.4, 'vigneronlac': 9.6}
+    for a, b, *_ in WALK:
+        for sd, off in (('left', 0), ('right', 17)):
+            m = a + 14 + off; k = int(a) % 5 + (sd == 'right') * 3
+            while m < b - 20:
+                n = VILLAS[k % 8]; h = math.sin(m * 12.9898 + (sd == 'left') * 78.2) * 43758.5; h -= math.floor(h); out.append((round(m, 1), round(m + W[n] * 1.02, 1), sd, n, round(12.5 + 6 * h, 1))); m += W[n] + 11 + 22 * h; k += 1 + (h > .6)
+    return out
+
+
+def apply(S, api):
+    END = api['END']; closed = [(a, min(b, END), names, {'sides': list(sides), 'walkM': w, 'pave': False}) for a, b, sides, names, w in CLOSED]
+    old_town(S, closed, region='it', kit='lm', walls=WALLS, trims=TRIMS, wear=.02, under={'color': '#e6dcc8', 'surface': 0}, seed=12, sun=(0, 0), baked='', colours={}, light=False, strings=False, tone=1.1, lines=True, busy=[], thinShadow=True, reachM=900, weeds=False, bounce=.3)
+    S['oldTown']['strings'] = [[2230, 2750, 30], [9020, 9860, 28], [14070, 14180, 24], [19800, 20200, 26], [23680, 24160, 26]]
+    S['oldTown']['stretches'] += [{'fromM': a, 'toM': b, 'roadM': 3.5, 'walkM': round(f - 3.5, 1), 'slabs': False, 'pave': False, 'sides': [sd], 'houses': [n], 'clearM': 9} for a, b, sd, n, f in villas()]
+    # pavements, the quays' promenades: laid by the avenue module, from the same kerb
+    av = [{'fromM': a, 'toM': b, 'left': 3.5, 'right': 3.5, 'walkL': l, 'walkR': r, 'beyondL': 'lawn', 'beyondR': 'lawn'} for a, b, l, r in WALK]
+    cuts = sorted({m for q in (*CLOSED, *QUAYS) for m in q[:2]})
+    for a, b in zip(cuts, cuts[1:]):
+        m = (a + b) / 2; Q = next((q for q in QUAYS if q[0] < m < q[1]), None); C = {sd: q for q in CLOSED if q[0] < m < q[1] for sd in q[2]}
+        if Q or C: av.append({'fromM': a, 'toM': min(b, END), 'left': 3.5, 'right': 3.5, 'walkL': round(Q[2] - 3.8, 1) if Q else round(C['left'][4] + .5, 1) if 'left' in C else 0, 'walkR': round(C['right'][4] + .5, 1) if 'right' in C else 2.4 if a == 5080 else 0, 'beyondL': 'none', 'beyondR': 'lawn' if a == 5080 else 'none'})
+    S['avenue'] = {'smooth': 1, 'chunkM': 640, 'asphalt': '#7d7a74', 'walk': '#bdb3a0', 'kerb': '#c9c2b2', 'stone': '#b5aa96', 'lawn': '#5c7a34', 'junctions': [], 'crossings': [2300, 2790, 3140, 3700, 5100, 8240, 9100, 9480, 9870, 10200, 19990, 23900, 28100, 28420], 'streets': [], 'stretches': sorted(av, key=lambda q: q['fromM'])}
+    S['andenes']['zones'] = []; S['paving'] = []; S['streetFurniture'] = False
+    # every other house: the map's own outlines in clean plaster under brown tiles (kinds-leman.js), in place of the mountain set that had left one model standing everywhere
+    for k in ('homes', 'buildingKit', 'frontRow', 'buildings'): S.pop(k, None)
+    S['cityBlocks'] = {'seat': True, 'live': True, 'dusk': .55, 'streetLight': 1, 'litK': 1.1, 'treeLight': .5, 'nightGlow': .3, 'lightCellM': 4.5, 'roadFill': {'min': .2, 'r': 11, 'color': '#ffc995'}, 'reliefM': 24, 'chunkM': 480, 'reachM': 900, 'sky': {'top': '#4a78b8', 'horizon': '#ffd2a0'}, 'otherwise': 'ch-villa',
+                       'zones': [{'fromM': a, 'toM': b, 'kind': k} for a, b, k in ((1900, 4100, 'ch-quay'), (8000, 8500, 'ch-old'), (8900, 10800, 'ch-old'), (13700, 14600, 'ch-wine'), (14600, 19600, 'ch-wine'), (19600, 20500, 'ch-old'), (20500, 23500, 'ch-wine'), (23500, 24400, 'ch-old'), (27700, END, 'ch-quay'))]}
+    keep = lambda p: not (p['asset'] in ('al_quai', 'al_palme', 'al_lampe', 'al_palace', 'al_bil', 'al_bilb', 'al_benk', 'al_stand', 'al_brunnen') and 'atM' in p)
+    S['place'] = [p for p in S['place'] if keep(p)]
+    S['mountainRoad']['guardwalls'] = [{**g, 'fromM': a, 'toM': b} for g in S['mountainRoad']['guardwalls'] for a, b in cut(g['fromM'], g['toM'], [(0, 340), (1500, 11230), (23600, END)])]      # (none before Chillon: the castle stands behind it)
