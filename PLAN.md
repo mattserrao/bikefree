@@ -4149,6 +4149,24 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.86.0 — Butte Valley, first pass (branch `butte-valley-test`, 24 Dec)
+
+The second and last route in the free-ride map Out West's place: 19.9 km, 159 m, one way, 10 km of it gravel, at sunset in June. Kanab, US 89 past the Three Sisters, gravel between the two Mittens, Merrick Butte, Totem Spire, Johnson Canyon, the finish on a movie street. Out West itself stays until this route is accepted.
+
+- `tools/kanab_scenes.py buttevalley`: `rocks(buttes=, street=)` stands the map's buttes where the road sees them (their rubble slopes reach 300 m, a mesa's 1,100 m: `test/buttevalley.test.mjs` keeps them off the road); canyon walls now end 130 m from any road.
+- `outwest-landmarks.js` `ow_frontier` with `drive: true`: only church, water tower and wagon; the street's houses are the old-town set `western`.
+- Horses and cattle at places of their own; two sprints, seven achievements, a jersey and socks; third stage of the Canyon Country tour.
+- Left for the polish: km 13.5–17 is the plainest part, little close to the road between the ranches, still windmill wheels, houses at the town's edge.
+
+## v1.85.0 — Kanab Canyon, first pass (branch `kanab-test`, 24 Dec)
+
+The first of two routes in the free-ride map Out West's place: 16.1 km, 307 m, one way. Kanab's Main Street, US 89 over the range, three stone arches, four ranches, the canyon's walls, Hoodoo Rim, a tunnel with three windows, the finish beyond it. Out West itself stays until its second route (Butte Valley) is accepted.
+
+- `tools/kanab_source.py`: ground, far land, houses and streets from the squeezed map (nothing can be fetched for an invented country), with 8 m blocks along the road and level benches for arches and ranches. `terrainBuild.given: true` makes `new_region.py build` leave them alone.
+- `js/world/toolbox/landscape/red-rock.js` (scene `redRock: { file }`): that map's rock builders standing in a route; `routes/scenes/rocks/<id>.json` is the list. The engine keeps their own beds (`js/engine/adopt.js`), and nothing grows in the bore.
+- `tools/kanab_scenes.py`: the scene. Old-town region `western`: false fronts, no steeples. Tour "Canyon Country", a jersey and socks, two climbs, nine achievements.
+- Left for the polish: street life in Kanab, houses at the town's edge, turning windmill wheels, more on km 1.5–2.5, a set piece.
+
 ## v1.84.0 — Tokyo, the Pittsburgh treatment (branch `treat-tokyo-test`, 24 Dec)
 - [x] Accepted by the owner, 24 Dec, after two rounds. Review agent: 17, then 25 of 30 (the second review at his go-ahead)
 - [x] One wet road that mirrors every sign and lamp; the junctions by the moat as city squares; no car among the race's people; the evening stays an evening in the rain
