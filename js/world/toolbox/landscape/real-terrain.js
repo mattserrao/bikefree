@@ -266,6 +266,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     const levels = pts.map((p) => T.at(p.x, p.z));
     if (st.path) for (let k = 0; k < pts.length; k++) { const hit = index.nearest(pts[k].x, pts[k].z, 90); if (hit) levels[k] = Math.min(levels[k], roadEle(hit.i, pts[k].x, pts[k].z) - (st.belowRoadM ?? 3)); }
     for (let k = 1; k < levels.length; k++) levels[k] = Math.min(levels[k], levels[k - 1] - .02);
+    if (st.levelM != null) levels.fill(st.levelM - .25);      // [Erie Canal, 24 Dec 2026] a canal: its water lies at one height from end to end, between banks where the land is lower
     pts.forEach((p, k) => { p.y = levels[k] + .25; });
     const at = (t) => {
       let k = 0; while (k < pts.length - 2 && pts[k + 1].s < t) k++;
@@ -574,8 +575,10 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     const c = creekHit(x, z, 9);
     if (c) {
       const water = c.creek.positionAt(c.hit.s).y;
-      const k = 1 - smoothstep(c.creek.width / 2, c.creek.width / 2 + 8, c.hit.d);
-      if (!(hit && hit.d < 12 && spanWeight(route.dist[outbound(hit.i)]) < .5)) h += (Math.min(h, water - (c.creek.bedM ?? .5)) - h) * k;
+      const k = 1 - smoothstep(c.creek.width / 2, c.creek.width / 2 + (c.creek.stream?.levelM != null ? 3 : 8), c.hit.d);
+      const keep = c.creek.stream?.roadKeepM ?? 12, canal = c.creek.stream?.levelM != null;
+      if (canal && !(hit && hit.d < keep) && c.hit.d > c.creek.width / 2 && c.hit.s > .1 && c.hit.s < c.creek.mouth - .1 ) h = Math.max(h, water + .45 - Math.max(0, c.hit.d - c.creek.width / 2 - 3) * .7);
+      if (!(hit && hit.d < keep && spanWeight(route.dist[outbound(hit.i)]) < .5)) h += (Math.min(h, water - (c.creek.bedM ?? .5)) - h) * k;
     }
     return h;
   };
