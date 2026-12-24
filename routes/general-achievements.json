@@ -13,6 +13,7 @@
    "skaneateles",
    "eriecanal",
    "kanab",
+   "buttevalley",
    "centralpark",
    "outwest",
    "lemmon",
@@ -274,7 +275,8 @@
   "kotor": "ME",
   "skaneateles": "US",
   "eriecanal": "US",
-  "kanab": "US"
+  "kanab": "US",
+  "buttevalley": "US"
  },
  "achievements": [
   {
