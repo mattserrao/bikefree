@@ -130,6 +130,64 @@
    "easeM": 90
   }
  ],
+ "chicamocha": [
+  {
+   "name": "The gorge",
+   "fromM": 4330,
+   "toM": 4700,
+   "lat": 6.79971,
+   "lon": -73.01759,
+   "topM": 0,
+   "maxDeg": 36,
+   "backM": 5,
+   "wideDeg": 5,
+   "easeM": 70,
+   "liftM": 5.5,
+   "downDeg": 15
+  },
+  {
+   "name": "The canyon from the ledge",
+   "fromM": 9330,
+   "toM": 9720,
+   "lat": 6.81282,
+   "lon": -73.01165,
+   "topM": 0,
+   "maxDeg": 44,
+   "backM": 5,
+   "wideDeg": 5,
+   "easeM": 80,
+   "liftM": 5.5,
+   "downDeg": 15
+  },
+  {
+   "name": "The rim",
+   "fromM": 14420,
+   "toM": 14920,
+   "lat": 6.77786,
+   "lon": -72.99122,
+   "topM": 0,
+   "maxDeg": 42,
+   "backM": 5,
+   "wideDeg": 5,
+   "easeM": 90,
+   "liftM": 5.5,
+   "downDeg": 15
+  },
+  {
+   "name": "The great canyon",
+   "fromM": 16690,
+   "toM": 17330,
+   "lat": 6.75933,
+   "lon": -72.99194,
+   "topM": 0,
+   "maxDeg": 50,
+   "backM": 5,
+   "wideDeg": 5,
+   "easeM": 100,
+   "liftM": 5.5,
+   "downDeg": 15
+  }
+ ],
  "dades": [
   {
    "name": "The Tamellalt fingers",
