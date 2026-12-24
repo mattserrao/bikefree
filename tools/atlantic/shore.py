@@ -56,7 +56,7 @@ def apply(S, api):
         for sd in (1, -1):
             for l0 in (11, 26, 44):
                 l = l0 + R.uniform(0, 14); h = L.height(m, sd * l); k = R.uniform(.34, .62) if l0 > 11 else R.uniform(.24, .36)
-                if not .15 < h < 2.6 or 19385 < m < 19785 or any(b['fromM'] - 8 < m < b['toM'] + 8 for b in S['bridges']) or R.random() < .42 or l < 5 + 13 * k + 3: continue
+                if not .15 < h < 2.6 or 19385 < m < 19785 or any(b['fromM'] - 8 < m < b['toM'] + 8 for b in S['bridges']) or R.random() < .42 or l < 5 + 13 * k + 3 or 17090 < m < 17200 and sd > 0: continue
                 la, lo = W.at(m + R.uniform(-6, 6), sd * l); P.append(pinned(R.choice(('at_wornrocka', 'at_wornrockb', 'at_wornrockc')), la, lo, strike(), yAbs=round(h - .75, 2), scale=round(k, 2)))
     # Eldhusøya's floating path: round the knoll at the height of its foot, not over it on stilts
     S['place'] = [p for p in P if p['asset'] != 'no_svevesti'] + api['path']([(20505, 15), (20540, 29), (20572, 60), (20610, 104), (20655, 116), (20700, 121), (20738, 112)], lambda m, r: L.height(m, r))
