@@ -70,7 +70,7 @@ def paine():
     # [paine treatment, 24 Dec 2026] each part of the ride has a file of its own (tools/paine/<part>.py: apply(S, api)); its models: tools/paine/kit.py, its ground: tools/paine/ground.py
     import importlib
     S['kits'].append('models/paine/paine.json'); api = dict(END=END, FIN=FIN, put=put, pinned=pinned, row=row, things=things, pave=pave, PT=PT, up=up, dn=dn, R=random.Random(1810))
-    for part in ('peaks',): importlib.import_module(f'paine.{part}').apply(S, api)
+    for part in ('peaks', 'country', 'lakes'): importlib.import_module(f'paine.{part}').apply(S, api)
     return S
 
 

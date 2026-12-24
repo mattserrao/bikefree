@@ -29,6 +29,20 @@ def steppe(x, y, h, r, m, water):
     return h + on * (hump * S(18, 120, r) + step * S(26, 90, r))
 
 
+# Lake Nordenskjöld shown: the hillside on the right falls away to it where the road looks at the Horns (the slope's fall per metre, how far out it holds, over how far it lets go)
+FALLS = [dict(a=19000, b=20450, fall=.040, reach=2200, off=700, ease=420), dict(a=20700, b=22150, fall=.105, reach=1500, off=900, ease=420)]
+
+
+def fall(h, r, m, side, road, q):
+    on = S(q['a'], q['a'] + q['ease'], m) * S(q['b'], q['b'] - q['ease'], m) * (side > 0) * S(q['reach'] + q['off'], q['reach'], r) * S(10, 40, r); plane = np.maximum(road - .4 - q['fall'] * np.maximum(r - 10, 0), 68 + .004 * r); return h - np.maximum(0, h - plane) * on * .96
+
+
+def gap(x, y, h, r, way):
+    """The ridge between the finish and Lake Nordenskjöld opened, a broad low valley as at the Salto Grande, so that the last look back is at the Horns and the Towers over the water, not at a hill."""
+    la, lo = way.at(way.total - 20); X, Y = massif.xy(la, lo); e = way.ele(way.total - 20); d = np.hypot(x - X, y - Y); b = (np.degrees(np.arctan2(x - X, y - Y)) + 180) % 360 - 180      # (compass bearing, −180 to 180)
+    side = S(-33, -19, b) * S(25, 11, b); cap = e + 3 - .008 * d + 5 * noise(x, y, 210, 8) + 3 * noise(x, y, 70, 9); k = side * S(70, 240, r) * S(90, 260, d) * S(3000, 2300, d); return np.where(h > cap, h + (cap - h) * k, h)
+
+
 def main():
     G = Grid(PATH); assert NOTE not in G.H.get('provenance', {}).get('edits', []), 'already shaped: git checkout the grid first'
     way = Way('paine'); H = G.H; lk = H['lakes']; mask = np.zeros(lk['nx'] * lk['ny'], np.uint8); i = 0
@@ -37,8 +51,10 @@ def main():
     from scipy import ndimage
     dist = ndimage.distance_transform_edt(mask.reshape(lk['ny'], lk['nx']) == 0) * lk['cellM']
     def fn(h, la, lo):
-        la, lo = np.broadcast_to(la, h.shape), np.broadcast_to(lo, h.shape); x, y = massif.xy(la, lo); r, m, _, _ = way.near(la, lo); r, m = r.reshape(h.shape), m.reshape(h.shape)
+        la, lo = np.broadcast_to(la, h.shape), np.broadcast_to(lo, h.shape); x, y = massif.xy(la, lo); r, m, side, road = (q.reshape(h.shape) for q in way.near(la, lo))
         j = (H['north'] - la) / (H['north'] - H['south']) * (lk['ny'] - 1); i = (lo - H['west']) / (H['east'] - H['west']) * (lk['nx'] - 1); d = ndimage.map_coordinates(dist, [j, i], order=1, mode='nearest')
+        h = gap(x, y, h, r, way)
+        for q in FALLS: h = fall(h, r, m, side, road, q)
         out = steppe(x, y, h, r, m, S(25, 140, d)); far = np.hypot(x - 1500, y - 1500) < 14000; far &= (r > 5200) & (d > 30); s = np.where(far, massif.shoulders(x, y, h), h); return np.where(far, out + (s - h) * S(5200, 6400, r) * S(30, 260, d), out)
     G.each(fn); G.save(NOTE)
 

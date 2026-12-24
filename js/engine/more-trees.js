@@ -130,3 +130,6 @@ export const FORMS = {
 };
 Object.assign(KINDS, GUM_KINDS); Object.assign(FORMS, GUM_FORMS); Object.assign(BARK_MORE, GUM_BARK); Object.assign(CROWNS_MORE, GUM_CROWNS);   // (Australia's mountain trees, by name only: gum-trees.js)
 Object.assign(KINDS, WIND_KINDS); Object.assign(FORMS, WIND_FORMS); Object.assign(BARK_MORE, WIND_BARK); Object.assign(CROWNS_MORE, WIND_CROWNS);   // (trees bent by the sea wind, by name only: wind-trees.js)
+// Patagonia's, bent by the west wind: steppe-trees.js [paine treatment]
+import { STEPPE_KINDS, STEPPE_FORMS, STEPPE_BARK, STEPPE_CROWNS } from './steppe-trees.js';
+Object.assign(KINDS, STEPPE_KINDS); Object.assign(FORMS, STEPPE_FORMS); Object.assign(BARK_MORE, STEPPE_BARK); Object.assign(CROWNS_MORE, STEPPE_CROWNS);
