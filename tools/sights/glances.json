@@ -578,7 +578,7 @@
   {"name":"Grandfather Mountain over Price Lake","fromM":10280,"toM":10680,"lat":36.100304,"lon":-81.797685,"topM":1920,"maxDeg":30,"backM":7,"clearM":1800,"wideDeg":-8,"easeM":90},
   {"name":"The string band on the cabin porch","fromM":13455,"toM":13552,"lat":36.1299,"lon":-81.766312,"topM":4,"maxDeg":26,"backM":3,"clearM":0,"wideDeg":-14,"easeM":32},
   {"name":"Linn Cove Viaduct","fromM":19340,"toM":19800,"lat":36.0949,"lon":-81.8118,"topM":1332,"maxDeg":36,"backM":12,"wideDeg":-24,"clearM":260,"easeM":90},
-  {"name":"Linn Cove Viaduct","fromM":21040,"toM":21740,"lat":36.0949,"lon":-81.8118,"topM":1345,"maxDeg":62,"backM":14,"wideDeg":-30,"clearM":420,"easeM":110}
+  {"name":"Linn Cove Viaduct","fromM":21040,"toM":21590,"lat":36.0949,"lon":-81.8118,"topM":1345,"maxDeg":62,"backM":14,"wideDeg":-30,"clearM":420,"easeM":110}
  ],
  "lofoten": [
   {

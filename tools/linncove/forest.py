@@ -22,7 +22,7 @@ def clear(rows, pads):      # no bushes on an overlook's paving, nor in front of
 def apply(S, api):
     END = api['END']; V = S['vegetation']; Z = V['zones']
     V['forestDensity'] = .62; S['treeTileM'] = 900
-    V['windows'].update(everyM=5000, at=[600, 1500, 4600, 5300, 5700, 9950, 10450, 10800, 16650, 17450, 18800, 19500, 20700, 21300, 23100], atLengthM=420, keep=.03, downhillM=300)
+    V['windows'].update(everyM=5000, at=[600, 1500, 4600, 5300, 5700, 9950, 10450, 10800, 16650, 17450, 18800, 19500, 20700, 21300], atLengthM=420, keep=.03, downhillM=300)
     # pure stands: the woods change every two kilometres or so
     Z['stands'] = [{'fromM': a, 'toM': b, 'reachM': 260, 'share': s, 'mix': m} for a, b, s, m in (
         (0, 2200, .75, {'redoak': .5, 'sugar': .5}), (2200, 4200, .8, {'sugar': .8, 'scarlet': .2}), (6550, 7900, .85, {'late': 1}), (7900, 9500, .7, {'elm': .5, 'scarlet': .5}), (9500, 11250, .8, {'scarlet': .55, 'plane': .45}),
@@ -37,13 +37,13 @@ def apply(S, api):
         *[{'fromM': 5278, 'toM': 5660, 'lateralM': l, 'everyM': 9.5, 'species': list(APPLE), 'gap': .06, 'sides': 'right', 'scale': 1.0} for l in (15, 24, 33)],      # the orchard
         loose(6120, 6560, 9, 20, 20, MAPLE, .15), loose(6560, 7880, 8.0, 21, 12, BEECH, .1),                                            # a beech hall
         loose(8080, 8500, 8.4, 20, 16, TULIP + RED, .12), loose(8830, 9850, 8.4, 20, 16, TULIP + RED, .12), loose(8500, 8820, 9, 20, 16, RED, .12, 'right'),
-        loose(9880, 11080, 9, 20, 17, BIRCH + RED, .12, 'right'), loose(10460, 11060, 9, 13, 120, BIRCH, .2, 'left', scale=.8),
+        loose(9880, 11080, 9, 20, 17, BIRCH + RED, .12, 'right'), loose(9860, 10090, 16, 62, 26, BIRCH + RED + OAK, .1, 'left'), loose(4300, 4520, 24, 70, 32, OAK, .1, 'left'), loose(10460, 11060, 9, 13, 120, BIRCH, .2, 'left', scale=.8),
         loose(11150, 13080, 8.4, 20, 13, DARK, .12), loose(11150, 13080, 8.5, 18, 48, RED, .15), loose(11150, 13080, 6.4, 11, 8.5, RHODO, .2),      # the rhododendron tunnel under the hemlocks
         loose(13250, 13490, 8.6, 21, 13, TULIP, .1), loose(13490, 13590, 8.6, 21, 13, TULIP, .1, 'left'), loose(13590, 15560, 8.6, 21, 13, TULIP, .1), loose(13620, 15560, 6.6, 11, 27, RHODO, .2), loose(13620, 15560, 7.6, 12, 58, DOGWOOD, .2),      # tulip poplars, tall and gold
         loose(15720, 16400, 8.6, 20, 15, OAK + MAPLE, .1), loose(16880, 18540, 8.6, 20, 15, OAK + RED, .12, 'right'), loose(16900, 17220, 9, 20, 17, OAK, .12, 'left'), loose(17640, 18520, 9, 20, 17, OAK + MAPLE, .12, 'left'), loose(19020, 19280, 9, 20, 17, OAK, .12),
         loose(16430, 19280, 6.4, 9.5, 21, RHODO, .2, 'right'),
         loose(19300, 21000, 6.2, 12, 9, HEATH, .15), loose(21780, 22840, 6.2, 12, 9, HEATH, .15), loose(21000, 21780, 11, 17, 12, HEATH, .2, 'left', scale=.8), loose(19300, 20960, 7.5, 17, 24, RIDGE, .2, 'right'), loose(21820, 22840, 7.5, 17, 24, RIDGE, .2, 'right'), loose(19880, 20400, 8, 18, 22, RIDGE, .2, 'left'), loose(19300, 20960, 8, 20, 62, ('ahemlock1',), .2, 'right', scale=.62), loose(21820, 22840, 8, 20, 62, ('ahemlock1',), .2, 'right', scale=.62),
-        loose(23330, END, 6.4, 11, 16, HEATH, .2), loose(23300, END, 14, 60, 15, RIDGE + HEATH, .1, 'right', scale=.9)]
+        loose(22925, 23190, 26, 95, 4, RIDGE + HEATH, .1, 'left', scale=.8), loose(23190, END, 12, 75, 4, HEATH, .1, 'left'), loose(23330, END, 6.4, 11, 16, HEATH, .2), loose(23300, END, 14, 60, 15, RIDGE + HEATH, .1, 'right', scale=.9)]
     from . import CONE, BOATS, GREEN, PILOT, WILSON, BOULDER, CREEK, YONA
     S['treeRows'] = clear(S['treeRows'], [(m - w, m + w) for m, w in ((250, 36), (CONE, 30), (BOATS + 40, 24), (GREEN, 32), (PILOT, 25), (WILSON, 30), (BOULDER, 24), (CREEK[0] - 40, 20), (YONA, 27))])
     S['petals'] = {'zones': [{'fromM': 700, 'toM': 4300, 'k': .3}, {'fromM': 6400, 'toM': 9700, 'k': .4}, {'fromM': 11100, 'toM': 13000, 'k': .15}, {'fromM': 13000, 'toM': 15700, 'k': .8}, {'fromM': 15700, 'toM': 19200, 'k': .4}, {'fromM': 22850, 'toM': 23330, 'k': .55}], 'colors': ['#d9a22b', '#c4662a', '#e2b440', '#a8372a'], 'count': 260}

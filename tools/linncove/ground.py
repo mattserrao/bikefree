@@ -28,7 +28,7 @@ def cove(h, x, y, q):
 def shape(h, la, lo):
     out = higher(np.array(h, float), la, lo); x, y = w.local(la, lo)
     for q in COVES: out = cove(out, x, y, q)
-    sx, sy = w.xy(22775, -205); out = out - 24 * np.exp(-(((x - sx) / 150) ** 2 + ((y - sy) / 150) ** 2)) * S(.0, 40, np.hypot(x - w.xy(22700)[0], y - w.xy(22700)[1]) - 40)      # the spur before the viaduct, seen from km 21-21.7, let down
+    sx, sy = w.xy(22775, -205); out = out - 38 * np.exp(-(((x - sx) / 150) ** 2 + ((y - sy) / 150) ** 2)) * S(.0, 40, np.hypot(x - w.xy(22700)[0], y - w.xy(22700)[1]) - 40)      # the spur before the viaduct, seen from km 21-21.7, let down
     r, m, lat, road = w.near(la, lo); near = r < 420
     if near.any():
         o, rr, mm, ll, rd = out[near], r[near], m[near], lat[near], road[near]
