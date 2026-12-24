@@ -4117,15 +4117,15 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `au_wharf` | southern/sydney.json | 512 | sydney |
 | `au_wharf-glow` | southern/sydney.json | 36 | sydney |
 | `au_yacht` | southern/sydney.json | 424 / 245 | sydney |
-| `uy_bloques` | uyuni/flat.json | 2308 / 1788 / 460 | uyuni |
+| `uy_bloques` | uyuni/flat.json | 728 / 728 / 280 | uyuni |
 | `uy_charco` | uyuni/flat.json | 640 / 384 / 224 | uyuni |
 | `uy_conosa` | uyuni/flat.json | 4488 / 2448 / 420 | uyuni |
 | `uy_conosb` | uyuni/flat.json | 2992 / 1632 / 280 | uyuni |
-| `uy_corte` | uyuni/flat.json | 7884 / 4844 / 932 | uyuni |
-| `uy_escalera` | uyuni/flat.json | 10206 / 3084 / 160 | uyuni |
+| `uy_corte` | uyuni/flat.json | 3044 / 2212 / 572 | uyuni |
+| `uy_escalera` | uyuni/flat.json | 5070 / 2028 / 160 | uyuni |
 | `uy_escombro` | uyuni/flat.json | 312 / 168 / 84 | uyuni |
-| `uy_hito` | uyuni/flat.json | 234 / 186 / 20 | uyuni |
-| `uy_letras` | uyuni/flat.json | 1616 / 1488 / 1160 | uyuni |
+| `uy_hito` | uyuni/flat.json | 130 / 130 / 20 | uyuni |
+| `uy_letras` | uyuni/flat.json | 1336 / 1336 / 1160 | uyuni |
 | `uy_molino` | uyuni/flat.json | 352 / 292 / 156 | uyuni |
 | `uy_ojo` | uyuni/flat.json | 2448 / 1440 / 864 | uyuni |
 | `uy_quinua` | uyuni/flat.json | 16392 / 3488 / 352 | uyuni |

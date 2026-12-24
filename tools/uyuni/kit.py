@@ -38,7 +38,7 @@ def cones(seed, spots):
 
 
 def block(m, x, y, z, w, h, d, yaw=0, seed=0, dirt=1.0):      # one cut block: white salt with the thin brown line each wet season left in it
-    R = np.random.default_rng(seed); ca, sa = math.cos(yaw), math.sin(yaw); T = lambda a, b, c: (x + a * ca + c * sa, y + b, z - a * sa + c * ca); W, D = w / 2, d / 2; n = (4, 3, 1)[m.l]; cut = sorted(R.uniform(.12, .9, n - 1)) if n > 1 else []; ys = [0, *[v * h for v in cut], h]; bands = []
+    R = np.random.default_rng(seed); ca, sa = math.cos(yaw), math.sin(yaw); T = lambda a, b, c: (x + a * ca + c * sa, y + b, z - a * sa + c * ca); W, D = w / 2, d / 2; n = (2, 2, 1)[m.l]; cut = sorted(R.uniform(.12, .9, n - 1)) if n > 1 else []; ys = [0, *[v * h for v in cut], h]; bands = []
     for a, b in zip(ys, ys[1:]):
         if n > 1 and b < h: bands += [(a, max(a, b - .024), 0), (max(a, b - .024), b, 1)]
         else: bands.append((a, b, 0))
@@ -49,7 +49,7 @@ def block(m, x, y, z, w, h, d, yaw=0, seed=0, dirt=1.0):      # one cut block: w
     m.quad(T(-W, h, -D), T(-W, h, D), T(W, h, D), T(W, h, -D), rgb(SALT) * R.uniform(.96, 1.0))
 
 
-def stack(m, x, z, nx, ny, nz, yaw=0, seed=0, gone=.0, s=(.62, .30, .42)):      # courses of them, the joints broken, some taken from the top
+def stack(m, x, z, nx, ny, nz, yaw=0, seed=0, gone=.0, s=(.86, .42, .56)):      # courses of them, the joints broken, some taken from the top
     R = np.random.default_rng(seed); ca, sa = math.cos(yaw), math.sin(yaw)
     for j in range(ny):
         for i in range(nx):
@@ -59,7 +59,7 @@ def stack(m, x, z, nx, ny, nz, yaw=0, seed=0, gone=.0, s=(.62, .30, .42)):      
                 a = (i - (nx - 1) / 2 + (.22 if j % 2 else -.0)) * (s[0] + .015); c = (k - (nz - 1) / 2) * (s[2] + .015); block(m, x + a * ca + c * sa, j * s[1] - (.03 if j == 0 else 0), z - a * sa + c * ca, s[0] * R.uniform(.95, 1), s[1] * (.985 if j else 1.09), s[2] * R.uniform(.95, 1), yaw + R.uniform(-.03, .03), seed * 97 + i * 13 + j * 7 + k)
 
 
-def bloques(m): stack(m, -1.6, 0, 4, 4, 2, .05, 3, .35); stack(m, 1.9, .3, 3, 3, 2, -.12, 4, .25); block(m, .2, -.02, 1.5, .62, .3, .42, .5, 9); block(m, 3.6, -.02, 1.3, .62, .3, .42, -.7, 10)
+def bloques(m): stack(m, -1.7, 0, 3, 3, 2, .05, 3, .35); stack(m, 2.1, .3, 3, 2, 2, -.12, 4, .25); block(m, .2, -.02, 1.5, .62, .3, .42, .5, 9); block(m, 3.6, -.02, 1.3, .62, .3, .42, -.7, 10)
 def cantera(m):      # the quarry: the skin lifted off in a long bed, blocks sawn and stood on edge to dry, stacks ready for the lorry
     m.quad((-9, .10, -1.6), (-9, .10, 4.6), (7.5, .10, 4.6), (7.5, .10, -1.6), rgb('#e2d9c8')); R = np.random.default_rng(5)
     for a, b in (((-9, -1.6), (7.5, -1.6)), ((7.5, -1.6), (7.5, 4.6)), ((7.5, 4.6), (-9, 4.6)), ((-9, 4.6), (-9, -1.6))):      # a raised lip of broken crust round it
@@ -67,7 +67,7 @@ def cantera(m):      # the quarry: the skin lifted off in a long bed, blocks saw
         for i in range(int(L / (.7, 1.4, 3)[m.l])): t = (i + .5) * (.7, 1.4, 3)[m.l] / L; block(m, a[0] + (b[0] - a[0]) * t + R.uniform(-.1, .1), -.03, a[1] + (b[1] - a[1]) * t + R.uniform(-.1, .1), R.uniform(.35, .7) * (1, 1.8, 4)[m.l], R.uniform(.17, .28), R.uniform(.3, .5), math.atan2(-(b[1] - a[1]), b[0] - a[0]) + R.uniform(-.3, .3), 200 + i)
     for i in range((9, 9, 5)[m.l]):
         for k in range(3): block(m, -7.8 + i * .95 * (1, 1, 1.8)[m.l], 0, .1 + k * 1.15, .30, .44, .62, .08 * R.uniform(-1, 1), 300 + i * 3 + k)
-    stack(m, 3.2, .6, 4, 5, 2, .04, 21, .3); stack(m, 4.6, 3.1, 3, 4, 2, .1, 22, .4); stack(m, -4.5, 3.9, 5, 2, 1, 0, 23, .2)
+    stack(m, 3.2, .6, 3, 4, 2, .04, 21, .3); stack(m, 4.6, 3.1, 3, 3, 1, .1, 22, .4); stack(m, -4.5, 3.9, 4, 1, 1, 0, 23, .2)
 
 
 GLYPH = {'S': ('111', '100', '111', '001', '111'), 'A': ('111', '101', '111', '101', '101'), 'L': ('100', '100', '100', '100', '111'), 'R': ('110', '101', '110', '101', '101')}

@@ -67750,9 +67750,9 @@
    "kit": "models/uyuni/flat.json",
    "kind": "other",
    "lods": [
-    2308,
-    1788,
-    460
+    728,
+    728,
+    280
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -67810,9 +67810,9 @@
    "kit": "models/uyuni/flat.json",
    "kind": "other",
    "lods": [
-    7884,
-    4844,
-    932
+    3044,
+    2212,
+    572
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -67825,8 +67825,8 @@
    "kit": "models/uyuni/flat.json",
    "kind": "other",
    "lods": [
-    10206,
-    3084,
+    5070,
+    2028,
     160
    ],
    "format": "bikefree-scenery-1",
@@ -67855,8 +67855,8 @@
    "kit": "models/uyuni/flat.json",
    "kind": "other",
    "lods": [
-    234,
-    186,
+    130,
+    130,
     20
    ],
    "format": "bikefree-scenery-1",
@@ -67870,8 +67870,8 @@
    "kit": "models/uyuni/flat.json",
    "kind": "other",
    "lods": [
-    1616,
-    1488,
+    1336,
+    1336,
     1160
    ],
    "format": "bikefree-scenery-1",
