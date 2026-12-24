@@ -101,6 +101,7 @@
  "chalten": [
   {"name": "First light on Fitz Roy", "fromM": 1500, "toM": 2250, "lat": -49.299, "lon": -72.9725, "topM": 4200, "maxDeg": 17, "backM": 1, "wideDeg": -15, "easeM": 170},
   {"name": "Lago Viedma", "fromM": 3380, "toM": 3960, "lat": -49.44039, "lon": -72.70320, "topM": 0, "maxDeg": 30, "backM": 3, "wideDeg": 4, "easeM": 130},
+  {"name": "The lagoon", "fromM": 12640, "toM": 12990, "lat": -49.39346, "lon": -72.78581, "topM": 40, "maxDeg": 22, "backM": 3, "wideDeg": 4, "easeM": 100},
   {"name": "Río de las Vueltas, far below", "fromM": 17380, "toM": 17900, "lat": -49.36075, "lon": -72.83153, "topM": 60, "maxDeg": 24, "backM": 3, "wideDeg": 5, "easeM": 120, "riseM": 1.6},
   {"name": "Río de las Vueltas, far below", "fromM": 19500, "toM": 20020, "lat": -49.34761, "lon": -72.85383, "topM": 60, "maxDeg": 24, "backM": 3, "wideDeg": 5, "easeM": 120, "riseM": 1.6},
   {"name": "Up to the heads of the wall", "fromM": 20300, "toM": 22860, "upDeg": 7, "backM": 2.5, "easeM": 420},

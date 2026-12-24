@@ -22,7 +22,7 @@ def apply(S, api):
     for p in P:
         if p['asset'] in ('pt_guanacos', 'pt_gaucho', 'pt_lenas', 'pt_ovejas') and (round((p.get('atM') or 0) / 12), p.get('side')) in wire and p['lateralM'] < 17: p['lateralM'] = 17.5
     for b in S['boards']: b['front'] = True
-    S['lookouts'] = []; S['paving'] = [yard(0, 120, 8), yard(3730, 3812, 9), yard(11250, 11352, 10), yard(12130, 12200, 8), yard(17516, 17600, 9), yard(22380, 22480, 9)]
+    S['lookouts'] = []; S['paving'] = [yard(0, 120, 8), yard(3730, 3812, 9), yard(11250, 11352, 10), yard(12866, 12944, 9), yard(17516, 17600, 9), yard(22380, 22480, 9)]
     # flags on the skyline, ñirre in the hollows; most of the plain stays open
     S['treeRows'] = [row(1160, 1480, 46, 'right', POLE, 6), row(6560, 6905, 48, 'left', POLE, 6)] + [
         row(900, 2900, 26, 'right', FLAG, 190, latToM=120), row(1500, 1640, 15, 'right', FLAG, 12, latToM=52, gap=.12, scale=1.1), row(700, 2800, 18, 'left', SCRUB, 95, latToM=70, gap=.2), row(2500, 5500, 16, 'right', SCRUB, 80, latToM=80, gap=.2), row(4620, 4760, 15, 'right', FLAG, 12, latToM=56, gap=.12, scale=1.1),
@@ -38,7 +38,7 @@ def apply(S, api):
     P += [put('ch_reparo', 3770, 'left', 13.5, clearM=6, y=.0), put('pt_auto', 3745, 'left', 7.4, clearM=3, facing='along')]
     P[:] = [p for p in P if not (p['asset'] in ('pt_guanacos', 'pt_gaucho', 'pt_piedras', 'pt_tronco') and any(abs((p.get('atM') or 0) - m) < 45 for m in (540, 1800, 9300, 9460, 8250, 4500, 11600, 22010)))]      # (on slopes a flat-footed model can't stand on)
     S['roadsidePeople'] = [{'atM': 3772, 'side': 'left', 'lat': [11.5, 13.2], 'alongM': 2.2, 'count': 3, 'pose': 'mixed', 'face': 'away', 'kids': 0}]
-    S['groundFlocks'] = [{'atM': m, 'side': sd, 'lat': l, 'count': n, 'spreadM': 10, 'riseM': 60, 'span': 1.35, 'body': '#d9d2c4', 'back': '#8c7c6a', 'wing': '#3c3630'} for m, sd, l, n in ((4300, 'left', 24, 20), (9300, 'left', 22, 16), (13150, 'left', 24, 16), (20500, 'right', 26, 18))]
+    S['groundFlocks'] = [{'atM': m, 'side': sd, 'lat': l, 'count': n, 'spreadM': 10, 'riseM': 60, 'span': 1.35, 'body': '#d9d2c4', 'back': '#8c7c6a', 'wing': '#3c3630'} for m, sd, l, n in ((4300, 'left', 24, 20), (9300, 'left', 22, 16), (13180, 'left', 24, 18), (20500, 'right', 26, 18))]
     # ---- guanacos keep the rider's pace along the wire-less ground right of the road
     S['herdRun'] = [{'fromM': 5000, 'toM': 5560, 'side': 'right', 'lat': 17, 'outLat': 75, 'kind': 'vicuna', 'count': 9, 'leadM': 17, 'spreadM': 9, 'scale': 1.12}, {'fromM': 13620, 'toM': 14060, 'side': 'left', 'lat': 18, 'outLat': 80, 'kind': 'vicuna', 'count': 7, 'leadM': 18, 'spreadM': 8, 'scale': 1.12}, {'fromM': 18420, 'toM': 18860, 'side': 'left', 'lat': 16, 'outLat': 80, 'kind': 'vicuna', 'count': 8, 'leadM': 17, 'spreadM': 9, 'scale': 1.12}]
     # ---- the old ranch: a gate, bowed poplars by the road, the shearing shed at work, pens full of sheep, horses at the rail, the house behind its trees
@@ -58,5 +58,12 @@ def apply(S, api):
     S['roadsidePeople'] += [{'atM': 10118, 'side': 'left', 'lat': [13, 16], 'alongM': 4, 'count': 3, 'pose': 'talk', 'face': 'around', 'kids': 0}]
     # great stones the ice carried here and left, one at a time, where nothing else stands for a kilometre
     P += [put('ch_rock', m, sd, l, clearM=9, rot=r, scale=k) for m, sd, l, r, k in ((2140, 'right', 19, 20, 1.05), (7820, 'left', 19, -20, 1.1), (9480, 'right', 20, 20, 1.1), (12700, 'left', 19, 15, 1.1), (13850, 'right', 19, -20, 1.1))]
+    # ---- a lagoon of the steppe at km 13, on its own terrace: flamingos in the shallows, rushes, geese
+    P[:] = [p for p in P if not (12560 < (p.get('atM') or 0) < 13330 and p['side'] == 'left')]
+    P += [put('ch_flamencos', m, 'left', l, yAbs=321.0, clearM=0, scale=1.25, rot=r) for m, l, r in ((12850, 74, 0), (12930, 64, 40), (13010, 68, 200), (13075, 90, 90))] + [put('ch_juncos', m, 'left', l, yAbs=321.2, clearM=0, scale=1.15, rot=(m * 7) % 90) for m, l in ((12790, 73), (12812, 71), (12890, 59), (12975, 49), (13050, 64), (13105, 83), (13122, 83))]
+    P += [put('ch_reparo', 12905, 'left', 13.5, clearM=6)]; S['roadsidePeople'].append({'atM': 12907, 'side': 'left', 'lat': [11, 13], 'alongM': 2, 'count': 2, 'pose': 'mixed', 'face': 'away', 'kids': 0})
+    S['treeRows'] = [q for q in S['treeRows'] if not (q['fromM'] == 12860)]
+    for q in list(S['treeRows']):
+        if q['fromM'] == 11420: q['toM'] = 12500; S['treeRows'].append({**q, 'fromM': 13360, 'toM': 14150}); S['treeRows'].append({**{k: v for k, v in q.items() if k != 'sides'}, 'sides': 'right', 'fromM': 12500, 'toM': 13360})
     # ---- the park's gate: its hut, its flag; a stone shelter at km 12.2
-    P += [put('ch_reparo', 12168, 'right', 13.5, clearM=6), put('pt_mesa', 11318, 'left', 12, clearM=3)]
+    P += [put('pt_mesa', 11318, 'left', 12, clearM=3)]

@@ -12,6 +12,10 @@ def apply(S, api):
         sd = 'left' if 16700 < m < 21000 else ('left', 'right')[(k * 5 // 3) % 2]; m += (k * 83) % 120
         if 14900 < m < 17150 or 18350 < m < 18550 or 18900 < m < 19050 or 22200 < m: continue
         P.append(put(('ch_rock', 'ch_rockb')[k % 2], m, sd, 14 + (k * 7) % 13 + (3 if k % 2 == 0 else 0), clearM=9, unlessBuilt=6, rot=(k * 47) % 60 - 30, scale=round(.85 + .22 * ((k * 3) % 4), 2)))
+    # km 18.1-18.4: a tongue of the wood in a gully down to the river, among whalebacks of granite
+    S['treeRows'] += [row(18090, 18420, 10.5, 'right', FLAG, 8, latToM=62, gap=.08, scale=1.12), row(18120, 18380, 11, 'left', FLAG, 15, latToM=34, gap=.12, scale=1.0), row(18090, 18420, 10, 'right', SCRUB, 12, latToM=50, gap=.1)]
+    P[:] = [p for p in P if not (p.get('atM') and 18060 < p['atM'] < 18440 and (p.get('piece') or p.get('model') or '').startswith('ch_rock'))]
+    P += [put(n, m, sd, l, clearM=9, rot=t, scale=c) for n, m, sd, l, t, c in (('ch_rock', 18105, 'left', 19, 15, 1.2), ('ch_rockb', 18170, 'right', 15, -20, 1.0), ('ch_rock', 18290, 'right', 21, 30, 1.25), ('ch_rockb', 18365, 'left', 16, 40, 1.1))]
     # the crest: a shelter, two walkers who have been here since before light
     P += [put('ch_reparo', 17560, 'left', 13.5, clearM=6), put('pt_camioneta', 17530, 'left', 7.5, clearM=3, facing='along')]
     S['roadsidePeople'] += [{'atM': 17562, 'side': 'left', 'lat': [10.8, 12.8], 'alongM': 2.4, 'count': 4, 'pose': 'mixed', 'face': 'away', 'kids': 0}, {'atM': 21700, 'side': 'right', 'lat': [8.5, 9.6], 'alongM': 3, 'count': 3, 'pose': 'cheer', 'face': 'road', 'kids': 0}]

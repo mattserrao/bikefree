@@ -117,4 +117,14 @@ def pickets(m):
     [m.box(0, y, .05, 6.05, .07, .05, '#b9ad95') for y in (.18, .58)]
 
 
-KIT = {'ch_cerco': pickets, 'ch_molino': windmill, 'ch_alambrado': fence, 'ch_rock': whaleback(1, 9.5, 2.9, 5.2), 'ch_rockb': whaleback(2.6, 6.2, 2.3, 3.9), 'ch_juncos': reeds, 'ch_galpon': shed, 'ch_corrales': pens, 'ch_palenque': corral, 'ch_porton': gate, 'ch_reparo': shelter, 'ch_carpas': camp, 'ch_mochilas': gear, 'ch_cartel': sign, **HOUSES}
+def flamingos(m):
+    """Nine flamingos in the shallows, some feeding, some with their necks up."""
+    R = np.random.default_rng(8)
+    for i in range((9, 9, 7)[m.l]):
+        x, z, t = R.uniform(-6, 6), R.uniform(-3.4, 3.4), R.uniform(0, 6.28); c, s = math.cos(t), math.sin(t); w = lambda a, y, b=0.: (x + a * c + b * s, y, z - a * s + b * c); P, L = ('#e58f8a', '#eaa7a0', '#dd7d78')[i % 3], '#d98d86'
+        for q in (-1, 1): tube(m, w(.02 * q, -.7, .05 * q), w(0, .78, .05 * q), .022, .022, L, 5)
+        blob(m, *w(0, .98), .34, .19, .18, P, 10, 7, t); blob(m, *w(-.30, .96), .13, .08, .08, '#2c2426' if i % 3 == 0 else P, 7, 5, t); up = i % 2; N = [(.26, 1.05), (.44, 1.30), (.38, 1.58), (.46, 1.74), (.60, 1.68)] if up else [(.26, 1.02), (.50, 1.05), (.60, .72), (.52, .36), (.44, .16)]
+        [tube(m, w(a, y), w(b, v), .045, .038, P, 6) for (a, y), (b, v) in zip(N, N[1:])]; a, y = N[-1]; blob(m, *w(a, y), .075, .06, .055, P, 7, 5, t); tube(m, w(a + .05, y), w(a + (.17 if up else .05), y - .10), .03, .008, '#2c2426', 5)
+
+
+KIT = {'ch_flamencos': flamingos, 'ch_cerco': pickets, 'ch_molino': windmill, 'ch_alambrado': fence, 'ch_rock': whaleback(1, 9.5, 2.9, 5.2), 'ch_rockb': whaleback(2.6, 6.2, 2.3, 3.9), 'ch_juncos': reeds, 'ch_galpon': shed, 'ch_corrales': pens, 'ch_palenque': corral, 'ch_porton': gate, 'ch_reparo': shelter, 'ch_carpas': camp, 'ch_mochilas': gear, 'ch_cartel': sign, **HOUSES}

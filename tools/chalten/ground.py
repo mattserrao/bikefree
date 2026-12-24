@@ -73,6 +73,12 @@ def fall_right(h, r, m, side, road):
     on = S(16650, 17150, m) * S(21000, 20700, m) * (side > 0) * S(330, 230, r); plane = road - .35 - .27 * np.maximum(r - 8.5, 0); return h - np.maximum(0, h - plane) * on * S(8, 13, r)
 
 
+POND = dict(m=12950, r=118, along=235, out=70, level=321.4)      # (a lagoon of the steppe on a terrace of its own, left of km 13)
+def pond(h, r, m, side, x, y):
+    q = np.hypot((m - POND['m']) / POND['along'], (r - POND['r']) / POND['out']) + .10 * noise(x, y, 60, 11); on = (side < 0) & (np.abs(m - POND['m']) < 460) & (r < 330); lv = POND['level']
+    bed = np.where(q < 1, lv - .3 - 2.2 * np.clip((1 - q) * 2.2, 0, 1), lv + .5 + 1.2 * np.clip(q - 1, 0, 1)); k = S(1.95, 1.30, q) * S(10, 34, r); return np.where(on, h + (bed - h) * k, h), on & (q < 1)
+
+
 def level(h, r, m, side, road):
     """The village street: the ground under its houses level with the road, eased out behind them."""
     k = S(22862, 22886, m) * S(9999999, 9999998, m) * S(52, 30, r); return h + (road - .12 - h) * k
@@ -87,11 +93,11 @@ def main():
         slope = np.where(q > 0, LAKE - .4 - np.minimum(q * .05, 7), LAKE + .5 - q * .062); slope = np.where(q > 0, slope, np.minimum(slope, 1e9)); return np.where((on > 0) & ~far, np.minimum(h, h + (slope - h) * on * S(24, 110, r)), h), (on > .5) & (q > 0) & ~far
     def fn(h, la, lo):
         la, lo = np.broadcast_to(la, h.shape), np.broadcast_to(lo, h.shape); x, y = massif.xy(la, lo); r, m, side, road = (q.reshape(h.shape) for q in W.near(la, lo)); k = S(1500, 2600, r)
-        h = h + (raise_foot(x, y, h) - h) * k; h = sight(x, y, h, r, E); h = fall_right(h, r, m, side, road); h, _ = bay(h, r, m, side, x, y); h = level(h, r, m, side, road); return carve(x, y, h, B, r, m, side, road)
+        h = h + (raise_foot(x, y, h) - h) * k; h = sight(x, y, h, r, E); h = fall_right(h, r, m, side, road); h, _ = bay(h, r, m, side, x, y); h = level(h, r, m, side, road); h, _ = pond(h, r, m, side, x, y); return carve(x, y, h, B, r, m, side, road)
     G.each(fn)
     # the lakes' picture: the bay added to Viedma, the tarns where the wall now stands taken out
     lk = H['lakes']; v = lk['rle']; a = np.concatenate([np.full(v[k + 1], v[k], np.int32) for k in range(0, len(v), 2)]).reshape(lk['ny'], lk['nx']); J, I = np.mgrid[0:lk['ny'], 0:lk['nx']]; la = H['north'] - J / (lk['ny'] - 1) * (H['north'] - H['south']); lo = H['west'] + I / (lk['nx'] - 1) * (H['east'] - H['west']); x, y = massif.xy(la, lo)
-    u, w = massif.uv(x, y); gone = (a > 1) & (u > -6200) & (u < 3900) & (w > -3800) & (w < 2700); near = np.hypot(x, y) < 40000; r, m, side, _ = (q.reshape(a.shape) for q in W.near(la, lo)); _, wet = bay(np.full(a.shape, 300.), r, m, side, x, y); a[gone] = 0; a[wet] = 1; f = a.ravel(); cut = np.r_[0, np.flatnonzero(np.diff(f)) + 1, len(f)]; lk['rle'] = [int(q) for p, e in zip(cut[:-1], cut[1:]) for q in (f[p], e - p)]
+    u, w = massif.uv(x, y); gone = (a > 1) & (u > -6200) & (u < 3900) & (w > -3800) & (w < 2700); near = np.hypot(x, y) < 40000; r, m, side, _ = (q.reshape(a.shape) for q in W.near(la, lo)); _, wet = bay(np.full(a.shape, 300.), r, m, side, x, y); a[gone] = 0; a[wet] = 1; pool = pond(np.full(a.shape, 300.), r, m, side, x, y)[1]; new = int(a.max()) + 1; a[pool] = new; pc = W.at(POND['m'], -POND['r']); lk['list'].append({'id': new, 'level': POND['level'], 'areaHa': round(float(pool.sum()) * lk['cellM'] ** 2 / 1e4, 1), 'lat': pc[0], 'lon': pc[1]}); f = a.ravel(); cut = np.r_[0, np.flatnonzero(np.diff(f)) + 1, len(f)]; lk['rle'] = [int(q) for p, e in zip(cut[:-1], cut[1:]) for q in (f[p], e - p)]
     left = set(np.unique(a).tolist()); print('lakes taken out:', [q['id'] for q in lk['list'] if q['id'] not in left]); lk['list'] = [q for q in lk['list'] if q['id'] in left]
     G.save(NOTE)
     d = json.load(open(FAR)); assert NOTE not in d.get('edits', []); n = d['n']; h = np.frombuffer(base64.b64decode(d['h']), '<i2').reshape(n, n).astype(float) + d['base']; q = (np.arange(n) - (n - 1) / 2) * d['cellM']; X, Z = np.meshgrid(q, q); la = d['center'][0] + Z[::-1] / 110540; lo = d['center'][1] + X / (111320 * math.cos(math.radians(d['center'][0]))); x, y = massif.xy(la, lo)
