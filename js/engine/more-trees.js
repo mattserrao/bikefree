@@ -4,8 +4,11 @@
 // species.js and three in trees.js. Look at them: node tools/showcase/rshoot.mjs bigsur --line "t.jpg::redwood,saguaro::{}"
 import * as THREE from '../../vendor/three.js';
 import { GUM_KINDS, GUM_FORMS, GUM_BARK, GUM_CROWNS } from './gum-trees.js';
+import { ANDES_KINDS } from './andes-trees.js';
 import { PARAMO_KINDS, PARAMO_FORMS, PARAMO_BARK, PARAMO_CROWNS } from './paramo-trees.js';
 import { RAIN_KINDS, RAIN_CROWNS, RAIN_BARK } from './rain-trees.js';
+import { PROVENCE_KINDS, PROVENCE_FORMS, PROVENCE_BARK, PROVENCE_CROWNS } from './provence-woods.js';
+import { WIND_KINDS, WIND_FORMS, WIND_BARK, WIND_CROWNS } from './wind-trees.js';
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = v3(0, 1, 0), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), GOLD = 2.39996;
 
@@ -19,6 +22,8 @@ export const KINDS = {
   pinocanario: ['canarypine', 24, 4.6, [.066, .112, .046]], drago: ['dragon', 8.5, 4.4, [.085, .135, .085]], cardonero: ['candelabra', 2.2, 1.6, [.105, .165, .075]],
   // East Africa
   umbrellathorn: ['thorn', 9, 7.2, [.092, .135, .036]], fevertree: ['fever', 16, 7.5, [.125, .185, .050]], euphorbia: ['candelabra', 9, 3.4, [.060, .108, .040]],
+  // [cocora treatment, 23 Dec 2026] cattle country in the Andes, so that not every tree is a ball: the yarumo's pale open crown, the guamo's wide flat one, a small bent cloud-forest tree
+  openyarumo: ['openyarumo', 14, 5.4, [.115, .165, .085]], guamoancho: ['acacia', 11, 7.4, [.044, .108, .026]], guadual: ['guadual', 19, 6, [.100, .168, .040]], nublado: ['cloudtree', 9, 5.4, [.052, .094, .032]],
   // Brazil, Vietnam
   araucaria: ['araucaria', 25, 6.2, [.030, .062, .028]], areca: ['palm', 13, 2.3, [.062, .130, .026]],
   // the Tian Shan's spruce, tall, narrow, almost black; Hunza's poplars and apricots in October
@@ -48,13 +53,15 @@ export const LOST = {
 
 /** crowns drawn by trees.js' own clump grower */
 export const CROWNS_MORE = {
+  cloudtree: { bare: .30, env: (t) => (t < .35 ? .7 + t * .85 : 1 - ((t - .35) / .72) ** 2 * .72), clumps: 15, per: 40, spray: 'small', size: .30, bend: .20, trunk: .026, flat: .58, stems: 3 },
+  openyarumo: { bare: .50, env: (t) => (t < .3 ? .55 + t * 1.5 : Math.sqrt(Math.max(0, 1 - ((t - .3) / .78) ** 2))), clumps: 13, per: 34, spray: 'broad', size: .36, bend: .06, trunk: .012, flat: .55 },
   grevillea: { bare: .34, env: (t) => Math.sin(Math.PI * (.22 + .66 * t)) ** .7 * (1.05 - .35 * t), clumps: 20, per: 30, spray: 'fine', size: .40, bend: .10, trunk: .015, flat: .85 },
   canarypine: { bare: .30, env: (t) => .55 + .62 * Math.sin(Math.PI * (.16 + .74 * t)) ** .8 * (1 - .45 * t), clumps: 24, per: 34, spray: 'long', size: .30, bend: .03, trunk: .016, flat: .66 },
   paloverde: { bare: .26, env: (t) => Math.sin(Math.PI * (.20 + .70 * t)) ** .7, clumps: 17, per: 34, spray: 'fine', size: .25, bend: .14, trunk: .030, flat: .74 },
   lenga: { bare: .30, env: (t) => (.42 + .62 * Math.sin(Math.PI * (.10 + .78 * t)) ** .8) * (.86 + .22 * Math.sin(t * 17.)), clumps: 24, per: 40, spray: 'small', size: .30, bend: .15, trunk: .017, flat: .50 },
   hawthorn: { bare: .22, env: (t) => Math.sin(Math.PI * (.16 + .76 * t)) ** .7, clumps: 17, per: 46, spray: 'small', size: .30, bend: .22, trunk: .032, flat: .72 },
 };
-export const BARK_MORE = { lenga: ['#8f887c', '#5d554a'], grevillea: ['#8d8375', '#564d43'], redwood: ['#80604f', '#4a352b'], thorn: ['#6e6052', '#40362d'], fever: ['#b9bd62', '#8b9546'], canarypine: ['#8a5238', '#4f3426'], paloverde: ['#8d9c45', '#65782f'], hawthorn: ['#7b7267', '#4a4339'], dragon: ['#a89f92', '#75695d'], candelabra: ['#7d7362', '#57503f'], araucaria: ['#6a4f41', '#3f2f28'], wands: ['#7d7a58', '#55523a'], saguaro: ['#7a6a4f', '#5a4c38'] };
+export const BARK_MORE = { guadual: ['#8f9a4a', '#6b7a34'], cloudtree: ['#8b8272', '#57503f'], openyarumo: ['#b3aea2', '#827c70'], lenga: ['#8f887c', '#5d554a'], grevillea: ['#8d8375', '#564d43'], redwood: ['#80604f', '#4a352b'], thorn: ['#6e6052', '#40362d'], fever: ['#b9bd62', '#8b9546'], canarypine: ['#8a5238', '#4f3426'], paloverde: ['#8d9c45', '#65782f'], hawthorn: ['#7b7267', '#4a4339'], dragon: ['#a89f92', '#75695d'], candelabra: ['#7d7362', '#57503f'], araucaria: ['#6a4f41', '#3f2f28'], wands: ['#7d7a58', '#55523a'], saguaro: ['#7a6a4f', '#5a4c38'] };
 
 /** A column along pts with `ribs` ridges (cacti, euphorbias): its colour is the leaves'. */
 function ribbed(g, pts, w, ribs, S, H, tone = .5) {
@@ -82,6 +89,11 @@ function parasol(g, { H, R, r, detail, SPRAY }, { stems, split, layers, leaf, si
 
 /** form → (g: the growing mesh, o: { H, R, r (random), detail 0 near · 1 middle · 2 for the card, along, trunkLine, SPRAY }) */
 export const FORMS = {
+  // [cocora treatment, 23 Dec 2026] guadua: arching culms leafy to their very tips at every distance (trees.js' own bamboo leaves its far tips bare, and they stand out as spikes)
+  guadual(g, { H, R, r, detail, along, SPRAY }) {
+    const n = [15, 8, 12][detail], m = [17, 10, 16][detail]; for (let k = 0; k < n; k++) { const a = k * GOLD, d = Math.sqrt(k / n) * R * .32, h = H * (.72 + .3 * r()), c = Math.cos(a), s = Math.sin(a), L = Array.from({ length: 7 }, (_, i) => { const t = i / 6, o = d + R * .66 * t ** 2.6; return v3(c * o, h * (t - .10 * t ** 4), s * o); });
+      g.tube(L, L.map((_, i) => .055 * (1 - .9 * i / 6) * H / 12), 5, .6, 0, H); for (let j = 0; j < m; j++) { const t = j === m - 1 ? 1 : .30 + .68 * (j + r()) / m, o = v3(r() - .5, r() * .5, r() - .5).normalize(); g.card(along(L, t).addScaledVector(o, t === 1 ? 0 : R * .2), o, R * (detail === 1 ? .38 : .28), r() * 6.283, SPRAY.long, v3(c * .7, .6, s * .7).normalize(), .35 + .6 * t, r(), H); } }
+  },
   // a black spruce: a thin pole with short drooping boughs of uneven length, gaps in it, and a tufted top
   taiga(g, { H, R, r, detail, along, trunkLine, SPRAY }) {
     const line = trunkLine(H * .99, .014, r, 8), n = [150, 54, 110][detail], ph = r() * 9; g.tube(line, line.map((_, i) => H * .0095 * (1 - .82 * i / 8) + .01), detail === 0 ? 8 : 5, .7, .5, H);
@@ -129,7 +141,12 @@ export const FORMS = {
     const n = detail === 1 ? 9 : 17; for (let k = 0; k < n; k++) { const a = k * GOLD, e = Math.sqrt((k + .4) / n), h = H * (.80 + .24 * r()), w = R * e, L = Array.from({ length: 6 }, (_, i) => { const t = i / 5; return v3(Math.cos(a + t * .3) * w * t ** .8, h * t * (1 - .10 * e * t) - (i ? 0 : .15), Math.sin(a + t * .3) * w * t ** .8); }); g.tube(L, [.045, .040, .034, .028, .020, .010], detail ? 3 : 5, .8, 0, H); for (let j = 0, m = detail === 1 ? 4 : 10; j < m; j++) { const t = .18 + .78 * (j + r()) / m, o = v3(r() - .5, .6, r() - .5).normalize(); g.card(along(L, t), v3(Math.cos(j * 2 + a), .1, Math.sin(j * 2 + a)), .19 * (detail === 1 ? 1.7 : 1), 1.57, SPRAY.small, o, .75, r(), H, .6); } }
   },
 };
+// [flanders treatment, 24 Dec 2026] A willow cut back to its trunk every few years: a short thick bole, a knob, a round head of young shoots. By name only (routes.js "trees").
+Object.assign(KINDS, { pollard: ['pollard', 5.8, 2.1, [.165, .240, .105]] }); Object.assign(CROWNS_MORE, { pollard: { bare: .42, env: (t) => Math.sin(Math.PI * (.30 + .56 * t)) ** .55, clumps: 12, per: 50, spray: 'long', size: .30, bend: .05, trunk: .085, flat: 1.05 } }); Object.assign(BARK_MORE, { pollard: ['#7a7060', '#463e34'] });
 KINDS.jacarandablue = ['round', 11, 6, [.29, .17, .56], 'bloom'];      // [sydney treatment, 23 Dec 2026] in full flower; by name only, as below: a route has it with trees: { mulga0: 'jacarandablue' }
 Object.assign(KINDS, GUM_KINDS); Object.assign(FORMS, GUM_FORMS); Object.assign(BARK_MORE, GUM_BARK); Object.assign(CROWNS_MORE, GUM_CROWNS);   // (Australia's mountain trees, by name only: gum-trees.js)
+Object.assign(KINDS, ANDES_KINDS);   // (Bogotá's streets and hills, by name only: andes-trees.js)
 Object.assign(KINDS, PARAMO_KINDS); Object.assign(FORMS, PARAMO_FORMS); Object.assign(BARK_MORE, PARAMO_BARK); Object.assign(CROWNS_MORE, PARAMO_CROWNS);   // (the high Andes', by name only: paramo-trees.js)
 Object.assign(KINDS, RAIN_KINDS); Object.assign(BARK_MORE, RAIN_BARK); Object.assign(CROWNS_MORE, RAIN_CROWNS);   // (a temperate rainforest's, by name only: rain-trees.js)
+Object.assign(KINDS, PROVENCE_KINDS); Object.assign(FORMS, PROVENCE_FORMS); Object.assign(BARK_MORE, PROVENCE_BARK); Object.assign(CROWNS_MORE, PROVENCE_CROWNS);   // (a southern mountain's woods, by name only: provence-woods.js)
+Object.assign(KINDS, WIND_KINDS); Object.assign(FORMS, WIND_FORMS); Object.assign(BARK_MORE, WIND_BARK); Object.assign(CROWNS_MORE, WIND_CROWNS);   // (trees bent by the sea wind, by name only: wind-trees.js)

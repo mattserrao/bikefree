@@ -36,7 +36,7 @@ const PATTERN = /* glsl */`
 `;
 
 /** The corners that matter of the route's line on the salt, thinned to MAX_TRACK points (Douglas–Peucker by halves). */
-function thin(pts, max) {
+export function thin(pts, max) {
   let tol = .4, out = pts;
   const dp = (a, b, keep) => {
     const [A, B] = [pts[a], pts[b]], L = Math.hypot(B.x - A.x, B.y - A.y) || 1; let m = 0, k = -1;

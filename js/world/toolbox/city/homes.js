@@ -70,7 +70,8 @@ export function planHomes(cfg, { frameAt, index, dist, heightAt = () => 0, build
   const thing = (h, asset, u, v, turn = 0, gap = .05, road = .5) => { if (!asset) return null;
     const c = Math.cos(turn), s = Math.sin(turn), rx = -h.fz, rz = h.fx, x = h.x + rx * u + h.fx * v, z = h.z + rz * u + h.fz * v, fx = h.fx * c + rx * s, fz = h.fz * c + rz * s, a = M[asset], flat = asset.endsWith('huella');
     const r = flat ? rect(x, z, fx, fz, a.w, a.d) : rect(x, z, fx, fz, a.w, a.d, true); if (onRoad(r, flat ? -1 : road) || !free(r, gap)) return null;
-    const g = ground(r); if (flat && g.hi - g.lo > .35) return null; const t = { asset, x, z, y: (flat ? g.hi : heightAt(x, z)) + .01, rot: Math.atan2(-fx, -fz), scale: 1, s: h.s }; if (['fence', 'wall'].includes(a.role)) Object.assign(t, along(x, z, t.rot, a.w)); things.push(t); taken.push(r); return t;
+    const g = ground(r); if (flat && g.hi - g.lo > .35) return null; if (cfg.yardFlat && (g.hi - g.lo > cfg.yardFlat || Math.abs(heightAt(x, z) - h.y) > cfg.yardFlat)) return null;      // [km18 treatment, 24 Dec 2026] (no gate, wall or shed of a yard on the bank below its house)
+    const t = { asset, x, z, y: (flat ? g.hi : heightAt(x, z)) + .01, rot: Math.atan2(-fx, -fz), scale: 1, s: h.s }; if (['fence', 'wall'].includes(a.role)) Object.assign(t, along(x, z, t.rot, a.w)); things.push(t); taken.push(r); return t;
   };
   const K = S.key, KEYS = setKeys(S), byRole = new Map();
   for (const [n, m] of Object.entries(M)) if (m.role && KEYS.includes(m.set)) (byRole.get(m.role) || byRole.set(m.role, []).get(m.role)).push(n);
@@ -85,7 +86,7 @@ export function planHomes(cfg, { frameAt, index, dist, heightAt = () => 0, build
     if (garage && dr) for (let v = -1.5; v < front - .2; v += M[dr].d - .05) thing(h, dr, drive, v + M[dr].d - .05, 0, -.2);
     const fence = pick('fence', h.x, h.z), gate = pick('gate', h.x, 2), wall = pick('wall', h.z, 3);
     if (front > 2.4 && fence) {      // the fence or wall toward the road, a gate before the door
-      const useWall = wall && h01(h.z, 5.1) < (o.walls ?? .2), piece = useWall ? wall : fence, L = M[piece].w, n = Math.floor(plot / L), g = Math.floor(n * (.4 + .2 * q));
+      const useWall = wall && h01(h.z, 5.1) < (o.walls ?? cfg.yardWalls ?? .2), piece = useWall ? wall : fence, L = M[piece].w, n = Math.floor(plot / L), g = Math.floor(n * (.4 + .2 * q));
       for (let i = 0; i < n; i++) { const u = (i - (n - 1) / 2) * L; if (drive !== null && Math.abs(u - drive) < L / 2 + 1.4) continue; thing(h, i === g && gate && !useWall ? gate : i === g && useWall ? null : piece, u, front, 0, -.3); }
     }
     const back = -h.d - 2.4, p = h01(h.x * 1.9, h.z);
