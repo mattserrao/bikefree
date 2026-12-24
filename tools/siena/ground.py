@@ -17,6 +17,7 @@ def cover(a, r, m, side, copse):
     out[c & wood & far & (copse > .60)] = 1                                              # copses on the far slopes
     out[(m > WOOD[0]) & (m < WOOD[1]) & (r < 95 + 60 * copse)] = 1                       # the oak wood
     town = (m >= COUNTRY) & (r < 130); out[town & np.isin(a, (1, 2, 3, 6))] = 4            # gardens and streets are planted by hand (edge.py, avenue.py)
+    out[(m >= COUNTRY) & (r < 420) & (a == 10)] = 4                                       # (the maps call the land round every house built-up, which is drawn as bare plots with pale lines between)
     return out
 
 

@@ -4,7 +4,9 @@ from row_fields import rows
 CY = ['cipresso0', 'cipresso1']; OLIVE = ['olivo0', 'olivo1']; OAK = ['roverella0', 'leccio0']
 # (metre, side, how far off, what kind of farm)
 FARMS = [(560, 'right', 218, 'big'), (820, 'right', 268, 'tower'), (1420, 'left', 246, 'big'), (2920, 'left', 262, 'stone'), (3700, 'right', 252, 'tower'), (4300, 'right', 158, 'big'), (5080, 'left', 170, 'stone'), (6180, 'right', 64, 'stone'),
-         (7300, 'right', 36, 'big'), (7620, 'left', 236, 'tower'), (8190, 'right', 196, 'big'), (9260, 'left', 262, 'tower'), (10420, 'right', 268, 'big'), (10620, 'left', 232, 'stone'), (11020, 'left', 118, 'tower'), (11680, 'right', 84, 'stone'), (13160, 'left', 268, 'big')]
+         (7300, 'right', 22, 'big'), (7620, 'left', 236, 'tower'), (8190, 'right', 196, 'big'), (9260, 'left', 262, 'tower'), (10420, 'right', 268, 'big'), (10620, 'left', 232, 'stone'), (11020, 'left', 118, 'tower'), (11680, 'right', 84, 'stone'), (13160, 'left', 268, 'big'),
+         (640, 'left', 20, 'stone'), (1330, 'right', 19, 'tower'), (1880, 'left', 21, 'big'), (6990, 'left', 19, 'stone'), (9190, 'left', 19, 'stone'), (12130, 'right', 18, 'tower'),
+         (5430, 'left', 15, 'stone'), (11257, 'left', 40, 'big'), (12340, 'left', 17, 'stone'), (12930, 'left', 15, 'tower')]
 
 
 def farm(m, sd, off, kind):
@@ -38,4 +40,6 @@ def apply(S, api):
     S['rowFields'], _ = rows('siena', [('vine', 1660, 'right', 120, 74), ('vine', 3420, 'left', 92, 66), ('vine', 4990, 'right', 110, 70), ('vine', 6840, 'left', 120, 74), ('vine', 7760, 'right', 110, 70), ('vine', 8090, 'left', 104, 66), ('vine', 9720, 'right', 100, 66), ('vine', 11820, 'left', 116, 70), ('vine', 12660, 'left', 116, 72), ('vine', 13330, 'right', 90, 60)])
     S['homes'] = {'set': 'tuscany', 'map': True, 'seed': 528, 'place': [h for f in FARMS for h in farm(f[0], f[1], f[2], f[3])],
                   'fields': [dict(fromM=a, toM=b, side=sd, offM=[o, p], asset=['fm_rotoballe'], crop=0, extras=0, plotM=90) for a, b, sd, o, p in ((900, 1180, 'left', 16, 90), (2300, 2520, 'right', 16, 80), (5330, 5520, 'right', 16, 90), (7060, 7230, 'left', 16, 80), (10880, 11080, 'right', 18, 90))]}
+    S['homes']['place'].append(dict(asset='ts_pieve', atM=8266, side='left', offM=15, turn=0))
+    S['homes']['place'] += [dict(asset='fm_trattore', atM=m, side=sd, offM=o, turn=t) for m, sd, o, t in ((1075, 'left', 13, 30), (5475, 'right', 15, -20), (10290, 'left', 14, 40))]
     api['none'] += [[*at(7300, 24), 46], [*at(9300, 20), 26]]      # the plain block, and a house square in the way of the view of Siena

@@ -193,7 +193,7 @@ def anello(half):
                 a, b = X(e), X(t); o, d, n = frame(a, b); L = float(np.hypot(*(np.array(b) - np.array(a)))); wall(m, a, b, 5.2, 18, 99, BRICK, ((2.4, 1.), (6, 3), (40, 30))[far]); [bar(m, a, b, x, -5, 3.6, 10.2, 2., '#b9a88c') for x in (1.8, L - 1.8)]; ogive(m, a, b, L / 2, 0, L - 6.6, 5.4, '#3a3430', 4, -.4); [trifora(m, a, b, L * k, 7.2, 2.8, 3.4, far) for k in (.25, .5, .75)]; bar(m, a, b, L / 2, 17.7, L, .5, .5, '#cbb999'); merlons(m, a, b, 18.1, 5, 1.4); m.quad(*[(p[0], 18., p[1]) for p in (a, b, tuple(np.array(b) - n * 10), tuple(np.array(a) - n * 10))], '#8a6a52')
             t = e + .02; i += 1
         if not half:      # the end of the old street's inner row, where the ride comes out: a palace of its own looks down the ring
-            p, q = plan(*way.at(21785.6, 17.5)), plan(*way.at(21785.6, 5.9)); front(m, (p[0], -p[1]), (q[0], -q[1]), 19.5, 'gothic', 9, far, 3.5)
+            p, q = plan(*way.at(21785.6, 17.5)), plan(*way.at(21785.6, 6.5)); front(m, (p[0], -p[1]), (q[0], -q[1]), 19.5, 'gothic', 9, far, 3.5)
         if half:      # two palaces in line with the town hall, up to its corner
             a = X(t - .02); p = [a, (a[0] + 16, -13.), (-31.5, -11.)]; front(m, p[1], p[0], 18, 'plaster', 24, far); front(m, p[2], p[1], 20.5, 'gothic', 25, far)
         return m
