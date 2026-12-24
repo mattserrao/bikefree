@@ -57,7 +57,8 @@ def path_mouths():
         g = LineString([xy(q) for q in w])
         if g.distance(road) > 6: continue
         for side, lat in (('left', 10.95), ('right', 9.55)):
-            edge = road.parallel_offset(lat, side); x = g.intersection(edge)
+            edge = road.parallel_offset(lat, side); x = g.intersection(edge); at_ = [road.project(p) for p in getattr(x, 'geoms', [x]) if p.geom_type == 'Point' and not p.is_empty]
+            if len(at_) > 1 and max(at_) - min(at_) < 60: continue      # (a path that only brushes the verge: the fence goes on)
             for p in getattr(x, 'geoms', [x]):
                 if p.geom_type == 'Point' and not p.is_empty: out[side].add(round(road.project(p)))
     return {k: sorted(v) for k, v in out.items()}
@@ -103,7 +104,7 @@ def centralpark():
     S['terrainBuild'].update(padM=3500, lakes=True, osmWater=True, minLakeHa=.3, fineM=700, spotHeights=road_spots('centralpark', ((0, END),), 60), riverPools=[[*geo(*poly(p['ring']).representative_point().coords[0]), LEVEL[p['name']]] for p in D['pools'] if p['name'] in LEVEL]); S['terrainBuild'].pop('mapLakes', None); S['farLand'] = None; S.pop('farLand'); S['water'] = {'lakeReachM': 2500, 'mirror': .42}
     S['sound'] = {'note': 'the park’s birds, leaves underfoot, a band at the line, the city’s hum behind the wall', 'base': {'woods': .3, 'open': .25}}
     TOP, HOR = '#2f6cb4', '#f0d6b0'
-    S['timeOfDay'] = 'golden'; S['lighting'] = {'baked': 'golden', 'sun': {'elev': 22, 'az': 232}, 'windowM': 5000, 'shade': [.5, .34], 'tune': {'top': TOP, 'horizon': HOR, 'sun': '#ffd6a0', 'hemiSky': '#eeeae4', 'hemiGround': '#b39f7c', 'hemiI': 1.5, 'sunI': 1.75, 'exposure': 1.2}}
+    S['timeOfDay'] = 'golden'; S['lighting'] = {'baked': 'golden', 'sun': {'elev': 17, 'az': 238}, 'windowM': 5000, 'shade': [.5, .34], 'tune': {'top': TOP, 'horizon': HOR, 'sun': '#ffd6a0', 'hemiSky': '#eeeae4', 'hemiGround': '#b39f7c', 'hemiI': 1.5, 'sunI': 1.75, 'exposure': 1.2}}
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.12, 'contrast': .08, 'warm': .12, 'lift': .015, 'sun': 1.08, 'sky': 1.0}}
     S['vista'] = {'rock': {'ribs': 0, 'ledges': 0, 'scree': 0, 'cuts': 0}, 'meadow': {'mottle': .5}, 'forest': {'crowns': .9, 'boost': 1.2}, 'haze': {'strength': .2, 'rangeM': 9000, 'falloffM': 600, 'blue': .4}, 'ridgeInk': {'strength': .1, 'thresh': .22, 'startM': 500}, 'clouds': {'count': 12, 'minM': 6000, 'maxM': 15000, 'spanM': 900}}
     S['atmosphere'] = {'fogNearM': 1500, 'fogFarM': 14000, 'airDensity': .00016, 'airFalloff': .0014}
@@ -167,7 +168,7 @@ def centralpark():
     G = lambda la, lo: N(la, lo)[0]
     S['raceDay'] = NY.race(FIN, END, [(0, 170, 1.3, 3, .97, 'Finish'), (170, 330, .7, 2, .9, 'Tavern on the Green'), (500, 600, .6, 2, .88, 'Merchants’ Gate'), (1330, 1400, .45, 2, .85, 'The Mall'), (2300, 2560, .4, 2, .9, 'Cat Hill'), (3570, 3650, .6, 2, .88, 'Engineers’ Gate'), (5620, 5850, .45, 2, .92, 'Harlem Hill'), (END - 420, END - 180, .7, 2, .9, 'West Drive'), (END - 180, END, 1.3, 3, .97, 'Finish straight')],
                            ['NYC ♥', 'CAT HILL', 'HARLEM HILL', 'ONE MORE LAP', 'SPRINT'], 101, start=None)
-    S['raceDay'].update(fromM=0, kmToGo=[], look=LOOK, flammeRouge=False, barriers=[{'fromM': 0, 'toM': 330}, {'fromM': 490, 'toM': 610}, {'fromM': 3560, 'toM': 3660}, {'fromM': END - 430, 'toM': END}], paint=[{'fromM': a, 'toM': b, 'perKm': 20, 'words': .85} for a, b in ((170, 300), (2320, 2600), (5600, 5880))])
+    S['raceDay'].update(fromM=0, kmToGo=[], look=LOOK, flammeRouge=False, barriers=[{'fromM': 0, 'toM': 332}, {'fromM': 490, 'toM': 612}, {'fromM': 3560, 'toM': 3660}, {'fromM': END - 430, 'toM': END}], paint=[{'fromM': a, 'toM': b, 'perKm': 20, 'words': .85} for a, b in ((170, 300), (2320, 2600), (5600, 5880))])
     for c in S['raceDay']['crowd']: c['lat'] = [7.95, 6.35]      # (behind the kerbs, not in the runners' lane; at the barriers as ever)
     S['raceDay']['crowd'].append({'fromM': 330, 'toM': END - 420, 'perM': .045, 'rows': 1, 'flags': .03, 'orange': .05, 'cheer': .6, 'lat': [8.1, 6.5], 'name': 'Along the drive'})      # (here and there someone stands and cheers)
     i = NY.info; S['boards'] = [i(100, 'Park Circuit', '3 laps · 9.8 km'), i(470, 'Columbus Circle'), i(1330, 'The Mall'), i(2290, 'Cat Hill'), i(3560, 'Engineers’ Gate'), i(5560, 'Harlem Hill'), i(9180, 'Strawberry Fields')]

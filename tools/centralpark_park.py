@@ -157,11 +157,13 @@ def main():
         if len(boats) < 22 and lake.contains(Point(x, y)) and dist(x, y) < 330 and all((x - u) ** 2 + (y - v) ** 2 > 400 for u, v in [xy(b[:2]) for b in boats]): boats.append([*ll(x, y), R2.randrange(360), 16.3])
     ring = Polygon([xy(q) for q in D['outline']]).buffer(0).simplify(7); edge = {'ring': [ll(x, y) for x, y in list(ring.exterior.coords)[:-1]], 'gates': [g['at'] for g in D['gates']]}
     from centralpark.sights import BARE
-    bare = [(*xy((la, lo)), r) for la, lo, r in BARE]; kept = []
-    for k, w in W:      # (a path stops where the ground was cut away for a view)
+    bare = [(*xy((la, lo)), r) for la, lo, r in BARE]; kept = []; wet2 = [Area(p['ring']) for p in D['pools']]
+    dense = lambda w: [w[0]] + [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for a, b in zip(w, w[1:]) for n in [max(1, round(math.dist(xy(a), xy(b)) / 5))] for i in range(1, n + 1)]
+    crosses = lambda w: any(a.has(*xy(q)) for q in dense(w) for a in wet2)      # (nor does it run on over the water)
+    for k, w in ((k, [(round(a, 6), round(b, 6)) for a, b in dense(w)] if crosses(w) else w) for k, w in W):      # (a path stops where the ground was cut away for a view)
         run = []
         for q in [*w, None]:
-            if q is not None and not any(math.dist(xy(q), (x, y)) < r for x, y, r in bare): run.append(q); continue
+            if q is not None and not any(math.dist(xy(q), (x, y)) < r for x, y, r in bare) and not any(a.has(*xy(q)) for a in wet2): run.append(q); continue
             if len(run) > 1: kept.append([k, run])
             run = []
     W = kept

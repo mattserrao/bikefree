@@ -1,4 +1,4 @@
-// Geese on the water that go up together as the rider comes, gather into a V and fly off along the shore. [central park treatment, 24 Dec 2026]
+// Geese on the water that go up together as the rider comes, gather into a V and cross the road ahead of him. [central park treatment, 24 Dec 2026]
 //
 //   scene "skein": [{ "atM", "side", "lat": m from the road's middle, "waterM": the water's height above the sea, "count": 34, "spreadM": 30, "riseM": how near he may come, 95, "size": how much larger than life, 1.8 }]
 //   const S = new Skein(parent, list, { frameAt, index, dist, low })      S.tick(dt, camera) · S.dispose()
@@ -9,8 +9,8 @@ const ease = (k) => { const t = Math.max(0, Math.min(1, k)); return t * t * t * 
 /** where a bird is t seconds after the flock went up, in metres along the road from where it sat, out from its own water, and up; flap 0–1        pure */
 export function place(b, t) {
   const u = t - b.wait; if (u <= 0) return { a: b.a + Math.sin(t * .11 + b.k * 9) * .5, l: b.l, y: 0, flap: 0 };
-  const run = Math.min(u, 1.6), go = ease(u / 11), v = 3.1 * run + Math.max(0, u - 1.6) * 7.4;      // (they run on the water first, then fly at 27 km/h: a rider keeps up with them)
-  return { a: b.a * (1 - go) + b.va * go + v, l: b.l * (1 - go) + b.vl * go - go * 14, y: ease((u - 1.1) / 9) * (15 + b.k * 1.6) + Math.max(0, u - 9) * .55 + Math.sin(u * 1.1 + b.k * 8) * .35 * go, flap: 1 };
+  const run = Math.min(u, 1.6), go = ease(u / 11), v = 3.1 * run + Math.max(0, u - 1.6) * 8.6;      // (they run on the water first, then fly at 31 km/h, slowly in over the road ahead of the rider)
+  return { a: b.a * (1 - go) + b.va * go + v, l: b.l * (1 - go) + b.vl * go - go * 12 - Math.max(0, u - 9) * 2.6, y: ease((u - 1.1) / 9) * (13 + b.k * 1.6) + Math.max(0, u - 9) * .9 + Math.sin(u * 1.1 + b.k * 8) * .35 * go, flap: 1 };
 }
 /** the flock's own V: the first bird leads, the rest fall back to both sides by turns        pure */
 export function wedge(i, gap = 3.1) { const n = Math.ceil(i / 2), s = i % 2 ? 1 : -1; return { va: 26 - n * gap, vl: s * n * gap * .62 * (s > 0 ? 1 : .8) }; }

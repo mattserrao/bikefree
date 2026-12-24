@@ -194,16 +194,18 @@ def ballfield(far):
 
 
 def stillhunt(far):
-    """The bronze cat that gave Cat Hill its name, crouched on its rock above the road. Its nose −z."""
-    m = M(7); C, D = '#3f4a40', '#5f7263'; s = (12, 8, 6)[far]; y = 0; Q = math.pi / 2
-    ellipsoid(m, (0, y + 1.02, .35), (1.80, .46, .50), C, s, yaw=Q, pitch=.07, top=D); ellipsoid(m, (0, y + 1.06, 1.60), (.74, .62, .60), C, s, yaw=Q, top=D); ellipsoid(m, (0, y + 1.10, -1.05), (.78, .52, .52), C, s, yaw=Q, top=D)
-    ellipsoid(m, (0, y + 1.30, -1.78), (.55, .36, .34), C, s, yaw=Q, pitch=-.1, top=D); ellipsoid(m, (0, y + 1.36, -2.22), (.46, .40, .42), C, s, yaw=Q, top=D); ellipsoid(m, (0, y + 1.22, -2.60), (.24, .20, .24), C, s, yaw=Q)
+    """The bronze cat that gave Cat Hill its name: long and low, one paw forward, tail trailing. Its nose −z."""
+    m = M(7); C, D = '#77866a', '#a9b592'; s = (14, 9, 6)[far]; Q = math.pi / 2; e = lambda c, r, pitch=0., col=C: ellipsoid(m, c, r, col, s, yaw=Q, pitch=pitch, top=D)
+    e((0, .98, .55), (1.75, .34, .36)); e((0, 1.10, 1.85), (.72, .48, .46), -.15); e((0, 1.16, -.95), (.66, .46, .42), .1); e((0, 1.22, -1.75), (.62, .25, .24), .12)      # belly, haunches, shoulders, neck
+    e((0, 1.40, -2.42), (.36, .28, .29)); e((0, 1.30, -2.74), (.20, .13, .17)); m.box(0, 1.31, -2.93, .12, .07, .05, '#3c463a')
     for g in (-1, 1):
-        ellipsoid(m, (g * .26, y + 1.74, -2.12), (.13, .17, .08), C, 6); ellipsoid(m, (g * .50, y + .58, 1.55), (.62, .60, .28), C, s, yaw=Q, top=D); m.rod((g * .52, y + .28, 1.6), (g * .55, y + .12, .85), .20, .15, 7, C); ellipsoid(m, (g * .55, y + .12, .65), (.34, .14, .19), C, 7, yaw=Q)
-        m.rod((g * .46, y + .95, -1.05), (g * .50, y + .30, -1.35), .25, .17, 7, C); m.rod((g * .50, y + .30, -1.35), (g * .50, y + .12, -2.0), .17, .14, 7, C); ellipsoid(m, (g * .50, y + .12, -2.15), (.32, .14, .19), C, 7, yaw=Q)
-    P = [(0, 1.05, 2.15), (.25, .62, 2.75), (.55, .30, 3.2), (.85, .30, 3.55), (1.05, .55, 3.7)]
-    for a, b in zip(P, P[1:]): m.rod((a[0], y + a[1], a[2]), (b[0], y + b[1], b[2]), .13, .11, 6, C)
-    return m
+        ellipsoid(m, (g * .19, 1.67, -2.36), (.09, .13, .05), C, 7, top=D); m.box(g * .13, 1.42, -2.68, .07, .05, .04, '#e0b04a')
+        f = -.55 if g > 0 else .35      # (one foreleg reaching, one drawn back)
+        m.rod((g * .30, 1.05, -1.05), (g * .33, .58, -1.05 + f * .55), .19, .12, 8, C); m.rod((g * .33, .58, -1.05 + f * .55), (g * .33, .10, -1.10 + f * 1.15), .12, .09, 8, C); e((g * .33, .08, -1.24 + f * 1.15), (.25, .09, .13))
+        m.rod((g * .30, 1.02, 1.95), (g * .36, .62, 1.45), .24, .15, 8, C); m.rod((g * .36, .62, 1.45), (g * .36, .34, 2.05), .14, .09, 8, C); m.rod((g * .36, .34, 2.05), (g * .36, .08, 1.80), .09, .09, 7, C); e((g * .36, .08, 1.62), (.26, .09, .13))
+    P = [(0, 1.18, 2.45), (.06, .88, 3.0), (.14, .52, 3.5), (.24, .34, 4.05), (.34, .42, 4.5), (.38, .66, 4.72)]
+    for a, b in zip(P, P[1:]): m.rod(a, b, .10, .09, 8, C)
+    ellipsoid(m, P[-1], (.12, .12, .12), C, 8); return m
 
 
 def sailboat(seed, sail, stripe):
@@ -283,12 +285,30 @@ def goal(far):
     return m
 
 
+def metwall(L, H, seed):
+    """The museum's park side dressed: bays between pilasters, tall round-headed windows with the galleries lit behind them, a cornice, long banners. Along x, its face −z."""
+    def f(far):
+        m = M(seed); n = max(3, round(L / 6.8)); w = L / n; ST, LT, DK = '#d8cbb0', '#e8ddc4', '#b3a383'; k = (9, 6, 3)[far]; COL = ('#a8322b', '#2f4f7a', '#c08a2e')
+        m.box(0, -3, .35, L, H + 3, .5, ST); m.box(0, -3, -.05, L + .5, 4.4, .7, DK); m.box(0, 1.4, -.10, L + .6, .3, .85, LT); m.box(0, H - .4, -.15, L + .8, .55, 1.0, LT); m.box(0, H - 1.6, .0, L + .4, .35, .55, LT); m.box(0, H + .15, .1, L + .3, .9, .5, ST)
+        for i in range(n + 1): x = -L / 2 + i * w; m.box(x, 1.7, -.02, 1.05, H - 3.3, .55, LT); m.box(x, H - 2.3, -.08, 1.35, .7, .7, LT); m.box(x, 1.4, -.08, 1.35, .7, .7, LT)
+        for i in range(n):
+            x = -L / 2 + (i + .5) * w; r = min(1.55, w * .24); y0, y1 = 3.0, H - 3.4 - r
+            if i % 3 == 1 and far < 2:      # a banner in place of a window
+                c = COL[(i // 3) % 3]; m.quad((x + 1.2, 3.2, -.06), (x - 1.2, 3.2, -.06), (x - 1.2, H - 2.7, -.06), (x + 1.2, H - 2.7, -.06), c); m.quad((x + .8, y0 + 3, -.09), (x - .8, y0 + 3, -.09), (x - .8, y0 + 3.5, -.09), (x + .8, y0 + 3.5, -.09), '#efe6d2'); m.ring(x, H - 5.2, -.12, .55, .09, 14, '#efe6d2', sides=4); continue
+            P = [(x + r, y0), (x + r, y1)] + [(x + math.cos(math.pi * j / k) * r, y1 + math.sin(math.pi * j / k) * r) for j in range(1, k + 1)] + [(x - r, y0)]; c = (x, (y0 + y1) / 2, .05)
+            for (a, b), (d, e) in zip(P, P[1:] + P[:1]): m.quad((d, e, .05), (a, b, .05), c, c, '#f0c878' if e > y0 + 1 else '#d9a55a', glow=.42)
+            for (a, b), (d, e) in zip(P, P[1:]): q = 1.16; g = lambda u, v: (x + (u - x) * q, v if v <= y0 else y1 + (v - y1) * q if v > y1 else v, -.10); m.quad(g(d, e), g(a, b), (a, b, -.10), (d, e, -.10), LT, both=True)
+            if far < 2: m.box(x, y0, -.02, .10, y1 + r - y0, .08, '#5b5346'); [m.box(x, y0 + (y1 - y0) * v, -.02, 2 * r, .10, .08, '#5b5346') for v in (.33, .66, 1)]; m.box(x, y0 - .35, -.12, 2 * r + .9, .35, .5, LT)
+        return m
+    return f
+
+
 def pack(m):
     V, N, C = np.array(m.V), np.array(m.N, float), np.array(m.C); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; I = np.array(m.I); return {'position': b64(np.round(V[I] * SCALE).astype('<i2')), 'normal': b64(np.round(N[I] * 127).astype('i1')), 'color': b64(np.clip(C[I], 0, 255).astype('u1')), 'triangles': len(I) // 3}
 
 
 KIT = {'cq_bethesda': bethesda, 'cq_bow': bowbridge, 'cq_wornrockv': vistarock, 'cq_wornrocka': woodcrag(41, 9, 6, 5.4, 3), 'cq_wornrockb': woodcrag(47, 13, 6.5, 7.4, 4), 'cq_wornrockc': woodcrag(53, 6, 5, 3.4, 2), 'cq_wornrocks': lambda far: crag(M(7), 77, 5.2, 4.0, 2.4, 2, far, 2.6, SCHISTL, .12), 'cq_wornrockp': fallrock, 'cq_ballfield': ballfield, 'cq_cat': stillhunt,
-       'cq_sail': sailboat(1, '#f6f2e6', '#b7352c'), 'cq_sailb': sailboat(2, '#f3ead0', '#2f5f96'), 'cq_sailc': sailboat(3, '#fbf8ef', '#d98a2b'), 'cq_poolfall': poolfall, 'cq_cannon': cannon, 'cq_goal': goal}
+       'cq_sail': sailboat(1, '#f6f2e6', '#b7352c'), 'cq_sailb': sailboat(2, '#f3ead0', '#2f5f96'), 'cq_sailc': sailboat(3, '#fbf8ef', '#d98a2b'), 'cq_poolfall': poolfall, 'cq_cannon': cannon, 'cq_goal': goal, 'cq_metwalla': metwall(42, 20.4, 14), 'cq_metwallb': metwall(54, 20.4, 15), 'cq_metwallc': metwall(54, 14.4, 16)}
 PEOPLE = {'cq_bethesda': [[-9.5, .15, -14.5, 20, 's'], [-8.6, .15, -14.9, 150, 's'], [6.5, .15, -16, 175, 's'], [14.5, .15, -6, 90, 's'], [15.3, .15, -5.4, 250, 's'], [-15, .15, 3, 100, 's'], [-3, 7.2, 19.2, 0, 's'], [2, 7.2, 19.2, 0, 's'], [2.9, 7.2, 19.3, 10, 's'], [8, 7.2, 19.2, 0, 's']]}
 STREET = {'rock1': bouldermass(61, 3.4, 2.1, 1.7), 'rock2': bouldermass(62, 1.4, 1.1, .85), 'rock3': bouldermass(63, 2.4, 1.6, 1.25), 'rock4': bouldermass(64, 5.4, 3.0, 2.3), 'rock5': bouldermass(65, 3.0, 1.9, 1.0), 'archwall': parapet}
 

@@ -110,7 +110,7 @@
    "topM": 15,
    "maxDeg": 32,
    "backM": 3,
-   "wideDeg": -7,
+   "wideDeg": -10,
    "easeM": 56,
    "outM": 46
   },
@@ -156,10 +156,10 @@
    "toM": 8560,
    "lat": 40.779303,
    "lon": -73.9688745,
-   "topM": 42,
+   "topM": 56,
    "maxDeg": 26,
    "backM": 3,
-   "wideDeg": -9,
+   "wideDeg": -13,
    "easeM": 56,
    "outM": 46
   },
@@ -172,7 +172,7 @@
    "topM": 7,
    "maxDeg": 38,
    "backM": 3,
-   "wideDeg": -9,
+   "wideDeg": -13,
    "easeM": 60
   }
  ],

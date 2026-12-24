@@ -4,10 +4,15 @@
 def apply(S, api):
     W, END, at, pinned, lanes = (api[k] for k in ('W', 'END', 'at', 'pinned', 'lanes')); P = S['place']; RD = S['raceDay']
     RD['crowd'] = [c for c in RD['crowd'] if c.get('name') != 'Along the drive']      # (owner, 24 Dec: fans at the key places only)
-    S['skein'] = [{'atM': 7600, 'side': 'left', 'lat': 62, 'waterM': 29.4, 'count': 34, 'spreadM': 34, 'riseM': 95}]
+    S['skein'] = [{'atM': 7600, 'side': 'left', 'lat': 50, 'waterM': 29.4, 'count': 40, 'spreadM': 34, 'riseM': 110, 'size': 2.3}]
     S['leafGust'] = [{'fromM': 5600, 'toM': 5960, 'count': 4200, 'colors': ['#d98a2b', '#c4562a', '#e2b440', '#a8472a', '#c98a3a'], 'mps': 6.5}]
     # the bronze cat of Cat Hill, over the road past the crowd
-    m = 2645; at_, look = W.at(m, -14.6), W.head(m) + 128; P += [pinned('cq_cat', *at_, look, clearM=9, y=2.45, scale=1.3), pinned('cq_wornrocks', *at_, look + 20, clearM=9, y=-.2)]
+    m = 2645; at_, look = W.at(m, -13.6), W.head(m) + 112; P += [pinned('cq_cat', *at_, look, clearM=11, y=1.95, scale=1.45), pinned('cq_wornrocks', *at_, look + 90, clearM=9, y=-.75)]
+    S['viewLanes'] += [{'lat': a, 'lon': o, 'widthM': 15} for r in (30, 50, 72) for a, o in [W.at(m + r * .55, -r)]]      # (open sky behind it, seen from the climb)
+    # the museum's bare park side: its own bays, windows and banners (the wall planes: models/nyc/museums.json, turned 29° with the streets)
+    import math
+    la, lo = at['The Metropolitan Museum of Art']; k = math.radians(29); put = lambda a, u, v: P.append(pinned(a, round(la + (math.cos(k) * u + math.sin(k) * v) / 111320, 6), round(lo + (math.sin(k) * u - math.cos(k) * v) / 84300, 6), 299, yAbs=28.7))
+    put('cq_metwalla', -57, 39.5); put('cq_metwallb', 51, 39.7); put('cq_metwallc', 111, 62.4)
     # children's sailboats on the Conservatory Water
     pond = [(2096, 78), (2112, 92), (2130, 84), (2150, 98), (2168, 86), (2120, 106)]
     for i, (m, lat) in enumerate(pond): P.append(pinned(('cq_sail', 'cq_sailb', 'cq_sailc')[i % 3], *W.at(m, lat), 40 + 47 * i, yAbs=12.8, scale=1.15, clearM=2))
@@ -21,3 +26,10 @@ def apply(S, api):
         else: runs.append([sd, m, m])
     S['street']['fences'] += [{'fromM': a - 2, 'toM': b + 2, 'side': sd, 'asset': 'archwall', 'stepM': 2.5, 'least': 2, 'back': .42, 'tight': 1} for sd, a, b in runs]
     for q in S['boards']: q['front'] = True
+    # the crowd: behind the barriers at the line, arms down as often as up; the timed sprint ends without a second FINISH arch
+    for c in RD['crowd']:
+        c['cheer'] = round(c['cheer'] * .66, 2)
+        if c.get('name') in ('Finish', 'Tavern on the Green'): c['lat'] = [8.3, 6.75]
+    S['noGantryM'] = [9500]
+    # no lamp on the camera's side where it turns to the water
+    S['street']['lamps'] = [q for a, b in ((0, 7530), (7800, END)) for q in [{'fromM': a, 'toM': b, 'kind': 'parklamp', 'everyM': 46}]] + [{'fromM': 7530, 'toM': 7800, 'kind': 'parklamp', 'everyM': 46, 'side': 'left'}]
