@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """[sydney treatment, 23 Dec 2026] What stands in Sydney's streets and sails on its harbour, a street kit (helpers: tools/pittsburgh_kit.py, tools/london/kit.py; placed by tools/sydney/life.py). All look out along −z, boats sail along −z.
-  sy_lamp a street's twin lamp, sy_lantern the old quarter's · sy_wall 12 m of the gardens' sandstone wall and railing, sy_gatepost its end · sy_rail 6 m of harbour rail, sy_bollard · sy_para 8 m of the bridge approach's parapet · sy_table tables under a parasol · sy_tub a palm in a tub
+  sy_lamp a street's twin lamp, sy_lantern the old quarter's · sy_wall 12 m of the gardens' sandstone wall and railing, sy_gatepost its end · sy_rail 6 m of harbour rail, sy_bollard · sy_para 8 m of the bridge approach's parapet · sy_table tables under a parasol · sy_tub a palm in a tub, sy_bed blue flowers behind a hedge
   sy_tram, sy_bus · sy_flag · sy_ibis, sy_cockatoo · sy_cannon · sy_ferry, sy_yacht, sy_liner      python3 tools/sydney/street_kit.py      → models/sydney/street.json"""
 import base64, gzip, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -45,6 +45,13 @@ def tub(far):
     for i in range(15 if not far else 7):
         a = i * 2.4 + R.random(); e = R.uniform(.25, 1.0); p0 = np.array([0, 1.45, 0]); d = np.array([math.cos(a), 0, math.sin(a)]); q = [p0 + d * t * 1.15 * (.6 + e * .5) + [0, (1.2 * (1.25 - e) * t - 1.0 * e * t * t) * 1.1, 0] for t in np.linspace(0, 1, 4)]; w = np.array([-d[2], 0, d[0]])
         for j in range(3): b, c = (.05, .13, .09, .01)[j:j + 2]; m.quad(q[j] - w * b, q[j] + w * b, q[j + 1] + w * c, q[j + 1] - w * c, ('#4f7a3a', '#5d8a44', '#436b34')[i % 3], both=True)
+    return m
+
+def bed(far):      # a clipped hedge round blue agapanthus, 5 m of it
+    m = M(19); lx(m, -2.5, 2.5, 0, .22, -.62, .62, '#b5ac9a'); R = np.random.default_rng(9)
+    for z in (-.5, .5): lx(m, -2.42, 2.42, .2, .56, z - .1, z + .1, '#3f6a34')
+    for i in range(70 if not far else 26): x, z, h = R.uniform(-2.3, 2.3), R.uniform(-.34, .34), R.uniform(.35, .6); d = np.array([R.normal() * .22, 0, R.normal() * .22]); w = np.array([.04, 0, .03]); m.quad((x - w[0], .2, z - w[2]), (x + w[0], .2, z + w[2]), (x + d[0] + .01, h, z + d[2]), (x + d[0] - .01, h, z + d[2]), ('#5b8a3c', '#4a7834', '#6f9a48')[i % 3], both=True)
+    for i in range(22 if not far else 11): x, z, h = R.uniform(-2.2, 2.2), R.uniform(-.32, .32), R.uniform(.72, .98); far or m.rod((x, .3, z), (x, h, z), .012, .01, 3, '#6f9a48'); m.ball(x, h, z, R.uniform(.10, .14) * (1.3 if far else 1), ('#5a63c8', '#6f78d8', '#4a52b4', '#eceafa')[min(3, R.integers(7) % 4)], 6 if not far else 4)
     return m
 
 
@@ -113,7 +120,7 @@ def liner(far):      # a white ship at the overseas quay
 def main():
     G = lambda r, k=1.05, c='#ffdca8': {'glow': [r, c, k]}
     for n, f, r, o in (('lamp', lamp, 420, G(17)), ('lantern', lantern, 320, G(13, 1.1, '#ffd08c')), ('wall', wall, 420, {}), ('gatepost', gatepost, 420, {}), ('rail', rail, 340, {}), ('bollard', bollard, 170, {'foot': 1}), ('para', para, 560, {}), ('table', table, 230, {'foot': 1, **G(6, .6, '#ffd08c')}), ('tub', tub, 190, {'foot': 1}),
-                       ('tram', tram, 620, {'foot': 1, **G(9, .5)}), ('bus', bus, 460, {'foot': 1}), ('flag', flag, 620, {}), ('ibis', ibis, 120, {'foot': .7}), ('cockatoo', cockatoo, 120, {}), ('cannon', cannon, 260, {'foot': 1}), ('ferry', ferry, 2400, G(16, .6)), ('yacht', yacht, 2000, {}), ('liner', liner, 5000, {})): keep(f'sy_{n}', f, r, **o)
+                       ('bed', bed, 260, {}), ('tram', tram, 620, {'foot': 1, **G(9, .5)}), ('bus', bus, 460, {'foot': 1}), ('flag', flag, 620, {}), ('ibis', ibis, 120, {'foot': .7}), ('cockatoo', cockatoo, 120, {}), ('cannon', cannon, 260, {'foot': 1}), ('ferry', ferry, 2400, G(16, .6)), ('yacht', yacht, 2000, {}), ('liner', liner, 5000, {})): keep(f'sy_{n}', f, r, **o)
     was = json.load(open(P('models/paris/street.json')))      # (plain things any city has, as Paris drew them: tools/paris/street_kit.py)
     for n in ('hatch', 'sedan', 'suv', 'bikes', 'bench', 'borne'): L.ASSETS[n], L.REACH[n], L.FOOT[n] = was['assets'][n], was['reach'].get(n, 220), was.get('foot', {}).get(n, 1); L.GLOW.update({n: was['glow'][n]} if n in was.get('glow', {}) else {})
     os.makedirs(P('models/sydney'), exist_ok=True); out = P('models/sydney/street.json'); json.dump({'format': 'street-kit-2', 'note': "Sydney's streets and harbour: tools/sydney/street_kit.py", 'assets': L.ASSETS, 'glow': L.GLOW, 'reach': L.REACH, 'foot': L.FOOT}, open(out, 'w'), separators=(',', ':'))

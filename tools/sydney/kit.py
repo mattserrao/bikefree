@@ -65,17 +65,17 @@ def cathedral(far):
     def flank(s):      # one side of nave and choir: buttresses, windows below and above, a parapet
         yaw = 90 if s < 0 else -90      # (−z turned to look out along s)
         def low():
-            for z in np.arange(11.5, 60, 7.2): lancet(m, z * -s, 3.2, 2.1, 6.6, 0, lit(z + s), far)
-            for z in np.arange(83, 99, 7.2): lancet(m, z * -s, 3.2, 2.1, 6.6, 0, lit(z + s), far)
-            for z in [8.2 + 7.2 * i for i in range(8)] + [79.6, 86.8, 94, 99.6]: lx(m, z * -s - .65, z * -s + .65, 0, 9.6, -2.2, 0, SAND); lx(m, z * -s - .65, z * -s + .65, 9.6, 11.2, -1.2, 0, PALE); far or pinnacle(m, z * -s, 11.2, -.7, .9, 4.2, PALE)
-            lx(m, *sorted((8 * -s, 62 * -s)), 11.2, 12.2, -.35, .1, PALE); lx(m, *sorted((79 * -s, 100 * -s)), 11.2, 12.2, -.35, .1, PALE)
+            for z in np.arange(11.5, 60, 7.2): lancet(m, z * s, 3.2, 2.1, 6.6, 0, lit(z + s), far)
+            for z in np.arange(83, 99, 7.2): lancet(m, z * s, 3.2, 2.1, 6.6, 0, lit(z + s), far)
+            for z in [8.2 + 7.2 * i for i in range(8)] + [79.6, 86.8, 94, 99.6]: lx(m, z * s - .65, z * s + .65, 0, 9.6, -2.2, 0, SAND); lx(m, z * s - .65, z * s + .65, 9.6, 11.2, -1.2, 0, PALE); far or pinnacle(m, z * s, 11.2, -.7, .9, 4.2, PALE)
+            lx(m, *sorted((8 * s, 62 * s)), 11.2, 12.2, -.35, .1, PALE); lx(m, *sorted((79 * s, 100 * s)), 11.2, 12.2, -.35, .1, PALE)
         def high():
-            for z in np.arange(11.5, 60, 7.2): [lancet(m, z * -s + q, 16.6, 1.3, 5.0, 0, lit(z * 1.7 + q), far) for q in (-1.05, 1.05)]
-            for z in np.arange(83, 99, 7.2): [lancet(m, z * -s + q, 16.6, 1.3, 5.0, 0, lit(z * 1.7 + q), far) for q in (-1.05, 1.05)]
-            for z in [8.2 + 7.2 * i for i in range(8)] + [79.6, 86.8, 94]: lx(m, z * -s - .4, z * -s + .4, 15, 23.2, -.7, 0, PALE)
-            lx(m, *sorted((4 * -s, 104 * -s)), 23.1, 24.3, -.5, .3, PALE)
+            for z in np.arange(11.5, 60, 7.2): [lancet(m, z * s + q, 16.6, 1.3, 5.0, 0, lit(z * 1.7 + q), far) for q in (-1.05, 1.05)]
+            for z in np.arange(83, 99, 7.2): [lancet(m, z * s + q, 16.6, 1.3, 5.0, 0, lit(z * 1.7 + q), far) for q in (-1.05, 1.05)]
+            for z in [8.2 + 7.2 * i for i in range(8)] + [79.6, 86.8, 94]: lx(m, z * s - .4, z * s + .4, 15, 23.2, -.7, 0, PALE)
+            lx(m, *sorted((4 * s, 104 * s)), 23.1, 24.3, -.5, .3, PALE)
         def wing():
-            rose(m, 70.5 * -s, 18.2, 3.5, 0, far); [lancet(m, 70.5 * -s + q, 5.4, 1.9, 7.6, 0, .6, far) for q in (-3.6, 0, 3.6)]; [(lx(m, 70.5 * -s + q - .8, 70.5 * -s + q + .8, 0, 23.5, -1.4, 0, SAND), pinnacle(m, 70.5 * -s + q, 23.5, -.5, 1.4, 6, PALE)) for q in (-8, 8)]
+            rose(m, 70.5 * s, 18.2, 3.5, 0, far); [lancet(m, 70.5 * s + q, 5.4, 1.9, 7.6, 0, .6, far) for q in (-3.6, 0, 3.6)]; [(lx(m, 70.5 * s + q - .8, 70.5 * s + q + .8, 0, 23.5, -1.4, 0, SAND), pinnacle(m, 70.5 * s + q, 23.5, -.5, 1.4, 6, PALE)) for q in (-8, 8)]
         face(m, 0, yaw, s * 15.8, 0, low); face(m, 0, yaw, s * 8.6, 0, high); face(m, 0, yaw, s * 22.5, 0, wing)
     flank(-1); flank(1)
     # the crossing's tower

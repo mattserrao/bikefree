@@ -10,6 +10,9 @@ PIERS = [(-752, -306), (-654, -318), (-556, -350), (-466, -424)]      # the fing
 QUAY = [-196, -150, -104, -58, -12]      # the ferry wharves' middles (x)
 QUAY_Z = 196
 
+_f = np.array(M.off(CATH['s'], CATH['lat'])); _n = np.array(CATH['look']) / np.hypot(*CATH['look'])
+CLEAR = [(*M.ll(*p)[:2], r) for p, r in ((_f + _n * 25, 34), (_f + _n * 62, 34), (_f - _n * 20, 34), (_f - _n * 70, 40), ((288, -274), 150), ((190, -110), 70), ((215, 0), 60), (M.off(4262, 36), 24))]      # no wild tree here: before the cathedral, round the Opera House and the finish
+
 
 def apply(S, api):
     T, CB, A = S['street'], S['cityBlocks'], S['avenue']; items, movers = T['items'], T['movers']; T['kits'].append('models/sydney/sights.json')

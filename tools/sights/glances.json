@@ -961,8 +961,8 @@
     "lat": -33.8545708,
     "lon": 151.2124865,
     "topM": 150,
-    "maxDeg": 48,
-    "backM": 4,
+    "maxDeg": 30,
+    "backM": 0,
     "wideDeg": 6,
     "easeM": 60
    }

@@ -19,8 +19,9 @@ def kit(W, H, floors, **meta):
 
 
 def back(m, n0, d):
-    """what was built since n0 stands d metres behind the front line"""
-    for i in range(n0, len(m.f)): q = m.f[i]; m.f[i] = ([p - Vector((0, d, 0)) for p in q[0]], *q[1:])
+    """what was built since n0 stands d metres behind the front line; under the verandahs the painted wall keeps more of its light than the baked shade would leave it (a white ceiling, a lamp at the door)"""
+    for i in range(n0, len(m.f)):
+        q = m.f[i]; lift = q[1].y > .9 and all(-.6 < p.y < .2 for p in q[0]) and max(p.z for p in q[0]) < 7.8 and q[5] == 0; m.f[i] = ([p - Vector((0, d, 0)) for p in q[0]], *q[1:7], q[7] * (1.75 if lift else 1), q[8])
 
 
 def tin(m, x0, x1, y0, z0, y1, z1, col=TIN, under='#cfc6b2'):
@@ -62,22 +63,23 @@ def terrasse(m):
     """three painted houses in a row, each two windows wide, verandahs of iron lace on both floors"""
     n, w, H, D, dp, F2 = 3, 5.6, 8.2, 11, 1.75, 3.75; W = n * w; tint = ('#ffffff', '#efe6d4', '#f4f2ec'); k0 = len(m.f); G, F = [], []
     for i in range(n): x = -W / 2 + w * (i + .5); G += [O(x - 1.35, .42, 1.15, 2.75, d=.26), O(x + 1.2, .95, 1.5, 2.1, d=.24)]; F += [O(x - 1.3, F2 + .12, 1.15, 2.6, d=.24), O(x + 1.3, F2 + .12, 1.15, 2.6, d=.24)]
-    body(m, W, H, D, G + F, W_, PL, 1)
+    body(m, W, H, D, G + F, W_, IR, 1)
     for i in range(n):
         x = -W / 2 + w * (i + .5); t = tint[i]
         if i: m.box(x - w / 2, x + w / 2, -.005, .012, .3, H - .3, t, PL, skip='budlr') if False else None
-        d, v = G[2 * i], G[2 * i + 1]; door(m, d, 0, W_, False, True, 2); surround(m, v, 0, .13, .06, CREAM); sash(m, v, lit=.75 if i != 1 else 0); surround(m, d, 0, .12, .05, CREAM, sill=False)
+        d, v = G[2 * i], G[2 * i + 1]; door(m, d, 0, W_, False, True, 2); surround(m, v, 0, .13, .06, CREAM); sash(m, v, lit=.7 if i != 1 else 0); surround(m, d, 0, .12, .05, CREAM, sill=False)
         for o in F[2 * i:2 * i + 2]: surround(m, o, 0, .12, .05, CREAM, sill=False); sash(m, o, lit=.7 if m.r.random() < .45 else 0)
         m.box(d.x0 - .1, d.x1 + .1, 0, .45, 0, .2, '#a89a80', GR, skip='bu'); m.box(d.x0 - .1, d.x1 + .1, 0, .8, 0, .06, '#a89a80', GR, skip='bu')
+    for i in range(n): lamp(m, -W / 2 + w * (i + .5) - .35, 2.75, .45)
     # the parapet: a moulded cornice, a panel over each house with its own small pediment, urns
-    m.box(-W / 2 - .02, W / 2 + .02, 0, .3, H - .28, H, CREAM, GR, skip='b'); m.box(-W / 2, W / 2, -.24, .05, H, H + .95, W_, PL, paint=1, skip='u'); m.box(-W / 2, W / 2, -.28, .13, H + .95, H + 1.07, CREAM, GR); m.face([(-W / 2, 0, H + .1), (W / 2, 0, H + .1), (W / 2, -D, H + .1), (-W / 2, -D, H + .1)], (0, 0, 1), '#83807a', ZN)
+    m.box(-W / 2 - .02, W / 2 + .02, 0, .3, H - .28, H, CREAM, GR, skip='b'); m.box(-W / 2, W / 2, -.24, .05, H, H + .95, W_, IR, paint=1, skip='u'); m.box(-W / 2, W / 2, -.28, .13, H + .95, H + 1.07, CREAM, GR); m.face([(-W / 2, 0, H + .1), (W / 2, 0, H + .1), (W / 2, -D, H + .1), (-W / 2, -D, H + .1)], (0, 0, 1), '#83807a', ZN)
     for i in range(n):
         x = -W / 2 + w * (i + .5); A = T.arc(2.1, .62, 8 if m.l == 0 else 4); m.face([(x - 1.05, .07, H + 1.05), *[(x + a, .07, H + 1.12 + b) for a, b in A], (x + 1.05, .07, H + 1.05)], (0, 1, 0), CREAM, GR); m.face([(x - 1.05, -.2, H + 1.05), *[(x + a, -.2, H + 1.12 + b) for a, b in A], (x + 1.05, -.2, H + 1.05)], (0, -1, 0), CREAM, GR)
         for (a, b), (c, e) in zip(A, A[1:]): m.l < 2 and m.face([(x + a, .07, H + 1.12 + b), (x + c, .07, H + 1.12 + e), (x + c, -.2, H + 1.12 + e), (x + a, -.2, H + 1.12 + b)], (0, 0, 1), CREAM, GR)
         stack(m, x + w / 2 - .7, -4.5, H + .3)
     for i in range(n + 1): x = -W / 2 + w * i; x = max(-W / 2 + .17, min(W / 2 - .17, x)); m.box(x - .17, x + .17, -.3, .16, H, H + 1.3, CREAM, GR, skip='u'); urn(m, x, -.07, H + 1.3)
     # verandahs between fins of wall
-    for i in range(n + 1): x = -W / 2 + w * i; x = max(-W / 2 + .13, min(W / 2 - .13, x)); m.box(x - .13, x + .13, 0, dp - .12, -.4, 7.15, W_, PL, skip='bu', paint=1); m.box(x - .19, x + .19, dp - .34, dp - .04, 0, .5, CREAM, GR, skip='bu') if m.l < 2 else None; m.box(x - .2, x + .2, dp - .36, dp - .02, 3.1, 3.5, CREAM, GR, skip='b') if m.l == 0 else None; m.box(x - .2, x + .2, dp - .36, dp - .02, 6.75, 7.2, CREAM, GR, skip='b') if m.l == 0 else None
+    for i in range(n + 1): x = -W / 2 + w * i; x = max(-W / 2 + .13, min(W / 2 - .13, x)); m.box(x - .13, x + .13, 0, dp - .12, -.4, 7.15, W_, IR, skip='bu', paint=1); m.box(x - .19, x + .19, dp - .34, dp - .04, 0, .5, CREAM, GR, skip='bu') if m.l < 2 else None; m.box(x - .2, x + .2, dp - .36, dp - .02, 3.1, 3.5, CREAM, GR, skip='b') if m.l == 0 else None; m.box(x - .2, x + .2, dp - .36, dp - .02, 6.75, 7.2, CREAM, GR, skip='b') if m.l == 0 else None
     m.box(-W / 2, W / 2, 0, dp, F2 - .24, F2, '#d9cfba', WD, skip='b'); m.box(-W / 2, W / 2, dp - .1, dp, F2 - .3, F2 + .03, W_, WD, skip='b', paint=2)
     for i in range(n):
         a, b = -W / 2 + w * i + .13, -W / 2 + w * (i + 1) - .13
@@ -94,10 +96,11 @@ def terrasse3(m):
     """two tall houses of the 1880s: three floors, a balcony at the first, a cornice, dormers in a slate roof"""
     n, w, H, D, dp = 2, 6.2, 11.6, 12, 1.5; W = n * w; k0 = len(m.f); G, F = [], []
     for i in range(n): x = -W / 2 + w * (i + .5); G += [O(x - 1.6, .4, 1.2, 2.95, .6, d=.3), O(x + 1.1, .95, 2.1, 2.4, .5, d=.24)]; F += rows((x - 1.5, x + .1, x + 1.7), 4.3, 1.0, 2.5, rise=.5, d=.24) + rows((x - 1.5, x + .1, x + 1.7), 8.05, .95, 2.0, d=.22)
-    body(m, W, H, D, G + F, W_, PL, 1, ground=(3.95, W_, GR, 1))
-    for i, o in enumerate(G): surround(m, o, 0, .16, .07, CREAM, sill=i % 2 == 1, key=True); door(m, o, 0, W_, False, True, 2) if i % 2 == 0 else glazing(m, o, 0, '#efe9da', 2, 3, .75)
+    body(m, W, H, D, G + F, W_, IR, 1)
+    for i, o in enumerate(G): surround(m, o, 0, .16, .07, CREAM, sill=i % 2 == 1, key=True); door(m, o, 0, W_, False, True, 2) if i % 2 == 0 else glazing(m, o, 0, '#efe9da', 2, 3, .7)
     for o in F: surround(m, o, 0, .13, .06, CREAM, key=o.rise > 0); sash(m, o)
     for i in range(n): d = G[2 * i]; m.box(d.x0 - .15, d.x1 + .15, 0, .9, -.3, .13, '#a89a80', GR, skip='bu'); m.box(d.x0 - .15, d.x1 + .15, 0, .55, .13, .27, '#a89a80', GR, skip='bu')
+    [lamp(m, -W / 2 + w * (i + .5) - .7, 2.9, .5) for i in range(n)]
     course(m, W, 7.45, .26, .16, CREAM); m.box(-W / 2 - .02, W / 2 + .02, 0, .42, H - .34, H, CREAM, GR, skip='b'); m.l == 0 and [m.box(x - .07, x + .07, 0, .32, H - .62, H - .34, CREAM, GR, skip='bt') for x in [-W / 2 + .35 + .62 * i for i in range(int((W - .4) / .62))]]
     m.box(-W / 2, W / 2, 0, dp, 3.95, 4.15, CREAM, GR, skip='b'); m.l < 2 and [m.box(x - .1, x + .1, 0, dp - .2, 3.45, 3.95, CREAM, GR, skip='bt') for x in [-W / 2 + .3 + (W - .6) * i / 4 for i in range(5)]]
     ironrail(m, -W / 2 + .05, W / 2 - .05, dp - .07, 4.15, 1.0); [m.box(x - .05, x + .05, 0, dp - .04, 4.15, 5.2, W_, IR, skip='b', paint=2) for x in (-W / 2 + .06, 0, W / 2 - .06)]
@@ -106,8 +109,8 @@ def terrasse3(m):
     tin(m, -W / 2, W / 2, dp + .06, 7.05, 0, 7.45)
     # a slate roof with two dormers, a wall of brick at each end
     R = H + 2.7; m.face([(-W / 2, 0, H), (W / 2, 0, H), (W / 2, -4.2, R), (-W / 2, -4.2, R)], (0, .6, 1), '#6d7278', SL); m.face([(-W / 2, -4.2, R), (W / 2, -4.2, R), (W / 2, -D, H), (-W / 2, -D, H)], (0, -.5, 1), '#6d7278', SL)
-    for x, s in ((-W / 2, -1), (W / 2, 1)): m.face([(x, 0, H), (x, -4.2, R), (x, -D, H)], (s, 0, 0), W_, PL, 1); m.box(x - s * .3, x, -.2, .1, H, H + .9, W_, PL, paint=1)
-    for i in range(n): x = -W / 2 + w * (i + .5); m.box(x - .75, x + .75, -2.6, -.75, H + .35, H + 2.0, W_, PL, skip='bu', paint=1); m.face([(x - .5, -.74, H + .7), (x + .5, -.74, H + .7), (x + .5, -.74, H + 1.8), (x - .5, -.74, H + 1.8)], (0, 1, 0), GLASS, IR, 0, 1, .6 if i else 0); m.face([(x - .95, -.6, H + 1.95), (x, -.6, H + 2.6), (x, -3.6, H + 2.6), (x - .95, -2.9, H + 1.95)], (-.5, 0, 1), '#6d7278', SL); m.face([(x + .95, -.6, H + 1.95), (x, -.6, H + 2.6), (x, -3.6, H + 2.6), (x + .95, -2.9, H + 1.95)], (.5, 0, 1), '#6d7278', SL); m.face([(x - .85, -.72, H + 1.98), (x + .85, -.72, H + 1.98), (x, -.72, H + 2.55)], (0, 1, 0), CREAM, WD)
+    for x, s in ((-W / 2, -1), (W / 2, 1)): m.face([(x, 0, H), (x, -4.2, R), (x, -D, H)], (s, 0, 0), W_, IR, 1); m.box(x - s * .3, x, -.2, .1, H, H + .9, W_, IR, paint=1)
+    for i in range(n): x = -W / 2 + w * (i + .5); m.box(x - .75, x + .75, -2.6, -.75, H + .35, H + 2.0, W_, IR, skip='bu', paint=1); m.face([(x - .5, -.74, H + .7), (x + .5, -.74, H + .7), (x + .5, -.74, H + 1.8), (x - .5, -.74, H + 1.8)], (0, 1, 0), GLASS, IR, 0, 1, .6 if i else 0); m.face([(x - .95, -.6, H + 1.95), (x, -.6, H + 2.6), (x, -3.6, H + 2.6), (x - .95, -2.9, H + 1.95)], (-.5, 0, 1), '#6d7278', SL); m.face([(x + .95, -.6, H + 1.95), (x, -.6, H + 2.6), (x, -3.6, H + 2.6), (x + .95, -2.9, H + 1.95)], (.5, 0, 1), '#6d7278', SL); m.face([(x - .85, -.72, H + 1.98), (x + .85, -.72, H + 1.98), (x, -.72, H + 2.55)], (0, 1, 0), CREAM, WD)
     [stack(m, x, -4.2, R - .1, 1.1) for x in (0, W / 2 - .65)]; back(m, k0, dp)
 
 
@@ -116,7 +119,7 @@ def cottage(m):
     """a sandstone cottage of the 1820s: five plain openings, a tin hip, two brick stacks, a lantern by the door"""
     W, H, D = 9.6, 6.0, 8.5; G = [O(-3.1, .95, 1.15, 1.75, d=.34), O(0, .28, 1.15, 2.45, d=.38), O(3.1, .95, 1.15, 1.75, d=.34)]; F = rows((-3.1, 0, 3.1), 3.75, 1.05, 1.5, d=.32)
     body(m, W, H, D, G + F, '#d6bb8c', GR, 0); door(m, G[1], 0, W_, False, True, 2); surround(m, G[1], 0, .2, .07, SAND, sill=False)
-    for o in G[::2] + F: surround(m, o, 0, .17, .04, SAND); sash(m, o, lit=.8 if m.r.random() < .5 else 0); m.l < 2 and [m.box(o.x + s * (o.w / 2 + .38) - .3, o.x + s * (o.w / 2 + .38) + .3, .02, .07, o.z, o.z1, W_, WD, skip='b', paint=2) for s in (-1, 1)]
+    for o in G[::2] + F: surround(m, o, 0, .17, .04, SAND); sash(m, o, lit=.7 if m.r.random() < .5 else 0); m.l < 2 and [m.box(o.x + s * (o.w / 2 + .38) - .3, o.x + s * (o.w / 2 + .38) + .3, .02, .07, o.z, o.z1, W_, WD, skip='b', paint=2) for s in (-1, 1)]
     m.box(-.9, .9, 0, .5, -.3, .14, '#a89a80', GR, skip='bu'); m.l < 2 and [m.box(s * (W / 2 - .2) - .2, s * (W / 2 - .2) + .2, 0, .05, .3 + j * .62, .62 + j * .62, SAND, GR, skip='b') for s in (-1, 1) for j in range(9)]
     e, z, r = .42, H, H + 2.2; a = (-W / 2 - e, e, z); b = (W / 2 + e, e, z); c = (W / 2 + e, -D - e, z); d = (-W / 2 - e, -D - e, z); p = (-W / 2 + 3.6, -D / 2, r); q = (W / 2 - 3.6, -D / 2, r)
     for P, n in (([a, b, q, p], (0, 1, 1)), ([c, d, p, q], (0, -1, 1)), ([b, c, q], (1, 0, 1)), ([d, a, p], (-1, 0, 1))): m.face(P, n, '#8a5a4a', ZN)
@@ -128,7 +131,7 @@ def bond(m):
     """a bond store: rough sandstone, deep arched windows, in the middle a loading door on every floor under the hoist"""
     W, H, D = 14.6, 15.6, 13; X = (-5.3, -2.75, 2.75, 5.3); G = [O(x, .5, 1.7, 2.9, .6, d=.5) for x in X] + [O(0, .1, 2.5, 3.5, .8, d=.7)]; F = [O(x, 4.95 + 3.6 * f, 1.35, 2.15, .4, d=.45) for f in range(3) for x in X]; L = [O(0, 4.65 + 3.6 * f, 1.9, 2.55, .3, d=.4) for f in range(3)]
     body(m, W, H, D, G + F + L, '#cfae7c', GR, 0, ground=(4.1, '#b89768', GR, 0))
-    for i, o in enumerate(G): surround(m, o, 0, .26, .06, SAND, sill=i < 4, key=True); glazing(m, o, 0, '#3a2c22' if i < 4 else '#2c3a34', 2, 2, .85, False)
+    for i, o in enumerate(G): surround(m, o, 0, .26, .06, SAND, sill=i < 4, key=True); glazing(m, o, 0, '#3a2c22' if i < 4 else '#2c3a34', 2, 2, .7, False)
     for o in F: surround(m, o, 0, .16, .05, SAND); sash(m, o, frame='#e6dcc6')
     for o in L:
         y = -o.d + .03; [m.box(o.x + (s - 1) * o.w / 2 + .03, o.x + s * o.w / 2 - .03, y, y + .07, o.z, o.z1 - .28, W_, WD, skip='b', paint=2) for s in (0, 1)]; m.face([(o.x0, y, o.z), (o.x1, y, o.z), (o.x1, y, o.z1), (o.x0, y, o.z1)], (0, 1, 0), '#ffffff', WD, 2); m.box(o.x0 - .2, o.x1 + .2, 0, .35, o.z - .16, o.z, '#8a7a5e', GR, skip='b')
@@ -146,7 +149,7 @@ def gables(m):
     n, w, H, D = 3, 5.4, 8.2, 12; W = n * w; G, F = [], []
     for i in range(n): x = -W / 2 + w * (i + .5); G += [O(x, .1, 2.5, 3.1, .7, d=.5)]; F += [O(x, 4.35, 1.6, 2.4, .35, d=.36), O(x - 1.75, 4.75, .8, 1.5, .25, d=.3), O(x + 1.75, 4.75, .8, 1.5, .25, d=.3)]
     body(m, W, H, D, G + F, BRK, BR, 0, ground=(3.75, '#cbac7c', GR, 0))
-    for o in G: surround(m, o, 0, .26, .06, SAND, sill=False, key=True); glazing(m, o, 0, '#2c3a34', 2, 3, .9, False)
+    for o in G: surround(m, o, 0, .26, .06, SAND, sill=False, key=True); glazing(m, o, 0, '#2c3a34', 2, 3, .7, False)
     for i, o in enumerate(F):
         surround(m, o, 0, .15, .05, SAND, key=i % 3 == 0)
         if i % 3: sash(m, o)
@@ -155,7 +158,7 @@ def gables(m):
     for i in range(n):
         x = -W / 2 + w * (i + .5); R = H + 4.3; m.face([(x - w / 2, 0, H), (x + w / 2, 0, H), (x, 0, R)], (0, 1, 0), BRK, BR); m.face([(x - w / 2, -D, H), (x + w / 2, -D, H), (x, -D, R)], (0, -1, 0), BRK, BR)
         for s in (-1, 1): m.face([(x + s * w / 2, 0, H), (x, 0, R), (x, -D, R), (x + s * w / 2, -D, H)], (s, 0, 1), '#6f6a66', SL); m.box(0, 0, 0, 0, 0, 0, SAND, GR) if False else m.face([(x + s * (w / 2 + .02), .14, H - .05), (x, .14, R + .1), (x, .14, R + .42), (x + s * (w / 2 + .02), .14, H + .3)], (0, 1, 0), SAND, GR); m.face([(x + s * (w / 2 + .02), .14, H + .3), (x, .14, R + .42), (x, -.3, R + .42), (x + s * (w / 2 + .02), -.3, H + .3)], (s, 0, 1), SAND, GR)
-        o = O(x, H + .55, 1.1, 1.7, .55, d=.02); m.face([(o.x0, .02, o.z), (o.x1, .02, o.z), *[(a, .02, z) for a, z in reversed(o.top(8 if m.l == 0 else 4))]], (0, 1, 0), GLASS, IR, 0, 1, .75 if i == 1 else 0); surround(m, o, 0, .16, .07, SAND, key=True)
+        o = O(x, H + .55, 1.1, 1.7, .55, d=.02); m.face([(o.x0, .02, o.z), (o.x1, .02, o.z), *[(a, .02, z) for a, z in reversed(o.top(8 if m.l == 0 else 4))]], (0, 1, 0), GLASS, IR, 0, 1, .7 if i == 1 else 0); surround(m, o, 0, .16, .07, SAND, key=True)
         if m.l == 0: m.box(x - .09, x + .09, 0, 1.2, R - 1.55, R - 1.35, '#4a3a2c', WD, skip='b'); m.bar((x, 1.05, R - 1.55), (x, 1.05, R - 3.4), .02, '#7a6a4a', 3); [m.box(o.x + q - .02, o.x + q + .02, .02, .05, o.z, o.z1 - .1, '#e6dcc6', WD, skip='b') for q in (-.18, .18)]
     for i in range(n + 1): x = max(-W / 2 + .3, min(W / 2 - .3, -W / 2 + w * i)); m.l < 2 and m.box(x - .3, x + .3, 0, .16, 3.95, H + .3, '#7d4c3f', BR, skip='bu')
     lamp(m, -w / 2, 3.1, .7); lamp(m, w / 2, 3.1, .7)
@@ -165,21 +168,21 @@ def gables(m):
 def shed(m):
     """a shore shed of the 1910s: a sandstone kerb, tall glazed doors, boards above in cream and green, a broad gable with a clock-round window"""
     W, H, D = 18.0, 8.6, 12; X = [-7.2, -3.6, 0, 3.6, 7.2]; G = [O(x, .1, 2.9, 3.3, d=.3) for x in X]; F = [O(x, 5.1, 2.6, 2.0, d=.2) for x in X]
-    body(m, W, H, D, G + F, W_, WD, 1, ground=(4.0, '#5f6f64', WD, 0))
-    for i, o in enumerate(G): glazing(m, o, 0, '#efe9da', 2, 4, .85, False); surround(m, o, 0, .16, .06, CREAM, sill=False)
+    body(m, W, H, D, G + F, W_, IR, 1, ground=(4.0, '#5f7a6a', IR, 0))
+    for i, o in enumerate(G): glazing(m, o, 0, '#efe9da', 2, 4, .7, False); surround(m, o, 0, .16, .06, CREAM, sill=False)
     for o in F: surround(m, o, 0, .14, .06, CREAM); glazing(m, o, 0, '#efe9da', 2, 3, .7 if m.r.random() < .5 else 0, False)
     if m.l == 0:
         for z in [4.35 + .3 * i for i in range(int((H - 4.4) / .3))]:      # (weatherboards: a thin line of shade each)
             q = -W / 2
-            for o in [o for o in F if o.z - .2 < z < o.z1 + .2] + [None]: b = o.x0 - .2 if o else W / 2; m.box(q, b, 0, .025, z, z + .05, '#e2dccb', WD, skip='blr', paint=1); q = o.x1 + .2 if o else 0
-    if m.l < 2: [m.box(x - .17, x + .17, 0, .14, 0, H - .1, '#3f5a4a', WD, skip='bu') for x in [-W / 2 + .17, -5.4, -1.8, 1.8, 5.4, W / 2 - .17]]
-    m.box(-W / 2, W / 2, 0, .2, 3.95, 4.25, CREAM, WD, skip='b'); R = H + 4.2
-    m.face([(-W / 2, 0, H), (W / 2, 0, H), (0, 0, R)], (0, 1, 0), W_, WD, 1); m.face([(-W / 2, -D, H), (W / 2, -D, H), (0, -D, R)], (0, -1, 0), W_, WD, 1)
-    for s in (-1, 1): m.face([(s * (W / 2 + .5), .7, H - .24), (0, .7, R + .1), (0, -D - .3, R + .1), (s * (W / 2 + .5), -D - .3, H - .24)], (s, 0, 2), '#7f8a88', ZN); m.face([(s * (W / 2 + .5), .7, H - .3), (0, .7, R + .04), (0, -D - .3, R + .04), (s * (W / 2 + .5), -D - .3, H - .3)], (-s, 0, -2), '#cfc6b2', WD); m.face([(s * (W / 2 + .5), .72, H - .5), (0, .72, R - .16), (0, .72, R + .14), (s * (W / 2 + .5), .72, H - .2)], (0, 1, 0), CREAM, WD)
+            for o in [o for o in F if o.z - .2 < z < o.z1 + .2] + [None]: b = o.x0 - .2 if o else W / 2; m.box(q, b, 0, .025, z, z + .05, '#d9d3c2', IR, skip='blr', paint=1); q = o.x1 + .2 if o else 0
+    if m.l < 2: [m.box(x - .17, x + .17, 0, .14, 0, H - .1, '#3f5a4a', IR, skip='bu') for x in [-W / 2 + .17, -5.4, -1.8, 1.8, 5.4, W / 2 - .17]]
+    m.box(-W / 2, W / 2, 0, .2, 3.95, 4.25, CREAM, IR, skip='b'); R = H + 4.2
+    m.face([(-W / 2, 0, H), (W / 2, 0, H), (0, 0, R)], (0, 1, 0), W_, IR, 1); m.face([(-W / 2, -D, H), (W / 2, -D, H), (0, -D, R)], (0, -1, 0), W_, IR, 1)
+    for s in (-1, 1): m.face([(s * (W / 2 + .5), .7, H - .24), (0, .7, R + .1), (0, -D - .3, R + .1), (s * (W / 2 + .5), -D - .3, H - .24)], (s, 0, 2), '#7f8a88', ZN); m.face([(s * (W / 2 + .5), .7, H - .3), (0, .7, R + .04), (0, -D - .3, R + .04), (s * (W / 2 + .5), -D - .3, H - .3)], (-s, 0, -2), '#cfc6b2', WD); m.face([(s * (W / 2 + .5), .72, H - .5), (0, .72, R - .16), (0, .72, R + .14), (s * (W / 2 + .5), .72, H - .2)], (0, 1, 0), CREAM, IR)
     n = 14 if m.l == 0 else 8; import math; c = H + 1.75; P = [(math.cos(math.tau * i / n), math.sin(math.tau * i / n)) for i in range(n)]
-    m.face([(.98 * a, .07, c + .98 * b) for a, b in P], (0, 1, 0), CREAM, WD); m.face([(.78 * a, .09, c + .78 * b) for a, b in P], (0, 1, 0), GLASS, IR, 0, 1, .7)
-    if m.l == 0: m.box(-.03, .03, .09, .12, c - .78, c + .78, CREAM, WD, skip='b'); m.box(-.78, .78, .09, .12, c - .03, c + .03, CREAM, WD, skip='b')
-    if m.l < 2: [m.face([(s * a, .1, H + .1), (s * (a + .28), .1, H + .1), (s * (a + .28) * .3, .1, H + .1 + (R - H) * .62), (s * a * .3, .1, H + .1 + (R - H) * .62)], (0, 1, 0), '#3f5a4a', WD) for s in (-1, 1) for a in (4.2,)]
+    m.face([(.98 * a, .07, c + .98 * b) for a, b in P], (0, 1, 0), CREAM, IR); m.face([(.78 * a, .09, c + .78 * b) for a, b in P], (0, 1, 0), GLASS, IR, 0, 1, .7)
+    if m.l == 0: m.box(-.03, .03, .09, .12, c - .78, c + .78, CREAM, IR, skip='b'); m.box(-.78, .78, .09, .12, c - .03, c + .03, CREAM, IR, skip='b')
+    if m.l < 2: [m.face([(s * a, .1, H + .1), (s * (a + .28), .1, H + .1), (s * (a + .28) * .3, .1, H + .1 + (R - H) * .62), (s * a * .3, .1, H + .1 + (R - H) * .62)], (0, 1, 0), '#3f5a4a', IR) for s in (-1, 1) for a in (4.2,)]
     lamp(m, -5.4, 3.5, .7); lamp(m, 1.8, 3.5, .7)
 
 
@@ -188,7 +191,7 @@ def palace(m):
     """a sandstone palace of the 1880s: an arcade at the street, tall windows between columns, a balustrade, a mansard with round eyes"""
     W, H, D = 17.6, 17.4, 14; X = [-6.6, -3.3, 0, 3.3, 6.6]; G = [O(x, .1 if i == 2 else .75, 2.1, 3.9 if i == 2 else 3.25, 1.05, d=.6) for i, x in enumerate(X)]; F = rows(X, 5.5, 1.5, 3.0, rise=.75, d=.4) + rows(X, 10.0, 1.4, 2.5, d=.36) + rows([x + q for x in X for q in (-.62, .62)], 13.9, .8, 1.9, rise=.4, d=.3)
     body(m, W, H, D, G + F, '#d8bf92', GR, 0, ground=(4.9, SAND2, GR, 0))
-    for i, o in enumerate(G): surround(m, o, 0, .3, .1, SAND, sill=i != 2, key=True); door(m, o, 0, W_, False, True, 2) if i == 2 else glazing(m, o, 0, '#3a2c22', 2, 2, .75)
+    for i, o in enumerate(G): surround(m, o, 0, .3, .1, SAND, sill=i != 2, key=True); door(m, o, 0, W_, False, True, 2) if i == 2 else glazing(m, o, 0, '#3a2c22', 2, 2, .7)
     for o in F: surround(m, o, 0, .17, .08, SAND2, key=o.rise > 0); sash(m, o)
     for z in (4.75, 9.3, 13.2): course(m, W, z, .34, .28)
     P = [-W / 2 + .45, -4.95, -1.65, 1.65, 4.95, W / 2 - .45]
@@ -212,7 +215,7 @@ def market(m):
     for o in F[:3]:
         surround(m, o, 0, .36, .14, SAND, key=True); y = -o.d + .02; m.face([(o.x0, y, o.z), (o.x1, y, o.z), (o.x1, y, o.z1), (o.x0, y, o.z1)], (0, 1, 0), '#bf9f68', GR, ao=.8)
         for q in (-1.22, 0, 1.22):
-            for z, h in ((6.6, 2.6), (9.9, 2.6)): p = O(o.x + q, z, .92, h, .46, d=.02); m.face([(p.x0, y + .03, p.z), (p.x1, y + .03, p.z), *[(a, y + .03, b) for a, b in reversed(p.top(6 if m.l == 0 else 3))]], (0, 1, 0), GLASS, IR, 0, 1, .8 if m.r.random() < .6 else 0)
+            for z, h in ((6.6, 2.6), (9.9, 2.6)): p = O(o.x + q, z, .92, h, .46, d=.02); m.face([(p.x0, y + .03, p.z), (p.x1, y + .03, p.z), *[(a, y + .03, b) for a, b in reversed(p.top(6 if m.l == 0 else 3))]], (0, 1, 0), GLASS, IR, 0, 1, .7 if m.r.random() < .6 else 0)
             if m.l == 0: m.bar((o.x + q + .61, y + .16, 6.4), (o.x + q + .61, y + .16, 12.4), .1, SAND, 6) if q < 1 else None
         m.l < 2 and m.box(o.x0, o.x1, y, y + .3, 9.3, 9.7, SAND, GR, skip='b')
     for o in F[3:]: surround(m, o, 0, .16, .07, SAND2, sill=False); sash(m, o)
