@@ -4149,6 +4149,12 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.73.0 — Torres del Paine, the Pittsburgh treatment (branch `treat-paine-test`, 24 Dec)
+- [x] The Towers and Horns rebuilt as blunt granite pillars and the ridge that hid the Towers lowered; the black patches (holes in the old mountain) gone; sunrise all the way (`tools/paine/`, `models/paine/`)
+- [x] Km 4–18 as dry steppe with wind-bent trees, ranch gates, a puma and a watering place; gusts on Lake Nordenskjöld at km 19–22; the inn on Lake Pehoé moved into view; a finish camera that looks back at the mountains
+- [x] New, only where a route asks: `js/engine/steppe-trees.js`
+- [ ] Left: plain hills straight ahead at the finish line, the inn in view for only about 200 m, km 7 at the limit of 300 draws. Never checked: real frame rate, motion, a real phone
+
 ## v1.72.0 — the Pittsburgh Christmas lap is gone (branch `remove-pgh-christmas-test`, 24 Dec)
 - [x] Owner, 24 Dec: "remove Pittsburgh route which is not Oakland nor the highlights route". The Christmas lap (`pghchristmas`), its scene, segments and pictures are out of the app; Pittsburgh: Oakland and Pittsburgh: Highlights stay
 - [x] Its ten achievements stay with who earned them (listed under Pittsburgh: Oakland); old rides count for Oakland; a workout with it as scenery opens Oakland
