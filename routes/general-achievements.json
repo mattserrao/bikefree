@@ -12,6 +12,8 @@
    "pghhighlights",
    "skaneateles",
    "eriecanal",
+   "kanab",
+   "buttevalley",
    "centralpark",
    "outwest",
    "lemmon",
@@ -274,7 +276,9 @@
   "linncove": "US",
   "kotor": "ME",
   "skaneateles": "US",
-  "eriecanal": "US"
+  "eriecanal": "US",
+  "kanab": "US",
+  "buttevalley": "US"
  },
  "achievements": [
   {

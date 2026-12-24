@@ -206,6 +206,8 @@ const CASES = {
   denali: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .006 },
   kotor: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .006 },
   skaneateles: { maxStep: 6.5, minRadius: 6, maxRate: 8.5, maxAccel: 1.5, maxShift: 7, maxLength: .008 },
+  buttevalley: { maxStep: 6.5, minRadius: 6, maxRate: 8.5, maxAccel: 1.5, maxShift: 7, maxLength: .008 },
+  kanab: { maxStep: 6.5, minRadius: 6, maxRate: 8.5, maxAccel: 1.5, maxShift: 7, maxLength: .008 },
   eriecanal: { maxStep: 6.5, minRadius: 6, maxRate: 8.5, maxAccel: 1.5, maxShift: 7, maxLength: .008 },
   letras: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .006 },
   cocora: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .006 },

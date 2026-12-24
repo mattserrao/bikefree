@@ -651,6 +651,29 @@ export const MAPS = {
       return [...A, ...japanStage(ctx, 'Camillus Forest', 'Ride from Camillus to the line on the hilltop'), ...standardAchievements(ctx, { name: 'Erie Canal', ride: 23, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the towpath' })];
     },
   },
+  kanab: {
+    kind: 'scene', name: 'Kanab Canyon', banner: US,
+    climbs: [{ name: "The range", sub: 'Past the great arch and the first ranches', fromM: 3300, toM: 7200, slackM: 250 }, { name: "Kanab Creek Canyon", sub: 'Between the walls to Hoodoo Rim', fromM: 8280, toM: 11950, slackM: 250 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, "Kanab Creek Canyon");
+      sets.redrock = [['windows', "The windows", 2790], ['arch', "The great arch", 4150], ['span', "The long arch", 9000], ['rim', "Hoodoo Rim", 11950], ['tunnel', "The Kanab Creek Tunnel", 15660]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'redrock', name: "Sermon in stone", description: 'Ride past the three arches, over Hoodoo Rim and through the tunnel', icon: 'landmark', criteria: visit('redrock') });
+      if (c) { A.push({ id: 'climb', name: "Rim shot", description: 'Climb Kanab Creek Canyon to Hoodoo Rim', icon: 'kom', criteria: c }); A.push({ id: 'climb-11', name: "Roadrunner", description: 'Climb Kanab Creek Canyon to Hoodoo Rim in under 11 minutes', icon: 'kom', criteria: { ...c, maxS: 660 } }); }
+      return [...A, ...japanStage(ctx, 'the tunnel', 'Ride from Kanab to the line beyond the tunnel'), ...standardAchievements(ctx, { name: 'Kanab Canyon', ride: 15, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the canyon' })];
+    },
+  },
+  buttevalley: {
+    kind: 'scene', name: 'Butte Valley', banner: US,
+    climbs: [],
+    sprints: [{ name: "Totem Spire", sub: 'Gravel, flat out along the back road', a: 12600, b: 14200, lengthM: 600, maxAvg: 6 }, { name: "Movie street", sub: 'Between the false fronts to the line', a: 19100, b: 19820, lengthM: 500, maxAvg: 6 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, "Totem Spire");
+      sets.monuments = [['sisters', "The Three Sisters", 4630], ['west', "West Mitten Butte", 7970], ['east', "East Mitten Butte", 9660], ['merrick', "Merrick Butte", 12510], ['totem', "Totem Spire", 13610], ['set', "The movie set", 19750]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'monuments', name: "Hands of the giants", description: 'Ride past the Three Sisters, both Mittens, Merrick Butte and Totem Spire to the movie set', icon: 'landmark', criteria: visit('monuments') });
+      if (c) { A.push({ id: 'spire', name: "Outrun the sunset", description: 'Sprint past Totem Spire in under 60 seconds', icon: 'sprint', criteria: { ...c, maxS: 60 } }); }
+      return [...A, ...japanStage(ctx, 'the movie set', 'Ride from Kanab to the line on the movie street'), ...standardAchievements(ctx, { name: 'Butte Valley', ride: 19, total: [100, 500], allSprints: 'Fastest hands in the West' })];
+    },
+  },
   letras: {
     kind: 'scene', name: 'Alto de Letras', banner: ES,
     climbs: [{ name: 'Alto de Letras', sub: 'Delgaditas → the pass', fromM: 19160, toM: 39285, slackM: 300 }, { name: 'Padua – Delgaditas', sub: 'The coffee and the pastures', fromM: 0, toM: 19120, slackM: 300 }, { name: 'El páramo', sub: 'The last bends in the sun', fromM: 32950, toM: 39285, slackM: 300 }],
