@@ -24,7 +24,8 @@ def apply(S, api):
     N = api['N']; Z = S['vegetation']['zones']; PA = S['treeRows'][0]['species']
     S['treeTileM'] = 960; S['buildingKit']['chunkM'] = 800
     # the pavement from the very start (it began 40 m on with a torn end and a kink in the white line; no houses are added), and none beyond the last house
-    z = S['oldTown']['stretches'][0]; z['gaps'] = [[0, z['fromM'], 'left'], [0, z['fromM'], 'right']]; z['fromM'] = 0; S['andenes']['zones'] = [q for q in S['andenes']['zones'] if q[0] > 9000]
+    z = S['oldTown']['stretches'][0]; S['oldTown']['stretches'].append({**z, 'fromM': 0, 'toM': z['fromM'], 'gaps': [[0, z['fromM'] + 1, 'left'], [0, z['fromM'] + 1, 'right']]});      # (a piece of its own, after the street: the street's houses and colours depend on where it starts)
+    S['andenes']['zones'] = [q for q in S['andenes']['zones'] if q[0] > 9000]
     R = S['road']['zones']; R[0] = {**R[1], 'fromM': R[0]['fromM'], 'toM': R[0]['toM']}      # (one road from the line: it changed width and colour at the first houses)
     # a gravel lay-by at the footpath, where the jeeps stand
     S['paving'] += [{'fromM': 8284, 'toM': 8344, 'reachM': 8.6, 'color': '#8f7d63', 'pattern': 'plain', 'cellM': 1}]
