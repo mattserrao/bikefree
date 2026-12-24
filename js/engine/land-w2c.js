@@ -60,8 +60,8 @@ export const MORE_W2C = {
   tundra: (x, r) => {
     const open = (c) => c.wild * (1 - c.crop) * (1 - c.wood * .35), far = () => ({ build: shrub(r, 44, 1.6), from: 30 });
     return [
-      { name: 'tn1', title: 'Engine dwarf birch', build: shrub(r, 96), far: far(), count: 15000, span: 210, seed: 51, wind: .05, where: (c) => { x.read(c); c.s = (.34 + .62 * c.r * c.r) * (.6 + .4 * ss(6, 13, c.road)); return ss(4.9, 7, c.road) * open(c) * tundraAt(c, x)[0] * .95; }, surface: LEAF('vec3(.260, .030, .020)', 'vec3(.430, .115, .028)') },
+      { name: 'tn1', title: 'Engine dwarf birch', build: shrub(r, 96), far: far(), count: 15000, span: 210, seed: 51, wind: .05, where: (c) => { x.read(c); c.s = (.34 + .62 * c.r * c.r) * (.6 + .4 * ss(6, 13, c.road)); return ss(5.6, 7.2, c.road) * open(c) * tundraAt(c, x)[0] * .95; }, surface: LEAF('vec3(.260, .030, .020)', 'vec3(.430, .115, .028)') },
       { name: 'tn2', title: 'Engine golden willow', build: willow(r), far: { build: willow(r, 10, 9, 1.75), from: 32 }, count: 9000, span: 250, seed: 52, wind: .09, where: (c) => { x.read(c); c.s = (.80 + 1.7 * c.r * c.r) * (.55 + .45 * ss(7, 18, c.road)); return ss(5.8, 9, c.road) * open(c) * tundraAt(c, x)[1]; }, surface: LEAF('vec3(.360, .215, .028)', 'vec3(.600, .430, .075)') },
-      { name: 'tn3', title: 'Engine blueberry', build: shrub(r, 60), far: { build: shrub(r, 26, 1.7), from: 18 }, count: 13000, span: 90, seed: 53, wind: .02, where: (c) => { x.read(c); c.s = .17 + .20 * c.r; const [a, g] = tundraAt(c, x); return ss(4.5, 5.6, c.road) * open(c) * (.35 + .65 * a) * (1 - g * .7); }, surface: LEAF('vec3(.230, .036, .024)', 'vec3(.390, .165, .035)') }];
+      { name: 'tn3', title: 'Engine blueberry', build: shrub(r, 60), far: { build: shrub(r, 26, 1.7), from: 18 }, count: 13000, span: 90, seed: 53, wind: .02, where: (c) => { x.read(c); c.s = .17 + .20 * c.r; const [a, g] = tundraAt(c, x); return ss(5.4, 6.6, c.road) * open(c) * (.35 + .65 * a) * (1 - g * .7); }, surface: LEAF('vec3(.230, .036, .024)', 'vec3(.390, .165, .035)') }];
   },
 };

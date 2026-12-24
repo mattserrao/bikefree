@@ -33,8 +33,12 @@ def apply(S, api):
     from .way import Way
     w = Way(); P.append(put('dk_lodge', rivers.POND[0] - 6, 'right', rivers.POND[1] + 9, clearM=4, keep=True))
     # gold aspens in three groves between the rivers, ground kept open where the herds are, a longer yard at the start
-    S['treeRows'] = [{'fromM': a, 'toM': b, 'everyM': e, 'lateralM': l, 'latToM': t, 'sides': sd, 'species': ['aspen1'], 'scale': sc, 'gap': .12} for a, b, e, l, t, sd, sc in ((3560, 3760, 9, 11, 32, ['left', 'right'], 1.0), (5640, 5980, 8, 10, 34, ['left', 'right'], 1.1), (6880, 7110, 9, 10, 32, ['left', 'right'], 1.05), (7960, 8120, 9, 12, 28, ['right'], 1.))]
+    S['treeRows'] = [{'fromM': a, 'toM': b, 'everyM': e, 'lateralM': l, 'latToM': t, 'sides': sd, 'species': ['aspen1'], 'scale': sc, 'gap': .12} for a, b, e, l, t, sd, sc in ((3560, 3760, 9, 11, 32, ['left', 'right'], 1.0), (5640, 5980, 8, 10, 34, ['left', 'right'], 1.1), (6880, 7110, 9, 10, 32, ['left', 'right'], 1.05), (7960, 8120, 9, 12, 28, ['right'], 1.), (10420, 10700, 8, 9, 30, ['left', 'right'], 1.15), (11860, 12060, 8, 9, 26, ['left', 'right'], 1.1))]
     S['viewLanes'] = S['viewLanes'] + [{'fromM': a, 'toM': b, 'widthM': n} for a, b, n in ((6480, 6640, 46), (16100, 17900, 110), (20500, 21100, 90))]
+    # grey tors close by the road, where one bend of the canyon looked like the next, and on the ledge under Polychrome
+    P[:] = [q for q in P if q['asset'] not in ('dn_tors', 'dn_spires')]      # (chequered close by)
+    for m, sd, l, k in ((11195, 'left', 12, 1.), (12935, 'right', 15, 1.1), (20350, 'left', 12, .9), (21665, 'right', 14, .7), (23170, 'left', 12, 1.15), (23555, 'left', 12, .9), (23965, 'left', 12, 1.2)):
+        P += [put(a, m + dm, sd, round(l * 1. + dl, 1), clearM=3, scale=round(sc * k, 2)) for a, dm, dl, sc in (('dk_crag', 0, 1.5, 3.3), ('dk_stone', 9, 3.5, 2.3), ('dk_crag', -8, 0, 1.7), ('dk_stone', 15, -.5, 1.1))]
     next(q for q in S['lookouts'] if q['atM'] == api['TEK']).update(atM=172, lengthM=150)
     P += [put('dk_coach', m, 'right', 9.6, facing='along', clearM=3, keep=True) for m in (118, 132)]
     # what the first plan had half in the bank stands on the level side

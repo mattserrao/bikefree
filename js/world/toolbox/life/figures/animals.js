@@ -436,7 +436,11 @@ export function animalMaterial(kind, uTime) {
         ${HASH_GLSL}`)
       .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
         float ap = mod(vAnimPart, 10.);
-        if (vAnimPart > 29.5) {   // a giraffe's: brown patches with pale seams
+        vec3 furN = vec3(0.); float furRim = 0.;
+        if (vAnimPart > 39.5) {   // fur (animals-north.js): strands that lie back along the body, in clumps, darker on the back's hollows
+          float fz = length(vViewPosition), f1 = vn3(vAnimP * vec3(74., 30., 26.) + vn3(vAnimP * 9.) * 2.5), f2 = vn3(vAnimP * vec3(17., 10., 8.)), f3 = vn3(vAnimP * 3.3 + 7.), near_ = smoothstep(26., 5., fz);
+          diffuseColor.rgb *= mix(1., .50 + 1.0 * f1, .85 * near_) * mix(1., .74 + .52 * f2, smoothstep(70., 25., fz)) * (.80 + .40 * f3); furN = (vec3(f1, f2, vn3(vAnimP * vec3(60., 34., 30.) + 31.)) - .5) * (.55 * near_ + .20); furRim = 1.;
+        } else if (vAnimPart > 29.5) {   // a giraffe's: brown patches with pale seams
           vec3 gp = vAnimP * vec3(4.6, 4.6, 4.6) + vn3(vAnimP * 4.) * .5, gi = floor(gp), gf = fract(gp); float g1 = 9., g2 = 9.; for (int a = -1; a < 2; a++) for (int b = -1; b < 2; b++) for (int c = -1; c < 2; c++) { vec3 o = vec3(a, b, c), q = o + .5 + .42 * sin(6.283 * vec3(vn3((gi + o) * 1.7 + .3), vn3((gi + o) * 2.3 + 5.1), vn3((gi + o) * 1.9 + 9.7))) - gf; float d = dot(q, q); if (d < g1) { g2 = g1; g1 = d; } else if (d < g2) g2 = d; }
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.235, .095, .030), smoothstep(.10, .17, sqrt(g2) - sqrt(g1)));
         } else if (vAnimPart > 19.5) {   // ([route polish 5] a zebra's: rings round the barrel and the legs, slanting back over the haunch)
@@ -448,9 +452,10 @@ export function animalMaterial(kind, uTime) {
         }
         if (ap > 7.5 && ap < 8.5) { diffuseColor.rgb = vec3(.2, .22, .14); }`)
       .replace(anchor('#include <emissivemap_fragment>'), `#include <emissivemap_fragment>
-        if (ap > 7.5 && ap < 8.5) { totalEmissiveRadiance = vec3(0.); }`);
+        if (ap > 7.5 && ap < 8.5) { totalEmissiveRadiance = vec3(0.); }
+        if (furRim > .5) { normal = normalize(normal + furN); diffuseColor.rgb *= 1. + 1.1 * pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.); }`);
   };
-  m.customProgramCacheKey = () => 'bf-animals-2';
+  m.customProgramCacheKey = () => 'bf-animals-3';
   const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   d.onBeforeCompile = (shader) => inject(shader, uniforms, true);
   d.customProgramCacheKey = () => 'bf-animals-depth-1';

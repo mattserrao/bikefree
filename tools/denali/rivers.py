@@ -37,6 +37,7 @@ def creek(w):
     la0, lo0 = w.at(9000); P = np.array([((lo - lo0) * w.kx, (la - la0) * R, 0, 0) for la, lo in PATH]); L = smooth(P, 14.)[:, :2]; k = np.hanning(9); k /= k.sum(); L = np.stack([np.convolve(np.pad(L[:, i], 4, 'edge'), k, 'valid') for i in (0, 1)], 1); out = []
     for x, y in L:
         la, lo = la0 + y / R, lo0 + x / w.kx; r, m, side, _ = w.near(la, lo); r, m, side = float(np.ravel(r)[0]), float(np.ravel(m)[0]), int(np.ravel(side)[0])
+        if r < 90 and 7700 < m < 8000: m -= 12.5 * float(np.clip((90 - r) / 55, 0, 1)); la, lo = w.at(m, side * r)      # (through the middle of its bridge)
         if not IGLB[0] - 26 < m < IGLB[1] + 26 and r < 19: la, lo = w.at(m, side * 19)
         out.append([round(la, 6), round(lo, 6)])
     return out[::2]

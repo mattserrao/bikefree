@@ -45,8 +45,8 @@ def main():
             t = (x - L[i, 0]) * n[i, 0] + (y - L[i, 1]) * n[i, 1]; W = np.where(t < 0, L[i, 2], L[i, 3]); over = np.abs(t) - W; ends = S(4, 40, np.minimum(i, len(L) - 1 - i))
             bridge = S(m0 + 2, m0 + 24, m) * S(m1 - 2, m1 - 24, m); free = np.maximum(S(16, 44, r), bridge); bank = 26 + 40 * (W > 100)
             k = S(bank, -4, over) * ends * free * ok; want = z[i] + .25 * np.sin(t / 23. + i / 9.); out = out + (np.where(over < 6, want, np.minimum(out, want + np.maximum(0, over) * .10)) - out) * k
-        u, v = (x - ix) * q[0] + (y - iy) * q[1], np.abs((x - ix) * q[1] - (y - iy) * q[0]); out = out - 2.4 * S(13, 4, np.abs(u)) * S(70, 25, v)
-        cd = ckt.query(np.c_[x.ravel(), y.ravel()], distance_upper_bound=60)[0].reshape(shp); out = out - 1.5 * S(15, 5, np.minimum(cd, 60)) * S(9, 15, r)
+        v = np.hypot(x - ix, y - iy)
+        cd = ckt.query(np.c_[x.ravel(), y.ravel()], distance_upper_bound=60)[0].reshape(shp); out = out - (1.5 + 1.1 * S(85, 25, v)) * S(17, 6, np.minimum(cd, 60)) * np.maximum(S(9, 15, r), S(22, 12, v))
         for a, b, c in yards: k = S(32, 19, np.hypot(x - a, y - b)) * S(7, 12, r); out = out + (c - out) * k
         return out
     G.each(shape); G.save(NOTE)
