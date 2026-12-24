@@ -4149,13 +4149,22 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.63.0 — Flemish Ardennes, the Pittsburgh treatment (branch `treat-flanders-test`, 24 Dec)
+## v1.64.0 — Flemish Ardennes, the Pittsburgh treatment (branch `treat-flanders-test`, 24 Dec)
 - [x] Flemish houses in Oudenaarde and four villages, white farms on the hills, spires; mist on the river, a clear day, low gold at the finish before the town hall (`tools/flanders/`, `models/flanders/`, home set `eastflanders`, old-town regions `vlaanderen` and `vlaamsdorp`)
 - [x] Kwaremont, Paterberg with its windmill, the Koppenberg as a sunken lane with its crowd, the bluebell wood, Taaienberg; crop fields, hops, orchards in blossom, a water mill, barges, a giant bicycle
 - [x] Shared, only where a scene asks: `ground.fields` (engine/land-fields.js), `sunkLanes`, `fanSmoke`, `raceDay.bankM`, `homes.yardWalls`, `kerb: false` on an old-town stretch, tree `pollard`, `tools/drop_houses.py`
 - [ ] Ride it on the Mac and a phone: frame rate, crowds and glances in motion
 - [ ] Plainest stretches: km 2–5 and 28.5–30; the white gable at km 28.5
 - [ ] Every route: a `raceDay` crowd whose length divides by 6 m shows nobody; `ride_check` does not see `homes`
+## v1.63.0 — Cartagena, the Pittsburgh treatment (branch `treat-cartagena-test`, 24 Dec)
+- [x] Late gold to blue hour along the ride; the lamps and windows come on, and fireworks stand over the clock tower at the finish (`tools/cartagena/`, `models/cartagena/`)
+- [x] The beach side of Bocagrande opened: no weeds before the sea, a wide beach with camps, football, boats and pelicans; the bay walls, a galleon and a cruise ship
+- [x] Bocagrande, El Laguito and Manga as streets with kerbs, gates and garden walls; people in Getsemaní's lanes; the bare paving dressed; San Felipe closer
+- [x] Shared, only where a scene asks: Caribbean houses and boards for `cityBlocks` (toolbox/city/caribbean-blocks.js), `streetPeople.oldTown`, `cityBlocks.lightPaving`
+- [ ] Left: km 15.0 and 15.6 are just over 300 draws; Light is slightly over its limit at km 5.2
+- [ ] Ride it on the Mac and a phone: frame rate, camera glances and motion
+- [ ] Shared faults, not fixed: `tools/city_lap.py` and `sea_slope.Way` drift about 0.11 % from the metres the app counts (19 m at km 16.7; London, Hanoi and Twelve Apostles use them); `avenue` can draw a spike where a stretch changes inside a 2.5 m piece; rising fireworks look like white ovals
+
 ## v1.62.0 — Alto de Letras, the Pittsburgh treatment (branch `treat-letras-test`, 24 Dec)
 One session, one review agent (18/30 before its fixes). Scripts: `tools/letras/` (ground, cover, kit, light, forest, moor, events, life), models `models/letras/`.
 - [x] Something small all along the climb: farms, stalls, mules, look-outs, five waterfalls at the road, a bridge over a real ravine, a tarn; coffee slopes below, cloud forest from km 20, then the open moor with silver and gold grass and frailejones
