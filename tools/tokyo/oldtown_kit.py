@@ -154,14 +154,14 @@ def namako(m, W):      # black tiles set in white joints at a storehouse's foot
         for j in range(2): x = -W / 2 + (i + .5) * W / n; m.box(x, .18 + j * .5, -.02, W / n - .07, .43, .05, '#2f343a', glow=.03, gloss=.2)
     pots(m, W)
 G = [8, '#ffc684', .62, 1.6]
-thing('ot_h0', 260, 0, G)(house(6.6, 6, 'loow', up_slats, 101, lamps='two', extra=board))
-thing('ot_h1', 260, 0, [8, '#ff9a62', .66, 1.9])(house(5.4, 6, 'dol', up_slats, 102, '#a8875c', lamps='row', extra=bench))
-thing('ot_h2', 260, 0, G)(house(7.4, 6, 'ldll', up_round, 103, '#d8c6a0', lamps='one', extra=pots))
-thing('ot_h3', 320, 0, [10, '#ffbe7a', .7, 2.4])(house(9.4, 6, 'ldoll', up_rail, 104, '#b99c70', floors=3, lamps='two', extra=pots))
-thing('ot_h4', 260, 0, G)(house(5.2, 6, 'wdw', up_small, 105, WHITE, h2=2.5, lamps='two', extra=namako, rise=1.9))
-thing('ot_h5', 260, 0, G)(house(7.0, 6, 'wool', up_slats, 106, '#caa878', lamps='one', extra=barrels, roofcol='#3f4a50'))
-thing('ot_h6', 280, 0, [8, '#ff9a62', .66, 1.9])(house(4.4, 6, 'do', up_rail, 107, '#94744c', floors=3, h2=2.2, lamps='row', extra=pots))
-thing('ot_h7', 260, 0, G)(house(5.8, 6, 'ooo', up_slats, 108, '#d0b98e', lamps='row', extra=wheels))
+thing('ot_h0', 398, 0, G)(house(6.6, 6, 'loow', up_slats, 101, lamps='two', extra=board))
+thing('ot_h1', 398, 0, [8, '#ff9a62', .66, 1.9])(house(5.4, 6, 'dol', up_slats, 102, '#a8875c', lamps='row', extra=bench))
+thing('ot_h2', 398, 0, G)(house(7.4, 6, 'ldll', up_round, 103, '#d8c6a0', lamps='one', extra=pots))
+thing('ot_h3', 398, 0, [10, '#ffbe7a', .7, 2.4])(house(9.4, 6, 'ldoll', up_rail, 104, '#b99c70', floors=3, lamps='two', extra=pots))
+thing('ot_h4', 398, 0, G)(house(5.2, 6, 'wdw', up_small, 105, WHITE, h2=2.5, lamps='two', extra=namako, rise=1.9))
+thing('ot_h5', 398, 0, G)(house(7.0, 6, 'wool', up_slats, 106, '#caa878', lamps='one', extra=barrels, roofcol='#3f4a50'))
+thing('ot_h6', 398, 0, [8, '#ff9a62', .66, 1.9])(house(4.4, 6, 'do', up_rail, 107, '#94744c', floors=3, h2=2.2, lamps='row', extra=pots))
+thing('ot_h7', 398, 0, G)(house(5.8, 6, 'ooo', up_slats, 108, '#d0b98e', lamps='row', extra=wheels))
 @thing('ot_wall', 220, 0, [6, '#ffc684', .4, 1.4])
 def gwall(far):      # a garden wall 5 m long: boards and plaster under a cap of tiles
     m = M(120); W = 5; m.box(0, 0, .12, W, .35, .3, STONE); m.box(0, .35, .12, W, .95, .14, WOOD, glow=.05); m.box(0, 1.3, .12, W, .7, .14, WHITE, glow=.14); [m.box(x, .3, .12, .14, 1.75, .2, WOOD2, glow=.06) for x in (-2.5, 0, 2.5)]
@@ -183,7 +183,7 @@ def hip(m, w, y, out, rise, top, far, col='#43545a'):
         if not far:
             for i in range(17): f = -1 + 2 * (i + .5) / 17; p = lambda r, d: T(f * (w / 2 + (W - w / 2) * r), y - .12 - .24 * r - d + lift(f, 0) * r, -(w / 2 + (W - w / 2) * r)); m.quad(p(1, .1), p(0, .1), p(0, .0), p(1, .0), '#7a2a1a', .3, both=True)
             c = T(-W + .1, y + lift(1, 0) - .5, -W + .1); m.lathe(c[0], c[1] - .35, c[2], [(.05, 0), (.16, .05), (.12, .35), (.03, .45)], 6, '#d8a84a', .5)
-@thing('ot_pagoda', 1500, 0, [40, '#ffb878', 1.1])
+@thing('ot_pagoda', 2400, 0, [40, '#ffb878', 1.1])
 def pagoda(far):
     m = M(130); half = 7.2
     for i, (r, h) in enumerate(((8.6, .5), (8.0, 1.0), (7.4, 1.5))): m.box(0, 0, 0, r * 2, h, r * 2, tint('#b9b0a0', .9 + .06 * i), glow=.14)
@@ -241,7 +241,7 @@ def stall(k, a, b, wares):
         return m
     return f
 for k, (a, b, w) in enumerate((('#c8342a', '#f4eee0', 'grill'), ('#2f5f9a', '#f4eee0', 'mask'), ('#e09a2a', '#f4eee0', 'fruit'), ('#2f7a5f', '#f4eee0', 'cups'))): thing(f'ot_stall{k}', 210, .6, [8, '#ffc27a', .9, 1.7])(stall(k, a, b, w))
-@thing('ot_tower', 420, .5, [16, '#ffae74', 1.0, 3.2])
+@thing('ot_tower', 390, .5, [16, '#ffae74', 1.0, 3.2])
 def tower(far):      # the dancers' tower: two decks in red and white cloth, lanterns all round, a tiled hat, strings of lanterns out to its posts
     m = M(150)
     for i in (-1, 1):
@@ -263,7 +263,7 @@ def tower(far):      # the dancers' tower: two decks in red and white cloth, lan
         for i in range(n): t0, t1 = i / n, (i + 1) / n; m.rod((c * R * t0, w(t0), q * R * t0), (c * R * t1, w(t1), q * R * t1), .012, .012, 3, '#2a2624')
         for i in range(8): t = (i + .7) / 8.4; lantern(m, c * R * t, w(t) - .26, q * R * t, .19, (LAMP, RED, '#ffc8d8')[(i + k) % 3], True if far or i % 2 else False)
     return m
-@thing('ot_post', 260, .4, [13, '#ffcb8c', .92, 3.0])
+@thing('ot_post', 390, .4, [13, '#ffcb8c', .92, 3.0])
 def post(far):      # the old town's lamp: a dark post, a little tiled hat, a paper box of light and a red lantern on its arm
     m = M(160); m.box(0, 0, 0, .34, .4, .34, STONE); m.box(0, .4, 0, .14, 2.5, .14, WOOD, glow=.04); m.box(0, 2.75, 0, .46, .62, .46, '#ffdc9c', glow=.95)
     if not far:
@@ -307,8 +307,8 @@ def bamboo(k, n, H, lean_=(2.2, 5.4)):
                     o = base + d * L * .27 * q; wd = w * (.5 if q % 2 else -.5) * (.55 if not far else .0); e = o + d * L * .62 + wd * L + np.array([0, -.12 * L, 0]); b = w * (.075 if not far else .24) * L + np.array([0, .03, 0]); mid = (o + e) / 2; nn = np.cross(e - o, b); nn /= np.linalg.norm(nn) + 1e-9; nn = nn if nn[1] > 0 else -nn; m.add([o, mid + b, e, mid - b], [nn] * 4, rgb(cc), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2], gl)
         return m
     return f
-for k, (n, H) in enumerate(((4, 14.0), (4, 12.4), (5, 15.2))): thing(f'ot_take{k}', 240, 0)(bamboo(k, n, H))
-for k, (n, H) in enumerate(((3, 14.6), (3, 13.4)), 3): thing(f'ot_take{k}', 240, 0)(bamboo(k, n, H, (6.2, 8.8)))      # (at the road's edge: bent right over it)
+for k, (n, H) in enumerate(((4, 14.0), (4, 12.4), (5, 15.2))): thing(f'ot_take{k}', 300, 0)(bamboo(k, n, H))
+for k, (n, H) in enumerate(((3, 14.6), (3, 13.4)), 3): thing(f'ot_take{k}', 300, 0)(bamboo(k, n, H, (6.2, 8.8)))      # (at the road's edge: bent right over it)
 @thing('ot_spot', 160, 0, [9, '#ffd792', .95, .3])
 def spot(far):      # a lamp in the ground, looking up the stems
     m = M(220); m.lathe(0, 0, 0, [(.2, 0), (.18, .16), (.12, .2)], 8, '#2a2c28'); m.lathe(0, .2, 0, [(.12, 0), (.001, .01)], 8, '#fff0c4', 1); return m
@@ -323,7 +323,7 @@ def torii(far):      # a small shrine's red gate, lanterns under its beam
 # ---------------------------------------------------------------------------------------------------------------- the clock gate: Ginza's clock house grown into a gate over the street, 20 m past the crowd's end: two stone piers,
 # a great arch lit from within, a hall of tall windows across it, the tower with a clock on every side, a copper hat
 GS, GT, COP = '#dccba8', '#c4b08c', '#5f8a7c'
-@thing('tk_clockgate', 1500, 0, [44, '#ffdca8', 1.2])
+@thing('tk_clockgate', 2400, 0, [44, '#ffdca8', 1.2])
 def clockgate(far):
     m = M(300); X0, X1, D, SP, Y1 = 9.6, 15.4, 5.0, 5.2, 21.0; n = 18 if not far else 8      # the opening's half width, the piers' outer face, half the depth, where the arch springs, the cornice
     arc = [(-X0 * math.cos(t), SP + 7.6 * math.sin(t)) for t in np.linspace(0, math.pi, n + 1)]

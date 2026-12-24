@@ -131,7 +131,7 @@ def apply(S, api):
     for sd in (-1, 1):
         for row, (l, step) in enumerate(((1.3, 3.1), (3.2, 3.6), (5.6, 4.4), (8.6, 5.6))):
             m = G0 + 3 + R.random() * 3 + row
-            while m < G1 - 2:
+            while m < G1 - 5:
                 k = R.randrange(3) if row > 1 else 3 + R.randrange(2); lat = 5.8 + l + R.uniform(-.5, .5); p = np.array(M.off(m, sd * lat), float)
                 if not any(C.inside(p[0], p[1], w) for w in api.get('water', [])): put(f'ot_take{k}', m, sd, lat, .2, rot=R.uniform(-28, 28), scale=round(R.uniform(.88, 1.15), 2))
                 m += step * R.uniform(.8, 1.2)
@@ -146,6 +146,24 @@ def apply(S, api):
     # ---- after the old town: the moat's railing from its first metre; no bed on the bank below it
     T['items'] = [z for z in T['items'] if not (z['asset'] in ('tk_bed0', 'tk_bed1', 'tk_bed2', 'bench') and z['side'] == 'left' and 2236 < z['atM'] < 2330)]
     r = next(z for z in S['place'] if z['asset'] == 'jp_saku' and z.get('atM') == 2262); S['place'] += [{**r, 'atM': m} for m in (2238, 2244, 2250)]
+    # ---- round the rest of the lap: the dark banks, lawns and forecourts on the right get low lamps, flowers and light
+    k = 0
+    for a, b, l, every in ((4085, 4460, 14.5, 26), (4830, 4990, 13.4, 18), (5050, 5630, 13.6, 18), (5800, 6075, 14.4, 20), (6410, 6490, 12.6, 16)):
+        for m in np.arange(a, b, every):
+            q = np.array(M.off(m, l), float); k += 1; s0, w0 = M.find(*q)[:2]
+            if abs(w0 - l) > 1.5 or any(z['s'] - 11 < m < z['s'] + 11 for z in AV['streets'] if z['side'] == 1) or any(C.inside(q[0], q[1], h[2]) for h in C.houses(M)): continue
+            put('tk_andon', m, 1, l, .3, scale=1.15); CB['lightSpots'].append({'atM': round(float(m), 1), 'side': 'right', 'lat': l + 3, 'r': 22, 'p': .40, 'color': '#ffdba8'})
+            for d in (3.4, 5.6, 7.8, 10.0): put('satsuki' if (k + int(d)) % 5 else 'iwa', m + d, 1, l + (.9 if int(d) % 2 else -.2) + .6, .4, rot=R.randrange(360), scale=round(R.uniform(1.1, 1.5), 2))
+    for m in range(3310, 3990, 34):      # (under the cherries)
+        for sd in (-1, 1): CB['lightSpots'].append({'atM': m + (sd > 0) * 17, 'side': 'left' if sd < 0 else 'right', 'lat': 13, 'r': 18, 'p': .22, 'color': '#ffd0c0'})
+    CB['areas'].insert(0, {'drop': True, 'pts': [M.ll(*M.off(m, l)) for m, l in ((6420, 18), (6475, 18), (6475, 60), (6420, 60))]})      # (a lone brown box on the park's lawn)
+    for m, l in ((6428, 18), (6446, 20), (6466, 18)): put(f'tk_bed{int(m) % 3}', m, 1, l, 3, rot=0)
+    # the railing of the moat round its inner bend: one length after another by their own places, none over the next
+    L = [z for z in S['place'] if z['asset'] == 'jp_saku' and z.get('side') == 'left' and 5400 <= z.get('atM', 0) <= 5560]; S['place'] = [z for z in S['place'] if z not in L]; lat = lambda m: float(np.interp(m, [z['atM'] for z in sorted(L, key=lambda z: z['atM'])], [z['lateralM'] for z in sorted(L, key=lambda z: z['atM'])])); m = 5404.0
+    while m <= 5551:
+        S['place'].append({**L[0], 'atM': round(m, 1), 'lateralM': round(lat(m), 2)}); q = np.array(M.off(m, -lat(m)), float); m += 9
+        while np.hypot(*(np.array(M.off(m, -lat(m)), float) - q)) < 11.95: m += .1
     # ---- the finish looks at the clock gate
     q = np.array(M.off(60, 0), float) - M.off(8, 0); S['finishView'].update(bearingDeg=round(math.degrees(math.atan2(q[0], -q[1])) % 360), turnDeg=12, liftM=2.5, pitchDeg=-12, pushM=2, arcUpM=2)
+    T['fade'] = 1      # (a thing's two models dissolve into each other)
     api['old'] = n
