@@ -20,7 +20,7 @@ def apply(S, api):
     S['viewLanes'] = [{'fromM': a, 'toM': b, 'widthM': w} for a, b, w in OPEN] + S['viewLanes']
     # what the wood is made of close to the road: bamboo on the way down, palms and pale yarumos in the pastures
     Z['stands'] = [{'fromM': 680, 'toM': 2330, 'reachM': 45, 'share': .55, 'mix': {'guadua': .8, 'platano': .2}}, {'fromM': 2330, 'toM': 7500, 'reachM': 60, 'share': .6, 'mix': {'palmacera': .5, 'yarumo': .32, 'guadua': .18}}]
-    Z['crowns']['yarumo'] = [4.6, 4]      # (its trunk well back from the road: one stood at its edge at km 1.5)
+    Z['crowns'] = {**Z['crowns'], 'yarumo': [4.6, 4]}      # (its trunk well back from the road: one stood at its edge at km 1.5)
     Z['broadleaf'] = {'guamo': .34, 'encenillo': .32, 'yarumo': .34}
     # the first palms, each a sight of its own; more and more of them; from km 7.6 the rows are as they were
     row = lambda a, b, e, lat, t: {**N.row(a, b, lat, 'both', PA, e), 'latToM': t}
