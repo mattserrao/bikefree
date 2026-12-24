@@ -30,10 +30,11 @@ def apply(S, api):
         s, sd = round(q['s'] * RIDE, 1), q['side']
         if s < 24 or s > END - 24 or any(a[1] == sd and abs(a[0] - s) < 22 and apart(a[2], q) < 1 for a in seen): continue      # (two at one corner: the street that goes on, and the one across)
         seen.append((s, sd, q)); streets.append({'s': s, 'side': sd, 'name': q['name'].split(';')[0], 'hw': min(q['hw'], 6), 'L': q['L'], 'way': q['way'], 'cars': 0, **({'one': 1} if q['one'] else {})})
+    TACTILE = [[q['fromM'], q['toM']] for q in A['stretches'] if q.get('beyond') == 'street' and not q.get('beyondL')]      # (the city's streets; not the park, not the moat's path)
     for q in A['stretches']:
         for k in ('beyond', 'beyondL', 'beyondR'):
             if q.get(k) == 'street': q[k] = 'stone'
-    A.update(one=1, summer=1, smooth=1, tactile=1, asphalt='#77787a', junctions=[], streets=streets, crossings=sorted([*A['crossings'], *(m + d for m in CORNERS for d in (-30, 30))]),
+    A.update(one=1, summer=1, smooth=1, tactile=TACTILE, asphalt='#77787a', junctions=[], streets=streets, crossings=sorted([*A['crossings'], *(m + d for m in CORNERS for d in (-30, 30))]),
              scramble=7095, scrambleM=26, scrambleOut=9)
     # lane lines: the middle, and a lane each way where the street is broad enough
     A['lines'] = [{'fromM': 34, 'toM': END, 'lat': 0, 'on': 5, 'every': 10, 'w': .14}] + [{'fromM': q['fromM'] + 8, 'toM': q['toM'] - 8, 'lat': sg * 3.5, 'on': 5, 'every': 10, 'w': .13} for q in A['stretches'] if q['toM'] - q['fromM'] > 40 for k, sg in (('left', -1), ('right', 1)) if q[k] > 6]

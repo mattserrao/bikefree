@@ -1,5 +1,5 @@
 """[tokyo treatment, 24 Dec 2026] Tokyo's own parts, each with apply(S, api), called at the end of tokyo() in tools/japan_scenes.py.
-road.py (one wet carriageway, kerbs, the streets that leave it, no cars in the crowds) · light.py (what the wet road mirrors). Side streets: python3 tools/fetch_osm_corridor.py tokyo; python3 tools/city_lap.py tokyo → junctions.json"""
+road.py (one wet carriageway, kerbs, the streets that leave it, no cars in the crowds) · light.py (what the wet road mirrors) · sights.py · squares.py (the junctions) · life.py (the gust, the bullet train, small finds). Models: kit.py → models/tokyo/street.json. Side streets: python3 tools/fetch_osm_corridor.py tokyo; python3 tools/city_lap.py tokyo → junctions.json"""
 from city_lap import city
 
 C = city('tokyo'); M = C.Lap()
@@ -11,7 +11,8 @@ def spot(m, right=0, along=0): return M.ll(*M.off(m, right, along))
 
 
 def dress(S):
-    from . import light, road
+    from . import life, light, road, sights, squares
     api = dict(END=7470, z=lambda a, b, **o: {'fromM': a, 'toM': b, **o}, it=lambda asset, m, sd='right', **o: {'asset': asset, 'atM': m, 'side': sd, **o})
-    for part in (road, light): part.apply(S, api)
+    for part in (road, light, sights, squares, life): part.apply(S, api)
+    if '-v' in __import__('sys').argv: print(api.get('squares'))
     return S

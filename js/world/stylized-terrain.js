@@ -546,6 +546,7 @@ export class StylizedTerrain {
     if (this.landscape.real && this.config.bridges?.some((b) => b.style === 'strait')) { let m = null; yield { wait: import('./toolbox/structures/strait-bridges.js').then((x) => { m = x; }) }; this.straitBridges = new m.StraitBridges(this.group, this.landscape, this.uniforms); }   // [japan]
     if (this.config.aurora) { this.aurora = new Aurora(this.group, this.config.aurora); this.aurora.setNight(this._night || 0); }   // [norway]
     if (this.config.petals && this.qualityKey !== 'low') this.petals = new Petals(this.group, this.config.petals, this.qualityKey, this.streetLight);
+    if (this.config.petals?.storm && this.landscape.frameAt) { let m = null; yield { wait: import('./toolbox/effects/petal-storm.js').then((x) => { m = x; }) }; this.petalStorm = new m.PetalStorm(this.group, this.config.petals.storm, { low: this.qualityKey === 'low', light: this.streetLight, routeDir: (s) => this.landscape.frameAt(s) }); }      // [tokyo treatment]
     // life kit (toolbox/life): wildlife or coast life, by "life.kit" or the landform
     const life = lifeKit(this.config, this.landscape);
     if (life === 'wildlife') this.life = new Wildlife(this.group, this.landscape, this.route, this.index, this.uniforms, countryKey(this.config) && countryKey(this.config) !== 'usa' ? { ...this.config.life, soft: { cow: 'brownSwiss', sheep: 'sheep', goat: 'goatWhite' } } : this.config.life);
@@ -2054,6 +2055,7 @@ export class StylizedTerrain {
     if (this.greatTrees || this.skySleigh || this.fireworks || this.flypast || this.eveningFlight) { const c = this.camera || camera, h = this.renderer?.domElement?.height, p = c?.position; if (p && !((this._gtN = (this._gtN || 0) + 1) % 5 - 1)) { const hit = this.index.nearest(p.x, p.z, 70); this._gtS = hit ? this.route.dist[hit.i] : NaN; } this.greatTrees?.tick(dt, c, h, this._gtS); this.skySleigh?.tick(dt, c, h, this._gtS); this.flypast?.tick(dt, c, h, this._gtS); this.fireworks?.ride?.(this._gtS); this.eveningFlight?.tick(dt, this._gtS); this.fireworks?.tick(dt, c, h); }
     if (this.lineside) for (const q of this.lineside) q.tick?.(dt, this.camera || camera);   // [silverton treatment]
     this.afloat?.tick(dt, (this.camera || camera)?.position);   // [atlantic treatment]
+    if (this.petalStorm) { const p = camera?.position || camera, hit = p && this.index.nearest(p.x, p.z, 60); this.petalStorm.tick(dt, camera, hit ? this.route.dist[hit.i] : NaN); }
     if (this.petals) { const p = camera?.position || camera, hit = p && this.index.nearest(p.x, p.z, 60); this.petals.tick(dt, camera, hit ? this.route.dist[hit.i] : NaN); }   // [japan]
     this.footprints?.step?.();   // [ascenso polish] the building kit's near detail, a slice a frame
     this.furniture?.tick(camera?.position ? camera : { position: camera });
@@ -2101,7 +2103,7 @@ export class StylizedTerrain {
     for (const pool of Object.values(this.pools || {})) pool.dispose();
     this.farCards?.dispose();
     this.details?.dispose(); this.verge?.dispose(); this.paving?.dispose(); this.visitors?.dispose();
-    this.farCity?.dispose(); this.andenes?.dispose?.(); this.roadWalls?.dispose(); this.smallBirds?.dispose(); this.straitBridges?.dispose(); this.petals?.dispose(); this.aurora?.dispose();   // [ascenso polish]
+    this.farCity?.dispose(); this.andenes?.dispose?.(); this.roadWalls?.dispose(); this.smallBirds?.dispose(); this.straitBridges?.dispose(); this.petals?.dispose(); this.petalStorm?.dispose(); this.aurora?.dispose();   // [ascenso polish]
     this.city?.dispose(); this.subway?.dispose();
     this.landmarkGeometries.forEach((g) => g.dispose()); this.landmarkGeometries.clear();
     this.surf?.geometry.dispose(); this.surf?.material.dispose(); this.landmarks?.dispose(); this.shoreTexture?.dispose(); this.bridges?.dispose(); this.traffic?.dispose(); this.life?.dispose(); this.herds?.dispose(); this.mapLife?.dispose();
