@@ -4149,7 +4149,7 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.60.0 — Alto de Letras, the Pittsburgh treatment (branch `treat-letras-test`, 24 Dec)
+## v1.61.0 — Alto de Letras, the Pittsburgh treatment (branch `treat-letras-test`, 24 Dec)
 One session, one review agent (18/30 before its fixes). Scripts: `tools/letras/` (ground, cover, kit, light, forest, moor, events, life), models `models/letras/`.
 - [x] Something small all along the climb: farms, stalls, mules, look-outs, five waterfalls at the road, a bridge over a real ravine, a tarn; coffee slopes below, cloud forest from km 20, then the open moor with silver and gold grass and frailejones
 - [x] Out of the fog above a sea of cloud (km 33–35), the Ruiz raised and in view; one arch at the top and an inn beyond the line
@@ -4157,6 +4157,16 @@ One session, one review agent (18/30 before its fixes). Scripts: `tools/letras/`
 - [x] Shared, only where a route asks: moor trees and grass (`js/engine/paramo-trees.js`, `paramo-grass.js`), `tidy` and `gaps` for guardrails, `joined` for bridges, `nearGround` for `cloudSea`, `ground.gully`, `under.woodyTopM`; routes built from Letras's scene now read `tools/letras/template.json`
 - [ ] Left: the forest at km 25–28 looks alike, a thin crowd in Mesones, ragged gravel edges at km 24.3 and 26.8. Never checked: real frame rate, motion, a real phone
 - [ ] Shared faults found: `ride_check` doesn't see tree rows or old-town houses; pictures after a jump can miss the undergrowth; far grass slopes on other routes can show bands (`ground.ledge`)
+
+## v1.60.0 — Milford Road, the Pittsburgh treatment (branch `treat-milford-test`, 24 Dec)
+
+- Asked: real rainforest and a boulder valley before the tunnel; clean trees over exact species. Chosen: mist, then sun after the tunnel. Distance, climbs, segments, race rules and the shape of the mountains are unchanged
+- Forest: own trees (`js/engine/rain-trees.js`): mossy beech, rimu, tall ferns, small trees underneath. Boulder fields (`js/engine/talus.js`), bigger waterfalls (`js/engine/wall-falls.js`), streams with natural edges (`streams[].wild`)
+- Homer Tunnel: rough rock, dark inside, out into the light with the crowd (`tunnels[].hewn`, `js/engine/bore-light.js`)
+- Shared parts are off unless a route asks: Going-to-the-Sun (3 places) and Aoraki (2 places) look the same as on main
+- Review agent 18/30 before its fixes; the builder's own score after them 27/30. Heaviest view measured, with shadows: 296 draws, 2.6 M triangles
+- Left: 1.4 km without anything big beside the road (1.2 km of it is the tunnel); Mitre Peak shows only near the start. Not checked: real frame rate, motion by eye, a real phone
+- Shared faults found, not fixed: the kea model (`nz_kea`) lies in pieces, also on Aoraki; the photo tool and `ride_cost` can shoot before the undergrowth is in; the engine hides a stream whose name holds "forest"
 
 ## v1.59.0 — Hanoi, the Pittsburgh treatment (branch `treat-hanoi-test`, 23 Dec)
 - [x] The lakes, which were grass: Hoàn Kiếm, Trúc Bạch and West Lake; lantern light from start to finish; a wet road from kerb to kerb with its side streets (`tools/hanoi/`, `models/hanoi/`)
