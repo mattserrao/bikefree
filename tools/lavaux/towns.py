@@ -24,7 +24,7 @@ CLOSED = [
 ]
 WALLS = ['#f3ecdc', '#f0dfb4', '#ecc9b8', '#e4e2da', '#f6f0e4', '#e9d2a0', '#d9dfdc', '#f1d9c6', '#efe6cf', '#cfd9d2']      # cream, straw, rose, pearl
 TRIMS = [['#2f6b4a', '#e0a93a'], ['#6f8a94', '#f0ead8'], ['#7a3a2c', '#c9412e'], ['#4a6f8c', '#e3b23c'], ['#5d7a5c', '#d86a3a'], ['#8a8f8c', '#2f6f9a']]
-WALK = [(1500, 2190, 2.6, 2.6), (4030, 5080, 2.6, 2.4), (5080, 5480, 0, 2.4), (5480, 6420, 2.4, 2.4), (6420, 6840, 0, 2.4), (6840, 8060, 2.4, 2.4), (8470, 8960, 2.6, 2.4), (10690, 11230, 2.2, 2.2), (24190, 24420, 2.2, 2.6), (24420, 24760, 0, 2.4), (24760, 26340, 2.2, 2.6), (26340, 26740, 0, 2.4), (26740, 27930, 2.2, 2.6)]      # pavements where the villas are: left, right
+WALK = [(1500, 2190, 2.6, 2.6), (4030, 5080, 2.6, 2.4), (5080, 5480, 0, 2.4), (5480, 6420, 2.4, 2.4), (6420, 6840, 0, 2.4), (6840, 8060, 2.4, 2.4), (8470, 8960, 2.6, 2.4), (10690, 11230, 2.2, 2.2), (24190, 24420, 2.2, 2.6), (24420, 24760, 0, 2.4), (24760, 26340, 2.2, 2.6), (26340, 26740, 0, 2.4), (26740, 27930, 2.2, 2.6), (27930, 28040, 0, 2.6)]      # pavements where the villas are: left, right
 VILLAS = ['villalac', 'manoirlac', 'pavillonlac', 'bourgeoislac', 'villalac', 'pavillonlac', 'manoirlac', 'vigneronlac']
 ONE = [a for a, b, l, r in WALK if not l]      # (quays with villas across the road)
 _V, _C, _P, _B, _T, _M = 'vigneronlac', 'caveaulac', 'pavillonlac', 'bourgeoislac', 'villalac', 'manoirlac'

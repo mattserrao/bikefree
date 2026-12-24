@@ -26,6 +26,10 @@ def _ends(m, W, H, D):      # (town.py's flanks had two small windows a wall: at
                 x = s * W / 2; q = lambda a, b, c, d, o, col, paint=0, gloss=0: m.face([(x + s * o, y + a, z + c), (x + s * o, y + b, z + c), (x + s * o, y + b, z + d), (x + s * o, y + a, z + d)], (s, 0, 0), col, T.IR, paint, gloss, ao=.95)
                 q(-.64, .64, -.12, 1.62, .02, '#ece6d8'); q(-.48, .48, 0, 1.5, .03, T.GLASS, 0, 1); m.l < 2 and (q(-1.08, -.52, 0, 1.5, .055, '#ffffff', 2), q(.52, 1.08, 0, 1.5, .055, '#ffffff', 2), q(-.025, .025, 0, 1.5, .04, '#f0ece2'))
 T.sides = _ends
+_mansard = mansard
+def mansard(m, W, H, D, xs, h=3.0, slate='#5d656d', top='#8b9297', flat=False):      # (the shared one leaves the roof's ends as bare plaster: a villa is seen from the side)
+    _mansard(m, W, H, D, xs, h, slate, top, flat)
+    for q in (-1, 1): x = q * (W / 2 + .05); m.face([(x, .12, H + .02), (x, -D, H + .02), (x, -D, H + h + .7), (x, -.9, H + h)], (q, .0, .3), slate, SL); m.box(min(x, x + q * .3), max(x, x + q * .3), -D, .3, H - .3, H, CREAM, IR); m.box(min(x, x + q * .1), max(x, x + q * .1), -D, -.9, H + h - .04, H + h + .10, top, IR)
 SETS = {}
 W_, MOL, MOL2, CREAM, SLATE, RED, FOOT = '#ffffff', '#cfcab8', '#b9b6a4', '#ece6d8', '#6a727a', '#a85f45', '#ddd6c4'      # (MOL: the green-grey sandstone of the lake)
 def kit(k, W, H, floors, **meta):

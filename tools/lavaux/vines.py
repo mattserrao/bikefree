@@ -1,5 +1,6 @@
 """[lavaux treatment, 24 Dec 2026] The terraces: painted on the slopes at any distance by js/engine/vine-terraces.js (scene "vineTerraces"), walled rows modelled beside the road, no wood on them."""
 from lavaux import VINES, way
+from lavaux.towns import COUNTRY
 
 STEEP = [(14226, 14514), (15686, 16314), (16346, 16374), (16546, 16694), (16726, 16774), (18226, 18394), (18586, 18654), (22406, 22494), (23746, 23814)]      # the slope is too steep for the modelled walls: the first row (within 14 m) …
 STEEPER = [(13966, 14534), (15686, 17574), (17646, 17674), (17786, 18774), (22186, 22274), (22446, 22494), (23706, 23814)]      # … and the rows behind it; there the painted terraces come down to the road
@@ -15,5 +16,9 @@ def apply(S, api):
     S['vineTerraces'] = {'spots': spots, 'topM': 640, 'stepM': 2.6, 'leaf': '#50752a', 'leaf2': '#7f9236', 'wall': '#aca595', 'soil': '#6f6047'}
     S['viewLanes'] = [q for q in S['viewLanes'] if q.get('fromM') != 11200] + [{'fromM': 11200, 'toM': 24000, 'widthM': 16}] + [{'lat': la, 'lon': lo, 'widthM': round(r * .8)} for la, lo, r in spots]
     steep = lambda p: p['asset'] in ('al_rebe', 'al_rebef') and any(a < p['atM'] < b for a, b in (STEEP if abs(p['lateralM']) < 14 else STEEPER)); S['place'] = [p for p in S['place'] if not steep(p) and p['asset'] != 'al_zug']
+    # … and the modelled rows go on where the first build left a bare meadow
+    like = {n: next(p for p in S['place'] if p['asset'] == n) for n in ('al_rebe', 'al_rebef')}; homes = [m for m, sd, *_ in COUNTRY if sd == 'right']
+    for a, b in ((11260, 11390), (19455, 19700), (20290, 20550)):
+        for n, l, e in (('al_rebe', 9.5, 25), ('al_rebe', 20.5, 25), ('al_rebef', 33, 51)): S['place'] += [{**like[n], 'atM': m, 'lateralM': l} for m in range(a, b, e) if all(abs(m - q) > 24 for q in homes) and not any(p['asset'] == n and abs(p['atM'] - m) < e - 1 and abs(p['lateralM'] - l) < 5 for p in S['place'])]
     # beside the road the modelled walls stay, the far rows of them give way to the painted ones
     S['place'] = [p for p in S['place'] if not (p['asset'] == 'al_rebef' and abs(p.get('lateralM', 0)) > 36) and not (p['asset'] in ('al_rebe', 'al_rebef', 'al_rebhaus') and 13930 < p.get('atM', 0) < 14400)]

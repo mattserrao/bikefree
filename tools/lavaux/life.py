@@ -38,6 +38,11 @@ def apply(S, api):
             while s < b - 5:
                 g = any(v[2] == sd and abs((v[0] + v[1]) / 2 - s) < 2.6 for v in V); it('portail' if g else 'grille' if int(s) // 170 % 3 == 1 else ('haie', 'haiefleurie')[int(s * 7) % 3 == 0], s, sd, 3.5 + w + .35, foot=False); s += 5.0
     from lavaux.vines import STEEP
+    from lavaux.towns import COUNTRY
+    homes = lambda sd, s: any(q == sd and abs(m - s) < 14 for m, q, *_ in COUNTRY)
+    for s in range(256, 1200, 6): homes('right', s) or it('murette', s, 'right', 7.4, foot=False)
+    for m, sd, n, f in COUNTRY:      # a garden hedge before the houses along the lake and in the vines, open at the door
+        if f >= 10 and n != 'manoirlac': [it('haie', m + d, sd, 7.0, foot=False) for d in (-7.6, 7.6)]
     for a, b in STEEP:      # a dry-stone wall along the road where the modelled terraces give way to the painted ones
         for s in range(a + 3, b, 6): it('murette', s, 'right', 8.4, foot=False)
     # the vines: huts, the rack train on its rail, a table with glasses, crates in the rows

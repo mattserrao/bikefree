@@ -182,10 +182,10 @@ def vendange(far):      # crates of grapes by the wall, a back-basket, a picker
     m.lathe(1.2, 0, .3, [(.2, 0), (.34, .85)], 9, WOOD); person(m, 1.9, 0, '#3a5f8a', .8); return m
 @thing('murette', 260, 0)
 def murette(far):      # 6 m of a dry-stone terrace wall with its coping
-    m = M(23); R = m.R; rows, n = (5, 11) if not far else (2, 4)
+    m = M(23); R = m.R; rows, n = (7, 13) if not far else (2, 4)
     for j in range(rows):
         x = -3.0
-        for i in range(n): w = 6.0 / n; g = tint('#b3a88f', .82 + .34 * R.random()); m.box(x + w / 2, -.6 + 2.5 * j / rows, .04 * R.random(), w - .015, 2.5 / rows - .012, .5, g); x += w
+        for i in range(n): w = 6.0 / n; w *= 1; g = tint('#a2977f', .90 + .18 * R.random()); m.box(x + w / 2 + (.12 if j % 2 and 0 < i < n - 1 else 0), -.6 + 2.5 * j / rows, .05 * R.random(), w - .015, 2.5 / rows - .012, .5, g); x += w
     m.box(0, 1.9, 0, 6.02, .13, .62, '#c6bca4'); return m
 @thing('cabane', 420, .9)
 def cabane(far):      # a vineyard hut: whitewash, one green door, a tiled roof
