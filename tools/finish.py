@@ -63,7 +63,7 @@ FINISH = {
     'stelvio': F('alp', 'morning', high=1900, snow=.95, scrub={'tuftMaxM': 2450, 'maxM': 2600}), 'furka': F('alp', 'afternoon', high=1500, snow=.8, scrub={'tuftMaxM': 2400}), 'tremola': F('alp', 'morning', high=1500), 'glockner': F('alp', 'morning', high=1750, snow=.85, scrub={'stoneColor': '#85888a', 'tuftMaxM': 2350}),
     'lavaux': F('hills', 'late', ground='#a89a78', scrub={'perHa': 60}), 'trecime': F('alp', 'day', high=1850, elev=38, sat=.94, relief={'drama': .35, 'gullyM': 360, 'depth': .28}),
     # Patagonia
-    'paine': F('steppe', 'day', snow=.85), 'chalten': F('steppe', 'morning', 60, snow=.85), 'castillo': F('steppe', 'afternoon', 310, snow=.8, high=900), 'ushuaia': F('fjord', 'late', 300, snow=.85),
+    'paine': F('steppe', 'late', 76, snow=.85, elev=11), 'chalten': F('steppe', 'morning', 60, snow=.85), 'castillo': F('steppe', 'afternoon', 310, snow=.8, high=900), 'ushuaia': F('fjord', 'late', 300, snow=.85),
     # the United States
     'bigsur': F('pacific', 'afternoon', 235, no=('relief',), rocks={'kind': 'granite', 'amount': .8, 'sizeM': 10, 'veg': .6, 'crags': .7, 'clear': [[14950, 15420], [17250, 17600]]}, ground='#9a9c78', elev=36, sat=.9, palette={'meadow': '#b3aa7c', 'grass': '#74824f'}), 'goingtothesun': F('alp', 'morning', 110, high=1600, snow=.8), 'hetchhetchy': F('sierra', 'day', 150, ground='#a09c84', elev=40),
     'haleakala': F('lava', 'morning', 95, ground='#93856f'),
@@ -164,7 +164,7 @@ SNOWFIELD = {'stelvio': {'amount': 1}, 'glockner': {'amount': 1}}
 
 # where the camera turns at the finish: (compass bearing, side, more). The ones here looked at a wall, a roof, a tree or a bank (tools/sights/finish.mjs finds the bearings). [sights, 23 Dec 2026]
 FINISH_LOOK = {
-    'deathroad': (205, 'left', {'pushM': 24}), 'patios': (140, 'left', {'clearM': 150}), 'nuwaraeliya': (25, 'left', {'clearM': 90}), 'flanders': (195, 'left', {'liftM': 15}), 'haivan': (330, 'right', {'liftM': 14}), 'jaizkibel': (80, 'right', {'liftM': 12}),
+    'deathroad': (205, 'left', {'pushM': 24}), 'patios': (331, 'left', {'clearM': 300, 'liftM': 42, 'pushM': 14, 'pitchDeg': -9}), 'nuwaraeliya': (25, 'left', {'clearM': 90}), 'flanders': (195, 'left', {'liftM': 15}), 'haivan': (330, 'right', {'liftM': 14}), 'jaizkibel': (80, 'right', {'liftM': 12}),
     'paris': (295, 'left', {'turnDeg': 14, 'liftM': 1, 'pushM': -7, 'pitchDeg': 6, 'arcM': 3, 'arcUpM': .5, 'swingS': 5}), 'jebeljais': (90, 'right', {'liftM': 26, 'pitchDeg': -6}),
     'dades': (345, 'left', {}), 'letras': (183, 'left', {}),
     'tourmalet': (195, 'right', {}), 'icefields': (5, 'right', {'clearM': 150}), 'hanoi': (258, 'right', {'clearM': 150}),

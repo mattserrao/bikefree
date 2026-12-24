@@ -18,7 +18,7 @@ import copy, json, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PATH = os.path.join(ROOT, 'routes', 'scenes', 'picodeaguila.json')
-BASE = os.path.join(ROOT, 'routes', 'scenes', 'km18.json')
+BASE = os.path.join(ROOT, 'tools', 'sources', 'km18-base.json')      # (KM18's scene as it was when this route took it over; what KM18 has had since is its own: km18 treatment, 24 Dec 2026)
 old = json.load(open(PATH)) if os.path.exists(PATH) else {}
 
 END = 13718          # the hamlet under the peak (the route's end, routes/parks/picodeaguila.gpx)

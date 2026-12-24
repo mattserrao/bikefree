@@ -182,7 +182,11 @@ def atlantic():
     S['visitors'] = {'spots': [{'atM': a, 'side': -1, 'lateralM': l, 'radiusM': r, 'count': n} for a, l, r, n in ((20590, 15, 9, 7), (17770, 13, 14, 5), (1740, 11, 5, 3), (20935, 12, 8, 4))], 'walking': .4, 'kids': .12, 'dogs': .12}
     S['life'].update(ravens=0, eagles=2, gulls=9)
     S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'bearingDeg': 285, 'side': 'left', 'pushM': 10, 'liftM': 12, 'pitchDeg': -1, 'arcM': 8, 'arcUpM': 5}
-    S['preview'] = {'positionM': 19380, 'camera': 'chase'}; return S
+    S['preview'] = {'positionM': 19300, 'camera': 'chase'}
+    # [atlantic treatment, 23 Dec 2026] each part has a file of its own: tools/atlantic/<part>.py apply(S, api)
+    import importlib; from sea_slope import Way; api = dict(END=END, FIN=FIN, way=Way('atlantic'), put=put, pinned=pinned, path=lambda way, G: path('atlantic', way, G), row=row)
+    for part in ('light', 'bridge', 'shore', 'fields'): importlib.import_module(f'atlantic.{part}').apply(S, api)
+    return S
 
 
 # ====================================================================================== Trollstigen
