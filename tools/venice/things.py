@@ -193,7 +193,7 @@ def laundry(W, k, prop=False):
 for k, W in enumerate((7.0, 9.5, 12.0, 15.5)): thing(f'wa_line{k}', reach=420)(laundry(W, k))
 @thing('st_cafe', reach=300, foot=.3)
 def cafe(far):      # two tables under a cream umbrella
-    m = V(310); m.lathe(0, 0, 0, [(.3, 0), (.3, .08), (.03, .1), (.03, 2.5)], 6, WOOD); m.paint(lambda: m.lathe(0, 2.15, 0, [(1.75, 0), (1.7, -.18), (1.75, 0), (.05, .62)], 4 if far else 8, WHITE, .03))
+    m = V(310); m.lathe(0, 0, 0, [(.3, 0), (.3, .08), (.03, .1), (.03, 2.5)], 6, WOOD); m.paint(lambda: ([m.add([(1.8 * math.cos(a), 2.12, 1.8 * math.sin(a)), (1.8 * math.cos(b), 2.12, 1.8 * math.sin(b)), (0, 2.78, 0)], [(math.cos((a + b) / 2) * .35 * q, .94 * q, math.sin((a + b) / 2) * .35 * q)] * 3, rgb(WHITE if q > 0 else '#cfc8ba'), [0, 2, 1] if q > 0 else [0, 1, 2]) for a, b in [(i * .7854, i * .7854 + .7854) for i in range(8)] for q in (1, -1)], [m.quad((1.8 * math.cos(a), 1.92, 1.8 * math.sin(a)), (1.8 * math.cos(b), 1.92, 1.8 * math.sin(b)), (1.8 * math.cos(b), 2.12, 1.8 * math.sin(b)), (1.8 * math.cos(a), 2.12, 1.8 * math.sin(a)), '#efe9dc', both=True) for a, b in [(i * .7854, i * .7854 + .7854) for i in range(8)]]))
     for x in (-1.15, 1.15):
         m.lathe(x, 0, 0, [(.22, 0), (.04, .06), (.04, .72), (.38, .74), (.38, .77), (.01, .78)], 6 if far else 12, '#e8e2d4')
         if not far: m.lathe(x + .1, .78, .05, [(.04, 0), (.05, .12)], 6, '#e8902a', .2); m.lathe(x - .12, .78, -.05, [(.05, 0), (.04, .1)], 6, WHITE)
@@ -233,13 +233,16 @@ def masks(far):      # a stand of carnival masks, feathers and gold
 def mask(k):
     """a carnival figure: cloak or wide gown, a white mask, a hat"""
     def f(far):
-        m = V(330 + k); n = 8 if far else 18; G = [('#7a1f2e', GOLD), ('#1c1e26', '#f4f0e6'), ('#2f4f8a', '#e8e0f0'), ('#c9a03a', '#7a2f2a'), ('#3a6a5a', GOLD), ('#6a3f7a', '#f0d0e0')][k]; a, b = G; gown = k in (0, 2, 3, 5)
+        m = V(330 + k); n = 8 if far else 18; G = [('#7a1f2e', GOLD), ('#1c1e26', '#f4f0e6'), ('#2f4f8a', '#e8e0f0'), ('#b8862e', '#7a2430'), ('#3a6a5a', GOLD), ('#6a3f7a', '#f0d0e0')][k]; a, b = G; gown = k in (0, 2, 3, 5)
         if gown: m.lathe(0, 0, 0, [(.92, 0, a), (.95, .08, b), (.90, .12, a), (.74, .5, a), (.42, .92, a), (.17, 1.10, a), (.19, 1.3, b), (.24, 1.44, a), (.1, 1.54, a)], n, a, .03, .2); [m.lathe(0, y, 0, [(r, 0), (r + .03, .05), (r - .02, .1)], n, b, .05, .3) for y, r in ((.34, .82), (.62, .66))]
         else: m.lathe(0, 0, 0, [(.50, 0), (.46, .3), (.36, .95), (.34, 1.25), (.27, 1.44), (.1, 1.55)], n, a, .02, .2); m.quad((-.09, .1, -.48), (.09, .1, -.48), (.07, 1.45, -.27), (-.07, 1.45, -.27), b, .05, both=True)
-        m.lathe(0, 1.47, 0, [(.26, 0), (.30, .06), (.12, .12)], n, b, .05); m.ball(0, 1.70, 0, .135, '#2a2026' if k % 2 else '#f0e8dc', 8 if far else 12, sy=1.2); m.lathe(0, 1.69, -.06, [(.135, 0), (.12, .06), (.04, .10)], 8 if far else 12, '#fbf7ee', .10, .4, axis=(0, 0, -1)); not far and [m.lathe(s * .05, 1.72, -.13, [(.026, 0), (.02, .02)], 6, '#141014', axis=(0, 0, -1)) for s in (-1, 1)]
+        m.lathe(0, 1.47, 0, [(.26, 0), (.30, .06), (.12, .12)], n, b, .05); m.ball(0, 1.70, 0, .135, '#2a2026' if k % 2 else '#f0e8dc', 8 if far else 12, sy=1.2); m.ball(0, 1.695, -.045, .122, '#fbf7ee', 8 if far else 14, .08, .4, sy=1.32); not far and ([m.poly([(s * .048 + .026 * math.cos(t), 1.722 + .012 * math.sin(t)) for t in np.linspace(0, 6.283, 9)[:-1]], -.166, '#141014') for s in (-1, 1)], [m.quad((s * .02, 1.748, -.163), (s * .085, 1.752, -.150), (s * .085, 1.760, -.148), (s * .02, 1.756, -.161), b, .1, both=True) for s in (-1, 1)], m.rod((0, 1.715, -.165), (0, 1.672, -.186), .010, .016, 5, '#f4efe4'), m.poly([(.026 * math.cos(t), 1.632 + .010 * math.sin(t)) for t in np.linspace(0, 6.283, 9)[:-1]], -.160, '#b8322a'))
         if k in (1, 4): m.lathe(0, 1.83, 0, [(.33, 0), (.30, .10), (.15, .05), (.14, .17), (.01, .19)], 3 if far else 12, '#16171c', .02, .3); m.rod((0, 1.69, -.14), (0, 1.60, -.42), .045, .012, 5, '#fbf7ee') if k == 4 else None
         else:      # feathers and a tall powdered head
-            m.lathe(0, 1.80, .02, [(.15, 0), (.19, .12), (.15, .3), (.03, .42)], n, ['#f4f0e6', '', '#e8e0f0', '#f4e4c0', '', '#f0d0e0'][k] or b); [m.quad((.04 * j, 2.08, .02), (.04 * j + .05, 2.08, .02), (.16 * j + .10, 2.62 - .05 * abs(j), .10), (.16 * j - .05, 2.62 - .05 * abs(j), .10), a if j % 2 else b, .08, both=True) for j in (-2, -1, 0, 1, 2)]
+            m.lathe(0, 1.78, .03, [(.155, 0), (.17, .08), (.12, .17), (.02, .2)], n, ['#5a3020', '', '#e8e0f0', '#f4e4c0', '', '#3a2020'][k] or b)
+            if k == 3:      # a gilded sun round the face
+                for j in range(7 if far else 13): t = -.35 + j / (6 if far else 12) * 3.84; c, s = math.cos(t), math.sin(t); r1 = .44 if j % 2 else .36; m.add([(.17 * c - .035 * s, 1.72 + .17 * s + .035 * c, -.02), (.17 * c + .035 * s, 1.72 + .17 * s - .035 * c, -.02), (r1 * c, 1.72 + r1 * s, -.01)], [(0, 0, -1)] * 3, rgb(GOLD), [0, 1, 2, 0, 2, 1], .2, .6)
+            else: m.lathe(0, 1.90, .02, [(.44, 0), (.42, .035), (.20, .03), (.18, .15), (.02, .17)], n, a, .03, .2); m.lathe(0, 1.93, .02, [(.21, 0), (.20, .05)], n, b, .06); [m.quad((.16, 1.95, .02), (.16, 2.02, .02), (-.18 - .10 * j, 2.16 + .05 * j, .16 + .05 * j), (-.20 - .10 * j, 2.02 + .03 * j, .18 + .05 * j), b, .08, both=True) for j in (0, 1, 2)]
         for s in (-1, 1): m.rod((s * .22, 1.38, 0), (s * .44, 1.05, -.16), .075, .06, 5 if far else 7, a); m.rod((s * .44, 1.05, -.16), (s * .38, 1.12, -.36), .05, .035, 5, b)
         if k in (0, 5) and not far: P = [(.38 + .30 * math.cos(t), 1.16 + .30 * math.sin(t), -.40) for t in np.linspace(.3, 2.8, 7)]; [m.add([(.38, 1.14, -.40), p, q], [(0, 0, -1)] * 3, rgb(b), [0, 1, 2, 0, 2, 1], .08) for p, q in zip(P, P[1:])]
         return m

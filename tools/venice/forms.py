@@ -5,7 +5,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from pittsburgh_kit import M, rgb
 from paris.street_kit import tint
-ISTRIA, ISTRIA2, MARBLE, BRICK, BRICK2, TILE, TILE2, LEAD, GLASS, LIT, IRON, WOOD, GOLD, ALGA = '#ece5d6', '#d6ccb8', '#f3ede1', '#b5694a', '#a35a40', '#c0714a', '#a85c3c', '#a9b3b8', '#2f3f49', '#ffc070', '#2c2f31', '#6b4a30', '#d9a93c', '#4d5a40'
+ISTRIA, ISTRIA2, MARBLE, BRICK, BRICK2, TILE, TILE2, LEAD, GLASS, LIT, IRON, WOOD, GOLD, ALGA = '#ece5d6', '#d6ccb8', '#f3ede1', '#b5694a', '#a35a40', '#c0714a', '#a85c3c', '#a9b3b8', '#2f3f49', '#ffb562', '#2c2f31', '#6b4a30', '#d9a93c', '#4d5a40'
 DEEP = -2.4
 
 
@@ -13,10 +13,11 @@ class V(M):
     def lathe(s, x, y, z, prof, seg, col, glow=0, gloss=0, axis=None): super().lathe(x, y, z, [(float(q[0]), float(q[1]), *q[2:]) for q in prof], seg, col, glow, gloss, axis)
     def paint(s, fn): k = len(s.K); fn(); s.K[k:] = [(a, 255, c, d) for a, b, c, d in s.K[k:]]
     def F(s, x0, x1, y0, y1, z, col, glow=0, gloss=0): s.quad((x1, y0, z), (x0, y0, z), (x0, y1, z), (x1, y1, z), col, glow, gloss)
-    def grad(s, a, b, c, d, lo, hi, glow=0):      # a wall darker at its foot
+    def grad(s, a, b, c, d, lo, hi, glow=0, up=0):      # a wall darker at its foot; up: how much light it takes from the lamps below it
         i = len(s.C); s.quad(a, b, c, d, hi, glow); s.C[i] = rgb(lo); s.C[i + 1] = rgb(lo)
-    def poly(s, P, z, col, glow=0, gloss=0):      # a flat shape that looks along −z, P counter-clockwise seen from +z
-        n = len(P); c = np.mean(P, 0); s.add([(c[0], c[1], z)] + [(x, y, z) for x, y in P], [(0, 0, -1)] * (n + 1), rgb(col), [k for i in range(n) for k in (0, 1 + (i + 1) % n, 1 + i)], glow, gloss)
+        if up: s.K[i] = s.K[i + 1] = (round(255 * up), 0, 0, 0); s.K[i + 2] = s.K[i + 3] = (round(255 * up * .22), 0, 0, 0)
+    def poly(s, P, z, col, glow=0, gloss=0):      # a flat shape that looks along −z
+        n = len(P); c = np.mean(P, 0); P = list(P) if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(P, [*P[1:], P[0]])) > 0 else list(P)[::-1]; s.add([(c[0], c[1], z)] + [(x, y, z) for x, y in P], [(0, 0, -1)] * (n + 1), np.array([rgb(tint(col, 1.06))] + [rgb(tint(col, .70 + .22 * (y - min(q[1] for q in P)) / (max(q[1] for q in P) - min(q[1] for q in P) + 1e-6))) for _, y in P]) if glow > .25 else rgb(col), [k for i in range(n) for k in (0, 1 + (i + 1) % n, 1 + i)], glow, gloss)
     def band(s, P, Q, z, col, z2=None, glow=0):      # between two outlines of as many points
         z2 = z if z2 is None else z2
         for (a, b), (c, d) in zip(zip(P, P[1:]), zip(Q, Q[1:])): s.add([(*a, z2), (*b, z2), (*d, z), (*c, z)], [(0, 0, -1)] * 4, rgb(col), [0, 2, 1, 0, 3, 2], glow)
@@ -80,8 +81,8 @@ def walls(m, W, D, H, hi, lo=None, back=True, foot=DEEP):
     """four walls that take the scene's colour, their foot stained by the water; white stone at the base and the corners"""
     lo = lo or tint(hi, .80)
     def f():
-        m.grad((W / 2, 0, 0), (-W / 2, 0, 0), (-W / 2, H, 0), (W / 2, H, 0), lo, hi)
-        for s in (-1, 1): x = s * W / 2; a, b = (0, D) if s > 0 else (D, 0); m.grad((x, 0, b), (x, 0, a), (x, H, a), (x, H, b), tint(lo, .97), tint(hi, .96))
+        m.grad((W / 2, 0, 0), (-W / 2, 0, 0), (-W / 2, H, 0), (W / 2, H, 0), lo, hi, up=.17)
+        for s in (-1, 1): x = s * W / 2; a, b = (0, D) if s > 0 else (D, 0); m.grad((x, 0, b), (x, 0, a), (x, H, a), (x, H, b), tint(lo, .97), tint(hi, .96), up=.05)
         if back: m.grad((-W / 2, 0, D), (W / 2, 0, D), (W / 2, H, D), (-W / 2, H, D), lo, hi)
     m.paint(f)
     m.box(0, foot, D / 2, W + .16, .0 - foot + .35, D + .16, ISTRIA2); m.box(0, foot, D / 2, W + .2, -foot - 1.25, D + .2, ALGA)

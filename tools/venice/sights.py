@@ -1,6 +1,6 @@
 """The famous things, a little larger than life: St Mark's basilica and bell tower, the Doge's palace, the Bridge of Sighs, the clock tower, the arcades of the square, the two columns, the Salute, San Giorgio, the Arsenal's gate, the Rialto; Burano's leaning tower. Drawn freely, fronts along −z."""
 from .forms import *
-from .houses import thing, WHITE, lamps
+from .houses import thing, WHITE, lamps, window_side
 PINK, PINK2, MOSAIC, BLUE = '#e6c0a8', '#f1e2d2', '#d8a540', '#2f5fa8'
 
 
@@ -93,13 +93,13 @@ def ducale(far):
     def front(W):
         n = round(W / 4.1); p = W / n; w = W / 2
         for i in range(n):
-            x = -w + (i + .5) * p; P = outline('g' if far else 'g', x, 0, 3.4, p * .80, 4 if far else 10); lit = .34 if i % 2 else .22; m.poly(P, .7 if not far else -.02, '#c89a62', lit); T = [(x - p / 2, 0)] + [(x - p / 2 + p * k / (len(P) - 3), 6.0) for k in range(len(P) - 2)] + [(x + p / 2, 0)]; m.band(P, T, -.12, ISTRIA, -.12)
+            x = -w + (i + .5) * p; P = outline('g' if far else 'g', x, 0, 3.4, p * .80, 4 if far else 10); lit = .85 if i % 2 else .6; m.poly(P, .7 if not far else -.02, '#d89a50', lit); T = [(x - p / 2, 0)] + [(x - p / 2 + p * k / (len(P) - 3), 6.0) for k in range(len(P) - 2)] + [(x + p / 2, 0)]; m.band(P, T, -.12, ISTRIA, -.12)
             if far: continue
             for a, b in zip(P, P[1:]): m.quad((*a, .7), (*a, -.12), (*b, -.12), (*b, .7), tint(ISTRIA, .8), both=True)
             m.lathe(x - p / 2, 0, -.1, [(.55, 0), (.50, .15), (.44, .2), (.42, 2.5), (.72, 3.2), (.74, 3.5)], 10, MARBLE)
         m.box(0, 6.0, -.1, W, .5, .9, ISTRIA); 
         for i in range(2 * n):
-            q = p / 2; x = -w + (i + .5) * q; P = outline('g', x, 7.4, 9.0, q * .74, 3 if far else 8); m.poly(P, .5 if not far else -.02, '#b98c5a', .26); T = [(x - q / 2, 7.4)] + [(x - q / 2 + q * k / (len(P) - 3), 11.9) for k in range(len(P) - 2)] + [(x + q / 2, 7.4)]; m.band(P, T, -.1, ISTRIA, -.1)
+            q = p / 2; x = -w + (i + .5) * q; P = outline('g', x, 7.4, 9.0, q * .74, 3 if far else 8); m.poly(P, .5 if not far else -.02, '#c98c4a', .6); T = [(x - q / 2, 7.4)] + [(x - q / 2 + q * k / (len(P) - 3), 11.9) for k in range(len(P) - 2)] + [(x + q / 2, 7.4)]; m.band(P, T, -.1, ISTRIA, -.1)
             if far: continue
             m.lathe(x - q / 2, 7.3, -.12, [(.24, 0), (.16, .15), (.15, 1.6), (.28, 1.95)], 7, MARBLE); r = .5; cx, cy = x - q / 2, 10.95; m.poly([(cx + r * math.cos(t), cy + r * math.sin(t)) for t in np.linspace(0, 6.283, 13)[:-1]], -.14, '#a87c50', .2); m.band([(cx + r * math.cos(t), cy + r * math.sin(t)) for t in np.linspace(6.283, 0, 13)], [(cx + r * 1.3 * math.cos(t), cy + r * 1.3 * math.sin(t)) for t in np.linspace(6.283, 0, 13)], -.17, MARBLE)
         if far: m.F(-w, w, 6.5, 7.4, -.14, ISTRIA2)
@@ -141,7 +141,7 @@ def sospiri(far):
 @thing('sm_clock', 26, 9, 3500)
 def clocktower(far):
     m = V(103); W, H = 9.6, 27
-    for x, h in ((-8.6, 17.5), (8.6, 17.5)): m.box(x, 0, 4.5, 7.8, h, 9, ISTRIA); [window(m, x + e, y, y + 2.6, 1.3, far, 'r', .3, frame=MARBLE) for e in (-2, 2) for y in (2, 7.4, 12.6)]; rail(m, x - 3.9, x + 3.9, h, .2, far, 1.1)
+    for x, h in ((-8.6, 17.5), (8.6, 17.5)): m.box(x, 0, 4.5, 7.8, h, 9, '#e0d5c0'); [m.box(x, y, -.1, 7.8, .4, .5, ISTRIA) for y in (6, 11.4)]; [window(m, x + e, y, y + 2.6, 1.3, far, 'r', .3, frame=MARBLE) for e in (-2, 2) for y in (2, 7.4, 12.6)]; rail(m, x - 3.9, x + 3.9, h, .2, far, 1.1)
     s = 6.2; n = 5 if far else 14; A = outline('r', 0, 0, s, 5.0, n); T = [(-W / 2, 0)] + [(-W / 2 + W * k / (len(A) - 3), 10.4) for k in range(len(A) - 2)] + [(W / 2, 0)]; m.band(A, T, 0, MARBLE, 0); m.poly(A, 6.0, '#c9a06a', .35); [m.quad((*a, 6), (*a, 0), (*b, 0), (*b, 6), ISTRIA2, both=True) for a, b in zip(A, A[1:])]; m.box(0, 10.4, 4.5, W, H - 10.4, 9, ISTRIA); [m.box(q * W / 2, 0, 4.5, .4, 10.4, 9, ISTRIA) for q in (-1, 1)]
     cy = 14.2; k = 14 if far else 40; ring = lambda r, z, c, g=.1: m.poly([(r * math.cos(t), cy + r * math.sin(t)) for t in np.linspace(0, 6.2832, k + 1)[:-1]][::1], z, c, g)
     m.F(-W / 2, W / 2, 10.6, 18, -.05, BLUE, .06); ring(3.7, -.12, GOLD, .22); ring(3.45, -.17, ISTRIA); ring(2.9, -.22, GOLD, .22); ring(2.72, -.27, BLUE, .18)
@@ -162,9 +162,9 @@ def lion(m, x, y, z, k=1, col=GOLD):      # a winged lion, walking to the left
 @thing('sm_arcade', 28, 12, 2200)
 def arcade(far):
     """seven bays of the square's long arcades: shops below, two floors of windows, a white crest"""
-    m = V(104); W, n, H = 28.0, 7, 17.6; p = W / n; m.box(0, -1, 7.5, W, H + 1, 9, '#cfc3ae'); m.F(-W / 2, W / 2, 6.1, H, 0, '#ddd2be')
+    m = V(104); W, n, H = 28.0, 7, 17.6; p = W / n; m.box(0, -1, 7.5, W, H + 1, 9, '#ddd2be'); [window_side(m, s, W, z, y, far) for s in (-1, 1) for z in (5.4, 8.6) for y in (1.6, 7.4, 12.4)]; m.F(-W / 2, W / 2, 6.1, H, 0, '#ddd2be')
     for i in range(n):
-        x = -W / 2 + (i + .5) * p; k = 5 if far else 10; A = outline('r', x, 0, 3.6, p * .74, k); T = [(x - p / 2, 0)] + [(x - p / 2 + p * j / (len(A) - 3), 6.1) for j in range(len(A) - 2)] + [(x + p / 2, 0)]; m.band(A, T, 0, ISTRIA, 0); m.poly(A, 2.9, ['#f2c98a', '#e8b878', '#f6d6a0'][i % 3], .5 + .2 * (i % 2)); [m.quad((*a, 2.9), (*a, 0), (*b, 0), (*b, 2.9), '#c9b594', .06, both=True) for a, b in zip(A, A[1:])]
+        x = -W / 2 + (i + .5) * p; k = 5 if far else 10; A = outline('r', x, 0, 3.6, p * .74, k); T = [(x - p / 2, 0)] + [(x - p / 2 + p * j / (len(A) - 3), 6.1) for j in range(len(A) - 2)] + [(x + p / 2, 0)]; m.band(A, T, 0, ISTRIA, 0); m.poly(A, 2.9, ['#ffbe6a', '#f0a858', '#ffca80'][i % 3], .95); [m.quad((*a, 2.9), (*a, 0), (*b, 0), (*b, 2.9), '#d8b880', .34, both=True) for a, b in zip(A, A[1:])]; m.box(x, 0, 2.7, p * .5, 1.0, .3, ['#5a2f26', '#33483e', '#2f3f52'][i % 3], glow=.1); far or [m.box(x + e, 1.0, 2.7, .3, .5 + .5 * m.R.random(), .2, ['#8a3a2a', '#d9b060', '#efe4cc', '#4f6a6a'][(i + k) % 4], glow=.3) for k, e in enumerate((-.7, -.25, .25, .7))]; far or [m.box(x + e, 0, 2.8, .1, 4.8, .1, '#6a4a30') for e in (-1.05, 0, 1.05)]
         for y, h in ((7.2, 2.5), (12.2, 2.4)): window(m, x, y, y + h, p * .46, far, 'r', lamps(m, .3), frame=MARBLE, o=.22)
         if not far:
             m.lathe(x - p / 2, 0, -.16, [(.42, 0), (.36, .3), (.34, 5.4), (.5, 5.9)], 8, MARBLE); [m.lathe(x - p / 2, y, -.12, [(.26, 0), (.2, .2), (.19, 3.6), (.32, 4.0)], 7, MARBLE) for y in (6.7, 11.7)]; m.lathe(x, 5.4, 1.3, [(.05, 0), (.24, .1), (.28, .55), (.08, .7)], 6, '#ffe2ae', .95); m.lathe(x - p / 2, H + .9, .1, [(.3, 0), (.32, .5), (.1, .9), (.24, 1.2), (.02, 1.9)], 6, MARBLE)
@@ -263,11 +263,12 @@ def rialto(far):
         n = 6; z0, z1 = 5.0, 44.0      # the shops: six arches either side of the middle, stepping down with the road
         for d in (-1, 1):
             for i in range(n):
-                p = (z1 - z0) / n; zc = d * (z0 + (i + .5) * p); f = min(h(zc - p / 2), h(zc + p / 2)); H = 5.2; x0, x1 = s * (W0 + .35), s * (W1 - 2.3); xm, w = (x0 + x1) / 2, abs(x1 - x0); m.box(xm, f - 2, zc, w - .1, H + 2, p - .02, '#e2d8c6'); m.box(xm, f + H, zc, w + .7, .34, p + .02, ISTRIA)
+                p = (z1 - z0) / n; zc = d * (z0 + (i + .5) * p); f = min(h(zc - p / 2), h(zc + p / 2)); H = 5.2; x0, x1 = s * (W0 + .35), s * (W1 - 2.3); xm, w = (x0 + x1) / 2, abs(x1 - x0); m.box(xm, f - 2, zc, w - .1, H + 2, p - .02, '#d9c3a2'); m.box(xm, f + H, zc, w + .7, .34, p + .02, ISTRIA)
                 m.quad((x0 - s * .5, f + H + .3, zc - p / 2), (xm, f + H + 1.5, zc - p / 2), (xm, f + H + 1.5, zc + p / 2), (x0 - s * .5, f + H + .3, zc + p / 2), LEAD, 0, .2, both=True); m.quad((x1 + s * .5, f + H + .3, zc - p / 2), (xm, f + H + 1.5, zc - p / 2), (xm, f + H + 1.5, zc + p / 2), (x1 + s * .5, f + H + .3, zc + p / 2), LEAD, 0, .2, both=True); [m.add([(x0, f + H, zz), (x1, f + H, zz), (xm, f + H + 1.4, zz)], [(0, 0, k)] * 3, rgb(ISTRIA), [0, 1, 2, 0, 2, 1]) for zz, k in ((zc - p / 2, -1), (zc + p / 2, 1))]
+                if i == n - 1: m.turned(lambda: (m.band(outline('r', 0, 0, 2.7, 2.5, 8), outline('r', 0, 0, 2.7, 2.5, 8, .32), -.14, MARBLE), m.poly(outline('r', 0, 0, 2.7, 2.5, 8), -.06, '#ffb868', .7), [m.box(q, 0, -.1, .09, 3.8, .06, '#5a3c26') for q in (-.42, .42)], [m.box(0, q, -.1, 2.5, .09, .06, '#5a3c26') for q in (.9, 1.8, 2.7)], [m.box(q * (w / 2 - .1), 0, -.1, .3, H, .24, ISTRIA) for q in (-1, 1)], m.box(0, H - .4, -.12, w, .3, .3, ISTRIA)), xm, zc + d * p / 2, 0 if d < 0 else 180, f)
                 fy = h(zc)
                 def shop(road):
-                    A = outline('r', 0, 0, 2.9, p * .7, 4 if far else 10); m.poly(A, -.05, '#ffdca4', .62 if road else .3); m.band(A, outline('r', 0, 0, 2.9, p * .7, 4 if far else 10, .3), -.2, MARBLE)
+                    A = outline('r', 0, 0, 2.9, p * .7, 4 if far else 10); m.poly(A, -.05, '#ffb860', .95 if road else .5); m.band(A, outline('r', 0, 0, 2.9, p * .7, 4 if far else 10, .3), -.2, MARBLE)
                     if far or not road: return
                     C = ['#c9543a', '#e2b04a', '#4f8a8a', '#d98aa0', '#7a9a58', '#e8dcc0', '#3f6aa0']; m.box(0, 0, -.35, p * .66, .8, .6, '#5a3c26'); [m.box(x, .8, -.35, .3, .2 + .3 * m.R.random(), .3, C[m.R.integers(7)], glow=.3) for x in np.arange(-p * .28, p * .3, .36)]; [m.ball(x, 2.3 + .3 * m.R.random(), -.3, .13, C[m.R.integers(7)], 6, .45) for x in np.arange(-p * .28, p * .3, .42)]
                     c = ['#a8442f', '#2f6a6a', '#c98a2f'][(i + (s > 0)) % 3]; m.quad((p * .4, 3.5, -.2), (-p * .4, 3.5, -.2), (-p * .4, 3.0, -1.15), (p * .4, 3.0, -1.15), c, .03, both=True)

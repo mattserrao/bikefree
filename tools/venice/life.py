@@ -113,8 +113,8 @@ def apply(S, api):
     for i in range(6): line([f'sv_vela{(i * 5 + 2) % 6}'], lane(land.LEAVE + 40, land.G0 - 20, -(34 + 16 * (i % 3))), 2.7, y=0, offset=i * 150, scale=1.1)
     # ---- the second: the historic regatta, gilded barges first, then the racing crews, rowing home to Venice beside you
     a, b = land.H0 + 20, land.BACK + 30
-    for i in range(4): line([f're_parade{i}'], lane(a, b, 17 + 4 * (i % 2)), 2.3, offset=i * 215 + 40, scale=1.1)
-    for i in range(18): line([f're_racer{i % 6}'], lane(a, b, 27 + 5 * (i % 4)), 3.0 + .18 * (i % 5), offset=i * 49, scale=1.1)
+    for i in range(8): line([f're_parade{i % 4}'], lane(a, b, 15 + 5 * (i % 2)), 2.6, offset=i * 105 + 20 * (i % 2), scale=1.25)
+    for i in range(24): line([f're_racer{i % 6}'], lane(a, b, 27 + 5 * (i % 4)), 3.0 + .18 * (i % 5), offset=i * 35, scale=1.25)
     for i in range(5): line([f'sv_vela{i}'], lane(a, b, 62 + 9 * (i % 2)), 1.6, y=0, offset=i * 180, scale=1.1)
     for i in range(4): line([['bo_topo', 'bo_sandolo', 'bo_taxi', 'bo_topo'][i]], lane(land.G1 + 20, land.GI - 20, 58 + 9 * i), 1.8, offset=i * 200, paints=[PAINT[i]])
     # ---- people: walkers by stretch, a crowd at the start, along the regatta's quay and in the square
@@ -123,7 +123,7 @@ def apply(S, api):
         'zones': [z(150, RIALTO - 100, 7, side='right', walk=HO), z(150, RIALTO - 100, 3, side='left', walk=QU), z(RIALTO + 100, 3950, 7, side='left', walk=HO), z(RIALTO + 100, 4120, 3, side='right', walk=QU), z(4240, 4570, 8, side='left', walk=HO), z(4600, 5140, 6, side='right', walk=HO), z(4770, 5140, 4, side='left', walk=HO), z(6380, 7070, 7, side='right', walk=HO), z(8450, 10500, 8, side='right', walk=HO), z(8470, 10480, 5, side='left', walk=HO), z(12010, 12690, 6, side='right', walk=HO), z(14260, 15050, 7, side='right', walk=HO), z(14260, 15050, 4, side='left', walk=HO), z(15080, 15300, 7, walk=[.7, 1.5])]}
     from italy_scenes import race
     C = [(4, 131, .8, 2, .9, 'Partenza'), (13740, 14021, .55, 2, .9, 'Fondamenta'), (15362, 15537, .9, 2, .97, 'Piazza San Marco')]
-    S['raceDay'] = {**race(END_ - 60, END_, [(m(a), min(END_, m(b)), p, r, c, n) for a, b, p, r, c, n in C], words=['LAGUNA', 'BURANO', 'SAN MARCO', 'VAI VAI', 'DUCA'], seed=1204, heli=False), 'barriers': [{'fromM': 0, 'toM': m(140)}, {'fromM': m(15350), 'toM': END_}], 'kmToGo': [10, 5, 3], 'paint': [], 'spray': False, 'ownLook': True}
+    S['raceDay'] = {**race(END_ - 60, END_, [(m(a), min(END_, m(b)), p, r, c, n) for a, b, p, r, c, n in C], words=['LAGUNA', 'BURANO', 'SAN MARCO', 'VAI VAI', 'DUCA'], seed=1204, heli=False), 'barriers': [{'fromM': 0, 'toM': m(140)}, {'fromM': m(15350), 'toM': END_}], 'kmToGo': [10, 5, 3], 'paint': [], 'spray': False, 'ownLook': True, 'cheers': ['DAI DAI DAI', 'VAI!', 'FORZA!', 'ANDIAMO!']}
     # ---- birds: pigeons in the square, gulls on the causeway, flamingos that go up
     S['groundFlocks'] = [{'atM': m(15420), 'side': 'left', 'lat': 9, 'count': 60, 'spreadM': 10, 'riseM': 44, 'span': .72, 'body': '#8a90a0', 'back': '#6f7686', 'wing': '#a4aab8'}, {'atM': m(4075), 'side': 'left', 'lat': 15, 'count': 46, 'spreadM': 9, 'riseM': 40, 'span': .72}, {'atM': m(7735), 'side': 'right', 'lat': 24, 'count': 30, 'spreadM': 13, 'riseM': 62, 'span': 1.7}, {'atM': m(13900), 'side': 'left', 'lat': 6, 'count': 0, 'spreadM': 6}][:3]
     # ---- confetti over the last street

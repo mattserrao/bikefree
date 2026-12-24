@@ -54,16 +54,16 @@ def shore(geom, near, step=3):      # the part of an outline inside `near`, as l
 
 # ---- the squares: known to the floors (ways.py) and to whoever stands on them
 X0, X1, PY = -182, 48, 62      # St Mark's Square from its west end to the basilica, the road's line through it
-PIAZZA = Polygon([(X0, 24), (X0, 100), (X1, 100), (X1, 31), (69, 24), (69, -124), (-14, -131), (-14, 24)])
+PIAZZA = Polygon([(X0, 24), (X0, 100), (X1, 100), (X1, 31), (69, 24), (69, -113), (143.2, -113), *[tuple(off(m, -8.7)) for m in np.arange(find(139, -140, 2500, 4400), find(-44, -140, 2500, 4400), -5)], (-44, -127.5), (-14, -127.5), (-14, 24)]).buffer(0)
 MOLO = find(28, -140, 2500, 4400)
 def squares():
     p = (3352, 2796); BP = Polygon([(3300, 2745), (3300, 2850), (3460, 2850), (3460, 2801), tuple(off(find(3440, 2790, 9500) - 4, 8.0)), *[tuple(off(m, 8.0)) for m in np.arange(find(3440, 2790, 9500), find(3380, 2660, 9500), 6)]]).buffer(0)
     return {'piazza': PIAZZA, 'burano': BP}
 def floors_wanted(F):
     F.clear(); q = squares(); road = LineString(L[(S > END - 300)]).buffer(3.45, cap_style=2); P = q['piazza'].difference(road); bands = [box(x - .45, -140, x + .45, 101) for x in np.arange(X0 + 6, X1, 14.2)] + [box(X0, y - .45, X1 + 30, y + .45) for y in (30, 52.5, 71.5, 94)]
-    F.append((P, QUAY + .085, '#a49c90', ('#e6dfd0', bands))); F.append((q['burano'], TOP - .02, '#b8ab96', None))
+    fine = [box(x - .035, -140, x + .035, 101) for x in np.arange(X0, 144, 2.37)] + [box(X0, y - .035, 144, y + .035) for y in np.arange(-139, 100, 1.9)]; F.append((P, QUAY + .085, '#aba292', ('#e6dfd0', bands, fine))); F.append((q['burano'], TOP - .02, '#b8ab96', None))
     for a, b, l0, l1 in OPEN: F.append((strip(a, b, l0, l1), TOP - .01, '#b9ad98', None))
-OPEN = [(MOLO - 62, MOLO - 40, -24, -8.7)]      # other bare places beside the pavement: from, to, left, right
+_AR = next(b['m'] for b in BR if b['name'].endswith('Arsenale')); OPEN = [(_AR - 32, _AR - 9.2, -42, -8.7), (_AR + 9.2, _AR + 26, -42, -8.7)]      # other bare places beside the pavement: from, to, left, right
 
 
 def lay():
@@ -82,10 +82,10 @@ def lay():
     for x in (-16 - 14 - 28 * k for k in range(5)): sight('sm_arcade', (x, 100.5), (0, -1), 28, 12, y=TOP - .1)
     for x in (-37 - 28 * k for k in range(5)): sight('sm_arcade', (x, 23.5), (0, 1), 28, 12, y=TOP - .1)
     for y in (32.6, -.1 - 28 + 28 * 0): pass
-    sight('sm_arcade', (X0 - .3, 37.6), (1, 0), 28, 12, y=TOP - .1); sight('sm_arcade', (X0 - .3, 86.4), (1, 0), 28, 12, y=TOP - .1); put('sm_ala', (X0 - .3, 62), (1, 0), y=TOP - .1); reserve(foot((X0, 62), (1, 0), 21, 12))
-    for y in (-3, -31, -59, -87): sight('sm_arcade', (-14.3, y - 12), (1, 0), 28, 12, y=TOP - .1)
+    sight('sm_arcade', (-28.6, -127.8), (0, -1), 28, 12, y=TOP - .1); sight('sm_arcade', (X0 - .3, 37.6), (1, 0), 28, 12, y=TOP - .1); sight('sm_arcade', (X0 - .3, 86.4), (1, 0), 28, 12, y=TOP - .1); put('sm_ala', (X0 - .3, 62), (1, 0), y=TOP - .1); reserve(foot((X0, 62), (1, 0), 21, 12))
+    for y in (-3, -31, -59): sight('sm_arcade', (-14.3, y - 12), (1, 0), 28, 12, y=TOP - .1)
     put('sm_colonna', (13, -119), (0, -1), y=TOP - .1); put('sm_colonna2', (46, -119), (0, -1), y=TOP - .1)
-    a = next(q for q in BR if q['kind'] == 'wood' and q['m'] < 6000); u = way(a['m']); r_ = np.array((u[1], -u[0])); g = off(a['m'], -46); put('ar_gate', g, r_, y=TOP - .2); reserve(foot(g + r_ * 5, r_, 86, 12))
+    a = next(q for q in BR if q['kind'] == 'wood' and q['m'] < 6000); u = way(a['m']); r_ = np.array((u[1], -u[0])); g = off(a['m'], -46); put('ar_gate', g, r_, y=TOP - .2); reserve(foot(g + r_ * 5, r_, 86, 12)); reserve(strip(a['m'] - 30, a['m'] + 26, -42, -7))
     T = squares()['burano'].centroid; sight('bu_tower', (3346, 2790), (1, 0), 9, 9); sight('bu_church', (3338, 2822), (1, -.12), 17, 30)
     for n, p in (('ve_tower1', (-1330, 640)), ('ve_tower2', (-690, 640)), ('ve_tower1', (-520, 330)), ('ve_tower2', (-120, 640)), ('ve_tower1', (-880, -470)), ('ve_tower2', (-640, -480)), ('ve_tower1', (420, 250)), ('ve_tower2', (300, 40)), ('ve_tower1', (860, 470)), ('ve_tower2', (-1060, 1100)), ('ve_tower1', (560, 560))): sight(n, p, (0, -1), 8, 8)
     # ---- the Grand Canal: the quay side, then the far bank out of the water
@@ -94,7 +94,7 @@ def lay():
     n['far 1'] = row(far(0, RIALTO - 100, -(EDGE + 2 * GC) - .3), 1, PAL, wet=.12, y=TOP, seed=2, **kw)
     n['rialto w'] = row(pts(RIALTO - 90, RIALTO - 48, 13.5), -1, MIX, seed=3, **kw) + row([(-520, 830), (-420, 700), (-372, 612), (-330, 585)], 1, PAL, seed=4, wet=.2, **kw)
     n['rialto e'] = row(pts(RIALTO + 40, RIALTO + 104, -13.0), 1, MIX, seed=5, **kw) + row(pts(RIALTO + 60, RIALTO + 112, 13.5), -1, MIX, seed=6, **kw)
-    n['quay 2'] = row(pts(RIALTO + 96, MOLO - 58, -8.85), 1, MIX, seed=7, **kw); n['far 2'] = row(far(RIALTO + 118, 3330, EDGE + 2 * GC + .3), -1, PAL, seed=8, wet=.12, skip=(foot((-338, -347), (.1, 1), 92, 90, 6),), **kw)
+    n['quay 2'] = row(pts(RIALTO + 96, find(-46, -140, 2500, 4400), -8.85), 1, MIX, seed=7, **kw); n['far 2'] = row(far(RIALTO + 118, 3330, EDGE + 2 * GC + .3), -1, PAL, seed=8, wet=.12, skip=(foot((-338, -347), (.1, 1), 92, 90, 6),), **kw)
     # ---- the waterfront past the palace, the back canals, the Arsenal
     n['riva'] = row(pts(4204, 4600, -8.85), 1, ['ve_p2', 've_p7', 've_h6', 've_p1', 've_p8', 've_h2'], seed=9, **kw)
     n['inland'] = row(pts(4598, 5140, 8.85), -1, LANE + ['ve_p6'], seed=10, **kw) + row(pts(4590, 4760, -(EDGE + 11.2)), 1, LANE + ['ve_p8'], seed=11, wet=.1, **kw) + row(pts(4770, 5150, -8.85), 1, LANE + ['ve_p6'], seed=12, **kw) + row(pts(4876, 5136, EDGE + 12.2), -1, LANE + ['ve_p4'], seed=13, wet=.1, **kw) + row(pts(5262, 5400, 8.85), -1, LANE, seed=14, **kw) + row(pts(5270, 5400, -8.85), 1, LANE, seed=15, **kw)

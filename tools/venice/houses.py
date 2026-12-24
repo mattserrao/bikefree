@@ -19,11 +19,11 @@ def palace(W, D, seed, kind, floors, mid, side, water=True, hs=(4.6, 5.2, 4.6), 
         c = -W * .14 if half == 'l' else W * .14 if half == 'r' else 0; lw = mid * 1.18; y = hs[0]
         door(m, c, 2.5 if W > 11 else 1.9, 3.5, far, kind='g' if kind == 'g' else 'r', water=water, y=-.15 if water else 0)
         side_x = [x for x in np.linspace(-W / 2 + 1.5, W / 2 - 1.5, side) if abs(x - c) > lw / 2 + .9]
-        for x in side_x: window(m, x, 1.5, 2.6, .85, far, 's', lamps(m, .3), shut=None); 
+        for x in side_x: window(m, x, 1.5, 2.6, .85, far, 's', lamps(m, .4), shut=None)
         m.box(0, y - .3, -.08, W + .1, .26, .22, ISTRIA)
         for i in range(floors):
             h = hs[1 + i]; g = lamps(m, .75); loggia(m, c, y + .75, y + h * .60, lw, mid, far, kind, g, bal=i == 0 or bal2, quatre=i == 0)
-            for x in side_x: window(m, x, y + .85, y + h * .58, 1.02, far, kind, lamps(m, .5), shut=shut)
+            for x in side_x: window(m, x, y + .85, y + h * .58, 1.02, far, kind, lamps(m, .62), shut=shut)
             if i == 0 and W > 13 and side_x: [balcony(m, x - .95, x + .95, y + .72, far, .7) for x in (side_x[0], side_x[-1])]
             y += h; m.box(0, y - .22, -.06, W + .1, .2, .18, ISTRIA)
         for x in np.linspace(-W / 2 + 1.5, W / 2 - 1.5, max(side, round(W / 2.6))): window(m, x, y + .7, y + 1.75, .8, far, 's' if kind != 'r' else 'r', lamps(m, .35), sill=not far)
@@ -53,11 +53,13 @@ def plain(W, D, seed, floors, cols, shop=False, shut='#3f5a48', h=3.1, rise=None
         door(m, dx, 1.3, 2.75, far, kind='r', col=['#3a4c3c', '#5a3626', '#2f4454'][seed % 3])
         if shop:
             a, b = -W / 2 + .7, X[-1] - 1.15; m.box((a + b) / 2, 0, -.04, b - a + .5, 3.0, .12, ISTRIA2)
-            m.F(a, b, .55, 2.65, -.13, '#ffe0ac', .62); m.box((a + b) / 2, 0, -.2, b - a, .55, .24, '#4a3526')
+            m.F(a, b, .55, 2.65, -.13, ['#e0a45c', '#d8b070', '#c98f5a'][seed % 3], .42); m.F(a, b, 1.95, 2.65, -.135, '#8a5a34', .3); m.box((a + b) / 2, 0, -.2, b - a, .55, .24, ['#33483e', '#5a2f26', '#2f3f52'][seed % 3])
             if not far:
-                for x in np.linspace(a, b, 5): m.box(x, .55, -.16, .08, 2.1, .08, '#4a3526')
-                cols_ = ['#c9543a', '#e2b04a', '#4f8a8a', '#d98aa0', '#e8dcc0', '#7a9a58']
-                for i in range(int((b - a) / .34)): x = a + .2 + i * .34; hh = .2 + .35 * m.R.random(); m.box(x, .57, -.15, .22, hh, .1, cols_[m.R.integers(6)], glow=.35); m.ball(x, 1.75 + .3 * m.R.random(), -.15, .1, cols_[m.R.integers(6)], 6, .4)
+                for x in np.linspace(a, b, 4): m.box(x, .55, -.2, .07, 2.1, .1, ['#33483e', '#5a2f26', '#2f3f52'][seed % 3])
+                cols_ = ['#b8543a', '#d9a94a', '#4f7a7a', '#c98a7a', '#efe4cc', '#7a8a58']; [m.box((a + b) / 2, y_, -.17, b - a, .04, .1, '#5a3c26', glow=.12) for y_ in (1.22, 1.72)]
+                for i in range(int((b - a) / .26)):
+                    x = a + .16 + i * .26
+                    for y_ in (.57, 1.26, 1.76): hh = .12 + .22 * m.R.random(); m.R.random() < .8 and m.box(x, y_, -.17, .13 + .07 * m.R.random(), hh, .06, cols_[m.R.integers(6)], glow=.22)
             def aw():
                 m.quad((b + .2, 2.75, -.1), (a - .2, 2.75, -.1), (a - .2, 2.2, -1.65), (b + .2, 2.2, -1.65), awn or '#a8442f', .03, both=True); m.quad((b + .2, 1.95, -1.65), (a - .2, 1.95, -1.65), (a - .2, 2.2, -1.65), (b + .2, 2.2, -1.65), tint(awn or '#a8442f', .85), .03, both=True)
                 if not far: k = int((b - a) / .5); [m.quad((a + (i + .5) * .5, 2.76, -.1), (a + i * .5, 2.76, -.1), (a + i * .5, 2.21, -1.66), (a + (i + .5) * .5, 2.21, -1.66), '#f0e6d2', .03) for i in range(k)]
