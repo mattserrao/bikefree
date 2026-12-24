@@ -77,9 +77,11 @@ ${HASH_GLSL}
     #include <colorspace_fragment>
   }`;
 
+const GREY = new THREE.Color();
 export class FarTerrain {
   /** data: <id>-far.json; proj: the map's projection (toLocal); opts.desert: the red-rock palette. */
   constructor(data, proj, { desert = false, nearM = 4000, farPlane = 8600, visibilityM = 55000, holeM = null, compress = true } = {}) {
+    this.sunK = data.sunK || 0;
     const n = data.n, cell = data.cellM, [clat, clon] = data.center;
     const raw = Uint8Array.from(atob(data.h), (ch) => ch.charCodeAt(0));
     const H = new Int16Array(raw.buffer);
@@ -152,6 +154,7 @@ export class FarTerrain {
     if (!h || Math.hypot(p.x - h[0], p.z - h[1]) > 300) this._hole(p.x, p.z);
     if (sunDir) U.uSunDir.value.copy(sunDir).normalize();
     if (sun) U.uSunCol.value.copy(sun.color).multiplyScalar(sun.intensity);
+    if (sun && this.sunK) { const c = U.uSunCol.value, g = (c.r + c.g + c.b) / 3; c.lerp(GREY.setScalar(g), .8).multiplyScalar(this.sunK); }      // ([glockner treatment] data.sunK: a snow peak in the far land takes the sun less warm and less strong than sand does)
     if (fogColor) { U.uHaze.value.copy(fogColor); U.uHazeFar.value.copy(fogColor).lerp(HAZE_BLUE, .35); }   // [review 27 Nov] HAZE_BLUE a constant (was a new Color a tick)
     if (ambient) U.uAmb.value.copy(ambient);
   }
