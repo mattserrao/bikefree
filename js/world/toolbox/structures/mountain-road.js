@@ -13,6 +13,7 @@
 // Everything is merged into a few vertex-coloured meshes (a draw call or two per landmark).
 import * as THREE from '../../../../vendor/three.js';
 import { hewnTunnel, hewnFace, hewnFrame } from './hewn-tunnel.js';
+import { openGallery } from './open-gallery.js';
 import { randomSequence, smoothstep } from '../core/random.js';
 import { Builder, M, blob, box } from '../core/model-builder.js';
 import { decorateSceneryMaterial } from '../materials/surfaces.js';
@@ -233,6 +234,7 @@ export class MountainRoad {
   // ---- Tunnels: an arched tube through a rock mass that restores the spur, with masonry portals ----
   _tunnel(t) {
     const L = this.L, valley = t.valleySide ?? this._valleySide((t.fromM + t.toM) / 2), T = new Tris();
+    if (t.open) { const g = openGallery(this, t, valley); for (const m of g.meshes) this.group.add(m); this.disposables.push(...g.disposables); return; }   // ([lofoten] pillars and the view on the outer side)
     const HW = 4.4, WALL = 3.1, ROOF = 8.8, UPHILL = 34, rock = t.rock || ['#7f776b', '#8a8174', '#746d62'];   // ([norway] a tunnel's own rock, turf (snow on an avalanche gallery) and lining)
     const lining = t.lining || ['#6e6a62', '#77726a', '#66625b'];
     // cross-section (lateral, up): walls, then a round arch

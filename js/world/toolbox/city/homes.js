@@ -73,7 +73,7 @@ export function planHomes(cfg, { frameAt, index, dist, heightAt = () => 0, build
     const g = ground(r); if (flat && g.hi - g.lo > .35) return null; const t = { asset, x, z, y: (flat ? g.hi : heightAt(x, z)) + .01, rot: Math.atan2(-fx, -fz), scale: 1, s: h.s }; if (['fence', 'wall'].includes(a.role)) Object.assign(t, along(x, z, t.rot, a.w)); things.push(t); taken.push(r); return t;
   };
   const K = S.key, KEYS = setKeys(S), byRole = new Map();
-  for (const [n, m] of Object.entries(M)) if (m.role && KEYS.includes(m.set)) (byRole.get(m.role) || byRole.set(m.role, []).get(m.role)).push(n);
+  for (const [n, m] of Object.entries(M)) if (m.role && KEYS.includes(m.set) && !cfg.without?.includes(n)) (byRole.get(m.role) || byRole.set(m.role, []).get(m.role)).push(n);
   /** a model for a role: the set's own first, then the shared ones; the same house gets the same */
   const pick = (role, a = 0, b = 0) => { const L = byRole.get(role); if (!L) return null; const own = KEYS.map((k) => L.filter((n) => M[n].set === k)).find((q) => q.length); return own[Math.floor(h01(a + seed, b) * own.length) % own.length]; };
   /** a plot: its fence and gate toward the road, the drive, a shed, the wood, the washing, the greenhouse */

@@ -1,0 +1,11 @@
+"""February on everything: snow on every roof, a lamp behind every window, no summer gardens, no sheep out at night, a crowd dressed for it."""
+
+ROOF = ['#e9eff6', '#e1e9f2', '#eff4f9']
+
+
+def apply(S, api):
+    S['noHerds'] = True      # (the sheep are indoors)
+    S['homes'] = {'set': 'lofoten', 'map': True, 'seed': 759, 'snow': 1, 'lit': .92, 'without': ['yd_seto', 'yd_macetas', 'yd_huerta', 'yd_verja', 'yd_piedra', 'yd_murete', 'yd_banco', 'yd_cubos', 'yd_perro']}
+    for q in S['buildingKit']['styles']: q['roofColors'] = {k: ROOF for k in ('seam', 'corrugated', 'flat', 'slate', 'tile')}
+    S['raceDay']['winter'] = True
+    S['people'] = {'region': 'norway', 'tempC': -6}
