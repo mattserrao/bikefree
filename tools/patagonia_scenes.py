@@ -38,8 +38,8 @@ pole_row = lambda a, b, sd, l=13, e=6, **o: row(a, b, l, sd, ('alamo0', 'alamo1'
 def paine():
     SAR, GATE, CIS, NOR, MEL, PUD = 4200, 9110, 16440, 19890, 24330, 27330
     S, END, FIN, R = PT.scene('paine', 'Torres del Paine', 'Magallanes, Chile',
-        'Into the park with the wind behind you, for once. Golden steppe first, with guanacos watching from the fences, then Lake Sarmiento, blue as ink inside its white shore. Past the rangers’ gate the road starts to roll, and over every rise there is more of it: the black-tipped Horns, the pink Towers, hanging ice, lakes of three different blues. It ends where the boats leave, on the shore of Lake Pehoé.', 18101, ['models/austral/paine.json'],
-        light='gaps', air='clear', snow=(1150, 620), palette=STEPPE, clouds=18, weather={'clear': 'Fast clouds, bright gaps', 'clouds': 'Cloud on the Towers', 'rain': 'Rain on the wind'},
+        'Into the park at sunrise, the light coming up the road behind you. Straw-coloured steppe first, guanacos at the wire, every tree bent the same way by a wind that never stops. Then the three Towers lift over a rise, red as embers, with the black-capped Horns beside them, and each hill after that shows a little more. On Lake Nordenskjöld the gusts tear the water off in sheets. It ends above Lake Pehoé, where the red-roofed inn sits on its islet and the last look back is at all of it.', 18101, ['models/austral/paine.json'],
+        light='gaps', air='clear', snow=(1150, 620), palette=STEPPE, clouds=18, weather={'clear': 'Sunrise on the granite', 'clouds': 'Cloud on the Towers', 'rain': 'Rain on the wind'},
         sights=[sight('The Towers of Paine', -50.9580, -73.0010, 3880, 2600), sight('The Horns of Paine', -50.9780, -73.0200, 3660, 3600), sight('The inn on Lake Pehoé', -51.06301, -72.99118, heightM=12, wideM=60, minDeg=4)])
     S['sound'] = {'note': 'wind over dry grass, a fence humming; caracaras; waves on the lakes, a boat’s horn at the end', 'base': {'woods': .1, 'open': .55}}
     S['effects']['grade']['warm'] = .12      # (steppe: straw, not lawn)
@@ -53,7 +53,6 @@ def paine():
     S['raceDay'] = PT.race(FIN, END, [(0, 150, .6, 2, .85, 'Start'), (GATE - 60, GATE + 60, .4, 2, .85, 'Sarmiento gate'), (NOR - 60, NOR + 70, .4, 2, .85, 'Nordenskjöld'), (FIN - 260, FIN - 110, 1.0, 2, .94, 'Pudeto'), (FIN - 110, END, 1.4, 3, .97, 'Finish')], ['PAINE ♥', 'LAS TORRES', 'AL PEHOÉ'], 181, [CL, CL, WOOL])
     S['boards'] = [PT.info(50, 'Gran Premio del Viento', f'Lago Pehoé {END / 1000:.1f} km'), PT.alt(SAR - 60, 'Lago Sarmiento'), PT.town(GATE - 240, 'Parque Nacional', 'Torres del Paine'), PT.info(12000, 'Guanacos', 'Despacio'), PT.alt(CIS - 120, 'Laguna de los Cisnes'), PT.alt(NOR - 140, 'Mirador Nordenskjöld', 0, 'Cuernos del Paine'), PT.alt(MEL - 120, 'Lagunas Mellizas'), PT.town(PUD - 260, 'Pudeto', 'Lago Pehoé')]
     up, dn = hill('paine'); P = S['place']
-    P += [pinned('pt_macizopaine', -50.972, -73.03, 0, yAbs=0, scale=20, clearM=0)]
     P += [put('pt_hosteria', 27480, 'left', 215, yAbs=34.6, clearM=0, scale=1.1), put('pt_muelle', PUD + 10, 'left', 27, yAbs=33.9, rot=180), put('pt_catamaran', PUD + 60, 'left', 84, yAbs=34, facing='along'), put('pt_catamaran', 27300, 'left', 330, yAbs=34, facing='along', scale=1.3)]
     P += things('pt_galpon', [(760, 'right', 26), (7050, 'right', 27), (14350, 'right', 27)], 18) + things('pt_estancia', [(560, 'left', 22), (7190, 'left', 23)], 16) + things('pt_tranquera', [(640, 'right', 9.5), (3050, 'left', 9.5), (7120, 'right', 9.5), (14280, 'right', 9.5)], 6) + things('pt_molino', [(860, 'left', 18), (3150, 'left', 20), (6950, 'left', 19)], 8)
     P += things('pt_porteria', [(GATE + 10, 'right', 14)], 12) + things('pt_casa', [(GATE - 50, 'left', 17), (PUD + 40, 'right', 16)], 10) + things('pt_refugio', [(PUD - 20, 'right', 15), (NOR + 120, 'right', 17), (12600, 'right', 18), (23000, 'right', 17)], 10) + things('pt_banderacl', [(26, 'right', 8), (GATE - 16, 'right', 8), (PUD + 4, 'left', 8), (FIN - 24, 'right', 8)], 2)
@@ -67,7 +66,12 @@ def paine():
     P += PT.parked(R, [(m, R.choice(('left', 'right'))) for m in (170, 184, 198, GATE - 40, GATE + 36, GATE + 50, CIS - 40, NOR - 44, NOR - 30, NOR + 52, 21800, MEL - 44, PUD - 44, PUD - 30, PUD + 20, PUD + 110, PUD + 124, FIN - 280)])
     BOULDER, CAMP, DEAD, RANCH = [('pt_piedras', 11, 4), ('pt_animita', 9, 3)], [('pt_refugio', 16, 10), ('pt_camper', 9, 3), ('pt_mesa', 9, 2), ('pt_piedras', 11, 4)], [('pt_tronco', 12, 4), ('pt_tronco', 14, 4), ('pt_piedras', 11, 4)], [('pt_lenas', 10, 4), ('pt_tronco', 14, 4), ('pt_guanacos', 11, 5)]
     PT.fill(S, [(300, 3000, RANCH), (3000, 5600, [('pt_tronco', 13, 4), ('pt_guanacos', 11, 5)]), (5600, 9000, RANCH), (9300, 12000, BOULDER), (12000, 14200, CAMP), (14200, 16400, BOULDER + [('pt_guanacos', 11, 5)]), (16600, 19800, [('pt_piedras', 11, 4), ('pt_tronco', 13, 4)]), (20000, 24300, DEAD), (24400, 27200, BOULDER + CAMP)], 170)
-    S['finishView'].update(bearingDeg=20, side='left', liftM=12); S['preview'] = {'positionM': 12800, 'camera': 'chase'}; return S
+    S['finishView'].update(bearingDeg=20, side='left', liftM=12); S['preview'] = {'positionM': 12800, 'camera': 'chase'}
+    # [paine treatment, 24 Dec 2026] each part of the ride has a file of its own (tools/paine/<part>.py: apply(S, api)); its models: tools/paine/kit.py, its ground: tools/paine/ground.py
+    import importlib
+    S['kits'].append('models/paine/paine.json'); api = dict(END=END, FIN=FIN, put=put, pinned=pinned, row=row, things=things, pave=pave, PT=PT, up=up, dn=dn, R=random.Random(1810))
+    for part in ('peaks', 'country', 'lakes'): importlib.import_module(f'paine.{part}').apply(S, api)
+    return S
 
 
 # ====================================================================================== Fitz Roy

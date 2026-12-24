@@ -35,7 +35,7 @@ export const STEPPE_FORMS = {
       g.card(lee(u * R, s * w, y), lee(-.5 + r() * .5, s, .8).normalize(), z * (.75 + .5 * r()), r() * 6.283, SPRAY.small, lee(-.35, s * .7, .8).normalize(), clamp(.30 + .62 * (y / H) + .15 * r(), .18, 1), r(), H); }
   },
   windalamo(g, { H, R, r, detail, SPRAY }) {
-    const near = detail === 0, bow = H * (.15 + .08 * r()), L = Array.from({ length: 11 }, (_, i) => { const t = i / 10; return lee(bow * t ** 2.1, Math.sin(t * 4) * .012 * H, H * .97 * t - (i ? 0 : .5)); }), n = [560, 120, 230][detail], w = H * .015;
+    const near = detail === 0, bow = H * (.09 + .05 * r()), L = Array.from({ length: 11 }, (_, i) => { const t = i / 10; return lee(bow * t ** 3, Math.sin(t * 4) * .012 * H, H * .97 * t - (i ? 0 : .5)); }), n = [560, 120, 230][detail], w = H * .015;
     g.tube(L, L.map((_, i) => w * (1 - .88 * (i / 10))), near ? 8 : 5, .5, .6, H);
     for (let k = 0; k < n; k++) { const t = .12 + .88 * (k + r()) / n, p = on(L, t), a = k * GOLD + r() * .7, lump = .80 + .30 * Math.sin(t * 21 + Math.cos(a) * 1.6), rad = R * Math.min(1, (t - .08) * 5) * (1 - t ** 2.6) ** .7 * lump * (.66 + .42 * r()), o = lee(Math.cos(a) * (Math.cos(a) > 0 ? 1.35 : .62), Math.sin(a) * .9, .3); g.card(p.clone().addScaledVector(o, rad), o.clone().add(v3((r() - .5) * .9, r() * .4, (r() - .5) * .9)).normalize(), (R * .25 + H * .007) * (detail === 1 ? 1.7 : 1.05), 1.57 + (r() - .5) * .9, SPRAY.small, o.clone().normalize(), clamp(.34 + .45 * r() + .22 * t, .2, 1), r(), H, 1.3); }
   },
