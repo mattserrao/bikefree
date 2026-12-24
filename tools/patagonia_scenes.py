@@ -38,8 +38,8 @@ pole_row = lambda a, b, sd, l=13, e=6, **o: row(a, b, l, sd, ('alamo0', 'alamo1'
 def paine():
     SAR, GATE, CIS, NOR, MEL, PUD = 4200, 9110, 16440, 19890, 24330, 27330
     S, END, FIN, R = PT.scene('paine', 'Torres del Paine', 'Magallanes, Chile',
-        'Into the park with the wind behind you, for once. Golden steppe first, with guanacos watching from the fences, then Lake Sarmiento, blue as ink inside its white shore. Past the rangers’ gate the road starts to roll, and over every rise there is more of it: the black-tipped Horns, the pink Towers, hanging ice, lakes of three different blues. It ends where the boats leave, on the shore of Lake Pehoé.', 18101, ['models/austral/paine.json'],
-        light='gaps', air='clear', snow=(1150, 620), palette=STEPPE, clouds=18, weather={'clear': 'Fast clouds, bright gaps', 'clouds': 'Cloud on the Towers', 'rain': 'Rain on the wind'},
+        'Into the park at sunrise, the light coming up the road behind you. Straw-coloured steppe first, guanacos at the wire, every tree bent the same way by a wind that never stops. Then the three Towers lift over a rise, red as embers, with the black-capped Horns beside them, and each hill after that shows a little more. On Lake Nordenskjöld the gusts tear the water off in sheets. It ends above Lake Pehoé, where the red-roofed inn sits on its islet and the last look back is at all of it.', 18101, ['models/austral/paine.json'],
+        light='gaps', air='clear', snow=(1150, 620), palette=STEPPE, clouds=18, weather={'clear': 'Sunrise on the granite', 'clouds': 'Cloud on the Towers', 'rain': 'Rain on the wind'},
         sights=[sight('The Towers of Paine', -50.9580, -73.0010, 3880, 2600), sight('The Horns of Paine', -50.9780, -73.0200, 3660, 3600), sight('The inn on Lake Pehoé', -51.06301, -72.99118, heightM=12, wideM=60, minDeg=4)])
     S['sound'] = {'note': 'wind over dry grass, a fence humming; caracaras; waves on the lakes, a boat’s horn at the end', 'base': {'woods': .1, 'open': .55}}
     S['effects']['grade']['warm'] = .12      # (steppe: straw, not lawn)

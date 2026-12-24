@@ -5,6 +5,10 @@ def apply(S, api):
     put, row, R = api['put'], api['row'], api['R']; P = S['place']
     for p in P:
         if p['asset'] == 'pt_alambrado': p['asset'] = 'pn_alambrado'
+    # beasts, riders and woodpiles stand behind the wire, not in it
+    wire = {(round(p['atM'] / 12), p['side']) for p in P if p['asset'] == 'pn_alambrado'}
+    for p in P:
+        if p['asset'] in ('pt_guanacos', 'pt_gaucho', 'pt_lenas', 'pt_ovejas') and (round(p['atM'] / 12), p['side']) in wire and p['lateralM'] < 17: p['lateralM'] = 17.5
     # flags on the skyline and by the road, thickets of ñirre in the hollows; silver dead lenga where the old fires ran (lengaoro: vientoseco in js/engine/routes.js)
     flag, scrub, dead = ('bandera0', 'bandera1'), ('nire0', 'nire1'), ('lengaoro0',); wind = lambda a, b, l, to, every, sp, sd='both', **o: row(a, b, l, sd, sp, every, latToM=to, **{'gap': .12, **o})
     S['treeRows'] = [q for q in S['treeRows'] if q['species'][0].startswith('alamo')] + [

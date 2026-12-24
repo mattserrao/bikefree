@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """[paine treatment, 24 Dec 2026] The land shaped by hand, in the baked ground: the mountain under the Horns and the Towers raised, the summit that hid the Towers lowered (massif.py shoulders), and the open
 country of km 4–18 given its moraines, hollows and rock steps in place of one smooth hill after another (steppe).
-Run once after tools/build_terrain_grid.py paine and tools/relief.py paine (it refuses a second time):   python3 tools/paine/ground.py"""
-import os, sys
+Run once after tools/build_terrain_grid.py paine, tools/relief.py paine and tools/far_terrain_route.py paine (it refuses a second time):   python3 tools/paine/ground.py"""
+import base64, json, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from citylib.grid_edit import Grid
@@ -43,6 +43,14 @@ def gap(x, y, h, r, way):
     side = S(-33, -19, b) * S(25, 11, b); cap = e + 3 - .008 * d + 5 * noise(x, y, 210, 8) + 3 * noise(x, y, 70, 9); k = side * S(70, 240, r) * S(90, 260, d) * S(3000, 2300, d); return np.where(h > cap, h + (cap - h) * k, h)
 
 
+def far():
+    """The coarse land beyond the grid, which the phones' version draws over it 8 km from the road: the same mountain, a little under the fine one, or the old summit covers the Towers there."""
+    p = os.path.join(ROOT, 'routes/scenes/paine-far.json'); d = json.load(open(p)); assert NOTE not in d.get('edits', []), 'already shaped: git checkout the far land first'
+    n = d['n']; h = np.frombuffer(base64.b64decode(d['h']), '<i2').reshape(n, n).astype(float) + d['base']; q = (np.arange(n) - (n - 1) / 2) * d['cellM']; X, Z = np.meshgrid(q, q); la = d['center'][0] + Z[::-1] / 110540; lo = d['center'][1] + X / (111320 * np.cos(np.radians(d['center'][0])))
+    x, y = massif.xy(la, lo); near = np.hypot(x - 1500, y - 1500); s = massif.shoulders(x, y, h); k = S(14000, 11000, near); out = h + (s - 90 - h) * k; out = np.where(h < 80, h, np.maximum(out, 40))
+    d['h'] = base64.b64encode(np.clip(np.round(out - d['base']), 0, 32767).astype('<i2').tobytes()).decode(); d.setdefault('edits', []).append(NOTE); json.dump(d, open(p, 'w'), separators=(',', ':'))
+
+
 def main():
     G = Grid(PATH); assert NOTE not in G.H.get('provenance', {}).get('edits', []), 'already shaped: git checkout the grid first'
     way = Way('paine'); H = G.H; lk = H['lakes']; mask = np.zeros(lk['nx'] * lk['ny'], np.uint8); i = 0
@@ -56,7 +64,7 @@ def main():
         h = gap(x, y, h, r, way)
         for q in FALLS: h = fall(h, r, m, side, road, q)
         out = steppe(x, y, h, r, m, S(25, 140, d)); far = np.hypot(x - 1500, y - 1500) < 14000; far &= (r > 5200) & (d > 30); s = np.where(far, massif.shoulders(x, y, h), h); return np.where(far, out + (s - h) * S(5200, 6400, r) * S(30, 260, d), out)
-    G.each(fn); G.save(NOTE)
+    G.each(fn); G.save(NOTE); far()
 
 
 if __name__ == '__main__': main()

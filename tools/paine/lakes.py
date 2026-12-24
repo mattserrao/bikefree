@@ -29,7 +29,9 @@ def apply(S, api):
     S['places']['none'] = [[-51.061462, -72.989497, 14], [-51.061415, -72.989796, 14]]
     # Lake Pehoé: the islet stands where the road, coming down, looks at it
     P += [put('pn_hosteria', 27430, 'left', 138, yAbs=34.1, clearM=0, scale=1.12), put('pt_catamaran', 27372, 'left', 92, yAbs=34, facing='along', scale=1.1), put('pt_catamaran', 27290, 'left', 330, yAbs=34, facing='along', scale=1.3)]
-    S['paving'] = [q for q in S['paving'] if q['fromM'] < 200 or 9000 < q['fromM'] < 9300]      # (no slabs at Pudeto and the finish: grass and gravel up to the fence, no torn edge)
+    S['paving'] = [q for q in S['paving'] if q['fromM'] < 200]      # (no slabs at the gate, at Pudeto and at the finish: grass and gravel, no torn edge)
+    for q in S['raceDay']['crowd']:      # (the last 260 m held 2.9 M triangles)
+        if q['toM'] > 27700: q['perM'] = round(q['perM'] * .68, 2)
     P[:] = [p for p in P if not (p['asset'].startswith(('pt_camioneta', 'pt_auto', 'pt_mesa')) and 27150 < (p.get('atM') or 0) < 27420 and p['side'] == 'left')]      # (nothing parked before the inn)
     S['mountainRoad']['guardwalls'] = [{**S['mountainRoad']['guardwalls'][0], 'fromM': a, 'toM': b} for a, b in ((24380, 25060), (27200, 27420))]      # (rails only where the water lies below: elsewhere they came out as single lengths)
     S['noGantryM'] = [{'start': KOM}]      # (no arch where the climb begins, before the best view of the Horns: read once the Atlantic Road's part is in main)
