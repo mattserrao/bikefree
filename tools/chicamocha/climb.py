@@ -36,7 +36,7 @@ def apply(S, api):
     # km 11.3: a small stand on the outside of the bend, its bus
     T('ch_toldo0', ((11296, 'left', 12),)); T('ch_toldo2', ((11302, 'left', 12),)); P.append(put('co_chiva', 11284, 'left', 10.2, facing='along', clearM=4, keep=True))
     # km 15.2: the look-out, the canyon's name, tables, stands
-    P += [put('ch_letras', LOOK + 2, 'left', 16, rot=LETTERS, scale=1.25, clearM=8, keep=True)]; T('ch_murete', tuple((LOOK + u, 'left', 17.6) for u in (-21, -15, -9, 9, 15, 21)), clearM=0); T('ch_toldo1', ((LOOK + 25, 'right', 11.5),)); T('ch_toldo2', ((LOOK + 30.5, 'right', 11.5),)); T('ch_toldo0', ((LOOK - 25, 'right', 11.5),)); T('co_renault', ((LOOK - 14, 'right', 9.2), (LOOK - 18, 'right', 9.2)), rot=8); T('co_bandera', ((LOOK - 21, 'left', 9),), clearM=1)
+    P += [put('ch_letras', LOOK + 2, 'left', 16, rot=LETTERS, scale=1.25, clearM=8, keep=True)]; T('ch_murete', tuple((LOOK + u, 'left', 17.6) for u in (-21, -15, -9, 9, 15, 21)), clearM=0); T('ch_toldo1', ((LOOK + 25, 'right', 11.5),)); T('ch_toldo2', ((LOOK + 30.5, 'right', 11.5),)); T('ch_toldo0', ((LOOK - 25, 'right', 11.5),)); T('co_renault', ((LOOK - 14, 'right', 9.2), (LOOK - 18, 'right', 9.2)), rot=8); T('co_bandera', ((LOOK + 24, 'left', 11),), clearM=1)
     # km 17.3: a bare wall at the edge, nothing else
     T('ch_murete', tuple((EDGE + u, 'left', 15.4) for u in (-15, -9, -3, 3, 9, 15)), clearM=0)
     # km 18.76: where the paragliders start
