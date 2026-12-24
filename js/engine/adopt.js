@@ -45,12 +45,14 @@ export const adoptStats = stats;
 export function adopt(world) {
   let room = world.land?.settled ? 6000 : 4e6;
   if (world.rockParts) nearOnly(world.rockParts, world.view?.position || world.camera.position, 700);
+  if (world.padParts) nearOnly(world.padParts, world.view?.position || world.camera.position, 520);      // ([linncove] an overlook's paving, rail and benches: not drawn half a route away)
   const walk = (o, path) => {
     if (o.userData.replaced || /^Engine/.test(o.name)) return; const here = o.name && !(world.own?.nameless && / · stylized scenery$/.test(o.name)) ? `${path}/${o.name}` : path;   // ([linncove] nameless: a route's own title does not choose the surface of all that stands in it: "… Viaduct" laid masonry on every fence)
     if (o.isSkinnedMesh && !o.userData.engR && /^(rider|pacer)-body$/.test(o.name)) { o.userData.engR = 1; lightRider(o); }
     // stonework with a shader of its own: a plain material in its place, for the engine's stone
     if (o.isMesh && !o.userData.stone && /guard ?walls$|guardwall footings|hairpin wall|headwalls/i.test(o.name) && !/w-beam|concrete/i.test(o.name)) { o.userData.stone = 1; world.stoneM ||= {}; const n = /^Stone guardwalls/.test(o.name) ? 'p' : 'w'; o.material = world.stoneM[n] ||= new THREE.MeshStandardMaterial({ roughness: .9 }); }
     if (o.name === 'Car park' && world.own?.tarPads && !o.userData.engT) { o.userData.engT = 1; o.material = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .95 }); }
+    if (world.own?.tarPads && o.isMesh && !o.userData.pad && /^(Car park|Overlook timber|Ocean-facing bench)/.test(o.name)) { o.userData.pad = 1; const g = o.isInstancedMesh ? o : o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); o.updateWorldMatrix(true, false); (world.padParts ||= []).push({ boundingSphere: g.boundingSphere.clone().applyMatrix4(o.matrixWorld), set visible(v) { o.visible = v; } }); }
     // the placed models of a kit share one material: rock and vehicles get their own copy of it, or the first one met dresses them all
     if (o.isMesh && !o.userData.engK && /^Placed /.test(o.name) && o.material?.isMeshStandardMaterial) { o.userData.engK = 1; const b = o.material, copy = (q) => { const c = q.clone(); c.onBeforeCompile = q.onBeforeCompile; c.customProgramCacheKey = q.customProgramCacheKey; return c; }; if (!b.userData.eng) RAW.set(b, copy(b)); const kind = VEHICLE.test(o.name) || (world.own?.tarPads && / vx_/.test(o.name)) ? 'v' : WORN.test(o.name) ? 'w' : ROCKY.test(o.name) ? 'r' : null, raw = RAW.get(b); if (kind && raw) { const own = (world.placeM ||= new Map()), key = b.uuid + kind; if (!own.has(key)) own.set(key, copy(raw)); o.material = own.get(key); } }
     if (o.isMesh && o.material) for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
