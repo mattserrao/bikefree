@@ -22,6 +22,7 @@ def main():
     high = lambda la, lo: map_coordinates(C0, [np.atleast_1d(H['north'] - la) / (H['north'] - H['south']) * (F['ny'] - 1) / st, np.atleast_1d(lo - H['west']) / (H['east'] - H['west']) * (F['nx'] - 1) / st], order=1, mode='nearest')
     beds = []
     for name, P in rivers.lines(w):
+        if name not in DROP: continue      # (the plain below Polychrome lies as surveyed)
         Q = np.array([((lo - lo0) * w.kx, (la - la0) * R, a, b) for la, lo, a, b in P]); L = rivers.smooth(Q, 8.); d = np.gradient(L[:, :2], axis=0); d /= np.hypot(*d.T)[:, None]; n = np.c_[d[:, 1], -d[:, 0]]      # (n: to the right of the flow)
         lows = np.array([[np.median(high(la0 + (y + ny_ * o) / R, lo0 + (x + nx_ * o) / w.kx)) for o in np.linspace(-.6 * a, .6 * b, 7)] for (x, y, a, b), (nx_, ny_) in zip(L, n)]); z = np.median(lows, axis=1)
         (m0, m1), under = DECK[name]; mid = (m0 + m1) / 2; r, m, _, _ = w.near(la0 + L[:, 1] / R, lo0 + L[:, 0] / w.kx); on = (r < 30) & (np.abs(m - mid) < 90); i0 = int(np.flatnonzero(on)[np.argmin(r[on])]); s = np.arange(len(L)) * 8.; far = np.abs(s - s[i0])

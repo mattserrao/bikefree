@@ -10,13 +10,17 @@ POND = (4956, 40, 16)      # (a beaver's pond beside the road: its metre, how fa
 KEEP = 52
 # [m east, m north] of a point on the road, then half the bed's width to the left and to the right of the flow
 TEK = (2000, [(400, -2640, 150, 150), (270, -2280, 160, 160), (150, -1965, 170, 170), (75, -1640, 150, 150), (70, -1370, 80, 80), (62, -1150, 48, 48), (-10, -960, 120, 120), (-130, -780, 230, 230), (-275, -404, 310, 300), (-420, 173, 325, 300), (-600, 751, 320, 310), (-790, 1213, 300, 310), (-875, 1734, 290, 280), (-950, 2254, 270, 270)])
-EFK = (22800, [(1080, -1960, 170, 170), (930, -1660, 190, 190), (760, -1380, 210, 200), (520, -1020, 260, 240), (430, -620, 260, 230), (375, -240, 285, 260), (250, 20, 160, 160), (100, 122, 60, 64), (8, 170, 36, 36), (-90, 300, 36, 36), (-200, 520, 60, 60), (-370, 740, 90, 90), (-600, 940, 110, 120), (-900, 1180, 130, 140), (-1230, 1420, 130, 130), (-1600, 1600, 120, 120)])
+EFK = (22800, [(1130, -2240, 16, 16), (1080, -1960, 110, 110), (930, -1660, 190, 190), (760, -1380, 210, 200), (520, -1020, 260, 240), (430, -620, 260, 230), (375, -240, 285, 260), (250, 20, 160, 160), (100, 122, 60, 64), (8, 170, 36, 36), (-90, 300, 36, 36), (-200, 520, 60, 60), (-370, 740, 90, 90), (-600, 940, 110, 120), (-900, 1180, 130, 140), (-1230, 1420, 130, 130), (-1600, 1600, 120, 120)])
+
+# the plain south of Polychrome, seen from the ledge and from the finish: its river along the foot of the mountains, and the one that comes down the valley from the Range
+PLAIN = (25950, [(-2250, -2720, 14, 14), (-1850, -2200, 70, 70), (-1390, -1650, 130, 120), (-955, -1185, 150, 130), (-690, -810, 150, 120), (-560, -520, 110, 100), (-200, -395, 75, 90), (290, -310, 80, 90), (640, -60, 80, 100), (900, 240, 90, 110), (1155, 440, 110, 110), (1230, 760, 80, 90), (1420, 960, 16, 16)])
+VALLEY = (25950, [(1140, -2900, 14, 14), (1100, -2540, 80, 80), (935, -1790, 130, 130), (870, -1380, 120, 130), (900, -870, 110, 120), (1070, -400, 90, 110), (1145, 60, 90, 100), (1160, 330, 50, 50), (1165, 480, 14, 14)])
 
 
 def lines(w=None):
     """[(name, [[lat, lon, left m, right m], ...] downstream)], the bed kept KEEP m off the road wherever no bridge carries it"""
     w = w or Way(); out = []
-    for name, (m0, P), (a0, a1) in (('Teklanika River', TEK, TEKB), ('East Fork', EFK, EFB)):
+    for name, (m0, P), (a0, a1) in (('Teklanika River', TEK, TEKB), ('East Fork', EFK, EFB), ('Plains of Murie', PLAIN, (-99, -99)), ('East Fork valley', VALLEY, (-99, -99))):
         la, lo = w.at(m0); L = smooth(P, 90.); d = np.gradient(L[:, :2], axis=0); d /= np.hypot(*d.T)[:, None]; pts = []
         for (x, y, a, b), (dx, dy) in zip(L, d):
             half = []
@@ -37,6 +41,6 @@ def smooth(P, step=8.):
 
 
 def apply(S, api):
-    look = {'Teklanika River': dict(channels=8, seed=5), 'East Fork': dict(channels=8, seed=12)}
+    look = {'Teklanika River': dict(channels=8, seed=5), 'East Fork': dict(channels=8, seed=12), 'Plains of Murie': dict(channels=7, seed=21), 'East Fork valley': dict(channels=6, seed=33)}
     w = Way(); S['braids'] = [{'name': n, 'path': p, **look[n]} for n, p in lines(w)]; S['braids'][0]['pools'] = [[*w.at(POND[0], POND[1]), POND[2]]]
     S['streams'] = [{'name': 'Igloo Creek', 'path': PATH, 'widthM': 7, 'minRoadM': 15, 'bedM': 1.1, 'color': '#54767c', 'bank': '#8f8a80', 'wild': .5, 'riffle': .16}]
