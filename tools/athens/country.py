@@ -17,7 +17,7 @@ def apply(S, api):
     streets = S['avenue']['streets']; free = lambda s, sd, pad=5: not any(q['side'] == sd and abs(q['s'] - s) < q['hw'] + pad for q in streets)
     import numpy as np
     apart = lambda s, lat, r: float(np.min(np.hypot(*(M.X - M.off(s, lat)).T))) > (r if r > 6 else min(abs(lat) - 1.2, r))      # (clear of every part of the ride: at the mound it bends back beside itself)
-    BIG = {'lachanika': 11, 'lachanika1': 11, 'orgomeno': 11, 'thermokipio': 18}
+    BIG = {'lachanika': 12.2, 'lachanika1': 12.2, 'orgomeno': 12.2, 'thermokipio': 18}
     it = lambda a, s, lat, **o: apart(s, lat, BIG.get(a, 6)) and items.append({'asset': a, 'atM': round(s, 1), 'side': name[1 if lat > 0 else -1], 'lat': round(abs(lat), 2), 'r': .5, **o})
     ev = lambda a, b, sd, things, lat, step, **o: every.append({'fromM': a, 'toM': b, 'side': name[sd], 'assets': list(things), 'lat': lat, 'everyM': step, **o})
     row = lambda a, b, l, sd, sp, e, **o: {'fromM': a, 'toM': b, 'lateralM': l, 'everyM': e, 'species': list(sp), 'gap': .08, **({} if not sd else {'sides': name[sd]}), **o}
