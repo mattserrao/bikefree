@@ -28,3 +28,8 @@ test('the woods have a name each, and the pale stone is off unless asked for', (
   for (const k of Object.values(own.trees)) assert.ok(SPECIES[k], k); assert.equal(paleGround(paleUniforms({})).key, ''); assert.equal(paleGround(paleUniforms(own.ground)).key, '-pale');
   const B = S.vegetation.zones.bands; assert.deepEqual(B.slice(2, 4).map((b) => Object.keys(b.mix)), [['afir'], ['beech']]);
 });
+
+test('animals at their places stand on level ground, and one on a slope stays put', async () => {
+  const { onLevel } = await import('../js/world/toolbox/life/herd-spots.js'), P = [{ x: -9, z: 0, walk: true }, { x: 20, z: 0, walk: true }, { x: 40, z: 0, walk: true }], h = (x) => (x > 0 ? x * (x > 30 ? .9 : .2) : 0);
+  const out = onLevel(P, (x) => h(x), 2); assert.deepEqual(out.map((p) => p.x), [-9, 20]); assert.deepEqual(out.map((p) => p.walk), [true, false]);
+});

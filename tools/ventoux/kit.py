@@ -237,20 +237,90 @@ def signpost(far):      # walkers' arrows on a chestnut post; the marks of the l
     m.box(0, 1.16, -.07, .13, .055, .02, '#f2f1ec'); m.box(0, 1.10, -.07, .13, .055, .02, RED); return m
 
 
+def courses(m, r, far, a, b, y0, h, t=.5, col=LIME):
+    """A wall of coursed stone from a to b (x, z)."""
+    a, b = np.array(a, float), np.array(b, float); L = np.linalg.norm(b - a); yaw = -math.atan2(b[1] - a[1], b[0] - a[0]); rows = max(1, round(h / (.36, .75, 99)[far]))
+    for j in range(rows):
+        x = -(j % 2) * .3
+        while x < L - .05:
+            w = min(r.uniform(.5, 1.0) * (1, 2.3, 99)[far], L - max(x, 0)); q = a + (b - a) * (max(x, 0) + w / 2) / L
+            block(m, (q[0], y0 + h * j / rows, q[1]), (w * .995, h / rows * 1.03, t), int(r.integers(1e6)), hexed(mix(col, OCHRE, r.uniform(0, .35))), None, yaw=yaw, rough=.02); x = max(x, 0) + w
+
+
+def gable(m, W, D, H, rise, col, over=.35):
+    n = D / 2 + over; w = W / 2 + over
+    for s in (-1, 1): m.quad(*[(-w, H - .1, s * n), (w, H - .1, s * n), (w, H + rise, 0), (-w, H + rise, 0)], rgb(col) * (1.0 if s < 0 else .86), both=True); m.box(0, H - .22, s * n, 2 * w, .16, .08, WOODD)
+    m.box(0, H + rise - .06, 0, 2 * w, .16, .34, LIMED)
+    for s in (-1, 1): m.add([(s * W / 2, H - .1, -D / 2), (s * W / 2, H - .1, D / 2), (s * W / 2, H + rise - .1, 0)], [(s, 0, 0)] * 3, rgb(LIME), [0, 1, 2, 0, 2, 1])
+
+
+def refuge(far):
+    """The old weather post: a stone house with red shutters, a square watch-tower, and a windsock standing straight out in the Mistral."""
+    m = M(91); r = np.random.default_rng(91); W, D, H = 8.4, 5.4, 3.3; Z = D / 2
+    for a, b in (((-W / 2, -Z), (W / 2, -Z)), ((-W / 2, Z), (W / 2, Z)), ((-W / 2, -Z), (-W / 2, Z)), ((W / 2, -Z), (W / 2, Z))): courses(m, r, far, a, b, -3.2, H + 3.2)
+    gable(m, W, D, H, 1.7, '#a8583f')
+    f = -Z - .27; m.box(-.2, -.2, f, 1.1, 2.3, .08, '#8f2f28'); m.box(-.2, 2.12, f - .02, 1.5, .22, .12, LIMED); m.box(-.2, -1.0, f - .5, 2.0, .8, 1.1, LIMED)
+    for x in (-2.7, 2.2): m.box(x, .95, f, 1.0, 1.25, .06, GLASS); m.box(x, .82, f - .05, 1.3, .14, .16, LIMED); [m.box(x + s * .82, .92, f - .03, .5, 1.32, .06, '#b23a30') for s in (-1, 1)]
+    m.box(2.6, H + .9, 1.0, .7, 1.7, .7, LIMED); T, q = 3.1, 7.0; cx, cz = -W / 2 - T / 2 + .2, .5      # the tower
+    for a, b in (((-1, -1), (1, -1)), ((-1, 1), (1, 1)), ((-1, -1), (-1, 1)), ((1, -1), (1, 1))): courses(m, r, far, (cx + a[0] * T / 2, cz + a[1] * T / 2), (cx + b[0] * T / 2, cz + b[1] * T / 2), -3.2, q + 3.2)
+    m.box(cx, q, cz, T + .9, .24, T + .9, LIMED)
+    for x, z, w, d in ((0, -1, T + .7, .22), (0, 1, T + .7, .22), (-1, 0, .22, T + .7), (1, 0, .22, T + .7)): m.box(cx + x * (T / 2 + .24), q + .24, cz + z * (T / 2 + .24), w, .7, d, LIME)
+    for y in (1.2, 4.5): m.box(cx, y, cz - T / 2 - .27, .8, 1.15, .06, GLASS); [m.box(cx + s * .66, y - .03, cz - T / 2 - .3, .4, 1.2, .06, '#b23a30') for s in (-1, 1)]
+    m.rod((cx, q, cz), (cx, q + 4.6, cz), .07, .045, 7, WHITE)      # the windsock: five rings, red and white
+    for k in range(5): a, b = .55 * k, .55 * (k + 1); m.rod((cx + .1 + a, q + 4.4 - .03 * k * k, cz), (cx + .1 + b, q + 4.4 - .03 * (k + 1) ** 2, cz), .40 - .045 * k, .40 - .045 * (k + 1), 12 if not far else 7, RED if k % 2 == 0 else WHITE)
+    m.rod((cx - .7, q + 2.4, cz), (cx + .7, q + 2.4, cz), .025, .025, 5, STEEL); [m.ball(cx + s * .7, q + 2.4, cz, .13, STEEL, 7) for s in (-1, 1)]
+    return m
+
+
+def needles(far, seed=97):
+    """Three standing towers of bedded limestone, the weather's own: worn drums one on another, narrow at the neck, a broad cap."""
+    m = M(seed); r = np.random.default_rng(seed); n = (8, 7, 6)[far]
+    for px, pz, top, R in ((-3.2, .4, 8.4, 1.75), (.9, -.5, 11.6, 2.15), (4.6, .9, 6.0, 1.55)):
+        y, k, dx, dz = -2.6, 0, 0, 0; ph = r.uniform(0, 6, 3); worn = r.uniform(.93, 1.09, n)
+        while y < top:
+            t = max(0, y / top); h = min((.5 if k % 3 == 2 else r.uniform(1.5, 2.6)) * r.uniform(.85, 1.15), top - y + .2); worn = worn * .5 + .5 * r.uniform(.74, 1.2, n); q = R * (1.55 - .95 * t ** .8 + (.10 if t > .86 else 0)) * (.86 if k % 3 == 2 else 1) * r.uniform(.86, 1.10); dx += r.uniform(-.16, .16); dz += r.uniform(-.08, .08); col = hexed(mix('#e0d9c8', OCHRE, r.uniform(.05, .25) if k % 3 != 2 else .7)); c = min(.10, h * .12)
+            ring = lambda yy, s: [np.array((px + dx + math.cos(i / n * 6.283 + ph[0]) * q * worn[i] * s, yy, pz + dz + math.sin(i / n * 6.283 + ph[0]) * q * worn[i] * s * .88)) for i in range(n)]
+            S = [ring(y, .97), ring(y + c, 1), ring(y + h - c, 1), ring(y + h, .965)]
+            for l in range(3):
+                for i in range(n):
+                    A, B, C, E = S[l][i], S[l][(i + 1) % n], S[l + 1][(i + 1) % n], S[l + 1][i]; nn = np.cross(E - A, B - A); nn /= np.linalg.norm(nn) + 1e-9; o = (A + B) / 2 - np.array((px + dx, A[1], pz + dz)); s = 1 if nn @ o > 0 else -1; m.add([A, B, C, E], [nn * s] * 4, rgb(col) * (.80 if l == 0 else 1.0 if l == 1 else 1.05) * r.uniform(.97, 1.03), [0, 2, 1, 0, 3, 2] if np.cross(B - A, C - A) @ (nn * s) < 0 else [0, 1, 2, 0, 2, 3])
+            cen = np.array((px + dx, y + h, pz + dz)); m.add([cen] + S[3], [(0, 1, 0)] * (n + 1), rgb('#e6e2d8'), [v for i in range(n) for v in (0, (i + 1) % n + 1, i + 1)]); y += h * .985; k += 1
+    return m
+
+
+def chapel(far):
+    """The chapel on the summit: small, of white stone, a round-headed door, a wheel window, a bell in its open gable and a cross."""
+    m = M(95); r = np.random.default_rng(95); W, D, H = 5.6, 8.0, 3.7; w, Z = W / 2, D / 2; PALE = '#e2ddd0'
+    for a, b in (((-w, -Z), (w, -Z)), ((-w, Z), (w, Z)), ((-w, -Z), (-w, Z)), ((w, -Z), (w, Z))): courses(m, r, far, a, b, -2.6, H + 2.6, col=PALE)
+    for s in (-1, 1): m.quad((s * (w + .35), H - .12, -Z - .3), (s * (w + .35), H - .12, Z + .3), (0, H + 2.5, Z + .3), (0, H + 2.5, -Z - .3), rgb('#8d8a84') * (1 if s > 0 else .9), both=True)
+    for s in (-1, 1): m.add([(-w, H - .1, s * (Z + .05)), (w, H - .1, s * (Z + .05)), (0, H + 2.4, s * (Z + .05))], [(0, 0, s)] * 3, rgb(PALE), [0, 1, 2, 0, 2, 1])
+    f = -Z - .27; m.box(0, -.3, f, 1.35, 2.2, .08, '#6b4630'); m.rod((0, 1.9, f + .05), (0, 1.9, f - .04), .68, .68, 18 if not far else 9, '#6b4630'); m.rod((0, 3.75, f + .05), (0, 3.75, f - .05), .62, .62, 18 if not far else 9, GLASS); m.ring(0, 3.75, f - .05, .64, .09, 18 if not far else 9, LIME, axis=(0, 0, 1), sides=4); m.box(0, -1.1, f - .7, 2.6, .85, 1.5, LIMED)
+    for x in (-.75, .75): m.box(x, H + 1.5, -Z + .1, .42, 2.5, .6, PALE)      # the open gable
+    m.box(0, H + 3.9, -Z + .1, 2.2, .35, .75, PALE); m.lathe(0, H + 2.65, -Z + .1, [(.36, 0), (.30, .16), (.24, .55), (.05, .72)], 12 if not far else 7, '#8c6d34'); m.rod((0, H + 3.3, -Z + .1), (0, H + 3.95, -Z + .1), .04, .04, 5, WOODD)
+    m.box(0, H + 4.25, -Z + .1, .16, 1.7, .16, '#4a4d50'); m.box(0, H + 5.2, -Z + .1, 1.0, .16, .16, '#4a4d50')
+    return m
+
+
 def truffle(far):      # under a downy oak: turned earth, a basket with a cloth, a short spade; its hunter stands by (people: life/scene-people.js)
     m = M(81); r = np.random.default_rng(81)
     for k in range(16 if far < 2 else 5): a, d = r.uniform(0, 6.283), r.uniform(0, .62); m.ball(math.cos(a) * d, .02, math.sin(a) * d, r.uniform(.08, .19), hexed(mix('#4b3626', '#6d5139', r.random())), 6, sy=.55)
     m.lathe(1.05, 0, .25, [(.20, .02), (.27, .24), (.29, .26), (.25, .22), (.02, .16)], 12 if not far else 7, '#a9824e'); m.ring(1.05, .30, .25, .25, .018, 14 if not far else 8, '#8d6a3c', axis=(0, 0, 1), sides=4)
     if far < 2: [m.ball(1.05 + dx, .20, .25 + dz, q, '#2b211a', 6, sy=.85) for dx, dz, q in ((-.08, .03, .065), (.06, -.05, .055), (.05, .08, .05), (-.02, -.09, .045))]; m.quad((.86, .27, .08), (1.18, .28, .06), (1.24, .20, .42), (.94, .22, .46), '#e9e2d2', both=True)
-    m.rod((-.55, .02, .35), (-.40, 1.02, .18), .018, .018, 6, WOOD); m.quad((-.64, -.05, .36), (-.48, -.05, .36), (-.47, .22, .32), (-.62, .22, .32), STEEL, both=True); return m
+    m.rod((-.55, .02, .35), (-.40, 1.02, .18), .018, .018, 6, WOOD); m.quad((-.64, -.05, .36), (-.48, -.05, .36), (-.47, .22, .32), (-.62, .22, .32), STEEL, both=True)
+    # his stall: a table with a cloth to the ground, baskets on it, under a striped parasol
+    X, Zt = 3.0, .5; m.box(X, -.2, Zt, 2.3, 1.05, .95, '#efe6d2'); m.box(X, .83, Zt, 2.4, .05, 1.05, '#b9512f')
+    for k in range(3): m.lathe(X - .72 + k * .72, .88, Zt, [(.20, 0), (.28, .16), (.29, .18), (.02, .15)], 12 if not far else 7, '#a9824e'); [m.ball(X - .72 + k * .72 + dx, 1.05, Zt + dz, .075, '#2b211a', 6, sy=.85) for dx, dz in ((-.1, .04), (.08, -.06), (.02, .1), (-.02, -.1))]
+    m.rod((X, -.2, Zt + .75), (X, 2.75, Zt + .75), .035, .03, 6, WOOD); n = 16 if far < 2 else 8; c = (X, 2.95, Zt + .5)
+    for k in range(n): p = lambda i: (X + math.cos(i / n * 6.283) * 1.75, 2.3, Zt + .5 + math.sin(i / n * 6.283) * 1.75); a, b = p(k), p(k + 1); m.quad(a, b, c, c, '#f3ecdb' if k % 2 else '#c4622f', both=True); m.quad(a, b, (b[0], 2.1, b[2]), (a[0], 2.1, a[2]), '#e4dcc8' if k % 2 else '#b4552a', both=True)
+    return m
 
 
 def pack(m):
     V, N, C = np.array(m.V), np.array(m.N, float), np.array(m.C); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; I = np.array(m.I); return {'position': b64(np.round(V[I] * SCALE).astype('<i2')), 'normal': b64(np.round(N[I] * 127).astype('i1')), 'color': b64(np.clip(C[I], 0, 255).astype('u1')), 'triangles': len(I) // 3}
 
 
-KIT = {'vx_tower': tower, 'vx_ledge': ledge, 'vx_ledgeb': lambda f: ledge(f, 8, 10, 2.5), 'vx_ledgec': lambda f: ledge(f, 13, 21, 5.2), 'vx_crag': lambda f: ledge(f, 17, 14, 3.4, 0, '#d3cfc5'), 'vx_cragc': lambda f: ledge(f, 23, 22, 5.6, 0, '#d3cfc5'), 'vx_boulder': boulder, 'vx_fold': fold, 'vx_borie': borie, 'vx_spring': spring, 'vx_timber': timber, 'vx_fence': fence, 'vx_cairn': cairn, 'vx_sign': signpost, 'vx_truffle': truffle}
-PEOPLE = {'vx_cairn': [[-1.7, 0, -.6, 10, 's'], [1.6, 0, -.9, -25, 's']], 'vx_spring': [[2.4, 0, -.9, 40, 's']], 'vx_sign': [[1.5, 0, .4, 200, 's'], [2.3, 0, 0, 160, 's']], 'vx_truffle': [[-.95, 0, .75, 150, 's']], 'vx_fold': [[1.6, 0, -4.4, 20, 's']]}
+KIT = {'vx_tower': tower, 'vx_ledge': ledge, 'vx_ledgeb': lambda f: ledge(f, 8, 10, 2.5), 'vx_ledgec': lambda f: ledge(f, 13, 21, 5.2), 'vx_crag': lambda f: ledge(f, 17, 14, 3.4, 0, '#d3cfc5'), 'vx_cragc': lambda f: ledge(f, 23, 22, 5.6, 0, '#d3cfc5'), 'vx_boulder': boulder, 'vx_fold': fold, 'vx_borie': borie, 'vx_spring': spring, 'vx_timber': timber, 'vx_fence': fence, 'vx_cairn': cairn, 'vx_sign': signpost, 'vx_truffle': truffle, 'vx_refuge': refuge, 'vx_needles': needles, 'vx_chapel': chapel}
+PEOPLE = {'vx_cairn': [[-1.7, 0, -.6, 10, 's'], [1.6, 0, -.9, -25, 's']], 'vx_spring': [[2.4, 0, -.9, 40, 's']], 'vx_sign': [[1.5, 0, .4, 200, 's'], [2.3, 0, 0, 160, 's']], 'vx_truffle': [[-.95, 0, .75, 150, 's'], [3.4, 0, 1.75, 0, 's'], [2.3, 0, -1.2, 175, 's']], 'vx_refuge': [[2.6, 0, -5.2, 15, 's'], [3.5, 0, -5.0, -25, 's']], 'vx_fold': [[1.6, 0, -4.4, 20, 's']]}
 
 if __name__ == '__main__':
     A = {}

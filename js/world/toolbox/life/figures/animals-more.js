@@ -20,8 +20,8 @@ export const moreAnimals = (P, { cow, deer, horse }) => ({
     M.paint('#a5683c').blob([0, .74, .10], [.035, .10, .34], .12, 4, 5); M.paint(coat, P.TAIL, .62, -.46, .15).rod([0, .62, -.46], [0, 1.0, -.52], .014, 4); M.paint('#3a2c22', P.TAIL, .62, -.46, .15).blob([0, 1.03, -.52], [.025, .06, .025], 0, 2, 5); M.legs(.10, .42, .28, -.32, .042, '#5f534a', '#241f1b', .36); } },
   // [ventoux treatment, 23 Dec 2026] a wild boar: high in the shoulder, a long snout, a bristly ridge down the back; and a striped young one
   boar: { walk: .6, build: (M) => {
-    const coat = '#40352d', H = [P.HEAD, .58, .40, .5]; M.shadow(.26, .58); M.paint(coat).blob([0, .55, -.10], [.20, .23, .46], .10, 6, 9); M.paint(coat).blob([0, .63, .22], [.21, .27, .26], .12, 5, 9); M.paint('#2c241e').blob([0, .83, .12], [.045, .11, .36], .16, 4, 6);
-    M.paint(coat, ...H).blob([0, .56, .52], [.14, .17, .24], .50, 5, 8); M.paint('#5a4b40', ...H).blob([0, .43, .74], [.075, .075, .17], .42, 4, 7); M.paint('#7a675a', ...H).blob([0, .365, .885], [.052, .046, .022], .4, 3, 6);
+    const coat = '#77604a', H = [P.HEAD, .58, .40, .5]; M.shadow(.26, .58); M.paint(coat).blob([0, .55, -.10], [.20, .23, .46], .10, 6, 9); M.paint(coat).blob([0, .63, .22], [.21, .27, .26], .12, 5, 9); M.paint('#2c241e').blob([0, .83, .12], [.045, .11, .36], .16, 4, 6);
+    M.paint(coat, ...H).blob([0, .56, .52], [.14, .17, .24], .50, 5, 8); M.paint('#8d7762', ...H).blob([0, .43, .74], [.075, .075, .17], .42, 4, 7); M.paint('#7a675a', ...H).blob([0, .365, .885], [.052, .046, .022], .4, 3, 6);
     M.paint('#2c241e', ...H); for (const s of [1, -1]) M.blob([s * .095, .74, .43], [.045, .085, .025], .1, 3, 5); M.paint('#e8dfc8', ...H); for (const s of [1, -1]) M.rod([s * .07, .40, .78], [s * .10, .47, .80], .012, 4);
     M.paint('#2c241e', P.TAIL, .62, -.52, .15).rod([0, .62, -.52], [0, .36, -.58], .016, 4); M.legs(.11, .42, .26, -.34, .042, '#2f2721', '#17120e', .36); } },
   boarYoung: { walk: .8, build: (M) => {

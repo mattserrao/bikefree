@@ -1081,7 +1081,8 @@
  ],
  "ventoux": [
   {"name":"The summit tower","fromM":19740,"toM":20160,"lat":44.17394,"lon":5.27848,"topM":70,"maxDeg":27,"backM":5,"clearM":110,"wideDeg":5,"easeM":90},
+  {"name":"First sight of the tower","fromM":18290,"toM":18560,"lat":44.17394,"lon":5.27848,"topM":40,"maxDeg":14,"backM":0,"wideDeg":-14,"easeM":70},
   {"name":"The tower out of the cloud","fromM":20560,"toM":20720,"lat":44.17394,"lon":5.27848,"topM":84,"maxDeg":12,"backM":3,"wideDeg":7,"easeM":45},
-  {"name":"Under the tower","fromM":21128,"toM":21272,"lat":44.17394,"lon":5.27848,"topM":80,"maxDeg":26,"backM":1,"wideDeg":21,"easeM":32,"outM":36}
+  {"name":"Under the tower","fromM":21122,"toM":21196,"lat":44.17394,"lon":5.27848,"topM":84,"maxDeg":20,"backM":3,"wideDeg":27,"easeM":24,"outM":28}
  ]
 }

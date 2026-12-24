@@ -14,7 +14,7 @@ def apply(S, api):
     Z['broadleaf'] = {'roverella': .55, 'leccio': .45}; Z.pop('conifer', None); Z['alpine'] = {'arolle': .7, 'blackpine': .3}; Z['broadleafMaxM'] = 0
     Z['crowns'] = {**Z['crowns'], 'roverella': [4.4, 3], 'leccio': [3.9, 1.8], 'afir': [6.4, 5], 'beech': [5.6, 14], 'blackpine': [4.2, 11], 'arolle': [3, 2]}
     # beside the road: trees the rider passes close by, never in a line
-    Z['crowns'].update(pinodom=[5.6, 4]); S['treelineM'] = 1590; S['treeTileM'] = 1000      # (umbrella pines a little off the road; the thin alpine mix only at the very edge)
+    Z['crowns'].update(pinodom=[5.6, 4]); S['treelineM'] = 1500; S['treeTileM'] = 1000      # (umbrella pines a little off the road; the thin alpine mix only at the very edge)
     S['treeRows'] = S['treeRows'] + [
         loose(5980, 8250, 7.6, 17, 13, OAKS, .2), loose(8350, 10750, 11.2, 23, 17, CEDARS, .15), loose(10800, 12950, 7.4, 20, 12, BEECHES, .12),
         loose(13050, REYNARD - 420, 7.8, 21, 15, PINES, .18),
