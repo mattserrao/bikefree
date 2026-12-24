@@ -15,7 +15,7 @@ S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0
 tri = lambda v: np.abs((v / math.pi) % 2 - 1) * 2 - 1
 
 # the outline of Fitz Roy from the road: a long left shoulder that climbs in steps, a blunt slanting head, a sheer right side
-FITZ = ((-900, 1900), (-790, 2120), (-690, 2330), (-600, 2380), (-520, 2660), (-420, 2900), (-330, 2960), (-240, 3130), (-140, 3230), (-30, 3300), (70, 3285), (150, 3200), (230, 3120), (310, 3080), (380, 2880), (450, 2560), (530, 2470), (610, 2200), (720, 1900))
+FITZ = ((-860, 1850), (-740, 2130), (-640, 2350), (-560, 2470), (-450, 2790), (-350, 2960), (-240, 3090), (-150, 3190), (-50, 3300), (75, 3316), (150, 3230), (235, 3090), (310, 2990), (380, 2760), (450, 2520), (530, 2330), (610, 2090), (700, 1850))
 U0, Z0 = np.array(FITZ).T
 # (across, away), head, how thick at its foot, how many columns, how sharp (1: a needle)
 SPIRES = {'poincenot': (-1190, 40, 3010, 300, 13, 1.), 'rafael': (-1560, 150, 2540, 190, 8, .9), 'exupery': (-1840, 40, 2680, 230, 9, .97), 'ese': (-2110, 170, 2290, 190, 7, .75), 'vois': (900, 170, 2330, 210, 7, .62), 'mermoz': (1330, 110, 2700, 330, 13, .60), 'guillaumet': (1840, 170, 2490, 300, 11, .82), 'este': (2330, 280, 2060, 250, 8, .6),
@@ -29,11 +29,11 @@ def columns():
         n = n or int(R.integers(5, 8)); t = R.uniform(0, math.tau); P = [(math.cos(t + math.tau * (i + R.uniform(-jit, jit)) / n) * w / 2, math.sin(t + math.tau * (i + R.uniform(-jit, jit)) / n) * d / 2) for i in range(n)]
         out.append(dict(at=(u, v), ring=P, foot=foot if foot is not None else LOW - 520, top=top, wide=wide, cut=cut, to=to, tint=R.uniform(-1, 1), name=name, ice=ice, lean=R.uniform(-.03, .03) if lean is None else lean))
     U, Z = np.array(FITZ).T; line = lambda u: float(np.interp(u, U, Z)) - DOWN
-    # Fitz Roy: seven great pillars side by side make the wall, their heads the outline; lower buttresses lean on them, each with its own ledge of snow
-    for u, w, d in ((-690, 330, 420), (-500, 330, 480), (-300, 330, 520), (-110, 330, 560), (60, 330, 560), (235, 300, 520), (390, 250, 460), (540, 260, 420)):
-        side = -1 if u < 0 else 1; col(u, 60, w * 1.12, d * 1.1, max(line(u - .28 * w), line(u), line(u + .28 * w)), (1.22, 1.10, .98, .84, .74), .16 if abs(u) > 250 else .07, 'fitz', to=0 if u < 0 else math.pi)
-    for u, v, w, top in ((-600, -190, 330, 2130), (-370, -260, 330, 2420), (-120, -290, 330, 2700), (130, -270, 300, 2560), (360, -230, 320, 2240), (-480, -420, 380, 1890), (-190, -470, 400, 2060), (130, -460, 390, 1930), (610, -80, 330, 1960), (-850, -60, 360, 1980)):
-        col(u, v, w * 1.15, w * 1.3, top - DOWN, (1.7, 1.36, .84, .42, .09), .14, 'fitz', to=math.pi / 2, n=5)
+    # Fitz Roy: five great pillars make the wall, their heads cut to the mountain's outline (kit.py wall), leaning in on each other; thinner ones close its steep sides
+    for u, w, d, top, lean in ((-10, 400, 620, 0, 0), (-255, 330, 560, 0, .05), (215, 300, 560, 0, -.05), (-450, 280, 470, 0, .09), (385, 220, 460, 0, -.09), (-600, 260, 400, 0, .12), (510, 210, 390, 0, -.12), (-735, 240, 340, 0, .15), (610, 200, 320, 0, -.15)):
+        col(u - lean * 500, 70, w * 1.12, d * 1.1, max(line(u - .3 * w), line(u), line(u + .3 * w)), (1.30, 1.14, 1.0, .90, .82), 0, 'fitz', lean=lean, n=8 if w > 390 else None, jit=.20)
+    for u, v, w, top in ((-640, -150, 330, 2060), (-400, -300, 380, 2150), (-90, -360, 360, 2330), (210, -330, 340, 2120), (450, -220, 320, 2010), (-250, -470, 420, 1880), (60, -500, 380, 1830), (650, -60, 330, 1900), (-880, -40, 360, 1930)):
+        col(u, v, w * 1.15, w * 1.3, top - DOWN, (1.8, 1.45, .92, .46, .10), .20, 'fitz', to=math.pi / 2 + R.uniform(-.9, .9), n=int(R.integers(4, 6)), jit=.22)
     # the needles: one body, broad at its foot and drawn to a point, two to five blades leaning on it
     for name, (u, v, head, thick, n, sharp) in SPIRES.items():
         head -= DOWN

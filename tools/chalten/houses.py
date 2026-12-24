@@ -4,6 +4,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from silverton.kit import rgb
 from paine.kit import blob, tube
+PANE = '#b98a55'
 TIN, WARM, WHITE, TRIM, GLASS = '#9a968c', '#f3cf96', '#efe8d8', '#e9dfc8', '#3c4a54'; FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 LET = {}
 
@@ -37,7 +38,7 @@ def gable(m, x, z0, z1, y0, h, rise, col, s):
 def window(m, x, y, z, w, h, lit=True, face=-1, frame=TRIM, shutter=None, bars=True, side=0):
     """In a front (side 0) or an end wall (side ±1: x and z change places)."""
     B = (lambda px, py, pz, a, b, c, col, **o: m.box(px, py, pz, a, b, c, col, **o)) if not side else (lambda px, py, pz, a, b, c, col, **o: m.box(z + (pz - z) * 1, py, x + (px - x), c, b, a, col, **o))
-    f = face if not side else side; B(x, y, z + f * .03, w, h, .06, WARM if lit else GLASS, glow=.8 if lit else 0)
+    f = face if not side else side; B(x, y, z + f * .03, w, h, .06, PANE if lit else GLASS, glow=.42 if lit else 0)
     if m.l == 2: return
     B(x, y - .12, z + f * .07, w + .26, .12, .18, frame); B(x, y + h, z + f * .06, w + .26, .12, .14, frame); [B(x + s * (w / 2 + .05), y, z + f * .06, .11, h, .12, frame) for s in (-1, 1)]
     if bars: B(x, y, z + f * .08, .06, h, .05, frame); B(x, y + h * .55, z + f * .08, w, .06, .05, frame)
@@ -60,16 +61,18 @@ def house(w, d, h, rise, wall, roof, *, front='eaves', base='#8b857b', board=Fal
                 n = (round(d / .55), 7, 2)[m.l]; Z = np.linspace(0, d, n + 1); [m.quad((s * w / 2, y0, a), (s * w / 2, H, a), (s * w / 2, H, b), (s * w / 2, y0, b), rgb(wall) * (.92 + .09 * (i % 2)), both=True) for i, (a, b) in enumerate(zip(Z, Z[1:]))]; e = .7 * rise / (w / 2)
                 Z = np.linspace(-.9, d + .6, n + 1); [m.quad((s * (w / 2 + .7), H - e, a), (0, H + rise + .06, a), (0, H + rise + .06, b), (s * (w / 2 + .7), H - e, b), rgb(roof) * (.92 + .11 * (i % 2)), both=True) for i, (a, b) in enumerate(zip(Z, Z[1:]))]; m.quad((s * (w / 2 + .7), H - e - .20, -.92), (s * (w / 2 + .7), H - e + .06, -.92), (0, H + rise + .10, -.92), (0, H + rise - .20, -.92), trim, both=True)
         [m.box(s * w / 2, y0, z, .16, h, .16, trim) for s in (-1, 1) for z in (0, d)] if m.l < 2 else None
-        dz = -.02; m.box(door, y0, dz - .03, 1.02, 2.1, .08, doorc); m.l < 2 and (m.box(door, y0 + 2.1, dz - .05, 1.3, .14, .14, trim), [m.box(door + s * .58, y0, dz - .05, .13, 2.1, .12, trim) for s in (-1, 1)], m.box(door, y0 + 1.15, dz - .08, .55, .62, .04, WARM, glow=.8), m.box(door, -.55, -.62, 1.7, .62, 1.1, base), m.box(door, -.55, -1.35, 1.9, .40, .6, base))
-        for i, x in enumerate(wins): window(m, x, y0 + .85, 0, 1.15, 1.25, (i * 5 + int(w)) % 3 != 1, shutter=shutter, frame=trim)
-        for x, y in upper: window(m, x, y0 + y, 0, 1.0, 1.05, (int(x * 3) + 7) % 3 != 1, frame=trim)
+        dz = -.02; m.box(door, y0, dz - .03, 1.02, 2.1, .08, doorc); m.l < 2 and (m.box(door, y0 + 2.1, dz - .05, 1.3, .14, .14, trim), [m.box(door + s * .58, y0, dz - .05, .13, 2.1, .12, trim) for s in (-1, 1)], m.box(door, y0 + 1.15, dz - .08, .55, .62, .04, PANE, glow=.42), m.box(door, -.55, -.62, 1.7, .62, 1.1, base), m.box(door, -.55, -1.35, 1.9, .40, .6, base))
+        for i, x in enumerate(wins): window(m, x, y0 + .85, 0, 1.15, 1.25, (i * 5 + int(w)) % 3 == 1, shutter=shutter, frame=trim)
+        for x, y in upper: window(m, x, y0 + y, 0, 1.0, 1.05, (int(x * 3) + 7) % 3 == 1, frame=trim)
         for s in (-1, 1)[:sides]:
-            for i, z in enumerate(np.arange(1.9, d - 1.2, 2.7)): window(m, z, y0 + .9, s * w / 2, 1.0, 1.15, i % 2 == 0, side=s, frame=trim)
+            for i, z in enumerate(np.arange(1.9, d - 1.2, 2.7)): window(m, z, y0 + .9, s * w / 2, 1.0, 1.15, i % 3 == 1, side=s, frame=trim)
             if rise > 1.7 and front == 'eaves': window(m, d / 2, H - .1, s * w / 2, .9, .95, s > 0, side=s, frame=trim)
         if shop:
-            a, b = shop; n = max(2, round((b - a) / 1.15)); m.box((a + b) / 2, y0 + .55, -.03, b - a, 1.75, .06, WARM, glow=.9)
+            a, b = shop; n = max(2, round((b - a) / 1.15)); m.box((a + b) / 2, y0 + .55, -.03, b - a, 1.75, .06, '#d3a262', glow=.55)
             if m.l < 2: m.box((a + b) / 2, y0 + .38, -.10, b - a + .3, .17, .26, trim); m.box((a + b) / 2, y0 + 2.3, -.07, b - a + .3, .14, .16, trim); [m.box(a + (b - a) * i / n, y0 + .55, -.08, .13, 1.75, .12, trim) for i in range(n + 1)]; m.box((a + b) / 2, y0 + 1.72, -.08, b - a, .08, .10, trim); [m.box(a + (b - a) * (i + .5) / n + dx, y0 + .55, -.075, bw, bh, .03, c) for i in range(n) for dx, bw, bh, c in ((-.26, .30, .42 + .12 * (i % 3), ('#7a3f2c', '#3f5f6a', '#6a5a34')[i % 3]), (.16, .36, .30 + .16 * ((i + 1) % 2), ('#8f6a3a', '#5a3d4a', '#47624a')[i % 3]))]
-        if sign: letters(m, sign, sum(shop) / 2 if shop and front == 'eaves' and not porch else 0 if front != 'eaves' or porch else 0, y0 + (h - .02 if front != 'eaves' else h - .62) + (0 if not porch else 0), -.16 if not porch else -porch[2] - .12, .46, *signc) if not (porch and front == 'eaves') else letters(m, sign, (porch[0] + porch[1]) / 2, y0 + 2.62, -porch[2] - .16, .44, *signc)
+        if sign:      # (on the eave's edge, over the porch, or in the gable)
+            at = (0, y0 + h + .02, -.18) if front != 'eaves' else ((porch[0] + porch[1]) / 2, y0 + 2.62, -porch[2] - .42) if porch else (sum(shop) / 2 if shop else 0, H - rise * 1.4 / d - .06, -.80)
+            letters(m, sign, *at, .46, *signc)
         if porch:
             a, b, q = porch; m.box((a + b) / 2, -.6, -q / 2, b - a, .78, q, '#9b8467'); m.roof(a - .25, b + .25, -q - .35, 0, y0 + 2.48, y0 + 3.05, roof, .55); n = max(2, round((b - a) / 2.4)); [m.box(a + .1 + (b - a - .2) * i / n, .15, -q + .12, .14, 2.5, .14, trim) for i in range(n + 1)]
             for i in range(n):

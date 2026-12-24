@@ -21,7 +21,7 @@ def apply(S, api):
     for p in P:
         if p['asset'] in ('pt_guanacos', 'pt_gaucho', 'pt_lenas', 'pt_ovejas') and (round((p.get('atM') or 0) / 12), p.get('side')) in wire and p['lateralM'] < 17: p['lateralM'] = 17.5
     for b in S['boards']: b['front'] = True
-    S['lookouts'] = []; S['paving'] = [yard(0, 120, 8), yard(3730, 3812, 9), yard(11250, 11352, 10), yard(12130, 12200, 8), yard(16570, 16668, 9), yard(22380, 22480, 9), {'fromM': 16850, 'toM': 20900, 'reachM': 17, 'color': '#a18a5c', 'pattern': 'plain', 'mesh': False, 'town': False}]      # (the last: short grass, so that the valley shows over the edge)
+    S['lookouts'] = []; S['paving'] = [yard(0, 120, 8), yard(3730, 3812, 9), yard(11250, 11352, 10), yard(12130, 12200, 8), yard(17076, 17160, 9), yard(22380, 22480, 9), {'fromM': 16850, 'toM': 20900, 'reachM': 17, 'color': '#a18a5c', 'pattern': 'plain', 'mesh': False, 'town': False}]      # (the last: short grass, so that the valley shows over the edge)
     # flags on the skyline, ñirre in the hollows; most of the plain stays open
     S['treeRows'] = [row(1160, 1480, 46, 'right', POLE, 6), row(6560, 6905, 48, 'left', POLE, 6)] + [
         row(900, 2900, 26, 'right', FLAG, 190, latToM=120), row(1500, 1640, 15, 'right', FLAG, 12, latToM=52, gap=.12, scale=1.1), row(700, 2800, 18, 'left', SCRUB, 95, latToM=70, gap=.2), row(2500, 5500, 16, 'right', SCRUB, 80, latToM=80, gap=.2), row(4620, 4760, 15, 'right', FLAG, 12, latToM=56, gap=.12, scale=1.1),
@@ -46,7 +46,7 @@ def apply(S, api):
         (10158, 'left', 30, ['ponyBay', 'ponyChestnut'], 6, 9, .1, 1.15), (10246, 'right', 40, ['ponyChestnut', 'ponyBay'], 5, 9, .2, 1.15), (8748, 'left', 30, 'vicuna', 6, 8, .2, 1.2), (1950, 'left', 22, 'vicuna', 6, 9, .1, 1.2), (12420, 'right', 24, 'vicuna', 8, 10, .2, 1.2), (18100, 'left', 26, 'vicuna', 9, 12, .3, 1.2), (21250, 'left', 24, 'vicuna', 6, 9, .2, 1.2))]
     S['roadsidePeople'] += [{'atM': 6447, 'side': 'left', 'lat': [13, 17], 'alongM': 7, 'count': 6, 'pose': 'mixed', 'face': 'around', 'kids': 0}, {'atM': 6404, 'side': 'left', 'lat': [19, 21], 'alongM': 5, 'count': 3, 'pose': 'talk', 'face': 'away', 'kids': 0}]
     S['treeRows'] += [row(6915, 7330, 11.5, 'both', POLE, 8, gap=.06), row(5700, 6240, 15, 'right', SCRUB, 44, latToM=60, gap=.2), row(5650, 6200, 17, 'left', FLAG, 130, latToM=90)]
-    lines = lambda a, b, sd, gates=(): [put('ch_alambrado', m, sd, 8.8, facing='along') for m in range(a, b, 6) if not any(abs(m + 3 - g) < 7.5 for g in gates)]
+    lines = lambda a, b, sd, gates=(): [put('ch_alambrado', m, sd, 8.8, facing='along', rot=90, unlessBuilt=3) for m in range(a, b, 6) if not any(abs(m + 3 - g) < 7.5 for g in gates)]
     P += lines(5760, 6900, 'left', (6330, 6742)) + lines(6180, 6900, 'right'); S['paving'] += [trail(6330, 30), trail(6742, 26), trail(1330, 30)]
     # ---- the rivers: glacier water over gravel, a bridge each, horses at the ford
     from chalten.ground import lines as rivers
@@ -54,5 +54,7 @@ def apply(S, api):
     S['bridges'] = [{'fromM': 8745, 'toM': 8827, 'name': 'Puente del brazo', 'style': 'haunch'}, {'fromM': 10128, 'toM': 10254, 'name': 'Puente Río de las Vueltas', 'style': 'haunch'}] + S['bridges']
     P += [put('pt_gaucho', 10140, 'left', 20, clearM=4), put('pt_gaucho', 10262, 'right', 28, clearM=4)]
     S['roadsidePeople'] += [{'atM': 10118, 'side': 'left', 'lat': [13, 16], 'alongM': 4, 'count': 3, 'pose': 'talk', 'face': 'around', 'kids': 0}]
+    # great stones the ice carried here and left, one at a time, where nothing else stands for a kilometre
+    P += [put('ch_rock', m, sd, l, clearM=9, rot=r, scale=k) for m, sd, l, r, k in ((2140, 'right', 17, 20, 1.7), (7820, 'left', 18, -30, 1.8), (9480, 'right', 17, 50, 1.9), (12700, 'left', 18, 15, 1.8), (13850, 'right', 17, -20, 1.9))]
     # ---- the park's gate: its hut, its flag; a stone shelter at km 12.2
     P += [put('ch_reparo', 12168, 'right', 13.5, clearM=6), put('pt_mesa', 11318, 'left', 12, clearM=3)]
