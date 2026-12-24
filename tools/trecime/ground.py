@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 
 def under(u, v, h, r, m, side):
     """The towers' own land, let out into the old land all round; the road's neighbourhood keeps its height."""
-    open_ = S(6950, 7280, m) * (side > 0); lo, hi = 230 - 196 * open_, 480 - 300 * open_; k = S(-1500, -900, u) * S(1750, 1150, u) * np.maximum(S(-1230, -820, v), open_ * S(-1290, -1180, v)) * S(0, 1, (r - lo) / (hi - lo)); f = massif.scree(u, v); f = np.where(v > 260, np.minimum(f, h), f)
+    open_ = S(6950, 7280, m) * (side > 0); lo, hi = 230 - 204 * open_, 480 - 390 * open_; k = S(-1500, -900, u) * S(1750, 1150, u) * np.maximum(S(-1230, -820, v), open_ * S(-1330, -1240, v)) * S(0, 1, (r - lo) / (hi - lo)); f = massif.scree(u, v); f = np.where(v > 260, np.minimum(f, h), f)
     back = S(240, 420, v) * S(-1700, -1200, u) * S(1900, 1400, u) * S(3400, 2600, v); h = np.where(v > 240, h - np.maximum(0, h - (2470 - .05 * (v - 240))) * back, h); return h + (f - h) * k * S(900, 420, v)
 
 

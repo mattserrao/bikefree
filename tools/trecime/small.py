@@ -77,9 +77,10 @@ def hayhut(L, D, H, seed, hay=True):
     return f
 
 
-def haypoles(m):
-    """Hay drying on three poles: shaggy cones, no two alike."""
-    for x, z, h, k in ((-2.3, .3, 2.3, 1.), (.3, 1.5, 2.6, 1.1), (2.6, -.1, 2.1, .95)):
+def haypole(h, k):
+    """Hay drying on a pole: a shaggy cone. Each stands on ground of its own, so that a group of them can stand on a slope."""
+    def f(m):
+        x = z = 0.
         tube(m, (x, -.5, z), (x, h + .45, z), .05, .04, LOGD, 5); R = np.random.default_rng(int(h * 10)); n = (13, 9, 6)[m.l]; P = [(1.0 * k, .12), (.98 * k, .7), (.72 * k, 1.35), (.42 * k, h * .86), (.05, h + .1)]
         # (armfuls of hay laid like shingles, each hanging over the one below)
         rows = (9, 5, 3)[m.l]; k2 = (15, 9, 7)[m.l]
@@ -87,6 +88,7 @@ def haypoles(m):
             t = q / rows; y0, y1 = .10 + t * h * .98, .10 + (t + 1.45 / rows) * h * .98; r0 = k * 1.0 * (1 - t) ** .75 + .10; r1 = k * 1.0 * max(0, 1 - t - 1.2 / rows) ** .75 + .04
             for i in range(k2):
                 g0 = (i + .5 * (q % 2)) / k2 * math.tau; dw = math.pi / k2 * 1.25; w = R.uniform(.92, 1.10); c = rgb(HAY) * R.uniform(.78, 1.16); f = lambda a_, r_, y_: (x + r_ * math.cos(a_), y_, z + r_ * math.sin(a_)); y2 = y0 - R.uniform(0, .13); m.quad(f(g0 + dw, r0 * w, y2), f(g0 + dw * .7, r1, y1), f(g0 - dw * .7, r1, y1), f(g0 - dw, r0 * w, y2 + R.uniform(-.06, .06)), c, both=m.l == 0)
+    return f
 
 
 def tollhouse(m):
@@ -150,14 +152,11 @@ def logs(m):
     [tube(m, (x, -.5, s * 1.45), (x, 1.5, s * 1.35), .06, .05, LOGD, 5) for x in (-1.7, 1.7) for s in (-1, 1)]
 
 
-def camp(m):
-    """Fans who came up last night: four tents, a line of flags, a stove."""
-    for x, z, y, c in ((-4.2, .5, .4, '#d8492f'), (.2, 2.8, -.3, '#e9b93a'), (4.2, .2, .9, '#3f86a8'), (7.6, 3.4, .1, '#5f8f4a')): tent(m, x, z, y, c)
-    for x in (-5.5, 6.2): tube(m, (x, -.4, -2), (x, 2.5, -2), .05, .04, LOGD, 6)
-    n = 12
-    for i in range(n): t0, t1 = i / n, (i + 1) / n; f = lambda t: (-5.5 + 11.7 * t, 2.4 - 1.6 * t * (1 - t), -2); a, b = f(t0), f(t1); m.quad(a, b, ((a[0] + b[0]) / 2, a[1] - .42, -2), ((a[0] + b[0]) / 2, a[1] - .42, -2), ('#2f8a4e', '#efe9dc', '#c5332c')[i % 3], both=True)
-    pack(m, -2.2, -1.2, '#c9a233'); pack(m, 2.6, -1.4, '#a8372b')
+def onetent(col, bag):
+    """One small tent of the fans who came up last night, a rucksack before it."""
+    def f(m): m.box(0, -1.0, 0, 3.0, 1.0, 2.2, '#5a563e', yaw=.3); tent(m, 0, 0, .3, col); pack(m, 1.7, -1.5, bag)
+    return f
 
 
-KIT = {'tc_hotel': hotel, 'tc_rimessa': boathouse, 'tc_barca': boat('#a5382c', CREAM), 'tc_barcab': boat('#2f6f8a', CREAM), 'tc_barcac': boat('#e0b23a', '#5a3d2a'), 'tc_fienile': hayhut(6.2, 4.6, 2.5, 3), 'tc_fienileb': hayhut(4.6, 4.0, 2.2, 8, False), 'tc_covoni': haypoles, 'tc_casello': tollhouse,
-       'tc_striscione': banner, 'tc_corde': ropes, 'tc_galleria': gallery, 'tc_cappella': chapel, 'tc_cavalletto': easel, 'tc_segnavia': signpost, 'tc_legna': logs, 'tc_tende': camp}
+KIT = {'tc_hotel': hotel, 'tc_rimessa': boathouse, 'tc_barca': boat('#a5382c', CREAM), 'tc_barcab': boat('#2f6f8a', CREAM), 'tc_barcac': boat('#e0b23a', '#5a3d2a'), 'tc_fienile': hayhut(6.2, 4.6, 2.5, 3), 'tc_fienileb': hayhut(4.6, 4.0, 2.2, 8, False), 'tc_covone': haypole(2.4, 1.05), 'tc_covoneb': haypole(2.0, .92), 'tc_casello': tollhouse,
+       'tc_striscione': banner, 'tc_corde': ropes, 'tc_galleria': gallery, 'tc_cappella': chapel, 'tc_cavalletto': easel, 'tc_segnavia': signpost, 'tc_legna': logs, 'tc_tenda': onetent('#d8492f', '#c9a233'), 'tc_tendab': onetent('#e9b93a', '#a8372b'), 'tc_tendac': onetent('#3f86a8', '#5a7f4a')}

@@ -20,7 +20,7 @@ export class StillLake {
   frame(w, c) {
     this.lake ??= this.find(w.terrain.lakeMeshes); if (!this.lake) return; const k = w.lookKey2 === 'rain' ? 0 : stillAt(this.q, w.s || 0); this.u.uStill.value = 0; if (k <= .001 || c.position.y <= this.level + .3) return;
     const hid = []; const ok = this.mirror.draw(w.renderer, w.scene, c, this.level, WIDE[w.qualityKey] || 640, { before: () => { for (const m of w.terrain.lakeMeshes) if (m.visible) { hid.push(m); m.visible = false; } if (w.under?.group.visible) { hid.push(w.under.group); w.under.group.visible = false; } w.scene.traverse((o) => { if (o.visible && HEAVY.test(o.name)) { hid.push(o); o.visible = false; } }); }, after: () => { for (const o of hid) o.visible = true; } });
-    if (ok && (this.n = (this.n || 0) + 1) > 40) {      // (the first pictures after loading hold only the sky, until the graphics card knows every material this way up)
+    if (ok && (this.n = (this.n || 0) + 1) > 12) {      // (the first pictures after loading hold only the sky, until the graphics card knows every material this way up)
       this.u.uStillT.value = this.mirror.texture; this.u.uStill.value = k * (this.q.strong ?? .9); }
   }
   dispose() { this.mirror.dispose(); this.lake?.material.dispose(); }
