@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """[trollstigen treatment, 24 Dec 2026] The land shaped by hand, in the baked ground: a bed cut for Stigfossen (foss.py), the mountain raised under the troll peaks (peaks.py), a knoll over the tunnel at Åndalsnes, the far land for the phones likewise.
-Run once on the committed grid (it refuses a second time):   git checkout origin/main -- routes/scenes/trollstigen-terrain.grid.bin.gz routes/scenes/trollstigen-far.json && python3 tools/trollstigen/ground.py"""
+Run once on the committed grid (it refuses a second time):   git checkout origin/main -- routes/scenes/trollstigen-terrain.grid.bin.gz routes/scenes/trollstigen-far.json routes/scenes/trollstigen-places.bin.gz && python3 tools/trollstigen/ground.py"""
 import base64, json, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -37,7 +37,9 @@ def gardens():
     from far_cover import read, write
     p = os.path.join(way.ROOT, 'routes/scenes/trollstigen-places.bin.gz'); magic, H, body = read(p); L = H['landcover']
     if NOTE in H.get('provenance', {}).get('edits', []): return
-    a = np.frombuffer(body, np.uint8, L['nx'] * L['ny']).reshape(L['ny'], L['nx']).copy(); J, I = np.nonzero(a == 10); r, *_ = way.near(*way.xz(L['north'] - (J + .5) * L['cellM'] / L['mlat'], L['west'] + (I + .5) * L['cellM'] / L['mlon'])); k = r < 600; a[J[k], I[k]] = 4; write(p, magic, H, a.tobytes(), NOTE); print(int(k.sum()), 'cells of gardens')
+    a = np.frombuffer(body, np.uint8, L['nx'] * L['ny']).reshape(L['ny'], L['nx']).copy(); J, I = np.nonzero(a == 10); r, *_ = way.near(*way.xz(L['north'] - (J + .5) * L['cellM'] / L['mlat'], L['west'] + (I + .5) * L['cellM'] / L['mlon'])); k = r < 600; a[J[k], I[k]] = 4
+    J, I = np.mgrid[0:L['ny'], 0:L['nx']]; x, z = way.xz(L['north'] - (J + .5) * L['cellM'] / L['mlat'], L['west'] + (I + .5) * L['cellM'] / L['mlon']); h, _, up = peaks.rock(x, z); r, *_ = way.near(x, z); a[(h > -1e8) & (up > -.9) & (r > 260)] = 7      # (bare rock under the peaks: grass stood on sheer walls in the phones' version)
+    write(p, magic, H, a.tobytes(), NOTE); print(int(k.sum()), 'cells of gardens')
 
 
 if __name__ == '__main__':

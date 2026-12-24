@@ -5,7 +5,7 @@
 //     "bedM": 2.6, "jointM": 6, "deepM": 1.6, "color", "color2": the rock's greys, "pool": the still water's colour, "deepWater": 0–1,
 //     "spray": [{ "along", "y", "across": 0, "wide", "n", "size", "rise", "rate", "drift": [m along, m across] }],
 //     "bow": { "sun": [height, compass way], "along", "y", "across", "size": metres, "from": [lat, lon], "nearM": seen from within so many metres of that place, 150; "eyeY": and about this high; "strength": 1 } }]
-//   const F = new StepFalls(parent, list, { heightAt, toLocal, uTime, low })      F.group · F.tick(dt, camera) · F.dispose()
+//   const F = new StepFalls(parent, list, { heightAt, toLocal, uTime, low, gain: how much brighter the rock is painted (a renderer without a stone skin of its own) })      F.group · F.tick(dt, camera) · F.dispose()
 // The ground under it is lowered beforehand (citylib/grid_edit.py; tools/trollstigen/ground.py for one): the rock stands over it, and its rim goes down into the hillside. Two draws, three with spray, one more with a bow.
 import * as THREE from '../../../../vendor/three.js';
 import { anchor } from '../core/shader-patch.js';
@@ -27,9 +27,9 @@ export function rowsOf(line, bedM, step = 2) {
 }
 
 export class StepFalls {
-  constructor(parent, list, { heightAt, toLocal, uTime = { value: 0 }, low = false }) {
+  constructor(parent, list, { heightAt, toLocal, uTime = { value: 0 }, low = false, gain = 1 }) {
     this.group = new THREE.Group(); this.group.name = 'Step falls'; parent.add(this.group); this.mats = []; this.bows = [];
-    const rock = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: 0 }), P = [], N = [], C = [], W = [], I = [], puffs = { p: [], n: [], a: [], b: [], i: [] }; this.mats.push(rock);
+    const rock = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: 0 }), P = [], N = [], C = [], W = [], I = [], puffs = { p: [], n: [], a: [], b: [], i: [] }; rock.color.setScalar(gain); this.mats.push(rock);
     for (const q of list) {
       const o = toLocal(...q.at), a = q.bearing * Math.PI / 180, fx = Math.sin(a), fz = -Math.cos(a), at2 = (s, u) => [o.x + fx * s - fz * u, o.z + fz * s + fx * u];      // (u: to the right as the water runs)
       const bedM = (q.bedM ?? 2.6) * (low ? 1.8 : 1), J = { jointM: q.jointM ?? 6, deepM: q.deepM ?? 1.6, seed: q.seed ?? 3 }, R = rowsOf(q.line, bedM, low ? 5 : 2.4), K = low ? 26 : 64, A = new THREE.Color(q.color || '#34393b'), B = new THREE.Color(q.color2 || '#565b5b'), F = new Faces(), c = new THREE.Color();

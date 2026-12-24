@@ -16,4 +16,4 @@ def apply(S, api):
     S['andenes'].update(zones=[[0, 122]], frontM=7)      # (pavements in the station street only; past it the forecourts lay as torn slabs in the grass)
     S['places']['lanes'] = False
     S['raceDay']['paint'] = [q for q in S['raceDay']['paint'] if q['fromM'] not in (16375, 18830)] + [{'fromM': 18840, 'toM': 19100, 'perKm': 28, 'words': .85}]
-    S['finishView'].update(bearingDeg=334, side='right', liftM=9, pushM=6, pitchDeg=5)
+    S['finishView'].update(bearingDeg=20, side='right', liftM=9, pushM=6, pitchDeg=5)

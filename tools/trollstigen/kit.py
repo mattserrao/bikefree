@@ -32,7 +32,7 @@ def summits(cell=30, tall=120):
     patch(-3300, -900, 3300, 6300, cell)
     for x0, x1, z0, z1 in ((100, 1050, 1050, 2950), (-480, 1500, -260, 980), (150, 950, 3820, 5520)): patch(x0, x1, z0, z1, 17)
     A = np.array(out); n = np.cross(A[:, 1] - A[:, 0], A[:, 2] - A[:, 0]); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9; mid = A.mean(1); x, y, z = mid.T; h, cr, up = peaks.rock(x, z); steep = np.hypot(n[:, 0], n[:, 2]) / (np.abs(n[:, 1]) + 1e-6); assert (n[:, 1] > 0).mean() > .98
-    PAL = [rgb(q) for q in ('#3d4245', '#4b5052', '#5b5f5f', '#34383b')]; stripe = np.sin(x * .031 + np.sin(z * .017) * 2) * np.cos(z * .029 + 1); w = np.clip(((stripe + 1) * 2 + R.uniform(-.5, .5, len(x))).astype(int), 0, 3); bed = ((y + .06 * x) / 26) % 1
+    PAL = [rgb(q) for q in ('#50565a', '#5f6568', '#6f7474', '#474c50')]; stripe = np.sin(x * .031 + np.sin(z * .017) * 2) * np.cos(z * .029 + 1); w = np.clip(((stripe + 1) * 2 + R.uniform(-.5, .5, len(x))).astype(int), 0, 3); bed = ((y + .06 * x) / 26) % 1
     C = np.array([PAL[q] for q in w]) * (1 - .32 * cr[:, None]) * (.86 + .22 * (bed > .5))[:, None] * R.uniform(.94, 1.06, (len(x), 1)); C[(steep < .95) & (y > 1230) | (steep < 1.8) & (cr > .5) & (y > 1330)] = rgb('#eef3f8')
     V = (A - np.array([peaks.BISPEN[0], 0, peaks.BISPEN[1]])).reshape(-1, 3) / BIG; assert np.abs(V).max() * SCALE < 32767; return packed(V, np.repeat(n, 3, 0), np.repeat(C, 3, 0))
 

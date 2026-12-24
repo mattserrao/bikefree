@@ -2,7 +2,7 @@
 //
 //   scene "rockCuts": [{ "fromM", "toM", "side": "left" | "right", "footM": how far from the road's middle its foot stands, 7.2; "maxM": no higher than this, 9; "minM": no wall where the land rises less, 1.5; "backM": how far behind the foot the land is asked for its height, 9;
 //     "bedM": a bed's thickness, 1.3; "jointM": 3.6; "deepM": how far blocks stand out, .8; "color", "color2": its two greys; "wet": 0–1 how much of it runs with water, .5; "seed" }]
-//   const C = new RockCuts(parent, list, { frameAt, heightAt, end, low })      C.group · C.dispose()
+//   const C = new RockCuts(parent, list, { frameAt, heightAt, end, low, gain: how much brighter its rock is painted (a renderer without a stone skin of its own) })      C.group · C.dispose()
 // Its top leans back into the slope and ends under the grass; both ends run out into the ground. It keeps clear of every other leg of the road. One draw per 400 m.
 import * as THREE from '../../../../vendor/three.js';
 import { Faces, bedRows, blockOut, blockTone, wave } from '../landscape/bedrock.js';
@@ -17,8 +17,8 @@ export function heights(rise, { min = 1.5, max = 9, ease = 5, least = 6 } = {}) 
 }
 
 export class RockCuts {
-  constructor(parent, list, { frameAt, heightAt, end, low = false }) {
-    this.group = new THREE.Group(); this.group.name = 'Rock cuts'; parent.add(this.group); this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78, metalness: 0 });
+  constructor(parent, list, { frameAt, heightAt, end, low = false, gain = 1 }) {
+    this.group = new THREE.Group(); this.group.name = 'Rock cuts'; parent.add(this.group); this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78, metalness: 0 }); this.mat.color.setScalar(gain);
     const step = low ? 3 : 1.6, road = new Map(), key = (x, z) => `${Math.floor(x / 20)},${Math.floor(z / 20)}`; for (let s = 0; s < end; s += 4) { const f = frameAt(s), k = key(f.x, f.z); (road.get(k) || road.set(k, []).get(k)).push([f.x, f.z, s]); }
     const other = (x, z, s) => { let d = 99; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const q of road.get(`${Math.floor(x / 20) + i},${Math.floor(z / 20) + j}`) || []) if (Math.abs(q[2] - s) > 45) d = Math.min(d, Math.hypot(q[0] - x, q[1] - z)); return d; };
     const chunks = new Map(), into = (s) => { const k = Math.floor(s / 400); return chunks.get(k) || chunks.set(k, new Faces()).get(k); }, c = new THREE.Color();

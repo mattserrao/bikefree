@@ -2,7 +2,7 @@
 //
 //   scene "cliffFaces": [{ "from": [lat, lon], "to": [lat, lon]: a line along the foot, before the wall, "into": the compass way into the mountain, "reachM": how far in to look, 260; "low", "high": heights above the sea it is drawn between;
 //     "steep": least slope (rise per metre) that is bare rock, .95; "stepM": a column every so many metres, 3.4; "bedM": 3.6; "jointM": 8; "deepM": 1.9; "dip": the beds' rise per metre along it, .06; "color", "color2"; "rim": the grey it takes on at its edges; "wet": 0–1, .5; "roadM": kept so far from any road, 10; "seed" }]
-//   const C = new CliffFaces(parent, list, { heightAt, toLocal, roadNear: (x, z, r) => a road within r m, low })      C.group · C.dispose()
+//   const C = new CliffFaces(parent, list, { heightAt, toLocal, roadNear: (x, z, r) => a road within r m, low, gain: how much brighter its rock is painted (a renderer without a stone skin of its own) })      C.group · C.dispose()
 // Each column looks into the mountain and finds where the ground reaches every bed's edge. Gentler ground between stays grass. One draw a wall.
 import * as THREE from '../../../../vendor/three.js';
 import { Faces, bedRows, blockOut, blockTone, wave } from './bedrock.js';
@@ -15,8 +15,8 @@ export function reachAt(ys, ground, far, step = 1.5) {
 }
 
 export class CliffFaces {
-  constructor(parent, list, { heightAt, toLocal, roadNear = () => false, low = false }) {
-    this.group = new THREE.Group(); this.group.name = 'Cliff faces'; parent.add(this.group); this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .66, metalness: 0 }); const c = new THREE.Color();
+  constructor(parent, list, { heightAt, toLocal, roadNear = () => false, low = false, gain = 1 }) {
+    this.group = new THREE.Group(); this.group.name = 'Cliff faces'; parent.add(this.group); this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .66, metalness: 0 }); this.mat.color.setScalar(gain); const c = new THREE.Color();
     (list || []).forEach((q, w) => {
       const a = toLocal(...q.from), b = toLocal(...q.to), L = Math.hypot(b.x - a.x, b.z - a.z), step = (q.stepM ?? 3.4) * (low ? 2 : 1), n = Math.max(2, Math.round(L / step)), e = q.into * Math.PI / 180, ix = Math.sin(e), iz = -Math.cos(e), sx = (b.x - a.x) / L, sz = (b.z - a.z) / L, hand = sx * iz - sz * ix > 0;
       const bed = (q.bedM ?? 3.6) * (low ? 1.8 : 1), o = { jointM: q.jointM ?? 8, deepM: q.deepM ?? 1.9, seed: q.seed ?? w }, A = new THREE.Color(q.color || '#24282a'), B = new THREE.Color(q.color2 || '#43494a'), steep = q.steep ?? .95, dip = q.dip ?? .06, F = new Faces(), rows = bedRows(q.low, q.high, bed, 0, .16), COL = [];
