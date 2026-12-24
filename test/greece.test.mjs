@@ -55,7 +55,7 @@ test('Mount Olympus: up past 1,100 m, down to the monastery, up again to Prionia
 
 test('Athens: the marathon, 42 km, its finish inside the stadium', () => {
   const P = points('athens'), km = (P.length - 1) / 100; assert.ok(km > 41.9 && km < 42.4, String(km));
-  const s = read('routes/scenes/athens.json'), st = s.place.find((p) => p.asset === 'gr_stadio'), end = P.at(-1), d = Math.hypot((end[0] - st.lat) * 110950, (end[1] - st.lon) * 87800);
-  assert.ok(d > 120 && d < 196, `the line ${d} m inside the mouth`);
+  const s = read('routes/scenes/athens.json'), st = { lat: 37.96922, lon: 23.74035 }, end = P.at(-1), d = Math.hypot((end[0] - st.lat) * 110950, (end[1] - st.lon) * 87800);
+  assert.ok(s.street.items.some((q) => q.asset === 'stadio')); assert.ok(d > 120 && d < 196, `the line ${d} m inside the mouth`);
   assert.ok(Math.abs(s.terrainBuild.levels[0][5] - end[2]) < 1.5, 'a level floor');
 });

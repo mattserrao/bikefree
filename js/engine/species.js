@@ -77,6 +77,7 @@ export const SPECIES = {
   rimu: ['spire', 24, 3.6, [0.06, 0.085, 0.03]],
   goldpoplar: ['column', 20, 1.8, [0.45, 0.33, 0.04]],
   dattier: ['palm', 14, 3.2, [0.075, 0.11, 0.045]],
+  neratzi: ['clipped', 5.6, 1.65, [0.062, 0.125, 0.032]],      // [athens treatment] the bitter orange of Athens's pavements
   oranger: ['low', 4.4, 1.4, [0.035, 0.085, 0.02]],
   amandier: ['low', 5, 2, [0.1, 0.15, 0.05]],
   noyer: ['round', 12, 4.6, [0.085, 0.15, 0.035]],

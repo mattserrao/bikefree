@@ -1,6 +1,7 @@
 """[athens treatment, 24 Dec 2026] The city's streets and who is in them: lamps, the planted strip, traffic that stands (owner, 24 Dec: "Standing only"): queues at red on the far carriageway, cars at the kerb, a rank of yellow taxis; people out for the
 race; kiosks, cafés, shelters; the finds; torches down the last street, the flame in the stadium."""
 import math
+import numpy as np
 from athens import RODE, lap
 from athens.country import YARDS
 from athens.road import CROSS, FAR, MESO, OPEN, WALK, at, divided, kerb, walk
@@ -82,7 +83,7 @@ def apply(S, api):
     for s in range(30900, 38540, 34):      # the far pavement
         if not openly(s, -1): items.append({'asset': ('glastra', 'kafe0', 'stasi', 'kafe1', 'glastres', 'periptero', 'kafe2', 'pagkaki')[(s // 34) % 8], 'atM': s, 'side': 'left', 'lat': 19.3 if (s // 34) % 8 not in (2,) else 17.9, 'r': .5})
     # ---- parks and gardens behind their railings
-    for a, b, sd, l in ((36430, 36990, 1, None), (36310, 36550, -1, WALK[1] + .4), (39890, 40085, 1, None), (40536, 40684, 1, None), (40606, 41230, -1, None), (41292, 41716, 1, None)):
+    for a, b, sd, l in ((36430, 36990, 1, None), (36310, 36550, -1, WALK[1] + .4), (39890, 40085, 1, None), (40536, 40684, 1, None), (40606, 41230, -1, None), (41240, 41716, 1, None)):
         s = a + 2
         while s < b - 1:
             if not mouth(s, sd, 2) and not abs(s - 36560) < 10 and not abs(s - 36380) < 10: items.append({'asset': 'kagkela', 'atM': round(s, 1), 'side': name[sd], 'lat': round(l or kerb(s, sd) + walk(s, sd) + .3, 2), 'r': .5, 'foot': False})
@@ -120,22 +121,33 @@ def apply(S, api):
         s, sd = q['atM'], -1 if q['side'] == 'left' else 1
         if 'y' not in q and 'xz' not in q and s > 29000 and q['lat'] > (WALK[1] if sd < 0 and divided(s) else kerb(s, sd) + walk(s, sd)) + 1 and q['asset'] not in ('kagkela', 'sinema', 'megaron', 'pyrgos', 'thyrorio', 'dromeas', 'floga'): q['y'] = round(float(M.y(s)) + .27, 2)
     # ---- the stadium lit: floodlights behind the tiers, a lamp of iron every sixteen metres round the rim, oil lamps along the middle tier (metres in from its mouth, and to the right)
-    o, u, r = M.at(42000 * RODE), M.dir(42000 * RODE), M.right(42000 * RODE)
-    def stad(asset, a, l, h, yaw=0, k=1): p = o + u * a + r * l; items.append({'asset': asset, 'atM': 42060, 'side': 'right', 'lat': 9, 'r': .1, 'xz': [round(float(v), 2) for v in p], 'yaw': round(yaw, 1), 'y': round(94.62 + h, 2), 'scale': k, 'foot': False})
-    turn = math.degrees(math.atan2(-u[0], -u[1]))
-    for a, l in ((34, -57), (34, 59), (150, -57), (150, 59)): stad('provoleas', a, l, 9, turn + (90 if l > 0 else -90))
-    for a in range(22, 196, 16): stad('fanos', a, -52, 16.7); stad('fanos', a, 53.5, 16.7)
-    for a in range(12, 196, 5): stad('lychnos', a, -31.2, 9.6); stad('lychnos', a, 32.4, 9.0)
-    for k in range(1, 12): t = math.pi * k / 12; stad('fanos', 196 + 52 * math.sin(t), .7 - 52.5 * math.cos(t), 16.7)
-    for k in range(1, 20): t = math.pi * k / 20; stad('lychnos', 196 + 31 * math.sin(t), .6 - 31.6 * math.cos(t), 9.4)
+    o = np.array(M.xy(37.96922, 23.74035)); t = math.radians(-328); u = np.array([math.sin(t), math.cos(t)]); r = np.array([-u[1], u[0]]); lv = 94.62      # (the stadium's own axis: metres in from the middle of its mouth, and to the right)
+    def stad(asset, a, l, h, yaw=0, k=1): p = o + u * a + r * l; items.append({'asset': asset, 'atM': 42060, 'side': 'right', 'lat': 9, 'r': .1, 'xz': [round(float(v), 2) for v in p], 'yaw': round(yaw, 2), 'y': round(lv + h, 2), 'scale': k, 'foot': False})
+    turn = math.degrees(math.atan2(-u[0], -u[1])); turn_ = lambda l: turn + (90 if l > 0 else -90); tier = lambda k: (18.1 + (k + .55) * 1.3775, 1.1 + (k + 1) * .609); stad('stadio', 0, 0, 0, turn + 180)
+    for a in (30, 146):
+        for l in (-58, 58): stad('provoleas', a, l, 9, turn_(l))
+    for a in range(14, 196, 16): stad('fanos', a, -52.7, 16.9); stad('fanos', a, 52.7, 16.9)
+    R1, H1 = tier(11)
+    for a in range(6, 196, 5): stad('lychnos', a, -R1, H1); stad('lychnos', a, R1, H1)
+    for k in range(1, 12): t = math.pi * k / 12; stad('fanos', 196 + 52.7 * math.sin(t), -52.7 * math.cos(t), 16.9)
+    for k in range(1, 20): t = math.pi * k / 20; stad('lychnos', 196 + R1 * math.sin(t), -R1 * math.cos(t), H1)
+    for i, a in enumerate(range(8, 194, 7)):      # people on the first tiers, near enough to have faces
+        for k in (0, 1, 3):
+            for sd in (1, -1):
+                if (i * 5 + k * 3 + (sd > 0)) % 7: stad(f'kerkida{(i + k + (sd > 0)) % 3}', a, sd * (18.1 + (k + 1) * 1.3775 + .12), 1.1 + (k + 2) * .609 - .45, turn_(sd))
+    for a, l, y in ((158, -9, 200), (164, 9.5, 160)): stad('termatismos', a, l, .05, turn + y)
     # ---- trees of the city: bitter oranges, planes, olives on the strip; narrow and low where the Acropolis stands ahead
     row = lambda a, b, l, sd, sp, e, **o: {'fromM': a, 'toM': b, 'lateralM': l, 'everyM': e, 'species': list(sp), 'gap': .06, **({'sides': name[sd]} if sd else {}), **o}; OR, PL, O = ('tilleul0',), ('platane0', 'platane1'), ('olivo0',)
-    S['treeRows'] += [row(30575, 30650, 11, 0, PL, 17, scale=.6), row(30735, 30850, 11, 0, PL, 17, scale=.6), row(22215, 22430, 14.5, 1, PL, 18, scale=.55), row(29020, 30540, 7.6, 1, OR, 13), row(29030, 30540, 7.6, -1, OR, 13), row(30890, 32540, 6.3, -1, O, 25, scale=.72), row(32560, 34170, 6.3, -1, ('cipresso0',), 17, scale=.62), row(34230, 36230, 6.3, -1, ('palma0', 'palma1'), 21), row(36290, 36980, 6.3, -1, O, 22, scale=.72), row(37600, 38540, 6.3, -1, O, 25, scale=.72), row(30890, 34200, 7.7, 1, OR, 12), row(34230, 36250, 7.7, 1, PL, 17, scale=.52), row(37620, 38660, 7.7, 1, OR, 12), row(30900, 36290, 17.6, -1, PL, 19, scale=.5), row(37680, 38540, 17.6, -1, PL, 19, scale=.5),
+    S['treeRows'] += [row(30575, 30650, 11, 0, PL, 17, scale=.6), row(30735, 30850, 11, 0, PL, 17, scale=.6), row(22215, 22430, 14.5, 1, PL, 18, scale=.55), row(29020, 30540, 7.6, 1, OR, 13), row(29030, 30540, 7.6, -1, OR, 13), row(30890, 32540, 6.3, -1, O, 25, scale=.72), row(32560, 34170, 6.3, -1, ('cipresso0',), 17, scale=.62), row(34230, 36230, 6.3, -1, ('palma0', 'palma1'), 21), row(36290, 36980, 6.3, -1, O, 22, scale=.72), row(37600, 38540, 6.3, -1, O, 25, scale=.72), row(30890, 31990, 7.7, 1, OR, 12), row(32056, 34200, 7.7, 1, OR, 12), row(34230, 36250, 7.7, 1, PL, 17, scale=.52), row(37620, 38660, 7.7, 1, OR, 12), row(30900, 36290, 17.6, -1, PL, 19, scale=.5), row(37680, 38540, 17.6, -1, PL, 19, scale=.5),
                       row(36440, 36990, 14, 1, ('pinodom0', 'pinodom1'), 15, rows=3, rowM=11), row(36310, 36560, 24, -1, ('pinodom0', 'cipresso0'), 14, rows=3, rowM=10), row(37030, 37170, 17, 1, ('olivo0', 'platane0'), 17, rows=3, rowM=11, scale=.66), row(37060, 37280, 30, -1, ('pinodom0', 'olivo0'), 18, rows=3, rowM=12), row(38700, 39680, 7.5, 1, OR, 11), row(38705, 39680, 6.2, -1, OR, 11), row(39710, 40380, 7.8, 1, OR, 13), row(39710, 40380, 8.8, -1, PL, 18, scale=.48), row(40390, 41250, 7.8, 1, OR, 15, scale=.85), row(40390, 41250, 8.6, -1, OR, 15, scale=.85),
-                      row(40540, 40684, 20, 1, ('pinodom0', 'olivo0'), 15, rows=2, rowM=10, scale=.8), row(40610, 41180, 20, -1, ('olivo0',), 13, rows=3, rowM=9), row(41296, 41712, 6.4, -1, PL, 18, scale=.85), row(41290, 41712, 13.5, 1, PL, 17, rows=2, rowM=11), row(39900, 40080, 34, 1, ('cipresso0', 'olivo0'), 17, scale=.7)]
+                      row(40540, 40684, 20, 1, ('pinodom0', 'olivo0'), 15, rows=2, rowM=10, scale=.8), row(40610, 41180, 20, -1, ('olivo0',), 13, rows=3, rowM=9), row(41238, 41292, 17, 1, ('olivo0', 'pinodom0'), 9, rows=3, rowM=9, scale=.8), row(41232, 41300, 15, -1, ('olivo0',), 13, rows=2, rowM=9, scale=.55), row(41296, 41712, 6.4, -1, PL, 18, scale=.85), row(41290, 41712, 13.5, 1, PL, 17, rows=2, rowM=11), row(39900, 40080, 34, 1, ('cipresso0', 'olivo0'), 17, scale=.7)]
     # ---- people
     look = {'shorts': .06, 'skirts': .2, 'jackets': .5, 'packs': .14, 'caps': .06, 'skin': ['#e6b98c', '#dcab7c', '#efc79c', '#d6a070'], 'shirts': ['#f4f1e8', '#2b4a78', '#a5322c', '#e9c04c', '#4f7f6b', '#7fa6c9', '#23262d', '#d97a3a']}
     Z = [(20, 226, 0, 16, [1.4, 5], {}), (240, 890, 0, 2, [.7, 1.8], {}), (4566, 4736, 0, 9, [.8, 2.8], {}), (7010, 8820, 0, 1.6, [.7, 1.8], {}), (10360, 12700, 0, 1.6, [.7, 1.8], {}), (13905, 14690, -1, 6, [.9, 2.4], {'jog': 1}), (15580, 18540, 0, 1.4, [.7, 1.8], {}), (20930, 22410, 0, 7, [.9, 2.6], {}), (24900, 25930, 0, 2, [.8, 2], {}), (25970, 27940, 0, 7, [.9, 3], {}), (28000, 28980, 0, 2, [.8, 2], {}),
          (29010, 30540, 0, 5, [1.6, 3.2], {}), (30880, 32540, 1, 9, [1.8, 4.2], {'jog': 1}), (32560, 32940, 1, 20, [1.6, 4.4], {}), (32940, 34210, 1, 10, [1.8, 4.2], {'jog': 1}), (34230, 36250, 1, 8, [1.8, 4.2], {'jog': 1}), (36270, 37560, 1, 6, [1.6, 4.2], {'jog': 2}), (37580, 38660, 1, 13, [1.8, 4.2], {}), (38700, 39680, 0, 12, [1.4, 3], {}), (39710, 41250, 0, 10, [1.8, 5.2], {}), (41740, 41900, 0, 14, [3, 8], {})]
     S['streetPeople'].update(smooth=1, look=look, zones=[{'fromM': a, 'toM': b, 'per100': n, 'walk': w, **({'side': name[sd]} if sd else {}), **o} for a, b, sd, n, w, o in Z]); S['company'] = 5
+    for q in S['raceDay']['crowd']:      # (a stretch that 6 m divide shows nobody: a shared fault; and on the pavement, not before the kerb)
+        if (q['toM'] - q['fromM']) % 6 == 0: q['toM'] -= 2
+        if q['fromM'] < 41000: q['lat'] = [round(kerb(q['fromM'] + 40, sd) + .75, 2) for sd in (-1, 1)]
+    S['raceDay']['crowd'][-1].update(toM=42123, perM=.6, rows=2)
     for b in S['boards']: b['front'] = True

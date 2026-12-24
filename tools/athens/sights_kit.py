@@ -53,11 +53,11 @@ def vrachos(far):      # the rock: wooded talus, cliffs with their ribs and clef
         rib = .030 * np.sin(A * 47 + 1.7 * np.sin(A * 9) + y * .10) + .020 * np.sin(A * 83 + y * .25) + .035 * wob(A, y, 11); r = r0 * f * (1 + c * rib + (1 - c) * .03 * wob(A, y * .2, 7)); dy = c * 1.3 * np.sin(A * 31 + y)
         G.append(np.stack([np.cos(A) * r, y + dy * (0 if y > 34 else 1), np.sin(A) * r], 1)); v = .5 + .5 * np.sin(A * 47 + 1.7 * np.sin(A * 9) + y * .10); w = .5 + .5 * wob(A, y, 21)
         rock = (base[None] * (1 - .30 * w[:, None]) + och[None] * .30 * w[:, None]) * (.70 + .36 * v[:, None]) ; rock = rock + (grey - rock) * (.35 * (.5 + .5 * np.sin(A * 19 + y * .4)))[:, None]; soil = green[None] * (.75 + .35 * w[:, None]) + (dry - green)[None] * (.45 * v[:, None])
-        C.append(rock * c + soil * (1 - c) if c else soil); K.append(np.full(n, .17 * c * (1 - max(0, y - 16) / 40) + .02) if y > 12 else np.zeros(n))
+        C.append(rock * c + soil * (1 - c) if c else soil); K.append(np.full(n, .15 * c * (.25 + .75 * v ** 1.6) * (1 - max(0, y - 16) / 26) + .01) if y > 12 else np.zeros(n))
     mesh(m, G, C, K)
     # the walls: twelve metres of coursed stone, buttressed, straight between their corners
     R1 = r0 * .985; cor = np.round(A / (2 * math.pi) * 14) if False else None; W, WC, WK = [], [], []
-    for y, k in ((34.5, 1.012), (40, 1.0), (45.6, .99), (46.4, .99), (46.4, .965)): W.append(np.stack([np.cos(A) * R1 * k, np.full(n, y), np.sin(A) * R1 * k], 1)); s = .90 + .10 * np.sin(A * 61) + .05 * np.sin(A * 23 + y); WC.append(rgb('#dcc79c')[None] * s[:, None] * (1 if y < 46 else 1.06)); WK.append(np.full(n, .26 - .010 * (y - 34)))
+    for y, k in ((34.5, 1.012), (40, 1.0), (45.6, .99), (46.4, .99), (46.4, .965)): W.append(np.stack([np.cos(A) * R1 * k, np.full(n, y), np.sin(A) * R1 * k], 1)); s = .90 + .10 * np.sin(A * 61) + .05 * np.sin(A * 23 + y); WC.append(rgb('#dcc79c')[None] * s[:, None] * (1 if y < 46 else 1.06)); WK.append(np.full(n, .22 - .012 * (y - 34)) * (.55 + .45 * np.clip(np.sin(A * 14) * 1.6, 0, 1)))
     mesh(m, W, WC, WK)
     top = np.stack([np.cos(A) * R1 * .965, np.full(n, 45.2), np.sin(A) * R1 * .965], 1); m.add([(0, 47.2, 0), *top], [(0, 1, 0)] * (n + 1), rgb('#cdbd98'), [v for i in range(n) for v in (0, 1 + (i + 1) % n, 1 + i)], .06)
     if not far:
@@ -80,8 +80,8 @@ def temple(far, W, L, h, nx, nz, r, cella=True, broken=False, steps=3, seed=4, g
     pts = [(x, z) for x in X for z in (Z[0], Z[-1])] + [(x, z) for z in Z[1:-1] for x in (X[0], X[-1])]
     for x, z in pts: column(m, x, y, z, r, h, s, tint(MARBLE, rng.uniform(.88, 1.05)), glow * rng.uniform(.88, 1.0), far)
     Y = y + h; e = r * 2.3
-    for x in (X[0], X[-1]): m.box(x, Y, 0, e, 1.35, L - .4, MARBLE, glow=glow * .8); m.box(x, Y + 1.35, 0, e * .96, 1.4, L - .4, tint(OLD, .93), glow=glow * .7); m.box(x, Y + 2.75, 0, e * 1.35, .6, L + .5, MARBLE, glow=glow * .75)
-    for z in (Z[0], Z[-1]): m.box(0, Y, z, W - .4, 1.35, e, MARBLE, glow=glow * .85); m.box(0, Y + 1.35, z, W - .4, 1.4, e * .96, tint(OLD, .93), glow=glow * .75); m.box(0, Y + 2.75, z, W + .5, .6, e * 1.35, MARBLE, glow=glow * .8)
+    for x in (X[0], X[-1]): m.box(x, Y, 0, e, 1.35, L - .4, MARBLE, glow=glow * .62); m.box(x, Y + 1.35, 0, e * .96, 1.4, L - .4, tint(OLD, .93), glow=glow * .42); m.box(x, Y + 2.75, 0, e * 1.35, .6, L + .5, MARBLE, glow=glow * .75)
+    for z in (Z[0], Z[-1]): m.box(0, Y, z, W - .4, 1.35, e, MARBLE, glow=glow * .62); m.box(0, Y + 1.35, z, W - .4, 1.4, e * .96, tint(OLD, .93), glow=glow * .42); m.box(0, Y + 2.75, z, W + .5, .6, e * 1.35, MARBLE, glow=glow * .8)
     if not far:      # triglyphs
         for z in (Z[0] - e * .5, Z[-1] + e * .5): [m.box(-W / 2 + 1.1 + i * (W - 2.2) / (nx * 2 - 2), Y + 1.40, z, .85, 1.28, .16, HONEY, glow=glow * .55) for i in range(nx * 2 - 1)]
         for x in (X[0] - e * .5, X[-1] + e * .5): [m.box(x, Y + 1.40, -L / 2 + 1.1 + i * (L - 2.2) / (nz * 2 - 2), .16, 1.28, .85, HONEY, glow=glow * .5) for i in range(nz * 2 - 1)]
@@ -97,9 +97,9 @@ def temple(far, W, L, h, nx, nz, r, cella=True, broken=False, steps=3, seed=4, g
             for zz in (z + q * .7,): m.quad((x0, y0, zz), (x1, y1, zz), (x1, y1 + .75, zz), (x0, y0 + .75, zz), MARBLE, glow * .85, both=True); m.quad((x0, y0 + .75, zz), (x1, y1 + .75, zz), (x1, y1 + .75, zz - q * 2.4), (x0, y0 + .75, zz - q * 2.4), MARBLE, glow * .6, both=True)
     if cella:
         w, l = W * .62, L * .74
-        for x in (-w / 2, w / 2): m.box(x, y, 0, 1.1, h * .92, l, tint(HONEY, .92), glow=glow * 1.2)
-        for z in (-l / 2, l / 2): [m.box(q * w * .34, y, z, w * .32, h * .92, 1.1, tint(HONEY, .92), glow=glow * 1.2) for q in (-1, 1)]; m.box(0, y + h * .78, z, w, h * .14, 1.1, HONEY, glow=glow * .9)
-        for z in (-l / 2 - 3.2, l / 2 + 3.2): [column(m, x, y, z, r * .82, h * .92, 8 if not far else 5, tint(MARBLE, .92), glow * .8, True) for x in np.linspace(-w / 2 + 1, w / 2 - 1, 6)]
+        for x in (-w / 2, w / 2): m.box(x, y, 0, 1.1, h * .92, l, tint(HONEY, .80), glow=glow * .55)
+        for z in (-l / 2, l / 2): [m.box(q * w * .34, y, z, w * .32, h * .92, 1.1, tint(HONEY, .80), glow=glow * .55) for q in (-1, 1)]; m.box(0, y + h * .78, z, w, h * .14, 1.1, HONEY, glow=glow * .5)
+        for z in (-l / 2 - 3.2, l / 2 + 3.2): [column(m, x, y, z, r * .82, h * .92, 8 if not far else 5, tint(MARBLE, .85), glow * .5, True) for x in np.linspace(-w / 2 + 1, w / 2 - 1, 6)]
     return m
 
 
@@ -224,6 +224,34 @@ def dromeas(far):      # our own statue: a bronze runner in mid stride, a torch 
     limb((-.05, 2.7, -.25), (-1.15, 2.35, -.28), .27, .20); limb((-1.15, 2.35, -.28), (-1.05, 1.15, -.28), .20, .11); limb((-1.05, 1.15, -.28), (-1.50, 1.02, -.28), .11, .08); limb((0, 2.7, .25), (.52, 1.45, .28), .27, .19); limb((.52, 1.45, .28), (1.72, 1.55, .28), .18, .10); limb((1.72, 1.55, .28), (1.92, 1.15, .28), .10, .08); limb((.52, 1.45, .28), (.30, 0, .28), .10, .22)
     limb((-.42, 4.45, -.46), (-1.25, 4.95, -.62), .17, .13, hi); limb((-1.25, 4.95, -.62), (-1.55, 6.05, -.55), .13, .08, hi); limb((-1.55, 5.95, -.55), (-1.62, 6.75, -.55), .07, .13, '#b08a4a'); limb((-.42, 4.4, .46), (.28, 3.62, .72), .16, .12); limb((.28, 3.62, .72), (-.35, 3.12, .82), .12, .08)
     m.lathe(*J(-1.64, 6.75, -.55), [(.12 * k, 0), (.26 * k, .30 * k), (.17 * k, .72 * k), (.01, 1.25 * k)], s, '#ffb84a', 1); return m
+
+
+
+@thing('stadio', 9000)
+def stadio(far):      # the marble stadium: the shape is the older model's (tools/blender/ellada/ellada.py), but its crowd are people, from the sixth tier up; the first tiers' stand by themselves (kit.py kerkida).  Origin the mouth's middle, open to −z
+    m = M(30); L, r0, n, K_ = 196, 16.7, 30 if not far else 14, 24; tw, rs = .95 * 1.45, .42 * 1.45; A = [math.pi * i / n for i in range(n + 1)]
+    line = lambda R: [(-R, 0)] + [(-math.cos(a) * R, L + math.sin(a) * R) for a in A] + [(R, 0)]
+    def strip(Ra, ya, Rb, yb, c, glow=0):
+        P, Q = line(Ra), line(Rb)
+        for (a, b), (d, e) in zip(zip(P, P[1:]), zip(Q, Q[1:])): m.quad((a[0], ya, a[1]), (b[0], ya, b[1]), (e[0], yb, e[1]), (d[0], yb, d[1]), c, glow, both=True)
+    MA, MS, MD = '#f0e6d2', '#ddd0b6', '#c2b496'
+    strip(.01, .02, r0 - 3.2, .02, '#4a4d52'); strip(r0 - 3.2, .03, r0, .03, '#d9c8a8'); strip(r0, 0, r0, 1.1, MS); strip(r0, 1.1, r0 + 1.4, 1.1, MA)
+    q = 1 if not far else 2
+    for k in range(0, K_, q): Ra, za, Rb, zb = r0 + 1.4 + k * tw, 1.1 + k * rs, r0 + 1.4 + (k + q) * tw, 1.1 + (k + q) * rs; strip(Ra, za, Ra, zb, MD if k // q % 2 else MS); strip(Ra, zb, Rb, zb, MA if k % 12 > 1 else MS)
+    Re, ze = r0 + 1.4 + K_ * tw, 1.1 + K_ * rs; strip(Re, ze, Re, ze + 1.2, MS); strip(Re, ze + 1.2, Re + 3, ze + 1.2, MA); strip(Re + 3, ze + 1.2, Re + 3, -8, '#7d8a56')
+    for s in (1, -1):
+        p = [(s * r0, -3, 0), (s * (Re + 3), -3, 0), (s * (Re + 3), ze + 1.2, 0), (s * Re, ze + 1.2, 0), (s * r0, 1.1, 0)]; m.add(p, [(0, 0, -1)] * 5, rgb(MS), [0, 1, 2, 0, 2, 1, 0, 2, 3, 0, 3, 2, 0, 3, 4, 0, 4, 3])
+        for j in range(1, 8): z = L * j / 8; m.quad((s * (r0 + 1.5), 1.55, z - .55), (s * (r0 + 1.5), 1.55, z + .55), (s * Re, ze + .4, z + .55), (s * Re, ze + .4, z - .55), MD, both=True)
+        m.box(s * 21, -2, 3, 4, 7.2, 4, MA); m.box(s * 21, 5.2, 3, 4.8, .5, 4.8, MS); [m.box(s * 21 + d, 5.7, 3, .5, 2.7, .6, MS) for d in (-1, 1)]
+    R = np.random.default_rng(6); COL = ['#c8382c', '#2f66b0', '#f0ead8', '#e2a032', '#3f8a4a', '#7fb0de', '#d8467e', '#f6f6f2', '#2b3a4c']; SK = ['#d9a883', '#c08a62', '#8a5a3e']
+    for j in range(980 if not far else 420):
+        k = int(R.integers(5, K_ - 1)); Ra = r0 + 1.4 + (k + 1) * tw + .3; y = 1.1 + (k + 2) * rs; w = 1 if not far else 1.7; u = R.random()
+        if u < .72: x, z, ux, uz = (Ra, R.uniform(4, L), -1, 0) if R.random() < .5 else (-Ra, R.uniform(4, L), 1, 0)
+        else: a = R.uniform(0, math.pi); x, z, ux, uz = -math.cos(a) * Ra, L + math.sin(a) * Ra, math.cos(a), -math.sin(a)
+        c = COL[R.integers(9)]; s = 5 if not far else 4
+        m.lathe(x, y, z, [(.17 * w, 0), (.21 * w, .42), (.06 * w, .60)], s, c); m.ball(x, y + .74, z, .12 * w, SK[R.integers(3)], s)
+        if not far: m.rod((x - uz * .1, y + .08, z + ux * .1), (x - uz * .12 + ux * .42, y + .05, z + ux * .12 + uz * .42), .09, .07, 3, '#3a3f4a'); m.rod((x + uz * .1, y + .08, z - ux * .1), (x + uz * .12 + ux * .42, y + .05, z - ux * .12 + uz * .42), .09, .07, 3, '#3a3f4a')
+    return m
 
 
 def main():

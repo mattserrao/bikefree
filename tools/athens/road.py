@@ -33,7 +33,7 @@ ST = [
     (41726, 41918, 6.6, 9.0, 'stone', 6.6, 9.0, 'stone'),         # the square before the stadium
 ]
 MESO = (30860, 38560); FAR = (8.2, 16.4); WALK = (16.4, 21.0)      # the other carriageway, its pavement: metres left of the ridden road
-OPEN = [(36420, 37000, 1), (36300, 36560, -1), (37020, 37560, 1), (32590, 32770, -1), (37040, 37660, -1), (39880, 40090, 1), (40440, 40560, -1), (40530, 40690, 1), (40600, 41240, -1), (41262, 41760, 1)]      # parks and squares: no row of houses there
+OPEN = [(36420, 37000, 1), (36300, 36560, -1), (37020, 37560, 1), (32590, 32770, -1), (37040, 37660, -1), (39880, 40090, 1), (40440, 40560, -1), (40530, 40690, 1), (40600, 41303, -1), (41262, 41760, 1)]      # parks and squares: no row of houses there
 SKIP = {30651.9, 30662.5, 30693.3, 30704.0, 38662.7, 38664.0, 38691.0, 38699.9, 39777.3, 40552.4, 41270.8, 41279.2, 41916.6}      # (a street's other end, one that runs beside the ride, or the ride's own other half)
 CROSS = [120, 640, 7320, 8100, 10560, 11560, 12320, 16050, 17600, 21320, 21960, 26280, 26900, 27560, 29320, 29978, 30462, 31400, 32020, 32640, 33200, 34110, 34570, 35230, 35780, 36390, 37090, 37590, 38110, 38600, 39110, 39660, 39830, 40210, 40480, 40820, 41210, 41540, 41760]
 
@@ -60,7 +60,7 @@ def apply(S, api):
                    'stretches': [{'fromM': a, 'toM': min(b, END), 'left': l, 'walkL': wl, 'beyondL': bl, 'right': r, 'walkR': wr, 'beyondR': br} for a, b, l, wl, bl, r, wr, br in ST],
                    'lines': [dash(24, 8830, 0), dash(10350, 28990, 0), dash(29010, 30850, 0, 10, 10.5, .13), dash(29010, 30850, 3.3), dash(29010, 30850, -3.3), dash(30870, 38550, -.9), dash(30870, 38550, 2.5), dash(38690, 39680, -1.2), dash(39700, 41250, -.35, 10, 10.5, .13), dash(39700, 41250, 3.0), dash(39700, 41250, -3.8)],
                    'asides': [{'fromM': MESO[0] + 8, 'toM': MESO[1] - 8, 'side': 'left', 'lat': list(FAR)}, {'fromM': MESO[0] + 8, 'toM': MESO[1] - 8, 'side': 'left', 'lat': [WALK[0], WALK[1] + 5], 'kind': 'stone', 'up': .09}]}
-    S['andenes']['zones'] = []; S['paving'] = [q for q in S['paving'] if 8800 < q['fromM'] < 10400 or q['fromM'] > 41800] + [{'fromM': a, 'toM': b, 'reachM': r, 'color': '#aba292', 'pattern': 'plain', 'mesh': False} for a, b, r in ((4, 230, 26), (20900, 22440, 11), (25950, 27960, 12), (29000, 30860, 24), (30860, 37000, 23), (37000, 37290, 60), (37290, 41262, 23), (41262, 41760, 14))]      # (nothing wild grows through the city's stone)
+    S['andenes']['zones'] = []; S['paving'] = [q for q in S['paving'] if 8800 < q['fromM'] < 10400] + [{'fromM': a, 'toM': b, 'reachM': r, 'color': '#aba292', 'pattern': 'plain', 'mesh': False} for a, b, r in ((4, 230, 26), (20900, 22440, 11), (25950, 27960, 12), (29000, 30860, 24), (30860, 37000, 23), (37000, 37290, 60), (37290, 41262, 23), (41262, 41760, 14), (41760, 42139, 44))]      # (nothing wild grows through the city's stone)
     S['streetFurniture'] = False; S['verge'].update(poles=[], posts=[])
     S['poles'] = {'side': 'left', 'spacingM': 46, 'lateralM': 7.4, 'fromM': 900, 'toM': 24800}
     S['groundMesh'] = {'fineCells': 32, 'fineRoad': True, 'easeM': [10, 26]}; S['noGantryM'] = []

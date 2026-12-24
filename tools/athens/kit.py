@@ -8,6 +8,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from pittsburgh_kit import M, two, rgb
 from paris.street_kit import write, tbox, face, tint
+from paris.montmartre_kit import person
 P = lambda *a: os.path.join(ROOT, *a)
 EXTRA, REACH, FOOT, GLOW = {}, {}, {}, {}
 IRON, STEEL, WHITE, MARBLE, WOOD, BLUE, SKY, YEL, RED, GREEN, WARM, CLAY = '#2b3032', '#a4aaab', '#f3f0e8', '#e6decb', '#8a6242', '#1f58a8', '#4f8fc0', '#f0b41e', '#b8342a', '#3f6a42', '#ffe2ae', '#b8674a'
@@ -21,8 +22,10 @@ def thing(name, reach=120, foot=.6, glow=None):
 def leaves(m, x, y, z, r, col, far, n=9, sy=.8, sx=1.0, dark=.55, thin=.5):      # a bush: a dark heart and leaves turned every way over it
     m.ball(x, y + r * .42 * sy, z, r * .74, tint(col, dark), 7 if not far else 5, sy=sy); k = int(n * 6 * max(1, r / .62)) if not far else n * 2
     for i in range(k):
-        a, t = i * 2.39996, (i + .5) / k; e = math.acos(1 - 1.25 * t); d = np.array([math.sin(e) * math.cos(a), max(-.1, math.cos(e)), math.sin(e) * math.sin(a)]); q = r * m.R.uniform(.72, 1.04); c = np.array([x + d[0] * q * sx, y + r * .42 * sy + d[1] * q * sy, z + d[2] * q]); w = min(.17, r * .26) if not far else r * .5
-        u = np.cross(d, [.2, 1, .1]); u /= np.linalg.norm(u) + 1e-9; v = np.cross(u, d); m.add([c - u * w * thin, c + v * w * .8, c + u * w * thin, c - v * w * .5], [d + [0, .3, 0]] * 4, rgb(tint(col, m.R.uniform(.8, 1.22))), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
+        a, t = i * 2.39996 + (m.R.uniform(-.8, .8) if thin <= .3 else 0), (i + .5) / k; e = math.acos(1 - 1.25 * t); d = np.array([math.sin(e) * math.cos(a), max(-.1, math.cos(e)), math.sin(e) * math.sin(a)]); q = r * m.R.uniform(.72, 1.04); c = np.array([x + d[0] * q * sx, y + r * .42 * sy + d[1] * q * sy, z + d[2] * q]); w = min(.17 if thin > .3 else .125, r * .26) if not far else r * .5
+        u = np.cross(d, [.2, 1, .1]); u /= np.linalg.norm(u) + 1e-9; v = np.cross(u, d)
+        if thin <= .3: q = m.R.uniform(-1.1, 1.1); u, v = u * math.cos(q) + v * math.sin(q), v * math.cos(q) - u * math.sin(q)
+        m.add([c - u * w * thin, c + v * w * .8, c + u * w * thin, c - v * w * .5], [d + [0, .3, 0]] * 4, rgb(tint(col, m.R.uniform(.8, 1.22))), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
 def blooms(m, x, y, z, r, cols, n, far):
     for i in range(n if not far else n // 3): a, q = m.R.uniform(0, 6.28), r * math.sqrt(m.R.random()); m.ball(x + q * math.cos(a), y + m.R.uniform(-.06, .14) + (r - q) * .5, z + q * math.sin(a), .05 if not far else .09, cols[i % len(cols)], 5 if not far else 4)
 def pot(m, x, z, r, h, far, col=CLAY): m.lathe(x, 0, z, [(r * .7, 0), (r, h * .85), (r * 1.12, h * .87), (r * 1.12, h), (r * .8, h - .03)], 9 if not far else 5, col)
@@ -118,6 +121,63 @@ def nisida(far):      # six metres of the planted strip: lavender and myrtle, tu
 @thing('nisida1', 150, 0)
 def nisida1(far):      # the strip where it is oleander: tall and pink and white
     m = M(51); [leaves(m, x, .1, z, r, c, far, n, 1.25, dark=.8, thin=.3) for x, z, r, c, n in ((-2.3, .1, .74, '#5d7a42', 30), (-.4, -.1, .62, '#66824a', 28), (1.5, .1, .78, '#587640', 30))]; blooms(m, -2.3, 1.15, .1, .62, ['#e887a8', '#d85a84'], 20, far); blooms(m, 1.5, 1.2, .1, .66, ['#f6eef0', '#f0d5dc'], 20, far); blooms(m, -.4, .95, -.1, .5, ['#e887a8', '#f0a8c0'], 14, far); [leaves(m, x, 0, -.35, .26, '#9a9f62', far, 5, .7) for x in (-3.4, .6, 2.9)]; return m
+for k, sz in enumerate((.62, .86, 1.05)):
+    def pikrodafni(far, k=k, sz=sz):      # one oleander by itself, tall, a little to one side: the country road's
+        m = M(60 + k); R = m.R; c = ('#5d7a42', '#66824a', '#587640')[k]
+        for i in range((2, 3, 4)[k]): a = i * 2.3 + k; leaves(m, math.cos(a) * sz * .48, .25 + sz * .35 * (i % 2), math.sin(a) * sz * .42, sz * R.uniform(.52, .72), tint(c, R.uniform(.9, 1.1)), far, 36, R.uniform(1.15, 1.6), dark=.8, thin=.3)
+        for i in range((2, 3, 4)[k]): a = i * 2.3 + k; blooms(m, math.cos(a) * sz * .5, .95 * sz + .4 + sz * .3 * (i % 2), math.sin(a) * sz * .45, sz * .5, (['#e887a8', '#d85a84'], ['#f6eef0', '#f0d5dc'], ['#e887a8', '#f0a8c0'])[k], 13, far)
+        return m
+    thing(f'pikrodafni{k}', 170, 0)(pikrodafni)
+@thing('anagyri', 200, 0)
+def anagyri(far):      # the dig at Pikermi: a cut in the red earth under strings and pegs, and in it the bones of a beast with tusks, as were found here
+    m = M(64); E, BONE = '#a2603c', '#efe4cc'; m.box(0, -.5, 0, 9.4, .62, 5.4, E); m.box(0, .12, 0, 8.6, .02, 4.6, '#b8744a'); [m.box(x, .1, z, w, .26, d, tint(E, .9)) for x, z, w, d in ((0, -2.6, 9.4, .3), (0, 2.6, 9.4, .3), (-4.6, 0, .3, 5.2), (4.6, 0, .3, 5.2))]
+    for x in np.arange(-4, 4.1, 2): [m.rod((x, .1, z), (x, .75, z), .02, .02, 3, '#e8dcc0') for z in (-2.4, 2.4)]; m.rod((x, .7, -2.4), (x, .7, 2.4), .008, .008, 3, '#f4f0e4')
+    [m.rod((-4, .7, z), (4, .7, z), .008, .008, 3, '#f4f0e4') for z in (-2.4, 0, 2.4)]
+    P = [(-1.6 + i * .42, .62 + .28 * math.sin(i * .32), -.05) for i in range(11)]; [m.ball(*p, .15, BONE, 6, sy=.9) for p in P]
+    for i, p in enumerate(P[1:9]):
+        r = .95 - abs(i - 3) * .07
+        for q in (-1, 1): T = np.linspace(0, 2.2, 5 if not far else 3); pts = [(p[0] + .05 * t, .16 + (p[1] - .16) * (1 - t / 2.2) ** .7 + .16 * math.sin(t * 1.4), p[2] + q * r * math.sin(min(t, 1.7)) * .95) for t in T]; [m.rod(a, b, .055, .045, 5 if not far else 3, BONE) for a, b in zip(pts, pts[1:])]
+    m.ball(-2.35, .72, 0, .52, BONE, 9 if not far else 6, sy=.92); m.ball(-2.85, .52, 0, .34, BONE, 8, sy=.9); [m.ball(-2.62, .80, q * .42, .12, '#5a3a28', 6) for q in (-1, 1)]
+    for q in (-1, 1): T = np.linspace(0, 1, 7 if not far else 4); pts = [(-2.95 - 1.5 * t, .42 + 1.0 * t * t, q * (.24 + .55 * t - .3 * t * t)) for t in T]; [m.rod(a, b, .11 - .085 * t, .11 - .085 * min(1, t + .17), 6 if not far else 4, '#fbf5e4') for a, b, t in zip(pts, pts[1:], T)]
+    for x, z in ((-.9, -.75), (-.9, .75), (2.3, -.7), (2.3, .7)): m.rod((x, .55, z), (x + .25, .2, z * 1.5), .10, .085, 6, BONE); m.rod((x + .25, .2, z * 1.5), (x - .35, .18, z * 1.8), .085, .07, 6, BONE)
+    person(m, 1.1, .14, -1.7, 200, '#f1e9d6', '#8a7a5a', 0, '#3a2a20', 1, hands=((-.1, .75, -.5), (.2, .8, -.45)), hat='#e6cf9a', far=far); person(m, -3.4, .14, 1.6, 40, '#4f7f6b', '#5a5040', 1, '#3a2a20', 0, hat='#efe3c2', far=far); m.box(3.2, .14, -1.9, .8, .3, .5, '#c9a06a'); m.lathe(2.3, .14, 1.9, [(.13, 0), (.17, .3)], 8, '#4a5a62')
+    [m.rod((-5.6, 0, z), (-5.6, 2.3, z), .04, .04, 5, WOOD) for z in (-.9, .9)]; m.box(-5.6, 1.35, 0, .08, .85, 1.9, '#f3ecdc'); return m
+@thing('pinakida_oston', 160, .3)
+def pinakida_oston(far):      # its board by the road
+    m = M(65); [m.box(q * .95, 0, 0, .09, 2.0, .09, WOOD) for q in (-1, 1)]; m.box(0, 1.0, 0, 2.2, .95, .07, '#7a3f26'); write(m, 'ΑΝΑΣΚΑΦΗ', 0, 1.52, -.06, .26, '#f6ecd4', .1, 1.9); write(m, 'ΠΙΚΕΡΜΙ', 0, 1.16, -.06, .18, '#f0c878', .1, 1.4); return m
+@thing('varelia', 200, .8)
+def varelia(far):      # the wine-grower's gate: barrels, one on its stand with its tap, a table, a vine over a frame, a bulb or two
+    m = M(66); s = 12 if not far else 7
+    for x, z in ((-2.6, .6), (-1.75, .9), (-2.2, -.2)): m.lathe(x, 0, z, [(.30, 0), (.385, .3), (.40, .48), (.385, .66), (.30, .96), (.001, .965)], s, '#8a5a34'); [m.lathe(x, y, z, [(r + .008, 0), (r + .008, .05)], s, '#4a4642') for y, r in ((.14, .345), (.42, .398), (.76, .36))]
+    for x in (1.0, 2.0): m.lathe(x, .85, .95, [(.30, 0), (.385, .3), (.40, .48), (.385, .66), (.30, .96), (.001, .965)], s, '#96643a', axis=(0, 0, -1)); m.box(x, 0, .5, .9, .48, .9, '#6a4a30')
+    m.box(-.2, .74, -.3, 1.5, .06, .75, '#a87f52'); [m.box(-.2 + q * .62, 0, -.3 + r * .28, .06, .74, .06, WOOD) for q in (-1, 1) for r in (-1, 1)]; [m.lathe(-.7 + i * .2, .80, -.3 + .08 * (i % 2), [(.04, 0), (.04, .17), (.014, .23), (.014, .29)], 6, ('#4a1f2a', '#c9a84a', '#31452a')[i % 3]) for i in range(6)]
+    [m.box(x, 0, z, .12, 2.6, .12, WOOD) for x in (-3.1, 2.7) for z in (-.9, 1.5)]; [m.box(-.2, 2.6, z, 6.4, .12, .12, WOOD) for z in (-.9, 1.5)]; [m.box(x, 2.72, .3, .08, .08, 2.8, WOOD) for x in np.arange(-3, 3, .75)]; [leaves(m, x, 2.62, .3 + .7 * math.sin(x * 2), .62, ('#b0552a', '#c8812f', '#8f8a3c')[i % 3], far, 9, .5) for i, x in enumerate(np.arange(-2.9, 2.7, .7))]; [m.ball(-2.6 + i * 1.0, 2.42, -.95, .07, '#ffe0a0', 5, 1) for i in range(6)]
+    person(m, -.3, 0, .55, 0, '#f1ece0', '#3a3a42', 0, '#c9c2b4', 0, hands=((-.3, 1.0, -.45), (.3, 1.05, -.45)), far=far); m.box(-3.1, 1.5, -1.0, .05, .7, 1.1, '#5a2030'); return m
+@thing('anarrichitiko', 260, 0)
+def anarrichitiko(far):      # bougainvillea grown up a gable end, 7 m wide and as high
+    m = M(67); R = m.R
+    for i in range(1500 if not far else 260):      # leaves and flowers flat to the wall, thick below, in arms above
+        t = R.random() ** 1.25; h = t * 6.8; w = 3.5 * (1 - .35 * t) * (.72 + .28 * math.sin(h * 2.1 + 1)); x = R.uniform(-w, w); f = math.sin(x * 2.3 + h * 1.4) + math.sin(x * 1.1 - h * 2.2) + R.uniform(-.9, .9) + t * .9
+        c = tint(('#d02f84', '#e0559c', '#b8246c')[i % 3], R.uniform(.9, 1.1)) if f > .35 else tint(('#4f6e36', '#5f8240')[i % 2], R.uniform(.8, 1.2)); e = (.17 if not far else .42) * R.uniform(.8, 1.3); a = R.uniform(0, 3.14); z = -R.uniform(.05, .42) * (1.1 - t * .5); u = np.array([math.cos(a), math.sin(a), R.uniform(-.5, .5)]) * e; v = np.array([-math.sin(a), math.cos(a), R.uniform(-.5, .5)]) * e * .7; p = np.array([x, h + .15, z]); m.quad(p - u, p - v, p + u, p + v, c, both=True)
+    [m.rod((x, 0, .1), (x * .4, 3.2, .1), .07, .04, 5, '#6a5138') for x in (-1.2, .3, 1.5)]; return m
+CLOTH = ['#c8382c', '#2f66b0', '#f0ead8', '#e2a032', '#3f8a4a', '#7fb0de', '#d8467e', '#f6f6f2', '#2b3a4c']
+for k in range(3):
+    def kerkida(far, k=k):      # eight on a tier of marble, 6.6 m
+        m = M(70 + k); R = m.R
+        for i in range(8):
+            if R.random() < .1: continue
+            up = R.random() < .35; person(m, -2.9 + i * .83 + R.uniform(-.1, .1), 0, 0, R.uniform(-12, 12), CLOTH[R.integers(9)], ('#3a3a42', '#4a5a72', '#8a7a5a', '#2b2b33')[R.integers(4)], int(R.integers(3)), ('#3a2a20', '#2a201a', '#8a6a44', '#b8b2a6')[R.integers(4)], 1, hands=((-.34, 2.05, -.12), (.34, 2.0, -.12)) if up else ((-.16, .98, -.34), (.16, .98, -.34)), hat='#f0ead8' if R.random() < .16 else None, far=far)
+        return m
+    thing(f'kerkida{k}', 260, 0)(kerkida)
+@thing('termatismos', 200, 0, [8, '#ffd9a0', .7, 2.4])
+def termatismos(far):      # beyond the line: a table of medals and laurel, two who hand them out, three runners in their silver sheets
+    m = M(74); m.box(0, 0, 0, 3.2, .78, .8, '#f4f1ea'); m.box(0, .5, -.41, 3.2, .28, .02, BLUE); [m.lathe(-1.3 + i * .33, .79, -.12, [(.075, 0), (.075, .02), (.001, .021)], 10 if not far else 6, '#e8b83c', .25) for i in range(9)]; [m.ring(-1.0 + i * 1.0, .84, .2, .17, .035, 10 if not far else 6, '#5f7a3a', axis=(0, 1, 0)) for i in range(3)]
+    [m.box(q * 1.75, 0, .2, .06, 2.5, .06, '#8f9698') for q in (-1, 1)]; m.box(0, 2.35, .2, 3.6, .5, .05, BLUE); write(m, 'ΝΕΝΙΚΗΚΑΜΕΝ', 0, 2.45, .15, .28, '#ffffff', .5, 3.2)
+    for q, c in ((-.8, '#2f66b0'), (.7, '#f0ead8')): person(m, q, 0, .75, 0, c, '#3a3a42', 0, '#3a2a20', 0, hands=((-.2, 1.1, -.5), (.2, 1.1, -.5)), far=far)
+    for x, z, y, c in ((-2.6, -1.9, 150, 0), (-1.2, -2.3, 185, 1), (1.6, -2.0, 205, 2)):
+        person(m, x, 0, z, y, ('#e2a032', '#c8382c', '#3f8a4a')[c], '#2b2b33', c, '#3a2a20', 0, hands=((-.3, 2.05, -.1), (.3, 2.0, -.1)) if c == 1 else ((-.12, 1.15, -.2), (.12, 1.15, -.2)), far=far)
+        if c != 1: m.lathe(x, .62, z, [(.36, 0), (.33, .35), (.24, .82), (.12, .92)], 9 if not far else 6, '#d9dee2', 0, .8)
+    return m
 @thing('nisida2', 150, 0)
 def nisida2(far):      # the strip as a dry garden: agaves, rosemary, pale stones
     m = M(52); R = m.R
@@ -212,7 +272,7 @@ def wall(seed, kind):
         elif kind == 1:      # wire on a kerb, bougainvillea over it
             m.box(0, -.5, 0, 3.03, .85, .22, '#cfc6b4'); [m.rod((q * 1.5, .3, 0), (q * 1.5, 1.6, 0), .025, .025, 4, '#5f7a68') for q in (-1, 1)]; [m.box(0, y, 0, 3.0, .02, .02, '#5f7a68') for y in (.7, 1.1, 1.55)]; leaves(m, -.5, .5, .25, .85, '#5a7440', far, 9); leaves(m, .6, .75, .2, .75, '#5a7440', far, 8); blooms(m, 0, 1.35, .12, 1.15, ['#c8307a', '#d8508a', '#b02468'], 60, far)
         elif kind == 2: m.box(0, -.5, 0, 3.03, .95, .30, '#c9b48e'); m.box(0, .45, 0, 3.03, .07, .38, '#dccba8'); [m.box(x, .52, 0, .045, .75, .045, WHITE) for x in np.linspace(-1.4, 1.4, 11 if not far else 5)]; m.box(0, 1.25, 0, 3.0, .05, .06, WHITE); leaves(m, .4, .2, .6, .7, '#6f7f44', far, 8)
-        else: m.box(0, -.5, 0, 3.03, .75, .22, '#d8d0c0'); m.box(0, .25, .05, 3.03, 1.35, .75, '#46602f'); [leaves(m, x, .75, 0, .72, '#50703a', far, 9, 1.0) for x in (-1.0, 0, 1.0)]
+        else: m.box(0, -.5, 0, 3.03, .75, .22, '#d8d0c0'); m.box(0, .25, .08, 3.03, 1.2, .55, '#46602f'); [leaves(m, x, y, z, .46, '#55753e', far, 13, .95, dark=.86) for x in (-1.25, -.62, 0, .62, 1.25) for y, z in ((.35, -.22), (.95, -.12), (1.2, .12))]
         return m
     return f
 for k in range(4): thing(f'mantra{k}', 170, 0)(wall(30 + k, k))

@@ -17,7 +17,7 @@ def bay(h, r, m, side, road):
     want = np.minimum(h, land); return np.where(r > 11, h + (want - h) * on, h)
 
 
-BENCH = [(29000, 41880, 0, 32, 80), (37000, 37600, 1, 74, 130), (32560, 32800, -1, 66, 120), (20900, 22440, 0, 19, 46), (25950, 27960, 0, 20, 48), (30, 240, 0, 24, 60), (7000, 8830, 0, 9, 26), (10350, 12716, 0, 9, 26), (15560, 18560, 0, 9, 26), (22940, 23560, 0, 9, 26), (24880, 25950, 0, 9, 26), (27960, 29000, 0, 9, 26), (4560, 4800, 1, 82, 130)]      # from, to, side (0: both), level so far out, the land's own from here
+BENCH = [(29000, 41900, 0, 32, 80), (37000, 37600, 1, 74, 130), (32560, 32800, -1, 66, 120), (20900, 22440, 0, 19, 46), (25950, 27960, 0, 20, 48), (30, 240, 0, 24, 60), (7000, 8830, 0, 9, 26), (10350, 12716, 0, 9, 26), (15560, 18560, 0, 9, 26), (22940, 23560, 0, 9, 26), (24880, 25950, 0, 9, 26), (27960, 29000, 0, 9, 26), (4560, 4800, 1, 82, 130)]      # from, to, side (0: both), level so far out, the land's own from here
 
 
 def bench(h, r, m, side, road):
@@ -26,9 +26,14 @@ def bench(h, r, m, side, road):
     return h
 
 
+def floor(h, r, m, side, road):
+    """The stadium's floor: level with the model's, or its crowd stands in it to the shins        pure"""
+    k = ease((m - 41905) / 20) * (1 - ease((r - 17) / 2.5)); return h + (95.12 - h) * k
+
+
 def main():
     G = Grid(os.path.join(ROOT, 'routes/scenes/athens-terrain.grid.bin.gz')); assert NOTE not in G.H.get('provenance', {}).get('edits', []), 'already done: start from the built grid'; W = Way('athens')
-    def fn(h, la, lo): la, lo = np.broadcast_to(la, np.shape(h)).ravel(), np.broadcast_to(lo, np.shape(h)).ravel(); r, m, side, road = W.near(la, lo); return bench(bay(np.array(h, float).ravel(), r, m, side, road), r, m, side, road).reshape(np.shape(h))
+    def fn(h, la, lo): la, lo = np.broadcast_to(la, np.shape(h)).ravel(), np.broadcast_to(lo, np.shape(h)).ravel(); r, m, side, road = W.near(la, lo); return floor(bench(bay(np.array(h, float).ravel(), r, m, side, road), r, m, side, road), r, m, side, road).reshape(np.shape(h))
     G.each(fn); G.save(NOTE)
 
 

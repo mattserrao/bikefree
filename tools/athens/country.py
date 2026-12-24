@@ -6,8 +6,8 @@ from athens.road import walk, kerb
 # settled stretches: from, to, side, the kinds of wall in turn
 YARDS = [(236, 896, -1, 'mantra0'), (236, 896, 1, 'mantra2'), (7010, 7700, -1, 'mantra1'), (7700, 8826, -1, 'mantra0'), (7010, 7900, 1, 'mantra3'), (7900, 8826, 1, 'mantra2'), (10350, 11150, -1, 'mantra0'), (11150, 11470, -1, 'mantra2'), (11690, 11900, -1, 'mantra2'), (11900, 12716, -1, 'mantra1'), (10350, 11300, 1, 'mantra1'), (11300, 11470, 1, 'mantra0'), (11690, 12716, 1, 'mantra3'),
          (15566, 16500, -1, 'mantra2'), (16500, 17440, -1, 'mantra0'), (17760, 18552, -1, 'mantra3'), (15566, 16700, 1, 'mantra0'), (16700, 17440, 1, 'mantra1'), (17760, 18552, 1, 'mantra2'), (22946, 23552, -1, 'mantra0'), (22946, 23552, 1, 'mantra2'), (24886, 25940, -1, 'mantra3'), (24886, 25940, 1, 'mantra0'), (27966, 28990, -1, 'mantra2'), (27966, 28990, 1, 'mantra1')]
-STONE = [(940, 2080, -1), (1500, 2380, 1), (3500, 4540, -1), (5000, 6300, -1), (6300, 6990, 1), (12740, 13260, 1), (14740, 15540, 1), (18580, 19900, -1), (19700, 20880, 1), (22460, 22930, -1), (23580, 24260, 1)]
-HEDGE = [(2400, 3300, 1), (13280, 13880, 1), (24280, 24860, 1), (2120, 2400, -1)]      # oleanders in flower
+STONE = [(940, 2080, -1), (1500, 2380, 1), (3500, 4540, -1), (5000, 6300, -1), (6300, 6990, 1), (12740, 13260, 1), (14740, 15540, 1), (18580, 19900, -1), (19700, 20880, 1), (22460, 22640, -1), (22710, 22930, -1), (23580, 24260, 1)]
+HEDGE = [(2400, 3300, 1), (13280, 13880, 1), (24340, 24860, 1), (2120, 2400, -1)]      # oleanders in flower
 FIELDS = [(3330, 4545, 1), (4830, 6290, 1), (6310, 6980, -1)]      # vegetables, ploughed earth
 VINES = [(18620, 19660, 1), (19920, 20880, -1), (22460, 22930, 1), (23580, 24870, -1)]
 
@@ -32,10 +32,16 @@ def apply(S, api):
             if k % 4 == 2: it('kados', g + 13, sd * (kerb(g, sd) + .8))
     for a, b, sd in STONE: fences.append({'fromM': a, 'toM': b, 'side': name[sd], 'asset': 'xerolithia', 'back': 3.5, 'stepM': 4.0})
     for a, b, sd in HEDGE:
-        for s in range(a, b, 6):
-            if free(s, sd, 5): it('nisida1', s, sd * (5.6 + R.uniform(-.2, .3)), rot=180 * (s % 12 > 5), scale=1.25)
+        s = a
+        while s < b:
+            for _ in range(R.choice((1, 2, 3, 3))):
+                if free(s, sd, 5): it(f'pikrodafni{R.randrange(3)}', s, sd * R.uniform(6.3, 7.4), rot=R.randrange(360), scale=round(R.uniform(1.0, 1.45), 2))
+                s += R.uniform(1.6, 2.6)
+            s += R.uniform(4, 13)
     for s, l in ((1180, 5.4), (6420, -5.6), (13080, -5.4), (15120, -5.6), (19240, 5.6), (23860, 5.0)): it('proskynitari', s, l)
     for s, l in ((2060, 6.0), (4960, 6.4), (5900, 6.4), (19690, 6.2), (23560, -6.2)): it('pagkos', s, l)
+    it('anagyri', 22676, -13.5, foot=False, scale=1.25, up=.45); it('pinakida_oston', 22662, -6.4); it('varelia', 24306, 9.2, foot=False)
+    items.append({'asset': 'anarrichitiko', 'atM': 8837, 'side': 'left', 'lat': 9.6, 'r': .1, 'face': 'along', 'rot': 180, 'foot': False}); items.append({'asset': 'anarrichitiko', 'atM': 8837, 'side': 'right', 'lat': 8.2, 'r': .1, 'face': 'along', 'rot': 180, 'foot': False})
     for a, b, sd in VINES:
         for k in range(6): fences.append({'fromM': a, 'toM': b, 'side': name[sd], 'asset': 'ampeli', 'back': 4.4 + 2.7 * k, 'stepM': 8.05})
     # ---- the plain: glasshouses and vegetables, crates by the road, hives under the trees
@@ -75,8 +81,8 @@ def apply(S, api):
     # ---- trees: olives and pines along the plain, cypresses at the mound, planes in the villages; low ones where the sea shows
     keep = [q for q in S['treeRows'] if 8000 < q['fromM'] < 9000]; O, C, PI = ('olivo0', 'olivo1'), ('cipresso0',), ('pinodom0', 'pinodom1')
     S['treeRows'] = keep + [row(40, 220, 7.6, 0, ('platane0',), 22, scale=.6), row(300, 890, 5.2, 0, ('tilleul0',), 26, scale=1), row(960, 2100, 15, -1, O, 11, rows=3, rowM=9), row(1520, 3300, 14, 1, O, 11, rows=3, rowM=9), row(2120, 3480, 13, -1, PI, 24), row(3520, 4540, 14, -1, O, 11, rows=3, rowM=9), row(3340, 4520, 8.8, 1, ('cipresso0', 'olivo0'), 26),
-                             row(4820, 6980, 11.6, -1, ('pinodom0', 'olivo0'), 21), row(5020, 6300, 15, -1, O, 12, rows=2, rowM=9), row(6320, 6980, 14, 1, O, 11, rows=3, rowM=9), row(7060, 8800, 5.4, 1, ('tilleul0',), 30), row(7100, 8800, 5.4, -1, ('tilleul0',), 34), row(10380, 12700, 5.4, 1, ('tilleul0',), 34), row(10400, 12700, 5.4, -1, ('tilleul0',), 30),
+                             row(4820, 6980, 11.6, -1, ('pinodom0', 'olivo0'), 21), row(5020, 6300, 15, -1, O, 12, rows=2, rowM=9), row(6320, 6980, 14, 1, O, 11, rows=3, rowM=9), row(7060, 8800, 5.4, 1, ('tilleul0',), 30), row(7100, 8800, 5.4, -1, ('tilleul0',), 34), row(10380, 12700, 5.4, 1, ('olivo0',), 34, scale=.62), row(10400, 12700, 5.4, -1, ('olivo0',), 30, scale=.62),
                              row(12740, 15540, 10.5, 1, PI, 15, rows=2, rowM=9), row(12760, 13040, 12, -1, PI, 18), row(14900, 15540, 12, -1, PI, 18), row(15600, 18540, 5.4, 1, ('tilleul0',), 36), row(15600, 18540, 5.4, -1, ('tilleul0',), 32), row(18600, 19880, 14, -1, O, 11, rows=3, rowM=9), row(19720, 20860, 14, 1, O, 11, rows=3, rowM=9), row(18640, 20860, 7.4, 1, C, 58), row(18660, 20860, 10.2, -1, C, 58),
-                             row(20940, 22400, 6.6, 0, ('platane0', 'platane1'), 25, scale=.55), row(22470, 22920, 14, -1, O, 11, rows=2, rowM=9), row(23600, 24860, 14, 1, O, 11, rows=3, rowM=9), row(23600, 24860, 10.2, -1, C, 64), row(24900, 25930, 5.6, 0, ('tilleul0',), 32), row(25980, 27940, 7.0, 0, ('platane0', 'tilleul0'), 21, scale=.62), row(27980, 28980, 5.6, 0, ('tilleul0',), 28)]
+                             row(20940, 22400, 6.6, 0, ('platane0', 'platane1'), 25, scale=.55), row(22470, 22640, 14, -1, O, 11, rows=2, rowM=9), row(22706, 22920, 14, -1, O, 11, rows=2, rowM=9), row(23600, 24860, 14, 1, O, 11, rows=3, rowM=9), row(23600, 24860, 10.2, -1, C, 64), row(24900, 25930, 5.7, 0, ('platane0', 'tilleul0'), 32, scale=.6), row(25980, 27940, 7.0, 0, ('platane0', 'tilleul0'), 21, scale=.62), row(27980, 28980, 5.6, 0, ('tilleul0',), 28)]
     S['cityBlocks']['open'] += [{'fromM': a, 'toM': b, 'side': name[sd], 'outM': 62} for a, b, sd in (*STONE, *HEDGE, *VINES, *FIELDS)]      # (no block of flats among the olives and the vines: what is large stands in the villages)
     S['homes'] = {'set': 'attica', 'map': [[0, 8800], [10380, 20900], [22440, 29000]], 'seed': 643}
