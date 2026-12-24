@@ -128,16 +128,42 @@ def molen(lod):
 
 
 def watermolen(lod):
-    """a brick water mill, white and red, its iron wheel in the race"""
-    M = Mesh(); M.box((0, 3.6, 0), (15, 8.4, 8.4), WHITE); M.box((0, .2, 0), (15.1, 1.8, 8.5), TAR); y, r = 7.8, 13.2
-    for s in (-1, 1): quad(M, (-7.9, y - .4, s * 4.7), (7.9, y - .4, s * 4.7), (7.9, r, 0), (-7.9, r, 0), RED); poly(M, [(s * 7.5, y, -4.2), (s * 7.5, y, 4.2), (s * 7.5, r - .15, 0)], (s, 0, 0), WHITE)
-    for z, s in ((-4.21, 0), (4.21, math.pi)): f = Mesh(); [(f.box((x, q, -.03), (1.15, 1.35, .08), rgb('#2f5a42')) if 0 else None, f.box((x, q, -.04), (1.2, 1.5, .08), WHITE * .9), f.box((x, q, -.07), (.95, 1.25, .08), PANE), lod < 2 and [f.box((x + e * .85, q, -.07), (.5, 1.5, .07), rgb('#2f5a42')) for e in (-1, 1)]) for x in (-5.4, -2.6, 2.6, 5.4) for q in (2.4, 5.6)]; f.box((0, 1.5, -.05), (1.3, 2.7, .1), rgb('#2f5a42')); put(M, f, s, (0, 0, z))
-    x = 8.7; n = (18, 12, 8)[lod]; c = np.array((x, 1.6, 0)); ring = [np.array((0, math.sin(math.tau * i / n), math.cos(math.tau * i / n))) for i in range(n)]
+    """a brick water mill between two stepped gables, its great iron-shod wheel turning in the race on the side a rider comes from"""
+    M = Mesh(); BR = rgb('#9a4f3a'); G = rgb('#2f5a42'); M.box((0, 4.2, 0), (13, 8.4, 8.6), BR); M.box((0, .5, 0), (13.3, 1.6, 8.9), SAND2); y, r = 8.4, 14.0
+    for z, s in ((-1, 1), (1, -1)): a, b, c, d = (-6.4, y - .35, z * 4.75), (6.4, y - .35, z * 4.75), (6.4, r, 0), (-6.4, r, 0); quad(M, *((b, a, d, c) if z < 0 else (a, b, c, d)), RED)
+    for x in (-6.5, 6.5):      # the stepped gables, pale stone on every step
+        n = 6; [(M.box((x, y + (i + .5) * 1.0, 0), (.5, 1.0, 9.4 * (1 - i / n) + .3), BR), [M.box((x, y + i + 1.06, e * (4.7 * (1 - i / n) - .2)), (.62, .14, .95), SAND3) for e in (-1, 1)] if lod < 2 else 0) for i in range(n)]
+    if lod < 2: [M.box((0, q, e * 4.33), (13.05, .22, .1), SAND3) for q in (4.3, 7.9) for e in (-1, 1)]
+    def pane(f, q, h, w=1.1): f.box((0, q, -.03), (w + .4, h + .4, .08), SAND3); f.box((0, q, -.06), (w, h, .08), PANE); lod == 0 and (f.box((0, q, -.1), (.07, h, .06), WHITE), f.box((0, q + h * .15, -.1), (w, .07, .06), WHITE)); lod < 2 and [f.box((e * (w * .5 + .45), q, -.07), (.55, h + .1, .07), G) for e in (-1, 1)]
+    for z, yaw in ((-4.31, 0), (4.31, math.pi)):
+        for x in (-4.6, -2.3, 2.3, 4.6):
+            for q in (2.7, 6.1): f = Mesh(); pane(f, q, 1.5); put(M, f, yaw, (x, 0, z))
+        f = Mesh(); f.box((0, 1.7, -.05), (1.9, 3.1, .1), SAND3); f.box((0, 1.6, -.1), (1.5, 2.8, .1), G); f.box((0, 6.0, -.08), (1.5, 2.2, .1), G); put(M, f, yaw, (0, 0, z))
+    for x, yaw in ((-6.76, math.pi / 2), (6.76, -math.pi / 2)):
+        for z in (-2.2, 2.2): f = Mesh(); pane(f, 6.1, 1.4); put(M, f, yaw, (x, 0, z))
+        f = Mesh(); pane(f, 10.2, 1.3); put(M, f, yaw, (x, 0, 0))
+    x, R = -8.5, 3.7; n = (20, 14, 9)[lod]; c = np.array((x, 2.6, 0)); ring = [np.array((0, math.sin(math.tau * i / n), math.cos(math.tau * i / n))) for i in range(n)]; W1, W2 = rgb('#8a6a48'), rgb('#6d5238')
     for i, p in enumerate(ring):
         q = ring[(i + 1) % n]
-        for e in (-.65, .65): M.rod(c + p * 2.9 + (e, 0, 0), c + q * 2.9 + (e, 0, 0), .09, IRON, 4)
-        M.box(c + p * 2.65, (1.4, .1, .75), WOOD, 0, 0) if lod == 2 else quad(M, c + p * 2.95 + (-.65, 0, 0), c + p * 2.95 + (.65, 0, 0), c + p * 2.3 + (.65, 0, 0), c + p * 2.3 + (-.65, 0, 0), WOOD); quad(M, c + p * 2.3 + (-.65, 0, 0), c + p * 2.3 + (.65, 0, 0), c + p * 2.95 + (.65, 0, 0), c + p * 2.95 + (-.65, 0, 0), WOOD); i % 3 == 0 and M.rod(c, c + p * 2.8, .07, IRON, 4)
-    M.rod((7.4, 1.6, 0), (9.9, 1.6, 0), .2, IRON, 7); M.box((9.95, .2, 0), (.5, 3.4, 7), rgb('#8a8070')); M.box((-5.5, 12.6, 0), (1, 2.6, 1), WHITE); return M
+        for e in (-.8, .8): M.rod(c + p * R + (e, 0, 0), c + q * R + (e, 0, 0), .13, W1, 4); lod == 0 and M.rod(c + p * R * .74 + (e, 0, 0), c + q * R * .74 + (e, 0, 0), .09, W2, 4); i % 2 == 0 and M.rod(c + (e, 0, 0), c + p * R * .98 + (e, 0, 0), .09, W1, 4)
+        a, b_ = c + p * R * 1.02, c + p * R * .76; quad(M, a + (-.8, 0, 0), a + (.8, 0, 0), b_ + (.8, 0, 0), b_ + (-.8, 0, 0), W2); quad(M, b_ + (-.8, 0, 0), b_ + (.8, 0, 0), a + (.8, 0, 0), a + (-.8, 0, 0), W2)
+    M.rod((-6.4, 2.6, 0), (-10.0, 2.6, 0), .26, IRON, 8); M.box((-10.1, 1.0, 0), (.55, 4.2, 1.3), SAND2); [M.box((q, .1, 0), (.5, 1.3, 13), SAND2) for q in (-7.1, -9.9)]; M.box((-8.5, .2, 0), (2.4, .5, 13), rgb('#5b7f88'))
+    M.box((-8.5, 5.9, 5.2), (1.9, .25, 6.4), W2); M.box((-8.5, 6.15, 5.2), (1.5, .12, 6.4), rgb('#a8c8cf')); [M.box((e - 8.5, 6.2, 5.2), (.14, .5, 6.4), W1) for e in (-.9, .9)]; [M.rod((-8.5 + e, 0, 7.6), (-8.5 + e, 5.9, 7.6), .13, W2, 5) for e in (-.8, .8)]
+    lod < 2 and quad(M, (-9.2, 6.1, 1.95), (-7.8, 6.1, 1.95), (-7.8, 3.4, 3.4), (-9.2, 3.4, 3.4), rgb('#cfe2e6')) or None; lod < 2 and quad(M, (-7.8, 6.1, 1.95), (-9.2, 6.1, 1.95), (-9.2, 3.4, 3.4), (-7.8, 3.4, 3.4), rgb('#cfe2e6')); M.box((4.6, 14.2, 0), (1.1, 2.6, 1.1), BR); M.box((4.6, 15.5, 0), (1.35, .2, 1.35), SAND3); return M
+
+
+def hop(lod):
+    """twelve metres of a hop garden, three rows deep: tall poles, wires between their tops, the green bines climbing their strings"""
+    M = Mesh(); R = np.random.default_rng(5); H = 6.2
+    for z in (-3.4, 0, 3.4):
+        M.rod((-5.9, 0, z), (-5.9, H + .25, z), .1, WOOD, (6, 5, 4)[lod], .07); lod < 2 and M.rod((-6, H, z), (6, H, z), .025, IRON, 3)
+        for i in range(8):
+            x = -5.25 + i * 1.5; n = (6, 5, 3)[lod]; m = (6, 4, 2)[lod]; q = R.uniform(0, 6); g = rgb('#5f8a35') * R.uniform(.82, 1.15); hh = H - R.uniform(0, .5); V = []
+            for j in range(m + 1): t = j / m; rr = .05 if j == 0 else (.34 + .13 * math.sin(j * 2.3 + q)) * (.55 + .7 * math.sin(math.pi * min(1, t * .8 + .12))); V.append([(x + .1 * math.sin(j * 1.7 + q) + math.cos(math.tau * (k + .5 * (j % 2)) / n) * rr, .1 + t * hh, z + math.sin(math.tau * (k + .5 * (j % 2)) / n) * rr) for k in range(n)])
+            for j in range(m):
+                for k in range(n):
+                    k2 = (k + 1) % n; a = math.tau * (k + .5) / n; nn = np.array((math.cos(a), .35, math.sin(a))); nn /= np.linalg.norm(nn); c = g * (.72 + .5 * (j + 1) / m) * (1.1 if (j + k) % 2 else .92); M.tri([V[j][k], V[j + 1][k], V[j + 1][k2], V[j][k], V[j + 1][k2], V[j][k2]], [nn] * 6, [c] * 6)
+    M.rod((-5.9, H, -3.4), (-5.9, H, 3.4), .03, IRON, 3); return M
 
 
 def aak(lod):
@@ -202,7 +228,7 @@ def wortel(lod):
     [M.box((R.uniform(-1.9, 1.9), R.uniform(.02, .2), R.uniform(-.5, 0)), (R.uniform(.2, .5), R.uniform(.12, .26), R.uniform(.2, .4)), rgb('#8a8072') * R.uniform(.8, 1.1), R.uniform(0, 3), R.uniform(-.3, .3)) for _ in range((6, 3, 0)[lod])]; return M
 
 
-KIT = {'vl_stadhuis': stadhuis, 'vl_walburga': walburga, 'vl_molen': molen, 'vl_watermolen': watermolen, 'vl_aakboat': aak, 'vl_vlaggenlijn': vlaggen, 'vl_reuzenfiets': reuzenfiets, 'vl_trekpaard': trekpaard, 'vl_vaten': vaten, 'vl_wortel': wortel}
+KIT = {'vl_stadhuis': stadhuis, 'vl_walburga': walburga, 'vl_molen': molen, 'vl_watermolen': watermolen, 'vl_aakboat': aak, 'vl_vlaggenlijn': vlaggen, 'vl_reuzenfiets': reuzenfiets, 'vl_trekpaard': trekpaard, 'vl_vaten': vaten, 'vl_wortel': wortel, 'vl_hop': hop}
 if __name__ == '__main__':
     A = {}
     for k, f in KIT.items():

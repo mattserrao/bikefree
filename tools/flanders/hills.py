@@ -20,25 +20,25 @@ def apply(S, api):
     S['road']['zones'] = sorted(Z + [{**base, 'fromM': m, 'toM': hi}], key=lambda z: z['fromM'])
     S['verge']['markers']['climbs'] = [{'name': n, 'fromM': a, 'toM': b} for n, a, b in (('Oude Kwaremont', KW, KW1), ('Paterberg', PA, PA1), ('Koppenberg', KO, KO1), ('Steenbeekdries', MA, MA1), ('Taaienberg', TA, TA1))]
     # (stone from wall to wall where houses stand close)
-    S['road']['zones'] = split(S['road']['zones'], [(11085, 11290), (11335, 11930)], pavedM=7.0)
+    S['road']['zones'] = split(S['road']['zones'], [(5205, 5805), (9555, 9745), (11085, 11290), (11335, 11930), (18340, 18565), (27185, 28075)], pavedM=7.0)
     # the roads worn into the hills
     S['groundMesh'] = {'fineCells': 64}
-    S['sunkLanes'] = [dict(fromM=18600, toM=19270, leftM=4.6, rightM=4.2, startM=4.6, slope=1.05, topM=14, backM=40, easeM=90), dict(fromM=10540, toM=11060, leftM=1.9, rightM=1.6, startM=4.6, slope=.7, easeM=110), dict(fromM=13400, toM=13740, leftM=1.7, rightM=1.3, startM=4.6, slope=.75, easeM=80), dict(fromM=23440, toM=23660, leftM=2.0, rightM=2.0, startM=4.6, slope=.8, easeM=60), dict(fromM=24740, toM=25260, leftM=2.7, rightM=2.3, startM=4.4, slope=.9, easeM=90)]
+    S['sunkLanes'] = [dict(fromM=18600, toM=19270, leftM=5.0, rightM=4.6, startM=4.6, slope=.79, topM=14, backM=40, easeM=90), dict(fromM=10540, toM=11060, leftM=1.9, rightM=1.6, startM=4.6, slope=.7, easeM=110), dict(fromM=13400, toM=13740, leftM=1.7, rightM=1.3, startM=4.6, slope=.75, easeM=80), dict(fromM=23440, toM=23660, leftM=2.0, rightM=2.0, startM=4.6, slope=.8, easeM=60), dict(fromM=24740, toM=25260, leftM=2.7, rightM=2.3, startM=4.4, slope=.9, easeM=90)]
     BE_, ELM, HAW, KNO, POP = ('beech0', 'beech1'), ('ash0', 'ash1'), ('hawthorn0', 'hawthorn1'), ('knotwilg0', 'knotwilg1'), ('peuplier0', 'peuplier1')
     along = lambda a, b, l, sd, sp, e, s=1.0, **o: row(a, b, l, sd, sp, e, scale=s, **{'gap': .08, **o}); S['treeRows'] = [
         along(18640, 19190, 9.2, 'left', BE_, 9.5, .95), along(18645, 19190, 9.6, 'right', BE_, 10.5, .92), along(18660, 19180, 16, 'both', ELM, 13, .9), along(18700, 19150, 24, 'both', BE_, 15, .9),      # the Koppenberg's roof
         along(19620, 20180, 8.4, 'both', BE_, 12, 1.05), along(19640, 20150, 15, 'both', BE_, 12, 1.1), along(19640, 20150, 23, 'both', BE_, 14, 1.0),      # the bluebell wood
         along(10560, 11040, 9.5, 'left', ELM, 24, .8, gap=.2), along(10600, 11000, 8.6, 'right', HAW, 13, .9, gap=.25), along(12420, 12860, 8.4, 'both', POP, 16, .85),
-        along(13420, 13640, 8.8, 'left', HAW, 11, .9, gap=.3), along(23420, 23650, 9, 'both', ELM, 14, .85), along(24760, 25240, 9.4, 'left', BE_, 12, .9), along(24780, 25200, 9.6, 'right', ELM, 17, .8, gap=.2), along(22400, 22780, 8.6, 'both', KNO, 9, .9, gap=.15)]
+        along(13420, 13640, 8.8, 'left', HAW, 11, .9, gap=.3), along(23420, 23650, 9, 'both', ELM, 14, .85), along(24760, 25240, 9.4, 'left', BE_, 12, .9), along(24780, 25200, 9.6, 'right', ELM, 17, .8, gap=.2), along(11296, 11425, 9.5, 'left', ('tilleul0', 'tilleul0'), 13, .85), along(11308, 11336, 9.5, 'right', ('tilleul0', 'tilleul0'), 12, .8), along(11500, 11680, 9.5, 'left', ('tilleul0', 'tilleul0'), 15, .8, gap=.15), along(22400, 22780, 8.6, 'both', KNO, 9, .9, gap=.15)]
     # Kwaremont: the church inside the ring of the road, the inns round it
     H = lambda asset, m, sd, off, turn=0, **o: dict(asset=asset, atM=m, side=sd, offM=off, turn=turn, **o)
-    S['homes'] = {'set': 'eastflanders', 'map': True, 'seed': 93, 'place': [H('vl_kerk', 11452, 'left', 13, 0), H('vl_kapel', 10455, 'right', 9.5), H('vl_kapel', 23000, 'left', 10), H('vl_kapel', 16200, 'right', 10), H('vl_kapel', 28560, 'right', 11), H('vl_herberg', 13925, 'left', 13), H('vl_herberg', 19330, 'right', 16), H('vl_duiventil', 12180, 'left', 15), H('vl_duiventil', 24420, 'right', 14),
+    S['homes'] = {'set': 'eastflanders', 'map': True, 'seed': 93, 'place': [H('vl_kerk', 11452, 'left', 13, 0), H('vl_kapel', 10455, 'right', 9.5), H('vl_kapel', 23000, 'left', 10), H('vl_kapel', 16200, 'right', 10), H('vl_kapel', 28560, 'right', 11), H('vl_herberg', 13990, 'right', 14), H('vl_herberg', 19330, 'right', 16), H('vl_duiventil', 12180, 'left', 15), H('vl_duiventil', 24420, 'right', 14),
                                                                             H('vl_hoeve', 19400, 'left', 20), H('vl_schuur', 19440, 'left', 28, 90)], 'fields': [], 'villages': []}
     S['homes']['place'] += [H(a, m, sd, off, t) for a, m, sd, off, t in (('vl_heren', 6, 'left', 34, 0), ('vl_heren', 6, 'right', 34, 0), ('vl_herberg', 22, 'left', 34, 0), ('vl_herberg', 22, 'right', 34, 0))] if 0 else []
     # the mill over the Paterberg; the water mill by the Molenbeek
-    P += [put('vl_molen', 13775, 'right', 36, clearM=9, scale=1.55, rot=-12), put('vl_watermolen', 22470, 'right', 24, clearM=12, rot=8)]
+    P += [put('vl_molen', 13775, 'right', 36, clearM=9, scale=1.55, rot=-12), put('vl_watermolen', 22470, 'right', 21, clearM=14, rot=14)]
     P += [put('vl_wortel', m, sd, 4.9, facing=None or 'road', clearM=0, pinned=True) for m, sd in ((18740, 'left'), (18790, 'right'), (18852, 'left'), (18905, 'right'), (18960, 'left'), (19020, 'right'), (19075, 'left'), (19120, 'right'))] if 0 else []
-    a, b = W.at(13060), W.at(13775, 36); S['viewLanes'] = [dict(lat=round(a[0] + (b[0] - a[0]) * t / 12, 6), lon=round(a[1] + (b[1] - a[1]) * t / 12, 6), widthM=52) for t in range(1, 13)]      # (the mill seen from across the valley)
+    a, b = W.at(13060), W.at(13775, 36); S['viewLanes'] = [dict(lat=round(a[0] + (b[0] - a[0]) * t / 12, 6), lon=round(a[1] + (b[1] - a[1]) * t / 12, 6), widthM=52) for t in range(1, 13)] + [dict(lat=q[0], lon=q[1], widthM=30) for m in range(3400, 3800, 40) for r in (24, 62, 100) for q in [W.at(m, r)]]      # (the mill seen from across the valley)
     # race day: people where the race is won
     C = [crowd(20, 420, .75, 2, .9, 'Oudenaarde'), crowd(11090, 11290, .7, 2, .95, 'Kwaremont'), crowd(11500, 11700, .8, 2, .95, 'Kwaremont'), crowd(12000, 12330, .5, 2, .95, 'Oude Kwaremont'), crowd(13480, 13830, 1.0, 3, .97, 'Paterberg'),
          crowd(18740, 19240, 1.7, 4, 1.0, 'Koppenberg'), crowd(23460, 23640, .5, 2, .9, 'Stationsberg'), crowd(24960, 25260, .8, 2, .95, 'Taaienberg'), crowd(FIN - 330, END, 1.0, 3, .96, 'Oudenaarde Markt')]
