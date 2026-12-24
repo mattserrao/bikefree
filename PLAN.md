@@ -4149,13 +4149,21 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.62.0 — Alto de Patios, the Pittsburgh treatment (branch `treat-patios-test`, 24 Dec)
+## v1.63.0 — Alto de Patios, the Pittsburgh treatment (branch `treat-patios-test`, 24 Dec)
 - [x] One great view over Bogotá at km 2.7–3.3: the hillside opened, the city larger and closer, look-outs, hot-air balloons (invented); the finish looks back over San Luis to the city (`tools/patios/`, `models/patios/`)
 - [x] San Luis, km 5–6.8, as a street: painted houses with shops, fences, stairs, walls, a chapel, murals, people; smooth pavement edges all the way, no house on the pavement; early sun
 - [x] Shared, only where a scene asks: `bankWalls` (toolbox/roadside/bank-walls.js), Colombian houses and boards for `cityBlocks` (toolbox/city/kinds-andes.js) with `far.tileM`, Bogotá's trees (js/engine/andes-trees.js), `avenue.lines` `yellow`, `street.fences` `tight`, `least`, `clearM`
 - [ ] Ride it on the Mac and a phone: frame rate, balloons and camera glances in motion
 - [ ] Mapped streets show as thin lines on the grass in the finish view; km 3.6–4.8 is plain wood; the toll is seen only at the very end
 
+## v1.62.0 — Alto de Letras, the Pittsburgh treatment (branch `treat-letras-test`, 24 Dec)
+One session, one review agent (18/30 before its fixes). Scripts: `tools/letras/` (ground, cover, kit, light, forest, moor, events, life), models `models/letras/`.
+- [x] Something small all along the climb: farms, stalls, mules, look-outs, five waterfalls at the road, a bridge over a real ravine, a tarn; coffee slopes below, cloud forest from km 20, then the open moor with silver and gold grass and frailejones
+- [x] Out of the fog above a sea of cloud (km 33–35), the Ruiz raised and in view; one arch at the top and an inn beyond the line
+- [x] The striped rock, the crumpled guardrail (km 13.5), the bare hollows and the walls of raw ground beside the road are gone
+- [x] Shared, only where a route asks: moor trees and grass (`js/engine/paramo-trees.js`, `paramo-grass.js`), `tidy` and `gaps` for guardrails, `joined` for bridges, `nearGround` for `cloudSea`, `ground.gully`, `under.woodyTopM`; routes built from Letras's scene now read `tools/letras/template.json`
+- [ ] Left: the forest at km 25–28 looks alike, a thin crowd in Mesones, ragged gravel edges at km 24.3 and 26.8. Never checked: real frame rate, motion, a real phone
+- [ ] Shared faults found: `ride_check` doesn't see tree rows or old-town houses; pictures after a jump can miss the undergrowth; far grass slopes on other routes can show bands (`ground.ledge`)
 ## v1.61.0 — Sydney, the Pittsburgh treatment (branch `treat-sydney-test`, 24 Dec)
 **Accepted by the owner on 24 Dec 2026.** Gold evening light at the start, blue hour from the bridge on, harbour lights and fireworks at the finish.
 - [x] Fronts of its own: a kit of Rocks houses (`models/town/town-rk.json`, terraces with iron lace, bond and wool stores, wharf sheds), St Mary's Cathedral, the Town Hall, the art gallery, a glasshouse, a bandstand, the observatory, a quay along the cove
