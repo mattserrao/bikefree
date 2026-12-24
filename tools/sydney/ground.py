@@ -137,7 +137,8 @@ def apply(S, api):
     # ("maxCutM" also keeps each cut near its own piece of road: without it a point's side runs on to the edge of the map, and the low quays took the ridge down to 5 m)
     T['openSides'] = [{'points': [[*M.ll(*M.at(s)), round(M.y(s), 2), round(float(sd * M.right(s)[0]), 3), round(float(-sd * M.right(s)[1]), 3)] for s in run], 'outM': w, 'slope': .05, 'maxCutM': 90} for run in ([s for s in ride if s < 6735], [s for s in ride if s > 9785]) for sd, w in ((1, 46), (-1, 44))]
     pv = lambda a, b, r=30, c='#a59e93', **o: {'fromM': a, 'toM': b, 'reachM': r, 'color': c, 'pattern': 'plain', 'cellM': 5, **o}
-    S['paving'] = [pv(0, 214), pv(214, 600), pv(700, 1112, 12), pv(4150, 4306, 13), pv(4640, 5905), pv(5905, 6160, 14), pv(10352, 11440), pv(11440, 11752, 9), pv(11752, 12196), pv(12196, 12640, 9), pv(12640, 13390), pv(13390, 13806, 74), pv(13806, END, 26)]
+    S['paving'] = [pv(0, 214), pv(214, 600), pv(700, 1112, 12), pv(4150, 4306, 13), pv(4640, 5905), pv(5905, 6160, 14), pv(10352, 11440), pv(11440, 11752, 9), pv(11752, 12196), pv(12196, 12640, 9), pv(12640, 13390), dict(pv(13390, 13806, 74), mesh=False), pv(13806, 14040, 26), dict(pv(14040, END + 9, 175), mesh=False)]
+    for q in S['paving']: q['mesh'] = False      # (the ground itself takes the colour, and the lamps' light: the mesh of flags over it stays dark at night)
     S['treeTileM'] = 640; from .sights import CLEAR; S['viewLanes'] = [*({'lat': la, 'lon': lo, 'widthM': r} for la, lo, r in CLEAR), {'fromM': 1850, 'toM': 3450, 'widthM': 13}, {'fromM': 12200, 'toM': 12620, 'widthM': 60}, {'fromM': 13350, 'toM': END, 'widthM': 70}]
     # ---- the old streets
     gaps = [[q['s'] - q['hw'] - 2.6, q['s'] + q['hw'] + 2.6, 'left' if q['side'] < 0 else 'right'] for q in A['streets']]; O = S['oldTown']; O['kit'] = ['models/town/town-rk.json', 'models/town/town-things.json']; O.update(reachM=520, thinShadow=True, seed=77, stretches=[])
@@ -156,4 +157,5 @@ def apply(S, api):
     drop = S['cityBlocks']['areas']; line = [(s, M.off(s, l)) for s in range(0, int(END), 6) for l in (-kerb(s, -1) * .8, 0, kerb(s, 1) * .9)]; P = np.array([p for _, p in line])
     for x, z, pts, r in C.houses(M):
         near = np.nonzero(np.hypot(P[:, 0] - x, P[:, 1] - z) < r + 4)[0]
-        if any(C.inside(*P[i], pts) for i in near) and (r < 75 or not any(a['pts'] == [] for a in drop)): drop.append({'pts': [M.ll(x + i, z + j)[:2] for i, j in ((-1.5, -1.5), (1.5, -1.5), (1.5, 1.5), (-1.5, 1.5))], 'drop': True}); print(f'  off the road: a house {r / 1.5:.0f} m wide by', [round(float(v)) for v in M.find(x, z)])
+        hung = (lambda f: (11640 < f[0] < 11760 and 14 < f[1] < 92 or 11425 < f[0] < 11530 and 20 < f[1] < 40) and r > 20)(M.find(x, z))      # (houses on the lip of the cutting: their feet hung in the air)
+        if (hung or any(C.inside(*P[i], pts) for i in near)) and (r < 75 or not any(a['pts'] == [] for a in drop)): drop.append({'pts': [M.ll(x + (a - x) * .7, z + (b - z) * .7)[:2] for a, b in pts] if hung else [M.ll(x + i, z + j)[:2] for i, j in ((-1.5, -1.5), (1.5, -1.5), (1.5, 1.5), (-1.5, 1.5))], 'drop': True}); print(f'  off the road: a house {r / 1.5:.0f} m wide by', [round(float(v)) for v in M.find(x, z)])

@@ -35,7 +35,7 @@ def apply(S, api):
     # ---- walls and rails: the gardens along Macquarie Street, the bridge's approaches, the water's edge
     line('sy_wall', 226, 598, -1, .4, 12); line('sy_parab', 8206, 8332, 1, .25, 4); [raw('sy_gatepost', s, -1, 11.2, y=round(M.y(s) + .14, 2)) for s in (306, 323)]
     for a, b in ((6172, 6724), (7734, 8206), (8332, 8788), (9796, 10348)): line('sy_para', a, b, 1, .25, 8)
-    line('sy_rail', 12200, 12636, -1, -.3, 6); line('sy_rail', 11500, 11748, -1, .1, 6); line('sy_rail', 2500, 2620, 1, .1, 6)
+    line('sy_rail', 12200, 12636, -1, -.3, 6); line('sy_rail', 11612, 11742, -1, .1, 6); line('sy_rail', 2500, 2620, 1, .1, 6)
     # ---- lamps
     for a, b, sides, step, asset in ((8, 150, (1,), 26, 'sy_lamp'), (218, 596, (1, -1), 28, 'sy_lamp'), (606, 1108, (1, -1), 30, 'sy_lamp'), (1200, 2496, (1,), 38, 'sy_lantern'), (2626, 3900, (1,), 38, 'sy_lantern'), (3966, 4636, (1, -1), 28, 'sy_lamp'), (4644, 5900, (1, -1), 27, 'sy_lamp'), (5910, 6156, (1,), 28, 'sy_lamp'), (6166, 6720, (1,), 32, 'sy_lamp'), (9800, 10346, (1,), 32, 'sy_lamp'), (10356, 10568, (1,), 28, 'sy_lamp'),
                                      (10576, 10850, (1, -1), 28, 'sy_lamp'), (10856, 11745, (1, -1), 24, 'sy_lantern'), (11756, 12190, (1, -1), 26, 'sy_lamp'), (12200, 12636, (1, -1), 28, 'sy_lantern'), (12644, 13376, (1, -1), 22, 'sy_lantern'), (13386, 13800, (1, -1), 25, 'sy_lamp'), (13872, 14020, (1,), 24, 'sy_lamp'), (14030, END - 6, (1, -1), 22, 'sy_lamp')): along_kerb(asset, a, b, step, sides, .7, .5, rot=90 if asset == 'sy_lamp' else 0)
@@ -60,7 +60,8 @@ def apply(S, api):
     for i, s in enumerate(range(10636, 10850, 14)): tree(s, 1, 19 + 6 * (i % 3), FIG[i % 2], .6)
     for i, s in enumerate([*range(6190, 6700, 24), *range(9830, 10330, 24)]): tree(s, 1, 14 + 3 * (i % 2), ('fig1', 'norfolk1', 'redgum0', 'fig0')[i % 4], .62)
     for i, s in enumerate(range(12330, 12636, 19)): tree(s, 1, 14 + 4 * (i % 3), ('fig0', 'norfolk0', 'fig1')[i % 3], .62) if s > 12470 else None
-    for i, s in enumerate(range(11450, 11740, 20)): tree(s, 1, 13 + 2 * (i % 2), ('fig1', 'redgum0')[i % 2], .55)
+    for i, s in enumerate(range(11450, 11750, 15)): tree(s, 1, 14 + 3 * (i % 2), ('fig1', 'redgum0', 'fig0')[i % 3], .58); tree(s + 7, 1, 29 + 5 * (i % 3), FIG[i % 2], .72)
+    for i, s in enumerate(range(3880, 3960, 13)): tree(s, -1, 24 + 9 * (i % 2), FIG[i % 2], .66)
     for a, b, sides, step, off, k in ((20, 150, (1,), 22, 3.0, .46), (612, 700, (1,), 20, 3.4, .5), (5925, 6150, (1,), 24, 2.0, .42), (10590, 10840, (1, -1), 26, 2.2, .42), (13880, 14015, (1,), 22, 3.4, .46)):
         for i, s in enumerate(range(a, b, step)): [tree(s, sd, kerb(s, sd) + off, STREET[i % 3], k) for sd in sides if free(s, sd, 1.2)]
     # ---- jacarandas in flower, one here and there where the eye rests; blue flowers under hedges
@@ -79,7 +80,7 @@ def apply(S, api):
     for a, b, sd, step in ((612, 700, 1, 9), (720, 1100, 1, 13), (4672, 4910, -1, 11), (5200, 5890, -1, 12), (5210, 5890, 1, 17), (10590, 10840, 1, 11), (10880, 11425, 1, 9.5), (10880, 11425, -1, 12), (11780, 12180, 1, 13)):
         s = a
         while s < b:
-            if free(s, sd, 2.6) and R.random() < .8: stand(('hatch', 'sedan', 'suv')[R.randrange(3)], s, sd, kerb(s, sd) - 1.02, 2.5, face='along', rot=180 if sd > 0 else 0, paint=R.choice(('#c9cdd0', '#3a4650', '#7a2e2a', '#e9e6de', '#25303c', '#5f6f7a', '#a9b4b0')))
+            if free(s, sd, 2.6) and R.random() < .8 and not any(c['fromM'] - 12 < s < c['toM'] + 12 for c in S['raceDay']['crowd']): stand(('hatch', 'sedan', 'suv')[R.randrange(3)], s, sd, kerb(s, sd) - 1.02, 2.5, face='along', rot=180 if sd > 0 else 0, paint=R.choice(('#c9cdd0', '#3a4650', '#7a2e2a', '#e9e6de', '#25303c', '#5f6f7a', '#a9b4b0')))
             s += step
     for s, sd in ((470, 1), (4700, 1), (5330, 1)): stand('sy_bus', s, sd, kerb(s, sd) - 1.0, 6.4, face='along', rot=180 if sd > 0 else 0)
     # ---- small things: something every few metres

@@ -8,6 +8,8 @@ def apply(S, api):
     CB = S['cityBlocks']; box = lambda x, z, w, d, H, c, k=.8: {'pts': [M.ll(x + i * w / 2, z + j * d / 2)[:2] for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 'H': H, 'color': c, 'k': k}
     CB.update(streetLight=1.0, nightGlow=.42, lightHighM=[2, 80], treeLight=.65, litK=1.6, roadFill={'min': .3, 'r': 13, 'color': '#ffe2c4'})
     CB['lightSpots'] = [{'lat': la, 'lon': lo, 'r': r, 'p': p} for la, lo, r, p in ((*M.ll(*M.off(CATH['s'], CATH['lat'] + 10))[:2], 50, .4), (*M.ll(288, -274)[:2], 120, .5), (*M.ll(-104, 200)[:2], 90, .45))]
+    import numpy as np; o = M.at(END) + M.dir(END - 4) * 12; top = np.array([236, -168])      # (the walk to the great stairs, between its lamps)
+    CB['lightSpots'] += [{'lat': la, 'lon': lo, 'r': 40, 'p': .62} for la, lo in (M.ll(*(o + (top - o) * k))[:2] for k in (.05, .25, .45, .65, .85, 1))]
     N, W = M.ll(-1000, -1150)[:2]; Z, E = M.ll(1000, 230)[:2]
     CB['riverLights'] = {'box': [N, W, Z, E], 'cellM': 6, 'level': 0, 'sky': ['#16295a', '#5d5b80'], 'day': ['#3f78a8', '#e6c9a0'], 'k': 1, 'soft': True, 'banks': [box(288, -274, 110, 170, 62, [1, .93, .8], .9), box(-320, 420, 260, 40, 120, [1, .86, .6], .7), box(-60, 420, 200, 40, 150, [1, .88, .66], .75), box(-104, 190, 240, 20, 12, [1, .92, .76], .8), box(-138, -20, 26, 170, 34, [1, .9, .7], .8), box(-160, -640, 20, 500, 60, [1, .82, .52], .3), box(-60, -1190, 260, 60, 40, [1, .84, .58], .6)]}
     la0, lo0 = M.ll(288, -274)[:2]
@@ -21,5 +23,5 @@ def apply(S, api):
     S['fireworks'] = {'atM': END - 40, 'side': 'right', 'lat': 60, 'reachM': 60, 'seconds': 34, 'from': [[*M.ll(x, z)[:2], y] for x, z, y in ((-222, -600, 100), (-190, -665, 122), (-160, -722, 134), (-128, -780, 122), (-96, -842, 100), (40, -470, 2), (110, -560, 2), (-30, -380, 2))], 'high': [70, 190], 'sizeK': 2.7, 'during': [13400, END]}
     S['groundFlocks'] = [{'atM': m, 'side': sd, 'lat': l, 'count': n, 'spreadM': 8, 'riseM': 42, 'span': 1.0, 'body': '#f4f2ea', 'back': '#f4f2ea', 'wing': '#f1ead2'} for m, sd, l, n in ((1650, 'right', 17, 30), (3560, 'right', 16, 26), (12560, 'right', 15, 18))]      # (white cockatoos on the grass, that go up as you come: js/world/toolbox/life/ground-flock.js)
     S['eveningFlight'] = {'fromM': 2640, 'toM': 3900, 'path': [[*M.ll(x, z)[:2], y] for x, z, y in ((330, 640, 22), (430, 740, 40), (560, 800, 46), (720, 690, 44), (900, 420, 52), (1010, 60, 70), (1150, -340, 96))], 'count': 190, 'wingM': 1.5, 'mps': 8, 'spreadM': [24, 9], 'beat': 2.6, 'color': '#1d1a22'}
-    S['finishView'].update(coastM=24, brakeMps2=3.2, bearingDeg=33, side='left', swingS=5, holdS=4, pushM=4, liftM=7, pitchDeg=5, arcM=5, arcUpM=2)
+    S['finishView'].update(coastM=24, brakeMps2=3.2, bearingDeg=9, side='left', swingS=5, holdS=4, pushM=4, liftM=6, pitchDeg=7, arcM=5, arcUpM=2)
     S['noGantryM'] = [2500, 4200, 12420]; R = S['raceDay']; R['paint'] = [q for q in R.get('paint', []) if q['fromM'] < 4600 or q['fromM'] > 13000]

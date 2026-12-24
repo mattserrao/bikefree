@@ -35,11 +35,14 @@ def apply(S, api):
     d = np.array([-.335, -.942])
     for i, (x, z) in enumerate(PIERS): put('sy_pier', x, z, rot(*-d), -.35, 11790 + i * 105, 1.0)
     for i, x in enumerate(QUAY): put('sy_wharf', x, QUAY_Z, 180, .4, 13440 + 45 * i)
-    CB['open'] += [{'fromM': 11700, 'toM': 12640, 'side': 'left', 'outM': 420}, {'fromM': 13396, 'toM': 13800, 'side': 'left', 'outM': 150}, {'fromM': 12196, 'toM': 12640, 'side': 'right', 'outM': 60}]
+    CB['open'] += [{'fromM': 11700, 'toM': 12640, 'side': 'left', 'outM': 420}, {'fromM': 13396, 'toM': 13800, 'side': 'left', 'outM': 150}, {'fromM': 12196, 'toM': 12640, 'side': 'right', 'outM': 60}, {'fromM': 12640, 'toM': 12846, 'side': 'left', 'outM': 90}, {'fromM': 11600, 'toM': 11762, 'side': 'right', 'outM': 70}, {'fromM': 1090, 'toM': 1200, 'side': 'left', 'outM': 90}, {'fromM': 1090, 'toM': 1200, 'side': 'right', 'outM': 60}, {'fromM': 3860, 'toM': 3965, 'side': 'left', 'outM': 90}]
     # ---- the Opera House: larger, and nothing between it and the finish; the bridge as it is
     for p in S['place']:
         if p['asset'] == 'au_opera': p.update(scale=1.72, clearM=170)
-    drop((150, -160), (420, -420), (420, -120), (250, 60), (150, 60))
+    drop((60, -250), (420, -420), (420, -120), (250, 60), (150, 70), (134, 20), (112, -30))
+    top = np.array([236, -168]); o = M.at(END) + M.dir(END - 4) * 12      # (two rows of lamps from the line to the foot of the great stairs)
+    for i in range(1, 8):
+        p = o + (top - o) * i / 8; w = np.array([-(top - o)[1], (top - o)[0]]) / np.hypot(*(top - o)); [put('sy_lamp', *(p + w * e), rot(*(top - o)), 5.75, END) for e in (-13, 13)]
     S['place'][:] = [p for p in S['place'] if p['asset'] in ('au_opera', 'au_bridge', 'au_brfence')]
     CB['sights'] += [dict(zip(('atM', 'lat', 'lon', 'halfDeg', 'underDeg'), (m, *M.ll(*p)[:2], h, u))) for m, p, h, u in ((3990, M.off(CATH['s'], CATH['lat']), 7, 3), (4760, M.off(TOWNHALL['s'], TOWNHALL['lat']), 7, 3), (14040, (288, -274), 9, 1.5), (14150, (288, -274), 12, 1.5))]
 
