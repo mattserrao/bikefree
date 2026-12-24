@@ -1,0 +1,36 @@
+"""What stands beside the road: pale ledges on the uphill bank, timber and signposts in the woods, the truffle hunter, the shepherd's fold, a spring, snow fences and cairns on the white mountain; and who lives there."""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from polish.banks import Banks
+
+
+def scatter(R, a, b, step):
+    m, out = a, []
+    while m < b: out.append(round(m)); m += step * R.uniform(.62, 1.38)
+    return out
+
+
+def apply(S, api):
+    put, R, END, FIN, REYNARD, TEMPETES = (api[k] for k in ('put', 'R', 'END', 'FIN', 'REYNARD', 'TEMPETES')); P = S['place']; B = Banks('ventoux'); S['kits'] = S['kits'] + ['models/ventoux/mountain.json']
+    taken = [(REYNARD - 120, REYNARD + 200), (17330, 17430), (TEMPETES - 130, TEMPETES + 130), (16380, 16560), (19840, 19920)]
+    free = lambda m, r=12: all(not a - r < m < b + r for a, b in taken)
+    # ledges on the bank above the road: the oaks grow on bare rock; fewer in the deep woods; tall ones above the trees
+    for a, b, step, kinds, lat in ((5960, 8280, 105, ('vx_ledge', 'vx_ledgeb', 'vx_ledgeb'), 9.4), (8450, 13000, 330, ('vx_ledgeb', 'vx_boulder'), 9.8), (13100, 14950, 240, ('vx_ledgeb', 'vx_ledge', 'vx_boulder'), 9.6), (15420, 20450, 150, ('vx_ledge', 'vx_ledgec', 'vx_ledgeb', 'vx_ledge'), 10.6)):
+        for m in scatter(R, a, b, step):
+            up = B.up(m); s = -1 if up == 'left' else 1; rise = B.off(m, s * 14)
+            if not free(m) or not .5 < rise < 9: continue
+            k = R.choice(kinds); q = round(R.uniform(.82, 1.12), 2); P.append(put(k, m, up, lat + (1.2 if k == 'vx_ledgec' else 0), clearM=6, unlessBuilt=4, scale=q, y=-.35, rot=round(R.uniform(-9, 9))))
+    for m in scatter(R, 6000, 20400, 190):      # single blocks that rolled down
+        if free(m, 0): P.append(put('vx_boulder', m, R.choice(('left', 'right')), round(R.uniform(6.6, 9.5), 1), clearM=2, unlessBuilt=3, scale=round(R.uniform(.35, .75), 2), rot=R.randrange(360), y=-.1))
+    # the woods: felled trunks in stacks, walkers' posts where paths leave
+    P += [put('vx_timber', m, sd, 9.6, clearM=5, unlessBuilt=4, rot=r) for m, sd, r in ((8700, 'right', 6), (9990, 'right', -8), (10035, 'right', 10), (12010, 'right', 4), (13560, 'right', -6), (14610, 'left', 8))]
+    P += [put('vx_sign', m, sd, 5.9, rot=r) for m, sd, r in ((6130, 'right', 10), (8840, 'left', -14), (10960, 'right', 8), (12960, 'left', 12), (15470, 'left', -10), (18060, 'left', 10))]
+    P += [put('vx_truffle', 6890, 'right', 7.6, clearM=3)]
+    # the white mountain: the fold on its shelf, the spring, fences against the snow, cairns
+    P += [put('vx_fold', 16460, 'right', 15, clearM=16, y=-.2), put('vx_spring', 17380, 'right', 6.8, clearM=4)]
+    for a, sd, n, lat in ((15860, 'left', 5, 13), (16890, 'left', 5, 12), (17660, 'right', 6, 14), (18340, 'right', 5, 15), (19880 + 160, 'right', 5, 13)): P += [put('vx_fence', a + k * 7.1, sd, lat + .35 * (k % 2), y=-.1) for k in range(n)]
+    P += [put('vx_cairn', m, sd, l, scale=k, y=-.05) for m, sd, l, k in ((15560, 'right', 8.5, 1), (17130, 'left', 9, 1.15), (18520, 'left', 7.4, 1), (19270, 'right', 9.5, 1.25), (20330, 'left', 8.6, 1.1))]
+    S['herdSpots'] = [{'atM': 6888, 'side': 'right', 'lat': 6.6, 'kind': 'collie', 'count': 1, 'spreadM': 1.2, 'walk': 0}, {'atM': 11640, 'side': 'left', 'lat': 11, 'kind': ['boar', 'boarYoung'], 'count': 3, 'spreadM': 5, 'walk': .4, 'faceDeg': 60}, {'atM': 11646, 'side': 'left', 'lat': 9.5, 'kind': 'boarYoung', 'count': 5, 'spreadM': 4, 'walk': .6},
+                      {'atM': 16470, 'side': 'right', 'lat': 22, 'kind': ['sheep', 'sheepSuffolk'], 'count': 16, 'spreadM': 13, 'walk': .3}, {'atM': 16430, 'side': 'left', 'lat': 12, 'kind': 'sheep', 'count': 9, 'spreadM': 9, 'walk': .3}, {'atM': 16449, 'side': 'right', 'lat': 9.5, 'kind': 'collie', 'count': 1, 'spreadM': 2},
+                      {'atM': 18960, 'side': 'right', 'lat': 19, 'kind': 'chamois', 'count': 5, 'spreadM': 9, 'walk': .3}, {'atM': 19560, 'side': 'left', 'lat': 15, 'kind': 'chamois', 'count': 3, 'spreadM': 6, 'walk': .3}]
+    S['life'].pop('sheep', None)      # (the old flocks stood 90 m off, seen by nobody)

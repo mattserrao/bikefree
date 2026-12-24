@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""Mont Ventoux's own models, in numpy: the summit's white tower (a quarter larger than life), pale limestone ledges, a shepherd's stone hut with its fold, a spring in a trough, stacked timber, snow fences, cairns, a walkers' signpost,
+the truffle hunter's oak. Three levels each, in the placed models' format; front −z.
+  python3 tools/ventoux/kit.py      → models/ventoux/mountain.json"""
+import base64, json, math, os, sys
+import numpy as np
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
+from pittsburgh_kit import M, rgb
+b64 = lambda a: base64.b64encode(a.tobytes()).decode(); SCALE = 50
+mix = lambda a, b, k: rgb(a) * (1 - k) + rgb(b) * k
+hexed = lambda c: '#%02x%02x%02x' % tuple(int(v) for v in np.clip(c, 0, 255))
+WHITE, SHADE, GREY, RED, GLASS, STEEL = '#f0efe9', '#dcdad1', '#b9b6ac', '#c4342a', '#2a3a48', '#7d858b'
+LIME, LIMED, LIMES, OCHRE = '#cfc8b8', '#a9a291', '#847d6d', '#b89f78'
+WOOD, WOODD, WOODL, BARK = '#8a745a', '#5f4e3c', '#c9a878', '#6b5a49'
+
+
+def noise(p, seed):
+    r = np.random.default_rng(seed); o = 0
+    for k in range(7): d = r.normal(size=3); d /= np.linalg.norm(d); o = o + np.sin(p @ d * (1.1 + k * .75) + r.uniform(0, 6)) / (1 + k * .55)
+    return o / 2.6
+
+
+def block(m, at, size, seed, col, dark=None, n=1, yaw=0, rough=.10):
+    """A block split off along its beds: a box whose corners have moved, each face its own light."""
+    r = np.random.default_rng(seed); w, h, d = size; P = []
+    for y in (0, 1):
+        for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1)): j = r.uniform(-rough, rough, 3); P.append((x * w / 2 * (1 - .10 * y) + j[0] * w, y * h + j[1] * h * (1.4 if y else 0), z * d / 2 * (1 - .10 * y) + j[2] * d))
+    c, s = math.cos(yaw), math.sin(yaw); P = [(x * c + z * s + at[0], y + at[1], -x * s + z * c + at[2]) for x, y, z in P]
+    for q, k in (((1, 0, 4, 5), .92), ((2, 1, 5, 6), .84), ((3, 2, 6, 7), .78), ((0, 3, 7, 4), .88), ((4, 7, 6, 5), 1.06)): m.quad(*[P[i] for i in q], rgb(col) * (k + r.uniform(-.06, .06)) if dark is None or k > 1 else mix(col, dark, r.uniform(.05, .45)) * k)
+
+
+def tower(far):
+    m = M(5); s = (28, 16, 9)[far]
+    def slab(x, y, z, w, h, d, c): m.box(x, y, z, w, h, d, c)
+    # the terrace it stands on: rough white stone, deep enough for a sloping summit
+    slab(0, -11, 0, 58, 11.6, 28, LIME); slab(0, .6, 0, 58.8, .5, 28.8, SHADE)
+    if far < 2:
+        for k in range(30 if not far else 15): q = -28.4 + 56.8 * k / (29 if not far else 14); m.rod((q, 1.1, -14.1), (q, 2.15, -14.1), .05, .05, 4, STEEL)
+        for y in (1.65, 2.15): m.rod((-28.4, y, -14.1), (28.4, y, -14.1), .04, .04, 4, STEEL)
+    # the main house: three floors of windows set back in their wall
+    X0, X1, F, B, T = -25, 25, -9.6, 9.6, 13.2
+    slab(0, 1.1, 0, X1 - X0, T - 1.1, B - F, WHITE); slab(0, T, 0, X1 - X0 + 1.1, .8, B - F + 1.1, SHADE); slab(0, T + .8, 0, X1 - X0 + .5, .5, B - F + .5, WHITE); slab(0, 1.1, 0, X1 - X0 + .5, 1.0, B - F + .5, GREY)
+    if far < 2:
+        for f, y in enumerate((2.9, 6.4, 9.8)):
+            for k in range(13):
+                x = -22.2 + k * 3.7
+                if f == 0 and k == 6: continue
+                for sg in (-1, 1):
+                    z = F - .02 if sg < 0 else B + .02
+                    m.box(x, y - .18, z - .0 * sg, 2.1, .18, .42, SHADE); m.box(x, y, z, 1.8, 2.0, .10, GLASS); m.box(x, y + 2.0, z, 2.1, .16, .34, SHADE)
+                    for q in (-.98, .98): m.box(x + q, y, z, .16, 2.0, .34, WHITE)
+                    if not far: m.box(x, y, z + .06 * sg, .07, 2.0, .06, WHITE); m.box(x, y + 1.2, z + .06 * sg, 1.8, .07, .06, WHITE)
+        m.box(-0.0, 1.1, F - .3, 4.4, 4.2, .9, SHADE); m.box(0, 1.1, F - .78, 2.6, 3.3, .1, '#53402f'); m.box(0, 5.2, F - .9, 5.4, .3, 2.2, WHITE)
+        for k in range(4): m.box(0, 1.1 - .0 * k, F - 1.6 - k * .42, 5.6, .72 - k * .18, .44, LIME)
+        for sg in (-1, 1):
+            for z in (-6, -2, 2, 6): m.box(sg * (X1 + .03), 6.4, z, .10, 2.0, 1.7, GLASS); m.box(sg * (X1 + .03), 9.8, z, .10, 2.0, 1.7, GLASS)
+    # the storey the tower grows out of
+    slab(3, T + 1.3, 0, 32, 5.0, 14.5, WHITE); slab(3, T + 6.3, 0, 33, .6, 15.5, SHADE)
+    if far < 2:
+        for k in range(8): x = -10.6 + k * 3.9; [m.box(x, T + 2.9, sg * 7.28, 2.3, 1.5, .10, GLASS) for sg in (-1, 1)]
+    slab(32, 1.1, 1, 14, 6.2, 15, SHADE); slab(32, 7.3, 1, 14.8, .5, 15.8, WHITE)
+    if far < 2: [m.box(27.6 + k * 2.9, 3.4, -6.55, 1.5, 1.7, .10, GLASS) for k in range(4)]
+    # the shaft: a tall white cone with shallow ribs, two galleries, a lantern
+    cx, y0, y1 = 4.0, T + 6.9, 45.0; R = lambda y: 5.9 - 1.5 * ((y - y0) / (y1 - y0)) ** .8
+    prof = [(R(y), y, hexed(mix(WHITE, SHADE, .10 + .32 * (j % 3 == 1)))) for j, y in enumerate(np.linspace(y0, y1, 13 if not far else 7))]; m.lathe(cx, 0, 0, prof, s, WHITE)
+    if not far:
+        for k in range(14): a = k / 14 * 6.283; m.rod((cx + math.cos(a) * (R(y0) + .02), y0, math.sin(a) * (R(y0) + .02)), (cx + math.cos(a) * (R(y1) + .02), y1, math.sin(a) * (R(y1) + .02)), .22, .17, 5, WHITE)
+    def gallery(y, r, h=1.2):
+        m.lathe(cx, y, 0, [(r - 1.5, -.9), (r, 0), (r, .45), (r - 1.4, .45)], s, SHADE)
+        if far < 2:
+            n = 22 if not far else 12
+            for k in range(n): a = k / n * 6.283; m.rod((cx + math.cos(a) * (r - .15), y + .4, math.sin(a) * (r - .15)), (cx + math.cos(a) * (r - .15), y + .45 + h, math.sin(a) * (r - .15)), .05, .05, 4, STEEL)
+            m.ring(cx, y + .45 + h, 0, r - .15, .055, 24 if not far else 12, STEEL, axis=(0, 1, 0), sides=4)
+    gallery(31.0, 7.1); gallery(38.4, 6.7); gallery(y1, 7.0)
+    m.lathe(cx, y1 + .4, 0, [(4.6, 0), (4.6, 3.6), (4.95, 3.7), (4.95, 4.2), (2.3, 4.9), (2.2, 6.6)], s, WHITE)
+    if far < 2:
+        for k in range(10): a = k / 10 * 6.283; m.lathe(cx + math.cos(a) * 4.05, y1 + 1.3, math.sin(a) * 4.05, [(.62, 0), (.62, 1.7)], 6, GLASS)
+        # the dishes: each a shallow drum on two arms from a gallery
+        for a, y, r in ((-1.9, 32.6, 1.55), (-1.15, 33.1, 1.2), (-.35, 32.4, 1.35), (.6, 33.0, 1.5), (2.3, 32.6, 1.3), (-1.6, 40.0, 1.3), (-.7, 40.2, 1.1), (.2, 39.9, 1.25), (3.0, 40.1, 1.1)):
+            u = np.array([math.cos(a), 0, math.sin(a)]); q = np.array([cx, y, 0]) + u * 7.35; m.lathe(*q, [(.05, .55), (r * .7, .42), (r, .12), (r, 0), (r * .82, -.45), (.2, -.75)], 14 if not far else 8, WHITE, axis=u)
+            for e in (-.5, .5): m.rod(q - u * .5 + [0, e, 0], np.array([cx, y + e * 1.6, 0]) + u * 5.0, .09, .09, 4, STEEL)
+    # the mast: red and white, a thin steel top, steps up its side
+    z0, z1 = y1 + 7.0, 74.0; n = 9
+    for k in range(n): a, b = z0 + (z1 - z0) * k / n, z0 + (z1 - z0) * (k + 1) / n; f = lambda y: 1.75 - 1.05 * (y - z0) / (z1 - z0); m.lathe(cx, 0, 0, [(f(a), a), (f(b), b)], max(6, s // 2), RED if k % 2 == 0 else WHITE)
+    m.lathe(cx, 0, 0, [(1.0, z1), (1.0, z1 + .25), (.35, z1 + .3), (.22, 79), (.05, 81.5)], 6, STEEL); m.ball(cx, 81.6, 0, .22, RED, 6)
+    if far < 2:
+        for y in (56, 63, 70): m.ring(cx, y, 0, 2.0, .06, 14, STEEL, axis=(0, 1, 0), sides=4)
+        for sg in (-1, 1): m.rod((cx + sg * 1.2, 66, 0), (cx + sg * 12.5, T + 6.8, 0), .045, .045, 3, STEEL)
+    # the radome and the masts on the roof
+    m.lathe(-17.5, T + 1.3, -1, [(3.0, 0), (3.0, 2.2), (3.3, 2.3)], s, SHADE); m.ball(-17.5, T + 5.4, -1, 3.35, WHITE, s)
+    if far < 2: [m.rod((x, T + 1.3, z), (x, T + 1.3 + h, z), .10, .05, 5, c) for x, z, h, c in ((-23, 5, 9, STEEL), (-21, -7, 6, STEEL), (22, 6, 11, RED), (23.5, -7.5, 7, STEEL))]
+    return m.shade(16, .90)
+
+
+def ledge(far, seed=3, L=15, top=3.6):
+    """Limestone cropping out of a bank: three or four beds one over another, each broken into blocks, thin grass on the steps."""
+    m = M(seed); r = np.random.default_rng(seed); beds = 4 if far < 2 else 2; y = -1.4
+    for b in range(beds):
+        h = (top + 1.4) / beds * r.uniform(.85, 1.15); back = b * .95; x = -L / 2 * (1 - .10 * b) + r.uniform(0, .8); end = L / 2 * (1 - .13 * b)
+        while x < end:
+            w = r.uniform(1.1, 3.4) * (1 if far < 2 else 1.8); d = r.uniform(2.2, 3.4); bulge = r.uniform(-.35, .35); fall = 1 - .55 * max(0, abs(x + w / 2) / (L / 2) - .45) / .55
+            block(m, (x + w / 2, y, back + bulge + d / 2 - 1.6), (w * 1.03, h * r.uniform(.86, 1.14) * fall + .1, d), int(r.integers(1e6)), hexed(mix(LIME, OCHRE, r.uniform(0, .28))), LIMES, yaw=r.uniform(-.10, .10), rough=.07); x += w
+        y += h * .93
+    if far < 2:
+        for k in range(9 if not far else 4): block(m, (r.uniform(-L / 2, L / 2), -.25, r.uniform(-3.4, -1.7)), (r.uniform(.5, 1.5), r.uniform(.35, .9), r.uniform(.5, 1.2)), 900 + k, LIME, LIMED, yaw=r.uniform(0, 3), rough=.14)
+    return m
+
+
+def boulder(far, seed=11):
+    m = M(seed); r = np.random.default_rng(seed); block(m, (0, -.4, 0), (2.7, 2.2, 2.0), seed, LIME, LIMES, yaw=.3, rough=.15)
+    if far < 2: block(m, (1.9, -.3, -.5), (1.3, 1.1, 1.2), seed + 1, LIME, LIMED, yaw=.9, rough=.16); block(m, (-1.7, -.3, -.7), (.9, .75, .8), seed + 2, LIME, LIMED, yaw=2, rough=.18)
+    return m
+
+
+def fold(far):
+    """A shepherd's long low hut under a stone roof, a walled fold beside it, a gate standing open."""
+    m = M(21); r = np.random.default_rng(21); W, D, H, RISE = 8.6, 4.6, 2.0, 1.35
+    def wall(a, b, y0, h, t, n, seed0):      # courses of stones from a to b
+        a, b = np.array(a, float), np.array(b, float); L = np.linalg.norm(b - a); yaw = -math.atan2(b[1] - a[1], b[0] - a[0]); rows = max(1, round(h / (.34 if not far else .7))) if far < 2 else 1
+        for j in range(rows):
+            x = -(j % 2) * .3
+            while x < L - .05:
+                w = min(r.uniform(.45, .95) * (1 if not far else 2.2 if far == 1 else 99), L - max(x, 0)); q = a + (b - a) * (max(x, 0) + w / 2) / L; block(m, (q[0], y0 + h * j / rows, q[1]), (w, h / rows * 1.04, t * r.uniform(.9, 1.1)), int(r.integers(1e6)), hexed(mix(LIME, OCHRE, r.uniform(0, .35))), LIMES, yaw=yaw, rough=.05); x += w
+    Z = D / 2; wall((-W / 2, -Z), (-.65, -Z), -.6, H + .6, .5, 1, 0); wall((.65, -Z), (W / 2, -Z), -.6, H + .6, .5, 1, 0); wall((-.65, -Z), (.65, -Z), 1.72, H - 1.72, .5, 1, 0); wall((-W / 2, Z), (W / 2, Z), -.6, H + .6, .5, 1, 0)
+    for sg in (-1, 1): wall((sg * W / 2, -Z), (sg * W / 2, Z), -.6, H + .6, .5, 1, 0); k = len(m.V); m.add([(sg * W / 2, H - .05, -Z), (sg * W / 2, H - .05, Z), (sg * W / 2, H + RISE, 0)], [(sg, 0, 0)] * 3, rgb(LIMED), [0, 1, 2] if sg > 0 else [0, 2, 1])
+    m.box(0, -.3, -Z + .16, 1.25, 2.05, .08, WOODD); m.box(2.6, .95, -Z - .27, .62, .6, .08, '#26221d')
+    # the roof: thick slabs of stone, each row over the one below
+    rows = (9, 5, 2)[far]; n = Z + .45
+    for sg in (-1, 1):
+        for j in range(rows):
+            t0, t1 = j / rows, (j + 1.25) / rows; z0, z1 = sg * n * (1 - t0), sg * n * max(0, 1 - t1); ya, yb = H - .12 + (RISE + .16) * t0, H - .12 + (RISE + .16) * min(1, t1); x = -W / 2 - .35
+            while x < W / 2 + .3:
+                w = min(r.uniform(.6, 1.2) * (1 if not far else 2.4 if far == 1 else 99), W / 2 + .35 - x); c = mix(LIMED, LIME, r.uniform(0, .8)) * r.uniform(.9, 1.05); u = .10 + r.uniform(0, .05); P = [(x + .02, ya + u, z0), (x + w - .02, ya + u, z0), (x + w - .02, yb + u, z1), (x + .02, yb + u, z1)]
+                m.quad(*(P[::-1] if sg < 0 else P)[::-1] if sg < 0 else P, c, both=True); m.quad((x + .02, ya, z0), (x + w - .02, ya, z0), (x + w - .02, ya + u, z0), (x + .02, ya + u, z0), c * .72, both=True); x += w
+    m.box(0, H + RISE + .06, 0, W + .7, .2, .5, LIMED)
+    # the fold
+    a, b = W / 2 + .3, W / 2 + 12.5; wall((a, -3.0), (a + 3.2, -3.6), -.5, 1.55, .55, 1, 0); wall((a + 5.0, -3.7), (b, -2.6), -.5, 1.5, .55, 1, 0); wall((b, -2.6), (b + .6, 5.6), -.5, 1.5, .55, 1, 0); wall((b + .6, 5.6), (a, 6.0), -.5, 1.55, .55, 1, 0); wall((a, 6.0), (a - .1, 2.3), -.5, 1.55, .55, 1, 0)
+    if far < 2:
+        for y in (.25, .6, .95): m.rod((a + 3.3, y, -3.6), (a + 2.9, y, -5.3), .045, .045, 5, WOOD)
+        for q in ((a + 3.3, -3.6), (a + 2.9, -5.3), (a + 5.0, -3.7)): m.rod((q[0], -.3, q[1]), (q[0], 1.25, q[1]), .07, .06, 6, WOODD)
+    return m
+
+
+def spring(far):      # a spring by the road: a stone trough, water standing in it, a spout in a low wall
+    m = M(31); block(m, (0, -.5, .9), (3.6, 2.2, .7), 5, LIME, LIMED, rough=.03); block(m, (0, 1.68, .9), (3.9, .22, .95), 6, '#ddd6c6', LIMED, rough=.02)
+    for x, z, w, d in ((0, -.95, 3.0, .22), (0, .45, 3.0, .22), (-1.4, -.25, .22, 1.2), (1.4, -.25, .22, 1.2)): m.box(x, -.4, z, w, 1.05, d, LIME)
+    m.box(0, .02, -.25, 2.6, .46, 1.2, '#4d7077'); m.quad((-1.3, .50, .34), (1.3, .50, .34), (1.3, .50, -.84), (-1.3, .50, -.84), '#7fa7ab', gloss=.9)
+    m.rod((0, 1.05, .56), (0, 1.0, .12), .045, .04, 7, STEEL)
+    if far < 2: m.rod((0, .98, .12), (0, .5, -.02), .022, .03, 5, '#dfeef0'); m.box(0, 1.25, .53, 1.1, .3, .03, '#e9e2d0')
+    return m
+
+
+def timber(far):      # a stack of trunks by the road, their pale ends towards it
+    m = M(41); r = np.random.default_rng(41); L = 5.4; row = [7, 6, 5, 4] if far < 2 else [4, 3]; k = 1 if far < 2 else 1.7; y = .30 * k
+    for j, n in enumerate(row):
+        for i in range(n):
+            q = r.uniform(.25, .33) * k; x = (i - (n - 1) / 2) * .64 * k; z = r.uniform(-.25, .25); s = (12, 8, 6)[far]; m.rod((x, y, -L / 2 + z), (x, y, L / 2 + z), q, q * .94, s, hexed(mix(BARK, '#8d7a64', r.uniform(0, .6))))
+            for e in (-1, 1): m.lathe(x, y, e * L / 2 + z, [(q, 0), (q * .99, .012), (.005, .014)], s, hexed(mix(WOODL, '#a9885c', r.uniform(0, .6))), axis=(0, 0, e))
+        y += .55 * k
+    for e in (-1, 1): m.rod((e * 2.55, -.4, -1.4), (e * 2.7, 2.1, -1.4), .07, .06, 6, WOODD); m.rod((e * 2.55, -.4, 1.4), (e * 2.7, 2.1, 1.4), .07, .06, 6, WOODD)
+    return m
+
+
+def fence(far):      # a snow fence: grey laths on wires between posts, leaning a little from the wind
+    m = M(51); r = np.random.default_rng(51); L = 7.2
+    for k in range(4): x = -L / 2 + L * k / 3; m.rod((x, -.6, 0), (x, 1.75, .16), .06, .05, 6 if not far else 4, WOODD)
+    if far < 2:
+        n = 46 if not far else 23
+        for k in range(n):
+            x = -L / 2 + L * (k + .5) / n; h = 1.55 + r.uniform(-.12, .10); c = hexed(mix('#a79d8d', '#7b7263', r.random())); w = .035 * (1 if not far else 1.8); m.quad((x - w, .08, 0), (x + w, .08, 0), (x + w, h, .14), (x - w, h, .14), c, both=True)
+    else: m.quad((-L / 2, .1, 0), (L / 2, .1, 0), (L / 2, 1.5, .14), (-L / 2, 1.5, .14), '#a39a8b', both=True)
+    for y in (.45, 1.2): m.rod((-L / 2, y, .03 + y * .09), (L / 2, y, .03 + y * .09), .012, .012, 3, STEEL)
+    return m
+
+
+def cairn(far):
+    m = M(61); r = np.random.default_rng(61); y, k = -.2, 0
+    while y < 1.75:
+        w = 1.25 * (1 - y / 2.3); n = max(1, round(w * 3.2)) if far < 2 else 1; h = r.uniform(.17, .28) * (1 if far < 2 else 2)
+        for i in range(n): a = i / n * 6.283 + k; d = w * .36 if n > 1 else 0; block(m, (math.cos(a) * d, y, math.sin(a) * d), (w * (.72 if n > 1 else 1), h * 1.1, w * (.6 if n > 1 else 1)), int(r.integers(1e6)), LIME, LIMED, yaw=-a + r.uniform(-.3, .3), rough=.12)
+        y += h; k += 1.1
+    return m
+
+
+def signpost(far):      # walkers' arrows on a chestnut post; the marks of the long path, white over red
+    m = M(71); m.rod((0, -.5, 0), (0, 2.5, 0), .075, .065, 8 if not far else 5, WOOD); m.lathe(0, 2.5, 0, [(.075, 0), (.005, .10)], 8, WOODD)
+    for y, sg, w, c in ((2.12, 1, 1.05, '#e9e4d6'), (1.80, -1, .92, '#e9e4d6'), (1.48, 1, .84, '#e9e4d6')):
+        x0, x1 = sg * .02, sg * w; P = [(x0, y, -.085), (x1, y, -.085), (x1 + sg * .13, y + .11, -.085), (x1, y + .22, -.085), (x0, y + .22, -.085)]; m.add(P, [(0, 0, -1)] * 5, rgb(c), [0, 1, 2, 0, 2, 3, 0, 3, 4] if sg < 0 else [0, 2, 1, 0, 3, 2, 0, 4, 3]); m.add([(p[0], p[1], -.05) for p in P], [(0, 0, 1)] * 5, rgb(WOOD), [0, 2, 1, 0, 3, 2, 0, 4, 3] if sg < 0 else [0, 1, 2, 0, 2, 3, 0, 3, 4])
+        if far < 2: m.box(sg * w * .45, y + .125, -.09, w * .62, .028, .006, '#3c4a40'); m.box(sg * w * .36, y + .06, -.09, w * .42, .022, .006, '#3c4a40')
+    m.box(0, 1.16, -.07, .13, .055, .02, '#f2f1ec'); m.box(0, 1.10, -.07, .13, .055, .02, RED); return m
+
+
+def truffle(far):      # under a downy oak: turned earth, a basket with a cloth, a short spade; its hunter stands by (people: life/scene-people.js)
+    m = M(81); r = np.random.default_rng(81)
+    for k in range(16 if far < 2 else 5): a, d = r.uniform(0, 6.283), r.uniform(0, .62); m.ball(math.cos(a) * d, .02, math.sin(a) * d, r.uniform(.08, .19), hexed(mix('#4b3626', '#6d5139', r.random())), 6, sy=.55)
+    m.lathe(1.05, 0, .25, [(.20, .02), (.27, .24), (.29, .26), (.25, .22), (.02, .16)], 12 if not far else 7, '#a9824e'); m.ring(1.05, .30, .25, .25, .018, 14 if not far else 8, '#8d6a3c', axis=(0, 0, 1), sides=4)
+    if far < 2: [m.ball(1.05 + dx, .20, .25 + dz, q, '#2b211a', 6, sy=.85) for dx, dz, q in ((-.08, .03, .065), (.06, -.05, .055), (.05, .08, .05), (-.02, -.09, .045))]; m.quad((.86, .27, .08), (1.18, .28, .06), (1.24, .20, .42), (.94, .22, .46), '#e9e2d2', both=True)
+    m.rod((-.55, .02, .35), (-.40, 1.02, .18), .018, .018, 6, WOOD); m.quad((-.64, -.05, .36), (-.48, -.05, .36), (-.47, .22, .32), (-.62, .22, .32), STEEL, both=True); return m
+
+
+def pack(m):
+    V, N, C = np.array(m.V), np.array(m.N, float), np.array(m.C); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; I = np.array(m.I); return {'position': b64(np.round(V[I] * SCALE).astype('<i2')), 'normal': b64(np.round(N[I] * 127).astype('i1')), 'color': b64(np.clip(C[I], 0, 255).astype('u1')), 'triangles': len(I) // 3}
+
+
+KIT = {'vx_tower': tower, 'vx_ledge': ledge, 'vx_ledgeb': lambda f: ledge(f, 8, 10, 2.5), 'vx_ledgec': lambda f: ledge(f, 13, 21, 5.2), 'vx_boulder': boulder, 'vx_fold': fold, 'vx_spring': spring, 'vx_timber': timber, 'vx_fence': fence, 'vx_cairn': cairn, 'vx_sign': signpost, 'vx_truffle': truffle}
+PEOPLE = {'vx_truffle': [[-.95, 0, .75, 150, 's']], 'vx_fold': [[1.6, 0, -4.4, 20, 's']]}
+
+if __name__ == '__main__':
+    A = {}
+    for k, f in KIT.items():
+        for l, tail in enumerate(('', '-lod1', '-lod2')): A[k + tail] = pack(f(l))
+        if k in PEOPLE: A[k]['people'] = PEOPLE[k]
+    p = os.path.join(ROOT, 'models', 'ventoux', 'mountain.json'); json.dump({'format': json.load(open(os.path.join(ROOT, 'models/southern/falls.json')))['format'], 'positionScale': SCALE, 'note': 'Mont Ventoux: the tower and what stands on the mountain — tools/ventoux/kit.py', 'assets': A}, open(p, 'w'), ensure_ascii=False, separators=(',', ':'))
+    import gzip; print(os.path.getsize(p) // 1024, 'kB,', len(gzip.compress(open(p, 'rb').read(), mtime=0)) // 1024, 'zipped', {k: v['triangles'] for k, v in A.items() if '-lod' not in k})
