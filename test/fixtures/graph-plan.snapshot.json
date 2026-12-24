@@ -1,22 +1,4 @@
 {
- "cny": {
-  "nodes": 249,
-  "trims": 387,
-  "plan": "f921f02f6dc71ba79b513570",
-  "curvePoints": "ade2e6fac81d2ad5cd80a9a2",
-  "curves": "a6abad6435f0d14de9b16a88",
-  "roadHash": "b97ee32b48ccfbb50d0959a1",
-  "roadProbes": "3c5223d4ceb1a86ec2d6163e"
- },
- "skan": {
-  "nodes": 319,
-  "trims": 503,
-  "plan": "9634ffb84bde812eada8884f",
-  "curvePoints": "a54bbc2cfed7db0ff1ec62e2",
-  "curves": "a9dbb963e8b529366b94e74d",
-  "roadHash": "42c248f3d8b58e5ed43de045",
-  "roadProbes": "15ef540223a37a4cfbaefabe"
- },
  "outwest": {
   "nodes": 268,
   "trims": 432,

@@ -11,7 +11,7 @@ import { makeProjection } from '../js/world/toolbox/core/geo.js';
 
 const R = (p) => new URL(`../${p}`, import.meta.url);
 const json = (p) => JSON.parse(readFileSync(R(p), 'utf8'));
-const GRAPH = ['cny', 'skan', 'outwest'], SCENES = ['alpedhuez', 'bigsur', 'goingtothesun', 'hetchhetchy', 'osnabrueck'];
+const GRAPH = ['outwest'], SCENES = ['alpedhuez', 'bigsur', 'goingtothesun', 'hetchhetchy', 'osnabrueck'];
 
 // the kits from disk (kit-loader.js fetches them)
 const realFetch = globalThis.fetch;
@@ -32,7 +32,7 @@ test('moments: along a line, back and forth or round; LOD bands; the time of day
 
 test('every moment\'s kit exists, in the kit file map-life loads for it', async () => {
   const specs = [...GRAPH.flatMap((id) => json(`routes/cities/${id}.json`).profile.moments || []), ...SCENES.flatMap((id) => json(`routes/scenes/${id}.json`).life?.movers || [])];
-  assert.ok(specs.length >= 15, `${specs.length} specs`);
+  assert.ok(specs.length >= 10, `${specs.length} specs`);
   const files = kitFilesFor(specs), kits = await loadKits(files);
   for (const s of specs) for (const k of [s.kit, ...(s.kits || []), ...(s.items || []).map((i) => i[0])].filter(Boolean)) {
     assert.ok(kitFileOf(k), k);

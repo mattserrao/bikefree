@@ -18,7 +18,7 @@ let docP = null;
 /** The General list, its targets in your units ([1.28.1] js/ach-units.js). */
 export const loadDoc = () => (docP ||= fetch('routes/general-achievements.json').then((r) => (r.ok ? r.json() : null)).catch(() => { docP = null; return null; })).then((d) => targetsIn(d, imperial()));
 let placeIndex = null;
-/** Ride name → place (a catalog route's id, a city's id): "CNY · Erie Canal Towpath" → cny. */
+/** Ride name → place (a catalog route's id, a city's id): "CNY · Erie Canal Towpath" (a map that is gone) → eriecanal. */
 async function places() {
   if (placeIndex) return placeIndex;
   const [parks, cities] = await Promise.all([fetch('routes/parks/index.json').then((r) => r.json()).catch(() => []), fetch('routes/cities/index.json').then((r) => r.json()).catch(() => ({ cities: [] }))]);
@@ -27,7 +27,7 @@ async function places() {
   placeIndex = (name) => {
     const n = String(name || '').replace(/^Demo · /, '').replace(' (built-in)', '');
     if (byName.has(n)) return byName.get(n);
-    const head = n.split(' · ')[0]; if (head === 'PGH' || head === 'Pittsburgh') return 'pghoakland'; if (head === 'NYC') return 'centralpark';   // [central park, 19 Dec 2026] rides on the old free-ride map count for the route that took its place
+    const head = n.split(' · ')[0]; if (head === 'PGH' || head === 'Pittsburgh') return 'pghoakland'; if (head === 'NYC') return 'centralpark'; if (head === 'CNY') return 'eriecanal'; if (head === 'SKAN') return 'skaneateles';   // [central park, 19 Dec 2026] rides on the old free-ride map count for the route that took its place
     return byCity.get(head) ?? byName.get(head) ?? null;
   };
   return placeIndex;

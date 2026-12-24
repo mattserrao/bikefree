@@ -4,7 +4,7 @@
  "counts": {
   "models": 4965,
   "textures": 57,
-  "kits": 376
+  "kits": 375
  },
  "models": [
   {
@@ -78143,15 +78143,6 @@
     "buildPghLandmarks"
    ],
    "desc": "PGH's other landmarks (user, 21 Nov: \"work through them all\"): the ones the Pittsburgh map never modelled, each",
-   "mapOwned": true
-  },
-  {
-   "module": "landmarks/skan-landmarks.js",
-   "folder": "landmarks",
-   "exports": [
-    "skanLandmarkModels"
-   ],
-   "desc": "SKAN's landmarks (user, 22 Nov: \"rework Skaneateles and Marcellus villages by adding landmarks and more real-world",
    "mapOwned": true
   },
   {

@@ -4149,6 +4149,11 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.81.0 — the CNY and Skaneateles free-ride maps are gone (branch `retire-ny-grids-test`, 24 Dec)
+- [x] Owner, 24 Dec: the routes Erie Canal and Skaneateles Lake take their place. Both maps, their 24 rides, segments, pictures and build steps are out; Côte des Brumes and Out West stay as they were
+- [x] Earned achievements stay with who earned them; old rides count for the new routes; a scenery choice or a tour stage on an old map opens the new route
+- [x] The Upstate NY tour: Towpath Time Trial, Erie Canal, Skaneateles Lake
+- [ ] Shared code only CNY used (the old-growth forest, its aqueduct and canal store models) goes with Out West, in one clean-up
 ## v1.80.0 — Erie Canal, first pass (branch `erie-canal-test`, 24 Dec)
 - [x] The route that takes the CNY grid map's place: 24.0 km in October colour from Camillus along the towpath, over the farm hills by Warners, past the Nine Mile Creek Aqueduct and up through Camillus Forest
 - [x] Toolbox: scene "streams" can be a canal (`levelM`, `mirror`, `leaves`, `roadKeepM`): level, still, dark water with leaves along its banks
