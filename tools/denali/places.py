@@ -48,6 +48,7 @@ def apply(S, api):
     # a park bus stopped for the white sheep, a ranger's truck where the bears are, and room for them beside the road
     S['lookouts'] += [{'atM': m, 'side': 'inland', 'widthM': 8, 'lengthM': n, 'style': 'gravel'} for m, n in ((12600, 36), (14150, 26))]; S['lookouts'].sort(key=lambda q: q['atM'])
     P += [put('dk_coach', 12604, 'left', 7.6, facing='along', clearM=3, keep=True), put('dk_truck', 14146, 'left', 7.4, facing='along', clearM=3, keep=True), put('dn_wayside', 14158, 'left', 9.4, clearM=2)]
+    P[:] = [q for q in P if not (q['asset'] == 'dk_truck' and q['atM'] == 7765)]      # (it hid the cabin)
     P[:] = [q for q in P if not (q['asset'] == 'dn_antlers' and 7700 < q['atM'] < 7860)]
     P[:] = [q for q in P if not (q['asset'] == 'dk_shelter' and q['atM'] > 26000) and not (q['asset'] == 'dk_stone' and abs(q['atM'] - 2330) < 6)]
     # a lay-by's gravel lies 60 cm over the ground the models are stood on: without this the buses had no wheels
