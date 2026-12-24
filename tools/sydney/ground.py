@@ -13,11 +13,15 @@ ST = [
     (214, 600, 6.2, 5.6, 'stone', 6.2, 4.6, 'lawn'),                 # Macquarie Street, the gardens on the left
     (600, 705, 6.2, 5.0, 'stone', 6.2, 4.6, 'lawn'),
     (705, 1112, 5.6, 4.6, 'stone', 5.6, 4.0, 'lawn'),                # behind the hospital, the Domain on the left
-    (1112, 1196, 5.6, 4.2, 'lawn', 5.6, 4.0, 'lawn'),
-    (1196, 2498, 4.7, 3.4, 'lawn', 't'),                             # the Domain, out
+    (1112, 1150, 5.6, 4.2, 'lawn', 5.6, 4.0, 'lawn'),
+    (1150, 1196, 5.6, .35, 'lawn', 5.6, .35, 'lawn'),                # (where the way home meets it: a kerb and grass, no pavement cut to a point)
+    (1196, 1232, 4.7, .35, 'lawn', 't'),
+    (1232, 2498, 4.7, 3.4, 'lawn', 't'),                             # the Domain, out
     (2498, 2622, 5.4, 4.0, 'lawn', 4.4, 0, 'none'),                  # round the Point
-    (2622, 3905, 4.7, 3.4, 'lawn', 't'),                             # the Domain, home
-    (3905, 3962, 5.6, 4.0, 'lawn', 5.6, 4.0, 'lawn'),
+    (2622, 3868, 4.7, 3.4, 'lawn', 't'),                             # the Domain, home
+    (3868, 3905, 4.7, .35, 'lawn', 't'),
+    (3905, 3934, 5.6, .35, 'lawn', 5.6, .35, 'lawn'),
+    (3934, 3962, 5.6, 4.0, 'lawn', 5.6, 4.0, 'lawn'),
     (3962, 4060, 6.0, 4.4, 'lawn', 6.0, 4.4, 'lawn'),                # Prince Albert Road
     (4060, 4150, 6.4, 5.0, 'lawn', 6.4, 6.0, 'lawn'),
     (4150, 4306, 6.4, 5.0, 'lawn', 6.4, 6.0, 'stone'),
@@ -29,11 +33,11 @@ ST = [
     (5905, 5950, 5.2, 3.6, 'stone', 5.2, 2.0, 'stone'),              # (here the way home leaves it)
     (5950, 6160, 5.2, 3.6, 'stone', 't'),
     (6160, 6726, 5.4, 2.6, 'lawn', 'b'),                             # up to the bridge
-    (6726, 7728, 4.7, 0, 'none', 'b'),
+    (6726, 7728, 4.7, .5, 'none', 'b'),
     (7728, 8232, 5.4, 1.2, 'none', 'b'),
     (8232, 8322, 5.4, 1.2, 'none', 5.6, 1.0, 'lawn'),                # the turn, round a lawn
     (8322, 8792, 5.4, 1.2, 'none', 'b'),
-    (8792, 9790, 4.7, 0, 'none', 'b'),
+    (8792, 9790, 4.7, .5, 'none', 'b'),
     (9790, 10352, 5.4, 2.6, 'lawn', 'b'),
     (10352, 10572, 5.2, 3.6, 'stone', 't'),
     (10572, 10625, 5.5, 4.0, 'stone', 5.5, 4.0, 'stone'),
@@ -42,7 +46,9 @@ ST = [
     (11440, 11752, 5.0, 3.0, 'stone', 5.0, 3.0, 'none'),
     (11752, 12196, 5.6, 4.0, 'stone', 5.6, 4.6, 'stone'),            # Walsh Bay
     (12196, 12640, 5.4, 3.4, 'lawn', 5.4, 5.2, 'none'),              # Dawes Point, under the bridge
-    (12640, 12846, 5.0, 3.6, 'stone', 5.0, 3.6, 'stone'),
+    (12640, 12688, 5.0, 3.6, 'stone', 5.0, 3.6, 'stone'),
+    (12688, 12730, 4.5, .5, 'stone', 5.0, 3.6, 'stone'),              # (the bridge's pier stands at the kerb)
+    (12730, 12846, 5.0, 3.6, 'stone', 5.0, 3.6, 'stone'),
     (12846, 13382, 4.6, 3.6, 'stone', 4.6, 3.6, 'stone'),            # George Street, The Rocks
     (13382, 13806, 6.4, 6.0, 'stone', 6.4, 6.4, 'stone'),            # Circular Quay
     (13806, 13868, 6.2, 5.6, 'lawn', 6.2, 5.6, 'stone'),
@@ -59,6 +65,11 @@ OLD = [
     (5062, 5187, 'R', 5.5, 4.4, ['market'], None),
     (5194, 5898, 'R', 5.5, 4.4, ['sandstone', 'victorian', 'palace', 'woolstore', 'cornerpub', 'bond', 'block70'], None),
     (5056, 5898, 'L', 5.5, 4.4, ['sandstone', 'victorian', 'palace', 'woolstore', 'cornerpub', 'bond', 'block70'], None),
+    (5900, 6148, 'R', 5.2, 3.6, ['sandstone', 'palace', 'bond', 'victorian', 'woolstore'], None),
+    (10362, 10562, 'R', 5.2, 3.6, ['palace', 'sandstone', 'victorian', 'cornerpub'], None),
+    (11446, 11604, 'L', 5.0, 3.0, ['terrasse', 'cottage', 'terrasse3', 'terrasse'], PAINTED),
+    (11446, 11598, 'R', 5.0, 3.0, ['cottage', 'terrasse', 'cornerpub', 'terrasse3'], PAINTED),
+    (11628, 11746, 'R', 5.0, 3.0, ['bond', 'gables', 'cottage', 'woolstore'], None),
     (10868, 11432, 'LR', 5.5, 3.8, ['terrasse', 'terrasse', 'terrasse3', 'cornerpub', 'cottage'], PAINTED),
     (11764, 12186, 'L', 5.6, 4.6, ['shed', 'gables', 'shed'], ['#e9e0cc', '#dfe3da', '#e6d8bc', '#d5ddd6']),
     (11764, 12190, 'R', 5.6, 4.0, ['bond', 'gables', 'woolstore', 'bond'], None),
@@ -93,14 +104,14 @@ def shut(s, sd):
 def stretches():
     out, stops = [], []
     for q in ST:
-        a, b = q[0], min(q[1], END); l = {'t': (4.4, 0, 'none'), 'b': (9.6, 0, 'none')}.get(q[5]) or q[5:8]
+        a, b = q[0], min(q[1], END); l = {'t': (5.3 if q[0] > 5000 and q[0] < 11000 else 4.4, 0, 'none'), 'b': (9.6, 0, 'none')}.get(q[5]) or q[5:8]
         marks = [a]; was = None
         for s in np.arange(a + .5, b, 1.0):
-            now = (shut(s, -1), shut(s, 1))
+            now = tuple(shut(s, sd) for sd in (-1, 1))
             if was is not None and now != was: marks.append(round(float(s) - .5, 1)); stops.append(marks[-1])
             was = now
         for u, v in zip(marks, marks[1:] + [b]):
-            m = (u + v) / 2; L, R = shut(m, -1), shut(m, 1)
+            m = (u + v) / 2; L, R = (shut(m, sd) for sd in (-1, 1))
             out.append(dict(fromM=u, toM=v, right=q[2], walkR=0 if R else q[3], beyondR='none' if R else q[4], left=l[0], walkL=0 if L else l[1], beyondL='none' if L else l[2]))
     return out, stops
 
@@ -110,7 +121,7 @@ def streets():
     J = json.load(open(os.path.join(C.ROOT, 'tools/sydney/junctions.json'))); out = []
     for q in sorted(J, key=lambda q: -q['L']):
         s, sd = round(q['s'] * RIDE, 1), q['side']
-        if q['s'] in SKIP or BRIDGED[0] < s < BRIDGED[1] or 12196 < s < 12640 or sd < 0 and shared(s) or shut(s, sd) or any(o['side'] == sd and abs(o['s'] - s) < 26 for o in out): continue
+        if q['s'] in SKIP or 11460 < s < 11520 and sd < 0 or 5900 < s < 5930 or BRIDGED[0] < s < BRIDGED[1] or 12196 < s < 12640 or sd < 0 and shared(s) or shut(s, sd) or any(o['side'] == sd and abs(o['s'] - s) < 26 for o in out): continue
         out.append({'s': s, 'side': sd, 'name': q['name'], 'hw': min(q['hw'], 5.2), 'L': q['L'], 'way': q['way'], **({'one': 1} if q['one'] else {}), 'cars': 1})
     return sorted(out, key=lambda q: q['s'])
 
@@ -137,8 +148,10 @@ def apply(S, api):
     # ("maxCutM" also keeps each cut near its own piece of road: without it a point's side runs on to the edge of the map, and the low quays took the ridge down to 5 m)
     T['openSides'] = [{'points': [[*M.ll(*M.at(s)), round(M.y(s), 2), round(float(sd * M.right(s)[0]), 3), round(float(-sd * M.right(s)[1]), 3)] for s in run], 'outM': w, 'slope': .05, 'maxCutM': 90} for run in ([s for s in ride if s < 6735], [s for s in ride if s > 9785]) for sd, w in ((1, 46), (-1, 44))]
     pv = lambda a, b, r=30, c='#a59e93', **o: {'fromM': a, 'toM': b, 'reachM': r, 'color': c, 'pattern': 'plain', 'cellM': 5, **o}
-    S['paving'] = [pv(0, 214), pv(214, 600), pv(700, 1112, 12), pv(4150, 4306, 13), pv(4640, 5905), pv(5905, 6160, 14), pv(10352, 11440), pv(11440, 11752, 9), pv(11752, 12196), pv(12196, 12640, 9), pv(12640, 13390), dict(pv(13390, 13806, 74), mesh=False), pv(13806, 14040, 26), dict(pv(14040, END + 9, 175), mesh=False)]
+    S['paving'] = [pv(0, 214, 62), pv(214, 600), pv(700, 1112, 12), pv(4150, 4306, 13), pv(4640, 5905), pv(5905, 6160, 14), pv(10352, 11440), pv(11440, 11752, 9), pv(11752, 12196), pv(12196, 12640, 9), pv(12640, 13390), dict(pv(13390, 13806, 74), mesh=False), pv(13806, 13850, 46), pv(13850, 14040, 26), dict(pv(14040, END + 9, 175), mesh=False)]
+    grass = lambda a, b, r: dict(pv(a, b, r, '#6f9142'), pattern='lawn')      # (lawn over the map's bare or cobbled ground)
     for q in S['paving']: q['mesh'] = False      # (the ground itself takes the colour, and the lamps' light: the mesh of flags over it stays dark at night)
+    S['paving'] += [grass(1112, 1212, 70), grass(3850, 3962, 60), grass(8206, 8332, 46), grass(9880, 10010, 34)]
     S['treeTileM'] = 640; from .sights import CLEAR; S['viewLanes'] = [*({'lat': la, 'lon': lo, 'widthM': r} for la, lo, r in CLEAR), {'fromM': 1850, 'toM': 3450, 'widthM': 13}, {'fromM': 12200, 'toM': 12620, 'widthM': 60}, {'fromM': 13350, 'toM': END, 'widthM': 70}]
     # ---- the old streets
     gaps = [[q['s'] - q['hw'] - 2.6, q['s'] + q['hw'] + 2.6, 'left' if q['side'] < 0 else 'right'] for q in A['streets']]; O = S['oldTown']; O['kit'] = ['models/town/town-rk.json', 'models/town/town-things.json']; O.update(reachM=520, thinShadow=True, seed=77, stretches=[])
@@ -157,5 +170,5 @@ def apply(S, api):
     drop = S['cityBlocks']['areas']; line = [(s, M.off(s, l)) for s in range(0, int(END), 6) for l in (-kerb(s, -1) * .8, 0, kerb(s, 1) * .9)]; P = np.array([p for _, p in line])
     for x, z, pts, r in C.houses(M):
         near = np.nonzero(np.hypot(P[:, 0] - x, P[:, 1] - z) < r + 4)[0]
-        hung = (lambda f: (11640 < f[0] < 11760 and 14 < f[1] < 92 or 11425 < f[0] < 11530 and 20 < f[1] < 40) and r > 20)(M.find(x, z))      # (houses on the lip of the cutting: their feet hung in the air)
+        hung = (lambda f: (11640 < f[0] < 11760 and 14 < f[1] < 92 or 11425 < f[0] < 11530 and 20 < f[1] < 40) and r > 20 or 11595 < f[0] < 11625 and f[1] < -60)(M.find(x, z))      # (houses on the lip of the cutting: their feet hung in the air)
         if (hung or any(C.inside(*P[i], pts) for i in near)) and (r < 75 or not any(a['pts'] == [] for a in drop)): drop.append({'pts': [M.ll(x + (a - x) * .7, z + (b - z) * .7)[:2] for a, b in pts] if hung else [M.ll(x + i, z + j)[:2] for i, j in ((-1.5, -1.5), (1.5, -1.5), (1.5, 1.5), (-1.5, 1.5))], 'drop': True}); print(f'  off the road: a house {r / 1.5:.0f} m wide by', [round(float(v)) for v in M.find(x, z)])

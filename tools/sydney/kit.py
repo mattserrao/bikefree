@@ -200,9 +200,73 @@ def wharf(far):      # a ferry wharf: a pontoon, a long curved roof on slim whit
     lx(m, -3.6, 3.6, 6.3, 7.5, -.5, -.25, '#2f6a4e'); [m.box(x, 6.62, -.55, .42, .55, .06, '#fff2d2', glow=.9) for x in np.arange(-2.6, 2.7, .74)]; return m
 
 
+def gallery(far):      # the art gallery in the Domain: long blind sandstone walls with bronze panels, a temple front of six columns up a broad flight of steps
+    m = M(8); lx(m, -34, 34, -5, 1.6, -.8, 30, DEEP); lx(m, -33, 33, 1.6, 13.2, 0, 30, SAND); lx(m, -33.6, 33.6, 11.4, 12.4, -.7, 30.6, PALE); lx(m, -33.2, 33.2, 13.2, 14.4, -.2, 30.2, PALE)
+    for s in (-1, 1):
+        for i in range(5): x = s * (12.4 + i * 4.6); lx(m, x - 1.9, x + 1.9, 4.6, 9.4, -.12, 0, PALE); lx(m, x - 1.5, x + 1.5, 5.0, 9.0, -.2, -.1, '#5c5a44'); lx(m, x - 2.3 - .22, x - 2.3 + .22, 1.6, 11.4, -.35, 0, PALE)
+        face(m, 0, 90 * -s, s * 33, 15, lambda: [lx(m, x - 1.6, x + 1.6, 4.6, 9.4, -.14, 0, PALE) for x in (-10, -5, 0, 5, 10)])
+    lx(m, -9.6, 9.6, -5, 1.6, -6.4, 0, DEEP)
+    for i in range(9): lx(m, -9.0, 9.0, -5, .17 * (i + 1), -6.4 - .4 * (9 - i), -6.3, PALE if i % 2 else '#cdb486')
+    for i in range(6): x = -8 + 3.2 * i; m.lathe(x, 1.6, -5.4, [(.95, 0), (.95, .3), (.78, .45), (.76, 3), (.64, 8.3), (.92, 8.6), (1.0, 9.0)], 14 if not far else 7, PALE)
+    lx(m, -9.6, 9.6, 10.6, 12.4, -6.3, 0, PALE); gable(m, -9.4, 9.4, 12.4, 3.6, -6.0, 6, SAND, SLATE, .5); lx(m, -10, 10, 12.3, 12.8, -6.7, -6.0, PALE)
+    pane(m, 0, 1.6, 3.2, 6.6, -.06, '#ffd694', .7); [pane(m, x, 1.6, 2.2, 5.2, -.06, '#ffd694', .6) for x in (-5.2, 5.2)]
+    flood(m, .05, .26, high=16); return m
+
+
+def observatory(far):      # the old observatory on its hill: two storeys of honey stone, a square tower with the time ball on its mast, two green domes
+    m = M(9); lx(m, -13, 13, -7, .5, -.4, 12.4, DEEP); lx(m, -12.6, 12.6, 0, 8.4, 0, 12, SAND); lx(m, -13, 13, 8.2, 8.9, -.4, 12.4, PALE); lx(m, -12.8, 12.8, 3.9, 4.3, -.2, 12.2, PALE); pyramid(m, 0, 8.9, 6, 25.6, 12.4, 2.6, 16, 3, SLATE)
+    def side(w, n):
+        for i in range(n):
+            x = -w / 2 + w * (i + .5) / n
+            for y, h in ((1.0, 2.6), (5.0, 2.5)): pane(m, x, y, 1.15, h, -.05, LITW, lit(i * 1.3 + y + w), arch=1); far or [lx(m, x + q * .75 - .12, x + q * .75 + .12, y, y + h * .8, -.16, 0, PALE) for q in (-1, 1)]; lx(m, x - .9, x + .9, y - .25, y, -.2, 0, PALE)
+    face(m, 0, 0, 0, 0, lambda: side(25, 7)); face(m, 0, 180, 0, 12, lambda: side(25, 7)); face(m, 0, 90, -12.6, 6, lambda: side(12, 3)); face(m, 0, -90, 12.6, 6, lambda: side(12, 3))
+    lx(m, -2.9, 2.9, 0, 17.6, -2.4, 3.4, SAND); [lx(m, -3.3, 3.3, y, y + .6, -2.8, 3.8, PALE) for y in (8.4, 12.6, 17.2)]
+    for q in range(4): face(m, 0, 90 * q, -math.sin(q * math.pi / 2) * 2.9, .5 - math.cos(q * math.pi / 2) * 2.9, lambda: [pane(m, 0, y, 1.3, 2.6, -.06, LITW, .7, arch=1) for y in (9.4, 13.6)])
+    pyramid(m, 0, 17.8, .5, 6.4, 6.4, 1.2, 1.4, 1.4, COPPER); m.lathe(0, 19, .5, [(.16, 0), (.09, 6.4)], 6, WHITE); m.ball(0, 22.4, .5, .85, '#e8b83a', 10, .5); m.rod((-1, 24, .5), (1, 24, .5), .06, .06, 4, WHITE)
+    for s, r in ((-1, 4.6), (1, 3.7)):
+        x = s * 16.2; m.lathe(x, -7, 6, [(r + .3, 0, DEEP), (r + .3, 7.4, DEEP), (r, 7.5, SAND), (r, 15.4, SAND), (r + .4, 15.7, PALE), (r + .4, 16.3, PALE), *((r * 1.02 * math.cos(a), 16.3 + r * math.sin(a), COPPER) for a in np.linspace(0, 1.52, 7))], 18 if not far else 9, SAND)
+        for i in range(6): k = len(m.V); pane(m, 0, 2.6, 1.1, 3.0, -r - .05, LITW, .75, arch=1); turn(m, k, i * 60 + 30, x, 0, 6)
+        n = len(m.V); lx(m, -.45, .45, 9.2, 9.2 + r * .9, -r * .86, -r * .2, '#ffe2a8'); turn(m, n, 35 * s, x, 0, 6)
+    flood(m, .1, .34, high=20); return m
+
+
+def rotunda(far):      # a park bandstand: eight slim posts, iron lace, an ogee roof, its lamps lit
+    m = M(10); m.lathe(0, -.6, 0, [(5.2, 0), (5.2, 1.5), (5.0, 1.6), (.02, 1.6)], 8, '#d8ccb0'); green = '#2f5a48'
+    for i in range(8):
+        a, b = i / 8 * 6.28318, (i + 1) / 8 * 6.28318; p, q = (math.cos(a) * 4.6, math.sin(a) * 4.6), (math.cos(b) * 4.6, math.sin(b) * 4.6); m.lathe(p[0], 1, p[1], [(.16, 0), (.09, .5), (.08, 3.4), (.17, 3.6)], 6, green)
+        if i != 6: [m.rod((p[0], y, p[1]), (q[0], y, q[1]), .04, .04, 4, green) for y in (1.25, 1.9)]; far or [m.rod((p[0] + (q[0] - p[0]) * t, 1.2, p[1] + (q[1] - p[1]) * t), (p[0] + (q[0] - p[0]) * t, 1.9, p[1] + (q[1] - p[1]) * t), .02, .02, 3, green) for t in np.arange(1, 9) / 9]
+        m.quad((p[0], 4.1, p[1]), (q[0], 4.1, q[1]), (q[0], 4.6, q[1]), (p[0], 4.6, p[1]), WHITE, both=True); m.ball((p[0] + q[0]) / 2, 4.0, (p[1] + q[1]) / 2, .14, '#fff0cf', 6, 1)
+    m.lathe(0, 4.55, 0, [(5.5, 0, '#8c3b32'), (5.5, .1, '#8c3b32'), (3.6, .9, '#8c3b32'), (2.0, 1.9, '#8c3b32'), (1.5, 2.8, '#8c3b32'), (1.4, 3.6, WHITE), (1.8, 3.7, '#8c3b32'), (.3, 4.8, '#8c3b32'), (.05, 6.2, GILT)], 16 if not far else 8, '#8c3b32'); m.lathe(0, 4.5, 0, [(5.4, 0), (.02, .3)], 8, '#f3e6c8', .5); return m
+
+
+def marquee(far):      # two white peaked tents with bunting between them, warm inside
+    m = M(11); W_ = '#f4f1e8'; cols = ('#c8402e', '#e8b83a', '#2f6fb0', '#3f8a5a')
+    for x in (-5.4, 5.4):
+        [m.rod((x + i * 3.6, 0, k * 2.8), (x + i * 3.6, 2.7, k * 2.8), .07, .07, 5, '#d8d4c8') for i in (-1, 1) for k in (-1, 1)]; R = [(3.7, 2.7), (2.0, 3.5), (.9, 4.6), (.1, 6.0)]
+        for (a, y), (b, z) in zip(R, R[1:]):
+            for i, k, j, l in ((-1, -1, 1, -1), (1, -1, 1, 1), (1, 1, -1, 1), (-1, 1, -1, -1)): e = .78; m.quad((x + i * a, y, k * a * e), (x + j * a, y, l * a * e), (x + j * b, z, l * b * e), (x + i * b, z, k * b * e), W_, both=True)
+        for i, k, j, l in ((-1, -1, 1, -1), (1, -1, 1, 1), (1, 1, -1, 1), (-1, 1, -1, -1)): m.quad((x + i * 3.7, 2.25, k * 2.9), (x + j * 3.7, 2.25, l * 2.9), (x + j * 3.7, 2.7, l * 2.9), (x + i * 3.7, 2.7, k * 2.9), W_, both=True)
+        m.quad((x - 3.6, 0, 2.8), (x + 3.6, 0, 2.8), (x + 3.6, 2.4, 2.8), (x - 3.6, 2.4, 2.8), '#fff0d0', both=True); lx(m, x - 2.8, x + 2.8, 0, .95, -1.2, -.5, '#8a5a3a'); lx(m, x - 2.9, x + 2.9, .95, 1.02, -1.35, -.4, '#e8dcc0'); m.ball(x, 2.5, 0, .22, '#ffe6b0', 7, 1); m.rod((x, 5.9, 0), (x, 7.0, 0), .03, .03, 4, '#d8d4c8'); m.quad((x, 6.5, 0), (x, 7.0, 0), (x + .9, 6.75, .1), (x + .9, 6.75, .1), cols[1 if x < 0 else 0], both=True)
+    n = 24 if not far else 12
+    for i in range(n): t = i / n; x = -9 + 18 * t; y = 3.4 - .7 * math.sin((t * 3 % 1) * math.pi); w = 18 / n * .8; m.quad((x, y, -3.1), (x + w, y, -3.1), (x + w / 2, y - .5, -3.1), (x + w / 2, y - .5, -3.1), cols[i % 4], both=True)
+    return m
+
+
+def quayw(far): return quay(far, 34)      # the same with a deep floor behind it, over a ragged shore
+def quay(far, D=11):      # 12 m of quay: the stone face in the water (z 0), its coping and rail, ten metres of flags behind
+    m = M(12); lx(m, -6, 6, -12, -.3, 0, 1.2, '#a89878'); lx(m, -6.02, 6.02, -.3, .12, -.25, .9, PALE); m.quad((-6.02, .1, .8), (6.02, .1, .8), (6.02, .06, D), (-6.02, .06, D), '#cdbf9f', both=True); lx(m, -6, 6, -4, .02, D - 1, D, '#b3a588')
+    if not far:
+        for y in (-1.4, -2.6, -3.8, -5.0): lx(m, -6, 6, y, y + .06, -.03, 0, '#8a7a5c')
+        for i, z in enumerate(np.arange(1.9, D - .1, 1.5)): lx(m, -6, 6, .085, .108 - .001 * i, z, z + .05, '#b0a282')
+    for x in (-5.9, -3.9, -1.9, .1, 2.1, 4.1): m.lathe(x, .1, .2, [(.1, 0), (.06, .15), (.05, 1.0), (.09, 1.05), (.02, 1.15)], 6 if not far else 4, IRON)
+    for y in (1.12, .8, .48): m.rod((-6, y, .2), (6, y, .2), .035, .035, 4, IRON)
+    return m
+
+
 def main():
     keep('sy_cathedral', cathedral, 2600, [60, '#ffd59a', 1.0]); keep('sy_steps', steps, 700, [20, '#ffdcae', .9]); keep('sy_fountain', fountain, 700, [18, '#cfeef0', .9]); keep('sy_townhall', townhall, 2200, [46, '#ffd59a', 1.0]); keep('sy_dome', dome, 2600, [30, '#ffd59a', .8]); keep('sy_cupola', cupola, 900)
     keep('sy_tower', tower, 7000); keep('sy_pier', pier, 1800, [40, '#ffcf8a', .7]); keep('sy_wharf', wharf, 1500, [26, '#fff0d0', .9])
+    keep('sy_gallery', gallery, 1300, [40, '#ffd59a', .7]); keep('sy_observatory', observatory, 2400, [30, '#ffd59a', .9]); keep('sy_rotunda', rotunda, 700, [14, '#ffdca8', .9]); keep('sy_marquee', marquee, 600, [12, '#ffe0b0', .7]); keep('sy_quay', quay, 1100); keep('sy_quayw', quayw, 1100)
     os.makedirs(P('models/sydney'), exist_ok=True); out = P('models/sydney/sights.json'); json.dump({'format': 'street-kit-2', 'note': 'Sydney, the landmarks: tools/sydney/kit.py', 'assets': L.ASSETS, 'glow': L.GLOW, 'reach': L.REACH, 'foot': L.FOOT}, open(out, 'w'), separators=(',', ':'))
     for n, q in L.ASSETS.items(): print(f'{n:15}', *[len(base64.b64decode(w['i'])) // 6 for w in q], 'triangles', len(gzip.compress(json.dumps(q).encode(), mtime=0)) // 1024, 'KB')
     from pack_kit import pack; pack(out)

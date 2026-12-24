@@ -11,7 +11,7 @@ QUAY = [-196, -150, -104, -58, -12]      # the ferry wharves' middles (x)
 QUAY_Z = 196
 
 _f = np.array(M.off(CATH['s'], CATH['lat'])); _n = np.array(CATH['look']) / np.hypot(*CATH['look'])
-CLEAR = [(*M.ll(*p)[:2], r) for p, r in ((_f + _n * 25, 34), (_f + _n * 62, 34), (_f - _n * 20, 34), (_f - _n * 70, 40), ((288, -274), 150), ((190, -110), 70), ((215, 0), 60), (M.off(4262, 36), 24))]      # no wild tree here: before the cathedral, round the Opera House and the finish
+CLEAR = [(*M.ll(*p)[:2], r) for p, r in ((_f + _n * 25, 34), (_f + _n * 62, 34), (_f - _n * 20, 34), (_f - _n * 70, 40), ((288, -274), 150), ((190, -110), 70), ((215, 0), 60), (M.off(4262, 36), 24), (M.off(1470, 37), 42), (M.off(3290, 18), 9), (M.off(1990, 17), 14), (M.off(9942, 33), 24), ((30, 270), 40), ((60, 60), 60), ((60, 160), 60))]      # no wild tree here: before the cathedral, round the Opera House and the finish
 
 
 def apply(S, api):
@@ -43,6 +43,20 @@ def apply(S, api):
     top = np.array([236, -168]); o = M.at(END) + M.dir(END - 4) * 12      # (two rows of lamps from the line to the foot of the great stairs)
     for i in range(1, 8):
         p = o + (top - o) * i / 8; w = np.array([-(top - o)[1], (top - o)[0]]) / np.hypot(*(top - o)); [put('sy_lamp', *(p + w * e), rot(*(top - o)), 5.75, END) for e in (-13, 13)]
+    # ---- the cove's edge from the first street to the great stairs: a straight quay in place of the ragged shore; no office between the last straight and the water
+    drop((4, -48), (115, -48), (115, 100), (92, 292), (4, 292))
+    drop((-580, 490), (-466, 490), (-466, 566), (-580, 566)); Q = [((-2, 210), 10.5), ((61, 210), 8.7), ((61, 60), 7.3), ((63, -12), 6.9), ((96, -66), 6.35), ((150, -128), 6.3), ((196, -186), 6.3), ((218, -222), 6.3)]
+    a, b = np.array([112., -86.]), np.array([228., -226.]); u = (b - a) / np.hypot(*(b - a)); w = np.array([-u[1], u[0]]); S['terrainBuild']['levels'].append([*M.ll(*(a + w * 16))[:2], round(math.degrees(math.atan2(u[0], -u[1])) % 360, 1), 180, 17, 5.4])      # (level under the quay's floor)
+    for (p, y0), (q, y1) in zip(Q, Q[1:]):
+        p, q = np.array(p, float), np.array(q, float); L_ = np.hypot(*(q - p)); n = max(1, round(L_ / 12)); u = (q - p) / L_; w = np.array([u[1], -u[0]]); w = w if w @ (np.array([-100, -100]) - p) > 0 else -w
+        for i in range(n):
+            t = (i + .5) / n; c = p + (q - p) * t; put('sy_quayw' if p[1] < 0 or p[0] < 0 else 'sy_quay', *c, rot(*w), y0 + (y1 - y0) * t, END, round(L_ / n / 12, 4) if L_ / n > 12 else 1)
+            if i % 2 == 0: put('sy_lamp', *(c - w * 1.6), rot(*u), y0 + (y1 - y0) * t + .1, END)
+    # ---- the Domain: the art gallery, white tents on the grass, a bandstand; the old observatory on its hill west of the bridge's road
+    f = lambda a, s, lat, y=None, k=1, turn=0: put(a, *M.off(s, lat), rot(*(-M.right(s) * (1 if lat > 0 else -1))) + turn, M.y(s) if y is None else y, s, k)
+    f('sy_gallery', 1470, 37, 21.6); CB['open'].append({'fromM': 1400, 'toM': 1560, 'side': 'right', 'outM': 130}); f('sy_rotunda', 3290, 18, 16.3, 1.1); [f('sy_marquee', s, 16.5, float(M.y(s)) - .35, 1.05) for s in (1960, 1990, 2020, 3130)]
+    f('sy_observatory', 9942, 33, 51.4, 1.1); o, u = M.off(9890, 33), M.dir(9942); S['terrainBuild']['levels'].append([*M.ll(*o)[:2], round(math.degrees(math.atan2(u[0], -u[1])) % 360, 1), 128, 24, 51.0]); CB['open'].append({'fromM': 9890, 'toM': 9990, 'side': 'right', 'outM': 70})
+    CB['sights'] += [dict(zip(('atM', 'lat', 'lon', 'halfDeg', 'underDeg'), (9700, *M.ll(*M.off(9942, 33))[:2], 4, 2)))]
     S['place'][:] = [p for p in S['place'] if p['asset'] in ('au_opera', 'au_bridge', 'au_brfence')]
     CB['sights'] += [dict(zip(('atM', 'lat', 'lon', 'halfDeg', 'underDeg'), (m, *M.ll(*p)[:2], h, u))) for m, p, h, u in ((3990, M.off(CATH['s'], CATH['lat']), 7, 3), (4760, M.off(TOWNHALL['s'], TOWNHALL['lat']), 7, 3), (14040, (288, -274), 9, 1.5), (14150, (288, -274), 12, 1.5))]
 
