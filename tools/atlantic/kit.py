@@ -50,7 +50,7 @@ def orca(lod):
 
 def eagle(lod):
     """A white-tailed eagle on a weathered post, hunched into the wind. Looks to −z."""
-    M = Mesh(); s = (12, 8, 5)[lod]; BR, HEAD, BILL = rgb('#5a4530'), rgb('#b7a280'), rgb('#e0b030'); M.rod((0, -.5, 0), (.05, 1.75, .02), .11, WOOD, s, .09); M.box((.04, 1.72, .02), (.26, .07, .22), WOOD2)
+    M = Mesh(); s = (12, 8, 5)[lod]; BR, HEAD, BILL = rgb('#75603f'), rgb('#d2c3a2'), rgb('#e8b830'); M.rod((0, -.5, 0), (.05, 1.75, .02), .11, WOOD, s, .09); M.box((.04, 1.72, .02), (.26, .07, .22), WOOD2)
     ball(M, (.04, 2.10, .05), (.21, .36, .24), BR, s); ball(M, (.04, 2.47, -.07), (.125, .14, .15), HEAD, s); M.rod((.04, 2.46, -.18), (.04, 2.40, -.33), .045, BILL, 5, .012)
     for sg in (-1, 1): ball(M, (.04 + sg * .19, 2.06, .10), (.075, .38, .22), mix(BR, rgb('#3a2c20'), .5), s); M.rod((.04 + sg * .08, 1.86, .0), (.04 + sg * .08, 1.75, -.02), .035, BILL, 4)
     M.box((.04, 1.72, .27), (.24, .34, .07), WHITE, 0, 0); return M

@@ -39,8 +39,11 @@ def apply(S, api):
     # racks of cod by the road, where the wind gets at them
     P += [put('at_rack', m + 16.4 * i, sd, l, facing='along', rot=90, clearM=9, unlessBuilt=6) for m, sd, l, k in ((1240, 'left', 15, 2), (3235, 'left', 15, 1), (6240, 'left', 15, 2), (8120, 'left', 15, 2), (9860, 'right', 14, 2), (11200, 'left', 16, 1), (13620, 'right', 15, 2), (15440, 'right', 14, 1), (17240, 'right', 15, 1), (22520, 'left', 15, 2)) for i in range(k)]
     P += [put('at_cairn', m, sd, l, clearM=3, scale=s) for m, sd, l, s in ((13030, 'left', 26, 1.3), (13900, 'left', 34, 1.5), (14560, 'left', 24, 1.2), (17480, 'left', 22, 1.3), (20180, 'left', 40, 1.6))]
+    # the first beach: boats drawn up on the sand across the road, a boathouse, cod in the wind behind them
+    P += [put('no_robat', m, 'right', l, facing='along', rot=r, clearM=3, unlessBuilt=2) for m, l, r in ((1668, 13, 70), (1674, 16, 82), (1681, 12.5, 64), (1716, 14, 105), (1723, 17.5, 96))] + [put('at_rack', m, 'right', l, facing='along', rot=78, clearM=8, unlessBuilt=5) for m, l in ((1692, 27), (1709, 30))] + [put('no_naustrad', 1752, 'right', 27, rot=20, clearM=9, unlessBuilt=6), put('no_naustrad', 1640, 'right', 30, rot=-24, clearM=9, unlessBuilt=6)]
+    P += [pinned('at_wornrockc', *W.at(m, r), strike(), yAbs=round(L.height(m, r) - .8, 2), scale=k) for m, r, k in ((1790, 19, .5), (1735, 40, .6), (1650, 15, .34))]
     # a sea eagle on its post, twice
-    P += [put('at_eagle', m, sd, l, rot=t, clearM=1.5, scale=1.35) for m, sd, l, t in ((14180, 'right', 7.6, 60), (18420, 'left', 7.2, -50))]
+    P += [put('at_eagle', m, sd, l, rot=t, clearM=1.5, scale=1.35) for m, sd, l, t in ((14180, 'right', 7.6, 25), (18420, 'left', 7.2, 0))]
     # out in the seas
     far = lambda m, r: dict(zip(('lat', 'lon'), W.at(m, r)))
     A += [dict(asset='at_boat', kind='boat', **far(m, r), headDeg=h, scale=1.25, heaveM=v, pitchDeg=11, rollDeg=9, everyS=5.4, goM=40, phase=f) for m, r, h, v, f in ((8650, -720, 255, 1.7, .1), (17420, -190, 262, 2, .4), (18760, 170, 70, 1.4, .8), (20060, 150, 80, 1.3, .55), (22980, -170, 240, 1.6, .25))]

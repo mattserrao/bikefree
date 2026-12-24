@@ -1,7 +1,7 @@
 """The great bent bridge: cast in one curve over open water (js/world/toolbox/structures/box-girder.js), what stood in front of its view gone, the camera's three looks at it."""
 from atlantic.ground import PIERS
 
-FROM, TO = 19392, 19778
+FROM, TO = 19390, 19780
 
 
 def apply(S, api):
