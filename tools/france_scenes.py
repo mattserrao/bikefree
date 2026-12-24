@@ -234,6 +234,9 @@ def ventoux():
     # [france finish, 19 Dec 2026] Bédoin, Sainte-Colombe and Saint-Estève in ochre under a morning sun
     old_town(S, [(10, 232), (3775, 3965), (5030, 5110), (5570, 5780)], region='provence', seed=21, sun=(27, 96), baked='morning', colours={'top': '#3578cc', 'horizon': '#cfdde2', 'sun': '#ffe0b0', 'hemiSky': '#e8ebec', 'hemiGround': '#a39a72'}, hemiI=1.6, sunI=3.1, exposure=1.08, saturation=1.0, air=.35, lines=True, bounce=.26,
              busy=[(10, 232), (3850, 3965)], grade={'saturation': 1.02, 'contrast': .08, 'warm': .12, 'lift': .012, 'sun': 1.14, 'sky': 1.02})
+    # [ventoux treatment, 23 Dec 2026] four woods, white stone, the tower: tools/ventoux/<part>.py
+    import ventoux as treatment
+    treatment.dress(S, dict(END=END, FIN=FIN, ESTEVE=ESTEVE, REYNARD=REYNARD, TEMPETES=TEMPETES, SAINTE=SAINTE, put=put, pinned=pinned, info=info, R=random.Random(1909), ROOT=I.ROOT))
     return S
 
 

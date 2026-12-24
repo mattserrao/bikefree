@@ -4,6 +4,7 @@
 // species.js and three in trees.js. Look at them: node tools/showcase/rshoot.mjs bigsur --line "t.jpg::redwood,saguaro::{}"
 import * as THREE from '../../vendor/three.js';
 import { GUM_KINDS, GUM_FORMS, GUM_BARK, GUM_CROWNS } from './gum-trees.js';
+import { PROVENCE_KINDS, PROVENCE_FORMS, PROVENCE_BARK, PROVENCE_CROWNS } from './provence-woods.js';
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = v3(0, 1, 0), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), GOLD = 2.39996;
 
@@ -128,3 +129,4 @@ export const FORMS = {
   },
 };
 Object.assign(KINDS, GUM_KINDS); Object.assign(FORMS, GUM_FORMS); Object.assign(BARK_MORE, GUM_BARK); Object.assign(CROWNS_MORE, GUM_CROWNS);   // (Australia's mountain trees, by name only: gum-trees.js)
+Object.assign(KINDS, PROVENCE_KINDS); Object.assign(FORMS, PROVENCE_FORMS); Object.assign(BARK_MORE, PROVENCE_BARK); Object.assign(CROWNS_MORE, PROVENCE_CROWNS);   // (a southern mountain's woods, by name only: provence-woods.js)
