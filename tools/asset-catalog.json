@@ -4,7 +4,7 @@
  "counts": {
   "models": 4730,
   "textures": 57,
-  "kits": 358
+  "kits": 360
  },
  "models": [
   {
@@ -71750,6 +71750,7 @@
     "js/world/toolbox/structures/houses/house-engine.js",
     "js/world/toolbox/structures/houses/house-plan.js",
     "js/world/toolbox/structures/mountain-road.js",
+    "js/world/toolbox/structures/open-gallery.js",
     "js/world/toolbox/structures/stadium.js",
     "js/world/toolbox/structures/strait-bridges.js",
     "js/world/toolbox/structures/utility-poles.js",
@@ -71798,6 +71799,7 @@
     "js/world/toolbox/structures/houses/house-engine.js",
     "js/world/toolbox/structures/houses/house-plan.js",
     "js/world/toolbox/structures/mountain-road.js",
+    "js/world/toolbox/structures/open-gallery.js",
     "js/world/toolbox/structures/stadium.js",
     "js/world/toolbox/structures/strait-bridges.js",
     "js/world/toolbox/structures/utility-poles.js",
@@ -72208,6 +72210,7 @@
     "js/world/toolbox/structures/hewn-tunnel.js",
     "js/world/toolbox/structures/houses/house-engine.js",
     "js/world/toolbox/structures/mountain-road.js",
+    "js/world/toolbox/structures/open-gallery.js",
     "js/world/toolbox/vegetation/desert-communities.js",
     "js/world/toolbox/vegetation/endless-trees.js",
     "js/world/toolbox/vegetation/forest.js",
@@ -72429,6 +72432,7 @@
     "js/world/toolbox/structures/hewn-tunnel.js",
     "js/world/toolbox/structures/houses/house-engine.js",
     "js/world/toolbox/structures/mountain-road.js",
+    "js/world/toolbox/structures/open-gallery.js",
     "js/world/toolbox/vegetation/desert-communities.js",
     "js/world/toolbox/vegetation/endless-trees.js",
     "js/world/toolbox/vegetation/forest.js",
@@ -72560,6 +72564,7 @@
     "js/world/graph/device.js",
     "js/world/stylized-terrain.js",
     "js/world/toolbox/atmosphere/post.js",
+    "js/world/toolbox/city/old-town.js",
     "js/world/toolbox/landscape/grass-cards.js",
     "js/world/toolbox/landscape/ground-cover.js",
     "js/world/toolbox/landscape/scrub.js",
@@ -72687,6 +72692,7 @@
     "js/world/graph/device.js",
     "js/world/stylized-terrain.js",
     "js/world/toolbox/atmosphere/post.js",
+    "js/world/toolbox/city/old-town.js",
     "js/world/toolbox/landscape/grass-cards.js",
     "js/world/toolbox/landscape/ground-cover.js",
     "js/world/toolbox/landscape/scrub.js",
@@ -76211,6 +76217,17 @@
    "mapOwned": false
   },
   {
+   "module": "roadside/snow-banks.js",
+   "folder": "roadside",
+   "exports": [
+    "crest",
+    "openAt",
+    "snowBanks"
+   ],
+   "desc": "What a snowplough leaves: one running bank along both sides of a country road, higher here and lower there, open where a house, a bridge or a gallery stands. [l",
+   "mapOwned": false
+  },
+  {
    "module": "roadside/street-furniture.js",
    "folder": "roadside",
    "exports": [
@@ -76590,6 +76607,17 @@
     "MountainRoad"
    ],
    "desc": "Toolbox: mountain road structures, turned on by a scene's \"mountainRoad\" block (old name \"glacier\").",
+   "mapOwned": false
+  },
+  {
+   "module": "structures/open-gallery.js",
+   "folder": "structures",
+   "exports": [
+    "roofAt",
+    "lampLight",
+    "openGallery"
+   ],
+   "desc": "An avalanche gallery open to the valley: a concrete roof over the road, the mountain's snow on it, pillars on the outer side and the view between them, warm lam",
    "mapOwned": false
   },
   {

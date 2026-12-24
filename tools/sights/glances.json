@@ -475,6 +475,19 @@
  ],
  "lofoten": [
   {
+   "name": "Hamnøy",
+   "fromM": 20130,
+   "toM": 20345,
+   "lat": 67.9563,
+   "lon": 13.0768,
+   "topM": -330,
+   "maxDeg": 27,
+   "backM": 3,
+   "clearM": 60,
+   "wideDeg": 6,
+   "easeM": 80
+  },
+  {
    "name": "Olstind",
    "fromM": 18640,
    "toM": 19060,

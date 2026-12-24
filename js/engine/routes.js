@@ -157,7 +157,8 @@ Object.assign(ENGINE_ROUTES.apostles, { green: .80, trees: { mulga0: 'pefko', mu
   ground: { wear: .4, steep0: .95, steep1: 1.5, turf: '#66713a', dry: '#8d8350', rock: '#a5834f', rock2: '#8e6a3e', soil: '#8b7558', gravel: '#a3937a', strata: { amount: .85, bedM: 9, colors: ['#a5895c', '#a87c44', '#7d5a36', '#c4a674'], dip: [.012, -.008] } },
   under: { grass: 1.1, tall: 1.1, shrub: 1, sage: .8, flower: .5, flowerC: ['#e8c63a', '#efe8d2', '#c98ab0'] } });
 // [lofoten treatment, 24 Dec 2026] Lofoten: soft snow up to a ploughed road (ground.js snowy)
-ENGINE_ROUTES.lofoten = { ...ENGINE_ROUTES.lofoten, road: { snowy: true }, ground: { snowy: {} } };
+ENGINE_ROUTES.lofoten = { ...ENGINE_ROUTES.lofoten, road: { snowy: true }, ground: { snowy: {} }, look: { aurora: [.85, 0] },
+  rideLook: [{ fromM: 19780, toM: 20130, look: { aurora: [1.9, 1], fill: 1.12, exp: 1.5 } }, { fromM: 20420, toM: 20950, look: { aurora: [.85, 0], fill: 1.5, exp: 1.6 } }, { fromM: 24000, toM: 24900, look: { aurora: [1.2, .3] } }] };
 // [flanders treatment, 24 Dec 2026] The Flemish Ardennes: river mist, a clear windy day on the hills, low gold over the Markt (ride-light.js); fields in a patchwork (land-fields.js); the banks of its sunken lanes are earth
 ENGINE_ROUTES.flanders = { ...ENGINE_ROUTES.flanders, green: .96, trees: { ash0: 'whiteash', ash1: 'beech', beech0: 'beech', beech1: 'tilleul', fieldmaple0: 'platane', fieldmaple1: 'tilleul', tilleul0: 'tilleul', eik0: 'carballo', eik1: 'carballo', hawthorn0: 'hawthorn', hawthorn1: 'hawthorn', knotwilg0: 'pollard', knotwilg1: 'pollard', walnut0: 'crabapple', walnut1: 'sakura' },
   look: { label: 'From river mist to evening gold', cleared: true, sun: [15, 152], sky: 'mid-fair', exp: .50, key: .172, haze: 1.7, sat: 1.04, con: 1.02, mist: 6, mistH: 28, fill: 1.55, clean: .55, veg: [1, .95, .92], lo: [.97, .99, 1.05], hi: [1.05, 1, .95] },
