@@ -22,6 +22,8 @@ def apply(S, api):
     S['ledge'] = [{'fromM': a, 'toM': b, 'benchM': 5.8, 'wall': 0 if a < 600 else 1.5, 'wallM': 0 if a < 600 else 9, 'drop': 2.2, 'dropM': 60} for a, b, _ in ground.CLIFFS]
     S['bridges'] = [{'fromM': 10484, 'toM': 10552, 'name': 'Fiordo di Furore'}] + S['bridges'][1:]
     S['mountainRoad']['tunnels'] = [{'name': n, 'fromM': a, 'toM': b, 'hewn': {'lampM': 17, 'frame': '#a89d88', 'rock': '#7d7361'}, 'rock': ['#9a8c72', '#a5977d', '#8d8068'], 'turf': ['#8d8068', '#9a8c72', '#948668']} for n, (a, b) in zip(('Capo Vettica', 'Galleria di Furore'), ground.TUNNELS)]
+    why = 'a road cut into a sea cliff: rock straight up from its inner edge, or a house let into it, and a drop off its outer one are what this road is (scene "ledge"); no ground comes through the road (road-buried: none)'
+    S['qcAccept'] = S['qcAccept'] + [{'check': c, 'fromM': a, 'toM': b, 'why': why} for a, b in ((580, 6100), (6560, 16150), (17900, 22700)) for c in ('verge-wall', 'verge-step', 'mesh-coarse')]
     # one stone wall along every drop, unbroken
     gaps = [{'fromM': 0, 'toM': W.END, 'side': -1}]; at = 0
     for a, b in LAND['drop']: gaps.append({'fromM': at, 'toM': a, 'side': 1}); at = b

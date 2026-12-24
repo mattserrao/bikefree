@@ -60,7 +60,7 @@ def shape(h0, la, lo, ms, K, ST):
         a, b = X(*W.at(mk, rk)); d = np.hypot(x - a, y - b); n = d < 90; h = np.where(n & (r > 9), np.maximum(h, W.ele(mk) + up - np.maximum(d - rad, 0) * (2.3 + .5 * noise(x, y, 11, 7))), h)
     # the fjord
     g = gorge(); from scipy.spatial import cKDTree; d, i = cKDTree(g[:, :2]).query(np.c_[x, y]); n = d < 170; t, hw, bed = g[i, 2], g[i, 3], g[i, 4]
-    wall = bed + np.maximum(d - hw * (1 + .10 * noise(x, y, 19, 2)), 0) * (3.0 + .7 * noise(x, y, 23, 6)); h = np.where(n & (t > -68), np.minimum(h, wall), h); up = S(110, 30, d) * S(10, 60, t) * S(330, 210, t) * S(hw + 8, hw + 34, d); h = h + up * 34      # (its walls stand higher than the survey has them)
+    wall = bed + np.maximum(d - hw * (1 + .10 * noise(x, y, 19, 2)), 0) * (2.1 + .4 * noise(x, y, 23, 6)); h = np.where(n & (t > -68), np.minimum(h, wall), h); up = S(110, 30, d) * S(10, 60, t) * S(330, 210, t) * S(hw + 8, hw + 34, d); h = h + up * 34      # (its walls stand higher than the survey has them)
     # lone humps between the road and the sea: down to the verge, falling gently
     for a, b, out in HUMPS: lat = r * side; on = S(a - 25, a + 15, m) * S(b + 25, b - 15, m) * S(6, 11, lat) * S(out + 40, out, lat); h = h + (np.minimum(h, road - .8 - .12 * np.maximum(lat - 8, 0)) - h) * on
     # the headlands over the tunnels
