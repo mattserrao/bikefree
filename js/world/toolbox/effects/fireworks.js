@@ -1,6 +1,8 @@
 // Fireworks over the roofs, when a ride or a race is finished. [pittsburgh showcase, second polish, 22 Dec 2026] (owner: "the great tree lights up with fireworks")
 //
 //   scene "fireworks": { "atM", "side", "lat": the square they are fired round, "reachM": how far the houses round it matter, "seconds": 26 }
+//                       [sydney treatment, 23 Dec 2026] "from": [[lat, lon, m above the sea], …]: they rise from these places (a bridge's arch, boats) in place of the roofs, "high": [60, 170] m over them, "sizeK": 3 (larger, for a far one);
+//                       "during": [fromM, toM]: also while the ride is on this stretch      F.risesFrom(places, cfg) · F.ride(s)
 //   const F = new Fireworks(parent, sites, { low, light, seconds })      sites: [{ x, z, y, r, pts }] the buildings round about, y their roofs      F.start() · F.tick(dt, camera, heightPx) · F.busy · F.dispose()
 //
 // Everything is worked out in the shader from when and where each shell burst: a slot a shell, the sparks' directions fixed at the start; a tick only writes a few numbers. Two draws, and none while nothing burns.
@@ -43,11 +45,16 @@ export class Fireworks {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aS', new THREE.BufferAttribute(A, 4)); const h = new THREE.BufferGeometry(), hp = new Float32Array(SLOTS * 3); for (let i = 0; i < SLOTS; i++) hp[i * 3] = i; h.setAttribute('position', new THREE.BufferAttribute(hp, 3));
     for (const [geo, m, n] of [[h, this.haze, 'Fireworks, their glow'], [g, this.sparks, 'Fireworks, sparks']]) { const q = new THREE.Points(geo, m); q.name = n; q.frustumCulled = false; q.renderOrder = 6; q.userData.bake = false; this.group.add(q); }
   }
-  start() { if (this.busy || !this.sites.length) return; this.busy = true; this.t = 0; this.i = 0; this.group.visible = true; for (const s of this.S) s.w = -99; }
+  /** [sydney treatment] The places they rise from, for a scene that names them. */
+  risesFrom(places, { high = [60, 170], sizeK = 3, during = null } = {}) { this.from = places; this.high = high; this.sizeK = sizeK; this.during = during; }
+  /** s: the rider's metre */
+  ride(s) { if (this.during && !this.busy && s >= this.during[0] && s < this.during[1]) this.start(); }
+  start() { if (this.busy || !this.sites.length && !this.from) return; this.busy = true; this.t = 0; this.i = 0; this.group.visible = true; for (const s of this.S) s.w = -99; }
   /** Can the eye see that spot over the roofs? */
   _clear(c, x, y, z) { const L = Math.hypot(x - c.x, z - c.z), n = Math.ceil(L / 5); for (let k = 2; k <= n; k++) { const t = k / n, X = c.x + (x - c.x) * t, Y = c.y + (y - c.y) * t, Z = c.z + (z - c.z) * t; for (const s of this.sites) if (Y < s.y + 2 && (s.x - X) ** 2 + (s.z - Z) ** 2 < s.r * s.r) { let i = false; const P = s.pts; for (let a = 0, b = P.length - 1; a < P.length; b = a++) { const p = P[a], q = P[b]; if ((p[1] > Z) !== (q[1] > Z) && X < (q[0] - p[0]) * (Z - p[1]) / (q[1] - p[1]) + p[0]) i = !i; } if (i) return false; } } return true; }
   /** A shell up over the roofs, to burst where the picture shows open sky. */
   _fire([, kind, a, b, size], camera) {
+    if (this.from) { const r = this.rand, q = this.from[Math.floor(r() * this.from.length)], up = this.high[0] + (this.high[1] - this.high[0]) * r(), i = this.next++ % SLOTS, R = size * this.sizeK; this.S[i].set(q.x + (r() - .5) * 50, q.y + up, q.z + (r() - .5) * 50, this.t + RISE); this.K[i].set(kind, R, LIFE[kind] * 1.25, up); for (const [C, k] of [[this.C1, a], [this.C2, b]]) { this._c.set(COL[k]); C[i].set(this._c.r, this._c.g, this._c.b); } this.F[i] = size / 180; return; }
     const r = this.rand, c = camera.position, v = this._v; let bx = 0, by = 0, bz = 0, bs = -1; for (let k = 0; k < 40 && bs < 3; k++) { const wide = .82 + k * .012, D = 85 + 80 * r(), sx = (r() * 2 - 1) * wide, sy = -.05 + r() * (.85 + k * .008); v.set(sx, sy, .5).unproject(camera).sub(c).normalize(); if (v.y < .1) continue; const x = c.x + v.x * D, y = c.y + v.y * D, z = c.z + v.z * D, q = Math.hypot(v.x, v.z) || 1, ox = -v.z / q * size * .55, oz = v.x / q * size * .55; const w = this._clear(c, x, y, z) ? 1 + this._clear(c, x + ox, y, z + oz) + this._clear(c, x - ox, y, z - oz) : 0; if (w > bs) { bs = w; bx = x; by = y; bz = z; } }
     const i = this.next++ % SLOTS; this.S[i].set(bx, by, bz, this.t + RISE); this.K[i].set(kind, size, LIFE[kind], Math.min(70, by - c.y)); for (const [C, k] of [[this.C1, a], [this.C2, b]]) { this._c.set(COL[k]); C[i].set(this._c.r, this._c.g, this._c.b); } this.F[i] = size / 28;
   }
