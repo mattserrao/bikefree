@@ -16,7 +16,7 @@ def cross(line, m, lats):
 def apply(S, api):
     put, up, dn, R, END, FIN, T0, T1 = (api[k] for k in ('put', 'up', 'dn', 'R', 'END', 'FIN', 'T0', 'T1')); P = S['place']; S['kits'] = S['kits'] + ['models/falls/bush.json', 'models/milford/road.json']; line = api['line']('milford')
     rv = json.load(open(os.path.join(HERE, 'rivers.json')))
-    S['streams'] = [{'name': f'{n} {i + 1}', 'path': p, 'widthM': {'Cleddau River': 17, 'Tūtoko River': 16, 'Cleddau River South Branch': 4.5}.get(n, 9), 'minRoadM': 13, 'belowRoadM': 3, 'color': SWIFT if 'Branch' in n else WATER, 'bank': '#5f6459', 'wild': .45} for n, L in rv.items() for i, p in enumerate(L) if (n, i) != ('Cleddau River South Branch', 0)]      # (not its springs above the boulders: a strip on a hillside)
+    S['streams'] = [{'name': f'{n} {i + 1}', 'path': p, 'widthM': {'Cleddau River': 17, 'Tūtoko River': 16, 'Cleddau River South Branch': 4.5}.get(n, 9), 'minRoadM': 13, 'belowRoadM': 3, 'color': SWIFT if 'Branch' in n else WATER, 'bank': '#5f6459' if n in ('Cleddau River', 'Tūtoko River') else False, 'wild': .45} for n, L in rv.items() for i, p in enumerate(L) if (n, i) != ('Cleddau River South Branch', 0)]      # (not its springs above the boulders: a strip on a hillside)
     # the side creek at The Chasm: from the fall beside the road, under its bridge, into the Cleddau
     S['streams'].append({'name': 'Chasm Creek', 'path': cross(line, 9524, (-34, -20, 0, 25, 70, 130, 200)), 'widthM': 6, 'minRoadM': 12, 'belowRoadM': 4, 'color': '#3f6a66', 'bank': False, 'wild': .8})
     S['streams'].append({'name': 'Little Creek', 'path': cross(line, 1832, (-110, -60, -25, 0, 25, 60, 120, 190)), 'widthM': 11, 'minRoadM': 12, 'belowRoadM': 3.2, 'color': '#3f6a66', 'bank': False, 'wild': .8})
