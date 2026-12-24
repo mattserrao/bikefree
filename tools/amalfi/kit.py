@@ -205,11 +205,17 @@ def bouganville(far):      # flowers that pour down the bank: 6 m of them, green
     return m
 
 
+def bandiere(far):      # a tall feather flag of the contest, blue and white, a wave on it
+    m = M(50); m.rod((0, -1, 0), (0, 4.6, 0), .045, .03, 6, '#d9dde0'); P = [(0, 1.2, .75), (0, 2.6, .95), (0, 3.8, .85), (0, 4.5, .35)]
+    for i, ((_, y0, w0), (_, y1, w1)) in enumerate(zip(P, P[1:])): b = .10 * (i + 1); m.quad((0, y0, 0), (.06 + b * .6, y0, w0), (.06 + b, y1, w1), (0, y1, 0), ('#1f5fa8', '#f3f3ee', '#1f5fa8')[i], both=True)
+    return m
+
+
 def pack(m):
     V, N, C = np.array(m.V), np.array(m.N, float), np.array(m.C); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; I = np.array(m.I); q = V[I] * SCALE; assert np.abs(q).max() < 32700; return {'position': b64(np.round(q).astype('<i2')), 'normal': b64(np.round(N[I] * 127).astype('i1')), 'color': b64(np.clip(C[I], 0, 255).astype('u1')), 'triangles': len(I) // 3}
 
 
-KIT = {'am_torre': torre, 'am_monazzeni_boathouse': monazzeni, 'am_trampolino_pier': trampolino, 'am_lido_beach': lido, 'am_limoni_stall': limoni, 'am_ceramiche': ceramiche, 'am_pergola': pergola, 'am_chiesa': chiesa, 'am_rufolo': rufolo, 'am_gig_boat': gig, 'am_sposi': sposi, 'am_villa': villa, 'am_villa_blu': lambda l: villa(l, ('#f7f3ea', '#eef0ee'), True, False, 2), 'am_villa_rosa': lambda l: villa(l, ('#e7b6a0', '#f0d2b4'), False, True, 5), 'am_villa_gialla': lambda l: villa(l, ('#f0cf8e', '#f6e6c0'), True, False, 4), 'am_villa_terra': lambda l: villa(l, ('#dd9a78', '#f3ead8'), False, True, 7), 'am_pino_tree': pino, 'am_bouganville': bouganville}
+KIT = {'am_torre': torre, 'am_monazzeni_boathouse': monazzeni, 'am_trampolino_pier': trampolino, 'am_lido_beach': lido, 'am_limoni_stall': limoni, 'am_ceramiche': ceramiche, 'am_pergola': pergola, 'am_chiesa': chiesa, 'am_rufolo': rufolo, 'am_gig_boat': gig, 'am_sposi': sposi, 'am_villa': villa, 'am_villa_blu': lambda l: villa(l, ('#f7f3ea', '#eef0ee'), True, False, 2), 'am_villa_rosa': lambda l: villa(l, ('#e7b6a0', '#f0d2b4'), False, True, 5), 'am_villa_gialla': lambda l: villa(l, ('#f0cf8e', '#f6e6c0'), True, False, 4), 'am_villa_terra': lambda l: villa(l, ('#dd9a78', '#f3ead8'), False, True, 7), 'am_pino_tree': pino, 'am_bandiere': bandiere, 'am_bouganville': bouganville}
 if __name__ == '__main__':
     import gzip; A = {}
     for k, f in KIT.items():

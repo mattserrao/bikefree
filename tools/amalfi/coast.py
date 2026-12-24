@@ -21,7 +21,7 @@ def apply(S, api):
     put, pinned = api['put'], api['pinned']; P = S['place']
     S['ledge'] = [{'fromM': a, 'toM': b, 'benchM': 5.8, 'wall': 0 if a < 600 else 1.5, 'wallM': 0 if a < 600 else 9, 'drop': 2.2, 'dropM': 60} for a, b, _ in ground.CLIFFS]
     S['bridges'] = [{'fromM': 10484, 'toM': 10552, 'name': 'Fiordo di Furore'}] + S['bridges'][1:]
-    S['mountainRoad']['tunnels'] = [{'name': n, 'fromM': a, 'toM': b, 'hewn': {'lampM': 17, 'frame': '#a89d88', 'rock': '#7d7361'}, 'rock': ['#9a8c72', '#a5977d', '#8d8068'], 'turf': ['#8d8068', '#9a8c72', '#948668']} for n, (a, b) in zip(('Capo Vettica', 'Galleria di Furore'), ground.TUNNELS)]
+    S['mountainRoad']['tunnels'] = [{'name': n, 'fromM': a, 'toM': b, 'hewn': {'lampM': 17, 'glow': .6, 'frame': '#a89d88', 'rock': '#7d7361'}, 'rock': ['#9a8c72', '#a5977d', '#8d8068'], 'turf': ['#8d8068', '#9a8c72', '#948668']} for n, (a, b) in zip(('Capo Vettica', 'Galleria di Furore'), ground.TUNNELS)]
     why = 'a road cut into a sea cliff: rock straight up from its inner edge, or a house let into it, and a drop off its outer one are what this road is (scene "ledge"); no ground comes through the road (road-buried: none)'
     S['qcAccept'] = S['qcAccept'] + [{'check': c, 'fromM': a, 'toM': b, 'why': why} for a, b in ((580, 6100), (6560, 16150), (17900, 22700)) for c in ('verge-wall', 'verge-step', 'mesh-coarse')]
     # one stone wall along every drop, unbroken
@@ -48,7 +48,8 @@ def apply(S, api):
     S['roadsidePeople'] = [{'atM': B, 'side': 'left', 'lat': [46, 58], 'alongM': 10, 'count': 34, 'pose': 'cheer', 'face': 'road', 'look': {'shorts': .9}, 'note': 'the beach of the fjord'}, {'atM': B, 'side': 'left', 'lat': [59, 70], 'alongM': 9, 'count': 16, 'pose': 'sit', 'face': 'road', 'note': 'behind them'},
                            {'atM': B - 14, 'side': 'left', 'lat': [4.5, 5.0], 'alongM': 10, 'count': 9, 'pose': 'cheer', 'face': 'away', 'roadYM': .12}, {'atM': B + 14, 'side': 'left', 'lat': [4.5, 5.0], 'alongM': 8, 'count': 7, 'pose': 'cheer', 'face': 'away', 'roadYM': .12},
                            {'atM': B, 'side': 'right', 'lat': [4.5, 5.0], 'alongM': 24, 'count': 16, 'pose': 'cheer', 'face': 'road', 'roadYM': .12}]
-    q = S['raceDay']['crowd'][1]; S['raceDay']['crowd'] = sorted([*S['raceDay']['crowd'], {**q, 'fromM': 10376, 'toM': 10466, 'perM': .5, 'flags': .4, 'name': 'Fiordo di Furore', 'sides': ['left']}], key=lambda c: c['fromM'])      # (flags and people announce it round the last bend)
+    S['roadsidePeople'] += [{'atM': m, 'side': 'left', 'lat': [4.7, 5.2], 'alongM': 11, 'count': 8, 'pose': 'cheer', 'face': 'road', 'roadYM': .06, 'note': 'they announce it round the last bend'} for m in (10388, 10412, 10436, 10460)]
+    P += [put('am_bandiere', m, 'left', 5.5, roadYM=0, keep=True, overRoad=True) for m in range(10372, 10476, 13)] + [put('am_bandiere', m, 'right', 5.6, roadYM=0, keep=True, overRoad=True) for m in range(10378, 10476, 13)]
     boat = lambda a, la, lo, hd, k=1., **o: {'asset': a, 'kind': 'boat', 'lat': round(la, 6), 'lon': round(lo, 6), 'headDeg': round(hd) % 360, 'heaveM': .14, 'pitchDeg': 1.6, 'rollDeg': 3, 'everyS': 4.8, 'phase': round((la * 9973 + lo * 7919) % 1, 2), 'scale': k, **o}
     S['afloat'] = [boat('it_gozzo', *spot(t, o), hd, 1.15) for t, o, hd in ((34, -5, 200), (36, 5, 160), (-14, -9, 20), (-34, 12, 320), (-52, -10, 60), (-66, 16, 10))] + [boat('it_gozzo', *W.at(m, r), hd, 1.25) for m, r, hd in ((640, 210, 90), (700, 240, 40), (760, 205, 300), (820, 250, 10), (880, 215, 200), (960, 190, 80), (1500, 120, 60), (2160, 150, 200), (8520, 100, 30), (8600, 130, 300), (11820, 110, 80))]
     # the regatta of the old republics off Amalfi: four gigs in a line, rowing east with the rider
