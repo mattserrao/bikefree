@@ -1,7 +1,7 @@
 """[ventoux treatment, 23 Dec 2026] Mont Ventoux's own parts, called at the end of ventoux() in tools/france_scenes.py: each file has apply(S, api). The engine's side is the "ventoux" line in js/engine/routes.js."""
 import importlib
 
-PARTS = ('ground', 'woods')
+PARTS = ('ground', 'woods', 'fields')
 
 
 def dress(S, api):
