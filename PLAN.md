@@ -4149,6 +4149,16 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.88.0 — Fitz Roy: the Pittsburgh treatment (branch `treat-chalten-test`, PR #331, 24 Dec)
+
+Out of the dark towards a wall that catches fire: dawn at the start, sun up at km 4, gold morning in El Chaltén. Review agent 20/30 before its fixes, self-scored 24/30 after them.
+
+- Fitz Roy, Cerro Torre and Poincenot are new granite spires (`models/chalten/`), about 6 km nearer, on land shaped to carry them; hills in the line of sight came down.
+- Events: Lago Viedma beside the road (km 3-5), an old ranch and a poplar avenue (5-8), two bridges and horses (8-11), a lagoon with flamingos (13), a wind-bent lenga wood (14.3-16.5), the river valley with a wooded gully (18) and a herder's hut (19.1); guanacos run along three times. El Chaltén has fronts, picket fences and climbers' camps.
+- Toolbox, off unless asked: `summitLight` (`js/engine/summit-light.js`, first light sliding down the peaks), `herdRun` (animals running beside the rider).
+- Cost over the same 37 pictures: 169 to 136 draws, 1.57 to 1.39 M triangles; worst measured place with shadows 239 draws, 2.3 M. About 0.8 MB more to download.
+- Left: Fitz Roy's top is a little rounded; `ride_check` calls km 17-21 one stretch without change (it counts a wood and lone bushes alike); frame rate, motion and a real phone not checked.
+
 ## v1.87.0 — the free-ride map Out West is gone (branch `retire-outwest-test`, 24 Dec)
 
 Kanab Canyon and Butte Valley took its place; Côte des Brumes is the only free-ride map left and is not changed.
