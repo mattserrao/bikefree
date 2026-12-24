@@ -4149,6 +4149,26 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.93.0 — Grossglockner: the Pittsburgh treatment (branch `treat-glockner-test`, PR #337, 24 Dec)
+
+From a shaded valley up into bright snow. The route's own parts are in `tools/glockner/`; the ride itself is not changed.
+
+- [x] Snow walls that look like cut snow: low at first, a white corridor about 7 m high at km 17.4–19.6, a snow blower at work in bend 13
+- [x] The Ferleiten toll gate as a proper place (km 7.0): gate, forecourt, inn
+- [x] All 14 bends numbered, each with something of its own; the Grossglockner raised above the ridge, in view for 29 % of the ride
+- [x] For any route, off unless asked: `mountainRoad.snowWalls`, `snowPlume`, `sunK` in a route's far land; `tools/road_rows.mjs` (the road in true metres)
+- [ ] Left: km 3–6 is the plainest stretch, km 14.5–15.5 bare pasture, plain gallery ends. Not checked: frame rate, motion, a real phone
+
+## v1.92.0 — Chapman's Peak: the Pittsburgh treatment (branch `treat-chapmans-test`, 24 Dec)
+
+The last hour of the day, from cliff to city: gold on the rock, the sun into the sea at Camps Bay, lamps along Sea Point. The route's own parts are in `tools/chapmans/`; the ride itself is not changed.
+
+- [x] Km 1.9–5.9: long layered beds of rock with the road cut into them, a new half-tunnel; Chapman's Peak a third taller, with three camera turns to it (km 0.8, 2.5, 10.6)
+- [x] Chapters for the middle: an old gun battery (km 8.15), the harbour close to the road, a wine farm (km 12.6), paddocks, boulder country, a whale that leaps close in (km 20.4)
+- [x] Camps Bay to Sea Point: sand, palms, garden walls, varied houses, shops, people; the finish looks at a lit stadium under Table Mountain
+- [x] For any route, off unless asked: `breach` (a whale that leaps and rests), `cityBlocks` kinds `cpt-*` and `cityBlocks.fromM`, `road.oneFromM` (one surface from that metre on)
+- [ ] Left: garden walls repeat at km 11.6–12.6, the peak stays beside or behind the rider for most of the ride. Not checked: frame rate, motion, a real phone
+
 ## v1.91.0 — Hunza: the Pittsburgh treatment (branch `treat-hunza-test`, PR #338, 24 Dec)
 
 An October afternoon on the Karakoram Highway that rides towards one skyline. Review agent 18/30 before its fixes, own score 25/30 after them.
