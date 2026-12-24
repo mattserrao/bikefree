@@ -115,9 +115,19 @@ def ledge(far, seed=3, L=15, top=3.6, green=.8, pale=LIME):
     return m
 
 
+def hull(m, at, size, seed, n, col):
+    """A stone: the skin round a cloud of points, flatter than wide."""
+    from scipy.spatial import ConvexHull
+    r = np.random.default_rng(seed); P = r.normal(size=(n, 3)); P /= np.linalg.norm(P, axis=1, keepdims=True); P = np.sign(P) * np.abs(P) ** .72 * r.uniform(.86, 1.05, (n, 1)) * np.array(size) / 2; c = P.mean(0)
+    for s in ConvexHull(P).simplices:
+        a, b, d = P[s]; q = np.cross(b - a, d - a); q /= np.linalg.norm(q) + 1e-9
+        if q @ (a - c) < 0: q = -q; b, d = d, b
+        m.add([p + at for p in (a, b, d)], [q] * 3, rgb(col) * (.80 + .16 * max(0, q[1]) + r.uniform(-.05, .05)), [0, 2, 1])
+
+
 def boulder(far, seed=11):
-    m = M(seed); r = np.random.default_rng(seed); block(m, (0, -.4, 0), (2.7, 2.2, 2.0), seed, LIME, LIMES, yaw=.3, rough=.15)
-    if far < 2: block(m, (1.9, -.3, -.5), (1.3, 1.1, 1.2), seed + 1, LIME, LIMED, yaw=.9, rough=.16); block(m, (-1.7, -.3, -.7), (.9, .75, .8), seed + 2, LIME, LIMED, yaw=2, rough=.18)
+    m = M(seed); n = (34, 20, 12)[far]; hull(m, (0, .55, 0), (2.9, 2.0, 2.2), seed, n, '#c9c2b2')
+    if far < 2: hull(m, (1.9, .15, -.6), (1.2, .9, 1.1), seed + 1, n // 2 + 4, '#c0b8a7'); hull(m, (-1.8, .1, -.7), (.9, .7, .8), seed + 2, n // 2 + 2, '#cfc8b8')
     return m
 
 

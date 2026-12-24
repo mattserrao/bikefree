@@ -25,8 +25,9 @@ const LATE = /* glsl */`
           s = mixS(s, q, keep); n = normalize(mix(n, bend(nW, q.n), keep)); km = max(km, pk); } }`;
 /** On the road's own edge: g its verge, e how far out. The same sum as the ground's beside it, so that no line shows where the one ends. */
 const VERGE = /* glsl */`
-      { vec4 nG = texture2D(uNoise, p / 61.); float wg = texture2D(uCover, fieldUV(p + (nG.rg - .5) * 17. + (texture2D(uNoise, p / 13.).ba - .5) * 5.)).r, pk = paleK(vW.y, nm, nG), off = 1. - vL.w, wk = smoothstep(.22, .55, wg + (nG.r - .5) * .3) * (1. - pk) * (1. - .45 * smoothstep(.50, .66, nG.g));
-        tf.n.xy *= .45; g = mixS(g, tf, (1. - pk) * off * smoothstep(3.25, 3.75, e + (nz.g - .5) * .8)); g = mixS(g, floorS(p, vW.y, nm, nG), wk * off * smoothstep(3.0, 3.45, e + (nz.g - .5) * .5));
+      { vec4 nG = texture2D(uNoise, p / 61.), cG = texture2D(uCover, fieldUV(p + (nG.rg - .5) * 17. + (texture2D(uNoise, p / 13.).ba - .5) * 5.)); float pk = paleK(vW.y, nm, nG), off = 1. - vL.w, wk = smoothstep(.22, .55, cG.r + (nG.r - .5) * .3) * (1. - pk) * (1. - .45 * smoothstep(.50, .66, nG.g)) * (1. - smoothstep(90., 260., far)), mead = smoothstep(.2, .35, cG.a) * (1. - smoothstep(.5, .62, cG.a));
+        Surf bk = tint(flatS(p, 2.4, 2.), 2., mix(cTurf, cDry, clamp(nb.r * 1.3 - .25 + (nm.r - .5) * .9 - (cG.g - .5) * .9, 0., 1.)), .55); bk.a *= (.72 + .55 * nG.r) * .92; float thin = smoothstep(.62, .30, uGreen + (nm.g - .5) * .9 + (nG.g - .5) * .5 + mead * .5 - cG.b * .4); Surf er = tint(flatS(p, 2.1, 7.), 7., cSoil * (.8 + .4 * nm.r), .7); bk = mixS(bk, er, smoothstep(.3, .7, thin + (er.h - bk.h) * .35)); bk = mixS(bk, floorS(p, vW.y, nm, nG), wk); bk.n.xy *= .6;
+        g = mixS(g, bk, (1. - pk) * off * smoothstep(3.10, 3.60, e + (nz.g - .5) * .7));
         g = mixS(g, rubbleS(p, cScree * .95, far), pk * off); }`;
 export const paleGround = (U) => (U.uPale ? { key: '-pale', pars: PARS, late: LATE, verge: VERGE } : { key: '', pars: '', late: '', verge: '' });
 

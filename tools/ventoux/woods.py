@@ -1,7 +1,7 @@
 """Four pure woods by height: oak, cedar, beech, black pine. The planter's names stay the pack's (roverella, afir, beech, blackpine), which the Classic world draws; the engine grows its own trees for them
 (js/engine/routes.js "ventoux", trees; js/engine/provence-woods.js)."""
 OAKS, CEDARS, BEECHES, PINES = ('roverella0', 'leccio0', 'roverella1', 'leccio1'), ('afir0', 'afir1', 'afir0'), ('beech0', 'beech1'), ('blackpine0', 'blackpine1')
-OAK_TOP, CEDAR_TOP, BEECH_TOP = 800, 1040, 1250      # metres above the sea: km 8.3, 10.8, 13.0
+OAK_TOP, CEDAR_TOP, BEECH_TOP = 800, 1040, 1290      # metres above the sea: km 8.3, 10.8, 13.1 (the slope above the road is higher than it)
 
 
 def loose(a, b, lo, hi, every, sp, gap=.12, **o): return {'fromM': a, 'toM': b, 'lateralM': lo, 'latToM': hi, 'everyM': every, 'species': list(sp), 'gap': gap, **o}
@@ -16,4 +16,6 @@ def apply(S, api):
     # beside the road: trees the rider passes close by, never in a line
     S['treeRows'] = S['treeRows'] + [
         loose(5980, 8250, 7.6, 17, 13, OAKS, .2), loose(8350, 10750, 9.2, 21, 17, CEDARS, .15), loose(10800, 12950, 7.4, 20, 12, BEECHES, .12),
-        loose(13000, REYNARD - 420, 7.8, 21, 15, PINES, .18)]
+        loose(13050, REYNARD - 420, 7.8, 21, 15, PINES, .18),
+        # cherry orchards in the valley, set out in rows
+        *({'fromM': a, 'toM': b, 'lateralM': 10, 'everyM': 6.5, 'rows': n, 'rowM': 6.5, 'sides': sd, 'species': ['cerisier0'], 'gap': .04} for a, b, sd, n in ((2455, 2600, 'left', 5), (2920, 3040, 'right', 4), (3330, 3400, 'right', 4), (4390, 4520, 'right', 5), (4800, 4900, 'left', 3)))]
