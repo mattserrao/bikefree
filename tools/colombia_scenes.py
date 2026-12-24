@@ -19,7 +19,7 @@ It stands on tools/andes_scenes.py (KM 18's and Pico de Águila's tropical scene
   npm run routes:build
 Distances (atM) are metres along the built GPX; places read off OSM (17 Dec 2026).
 """
-import copy, json, math, os, random, sys
+import copy, importlib, json, math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import andes_scenes as A
 import italy_scenes as I
@@ -142,7 +142,7 @@ def chicamocha():
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Late afternoon, long shadows', 'clouds': 'Cloud over the canyon', 'rain': 'A storm off the plateau'}}
     w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.2, 'warm': .4, 'pavedM': 7.0, 'centre': 1, 'edges': False, **o}
     S['road'] = {'markings': 'co', 'surface': 'worn', 'zones': [w(0, 1000, patches=.3, tone=1.2, edges=True), w(1000, 1200, patches=.3, tone=1.2), w(1200, PAN - 400, patches=.15), w(PAN - 400, PAN + 500, surface='fresh', tone=1.1, edges=True), w(PAN + 500, ARA, patches=.25), w(ARA, END, edges=True, patches=.35, tone=1.24, warm=.45, pavedM=6.4)], 'coPassing': [[18110, 19500], [21690, 23090]]}
-    S['groundMesh'].update(easeM=[7, 26]); S['switchbacks'] = True; S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .45, 'color': '#a88060', 'courses': True}
+    S['groundMesh'].update(easeM=[6, 15]); S['switchbacks'] = True; S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .45, 'color': '#a88060', 'courses': True}
     S['verge']['markers']['climbs'] = [{'name': 'Subida del Chicamocha', 'fromM': 1500, 'toM': PAN}]; S['verge']['debris'] = [{'fromM': 1500, 'toM': PAN - 400, 'density': .4}, {'fromM': PAN + 500, 'toM': 19900, 'density': .2}]
     S['mountainRoad'].update(guardwalls=[{'fromM': 1400, 'toM': 21390, 'style': 'wbeam', 'dropM': 3, 'openAtBuildingsM': 12, 'stones': ['#b08a6c', '#a47e60', '#bc9878']}], culverts={'fromM': 1500, 'toM': FIN - 400, 'minDepthM': 2.5, 'maxCount': 18}, chevrons={'fromM': 1300, 'chevronDeg': 60})
     S['poles'] = {'side': 'left', 'spacingM': 48, 'lateralM': 7.2}; S['bridges'] = []
@@ -175,6 +175,9 @@ def chicamocha():
     # [colombia finish] Pescadero and Aratoca, the white and green towns of Santander, over stone
     I.old_town(S, [(540, 860), (25890, 26940)], seed=12, sun=(20, 250), baked='golden', region='santander', colours={'top': '#3a72b4', 'horizon': '#d9cdb8', 'sun': '#ffcf94', 'hemiSky': '#ebe2d4', 'hemiGround': '#a88464'}, hemiI=1.6, sunI=3.2, exposure=1.1, saturation=.94, air=.5,
                lines=True, busy=[(580, 820), (25900, 26070), (26600, 26940)], grade={'saturation': .98, 'contrast': .09, 'warm': .08, 'lift': .015, 'sun': 1.14, 'sky': 1.02})
+    # [chicamocha treatment, 24 Dec 2026] each part of the ride has a file of its own (tools/chicamocha/<part>.py: apply(S, api)); the canyon's ground: tools/chicamocha/ground.py
+    api = dict(END=END, FIN=FIN, put=put, pinned=pinned, row=N.row, up=up, dn=dn, rows=rows, R=random.Random(1724), PES=PES, PAN=PAN, MIR=MIR, PIC=PIC, POR=POR, TER=TER, ARA=ARA)
+    for part in ('canyon', 'climb', 'towns'): importlib.import_module(f'chicamocha.{part}').apply(S, api)
     S['preview'] = {'positionM': 11940, 'camera': 'chase'}; return S
 
 

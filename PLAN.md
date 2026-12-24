@@ -4149,6 +4149,13 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.74.0 — Chicamocha, the Pittsburgh treatment (branch `treat-chicamocha-test`, 24 Dec)
+- **The ride:** the canyon larger than life: deep, sharp red beds of rock, a green river with rafts, seen from the bridge, the gorge, the rim and the great canyon (km 16.7–17.3), in low late-afternoon light. Pillars, goats, a hermitage, a rock gate and a look-out with letters at km 7–15; condors and paragliders at km 17–19; the cable car ahead at km 5.2; farms on the plateau; daily life in Pescadero and Aratoca; the church at the finish.
+- **Faults gone:** 308 map houses that hung on steep ground, bare walls at the ends of the streets, empty paving in the old street, poles and lamps in front of the views.
+- **How:** `tools/chicamocha/` (ground, canyon, climb, towns, kit; called by `chicamocha()` in `tools/colombia_scenes.py`), models `models/chicamocha/canyon.json`, the river's line `tools/sources/chicamocha-river.json`.
+- **New, off unless asked:** `gorgeRiver`, `glances[].liftM` and `downDeg`, `cables.cabinK`, `strata.scree` in `js/engine/routes.js`.
+- **Left:** no side road leads anywhere; km 20–25 is plain between the farms; four of 13 measured places at 310–358 draws with shadows (limit 300); phones show a double yellow line; frame rate, motion and a real phone not checked. Review 16/30 before its fixes, self-scored 23/30 after.
+
 ## v1.73.0 — Torres del Paine, the Pittsburgh treatment (branch `treat-paine-test`, 24 Dec)
 - [x] The Towers and Horns rebuilt as blunt granite pillars and the ridge that hid the Towers lowered; the black patches (holes in the old mountain) gone; sunrise all the way (`tools/paine/`, `models/paine/`)
 - [x] Km 4–18 as dry steppe with wind-bent trees, ranch gates, a puma and a watering place; gusts on Lake Nordenskjöld at km 19–22; the inn on Lake Pehoé moved into view; a finish camera that looks back at the mountains

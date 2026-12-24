@@ -3,8 +3,7 @@
 # and the stadiums' staleness checks).
 # Wave 3: the map tools' Python packages (tools/requirements.txt, pinned, Python 3.13 as the maps were built with) are
 # installed, so the Python unit tests that need numpy / scipy / Pillow run here instead of skipping (~5 s from the
-# pip cache). The browser tests (test/tools-guard.test.mjs: a real guard record) run where Chrome is installed —
-# ubuntu-latest has it; BF_SKIP_BROWSER=1 turns them off.
+# pip cache). No test starts a browser: the one that did (a real guard record) was removed on 24 Dec 2026.
 name: test
 on:
   push:
