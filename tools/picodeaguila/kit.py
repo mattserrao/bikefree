@@ -261,7 +261,7 @@ def mural(kind):
             for i in range(9): x, y = -2.9 + i * .72, 1.75 + .55 * math.sin(i * 2.3); disc(x, y, .20, .06, ('#c8322a', '#d8522c', '#7a1f1c')[i % 3]); disc(x + .22, y + .24, .24, .055, '#2f5a2c', .5)
     return f
 def roadstone(m):      # the summit's stone, its height cut in it
-    m.rock(0, -.6, 0, 1.55, 2.6, .55, ROCK2, 3); m.box(0, .62, -.50, 1.9, .86, .5, '#e9e2cf'); m.words('1662 m', 1.07, .40, 1.6, '#1f4a34', z=.765, both=False)
+    m.rock(0, -.6, 0, 1.55, 2.6, .55, ROCK2, 3); m.box(0, .62, -.50, 1.9, .86, .5, '#e9e2cf'); m.words('1662 m', 1.07, .40, 1.6, '#1f4a34', z=.82, both=False)
 
 
 KIT = {'pa_aguila': eagle, 'pa_arco_cima': arch('PICO DE ÁGUILA', '1662 METROS'), 'pa_arco_pance': arch('PANCE', 'TIERRA DE RÍOS', board='#1f4f86'), 'pa_arco_salida': arch('DOMINGO DE RÍO', 'CALI – PICO DE ÁGUILA', board='#a8322a'),
