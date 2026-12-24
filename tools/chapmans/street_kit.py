@@ -97,6 +97,19 @@ def bus(far):      # an open-topped red sightseeing bus
     return m
 
 
+@thing('cp_bowl', 1800, 1)
+def bowl(far):      # the lit stadium under the mountain: an oval bowl of pale cloth in tall panels, glowing from within, a dark ring of roof, its lamps; 230 x 190 m
+    m = M(33); n = (64, 40, 24)[min(far, 2)]; RX, RZ = 115, 95; pt = lambda a, k, y: (math.cos(a) * RX * k, y, math.sin(a) * RZ * k)
+    rows = [(.955, 0, '#d98f4a', .75), (.965, 7, '#f3c98c', .95), (1.0, 17, '#ffe6bd', .85), (1.015, 27, '#fff1d8', .62), (.985, 36, '#f4e6d2', .40)]
+    for i in range(n):
+        a, b = 6.28319 * i / n, 6.28319 * (i + 1) / n; g = .012 if far < 2 else 0
+        for (k0, y0, c, w), (k1, y1, _, _2) in zip(rows, rows[1:]): m.quad(pt(a + g, k0, y0), pt(b - g, k0, y0), pt(b - g, k1, y1), pt(a + g, k1, y1), c, glow=w * (1 if i % 2 else .86), both=True)
+        m.quad(pt(a, .94, 0), pt(b, .94, 0), pt(b, .97, 36), pt(a, .97, 36), '#8a6a4a', both=True)
+        m.quad(pt(a, .985, 36), pt(b, .985, 36), pt(b, .60, 41), pt(a, .60, 41), '#cfd3d6', both=True); m.quad(pt(a, .60, 41), pt(b, .60, 41), pt(b, .60, 38), pt(a, .60, 38), '#fff6e0', glow=1, both=True)
+        if i % 2 == 0: p = pt(a, 1.05, -1); m.box(p[0], -1, p[2], 1.2, 9, 1.2, '#e9e2d2')
+    return m
+
+
 @thing('cp_tub', 140, 1.9)
 def tub(far):      # a long white planter across the pavement's first end: flowers over a stone rim
     m = M(31); r = m.R; m.box(0, -1.2, 0, 3.7, 1.85, 1.15, '#eee8da'); m.box(0, .62, 0, 3.9, .14, 1.35, '#cfc5b2'); n = (22, 11, 6)[min(far, 2)]

@@ -61,9 +61,9 @@ def apply(S, api):
     for a, b, sd, gap in ((22970, 23950, -1, 4), (22970, 23950, 1, 6), (27990, 29840, 1, 13), (27990, 29840, -1, 15)):
         s = a + 4
         while s < b:
-            if free(s, sd, 2.7) and not packed(s): it(R.choice(('hatch', 'sedan', 'suv')), s, sd, kerb(s, sd) - .98, 2.5, face='along', rot=(0 if sd < 0 else 180) + R.uniform(-1.5, 1.5), paint=R.choice(paint)); s += 5.2 + gap * R.random() ** 1.8
+            if free(s, sd, 2.7) and not packed(s): it(R.choice(('hatch', 'sedan', 'suv')), s, sd, kerb(s, sd) - .98, 2.5, face='along', rot=(180 if sd < 0 else 0) + R.uniform(-1.5, 1.5), paint=R.choice(paint)); s += 5.2 + gap * R.random() ** 1.8
             else: s += 2
-    for s, sd in ((23260, 1), (28640, -1)): near('cp_bus', s, sd, kerb(s, sd) - 1.35, 6, face='along', rot=0 if sd < 0 else 180); near('cp_stop', s + 11, sd, kerb(s, sd) + 1.7, 2.4)
+    for s, sd in ((23260, 1), (28640, -1)): near('cp_bus', s, sd, kerb(s, sd) - 1.35, 6, face='along', rot=180 if sd < 0 else 0); near('cp_stop', s + 11, sd, kerb(s, sd) + 1.7, 2.4)
     # ---- small things
     def ev(a, b, things, sd, off, step, r=1.1):
         s, k = a + 3, R.randrange(len(things))
@@ -92,6 +92,9 @@ def apply(S, api):
         la, lo = M.ll(float(o[0] + u[0] * f + n[0] * l), float(o[1] + u[1] * f + n[1] * l))[:2]; P.append({'asset': 'za_palmrock', 'lat': la, 'lon': lo, 'rot': R.randrange(360), 'pinned': True, 'overRoad': True, 'scale': k, 'keep': True})
     for i, (f, l) in enumerate(((14, -13), (18, 15), (38, -15), (44, 22), (36, -26), (70, -22), (76, 26), (20, 27), (104, -30), (110, 33))):
         q = o + u * f + n * l; items.append({'asset': ('cp_bed0', 'cp_bed1', 'cp_lamp', 'cp_lamp', 'cp_bed2', 'cp_lamp', 'cp_lamp', 'cp_bed1', 'cp_bed0', 'cp_bed2')[i], 'atM': round(END - 4, 1), 'side': 'right', 'lat': 20, 'r': .1, 'xz': [round(float(q[0]), 2), round(float(q[1]), 2)], 'yaw': R.randrange(360), 'foot': False})
+    q = o + u * 560 + n * 26; items.append({'asset': 'cp_bowl', 'atM': round(END - 4, 1), 'side': 'right', 'lat': 20, 'r': .1, 'xz': [round(float(q[0]), 2), round(float(q[1]), 2)], 'yaw': 20, 'foot': False})
+    for l, f in ((-9.2, -.6), (5.1, .3)): p = o + u * f + n * l; items.append({'asset': 'cp_tub', 'atM': round(END - 4, 1), 'side': 'right', 'lat': 20, 'r': .1, 'xz': [round(float(p[0]), 2), round(float(p[1]), 2)], 'yaw': round(math.degrees(math.atan2(-float(n[1]), float(n[0]))), 1), 'foot': False})      # (the pavements' ends)
+    la, lo = M.ll(float(q[0]), float(q[1]))[:2]; S['places']['none'].append([round(la, 6), round(lo, 6), 165]); P[:] = [q for q in P if q['asset'] != 'za_stadion']
     # ---- people
     look = {'hairs': [0, 0, 1, 1, 2], 'jackets': 0, 'sleeves': .15, 'shorts': .55, 'skirts': .3, 'caps': .3, 'packs': .08, 'hoodies': .04, 'shirts': ['#f7f3e8', '#e2849a', '#f2b92e', '#2f6f9a', '#1f7a4c', '#ffffff', '#e2433a', '#7fc4c9']}
     from old_town import cut
@@ -99,8 +102,10 @@ def apply(S, api):
     zones = [Zn(22970, 23950, 13, (1.0, 3.9), side='right'), Zn(22970, 23950, 10, (1.0, 4.2), side='left', jog=1), Zn(22990, 23940, 15, (9, 38), side='left'), Zn(23400, 23430, 24, (22, 31), side='left', jog=20), Zn(23990, 26870, 2.6, (.6, 1.6)), Zn(26890, 27970, 7, (.8, 2.5)), Zn(27990, 29890, 13, (1.0, 5.4), side='left', jog=3), Zn(27990, 29890, 6, (8, 15), side='left'), Zn(27990, 29890, 6, (.9, 3.1), side='right'), Zn(29910, 30300, 6, (.8, 3.4))]
     S['streetPeople'] = {'seed': 57, 'smooth': 1, 'look': look, 'zones': [{**z, 'fromM': round(u, 1), 'toM': round(v, 1), 'side': name[sd]} for z in zones for sd in ((1, -1) if 'side' not in z else (1,) if z['side'] == 'right' else (-1,)) for u, v in cut(z['fromM'], z['toM'], sorted((q['s'] - q['hw'] - 1.5, q['s'] + q['hw'] + 1.5) for q in street if q['side'] == sd)) if v - u > 9]}
     grp = lambda m, sd, lat, n, pose='mixed', face='away', **o: {'atM': m, 'side': name[sd], 'lat': lat, 'count': n, 'pose': pose, 'face': face, **o}
-    S['roadsidePeople'] = [grp(4400, -1, [7, 11], 8), grp(8455, 1, [6.5, 9], 4, face='around'), grp(16400, -1, [4.9, 5.6], 5, alongM=7), grp(17850, -1, [7, 11], 7), grp(18990, 1, [7, 10], 5, face='around'), grp(20470, -1, [4.8, 5.8], 9, 'cheer', alongM=9), grp(21400, -1, [4.9, 5.6], 4)]
+    S['roadsidePeople'] = [grp(4400, -1, [7, 11], 8), grp(8455, 1, [6.5, 9], 4, face='around'), grp(11720, 1, [5.2, 6.4], 5, 'cheer'), grp(12240, -1, [5.2, 6.4], 4), grp(12815, -1, [5.0, 6.0], 6, 'cheer'), grp(13330, 1, [5.2, 6.4], 5), grp(13760, -1, [5.2, 6.4], 4, 'cheer'), grp(16400, -1, [4.9, 5.6], 5, alongM=7), grp(17850, -1, [7, 11], 7), grp(18990, 1, [7, 10], 5, face='around'), grp(20470, -1, [4.8, 5.8], 9, 'cheer', alongM=9), grp(21400, -1, [4.9, 5.6], 4)]
+    for q in S['raceDay']['barriers']: q['toM'] = 30401 if q['toM'] == 30410 else q['toM']
     S['visitors'] = {**S['visitors'], 'spots': []}
     for q in S['raceDay']['crowd']:
+        if q['toM'] == 30410: q['toM'] = 30401
         if q['fromM'] > 22000 or q['fromM'] < 200: q['perM'] = round(q['perM'] * .72, 2)
     for i, m in enumerate((8380, 8440)): P.append({'asset': 'za_bobbejaan', 'atM': m, 'side': 'left', 'lateralM': 6.6, 'clearM': 2, 'keep': True, 'scale': 1.3})

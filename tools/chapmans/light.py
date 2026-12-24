@@ -3,7 +3,7 @@
 
 def apply(S, api):
     M, END = api['M'], api['END']; CB = S['cityBlocks']; at = lambda s, l: dict(zip(('lat', 'lon'), M.spot(s, l)))
-    CB.update(live=True, dusk=.3, streetLight=1, nightGlow=.42, lightHighM=[0, 90], treeLight=.6, litK=1.35, roadFill={'min': .3, 'r': 13, 'color': '#ffd2a2'})
+    CB.update(live=True, dusk=.3, streetLight=1, nightGlow=.62, lightHighM=[0, 90], treeLight=.6, litK=2.1, roadFill={'min': .3, 'r': 15, 'color': '#ffd2a2'})
     S['sights'] = [{'name': "Chapman's Peak", 'lat': -34.088575, 'lon': 18.359747, 'topM': 782, 'footM': 40, 'wideM': 1500}, {'name': 'The Sentinel', 'lat': -34.06, 'lon': 18.35, 'topM': 331, 'wideM': 800}, {'name': 'Table Mountain', 'lat': -33.8947, 'lon': 18.4545, 'topM': 902, 'footM': 5, 'wideM': 3000}]
     import finish
     PK = dict(lat=-34.088575, lon=18.359747, topM=782)

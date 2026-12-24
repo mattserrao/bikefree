@@ -5,7 +5,7 @@ import json, os
 ST = [
     (21650, 22700, 4.0, 1.8, 'none', 4.0, 2.2, 'none'),          # Bakoven
     (22700, 22960, 4.2, 2.0, 'lawn', 4.2, 2.4, 'none'),
-    (22960, 23960, 5.6, 4.6, 'lawn', 5.6, 4.6, 'stone'),         # Camps Bay: the beach left, the cafés right
+    (22960, 23960, 5.6, 4.6, 'none', 5.6, 4.6, 'stone'),         # Camps Bay: the beach left, the cafés right
     (23960, 24260, 4.2, 2.2, 'none', 4.2, 2.6, 'none'),
     (24260, 26880, 4.0, 1.8, 'none', 4.0, 2.2, 'none'),          # Clifton, cut into the hill
     (26880, 27980, 4.6, 3.0, 'stone', 4.6, 3.0, 'stone'),        # between the houses of Bantry Bay and Sea Point

@@ -18,10 +18,10 @@ GRANITE, GRANITED, MAROON, RUST, OCHRE, BUFF, CREAM, GREY, BUSH, BUSHD = '#918c8
 
 # the beds, bottom to top: height, how far back their face stands from the road's edge line, colour, longest block
 _r = np.random.default_rng(1922)
-BEDS = [(1.35, .0, GRANITE, 3.0), (.95, .5, GRANITED, 2.4)]
+BEDS = [(1.35, .0, GRANITE, 5.6), (.95, .5, GRANITED, 4.2)]
 _z = .75
 for _k, (_h, _c) in enumerate(((.5, MAROON), (.85, RUST), (.38, MAROON), (1.25, OCHRE), (.55, RUST), (.42, MAROON), (1.5, BUFF), (.7, OCHRE), (.45, RUST), (1.35, CREAM), (.6, OCHRE), (1.6, BUFF), (.5, RUST), (1.2, CREAM), (.9, OCHRE), (1.3, BUFF))):
-    _z += (.10, .5, -.35, .05, .55, .25, -.45, .3, 1.0, -.2, .45, .15, 1.2, -.3, .6, .5)[_k]; BEDS.append((_h, max(.1, _z), _c, 1.9 + 1.5 * _h))
+    _z += (.10, .5, -.35, .05, .55, .25, -.45, .3, 1.0, -.2, .45, .15, 1.2, -.3, .6, .5)[_k]; BEDS.append((_h, max(.1, _z), _c, (7.5, 11, 5.2, 9.5)[_k % 4]))
 
 
 def under(m, x0, x1, y, zf, zb, col):      # the shaded underside of a bed that stands out over the one below
@@ -44,9 +44,9 @@ def courses(m, r, far, x0, x1, beds, y0=0., z0=0., k=1., ragged=0, wave=.16, gre
         if ragged: e = ragged * f ** 1.2 * (x1 - x0) * .5; a, b = x0 + e * r.uniform(.6, 1.2), x1 - e * r.uniform(.6, 1.2)
         x = a
         while x < b - .05:
-            w = min(r.uniform(.45, 1) * W, b - x); w = b - x if b - x - w < W * .28 else w
+            w = min(r.uniform(.3, 1) * W, b - x); w = b - x if b - x - w < W * .28 else w
             zf = z + r.uniform(-wv, wv) * k + .34 * k * math.sin(6.2832 * (x + w / 2) / 10.9 + y * .23) * (1 if x1 - x0 > 8.5 else .4) + (.0 if far == 2 else (r.random() < .10) * .55 * k); col = hexed(mix(mix(c, GREY, r.uniform(0, .14)), '#4d3a30', max(0, r.uniform(-.25, .22)))); back = zf + (3.2 if prev is None else 4.0) * k
-            bed(m, x + .03 * k, x + w - .03 * k, y, y + h * (1.0 if far else r.uniform(.94, 1.0) - (.22 * r.random() if c in (GRANITE, GRANITED) else 0)), zf, back, r, col, hexed(mix(c, '#8d8a58' if r.random() < green else CREAM, .45)), far == 0)
+            bed(m, x + .01 * k, x + w - .01 * k, y, y + h * (1.0 if far else r.uniform(.94, 1.0) - (.22 * r.random() if c in (GRANITE, GRANITED) else 0)), zf, back, r, col, hexed(mix(c, '#8d8a58' if r.random() < green else CREAM, .45)), far == 0)
             if prev is not None and zf < prev - .06 and far < 2: under(m, x, x + w, y + .01, zf, prev + .5 * k, c)
             if prev is not None and zf > prev + .42 * k and r.random() < .5 * green + .1 and far < 2: tuft(m, x + w * .5, y, prev + .3 * k, r.uniform(.7, 1.3) * min(1.6, k), far, BUSH if r.random() < .6 else BUSHD)
             x += w
@@ -128,17 +128,25 @@ def boulder(seed, rx, ry, rz, up=.42):
     return f
 
 
-def whale(far):      # a southern right whale, head at +y when it leaves the water: made lying along −z, 15 m
-    m = M(7); n = (16, 10, 7)[far]; D, B = '#2f3437', '#d9d6cc'; L = [(-7.4, .25), (-6.9, 1.15), (-5.6, 1.85), (-3.6, 2.25), (-1.2, 2.3), (1.4, 1.9), (3.8, 1.2), (5.8, .6), (7.0, .32)]; V0 = []; C = []; I = []
-    for z, r in L:
-        for i in range(n): a = 6.2832 * i / n; V0.append((math.cos(a) * r, math.sin(a) * r * .92 + (.25 if z > 3 else 0), z)); s = math.sin(a); C.append(rgb(B if s < -.55 and -7 < z < 3.4 and not (abs(math.cos(a * 3 + z)) < .2) else D))
-    P = np.array(V0); N = np.array([(math.cos(6.2832 * i / n), math.sin(6.2832 * i / n), -.25 if z < -4 else .15) for z, _ in L for i in range(n)])
+def whale(far):      # a humpback, made lying along -z, 15 m: its back arched as in a leap, a long jaw with pleats, long white-edged flippers, a small fin, broad flukes
+    m = M(7); n = (24, 14, 8)[far]; D, B = '#1c252c', '#e9e6dc'; up = lambda z: -.040 * z * z
+    L = [(-7.9, .12, -.5), (-7.5, .62, -.35), (-6.7, 1.02, -.15), (-5.4, 1.42, 0), (-3.8, 1.74, 0), (-1.8, 1.86, 0), (.4, 1.66, .02), (2.6, 1.20, .08), (4.6, .70, .12), (6.2, .36, .12), (7.2, .20, .1)]; V0 = []; C = []; I = []; N = []
+    for z, r, lift in L:
+        for i in range(n):
+            a = 6.2832 * i / n; ca, sa = math.cos(a), math.sin(a); k = 1 + (.10 if sa < 0 and z < -1 else 0); V0.append((ca * r * .94, sa * r * k + lift + up(z), z)); N.append((ca, sa, -.5 if z < -7 else -.15 if z < -4 else .22 if z > 1 else 0))
+            pale = sa < -.30 and z < 1.5; C.append(rgb(B if pale and i % 2 == 0 else '#aeb0ac' if pale else D))
     for j in range(len(L) - 1):
         for i in range(n): a, b, c, d = j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i; I += [a, b, c, a, c, d]
-    m.add(list(P), list(N), C, I + I[::-1])
-    for s in (-1, 1): m.quad((s * 1.9, -.7, -3.4), (s * 1.9, -.8, -1.4), (s * 5.0, -1.9, -.2), (s * 4.7, -1.8, -2.2), D, both=True); m.quad((0, .3, 6.6), (0, .3, 7.4), (s * 3.0, .4, 8.6), (s * 1.6, .35, 7.0), D, both=True)
+    m.add([np.array(p) for p in V0], [np.array(p) / np.linalg.norm(p) for p in N], C, I + I[::-1])
+    Y = up(-3.2)
+    for s in (-1, 1):
+        F = [((s * 1.45, Y - .75, -3.9), (s * 1.5, Y - .85, -2.6)), ((s * 2.9, Y - 1.5, -3.2), (s * 2.8, Y - 1.6, -1.9)), ((s * 4.2, Y - 2.4, -1.9), (s * 3.9, Y - 2.45, -.9)), ((s * 4.9, Y - 3.1, -.5), (s * 4.7, Y - 3.05, -.1))]
+        for (a, b), (c, d) in zip(F, F[1:]): m.quad(a, b, d, c, D, both=True); m.quad(*[(x, y - .06, z) for x, y, z in (a, b, d, c)], B, both=True)
+        T = [((0, up(6.6) + .1, 6.5), (0, up(7.4) + .1, 7.6)), ((s * 1.5, up(7) + .25, 6.9), (s * 1.3, up(7.6) + .2, 7.9)), ((s * 3.1, up(7.6) + .35, 8.2), (s * 2.7, up(7.8) + .3, 8.6))]
+        for (a, b), (c, d) in zip(T, T[1:]): m.quad(a, b, d, c, D, both=True)
+    m.quad((0, up(1.6) + 1.42, 1.5), (0, up(2.2) + 2.0, 2.5), (0, up(2.9) + 1.72, 2.9), (0, up(3) + 1.05, 3.0), D, both=True)
     if far < 2:
-        for x, y, z, r in ((0, 1.7, -6.3, .55), (.7, 1.6, -5.6, .4), (-.7, 1.6, -5.7, .42), (0, 1.0, -7.15, .4), (1.3, .5, -6.2, .32), (-1.3, .5, -6.2, .32)): m.ball(x, y, z, r, '#c9c2b2', 6, sy=.6)      # the pale callosities on its head
+        for x, y, z in ((0, .72, -6.9), (.5, .75, -6.4), (-.5, .75, -6.4), (.25, 1.05, -5.9), (-.25, 1.05, -5.9)): m.ball(x, y + up(z), z, .13, '#8d8f8b', 5)
     return m
 
 
@@ -177,11 +185,19 @@ def battery(far):      # an old gun battery: a half-round breastwork of rough st
         a, b = math.pi * (1.06 + .88 * i / n), math.pi * (1.06 + .88 * (i + 1) / n); am = (a + b) / 2; gun = any(abs(am - math.pi * g) < .10 for g in (1.25, 1.5, 1.75)); L = 9 * (b - a) * 1.05
         m.box(math.cos(am) * 9, -1.6, math.sin(am) * 9, L, 2.1 if gun else 3.0, 1.5, (S1, S2)[i % 2], yaw=math.pi / 2 - am)
         if not gun: m.box(math.cos(am) * 9, 1.4, math.sin(am) * 9, L * 1.02, .22, 1.7, CAPS, yaw=math.pi / 2 - am)
+    m.box(0, -2.4, -3.2, 17, 2.75, 10.5, '#8a8d62'); m.box(0, -2.4, 2.6, 5, 2.1, 1.4, CAPS); m.box(0, -2.4, 3.8, 5, 1.5, 1.4, CAPS)      # its terrace, two steps up
     for g in (1.25, 1.5, 1.75):
         a = math.pi * g; dx, dz = math.cos(a), math.sin(a); k = (8, 5, 3)[far]
-        m.box(dx * 6.2, -1.2, dz * 6.2, 1.7, 1.75, 3.4, CAPS, yaw=math.pi / 2 - a)
-        for w in (-1, 1): m.box(dx * 6.1 - dz * .46 * w, .5, dz * 6.1 + dx * .46 * w, .2, .8, 2.0, '#5b3d2a', yaw=math.pi / 2 - a)
-        for t in range(k): m.box(dx * (4.9 + (t + .5) * 3.4 / k), 1.1 + .30 * (t + .5) / k, dz * (4.9 + (t + .5) * 3.4 / k), .62 - .2 * t / k, .62 - .2 * t / k, 3.4 / k * 1.02, IRON, yaw=math.pi / 2 - a)
+        m.box(dx * 6.2, -1.2, dz * 6.2, 2.2, 2.3, 4.2, CAPS, yaw=math.pi / 2 - a)
+    return m
+
+
+def guns(far):      # the battery's three iron guns on their wooden carriages (a model of their own: iron and wood don't take the stone's skin)
+    m = M(16); IRON = '#3a4146'
+    for g in (1.25, 1.5, 1.75):
+        a = math.pi * g; dx, dz = math.cos(a), math.sin(a); k = (8, 5, 3)[far]
+        for w in (-1, 1): m.box(dx * 6.1 - dz * .6 * w, 1.1, dz * 6.1 + dx * .6 * w, .26, 1.1, 2.6, '#5b3d2a', yaw=math.pi / 2 - a)
+        for t in range(k): m.box(dx * (4.3 + (t + .5) * 6.2 / k), 1.95 + .55 * (t + .5) / k, dz * (4.3 + (t + .5) * 6.2 / k), .95 - .32 * t / k, .95 - .32 * t / k, 6.2 / k * 1.02, IRON, yaw=math.pi / 2 - a)
     return m
 
 
@@ -236,7 +252,7 @@ def gate(far):      # the way in: two tall white pillars with curved shoulders, 
     m.box(-3.1, 1.5, -.62, .85, .6, .08, '#2f5a41'); return m
 
 
-KIT = {'cp_manor': manor, 'cp_werf': werf, 'cp_farmgate': gate, 'cp_kransbattery_wornrock': battery, 'cp_kransruin_wornrock': ruin, **{f'cp_kranscut_wornrock{c}': cut(40 + i) for i, c in enumerate('abcd')}, 'cp_kransroof_wornrocka': gallery(51), 'cp_kransroof_wornrockb': gallery(52), 'cp_kranshang_wornrock': gallery(53, .6), 'cp_kranstier_wornrocka': crag(61), 'cp_kranstier_wornrockb': crag(62, 24, 1.8, 12), **{f'cp_kransround_wornrock{c}': boulder(70 + i, *q) for i, (c, q) in enumerate(dict(a=(3.6, 2.7, 3.1), b=(2.6, 2.7, 2.4), c=(1.7, 1.1, 1.4), d=(5.0, 3.1, 3.7), e=(.95, .65, .8), f=(3.0, 3.1, 3.4), g=(3.1, 2.2, 2.5), h=(1.5, 1.35, 1.7), i=(4.2, 3.6, 4.1), j=(.8, .8, .95), k=(2.0, 1.0, 1.2)).items())}, 'cp_whale': whale, 'cp_kransseal_wornrock': seals, 'cp_sailwing': wing, 'cp_sailwingb': lambda f: wing(f, '#2f9fb4', '#f2b92e'), 'cp_kranspool_wornrock': pool}
+KIT = {'cp_manor': manor, 'cp_werf': werf, 'cp_farmgate': gate, 'cp_kransbattery_wornrock': battery, 'cp_kransruin_wornrock': ruin, 'cp_guns': guns, **{f'cp_kranscut_wornrock{c}': cut(40 + i) for i, c in enumerate('abcd')}, 'cp_kransroof_wornrocka': gallery(51), 'cp_kransroof_wornrockb': gallery(52), 'cp_kranshang_wornrock': gallery(53, .6), 'cp_kranstier_wornrocka': crag(61), 'cp_kranstier_wornrockb': crag(62, 24, 1.8, 12), **{f'cp_kransround_wornrock{c}': boulder(70 + i, *q) for i, (c, q) in enumerate(dict(a=(3.6, 2.7, 3.1), b=(2.6, 2.7, 2.4), c=(1.7, 1.1, 1.4), d=(5.0, 3.1, 3.7), e=(.95, .65, .8), f=(3.0, 3.1, 3.4), g=(3.1, 2.2, 2.5), h=(1.5, 1.35, 1.7), i=(4.2, 3.6, 4.1), j=(.8, .8, .95), k=(2.0, 1.0, 1.2)).items())}, 'cp_whale': whale, 'cp_kransseal_wornrock': seals, 'cp_sailwing': wing, 'cp_sailwingb': lambda f: wing(f, '#2f9fb4', '#f2b92e'), 'cp_kranspool_wornrock': pool}
 
 if __name__ == '__main__':
     A = {}
