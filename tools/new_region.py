@@ -70,6 +70,7 @@ def build(ids):
     snow = {i: next((m[1] for f in glob.glob('tools/*_scenes.py') if (m := re.search(rf'\b{i} (\d+,\d+)', read(f)))), '1500,1900') for i in ids}
     for i in ids:
         for c in ([sys.executable, 'tools/settle.py', i], [sys.executable, 'tools/build_places.py', i], [sys.executable, 'tools/build_terrain_grid.py', i], [sys.executable, 'tools/settle.py', i], [sys.executable, 'tools/far_terrain_route.py', i, '--snow', snow[i], '--cellM', '300']):
+            if ('build_terrain_grid' in c[1] or 'far_terrain' in c[1]) and '"given"' in read(f'routes/scenes/{i}.json'): continue      # ("terrainBuild": { "given": true }: invented country, its ground comes with it: tools/kanab_source.py)
             r = subprocess.run(c, capture_output=True, text=True, env={**os.environ, 'BIKEFREE_RECORD': '1'}); out = (r.stdout + r.stderr).strip().split('\n'); print(f"{i}: {' '.join(c[1:3])}: {'FAILED ' if r.returncode else ''}{out[-1][:150]}"); [print('   ', l) for l in out if '!!' in l]
     for c in (['npm', 'run', '-s', 'routes:build'], ['node', 'tools/asset_catalog.mjs'], ['npm', 'run', '-s', 'lint:scenes']): print(subprocess.run(c, capture_output=True, text=True).stdout.strip().split('\n')[-1])
     for i in ids: print('\n'.join(l for l in subprocess.run(['node', 'tools/qc_course.mjs', i, '--strict'], capture_output=True, text=True).stdout.split('\n') if re.search('fail|FAIL|WARN', l))); print(i, 'placed models:', subprocess.run([sys.executable, 'tools/polish/place_check.py', i], capture_output=True, text=True).stdout.strip().split('\n')[-1])
