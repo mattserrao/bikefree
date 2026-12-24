@@ -4149,6 +4149,17 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.94.0 — Haleakalā: the Pittsburgh treatment (branch `treat-haleakala-test`, PR #336, 24 Dec)
+
+Grey cloud at the park gate, out of it into the sunrise, and the coloured crater as the reward at the summit. Review agent 18/30 before its fixes, own score 25/30 after them.
+
+- **The crater** is deeper and wider than life, with large cinder cones painted from above; the rim is open in three places (km 11.5, 15.0–16.3, 17.1) and the crater fills the finish view.
+- **Lower slopes:** a eucalyptus grove, ranch walls, fences and riders, a young flow of black lava (km 3.7–4.8), ribs of old rock, then red cinder with silverswords.
+- **Set pieces:** a river of cloud pouring into the crater, and the rider's shadow in a rainbow ring on the cloud (km 12.6–13.0). Rain no longer turns the banks white.
+- Own parts in `tools/haleakala/`. Teide, Masca and Timanfaya are built from the old scene, kept in `tools/haleakala/template.json`.
+- New, off unless asked: `landPaint`, `cloudFall`, `glory` (rows in `TOOLBOX.md`); the `mamanetree`.
+- Heaviest place on High with shadows: 2.40 → 1.89 M triangles, at most 154 draws. Not checked: frame rate, motion, a real phone.
+
 ## v1.93.0 — Shimanami Kaidō: the Pittsburgh treatment (branch `treat-shimanami-test`, PR #339, 24 Dec)
 
 A clear April morning, island to island over the great bridges, then into a castle town. Review agent 19/30 before its fixes, own score 24/30 after them.

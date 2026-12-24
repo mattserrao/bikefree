@@ -39,6 +39,8 @@ export const KINDS = {
   // Patagonia's lenga in April: slim, layered, small leaves
   lengagold: ['lenga', 12, 3.3, [.50, .262, .030]], lengared: ['lenga', 10, 2.9, [.400, .074, .020]],
   // the Emirates, Alaska
+  // [haleakala treatment] Hawaiʻi's māmane in flower: a small crooked tree of the high slopes, yellow over grey-green (the pack's shrub has the name mamane)
+  mamanetree: ['hawthorn', 5.2, 3.0, [.250, .232, .056]],
   ghaf: ['acacia', 9, 5.4, [.098, .124, .056]], blackspruce: ['taiga', 12, 1.15, [.034, .054, .027]],
 };
 export const KIND_ALIAS = [[/^redwood/, 'redwood'], [/^sequoia/, 'sequoia']];
