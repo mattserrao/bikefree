@@ -17,6 +17,6 @@ def apply(S, api):
     Z['crowns'].update(pinodom=[5.6, 4]); S['treelineM'] = 1500; S['treeTileM'] = 1000      # (umbrella pines a little off the road; the thin alpine mix only at the very edge)
     S['treeRows'] = S['treeRows'] + [
         loose(5980, 8250, 7.6, 17, 13, OAKS, .2), loose(8350, 10750, 11.2, 23, 17, CEDARS, .15), loose(10800, 12950, 7.4, 20, 12, BEECHES, .12),
-        loose(13050, REYNARD - 420, 7.8, 21, 15, PINES, .18),
+        loose(13050, REYNARD - 420, 7.8, 21, 17, PINES, .18),
         # cherry orchards in the valley, set out in rows
         *({'fromM': a, 'toM': b, 'lateralM': 10, 'everyM': 6.5, 'rows': n, 'rowM': 6.5, 'sides': sd, 'species': ['cerisier0'], 'gap': .04} for a, b, sd, n in ((2455, 2600, 'left', 5), (2920, 3040, 'right', 4), (3330, 3400, 'right', 4), (4390, 4520, 'right', 5), (4800, 4900, 'left', 3)))]

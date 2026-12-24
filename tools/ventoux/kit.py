@@ -294,7 +294,7 @@ def chapel(far):
     for a, b in (((-w, -Z), (w, -Z)), ((-w, Z), (w, Z)), ((-w, -Z), (-w, Z)), ((w, -Z), (w, Z))): courses(m, r, far, a, b, -2.6, H + 2.6, col=PALE)
     for s in (-1, 1): m.quad((s * (w + .35), H - .12, -Z - .3), (s * (w + .35), H - .12, Z + .3), (0, H + 2.5, Z + .3), (0, H + 2.5, -Z - .3), rgb('#8d8a84') * (1 if s > 0 else .9), both=True)
     for s in (-1, 1): m.add([(-w, H - .1, s * (Z + .05)), (w, H - .1, s * (Z + .05)), (0, H + 2.4, s * (Z + .05))], [(0, 0, s)] * 3, rgb(PALE), [0, 1, 2, 0, 2, 1])
-    f = -Z - .27; m.box(0, -.3, f, 1.35, 2.2, .08, '#6b4630'); m.rod((0, 1.9, f + .05), (0, 1.9, f - .04), .68, .68, 18 if not far else 9, '#6b4630'); m.rod((0, 3.75, f + .05), (0, 3.75, f - .05), .62, .62, 18 if not far else 9, GLASS); m.ring(0, 3.75, f - .05, .64, .09, 18 if not far else 9, LIME, axis=(0, 0, 1), sides=4); m.box(0, -1.1, f - .7, 2.6, .85, 1.5, LIMED)
+    f = -Z - .27; m.box(0, -.3, f, 1.35, 2.2, .08, '#6b4630'); m.rod((0, 1.9, f + .05), (0, 1.9, f - .04), .68, .68, 18 if not far else 9, '#6b4630'); m.rod((0, 3.75, f + .05), (0, 3.75, f - .05), .62, .62, 18 if not far else 9, GLASS); m.ring(0, 3.75, f - .05, .64, .09, 18 if not far else 9, LIME, axis=(0, 0, 1), sides=4); m.box(0, -2.8, f - .7, 2.6, 2.55, 1.5, LIMED)
     for x in (-.75, .75): m.box(x, H + 1.5, -Z + .1, .42, 2.5, .6, PALE)      # the open gable
     m.box(0, H + 3.9, -Z + .1, 2.2, .35, .75, PALE); m.lathe(0, H + 2.65, -Z + .1, [(.36, 0), (.30, .16), (.24, .55), (.05, .72)], 12 if not far else 7, '#8c6d34'); m.rod((0, H + 3.3, -Z + .1), (0, H + 3.95, -Z + .1), .04, .04, 5, WOODD)
     m.box(0, H + 4.25, -Z + .1, .16, 1.7, .16, '#4a4d50'); m.box(0, H + 5.2, -Z + .1, 1.0, .16, .16, '#4a4d50')

@@ -30,9 +30,15 @@ def apply(S, api):
     S['viewLanes'] = S.get('viewLanes', []) + [{'fromM': 7760, 'toM': 7940, 'widthM': 34}, {'fromM': 9600, 'toM': 9750, 'widthM': 30}] + [{'fromM': a, 'toM': b, 'widthM': w} for a, b, w in ((6410, 6480, 26), (6850, 6930, 22), (7360, 7430, 26), (8840, 8930, 24), (9200, 9270, 20), (10060, 10130, 22), (10440, 10520, 24), (11600, 11690, 22), (12330, 12400, 22))]      # (glades: the sun on the wood's floor)
     P += [put('fr_ruches', m, 'right', l, clearM=4, rot=r) for m, l, r in ((7810, 11, 8), (7822, 13, -6), (7836, 10.5, 4))] + [put('vx_borie', 7885, 'left', 13, clearM=8), put('vx_sign', 7915, 'right', 6, rot=8)]
     P += [put('vx_timber', m, sd, l, clearM=5, rot=r) for m, sd, l, r in ((9640, 'right', 11, 5), (9668, 'right', 13, -9), (9705, 'left', 11, 4))]
-    from italy_scenes import walls
+    def walls(spans, lat=5.6):      # old field walls at the foot of the bank (italy_scenes.walls, but from the route's own baked ground)
+        out = []
+        for a, b in spans:
+            for m in range(a, b, 6):
+                s = B.up(m, 13)
+                if B.off(m, 13 if s == 'right' else -13) > .8 and R.random() > .05: out.append(put('it_muretto', float(m), s, lat, facing='along', rot=90, unlessBuilt=3))
+        return out
     P += [put('vx_borie', 6450, 'left', 11, clearM=6), put('vx_timber', 7395, 'left', 9.5, clearM=5, rot=7), put('vx_timber', 10485, 'right', 10, clearM=5, rot=-6), put('vx_refuge', 18262, 'left', 12, clearM=10), put('vx_needles', 19232, 'left', 15, clearM=10, y=-.8)]
-    P += walls('ventoux', ((6500, 6660), (7440, 7560), (8330, 8700), (9790, 9960)), R, 5.6)      # an old forest wall under the first cedars
+    P += walls(((6500, 6660), (7440, 7560), (8330, 8700), (9790, 9960)))      # an old forest wall under the first cedars
     # the white mountain: the fold on its shelf, the spring, fences against the snow, cairns
     P += [put('vx_borie', 21095, 'left', 12, clearM=26)]      # (a stone shelter where a map building stood yellow against the sky)
     P += [put('vx_fold', 16460, 'right', 15, clearM=16, y=-.2), put('vx_spring', 17380, 'right', 6.8, clearM=4)]
