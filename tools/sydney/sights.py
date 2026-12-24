@@ -11,7 +11,7 @@ QUAY = [-196, -150, -104, -58, -12]      # the ferry wharves' middles (x)
 QUAY_Z = 196
 
 _f = np.array(M.off(CATH['s'], CATH['lat'])); _n = np.array(CATH['look']) / np.hypot(*CATH['look'])
-CLEAR = [(*M.ll(*p)[:2], r) for p, r in ((_f + _n * 25, 34), (_f + _n * 62, 34), (_f - _n * 20, 34), (_f - _n * 70, 40), ((288, -274), 150), ((190, -110), 70), ((215, 0), 60), (M.off(4262, 36), 24), (M.off(1470, 37), 42), (M.off(3290, 18), 9), (M.off(1990, 17), 14), (M.off(9942, 33), 24), ((30, 270), 40), ((60, 60), 60), ((60, 160), 60))]      # no wild tree here: before the cathedral, round the Opera House and the finish
+CLEAR = [(*M.ll(*p)[:2], r) for p, r in ((_f + _n * 25, 34), (_f + _n * 62, 34), (_f - _n * 20, 34), (_f - _n * 70, 40), ((288, -274), 150), ((190, -110), 70), ((215, 0), 60), (M.off(4262, 36), 24), (M.off(1470, 37), 42), (M.off(3290, 18), 9), (M.off(1990, 17), 14), (M.off(9942, 33), 24), (M.off(3012, 28), 24), (M.off(1820, 62), 48), (M.off(1900, 58), 48), (M.off(1985, 55), 48), (M.off(2080, 50), 46), ((30, 270), 40), ((60, 60), 60), ((60, 160), 60))]      # no wild tree here: before the cathedral, round the Opera House and the finish
 
 
 def apply(S, api):
@@ -55,6 +55,11 @@ def apply(S, api):
     # ---- the Domain: the art gallery, white tents on the grass, a bandstand; the old observatory on its hill west of the bridge's road
     f = lambda a, s, lat, y=None, k=1, turn=0: put(a, *M.off(s, lat), rot(*(-M.right(s) * (1 if lat > 0 else -1))) + turn, M.y(s) if y is None else y, s, k)
     f('sy_gallery', 1470, 37, 21.6); CB['open'].append({'fromM': 1400, 'toM': 1560, 'side': 'right', 'outM': 130}); f('sy_rotunda', 3290, 18, 16.3, 1.1); [f('sy_marquee', s, 16.5, float(M.y(s)) - .35, 1.05) for s in (1960, 1990, 2020, 3130)]
+    f('sy_glasshouse', 3012, 27, 13.2, 1.15); f('sy_chair', 2462, 9.6, float(M.y(2462)) + .1, 1.0)
+    for i, s in enumerate((2160, 2204, 2262, 2272, 2338, 2381, 2425, 2661, 2712, 2756)): f('sy_ledge', s, (10.4, 11.6, 9.8)[i % 3], float(M.y(s)) - .05, (1.0, 1.25, .85)[i % 3], (4, 158, -13, 187)[i % 4])
+    # ---- Woolloomooloo Bay under the road: a finger wharf, yachts at their moorings, seen between the pines
+    p, u = np.array(M.off(1760, 215)), np.array([.40, -.92]); put('sy_pier', *p, rot(*-u), -.35, 1900)
+    for i in range(16): c = np.array(M.off(1880 + 24 * (i % 8), 122 + 38 * (i // 8) + 7 * (i % 3))); put('sy_yacht', *c, 28 + 9 * (i % 4), .2, 2000, .85 + .1 * (i % 3))
     f('sy_observatory', 9942, 33, 51.4, 1.1); o, u = M.off(9890, 33), M.dir(9942); S['terrainBuild']['levels'].append([*M.ll(*o)[:2], round(math.degrees(math.atan2(u[0], -u[1])) % 360, 1), 128, 24, 51.0]); CB['open'].append({'fromM': 9890, 'toM': 9990, 'side': 'right', 'outM': 70})
     CB['sights'] += [dict(zip(('atM', 'lat', 'lon', 'halfDeg', 'underDeg'), (9700, *M.ll(*M.off(9942, 33))[:2], 4, 2)))]
     S['place'][:] = [p for p in S['place'] if p['asset'] in ('au_opera', 'au_bridge', 'au_brfence')]

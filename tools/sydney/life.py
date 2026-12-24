@@ -46,11 +46,17 @@ def apply(S, api):
     for i, s in enumerate(range(222, 600, 17)): tree(s, -1, 17.5 + 3 * (i % 2), FIG[i % 2], .74); tree(s + 8, -1, 33 + 5 * (i % 3), ('fig1', 'norfolk0', 'fig0')[i % 3], .8)
     for i, s in enumerate(range(708, 1110, 21)): tree(s, -1, 13.8 + 2.4 * (i % 2), FIG[i % 2], .70); tree(s + 9, -1, 29 + 6 * (i % 3), FIG[(i + 1) % 2], .8)
     view = lambda s: 2280 < s < 2760      # (the postcard: nothing between the road and the water)
-    clear = lambda s: 1425 < s < 1520 or 1940 < s < 2042 or 3112 < s < 3148 or 3276 < s < 3304 or 2790 < s < 3105      # (the gallery, the tents, the bandstand, the palms)
+    clear = lambda s: 1425 < s < 1520 or 1940 < s < 2042 or 3112 < s < 3148 or 3276 < s < 3304 or 2790 < s < 3105 or 1786 < s < 2140      # (the gallery, the tents, the bandstand, the palms)
     for i, s in enumerate(range(2796, 3104, 18)): tree(s, 1, 10.6, 'palmacera%d' % (i % 2), .5); tree(s + 9, 1, 19, 'palmacera%d' % ((i + 1) % 2), .56)
+    for i, s in enumerate(range(1800, 2140, 34)): tree(s, 1, 13 + 5 * (i % 2), 'norfolk%d' % (i % 2), .5) if not 1940 < s < 2042 else None      # (the bay between slim pines)
+    lilac = lambda s: 1228 < s < 1402 or 1536 < s < 1664 or 3438 < s < 3866      # (the road of jacarandas, both ways)
+    for a, b in ((1232, 1400), (1540, 1662), (3442, 3864)):
+        for i, s in enumerate(range(a, b, 12)): tree(s, 1, 9.4 + .8 * (i % 2), 'mulga%d' % (i % 2), .66); tree(s + 6, 1, 18.5 + 3 * (i % 2), 'mulga%d' % ((i + 1) % 2), .74) if i % 2 else None; raw('sy_petals', s, 1, kerb(s, 1) + 1.8, y=round(M.y(s) + .28, 2), rot=0) if at(s)[3] > 2 else None
     for i, s in enumerate(range(1204, 3900, 23)):
         if (s > 2620 or s > 2480) and view(s) or clear(s) or clear(s + 11): continue
-        k = (.74, .84, .68, .8)[i % 4]; tree(s, 1, (13.2, 15.5, 12.6)[i % 3], ('fig0', 'fig1', 'fig0', 'norfolk1', 'fig1', 'redgum0')[i % 6], k); tree(s + 11, 1, 28 + 7 * (i % 3), ('fig1', 'redgum1', 'norfolk0', 'fig0')[i % 4], k + .08)
+        k = (.74, .84, .68, .8)[i % 4]
+        if lilac(s): tree(s, 1, 31 + 4 * (i % 3), FIG[i % 2], k); continue
+        tree(s, 1, (13.2, 15.5, 12.6)[i % 3], ('fig0', 'fig1', 'fig0', 'norfolk1', 'fig1', 'redgum0')[i % 6], k); tree(s + 11, 1, 28 + 7 * (i % 3), ('fig1', 'redgum1', 'norfolk0', 'fig0')[i % 4], k + .08)
         if i % 2: tree(s + 5, 1, 47 + 9 * R.random(), FIG[i % 2], .85)
     for i, s in enumerate((2648, 2676, 2704, 2738, 2766)): tree(s, 1, 13 + 9 * (i % 2), ('norfolk0', 'norfolk1')[i % 2], .5)      # (slim pines: the sails and the bridge between them)
     for i, s in enumerate(range(1116, 1196, 13)): tree(s, 1, 13.5, FIG[i % 2], .55); tree(s + 5, -1, 13.5, FIG[(i + 1) % 2], .55)
@@ -71,7 +77,7 @@ def apply(S, api):
     for i, z in enumerate(range(-6, 200, 17)): p = np.array([73.0, z]); s = float(M.find(*p)[0]); lat = float((p - M.at(s)) @ M.right(s)); tree(s, 1 if lat > 0 else -1, abs(lat), 'palmacera%d' % (i % 2), .5) if s < 220 else None      # (palms along the new quay)
     # ---- jacarandas in flower, one here and there where the eye rests; blue flowers under hedges
     def bloom(L, k=.62): [tree(s, sd, lat, ('mulga0', 'mulga1')[i % 2], k) for i, (s, sd, lat) in enumerate(L)]
-    bloom([(s, 1, 9.0) for s in range(246, 590, 43)], .5); bloom([(s, -1, 13.4) for s in range(3985, 4150, 23)], .68); bloom([(s, sd, 21) for s in range(4410, 4640, 38) for sd in (1, -1)], .72); bloom([(s, 1, 17) for s in (1290, 1390, 1536, 1650, 1770, 1890, 2110, 2220, 3170, 3230, 3400, 3530, 3650, 3770, 3880)], .8)
+    bloom([(s, 1, 9.0) for s in range(246, 590, 43)], .5); bloom([(s, -1, 13.4) for s in range(3985, 4150, 23)], .68); bloom([(s, sd, 21) for s in range(4410, 4640, 38) for sd in (1, -1)], .72); bloom([(s, 1, 17) for s in (1720, 2220, 3170, 3230, 3400)], .8)
     bloom([(10862, -1, 7.6), (11200, 1, 7.4), (11060, -1, 9)], .5); bloom([(s, -1, 17.5) for s in range(13418, 13790, 34)], .62); bloom([(12655, 1, 10), (12700, -1, 10), (12750, 1, 10), (12822, -1, 10)], .55); bloom([(13386, 1, 17), (13392, 1, 23), (13400, 1, 18), (13816, 1, 13.5), (13842, 1, 13.5), (13890, 1, 14.5), (13930, 1, 14.5), (13970, 1, 14.5)], .62)
     for a, b, sides, step, off in ((1230, 2470, (1,), 31, 3.9), (2650, 3890, (1,), 31, 3.9), (3970, 4146, (-1,), 13, 5.4), (3970, 4630, (1,), 19, 6.0), (4400, 4632, (-1,), 19, 5.9), (13410, 13795, (-1,), 15, 7.4)):
         for s in np.arange(a, b, step): [stand('sy_bed', s + 3 * (sd > 0), sd, kerb(s, sd) + off, .1, y=round(M.y(s) + .24, 2)) for sd in sides if not mouth(s, sd, 5) and not cross(s, 5)]

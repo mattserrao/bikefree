@@ -154,7 +154,7 @@ def apply(S, api):
     S['paving'] += [grass(1112, 1212, 70), grass(3850, 3962, 60), grass(8206, 8332, 46), grass(9880, 10010, 34)]
     S['treeTileM'] = 640; from .sights import CLEAR; S['viewLanes'] = [*({'lat': la, 'lon': lo, 'widthM': r} for la, lo, r in CLEAR), {'fromM': 1850, 'toM': 3450, 'widthM': 13}, {'fromM': 12200, 'toM': 12620, 'widthM': 60}, {'fromM': 13350, 'toM': END, 'widthM': 70}]
     # ---- the old streets
-    gaps = [[q['s'] - q['hw'] - 2.6, q['s'] + q['hw'] + 2.6, 'left' if q['side'] < 0 else 'right'] for q in A['streets']]; O = S['oldTown']; O['kit'] = ['models/town/town-rk.json', 'models/town/town-things.json']; O.update(reachM=520, thinShadow=True, seed=77, stretches=[])
+    gaps = [[q['s'] - q['hw'] - 2.6, q['s'] + q['hw'] + 2.6, 'left' if q['side'] < 0 else 'right'] for q in A['streets']]; O = S['oldTown']; O['kit'] = ['models/town/town-rk.json', 'models/town/town-things.json']; O.update(dressed=True, wear=.15, reachM=520, thinShadow=True, seed=77, stretches=[])
     O['trims'] = [['#24402e', '#6b2a24'], ['#f0ece0', '#24402e'], ['#2a3a36', '#c9a24a'], ['#efe9da', '#7a2f2a'], ['#3a2a22', '#e6dcc8'], ['#26384a', '#c9a24a']]
     for a, b, sides, k, w, names, walls in OLD:
         for sd in sides: side = 'left' if sd == 'L' else 'right'; O['stretches'].append({'fromM': a, 'toM': b, 'sides': [side], 'roadM': k, 'walkM': w, 'slabs': False, 'pave': False, 'houses': names, **({'even': True} if names == ['market'] else {}), 'gaps': [[round(max(a, x), 1), round(min(b, y), 1), side] for x, y, d in gaps if d == side and y > a and x < b], **({'walls': walls} if walls else {})})

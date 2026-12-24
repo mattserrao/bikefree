@@ -263,10 +263,43 @@ def quay(far, D=11):      # 12 m of quay: the stone face in the water (z 0), its
     return m
 
 
+def ledge(far, seat=False):      # a sandstone outcrop: beds of honey stone, each worn back from the one below; or with a broad seat cut into it and steps beside
+    m = M(13 + seat); R = np.random.default_rng(3 + seat); n = 15 if not far else 8; y = -1.6; cols = ('#8f7d62', '#a8926e', '#94815f', '#b09a76', '#857357'); H = (1.75, .34, .62, .22, .5); K_ = (1, .97, .74, .8, .5)
+    for i, h in enumerate(H):
+        k = K_[i]; a0 = R.uniform(-1.1, 1.1) * (1.1 - k) * 2.2; r = [(k * 5.2 * (1 + R.uniform(-.2, .1)), k * 2.0 * (1 + R.uniform(-.28, .12))) for _ in range(n)]; P_ = [(math.cos(a) * u + a0, math.sin(a) * v + .12 * i) for a, (u, v) in zip(np.arange(n) / n * 6.28318, r)]; T_ = [(x * .95, z * .92) for x, z in P_]; c = cols[i % 5]
+        for (a, b), (e, f), (g, h_), (o, q) in zip(P_, P_[1:] + P_[:1], T_, T_[1:] + T_[:1]): m.quad((a, y, b), (e, y, f), (o, y + h, q), (g, y + h, h_), c, both=True); m.quad((g, y + h, h_), (o, y + h, q), (a0, y + h + .02, .12 * i), (a0, y + h + .02, .12 * i), '#9c9a78' if i == len(H) - 1 else '#a39474', both=True)
+        y += h
+    if seat: lx(m, -1.9, 1.9, -.5, .55, -2.6, -.6, '#b8a27c'); lx(m, -1.9, 1.9, .55, 1.5, -1.3, -.6, '#a8926e'); [lx(m, *sorted((s * 1.9, s * 2.5)), -.5, 1.05, -2.6, -.6, '#a38e6b') for s in (-1, 1)]; [lx(m, 2.9, 4.4, -.5, .2 * (i + 1), -2.7 + .38 * i, 0, PALE) for i in range(7)]
+    return m
+
+
+def glasshouse(far):      # the gardens' palm house: a white iron frame, a vaulted hall and a glass dome, green within and lit at evening
+    m = M(15); F, G_ = '#f2efe4', '#a9cfc0'; lx(m, -17.4, 17.4, -6, .9, -.3, 11.3, '#d8c39a'); n = 8 if not far else 4; A = np.linspace(0, math.pi / 2, n // 2 + 1)
+    prof = [(0, .9), (0, 3.6)] + [(5.5 - 5.5 * math.cos(a), 3.6 + 3.6 * math.sin(a)) for a in A[1:]]; prof += [(11 - z, y) for z, y in prof[-2::-1]]
+    for (z0, y0), (z1, y1) in zip(prof, prof[1:]):
+        for s in (-1, 1): m.quad((s * 5, y0, z0), (s * 17, y0, z0), (s * 17, y1, z1), (s * 5, y1, z1), G_, .34, .6, both=True)
+    for x in [s * (5 + 2 * i) for s in (-1, 1) for i in range(7)][::1 if not far else 2]: [m.rod((x, y0, z0), (x, y1, z1), .085, .085, 4, F) for (z0, y0), (z1, y1) in zip(prof, prof[1:])]
+    for s in (-1, 1):
+        for z, y in prof[1:-1]: m.rod((s * 5, y, z), (s * 17, y, z), .06, .06, 4, F)
+        for (z0, y0), (z1, y1) in zip(prof, prof[1:]): m.quad((s * 17, y0, z0), (s * 17, y1, z1), (s * 17, .9, z1), (s * 17, .9, z0), G_, .34, .5, both=True)
+        far or [m.rod((s * 17.02, .9, z), (s * 17.02, 6.6, z), .06, .06, 4, F) for z in (2.8, 5.5, 8.2)]
+    q = 16 if not far else 8; D = [(6.0, .9), (6.0, 6.4), (6.3, 6.6), (5.6, 8.8), (4.0, 10.8), (1.7, 12.0)]; m.lathe(0, 0, 5.5, [(r, y) for r, y in D], q, G_, .42, .6); m.lathe(0, 12, 5.5, [(1.8, 0), (1.7, 1.3), (1.9, 1.4), (.9, 2.3), (.1, 2.8), (.05, 4.4)], 10, F)
+    for i in range(q): a = i / q * 6.28318; [m.rod((math.cos(a) * (u + .03), v, 5.5 + math.sin(a) * (u + .03)), (math.cos(a) * (e + .03), f, 5.5 + math.sin(a) * (e + .03)), .08, .08, 4, F) for (u, v), (e, f) in zip(D, D[1:])]
+    for y, r in ((3.6, 6.04), (6.5, 6.3), (8.8, 5.65)): m.ring(0, y, 5.5, r, .1, q, F, axis=(0, 1, 0))
+    lx(m, -1.5, 1.5, -.5, 3.9, -1.5, .3, F); pane(m, 0, .3, 2.2, 3.2, -1.53, '#ffe6b0', .7, arch=1); [lx(m, -2.2, 2.2, -.8, .1 + .1 * i, -2.6 + .3 * i, -1.4, PALE) for i in range(3)]
+    return m
+
+
+def petals(far):      # fallen jacaranda flowers on a pavement
+    m = M(16); R = np.random.default_rng(8)
+    for i in range(130 if not far else 36): r, a = 3.4 * math.sqrt(R.random()), R.random() * 6.28; x, z, s, t = math.cos(a) * r * 1.5, math.sin(a) * r * .42, R.uniform(.05, .11) * (1.8 if far else 1), R.random() * 3; c, d = math.cos(t) * s, math.sin(t) * s; m.quad((x - c, .012, z - d), (x + d, .012, z - c), (x + c, .012, z + d), (x - d, .012, z + c), ('#9a74d6', '#8460c4', '#b494e6')[i % 3], both=True)
+    return m
+
+
 def main():
     keep('sy_cathedral', cathedral, 2600, [60, '#ffd59a', 1.0]); keep('sy_steps', steps, 700, [20, '#ffdcae', .9]); keep('sy_fountain', fountain, 700, [18, '#cfeef0', .9]); keep('sy_townhall', townhall, 2200, [46, '#ffd59a', 1.0]); keep('sy_dome', dome, 2600, [30, '#ffd59a', .8]); keep('sy_cupola', cupola, 900)
     keep('sy_tower', tower, 7000); keep('sy_pier', pier, 1800, [40, '#ffcf8a', .7]); keep('sy_wharf', wharf, 1500, [26, '#fff0d0', .9])
-    keep('sy_gallery', gallery, 1300, [40, '#ffd59a', .7]); keep('sy_observatory', observatory, 2400, [30, '#ffd59a', .9]); keep('sy_rotunda', rotunda, 700, [14, '#ffdca8', .9]); keep('sy_marquee', marquee, 600, [12, '#ffe0b0', .7]); keep('sy_quay', quay, 1100); keep('sy_quayw', quayw, 1100)
+    keep('sy_gallery', gallery, 1300, [40, '#ffd59a', .7]); keep('sy_observatory', observatory, 2400, [30, '#ffd59a', .9]); keep('sy_rotunda', rotunda, 700, [14, '#ffdca8', .9]); keep('sy_marquee', marquee, 600, [12, '#ffe0b0', .7]); keep('sy_quay', quay, 1100); keep('sy_ledge', ledge, 420); keep('sy_chair', lambda far: ledge(far, True), 420); keep('sy_glasshouse', glasshouse, 1200, [22, '#fff0c8', .8]); keep('sy_petals', petals, 130); keep('sy_quayw', quayw, 1100)
     os.makedirs(P('models/sydney'), exist_ok=True); out = P('models/sydney/sights.json'); json.dump({'format': 'street-kit-2', 'note': 'Sydney, the landmarks: tools/sydney/kit.py', 'assets': L.ASSETS, 'glow': L.GLOW, 'reach': L.REACH, 'foot': L.FOOT}, open(out, 'w'), separators=(',', ':'))
     for n, q in L.ASSETS.items(): print(f'{n:15}', *[len(base64.b64decode(w['i'])) // 6 for w in q], 'triangles', len(gzip.compress(json.dumps(q).encode(), mtime=0)) // 1024, 'KB')
     from pack_kit import pack; pack(out)

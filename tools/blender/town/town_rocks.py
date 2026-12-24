@@ -248,4 +248,4 @@ def market(m):
     lamp(m, -2.6, 3.9, .8); lamp(m, 2.6, 3.9, .8)
 
 
-if __name__ == '__main__': T.write('models/town/town-rk.json', NAMES + ['sandstone', 'victorian', 'woolstore', 'cornerpub', 'block70'], 'Sydney’s older streets: tools/blender/town/town_rocks.py', sys.argv[1:])
+if __name__ == '__main__': T.write('models/town/town-rk.json', NAMES + ['sandstone', 'victorian', 'woolstore', 'cornerpub', 'block70'], 'Sydney’s older streets: tools/blender/town/town_rocks.py', sys.argv[1:]); sys.path.insert(0, os.path.join(T.ROOT, 'tools')); import pack_town; pack_town.pack(os.path.join(T.ROOT, 'models/town/town-rk.json'))
