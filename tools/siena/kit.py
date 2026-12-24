@@ -59,7 +59,7 @@ def trifora(m, a, b, x, y, w, h, far):      # the city's window: a pointed brick
     seg = 5 if far == 0 else 2; ogive(m, a, b, x, y - .15, w * 1.18, h * 1.10, '#c27b5c', seg, .04); ogive(m, a, b, x, y, w, h, '#8f4d38', seg, .07); lw = w / 3.5
     for k in (-1, 0, 1): ogive(m, a, b, x + k * w / 3.1, y, lw, h * .68, '#1f2328', 2 if far == 0 else 1, .10, .03)
     if far == 0:
-        for k in (-.5, .5): bar(m, a, b, x + k * w / 1.55, y, .13, h * .48, .16, '#e2d8c4')
+        for k in (-.5, .5): bar(m, a, b, x + k * w / 1.55, y, .13, h * .68 - lw * .82 + .06, .16, '#e2d8c4'); bar(m, a, b, x + k * w / 1.55, y + h * .68 - lw * .82 - .04, .26, .16, .2, '#e9e1d0')
         bar(m, a, b, x, y - .18, w * 1.25, .18, .22, '#d9ccb1')
 
 
@@ -91,7 +91,7 @@ def palazzo(far):
                     for y in ([9.2, 14.0] if H < 20 else [9.2, 14.0, 19.2]): trifora(m, a, b, x, y, 3.1, 3.7, far)
                     if k == 0: ogive(m, a, b, x, 0, 3.5, 5.6, '#efe6d2', 5 - 2 * far if far < 2 else 1, .05); ogive(m, a, b, x, 0, 2.7, 4.9, '#5a4030' if q % 2 else '#2b2a2c', 5 - 2 * far if far < 2 else 1, .09)
         m.quad((x1, H + .2, Z0), (x0, H + .2, Z0), (x0, H + .2, Z1), (x1, H + .2, Z1), '#8a6a52')
-    if far < 2: m.lathe(0, 21.4, Z0 - .15, [(1.7, 0), (1.7, .12), (1.35, .16), (.01, .2)], 14, '#b98a45', axis=(0, 0, -1), gloss=.5); [m.box(math.cos(t) * 1.75, 21.4 + math.sin(t) * 1.75 - .1, Z0 - .2, .2, .2, .1, '#d6a85a') for t in np.linspace(0, 6.283, 12, endpoint=False)]
+    if far < 2: m.lathe(0, 21.2, Z0 - .15, [(.84, 0), (.84, .12), (.66, .16), (.01, .2)], 14, '#b98a45', axis=(0, 0, -1), gloss=.5); [m.box(math.cos(t) * .9, 21.2 + math.sin(t) * .9 - .06, Z0 - .2, .12, .12, .1, '#d6a85a') for t in np.linspace(0, 6.283, 12, endpoint=False)]
     # the tower
     TX, TZ, W = 25.2, Z0 + 3.4, 6.9; T = 70.; t = W / 2
     for k, (a, b) in enumerate(loop(TX - t, TX + t, TZ - t, TZ + t)):
@@ -111,6 +111,8 @@ def palazzo(far):
     CX, CZ = TX - .2, TZ - t - 2.4
     for x in (-3.3, 3.3): m.box(CX + x, -6, CZ - 1.7, 1.1, 12.8, 1.1, '#e6dcc8'); m.box(CX + x, 6.2, CZ - 1.7, 1.4, .5, 1.4, '#efe7d6')
     m.box(CX, 6.7, CZ, 8.6, 1.5, 5., '#e0d5bf'); m.box(CX, 8.2, CZ, 9.2, .35, 5.6, '#efe7d6'); m.box(CX, -6, CZ, 9.4, 6.5, 6., '#cfc3ab')
+    m.box(CX, .4, CZ + .3, 7.2, 6.4, 4., '#d5c9b1'); fa, fb = (CX + 3.6, CZ - 1.7), (CX - 3.6, CZ - 1.7); [ogive(m, fa, fb, x, .6, 2.9, 5.4, '#efe7d6', 4 if far < 2 else 1, .04) for x in (1.8, 5.4)]; [ogive(m, fa, fb, x, .6, 2.3, 4.9, '#2b2624', 4 if far < 2 else 1, .08) for x in (1.8, 5.4)]
+    for sx, (sa, sb) in ((1, ((CX + 3.6, CZ + 2.3), (CX + 3.6, CZ - 1.7))), (-1, ((CX - 3.6, CZ - 1.7), (CX - 3.6, CZ + 2.3)))): sa, sb = (sb, sa); ogive(m, sa, sb, 2., .6, 2.6, 5.1, '#2b2624', 4 if far < 2 else 1, .06)
     a, b = (CX + 2.75, CZ - 2.25), (CX - 2.75, CZ - 2.25); [m.box(CX + x, .5, CZ - 2., 1.2, 1.1, .3, '#e6dcc8') for x in (-2.1, 2.1)]; return m
 
 
@@ -163,11 +165,11 @@ def front(m, a, b, H, kind, seed, far, D=11.):
     for q in range(n_):
         x = (q + .5) * L / n_; door = (q + seed) % 3
         ogive(m, a, b, x, 0, 2.7, 3.9, '#efe6d2', 4 if far == 0 else 1, .10); ogive(m, a, b, x, 0, 2.2, 3.5, ('#4a3226', '#23282c', '#5c4630')[door], 4 if far == 0 else 1, .14, .25 if door == 1 else 0)
-        if far < 2 and (seed % 4 != 3) and door != 0:      # an awning over a café
+        if 0:      # an awning over a café
             o_ = o + d * x; c = ('#8e3a2c', '#c8a35a', '#3f5a44', '#e6dcc4')[(seed + q // 3) % 4]; e = [(o_ + d * s * 1.75 + n * t, y) for s, t, y in ((-1, .1, 3.5), (1, .1, 3.5), (1, 2.6, 2.75), (-1, 2.6, 2.75))]; m.quad(*[(p[0], y, p[1]) for p, y in e][::-1], c, both=True)
         for f in range(fl):
             y = 5.9 + f * (H - 6.6) / fl
-            if kind == 'gothic' and f < 2: trifora(m, a, b, x, y - .2, 2.7, 3.1, max(far, 1) if q % 2 else far)
+            if kind == 'gothic' and f < 2: trifora(m, a, b, x, y - .2, 2.7, 3.1, far)
             else:
                 h = 2.2 if f < fl - 1 else 1.5; far < 2 and on(m, a, b, x, y - .14, 1.62, h + .28, trim, .05); on(m, a, b, x, y, 1.2, h, '#2a2f34', .08, .02)
                 if far == 0 and kind == 'plaster': sh = ('#4f6250', '#5a4434', '#6b7a78')[seed % 3]; [on(m, a, b, x + s * 1.02, y, .62, h, sh, .11) for s in (-1, 1)]
@@ -193,7 +195,7 @@ def anello(half):
                 a, b = X(e), X(t); o, d, n = frame(a, b); L = float(np.hypot(*(np.array(b) - np.array(a)))); wall(m, a, b, 5.2, 18, 99, BRICK, ((2.4, 1.), (6, 3), (40, 30))[far]); [bar(m, a, b, x, -5, 3.6, 10.2, 2., '#b9a88c') for x in (1.8, L - 1.8)]; ogive(m, a, b, L / 2, 0, L - 6.6, 5.4, '#3a3430', 4, -.4); [trifora(m, a, b, L * k, 7.2, 2.8, 3.4, far) for k in (.25, .5, .75)]; bar(m, a, b, L / 2, 17.7, L, .5, .5, '#cbb999'); merlons(m, a, b, 18.1, 5, 1.4); m.quad(*[(p[0], 18., p[1]) for p in (a, b, tuple(np.array(b) - n * 10), tuple(np.array(a) - n * 10))], '#8a6a52')
             t = e + .02; i += 1
         if not half:      # the end of the old street's inner row, where the ride comes out: a palace of its own looks down the ring
-            p, q = plan(*way.at(21785.6, 17.5)), plan(*way.at(21785.6, 6.5)); front(m, (p[0], -p[1]), (q[0], -q[1]), 19.5, 'gothic', 9, far, .7)
+            p, q = plan(*way.at(21785.6, 23.5)), plan(*way.at(21785.6, 6.5)); front(m, (p[0], -p[1]), (q[0], -q[1]), 19.5, 'gothic', 9, far, .7)
         if half:      # two palaces in line with the town hall, up to its corner
             a = X(t - .02); p = [a, (a[0] + 16, -13.), (-31.5, -11.)]; front(m, p[1], p[0], 18, 'plaster', 24, far); front(m, p[2], p[1], 20.5, 'gothic', 25, far)
         return m
@@ -302,9 +304,61 @@ def profilo(far):
     block(-452, -150, -4, 86, 24, 31, '#966049'); block(-420, -150, -4, 20, 44, 28, '#a0694f'); tower(-405, -166, -4, 9, 44, ['#966049']); tower(-120, -90, 2, 6.5, 42, ['#a9755a']); tower(-60, 90, 0, 7, 38, ['#9b6a50']); tower(-190, 120, 4, 6, 36, ['#a0694f']); tower(120, 60, -4, 7, 36, ['#99634b']); return m
 
 
+def giardino(far):
+    """3 m of a town garden's wall: a brick foot, old warm plaster, a tiled top, the garden looking over it here and there."""
+    m = M(20); L, H, W = 1.66, 1.75, .19; R = R0(3)
+    for s in (-1, 1): w = ((L, s * W), (-L, s * W)) if s < 0 else ((-L, s * W), (L, s * W)); wall(m, *w, -2.6, .62, 30 + s, BRICK, (1.7, 1.1) if far == 0 else (9, 9)); m.tag = 3; q = [(w[0][0], .62, s * (W - .03)), (w[1][0], .62, s * (W - .03)), (w[1][0], H, s * (W - .03)), (w[0][0], H, s * (W - .03))]; m.quad(*q, '#cda77c'); m.tag = 0
+    n = 10 if far == 0 else 3
+    for i in range(n):
+        a, b = -L + 2 * L * i / n, -L + 2 * L * (i + 1) / n
+        for s in (-1, 1): q = [(b, H - .05, s * .33), (a, H - .05, s * .33), (a, H + .16, 0), (b, H + .16, 0)]; m.quad(*(q if s < 0 else (q[1], q[0], q[3], q[2])), rgb(TILE[i % 4]) * (1.05 if i % 2 else .92)); m.quad(*[(x, y - .05, z) for x, y, z in (q if s > 0 else (q[1], q[0], q[3], q[2]))], '#5a3426')
+    for k in range(5 if far == 0 else 2): x = R.uniform(-L + .4, L - .4); m.ball(x, H + .30, .5, R.uniform(.34, .55), ('#5a6b38', '#6d7a42', '#4d5e31')[k % 3], 6, sy=.75)
+    return m
+
+
+def orto(far):
+    """3 m of a low brick wall round a kitchen garden, terracotta pots along it."""
+    m = M(21); L, H, W = 1.64, 1.12, .17
+    for s in (-1, 1): wall(m, *(((L, s * W), (-L, s * W)) if s < 0 else ((-L, s * W), (L, s * W))), -2.4, H, 40 + s, BRICK, (1.7, 1.2) if far == 0 else (9, 9))
+    m.box(0, H, 0, 2 * L, .10, .46, '#b98668')
+    if far == 0:
+        for x, c in ((-.95, '#c23a2a'), (.75, '#e8dfc8')): m.lathe(x, H + .1, 0, [(.13, 0), (.19, .30), (.21, .30), (.17, .26)], 8, '#b0633f'); m.ball(x, H + .52, 0, .24, '#5f7038', 6); [m.ball(x + .17 * math.cos(t), H + .60 + .05 * math.sin(3 * t), .17 * math.sin(t), .06, c, 4) for t in (0, 1.3, 2.6, 3.9, 5.2)]
+    return m
+
+
+def domenico(far):
+    """The great brick church over Fontebranda: a tall plain nave under a tiled roof, a wide transept, tall pointed windows, its square bell tower with battlements. Its nave runs along x."""
+    m = M(23); st = ((3., 1.4), (7, 3.5), (60, 40))[far]; seg = 4 if far == 0 else 1
+    def hall(x0, x1, z0, z1, H, seed, along):
+        for k, (a, b) in enumerate(loop(x0, x1, z0, z1)):
+            wall(m, a, b, -14, H, seed + k, BRICK, st); L = abs(a[0] - b[0]) + abs(a[1] - b[1]); far < 2 and bar(m, a, b, L / 2, H - .4, L + .4, .5, .4, '#cbb999')
+            for q in range(max(1, round(L / 9))): x = (q + .5) * L / max(1, round(L / 9)); ogive(m, a, b, x, H * .38, 2.6, H * .46, '#c27b5c', seg, .05); ogive(m, a, b, x, H * .38 + .3, 1.7, H * .42, '#25282c', seg, .09)
+        e, r = 1.0, H + (z1 - z0 if along else x1 - x0) * .24; n, c = ((7, 16), (3, 6), (1, 1))[far]
+        if along:
+            zc = (z0 + z1) / 2; tiles(m, (x1 + e, H - .2, z0 - e), (x0 - e, H - .2, z0 - e), (x0 - e, r, zc), (x1 + e, r, zc), n, c); tiles(m, (x0 - e, H - .2, z1 + e), (x1 + e, H - .2, z1 + e), (x1 + e, r, zc), (x0 - e, r, zc), n, c); m.tag = 1
+            for x, s in ((x0, -1), (x1, 1)): m.add([(x, H, z0), (x, H, z1), (x, r - .2, zc)], [(s, 0, 0)] * 3, rgb(BRICK[0]), [0, 1, 2, 0, 2, 1])
+        else:
+            xc = (x0 + x1) / 2; tiles(m, (x0 - e, H - .2, z0 - e), (x0 - e, H - .2, z1 + e), (xc, r, z1 + e), (xc, r, z0 - e), n, c); tiles(m, (x1 + e, H - .2, z1 + e), (x1 + e, H - .2, z0 - e), (xc, r, z0 - e), (xc, r, z1 + e), n, c); m.tag = 1
+            for z, s in ((z0, -1), (z1, 1)): m.add([(x0, H, z), (x1, H, z), (xc, r - .2, z)], [(0, 0, s)] * 3, rgb(BRICK[0]), [0, 1, 2, 0, 2, 1])
+        m.tag = 0
+    hall(-40, 24, -11, 11, 23, 100, True); hall(14, 32, -26, 26, 22, 110, False); X, Z, t = 8., -15.5, 4.2
+    for k, (a, b) in enumerate(loop(X - t, X + t, Z - t, Z + t)): wall(m, a, b, -14, 38, 120 + k, BRICK, st); ogive(m, a, b, t, 29, 2.6, 6.4, '#25282c', seg, .07); bar(m, a, b, t, 37.6, 2 * t + .5, .5, .5, '#cbb999'); merlons(m, a, b, 38.1, 4, 1.6)
+    m.quad((X + t, 38, Z - t), (X - t, 38, Z - t), (X - t, 38, Z + t), (X + t, 38, Z + t), '#8a6a52'); return m
+
+
+def ombrellone(far):
+    """A café's square parasol, cream, over a round table and four chairs."""
+    m = M(22); k = (8, 5, 4)[far]; m.rod((0, 0, 0), (0, 2.9, 0), .035, .03, 5, '#7a5a3c'); C = [(-1.5, -1.5), (1.5, -1.5), (1.5, 1.5), (-1.5, 1.5)]
+    for i in range(4): (x0, z0), (x1, z1) = C[i], C[(i + 1) % 4]; c = rgb('#efe4cc') * (1 if i % 2 else .94); m.quad((x0, 2.35, z0), (x1, 2.35, z1), (0, 2.95, 0), (0, 2.95, 0), c, both=True) if 0 else m.add([(x0, 2.35, z0), (0, 2.95, 0), (x1, 2.35, z1)] * 2, [((x0 + x1) / 3, .8, (z0 + z1) / 3)] * 3 + [(0, -1, 0)] * 3, c, [0, 1, 2, 3, 5, 4]); m.quad((x0, 2.12, z0), (x1, 2.12, z1), (x1, 2.35, z1), (x0, 2.35, z0), c * .92, both=True)
+    m.lathe(0, .70, 0, [(.001, .04), (.48, .04), (.48, 0), (.001, 0)][::-1], k, '#e9e2d2')
+    if far < 2:
+        for t in (.8, 2.4, 3.9, 5.5): x, z = math.cos(t) * .85, math.sin(t) * .85; m.box(x, .42, z, .42, .05, .42, '#6b4a30', -t); m.box(math.cos(t) * 1.05, .45, math.sin(t) * 1.05, .05, .46, .40, '#6b4a30', -t); [m.box(x + dx, 0, z + dz, .035, .43, .035, '#4a3424') for dx, dz in ((-.16, -.16), (.16, -.16), (.16, .16), (-.16, .16))] if far == 0 else None
+    return m
+
+
 # ------------------------------------------------------------------------------------------------------------------ small finds
 def lepre(far):      # a hare sitting up at the edge of the wheat, a third over life size
-    m = M(13); k = (10, 7, 5)[far]; F, B = '#9a7a52', '#c9b48c'
+    m = M(13); k = (10, 7, 5)[far]; F, B = '#b08c5c', '#e0cda4'
     m.lathe(0, 0, 0, [(.02, -.02), (.17, .06), (.19, .20), (.14, .40), (.09, .52), (.02, .56)], k, F); m.ball(0, .60, -.06, .105, F, k, sy=.95); m.ball(0, .57, -.15, .055, B, 6); m.ball(0, .17, -.13, .11, B, 6); m.ball(0, .08, .2, .055, '#ece4d2', 6)
     for s in (-1, 1): m.lathe(s * .045, .67, -.02, [(.018, 0), (.038, .12), (.03, .24), (.002, .32)], 5, F, axis=(s * .16, 1, .12)); m.ball(s * .11, .06, -.05, .085, F, 6, sy=.7); m.rod((s * .06, .30, -.13), (s * .06, .02, -.19), .025, .02, 5, F); m.ball(s * .075, .625, -.12, .018, '#1b1512', 5)
     return m
@@ -317,12 +371,12 @@ def bucato(far):      # washing on a line between two poles
         P = [(-3.4 + 6.8 * i / 12, 2.13 - .22 * math.sin(math.pi * i / 12), z) for i in range(13)]; [m.rod(P[i], P[i + 1], .008, .008, 3, '#d9d2c4') for i in range(12)] if far < 2 else None
         R = R0(int(z * 10) + 9); x = -3.0
         while x < 2.8:
-            w, h = R.uniform(.5, 1.35), R.uniform(.6, 1.5); y = 2.13 - .22 * math.sin(math.pi * (x + w / 2 + 3.4) / 6.8); c = ('#f0ece2', '#e9e2d0', '#7f9fb8', '#c8604a', '#e3c88a', '#f3efe6')[R.integers(6)]; sway = R.uniform(-.16, .16); m.quad((x + w, y - h, z + sway), (x, y - h, z + sway * .5), (x, y, z), (x + w, y, z), c, both=True); x += w + R.uniform(.12, .3)
+            w, h = R.uniform(.5, 1.35), R.uniform(.6, 1.5); y = 2.13 - .22 * math.sin(math.pi * (x + w / 2 + 3.4) / 6.8); c = ('#fbf8f0', '#f7f2e6', '#5f8fc0', '#d8503a', '#f0c860', '#fdfaf4')[R.integers(6)]; sway = R.uniform(-.16, .16); m.quad((x + w, y - h, z + sway), (x, y - h, z + sway * .5), (x, y, z), (x + w, y, z), c, both=True); x += w + R.uniform(.12, .3)
     return m
 
 
-KIT = {'si_palazzo': palazzo, 'si_conca': conca, 'si_anello0': anello(0), 'si_anello1': anello(1), 'si_gaia': gaia, 'si_porta': antiporto, 'si_mura_muretto': mura, 'si_bastione_tower': bastione, 'si_fonte': fonte, 'si_profilo_fah': profilo, 'si_lepre': lepre, 'si_bucato': bucato}
-LEVELS = {'si_profilo_fah': ((0, ''),), 'si_lepre': ((0, ''),), 'si_bucato': ((0, ''),), 'si_mura_muretto': ((0, ''), (1, '-lod1')), 'si_conca': ((0, ''), (1, '-lod1'), (2, '-lod2'))}
+KIT = {'si_palazzo': palazzo, 'si_conca': conca, 'si_anello0': anello(0), 'si_anello1': anello(1), 'si_gaia': gaia, 'si_porta': antiporto, 'si_mura_muretto': mura, 'si_bastione_tower': bastione, 'si_fonte': fonte, 'si_profilo_fah': profilo, 'si_lepre': lepre, 'si_bucato': bucato, 'si_giardino_muretto': giardino, 'si_orto_muretto': orto, 'si_ombrellone': ombrellone, 'si_domenico_tower': domenico}
+LEVELS = {'si_profilo_fah': ((0, ''),), 'si_lepre': ((0, ''),), 'si_bucato': ((0, ''),), 'si_mura_muretto': ((0, ''), (1, '-lod1')), 'si_conca': ((0, ''), (1, '-lod1'), (2, '-lod2')), 'si_giardino_muretto': ((0, ''), (1, '-lod1')), 'si_orto_muretto': ((0, ''), (1, '-lod1'))}
 
 if __name__ == '__main__':
     A = {k + tail: pack(f(l)) for k, f in KIT.items() for l, tail in LEVELS.get(k, ((0, ''), (1, '-lod1'), (2, '-lod2')))}

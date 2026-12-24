@@ -17,7 +17,7 @@ def farm(m, sd, off, kind):
 def apply(S, api):
     at = api['way'].at; P = S['place']
     P[:] = [q for q in P if not (q['asset'] == 'it_vigna' or q['asset'] == 'it_muretto' and q.get('atM', 0) < 13500)]
-    V = S['vegetation']; V['forestDensity'] = .6; V['windows'] = {**V['windows'], 'everyM': 300, 'lengthM': 260, 'reachM': 420, 'keep': .04}; Z = V['zones']
+    V = S['vegetation']; V['forestDensity'] = .36; V['windows'] = {**V['windows'], 'everyM': 300, 'lengthM': 260, 'reachM': 420, 'keep': .04}; Z = V['zones']
     Z['bands'] = [{'maxM': 9000, 'mix': {'roverella': .72, 'leccio': .28}, 'sunny': {'roverella': .8, 'cipresso': .2}, 'shady': {'roverella': .7, 'leccio': .3}, 'wet': {'roverella': 1}}]; Z['broadleaf'] = {'roverella': .7, 'leccio': .3}; Z['conifer'] = {'cipresso': 1}
     Z['town'] = {'cipresso': .4, 'olivo': .35, 'leccio': .25}
     row = lambda a, b, lat, sd, sp, e, s=1., gap=.06, **o: {'fromM': a, 'toM': b, 'everyM': e, 'lateralM': lat, 'sides': [sd], 'species': sp, 'scale': s, 'gap': gap, **o}
@@ -34,7 +34,7 @@ def apply(S, api):
     T += [row(4120, 4400, 8.6, 'left', CY, 15, .95), row(4660, 4900, 8.4, 'right', CY, 14, 1.), row(6010, 6200, 8.6, 'left', CY, 13, 1.), row(10560, 10700, 8.6, 'left', CY, 13, .95), row(11420, 11640, 8.6, 'both' if 0 else 'left', CY, 14, 1.), row(12560, 12780, 8.6, 'right', CY, 13, .95)]
     T += [ring(5930, 5944, 14, 34, CY, 8, .95, 0)]
     # olive groves
-    T += [ring(a, b, l0, l1, OLIVE, 9.5, .85, .06) for a, b, l0, l1 in ((2620, 2820, -58, -11), (3140, 3290, 11, 50), (6440, 6660, -60, -11), (8300, 8450, 15, 52), (11180, 11360, 11, 58), (12080, 12300, -62, -11), (12960, 13200, 11, 56))]
+    T += [ring(a, b, l0, l1, OLIVE, 9.5, .85, .06) for a, b, l0, l1 in ((2620, 2820, -58, -11), (3140, 3290, 11, 50), (6440, 6660, -60, -11), (8300, 8450, 15, 52), (11180, 11360, 11, 58), (11060, 11170, 14, 60), (12080, 12300, -62, -11), (12960, 13200, 11, 56))]
     # the oak wood, close on both sides: the one place in the shade
     T += [ring(8590, 9060, 7.6, 70, OAK, 9.5, 1.05, .10), ring(8590, 9060, -70, -7.6, OAK, 9.5, 1.05, .10)]
     S['treeRows'] = [q for q in S['treeRows'] if q.get('fromM', 0) > 13500] + T
@@ -42,5 +42,6 @@ def apply(S, api):
     S['homes'] = {'set': 'tuscany', 'map': True, 'seed': 528, 'place': [h for f in FARMS for h in farm(f[0], f[1], f[2], f[3])],
                   'fields': [dict(fromM=a, toM=b, side=sd, offM=[o, p], asset=['fm_rotoballe'], crop=0, extras=0, plotM=90) for a, b, sd, o, p in ((900, 1180, 'left', 16, 90), (2300, 2520, 'right', 16, 80), (5330, 5520, 'right', 16, 90), (7060, 7230, 'left', 16, 80), (10880, 11080, 'right', 18, 90))]}
     S['homes']['place'].append(dict(asset='ts_pieve', atM=8266, side='left', offM=15, turn=0)); S['homes']['place'].append(dict(asset='ts_pieve', atM=5912, side='right', offM=17, turn=0))
+    S['paving'] = [{'fromM': m - 2.5, 'toM': m + 2.5, 'reachM': off, 'color': '#d2c09c', 'pattern': 'plain', 'town': False} for m, sd, off, k in FARMS if off < 25] + S['paving']      # (a white track from the road to each farm's gate)
     S['homes']['place'] += [dict(asset='fm_trattore', atM=m, side=sd, offM=o, turn=t) for m, sd, o, t in ((1075, 'left', 13, 30), (5475, 'right', 15, -20), (10290, 'left', 14, 40))]
     api['none'] += [[*at(7300, 24), 46], [*at(9300, 20), 26]]      # the plain block, and a house square in the way of the view of Siena
