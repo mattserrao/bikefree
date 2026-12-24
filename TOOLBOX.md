@@ -375,6 +375,7 @@ js/world/toolbox/
 | `stylized-terrain.js` (scatter) | Other layouts: plants scattered per tile from `trees`, `shrubs` and `cover`, with ground-cover tiles near the camera. |
 
 | `vegetation/forest.js` `zones.crowns`, `zones.town`, `zones.swap` | [ascenso polish] `crowns: { species: [crown radius, crown base] }` keeps a tree its crown's radius + 1.5 m clear of the road (unless its crown starts 5.5 m up) and stops it leaning in; `town`: the species mix on built-up land cover (a few flowering trees there only); `swap: { kitName: packName }` replaces the generic mountain scatter's Rockies plants. `npm run qc:trees` lists crowns over the road. |
+| `js/engine/gum-trees.js` | Australia's mountain trees for the engine: `paleash`, `poleash`, `ghostash` (dead after a fire), `candlebark`, `snowgumold`, `snowgumtall`, `softfern` (a tree fern). By name only, in a route's `trees: { planted: kind }` in `js/engine/routes.js` (Falls Creek) |
 
 ### Structures
 
@@ -420,6 +421,9 @@ js/world/toolbox/
 | `landmarks/far-city.js` | `farCity` | [ascenso polish] A distant city below a climb: one instanced box per WorldCover built-up cell (`tools/build_far_city.py`, ≤ 6,000 blocks, 10 triangles each, one draw call), taller toward `cores`; landmarks on its hills (`cristo`, `cruces`). Balanced and High; `lowBlocks`: an even sample on Light. |
 | `atmosphere/post.js` | `post` | HDR pipeline, bloom, grade, vignette and the ink pass. |
 | `atmosphere/canopy-shade.js` | (effect `canopyShade`) | Dappled sun under the crowns: a canopy-plane map of every crown near the camera along the sun ray; `bfCanopy()` in every baked-lit material (sun flecks through the leaves). |
+| `js/engine/fog-sky.js` | The route's fog bank (`weather.mist`) closes over the sky too, so no blue stands above grey hills: `fogSky: { heightM, reachM, bank, gaps: [[fromM, toM]] }` (`gaps`: the bank opens there for a view) in `js/engine/routes.js` (Falls Creek) |
+| `effects/cloud-sea.js` `aboveM`, `riseM` | For a road that climbs out of the cloud: `aboveM: [from, to]` lets it gather as the camera rises through these heights, `riseM: [from, to, top]` lifts it to a new top (Falls Creek) |
+| `js/engine/falls.js` `y`, `spray` | A waterfall close to the road: its foot at a height of its own, and less spray (`falls: [{ …, y, spray }]` in `js/engine/routes.js`) |
 
 ### Life
 

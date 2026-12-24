@@ -4149,8 +4149,8 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.57.0 — Silverton, the Pittsburgh treatment (branch `treat-silverton-test`, 23 Dec)
-Fourth route of the list. One session, no subagents. Scripts: `tools/silverton/` (ground, kit, town, plain, edge), models `models/silverton/`.
+## v1.58.0 — Silverton, the Pittsburgh treatment (branch `treat-silverton-test`, 23 Dec)
+Fifth route of the list. One session, no subagents. Scripts: `tools/silverton/` (ground, kit, town, plain, edge), models `models/silverton/`.
 - [x] Sunset from the first metre (the owner's choice), on phones too
 - [x] A true edge at Mundi Mundi: the scarp made deeper, two headlands, a dry river over the plain; a first sight of it at km 29.7
 - [x] Low veranda street in Broken Hill, Silverton in stone and iron with its hotel and church at the road; between them sandstone figures, a dry creek, the old mine, a sheep station, a second creek and the turbines nearer
@@ -4158,6 +4158,14 @@ Fourth route of the list. One session, no subagents. Scripts: `tools/silverton/`
 - [x] Toolbox, off unless a scene asks: `linesideTrain`, `dryCreeks` (also dirt tracks), `groundFlocks`
 - [ ] Left: Broken Hill's houses change little for 3 km (km 0.75–3.8), a plain red slope at km 1.3, km 2.05 at the limit of 300 draws. Never checked: real frame rate, motion, a real phone
 - [ ] Shared fault found: the `visitors` setting shows nobody (walking people are off for the whole game)
+
+## v1.57.0 — Falls Creek, the Pittsburgh treatment (branch `treat-falls-test`, 23 Dec)
+
+- The forest in acts: open candlebarks, a gully of tree ferns, pale ash, the grey trees of an old fire, snow gums. New trees in `js/engine/gum-trees.js`, by name only.
+- Fog to km 19 that closes over the sky too (`js/engine/fog-sky.js`), open at Roper's Lookout and Bogong; above it the cloud lies in the valley (`cloudSea` with `aboveM`, `riseM`).
+- A waterfall at the road (km 18.5), Bogong as a small village, low timber and brick houses in Mount Beauty, a hut, a lyrebird, wombats; the finish looks back over the cloud.
+- The route's own parts are in `tools/falls/`, its models in `models/falls/`. New settings are off unless a route asks; no other route changes.
+- Open: Lake Guy is hidden from the road; phones keep the older trees; frame rate and motion not measured on a real machine.
 
 ## v1.56.0 — Twelve Apostles, the Pittsburgh treatment (branch `treat-apostles-test`, 23 Dec)
 - [x] Early sun behind the rider; new layered limestone stacks and arches in a heavy swell that bursts against them; the fields fall to the sea, so it is open to view on 97 % of km 4.7–17.3 (62 % before; land shape only); the coastline stays, the mapped Sherbrooke River and Loch Ard inlet are cut in (`tools/apostles/`, `models/apostles/`)
