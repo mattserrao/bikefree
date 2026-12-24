@@ -6,6 +6,6 @@ export const bank = line([[3.45, 0], [3.95, .05], [4.9, .16], [6.3, .30], [8, .4
 export const under = (d) => { const t = Math.max(0, Math.min(1, (6.4 - d) / 1.8)); return .17 * t * t * (3 - 2 * t); };
 export const kerb = line([[3.45, 0], [3.95, .05], [4.9, .20], [6.3, .45], [7.6, .65], [11, .65]]);
 /** The town stretches of a scene: [[from, to] m]. */
-export const townStretches = (S) => [...(S.paving || []).filter((q) => (q.reachM || 0) >= 9), ...(S.oldTown?.stretches || []).filter((z) => z.kerb !== false), ...(S.andenes?.zones || [])].map((z) => [z.fromM ?? z[0], z.toM ?? z[1]]);
+export const townStretches = (S) => [...(S.paving || []).filter((q) => (q.reachM || 0) >= 9 && q.town !== false), ...(S.oldTown?.stretches || []).filter((z) => z.kerb !== false), ...(S.andenes?.zones || [])].map((z) => [z.fromM ?? z[0], z.toM ?? z[1]]);
 /** Those where houses and pavements stand at the kerb: the old profile there (elsewhere the ground is brought up to the road, and paving with it). */
 export const kerbStretches = (S) => [...(S.oldTown?.stretches || []).filter((z) => z.kerb !== false), ...(S.andenes?.zones || [])].map((z) => [z.fromM ?? z[0], z.toM ?? z[1]]);
