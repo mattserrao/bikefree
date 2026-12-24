@@ -65,6 +65,8 @@ export const CROWNS_MORE = {
   lenga: { bare: .30, env: (t) => (.42 + .62 * Math.sin(Math.PI * (.10 + .78 * t)) ** .8) * (.86 + .22 * Math.sin(t * 17.)), clumps: 24, per: 40, spray: 'small', size: .30, bend: .15, trunk: .017, flat: .50 },
   hawthorn: { bare: .22, env: (t) => Math.sin(Math.PI * (.16 + .76 * t)) ** .7, clumps: 17, per: 46, spray: 'small', size: .30, bend: .22, trunk: .032, flat: .72 },
 };
+/** a kind's own bark, where its form's will not do */
+export const KIND_BARK = { safeda: ['#f6eeda', '#cfc3a8'], safedayoung: ['#f6eeda', '#cfc3a8'] };
 export const BARK_MORE = { guadual: ['#8f9a4a', '#6b7a34'], cloudtree: ['#8b8272', '#57503f'], openyarumo: ['#b3aea2', '#827c70'], lenga: ['#8f887c', '#5d554a'], grevillea: ['#8d8375', '#564d43'], redwood: ['#80604f', '#4a352b'], thorn: ['#6e6052', '#40362d'], fever: ['#b9bd62', '#8b9546'], canarypine: ['#8a5238', '#4f3426'], paloverde: ['#8d9c45', '#65782f'], hawthorn: ['#7b7267', '#4a4339'], dragon: ['#a89f92', '#75695d'], candelabra: ['#7d7362', '#57503f'], araucaria: ['#6a4f41', '#3f2f28'], wands: ['#7d7a58', '#55523a'], saguaro: ['#7a6a4f', '#5a4c38'] };
 
 /** A column along pts with `ribs` ridges (cacti, euphorbias): its colour is the leaves'. */
@@ -147,6 +149,8 @@ export const FORMS = {
 };
 // [flanders treatment, 24 Dec 2026] A willow cut back to its trunk every few years: a short thick bole, a knob, a round head of young shoots. By name only (routes.js "trees").
 Object.assign(KINDS, { pollard: ['pollard', 5.8, 2.1, [.165, .240, .105]] }); Object.assign(CROWNS_MORE, { pollard: { bare: .42, env: (t) => Math.sin(Math.PI * (.30 + .56 * t)) ** .55, clumps: 12, per: 50, spray: 'long', size: .30, bend: .05, trunk: .085, flat: 1.05 } }); Object.assign(BARK_MORE, { pollard: ['#7a7060', '#463e34'] });
+// [hunza treatment, 24 Dec 2026] The poplars and apricots of Gojal, in gold: slender, no two alike in height, a pale trunk that shows under the leaves. By name only, as above.
+Object.assign(KINDS, { safeda: ['column', 21, 1.40, [.50, .345, .040]], safedayoung: ['column', 13.5, 1.05, [.47, .35, .050]] }); 
 KINDS.jacarandablue = ['round', 11, 6, [.29, .17, .56], 'bloom'];      // [sydney treatment, 23 Dec 2026] in full flower; by name only, as below: a route has it with trees: { mulga0: 'jacarandablue' }
 Object.assign(KINDS, GUM_KINDS); Object.assign(FORMS, GUM_FORMS); Object.assign(BARK_MORE, GUM_BARK); Object.assign(CROWNS_MORE, GUM_CROWNS);   // (Australia's mountain trees, by name only: gum-trees.js)
 Object.assign(KINDS, NORTH_KINDS); Object.assign(KINDS, WIND_KINDS); Object.assign(FORMS, WIND_FORMS); Object.assign(BARK_MORE, WIND_BARK); Object.assign(CROWNS_MORE, WIND_CROWNS);   // (trees bent by the sea wind, by name only: wind-trees.js)

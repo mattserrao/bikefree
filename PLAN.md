@@ -4149,6 +4149,28 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.92.0 — Haleakalā: the Pittsburgh treatment (branch `treat-haleakala-test`, PR #336, 24 Dec)
+
+Grey cloud at the park gate, out of it into the sunrise, and the coloured crater as the reward at the summit. Review agent 18/30 before its fixes, own score 25/30 after them.
+
+- **The crater** is deeper and wider than life, with large cinder cones painted from above; the rim is open in three places (km 11.5, 15.0–16.3, 17.1) and the crater fills the finish view.
+- **Lower slopes:** a eucalyptus grove, ranch walls, fences and riders, a young flow of black lava (km 3.7–4.8), ribs of old rock, then red cinder with silverswords.
+- **Set pieces:** a river of cloud pouring into the crater, and the rider's shadow in a rainbow ring on the cloud (km 12.6–13.0). Rain no longer turns the banks white.
+- Own parts in `tools/haleakala/`. Teide, Masca and Timanfaya are built from the old scene, kept in `tools/haleakala/template.json`.
+- New, off unless asked: `landPaint`, `cloudFall`, `glory` (rows in `TOOLBOX.md`); the `mamanetree`.
+- Heaviest place on High with shadows: 2.40 → 1.89 M triangles, at most 154 draws. Not checked: frame rate, motion, a real phone.
+
+## v1.91.0 — Hunza: the Pittsburgh treatment (branch `treat-hunza-test`, PR #338, 24 Dec)
+
+An October afternoon on the Karakoram Highway that rides towards one skyline. Review agent 18/30 before its fixes, own score 25/30 after them.
+
+- **The Passu Cones** are a row of separate sharp spires, one eroded skin, their tips held in the picture. A freedom the owner chose: the row also stands straight behind the finish. Cloud hides them from km 20 and tears open at km 25–26.
+- **Gulmit** has a village street (km 8.0–9.0) on levelled ground; short rows of houses in the other villages; people dressed for October.
+- **Hussaini's rope bridge**, about twice life size, starts beside the road (km 12.45) and crosses the lake's upper arm.
+- Boats and landing stages, moraine blocks, stone folds, a game of cricket, yaks, the owl rock; a braided river before the finish. The light turns gold along the ride.
+- New, off unless asked: `roadKit` (a street kit for country roads, one draw), `cloudVeil.along` and `dense` (a bank of cloud before a ridge), `raceDay.trousers`, a kind's own bark (`KIND_BARK`).
+- Heaviest place on High with shadows: 311 → 241 draws. Not checked: frame rate, motion, a real phone. Phones go without the cloud.
+
 ## v1.90.0 — Linn Cove Viaduct, a new route (branch `new-linncove-test`, PR #325, 24 Dec)
 
 The Blue Ridge Parkway in peak fall colour, Thunder Hill to just past the viaduct: 23.4 km, 520 m of climbing, one way. Sunrise fog clears to gold; the cloud closes at Rough Ridge and opens on the viaduct at km 21.2.
