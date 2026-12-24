@@ -44,10 +44,10 @@ test('only the Atlantic Road asks for them (Lofoten for the shore rocks), every 
   for (const q of S.swellBursts) assert.ok(q.everyS >= 2 * Math.sqrt(2 * q.highM / 7.5) + .6 && Math.abs(q.right) > 9, JSON.stringify(q)); const kit = read('models/atlantic/coast.json').assets; for (const q of S.afloat) if (q.asset) assert.ok(kit[q.asset], q.asset);
 });
 
-test('the guardrail joins only where asked; the road past the finish is kept by the engine for the routes that ask (this one, Torres del Paine, Fitz Roy)', () => {
+test('the guardrail joins only where asked; the road past the finish is kept by the engine for the routes that ask (this one, Torres del Paine)', () => {
   const S = JSON.parse(readFileSync(new URL('../routes/scenes/atlantic.json', import.meta.url))), src = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
   assert.ok(S.mountainRoad.guardwalls.every((g) => g.joined)); assert.ok(S.afloat.filter((q) => q.kind === 'rotor').length >= 3);
-  assert.match(src('js/world/toolbox/structures/mountain-road.js'), /whole \|\| c\.joined \? step/); assert.equal((src('js/engine/routes.js').match(/roadOn: true/g) || []).length, 3);
+  assert.match(src('js/world/toolbox/structures/mountain-road.js'), /whole \|\| c\.joined \? step/); assert.equal((src('js/engine/routes.js').match(/roadOn: true/g) || []).length, 2);
 });
 
 test('the soft verge, the quiet names and the herds\' reach are off unless a route asks', () => {

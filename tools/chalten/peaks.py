@@ -10,4 +10,5 @@ def apply(S, api):
     # first light: on the heads of the spires at the start, at their feet by km 3, gone into the sun's own light by km 6
     S['summitLight'] = {'azDeg': 88, 'upDeg': 8, 'color': '#ff5a30', 'softM': 170, 'assets': 'ch_muro', 'keys': [[0, 2250, 4.2], [1300, 1900, 4.6], [3300, 950, 4.0], [4700, 620, 1.9], [6800, 560, 0]]}
     S['mountainRoad']['guardwalls'] = [{'fromM': a, 'toM': b, 'style': 'wbeam', 'dropM': 6, 'openAtBuildingsM': 14, 'tidy': True, 'minRunM': 60} for a, b in ((22000, 22300),)]      # (rails nowhere else: they stood before the valley and laid a dark band on the road)
+    S['mountainRoad'].pop('culverts', None)      # (their concrete lay as grey strips over the grass)
     S['noGantryM'] = [{'start': 4000}, {'start': 13020}, {'start': 19140}, 16250]      # (no arch before the wall: not at the lake, the climb's foot, the crest or the river)

@@ -60,11 +60,13 @@ def beds(W, land):
     return o
 
 
-def carve(x, y, h, B):
+def carve(x, y, h, B, r, m, side, road):
+    was = h
     for q, tree, z, u in B:
         d, i = tree.query(np.c_[np.ravel(x), np.ravel(y)], distance_upper_bound=520); d = d.reshape(h.shape); w = np.isfinite(d); i = np.minimum(i, len(z) - 1).reshape(h.shape); bed = z[i]; f = q['flat'] * (1 + .35 * noise(x, y, 130, 3))
         flat = bed + .55 * S(q['half'] - 3, q['half'] + 9, d) + .45 * noise(x, y, 26, 4) * S(q['half'], q['half'] + 14, d); o = np.where(w, d, 0) - f; k = np.where(w, S(1150, 900, u[i]), 0); lay = np.where(o < 0, flat, np.clip(h, bed + .5 - o * .30, bed + .5 + o * .24)); h = h + (lay - h) * k * S(330, 180, o)
-    return h
+    # (beside the road the land keeps its own height: on the left all of it, on the right as far as the slope that opens the valley)
+    far = (m > 14600) & (m < 22700); keep = np.where(side < 0, was, np.where(m > 16650, np.minimum(was, road - .35 - .27 * np.maximum(r - 8.5, 0)), was - 200 * S(90, 190, r))); return np.where(far, np.maximum(h, keep), h)
 
 
 def fall_right(h, r, m, side, road):
@@ -85,7 +87,7 @@ def main():
         slope = np.where(q > 0, LAKE - .4 - np.minimum(q * .05, 7), LAKE + .5 - q * .062); slope = np.where(q > 0, slope, np.minimum(slope, 1e9)); return np.where((on > 0) & ~far, np.minimum(h, h + (slope - h) * on * S(24, 110, r)), h), (on > .5) & (q > 0) & ~far
     def fn(h, la, lo):
         la, lo = np.broadcast_to(la, h.shape), np.broadcast_to(lo, h.shape); x, y = massif.xy(la, lo); r, m, side, road = (q.reshape(h.shape) for q in W.near(la, lo)); k = S(1500, 2600, r)
-        h = h + (raise_foot(x, y, h) - h) * k; h = sight(x, y, h, r, E); h = fall_right(h, r, m, side, road); h, _ = bay(h, r, m, side, x, y); h = level(h, r, m, side, road); return carve(x, y, h, B)
+        h = h + (raise_foot(x, y, h) - h) * k; h = sight(x, y, h, r, E); h = fall_right(h, r, m, side, road); h, _ = bay(h, r, m, side, x, y); h = level(h, r, m, side, road); return carve(x, y, h, B, r, m, side, road)
     G.each(fn)
     # the lakes' picture: the bay added to Viedma, the tarns where the wall now stands taken out
     lk = H['lakes']; v = lk['rle']; a = np.concatenate([np.full(v[k + 1], v[k], np.int32) for k in range(0, len(v), 2)]).reshape(lk['ny'], lk['nx']); J, I = np.mgrid[0:lk['ny'], 0:lk['nx']]; la = H['north'] - J / (lk['ny'] - 1) * (H['north'] - H['south']); lo = H['west'] + I / (lk['nx'] - 1) * (H['east'] - H['west']); x, y = massif.xy(la, lo)

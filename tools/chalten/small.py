@@ -110,4 +110,11 @@ def windmill(m):
     tube(m, (0, H + .55, -.5), (0, H + .55, 1.3), .05, .04, G, 5); m.quad((0, H + .15, 1.1), (0, H + 1.05, 1.3), (0, H + 1.05, 2.5), (0, H + .15, 2.3), '#b03a2a', both=True); m.lathe(3.6, -.3, .4, [(.01, 0), (1.5, 0), (1.5, 1.05), (1.38, 1.05), (1.36, .85), (.01, .85)], (18, 12, 8)[m.l], '#8d8a83')
 
 
-KIT = {'ch_molino': windmill, 'ch_alambrado': fence, 'ch_rock': whaleback(1, 9.5, 2.9, 5.2), 'ch_rockb': whaleback(2.6, 6.2, 2.3, 3.9), 'ch_juncos': reeds, 'ch_galpon': shed, 'ch_corrales': pens, 'ch_palenque': corral, 'ch_porton': gate, 'ch_reparo': shelter, 'ch_carpas': camp, 'ch_mochilas': gear, 'ch_cartel': sign, **HOUSES}
+def pickets(m):
+    """Six metres of a low garden fence, its boards pale and a little uneven."""
+    n = (22, 11, 5)[m.l]
+    for i in range(n): m.box(-3 + 6 * (i + .5) / n, -.25, 0, .15 * 22 / n * .62, 1.05 + .06 * math.sin(i * 2.7), .035, ('#ddd3bd', '#cfc4ac', '#d8cdb6')[i % 3])
+    [m.box(0, y, .05, 6.05, .07, .05, '#b9ad95') for y in (.18, .58)]
+
+
+KIT = {'ch_cerco': pickets, 'ch_molino': windmill, 'ch_alambrado': fence, 'ch_rock': whaleback(1, 9.5, 2.9, 5.2), 'ch_rockb': whaleback(2.6, 6.2, 2.3, 3.9), 'ch_juncos': reeds, 'ch_galpon': shed, 'ch_corrales': pens, 'ch_palenque': corral, 'ch_porton': gate, 'ch_reparo': shelter, 'ch_carpas': camp, 'ch_mochilas': gear, 'ch_cartel': sign, **HOUSES}

@@ -15,11 +15,11 @@ S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0
 tri = lambda v: np.abs((v / math.pi) % 2 - 1) * 2 - 1
 
 # the outline of Fitz Roy from the road: a long left shoulder that climbs in steps, a blunt slanting head, a sheer right side
-FITZ = ((-860, 1850), (-740, 2130), (-640, 2350), (-560, 2470), (-450, 2790), (-350, 2960), (-240, 3090), (-150, 3190), (-50, 3300), (75, 3316), (150, 3230), (235, 3090), (310, 2990), (380, 2760), (450, 2520), (530, 2330), (610, 2090), (700, 1850))
+FITZ = ((-860, 1850), (-740, 2130), (-640, 2350), (-560, 2470), (-450, 2790), (-350, 2960), (-285, 2990), (-215, 3110), (-120, 3285), (95, 3318), (165, 3185), (235, 3070), (310, 2990), (380, 2760), (450, 2520), (530, 2330), (610, 2090), (700, 1850))
 U0, Z0 = np.array(FITZ).T
 # (across, away), head, how thick at its foot, how many columns, how sharp (1: a needle)
-SPIRES = {'poincenot': (-1190, 40, 3010, 300, 13, 1.), 'rafael': (-1560, 150, 2540, 190, 8, .9), 'exupery': (-1840, 40, 2680, 230, 9, .97), 'ese': (-2110, 170, 2290, 190, 7, .75), 'vois': (900, 170, 2330, 210, 7, .62), 'mermoz': (1330, 110, 2700, 330, 13, .60), 'guillaumet': (1840, 170, 2490, 300, 11, .82), 'este': (2330, 280, 2060, 250, 8, .6),
-          'torre': (-3560, 200, 3090, 165, 9, .28), 'egger': (-3170, 270, 2790, 165, 7, .9), 'standhardt': (-2870, 330, 2560, 165, 6, .75), 'adela': (-4090, 420, 2300, 330, 9, .72), 'adelas': (-4600, 500, 2060, 380, 8, .66)}
+SPIRES = {'poincenot': (-1190, 40, 3010, 300, 13, 1.), 'rafael': (-1560, 150, 2360, 190, 8, .9), 'exupery': (-1840, 40, 2570, 230, 9, .97), 'ese': (-2130, 170, 2120, 190, 7, .75), 'vois': (930, 170, 2150, 230, 7, .5), 'mermoz': (1360, 110, 2500, 420, 13, .42), 'guillaumet': (1960, 170, 2360, 330, 11, .7), 'este': (2330, 280, 2060, 250, 8, .6),
+          'torre': (-3560, 200, 3090, 165, 9, .28), 'egger': (-3150, 270, 2640, 165, 7, .9), 'standhardt': (-2830, 330, 2350, 165, 6, .75), 'adela': (-4200, 420, 2080, 330, 9, .72), 'adelas': (-4600, 500, 2060, 380, 8, .66)}
 
 
 def columns():
@@ -41,9 +41,9 @@ def columns():
             col(u, v, 350, 340, head, (1.7, 1.12, .82, .64, .47), .05, name, n=6, ice=True)
             for du, dv, w, top in ((-190, -40, 230, 2330), (150, -70, 210, 2460), (-40, -190, 240, 2180), (240, 20, 200, 2090), (-290, 30, 220, 1980)): col(u + du, v + dv, w, w * 1.2, top - DOWN, (1.6, 1.25, .74, .34, .08), .12, name, to=math.pi if du > 0 else 0, n=5)
             continue
-        w = thick * 1.75; tip = .04 + .40 * (1 - sharp); col(u, v, w, w * .72, head, (2.1, 1.45, .70 + .1 * (1 - sharp), .27 + .3 * (1 - sharp), tip), .06, name, n=int(R.integers(4, 6)), lean=R.uniform(-.09, .09), jit=.24)
-        for k in range(3 if n > 10 else 2):
-            a = math.tau * (k + .5 + R.uniform(-.22, .22)) / (3 if n > 10 else 2) + math.pi; q = R.uniform(.42, .74); col(u + thick * .95 * math.cos(a) * (1.25 if sharp < .8 else 1), v + thick * .8 * math.sin(a), w * .74, w * .84, LOW + (head - LOW) * q, (2.0, 1.45, .74, .30, .05), .10, name, to=a + math.pi, n=int(R.integers(4, 6)), lean=-.10 * math.cos(a))
+        w = thick * 1.75; tip = .04 + .40 * (1 - sharp); col(u, v, w, w * .72, head, (2.1, 1.45, .70 + .1 * (1 - sharp), .27 + .3 * (1 - sharp), tip), .06, name, n=int(R.integers(4, 6)), lean=R.uniform(.06, .16) * (1 if R.uniform() < .5 else -1), jit=.27)
+        for k in range(2 if n > 10 else 1):
+            a = math.tau * (k + .5 + R.uniform(-.22, .22)) / (2 if n > 10 else 1) + math.pi; q = R.uniform(.42, .74); col(u + thick * .95 * math.cos(a) * (1.25 if sharp < .8 else 1), v + thick * .8 * math.sin(a), w * .74, w * .84, LOW + (head - LOW) * q, (2.0, 1.45, .74, .30, .05), .10, name, to=a + math.pi, n=int(R.integers(4, 6)), lean=-.10 * math.cos(a))
     # the wall the needles grow out of, and the crest between them: broad, low, broken
     for a, b, z in ((-2350, -930, 1500), (820, 2250, 1460), (-3950, -2720, 1520)):
         for u in np.arange(a, b, 215): col(u + R.uniform(-50, 50), 90 + R.uniform(-50, 60), R.uniform(330, 440), 330, z + R.uniform(-70, 260), (1.6, 1.3, .92, .62, .26), .20, 'crest', to=R.uniform(0, math.tau), n=5, lean=R.uniform(-.12, .12), jit=.24)
