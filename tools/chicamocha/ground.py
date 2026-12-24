@@ -24,6 +24,8 @@ PADS = [(1250, -1, 8, 27, 14, .2, 0), (4040, -1, 8, 27, 13, .3, 0), (5830, 1, 8,
         (26284, -1, 4, 28, 26, 0, 0), (way.END - 62, -1, 4, 26, 62, 0, 0), (way.END - 62, 1, 4, 26, 62, 0, 0), (way.END + 40, -1, -20, 20, 32, .05, 0)]
 CHURCH = way.straight(way.END - 105, 118, 9)      # where the last straight points: x, y, its direction
 
+STREETS = [(520, 870), (25870, way.END)]
+
 
 def course():
     """The river as it lies here: (x, y) every 20 m downstream, its water's height."""
@@ -49,7 +51,7 @@ def shaped(G):
             if 0 <= j < ny and 0 <= i < nx: off[j, i] = False; [v.__setitem__((j, i), q[k]) for v, q in zip(val, V)]
         d, (a, b) = ndimage.distance_transform_edt(off, return_indices=True); return (d * cell).astype(np.float32), [v[a, b] for v in val]
     P, lev, at = course(); t = np.arange(0, len(P) - 1, .25); fine = lambda a: np.interp(t, np.arange(len(P)), a)
-    r, (bed,) = spread(np.stack([fine(P[:, 0]), fine(P[:, 1])], 1), [fine(lev)]); ms = np.arange(0, way.END, 4.); rq = ndimage.gaussian_filter1d(np.array([np.hypot(P[:, 0] - x, P[:, 1] - y).min() for x, y in map(way.xy, ms)]), 12); d, (road, m, rr) = spread([way.xy(v) for v in ms], [[way.high(v) for v in ms], ms, rq]); below = S(-.15, .35, (rr - r) / np.maximum(d, 6)); road = ndimage.gaussian_filter(road, 6); bed = ndimage.gaussian_filter(bed, 4)
+    r, (bed,) = spread(np.stack([fine(P[:, 0]), fine(P[:, 1])], 1), [fine(lev)]); ms = np.arange(0, way.END, 4.); rq = ndimage.gaussian_filter1d(np.array([np.hypot(P[:, 0] - x, P[:, 1] - y).min() for x, y in map(way.xy, ms)]), 12); C = np.array([way.xy(v) for v in ms]); legs = np.array([np.hypot(C[:, 0] - x, C[:, 1] - y)[np.abs(ms - v) > 160].min() for v, (x, y) in zip(ms, C)]); d, (road, m, rr, legs) = spread(C, [[way.high(v) for v in ms], ms, rq, legs]); below = S(-.15, .35, (rr - r) / np.maximum(d, 6)); road = ndimage.gaussian_filter(road, 6); bed = ndimage.gaussian_filter(bed, 4)
     rng = np.random.default_rng(1712); n = lambda sig, pw=1: (lambda a: a / a.std())(ndimage.zoom(ndimage.gaussian_filter(rng.standard_normal((ny // 4 + 2, nx // 4 + 2)), sig / cell / 4), (ny / (ny // 4 + 2), nx / (nx // 4 + 2)), order=1)[:ny, :nx]).astype(np.float32)
     n1, n2, n3 = n(330), n(120), n(48); detail = O - ndimage.gaussian_filter(O, 260 / cell)
     # 1. between the river and the road: t from 0 (water) to 1 (45 m below the road's edge); cliffs and benches, never above the straight line of sight from the road to the water
@@ -64,13 +66,17 @@ def shaped(G):
     side = S(20, 70, d) * S(2300, 1450, r) * S(24200, 22500, m); Z += np.minimum(0, gorge - Z) * side
     # 3. sharp rock everywhere past the road: beds of unequal thickness that stand out as cliffs, benches between them
     th = 74.; q = (Z + 13 * n1 + 5 * n2) / th; f = q - np.floor(q); step = np.where(f < .62, f * .42, .2604 + (f - .62) * (1 - .2604) / .38); gz = np.hypot(*np.gradient(ndimage.gaussian_filter(Z, 2), cell)); Z += (step - f) * th * .85 * S(.28, .55, gz) * S(70, 260, d) * S(40, 150, r) * S(5200, 3800, r) * S(200, 1800, np.minimum(np.minimum(np.arange(ny)[:, None], ny - 1 - np.arange(ny)[:, None]), np.minimum(np.arange(nx)[None], nx - 1 - np.arange(nx)[None])) * cell)
-    # 4. the level places
+    # 4. the streets' benches, the banks, softer lips; then the level places
+    for a, b in STREETS: Z -= np.maximum(0, Z - road - .02) * S(34, 18, d) * S(3, 5.5, d) * S(a - 26, a, m) * S(b + 26, b, m)      # (the hill stood in the street's houses: a bench under both rows)
+    up = np.maximum(0, Z - road); Z -= up * (1 - S(8, np.clip(legs * .5, 12, 28), d)); down = np.maximum(0, road - .3 - Z); Z += down * S(11, 7, d) * ((m < BRIDGE[0] - 8) | (m > BRIDGE[1] + 8))      # (the bank begins softly, so that the scene's own easing (groundMesh.easeM) can be short and the shoulder over the drop stays steep)
+    # (a cliff's lip across the grid came out as a saw: a breath of softness past the road)
+    Z += (ndimage.gaussian_filter(Z, .85) - Z) * S(11, 19, d) * S(5200, 3800, r); Z += (ndimage.gaussian_filter(Z, 1.7) - Z) * S(12, 24, d) * S(260, 90, d) * below
     for m0, sd, a, b, half, up_, tilt in PADS:
         (cx, cy), (fx, fy) = way.xy(m0), way.heading(m0); j, i = int((Y[0] - cy) / cell), int((cx - X[0]) / cell); w = (slice(j - 14, j + 15), slice(i - 14, i + 15)); dx, dy = X[w[1]][None] - cx, Y[w[0]][:, None] - cy; u, v = dx * fx + dy * fy, (dx * fy - dy * fx) * sd
         e = np.hypot(np.maximum(0, np.abs(u) - half), np.maximum(0, np.maximum(a - v, v - b))); top = np.interp(m0 + u, ms, [way.high(q) for q in ms]) + up_ + tilt * np.maximum(0, v - 6); q = S(13, 0, e) * np.where(a < 0, 1, S(4, 7, v)) * S(3, 6.5, d[w]); Z[w] += (top - Z[w]) * q
     x, y = np.meshgrid(X, Y, sparse=True); e = np.maximum(0, np.hypot(x - CHURCH[0], y - CHURCH[1]) - 27); Z += (way.high(way.END) + .05 - Z) * S(24, 0, e) * S(3, 6.5, d)      # (the church's square)
-    # (a cliff's lip across the grid came out as a saw: a breath of softness past the road)
-    Z += (ndimage.gaussian_filter(Z, .85) - Z) * S(11, 19, d) * S(5200, 3800, r); Z += (ndimage.gaussian_filter(Z, 1.7) - Z) * S(12, 24, d) * S(260, 90, d) * below
+    # (between the two legs of the bend at km 5.3, closer together than the map's cells: one even bank from the upper to the lower)
+    (da, (ha,)), (db, (hb,)) = (spread(C[g], [[way.high(v) for v in ms[g]]]) for g in ((ms > 4600) & (ms < 5262), (ms > 5278) & (ms < 6120))); a, b = np.maximum(0, da - 6.5), np.maximum(0, db - 6.5); Z += ((ha * b + hb * a) / np.maximum(a + b, .1) - .15 - Z) * S(84, 62, da + db) * (da + db < 84)
     # 5. the bed itself, level across, and the gorge under the bridge
     Z += (np.minimum(Z, bed - 3) - Z) * S(WIDE * .5 + 22, WIDE * .5 + 8, r) * S(24, 46, d)
     s = np.abs(m - 1005); u = np.interp(s, [0, 30, 40, 55, 78, 90], [0, 0, 5, 17, 40, 52]) + n3 * 1.2; under = (m > BRIDGE[0] - 6) & (m < BRIDGE[1] + 6) & (d < 75) & (r < 260); Z = np.where(under, np.minimum(Z, bed - 1.5 + np.maximum(np.interp(np.maximum(0, r - WIDE * .5), [0, 10, 22, 40, 60, 90], [0, 6, 20, 40, 54, 60]), 0)), Z)

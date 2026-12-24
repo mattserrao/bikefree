@@ -19,11 +19,11 @@ def apply(S, api):
         P.append(put('co_solar1', m, 'left', 25, clearM=4, keep=True, scale=1)); P.append(put('co_chiva', m + 17, 'left', 8.4, facing='along', clearM=3, keep=True) if k == 0 else put('co_camioneta', m + 17, 'left', 8.2, facing='along', clearM=2, keep=True)); T('as_moto', ((m - 17, 'left', 7.6), (m - 18.4, 'left', 7.7)), clearM=1, rot=70)
     Q = S.setdefault('roadsidePeople', []); q = lambda m, sd, lat, n, pose='talk', face='around', along=3, **o: Q.append({'atM': m, 'side': sd, 'lat': lat, 'alongM': along, 'count': n, 'pose': pose, 'face': face, **o})
     for a, b in (PLAZA, SQUARE): m = (a + b) / 2; q(m - 10, 'left', [8.6, 10.6], 6, 'mixed', 'around', 5); q(m + 8, 'left', [8.4, 10.8], 7, 'mixed', 'around', 5); q(m, 'left', [15.5, 19], 5, 'talk', 'around', 6); q(m - 1, 'left', [5.2, 7], 3, 'mixed', 'road', 5)
-    for a, b, step in ((556, 856, 21), (25915, 26480, 24)):      # (at the doors, in twos and threes)
+    for a, b, step in ((548, 858, 11), (25905, 26490, 13)):      # (at the doors, in twos and threes)
         for k, m in enumerate(range(a, b, step)):
             for sd in ('left', 'right'):
                 if any(u - 6 < m < v + 6 for u, v in (PLAZA, SQUARE)) and sd == 'left': continue
-                if R.random() < .82: q(m + R.randrange(-6, 7), sd, [4.7, 5.7], R.choice((1, 2, 2, 3)), R.choice(('talk', 'mixed', 'mixed')), R.choice(('around', 'road')), 1.4)
+                if R.random() < .86: q(m + R.randrange(-4, 5), sd, [4.7, 5.7], R.choice((1, 2, 2, 3, 3)), R.choice(('talk', 'mixed', 'mixed')), R.choice(('around', 'road')), 1.4)
     # the last straight points at the church, its front turned a little to the sun
     x, y, look = CHURCH; P.append(pinned('co_iglesiapiedra', *way.geo(x, y), look + 180 + 34, scale=1.2, clearM=34)); S['places']['none'] += [[*[round(v, 6) for v in way.geo(*p[:2])], r] for p, r in ((CHURCH, 40), (way.straight(way.END - 105, 80, 22), 24), (way.straight(way.END - 105, 150, 9), 26))]
     S['paving'].append({'fromM': END - 120, 'toM': END, 'reachM': 24, 'color': '#b89c7a', 'pattern': 'slab'})

@@ -142,7 +142,7 @@ def chicamocha():
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Late afternoon, long shadows', 'clouds': 'Cloud over the canyon', 'rain': 'A storm off the plateau'}}
     w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.2, 'warm': .4, 'pavedM': 7.0, 'centre': 1, 'edges': False, **o}
     S['road'] = {'markings': 'co', 'surface': 'worn', 'zones': [w(0, 1000, patches=.3, tone=1.2, edges=True), w(1000, 1200, patches=.3, tone=1.2), w(1200, PAN - 400, patches=.15), w(PAN - 400, PAN + 500, surface='fresh', tone=1.1, edges=True), w(PAN + 500, ARA, patches=.25), w(ARA, END, edges=True, patches=.35, tone=1.24, warm=.45, pavedM=6.4)], 'coPassing': [[18110, 19500], [21690, 23090]]}
-    S['groundMesh'].update(easeM=[5.6, 13]); S['switchbacks'] = True; S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .45, 'color': '#a88060', 'courses': True}
+    S['groundMesh'].update(easeM=[6, 15]); S['switchbacks'] = True; S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .45, 'color': '#a88060', 'courses': True}
     S['verge']['markers']['climbs'] = [{'name': 'Subida del Chicamocha', 'fromM': 1500, 'toM': PAN}]; S['verge']['debris'] = [{'fromM': 1500, 'toM': PAN - 400, 'density': .4}, {'fromM': PAN + 500, 'toM': 19900, 'density': .2}]
     S['mountainRoad'].update(guardwalls=[{'fromM': 1400, 'toM': 21390, 'style': 'wbeam', 'dropM': 3, 'openAtBuildingsM': 12, 'stones': ['#b08a6c', '#a47e60', '#bc9878']}], culverts={'fromM': 1500, 'toM': FIN - 400, 'minDepthM': 2.5, 'maxCount': 18}, chevrons={'fromM': 1300, 'chevronDeg': 60})
     S['poles'] = {'side': 'left', 'spacingM': 48, 'lateralM': 7.2}; S['bridges'] = []
