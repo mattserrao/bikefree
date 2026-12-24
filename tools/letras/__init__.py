@@ -1,6 +1,8 @@
 """[letras treatment, 23 Dec 2026] Alto de Letras's own parts: each file has apply(S, api) and is called by dress(), after the scene's metres have become metres ridden (tools/colombia_scenes.py, main).
 Order of work after a change of the raw land: tools/build_terrain_grid.py letras → ground.py → cover.py → tools/settle.py letras → tools/colombia_scenes.py letras. Models: kit.py."""
 
+import copy
+
 # level ground cut or filled beside the road: (metre, side, half its length, how deep, how far above the road)
 SHELVES = [
     (6085, 'right', 8, 10, 0), (16235, 'right', 8, 10, 0), (27640, 'right', 8, 10, 0), (34060, 'right', 8, 10, 0),
@@ -13,6 +15,7 @@ CUTS = [(24600, 24880), (26470, 26780), (30390, 30740)] + [(m - 26, m + 26) for 
 
 
 def dress(S, api):
+    S = copy.deepcopy(S)      # (its lists and tables are shared with the other routes of the country, and those built on them)
     from . import light, forest, moor, events, life
     for part in (light, forest, moor, events, life): part.apply(S, api)
     return S
