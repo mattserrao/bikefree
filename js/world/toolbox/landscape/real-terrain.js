@@ -492,6 +492,15 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     const y = d < (g.benchM ?? 5) ? road : Math.max(road - off * 2.8, Math.min(road + off * 2.3, want + (natural - want) * back));   // (never sheerer than the ground mesh can stand: a 60 m face at the road's edge closed over it)
     return pressed + (y - pressed) * k;
   };
+  // [amalfi treatment, 24 Dec 2026] a house let into a cliff beside the road (scene "niches": [{ atM, side, halfM, deepM }]): the ground is level with the road from its edge to deepM, halfM each way along it, and the rock stands up straight behind and beside it
+  const niches = mountain && config.niches?.length ? config.niches.map((q) => ({ halfM: 13, deepM: 21, ...q, sg: q.side === 'left' ? -1 : 1 })) : null;
+  const nicheAt = (x, z, i, s, d, road, h) => {
+    for (const q of niches) {
+      if (d < 4.5 || d > q.deepM + 3 || Math.abs(s - q.atM) > q.halfM + 14) continue; const f = frameAt(q.atM), u = (x - f.x) * f.fx + (z - f.z) * f.fz, v = ((z - f.z) * f.fx - (x - f.x) * f.fz) * q.sg; if (v < 3) continue;
+      const k = (1 - smoothstep(q.halfM, q.halfM + 2.2, Math.abs(u))) * (1 - smoothstep(q.deepM, q.deepM + 2.5, v)); if (k > 0) h += (Math.min(h, road + .35) - h) * k;
+    }
+    return h;
+  };
   const fineRoad = mountain && config.groundMesh?.fineRoad;   // [peru-bolivia] the ground beside the whole road drawn finer
   const worn = mountain && config.sunkLanes?.length ? config.sunkLanes : null;   // [flanders treatment] (the banks of a sunken lane too)
   const fineCells = bendy || ledges || fineRoad || worn ? (() => {
@@ -565,6 +574,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
       // a cliff road (Glacier) is cut into the slope in a narrow, steep cut: Big Sur's wide easing reads as a ramp
       let pressed = h + (road - h) * (1 - (mountain ? smoothstep(EASE[0], EASE[1], hit.d) : smoothstep(8, 32, hit.d)));
       if (ledges) { const i = outbound(hit.i); pressed = ledgeAt(x, z, i, s, segDist(i, x, z), road, h, pressed); }
+      if (niches) pressed = nicheAt(x, z, hit.i, s, segDist(outbound(hit.i), x, z), road, pressed);   // [amalfi treatment] level ground let into the bank for a house
       if (sunk) pressed = sunk(s, sideOf(hit.i, x, z), segDist(outbound(hit.i), x, z), road, pressed);   // [flanders treatment] a lane between banks
       const b1 = bridges.length ? bridgeOfS(s, 14) : null;
       const sided = b1?.side && sideOf(hit.i, x, z) !== b1.side && hit.d > 4.5;
