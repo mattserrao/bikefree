@@ -72,7 +72,7 @@ export const ENGINE_ROUTES = {
   picodeaguila: { ground: { turf: '#4e6735', dry: '#65703f' }, look: { fill: 1.65, exp: .375, veg: [.98, 1, .9] } },
   letras: { ground: { turf: '#526b3a', town: [.62, 0] }, look: { fill: 1.6 } },
   // [cocora treatment, 23 Dec 2026] the mist lies low and thins up the valley, so the palms on the ridges stand dark against the sky (they had gone mist-white on deep blue)
-  cocora: { ground: { town: [.62, 0] }, look: { fill: 1.6, haze: .85, mist: 1.6, mistH: 40 }, fogSky: { heightM: 110, bank: .5, gaps: [[9100, 20000]], leaveK: .45, easeM: 900 }, swap: { yarumo0: 'cecropia', yarumo1: 'cecropia', guamo0: 'guamoancho', guamo1: 'guamoancho', encenillo0: 'nublado', encenillo1: 'nublado' } },
+  cocora: { ground: { town: [.62, 0], rock: '#475232', rock2: '#4c5a36', soil: '#5c5238' }, look: { fill: 1.6, haze: .85, mist: 1.6, mistH: 40 }, fogSky: { heightM: 110, bank: .5, gaps: [[9100, 20000]], leaveK: .45, easeM: 900 }, swap: { yarumo0: 'cecropia', yarumo1: 'cecropia', guamo0: 'guamoancho', guamo1: 'guamoancho', encenillo0: 'nublado', encenillo1: 'nublado' } },
   vallesagrado: { ground: { turf: '#6a7040', dry: '#84794a', town: [.7, 0] }, look: { fill: 1.6 }, under: { fern: .3, sage: .7, shrub: 1, grass: 1.1, agave: .5, sageC: ['#5f6b42', '#949260'] } },
   machupicchu: { ground: { rock: '#6b6b62', rock2: '#565a4c', soil: '#806e57', wall: '#9c988a', town: [.62, 0] }, look: { fill: 1.65, veg: [.98, 1, .9] } },
   deathroad: { ground: { rock: '#6d6a5f', rock2: '#5a5b4c', soil: '#806b54', town: [.62, 0] }, look: { fill: 1.65, exp: .375 } },

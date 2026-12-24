@@ -18,7 +18,7 @@ export const KINDS = {
   // East Africa
   umbrellathorn: ['thorn', 9, 7.2, [.092, .135, .036]], fevertree: ['fever', 16, 7.5, [.125, .185, .050]], euphorbia: ['candelabra', 9, 3.4, [.060, .108, .040]],
   // [cocora treatment, 23 Dec 2026] cattle country in the Andes, so that not every tree is a ball: the yarumo's pale open crown, the guamo's wide flat one, a small bent cloud-forest tree
-  cecropia: ['umbrella', 14, 5.4, [.115, .165, .085]], guamoancho: ['acacia', 11, 7.4, [.044, .108, .026]], nublado: ['low', 8.5, 4.6, [.052, .094, .032]],
+  cecropia: ['cecropia', 14, 5.4, [.115, .165, .085]], guamoancho: ['acacia', 11, 7.4, [.044, .108, .026]], nublado: ['cloudtree', 9, 5.4, [.052, .094, .032]],
   // Brazil, Vietnam
   araucaria: ['araucaria', 25, 6.2, [.030, .062, .028]], areca: ['palm', 13, 2.3, [.062, .130, .026]],
   // the Tian Shan's spruce, tall, narrow, almost black; Hunza's poplars and apricots in October
@@ -48,13 +48,15 @@ export const LOST = {
 
 /** crowns drawn by trees.js' own clump grower */
 export const CROWNS_MORE = {
+  cloudtree: { bare: .30, env: (t) => (t < .35 ? .7 + t * .85 : 1 - ((t - .35) / .72) ** 2 * .72), clumps: 15, per: 40, spray: 'small', size: .30, bend: .20, trunk: .026, flat: .58, stems: 3 },
+  cecropia: { bare: .50, env: (t) => (t < .3 ? .55 + t * 1.5 : Math.sqrt(Math.max(0, 1 - ((t - .3) / .78) ** 2))), clumps: 13, per: 34, spray: 'broad', size: .36, bend: .06, trunk: .012, flat: .55 },
   grevillea: { bare: .34, env: (t) => Math.sin(Math.PI * (.22 + .66 * t)) ** .7 * (1.05 - .35 * t), clumps: 20, per: 30, spray: 'fine', size: .40, bend: .10, trunk: .015, flat: .85 },
   canarypine: { bare: .30, env: (t) => .55 + .62 * Math.sin(Math.PI * (.16 + .74 * t)) ** .8 * (1 - .45 * t), clumps: 24, per: 34, spray: 'long', size: .30, bend: .03, trunk: .016, flat: .66 },
   paloverde: { bare: .26, env: (t) => Math.sin(Math.PI * (.20 + .70 * t)) ** .7, clumps: 17, per: 34, spray: 'fine', size: .25, bend: .14, trunk: .030, flat: .74 },
   lenga: { bare: .30, env: (t) => (.42 + .62 * Math.sin(Math.PI * (.10 + .78 * t)) ** .8) * (.86 + .22 * Math.sin(t * 17.)), clumps: 24, per: 40, spray: 'small', size: .30, bend: .15, trunk: .017, flat: .50 },
   hawthorn: { bare: .22, env: (t) => Math.sin(Math.PI * (.16 + .76 * t)) ** .7, clumps: 17, per: 46, spray: 'small', size: .30, bend: .22, trunk: .032, flat: .72 },
 };
-export const BARK_MORE = { lenga: ['#8f887c', '#5d554a'], grevillea: ['#8d8375', '#564d43'], redwood: ['#80604f', '#4a352b'], thorn: ['#6e6052', '#40362d'], fever: ['#b9bd62', '#8b9546'], canarypine: ['#8a5238', '#4f3426'], paloverde: ['#8d9c45', '#65782f'], hawthorn: ['#7b7267', '#4a4339'], dragon: ['#a89f92', '#75695d'], candelabra: ['#7d7362', '#57503f'], araucaria: ['#6a4f41', '#3f2f28'], wands: ['#7d7a58', '#55523a'], saguaro: ['#7a6a4f', '#5a4c38'] };
+export const BARK_MORE = { cloudtree: ['#8b8272', '#57503f'], cecropia: ['#b3aea2', '#827c70'], lenga: ['#8f887c', '#5d554a'], grevillea: ['#8d8375', '#564d43'], redwood: ['#80604f', '#4a352b'], thorn: ['#6e6052', '#40362d'], fever: ['#b9bd62', '#8b9546'], canarypine: ['#8a5238', '#4f3426'], paloverde: ['#8d9c45', '#65782f'], hawthorn: ['#7b7267', '#4a4339'], dragon: ['#a89f92', '#75695d'], candelabra: ['#7d7362', '#57503f'], araucaria: ['#6a4f41', '#3f2f28'], wands: ['#7d7a58', '#55523a'], saguaro: ['#7a6a4f', '#5a4c38'] };
 
 /** A column along pts with `ribs` ridges (cacti, euphorbias): its colour is the leaves'. */
 function ribbed(g, pts, w, ribs, S, H, tone = .5) {
