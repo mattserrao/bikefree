@@ -7,6 +7,7 @@ import { SPECIES, kindOf, WINTER } from './species.js';
 import { FORMS, CROWNS_MORE, BARK_MORE } from './more-trees.js';
 import { ruleTrees } from '../world/toolbox/vegetation/tree-rules.js';
 import { lowReach } from '../world/toolbox/vegetation/tree-engine.js';
+import { WINDWARD } from './wind-trees.js';
 
 const rng = (s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = v3(0, 1, 0), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -193,7 +194,7 @@ export class EngineTrees {
     if (this.topM < 1e8) trees = trees.filter((t) => t.y < this.topM + (Math.abs(Math.sin(t.x * .013) * Math.cos(t.z * .011)) - .5) * 60);   // (a treeline of its own: no lone tree on the high steppe)
     if (this.tops) trees = trees.filter((t) => t.y < (this.tops[String(t.sp).replace(/\d+$/, '')] ?? 1e9));   // (a kind's own limit: no saguaro among the firs)
     ruleTrees(trees, (t) => { const e = this._entry(t.sp, (t.v || 0) % 2); return e ? e.H * (t.sy ?? t.s) : 0; }); const list = [];
-    for (const t of trees) { const h = Math.abs(Math.sin(t.x * 12.9898 + t.z * 78.233) * 43758.5453) % 1, e = this._entry(t.sp, h > .5 ? 1 : 0); if (!e || h * 7 % 1 > this.dens) continue; list.push({ x: t.x, y: t.y, z: t.z, s: t.s, sy: t.sy ?? t.s, rot: t.rot || 0, e, far: !!t.farOnly, tint: (.82 + .36 * ((h * 13) % 1)) * (t.tint ?? 1), h }); }
+    for (const t of trees) { const h = Math.abs(Math.sin(t.x * 12.9898 + t.z * 78.233) * 43758.5453) % 1, e = this._entry(t.sp, h > .5 ? 1 : 0); if (!e || h * 7 % 1 > this.dens) continue; list.push({ x: t.x, y: t.y, z: t.z, s: t.s, sy: t.sy ?? t.s, rot: WINDWARD.test(e.form) ? (h - .5) * .8 : t.rot || 0, e, far: !!t.farOnly, tint: (.82 + .36 * ((h * 13) % 1)) * (t.tint ?? 1), h }); }
     if (list.length && !this.grown) { this.grown = true; this._models(list[0].e); }   /* (the near trees' shaders too) */ this.removeTile(key); this.tiles.set(key, list); this._grid(key, list, true); if (list.length) { this.warm.push(key); this._beside(list); }
   }
   // ---------- the shade trees give each other (the cards') ----------
