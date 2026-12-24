@@ -43,3 +43,9 @@ test('only the Atlantic Road asks for them, every burst is down before its next,
   for (const k of ['afloat', 'shoreRocks']) { assert.ok(SCENE_FIELDS[k]); for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => f.endsWith('.json') && f !== 'atlantic.json')) assert.ok(!readFileSync(new URL(`../routes/scenes/${f}`, import.meta.url), 'utf8').includes(`"${k}"`), f); }
   for (const q of S.swellBursts) assert.ok(q.everyS >= 2 * Math.sqrt(2 * q.highM / 7.5) + .6 && Math.abs(q.right) > 9, JSON.stringify(q)); const kit = read('models/atlantic/coast.json').assets; for (const q of S.afloat) if (q.asset) assert.ok(kit[q.asset], q.asset);
 });
+
+test('the guardrail joins only where asked; the road past the finish is kept by the engine for this route alone', () => {
+  const S = JSON.parse(readFileSync(new URL('../routes/scenes/atlantic.json', import.meta.url))), src = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  assert.ok(S.mountainRoad.guardwalls.every((g) => g.joined)); assert.ok(S.afloat.filter((q) => q.kind === 'rotor').length >= 3);
+  assert.match(src('js/world/toolbox/structures/mountain-road.js'), /whole \|\| c\.joined \? step/); assert.equal((src('js/engine/routes.js').match(/roadOn: true/g) || []).length, 1);
+});

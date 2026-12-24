@@ -164,6 +164,7 @@ NOON = {'elev': 46, 'az': 150}
 def land(rid, tid, title, where, desc, seed, sights, RG, own, kits, homes, bands, town, sun, preset, light='morning', tune=None, sea=False, lakes=False, forest=.7, palette=None, rocks=None, markings='fr', life=None, **o):
     """A finished route's dressing with a new region's own trees, houses, landmarks, light and race."""
     S, END, FIN, R = from_template(rid, tid, title, where, desc, seed, sights, **o)
+    if tid == 'atlantic': S['atmosphere']['air'] = .35; S['bridgeColors']['structure'] = '#a9aaa4'; S['weather']['labels']['clear'] = 'A gale going through'      # (the Atlantic Road as Iceland's roads took it, before its own treatment of 23 Dec 2026)
     S['kits'] = [f'models/nextregions/{k}.json' for k in kits] + ['models/italia/kit.json']; S['packs'] = [own] * bool(own) + [p for p in S['packs'] if p != own]; S['homes'] = {'set': homes, 'map': True, 'seed': seed % 97}; S['frontRow'] = {'sets': []}
     S['buildingKit'] = kit([{'preset': preset}]); S['snowLineM'] = 9000; S['treelineM'] = 9000
     B = {k: v for k, v in S['terrainBuild'].items() if k not in ('spotHeights', 'seaSpots', 'levels', 'spotReachM', 'coastline', 'coastlineAll', 'inland', 'mapLakes', 'lakeOffRoadM')}; B.update(padM=9000, lakes=bool(lakes), osmWater=bool(lakes)); S['terrainBuild'] = B; S['sea'] = bool(sea); S.pop('oceanSide', None)
