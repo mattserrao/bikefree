@@ -68,7 +68,9 @@ def patios():
     old_town(S, [(LUI + 40, CAF - 90)], region='barrio', seed=77, sun=(23, 104), baked='morning', colours={'top': '#4a86c8', 'horizon': '#dfe0d6', 'sun': '#ffe2b8', 'hemiSky': '#eaeae8', 'hemiGround': '#8f9470'}, hemiI=1.65, sunI=2.8, exposure=1.1, saturation=.96, air=.42, strings=False, lines=True, bounce=.26)
     S['finishView'].update(bearingDeg=255, liftM=14)
     S.pop('relief', None)      # (the grid is used as surveyed: tools/relief.py is not run on it)
-    return S
+    # [patios treatment, 23 Dec 2026] each part of the climb has a file of its own (tools/patios/<part>.py: apply(S, api))
+    from patios import dress
+    return dress(S, {'END': END, 'FIN': FIN, 'ROOT': ROOT})
 
 
 # ====================================================================================== the Canary Islands
@@ -164,6 +166,7 @@ NOON = {'elev': 46, 'az': 150}
 def land(rid, tid, title, where, desc, seed, sights, RG, own, kits, homes, bands, town, sun, preset, light='morning', tune=None, sea=False, lakes=False, forest=.7, palette=None, rocks=None, markings='fr', life=None, **o):
     """A finished route's dressing with a new region's own trees, houses, landmarks, light and race."""
     S, END, FIN, R = from_template(rid, tid, title, where, desc, seed, sights, **o)
+    if tid == 'atlantic': S['atmosphere']['air'] = .35; S['bridgeColors']['structure'] = '#a9aaa4'; S['weather']['labels']['clear'] = 'A gale going through'      # (the Atlantic Road as Iceland's roads took it, before its own treatment of 23 Dec 2026)
     S['kits'] = [f'models/nextregions/{k}.json' for k in kits] + ['models/italia/kit.json']; S['packs'] = [own] * bool(own) + [p for p in S['packs'] if p != own]; S['homes'] = {'set': homes, 'map': True, 'seed': seed % 97}; S['frontRow'] = {'sets': []}
     S['buildingKit'] = kit([{'preset': preset}]); S['snowLineM'] = 9000; S['treelineM'] = 9000
     B = {k: v for k, v in S['terrainBuild'].items() if k not in ('spotHeights', 'seaSpots', 'levels', 'spotReachM', 'coastline', 'coastlineAll', 'inland', 'mapLakes', 'lakeOffRoadM')}; B.update(padM=9000, lakes=bool(lakes), osmWater=bool(lakes)); S['terrainBuild'] = B; S['sea'] = bool(sea); S.pop('oceanSide', None)
@@ -343,6 +346,7 @@ def rio():
     ARP, POS, LEB, JB, HOR = 960, 2130, 3990, 6710, 8850
     S, END, FIN, R = land('rio', 'cartagena', 'Rio de Janeiro', 'Rio de Janeiro, Brazil', 'Beach, city, jungle, in under fourteen kilometres. Along the black-and-white waves of Copacabana’s pavement and round the rocks of Arpoador to Ipanema and Leblon, the Two Brothers straight ahead; past the Botanical Garden, and then the wall: up through Tijuca’s wet green forest at seventeen per cent to the Chinese pavilion, and all of Rio laid out below.', 32061,
         [sight('Dois Irmãos', -22.9890, -43.2440, 533, 900), sight('Corcovado', -22.9519, -43.2105, 710, 700), sight('Sugarloaf from the top', -22.9493, -43.1546, 396, 500), sight('Vista Chinesa', -22.9732, -43.2497, heightM=9, wideM=14)], BR, None, ['brasil'], 'rio', [{'maxM': 40, 'mix': {'cocotero': .4, 'almendro': .6}}, {'mix': {'guamo': .3, 'yarumo': .3, 'sarro': .15, 'platano': .1, 'guadua': .15}}], {'cocotero': .4, 'almendro': .6}, (26, 78), 'bocagrande', forest=.95, sea='left', lakes=True, rocks='gneiss', palette=BRA, tune={'sun': '#ffe2b0', 'horizon': '#e6e0cc'}, preview=2600)
+    S['buildings'] = {'reachM': 6000, 'chunkM': 1500}; S['groundMesh'].pop('easeM', None); S['palette'].pop('beach', None); S['weather']['labels']['clear'] = 'Sunset over the sea'; S['life'] = {**S['life'], 'cows': [], 'gulls': 10}      # [cartagena treatment] (Rio was dressed from Cartagena as it was before: these stay Rio's own)
     S['sound'] = {'note': 'surf and a radio, footvolley, buses, then monkeys and water in the forest', 'base': {'woods': .4, 'open': .3}}; S['terrainBuild']['caps'] = [{'box': b, 'm': m} for b, m in (([-22.9890, -43.1925, -22.9640, -43.1740], 6), ([-22.9900, -43.2270, -22.9800, -43.1935], 6), ([-22.9800, -43.2290, -22.9668, -43.2020], 9))]; climbs(S, ('Vista Chinesa', HOR + 300, END - 40)); S['places'].update(buildingsM=600); rail(S, HOR + 800, END - 300, style=None, drop=2.5)
     zones(S, (0, LEB, {'surface': 'fresh', 'tone': 1.05, 'pavedM': 9, 'edges': True, 'centre': 1}), (LEB, HOR, {'surface': 'patched', 'tone': 1.08, 'pavedM': 8, 'edges': True}), (HOR, END, {'surface': 'worn', 'tone': 1.0, 'pavedM': 5.8, 'edges': True, 'centre': .8, 'patches': .3})); S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 2.4, 'frontM': 24, 'reachM': 700, 'streetsM': 40, 'maxGrade': .3, 'zones': [[LEB, HOR]], 'forecourts': []}
     race(S, BR, FIN, END, 32061, ['RIO ♥', 'COPACABANA', 'IPANEMA', 'TIJUCA'], [(END - 60, 'Vista Chinesa')], 'Copacabana', 'Vista Chinesa', (ARP, 'Arpoador'), (POS, 'Ipanema'), (LEB, 'Leblon'), (HOR, 'Horto')); signs(S, BR, END, 'Volta do Rio', 'Copacabana', 'Vista Chinesa', 413, (POS, 'Ipanema'), (LEB - 400, 'Leblon'), (JB, 'Jardim Botânico')); S['treeRows'] = [row(60, LEB, 8.4, 'left', ('cocotero0', 'cocotero1'), 22)]

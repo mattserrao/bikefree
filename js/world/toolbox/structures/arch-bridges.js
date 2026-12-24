@@ -7,6 +7,7 @@
 import * as THREE from '../../../../vendor/three.js';
 import { decorateSceneryMaterial } from '../materials/surfaces.js';
 import { ROAD_WIDTH } from '../core/road-frame.js';
+import { girderParts } from './box-girder.js';
 
 const DECK_HALF = ROAD_WIDTH / 2 + 1.7;   // road + walkway
 const RIB = 3.0;                           // ribs either side of the centre line
@@ -17,7 +18,7 @@ export class ArchBridges {
     this.L = landscape;
     this.boxes = [];       // [matrix] concrete
     this.rails = [];       // [matrix] parapet
-    for (const b of landscape.bridges) if (!b.style || b.style === 'quay' || b.style === 'haunch') this._bridge(b);   // ([greece] 'quay': the slab alone, deep, with no parapets or piers) styled ones (the Triple Arches) are built elsewhere
+    for (const b of landscape.bridges) if (!b.girder && (!b.style || b.style === 'quay' || b.style === 'haunch')) this._bridge(b);   // ([greece] 'quay': the slab alone, deep, with no parapets or piers) styled ones (the Triple Arches) are built elsewhere
     const unit = new THREE.BoxGeometry(1, 1, 1);
     this.geometry = unit;
     // a scene can dress them in its own stone (Glacier: rubble masonry)
@@ -30,6 +31,8 @@ export class ArchBridges {
       mesh.instanceMatrix.needsUpdate = true; mesh.castShadow = mesh.receiveShadow = true; mesh.name = name;
       mesh.computeBoundingSphere(); this.group.add(mesh);
     }
+    // [atlantic treatment] a bridge with a "girder": cast in one curve (structures/box-girder.js)
+    for (const b of landscape.bridges) if (b.girder) { const q = girderParts(b, { frameAt: (m) => this.L.frameAt(m), ground: (x, z) => this.L.baseHeight(x, z) }); for (const [g, m, name] of [[q.deck, this.concrete, 'Bridge structure cast'], [q.rails, this.railMaterial, 'Bridge parapets steel']]) { const mesh = new THREE.Mesh(g, m); mesh.castShadow = mesh.receiveShadow = true; mesh.name = name; this.group.add(mesh); } }
   }
 
   // A box from a to b (centre line), w wide (across), h tall (perpendicular), in the vertical plane of `right`.
@@ -84,16 +87,16 @@ export class ArchBridges {
         continue;
       }
       for (const side of [-1, 1]) {
-        const o = r.clone().multiplyScalar(side * (DECK_HALF - .2));
+        const o = r.clone().multiplyScalar(side * (DECK_HALF - .2)), oc = b.joined ? new THREE.Vector3(-q.fz, 0, q.fx).multiplyScalar(side * (DECK_HALF - .2)) : o;   // ([letras treatment] joined: on a bend each piece of parapet ends where the next begins, with no gap on the outside)
         // open balustrade: a low curb, square posts and a capping rail — you can see the sea between them
-        this._beam(this.rails, a.clone().add(o).setY(p.y + .2), c.clone().add(o).setY(q.y + .2), .34, .4, r);
-        this._beam(this.rails, a.clone().add(o).setY(p.y + 1.02), c.clone().add(o).setY(q.y + 1.02), .36, .2, r);
+        this._beam(this.rails, a.clone().add(o).setY(p.y + .2), c.clone().add(oc).setY(q.y + .2), .34, .4, r);
+        this._beam(this.rails, a.clone().add(o).setY(p.y + 1.02), c.clone().add(oc).setY(q.y + 1.02), .36, .2, r);
         for (const k of [0, .25, .5, .75]) {
-          const m = a.clone().lerp(c, k).add(o);   // (its y is the deck's middle, .75 under the road: the posts had stood inside the deck and the rail hung in the air)
+          const m = a.clone().add(o).lerp(c.clone().add(oc), k);   // (its y is the deck's middle, .75 under the road: the posts had stood inside the deck and the rail hung in the air)
           this._column(this.rails, m.x, m.z, m.y + .75 + .96, m.y + .75 + .3, .2, k ? .2 : .34, f);
         }
         // fascia: a slightly proud band under the parapet reads as the deck edge from below
-        this._beam(this.boxes, a.clone().add(o).setY(p.y - 1.25), c.clone().add(o).setY(q.y - 1.25), .5, .7, r);
+        this._beam(this.boxes, a.clone().add(o).setY(p.y - 1.25), c.clone().add(oc).setY(q.y - 1.25), .5, .7, r);
       }
     }
     if (b.style === 'haunch') { for (const m of b.piers || []) { const p = P(m); this._column(this.boxes, p.x, p.z, p.y - 6, Math.min(-3, ground(p.x, p.z) - 2), 4.6, 2.6, new THREE.Vector3(p.fx, 0, p.fz)); } return; }
@@ -159,7 +162,7 @@ export class ArchBridges {
 
   dispose() {
     this.group.removeFromParent();
-    this.group.children.forEach((m) => m.dispose());
+    this.group.children.forEach((m) => (m.dispose ? m.dispose() : m.geometry.dispose()));
     this.geometry.dispose(); this.concrete.dispose(); this.railMaterial.dispose();
   }
 }

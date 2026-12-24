@@ -17,6 +17,8 @@ import { AUSTRALIA } from './kinds-australia.js';
 import { LEMAN } from './kinds-leman.js';
 import { releaseAfterUpload } from '../core/release.js';
 import { TUBE_KINDS, TUBE_SHOPS, wideVn, uprightVn } from './tube-houses.js';      // [hanoi treatment]
+import { CARIBBEAN, CARIBBEAN_SHOPS, wideCo, uprightCo } from './caribbean-blocks.js';      // [cartagena treatment]
+import { ANDES, ANDES_SHOPS, wideBog, uprightBog } from './kinds-andes.js';      // [patios treatment]
 
 export const FACADE = { plain: 0, curtain: 1, punched: 2, ribbon: 3, fins: 4, skin: 5, flats: 6 };
 const h01 = (a, b = 0) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
@@ -90,6 +92,8 @@ Object.assign(KINDS, {
   'pgh-home': { ...US, mix: [[8.45, .8], [9.2, .2]], walls: [...HOMES, ...HOMES, ...REDBRICK], minM: 5.8, maxM: 7.8, fh: 2.9, shop: .015, lit: .5, cornice: .35, run: [], flat: 1, awn: 0, bay: 2.3, gable: .94 },
 });
 Object.assign(KINDS, TUBE_KINDS);
+Object.assign(KINDS, CARIBBEAN);
+Object.assign(KINDS, ANDES);      // [patios treatment, 23 Dec 2026] kinds-andes.js
 Object.assign(KINDS, BRITAIN);      // [london treatment, 23 Dec 2026] kinds-britain.js
 Object.assign(KINDS, AUSTRALIA);      // [sydney treatment, 23 Dec 2026] kinds-australia.js
 Object.assign(KINDS, LEMAN);      // [lavaux treatment, 24 Dec 2026] kinds-leman.js
@@ -454,11 +458,11 @@ const LOOK = [['#f5f2ea', '#1c1d20'], ['#1b1d22', '#f7f3e8'], ['#b3202a', '#fff6
 function signSheet(low, lang = 'jp', fine = false) {
   const k = low ? .5 : 1, c = document.createElement('canvas'); c.width = c.height = 2048 * k; const x = c.getContext('2d'); x.scale(k, k); x.textAlign = 'center'; x.textBaseline = 'middle'; const F = '"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic",sans-serif', S = '"Hiragino Mincho ProN","Noto Serif CJK JP","Yu Mincho",serif';
   for (let i = 0; i < NU; i++) {
-    const X = (i % 32) * 64, Y = Math.floor(i / 32) * 320, [bg, fg] = LOOK[(i * 5 + Math.floor(i / 12)) % 12]; x.fillStyle = bg; x.fillRect(X, Y, 64, 320); const t = [...(lang === 'vn' ? uprightVn : upright)(i)], n = t.length, st = Math.min(58, 252 / n); x.fillStyle = fg;
+    const X = (i % 32) * 64, Y = Math.floor(i / 32) * 320, [bg, fg] = LOOK[(i * 5 + Math.floor(i / 12)) % 12]; x.fillStyle = bg; x.fillRect(X, Y, 64, 320); const t = [...(lang === 'vn' ? uprightVn : lang === 'co' ? uprightCo : lang === 'bog' ? uprightBog : upright)(i)], n = t.length, st = Math.min(58, 252 / n); x.fillStyle = fg;
     if (i % 6 === 4) { x.beginPath(); x.arc(X + 32, Y + 40, 19, 0, 7); x.fill(); x.fillStyle = bg; x.font = `700 24px ${S}`; x.fillText(t[0], X + 32, Y + 42); x.fillStyle = fg; } else { x.font = `600 13px ${F}`; x.fillText(`${2 + i % 8}F`, X + 32, Y + 22); }
     x.font = `700 ${Math.min(46, st * .86)}px ${i % 3 ? F : S}`; t.forEach((ch, j) => x.fillText(ch, X + 32, Y + 180 + (j - (n - 1) / 2) * st)); x.globalAlpha = .75; x.fillRect(X + 6, Y + 6, 52, 2.5); x.fillRect(X + 6, Y + 311, 52, 2.5); x.globalAlpha = 1;
   }
-  for (let i = 0; i < NW; i++) { const X = (i % 8) * 256, Y = 960 + Math.floor(i / 8) * 64, [bg, fg] = LOOK[(i * 7 + 2) % 12], t = lang === 'vn' ? wideVn(i) : lang === 'en' ? wideEn(i, fine) : wide(i); x.fillStyle = bg; x.fillRect(X, Y, 256, 64); x.fillStyle = fg; let sz = 38; do x.font = `700 ${sz}px ${i % 4 === 1 ? S : F}`; while (x.measureText(t).width > 222 && (sz -= 2)); x.fillText(t, X + 128, Y + 34); }
+  for (let i = 0; i < NW; i++) { const X = (i % 8) * 256, Y = 960 + Math.floor(i / 8) * 64, [bg, fg] = LOOK[(i * 7 + 2) % 12], t = lang === 'vn' ? wideVn(i) : lang === 'co' ? wideCo(i) : lang === 'bog' ? wideBog(i) : lang === 'en' ? wideEn(i, fine) : wide(i); x.fillStyle = bg; x.fillRect(X, Y, 256, 64); x.fillStyle = fg; let sz = 38; do x.font = `700 ${sz}px ${i % 4 === 1 ? S : F}`; while (x.measureText(t).width > 222 && (sz -= 2)); x.fillText(t, X + 128, Y + 34); }
   // the clock (256 px at 0,1792) and colour chips: red, white, amber, green
   x.save(); x.translate(0, 1792); x.scale(1, 1); x.translate(0, -1792); x.fillStyle = '#fff4d8'; x.beginPath(); x.arc(128, 1920, 122, 0, 7); x.fill(); x.strokeStyle = x.fillStyle = '#2a2420'; x.lineWidth = 8; x.stroke(); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; x.lineWidth = i % 3 ? 6 : 13; x.beginPath(); x.moveTo(128 + Math.sin(a) * 84, 1920 - Math.cos(a) * 84); x.lineTo(128 + Math.sin(a) * 106, 1920 - Math.cos(a) * 106); x.stroke(); }
   for (const [a, l, w] of [[5.55, 60, 12], [2.1, 88, 8]]) { x.lineWidth = w; x.beginPath(); x.moveTo(128, 1920); x.lineTo(128 + Math.sin(a) * l, 1920 - Math.cos(a) * l); x.stroke(); }
@@ -495,7 +499,7 @@ export class CityBlocks {
       if (q.skin.p.length) { const m = new THREE.Mesh(q.skin.build(), this.material); m.name = `City blocks ${k}`; if (cfg.reachM) (this.parts ||= []).push({ m, near: q.near ?? 0 }); m.castShadow = cfg.shadows !== false; m.receiveShadow = true; this.group.add(m); }
       if (q.signs.p.length) { const m = new THREE.Mesh(q.signs.build(), this.signMaterial); m.name = `City signs ${k}`; if (cfg.reachM) (this.parts ||= []).push({ m, near: q.near ?? 0 }); this.group.add(m); }
     }
-    if (far?.length) { const S = new Map(), B = low ? 1800 : 900; for (const f of far) { const k = `${Math.floor(f.x / B)},${Math.floor(f.z / B)}`, s = S.get(k) || S.set(k, new Skin()).get(k); farBlock(s, f); } for (const [k, s] of S) { const m = new THREE.Mesh(s.build(), this.material); m.name = `City beyond ${k}`; m.receiveShadow = false; m.userData.bake = false; this.group.add(m); } }
+    if (far?.length) { const S = new Map(), B = low ? 1800 : (cfg.far?.tileM || 900); for (const f of far) { const k = `${Math.floor(f.x / B)},${Math.floor(f.z / B)}`, s = S.get(k) || S.set(k, new Skin()).get(k); farBlock(s, f); } for (const [k, s] of S) { const m = new THREE.Mesh(s.build(), this.material); m.name = `City beyond ${k}`; m.receiveShadow = false; m.userData.bake = false; this.group.add(m); } }
     this.count = plan.length; snowy = 0; this.reachM = cfg.reachM || 0; for (const q of this.parts || []) { q.m.geometry.computeBoundingSphere(); q.c = q.m.geometry.boundingSphere; }
   }
   /** [paris treatment, 23 Dec 2026] (reachM) blocks away from the ride are drawn that far, those along it twice as far; all of them where the ride looks out over the roofs. */
@@ -568,7 +572,7 @@ function building(S, N, b, y, low, light = null, cfg = {}, ht = null) {
   const floors = Math.max(1, Math.round((top0 - gh - .6) / fh0)), fh = (top0 - gh - .6) / floors, lit = K.lit * (cfg.litK || 1) * (.75 + .5 * h01(sd, 9)), warm = K.warm, fine = !!cfg.fine; if (ht) b.y = y = seat(b, y, gh, fh, top0, bayM, ht);
   const shopId0 = sp?.shopId ?? pick(SHOPS[b.kind] || SHOPS.pencil, h01(b.x, b.z * .9));
   let shopId = shopId0; if (fine && shopAt && b.near < 46 && sp?.shopId == null) { const L = N.shops ||= [], list = SHOPS[b.kind] || SHOPS.pencil; for (let k = list.indexOf(shopId0), i = 0; i < list.length && L.some((q) => q[2] === shopId && Math.hypot(q[0] - b.x, q[1] - b.z) < 14 + Math.sqrt(b.A)); i++) shopId = list[(k + i + 1) % list.length]; L.push([b.x, b.z, shopId]); }      // (no two like shops side by side)
-  const dn = b.kind.startsWith('pgh-') ? ht ? 14 : 9 : 3;      // (on a hillside the downhill wall goes on to the ground)
+  const dn = K.footM ?? (b.kind.startsWith('pgh-') ? ht ? 14 : 9 : 3);      // (on a hillside the downhill wall goes on to the ground)
   let side = 0; const first = shopId;
   for (const w of b.walls) {
     if (fine && shopAt && shopId < 13 && w.L > 8 && !w.party) shopId = fineRoom(first, side++ * 3);      // (round the corner another shop)
@@ -668,7 +672,7 @@ function european(S, b, w, { y, gh, fh, floors, n, bw, top0, shop, low, t, roofH
 }
 const AWN = ['#8a2a2a', '#24453a', '#22344a', '#b5862e', '#d8cdb6', '#6b2f3a', '#9a4a2a'];
 /** what the ground floors sell: the rooms' numbers in the sheet (tokyo_rooms.py ROOMS) */
-const SHOPS = { ginza: [0, 1, 6, 7, 8, 13, 0, 6, 1, 5], pencil: [2, 3, 4, 5, 9, 11, 7, 3, 2], marunouchi: [10, 12, 5, 0, 11, 4, 8, 1], hibiya: [10, 5, 12, 3, 11, 4, 0], quarter: [2, 5, 11, 9], government: [12], granvia: [0, 6, 8, 1, 10, 0], haussmann: [5, 4, 0, 6, 5, 10], castizo: [5, 4, 8, 0, 9], salamanca: [0, 8, 1, 5], donostia: [5, 4, 0, 8], faubourg: [5, 4, 10], gueliz: [5, 0, 8, 10], medina: [0, 8, 4], koto: [2, 3, 4, 5, 9, 7], kominka: [5, 7], ...TUBE_SHOPS }, SHOP_GLOW = ['#ffdcae', '#ffd09a', '#dcecff', '#ffa860', '#ffe0b8', '#ffc98a', '#ffe6cc', '#ffdca8', '#ffe2bc', '#e4f0ff', '#ffd9a4', '#ffe4c4', '#ffe0b4', '#fff0dc'];
+const SHOPS = { ginza: [0, 1, 6, 7, 8, 13, 0, 6, 1, 5], pencil: [2, 3, 4, 5, 9, 11, 7, 3, 2], marunouchi: [10, 12, 5, 0, 11, 4, 8, 1], hibiya: [10, 5, 12, 3, 11, 4, 0], quarter: [2, 5, 11, 9], government: [12], granvia: [0, 6, 8, 1, 10, 0], haussmann: [5, 4, 0, 6, 5, 10], castizo: [5, 4, 8, 0, 9], salamanca: [0, 8, 1, 5], donostia: [5, 4, 0, 8], faubourg: [5, 4, 10], gueliz: [5, 0, 8, 10], medina: [0, 8, 4], koto: [2, 3, 4, 5, 9, 7], kominka: [5, 7], ...TUBE_SHOPS, ...CARIBBEAN_SHOPS, ...ANDES_SHOPS }, SHOP_GLOW = ['#ffdcae', '#ffd09a', '#dcecff', '#ffa860', '#ffe0b8', '#ffc98a', '#ffe6cc', '#ffdca8', '#ffe2bc', '#e4f0ff', '#ffd9a4', '#ffe4c4', '#ffe0b4', '#fff0dc'];
 for (const k of ['downtown', 'tower', 'market', 'main', 'shops', 'strip', 'shore', 'uptown', 'oakland', 'row', 'home', 'overlook', 'works', 'mill', 'south', 'bloom', 'hall', 'campus', 'law', 'ballpark']) SHOPS[`pgh-${k}`] = { market: [5, 7, 3, 11, 4, 5], tower: [10, 5, 12, 0], works: [2, 10], oakland: [4, 5, 9, 10, 3], strip: [2, 7, 5, 3, 11, 2], hall: [2, 7, 2, 3, 11, 5, 2], campus: [4, 5, 9, 10, 3], bloom: [7, 5, 2, 3, 7, 11, 8] }[k] || [3, 5, 4, 7, 11, 0, 9, 8, 2, 1];
 const fract1 = (x) => x - Math.floor(x);
 

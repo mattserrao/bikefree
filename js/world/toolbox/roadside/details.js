@@ -1,5 +1,6 @@
 // Toolbox: roadside details (signs, markers, turnouts, fitted bridge decks) and roadFrame(), the outbound-road
 // frame every kit uses to place things by distance and side. Every stylized scene.
+import { roundRocks } from './round-rocks.js';
 import * as THREE from '../../../../vendor/three.js';
 import { pavedGround } from '../materials/paved-ground.js';
 import { Quads } from './andenes.js';
@@ -189,12 +190,13 @@ export class RoadsideDetails {
 
   /** Real coast: rocks scattered along the true shoreline, and the sea stacks set offshore of the road. */
   _realCoastRocks() {
+    const own = this.route.scene.shoreRocks, round = own ? roundRocks(own) : null; if (round) this.materials.add(round.material);   // [atlantic treatment] worn round, for a scene that asks (round-rocks.js)
     const S = this.landscape.shore, rand = randomSequence(7741), groups = { outcrop0: [], outcrop1: [] };
     const matrix = new THREE.Matrix4(), rotation = new THREE.Quaternion(), position = new THREE.Vector3(), scale = new THREE.Vector3();
     const up = new THREE.Vector3(0, 1, 0);
     for (let j = 1; j < S.nz - 1; j++) for (let i = 1; i < S.nx - 1; i++) {
       const v = S.field[j * S.nx + i];
-      if (v > 0 || v < -60 || rand() > (v > -14 ? .28 : .025)) continue;
+      if (v > 0 || v < -60 || rand() > (v > -14 ? .28 : .025) * (own?.share ?? 1)) continue;
       const x = S.x0 + (i + rand() - .5) * S.cell, z = S.z0 + (j + rand() - .5) * S.cell;
       if (this.landscape.nearCreek(x, z, 10)) continue;   // not in a creek mouth
       const wide = (.3 + rand() * 1.1) * (v > -14 ? 1 : 1.6);
@@ -214,7 +216,7 @@ export class RoadsideDetails {
       groups.outcrop0.push(matrix.compose(position, rotation, scale).clone());
     }
     for (const [name, matrices] of Object.entries(groups)) {
-      const asset = this.kit.assets[name];
+      const asset = round ? { geometry: round.geometry[+name.at(-1)], material: round.material } : this.kit.assets[name];
       if (asset) this._instances(asset.geometry, asset.material, matrices, 'Shoreline rocks and sea stacks', false);
     }
   }
@@ -352,6 +354,12 @@ ${HASH_GLSL}`)
               diffuseColor.a *= 1. - smoothstep(.80, .98, side + (lace - .5) * .28); }` : ''}
           `);
       };
+      // [pico de águila treatment, 23 Dec 2026] "riffle" (0–1): a mountain river's own face: a ragged edge over its shallows, deeper in the middle, white streaks where it runs over stones
+      const lively = creek.stream?.riffle; if (lively) { const base = material.onBeforeCompile, k = Number(lively).toFixed(2); material.roughness = .5; material.metalness = 0; material.customProgramCacheKey = () => `creek-riffle-${k}`; material.onBeforeCompile = (shader, r) => { base(shader, r); shader.fragmentShader = shader.fragmentShader.replace('float bfMid = 1.', `float bfE = abs(vBfCreek.x - .5) * 2., bfN = vn2(vec2(vBfCreek.x * 3., vBfCreek.y * 5.)), bfS = vn2(vec2(vBfCreek.x * 17., vBfCreek.y * 6.3 - uTime * 1.1));
+            if (bfE > .80 + .20 * bfN) discard;
+            diffuseColor.rgb = mix(diffuseColor.rgb * mix(1., .55, smoothstep(.75, .1, bfE)), vec3(.40, .46, .34), smoothstep(.55, 1., bfE) * .4);
+            float bfRun = smoothstep(.56, .78, vn2(vec2(vBfCreek.x * 1.7 + 3., vBfCreek.y * 1.3))) * ${k}; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .92, .92), smoothstep(.62, .80, bfS) * bfRun * .7 + smoothstep(.07, .0, .80 + .20 * bfN - bfE) * .2 * bfS);
+            float bfMid = 1.`).replace('bfWhite * .85', `bfWhite * ${(.35 * lively).toFixed(2)}`); }; }
       const name = creek.name || creek.bridge?.creekName || creek.bridge?.name.replace(/ Bridge$/, '') || 'River';
       this._mesh(makeRibbon(creek.width, false), material, `${name} water`, false);
     }
