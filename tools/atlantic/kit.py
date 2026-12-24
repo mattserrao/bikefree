@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The Atlantic Road's own models, made in numpy, three levels each: gneiss skerries the ice has rounded, a fishing boat, an orca, a sea eagle on its post, a stone pier, racks of drying cod, a cairn.
     python3 tools/atlantic/kit.py      → models/atlantic/coast.json ("bikefree-scenery-1", as js/world/toolbox/city/kit-loader.js reads it)
-Names that end in _cairn wear the engine's own stone (js/engine/adopt.js)."""
+Names that end in _wornrock?, _wornslab? or _cairn wear the engine's own stone (js/engine/adopt.js)."""
 import json, math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -12,7 +12,7 @@ GREY, PALE, DARK, WEED, RUST, WHITE, WOOD, WOOD2 = map(rgb, ('#64635f', '#7d7b75
 
 def rock(lod, seed, L, W, H, backs=3, sea=True):
     """A roche moutonnée: long backs side by side, smooth on the side the ice came from, broken off on the other; joints across, a dark tide line, lichen above it. Its long way is z."""
-    n, m = ((44, 32), (24, 18), (12, 9))[lod]; R = np.random.default_rng(seed); u, v = np.meshgrid(np.linspace(-1, 1, m), np.linspace(-1, 1, n)); a, b, c = waves(seed + 1, 5, 1, 5), waves(seed + 2, 6, 3, 9), waves(seed + 3, 6, 8, 19)
+    n, m = (((44, 32), (24, 18), (12, 9)) if sea else ((30, 22), (16, 12), (9, 7)))[lod]; R = np.random.default_rng(seed); u, v = np.meshgrid(np.linspace(-1, 1, m), np.linspace(-1, 1, n)); a, b, c = waves(seed + 1, 5, 1, 5), waves(seed + 2, 6, 3, 9), waves(seed + 3, 6, 8, 19)
     x, z = u * W * .62, v * L * .56; h = np.full(u.shape, -9.)
     for k in range(backs):
         cx, cz, w, l, t = (R.uniform(-.38, .38) if k else 0) * W, (R.uniform(-.42, .42) if k else 0) * L, W * R.uniform(.26, .40) * (1.15 if k == 0 else 1), L * R.uniform(.24, .40) * (1.2 if k == 0 else 1), H * (1 if k == 0 else R.uniform(.45, .85))
@@ -100,7 +100,7 @@ def cairn(lod, H=3.0):
     M.box((0, H * .5, 0), (.8, H * .9, .8), DARK); return M
 
 
-MODELS = {'at_skerrya': lambda l: rock(l, 4, 46, 21, 4.6, 4), 'at_skerryb': lambda l: rock(l, 19, 27, 14, 3.1, 3), 'at_skerryc': lambda l: rock(l, 33, 16, 10, 2.3, 2), 'at_skerryd': lambda l: rock(l, 57, 60, 26, 7.5, 5), 'at_slaba': lambda l: rock(l, 71, 11, 6.2, 1.9, 3, False), 'at_slabb': lambda l: rock(l, 90, 8, 5.4, 1.5, 2, False), 'at_boat': boat, 'at_orca': orca, 'at_eagle': eagle, 'at_pier': pier, 'at_rack': rack, 'at_cairn': cairn}
+MODELS = {'at_wornrocka': lambda l: rock(l, 4, 46, 21, 4.6, 4), 'at_wornrockb': lambda l: rock(l, 19, 27, 14, 3.1, 3), 'at_wornrockc': lambda l: rock(l, 33, 16, 10, 2.3, 2), 'at_wornrockd': lambda l: rock(l, 57, 60, 26, 7.5, 5), 'at_wornslaba': lambda l: rock(l, 71, 11, 6.2, 1.9, 3, False), 'at_wornslabb': lambda l: rock(l, 90, 8, 5.4, 1.5, 2, False), 'at_boat': boat, 'at_orca': orca, 'at_eagle': eagle, 'at_pier': pier, 'at_rack': rack, 'at_cairn': cairn}
 
 if __name__ == '__main__':
     out = {}

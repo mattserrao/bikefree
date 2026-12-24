@@ -17,14 +17,14 @@ def apply(S, api):
     # wind-bent birch and pine in small stands, close enough to see how they lean; none towards the water
     S['treeRows'] = [dict(row(a, b, l, T(s), sp, e, scale=k), rows=n, rowM=5.5, gap=.2) for a, b, l, s, sp, e, k, n in (
         (170, 260, 13, 1, LOW, 7, .8, 2), (860, 960, 12, 1, LOW, 7.5, .85, 2), (1400, 1480, 12, 1, PINE, 9, .85, 2), (1850, 1990, 13, 1, LOW, 7, .9, 2), (2380, 2470, 12, -1, LOW, 7, .8, 1), (3900, 4000, 13, 1, LOW, 7, .9, 2), (4330, 4440, 13, 1, PINE, 9, .9, 2), (4600, 4680, 12, 1, LOW, 7, .8, 2), (5000, 5090, 14, 1, LOW, 7, .95, 2), (5300, 5450, 12, -1, PINE, 8.5, .95, 3), (5520, 5640, 13, 1, LOW, 7, .95, 2), (5700, 5860, 13, -1, LOW, 6.5, 1, 3),
-        (6080, 6180, 13, 1, LOW, 7, .9, 2), (6700, 6790, 13, 1, PINE, 9, .9, 2), (8460, 8540, 13, 1, LOW, 7, .8, 1), (8700, 8790, 14, 1, LOW, 7, .85, 2), (9180, 9290, 13, 1, PINE, 8.5, .9, 2), (9620, 9760, 12, 1, LOW, 6.5, .95, 3), (10080, 10210, 12, 1, LOW, 6.5, .95, 3), (10480, 10570, 13, 1, PINE, 9, .9, 2), (11330, 11430, 13, 1, LOW, 7, .9, 2), (11620, 11740, 12, -1, LOW, 6.5, 1, 3), (11900, 12010, 13, 1, LOW, 7, .9, 2), (12300, 12420, 12, -1, PINE, 8.5, .9, 2),
+        (6080, 6180, 13, 1, LOW, 7, .9, 2), (6700, 6790, 13, 1, PINE, 9, .9, 2), (8460, 8540, 13, 1, LOW, 7, .8, 1), (8700, 8790, 14, 1, LOW, 7, .85, 2), (9180, 9290, 13, 1, PINE, 8.5, .9, 2), (9620, 9760, 12, 1, LOW, 6.5, .95, 3), (10080, 10210, 12, 1, LOW, 6.5, .95, 3), (10480, 10570, 13, 1, PINE, 9, .9, 2), (10760, 10850, 14, 1, PINE, 8.5, 1, 2), (11210, 11300, 13, 1, LOW, 6.5, 1, 3), (11330, 11430, 13, 1, LOW, 7, .9, 2), (11620, 11740, 12, -1, LOW, 6.5, 1, 3), (11900, 12010, 13, 1, LOW, 7, .9, 2), (12300, 12420, 12, -1, PINE, 8.5, .9, 2),
         (13240, 13300, 13, -1, PINE, 10, .75, 1), (14060, 14120, 14, -1, PINE, 10, .7, 1), (14830, 14950, 12, -1, LOW, 6.5, .85, 2), (15320, 15400, 12, -1, LOW, 7, .85, 2), (15880, 15960, 13, -1, LOW, 7, .8, 2), (16250, 16330, 14, 1, LOW, 7.5, .75, 1), (22130, 22210, 14, 1, LOW, 7.5, .75, 1))]
     # bare gneiss coming through the turf: thick on the ridge, here and there on the heaths before it
     def stone(m, s, near=6.4):
         k = R.uniform(.75, 1.7); l = near + 3.2 * k + R.random() ** 1.7 * 22; h = L.height(m, s * l)
         if bridge(m) or h < 1.2 or front(m, s, 14) < l + 12 or max(abs(h - L.height(m + d, s * (l + e))) for d, e in ((8, 0), (-8, 0), (0, 5), (0, -2))) > 3.4 or any(abs(m - t) < 9 and s == q for t, _, q in TRACKS): return
         P.append(put('no_svarock', round(m, 1), T(s), round(l, 1), facing='along', rot=round(R.choice((90, 270)) + R.uniform(-32, 32)), scale=round(k, 2), y=round(-.24 * k, 2), clearM=round(3 * k, 1), unlessBuilt=4))
-    for a, b, gap, share in ((520, 2400, 60, .35), (3700, 5900, 46, .5), (5900, 7000, 70, .4), (8200, 9500, 50, .5), (10250, 10700, 40, .4), (11450, 12650, 32, .6), (12650, 15150, 15, .62), (15150, 16500, 34, .5)):
+    for a, b, gap, share in ((520, 2400, 60, .35), (3700, 5900, 46, .5), (5900, 7000, 70, .4), (8200, 9500, 50, .5), (9350, 10250, 60, .35), (10250, 11450, 34, .5), (11450, 12650, 32, .6), (12650, 15150, 15, .62), (15150, 16500, 34, .5)):
         for m in range(a, b, gap):
             for s in (1, -1):
                 if R.random() < share: stone(m + R.uniform(0, gap), s)
@@ -45,6 +45,7 @@ def apply(S, api):
     for b in S['boards']: b['front'] = True
     # (all of them in the same worn grey rock as the skerries: tools/atlantic/kit.py)
     for i, p in enumerate(S['place']):
-        if p['asset'] == 'no_svarock': p.update(asset='at_slaba' if i % 3 else 'at_slabb', y=round(p.get('y', 0) - .3 * p.get('scale', 1), 2))
+        if p['asset'] == 'no_svarock': p.update(asset='at_wornslaba' if i % 3 else 'at_wornslabb', y=round(p.get('y', 0) - .3 * p.get('scale', 1), 2))
     # sheep on the heather, more of them where nothing else moves
-    S['place'] += [put('no_sau', m, T(s), l, clearM=7, unlessBuilt=6, scale=1.05) for m, s, l in ((4380, -1, 24), (5600, 1, 22), (8420, -1, 22), (11650, 1, 20), (12700, -1, 22), (13380, -1, 17), (13960, 1, 19), (14700, -1, 18), (15100, -1, 20), (18080, 1, 14))]
+    S['place'] = [p for p in S['place'] if p['asset'] != 'no_sau' or p['atM'] in (2200, 11960, 17420, 20030, 22050)]      # (each flock is two draws wherever it stands: nine of them, spread out)
+    S['place'] += [put('no_sau', m, T(s), l, clearM=7, unlessBuilt=6, scale=1.05) for m, s, l in ((4380, -1, 24), (8420, -1, 22), (13380, -1, 17), (14700, -1, 18))]
