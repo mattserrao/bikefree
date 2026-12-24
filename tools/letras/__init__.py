@@ -3,6 +3,7 @@ Order of work after a change of the raw land: tools/build_terrain_grid.py letras
 
 # level ground cut or filled beside the road: (metre, side, half its length, how deep, how far above the road)
 SHELVES = [
+    (6085, 'right', 8, 10, 0), (16235, 'right', 8, 10, 0), (27640, 'right', 8, 10, 0), (34060, 'right', 8, 10, 0),
     (1150, 'right', 24, 34, .5), (2260, 'right', 16, 18, 0), (3090, 'right', 26, 30, 0), (4420, 'right', 16, 16, 0), (5520, 'right', 24, 32, .3), (7500, 'right', 22, 34, -.3), (9340, 'left', 28, 32, .6),
     (10600, 'right', 78, 26, .3), (10600, 'left', 78, 24, .4), (11760, 'right', 15, 14, .1), (12830, 'left', 24, 28, .3), (13990, 'left', 20, 24, .3), (14335, 'right', 26, 26, .1), (15080, 'left', 20, 26, .4), (15900, 'left', 24, 24, .2),
     (17030, 'left', 26, 30, .8), (18100, 'right', 28, 34, 0), (20075, 'right', 24, 28, 0), (21050, 'left', 26, 28, 0), (23290, 'right', 16, 22, .5), (25550, 'right', 26, 24, .3), (26080, 'right', 18, 12, 0),

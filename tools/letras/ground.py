@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """[letras treatment, 23 Dec 2026] The land beside the road shaped by hand, in the baked ground: green banks where the raw heights stood as bare walls 30 to 90 m high right beside the road
-(the height data smears this narrow ridge; the crumpled rock came from there), a spike of rock at km 31.7 taken off, true rock cuts kept at four places, and a level shelf for every farm, stall and look-out.
+(the height data smears this narrow ridge; the crumpled rock came from there), a spike of rock at km 31.7 taken off, the hummock behind the finish cut down so that the pass looks at the Ruiz, true rock cuts kept at four places, and a level shelf for every farm, stall and look-out.
 Run once after tools/build_terrain_grid.py letras (it refuses a second time):   python3 tools/letras/ground.py"""
 import os, sys
 import numpy as np
@@ -27,7 +27,9 @@ def shape(h, la, lo):
     X, Y, H = x.ravel()[q], y.ravel()[q], h.ravel()[q]; d, k = T.query(np.c_[X, Y], k=46, distance_upper_bound=REACH); ok = np.isfinite(d); k = np.where(ok, k, 0); d = np.where(ok, d, 0)
     up = np.where(ok, Z[k] + cap(d, ROCK[k]), 1e9).min(1); lo_ = np.where(ok, Z[k] + floor(d), -1e9).max(1); wob = 1.3 * np.sin(X / 23 + Y / 41) + .9 * np.sin(Y / 17 - X / 60); near = d[:, 0]
     soft = lambda v, lim: np.where(v > lim, lim + (v - lim) * .10, v)      # (a tenth of what is too much stays, so that the banks keep their folds)
-    new = soft(H, up + wob * S(9, 30, near)); new = np.maximum(new, lo_)
+    new = soft(H, up + wob * S(9, 30, near))
+    ex, ey = way.xy(way.END); r = np.hypot(X - ex, Y - ey); off = np.abs((np.degrees(np.arctan2(X - ex, Y - ey)) - 182 + 180) % 360 - 180); k_ = S(82, 58, off) * S(190, 130, r)      # the hummock behind the line, which hid the Ruiz from the finish
+    new += (np.minimum(new, way.high(way.END) + .2 - .035 * r) - new) * k_; new = np.maximum(new, lo_)
     # the shelves: level ground at the road's height (rise: metres above it), from the road's edge to `deep`
     for m, side, half, deep, rise in SHELVES:
         cx, cy = way.xy(m); fx, fy = way.heading(m); u, v = (X - cx) * fx + (Y - cy) * fy, ((X - cx) * fy - (Y - cy) * fx) * (1 if side == 'right' else -1); box = (np.abs(u) < half + 45) & (v > -6) & (v < deep + 45)

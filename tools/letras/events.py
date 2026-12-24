@@ -35,6 +35,9 @@ def apply(S, api):
     P += [K('lt_papa', 18102, 'right', 18, clearM=13, lean=True), along('co_willysc', 18078, 'right', 7.8), K('lt_campesinoa', 18126, 'right', 7.4)]
     for a, b, sd in ((11040, 11480, 'right'), (11980, 12560, 'right'), (13060, 13480, 'left'), (14420, 14980, 'left'), (15260, 15760, 'right'), (15960, 16640, 'right'), (17440, 17960, 'right'), (18180, 18700, 'left')): P += fence(a, b, sd, 7.9 if sd == 'right' else 7.4)
     P += [K('co_vacas', m, sd, l, rot=r) for m, sd, l, r in ((11300, 'right', 15, 20), (12250, 'right', 14, 200), (14560, 'left', 12, 80), (16320, 'right', 14, 140), (17700, 'right', 13, 10))]
+    hedge = lambda a, b, sd, l=6.9: [put('lt_seto', round(m, 1), sd, l, facing='along', rot=90, lean=True, unlessBuilt=3) for m in [a + 6 * k for k in range(int((b - a) / 6))]]
+    for a, b, sd in ((880, 1100, 'right'), (5380, 5490, 'right'), (11560, 11720, 'left'), (15220, 15460, 'left'), (16420, 16700, 'left'), (17480, 17760, 'left'), (18720, 18830, 'right'), (20000, 20050, 'right'), (25600, 25700, 'right')): P += hedge(a, b, sd)
+    P += [K('lt_paradero', m, sd, 7.6, clearM=4) for m, sd in ((6085, 'right'), (16235, 'right'), (27640, 'right'), (34060, 'right'))]
     # 4 · Delgaditas and La Albania
     P += [K('co_paradorb', 20078, 'right', 15, clearM=10), along('co_camion', 20104, 'right', 8.4), K('co_obleas', 20056, 'right', 8.4)]
     P += [K('co_vacas', 21044, 'left', 13), K('co_vacas', 21060, 'left', 21, rot=60), K('lt_campesinoc', 21030, 'left', 7.2), along('lt_mulas', 21100, 'left', 7.0, rot=90)] + fence(20880, 21016, 'left')
@@ -55,7 +58,7 @@ def apply(S, api):
     P += [K('lt_mirador', 36040, 'left', 9.0, clearM=9), along('co_renaultb', 36066, 'left', 7.2)]
     P += [K('co_vacas', 37326, 'left', 14, rot=30), K('co_vacas', 37346, 'left', 19, rot=200), K('lt_campesinoc', 37310, 'left', 7), along('co_willys', 37356, 'left', 7.6)]
     P += [K('lt_refugio', 38262, 'right', 15, clearM=9), K('co_caballos', 38284, 'right', 11)]
-    P += [K('lt_venados', m, sd, l) for m, sd, l in ((34240, 'left', 13), (36700, 'right', 15), (38540, 'left', 12))]
+    P += [K('lt_venados', m, sd, l) for m, sd, l in ((32210, 'right', 11), (34240, 'left', 13), (36700, 'right', 15), (38540, 'left', 12))]
     P += [K('fc_tor', m, sd, l, rot=r, scale=s, clearM=3) for m, sd, l, r, s in ((32440, 'left', 10, 40, .6), (33420, 'right', 13, 200, .8), (34420, 'right', 11, 90, .7), (35020, 'left', 12, 10, .6), (36420, 'right', 12, 300, .9), (37020, 'left', 10, 130, .6), (37900, 'right', 13, 220, .8), (38660, 'left', 12, 80, .7))]
     # Mesones is a village now, not a stop; a few farms of the map's own set where the ground is level
     S['homes'] = {**S.get('homes', {'set': 'coffee', 'map': True, 'seed': 651}), 'fields': [{'fromM': 5496, 'toM': 5545, 'side': 'right', 'offM': [8, 16], 'asset': ['fm_platanos']}],

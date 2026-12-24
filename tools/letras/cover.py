@@ -10,6 +10,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 WOOD, MEADOW, ORCHARD, PASTURE = (1, 2, 3), 4, 12, 13
 COFFEE = [(420, 2050), (2380, 4250), (4560, 6350), (7150, 8150), (8700, 9250)]
 
+OURS = [(8273, 25, 'right'), (10592, 24, 'left'), (10618, 40, 'left'), (10632, 40, 'right'), (13998, 26, 'left'), (14335, 24, 'right'), (15896, 24, 'left'), (20078, 40, 'right'), (25552, 34, 'right')]
+
 
 def main():
     raw = gzip.decompress(open(PATH, 'rb').read()); n = struct.unpack('<I', raw[4:8])[0]; H = json.loads(raw[8:8 + n]); start = 8 + n + (4 - (8 + n) % 4) % 4; C = H['landcover']; o, l = C['h']['$bin']
@@ -25,8 +27,11 @@ def main():
     for s, _, half, deep, _ in SHELVES: near = np.abs(m - s) < half + 22; A[land & near & (d < deep + 22) & (A == ORCHARD)] = MEADOW      # (yards and stalls stand on grass)
     A[np.isin(A, (7, 8)) & (d < 170)] = MEADOW      # (the satellite's bare rock drew cracks over level ground beside the road)
     A[(A == 10) & (d < 90) & (((m > 700) & (m < 10450)) | ((m > 10760) & (m < 18700)) | ((m > 19500) & (m < 38700)))] = MEADOW      # (a mapped farm's yard is grass, not a bare town lot)
-    if (A == was).all(): print('nothing to change'); return
-    body = bytearray(raw); body[start + o:start + o + l] = A.tobytes(); open(PATH, 'wb').write(gzip.compress(bytes(body), 9, mtime=0)); print('cells changed:', int((A != was).sum()), os.path.getsize(PATH) // 1024, 'KB')
+    def mine(b):      # a mapped house where one of ours stands (or a bare box beside the falls at km 8.3)
+        bx, by = (b[1] - way.L[0][1]) * way.KX, (b[0] - way.L[0][0]) * way.KY; dd, kk = T.query([bx, by]); q = ms[kk]; fx, fy = way.heading(q); cx, cy = way.xy(q); s = 'right' if (bx - cx) * fy - (by - cy) * fx > 0 else 'left'; return dd < 32 and any(abs(q - a) < h and s == z for a, h, z in OURS)
+    keep = [b for b in H['buildings'] if not mine(b)]; gone = len(H['buildings']) - len(keep); H['buildings'] = keep
+    if (A == was).all() and not gone: print('nothing to change'); return
+    body = bytearray(raw[start:]); body[o:o + l] = A.tobytes(); js = json.dumps(H, separators=(',', ':'), ensure_ascii=False).encode(); head = raw[:4] + struct.pack('<I', len(js)) + js; head += b'\0' * ((4 - len(head) % 4) % 4); open(PATH, 'wb').write(gzip.compress(head + bytes(body), 9, mtime=0)); print('houses taken out:', gone, 'cells changed:', int((A != was).sum()), os.path.getsize(PATH) // 1024, 'KB')
 
 
 if __name__ == '__main__': main()

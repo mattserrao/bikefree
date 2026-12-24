@@ -197,7 +197,25 @@ def venados(far):      # two white-tailed deer of the moor, one with its head up
     return m
 
 
-KIT = {'lt_mulas': mulas, 'lt_patio': patio, 'lt_puesto': puesto, 'lt_cantinas': cantinas, 'lt_hortensias': hortensias, 'lt_papa': papa, 'lt_oso': oso, 'lt_derrumbe': derrumbe, 'lt_refugio': refugio, 'lt_mirador': mirador, 'lt_pretil': pretil, 'lt_laguna': laguna, 'lt_venados': venados}
+def seto(far):      # 6 m of a hydrangea hedge, along x, as they line the farms' gates and the road
+    m = M(19); C = ('#6f86c9', '#93a8dc', '#8f7fc6', '#c98fb8', '#e9e4ea'); n = S3(far, 5, 4, 3)
+    for k in range(n):
+        x = -3 + (k + .5) * 6 / n; h = .62 + .10 * math.sin(k * 2.3); soft(m, far, (x, h * .75, .1 * math.sin(k * 1.7)), (3.9 / n, h, .62), hexed(mix('#35602a', '#4f8036', (k * 3 % 5) / 5)), 4 + k % 5, .13)
+        for j in range(S3(far, 9, 5, 3)): a = j * 2.4 + k; e = .35 + .55 * ((j * 5 + k) % 7) / 7; m.ball(x + .62 * math.cos(a) * (1 - .4 * e), h * .75 + h * e * .95, -.50 * abs(math.sin(a)) * (1.15 - .6 * e) if j % 3 else .4 * math.sin(a), S3(far, .15, .19, .27), C[(k * 2 + j) % 5], S3(far, 6, 5, 4))
+    return m
+
+
+def paradero(far):      # a country bus stop: three painted walls, a tin roof, a bench, two who wait and a hen
+    m = M(20); m.box(0, -.9, 0, 4.6, 1.0, 2.5, '#b9b2a4'); m.box(0, .1, 1.05, 4.2, 2.15, .16, '#efe8d8'); m.box(0, .1, .95, 4.2, .75, .06, GREEN)
+    for x in (-2.05, 2.05): m.box(x, .1, .35, .16, 2.15, 1.5, '#efe8d8'); m.box(x, .1, .35, .19, .75, 1.52, GREEN); m.rod((x, .1, -.95), (x, 2.3, -.95), .06, .06, 6, WOODD)
+    n = S3(far, 14, 7, 1)
+    for k in range(n): a = -2.5 + 5.0 * k / n; m.quad((a, 2.32, -1.4), (a, 2.56, 1.4), (a + 5.0 / n, 2.56 + .03 * (k % 2), 1.4), (a + 5.0 / n, 2.32 + .03 * (k % 2), -1.4), hexed(mix('#a8553c', '#c0714c', (k * 5 % 7) / 7)), both=True)
+    m.box(0, 2.2, -1.38, 5.0, .16, .06, RED); m.box(0, .52, .62, 3.6, .08, .42, WOOD); [m.box(x, .1, .62, .1, .42, .38, WOODD) for x in (-1.5, 1.5)]
+    farmer(m, far, -1.0, -.55, .3, '#6d5138', y=.1); farmer(m, far, 1.35, -.2, -.4, '#355a78', y=.1); sacks(m, far, .3, -.5, (2, 1, 1), .1)
+    c = '#a4532e'; soft(m, far, (2.9, .24, -.7), (.10, .12, .17), c, 3, .03); m.rod((2.9, .28, -.82), (2.9, .42, -.88), .045, .035, 5, c); m.ball(2.9, .45, -.89, .042, c, 6); m.rod((2.9, .47, -.89), (2.9, .52, -.87), .022, .01, 4, '#c0281e'); m.rod((2.9, .26, -.56), (2.9, .42, -.46), .05, .02, 5, '#3a2a22'); [m.rod((2.9 + a, 0, -.7), (2.9 + a, .16, -.7), .012, .012, 4, '#d8a03a') for a in (-.04, .04)]; return m
+
+
+KIT = {'lt_seto': seto, 'lt_paradero': paradero, 'lt_mulas': mulas, 'lt_patio': patio, 'lt_puesto': puesto, 'lt_cantinas': cantinas, 'lt_hortensias': hortensias, 'lt_papa': papa, 'lt_oso': oso, 'lt_derrumbe': derrumbe, 'lt_refugio': refugio, 'lt_mirador': mirador, 'lt_pretil': pretil, 'lt_laguna': laguna, 'lt_venados': venados}
 for _k, _c, _a in (('a', '#6d5138', 0), ('b', '#355a78', 1), ('c', '#4d4a3a', 0)): KIT['lt_campesino' + _k] = (lambda c, a: lambda far: (lambda m: (farmer(m, far, 0, 0, 0, c, arm=a), m)[1])(M(1)))(_c, _a)
 
 if __name__ == '__main__':
