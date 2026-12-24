@@ -1,6 +1,6 @@
 // Toolbox effect: a sea of cloud below a mountain road. [iconic, 17 Dec 2026] (owner: Haleakalā "sunrise above the clouds", Wuling "late sun over a sea of cloud")
 //
-//   "cloudSea": { topM, reliefM, cover, windMps, lit, shade, rim, visibilityM, reachM }      aboveM: [from, to] (m above the sea): for a road that climbs out of it, the cloud gathers while the camera rises through these heights and is not drawn below them (off unless given); riseM: [height, height, top]: between these two heights of the camera its top lifts from topM to top, so the cloud stays near below a road that goes on climbing (off unless given)
+//   "cloudSea": { topM, reliefM, cover, windMps, lit, shade, rim, visibilityM, reachM }      aboveM: [from, to] (m above the sea): for a road that climbs out of it, the cloud gathers while the camera rises through these heights and is not drawn below them (off unless given); riseM: [height, height, top]: between these two heights of the camera its top lifts from topM to top, so the cloud stays near below a road that goes on climbing (off unless given); nearGround: true: its shore follows the ground near the road, not the coarse far land (a cloud close below a road)
 //
 // One mesh that stands still in the world: a disc of rings round the middle of the route, 160 m apart near it and wider and wider out to the
 // horizon, heaped into billows in the vertex shader (so it costs no texture and has no seam as the camera moves) and drifting on the wind. Peaks
