@@ -12,7 +12,7 @@ def apply(S, api):
     m, lat = 4040, -53; S['sites'].append(pad('view', *W.at(m, lat - 6), 70, 70, angle=round(W.head(m) % 180, 1), levelM=30.3)); put('cq_tennis', m, lat, yAbs=30.35, clearM=44, boxM=[62, 62]); V += lanes(*W.at(m, lat), (3960, 3985, 4010, 4040, 4070), 15)
     # tables in the grass, and the board beside a ball game
     for i, (m, lat, t) in enumerate(((4152, -19, 30), (4168, -26, -50), (4183, -18, 80), (4462, -19, 20), (4478, -25, 100), (6872, -19, 60), (6846, -26, 0), (2168, 17, 40), (2152, 23, -20), (9356, -17, 30))): put('cq_picnic' + 'ab'[i % 2], m, lat, t, clearM=5, y=.02)
-    for m, lat, t in ((4400, -50, 14), (4532, -49, -14)): put('cq_scoreboard', m, lat, t, clearM=6, yAbs=22.4 if m < 4500 else 21.85)
+    for m, h in S.pop('_h').items(): put('cq_scoreboard', m + 44, -62, 26, clearM=6, yAbs=h)
     # the pianist, on the grass by the boathouse, a ring of people round him
     put('cq_piano', 2106, -16.5, 12, clearM=8, y=.03, scale=1.12)
     # rowers on the Lake

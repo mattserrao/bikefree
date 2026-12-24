@@ -85,7 +85,7 @@ export function lit(mat, o = {}) {
     let f = sh.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON}\nvarying vec3 vW; vec3 bfLit = vec3(0.), bfRaw = vec3(0.); float bfGloss = 1., bfRock = 0.;\n${o.pars || ''}`)
       .replace('#include <lights_fragment_begin>', `float bfSun = 1., bfOpen = 1.; { vec4 L = lightAt(vW.xz); float up = vW.y - landLin(vW.xz), k = clamp(up / 14., 0., 1.);
           bfSun = mix(L.r, max(L.r, smoothstep(0., .35, L.r)), k); bfOpen = mix(L.g, 1., k * .6); ${o.ground ? '' : 'if (up < -3. && vW.y > uSea + 20.) { bfSun = 0.; bfOpen = .16 + uLamp.w; }'} bfSun *= cloudShade(vW.xz); }
-        ${dap() ? FLECKS() : LIGHTS}`)
+        ${dap() ? (/^route-ground/.test(o.key) ? 'bfGloss = min(bfGloss, .15);      // (cut grass has no shine: towards a low sun a lawn lay there like sand)\n' : '') + FLECKS() : LIGHTS}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         { float occ = ao * bfOpen;
           // rock in the shade (bfRock 0–1): more of the open sky and of the sunlit land opposite reaches it, so its shape reads; none where the sun is on it

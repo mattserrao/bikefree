@@ -135,10 +135,10 @@
   },
   {
    "name": "A ball game",
-   "fromM": 4262,
-   "toM": 4372,
-   "lat": 40.790955,
-   "lon": -73.957226,
+   "fromM": 4250,
+   "toM": 4362,
+   "lat": 40.790840,
+   "lon": -73.957182,
    "topM": 7,
    "maxDeg": 28,
    "backM": 2,
@@ -155,7 +155,8 @@
    "maxDeg": 24,
    "backM": 4,
    "wideDeg": 2,
-   "easeM": 60
+   "easeM": 60,
+   "riseM": 0.8
   },
   {
    "name": "The Pool",
@@ -167,7 +168,8 @@
    "maxDeg": 26,
    "backM": 3,
    "wideDeg": 0,
-   "easeM": 40
+   "easeM": 40,
+   "riseM": 1.6
   },
   {
    "name": "The Reservoir",

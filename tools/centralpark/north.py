@@ -6,8 +6,8 @@ def apply(S, api):
     W, at, pad, pinned, bearing, R, lanes = (api[k] for k in ('W', 'at', 'pad', 'pinned', 'bearing', 'R', 'lanes')); P = S['place']; B = Banks('centralpark')
     put = lambda a, m, lat, turn=0, **o: P.append(pinned(a, *W.at(m, lat), W.head(m) + (90 if lat < 0 else -90) + turn, **{'clearM': 8, **o}))      # (its front to the drive)
     # ball fields: home plate far out, the clay fan opening to the road
-    for m, lat, turn in ((4370, -60, 8), (4560, -59, -10), (6905, -62, 6)):
-        la, lo = W.at(m, lat + 14); h = W.ele(m) + min(B.off(m, lat + 26), -1.5); S['sites'].append(pad('view', la, lo, 70, 66, angle=round(W.head(m) % 180, 1), levelM=round(h, 2))); P.append(pinned('cq_ballfield', *W.at(m, lat), W.head(m) + 90 + turn, clearM=40, yAbs=round(h + .04, 2), boxM=[60, 60])); S['viewLanes'] += lanes(*W.at(m, lat), (m - 40, m, m + 40), 16)
+    for m, lat, turn in ((4345, -47, 74), (4540, -46, 70), (6905, -50, 76)):      # (the field opens up the road: one rides past the wire, the plate and the players one after the other)
+        la, lo = W.at(m + 15, lat - 3); h = W.ele(m + 15) + min(B.off(m + 15, lat), -1.2); S['sites'].append(pad('view', la, lo, 74, 58, angle=round((W.head(m) + 90) % 180, 1), levelM=round(h, 2))); P.append(pinned('cq_ballfield', *W.at(m, lat), W.head(m) + 90 - turn, clearM=30, yAbs=round(h + .04, 2), boxM=[60, 60])); S['viewLanes'] += lanes(*W.at(m, lat), (m - 60, m - 30, m), 15) + lanes(*W.at(m + 28, lat), (m - 20, m, m + 25), 15); S['_h'] = {**S.get('_h', {}), m: round(h, 2)}
     # schist breaking out of the wood's banks, larger on the uphill side
     for m, lat, a, k in ((5585, -17, 'cq_wornrocka', 1), (5668, 17, 'cq_wornrockc', .9), (5735, -18, 'cq_wornrockb', .9), (5822, -17, 'cq_wornrocka', .85), (5868, 18, 'cq_wornrockc', 1), (5935, -20, 'cq_wornrockb', .9), (6018, 17, 'cq_wornrocka', .8), (6062, -17, 'cq_wornrockc', 1.1), (6150, 19, 'cq_wornrockb', .85), (6212, -17, 'cq_wornrocka', .9), (6285, 17, 'cq_wornrockc', 1)): put(a, m, lat, R.uniform(-14, 14), y=-.7, scale=k, clearM=9)
     # the Blockhouse, on the brow over the drive, its knoll cleared: seen all the way up the hill

@@ -191,7 +191,7 @@ def ballfield(far):
         if far == 0: [m.rod((a + (c - a) * i / 22, 0, b + (d - b) * i / 22), (a + (c - a) * i / 22, h + (q - h) * i / 22, b + (d - b) * i / 22), .014, .014, 3, '#55675b') for i in range(23)]
     # a covered bench each side, a stand of planks behind the wire
     for g in (-1, 1):
-        x = g * 14; m.box(x, -.3, -2.5, 3.2, .34, 8.4, '#a49c90'); m.box(x + g * 1.45, .04, -2.5, .16, 2.3, 8.2, '#35594a'); m.box(x + g * .75, .46, -2.5, .5, .08, 7.4, '#9a7a55'); [m.rod((x - g * 1.4, 0, -2.5 + t), (x - g * 1.4, 2.5, -2.5 + t), .06, .06, 6, GREEN) for t in (-4, 0, 4)]
+        x = g * 14; m.box(x, -.3, -2.5, 3.2, .34, 8.4, '#a49c90'); m.box(x + g * 1.45, .04, -2.5, .12, .95, 8.2, '#35594a'); m.box(x + g * .75, .46, -2.5, .5, .08, 7.4, '#9a7a55'); [m.rod((x - g * 1.4, 0, -2.5 + t), (x - g * 1.4, 2.5, -2.5 + t), .06, .06, 6, GREEN) for t in (-4, 0, 4)]
         a, b = sorted((x - g * 1.8, x + g * 1.7)); hi, lo = 2.72, 2.42; ya, yb = (hi, lo) if g > 0 else (lo, hi); m.quad((b, yb, -6.9), (a, ya, -6.9), (a, ya, 1.9), (b, yb, 1.9), '#2f5a48', both=True)
     for i in range(4): m.box(0, .35 + i * .42, 8.2 + i * .8, 11, .09, .42, '#a88a62'); m.box(0, .0, 8.4 + i * .8, 10.6, .36 + i * .42, .10, '#7f8b86')
     return m
@@ -269,6 +269,7 @@ def parapet(far):
             y = .16 + j * .345; e = [-L / 2, -L / 2 + .84, -L / 2 + 1.68, L / 2] if j else [-L / 2, -.42, .42, L / 2] ; e = e if j else [-L / 2, -L / 2 + .42, -L / 2 + 1.26, -L / 2 + 2.10, L / 2]
             for a, b in zip(e, e[1:]): m.box((a + b) / 2, y, 0, b - a - .022, .325, .49 + r.uniform(0, .02), hexed(mix('#bdb298', '#a3987f', r.uniform(0, 1))))
     else: m.box(0, .16, 0, L, .68, .49, '#b1a68d')
+    m.box(0, .10, 0, 3.1, .76, .47, '#a89d85'); m.box(0, -.45, 0, 3.1, .585, .585, '#a59b84'); m.box(0, .84, 0, 3.1, .13, .68, '#c6bba1')      # (a little within: it fills what a bend opens between two lengths)
     n = 5 if not far else 2; P = [(-.35, .84), (-.35, .93)] + [(-.35 * math.cos(math.pi * k / n), .93 + .11 * math.sin(math.pi * k / n)) for k in range(1, n)] + [(.35, .93), (.35, .84)]
     for (a, b), (c, d) in zip(P, P[1:]): m.quad((-L / 2, b, a), (-L / 2, d, c), (L / 2, d, c), (L / 2, b, a), '#cdc2a8')
     m.quad((-L / 2, .84, .35), (-L / 2, .84, -.35), (L / 2, .84, -.35), (L / 2, .84, .35), '#8d826c'); return m
