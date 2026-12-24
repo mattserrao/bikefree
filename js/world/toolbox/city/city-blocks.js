@@ -13,6 +13,7 @@
 import * as THREE from '../../../../vendor/three.js';
 import { anchor } from '../core/shader-patch.js';
 import { BRITAIN } from './kinds-britain.js';
+import { AUSTRALIA } from './kinds-australia.js';
 import { releaseAfterUpload } from '../core/release.js';
 
 export const FACADE = { plain: 0, curtain: 1, punched: 2, ribbon: 3, fins: 4, skin: 5, flats: 6 };
@@ -87,6 +88,7 @@ Object.assign(KINDS, {
   'pgh-home': { ...US, mix: [[8.45, .8], [9.2, .2]], walls: [...HOMES, ...HOMES, ...REDBRICK], minM: 5.8, maxM: 7.8, fh: 2.9, shop: .015, lit: .5, cornice: .35, run: [], flat: 1, awn: 0, bay: 2.3, gable: .94 },
 });
 Object.assign(KINDS, BRITAIN);      // [london treatment, 23 Dec 2026] kinds-britain.js
+Object.assign(KINDS, AUSTRALIA);      // [sydney treatment, 23 Dec 2026] kinds-australia.js
 const SNOW = new THREE.Color('#eef2fa');
 let snowy = 0;      // (a build in the snow: what faces up is white; set by the city being built)
 const TRIM = ['#2b2f33', '#4a4f53', '#83888a', '#c9c6be', '#5b4a3c', '#1f2a33'];

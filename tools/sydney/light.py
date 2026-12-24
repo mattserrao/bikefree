@@ -1,0 +1,24 @@
+"""The evening, last. The sky is js/engine/ride-light.js (js/engine/routes.js "sydney"): late gold through the Domain, the sun gone behind the hills at the turn north of the bridge, the harbour's lights on the way home. Here is what the city does with it."""
+import math
+from . import C, END, M
+from .sights import CATH, TOWNHALL
+
+
+def apply(S, api):
+    CB = S['cityBlocks']; box = lambda x, z, w, d, H, c, k=.8: {'pts': [M.ll(x + i * w / 2, z + j * d / 2)[:2] for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 'H': H, 'color': c, 'k': k}
+    CB.update(streetLight=1.0, nightGlow=.42, lightHighM=[2, 80], treeLight=.65, litK=1.6, roadFill={'min': .3, 'r': 13, 'color': '#ffe2c4'})
+    CB['lightSpots'] = [{'lat': la, 'lon': lo, 'r': r, 'p': p} for la, lo, r, p in ((*M.ll(*M.off(CATH['s'], CATH['lat'] + 10))[:2], 50, .4), (*M.ll(288, -274)[:2], 120, .5), (*M.ll(-104, 200)[:2], 90, .45))]
+    N, W = M.ll(-1000, -1150)[:2]; Z, E = M.ll(1000, 230)[:2]
+    CB['riverLights'] = {'box': [N, W, Z, E], 'cellM': 6, 'level': 0, 'sky': ['#16295a', '#5d5b80'], 'day': ['#3f78a8', '#e6c9a0'], 'k': 1, 'soft': True, 'banks': [box(288, -274, 110, 170, 62, [1, .93, .8], .9), box(-320, 420, 260, 40, 120, [1, .86, .6], .7), box(-60, 420, 200, 40, 150, [1, .88, .66], .75), box(-104, 190, 240, 20, 12, [1, .92, .76], .8), box(-138, -20, 26, 170, 34, [1, .9, .7], .8), box(-160, -640, 20, 500, 60, [1, .82, .52], .3), box(-60, -1190, 260, 60, 40, [1, .84, .58], .6)]}
+    la0, lo0 = M.ll(288, -274)[:2]
+    S['farCity'] = {'box': [151.18, -33.895, 151.24, -33.826], 'cellM': 92, 'clearM': 440, 'file': 'routes/scenes/sydney-farcity.json', 'storeys': [3, 9], 'mansard': False, 'floorM': 3.2, 'maxBlocks': 4200, 'tiers': ['balanced', 'high'], 'lowBlocks': 1200, 'walls': ['#b9b09e', '#c9b795', '#a8a49a', '#b59a7c', '#d2c6ae'], 'keepOut': [[la0, lo0, 260], [*M.ll(180, 1420)[:2], 170], [-33.8640, 151.2165, 420], [-33.8700, 151.2175, 200]]}
+    CB['far'] = {'file': 'routes/scenes/sydney-farcity.json', 'kind': 'au-flats', 'storeys': [3, 9], 'floorM': 3.2, 'maxBlocks': 1900, 'tallM': 16}
+    S['description'] = 'The last stage of the year, ridden into the evening. Out in gold from the foot of Macquarie Street, under the Domain’s great figs to Mrs Macquarie’s Point and back, past the cathedral’s spires and up York Street, then over the Harbour Bridge as the sun goes. Turn, and come home by the harbour’s lights: the bridge again, the terraces of Millers Point, the wharves of Walsh Bay, the lanes of The Rocks, and a sprint for the sails with fireworks off the arch.'
+    S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Gold, then harbour lights', 'clouds': 'Cloud, city glow', 'rain': 'A southerly buster'}}
+    S['sky'] = {'shafts': 1, 'flare': 2}; S['grade'] = {'contact': 0, 'bloom': .12, 'temperature': .02, 'saturation': .98, 'highlights': [.53, .51, .48]}; S['vista']['haze'].update(strength=.16, rangeM=12000)
+    S['oldTown']['strings'] = [[12870, 13370, 19], [5070, 5890, 40]]; S['oldTown']['things'] = False
+    # ---- the set piece: off the arch and from boats in the cove, while the sprint is on and again at the line
+    S['fireworks'] = {'atM': END - 40, 'side': 'right', 'lat': 60, 'reachM': 60, 'seconds': 34, 'from': [[*M.ll(x, z)[:2], y] for x, z, y in ((-222, -600, 100), (-190, -665, 122), (-160, -722, 134), (-128, -780, 122), (-96, -842, 100), (40, -470, 2), (110, -560, 2), (-30, -380, 2))], 'high': [70, 190], 'sizeK': 2.7, 'during': [13400, END]}
+    S['eveningFlight'] = {'fromM': 2640, 'toM': 3900, 'path': [[*M.ll(x, z)[:2], y] for x, z, y in ((330, 640, 22), (430, 740, 40), (560, 800, 46), (720, 690, 44), (900, 420, 52), (1010, 60, 70), (1150, -340, 96))], 'count': 190, 'wingM': 1.5, 'mps': 8, 'spreadM': [24, 9], 'beat': 2.6, 'color': '#1d1a22'}
+    S['finishView'].update(coastM=24, brakeMps2=3.2, bearingDeg=33, side='left', swingS=5, holdS=4, pushM=4, liftM=7, pitchDeg=5, arcM=5, arcUpM=2)
+    S['noGantryM'] = [2500, 4200, 12420]; R = S['raceDay']; R['paint'] = [q for q in R.get('paint', []) if q['fromM'] < 4600 or q['fromM'] > 13000]

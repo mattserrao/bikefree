@@ -3,6 +3,7 @@
 //
 //   "oldTown": { "stretches": [{ "fromM", "toM", "sides": ["left","right"], "roadM": 3.5, "walkM": 3, "gaps": [[fromM, toM, "left"]], "houses": [names] }], "seed": 1, "strings": [[fromM, toM, everyM]], "things": true }
 //
+//                 a stretch with "even": true [sydney treatment]: all its houses of one height (lengths of one long building)
 //   const K = await loadTown('models/town/town-it.json')
 //   const plan = planOldTown(cfg, { frameAt, index, dist, K, solid = [] })              pure: { houses, things, walks, strings, clear(b) } — clear: the map's buildings that stand where the new ones do
 //   const town = new OldTown(parent, K, plan, { cfg, low, sky })      town.tick(camera) · town.topAt(s, lat) (the pavement's top, for the people on it) · town.dispose()
@@ -179,7 +180,7 @@ export function planOldTown(cfg, { frameAt, index, dist, K, solid = [] }) {
         let deep = 0; const D = 12; for (const k of [1, .8, .6, .45, .3]) if (![0, .35, .7, 1].some((t) => [-.48, 0, .48].some((u) => roadNear(index, mx - nx * D * k * t + nz * u * L, mz - nz * D * k * t - nx * u * L, road + 1.2)))) { deep = k; break; }
         if (!deep) { s += 3; continue; }   // (no room in a tight bend: the corner stays open)
         let w = Math.floor(h01(n * 3.1, seed + sd) * paints.length); const prev = last.filter((q) => q.sd === sd).at(-1); if (prev && Math.abs(prev.wall - w) < 2) w = (w + 5) % paints.length;
-        houses.push({ asset: best.a.name, x: mx, y, z: mz, rot: Math.atan2(-nx, -nz), sx: L / best.a.w, sy: .96 + .1 * h01(n, 5.5), sz: deep, paint: paints[w], s: (s + best.e) / 2, sd, a: s, b: best.e, nx, nz, L, tx: (Q.x - P.x) / L, tz: (Q.z - P.z) / L }); last.push({ name: best.a.name, sd, s, wall: w }); s = best.e;
+        houses.push({ asset: best.a.name, x: mx, y, z: mz, rot: Math.atan2(-nx, -nz), sx: L / best.a.w, sy: z.even ? 1 : .96 + .1 * h01(n, 5.5), sz: deep, paint: paints[w], s: (s + best.e) / 2, sd, a: s, b: best.e, nx, nz, L, tx: (Q.x - P.x) / L, tz: (Q.z - P.z) / L }); last.push({ name: best.a.name, sd, s, wall: w }); s = best.e;
       }
     }
   }

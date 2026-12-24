@@ -1,0 +1,98 @@
+"""What stands along Sydney's streets and moves on its harbour. Things: tools/sydney/street_kit.py → models/sydney/street.json; people: scene streetPeople."""
+import math
+import numpy as np
+from . import C, END, M
+from .ground import at, kerb, shared, shut, walk
+from .sights import CATH, QUAY, QUAY_Z, rot
+FIG, STREET = ('fig0', 'fig1'), ('redgum1', 'fig1', 'redgum0')
+
+
+def apply(S, api):
+    it, R, FIN = api['it'], api['R'], api['FIN']; T, A, CB = S['street'], S['avenue'], S['cityBlocks']; items, movers = T['items'], T['movers']; rows = S['treeRows'] = []; X = A['crossings']; busy = {1: [], -1: []}
+    mouth = lambda s, sd, pad=5: any(q['side'] == sd and q['s'] - q['hw'] - pad < s < q['s'] + q['hw'] + pad for q in A['streets']); cross = lambda s, pad=5: any(abs(c - s) < pad for c in X)
+    free = lambda s, sd, r: not shut(s, sd) and not mouth(s, sd, 3.5 + r) and not cross(s, 3 + r) and not any(abs(a - s) < r + b for a, b in busy[sd])
+    def apart(s, sd, lat):      # clear of every pass at this height, not only of its own
+        p = M.off(s, sd * lat); d = np.hypot(*(M.X - p).T); d[np.abs(M.ele - M.y(s)) > 8] = 1e9; return float(d.min()) > min(5.4, lat - .4)
+    def stand(asset, s, sd, lat, r=.6, **o):
+        if not 0 < s < END or not apart(s, sd, lat): return
+        busy[sd].append((s, r)); items.append(it(asset, round(float(s), 1), 'right' if sd > 0 else 'left', lat=round(float(lat), 2), r=.5, **o))
+    def raw(asset, s, sd, lat, **o): items.append(it(asset, round(float(s), 1), 'right' if sd > 0 else 'left', lat=round(float(lat), 2), r=.1, **o))
+    def along_kerb(asset, a, b, step, sides, off, r=.6, **o):
+        n = max(1, round((b - a) / step))
+        for i in range(n):
+            for sd in sides:
+                for d in (0, 4, -4, 7, -7):
+                    s = a + (i + .5) * (b - a) / n + d
+                    if free(s, sd, r): stand(asset, s, sd, kerb(s, sd) + off, r, **o); break
+    def tree(s, sd, lat, sp='fig0', k=.7):
+        if apart(s, sd, lat - 1) and not mouth(s, sd, 4): rows.append({'fromM': round(float(s), 1), 'toM': round(float(s) + .5, 1), 'lateralM': round(float(lat), 1), 'everyM': 5, 'species': [sp], 'sides': 'right' if sd > 0 else 'left', 'scale': round(k * (.88 + .24 * R.random()), 2)})
+    def line(asset, a, b, sd, off, L_, skip=(), **o):      # a wall or a rail in one piece, L_ m a length
+        n = max(1, round((b - a) / L_)); w = (b - a) / n
+        for i in range(n):
+            s = a + w * (i + .5)
+            if any(x < s < y for x, y in skip) or mouth(s, sd, L_ / 2 - 1): continue
+            raw(asset, s, sd, kerb(s, sd) + walk(s, sd) + off, y=round(M.y(s) + .14, 2), **o)
+    # ---- walls and rails: the gardens along Macquarie Street, the bridge's approaches, the water's edge
+    line('sy_wall', 226, 598, -1, .4, 12); [raw('sy_gatepost', s, -1, 11.2, y=round(M.y(s) + .14, 2)) for s in (306, 323)]
+    for a, b in ((6172, 6724), (7734, 8788), (9796, 10348)): line('sy_para', a, b, 1, .25, 8)
+    line('sy_rail', 12200, 12636, -1, -.3, 6); line('sy_rail', 11500, 11748, -1, .1, 6); line('sy_rail', 2500, 2620, 1, .1, 6)
+    # ---- lamps
+    for a, b, sides, step, asset in ((8, 150, (1,), 26, 'sy_lamp'), (218, 596, (1, -1), 28, 'sy_lamp'), (606, 1108, (1, -1), 30, 'sy_lamp'), (1200, 2496, (1,), 38, 'sy_lantern'), (2626, 3900, (1,), 38, 'sy_lantern'), (3966, 4636, (1, -1), 28, 'sy_lamp'), (4644, 5900, (1, -1), 27, 'sy_lamp'), (5910, 6156, (1,), 28, 'sy_lamp'), (6166, 6720, (1,), 32, 'sy_lamp'), (9800, 10346, (1,), 32, 'sy_lamp'), (10356, 10568, (1,), 28, 'sy_lamp'),
+                                     (10576, 10850, (1, -1), 28, 'sy_lamp'), (10856, 11745, (1, -1), 24, 'sy_lantern'), (11756, 12190, (1, -1), 26, 'sy_lamp'), (12200, 12636, (1, -1), 28, 'sy_lantern'), (12644, 13376, (1, -1), 22, 'sy_lantern'), (13386, 13800, (1, -1), 25, 'sy_lamp'), (13872, 14020, (1,), 24, 'sy_lamp'), (14030, END - 6, (1, -1), 22, 'sy_lamp')): along_kerb(asset, a, b, step, sides, .7, .5, rot=90 if asset == 'sy_lamp' else 0)
+    for s in [*range(7740, 8226, 34), *range(8340, 8780, 34)]: stand('sy_lamp', s, 1, kerb(s, 1) + .7, .5, rot=90)
+    # ---- trees: the gardens' and the Domain's great figs, Hyde Park's avenue, pines on the points, street gums
+    for i, s in enumerate(range(222, 600, 17)): tree(s, -1, 17.5 + 3 * (i % 2), FIG[i % 2], .74); tree(s + 8, -1, 33 + 5 * (i % 3), ('fig1', 'norfolk0', 'fig0')[i % 3], .8)
+    for i, s in enumerate(range(708, 1110, 21)): tree(s, -1, 13.8 + 2.4 * (i % 2), FIG[i % 2], .70); tree(s + 9, -1, 29 + 6 * (i % 3), FIG[(i + 1) % 2], .8)
+    view = lambda s: 2280 < s < 2760      # (the postcard: nothing between the road and the water)
+    for i, s in enumerate(range(1204, 3900, 23)):
+        if view(s) or 2500 < s < 2625: continue
+        k = (.74, .84, .68, .8)[i % 4]; tree(s, 1, (13.2, 15.5, 12.6)[i % 3], ('fig0', 'fig1', 'fig0', 'norfolk1', 'fig1', 'redgum0')[i % 6], k); tree(s + 11, 1, 28 + 7 * (i % 3), ('fig1', 'redgum1', 'norfolk0', 'fig0')[i % 4], k + .08)
+        if i % 2: tree(s + 5, 1, 47 + 9 * R.random(), FIG[i % 2], .85)
+    for i, s in enumerate((2300, 2360, 2440, 2660, 2730)): tree(s, 1, 24 + 6 * (i % 2), 'norfolk0', .55) if s < 2500 else None
+    for i, s in enumerate(range(3968, 4400, 16)): tree(s, 1, 13.4 if i % 2 else 16.2, FIG[i % 2], .68) if abs(s - 4262) > 19 else None; tree(s + 7, 1, 34 + 6 * (i % 3), FIG[(i + 1) % 2], .8) if abs(s + 7 - 4262) > 30 else None
+    for i, s in enumerate(range(4398, 4640, 15)): [tree(s + 4 * (sd > 0), sd, 13.2, FIG[(i + (sd > 0)) % 2], .66) for sd in (1, -1)]; [tree(s + 7, sd, 28 + 5 * (i % 3), FIG[i % 2], .8) for sd in (1, -1)]
+    for s in (4322, 4340, 4358, 4376): tree(s, -1, 15, 'redgum1', .5)
+    for i, s in enumerate([*range(6190, 6700, 24), *range(9830, 10330, 24)]): tree(s, 1, 14 + 3 * (i % 2), ('fig1', 'norfolk1', 'redgum0', 'fig0')[i % 4], .62)
+    for i, s in enumerate(range(12330, 12636, 19)): tree(s, 1, 14 + 4 * (i % 3), ('fig0', 'norfolk0', 'fig1')[i % 3], .62) if s > 12470 else None
+    for i, s in enumerate(range(11450, 11740, 20)): tree(s, 1, 13 + 2 * (i % 2), ('fig1', 'redgum0')[i % 2], .55)
+    for a, b, sides, step, off, k in ((20, 150, (1,), 22, 3.0, .46), (612, 700, (1,), 20, 3.4, .5), (5925, 6150, (1,), 24, 2.0, .42), (10590, 10840, (1, -1), 26, 2.2, .42), (13420, 13790, (-1,), 21, 4.4, .5), (13880, 14015, (1,), 22, 3.4, .46)):
+        for i, s in enumerate(range(a, b, step)): [tree(s, sd, kerb(s, sd) + off, STREET[i % 3], k) for sd in sides if free(s, sd, 1.2)]
+    # ---- the forecourt, the park
+    s, l = CATH['s'], CATH['lat']; [raw('sy_flag', s + d, -1, 15.5, y=round(M.y(s) + .28, 2)) for d in (-72, -60, -48)]; [raw('bench', 4262 + math.cos(a) * 19, 1, 36 + math.sin(a) * 19, rot=math.degrees(a) + 90) for a in (.6, 1.4, 2.2, 3.9, 4.7, 5.5)]
+    # ---- parked: cars where people live and work, buses and trams that wait
+    for a, b, sd, step in ((612, 700, 1, 9), (720, 1100, 1, 13), (4672, 4910, -1, 11), (5200, 5890, -1, 12), (5210, 5890, 1, 17), (10590, 10840, 1, 11), (10880, 11425, 1, 9.5), (10880, 11425, -1, 12), (11780, 12180, 1, 13)):
+        s = a
+        while s < b:
+            if free(s, sd, 2.6) and R.random() < .8: stand(('hatch', 'sedan', 'suv')[R.randrange(3)], s, sd, kerb(s, sd) - 1.02, 2.5, face='along', rot=180 if sd > 0 else 0, paint=R.choice(('#c9cdd0', '#3a4650', '#7a2e2a', '#e9e6de', '#25303c', '#5f6f7a', '#a9b4b0')))
+            s += step
+    for s, sd in ((470, 1), (4700, 1), (5330, 1), (13425, 1)): stand('sy_bus', s, sd, kerb(s, sd) - 1.35, 6.4, face='along', rot=180 if sd > 0 else 0)
+    # ---- small things: something every few metres
+    SET = {'state': ('bench', 'sy_tub', 'borne', 'sy_tub'), 'city': ('bikes', 'sy_tub', 'bench', 'sy_table', 'sy_tub', 'bikes', 'sy_table'), 'rocks': ('sy_table', 'sy_tub', 'sy_bollard', 'sy_table', 'bench', 'sy_bollard'), 'home': ('sy_tub', 'bikes', 'sy_bollard', 'bench'), 'quay': ('bench', 'sy_table', 'sy_tub', 'sy_table', 'sy_bollard'), 'park': ('bench', 'bench')}
+    WIDE = {'bench': (1.1, 1.1), 'borne': (.4, .6), 'bikes': (2.1, 1.3), 'sy_table': (2.5, 2.4), 'sy_tub': (.7, .9), 'sy_bollard': (.3, .5)}
+    for a, b, set_, gap, sides in ((230, 590, 'state', 15, (1, -1)), (720, 1100, 'state', 21, (1,)), (1220, 2490, 'park', 74, (1,)), (2640, 3890, 'park', 74, (1,)), (3970, 4640, 'state', 22, (1, -1)), (4650, 4920, 'city', 11, (1, -1)), (4930, 5045, 'state', 11, (1, -1)), (5060, 5890, 'city', 12, (1, -1)), (10580, 10845, 'city', 14, (1, -1)), (10860, 11430, 'home', 14, (1, -1)), (11760, 12188, 'quay', 13, (1, -1)), (12210, 12630, 'park', 30, (-1,)), (12650, 13376, 'rocks', 9, (1, -1)), (13400, 13800, 'quay', 11, (1, -1))):
+        for sd in sides:
+            s, k = a, 0
+            while s < b:
+                q = SET[set_][k % len(SET[set_])]; r, d = WIDE[q]
+                if not free(s, sd, r): s += 1; continue
+                stand(q, s, sd, kerb(s, sd) + d, r, rot=180 if q in ('bikes', 'bench') else 0); s += gap * (.75 + .5 * R.random()); k += 1
+    # ---- the last straight's flags, and those at the Point
+    for a, b, sides in ((14034, END - 8, (1, -1)), (13430, 13790, (-1,))):
+        for i, s in enumerate(range(a, int(b), 22)): [stand('sy_flag', s + 9, sd, kerb(s, sd) + 1.1, .4, rot=0) for sd in sides]
+    for s in (2530, 2560, 2590): stand('sy_flag', s, 1, 8.8, .4)
+    # ---- the guns on Dawes Point, ibises on the lawns, cockatoos along a wall
+    for s in (12236, 12262, 12288): raw('sy_cannon', s, 1, 14.5, y=round(M.y(s) + .2, 2), rot=180)
+    for m, sd, l in ((1482, 1, 9.6), (1485, 1, 11), (1488.5, 1, 10.2), (1494, 1, 12.6), (3486, 1, 9.8), (3489, 1, 11.4), (3493, 1, 10.4), (4482, -1, 12.2), (4485, -1, 13.6), (4489, -1, 12.6), (13472, -1, 11.4), (13475, -1, 12.0)): raw('sy_ibis', m, sd, l, rot=R.randint(0, 359), scale=1.5)
+    for i, d in enumerate((0, .5, 1.0, 1.7, 2.5, 3.1, 4.6, 5.0)): raw('sy_cockatoo', 402 + d * 1.6, -1, 11.2, y=round(M.y(402) + .14 + 2.12, 2), rot=R.choice((-40, 0, 30, 180, 90)), scale=1.6)
+    # ---- on the harbour: ferries between the Quay and the bridge, yachts, the liner at its quay
+    ll = lambda P: [[*M.ll(*p)[:2]] for p in P]
+    out = [(-104, 120), (-100, 20), (-70, -120), (-60, -300), (-110, -470), (-230, -700), (-420, -900), (-700, -1080), (-980, -1180)]; east = [(-12, 120), (0, 20), (20, -150), (90, -420), (330, -600), (640, -640), (980, -560), (1300, -420)]; point = [(60, -760), (300, -560), (560, -330), (760, -180), (1000, -150)]
+    for path, v, o, rev in ((out, 6.5, 80, 0), (out, 6.5, 900, 1), (east, 6.5, 300, 0), (east, 6.5, 1250, 1), (point, 5, 200, 0)): movers.append({'kind': 'line', 'cars': ['sy_ferry'], 'gapM': 40, 'path': ll(path[::-1] if rev else path), 'y': .35, 'speed': v, 'offsetM': o, 'restM': 120})
+    yp = [[(250, -720), (520, -560), (800, -330), (960, -40)], [(1050, 60), (820, -240), (520, -700), (240, -980)], [(-1000, -620), (-700, -780), (-420, -860), (-260, -1000)], [(620, -900), (820, -640), (1080, -420)], [(-1100, -900), (-760, -700), (-560, -900)]]
+    for i, p in enumerate(yp): movers.append({'kind': 'line', 'cars': ['sy_yacht'], 'gapM': 20, 'path': ll(p), 'y': .2, 'speed': 2.2 + .3 * i, 'offsetM': 160 * i, 'restM': 60})
+    items.append({'asset': 'sy_liner', 'atM': 13300, 'side': 'left', 'lat': 0, 'r': .1, 'xz': [-138, -20], 'yaw': rot(.12, -.99), 'y': .3, 'scale': 1.0})
+    for i, x in enumerate(QUAY[:4]): items.append({'asset': 'sy_ferry', 'atM': 13450 + 40 * i, 'side': 'left', 'lat': 0, 'r': .1, 'xz': [x + 14.5, QUAY_Z - 38 - 6 * (i % 2)], 'yaw': 0, 'y': .3}) if i != 1 else None
+    # ---- people
+    P = S['streetPeople'] = {'seed': 12, 'zones': []}
+    for a, b, sides, n, w in ((220, 590, 'LR', 7, (1.6, 4.4)), (1210, 3890, 'R', 2.2, (.8, 3.0)), (3970, 4640, 'LR', 9, (1.6, 4.4)), (4650, 5050, 'LR', 16, (1.4, 4.0)), (5060, 5890, 'LR', 12, (1.4, 4.0)), (10580, 10845, 'LR', 7, (1.4, 3.6)), (10860, 11430, 'LR', 5, (1.4, 3.6)), (11760, 12190, 'LR', 8, (1.4, 3.6)), (12200, 12630, 'L', 7, (1.0, 4.4)), (12650, 12850, 'LR', 8, (1.2, 3.2)), (13000, 13370, 'LR', 9, (1.4, 3.2)), (13400, 13790, 'LR', 14, (1.6, 5.4))):
+        for sd in sides: P['zones'].append({'fromM': a, 'toM': b, 'side': 'left' if sd == 'L' else 'right', 'per100': n, 'walk': list(w)})

@@ -316,7 +316,8 @@ def sydney():
     from old_town import old_town
     old_town(S, [(HYD + 120, TOW - 70), (TOW + 90, 6100)], seed=144, sun=(23, 284), baked='golden', region='sydney', colours={'top': '#2680cc', 'horizon': '#fadcb2', 'sun': '#ffcf94', 'hemiSky': '#f0eee6', 'hemiGround': '#b4ac8c'},
              hemiI=1.6, sunI=2.6, exposure=1.12, saturation=.94, air=.35, strings=False, lines=True, bounce=.3, reachM=650)
-    S.pop('roadStub', None); S['preview'] = {'positionM': 7000, 'camera': 'chase'}; return moved(S, D)
+    S.pop('roadStub', None); S['preview'] = {'positionM': 7000, 'camera': 'chase'}
+    import sydney as treatment; return treatment.dress(moved(S, D))      # [sydney treatment, 23 Dec 2026] each part has a file of its own: tools/sydney/<part>.py
 
 
 SCENES = {'apostles': apostles, 'silverton': silverton, 'falls': falls, 'sydney': sydney}
