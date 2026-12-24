@@ -3,6 +3,7 @@
 // at all, so a new kind goes here: its row in KINDS, and a form if none of trees.js fits. Joined to the engine by one line in
 // species.js and three in trees.js. Look at them: node tools/showcase/rshoot.mjs bigsur --line "t.jpg::redwood,saguaro::{}"
 import * as THREE from '../../vendor/three.js';
+import { GUM_KINDS, GUM_FORMS, GUM_BARK, GUM_CROWNS } from './gum-trees.js';
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = v3(0, 1, 0), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), GOLD = 2.39996;
 
@@ -128,3 +129,4 @@ export const FORMS = {
 };
 // [flanders treatment, 24 Dec 2026] A willow cut back to its trunk every few years: a short thick bole, a knob, a round head of young shoots. By name only (routes.js "trees").
 Object.assign(KINDS, { pollard: ['pollard', 5.8, 2.1, [.165, .240, .105]] }); Object.assign(CROWNS_MORE, { pollard: { bare: .42, env: (t) => Math.sin(Math.PI * (.30 + .56 * t)) ** .55, clumps: 12, per: 50, spray: 'long', size: .30, bend: .05, trunk: .085, flat: 1.05 } }); Object.assign(BARK_MORE, { pollard: ['#7a7060', '#463e34'] });
+Object.assign(KINDS, GUM_KINDS); Object.assign(FORMS, GUM_FORMS); Object.assign(BARK_MORE, GUM_BARK); Object.assign(CROWNS_MORE, GUM_CROWNS);   // (Australia's mountain trees, by name only: gum-trees.js)

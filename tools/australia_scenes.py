@@ -138,8 +138,8 @@ def silverton():
              'Into the sunset. Out of Broken Hill under the black hill the town was built on, past the last verandas, and away: one red road through saltbush and stony creek beds with wind turbines turning on the ranges. Dips, long false flats, emus at the fence. Silverton is a hotel, a church and a lot of sky. Then the last rise to the Mundi Mundi lookout, where the whole of the outback opens at once and the sun goes down into it.', 14202, ['models/southern/silverton.json'])
     S['biome'] = 'desert'; S['treelineM'] = 4000; S['osm'].update(corridorM=1500); S['places'].update(buildingsM=260, trimM=5.4); S['terrainBuild'].update(padM=9000, lakes=False, osmWater=False)
     S['sound'] = {'note': 'a hot wind, galahs going to roost, crickets; a pub piano; a crowd on the lookout', 'base': {'woods': .06, 'open': .42}}
-    S['timeOfDay'] = 'golden'; S['lighting'] = {'baked': 'golden', 'sun': {'elev': 8, 'az': 284}, 'windowM': 6000, 'tune': {'exposure': 1.1, 'top': '#5a7cb4', 'horizon': '#ffb877', 'sun': '#ffb46a', 'hemiSky': '#ece2d2', 'hemiGround': '#c08a66', 'hemiI': 1.4, 'sunI': 1.55}}
-    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.16, 'contrast': .09, 'warm': .1, 'lift': .02, 'sun': 1.14, 'sky': 1.05}}
+    S['timeOfDay'] = 'golden'; S['lighting'] = {'baked': 'golden', 'sun': {'elev': 8, 'az': 272}, 'windowM': 6000, 'tune': {'exposure': 1.1, 'top': '#5a7cb4', 'horizon': '#ffc59e', 'sun': '#ffc992', 'hemiSky': '#ece2d2', 'hemiGround': '#c08a66', 'hemiI': 1.4, 'sunI': 1.55}}
+    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': .92, 'contrast': .07, 'warm': .03, 'lift': .02, 'sun': 1.14, 'sky': 1.05}}
     S['palette'] = {**S['palette'], 'grass': '#b5703f', 'meadow': '#b97746', 'rock': '#9a5a3e', 'cliff': '#934f36', 'cutRock': '#a85c3a', 'scree': '#a8643f', 'sand': '#c87d4a', 'water': '#4f7a7c', 'shallowWater': '#8a9a84', 'forest': '#9c7048', 'canopy': '#8a6a44', 'shrub': '#a07a52', 'hay': '#c08a54', 'farmland': '#b87a4a', 'village': '#b88a66', 'villageAmount': .5, 'farTint': '#b48ca8', 'farTintAmount': .34, 'alpineScree': .3, 'turfNeutral': 1}
     S['vegetation'] = scrub('outback', [{'mix': {'mulga': .9, 'redgum': .1}}], {'redgum': .5, 'mulga': .35, 'pinodom': .15}, {'mulga': .8, 'redgum': .2}, {'mulga': 1}, ('saltbush', 'bluebush', 'drygrass', 'spinifex0', 'bluebush', 'drygrass', 'saltbush', 'everlasting', 'spinifex1', 'bluebush', 'desertpea', 'drygrass'), [['drygrass', .7], ['kangaroograss', .85], ['drygrass', 1]], forestDensity=.1, vergeDensity=.6, coverBoost=1.5, coverScale=[.6, 1.1])
     S['vegetation']['windows'].update(at=[4400, 6400, 8600, 11000, 13600, 16200, 19000, 21800, 27000, 28800, 30000]); S['viewLanes'] = [{'fromM': 26000, 'toM': END, 'widthM': 70}]
@@ -173,7 +173,14 @@ def silverton():
     P += things('au_rocks', ((3200, 'left', 22), (6200, 'right', 28), (8100, 'left', 40), (10600, 'right', 24), (13400, 'left', 30), (18200, 'right', 26), (23800, 'left', 34), (25600, 'right', 22), (28100, 'left', 28), (29600, 'right', 36)), 5) + things('au_windpump', ((3900, 'right', 38), (11200, 'left', 42), (25100, 'right', 40), (28600, 'left', 36)), 8) + things('au_ruin', ((9800, 'right', 30), (24200, 'left', 32)), 8)   # ([visual review, 21 Dec] more to see on the plain: outcrops, pumps, a ruin or two)
     S['life'] = {'kit': 'wildlife', 'name': 'Barrier Ranges', 'ravens': 5, 'eagles': 2, 'moments': []}
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'bearingDeg': 276, 'side': 'right', 'pushM': 10, 'liftM': 12, 'pitchDeg': -1, 'arcM': 8, 'arcUpM': 5}
-    S['preview'] = {'positionM': 26000, 'camera': 'chase'}; return S
+    S['preview'] = {'positionM': 26000, 'camera': 'chase'}
+    # [silverton treatment, 23 Dec 2026] each part of the ride has a file of its own (tools/silverton/<part>.py: apply(S, api)); its models: tools/silverton/kit.py, its ground: tools/silverton/ground.py
+    import importlib
+    S['kits'].append('models/silverton/outback.json'); api = dict(END=END, FIN=FIN, put=put, pinned=pinned, row=N.row, R=random.Random(1885))
+    for part in ('town', 'plain', 'edge'): importlib.import_module(f'silverton.{part}').apply(S, api)
+    for p in S['place']:
+        if p['asset'][:3] == 'sv_' or p['asset'] in ('au_pub', 'au_hotel', 'au_church', 'au_headframe', 'au_spoil'): p['keep'] = True      # (tools/settle.py leaves them where the parts set them)
+    return S
 
 
 # ====================================================================================== Falls Creek
@@ -216,7 +223,9 @@ def falls():
     P += lamps(40, 700, 46) + lamps(29000, END - 10, 40) + parked(R, [(m, R.choice(('left', 'right'))) for m in (120, 220, 340, 470, 610, LOO + 20, 14420, HOW - 30, HOW - 18, 28700, 28712, 28900, 29120, 29200, 29330)], kinds=CARS + ('au_van',))
     S['life'] = {'kit': 'wildlife', 'name': 'High Country', 'ravens': 4, 'eagles': 1, 'moments': []}
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'bearingDeg': 250, 'side': 'left', 'pushM': 8, 'liftM': 14, 'pitchDeg': -2, 'arcM': 8, 'arcUpM': 5}
-    S['preview'] = {'positionM': 20800, 'camera': 'chase'}; return S
+    S['preview'] = {'positionM': 20800, 'camera': 'chase'}
+    from falls import dress      # [falls treatment, 23 Dec 2026] the forest in acts, fog and cloud, the towns, what lives there: tools/falls/
+    return dress(S, dict(put=put, up=up, dn=dn, R=R, END=END, FIN=FIN, BOG=BOG))
 
 
 # ====================================================================================== Sydney
