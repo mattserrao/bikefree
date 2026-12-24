@@ -232,7 +232,9 @@ def shimanami():
     S['life'].update(eagles=4, ravens=3)
     S['finishView'] = {**FINISH_VIEW, 'coastM': 30, 'clear': {'fromDeg': 74, 'toDeg': 142, 'rM': 190, 'dipDeg': 1.5, 'buildM': 165, 'nearDeg': [86, 140]}, 'bearingDeg': 256, 'side': 'right', 'pushM': 8, 'liftM': 9, 'pitchDeg': 6, 'arcM': 8, 'arcUpM': 4}
     S['preview'] = {'positionM': 19000, 'camera': 'chase'}
-    return S
+    # [shimanami treatment, 24 Dec 2026] each part of the ride has a file of its own (tools/shimanami/<part>.py: apply(S, api)), the light last
+    import shimanami as shima
+    return shima.dress(S, dict(END=END, FIN=FIN, ROOT=I.ROOT, put=put, pinned=pinned, R=random.Random(810)))
 
 
 # ====================================================================================== Kyoto
