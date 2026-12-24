@@ -4149,6 +4149,25 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.61.0 — Sydney, the Pittsburgh treatment (branch `treat-sydney-test`, 24 Dec)
+**Accepted by the owner on 24 Dec 2026.** Gold evening light at the start, blue hour from the bridge on, harbour lights and fireworks at the finish.
+- [x] Fronts of its own: a kit of Rocks houses (`models/town/town-rk.json`, terraces with iron lace, bond and wool stores, wharf sheds), St Mary's Cathedral, the Town Hall, the art gallery, a glasshouse, a bandstand, the observatory, a quay along the cove
+- [x] The Domain in four parts: jacarandas, the bay, rock ledges, palms; fruit bats over the road; cockatoos; a ferry under the bridge
+- [x] Fireworks off the Harbour Bridge from km 13.4; the finish looks at the Opera House over an open cove
+- [x] Toolbox, all off unless a scene asks: `eveningFlight`; `fireworks.from/high/sizeK/during`; `avenue.apartM/openEnd`; `oldTown.dressed` and stretch `even`; `tools/pack_town.py` (house kits stored without loss at a third of their zipped size); `kinds-australia.js`; `jacarandablue`
+- Review agent 17/30 before its fixes; own score 28/30 after them. 233 → 155 draws, 1.38 → 0.94 M triangles on average; new download 1.2 MB zipped
+- Left: phones show the jacarandas as green trees; rain turns the evening into day (shared fault); frame rate and motion not checked
+
+## v1.60.0 — Milford Road, the Pittsburgh treatment (branch `treat-milford-test`, 24 Dec)
+
+- Asked: real rainforest and a boulder valley before the tunnel; clean trees over exact species. Chosen: mist, then sun after the tunnel. Distance, climbs, segments, race rules and the shape of the mountains are unchanged
+- Forest: own trees (`js/engine/rain-trees.js`): mossy beech, rimu, tall ferns, small trees underneath. Boulder fields (`js/engine/talus.js`), bigger waterfalls (`js/engine/wall-falls.js`), streams with natural edges (`streams[].wild`)
+- Homer Tunnel: rough rock, dark inside, out into the light with the crowd (`tunnels[].hewn`, `js/engine/bore-light.js`)
+- Shared parts are off unless a route asks: Going-to-the-Sun (3 places) and Aoraki (2 places) look the same as on main
+- Review agent 18/30 before its fixes; the builder's own score after them 27/30. Heaviest view measured, with shadows: 296 draws, 2.6 M triangles
+- Left: 1.4 km without anything big beside the road (1.2 km of it is the tunnel); Mitre Peak shows only near the start. Not checked: real frame rate, motion by eye, a real phone
+- Shared faults found, not fixed: the kea model (`nz_kea`) lies in pieces, also on Aoraki; the photo tool and `ride_cost` can shoot before the undergrowth is in; the engine hides a stream whose name holds "forest"
+
 ## v1.59.0 — Hanoi, the Pittsburgh treatment (branch `treat-hanoi-test`, 23 Dec)
 - [x] The lakes, which were grass: Hoàn Kiếm, Trúc Bạch and West Lake; lantern light from start to finish; a wet road from kerb to kerb with its side streets (`tools/hanoi/`, `models/hanoi/`)
 - [x] A proper old quarter, the empty lots filled, a night market, peach gardens, the dyke's mosaic wall, street paintings on bare end walls; Turtle Tower, the red bridge, Trấn Quốc, the north gate and the flag tower larger and closer; lanterns afloat; the finish looks over Hoàn Kiếm
