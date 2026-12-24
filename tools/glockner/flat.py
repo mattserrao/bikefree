@@ -50,11 +50,11 @@ BR = 15010      # the meltwater bridge between bends 7 and 8
 
 def bruecke(far):      # two parapets of hewn stone that follow the road, an arch's ring on the valley's side
     import __main__ as kit; beam, STONEL, STONED = kit.beam, kit.STONEL, kit.STONED
-    m = M(3); f = frame(BR); n = (11, 6, 3)[far]; L = 11.
+    m = M(3); f = frame(BR); n = (18, 8, 4)[far]; L = 11.
     for sg in (-1, 1):
         for i in range(n):
-            a, b = BR - L + 2 * L * i / n, BR - L + 2 * L * (i + 1) / n; beam(m, f(a, sg * 4.35, .28), f(b, sg * 4.35, .28), .50, 1.55, STONE if i % 2 else '#878982'); beam(m, f(a - .03, sg * 4.35, 1.10), f(b + .03, sg * 4.35, 1.10), .68, .18, STONEL)
-        for e in (-L, L): p = f(BR + e, sg * 4.35, -.6); m.box(*p, .8, 1.95, .8, STONE)
+            a, b = BR - L + 2 * L * i / n, BR - L + 2 * L * (i + 1) / n; beam(m, f(a, sg * 4.35, .16), f(b, sg * 4.35, .16), .50, 1.35, ('#8f897c', '#888277', '#968f83')[(i * 2 + sg) % 3]); beam(m, f(a - .03, sg * 4.35, .90), f(b + .03, sg * 4.35, .90), .68, .16, '#aaa497')
+        for e in (-L, L): p = f(BR + e, sg * 4.35, -.6); m.box(*p, .8, 1.72, .8, '#8f897c')
         if far < 2:
             V = [f(BR + math.cos(t) * 3.4, sg * 4.66, -3.6 + math.sin(t) * 3.0) for t in np.linspace(0, math.pi, 13)]
             for a, b in zip(V, V[1:]): beam(m, a, b, .16, .5, STONEL)

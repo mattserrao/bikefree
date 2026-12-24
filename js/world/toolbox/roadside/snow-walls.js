@@ -1,9 +1,10 @@
 // Snow cut through by the blowers: one unbroken wall along each side of a mountain road, from rags in the grass to over a rider's head. [glockner treatment, 24 Dec 2026]
 // Scene field: mountainRoad.snowWalls: { fromM, stepM (10), left: [height in dm at each step], right: […], latL / latR ([dm from the road's middle], or one number latM, 4.7), backM (12: how far the snow runs out behind), seed }.
 // The cut face shows the winter's layers, the step each pass of the blower left, a lip that leans over the road, meltwater and grit at its foot; behind the lip the snow lies on the ground to a ragged edge.
-// Off unless a scene asks. One mesh each 120 m, both sides; it casts a shadow.
+// Off unless a scene asks. One mesh each 180 m, both sides; it casts a shadow.
 import * as THREE from '../../../../vendor/three.js';
 import { HASH_GLSL } from '../materials/glsl-noise.js';
+import { anchor } from '../core/shader-patch.js';
 
 const ez = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const h1 = (n) => { let q = Math.imul(n | 0, 374761393) ^ 0x5bd1e995; q = Math.imul(q ^ (q >>> 13), 1274126177); return ((q ^ (q >>> 16)) >>> 0) / 4294967295; };
@@ -12,7 +13,7 @@ export const n1 = (x, k = 0) => { const i = Math.floor(x), f = x - i, u = f * f 
 /** a list of decimetres read between its steps, in metres        pure */
 export const listAt = (list, from, step, s) => { const g = (s - from) / step; if (!list || g < 0 || g > list.length - 1) return 0; const i = Math.min(list.length - 2, Math.floor(g)), f = g - i, u = f * f * (3 - 2 * f); return ((list[i] || 0) * (1 - u) + (list[i + 1] || 0) * u) / 10; };
 const FACE = 8, BACK = 6, ROWS = 3 + FACE + 2 + BACK;      // the foot, the cut, the lip, the back
-const PASS = 1.55;      // how much a blower takes in one pass
+const CUT = 180, PASS = 1.55;      // how much a blower takes in one pass
 
 /**
  * One cross-section: [how far from the wall's foot, height over the road, how much of a cut face it is] for each row but the back's.   pure
@@ -40,12 +41,12 @@ export function snowWalls(road, cfg, end, clear = () => 99) {
     const low = raw.map((_, i) => { let v = 1e9; for (let k = -5; k <= 5; k++) v = Math.min(v, raw[Math.max(0, Math.min(N - 1, i + k))]); return v; }); room[sd] = low.map((_, i) => { let v = 0, w = 0; for (let k = -7; k <= 7; k++) { const q = 8 - Math.abs(k); v += low[Math.max(0, Math.min(N - 1, i + k))] * q; w += q; } return v / w; });
   }
   const roomAt = (s, sd) => { const g = Math.max(0, Math.min(room[sd].length - 1.001, s - o.fromM)), i = Math.floor(g); return room[sd][i] * (1 - g + i) + room[sd][i + 1] * (g - i); };
-  for (let c = o.fromM; c < last; c += 120) {
-    const P = [], S = [], I = [], IN = [], to = Math.min(last, c + 120), n = Math.max(1, Math.round((to - c) / D));
+  for (let c = o.fromM; c < last; c += CUT) {
+    const P = [], S = [], I = [], IN = [], to = Math.min(last, c + CUT), n = Math.max(1, Math.round((to - c) / D));
     for (const sd of [-1, 1]) { let was = false; for (let i = -1; i <= n + 1; i++) {
-      const s = c + (to - c) * i / n, seed = o.seed + (sd > 0 ? 40 : 0), p = way(s), rm = roomAt(s, sd), raw = Math.min(wall(s, sd), rm * .72), on = raw > .12, out = (l) => [p.x - p.fz * l * sd, p.z + p.fx * l * sd], l0 = foot(s, sd);
+      const s = c + (to - c) * i / n, seed = o.seed + (sd > 0 ? 40 : 0), p = way(s), rm = roomAt(s, sd), full = wall(s, sd), raw = Math.min(full * (1 - (1 - ez(.30, .62, n1(s / 10, seed + 31))) * (1 - ez(.6, 1.1, full))), rm * .72), on = raw > .12, out = (l) => [p.x - p.fz * l * sd, p.z + p.fx * l * sd], l0 = foot(s, sd) + .9 * (1 - ez(.1, .7, raw));
       let h = raw * (.90 + .22 * n1(s / 13, seed + 1) - .06 + .10 * (n1(s / 3.1, seed + 2) - .5)); const q = P.length / 3, g0 = L.heightAt(...out(l0 + 1.3)) - p.y; h = Math.max(h, h + (Math.min(h + 2.2, g0 + .5) - h) * ez(.3, 1.4, raw));
-      const w0 = Math.min(o.backM, Math.max(2.2, 2.4 + h * 1.5, (h - g0) * 1.25)) * (.78 + .44 * n1(s / 4.2, seed + 12)); const w = Math.min(w0, Math.max(.4, rm)); h = Math.min(h, w * .85 + .15); const X = section(h, s, seed);
+      const w0 = Math.min(o.backM, Math.max(2.2, 2.4 + h * 1.5, (h - g0) * 1.25)) * (.78 + .44 * n1(s / 4.2, seed + 12)) * (.30 + .70 * ez(.1, .8, raw)); const w = Math.min(w0, Math.max(.4, rm)); h = Math.min(h, w * .85 + .15); const X = section(h, s, seed);
       const put = (l, y, f) => { const [x, z] = out(l); P.push(x, y, z); S.push(y - p.y, s, f, h); };
       for (const [d, y, f] of X) put(l0 + d, p.y + y - (on ? 0 : .8), f);
       const d0 = X[X.length - 1][0], crown = X[X.length - 1][1];
@@ -62,17 +63,17 @@ export function snowWalls(road, cfg, end, clear = () => 99) {
 export function snowCut() {
   const m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .86 });
   m.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aSnow; varying vec4 vSnow;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSnow = aSnow;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vSnow; float snB = 0.;\n${HASH_GLSL}`)
-      .replace('#include <color_fragment>', /* glsl */`#include <color_fragment>
+    sh.vertexShader = sh.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute vec4 aSnow; varying vec4 vSnow;').replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvSnow = aSnow;');
+    sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nvarying vec4 vSnow; float snB = 0.;\n${HASH_GLSL}`)
+      .replace(anchor('#include <color_fragment>'), /* glsl */`#include <color_fragment>
       { float y = vSnow.x, s = vSnow.y, f = smoothstep(.25, .8, vSnow.z), far = length(vViewPosition), near = 1. - smoothstep(18., 70., far); vec2 q = vec2(s, y);
         float lay = y + .34 * (vn2(vec2(s / 14., 2.)) - .5) + .10 * (vn2(vec2(s / 2.7, 9.)) - .5) * near, big = vn2(q / vec2(9., 2.2)), fine = vn2(q * vec2(3.1, 5.3)), dust = 0., band = 0.;
         for (int i = 0; i < 2; i++) { float T = i == 0 ? .83 : .47, id = floor(lay / T), r = hw21(vec2(id, 3. + float(i))), d = lay - (id + .25 + .5 * r) * T; float wd = i == 0 ? .034 : .018; wd = max(wd, far * .0011); dust += exp(-d * d / (wd * wd)) * smoothstep(.30, .95, hw21(vec2(id, 11. + float(i)))) * (i == 0 ? 1. : .55) * (.45 + .8 * vn2(vec2(s * .55, id))) * (wd < .05 ? 1. : .05 / wd); if (i == 0) band = r - .5; }
         float pass = fract(y / 1.55 + .12), step_ = smoothstep(0., .10, pass) * exp(-pass * 7.) * 1.7 * smoothstep(1.4, 1.9, y), run = smoothstep(.55, .95, vn2(vec2(s * 2.3, y * .16 + 4.))) * smoothstep(3.2, .3, y), grit = smoothstep(1.0, .0, y + (vn2(vec2(s * .9, 1.)) - .5) * .9) * (.45 + .8 * vn2(q * vec2(5.3, 9.1)));
-        vec3 cut = mix(vec3(.560, .620, .695), vec3(.400, .500, .635), smoothstep(.3, 4.2, vSnow.w - y) * .80) * (1. + band * .26 + (big - .5) * .20); cut = mix(cut, vec3(.235, .205, .175), min(.8, dust * .60)); cut *= 1. - step_ * .26; cut = mix(cut, vec3(.225, .205, .185), min(.74, run * .20 + grit * .74)); cut *= .94 + .12 * mix(.5, fine, near);
-        vec3 top = vec3(.700, .740, .800) * (.95 + .10 * vn2(vec2(s, y * 3.) / 3.7)); diffuseColor.rgb = mix(top, cut, f);
+        vec3 cut = mix(vec3(.490, .555, .635), vec3(.365, .465, .600), smoothstep(.3, 4.2, vSnow.w - y) * .80) * (1. + band * .26 + (big - .5) * .20); cut = mix(cut, vec3(.235, .205, .175), min(.8, dust * .72)); cut *= 1. - step_ * .26; cut = mix(cut, vec3(.225, .205, .185), min(.74, run * .20 + grit * .74)); cut *= .94 + .12 * mix(.5, fine, near);
+        vec3 top = vec3(.640, .690, .760) * (.95 + .10 * vn2(vec2(s, y * 3.) / 3.7)); diffuseColor.rgb = mix(top, cut, f);
         snB = f * ((vn2(q * vec2(1.3, 3.1)) - .5) * .10 + (fine - .5) * .035 + (vn2(q * vec2(9., 14.)) - .5) * .012 * near - dust * .022 - step_ * .05); }`)
-      .replace('#include <normal_fragment_maps>', /* glsl */`#include <normal_fragment_maps>
+      .replace(anchor('#include <normal_fragment_maps>'), /* glsl */`#include <normal_fragment_maps>
       { vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition); vec3 r1 = cross(py, normal), r2 = cross(normal, px); float det = dot(px, r1); vec3 gr = sign(det) * (dFdx(snB) * r1 + dFdy(snB) * r2); float fade = 1. - smoothstep(30., 110., length(vViewPosition)); if (abs(det) > 1e-9) normal = normalize(abs(det) * normal - gr * fade); }`);
   };
   m.customProgramCacheKey = () => 'snow-cut'; return m;

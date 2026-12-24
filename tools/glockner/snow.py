@@ -35,6 +35,14 @@ def apply(S, api):
     S['mountainRoad'].pop('snowbanks', None)
     S['snowLineM'] = 2070      # (last winter's snow lies closed from about 2,150 m, in patches from 1,950)
     tall = lambda m, right: (R if right else L)[max(0, min(len(L) - 1, round((m - FROM) / STEP)))] if FROM <= m <= HIGH[-1][0] else 0
+    from .ferleiten import pin
+    P = S['place']; high = lambda m, r: tall(m, r) / 10; out = lambda m, r: (1 if r else -1) * foot(m, 'right' if r else 'left')
+    for m in range(17440, 19470, 45):      # stakes along the crest: how high it is, one sees by them
+        r = way.uphill(m) == 'right'
+        if high(m, r) > 2.5: P.append(pin('gk_stange', m, out(m, r) + (1.5 if r else -1.5), 0, high(m, r) * .97))
+    r = way.uphill(17655) == 'right'; a = -way.head(17655) + (90 if r else -90); P += [pin('gk_loch', 17655, out(17655, r) - (.12 if r else -.12), a, 2.2, scale=1.5), pin('al_marmot', 17655, out(17655, r) + (.10 if r else -.10), a, 1.9, scale=1.25)]
+    S.setdefault('roadsidePeople', [])
+    for m in (18592, 18606): r = way.uphill(m) == 'right'; S['roadsidePeople'].append({'atM': m, 'side': 'right' if r else 'left', 'lat': 6.6, 'count': 2, 'pose': 'cheer', 'face': 'road', 'roadYM': round(high(m, r) * .99 + .2, 2)})      # (up on the edge, waving)
     # no stone parapet inside the snow
     G = []
     for q in S['mountainRoad']['guardwalls']:

@@ -37,3 +37,21 @@ def ground(lat, lon):
 
 def beside(m, right): return ground(*at(m, right)) - h(m)      # the land there above (+) or below (−) the road
 def uphill(m, out=16): return 'right' if beside(m, out) > beside(m, -out) else 'left'
+
+
+def rise(m, right, r):      # how far the land rises within r metres of a spot beside the road, and how near the road's middle that comes (any part of the road)
+    H = [ground(*at(m + r * math.cos(a), right + r * math.sin(a))) for a in np.arange(0, 6.28, .785)] + [ground(*at(m, right))]; la, lo = at(m, right); return max(H) - min(H), metre(la, lo)[1]
+
+
+@functools.lru_cache(None)
+def level(m, side, lat, r, reach=24, most=1.6, out=7):      # the most level spot for a thing of radius r near metre m on that side: (metre, metres out), or None
+    sg = 1 if side == 'right' else -1; best = None
+    for dm in range(-reach, reach + 1, 4):
+        for dl in range(-3, out + 1, 2):
+            l = max(lat + dl, 4.6 + r)
+            if not 0 < m + dm < END: continue
+            k, near = rise(m + dm, sg * l, r)
+            if near < 4.4 + r * .95: continue
+            q = k + abs(dm) * .012 + abs(dl) * .05
+            if best is None or q < best[0]: best = (q, k, m + dm, l)
+    return (best[2], best[3]) if best and best[1] <= most else None

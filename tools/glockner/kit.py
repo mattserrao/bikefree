@@ -67,7 +67,7 @@ def kehre(n, high):
         slab(m, 0, -.5, 0, 1.9, .82, .95, STONED, n, .05); slab(m, 0, .30, 0, 1.42, 2.15, .42, STONEL, 40 + n, .03, .10)
         if far < 2: slab(m, -.98, -.45, -.18, .55, .72, .5, STONE, 60 + n, .06, .25); slab(m, .92, -.45, .2, .6, .62, .55, STONE, 80 + n, .06, .25)
         for sg in (-1, 1):
-            z = sg * .262; m.box(0, .62, sg * .235, 1.10, 1.58, .06, SLATE)
+            z = sg * .295; m.box(0, .62, sg * .235, 1.10, 1.58, .06, SLATE)
             if far < 2: write(m, 'KEHRE', (0, 1.94, z - sg * -.012), .15, WHITE, sg); write(m, str(n), (0, 1.02, z - sg * -.012), .78, WHITE, sg, .96); write(m, f'{high} m', (0, .74, z - sg * -.012), .155, '#e8c34a', sg)
             else: write(m, str(n), (0, 1.02, z - sg * -.012), .78, WHITE, sg, .96)
         return m
@@ -122,7 +122,7 @@ def hall(far):      # a broad gable of larch over five lanes: stone piers, two i
             if n > 1: v = [(x0, EAVE + .1, z), (x1, EAVE + .1, z), (x1, top(x1), z), (x0, top(x0), z)]
             else: v = [(-W + 1, EAVE + .1, z), (W - 1, EAVE + .1, z), (0, RIDGE - .3, z), (0, RIDGE - .3, z)]
             for w in (v, v[::-1]): m.quad(*[np.array(q) for q in w], col) if n > 1 else m.add(w[:3] if w is v else w[1:], [(0, 0, -1 if w is v else 1)] * 3, rgb(col), [0, 2, 1] if w is v else [0, 1, 2])
-        zz = z + sz * .20; m.box(0, EAVE + .02, z + sz * .12, 15.6, 1.02, .14, WOODD); write(m, 'MAUTSTELLE FERLEITEN', (0, EAVE + .28, zz), .52, '#f4ecd8', sz, 14.4); m.box(0, EAVE + 1.12, z + sz * .08, 3.4, .5, .08, WOODD); write(m, '1151 m', (0, EAVE + 1.21, zz - sz * .06), .32, '#e8c34a', sz)
+        zz = z + sz * .25; m.box(0, EAVE + .02, z + sz * .12, 15.6, 1.02, .14, WOODD); write(m, 'MAUTSTELLE FERLEITEN', (0, EAVE + .28, zz), .52, '#f4ecd8', sz, 14.4); m.box(0, EAVE + 1.12, z + sz * .08, 3.4, .5, .08, WOODD); write(m, '1151 m', (0, EAVE + 1.21, zz - sz * .07), .32, '#e8c34a', sz)
         m.lathe(0, EAVE + 2.55, z + sz * .04, [(.72, 0), (.72, .10), (.66, .13), (.01, .13)], (24, 14, 8)[far], WOODD, axis=(0, 0, sz)); m.lathe(0, EAVE + 2.55, z + sz * .17, [(.62, 0), (.01, .012)], (24, 14, 8)[far], WHITE, axis=(0, 0, sz))
         if far < 2: beam(m, (0, EAVE + 2.55, zz + sz * .01), (-sz * .28, EAVE + 2.82, zz + sz * .01), .06, .03, SLATE); beam(m, (0, EAVE + 2.55, zz + sz * .012), (sz * .10, EAVE + 3.06, zz + sz * .012), .045, .03, SLATE)
     return m
@@ -252,8 +252,21 @@ def pine(far):      # 7: the last tree: a stone pine the wind has bent all its l
     return m
 
 
-def fels(far, seed=51):      # 10: a rock for the ibex, turf on its back
-    m = M(seed); s = (20, 12, 8)[far]; lump(m, (0, .4, 0), (3.6, 2.1, 2.3), seed, s, '#62645f', '#767a6c', .27, topfrom=.55); lump(m, (2.6, .1, .7), (2.0, 1.2, 1.5), seed + 3, max(7, s - 5), '#595b57', '#767a6c', .25, topfrom=.5); lump(m, (-2.9, 0, -.3), (1.6, .9, 1.3), seed + 7, max(6, s - 7), '#7b7d77', None, .2); return m
+def hewn(m, at, size, seed, n, col, top=None):      # an angular boulder: the hull of a few points, every face its own shade; what faces up in turf
+    from scipy.spatial import ConvexHull
+    r = np.random.default_rng(seed); V = r.normal(size=(n, 3)); V /= np.linalg.norm(V, axis=1)[:, None]; V *= r.uniform(.86, 1.06, (n, 1)); V = np.sign(V) * np.abs(V) ** .80 * size + np.array(at); H = ConvexHull(V)
+    for t, e in zip(H.simplices, H.equations):
+        a, b, c = V[t]; q = np.cross(b - a, c - a)
+        if q @ e[:3] < 0: b, c = c, b
+        k = rgb(col) * r.uniform(.84, 1.10) * (.72 + .28 * np.clip((e[1] + 1) / 1.4, 0, 1))
+        if top and e[1] > .80: k = rgb(top) * r.uniform(.9, 1.08)
+        m.add([a, b, c], [e[:3]] * 3, k, [0, 1, 2])
+
+
+def fels(far, seed=51):      # 10: rock beside the road, angular, a little turf on its back; where it matters the ibex stand on it (its top 2.35 m up)
+    m = M(seed); n = (34, 20, 12)[far]; hewn(m, (0, .55, 0), (3.5, 1.95, 2.3), seed, n, '#777870', '#6f7552'); hewn(m, (2.9, .1, .7), (1.9, 1.25, 1.5), seed + 3, max(9, n - 12), '#6b6c66', '#6f7552'); hewn(m, (-3.0, -.1, -.4), (1.6, 1.0, 1.3), seed + 7, max(9, n - 14), '#80817a'); 
+    if far < 2: hewn(m, (1.4, -.1, -2.1), (.8, .55, .7), seed + 9, 11, '#777870'); hewn(m, (-1.7, -.15, -2.3), (.55, .42, .5), seed + 11, 10, '#6b6c66')
+    return m
 
 
 def ibex(far, down=False):      # front −z: a ram, his horns two long bows with knots
@@ -316,12 +329,18 @@ def skis(far):      # three pairs left standing in the snow
     return m
 
 
+def stake(far):      # the road's snow stakes: black and orange
+    m = M(66); s = (8, 6, 4)[far]
+    for i in range(6): m.rod((0, -1.8 + i * .75, 0), (0, -1.05 + i * .75, 0), .06, .06, s, '#e8641c' if i % 2 else '#23262b')
+    return m
+
+
 def hole(far):      # a marmot's door in the old snow: a collar, the dark behind it
-    m = M(65); s = (16, 11, 7)[far]; m.lathe(0, 0, .06, [(.34, 0), (.01, .02)], s, '#1c2530', axis=(0, 0, -1)); m.ring(0, 0, 0, .40, .10, s, '#b9c6d6', (0, 0, 1), 6); lump(m, (0, -.62, -.30), (.55, .22, .40), 67, max(6, s - 5), '#8f8a80', None, .2); return m
+    m = M(65); s = (16, 11, 7)[far]; m.lathe(0, 0, .06, [(.34, 0), (.01, .02)], s, '#1c2530', axis=(0, 0, -1)); m.ring(0, 0, 0, .40, .10, s, '#b9c6d6', (0, 0, 1), 6); return m
 
 
 KIT = {**{f'gk_kehre{n:02d}': kehre(n, q) for n, q in enumerate((1392, 1434, 1468, 1523, 1762, 1782, 1915, 1927, 2075, 2117, 2155, 2326, 2337, 2370), 1)},
-       'gk_maut': hall, 'gk_garten': garden, 'gk_trog': tub, 'gk_stoss': stack, 'gk_brunntrog': trough, 'gk_kannen': cans, 'gk_heu': hay, 'gk_alm': alm, 'gk_terrasse': terrace, 'gk_almrausch': roses, 'gk_almrauschb': rosesb, 'gk_zirbe': pine, 'gk_crag': fels, 'gk_cragb': lambda far: fels(far, 83), 'gk_steinbock': ibex, 'gk_steinbockb': lambda far: ibex(far, True), 'gk_kessel': cauldron, 'gk_fraese': blower, 'gk_schneemann': snowman, 'gk_ski': skis, 'gk_loch': hole}
+       'gk_maut': hall, 'gk_garten': garden, 'gk_trog': tub, 'gk_stoss': stack, 'gk_brunntrog': trough, 'gk_kannen': cans, 'gk_heu': hay, 'gk_alm': alm, 'gk_terrasse': terrace, 'gk_almrausch': roses, 'gk_almrauschb': rosesb, 'gk_zirbe': pine, 'gk_crag': fels, 'gk_cragb': lambda far: fels(far, 83), 'gk_steinbock': ibex, 'gk_steinbockb': lambda far: ibex(far, True), 'gk_kessel': cauldron, 'gk_fraese': blower, 'gk_schneemann': snowman, 'gk_ski': skis, 'gk_loch': hole, 'gk_stange': stake}
 
 if __name__ == '__main__':
     import types
