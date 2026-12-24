@@ -180,6 +180,9 @@ Object.assign(ENGINE_ROUTES.apostles, { green: .80, trees: { mulga0: 'pefko', mu
   look: { label: 'Early sun after a night of swell', sun: [13, 84], sky: 'low-fair', exp: .50, key: .172, haze: .9, sat: 1.06, con: 1.03, fill: 1.6, veg: [1, .94, .84], lo: [.96, .985, 1.05], hi: [1.06, 1, .93] },
   ground: { wear: .4, steep0: .95, steep1: 1.5, turf: '#66713a', dry: '#8d8350', rock: '#a5834f', rock2: '#8e6a3e', soil: '#8b7558', gravel: '#a3937a', strata: { amount: .85, bedM: 9, colors: ['#a5895c', '#a87c44', '#7d5a36', '#c4a674'], dip: [.012, -.008] } },
   under: { grass: 1.1, tall: 1.1, shrub: 1, sage: .8, flower: .5, flowerC: ['#e8c63a', '#efe8d2', '#c98ab0'] } });
+// [lofoten treatment, 24 Dec 2026] Lofoten: soft snow up to a ploughed road (ground.js snowy)
+ENGINE_ROUTES.lofoten = { ...ENGINE_ROUTES.lofoten, road: { snowy: true }, ground: { snowy: {} }, look: { aurora: [.85, 0] },
+  rideLook: [{ fromM: 19780, toM: 20130, look: { aurora: [1.9, 1], fill: 1.12, exp: 1.5 } }, { fromM: 20420, toM: 20950, look: { aurora: [.85, 0], fill: 1.5, exp: 1.6 } }, { fromM: 24000, toM: 24900, look: { aurora: [1.2, .3] } }] };
 // [ghisallo treatment, 24 Dec 2026] An October afternoon on the Lario: a low gold sun behind the rider's shoulder, mist on the water, the far shore's woods in their colours (far-crowns.js). The mist is thick on the lake road and thins as the road climbs.
 Object.assign(ENGINE_ROUTES.ghisallo, { green: .95, cardsM: 800, treesNear: .72, shade: { smallM: 3.2, far: 'LOD 1', near: 'Building detail|boulders|chevron|Street|things', none: 'LOD 2|Birds|footings' },      // (fewer draws for the same picture)
   look: { label: 'October gold, mist on the lake', cleared: true, sun: [15, 236], sky: 'low-fair', exp: .50, key: .172, haze: 1.45, sat: 1.07, con: 1.04, mist: 2.1, mistH: 30, clean: .6, fill: 1.55, shade: .7, veg: [.96, .86, .84], lo: [.96, .985, 1.06], hi: [1.07, 1, .91] },
