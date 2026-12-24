@@ -32,6 +32,15 @@ def far():
     out = peaks.shoulders(x, z, h); d['h'] = base64.b64encode(np.clip(np.round(out - d['base']), 0, 32767).astype('<i2').tobytes()).decode(); d.setdefault('edits', []).append(NOTE); json.dump(d, open(FAR, 'w'), separators=(',', ':'))
 
 
+def gardens():
+    """The map calls the land round every house built-up, which the engine draws as plots with pale lines between them: along this road it is meadow (as at Ghisallo)."""
+    from far_cover import read, write
+    p = os.path.join(way.ROOT, 'routes/scenes/trollstigen-places.bin.gz'); magic, H, body = read(p); L = H['landcover']
+    if NOTE in H.get('provenance', {}).get('edits', []): return
+    a = np.frombuffer(body, np.uint8, L['nx'] * L['ny']).reshape(L['ny'], L['nx']).copy(); J, I = np.nonzero(a == 10); r, *_ = way.near(*way.xz(L['north'] - (J + .5) * L['cellM'] / L['mlat'], L['west'] + (I + .5) * L['cellM'] / L['mlon'])); k = r < 600; a[J[k], I[k]] = 4; write(p, magic, H, a.tobytes(), NOTE); print(int(k.sum()), 'cells of gardens')
+
+
 if __name__ == '__main__':
+    gardens()
     G = Grid(PATH); assert NOTE not in G.H.get('provenance', {}).get('edits', []), 'already shaped: check the grid out first'
     G.each(lambda h, la, lo: shape(*way.xz(np.broadcast_to(la, h.shape), np.broadcast_to(lo, h.shape)), h)); G.save(NOTE); far()

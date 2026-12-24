@@ -16,7 +16,8 @@ def apply(S, api):
         for k in range(int((b - a) / L)):
             m = a + (k + .5) * L
             if not near(m, sd, L * .5 + 2.6): P.append(put(asset, round(m, 1), sd, off, facing='along', rot=90, unlessBuilt=2))
-    for m, sd in GATES: P.append(put('no_postkasse', round(m - 4.4, 1), sd, 6.6, unlessBuilt=1))
+    for m, sd in GATES:
+        if not (4880 < m < 5110): P.append(put('no_postkasse', round(m - 4.4, 1), sd, 6.6, unlessBuilt=1))
     S['dryCreeks'] = [dict(atM=round(m, 1), widthM=3.4, reachM=24, bends=[[1.6, 9, R.random() * 6]], color='#8a8272', edge='#5b5a3c', roadM=4.2, turn=round(R.uniform(-9, 9)), sides=[1 if sd == 'right' else -1], liftM=.07) for m, sd in GATES]
     S['treeRows'] = [dict(fromM=a, toM=b, everyM=19, lateralM=o, sides=sd, species=['bjork0', 'rogn0'], scale=.92, note='the birches round the farms') for a, b, sd, o in ROWS]; S['treeTileM'] = 640
     # white and pink bales, a tractor's worth of hay drying on its racks: on level meadow, seated in the grass

@@ -20,7 +20,7 @@ def _teeth(a, b, n, top, foot, w):
         t = (k + .5) / n; x, z = (a[i] + (b[i] - a[i]) * t + _r.uniform(-28, 28) for i in (0, 1)); big = (.55, 1., .7, .9, .45, .8)[k % 6]
         ROCKS.append(((x, z), foot + (top - foot) * (.45 + .55 * big) + _r.uniform(-14, 14), foot, w * (.75 + .5 * big), .72, math.atan2(b[1] - a[1], b[0] - a[0]), TOOTH, (_r.uniform(-26, 26), _r.uniform(-16, 16)), 2.4))
 _teeth((470, 1420), (690, 2560), 11, 2160, 1720, 105)      # Trolltindene, over the camping and the farms
-_teeth((-60, 210), (1130, 560), 9, 1420, 1080, 95)      # the first teeth, straight ahead from the river flats
+_teeth((110, 235), (1130, 560), 8, 1420, 1080, 95)      # the first teeth, straight ahead from the river flats
 _teeth((500, 4180), (590, 5160), 8, 1790, 1420, 95)      # and those over the foot of the climb
 PH = np.random.default_rng(5).uniform(0, math.tau, (len(ROCKS), 6)); tri = lambda v: np.abs((v / math.pi) % 2 - 1) * 2 - 1
 

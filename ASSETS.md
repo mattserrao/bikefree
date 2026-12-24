@@ -4482,11 +4482,11 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `sy_tram` | sydney/street.json | — | sydney |
 | `sy_tub` | sydney/street.json | — | sydney |
 | `sy_yacht` | sydney/street.json | — | sydney |
+| `tr_fallshode_crag` | trollstigen/troll.json | 8930 / 3328 / 1090 | trollstigen |
+| `tr_fallstein_crag` | trollstigen/troll.json | 1728 / 588 / 192 | trollstigen |
 | `tr_hesje` | trollstigen/troll.json | 892 / 388 / 116 | trollstigen |
-| `tr_hode_crag` | trollstigen/troll.json | 8930 / 3328 / 1090 | trollstigen |
 | `tr_stang` | trollstigen/troll.json | 26 / 26 / 26 | trollstigen |
-| `tr_stein_crag` | trollstigen/troll.json | 1728 / 588 / 192 | trollstigen |
-| `tr_troll_crag` | trollstigen/troll.json | 11400 | trollstigen |
+| `tr_troll_crag` | trollstigen/troll.json | 9931 | trollstigen |
 | `tr_ved` | trollstigen/troll.json | 2052 / 1368 / 432 | trollstigen |
 | `uy_bloques` | uyuni/flat.json | 728 / 728 / 280 | uyuni |
 | `uy_charco` | uyuni/flat.json | 640 / 384 / 224 | uyuni |

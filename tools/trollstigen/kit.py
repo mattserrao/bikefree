@@ -38,7 +38,7 @@ def summits(cell=30, tall=120):
 
 
 from kit import lump, cards, pack, hexed, mix      # Falls Creek's helpers (tools/falls/kit.py)
-ROCK, ROCKD, MOSS, MOSSL, HAY, HAYD, POLE = '#6b6f6c', '#474c4b', '#4f6a2c', '#7d9640', '#a89a55', '#7f7a3c', '#8a7a62'
+ROCK, ROCKD, MOSS, MOSSL, HAY, HAYD, POLE = '#565b59', '#474c4b', '#4f6a2c', '#7d9640', '#a89a55', '#7f7a3c', '#8a7a62'
 
 
 def trollhead(far):      # front −z: a giant that the sun caught, up to his chin in the hillside: brow, nose, a crooked mouth, birch and moss for hair. 8 m high
@@ -86,7 +86,7 @@ def ved(far):      # birch logs stacked at the forest's edge, two metres high, a
     return m
 
 
-KIT = {'tr_stein_crag': stein, 'tr_ved': ved, 'tr_hode_crag': trollhead, 'tr_hesje': hesje, 'tr_stang': rod_}
+KIT = {'tr_fallstein_crag': stein, 'tr_ved': ved, 'tr_fallshode_crag': trollhead, 'tr_hesje': hesje, 'tr_stang': rod_}
 
 if __name__ == '__main__':
     A = {'tr_troll_crag': summits()}

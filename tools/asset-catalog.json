@@ -73147,13 +73147,13 @@
    "landmark": false
   },
   {
-   "id": "tr_hesje",
+   "id": "tr_fallshode_crag",
    "kit": "models/trollstigen/troll.json",
    "kind": "other",
    "lods": [
-    892,
-    388,
-    116
+    8930,
+    3328,
+    1090
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -73162,13 +73162,28 @@
    "landmark": false
   },
   {
-   "id": "tr_hode_crag",
+   "id": "tr_fallstein_crag",
    "kit": "models/trollstigen/troll.json",
    "kind": "other",
    "lods": [
-    8930,
-    3328,
-    1090
+    1728,
+    588,
+    192
+   ],
+   "format": "bikefree-scenery-1",
+   "users": [
+    "trollstigen"
+   ],
+   "landmark": false
+  },
+  {
+   "id": "tr_hesje",
+   "kit": "models/trollstigen/troll.json",
+   "kind": "other",
+   "lods": [
+    892,
+    388,
+    116
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -73192,26 +73207,11 @@
    "landmark": false
   },
   {
-   "id": "tr_stein_crag",
-   "kit": "models/trollstigen/troll.json",
-   "kind": "other",
-   "lods": [
-    1728,
-    588,
-    192
-   ],
-   "format": "bikefree-scenery-1",
-   "users": [
-    "trollstigen"
-   ],
-   "landmark": false
-  },
-  {
    "id": "tr_troll_crag",
    "kit": "models/trollstigen/troll.json",
    "kind": "other",
    "lods": [
-    11400
+    9931
    ],
    "format": "bikefree-scenery-1",
    "users": [

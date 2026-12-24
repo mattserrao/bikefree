@@ -51,6 +51,7 @@ export class RockCuts {
     }
     for (const [k, F] of chunks) { const m = F.mesh(`Road_wornrock cut ${k}`, this.mat); if (m) this.group.add(m); }
   }
-  tick() {}
+  /** what is far from the eye is left out: from there the slope reads the same */
+  tick(dt, camera) { const c = camera?.position; if (!c) return; for (const m of this.group.children) { const s = m.geometry.boundingSphere; m.visible = Math.hypot(s.center.x - c.x, s.center.z - c.z) < s.radius + 1100; } }
   dispose() { for (const m of this.group.children) m.geometry.dispose(); this.mat.dispose(); this.group.removeFromParent(); }
 }
