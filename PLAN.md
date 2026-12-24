@@ -4149,7 +4149,7 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.95.0 — Trollstigen: the Pittsburgh treatment (branch `treat-trollstigen-test`, PR #333, 24 Dec)
+## v1.96.0 — Trollstigen: the Pittsburgh treatment (branch `treat-trollstigen-test`, PR #333, 24 Dec)
 
 A late evening under the troll peaks: Bispen ahead from km 3, a dark wet wall, the fall beside the bridge, sun again at the top. Review agent 22/30 before its fixes, self-scored 27/30 after them.
 
@@ -4159,6 +4159,17 @@ A late evening under the troll peaks: Bispen ahead from km 3, a dark wet wall, t
 - Toolbox, off unless asked: `stepFalls`, `cliffFaces`, `rockCuts` (`landscape/step-falls.js`, `cliff-face.js`, `bedrock.js`, `roadside/rock-cut.js`), `streams[].foam`, `bridges[].sinkM`, `guardwalls` keys `footRock` and `footM`, `bore.halfM`.
 - Cost: heaviest measured place with shadows 295 to 252 draws, 2.3 to 2.2 M triangles. About 0.6 MB more to download.
 - Left: phones show plain blocky rock, a dark troll and a dark wall at km 15.95; big plain town buildings at km 0.5 and 1.1; km 5-12 looks more like afternoon than evening; frame rate, motion and a real phone not checked.
+
+## v1.95.0 — Amalfi Coast: the Pittsburgh treatment (branch `treat-amalfi-test`, PR #330, 24 Dec)
+
+The coast road hangs over the sea at last, ridden from gold into sunset. Review agent 17/30 before its fixes, own score 24/30 after them.
+
+- **The land** (`tools/amalfi/ground.py`): a cliff straight down from one unbroken wall on the sea side, the gorge of Furore with a beach in it, two short tunnels. The folded rock at km 18.5, the earth cone at km 4.6 and the sunk house at km 1.6 are gone.
+- **Seen from afar:** Positano's stacked houses and dome (km .7, 3.8, 5.8), Amalfi and Ravello from km 12.8; larger than life, a freedom the owner chose.
+- **Furore** (km 10.5): a cliff-diving contest from a platform on the bridge, the owner's choice.
+- **Along the way:** houses, bars and shrines let into the rock, riders for company, Amalfi's sea front open to the water, lemon terraces up the climb, retaining walls on the hairpins, a garden wall into Ravello. The finish looks over a garden with a wedding to the gulf as the lights come on.
+- New, off unless asked: `cliffDivers`, `coastLights`, `niches` (level ground cut into a cliff for a house), `bore.second` in `routes.js` (a second tunnel, both may bend), `guardwalls[].hairpins: false`.
+- Heaviest place on High with shadows: 327 → 308 draws (km 16.6; limit 300), up to 3.4 M triangles on the climb (limit 2.7). Not checked: frame rate, motion, a real phone.
 
 ## v1.94.0 — Haleakalā: the Pittsburgh treatment (branch `treat-haleakala-test`, PR #336, 24 Dec)
 
