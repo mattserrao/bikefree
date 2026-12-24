@@ -40,7 +40,7 @@
   "buildings": {"reachM": 6000, "chunkM": 3000},
   "buildingKit": {"detailM": 120, "dressingM": 70, "chunkM": 700, "detailBudgetMs": 2, "lowKeepM": 220, "reachM": 5000, "detailReachM": 400, "styles": [{"preset": "lariana"}]},
   "cables": {"lifts": false, "power": false, "reachM": 4000},
-  "life": {"kit": "wildlife", "name": "Triangolo Lariano", "ravens": 5, "eagles": 1, "moments": [{"kind": "cow", "atM": 10250, "count": 3, "where": "valley", "lateralM": [14, 28], "spacingM": 12}], "cows": [{"atM": 12000, "radiusM": 220, "count": 6, "lateralM": 90}], "movers": [{"kind": "boats", "kit": "mv_sailboat", "label": "sails on the Lario", "center": {"atM": 2200, "side": -1, "lateralM": 600}, "count": 4, "r": [150, 420], "when": "day"}]},
+  "life": {"kit": "wildlife", "name": "Triangolo Lariano", "ravens": 5, "eagles": 0, "moments": [{"kind": "cow", "atM": 10250, "count": 3, "where": "valley", "lateralM": [14, 28], "spacingM": 12}], "cows": [{"atM": 12000, "radiusM": 220, "count": 6, "lateralM": 90}], "movers": [{"kind": "boats", "kit": "mv_sailboat", "label": "sails on the Lario", "center": {"atM": 2200, "side": -1, "lateralM": 600}, "count": 4, "r": [150, 420], "when": "day"}]},
   "groundMesh": {"fineCells": 48},
   "switchbacks": true,
   "reflectorPosts": false,
@@ -70,9 +70,9 @@
   "placeReachM": {"gh_secco_muretto": 460, "gh_giardino_muretto": 460, "gh_siepe_muretto": 420, "gh_cancello_muretto": 460, "gh_pilastro": 420, "gh_lampione": 420, "gh_sagrato": 700, "gh_castagne": 260, "gh_bici": 260, "gh_barca": 260, "gh_legna": 260, "it_vaso": 260, "it_tavolini": 260, "it_utilitaria": 260, "it_fontana": 260, "it_edicola": 260, "it_ape": 260, "it_panchina": 260, "it_gozzo": 260, "it_vespa": 260, "it_ciclista": 260},
   "treeTileM": 1400,
   "leafStorm": {"zones": [{"fromM": 5650, "toM": 6470, "k": 0.1}, {"fromM": 6430, "toM": 7160, "k": 1}, {"fromM": 7100, "toM": 8650, "k": 0.1}, {"fromM": 11850, "toM": 12700, "k": 0.07}], "carpet": [{"fromM": 5700, "toM": 6420, "perM": 14}, {"fromM": 6420, "toM": 7380, "perM": 38}, {"fromM": 7380, "toM": 8640, "perM": 16}, {"fromM": 11900, "toM": 12700, "perM": 14}], "count": 7500, "windDeg": 236, "windMps": 8},
+  "scrub": {"stones": 0},
   "viewLanes": [{"fromM": 1420, "toM": 2000, "widthM": 60}, {"fromM": 3225, "toM": 3560, "widthM": 60}, {"fromM": 9720, "toM": 9960, "widthM": 70}, {"fromM": 10120, "toM": 10560, "widthM": 150}, {"fromM": 12180, "toM": 12380, "widthM": 90}],
   "rocks": {"kind": "bedded", "amount": 0.8, "sizeM": 9, "veg": 0.7, "crags": 0.6},
   "glances": [{"name": "The villages across the lake", "fromM": 560, "toM": 960, "lat": 45.98, "lon": 9.205, "topM": 420, "maxDeg": 26, "backM": 4, "wideDeg": 5, "easeM": 80}, {"name": "Bellagio’s lake", "fromM": 1980, "toM": 2300, "lat": 45.99, "lon": 9.231, "topM": 380, "maxDeg": 18, "backM": 4, "wideDeg": 5, "easeM": 80}, {"name": "The Grigne", "fromM": 10160, "toM": 10520, "lat": 45.955, "lon": 9.387, "topM": 2400, "maxDeg": 34, "backM": 4, "wideDeg": 5, "easeM": 80}, {"name": "Madonna del Ghisallo", "fromM": 13130, "toM": 13330, "lat": 45.924442, "lon": 9.268243, "topM": 775, "maxDeg": 16, "backM": 4, "wideDeg": 5, "easeM": 80}],
-  "scrub": {"kinds": {"bracken": 3, "bush": 2, "tussock": 2}, "perHa": 150, "stones": 0.3, "tufts": 0.9, "tuftTint": [0.56, 0.78, 0.3], "edge": {"bush": 3, "sapling": 2, "bracken": 3}},
   "relief": {"amount": 0.9, "drama": 0.25, "sharpen": 0.9, "gullyM": 420, "depth": 0.2}
 }
