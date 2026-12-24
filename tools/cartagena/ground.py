@@ -9,7 +9,7 @@ from sea_slope import Way, ease
 from citylib.grid_edit import Grid
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); NOTE = 'tools/cartagena/ground.py'
 BEACH = (6775, 9235, 1, 66)      # from, to, side, the shore's distance from the road
-WALLS = [(3735, 4560, -1), (10215, 11205, 1)]
+WALLS = [(3735, 4560, -1), (10203, 11214, 1)]
 BOULDERS = (12690, 14590, -1)
 
 

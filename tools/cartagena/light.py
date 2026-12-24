@@ -14,6 +14,7 @@ def apply(S, api):
         if abs(l) < 62 and (last is None or math.hypot(x - last[0], z - last[1]) > 34): last = (x, z); CB['lightSpots'].append(spot(s, l - math.copysign(5, l), 26, .8))
     S['finishView'] = {**S['finishView'], 'pitchDeg': 5, 'liftM': 6}
     CB['lightSpots'] += [spot(16719, 40, 30, .9), spot(16690, 34, 30, .8), spot(16730, 20, 30, .8)]
+    for q in S['raceDay']['crowd']: q['perM'] = {1.5: 1.05, 1.0: .75}.get(q['perM'], q['perM'])      # (the same rows, a little looser: they were the heaviest thing at the start and the finish)
     S['fireworks'] = {'atM': 16660, 'side': 'right', 'lat': 60, 'reachM': 260, 'seconds': 28}; S['noGantryM'] = [1071, 5363]
     S['description'] = ('The last stage, one lap into the sunset. Out from the Clock Tower and round the foot of San Felipe, past the villas and yachts of Manga, and through Getsemaní under its flags and umbrellas. Then the long flat blast down the beach at Bocagrande with the sun going into the sea, round El Laguito, '
                         'and home under the sea wall as the lamps come on. Balconies and bougainvillea close enough to touch, past the cathedral, and sprint for the square behind the clock.')

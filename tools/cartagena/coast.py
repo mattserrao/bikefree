@@ -3,7 +3,7 @@ from cartagena.road import at, kerb, walk
 from old_town import cut
 
 SEA = 0.0
-WALLS = [(3737, 4558, -1), (10217, 11203, 1)]
+WALLS = [(3737, 4558, -1), (10205, 11213, 1)]
 ROCKS = (12675, 14590)
 # the beach by turns: tents and people, then open sand, so that the sea is always in view past the next gap
 CAMPS = [(6830, 6900), (7000, 7075), (7190, 7270), (7360, 7440), (7560, 7640), (7730, 7800), (7900, 7970), (8110, 8180), (8290, 8370), (8480, 8550), (8650, 8730), (8830, 8900), (9010, 9080), (9150, 9205)]

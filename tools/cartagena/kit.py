@@ -185,10 +185,10 @@ def lump(m, x, y, z, r, col, far, sy=.8, rough=.22):      # a rounded clump of l
     for j in range(n):
         for i in range(s): a, b, c, d = j * s + i, j * s + (i + 1) % s, (j + 1) * s + i, (j + 1) * s + (i + 1) % s; I += [a, b, c, b, d, c]
     V = np.array(V); N = V / (np.linalg.norm(V, axis=1)[:, None] + 1e-9); m.add(V + [x, y, z], N, np.array(C), I)
-def bougain(m, x, y, z, w, h, d, far, col, n=14):      # bracts in clumps along the top of a wall, hanging lower here and there, green behind
+def bougain(m, x, y, z, w, h, d, far, col, n=14, k=1):      # bracts in clumps along the top of a wall, hanging lower here and there, green behind
     R = m.R; n = n if not far else max(3, n // 2)
     for i in range(n):
-        t = (i + .5) / n * 2 - 1; hang = R.random() ** 1.6; r = R.uniform(.10, .17) * (1 if not far else 1.7); lump(m, x + t * w / 2 + R.uniform(-.1, .1), y - r * .6 - h * hang * (1 - .5 * abs(t)), z + R.uniform(-.5, .5) * d, r, LEAF if i % 4 == 3 else tint(col, R.uniform(.85, 1.15)), far)
+        t = (i + .5) / n * 2 - 1; hang = R.random() ** 1.6; r = k * R.uniform(.10, .17) * (1 if not far else 1.7); lump(m, x + t * w / 2 + R.uniform(-.1, .1), y - r * .6 - h * hang * (1 - .5 * abs(t)), z + R.uniform(-.5, .5) * d, r, LEAF if i % 4 == 3 else tint(col, R.uniform(.85, 1.15)), far)
 def verja(k):      # 4 m of a villa's garden wall: plaster and piers, iron between, a bush over it
     def f(far):
         m = M(60 + k); c = ['#f1e7d4', '#e6c48a', '#f3ecdc'][k]; m.box(0, 0, 0, 4.04, .85, .26, c); m.box(0, .85, 0, 4.04, .10, .36, tint(c, 1.08)); m.box(-2, 0, 0, .46, 2.15, .46, c); m.box(-2, 2.15, 0, .6, .12, .6, tint(c, 1.08)); m.ball(-2, 2.42, 0, .19, tint(c, 1.08), 7)
@@ -302,7 +302,7 @@ for k in range(3): thing(f'ct_arbusto{k}', 200, .6)(arbusto(k))
 def canon(far):      # an iron gun on its stone bed
     m = M(104); s = 10 if not far else 6; m.box(0, 0, .2, 1.1, .5, 1.9, '#c2b294'); m.lathe(0, .82, 1.15, [(.05, 0), (.30, .06), (.27, .6), (.24, 1.0), (.19, 2.4), (.24, 2.5), (.23, 2.6), (.12, 2.58)], s, '#2a2d2e', axis=(0, .06, -1)); [m.box(0, .5, z, .7, .16, .24, '#a99a7e') for z in (-.4, .8)]; return m
 @thing('ct_vid', 170, 0)
-def vid(far): m = M(95); bougain(m, 0, 5.6, -.1, 2.6, 4.6, .4, far, '#c8307c', 60); return m
+def vid(far): m = M(95); bougain(m, 0, 5.6, -.1, 2.6, 4.6, .4, far, '#c8307c', 90, 2.1); return m
 @thing('ct_zapatos', 330, .6)
 def zapatos(far):      # the old boots, bronze, taller than a man: a pair, one lying
     m = M(96); s = 12 if not far else 7; B, D = '#6f5a3a', '#4f4029'; m.lathe(0, 0, 0, [(4.6, 0), (4.6, .3), (4.2, .45), (.01, .46)], s * 2, '#c9bfa9')

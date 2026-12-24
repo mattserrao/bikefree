@@ -37,7 +37,7 @@ ST = [
     (12610.2, 12665, 4.4, 2.6, 'lawn', 4.4, 2.6, 'lawn'),
     (12665, 14600, 4.6, 4.4, 'none', 4.6, 3.0, 'lawn'),           # Santander, between the sea and the wall
     (14600, 15314, 4.4, 3.2, 'lawn', 4.4, 3.2, 'lawn'),
-    (16608, 16999, 4.0, 5.0, 'stone', 4.0, 5.0, 'stone'),         # Plaza de los Coches
+    (16608, 16682, 4.0, 5.0, 'stone', 4.0, 5.0, 'stone'),         # Plaza de los Coches (the ride turns back on itself at its end: nothing is laid by the metres there)
 ]
 SKIP = {1, 5109.6, 5670.2, 9258.5, 9319.6, 9382.7, 9915.5, 10245.1, 10657.1, 11213.1, 11346.6, 11445.6, 12745.6, 12828.2, 14640.0, 14777.6, 14892.9, 15071.8}      # (a street's other end, one that runs beside the lap, or a slip road)
 CROSS = [330, 980, 1440, 2330, 2860, 3340, 3735, 4560, 5880, 6130, 7160, 7620, 8200, 8850, 9250, 9480, 9930, 10190, 10700, 11230, 11680, 12140, 13280, 14100, 15110]
@@ -56,10 +56,10 @@ def apply(S, api):
         if sd > 0 and (7065 < s < 9235 or 10205 < s < 11215) or sd < 0 and (3725 < s < 4565 or 12665 < s < 14600): continue      # (water there)
         seen.append((s, sd)); streets.append({'s': s, 'side': sd, 'name': q['name'], 'hw': min(q['hw'], 5.2), 'L': q['L'], 'way': q['way'], 'cars': 0 if s < 1000 or s > 14600 else 1, **({'one': 1} if q['one'] else {})})
     sett = lambda a, b: {'fromM': a, 'toM': b, 'surface': 'cobble', 'tone': 1.08, 'warm': 0, 'edges': False, 'centre': 0}; tar = lambda a, b: {'fromM': a, 'toM': b, 'surface': 'fresh', 'tone': 1.15, 'warm': 0, 'edges': False, 'centre': 0}
-    S['road'].update(one=1, summer=1, sett=[.15, .105], arch=0, wear=1.12, damp=[[0, .1], [9000, .12], [12600, .3], [14800, .5], [END, .55]], surface='fresh', zones=[tar(0, 5087), sett(5087, 5821), tar(5821, 15314), sett(15314, END)]); S['road'].pop('tint', None)      # (the lanes of Getsemaní and the walled town in setts)
+    S['road'].update(one=1, summer=1, sett=[.15, .105], arch=0, wear=1.12, damp=[[0, .1], [9000, .12], [12600, .3], [14800, .5], [END, .55]], surface='fresh', zones=[sett(0, 60), tar(60, 5087), sett(5087, 5821), tar(5821, 15314), sett(15314, END)]); S['road'].pop('tint', None)      # (the lanes of Getsemaní and the walled town in setts)
     L = [{'fromM': a, 'toM': b, 'lat': 0, 'on': 3, 'every': 9, 'w': .13} for a, b in ((96, 490), (598, 2285), (2300, 3720), (3730, 5080), (5826, 5955), (6060, 6650), (6770, 9230), (9240, 12535), (12670, 15310))]
     S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'chunkM': 640, 'asphalt': '#7a7772', 'walk': '#bfb09a', 'kerb': '#d8cfbd', 'stone': '#b9a88e', 'lawn': '#6f8f45', 'gravel': '#d8c090', 'junctions': [], 'crossings': CROSS, 'streets': streets, 'lines': L, 'noPaint': [[5080, 5830], [15300, END]],
-                   'stretches': [{'fromM': a, 'toM': min(b, END), 'left': l, 'walkL': wl, 'beyondL': bl, 'right': r, 'walkR': wr, 'beyondR': br} for a, b, l, wl, bl, r, wr, br in ST], 'stops': [494, 594, 5087, 5821, 6695.8, 6704.5, 6710.8, 6721.9, 12584.2, 12595.1, 12601.3, 12610.2, 15314, 16608], 'sills': [5087, 5821, 15314]}
+                   'stretches': [{'fromM': a, 'toM': min(b, END), 'left': l, 'walkL': wl, 'beyondL': bl, 'right': r, 'walkR': wr, 'beyondR': br} for a, b, l, wl, bl, r, wr, br in ST], 'stops': [0, 494, 594, 5087, 5821, 6695.8, 6704.5, 6710.8, 6721.9, 12584.2, 12595.1, 12601.3, 12610.2, 15314, 16608, 16682, END], 'sills': [5087, 5821, 15314]}
     sand = lambda a, b, r: {'fromM': a, 'toM': b, 'reachM': r, 'color': '#dcc79c', 'pattern': 'plain', 'cellM': 5}; plaza = lambda a, b, r, c: {'fromM': a, 'toM': b, 'reachM': r, 'color': c, 'pattern': 'slab', 'cellM': 4}
     green = lambda a, b: {'fromM': a, 'toM': b, 'reachM': 40, 'color': '#6f8f45', 'pattern': 'lawn', 'cellM': 5}
     S['paving'] = [plaza(0, 60, 60, '#b8a68c'), plaza(5100, 5815, 26, '#a89680'), plaza(5930, 6180, 60, '#b8a68c'), green(6655, 6775), green(12530, 12670), sand(6775, 9240, 78), plaza(15320, 16570, 30, '#ac9a82'), plaza(16570, END, 48, '#b4a288')]
