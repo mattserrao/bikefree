@@ -4149,7 +4149,7 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.93.0 — Grossglockner: the Pittsburgh treatment (branch `treat-glockner-test`, PR #337, 24 Dec)
+## v1.95.0 — Grossglockner: the Pittsburgh treatment (branch `treat-glockner-test`, PR #337, 24 Dec)
 
 From a shaded valley up into bright snow. The route's own parts are in `tools/glockner/`; the ride itself is not changed.
 
@@ -4158,6 +4158,28 @@ From a shaded valley up into bright snow. The route's own parts are in `tools/gl
 - [x] All 14 bends numbered, each with something of its own; the Grossglockner raised above the ridge, in view for 29 % of the ride
 - [x] For any route, off unless asked: `mountainRoad.snowWalls`, `snowPlume`, `sunK` in a route's far land; `tools/road_rows.mjs` (the road in true metres)
 - [ ] Left: km 3–6 is the plainest stretch, km 14.5–15.5 bare pasture, plain gallery ends. Not checked: frame rate, motion, a real phone
+
+## v1.94.0 — Haleakalā: the Pittsburgh treatment (branch `treat-haleakala-test`, PR #336, 24 Dec)
+
+Grey cloud at the park gate, out of it into the sunrise, and the coloured crater as the reward at the summit. Review agent 18/30 before its fixes, own score 25/30 after them.
+
+- **The crater** is deeper and wider than life, with large cinder cones painted from above; the rim is open in three places (km 11.5, 15.0–16.3, 17.1) and the crater fills the finish view.
+- **Lower slopes:** a eucalyptus grove, ranch walls, fences and riders, a young flow of black lava (km 3.7–4.8), ribs of old rock, then red cinder with silverswords.
+- **Set pieces:** a river of cloud pouring into the crater, and the rider's shadow in a rainbow ring on the cloud (km 12.6–13.0). Rain no longer turns the banks white.
+- Own parts in `tools/haleakala/`. Teide, Masca and Timanfaya are built from the old scene, kept in `tools/haleakala/template.json`.
+- New, off unless asked: `landPaint`, `cloudFall`, `glory` (rows in `TOOLBOX.md`); the `mamanetree`.
+- Heaviest place on High with shadows: 2.40 → 1.89 M triangles, at most 154 draws. Not checked: frame rate, motion, a real phone.
+
+## v1.93.0 — Shimanami Kaidō: the Pittsburgh treatment (branch `treat-shimanami-test`, PR #339, 24 Dec)
+
+A clear April morning, island to island over the great bridges, then into a castle town. Review agent 19/30 before its fixes, own score 24/30 after them.
+
+- **Imabari** is a castle town: a gate over the road (km 25.15), tiled wooden and plaster houses, small shops, kerbs and side streets, a street of temples; modern blocks stand behind. The beach sand is gone.
+- **The castle**, about 1.5 times life size on its stone terrace behind a calm moat, stands in view from the last straight to the finish. A petal storm blows there.
+- **The bridges** are seen far (km 15.6), near and from above, with a great whirlpool in the strait below (km 19.4).
+- **The islands** have citrus terraces, fishing villages, rape in flower, pines and bamboo; the cherry blossom stays. The turf slabs and chalet roofs are gone.
+- New, off unless asked: `stillWater` (calm water), `tideRace` (whirlpools), `pavedTown` (town ground paved inside circles, grass outside), cherry kinds `someiyoshino` and `yamahana`. Parts in `tools/shimanami/`, models `models/shimanami/street.json`.
+- Km 14.0 on High with shadows: 372 → 246 draws; heaviest place measured 250. Not checked: frame rate, motion, a real phone.
 
 ## v1.92.0 — Chapman's Peak: the Pittsburgh treatment (branch `treat-chapmans-test`, 24 Dec)
 
