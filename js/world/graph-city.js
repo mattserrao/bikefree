@@ -122,12 +122,7 @@ const KIT_CFG = { detailM: 150, dressingM: 80, detailReachM: 550,
 const OUTWEST_STYLES = [{ preset: 'kanab-pueblo', kinds: ['house', 'village-house'], share: .5 }, { preset: 'kanab-adobe-ranch', kinds: ['barn', 'shed'], share: .2 },
   { preset: 'kanab-pioneer', kinds: ['village-house'] }, { preset: 'kanab-barn', kinds: ['barn', 'shed', 'farmhouse-ny'] },
   { preset: 'kanab-western', kinds: ['house', 'rowhouse'] }];
-export const KIT_STYLES = { cny: [{ preset: 'cny-village', kinds: ['village-house'] }, { preset: 'cny-farmhouse', kinds: ['farmhouse-ny', 'barn', 'shed'] },
-  { preset: 'cny-suburban', kinds: ['house', 'rowhouse'] }],
-  // SKAN: the same upstate styles; its houses are sorted at load (_addSector: a house by a barn is a farmhouse, one
-  // among many close neighbours a village house)
-  skan: [{ preset: 'cny-village', kinds: ['village-house'] }, { preset: 'cny-farmhouse', kinds: ['farmhouse-ny', 'barn', 'shed'] },
-    { preset: 'cny-suburban', kinds: ['house', 'rowhouse'] }],
+export const KIT_STYLES = {
   // Out West's Kanab (user, 26 Nov: "restyle", mixed and true to Kanab): ranch homes in stucco, brick and the odd
   // sandstone or siding; the pioneer brick and sandstone houses of the old town centre; pole barns in metal
   outwest: OUTWEST_STYLES };
