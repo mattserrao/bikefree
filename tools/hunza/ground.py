@@ -8,7 +8,7 @@ import numpy as np
 from scipy import ndimage
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from citylib.grid_edit import Grid
-from hunza import Road, cones
+from hunza import Road, cones, rivers
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); PATH = os.path.join(ROOT, 'routes/scenes/hunza-terrain.grid.bin.gz'); FAR = os.path.join(ROOT, 'routes/scenes/hunza-far.json'); NOTE = 'tools/hunza/ground.py'
 S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 W = Road()
@@ -16,11 +16,11 @@ W = Road()
 EYES = [(24900, 8, 34), (25500, 8, 36), (26300, 14, 42), (27200, 22, 46), (28400, 342, 44), (29000, 345, 46), (29460, 350, 52)]
 RISE = ([0, 900, 2300, 3300, 4600, 7000, 14000], [.4, .8, 1.6, 3.6, 7.0, 9.5, 11.])      # (how high the land may stand there, in degrees over the rider, by its distance)
 FALLS = [dict(a=40, b=3440, side=-1, r0=7.5, drop=.7, fall=.46, floor=2415.5, reach=330),      # the lake's bank
-         dict(a=12060, b=12500, side=1, r0=9, drop=.6, fall=.52, floor=2347, reach=300),       # the gorge under the rope bridge
+         dict(a=12060, b=12500, side=1, r0=9, drop=.6, fall=.52, floor=2411.6, reach=300),       # the gorge under the rope bridge
          dict(a=11650, b=12120, side=1, r0=10, drop=.4, fall=.05, floor=2400, reach=420)]      # the knolls before it
-BENCHES = [(8004, 8985, sd, 4.4, 27, .12, 15) for sd in (-1, 1)]      # Gulmit's street
+BENCHES = [(8004, 8985, sd, 4.4, 27, .12, 15) for sd in (-1, 1)] + [(12438, 12466, 1, 4.6, 24, -.25, 7)]      # Gulmit's street; the place before the rope bridge
 MORAINE = [(14700, 21300, 1.), (23300, 24700, .5)]
-FLATS = [(26850, 29470, 1, 8, 900, 1.6, .020), (27400, 29470, -1, 8, 260, .8, .012)]      # (from, to, side, from, reach, how far under the road, and by the metre out)
+FLATS = [(26850, 29470, 1, 8, 640, 1.2, .25), (27400, 29470, -1, 8, 260, .8, .012)]      # (from, to, side, from, reach, how far under the road, and by the metre out): never below the river's gravel
 
 
 def noise(x, y, cell, seed):
@@ -53,9 +53,29 @@ def shape(h, la, lo, down):
         k = S(a - 30, a + 10, m) * S(b + 30, b - 10, m) * S(r1 + soft, r1, r) * S(r0 - 2.5, r0, r) * (side == sd); out = out + (road + up - out) * k
     for a, b, w in MORAINE:
         k = w * S(a - 200, a + 300, m) * S(b + 200, b - 300, m) * S(13, 60, r) * S(1300, 700, r); wx, wy = x + 40 * noise(x, y, 300, 5), y + 40 * noise(x, y, 300, 6); out = out + k * (5.5 * np.maximum(0, noise(wx / 1.7, wy, 74, 1) + .15) ** 1.2 + 2.6 * noise(wx, wy, 33, 2) - 1.) * S(13, 90, r)
+    ex, ey = W.pos(29470); hd = math.radians(W.head(29440)); beyond = S(-60, 60, (x - ex) * math.sin(hd) + (y - ey) * math.cos(hd)) * (np.hypot(x - ex, y - ey) < 3000)
     for a, b, sd, r0, reach, drop, fall in FLATS:
-        k = S(a - 60, a + 160, m) * S(b + 60, b, m) * S(reach + 160, reach, r) * S(r0 - 2, r0 + 5, r) * (side == sd); plane = road - drop * S(r0, r0 + 22, r) - fall * np.maximum(r - r0, 0) + 1.1 * noise(x, y, 61, 7) * S(20, 70, r) + .5 * noise(x, y, 19, 8) * S(14, 40, r); out = out + (np.clip(out, plane - 1.2, plane) - out) * k
+        k = (1 - beyond) * S(a - 60, a + 160, m) * S(b + 60, b, m) * S(reach + 160, reach, r) * S(r0 - 2, r0 + 5, r) * (side == sd); plane = np.maximum(road - drop * S(r0, r0 + 22, r) - fall * np.maximum(r - r0, 0), rivers.near(rivers.BRAID, x, y)[2] + 1.5 if sd > 0 else 0) + 1.1 * noise(x, y, 61, 7) * S(20, 70, r) + .5 * noise(x, y, 19, 8) * S(14, 40, r); out = out + (np.clip(out, plane - 1.2, plane) - out) * k
+    # before the finish the land falls away to the river, ahead as well as to the right
+    d = np.hypot(x - ex, y - ey); of, al, lv = rivers.near(rivers.BRAID, x, y)
+    k = beyond * S(1500, 1100, d) * S(9, 60, r); plane = np.maximum(W.ele(29470) - .4 - .060 * np.maximum(r - 8, 0), np.where(np.abs(of) < 900, lv, 2508) + 1.6) + 1.1 * noise(x, y, 61, 7) * S(20, 90, r); out = out + (np.minimum(out, plane) - out) * k
+    # the river's gravel and its braids
+    a = np.abs(of); bed = lv + 1.0 + .55 * noise(x, y, 37, 11) + .25 * noise(x, y, 11, 12); k = S(9, 26, r); out = out + (np.minimum(out, bed + np.maximum(0, a - 125) * .24) - out) * k; out = np.where((a < 135) & (r > 26), np.maximum(out, bed - .3), out)
+    for o, w in rivers.braids(al): e = np.abs(of - o); out = np.where((a < 1e5) & (r > 22), np.minimum(out, lv - 2.2 + 3.4 * S(w * .72, w * 1.25, e) + np.maximum(0, e - w * 1.25) * 9), out)
+    # a ledge in the cliff for the bridge's far end
+    from hunza.sights import bridge_ends; (_, (bx, by), top) = bridge_ends(W); e = np.hypot(x - bx, y - by); out = out + (top - .6 - out) * S(26, 11, e)
+    # the lake's upper arm under the rope bridge: its bed, and no land lower than its water near by
+    of, al, lv = rivers.near(rivers.ARM, x, y); a = np.abs(of); k = S(12, 40, r); out = np.where((a < 420) & (r > 12), np.maximum(out, lv + 1.2 + .4 * noise(x, y, 23, 4)), out); cut = lv - 2.6 + 3.8 * S(48, 66, a) + np.maximum(0, a - 66) * .9; out = out + (np.minimum(out, cut) - out) * k * (a < 240)
     return out
+
+
+_G = {}
+def ground_at(x, y):
+    """the baked ground's height at a place (metres east and north), the fine grid where there is one"""
+    if not _G:
+        G = _G['g'] = Grid(PATH); F = G.H['fine']; _G['at'] = {b: k for k, b in enumerate(F['blocks'])}
+    G = _G['g']; H, F = G.H, G.H['fine']; la, lo = W.ll(x, y); j = (H['north'] - la) / (H['north'] - H['south']) * (F['ny'] - 1); i = (lo - H['west']) / (H['east'] - H['west']) * (F['nx'] - 1); B = F['block']; k = _G['at'].get(int(j) // B * F['bnx'] + int(i) // B)
+    a, y0, x0 = (G.fine[k], j % B, i % B) if k is not None else (G.coarse, j / H['coarse']['step'], i / H['coarse']['step']); return float(ndimage.map_coordinates(a, [[y0], [x0]], order=1, mode='nearest')[0])
 
 
 def main():

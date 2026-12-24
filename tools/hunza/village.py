@@ -47,3 +47,5 @@ def apply(S, api):
     S['viewLanes'] += [{'fromM': 7995, 'toM': 9000, 'widthM': 18}]
     S['paving'] = [q for q in S['paving'] if not 8000 < q['fromM'] < 9000] + [api['pave'](8000, 8990, 8.6, '#a89b87', 'plain')]
     S['poles']['gaps'] = [[8040, 9010], [12060, 12700]] if 'gaps' not in S['poles'] else S['poles']['gaps']
+    # stubble and hay between dry-stone walls: in October nothing is green
+    for f in S['homes']['fields']: f['asset'] = ['fm_muro', 'fm_pagliaio']; f['crop'] = 0

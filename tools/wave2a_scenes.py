@@ -82,7 +82,7 @@ def hunza():
     # [hunza treatment, 24 Dec 2026] each part of the ride has a file of its own (tools/hunza/<part>.py: apply(S, api)); its models: tools/hunza/kit.py, its ground: tools/hunza/ground.py
     import importlib; from hunza import Road; S['kits'].append('models/hunza/hunza.json'); api = dict(END=END, FIN=FIN, put=put, pinned=pinned, row=row, things=things, pave=pave, crowd=crowd, boards=boards, PK=PK, W=Road(), R=random.Random(524))
     S['roadKit'] = {'kit': 'models/hunza/street.json', 'items': []}; S['places']['none'] = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hunza/none.json')))
-    for part in ('sights', 'village'): importlib.import_module(f'hunza.{part}').apply(S, api)
+    for part in ('sights', 'village', 'land'): importlib.import_module(f'hunza.{part}').apply(S, api)
     return S
 
 
