@@ -270,6 +270,7 @@
    "easeM": 42
   }
  ],
+ "hanoi": [{"name": "Turtle Tower", "fromM": 50, "toM": 150, "lat": 21.0307651, "lon": 105.8523138, "topM": 20, "maxDeg": 26, "backM": 3, "easeM": 40}, {"name": "Trấn Quốc pagoda", "fromM": 2760, "toM": 3040, "lat": 21.0481446, "lon": 105.8368309, "topM": 40, "maxDeg": 30, "backM": 5, "easeM": 80, "wideDeg": 6}, {"name": "West Lake", "fromM": 13380, "toM": 13900, "lat": 21.0459058, "lon": 105.8195462, "topM": 6, "maxDeg": 20, "backM": 3, "easeM": 80}, {"name": "Flag tower", "fromM": 17100, "toM": 17185, "lat": 21.0404756, "lon": 105.8413421, "topM": 40, "maxDeg": 20, "backM": 3, "easeM": 40, "wideDeg": 6}],
  "hetchhetchy": [
   {
    "name": "Wapama Falls",
@@ -848,6 +849,21 @@
    "clearM": 110,
    "wideDeg": 5,
    "easeM": 90
+  }
+ ],
+ "silverton": [
+  {
+   "name": "The Mundi Mundi plain",
+   "fromM": 29540,
+   "toM": 29860,
+   "lat": -31.849,
+   "lon": 141.19104,
+   "topM": 175,
+   "maxDeg": 34,
+   "backM": 5,
+   "clearM": 300,
+   "wideDeg": 9,
+   "easeM": 80
   }
  ],
  "songkul": [
