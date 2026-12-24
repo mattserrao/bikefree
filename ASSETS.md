@@ -2187,7 +2187,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `fc_wombat` | falls/bush.json | 948 / 488 / 364 | falls |
 | `vl_hop` | flanders/kit.json | 1788 / 1014 / 318 | flanders |
 | `vl_molen` | flanders/kit.json | 1534 / 990 / 346 | flanders |
-| `vl_podium` | flanders/kit.json | 1804 / 1062 / 644 | flanders |
+| `vl_podium` | flanders/kit.json | 1603 / 966 / 584 | flanders |
 | `vl_reuzenfiets` | flanders/kit.json | 1066 / 902 / 638 | flanders |
 | `vl_stadhuis` | flanders/kit.json | 8631 / 5880 / 2150 | flanders |
 | `vl_trekpaard` | flanders/kit.json | 1988 / 1514 / 1364 | flanders |

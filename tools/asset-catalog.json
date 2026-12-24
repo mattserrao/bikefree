@@ -14844,9 +14844,9 @@
    "kit": "models/flanders/kit.json",
    "kind": "other",
    "lods": [
-    1804,
-    1062,
-    644
+    1603,
+    966,
+    584
    ],
    "format": "bikefree-scenery-1",
    "users": [
