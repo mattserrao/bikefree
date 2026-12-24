@@ -4149,6 +4149,21 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.78.0 — Lofoten, the Pittsburgh treatment (branch `treat-lofoten-test`, 24 Dec)
+
+Owner: an aurora surge at Hamnøy, Hamnøy bigger and closer with a taller peak behind, all four galleries open, orcas, an arctic fox, aurora photographers and skiers with headlamps. Accepted 24 Dec.
+
+- [x] Winter on everything: snow on every roof, ploughed banks, soft snow over the road's edge, warm clothes; no hedges, turf roofs or sheep. Lit windows through Hamnøy and Reine. The floating cabin at km 5.0 stands on the shore.
+- [x] The galleries at km 16.0–17.6 are open to the sea. Rock steps with frozen water, avalanche fences, about 40 plain map blocks gone, no "MÅL" arch at km 23.2, no camera turns at Olstind and Reinebringen (they missed the peaks). All in `tools/lofoten/`, `models/lofoten/`.
+- [x] Off unless a scene asks: `mountainRoad.tunnels[].open`, `mountainRoad.ploughed`, `seaPods`, `slopeLights`, `homes.snow`/`lit`/`without`/`core`, `buildingKit.litShare`; in routes.js `road.snowy`, `ground.snowy`, `look.aurora`.
+- [ ] Left: open sea and no peak ahead at km 24.6, km 0.9–2 is quiet, km 24.9 is exactly at the limit of 300 draws. Never checked: real frame rate, motion, a real phone. Review 20/30 before its fixes, self-scored 26/30 after.
+
+## v1.77.0 — Ghisallo, the Pittsburgh treatment (branch `treat-ghisallo-test`, 24 Dec)
+- [x] An October afternoon in low gold sun with mist on the lake: a wooded far shore with villages and bell towers, streets that close in at km 3.1 and stay narrow to km 4.6, a storm of leaves through the hairpins (km 6.4–7.2), the chapel at the finish with the lake behind it
+- [x] Faults gone: the bare far shore, the villa on concrete (km 1.6), empty paving at km 3.5–4.7, the broken wall at km 6.4; walls are laid end to end on the drawn road (`tools/ghisallo/`, `models/ghisallo/`)
+- [x] New, only where a route asks: `leafStorm`, `placeReachM`, `ground.crowns` (`js/engine/far-crowns.js`) and `treesNear` in routes.js, `tools/far_cover.py` (land cover for the far shore)
+- [ ] Left: km 0–1.4 has little close to the road, the terraces at km 12.2 look blocky, shaped ground drifts up to about 15 m along the road from the app's metres near the top. Never checked: real frame rate, motion, a real phone; Light at up to 1.77 M triangles (km 6.7; limit 1.5 M). Review 18/30 before its fixes, self-scored about 25/30 after
+
 ## v1.76.0 — Cerro Castillo, the Pittsburgh treatment (branch `treat-castillo-test`, 24 Dec)
 
 Owner: the castle beside the pass (ten kilometres east of its true place), a cold bright morning with wind at the pass, the leaf storm. Accepted 24 Dec.

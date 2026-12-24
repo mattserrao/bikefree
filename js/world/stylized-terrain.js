@@ -32,6 +32,7 @@ import { drain, due, runSlice } from './toolbox/core/jobs.js';   // [F30] built 
 import { CityScene } from './toolbox/city/city.js';
 import { ArchBridges } from './toolbox/structures/arch-bridges.js';
 import { Petals } from './toolbox/effects/petals.js';   // [japan]
+import { LeafStorm } from './toolbox/effects/leaf-storm.js';   // [ghisallo treatment]
 import { Aurora } from './toolbox/effects/aurora.js';   // [norway]
 import { HighwayTraffic } from './toolbox/life/traffic.js';
 import { CoastLife } from './toolbox/life/coast-life.js';
@@ -528,7 +529,7 @@ export class StylizedTerrain {
       // ([km18 perf, 13 Dec] placeLodM: the scene's LOD distances for its placed models; default kit-place PLACE_LOD_M)
       const surfaces = !!this.surfaceSheet || !!this.config.placeTrim && this.qualityKey !== 'low';   // (the models' surfaces: every country route, and [colombia 2] a scene that asks with placeTrim)
       if (surfaces && !this.surfaceSheet) installTrimSheet(this.renderer, this.qualityKey);
-      this.placed = placeKitAssets(this.routeKits, list, { heightAt: (x, z) => this.landscape.heightAt(x, z), glow: this.config.placeGlow ?? 1, trim: surfaces, ...(this.config.placeLodM ? { lodM: this.config.placeLodM } : {}) });
+      this.placed = placeKitAssets(this.routeKits, list, { heightAt: (x, z) => this.landscape.heightAt(x, z), glow: this.config.placeGlow ?? 1, trim: surfaces, ...(this.config.placeLodM ? { lodM: this.config.placeLodM } : {}), ...(this.config.placeReachM ? { reachM: this.config.placeReachM } : {}) });
       this.placed.group.name = 'Placed models (route kit)';
       // [silverton treatment, 23 Dec 2026] a railway and its train beside the road (toolbox/life/lineside-train.js), a dry creek's sand (toolbox/roadside/dry-creek.js); laidGround: what the engine keeps its land under
       if ((this.config.linesideTrain || this.config.dryCreeks || this.config.groundFlocks || this.config.herdSpots) && this.landscape.frameAt) { const o = { frameAt: (s) => this.landscape.frameAt(s), heightAt: (x, z) => this.landscape.heightAt(x, z), kits: this.routeKits, index: this.index, dist: this.route.dist, low: this.qualityKey === 'low' }; this.lineside = []; if (this.config.dryCreeks) yield { wait: import('./toolbox/roadside/dry-creek.js').then((x) => { this.lineside.push(new x.DryCreeks(this.group, this.config.dryCreeks, o)); }) }; if (this.config.linesideTrain) yield { wait: import('./toolbox/life/lineside-train.js').then((x) => { this.lineside.push(new x.LinesideTrain(this.group, this.config.linesideTrain, o)); }) }; if (this.config.groundFlocks) yield { wait: import('./toolbox/life/ground-flock.js').then((x) => { this.lineside.push(new x.GroundFlocks(this.group, this.config.groundFlocks, o)); }) }; if (this.config.herdSpots) yield { wait: import('./toolbox/life/herd-spots.js').then((x) => { this.lineside.push(new x.HerdSpots(this.group, this.config.herdSpots, { ...o, uTime: this.uniforms.uTime })); }) }; this.laidGround = this.lineside.flatMap((q) => q.laid || []); }
@@ -551,6 +552,7 @@ export class StylizedTerrain {
     if (this.landscape.real) this.bridges = new ArchBridges(this.group, this.landscape, this.uniforms);
     if (this.landscape.real && this.config.bridges?.some((b) => b.style === 'strait')) { let m = null; yield { wait: import('./toolbox/structures/strait-bridges.js').then((x) => { m = x; }) }; this.straitBridges = new m.StraitBridges(this.group, this.landscape, this.uniforms); }   // [japan]
     if (this.config.aurora) { this.aurora = new Aurora(this.group, this.config.aurora); this.aurora.setNight(this._night || 0); }   // [norway]
+    if (this.config.leafStorm) this.leafStorm = new LeafStorm(this.group, this.config.leafStorm, { quality: this.qualityKey, end: this.route.turnS || this.route.total, frameAt: (s, lat) => roadFrame(this.route, this.index, s, lat) });   // [ghisallo treatment]
     if (this.config.petals && this.qualityKey !== 'low') this.petals = new Petals(this.group, this.config.petals, this.qualityKey, this.streetLight);
     // life kit (toolbox/life): wildlife or coast life, by "life.kit" or the landform
     const life = lifeKit(this.config, this.landscape);
@@ -2063,6 +2065,7 @@ export class StylizedTerrain {
     if (this.lineside) for (const q of this.lineside) q.tick?.(dt, this.camera || camera);   // [silverton treatment]
     this.afloat?.tick(dt, (this.camera || camera)?.position);   // [atlantic treatment]
     if (this.petals) { const p = camera?.position || camera, hit = p && this.index.nearest(p.x, p.z, 60); this.petals.tick(dt, camera, hit ? this.route.dist[hit.i] : NaN); }   // [japan]
+    if (this.leafStorm) { const p = camera?.position || camera, hit = p && this.index.nearest(p.x, p.z, 60); this.leafStorm.tick(dt, camera, hit ? this.route.dist[hit.i] : NaN); }   // [ghisallo treatment]
     this.footprints?.step?.();   // [ascenso polish] the building kit's near detail, a slice a frame
     this.furniture?.tick(camera?.position ? camera : { position: camera });
     this.crags?.tick(camera);   // [shared rocks]
@@ -2109,7 +2112,7 @@ export class StylizedTerrain {
     for (const pool of Object.values(this.pools || {})) pool.dispose();
     this.farCards?.dispose();
     this.details?.dispose(); this.verge?.dispose(); this.paving?.dispose(); this.visitors?.dispose();
-    this.farCity?.dispose(); this.andenes?.dispose?.(); this.roadWalls?.dispose(); this.smallBirds?.dispose(); this.straitBridges?.dispose(); this.petals?.dispose(); this.aurora?.dispose();   // [ascenso polish]
+    this.farCity?.dispose(); this.andenes?.dispose?.(); this.roadWalls?.dispose(); this.smallBirds?.dispose(); this.straitBridges?.dispose(); this.petals?.dispose(); this.leafStorm?.dispose(); this.aurora?.dispose();   // [ascenso polish]
     this.city?.dispose(); this.subway?.dispose();
     this.landmarkGeometries.forEach((g) => g.dispose()); this.landmarkGeometries.clear();
     this.surf?.geometry.dispose(); this.surf?.material.dispose(); this.landmarks?.dispose(); this.shoreTexture?.dispose(); this.bridges?.dispose(); this.traffic?.dispose(); this.life?.dispose(); this.herds?.dispose(); this.mapLife?.dispose();
