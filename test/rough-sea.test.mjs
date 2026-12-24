@@ -39,8 +39,8 @@ test('round rocks: closed, as wide as the blocks they stand for', () => { for (c
 
 test('torn water has a shader of its own; the soft one stays as it was', () => { const f = { frameAt: (s) => ({ x: s, z: 0, y: 0, fx: 1, fz: 0 }) }, soft = new SwellBursts(new THREE.Group(), [{ atM: 1, puffs: 4 }], f), torn = new SwellBursts(new THREE.Group(), [{ atM: 1, puffs: 4, form: 'shatter' }], f); assert.equal(soft.mesh.material.customProgramCacheKey(), 'swell-bursts-1'); assert.notEqual(torn.mesh.material.customProgramCacheKey(), 'swell-bursts-1'); });
 
-test('only the Atlantic Road asks for them, every burst is down before its next, nothing afloat lies in the lane', () => {
-  for (const k of ['afloat', 'shoreRocks']) { assert.ok(SCENE_FIELDS[k]); for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => f.endsWith('.json') && f !== 'atlantic.json')) assert.ok(!readFileSync(new URL(`../routes/scenes/${f}`, import.meta.url), 'utf8').includes(`"${k}"`), f); }
+test('only the Atlantic Road asks for them (Lofoten for the shore rocks), every burst is down before its next, nothing afloat lies in the lane', () => {
+  for (const k of ['afloat', 'shoreRocks']) { assert.ok(SCENE_FIELDS[k]); for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => f.endsWith('.json') && f !== 'atlantic.json' && !(k === 'shoreRocks' && f === 'lofoten.json'))) assert.ok(!readFileSync(new URL(`../routes/scenes/${f}`, import.meta.url), 'utf8').includes(`"${k}"`), f); }
   for (const q of S.swellBursts) assert.ok(q.everyS >= 2 * Math.sqrt(2 * q.highM / 7.5) + .6 && Math.abs(q.right) > 9, JSON.stringify(q)); const kit = read('models/atlantic/coast.json').assets; for (const q of S.afloat) if (q.asset) assert.ok(kit[q.asset], q.asset);
 });
 
@@ -53,6 +53,6 @@ test('the guardrail joins only where asked; the road past the finish is kept by 
 test('the soft verge, the quiet names and the herds\' reach are off unless a route asks', () => {
   const src = (f) => readFileSync(new URL('../js/engine/' + f, import.meta.url), 'utf8');
   assert.match(src('ground.js'), /o\.softVerge \?/); assert.match(src('adopt.js'), /own\?\.quiet\?\.test/); assert.match(src('props.js'), /own\?\.herdM/);
-  for (const [k, n] of [['softVerge:', 3], ['quiet:', 1]]) assert.equal(src('routes.js').split(k).length - 1, n, k);      // (softVerge: atlantic, castillo, denali)
+  for (const [k, n] of [['softVerge:', 4], ['quiet:', 1]]) assert.equal(src('routes.js').split(k).length - 1, n, k);      // (softVerge: atlantic, castillo, denali, lavaux)
   assert.deepEqual(src('routes.js').split('\n').filter((l) => l.includes('herdM:')).map((l) => l.trim().split(':')[0]), ['atlantic', 'chicamocha']);      // (the routes that asked)
 });

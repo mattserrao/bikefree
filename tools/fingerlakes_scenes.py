@@ -2,6 +2,7 @@
 """[grid replacements, 24 Dec 2026] The scenes of the routes that take the old grid maps' place (Skaneateles first), a first pass each: road, land, water, light,
 the main sights, chapters. The polish to Pittsburgh's level comes later (claude/pittsburgh-treatment-guide.md).
 
+  eriecanal     Erie Canal         New York, United States   Camillus, the towpath under October maples, Warners, farm hills, the canal over the Nine Mile Creek Aqueduct, the climb through the old forest
   skaneateles   Skaneateles Lake   New York, United States   the village and its pier, the lake road, the climb out of the trees, the ridge, the lake from Bacon Hill
 
 The road comes from the old map's own streets (OpenStreetMap). Models: tools/blender/fingerlakes/fingerlakes.py. Names of races are invented.
@@ -77,5 +78,56 @@ def skaneateles():
     return S
 
 
-SCENES = {'skaneateles': skaneateles}
+def october(S):
+    """The same woods in the second week of October: sugar maples in orange and gold, oaks in russet, hemlocks dark between them (after summer(S))"""
+    S['season'] = 'fall'; V = S['vegetation']; V['cover'] = ['lawnA', 'oldfield', 'oldfield', 'goldenrodA', 'lawnA']; Z = V['zones']; mix = {'amaple': .46, 'aoak': .18, 'tulip': .14, 'ahemlock': .1, 'awalnut': .07, 'sycamore': .05}
+    Z.update(bands=[{'mix': mix, 'wet': {'sycamore': .4, 'amaple': .4, 'ahemlock': .2}}], broadleaf=mix, conifer={'ahemlock': .6, 'amaple': .4}, town={'amaple': .7, 'aoak': .2, 'sycamore': .1})
+    S['suite']['treesNote'] = 'October: sugar and red maple, red and scarlet oak at their peak, hemlock between them'; S['suite']['vergeCards'] = {'density': .25, 'flowers': .02, 'outM': 10, 'tint': ['#8a9a50', '#a39a55', '#7a8c48', '#b0903e']}
+    S['palette'].update(grass='#86964a', meadow='#a59c56', forest='#94702c', canopy='#b0702a', farmland='#b09a58', hay='#c0a45c', shrub='#96702f', turfNeutral=.3)
+
+
+def eriecanal():
+    TOW, OFF, WAR, FARM, HILL, BACK, AQ, PARK, TRAIL = 1910, 5290, 6260, 8000, 10650, 15810, 17130, 18840, 22090; WATER = 124.2
+    S, END, FIN, R = from_template('eriecanal', 'flanders', 'Erie Canal', 'New York, United States',
+        'October in the canal country. Out of Camillus and onto the towpath, straight and quiet, with the old Erie Canal beside you under burning maples. Over the farm hills by Warners, past pumpkins and cut corn, then back to the water: '
+        'the canal crosses Nine Mile Creek on a stone aqueduct, and you cross with it. Past the canal store, and up through the old forest to an open hilltop.', 34002,
+        [sight('The Erie Canal', 43.0640, -76.3185, heightM=4, wideM=400, minDeg=2), sight('The Nine Mile Creek Aqueduct', 43.05899, -76.28567, heightM=9, wideM=52, minDeg=4), sight('The canal store', 43.05250, -76.30290, heightM=9, wideM=18, minDeg=4)], stone='#a8a49a', preview=TOW + 900, paved=6.8)
+    S['kits'] = ['models/fingerlakes/erie.json', 'models/vehicles/style.json', 'models/life/boats.json']; summer(S); october(S)
+    S['sound'] = {'note': 'gravel under the tyres, geese overhead, leaves coming down, a mule bell at the canal park', 'base': {'woods': .34, 'open': .3}}
+    S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'October morning', 'clouds': 'Grey over the canal', 'rain': 'Autumn rain'}}
+    S['timeOfDay'] = 'golden'; S['lighting'] = {'windowM': 6000, 'baked': 'golden', 'shade': [1, .62], 'sun': {'elev': 22, 'az': 138}, 'tune': {'elev': 22, 'az': 138, 'top': '#3a78bc', 'horizon': '#ead9bc', 'sun': '#ffd9a2', 'hemiSky': '#ece8e0', 'hemiGround': '#a08c5e', 'hemiI': 1.6, 'sunI': 3.0, 'exposure': 1.1}}
+    S['atmosphere'].update(fogNearM=4000, fogFarM=50000, airDensity=8e-5, air=.34); S['vista']['haze'] = {'strength': .26, 'rangeM': 12000, 'falloffM': 1200, 'blue': .4}
+    water = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sources', 'eriecanal-water.json'))); canal = {'widthM': 12.5, 'minRoadM': 16, 'roadKeepM': 5, 'levelM': WATER, 'bedM': 1.2, 'color': '#1f2c22', 'bank': False, 'mirror': '#5a4a26', 'leaves': .8}
+    S['streams'] = [{**canal, 'name': 'Erie Canal', 'path': water['west']}, {**canal, 'name': 'Erie Canal, the canal park', 'path': water['mid']}, {**canal, 'name': 'Erie Canal, east', 'path': water['east']}, {'name': 'Nine Mile Creek', 'path': water['creek'], 'widthM': 9, 'bedM': .9, 'minRoadM': 12, 'belowRoadM': 5.5, 'color': '#4f5f4c'}]
+    S['bridges'] = [{'fromM': AQ - 34, 'toM': AQ + 34, 'name': 'Nine Mile Creek'}]
+    S['terrainBuild'].update(lakes=True, mapLakes=True, osmWater=False, minLakeHa=90, padM=8000, fineM=1000, mapLakesSkip=['Finger Lakes']); S['water'] = {'lakeReachM': 14000}
+    S['places'].update(buildingsM=420, trimM=5.0, powerM=0); S['osm'].update(corridorM=1200); S['cables'] = {'lifts': False, 'power': False, 'reachM': 4000}; S['places']['none'] = [[*side_of('eriecanal', PARK + d, 20), 20] for d in (-20, 10, 40)]      # (the canal store stands there)
+    S['roadAlign'] = {'turns': {'minRadiusM': 11, 'maxShiftM': 5, 'marginM': 25}}; S['road']['markings'] = 'us'
+    US_ = {'edges': True, 'centre': 1, 'pavedM': 7, 'patches': .12}; lane = {'surface': 'worn', 'tone': 1.16, 'pavedM': 6.2, 'centre': .8, 'patches': .25, 'edges': False}; tow = {'surface': 'gravel', 'tone': 1.25, 'warm': .16, 'pavedM': 4.2, 'centre': 0, 'patches': 0, 'edges': False}
+    zones(S, (0, 1500, {**US_, 'surface': 'fresh', 'tone': 1.1}), (1500, TOW, lane), (TOW, OFF, tow), (OFF, FARM, {**US_, 'surface': 'worn', 'tone': 1.12}), (FARM, 13980, lane), (13980, BACK, {**US_, 'surface': 'worn', 'tone': 1.12}), (BACK, PARK + 180, tow), (PARK + 180, TRAIL, lane), (TRAIL, END, {**tow, 'warm': .3, 'pavedM': 3.8}))
+    climbs(S, ('Pottery Hill', 9300, 10900), ('Camillus Forest', TRAIL + 700, END - 60))
+    H = [('ne_church', 215, 'left', 24, 0), ('ne_store', 60, 'left', 14, 0), ('ne_store', 90, 'right', 14, 0), ('ne_victorian', 460, 'right', 18, 0), ('ne_colonial', 560, 'left', 20, 0), ('ne_victorian', 1420, 'right', 22, 0), ('ne_store', WAR - 180, 'right', 15, 0), ('ne_church', WAR + 120, 'left', 26, 0)]
+    for m, sd in ((7000, 'left'), (8600, 'right'), (9900, 'left'), (11300, 'right'), (12500, 'left'), (13300, 'right'), (14600, 'left'), (20500, 'right'), (21600, 'left')): H += [('ne_barn', m, sd, 34, 16), ('ne_farmhouse', m + 46, sd, 20, 0), ('fm_silo', m - 22, sd, 47, 0)]
+    for m, sd, n in ((7300, 'right', 6), (8900, 'left', 6), (11600, 'left', 6), (12800, 'right', 5), (14900, 'right', 6), (20800, 'left', 5)): H += [('fm_mais', m + 26 * k, sd, 18 + 25 * j, 0) for k in range(n) for j in range(2)]
+    H += [('fm_rotoballe', m, sd, o, 30) for m, sd, o in ((7800, 'left', 20), (7850, 'left', 33), (9500, 'right', 21), (10300, 'right', 20), (10350, 'right', 34), (12050, 'right', 21), (13700, 'left', 20), (13750, 'left', 33), (21000, 'right', 20), (21050, 'right', 34))] + [('fm_meli', m + 20 * k, sd, 17, 0) for m, sd in ((10950, 'left'), (19900, 'right')) for k in range(5)] + [('fm_trattore', 9000, 'right', 14, 30), ('fm_trattore', 13400, 'left', 15, -20)]
+    S['homes'] = {'set': 'northeast', 'map': [[1500, END]], 'seed': 72, 'place': [{'asset': a, 'atM': m, 'side': sd, 'offM': o, 'turn': t} for a, m, sd, o, t in H]}
+    S['frontRow'] = {'sets': []}; S['poles'] = {'side': 'left', 'spacingM': 48, 'lateralM': 6.8, 'gaps': [[TOW - 60, OFF + 40], [BACK - 40, PARK + 160], [TRAIL - 60, END]]}; S['buildingKit']['styles'] = [{'preset': 'cny-village', 'fromM': 0, 'toM': 1500}, {'preset': 'cny-farmhouse', 'fromM': 1500}]
+    S['rocks'] = {'kind': 'bedded', 'amount': .15, 'crags': 0}; S['scrub'] = {'kinds': {'bracken': 2, 'bush': 1, 'tussock': 2}, 'perHa': 60, 'stones': 0, 'tufts': .8, 'tuftTint': [.66, .70, .32], 'edge': {'bush': 3, 'sapling': 2, 'bracken': 3}}
+    S['raceDay'] = NY.race(FIN, END, [crowd(0, 200, .5, 2, .85, 'Camillus'), crowd(WAR - 60, WAR + 100, .5, 2, .88, 'Warners'), crowd(10700, 10860, .5, 2, .9, 'Pottery Hill'), crowd(PARK - 60, PARK + 120, .4, 1, .88, 'The canal park'), crowd(FIN - 200, END, 1.0, 3, .95, 'Camillus Forest')],
+                           ['LOW BRIDGE', 'TOWPATH', 'CAMILLUS', '15 MILES'], 34002, kom=[(10860, 'Pottery Hill'), (END - 60, 'Camillus Forest')])
+    S['boards'] = [{**b, 'front': True} for b in boards(NY, ('info', 60, 'Canal Country Classic', (f'Camillus Forest {END / 1000:.1f} km',)), ('town', 130, 'Camillus', ()), ('info', TOW - 120, 'Erie Canal towpath', ('Gravel 3.4 km',)), ('town', WAR - 260, 'Warners', ()), ('info', BACK - 160, 'Erie Canal towpath', ('Gravel 3.2 km',)), ('info', AQ - 160, 'Nine Mile Creek Aqueduct', ('Built 1841',)), ('info', TRAIL - 120, 'Camillus Forest', ('Climb to the finish',)))]
+    P = S['place']
+    P += [{**pinned('er_aqueduct', *side_of('eriecanal', AQ, -14), 162, clearM=30), 'yAbs': WATER}, put('er_store', PARK + 30, 'right', 13, clearM=16, unlessBuilt=0)]
+    P += [{**pinned('mv_canalboat', *side_of('eriecanal', m, -14), b, clearM=1), 'yAbs': WATER} for m, b in ((PARK + 10, 70), (2700, 148))] + [{**put('er_bridge', m, 'left', 14, facing='along', rot=0, clearM=8, unlessBuilt=2)} for m in (3560, 16480)]
+    P += things('er_sign', [(TOW + 30, 'right', 6), (OFF - 40, 'right', 6), (BACK + 40, 'right', 6), (AQ - 90, 'right', 8), (PARK - 30, 'right', 8), (TRAIL + 40, 'right', 5.5)], 3)
+    P += NY.parked(R, [(110, 'left'), (150, 'right'), (440, 'left'), (WAR - 90, 'left'), (WAR + 60, 'right'), (8650, 'right'), (11350, 'right'), (PARK + 70, 'right'), (PARK + 78, 'right'), (21650, 'left')], 7.0)
+    maple = ('amaple0', 'amaple1', 'amaple0', 'aoak0'); S['treeRows'] = [row(TOW + 60, OFF - 60, 7.5, 'right', maple, 15), row(TOW + 60, OFF - 60, 25, 'left', maple, 15), row(BACK + 60, AQ - 90, 7.5, 'right', maple, 15), row(BACK + 60, AQ - 90, 25, 'left', maple, 15), row(AQ + 90, PARK - 60, 7.5, 'right', maple, 15), row(AQ + 90, PARK - 60, 25, 'left', maple, 15), row(480, 1200, 9.5, 'both', maple, 22), row(12950, 13250, 9.5, 'left', maple, 16)]
+    S['viewLanes'] = open_view((7500, 7950, 70), (10700, 11200, 80), (11750, 12200, 70), (13600, 14000, 70), (AQ - 80, AQ + 80, 60), (PARK - 60, PARK + 140, 40), (END - 330, END, 120)) + json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sources', 'eriecanal-views.json')))
+    S['paving'] = [pave(20, 200, 9, '#b4b0a6'), pave(PARK - 10, PARK + 80, 12, '#b0a48c')]
+    old_town(S, [(30, 175)], region='mainstreet', seed=82, sun=(22, 138), baked='golden', colours=S['lighting']['tune'], light=False)
+    S['finishView'].update(bearingDeg=62, liftM=18, pushM=12, side='right', clearM=300)
+    return S
+
+
+SCENES = {'skaneateles': skaneateles, 'eriecanal': eriecanal}
 if __name__ == '__main__': IT.main(SCENES)

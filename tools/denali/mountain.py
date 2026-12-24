@@ -21,7 +21,7 @@ def main():
         q = np.sqrt(r * r + 620 ** 2) - 620; q = q * (1 + .34 * rib) / wide; out = np.maximum(out, 900 + (top - 900) * np.exp(-1.75 * q ** 1.02))
     sharp = lambda L, k: 1 - np.abs(2 * noise(wx, wy, L, k) - 1); rug = sharp(3300, 5) * .6 + sharp(1500, 6) * .4; out += (rug - .62) * 430 * np.clip((out - 1500) / 1800, 0, 1) * np.clip(np.hypot(x, y) / 2600, .06, 1)
     lift = np.clip((out - 900) / 1000, 0, 1); H = np.maximum(H, out - 900 * (1 - lift * lift * (3 - 2 * lift)))      # (its foot runs out into the plain, without a step)
-   ; d['h'] = base64.b64encode(np.clip(np.round(H - d['base']), 0, 32767).astype('<i2').tobytes()).decode(); d['raised'] = 'Denali (tools/denali/mountain.py)'; json.dump(d, open(P, 'w'), separators=(',', ':')); print('highest', H.max())
+    d['h'] = base64.b64encode(np.clip(np.round(H - d['base']), 0, 32767).astype('<i2').tobytes()).decode(); d['raised'] = 'Denali (tools/denali/mountain.py)'; json.dump(d, open(P, 'w'), separators=(',', ':')); print('highest', H.max())
 
 
 if __name__ == '__main__': main()
