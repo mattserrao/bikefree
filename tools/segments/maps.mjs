@@ -576,6 +576,18 @@ export const MAPS = {
       return [...A, ...japanStage(ctx, 'Polychrome Overlook', 'Ride the park road to the line at Polychrome Overlook'), ...standardAchievements(ctx, { name: 'Denali Park Road', ride: 26, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the park road' })];
     },
   },
+  // [linncove, 24 Dec 2026]
+  linncove: {
+    kind: 'scene', name: 'Linn Cove Viaduct', banner: US,
+    climbs: [{ name: 'Cone\u2019s meadows', sub: 'US 321 \u2192 above the manor', fromM: 2420, toM: 5560, slackM: 200 }, { name: 'Grandfather Mountain', sub: 'Price Lake \u2192 out of the fog', fromM: 9600, toM: 19050, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Grandfather Mountain');
+      sets.parkway = [['thunder', 'Thunder Hill', 200], ['cone', 'Moses Cone', 5600], ['price', 'Price Lake', 10300], ['rough', 'Rough Ridge', 20683], ['linn', 'Linn Cove Viaduct', 23100]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'parkway', name: 'Peak week', description: 'Ride past the manor, Price Lake and Rough Ridge to the viaduct', icon: 'landmark', criteria: visit('parkway') });
+      if (c) A.push({ id: 'climb', name: 'Over the fog', description: 'Climb from Price Lake to the shoulder of Grandfather Mountain', icon: 'kom', criteria: c });
+      return [...A, ...japanStage(ctx, 'the Linn Cove Viaduct', 'Ride the Blue Ridge Parkway to the line past the viaduct'), ...standardAchievements(ctx, { name: 'Linn Cove Viaduct', ride: 23, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the parkway' })];
+    },
+  },
   kotor: {
     kind: 'scene', name: 'Kotor', banner: US,
     climbs: [{ name: "Kotor serpentine", sub: 'From the bay to the edge of the plateau', fromM: 400, toM: 14500, slackM: 300 }, { name: "The twenty-five", sub: 'The numbered hairpins', fromM: 760, toM: 14000, slackM: 300 }],

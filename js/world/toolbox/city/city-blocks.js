@@ -19,6 +19,7 @@ import { releaseAfterUpload } from '../core/release.js';
 import { TUBE_KINDS, TUBE_SHOPS, wideVn, uprightVn } from './tube-houses.js';      // [hanoi treatment]
 import { GREECE, GREECE_SHOPS, greekSheet, greekFront, greekRoof } from './kinds-greece.js';      // [athens treatment]
 import { CARIBBEAN, CARIBBEAN_SHOPS, wideCo, uprightCo } from './caribbean-blocks.js';      // [cartagena treatment]
+import { CAPE, CAPE_SHOPS } from './kinds-cape.js';      // [chapmans treatment]
 import { ANDES, ANDES_SHOPS, wideBog, uprightBog } from './kinds-andes.js';      // [patios treatment]
 import { signSource, shopSource } from './wet-mirror.js';      // [tokyo treatment]
 
@@ -98,6 +99,7 @@ Object.assign(KINDS, TUBE_KINDS);
 Object.assign(KINDS, CARIBBEAN);
 Object.assign(KINDS, ANDES);      // [patios treatment, 23 Dec 2026] kinds-andes.js
 Object.assign(KINDS, BRITAIN);      // [london treatment, 23 Dec 2026] kinds-britain.js
+Object.assign(KINDS, CAPE);      // [chapmans treatment, 24 Dec 2026] kinds-cape.js
 Object.assign(KINDS, GREECE);      // [athens treatment, 24 Dec 2026] kinds-greece.js
 Object.assign(KINDS, AUSTRALIA);      // [sydney treatment, 23 Dec 2026] kinds-australia.js
 Object.assign(KINDS, LEMAN);      // [lavaux treatment, 24 Dec 2026] kinds-leman.js
@@ -681,7 +683,7 @@ function european(S, b, w, { y, gh, fh, floors, n, bw, top0, shop, low, t, roofH
 const AWN = ['#8a2a2a', '#24453a', '#22344a', '#b5862e', '#d8cdb6', '#6b2f3a', '#9a4a2a'];
 /** what the ground floors sell: the rooms' numbers in the sheet (tokyo_rooms.py ROOMS) */
 const SHOPS = { ginza: [0, 1, 6, 7, 8, 13, 0, 6, 1, 5], pencil: [2, 3, 4, 5, 9, 11, 7, 3, 2], marunouchi: [10, 12, 5, 0, 11, 4, 8, 1], hibiya: [10, 5, 12, 3, 11, 4, 0], quarter: [2, 5, 11, 9], government: [12], granvia: [0, 6, 8, 1, 10, 0], haussmann: [5, 4, 0, 6, 5, 10], castizo: [5, 4, 8, 0, 9], salamanca: [0, 8, 1, 5], donostia: [5, 4, 0, 8], faubourg: [5, 4, 10], gueliz: [5, 0, 8, 10], medina: [0, 8, 4], koto: [2, 3, 4, 5, 9, 7], kominka: [5, 7], ...TUBE_SHOPS, ...CARIBBEAN_SHOPS, ...ANDES_SHOPS }, SHOP_GLOW = ['#ffdcae', '#ffd09a', '#dcecff', '#ffa860', '#ffe0b8', '#ffc98a', '#ffe6cc', '#ffdca8', '#ffe2bc', '#e4f0ff', '#ffd9a4', '#ffe4c4', '#ffe0b4', '#fff0dc'];
-Object.assign(SHOPS, GREECE_SHOPS);
+Object.assign(SHOPS, GREECE_SHOPS, CAPE_SHOPS);
 for (const k of ['downtown', 'tower', 'market', 'main', 'shops', 'strip', 'shore', 'uptown', 'oakland', 'row', 'home', 'overlook', 'works', 'mill', 'south', 'bloom', 'hall', 'campus', 'law', 'ballpark']) SHOPS[`pgh-${k}`] = { market: [5, 7, 3, 11, 4, 5], tower: [10, 5, 12, 0], works: [2, 10], oakland: [4, 5, 9, 10, 3], strip: [2, 7, 5, 3, 11, 2], hall: [2, 7, 2, 3, 11, 5, 2], campus: [4, 5, 9, 10, 3], bloom: [7, 5, 2, 3, 7, 11, 8] }[k] || [3, 5, 4, 7, 11, 0, 9, 8, 2, 1];
 const fract1 = (x) => x - Math.floor(x);
 

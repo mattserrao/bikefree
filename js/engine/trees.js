@@ -4,7 +4,7 @@
 import * as THREE from '../../vendor/three.js';
 import { G, SUN, lit, COMMON } from './lit.js';
 import { SPECIES, kindOf, WINTER } from './species.js';
-import { FORMS, CROWNS_MORE, BARK_MORE } from './more-trees.js';
+import { FORMS, CROWNS_MORE, BARK_MORE, KIND_BARK } from './more-trees.js';
 import { ruleTrees } from '../world/toolbox/vegetation/tree-rules.js';
 import { lowReach } from '../world/toolbox/vegetation/tree-engine.js';
 import { WINDWARD } from './wind-trees.js';
@@ -120,7 +120,8 @@ const inShade = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#includ
 
 export class EngineTrees {
   /** terrain: the route's (StylizedTerrain); env: { group, quality, near } */
-  constructor(terrain, { dens = 1, near = 1, swap = null, topM = 1e9, tops = null, as = null, cardsM = 0 } = {}) {
+  constructor(terrain, { dens = 1, near = 1, swap = null, topM = 1e9, tops = null, as = null, cardsM = 0, one = false } = {}) {
+    this.one = one;   // ([linncove] one: a single shape a kind, half the draws where a wood has many kinds; its trees still differ by turn, size and tone)
     this.t = terrain; this.R = terrain.renderer; this.group = new THREE.Group(); this.group.name = 'Engine trees'; terrain.scene.add(this.group); this.dens = dens; this.cardsM = cardsM; this.tiles = new Map(); this.cards = new Map(); this.entries = new Map(); this.rows = 0; this.spray = sprays(); this.n0 = 48 * near; this.n1 = 120 * near; this.stats = {}; this.time = 0; this.warm = []; this.stale = new Map();   /* card tiles whose shade is to be worked out (again): key → how many of its trees are done */
     const packs = this.packs = terrain.kit?.assets || {}; this.swap = terrain.config.suite?.kit === 'common' ? terrain.config.suite.trees || {} : {}; this.topM = topM; this.tops = tops; if (swap) this.swap = { ...this.swap, ...swap };   // (a route's own kinds, ENGINE_ROUTES swap: planted name → kind) if (as) this.swap = { ...this.swap, ...as };   // (as: a route's own { planted name: kind }, routes.js `trees`)
     const get = (key) => { const [name, v] = String(key).split(':'); return this._entry(name, +v || 0); }; this.index = { get, has: (k) => !!get(k) };
@@ -134,13 +135,14 @@ export class EngineTrees {
   _album() { const rt = (k) => new THREE.WebGLRenderTarget(this.TILEPX * 8 * k, this.TILEPX * this.ROWS * k, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: 4, depthBuffer: false }); this.atl = [rt(1), rt(1), rt(.5)]; if (this.cu) { ['A', 'N', 'S'].forEach((k, i) => { this.cu[`uCard${k}`].value = this.atl[i].texture; }); this.cu.uRows.value = this.ROWS; } }   // (colour; shape and hollows; its own leaves' shade)
   /** A planted name's kind, grown the first time it is asked for. */
   _entry(name, v) {
+    if (this.one) v = 0;
     const key = `${name}:${v}`; let e = this.entries.get(key); if (e !== undefined) return e;
     const to = this.swap[name] || name, k = name === 'serviceberry' && this.packs.serviceberry ? ['berryshrub', SPECIES.berryshrub] : kindOf(to) || kindOf(name) || (this.t.config.winterTrees && WINTER[name.replace(/\d+$/, '')] ? [name.replace(/\d+$/, ''), WINTER[name.replace(/\d+$/, '')]] : null); if (!k) { this.entries.set(key, null); return null; }
     const [kind, [form, H0, R0, col, bloom]] = k, pack = !this.swap[name] && this.packs[`${name}-lod`] ? this.packs[name]?.geometry : null; if (pack && !pack.boundingBox) pack.computeBoundingBox?.(); const pb = pack?.boundingBox, H = pb ? Math.max(3, pb.max.y) : H0, R = pb ? Math.max(pb.max.x, pb.max.z, R0 / H0 * H * .8) : R0, id = `${kind}/${H.toFixed(1)}/${v % 2}`; this.shapes ||= new Map();
     e = this.shapes.get(id); if (!e) { const seed = [...kind].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 9973 + v * 101, geo = grow(form, H, R, seed, 0, bloom); e = { id, kind, form, bloom, H, Rr: R, col, seed, geo, geo1: grow(form, H, R, seed, 1, bloom), reach: lowReach([geo]), row: -1, box: { min: v3(-R, 0, -R), max: v3(R, H, R) } }; const b = geo.boundingBox.clone().union(e.geo1.boundingBox); e.w = Math.hypot(Math.max(b.max.x, -b.min.x), Math.max(b.max.z, -b.min.z)) * .92; e.top = b.max.y * 1.01; this.shapes.set(id, e); }
     this.entries.set(key, e); return e;
   }
-  _uniforms(e) { const cl = e.bloom ? 1 : Math.max(1, (e.col[0] * .3 + e.col[1] * .6 + e.col[2] * .1) / .15) ** .7, c = new THREE.Color(...e.col.map((x) => (x / cl) * (e.form === 'spire' || e.form === 'pine' ? .82 : 1))), bark = BARK[e.form] || ['#7d7164', '#4a423a'], lum = c.r * .3 + c.g * .6 + c.b * .1; return { uThruC: { value: e.bloom ? new THREE.Vector3(.75, .66, .72) : new THREE.Vector3(1.02, 1.14, .46) }, uLeafC: { value: c }, uLeafD: { value: e.bloom ? c.clone().lerp(new THREE.Color(.72, .60, .60), .35) : c.clone().lerp(new THREE.Color(lum * 1.35, lum * 1.25, lum * .5), .4) }, uBark: { value: new THREE.Color(bark[0]).multiplyScalar(.6) }, uBark2: { value: new THREE.Color(bark[1]).multiplyScalar(.6) }, uSpray: { value: this.spray }, uTreeH: { value: e.H } }; }
+  _uniforms(e) { const cl = e.bloom ? 1 : Math.max(1, (e.col[0] * .3 + e.col[1] * .6 + e.col[2] * .1) / .15) ** .7, c = new THREE.Color(...e.col.map((x) => (x / cl) * (e.form === 'spire' || e.form === 'pine' ? .82 : 1))), bark = KIND_BARK[e.kind] || BARK[e.form] || ['#7d7164', '#4a423a'], lum = c.r * .3 + c.g * .6 + c.b * .1; return { uThruC: { value: e.bloom ? new THREE.Vector3(.75, .66, .72) : new THREE.Vector3(1.02, 1.14, .46) }, uLeafC: { value: c }, uLeafD: { value: e.bloom ? c.clone().lerp(new THREE.Color(.72, .60, .60), .35) : c.clone().lerp(new THREE.Color(lum * 1.35, lum * 1.25, lum * .5), .4) }, uBark: { value: new THREE.Color(bark[0]).multiplyScalar(.6) }, uBark2: { value: new THREE.Color(bark[1]).multiplyScalar(.6) }, uSpray: { value: this.spray }, uTreeH: { value: e.H } }; }
   /** What a leaf or the bark is, before the light: sets alb, ao, rough, thru. */
   static get SKIN() { return /* glsl */`
     if (vC.w < -.5) { float b = texture2D(uNoise, vec2(vUv.x * 3., vUv.y * .35)).a, b2 = texture2D(uNoise, vec2(vUv.x * 9., vUv.y * .9)).a; alb = mix(uBark2, uBark, smoothstep(.3, .7, b * .6 + b2 * .4)) * (.75 + .5 * b2); alb = mix(alb, vec3(.045, .06, .02), smoothstep(1.1, .1, vUv.y) * .45); rough = .92; ao = vC.x; }
