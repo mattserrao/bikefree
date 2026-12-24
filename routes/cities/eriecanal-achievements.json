@@ -148,5 +148,73 @@
     "scope": "total"
    }
   }
+ ],
+ "retired": [
+  {
+   "id": "cny-aqueduct",
+   "name": "Nine Mile Creek Aqueduct",
+   "description": "Ride the towpath over the Nine Mile Creek Aqueduct",
+   "icon": "landmark"
+  },
+  {
+   "id": "cny-sims-store",
+   "name": "Sims' Store Museum",
+   "description": "Stop by Sims' Store on the canal",
+   "icon": "landmark"
+  },
+  {
+   "id": "cny-octagon",
+   "name": "Wilcox Octagon House",
+   "description": "Ride past the Wilcox Octagon House",
+   "icon": "landmark"
+  },
+  {
+   "id": "cny-towpath",
+   "name": "Towpath Miler",
+   "description": "Ride every mile of the Erie Canal towpath (10 markers)",
+   "icon": "river"
+  },
+  {
+   "id": "cny-villages",
+   "name": "Town and Country",
+   "description": "Ride through Camillus, Warners, Amboy",
+   "icon": "map"
+  },
+  {
+   "id": "cny-first-kom",
+   "name": "First climb in Camillus",
+   "description": "Complete any timed climb in Camillus",
+   "icon": "kom"
+  },
+  {
+   "id": "cny-all-koms",
+   "name": "King of Camillus",
+   "description": "Complete every timed climb in Camillus (5)",
+   "icon": "kom"
+  },
+  {
+   "id": "cny-sprint",
+   "name": "Camillus sprinter",
+   "description": "Complete the Erie Canal TT",
+   "icon": "sprint"
+  },
+  {
+   "id": "cny-ride-40",
+   "name": "Big day out in Camillus",
+   "description": "Ride 40 km in Camillus in one ride",
+   "icon": "distance"
+  },
+  {
+   "id": "cny-total-100",
+   "name": "100 km in Camillus",
+   "description": "Ride 100 km in Camillus",
+   "icon": "distance"
+  },
+  {
+   "id": "cny-total-500",
+   "name": "Camillus regular",
+   "description": "Ride 500 km in Camillus",
+   "icon": "distance"
+  }
  ]
 }

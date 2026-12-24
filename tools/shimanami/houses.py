@@ -36,10 +36,26 @@ def main():
             if min(float(np.hypot(*(W - c).T).min()) for c in C) > 6.6: place = f, C; break
         if place is None: continue
         f, C = place; cen = f - look * fd / 2; hs = [g.at(*M.ll(*c)) for c in C]
-        if None in hs or max(hs) - min(hs) > 2.2 or min(hs) < .9 or any(np.hypot(*(cen - q)) < 15.5 for q in own) or any(np.hypot(*(cen - q)) < (fw + k) * .5 + .8 for q, k in taken): continue
+        if None in hs or max(hs) - min(hs) > 1.1 or min(hs) < .9 or any(np.hypot(*(cen - q)) < 15.5 for q in own) or any(np.hypot(*(cen - q)) < (fw + k) * .5 + .8 for q, k in taken): continue
         taken.append((cen, fw)); y = max(hs[0], hs[3], hs[6], min(hs) + .2); out.append([m, round(float(f[0]), 2), round(float(f[1]), 2), round(math.degrees(math.atan2(-look[0], -look[1])), 1), round(min(y, min(hs) + 1.5), 2), round(s)])
     if len(keep) == len(H['buildings']): print('nothing to take out'); return
-    json.dump(out, open(OUT, 'w'), separators=(',', ':')); was = len(H['buildings']); H['buildings'] = keep; js = json.dumps(H, separators=(',', ':'), ensure_ascii=False).encode(); head = raw[:4] + struct.pack('<I', len(js)) + js; head += b'\0' * ((4 - len(head) % 4) % 4); open(F, 'wb').write(gzip.compress(head + body, 9, mtime=0)); print(was, '->', len(keep), 'on the map;', len(out), 'of our own')
+    # level land beside the road with nothing on it, for paddies and rows of vegetables; and low walls before the gardens
+    fields, walls = [], []; W3 = [M.at(s) for s in S]
+    for a, b in ((10940, 12960), (24630, 24945)):
+        for sd in (-1, 1):
+            for s in range(a, b, 27):
+                C = [M.off(s + u, sd * l) for u in (-12, 0, 12) for l in (10, 17, 25)]; hs = [g.at(*M.ll(*c)) for c in C]; mid = M.off(s, sd * 17.5)
+                if None in hs or min(hs) < 1.15 or max(hs) - min(hs) > .7 or min(float(np.hypot(*(W - c).T).min()) for c in C) < 9 or any(np.hypot(*(mid - q)) < 27 for q in own) or any(np.hypot(*(mid - q)) < 22 for q, _ in taken): continue
+                fields.append([s, sd])
+    for m, x, z, yaw, y, s in out:
+        if m in ('kura', 'naya'): continue
+        n = np.array([-math.sin(math.radians(yaw)), -math.cos(math.radians(yaw))]); r = np.array([-n[1], n[0]]); f = np.array([x, z]); d = float(np.hypot(*(W - f).T).min()); o = min(5.0, d - 6.2)
+        if o < 2.2: continue
+        for u in (-10.2, -7.2, -4.2, 2.4, 5.4, 8.4):
+            c = f + n * o + r * u; h = g.at(*M.ll(*c)); e = [g.at(*M.ll(*(c + r * q))) for q in (-1.5, 1.5)]
+            if h is None or abs(h - y) > .9 or abs(e[0] - e[1]) > .5 or float(np.hypot(*(W - c).T).min()) < 6 or any(np.hypot(*(c - q)) < k / 2 + 1.5 for q, k in taken if np.hypot(*(q - f)) > 9) or any(np.hypot(*(c - q)) < 14 for q in own): continue
+            walls.append([round(float(c[0]), 2), round(float(c[1]), 2), yaw, round(min(e), 2)])
+    json.dump({'houses': out, 'fields': fields, 'walls': walls}, open(OUT, 'w'), separators=(',', ':')); was = len(H['buildings']); H['buildings'] = keep; js = json.dumps(H, separators=(',', ':'), ensure_ascii=False).encode(); head = raw[:4] + struct.pack('<I', len(js)) + js; head += b'\0' * ((4 - len(head) % 4) % 4); open(F, 'wb').write(gzip.compress(head + body, 9, mtime=0)); print(was, '->', len(keep), 'on the map;', len(out), 'of our own,', len(fields), 'fields,', len(walls), 'walls')
 
 
 if __name__ == '__main__': main()

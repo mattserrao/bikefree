@@ -18,7 +18,6 @@ import { V, TAU, centroid, scaleRing, orient, prism, cap, block, chamfer, frameO
 import { buildStadiums } from '../city/bridges.js';
 import { glasshouseFrame } from '../structures/glasshouse.js';
 import { cnyLandmarkModels, canalWaterMaterial } from './cny-landmarks.js';
-import { skanLandmarkModels } from './skan-landmarks.js';
 import { outwestLandmarkModels } from './outwest-landmarks.js';
 import { trimMaterial, projectTrimUVs } from '../materials/lv-trim.js';   // (Long Valley's trim sheet)
 import { longvalleyLandmarkModels } from './longvalley/index.js';   // (Long Valley's: lighthouse, aqueduct, pillars, bridges… — lv_*)   // (Out West's: the tunnel, hoodoos, arches, buttes, the movie set)
@@ -347,7 +346,6 @@ export function buildPghLandmarks(host, data) {
 
   if (qcOn()) qcProbe(S, (L.qc ||= { basins: [], benches: [], bridges: [], views: [] }));
   Object.assign(M, cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa, Ca }));
-  Object.assign(M, skanLandmarkModels({ S, N, glows, plan, ground, local, L, Wa }));
   const ow = outwestLandmarkModels({ S, glows, local, L, host });
   Object.assign(M, ow.models);
   const lv = longvalleyLandmarkModels({ S, glows, local, L, host });

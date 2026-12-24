@@ -56,9 +56,3 @@ test('small and thin things take and cast no live shadow (a map that asks); the 
   assert.match(read('js/world/toolbox/life/forest-life.js'), /customProgramCacheKey = \(\) => 'forest-life-head-2'/);
 });
 
-test('CNY turns lean light on, and draws its water without the planar reflection; other maps unchanged', () => {
-  const cny = JSON.parse(read('routes/cities/cny.json'));
-  assert.deepEqual(cny.profile.lean, { light: true, smallThings: true, ground: true });
-  assert.equal(cny.effects.water.reflect, false);
-  for (const id of ['skan']) assert.ok(!JSON.parse(read(`routes/cities/${id}.json`)).profile?.lean, id);
-});

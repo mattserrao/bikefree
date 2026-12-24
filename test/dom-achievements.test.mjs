@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { bootApp } from './dom-app.mjs';
 
 const cities = JSON.parse(readFileSync(new URL('../routes/cities/index.json', import.meta.url), 'utf8'));
-const page = await bootApp({ files: { 'routes/cities/index.json': { ...cities, cities: cities.cities.filter((c) => c.id === 'cny') } } });
+const page = await bootApp({ files: { 'routes/cities/index.json': { ...cities, cities: cities.cities.filter((c) => c.id === 'outwest') } } });
 const { $ } = page;
 after(() => page.restore());
 
@@ -23,9 +23,9 @@ test('the Achievements panel: Long Valley\'s achievements, locked, with their pr
   const index = JSON.parse(readFileSync(new URL('../routes/cities/segment-maps.json', import.meta.url), 'utf8'));
   await page.until(() => list.querySelectorAll('.ach-map').length === index.maps.length, 8000, 'every map listed');
   const heads = [...list.querySelectorAll('.ach-map')];
-  // ([features, 12 Dec] the map the menu is on first — CNY here, the only city listed — then the rest in order)
+  // ([features, 12 Dec] the map the menu is on first — Out West here, the only city listed — then the rest in order)
   const here = $('achFold').dataset.map;
-  assert.equal(here, 'cny');
+  assert.equal(here, 'outwest');
   const order = [index.maps.find((m) => m.id === here), ...index.maps.filter((m) => m.id !== here)];
   assert.deepEqual(heads.map((h) => h.textContent.replace(/\s*\d+ \/ \d+$/, '').trim()), order.map((m) => m.name));
   assert.ok(heads[0].classList.contains('here'));
@@ -50,14 +50,14 @@ test('[features] the menu\'s Achievements fold: closed, the selected map\'s achi
   const fold = $('achFold');
   await page.until(() => !fold.hidden && $('achFoldList').children.length, 8000, 'the fold filled');
   assert.equal(fold.open, false, 'closed by default');
-  const doc = JSON.parse(readFileSync(new URL('../routes/cities/cny-achievements.json', import.meta.url), 'utf8'));
+  const doc = JSON.parse(readFileSync(new URL('../routes/cities/outwest-achievements.json', import.meta.url), 'utf8'));
   assert.equal($('achFoldList').querySelectorAll('.ach').length, doc.achievements.length);
   assert.equal($('achFoldCount').textContent, `· 0 of ${doc.achievements.length}`);
-  assert.equal($('achFoldSum').textContent, 'CNY');
+  assert.equal($('achFoldSum').textContent, 'Out West');
   $('achFoldAll').click();
   assert.equal($('achievements').open, true);
-  await page.until(() => $('achList').querySelector('.ach-map.here'), 8000, 'the panel open on CNY');
-  assert.match($('achList').querySelector('.ach-map').textContent, /^CNY/);
+  await page.until(() => $('achList').querySelector('.ach-map.here'), 8000, 'the panel open on Out West');
+  assert.match($('achList').querySelector('.ach-map').textContent, /^Out West/);
 });
 
 test('no online account set up: the account box says so, and the leaderboards show only your own times (no request to Supabase)', async () => {

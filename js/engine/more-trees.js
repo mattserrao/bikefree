@@ -4,6 +4,7 @@
 // species.js and three in trees.js. Look at them: node tools/showcase/rshoot.mjs bigsur --line "t.jpg::redwood,saguaro::{}"
 import * as THREE from '../../vendor/three.js';
 import { GUM_KINDS, GUM_FORMS, GUM_BARK, GUM_CROWNS } from './gum-trees.js';
+import { NORTH_KINDS } from './north-trees.js';
 import { WIND_KINDS, WIND_FORMS, WIND_BARK, WIND_CROWNS } from './wind-trees.js';
 import { ANDES_KINDS } from './andes-trees.js';
 import { PARAMO_KINDS, PARAMO_FORMS, PARAMO_BARK, PARAMO_CROWNS } from './paramo-trees.js';
@@ -146,7 +147,7 @@ Object.assign(KINDS, { pollard: ['pollard', 5.8, 2.1, [.165, .240, .105]] }); Ob
 KINDS.jacarandablue = ['round', 11, 6, [.29, .17, .56], 'bloom'];      // [sydney treatment, 23 Dec 2026] in full flower; by name only, as below: a route has it with trees: { mulga0: 'jacarandablue' }
 KINDS.someiyoshino = ['yoshino', 8.9, 6.3, [.74, .53, .585], 'bloom']; CROWNS_MORE.yoshino = { bare: .30, env: (t) => Math.sin(Math.PI * (.17 + .72 * t)) ** .7, clumps: 27, per: 46, spray: 'broad', size: .30, bend: .08, trunk: .030 }; BARK_MORE.yoshino = ['#5a4846', '#2c2222']; KINDS.yamahana = ['round', 11.5, 5.4, [.68, .47, .47], 'bloom'];      // [shimanami treatment, 24 Dec 2026] cherries of the parks, nearly white; the hills' own, warmer with their young leaves
 Object.assign(KINDS, GUM_KINDS); Object.assign(FORMS, GUM_FORMS); Object.assign(BARK_MORE, GUM_BARK); Object.assign(CROWNS_MORE, GUM_CROWNS);   // (Australia's mountain trees, by name only: gum-trees.js)
-Object.assign(KINDS, WIND_KINDS); Object.assign(FORMS, WIND_FORMS); Object.assign(BARK_MORE, WIND_BARK); Object.assign(CROWNS_MORE, WIND_CROWNS);   // (trees bent by the sea wind, by name only: wind-trees.js)
+Object.assign(KINDS, NORTH_KINDS); Object.assign(KINDS, WIND_KINDS); Object.assign(FORMS, WIND_FORMS); Object.assign(BARK_MORE, WIND_BARK); Object.assign(CROWNS_MORE, WIND_CROWNS);   // (trees bent by the sea wind, by name only: wind-trees.js)
 // Patagonia's, bent by the west wind: steppe-trees.js [paine treatment]
 import { STEPPE_KINDS, STEPPE_FORMS, STEPPE_BARK, STEPPE_CROWNS } from './steppe-trees.js';
 Object.assign(KINDS, STEPPE_KINDS); Object.assign(FORMS, STEPPE_FORMS); Object.assign(BARK_MORE, STEPPE_BARK); Object.assign(CROWNS_MORE, STEPPE_CROWNS);

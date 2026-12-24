@@ -36,8 +36,6 @@ export const GUARD_SHOTS = {
 // and live shadows now pinned under --frozen: 0.07-0.3 % of pixels, draw calls up to 4 %; before the pin, 3-5 %.)
 export const GRAPH_SHOTS = {
   pgh: ['north-shore@40.4469,-80.0061', 'oakland@40.442,-79.9555'],
-  cny: ['village@43.0392,-76.3041', 'farms@43.0465,-76.256', 'south@43.0173,-76.3347'],
-  skan: ['village@42.9468,-76.4291', 'country@42.9825,-76.34'],
 };
 export const GRAPH_TOLERANCE = { pixels: 0.01, calls: 0.08, triangles: 0.05 };   // share of pixels off by > 32 levels; relative change
 

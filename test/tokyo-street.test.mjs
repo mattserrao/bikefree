@@ -13,7 +13,7 @@ const plan = (o = {}) => planStreet({ zones: [{ fromM: 0, toM: 400, set: 'shops'
 
 test('every model the plans and the scene ask for is in the kit, and all it holds is sound', () => {
   const ask = new Set([...Object.values(SETS).flatMap((s) => [...s.kerb, ...s.wall].map((q) => q[0])), ...scene.street.items.map((q) => q.asset), ...scene.street.fences.map((q) => q.asset || 'saku'), 'lamp', 'gaslamp', 'signal', 'motobike', 'mon']);
-  for (const n of ask) assert.ok(kit.assets[n], n); for (const [n, lods] of Object.entries(kit.assets)) { assert.equal(lods.length, 2, n); for (const L of lods) assert.ok(L.n > 3 && L.n < 65536, n); }
+  const all = Object.assign({}, kit.assets, ...(scene.street.kits || []).map((p) => read(p).assets)); for (const n of ask) assert.ok(all[n], n); for (const [n, lods] of Object.entries(kit.assets)) { assert.equal(lods.length, 2, n); for (const L of lods) assert.ok(L.n > 3 && L.n < 65536, n); }
 });
 test('nothing but cars, cones and signal arms stands in the road; nothing stands in a house', () => {
   for (const q of plan()) { if (['shitsugaiki', 'suiso', 'antena'].includes(q.asset)) continue; const car = ['taxi', 'sedan', 'hatch', 'suv', 'kei', 'truck', 'bus', 'scooter'].includes(q.asset), d = Math.abs(q.x); if (car && d < 7.5) assert.ok(d > 5.4, `${q.asset} ${d}`); else assert.ok(d > 7.5, `${q.asset} ${d}`); assert.ok(!(q.x > 12.2 && q.x < 31.8 && q.z > -109.8 && q.z < -90.2), q.asset); }

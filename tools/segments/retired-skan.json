@@ -1,0 +1,89 @@
+{
+ "note": "What the free-ride SKAN map (removed 24 Dec 2026) gave: shown to riders who earned it, never offered again",
+ "achievements": [
+  {
+   "id": "skan-clift-park",
+   "name": "Clift Park",
+   "description": "Ride down to the lakefront at Clift Park",
+   "icon": "landmark"
+  },
+  {
+   "id": "skan-sherwood",
+   "name": "Sherwood Inn",
+   "description": "Ride past the Sherwood Inn on the lakefront",
+   "icon": "landmark"
+  },
+  {
+   "id": "skan-crown-mill",
+   "name": "Crown Mill",
+   "description": "Find the Crown Mill at Marcellus Falls",
+   "icon": "landmark"
+  },
+  {
+   "id": "skan-churches",
+   "name": "Steeple Chaser",
+   "description": "Ride past all 10 village churches",
+   "icon": "chapel"
+  },
+  {
+   "id": "skan-two-lakes",
+   "name": "Two Lakes",
+   "description": "Ride beside both Skaneateles Lake and Otisco Lake",
+   "icon": "river"
+  },
+  {
+   "id": "skan-two-lakes-ride",
+   "name": "Two Lakes in a Day",
+   "description": "Ride beside both Skaneateles Lake and Otisco Lake in one ride",
+   "icon": "river"
+  },
+  {
+   "id": "skan-villages",
+   "name": "Main Street",
+   "description": "Ride through the villages of Skaneateles and Marcellus",
+   "icon": "map"
+  },
+  {
+   "id": "skan-glen-haven",
+   "name": "Glen Haven",
+   "description": "Climb Glen Haven Road from the south end of the lake",
+   "icon": "kom"
+  },
+  {
+   "id": "skan-first-kom",
+   "name": "First climb in Skaneateles",
+   "description": "Complete any timed climb in Skaneateles",
+   "icon": "kom"
+  },
+  {
+   "id": "skan-all-koms",
+   "name": "Finger Lakes Climber",
+   "description": "Complete every timed climb in Skaneateles (7)",
+   "icon": "kom"
+  },
+  {
+   "id": "skan-sprint",
+   "name": "Skaneateles sprinter",
+   "description": "Complete the Genesee Street sprint",
+   "icon": "sprint"
+  },
+  {
+   "id": "skan-ride-60",
+   "name": "Big day out in Skaneateles",
+   "description": "Ride 60 km in Skaneateles in one ride",
+   "icon": "distance"
+  },
+  {
+   "id": "skan-total-100",
+   "name": "100 km in Skaneateles",
+   "description": "Ride 100 km in Skaneateles",
+   "icon": "distance"
+  },
+  {
+   "id": "skan-total-500",
+   "name": "Skaneateles regular",
+   "description": "Ride 500 km in Skaneateles",
+   "icon": "distance"
+  }
+ ]
+}

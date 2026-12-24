@@ -3,10 +3,10 @@ import json, math, os
 from shimanami import QUAY, RODE, TOWN, lap
 
 # closed rows of old houses, both sides, from metre to metre; between two of them a cross street
-ROWS = [(25272, 25420), (25446, 25566), (25592, 25760), (25786, 25962), (26222, 26390), (26416, 26560), (26586, 26760), (26786, 26916), (27134, 27380), (27406, 27626)]
+ROWS = [(25176, 25420), (25446, 25566), (25592, 25760), (25786, 25962), (26222, 26390), (26416, 26560), (26586, 26760), (26786, 26916), (27134, 27380), (27406, 27626)]
 # kerbs and pavements between them: from, to, kerb left, pavement left, beyond left, kerb right, pavement right, beyond right
-ST = [(25232, 25272, 3.6, 2.4, 'none', 3.6, 2.4, 'none'), (25962, 25985, 3.6, 2.4, 'none', 3.6, 2.4, 'none'), (25985, 26205, 3.6, 8.2, 'none', 3.6, 2.6, 'none'), (26205, 26222, 3.6, 2.4, 'none', 3.6, 2.4, 'none'), (26916, 27134, 3.6, 2.4, 'none', 3.6, 2.4, 'none'),
-      (27626, 27700, 3.6, 3.0, 'stone', 3.6, 3.0, 'stone'), (27700, 28040, 4.2, 7.6, 'none', 4.2, 4.0, 'none'), (28040, 28388, 4.2, 7.6, 'none', 4.2, 8.0, 'none')]
+ST = [(25140, 25176, 3.6, 2.4, 'none', 3.6, 2.4, 'none'), (25962, 25985, 3.6, 2.4, 'none', 3.6, 2.4, 'none'), (25985, 26205, 3.6, 8.2, 'none', 3.6, 2.6, 'none'), (26205, 26222, 3.6, 2.4, 'none', 3.6, 2.4, 'none'), (26916, 27134, 3.6, 2.4, 'none', 3.6, 2.4, 'none'),
+      (27626, 27700, 3.6, 3.0, 'none', 3.6, 3.0, 'none'), (27700, 28040, 4.2, 7.6, 'none', 4.2, 4.0, 'none'), (28040, 28388, 4.2, 7.6, 'none', 4.2, 8.0, 'none')]
 ST += [(b, c, 3.6, 2.4, 'none', 3.6, 2.4, 'none') for (_, b), (c, _) in zip(ROWS, ROWS[1:]) if c - b < 40]; ST.sort()
 CROSS = [25433, 25579, 25773, 25974, 26213, 26403, 26573, 26773, 27020, 27393, 27640, 27930, 28240]
 # side streets: metre, side (0: both), half width
@@ -30,6 +30,7 @@ def apply(S, api):
     S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'openEnd': 1, 'chunkM': 420, 'asphalt': '#7b7a7c', 'walk': '#b9b3a6', 'kerb': '#d3cec2', 'stone': '#aea799', 'lawn': '#7d8c4a', 'junctions': [], 'crossings': CROSS, 'streets': streets, 'stops': [ST[0][0], ST[-1][1]] + [x for q in ROWS for x in q],
                    'stretches': [{'fromM': a, 'toM': b, 'left': l, 'walkL': wl, 'beyondL': bl, 'right': r, 'walkR': wr, 'beyondR': br} for a, b, l, wl, bl, r, wr, br in ST], 'lines': []}
     S['andenes']['zones'] = []; S['streetFurniture'] = False; S['frontRow'] = {'sets': []}
-    S['paving'] = [q for q in S['paving'] if q['fromM'] < 200] + [{'fromM': a, 'toM': b, 'reachM': r, 'color': '#aea799', 'pattern': 'plain', 'mesh': False} for a, b, r in ((25232, 25985, 15), (25985, 26205, 12.4), (26205, 27700, 15), (27700, 28040, 18), (28040, 28392, 17))]
+    S['paving'] = [q for q in S['paving'] if q['fromM'] < 200] + [{'fromM': a, 'toM': b, 'reachM': r, 'color': '#aea799', 'pattern': 'plain', 'mesh': False} for a, b, r in ((25140, 25985, 15), (25985, 26205, 12.4), (26205, 27700, 15), (27700, 28040, 18), (28040, 28392, 17))]
     S['mountainRoad']['guardwalls'] = [q for q in S['mountainRoad']['guardwalls']]; S['poles'] = {'side': 'left', 'spacingM': 40, 'lateralM': 6.4, 'fromM': 2800, 'toM': 14100}
+    S['mountainRoad']['chevrons'] = {**S['mountainRoad']['chevrons'], 'toM': 25000}
     S['groundMesh'] = {'fineCells': 32, 'fineRoad': True, 'easeM': [8, 28]}

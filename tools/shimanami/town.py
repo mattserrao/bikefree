@@ -6,7 +6,7 @@ REGION = {'kit': 'ky', 'walls': ['#efe9dc', '#e6ddca', '#d9cbb0', '#f1ece2', '#c
 MIX = [['omise', 'machiya', 'kura', 'ochaya'], ['machiya', 'omise', 'kissa', 'ochaya'], ['kura', 'machiya', 'omise', 'ochaya', 'kissa']]
 
 # one side only, behind the avenue's own pavement: from, to, side, kerb, pavement
-ONE = [(25992, 26200, 'right', 3.6, 2.6), (27706, 27774, 'left', 4.2, 7.6), (27806, 28030, 'left', 4.2, 7.6), (27706, 27864, 'right', 4.2, 4.0), (27896, 27976, 'right', 4.2, 4.0), (28070, 28092, 'left', 4.2, 7.6), (28128, 28314, 'left', 4.2, 7.6), (28346, 28386, 'left', 4.2, 7.6)]
+ONE = [(27664, 27696, 'left', 3.6, 3.0), (27664, 27696, 'right', 3.6, 3.0), (25992, 26200, 'right', 3.6, 2.6), (27706, 27774, 'left', 4.2, 7.6), (27806, 28030, 'left', 4.2, 7.6), (27706, 27864, 'right', 4.2, 4.0), (27896, 27976, 'right', 4.2, 4.0), (28070, 28092, 'left', 4.2, 7.6), (28128, 28314, 'left', 4.2, 7.6), (28346, 28386, 'left', 4.2, 7.6)]
 
 
 def apply(S, api):
@@ -29,9 +29,15 @@ def apply(S, api):
     # low wooden houses near the road, today's blocks behind them
     for a in range(25160, 28392, 150):
         b = min(a + 150, 28391); S['cityBlocks']['areas'].append({'kind': 'kominka', 'maxM': 7.5, 'pts': [list(M.spot(s, l))[:2] for s, l in ((a, -46), (b, -46), (b, 46), (a, 46))]})
+    # our own rows stand along the road: the map's outlines there go
+    for a in range(25160, 28392, 75): b = min(a + 75, 28391); S['cityBlocks']['areas'].insert(0, {'drop': True, 'pts': [list(M.spot(s, l))[:2] for s, l in ((a, -20), (b, -20), (b, 20), (a, 20))]})
+    for s, sd, asset, lat in ((26946, 'left', 'hondo', 13), (27092, 'left', 'hondo', 13), (27050, 'left', 'sanju', 21), (26988, 'right', 'hondo', 13), (27052, 'right', 'hondo', 13.5)): items.append({'asset': asset, 'atM': s, 'side': sd, 'lat': lat, 'r': .5, 'foot': False}); q = 8.5 if asset == 'sanju' else 13; S['cityBlocks']['areas'].insert(0, {'drop': True, 'pts': [list(M.spot(s + a, (1 if sd == 'right' else -1) * l))[:2] for a, l in ((-q, 10), (q, 10), (q, 40), (-q, 40))]})
     # the street of temples: walls, their roofs and cherries behind
-    wall = lambda a, b, sd, holes=(): [items.append({'asset': 'dobei', 'atM': round(s, 1), 'side': sd, 'lat': 6.5, 'r': .5, 'foot': False}) for k in range(int((b - a) / 4)) for s in (a + 2 + 4 * k,) if not any(abs(s - h) < 15 for h in holes)]
-    T = [(q['atM'], q['side']) for q in S['place'] if q['asset'] == 'jp_tera' and abs(q['lateralM']) < 20]; wall(26919, 27131, 'left', [m for m, sd in T if sd == 'left']); wall(26919, 27131, 'right', [m for m, sd in T if sd == 'right'])
+    S['place'] = [q for q in S['place'] if q['asset'] != 'jp_tera']
+    for sd, gates in (('left', (26946, 27092)), ('right', (26988, 27052))):
+        for s in range(26921, 27131, 4):
+            if abs(s - 27020) > 5 and all(abs(s - g) > 3.6 for g in gates): items.append({'asset': 'dobei', 'atM': s, 'side': sd, 'lat': 6.5, 'r': .5, 'foot': False})
+        for g in gates: items.append({'asset': 'sanmon', 'atM': g, 'side': sd, 'lat': 6.6, 'r': .5, 'foot': False})
     # nothing of the map on the castle's island, its moat and the promenade, nor in the basin
     P, d, r = frame(); C = CASTLE; w = C['moat'] + 14; S['cityBlocks']['areas'].insert(0, {'drop': True, 'pts': [list(M.ll(*P(a, v)))[:2] for a, v in ((C['a'] - w, 2), (C['b'] + 260, 2), (C['b'] + 260, C['back'] + w), (C['a'] - w, C['back'] + w))]})
     S['cityBlocks']['areas'].insert(0, {'drop': True, 'pts': [list(M.spot(s, l))[:2] for s, l in ((QUAY[0] - 8, -9), (QUAY[1] + 8, -9), (QUAY[1] + 8, -160), (QUAY[0] - 8, -160))]})

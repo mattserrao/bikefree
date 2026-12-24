@@ -327,6 +327,54 @@ def naya(far):      # a farmer's open shed: posts, a rusty tin roof, crates of c
     for i in range(9 if not far else 4): c = (i % 3, i // 3) if not far else (i % 2, i // 2); m.box(-2.6 + c[0] * .75, c[1] * .36, 2.2, .7, .33, .5, ('#e8a23a', '#3f7fb0', '#d9d4c4')[(i * 2) % 3])
     m.box(1.8, 0, 2.6, 2.2, .9, 1.1, '#5f8a6a'); return m
 
+def hatake(far, seed, a, b, kind):      # vegetables in rows, 24 × 15 m
+    m = M(seed); W, D = 24, 15; m.box(0, -.7, 0, W, .82, D, '#7a6248')
+    for j in range(15):
+        z = -D / 2 + .6 + j * .98; m.quad((-W / 2 + .3, .13, z - .3), (-W / 2 + .3, .25, z), (W / 2 - .3, .25, z), (W / 2 - .3, .13, z - .3), '#6d553c', both=True); m.quad((-W / 2 + .3, .25, z), (-W / 2 + .3, .13, z + .3), (W / 2 - .3, .13, z + .3), (W / 2 - .3, .25, z), '#7f6750', both=True); c = a if j // 5 != 1 else b
+        if far: m.box(0, .2, z, W - .8, .28, .34, c); continue
+        for i in range(26):
+            x = -W / 2 + .7 + i * .9 + m.R.uniform(-.1, .1); r = m.R.uniform(.20, .30)
+            for q in range(5 if kind == 0 else 4): t = q * 1.2566 + i; u, v = math.cos(t) * r, math.sin(t) * r; m.quad((x - v * .4, .22, z + u * .4), (x + u - v * .5, .36 + .1 * kind, z + v + u * .5), (x + u * 1.3, .50 + .22 * kind, z + v * 1.3), (x + v * .4, .22, z - u * .4), tint(c, m.R.uniform(.85, 1.18)), both=True)
+    return m
+@thing('hatake', 420, 0)
+def hatake0(far): return hatake(far, 81, '#6f9a45', '#4f7f3f', 0)
+@thing('hatake1', 420, 0)
+def hatake1(far): return hatake(far, 82, '#8fb054', '#7f9f5f', 1)
+def niwa_(far, seed, c):      # 3 m of garden edge: a low wall of stone, a clipped hedge behind it
+    m = M(seed); m.box(0, -.6, 0, 3.02, 1.15, .32, '#a39c8f'); m.box(0, .55, 0, 3.02, .09, .42, '#bdb6a8')
+    if far: m.box(0, .5, .42, 3.0, .85, .6, c); return m
+    n = 26
+    for i in range(n * 3): x, y, z = m.R.uniform(-1.5, 1.5), m.R.uniform(.62, 1.38), .42 + m.R.uniform(-.36, .36); a = m.R.uniform(0, 3.14); u, v = math.cos(a) * .22, math.sin(a) * .22; m.add([(x - u, y - .10, z - v), (x + u, y - .06, z + v), (x + u * .8, y + .15, z + v * .8), (x - u * .8, y + .12, z - v * .8)], [(0, .75, -.65)] * 4, rgb(tint(c, m.R.uniform(.8, 1.25))), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
+    m.box(0, .5, .42, 2.98, .80, .56, tint(c, .72)); return m
+@thing('niwa', 260, 0)
+def niwa(far): return niwa_(far, 83, '#4d7038')
+@thing('niwa1', 260, 0)
+def niwa1(far): return niwa_(far, 84, '#6a7f3a')
+@thing('sanmon', 420, 0)
+def sanmon(far):      # a temple's gate: four posts, open doors, a tiled gable roof
+    m = M(85); [m.box(x, 0, z, .34, 3.6, .34, WOOD) for x in (-1.9, 1.9) for z in (-.9, .9)]; m.box(0, 3.3, -.9, 4.6, .36, .36, WOOD); m.box(0, 3.3, .9, 4.6, .36, .36, WOOD); [m.box(s * 1.75, .1, .1, .12, 2.9, 1.5, '#6b4a34') for s in (-1, 1)]; [m.box(s * 2.75, 0, 0, 1.5, 2.3, .3, '#efe8da') for s in (-1, 1)]
+    k0 = len(m.V); crown(m, 6.0, 4.0, 3.62, 1.9, far, w=4.4, lift=.18, tip=None); m.box(0, -.4, 0, 4.4, .5, 2.6, '#a8a194'); return m
+@thing('hondo', 900, 0)
+def hondo(far):      # a temple's hall: a wide sweeping roof over dark posts and white bays, steps before it (front −z, on z 0)
+    m = M(86); W, D, H = 15, 12, 4.6; cz = D / 2; m.box(0, -1, 0, W + 3, 1.7, D + 3, '#a8a194'); m.box(0, .7, 0, W, H, D, '#efe8da')
+    for ax in range(4):
+        L, E = (W, D / 2) if ax % 2 == 0 else (D, W / 2); T = lambda x, y, z, E=E, ax=ax: ((x, y, -z), (z, y, x), (-x, y, z), (-z, y, -x))[ax]; q = lambda a, b, u, v, c, o: m.quad(T(a, u, E + o), T(a, v, E + o), T(b, v, E + o), T(b, u, E + o), c, both=True); n = 5 if ax % 2 == 0 else 4; w = L / n
+        for i in range(n + 1): x = -L / 2 + i * w; q(x - .17, x + .17, .7, 5.3, WOOD, .12)
+        q(-L / 2, L / 2, 4.7, 5.05, WOOD, .14); q(-L / 2, L / 2, .7, 1.05, WOOD, .1)
+        for i in range(n):
+            x = -L / 2 + (i + .5) * w
+            if ax == 0 or i % 2: q(x - w / 2 + .3, x + w / 2 - .3, 1.05, 3.9, '#5a4130', .05); [q(x - w / 2 + .3 + j * (w - .6) / 8, x - w / 2 + .38 + j * (w - .6) / 8, 1.05, 3.9, '#8a6a4c', .08) for j in range(0 if far else 9)]
+    [m.box(0, -.9 + i * .28, -D / 2 - 3.4 + i * .42, 4.4, .9, .5, '#bdb6a8') for i in range(5)]; crown(m, W + 5, D + 5, 5.35, 6.0, far, w=W * .72, lift=.75, tip=None); gable(m, 0, 5.6, -D / 2 - 1.5, 6, 2.2, 4, (0, -1), far)
+    for i in range(len(m.V)): m.V[i] = np.array(m.V[i], float) + (0, 0, cz)
+    return m
+@thing('sanju', 2400, 0)
+def sanju(far):      # a pagoda of three storeys, its ringed spire of bronze
+    m = M(87); y = .9; m.box(0, -1, 0, 8.4, 1.9, 8.4, '#a8a194')
+    for i, (w, h) in enumerate(((6.2, 3.4), (5.2, 2.5), (4.4, 2.4))):
+        m.box(0, y, 0, w, h, w, '#efe8da'); [m.box(a * (w / 2 - .1), y, b * (w / 2 - .1), .36, h, .36, '#9a3f2c') for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]; m.box(0, y + h - .5, 0, w + .5, .34, w + .5, '#9a3f2c'); m.box(0, y, 0, w + 1.0, .16, w + 1.0, '#9a3f2c'); [m.box(a * w * .0, y + .3, s * (w / 2 + .02), 1.3, h * .55, .1, '#5a4130') for s in (-1, 1) for a in (0,)]; y += h
+        nw = (5.2, 4.4, .5)[i]; skirt(m, w + 4.0, w + 4.0, nw, nw, y - .15, 1.35 if i < 2 else 2.3, far, lift=.55, soffit='#8a4a38'); y += 1.2 if i < 2 else 2.0
+    m.lathe(0, y, 0, [(.45, 0), (.45, .4), (.12, .5), (.09, 5.4), (.01, 6)], 8 if not far else 5, '#7f8a6a'); [m.ring(0, y + 1.1 + k * .45, 0, .42 - k * .02, .06, 12 if not far else 6, '#7f8a6a', axis=(0, 1, 0), sides=3) for k in range(8)]; return m
+
 
 def main():
     from pack_kit import pack
