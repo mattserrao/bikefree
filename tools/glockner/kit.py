@@ -204,6 +204,23 @@ def alm(far):      # a summer hut: a stone foot, dark logs, stones on its shingl
     masonry(m, 2.3, e + .3, .6, .7, 1.7, .7, 5, fine); m.box(2.3, e + 2.05, .6, .95, .12, .95, STONEL); return m
 
 
+def saw(far):      # a sawmill: an open shed on posts, a trunk on the carriage, boards stacked to dry
+    m = M(47); fine = far == 0; r = np.random.default_rng(47)
+    for x in (-7, -2.4, 2.4, 7):
+        for z in (-3.2, 3.2): m.box(x, -.8, z, .34, 4.7, .34, WOODD); beam(m, (x, 2.7, z), (x + (.9 if x < 0 else -.9), 3.8, z), .16, .2, WOOD)
+    for i in range((24, 12, 4)[far]): n = (24, 12, 4)[far]; w = 14.4 / n; m.box(-7.2 + w * (i + .5), 0, 3.35, w - (.04 if n > 4 else 0), 3.6, .08, hexed(mix(WOOD, WOODL if i % 3 else WOODD, r.uniform(0, .4))))
+    for sg in (-1, 1):
+        a, b, c, d = (np.array(q, float) for q in ((-8.4, 3.55, sg * 4.6), (8.4, 3.55, sg * 4.6), (8.4, 6.2, 0), (-8.4, 6.2, 0))); q = np.cross(b - a, d - a); v = [a, b, c, d]; m.quad(*(v if q[1] < 0 else v[::-1]), WOODL); up = np.array((0, .16, 0)); beam(m, a + up / 2, b + up / 2, .08, .24, WOODD)
+        rows = (8, 4, 1)[far]
+        for i in range(rows): u0, u1 = i / rows, (i + 1) / rows; w = [a + (d - a) * u0 + up * 1.3, b + (c - b) * u0 + up * 1.3, b + (c - b) * u1 + up, a + (d - a) * u1 + up]; q = np.cross(w[1] - w[0], w[3] - w[0]); m.quad(*(w if q[1] > 0 else w[::-1]), hexed(mix('#8a4632', '#6d3527', r.uniform(0, 1))))
+        for w in ([(sg * 7.2, 3.6, -3.4), (sg * 7.2, 3.6, 3.4), (sg * 7.2, 5.9, 0)],): m.add(w, [(sg, 0, 0)] * 3, rgb(WOOD), [0, 1, 2]); m.add(w, [(-sg, 0, 0)] * 3, rgb(WOODD), [0, 2, 1])
+    m.box(-1, .1, -.4, 9.5, .55, .9, STEEL); m.rod((-5, 1.05, -.4), (2.4, 1.05, -.4), .42, .36, (12, 8, 6)[far], '#8d6f58'); m.lathe(-5, 1.05, -.4, [(.42, 0), (.01, .02)], (12, 8, 6)[far], WOODL, axis=(-1, 0, 0)); m.lathe(2.9, .9, -.55, [(.78, 0), (.78, .03), (.01, .03)], (20, 12, 8)[far], '#c3c9cc', axis=(0, 0, -1), gloss=.8)
+    for x, z, n in ((9.6, -1.8, 9), (9.6, 1.6, 7), (-9.8, 0, 8)):
+        for j in range(n if far < 2 else 2): k = 1 if far < 2 else n / 2; m.box(x + r.uniform(-.05, .05), -.1 + j * .20 * k, z, 1.5, .15 * k, 3.0, hexed(mix(WOODL, '#d8b07a', r.uniform(0, 1))))
+    for i in range((9, 6, 3)[far]): q = .3; m.rod((-6 + i * 1.0 % 8, .0 + (i % 3) * .5, -6.2 - (i % 2) * .5), (-1.4 + i * 1.0 % 8, .0 + (i % 3) * .5, -6.2 - (i % 2) * .5), q, q * .9, (9, 7, 5)[far], '#7a6050')
+    return m
+
+
 def cans(far):      # 3: milk cans on a bench
     m = M(33); m.box(0, .52, 0, 2.3, .08, .55, WOODL)
     for x in (-.95, .95): m.box(x, -.2, 0, .1, .74, .45, WOODD)
@@ -340,7 +357,7 @@ def hole(far):      # a marmot's door in the old snow: a collar, the dark behind
 
 
 KIT = {**{f'gk_kehre{n:02d}': kehre(n, q) for n, q in enumerate((1392, 1434, 1468, 1523, 1762, 1782, 1915, 1927, 2075, 2117, 2155, 2326, 2337, 2370), 1)},
-       'gk_maut': hall, 'gk_garten': garden, 'gk_trog': tub, 'gk_stoss': stack, 'gk_brunntrog': trough, 'gk_kannen': cans, 'gk_heu': hay, 'gk_alm': alm, 'gk_terrasse': terrace, 'gk_almrausch': roses, 'gk_almrauschb': rosesb, 'gk_zirbe': pine, 'gk_crag': fels, 'gk_cragb': lambda far: fels(far, 83), 'gk_steinbock': ibex, 'gk_steinbockb': lambda far: ibex(far, True), 'gk_kessel': cauldron, 'gk_fraese': blower, 'gk_schneemann': snowman, 'gk_ski': skis, 'gk_loch': hole, 'gk_stange': stake}
+       'gk_maut': hall, 'gk_garten': garden, 'gk_trog': tub, 'gk_stoss': stack, 'gk_brunntrog': trough, 'gk_kannen': cans, 'gk_heu': hay, 'gk_alm': alm, 'gk_saege': saw, 'gk_terrasse': terrace, 'gk_almrausch': roses, 'gk_almrauschb': rosesb, 'gk_zirbe': pine, 'gk_crag': fels, 'gk_cragb': lambda far: fels(far, 83), 'gk_steinbock': ibex, 'gk_steinbockb': lambda far: ibex(far, True), 'gk_kessel': cauldron, 'gk_fraese': blower, 'gk_schneemann': snowman, 'gk_ski': skis, 'gk_loch': hole, 'gk_stange': stake}
 
 if __name__ == '__main__':
     import types

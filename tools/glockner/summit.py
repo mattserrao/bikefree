@@ -10,5 +10,5 @@ def apply(S, api):
     S['finishView'].update(bearingDeg=228, side='left', pitchDeg=-2, liftM=34)
     for b in S['boards']: b['front'] = True      # (else the rider sees their blank backs)
     for z in S['road']['zones']: z['edges'] = False      # (a country road has its middle line only)
-    S['noGantryM'] = [19990, 19980, 20000]
-    S['raceDay']['kom'] = [q for q in S['raceDay'].get('kom', []) if 'Törl' not in str(q)] if S['raceDay'].get('kom') else S['raceDay'].get('kom')
+    S['noGantryM'] = [19990, 20990]
+    S['raceDay']['kom'] = []      # (GIPFEL twice inside the arch at the line, and once with a kilometre still to climb)

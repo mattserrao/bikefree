@@ -31,13 +31,13 @@ def platz(far):
     for sg in (-1, 1):
         strip(m, f, A0, A1, sg * 3.30, lambda q: sg * bay(q), .025, ASPH, st, fall=.004)
         strip(m, f, A0, A1, lambda q: sg * bay(q), lambda q: sg * (bay(q) + .30), .15, KERB, st, down=.45)
-    # right: the inn's terrace of small setts, a kerb round it
     side = lambda q: bay(q) + .30
-    strip(m, f, 7020, 7064, side, lambda q: 17.2, .13, SETT, st); strip(m, f, 7020, 7064, 17.2, 17.5, .17, KERB, st, down=.7)
-    for q in (7020, 7064): strip(m, f, q - .15, q + .15, side, 17.5, .17, KERB, 1, down=.7)
+    def edge(a, b, w, more=0., sg=1): return lambda q: sg * (side(q) + (w - side(q)) * smooth((q - a) / 15) * smooth((b - q) / 15) + more)      # (its corners run out in a curve)
+    for sg in (-1, 1): strip(m, f, A0, A1, sg * 3.30, sg * 3.62, .045, KERB, st)      # a gutter of setts between the old road and the lanes
+    # right: the inn's terrace of small setts, a kerb round it
+    strip(m, f, 7006, 7078, side, edge(7006, 7078, 17.2), .13, SETT, min(st, 4)); strip(m, f, 7006, 7078, edge(7006, 7078, 17.2), edge(7006, 7078, 17.2, .3), .17, KERB, min(st, 4), down=.7)
     # left: the bus bay's platform
-    strip(m, f, 7026, 7062, lambda q: -side(q), -13.6, .13, SETT, st); strip(m, f, 7026, 7062, -13.6, -13.9, .17, KERB, st, down=.7)
-    for q in (7026, 7062): strip(m, f, q - .15, q + .15, lambda q: -side(q), -13.9, .17, KERB, 1, down=.7)
+    strip(m, f, 7012, 7076, lambda q: -side(q), edge(7012, 7076, 17.2, 0, -1), .13, SETT, min(st, 4)); strip(m, f, 7012, 7076, edge(7012, 7076, 17.2, 0, -1), edge(7012, 7076, 17.2, .3, -1), .17, KERB, min(st, 4), down=.7)
     if far < 2:      # arrows and lane lines on the approach
         for sg in (-1, 1):
             for q in range(7034, 7066, 5): strip(m, f, q, q + 2.6, sg * 5.09, sg * 5.21, .035, WHITE, 2.6)
@@ -62,4 +62,9 @@ def bruecke(far):      # two parapets of hewn stone that follow the road, an arc
     return m
 
 
-KIT = {'gk_platz': platz, 'gk_bruecke': bruecke}
+def sockel(far):      # the gallery's floor beside the road: a concrete gutter, the wall's foot stained with damp
+    m = M(4); f = frame(4716); st = (4., 8., 16.)[far]
+    strip(m, f, 4674, 4758, -4.75, -3.45, .07, '#77786f', st, down=.3); strip(m, f, 4674, 4758, 3.45, 4.35, .07, '#77786f', st, down=.3); return m
+
+
+KIT = {'gk_platz': platz, 'gk_bruecke': bruecke, 'gk_sockel': sockel}
