@@ -8,6 +8,6 @@ BRIDGES = [US321, US221, SIMS, DAM, BOONE, (15603, 15672), (16247, 16364), (2003
 
 
 def dress(S, api):
-    from . import light, forest
-    for p in (light, forest): p.apply(S, api)
+    from . import light, forest, hero
+    for p in (light, forest, hero): p.apply(S, api)
     return S

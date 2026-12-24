@@ -1,0 +1,15 @@
+"""The viaduct: one long concrete curve on tall piers over two ravines (tools/linncove/ground.py cuts them), seen far (km 19.4), near (km 21.0-21.7) and ridden (km 22.9-23.3); its smaller sisters before it."""
+from . import LINN, CREEK, RIDGE
+
+
+def piers(a, b, n): return [round(a + (b - a) * (k + .5) / n) for k in range(n)]
+
+
+def apply(S, api):
+    B = S['bridges']
+    for q in B:
+        if q['fromM'] == LINN[0]: q.update(name='Linn Cove Viaduct', style='haunch', piers=piers(*LINN, 8), girder={'midM': 3.6, 'pierM': 6.2, 'wideM': 11.6, 'footM': 5.4})
+        elif q['fromM'] >= 20000: n = max(2, round((q['toM'] - q['fromM']) / 48)); q.update(style='haunch', piers=piers(q['fromM'], q['toM'], n), girder={'midM': 1.9, 'pierM': 3.0, 'wideM': 10.4, 'footM': 4.6})
+    S['bridgeColors'] = {'structure': '#b3aca0', 'rail': '#8f8a82'}
+    # the trees stand back wherever the viaduct or the mountain is to be seen
+    S['viewLanes'] += [{'fromM': 22860, 'toM': 23330, 'widthM': 70}, {'fromM': 19300, 'toM': 19860, 'widthM': 60}, {'fromM': 20960, 'toM': 21800, 'widthM': 75}]

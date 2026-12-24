@@ -473,6 +473,11 @@
    "easeM": 42
   }
  ],
+ "linncove": [
+  {"name":"Grandfather Mountain","fromM":160,"toM":460,"lat":36.1055,"lon":-81.818,"topM":1900,"maxDeg":16,"backM":9,"wideDeg":-18,"clearM":200,"easeM":90},
+  {"name":"Linn Cove Viaduct","fromM":19340,"toM":19800,"lat":36.0949,"lon":-81.8118,"topM":1332,"maxDeg":36,"backM":12,"wideDeg":-24,"clearM":260,"easeM":90},
+  {"name":"Linn Cove Viaduct","fromM":21040,"toM":21740,"lat":36.0949,"lon":-81.8118,"topM":1345,"maxDeg":62,"backM":14,"wideDeg":-26,"clearM":420,"easeM":110}
+ ],
  "lofoten": [
   {
    "name": "Olstind",

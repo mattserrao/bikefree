@@ -12,6 +12,8 @@ export const APPALACHIA_KINDS = {
   oakrust: ['wideoak', 22, 7.6, [.270, .100, .026]], oakwine: ['wideoak', 20, 7.0, [.235, .052, .022]], oaklate: ['wideoak', 22, 7.4, [.135, .150, .032]],
   beechcopper: ['greyhall', 25, 6.2, [.430, .215, .050]], birchgold: ['birch', 16, 3.7, [.560, .410, .052]],
   hemlockdeep: ['spire', 25, 4.3, [.034, .062, .030]], redspruce: ['spire', 17, 2.5, [.030, .052, .028]],
+  // on the high shoulders, kept low by the wind
+  ridgeoak: ['wideoak', 9.5, 4.3, [.285, .110, .028]], ridgewine: ['wideoak', 8.5, 3.8, [.270, .056, .022]], ridgemaple: ['fullmaple', 9, 3.2, [.430, .060, .020]], ridgebirch: ['birch', 10, 2.7, [.560, .400, .050]], ridgegold: ['fullmaple', 10, 3.5, [.570, .265, .030]],
   rhodotree: ['rhodo', 4.8, 3.3, [.040, .082, .030]], heathred: ['rhodo', 1.7, 1.7, [.330, .050, .026]], applefall: ['tierlow', 5.6, 3.3, [.250, .215, .048]],
 };
 export const APPALACHIA_BARK = { fullmaple: ['#7b7166', '#463e36'], tulip: ['#8d857a', '#534b42'], wideoak: ['#6e655b', '#3b342d'], greyhall: ['#b3b3aa', '#85877e'], tierlow: ['#75695e', '#40372f'], rhodo: ['#8a7462', '#54443a'] };
