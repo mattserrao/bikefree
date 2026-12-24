@@ -87,16 +87,16 @@ export class ArchBridges {
         continue;
       }
       for (const side of [-1, 1]) {
-        const o = r.clone().multiplyScalar(side * (DECK_HALF - .2));
+        const o = r.clone().multiplyScalar(side * (DECK_HALF - .2)), oc = b.joined ? new THREE.Vector3(-q.fz, 0, q.fx).multiplyScalar(side * (DECK_HALF - .2)) : o;   // ([letras treatment] joined: on a bend each piece of parapet ends where the next begins, with no gap on the outside)
         // open balustrade: a low curb, square posts and a capping rail — you can see the sea between them
-        this._beam(this.rails, a.clone().add(o).setY(p.y + .2), c.clone().add(o).setY(q.y + .2), .34, .4, r);
-        this._beam(this.rails, a.clone().add(o).setY(p.y + 1.02), c.clone().add(o).setY(q.y + 1.02), .36, .2, r);
+        this._beam(this.rails, a.clone().add(o).setY(p.y + .2), c.clone().add(oc).setY(q.y + .2), .34, .4, r);
+        this._beam(this.rails, a.clone().add(o).setY(p.y + 1.02), c.clone().add(oc).setY(q.y + 1.02), .36, .2, r);
         for (const k of [0, .25, .5, .75]) {
-          const m = a.clone().lerp(c, k).add(o);   // (its y is the deck's middle, .75 under the road: the posts had stood inside the deck and the rail hung in the air)
+          const m = a.clone().add(o).lerp(c.clone().add(oc), k);   // (its y is the deck's middle, .75 under the road: the posts had stood inside the deck and the rail hung in the air)
           this._column(this.rails, m.x, m.z, m.y + .75 + .96, m.y + .75 + .3, .2, k ? .2 : .34, f);
         }
         // fascia: a slightly proud band under the parapet reads as the deck edge from below
-        this._beam(this.boxes, a.clone().add(o).setY(p.y - 1.25), c.clone().add(o).setY(q.y - 1.25), .5, .7, r);
+        this._beam(this.boxes, a.clone().add(o).setY(p.y - 1.25), c.clone().add(oc).setY(q.y - 1.25), .5, .7, r);
       }
     }
     if (b.style === 'haunch') { for (const m of b.piers || []) { const p = P(m); this._column(this.boxes, p.x, p.z, p.y - 6, Math.min(-3, ground(p.x, p.z) - 2), 4.6, 2.6, new THREE.Vector3(p.fx, 0, p.fz)); } return; }

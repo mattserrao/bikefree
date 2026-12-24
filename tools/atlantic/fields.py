@@ -51,7 +51,6 @@ def apply(S, api):
         S['place'].append(api['pinned']('no_sau', x0, y0, 40, clearM=5))
     # no car half cut by the picture's edge on a bend, no words painted across the line before the finish
     S['place'] = [p for p in S['place'] if not (re.match(r'no_bil', p['asset']) and p['atM'] in (1000, 9900, 11150, 22600))]; S['raceDay']['paint'] = [q for q in S['raceDay']['paint'] if q['toM'] < 20000]
-    S['place'] = [p for p in S['place'] if not (p['asset'] == 'at_wornrockc' and (p.get('lat'), p.get('lon')) == (63.013656, 7.330247))]      # (it lay in the red house by the sprint's line)
     # small bands of fans where there is something to stand by: a gate, a harbour, a farm (spectators; nobody walks)
     S['raceDay']['crowd'] += [dict(fromM=a, toM=a + n, perM=.34, rows=1, sides=d, flags=.16, orange=.12, cheer=.9, barrier=False, name='Fans') for a, d, n in ((1284, 'right', 18), (2872, 'left', 16), (5128, 'left', 16), (6432, 'right', 22), (7940, 'left', 16), (9572, 'left', 20), (11796, 'right', 16), (12866, 'right', 20), (13566, 'left', 16), (15266, 'right', 18), (16752, 'left', 22), (18262, 'right', 22), (20176, 'right', 18), (21868, 'left', 18), (22420, 'right', 20))]
     # (all of them in the same worn grey rock as the skerries: tools/atlantic/kit.py)

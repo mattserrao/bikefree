@@ -12,6 +12,7 @@
 //    midsummer snowbanks, and Wild Goose Island's handful of trees
 // Everything is merged into a few vertex-coloured meshes (a draw call or two per landmark).
 import * as THREE from '../../../../vendor/three.js';
+import { hewnTunnel, hewnFace, hewnFrame } from './hewn-tunnel.js';
 import { randomSequence, smoothstep } from '../core/random.js';
 import { Builder, M, blob, box } from '../core/model-builder.js';
 import { decorateSceneryMaterial } from '../materials/surfaces.js';
@@ -122,39 +123,44 @@ export class MountainRoad {
     const m = new THREE.Matrix4(), up = V(0, 1, 0), end = Math.min(c.toM, this.oneWay) - 3;
     // [route audit, 23 Dec 2026] a wall without openings is one wall: every length as long as its place and of one height, a gap of a few lengths
     // closed and a stump of one to three not built (it came out as loose blocks at different heights, thirteen routes)
-    const whole = !wbeam && !concrete && gapM < .1, runs = whole ? new Map() : null;
-    if (whole) for (const side of [-1, 1]) {
+    const tidy = wbeam && c.tidy, whole = !wbeam && !concrete && gapM < .1 || tidy, runs = whole || c.minRunM ? new Map() : null;   // ([milford] minRunM: no rail shorter than this, gaps shorter than half of it closed)
+      // ([letras treatment] tidy: a steel rail in whole runs too, its ends turned down into the ground, away from the road)
+    if (runs) for (const side of [-1, 1]) {
       const K = []; for (let s = c.fromM; s < end; s += step) { const p = this.F(s), rx = -p.fz * side, rz = p.fx * side; K.push((cut ? L.heightAt(p.x + rx * 8, p.z + rz * 8) - p.y >= (c.riseM ?? 2.5) : p.y - L.heightAt(p.x + rx * 18, p.z + rz * 18) >= (c.dropM ?? 2.4)) ? 1 : 0); }
-      const flip = (v, n, edge) => { for (let i = 0; i < K.length;) { let j = i; while (j < K.length && K[j] === K[i]) j++; if (K[i] === v && j - i <= n && (edge || (i > 0 && j < K.length))) K.fill(1 - v, i, j); i = j; } }; flip(0, 5, false); flip(1, 3, true); runs.set(side, K);
+      const flip = (v, n, edge) => { for (let i = 0; i < K.length;) { let j = i; while (j < K.length && K[j] === K[i]) j++; if (K[i] === v && j - i <= n && (edge || (i > 0 && j < K.length))) K.fill(1 - v, i, j); i = j; } }; flip(0, c.minRunM ? Math.round(c.minRunM / step / 2) : tidy ? 9 : 5, false); flip(1, c.minRunM ? Math.round(c.minRunM / step) : tidy ? 7 : 3, true);
+      if (tidy) { const bend = (i) => { const a = this.F(Math.max(0, c.fromM + i * step - 8)), b = this.F(Math.min(end, c.fromM + i * step + 24)); return a.fx * b.fx + a.fz * b.fz < .955; }; for (let i = 1; i < K.length; i++) if (K[i] && !K[i - 1]) for (let n = 0; n < 14 && K[i] && bend(i); n++) K[i++] = 0; flip(1, 7, true); }   // (a run begins where the road is straight: seen end on in a bend it was a knot of steel)
+      runs.set(side, K);
     }
     for (let s = c.fromM, at = 0; s < end; s += step, at++) {
       if (this._inTunnel(s, 4)) continue;
       const b0 = L.bridgeOfS?.(s, 4);
       if (b0 && !b0.style) continue;   // bridges carry their own parapets
-      const len = whole || c.joined ? step + .01 : segM * (.92 + rand() * .16);
+      const len = whole || c.joined ? step + (tidy ? .05 : .01) : segM * (.92 + rand() * .16);
       const p = this.F(s), q = this.F(s + len);
       for (const side of [-1, 1]) {
         if (lookouts.some((l) => (l.side === 'inland' ? -1 : 1) === side && Math.abs(s - l.atM) < (l.lengthM || 32) / 2 + 9)) continue;
         if (gaps.some((g) => s > g.fromM && s < g.toM && (!g.side || g.side === side))) continue;
         const rx = -p.fz * side, rz = p.fx * side;
         const drop = p.y - L.heightAt(p.x + rx * 18, p.z + rz * 18);   // beyond the flat bench the road is pressed into
-        if (whole) { if (!runs.get(side)[at]) continue; } else if (cut ? L.heightAt(p.x + rx * 8, p.z + rz * 8) - p.y < (c.riseM ?? 2.5) : drop < (c.dropM ?? 2.4)) continue;
+        if (runs) { if (!runs.get(side)[at]) continue; } else if (cut ? L.heightAt(p.x + rx * 8, p.z + rz * 8) - p.y < (c.riseM ?? 2.5) : drop < (c.dropM ?? 2.4)) continue;
+        const K = tidy && runs.get(side), e0 = K && !K[at - 1] ? 1 : 0, e1 = K && !K[at + 1] ? 1 : 0;   // (this length begins, ends its run)
         const off = ROAD_HALF + (wbeam ? .75 : concrete ? .55 : 1.1);
         // the wall follows the road's grade (a sheared box), so it never steps
         const a = V(p.x + rx * off, p.y - .08, p.z + rz * off), b = V(q.x - q.fz * side * off, q.y - .08, q.z + q.fx * side * off);
+        if (e0) { a.x += rx * .7; a.z += rz * .7; a.y -= .72; } if (e1) { b.x -= q.fz * side * .7; b.z += q.fx * side * .7; b.y -= .72; }
         const f = b.clone().sub(a); if (Math.hypot(f.x, f.z) < .5) continue;
         const x = V(f.z, 0, -f.x).normalize();   // right-handed with (up, along): no mirrored faces
         const height = wbeam ? .31 : concrete ? .42 : whole ? .66 : .62 + rand() * .08, width = wbeam ? .08 : concrete ? .32 : .52;
         m.makeBasis(x.clone().multiplyScalar(width), up.clone().multiplyScalar(height), f).setPosition(wbeam ? a.clone().addScaledVector(up, .5) : a);
         walls.push(m.clone()); tints.push(.93 + rand() * .12);
-        if (wbeam) {   // its post (a C-section, here a thin box) at the segment's start, set into the verge
+        if (wbeam && !e0) {   // its post (a C-section, here a thin box) at the segment's start, set into the verge
           const pa = a.clone().addScaledVector(x, -.1).addScaledVector(up, -.35);
           m.makeBasis(x.clone().multiplyScalar(.08), up.clone().multiplyScalar(1.1), f.clone().normalize().multiplyScalar(.1)).setPosition(pa);
           feet.push(m.clone()); footTints.push(.9);
           continue;
         }
         // footing: down to the ground where it falls away under the wall (on the arches the arcade carries it)
-        if (b0?.style || cut) continue;
+        if (b0?.style || cut || wbeam) continue;
         const ground = Math.min(L.heightAt(a.x, a.z), L.heightAt(b.x, b.z));
         const depth = Math.min(7, Math.min(a.y, b.y) - ground + 1.3);
         if (depth < .2) continue;
@@ -237,8 +243,9 @@ export class MountainRoad {
     section.push([HW, WALL], [HW, 1.1], [HW, -.5]);
     const at = (s, lat, upY) => { const p = this.F(s); return V(p.x - p.fz * lat, p.y + upY, p.z + p.fx * lat); };
     const len = t.toM - t.fromM, windows = t.windows ? [[len * .3 - 2.2, len * .3 + 2.2], [len * .68 - 2.6, len * .68 + 2.6]] : [];
-    const step = 2;
-    for (let s = t.fromM; s < t.toM - .01; s += step) {
+    const step = 2, hewn = t.hewn ? hewnTunnel(this, t, section) : null;   // ([milford] bare rock inside: hewn-tunnel.js)
+    if (hewn) { this.hewn = hewn; for (const m of hewn.meshes) this.group.add(m); this.disposables.push(...hewn.disposables); }
+    for (let s = t.fromM; s < t.toM - .01 && !hewn; s += step) {
       const e = Math.min(t.toM, s + step), u = (s + e) / 2 - t.fromM;
       for (let k = 0; k < section.length - 1; k++) {
         const [l0, y0] = section[k], [l1, y1] = section[k + 1];
@@ -248,35 +255,38 @@ export class MountainRoad {
       }
     }
     // the rock mass: lateral from the valley wall to 34 m uphill, at least 8.8 m over the road
-    const lats = [];
-    for (let l = -UPHILL; l <= HW + .01; l += 3) lats.push(l);
-    if (lats.at(-1) < HW) lats.push(HW);
+    const open = hewn && t.hewn.groundBack, UP = open ? 13 : UPHILL, HV = hewn ? UP : HW, lats = [];   // (its valley side: a hewn bore has the whole mountain put back over it, both ways, or the sky shows through the cut; groundBack: the renderer puts the ground back itself (js/engine/land-worker.js), only a hood of rock is left at each mouth)
+    for (let l = -UP; l <= HV + .01; l += open ? 1.625 : 3) lats.push(l);
+    if (lats.at(-1) < HV) lats.push(HV);
     const lat = (k) => lats[k] * valley;   // lateral: the valley side at +HW·valley, uphill at −34·valley
-    const capY = (s, l) => { const p = this.F(s), w = at(s, l, 0); return Math.max(L.baseHeight(w.x, w.z), p.y + ROOF); };
+    const capY = (s, l) => { const p = this.F(s), w = at(s, l, 0); if (open) return p.y + ROOF + .9 * Math.sin(l * .8 + s) + .6 * Math.sin(l * 1.9 + s * .6) - Math.max(0, Math.abs(l) - 6) * 1.15; return Math.max(L.baseHeight(w.x, w.z), p.y + ROOF); };
     const pt = (s, l) => { const w = at(s, l, 0); w.y = capY(s, l); return w; };
     const us = [];
     for (let s = t.fromM; s < t.toM; s += 3) us.push(s);
+    const hood = (i) => !open || us[i] < t.fromM + 15 || us[i + 1] > t.toM - 15;
     us.push(t.toM);
     // the top of the rock mass is ground again: meadow and shrubs where it is gentle, rock where it is steep
     const turf = t.turf || ['#5f7548', '#677c4c', '#58703f'];
-    for (let i = 0; i < us.length - 1; i++) for (let k = 0; k < lats.length - 1; k++) {
+    for (let i = 0; i < us.length - 1; i++) for (let k = 0; k < lats.length - 1 && hood(i); k++) {
       const a = pt(us[i], lat(k)), b = pt(us[i + 1], lat(k)), c = pt(us[i + 1], lat(k + 1)), d = pt(us[i], lat(k + 1));
       const n = new THREE.Vector3().crossVectors(c.clone().sub(a), d.clone().sub(b)).normalize();
       T.quad(a, b, c, d, Math.abs(n.y) > .72 ? turf[(i + k) % 3] : rock[(i + k) % 3]);
     }
     for (let i = 0; i < us.length - 1; i++) {
+      if (!hood(i)) continue;
       // valley face: from the tube wall top up to the rock surface, and a skirt below the tube into the ground
-      const lv = HW * valley, a = us[i], b = us[i + 1];
-      T.quad(at(a, lv, WALL), at(b, lv, WALL), pt(b, lv), pt(a, lv), rock[i % 3]);
+      const lv = HV * valley, a = us[i], b = us[i + 1];
+      T.quad(at(a, lv, hewn ? -.5 : WALL), at(b, lv, hewn ? -.5 : WALL), pt(b, lv), pt(a, lv), rock[i % 3]);
       const g = (s) => { const w = at(s, lv * 1.15, 0); return L.heightAt(w.x, w.z) - 1.5 - this.F(s).y; };
       T.quad(at(a, lv, g(a)), at(b, lv, g(b)), at(b, lv, -.5), at(a, lv, -.5), rock[(i + 1) % 3]);
       // uphill edge: down into the ground
-      const lu = -UPHILL * valley, gu = (s) => { const w = at(s, lu, 0); return L.heightAt(w.x, w.z) - 2 - this.F(s).y; };
+      const lu = -UP * valley, gu = (s) => { const w = at(s, lu, 0); return L.heightAt(w.x, w.z) - 2 - this.F(s).y; };
       T.quad(pt(a, lu), pt(b, lu), at(b, lu, gu(b)), at(a, lu, gu(a)), rock[(i + 2) % 3]);
     }
     // portals: the end faces, notched by the tunnel opening, and a ring of voussoirs
     const B = new Builder(), rand = randomSequence(311 + Math.floor(t.fromM));
     for (const [s, dir] of [[t.fromM, -1], [t.toM, 1]]) {
+      if (hewn) { hewnFace(at, s, dir, (l) => capY(s, l) - this.F(s).y, Math.min(lat(0), lat(lats.length - 1)), Math.max(lat(0), lat(lats.length - 1)), HW, WALL, (a, b, c, d, i) => T.quad(a, b, c, d, rock[i % 3])); const R = this._hewnFrame ||= new Tris(); hewnFrame(at, s, dir, HW, WALL, (a, b, c, d) => R.quad(a, b, c, d, hewn.frame)); continue; }
       const p = this.F(s), bottom = -1.6;
       // the face polygon: around the opening, up to the rock surface and back along it
       const left = Math.min(lat(0), lat(lats.length - 1)), right = Math.max(lat(0), lat(lats.length - 1));
@@ -308,7 +318,7 @@ export class MountainRoad {
       }
     }
     this._mesh(T.geometry(), t.name);
-    this._mesh(B.build(), `${t.name} portals`);
+    if (hewn) this._mesh(this._hewnFrame.geometry(), 'Bore frame'); else this._mesh(B.build(), `${t.name} portals`);
   }
 
   // ---- Triple Arches: a masonry arcade carrying the valley half of the road over a gully ----
