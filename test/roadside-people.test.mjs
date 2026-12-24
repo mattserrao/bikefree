@@ -14,9 +14,9 @@ test('a group: apart from one another, off the road, its own poses', () => {
     for (let i = 0; i < 10; i++) for (let j = 0; j < i; j++) assert.ok(Math.hypot(G[i].s - G[j].s, G[i].l - G[j].l) >= .62); }
 });
 test('they stand on the ground, on a deck, in the water to the waist; nobody else in the river', () => {
-  const frameAt = (s) => ({ x: s, z: 0, y: 10, fx: 1, fz: 0 }), o = { frameAt, heightAt: () => 9, waterAt: (x, z) => (z < -20 ? 9.5 : -Infinity), uTime: { value: 0 } };
+  const frameAt = (s) => ({ x: s, z: 0, y: 10, fx: 1, fz: 0 }), o = { frameAt, heightAt: () => 9.6, waterAt: (x, z) => (z < -20 ? 10.1 : -Infinity), uTime: { value: 0 } };
   const P = new RoadsidePeople(new THREE.Group(), [{ atM: 0, side: 'right', lat: 8, count: 4 }, { atM: 0, side: 'left', lat: [24, 30], count: 5, pose: 'swim', kids: 0 }, { atM: 0, side: 'left', lat: [24, 30], count: 5 }, { atM: 40, side: 'left', lat: 8, count: 3, roadYM: -.9 }], o);
-  assert.equal(P.people.length, 12); assert.ok(P.people.filter((p) => p.z > 0).every((p) => p.y === 9)); assert.ok(P.people.filter((p) => p.swim).every((p) => Math.abs(p.y - 8.8) < 1e-9)); assert.ok(P.people.filter((p) => p.x > 30).every((p) => Math.abs(p.y - 9.1) < 1e-9)); P.tick(.02, { x: 0, y: 12, z: 0 }); P.dispose();
+  assert.equal(P.people.length, 12); assert.ok(P.people.filter((p) => p.z > 0).every((p) => p.y >= 9.6 && p.y < 9.8)); assert.ok(P.people.filter((p) => p.swim).every((p) => Math.abs(p.y - 9.4) < 1e-9)); assert.ok(P.people.filter((p) => p.x > 30).every((p) => Math.abs(p.y - 9.1) < 1e-9)); P.tick(.02, { x: 0, y: 12, z: 0 }); P.dispose();
 });
 test('Pico de Águila: people where the owner missed them, KM18\'s streets gone, one line on a country road', () => {
   const near = (a, b) => S.roadsidePeople.filter((q) => q.atM >= a && q.atM <= b).reduce((n, q) => n + q.count, 0); assert.ok(near(0, 130) >= 30, 'the start'); assert.ok(near(7070, 7350) >= 40, 'La Vorágine'); assert.ok(near(13560, 13720) >= 80, 'the summit');

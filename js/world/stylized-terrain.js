@@ -1080,12 +1080,12 @@ export class StylizedTerrain {
    *  edges, on the last grade, never under the ground. One mesh. */
   _buildStub() {
     const S = this._stub, cv = document.createElement('canvas'); cv.width = 64; cv.height = 256;
-    const g = cv.getContext('2d'); g.fillStyle = '#505257'; g.fillRect(0, 0, 64, 256);
+    const g = cv.getContext('2d'); const plain = this.config.roadStub.markings === 'none'; g.fillStyle = plain ? '#5d5853' : '#505257'; g.fillRect(0, 0, 64, 256);      // ([pico de águila treatment] 'none': a narrow country road without lines, worn as the one that leads to it)
     for (let i = 0; i < 900; i++) { const v = 70 + Math.random() * 25; g.fillStyle = `rgb(${v},${v},${v + 3})`; g.fillRect(Math.random() * 64, Math.random() * 256, 1, 1); }
-    if (S.white) { g.fillStyle = '#d8d8d2'; g.fillRect(31, 0, 1.4, 90); } else { g.fillStyle = '#d9b02a'; g.fillRect(30, 0, 1.2, 256); g.fillRect(33, 0, 1.2, 256); }
-    g.fillStyle = '#d8d8d2'; g.fillRect(3, 0, 1.2, 256); g.fillRect(60, 0, 1.2, 256);
+    if (plain); else if (S.white) { g.fillStyle = '#d8d8d2'; g.fillRect(31, 0, 1.4, 90); } else { g.fillStyle = '#d9b02a'; g.fillRect(30, 0, 1.2, 256); g.fillRect(33, 0, 1.2, 256); }
+    if (!plain) { g.fillStyle = '#d8d8d2'; g.fillRect(3, 0, 1.2, 256); g.fillRect(60, 0, 1.2, 256); }
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = 8;
-    const pos = [], uv = [], idx = [], W = 3.5, n = S.path ? S.path.length - 1 : Math.floor(S.L / 3);
+    const pos = [], uv = [], idx = [], W = plain ? 3.3 : 3.5, n = S.path ? S.path.length - 1 : Math.floor(S.L / 3);
     let rx = -S.fz, rz = S.fx;
     for (let d = 0, k = 0; k <= n; d += 3, k++) {
       const p = S.path?.[k], cx = p ? p.x : S.x + S.fx * d, cz = p ? p.z : S.z + S.fz * d, line = S.y + S.g * d;

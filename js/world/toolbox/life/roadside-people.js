@@ -13,6 +13,8 @@ export const POSES = {
   talk: [['chat', .7], ['idle', .2], ['hips', .1]], swim: [['wave', .22], ['idle', .3], ['chat', .28], ['look', .2]],
 };
 const pick = (r, table) => { for (const [c, w] of table) { r -= w; if (r <= 0) return c; } return table[0][0]; };
+/** How far the ground beside a road lies under the road's surface, d m from its middle: it is brought up to it, whatever the map's height there        pure */
+export const verge = (d) => (d < 4.9 ? .04 + .12 * Math.max(0, d - 3.9) : d < 8 ? .16 + .084 * (d - 4.9) : .42 + .077 * (d - 8));
 /** One place's people: where each stands along (m from atM) and out from the road's middle, at least .7 m from the next, and which way he looks (radians off "towards the road")        pure */
 export function group(c, rand) {
   const [a, b] = Array.isArray(c.lat) ? c.lat : [c.lat - 1.2, c.lat + 1.2], L = c.alongM ?? 5, out = [], sit = c.pose === 'sit', gap = sit ? .62 : .7;
@@ -30,13 +32,13 @@ export class RoadsidePeople {
     this.near = { value: new THREE.Vector4(0, 0, 0, reach - 2) }; const rand = randomSequence(4711); this.people = [];
     this.crowd = new Crowd(this.group, { uTime, name: 'Roadside people', capacity: cap, nearM, farM: 45, nearCapacity: Math.ceil(cap * .5), shadows: quality !== 'low', cloth: quality !== 'low', card: { near: this.near, ease: { value: new THREE.Vector2(-2, -1) } } });
     for (const c of list) { const sg = c.side === 'left' ? -1 : 1, swim = c.pose === 'swim'; for (const q of group({ ...c, count: Math.max(1, Math.round((c.count ?? 8) * share)) }, rand)) {
-      const f = frameAt(c.atM + q.s), x = f.x - f.fz * sg * q.l, z = f.z + f.fx * sg * q.l; if (near?.(x, z, 4.2)) continue; const g = c.roadYM != null ? f.y + c.roadYM : heightAt(x, z), w = waterAt?.(x, z) ?? -Infinity, wet = w > g - .3; if (wet !== swim && c.roadYM == null) continue;
+      const f = frameAt(c.atM + q.s), x = f.x - f.fz * sg * q.l, z = f.z + f.fx * sg * q.l; if (near?.(x, z, 4.2)) continue; const g0 = c.roadYM != null ? f.y + c.roadYM : heightAt(x, z), low = f.y + .12 - verge(q.l), floor = c.roadYM == null && !swim && q.l < 10.5 && g0 > low - 1.1 ? low : -1e9, g = Math.max(g0, floor), w = waterAt?.(x, z) ?? -Infinity, wet = w > g - .3; if (wet !== swim && c.roadYM == null) continue;
       const look = randomLook(rand, { packs: swim || c.pose === 'sit' ? 0 : .1, caps: .16, jackets: 0, hoodies: 0, shorts: .5, kids: q.kid ? 1 : 0, ...(c.look || {}) }), clip = CLIP[q.clip] ?? CLIP.idle;
-      this.people.push({ x, z, g, set: c.roadYM != null, y: swim ? w - (c.deepM ?? .7) * (q.kid ? .65 : 1) : g - (q.clip === 'sit' ? .45 - (c.seatM ?? .45) : 0), swim, yaw: Math.atan2(f.fz * sg, -f.fx * sg) - sg * q.yaw, look, clip, phase: q.phase, rate: clipRate(clip) * (.8 + q.phase * .4) }); } }
+      this.people.push({ x, z, g, floor, set: c.roadYM != null, y: swim ? w - (c.deepM ?? .7) * (q.kid ? .65 : 1) : g - (q.clip === 'sit' ? .45 - (c.seatM ?? .45) : 0), swim, yaw: Math.atan2(f.fz * sg, -f.fx * sg) - sg * q.yaw, look, clip, phase: q.phase, rate: clipRate(clip) * (.8 + q.phase * .4) }); } }
   }
   tick(dt, camera) {
     const cam = camera?.position || camera; if (!cam) return; this.near.value.set(cam.x, cam.y, cam.z, this.reach - 2); const G = this.land?.(), all = this._near ||= []; all.length = 0;
-    for (const p of this.people) { const d = Math.hypot(p.x - cam.x, p.z - cam.z); if (d > this.reach) continue; if (!p.set && !p.swim && G?.ready && G.has(p.x, p.z)) { p.set = true; const up = G.linAt(p.x, p.z) - p.g; if (Math.abs(up) < 2.5) p.y += up; } all.push([d, p]); }
+    for (const p of this.people) { const d = Math.hypot(p.x - cam.x, p.z - cam.z); if (d > this.reach) continue; if (!p.set && !p.swim && d < 90 && G?.ready && G.has(p.x, p.z)) { const y = Math.max(p.floor, G.linAt(p.x, p.z)), up = y - p.g; if (Math.abs(up) < 2.5) { p.y += up; p.g = y; } } all.push([d, p]); }
     if (!all.length) { if (this.group.visible) { this.crowd.begin(cam); this.crowd.end(); this.group.visible = false; } return; } this.group.visible = true;
     all.sort((a, b) => a[0] - b[0]); if (all.length > this.cap) this.near.value.w = Math.max(20, all[this.cap - 1][0] - 2); this.crowd.begin(cam); for (let i = 0; i < Math.min(this.cap, all.length); i++) { const p = all[i][1]; this.crowd.add(p.look, p.x, p.y, p.z, p.yaw, p.clip, p.phase, p.rate); } this.crowd.end();
   }

@@ -1,7 +1,7 @@
 """The Río Pance's line, for the ground, the water and who bathes in it: as mapped at both ends (rio.json, OpenStreetMap, ODbL), brought to the road between km 5.0 and 6.9, where it runs 50 to 100 m off and out of sight below the bank (owner: the default of the plan, 23 Dec 2026)."""
 import json, math, os
 A, B, WIDE = 5000, 6880, 13; PICNIC = (5130, 5960, 6330, 6455, 6750)
-off = lambda m: 27 + 4.5 * math.sin((m - A) / 118) + 2.5 * math.sin(m / 53)      # (metres left of the road's middle, by metres along it)
+off = lambda m: 24.5 + 3.5 * math.sin((m - A) / 118) + 2 * math.sin(m / 53)      # (metres left of the road's middle, by metres along it)
 
 
 def path(W):

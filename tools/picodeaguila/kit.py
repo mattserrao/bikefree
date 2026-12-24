@@ -138,19 +138,23 @@ def kiosk(m):      # a round thatched shelter, its table and benches
         for x, z, c in ((-.4, .2, '#d8522c'), (.3, -.25, '#e9e4d8'), (.55, .3, '#3f8a4c'), (-.1, -.1, '#e9e4d8')): m.frustum(x, .80, z, .09, .10, .12, c, 8)
 
 
-def fonda(m):      # an open eating house under one long thatched roof: a counter with pots, tables, a board
+def fonda(sign, board, wall, roof=(THATCH, THATCH2)):
+  def f(m):      # an open eating house under one long roof: a counter with pots, tables, a board
     X, Z = 5.6, 3.1; m.box(0, -1.3, 0, 2 * X + .8, 1.42, 2 * Z + .8, '#9c8468')
     for x in (-X, -X / 3, X / 3, X):
         for z in (-Z, Z): m.cane((x, .1, z), (x, 2.75, z), .09, int(x)); m.cane((x, 1.9, z), (x, 2.75, z - math.copysign(.8, z)), .05)
     for z in (-Z, Z): m.cane((-X - .6, 2.75, z), (X + .6, 2.75, z), .08)
-    m.gable(-X - 1.0, X + 1.0, -Z - 1.0, Z + 1.0, 2.45, 5.0)
+    m.gable(-X - 1.0, X + 1.0, -Z - 1.0, Z + 1.0, 2.45, 5.0, *roof)
     for x in (-X - .3, X + .3): m.quad((x, 2.8, -Z), (x, 2.8, Z), (x, 4.75, .05), (x, 4.75, -.05), rgb('#b08d52'), both=True)
-    m.box(0, .1, Z - .35, 2 * X, 2.1, .14, '#e8d9b0'); m.box(-2.6, .12, 1.7, 4.6, .95, .7, '#2f6f86'); m.box(-2.6, 1.05, 1.7, 4.8, .07, .85, WOOD)
+    m.box(0, .1, Z - .35, 2 * X, 2.1, .14, wall); m.box(-2.6, .12, 1.7, 4.6, .95, .7, '#2f6f86'); m.box(-2.6, 1.05, 1.7, 4.8, .07, .85, WOOD)
     for i, x in enumerate((-4.2, -3.3, -2.4, -1.5)): m.frustum(x, 1.12, 1.75, .26, .28, .30, ('#8d9296', '#6d7074', '#b6bbbd', '#54585c')[i], 10)
     for x, z in ((-3.7, -1.4), (-.7, -1.4), (2.4, -1.4), (3.8, .9)): table(m, x, z)
-    m.box(0, 2.42, -Z - 1.12, 4.8, .62, .08, '#c8432c'); m.words('SANCOCHO DE GALLINA', 2.73, .32, 4.4, '#fbeec8', z=Z + 1.18, both=False)
+    m.box(0, 2.42, -Z - 1.12, 4.8, .62, .08, board); m.words(sign, 2.73, .32, 4.4, '#fbeec8', z=Z + 1.18, both=False)
     if m.l == 0:
         for i in range(9): x = -X + .6 + i * 1.3; m.frustum(x, 2.35, -Z, .14, .17, .20, TILE, 7); m.ball(x, 2.62, -Z, .22, ('#4d7a38', '#c8456a', '#5f8a3c')[i % 3], 7)
+
+
+  return f
 
 
 def lookout(m):      # a deck of guadua out over the slope, a rail, two posts of thatch, a bench
@@ -215,15 +219,29 @@ def hedge(m):      # 8 m of clipped hedge in flower
     R = np.random.default_rng(11); n = (18, 8, 0)[m.l]; m.box(0, -1.4, 0, 8.02, 2.9, .75, '#36552a')
     for i in range(n * (4 if m.l == 0 else 2)): x, y = -4 + 8 * R.random(), R.uniform(.1, 1.62); m.ball(x, y, R.choice((-.38, .0, .38)), R.uniform(.30, .46) * (1, 1.4, 1.9)[m.l], ('#3f6230', '#4c6f34', '#365528', '#5a7d3a')[i % 4], (6, 5, 5)[m.l], sy=.8)
     for i in range((22, 8, 0)[m.l]): m.ball(-4 + 8 * R.random(), R.uniform(.5, 1.8), -.66, .10, ('#e0503c', '#f2c12e', '#f4f1e8')[i % 3], 5)
-def coffee(m):      # 10 m of a coffee row: glossy round bushes, red with fruit here and there, bare earth under them
-    R = np.random.default_rng(4); n = (8, 8, 5)[m.l]
+def coffee(seed):
+  def f(m):      # 10 m of a coffee row: uneven glossy bushes, one missing, one just planted, red with fruit here and there
+    R = np.random.default_rng(seed); n = 8
     if m.l == 2:      # (seen from 400 m and more: five plain cones)
         for i in range(5): m.lathe(-4 + 2 * i, -.2, 0, [(.85, 0, '#23401f'), (.80, .9, '#2f5629'), (.02, 1.9, '#4c7a38')], 4, '#2f5629')
         return
     for i in range(n):
-        x = -5 + 10 * (i + .5) / n; r = R.uniform(.50, .64) * (8 / n) ** .5; c = ('#2d5128', '#35602c', '#294a26', '#3d6a31')[i % 4]; q = (8, 6, 5)[m.l]
-        m.lathe(x, -.35, R.uniform(-.1, .1), [(.12, 0, '#5b4a30'), (r * .8, .35, '#23401f'), (r * 1.05, .75, c), (r * .85, 1.2, c), (r * .42, 1.62, '#4c7a38'), (.02, 1.80, '#5b8a42')], q, c)
-        if m.l == 0: [m.ball(x + r * math.cos(a), .35 + .5 * R.random(), r * math.sin(a), .07, ('#c8322a', '#8f1f1c', '#d8702c')[int(a) % 3], 4) for a in R.uniform(3.4, 6.0, 5)]
+        x = -5 + 10 * (i + .5) / n + R.uniform(-.18, .18); z = R.uniform(-.16, .16); g = R.random(); q = (8, 6, 5)[m.l]
+        if g < .10: continue
+        k = .5 if g < .22 else R.uniform(.82, 1.18); r = .60 * k ** .7; h = 1.75 * k; c = ('#2d5128', '#35602c', '#294a26', '#3d6a31', '#446f33')[int(R.integers(5))]; T = R.uniform(-.12, .12, 2)
+        m.lathe(x, -.35, z, [(.10, 0, '#5b4a30'), (r * .75, .30, '#23401f'), (r * 1.06, h * .40, c), (r * 1.0, h * .66, c), (r * .70, h * .88, '#46723a'), (.05, h, '#5b8a42')], q, c, axis=(T[0], 1, T[1]))
+        if m.l == 0:
+            for a in R.uniform(0, 6.28, 5): y = R.uniform(.45, .85) * h - .35; m.ball(x + r * .82 * math.cos(a), y, z + r * .82 * math.sin(a), r * R.uniform(.30, .44), ('#3d6a31', '#4c7a38', '#2d5128')[int(R.integers(3))], 6, sy=.8)
+            for a in R.uniform(3.4, 6.0, 4): m.ball(x + r * 1.02 * math.cos(a), .35 + .5 * R.random(), z + r * 1.02 * math.sin(a), .06, ('#c8322a', '#8f1f1c', '#d8702c')[int(a) % 3], 4)
+  return f
+def heliconia(m):      # broad leaves in a clump, red and yellow bracts standing out of them
+    R = np.random.default_rng(3)
+    for i in range((13, 9, 6)[m.l]):
+        a = i * 2.4 + R.uniform(-.3, .3); L = R.uniform(1.3, 2.3); o = R.uniform(.25, .7); w = R.uniform(.16, .24) * (1, 1.2, 1.7)[m.l]; c, s_ = math.cos(a), math.sin(a); q = [(.05, 0), (.35 * o, L * .55), (o, L * .92), (o * 1.75, L * .86)]; col = rgb(('#4d6a35', '#58763c', '#41602f', '#6a8446')[i % 4])
+        for j, ww in zip(range(3), ((.3, .8), (.8, 1.), (1., .15))): (r0, y0), (r1, y1) = q[j], q[j + 1]; m.quad((r0 * c - w * ww[0] * s_, y0 - .2, r0 * s_ + w * ww[0] * c), (r1 * c - w * ww[1] * s_, y1 - .2, r1 * s_ + w * ww[1] * c), (r1 * c + w * ww[1] * s_, y1 - .2, r1 * s_ - w * ww[1] * c), (r0 * c + w * ww[0] * s_, y0 - .2, r0 * s_ - w * ww[0] * c), col * (.85 + .1 * j), both=True)
+    for i in range((4, 3, 2)[m.l]):
+        a = i * 1.9 + .7; x, z = .35 * math.cos(a), .35 * math.sin(a); m.rod((x, -.2, z), (x * 1.6, 1.5, z * 1.6), .02, .02, 4, '#4c8a3c')
+        for j in range(4): y = 1.2 + j * .16; d = .16 * (1 - j * .15) * (1 if j % 2 else -1); m.quad((x * 1.55 - .03, y, z * 1.55), (x * 1.55 + .03, y, z * 1.55), (x * 1.55 + d, y + .13, z * 1.55 + d * .4), (x * 1.55 + d * .8, y + .05, z * 1.55 + d * .4), rgb(('#d8322a', '#e8722c')[j % 2]), both=True)
 def gatehouse(m):      # the way into a walled estate: a small house, a roof over the drive, a barrier
     m.box(-3.4, -1.2, .2, 3.0, 4.1, 3.0, WHITE); m.box(-3.4, .7, -1.32, 1.9, 1.15, .08, '#33454e'); m.box(-3.4, -1.2, .2, 3.1, 1.75, 3.1, '#9a7a5a'); m.box(5.0, -1.2, .2, .8, 4.6, .8, WHITE)
     m.gable(-5.6, 6.2, -2.6, 3.0, 3.05, 4.7, TILE, '#97492f'); m.box(.3, 2.85, .2, 11.0, .22, 4.6, '#6e523a')
@@ -265,8 +283,8 @@ def roadstone(m):      # the summit's stone, its height cut in it
 
 
 KIT = {'pa_aguila': eagle, 'pa_arco_cima': arch('PICO DE ÁGUILA', '1662 METROS'), 'pa_arco_pance': arch('PANCE', 'TIERRA DE RÍOS', board='#1f4f86'), 'pa_arco_salida': arch('DOMINGO DE RÍO', 'CALI – PICO DE ÁGUILA', board='#a8322a'),
-       'pa_kiosco': kiosk, 'pa_fonda': fonda, 'pa_mirador': lookout, 'pa_piedras': boulders, 'pa_olla': pot, 'pa_neumaticos': tubes, 'pa_cometas': kites, 'pa_hamaca': hammock, 'pa_puente': footbridge,
-       'pa_muro': gardenwall('#efe6d2', '#c2407c'), 'pa_murob': gardenwall('#d9b27c', '#b83a78'), 'pa_porteria': gatehouse, 'pa_seto': hedge, 'pa_cafetal': coffee, 'pa_bicis': bikes, 'pa_banderines': pennants, 'pa_mojon': roadstone, 'pa_mural_pance': mural('pance'), 'pa_mural_rio': mural('rio'), 'pa_mural_cafe': mural('cafe')}
+       'pa_kiosco': kiosk, 'pa_fonda': fonda('SANCOCHO DE GALLINA', '#c8432c', '#e8d9b0'), 'pa_fondab': fonda('TRUCHA Y PATACÓN', '#1f5a86', '#cfe0dc', (TILE, '#97492f')), 'pa_mirador': lookout, 'pa_piedras': boulders, 'pa_olla': pot, 'pa_neumaticos': tubes, 'pa_cometas': kites, 'pa_hamaca': hammock, 'pa_puente': footbridge,
+       'pa_muro': gardenwall('#efe6d2', '#c2407c'), 'pa_murob': gardenwall('#d9b27c', '#b83a78'), 'pa_porteria': gatehouse, 'pa_seto': hedge, 'pa_cafetal': coffee(4), 'pa_cafetalb': coffee(9), 'pa_cafetalc': coffee(23), 'pa_heliconia': heliconia, 'pa_bicis': bikes, 'pa_banderines': pennants, 'pa_mojon': roadstone, 'pa_mural_pance': mural('pance'), 'pa_mural_rio': mural('rio'), 'pa_mural_cafe': mural('cafe')}
 BORROW = ('co_chiva', 'co_fonda', 'co_parador', 'co_finca', 'co_fincab', 'co_fincac', 'co_fruta', 'co_obleas', 'co_iglesiapadua', 'co_portadafinca', 'co_camioneta', 'co_bandera')
 
 

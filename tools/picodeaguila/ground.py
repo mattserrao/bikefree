@@ -17,13 +17,13 @@ W = Way('picodeaguila')
 def shape(h, la, lo):
     out = h.copy(); r, m, side, road = (np.asarray(a, float).reshape(h.shape) for a in W.near(la, lo)); at_end = (m > W.total - 3)
     for a, b, L, R, ease, along in BENCHES:
-        reach = np.where(side < 0, L, R); k = (1 - S(reach, reach + ease, r)) * S(a - along, a, m) * (1 - S(b, b + along, m)); out += (road - .12 - out) * k
+        reach = np.where(side < 0, L, R); k = (1 - S(reach, reach + ease, r)) * S(a - along, a, m) * (1 - S(b, b + along, m)); out += (road - .42 - out) * k
     # the Río Pance's reach beside the road: the bank slopes to the water's edge, a terrace on the far side, then the hill as it was; the hollow under the road at km 5.65 (no bridge is there) is filled
     for q0 in (np.exp(-((m - 5646) / 60) ** 4) * (1 - S(16, 40, r)) * (side > 0),): out += (np.maximum(out, road - .3) - out) * q0
     q = (side < 0) & (m > 4900) & (m < 7000) & (r < 150)
     if q.any():
-        rr, mm, h0, rd = r[q], m[q], out[q], road[q]; c = 27 + 4.5 * np.sin((mm - rio.A) / 118) + 2.5 * np.sin(mm / 53); e = c - rio.WIDE / 2 - 1
-        bank = rd - .3 - 3.9 * np.clip((rr - 5.5) / (e - 5.5), 0, 1) ** 1.1; k = S(4910, 5010, mm) * (1 - S(6860, 6960, mm)) * S(4, 7, rr) * (1 - S(c + 34, c + 95, rr)); 
+        rr, mm, h0, rd = r[q], m[q], out[q], road[q]; c = 24.5 + 3.5 * np.sin((mm - rio.A) / 118) + 2 * np.sin(mm / 53); e = c - rio.WIDE / 2 - 1
+        bank = rd - .3 - 2.9 * np.clip((rr - 5.5) / (e - 5.5), 0, 1) ** 1.1; k = S(4910, 5010, mm) * (1 - S(6860, 6960, mm)) * S(4, 7, rr) * (1 - S(c + 34, c + 95, rr)); 
         out[q] = h0 + (bank - h0) * k
     # km 11.4–11.9: no knoll between the bend and the valley on the left
     q = (side < 0) & (r > 5.5) & (r < 260) & (m > 11380) & (m < 11960); drop = road - .3 - (r - 5.5) * .2; k = S(11380, 11470, m) * (1 - S(11860, 11960, m)) * (1 - S(180, 260, r)); out = np.where(q, out + (np.minimum(out, drop) - out) * k, out)

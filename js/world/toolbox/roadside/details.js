@@ -343,10 +343,10 @@ ${HASH_GLSL}`)
           `);
       };
       // [pico de águila treatment, 23 Dec 2026] "riffle" (0–1): a mountain river's own face: a ragged edge over its shallows, deeper in the middle, white streaks where it runs over stones
-      const lively = creek.stream?.riffle; if (lively) { const base = material.onBeforeCompile, k = Number(lively).toFixed(2); material.roughness = .2; material.customProgramCacheKey = () => `creek-riffle-${k}`; material.onBeforeCompile = (shader, r) => { base(shader, r); shader.fragmentShader = shader.fragmentShader.replace('float bfMid = 1.', `float bfE = abs(vBfCreek.x - .5) * 2., bfN = vn2(vec2(vBfCreek.x * 3., vBfCreek.y * 5.)), bfS = vn2(vec2(vBfCreek.x * 17., vBfCreek.y * 6.3 - uTime * 1.1));
+      const lively = creek.stream?.riffle; if (lively) { const base = material.onBeforeCompile, k = Number(lively).toFixed(2); material.roughness = .5; material.metalness = 0; material.customProgramCacheKey = () => `creek-riffle-${k}`; material.onBeforeCompile = (shader, r) => { base(shader, r); shader.fragmentShader = shader.fragmentShader.replace('float bfMid = 1.', `float bfE = abs(vBfCreek.x - .5) * 2., bfN = vn2(vec2(vBfCreek.x * 3., vBfCreek.y * 5.)), bfS = vn2(vec2(vBfCreek.x * 17., vBfCreek.y * 6.3 - uTime * 1.1));
             if (bfE > .80 + .20 * bfN) discard;
-            diffuseColor.rgb = mix(diffuseColor.rgb * mix(1., .62, smoothstep(.75, .1, bfE)), vec3(.40, .46, .34), smoothstep(.55, 1., bfE) * .55);
-            float bfRun = smoothstep(.56, .78, vn2(vec2(vBfCreek.x * 1.7 + 3., vBfCreek.y * 1.3))) * ${k}; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .92, .92), smoothstep(.62, .80, bfS) * bfRun * .7 + smoothstep(.07, .0, .80 + .20 * bfN - bfE) * .35 * bfS);
+            diffuseColor.rgb = mix(diffuseColor.rgb * mix(1., .55, smoothstep(.75, .1, bfE)), vec3(.40, .46, .34), smoothstep(.55, 1., bfE) * .4);
+            float bfRun = smoothstep(.56, .78, vn2(vec2(vBfCreek.x * 1.7 + 3., vBfCreek.y * 1.3))) * ${k}; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .92, .92), smoothstep(.62, .80, bfS) * bfRun * .7 + smoothstep(.07, .0, .80 + .20 * bfN - bfE) * .2 * bfS);
             float bfMid = 1.`).replace('bfWhite * .85', `bfWhite * ${(.35 * lively).toFixed(2)}`); }; }
       const name = creek.name || creek.bridge?.creekName || creek.bridge?.name.replace(/ Bridge$/, '') || 'River';
       this._mesh(makeRibbon(creek.width, false), material, `${name} water`, false);
