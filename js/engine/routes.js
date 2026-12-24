@@ -71,7 +71,7 @@ export const ENGINE_ROUTES = {
   snaefell: { green: 1.2, look: { veg: [.82, .82, 1] }, ground: { turf: '#40591f', dry: '#5d6630', soil: '#5c5239' }, under: { shrub: .5, sage: .7, grass: 1.1, sageC: ['#5a4a4e', '#7c6470'] } },
   stelvio: { rockKind: 'granite', look: { veg: [.74, .66, .70], fill: 1.75 } },
   alpedhuez: { green: .94, rockKind: 'granite', look: { veg: [.82, .75, .79], fill: 1.65 }, ground: { turf: '#3d5426', dry: '#5d6834', soil: '#5e5341' } },
-  ghisallo: { green: .93, look: { veg: [.92, .82, .86], fill: 1.6 }, ground: { turf: '#47562a', dry: '#646332', soil: '#594a35', rock: '#7b776d', rock2: '#8a8375', wall: '#a39a88', town: [.74, 0] }, under: { grass: .7, fern: .5, shrub: .8 } },
+  ghisallo: { green: .93, look: { veg: [.92, .82, .86], fill: 1.6 }, ground: { turf: '#47562a', dry: '#646332', soil: '#594a35', rock: '#7b776d', rock2: '#8a8375', wall: '#a39a88', town: [.74, 0] }, under: { grass: .65, fern: .5 } },
   trecime: { green: .94, look: { veg: [.82, .77, .80], fill: 1.65 }, ground: { turf: '#43592b', dry: '#65693a', soil: '#686052', rock: '#8b8984', rock2: '#969086', ledge: .32 } },
   angliru: { green: .98, look: { veg: [.76, .69, .73], fill: 1.7 }, ground: { turf: '#3b5a20', dry: '#506a2a', soil: '#574f3b', rock: '#85847c', rock2: '#8f8c80', town: [.8, 0] }, under: { fern: .9, shrub: .6, shrubC: ['#2c4c1e', '#6a7a2e'], flowerC: ['#e2c22c', '#8a62a8', '#f2efe6'] } },
   tourmalet: { green: .97, rockKind: 'granite', look: { veg: [.76, .69, .73], fill: 1.7 }, ground: { turf: '#3c5a24', dry: '#5a6c32', soil: '#5a5140', town: [.8, 0] } },
