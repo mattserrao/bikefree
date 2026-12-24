@@ -12,10 +12,10 @@ def apply(S, api):
     Z['bands'] = [{'maxM': 45, 'mix': {'tawhai': .52, 'rimu': .16, 'ponga': .32}}, {'maxM': 300, 'mix': {'tawhai': .56, 'rimu': .16, 'ponga': .28}}, {'maxM': 430, 'mix': {'tawhai': .62, 'tawhairiki': .20, 'ponga': .18}}, {'mix': {'tawhairiki': 1}}]
     Z['town'] = {'tawhai': .5, 'ponga': .4, 'tikouka': .1}; Z['crowns'] = {**Z['crowns'], 'tawhai': [4.6, 7.5], 'rimu': [3.4, 7], 'ponga': [2.8, 3.4], 'poplar': [2.2, 1.2], 'tawhairiki': [3.0, 3]}; Z['sinkM'] = .4
     S['treeTileM'] = 900
-    S['viewLanes'] = [{'fromM': a, 'toM': b, 'widthM': v} for a, b, v in ((0, 720, 30), (3480, 3680, 26), (6090, 6330, 34), (7800, 8080, 26), (8760, 8940, 20), (12850, 13500, 16), (13500, 16720, 30))]
+    S['viewLanes'] = [{'fromM': a, 'toM': b, 'widthM': v} for a, b, v in ((0, 720, 30), (1960, 2120, 26), (3480, 3680, 26), (6090, 6330, 34), (7800, 8080, 26), (8760, 8940, 20), (12850, 13500, 16), (13500, 16720, 30))]
     V['windows'].update(at=[3570, 8850, 11050, 12400, 13100], everyM=1500, lengthM=200, atLengthM=240)
     S['treeRows'] = [
-        loose(760, 3420, 8.0, 24, 21, BEECH, .15), loose(760, 3420, 7.6, 14, 17, FERN, .2), loose(760, 3420, 7.4, 13, 21, UNDER, .2), loose(1300, 3420, 9, 22, 46, RIMU, .2),
+        *[loose(a, b, 8.0, 24, 21, BEECH, .15) for a, b in ((760, 1950), (2130, 3420))], *[loose(a, b, 7.6, 14, 17, FERN, .2) for a, b in ((760, 1950), (2130, 3420))], *[loose(a, b, 7.4, 13, 21, UNDER, .2) for a, b in ((760, 1950), (2130, 3420))], loose(1300, 1940, 9, 22, 46, RIMU, .2), loose(2140, 3420, 9, 22, 46, RIMU, .2),
         # tall beech, close and dim
         loose(3700, 5000, 8.0, 20, 15, BEECH, .1), loose(3700, 5000, 7.4, 13, 27, FERN, .2), loose(3700, 5000, 8.2, 15, 24, UNDER, .15), loose(3800, 5000, 7.8, 14, 26, POLE, .2),
         # a gully of tree ferns, frond to frond over the verge

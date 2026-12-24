@@ -5,7 +5,7 @@ import json, math, os, sys
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'tools', 'falls'))
 from pittsburgh_kit import M
-from kit import lump, cards, pack, hexed, mix, SCALE      # Falls Creek's helpers (tools/falls/kit.py)
+from kit import lump, cards, pack, hexed, mix, SCALE, LICH      # Falls Creek's helpers (tools/falls/kit.py)
 
 STEEL, WOOD, WOODD, CONC, ROCK, MOSS = '#7d8482', '#8d7b61', '#5f5140', '#94958c', '#6f726c', '#55702f'
 
@@ -64,7 +64,17 @@ def cutlog(far, L=10.5, r=1.3):      # a fallen giant sawn through to let the ro
     return m
 
 
-KIT = {'mf_cutlog': cutlog, 'mf_swing': swing, 'mf_kiwi': kiwi, 'mf_cairn': cairn}
+def rock(far, seed=4):      # fallen from the walls: one block as big as a van, and what broke off it
+    m = M(seed); s = (22, 13, 8)[far]; lump(m, (0, 1.75, 0), (3.1, 2.35, 2.3), seed, s, ROCK, LICH, .24, topfrom=.6); lump(m, (3.3, .55, .7), (1.35, .95, 1.1), seed + 3, s, ROCK, LICH, .24, topfrom=.6); lump(m, (-2.9, .35, -1.2), (1.0, .7, .9), seed + 6, s, ROCK, LICH, .24, topfrom=.6)
+    return m
+
+
+def rockb(far):      # a tall slab leaning on a lower one
+    m = M(9); s = (22, 13, 8)[far]; lump(m, (0, 1.2, 0), (2.5, 1.7, 2.0), 7, s, ROCK, LICH, .26, topfrom=.6); lump(m, (1.5, 2.5, .3), (1.5, 2.7, 1.35), 11, s, hexed(mix(ROCK, '#8d918a', .4)), LICH, .22, topfrom=.6); lump(m, (-2.7, .3, 1.0), (1.1, .75, .9), 13, s, ROCK, LICH, .24, topfrom=.6)
+    return m
+
+
+KIT = {'mf_rock': rock, 'mf_rockb': rockb, 'mf_cutlog': cutlog, 'mf_swing': swing, 'mf_kiwi': kiwi, 'mf_cairn': cairn}
 
 if __name__ == '__main__':
     A = {}
