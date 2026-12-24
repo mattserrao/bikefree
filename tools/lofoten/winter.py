@@ -7,5 +7,7 @@ def apply(S, api):
     S['noHerds'] = True      # (the sheep are indoors)
     S['homes'] = {'set': 'lofoten', 'map': True, 'seed': 759, 'snow': 1, 'lit': .92, 'without': ['yd_seto', 'yd_macetas', 'yd_huerta', 'yd_verja', 'yd_piedra', 'yd_murete', 'yd_banco', 'yd_cubos', 'yd_perro']}
     for q in S['buildingKit']['styles']: q['roofColors'] = {k: ROOF for k in ('seam', 'corrugated', 'flat', 'slate', 'tile')}
+    S['frontRow'] = {'sets': []}      # (the painted houses of the summer coast, bare roofs and dark windows)
+    S['buildingKit']['litShare'] = .94
     S['raceDay']['winter'] = True
     S['people'] = {'region': 'norway', 'tempC': -6}

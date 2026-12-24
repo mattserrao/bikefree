@@ -475,6 +475,19 @@
  ],
  "lofoten": [
   {
+   "name": "The lighthouse and the orcas",
+   "fromM": 5600,
+   "toM": 5930,
+   "lat": 68.054233,
+   "lon": 13.180132,
+   "topM": 14,
+   "maxDeg": 34,
+   "backM": 2,
+   "clearM": 40,
+   "wideDeg": 5,
+   "easeM": 80
+  },
+  {
    "name": "Hamnøy",
    "fromM": 20130,
    "toM": 20345,

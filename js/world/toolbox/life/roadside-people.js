@@ -10,7 +10,7 @@ import { Crowd, CLIP, clipRate, randomLook } from './figures/people.js';
 
 export const POSES = {
   mixed: [['chat', .3], ['idle', .2], ['look', .2], ['hips', .1], ['photo', .08], ['phone', .06], ['crossed', .06]], sit: [['sit', 1]], cheer: [['cheer', .38], ['clap', .34], ['wave', .16], ['photo', .12]],
-  talk: [['chat', .7], ['idle', .2], ['hips', .1]], swim: [['wave', .22], ['idle', .3], ['chat', .28], ['look', .2]],
+  talk: [['chat', .7], ['idle', .2], ['hips', .1]], swim: [['wave', .22], ['idle', .3], ['chat', .28], ['look', .2]], photo: [['photo', .6], ['look', .4]],
 };
 const pick = (r, table) => { for (const [c, w] of table) { r -= w; if (r <= 0) return c; } return table[0][0]; };
 /** How far the ground beside a road lies under the road's surface, d m from its middle: it is brought up to it, whatever the map's height there        pure */

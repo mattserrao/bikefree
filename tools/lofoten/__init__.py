@@ -1,7 +1,7 @@
 """Lofoten's own parts (24 Dec 2026): each has apply(S, api) and is called at the end of lofoten() in tools/norway_scenes.py."""
-from . import winter, gallery, road, villages
+from . import winter, gallery, road, villages, life, finish
 
-PARTS = (winter, gallery, road, villages)
+PARTS = (winter, gallery, road, villages, life, finish)
 
 
 def dress(S, api):
