@@ -13,6 +13,6 @@ test('Cartagena: nothing stands in the lane but what hangs over it; the beach si
   const S = scene('cartagena'); for (const q of S.street.items) if (!/^ct_(banderin|paraguas|arco)/.test(q.asset)) assert.ok(q.lat >= 4, `${q.asset} at ${q.atM}: ${q.lat}`);
   assert.ok(S.viewLanes.some((q) => q.fromM < 6800 && q.toM > 9200 && q.widthM >= 60)); assert.ok(!S.cityBlocks.infill.some((q) => q.side === 'right' && q.fromM < 9200 && q.toM > 7100)); assert.deepEqual(herdsFor('colombia', 'cartagena-places.bin.gz'), []); assert.ok(S.streetPeople.oldTown);
 });
-test('no other route (but Siena, for the last) asks for the Caribbean houses, the lit paving or the old streets\' own footing', () => {
-  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url))) if (/^[a-z]+\.json$/.test(f) && f !== 'cartagena.json') { const o = scene(f.slice(0, -5)); assert.ok(!JSON.stringify(o.cityBlocks?.zones || []).includes('"ct-'), f); assert.ok(!o.cityBlocks?.lightPaving && (f === 'siena.json' || !o.streetPeople?.oldTown), f); }
+test('no other route (but Amalfi, Siena and Shimanami, for the last) asks for the Caribbean houses, the lit paving or the old streets\' own footing', () => {
+  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url))) if (/^[a-z]+\.json$/.test(f) && f !== 'cartagena.json') { const o = scene(f.slice(0, -5)); assert.ok(!JSON.stringify(o.cityBlocks?.zones || []).includes('"ct-'), f); assert.ok(!o.cityBlocks?.lightPaving && (f === 'siena.json' || f === 'amalfi.json' || f === 'shimanami.json' || !o.streetPeople?.oldTown), f); }
 });

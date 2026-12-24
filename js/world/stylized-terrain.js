@@ -5,6 +5,7 @@ import { makeTreeCards } from './toolbox/vegetation/tree-cards.js';
 import { loadSceneryAssets } from './toolbox/packs/blender-kits.js';
 import { cityCourse, countryKey, soilOf } from './toolbox/region.js';   // [route polish 3]
 import { vineSlopes } from './toolbox/materials/vine-slopes.js';
+import { landPaint, paintSlopes } from './toolbox/materials/land-paint.js';
 import { makeGroundMaterial, setGroundHandoff, makeSeaMaterial, makeLakeWaterMaterial, makeLakeMistMaterial, decorateSceneryMaterial } from './toolbox/materials/surfaces.js';
 import { scenePacks, PACK_META } from './toolbox/packs/index.js';
 import { normalizeScene, lifeKit } from './toolbox/scene-schema.js';
@@ -309,7 +310,7 @@ export class StylizedTerrain {
       this._fieldTex = tex;   // (freed in dispose())
       return { tex, box: [fr.x0, fr.z0, fr.cell] };
     })();
-    this.groundMaterial = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr(), { ...(this.config.rocks ? { rocks: this.rockUniforms = rockUniforms(this.config.rocks, this.qualityKey === 'low') } : {}), noCut, ...(fields ? { fields } : {}), ...(this.config.vineTerraces && !this.config.engine2 ? { vines: this._vines = vineSlopes(this.config.vineTerraces, (la, lo) => this.proj.toLocal(la, lo)) } : {}) });
+    this.groundMaterial = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr(), { ...(this.config.rocks ? { rocks: this.rockUniforms = rockUniforms(this.config.rocks, this.qualityKey === 'low') } : {}), noCut, ...(fields ? { fields } : {}), ...(this.config.vineTerraces && !this.config.engine2 ? { vines: this._vines = vineSlopes(this.config.vineTerraces, (la, lo) => this.proj.toLocal(la, lo)) } : {}) , ...(this.config.landPaint && !this.config.engine2 ? { paint: paintSlopes(this._paint = landPaint(this.config.landPaint, (la, lo) => this.proj.toLocal(la, lo))) } : {}) });
     if (countryKey(this.config)) this.groundMaterial.userData.shadeLift = .85;   // ([route polish, 18 Dec] baked-light.js)
     this._makeOcean();
     if (due()) yield;
@@ -526,6 +527,8 @@ export class StylizedTerrain {
     }
     // [km18 feel, 13 Dec] retaining walls along the road, with graffiti (La curva de San Ignacio)
     if (this.config.murals?.length && globalThis.document) { let M = null; yield { wait: import('./toolbox/roadside/murals.js').then((x) => { M = x; }) }; (this._ownFx ||= []).push(new M.Murals(this.group, this.config.murals, { frameAt: (s) => this.landscape.frameAt(s), low: this.qualityKey === 'low', town: this.oldTown?.plan.houses, houseOf: this.oldTown?.houseOf })); }   // [km18 treatment]
+    if (this.config.cliffDivers?.length && this.landscape.frameAt) { let X = null; yield { wait: import('./toolbox/life/cliff-divers.js').then((x) => { X = x; }) }; (this._ownFx ||= []).push(new X.CliffDivers(this.group, this.config.cliffDivers, { frameAt: (s) => this.landscape.frameAt(s) })); }   // [amalfi treatment]
+    if (this.config.coastLights?.points?.length) { let X = null; yield { wait: import('./toolbox/effects/coast-lights.js').then((x) => { X = x; }) }; const end = this.route.turnS || Infinity; (this._ownFx ||= []).push(new X.CoastLights(this.group, this.config.coastLights, { toLocal: (la, lo) => this.proj.toLocal(la, lo), heightAt: (x, z) => this.landscape.heightAt(x, z), metre: (p) => { const h = this.index.nearest(p.x, p.z, 120); if (!h) return null; const s = this.route.dist[h.i]; return s > end ? 2 * end - s : s; } })); }   // [amalfi treatment]
     if (this.config.kites?.length && this.landscape.frameAt) { let K = null; yield { wait: import('./toolbox/effects/kites.js').then((x) => { K = x; }) }; (this._ownFx ||= []).push(new K.Kites(this.group, this.config.kites, { frameAt: (s) => this.landscape.frameAt(s), heightAt: (x, z) => this.landscape.heightAt(x, z) })); }   // [km18 treatment]
     if (this.config.flagToss?.length) { let K = null; yield { wait: import('./toolbox/effects/flag-toss.js').then((x) => { K = x; }) }; (this._ownFx ||= []).push(new K.FlagToss(this.group, this.config.flagToss, { toLocal: (la, lo) => this.proj.toLocal(la, lo) })); }   // [siena treatment]
     if (this.config.roadWalls?.length) this.roadWalls = new RoadWalls(this.group, this.route, this.index, this.landscape, this.config.roadWalls);
@@ -599,6 +602,7 @@ export class StylizedTerrain {
       this.traffic = new HighwayTraffic(this.group, this.route, this.index, this.landscape, this.uniforms, this.qualityKey, this.config.traffic);
       this.traffic.setNight(this._night || 0);
     }
+    if (this.config.stillWater) this.landscape.still = this.config.stillWater.map((q) => ({ ...this.proj.toLocal(q.lat, q.lon), r: q.r }));      // [shimanami treatment]
     this.details = new RoadsideDetails(this.group, this.route, this.index, this.landscape, kit, this.uniforms);
     if (this.config.verge && this.landscape.frameAt) this.verge = new Verge(this.group, this.landscape, this.route, this.avenue ? { ...this.config.verge, offAt: (s, side) => { const p = this.avenue.profile(s); return (side < 0 ? p.left : p.right) - 3.5; } } : this.config.verge);
     if (this.config.paving?.length && this.landscape.pavedAt) this.paving = new Paving(this.group, this.landscape, this.route, this.index, this.config.paving, { low: this.qualityKey === 'low' });   // [italy]
@@ -2157,7 +2161,7 @@ export class StylizedTerrain {
     if (this.shadowAsset) { this.shadowAsset.geometry.dispose(); this.shadowAsset.material.map.dispose(); this.shadowAsset.material.dispose(); }
     this.roadside?.children.forEach((m) => { m.geometry.dispose(); m.dispose(); });
     this.roadside?.children[0]?.material.dispose();
-    this._vines?.texture.dispose(); this.groundMaterial?.dispose(); this.kit?.dispose();
+    this._vines?.texture.dispose(); this._paint?.dispose(); this.groundMaterial?.dispose(); this.kit?.dispose();
     this.patches.clear(); this.scatter.clear(); this.cover.clear();
   }
 }

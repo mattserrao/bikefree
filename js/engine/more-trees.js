@@ -40,6 +40,8 @@ export const KINDS = {
   // Patagonia's lenga in April: slim, layered, small leaves
   lengagold: ['lenga', 12, 3.3, [.50, .262, .030]], lengared: ['lenga', 10, 2.9, [.400, .074, .020]],
   // the Emirates, Alaska
+  // [haleakala treatment] Hawaiʻi's māmane in flower: a small crooked tree of the high slopes, yellow over grey-green (the pack's shrub has the name mamane)
+  mamanetree: ['hawthorn', 5.2, 3.0, [.250, .232, .056]],
   ghaf: ['acacia', 9, 5.4, [.098, .124, .056]], blackspruce: ['taiga', 12, 1.15, [.034, .054, .027]],
 };
 export const KIND_ALIAS = [[/^redwood/, 'redwood'], [/^sequoia/, 'sequoia']];
@@ -151,6 +153,7 @@ Object.assign(KINDS, { pollard: ['pollard', 5.8, 2.1, [.165, .240, .105]] }); Ob
 // [hunza treatment, 24 Dec 2026] The poplars and apricots of Gojal, in gold: slender, no two alike in height, a pale trunk that shows under the leaves. By name only, as above.
 Object.assign(KINDS, { safeda: ['column', 21, 1.40, [.50, .345, .040]], safedayoung: ['column', 13.5, 1.05, [.47, .35, .050]] }); 
 KINDS.jacarandablue = ['round', 11, 6, [.29, .17, .56], 'bloom'];      // [sydney treatment, 23 Dec 2026] in full flower; by name only, as below: a route has it with trees: { mulga0: 'jacarandablue' }
+KINDS.someiyoshino = ['yoshino', 8.9, 6.3, [.74, .53, .585], 'bloom']; CROWNS_MORE.yoshino = { bare: .30, env: (t) => Math.sin(Math.PI * (.17 + .72 * t)) ** .7, clumps: 27, per: 46, spray: 'broad', size: .30, bend: .08, trunk: .030 }; BARK_MORE.yoshino = ['#7a655e', '#4a3a38']; KINDS.yamahana = ['round', 11.5, 5.4, [.68, .47, .47], 'bloom'];      // [shimanami treatment, 24 Dec 2026] cherries of the parks, nearly white; the hills' own, warmer with their young leaves
 Object.assign(KINDS, GUM_KINDS); Object.assign(FORMS, GUM_FORMS); Object.assign(BARK_MORE, GUM_BARK); Object.assign(CROWNS_MORE, GUM_CROWNS);   // (Australia's mountain trees, by name only: gum-trees.js)
 Object.assign(KINDS, NORTH_KINDS); Object.assign(KINDS, WIND_KINDS); Object.assign(FORMS, WIND_FORMS); Object.assign(BARK_MORE, WIND_BARK); Object.assign(CROWNS_MORE, WIND_CROWNS);   // (trees bent by the sea wind, by name only: wind-trees.js)
 // Patagonia's, bent by the west wind: steppe-trees.js [paine treatment]

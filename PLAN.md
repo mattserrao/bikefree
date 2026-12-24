@@ -4149,6 +4149,39 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.95.0 — Amalfi Coast: the Pittsburgh treatment (branch `treat-amalfi-test`, PR #330, 24 Dec)
+
+The coast road hangs over the sea at last, ridden from gold into sunset. Review agent 17/30 before its fixes, own score 24/30 after them.
+
+- **The land** (`tools/amalfi/ground.py`): a cliff straight down from one unbroken wall on the sea side, the gorge of Furore with a beach in it, two short tunnels. The folded rock at km 18.5, the earth cone at km 4.6 and the sunk house at km 1.6 are gone.
+- **Seen from afar:** Positano's stacked houses and dome (km .7, 3.8, 5.8), Amalfi and Ravello from km 12.8; larger than life, a freedom the owner chose.
+- **Furore** (km 10.5): a cliff-diving contest from a platform on the bridge, the owner's choice.
+- **Along the way:** houses, bars and shrines let into the rock, riders for company, Amalfi's sea front open to the water, lemon terraces up the climb, retaining walls on the hairpins, a garden wall into Ravello. The finish looks over a garden with a wedding to the gulf as the lights come on.
+- New, off unless asked: `cliffDivers`, `coastLights`, `niches` (level ground cut into a cliff for a house), `bore.second` in `routes.js` (a second tunnel, both may bend), `guardwalls[].hairpins: false`.
+- Heaviest place on High with shadows: 327 → 308 draws (km 16.6; limit 300), up to 3.4 M triangles on the climb (limit 2.7). Not checked: frame rate, motion, a real phone.
+
+## v1.94.0 — Haleakalā: the Pittsburgh treatment (branch `treat-haleakala-test`, PR #336, 24 Dec)
+
+Grey cloud at the park gate, out of it into the sunrise, and the coloured crater as the reward at the summit. Review agent 18/30 before its fixes, own score 25/30 after them.
+
+- **The crater** is deeper and wider than life, with large cinder cones painted from above; the rim is open in three places (km 11.5, 15.0–16.3, 17.1) and the crater fills the finish view.
+- **Lower slopes:** a eucalyptus grove, ranch walls, fences and riders, a young flow of black lava (km 3.7–4.8), ribs of old rock, then red cinder with silverswords.
+- **Set pieces:** a river of cloud pouring into the crater, and the rider's shadow in a rainbow ring on the cloud (km 12.6–13.0). Rain no longer turns the banks white.
+- Own parts in `tools/haleakala/`. Teide, Masca and Timanfaya are built from the old scene, kept in `tools/haleakala/template.json`.
+- New, off unless asked: `landPaint`, `cloudFall`, `glory` (rows in `TOOLBOX.md`); the `mamanetree`.
+- Heaviest place on High with shadows: 2.40 → 1.89 M triangles, at most 154 draws. Not checked: frame rate, motion, a real phone.
+
+## v1.93.0 — Shimanami Kaidō: the Pittsburgh treatment (branch `treat-shimanami-test`, PR #339, 24 Dec)
+
+A clear April morning, island to island over the great bridges, then into a castle town. Review agent 19/30 before its fixes, own score 24/30 after them.
+
+- **Imabari** is a castle town: a gate over the road (km 25.15), tiled wooden and plaster houses, small shops, kerbs and side streets, a street of temples; modern blocks stand behind. The beach sand is gone.
+- **The castle**, about 1.5 times life size on its stone terrace behind a calm moat, stands in view from the last straight to the finish. A petal storm blows there.
+- **The bridges** are seen far (km 15.6), near and from above, with a great whirlpool in the strait below (km 19.4).
+- **The islands** have citrus terraces, fishing villages, rape in flower, pines and bamboo; the cherry blossom stays. The turf slabs and chalet roofs are gone.
+- New, off unless asked: `stillWater` (calm water), `tideRace` (whirlpools), `pavedTown` (town ground paved inside circles, grass outside), cherry kinds `someiyoshino` and `yamahana`. Parts in `tools/shimanami/`, models `models/shimanami/street.json`.
+- Km 14.0 on High with shadows: 372 → 246 draws; heaviest place measured 250. Not checked: frame rate, motion, a real phone.
+
 ## v1.92.0 — Chapman's Peak: the Pittsburgh treatment (branch `treat-chapmans-test`, 24 Dec)
 
 The last hour of the day, from cliff to city: gold on the rock, the sun into the sea at Camps Bay, lamps along Sea Point. The route's own parts are in `tools/chapmans/`; the ride itself is not changed.
