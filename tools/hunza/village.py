@@ -48,6 +48,8 @@ def apply(S, api):
     S['treeRows'] += [row(8060, 8985, 31, 'left', ('poplar0', 'poplar1'), 9), row(8060, 8985, 33, 'right', ('poplar0', 'poplar1'), 11), row(8240, 8980, 20, 'left', ('maplegold0', 'maplered0'), 62), row(8120, 8980, 21, 'right', ('maplegold0', 'maplered0'), 74)]
     S['viewLanes'] += [{'fromM': 7995, 'toM': 9000, 'widthM': 18}]
     S['paving'] = [q for q in S['paving'] if not 8000 < q['fromM'] < 9000] + [api['pave'](8000, 8990, 8.6, '#a89b87', 'plain')]
-    S['poles']['gaps'] = [[8040, 9010], [12060, 12700]] if 'gaps' not in S['poles'] else S['poles']['gaps']
+    S['poles']['gaps'] = [[8040, 9010], [12060, 12700], [26610, 26790]] if 'gaps' not in S['poles'] else S['poles']['gaps']
     # stubble and hay between dry-stone walls: in October nothing is green
     for f in S['homes']['fields']: f['asset'] = ['fm_muro', 'fm_pagliaio']; f['crop'] = 0
+    # in the country the road has its middle line only
+    for z in S['road'].get('zones', []): z.pop('edges', None)

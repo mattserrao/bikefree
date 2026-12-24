@@ -54,9 +54,15 @@ def goods(m, x0, x1, y0, y1, far, seed):
     """a shop's inside, seen through its open front: dark, with shelves of bright things"""
     face(m, x0, x1, y0, y1, -.03, DARK); R = np.random.default_rng(seed); C = ('#9a4a38', '#b8923f', '#4a6a7c', '#c4b698', '#5a7253', '#a8683a', '#7a5a46')
     if far: face(m, x0 + .2, x1 - .2, y0 + .7, y1 - .5, -.04, '#7a5a42'); return
-    for r in range(4):
-        y = y0 + .34 + r * (y1 - y0 - .5) / 4; m.box((x0 + x1) / 2, y - .05, -.05, x1 - x0 - .1, .04, .05, '#7a5a3a'); x = x0 + .12
-        while x < x1 - .25: q = R.uniform(.12, .3); face(m, x, x + q, y, y + R.uniform(.2, .42), -.07, tint(C[R.integers(7)], R.uniform(.55, .85))); x += q + R.uniform(.02, .08)
+    for r in range(3):
+        y = y0 + 1.02 + r * .42; m.box((x0 + x1) / 2, y - .05, -.05, x1 - x0 - .1, .035, .05, '#6a4e34'); x = x0 + .14
+        while x < x1 - .3:      # a run of one kind of tin or jar, then the next
+            q, h, k, c = R.uniform(.10, .17), R.uniform(.14, .27), int(R.integers(2, 6)), tint(C[R.integers(7)], R.uniform(.6, .9))
+            for _ in range(k):
+                if x + q < x1 - .1: face(m, x, x + q * .86, y, y + h, -.07, c); face(m, x, x + q * .86, y + h * .3, y + h * .62, -.075, tint(c, 1.35)); x += q
+            x += R.uniform(.05, .22)
+    x = x0 + .32      # baskets and sacks on the sill, heaped
+    while x < x1 - .2: c = ('#d08a34', '#b98a4a', '#a4552f', '#8a9a54', '#d9c08a')[R.integers(5)]; m.lathe(x, y0 + .36, -.16, [(.15, 0), (.20, .20)], 8, '#9a7646'); m.ball(x, y0 + .55, -.16, .18, c, 7, sy=.55); x += .50
 
 
 def awning(m, x0, x1, y, col, col2, far, out=1.7):
@@ -181,7 +187,8 @@ def machine(far):      # a small motorcycle on its stand
 def beast(m, L, h, coat, far, shag=0., head=0., horns=None, x=0., z=0., yaw=0., tail=True):
     """a four-legged animal, L long and h high at the shoulder; shag: how far its hair hangs"""
     c, s = math.cos(yaw), math.sin(yaw); w = lambda a, b, d: (x + a * c + d * s, b, z - a * s + d * c); n = 7 if far else 11; D = tint(coat, .72); W_ = h * .30
-    for a in (-.30, -.08, .14, .32): m.ball(*w(a * L, h * .72, 0), W_ * (1.02 if a != .14 else .96), coat, n, sy=1.02)
+    k_ = 5 if far else 11
+    for a in np.linspace(-.33, .35, k_): m.ball(*w(a * L, h * (.72 + .05 * math.cos((a + .3) * 4)), 0), W_ * (1.04 - .30 * abs(a / .42) ** 3), coat, n, sy=1.06)
     m.ball(*w(-.34 * L, h * .92, 0), W_ * .80, coat, n)      # the shoulder's hump (its head is at −x)
     for a in (-.30, .32):
         for q in (-1, 1): m.rod(w(a * L, h * .55, q * W_ * .55), w(a * L, .0, q * W_ * .55), h * .075, h * .055, 5 if far else 7, D)
@@ -273,16 +280,23 @@ for k in range(3): thing(f'chattan{k}', 700, .4)(chattan(k))
 
 @thing('ullu', 520, .3)
 def ullu(far):      # the hidden owl: a crag 9 m high in which wind and ice have left two eyes, a beak and the shoulders of an owl
-    m = M(40); R = np.random.default_rng(4); n, v = (14, 10) if far else (30, 22); c = rgb('#c9b898'); H = 9.
+    m = M(40); R = np.random.default_rng(4); n, v = (14, 10) if far else (30, 22); c = rgb('#ab9472'); H = 9.
     def at(u, t):
         a = u * math.tau; y = t * H; w = np.interp(t, [0, .12, .34, .58, .70, .84, .93, 1], [3.5, 3.3, 3.25, 2.9, 2.35, 2.55, 2.0, .3]); d = np.interp(t, [0, .3, .6, .85, 1], [2.9, 2.6, 2.1, 1.8, .3]); x, z = math.cos(a) * w, math.sin(a) * d; k = 1 + .07 * math.sin(a * 5 + t * 9) + .04 * math.sin(a * 11 - t * 21)
         ear = max(0, 1 - abs(abs(x) - 1.55) / .8) * max(0, (t - .86) / .14) * 1.9; return np.array([x * k, y + ear, z * k])
+    Q = np.array([[at(j / n, i / v) for j in range(n)] for i in range(v + 1)]); G = np.zeros(Q.shape); T = []
     for i in range(v):
         for j in range(n):
-            p = [at(j / n, i / v), at(j / n, (i + 1) / v), at((j + 1) / n, (i + 1) / v), at((j + 1) / n, i / v)]; N = np.cross(p[1] - p[0], p[2] - p[0]) + np.cross(p[2] - p[0], p[3] - p[0]); N /= np.linalg.norm(N) + 1e-9
-            if N @ (sum(p) / 4 - (0, 4, 0)) < 0: N = -N; p = p[::-1]
-            mid = sum(p) / 4; feather = .9 + .12 * math.sin(mid[1] * 5.2 + abs(mid[0]) * 1.8) if mid[2] < 0 and mid[1] < 5.6 else 1.; m.add(p, [N] * 4, c * R.uniform(.985, 1.015) * feather * (.86 + .16 * max(0, N[1])), [0, 1, 2, 0, 2, 3])
-    for q in (-1, 1): m.ball(q * 1.02, 7.05, -1.62, .90, '#e2d3b4', 9 if far else 16, sy=1.); m.ball(q * 1.0, 7.05, -2.12, .50, '#33291f', 8 if far else 14, sy=1.); m.ball(q * .92, 7.24, -2.54, .12, '#efe8d6', 6)
+            j1 = (j + 1) % n
+            for q in (((i, j), (i + 1, j), (i + 1, j1)), ((i, j), (i + 1, j1), (i, j1))):
+                N = np.cross(Q[q[1]] - Q[q[0]], Q[q[2]] - Q[q[0]])
+                if N @ ((Q[q[0]] + Q[q[1]] + Q[q[2]]) / 3 - (0, 4, 0)) < 0: N = -N; q = q[::-1]
+                for w_ in q: G[w_] += N
+                T.append((q, N / (np.linalg.norm(N) + 1e-9)))
+    G /= np.linalg.norm(G, axis=2, keepdims=True) + 1e-9
+    def tone(w_): x, y, z = Q[w_]; bed = 1 + .07 * math.sin(y * 2.3 + x * .3) + .04 * math.sin(y * 6.1 + z); breast = 1.14 if z < -.6 and y < 5.8 and abs(x) < 1.9 else 1.; return c * bed * breast * (.74 + .26 * min(1, max(0, y) / 1.8))
+    for q, N in T: m.add([Q[w_] for w_ in q], [N * .4 + G[w_] * .6 for w_ in q], np.array([tone(w_) for w_ in q]), [0, 1, 2])
+    for q in (-1, 1): m.ball(q * 1.02, 7.05, -1.62, .90, '#e2d3b4', 9 if far else 16, sy=1.); m.ball(q * 1.0, 7.05, -2.16, .56, '#3d3024', 8 if far else 14, sy=1.); m.ball(q * .90, 7.26, -2.68, .10, '#efe8d6', 6)
     m.rod((0, 6.75, -1.7), (0, 5.95, -2.55), .42, .05, 6 if far else 9, '#7a6b57'); return m
 
 
