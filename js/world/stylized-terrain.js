@@ -550,6 +550,7 @@ export class StylizedTerrain {
     if (this.landscape.real && this.config.bridges?.some((b) => b.style === 'strait')) { let m = null; yield { wait: import('./toolbox/structures/strait-bridges.js').then((x) => { m = x; }) }; this.straitBridges = new m.StraitBridges(this.group, this.landscape, this.uniforms); }   // [japan]
     if (this.config.aurora) { this.aurora = new Aurora(this.group, this.config.aurora); this.aurora.setNight(this._night || 0); }   // [norway]
     if (this.config.petals && this.qualityKey !== 'low') this.petals = new Petals(this.group, this.config.petals, this.qualityKey, this.streetLight);
+    if (this.config.skyLanterns) { let m = null; yield { wait: import('./toolbox/effects/sky-lanterns.js').then((x) => { m = x; }) }; this.skyLanterns = new m.SkyLanterns(this.group, this.config.skyLanterns, { low: this.qualityKey === 'low' }); }      // [tokyo, round 2]
     if (this.config.petals?.storm && this.landscape.frameAt) { let m = null; yield { wait: import('./toolbox/effects/petal-storm.js').then((x) => { m = x; }) }; this.petalStorm = new m.PetalStorm(this.group, this.config.petals.storm, { low: this.qualityKey === 'low', light: this.streetLight, routeDir: (s) => this.landscape.frameAt(s) }); }      // [tokyo treatment]
     // life kit (toolbox/life): wildlife or coast life, by "life.kit" or the landform
     const life = lifeKit(this.config, this.landscape);
@@ -2061,6 +2062,7 @@ export class StylizedTerrain {
     this.balloons?.tick(dt, rider);   // [uyuni treatment]
     if (this.lineside) for (const q of this.lineside) q.tick?.(dt, this.camera || camera);   // [silverton treatment]
     this.afloat?.tick(dt, (this.camera || camera)?.position);   // [atlantic treatment]
+    if (this.skyLanterns) { const p = camera?.position || camera, hit = p && this.index.nearest(p.x, p.z, 60); this.skyLanterns.tick(dt, hit ? this.route.dist[hit.i] : NaN); }
     if (this.petalStorm) { const p = camera?.position || camera, hit = p && this.index.nearest(p.x, p.z, 60); this.petalStorm.tick(dt, camera, hit ? this.route.dist[hit.i] : NaN); }
     if (this.petals) { const p = camera?.position || camera, hit = p && this.index.nearest(p.x, p.z, 60); this.petals.tick(dt, camera, hit ? this.route.dist[hit.i] : NaN); }   // [japan]
     this.footprints?.step?.();   // [ascenso polish] the building kit's near detail, a slice a frame
@@ -2109,7 +2111,7 @@ export class StylizedTerrain {
     for (const pool of Object.values(this.pools || {})) pool.dispose();
     this.farCards?.dispose();
     this.details?.dispose(); this.verge?.dispose(); this.paving?.dispose(); this.visitors?.dispose();
-    this.farCity?.dispose(); this.andenes?.dispose?.(); this.roadWalls?.dispose(); this.smallBirds?.dispose(); this.straitBridges?.dispose(); this.petals?.dispose(); this.petalStorm?.dispose(); this.aurora?.dispose();   // [ascenso polish]
+    this.farCity?.dispose(); this.andenes?.dispose?.(); this.roadWalls?.dispose(); this.smallBirds?.dispose(); this.straitBridges?.dispose(); this.petals?.dispose(); this.petalStorm?.dispose(); this.skyLanterns?.dispose(); this.aurora?.dispose();   // [ascenso polish]
     this.city?.dispose(); this.subway?.dispose();
     this.landmarkGeometries.forEach((g) => g.dispose()); this.landmarkGeometries.clear();
     this.surf?.geometry.dispose(); this.surf?.material.dispose(); this.landmarks?.dispose(); this.shoreTexture?.dispose(); this.bridges?.dispose(); this.traffic?.dispose(); this.life?.dispose(); this.herds?.dispose(); this.mapLife?.dispose();

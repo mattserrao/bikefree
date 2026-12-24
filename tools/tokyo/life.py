@@ -42,7 +42,7 @@ def apply(S, api):
             m = q['fromM'] + 4 + 5 * R.random()
             while m < q['toM'] - 3: T['items'].append({'asset': f'tk_kasa{n % 5}', 'atM': round(m, 1), 'side': 'left' if sd < 0 else 'right', 'lat': round(5.05 + .75 * R.random(), 2), 'r': .1, 'foot': False, 'rot': R.randrange(360)}); n += 1; m += 7 + 9 * R.random()
     # ---- lanterns across Ginza's last straight and past the line: the spring festival, and the finish
-    for i, m in enumerate([*range(7196, 7450, 36), 18, 104, 140, 176, 212, 248, 284]): T['items'].append({'asset': f'tk_lanterns{i % 3}', 'atM': m, 'side': 'right', 'lat': 0, 'r': .1, 'foot': False, 'face': 'along', 'keep': True})
+    for i, m in enumerate([*range(7196, 7450, 36), 30, 140, 176, 212, 248, 284]): T['items'].append({'asset': f'tk_lanterns{i % 3}', 'atM': m, 'side': 'right', 'lat': 0, 'r': .1, 'foot': False, 'face': 'along', 'keep': True})
     # ---- the plate over the bridge's two blank panes; no banner for the end of the sprint: it read "finish" 500 m too soon
     for s in (-1, 1):
         la, lo = rail(6.4, s * 5.98); x, z = M.xy(la, lo); a = math.radians(BRG); f = (math.cos(a) * s, math.sin(a) * s); T['items'].append({'asset': 'tk_plate', 'atM': 782, 'side': 'left', 'lat': 0, 'r': .1, 'xz': [round(float(x), 2), round(float(z), 2)], 'yaw': round(math.degrees(math.atan2(-f[0], -f[1])), 1), 'y': 2.9 + PLATE, 'foot': False})

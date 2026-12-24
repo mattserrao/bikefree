@@ -5,7 +5,7 @@ from . import C, M
 from .road import SKIP
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
-AT = [(325, 52), (790, 78), (1180, 40), (1465, 62), (1575, 46), (1675, 66), (1880, 40), (2060, 70), (2235, 74), (4035, 62), (4080, 40), (4480, 40)]      # the corner, how far each way
+AT = [(325, 52), (790, 78), (1180, 40), (1465, 62), (2235, 74), (4035, 62), (4080, 40), (4480, 40)]      # the corner, how far each way
 FULL = [(-1, 300), (352, 776), (1070, 1395)]      # (houses to the pavement's back; the race's people)
 
 
@@ -55,7 +55,7 @@ def apply(S, api):
                 if any(a <= m <= b for a, b in FULL): continue
                 l = G.edge(m, sd) + 2.6; p = np.array(M.off(m, sd * l))
                 if abs(M.find(*p)[1]) > l - 1.2 and G.free(p, 1.2, out=-1.0): put('bench', m, sd, l, 1); G.take(p, 1.8); n['bench'] += 1
-    S['streetPeople']['zones'] += [{'fromM': m - w, 'toM': m + w, 'per100': 9, 'walk': [1.6, 4]} for m, w in ((325, 22), (790, 34), (1465, 40), (1675, 40), (2060, 40), (2235, 34))]
+    S['streetPeople']['zones'] += [{'fromM': m - w, 'toM': m + w, 'per100': 9, 'walk': [1.6, 4]} for m, w in ((325, 22), (790, 34), (1465, 30), (2235, 18))]
     # the squares' own light, from the houses and lamps round them
     S['cityBlocks']['lightSpots'] = [{'atM': m, 'side': 'left' if sd < 0 else 'right', 'lat': round(G.edge(m, sd) + 11, 1), 'r': 34, 'p': .42, 'color': '#ffdcae'} for s0, w in AT for m in (s0 - w * .55, s0 + w * .55) for sd in (-1, 1) if not any(a <= m <= b for a, b in FULL)]
     # the station's forecourt: two rows of low lamps from the kerb to the middle door, beds beside them, its front in light; no pine before it
@@ -64,7 +64,7 @@ def apply(S, api):
     for l in (30, 52, 74):
         for d in (-19, 19): put(f'tk_bed{(l + d) % 3}', 1301 + d, 1, l, 3.4, rot=90)
     S['cityBlocks']['lightSpots'] += [{'atM': 1301 + d, 'side': 'right', 'lat': l, 'r': r, 'p': p, 'color': '#ffd9a4'} for d, l, r, p in ((0, 34, 34, .5), (0, 66, 34, .55), (-110, 104, 42, .7), (-55, 104, 42, .7), (0, 104, 42, .9), (55, 104, 42, .7), (110, 104, 42, .7), (-60, 50, 44, .32), (60, 50, 44, .32))]
-    S['cityBlocks']['lightSpots'] += [{'atM': m, 'side': 'left' if sd < 0 else 'right', 'lat': round(G.edge(m, sd) + 2, 1), 'r': 26, 'p': .34, 'color': '#ffdcae'} for a, b, sides in ((1690, 2240, (-1, 1)), (2240, 2960, (1,)), (4560, 4960, (1,)), (6430, 6540, (-1, 1))) for m in range(a, b, 30) for sd in sides]
+    S['cityBlocks']['lightSpots'] += [{'atM': m, 'side': 'left' if sd < 0 else 'right', 'lat': round(G.edge(m, sd) + 2, 1), 'r': 26, 'p': .34, 'color': '#ffdcae'} for a, b, sides in ((2240, 2960, (1,)), (4560, 4960, (1,)), (6430, 6540, (-1, 1))) for m in range(a, b, 30) for sd in sides]
     S['cityBlocks']['lightSpots'] += [{'atM': q['s'], 'side': 'left' if q['side'] < 0 else 'right', 'lat': 15, 'r': 24, 'p': .3, 'color': '#ffdcae'} for q in S['avenue']['streets']]
     S['cityBlocks']['lightSpots'] += [{'atM': 4996 + d, 'side': 'right', 'lat': l, 'r': 30, 'p': p, 'color': '#ffdcae'} for d, l, p in ((-14, 7, .4), (14, 7, .4), (0, 26, .45), (0, 48, .35))]   # the dark crossing at km 5.0
     def before(q):
