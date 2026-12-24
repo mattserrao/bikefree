@@ -1,0 +1,26 @@
+"""What stands where: the lookout moved to where the city shows, the painted wall of San Ignacio, the school's yard, El Saladito's chiva, the garden and the sloth in the cloud forest."""
+MIRADOR, SECOND, SALADITO = 6450, 9380, 10371
+
+
+def apply(S):
+    from . import put
+    P = S['place']; gone = lambda q: (q['asset'] == 'as_banca' and 8200 < (q.get('atM') or 0) < 8300) or (q['asset'] == 'as_cerca' and q['side'] == 'right' and SECOND - 40 < q['atM'] < SECOND + 40)
+    P[:] = [q for q in P if not gone(q)]
+    S['kits'] = [*S['kits'], 'models/km18/valle.json']
+    # the lookout had looked at a rock face; now it stands where the road leaves the cloud (style concrete: a poured pad and a balustrade)
+    S['lookouts'] = [{'atM': MIRADOR, 'side': 'right', 'widthM': 6.2, 'lengthM': 56, 'style': 'concrete'}, {'atM': SECOND, 'side': 'right', 'widthM': 5.4, 'lengthM': 26, 'style': 'concrete'}]
+    for b in S['boards']:
+        if b.get('title') == 'Mirador de Cali': b.update(atM=MIRADOR - 500)
+    P += [put('as_banca', m, 'right', 8.2, rot=180, roadYM=.1, keep=True) for m in (MIRADOR - 14, MIRADOR + 3, SECOND - 5, SECOND + 5)]
+    P += [put('kv_tinto', MIRADOR - 22, 'right', 6.7, rot=10, roadYM=.1, keep=True), put('as_moto', MIRADOR + 21, 'right', 6.2, facing='along', rot=12, roadYM=.1, keep=True), put('as_moto', MIRADOR + 23, 'right', 6.3, facing='along', rot=-9, roadYM=.1, keep=True)]
+    # what belongs where it is (the finish street, the race's things, the grottoes): not for settle.py to move
+    for q in P:
+        if q.get('atM', 0) > 16560 or q['asset'] in ('as_gruta', 'as_llantas', 'as_mulata', 'as_mirador', 'as_torre', 'as_torre_at'): q['keep'] = True
+    # San Ignacio: the long wall painted from end to end
+    w = S['roadWalls'][0]; w.update(graffiti=0); S['murals'] = [{'fromM': w['fromM'] + .4, 'toM': w['toM'] - .4, 'side': 'left', 'offM': 3.5 + w['offM'], 'heightM': w['heightM'] - .05, 'footM': .22, 'seed': 5, 'words': ['CALI', 'KM 18', '¡SUBE!']}]
+    # El Saladito: a chiva stopped before the shops, a grill, the fruit stand that was there
+    P += [put('kv_chiva', SALADITO + 84, 'right', 6.9, clearM=9, roadYM=-.2, keep=True), put('kv_arepas', SALADITO + 72, 'right', 6.2, clearM=4, roadYM=-.25, keep=True)]
+    # lighter to draw: the city's houses past 3.2 km are specks in the haze (the far city stays), fewer and larger pieces, larger tiles of trees
+    S['buildingKit'].update(reachM=3200, chunkM=600); S['treeTileM'] = 640; S['life']['cows'] = [{**c, 'count': n} for c, n in zip(S['life']['cows'], (5, 3))]
+    # the cloud forest: a garden for hummingbirds, a sloth
+    P += [put('kv_colibri', 12620, 'left', 7.2, clearM=9, roadYM=-.3, keep=True), put('kv_perezoso', 14060, 'right', 6.4, rot=-45, scale=1.45, clearM=6, keep=True)]

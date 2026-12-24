@@ -1,0 +1,52 @@
+// A painted wall along the road: birds, leaves, hills, a sun and riders in flat bright paint, drawn here and belonging to nobody else. [km18 treatment, 24 Dec 2026]
+// It is only the paint: a strip that follows the road's bend, 3 cm before a wall that already stands there ("roadWalls" with graffiti 0, or a house end). One picture, one draw a wall.
+//
+//   "murals": [{ "fromM", "toM", "side": "left" | "right", "offM" (m from the road's middle to the wall's face), "heightM", "footM"? (bare wall under the paint), "seed"?, "words"?: ["CALI"], "paints"?: ["#…", six or more] }]
+import * as THREE from '../../../../vendor/three.js';
+import { randomSequence } from '../core/random.js';
+
+export const PAINTS = ['#e29a22', '#c8412f', '#17777a', '#264f8a', '#ecd9ac', '#4b8a40', '#d56f94', '#17233f'];
+const TAU = Math.PI * 2, ROWS = 4, PANEL = 30;      // (a picture holds four panels of 30 m, one over the other)
+
+/** What stands on each metre of a wall, so that no two things of one kind meet: [{ kind, u 0–1, k size, flip, c }]        pure */
+export function layout(lengthM, seed = 1, words = []) {
+  const R = randomSequence(seed), out = [], kinds = ['bird', 'leaf', 'hummer', 'rider', 'leaf', 'bird', 'flower', 'leaf']; let m = 3, i = Math.floor(R() * 8), w = 0;
+  while (m < lengthM - 3) { const word = words.length && i % 6 === 4 ? words[w++ % words.length] : null, kind = word ? 'word' : kinds[i % kinds.length], wide = kind === 'word' ? 2 + word.length * 1.25 : { bird: 5.2, leaf: 3.4, hummer: 4.2, rider: 4.6, flower: 3 }[kind]; if (m + wide > lengthM - 1) break; out.push({ kind, word, m: m + wide / 2, wide, k: .88 + R() * .2, flip: R() < .5 ? -1 : 1, c: Math.floor(R() * 97) }); m += wide + .25 + R() * .7; i++; }
+  return out;
+}
+
+function paint(g, W, H, lengthM, spec) {      // one long band, 1 unit = 1 m, y up from the paint's foot
+  const P = spec.paints || PAINTS, R = randomSequence((spec.seed ?? 1) + 11), ink = P[7] || '#1d2b4a', col = (n) => P[((n % 7) + 7) % 7], shape = (f, c) => { g.beginPath(); f(); g.closePath(); g.fillStyle = c; g.fill(); }, ell = (x, y, a, b, r = 0) => g.ellipse(x, y, a, b, r, 0, TAU);
+  // the ground of it: a warm sky, a sun every so often, two lines of hills
+  g.fillStyle = P[4]; g.fillRect(0, 0, W, H); { const s = g.createLinearGradient(0, 0, 0, H); s.addColorStop(0, P[4]); s.addColorStop(.6, P[4]); s.addColorStop(1, P[0]); g.fillStyle = s; g.fillRect(0, 0, W, H); }
+  for (let x = 9; x < W; x += 34) { for (let i = 0; i < 18; i++) shape(() => { const a = i / 18 * TAU; g.moveTo(x, H * .5); g.arc(x, H * .5, H * 1.5, a, a + TAU / 40); }, P[0]); shape(() => ell(x, H * .5, H * .36, H * .36), P[1]); }
+  for (const [y, a, c] of [[.50, .20, P[2]], [.30, .15, P[3]]]) shape(() => { g.moveTo(0, 0); for (let x = 0; x <= W; x += .25) g.lineTo(x, H * (y + a * (Math.sin(x * .31 + y * 40) * .6 + Math.sin(x * .83 + y * 9) * .4))); g.lineTo(W, 0); }, c);
+  const D = {
+    leaf(q, w) { for (let i = -3; i <= 3; i++) { const a = i * .33; g.save(); g.rotate(-a); const h = H * (.92 - Math.abs(i) * .07); shape(() => { g.moveTo(0, 0); g.quadraticCurveTo(-w * .17, h * .55, 0, h); g.quadraticCurveTo(w * .17, h * .55, 0, 0); }, i % 2 ? P[5] : '#2f7a4a'); g.strokeStyle = P[4]; g.lineWidth = .035; g.beginPath(); g.moveTo(0, .1); g.lineTo(0, h * .9); g.stroke(); g.restore(); } },
+    flower(q, w) { g.strokeStyle = '#2f7a4a'; g.lineWidth = .12; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(.3, H * .5, 0, H * .86); g.stroke(); for (let i = 0; i < 5; i++) { const s = i % 2 ? 1 : -1, y = H * (.30 + i * .13); shape(() => { g.moveTo(0, y); g.quadraticCurveTo(s * w * .22, y - .05, s * w * .36, y + H * .16); g.quadraticCurveTo(s * w * .12, y + H * .12, 0, y + H * .10); }, P[1]); shape(() => { g.moveTo(s * w * .22, y + H * .07); g.lineTo(s * w * .36, y + H * .16); g.lineTo(s * w * .18, y + H * .11); }, P[0]); } },
+    bird(q, w) { const b = col(q.c), c = col(q.c + 3), y = H * .52; g.strokeStyle = ink; g.lineWidth = .1; g.beginPath(); g.moveTo(-w * .46, y - H * .27); g.lineTo(w * .46, y - H * .22); g.stroke(); shape(() => { g.moveTo(-w * .12, y - .1); g.lineTo(-w * .46, y - H * .34); g.lineTo(-w * .36, y - H * .40); g.lineTo(-w * .02, y - H * .22); }, c); shape(() => ell(0, y, w * .23, H * .25, .5), b); shape(() => ell(w * .19, y + H * .23, H * .16, H * .15), b); shape(() => ell(.02 * w, y - H * .06, w * .12, H * .15, .5), P[4]); shape(() => { g.moveTo(-w * .02, y + H * .15); g.quadraticCurveTo(-w * .28, y + H * .05, -w * .26, y - H * .22); g.quadraticCurveTo(-w * .02, y - H * .16, w * .06, y + H * .02); }, ink === b ? c : ink); shape(() => { g.moveTo(w * .235, y + H * .29); g.lineTo(w * .36, y + H * .20); g.lineTo(w * .235, y + H * .17); }, P[0]); shape(() => ell(w * .20, y + H * .26, .075, .075), '#ffffff'); shape(() => ell(w * .205, y + H * .26, .042, .042), ink); },
+    hummer(q, w) { const y = H * .52; for (const [a, l, c] of [[2.3, .56, P[2]], [1.9, .5, '#7cc4b4'], [.95, .42, P[2]]]) { g.save(); g.translate(-w * .02, y + .08); g.rotate(a - Math.PI / 2); shape(() => ell(0, H * l * .5, H * .085, H * l * .5), c); g.restore(); } shape(() => ell(0, y, w * .17, H * .13, .62), P[5]); shape(() => { g.moveTo(-w * .10, y - H * .06); g.lineTo(-w * .32, y - H * .34); g.lineTo(-w * .22, y - H * .37); g.lineTo(-w * .03, y - H * .15); }, P[3]); shape(() => ell(w * .15, y + H * .16, H * .10, H * .09), P[5]); shape(() => ell(w * .15, y + H * .10, H * .075, H * .055), P[6]); g.strokeStyle = ink; g.lineWidth = .055; g.beginPath(); g.moveTo(w * .18, y + H * .17); g.lineTo(w * .43, y + H * .25); g.stroke(); shape(() => ell(w * .165, y + H * .185, .045, .045), '#ffffff'); },
+    rider(q, w) { const r = H * .20, y = H * .06 + r, x = w * .26; g.strokeStyle = ink; g.lineWidth = .085; for (const s of [-x, x]) { g.beginPath(); g.arc(s, y, r, 0, TAU); g.stroke(); } g.lineCap = 'round'; const L = (c, lw, ...p) => { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); p.forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](a, b)); g.stroke(); }; L(P[1], .09, [-x, y], [-.1, y + .02], [x * .8, y + H * .24], [-x * .45, y + H * .25], [-x, y]); L(P[1], .09, [-.1, y + .02], [-x * .5, y + H * .31]); L(P[1], .09, [x, y], [x * .75, y + H * .33]); L('#8a5a3c', .17, [-x * .48, y + H * .35], [x * .12, y + H * .22], [-.06, y - .02]); L(P[0], .34, [-x * .45, y + H * .38], [x * .22, y + H * .54]); L('#8a5a3c', .13, [x * .22, y + H * .52], [x * .55, y + H * .40], [x * .82, y + H * .36]); shape(() => ell(x * .46, y + H * .64, H * .085, H * .09), '#8a5a3c'); shape(() => { g.arc(x * .44, y + H * .67, H * .10, -.15, Math.PI + .1); }, P[1]); g.lineCap = 'butt'; },
+    word(q, w) { g.save(); g.scale(1, -1); g.font = `900 ${H * .74}px "Arial Black", Impact, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; const k = Math.min(1, w * .94 / g.measureText(q.word).width); g.scale(k, 1); g.lineWidth = .34; g.strokeStyle = ink; g.strokeText(q.word, 0, -H * .5); g.fillStyle = col(q.c); g.fillText(q.word, 0, -H * .5); g.restore(); },
+  };
+  for (const q of layout(lengthM, spec.seed, spec.words)) { g.save(); g.translate(q.m, 0); g.scale(q.k * (q.kind === 'word' ? 1 : q.flip), q.k); D[q.kind](q, q.wide); g.restore(); }
+  // weather: rain from the top, dust at the foot, a few patches gone
+  for (let i = 0; i < lengthM * 1.6; i++) { const x = R() * W, l = H * (.15 + R() * .5); g.fillStyle = `rgba(60,52,44,${.04 + R() * .07})`; g.fillRect(x, H - l, .05 + R() * .16, l); } { const s = g.createLinearGradient(0, 0, 0, H * .3); s.addColorStop(0, 'rgba(96,80,62,.5)'); s.addColorStop(1, 'rgba(96,80,62,0)'); g.fillStyle = s; g.fillRect(0, 0, W, H * .3); }
+  for (let i = 0; i < lengthM / 9; i++) { const x = R() * W, y = H * (R() < .6 ? .04 + R() * .1 : .3 + R() * .6), r = .12 + R() * .28; shape(() => { for (let a = 0; a < 9; a++) g.lineTo(x + Math.cos(a / 9 * TAU) * r * (.6 + R() * .7), y + Math.sin(a / 9 * TAU) * r * .6 * (.6 + R() * .7)); }, '#aaa59b'); }
+}
+
+export class Murals {
+  constructor(parent, list, { frameAt, low = false }) {
+    this.group = new THREE.Group(); this.group.name = 'Painted walls'; parent.add(this.group); this.own = [];
+    for (const m of list) {
+      const len = m.toM - m.fromM, foot = m.footM ?? .1, H = (m.heightM ?? 2.6) - foot, sd = m.side === 'left' ? -1 : 1, n = Math.ceil(len / PANEL), rows = Math.min(ROWS, n), pw = low ? 1024 : 2048, k = pw / PANEL, ph = Math.ceil(H * k), c = document.createElement('canvas'); c.width = pw; c.height = 1; while (c.height < ph * rows) c.height *= 2; const g = c.getContext('2d');
+      for (let r = 0; r < rows; r++) { g.save(); g.beginPath(); g.rect(0, r * ph, pw, ph); g.clip(); g.translate(-r * pw, (r + 1) * ph); g.scale(k, -k); paint(g, rows * PANEL, H, Math.min(len, rows * PANEL), m); g.restore(); }
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const mat = new THREE.MeshStandardMaterial({ map: t, roughness: .9 }), V = [], N = [], U = [], I = [], step = 1.5, at = (s) => { const f = frameAt(s), l = sd * (m.offM - .03); return [f.x - f.fz * l, f.y, f.z + f.fx * l, f.fz * sd, -f.fx * sd]; };
+      // the picture reads from the viewer's left to his right on both sides of the road: along the ride on the left, against it on the right
+      for (let p = 0; p < n; p++) { const a = p * PANEL, L = Math.min(PANEL, len - a), q = Math.max(1, Math.ceil(L / step)), r = p % rows; for (let i = 0; i <= q; i++) { const d = a + L * i / q, [x, y, z, nx, nz] = at(sd < 0 ? m.fromM + d : m.toM - d); for (const j of [0, 1]) { V.push(x, y - .1 + foot + j * H, z); N.push(nx, 0, nz); U.push(L * i / q / PANEL, 1 - ((r + 1 - j) * ph + (j ? .5 : -.5)) / c.height); } if (i) { const b = V.length / 3 - 4; I.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); } } }
+      const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); o.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); o.setIndex(I); o.computeBoundingSphere(); const q = new THREE.Mesh(o, mat); q.name = `Painted wall ${(m.fromM / 1000).toFixed(2)} km`; q.receiveShadow = true; this.group.add(q); this.own.push(o, mat, t);
+    }
+  }
+  tick() {}
+  dispose() { for (const o of this.own) o.dispose(); this.group.removeFromParent(); }
+}

@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""KM18's own things, in numpy, three levels each, in the placed models' format: a painted chiva, a tinto cart, a domino table, a music corner, a street goal, an arepa grill, a garden of
+hummingbird feeders, a sloth on a yarumo. Who stands or sits at them is said beside the model ("people": [x, y, z, degrees, 's' standing | 'c' seated]) and drawn as the game's own figures.
+  python3 tools/km18/kit.py      → models/km18/valle.json"""
+import json, math, os, sys
+import numpy as np
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
+from pittsburgh_kit import M, rgb
+from falls.kit import pack, cards, SCALE
+RED, YEL, BLU, GRN, ORA, CREAM, WOOD, WOODD, IRON, TIRE, STEEL = '#c5302b', '#f0b62c', '#24569c', '#2f8a4e', '#e27a2c', '#f0e4c8', '#a8713f', '#6d472a', '#2b2e31', '#1e1f21', '#b9bcbc'
+PEOPLE = {'kv_tinto': [[.95, 0, .35, -120, 's'], [-1.25, 0, -.5, 70, 's'], [-.9, 0, -1.35, 30, 's']], 'kv_domino': [[0, 0, -.95, 0, 'c'], [0, 0, .95, 180, 'c'], [-.95, 0, 0, 90, 'c'], [.95, 0, 0, -90, 'c'], [1.35, 0, 1.2, -130, 's']],
+          'kv_musica': [[-1.5, 0, -1.4, 60, 's'], [-.5, 0, -1.9, -110, 's'], [1.5, 0, -.5, 200, 's']], 'kv_arepas': [[.2, 0, .75, 180, 's'], [-.7, 0, -1.3, 10, 's'], [.6, 0, -1.4, -15, 's']], 'kv_colibri': [[-1.5, 0, -2.2, 20, 's'], [1.2, 0, 1.55, 180, 'c'], [1.9, 0, 1.55, 180, 'c']]}
+
+
+def wheel(m, x, z, r, far, w=.26):
+    s = 1 if z > 0 else -1; m.lathe(x, r, z - s * w / 2, [(.02, 0, TIRE), (r, 0, TIRE), (r, w, TIRE), (r * .6, w, TIRE), (r * .55, w * .9, YEL), (.02, w * .95, RED)], 14 if far == 0 else 8, TIRE, axis=(0, 0, s))
+
+
+def bands(m, x0, x1, y0, y1, z, far, seed=0):      # the painted flank: stripes, lozenges and suns, nobody's own pattern
+    s = 1 if z > 0 else -1; q = lambda a, b, c, d, col, out=.04: m.quad(*((((a, c, z + s * out), (a, d, z + s * out), (b, d, z + s * out), (b, c, z + s * out)) if s < 0 else ((a, c, z + s * out), (b, c, z + s * out), (b, d, z + s * out), (a, d, z + s * out)))), col, both=True)
+    H = y1 - y0; q(x0, x1, y0, y0 + H * .20, BLU); q(x0, x1, y0 + H * .20, y0 + H * .27, YEL); q(x0, x1, y0 + H * .27, y0 + H * .80, RED); q(x0, x1, y0 + H * .80, y0 + H * .87, YEL); q(x0, x1, y0 + H * .87, y1, GRN)
+    if far == 2: return
+    n = max(1, round((x1 - x0) / .62)); w = (x1 - x0) / n; cy = y0 + H * .535
+    for i in range(n):
+        cx = x0 + (i + .5) * w; h = H * .23; a = [(cx, cy - h), (cx + w * .42, cy), (cx, cy + h), (cx - w * .42, cy)]
+        for k, (c, o) in enumerate(((YEL, .06), (BLU if i % 2 else GRN, .08), (CREAM, .10))[:3 if far == 0 else 2]): f = 1 - k * .33; m.quad(*[(cx + (u - cx) * f, cy + (v - cy) * f, z + s * o) for u, v in a], c, both=True)
+
+
+def chiva(far):      # a mountain bus with open benches, its long side the front (−z); 8.6 m
+    m = M(5); L, W = 8.6, 2.36; x0 = -L / 2
+    m.box(-.1, .52, 0, L - .5, .26, W - .5, IRON); m.box(.55, .78, 0, 6.6, .16, W, WOODD)
+    for x in (-2.75, 2.35):
+        for z in (-W / 2 + .05, W / 2 - .05): wheel(m, x, z, .50, far)
+    # the nose: bonnet, wings, lamps, a cream grille
+    m.box(-3.62, .78, 0, 1.25, .78, 1.5, RED); m.box(-3.62, 1.56, 0, 1.15, .10, 1.25, YEL); m.box(-4.27, .86, 0, .06, .60, 1.1, CREAM); m.box(-4.38, .55, 0, .16, .20, W - .1, STEEL)
+    for z in (-.86, .86): m.box(-2.95, 1.02, z * 1.15, 1.35, .12, .42, BLU)
+    if far < 2: [m.ball(-4.28, 1.30, z, .15, '#fff3cf', 8) for z in (-.68, .68)]; [m.box(-4.31, .90 + .12 * i, 0, .03, .04, 1.05, RED) for i in range(5)]
+    # the flanks below the benches, the cab's screen, the posts, the roof
+    for z in (-W / 2, W / 2): m.box(.55, .78, z * .985, 6.6, .74, .06, RED); bands(m, -2.75, 3.85, .80, 1.52, z + (.03 if z > 0 else -.03) * .5, far)
+    m.box(-2.86, .94, 0, .08, .62, W, RED); m.quad((-2.88, 1.56, -W / 2), (-2.72, 2.52, -W / 2), (-2.72, 2.52, W / 2), (-2.88, 1.56, W / 2), '#3c4a52', both=True); m.box(3.83, .94, 0, .08, 1.62, W, RED)
+    if far < 2: m.quad((3.88, 1.1, -.95), (3.88, 1.1, .95), (3.88, 2.4, .95), (3.88, 2.4, -.95), YEL, both=True); m.quad((3.90, 1.45, -.3), (3.90, 1.45, .3), (3.90, 2.05, .3), (3.90, 2.05, -.3), BLU, both=True)
+    rows = [-2.05, -1.15, -.25, .65, 1.55, 2.45, 3.3]
+    for i, x in enumerate(rows if far < 2 else rows[::3]):
+        m.box(x, 1.20, 0, .42, .10, W - .16, WOOD); m.box(x + .24, 1.28, 0, .06, .62, W - .16, (YEL, GRN, ORA)[i % 3])
+        for z in (-W / 2 + .04, W / 2 - .04): m.box(x + .24, .94, z, .08, 1.62, .08, (YEL, CREAM)[i % 2])
+    m.box(.52, 2.54, 0, 7.0, .10, W + .24, RED); m.box(.52, 2.64, 0, 6.9, .05, W + .1, CREAM)
+    for z in (-W / 2 - .13, W / 2 + .13): m.box(.52, 2.42, z, 7.0, .24, .03, YEL); [m.box(-2.75 + (i + .5) * 7 / 14, 2.44, z * 1.012, .24, .20, .02, (BLU, RED, GRN)[i % 3]) for i in range(14 if far == 0 else 0)]
+    # the roof rack and what goes up the mountain: plantains, sacks, crates, a spare wheel
+    for z in (-1.05, 1.05): m.box(.6, 2.98, z, 6.4, .05, .05, IRON); [m.box(x, 2.68, z, .05, .32, .05, IRON) for x in (-2.5, -.9, .7, 2.3, 3.7)]
+    r = np.random.default_rng(8)
+    for i in range(11 if far == 0 else 5):
+        x, z = -2.2 + i * (.55 if far == 0 else 1.2), r.uniform(-.6, .6)
+        if i % 3 == 0: [m.ball(x + r.uniform(-.25, .25), 2.86 + .12 * k, z + r.uniform(-.2, .2), .22, ('#5d8a2c', '#86a83a')[k % 2], 6, sy=.7) for k in range(3)]
+        elif i % 3 == 1: m.ball(x, 2.95, z, .38, '#d8c79a', 8, sy=.72)
+        else: m.box(x, 2.69, z, .55, .34, .42, WOOD); [m.ball(x + u, 3.06, z + v, .12, c, 6) for u, v, c in ((-.14, -.08, ORA), (.1, .06, YEL), (.02, -.1, RED))]
+    if far < 2:      # the ladder at the back
+        for z in (-.28, .28): m.box(4.02, .9, z, .05, 1.9, .05, CREAM)
+        for k in range(6): m.box(4.02, 1.0 + k * .31, 0, .04, .04, .56, CREAM)
+    return m
+
+
+def parasol(m, x, z, h, r, cols, far):
+    m.box(x, 0, z, .05, h, .05, CREAM); n = 8 if far < 2 else 6; P = lambda i, k, y: (x + math.cos(i / n * math.tau) * r * k, y, z + math.sin(i / n * math.tau) * r * k)
+    for i in range(n): c = cols[i % len(cols)]; m.quad(P(i, .02, h + .34), P(i + 1, .02, h + .34), P(i + 1, 1, h), P(i, 1, h), c, both=True); m.quad(P(i, 1, h), P(i + 1, 1, h), P(i + 1, 1, h - .16), P(i, 1, h - .16), cols[(i + 1) % len(cols)], both=True)
+
+
+def tinto(far):      # the coffee man's cart: thermos flasks in a crate, a tray of little cups, a parasol
+    m = M(6); m.box(0, .42, 0, 1.15, .42, .62, BLU); m.box(0, .84, 0, 1.25, .05, .72, CREAM); bands(m, -.57, .57, .44, .82, -.31, far); parasol(m, .1, .1, 2.15, 1.15, (RED, CREAM), far)
+    for x in (-.38, .38): wheel(m, x, -.30, .24, far, .06); wheel(m, x, .30, .24, far, .06)
+    for i in range(5 if far < 2 else 2): m.lathe(-.42 + i * .19, .89, .12, [(.07, 0), (.07, .30), (.05, .33), (.05, .38), (.01, .39)], 8, (RED, GRN, BLU, ORA, STEEL)[i])
+    if far == 0: m.box(.2, .89, -.18, .5, .03, .26, STEEL); [m.lathe(.02 + (i % 4) * .12, .92, -.24 + (i // 4) * .12, [(.025, 0), (.035, .07)], 6, CREAM) for i in range(8)]
+    m.rod((.55, .78, .2), (.95, .95, .2), .02, .02, 5, IRON); return m
+
+
+def chair(m, x, z, a, c):      # a plastic chair, its back away from the table
+    ca, sa = math.cos(a), math.sin(a); T = lambda u, v: (x + u * ca + v * sa, z - u * sa + v * ca)
+    for u in (-.2, .2):
+        for v in (-.2, .2): p = T(u, v); m.box(p[0], 0, p[1], .04, .43, .04, c, a)
+    m.box(x, .42, z, .46, .04, .46, c, a); p = T(0, .22); m.box(p[0], .46, p[1], .44, .42, .04, c, a)
+
+
+def domino(far):      # a table on the pavement on a Sunday, four players, one who knows better
+    m = M(7); m.box(0, .70, 0, .92, .05, .92, WOOD); [m.box(x, 0, z, .05, .70, .05, WOODD) for x in (-.4, .4) for z in (-.4, .4)]
+    for x, z, a in ((0, -.95, math.pi), (0, .95, 0), (-.95, 0, -math.pi / 2), (.95, 0, math.pi / 2)): chair(m, x, z, a, '#f2f0ea' if x else RED)
+    if far == 0:
+        r = np.random.default_rng(3); x, z = -.28, -.1
+        for i in range(9): m.box(x, .75, z, .10, .015, .05, '#f6f2e6', 0 if i % 4 else 1.57); x += .085 if i < 6 else 0; z += .02 if i < 6 else .09
+        for x, z in ((.3, .3), (-.3, .32)): m.lathe(x, .75, z, [(.03, 0), (.03, .16), (.012, .2), (.012, .25)], 6, '#6b3d1c')
+    return m
+
+
+def musica(far):      # two tall loudspeakers painted by hand, a stool with the radio
+    m = M(8)
+    for x, c, d in ((-.55, YEL, BLU), (.55, ORA, GRN)):
+        m.box(x, 0, 0, .92, 1.75, .6, c); m.box(x, .05, -.305, .84, 1.65, .02, d)
+        for y, r in ((.45, .31), (1.08, .25), (1.50, .12)): m.lathe(x, y, -.32, [(r, 0, CREAM), (r, .05, CREAM), (r * .86, .05, IRON), (r * .3, -.02 if far == 0 else .02, '#3a3d40'), (.01, .03, STEEL)], 14 if far == 0 else 8, IRON, axis=(0, 0, -1))
+    m.box(1.35, 0, .05, .4, .55, .4, WOOD); m.box(1.35, .55, .05, .42, .24, .16, RED); return m
+
+
+def goal(far):      # a street goal of iron pipe, its net
+    m = M(9); W, H, D = 2.6, 1.75, .8
+    for x in (-W / 2, W / 2): m.rod((x, 0, 0), (x, H, 0), .04, .04, 6, '#f4f2ea'); m.rod((x, H, 0), (x, 0, D), .025, .025, 5, '#f4f2ea'); m.rod((x, .03, 0), (x, .03, D), .025, .025, 5, '#f4f2ea')
+    m.rod((-W / 2, H, 0), (W / 2, H, 0), .04, .04, 6, '#f4f2ea')
+    if far < 2:
+        n = 13 if far == 0 else 7
+        for i in range(n + 1): x = -W / 2 + W * i / n; m.box(x, 0, 0, .001, .001, .001, CREAM); m.quad((x - .012, H, 0), (x + .012, H, 0), (x + .012, 0, D), (x - .012, 0, D), '#d9d9d2', both=True)
+        for j in range(1, 9 if far == 0 else 4): k = j / (9 if far == 0 else 4); m.quad((-W / 2, H * k, D * (1 - k)), (W / 2, H * k, D * (1 - k)), (W / 2, H * k + .022, D * (1 - k) - .01), (-W / 2, H * k + .022, D * (1 - k) - .01), '#d9d9d2', both=True)
+    return m
+
+
+def arepas(far):      # a drum cut open for a grill, corn cakes on it, a table under a striped cloth
+    m = M(10); m.box(0, .72, 0, 1.7, .06, .72, WOOD); parasol(m, .9, .4, 2.3, 1.35, (GRN, CREAM), far)
+    m.quad((-.85, .78, -.37), (.85, .78, -.37), (.85, .30, -.38), (-.85, .30, -.38), RED, both=True); [m.quad((-.85 + i * .34, .775, -.385), (-.68 + i * .34, .775, -.385), (-.68 + i * .34, .30, -.39), (-.85 + i * .34, .30, -.39), CREAM, both=True) for i in range(5 if far < 2 else 0)]
+    m.box(-.45, .78, 0, .75, .10, .55, IRON); m.box(-.45, .88, 0, .72, .015, .52, '#c8541c')
+    if far < 2: [m.lathe(-.72 + (i % 4) * .18, .90, -.16 + (i // 4) * .16, [(.01, 0), (.075, .005), (.075, .025), (.01, .03)], 8, ('#f0cf7a', '#e0ae54')[i % 2]) for i in range(12)]; [m.lathe(.25 + i * .22, .78, .1, [(.09, 0), (.09, .16), (.02, .17)], 8, c) for i, c in enumerate((YEL, STEEL, ORA))]
+    for x in (-.78, .78): [m.box(x, 0, z, .05, .72, .05, WOODD) for z in (-.3, .3)]
+    return m
+
+
+def flowers(m, x, z, r, n, cols, seed, far):
+    q = np.random.default_rng(seed)
+    for i in range(n if far == 0 else n // 2):
+        a, d, h = q.uniform(0, 6.28), r * math.sqrt(q.random()), q.uniform(.5, 1.25); px, pz = x + math.cos(a) * d, z + math.sin(a) * d
+        for k in range(3 if far == 0 else 2): b = a + k * 2.1; cards(m, [(px, 0, pz), (px + math.cos(b) * .16, h * .6, pz + math.sin(b) * .16), (px + math.cos(b) * .42, h * .82, pz + math.sin(b) * .42)], [.05, .10, .01], ['#2f6a34', '#4a8a3c', '#6fa04a'], normal=(math.cos(b), .4, math.sin(b)))
+        if i % 2 == 0: [m.box(px + (j % 2 - .5) * .09, h * .75 + j * .10, pz, .12, .07, .07, cols[(i // 2 + j) % len(cols)], a) for j in range(4 if far == 0 else 2)]
+
+
+def colibri(far):      # a garden where feeders hang for the hummingbirds: a bent guadua frame, red bottles, heliconias, a bench, the birds at the glass
+    m = M(11); G = '#b9a55a'
+    for x in (-2.1, 0, 2.1): m.rod((x, 0, 0), (x, 2.35, 0), .055, .05, 7, G); [m.lathe(x, y, 0, [(.066, 0), (.066, .03)], 7, '#8a7a3c') for y in ((.5, 1.0, 1.5, 2.0) if far == 0 else ())]
+    m.rod((-2.35, 2.33, 0), (2.35, 2.33, 0), .05, .05, 7, G); r = np.random.default_rng(4)
+    for i, x in enumerate((-1.6, -1.0, -.45, .5, 1.1, 1.65)):
+        y = 1.62 + .1 * (i % 2); m.box(x, y + .26, 0, .012, 2.33 - y - .26, .012, IRON); m.lathe(x, y, 0, [(.10, 0, RED), (.11, .03, RED), (.06, .06, '#e8534a'), (.075, .10, '#e8534a'), (.075, .24, '#f3a59c'), (.03, .27, RED)], 9 if far == 0 else 6, RED)
+        if far < 2:      # two at each: a green back, a pale throat, wings held out, the bill to the glass
+            for s in ((-1, 1) if i % 2 else (1,)):
+                bx, by, c = x + s * .24, y + .05 + .03 * s, ('#1f9a62', '#1b7fa0', '#6a3fa0')[(i + s) % 3]; m.rod((bx + s * .09, by - .05, 0), (bx - s * .03, by + .035, 0), .012, .032, 6, c); m.ball(bx - s * .045, by + .055, 0, .03, c, 6); m.rod((bx - s * .07, by + .05, 0), (bx - s * .13, by + .02, 0), .006, .002, 4, IRON); m.quad((bx, by + .03, .02), (bx + s * .06, by + .10, .15), (bx + s * .11, by + .07, .13), (bx + s * .04, by + .01, .02), '#7f8a86', both=True); m.quad((bx, by + .03, -.02), (bx + s * .06, by + .10, -.15), (bx + s * .11, by + .07, -.13), (bx + s * .04, by + .01, -.02), '#7f8a86', both=True)
+    for x, z, n, s in ((-2.5, .5, 9, 1), (2.6, .4, 9, 2), (0, .9, 7, 3)): flowers(m, x, z, .75, n, (RED, ORA, YEL), s, far)
+    m.box(1.55, .40, 1.62, 1.5, .06, .4, WOOD); m.box(1.55, .5, 1.84, 1.5, .4, .05, WOOD); [m.box(x, 0, 1.62, .07, .4, .36, WOODD) for x in (.95, 2.15)]; return m
+
+
+def perezoso(far):      # front −z: a sloth on the pale trunk of a yarumo, one arm out along a bough, looking at the road
+    m = M(12); bark, FUR, FURD, FACE = '#b9b3a2', '#8d7d60', '#6d6048', '#d9c9a4'; m.rod((0, -.6, 0), (.12, 6.2, .05), .17, .12, 10 if far == 0 else 6, bark)
+    if far < 2: [m.lathe(.12 * y / 6.2, y, .05 * y / 6.2, [(.178 - .008 * y, 0), (.178 - .008 * y, .03)], 10, '#8f8a7a') for y in np.arange(.4, 6, .42)]
+    m.rod((.10, 4.35, .03), (1.75, 5.1, -.25), .075, .05, 7, bark); m.rod((.11, 5.6, .04), (-1.2, 6.5, .3), .07, .04, 7, bark); m.rod((.12, 6.1, .05), (.5, 7.2, .2), .09, .04, 7, bark)
+    for cx, cy, cz, s in ((1.8, 5.25, -.25, 1), (-1.25, 6.65, .3, 2), (.5, 7.35, .2, 3), (.0, 7.0, .4, 4)):      # the leaves: open hands on long stalks
+        for k in range(3 if far < 2 else 2):
+            a = k * 2.1 + s; hx, hz, hy = cx + math.cos(a) * .55, cz + math.sin(a) * .55, cy + .18; m.rod((cx, cy - .05, cz), (hx, hy, hz), .02, .012, 4, '#8a6a4a')
+            for j in range(8 if far == 0 else 5): b = j / (8 if far == 0 else 5) * 6.283; cards(m, [(hx, hy, hz), (hx + math.cos(b) * .34, hy + .05, hz + math.sin(b) * .34), (hx + math.cos(b) * .62, hy - .16, hz + math.sin(b) * .62)], [.03, .11, .03], ['#4d7a3a', '#6b9a4a', '#7fa85a'])
+    S = 10 if far == 0 else 7; y = 3.55      # the animal hugs the trunk on the road's side, below the bough
+    m.ball(.08, y, -.30, .30, FUR, S, sy=1.45); m.ball(.08, y - .05, -.43, .22, FURD, S, sy=1.5); m.ball(.13, y + .56, -.36, .19, FUR, S); m.ball(.14, y + .55, -.47, .135, FACE, S)
+    if far < 2: [m.ball(.14 + s * .06, y + .57, -.585, .024, '#201810', 6) or m.rod((.14 + s * .045, y + .58, -.592), (.14 + s * .11, y + .53, -.562), .026, .018, 5, FURD) for s in (-1, 1)]; m.ball(.14, y + .51, -.60, .032, '#3a2a20', 6)
+    for a, b, c in (((.28, y + .32, -.30), (.62, y + .72, -.24), (.85, y + 1.12, -.10)), ((-.14, y + .30, -.30), (-.32, y + .62, -.12), (-.12, y + .80, .14)), ((.26, y - .32, -.28), (.42, y - .52, -.10), (.20, y - .60, .14)), ((-.12, y - .34, -.28), (-.30, y - .56, -.10), (-.08, y - .62, .14))): m.rod(a, b, .095, .08, 7, FUR); m.rod(b, c, .08, .05, 7, FURD)
+    return m
+
+
+KIT = {'kv_chiva': chiva, 'kv_tinto': tinto, 'kv_domino': domino, 'kv_musica': musica, 'kv_porteria': goal, 'kv_arepas': arepas, 'kv_colibri': colibri, 'kv_perezoso': perezoso}
+
+if __name__ == '__main__':
+    A = {}
+    for k, f in KIT.items():
+        for l, tail in enumerate(('', '-lod1', '-lod2')): A[k + tail] = pack(f(l))
+        if k in PEOPLE: A[k]['people'] = PEOPLE[k]
+    p = os.path.join(ROOT, 'models', 'km18', 'valle.json'); json.dump({'format': json.load(open(os.path.join(ROOT, 'models/southern/falls.json')))['format'], 'positionScale': SCALE, 'note': 'KM18: the Valle del Cauca’s own things — tools/km18/kit.py', 'assets': A}, open(p, 'w'), ensure_ascii=False, separators=(',', ':')); print(os.path.getsize(p) // 1024, 'kB', {k: v['triangles'] for k, v in A.items()})
