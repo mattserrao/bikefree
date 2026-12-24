@@ -1,14 +1,5 @@
 {
  "_doc": "tools/qc_legacy.mjs: the legacy maps' town centres and route-scene spots. Graph maps: name → tools/snap_pgh.mjs spec (lat,lon[,dir][@m]); route scenes: name → metres along the route; endless: name → metres.",
- "skan": {
-  "village": "42.9471,-76.4290",
-  "homes": "42.9500,-76.4250",
-  "marcellus": "42.9826,-76.3405"
- },
- "cny": {
-  "camillus": "43.0390,-76.3040",
-  "warners": "43.0805,-76.3330"
- },
  "pgh": {
   "downtown": "40.4406,-79.9959"
  },

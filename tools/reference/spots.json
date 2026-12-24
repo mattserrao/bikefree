@@ -87,23 +87,5 @@
    "lon": -79.9468,
    "r": 800
   }
- ],
- "cny": [
-  {
-   "id": "camillus",
-   "label": "Camillus village and the Erie Canal",
-   "lat": 43.0392,
-   "lon": -76.3044,
-   "r": 2500
-  }
- ],
- "skan": [
-  {
-   "id": "skaneateles",
-   "label": "Skaneateles village and the lake",
-   "lat": 42.947,
-   "lon": -76.429,
-   "r": 1200
-  }
  ]
 }

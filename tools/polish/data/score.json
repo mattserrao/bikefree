@@ -2246,6 +2246,56 @@
    ]
   },
   {
+   "id": "athens",
+   "name": "Athens",
+   "place": "Marathon to Athens, Greece",
+   "kits": [
+    "models/ellada/athina.json",
+    "models/ellada/attiki.json",
+    "models/italia/kit.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 70,
+    "landmarks": 3,
+    "textured": 0,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 39,
+   "km": 42.1,
+   "full": 0.9988137603795967,
+   "longest": 50.0,
+   "fresh": 0.4875444839857651,
+   "stale": 5050.0,
+   "landmarks": 0.23728517799766982,
+   "landmarkGap": 41900.0,
+   "buildings": 4480,
+   "textured": 0.0,
+   "looks": 8,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     31450.0,
+     5050.0
+    ],
+    [
+     37150.0,
+     3050.0
+    ],
+    [
+     22950.0,
+     1500.0
+    ]
+   ],
+   "landmarkAt": [
+    0.0
+   ]
+  },
+  {
    "id": "buttertubs",
    "name": "Buttertubs",
    "place": "Yorkshire, Britain",
@@ -2974,6 +3024,60 @@
    ]
   },
   {
+   "id": "buttevalley",
+   "name": "Butte Valley",
+   "place": "Utah, United States",
+   "kits": [
+    "models/outwest/country.json",
+    "models/outwest/country-props.json",
+    "models/outwest/country-sites.json",
+    "models/vehicles/style.json"
+   ],
+   "score": {
+    "full": 92,
+    "fresh": 76,
+    "landmarks": 0,
+    "textured": 87,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 51,
+   "km": 19.9,
+   "full": 0.7211055276381909,
+   "longest": 900.0,
+   "fresh": 0.5251256281407035,
+   "stale": 2850.0,
+   "landmarks": 0.0,
+   "landmarkGap": 19900.0,
+   "buildings": 299,
+   "textured": 0.8724973217370771,
+   "looks": 8,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [
+    [
+     3050.0,
+     900.0
+    ]
+   ],
+   "staleAt": [
+    [
+     5800.0,
+     2850.0
+    ],
+    [
+     12050.0,
+     2650.0
+    ],
+    [
+     17500.0,
+     1600.0
+    ]
+   ],
+   "landmarkAt": []
+  },
+  {
    "id": "giants",
    "name": "Avenue of the Giants",
    "place": "California, United States",
@@ -3036,6 +3140,60 @@
     16300.0,
     25550.0
    ]
+  },
+  {
+   "id": "kanab",
+   "name": "Kanab Canyon",
+   "place": "Utah, United States",
+   "kits": [
+    "models/outwest/country.json",
+    "models/outwest/country-props.json",
+    "models/outwest/country-sites.json",
+    "models/vehicles/style.json"
+   ],
+   "score": {
+    "full": 84,
+    "fresh": 92,
+    "landmarks": 0,
+    "textured": 87,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 52,
+   "km": 16.1,
+   "full": 0.65527950310559,
+   "longest": 850.0,
+   "fresh": 0.639751552795031,
+   "stale": 1150.0,
+   "landmarks": 0.0,
+   "landmarkGap": 16100.0,
+   "buildings": 200,
+   "textured": 0.8670662377862046,
+   "looks": 7,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [
+    [
+     10850.0,
+     850.0
+    ]
+   ],
+   "staleAt": [
+    [
+     14550.0,
+     1150.0
+    ],
+    [
+     9400.0,
+     1050.0
+    ],
+    [
+     6550.0,
+     800.0
+    ]
+   ],
+   "landmarkAt": []
   },
   {
    "id": "cipressapoggio",
@@ -3141,24 +3299,24 @@
    ],
    "score": {
     "full": 100,
-    "fresh": 71,
+    "fresh": 70,
     "landmarks": 33,
-    "textured": 90,
-    "looks": 100,
+    "textured": 89,
+    "looks": 83,
     "life": 0,
     "moving": 0
    },
-   "data": 56,
+   "data": 54,
    "km": 7.5,
    "full": 1.0,
    "longest": 0,
-   "fresh": 0.49333333333333335,
+   "fresh": 0.4866666666666667,
    "stale": 2500.0,
    "landmarks": 2.682581361501295,
    "landmarkGap": 4900.0,
-   "buildings": 999,
-   "textured": 0.9030055673460664,
-   "looks": 6,
+   "buildings": 1003,
+   "textured": 0.887392548551971,
+   "looks": 5,
    "life": 0.0,
    "moving": 0.0,
    "emptyAt": [],
@@ -3168,8 +3326,8 @@
      2500.0
     ],
     [
-     6550.0,
-     950.0
+     6500.0,
+     1000.0
     ]
    ],
    "landmarkAt": [
@@ -3536,63 +3694,6 @@
     ]
    ],
    "landmarkAt": []
-  },
-  {
-   "id": "athens",
-   "name": "Athens",
-   "place": "Marathon to Athens, Greece",
-   "kits": [
-    "models/ellada/athina.json",
-    "models/ellada/attiki.json",
-    "models/italia/kit.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 100,
-    "landmarks": 24,
-    "textured": 92,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 59,
-   "km": 42.1,
-   "full": 1.0,
-   "longest": 0,
-   "fresh": 0.7164887307236062,
-   "stale": 2000.0,
-   "landmarks": 1.8982814239813586,
-   "landmarkGap": 15750.0,
-   "buildings": 4527,
-   "textured": 0.919221459114176,
-   "looks": 21,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     31450.0,
-     2000.0
-    ],
-    [
-     34600.0,
-     1900.0
-    ],
-    [
-     37150.0,
-     1900.0
-    ]
-   ],
-   "landmarkAt": [
-    0.0,
-    4600.0,
-    12250.0,
-    28300.0,
-    39050.0,
-    39600.0,
-    40350.0,
-    41850.0
-   ]
   },
   {
    "id": "merzouga",
@@ -4258,6 +4359,66 @@
     17250.0,
     18200.0,
     19500.0
+   ]
+  },
+  {
+   "id": "denali",
+   "name": "Denali Park Road",
+   "place": "Denali National Park, Alaska, United States",
+   "kits": [
+    "models/nextregions/denali.json",
+    "models/newfive/canada.json",
+    "models/denali/park.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 64,
+    "landmarks": 51,
+    "textured": 0,
+    "looks": 100,
+    "life": 80,
+    "moving": 39
+   },
+   "data": 62,
+   "km": 26.8,
+   "full": 0.8973880597014925,
+   "longest": 500.0,
+   "fresh": 0.4458955223880597,
+   "stale": 2700.0,
+   "landmarks": 4.109438608043342,
+   "landmarkGap": 4450.0,
+   "buildings": 44,
+   "textured": 0.0,
+   "looks": 7,
+   "life": 0.05783582089552239,
+   "moving": 0.05783582089552239,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     9800.0,
+     2700.0
+    ],
+    [
+     23500.0,
+     2300.0
+    ],
+    [
+     20100.0,
+     2250.0
+    ]
+   ],
+   "landmarkAt": [
+    50.0,
+    3200.0,
+    4450.0,
+    7650.0,
+    12500.0,
+    14000.0,
+    15850.0,
+    19450.0,
+    22450.0,
+    25800.0,
+    26450.0
    ]
   },
   {
@@ -5895,64 +6056,6 @@
     28000.0,
     31450.0,
     32900.0
-   ]
-  },
-  {
-   "id": "denali",
-   "name": "Denali Park Road",
-   "place": "Denali National Park, Alaska, United States",
-   "kits": [
-    "models/nextregions/denali.json",
-    "models/newfive/canada.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 59,
-    "landmarks": 47,
-    "textured": 32,
-    "looks": 100,
-    "life": 100,
-    "moving": 81
-   },
-   "data": 74,
-   "km": 26.8,
-   "full": 0.9589552238805971,
-   "longest": 150.0,
-   "fresh": 0.4123134328358209,
-   "stale": 5000.0,
-   "landmarks": 3.735853280039402,
-   "landmarkGap": 9200.0,
-   "buildings": 48,
-   "textured": 0.3219314011010639,
-   "looks": 9,
-   "life": 0.12126865671641791,
-   "moving": 0.12126865671641791,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     9900.0,
-     5000.0
-    ],
-    [
-     16500.0,
-     2950.0
-    ],
-    [
-     2050.0,
-     2400.0
-    ]
-   ],
-   "landmarkAt": [
-    50.0,
-    4450.0,
-    6100.0,
-    15850.0,
-    19450.0,
-    22450.0,
-    23200.0,
-    23650.0,
-    25800.0,
-    26450.0
    ]
   },
   {

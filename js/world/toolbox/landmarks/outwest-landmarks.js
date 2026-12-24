@@ -35,7 +35,7 @@ export function outwestLandmarkModels({ S, glows, local, L, host }) {
     ow_tunnel(l) {
       const pts = l.path.map(([a, o]) => local(a, o));
       const R = new RockBuilder();
-      const t = R.tunnel(pts, H, H, { hill: l.hill || 1, galleries: l.galleries || [] });
+      const t = R.tunnel(pts, H, H, { hill: l.hill || 1, galleries: l.galleries || [], ...(l.galleryM ? { galleryM: l.galleryM } : {}) });
       if (!t) { keep(R, 'Kanab Creek Tunnel'); return; }
       // ([ride test 29 Nov] back in a mountain) beyond each portal the massif carries on either side of the road: a
       // buttress each side, so the road runs into a notch in the cliff, not up to the cut end of a loaf
@@ -59,6 +59,7 @@ export function outwestLandmarkModels({ S, glows, local, L, host }) {
       for (let i = 0; i < n; i += 3) { const f = fr[i]; clear(f.x, f.z, 14); clear(f.x + f.nx * 18, f.z + f.nz * 18, 12); clear(f.x - f.nx * 10, f.z - f.nz * 10, 5); }
       // (and 45 m out from each portal: no pole or wire runs into the rock face)
       for (const [f, sg] of [[fr[0], -1], [fr[n - 1], 1]]) for (let m = 0; m <= 45; m += 9) for (const sd of [-1, 1]) clear(f.x + f.tx * sg * m + f.nx * sd * 10, f.z + f.tz * sg * m + f.nz * sd * 10, 6);
+      if (l.film === false) return;   // (a route's engine darkens the bore itself: js/engine/bore-light.js)
       let s = 0;
       for (let i = 0; i < n; i++) {
         if (i) s += Math.hypot(fr[i].x - fr[i - 1].x, fr[i].z - fr[i - 1].z);
@@ -193,11 +194,13 @@ export function outwestLandmarkModels({ S, glows, local, L, host }) {
       const F = makeFrame(c, u), g0 = H(c.x, c.z), V3 = (q, y) => new THREE.Vector3(q.x, y, q.z);
       const WOOD = ['#8a6a4a', '#9b7a55', '#7a5a3e', '#a58a68', '#6f5640'], PAINT = ['#b8a27a', '#8f4a36', '#5d6f74', '#c8b48e', '#7c6a4f', '#a6653e'];
       const SIGN = ['#e6dcc0', '#2f2a24', '#7a2a22', '#2c3d33'];
-      S.color('#b39878'); S.box(c.x, g0 - .4, c.z, 16, .45, 130, F.yawU);   // (the street's packed dirt)
-      for (let a0 = -60; a0 <= 70; a0 += 20) { const p = F.at(a0, 0); clear(p.x, p.z, 26); }
+      // (drive: a road runs down the street and has its own houses: only the church, the water tower and the wagon, each [along, across])
+      const [ca0, cb0] = l.church || [-72, 0], [ta0, tb0] = l.tower || [62, 14], [wa0, wb0] = l.wagon || [-12, -2.5];
+      if (!l.drive) { S.color('#b39878'); S.box(c.x, g0 - .4, c.z, 16, .45, 130, F.yawU); }   // (the street's packed dirt)
+      if (!l.drive) for (let a0 = -60; a0 <= 70; a0 += 20) { const p = F.at(a0, 0); clear(p.x, p.z, 26); }
       // a board on the front plane (along u at b), from a0 to a1, y0 to y1, sticking out `out`
       const board = (a0, a1, b, y0, y1, out, col) => { const q = F.at((a0 + a1) / 2, b); S.color(col); S.box(q.x, y0, q.z, out, y1 - y0, Math.abs(a1 - a0), F.yawV); };
-      for (const side of [-1, 1]) {
+      if (!l.drive) for (const side of [-1, 1]) {
         let along = -55;
         for (let k = 0; along < 52; k++) {
           const saloon = side === 1 && k === 2;
@@ -244,15 +247,15 @@ export function outwestLandmarkModels({ S, glows, local, L, host }) {
         }
       }
       // a wagon in the street: its bed, four spoked wheels, the tongue
-      { const wq = F.at(-12, -2.5), g = H(wq.x, wq.z); S.color('#7a5b3c'); S.box(wq.x, g + .9, wq.z, 1.6, .5, 3.6, F.yawU);
-        for (const [da, db] of [[-1.3, -.95], [1.3, -.95], [-1.3, .95], [1.3, .95]]) { const p = F.at(-12 + da, -2.5 + db); S.color('#4a3a2a'); S.cylinder(p.x, g + .55, p.z, .55, .08, 12); }
-        const t0 = F.at(-10.2, -2.5), t1 = F.at(-7.6, -2.5); S.color('#5a4634'); S.beam(V3(t0, g + .9), V3(t1, g + .4), .1, .1); }
+      { const wq = F.at(wa0, wb0), g = H(wq.x, wq.z); S.color('#7a5b3c'); S.box(wq.x, g + .9, wq.z, 1.6, .5, 3.6, F.yawU);
+        for (const [da, db] of [[-1.3, -.95], [1.3, -.95], [-1.3, .95], [1.3, .95]]) { const p = F.at(wa0 + da, wb0 + db); S.color('#4a3a2a'); S.cylinder(p.x, g + .55, p.z, .55, .08, 12); }
+        const t0 = F.at(wa0 + 1.8, wb0), t1 = F.at(wa0 + 4.4, wb0); S.color('#5a4634'); S.beam(V3(t0, g + .9), V3(t1, g + .4), .1, .1); }
       // the church at the street's far end: white boards, a steep roof, a steeple
-      { const cq = F.at(-72, 0), g = H(cq.x, cq.z); S.color('#e9e2d2'); S.box(cq.x, g - .5, cq.z, 9, 6.5, 14, F.yawU); S.color('#4a4038'); S.pyramid(cq.x, g + 6, cq.z, 9.4, 3.6, 14.4, F.yawU);
-        const sq = F.at(-65.5, 0); S.color('#e9e2d2'); S.box(sq.x, g - .5, sq.z, 3, 11, 3, F.yawU); S.color('#4a4038'); S.pyramid(sq.x, g + 10.5, sq.z, 3.3, 5, 3.3, F.yawU);
-        const dq = F.at(-64, 0); S.color('#5a3a2a'); S.box(dq.x, g, dq.z, 1.4, 2.4, .1, F.yawU); clear(cq.x, cq.z, 14); }
+      { const cq = F.at(ca0, cb0), g = H(cq.x, cq.z); S.color('#e9e2d2'); S.box(cq.x, g - .5, cq.z, 9, 6.5, 14, F.yawU); S.color('#4a4038'); S.pyramid(cq.x, g + 6, cq.z, 9.4, 3.6, 14.4, F.yawU);
+        const sq = F.at(ca0 + 6.5, cb0); S.color('#e9e2d2'); S.box(sq.x, g - .5, sq.z, 3, 11, 3, F.yawU); S.color('#4a4038'); S.pyramid(sq.x, g + 10.5, sq.z, 3.3, 5, 3.3, F.yawU);
+        const dq = F.at(ca0 + 8, cb0); S.color('#5a3a2a'); S.box(dq.x, g, dq.z, 1.4, 2.4, .1, F.yawU); clear(cq.x, cq.z, 14); }
       // the water tower at the street's other end
-      const tq = F.at(62, 14), tg = H(tq.x, tq.z);
+      const tq = F.at(ta0, tb0), tg = H(tq.x, tq.z);
       S.color('#4d3c2e'); for (const [dx, dz] of [[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]]) S.box(tq.x + dx, tg, tq.z + dz, .3, 8, .3);
       S.color('#7a6048'); S.cylinder(tq.x, tg + 8, tq.z, 2.6, 4, 16); S.color('#4a3a2c'); S.cylinder(tq.x, tg + 12, tq.z, 2.8, 1.2, 16, .4);
     },

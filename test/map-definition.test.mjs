@@ -19,6 +19,6 @@ test('map definition: the graph maps, the production route scenes and Endless re
     assert.ok(d.id, 'an id');
     assert.equal(d.budget, TIER_BUDGETS);
   }
-  const cny = defs.find((d) => d.id === 'cny');
-  assert.equal(cny.lighting.baked, 'golden');
+  const ow = defs.find((d) => d.id === 'outwest');
+  assert.equal(ow.lighting.baked, 'golden');
 });

@@ -10,10 +10,10 @@
    "hetchhetchy",
    "pghoakland",
    "pghhighlights",
-   "cny",
-   "skan",
    "skaneateles",
    "eriecanal",
+   "kanab",
+   "buttevalley",
    "centralpark",
    "outwest",
    "lemmon",
@@ -274,7 +274,9 @@
   "denali": "US",
   "kotor": "ME",
   "skaneateles": "US",
-  "eriecanal": "US"
+  "eriecanal": "US",
+  "kanab": "US",
+  "buttevalley": "US"
  },
  "achievements": [
   {

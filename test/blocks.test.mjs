@@ -9,23 +9,16 @@ import { lintGraphMap, SCENE_FIELDS } from '../js/world/toolbox/scene-schema.js'
 const graph = (id) => JSON.parse(readFileSync(new URL(`../routes/cities/${id}.json`, import.meta.url)));
 const EFFECT_NAMES = Object.fromEntries(SCENE_FIELDS.effects.keys.map((k) => [k, true]));
 
-test('CNY and SKAN rules are the defaults; PGH pins the city preset (with the other maps\' baked light)', () => {
+test('the upstate rules are the defaults', () => {
   assert.equal(mapProfile({}).preset, 'upstate');
   assert.deepEqual(mapProfile({}), mapProfile({ profile: 'upstate' }));
-  for (const id of ['cny', 'skan']) {
-    const p = mapProfile(graph(id));
+  const p = mapProfile({});
     assert.equal(p.light, 'golden-upstate'); assert.equal(p.roads, 'worn'); assert.equal(p.dressing, 'country'); assert.equal(p.life, 'cyclists');
-  }
-  // SKAN pins what it drew before the profiles (no visual change): its lakefront rule, home classes and styles
-  const skan = mapProfile(graph('skan'));
-  assert.equal(skan.hideInWater, true); assert.equal(skan.classifyHomes, 'by-neighbours');
-  // ([maps port, 11 Dec] the stale Pittsburgh styles dropped: graph-city's KIT_STYLES.skan always won; the profile default now)
-  assert.equal(skan.buildingStyles[0].preset, 'cny-suburban');
-  assert.equal(mapProfile(graph('cny')).buildingStyles[0].preset, 'cny-suburban');
+  assert.equal(p.buildingStyles[0].preset, 'cny-suburban');
 });
 
 test('graph maps lint clean against the shared schema', () => {
-  for (const id of ['cny', 'skan']) assert.deepEqual(lintGraphMap(graph(id), { presets: PROFILE_PRESETS, effects: EFFECT_NAMES }), [], id);
+  for (const id of ['outwest']) assert.deepEqual(lintGraphMap(graph(id), { presets: PROFILE_PRESETS, effects: EFFECT_NAMES }), [], id);
   assert.ok(lintGraphMap({ profile: 'nope' }, { presets: PROFILE_PRESETS, effects: EFFECT_NAMES }).length);
   assert.ok(lintGraphMap({ effects: { glitter: {} } }, { presets: PROFILE_PRESETS, effects: EFFECT_NAMES }).length);
 });
@@ -33,7 +26,7 @@ test('graph maps lint clean against the shared schema', () => {
 test('no map rule is keyed by a map id in the graph world', () => {
   for (const f of ['../js/world/graph-world.js', '../js/world/graph-city.js', '../js/world/graph-heroes.js']) {
     const src = readFileSync(new URL(f, import.meta.url), 'utf8');
-    assert.doesNotMatch(src, /json\?\.id === '(cny|skan|pgh)'/, f);
+    assert.doesNotMatch(src, /json\?\.id === '(cny|skan|pgh|outwest|longvalley)'/, f);
     assert.doesNotMatch(src, /RURAL_MAPS/, f);   // ([review 27 Nov] W15: the deprecated set itself is gone)
   }
 });
