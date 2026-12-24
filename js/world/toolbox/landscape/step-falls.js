@@ -4,7 +4,7 @@
 //     "line": [[along, height above the sea, half the water's width, the rock's reach to the left, to the right (as the water runs), how far its rim curves forward], …] from the top down: two places nearly above each other are a leap,
 //     "bedM": 2.6, "jointM": 6, "deepM": 1.6, "color", "color2": the rock's greys, "pool": the still water's colour, "deepWater": 0–1,
 //     "spray": [{ "along", "y", "across": 0, "wide", "n", "size", "rise", "rate", "drift": [m along, m across] }],
-//     "bow": { "sun": [height, compass way], "along", "y", "across", "size": metres, "from": [lat, lon], "nearM": seen from within so many metres of that place, 150; "strength": 1 } }]
+//     "bow": { "sun": [height, compass way], "along", "y", "across", "size": metres, "from": [lat, lon], "nearM": seen from within so many metres of that place, 150; "eyeY": and about this high; "strength": 1 } }]
 //   const F = new StepFalls(parent, list, { heightAt, toLocal, uTime, low })      F.group · F.tick(dt, camera) · F.dispose()
 // The ground under it is lowered beforehand (citylib/grid_edit.py; tools/trollstigen/ground.py for one): the rock stands over it, and its rim goes down into the hillside. Two draws, three with spray, one more with a bow.
 import * as THREE from '../../../../vendor/three.js';
@@ -100,6 +100,6 @@ export class StepFalls {
         }` });
     const g = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); g.position.set(x, q.y, z); g.frustumCulled = false; g.name = 'Step falls bow'; g.renderOrder = 10; g.userData.engS = 1; g.userData.bake = false; this.group.add(g); this.mats.push(m); this.bows.push({ q, U, g, from });
   }
-  tick(dt, camera) { for (const b of this.bows) { const c = camera?.position, d = b.from && c ? Math.hypot(c.x - b.from.x, c.z - b.from.z) : 0, k = (b.from && !c ? 0 : 1 - ss(.7, 1, d / (b.q.nearM ?? 150))) * (b.q.strength ?? 1); b.U.uBow.value = k; b.g.visible = k > .003; } }
+  tick(dt, camera) { for (const b of this.bows) { const c = camera?.position, d = b.from && c ? Math.hypot(c.x - b.from.x, c.z - b.from.z, b.q.eyeY == null ? 0 : (c.y - b.q.eyeY) * 4) : 0, k = (b.from && !c ? 0 : 1 - ss(.7, 1, d / (b.q.nearM ?? 150))) * (b.q.strength ?? 1); b.U.uBow.value = k; b.g.visible = k > .003; } }
   dispose() { for (const m of this.group.children) m.geometry.dispose(); this.mats.forEach((m) => m.dispose()); this.group.removeFromParent(); }
 }

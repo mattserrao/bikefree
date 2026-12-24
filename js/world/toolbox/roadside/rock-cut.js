@@ -30,7 +30,7 @@ export class RockCuts {
       }
       // (how far back it may reach changes at a bend: evenly, and never past the nearer place)
       const F0 = R.map((_, i) => Math.min(...R.slice(Math.max(0, i - 3), i + 4).map((r) => r.far))), F1 = smooth(F0, 3); R.forEach((r, i) => { r.far = Math.min(r.far, F1[i]); r.rise = Math.min(r.rise, Math.max(0, r.far - foot - 1.5) * 1.6); });
-      const H = heights(R.map((r) => r.rise), { min: q.minM ?? 1.5, max: q.maxM ?? 9, ease: Math.round(15 / step), least: Math.round(12 / step) });
+      const H = heights(R.map((r) => r.rise), { min: q.minM ?? 1.5, max: q.maxM ?? 9, ease: Math.round(22 / step), least: Math.round(12 / step) });
       // each place: its corners from the foot up, then back over the top into the slope
       const COL = R.map((r, i) => {
         if (!H[i]) return null; const y0 = r.f.y - .7, h = -.6 + (H[i] + .6) * (1 + .10 * wave(r.s / 7, o.seed) + .05 * wave(r.s / 2.7, o.seed + 1)), P = []; return { ...r, y0, h, P };
@@ -44,11 +44,12 @@ export class RockCuts {
           c.copy(A).lerp(B, blockTone(ba, a.s, o) - .75).multiplyScalar(blockTone(ba, a.s, o) * (lip ? 1.12 : 1) * (1 - .42 * damp) * (.72 + .28 * Math.min(1, Math.max(0, (ya - a.f.y + .4) / 1.6))));
           q4(V(a, Math.min(ya, ta), ba), V(b, Math.min(ya, tb), ba), V(b, Math.min(yb, tb), bb), V(a, Math.min(yb, ta), bb), c);
         }
-        const bt = rows.at(-1)[1], edge = (r) => V(r, r.f.y + r.h, bt), mid = (r) => { const l = Math.min(r.far, foot + 4.2 + 1.2 * wave(r.s / 6, o.seed + 3)), [x, z] = r.at(l); return [x, Math.max(r.f.y + r.h * 1.04, heightAt(x, z) + .1) + .25 * wave(r.s / 3, o.seed + 4), z]; }, rear = (r) => { const l = Math.min(r.far + .5, foot + back + 4), [x, z] = r.at(l); return [x, heightAt(x, z) - .8, z]; };
-        c.copy(B).multiplyScalar(.95 + .1 * wave(a.s / 2.3, 5)); q4(edge(a), edge(b), mid(b), mid(a), c); c.multiplyScalar(.9); q4(mid(a), mid(b), rear(b), rear(a), c);
+        // over its edge: a strip of broken rock back to where the slope takes over, a little under the grass there
+        const bt = rows.at(-1)[1], edge = (r) => V(r, r.f.y + r.h, bt), back2 = (r, t) => { const y0 = r.f.y + r.h, l0 = Math.max(foot - .7, face(r, y0, bt)); let l = l0 + .8; while (l < r.far && heightAt(...r.at(l)) < y0 + .15 * (l - l0)) l += .5; const m = l0 + (l - l0) * t, [x, z] = r.at(m); return [x, t < 1 ? Math.max(heightAt(x, z) + .1, y0 + .15 * (m - l0) + .35 * wave(r.s / 2.1 + t * 9, o.seed + 4)) : heightAt(x, z) - .5, z]; };
+        for (const [t0, t1] of [[0, .18], [.18, .38], [.38, .58], [.58, .8], [.8, 1]]) { c.copy(A).lerp(B, .5 + .4 * wave(a.s / 1.7 + t0 * 5, o.seed + 6)); const p = t0 ? back2(a, t0) : edge(a), q2 = t0 ? back2(b, t0) : edge(b); q4(p, q2, back2(b, t1), back2(a, t1), c); }
       }
     }
-    for (const [k, F] of chunks) { const m = F.mesh(`Road_crag cut ${k}`, this.mat); if (m) this.group.add(m); }
+    for (const [k, F] of chunks) { const m = F.mesh(`Road_wornrock cut ${k}`, this.mat); if (m) this.group.add(m); }
   }
   tick() {}
   dispose() { for (const m of this.group.children) m.geometry.dispose(); this.mat.dispose(); this.group.removeFromParent(); }

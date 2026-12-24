@@ -20,4 +20,4 @@ def scene():
     puff = lambda along, y, n, wide, size, rise, thick=.3, drift=(6, 0), rate=.10, across=0: dict(along=along, y=y, n=n, wide=wide, size=size, rise=rise, thick=thick, drift=list(drift), rate=rate, across=across)
     return {'name': 'Stigfossen', 'at': list(way.latlon(*HEAD)), 'bearing': BEARING, 'line': [list(q) for q in LINE], 'bedM': 2.8, 'jointM': 6.5, 'deepM': 1.9, 'color': '#1b1f21', 'color2': '#363c3e', 'pool': '#16302f', 'seed': 3,
             'spray': [puff(-238, 646, 34, 30, 8, 20, .13, (12, 0), .07), puff(-203, 588, 36, 34, 8, 18, .13, (14, 0), .07), puff(-149, 536, 36, 34, 8, 18, .13, (16, 0), .07), puff(-37, 454, 44, 28, 6, 14, .15, (16, -3), .08), puff(-22, 456, 14, 26, 6, 8, .07, (30, -8), .06), puff(26, 424, 20, 20, 7, 12, .13), puff(76, 378, 20, 24, 8, 13, .13)],
-            'bow': {'sun': [16, 342], 'along': -110, 'y': 524, 'across': -88, 'size': 290, 'from': list(way.at(17230)), 'nearM': 230, 'strength': .42}}
+            'bow': {'sun': [16, 342], 'along': -110, 'y': 524, 'across': -88, 'size': 290, 'from': list(way.at(17230)), 'nearM': 200, 'eyeY': 546, 'strength': .42}}
