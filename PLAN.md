@@ -4149,6 +4149,14 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.79.0 — Lavaux, the Pittsburgh treatment (branch `treat-lavaux-test`, 24 Dec)
+The owner's choices: gold to sunset, sights larger and closer, two dense centres, fireworks at the finish. Built by `tools/lavaux/` (called at the end of `lavaux()` in `tools/alps_scenes.py`).
+- **Towns:** Montreux and Vevey as streets with quays, La Tour-de-Peilz, Cully, Lutry, Saint-Saphorin and Ouchy; 14 clean house models (`models/town/town-lm.json`); villas between them, each stretch with its own trees, garden edge and sight.
+- **Sights:** a new, larger Chillon at the start; terraces a third taller, painted at any distance, with rows of vines beside the road; Glérolles; Ouchy's castle on an island, with fireworks mirrored in the lake.
+- **Small finds:** paddle steamer, merry-go-rounds, rack trains, wine tables, great barrels.
+- **Toolbox, off unless a scene asks:** `vineTerraces` (`js/engine/vine-terraces.js`, `materials/vine-slopes.js` for phones), `cityBlocks` kinds `ch-*` (`city/kinds-leman.js`), `fireworks` keys `salvo`, `sparkK`, `waterM`, `oldTown.stretches[].kerb: false` around lone houses.
+- Review agent 19/30 before its fixes; self-scored 28/30 after them and one more round.
+
 ## v1.78.0 — Lofoten, the Pittsburgh treatment (branch `treat-lofoten-test`, 24 Dec)
 
 Owner: an aurora surge at Hamnøy, Hamnøy bigger and closer with a taller peak behind, all four galleries open, orcas, an arctic fox, aurora photographers and skiers with headlamps. Accepted 24 Dec.

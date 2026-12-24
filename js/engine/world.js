@@ -19,6 +19,7 @@ import { drawOrder } from './order.js';
 import { Thinner } from './thin.js';
 import { steadySunShadow, lessShade } from './sun-shadow.js';
 import { makeGround, makeRoad, groundUniforms, TINT } from './ground.js';
+import { vineUniforms } from './vine-terraces.js';
 import { makeOcean } from './ocean.js';
 import { Picture } from './post.js';
 import { looksFor, groundFor, underFor } from './place.js';
@@ -74,7 +75,7 @@ export class EngineWorld extends World {
     const R = this.renderer, L = LEVEL[this.qualityKey]; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; this.scene.fog = null;
     this.sun.castShadow = false; this.sun.intensity = 0; this.hemi.intensity = 0; this.scene.remove(this.sky, this.sun, this.sun.target, this.hemi);
     this.camera.near = .35; this.camera.far = 45000; this.camera.updateProjectionMatrix();
-    this.looks = looksFor(this.full, this.own); const g = this.place = groundFor(this.full, this.own); if (this.full.rowFields?.length) g.rows = rowsIn(this.full.rowFields, this.proj); this.U = groundUniforms(g); this.U3 = { ...this.U };
+    this.looks = looksFor(this.full, this.own); const g = this.place = groundFor(this.full, this.own); if (this.full.rowFields?.length) g.rows = rowsIn(this.full.rowFields, this.proj); this.U = { ...groundUniforms(g), ...vineUniforms(this.full.vineTerraces, this.proj) }; this.U3 = { ...this.U };
     this.pic = new Picture(R, { samples: L.samples }); this.tex = makeTextures(R, 1024, { kind: g.rockTex, layers: 10, later: true }); G.uAlb.value = this.tex.alb; G.uNrm.value = this.tex.nrm; G.uNoise.value = this.tex.noise;
     this.sun2 = new SunLight(0xffffff, 1); this.sun2.castShadow = true; const sh = this.sun2.shadow; sh.mapSize.set(L.shadow, L.shadow); sh.camera.far = L.far; sh.every = L.every; sh.bias = -.0004; sh.normalBias = .06; sh.radius = 1.6; this.scene.add(this.sun2);
     G.uClouds.value = new THREE.DataTexture(new Uint8Array(4), 1, 1); G.uClouds.value.needsUpdate = true;

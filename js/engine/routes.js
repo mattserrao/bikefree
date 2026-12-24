@@ -79,7 +79,11 @@ export const ENGINE_ROUTES = {
   tremola: { green: .96, look: { veg: [.76, .69, .73], fill: 1.7 }, ground: { turf: '#455b2a', dry: '#646c38', soil: '#5c5444', town: [.75, 0] } },
   furka: { green: .95, look: { veg: [.80, .72, .76], fill: 1.7 }, ground: { turf: '#4b5a2a', dry: '#6f6a37', soil: '#5e5442', town: [.75, 0] } },
   glockner: { noPlace: (q) => q.asset === 'al_geroell', green: .97, rockKind: 'granite', look: { veg: [.74, .67, .71], fill: 1.85 }, ground: { turf: '#3c5926', dry: '#576b32', soil: '#57503f', town: [.8, 0] } },
-  lavaux: { green: .95, look: { sun: [24, 236], veg: [.78, .71, .75], fill: 1.7 }, ground: { turf: '#455a24', dry: '#5f6a30', soil: '#66583f', wall: '#a99f8a', town: [.78, 0] } },
+  // [lavaux treatment, 24 Dec 2026] gold at Chillon, the sun going down over the lake at Ouchy, its lamps coming on (ride-light.js; owner: "Gold to sunset")
+  lavaux: { green: .95, softVerge: true, look: { label: 'Gold to sunset', cleared: true, sun: [17, 240], sky: 'low-fair', dusk: 0, lamps: 0, exp: .46, key: .175, haze: 1.1, sat: 1.10, con: 1.03, mist: 0, fill: 1.65, shade: .7, veg: [.84, .75, .76], lo: [.96, .985, 1.06], hi: [1.06, 1, .92] },
+    rideLight: { turnAz: 256, keys: [{ atM: 2000, look: {} }, { atM: 13000, look: { sun: [12, 246], exp: .50, haze: 1.2 } }, { atM: 21500, look: { sun: [7, 252], lamps: .2, exp: .56, key: .155, sunK: .8, haze: 1.35, hi: [1.08, 1, .89] } },
+      { atM: 25800, look: { sun: [4, 256], lamps: .55, exp: .66, key: .145, sunK: .75, haze: 1.4 } }, { atM: 28300, look: { sun: [4, 258], dusk: .38, lamps: .9, exp: .86, key: .138, sunK: .9, haze: 1.2, fill: 1.6, lo: [.98, .98, 1.06], hi: [1.07, 1, .91] } }] },
+    ground: { turf: '#4d6628', dry: '#6d7836', soil: '#66583f', wall: '#a99f8a', town: [.78, 0], steep0: 1.5, steep1: 2.2 } },
   meteora: { green: .82, look: { veg: [.80, .72, .76], fill: 1.6 }, ground: { turf: '#545a2c', dry: '#776a39', soil: '#66583f', rock: '#76716a', rock2: '#837b70', stain: .8, town: [.6, 0] }, under: { shrub: .8, sage: .5, fern: .2 } },
   olympus: { noPlace: (q) => q.asset === 'gr_xerolithia', green: .92, look: { veg: [.76, .69, .73], fill: 1.65 }, ground: { turf: '#46592a', dry: '#666538', soil: '#61543d', town: [.7, 0] }, under: { shrub: .6, sage: .4 } },
   athens: { green: .80, look: { veg: [.84, .77, .81], fill: 1.6 }, ground: { turf: '#545c2e', dry: '#7c7042', soil: '#64583f', wall: '#b3a78f', town: [.76, .14] }, under: { sage: .8, shrub: .7, fern: 0, flower: .8, flowerC: ['#e2b52a', '#c23a34', '#f2efe6'], sageC: ['#5f6b48', '#959b70'] } },
