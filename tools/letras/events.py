@@ -33,6 +33,8 @@ def apply(S, api):
     P += [K('co_fonda', 15896, 'left', 13.5, clearM=9), K('co_caballos', 15918, 'left', 11), along('co_renaultb', 15874, 'left', 7.8)]
     P += [K('lt_campesinob', 17012, 'left', 7.2, rot=30), gate(17034, 'left')] + fence(16760, 17026, 'left') + fence(17042, 17380, 'left')
     P += [K('lt_papa', 18102, 'right', 18, clearM=13), along('co_willysc', 18078, 'right', 7.8), K('lt_campesinoa', 18126, 'right', 7.4)]
+    for a, b, sd in ((11040, 11480, 'right'), (11980, 12560, 'right'), (13060, 13480, 'left'), (14420, 14980, 'left'), (15260, 15760, 'right'), (15960, 16640, 'right'), (17440, 17960, 'right'), (18180, 18700, 'left')): P += fence(a, b, sd, 7.9 if sd == 'right' else 7.4)
+    P += [K('co_vacas', m, sd, l, rot=r) for m, sd, l, r in ((11300, 'right', 15, 20), (12250, 'right', 14, 200), (14560, 'left', 12, 80), (16320, 'right', 14, 140), (17700, 'right', 13, 10))]
     # 4 · Delgaditas and La Albania
     P += [K('co_paradorb', 20078, 'right', 15, clearM=10), along('co_camion', 20104, 'right', 8.4), K('co_obleas', 20056, 'right', 8.4)]
     P += [K('co_vacas', 21044, 'left', 13), K('co_vacas', 21060, 'left', 21, rot=60), K('lt_campesinoc', 21030, 'left', 7.2), along('lt_mulas', 21100, 'left', 7.0, rot=90)] + fence(20880, 21016, 'left')

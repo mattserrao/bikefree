@@ -24,5 +24,6 @@ def apply(S, api):
                      loose(15150, 15750, 7.4, 16, 17, OAK + ENC, .2), loose(16650, 17480, 12, 75, 15, PALM, .15),             # the wax palms' pasture
                      loose(18250, 18800, 8, 22, 26, EUC + ENC, .25), loose(19500, 20600, 8, 26, 40, ENC, .25),
                      loose(20700, 24500, 7.6, 20, 21, OAK, .12), loose(20900, 29000, 6.9, 13, 19, FERN, .2), loose(24900, 29000, 7.6, 20, 26, OAK, .15), loose(21500, 30100, 7.4, 17, 25, ENC, .2), loose(21200, 28800, 9, 24, 78, YAR, .2),
+                     loose(23420, 24180, 6.4, 9.5, 9, OAK + ENC, .1), loose(27150, 27950, 5.8, 15, 5.5, FERN, .1), loose(27150, 27950, 15, 30, 8, FERN, .15),      # a tunnel of old oaks; a gully of tree ferns
                      loose(29000, 30900, 7.2, 20, 18, ENC, .2, scale=.72)]
     S['suite']['trees'] = {**S['suite']['trees']}

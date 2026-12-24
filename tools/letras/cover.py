@@ -16,7 +16,9 @@ def main():
     A = np.frombuffer(raw, np.uint8, l, start + o).reshape(C['ny'], C['nx']).copy(); was = A.copy(); J, I = np.mgrid[0:C['ny'], 0:C['nx']]; la, lo = C['north'] - (J + .5) * C['cellM'] / C['mlat'], C['west'] + (I + .5) * C['cellM'] / C['mlon']
     ms = np.arange(0, way.END, 20.); T = cKDTree([way.xy(m) for m in ms]); x, y = (lo - way.L[0][1]) * way.KX, (la - way.L[0][0]) * way.KY; d, k = T.query(np.c_[x.ravel(), y.ravel()]); d, m = d.reshape(x.shape), ms[k].reshape(x.shape); z = np.array([way.high(a) for a in ms])[k].reshape(x.shape)
     blob = lambda s, p: np.sin(x / s + p) + np.sin(y / (s * 1.13) + p * 2.1) + .8 * np.sin((x + y) / (s * .61) + p) + .6 * np.sin((x - y) / (s * .47) - p); a = blob(58, 1.0); land = ~np.isin(A, (10, 11))
-    for f, t in COFFEE: A[land & (m >= f) & (m <= t) & (d < 420) & (a > -.75)] = ORCHARD
+    side = np.array([way.heading(q) for q in ms])[k]; C0 = np.array([way.xy(q) for q in ms])[k]; right = ((x.ravel() - C0[:, 0]) * side[:, 1] - (y.ravel() - C0[:, 1]) * side[:, 0] > 0).reshape(x.shape)
+    A[(A == ORCHARD)] = MEADOW
+    for f, t in COFFEE: A[land & (m >= f) & (m <= t) & (d < 420) & (a > -.75) & ((d > 21) | ~right)] = ORCHARD      # (on the drop side the rows begin past the rail's bank: at its edge they stood as cut blocks)
     ridge = land & (m > 10100) & (m < 20400) & (d < 380); A[ridge & (a > -.35)] = PASTURE; A[ridge & (a <= -.9)] = 1
     A[land & (m > 20700) & (m < 30300) & (d < 340) & (a > -1.15)] = 1; A[land & (m > 6420) & (m < 6980) & (d < 160)] = 1
     A[land & (m > 32300) & (z > 3400) & np.isin(A, WOOD + (5, ORCHARD, PASTURE))] = MEADOW

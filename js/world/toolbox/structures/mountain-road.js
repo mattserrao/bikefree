@@ -124,7 +124,9 @@ export class MountainRoad {
     const tidy = wbeam && c.tidy, whole = !wbeam && !concrete && gapM < .1 || tidy, runs = whole ? new Map() : null;   // ([letras treatment] tidy: a steel rail in whole runs too, its ends turned down into the ground, away from the road)
     if (whole) for (const side of [-1, 1]) {
       const K = []; for (let s = c.fromM; s < end; s += step) { const p = this.F(s), rx = -p.fz * side, rz = p.fx * side; K.push((cut ? L.heightAt(p.x + rx * 8, p.z + rz * 8) - p.y >= (c.riseM ?? 2.5) : p.y - L.heightAt(p.x + rx * 18, p.z + rz * 18) >= (c.dropM ?? 2.4)) ? 1 : 0); }
-      const flip = (v, n, edge) => { for (let i = 0; i < K.length;) { let j = i; while (j < K.length && K[j] === K[i]) j++; if (K[i] === v && j - i <= n && (edge || (i > 0 && j < K.length))) K.fill(1 - v, i, j); i = j; } }; flip(0, tidy ? 9 : 5, false); flip(1, tidy ? 7 : 3, true); runs.set(side, K);
+      const flip = (v, n, edge) => { for (let i = 0; i < K.length;) { let j = i; while (j < K.length && K[j] === K[i]) j++; if (K[i] === v && j - i <= n && (edge || (i > 0 && j < K.length))) K.fill(1 - v, i, j); i = j; } }; flip(0, tidy ? 9 : 5, false); flip(1, tidy ? 7 : 3, true);
+      if (tidy) { const bend = (i) => { const a = this.F(Math.max(0, c.fromM + i * step - 8)), b = this.F(Math.min(end, c.fromM + i * step + 24)); return a.fx * b.fx + a.fz * b.fz < .955; }; for (let i = 1; i < K.length; i++) if (K[i] && !K[i - 1]) for (let n = 0; n < 14 && K[i] && bend(i); n++) K[i++] = 0; flip(1, 7, true); }   // (a run begins where the road is straight: seen end on in a bend it was a knot of steel)
+      runs.set(side, K);
     }
     for (let s = c.fromM, at = 0; s < end; s += step, at++) {
       if (this._inTunnel(s, 4)) continue;
