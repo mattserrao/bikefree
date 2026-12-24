@@ -486,7 +486,9 @@ def lofoten():
     P += parked(R, [(m, R.choice(('left', 'right'))) for m in (180, 192, 620, 2500, 6000, HAM - 90, HAM - 78, 20700, OLE + 50, 22200, 23000, FIN - 760, FIN - 560, FIN - 546)], kinds=('no_bil', 'no_bilb'))
     S['life'].update(eagles=0, ravens=0)
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'bearingDeg': 318, 'side': 'left', 'pushM': 10, 'liftM': 10, 'pitchDeg': 9, 'arcM': 8, 'arcUpM': 4}
-    S['preview'] = {'positionM': HAM - 200, 'camera': 'chase'}; return S
+    S['preview'] = {'positionM': HAM - 200, 'camera': 'chase'}
+    from lofoten import dress      # [lofoten treatment, 24 Dec 2026] winter on everything, the open galleries, Hamnøy, the light and what lives there: tools/lofoten/
+    return dress(S, {'put': put, 'afloat': afloat, 'pinned': pinned, 'spot': lambda m, q: spot(Q, kq, m, q), 'info': info, 'END': END, 'FIN': FIN, 'HAM': HAM, 'GAL': GAL, 'KAK0': KAK0, 'KAK1': KAK1})
 
 
 SCENES = {'atlantic': atlantic, 'trollstigen': trollstigen, 'dalsnibba': dalsnibba, 'lofoten': lofoten}

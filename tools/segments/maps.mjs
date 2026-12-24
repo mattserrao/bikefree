@@ -109,66 +109,7 @@ export const MAPS = {
     },
   },
 
-  cny: {
-    kind: 'graph', name: 'Camillus', banner: US,
-    climbs: [
-      { name: 'Devoe Road', roads: ['^Devoe Road$'] },
-      { name: 'Munro Road', roads: ['^Munro Road$'] },
-      { name: 'Scenic Drive', roads: ['^Scenic Drive$'] },
-      { name: 'Howlett Hill Road', roads: ['^Howlett Hill Road$'] },
-      { name: 'Camillus Forest climb', sub: 'Trail #6', roads: ['^Camillus Forest Trail #6$'] },
-    ],
-    sprints: [{ name: 'Erie Canal TT', sub: 'Time trial', roads: ['^Erie Canalway Trail$'], lengthM: 5000 }],
-    achievements(ctx) {
-      const A = [], { sets } = ctx;
-      const L = Object.fromEntries(ctx.heroes.landmarks.filter((l) => l.center).map((l) => [l.label, l]));
-      for (const [sid, label, desc] of [['aqueduct', 'Nine Mile Creek Aqueduct', 'Ride the towpath over the Nine Mile Creek Aqueduct'], ['sims-store', "Sims' Store Museum", "Stop by Sims' Store on the canal"],
-        ['octagon', 'Wilcox Octagon House', 'Ride past the Wilcox Octagon House']]) {
-        const p = L[label] && ctx.landmark(sid, label, L[label].center, { pad: 70 });
-        if (p) { sets[sid] = [p]; A.push({ id: sid, name: label, description: desc, icon: 'landmark', criteria: visit(sid) }); }
-      }
-      // every towpath mile: a point each mile along the Erie Canalway Trail
-      sets.towpath = ctx.milePoints(['^Erie Canalway Trail$'], 'Towpath mile', 1609.344);
-      if (sets.towpath.length >= 3) A.push({ id: 'towpath', name: 'Towpath Miler', description: `Ride every mile of the Erie Canal towpath (${sets.towpath.length} markers)`, icon: 'river', criteria: visit('towpath') });
-      sets.villages = ctx.areaLabels({ maxRank: 1 });
-      if (sets.villages.length >= 2) A.push({ id: 'villages', name: 'Town and Country', description: `Ride through ${sets.villages.map((v) => v.name).join(', ')}`, icon: 'map', criteria: visit('villages') });
-      return [...A, ...standardAchievements(ctx, { name: 'Camillus', ride: 40 })];
-    },
-  },
 
-  skan: {
-    kind: 'graph', name: 'Skaneateles', banner: US,
-    climbs: [
-      { name: 'Glen Haven Road', sub: 'out of the south end', roads: ['^Glen Haven Road$'], foot: [42.758, -76.2667] },
-      { name: 'Moon Hill Road', sub: 'above Otisco', roads: ['^Moon Hill Road$', '^Sawmill Road$'] },
-      { name: 'Stanton Road', roads: ['^Stanton Road$'] },
-      { name: 'Willow Hill Road', sub: 'Spafford', roads: ['^Willow Hill Road$'] },
-      { name: 'Cherry Valley Turnpike', roads: ['^Cherry Valley Turnpike$'] },
-      { name: 'Old Seneca Turnpike', sub: 'out of Marcellus', roads: ['^Old Seneca Turnpike$'] },
-      { name: 'Seal Road', sub: 'Bishop Hill', roads: ['^Seal Road$'] },
-    ],
-    sprints: [{ name: 'Genesee Street', sub: 'into Skaneateles', roads: ['^(East |West )?Genesee Street$'], lengthM: 600 }],
-    achievements(ctx) {
-      const A = [], { sets } = ctx;
-      const L = Object.fromEntries(ctx.heroes.landmarks.filter((l) => l.center).map((l) => [l.label, l]));
-      for (const [sid, label, desc] of [['clift-park', 'Clift Park gazebo', 'Ride down to the lakefront at Clift Park'], ['sherwood', 'Sherwood Inn', 'Ride past the Sherwood Inn on the lakefront'],
-        ['crown-mill', 'Crown Mill, Marcellus Falls', 'Find the Crown Mill at Marcellus Falls']]) {
-        const p = L[label] && ctx.landmark(sid, label, L[label].center, { pad: 80 });
-        if (p) { sets[sid] = [p]; A.push({ id: sid, name: label.replace(/,.*| gazebo$/, ''), description: desc, icon: 'landmark', criteria: visit(sid) }); }
-      }
-      // the churches (the map's hero churches, each on its OSM footprint)
-      sets.churches = ctx.heroes.heroes.filter((h) => Number.isFinite(h.lat)).map((h) => ctx.landmark(`church-${ctx.slug(h.name)}`, h.name, [h.lat, h.lon], { pad: 80 })).filter(Boolean);
-      if (sets.churches.length >= 4) A.push({ id: 'churches', name: 'Steeple Chaser', description: `Ride past all ${sets.churches.length} village churches`, icon: 'chapel', criteria: visit('churches') });
-      // both lakes: the shore road nearest each lake's label
-      sets.lakes = ctx.areaLabels({ match: /Lake$/, pad: 400, maxRoad: 3000 });
-      if (sets.lakes.length === 2) A.push({ id: 'two-lakes', name: 'Two Lakes', description: 'Ride beside both Skaneateles Lake and Otisco Lake', icon: 'river', criteria: visit('lakes') });
-      if (sets.lakes.length === 2) A.push({ id: 'two-lakes-ride', name: 'Two Lakes in a Day', description: 'Ride beside both Skaneateles Lake and Otisco Lake in one ride', icon: 'river', criteria: oneRide(visit('lakes')) });
-      sets.villages = (ctx.heroes.villages || []).map((v) => ctx.landmark(`village-${ctx.slug(v.name)}`, v.name, v.center, { pad: 150 })).filter(Boolean);
-      if (sets.villages.length >= 2) A.push({ id: 'villages', name: 'Main Street', description: 'Ride through the villages of Skaneateles and Marcellus', icon: 'map', criteria: visit('villages') });
-      const c = seg(ctx, 'Glen Haven Road'); if (c) A.push({ id: 'glen-haven', name: 'Glen Haven', description: 'Climb Glen Haven Road from the south end of the lake', icon: 'kom', criteria: c });
-      return [...A, ...standardAchievements(ctx, { name: 'Skaneateles', ride: 60, allKoms: 'Finger Lakes Climber' })];
-    },
-  },
 
   // [central park, 19 Dec 2026] the route that took the free-ride NYC map's place: its two hills and the straight by Sheep Meadow again, the park's sights as one passes them
   centralpark: {
@@ -677,7 +618,7 @@ export const MAPS = {
   },
   // [grid replacements, 24 Dec 2026] the road that takes the SKAN map's place
   skaneateles: {
-    kind: 'scene', name: 'Skaneateles Lake', banner: US,
+    kind: 'scene', name: 'Skaneateles Lake', banner: US, retired: 'retired-skan.json',
     climbs: [{ name: "Nunnery Road", sub: 'Up through the hemlocks, away from the shore', fromM: 9550, toM: 10400, slackM: 150 }, { name: "The ridge", sub: 'From Borodino to the overlook', fromM: 13950, toM: 15050, slackM: 200 }],
     achievements(ctx) {
       const A = [], { sets } = ctx, c = seg(ctx, "Nunnery Road");
@@ -685,6 +626,17 @@ export const MAPS = {
       A.push({ id: 'shore', name: "Round the lake's shoulder", description: 'Ride past the pier, along East Lake Road, through Borodino and up to the overlook', icon: 'landmark', criteria: visit('shore') });
       if (c) { A.push({ id: 'climb', name: "Out of the trees", description: 'Climb Nunnery Road from the shore road', icon: 'kom', criteria: c }); A.push({ id: 'climb-3', name: "Eyes on the road, lake behind", description: 'Climb Nunnery Road from the shore road in under 3 minutes', icon: 'kom', criteria: { ...c, maxS: 180 } }); }
       return [...A, ...japanStage(ctx, 'Bacon Hill', 'Ride from the village to the line on Bacon Hill'), ...standardAchievements(ctx, { name: 'Skaneateles Lake', ride: 20, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the Finger Lakes' })];
+    },
+  },
+  eriecanal: {
+    kind: 'scene', name: 'Erie Canal', banner: US, retired: 'retired-cny.json',
+    climbs: [{ name: "Pottery Hill", sub: 'Up from the canal to the farms', fromM: 9250, toM: 10850, slackM: 200 }, { name: "Camillus Forest", sub: 'Gravel through the old trees to the hilltop', fromM: 22800, toM: 23950, slackM: 200 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, "Camillus Forest");
+      sets.canal = [['towpath', "The towpath", 2700], ['warners', "Warners", 6260], ['aqueduct', "Nine Mile Creek Aqueduct", 17130], ['store', "The canal store", 18860]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'canal', name: "Low bridge, everybody down", description: 'Ride the towpath, through Warners, over the aqueduct and past the canal store', icon: 'landmark', criteria: visit('canal') });
+      if (c) { A.push({ id: 'climb', name: "Peak leaves", description: 'Climb the forest trail to the hilltop', icon: 'kom', criteria: c }); A.push({ id: 'climb-6', name: "Leaf blower", description: 'Climb the forest trail to the hilltop in under 6 minutes', icon: 'kom', criteria: { ...c, maxS: 360 } }); }
+      return [...A, ...japanStage(ctx, 'Camillus Forest', 'Ride from Camillus to the line on the hilltop'), ...standardAchievements(ctx, { name: 'Erie Canal', ride: 23, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the towpath' })];
     },
   },
   letras: {

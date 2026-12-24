@@ -61,7 +61,7 @@ def F(climate, light, az=None, *, ground='#8f9674', elev=None, sat=1.0, scrub=No
 FINISH = {
     # Switzerland, Austria, the Dolomites, the Stelvio
     'stelvio': F('alp', 'morning', high=1900, snow=.95, scrub={'tuftMaxM': 2450, 'maxM': 2600}), 'furka': F('alp', 'afternoon', high=1500, snow=.8, scrub={'tuftMaxM': 2400}), 'tremola': F('alp', 'morning', high=1500), 'glockner': F('alp', 'morning', high=1750, snow=.85, scrub={'stoneColor': '#85888a', 'tuftMaxM': 2350}),
-    'lavaux': F('hills', 'late', ground='#a89a78', scrub={'perHa': 60}), 'trecime': F('alp', 'day', high=1850, elev=38, sat=.94, relief={'drama': .35, 'gullyM': 360, 'depth': .28}),
+    'lavaux': F('hills', 'late', ground='#a89a78', scrub={'perHa': 60}, no=('light',)), 'trecime': F('alp', 'day', high=1850, elev=38, sat=.94, relief={'drama': .35, 'gullyM': 360, 'depth': .28}),
     # Patagonia
     'paine': F('steppe', 'late', 76, snow=.85, elev=11), 'chalten': F('steppe', 'morning', 60, snow=.85), 'castillo': F('steppe', 'afternoon', 310, snow=.8, high=900), 'ushuaia': F('fjord', 'late', 300, snow=.85),
     # the United States
@@ -93,7 +93,7 @@ HOMES = {r: k for k, rs in {
     'sacredvalley': 'vallesagrado machupicchu', 'altiplano': 'uyuni', 'cape': 'chapmans capepoint franschhoek', 'karoo': 'swartberg', 'flanders': 'roubaix', 'provence': 'ventoux',
     'dauphine': 'alpedhuez', 'tuscany': 'siena', 'liguria': 'cipressapoggio', 'lakes': 'ghisallo', 'mallorca': 'sacalobra', 'basque': 'jaizkibel', 'asturias': 'angliru', 'atlas': 'tichka dades',
     'sahara': 'merzouga'}.items() for r in rs.split()}
-HOMES_ON = {'alpedhuez', 'angliru', 'aoraki', 'apostles', 'athens', 'atlantic', 'bigsur', 'capepoint', 'cartagena', 'castillo', 'chalten', 'chapmans', 'chicamocha', 'cipressapoggio', 'cocora', 'crownrange', 'dades', 'dalsnibba', 'deathroad', 'falls', 'franschhoek', 'fuji', 'furka', 'ghisallo', 'glockner', 'goingtothesun', 'haleakala', 'hetchhetchy', 'jaizkibel', 'km18', 'lavaux', 'letras', 'lofoten', 'machupicchu', 'merzouga', 'meteora', 'milford', 'olympus', 'paine', 'picodeaguila', 'queenstown', 'roubaix', 'sacalobra', 'santorini', 'shimanami', 'siena', 'silverton', 'snaefell', 'stelvio', 'swartberg', 'tichka', 'trecime', 'tremola', 'trollstigen', 'ushuaia', 'uyuni', 'vallesagrado', 'ventoux', 'wuling'}      # (the routes switched on so far: one region a branch)
+HOMES_ON = {'alpedhuez', 'angliru', 'aoraki', 'apostles', 'athens', 'atlantic', 'bigsur', 'capepoint', 'cartagena', 'castillo', 'chalten', 'chapmans', 'chicamocha', 'cipressapoggio', 'cocora', 'crownrange', 'dades', 'dalsnibba', 'deathroad', 'falls', 'franschhoek', 'fuji', 'furka', 'ghisallo', 'glockner', 'goingtothesun', 'haleakala', 'hetchhetchy', 'jaizkibel', 'km18', 'letras', 'lofoten', 'machupicchu', 'merzouga', 'meteora', 'milford', 'olympus', 'paine', 'picodeaguila', 'queenstown', 'roubaix', 'sacalobra', 'santorini', 'shimanami', 'siena', 'silverton', 'snaefell', 'stelvio', 'swartberg', 'tichka', 'trecime', 'tremola', 'trollstigen', 'ushuaia', 'uyuni', 'vallesagrado', 'ventoux', 'wuling'}      # (the routes switched on so far: one region a branch)
 
 
 # [run 3] farmland in the set's own crops, plot by plot (homes.js fields): the famous terraces and the stretches where nothing changes
@@ -180,7 +180,7 @@ SHUT = [{'wall': '#ece6da', 'trim': '#5a4a3e', 'frame': '#f0ead8', 'accent': '#c
 PYR = {'preset': 'dauphine', 'stone': '#8f8c86', 'schemes': [{'wall': '#d9d5cb', 'trim': '#5a4a3e', 'frame': '#efeae0', 'accent': '#a8a49a'}, {'wall': '#c2beb4', 'trim': '#6a3a2e', 'frame': '#efeae0', 'accent': '#a09c92'}, {'wall': '#e6e2d8', 'trim': '#4a5a50', 'frame': '#f2ede4', 'accent': '#b0aca2'}, {'wall': '#a9a59b', 'trim': '#5b6470', 'frame': '#efeae0', 'accent': '#8f8b82'}],
        'walls': {'render': .4, 'rough': .15, 'rubble': .45}, 'roofs': {'slate': 1}, 'forms': {'gable': .7, 'halfHip': .3}, 'pitch': 47, 'shutters': .5}
 HOUSES = {      # route → the preset stretches: a list (all of them) or a dict (added to each stretch)
-    'tourmalet': [PYR], 'tokyo': [{'preset': 'toshi'}], 'lavaux': {'schemes': SHUT, 'shutters': .6}, 'vallesagrado': {'shutters': 0}, 'capepoint': {'shutters': .08}, 'wuling': {'walls': {'render': 1}, 'shutters': 0},
+    'tourmalet': [PYR], 'tokyo': [{'preset': 'toshi'}], 'vallesagrado': {'shutters': 0}, 'capepoint': {'shutters': .08}, 'wuling': {'walls': {'render': 1}, 'shutters': 0},
     'milford': {'schemes': [{'wall': '#5f6a5c', 'trim': '#3c4144', 'frame': '#e8e4d8', 'accent': '#8f877a'}, {'wall': '#6a5644', 'trim': '#3c3028', 'frame': '#e8e4d8', 'accent': '#8f877a'}, {'wall': '#7c7468', 'trim': '#4a3f34', 'frame': '#e8e4d8', 'accent': '#6a6256'}], 'blockFrom': 0, 'maxBlockFloors': 2},
     'queenstown': {'maxFloors': 3, 'maxBlockFloors': 3, 'tallTownHouses': False}, 'flanders': {'shutters': .25, 'walls': {'brick': .95, 'render': .05}},
 }

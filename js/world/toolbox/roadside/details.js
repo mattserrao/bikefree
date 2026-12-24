@@ -355,6 +355,17 @@ ${HASH_GLSL}`)
           `);
       };
       // [pico de águila treatment, 23 Dec 2026] "riffle" (0–1): a mountain river's own face: a ragged edge over its shallows, deeper in the middle, white streaks where it runs over stones
+      // [Erie Canal, 24 Dec 2026] a canal ("levelM"): still, dark water that holds the trees over it ("mirror": their colour) and the sky far off, leaves lying along its banks ("leaves" 0–1)
+      if (creek.stream?.levelM != null) {
+        const base = material.onBeforeCompile, M = new THREE.Color(creek.stream.mirror || '#5d6a3c'), v = (q) => q.toFixed(3), leaves = (creek.stream.leaves ?? 0).toFixed(2); material.roughness = .92; material.metalness = 0; material.customProgramCacheKey = () => `creek-canal-${M.getHexString()}-${leaves}`;
+        material.onBeforeCompile = (shader, r) => { base(shader, r); const f = shader.fragmentShader, a = f.indexOf('float bfFlow'), b = f.indexOf('diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.93', a), e = f.indexOf(';', b) + 1;
+          shader.fragmentShader = f.slice(0, a) + `float bfE = abs(vBfCreek.x - .5) * 2.; vec2 bfP = vec2(vBfCreek.x * 13., vBfCreek.y * 16.);
+            float bfC = abs(dot(normalize(vViewPosition), normalize(vNormal))), bfF = pow(1. - clamp(bfC, 0., 1.), 2.4), bfR = vn2(vec2(bfP.x * .5 + uTime * .05, bfP.y * .9 - uTime * .12)), bfT = vn2(vec2(bfP.x * .22 + 5., bfP.y * .13));
+            vec3 bfTree = vec3(${v(M.r)}, ${v(M.g)}, ${v(M.b)}) * (.35 + .7 * bfT) * (.82 + .36 * bfR), bfSky = vec3(.25, .32, .38);
+            diffuseColor.rgb = mix(diffuseColor.rgb * (.7 + .3 * bfR), mix(bfTree, bfSky, smoothstep(.30, .62, bfT * .6 + bfR * .25) * smoothstep(1., .25, bfE)), .25 + .65 * bfF);
+            { vec2 q = bfP * 2.6; float l = vn2(q * 2.7 + 11.), h = vn2(floor(q * 2.) + 3.); float bed = smoothstep(.45, 1., bfE + (vn2(bfP * .35) - .5) * .7); diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.62, .30, .07), vec3(.70, .50, .12), h), smoothstep(.74, .78, l + bed * .16) * bed * ${leaves}); }
+            ` + f.slice(e); };
+      }
       const lively = creek.stream?.riffle; if (lively) { const base = material.onBeforeCompile, k = Number(lively).toFixed(2); material.roughness = .5; material.metalness = 0; material.customProgramCacheKey = () => `creek-riffle-${k}`; material.onBeforeCompile = (shader, r) => { base(shader, r); shader.fragmentShader = shader.fragmentShader.replace('float bfMid = 1.', `float bfE = abs(vBfCreek.x - .5) * 2., bfN = vn2(vec2(vBfCreek.x * 3., vBfCreek.y * 5.)), bfS = vn2(vec2(vBfCreek.x * 17., vBfCreek.y * 6.3 - uTime * 1.1));
             if (bfE > .80 + .20 * bfN) discard;
             diffuseColor.rgb = mix(diffuseColor.rgb * mix(1., .55, smoothstep(.75, .1, bfE)), vec3(.40, .46, .34), smoothstep(.55, 1., bfE) * .4);

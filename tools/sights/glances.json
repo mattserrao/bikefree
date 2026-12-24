@@ -226,6 +226,104 @@
    "easeM": 42
   }
  ],
+ "denali": [
+  {
+   "name": "Over the Teklanika",
+   "fromM": 1520,
+   "toM": 1790,
+   "lat": 63.653174,
+   "lon": -149.573463,
+   "topM": 0,
+   "maxDeg": 20,
+   "backM": 2,
+   "wideDeg": 8,
+   "easeM": 60
+  },
+  {
+   "name": "Moose by the beaver pond",
+   "fromM": 4900,
+   "toM": 4946,
+   "lat": 63.633545,
+   "lon": -149.580246,
+   "topM": 1,
+   "maxDeg": 20,
+   "backM": 0,
+   "wideDeg": -7,
+   "easeM": 24
+  },
+  {
+   "name": "White sheep in Igloo Canyon",
+   "fromM": 9262,
+   "toM": 9312,
+   "lat": 63.598994,
+   "lon": -149.603559,
+   "topM": 1,
+   "maxDeg": 24,
+   "backM": 0,
+   "wideDeg": -6,
+   "easeM": 24
+  },
+  {
+   "name": "The bears of Sable Pass",
+   "fromM": 16185,
+   "toM": 16238,
+   "lat": 63.555061,
+   "lon": -149.676708,
+   "topM": 2,
+   "maxDeg": 28,
+   "backM": 0,
+   "wideDeg": -8,
+   "easeM": 24
+  },
+  {
+   "name": "Denali out of the cloud",
+   "fromM": 17500,
+   "toM": 17740,
+   "lat": 63.4026,
+   "lon": -150.11,
+   "topM": 1500,
+   "maxDeg": 14,
+   "backM": 4,
+   "wideDeg": -10,
+   "easeM": 60
+  },
+  {
+   "name": "Down to the East Fork",
+   "fromM": 22110,
+   "toM": 22400,
+   "lat": 63.558372,
+   "lon": -149.78965,
+   "topM": 0,
+   "maxDeg": 20,
+   "backM": 2,
+   "wideDeg": 8,
+   "easeM": 60
+  },
+  {
+   "name": "The valley of the East Fork",
+   "fromM": 24255,
+   "toM": 24480,
+   "lat": 63.541471,
+   "lon": -149.794083,
+   "topM": 0,
+   "maxDeg": 24,
+   "backM": 2,
+   "wideDeg": 8,
+   "easeM": 60
+  },
+  {
+   "name": "The plain under Polychrome",
+   "fromM": 25640,
+   "toM": 25860,
+   "lat": 63.533672,
+   "lon": -149.812755,
+   "topM": 0,
+   "maxDeg": 24,
+   "backM": 2,
+   "wideDeg": 8,
+   "easeM": 60
+  }
+ ],
  "falls": [
   {
    "name": "Roper’s Lookout",
@@ -351,6 +449,7 @@
    "easeM": 42
   }
  ],
+ "athens": [{"name": "The dig at Pikermi", "fromM": 22600, "toM": 22668, "lat": 37.9981682, "lon": 23.9309134, "topM": 3, "maxDeg": 26, "backM": 2, "easeM": 45}, {"name": "The soldiers' mound", "fromM": 4540, "toM": 4700, "lat": 38.1187601, "lon": 23.9782207, "topM": 11, "maxDeg": 30, "backM": 3, "easeM": 50}, {"name": "The sea", "fromM": 13940, "toM": 14420, "lat": 38.0475599, "lon": 23.9983019, "topM": 4, "maxDeg": 34, "backM": 3, "easeM": 80}, {"name": "Lycabettus", "fromM": 39870, "toM": 40085, "lat": 37.98195, "lon": 23.7431, "topM": 138, "maxDeg": 46, "backM": 4, "easeM": 60}, {"name": "The chapel hill", "fromM": 37120, "toM": 37320, "lat": 37.98195, "lon": 23.7431, "topM": 138, "maxDeg": 14, "backM": 2, "easeM": 55}, {"name": "The Acropolis", "fromM": 40420, "toM": 41180, "lat": 37.97245, "lon": 23.7296, "topM": 200, "maxDeg": 14, "backM": 3, "easeM": 90}, {"name": "The guards", "fromM": 41360, "toM": 41440, "lat": 37.9743277, "lon": 23.7404567, "topM": 3, "maxDeg": 22, "backM": 1, "easeM": 30}],
  "hanoi": [
   {
    "name": "Turtle Tower",
@@ -554,32 +653,85 @@
    "easeM": 42
   }
  ],
- "lofoten": [
+ "lavaux": [
   {
-   "name": "Olstind",
-   "fromM": 18640,
-   "toM": 19060,
-   "lat": 67.948,
-   "lon": 13.141,
-   "topM": 683,
-   "maxDeg": 22,
+   "name": "Chillon",
+   "fromM": 2,
+   "toM": 150,
+   "lat": 46.41412,
+   "lon": 6.92752,
    "backM": 5,
-   "clearM": 110,
    "wideDeg": 5,
+   "topM": 44,
+   "maxDeg": 62,
+   "easeM": 30,
+   "clearM": 70
+  },
+  {
+   "name": "Glérolles",
+   "fromM": 14690,
+   "toM": 14940,
+   "lat": 46.47395,
+   "lon": 6.78553,
+   "backM": 5,
+   "wideDeg": 5,
+   "topM": 17,
+   "maxDeg": 36,
+   "easeM": 60,
+   "clearM": 60
+  },
+  {
+   "name": "The terraces",
+   "fromM": 16650,
+   "toM": 17080,
+   "lat": 46.48291,
+   "lon": 6.76182,
+   "backM": 5,
+   "wideDeg": 5,
+   "topM": 60,
+   "maxDeg": 38,
    "easeM": 90
   },
   {
-   "name": "Reinebringen",
-   "fromM": 23560,
-   "toM": 23880,
-   "lat": 67.93,
-   "lon": 13.07,
-   "topM": 281,
-   "maxDeg": 43,
-   "backM": 5,
-   "clearM": 110,
+   "name": "The paddle steamer",
+   "fromM": 26440,
+   "toM": 26545,
+   "lat": 46.50608,
+   "lon": 6.65255,
+   "backM": 4,
    "wideDeg": 5,
-   "easeM": 90
+   "topM": 14,
+   "maxDeg": 34,
+   "easeM": 40,
+   "clearM": 40
+  }
+ ],
+ "lofoten": [
+  {
+   "name": "The lighthouse and the orcas",
+   "fromM": 5600,
+   "toM": 5930,
+   "lat": 68.054233,
+   "lon": 13.180132,
+   "topM": 14,
+   "maxDeg": 34,
+   "backM": 2,
+   "clearM": 40,
+   "wideDeg": 5,
+   "easeM": 80
+  },
+  {
+   "name": "Hamnøy",
+   "fromM": 20130,
+   "toM": 20345,
+   "lat": 67.9563,
+   "lon": 13.0768,
+   "topM": -330,
+   "maxDeg": 27,
+   "backM": 3,
+   "clearM": 60,
+   "wideDeg": 6,
+   "easeM": 80
   }
  ],
  "london": [
@@ -1406,5 +1558,13 @@
    "wideDeg": 6,
    "easeM": 60
   }
+ ],
+ "tokyo": [
+  {"name": "The clock gate at the finish", "fromM": 7310, "toM": 7425, "lat": 35.674277, "lon": 139.768223, "topM": 60, "maxDeg": 8, "backM": 4, "wideDeg": 8, "easeM": 36},
+  {"name": "The dancers' square", "fromM": 1838, "toM": 1872, "lat": 35.685306, "lon": 139.763035, "topM": 12, "maxDeg": 30, "backM": 1, "wideDeg": 6, "easeM": 26},
+  {"name": "The pagoda", "fromM": 1960, "toM": 2052, "lat": 35.687212, "lon": 139.763803, "topM": 62, "maxDeg": 30, "backM": 2, "wideDeg": 6, "easeM": 34},
+  {"name": "The red-brick station", "fromM": 1196, "toM": 1292, "lat": 35.681237, "lon": 139.765975, "topM": 40, "maxDeg": 34, "backM": 1, "wideDeg": 4, "easeM": 34},
+  {"name": "The white keep and the double bridge", "fromM": 5765, "toM": 5902, "lat": 35.677676, "lon": 139.755821, "topM": 74, "maxDeg": 11, "backM": 2, "wideDeg": 8, "easeM": 40},
+  {"name": "The red tower down the avenue", "fromM": 4180, "toM": 4300, "lat": 35.65858, "lon": 139.74543, "topM": 680, "maxDeg": 16, "backM": 0, "wideDeg": -8, "easeM": 44}
  ]
 }

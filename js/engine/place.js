@@ -17,7 +17,7 @@ export function looksFor(scene, own = {}) {
   const alt = (o) => ({ ...base, mist: 0, night: 0, dusk: 0, fill: undefined, clean: .55, storm: 0, wet: 0, ...o });
   if (own.only) return { own: base };      // (a scene made for one light: nothing else to choose)
   return { own: base, bright: alt({ label: 'Bright day', sun: [46, az > 180 ? 225 : 135], sky: skyFor(46, own.sky === 'broken' ? 'fair' : dry ? 'clear' : 'fair'), exp: .37, key: .20, sat: 1.12, haze: .6, lo: [.97, 1, 1.04], hi: [1.01, 1, .98] }),
-    golden: alt({ label: 'Golden hour', sun: [10, az > 180 ? 262 : 82], sky: 'low-fair', exp: .54, key: .165, sat: 1.12, haze: 1.4, mist: .7, lo: [.93, .97, 1.12], hi: [1.06, 1, .93] }), rain: alt({ label: 'After the rain', sun: [21, az], sky: 'mid-broken', exp: .5, key: .17, storm: .72, wet: 1, mist: 1.3, haze: 1.05, sat: 1.06, lo: [.95, .99, 1.06], hi: [1.03, 1, .96] }) };
+    golden: alt({ label: 'Golden hour', sun: [10, az > 180 ? 262 : 82], sky: 'low-fair', exp: .54, key: .165, sat: 1.12, haze: 1.4, mist: .7, lo: [.93, .97, 1.12], hi: [1.06, 1, .93] }), rain: alt({ label: 'After the rain', sun: [21, az], sky: 'mid-broken', exp: .5, key: .17, storm: .72, wet: 1, mist: 1.3, haze: 1.05, sat: 1.06, lo: [.95, .99, 1.06], hi: [1.03, 1, .96], ...own.rainLook }) };      // (rainLook: what a route's own hour makes of the rain: an evening stays an evening [tokyo treatment])
 }
 const UNDER = {
   coast: { grass: .8, tall: 1, shrub: .9, sage: .8, fern: .1, flower: .9, stones: .8, shrubC: ['#2c4420', '#5d6e34'], sageC: ['#5c6844', '#8d9468'] }, alpine: { grass: 1, tall: .85, shrub: .35, sage: .15, fern: .4, flower: 1.1, stones: 1, shrubC: ['#2c4a20', '#54702e'], flowerC: ['#e8c62e', '#8a62b8', '#f2efe6'] },

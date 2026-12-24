@@ -53,7 +53,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
   // [osn-v2e] opts.fields { tex, box: (x0, z0, cell) }: the scene's fields drawn in their crops' rows (stylized-terrain.js
   // from the landscape's fieldRaster: scene `fields`); none: the shader is unchanged
   const fields = opts.fields || null;
-  material.customProgramCacheKey = () => `bf-ground-pbr2-${cutFace ? 'cf-' : ''}${snowfield ? 'sf-' : ''}vista-${!!vk}-${!!vkCanopy}-${vkAttr}-${sd}-tn2${opts.noCut ? '-nocut' : ''}${litter ? '-litter' : ''}${meadow ? '-meadow' : ''}${desert ? '-desert' : ''}${fields ? '-fields' : ''}${opts.rocks ? '-rocks1' : ''}${palette.turfNeutral ? `-turf${palette.turfNeutral}` : ''}`;
+  material.customProgramCacheKey = () => `bf-ground-pbr2-${cutFace ? 'cf-' : ''}${snowfield ? 'sf-' : ''}vista-${!!vk}-${!!vkCanopy}-${vkAttr}-${sd}-tn2${opts.noCut ? '-nocut' : ''}${litter ? '-litter' : ''}${meadow ? '-meadow' : ''}${desert ? '-desert' : ''}${fields ? '-fields' : ''}${opts.rocks ? '-rocks1' : ''}${opts.vines ? opts.vines.key : ''}${palette.turfNeutral ? `-turf${palette.turfNeutral}` : ''}`;
   // [subway] holes in the ground (a station's escalator shaft opening): up to 4 rectangles, each {a: (centre x, z,
   // along x, z), b: (half length, half width, on, 0)}, set by the kit that draws what is under them
   const holes = material.userData.holes = { a: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) }, b: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) } };
@@ -63,6 +63,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
     if (fields) { shader.uniforms.bfFieldTex = { value: fields.tex }; shader.uniforms.bfFieldBox = { value: new THREE.Vector3(...fields.box) }; }   // [osn-v2e]
     if (vk) Object.assign(shader.uniforms, vk.uniforms);
     if (opts.rocks) Object.assign(shader.uniforms, opts.rocks);
+    if (opts.vines) { Object.assign(shader.uniforms, opts.vines.uniforms); shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${opts.vines.pars}`).replace(anchor('#include <normal_fragment_begin>'), `${opts.vines.color}\n#include <normal_fragment_begin>`); }      // [lavaux treatment] (vine-slopes.js)
     if (vkAttr) {
       // vista kit: road-cut depth (x) and fire scar (y) per vertex
       shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute vec2 aVk; varying vec2 vVk;')
