@@ -24,11 +24,12 @@ def disc(m, x, y, z, r, s, col, n=(0, 0, -1)):      # a flat round, facing −z
 def poly(m, pts, z, col):      # a convex flat shape, facing −z
     n = len(pts); area = sum(pts[i][0] * pts[(i + 1) % n][1] - pts[(i + 1) % n][0] * pts[i][1] for i in range(n)); q = pts if area < 0 else pts[::-1]
     m.add([(x, y, z) for x, y in q], [(0, 0, -1)] * n, rgb(col) if isinstance(col, str) else col, [k for j in range(1, n - 1) for k in (0, j, j + 1)])
-def leaves(m, x, y, z, r, col, far, n=9, sy=.8):      # a bush: overlapping lumps
-    for i in range(n if not far else max(2, n // 3)):
-        a, q = m.R.uniform(0, 6.28), r * .62 * math.sqrt(m.R.random()); k = m.R.uniform(.42, .66) * (1 if not far else 1.35); m.ball(x + q * math.cos(a), y + r * m.R.uniform(.35, .85) * sy, z + q * math.sin(a), r * k, tint(col, m.R.uniform(.78, 1.16)), 7 if not far else 5, sy=sy)
+def leaves(m, x, y, z, r, col, far, n=9, sy=.8):      # a bush: a dark heart and leaves turned every way over it
+    m.ball(x, y + r * .42 * sy, z, r * .72, tint(col, .55), 7 if not far else 5, sy=sy); k = int(n * 7) if not far else n * 2
+    for i in range(k):
+        a, t = i * 2.39996, (i + .5) / k; e = math.acos(1 - 1.25 * t); d = np.array([math.sin(e) * math.cos(a), max(-.1, math.cos(e)), math.sin(e) * math.sin(a)]); q = r * m.R.uniform(.72, 1.04); c = np.array([x + d[0] * q, y + r * .42 * sy + d[1] * q * sy, z + d[2] * q]); u = np.cross(d, [m.R.uniform(-1, 1), m.R.uniform(-.4, 1), m.R.uniform(-1, 1)]); u /= np.linalg.norm(u) + 1e-9; v = np.cross(d, u) * .6 + d * m.R.uniform(-.5, .5); w = r * (.24 if not far else .42) * m.R.uniform(.7, 1.25); nn = d * .7 + np.array([0, .6, 0]); g = rgb(tint(col, m.R.uniform(.72, 1.28) * (.72 + .4 * max(0, d[1])))); P_ = [c - u * w, c - v * w * .55, c + u * w, c + v * w * .55]; m.add(P_, [nn] * 4, g, [0, 1, 2, 0, 2, 3]); m.add(P_, [nn] * 4, g * .85, [0, 2, 1, 0, 3, 2])
 def blooms(m, x, y, z, r, cols, n, far):
-    for i in range(n if not far else n // 3): a, q = m.R.uniform(0, 6.28), r * math.sqrt(m.R.random()); m.ball(x + q * math.cos(a), y + m.R.uniform(-.1, .12) + (r - q) * .5, z + q * math.sin(a), .055 if not far else .09, cols[i % len(cols)], 5 if not far else 4)
+    for i in range(n if not far else n // 3): a, q = m.R.uniform(0, 6.28), r * math.sqrt(m.R.random()); m.ball(x + q * math.cos(a), y + m.R.uniform(-.1, .12) + (r - q) * .5, z + q * math.sin(a), .04 if not far else .08, cols[i % len(cols)], 5 if not far else 4)
 
 
 # ------------------------------------------------------------------------------------------------ the look-outs
@@ -225,6 +226,9 @@ def gallinas(far):
 @thing('perro', 90, .5)
 def perro(far):      # asleep on the step
     m = M(49); s = 8 if not far else 5; m.ball(0, .16, 0, .30, '#c9985a', s, sy=.6); m.ball(.28, .15, -.12, .2, '#c9985a', s, sy=.75); m.ball(-.30, .15, -.12, .14, '#d9ae72', s, sy=.85); m.ball(-.42, .11, -.16, .07, '#3a2a20', 5); [m.ball(-.26, .25, -.12 + q * .10, .05, '#8a5f36', 5) for q in (-1, 1)]; m.rod((.42, .1, -.05), (.18, .08, -.34), .035, .02, 4, '#c9985a'); return m
+for k, (g, fl) in enumerate((('#466a34', ('#a06ac0', '#c08ad0')), ('#587a3a', (YEL, '#f7dd8a')), ('#3c5c30', ('#e88a9a', WHT)))):
+    def mata(far, g=g, fl=fl, k=k): m = M(80 + k); leaves(m, 0, 0, 0, .95, g, far, 9, .8); leaves(m, .7, 0, .35, .6, tint(g, 1.12), far, 5, .8); blooms(m, 0, .72, 0, .8, fl, 26, far); return m      # a bush of the roadside banks
+    thing(f'mata{k}', 150, .5)(mata)
 @thing('oso', 240, .7)
 def oso(far):      # the Andean bear with its pale spectacles, sitting among the leaves
     m = M(50); s = 12 if not far else 7; K = '#211d1b'; m.ball(0, .62, .1, .62, K, s, sy=1.05); m.ball(0, 1.42, -.08, .36, K, s); [m.ball(q * .28, 1.72, 0, .12, K, 7) for q in (-1, 1)]; m.ball(0, 1.33, -.38, .19, '#d9c39a', 8, sy=.8); m.ball(0, 1.38, -.55, .06, '#0f0e0e', 6)

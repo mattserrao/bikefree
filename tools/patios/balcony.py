@@ -6,7 +6,7 @@ from patios import lap
 
 FAR = 'routes/scenes/patios-farcity.json'
 # lat, lon, how many, storeys from–to, spread m: the real districts
-TOWERS = [(4.6575, -74.0565, 16, 15, 34, 260), (4.6690, -74.0530, 12, 14, 30, 260), (4.6775, -74.0490, 20, 16, 40, 330), (4.6860, -74.0450, 16, 15, 36, 300), (4.6950, -74.0390, 18, 14, 32, 330), (4.7040, -74.0420, 12, 12, 26, 360), (4.7120, -74.0350, 12, 12, 24, 380), (4.6850, -74.0640, 14, 12, 26, 520), (4.6150, -74.0705, 16, 20, 48, 280), (4.6350, -74.0660, 10, 14, 28, 300)]
+TOWERS = [(4.6575, -74.0560, 18, 22, 50, 260), (4.6690, -74.0535, 14, 20, 44, 260), (4.6775, -74.0490, 26, 26, 62, 300), (4.6830, -74.0455, 18, 24, 56, 240), (4.6900, -74.0425, 18, 22, 50, 260), (4.6970, -74.0400, 18, 20, 48, 300), (4.7050, -74.0400, 14, 18, 40, 360), (4.7120, -74.0370, 12, 16, 34, 380), (4.6850, -74.0600, 16, 18, 40, 480), (4.6150, -74.0705, 16, 24, 60, 280), (4.6350, -74.0660, 10, 18, 40, 300)]
 
 
 def skyline(ROOT):
@@ -42,8 +42,7 @@ def apply(S, api):
     S['viewLanes'] = [{'fromM': 0, 'toM': 2160, 'widthM': 11}, {'fromM': 4980, 'toM': END, 'widthM': 10}, {'fromM': 2300, 'toM': 2620, 'widthM': 14}, {'fromM': 2620, 'toM': 3450, 'widthM': 17}]
     for m in range(2350, 3460, 24):
         for lat, r in ((36, 22), (72, 30), (120, 38), (180, 44)): la, lo = M.spot(m, -lat); S['viewLanes'].append({'lat': la, 'lon': lo, 'widthM': r})
-    look = lambda name, a, b, la, lo, deg, **o: {'name': name, 'fromM': a, 'toM': b, 'lat': la, 'lon': lo, 'topM': 40, 'maxDeg': deg, 'backM': 5, 'wideDeg': 6, 'easeM': 60, **o}
-    S['glances'] = [look('Bogotá', 2655, 2795, 4.6900, -74.0500, 30), look('Bogotá', 3228, 3350, 4.6950, -74.0480, 26)]
+    # (the camera's two slow turns to the city: tools/sights/glances.json; the finish looks back over the cafés: FINISH_LOOK in tools/finish.py)
     S['sights'][0] = {'name': 'Bogotá below, from the look-out', 'lat': 4.6860, 'lon': -74.0450, 'wideM': 900, 'heightM': 110}
     S['mountainRoad']['guardwalls'] = [{'fromM': a, 'toM': b, 'style': 'wbeam', 'dropM': 3, 'openAtBuildingsM': 12} for a, b in ((2240, 2630), (2800, 2845), (3020, 3210), (3440, 4970))]
     S['noGantryM'] = [2720, 2930, 3310]

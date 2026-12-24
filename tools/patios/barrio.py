@@ -44,7 +44,7 @@ def apply(S, api):
             e = m + 36
             if rise(m + 18, sd, 9) < 1.4: T['fences'].append({'fromM': m, 'toM': e, 'side': name[sd], 'asset': kinds[(k + (sd > 0)) % 6], 'stepM': 3.0, 'back': .35})
             m = e; k += 1
-    S.setdefault('bankWalls', []).append({'fromM': FROM - 6, 'toM': TO + 4, 'minM': .9, 'maxM': 2.3, 'parapetM': 0, 'color': '#c49a82', 'cap': '#d8cfbf', 'bed': '#5f7040'})
+    S.setdefault('bankWalls', []).append({'fromM': FROM - 6, 'toM': TO + 4, 'minM': .9, 'maxM': 2.3, 'parapetM': 0, 'color': '#c49a82', 'cap': '#d8cfbf', 'bed': '#4a5f2e'})
     # plots: a stair up, a gate, a café's tables, washing and hens
     for k, (a, b, sd) in enumerate(plots):
         m, l = (a + b) / 2, edge((a + b) / 2, sd)
@@ -69,3 +69,7 @@ def apply(S, api):
                          'zones': [{'fromM': 20, 'toM': 755, 'per100': 6, 'walk': [1.2, 3.0]}, {'fromM': 770, 'toM': 1600, 'per100': 2.5, 'walk': [1.0, 2.3]}, {'fromM': 2655, 'toM': 2785, 'per100': 5, 'walk': [1.0, 2.6], 'side': 'left'}, {'fromM': 2866, 'toM': 3000, 'per100': 15, 'walk': [1.6, 7.8], 'side': 'left'}, {'fromM': 3226, 'toM': 3322, 'per100': 12, 'walk': [1.0, 2.5], 'side': 'left'}, {'fromM': 3336, 'toM': 3426, 'per100': 22, 'walk': [1.6, 7.6], 'side': 'left'},
                                    {'fromM': 5000, 'toM': 5400, 'per100': 6, 'walk': [.8, 1.9]}, {'fromM': 5400, 'toM': 6000, 'per100': 7, 'walk': [.8, 1.9]}, {'fromM': 6000, 'toM': 6350, 'per100': 11, 'walk': [.8, 1.9]}, {'fromM': 6350, 'toM': 6860, 'per100': 6, 'walk': [.8, 1.9]}, {'fromM': 6900, 'toM': 7140, 'per100': 10, 'walk': [.9, 2.7]}]}
     api['rows'] = rows
+    # the few bare end walls that meet the rider: painted (walls.json, read off the drawn city; again when a row of houses moves)
+    import json, os
+    for k, (s, l, w, h, xz, yaw, y) in enumerate(json.load(open(os.path.join(api['ROOT'], 'tools/patios/walls.json')))['walls']):
+        items.append({'asset': f'mural{k % 4}', 'atM': s, 'side': name[1 if l > 0 else -1], 'lat': abs(l), 'r': .1, 'xz': xz, 'yaw': yaw, 'y': round(y + .5, 2), 'scale': 1.15, 'foot': False, 'keep': True})

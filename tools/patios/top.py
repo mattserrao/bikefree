@@ -17,7 +17,7 @@ def apply(S, api):
     # ---- rows at the top, open where the ground is not level
     for a, b, sd in ((6900, 6990, -1), (6904, 6968, 1), (7006, 7090, -1), (7000, 7060, 1), (7104, 7160, -1), (7092, 7150, 1), (7196, 7290, -1), (7300, 7376, -1), (7210, 7262, 1)):
         if abs(rise(a + 20, sd, 15)) < 9: CB['infill'].append({'fromM': a, 'toM': b, 'side': name[sd], 'lat': round(edge(a + 5, sd) + .35, 2), 'kind': 'co-barrio-row', 'widths': [7.2, 6.0, 8.4, 6.6, 7.8]})
-    S['bankWalls'].append({'fromM': 6884, 'toM': END - 6, 'minM': .7, 'maxM': 2.6, 'parapetM': .8, 'color': '#c49a82', 'cap': '#d8cfbf', 'bed': '#5f7040'})
+    S['bankWalls'].append({'fromM': 6884, 'toM': END - 6, 'minM': .7, 'maxM': 2.6, 'parapetM': .8, 'color': '#c49a82', 'cap': '#d8cfbf', 'bed': '#4a5f2e'})
     seq = ['mesas0', 'pizarra', 'bicis', 'jugos', 'maceta0', 'mesas1', 'arepas', 'maceta1', 'bicis', 'mesas2', 'frutas', 'pizarra', 'maceta2', 'banca']
     crowd = [(z['fromM'] - 6, z['toM'] + 6) for z in S['raceDay']['crowd'] if z['fromM'] > 6600]
     for sd in (-1, 1):

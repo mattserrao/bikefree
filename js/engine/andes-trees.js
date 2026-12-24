@@ -5,6 +5,6 @@ export const ANDES_KINDS = {
   urapan: ['round', 16, 5.8, [.070, .122, .034]],               // the ash of Bogotá's streets
   urapantall: ['round', 21, 6.6, [.058, .104, .030]],
   jacaranda: ['round', 12.5, 6.0, [.205, .150, .340], 'bloom'],
-  sietecuero: ['low', 6.4, 3.8, [.185, .058, .225], 'bloom'],
+  sietecuero: ['low', 5.6, 3.0, [.120, .060, .150], 'bloom'],
   encenillodark: ['round', 13, 4.8, [.046, .074, .028]],
 };

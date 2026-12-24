@@ -53,7 +53,7 @@ export class BankWalls {
     }
     const make = (p, c, name, mat) => { if (!p.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.name = name; m.receiveShadow = true; m.castShadow = true; m.userData.bake = false; this.group.add(m); return m; };
     this.mats = [new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, metalness: 0 }), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 })];
-    for (const [k, C] of chunks) { make(C.p, C.c, `Street abutment ${k}`, this.mats[0]); make(C.bp, C.bc, `Planted bank ${k}`, this.mats[1]); }
+    for (const [k, C] of chunks) { make(C.p, C.c, `Street abutment ${k}`, this.mats[0]); make(C.bp, C.bc, `Planted front bank ${k}`, this.mats[1]); }
   }
   topAt(s, side) { for (const [k, T] of this.tops) if (k.endsWith(`,${side}`)) { const t = T.find((q) => Math.abs(q[0] - s) <= 1.6); if (t?.[1] != null) return t[1]; } return null; }
   tick() {}

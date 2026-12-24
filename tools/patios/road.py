@@ -6,14 +6,14 @@ ST = [
     (0, 760, 5.0, 3.4, 5.0, 3.4),            # Carrera Séptima
     (760, 1240, 4.4, 2.8, 4.4, 2.8),         # up out of Chicó
     (1240, 2150, 4.0, 2.4, 4.0, 2.2),
-    (2150, 2640, 3.75, .5, 3.75, .5),        # the hill road: a concrete edge to each side
-    (2640, 2790, 3.9, 3.2, 3.75, .5),        # the first look-out
-    (2790, 2856, 3.75, .5, 3.75, .5),
-    (2856, 3010, 3.9, 9.0, 3.75, .5),        # Mirador La Paloma: a terrace
-    (3010, 3218, 3.75, .5, 3.75, .5),
-    (3218, 3326, 3.9, 3.0, 3.75, .5),          # the great look-out: a walk along the edge, so that the plain below shows
-    (3326, 3430, 3.9, 9.0, 3.75, .5),          # and its terrace on the bend
-    (3430, 4985, 3.75, .5, 3.75, .5),
+    (2150, 2640, 3.7, 1.5, 3.7, 1.5),        # the hill road: a footpath to each side
+    (2640, 2790, 3.9, 3.2, 3.7, 1.5),        # the first look-out
+    (2790, 2856, 3.7, 1.5, 3.7, 1.5),
+    (2856, 3010, 3.9, 9.0, 3.7, 1.5),        # Mirador La Paloma: a terrace
+    (3010, 3218, 3.7, 1.5, 3.7, 1.5),
+    (3218, 3326, 3.9, 3.0, 3.7, 1.5),          # the great look-out: a walk along the edge, so that the plain below shows
+    (3326, 3430, 3.9, 9.0, 3.7, 1.5),          # and its terrace on the bend
+    (3430, 4985, 3.7, 1.5, 3.7, 1.5),
     (4985, 6880, 3.9, 2.2, 3.9, 2.2),        # San Luis
     (6880, 7520, 4.0, 3.0, 4.0, 3.0),        # the top
 ]
@@ -34,7 +34,7 @@ def apply(S, api):
     S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'chunkM': 640, 'asphalt': '#77756f', 'walk': '#b07a62', 'kerb': '#c4bcae', 'stone': '#a88a78', 'junctions': [], 'crossings': [300, 744, 5150, 6070, 6330, 6930, 7110], 'streets': streets,
                    'stretches': [{'fromM': a, 'toM': min(b, END), 'left': l, 'walkL': wl, 'beyondL': 'none', 'right': r, 'walkR': wr, 'beyondR': 'none'} for a, b, l, wl, r, wr in ST],
                    'lines': [{'fromM': 6, 'toM': END, 'lat': 0, 'on': 3, 'every': 9, 'w': .13, 'yellow': 1}]}
-    S['andenes']['zones'] = []; S['paving'] = []; S['streetFurniture'] = False; S['roadStub'] = {'lengthM': 4, 'markings': 'it'}
+    S.pop('andenes', None); S['paving'] = []; S['streetFurniture'] = False; S['roadStub'] = {'lengthM': 4, 'markings': 'it'}
     S['groundMesh'] = {'fineCells': 32, 'fineRoad': True, 'easeM': [7.5, 24]}
     # the hillside held back behind the town's pavements
-    S['bankWalls'] = [{'fromM': 20, 'toM': 2146, 'minM': .45, 'maxM': 2.8, 'parapetM': .85, 'color': '#a8705a', 'cap': '#cfc4b2', 'bed': '#5a6c39'}]
+    S['bankWalls'] = [{'fromM': 20, 'toM': 2146, 'minM': .45, 'maxM': 2.8, 'parapetM': .85, 'color': '#a8705a', 'cap': '#cfc4b2', 'bed': '#43582a'}]
