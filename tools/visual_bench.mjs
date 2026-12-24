@@ -24,7 +24,6 @@ export const VIEWS = {
   pgh: { kind: 'graph', spec: 'point@40.4413,-80.0105' },
   cny: { kind: 'graph', spec: 'canal@43.0496,-76.2975' },
   skan: { kind: 'graph', spec: 'village@42.9471,-76.4291' },
-  outwest: { kind: 'graph', spec: 'kanab@37.0475,-112.5263' },
   longvalley: { kind: 'graph', spec: 'lock@44.32919,-3.46792,+@2994' },
   endless: { kind: 'endless', spec: 'farm@800' },
   alpedhuez: { kind: 'scene', spec: 'alpedhuez' },

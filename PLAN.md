@@ -4149,6 +4149,16 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.87.0 — the free-ride map Out West is gone (branch `retire-outwest-test`, 24 Dec)
+
+Kanab Canyon and Butte Valley took its place; Côte des Brumes is the only free-ride map left and is not changed.
+
+- Gone: the map's roads, houses, land cover, rides, segments, menu entry and picture, `outwest-country.js` (the range builder only it used), its generators, QC sites and evidence records.
+- Kept for riders: its 13 achievements are shown as retired under Kanab Canyon to who earned them; old rides count for Kanab Canyon (Butte Valley and Little Hollywood rides: Butte Valley); an old scenery choice, a tour under way and tours of your own go to the new routes; the Kanab Canyon jersey stays, and is now won by riding past every sight on Kanab Canyon.
+- Kept for the routes' scripts: `tools/sources/outwest/` (ground, far land, houses, roads, rocks), read by `tools/kanab_source.py` and `tools/kanab_scenes.py`.
+- Left because Côte des Brumes or the routes share the files: `outwest-landmarks.js`, `outwest-landforms.js`, `redrock.js`, the `desert` profile and its ground covers and plants, `cny-landmarks.js`, `old-growth.js`.
+- Tests that used Out West as their example map use Côte des Brumes; the junction fingerprint was taken anew for it with the planner unchanged. `test/grids-old.test.mjs` (was `ny-grids-old`) holds what must stay true for all three maps.
+
 ## v1.86.0 — Butte Valley, first pass (branch `butte-valley-test`, 24 Dec)
 
 The second and last route in the free-ride map Out West's place: 19.9 km, 159 m, one way, 10 km of it gravel, at sunset in June. Kanab, US 89 past the Three Sisters, gravel between the two Mittens, Merrick Butte, Totem Spire, Johnson Canyon, the finish on a movie street. Out West itself stays until this route is accepted.

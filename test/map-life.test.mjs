@@ -11,7 +11,7 @@ import { makeProjection } from '../js/world/toolbox/core/geo.js';
 
 const R = (p) => new URL(`../${p}`, import.meta.url);
 const json = (p) => JSON.parse(readFileSync(R(p), 'utf8'));
-const GRAPH = ['outwest'], SCENES = ['alpedhuez', 'bigsur', 'goingtothesun', 'hetchhetchy', 'osnabrueck'];
+const GRAPH = ['longvalley'], SCENES = ['alpedhuez', 'bigsur', 'goingtothesun', 'hetchhetchy', 'osnabrueck'];
 
 // the kits from disk (kit-loader.js fetches them)
 const realFetch = globalThis.fetch;
@@ -46,7 +46,8 @@ test('every map\'s and scene\'s moments build and move (open water everywhere), 
   const kits = await loadKits(['models/life/boats.json', 'models/life/tow.json', 'models/life/air.json']);
   const make = (local) => new Moments({ group: new THREE.Group(), kits, material: new THREE.MeshBasicMaterial(), heightAt: () => 10, wet: () => true, waterY: () => 0, local, timeKey: () => 'morning' });
   for (const id of GRAPH) {
-    const map = json(`routes/cities/${id}.json`), proj = makeProjection(map.origin.lat, map.origin.lon), M = make((a, o) => proj.toLocal(a, o));
+    const map = json(`routes/cities/${id}.json`); if (!map.profile.moments?.length) continue;      // (Côte des Brumes has its own life)
+    const proj = makeProjection(map.origin.lat, map.origin.lon), M = make((a, o) => proj.toLocal(a, o));
     for (const s of map.profile.moments || []) assert.ok(M.add(s), `${id}: ${s.label || s.kind}`);
     const st = M.stats(); assert.ok(st.movers + st.flocks > 0, id);
     const cam = new THREE.Vector3(1e6, 0, 1e6);

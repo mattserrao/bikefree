@@ -28,9 +28,6 @@ test('the toolbox\'s lit surfaces come from the material factory (toolbox/materi
   assert.deepEqual(hits, []);
 });
 
-test('a map\'s rides can live beside its config (tools/city/<id>-routes.json) and every graph map has its QC sites', () => {
-  for (const id of JSON.parse(read('routes/cities/index.json')).cities.map((c) => c.id)) {
-    if (id === 'outwest') assert.ok(statSync(join(ROOT, `tools/city/${id}-routes.json`)).isFile(), `${id} rides`);
-  }
-  assert.ok(statSync(join(ROOT, 'tools/qc/sites/outwest.json')).isFile());
+test('every graph map has its QC sites', () => {
+  for (const id of JSON.parse(read('routes/cities/index.json')).cities.map((c) => c.id)) assert.ok(statSync(join(ROOT, `tools/qc/sites/${id}.json`)).isFile(), id);
 });
