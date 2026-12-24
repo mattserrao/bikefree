@@ -8,4 +8,4 @@ def apply(S, api):
     S['palette'].update(grass='#b89c6c', meadow='#c4a877', hay='#c8b080', farmland='#bba072', shrub='#8c7c54', forest='#6d6a45', canopy='#645f3c')      # (straw, not lawn)
     S['viewLanes'] = [{'fromM': a, 'toM': b, 'widthM': w} for a, b, w in ((0, 14200, 60), (14200, 16500, 26), (16500, 22300, 60), (22300, api['END'], 18))]
     # first light: on the heads of the spires at the start, at their feet by km 3, gone into the sun's own light by km 6
-    S['summitLight'] = {'azDeg': 88, 'upDeg': 8, 'color': '#ff5a30', 'softM': 170, 'assets': 'ch_muro', 'keys': [[0, 2250, 4.2], [1300, 1900, 4.6], [3300, 900, 4.0], [4600, 250, 1.6], [6500, 0, 0]]}
+    S['summitLight'] = {'azDeg': 88, 'upDeg': 8, 'color': '#ff5a30', 'softM': 170, 'assets': 'ch_muro', 'keys': [[0, 2250, 4.2], [1300, 1900, 4.6], [3300, 950, 4.0], [4700, 620, 1.9], [6800, 560, 0]]}

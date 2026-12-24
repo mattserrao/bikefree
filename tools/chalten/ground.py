@@ -13,7 +13,7 @@ from citylib.grid_edit import Grid
 from paine.ground import noise
 from chalten import massif, way
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); PATH = os.path.join(ROOT, 'routes/scenes/chalten-terrain.grid.bin.gz'); FAR = os.path.join(ROOT, 'routes/scenes/chalten-far.json'); NOTE = 'tools/chalten/ground.py'; S = massif.S; LAKE = 252.
-RIVERS = {'vueltas': dict(at=10191, half=17, flat=58, below=3.9), 'brazo': dict(at=8785, half=8, flat=30, below=3.3)}
+RIVERS = {'vueltas': dict(at=10191, half=17, flat=58, below=3.9), 'brazo': dict(at=8785, half=8, flat=30, below=3.3), 'valle': dict(half=17, flat=62)}      # (valle: the same river two hours' walk upstream, far below the road at km 15–22.4)
 # from where the wall shall be seen, and the height at its foot that must stay clear
 EYES = [(m, 900) for m in range(300, 11200, 700)] + [(m, 850) for m in range(11200, 20800, 400)] + [(m, 800) for m in range(20800, 23121, 160)]
 
@@ -36,11 +36,14 @@ def shore(m, r):
     out = 600 + 1500 * np.maximum(0, np.abs(m - 4650) / 2500 - .42) ** 1.5; return r - out
 
 
-def lines(W):
+def lines(W, reach=860):
     J = json.load(open(os.path.join(HERE, 'rivers.json'))); o = {}
+    P = [tuple(p) for p in J['vueltas']]; r, m, s, _ = W.near([a for a, _ in P], [b for _, b in P]); o['valle'] = [[a, b] for (a, b), k, d in zip(P, m, r * s) if 15150 < k < 22350 and 60 < d < 900]
     for n, q in RIVERS.items():
-        P = [tuple(p) for p in J[n]]; r, m, s, _ = W.near([a for a, _ in P], [b for _, b in P]); off = r * s; c = next(i for i in range(len(P)) if off[i] < 26 and abs(m[i] - q['at']) < 260 and r[i] < 400); P = P[:c]
+        if n == 'valle': continue
+        P = [tuple(p) for p in J['vueltas' if n == 'vueltas' else n]]; r, m, s, _ = W.near([a for a, _ in P], [b for _, b in P]); off = r * s; c = next(i for i in range(len(P)) if off[i] < 26 and abs(m[i] - q['at']) < 260 and r[i] < 400); P = P[max(0, c - 40):c] if n == 'vueltas' else P[:c]
         for d in (22, 0, -22, -60, -110, -170, -260, -370, -500, -640, -800): P.append(W.at(q['at'] - (.25 * abs(min(0, d)) if n == 'vueltas' else -.12 * abs(min(0, d))), d))      # (square under its bridge, then away over the plain)
+        X = np.array([massif.xy(a, b) for a, b in P]); L = np.r_[0, np.cumsum(np.hypot(*np.diff(X, axis=0).T))]; i0 = int(np.argmin(W.near([a for a, _ in P], [b for _, b in P])[0])); P = [p for p, l in zip(P, L) if abs(l - L[i0]) < reach]      # (no farther than its bed is cut: the water takes its level from the lowest ground above)
         o[n] = [[round(float(a), 6), round(float(b), 6)] for a, b in P]
     return o
 
@@ -48,9 +51,12 @@ def lines(W):
 def beds(W, land):
     """Each river as points 6 m apart with the height of its bed, falling all the way, a kilometre above its bridge to a kilometre below."""
     o = []
-    for n, P in lines(W).items():
+    for n, P in lines(W, 1150).items():
         q = RIVERS[n]; X = np.array([massif.xy(a, b) for a, b in P]); L = np.r_[0, np.cumsum(np.hypot(*np.diff(X, axis=0).T))]; u = np.arange(0, L[-1], 6.); X = np.c_[np.interp(u, L, X[:, 0]), np.interp(u, L, X[:, 1])]; X[1:-1] = (X[:-2] + 2 * X[1:-1] + X[2:]) / 4
-        la, lo = massif.latlon(X[:, 0], X[:, 1]); r, m, s, road = W.near(la, lo); i0 = int(np.argmin(r)); du = u - u[i0]; z = road[i0] - q['below'] - np.where(du > 0, .0045, .0030) * du; k = np.abs(du) < 1150; o.append((q, cKDTree(X[k]), z[k], np.abs(du[k])))
+        la, lo = massif.latlon(X[:, 0], X[:, 1]); r, m, s, road = W.near(la, lo); 
+        if n == 'valle':      # (its own fall, evened out: up or down where the survey jumps)
+            z = land(X[:, 0], X[:, 1]); k = 60; z = np.convolve(np.pad(z, k, 'edge'), np.ones(2 * k + 1) / (2 * k + 1), 'valid'); z = np.minimum((np.minimum.accumulate(z) + np.maximum.accumulate(z[::-1])[::-1]) / 2, road - 14) - 1; z = np.minimum.accumulate(z) - .0004 * u; o.append((q, cKDTree(X), z, np.zeros(len(u)))); continue
+        i0 = int(np.argmin(r)); du = u - u[i0]; z = road[i0] - q['below'] - np.where(du > 0, .0045, .0030) * du; k = np.abs(du) < 1150; o.append((q, cKDTree(X[k]), z[k], np.abs(du[k])))
     return o
 
 
@@ -62,7 +68,12 @@ def carve(x, y, h, B):
 
 
 def fall_right(h, r, m, side, road):
-    on = S(16650, 17150, m) * S(21000, 20700, m) * (side > 0) * S(330, 230, r); plane = road - .35 - .20 * np.maximum(r - 9.5, 0) ** 1.02; return h - np.maximum(0, h - plane) * on * S(9, 15, r)
+    on = S(16650, 17150, m) * S(21000, 20700, m) * (side > 0) * S(330, 230, r); plane = road - .35 - .27 * np.maximum(r - 8.5, 0); return h - np.maximum(0, h - plane) * on * S(8, 13, r)
+
+
+def level(h, r, m, side, road):
+    """The village street: the ground under its houses level with the road, eased out behind them."""
+    k = S(22862, 22886, m) * S(9999999, 9999998, m) * S(52, 30, r); return h + (road - .12 - h) * k
 
 
 def main():
@@ -74,7 +85,7 @@ def main():
         slope = np.where(q > 0, LAKE - .4 - np.minimum(q * .05, 7), LAKE + .5 - q * .062); slope = np.where(q > 0, slope, np.minimum(slope, 1e9)); return np.where((on > 0) & ~far, np.minimum(h, h + (slope - h) * on * S(24, 110, r)), h), (on > .5) & (q > 0) & ~far
     def fn(h, la, lo):
         la, lo = np.broadcast_to(la, h.shape), np.broadcast_to(lo, h.shape); x, y = massif.xy(la, lo); r, m, side, road = (q.reshape(h.shape) for q in W.near(la, lo)); k = S(1500, 2600, r)
-        h = h + (raise_foot(x, y, h) - h) * k; h = sight(x, y, h, r, E); h = fall_right(h, r, m, side, road); h, _ = bay(h, r, m, side, x, y); return carve(x, y, h, B)
+        h = h + (raise_foot(x, y, h) - h) * k; h = sight(x, y, h, r, E); h = fall_right(h, r, m, side, road); h, _ = bay(h, r, m, side, x, y); h = level(h, r, m, side, road); return carve(x, y, h, B)
     G.each(fn)
     # the lakes' picture: the bay added to Viedma, the tarns where the wall now stands taken out
     lk = H['lakes']; v = lk['rle']; a = np.concatenate([np.full(v[k + 1], v[k], np.int32) for k in range(0, len(v), 2)]).reshape(lk['ny'], lk['nx']); J, I = np.mgrid[0:lk['ny'], 0:lk['nx']]; la = H['north'] - J / (lk['ny'] - 1) * (H['north'] - H['south']); lo = H['west'] + I / (lk['nx'] - 1) * (H['east'] - H['west']); x, y = massif.xy(la, lo)

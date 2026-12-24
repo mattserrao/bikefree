@@ -24,7 +24,7 @@ def wall():
         if q['name'] == 'fitz' and v0 > 0: rings[-1][:, 2] = [float(np.interp(x, massif.U0, massif.Z0)) - massif.DOWN + R.uniform(-14, 6) for x in rings[-1][:, 0]]      # (the great pillars' heads lie on the mountain's outline)
         # (the head: a slanting cut, its high edge on one side)
         for i in range(n):      # one face of the pillar: ribs and cracks that run its whole height, each strip its own shade
-            j = (i + 1) % n; L = float(np.linalg.norm(P[j] - P[i])); s = max(1, round(L / 62)); X = np.r_[0, np.sort((np.arange(1, s) + R.uniform(-.28, .28, s - 1)) / s), 1]; out = np.array([P[j][1] - P[i][1], -(P[j][0] - P[i][0]), 0.]); out /= np.linalg.norm(out) + 1e-9; deep = np.r_[0, [(-1) ** k * R.uniform(6, 24) - 6 for k in range(s - 1)], 0]; shade = np.where(deep[:-1] + deep[1:] < -8, .80, 1.) * R.uniform(.90, 1.10, s)
+            j = (i + 1) % n; L = float(np.linalg.norm(P[j] - P[i])); s = max(1, round(L / 84)); X = np.r_[0, np.sort((np.arange(1, s) + R.uniform(-.28, .28, s - 1)) / s), 1]; out = np.array([P[j][1] - P[i][1], -(P[j][0] - P[i][0]), 0.]); out /= np.linalg.norm(out) + 1e-9; deep = np.r_[0, [(-1) ** k * R.uniform(6, 24) - 6 for k in range(s - 1)], 0]; shade = np.where(deep[:-1] + deep[1:] < -8, .87, 1.) * R.uniform(.92, 1.08, s)
             E = [[r[i] + (r[j] - r[i]) * x + out * d * (np.linalg.norm(r[j] - r[i]) / (L + 1e-9)) for x, d in zip(X, deep)] for r in rings]
             for k in range(4):
                 for m in range(s): c = base * shade[m] * (.96 + .03 * k) * R.uniform(.97, 1.03); tri3(E[k][m], E[k][m + 1], E[k + 1][m + 1], c); tri3(E[k][m], E[k + 1][m + 1], E[k + 1][m], c * R.uniform(.96, 1.03))
@@ -78,11 +78,14 @@ def look(TT, path, dist=13700, eye=(0, 420), W=1500, H=620, fov=34):
 def main():
     a, TT = crag(); A = {'ch_muro': a}; print('ch_muro', a['triangles'])
     if '--look' in sys.argv: p = sys.argv[sys.argv.index('--look') + 1]; look(TT, p, eye=(-1300, 420), fov=36); look(TT, p.replace('.jpg', '-near.jpg'), dist=9400, eye=(-300, 420), fov=36); return
-    try: from chalten import small; KIT = small.KIT
-    except ImportError: KIT = {}
+    from chalten.small import KIT
     for n, f in KIT.items():
         T = []
-        for l in range(3): m = M(7); m.l = l; f(m); q = m.out(); T.append(q['triangles']); A[n + ('' if not l else f'-lod{l}')] = q
+        for l in range(3):
+            m = M(7); m.l = l; f(m); q = m.out(); T.append(q['triangles']); A[n + ('' if not l else f'-lod{l}')] = q
+            if l == 0:      # (what gives light of its own, drawn apart: kit-place.js "<asset>-glow")
+                I = np.array(m.I).reshape(-1, 3); g = np.array([m.K[t[0]][0] for t in I]) > 100
+                if g.any(): m2 = M(7); m2.V = [np.array(v) + np.array(n_) * .012 for v, n_ in zip(m.V, m.N)]; m2.N, m2.C, m2.K, m2.I = m.N, m.C, m.K, list(I[g].reshape(-1)); A[n + '-glow'] = m2.out()
         print(f'{n:16}', *T)
     out = os.path.join(ROOT, 'models/chalten/chalten.json'); os.makedirs(os.path.dirname(out), exist_ok=True); json.dump({'format': 'bikefree-scenery-1', 'positionScale': SCALE, 'note': 'Fitz Roy (chalten treatment, 24 Dec 2026) — tools/chalten/kit.py', 'assets': A}, open(out, 'w'), separators=(',', ':'))
     print(os.path.getsize(out) // 1024, 'KB,', len(gzip.compress(open(out, 'rb').read(), 6, mtime=0)) // 1024, 'KB zipped')
