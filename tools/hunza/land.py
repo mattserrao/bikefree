@@ -46,7 +46,7 @@ def apply(S, api):
         # (only where the ground is level enough: on a slope the fold would climb in steps)
         lie = lambda m, side: (lambda h: max(h) - min(h))([ground_at(*(np.array(W.pos(m, (-1 if side == 'left' else 1) * l)) + 8.7 * np.array([math.cos(q), math.sin(q)]))) for q in np.linspace(0, 6.28, 12)] + [ground_at(*W.pos(m + 15, (-1 if side == 'left' else 1) * (l - 5)))])
         best = min(((lie(m, x), abs(m - c), m, x) for m in range(c - 240, c + 241, 20) for x in ('left', 'right')), key=lambda t: t[0] + t[1] / 200)
-        if best[0] > 2.1: print('  no level place for a fold near', c); continue
+        if best[0] > 1.1: print('  no level place for a fold near', c); continue
         c, sd = best[2:]
         for q in range(14):
             a = q / 14 * math.tau
