@@ -4,6 +4,7 @@ import * as THREE from '../../vendor/three.js';
 import { SURF } from './lit.js';
 import { TINT } from './ground.js';
 import { MORE, teaIn } from './land-kinds.js';
+import { rowPlants } from './row-fields.js';
 import { readField } from './land-fields.js';
 import { Patch, Build, tuft, shrub, agave, flowers, leaf, rng, ss } from './plants.js';
 
@@ -44,7 +45,7 @@ export function makeUnder(land, noise, U, p, place) {
   const F = (p.flowerC || ['#e2b52a', '#c9577e', '#cfc9bb']).map(C); add({ name: 'flower', title: 'Engine flowers', uniforms: uni, pars: gp, build: flowers(r), count: 5200 * p.flower, span: 96, seed: 5, wind: .10, where: (c) => { read(c); c.s = 1 + .9 * c.r; return c.near * c.ok * c.turf * woody(c) * ss(4.9, 6, c.road) * ss(.44, .56, c.nz[3]) * ss(24, 8, c.road); }, surface: `vec3 f = vI.y > .55 ? ${F[0]} : vI.y > .25 ? ${F[1]} : ${F[2]}; alb = vT.x > 1.5 ? f * (.8 + .4 * vT.z) : mix(cTurf, vec3(.05, .09, .025), .6); nW = normalize(mix(nW, vec3(0., 1., 0.), .5)); rough = .9; bfGloss = .08; thru = alb * .16;` });
   const stoneS = `{ Surf q = stone(vW * 1.9, nW, distance(vW, uCam)); alb = q.a * (.75 + .5 * vI.y); nW = q.n; rough = q.r; bfRock = .8; ao = q.o * (.35 + .65 * smoothstep(.1, .5, vT.x)); }`, sp = `${SURF}${TINT}`;
   for (const [i, [n, span, s0, s1, near]] of [[2600, 90, .10, .30, 4.2], [1500, 280, .35, 1.7, 6.5]].entries()) add({ name: `stone${i}`, title: i ? 'Engine boulders' : 'Engine stones', shadow: !!i, stone: true, build: stoneShape(rng(36 + i), i, i ? 3 : 1), far: i ? { build: stoneShape(rng(36 + i), i, 1), from: 45 } : null, count: n * p.stones, span, seed: 8 + i, wind: 0, road: near - .4, uniforms: uni, pars: sp, where: (c) => { read(c); c.s = s0 + (s1 - s0) * c.r ** 3; if (i) c.s *= .6 + .5 * ss(8, 20, c.road); return ss(near, near + 1.5, c.road) * (c.h < U._sea || c.hard ? 0 : 1) * (1 - c.built) * (1 - c.crop) * ss(p.stoneSl ?? 1.6, (p.stoneSl ?? 1.6) - .5, c.sl) * (.16 + .84 * ss(.45, .68, c.nz[3] * .5 + c.nb[2] * .2 + c.sl * .35 + c.bare * .3)); }, surface: stoneS });
-  for (const n of p.more || []) for (const o of MORE[n]({ land, read, uni, pars: gp, place, plot, nm, sp, C, noise211: (c) => noise(c.x / 211, c.z / 211, nm), noise }, r)) add(o);   // (the new regions' own: land-kinds.js)
+  for (const n of p.more || []) for (const o of MORE[n]({ land, read, uni, pars: gp, place, plot, nm, sp, C, noise211: (c) => noise(c.x / 211, c.z / 211, nm), noise }, r)) add(o); if (place.rows?.length) for (const o of rowPlants(place.rows, land, rng(71))) add(o);   // (the new regions' own: land-kinds.js)
   return { group, list, turn: 0, first: 3, update(cx, cz, cam, fwd, tan) { this.turn++; if (this.first > 0) this.first--; const L = Math.hypot(fwd.x, fwd.z) || 1, fx = fwd.x / L, fz = fwd.z / L; list.forEach((q, i) => { const at = q.at ||= [1e9, 0, 0, 0];   // (one patch in three a frame, or at once when the eye has turned a degree and a half or gone a metre since)
     if (!this.first && (i + this.turn) % 3 && at[2] * fx + at[3] * fz > .99966 && Math.hypot(cx - at[0], cz - at[1]) < 1) return; at[0] = cx; at[1] = cz; at[2] = fx; at[3] = fz; q.update(cx, cz, cam, fwd, tan * 1.06); }); }, density(k) { for (const q of list) q.share = k; }, dispose() { for (const q of list) { q.mesh.geometry.dispose(); q.g2?.dispose(); q.mesh.material.dispose(); q.depth?.dispose(); } } };
 }

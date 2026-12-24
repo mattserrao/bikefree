@@ -1199,19 +1199,11 @@
   }
  ],
  "ventoux": [
-  {
-   "name": "The summit tower",
-   "fromM": 19740,
-   "toM": 20160,
-   "lat": 44.17394,
-   "lon": 5.27848,
-   "topM": 52,
-   "maxDeg": 27,
-   "backM": 5,
-   "clearM": 110,
-   "wideDeg": 5,
-   "easeM": 90
-  }
+  {"name": "The summit tower", "fromM": 19740, "toM": 20160, "lat": 44.17394, "lon": 5.27848, "topM": 70, "maxDeg": 27, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90},
+  {"name": "Wild boar in the glade", "fromM": 11574, "toM": 11630, "lat": 44.134126, "lon": 5.29654, "topM": 1, "maxDeg": 22, "backM": 0, "wideDeg": -8, "easeM": 20, "outM": 14},
+  {"name": "First sight of the tower", "fromM": 18290, "toM": 18560, "lat": 44.17394, "lon": 5.27848, "topM": 40, "maxDeg": 14, "backM": 0, "wideDeg": -14, "easeM": 70},
+  {"name": "The tower out of the cloud", "fromM": 20560, "toM": 20720, "lat": 44.17394, "lon": 5.27848, "topM": 84, "maxDeg": 12, "backM": 3, "wideDeg": 7, "easeM": 45},
+  {"name": "Under the tower", "fromM": 21122, "toM": 21196, "lat": 44.17394, "lon": 5.27848, "topM": 84, "maxDeg": 20, "backM": 3, "wideDeg": 27, "easeM": 24, "outM": 28}
  ],
  "letras": [
   {
