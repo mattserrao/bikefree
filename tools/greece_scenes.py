@@ -498,8 +498,11 @@ def athens():
     S['preview'] = {'positionM': MOUTH - 60, 'camera': 'chase'}
     # [run 2, 20 Dec 2026] the road between its houses: Marathon, Nea Makri and Pikermi lower and older, the city's avenues in polykatoikia rows
     from old_town import old_town, REGIONS as OT
-    V = OT['attiki']; old_town(S, [(8840, 10340, V['houses'], {'walls': V['walls'], 'walkM': 2.8}), (21200, 22200, V['houses'], {'walls': V['walls'], 'walkM': 2.8}), (26200, 27800, V['houses'], {'walls': V['walls'], 'walkM': 2.8}), (29850, MOUTH - 260)], seed=94, sun=(18, 238), baked='afternoon', region='athens',
+    V = OT['attiki']; old_town(S, [(8840, 10340, ['spiti', 'kafeneio', 'neoklassiko', 'stenokatoikia', 'spiti', 'kafeneio', 'archontiko'], {'walls': ['#f4f1ea', '#efe9dc', '#f6f3ec', '#e9e2d2', '#f0e6d2'], 'walkM': 2.8})], seed=94, sun=(18, 238), baked='afternoon', region='athens', trims=[['#2f6a9e', '#2f6a9e'], ['#3f86a8', '#e9e2d0'], ['#2a5a8a', '#5a4030'], ['#e9e2d0', '#2f6a9e']],
              colours={'top': '#4f86cf', 'horizon': '#f0d8b8', 'sun': '#ffd296', 'hemiSky': '#f1e9e6', 'hemiGround': '#a89680'}, hemiI=1.6, sunI=3.2, exposure=1.08, saturation=.94, air=.4, strings=False, lines=True, bounce=.3, reachM=650)
+    # [athens treatment, 24 Dec 2026] each part of the ride has a file of its own (tools/athens/<part>.py: apply(S, api)), the light last
+    import athens
+    return athens.dress(S, dict(END=END, FIN=FIN, MOUTH=MOUTH, ROOT=I.ROOT, put=put, pinned=pinned, R=random.Random(490)))
     return S
 
 
