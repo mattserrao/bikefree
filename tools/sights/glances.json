@@ -1324,7 +1324,7 @@
  ],
  "tokyo": [
   {"name": "The clock house over the crossing", "fromM": 6955, "toM": 7072, "lat": 35.671337, "lon": 139.765368, "topM": 52, "maxDeg": 16, "backM": 3, "wideDeg": 7, "easeM": 40},
-  {"name": "The white keep and the double bridge", "fromM": 5868, "toM": 5962, "lat": 35.677597, "lon": 139.755719, "topM": 46, "maxDeg": 34, "backM": 2, "wideDeg": 4, "easeM": 36},
+  {"name": "The white keep and the double bridge", "fromM": 5868, "toM": 5962, "lat": 35.677597, "lon": 139.755719, "topM": 58, "maxDeg": 34, "backM": 2, "wideDeg": 4, "easeM": 36},
   {"name": "The red tower down the avenue", "fromM": 4180, "toM": 4300, "lat": 35.65858, "lon": 139.74543, "topM": 680, "maxDeg": 16, "backM": 0, "wideDeg": -8, "easeM": 44}
  ]
 }

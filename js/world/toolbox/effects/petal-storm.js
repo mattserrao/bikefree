@@ -22,10 +22,10 @@ export class PetalStorm {
           vec3 o = uCam + vec3(0., 3.4, 0.); p = mod(p - o + B * .5, B) - B * .5 + o;
           // the waves: three fronts at their own distances, drawn out sideways
           float w = dot(p, W) - uV * uT * .92, front = .5 + .5 * sin(w * .21 + .6 * sin(dot(p, S) * .11)), far = length((p - o).xz), d = distance(p, uCam);
-          float r = (.075 + .055 * aSeed.z) * uSize, least = d * .0030, g = max(r, least), u = uT * (3. + aSeed.z * 5.) + a, t = a * 3. + uT * 1.7;
+          float r = (.052 + .036 * aSeed.z) * uSize, least = d * .0030, g = max(r, least), u = uT * (3. + aSeed.z * 5.) + a, t = a * 3. + uT * 1.7;
           vec3 q = position * 2. * g; q = vec3(q.x, q.y * cos(u) - q.z * sin(u), q.y * sin(u) + q.z * cos(u)); q = vec3(q.x * cos(t) + q.z * sin(t), q.y, -q.x * sin(t) + q.z * cos(t));
           vec4 mv = viewMatrix * vec4(p + q, 1.); vec2 m = (p.xz - uSlBox.xy) * uSlBox.zw; vec3 l = texture2D(uSlMap, m).rgb; l = l * l * 5. * uSlK;
-          vA = step(aSeed.w, uK * (.22 + .78 * smoothstep(.35, .9, front))) * smoothstep(19.5, 14., far) * smoothstep(1.2, 3., -mv.z) * min(1., r / g + .25);
+          vA = step(aSeed.w, uK * (.22 + .78 * smoothstep(.35, .9, front))) * smoothstep(19.5, 14., far) * smoothstep(2.4, 5., -mv.z) * min(1., r / g + .25);
           vC = aTint * (uBase + l * .62 * exp(-max(0., p.y - uCam.y + 1.) * .07)) * (.8 + .3 * abs(cos(u))); gl_Position = vA > .01 ? projectionMatrix * mv : vec4(2., 2., 2., 1.); }`,
       fragmentShader: `varying vec3 vC; varying float vA; varying vec2 vQ; void main() { if (dot(vQ, vQ) > 1.15) discard; gl_FragColor = vec4(vC, vA * .96);
         #include <tonemapping_fragment>

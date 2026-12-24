@@ -57,4 +57,13 @@ def apply(S, api):
                 if abs(M.find(*p)[1]) > l - 1.2 and G.free(p, 1.2, out=-1.0): put('bench', m, sd, l, 1); G.take(p, 1.8); n['bench'] += 1
     S['treeRows'] += [{'fromM': round(m, 1), 'toM': round(m + 1, 1), 'lateralM': round(l, 1), 'sides': 'left' if sd < 0 else 'right', 'everyM': 9, 'species': ['kuromatsu0' if i % 2 else 'kuromatsu1'], 'scale': round(R.uniform(.6, .84), 2)} for i, (m, sd, l) in enumerate(pines)]
     S['streetPeople']['zones'] += [{'fromM': m - w, 'toM': m + w, 'per100': 9, 'walk': [1.6, 4]} for m, w in ((325, 22), (790, 34), (1465, 40), (1675, 40), (2060, 40), (2235, 34))]
-    api['squares'] = n
+    # lamps down the streets that leave (they ran off into the dark)
+    k = 0
+    for q in S['avenue']['streets']:
+        w = np.array(q['way']); D = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(w, axis=0).T))]); at = lambda a: np.array([np.interp(a, D, w[:, i]) for i in (0, 1)])
+        for i, a in enumerate((24, 46, 68)):
+            if a > min(q['L'], D[-1]) - 3: break
+            p, u = at(a), at(a + 2) - at(a - 2); u /= np.hypot(*u); sd = 1 if i % 2 else -1; e = p + np.array([-u[1], u[0]]) * sd * (q['hw'] + .7); m, l = M.find(*e)[:2]
+            if abs(l) < G.edge(m, 1 if l > 0 else -1) + 2: continue
+            f = -np.array([-u[1], u[0]]) * sd; T['items'].append({'asset': 'lamp', 'atM': round(q['s'], 1), 'side': 'right', 'lat': 0, 'r': .1, 'xz': [round(float(e[0]), 2), round(float(e[1]), 2)], 'yaw': round(math.degrees(math.atan2(-f[0], -f[1])), 1)}); k += 1
+    n['lamps'] = k; api['squares'] = n

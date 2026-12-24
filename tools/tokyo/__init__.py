@@ -14,5 +14,6 @@ def dress(S):
     from . import life, light, road, sights, squares
     api = dict(END=7470, z=lambda a, b, **o: {'fromM': a, 'toM': b, **o}, it=lambda asset, m, sd='right', **o: {'asset': asset, 'atM': m, 'side': sd, **o})
     for part in (road, light, sights, squares, life): part.apply(S, api)
+    light.weight(S, api)
     if '-v' in __import__('sys').argv: print(api.get('squares'))
     return S

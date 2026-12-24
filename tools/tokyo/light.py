@@ -2,4 +2,9 @@
 
 
 def apply(S, api):
-    CB = S['cityBlocks']; CB['mirror'] = {'signs': 1.1, 'shops': .55, 'lamps': .8, 'things': .6}; CB.update(live=True, treeLight=.9, roadFill={'min': .32, 'r': 13, 'color': '#ffcf9c'})      # (no black holes between two lamps)
+    CB = S['cityBlocks']; CB['mirror'] = {'signs': 1.1, 'shops': .55, 'lamps': .8, 'things': .6}; CB.update(live=True, treeLight=.5, roadFill={'min': .32, 'r': 13, 'color': '#ffcf9c'})      # (no black holes between two lamps)
+
+
+def weight(S, api):
+    """the same city in fewer, larger pieces (it drew 404 things at once by the palace); no shadows from the houses: the sun has set"""
+    CB = S['cityBlocks']; CB.update(chunkM=520, oneSigns=True, shadows=False); CB['far'] = {**CB['far'], 'tileM': 1900}; S['avenue']['chunkM'] = 640; S['treeTileM'] = 512
