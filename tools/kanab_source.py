@@ -7,7 +7,8 @@ Reads routes/cities/outwest* (in git before that map was removed). Don't run fet
 import base64, gzip, json, os, shutil, sys
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); C = os.path.join(ROOT, 'routes', 'cities'); rid = sys.argv[1]; SC = os.path.join(ROOT, 'routes', 'scenes', rid)
-BENCH = {'kanab': [(2790, 78, 44, 3), (4150, 62, 40, 3.5), (9000, 84, 46, 4), (6000, -46, 26, None), (7450, -46, 26, None), (10050, 46, 26, None), (13400, 46, 26, None)]}      # metre, metres to the right, radius, height over the road (None: the land's own there); the last four are ranches
+BENCH = {'kanab': [(2790, 78, 44, 3), (4150, 62, 40, 3.5), (9000, 84, 46, 4), (6000, -46, 26, None), (7450, -46, 26, None), (10050, 46, 26, None), (13400, 46, 26, None)],
+         'buttevalley': [(2500, 46, 26, None), (5750, -46, 26, None), (11500, 46, 26, None), (15650, -46, 26, None), (19800, 0, 34, 0), (19710, 0, 34, 0)]}      # metre, metres to the right, radius, height over the road (None: the land's own there); the last four are ranches
 KIND = {13: 'barn', 14: 'shed', 20: 'farm', 4: 'commercial', 5: 'commercial', 2: 'commercial'}
 
 
