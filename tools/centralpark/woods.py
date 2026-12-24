@@ -43,5 +43,9 @@ def apply(S, api):
          row(8110, END - 350, 12, 'right', ('elm0', 'pinoak0', 'sugar0', 'plane0', 'scarlet0', 'elm1'), 18, scale=.9), row(8110, END - 350, 13.4, 'left', ('redoak0', 'elm1', 'sugar1', 'late0', 'plane1'), 19, scale=.9),
          row(10, 330, 17, 'left', ('elm0', 'elm1'), 18, scale=.95), row(END - 340, END - 10, 15, 'left', ('elm0', 'sugar0', 'elm1', 'plane0'), 15, scale=.95), row(END - 340, END - 10, 15, 'right', ('elm0', 'sugar0', 'elm1', 'plane0'), 15, scale=.95)]
     S['treeRows'] = cut(T) + [row(3345, 3880, 14, 'left', ('cherry0', 'cherry1'), 88, scale=.9), row(7525, 8060, 14, 'left', ('cherry1', 'cherry0'), 92, scale=.9)]
-    S['treeTileM'] = 512; S['parkGrounds'].update(tileM=384, leaves=True)
+    # the Mall's great elms, in their four rows beyond the lawn
+    S['treeRows'].append({'ring': [[40.770150, -73.973180], [40.772420, -73.971700], [40.772290, -73.971310], [40.770020, -73.972790]], 'species': ['elm0', 'elm1'], 'spacingM': 10.5, 'scale': 1.05})
+    # a few trees each on slopes that lay bare
+    S['treeRows'] += [loose(4870, 4960, 22, 44, 17, ('linden0', 'sugar0', 'hickory0'), 'right'), loose(9395, 9500, 24, 60, 17, ('elm0', 'sugar0', 'redoak0'), 'left')]
+    S['treeTileM'] = 1024; S['parkGrounds'].update(tileM=768)      # (large pieces: half the draws)
     S['suite']['trees'].update(willow0='willow', willow1='willow', bald0='cypress', bald1='cypress', northoak0='predoak', northoak1='predoak', hickory0='hickory', hickory1='hickory', beech0='beech', beech1='beech', cherry0='pscarlet', cherry1='pscarlet', linden0='pginkgo', linden1='pginkgo')      # (what the version for phones grows; the engine's own: js/engine/park-trees.js)

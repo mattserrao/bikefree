@@ -19,5 +19,5 @@ def apply(S, api):
     for sd, m in arch:
         if runs and runs[-1][0] == sd and m - runs[-1][2] <= 4: runs[-1][2] = m
         else: runs.append([sd, m, m])
-    S['street']['fences'] += [{'fromM': a - 2, 'toM': b + 2, 'side': sd, 'asset': 'archwall', 'stepM': 3, 'back': .42, 'tight': 1} for sd, a, b in runs]
+    S['street']['fences'] += [{'fromM': a - 2, 'toM': b + 2, 'side': sd, 'asset': 'archwall', 'stepM': 2.5, 'least': 2, 'back': .42, 'tight': 1} for sd, a, b in runs]
     for q in S['boards']: q['front'] = True

@@ -25,6 +25,6 @@ def apply(S, api):
     # the waters: the drive's own trees and those between it and the shore
     for m in [*span(3320, 3880, 28), *span(7500, 8080, 28)]: V += [{'lat': a, 'lon': o, 'widthM': 13} for r in (20, 33, 47) for a, o in [W.at(m, -r)]]
     for m in span(5290, 5520, 23): V += [{'lat': a, 'lon': o, 'widthM': 13} for r in (20, 33, 46) for a, o in [W.at(m, r)]]
-    V += lanes(*W.at(5450, 88), span(5290, 5450, 20), 15) + lanes(*W.at(5490, 120), span(5330, 5490, 20), 15)
+    V += lanes(*W.at(5450, 88), span(5280, 5450, 15), 19) + lanes(*W.at(5490, 120), span(5310, 5490, 15), 19)
     for m in span(6565, 6755, 24): V += [{'lat': a, 'lon': o, 'widthM': 12} for r in (20, 32) for a, o in [W.at(m, r)]]
     for m in span(9100, 9390, 26): V += [{'lat': a, 'lon': o, 'widthM': 12} for r in (20, 31) for a, o in [W.at(m, -r)]]

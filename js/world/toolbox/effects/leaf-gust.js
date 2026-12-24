@@ -21,7 +21,7 @@ export class LeafGust {
           float wave = .5 + .5 * sin(uT * 1.15 - q.x * .16 + (q.y + o.y) * .11), lift = pow(wave, 3.) * (.35 + 3.6 * aSeed.y * aSeed.y) + .05 + .22 * abs(sin(uT * (3. + 3. * aSeed.z) + a));
           float edge = smoothstep(26., 19., abs(q.x)) * smoothstep(32., 24., abs(q.y)), on = step(aSeed.w, uK) * step(.02, edge);
           float u = uT * (5. + aSeed.z * 6.) * (.4 + wave) + a, v = uT * 1.7 + a * 3.; vec3 l = position * (.10 + .07 * aSeed.z) * edge; l = vec3(l.x, l.y * cos(u) - l.z * sin(u), l.y * sin(u) + l.z * cos(u)); l = vec3(l.x * cos(v) + l.z * sin(v), l.y, -l.x * sin(v) + l.z * cos(v));
-          vec3 p = vec3(uAt.x + uX.x * q.x - uX.y * q.y, uAt.y + lift * edge, uAt.z + uX.y * q.x + uX.x * q.y) + l; vec4 mv = viewMatrix * vec4(p, 1.); vUp = .62 + .38 * abs(cos(u)); vC = aTint; gl_Position = on > .5 && -mv.z > 1.6 ? projectionMatrix * mv : vec4(2., 2., 2., 1.);
+          vec3 c = vec3(uAt.x + uX.x * q.x - uX.y * q.y, uAt.y + lift * edge, uAt.z + uX.y * q.x + uX.x * q.y); vec4 mv = viewMatrix * vec4(c + l, 1.); float near = -(viewMatrix * vec4(c, 1.)).z; vUp = .62 + .38 * abs(cos(u)); vC = aTint; gl_Position = on > .5 && near > 2.2 ? projectionMatrix * mv : vec4(2., 2., 2., 1.);
         }`,
       fragmentShader: 'varying vec3 vC; varying float vUp; uniform vec3 uLight; void main() { gl_FragColor = vec4(vC * uLight * vUp, 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
     this.mesh = new THREE.Mesh(g, this.material); this.mesh.name = 'Leaf gust, moving'; this.mesh.frustumCulled = false; this.mesh.visible = false; parent.add(this.mesh);

@@ -243,16 +243,14 @@ def poolfall(far):
     m.lathe(0, .02, -1.0, [(2.6, 0), (1.5, .06), (.01, .08)], (14, 9, 6)[far], '#c4d9df'); return m
 
 def bouldermass(seed, rx, rz, h):
-    """A glacier-smoothed back of schist for the street kit: low, long, matt, its grain along x, moss in its folds."""
+    """Schist breaking out of a lawn, for the street kit: low split beds lying one over the other along the grain (x), moss on their backs."""
     def f(far):
-        m = M(seed); r = np.random.default_rng(seed); n, k = ((18, 6), (10, 4))[far]; ph = r.uniform(0, 6, 6); V = {}
-        def P(i, j):
-            a, t = i / n * 6.283, j / k; q = math.cos(t * 1.5708); w = 1 + .10 * math.sin(3 * a + ph[0]) + .07 * math.sin(5 * a + ph[1]); top = math.sin(t * 1.5708) ** .72; x, z = math.cos(a) * rx * w * q, math.sin(a) * rz * w * q
-            y = h * top * (1 + .16 * math.sin(x / rx * 3.1 + ph[2]) + .10 * math.sin(z / rz * 4 + ph[3])); y = y * .55 + .45 * h * round(y / h * 4) / 4 if far == 0 else y; return (x, y - .55 * (j == 0), z)
-        for j in range(k):
+        m = M(seed); r = np.random.default_rng(seed); n = max(2, round(rz / .75)) if not far else 2; big = rx > 2.8
+        for t in range(3 if h > 1 else 2):
+            k = 1 - .26 * t; y = h * (.42, .34, .24)[t]; base = h * (0, .40, .72)[t]
             for i in range(n):
-                a, b, c, d = P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1); g = mix(SCHISTL, SCHISTD, .5 + .5 * math.sin((a[2] / rz) * 7 + ph[4] + j)) if r.random() < .8 else mix(MOSS, SCHIST, .4); g = g * (.80 + .22 * j / k)
-                m.quad(b, a, d, c, g)
+                z = (-1 + 2 * (i + .5) / n) * rz * k * .78; L = rx * 2 * k * math.sqrt(max(.2, 1 - (z / rz) ** 2)); parts = (2 if big and not far and t < 2 else 1); x0 = -L / 2 + r.uniform(-.1, .1) * rx + .12 * rx * t
+                for j in range(parts): w = L / parts; slab(m, r, x0 + w * (j + .5), base - (.8 if t == 0 else .15), z, w * 1.06, y * r.uniform(.8, 1.2) + (.8 if t == 0 else .15), 2 * rz * k * .82 / n * 1.25, r.uniform(-.10, .10), '#928e86', .05)
         return m
     return f
 
@@ -266,12 +264,31 @@ def parapet(far):
     m.box(0, .74, 0, 3.30, .17, .62, '#cbbfa4'); return m
 
 
+def cannon(far):
+    """One of Fort Clinton's old guns on its stone bed. Its mouth −z."""
+    m = M(12); s = (14, 9, 6)[far]; IRONC = '#39423d'; [m.box(0, -1.4 + k * .0, 0, 3.0 - k * .5, 1.75 + k * .42, 4.4 - k * .7, hexed(mix('#a49a86', SCHIST, .25 * k))) for k in (0, 1)]
+    for z in (-.9, 1.0): m.box(0, .76, z, 1.3, .62, .5, '#8f8672')
+    m.lathe(0, 1.62, 1.75, [(.10, -.35), (.16, -.22), (.10, -.1), (.36, 0), (.38, .15), (.34, .3), (.31, 1.4), (.33, 1.45), (.28, 1.5), (.23, 3.3), (.29, 3.45), (.29, 3.6), (.13, 3.6), (.12, 3.2)], s, IRONC, axis=(0, .05, -1)); m.rod((-.62, 1.6, .2), (.62, 1.6, .2), .10, .10, s // 2 + 2, IRONC)
+    if far < 2: [ellipsoid(m, (1.35 + dx, .36 + dy + .0, -1.1 + dz), (.17, .17, .17), IRONC, 8) for dx, dy, dz in ((0, .1, 0), (.0, .1, .36), (-.3, .1, .18), (-.1, .38, .18))]
+    return m
+
+
+def goal(far):
+    """A football goal: white frame, its net a few pale cords. Open to −z."""
+    m = M(13); W = '#f3f3ee'; N = '#c9cdc8'; s = 6 if not far else 4
+    for g in (-1, 1): m.rod((g * 3.66, -.2, 0), (g * 3.66, 2.44, 0), .07, .07, s, W); m.rod((g * 3.66, 2.44, 0), (g * 3.66, 2.3, .9), .04, .04, 4, W); m.rod((g * 3.66, 2.3, .9), (g * 3.66, 0, 2.1), .04, .04, 4, W); m.rod((g * 3.66, .04, 0), (g * 3.66, .04, 2.1), .04, .04, 4, W)
+    m.rod((-3.7, 2.44, 0), (3.7, 2.44, 0), .07, .07, s, W); m.rod((-3.66, .04, 2.1), (3.66, .04, 2.1), .04, .04, 4, W); k = (15, 7, 0)[far]
+    for i in range(k): x = -3.66 + 7.32 * (i + .5) / k; m.rod((x, 2.42, 0), (x, 2.3, .9), .012, .012, 3, N); m.rod((x, 2.3, .9), (x, .04, 2.1), .012, .012, 3, N)
+    for i in range((6, 3, 0)[far]): t = (i + .5) / (6, 3, 1)[far]; m.rod((-3.66, 2.3 - 2.26 * t, .9 + 1.2 * t), (3.66, 2.3 - 2.26 * t, .9 + 1.2 * t), .012, .012, 3, N)
+    return m
+
+
 def pack(m):
     V, N, C = np.array(m.V), np.array(m.N, float), np.array(m.C); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; I = np.array(m.I); return {'position': b64(np.round(V[I] * SCALE).astype('<i2')), 'normal': b64(np.round(N[I] * 127).astype('i1')), 'color': b64(np.clip(C[I], 0, 255).astype('u1')), 'triangles': len(I) // 3}
 
 
 KIT = {'cq_bethesda': bethesda, 'cq_bow': bowbridge, 'cq_wornrockv': vistarock, 'cq_wornrocka': woodcrag(41, 9, 6, 5.4, 3), 'cq_wornrockb': woodcrag(47, 13, 6.5, 7.4, 4), 'cq_wornrockc': woodcrag(53, 6, 5, 3.4, 2), 'cq_wornrocks': lambda far: crag(M(7), 77, 5.2, 4.0, 2.4, 2, far, 2.6, SCHISTL, .12), 'cq_wornrockp': fallrock, 'cq_ballfield': ballfield, 'cq_cat': stillhunt,
-       'cq_sail': sailboat(1, '#f6f2e6', '#b7352c'), 'cq_sailb': sailboat(2, '#f3ead0', '#2f5f96'), 'cq_sailc': sailboat(3, '#fbf8ef', '#d98a2b'), 'cq_poolfall': poolfall}
+       'cq_sail': sailboat(1, '#f6f2e6', '#b7352c'), 'cq_sailb': sailboat(2, '#f3ead0', '#2f5f96'), 'cq_sailc': sailboat(3, '#fbf8ef', '#d98a2b'), 'cq_poolfall': poolfall, 'cq_cannon': cannon, 'cq_goal': goal}
 PEOPLE = {'cq_bethesda': [[-9.5, .15, -14.5, 20, 's'], [-8.6, .15, -14.9, 150, 's'], [6.5, .15, -16, 175, 's'], [14.5, .15, -6, 90, 's'], [15.3, .15, -5.4, 250, 's'], [-15, .15, 3, 100, 's'], [-3, 7.2, 19.2, 0, 's'], [2, 7.2, 19.2, 0, 's'], [2.9, 7.2, 19.3, 10, 's'], [8, 7.2, 19.2, 0, 's']]}
 STREET = {'rock1': bouldermass(61, 3.4, 2.1, 1.7), 'rock2': bouldermass(62, 1.4, 1.1, .85), 'rock3': bouldermass(63, 2.4, 1.6, 1.25), 'rock4': bouldermass(64, 5.4, 3.0, 2.3), 'rock5': bouldermass(65, 3.0, 1.9, 1.0), 'archwall': parapet}
 

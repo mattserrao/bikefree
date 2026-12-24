@@ -16,3 +16,11 @@ def apply(S, api):
     S['viewLanes'] += lanes(*at['Blockhouse No. 1'], (5625, 5650, 5675, 5700), 9)
     # the Pool: the stream comes in over boulders on the far shore
     m, lat = 6682, 103; P += [pinned(a, *W.at(m, lat), W.head(m) - 90, clearM=12, yAbs=15.6, scale=1.5) for a in ('cq_poolfall', 'cq_wornrockp')]; S['viewLanes'] += lanes(*W.at(m, lat), (6590, 6620, 6650), 12)
+    # Fort Clinton's two guns on the slope before the Meer
+    P += [pinned('cq_cannon', *W.at(m, lat), W.head(m) + turn, clearM=7, y=.1, scale=1.35) for m, lat, turn in ((4902, 17, -128), (4917, 18.5, -112))]
+    # football goals on the meadow's nearer fields, end on to the drive
+    P += [pinned('cq_goal', *W.at(m, lat), W.head(m) + turn, clearM=5, scale=1.25) for m, lat, turn in ((4215, -26, 0), (4300, -30, 180), (4655, -27, 0), (4735, -31, 180), (4090, 30, 180), (6985, -30, 0), (7062, -33, 180))]
+    # the race's tents stand on the slope: their legs reach it
+    for q in P:
+        if q['asset'] == 'cp_tent': q['y'] = -.55
+        if q['asset'] == 'cp_stand': q['y'] = -.3
