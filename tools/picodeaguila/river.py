@@ -15,6 +15,7 @@ def apply(S, api):
     P += [put('pa_neumaticos', 6424, 'left', 7.8, clearM=2.5), put('pa_hamaca', 6768, 'left', 11.5, clearM=2.5, rot=20), put('pa_hamaca', 5975, 'left', 11.5, clearM=2.5, rot=-15), put('co_chiva', 6506, 'left', 7.6, facing='along', clearM=4), put('co_chiva', 5110, 'left', 7.4, facing='along', clearM=4), put('co_fruta', 6412, 'right', 7.8, clearM=3), put('pa_cometas', 5946, 'left', 7.6, clearM=2)]
     P += [put('as_moto', m, 'left', 6.4, facing='along', rot=66 + (m * 7) % 13) for m in (5118, 5120, 5122, 5938, 5940, 5942, 6432, 6434, 6436, 6438, 6736, 6738)] + [put(a, m, 'left', 7, facing='along', clearM=2.5) for a, m in (('as_auto', 5140), ('co_camioneta', 5930), ('as_carro', 6446), ('as_auto', 6728))]
     for i, m in enumerate(range(5020, 6890, 17)): P.append(put('pa_piedras', m, 'left', round(c(m) + (-6.6, 6.6, -5.9, 6.0, 1.8, -7.0, 7.0)[i % 7], 1), rot=(i * 67) % 360, scale=(.9, 1.15, 1, .75)[i % 4], roadYM=-3.7, clearM=9))
+    P += [put('pa_hamaca', 6136, 'left', 13, clearM=20), put('pa_piedras', 6118, 'left', 11, clearM=14, scale=.7)]      # (a house stood here between the road and the water)
     # the bridge at La Vorágine: stones and leaves along both banks, where it is looked down on
     G = rio.path(api['Way']); import math; near = [q for q in G if abs(api['Way'].near([q[0]], [q[1]])[1][0] - 7225) < 62][:9]; k = 111320 * math.cos(math.radians(3.33))
     for i, (a, b) in enumerate(zip(near, near[1:])):
