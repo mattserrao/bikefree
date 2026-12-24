@@ -2,7 +2,7 @@
 // fake Bluetooth / IndexedDB / fetch). Replaces the source-text checks of the ride tabs and the default route
 // (city-routes.test.mjs), the route pictures' strip, enlarge dialog and city panel strip (route-previews.test.mjs),
 // and the menu's Finish ride button (A5, app-reliability.test.mjs).
-// One city (Out West) and the parks; the picture manifest gets one Out West route's pictures.
+// One city (Côte des Brumes) and the parks; the picture manifest gets one Côte des Brumes route's pictures.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -11,16 +11,17 @@ import { bootApp } from './dom-app.mjs';
 const json = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
 const cities = json('routes/cities/index.json');
 const previews = json('routes/previews/index.json');
-const cityFirst = json('routes/cities/outwest-presets.json')[0];
-const cityShots_ = [{ file: 'ow-a-20.webp', caption: 'Start · Kanab', role: 'start', atM: 20 }, { file: 'ow-a-900.webp', caption: 'Climb · Hill Road, 8 %', role: 'climb', atM: 900 }];
+const cityFirst = json('routes/cities/longvalley-presets.json')[0];
+const cityShots_ = [{ file: 'ow-a-20.webp', caption: 'Start · Le Phare', role: 'start', atM: 20 }, { file: 'ow-a-900.webp', caption: 'Climb · Hill Road, 8 %', role: 'climb', atM: 900 }];
 const page = await bootApp({ files: {
-  'routes/cities/index.json': { ...cities, cities: cities.cities.filter((c) => c.id === 'outwest') },
+  'routes/cities/index.json': { ...cities, cities: cities.cities.filter((c) => c.id === 'longvalley') },
   'routes/previews/index.json': { ...previews, routes: { ...previews.routes, [cityFirst.id]: cityShots_, goingtothesun: undefined } },   // ([menu pictures, 21 Dec] every scenic route has pictures now: Going-to-the-Sun's taken out here, for the route with none)
 } });
 const { $, document } = page;
 after(() => page.restore());
 
-const card = (id) => { if (!$('routeCards').querySelector(`.rcard[data-id="${id}"]`)) $('pmBack')?.click(); return $('routeCards').querySelector(`.rcard[data-id="${id}"]`); };   // ([place map] back to all places)
+// (the scenic routes' cards stand in the rows a region; Côte des Brumes' own in the map space)
+const card = (id) => $('routeCards').querySelector(`.rcard[data-id="${id}"]`) || $('routeCarousels').querySelector(`[data-id="${id}"], [data-place="${id.replace('builtin-', '')}"]`);
 const card0 = (id) => $('routeCards').querySelector(`.rcard[data-id="${id}"]`);
 /** Picks a route card and waits for the preview to show it. */
 async function pick(id) {
@@ -108,7 +109,9 @@ test('the city panel shows the selected route\'s pictures below its map, and enl
   assert.ok(shots.parentElement === body, 'in the panel\'s body');
   assert.ok($('cityMapHint').compareDocumentPosition(shots) & 4 /* following */, 'below the map');
   assert.ok(!shots.closest('.city-side'), 'not in the route list column');
-  // the first route (with pictures) is selected in the panel
+  // the first route (with pictures), picked in the panel
+  const row = () => $('cityList').querySelector(`.city-row-btn[data-id="builtin-graph-${cityFirst.id}"]`);
+  await page.until(row, 4000, 'the routes listed'); row().click();
   await page.until(() => $('cityList').querySelector('.city-row-btn[aria-pressed="true"]'), 4000, 'the panel\'s selected route');
   assert.equal($('cityList').querySelector('.city-row-btn[aria-pressed="true"]').dataset.id, `builtin-graph-${cityFirst.id}`);
   assert.ok(!shots.hidden);

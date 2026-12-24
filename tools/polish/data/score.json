@@ -3024,6 +3024,60 @@
    ]
   },
   {
+   "id": "buttevalley",
+   "name": "Butte Valley",
+   "place": "Utah, United States",
+   "kits": [
+    "models/outwest/country.json",
+    "models/outwest/country-props.json",
+    "models/outwest/country-sites.json",
+    "models/vehicles/style.json"
+   ],
+   "score": {
+    "full": 92,
+    "fresh": 76,
+    "landmarks": 0,
+    "textured": 87,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 51,
+   "km": 19.9,
+   "full": 0.7211055276381909,
+   "longest": 900.0,
+   "fresh": 0.5251256281407035,
+   "stale": 2850.0,
+   "landmarks": 0.0,
+   "landmarkGap": 19900.0,
+   "buildings": 299,
+   "textured": 0.8724973217370771,
+   "looks": 8,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [
+    [
+     3050.0,
+     900.0
+    ]
+   ],
+   "staleAt": [
+    [
+     5800.0,
+     2850.0
+    ],
+    [
+     12050.0,
+     2650.0
+    ],
+    [
+     17500.0,
+     1600.0
+    ]
+   ],
+   "landmarkAt": []
+  },
+  {
    "id": "giants",
    "name": "Avenue of the Giants",
    "place": "California, United States",
@@ -3245,24 +3299,24 @@
    ],
    "score": {
     "full": 100,
-    "fresh": 71,
+    "fresh": 70,
     "landmarks": 33,
-    "textured": 90,
-    "looks": 100,
+    "textured": 89,
+    "looks": 83,
     "life": 0,
     "moving": 0
    },
-   "data": 56,
+   "data": 54,
    "km": 7.5,
    "full": 1.0,
    "longest": 0,
-   "fresh": 0.49333333333333335,
+   "fresh": 0.4866666666666667,
    "stale": 2500.0,
    "landmarks": 2.682581361501295,
    "landmarkGap": 4900.0,
-   "buildings": 999,
-   "textured": 0.9030055673460664,
-   "looks": 6,
+   "buildings": 1003,
+   "textured": 0.887392548551971,
+   "looks": 5,
    "life": 0.0,
    "moving": 0.0,
    "emptyAt": [],
@@ -3272,8 +3326,8 @@
      2500.0
     ],
     [
-     6550.0,
-     950.0
+     6500.0,
+     1000.0
     ]
    ],
    "landmarkAt": [
@@ -4305,6 +4359,66 @@
     17250.0,
     18200.0,
     19500.0
+   ]
+  },
+  {
+   "id": "denali",
+   "name": "Denali Park Road",
+   "place": "Denali National Park, Alaska, United States",
+   "kits": [
+    "models/nextregions/denali.json",
+    "models/newfive/canada.json",
+    "models/denali/park.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 64,
+    "landmarks": 51,
+    "textured": 0,
+    "looks": 100,
+    "life": 80,
+    "moving": 39
+   },
+   "data": 62,
+   "km": 26.8,
+   "full": 0.8973880597014925,
+   "longest": 500.0,
+   "fresh": 0.4458955223880597,
+   "stale": 2700.0,
+   "landmarks": 4.109438608043342,
+   "landmarkGap": 4450.0,
+   "buildings": 44,
+   "textured": 0.0,
+   "looks": 7,
+   "life": 0.05783582089552239,
+   "moving": 0.05783582089552239,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     9800.0,
+     2700.0
+    ],
+    [
+     23500.0,
+     2300.0
+    ],
+    [
+     20100.0,
+     2250.0
+    ]
+   ],
+   "landmarkAt": [
+    50.0,
+    3200.0,
+    4450.0,
+    7650.0,
+    12500.0,
+    14000.0,
+    15850.0,
+    19450.0,
+    22450.0,
+    25800.0,
+    26450.0
    ]
   },
   {
@@ -5942,64 +6056,6 @@
     28000.0,
     31450.0,
     32900.0
-   ]
-  },
-  {
-   "id": "denali",
-   "name": "Denali Park Road",
-   "place": "Denali National Park, Alaska, United States",
-   "kits": [
-    "models/nextregions/denali.json",
-    "models/newfive/canada.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 59,
-    "landmarks": 47,
-    "textured": 32,
-    "looks": 100,
-    "life": 100,
-    "moving": 81
-   },
-   "data": 74,
-   "km": 26.8,
-   "full": 0.9589552238805971,
-   "longest": 150.0,
-   "fresh": 0.4123134328358209,
-   "stale": 5000.0,
-   "landmarks": 3.735853280039402,
-   "landmarkGap": 9200.0,
-   "buildings": 48,
-   "textured": 0.3219314011010639,
-   "looks": 9,
-   "life": 0.12126865671641791,
-   "moving": 0.12126865671641791,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     9900.0,
-     5000.0
-    ],
-    [
-     16500.0,
-     2950.0
-    ],
-    [
-     2050.0,
-     2400.0
-    ]
-   ],
-   "landmarkAt": [
-    50.0,
-    4450.0,
-    6100.0,
-    15850.0,
-    19450.0,
-    22450.0,
-    23200.0,
-    23650.0,
-    25800.0,
-    26450.0
    ]
   },
   {
