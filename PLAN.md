@@ -4149,6 +4149,28 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.92.0 — Shimanami Kaidō: the Pittsburgh treatment (branch `treat-shimanami-test`, PR #339, 24 Dec)
+
+A clear April morning, island to island over the great bridges, then into a castle town. Review agent 19/30 before its fixes, own score 24/30 after them.
+
+- **Imabari** is a castle town: a gate over the road (km 25.15), tiled wooden and plaster houses, small shops, kerbs and side streets, a street of temples; modern blocks stand behind. The beach sand is gone.
+- **The castle**, about 1.5 times life size on its stone terrace behind a calm moat, stands in view from the last straight to the finish. A petal storm blows there.
+- **The bridges** are seen far (km 15.6), near and from above, with a great whirlpool in the strait below (km 19.4).
+- **The islands** have citrus terraces, fishing villages, rape in flower, pines and bamboo; the cherry blossom stays. The turf slabs and chalet roofs are gone.
+- New, off unless asked: `stillWater` (calm water), `tideRace` (whirlpools), `pavedTown` (town ground paved inside circles, grass outside), cherry kinds `someiyoshino` and `yamahana`. Parts in `tools/shimanami/`, models `models/shimanami/street.json`.
+- Km 14.0 on High with shadows: 372 → 246 draws; heaviest place measured 250. Not checked: frame rate, motion, a real phone.
+
+## v1.91.0 — Hunza: the Pittsburgh treatment (branch `treat-hunza-test`, PR #338, 24 Dec)
+
+An October afternoon on the Karakoram Highway that rides towards one skyline. Review agent 18/30 before its fixes, own score 25/30 after them.
+
+- **The Passu Cones** are a row of separate sharp spires, one eroded skin, their tips held in the picture. A freedom the owner chose: the row also stands straight behind the finish. Cloud hides them from km 20 and tears open at km 25–26.
+- **Gulmit** has a village street (km 8.0–9.0) on levelled ground; short rows of houses in the other villages; people dressed for October.
+- **Hussaini's rope bridge**, about twice life size, starts beside the road (km 12.45) and crosses the lake's upper arm.
+- Boats and landing stages, moraine blocks, stone folds, a game of cricket, yaks, the owl rock; a braided river before the finish. The light turns gold along the ride.
+- New, off unless asked: `roadKit` (a street kit for country roads, one draw), `cloudVeil.along` and `dense` (a bank of cloud before a ridge), `raceDay.trousers`, a kind's own bark (`KIND_BARK`).
+- Heaviest place on High with shadows: 311 → 241 draws. Not checked: frame rate, motion, a real phone. Phones go without the cloud.
+
 ## v1.90.0 — Linn Cove Viaduct, a new route (branch `new-linncove-test`, PR #325, 24 Dec)
 
 The Blue Ridge Parkway in peak fall colour, Thunder Hill to just past the viaduct: 23.4 km, 520 m of climbing, one way. Sunrise fog clears to gold; the cloud closes at Rough Ridge and opens on the viaduct at km 21.2.
