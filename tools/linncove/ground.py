@@ -12,7 +12,7 @@ S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float
 FOOT, MORE = 1420., .42                        # Grandfather: from this height up, this much more of what stands above it
 COVES = [(22982, 31, 40, 86), (23097, 27, 46, 98), (23208, 31, 40, 106), (22212, 18, 26, None), (21168, 16, 20, None), (21955, 14, 20, None), (20366, 13, 26, None), (20085, 11, 16, None)]      # ravines under the bridges: metre, how deep below the deck, half the width of its floor, the compass way it falls (None: square to the road)
 MANOR = (5830, -74); ROAD = []
-SEATS = [(13560, 18, 8, 17, .35), (5150, 36, 14, 34, .8), (6770, -36, 13, 30, -1.2), (8632, -24, 8, 20, -5.5), (13535, 9.6, 5, 11, -.15), (13716, 27, 9, 20, -.3)]      # level ground for the cabin, the barn: metre, right of the road, radius level, radius to where it ends, height over the road
+SEATS = [(13560, 18, 8, 17, .35), (5150, 36, 14, 34, .8), (6770, -36, 13, 30, -1.2), (8632, -24, 8, 20, -5.5), (13535, 9.6, 5, 11, -.15), (13716, 27, 9, 20, -.3), (7690, -24, 9, 22, .2), (2957, 14.5, 6, 12, -.2), (18235, 25, 6, 15, 7), (2946, -21, 15, 26, -.15)] + [(m, s * 15, 9, 17, -.15) for m in range(2816, 3090, 14) for s in (-1, 1)]      # level ground for the cabin, the barn: metre, right of the road, radius level, radius to where it ends, height over the road
 
 
 def higher(h, la, lo, k=MORE):

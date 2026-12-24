@@ -225,9 +225,70 @@ def mill(far):      # a grist mill of weathered boards on a tall stone foot, a s
     for dz in (-.62, .62): m.box(5.9, fy, cz + dz, 9.6, .55, .08, wd)
     m.box(5.9, fy, cz, 9.6, .08, 1.24, wdd); m.box(5.9, fy + .30, cz, 9.6, .05, 1.12, '#7fa3ad', gloss=.8)
     for x in (4.4, 7.4, 10.3): [m.rod((x, -4, cz + dz * 1.4), (x, fy, cz + dz), .13, .11, 5, wd) for dz in (-.55, .55)]; m.rod((x, .3, cz - .7), (x, fy - .3, cz + .6), .07, .07, 4, wd)
+    m.box(11.6, -4.5, cz - .2, 2.6, fy + 5.0, 3.4, STONE); m.box(11.6, fy + .5, cz - .2, 2.9, .22, 3.7, STONED); m.box(12.9, -4.5, cz + 2.6, 5.2, fy + 4.4, 5.6, STONED)      # the race comes out of the hillside through a stone head
+    m.box(cx, -1.75, cz, 9.0, .10, 3.2, '#4f7480', gloss=.8)      # the wheel turns in a walled pit of water
+    for zz in (cz - 1.75, cz + 1.0): m.box(cx, -4.5, zz, 9.6, 3.35, .38, hue(STONE, STONED, .4))
+    for xx in (cx - 4.7, cx + 4.7): m.box(xx, -4.5, cz - .3, .38, 3.35, 3.1, hue(STONE, STONED, .6))
     P = [(1.10, fy + .32), (.55, fy + .18), (.05, fy - .55), (-.55, cy + 2.0), (-1.35, cy + .2), (-1.75, cy - 2.4), (-1.75, -1.6)]      # over the top of the wheel and down its far side
     for (x0, y0), (x1, y1) in zip(P, P[1:]): m.quad((x0, y0, cz - .56), (x1, y1, cz - .56), (x1, y1, cz + .56), (x0, y0, cz + .56), '#dfeaee', glow=.12, both=True); m.quad((x0 - .05, y0, cz - .60), (x1 - .05, y1, cz - .60), (x1 + .22, y1, cz - .60), (x0 + .22, y0, cz - .60), '#eef5f6', glow=.15, both=True)
     m.box(W / 2 - 1.6, F, -D / 2 - .06, 1.3, 2.3, .08, bdd); return m
+
+
+def chapel(far):      # a white country chapel, front −z: clapboard, pointed windows, a red door up two steps, an open belfry and a small spire
+    m = M(12); W, D, H, F = 6.6, 11.0, 4.2, .7; R = 3.6
+    m.box(0, -2.5, 0, W + .25, 2.5 + F, D + .25, STONE); m.box(0, F, 0, W, H, D, '#ece9e0')
+    if far == 0:
+        for q in range(1, 14): y = F + H * q / 14; [m.box(0, y, sd * (D / 2 + .01), W + .02, .03, .03, SHADE) for sd in (-1, 1)]; [m.box(sd * (W / 2 + .01), y, 0, .03, .03, D + .02, SHADE) for sd in (-1, 1)]
+    for sd in (-1, 1): z = sd * D / 2; m.add([(-W / 2, F + H, z), (W / 2, F + H, z), (0, F + H + R, z)], [(0, 0, sd)] * 3, rgb('#ece9e0'), [0, 1, 2, 0, 2, 1])
+    for sx in (-1, 1): a, b = (-D / 2 - .4, D / 2 + .4) if sx > 0 else (D / 2 + .4, -D / 2 - .4); slope(m, (sx * (W / 2 + .4), F + H - .40, a), (sx * (W / 2 + .4), F + H - .40, b), (0, F + H + R, b), (0, F + H + R, a), SLATE, SLATED, far, 9)
+    for sx in (-1, 1):
+        for z in (-3.4, 0, 3.4): window(m, sx * (W / 2 + .02), F + 1.0, z, .85, 2.0, far, sx, 1, WHITE); m.add([(sx * (W / 2 + .06), F + 3.05, z - .5), (sx * (W / 2 + .06), F + 3.05, z + .5), (sx * (W / 2 + .06), F + 3.75, z)], [(sx, 0, 0)] * 3, rgb(WHITE), [0, 1, 2, 0, 2, 1])
+    z = -D / 2; m.box(0, F, z - .06, 1.7, 2.7, .10, WHITE); m.box(-.38, F, z - .12, .72, 2.45, .06, '#a5281f'); m.box(.38, F, z - .12, .72, 2.45, .06, '#a5281f'); m.box(0, F - .25, z - .7, 2.4, .25, 1.4, STONE); m.box(0, F - .5, z - 1.0, 2.8, .25, 2.0, STONED)
+    window(m, 0, F + 4.4, z - .03, .9, 1.1, far)
+    y, tz = F + H + R - 1.5, z + 1.5; m.box(0, y, tz, 2.3, 2.3, 2.3, '#ece9e0'); m.box(0, y + 2.3, tz, 2.6, .16, 2.6, WHITE)
+    for sx in (-1, 1):
+        for sz in (-1, 1): m.box(sx * .95, y + 2.4, tz + sz * .95, .26, 1.5, .26, WHITE)
+    m.lathe(0, y + 2.65, tz, [(.10, 1.0), (.26, .85), (.36, .35), (.46, .12), (.02, .10)], 10, '#b08a3a', gloss=.7); m.box(0, y + 3.9, tz, 2.6, .16, 2.6, WHITE)
+    p = [(-1.35, y + 4.0, tz - 1.35), (1.35, y + 4.0, tz - 1.35), (1.35, y + 4.0, tz + 1.35), (-1.35, y + 4.0, tz + 1.35)]; t = np.array((0, y + 8.6, tz))
+    for q in range(4): a, b = np.array(p[q]), np.array(p[(q + 1) % 4]); n = np.cross(t - a, b - a); n /= np.linalg.norm(n); n = n if n[1] > 0 else -n; m.add([a, b, t], [n] * 3, rgb(SLATE), [0, 1, 2, 0, 2, 1])
+    m.rod(t - [0, .2, 0], t + [0, .9, 0], .05, .04, 6, '#d8b04a'); m.box(0, y + 9.0, tz, .5, .08, .08, '#d8b04a'); return m
+
+
+def gazebo(far):      # the green's bandstand: eight white posts, a rail, a red shingled roof, cornstalks and pumpkins at the steps
+    m = M(8); n = 8; R_ = 2.7; r = random_(6); P = [(math.cos((q + .5) * math.pi / 4) * R_, math.sin((q + .5) * math.pi / 4) * R_) for q in range(n)]
+    m.lathe(0, -1.0, 0, [(R_ + .25, 0), (R_ + .25, 1.55), (.01, 1.56)], 8, '#a9a294')
+    for q, (x, z) in enumerate(P):
+        m.box(x, .55, z, .17, 2.6, .17, WHITE); a, b = P[q], P[(q + 1) % n]
+        if q != 5:
+            for y in (.75, 1.45): m.rod((a[0], y, a[1]), (b[0], y, b[1]), .045, .045, 5, WHITE)
+            for t in range(1, (7, 4, 0)[far]): u = t / (7, 4, 1)[far]; m.rod((a[0] + (b[0] - a[0]) * u, .75, a[1] + (b[1] - a[1]) * u), (a[0] + (b[0] - a[0]) * u, 1.45, a[1] + (b[1] - a[1]) * u), .022, .022, 4, WHITE)
+        m.rod((a[0], 3.12, a[1]), (b[0], 3.12, b[1]), .10, .10, 5, WHITE)
+    for q in range(n):
+        a, b = [np.array((math.cos((e + .5) * math.pi / 4) * 3.3, 3.05, math.sin((e + .5) * math.pi / 4) * 3.3)) for e in (q, q + 1)]; t = np.array((0, 5.0, 0)); nn = np.cross(t - a, b - a); nn /= np.linalg.norm(nn); nn = nn if nn[1] > 0 else -nn; m.add([a, b, t], [nn] * 3, rgb(hue('#8f3a2c', '#7a2f24', q % 2)), [0, 1, 2, 0, 2, 1])
+    m.rod((0, 4.9, 0), (0, 5.7, 0), .09, .03, 6, WHITE)
+    for sx in (-1, 1):
+        for q in range((9, 5, 2)[far]): x = sx * 1.5 + r.uniform(-.18, .18); m.rod((x, 0, -R_ - .3), (x + r.uniform(-.25, .25), r.uniform(1.7, 2.3), -R_ - .3 + r.uniform(-.2, .2)), .035, .02, 4, hue('#c9a24a', '#a8842f', r.uniform()))
+        for q in range((5, 3, 2)[far]): m.ball(sx * 1.6 + r.uniform(-.6, .6), .2, -R_ - .75 + r.uniform(-.2, .2), r.uniform(.17, .27), hue('#e0701c', '#d98a2a', r.uniform()), 9 if far == 0 else 6, sy=.8)
+    return m
+
+
+def firetower(far):      # an old steel lookout tower, a white cab with windows all round under a low red roof, a flag
+    m = M(6); H = 21.0; s = '#8c9296'; B, T = 3.2, 1.35; L = (6, 4, 2)[far]; w = lambda y: B + (T - B) * y / H
+    for sx in (-1, 1):
+        for sz in (-1, 1): m.rod((sx * B, -5 , sz * B), (sx * T, H, sz * T), .15, .11, 5, s)
+    for q in range(L):
+        y0, y1 = H * q / L, H * (q + 1) / L; a, b = w(y0), w(y1)
+        for c, d in (((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1))):
+            m.rod((c[0] * b, y1, c[1] * b), (d[0] * b, y1, d[1] * b), .07, .07, 4, s); m.rod((c[0] * a, y0, c[1] * a), (d[0] * b, y1, d[1] * b), .05, .05, 4, s); m.rod((d[0] * a, y0, d[1] * a), (c[0] * b, y1, c[1] * b), .05, .05, 4, s)
+    if far < 2:
+        for q in range(6): y0, y1, sd = H * q / 6, H * (q + 1) / 6, (-1) ** q; e = w(y1) * .6; m.rod((-e * sd, y0, .3), (e * sd, y1, .3), .09, .09, 4, '#6f7579')
+    m.box(0, H, 0, 4.4, .18, 4.4, '#7a6a58'); m.box(0, H + .18, 0, 3.4, 1.0, 3.4, WHITE); m.box(0, H + 1.18, 0, 3.3, 1.15, 3.3, GLASS, gloss=.7)
+    for sx in (-1, 0, 1):
+        for sd in (-1, 1): m.box(sx * 1.62, H + 1.18, sd * 1.67, .12, 1.15, .10, WHITE); m.box(sd * 1.67, H + 1.18, sx * 1.62, .10, 1.15, .12, WHITE)
+    m.box(0, H + 2.33, 0, 3.6, .14, 3.6, WHITE); t = np.array((0, H + 3.9, 0)); e = 2.3; p = [(-e, H + 2.45, -e), (e, H + 2.45, -e), (e, H + 2.45, e), (-e, H + 2.45, e)]
+    for q in range(4): a, b = np.array(p[q]), np.array(p[(q + 1) % 4]); n = np.cross(t - a, b - a); n /= np.linalg.norm(n); n = n if n[1] > 0 else -n; m.add([a, b, t], [n] * 3, rgb('#a5382a'), [0, 1, 2, 0, 2, 1])
+    for sd in (-1, 1): m.rod((-2.2, H + 1.1, sd * 2.2), (2.2, H + 1.1, sd * 2.2), .04, .04, 4, s); m.rod((sd * 2.2, H + 1.1, -2.2), (sd * 2.2, H + 1.1, 2.2), .04, .04, 4, s)
+    m.rod(t, t + [0, 2.6, 0], .045, .03, 5, '#d8d8d0'); return m
 
 
 def tobacco(far):      # a tall old log barn of the hills: dark squared logs, pale chinking, open sheds on both sides, leaves hung to dry under them
@@ -251,13 +312,23 @@ def tobacco(far):      # a tall old log barn of the hills: dark squared logs, pa
     m.box(0, 0, -D / 2 - .12, 1.9, 2.5, .08, '#3f3026'); return m
 
 
-def pumpkins(far):      # a strip of pumpkin field, 9 m of vines with a dozen big ones among the leaves; along x
+def pumpkins(far):      # a strip of pumpkin field, 9 m of it: two rows of vines, leaves in low mounds, pumpkins lying between
     m = M(3); r = random_(21)
-    for k in range((16, 14, 8)[far]):
-        x, z, q = r.uniform(-4.4, 4.4), r.uniform(-1.7, 1.7), r.uniform(.30, .52); c = hue('#e0701c', '#c9541a', r.uniform()); n = (12, 8, 5)[far]
-        m.lathe(x, 0, z, [(q * .35, .02), (q * .92, q * .25), (q, q * .62), (q * .82, q * 1.08), (q * .28, q * 1.26), (.05, q * 1.20)], n, c); m.rod((x, q * 1.18, z), (x + .05, q * 1.55, z), .045, .03, 5, '#5a6a30')
-    for k in range((46, 18, 6)[far]):
-        x, z, w = r.uniform(-4.7, 4.7), r.uniform(-1.9, 1.9), r.uniform(.22, .42) * (1, 1.4, 2.2)[far]; y = r.uniform(.12, .34); m.quad((x - w, y, z - w), (x + w, y + .06, z - w), (x + w, y, z + w), (x - w, y + .05, z + w), hue('#5f7030', '#8a8238', r.uniform()), both=True)
+    for z in (-1.0, 1.0):
+        for q in range((11, 8, 5)[far]):
+            x = -4.5 + 9 * (q + .5) / (11, 8, 5)[far] + r.uniform(-.2, .2); w = r.uniform(.42, .62) * (1, 1.2, 1.6)[far]; m.ball(x, .10, z + r.uniform(-.2, .2), w, hue('#55692c', '#7a7a34', r.uniform()), (9, 7, 5)[far], sy=.42)
+            for p in range((5, 0, 0)[far]): a = r.uniform(0, 6.28); d = w * .75; m.lathe(x + math.cos(a) * d, .16, z + math.sin(a) * d, [(.01, .10), (.20, .04), (.24, -.05)], 6, hue('#5f7430', '#8a8a3c', r.uniform()))
+    for q in range((15, 12, 7)[far]):
+        x, z, w = r.uniform(-4.4, 4.4), (-1.0, 1.0)[q % 2] + r.uniform(-.75, .75), r.uniform(.20, .36); n = (12, 8, 5)[far]
+        m.lathe(x, 0, z, [(w * .35, .02), (w * .92, w * .25), (w, w * .62), (w * .82, w * 1.08), (w * .28, w * 1.26), (.03, w * 1.20)], n, hue('#e0701c', '#cf5c18', r.uniform())); m.rod((x, w * 1.18, z), (x + .04, w * 1.6, z), .035, .02, 5, '#5a6a30')
+    return m
+
+
+def firs(far):      # a strip of a Christmas-tree farm, 9 m of it: five young firs in line, clipped to neat cones
+    m = M(4); r = random_(33); n = (10, 7, 5)[far]
+    for q in range(5):
+        x, h = -3.6 + 1.8 * q + r.uniform(-.1, .1), r.uniform(1.7, 2.5); m.rod((x, 0, 0), (x, .35, 0), .06, .06, 5, '#5a4636'); T = (4, 3, 2)[far]
+        for t in range(T): u = t / T; y0 = .22 + h * u * .92; w = (.72 - .56 * u) * h * .46; m.lathe(x, y0, 0, [(.02, .10), (w, 0), (w * .93, .06), (w * .42, h * .30), (.02, h * (.42 if t == T - 1 else .34))], n, hue('#35522a', '#577a3a', r.uniform() * .6 + u * .4))
     return m
 
 
@@ -426,7 +497,7 @@ def hangglider(far):      # life.movers: a wide bent wing in red, white and gold
     s = (10, 7, 5)[far]; m.rod((0, -1.02, -.45), (0, -1.0, 1.15), .19, .12, s, '#2f5a8c'); m.ball(0, -1.0, -.66, .15, '#f2ede0', s); [m.rod((sd * .17, -1.0, -.38), (sd * .3, -1.33, -.36), .055, .045, 5, '#2f5a8c') for sd in (-1, 1)]; return m
 
 
-KIT = {'lc_manor': manor, 'lc_cabin': cabin, 'lc_barn': barn, 'lc_wornrockf': ledges, 'lc_veil': veil, 'lc_band': band, 'lc_mill': mill, 'lc_tobacco': tobacco, 'lc_pumpkins': pumpkins, 'lc_haywagon': haywagon, 'lc_worm': worm, 'lc_pastrail': pastrail, 'lc_boardwalk': boardwalk, 'lc_wornrocka': boulder(0), 'lc_wornrockb': boulder(1), 'lc_wornrockc': boulder(2), 'lc_canoe': canoe(True), 'lc_canoeb': canoe(False), 'lc_dock': dock, 'lc_beartree': beartree, 'lc_baskets': baskets}
+KIT = {'lc_manor': manor, 'lc_cabin': cabin, 'lc_barn': barn, 'lc_wornrockf': ledges, 'lc_veil': veil, 'lc_band': band, 'lc_mill': mill, 'lc_firs': firs, 'lc_chapel': chapel, 'lc_gazebo': gazebo, 'lc_firetower': firetower, 'lc_tobacco': tobacco, 'lc_pumpkins': pumpkins, 'lc_haywagon': haywagon, 'lc_worm': worm, 'lc_pastrail': pastrail, 'lc_boardwalk': boardwalk, 'lc_wornrocka': boulder(0), 'lc_wornrockb': boulder(1), 'lc_wornrockc': boulder(2), 'lc_canoe': canoe(True), 'lc_canoeb': canoe(False), 'lc_dock': dock, 'lc_beartree': beartree, 'lc_baskets': baskets}
 
 
 def write(path, kit, note):
