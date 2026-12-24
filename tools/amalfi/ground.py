@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """[amalfi treatment, 24 Dec 2026] The land shaped by hand. The survey's 30 m heights turn this coast into green slopes: here the ground on the sea side falls straight from the wall to the water, with buttresses and gullies in it, boulders at its foot;
-the Fiordo di Furore is a gorge 24 m wide with a beach in it; two headlands stand high enough for a tunnel. The map's houses that lose their ground go into houses.json (circles for places.none).
-Always starts from the grid as built (git: BASE), so it can be run again:   python3 tools/amalfi/ground.py && python3 tools/newfive_scenes.py amalfi && python3 tools/drop_houses.py amalfi"""
+the Fiordo di Furore is a gorge 24 m wide with a beach in it; two headlands stand high enough for a tunnel. The map's houses that lose their ground go out of the places file.
+Always starts from the grid as built (git: BASE), so it can be run again:   python3 tools/amalfi/ground.py && python3 tools/amalfi/towns.py && python3 tools/newfive_scenes.py amalfi"""
 import gzip, json, math, os, struct, subprocess, sys
 import numpy as np
 from scipy import ndimage
@@ -64,11 +64,15 @@ def shape(h0, la, lo, ms, K, ST):
 
 def main():
     G = original(); h = sampler(G); q = strength(h); G.each(lambda a, la, lo: shape(a, la, lo, *q)); G.path = os.path.join(ROOT, GRID); G.save('tools/amalfi/ground.py'); new = sampler(G)
-    raw = gzip.decompress(subprocess.run(['git', 'show', f'{BASE}:routes/scenes/amalfi-places.bin.gz'], cwd=ROOT, capture_output=True, check=True).stdout); open(os.path.join(ROOT, 'routes/scenes/amalfi-places.bin.gz'), 'wb').write(gzip.compress(raw, 9, mtime=0)); n = struct.unpack('<I', raw[4:8])[0]; out = []
-    for b in json.loads(raw[8:8 + n])['buildings']:
-        la, lo = b[0], b[1]; z = new(la, lo); e = 8 / W.R; ring = [new(la + e * c, lo + e * s) for c, s in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-        if abs(z - h(la, lo)) > 2 or z < 1.2 or max(ring) - min(ring) > 13 and abs(z - h(la, lo)) > .5: out.append([round(la, 6), round(lo, 6), 3])
-    json.dump(out, open(os.path.join(HERE, 'houses.json'), 'w'), separators=(',', ':')); print(len(out), 'houses lose their ground')
+    # the map's houses: gone where their ground went, where they would hang on a cliff, and where a town's own model stands for them (towns.py)
+    from amalfi import towns; raw = gzip.decompress(subprocess.run(['git', 'show', f'{BASE}:routes/scenes/amalfi-places.bin.gz'], cwd=ROOT, capture_output=True, check=True).stdout); n = struct.unpack('<I', raw[4:8])[0]; J = json.loads(raw[8:8 + n]); body = raw[8 + n + (4 - (8 + n) % 4) % 4:]; _, model = towns.chosen(); left = []; lost = 0
+    for i, b in enumerate(J['buildings']):
+        la, lo = b[0], b[1]
+        if i in model: continue
+        z = new(la, lo); e = 9 / W.R; ring = [new(la + e * c, lo + e * s) for c, s in ((1, 0), (-1, 0), (0, 1), (0, -1))]; r, m, *_ = W.near(la, lo); wild = 1000 < m[0] < 6100 or 6600 < m[0] < 16100 or m[0] > 17900
+        if abs(z - h(la, lo)) > 2 or z < 1.2 or (wild and max(ring) - min(ring) > 12): lost += 1; continue
+        left.append(b)
+    J['buildings'] = left; js = json.dumps(J, separators=(',', ':'), ensure_ascii=False).encode(); head = raw[:4] + struct.pack('<I', len(js)) + js; head += b'\0' * ((4 - len(head) % 4) % 4); open(os.path.join(ROOT, 'routes/scenes/amalfi-places.bin.gz'), 'wb').write(gzip.compress(head + body, 9, mtime=0)); print(len(left), 'of the map\'s houses left,', len(model), 'in the towns\' models,', lost, 'without ground')
 
 
 if __name__ == '__main__': main()
