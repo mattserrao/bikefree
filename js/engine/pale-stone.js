@@ -26,26 +26,25 @@ const LATE = /* glsl */`
 /** On the road's own edge: g its verge, e how far out. The same sum as the ground's beside it, so that no line shows where the one ends. */
 const VERGE = /* glsl */`
       { vec4 nG = texture2D(uNoise, p / 61.); float wg = texture2D(uCover, fieldUV(p + (nG.rg - .5) * 17. + (texture2D(uNoise, p / 13.).ba - .5) * 5.)).r, pk = paleK(vW.y, nm, nG), off = 1. - vL.w, wk = smoothstep(.22, .55, wg + (nG.r - .5) * .3) * (1. - pk) * (1. - .45 * smoothstep(.50, .66, nG.g));
-        g = mixS(g, tf, (1. - pk) * off * smoothstep(3.25, 3.75, e + (nz.g - .5) * .8)); g = mixS(g, floorS(p, vW.y, nm, nG), wk * off * smoothstep(3.0, 3.45, e + (nz.g - .5) * .5));
+        tf.n.xy *= .45; g = mixS(g, tf, (1. - pk) * off * smoothstep(3.25, 3.75, e + (nz.g - .5) * .8)); g = mixS(g, floorS(p, vW.y, nm, nG), wk * off * smoothstep(3.0, 3.45, e + (nz.g - .5) * .5));
         g = mixS(g, rubbleS(p, cScree * .95, far), pk * off); }`;
 export const paleGround = (U) => (U.uPale ? { key: '-pale', pars: PARS, late: LATE, verge: VERGE } : { key: '', pars: '', late: '', verge: '' });
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-/** A slab broken off along its bed: a flat top with five to seven corners, its sides leaning in, one end propped up. */
-function slab(r, thick) {
-  const B = new Build(), n = 5 + Math.floor(r() * 2.5), a0 = r() * 6.283, T = [], F = [], tilt = v3((r() - .5) * .5, 1, (r() - .5) * .5).normalize(), h = thick * (.8 + .5 * r());
-  for (let i = 0; i < n; i++) { const a = a0 + (i + (r() - .5) * .55) / n * 6.283, d = .42 + .22 * r(), x = Math.cos(a) * d * 1.25, z = Math.sin(a) * d * .85; T.push(v3(x * .9, h - (x * tilt.x + z * tilt.z) / tilt.y, z * .9)); F.push(v3(x * 1.08, -.14, z * 1.08)); }
-  const m = T.reduce((s, q) => s.add(q), v3()).multiplyScalar(1 / n), c = B.v(m, tilt, .95, 0, r()), top = T.map((q) => B.v(q, tilt, 1, 0, .5)); for (let i = 0; i < n; i++) B.tri(c, top[(i + 1) % n], top[i]);
-  for (let i = 0; i < n; i++) { const p = T[i], q = T[(i + 1) % n], e = F[i], f = F[(i + 1) % n], N = v3().crossVectors(v3().subVectors(q, p), v3().subVectors(e, p)).normalize(); if (N.x * (p.x + q.x) + N.z * (p.z + q.z) < 0) N.negate(); const k = [[p, .8], [q, .8], [f, .05], [e, .05]].map(([w, o]) => B.v(w, N, o, 0, r())); B.tri(k[0], k[1], k[2]); B.tri(k[0], k[2], k[3]); }
+/** A lump split off along its beds: a ball with flat sides cut into it, wider than high. */
+function chunk(r, cut, high) {
+  const p = new THREE.IcosahedronGeometry(.5, cut).attributes.position, B = new Build(), Q = Array.from({ length: 12 }, () => [v3(r() - .5, (r() - .5) * .7, r() - .5).normalize(), .26 + r() * .17]); Q.push([v3((r() - .5) * .3, 1, (r() - .5) * .3).normalize(), .20 + .08 * r()]);
+  const sc = v3(1.1 + r() * .5, high, .75 + r() * .4), P = Array.from({ length: p.count }, (_, i) => { const v = v3(p.getX(i), p.getY(i), p.getZ(i)); for (const [n, d] of Q) { const o = v.dot(n) - d; if (o > 0) v.addScaledVector(n, -o * .96); } return v.multiply(sc); });
+  for (let i = 0; i < P.length; i += 3) { const n = v3().crossVectors(v3().subVectors(P[i + 1], P[i]), v3().subVectors(P[i + 2], P[i])); if (n.lengthSq() < 1e-9) continue; n.normalize(); const c = r(), k = [0, 1, 2].map((j) => B.v(P[i + j].clone().setY(P[i + j].y + high * .16), n, Math.max(0, Math.min(1, P[i + j].y / high + .5)), 0, .5 + (c - .5) * .3)); B.tri(...k); }
   return B;
 }
 /** What lies and grows there, for ENGINE_ROUTES under: { more: ['slabs', 'dryverge'] }. */
 export const MORE_PALE = {
-  slabs: (x, r) => [[3000, 66, .16, .62, 3.75, .30], [1500, 230, .55, 2.1, 6.4, .42], [1500, 260, .5, 1.7, 6.4, .7]].map(([n, span, s0, s1, near, th], i) => ({ name: `slab${i}`, title: 'Engine slabs', shadow: i > 0, stone: true, build: slab(r, th), count: n, span, seed: 61 + i, wind: 0, road: near - .3, uniforms: { ...x.uni, cScree: { value: new THREE.Color(x.place.scree || x.place.soil) } }, pars: `${x.sp}`,
+  slabs: (x, r) => [[4200, 62, .10, .55, 3.75, .60, 1], [1700, 220, .5, 2.0, 6.4, .52, 2], [1300, 250, .5, 2.4, 6.4, .74, 2]].map(([n, span, s0, s1, near, th, cut], i) => ({ name: `slab${i}`, title: 'Engine slabs', shadow: i > 0, stone: true, build: chunk(r, cut, th), ...(i ? { far: { build: chunk(r, 1, th), from: 40 } } : {}), count: n, span, seed: 61 + i, wind: 0, road: near - .3, uniforms: { ...x.uni, cScree: { value: new THREE.Color(x.place.scree || x.place.soil) } }, pars: `${x.sp}`,
     where: (c) => { x.read(c); x.noise211(c); const M = x.place.screeM || [9000, 9100], pk = ss(M[0], M[1], c.h + (x.nm[1] - .5) * 160); c.s = (s0 + (s1 - s0) * c.r ** 3) * (i ? .6 + .4 * ss(7, 18, c.road) : 1); return pk * (1 - c.built) * (c.hard ? 0 : 1) * ss(near, near + 1.2, c.road) * ss(1.5, 1.1, c.sl) * (.10 + .90 * ss(.44, .60, c.nz[1] * .5 + c.nb[0] * .2 + x.nm[2] * .3)); },
     surface: `{ Surf q = flatS(vW.xz * 1.7 + vW.y, 1.9, 3.); alb = cScree * (.74 + .34 * vT.z) * (.86 + .28 * vI.y) * (.70 + .6 * q.h); alb = mix(alb, cScree * vec3(.80, .70, .56), smoothstep(.62, .85, vI.z) * .35); nW = normalize(nW + vec3(q.n.x, 0., q.n.y) * .45); rough = .92; ao = .30 + .70 * smoothstep(0., .7, vT.x); bfRock = .8; }` })),
   // straw-coloured grass right up to the asphalt, thin in the woods and gone in the stone
-  dryverge: (x, r) => [{ name: 'dryv', title: 'Engine verge grass', build: tuft(13, 3, .36, .015, r), far: { build: tuft(9, 1, .36, .028, r), from: 16 }, count: 15000, span: 92, seed: 65, wind: .38, road: 3.4, uniforms: x.uni, pars: x.pars,
-    where: (c) => { x.read(c); x.noise211(c); const M = x.place.screeM || [9000, 9100], pk = ss(M[0], M[1], c.h + (x.nm[1] - .5) * 160); c.s = (.62 + .75 * c.r) * (.55 + .45 * ss(3.5, 5, c.road)); return ss(3.45, 3.9, c.road) * ss(9.5, 6.5, c.road) * (1 - c.built) * (c.hard ? 0 : 1) * (1 - pk * .93) * (1 - .55 * ss(.35, .7, c.wood)) * (.30 + .70 * ss(.36, .54, c.nz[0] * .6 + c.nz[2] * .4)); },
+  dryverge: (x, r) => [{ name: 'dryv', title: 'Engine verge grass', build: tuft(12, 2, .34, .017, r), far: { build: tuft(9, 1, .36, .030, r), from: 11 }, count: 30000, span: 62, seed: 65, wind: .38, road: 3.4, uniforms: x.uni, pars: x.pars,
+    where: (c) => { x.read(c); x.noise211(c); const M = x.place.screeM || [9000, 9100], pk = ss(M[0], M[1], c.h + (x.nm[1] - .5) * 160); c.s = (.40 + .50 * c.r * c.r) * (.62 + .60 * ss(3.7, 6.5, c.road)); return ss(3.45, 3.9, c.road) * ss(9.5, 6.5, c.road) * (1 - c.built) * (c.hard ? 0 : 1) * (1 - pk * .93) * (1 - .72 * ss(.35, .7, c.wood)) * (.62 + .38 * ss(.36, .54, c.nz[0] * .6 + c.nz[2] * .4)); },
     surface: `vec3 base = mix(cTurf, cDry * vec3(1.35, 1.2, .95), clamp(.45 + (vT.z - .5) * .7 + (vI.y - .5) * .5, 0., 1.)); alb = mix(base * .55, base * vec3(1.45, 1.40, 1.2), smoothstep(0., .9, vT.x)) * (.72 + .56 * vI.y); nW = normalize(mix(nW, vec3(0., 1., 0.), .5)); rough = .6; ao = mix(.34, 1., smoothstep(0., .7, vT.x)); thru = alb * ao * .6; bfGloss = .3;` }],
 };
