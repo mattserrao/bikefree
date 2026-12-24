@@ -4149,6 +4149,13 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.81.0 — Athens, the Pittsburgh treatment (branch `treat-athens-test`, 24 Dec)
+- [x] Marathon to Athens in one ride from a clear afternoon to the blue hour: the sun down behind the avenues, floodlights on the Acropolis, torches on the last street, fireworks when a race is finished
+- [x] The Acropolis and Lycabettus larger and in the clear; an avenue of two carriageways with a planted strip and standing traffic (km 31–38.5); pavements, garden walls and gates before every village house
+- [x] Own things: Greek blocks of flats and boards (`toolbox/city/kinds-greece.js`), a bay at the sea road, a dig and a wine-grower at Pikermi, an open-air cinema, the stadium with a seated crowd (`tools/athens/`, `models/athens/`)
+- [x] Toolbox: `cityBlocks.leave` and `far.tileM`, `raceDay.crowd[].yAbs`, the clipped street tree `neratzi`. Draws 202 to 174, triangles 1.6 to 1.3 M on average
+- [ ] Ride it on the Mac and a phone: frame rate, motion; km 26.9 and 41.6 are a little over the drawing limit; phones have no evening light
+
 ## v1.80.0 — Erie Canal, first pass (branch `erie-canal-test`, 24 Dec)
 - [x] The route that takes the CNY grid map's place: 24.0 km in October colour from Camillus along the towpath, over the farm hills by Warners, past the Nine Mile Creek Aqueduct and up through Camillus Forest
 - [x] Toolbox: scene "streams" can be a canal (`levelM`, `mirror`, `leaves`, `roadKeepM`): level, still, dark water with leaves along its banks

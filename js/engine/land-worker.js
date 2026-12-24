@@ -137,7 +137,7 @@ function farStrip(x0, z0, k) {
 globalThis.onmessage = ({ data: m }) => {
   try {
     if (m.t === 'init') {
-      const route = { ...m.route, scene: m.scene }, proj = makeProjection(m.origin[0], m.origin[1]), index = makeRouteIndex(route, proj); O = m.opts; city = !!m.scene.cityBlocks; P = proj; sun = m.sun; sea = m.sea;
+      const route = { ...m.route, scene: m.scene }, proj = makeProjection(m.origin[0], m.origin[1]), index = makeRouteIndex(route, proj); O = m.opts; city = !!m.scene.cityBlocks && !m.scene.cityBlocks.leave; P = proj; sun = m.sun; sea = m.sea;
       L = makeRealCoastLandscape(m.scene, proj, index, route); T = L.terrain; const [dr, di] = denseRoad(route, index), n = dr.dist.length - 1; seg = new Float64Array(n * 4); segY = new Float32Array(n * 2); segT = new Uint8Array(n); const towns = m.opts.towns || [], half = route.turnS || 1e12; segGrid = new Map(); bored = []; const bores = (m.scene.mountainRoad?.tunnels || []).filter((q) => q.hewn);
       for (let k = 0; k < n; k++) { seg.set([di.xs[k], di.zs[k], di.xs[k + 1], di.zs[k + 1]], k * 4); const s = dr.dist[k], t = s > half ? 2 * half - s : s; segT[k] = towns.some(([a, b]) => t >= a - 6 && t <= b + 6) ? 1 : 0; segY[k * 2] = dr.ele[k]; segY[k * 2 + 1] = dr.ele[k + 1]; { const b = bores.find((q) => t > q.fromM + 5 && t < q.toM - 5); if (b) { bored.push([k, t, b.fromM, b.toM]); continue; } } const key = Math.floor(di.xs[k] / 64) * 65536 + Math.floor(di.zs[k] / 64); (segGrid.get(key) || segGrid.set(key, []).get(key)).push(k); }
       if (O.on?.length > 3) roadPast(n);
