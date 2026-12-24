@@ -198,7 +198,45 @@ def ruin(far):      # a blockhouse without its roof: four walls of rough stone, 
     return m
 
 
-KIT = {'cp_kransbattery_wornrock': battery, 'cp_kransruin_wornrock': ruin, **{f'cp_kranscut_wornrock{c}': cut(40 + i) for i, c in enumerate('abcd')}, 'cp_kransroof_wornrocka': gallery(51), 'cp_kransroof_wornrockb': gallery(52), 'cp_kranshang_wornrock': gallery(53, .6), 'cp_kranstier_wornrocka': crag(61), 'cp_kranstier_wornrockb': crag(62, 24, 1.8, 12), **{f'cp_kransround_wornrock{c}': boulder(70 + i, *q) for i, (c, q) in enumerate(dict(a=(3.6, 2.7, 3.1), b=(2.6, 2.7, 2.4), c=(1.7, 1.1, 1.4), d=(5.0, 3.1, 3.7), e=(.95, .65, .8), f=(3.0, 3.1, 3.4), g=(3.1, 2.2, 2.5), h=(1.5, 1.35, 1.7), i=(4.2, 3.6, 4.1), j=(.8, .8, .95), k=(2.0, 1.0, 1.2)).items())}, 'cp_whale': whale, 'cp_kransseal_wornrock': seals, 'cp_sailwing': wing, 'cp_sailwingb': lambda f: wing(f, '#2f9fb4', '#f2b92e'), 'cp_kranspool_wornrock': pool}
+def manor(far):      # a Cape Dutch farmhouse: long and white, a dark thatched roof between two straight ends, a curved gable over the door, green shutters; front -z
+    m = M(18); W, D, H, T = 21., 7.6, 3.5, 3.9; WHITE, SHADE, THATCH, RIDGE, GREEN, GLASS, STEP = '#f4efe2', '#e2dac8', '#6e5a41', '#8a745a', '#2f5a41', '#2c3438', '#a89c86'
+    m.box(0, -1.6, 0, W, 1.6 + H, D, WHITE); m.box(0, -1.6, -D / 2 - 1.5, W * .72, 1.85, 3.0, STEP)
+    for z in (-1, 1): e = z * (D / 2 + .55); a, b, c, d = (-W / 2 + .3, H - .25, e), (W / 2 - .3, H - .25, e), (W / 2 - .3, H + T, 0), (-W / 2 + .3, H + T, 0); m.quad(*((b, a, d, c) if z < 0 else (a, b, c, d)), THATCH); m.box(0, H - .45, e - z * .14, W - .6, .3, .3, RIDGE)
+    m.box(0, H + T - .16, 0, W - .4, .34, .7, WHITE)
+
+    def gable(z, w, h, t, face):      # its outline in curves: shoulders, a waist, a round head
+        P = [(0, 1), (.12, .99), (.24, .94), (.33, .85), (.36, .76), (.35, .68), (.42, .60), (.55, .54), (.62, .46), (.62, .36), (.70, .30), (.86, .26), (1, .20), (1, 0)][::(1, 1, 2)[far]]; Q = [(x * w / 2, y * h) for x, y in P] + ([] if far < 2 else [(w / 2, 0)])
+        for (x0, y0), (x1, y1) in zip(Q, Q[1:]):
+            for sx in (-1, 1):
+                a, b, c, d = (0, H + y0, z), (sx * x0, H + y0, z), (sx * x1, H + y1, z), (0, H + y1, z); m.quad(*((a, b, c, d) if (sx > 0) == (face > 0) else (b, a, d, c)), WHITE, both=True)
+                m.box(sx * (x0 + x1) / 2, H + min(y0, y1) - .06, z + t / 2 * -face, abs(x1 - x0) + .16, abs(y1 - y0) + .14, t, SHADE)
+    gable(-D / 2 - .62, 6.4, 4.5, .5, -1)
+    for sx in (-1, 1):      # the straight ends stand a little over the thatch
+        for k in range((8, 6, 4)[far]): n = (8, 6, 4)[far]; u = (k + .5) / n; m.box(sx * (W / 2 - .12), H, (u - .5) * (D + 1.0), .5, (T + .45) * (1 - abs(u - .5) * 2) + .35, (D + 1.0) / n * 1.02, WHITE)
+        m.box(sx * (W / 2 - .15), H + T - .2, 0, .9, 1.7, 1.3, WHITE); m.box(sx * (W / 2 - .15), H + T + 1.45, 0, 1.1, .2, 1.5, SHADE)
+    f = -D / 2 - .06; m.box(0, .25, f, 1.5, 2.5, .16, GREEN); m.box(0, 2.8, f, 1.5, .55, .14, GLASS); m.box(0, H + 1.5, -D / 2 - .66, 1.0, 1.3, .14, GLASS)
+    for x in (-8.4, -5.6, -3.0, 3.0, 5.6, 8.4):
+        m.box(x, 1.0, f, 1.15, 1.75, .14, GLASS, glow=.28); m.box(x, 1.8, f - .05, 1.2, .08, .1, WHITE); m.box(x, 1.0, f - .05, .08, 1.75, .1, WHITE)
+        for q in (-.9, .9): m.box(x + q, 1.0, f - .03, .6, 1.75, .1, GREEN)
+    return m
+
+
+def werf(far):      # 10 m of a wine farm's low white wall, its rounded piers
+    m = M(19); m.box(0, -1.4, 0, 10.1, 2.25, .42, '#f1ecdf'); m.box(0, .82, 0, 10.1, .16, .56, '#e4dccb')
+    m.box(-5, -1.4, 0, .85, 2.85, .85, '#f6f1e5'); m.lathe(-5, 1.42, 0, [(.52, 0), (.50, .1), (.30, .32), (.02, .5)], (10, 6, 4)[far], '#e9e2d2'); return m
+
+
+def gate(far):      # the way in: two tall white pillars with curved shoulders, an iron gate standing open, the farm's year on a board
+    m = M(20); n = (12, 8, 5)[far]
+    for sx in (-1, 1):
+        m.box(sx * 3.1, -1.4, 0, 1.15, 4.6, 1.15, '#f6f1e5'); m.box(sx * 3.1, 3.2, 0, 1.45, .2, 1.45, '#e4dccb'); m.ball(sx * 3.1, 3.85, 0, .46, '#f1ecdf', n)
+        for k in range(5): m.box(sx * (3.95 + k * .5), -1.4, 0, .52, 1.4 + 2.5 - 1.55 * math.sin(math.pi / 2 * (k + .5) / 5), .45, '#f1ecdf')
+        for k in range((7, 5, 3)[far]): m.box(sx * 2.45, .12, .3 + k * 2.0 / (7, 5, 3)[far], .05, 1.9, .06, '#23302a')
+        for y in (.2, 1.85): m.box(sx * 2.45, y, 1.2, .07, .08, 2.1, '#23302a')
+    m.box(-3.1, 1.5, -.62, .85, .6, .08, '#2f5a41'); return m
+
+
+KIT = {'cp_manor': manor, 'cp_werf': werf, 'cp_farmgate': gate, 'cp_kransbattery_wornrock': battery, 'cp_kransruin_wornrock': ruin, **{f'cp_kranscut_wornrock{c}': cut(40 + i) for i, c in enumerate('abcd')}, 'cp_kransroof_wornrocka': gallery(51), 'cp_kransroof_wornrockb': gallery(52), 'cp_kranshang_wornrock': gallery(53, .6), 'cp_kranstier_wornrocka': crag(61), 'cp_kranstier_wornrockb': crag(62, 24, 1.8, 12), **{f'cp_kransround_wornrock{c}': boulder(70 + i, *q) for i, (c, q) in enumerate(dict(a=(3.6, 2.7, 3.1), b=(2.6, 2.7, 2.4), c=(1.7, 1.1, 1.4), d=(5.0, 3.1, 3.7), e=(.95, .65, .8), f=(3.0, 3.1, 3.4), g=(3.1, 2.2, 2.5), h=(1.5, 1.35, 1.7), i=(4.2, 3.6, 4.1), j=(.8, .8, .95), k=(2.0, 1.0, 1.2)).items())}, 'cp_whale': whale, 'cp_kransseal_wornrock': seals, 'cp_sailwing': wing, 'cp_sailwingb': lambda f: wing(f, '#2f9fb4', '#f2b92e'), 'cp_kranspool_wornrock': pool}
 
 if __name__ == '__main__':
     A = {}

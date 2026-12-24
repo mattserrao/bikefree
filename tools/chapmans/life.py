@@ -85,7 +85,7 @@ def apply(S, api):
     A = M.at(10615); v = [float(q) for q in M.xy(*PEAK)]; u = math.hypot(v[0] - A[0], v[1] - A[1]); d = ((v[0] - A[0]) / u, (v[1] - A[1]) / u)      # (moored boats in the water before the peak: metres towards it, metres aside)
     for a, f, l, rot, k in (('za_treiler', 118, -30, 70, 1.15), ('za_treilerb', 150, 34, 110, 1.15), ('za_skuit', 92, 8, 40, 1.2), ('za_treiler', 215, 78, 80, 1.15), ('za_treilerb', 240, -72, 60, 1.15), ('za_skuit', 180, 4, 95, 1.2), ('za_skuit', 128, 58, 150, 1.2), ('za_treiler', 310, 20, 100, 1.15), ('za_skuit', 270, 120, 20, 1.2)):
         la, lo = M.ll(float(A[0] + d[0] * f - d[1] * l), float(A[1] + d[1] * f + d[0] * l))[:2]; P.append({'asset': a, 'lat': la, 'lon': lo, 'rot': rot, 'pinned': True, 'overRoad': True, 'yAbs': -.1, 'scale': k, 'keep': True})
-    for sd in (1, -1): it('cp_bed%d' % (sd > 0), 21649, sd, 6.9, hold=False, face='along', foot=False, y=round(float(M.y(21650)) + .1, 2))      # (where the pavements begin)
+    for sd in (1, -1): it('cp_tub', 21649.6, sd, 5.95, hold=False, face='along', foot=False, y=round(float(M.y(21650)) - .05, 2))      # (where the pavements begin)
     # ---- past the line: palms and lamps on the lawns, tents, beds of flowers, towards the stadium
     u, n = M.dir(END - 6), M.right(END - 6); o = M.at(END)
     for f, l, k in ((30, 21, 1.2), (52, -24, 1.2), (60, 30, 1.0), (88, -34, 1.2), (96, 38, 1.15), (128, -46, 1.1), (134, 50, 1.2)):

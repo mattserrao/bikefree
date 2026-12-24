@@ -97,6 +97,14 @@ def bus(far):      # an open-topped red sightseeing bus
     return m
 
 
+@thing('cp_tub', 140, 1.9)
+def tub(far):      # a long white planter across the pavement's first end: flowers over a stone rim
+    m = M(31); r = m.R; m.box(0, -1.2, 0, 3.7, 1.85, 1.15, '#eee8da'); m.box(0, .62, 0, 3.9, .14, 1.35, '#cfc5b2'); n = (22, 11, 6)[min(far, 2)]
+    for i in range(n): x = -1.65 + 3.3 * (i + .5) / n; m.ball(x, .84 + .16 * float(r.random()), float(r.uniform(-.28, .28)), .27, ('#4c6b35', '#3f5c2d', '#5d7a3c')[i % 3], 7 if not far else 5)
+    for i in range(n if far else 34): m.ball(float(r.uniform(-1.7, 1.7)), 1.08 + float(r.uniform(-.08, .12)), float(r.uniform(-.46, .46)), .085, ('#e0533a', '#f0a92e', '#f4efe4', '#d0447c')[i % 4], 5)
+    return m
+
+
 def main():
     from pack_kit import pack
     T = json.load(open(P('models/nippon/tokyo-street.json'))); A = {n: T['assets'][n] for n in ('sedan', 'hatch', 'suv', 'cafe', 'bikes', 'scooter')}
