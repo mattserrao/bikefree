@@ -39,9 +39,78 @@ def tripod(far):      # front −z: three legs, a camera with a long hood tilted
     return m
 
 
-KIT = {'lo_fox': fox, 'lo_tripod': tripod}
+STEEL, STEELD, RED, REDD, SNOWC, WOODG, TRIM = '#8f979c', '#6a7075', '#96302a', '#74241f', '#e9eff7', '#6d6a63', '#e6e2d8'
+
+
+def drift(m, x0, x1, z0, z1, h, n, seed=3):      # a drift of snow: level at its edges, h high along its middle
+    r = np.random.default_rng(seed); X, Z = np.linspace(x0, x1, n), np.linspace(z0, z1, 6); w = r.uniform(.7, 1.15, n)
+    Y = np.array([[-2.6 if j in (0, 5) or i in (0, n - 1) else h * w[i] * math.sin(math.pi * j / 5) ** .8 * (.35 + .65 * math.sin(math.pi * (i + .4) / (n - .2)) ** .4) for j in range(6)] for i in range(n)])
+    V = [(X[i], Y[i][j] - .06, Z[j]) for i in range(n) for j in range(6)]; I, N = [], np.zeros((n * 6, 3)); A = np.array(V)
+    for i in range(n - 1):
+        for j in range(5):
+            a, b, c, d = i * 6 + j, i * 6 + j + 1, (i + 1) * 6 + j, (i + 1) * 6 + j + 1
+            for q in ((a, b, c), (b, d, c)): f = np.cross(A[q[1]] - A[q[0]], A[q[2]] - A[q[0]]); I += list(q); N[list(q)] += f
+    N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; m.add(V, N, np.array([[int(SNOWC[k:k + 2], 16) for k in (1, 3, 5)]] * len(V), float), I)
+
+
+def fence(far, bays=5, H=4.3):      # steel snow bridges that hold the slope above a road: leaning frames, seven rails between them, the winter's snow behind; long side along x, front -z
+    m = M(4); B, L = 4.4, bays * 4.4; s = (6, 4, 3)[far]
+    for i in range(bays + 1):
+        x = -L / 2 + i * B; m.rod((x, -3.2, -.9), (x, H, 1.0), .11, .09, s, STEELD); m.rod((x, H * .72, .55), (x, -2.4, -2.9), .07, .07, s, STEELD)
+    for k in range((7, 7, 4)[far]): u = .06 + .92 * k / ((7, 7, 4)[far] - 1); y, z = -.4 + (H + .3) * u, -.45 + 1.4 * u; m.box(0, y, z - .12, L + .5, (.20, .20, .34)[far], .09, STEEL, snow=.05)
+    drift(m, -L / 2 - 1.2, L / 2 + 1.2, .1, 5.2, 2.7, (14, 9, 5)[far], 6); return m
+
+
+def boat(far):      # a Nordland boat laid up for the winter, keel up on two trestles, snow along its back; lying along x
+    m = M(6); n, s = (15, 9, 6)[far], (12, 8, 6)[far]; V, N, C, I = [], [], [], []; L = 7.4
+    for i in range(n):
+        u = 2 * i / (n - 1) - 1; w = 1.05 * (1 - abs(u) ** 2.6) + .02; h = .92 * (1 - .30 * abs(u) ** 2) ; lift = .55 * abs(u) ** 3.2
+        for j in range(s + 1): a = math.pi * j / s; c, q = math.cos(a), math.sin(a); V.append((u * L / 2, .95 - lift * .55 + h * q ** .8, c * w)); nn = np.array([.0, q / h, c / w]); N.append(nn / np.linalg.norm(nn)); st = j % 2; C.append([int((SNOWC if q > .80 else ('#7b5a3c' if st else '#8a6747'))[k:k + 2], 16) for k in (1, 3, 5)])
+    for i in range(n - 1):
+        for j in range(s): a, b = i * (s + 1) + j, i * (s + 1) + j + 1; I += [a, a + s + 1, b, b, a + s + 1, b + s + 1]
+    A = np.array(V); f = np.cross(A[I[1]] - A[I[0]], A[I[2]] - A[I[0]])
+    if f @ N[I[0]] < 0: I = [k for q in range(0, len(I), 3) for k in (I[q], I[q + 2], I[q + 1])]
+    m.add(V, N, np.array(C, float), I); m.box(0, 1.86, 0, L * .82, .10, .12, '#5d4630', snow=.07)
+    for x in (-1.9, 1.9):
+        m.box(x, .84, 0, .14, .14, 2.3, WOODG)
+        for z in (-.85, .85): m.rod((x - .32, -.3, z), (x, .9, z), .05, .05, 4, WOODG); m.rod((x + .32, -.3, z), (x, .9, z), .05, .05, 4, WOODG)
+    drift(m, -4.4, 4.4, -1.9, 1.9, .42, (9, 6, 4)[far], 8); return m
+
+
+def shelter(far, glow=False):      # a red bus shelter with its lamp on, open to the road (front -z)
+    m = M(7); W, D, H = 3.6, 1.9, 2.35
+    if glow:
+        m.box(0, H - .16, .05, 1.1, .07, .16, '#ffe9bd'); m.quad((-W / 2 + .08, .12, D / 2 - .09), (W / 2 - .08, .12, D / 2 - .09), (W / 2 - .08, H - .12, D / 2 - .09), (-W / 2 + .08, H - .12, D / 2 - .09), '#7a4a22'); m.quad((W / 2 - .09, .12, -D / 2 + .1), (W / 2 - .09, .12, D / 2 - .1), (W / 2 - .09, H - .12, D / 2 - .1), (W / 2 - .09, H - .12, -D / 2 + .1), '#6a3f1d', both=True); m.quad((-W / 2 + .09, .12, D / 2 - .1), (-W / 2 + .09, .12, -D / 2 + .1), (-W / 2 + .09, H - .12, -D / 2 + .1), (-W / 2 + .09, H - .12, D / 2 - .1), '#6a3f1d', both=True)
+        m.box(0, .46, D / 2 - .38, W - .5, .06, .40, '#a8733c'); return m
+    m.box(0, -.7, 0, W + .2, .8, D + .2, '#7d8186'); m.box(0, .1, D / 2 - .05, W, H - .1, .10, RED)
+    for x in (-1, 1): m.box(x * (W / 2 - .05), .1, .0, .10, H - .1, D, RED); m.box(x * (W / 2), .1, -D / 2, .14, H - .1, .14, TRIM); m.box(x * (W / 2 - .42), .1, -D / 2 + .03, .74, .86, .06, RED)
+    m.box(0, H - .24, -D / 2, W, .24, .10, TRIM); m.box(0, H, 0, W + .7, .13, D + .8, '#4a4f54', snow=.30); m.box(-W / 2 - .9, 0, -D / 2 + .1, .08, 2.5, .08, STEELD); m.box(-W / 2 - .9, 2.1, -D / 2 + .1, .06, .52, .52, '#2f5fa8'); return m
+
+
+def snowlamp(far, glow=False):      # a snølykt: snowballs stacked in a ring, a candle inside, its light coming out between them
+    m = M(8); s = (8, 6, 4)[far]
+    if glow: m.lathe(0, .03, 0, [(.17, 0, '#ffb04a'), (.16, .22, '#ff9d38'), (.09, .42, '#ffcf7a'), (.01, .56, '#fff0c0')], s, '#ffb04a'); return m
+    for r, y, n, a0 in ((.30, .09, 9, 0), (.23, .25, 7, .3), (.155, .40, 5, .1), (.07, .54, 3, .5)):
+        for k in range(n): a = a0 + 2 * math.pi * k / n; m.ball(math.cos(a) * r, y, math.sin(a) * r, .098, SNOWC if k % 2 else '#dde6f1', s)
+    return m
+
+
+def warning(far, glow=False):      # the slide warning before the galleries: two amber lamps on a post over a striped board
+    m = M(9); s = (12, 8, 5)[far]
+    if glow:
+        for x in (-.32, .32): m.lathe(x, 2.95, -.13, [(.001, 0), (.15, .005), (.15, .05)], s, '#ff9a2e', axis=(0, 0, -1))
+        return m
+    m.rod((0, -.6, 0), (0, 3.2, 0), .055, .055, s, STEEL); m.box(0, 2.72, 0, 1.1, .46, .16, '#22262a', snow=.08); m.box(0, 1.75, -.06, .95, .72, .04, '#e8b41c'); m.box(0, 1.80, -.085, .84, .62, .01, '#f4c932')
+    m.quad((-.30, 1.92, -.10), (.30, 1.92, -.10), (.30, 1.97, -.10), (-.30, 1.97, -.10), '#1c1f22', both=True); m.quad((-.30, 1.97, -.10), (.02, 1.97, -.10), (.28, 2.32, -.10), (.20, 2.34, -.10), '#1c1f22', both=True)
+    for x, y in ((-.12, 2.24), (.02, 2.30), (-.22, 2.12)): m.ball(x, y, -.10, .035, '#1c1f22', 6)
+    return m
+
+
+KIT = {'lo_fox': fox, 'lo_tripod': tripod, 'lo_fence': fence, 'lo_baat': boat, 'lo_skur': shelter, 'lo_lykt': snowlamp, 'lo_varsel': warning}
+LIT = {'lo_skur': shelter, 'lo_lykt': snowlamp, 'lo_varsel': warning}      # (their lit parts: js/world/toolbox/city/kit-place.js)
 if __name__ == '__main__':
     A = {}
     for k, f in KIT.items():
         for l, tail in enumerate(('', '-lod1', '-lod2')): A[k + tail] = pack(f(l))
+    for k, f in LIT.items(): A[k + '-glow'] = pack(f(1, glow=True))
     p = os.path.join(ROOT, 'models', 'lofoten', 'finds.json'); json.dump({'format': json.load(open(os.path.join(ROOT, 'models/southern/falls.json')))['format'], 'positionScale': SCALE, 'note': 'Lofoten: an arctic fox, a photographer’s tripod — tools/lofoten/kit.py', 'assets': A}, open(p, 'w'), ensure_ascii=False, separators=(',', ':')); print(os.path.getsize(p))
