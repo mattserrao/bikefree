@@ -202,9 +202,10 @@ def portada(far):      # a gate for cars, two posts and a small tiled roof
 def murobajo(far): m = M(42); m.box(0, -.8, 0, 3.02, 1.85, .22, LIME); m.box(0, 1.05, 0, 3.04, .09, .34, '#a2553c'); m.box(0, -.8, -.012, 3.0, 1.12, .22, '#4f86a0'); return m      # white over a blue foot, tiles along the top
 @thing('seto', 170, 0)
 def seto(far):      # a clipped hedge, flowers in it
-    m = M(43); m.box(0, -.2, 0, 3.0, 1.12, .66, '#3a5a2c'); n = 34 if not far else 9
-    for i in range(n): x = -1.42 + 2.84 * ((i * .618) % 1); y = .12 + .86 * ((i * .37 + .2) % 1); z = (-.31, -.31, .31)[i % 3] if y < .85 else m.R.uniform(-.25, .25); m.ball(x, y if y < .85 else .93, z, .19 if not far else .34, tint('#4c7238', m.R.uniform(.80, 1.18)), 6 if not far else 5, sy=.8)
-    blooms(m, -.8, .98, -.2, .5, (RED, '#f2a6b8'), 9, far); blooms(m, .8, .98, -.2, .5, (RED, '#f2a6b8'), 9, far); return m
+    m = M(43); m.box(0, -.4, 0, 2.9, 1.16, .44, '#27401f'); n = 150 if not far else 30
+    for i in range(n):
+        t = (i * .61803) % 1; x = -1.5 + 3.0 * ((i * .75488) % 1); y, z, nn = ((t / .42) * .92 - .05, -.27, (0, .5, -1)) if t < .42 else ((t - .42) / .42 * .92 - .05, .27, (0, .5, 1)) if t < .84 else (.88, -.26 + (t - .84) / .16 * .52, (0, 1, 0)); w = m.R.uniform(.12, .20) * (1 if not far else 2.0); a = m.R.uniform(0, 6.28); g = rgb(tint('#4c7238', m.R.uniform(.68, 1.3) * (.72 + .3 * max(0, y)))); u = np.array([math.cos(a), math.sin(a) * .7, math.sin(a * 1.7) * .5]) * w; v = np.array([-math.sin(a) * .7, math.cos(a), math.cos(a * 1.3) * .5]) * w * .6; c = np.array([x, y, z]); m.add([c - u, c - v, c + u, c + v], [nn] * 4, g, [0, 1, 2, 0, 2, 3]); m.add([c - u, c - v, c + u, c + v], [nn] * 4, g * .9, [0, 2, 1, 0, 3, 2])
+    [m.ball(-1.35 + 2.7 * ((i * .618) % 1), .86 + .06 * (i % 3), -.22 + .2 * ((i * .37) % 1), .05 if not far else .08, (RED, '#f2a6b8')[i % 2], 5 if not far else 4) for i in range(11 if not far else 5)]; return m
 @thing('cerca', 170, 0)
 def cerca(far):      # pasture fence: posts and wire
     m = M(44); [m.lathe(x, -.3, 0, [(.07, 0), (.06, 1.55), (.01, 1.6)], 6 if not far else 4, '#7d6850') for x in (-1.5, 0)]; [m.rod((-1.5, y, 0), (1.5, y, 0), .008, .008, 3, '#8d9193') for y in (.45, .8, 1.12)]; return m
@@ -275,7 +276,25 @@ def mural(k):
 for k in range(4): thing(f'mural{k}', 260, 0)(mural(k))
 
 
-# ------------------------------------------------------------------------------------------------ over the city
+# ------------------------------------------------------------------------------------------------ over the city, and its heads (larger than life, seen from two kilometres)
+@thing('torrealta', 6000, 0)
+def torrealta(far):      # a dark tower with white ribs from foot to crown
+    m = M(90); H = 236; m.box(0, 0, 0, 34, H, 34, '#39434c', gloss=.5)
+    for q in (-1, 1):
+        for i in range(6): x = -15.4 + i * 6.16; m.box(x, 0, q * 17.4, 1.5, H + 5, 1.4, '#eceae2'); m.box(q * 17.4, 0, x, 1.4, H + 5, 1.5, '#eceae2')
+    m.box(0, H, 0, 27, 9, 27, '#4a545c'); m.box(0, H + 9, 0, 1.6, 26, 1.6, '#d8d4ca'); m.box(0, 0, 0, 52, 14, 46, '#8f4732'); return m
+@thing('gemelas', 6000, 0)
+def gemelas(far):      # twin towers of pale glass, one taller, their tops stepped
+    m = M(91)
+    for x, h, c in ((-19, 262, '#a9c2cd'), (19, 205, '#93b0bd')):
+        for k, (w, a) in enumerate(((27, 0), (22, .72), (16, .87))): m.box(x, h * a, 0, w, h * ((.72, .15, .13)[k]), w, tint(c, 1 + .05 * k), gloss=.8); m.box(x, h * (a + (.72, .15, .13)[k]), 0, w + .8, 2.2, w + .8, '#f2f0ea')
+        [m.box(x + q * 13.6, 0, 0, .8, h * .72, 5, '#f2f0ea') for q in (-1, 1)]; [m.box(x, h * .06 * i, 0, 27.5, 1.1, 27.5, '#dfe8ea') for i in range(1, 12)]
+    m.box(0, 0, 0, 78, 16, 48, '#d9d2c2'); return m
+@thing('coso', 6000, 0)
+def coso(far):      # the round brick bullring turned theatre, arches all about
+    m = M(92); s = 28; m.lathe(0, 0, 0, [(52.0, 0.0), (52.0, 17.0), (49.0, 17.0), (30, 5.0), (.1, 5)], s, '#b0583a')
+    for i in range(s): a = (i + .5) / s * 6.2832; [m.box(math.cos(a) * 52.1, y, math.sin(a) * 52.1, 5.2, 5.4, .8, '#5a2c20', yaw=math.pi / 2 - a) for y in (2, 9.4)]
+    m.lathe(0, 17, 0, [(52.6, 0), (52.6, 1.4), (48.6, 1.4)], s, '#ead9b8'); return m
 def globo(k):
     A = ((YEL, BLU, RED), (RED, WHT, RED), ('#2f8f8a', YEL, '#e2703a'), ('#b0407a', '#f2a6b8', WHT), (BLU, WHT, YEL))[k]
     def f(far):      # a hot-air balloon 26 m tall, gores in three colours

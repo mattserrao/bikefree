@@ -4,7 +4,7 @@
 //
 // Only numbers, colours and words, as kinds-britain.js: the walls are drawn by city-blocks.js (its types: 1 curtain wall, 2 punched wall, 6 flats with balconies, 8 a plain front on a foot, 9.1 painted plaster with shutters and iron, 9.2 coursed brick). A route that names none of them is not touched. No words here are a real shop's.
 const LADRILLO = ['#a8583c', '#9c4f36', '#b4674a', '#8f4732', '#bd7656', '#a35f48'], CLARO = ['#e6dfd0', '#d9cfba', '#efe9dc'], PINTADO = ['#e2b84e', '#7fa8b8', '#d98a62', '#ece2c8', '#8fb08a', '#c9674c', '#e9d7a8', '#6f9ab0', '#d9a6a0', '#efe8d8', '#5f8f86', '#e0a04a'], BLOQUE = ['#b5694a', '#a85f44', '#c07a58', '#b8ada0'];
-const CO = { shop: .3, lit: .16, warm: .9, blades: 0, cornice: .6, awn: 0, run: [], flat: 1, foot: '#b9ab98', trim: '#e6ddcc' };
+const CO = { shop: .3, lit: .16, warm: .9, blades: 0, cornice: .6, awn: 0, run: [], flat: 1, foot: '#b9ab98', trim: '#e6ddcc', footM: 18 };      // (footM: how far a wall goes on down a hillside)
 export const ANDES = {
   'co-flats': { ...CO, mix: [[6, .46], [9.2, .34], [2, .20]], walls: [...LADRILLO, ...LADRILLO, ...LADRILLO, ...CLARO], minM: 15, maxM: 30, fh: 2.9, shop: .12 },
   'co-avenue': { ...CO, mix: [[6, .40], [9.2, .40], [1, .12], [2, .08]], walls: [...LADRILLO, ...LADRILLO, ...CLARO], minM: 16, maxM: 32, fh: 3.1, shop: .9, awn: .7, lit: .24, back: ['co-flats', 40, 2000] },

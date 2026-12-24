@@ -493,7 +493,7 @@ export class CityBlocks {
       if (q.skin.p.length) { const m = new THREE.Mesh(q.skin.build(), this.material); m.name = `City blocks ${k}`; if (cfg.reachM) (this.parts ||= []).push({ m, near: q.near ?? 0 }); m.castShadow = cfg.shadows !== false; m.receiveShadow = true; this.group.add(m); }
       if (q.signs.p.length) { const m = new THREE.Mesh(q.signs.build(), this.signMaterial); m.name = `City signs ${k}`; if (cfg.reachM) (this.parts ||= []).push({ m, near: q.near ?? 0 }); this.group.add(m); }
     }
-    if (far?.length) { const S = new Map(), B = low ? 1800 : 900; for (const f of far) { const k = `${Math.floor(f.x / B)},${Math.floor(f.z / B)}`, s = S.get(k) || S.set(k, new Skin()).get(k); farBlock(s, f); } for (const [k, s] of S) { const m = new THREE.Mesh(s.build(), this.material); m.name = `City beyond ${k}`; m.receiveShadow = false; m.userData.bake = false; this.group.add(m); } }
+    if (far?.length) { const S = new Map(), B = low ? 1800 : (cfg.far?.tileM || 900); for (const f of far) { const k = `${Math.floor(f.x / B)},${Math.floor(f.z / B)}`, s = S.get(k) || S.set(k, new Skin()).get(k); farBlock(s, f); } for (const [k, s] of S) { const m = new THREE.Mesh(s.build(), this.material); m.name = `City beyond ${k}`; m.receiveShadow = false; m.userData.bake = false; this.group.add(m); } }
     this.count = plan.length; snowy = 0; this.reachM = cfg.reachM || 0; for (const q of this.parts || []) { q.m.geometry.computeBoundingSphere(); q.c = q.m.geometry.boundingSphere; }
   }
   /** [paris treatment, 23 Dec 2026] (reachM) blocks away from the ride are drawn that far, those along it twice as far; all of them where the ride looks out over the roofs. */
@@ -566,7 +566,7 @@ function building(S, N, b, y, low, light = null, cfg = {}, ht = null) {
   const floors = Math.max(1, Math.round((top0 - gh - .6) / fh0)), fh = (top0 - gh - .6) / floors, lit = K.lit * (cfg.litK || 1) * (.75 + .5 * h01(sd, 9)), warm = K.warm, fine = !!cfg.fine; if (ht) b.y = y = seat(b, y, gh, fh, top0, bayM, ht);
   const shopId0 = sp?.shopId ?? pick(SHOPS[b.kind] || SHOPS.pencil, h01(b.x, b.z * .9));
   let shopId = shopId0; if (fine && shopAt && b.near < 46 && sp?.shopId == null) { const L = N.shops ||= [], list = SHOPS[b.kind] || SHOPS.pencil; for (let k = list.indexOf(shopId0), i = 0; i < list.length && L.some((q) => q[2] === shopId && Math.hypot(q[0] - b.x, q[1] - b.z) < 14 + Math.sqrt(b.A)); i++) shopId = list[(k + i + 1) % list.length]; L.push([b.x, b.z, shopId]); }      // (no two like shops side by side)
-  const dn = b.kind.startsWith('pgh-') ? ht ? 14 : 9 : 3;      // (on a hillside the downhill wall goes on to the ground)
+  const dn = K.footM ?? (b.kind.startsWith('pgh-') ? ht ? 14 : 9 : 3);      // (on a hillside the downhill wall goes on to the ground)
   let side = 0; const first = shopId;
   for (const w of b.walls) {
     if (fine && shopAt && shopId < 13 && w.L > 8 && !w.party) shopId = fineRoom(first, side++ * 3);      // (round the corner another shop)
