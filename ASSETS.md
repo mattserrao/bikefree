@@ -1732,7 +1732,6 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `pt_hostel` | austral/chalten.json | 3185 / 990 | chalten |
 | `pt_hostel-glow` | austral/chalten.json | 48 | chalten |
 | `pt_lenas` | austral/chalten.json | 1270 / 250 | chalten |
-| `pt_macizofitz` | austral/chalten.json | 15634 | chalten |
 | `pt_mesa` | austral/chalten.json | 92 / 92 | chalten |
 | `pt_mirador` | austral/chalten.json | 488 / 380 | chalten |
 | `pt_molino` | austral/chalten.json | 495 / 248 | chalten |
@@ -1904,6 +1903,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `cs_piedra` | castillo/castillo.json | 294 / 168 / 126 | castillo |
 | `cs_piedrab` | castillo/castillo.json | 168 / 126 / 84 | castillo |
 | `cs_tronco` | castillo/castillo.json | 2292 / 804 / 260 | castillo |
+| `ch_muro` | chalten/chalten.json | 31007 | chalten |
 | `ch_alameda` | chicamocha/canyon.json | 4760 / 1320 / 520 | chicamocha |
 | `ch_caserio` | chicamocha/canyon.json | 890 / 490 / 290 | chicamocha |
 | `ch_chivo` | chicamocha/canyon.json | 396 / 196 / 156 | chicamocha |
@@ -5678,6 +5678,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `rowFields` | kind, lat, lon, deg, longM, wideM | [ventoux treatment] lavender and vines in rows that follow the ground (tools/row_fields.py works them out from metres beside the road); the engine only | 1 |
 | `cloudShreds` | fromM, toM, windDeg, mps, count, sizeM, highM, acrossM, amount | [ventoux treatment] shreds of cloud torn over a ridge and across the road by a hard wind; the engine only | 2 |
 | `leafGust` | zones, colors, windDeg, mps, count, sizeM | [castillo treatment] a gust strips the trees: autumn leaves stream across the road and tumble along the ground, on the stretches named; the engine only, not on Light | 1 |
+| `summitLight` | azDeg, upDeg, color, softM, assets, keys | [chalten treatment] first light on the summits while the road still lies in the shade: a red glow that comes down the rock (keys: [[metre, height of its lower edge above the sea, strength], …]; assets: the placed models that take it, besides the ground); the … | 1 |
 | `cloudVeil` | lat, lon, reachM, highM, sizeM, count, windDeg, mps, keys | [castillo treatment] cloud hanging round a peak that closes in and tears open along the ride (keys: [[metre, how much 0-1], …]); the engine only | 1 |
 | `roadsidePeople` | atM, side, lat, alongM, count, pose, face, seatM, deepM, roadYM, kids, look, note | [pico de águila treatment] people at one place beside any road: pose mixed \| sit \| cheer \| talk \| swim (in a river, deepM); face road \| away \| around | 2 |
 | `groundFlocks` | atM, side, lat, count, spreadM, riseM, span, body, back, wing | [silverton treatment] birds feeding beside the road that go up as the rider comes and wheel over him | 7 |

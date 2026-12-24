@@ -7499,19 +7499,6 @@
    "landmark": false
   },
   {
-   "id": "pt_macizofitz",
-   "kit": "models/austral/chalten.json",
-   "kind": "other",
-   "lods": [
-    15634
-   ],
-   "format": "bikefree-scenery-1",
-   "users": [
-    "chalten"
-   ],
-   "landmark": false
-  },
-  {
    "id": "pt_mesa",
    "kit": "models/austral/chalten.json",
    "kind": "other",
@@ -9888,6 +9875,19 @@
    "format": "bikefree-scenery-1",
    "users": [
     "castillo"
+   ],
+   "landmark": false
+  },
+  {
+   "id": "ch_muro",
+   "kit": "models/chalten/chalten.json",
+   "kind": "other",
+   "lods": [
+    31007
+   ],
+   "format": "bikefree-scenery-1",
+   "users": [
+    "chalten"
    ],
    "landmark": false
   },
@@ -74421,6 +74421,7 @@
     "js/engine/props.js",
     "js/engine/routes.js",
     "js/engine/row-fields.js",
+    "js/engine/summit-light.js",
     "js/engine/talus.js",
     "js/engine/wall-falls.js",
     "js/engine/world.js",
@@ -74644,6 +74645,7 @@
     "js/engine/props.js",
     "js/engine/routes.js",
     "js/engine/row-fields.js",
+    "js/engine/summit-light.js",
     "js/engine/talus.js",
     "js/engine/wall-falls.js",
     "js/engine/world.js",
