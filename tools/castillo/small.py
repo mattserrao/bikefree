@@ -30,7 +30,7 @@ def log(seed, L):
 
 def deer(m, x, z, yaw, buck, head):
     """A huemul: low, thick-set, a coarse grey-brown coat, large ears; the buck with short forked antlers. head: 1 up and watching, 0 down in the grass."""
-    COAT, D, PALE, NOSE = '#6f5a45', '#57452f', '#a08c72', '#231c18'; c, s = math.cos(yaw), math.sin(yaw); w = lambda p: (x + p[0] * c + p[2] * s, p[1], z - p[0] * s + p[2] * c); T = lambda a, b, r0, r1, col, n=8: tube(m, w(a), w(b), r0, r1, col, n); B = lambda px, py, pz, a, b, q, col, t=0., nu=12, nv=8: blob(m, *w((px, py, pz)), a, b, q, col, nu, nv, yaw + t)
+    COAT, D, PALE, NOSE = '#94795a', '#75593c', '#cdb999', '#231c18'; c, s = math.cos(yaw), math.sin(yaw); w = lambda p: (x + p[0] * c + p[2] * s, p[1], z - p[0] * s + p[2] * c); T = lambda a, b, r0, r1, col, n=8: tube(m, w(a), w(b), r0, r1, col, n); B = lambda px, py, pz, a, b, q, col, t=0., nu=12, nv=8: blob(m, *w((px, py, pz)), a, b, q, col, nu, nv, yaw + t)
     B(0, .92, 0, .60, .27, .23, COAT, 0, 16, 10); B(-.46, .95, 0, .27, .28, .23, COAT); B(.42, .94, 0, .27, .29, .21, COAT); B(-.72, .98, 0, .07, .11, .07, PALE)
     for px in (-.50, .44):
         for q in (-1, 1): o = .05 * q * (1 if px > 0 else -1); T((px, .82, q * .12), (px + o - .03, .42, q * .12), .10, .05, COAT); T((px + o - .03, .44, q * .12), (px + o, .03, q * .12), .045, .034, D); B(px + o + .02, .04, q * .12, .06, .05, .045, NOSE, 0, 8, 6)
@@ -44,11 +44,11 @@ def huemules(m): deer(m, 0, 0, .25, 1, 1); deer(m, 1.9, 1.3, 2.5, 0, 0)
 
 def snag(m):
     """A dead lenga left standing, silver, its crown broken off, and on it the black woodpecker with the red head, a third over its size so that it is seen."""
-    limb(m, [(0, -.6, 0), (.05, .5, 0), (.02, 2.2, .05), (.16, 4.0, 0), (.10, 5.6, .10), (.22, 6.9, .06)], [.46, .34, .27, .22, .17, .11], SILVER, 12)
+    limb(m, [(0, -.6, 0), (.06, .5, 0), (-.02, 1.6, .04), (.10, 2.9, .05), (.34, 4.2, 0), (.30, 5.4, .10), (.62, 6.6, .06)], [.40, .28, .215, .185, .15, .11, .05], '#a29b8f', 12)
     for k in range(5): a = k * 1.26 + .4; limb(m, [(0, .25, 0), (.32 * math.cos(a), .05, .32 * math.sin(a)), (.62 * math.cos(a), -.35, .62 * math.sin(a))], [.17, .12, .05], SILVER_D, 6)
-    for y, a, l in ((3.1, .4, 1.5), (4.2, 3.4, 1.7), (5.0, 1.7, 1.2), (5.9, 5.0, 1.1), (6.3, 2.6, .7)): limb(m, [(.1, y, 0), (.1 + l * .55 * math.cos(a), y + .30, l * .55 * math.sin(a)), (.1 + l * math.cos(a), y + .95, l * math.sin(a))], [.11, .07, .02], SILVER, 6)
-    for y in (2.35, 2.75, 1.9): blob(m, .0, y, -.25, .10, .15, .05, CHAR, 8, 6)      # (its holes)
-    K, RD = '#17171b', '#c8251c'; limb(m, [(.02, 2.50, -.46), (.03, 2.80, -.47), (.03, 3.06, -.42)], [.07, .135, .085], K, 10); blob(m, .03, 3.15, -.42, .10, .11, .12, RD, 12, 8); limb(m, [(.03, 3.22, -.36), (.03, 3.36, -.30), (.03, 3.40, -.20)], [.06, .04, .008], RD, 6); limb(m, [(.03, 3.15, -.34), (.03, 3.13, -.24)], [.028, .012], '#8f897e', 6); limb(m, [(.02, 2.55, -.44), (.02, 2.26, -.36)], [.06, .03], K, 6)
+    for y, a, l in ((3.3, .4, 2.0), (3.9, 3.4, 2.3), (4.5, 1.9, 1.7), (5.0, 5.0, 1.6), (5.5, 2.9, 1.3), (5.9, .3, 1.1)): limb(m, [(.26, y, 0), (.26 + l * .45 * math.cos(a), y + .22, l * .45 * math.sin(a)), (.26 + l * .8 * math.cos(a + .2), y + .75, l * .8 * math.sin(a + .2)), (.26 + l * math.cos(a), y + 1.5, l * math.sin(a))], [.10, .07, .045, .012], '#a29b8f', 6)
+    for y in (2.35, 2.75, 1.9): blob(m, .02, y, -.18, .08, .13, .05, CHAR, 8, 6)      # (its holes)
+    K, RD = '#17171b', '#c8251c'; limb(m, [(.02, 2.50, -.36), (.03, 2.80, -.40), (.03, 3.06, -.38)], [.07, .135, .085], K, 10); blob(m, .03, 3.15, -.42, .10, .11, .12, RD, 12, 8); limb(m, [(.03, 3.22, -.36), (.03, 3.36, -.30), (.03, 3.40, -.20)], [.06, .04, .008], RD, 6); limb(m, [(.03, 3.15, -.34), (.03, 3.13, -.24)], [.028, .012], '#8f897e', 6); limb(m, [(.02, 2.55, -.44), (.02, 2.26, -.36)], [.06, .03], K, 6)
     for q in (-1, 1): blob(m, .03 + q * .085, 3.17, -.46, .018, .02, .018, '#f2ead0', 6, 5); blob(m, .03 + q * .09, 2.72, -.48, .03, .12, .05, '#efece4' if q > 0 else K, 8, 6)
 
 
@@ -63,4 +63,33 @@ def stones(seed, n):
     return f
 
 
-KIT = {'cs_tronco': log(3, 6.4), 'cs_troncob': log(8, 4.6), 'cs_huemules': huemules, 'cs_carpintero': snag, 'cs_piedra': stones(2, 7), 'cs_piedrab': stones(11, 4)}
+def chimney(m):
+    """All that the great fires left of a settler's house: a stone chimney with its hearth, charred posts, a few beams."""
+    R = np.random.default_rng(6); n = (9, 6, 4)[m.l]
+    for k in range(n): y = 5.6 * k / n; h = 5.6 / n + .02; w = 1.75 - .95 * min(1, max(0, (y - 1.5) / 1.6)); m.box(.04 * math.sin(k * 3), y - (.5 if k == 0 else 0), 0, w, h + (.5 if k == 0 else 0), .95 + .10 * math.sin(k * 5), ('#8a837a', '#7a736b', '#958d82')[k % 3])
+    m.box(0, .10, -.50, .95, .95, .14, '#231f1d'); m.box(0, 1.05, -.52, 1.35, .22, .30, '#6d5f50')
+    for x, z, h, lean in ((-3.1, -2.4, 2.2, .1), (-3.2, 2.2, 1.3, -.15), (2.9, -2.5, .9, .2), (3.0, 2.3, 2.7, -.08), (0, -2.6, .6, 0)): limb(m, [(x, -.5, z), (x + lean * h * .5, h * .5, z), (x + lean * h, h, z + .1)], [.15, .13, .07], CHAR, 7)
+    for a, b in (((-3.1, .22, -2.0), (1.0, .30, -3.2)), ((-1.2, .25, 2.3), (2.9, 1.0, 1.2)), ((-3.6, .2, .4), (-1.3, .32, 2.6))): limb(m, [a, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - .05, (a[2] + b[2]) / 2), b], [.14, .13, .10], CHAR if a[0] < -3.3 else SILVER_D, 7)
+    for k in range((9, 5, 3)[m.l]): a = k * 2.4; blob(m, 1.7 * math.cos(a) + .3, .05, 1.5 * math.sin(a), .30, .2, .25, '#857e74', 7, 5, a, .1, k, .12)
+def sawmill(m):
+    """A settler's sawmill: an open tin roof on poles, a log on the bench, boards stacked to dry with sticks between."""
+    for x in (-3.6, 0, 3.6):
+        for z in (-2.0, 2.0): m.box(x, -.5, z, .22, (3.1 if z < 0 else 3.6) + .5, .22, '#7a6a55')
+    m.roof(-4.3, 4.3, -2.8, 2.8, 3.05, 3.75, '#a9583e'); m.box(0, .62, 0, 6.2, .16, .9, '#8f7a5c'); [m.box(x, -.4, 0, .16, 1.05, .8, '#7a6a55') for x in (-2.6, 0, 2.6)]
+    limb(m, [(-2.4, 1.10, 0), (0, 1.12, .02), (2.5, 1.09, 0)], [.36, .33, .30], '#8d7a62', 11); m.box(.4, .78, -.38, .05, .95, .05, '#6e7378')
+    for s, (x0, z0) in enumerate(((-6.6, .2), (6.7, -.6))):
+        for k in range((7, 4, 2)[m.l]): q = 7 / (7, 4, 2)[m.l]; m.box(x0, -.1 + k * .24 * q, z0, 2.5, .15 * q, 3.9, ('#c9a878', '#b8966a', '#d2b487')[(k + s) % 3])
+    for k in range((8, 5, 3)[m.l]): a = k * .7; limb(m, [(-3 + k * .8, .25 + .42 * (k % 2), 4.3), (-3 + k * .8, .27 + .42 * (k % 2), 6.6), (-3 + k * .8, .25 + .42 * (k % 2), 8.6)], [.27, .25, .22], ('#85745f', '#75654f')[k % 2], 8)
+    blob(m, 2.6, .1, -3.6, 1.5, .75, 1.2, '#d0ac74', 12, 6, .3, .06, 2, .06)
+def windsock(m):
+    """A windsock at the pass, stretched out stiff: red and white, on a pole stayed with wire."""
+    tube(m, (0, -.6, 0), (0, 5.6, 0), .07, .05, '#d8d5cc', 8); P = [(0, 5.4, 0), (.7, 5.42, 0), (1.5, 5.34, .04), (2.3, 5.20, -.03), (3.0, 5.00, .03)]; r = [.38, .35, .30, .25, .20]
+    for k in range(4): limb(m, [P[k], tuple((np.array(P[k]) + P[k + 1]) / 2), P[k + 1]], [r[k], (r[k] + r[k + 1]) / 2, r[k + 1]], ('#d2341f', '#f1ede2')[k % 2], 12)
+    for a in (.4, 2.5, 4.6): tube(m, (0, 3.9, 0), (1.7 * math.cos(a), -.1, 1.7 * math.sin(a)), .012, .012, '#8d9094', 4)
+def snowpoles(m):
+    """Two tall poles that show the ploughs the road's edge, banded red and yellow, a little out of true from the wind."""
+    for x, l in ((-6, .10), (6, .06)):
+        for k in range(6): a, b = k * .48, (k + 1) * .48; tube(m, (x + l * a, a - (.5 if k == 0 else 0), 0), (x + l * b, b, 0), .055, .055, ('#d23a22', '#f0c52e')[k % 2], 7)
+
+
+KIT = {'cs_chimenea': chimney, 'cs_aserradero': sawmill, 'cs_manga': windsock, 'cs_balizas': snowpoles, 'cs_tronco': log(3, 6.4), 'cs_troncob': log(8, 4.6), 'cs_huemules': huemules, 'cs_carpintero': snag, 'cs_piedra': stones(2, 7), 'cs_piedrab': stones(11, 4)}

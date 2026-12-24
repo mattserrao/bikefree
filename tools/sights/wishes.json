@@ -1,6 +1,6 @@
 {
  "castillo": [
-  {"name": "Cerro Castillo", "lat": -46.05156, "lon": -72.0637, "topM": 2626, "wideM": 3000, "wants": 6, "maxDeg": 60}
+  {"name": "Cerro Castillo", "lat": -46.04841, "lon": -72.06759, "topM": 2626, "wideM": 3000, "wants": 6, "maxDeg": 60}
  ],
  "centralpark": [
   {

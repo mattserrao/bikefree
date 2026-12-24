@@ -20,7 +20,7 @@ export class CloudVeil {
       fragmentShader: /* glsl */`${COMMON}
       varying vec3 vP; varying vec2 vQ; varying vec4 vK;
       void main(){ vec2 q = vec2(vQ.x * vK.w, vQ.y); float n = texture2D(uNoise, q * vec2(.13, .15) + vK.yz * 7. - vec2(uTime * .006, 0.)).r * .62 + texture2D(uNoise, q * vec2(.37, .43) + vK.zy * 5. - vec2(uTime * .013, 0.)).g * .38, body = smoothstep(1., .10, length(q)), a = smoothstep(.46, .86, n * .80 + body * .42) * body * vK.x; if (a < .006) discard;
-        vec3 v = normalize(vP - uCam); float through = pow(max(dot(v, uSunDir), 0.), 4.), up = .5 + .5 * q.y; vec3 c = uSunCol * (.035 + .075 * up * n * 1.6 + .03 * through) + uSkyAmb * (.62 + .24 * up); gl_FragColor = vec4(air(c, vP), a * .62); }` });
+        vec3 v = normalize(vP - uCam); float through = pow(max(dot(v, uSunDir), 0.), 4.), up = .5 + .5 * q.y; vec3 c = uSunCol * (.035 + .075 * up * n * 1.6 + .03 * through) + uSkyAmb * (.62 + .24 * up); gl_FragColor = vec4(air(c, vP), a * .56); }` });
     this.mesh = new THREE.Mesh(g, m); this.mesh.name = 'Cloud veil'; this.mesh.frustumCulled = false; this.mesh.renderOrder = 5; this.mesh.castShadow = this.mesh.receiveShadow = false; this.mesh.visible = false; this.mesh.raycast = () => {};
   }
   tick(s) { const k = veilAt(this.q.keys, s); this.u.uAmt.value = k; this.mesh.visible = k > .004; }

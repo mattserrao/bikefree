@@ -11,4 +11,8 @@ def apply(S, api):
         n += 1; a = ('cs_piedra', 'cs_piedrab')[n % 2]; sd = ('left', 'right')[(n * 5 // 3) % 2]
         if m > api['FIN'] - 260 and n % 3: continue
         P.append(put(a, m, sd, 9.5 + (n * 13) % 30, clearM=4, unlessBuilt=5, rot=(n * 47) % 360, scale=round(.7 + .22 * ((n * 3) % 5), 2)))
-    P += [put('cs_huemules', 13935, up(13935), 12.5, clearM=6, rot=200, scale=1.25)]
+    P += [put('cs_huemules', 14524, 'left', 10.8, clearM=6, rot=20, scale=1.4, keep=True)]
+    for b in S['boards']:
+        if b['title'] == 'Huemules': b['atM'] = 14150
+    # what the wind and the snow ask of a road: a windsock, poles for the ploughs
+    P += [put('cs_manga', m, sd, 9, clearM=3, scale=1.25) for m, sd in ((13330, 'left'), (14700, 'right'))] + [put('cs_balizas', m, sd, 5.9, clearM=1, facing='along', rot=90) for k, m in enumerate(range(13100, 15080, 96)) for sd in ('left', 'right') if not (sd == 'right' and (13150 < m < 13720 or 14040 < m < 14520))]

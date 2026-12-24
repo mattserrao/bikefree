@@ -4,7 +4,7 @@ crown(x, y) → (height above the sea, share of the way up, how deep in a gully,
 import math
 import numpy as np
 
-HERE = (-46.05156, -72.06370); K = 6378137 * math.pi / 180; KX = K * math.cos(math.radians(HERE[0])); TOP = 2940; LOW = 1900; DROP, SIZE, WIDE = 470, 1.16, 1.38      # (the shapes below are drawn from LOW to TOP; the whole stands DROP lower, SIZE as high and WIDE as broad, so that its heads stay in the picture from the pass)
+HERE = (-46.04841, -72.06759); K = 6378137 * math.pi / 180; KX = K * math.cos(math.radians(HERE[0])); TOP = 2940; LOW = 1900; DROP, SIZE, WIDE = 470, 1.16, 1.38      # (the shapes below are drawn from LOW to TOP; the whole stands DROP lower, SIZE as high and WIDE as broad, so that its heads stay in the picture from the pass)
 HEAD = LOW - DROP + (TOP - LOW) * SIZE
 xy = lambda la, lo: ((lo - HERE[1]) * KX, (la - HERE[0]) * K)
 latlon = lambda x, y: (HERE[0] + y / K, HERE[1] + x / KX)
@@ -36,8 +36,8 @@ def crown(x, y):
         dx, dy = wx - cx, wy - cy; near = np.hypot(dx, dy) < 900; out = np.full(x.shape, -1e9)
         for e, n, st, br in P: out = np.maximum(out, (e * dx + n * dy - br) * st)
         h = top - np.maximum(out, 0) - .06 * np.minimum(np.hypot(dx, dy), 200); h = np.where(h < 2140, 2140 - (2140 - h) * .42, h); H = np.maximum(H, np.where(near, h, -1e9))      # (sheer above, a steep apron of rock below)
-    gully = .5 + .5 * tri(a * 17 + 1.5 * np.sin(a * 5)); south = np.clip((-np.cos(a) + .35) / .5, 0, 1); wall = 2390 - 240 * (1 - south) - 190 * gully ** 1.5 + 34 * tri(a * 61) - np.maximum(0, r - 1010) * (1.9 - .7 * np.clip((r - 1250) / 300, 0, 1)) - np.maximum(0, 900 - r) * .5
-    q = (wall > H) & (r < 1900); H = np.where(q, wall, H); up = np.clip((H - BASE) / (TOP - BASE), 0, 1); cleft = np.where(q, gully, 0); H = np.where(H > -1e8, LOW - DROP + (H - LOW) * SIZE, H); return H, up, cleft, r
+    gully = .5 + .5 * tri(a * 17 + 1.5 * np.sin(a * 5)); south = np.clip((-np.cos(a) + .35) / .5, 0, 1); wall = 2390 - 240 * (1 - south) - 190 * gully ** 1.5 + 34 * tri(a * 61) - np.maximum(0, r - 1010) * 2.1 - np.maximum(0, 900 - r) * .5
+    q = (wall > H) & (r < 1480); H = np.where(q, wall, H); up = np.clip((H - BASE) / (TOP - BASE), 0, 1); cleft = np.where(q, gully, 0); H = np.where(H > -1e8, LOW - DROP + (H - LOW) * SIZE, H); return H, up, cleft, r
 
 
 def shoulders(x, y, h):
