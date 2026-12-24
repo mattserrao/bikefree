@@ -74,19 +74,19 @@ def roof(m, w, d, y, out, rise, top, far):
             for i in range(n):
                 f0, f1 = -1 + 2 * i / n, -1 + 2 * (i + 1) / n; lift = lambda f, t: .75 * abs(f) ** 4 * (1 - t) ** 2
                 q = lambda f, t: T(f * (A + (U - A) * g(t)), y + h(t) + lift(f, t), -(B + (V_ - B) * g(t))); m.quad(q(f1, t0), q(f0, t0), q(f0, t1), q(f1, t1), TILE if j % 2 else tint(TILE, 1.12), .05, .2)
-        for i in range(n): f0, f1 = -1 + 2 * i / n, -1 + 2 * (i + 1) / n; e = lambda f: .75 * abs(f) ** 4; m.quad(T(f1 * A, y - .32 + e(f1), -B), T(f0 * A, y - .32 + e(f0), -B), T(f0 * A, y + e(f0), -B), T(f1 * A, y + e(f1), -B), '#e8e2d2', .30); m.quad(T(f0 * A, y - .32 + e(f0), -B), T(f1 * A, y - .32 + e(f1), -B), T(f1 * (w / 2 if k % 2 == 0 else d / 2), y - .2, -(d / 2 if k % 2 == 0 else w / 2)), T(f0 * (w / 2 if k % 2 == 0 else d / 2), y - .2, -(d / 2 if k % 2 == 0 else w / 2)), '#cfc6b2', .35)
+        for i in range(n): f0, f1 = -1 + 2 * i / n, -1 + 2 * (i + 1) / n; e = lambda f: .75 * abs(f) ** 4; m.quad(T(f1 * A, y - .32 + e(f1), -B), T(f0 * A, y - .32 + e(f0), -B), T(f0 * A, y + e(f0), -B), T(f1 * A, y + e(f1), -B), '#cdbb9c', .22); m.quad(T(f0 * A, y - .32 + e(f0), -B), T(f1 * A, y - .32 + e(f1), -B), T(f1 * (w / 2 if k % 2 == 0 else d / 2), y - .2, -(d / 2 if k % 2 == 0 else w / 2)), T(f0 * (w / 2 if k % 2 == 0 else d / 2), y - .2, -(d / 2 if k % 2 == 0 else w / 2)), '#cfc6b2', .35)
 def white(m, w, d, y, h, far, lit=.62):
     """a floor: plaster, brighter towards the lamps at its foot, a dark row of slats"""
-    s = 3 if not far else 1; W, D = w / 2, d / 2; Q = [(-W, -D), (-W, D), (W, D), (W, -D)][::-1]
-    for i in range(s): up(m, Q, y + h * i / s, y + h * (i + 1) / s, WALL, lit * (1 - .55 * i / s))
+    s = 7 if not far else 3; W, D = w / 2, d / 2; Q = [(-W, -D), (-W, D), (W, D), (W, -D)][::-1]
+    for i in range(s): t = i / s; up(m, Q, y + h * t, y + h * (i + 1) / s, ('#ffdca6', '#f2d2a4', '#dfc4a0', '#c9b49b', '#b3a596', '#9f9792', '#8d898e')[round(t * 6)], lit * .68 * (1 - .80 * t))      # (warm at its foot, where the lamps are; the shade of the eaves at its top)
     up(m, [(x * 1.004, z * 1.004) for x, z in Q], y, y + h * .16, WOOD)
     for k in range(4):
         a = k * math.pi / 2; ca, sa = round(math.cos(a)), round(math.sin(a)); T = lambda x, h_, z: (x * ca + z * sa, h_, -x * sa + z * ca); A, B = (W, D) if k % 2 == 0 else (D, W); n = max(2, round(A * 2 / 3.4))
         for i in range(n): x = -A + 2 * A * (i + .5) / n; m.quad(T(x + .55, y + h * .42, -B - .03), T(x - .55, y + h * .42, -B - .03), T(x - .55, y + h * .76, -B - .03), T(x + .55, y + h * .76, -B - .03), '#ffcf8a' if (i + k) % 3 else WOOD, .7 if (i + k) % 3 else 0)
         for i in range(n if not far else 0):
-            for o in (-.3, 0, .3): x = -A + 2 * A * (i + .5) / n + o; m.quad(T(x + .07, y + h * .42, -B - .06), T(x - .07, y + h * .42, -B - .06), T(x - .07, y + h * .76, -B - .06), T(x + .07, y + h * .76, -B - .06), WALL, .3)
+            for o in (-.3, 0, .3): x = -A + 2 * A * (i + .5) / n + o; m.quad(T(x + .07, y + h * .42, -B - .06), T(x - .07, y + h * .42, -B - .06), T(x - .07, y + h * .76, -B - .06), T(x + .07, y + h * .76, -B - .06), '#c9b697', .2)
 def gable(m, w, y, h, z, k):      # a small triangular gable on a roof's front
-    ca = 1 if k == 0 else -1; T = lambda x, a, b: (x * ca, a, b * ca); m.add([T(w / 2, y, z), T(-w / 2, y, z), T(0, y + h, z)], [T(0, 0, -1)] * 3, rgb(WALL), [0, 1, 2], .5); m.quad(T(w / 2 + .5, y - .2, z - .35), T(0, y + h + .35, z - .35), T(0, y + h + .6, z + 3), T(w / 2 + .6, y, z + 3), TILE, .05, both=True); m.quad(T(-w / 2 - .5, y - .2, z - .35), T(0, y + h + .35, z - .35), T(0, y + h + .6, z + 3), T(-w / 2 - .6, y, z + 3), TILE2, .05, both=True)
+    ca = 1 if k == 0 else -1; T = lambda x, a, b: (x * ca, a, b * ca); m.add([T(w / 2, y, z), T(-w / 2, y, z), T(0, y + h, z)], [T(0, 0, -1)] * 3, rgb('#d8c4a2'), [0, 1, 2], .30); m.quad(T(w / 2 + .5, y - .2, z - .35), T(0, y + h + .35, z - .35), T(0, y + h + .6, z + 3), T(w / 2 + .6, y, z + 3), TILE, .05, both=True); m.quad(T(-w / 2 - .5, y - .2, z - .35), T(0, y + h + .35, z - .35), T(0, y + h + .6, z + 3), T(-w / 2 - .6, y, z + 3), TILE2, .05, both=True)
 @thing('tk_keep', 1200, 0, [34, '#fff0d2', 1.1])
 def keep(far):
     m = M(2); R = m.R; n, k = (9, 6) if not far else (3, 2); half = lambda t: 11.4 + 3.6 * (1 - t) ** 1.8      # the foot: courses of cut stone, battered

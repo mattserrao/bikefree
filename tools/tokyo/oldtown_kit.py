@@ -298,8 +298,11 @@ def bamboo(k, n, H, lean_=(2.2, 5.4)):
         m = M(200 + k); R = m.R; G1, G2 = '#7d8a4c', '#5d6e3a'
         for i in range(n):
             a = R.uniform(0, 6.28); r = R.uniform(.15, 1.0); p = np.array([math.cos(a) * r, 0, math.sin(a) * r]); h = H * R.uniform(.82, 1.1); lean = np.array([R.uniform(-.5, .5), 0, -R.uniform(*lean_)]); rad = R.uniform(.05, .085); at = lambda t: p + np.array([0, h * t, 0]) * (1 - .13 * t ** 4) + lean * t ** 2.4
-            s = 7 if not far else 3; col = G1 if R.random() < .6 else G2
-            for j in range(s): t0, t1 = j / s, (j + 1) / s; u, v = at(t0), at(t1); d = v - u; g = .17 * max(0, 1 - t0 * 1.6) + .035; q = len(m.K); m.rod(u, v, rad * (1 - .75 * t0), rad * (1 - .75 * t1), 5 if not far else 3, tint(col, 1.05 - .2 * t0)); m.K[q:] = [(round(255 * g), b, c, e) for _, b, c, e in m.K[q:]]
+            col = G1 if R.random() < .6 else G2
+            T_ = np.array([0, .05, .11, .18, .27, .38, .52, .7, 1]) if not far else np.array([0, .16, .5, 1]); lamp = lambda t: max(0, 1 - t / .34) ** 1.5; tone = lambda t: rgb(tint(col, 1.05 - .2 * t)) * (1 - .62 * lamp(t)) + rgb('#c4a865') * .62 * lamp(t)
+            for t0, t1 in zip(T_, T_[1:]):      # (the ground lamps' light runs out evenly up the stem)
+                q, N_ = len(m.K), 5 if not far else 3; m.rod(at(t0), at(t1), rad * (1 - .75 * t0), rad * (1 - .75 * t1), N_, col)
+                for e in range(N_ * 2): t = t0 if e < N_ else t1; m.C[q + e] = tone(t); m.K[q + e] = (round(255 * (.035 + .27 * lamp(t))), 0, 0, 0)
             if not far:
                 for y in np.arange(.7, 4.2, .8): t = y / h; c = at(t); m.lathe(*c, [(rad * 1.0, -.03), (rad * 1.18, 0), (rad * 1.0, .03)], 5, '#aeb184', .12)
             nl = 22 if not far else 10
@@ -311,6 +314,25 @@ def bamboo(k, n, H, lean_=(2.2, 5.4)):
     return f
 for k, (n, H) in enumerate(((4, 14.0), (4, 12.4), (5, 15.2))): thing(f'ot_take{k}', 300, 0)(bamboo(k, n, H))
 for k, (n, H) in enumerate(((3, 14.6), (3, 13.4)), 3): thing(f'ot_take{k}', 300, 0)(bamboo(k, n, H, (6.2, 8.8)))      # (at the road's edge: bent right over it)
+@thing('ot_moss', 150, 0)
+def moss(far):      # the grove's floor, 5.4 m across: moss and dry leaves over the ground, ferns and shoots
+    m = M(240); R = m.R; n = 9 if not far else 4; g = np.linspace(-2.7, 2.7, n + 1); H = {(i, j): (.10 + .16 * R.random()) * (0 if i in (0, n) or j in (0, n) else 1) + .05 for i in range(n + 1) for j in range(n + 1)}
+    for i in range(n):
+        for j in range(n): c = tint(['#4a5a2c', '#5a5a30', '#6b5a34', '#3f5228'][R.integers(4)], .8 + .4 * R.random()); m.quad((g[i], H[i, j + 1], g[j + 1]), (g[i + 1], H[i + 1, j + 1], g[j + 1]), (g[i + 1], H[i + 1, j], g[j]), (g[i], H[i, j], g[j]), c, .05)
+    if far: return m
+    for _ in range(46): x, z, a = R.uniform(-2.5, 2.5), R.uniform(-2.5, 2.5), R.uniform(0, 6.28); c, s = math.cos(a) * .13, math.sin(a) * .13; y = .27; m.quad((x - c, y, z - s), (x - s * .3, y + .03, z + c * .3), (x + c, y, z + s), (x + s * .3, y + .02, z - c * .3), ['#b59a52', '#9a7a3c', '#7f8a44'][R.integers(3)], .10, both=True)
+    for _ in range(5):
+        x, z = R.uniform(-2.2, 2.2), R.uniform(-2.2, 2.2)
+        for k in range(8): a = k * .785 + R.uniform(-.2, .2); c, s = math.cos(a), math.sin(a); m.add([(x, .15, z), (x + c * .34 - s * .07, .5, z + s * .34 + c * .07), (x + c * .66, .34, z + s * .66), (x + c * .34 + s * .07, .5, z + s * .34 - c * .07)], [(0, 1, 0)] * 4, rgb(tint('#4f7a38', .8 + .4 * R.random())), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2], .07)
+    return m
+@thing('ot_thicket', 330, 0)
+def thicket(far):      # the grove's back: stems close together, leaves from the ground up, nothing to be seen through it
+    m = M(241); R = m.R
+    for i in range(15 if not far else 7): x, z = R.uniform(-3, 3), R.uniform(-.9, .9); h = R.uniform(9, 13); m.rod((x, 0, z), (x + R.uniform(-.6, .6), h, z + R.uniform(-.5, .5)), .07, .03, 4 if not far else 3, tint('#4e5e30', .8 + .5 * R.random()))
+    for i in range(230 if not far else 60):
+        x, y, z = R.uniform(-3.3, 3.3), 12.5 * R.random() ** 1.05, R.uniform(-1.1, 1.1); a = R.uniform(0, 6.28); L = (1.0 if not far else 1.9) * R.uniform(.8, 1.4); c, s = math.cos(a) * L, math.sin(a) * L * .5; w = L * .2; n = np.array([0, .5, -.8])
+        m.add([(x - c * .5, y, z - s * .5), (x - s * .2, y + w, z), (x + c * .5, y - .3 * L, z + s * .5), (x + s * .2, y - w, z)], [n] * 4, rgb(tint(['#3c5a2a', '#4c6c32', '#2f4a24'][R.integers(3)], .75 + .5 * R.random())), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2], .035 + .05 * max(0, 1 - y / 5))
+    return m
 @thing('ot_spot', 160, 0, [9, '#ffd792', .95, .3])
 def spot(far):      # a lamp in the ground, looking up the stems
     m = M(220); m.lathe(0, 0, 0, [(.2, 0), (.18, .16), (.12, .2)], 8, '#2a2c28'); m.lathe(0, .2, 0, [(.12, 0), (.001, .01)], 8, '#fff0c4', 1); return m

@@ -11,10 +11,10 @@ def spot(m, right=0, along=0): return M.ll(*M.off(m, right, along))
 
 
 def dress(S):
-    from . import life, light, oldtown, road, sights, squares
+    from . import after, life, light, oldtown, road, sights, squares
     api = dict(END=7470, z=lambda a, b, **o: {'fromM': a, 'toM': b, **o}, it=lambda asset, m, sd='right', **o: {'asset': asset, 'atM': m, 'side': sd, **o})
     oldtown.lay(S)
-    for part in (road, light, sights, squares, life, oldtown): part.apply(S, api)
+    for part in (road, light, sights, squares, life, oldtown, after): part.apply(S, api)
     light.weight(S, api)
     if '-v' in __import__('sys').argv: print(api.get('squares'), api.get('old'))
     return S

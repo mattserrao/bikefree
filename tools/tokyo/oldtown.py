@@ -71,7 +71,7 @@ def apply(S, api):
             else: return True
         return False
     def clear(q, near=EDGE): return all(abs(M.find(*v)[1]) > near - .12 for v in [*q, (q[0] + q[1]) / 2, (q[2] + q[3]) / 2, (q[1] + q[2]) / 2, (q[3] + q[0]) / 2])
-    boxes.append([PAGODA + U * a + np.array([-U[1], U[0]]) * b for a, b in ((-34, -15), (14, -15), (14, 15), (-34, 15))])
+    boxes.append([PAGODA + U * a + np.array([-U[1], U[0]]) * b for a, b in ((-40, -17), (16, -17), (16, 17), (-40, 17))])
     order = ['ot_h3', 'ot_h1', 'ot_h0', 'ot_h6', 'ot_h2', 'ot_h7', 'ot_h4', 'ot_h5', 'ot_h1', 'ot_h3', 'ot_h6', 'ot_h0', 'ot_h7', 'ot_h2', 'ot_h5', 'ot_h4']; stalls = []
     def house(a, p, f, m): q = rect(p, f, W[a] + .12, 6.4); boxes.append(q); at(a, p, f, paint=CLOTH[R.randrange(9)]); n['house'] += 1
     for sd in (-1, 1):
@@ -131,7 +131,7 @@ def apply(S, api):
     m, w = M.find(*PAGODA)[:2]; spot = lambda p, r, k, col='#ffcf98': (lambda f: CB['lightSpots'].append({'atM': round(float(f[0]), 1), 'side': 'left' if f[1] < 0 else 'right', 'lat': round(abs(float(f[1])), 1), 'r': r, 'p': k, 'color': col}))(M.find(*p)[:2])
     for e in (-26, -12): spot(PAGODA + U * e, 26, .6)
     spot(PAGODA, 34, .6); spot(c, 26, .75, '#ffb98a')
-    S['skyLanterns'] = {'fromM': 1700, 'toM': 2180, 'count': 760, 'areas': [{'x': round(float((PAGODA + U * 26)[0]), 1), 'z': round(float((PAGODA + U * 26)[1]), 1), 'r': 52}, {'x': round(float(c[0]), 1), 'z': round(float(c[1]), 1), 'r': 16}], 'y': round(float(M.y(2060)), 1), 'highM': 135, 'mps': 3.0, 'size': 1.15}
+    S['skyLanterns'] = {'fromM': 1470, 'toM': 2150, 'count': 1300, 'areas': [*({'x': round(float(q[0]), 1), 'z': round(float(q[1]), 1), 'r': 13} for q in (M.off(m_, l_) for m_, l_ in ((1935, -24), (1945, 24), (1990, -24), (2010, 24)))), {'x': round(float((PAGODA + U * 26)[0]), 1), 'z': round(float((PAGODA + U * 26)[1]), 1), 'r': 52}, {'x': round(float(c[0]), 1), 'z': round(float(c[1]), 1), 'r': 16}], 'y': round(float(M.y(2060)), 1), 'highM': 135, 'mps': 2.6, 'size': 1.25, 'wind': [round(float(U[0] * -.5), 2), round(float(U[1] * -.5), 2)]}
     # ---- the bamboo: four rows a side, their heads together over the road; lamps in the ground
     for sd in (-1, 1):
         for row, (l, step) in enumerate(((1.3, 3.1), (3.2, 3.6), (5.6, 4.4), (8.6, 5.6))):

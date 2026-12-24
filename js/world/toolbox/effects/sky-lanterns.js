@@ -47,7 +47,7 @@ export class SkyLanterns {
   /** s: where the rider is (m). They begin as he passes fromM (a jump into the stretch finds them on their way), and the last leave as he passes toM. */
   tick(dt, s) {
     const { fromM: a, toM: b, highM = 120, mps = 2.2 } = this.cfg, U = this.u, rise = highM / mps, on = Number.isFinite(s) && s >= a && s <= b;
-    if (on && !this.on) { this.on = true; U.uOff.value = 1e6; if (!this.mesh.visible) U.uT.value = Math.min(rise * .9, Math.max(0, (s - a) / 9)); this.mesh.visible = true; }
+    if (on && !this.on) { this.on = true; U.uOff.value = 1e6; if (!this.mesh.visible) U.uT.value = Math.min(rise * .9, rise * .55 + Math.max(0, (s - a) / 9)); this.mesh.visible = true; }
     if (!on && this.on) { this.on = false; U.uOff.value = U.uT.value; }
     if (!this.mesh.visible) return; U.uT.value += Math.min(.1, dt || 0); if (!this.on && U.uT.value > U.uOff.value + rise) this.mesh.visible = false;
   }
