@@ -89,7 +89,7 @@ def height(m):
 def write():
     """the road into routes/catalog.json, as text: nothing else in that file is touched"""
     f = os.path.join(ROOT, 'routes/catalog.json'); T = open(f).read(); pts = L[::3] if np.hypot(*(L[-1] - L[::3][-1])) < 1 else np.r_[L[::3], L[-1:]]; K = 6371008.8 / R      # (the road file counts its metres on the smaller earth)
-    e = {'id': 'venice', 'name': 'Venice and Burano', 'park': 'Grand Canal \u2192 St Mark\u2019s \u2192 the lagoon \u2192 Burano \u2192 St Mark\u2019s Square, Venice, Italy', 'file': 'routes/parks/venice.gpx', 'outAndBack': False, 'oneWay': True, 'expectedKm': [14, 17],
+    e = {'id': 'venice', 'name': 'Venice and Burano', 'park': 'Grand Canal \u2192 St Mark\u2019s \u2192 the lagoon \u2192 Burano \u2192 St Mark\u2019s Square, Venice, Italy', 'file': 'routes/parks/venice.gpx', 'outAndBack': False, 'oneWay': True, 'expectedKm': [14, 17], 'eleSmoothM': 14,
          'routing': {'profile': 'fastbike', 'expect_km': [14, 17], 'keepLoops': True, 'waypoints': [[round(v, 6) for v in ll(*L[0])], [round(v, 6) for v in ll(*L[-1])]], 'profile_opts': {}, 'jogDeg': 90, 'pois': {}, 'legs': [{'by': 'line', 'waypoints': [[round(v, 6) for v in ll(*p)] for p in pts]}],
                      'ele_line': [[i * 10, round(height(i * 10 / K), 2)] for i in range(int(END * K / 10) + 2)]}, 'scene': 'routes/scenes/venice.json'}
     t = '  ' + json.dumps(e, separators=(',', ':'), ensure_ascii=False); T = '\n'.join(q for q in T.split('\n') if not q.startswith('  {"id":"venice"')); k = T.index('"id": "ghisallo"'); n = T.index('\n  },\n', k) + 6; open(f, 'w').write(T[:n] + t + ',\n' + T[n:]); json.load(open(f)); print('written', len(t) // 1024, 'KB')

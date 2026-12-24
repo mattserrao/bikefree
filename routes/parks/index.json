@@ -848,15 +848,16 @@
     "name": "Venice and Burano",
     "park": "Grand Canal → St Mark’s → the lagoon → Burano → St Mark’s Square, Venice, Italy",
     "km": 15.5,
-    "climbM": 22,
+    "climbM": 49,
     "file": "routes/parks/venice.gpx",
     "oneWay": true,
+    "eleSmoothM": 14,
     "stats": {
       "total": 31060,
-      "ascent": 44.537503365669,
+      "ascent": 98.25407453750238,
       "turnS": 15530,
       "oneWay": {
-        "ascent": 22.268751682834502
+        "ascent": 49.12703726875125
       },
       "stageRoute": true
     },

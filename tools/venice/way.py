@@ -7,3 +7,7 @@ _g = open(os.path.join(plan.ROOT, 'routes/parks/venice.gpx')).read(); LL = np.ar
 XY = np.array([plan.xy(a, b) for a, b in LL]); D = np.r_[0, np.cumsum(np.hypot(*np.diff(XY, axis=0).T))] * RIDE; END = float(D[-1])
 m = lambda p: round(float(p) * RIDE, 1)      # plan metres → the ride's
 ll = lambda x, y: [round(v, 7) for v in plan.ll(x, y)]
+LA0, LO0 = (LL[:, 0].min() + LL[:, 0].max()) / 2, (LL[:, 1].min() + LL[:, 1].max()) / 2; _k = plan.R * math.pi / 180; _kx = _k * math.cos(math.radians(LA0))
+def scene_xz(x, y):
+    """a place of the plan in the scene's own metres: east, south of the middle of the route"""
+    a, o = plan.ll(x, y); return round((o - LO0) * _kx, 2), round(-(a - LA0) * _k, 2)

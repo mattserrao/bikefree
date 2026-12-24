@@ -5,18 +5,22 @@ from italy_scenes import FINISH_VIEW
 
 def dress(S):
     END = round(way.END, 1); FIN = END - 60; m = way.m
-    for k in ('osm', 'places', 'placesFile', 'farLand', 'cables', 'buildings', 'verge', 'mountainRoad', 'scrub'): S.pop(k, None)
-    S['terrain'] = 'real-mountain'; S['sea'] = {}; S['terrainBuild'] = {'own': 'tools/venice/ground.py'}; S['kits'] = []
-    S['groundMesh'] = {'fineCells': 32, 'easeM': [4.5, 8]}; S['roadAlign'] = {'turns': {'minRadiusM': 11, 'maxShiftM': 3, 'marginM': 25}}; S['switchbacks'] = False; S['reflectorPosts'] = False
+    for k in ('osm', 'farLand', 'cables', 'buildings', 'verge', 'mountainRoad', 'scrub'): S.pop(k, None)
+    S['terrain'] = 'real-mountain'; S['sea'] = True; S['terrainBuild'] = {}; S['kits'] = []; S['places'] = {'buildingsM': 400, 'liftsM': 0, 'powerM': 0, 'landcoverCellM': 20, 'streets': True, 'trimM': 5}
+    S['groundMesh'] = {'fineCells': 32, 'easeM': [3.0, 4.6]}; S['roadAlign'] = {'turns': {'minRadiusM': 11, 'maxShiftM': 3, 'marginM': 25}}; S['switchbacks'] = False; S['reflectorPosts'] = False
     S['bridges'] = [{'fromM': m(b['m'] - plan.reach(b) + 2), 'toM': m(b['m'] + plan.reach(b) - 2), 'name': b['name'], 'creek': 'canal', 'style': 'placed', 'halfM': 5} for b in plan.BR]
+    S['vegetation'].update(forestDensity=0, vergeDensity=0, coverBoost=0); S['vegetation'].get('zones', {}).update(bands=[], town={}); S.pop('suite', None)
     S['lighting'] = {'baked': 'morning', 'sun': {'elev': 16, 'az': 72}, 'windowM': 5000, 'tune': {'elev': 16, 'az': 72, 'top': '#4a7fc0', 'horizon': '#f3d9b8', 'sun': '#ffe0b4', 'hemiSky': '#e8edf0', 'hemiGround': '#a8a090', 'hemiI': 1.4, 'sunI': 2.2, 'exposure': 1.08}}; S['timeOfDay'] = 'morning'
-    S['road'] = {'markings': 'fr', 'surface': 'fresh', 'one': 1, 'summer': 1, 'wear': .9, 'zones': [{'fromM': 0, 'toM': END, 'surface': 'fresh', 'tone': 1.1, 'warm': 0, 'edges': False, 'centre': 0}]}
+    from . import land
+    stone = lambda a, b, tone=1.0: {'fromM': round(a, 1), 'toM': round(b, 1), 'surface': 'cobble', 'tone': tone, 'warm': 0, 'edges': False, 'centre': 0}; L = [(0, m(land.LEAVE)), (m(land.G0), m(land.G1)), (m(land.GI + 60), m(land.H_GI - 60)), (m(land.H1), m(land.H0)), (m(land.BACK), END)]
+    S['road'] = {'markings': 'fr', 'surface': 'fresh', 'one': 1, 'summer': 1, 'wear': 1.25, 'sett': [.62, .40], 'damp': [[0, .8], [3000, .66], [5400, .4], [8300, .12], [END, .04]], 'zones': [{'fromM': 0, 'toM': END, 'surface': 'fresh', 'tone': 1.25, 'warm': 0, 'edges': False, 'centre': 0}] + [stone(a, b, 1.12) for a, b in L]}
     S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'openEnd': 1, 'asphalt': '#8a8680', 'walk': '#b9b0a0', 'kerb': '#d8d0c0', 'stone': '#b9b0a0', 'junctions': [], 'crossings': [], 'streets': [], 'stretches': [{'fromM': 0, 'toM': END, 'left': 3.6, 'right': 3.6, 'walkL': 4.4, 'walkR': 4.4, 'beyond': 'none'}]}
+    S['paving'] = [{'fromM': 0, 'toM': END, 'reachM': 30, 'color': '#b3a892', 'pattern': 'plain', 'cellM': 5, 'mesh': False}]
     S['cityBlocks'] = {'dusk': .3, 'streetLight': 1, 'live': True, 'zones': [], 'areas': []}; S['streetFurniture'] = False
     S['finishView'] = {**FINISH_VIEW}; S['preview'] = {'positionM': 3600, 'camera': 'chase'}
     api = dict(END=END, FIN=FIN, m=m)
     import importlib
-    for part in ('road', 'city', 'life', 'light'):
+    for part in ('road', 'city', 'life'):
         try: q = importlib.import_module(f'venice.{part}')
         except ModuleNotFoundError as e:
             if part in str(e): continue
