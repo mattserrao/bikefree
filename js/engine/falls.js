@@ -1,5 +1,5 @@
 // Moving water and steam for the engine: waterfalls that stand before a rock model, and steam from the ground (22 Dec 2026).
-// A route's ENGINE_ROUTES entry: falls: [{ kind: 'skogafoss' | 'dynjandi' | 'ramboda', atM, side (metres off the road, − left), scale, faceM (the metre of the road it looks towards: its own) }], steam: [{ atM, side, h, w }].
+// A route's ENGINE_ROUTES entry: falls: [{ kind: 'skogafoss' | 'dynjandi' | 'ramboda', atM, side (metres off the road, − left), scale, faceM (the metre of the road it looks towards: its own), y (its foot, m above the sea: the ground's), spray (1; less for a small one close to the road) }], steam: [{ atM, side, h, w }].
 // The Classic world has its own piece for each (models/nextregions/island.json: il_skogafoss, il_dynjandi; tea.json: te_falls for ramboda; rock and still white water in one): place it in the scene
 // at the same atM and lateralM, facing the road. A route with falls leaves those pieces out here (world.js) and draws the rock from the engine's own stone and moss.
 import * as THREE from '../../vendor/three.js';
@@ -75,7 +75,7 @@ export function makeFalls(falls, steam, rnd, U, TINT) {
     const O = FALLS[f.kind]; if (!O) continue; const N = 14, top = O.at(-1)[0], P = [], UV = [], F = [], I = [];
     O.forEach(([h, out, half], j) => { for (let i = 0; i <= N; i++) { const u = i / N; P.push((u - .5) * 2 * half, h, -(out + .55)); UV.push(u, h / top); F.push(u, top - h + (top - h) * .001 * i, (u - .5) * 2 * half); if (i && j) { const a = j * (N + 1) + i; I.push(a - N - 2, a - N - 1, a, a - N - 2, a, a - 1); } } });
     const g = new THREE.Group(); g.position.set(f.x, f.y, f.z); g.rotation.y = f.turn; g.scale.setScalar(f.scale || 1); rock ||= rockMat(U, TINT); { const c = new THREE.Mesh(headland(f.kind, rnd), rock); c.name = 'Engine falls rock'; c.castShadow = c.receiveShadow = true; g.add(c); } water ||= shader(VERT, WATER); mist ||= shader(PUFF, MIST('.90, .94, .96', .30));
-    const m = new THREE.Mesh(geo(P, UV, F, null, I), water); m.name = 'Engine falls water'; m.renderOrder = 3; g.add(m); const [, out, half] = O[0], s = new THREE.Mesh(puffs([{ x: 0, y: 1, z: -(out + 3), w: half * 2, d: 7, r: top * .13, rise: top * .26, rate: .10, n: 34 }], rnd), mist); s.name = 'Engine falls spray'; s.renderOrder = 4; g.add(s); G.add(g);
+    const m = new THREE.Mesh(geo(P, UV, F, null, I), water); m.name = 'Engine falls water'; m.renderOrder = 3; g.add(m); const [, out, half] = O[0], s = new THREE.Mesh(puffs([{ x: 0, y: 1, z: -(out + 3), w: half * 2, d: 7, r: top * .13, rise: top * .26, rate: .10, n: Math.round(34 * (f.spray ?? 1)) }], rnd), mist); s.name = 'Engine falls spray'; s.renderOrder = 4; g.add(s); G.add(g);
   }
   if (steam?.length) { const m = new THREE.Mesh(puffs(steam.map((o) => ({ x: o.x, y: o.y + .3, z: o.z, w: o.w || 1, d: o.w || 1, r: (o.h || 14) * .16, rise: o.h || 14, rate: .13, n: 14 })), rnd), shader(PUFF, MIST('.93, .94, .95', .62))); m.name = 'Engine steam'; m.renderOrder = 4; m.frustumCulled = true; G.add(m); }
   return G;

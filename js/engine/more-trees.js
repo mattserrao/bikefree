@@ -3,6 +3,7 @@
 // at all, so a new kind goes here: its row in KINDS, and a form if none of trees.js fits. Joined to the engine by one line in
 // species.js and three in trees.js. Look at them: node tools/showcase/rshoot.mjs bigsur --line "t.jpg::redwood,saguaro::{}"
 import * as THREE from '../../vendor/three.js';
+import { GUM_KINDS, GUM_FORMS, GUM_BARK, GUM_CROWNS } from './gum-trees.js';
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = v3(0, 1, 0), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), GOLD = 2.39996;
 
@@ -126,3 +127,4 @@ export const FORMS = {
     const n = detail === 1 ? 9 : 17; for (let k = 0; k < n; k++) { const a = k * GOLD, e = Math.sqrt((k + .4) / n), h = H * (.80 + .24 * r()), w = R * e, L = Array.from({ length: 6 }, (_, i) => { const t = i / 5; return v3(Math.cos(a + t * .3) * w * t ** .8, h * t * (1 - .10 * e * t) - (i ? 0 : .15), Math.sin(a + t * .3) * w * t ** .8); }); g.tube(L, [.045, .040, .034, .028, .020, .010], detail ? 3 : 5, .8, 0, H); for (let j = 0, m = detail === 1 ? 4 : 10; j < m; j++) { const t = .18 + .78 * (j + r()) / m, o = v3(r() - .5, .6, r() - .5).normalize(); g.card(along(L, t), v3(Math.cos(j * 2 + a), .1, Math.sin(j * 2 + a)), .19 * (detail === 1 ? 1.7 : 1), 1.57, SPRAY.small, o, .75, r(), H, .6); } }
   },
 };
+Object.assign(KINDS, GUM_KINDS); Object.assign(FORMS, GUM_FORMS); Object.assign(BARK_MORE, GUM_BARK); Object.assign(CROWNS_MORE, GUM_CROWNS);   // (Australia's mountain trees, by name only: gum-trees.js)
