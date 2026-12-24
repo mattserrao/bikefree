@@ -1,4 +1,5 @@
 import * as THREE from '../../vendor/three.js';
+import { planBraids, braidClearings } from './toolbox/landscape/braid-plan.js';
 import { randomSequence, smoothstep, vhash, vnoise } from './toolbox/core/random.js';
 import { makeTreeCards } from './toolbox/vegetation/tree-cards.js';
 import { loadSceneryAssets } from './toolbox/packs/blender-kits.js';
@@ -176,6 +177,7 @@ export class StylizedTerrain {
     this.forestLayout = this.config.vegetation?.layout === 'forest-edge';
     // real buildings from the map (toolbox/structures/footprints.js): planned now so the trees keep clear of them
     this.footprintPlan = this.landscape.real && this.config.places?.buildings ? planFootprints(this.config, this.proj, routeIndex) : null;
+    if (!this.footprintPlan && this.config.braids && this.landscape.real) this.footprintPlan = { buildings: [], clearings: [] };      // [denali treatment] (a road without houses still has its clearings)
     // [ascenso polish, 12 Dec] a route kit's placed models (landmarks, stands, race furniture; scene "place"): where they
     // go, now — their clearM takes the map's buildings out, and the trees keep clear of them
     this._routePlace = this.config.kits?.length && this.config.place?.length && !this.config.city
@@ -204,6 +206,7 @@ export class StylizedTerrain {
       this.footprintPlan.buildings = this.footprintPlan.buildings.filter((b) => !cut.some((q) => Math.hypot(b.x - q.x, b.z - q.z) < q.clearM + b.r * .5));
       for (const q of this._routePlace) this.footprintPlan.clearings.push({ x: q.x, z: q.z, r: q.clearM || 4 });
     }
+    if (this.footprintPlan && this.config.braids) this.footprintPlan.clearings.push(...braidClearings(planBraids(this.config.braids, (la, lo) => this.proj.toLocal(la, lo), 12)));      // [denali treatment] (no trees on a river's gravel)
     // [italy, 15 Dec] places.trimM (an old town's lanes): the crowd stands anywhere outside the walls themselves — the trees' clearings
     // are circles round each house, and a palace's circle covers the square in front of it
     if (this.footprintPlan && this.config.places.trimM) {
@@ -542,6 +545,8 @@ export class StylizedTerrain {
       if (this.config.gorgeRiver) yield { wait: import('./toolbox/landscape/gorge-river.js').then((x) => { const R = new x.GorgeRiver(this.group, this.config.gorgeRiver, { heightAt: (a, b) => this.landscape.heightAt(a, b), toLocal: (a, b) => this.proj.toLocal(a, b), uTime: this.uniforms.uTime, low: this.qualityKey === 'low' }); (this.lineside ||= []).push(R); this.laidGround = [...(this.laidGround || []), ...R.laid]; }) };      // [chicamocha treatment]
       // [atlantic treatment, 23 Dec 2026] boats in the swell, orcas, a lighthouse's lamp (toolbox/effects/afloat.js)
       if (this.config.afloat?.length && this.landscape.frameAt) { let X = null; yield { wait: import('./toolbox/effects/afloat.js').then((x) => { X = x; }) }; this.afloat = new X.Afloat(this.group, this.config.afloat, { frameAt: (s) => this.landscape.frameAt(s), kits: this.routeKits, toLocal: (la, lo) => this.proj.toLocal(la, lo), low: this.qualityKey === 'low' }); }
+      if (this.config.braids && this.config.braidSheet !== false) yield { wait: import('./toolbox/landscape/braid-sheet.js').then((x) => { (this.lineside ||= []).push(new x.BraidSheet(this.group, planBraids(this.config.braids, (la, lo) => this.proj.toLocal(la, lo), this.qualityKey === 'low' ? 7 : 5), { heightAt: (a, b) => this.landscape.heightAt(a, b), colors: this.config.braids[0].colors })); }) };      // [denali treatment] (the engine draws them in its own ground)
+      if (this.config.herdCrossing && this.landscape.frameAt) yield { wait: import('./toolbox/life/herd-crossing.js').then((x) => { (this.lineside ||= []).push(new x.HerdCrossing(this.group, this.config.herdCrossing, { frameAt: (s) => this.landscape.frameAt(s), heightAt: (a, b) => this.landscape.heightAt(a, b), low: this.qualityKey === 'low', land: () => this.drawnLand })); }) };      // [denali treatment]
       if (CB?.trains) { let m = null; yield { wait: import('./toolbox/city/tokyo-landmarks.js').then((x) => { m = x; }) }; this.trains = new m.Trains(this.group, this.routeKits, CB.trains, (la, lo) => this.proj.toLocal(la, lo)); }
       this.group.add(this.placed.group);
       // [people v2] and who stands at them (their places were in the models: life/scene-people.js)
@@ -690,7 +695,7 @@ export class StylizedTerrain {
       const doc = await loadSegmentsFile(id);
       if (!doc?.segments?.length || this.disposed || !this.landscape.frameAt) return;
       const rd = this.config.raceDay, skipM = rd ? [...(rd.kom || []).map((k) => k.atM), rd.finishM ?? (this.route.turnS || this.route.total) - 40] : []; skipM.push(...(this.config.noGantryM || []));
-      this.segmentArches = new SceneSegmentArches(this.group, this.landscape, doc, { skipM, acrossM: this._across });
+      this.segmentArches = new SceneSegmentArches(this.group, this.landscape, doc, { skipM, acrossM: this._across, skipStartM: this.config.noStartGantryM || [] });
     }).catch(() => {});
   }
 
