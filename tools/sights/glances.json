@@ -850,6 +850,21 @@
    "easeM": 90
   }
  ],
+ "silverton": [
+  {
+   "name": "The Mundi Mundi plain",
+   "fromM": 29540,
+   "toM": 29860,
+   "lat": -31.849,
+   "lon": 141.19104,
+   "topM": 175,
+   "maxDeg": 34,
+   "backM": 5,
+   "clearM": 300,
+   "wideDeg": 9,
+   "easeM": 80
+  }
+ ],
  "songkul": [
   {
    "name": "The Moldo-Ashuu wall",

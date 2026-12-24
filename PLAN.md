@@ -4149,6 +4149,16 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.58.0 — Silverton, the Pittsburgh treatment (branch `treat-silverton-test`, 23 Dec)
+Fifth route of the list. One session, no subagents. Scripts: `tools/silverton/` (ground, kit, town, plain, edge), models `models/silverton/`.
+- [x] Sunset from the first metre (the owner's choice), on phones too
+- [x] A true edge at Mundi Mundi: the scarp made deeper, two headlands, a dry river over the plain; a first sight of it at km 29.7
+- [x] Low veranda street in Broken Hill, Silverton in stone and iron with its hotel and church at the road; between them sandstone figures, a dry creek, the old mine, a sheep station, a second creek and the turbines nearer
+- [x] The set piece: a steam train that waits, keeps the rider's pace (km 18.2–23.3) and turns away; galahs that go up as the rider comes
+- [x] Toolbox, off unless a scene asks: `linesideTrain`, `dryCreeks` (also dirt tracks), `groundFlocks`
+- [ ] Left: Broken Hill's houses change little for 3 km (km 0.75–3.8), a plain red slope at km 1.3, km 2.05 at the limit of 300 draws. Never checked: real frame rate, motion, a real phone
+- [ ] Shared fault found: the `visitors` setting shows nobody (walking people are off for the whole game)
+
 ## v1.57.0 — Falls Creek, the Pittsburgh treatment (branch `treat-falls-test`, 23 Dec)
 
 - The forest in acts: open candlebarks, a gully of tree ferns, pale ash, the grey trees of an old fire, snow gums. New trees in `js/engine/gum-trees.js`, by name only.
