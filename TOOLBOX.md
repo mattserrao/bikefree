@@ -330,6 +330,8 @@ js/world/toolbox/
 | `materials/glsl-noise.js` | (used by shaders) | `NOISE_GLSL` (the sky's h21 / vn / fbm) and `HASH_GLSL` (hw21, hw31, hw22, vn2, vn3): the one copy of GLSL hashes and value noise. |
 | `materials/night-glow.js` | (used by kits) | `withNightGlow` / `nightGlowShader`: the after-dark emissive glow on a lit material. |
 | `effects/swell-bursts.js` | `swellBursts` | [Twelve Apostles, 23 Dec 2026] White water thrown up where a heavy swell meets sea stacks, a reef or a blowhole; small, a whale's breath. One draw for all, moved on the graphics card. Leave out `y` and it starts from the ground there. Each needs `everyS` longer than 2·√(2·highM / 7.5) + 0.6 s, so that it is down before the next. |
+| `effects/swell-bursts.js` `form: "shatter"` | `swellBursts` | [Atlantic Road, 23 Dec 2026] The same bursts as water torn by a gale: threads with holes in them and flung beads, not soft puffs. On one of the list it holds for all. Twice the puffs at half the size; phases a little apart make one sea run along a bridge |
+| `effects/afloat.js` | `afloat` | [Atlantic Road, 23 Dec 2026] What lives on a rough sea: boats that climb the swell (`kind: "boat"`), backs and fins that surface and go under (`"surface"`), a lighthouse's turning lamp (`"lamp"`). One draw a thing, only near the rider. Models come from the scene's own `kits` |
 | `tools/sea_slope.py` (Python) | (changes the baked ground) | [Twelve Apostles, 23 Dec 2026] The land between a cliff-top road and the sea falls away, so the water shows; the coastline and the road stay. Also rock shelves under sea stacks, on which the engine's own surf breaks, and a tidal river along its mapped line. `Way(id)`: metres along and beside a route ↔ lat, lon, with the engine's earth radius. Pattern: `tools/apostles/ground.py` |
 
 ### Packs: regional models (`"packs"`)
@@ -376,6 +378,7 @@ js/world/toolbox/
 
 | `vegetation/forest.js` `zones.crowns`, `zones.town`, `zones.swap` | [ascenso polish] `crowns: { species: [crown radius, crown base] }` keeps a tree its crown's radius + 1.5 m clear of the road (unless its crown starts 5.5 m up) and stops it leaning in; `town`: the species mix on built-up land cover (a few flowering trees there only); `swap: { kitName: packName }` replaces the generic mountain scatter's Rockies plants. `npm run qc:trees` lists crowns over the road. |
 | `js/engine/gum-trees.js` | Australia's mountain trees for the engine: `paleash`, `poleash`, `ghostash` (dead after a fire), `candlebark`, `snowgumold`, `snowgumtall`, `softfern` (a tree fern). By name only, in a route's `trees: { planted: kind }` in `js/engine/routes.js` (Falls Creek) |
+| `js/engine/wind-trees.js` | Trees the sea wind has bent, all leaning one way: `vindbjork` (birch, several stems) and `vindfuru` (a flagged pine). By name in a route's `trees` in `js/engine/routes.js` (Atlantic Road) |
 
 ### Structures
 
@@ -394,12 +397,14 @@ js/world/toolbox/
 | `structures/subway.js` | `subway` | A light-rail tunnel with a lit cycle path beside the tracks (railing, tiled walls with a colour band, light strips; aqua under a river), platforms with name boards, benches and people, escalator shafts with moving treads and glass balustrades, glass headhouses over the shafts' tops (the ground opens there: the ground material's `userData.holes`), two-car trains on a timetable. Built from the city data's `routeUnderground` / `routeConveyors` / `subway` (tools/build_city.py `underground`); unlit, light baked into vertex colours, ~8 draw calls. The escalators are assisted conveyors for the ride (js/gpx.js `carryAt`). A neighbouring area that rides past the stations on the street draws only the headhouses and the shafts' tops (`subway.heads`, `subway.platforms`: baked from the subway line by `tools/bake_subway_heads.mjs`; ~6 draw calls). |
 | `structures/mountain-road.js` `guardwalls.style: "concrete"`, `where: "cut"` | `mountainRoad` | [ascenso polish] Low continuous concrete kerb walls (in place of masonry) on the uphill cut side only (`riseM`: how much the ground rises 8 m out). |
 | `structures/arch-bridges.js` | (real terrain) | A deck and parapets over every gorge, and open-spandrel concrete arches on the deep ones. `bridgeColors` restyles them, for example as masonry. |
+| `structures/box-girder.js` | `bridges[].girder`, `mainPiers` | [Atlantic Road, 23 Dec 2026] A concrete bridge cast in one long curve, for a bridge of `style: "haunch"`: a box girder that swells down to its main piers and thins to the middle of each span, tapered piers, steel rails one sees the water through. `midM`, `pierM`, `sidePierM`, `wideM`, `footM` |
 
 ### roadside
 
 | Module | Scene field | What it does |
 | --- | --- | --- |
 | `roadside/details.js` | `signs`, `lookouts`, `bridges` | Guide, warning, DEC and diamond signs; turnouts; bridge decks bent to the GPX. Also `roadFrame()`, the outbound-road frame every kit uses to place things by distance and side. |
+| `roadside/round-rocks.js` | `shoreRocks` | [Atlantic Road, 23 Dec 2026] The rocks along a real shore worn round by the ice, in a colour of their own, in place of the kit's broken blocks: `color`, `wet`, `share`, `low` |
 | `roadside/verge.js` | `verge` | Mile or km markers, snow poles, delineator posts, rockfall on the shoulder, by stretch. `markers.style: "fr"` draws French *bornes* with coloured caps by stretch. |
 | `roadside/dry-creek.js` | `dryCreeks` | [silverton treatment, 23 Dec 2026] A dry creek's bed of pale sand winding across the road, or (`turn`, `sides`, `stepM`, `liftM`) a dry river far off over a plain. Its bed is cut in the ground beforehand (`citylib/grid_edit.py`; example `tools/silverton/ground.py`). One draw |
 | `roadside/boards.js` | `boards` | Boards beside the road: hairpin bend signs (number, altitude, winners), town entry and exit, col summits, info. `tools/place_boards.py` places towns and cols from the map. |
@@ -423,6 +428,9 @@ js/world/toolbox/
 | `atmosphere/canopy-shade.js` | (effect `canopyShade`) | Dappled sun under the crowns: a canopy-plane map of every crown near the camera along the sun ray; `bfCanopy()` in every baked-lit material (sun flecks through the leaves). |
 | `effects/water-lanterns.js` | `waterLanterns` | [hanoi] Paper lanterns afloat on a lake beside the road, each with its reflection: one draw for all. `zones: [{ fromM, toM, side, lat: [near, far], per100, y }]`, `size`, `colors` |
 | `js/engine/fog-sky.js` | The route's fog bank (`weather.mist`) closes over the sky too, so no blue stands above grey hills: `fogSky: { heightM, reachM, bank, gaps: [[fromM, toM]] }` (`gaps`: the bank opens there for a view) in `js/engine/routes.js` (Falls Creek) |
+| `js/engine/storm-deck.js` | A gale's sky: a torn cloud deck with a bright strip left open over the horizon and rain hanging under it, mirrored in the sea. `deck: {}` in the route's entry and `deck: [cover, gap, dark, rain]` in its look or any `rideLight` key, so it can open along the ride (Atlantic Road) |
+| `js/engine/routes.js` `sea.swell`, `fallow` | `sea: { swell: 1.7 }`: the open sea's waves that many times as high, the surf with them. `fallow: true`: the map's farmland lies as grass meadow, not as ploughed fields (Atlantic Road) |
+| `js/engine/adopt.js` `…_wornrock`, `…_wornslab` | A model named so (with a letter after it) wears the engine's stone without turf on its back (Atlantic Road) |
 | `effects/cloud-sea.js` `aboveM`, `riseM` | For a road that climbs out of the cloud: `aboveM: [from, to]` lets it gather as the camera rises through these heights, `riseM: [from, to, top]` lifts it to a new top (Falls Creek) |
 | `js/engine/falls.js` `y`, `spray` | A waterfall close to the road: its foot at a height of its own, and less spray (`falls: [{ …, y, spray }]` in `js/engine/routes.js`) |
 
