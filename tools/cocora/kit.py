@@ -102,7 +102,7 @@ def sendero(far):      # where the footpath to the falls leaves: two canes and a
 
 
 def caminantes(far):      # two walkers with their packs, one pointing up at the palms
-    m = M(5); person(m, -.42, 0, far, shirt='#e0b13c', legs='#4c5a48', hat=CREAM, pack_='#b3402f', face=.25, arms=((.62, 1.75, -.38), (-.34, .9, -.12))); person(m, .45, .15, far, shirt='#5f93b5', legs='#50463c', hat='#7a8a5a', pack_='#3f5f7f', face=-.35, arms=((.32, .92, -.2), (-.32, .92, -.2)))
+    m = M(5); person(m, -.5, 0, far, shirt='#e0b13c', legs='#4c5a48', hat=CREAM, pack_='#b3402f', face=.25, arms=((.34, .9, -.12), (-.60, 1.76, -.36))); person(m, .55, .15, far, shirt='#5f93b5', legs='#50463c', hat='#7a8a5a', pack_='#3f5f7f', face=-.35, arms=((.32, .92, -.2), (-.32, .92, -.2)))
     m.rod((.78, 0, -.12), (.76, 1.2, -.1), .014, .016, 5, WOOD); return m
 
 

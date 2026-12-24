@@ -776,7 +776,7 @@ self.BIKEFREE_DATA_FILES = {
  "models/bike/wheels-deep.json": "a85cae0cc0",
  "models/bike/wheels-disc.json": "9f4c29458a",
  "models/bike/wheels-shallow.json": "9bc4fa9930",
- "models/cocora/roadside.json": "5c6d328868",
+ "models/cocora/roadside.json": "330fe1a9b9",
  "models/colombia/cartagena.json": "96903775d1",
  "models/colombia/chicamocha.json": "73a9879faa",
  "models/colombia/cocora.json": "6b4003e674",
