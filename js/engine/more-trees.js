@@ -154,3 +154,6 @@ Object.assign(KINDS, ANDES_KINDS);   // (Bogotá's streets and hills, by name on
 Object.assign(KINDS, PARAMO_KINDS); Object.assign(FORMS, PARAMO_FORMS); Object.assign(BARK_MORE, PARAMO_BARK); Object.assign(CROWNS_MORE, PARAMO_CROWNS);   // (the high Andes', by name only: paramo-trees.js)
 Object.assign(KINDS, RAIN_KINDS); Object.assign(BARK_MORE, RAIN_BARK); Object.assign(CROWNS_MORE, RAIN_CROWNS);   // (a temperate rainforest's, by name only: rain-trees.js)
 Object.assign(KINDS, PROVENCE_KINDS); Object.assign(FORMS, PROVENCE_FORMS); Object.assign(BARK_MORE, PROVENCE_BARK); Object.assign(CROWNS_MORE, PROVENCE_CROWNS);   // (a southern mountain's woods, by name only: provence-woods.js)
+// Patagonia's lenga in autumn, tall in the valley and flat at the treeline: lenga-trees.js [castillo treatment]
+import { LENGA_KINDS, LENGA_FORMS, LENGA_BARK, LENGA_CROWNS } from './lenga-trees.js';
+Object.assign(KINDS, LENGA_KINDS); Object.assign(FORMS, LENGA_FORMS); Object.assign(BARK_MORE, LENGA_BARK); Object.assign(CROWNS_MORE, LENGA_CROWNS);
