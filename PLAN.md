@@ -4149,6 +4149,15 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.76.0 — Cerro Castillo, the Pittsburgh treatment (branch `treat-castillo-test`, 24 Dec)
+
+Owner: the castle beside the pass (ten kilometres east of its true place), a cold bright morning with wind at the pass, the leaf storm. Accepted 24 Dec.
+
+- [x] The castle: a crown of black turrets on ground shaped for it (`tools/castillo/massif.py`, `ground.py`, `kit.py`), in view for 29 % of the ride (6 % before); eight slow camera turns; the finish looks at it.
+- [x] Tall layered lenga in autumn, bent ones, then mats (`js/engine/lenga-trees.js`); a gold avenue; the old fire country with silver trunks, a sawmill and a settler's chimney; a new church; huemules, a woodpecker, El Arbolito.
+- [x] Off unless a scene asks: `leafGust` (a gust carries leaves over the road), `cloudVeil` (cloud round a peak that closes in and tears open).
+- [x] Left: km 7–9 is the quietest part, the village no longer sees the castle, thin footpaths at km 3.3 and by the church. Not checked: frame rate, motion, a real phone.
+
 ## v1.75.0 — Skaneateles Lake, first pass (branch `skaneateles-test`, 24 Dec)
 - [x] The first of four routes that take the grid maps' place (Project doc grid-map-replacement-plan-2026-12-24): 21.8 km from the village and its pier, along East Lake Road, up Nunnery Road to the ridge and down to Bacon Hill, the lake in front
 - [x] The inn, the pier and the gazebo (`tools/blender/fingerlakes/`), two climbs, achievements, a jersey and socks, a fourth stage in the Upstate NY tour
