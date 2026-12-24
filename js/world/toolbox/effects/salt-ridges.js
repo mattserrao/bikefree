@@ -5,8 +5,8 @@
 // written twice below, in GLSL and in JS. Change one, change the other: test/salt-ridges.test.mjs holds the JS to the geometry.
 import * as THREE from '../../../../vendor/three.js';
 
-export const PLATE_M = 1.35;   // (a decimal point always: it goes into GLSL as a float)
-const N = 256, JIT = .52, WARP = .2;
+export const PLATE_M = 2.1;   // (a decimal point always: it goes into GLSL as a float) [uyuni treatment, 24 Dec 2026] (1.35 before: a little larger than life, so that the six sides read from the saddle; and laid more evenly, .52 before)
+const N = 256, JIT = .34; export const WARP = .13;
 /** How far the ridges reach (m) and how finely those by the rider are made, by graphics setting. */
 export const RIDGE_REACH = { low: { r: 14, fineM: 3 }, balanced: { r: 28, fineM: 11 }, high: { r: 38, fineM: 15 }, ultra: { r: 46, fineM: 19 } };
 
@@ -35,7 +35,7 @@ export const SALT_GLSL = /* glsl */`
     return vec4(abs(dot((c1 + c2) * .5 - p, n)), n, id);
   }
   // the crust's height at P (m), td metres from the wheel track
-  float saltH(vec2 P, float td) { return (.024 + .046 * saltNoise(P * 1.3).x) * (.55 + .85 * saltNoise(P * .17 + 9.).y) * (.62 + .76 * saltNoise(P * 6.3).y) * mix(.1, 1., smoothstep(1.2, 3.2, td)); }
+  float saltH(vec2 P, float td) { return (.024 + .038 * saltNoise(P * 1.3).x) * (.55 + .85 * saltNoise(P * .17 + 9.).y) * (.62 + .76 * saltNoise(P * 6.3).y) * mix(.1, 1., smoothstep(1.2, 3.2, td)); }
 `;
 
 const D = saltTable().data, T = (x, y, c) => D[((y & 255) << 10) | ((x & 255) << 2) | c] / 255;   // (N = 256)
@@ -50,7 +50,7 @@ export function trackD(track, x, z) {
   for (let i = 0; i + 1 < track.length; i++) { const a = track[i], ex = track[i + 1].x - a.x, ez = track[i + 1].y - a.y, t = Math.max(0, Math.min(1, ((x - a.x) * ex + (z - a.y) * ez) / (ex * ex + ez * ez || 1))); d = Math.min(d, Math.hypot(x - a.x - ex * t, z - a.y - ez * t)); }
   return d;
 }
-export const saltH = (x, z, td) => (.024 + .046 * noise1(x * 1.3, z * 1.3, 2)) * (.55 + .85 * noise1(x * .17 + 9, z * .17 + 9, 3)) * (.62 + .76 * noise1(x * 6.3, z * 6.3, 3)) * (.1 + .9 * smooth(1.2, 3.2, td));
+export const saltH = (x, z, td) => (.024 + .038 * noise1(x * 1.3, z * 1.3, 2)) * (.55 + .85 * noise1(x * .17 + 9, z * .17 + 9, 3)) * (.62 + .76 * noise1(x * 6.3, z * 6.3, 3)) * (.1 + .9 * smooth(1.2, 3.2, td));
 
 const site = (col, row) => [col + row * .5 + (T(col, row, 0) - .5) * JIT, row * .866 + (T(col, row, 1) - .5) * JIT];
 /** A plate's corners, in the pattern's own (unwarped) plane: its site's Voronoi cell. */
@@ -71,32 +71,32 @@ export function plate(col, row) {
 /** From the pattern's plane to the ground (m): the warp undone. */
 export function toGround(qx, qy) {
   let x = qx * PLATE_M, z = qy * PLATE_M;
-  for (let k = 0; k < 5; k++) { const a = noise1(x * .9, z * .9, 2), b = noise1(x * .9, z * .9, 3); x = PLATE_M * (qx - (a - .5) * WARP); z = PLATE_M * (qy - (b - .5) * WARP); }
+  for (let k = 0; k < 8; k++) { const a = noise1(x * .9, z * .9, 2), b = noise1(x * .9, z * .9, 3); x = PLATE_M * (qx - (a - .5) * WARP); z = PLATE_M * (qy - (b - .5) * WARP); }
   return [x, z];
 }
 
 // the rim's rings, from the crest inwards: [m from the edge, share of the crest's height]
-const FINE = [[0, 1], [.028, .8], [.07, .46], [.14, 0]], COARSE = [[0, 1], [.06, .5], [.15, 0]];
+const FINE = [[0, 1], [.045, .82], [.11, .44], [.22, 0]], COARSE = [[0, 1], [.09, .5], [.23, 0]];
 const CHUNK = 8;   // (plates a side; a chunk is about 11 × 9 m: 1–4 ms to build, some twenty in view)
 
 /** One chunk's crust: { position, normal, index } round the origin (ox, oz). */
-export function buildRidges(ci, cj, { track = [], fine = true, ox = 0, oz = 0, dry = null } = {}) {
+export function buildRidges(ci, cj, { track = [], fine = true, ox = 0, oz = 0, dry = null, wheelM = null } = {}) {   // (wheelM(x, z): how far from the nearest wheel track, where there are more than the route's own)
   const pos = [], idx = [], rings = fine ? FINE : COARSE, per = fine ? 7 : 3;
   for (let j = 0; j < CHUNK; j++) for (let i = 0; i < CHUNK; i++) {
     const row = cj * CHUNK + j, col = ci * CHUNK + i - Math.floor(row / 2), { c, poly } = plate(col, row), [gx, gz] = toGround(c[0], c[1]);
     if (dry && !dry(gx, gz)) continue;
-    const far = trackD(track, gx, gz) > 5, pts = [], n = poly.length, dist = poly.map((a, k) => { const b = poly[(k + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return Math.abs((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / l; });
+    const td = wheelM || ((x, z) => trackD(track, x, z)), far = td(gx, gz) > 5, pts = [], n = poly.length, dist = poly.map((a, k) => { const b = poly[(k + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return Math.abs((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / l; });
     for (let k = 0; k < n; k++) {
       const a = poly[k], b = poly[(k + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.round(L / .6 * per));
       for (let s = 0; s < m; s++) { const t = s / m; pts.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, s ? dist[k] : (dist[k] + dist[(k + n - 1) % n]) / 2]); }
     }
     const base = pos.length / 3, M = pts.length, side = (col * 13 + row * 29) % 97;   // (each side of a crest has its own)
     pts.forEach(([x, y, d], k) => {
-      const [X, Z] = toGround(x, y), h = saltH(X, Z, far ? 9 : trackD(track, X, Z)), wob = saltNoise(X * 4.6 + side, Z * 4.6);   // (lumps run on from point to point: drawn at random they made a saw's edge)
+      const [X, Z] = toGround(x, y), h = saltH(X, Z, far ? 9 : td(X, Z)), wob = saltNoise(X * 4.6 + side, Z * 4.6);   // (lumps run on from point to point: drawn at random they made a saw's edge)
       for (let r = 0; r < rings.length; r++) {
-        const rnd = r ? wob[r % 2] : .5, f = Math.min(.55, rings[r][0] * (.5 + 1.1 * rnd) / PLATE_M / Math.max(.12, d));
+        const rnd = r ? wob[r % 2] : .5, f = Math.min(.55, rings[r][0] * (.72 + .56 * rnd) / PLATE_M / Math.max(.12, d));
         const gX = r ? X + (gx - X) * f : X, gZ = r ? Z + (gz - Z) * f : Z;
-        pos.push(gX - ox, r === rings.length - 1 ? -.004 : h * rings[r][1] * (r ? .5 + rnd : 1), gZ - oz);
+        pos.push(gX - ox, r === rings.length - 1 ? -.004 : h * rings[r][1] * (r ? .78 + .44 * rnd : 1), gZ - oz);
       }
     });
     const R = rings.length;
@@ -108,8 +108,8 @@ export function buildRidges(ci, cj, { track = [], fine = true, ox = 0, oz = 0, d
 
 /** The chunks round the rider, built as they come into reach. */
 export class SaltRidges {
-  constructor(world, { levelM, quality, track, material, near }) {
-    Object.assign(this, { world, level: levelM, track, material, near, on: true, chunks: new Map() });
+  constructor(world, { levelM, quality, track, material, near, wheelM = null, dry = null }) {
+    Object.assign(this, { world, level: levelM, track, material, near, wheelM, isDry: dry, on: true, chunks: new Map() });
     this.set = RIDGE_REACH[quality] || RIDGE_REACH.balanced;
     this.group = new THREE.Group(); this.group.name = 'Salt crust'; this.group.position.y = levelM; this.group.userData.bake = false; world.scene.add(this.group);
   }
@@ -125,7 +125,7 @@ export class SaltRidges {
     for (const [k, v] of this.chunks) if (!want.has(k)) { this._drop(v); this.chunks.delete(k); }
     todo.sort((p, q) => p[0] - q[0]); const first = !this.chunks.size, t0 = performance.now();
     for (const [, key, a, b, fine, have] of todo) {
-      const ox = a * W, oz = b * H, L = this.world.terrain?.landscape, g = buildRidges(a, b, { track: this.track, fine, ox, oz, dry: L?.heightAt ? (x, z) => L.heightAt(x, z) < this.level - .05 : null });
+      const ox = a * W, oz = b * H, L = this.world.terrain?.landscape, g = buildRidges(a, b, { track: this.track, fine, ox, oz, wheelM: this.wheelM, dry: this.isDry || (L?.heightAt ? (x, z) => L.heightAt(x, z) < this.level - .05 : null) });
       const mesh = new THREE.Mesh(g, this.material); mesh.position.set(ox, 0, oz); mesh.name = 'Salt crust'; mesh.receiveShadow = true; mesh.castShadow = false; mesh.renderOrder = 2; mesh.userData.bake = false;
       if (have) this._drop(have); this.group.add(mesh); this.chunks.set(key, { mesh, fine });
       if (!first && performance.now() - t0 > 2) break;

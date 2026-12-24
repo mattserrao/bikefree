@@ -9,7 +9,9 @@ from models import Kit
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); rid = sys.argv[1]
 tmp = os.path.join(tempfile.mkdtemp(), 'w.json'); print(subprocess.run(['node', os.path.join(ROOT, 'tools/polish/world.mjs'), rid, tmp], check=True, capture_output=True, text=True).stdout.strip().split('\n')[-1])
 W = json.load(open(tmp)); H = np.fromfile(tmp.replace('.json', '.bin'), np.float32).reshape(W['nz'], W['nx']); P = np.array(W['pts']); D = np.array(W['dist'])
-def h(x, z):
+SALT = ((json.load(open(os.path.join(ROOT, 'routes', 'scenes', f'{rid}.json'))).get('effects') or {}).get('saltFlat') or {}).get('levelM', -1e9)      # ([uyuni treatment] a salt flat: its crust is what things stand on, not the ground under it)
+def h(x, z): return max(ground(x, z), SALT)
+def ground(x, z):
     u, v = (x - W['x0']) / W['c'], (z - W['z0']) / W['c']; i, j = int(u), int(v)
     if not (0 <= i < W['nx'] - 1 and 0 <= j < W['nz'] - 1): return math.nan
     a, b = u - i, v - j; return float((H[j, i] * (1 - a) + H[j, i + 1] * a) * (1 - b) + (H[j + 1, i] * (1 - a) + H[j + 1, i + 1] * a) * b)
