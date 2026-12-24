@@ -29,6 +29,7 @@ def apply(S, api):
     # the crowd: behind the barriers at the line, arms down as often as up; the timed sprint ends without a second FINISH arch
     for c in RD['crowd']:
         c['cheer'] = round(c['cheer'] * .66, 2)
+        if c['perM'] > 1: c['perM'] = 1.0
         if c.get('name') in ('Finish', 'Tavern on the Green'): c['lat'] = [8.3, 6.75]
     S['noGantryM'] = [9500]
     S['road'].update(one=1, summer=1, wear=1.12, damp=.05); S['avenue']['skin'] = 1      # one carriageway from kerb to kerb: no seam between the ridden lane and the next

@@ -156,10 +156,10 @@
    "toM": 8560,
    "lat": 40.779303,
    "lon": -73.9688745,
-   "topM": 56,
+   "topM": 78,
    "maxDeg": 26,
    "backM": 3,
-   "wideDeg": -13,
+   "wideDeg": -8,
    "easeM": 56,
    "outM": 46
   },
