@@ -16,7 +16,7 @@ def apply(S, api):
     S['places']['lanes'] = False; S['lookouts'] = []
     S['places']['none'].append([la, lo, 30])
     # what a stop is made of: rolled gravel, no kerbs or edge lines
-    S['paving'] = [{'fromM': a, 'toM': b, 'reachM': r, 'color': '#6e5b4e', 'pattern': 'gravel', 'mesh': False, 'town': False} for a, b, r in ((0, 120, 8.5), (HQ - 60, HQ + 60, 12), (HAL - 50, HAL + 60, 11), (LEL - 40, LEL + 120, 8.5), (KAL - 50, KAL + 50, 11), (VIS - 100, VIS + 60, 12), (FIN - 110, END, 8.5))]
+    S['paving'] = [{'fromM': a, 'toM': b, 'reachM': r, 'color': '#6b4a3c', 'pattern': 'gravel', 'mesh': False, 'town': False} for a, b, r in ((0, 120, 8.5), (HQ - 60, HQ + 60, 12), (HAL - 50, HAL + 60, 11), (LEL - 40, LEL + 120, 8.5), (KAL - 50, KAL + 50, 11), (VIS - 100, VIS + 60, 12), (FIN - 110, END, 8.5))]
     for z in S['road']['zones']: z.update(edges=False)
     # walls of dark lava along the drops, none before the crater's windows
     S['mountainRoad']['guardwalls'] = [{'fromM': a, 'toM': b, 'dropM': 3.2, 'openAtBuildingsM': 14, 'minRunM': 40, 'stones': ['#2f2927', '#262120', '#3a312d', '#352b28']} for a, b in ((5150, 11150), (11640, 14560))]; S['hairpinWalls']['color'] = '#4c423e'
@@ -28,7 +28,7 @@ def apply(S, api):
     # the rim: red blocks on the outer side, nothing between the rider and the crater
     for k, m in enumerate(range(14680, 17150, 88)):
         if not VIS - 120 < m < VIS + 90: P.append(put(('hk_bombs', 'hk_bombsb', 'hk_bombs')[k % 3], m, 'right', 10 + (k * 7) % 14, clearM=4, unlessBuilt=3, rot=(k * 61) % 360, scale=round(.75 + .35 * (k % 4), 2)))
-    P += [put('hk_ribc', m, 'right', l, clearM=6, unlessBuilt=4, facing='along', rot=90 + r, scale=s, keep=True) for m, l, s, r in ((14930, 17, 1.0, 6), (15470, 18, 1.25, -5), (16210, 17, 1.1, 8))]
+    P += [put('hk_ribc', m, 'right', l, clearM=6, unlessBuilt=4, facing='along', rot=2 * r, scale=s, keep=True) for m, l, s, r in ((14930, 17, 1.0, 6), (15470, 18, 1.25, -5), (16210, 17, 1.1, 8))]
     S['kits'].append('models/haleakala/haleakala.json'); S['placeReachM'] = {**S.get('placeReachM', {}), 'hk_wall': 420, 'hk_wallb': 420, 'hk_fence': 260, 'hk_bombs': 380, 'hk_bombsb': 380, 'hk_bloom': 220, 'ha_silver': 200, 'ha_silverb': 200}; S['placeLodM'] = [60, 190]
     S['sights'] = [{'name': 'The crater\'s wall', 'lat': 20.7128, 'lon': -156.2488, 'topM': 2990, 'wideM': 600}, *S.get('sights', [])]
     S['finishView'] = {**S['finishView'], 'bearingDeg': 77, 'liftM': 68, 'pitchDeg': -15, 'pushM': 200, 'arcUpM': 14, 'swingS': 9, 'wideDeg': 5}; S['finishView'].pop('viewDeg')

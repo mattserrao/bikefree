@@ -111,8 +111,13 @@ def rock(m, f, nu, nv, cols, seed, rough=.10):
                 n /= l; o = (T[0] + T[1] + T[2]) / 3
                 if np.dot(n, o - P[j:j + 2].mean((0, 1))) < 0: n = -n; T = (T[0], T[2], T[1])
                 k = rgb(cols[int(abs(math.sin(o[1] * 1.7 + math.sin(o[0] * .6 + seed)) * 7.9)) % len(cols)]) * R.uniform(.86, 1.12) * (.80 + .30 * max(0, n[1])); V += list(T); N += [n] * 3; C += [k] * 3
-    t = P[-1].mean(0)
-    for i in range(nu): V += [P[-1, i], t, P[-1, (i + 1) % nu]]; N += [(0, 1, 0)] * 3; C += [rgb(cols[0]) * 1.1] * 3
+    top = P[-1]      # (its back closed from side to side, so that it follows the crest)
+    for i in range(nu // 2 + 1):
+        a, b, c, e = top[i % nu], top[(i + 1) % nu], top[(nu - i) % nu], top[(nu - i - 1) % nu]
+        for T in ((a, b, c), (b, e, c)):
+            n = np.cross(T[1] - T[0], T[2] - T[0]); l = np.linalg.norm(n)
+            if l < 1e-7: continue
+            n = n / l; T = T if n[1] > 0 else (T[0], T[2], T[1]); n = n if n[1] > 0 else -n; V += list(T); N += [n] * 3; C += [rgb(cols[i % len(cols)]) * 1.08] * 3
     m.add(V, N, np.array(C), list(range(len(V))))
 BLACK = ('#4a4242', '#3b3534', '#5a4640', '#4f4342'); RIB = ('#8d7466', '#786459', '#a07c66', '#84695b', '#6a5a53')
 def tube_mouth(m):
@@ -130,7 +135,7 @@ def hornito(m):
     rock(m, lambda u, v: (lambda r, a: (math.cos(a) * r, -.8 + 5.4 * v, math.sin(a) * r))((3.5 * (1 - v) ** 1.25 + .85) * (1 + .10 * math.sin(u * 25)), u * math.tau), 24, 13, (*BLACK, '#5b2d20'), 5, .13); m.lathe(0, 4.45, 0, [(.95, .1), (.7, .22), (.35, -.7), (.01, -.9)], 12, '#120d0c')
 def rib(seed, L, H, T):
     """A rib of old lava standing out of the slope: beds one on another, broken along its crest; it runs out into the ground at both ends."""
-    def f(u, v): a = u * math.tau; cx, sx = math.cos(a), math.sin(a); e = abs(cx) ** .6 * (1 if cx > 0 else -1); x = e * L / 2 * (1 - .16 * v); k = max(0, 1 - (abs(x) / (L / 2)) ** 2.4); crest = (H * (.80 + .13 * math.sin(x * .55 + seed) + .10 * math.sin(x * 1.31 + seed * 2) + .05 * math.sin(x * 3.1))) * k ** .45; return (x, -2.2 + (crest + 2.2) * v, sx * T / 2 * (1.25 - .34 * v) * (.35 + .65 * k) + .5 * math.sin(x * .4 + seed))
+    def f(u, v): a = u * math.tau; cx, sx = math.cos(a), math.sin(a); e = abs(cx) ** .8 * (1 if cx > 0 else -1); x = e * L / 2 * (1 - .10 * v); k = max(0, 1 - abs(e + .22 * math.sin(seed)) ** 1.7 / (1 + .22 * abs(math.sin(seed))) ** 1.7); crest = (H * (.80 + .13 * math.sin(x * .55 + seed) + .10 * math.sin(x * 1.31 + seed * 2) + .05 * math.sin(x * 3.1))) * k ** .8; return (x, -5 + (crest + 5) * v, sx * T / 2 * (1.45 - 1.12 * v ** 1.5) * (.35 + .65 * k) + .5 * math.sin(x * .4 + seed))
     return lambda m: rock(m, f, 58, 16, RIB, seed, .060)
 def bombs(seed, cols, n):
     def f(m):
