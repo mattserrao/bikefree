@@ -92,4 +92,4 @@ def snowpoles(m):
         for k in range(6): a, b = k * .48, (k + 1) * .48; tube(m, (x + l * a, a - (.5 if k == 0 else 0), 0), (x + l * b, b, 0), .055, .055, ('#d23a22', '#f0c52e')[k % 2], 7)
 
 
-KIT = {'cs_chimenea': chimney, 'cs_aserradero': sawmill, 'cs_manga': windsock, 'cs_balizas': snowpoles, 'cs_tronco': log(3, 6.4), 'cs_troncob': log(8, 4.6), 'cs_huemules': huemules, 'cs_carpintero': snag, 'cs_piedra': stones(2, 7), 'cs_piedrab': stones(11, 4)}
+KIT = {'cs_chimenea': chimney, 'cs_aserradero': sawmill, 'cs_manga': windsock, 'cs_balizas': snowpoles, 'cs_tronco': log(3, 6.4), 'cs_huemules': huemules, 'cs_carpintero': snag, 'cs_piedra': stones(2, 7), 'cs_piedrab': stones(11, 4)}

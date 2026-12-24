@@ -6,20 +6,22 @@ def apply(S, api):
     # the bleached trunks the old fires left (the text has always promised them): lying in the pastures, standing on the slopes, thickest between km 4.5 and 8.4
     k = 0
     for p in P:
-        if p['asset'] == 'pt_tronco': p['asset'] = ('cs_tronco', 'cs_troncob')[k % 2]; k += 1
-    P += [put(('cs_tronco', 'cs_troncob')[k % 2], 4560 + k * 118, ('left', 'right')[(k * 3 // 2) % 2], 15 + (k * 11) % 34, clearM=4, unlessBuilt=6, rot=(k * 67) % 360, scale=round(.9 + .22 * (k % 4), 2)) for k in range(33)]
+        if p['asset'] == 'pt_tronco': p['asset'] = 'cs_tronco'; k += 1
+    P += [put('cs_tronco', 4560 + k * 118, ('left', 'right')[(k * 3 // 2) % 2], 15 + (k * 11) % 34, clearM=4, unlessBuilt=6, rot=(k * 67) % 360, scale=round(.9 + .22 * (k % 4), 2)) for k in range(33) if not 5950 < 4560 + k * 118 < 6950]
+    P[:] = [p for p in P if not (p['asset'] == 'cs_tronco' and 5950 < p['atM'] < 6950)]      # (between the two scars the wood is whole)
     dead, gold, red, nire = ('lenga0',), ('lengaoro0', 'lengaoro1'), ('lengaroja0', 'lengaoro1', 'lengaroja1'), ('nire0',)
     old = [q for q in S['treeRows'] if q['species'][0].startswith('alamo')]      # (the ranches' poplars stay where they are, yellow now)
     S['treeRows'] = old + [
         row(3020, 4400, 9.5, 'both', gold, 15, latToM=17, gap=.12), row(3020, 4400, 20, 'right', gold, 12, latToM=46, gap=.1),      # (the avenue; its left side thin farther out: the castle stands there)
         row(4650, 5950, 12, 'both', dead, 17, latToM=90, gap=.1), row(6950, 8380, 12, 'both', dead, 12, latToM=80, gap=.1), row(860, 1260, 13, 'right', gold, 13, latToM=52, gap=.1), row(900, 1240, 16, 'left', nire, 30, latToM=50), row(4650, 8300, 13, 'both', nire, 44, latToM=60, gap=.15),
         row(9300, 9850, 10, 'both', red, 17, latToM=34, gap=.12), row(9850, 9950, 10, 'right', red, 17, latToM=34), row(9950, 11000, 10, 'both', red, 17, latToM=34, gap=.12), row(11000, 11950, 11, 'both', ('lengaroja0', 'lengaoro1'), 24, latToM=42, gap=.2)]
-    S['treeTileM'] = 640
+    S['treeTileM'] = 1280
     # the two great scars of the old fires: silver snags, low regrowth, grass, and over them the castle
     from castillo import way
     W = way(); S['burns'] = []
     for m, length, wide in ((5000, 760, 560), (5640, 760, 520), (7250, 700, 520), (7900, 720, 560)): la, lo = W.at(m, -40); S['burns'].append({'name': f'Old fire {m}', 'lat': la, 'lon': lo, 'lengthM': length, 'widthM': wide, 'angle': round(90 - W.head(m))})
-    Z = S['vegetation']['zones']; Z['roles'] = {**Z['roles'], 'snag': ['lenga0', 'lenga1'], 'regrowth': ['nire0', 'nire1'], 'fireweed': 'coironalto'}
+    Z = S['vegetation']['zones']; Z['roles'] = {**Z['roles'], 'snag': ['lenga0', 'lenga1'], 'regrowth': ['nire0', 'nire1'], 'fireweed': 'coironalto', 'krummholz': ['lenga0', 'lenga1']}; Z['alpine'] = {'lenga': 1}      # (nothing woody of its own accord above the last trees: red dots on every far slope; what grows there is planted, high.py)
+    S['suite']['trees'] = {**S['suite']['trees'], 'lenga0': 'snag', 'lenga1': 'snag', 'nire0': 'maplered', 'bandera0': 'maplegold', 'bandera1': 'maplegold'}      # (the phones' version: silver dead trees, autumn colour there too)
     # fallen leaves along the avenue and through the red bends
     S['paving'] = S['paving'] + [{'fromM': a, 'toM': b, 'reachM': 8.4, 'color': c, 'pattern': 'gravel', 'mesh': False, 'town': False} for a, b, c in ((3060, 4380, '#8f6c2c'), (9360, 9840, '#86552a'), (10440, 10980, '#86552a'))]
     # one tree alone: El Arbolito, "the little tree" the place is named for (at 14.5 m: the game's rule keeps every second tree by its place, and drops one at 13)

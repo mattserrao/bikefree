@@ -340,6 +340,9 @@ js/world/toolbox/
 | `js/engine/route-race.js` (option) | `settle: true` on a route's line in `js/engine/routes.js`: within 130 m the spectators stand on the ground as it is drawn (else on the reckoned bank, where their feet can sink in on steep verges). Off unless a route asks; `ventoux` has it. |
 | `js/engine/row-fields.js`, `tools/row_fields.py` | `rowFields` | [ventoux treatment, 23 Dec 2026] Lavender in flower and vines in rows that follow the ground, at most twelve fields, two draws a kind for all of them; the ground carries the same rows further off. The Python works out the places from metres beside the road, keeps them 7.5 m clear of it, and gives the `viewLanes` that keep trees out |
 | `js/engine/cloud-shreds.js` | `cloudShreds` | [ventoux treatment, 23 Dec 2026] Shreds of cloud torn over a ridge and across the road by a hard wind, on one stretch. One draw |
+| `js/engine/leaf-gust.js` | `leafGust` | [castillo treatment, 24 Dec 2026] A gust strips the trees: autumn leaves stream across the road and tumble along the ground, on the stretches named. One draw; not on Light |
+| `js/engine/cloud-veil.js` | `cloudVeil` | [castillo treatment, 24 Dec 2026] Cloud hanging round a peak that closes in and tears open along the ride (`keys: [[metre, 0–1], …]`). One draw |
+| `js/engine/lenga-trees.js` | (`trees` in ENGINE_ROUTES) | [castillo treatment, 24 Dec 2026] Patagonia's lenga in autumn, by name: `aysengold`, `aysenamber`, `aysenred`, `aysenyoung` (tall, in flat layers), `aysenlone`, `aysenflag` (bent by the wind), `aysennire`, `aysenmat` (a mat at the treeline). Ushuaia could use them |
 | `tools/polish/banks.py` | – | [ventoux treatment, 23 Dec 2026] How far the ground lies above or below the road at 8–120 m on both sides; `Banks(id).up(m)` says which side is uphill |
 
 ### Packs: regional models (`"packs"`)

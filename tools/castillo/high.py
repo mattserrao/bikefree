@@ -7,7 +7,7 @@ def apply(S, api):
     S['leafGust'] = {'zones': [{'fromM': 3000, 'toM': 4450, 'k': .10}, {'fromM': 9500, 'toM': 11500, 'k': .16}, {'fromM': 11650, 'toM': 13050, 'k': 1}], 'colors': ['#e0a63a', '#d9882a', '#c0641f', '#a83c1c', '#e8bd55'], 'windDeg': 135, 'mps': 11, 'count': 2600, 'sizeM': .105}
     P[:] = [p for p in P if not (p['asset'] == 'pt_piedras' and p['atM'] > 11600)]
     # what stands before the castle in the last picture: a camp on the plain, horses, great blocks the ice left
-    P += [put(a, m, 'left', l, clearM=c, keep=True, **o) for a, m, l, c, o in (('pt_gaucho', 15560, 40, 6, {'scale': 1.15}), ('pt_gaucho', 15585, 62, 6, {'rot': 140}), ('cs_piedra', 15612, 34, 4, {'scale': 1.7}), ('cs_piedrab', 15532, 56, 4, {'scale': 2.2, 'rot': 70}), ('cs_piedra', 15480, 84, 4, {'scale': 2.4, 'rot': 200}), ('pt_asado', 15600, 48, 5, {}), ('pt_banderacl', 15606, 44, 2, {}))]
+    P += [put(a, m, 'left', l, clearM=c, keep=True, **o) for a, m, l, c, o in (('pt_gaucho', 15606, 40, 6, {'scale': 1.15}), ('pt_gaucho', 15640, 60, 6, {'rot': 140}), ('cs_piedra', 15652, 30, 4, {'scale': 1.7}), ('cs_piedrab', 15590, 58, 4, {'scale': 2.2, 'rot': 70}), ('cs_piedra', 15560, 84, 4, {'scale': 2.4, 'rot': 200}), ('pt_asado', 15634, 46, 5, {}), ('pt_banderacl', 15622, 44, 2, {}))]
     n = 0
     for m in range(12700, int(END) - 40, 34):
         n += 1; a = ('cs_piedra', 'cs_piedrab')[n % 2]; sd = ('left', 'right')[(n * 5 // 3) % 2]
