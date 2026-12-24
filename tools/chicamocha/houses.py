@@ -29,7 +29,7 @@ def main():
     # where a wall or a fence can stand, and where a field can lie: every 10 m of the road, each side
     at = lambda m, l: (lambda x, y: float(ndimage.map_coordinates(Z, [[(i['Y'][0] - y) / i['cell']], [(x - i['X'][0]) / i['cell']]], order=1)[0]))(*way.xy(m, l)); level, flat = {}, {}
     for sd, q in (('left', -1), ('right', 1)):
-        ok = [abs(at(m, 11 * q) - at(m, 7 * q)) < 1.6 and abs(at(m, 9 * q) - way.high(m)) < 2.2 for m in range(0, way.END, 10)]; level[sd] = spans([ok[k] and ok[max(0, k - 1)] and ok[min(len(ok) - 1, k + 1)] for k in range(len(ok))], 30)
+        ok = [abs(at(m, 11 * q) - at(m, 7 * q)) < 1.6 and abs(at(m, 9 * q) - way.high(m)) < 2.2 for m in range(0, way.END, 10)]; level[sd] = spans([ok[k] and ok[max(0, k - 1)] and ok[min(len(ok) - 1, k + 1)] for k in range(len(ok))], 60)
         flat[sd] = [v for v in spans([all(abs(at(m, l * q) - way.high(m)) < 4.5 for l in (12, 24, 38)) for m in range(0, way.END, 10)], 90) if 19600 < v[0] < 25500]
     json.dump({'level': level, 'flat': flat}, open(os.path.join(HERE, 'level.json'), 'w')); print({k: len(v) for k, v in level.items()}, flat)
     json.dump(out, open(os.path.join(HERE, 'houses.json'), 'w')); print(len(out), 'houses without level ground')

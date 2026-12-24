@@ -12,10 +12,10 @@ def apply(S, api):
     put, pinned, row, up = api['put'], api['pinned'], api['row'], api['up']; P = S['place']; MIR, PIC, PAN = api['MIR'], api['PIC'], api['PAN']
     T = lambda name, spots, **o: P.extend(put(name, m, sd, l, **{'clearM': 3, 'keep': True, **o}) for m, sd, l in spots)
     # the clay houses stood in the slope or hung over the drop: now each has a level yard of its own (tools/chicamocha/ground.py PADS), as have the inn and the look-out's kitchen
-    P[:] = [p for p in P if not (p['asset'] in ('co_tapia', 'co_tapiab', 'co_parador') and p.get('atM', 0) < 19000) and not (p['asset'] == 'co_pena' and p.get('atM') in (2100, 7670, 9250, 14530, 16420)) and not (p['asset'] in ('co_fruta', 'co_toro') and p.get('atM') in (MIR + 40, MIR - 40)) and not (p['asset'] == 'co_renault' and abs(p.get('atM', 0) - MIR) < 60)]
+    P[:] = [p for p in P if not (p['asset'] in ('co_tapia', 'co_tapiab', 'co_parador') and p.get('atM', 0) < 19000) and p['asset'] != 'co_pena' and not (p['asset'] in ('co_fruta', 'co_toro') and p.get('atM') in (MIR + 40, MIR - 40)) and not (p['asset'] == 'co_renault' and abs(p.get('atM', 0) - MIR) < 60)]
     for k, (m, sd, a) in enumerate(HOUSES):
         P.append(put(a, m, sd, 18, clearM=8, keep=True)); q = 1 if k % 2 else -1
-        T('ch_fique', ((m + 5 * q, sd, 12.2),), clearM=1); T('co_cabras', ((m - 8 * q, sd, 13),), clearM=0, rot=70 * k); T('as_moto', ((m + 9 * q, sd, 10.5),), clearM=1, rot=40)
+        T('ch_fique', ((m + 5 * q, sd, 12.2),), clearM=1); k % 2 or T('co_cabras', ((m - 8 * q, sd, 13),), clearM=0, rot=70 * k); T('as_moto', ((m + 9 * q, sd, 10.5),), clearM=1, rot=40)
     T('co_parador', ((9700, 'right', 17), (LOOK, 'right', 18.5)), clearM=10)
     # the goats in flocks of one model each (one by one they were 150 draws)
     G = {}
@@ -50,16 +50,12 @@ def apply(S, api):
     for m, dk, off in ((1000, 13, 120), (4550, 5, 150), (9600, -6, -130), (14650, 9, 130), (14650, -22, 150), (17150, 3, -140), (17150, 24, 140), (17150, -26, -150)): bank(near(m) + dk, off, 'ch_caserio', scale=1.25)
     # dry washes on the canyon's floor, down to the river
     S['dryCreeks'] = [{'atM': m, 'widthM': w, 'reachM': b, 'bends': [[26, 74, m % 6], [8, 23, 1]], 'color': '#d2a37c', 'edge': '#9a5a3e', 'roadM': a, 'turn': t, 'sides': [sd], 'stepM': 8, 'liftM': .5} for m, w, a, b, t, sd in ((4560, 15, 215, 372, 14, 1), (3560, 14, 260, 560, -12, 1), (14650, 22, 930, 1190, 9, -1), (17120, 24, 1010, 1310, -10, -1))]
-    # stones at the foot of the cuts, the red rock breaking out of them
-    for k, m in enumerate(range(1480, 19400, 330)):
-        if any(abs(m - h) < 60 for h, *_ in HOUSES) or any(abs(m - q) < 70 for q in (9700, 9985, 11300, GATE, LOOK, 18752)) or PAN - 180 < m < PAN + 180 or k in (1, 2, 3, 4, 10, 11): continue      # (k: there the bank is a cliff)
-        P.append(put('co_pena', m + (k * 37) % 60, up(m), 10.8 + (k % 3) * .9, rot=k * 71 % 360, scale=round(.26 + .07 * (k % 4), 2), clearM=2, unlessBuilt=4, keep=True))
     # the plateau's walls and hedges only where the ground lets them stand, fields on the level pieces, two farms
     G = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'level.json'))); on = lambda p, r=3: any(a + r <= p['atM'] <= b - r for a, b in G['level'][p['side']])
-    P[:] = [p for p in P if p['asset'] not in ('co_muropiedra', 'co_cercaviva') or on(p)]
+    P[:] = [p for p in P if p['asset'] not in ('co_muropiedra', 'co_cercaviva') or (on(p) and (p['side'] == 'right' or p['atM'] > 21000))]
     S.setdefault('homes', {'set': 'santander', 'map': True, 'seed': 1024})['fields'] = [{'fromM': a + 8, 'toM': b - 8, 'side': sd, 'offM': [12, 40]} for sd in ('left', 'right') for a, b in G['flat'][sd]]
     # the wires on the hill's side of the road, the rows of cactus only there too, wide lanes for the views
-    S['poles']['side'] = 'right'; S['treeTileM'] = 640; S['treeRows'] = [q for q in S['treeRows'] if q['fromM'] not in (900, 8950, 13930)] + [{**row(a, b, 8.6, 'both', k, e, scale=c), 'latToM': t} for a, b, k, e, t, c in ((1120, 3150, ('cardon0', 'cardon1'), 11, 46, 1.15), (3200, 5150, ('trupillo0', 'trupillo1'), 24, 52, 1.1), (5300, 7250, ('guayacan0', 'cardon0'), 30, 48, .8), (7300, 8950, ('cardon0', 'trupillo0'), 19, 44, 1))] + [{**row(a, b, 8.8, 'right', ('cardon0', 'trupillo0'), e), 'latToM': 40} for a, b, e in ((9050, 12900, 26), (13930, 19400, 34))]
+    S['poles']['side'] = 'right'; S['treeTileM'] = 1400; S['treeRows'] = [q for q in S['treeRows'] if q['fromM'] not in (900, 8950, 13930)] + [{**row(a, b, 8.6, 'both', k, e, scale=c), 'latToM': t} for a, b, k, e, t, c in ((1120, 3150, ('cardon0', 'cardon1'), 11, 46, 1.15), (3200, 5150, ('trupillo0', 'trupillo1'), 24, 52, 1.1), (5300, 7250, ('guayacan0', 'cardon0'), 30, 48, .8), (7300, 8950, ('cardon0', 'trupillo0'), 19, 44, 1))] + [{**row(a, b, 8.8, 'right', ('cardon0', 'trupillo0'), e), 'latToM': 40} for a, b, e in ((9050, 12900, 26), (13930, 19400, 34))]
     S['viewLanes'] = [{'fromM': 1500, 'toM': 20400, 'widthM': 34}, {'fromM': 16500, 'toM': 18900, 'widthM': 60}]
     # people: at the houses, the hermitage, the stands, the look-outs, the launch
     Q = S.setdefault('roadsidePeople', []); q = lambda m, sd, lat, n, pose='talk', face='around', along=3, **o: Q.append({'atM': m, 'side': sd, 'lat': lat, 'alongM': along, 'count': n, 'pose': pose, 'face': face, **o})
