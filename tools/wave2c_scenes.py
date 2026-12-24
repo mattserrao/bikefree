@@ -133,8 +133,9 @@ def denali():
     for k in ('cows', 'marmots'): S['life'].pop(k, None)
     S['viewLanes'] = open_view((300, 2600, 60), (3300, 5200, 60), (6600, 8200, 40), (9400, 11200, 40)); S['paving'] = []
     S['finishView'].update(bearingDeg=190, liftM=13, side='left')
-    S.pop('relief', None)      # (the grid is used as surveyed: tools/relief.py is not run on it)
-    return S
+    S.pop('relief', None)      # (the grid is used as surveyed, but for the river beds: tools/denali/ground.py)
+    from denali import dress      # [denali treatment, 24 Dec 2026] the rivers, the animals, the park's own things: tools/denali/
+    return dress(S, dict(put=put, along=along, zones=zones, AK=AK, things=things, END=END, FIN=FIN, TEK=TEK, SAB=SAB, PRB=PRB, POLY=POLY))
 
 
 SCENES = {'jebeljais': jebeljais, 'denali': denali}

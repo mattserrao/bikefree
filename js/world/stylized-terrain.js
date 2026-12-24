@@ -1,4 +1,5 @@
 import * as THREE from '../../vendor/three.js';
+import { planBraids, braidClearings } from './toolbox/landscape/braid-plan.js';
 import { randomSequence, smoothstep, vhash, vnoise } from './toolbox/core/random.js';
 import { makeTreeCards } from './toolbox/vegetation/tree-cards.js';
 import { loadSceneryAssets } from './toolbox/packs/blender-kits.js';
@@ -202,6 +203,7 @@ export class StylizedTerrain {
       this.footprintPlan.buildings = this.footprintPlan.buildings.filter((b) => !cut.some((q) => Math.hypot(b.x - q.x, b.z - q.z) < q.clearM + b.r * .5));
       for (const q of this._routePlace) this.footprintPlan.clearings.push({ x: q.x, z: q.z, r: q.clearM || 4 });
     }
+    if (this.footprintPlan && this.config.braids) this.footprintPlan.clearings.push(...braidClearings(planBraids(this.config.braids, (la, lo) => this.proj.toLocal(la, lo), 12)));      // [denali treatment] (no trees on a river's gravel)
     // [italy, 15 Dec] places.trimM (an old town's lanes): the crowd stands anywhere outside the walls themselves — the trees' clearings
     // are circles round each house, and a palace's circle covers the square in front of it
     if (this.footprintPlan && this.config.places.trimM) {
