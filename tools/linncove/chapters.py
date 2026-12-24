@@ -1,0 +1,52 @@
+"""What stands along the way, chapter by chapter: overlooks and stone walls, the village at the crossing, the manor's meadows, the lake and its dam, a cabin, the rocks and boardwalk of Rough Ridge."""
+import random
+from . import US321, CONE, MANOR, US221, SIMS, POND, DAM, BOATS, BOONE, GREEN, PILOT, WILSON, BOULDER, ROUGH, RIDGE, CREEK, YONA, LINN
+
+STONES = ['#6f6a60', '#7d776b', '#5f5b53', '#878073', '#67625a']
+
+
+def run(put, asset, a, b, side, lat, step, wave=0, gap=0, seed=1, **o):      # pieces that meet, along x, facing the road
+    import math
+    R = random.Random(seed + a); n = int((b - a) / step); return [put(asset, round(a + step * (k + .5), 2), side, round(lat + wave * math.sin((a + step * k) / 34), 2), facing='along', rot=90, unlessBuilt=2, **o) for k in range(n) if R.random() >= gap]
+
+
+def apply(S, api):
+    put, END, FIN, BR, R = (api[k] for k in ('put', 'END', 'FIN', 'BR', 'R')); P = S['place']
+    fence = lambda *a, **o: P.extend(run(put, 'lc_worm', *a, 7.2, **o)); white = lambda *a, **o: P.extend(run(put, 'lc_pastrail', *a, 6.0, **o))
+    wall = lambda a, b, side, **o: S['mountainRoad']['guardwalls'].append({'fromM': a, 'toM': b, 'dropM': -99, 'openingM': .02, 'stones': STONES, 'gaps': [{'fromM': a - 9, 'toM': b + 9, 'side': 1 if side == 'left' else -1}], **o}) if side != 'both' else S['mountainRoad']['guardwalls'].append({'fromM': a, 'toM': b, 'dropM': -99, 'openingM': .02, 'stones': STONES, **o})
+    look = lambda m, side, w=9, l=54: S['lookouts'].append({'atM': m, 'side': 'inland' if side == 'left' else 'sea', 'widthM': w, 'lengthM': l, 'style': 'asphalt'})
+    S['kits'] += ['models/linncove/linncove.json']; S['homes']['kit'] = [f'models/homes/homes-{k}.json' for k in ('ne', 'yd', 'fm')]
+    # 1 Thunder Hill
+    look(250, 'left', 10, 70); fence(330, 700, 'left', 8.4, wave=.5); fence(130, 520, 'right', 8.0, wave=.4); fence(1180, 1680, 'left', 8.6, wave=.5)
+    P.append(put('lc_boulderb', 760, 'right', 13, clearM=5)); P.append(put('lc_stones', 1010, 'left', 9, clearM=3))
+    # 2 the crossing and the village's edge
+    wall(US321[0] - 26, US321[1] + 26, 'both'); S['homes']['villages'] = [{'fromM': 2560, 'toM': 3380, 'setbackM': 13, 'houses': ['ne_capecod', 'ne_farmhouse', 'ne_victorian', 'ne_colonial'], 'centre': ['ne_church', 'ne_store']}]
+    white(3420, 3900, 'left', 8.4); fence(3500, 4180, 'right', 8.6, wave=.5)
+    # 3 the manor's meadows
+    look(CONE, 'left', 9, 56); white(4420, 4860, 'left', 9); white(4990, 6060, 'left', 9.5); white(5060, 5230, 'right', 9); white(5660, 6060, 'right', 9)
+    P.append(put('lc_manor', 5830, 'left', 74, rot=-52, scale=1.5, clearM=48, keep=True)); P.append(put('ne_barn', 5150, 'right', 40, rot=-18, clearM=16)); P.append(put('lc_beartree', 5240, 'right', 10.6, clearM=5, scale=1.15, keep=True)); P += [put('lc_baskets', m, 'right', l, rot=o, clearM=2) for m, l, o in ((5345, 11.4, 20), (5520, 12, -30), (5610, 11.2, 60))]
+    S['herdSpots'] = [{'atM': 5480, 'side': 'left', 'lat': 42, 'kind': ['horseChestnut', 'horseBay', 'horseGrey'], 'count': 6, 'spreadM': 16, 'walk': .2}, {'atM': 4640, 'side': 'left', 'lat': 34, 'kind': ['holstein', 'jersey', 'brownSwiss'], 'count': 9, 'spreadM': 20, 'walk': .15}, {'atM': 7300, 'side': 'left', 'lat': 15, 'kind': ['muleDeer', 'muleDeerBuck'], 'count': 4, 'spreadM': 7, 'walk': 0},
+                      {'atM': 14650, 'side': 'right', 'lat': 14, 'kind': ['muleDeerBuck', 'muleDeer'], 'count': 3, 'spreadM': 6, 'walk': 0}, {'atM': POND, 'side': 'left', 'lat': 24, 'kind': ['gooseGrey', 'goose'], 'count': 9, 'spreadM': 9, 'walk': .3}, {'atM': 1420, 'side': 'left', 'lat': 24, 'kind': ['brownSwiss', 'jersey'], 'count': 7, 'spreadM': 15, 'walk': .15}]
+    wall(US221[0] - 16, US221[1] + 16, 'both')
+    # 4 Price Lake
+    wall(SIMS[0] - 18, SIMS[1] + 18, 'both'); wall(8520, 8790, 'left'); wall(9965, 10130, 'both'); fence(10440, 10780, 'left', 7.6, wave=.3); fence(9200, 9860, 'right', 8.6, wave=.5)
+    P += [put('lc_canoe', 10300, 'left', 62, rot=58, clearM=1, y=1031.02, keep=True, scale=1.35, unlessBuilt=0), put('lc_canoeb', 10240, 'left', 118, rot=-20, clearM=1, y=1031.02, keep=True, scale=1.2, unlessBuilt=0)]
+    P.append(put('lc_dock', BOATS - 20, 'left', 74, rot=180, clearM=8, keep=True)); look(BOATS + 40, 'left', 8, 44)
+    # 5 the forest climb
+    fence(11200, 11640, 'right', 8.0, wave=.4); fence(12300, 12900, 'left', 8.0, wave=.4); wall(BOONE[0] - 16, BOONE[1] + 16, 'both'); P.append(put('lc_cabin', 13560, 'right', 17, rot=14, clearM=11, keep=True)); fence(13400, 13520, 'right', 8.2); fence(13610, 14300, 'right', 8.2, wave=.4); fence(14900, 15560, 'left', 8.2, wave=.4)
+    wall(15590, 15690, 'both'); wall(16232, 16380, 'both')
+    # 6 the long views
+    look(GREEN, 'left', 9, 60); look(PILOT, 'left', 8, 46); look(WILSON, 'left', 9, 56); look(BOULDER, 'left', 8, 44)
+    for a, b in ((16430, 16560), (16640, 16900), (17240, 17620), (18540, 18755), (18820, 19020), (19300, 19420), (19492, 19655), (19716, 19990)): wall(a, b, 'left')
+    B = ('lc_boulder', 'lc_boulderb', 'lc_stones')
+    P += [put(B[k % 3], m, sd, l, rot=(k * 77) % 360 - 180, clearM=4, scale=s) for k, (m, sd, l, s) in enumerate(((16080, 'right', 12, .9), (16740, 'right', 12, 1), (17120, 'right', 13, .9), (17900, 'right', 12, 1), (18380, 'right', 12, .8), (18700, 'right', 13, 1.1), (19180, 'right', 12, .9), (19600, 'right', 12, 1), (19660, 'right', 11, 1.2), (19700, 'right', 13, 1.3), (19735, 'right', 11, 1.1), (19770, 'right', 12, 1.2), (19830, 'right', 12, .9)))]
+    # 7 Rough Ridge
+    look(ROUGH, 'right', 9, 50); look(CREEK[0] - 40, 'left', 8, 36); look(YONA, 'left', 9, 50)
+    for a, b in ((20160, 20290), (20450, 21090), (21240, 21880), (22030, 22070), (22300, 22575), (22645, 22890)): wall(a, b, 'left')
+    P += run(put, 'lc_boardwalk', 21262, 21430, 'right', 15.5, 6.0, keep=True, clearM=2)
+    P += [put(B[k % 3], m, sd, l, rot=(k * 77) % 360 - 180, clearM=4, scale=s) for k, (m, sd, l, s) in enumerate(((20130, 'right', 11, 1.1), (20320, 'right', 12, 1), (20560, 'right', 12, 1.2), (20860, 'right', 12, 1.3), (20960, 'right', 11, 1.2), (21060, 'right', 12, 1.2), (21470, 'right', 11, 1.2), (21560, 'right', 12, 1), (21700, 'right', 11, 1.2), (21840, 'right', 12, 1), (22050, 'right', 11, 1.1), (22330, 'right', 12, 1.2), (22480, 'right', 11, 1), (22660, 'right', 12, 1.3), (22780, 'right', 11, 1.1), (22860, 'right', 12, 1.4), (23330, 'right', 12, 1.3), (23440, 'right', 12, 1.1)))]
+    # 8 past the viaduct
+    wall(23300, 23440, 'left'); look(23530, 'left', 11, 70)
+    S['boards'] = [{**b, 'front': True} for b in (
+        BR.info(120, 'Thunder Hill', 'Elevation 3,795 ft', side='right'), BR.info(1180, 'Blue Ridge Classic', 'Linn Cove 14 mi'), BR.info(2310, 'Blowing Rock', 'US 321'), BR.info(4870, 'Moses Cone', 'Memorial meadows'), BR.info(7880, 'Sims Creek', 'Elevation 3,570 ft'), BR.info(9900, 'Price Lake'), BR.info(BOATS - 90, 'Boat dock'),
+        BR.info(13090, 'Boone Fork'), BR.info(GREEN - 60, 'Green Mountain', 'Elevation 4,134 ft'), BR.info(PILOT - 50, 'Pilot Ridge', 'Elevation 4,380 ft'), BR.info(WILSON - 60, 'Wilson Creek Valley', 'Elevation 4,356 ft'), BR.info(ROUGH - 60, 'Rough Ridge', 'Elevation 4,293 ft'), BR.info(YONA - 60, 'Yonahlossee', 'Elevation 4,412 ft'), BR.info(LINN[0] - 70, 'Linn Cove Viaduct', '1,243 ft long'))]

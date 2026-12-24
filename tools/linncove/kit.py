@@ -1,0 +1,265 @@
+#!/usr/bin/env python3
+"""The Blue Ridge's own models, in numpy: the white manor on its hill, a log cabin with a porch, split-rail fences, a boardwalk on the rocks, granite boulders, a canoe with a dog in it, a dock,
+a black bear and her cub up an old apple tree. Three levels each, in the placed models' format.
+  python3 tools/linncove/kit.py      → models/linncove/linncove.json      (and models/life/hangglider.json, for life.movers)"""
+import json, math, os, sys
+import numpy as np
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path[:0] = [os.path.join(ROOT, 'tools'), os.path.join(ROOT, 'tools', 'falls'), os.path.join(ROOT, 'tools', 'pghoakland')]
+from pittsburgh_kit import M, rgb
+from kit import lump, cards, pack, hexed, mix, SCALE      # Falls Creek's helpers (tools/falls/kit.py)
+
+WHITE, CREAM, SHADE, SLATE, SLATED, GLASS, GLASSL = '#f3f1ea', '#e6e2d6', '#cfcabc', '#6d7472', '#565d5c', '#2e3c46', '#55707e'
+LOG, LOGD, CHINK, SHAKE, SHAKED, STONE, STONED = '#8a6f55', '#5f4a38', '#d8cfbd', '#8f8475', '#6a6156', '#8f8b84', '#6b6862'
+RAIL, RAILD, GRAN, GRAND, LICH, HEATH = '#a59b8c', '#7b7164', '#9a978f', '#77746d', '#a9ab8f', '#8c3f26'
+hue = lambda a, b, k: hexed(mix(a, b, k))
+R01 = lambda k: (k * .6180339 + .137) % 1
+
+
+def window(m, x, y, z, w, h, far, face=-1, turn=0, frame=WHITE):      # on a wall facing −z (face −1) or +z; turn 1: on a wall facing x, face its side
+    e = .05; P = (lambda a, b, c: (x + a, y + b, z + face * c)) if not turn else (lambda a, b, c: (x + face * c, y + b, z + a)); f = -1 if (face < 0) != bool(turn) else 1
+    q = lambda a0, a1, b0, b1, c, col, gl=0: m.quad(*([P(a1, b0, c), P(a0, b0, c), P(a0, b1, c), P(a1, b1, c)] if f > 0 else [P(a0, b0, c), P(a1, b0, c), P(a1, b1, c), P(a0, b1, c)][::1]), col, 0, gl, both=True)
+    q(-w / 2 - .14, w / 2 + .14, -.14, h + .2, e * .5, frame); q(-w / 2, w / 2, 0, h, e, GLASS, .6)
+    if far == 0:
+        q(-w / 2, w / 2, h * .52, h, e * 1.15, GLASSL, .5); q(-.035, .035, 0, h, e * 1.5, frame); q(-w / 2, w / 2, h * .49, h * .53, e * 1.6, frame)
+        for k in (-.25, .25): q(w * k - .02, w * k + .02, h * .53, h, e * 1.5, frame)
+
+
+def column(m, x, y, z, h, r, far):
+    s = (12, 8, 5)[far]; m.box(x, y, z, r * 2.9, .22, r * 2.9, WHITE); m.lathe(x, y + .22, z, [(r * 1.18, 0), (r, .18), (r * .98, h * .35), (r * .84, h - .62), (r * 1.05, h - .5), (r * 1.25, h - .40)], s, WHITE); m.box(x, y + h - .24, z, r * 2.9, .24, r * 2.9, WHITE)
+
+
+def balustrade(m, a, b, y, far, h=.85):      # along x or z between two points
+    (x0, z0), (x1, z1) = a, b; L = math.hypot(x1 - x0, z1 - z0); along = abs(x1 - x0) > abs(z1 - z0); cx, cz = (x0 + x1) / 2, (z0 + z1) / 2; box = lambda t, y0, w, hh, d, c: m.box(x0 + (x1 - x0) * t, y0, z0 + (z1 - z0) * t, *((w, hh, d) if along else (d, hh, w)), c)
+    m.box(cx, y + h - .10, cz, *((L, .10, .16) if along else (.16, .10, L)), WHITE); m.box(cx, y + .10, cz, *((L, .08, .12) if along else (.12, .08, L)), WHITE); n = max(1, round(L / 3.2))
+    for k in range(n + 1): box(k / n, y, .22, h + .06, .22, WHITE)
+    if far == 0:
+        for k in range(int(L / .28)): box((k + .5) / int(L / .28), y + .16, .07, h - .26, .07, CREAM)
+    elif far == 1: m.quad((x0, y + .15, z0), (x1, y + .15, z1), (x1, y + h - .1, z1), (x0, y + h - .1, z0), CREAM, both=True)
+
+
+def slope(m, a, b, c, d, col, dark, far, rows=9):      # a shingled roof plane a-b eaves, d-c ridge, in courses
+    a, b, c, d = (np.array(q, float) for q in (a, b, c, d)); n = np.cross(b - a, d - a); n = n / (np.linalg.norm(n) + 1e-9); n = n if n[1] > 0 else -n; rows = (rows, max(3, rows // 2), 1)[far]
+    for k in range(rows):
+        t0, t1 = k / rows, (k + 1) / rows; p, q, r, s = a + (d - a) * t0, b + (c - b) * t0, b + (c - b) * t1, a + (d - a) * t1; up = n * (.07 if far == 0 else 0); m.quad(p + up, q + up, r, s, hue(col, dark, .15 + .5 * R01(k)), both=True)
+        if far == 0: m.quad(p, q, q + up, p + up, dark, both=True)
+
+
+def manor(far):      # front −z: two tall storeys in white boards on a stone foot, a veranda round the front on paired columns, a bowed portico in the middle, a grey hipped roof with dormers and a railed deck, four chimneys
+    m = M(4); W, D, H, G = 27., 15., 8.4, 1.3
+    m.box(0, -2.5, 0, W + .3, 2.5 + G, D + .3, STONE); m.box(0, G, 0, W, H, D, WHITE)
+    if far == 0:
+        for k in range(1, 24): y = G + H * k / 24; [m.box(0, y, sd * (D / 2 + .01), W + .03, .035, .03, SHADE) for sd in (-1, 1)]; [m.box(sd * (W / 2 + .01), y, 0, .03, .035, D + .03, SHADE) for sd in (-1, 1)]
+    for sx in (-1, 1):
+        for sz in (-1, 1): m.box(sx * W / 2, G, sz * D / 2, .55, H, .55, WHITE)
+    m.box(0, G + H, 0, W + 1.3, .45, D + 1.3, WHITE); m.box(0, G + H - .55, 0, W + .5, .55, D + .5, CREAM)
+    n = 28 if far == 0 else 0
+    for k in range(n): x = -W / 2 + W * (k + .5) / n; [m.box(x, G + H - .22, sd * (D / 2 + .42), .20, .22, .42, WHITE) for sd in (-1, 1)]
+    # the roof: hipped, a flat deck with a rail on top
+    y0, y1, ex, ez, tx, tz = G + H + .45, G + H + 5.0, W / 2 + .65, D / 2 + .65, W / 2 - 5.6, 2.1
+    slope(m, (-ex, y0, -ez), (ex, y0, -ez), (tx, y1, -tz), (-tx, y1, -tz), SLATE, SLATED, far, 14); slope(m, (ex, y0, ez), (-ex, y0, ez), (-tx, y1, tz), (tx, y1, tz), SLATE, SLATED, far, 14)
+    slope(m, (ex, y0, -ez), (ex, y0, ez), (tx, y1, tz), (tx, y1, -tz), SLATE, SLATED, far, 14); slope(m, (-ex, y0, ez), (-ex, y0, -ez), (-tx, y1, -tz), (-tx, y1, tz), SLATE, SLATED, far, 14)
+    m.box(0, y1 - .1, 0, 2 * tx + .3, .22, 2 * tz + .3, WHITE)
+    for a, b in (((-tx, -tz), (tx, -tz)), ((-tx, tz), (tx, tz)), ((-tx, -tz), (-tx, tz)), ((tx, -tz), (tx, tz))): balustrade(m, a, b, y1 + .1, far, 1.0)
+    for x, z in ((-8.6, -3.2), (8.6, -3.2), (-8.6, 3.2), (8.6, 3.2)): m.box(x, y0 + 1.2, z, 1.35, 5.9, 1.0, '#a5614a'); m.box(x, y0 + 7.1, z, 1.7, .3, 1.35, CREAM)
+    # dormers: three in front, three behind
+    for sd in (-1, 1):
+        for x in (-7.4, 0, 7.4):
+            w = 2.9 if x == 0 else 2.2; z = sd * (ez - 2.1); m.box(x, y0 + .7, z + sd * -.9, w, 2.1, 2.6, WHITE); window(m, x, y0 + 1.0, z + sd * .4, w * .62, 1.45, far, sd); t = y0 + 2.8; zf, zb = z + sd * .75, z - sd * 3.0
+            slope(m, (x - w / 2 - .3, t, zf), (x - w / 2 - .3, t, zb), (x, t + 1.05, zb), (x, t + 1.05, zf), SLATE, SLATED, max(1, far), 4); slope(m, (x + w / 2 + .3, t, zb), (x + w / 2 + .3, t, zf), (x, t + 1.05, zf), (x, t + 1.05, zb), SLATE, SLATED, max(1, far), 4)
+            zz = z + sd * .42; m.add([(x - w / 2 - .1, t, zz), (x + w / 2 + .1, t, zz), (x, t + 1.0, zz)], [(0, 0, sd)] * 3, rgb(WHITE), [0, 1, 2, 0, 2, 1])
+    # windows: tall ones below, smaller above, on all four sides
+    for sd in (-1, 1):
+        for x in (-11.2, -8.0, -4.9, 4.9, 8.0, 11.2): window(m, x, G + .75, sd * D / 2, 1.35, 2.5, far, sd); window(m, x, G + 5.0, sd * D / 2, 1.3, 2.0, far, sd)
+        window(m, 0, G + 4.8, sd * D / 2, 2.7, 2.35, far, sd)
+        for z in (-5, -1.7, 1.7, 5): window(m, sd * W / 2, G + .75, z, 1.25, 2.4, far, sd, 1); window(m, sd * W / 2, G + 5.0, z, 1.25, 2.0, far, sd, 1)
+    window(m, 0, G + .05, -D / 2, 2.5, 3.1, far, -1); window(m, 0, G + .05, D / 2, 2.0, 2.9, far, 1)
+    # the veranda, 3.6 m deep, along the front; its middle bows forward on eight columns
+    V, z0 = 3.7, -D / 2; m.box(0, G - .28, z0 - V / 2, W + 2.6, .28, V, SHADE); m.box(0, -2.5, z0 - V / 2, W + 2.2, 2.5 + G - .28, V - .3, STONED); hv = 3.9; yb = G + hv
+    m.box(0, yb, z0 - V / 2, W + 3.0, .5, V + .5, WHITE); m.box(0, yb + .5, z0 - V / 2, W + 3.3, .14, V + .8, CREAM); xs = [-13.4, -12.3, -9.5, -8.4, -5.9, 5.9, 8.4, 9.5, 12.3, 13.4]
+    for x in xs: column(m, x, G, z0 - V + .35, hv, .21, far)
+    seg = (12, 8, 6)[far]; Q = [(4.7 * math.sin(a), z0 - V - 2.5 * math.cos(a) + .3) for a in np.linspace(-1.45, 1.45, seg + 1)]
+    for (ax, az), (bx, bz) in zip(Q, Q[1:]):
+        for lo, hi, c, k in ((-2.5, G, STONED, 1.0), (yb, yb + .5, WHITE, 1.05), (yb + .5, yb + .64, CREAM, 1.09)): m.quad((ax * k, lo, (az - z0 + V) * k + z0 - V), (bx * k, lo, (bz - z0 + V) * k + z0 - V), (bx * k, hi, (bz - z0 + V) * k + z0 - V), (ax * k, hi, (az - z0 + V) * k + z0 - V), c, both=True)
+        for y, c, u in ((G, SHADE, 1), (yb + .64, CREAM, 1.09), (yb, SHADE, 1)): m.add([(0, y, z0 - V + .4), (ax * u, y, (az - z0 + V) * u + z0 - V), (bx * u, y, (bz - z0 + V) * u + z0 - V)], [(0, 1 if y != yb else -1, 0)] * 3, rgb(c), [0, 1, 2, 0, 2, 1])
+        if far < 2: balustrade(m, (ax * .98, az), (bx * .98, bz), yb + .64, max(1, far), .8)
+    for a in (-1.3, -1.02, -.45, .45, 1.02, 1.3): column(m, 4.45 * math.sin(a), G, z0 - V - 2.3 * math.cos(a) + .3, hv, .24, far)
+    for a, b in ((-13.4, -4.8), (4.8, 13.4)): balustrade(m, (a, z0 - V + .3), (b, z0 - V + .3), yb + .64, far, .8); balustrade(m, (a, z0 - V + .35), (b, z0 - V + .35), G, max(1, far), .8)
+    for k in range(7): m.box(0, G - .19 * (k + 1), z0 - V - 2.6 - .34 * k, 5.2 + .1 * k, .19, .40, CREAM)
+    for sd in (-1, 1): m.box(sd * 2.9, -1.4, z0 - V - 3.6, .5, 2.7, 2.6, STONE); m.ball(sd * 2.9, 1.75, z0 - V - 4.4, .55, '#4a6a34', (10, 7, 5)[far])
+    return m
+
+
+def cabin(far):      # front −z: squared logs with pale chinking, a shake roof over a deep porch, a stone chimney, a quilt over the rail
+    m = M(6); W, D, H = 7.6, 5.4, 2.7; n = 9
+    if far < 2:
+        m.box(0, 0, 0, W - .1, H, D - .1, CHINK)
+        for k in range(n):
+            y = .15 + k * H / n; c = hue(LOG, LOGD, R01(k)); o = .32 if k % 2 else .12
+            for sd in (-1, 1): m.box(0, y, sd * D / 2, W + o * 2, H / n * .80, .20, c); m.box(sd * W / 2, y + .02, 0, .20, H / n * .80, D + (.44 - o) * 2, hue(LOG, LOGD, R01(k + 5)))
+    else: m.box(0, 0, 0, W + .2, H, D + .2, hue(LOG, LOGD, .3))
+    for x in (-W / 2 + .3, 0, W / 2 - .3): m.box(x, -1.2, -D / 2 - 2.0, .4, 1.3, .4, STONED); m.box(x, -1.2, D / 2, .6, 1.3, .5, STONED)
+    m.box(0, -.12, -D / 2 - 1.1, W + .2, .14, 2.4, RAILD); R = 2.5; ov = .45
+    for s in (-1, 1):      # gable ends
+        x = s * (W / 2 - .02); m.add([(x, H, -D / 2), (x, H, D / 2), (x, H + R * .93, 0)], [(s, 0, 0)] * 3, rgb(LOGD), [0, 1, 2, 0, 2, 1])
+    slope(m, (-W / 2 - .5, H - .30, D / 2 + ov), (W / 2 + .5, H - .30, D / 2 + ov), (W / 2 + .5, H + R, 0), (-W / 2 - .5, H + R, 0), SHAKE, SHAKED, far, 10)
+    slope(m, (W / 2 + .5, H - .02, -D / 2 - .1), (-W / 2 - .5, H - .02, -D / 2 - .1), (-W / 2 - .5, H + R, 0), (W / 2 + .5, H + R, 0), SHAKE, SHAKED, far, 9); slope(m, (W / 2 + .5, H - .75, -D / 2 - 2.6), (-W / 2 - .5, H - .75, -D / 2 - 2.6), (-W / 2 - .5, H - .02, -D / 2 - .1), (W / 2 + .5, H - .02, -D / 2 - .1), SHAKE, SHAKED, far, 7)
+    for x in (-W / 2 + .2, -1.3, 1.3, W / 2 - .2): m.box(x, 0, -D / 2 - 2.2, .17, H - .62, .17, LOGD)
+    m.box(0, H - .74, -D / 2 - 2.2, W + .3, .18, .18, LOGD)
+    for a, b in ((-W / 2 + .2, -1.3), (1.3, W / 2 - .2)):
+        for y in (.42, .86): m.rod((a, y, -D / 2 - 2.2), (b, y, -D / 2 - 2.2), .045, .045, 5, RAILD)
+    m.quad((-.5, 0, -D / 2 - .13), (.5, 0, -D / 2 - .13), (.5, 2.0, -D / 2 - .13), (-.5, 2.0, -D / 2 - .13), '#4c3626', both=True)
+    for x in (-2.4, 2.4): window(m, x, 1.0, -D / 2 - .11, .9, .95, far, -1, 0, '#cfc6b2')
+    c = (8, 6, 5)[far]      # the chimney, field stone
+    for k in range(13 if far < 2 else 5):
+        kk = k if far < 2 else k * 2.6; w = 1.15 - .035 * kk; lump(m, (W / 2 + .62 + .04 * math.sin(k * 2), -.6 + kk * .46, .04 * math.cos(k * 3)), (.42 + .02 * (k % 3), .30 if far < 2 else .75, w * .72), 40 + k, c, hue(STONE, STONED, R01(k)), None, .10)
+    if far < 2:      # the quilt, two rockers
+        cs = ('#b23a34', '#e8dcc2', '#2f5a7c', '#d9a23a', '#5a7a44'); x0 = 1.65
+        for i in range(6):
+            for j in range(4): c = cs[(i * 2 + j * 3) % 5]; m.quad((x0 + i * .24, .90 - (j + 1) * .19, -D / 2 - 2.27 - .012 * j), (x0 + (i + 1) * .24, .90 - (j + 1) * .19, -D / 2 - 2.27 - .012 * j), (x0 + (i + 1) * .24, .90 - j * .19, -D / 2 - 2.27), (x0 + i * .24, .90 - j * .19, -D / 2 - 2.27), c, both=True)
+    return m
+
+
+def worm(far, L=7.2):      # split rails laid zigzag, no post, no nail; along x, two panels, its ends meet the next
+    m = M(2); r = random_(3); s = (5, 4, 3)[far]; n = (6, 5, 3)[far]
+    for p in range(2):
+        a, b = -L / 2 + p * L / 2, -L / 2 + (p + 1) * L / 2; z0, z1 = (-.55, .55) if p % 2 == 0 else (.55, -.55)
+        for k in range(n):
+            y = .10 + k * (1.24 / n) + (p % 2) * .62 / n; e = .22; j = r.uniform(-.03, .03); d = np.array([b - a, 0, z1 - z0]) / math.hypot(b - a, z1 - z0) * e
+            m.rod((a - d[0], y + j, z0 - d[2]), (b + d[0], y - j, z1 + d[2]), .082 + .012 * (k % 2), .070, s, hue(RAIL, RAILD, R01(k + p * 7)))
+    if far < 2:
+        for x, z in ((-L / 2, -.55), (0, .55)): m.rod((x - .1, 0, z - .45), (x + .06, 1.55, z + .18), .06, .05, s, RAILD); m.rod((x + .1, 0, z + .45), (x - .06, 1.55, z - .18), .06, .05, s, RAILD)
+    return m
+
+
+def random_(s): return np.random.default_rng(s)
+
+
+def pastrail(far, L=6.0):      # the estate's pasture fence: posts and three white boards; along x
+    m = M(2)
+    for x in (-L / 2, 0) if far < 2 else (-L / 2,): m.box(x, -.4, 0, .15, 1.75, .15, WHITE); m.box(x, 1.35, 0, .20, .05, .20, CREAM)
+    for y in (.32, .74, 1.14): m.box(0, y, -.09, L, .15, .035, hue(WHITE, SHADE, .2))
+    return m
+
+
+def boardwalk(far, L=6.0):      # grey planks on posts over the rock, a rail on the valley side; along x, the valley at −z
+    m = M(3); n = (24, 8, 2)[far]
+    for k in range(n): m.box(-L / 2 + (k + .5) * L / n, .62, 0, L / n * (.90 if far == 0 else 1), .06, 1.7, hue(RAIL, RAILD, R01(k) * .7))
+    for z in (-.7, .7): m.box(0, .44, z, L, .18, .10, RAILD)
+    for x in (-L / 2 + .1, 0):
+        for z in (-.8, .8): m.box(x, -2.4, z, .13, 3.0 + (1.15 if z < 0 else 0), .13, RAILD)
+    for y in (1.05, 1.40, 1.72): m.box(0, y, -.82, L, .11, .05, hue(RAIL, RAILD, .3))
+    return m
+
+
+def boulder(kind):
+    def f(far):
+        m = M(5); s = (24, 14, 8)[far]
+        if kind == 0: lump(m, (0, 1.5, 0), (3.6, 2.5, 2.7), 4, s, GRAN, LICH, .20, topfrom=.55); lump(m, (3.6, .5, .9), (1.6, 1.2, 1.3), 7, s, GRAND, LICH, .22, topfrom=.6); lump(m, (-3.2, .3, -1.0), (1.2, .9, 1.1), 10, s, GRAN, LICH, .22, topfrom=.6)
+        elif kind == 1: lump(m, (0, 2.4, 0), (2.4, 3.5, 2.2), 13, s, GRAN, LICH, .20, topfrom=.6); lump(m, (2.2, .9, -.5), (1.9, 1.7, 1.6), 16, s, GRAND, LICH, .22, topfrom=.6)
+        else: [lump(m, (x, y, z), r, sd, max(6, s - 6), c, LICH, .22, topfrom=.6) for x, y, z, r, sd, c in ((0, .35, 0, (1.3, .85, 1.1), 19, GRAN), (1.7, .2, .5, (.8, .6, .7), 22, GRAND), (-1.5, .15, -.4, (.9, .55, .8), 25, GRAN), (.4, .1, 1.3, (.55, .42, .5), 28, GRAND))]
+        return m
+    return f
+
+
+def hull(m, L, B, H, col, inner, n, k=9):      # an open boat along z, pointed at both ends
+    S = [[(math.sin(a) * B / 2 * (1 - abs(t) ** 2.6), .02 + H * (1 - math.cos(a)) ** 1.1 + .30 * abs(t) ** 4 * (1 - math.cos(a)), t * L / 2) for a in np.linspace(-math.pi / 2, math.pi / 2, k)] for t in np.linspace(-1, 1, n)]
+    for A, C in zip(S, S[1:]):
+        for i in range(k - 1): m.quad(A[i], A[i + 1], C[i + 1], C[i], col, gloss=.5); u = lambda p: (p[0] * .95, p[1] + .025, p[2] * .99); m.quad(u(C[i]), u(C[i + 1]), u(A[i + 1]), u(A[i]), inner)
+    for i in (0, k - 1): P = [s[i] for s in S]; [m.rod(a, b, .022, .022, 4, '#d9b98a') for a, b in zip(P, P[1:])]
+
+
+def canoe(dog=True):
+    def f(far):      # a red canoe, a paddle across it, a brown dog on the bow seat looking out
+        m = M(3); hull(m, 4.9, .92, .40, '#b8261c', '#caa06c', (15, 9, 5)[far], (11, 7, 5)[far])
+        for z in (-1.35, 1.35): m.box(0, .27, z, .78, .035, .24, '#d9b98a')
+        m.rod((-.5, .46, .2), (.62, .46, 1.0), .018, .018, 5, '#d9b98a'); m.box(.72, .43, 1.07, .30, .03, .17, '#d9b98a', yaw=-.62)
+        if dog:
+            s = (12, 8, 6)[far]; F, D_, L_ = '#8a5a30', '#5d3a1e', '#c99a62'; o = (0, .30, -1.30)
+            lump(m, (0, o[1] + .28, o[2] + .10), (.145, .26, .17), 31, s, F, None, .04); lump(m, (0, o[1] + .13, o[2] + .20), (.17, .15, .20), 33, s, F, None, .04); m.rod((0, o[1] + .42, o[2] + .04), (0, o[1] + .66, o[2] - .07), .095, .075, s, F)
+            lump(m, (0, o[1] + .72, o[2] - .11), (.098, .095, .12), 35, s, F, None, .02); m.rod((0, o[1] + .69, o[2] - .18), (0, o[1] + .67, o[2] - .32), .052, .036, s, L_); m.ball(0, o[1] + .685, o[2] - .325, .020, '#1a1512', 5)
+            for x in (-.09, .09): m.rod((x, o[1] + .30, o[2] - .04), (x, o[1] + .01, o[2] - .09), .042, .034, 5, F); lump(m, (x * 1.12, o[1] + .70, o[2] - .06), (.022, .085, .05), 37, 6, D_, None, .02); not far and m.ball(x * .55, o[1] + .755, o[2] - .20, .012, '#15110d', 5, gloss=.8)
+            m.ring(0, o[1] + .54, o[2] - .02, .092, .016, 10, '#2f6aa8', (0, .9, -.45), 4)
+        return m
+    return f
+
+
+def dock(far):      # a little pier with three canoes drawn up on a rack beside it; along −z into the lake
+    m = M(3); n = (22, 8, 2)[far]
+    for k in range(n): m.box(0, .38, -4.6 + (k + .5) * 9 / n - 0, 2.2, .06, 9 / n * (.9 if far == 0 else 1), hue(RAIL, RAILD, R01(k) * .8))
+    for z in (-4.4, -1.6, 1.4, 4.2):
+        for x in (-1.05, 1.05): m.rod((x, -1.6, z), (x, .85 if z < 0 else .45, z), .09, .08, 6, RAILD)
+    for x0, c, y in ((3.4, '#b8261c', .55), (3.4, '#2f6a4a', 1.20), (4.7, '#d9a23a', .55), (4.7, '#2f5a8c', 1.20)):
+        q = M(1); hull(q, 4.6, .86, .36, c, '#caa06c', (9, 7, 4)[far], (7, 5, 4)[far]); V = np.array(q.V) * [1, -1, 1] + [x0, y + .36, 2.4]; N = np.array(q.N) * [1, -1, 1]; I = q.I; m.add(V, N, np.array(q.C), [i for t in range(0, len(I), 3) for i in (I[t], I[t + 2], I[t + 1])])
+    for z in (1.0, 3.8):
+        for x in (2.8, 4.05, 5.3): m.box(x, 0, z, .1, 1.75, .1, RAILD)
+        for y in (.48, 1.13): m.box(4.05, y, z, 2.6, .08, .08, RAILD)
+    return m
+
+
+def leafball(m, at, R, n, size, cols, seed):      # a clump of leaves, each a small bent card
+    r = random_(seed); at = np.array(at, float)
+    for k in range(n):
+        d = r.normal(size=3); d /= np.linalg.norm(d); p = at + d * R * np.array([1, .75, 1]) * r.uniform(.6, 1.02); t = np.cross(d, r.normal(size=3)); t /= np.linalg.norm(t) + 1e-9; b = np.cross(d, t); s = size * r.uniform(.7, 1.2); N = d * .8 + np.array([0, .45, 0]); c = rgb(cols[k % len(cols)]) * (.62 + .42 * (d[1] * .5 + .5))
+        V = [p - t * s, p + b * s * .55, p + t * s, p - b * s * .55]; m.add(V, [N] * 4, c, [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
+
+
+def bearbody(m, at, k, far, pose, yaw=0):      # smooth, black, a brown muzzle; facing −z before the turn
+    from magic_kit import Blob
+    B = Blob(.10)
+    if pose == 'sit': B.ball((0, .46, .12), (.36, .44, .36)).ball((0, .82, .02), (.29, .30, .27)).limb([(0, .95, -.05, .20), (0, 1.12, -.14, .19)]).ball((0, 1.20, -.18), (.205, .195, .21)).limb([(0, 1.15, -.34, .105), (0, 1.12, -.49, .070)]); B.both(lambda q: B.limb([(q * .24, .88, -.06, .13), (q * .30, .62, -.34, .10), (q * .20, .74, -.55, .085)]).limb([(q * .24, .26, -.02, .19), (q * .30, .20, -.42, .13), (q * .30, .12, -.58, .10)]).ball((q * .17, 1.37, -.13), (.07, .07, .035)))
+    else: B.limb([(0, .30, .10, .27), (0, .85, .02, .25), (0, 1.12, -.02, .19)]).ball((0, 1.32, -.05), (.18, .18, .19)).limb([(0, 1.36, -.20, .095), (0, 1.40, -.33, .065)]); B.both(lambda q: B.limb([(q * .20, 1.02, -.10, .11), (q * .27, 1.30, -.38, .085), (q * .20, 1.44, -.46, .075)]).limb([(q * .18, .28, .02, .15), (q * .28, .22, -.30, .11), (q * .22, .08, -.42, .085)]).ball((q * .15, 1.49, .0), (.062, .062, .032)))
+    V, N, F, _ = B.mesh((.055, .10, .19)[far], 0, 1); C = np.tile(rgb('#2a2523'), (len(V), 1)); hy = 1.13 if pose == 'sit' else 1.38; mz = V[:, 2] < (-.37 if pose == 'sit' else -.22); my = np.abs(V[:, 1] - hy) < .13; C[mz & my & (np.abs(V[:, 0]) < .11)] = rgb('#9a6f48'); C *= (.78 + .42 * np.clip(N[:, 1:2] * .5 + .5, 0, 1))
+    c, s = math.cos(yaw), math.sin(yaw); T = np.array([[c, 0, -s], [0, 1, 0], [s, 0, c]]); m.add(V @ T * k + at, N @ T, C, list(F.ravel()))
+    e = [(q * .085, hy + .11, -.345 if pose == 'sit' else -.215) for q in (-1, 1)] + [(0, hy + .025, -.555 if pose == 'sit' else -.39)]
+    if far < 2:
+        for j, p in enumerate(e): p = np.array(p) @ T * k + at; m.ball(*p, (.019 if j < 2 else .034) * k, '#0c0a09', 6, gloss=.9)
+
+
+def beartree(far):      # an old apple tree hung with red fruit; a black bear sits in its fork, her cub climbs the trunk after her
+    m = M(9); s = (9, 6, 4)[far]; B, BD = '#7a6a5c', '#54483e'; r = random_(12)
+    m.rod((0, -.5, 0), (.12, 1.1, .02), .36, .27, s, B); m.rod((.12, 1.1, .02), (.05, 1.95, 0), .27, .25, s, B); tips = []
+    for a, l, up in ((.2, 2.7, 1.5), (1.35, 2.5, 1.9), (2.6, 2.9, 1.3), (3.7, 2.4, 2.1), (4.9, 2.8, 1.6), (5.7, 2.2, 2.4)):
+        p, q = np.array([.05, 1.9, 0]), np.array([math.cos(a) * l * .55, 2.05 + up * .45, math.sin(a) * l * .55]); e = np.array([math.cos(a + .25) * l, 2.1 + up, math.sin(a + .25) * l]); m.rod(p, q, .17, .115, s, B); m.rod(q, e, .115, .05, s, BD); tips += [e, q * .35 + e * .65 + [0, .35, 0]]
+        for j in (-1, 1): t = q + np.array([math.cos(a + j * 1.0), .75, math.sin(a + j * 1.0)]) * .95; m.rod(q, t, .065, .03, 4, BD); tips.append(t)
+    for k, t in enumerate(tips):
+        if t[2] < -.7 and abs(t[0]) < 1.25 and t[1] < 3.6: continue      # the side toward the road stays open: she is to be seen
+        leafball(m, t, .78, (70, 26, 11)[far], (.15, .24, .38)[far], ('#8f8f2e', '#b3942f', '#a8762a', '#6f7f2c'), 60 + k)
+        if far < 2:
+            for j in range(4): d = r.normal(size=3); d /= np.linalg.norm(d); d[2] = -abs(d[2]); m.ball(*(t + d * .74 * [1, .8, 1]), .085, '#c0261c', 6, gloss=.5)
+    if far < 2:
+        for j in range(16): a = r.uniform(0, 6.28); d = r.uniform(.8, 3.2); m.ball(math.cos(a) * d, .06, math.sin(a) * d, .08, ('#c0261c', '#a83a20')[j % 2], 5)
+    bearbody(m, np.array([.05, 1.98, -.10]), 1.0, far, 'sit', .25); bearbody(m, np.array([.16, .62, -.42]), .52, far, 'climb', math.pi - .35); return m
+
+
+def baskets(far):      # the orchard: a ladder, crates and baskets of red apples
+    m = M(3); r = random_(5)
+    for x in (-.28, .28): m.rod((x, 0, .9), (x * .55, 3.4, 0), .035, .03, 5, '#b99a6a')
+    for k in range(9): t = (k + .7) / 9.6; m.rod((-.28 + .126 * t, 3.4 * t, .9 - .9 * t), (.28 - .126 * t, 3.4 * t, .9 - .9 * t), .018, .018, 4, '#b99a6a')
+    for x, z in ((1.0, .4), (1.65, .1), (1.3, -.5)):
+        m.lathe(x, 0, z, [(.24, 0), (.32, .36), (.30, .36), (.25, .3)], (12, 8, 5)[far], '#b08a55'); [m.ball(x + r.uniform(-.19, .19), .35 + r.uniform(0, .06), z + r.uniform(-.19, .19), .06, ('#c0261c', '#d0482a', '#c9a02e')[j % 3], 5) for j in range((13, 5, 2)[far])]
+    m.box(-1.2, 0, .2, 1.0, .38, .6, '#a98456'); m.box(-1.15, .38, .25, .95, .34, .55, '#b8946a'); return m
+
+
+def hangglider(far):      # life.movers: a wide bent wing in red, white and gold, its pilot lying under it; flies toward −z
+    m = M(2); S = 5.2; cs = ('#c8322a', '#f2ede0', '#e2a52e', '#f2ede0', '#c8322a', '#2f5a8c'); n = 6 if far < 2 else 2
+    for sd in (-1, 1):
+        for k in range(n):
+            a, b = k / n, (k + 1) / n; f = lambda t: (sd * S * t, .55 * t + .12 * math.sin(t * 3.1), -1.5 + 2.15 * t); g = lambda t: (sd * S * t, .55 * t + .02, .95 + .95 * t - .5 * math.sin(t * 3.1) * (1 - t)); m.quad(f(a), f(b), g(b), g(a), cs[k * 6 // n], both=True)
+        m.rod((0, 0, -1.5), (sd * S, .55, .65), .04, .03, 5, '#3a3d40')
+    m.rod((0, 0, -1.6), (0, 0, 1.3), .035, .035, 5, '#3a3d40'); [m.rod((0, 0, -.1), (sd * .62, -1.35, -.35), .022, .022, 4, '#3a3d40') for sd in (-1, 1)]; m.rod((-.62, -1.35, -.35), (.62, -1.35, -.35), .022, .022, 4, '#3a3d40')
+    s = (10, 7, 5)[far]; m.rod((0, -1.02, -.45), (0, -1.0, 1.15), .19, .12, s, '#2f5a8c'); m.ball(0, -1.0, -.66, .15, '#f2ede0', s); [m.rod((sd * .17, -1.0, -.38), (sd * .3, -1.33, -.36), .055, .045, 5, '#2f5a8c') for sd in (-1, 1)]; return m
+
+
+KIT = {'lc_manor': manor, 'lc_cabin': cabin, 'lc_worm': worm, 'lc_pastrail': pastrail, 'lc_boardwalk': boardwalk, 'lc_boulder': boulder(0), 'lc_boulderb': boulder(1), 'lc_stones': boulder(2), 'lc_canoe': canoe(True), 'lc_canoeb': canoe(False), 'lc_dock': dock, 'lc_beartree': beartree, 'lc_baskets': baskets}
+
+
+def write(path, kit, note):
+    A = {}
+    for k, f in kit.items():
+        for l, tail in enumerate(('', '-lod1', '-lod2')): A[k + tail] = pack(f(l))
+    p = os.path.join(ROOT, 'models', path); os.makedirs(os.path.dirname(p), exist_ok=True)
+    json.dump({'format': json.load(open(os.path.join(ROOT, 'models/southern/falls.json')))['format'], 'positionScale': SCALE, 'note': note, 'assets': A}, open(p, 'w'), ensure_ascii=False, separators=(',', ':')); print(path, os.path.getsize(p) // 1024, 'kB', {k: v['triangles'] for k, v in A.items() if '-lod' not in k})
+
+
+if __name__ == '__main__':
+    write('linncove/linncove.json', KIT, 'The Blue Ridge Parkway: the manor, a cabin, split rails, a boardwalk, a bear — tools/linncove/kit.py'); write('life/hangglider.json', {'mv_hangglider': hangglider}, 'A hang glider for life.movers — tools/linncove/kit.py')

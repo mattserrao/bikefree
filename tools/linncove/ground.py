@@ -11,7 +11,7 @@ NOTE = 'tools/linncove/ground.py'; w = Way()
 S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 FOOT, MORE = 1420., .42                        # Grandfather: from this height up, this much more of what stands above it
 COVES = [(22982, 31, 40, 86), (23097, 27, 46, 98), (23208, 31, 40, 106), (22212, 18, 26, None), (21168, 16, 20, None), (21955, 14, 20, None), (20366, 13, 26, None), (20085, 11, 16, None)]      # ravines under the bridges: metre, how deep below the deck, half the width of its floor, the compass way it falls (None: square to the road)
-MANOR = (5820, -98)
+MANOR = (5830, -74)
 
 
 def higher(h, la, lo, k=MORE):

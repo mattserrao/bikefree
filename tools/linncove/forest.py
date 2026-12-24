@@ -1,10 +1,37 @@
 """The woods in October, chapter by chapter. The planter's names stay the packs' (sugar, elm, redoak …), which the Classic world draws in their fall colours; the engine grows
-its own trees for them (js/engine/routes.js "linncove", trees)."""
-TULIP, SUGAR, RED, OAK, DARK = ('elm0', 'elm1'), ('sugar0', 'sugar1'), ('scarlet0', 'scarlet1'), ('redoak0', 'redoak1'), ('ahemlock0', 'ahemlock1')
+its own trees for them (js/engine/routes.js "linncove", trees):
+elm tulip poplar and hickory, sugar maple, scarlet red maple, redoak oak, late green oak and beech, ahemlock hemlock and spruce, awalnut0 rhododendron, awalnut1 red heath, aredbud0 dogwood, aredbud1 apple, plane0 birch."""
+MAPLE, RED, OAK, TULIP, BEECH, BIRCH, DARK = ('sugar0', 'sugar1'), ('scarlet0', 'scarlet1'), ('redoak0', 'redoak1'), ('elm0', 'elm1'), ('late1',), ('plane0',), ('ahemlock0', 'ahemlock1')
+RHODO, HEATH, APPLE, DOGWOOD, RIDGE = ('awalnut0',), ('awalnut1',), ('aredbud1',), ('aredbud0',), ('pinoak0', 'tupelo0', 'ginkgo0', 'plane1', 'pinoak1')
 
 
-def loose(a, b, lo, hi, every, sp, gap=.1, **o): return {'fromM': a, 'toM': b, 'lateralM': lo, 'latToM': hi, 'everyM': every, 'species': list(sp), 'gap': gap, **o}
+def loose(a, b, lo, hi, every, sp, gap=.1, sides=None, **o): return {'fromM': a, 'toM': b, 'lateralM': lo, 'latToM': hi, 'everyM': every, 'species': list(sp), 'gap': gap, **({'sides': sides} if sides else {}), **o}
+def lane(a, b, w): return {'fromM': a, 'toM': b, 'widthM': w}
 
 
 def apply(S, api):
-    pass
+    END = api['END']; V = S['vegetation']; Z = V['zones']
+    V['forestDensity'] = .62; S['treeTileM'] = 900
+    V['windows'].update(everyM=5000, at=[600, 1500, 4600, 5300, 5700, 9950, 10450, 10800, 16650, 17450, 18800, 19500, 20700, 21300, 22100, 22620, 23100, 23450], atLengthM=420, keep=.03, downhillM=300)
+    # pure stands: the woods change every two kilometres or so
+    Z['stands'] = [{'fromM': a, 'toM': b, 'reachM': 260, 'share': s, 'mix': m} for a, b, s, m in (
+        (0, 2200, .75, {'redoak': .5, 'sugar': .5}), (2200, 4200, .8, {'sugar': .8, 'scarlet': .2}), (6550, 7900, .85, {'late': 1}), (7900, 9500, .7, {'elm': .5, 'scarlet': .5}), (9500, 11250, .8, {'scarlet': .55, 'plane': .45}),
+        (11250, 13000, .8, {'ahemlock': .8, 'scarlet': .2}), (13000, 15900, .85, {'elm': 1}), (15900, 19300, .7, {'redoak': .55, 'sugar': .45}))]
+    # room for what is to be seen
+    S['viewLanes'] += [lane(0, 700, 70), lane(1150, 1700, 45), lane(4350, 6080, 95), lane(8500, 8820, 34), lane(9880, 10420, 60), lane(10420, 11080, 48), lane(16430, 16860, 45), lane(17250, 17600, 40), lane(18560, 19000, 46), lane(20420, 20960, 55), lane(21800, 22860, 40), lane(23330, END, 45)]
+    # beside the road: trees the rider passes close by, never in a line
+    S['treeRows'] = [
+        loose(700, 1150, 9, 22, 20, OAK, .15), loose(1700, 2330, 8.5, 22, 17, OAK + MAPLE, .12),
+        loose(2480, 4200, 8.6, 20, 17, MAPLE, .12), loose(2480, 4200, 8, 11, 60, DOGWOOD, .2),
+        loose(4250, 4400, 9, 20, 16, MAPLE, .1), loose(4420, 4900, 26, 60, 60, OAK, .2, 'left', scale=1.1), loose(5050, 6050, 11, 24, 46, MAPLE + OAK, .2, 'right'),
+        *[{'fromM': 5250, 'toM': 5640, 'lateralM': l, 'everyM': 9.5, 'species': list(APPLE), 'gap': .06, 'sides': 'right', 'scale': 1.0} for l in (15, 24, 33)],      # the orchard
+        loose(6120, 6560, 9, 20, 20, MAPLE, .15), loose(6560, 7880, 8.0, 21, 12, BEECH, .1),                                            # a beech hall
+        loose(8080, 8500, 8.4, 20, 16, TULIP + RED, .12), loose(8830, 9850, 8.4, 20, 16, TULIP + RED, .12), loose(8500, 8820, 9, 20, 16, RED, .12, 'right'),
+        loose(9880, 11080, 9, 20, 17, BIRCH + RED, .12, 'right'), loose(10440, 11060, 9, 13, 74, BIRCH, .2, 'left', scale=.9),
+        loose(11150, 13080, 8.4, 20, 13, DARK, .12), loose(11150, 13080, 8.5, 18, 48, RED, .15), loose(11150, 13080, 6.0, 9.5, 5.2, RHODO, .12),      # the rhododendron tunnel under the hemlocks
+        loose(13250, 15560, 8.6, 21, 13, TULIP, .1), loose(13250, 15560, 6.3, 10, 24, RHODO, .2), loose(13250, 15560, 7.6, 12, 58, DOGWOOD, .2),      # tulip poplars, tall and gold
+        loose(15720, 16400, 8.6, 20, 15, OAK + MAPLE, .1), loose(16880, 18540, 8.6, 20, 15, OAK + RED, .12, 'right'), loose(16900, 17220, 9, 20, 17, OAK, .12, 'left'), loose(17640, 18520, 9, 20, 17, OAK + MAPLE, .12, 'left'), loose(19020, 19280, 9, 20, 17, OAK, .12),
+        loose(16430, 19280, 6.4, 9.5, 21, RHODO, .2, 'right'),
+        loose(19300, 22840, 6.2, 12, 9, HEATH, .15), loose(19300, 22840, 7.5, 17, 24, RIDGE, .2, 'right'), loose(19880, 20400, 8, 18, 22, RIDGE, .2, 'left'), loose(19300, 22840, 8, 20, 62, ('ahemlock1',), .2, 'right', scale=.62),
+        loose(23330, END, 6.4, 11, 11, HEATH, .2), loose(23330, END, 9, 20, 20, RIDGE, .2, 'right')]
+    S['petals'] = {'zones': [{'fromM': 700, 'toM': 4300, 'k': .3}, {'fromM': 6400, 'toM': 9700, 'k': .4}, {'fromM': 11100, 'toM': 13000, 'k': .15}, {'fromM': 13000, 'toM': 15700, 'k': .8}, {'fromM': 15700, 'toM': 19200, 'k': .4}, {'fromM': 22850, 'toM': 23330, 'k': .55}], 'colors': ['#d9a22b', '#c4662a', '#e2b440', '#a8372a'], 'count': 260}

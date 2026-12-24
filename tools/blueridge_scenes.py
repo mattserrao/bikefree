@@ -24,7 +24,7 @@ def linncove():
     S, END, FIN, R = BR.scene('linncove', 'Linn Cove Viaduct', 'North Carolina, United States',
         'The Blue Ridge Parkway on the best morning of October. The sun comes up at Thunder Hill with the valleys full of fog and Grandfather Mountain standing out of it. Down through the meadows of an old estate, over the stone dam at Price Lake, up through rhododendron '
         'and split-rail fences until the trees let go of the view; and then, round Rough Ridge, the road you came for: a thin grey ribbon curving round the mountain above the trees.', 40101, [], light='sunrise', air='clear', snow=(9000, 9000), palette=GROUND,
-        sights=[sight('Linn Cove Viaduct', 36.0949, -81.8118, topM=1332, wideM=380), sight('Grandfather Mountain', 36.1022, -81.8220, 1795, 2600), sight('Moses Cone Manor', 36.1491, -81.6937, heightM=16, wideM=44), sight('Price Lake', 36.1355, -81.7330, heightM=2, wideM=500)], sun=(12, 112))
+        sights=[sight('Linn Cove Viaduct', 36.0949, -81.8118, topM=1332, wideM=380), sight('Grandfather Mountain', 36.1022, -81.8220, 1795, 2600), sight('Moses Cone Manor', 36.1504, -81.6922, heightM=26, wideM=42), sight('Price Lake', 36.1375, -81.7345, heightM=2, wideM=500)], sun=(12, 112))
     S['biome'] = 'forest'; S['treelineM'] = 9000; S['season'] = 'fall'
     S['sound'] = {'note': 'crows over the fog, leaves underfoot, a creek under the stone bridges, wind round the granite', 'base': {'woods': .4, 'open': .3}}
     S['places'].update(buildingsM=300, trimM=5.4); S['terrainBuild'].update(padM=8000, minLakeHa=.5)
