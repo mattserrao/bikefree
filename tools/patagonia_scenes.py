@@ -108,7 +108,12 @@ def chalten():
     P += PT.parked(R, [(m, R.choice(('left', 'right'))) for m in (140, 152, POR - 30, POR + 70, VIS - 34, VIS - 20, VIS + 44, BRI + 110)] + [(TOW + d, s) for d, s in ((24, 'right'), (74, 'left'), (92, 'right'), (148, 'right'))])
     PT.fill(S, [(300, 2600, [('pt_tronco', 14, 4), ('pt_guanacos', 11, 5)]), (2600, 4600, [('pt_piedras', 11, 4), ('pt_animita', 9, 3)]), (4600, 7600, [('pt_lenas', 10, 4), ('pt_tronco', 14, 4), ('pt_ovejas', 12, 5)]), (7600, 9800, [('pt_piedras', 11, 4), ('pt_guanacos', 11, 5)]), (9800, 11200, [('pt_tronco', 14, 4), ('pt_lenas', 10, 4)]), (11400, 14200, [('pt_piedras', 11, 4), ('pt_mesa', 9, 2), ('pt_tronco', 13, 4)]),
                 (14400, 16600, [('pt_refugio', 16, 10), ('pt_piedras', 11, 4)]), (16800, 18800, [('pt_guanacos', 11, 5), ('pt_tronco', 14, 4)]), (19200, 20700, [('pt_ovejas', 12, 5), ('pt_lenas', 10, 4), ('pt_piedras', 11, 4)]), (20900, 22300, [('pt_tronco', 13, 4), ('pt_camper', 9, 3)])], 170)
-    S['finishView'].update(bearingDeg=300, side='right', liftM=12); S['preview'] = {'positionM': 6000, 'camera': 'chase'}; return S
+    S['finishView'].update(bearingDeg=300, side='right', liftM=12); S['preview'] = {'positionM': 6000, 'camera': 'chase'}
+    # [chalten treatment, 24 Dec 2026] each part of the ride has a file of its own (tools/chalten/<part>.py: apply(S, api)); its models: tools/chalten/kit.py, its ground: tools/chalten/ground.py
+    import importlib
+    S['kits'].append('models/chalten/chalten.json'); api = dict(END=END, FIN=FIN, put=put, pinned=pinned, row=row, things=things, pave=pave, PT=PT, up=up, dn=dn, R=random.Random(1810))
+    for part in ('peaks', 'steppe', 'rise', 'village'): importlib.import_module(f'chalten.{part}').apply(S, api)
+    return S
 
 
 # ====================================================================================== Cerro Castillo
