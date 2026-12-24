@@ -17,6 +17,8 @@ export const KINDS = {
   pinocanario: ['canarypine', 24, 4.6, [.066, .112, .046]], drago: ['dragon', 8.5, 4.4, [.085, .135, .085]], cardonero: ['candelabra', 2.2, 1.6, [.105, .165, .075]],
   // East Africa
   umbrellathorn: ['thorn', 9, 7.2, [.092, .135, .036]], fevertree: ['fever', 16, 7.5, [.125, .185, .050]], euphorbia: ['candelabra', 9, 3.4, [.060, .108, .040]],
+  // [cocora treatment, 23 Dec 2026] cattle country in the Andes, so that not every tree is a ball: the yarumo's pale open crown, the guamo's wide flat one, a small bent cloud-forest tree
+  cecropia: ['umbrella', 14, 5.4, [.115, .165, .085]], guamoancho: ['acacia', 11, 7.4, [.044, .108, .026]], nublado: ['low', 8.5, 4.6, [.052, .094, .032]],
   // Brazil, Vietnam
   araucaria: ['araucaria', 25, 6.2, [.030, .062, .028]], areca: ['palm', 13, 2.3, [.062, .130, .026]],
   // the Tian Shan's spruce, tall, narrow, almost black; Hunza's poplars and apricots in October
