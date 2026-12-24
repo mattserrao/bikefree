@@ -1,6 +1,71 @@
 {
  "amalfi": [
   {
+   "name": "Positano from the belvedere",
+   "fromM": 610,
+   "toM": 790,
+   "lat": 40.62822,
+   "lon": 14.48735,
+   "topM": 8,
+   "maxDeg": 68,
+   "backM": 2,
+   "liftM": 2.5,
+   "downDeg": 6,
+   "wideDeg": 4,
+   "easeM": 48
+  },
+  {
+   "name": "Positano over the bay",
+   "fromM": 3752,
+   "toM": 3840,
+   "lat": 40.6316,
+   "lon": 14.4856,
+   "topM": 200,
+   "maxDeg": 92,
+   "backM": 1.5,
+   "wideDeg": -20,
+   "easeM": 30
+  },
+  {
+   "name": "Positano",
+   "fromM": 5700,
+   "toM": 5846,
+   "lat": 40.63,
+   "lon": 14.485,
+   "topM": 240,
+   "maxDeg": 84,
+   "backM": 1,
+   "wideDeg": -20,
+   "easeM": 42
+  },
+  {
+   "name": "Fiordo di Furore",
+   "fromM": 10446,
+   "toM": 10568,
+   "lat": 40.61447,
+   "lon": 14.55407,
+   "topM": 0,
+   "maxDeg": 72,
+   "backM": 3,
+   "liftM": 8.5,
+   "downDeg": 24,
+   "wideDeg": 8,
+   "easeM": 32,
+   "outM": 24
+  },
+  {
+   "name": "Amalfi and Ravello",
+   "fromM": 12750,
+   "toM": 13050,
+   "lat": 40.6365,
+   "lon": 14.6045,
+   "topM": 190,
+   "maxDeg": 40,
+   "backM": 4,
+   "wideDeg": -20,
+   "easeM": 70
+  },
+  {
    "name": "Amalfi",
    "fromM": 16240,
    "toM": 16380,
