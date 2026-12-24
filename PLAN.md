@@ -4149,6 +4149,11 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.80.0 — Erie Canal, first pass (branch `erie-canal-test`, 24 Dec)
+- [x] The route that takes the CNY grid map's place: 24.0 km in October colour from Camillus along the towpath, over the farm hills by Warners, past the Nine Mile Creek Aqueduct and up through Camillus Forest
+- [x] Toolbox: scene "streams" can be a canal (`levelM`, `mirror`, `leaves`, `roadKeepM`): level, still, dark water with leaves along its banks
+- [x] The aqueduct, the canal store, a footbridge and trail boards (`tools/blender/fingerlakes/`), two climbs, achievements, a jersey and socks; stage 2 of the Upstate NY tour
+- [ ] The CNY and Skaneateles grid maps go once this is accepted
 ## v1.79.0 — Lavaux, the Pittsburgh treatment (branch `treat-lavaux-test`, 24 Dec)
 The owner's choices: gold to sunset, sights larger and closer, two dense centres, fireworks at the finish. Built by `tools/lavaux/` (called at the end of `lavaux()` in `tools/alps_scenes.py`).
 - **Towns:** Montreux and Vevey as streets with quays, La Tour-de-Peilz, Cully, Lutry, Saint-Saphorin and Ouchy; 14 clean house models (`models/town/town-lm.json`); villas between them, each stretch with its own trees, garden edge and sight.

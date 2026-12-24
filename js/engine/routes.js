@@ -209,3 +209,8 @@ ENGINE_ROUTES.skaneateles = { green: .97, trees: { amaple0: 'sugarmaple', amaple
   look: { label: 'A clear July evening', sun: [17, 284], exp: .52, haze: 1.1, sat: 1.05, fill: 1.65, veg: [1, .97, .92], lo: [.97, .99, 1.05], hi: [1.05, 1, .94] },
   ground: { turf: '#567534', dry: '#8a9650', wood: '#35441f', soil: '#6f5a42', rock: '#77736a', rock2: '#645f56', gravel: '#8f877a', town: [.9, .05], fields: { turn: 28, long: 260, wide: 130, mix: [.30, .16, .02, 0, .22], clear: [[-6000, -7720, 420], [-5480, -7720, 420], [-4950, -7560, 420]] } },
   under: { grass: 1, tall: 1.15, shrub: .5, sage: 0, fern: .6, flower: .8, stones: .1, more: ['fieldcrops'], shrubC: ['#2f4a20', '#5d7d38'], flowerC: ['#f0ece0', '#7a8ed0', '#e2b83a'] } };
+// [grid replacements, 24 Dec 2026] The Erie Canal: a hazy October morning, maples at their peak, cut corn and pasture
+ENGINE_ROUTES.eriecanal = { green: .70, trees: { amaple0: 'psugar', amaple1: 'pscarlet', aoak0: 'predoak', aoak1: 'ppinoak', tulip0: 'plate', tulip1: 'psugar', sycamore0: 'pplane', sycamore1: 'pplane', awalnut0: 'plate', awalnut1: 'pelm', ahemlock0: 'hemlock', ahemlock1: 'hemlock', aredbud0: 'pscarlet', aredbud1: 'psugar' },
+  look: { label: 'October morning', sun: [22, 138], exp: .52, haze: 1.4, sat: 1.05, fill: 1.6, mist: 2.2, mistH: 24, lo: [.97, .99, 1.05], hi: [1.05, 1, .94] },
+  ground: { turf: '#667634', dry: '#a08f4e', wood: '#6e4d24', soil: '#6f5a42', rock: '#77736a', rock2: '#645f56', gravel: '#9a9280', town: [.9, .05], fields: { turn: 14, long: 240, wide: 130, mix: [.40, .02, .16, 0, 0], hayC: '#b59a58' } },
+  under: { grass: 1, tall: 1.2, shrub: .5, sage: 0, fern: .5, flower: .35, stones: .1, shrubC: ['#6a5a26', '#a8602c'], flowerC: ['#d8a02c', '#8a78b8', '#efe8d2'] } };
