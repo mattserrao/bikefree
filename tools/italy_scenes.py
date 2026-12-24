@@ -285,7 +285,8 @@ def siena():
     S['places']['trimM'] = 5.0
     S['preview'] = {'positionM': 10900, 'camera': 'chase'}
     S['treeRows'] = S.get('treeRows', []) + [{'fromM': 15500, 'toM': 16100, 'lateralM': 11, 'everyM': 13, 'species': ['cipresso0', 'cipresso1', 'leccio0'], 'gap': .3}]   # ([visual review, 21 Dec] Vico Alto's cypresses and holm oaks)
-    return S
+    from siena import dress      # [siena treatment, 24 Dec 2026] the clay hills, the town's edge, the avenue, the Campo: tools/siena/
+    return dress(S, dict(way=importlib.import_module('siena.way'), END=END, FIN=FIN, PORTA=PORTA, R=R, put=put, at=at, along=along, none=S['places'].setdefault('none', [])))
 
 
 # ====================================================================================== Ghisallo

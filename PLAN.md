@@ -4149,6 +4149,34 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.90.0 — Linn Cove Viaduct, a new route (branch `new-linncove-test`, PR #325, 24 Dec)
+
+The Blue Ridge Parkway in peak fall colour, Thunder Hill to just past the viaduct: 23.4 km, 520 m of climbing, one way. Sunrise fog clears to gold; the cloud closes at Rough Ridge and opens on the viaduct at km 21.2.
+- Script `tools/blueridge_scenes.py`, parts in `tools/linncove/` (metres that match the app: `way.py`). Models `models/linncove/linncove.json` from `kit.py`. After building the grid and far land again, run `tools/linncove/ground.py` once.
+- Menu picture, globe, segments, achievements, "Fall Colors Tour", three pieces of kit.
+- Larger than life: the viaduct's ravine, Grandfather Mountain, the manor, Price Lake. Invented: Blowing Rock's street beside the road, fir and pumpkin farms, mill, chapel, cascade, fire tower, string band.
+- New shared parts, off unless a route asks (rows in `TOOLBOX.md`): `appalachian-trees.js`, `crown-mosaic.js`, `ground.pale.mown`, `tarPads`, `nameless`, `oneShape`, `fogSky.thick`, `bridges[].girder.color`, the hang glider.
+- Reviews 18 and 22 of 30 (Pittsburgh 26), own score 27 after the last fixes. Not checked: real frame rate, motion, a real phone.
+
+## v1.89.0 — Siena: the Pittsburgh treatment (branch `treat-siena-test`, 24 Dec)
+
+An early summer morning on the Strade Bianche: white dust and ripe wheat, Siena on its ridge coming closer, in through the gate, round the full Campo. The route's own parts are in `tools/siena/`; the ride itself is not changed.
+
+- [x] Pale dusty gravel on the white roads, clay hills with ripe wheat, farms on ridges, one oak wood (km 8.7); the city half as large again from afar, true size from km 17.25
+- [x] Km 14–20: garden walls, hedges, villas, a tree-lined avenue, the city walls; the Campo rebuilt with its shell, palaces, tower and about 900 people; flags thrown on the way in; the finish view shows the whole tower
+- [x] For any route, off unless asked: `flagToss`; `roadsidePeople` placed on the map (`at`, `yM`, `faceDeg`, `cap`); `rideM` on placed models; in `js/engine/routes.js` dusty gravel (`road.dusty`), ripe and hedged fields, soft ploughed clay
+- [ ] Left: smooth grey ground outside the gate (km 20.9), a plain shed at km 20.3, tractors stand still. Not checked: frame rate, motion, a real phone
+
+## v1.88.0 — Fitz Roy: the Pittsburgh treatment (branch `treat-chalten-test`, PR #331, 24 Dec)
+
+Out of the dark towards a wall that catches fire: dawn at the start, sun up at km 4, gold morning in El Chaltén. Review agent 20/30 before its fixes, self-scored 24/30 after them.
+
+- Fitz Roy, Cerro Torre and Poincenot are new granite spires (`models/chalten/`), about 6 km nearer, on land shaped to carry them; hills in the line of sight came down.
+- Events: Lago Viedma beside the road (km 3-5), an old ranch and a poplar avenue (5-8), two bridges and horses (8-11), a lagoon with flamingos (13), a wind-bent lenga wood (14.3-16.5), the river valley with a wooded gully (18) and a herder's hut (19.1); guanacos run along three times. El Chaltén has fronts, picket fences and climbers' camps.
+- Toolbox, off unless asked: `summitLight` (`js/engine/summit-light.js`, first light sliding down the peaks), `herdRun` (animals running beside the rider).
+- Cost over the same 37 pictures: 169 to 136 draws, 1.57 to 1.39 M triangles; worst measured place with shadows 239 draws, 2.3 M. About 0.8 MB more to download.
+- Left: Fitz Roy's top is a little rounded; `ride_check` calls km 17-21 one stretch without change (it counts a wood and lone bushes alike); frame rate, motion and a real phone not checked.
+
 ## v1.87.0 — the free-ride map Out West is gone (branch `retire-outwest-test`, 24 Dec)
 
 Kanab Canyon and Butte Valley took its place; Côte des Brumes is the only free-ride map left and is not changed.

@@ -15,6 +15,7 @@ import { Moments } from './moments.js';
 export function kitFileOf(name) {
   if (/^mv_tow/.test(name)) return 'models/life/tow.json';
   if (/^mv_(paraglider|balloon|condor|whale|kite)/.test(name)) return 'models/life/air.json';
+  if (name === 'mv_hangglider') return 'models/life/hangglider.json';   // [linncove, 24 Dec 2026] tools/linncove/kit.py
   if (/^mv_/.test(name)) return 'models/life/boats.json';
   return null;
 }

@@ -72,7 +72,7 @@ function cropMaterial() {
 }
 
 const ROW = /_(alambrado|fence|muretto|taiapa|zaun|heining|cerca|steingard|skigard|staccionata|toichos|tsuiji|takegaki|muroinca|klipmuur|pretil)\d*$/;
-export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () => 0, material = null, lodM = PLACE_LOD_M, reachM = null, glow = 1, trim = false } = {}) {   // ([route polish 4] trim: draw the surfaces the models name — osTrim: brick, plaster, tiles, glass — from the trim sheet)   // ([km18 perf] lodM: a scene's own LOD distances)
+export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () => 0, material = null, lodM = PLACE_LOD_M, reachM = null, glow = 1, trim = false, sAt = null } = {}) {   // ([route polish 4] trim: draw the surfaces the models name — osTrim: brick, plaster, tiles, glass — from the trim sheet)   // ([km18 perf] lodM: a scene's own LOD distances)
   const group = new THREE.Group(); group.name = 'Placed models';
   // [japan, 16 Dec] a model's lit parts — `<asset>-glow` in its kit (tools/blender/nippon: paper lanterns, shop windows, signs) — drawn with it as their own
   //  light, whatever the hour; `glow` (scene placeGlow) is how bright
@@ -95,7 +95,7 @@ export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () 
     const y = mid != null ? mid : p.yAbs != null ? p.yAbs : heightAt(at.x, at.z) + (p.y ?? 0);   // ([km18 open items] yAbs: a height of its own — a deck at the road's height over a slope)
     const m = new THREE.Matrix4().compose(new THREE.Vector3(at.x, y, at.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(p.rot || 0)), new THREE.Vector3().setScalar(p.scale || 1));
     if (shear) m.multiply(new THREE.Matrix4().set(1, 0, 0, 0, shear, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1));   // ([norway] "lean": along the road's grade)
-    (byAsset.get(p.asset) || byAsset.set(p.asset, []).get(p.asset)).push({ m, x: at.x, z: at.z, y, ground: p.yAbs == null && !(p.y > .5) });
+    (byAsset.get(p.asset) || byAsset.set(p.asset, []).get(p.asset)).push({ m, x: at.x, z: at.z, y, ground: p.yAbs == null && !(p.y > .5), ...(p.rideM ? { ride: p.rideM } : {}) });
   }
   if (missing.length) console.warn(`place: ${missing.length} model(s) not in the listed kits: ${[...new Set(missing)].slice(0, 5).join(', ')}`);
   const sets = [], glows = [], footings = [], founded = new Set();
@@ -132,15 +132,16 @@ export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () 
     const im = new THREE.InstancedMesh(g, mat, footings.length); footings.forEach((m, i) => im.setMatrixAt(i, m)); im.name = 'Placed models\u2019 footings'; im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); group.add(im); glows.push(im);
   }
   let t = 0;
-  const cam = new THREE.Vector3();
+  const cam = new THREE.Vector3(), some = sAt && sets.some((s) => s.items.some((q) => q.ride)); let at = 0;   // ([siena treatment] rideM: [from, to] — drawn only while the ride is between these metres: a city's skyline larger than life from its fields)
   function tick(camera, force = false) {
     if (!force && (t++ % 20)) return;
     if (camera) cam.copy(camera.position);
+    if (some) { const m = sAt(cam.x, cam.z); if (m === m) at = m; }
     for (const s of sets) {
       const n = [0, 0, 0];
       for (const it of s.items) {
         const d = Math.hypot(it.x - cam.x, it.z - cam.z);
-        if (d > s.reach) continue;
+        if (d > s.reach || it.ride && sAt && (at < it.ride[0] || at >= it.ride[1])) continue;
         let k = d < lodM[0] ? 0 : d < lodM[1] ? 1 : 2;
         while (k > 0 && !s.meshes[k]) k--;
         const im = s.meshes[k] || s.meshes.find(Boolean);
