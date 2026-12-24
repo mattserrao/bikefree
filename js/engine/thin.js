@@ -20,10 +20,15 @@ function levels(g) {
   const out = [{ g, from: 0 }], a = g.attributes.position; if (!ready || triangles(g) < 120) return out; const pos = a.array instanceof Float32Array && a.itemSize === 3 && !a.normalized ? a.array : Float32Array.from({ length: a.count * 3 }, (_, i) => a.getComponent((i / 3) | 0, i % 3)); let idx = indexOf(g), n = idx.length;
   MeshoptSimplifier.useExperimentalFeatures = true; for (const e of ERR) { let s; try { [s] = MeshoptSimplifier.simplify(idx, pos, 3, 0, e, ['ErrorAbsolute', 'Prune']); } catch { return out; } if (s.length < 12 || s.length > n * .75) continue; out.push({ g: withIndex(g, s), from: lodDistance(e) }); idx = s; n = s.length; } return out;
 }
+/** [km18 treatment] Cells of under `min` corners go in with the smallest cell beside them (a route's own, routes.js `pieces`: the least triangles a piece has): fewer, fuller draws. cells: 'x,z' → [corner …] */
+export function gather(cells, min) {
+  for (let again = true; again;) { again = false; for (const [k, c] of [...cells].sort((a, b) => a[1].length - b[1].length)) { if (c.length >= min) break; const [x, z] = k.split(',').map(Number); let best = null; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const q = `${x + a},${z + b}`; if ((a || b) && cells.has(q) && (!best || cells.get(q).length < cells.get(best).length)) best = q; } if (!best) continue; cells.set(best, cells.get(best).concat(c)); cells.delete(k); again = true; break; } }
+  return cells;
+}
 const _s = new THREE.Sphere(), _m = new THREE.Matrix4(), _f = new THREE.Frustum(), _p = new THREE.Vector3(), _d = new THREE.Vector3();
 
 export class Thinner {
-  constructor(scene) { this.scene = scene; this.herds = []; this.seen = new WeakSet(); this.at = new THREE.Vector3(1e9, 0, 0); this.dir = new THREE.Vector3(); this.n = 0; this.stats = { herds: 0, cut: 0 }; }
+  constructor(scene, { atLeast = 0 } = {}) { this.atLeast = atLeast; this.scene = scene; this.herds = []; this.seen = new WeakSet(); this.at = new THREE.Vector3(1e9, 0, 0); this.dir = new THREE.Vector3(); this.n = 0; this.stats = { herds: 0, cut: 0 }; }
   /** Looks over what has come into the scene. Before its first drawing: some models let their corners go once the graphics card has them. */
   scan() {
     if (!ready) return; const walk = (o) => { if (o.userData.replaced || o.isLOD) return; if (o.isMesh && !this.seen.has(o)) { this.seen.add(o); try { this._take(o); } catch (e) { console.warn('thin:', o.name, e.message); } } for (const c of [...o.children]) if (!c.userData.thin) walk(c); }; walk(this.scene);
@@ -45,6 +50,7 @@ export class Thinner {
   _cut(o) {
     if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox, w = Math.max(b.max.x - b.min.x, b.max.z - b.min.z); if (w < LONG) return; const g = o.geometry, a = g.attributes.position, idx = indexOf(g), size = Math.max(CELL, w / 4), cells = new Map();
     for (let t = 0; t < idx.length; t += 3) { const k = `${Math.floor((a.getX(idx[t]) - b.min.x) / size)},${Math.floor((a.getZ(idx[t]) - b.min.z) / size)}`; let c = cells.get(k); if (!c) cells.set(k, c = []); c.push(idx[t], idx[t + 1], idx[t + 2]); } if (cells.size < 2 || idx.length / 3 / cells.size < PIECE) return;
+    if (this.atLeast) gather(cells, this.atLeast * 3);
     const v = new THREE.Vector3(); for (const c of cells.values()) { const q = withIndex(g, Uint32Array.from(c)), box = q.boundingBox = new THREE.Box3(); for (const i of c) box.expandByPoint(v.fromBufferAttribute(a, i)); q.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); this._child(o, new THREE.Mesh(q, o.material)); } o.layers.disableAll(); this.stats.cut++;
   }
   /** Each frame: who is in view, and how fine. shadowM: how far the shadows go. */

@@ -172,5 +172,4 @@ def pghchristmas():
     return S
 
 
-SCENES = {ID: pghchristmas}
-if __name__ == '__main__': rivers() if '--rivers' in sys.argv else PG.main(SCENES)
+SCENES = {}      # (the Christmas lap itself was removed on 24 Dec 2026: this file stays for what pittsburgh_oakland_scenes.py takes from it)

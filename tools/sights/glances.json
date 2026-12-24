@@ -764,32 +764,10 @@
   }
  ],
  "paine": [
-  {
-   "name": "The Towers of Paine",
-   "fromM": 19280,
-   "toM": 19700,
-   "lat": -50.958,
-   "lon": -73.001,
-   "topM": 1085,
-   "maxDeg": 44,
-   "backM": 5,
-   "clearM": 110,
-   "wideDeg": 5,
-   "easeM": 90
-  },
-  {
-   "name": "The Horns of Paine",
-   "fromM": 21280,
-   "toM": 21700,
-   "lat": -50.978,
-   "lon": -73.02,
-   "topM": 1828,
-   "maxDeg": 19,
-   "backM": 5,
-   "clearM": 110,
-   "wideDeg": 5,
-   "easeM": 90
-  }
+  {"name":"The Towers and the Horns, first seen whole","fromM":11520,"toM":12060,"lat":-50.9665,"lon":-73.006,"topM":2100,"maxDeg":26,"backM":4,"clearM":130,"wideDeg":3,"easeM":110},
+  {"name":"The Towers and the Horns over Lake Nordenskjöld","fromM":19260,"toM":19760,"lat":-50.9665,"lon":-73.006,"topM":2100,"maxDeg":42,"backM":5,"clearM":130,"wideDeg":5,"easeM":95},
+  {"name":"The Horns at their nearest","fromM":21240,"toM":21740,"lat":-50.9665,"lon":-73.006,"topM":2100,"maxDeg":42,"backM":5,"clearM":130,"wideDeg":5,"easeM":95},
+  {"name":"The inn on Lake Pehoé","fromM":27090,"toM":27290,"lat":-51.06232,"lon":-72.99136,"topM":10,"maxDeg":7,"backM":3,"clearM":110,"wideDeg":2,"easeM":60}
  ],
  "paris": [
   {

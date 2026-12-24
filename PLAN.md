@@ -4149,6 +4149,32 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.73.0 — Torres del Paine, the Pittsburgh treatment (branch `treat-paine-test`, 24 Dec)
+- [x] The Towers and Horns rebuilt as blunt granite pillars and the ridge that hid the Towers lowered; the black patches (holes in the old mountain) gone; sunrise all the way (`tools/paine/`, `models/paine/`)
+- [x] Km 4–18 as dry steppe with wind-bent trees, ranch gates, a puma and a watering place; gusts on Lake Nordenskjöld at km 19–22; the inn on Lake Pehoé moved into view; a finish camera that looks back at the mountains
+- [x] New, only where a route asks: `js/engine/steppe-trees.js`
+- [ ] Left: plain hills straight ahead at the finish line, the inn in view for only about 200 m, km 7 at the limit of 300 draws. Never checked: real frame rate, motion, a real phone
+
+## v1.72.0 — the Pittsburgh Christmas lap is gone (branch `remove-pgh-christmas-test`, 24 Dec)
+- [x] Owner, 24 Dec: "remove Pittsburgh route which is not Oakland nor the highlights route". The Christmas lap (`pghchristmas`), its scene, segments and pictures are out of the app; Pittsburgh: Oakland and Pittsburgh: Highlights stay
+- [x] Its ten achievements stay with who earned them (listed under Pittsburgh: Oakland); old rides count for Oakland; a workout with it as scenery opens Oakland
+- [x] The Three Rivers jersey and the Christmas Jumper are earned on Oakland now; the Tour of Lights ends there
+## v1.71.0 — KM18, the Pittsburgh treatment (branch `treat-km18-test`, 24 Dec)
+- **The ride:** the barrio in thin morning fog, out into the sun at the lookout (km 6.4), where the camera climbs to show the city under a sea of cloud. Neighbours, stalls, dominoes and music in the three barrio streets, a painted wall, kites past the school, a guadua tunnel (km 13.0), an orchid seller, a chiva, a sloth and hummingbirds. Distance, climb, segments, the street houses and the yellow footbridge finish are unchanged.
+- **Faults gone:** gates, walls and little houses pinned to rock banks; crumpled aprons; loose slabs; boards that showed their backs; the empty crowd stretches of San Ignacio and El Saladito; a hard gravel and concrete edge along the road.
+- **How:** `tools/km18/` (called by `tools/km18_scene.py`), models `models/km18/valle.json`, ground `tools/km18/land.py`. `tools/picodeaguila_scene.py` reads KM18's former scene from `tools/sources/km18-base.json`.
+- **New, off unless asked:** `streetPeople` without an avenue and with `spots` (`walk-profile.js`), `murals`, `kites`, `andenes.apronFlat`, `homes.yardFlat`, `poles.gaps`, `glances[].riseM`; in `js/engine/routes.js` `road.grassy` (grass up to the asphalt) and three ways to draw less: `cardsM` (tree cards by the square), `pieces` (fuller pieces of buildings), `shade` (no shadow work nobody sees). On KM18 the heaviest place fell from about 415 to 308 draws.
+- **Changed for every route:** `tools/settle.py` skips models without a place instead of stopping.
+- **Left:** San Ignacio's crowd takes about 3.0 M triangles in the heaviest frames (limit 2.7 M); frame rate, motion and a real phone not checked. Review 21/30 before its fixes, self-scored 25/30 after them.
+
+## v1.70.0 — Salar de Uyuni, the Pittsburgh treatment (branch `treat-uyuni-test`, 24 Dec)
+One session, one review agent. Scripts: `tools/uyuni/` (ground, plain, flat, kit), models `models/uyuni/`.
+- [x] Six-sided salt plates with raised rims, polished wheel tracks in place of the gravel road (`js/engine/salt-pan.js`, `salt-ground.js`); plates also larger and more even in the version phones use
+- [x] The way home as its own act: water over the track that mirrors everything on it, gold to dusk, a full moon ahead (`js/engine/moon.js`), hot-air balloons; the finish view over the flooded salt
+- [x] Colchani and its fields on level ground, a brown plain with quinoa, ponds, a herder's place; salt cones, a quarry, springs, a stairway of salt; nothing floats or sinks
+- [x] Shared, only where a route asks: `balloons` (toolbox/effects/balloons.js), a water mirror (toolbox/core/mirror-view.js), `ichu` bunch grass, `rideLight.drift`, `moon`, `earth`; `place_check.py` knows a salt flat's crust
+- [ ] Left: the sprint gate at the turn says "META"; km 19, off the water, is the dullest moment of the ride home; phones show the plain's road grey. Never checked: real frame rate, motion, a real phone
+
 ## v1.69.0 — Alto de Patios, the Pittsburgh treatment (branch `treat-patios-test`, 24 Dec)
 - [x] One great view over Bogotá at km 2.7–3.3: the hillside opened, the city larger and closer, look-outs, hot-air balloons (invented); the finish looks back over San Luis to the city (`tools/patios/`, `models/patios/`)
 - [x] San Luis, km 5–6.8, as a street: painted houses with shops, fences, stairs, walls, a chapel, murals, people; smooth pavement edges all the way, no house on the pavement; early sun
