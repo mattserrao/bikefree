@@ -58,7 +58,7 @@ const LEAF = (a, b) => `float t = vI.y; alb = mix(${a}, ${b}, clamp(t * .75 + (v
 export const MORE_W2C = {
   ...MORE_FIELDS,
   tundra: (x, r) => {
-    const open = (c) => c.wild * (1 - c.crop) * (1 - c.wood * .35), far = () => ({ build: shrub(r, 44, 1.6), from: 30 });
+    const open = (c) => (c.hard ? 0 : 1) * c.wild * (1 - c.crop) * (1 - c.wood * .35), far = () => ({ build: shrub(r, 44, 1.6), from: 30 });
     return [
       { name: 'tn1', title: 'Engine dwarf birch', build: shrub(r, 96), far: far(), count: 15000, span: 210, seed: 51, wind: .05, where: (c) => { x.read(c); c.s = (.34 + .62 * c.r * c.r) * (.6 + .4 * ss(6, 13, c.road)); return ss(5.6, 7.2, c.road) * open(c) * tundraAt(c, x)[0] * .95; }, surface: LEAF('vec3(.260, .030, .020)', 'vec3(.430, .115, .028)') },
       { name: 'tn2', title: 'Engine golden willow', build: willow(r), far: { build: willow(r, 10, 9, 1.75), from: 32 }, count: 9000, span: 250, seed: 52, wind: .09, where: (c) => { x.read(c); c.s = (.80 + 1.7 * c.r * c.r) * (.55 + .45 * ss(7, 18, c.road)); return ss(5.8, 9, c.road) * open(c) * tundraAt(c, x)[1]; }, surface: LEAF('vec3(.360, .215, .028)', 'vec3(.600, .430, .075)') },
