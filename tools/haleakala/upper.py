@@ -1,0 +1,19 @@
+"""Km 7–14.5: the red cone at Halemauʻu, ribs of old lava, the window at Leleiwi, silverswords about Kalahaku."""
+
+
+def apply(S, api):
+    put, up, dn, R = (api[k] for k in ('put', 'up', 'dn', 'R')); P = S['place']
+    P += [put('hk_rail', 7062, 'left', 13, clearM=5, keep=True), put('hk_nene', 8180, 'left', 9, clearM=3, keep=True, scale=1.25)]
+    # below the red cone what it threw out lies about
+    for k, m in enumerate(range(7700, 9500, 95)): sd = ('left', 'right', 'right')[k % 3]; P.append(put('hk_bombs', m, sd, 10 + (k * 7) % 17, clearM=4, unlessBuilt=3, rot=(k * 67) % 360, scale=round(.65 + .28 * (k % 4), 2)))
+    # ribs of old lava standing out of the slope, close by the road on its uphill side
+    for m, a, l, s, r in ((9720, 'hk_rib', 16, 1.0, 4), (9905, 'hk_ribb', 19, 1.05, -8), (10130, 'hk_ribc', 13, 1.15, 10), (10290, 'hk_ribb', 18, 1.2, 3), (10530, 'hk_rib', 15, 1.2, -6), (10760, 'hk_ribc', 14, 1.0, 12), (10940, 'hk_ribb', 20, 1.1, -4), (11130, 'hk_rib', 16, .9, 7), (12010, 'hk_rib', 16, 1.0, -7), (12260, 'hk_ribb', 19, 1.0, 6), (12620, 'hk_ribc', 14, 1.2, 0), (12860, 'hk_rib', 17, 1.05, 9)):
+        P.append(put(a, m, up(m), l, clearM=6, unlessBuilt=4, facing='along', rot=90 + r, scale=s, keep=True))
+    for k, m in enumerate(range(9560, 13000, 170)): P.append(put('hk_bombsb', m, dn(m) if k % 3 else up(m), 9.5 + (k * 5) % 12, clearM=4, unlessBuilt=3, rot=(k * 83) % 360, scale=round(.6 + .25 * (k % 3), 2)))
+    # the silversword hillside, thick enough to be seen from the saddle, some of them in flower
+    k = 0
+    for a, b, step in ((13230, 13440, 9), (13560, 14420, 7)):
+        for m in range(a, b, step):
+            k += 1; sd = up(m) if k % 4 else dn(m); P.append(put(('ha_silver', 'ha_silverb', 'ha_silver')[k % 3], m, sd, round(7.6 + ((k * 37) % 100) / 100 * 17, 1), rot=(k * 71) % 360, clearM=1, unlessBuilt=2, scale=round(1.15 + .4 * ((k * 3) % 5) / 4, 2)))
+    P += [put('hk_bloom', m, up(m) if i % 3 else dn(m), l, clearM=2, keep=True, rot=(i * 97) % 360, scale=s) for i, (m, l, s) in enumerate(((13290, 8.4, 1.25), (13620, 9.0, 1.35), (13705, 12.5, 1.15), (13840, 8.6, 1.4), (13990, 11, 1.2), (14130, 8.8, 1.3), (14260, 13, 1.25), (14370, 9.2, 1.35), (15860, 9.5, 1.2)))]
+    for k, m in enumerate(range(13100, 14600, 120)): P.append(put('hk_bombs', m, ('left', 'right')[k % 2], 11 + (k * 9) % 16, clearM=4, unlessBuilt=3, rot=(k * 53) % 360, scale=round(.7 + .3 * (k % 3), 2)))

@@ -344,6 +344,9 @@ js/world/toolbox/
 | `js/engine/cloud-shreds.js` | `cloudShreds` | [ventoux treatment, 23 Dec 2026] Shreds of cloud torn over a ridge and across the road by a hard wind, on one stretch. One draw |
 | `js/engine/leaf-gust.js` | `leafGust` | [castillo treatment, 24 Dec 2026] A gust strips the trees: autumn leaves stream across the road and tumble along the ground, on the stretches named. One draw; not on Light |
 | `js/engine/cloud-veil.js` | `cloudVeil` | [castillo treatment, 24 Dec 2026] Cloud hanging round a peak that closes in and tears open along the ride (`keys: [[metre, 0–1], …]`). One draw |
+| `js/engine/cloud-fall.js` | `cloudFall` | [haleakala treatment, 24 Dec 2026] Rivers of cloud that pour over a ridge along a `path` and dissolve below; for any crater, pass or fjord wall. One draw each |
+| `js/engine/glory.js` | `glory` | [haleakala treatment] The rider's own shadow in rings of colour on a sea of cloud below (needs `cloudSea` and a low sun behind; the land must fall away opposite the sun). One draw |
+| `materials/land-paint.js`, `js/engine/land-paint.js` | `landPaint` | [haleakala treatment] Land painted by hand from above: a small webp with colours and, below them, how much paint and young lava lies where; both renderers. `under.more: ['aa']` grows the lava's own blocks. Pattern: `tools/haleakala/paint.py` |
 | `js/engine/lenga-trees.js` | (`trees` in ENGINE_ROUTES) | [castillo treatment, 24 Dec 2026] Patagonia's lenga in autumn, by name: `aysengold`, `aysenamber`, `aysenred`, `aysenyoung` (tall, in flat layers), `aysenlone`, `aysenflag` (bent by the wind), `aysennire`, `aysenmat` (a mat at the treeline). Ushuaia could use them |
 | `tools/polish/banks.py` | – | [ventoux treatment, 23 Dec 2026] How far the ground lies above or below the road at 8–120 m on both sides; `Banks(id).up(m)` says which side is uphill |
 
