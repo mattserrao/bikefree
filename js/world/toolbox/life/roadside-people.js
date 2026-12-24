@@ -1,7 +1,7 @@
 // People at one place beside any road, town or not: at a stall's tables, on a bank, in a river up to the waist, at a finish. [pico de águila treatment, 23 Dec 2026]
 //
 //   scene "roadsidePeople": [{ "atM", "side": "left" | "right", "lat": m from the road's middle, or [from, to], "alongM": how far they spread each way along the road, 5, "count": 8,
-//     "pose": "mixed" | "sit" | "cheer" | "talk" | "swim", "face": "road" | "away" | "around" (each other's middle), "seatM": how high they sit, .45, "deepM": how deep they stand in the water, .7, "roadYM": the floor they stand on, m over the road there (a deck, a terrace), "kids": share, .12, "look": randomLook's options }]
+//     "pose": "mixed" | "sit" | "cheer" | "talk" | "swim", "face": "road" | "away" | "around" (each other's middle), "seatM": how high they sit, .45, "deepM": how deep they stand in the water, .7, "roadYM": the floor they stand on, m over the road there (a deck, a terrace), "cap": a full square's worth of people at once, where one place asks for more than the usual 90–150 (the furthest are flat cards) [siena treatment], "kids": share, .12, "look": randomLook's options }]
 //   const P = new RoadsidePeople(parent, list, { frameAt, heightAt, waterAt, near, uTime, quality, land })      P.tick(dt, camera) · P.dispose()
 // The game's own figures in one pool, lit as the race's crowd is (figures/person-light.js); they dissolve in at the reach's edge. Nobody within 4.4 m of the road's middle, nobody in a river unless he swims. Silent.
 import * as THREE from '../../../../vendor/three.js';
@@ -29,8 +29,8 @@ export function group(c, rand) {
 export class RoadsidePeople {
   constructor(parent, list, { frameAt, heightAt, waterAt = null, near = null, uTime, quality = 'balanced', land = null }) {
     this.group = new THREE.Group(); this.group.name = 'Roadside people'; parent.add(this.group); this.land = land; const [cap, reach, nearM, share] = { low: [30, 90, 9, .5], balanced: [90, 150, 15, 1], high: [130, 180, 20, 1], ultra: [150, 200, 26, 1] }[quality] || [90, 150, 15, 1]; this.cap = cap; this.reach = reach;
-    this.near = { value: new THREE.Vector4(0, 0, 0, reach - 2) }; const rand = randomSequence(4711); this.people = [];
-    this.crowd = new Crowd(this.group, { uTime, name: 'Roadside people', capacity: cap, nearM, farM: 45, nearCapacity: Math.ceil(cap * .5), shadows: quality !== 'low', cloth: quality !== 'low', card: { near: this.near, ease: { value: new THREE.Vector2(-2, -1) } } });
+    if (quality !== 'low') this.cap = Math.max(cap, ...list.map((c) => Math.round((c.cap ?? 0) * (quality === 'balanced' ? .6 : 1)))); this.near = { value: new THREE.Vector4(0, 0, 0, reach - 2) }; const rand = randomSequence(4711); this.people = [];
+    this.crowd = new Crowd(this.group, { uTime, name: 'Roadside people', capacity: this.cap, nearM, farM: 45, nearCapacity: Math.ceil(cap * .5), shadows: quality !== 'low', cloth: quality !== 'low', card: { near: this.near, ease: { value: new THREE.Vector2(-2, -1) } } });
     for (const c of list) { const sg = c.side === 'left' ? -1 : 1, swim = c.pose === 'swim'; for (const q of group({ ...c, count: Math.max(1, Math.round((c.count ?? 8) * share)) }, rand)) {
       const f = frameAt(c.atM + q.s), x = f.x - f.fz * sg * q.l, z = f.z + f.fx * sg * q.l; if (near?.(x, z, 4.2)) continue; const g0 = c.roadYM != null ? f.y + c.roadYM : heightAt(x, z), low = f.y + .12 - verge(q.l), floor = c.roadYM == null && !swim && q.l < 10.5 && g0 > low - 1.1 ? low : -1e9, g = Math.max(g0, floor), w = waterAt?.(x, z) ?? -Infinity, wet = w > g - .3; if (wet !== swim && c.roadYM == null) continue;
       const look = randomLook(rand, { packs: swim || c.pose === 'sit' ? 0 : .1, caps: .16, jackets: 0, hoodies: 0, shorts: .5, kids: q.kid ? 1 : 0, ...(c.look || {}) }), clip = CLIP[q.clip] ?? CLIP.idle;

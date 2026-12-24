@@ -7,6 +7,8 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from pittsburgh_kit import M as Base, rgb
 from ghisallo.kit import pack as plain, tiles as tiled, SCALE, IRON, b64
+from siena import way
+from siena.square import plan
 BRICK = ['#a0694f', '#966049', '#a97158', '#8f5b45', '#a46c52', '#ad785e']; TRAV = ['#d9ccb1', '#cfc1a4', '#e0d5bd', '#c8ba9d']; TILE = ['#a8603f', '#9a5236', '#b56d48', '#8f4c34']; DARK = '#26282c'
 OCHRE = ['#d2a469', '#c98f63', '#d8b98a', '#b9694a', '#caa07c', '#a0694f', '#d6ad78']
 R0 = lambda s: np.random.default_rng(s)
@@ -113,10 +115,12 @@ def palazzo(far):
 
 
 # ------------------------------------------------------------------------------------------------------------------ the square
-HUB = (-6., 20.); LOW, HIGH = 338.0, 341.1      # the drain's place (u, f), the ground there and at the shell's edge
+HUB = (-6., 20.); LOW, HIGH = 338.8, 341.1      # the drain's place (u, f), the ground there and at the shell's edge
 def rim(t):      # the shell's radius in the direction t (degrees; 0 north-east along the front, 90 straight out from it)        pure
-    k = np.clip((np.asarray(t, float) - 28) / 26, 0, 1); k = k * k * (3 - 2 * k); return 101 + (80 - 101) * k
-RING = lambda t: 92 - 7 * np.clip((np.asarray(t, float) - 120) / 60, 0, 1)      # the palaces' fronts, from 47° round to 180°
+    k = np.clip((np.asarray(t, float) - 30) / 24, 0, 1); k = k * k * (3 - 2 * k); return 94 - 14 * k
+RING = lambda t: 103 - 11 * np.clip((np.asarray(t, float) - 34) / 18, 0, 1) - 7 * np.clip((np.asarray(t, float) - 120) / 60, 0, 1)      # the palaces' fronts, from 16° round to 180°
+def near_edge(u):      # the shell's lower side: along the town hall's foot, then nine metres clear of the road        pure
+    u = np.asarray(u, float); k = np.clip((u - 18) / 14, 0, 1); return 9.2 + 17.3 * k * k * (3 - 2 * k) + .42 * np.maximum(u - 74, 0)
 def level(r, t):      # the shell's own height at r from the drain        pure
     k = np.clip(np.asarray(r, float) / rim(t), 0, 1); return LOW + (HIGH - LOW) * (.62 * k + .38 * k * k)
 
@@ -124,7 +128,10 @@ def level(r, t):      # the shell's own height at r from the drain        pure
 def conca(far):
     """The shell: nine wedges of brick laid herringbone between eight lines of travertine that run together at the drain, a pale band round its edge, stone posts along it. Its own zero is the drain's level; x = u, z = −f."""
     m = M(5); R = R0(8); T0, T1 = -7., 187.; na, nr = ((264, 58), (66, 14), (18, 4))[far]; X = lambda r, t: (HUB[0] + r * math.cos(math.radians(t)), HUB[1] + r * math.sin(math.radians(t)))
-    P = lambda r, t: (lambda q: (q[0], float(level(r, t)) - LOW, -max(q[1], 9.2)))(X(r, t)); BR = ['#a26a54', '#99644f', '#ab755d', '#935f4b', '#a56f58', '#b28069', '#a06c58']
+    
+    def at(u, f):      # a place on it, brought in from the road's side
+        f = max(f, float(near_edge(u))); du, df = u - HUB[0], f - HUB[1]; return u, float(level(math.hypot(du, df), max(-7, min(187, math.degrees(math.atan2(df, du)) % 360 if df < -20 or du < 0 else math.degrees(math.atan2(df, du)))))) - LOW, -f
+    P = lambda r, t: at(*X(r, t)); BR = ['#a26a54', '#99644f', '#ab755d', '#935f4b', '#a56f58', '#b28069', '#a06c58']
     m.tag = 1
     for i in range(na):
         t0, t1 = T0 + (T1 - T0) * i / na, T0 + (T1 - T0) * (i + 1) / na; mid = (t0 + t1) / 2; w = int((mid - T0) / (T1 - T0) * 9); tone = .95 + .10 * ((w * 5) % 3) / 2
@@ -136,17 +143,20 @@ def conca(far):
         for j in range(ns): r0, r1 = [2 + (float(rim(t)) - 2) * q / ns for q in (j, j + 1)]; d0, d1 = [math.degrees(.38 / max(3, r)) for r in (r0, r1)]; up = lambda q: (q[0], q[1] + .025, q[2]); m.quad(up(P(r0, t + d0)), up(P(r0, t - d0)), up(P(r1, t - d1)), up(P(r1, t + d1)), rgb('#ddd1b8') * R.uniform(.92, 1.04))
     n2 = (180, 45, 12)[far]
     for i in range(n2):      # the band round it, and what runs on under the ring's paving
-        t0, t1 = [T0 + (T1 - T0) * q / n2 for q in (i, i + 1)]; q = [(float(rim(t)) + d, t) for t in (t0, t1) for d in (-.55, .55)]; y = HIGH - LOW + .03; E = lambda r, t, y_=y: (lambda s: (s[0], y_, -max(s[1], 9.2)))(X(r, t)); m.quad(E(*q[2]), E(*q[0]), E(*q[1]), E(*q[3]), rgb('#d9ccb1') * R.uniform(.93, 1.05)); m.quad(E(*q[3]), E(*q[1]), E(q[1][0] + .1, t0, -.9), E(q[3][0] + .1, t1, -.9), '#8f8069')
+        t0, t1 = [T0 + (T1 - T0) * q / n2 for q in (i, i + 1)]; q = [(float(rim(t)) + d, t) for t in (t0, t1) for d in (-.55, .55)]; y = HIGH - LOW + .03; E = lambda r, t, y_=y: (lambda s: (s[0], y_, -max(s[1], float(near_edge(s[0])))))(X(r, t)); m.quad(E(*q[2]), E(*q[0]), E(*q[1]), E(*q[3]), rgb('#d9ccb1') * R.uniform(.93, 1.05)); m.quad(E(*q[3]), E(*q[1]), E(q[1][0] + .1, t0, -.9), E(q[3][0] + .1, t1, -.9), '#8f8069')
+    us = np.linspace(20, 97, (27, 14, 5)[far])      # a low wall with a seat's height where the road runs past above it
+    for u0, u1 in zip(us, us[1:]):
+        f0, f1 = float(near_edge(u0)), float(near_edge(u1)); m.box((u0 + u1) / 2, -2.2, -(f0 + f1) / 2 + .3, math.hypot(u1 - u0, f1 - f0) + .06, 3.95, .5, '#c4b89f', math.atan2(f1 - f0, u1 - u0)); m.box((u0 + u1) / 2, 1.75, -(f0 + f1) / 2 + .3, math.hypot(u1 - u0, f1 - f0) + .08, .16, .64, '#ddd1b8', math.atan2(f1 - f0, u1 - u0))
     if far < 2:      # stone posts
-        k = 0; t = 4.
+        k = 0; t = 9.
         while t < 178:
             x, y, z = E(float(rim(t)) + .9, t); m.lathe(x, y - .3, z, [(.19, 0), (.17, .95), (.20, 1.0), (.17, 1.15), (.02, 1.28)], (8, 5)[far], '#cfc3ab'); t += math.degrees(3.4 / float(rim(t)))
     m.lathe(HUB[0], .02, -HUB[1], [(1.7, 0), (1.6, .05), (.6, .06), (.01, .02)], 12 if far < 2 else 6, '#cfc3ab'); return m
 
 
-def front(m, a, b, H, kind, seed, far):
+def front(m, a, b, H, kind, seed, far, D=11.):
     """One palace of the ring: its front from a to b (as wall() wants them), depth behind it."""
-    R = R0(seed); o, d, n = frame(a, b); L = float(np.hypot(*(np.array(b, float) - np.array(a, float)))); st = ((2.4, 1.), (6, 3), (40, 30))[far]; D = 11.; back = lambda p: tuple(np.array(p, float) - n * D); base = [OCHRE, BRICK][kind != 'plaster']; tone = [base[seed % len(base)]] * 2 + [base[seed % len(base)]] if kind == 'plaster' else BRICK
+    R = R0(seed); o, d, n = frame(a, b); L = float(np.hypot(*(np.array(b, float) - np.array(a, float)))); st = ((2.4, 1.), (6, 3), (40, 30))[far]; back = lambda p: tuple(np.array(p, float) - n * D); base = [OCHRE, BRICK][kind != 'plaster']; tone = [base[seed % len(base)]] * 2 + [base[seed % len(base)]] if kind == 'plaster' else BRICK
     for i, (p, q) in enumerate(((a, b), (b, back(b)), (back(b), back(a)), (back(a), a))): wall(m, p, q, -5, H, seed * 7 + i, tone, st if i == 0 else (st[0] * 2, st[1] * 2), .95 if kind == 'plaster' else .9, 1.04)
     fl = max(3, round((H - 5.2) / 4.1)); n_ = max(2, round(L / 3.9)); trim = '#d9ccb1'
     wall(m, tuple(np.array(a) + n * .06), tuple(np.array(b) + n * .06), -.6, 4.6, seed, TRAV if seed % 3 else ['#b9a88c', '#ad9c80', '#c4b498'], st)
@@ -175,13 +185,15 @@ def anello(half):
     """Half of the ring of palaces round the shell (0: from the way in to the fountain's middle; 1: on round to the town hall). x = u, z = −f; its zero is the ring's paving."""
     def build(far):
         m = M(6); W = [13, 17, 12, 21, 14, 18, 12, 16, 22, 13, 17, 14, 19, 12, 16, 15]; H = [19, 16.5, 21, 18, 15.5, 22, 17, 19.5, 17.5, 20.5, 16, 18.5, 21, 17, 19, 16.5]; K = ['plaster', 'gothic', 'plaster', 'gothic', 'plaster', 'plaster', 'gothic', 'plaster', 'gothic', 'plaster', 'plaster', 'gothic', 'plaster', 'plaster', 'gothic', 'plaster']
-        X = lambda t: (lambda r: (HUB[0] + r * math.cos(math.radians(t)), -(HUB[1] + r * math.sin(math.radians(t)))))(float(RING(t))); t = 47.; i = 0
+        X = lambda t: (lambda r: (HUB[0] + r * math.cos(math.radians(t)), -(HUB[1] + r * math.sin(math.radians(t)))))(float(RING(t))); t = 16.; i = 0
         while t < 176:
             e = t + math.degrees(W[i % 16] / float(RING(t))); gap = i == 6
-            if (t + e) / 2 > 108 if half else (t + e) / 2 <= 108: gap or front(m, X(e), X(t), H[i % 16], K[i % 16], i + 3, far)
-            if gap and ((t + e) / 2 > 108) == bool(half):      # a covered lane goes out under a palace here
+            if (t + e) / 2 > 100 if half else (t + e) / 2 <= 100: gap or front(m, X(e), X(t), H[i % 16], K[i % 16], i + 3, far)
+            if gap and ((t + e) / 2 > 100) == bool(half):      # a covered lane goes out under a palace here
                 a, b = X(e), X(t); o, d, n = frame(a, b); L = float(np.hypot(*(np.array(b) - np.array(a)))); wall(m, a, b, 5.2, 18, 99, BRICK, ((2.4, 1.), (6, 3), (40, 30))[far]); [bar(m, a, b, x, -5, 3.6, 10.2, 2., '#b9a88c') for x in (1.8, L - 1.8)]; ogive(m, a, b, L / 2, 0, L - 6.6, 5.4, '#3a3430', 4, -.4); [trifora(m, a, b, L * k, 7.2, 2.8, 3.4, far) for k in (.25, .5, .75)]; bar(m, a, b, L / 2, 17.7, L, .5, .5, '#cbb999'); merlons(m, a, b, 18.1, 5, 1.4); m.quad(*[(p[0], 18., p[1]) for p in (a, b, tuple(np.array(b) - n * 10), tuple(np.array(a) - n * 10))], '#8a6a52')
             t = e + .02; i += 1
+        if not half:      # the end of the old street's inner row, where the ride comes out: a palace of its own looks down the ring
+            p, q = plan(*way.at(21785.6, 17.5)), plan(*way.at(21785.6, 5.9)); front(m, (p[0], -p[1]), (q[0], -q[1]), 19.5, 'gothic', 9, far, 3.5)
         if half:      # two palaces in line with the town hall, up to its corner
             a = X(t - .02); p = [a, (a[0] + 16, -13.), (-31.5, -11.)]; front(m, p[1], p[0], 18, 'plaster', 24, far); front(m, p[2], p[1], 20.5, 'gothic', 25, far)
         return m
