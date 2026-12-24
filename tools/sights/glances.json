@@ -563,17 +563,45 @@
    "easeM": 90
   },
   {
+   "name": "Hussaini’s bridge",
+   "fromM": 12240,
+   "toM": 12400,
+   "lat": 36.418475,
+   "lon": 74.884214,
+   "topM": 4,
+   "maxDeg": 22,
+   "backM": 6,
+   "clearM": 60,
+   "wideDeg": 3,
+   "easeM": 70,
+   "liftM": 6,
+   "downDeg": 5
+  },
+  {
    "name": "The Passu Cones",
-   "fromM": 26460,
-   "toM": 26880,
-   "lat": 36.529,
-   "lon": 74.929,
-   "topM": 533,
-   "maxDeg": 15,
-   "backM": 5,
+   "fromM": 26020,
+   "toM": 26400,
+   "lat": 36.5385,
+   "lon": 74.89,
+   "topM": 1150,
+   "maxDeg": 18,
+   "backM": 4,
    "clearM": 110,
    "wideDeg": 5,
    "easeM": 90
+  },
+  {
+   "name": "The owl in the rock",
+   "fromM": 28610,
+   "toM": 28690,
+   "lat": 36.507936,
+   "lon": 74.8762,
+   "topM": 10,
+   "maxDeg": 26,
+   "backM": 2,
+   "clearM": 40,
+   "wideDeg": 0,
+   "easeM": 45
   }
  ],
  "icefields": [
