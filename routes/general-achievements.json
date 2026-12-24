@@ -13,6 +13,7 @@
    "cny",
    "skan",
    "skaneateles",
+   "eriecanal",
    "centralpark",
    "outwest",
    "lemmon",
@@ -274,7 +275,8 @@
   "denali": "US",
   "linncove": "US",
   "kotor": "ME",
-  "skaneateles": "US"
+  "skaneateles": "US",
+  "eriecanal": "US"
  },
  "achievements": [
   {

@@ -45,7 +45,7 @@ const ROUTE = {
   sacalobra: [{ k: ['goatBrown'], n: [4, 8], w: 2 }, { k: ['sheep'], n: [6, 10] }], santorini: [{ k: ['donkey', 'donkeyBrown'], n: [2, 4], w: 2 }, { k: ['goatWhite'], n: [4, 7] }], lofoten: [{ k: ['sheep', 'sheepSuffolk'], n: [5, 10] }, { k: ['reindeer'], n: [3, 6], w: .6 }],
   roubaix: [{ k: ['charolais', 'holstein'], n: [5, 9], w: 2 }, { k: ['ponyGrey', 'ponyBay'], n: [2, 4] }, { k: ['sheep'], n: [7, 12] }], falls: [{ k: ['kangaroo'], n: [4, 8], w: 2 }, { k: ['angus'], n: [4, 8] }, { k: ['emu'], n: [2, 4], w: .6 }],
   denali: [{ k: ['reindeer'], n: [5, 12], w: 2.4 }],
-  paris: [], madrid: [], tokyo: [], sydney: [], marrakech: [{ k: ['dromedarySaddle'], n: [3, 4] }, { k: ['donkey'], n: [2, 3] }],
+  lavaux: [], paris: [], madrid: [], tokyo: [], sydney: [], marrakech: [{ k: ['dromedarySaddle'], n: [3, 4] }, { k: ['donkey'], n: [2, 3] }],
 };
 const SIZE = { giraffe: 3.4, buffalo: 1.9, ankole: 2, waterbuffalo: 1.8, highland: 1.8, puffin: .5, penguin: .7, dromedary: 2.6, dromedarySaddle: 2.6 };
 export const herdsFor = (country, id = '') => ROUTE[Object.keys(ROUTE).find((k) => String(id).startsWith(k))] || REGION[country] || [];
@@ -80,7 +80,7 @@ export function planHerds(L, route, index, { groups = [], buildings = [], everyM
 export class RegionalHerds {
   constructor(parent, landscape, route, index, uTime, { country, id, buildings, low = false } = {}) {
     this.group = new THREE.Group(); this.group.name = 'Animals of the region'; parent.add(this.group);
-    this.plan = planHerds(landscape, route, index, { groups: herdsFor(country, id), buildings, ...(country === 'japan' ? { most: low ? 4 : 7 } : {}), ...(/^uyuni/.test(id) ? { toM: 2700, everyM: 600 } : {}),   /* (nothing grazes on the salt) */ ...(low ? { most: 9, everyM: 1800 } : {}) });
+    this.plan = planHerds(landscape, route, index, { groups: herdsFor(country, id), buildings, ...(country === 'japan' ? { most: low ? 4 : 7 } : {}), ...(/^uyuni/.test(id) ? { toM: 2700, everyM: 600 } : {}), ...(/^athens/.test(id) ? { toM: 24800 } : {}),   /* ([athens treatment] nor in the city's parks) */   /* (nothing grazes on the salt) */ ...(low ? { most: 9, everyM: 1800 } : {}) });
     this.materials = new Map(); this.sets = []; this.t = 0;
     for (const g of this.plan) { const h = new Herds(); for (const a of g.list) h.add(a.kind, a.x, a.y, a.z, a.yaw, a); const meshes = h.meshes(this.materials, uTime, 'Herd'); meshes.forEach((m) => { m.visible = false; this.group.add(m); }); this.sets.push({ x: g.x, z: g.z, meshes }); }
     this.count = this.plan.reduce((a, g) => a + g.list.length, 0);

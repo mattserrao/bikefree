@@ -130,7 +130,7 @@ export const TOURS = [
   { id: 'west-coast', name: 'West Coast tour', where: 'California · Montana', region: 'United States', image: 'routes/places/bigsur.webp', field: { size: 25, mode: 'teams' },
     stages: [{ item: 'builtin-park-bigsur', name: 'Big Sur' }, { item: 'builtin-park-hetchhetchy', name: 'Hetch Hetchy' }, { item: 'builtin-park-goingtothesun', name: 'Going-to-the-Sun Road' }] },
   { id: 'upstate-ny', name: 'Upstate NY tour', where: 'Central New York', region: 'United States', image: 'routes/places/skan.webp', field: { size: 20, mode: 'ffa' },
-    stages: [{ item: 'builtin-graph-cny-canal-tt', name: 'Canal Time Trial', sub: 'A flat prologue on the towpath' }, { item: 'builtin-graph-cny-three-climbs', name: 'Three Little Climbs' },
+    stages: [{ item: 'builtin-graph-cny-canal-tt', name: 'Canal Time Trial', sub: 'A flat prologue on the towpath' }, { item: 'builtin-park-eriecanal', name: 'Erie Canal', sub: 'Gravel towpath, farm hills and a climb through the maples' },
       { item: 'builtin-graph-skan-bishop-hill', name: 'Bishop Hill Climb', sub: 'Skaneateles · a hilltop finish' }, { item: 'builtin-park-skaneateles', name: 'Skaneateles Lake', sub: 'Along the shore, then up to Bacon Hill for the view' }] },
   // [pittsburgh, 21 Dec 2026] winter's own: the park in its last gold, the fjord road under the northern lights, then home for Christmas
   { id: 'tour-of-lights', name: 'Tour of Lights', where: 'Central Park, the Lofoten islands and Pittsburgh · from the last leaves to Christmas', region: 'United States', image: 'routes/places/pghoakland.webp', field: { size: 30, mode: 'teams' },

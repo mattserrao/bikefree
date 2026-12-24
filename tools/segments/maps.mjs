@@ -699,6 +699,17 @@ export const MAPS = {
       return [...A, ...japanStage(ctx, 'Bacon Hill', 'Ride from the village to the line on Bacon Hill'), ...standardAchievements(ctx, { name: 'Skaneateles Lake', ride: 20, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the Finger Lakes' })];
     },
   },
+  eriecanal: {
+    kind: 'scene', name: 'Erie Canal', banner: US,
+    climbs: [{ name: "Pottery Hill", sub: 'Up from the canal to the farms', fromM: 9250, toM: 10850, slackM: 200 }, { name: "Camillus Forest", sub: 'Gravel through the old trees to the hilltop', fromM: 22800, toM: 23950, slackM: 200 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, "Camillus Forest");
+      sets.canal = [['towpath', "The towpath", 2700], ['warners', "Warners", 6260], ['aqueduct', "Nine Mile Creek Aqueduct", 17130], ['store', "The canal store", 18860]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'canal', name: "Low bridge, everybody down", description: 'Ride the towpath, through Warners, over the aqueduct and past the canal store', icon: 'landmark', criteria: visit('canal') });
+      if (c) { A.push({ id: 'climb', name: "Peak leaves", description: 'Climb the forest trail to the hilltop', icon: 'kom', criteria: c }); A.push({ id: 'climb-6', name: "Leaf blower", description: 'Climb the forest trail to the hilltop in under 6 minutes', icon: 'kom', criteria: { ...c, maxS: 360 } }); }
+      return [...A, ...japanStage(ctx, 'Camillus Forest', 'Ride from Camillus to the line on the hilltop'), ...standardAchievements(ctx, { name: 'Erie Canal', ride: 23, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the towpath' })];
+    },
+  },
   letras: {
     kind: 'scene', name: 'Alto de Letras', banner: ES,
     climbs: [{ name: 'Alto de Letras', sub: 'Delgaditas → the pass', fromM: 19160, toM: 39285, slackM: 300 }, { name: 'Padua – Delgaditas', sub: 'The coffee and the pastures', fromM: 0, toM: 19120, slackM: 300 }, { name: 'El páramo', sub: 'The last bends in the sun', fromM: 32950, toM: 39285, slackM: 300 }],
