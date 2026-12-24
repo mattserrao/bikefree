@@ -114,7 +114,7 @@ def sails(M, y, z, L, lod, turn=.45):
 def molen(lod):
     """a wooden post mill on its trestle: boarded body with a curved roof, white sails, stairs and tail pole behind"""
     M = Mesh(); R = np.random.default_rng(4)
-    for a in range(4): t = a * math.pi / 2 + math.pi / 4; b = np.array((math.cos(t) * 3.4, .9, math.sin(t) * 3.4)); M.box((b[0], .35, b[2]), (1.5, 1.3, 1.5), BRICK, -t); M.rod(b, (0, 4.4, 0), .24, TAR, 5)
+    for a in range(4): t = a * math.pi / 2 + math.pi / 4; b = np.array((math.cos(t) * 3.4, .9, math.sin(t) * 3.4)); M.box((b[0], -.05, b[2]), (1.5, 2.1, 1.5), BRICK, -t); M.rod(b, (0, 4.4, 0), .24, TAR, 5)
     M.rod((0, .9, 0), (0, 5.2, 0), .5, TAR, 8); [M.box((0, 1.05, 0), (7, .4, .4), TAR, a) for a in (math.pi / 4, -math.pi / 4)]
     w, d, y0, y1 = 4.4, 5.6, 4.6, 11.4; n = (14, 7, 1)[lod]
     for k in range(4):
@@ -228,7 +228,19 @@ def wortel(lod):
     [M.box((R.uniform(-1.9, 1.9), R.uniform(.02, .2), R.uniform(-.5, 0)), (R.uniform(.2, .5), R.uniform(.12, .26), R.uniform(.2, .4)), rgb('#8a8072') * R.uniform(.8, 1.1), R.uniform(0, 3), R.uniform(-.3, .3)) for _ in range((6, 3, 0)[lod])]; return M
 
 
-KIT = {'vl_stadhuis': stadhuis, 'vl_walburga': walburga, 'vl_molen': molen, 'vl_watermolen': watermolen, 'vl_aakboat': aak, 'vl_vlaggenlijn': vlaggen, 'vl_reuzenfiets': reuzenfiets, 'vl_trekpaard': trekpaard, 'vl_vaten': vaten, 'vl_wortel': wortel, 'vl_hop': hop}
+def podium(lod):
+    """the winners' steps at the end of the road: a round of setts with a stone rim, three blocks in yellow and black, tubs of flowers"""
+    M = Mesh(); n = (28, 18, 12)[lod]; R = np.random.default_rng(3); a = [math.tau * i / n for i in range(n + 1)]; T = rgb('#8e877b'); up_ = (0, 1, 0)
+    for r0, r1 in ((0, 2.2), (2.2, 4.2), (4.2, 5.9)) if lod == 0 else ((0, 5.9),):
+        for i in range(n): p = lambda r, t: (math.cos(t) * r, .05, math.sin(t) * r); quad(M, p(r0, a[i + 1]), p(r1, a[i + 1]), p(r1, a[i]), p(r0, a[i]), T * R.uniform(.88, 1.08)) if r0 else M.tri([(0, .05, 0), p(r1, a[i + 1]), p(r1, a[i])], [up_] * 3, [T * R.uniform(.9, 1.06)] * 3)
+    for i in range(n): t = (a[i] + a[i + 1]) / 2; M.box((math.cos(t) * 6.0, .03, math.sin(t) * 6.0), (.28, .1, 6.0 * math.tau / n * 1.02), SAND2, -t)
+    Y, K = rgb('#f2c81e'), rgb('#232427')
+    for x, h in ((0, 1.05), (-1.7, .7), (1.7, .48)): M.box((x, h / 2 + .05, 3.2), (1.6, h, 1.5), K); M.box((x, h + .08, 3.2), (1.66, .08, 1.56), Y); M.box((x, h * .55 + .05, 2.43), (.5, h * .42, .04), Y)
+    for x in (-3.6, 3.6): lathe(M, x, 3.0, [(.42, .05), (.5, .6), (.46, .62), (.0, .62)], (10, 8, 6)[lod], rgb('#a5614a')); [ball(M, (x + R.uniform(-.3, .3), .8 + R.uniform(0, .2), 3.0 + R.uniform(-.3, .3)), (.2, .18, .2), rgb(('#e8c02a', '#c23a30', '#f2ede2')[j % 3])) for j in range((7, 4, 2)[lod])]
+    return M
+
+
+KIT = {'vl_stadhuis': stadhuis, 'vl_walburga': walburga, 'vl_molen': molen, 'vl_watermolen': watermolen, 'vl_aakboat': aak, 'vl_vlaggenlijn': vlaggen, 'vl_reuzenfiets': reuzenfiets, 'vl_trekpaard': trekpaard, 'vl_vaten': vaten, 'vl_wortel': wortel, 'vl_hop': hop, 'vl_podium': podium}
 if __name__ == '__main__':
     A = {}
     for k, f in KIT.items():

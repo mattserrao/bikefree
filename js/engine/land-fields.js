@@ -26,10 +26,10 @@ export function parcelAt(x, z, f, plot) {
 }
 const HEDGED = .40;      // (this share of the edges has a hedge)
 
-export const fieldUniforms = (p) => (p.fields ? (() => { const f = p.fields, q = cfg(f), b = q.bands; return { uBell: { value: Array.from({ length: 8 }, (_, i) => new THREE.Vector3(...(f.bells?.[i] || [0, 0, 0]))) }, uFieldA: { value: new THREE.Vector4(q.amount, Math.cos(q.a), Math.sin(q.a), q.maxSlope) }, uFieldB: { value: new THREE.Vector4(q.long, q.wide, q.nearM, b[4]) }, uFieldC: { value: new THREE.Vector4(b[0], b[1], b[2], b[3]) },
+export const fieldUniforms = (p) => (p.fields ? (() => { const f = p.fields, q = cfg(f), b = q.bands; return { uBell: { value: Array.from({ length: 12 }, (_, i) => new THREE.Vector3(...([...(f.bells || []), ...(f.clear || [])][i] || [0, 0, 0]))) }, uFieldA: { value: new THREE.Vector4(q.amount, Math.cos(q.a), Math.sin(q.a), q.maxSlope) }, uFieldB: { value: new THREE.Vector4(q.long, q.wide, q.nearM, b[4]) }, uFieldC: { value: new THREE.Vector4(b[0], b[1], b[2], b[3]) },
   cWheat: { value: col(f.wheatC || '#4f7a34') }, cPlough: { value: col(f.soilC || '#6a5340') }, cRape: { value: col(f.rapeC || '#d8c02c') }, cHay: { value: col(f.hayC || '#a59a5c') }, cHedge: { value: col(f.hedgeC || '#31481f') } }; })() : {});
 
-export const FIELD_PARS = /* glsl */`uniform vec4 uFieldA, uFieldB, uFieldC; uniform vec3 uBell[8]; uniform vec3 cWheat, cPlough, cRape, cHay, cHedge;
+export const FIELD_PARS = /* glsl */`uniform vec4 uFieldA, uFieldB, uFieldC; uniform vec3 uBell[12]; uniform vec3 cWheat, cPlough, cRape, cHay, cHedge;
   float fplot(float i, float j){ return texelFetch(uNoise, ivec2(int(i), int(j)) & 511, 0).r; }
   /** the field here: x its number, y metres to its edge, z that edge's number, w whether the edge is a long side; uw: metres along and across */
   vec4 parcel(vec2 p, out vec2 uw){ uw = vec2(uFieldA.y * p.x + uFieldA.z * p.y, -uFieldA.z * p.x + uFieldA.y * p.y); float row = floor(uw.y / uFieldB.y), uu = uw.x + fplot(row, 77.) * 3. * uFieldB.x, cl = floor(uu / uFieldB.x), t = fplot(cl, row), fu = uu / uFieldB.x - cl, fw = uw.y / uFieldB.y - row, split = fract(t * 41.7) > .5 ? .38 + .24 * fract(t * 97.3) : 2., half_ = step(split, fu);
@@ -37,7 +37,7 @@ export const FIELD_PARS = /* glsl */`uniform vec4 uFieldA, uFieldB, uFieldC; uni
     return vec4(fract(t * 17.3 + half_ * .437), min(eu, ew), al > .5 ? fract(fplot(cl + half_ * 311., row + step(.5, fw)) * 23.1) : fract(fplot(cl + 157. + step(hi - fu, fu - lo) + half_ * 90., row) * 23.1), al); }`;
 /** Goes in the ground's surface before its rock (ground.js), with p, far, road, sl, nz, nm, nb, built, wood as there. */
 export const FIELD_GLSL = /* glsl */`
-      { float bw = 0.; for (int i = 0; i < 8; i++) if (uBell[i].z > 0.) bw = max(bw, smoothstep(1., .8, distance(p, uBell[i].xy) / uBell[i].z)); float fk = uFieldA.x * (1. - bw) * (1. - built) * (1. - smoothstep(.24, .30, wood)) * smoothstep(uFieldA.w + .10, uFieldA.w, sl) * smoothstep(uFieldB.z, uFieldB.z + 1.1, road + (nz.r - .5) * .9) * smoothstep(1., .8, wet) * (1. - smoothstep(4200., 7000., far)); if (fk > .01) {
+      { float bw = 0.; for (int i = 0; i < 12; i++) if (uBell[i].z > 0.) bw = max(bw, smoothstep(1., .8, distance(p, uBell[i].xy) / uBell[i].z)); float fk = uFieldA.x * (1. - bw) * (1. - built) * (1. - smoothstep(.24, .30, wood)) * smoothstep(uFieldA.w + .10, uFieldA.w, sl) * smoothstep(uFieldB.z, uFieldB.z + 1.1, road + (nz.r - .5) * .9) * smoothstep(1., .8, wet) * (1. - smoothstep(4200., 7000., far)); if (fk > .01) {
         vec2 uw; vec4 F_ = parcel(p, uw); float v = F_.x, px = max(fwidth(uw.y), fwidth(uw.x)), edg = F_.y + (nz.b - .5) * .7, own = fract(v * 53.7), in_ = smoothstep(.7, 1.3 + px, edg), near = 1. - smoothstep(.10, .34, px); vec2 wd = vec2(-uFieldA.z, uFieldA.y);
         float fine = texture2D(uNoise, p / 5.3).g, tone = .86 + .30 * own; Surf q = s;
         if (v < uFieldC.x) { q.a *= mix(.84, 1.16, own); q.a = mix(q.a, q.a * vec3(1.18, 1.06, .72), smoothstep(.5, .7, fract(v * 91.)) * .5); }
@@ -49,8 +49,8 @@ export const FIELD_GLSL = /* glsl */`
         s = mixS(s, q, fk * in_); float hg = step(F_.z, ${HEDGED.toFixed(2)}) * (1. - smoothstep(.9, 1.7 + px, F_.y)); s.a = mix(s.a, cHedge * (.7 + .5 * fine), hg * fk * smoothstep(90., 150., far) * .9); } }`;
 
 /** What stands in a field, for under.js: which crop is at c, how far in; and the grass that must not grow there. c.crop, c.ok, c.turf, c.wild changed. */
-/** 0–1: how far in the bluebells' wood (x, z) lies: nothing is sown there        pure */
-export const bellAt = (x, z, f) => { let k = 0; for (const [bx, bz, br] of f.bells || []) k = Math.max(k, ss(1, .8, Math.hypot(x - bx, z - bz) / br)); return k; };
+/** 0–1: how far in the bluebells' wood or another place kept clear (x, z) lies: nothing is sown there        pure */
+export const bellAt = (x, z, f) => { let k = 0; for (const [bx, bz, br] of [...(f.bells || []), ...(f.clear || [])]) k = Math.max(k, ss(1, .8, Math.hypot(x - bx, z - bz) / br)); return k; };
 export function readField(c, f, plot) {
   const q = parcelAt(c.x, c.z, f, plot), k = (f.amount ?? 1) * (1 - bellAt(c.x, c.z, f)) * (1 - c.built) * (1 - ss(.24, .30, c.wood)) * ss((f.maxSlope ?? .34) + .10, f.maxSlope ?? .34, c.sl) * ss(f.nearM ?? 6.4, (f.nearM ?? 6.4) + 1.1, c.road) * ss(1, .8, c.wet) * (c.hard ? 0 : 1); c.field = q; c.fk = k * ss(.7, 1.3, q.ed); c.fe = k;
   if (c.fk > .02) { const g = [1, 0, 0, 0, 0, .8][q.crop], o = 1 - c.fk * (1 - g); c.turf *= o; c.wild *= 1 - c.fk; c.crop = Math.max(c.crop, c.fk); } return c;

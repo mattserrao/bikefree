@@ -28,13 +28,13 @@ def vents(m, B, k, n, z, L):      # a barn's slits
 
 
 @model('hoeve', 'house', 17, 8, 7.4)
-def _(m): house(m, 17, 7.6, win_=5, dx=-1.4, side_win=1, back_win=3, gw=True, chim=((-5.4, -3.8), (4.6, -3.8)), **WIT); dormer(m, 1.6, -1.5, 3.9); T.pot(m, -2.5, .4); T.pot(m, -.3, .4)
+def _(m): house(m, 17, 7.6, win_=5, dx=-1.4, side_win=2, back_win=3, gw=True, chim=((-5.4, -3.8), (4.6, -3.8)), **WIT); dormer(m, 1.6, -1.5, 3.9); T.pot(m, -2.5, .4); T.pot(m, -.3, .4)
 @model('laag', 'house', 10.5, 7, 6.6)
-def _(m): house(m, 10.5, 7, win_=3, dx=.4, side_win=1, back_win=2, gw=True, chim=((3.6, -3.5),), extras=('flowers',), **WIT)
+def _(m): house(m, 10.5, 7, win_=3, dx=.4, side_win=2, back_win=2, gw=True, chim=((3.6, -3.5),), extras=('flowers',), **WIT)
 @model('vierkant', 'house', 25, 21, 8.4, ell=1)
 def _(m):
     """a square farm: the white house to the road, brick barns round its yard, the gate between"""
-    with moved(m, lambda q: (q[0] - 4.6, q[1], q[2]), lambda n: n): house(m, 15.6, 7.6, win_=4, dx=.9, side_win=1, back_win=3, gw=True, chim=((-4.6, -3.8), (5.2, -3.8)), **WIT); dormer(m, -2.2, -1.5, 3.9)
+    with moved(m, lambda q: (q[0] - 4.6, q[1], q[2]), lambda n: n): house(m, 15.6, 7.6, win_=4, dx=.9, side_win=2, back_win=3, gw=True, chim=((-4.6, -3.8), (5.2, -3.8)), **WIT); dormer(m, -2.2, -1.5, 3.9)
     kw = dict(rk='tile', rc=RED2, out=.3, gab=.12, base=.4, bk='#4c4946'); B = (6.9, 12.4, -20.5, -.6); vol(m, B, 3.9, 'brick', {}, h=2.9, axis='y', **kw); great(m, B, 3.4, 3.4); great(m, B, 3.2, 3.2, k='l', x=-3); vents(m, B, 'r', 7, 2.2, 19)
     C = (-12.4, 6.9, -20.5, -14.6); vol(m, C, 3.6, 'brick', {}, h=2.9, axis='x', **kw); great(m, C, 3.2, 3.1, x=-4); vents(m, C, 'b', 6, 2.0, 18)
     [m.box(x - .32, x + .32, -1.1, -.46, -.5, 3.3, '#a8604a', BR, skip='u') for x in (3.65, 6.45)]; m.box(3.3, 6.8, -1.15, -.4, 3.3, 3.75, '#a8604a', BR); m.box(3.2, 6.9, -1.22, -.33, 3.75, 3.9, SILL, GR); m.box(4.0, 6.1, -.85, -.75, .1, 2.6, OAKG, WD)
