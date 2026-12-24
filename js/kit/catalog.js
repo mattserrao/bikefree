@@ -212,6 +212,10 @@ export const KIT_ITEMS = [
   { id: 'gloves-pretty', slot: 'gloves', name: "Pretty Rocks", how: 'Ride over Sable Pass and the Pretty Rocks bridge', unlock: [{ type: 'achievement', ids: ['denali-road'] }], color: '#c98a5a' },
   { id: 'jersey-boka', slot: 'jersey', name: "Boka", how: 'Finish in Njeguši', unlock: [{ type: 'achievement', ids: ['kotor-stage'] }], a: '#1f4f7a', b: '#f2e8d4', p: '#b8482e', pattern: 'sash' },
   { id: 'socks-serpentine', slot: 'socks', name: "Serpentine", how: 'Climb the twenty-five hairpins from Kotor', unlock: [{ type: 'achievement', ids: ['kotor-climb'] }], color: '#1f4f7a' },
+  // [linncove, 24 Dec 2026]
+  { id: 'jersey-peakweek', slot: 'jersey', name: 'Peak week', how: 'Finish past the Linn Cove Viaduct', unlock: [{ type: 'achievement', ids: ['linncove-stage'] }], a: '#c4542a', b: '#e8b23a', p: '#6f7f8f', pattern: 'fade' },
+  { id: 'gloves-splitrail', slot: 'gloves', name: 'Split rail', how: 'Ride past the manor, Price Lake and Rough Ridge to the viaduct', unlock: [{ type: 'achievement', ids: ['linncove-parkway'] }], color: '#a8916f' },
+  { id: 'glasses-valleyfog', slot: 'glasses', name: 'Valley fog', how: 'Climb from Price Lake to the shoulder of Grandfather Mountain', unlock: [{ type: 'achievement', ids: ['linncove-climb'] }], color: '#f0c890' },
   { id: 'jersey-offmap', slot: 'jersey', name: "Off the map", how: 'Ride all six far places', unlock: [{ type: 'achievement', ids: ['general-region-w2'] }], a: '#22303a', b: '#e0b45a', p: '#1f8f9a', pattern: 'hoops' },
   // ---------- jerseys: Morocco ([morocco, 17 Dec] one for each route, one for all four; the star tiling is invented, in blue, green and saffron)
   { id: 'jersey-erg', slot: 'jersey', name: 'Erg Chebbi', how: 'Finish at Merzouga', unlock: [{ type: 'achievement', ids: ['merzouga-stage'] }],

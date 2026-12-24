@@ -116,6 +116,10 @@ export const TOURS = [
   { id: 'tour-desert-tea-tundra', name: 'Desert, Tea and Tundra', where: 'The Emirates, Sri Lanka and Alaska · three climbs on three kinds of planet', region: 'World Classics', image: 'routes/places/nuwaraeliya.webp', field: { size: 30, mode: 'teams' },
     stages: [{ item: 'builtin-park-jebeljais', name: 'Jebel Jais', sub: 'The queen stage: 1,500 m up through bare rock' }, { item: 'builtin-park-nuwaraeliya', name: 'Tea Country', sub: 'Past the waterfalls and up through the tea' },
       { item: 'builtin-park-denali', name: 'Denali Park Road', sub: 'Gravel over Sable Pass to Polychrome, in autumn red' }] },
+  // [linncove, 24 Dec 2026] three roads at their reddest, one after another
+  { id: 'tour-fall-colors', name: 'Fall Colors Tour', where: 'New York, Alaska and North Carolina · three roads at their reddest', region: 'World Classics', image: 'routes/places/linncove.webp', field: { size: 30, mode: 'teams' },
+    stages: [{ item: 'builtin-park-centralpark', name: 'Central Park', sub: 'A fast lap under the elms' }, { item: 'builtin-park-denali', name: 'Denali Park Road', sub: 'Gravel over the crimson tundra' },
+      { item: 'builtin-park-linncove', name: 'Linn Cove Viaduct', sub: 'The queen stage: out of the fog and round Grandfather Mountain' }] },
   // [france, 15 Dec] (owner: "Alp is stage 3, and a flat, fast finish is stage 4"; "1. Ventoux 2. Include Montmartre 3. Yes. Keep it"
   // — the Alpine tour stays beside it) the cobbles, the white mountain, the 21 bends, Paris
   { id: 'tour-legendes', name: 'Tour des Légendes', where: 'France · cobbles, two mountains and Paris', region: 'France', image: 'routes/places/paris.webp', field: { size: 30, mode: 'teams' },
