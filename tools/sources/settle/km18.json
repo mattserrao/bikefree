@@ -1,0 +1,13 @@
+{
+"as_bomba|140|right|16": [88, "right", 16],
+"as_galpon|15520|left|12": [15640, "right", 22],
+"as_galpon|14380|right|12": [14330, "right", 12],
+"as_galpon|13230|left|12": [13350, "right", 15.5],
+"as_restaurante|16420|left|17": [16300, "left", 20.5],
+"as_mesas|16535|left|10": [16527, "left", 10],
+"as_auto|15530|left|7.2": null,
+"as_moto|16515|left|9.4": null,
+"as_moto|16344|right|9.8": null,
+"as_moto|16340|right|9.5": null,
+"as_moto|10499|right|6.2": null
+}

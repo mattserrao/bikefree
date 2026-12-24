@@ -1,5 +1,5 @@
 {
- "note": "What the free-ride PGH map gave (removed 21 Dec 2026 for the Pittsburgh route): shown to riders who earned it, never offered again",
+ "note": "What the free-ride PGH map (removed 21 Dec 2026) and the Christmas lap (removed 24 Dec 2026) gave: shown to riders who earned it, never offered again",
  "achievements": [
   {
    "id": "pgh-bridges",
@@ -75,6 +75,66 @@
   },
   {
    "id": "pgh-total-500",
+   "name": "Pittsburgh regular",
+   "description": "Ride 500 km in Pittsburgh",
+   "icon": "distance"
+  },
+  {
+   "id": "pghchristmas-stage",
+   "name": "Light-Up Night",
+   "description": "Ride the whole Christmas lap of Pittsburgh in one ride (28.5 km)",
+   "icon": "distance"
+  },
+  {
+   "id": "pghchristmas-bridges",
+   "name": "Four bridges",
+   "description": "Cross the Allegheny, the Ohio, the Monongahela and Bloomfield’s ravine in one ride",
+   "icon": "bridge"
+  },
+  {
+   "id": "pghchristmas-grandview",
+   "name": "Grandview",
+   "description": "Ride up to the view over the city",
+   "icon": "view"
+  },
+  {
+   "id": "pghchristmas-lights",
+   "name": "Every light in town",
+   "description": "Ride past all 8 of the city’s Christmas sights",
+   "icon": "landmark"
+  },
+  {
+   "id": "pghchristmas-first-kom",
+   "name": "First climb in Pittsburgh",
+   "description": "Complete any timed climb in Pittsburgh",
+   "icon": "kom"
+  },
+  {
+   "id": "pghchristmas-all-koms",
+   "name": "Steel legs",
+   "description": "Complete every timed climb in Pittsburgh (4)",
+   "icon": "kom"
+  },
+  {
+   "id": "pghchristmas-all-sprints",
+   "name": "Pittsburgh sprinter",
+   "description": "Complete every sprint in Pittsburgh (2)",
+   "icon": "sprint"
+  },
+  {
+   "id": "pghchristmas-ride-58",
+   "name": "Big day out in Pittsburgh",
+   "description": "Ride 58 km in Pittsburgh in one ride",
+   "icon": "distance"
+  },
+  {
+   "id": "pghchristmas-total-100",
+   "name": "100 km in Pittsburgh",
+   "description": "Ride 100 km in Pittsburgh",
+   "icon": "distance"
+  },
+  {
+   "id": "pghchristmas-total-500",
    "name": "Pittsburgh regular",
    "description": "Ride 500 km in Pittsburgh",
    "icon": "distance"
