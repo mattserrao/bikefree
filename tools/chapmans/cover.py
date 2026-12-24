@@ -9,7 +9,7 @@ from sea_slope import Way
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); VILLAGES = ((0, 700), (9500, 14000), (15000, 15400), (18900, 19050), (21600, 99999)); DENSE = (26850, 28000)
 
 if __name__ == '__main__':
-    p = os.path.join(ROOT, 'routes/scenes/chapmans-places.bin.gz'); magic, H, body = read(p); L = H['landcover']; o, n = L['h']['$bin']; C = np.frombuffer(body, np.uint8, n, o).copy().reshape(L['ny'], L['nx']); K = H['landcoverClasses']; built, grass, wild = (K.index(k) for k in ('built', 'meadow', 'scrub'))
+    p = os.path.join(ROOT, 'routes/scenes/chapmans-places.bin.gz'); magic, H, body = read(p); L = H['landcover']; o, n = L['h']['$bin']; C = np.frombuffer(body, np.uint8, n, o).copy().reshape(L['ny'], L['nx']); K = H['landcoverClasses']; built, grass, wild, short = (K.index(k) for k in ('built', 'meadow', 'scrub', 'farmland'))
     j, i = np.nonzero(C == built); la = L['north'] - (j + .5) * L['cellM'] / L['mlat']; lo = L['west'] + (i + .5) * L['cellM'] / L['mlon']; r, m, side, road = (np.asarray(q).reshape(la.shape) for q in Way('chapmans').near(la, lo))
-    town = np.any([(m >= a) & (m <= b) for a, b in VILLAGES], axis=0); stay = (m > DENSE[0]) & (m < DENSE[1]) & (r < 120); C[j, i] = np.where(stay, built, np.where(town, grass, wild)); out = bytearray(body); out[o:o + n] = C.tobytes()
+    town = np.any([(m >= a) & (m <= b) for a, b in VILLAGES], axis=0); stay = (m > DENSE[0]) & (m < DENSE[1]) & (r < 120); C[j, i] = np.where(stay, built, np.where(town, np.where((m > 9400) & (m < 11500), short, grass), wild)); out = bytearray(body); out[o:o + n] = C.tobytes()
     write(p, magic, H, bytes(out), 'tools/chapmans/cover.py') if (~stay).any() else None; print(int((~stay).sum()), 'cells of', len(j), 'built ones changed')
