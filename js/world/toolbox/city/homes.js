@@ -86,7 +86,7 @@ export function planHomes(cfg, { frameAt, index, dist, heightAt = () => 0, build
     if (garage && dr) for (let v = -1.5; v < front - .2; v += M[dr].d - .05) thing(h, dr, drive, v + M[dr].d - .05, 0, -.2);
     const fence = pick('fence', h.x, h.z), gate = pick('gate', h.x, 2), wall = pick('wall', h.z, 3);
     if (front > 2.4 && fence) {      // the fence or wall toward the road, a gate before the door
-      const useWall = wall && h01(h.z, 5.1) < (o.walls ?? .2), piece = useWall ? wall : fence, L = M[piece].w, n = Math.floor(plot / L), g = Math.floor(n * (.4 + .2 * q));
+      const useWall = wall && h01(h.z, 5.1) < (o.walls ?? cfg.yardWalls ?? .2), piece = useWall ? wall : fence, L = M[piece].w, n = Math.floor(plot / L), g = Math.floor(n * (.4 + .2 * q));
       for (let i = 0; i < n; i++) { const u = (i - (n - 1) / 2) * L; if (drive !== null && Math.abs(u - drive) < L / 2 + 1.4) continue; thing(h, i === g && gate && !useWall ? gate : i === g && useWall ? null : piece, u, front, 0, -.3); }
     }
     const back = -h.d - 2.4, p = h01(h.x * 1.9, h.z);

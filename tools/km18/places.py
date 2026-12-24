@@ -35,7 +35,7 @@ def apply(S):
     for q in S['buildingKit']['styles']:
         if q['preset'] == 'cali-ladera': q.update(forms={'gable': .62, 'hip': .38}, roofs={'corrugated': .32, 'flat': .6, 'canal': .08}, walls={'brick': .34, 'render': .66})      # (no bare grey block: whole houses of it stood blank at km 3.95)
     # lighter to draw: the city's houses past 3.2 km are specks in the haze (the far city stays), fewer and larger pieces, larger tiles of trees
-    S['buildingKit'].update(reachM=1700, chunkM=1000, detailM=90); S['buildings']['reachM'] = 2600; S['treeTileM'] = 1500; S['life']['cows'] = [{**S['life']['cows'][0], 'count': 3}]; S['vegetation']['forestDensity'] = .86
+    S['buildingKit'].update(reachM=1400, chunkM=1000, detailM=90, detailReachM=260); S['buildings']['reachM'] = 1900; S['treeTileM'] = 1500; S['life']['cows'] = [{**S['life']['cows'][0], 'count': 3}]; S['vegetation']['forestDensity'] = .86
     # fewer kinds at one spot (each costs three draws along the whole view): the rare ones give their share to their neighbours
     Z = S['vegetation']['zones']; Z['bands'][0].update(mix={'guamo': .42, 'guadua': .24, 'yarumo': .22, 'palma': .12}, sunny={'guamo': .6, 'yarumo': .4}, wet={'guadua': .65, 'yarumo': .35}); Z['bands'][1].update(wet={'guadua': .6, 'yarumo': .4}, shady={'encenillo': .6, 'yarumo': .4}); Z['bands'][1]['mix'] = {'guamo': .28, 'yarumo': .24, 'encenillo': .24, 'guadua': .24}; Z['town'] = {'mango': .40, 'platano': .28, 'palma': .22, 'guayacan': .06, 'gualanday': .04}
     # the cloud forest: a garden for hummingbirds, a sloth
