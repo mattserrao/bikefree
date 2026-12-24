@@ -22,7 +22,7 @@ def apply(S, api):
     for p in P:
         if p['asset'] in ('pt_guanacos', 'pt_gaucho', 'pt_lenas', 'pt_ovejas') and (round((p.get('atM') or 0) / 12), p.get('side')) in wire and p['lateralM'] < 17: p['lateralM'] = 17.5
     for b in S['boards']: b['front'] = True
-    S['lookouts'] = []; S['paving'] = [yard(0, 120, 8), yard(3730, 3812, 9), yard(11250, 11352, 10), yard(12130, 12200, 8), yard(18286, 18370, 9), yard(22380, 22480, 9), {'fromM': 16850, 'toM': 20900, 'reachM': 17, 'color': '#a18a5c', 'pattern': 'plain', 'mesh': False, 'town': False}]      # (the last: short grass, so that the valley shows over the edge)
+    S['lookouts'] = []; S['paving'] = [yard(0, 120, 8), yard(3730, 3812, 9), yard(11250, 11352, 10), yard(12130, 12200, 8), yard(17516, 17600, 9), yard(22380, 22480, 9), {'fromM': 16850, 'toM': 20900, 'reachM': 17, 'color': '#a18a5c', 'pattern': 'plain', 'mesh': False, 'town': False}]      # (the last: short grass, so that the valley shows over the edge)
     # flags on the skyline, ñirre in the hollows; most of the plain stays open
     S['treeRows'] = [row(1160, 1480, 46, 'right', POLE, 6), row(6560, 6905, 48, 'left', POLE, 6)] + [
         row(900, 2900, 26, 'right', FLAG, 190, latToM=120), row(1500, 1640, 15, 'right', FLAG, 12, latToM=52, gap=.12, scale=1.1), row(700, 2800, 18, 'left', SCRUB, 95, latToM=70, gap=.2), row(2500, 5500, 16, 'right', SCRUB, 80, latToM=80, gap=.2), row(4620, 4760, 15, 'right', FLAG, 12, latToM=56, gap=.12, scale=1.1),
@@ -57,6 +57,6 @@ def apply(S, api):
     P += [put('pt_gaucho', 10140, 'left', 20, clearM=4), put('pt_gaucho', 10262, 'right', 28, clearM=4)]
     S['roadsidePeople'] += [{'atM': 10118, 'side': 'left', 'lat': [13, 16], 'alongM': 4, 'count': 3, 'pose': 'talk', 'face': 'around', 'kids': 0}]
     # great stones the ice carried here and left, one at a time, where nothing else stands for a kilometre
-    P += [put('ch_rock', m, sd, l, clearM=9, rot=r, scale=k) for m, sd, l, r, k in ((2140, 'right', 24, 20, 1.6), (7820, 'left', 25, -20, 1.6), (9480, 'right', 27, 20, 1.6), (12700, 'left', 25, 15, 1.6), (13850, 'right', 25, -20, 1.6))]
+    P += [put('ch_rock', m, sd, l, clearM=9, rot=r, scale=k) for m, sd, l, r, k in ((2140, 'right', 19, 20, 1.05), (7820, 'left', 19, -20, 1.1), (9480, 'right', 20, 20, 1.1), (12700, 'left', 19, 15, 1.1), (13850, 'right', 19, -20, 1.1))]
     # ---- the park's gate: its hut, its flag; a stone shelter at km 12.2
     P += [put('ch_reparo', 12168, 'right', 13.5, clearM=6), put('pt_mesa', 11318, 'left', 12, clearM=3)]
