@@ -8,7 +8,7 @@
 // the tour's XP (js/app/xp-ui.js noteTour).
 // (Part of the app: js/app.js imports every module in js/app/.)
 import { sound } from '../sound.js';
-import { TOURS, TOUR_BY_ID, MAX_STAGES, REGIONS } from '../race/tours.js';
+import { TOURS, TOUR_BY_ID, MAX_STAGES, REGIONS, stagesNow } from '../race/tours.js';
 import { PLACE_HEROES } from './place-hero.js';   // [brumes tours] a tour card's picture
 import { KIT_ITEMS } from '../kit/catalog.js';   // [brumes tours] the winner's jersey's name
 import { newTour, scoreStage, standings, jerseys, gcGaps, JERSEYS } from '../race/stage-race.js';
@@ -29,7 +29,7 @@ import { partEditorHtml, fillPartEditors, setPart, LAPS_MAX } from './tour-stage
 
 // ---------- storage (per rider, this device) ----------
 const key = () => `bikefree.tours.v1.${profiles.active?.id || 'local'}`;
-function load() { try { return JSON.parse(localStorage.getItem(key())) || {}; } catch { return {}; } }
+function load() { try { return stagesNow(JSON.parse(localStorage.getItem(key())) || {}); } catch { return {}; } }
 function save(d) { try { localStorage.setItem(key(), JSON.stringify(d)); } catch (err) { log('app', `Tours: ${err?.message || err}`, 'error'); } }
 export const activeTour = () => load().active || null;
 const myTours = () => load().mine || [];
@@ -45,14 +45,14 @@ function stageInfo(st) {
   return { name: `${st.name || r?.name || st.item}${st.part?.label ? ` · ${st.part.label}` : ''}${n > 1 ? ` · ${n} laps` : ''}`, sub: st.sub || r?.where || '', km, climb, ok: !!r };
 }
 // [brumes tours, 14 Dec] (owner: "tour cards should have an image from one of the route cards") a stage's route picture:
-// a Côte des Brumes route's own, a scenic route's, a CNY / SKAN route's map picture
+// a Côte des Brumes route's own, a scenic route's, an Out West route's map picture
 function stageImage(st) {
   const id = String(st?.item || '');
   let m = /^builtin-graph-(lv-[\w-]+)$/.exec(id);
   if (m) return `routes/places/longvalley/${m[1]}.webp`;
   m = /^builtin-park-(\w+)$/.exec(id);
   if (m && PLACE_HEROES.includes(m[1])) return `routes/places/${m[1]}.webp`;
-  m = /^builtin-graph-(cny|skan|outwest)-/.exec(id);
+  m = /^builtin-graph-(outwest)-/.exec(id);
   return m && PLACE_HEROES.includes(m[1]) ? `routes/places/${m[1]}.webp` : null;
 }
 const tourImage = (def) => def.image || def.stages.map(stageImage).find(Boolean) || null;

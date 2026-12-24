@@ -1,8 +1,10 @@
 import * as THREE from '../../vendor/three.js';
+import { planBraids, braidClearings } from './toolbox/landscape/braid-plan.js';
 import { randomSequence, smoothstep, vhash, vnoise } from './toolbox/core/random.js';
 import { makeTreeCards } from './toolbox/vegetation/tree-cards.js';
 import { loadSceneryAssets } from './toolbox/packs/blender-kits.js';
 import { cityCourse, countryKey, soilOf } from './toolbox/region.js';   // [route polish 3]
+import { vineSlopes } from './toolbox/materials/vine-slopes.js';
 import { makeGroundMaterial, setGroundHandoff, makeSeaMaterial, makeLakeWaterMaterial, makeLakeMistMaterial, decorateSceneryMaterial } from './toolbox/materials/surfaces.js';
 import { scenePacks, PACK_META } from './toolbox/packs/index.js';
 import { normalizeScene, lifeKit } from './toolbox/scene-schema.js';
@@ -175,6 +177,7 @@ export class StylizedTerrain {
     this.forestLayout = this.config.vegetation?.layout === 'forest-edge';
     // real buildings from the map (toolbox/structures/footprints.js): planned now so the trees keep clear of them
     this.footprintPlan = this.landscape.real && this.config.places?.buildings ? planFootprints(this.config, this.proj, routeIndex) : null;
+    if (!this.footprintPlan && this.config.braids && this.landscape.real) this.footprintPlan = { buildings: [], clearings: [] };      // [denali treatment] (a road without houses still has its clearings)
     // [ascenso polish, 12 Dec] a route kit's placed models (landmarks, stands, race furniture; scene "place"): where they
     // go, now — their clearM takes the map's buildings out, and the trees keep clear of them
     this._routePlace = this.config.kits?.length && this.config.place?.length && !this.config.city
@@ -203,6 +206,7 @@ export class StylizedTerrain {
       this.footprintPlan.buildings = this.footprintPlan.buildings.filter((b) => !cut.some((q) => Math.hypot(b.x - q.x, b.z - q.z) < q.clearM + b.r * .5));
       for (const q of this._routePlace) this.footprintPlan.clearings.push({ x: q.x, z: q.z, r: q.clearM || 4 });
     }
+    if (this.footprintPlan && this.config.braids) this.footprintPlan.clearings.push(...braidClearings(planBraids(this.config.braids, (la, lo) => this.proj.toLocal(la, lo), 12)));      // [denali treatment] (no trees on a river's gravel)
     // [italy, 15 Dec] places.trimM (an old town's lanes): the crowd stands anywhere outside the walls themselves — the trees' clearings
     // are circles round each house, and a palace's circle covers the square in front of it
     if (this.footprintPlan && this.config.places.trimM) {
@@ -305,7 +309,7 @@ export class StylizedTerrain {
       this._fieldTex = tex;   // (freed in dispose())
       return { tex, box: [fr.x0, fr.z0, fr.cell] };
     })();
-    this.groundMaterial = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr(), { ...(this.config.rocks ? { rocks: this.rockUniforms = rockUniforms(this.config.rocks, this.qualityKey === 'low') } : {}), noCut, ...(fields ? { fields } : {}) });
+    this.groundMaterial = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr(), { ...(this.config.rocks ? { rocks: this.rockUniforms = rockUniforms(this.config.rocks, this.qualityKey === 'low') } : {}), noCut, ...(fields ? { fields } : {}), ...(this.config.vineTerraces && !this.config.engine2 ? { vines: this._vines = vineSlopes(this.config.vineTerraces, (la, lo) => this.proj.toLocal(la, lo)) } : {}) });
     if (countryKey(this.config)) this.groundMaterial.userData.shadeLift = .85;   // ([route polish, 18 Dec] baked-light.js)
     this._makeOcean();
     if (due()) yield;
@@ -362,6 +366,9 @@ export class StylizedTerrain {
     // [tokyo marquee, 19 Dec 2026] "cityBlocks": a modern city, every building from its own outline on the map (toolbox/city/city-blocks.js), in place of the front row, the building kit and the far city's boxes
     // [apostles treatment, 23 Dec 2026] white water thrown up by sea stacks and blowholes (toolbox/effects/swell-bursts.js)
     if (this.config.fanSmoke && this.landscape.frameAt) yield { wait: import('./toolbox/effects/fan-smoke.js').then((x) => (this._ownFx ||= []).push(new x.FanSmoke(this.group, this.config.fanSmoke, { frameAt: (s) => this.landscape.frameAt(s), heightAt: (a, b) => this.surfaceH?.(a, b) ?? this.landscape.heightAt(a, b), low: this.qualityKey === 'low' }))) };   // [flanders treatment, 24 Dec 2026] smoke from fans' torches
+    // [lofoten treatment, 24 Dec 2026] orcas along the shore; skiers' headlamps on a slope
+    if (this.config.seaPods && this.landscape.frameAt) yield { wait: import('./toolbox/life/sea-pod.js').then((x) => (this._ownFx ||= []).push(new x.SeaPods(this.group, this.config.seaPods, { frameAt: (s) => this.landscape.frameAt(s), heightAt: (a, b) => this.landscape.heightAt(a, b), where: (c) => { const h = this.index.nearest(c.x, c.z, 60); return h ? this.route.dist[h.i] : null; }, low: this.qualityKey === 'low' }))) };
+    if (this.config.slopeLights && this.landscape.frameAt) yield { wait: import('./toolbox/effects/slope-lights.js').then((x) => (this._ownFx ||= []).push(new x.SlopeLights(this.group, this.config.slopeLights, { frameAt: (s) => this.landscape.frameAt(s), heightAt: (a, b) => (this.drawnLand?.has(a, b) ? this.drawnLand.linAt(a, b) : this.landscape.heightAt(a, b)), where: (c) => { const h = this.index.nearest(c.x, c.z, 60); return h ? this.route.dist[h.i] : null; }, low: this.qualityKey === 'low' }))) };
     if (this.config.balloons && this.landscape.frameAt) yield { wait: import('./toolbox/effects/balloons.js').then((x) => { this.balloons = new x.Balloons(this.group, this.config.balloons, { frameAt: (s) => this.landscape.frameAt(s), heightAt: (x2, z2) => this.landscape.heightAt(x2, z2), low: this.qualityKey === 'low' }); }) };      // [uyuni treatment]
     if (this.config.swellBursts?.length && this.landscape.frameAt) { let X = null; yield { wait: import('./toolbox/effects/swell-bursts.js').then((x) => { X = x; }) }; this.swellBursts = new X.SwellBursts(this.group, this.config.swellBursts, { frameAt: (s) => this.landscape.frameAt(s), heightAt: (x, z) => this.surfaceH?.(x, z) ?? this.heightAt(x, z), low: this.qualityKey === 'low' }); (this._ownFx ||= []).push(this.swellBursts); }
     const CB = !this.city && this.footprintPlan && this.config.cityBlocks;
@@ -373,6 +380,7 @@ export class StylizedTerrain {
       // [pittsburgh, 21 Dec 2026] landmarks and bridges from one baked file, drawn with the city's own walls (toolbox/city/baked-landmarks.js); the map's own buildings there go first, or their neighbours keep a blank wall towards them
       if (CB.downtown) { const q = toLocal(...CB.downtown.at); CB.downtown.xz = [q.x, q.z]; } if (CB.glassTree?.lat != null) { const t = CB.glassTree, q = toLocal(t.lat, t.lon); CB.glassTree = [q.x, heightAt(q.x, q.z), q.z, t.h]; }      // (the part of the city dressed as a downtown: city-blocks.js townlights)
       let BK = null; if (CB.baked) yield { wait: import('./toolbox/city/baked-landmarks.js').then((x) => x.loadBaked({ snow: CB.snow, glass: CB.glass, fine: CB.fine, ...CB.baked }, { toLocal })).then((x) => { BK = x; }, (e) => console.warn(`landmarks: ${e.message}`)) };
+      let left = null; if (CB.leave) { let g = null; yield { wait: import('./toolbox/city/kinds-greece.js').then((x) => { g = x; }) }; const [own, rest] = g.leaveSmall(this.footprintPlan.buildings, CB.leave, (x, z) => { const n = this.index.nearest(x, z, 900); return n ? this.route.dist[n.i] : -1; }); left = rest; this.footprintPlan = { ...this.footprintPlan, buildings: own }; }      // [athens treatment, 24 Dec 2026] city and country on one route: the country's small houses stay with "homes"
       const plan = m.planCity(this.footprintPlan.buildings.filter((b) => !sky?.covers(b.x, b.z) && !BK?.covers(b.x, b.z) && !this.landscape.sheltered?.(b.x, b.z, 10)), this.index, this.config.oldTown ? { ...CB, fronts: this.config.oldTown.stretches } : CB.keepStreets ? { ...CB, streets: this.config.avenue?.streets } : CB, toLocal, this.route.dist);
       this.footprintPlan = { ...this.footprintPlan, buildings: plan.map((b) => ({ x: b.x, z: b.z, pts: b.pts, s: b.s, r: Math.max(...b.pts.map(([x, z]) => Math.hypot(x - b.x, z - b.z))), kind: 'commercial', levels: 0, height: b.H, name: b.name })) };
       // the avenue first: what stands beside the road stands on it, not on the ground 0.6 m under it
@@ -441,6 +449,7 @@ export class StylizedTerrain {
       }
       if (CB.live && light) { let l = null; yield { wait: import('./toolbox/city/live-light.js').then((x) => { l = x; }) }; l.feedLamps(light, { list: this.streetList, kit: kitData, placed: this._routePlace, frameAt: (s) => this.landscape.frameAt(s), end: this.route.turnS || this.route.dist.at(-1), fill: CB.roadFill, side: this.avenue?.side, spots: (CB.lightSpots || []).map((q) => { if (q.atM == null) return { ...q, ...toLocal(q.lat, q.lon) }; const f = this.landscape.frameAt(q.atM), l = (q.side === 'left' ? -1 : 1) * q.lat; return { ...q, x: f.x - f.fz * l, z: f.z + f.fx * l }; }), floorAt }); for (const k of [this.streetKit, this.movers?.kit, this.trafficKit, this.drawbridge?.kit]) l.liveKit(k?.material, this.duskU, CB.sparkle ? this.starU ||= { value: new THREE.Vector2() } : null); if (CB.sparkle) this._stars = (this.streetKit?.items || []).filter((q) => q.asset === CB.sparkle.asset); }
       if (light) { if (CB.evenRoad) light.even(CB.evenRoad, (s) => this.landscape.frameAt(s)); light.ground(floorAt); this.streetLight = light.bake(); }
+      if (left) { this._cityOwn = this.footprintPlan.buildings; this.footprintPlan = { ...this.footprintPlan, buildings: [...this._cityOwn, ...left] }; }      // [athens treatment]
     }
     // [shared rocks, 19 Dec 2026] stones standing out of the steep ground beside the road (toolbox/landscape/crags.js)
     if (this.config.rocks && this.config.rocks.crags !== 0 && this.landscape.frameAt) {
@@ -463,10 +472,12 @@ export class StylizedTerrain {
       if (K) { const plan = m.planOldTown(O, { frameAt: (s) => this.landscape.frameAt(s), index: this.index, dist: this.route.dist, K, solid: (this._routePlace || []).filter((q) => q.clearM >= 9 && !q.overRoad).map((q) => ({ x: q.x, z: q.z, r: Math.min(14, q.clearM * .6) })).concat((O.open || []).map(([la, lo, r]) => ({ ...this.proj.toLocal(la, lo), r }))) }); this.footprintPlan = { ...this.footprintPlan, buildings: this.footprintPlan.buildings.filter((b) => !plan.clear(b)) }; this.oldTown = new m.OldTown(this.group, K, plan, { cfg: O, low: this.qualityKey === 'low', sky: { top: this.config.lighting?.tune?.top, horizon: this.config.lighting?.tune?.horizon } }); this.oldTown.houseOf = (n) => K.get(n); }
     }
     // [building sets, 20 Dec 2026] a region's free-standing houses, sheds, yards and village pieces (scene "homes"; no route has it unless its scene says so)
+    const cityOwn = this._cityOwn && new Set(this._cityOwn); if (cityOwn) this.footprintPlan = { ...this.footprintPlan, buildings: this.footprintPlan.buildings.filter((b) => !cityOwn.has(b)) };      // [athens treatment] (what the city has drawn is no plot for a home)
     if (this.config.homes && this.landscape.frameAt) {
       const C = this.config.homes; let m = null, K = null; yield { wait: import('./toolbox/city/homes.js').then(async (x) => { m = x; K = await x.loadHomes(C); }).catch((e) => console.warn(`homes: ${e.message}`)) };
       if (K) { const plan = m.planHomes(C, { frameAt: (s) => this.landscape.frameAt(s), index: this.index, dist: this.route.dist, heightAt: (x, z) => this.heightAt(x, z), buildings: this.footprintPlan?.buildings || [], config: this.config, solid: (this._routePlace || []).filter((q) => q.clearM >= 3).map((q) => ({ x: q.x, z: q.z, r: q.clearM * .7 })) }); if (this.footprintPlan) this.footprintPlan = { ...this.footprintPlan, buildings: plan.keep }; this.homes = m.makeHomes(this.group, K, plan, { cfg: C, low: this.qualityKey === 'low', sky: { top: this.config.lighting?.tune?.top, horizon: this.config.lighting?.tune?.horizon } }); homePlace = this.homePlace = plan.houses.map((h) => ({ x: h.x - h.fx * h.d / 2, z: h.z - h.fz * h.d / 2, s: h.s, r: Math.hypot(h.w, h.d) / 2, w: h.w, d: h.d, fx: h.fx, fz: h.fz })); }
     }
+    if (cityOwn) this.footprintPlan = { ...this.footprintPlan, buildings: [...cityOwn] };      // (a small house that no home fits stays away)
     const country = this.city || CB || !this.footprintPlan || !this.config.buildingKit ? null : countryKey(this.config);
     if (country && !globalThis.BF_NO_FRONTS) {
       let m = null, kits = null; yield { wait: import('./toolbox/roadside/front-row.js').then((x) => { m = x; }) };
@@ -535,6 +546,8 @@ export class StylizedTerrain {
       if (this.config.gorgeRiver) yield { wait: import('./toolbox/landscape/gorge-river.js').then((x) => { const R = new x.GorgeRiver(this.group, this.config.gorgeRiver, { heightAt: (a, b) => this.landscape.heightAt(a, b), toLocal: (a, b) => this.proj.toLocal(a, b), uTime: this.uniforms.uTime, low: this.qualityKey === 'low' }); (this.lineside ||= []).push(R); this.laidGround = [...(this.laidGround || []), ...R.laid]; }) };      // [chicamocha treatment]
       // [atlantic treatment, 23 Dec 2026] boats in the swell, orcas, a lighthouse's lamp (toolbox/effects/afloat.js)
       if (this.config.afloat?.length && this.landscape.frameAt) { let X = null; yield { wait: import('./toolbox/effects/afloat.js').then((x) => { X = x; }) }; this.afloat = new X.Afloat(this.group, this.config.afloat, { frameAt: (s) => this.landscape.frameAt(s), kits: this.routeKits, toLocal: (la, lo) => this.proj.toLocal(la, lo), low: this.qualityKey === 'low' }); }
+      if (this.config.braids && this.config.braidSheet !== false) yield { wait: import('./toolbox/landscape/braid-sheet.js').then((x) => { (this.lineside ||= []).push(new x.BraidSheet(this.group, planBraids(this.config.braids, (la, lo) => this.proj.toLocal(la, lo), this.qualityKey === 'low' ? 7 : 5), { heightAt: (a, b) => this.landscape.heightAt(a, b), colors: this.config.braids[0].colors })); }) };      // [denali treatment] (the engine draws them in its own ground)
+      if (this.config.herdCrossing && this.landscape.frameAt) yield { wait: import('./toolbox/life/herd-crossing.js').then((x) => { (this.lineside ||= []).push(new x.HerdCrossing(this.group, this.config.herdCrossing, { frameAt: (s) => this.landscape.frameAt(s), heightAt: (a, b) => this.landscape.heightAt(a, b), low: this.qualityKey === 'low', land: () => this.drawnLand })); }) };      // [denali treatment]
       if (CB?.trains) { let m = null; yield { wait: import('./toolbox/city/tokyo-landmarks.js').then((x) => { m = x; }) }; this.trains = new m.Trains(this.group, this.routeKits, CB.trains, (la, lo) => this.proj.toLocal(la, lo)); }
       this.group.add(this.placed.group);
       // [people v2] and who stands at them (their places were in the models: life/scene-people.js)
@@ -683,7 +696,7 @@ export class StylizedTerrain {
       const doc = await loadSegmentsFile(id);
       if (!doc?.segments?.length || this.disposed || !this.landscape.frameAt) return;
       const rd = this.config.raceDay, skipM = rd ? [...(rd.kom || []).map((k) => k.atM), rd.finishM ?? (this.route.turnS || this.route.total) - 40] : []; skipM.push(...(this.config.noGantryM || []));
-      this.segmentArches = new SceneSegmentArches(this.group, this.landscape, doc, { skipM, acrossM: this._across });
+      this.segmentArches = new SceneSegmentArches(this.group, this.landscape, doc, { skipM, acrossM: this._across, skipStartM: this.config.noStartGantryM || [] });
     }).catch(() => {});
   }
 
@@ -2125,7 +2138,7 @@ export class StylizedTerrain {
     if (this.shadowAsset) { this.shadowAsset.geometry.dispose(); this.shadowAsset.material.map.dispose(); this.shadowAsset.material.dispose(); }
     this.roadside?.children.forEach((m) => { m.geometry.dispose(); m.dispose(); });
     this.roadside?.children[0]?.material.dispose();
-    this.groundMaterial?.dispose(); this.kit?.dispose();
+    this._vines?.texture.dispose(); this.groundMaterial?.dispose(); this.kit?.dispose();
     this.patches.clear(); this.scatter.clear(); this.cover.clear();
   }
 }

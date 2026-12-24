@@ -108,7 +108,7 @@ test('[1.0.2] Routes opens with no route picked: the preview is the prompt until
   await page.until(() => $('cityList').querySelector('.city-row-btn, [data-id]'), 4000, 'the routes listed');
   ($('cityList').querySelector('.city-row-btn') || $('cityList').querySelector('[data-id]')).click();
   await page.until(() => !$('pvAside').classList.contains('is-empty'), 4000, 'a route picked');
-  $('routeCarousels').querySelector('[data-place="builtin-graph-cny"]').click();
+  $('routeCarousels').querySelector('[data-place="builtin-graph-outwest"]').click();
   await page.until(() => $('pvAside').classList.contains('is-empty'), 4000, "empty again on a city's card");
   $('pmBack').click();
   $('homeLink').click();
