@@ -4149,6 +4149,11 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.75.0 — Skaneateles Lake, first pass (branch `skaneateles-test`, 24 Dec)
+- [x] The first of four routes that take the grid maps' place (Project doc grid-map-replacement-plan-2026-12-24): 21.8 km from the village and its pier, along East Lake Road, up Nunnery Road to the ridge and down to Bacon Hill, the lake in front
+- [x] The inn, the pier and the gazebo (`tools/blender/fingerlakes/`), two climbs, achievements, a jersey and socks, a fourth stage in the Upstate NY tour
+- [x] Toolbox: `tools/view_fan.py` clears only the woods that hide a lake; `terrainBuild.mapLakesSkip` leaves out a group of lakes drawn as one shape
+- [ ] The old Skaneateles map stays until this route and the Erie Canal route are accepted; then this route joins the Pittsburgh list
 ## v1.72.0 — the Pittsburgh Christmas lap is gone (branch `remove-pgh-christmas-test`, 24 Dec)
 - [x] Owner, 24 Dec: "remove Pittsburgh route which is not Oakland nor the highlights route". The Christmas lap (`pghchristmas`), its scene, segments and pictures are out of the app; Pittsburgh: Oakland and Pittsburgh: Highlights stay
 - [x] Its ten achievements stay with who earned them (listed under Pittsburgh: Oakland); old rides count for Oakland; a workout with it as scenery opens Oakland
