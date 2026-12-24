@@ -193,12 +193,13 @@ export class RoadsideDetails {
     const own = this.route.scene.shoreRocks, round = own ? roundRocks(own) : null; if (round) this.materials.add(round.material);   // [atlantic treatment] worn round, for a scene that asks (round-rocks.js)
     const S = this.landscape.shore, rand = randomSequence(7741), groups = { outcrop0: [], outcrop1: [] };
     const matrix = new THREE.Matrix4(), rotation = new THREE.Quaternion(), position = new THREE.Vector3(), scale = new THREE.Vector3();
-    const up = new THREE.Vector3(0, 1, 0);
+    const up = new THREE.Vector3(0, 1, 0), still = this.landscape.still || [];
     for (let j = 1; j < S.nz - 1; j++) for (let i = 1; i < S.nx - 1; i++) {
       const v = S.field[j * S.nx + i];
       if (v > 0 || v < -60 || rand() > (v > -14 ? .28 : .025) * (own?.share ?? 1)) continue;
       const x = S.x0 + (i + rand() - .5) * S.cell, z = S.z0 + (j + rand() - .5) * S.cell;
       if (this.landscape.nearCreek(x, z, 10)) continue;   // not in a creek mouth
+      if (still.some((q) => Math.hypot(x - q.x, z - q.z) < q.r)) continue;      // [shimanami treatment] nor in a moat or a harbour basin (js/engine/still-water.js)
       const wide = (.3 + rand() * 1.1) * (v > -14 ? 1 : 1.6);
       position.set(x, -1.4 - rand() * .8, z); rotation.setFromAxisAngle(up, rand() * 6.28);
       scale.set(wide, .35 + rand() * .9, wide * (.6 + rand() * .5));
