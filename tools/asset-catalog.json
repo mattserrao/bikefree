@@ -4,7 +4,7 @@
  "counts": {
   "models": 5164,
   "textures": 57,
-  "kits": 383
+  "kits": 384
  },
  "models": [
   {
@@ -56257,6 +56257,7 @@
    "format": "bikefree-scenery-1",
    "users": [
     "bigsur",
+    "kanab",
     "outwest"
    ],
    "landmark": false
@@ -56273,6 +56274,7 @@
    "format": "bikefree-scenery-1",
    "users": [
     "bigsur",
+    "kanab",
     "outwest"
    ],
    "landmark": false
@@ -56289,6 +56291,7 @@
    "format": "bikefree-scenery-1",
    "users": [
     "bigsur",
+    "kanab",
     "outwest"
    ],
    "landmark": false
@@ -56305,6 +56308,7 @@
    "format": "bikefree-scenery-1",
    "users": [
     "bigsur",
+    "kanab",
     "outwest"
    ],
    "landmark": false
@@ -56321,6 +56325,7 @@
    "format": "bikefree-scenery-1",
    "users": [
     "bigsur",
+    "kanab",
     "outwest"
    ],
    "landmark": false
@@ -56337,6 +56342,7 @@
    "format": "bikefree-scenery-1",
    "users": [
     "bigsur",
+    "kanab",
     "outwest"
    ],
    "landmark": false
@@ -56352,6 +56358,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "kanab",
     "outwest"
    ],
    "landmark": false
@@ -56367,6 +56374,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "kanab",
     "outwest"
    ],
    "landmark": false
@@ -56382,6 +56390,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "kanab",
     "outwest"
    ],
    "landmark": false
@@ -56397,6 +56406,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "kanab",
     "outwest"
    ],
    "landmark": false
@@ -56412,6 +56422,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "kanab",
     "outwest"
    ],
    "landmark": false
@@ -56427,6 +56438,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "kanab",
     "outwest"
    ],
    "landmark": false
@@ -56442,6 +56454,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "kanab",
     "outwest"
    ],
    "landmark": false
@@ -56457,6 +56470,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "kanab",
     "outwest"
    ],
    "landmark": false
@@ -56472,6 +56486,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "kanab",
     "outwest"
    ],
    "landmark": false
@@ -56487,6 +56502,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "kanab",
     "outwest"
    ],
    "landmark": true
@@ -56502,6 +56518,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "kanab",
     "outwest"
    ],
    "landmark": false
@@ -56517,6 +56534,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "kanab",
     "outwest"
    ],
    "landmark": false
@@ -56532,6 +56550,7 @@
    ],
    "format": "bikefree-scenery-1",
    "users": [
+    "kanab",
     "outwest"
    ],
    "landmark": false
@@ -66007,6 +66026,7 @@
     "jaizkibel",
     "jebeljais",
     "jokulsarlon",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -66125,6 +66145,7 @@
     "jaizkibel",
     "jebeljais",
     "jokulsarlon",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -66244,6 +66265,7 @@
     "jaizkibel",
     "jebeljais",
     "jokulsarlon",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -66363,6 +66385,7 @@
     "jaizkibel",
     "jebeljais",
     "jokulsarlon",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -66482,6 +66505,7 @@
     "jaizkibel",
     "jebeljais",
     "jokulsarlon",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -66600,6 +66624,7 @@
     "jaizkibel",
     "jebeljais",
     "jokulsarlon",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -66718,6 +66743,7 @@
     "jaizkibel",
     "jebeljais",
     "jokulsarlon",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -66836,6 +66862,7 @@
     "jaizkibel",
     "jebeljais",
     "jokulsarlon",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -66954,6 +66981,7 @@
     "jaizkibel",
     "jebeljais",
     "jokulsarlon",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -67072,6 +67100,7 @@
     "jaizkibel",
     "jebeljais",
     "jokulsarlon",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -67191,6 +67220,7 @@
     "jaizkibel",
     "jebeljais",
     "jokulsarlon",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -67310,6 +67340,7 @@
     "jaizkibel",
     "jebeljais",
     "jokulsarlon",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -67428,6 +67459,7 @@
     "jaizkibel",
     "jebeljais",
     "jokulsarlon",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -67546,6 +67578,7 @@
     "jaizkibel",
     "jebeljais",
     "jokulsarlon",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -67664,6 +67697,7 @@
     "jaizkibel",
     "jebeljais",
     "jokulsarlon",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -67782,6 +67816,7 @@
     "jaizkibel",
     "jebeljais",
     "jokulsarlon",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -67900,6 +67935,7 @@
     "jaizkibel",
     "jebeljais",
     "jokulsarlon",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -68018,6 +68054,7 @@
     "jaizkibel",
     "jebeljais",
     "jokulsarlon",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -68150,6 +68187,7 @@
     "jebeljais",
     "jokulsarlon",
     "js/world/toolbox/scene-schema.js",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -68270,6 +68308,7 @@
     "jebeljais",
     "jokulsarlon",
     "js/world/toolbox/scene-schema.js",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -68390,6 +68429,7 @@
     "jebeljais",
     "jokulsarlon",
     "js/world/toolbox/scene-schema.js",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -68509,6 +68549,7 @@
     "jebeljais",
     "jokulsarlon",
     "js/world/toolbox/scene-schema.js",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -68629,6 +68670,7 @@
     "jebeljais",
     "jokulsarlon",
     "js/world/toolbox/scene-schema.js",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -68749,6 +68791,7 @@
     "jebeljais",
     "jokulsarlon",
     "js/world/toolbox/scene-schema.js",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -68869,6 +68912,7 @@
     "jebeljais",
     "jokulsarlon",
     "js/world/toolbox/scene-schema.js",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -68988,6 +69032,7 @@
     "jebeljais",
     "jokulsarlon",
     "js/world/toolbox/scene-schema.js",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -69107,6 +69152,7 @@
     "jebeljais",
     "jokulsarlon",
     "js/world/toolbox/scene-schema.js",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -69226,6 +69272,7 @@
     "jebeljais",
     "jokulsarlon",
     "js/world/toolbox/scene-schema.js",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -75334,6 +75381,7 @@
    "format": "bikefree-town-1",
    "users": [
     "eriecanal",
+    "kanab",
     "roubaix",
     "skaneateles"
    ],
@@ -75351,6 +75399,7 @@
    "format": "bikefree-town-1",
    "users": [
     "eriecanal",
+    "kanab",
     "roubaix",
     "skaneateles"
    ],
@@ -75368,6 +75417,7 @@
    "format": "bikefree-town-1",
    "users": [
     "eriecanal",
+    "kanab",
     "roubaix",
     "skaneateles"
    ],
@@ -75385,6 +75435,7 @@
    "format": "bikefree-town-1",
    "users": [
     "eriecanal",
+    "kanab",
     "roubaix",
     "skaneateles"
    ],
@@ -75768,6 +75819,7 @@
     "ghisallo",
     "glockner",
     "jaizkibel",
+    "kanab",
     "kotor",
     "kyoto",
     "lavaux",
@@ -75822,6 +75874,7 @@
     "ghisallo",
     "glockner",
     "jaizkibel",
+    "kanab",
     "kotor",
     "kyoto",
     "lavaux",
@@ -75876,6 +75929,7 @@
     "ghisallo",
     "glockner",
     "jaizkibel",
+    "kanab",
     "kotor",
     "kyoto",
     "lavaux",
@@ -75930,6 +75984,7 @@
     "ghisallo",
     "glockner",
     "jaizkibel",
+    "kanab",
     "kotor",
     "kyoto",
     "lavaux",
@@ -75984,6 +76039,7 @@
     "ghisallo",
     "glockner",
     "jaizkibel",
+    "kanab",
     "kotor",
     "kyoto",
     "lavaux",
@@ -76038,6 +76094,7 @@
     "ghisallo",
     "glockner",
     "jaizkibel",
+    "kanab",
     "kotor",
     "kyoto",
     "lavaux",
@@ -76092,6 +76149,7 @@
     "ghisallo",
     "glockner",
     "jaizkibel",
+    "kanab",
     "kotor",
     "kyoto",
     "lavaux",
@@ -76146,6 +76204,7 @@
     "ghisallo",
     "glockner",
     "jaizkibel",
+    "kanab",
     "kotor",
     "kyoto",
     "lavaux",
@@ -76200,6 +76259,7 @@
     "ghisallo",
     "glockner",
     "jaizkibel",
+    "kanab",
     "kotor",
     "kyoto",
     "lavaux",
@@ -76254,6 +76314,7 @@
     "ghisallo",
     "glockner",
     "jaizkibel",
+    "kanab",
     "kotor",
     "kyoto",
     "lavaux",
@@ -76308,6 +76369,7 @@
     "ghisallo",
     "glockner",
     "jaizkibel",
+    "kanab",
     "kotor",
     "kyoto",
     "lavaux",
@@ -76362,6 +76424,7 @@
     "ghisallo",
     "glockner",
     "jaizkibel",
+    "kanab",
     "kotor",
     "kyoto",
     "lavaux",
@@ -76416,6 +76479,7 @@
     "ghisallo",
     "glockner",
     "jaizkibel",
+    "kanab",
     "kotor",
     "kyoto",
     "lavaux",
@@ -76604,6 +76668,7 @@
    "format": "bikefree-town-1",
    "users": [
     "eriecanal",
+    "kanab",
     "skaneateles"
    ],
    "landmark": false
@@ -76620,6 +76685,7 @@
    "format": "bikefree-town-1",
    "users": [
     "eriecanal",
+    "kanab",
     "skaneateles"
    ],
    "landmark": false
@@ -76636,6 +76702,7 @@
    "format": "bikefree-town-1",
    "users": [
     "eriecanal",
+    "kanab",
     "skaneateles"
    ],
    "landmark": false
@@ -76652,6 +76719,7 @@
    "format": "bikefree-town-1",
    "users": [
     "eriecanal",
+    "kanab",
     "skaneateles"
    ],
    "landmark": false
@@ -76668,6 +76736,7 @@
    "format": "bikefree-town-1",
    "users": [
     "eriecanal",
+    "kanab",
     "skaneateles"
    ],
    "landmark": false
@@ -76684,6 +76753,7 @@
    "format": "bikefree-town-1",
    "users": [
     "eriecanal",
+    "kanab",
     "skaneateles"
    ],
    "landmark": false
@@ -77016,6 +77086,7 @@
     "eriecanal",
     "js/app/route-ahead.js",
     "js/engine/kit-parts.js",
+    "kanab",
     "skaneateles"
    ],
    "landmark": false
@@ -77034,6 +77105,7 @@
     "eriecanal",
     "js/app/route-ahead.js",
     "js/engine/kit-parts.js",
+    "kanab",
     "skaneateles"
    ],
    "landmark": false
@@ -77052,6 +77124,7 @@
     "eriecanal",
     "js/app/route-ahead.js",
     "js/engine/kit-parts.js",
+    "kanab",
     "skaneateles"
    ],
    "landmark": false
@@ -77070,6 +77143,7 @@
     "eriecanal",
     "js/app/route-ahead.js",
     "js/engine/kit-parts.js",
+    "kanab",
     "skaneateles"
    ],
    "landmark": false
@@ -77088,6 +77162,7 @@
     "eriecanal",
     "js/app/route-ahead.js",
     "js/engine/kit-parts.js",
+    "kanab",
     "skaneateles"
    ],
    "landmark": false
@@ -77106,6 +77181,7 @@
     "eriecanal",
     "js/app/route-ahead.js",
     "js/engine/kit-parts.js",
+    "kanab",
     "skaneateles"
    ],
    "landmark": false
@@ -77124,6 +77200,7 @@
     "eriecanal",
     "js/app/route-ahead.js",
     "js/engine/kit-parts.js",
+    "kanab",
     "skaneateles"
    ],
    "landmark": false
@@ -77142,6 +77219,7 @@
     "eriecanal",
     "js/app/route-ahead.js",
     "js/engine/kit-parts.js",
+    "kanab",
     "skaneateles"
    ],
    "landmark": false
@@ -77160,6 +77238,7 @@
     "eriecanal",
     "js/app/route-ahead.js",
     "js/engine/kit-parts.js",
+    "kanab",
     "skaneateles"
    ],
    "landmark": false
@@ -77178,6 +77257,7 @@
     "eriecanal",
     "js/app/route-ahead.js",
     "js/engine/kit-parts.js",
+    "kanab",
     "skaneateles"
    ],
    "landmark": false
@@ -77196,6 +77276,7 @@
     "eriecanal",
     "js/app/route-ahead.js",
     "js/engine/kit-parts.js",
+    "kanab",
     "skaneateles"
    ],
    "landmark": false
@@ -77214,6 +77295,7 @@
     "eriecanal",
     "js/app/route-ahead.js",
     "js/engine/kit-parts.js",
+    "kanab",
     "skaneateles"
    ],
    "landmark": false
@@ -78148,6 +78230,7 @@
     "js/world/toolbox/landscape/far-terrain.js",
     "js/world/toolbox/landscape/park-grounds.js",
     "js/world/toolbox/landscape/real-terrain.js",
+    "js/world/toolbox/landscape/red-rock.js",
     "js/world/toolbox/landscape/redrock.js",
     "js/world/toolbox/landscape/scrub.js",
     "js/world/toolbox/life/coast-life.js",
@@ -78203,6 +78286,7 @@
     "js/world/toolbox/vegetation/trunks.js",
     "js/world/toolbox/vegetation/upstate-trees.js",
     "js/world/world.js",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -78238,6 +78322,7 @@
     "roubaix",
     "routes/scenes/km18.json",
     "routes/scenes/pittsburgh-oakland-city.json",
+    "routes/scenes/rocks/kanab.json",
     "sacalobra",
     "santorini",
     "shimanami",
@@ -78375,6 +78460,7 @@
     "js/world/toolbox/landscape/far-terrain.js",
     "js/world/toolbox/landscape/park-grounds.js",
     "js/world/toolbox/landscape/real-terrain.js",
+    "js/world/toolbox/landscape/red-rock.js",
     "js/world/toolbox/landscape/redrock.js",
     "js/world/toolbox/landscape/scrub.js",
     "js/world/toolbox/life/coast-life.js",
@@ -78430,6 +78516,7 @@
     "js/world/toolbox/vegetation/trunks.js",
     "js/world/toolbox/vegetation/upstate-trees.js",
     "js/world/world.js",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -78465,6 +78552,7 @@
     "roubaix",
     "routes/scenes/km18.json",
     "routes/scenes/pittsburgh-oakland-city.json",
+    "routes/scenes/rocks/kanab.json",
     "sacalobra",
     "santorini",
     "shimanami",
@@ -78570,6 +78658,7 @@
     "js/world/toolbox/scene-schema.js",
     "js/world/toolbox/structures/mountain-road.js",
     "js/world/world.js",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -78701,6 +78790,7 @@
     "js/world/toolbox/scene-schema.js",
     "js/world/toolbox/structures/mountain-road.js",
     "js/world/world.js",
+    "kanab",
     "kigali",
     "kotor",
     "kyoto",
@@ -81046,6 +81136,15 @@
     "makeRealCoastLandscape"
    ],
    "desc": "Real coastal landform for the stylized renderer (the Big Sur hero map): the ground is the real",
+   "mapOwned": false
+  },
+  {
+   "module": "landscape/red-rock.js",
+   "folder": "landscape",
+   "exports": [
+    "RedRock"
+   ],
+   "desc": "Red-rock country beside a route: the free-ride map Out West's own builders (landmarks/outwest-landmarks.js: canyon walls, hoodoos, arches, buttes, a bored tunne",
    "mapOwned": false
   },
   {

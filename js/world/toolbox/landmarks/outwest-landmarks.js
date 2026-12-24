@@ -35,7 +35,7 @@ export function outwestLandmarkModels({ S, glows, local, L, host }) {
     ow_tunnel(l) {
       const pts = l.path.map(([a, o]) => local(a, o));
       const R = new RockBuilder();
-      const t = R.tunnel(pts, H, H, { hill: l.hill || 1, galleries: l.galleries || [] });
+      const t = R.tunnel(pts, H, H, { hill: l.hill || 1, galleries: l.galleries || [], ...(l.galleryM ? { galleryM: l.galleryM } : {}) });
       if (!t) { keep(R, 'Kanab Creek Tunnel'); return; }
       // ([ride test 29 Nov] back in a mountain) beyond each portal the massif carries on either side of the road: a
       // buttress each side, so the road runs into a notch in the cliff, not up to the cut end of a loaf
@@ -59,6 +59,7 @@ export function outwestLandmarkModels({ S, glows, local, L, host }) {
       for (let i = 0; i < n; i += 3) { const f = fr[i]; clear(f.x, f.z, 14); clear(f.x + f.nx * 18, f.z + f.nz * 18, 12); clear(f.x - f.nx * 10, f.z - f.nz * 10, 5); }
       // (and 45 m out from each portal: no pole or wire runs into the rock face)
       for (const [f, sg] of [[fr[0], -1], [fr[n - 1], 1]]) for (let m = 0; m <= 45; m += 9) for (const sd of [-1, 1]) clear(f.x + f.tx * sg * m + f.nx * sd * 10, f.z + f.tz * sg * m + f.nz * sd * 10, 6);
+      if (l.film === false) return;   // (a route's engine darkens the bore itself: js/engine/bore-light.js)
       let s = 0;
       for (let i = 0; i < n; i++) {
         if (i) s += Math.hypot(fr[i].x - fr[i - 1].x, fr[i].z - fr[i - 1].z);
