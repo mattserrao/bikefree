@@ -13,4 +13,4 @@ def apply(S, api):
     la, lo = M.spot(19560, 250)[:2]; S['stillWater'] += [{'lat': la, 'lon': lo, 'r': 330}]
     # the ships give the whirlpool room
     near = lambda q: q['asset'] in ('jp_naiko', 'jp_feri', 'jp_tanka', 'jp_gyosenw') and any(((q['lat'] - a) * 111320) ** 2 + ((q['lon'] - o) * 92200) ** 2 < 300 ** 2 for a, o in (M.spot(19560, 260)[:2],))
-    S['place'] = [q for q in P if not ('lat' in q and near(q))]
+    S['place'] = [q for q in P if not ('lat' in q and near(q)) and q['asset'] != 'jp_uzu'] + [api['pinned']('jp_uzu', *M.spot(s, l)[:2], 40, yAbs=0, clearM=0, scale=round(r / 31, 2)) for s, l, r, *_ in WHIRLS]      # (the rings that phones draw; js/engine/routes.js leaves them out)

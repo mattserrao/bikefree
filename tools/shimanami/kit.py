@@ -341,7 +341,7 @@ def hatake0(far): return hatake(far, 81, '#6f9a45', '#4f7f3f', 0)
 @thing('hatake1', 420, 0)
 def hatake1(far): return hatake(far, 82, '#8fb054', '#7f9f5f', 1)
 def niwa_(far, seed, c):      # 3 m of garden edge: a low wall of stone, a clipped hedge behind it
-    m = M(seed); m.box(0, -.6, 0, 3.02, 1.15, .32, '#a39c8f'); m.box(0, .55, 0, 3.02, .09, .42, '#bdb6a8')
+    m = M(seed); m.box(0, -1.1, 0, 3.02, 1.65, .32, '#a39c8f'); m.box(0, .55, 0, 3.02, .09, .42, '#bdb6a8')
     if far: m.box(0, .5, .42, 3.0, .85, .6, c); return m
     n = 26
     for i in range(n * 3): x, y, z = m.R.uniform(-1.5, 1.5), m.R.uniform(.62, 1.38), .42 + m.R.uniform(-.36, .36); a = m.R.uniform(0, 3.14); u, v = math.cos(a) * .22, math.sin(a) * .22; m.add([(x - u, y - .10, z - v), (x + u, y - .06, z + v), (x + u * .8, y + .15, z + v * .8), (x - u * .8, y + .12, z - v * .8)], [(0, .75, -.65)] * 4, rgb(tint(c, m.R.uniform(.8, 1.25))), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
@@ -352,7 +352,7 @@ def niwa(far): return niwa_(far, 83, '#4d7038')
 def niwa1(far): return niwa_(far, 84, '#6a7f3a')
 @thing('sanmon', 420, 0)
 def sanmon(far):      # a temple's gate: four posts, open doors, a tiled gable roof
-    m = M(85); [m.box(x, 0, z, .34, 3.6, .34, WOOD) for x in (-1.9, 1.9) for z in (-.9, .9)]; m.box(0, 3.3, -.9, 4.6, .36, .36, WOOD); m.box(0, 3.3, .9, 4.6, .36, .36, WOOD); [m.box(s * 1.75, .1, .1, .12, 2.9, 1.5, '#6b4a34') for s in (-1, 1)]; [m.box(s * 2.75, 0, 0, 1.5, 2.3, .3, '#efe8da') for s in (-1, 1)]
+    m = M(85); [m.box(x, 0, z, .34, 3.6, .34, WOOD) for x in (-1.9, 1.9) for z in (-.9, .9)]; m.box(0, 3.3, -.9, 4.6, .36, .36, WOOD); m.box(0, 3.3, .9, 4.6, .36, .36, WOOD); [m.box(s * 1.75, .1, .1, .12, 2.9, 1.5, '#6b4a34') for s in (-1, 1)]; [m.box(s * 4.1, 0, 0, 4.2, 1.9, .28, '#efe8da') or m.box(s * 4.1, 1.9, 0, 4.2, .24, .8, tint(TILE, .95)) for s in (-1, 1)]
     k0 = len(m.V); crown(m, 6.0, 4.0, 3.62, 1.9, far, w=4.4, lift=.18, tip=None); m.box(0, -.4, 0, 4.4, .5, 2.6, '#a8a194'); return m
 @thing('hondo', 900, 0)
 def hondo(far):      # a temple's hall: a wide sweeping roof over dark posts and white bays, steps before it (front −z, on z 0)

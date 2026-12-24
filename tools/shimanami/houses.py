@@ -35,8 +35,8 @@ def main():
             f = mid + look * min(deep, fd) / 2 - look * back; r = np.array([-look[1], look[0]]); C = [f + r * fw * q - look * fd * t for q in (-.5, 0, .5) for t in (0, .5, 1)]
             if min(float(np.hypot(*(W - c).T).min()) for c in C) > 6.6: place = f, C; break
         if place is None: continue
-        f, C = place; cen = f - look * fd / 2; hs = [g.at(*M.ll(*c)) for c in C]
-        if None in hs or max(hs) - min(hs) > 1.1 or min(hs) < .9 or any(np.hypot(*(cen - q)) < 15.5 for q in own) or any(np.hypot(*(cen - q)) < (fw + k) * .5 + .8 for q, k in taken): continue
+        f, C = place; cen = f - look * fd / 2; hs = [g.at(*M.ll(*c)) for c in C]; before = [g.at(*M.ll(*(f + look * 4.5 + r * q))) for q in (-4, 0, 4)]
+        if None in hs or None in before or max(hs[0], hs[3], hs[6]) - min(before) > .8 or max(hs) - min(hs) > 1.1 or min(hs) < .9 or any(np.hypot(*(cen - q)) < 15.5 for q in own) or any(np.hypot(*(cen - q)) < (fw + k) * .5 + .8 for q, k in taken): continue
         taken.append((cen, fw)); y = max(hs[0], hs[3], hs[6], min(hs) + .2); out.append([m, round(float(f[0]), 2), round(float(f[1]), 2), round(math.degrees(math.atan2(-look[0], -look[1])), 1), round(min(y, min(hs) + 1.5), 2), round(s)])
     if len(keep) == len(H['buildings']): print('nothing to take out'); return
     # level land beside the road with nothing on it, for paddies and rows of vegetables; and low walls before the gardens
@@ -53,7 +53,7 @@ def main():
         if o < 2.2: continue
         for u in (-10.2, -7.2, -4.2, 2.4, 5.4, 8.4):
             c = f + n * o + r * u; h = g.at(*M.ll(*c)); e = [g.at(*M.ll(*(c + r * q))) for q in (-1.5, 1.5)]
-            if h is None or abs(h - y) > .9 or abs(e[0] - e[1]) > .5 or float(np.hypot(*(W - c).T).min()) < 6 or any(np.hypot(*(c - q)) < k / 2 + 1.5 for q, k in taken if np.hypot(*(q - f)) > 9) or any(np.hypot(*(c - q)) < 14 for q in own): continue
+            if h is None or abs(h - y) > .7 or abs(e[0] - e[1]) > .35 or float(np.hypot(*(W - c).T).min()) < 6 or any(np.hypot(*(c - q)) < k / 2 + 1.5 for q, k in taken if np.hypot(*(q - f)) > 9) or any(np.hypot(*(c - q)) < 14 for q in own): continue
             walls.append([round(float(c[0]), 2), round(float(c[1]), 2), yaw, round(min(e), 2)])
     json.dump({'houses': out, 'fields': fields, 'walls': walls}, open(OUT, 'w'), separators=(',', ':')); was = len(H['buildings']); H['buildings'] = keep; js = json.dumps(H, separators=(',', ':'), ensure_ascii=False).encode(); head = raw[:4] + struct.pack('<I', len(js)) + js; head += b'\0' * ((4 - len(head) % 4) % 4); open(F, 'wb').write(gzip.compress(head + body, 9, mtime=0)); print(was, '->', len(keep), 'on the map;', len(out), 'of our own,', len(fields), 'fields,', len(walls), 'walls')
 
