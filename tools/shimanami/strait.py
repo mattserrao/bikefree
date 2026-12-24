@@ -9,6 +9,10 @@ def apply(S, api):
     M = lap(); P = S['place']
     for b in S['bridges']:
         if b.get('name', '').startswith('Kurushima'): b['anchors'][-1] = 21452
+        if b.get('style') == 'strait': b['paint'] = {'steel': '#a3b6b6', 'cable': '#d2d8d2'}      # (a shade deeper: they were lost against the bright sky)
+    S['cables'] = {**S.get('cables', {}), 'power': False}      # (the map's power line hung across the first view of the bridges)
+    for q in P:
+        if q['asset'] in ('jp_jitensha', 'jp_jitenshab'): q['roadYM'] = .035
     S['tideRace'] = {'whirls': [{'lat': q[0], 'lon': q[1], 'r': r, 'spin': sp, 'speed': v, 'k': k} for s, l, r, sp, v, k in WHIRLS for q in (M.spot(s, l),)]}
     la, lo = M.spot(19560, 250)[:2]; S['stillWater'] += [{'lat': la, 'lon': lo, 'r': 330}]
     # the ships give the whirlpool room

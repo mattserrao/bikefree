@@ -24,6 +24,8 @@ def shape(h, la, lo, N=[]):
     # the streets stand on level ground
     for a, b, sd, r0, r1 in ((25160, 27700, 0, 34, 70), (27640, 28392, 0, 30, 56), (27640, 28392, -1, 66, 110), (22640, 23480, 1, 16, 30)):
         k = S(a - 40, a, m) * S(b + 40, b, m) * S(r1, r0, r) * ((side == sd) | (sd == 0)); o += (road - .32 - o) * k
+    # two cones of the survey beside the road: a slope one can believe
+    for a, b, sd, up0, sl in ((2430, 2640, -1, .6, .30), (2690, 2880, 1, -.2, .02)): k = S(a - 40, a, m) * S(b + 40, b, m) * S(110, 70, r) * S(7, 14, r) * (side == sd); o += (np.minimum(o, road + up0 + sl * np.maximum(r - 8, 0)) - o) * k
     # the harbour basin: a quay 12.5 m off the road, then water out to the sea that is there
     a, b = QUAY; q = left & (r < 150); k = S(a - 5, a + 5, m) * S(b + 5, b - 5, m) * q * S(150, 120, r); bed = np.interp(r, [0, 13.5, 19.5, 150], [0, 0, 1, 1]); o += (np.minimum(o, (road - .32) * (1 - bed) + BED * bed) - o) * k
     # the castle: moat and island, in its own frame

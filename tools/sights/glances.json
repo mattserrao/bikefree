@@ -1123,7 +1123,7 @@
  "shimanami": [
   {
    "name": "The bridges, far",
-   "fromM": 15540,
+   "fromM": 15560,
    "toM": 15690,
    "lat": 34.122774,
    "lon": 133.0040615,
@@ -1131,7 +1131,7 @@
    "maxDeg": 30,
    "backM": 2,
    "clearM": 0,
-   "wideDeg": -10,
+   "wideDeg": -17,
    "easeM": 70
   },
   {
@@ -1177,15 +1177,15 @@
   },
   {
    "name": "Imabari Castle",
-   "fromM": 28080,
+   "fromM": 27730,
    "toM": 28290,
    "lat": 34.0632664,
    "lon": 133.0071925,
    "topM": 52,
    "maxDeg": 34,
-   "backM": 5,
+   "backM": 3,
    "clearM": 0,
-   "wideDeg": 4,
+   "wideDeg": -4,
    "easeM": 50
   }
  ],

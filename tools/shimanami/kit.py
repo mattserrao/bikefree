@@ -375,6 +375,37 @@ def sanju(far):      # a pagoda of three storeys, its ringed spire of bronze
         nw = (5.2, 4.4, .5)[i]; skirt(m, w + 4.0, w + 4.0, nw, nw, y - .15, 1.35 if i < 2 else 2.3, far, lift=.55, soffit='#8a4a38'); y += 1.2 if i < 2 else 2.0
     m.lathe(0, y, 0, [(.45, 0), (.45, .4), (.12, .5), (.09, 5.4), (.01, 6)], 8 if not far else 5, '#7f8a6a'); [m.ring(0, y + 1.1 + k * .45, 0, .42 - k * .02, .06, 12 if not far else 6, '#7f8a6a', axis=(0, 1, 0), sides=3) for k in range(8)]; return m
 
+def fruit(m, x, y, z, r, far):      # a citrus tree: a dark heart, glossy leaves turned every way, fruit
+    if far: m.ball(x, y + r * .95, z, r, '#3f6a30', 5, sy=.92); [m.ball(x + math.cos(a) * r * .85, y + r * (.8 + .3 * math.sin(a * 3)), z + math.sin(a) * r * .85, .13, '#f39422', 4) for a in (4, 4.8, 5.6)]; return
+    m.rod((x, y - .1, z), (x, y + r * .5, z), .09, .07, 5, '#6b5540'); m.ball(x, y + r * .95, z, r * .80, '#2c4d24', 7, sy=.9); n = 78
+    for i in range(n):
+        a, e = i * 2.39996, math.acos(1 - 1.7 * (i + .5) / n); d = np.array([math.sin(e) * math.cos(a), math.cos(e) * .92, math.sin(e) * math.sin(a)]); c = np.array([x, y + r * .95, z]) + d * r * m.R.uniform(.84, 1.06); u = np.cross(d, [.2, 1, .1]); u /= np.linalg.norm(u) + 1e-9; v = np.cross(u, d); w = r * .24; q = m.R.uniform(-1, 1); u, v = u * math.cos(q) + v * math.sin(q), v * math.cos(q) - u * math.sin(q)
+        m.add([c - u * w * .6, c + v * w + d * .05, c + u * w * .6, c - v * w * .6], [d + [0, .3, 0]] * 4, rgb(tint('#4b7a38', m.R.uniform(.78, 1.28))), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2], 0, .25)
+    for i in range(10): a, h = i * 2.4, m.R.uniform(.45, 1.45); s = math.sqrt(max(.05, 1 - (h - .95) ** 2)); m.ball(x + math.cos(a) * r * s * 1.0, y + r * h, z + math.sin(a) * r * s * 1.0, .085, ('#f39422', '#f7a838')[i % 2], 6)
+@thing('mikanbata', 520, 0)
+def mikanbata(far):      # 18 m of citrus terraces on a hillside: three dry-stone walls, a step of earth and a row of trees on each (front −z)
+    m = M(88); R = np.random.default_rng(14)
+    for k, z in enumerate((0, 4.6, 9.2)):
+        y = 1.15 + k * 1.5; h = y - (k * 1.5 - .4 if k else -1.6); n = 3 if k else 4
+        m.quad((-9.05, y - h, z), (-9.05, y, z + .22), (9.05, y, z + .22), (9.05, y - h, z), '#6a6458', both=True)
+        for j in range(n if not far else 2):
+            x = -9.05; hh = h / (n if not far else 2)
+            while x < 9.0:
+                w = min(R.uniform(.5, 1.05) * (1 if not far else 3), 9.05 - x); t0, t1 = j / (n if not far else 2), (j + 1) / (n if not far else 2); m.quad((x + .03, y - h + t0 * h + .02, z + .22 * t0 - .06), (x + .03, y - h + t1 * h - .02, z + .22 * t1 - .06), (x + w - .03, y - h + t1 * h - .02, z + .22 * t1 - .06), (x + w - .03, y - h + t0 * h + .02, z + .22 * t0 - .06), tint('#a89f8c', R.uniform(.82, 1.14))); x += w
+        up(m, (-9.05, y - .03, z + .15), (9.05, y - .03, z + .15), (9.05, y + .1, z + 4.7), (-9.05, y + .1, z + 4.7), '#7d8a4a', 0)
+        for s in (-1, 1): m.quad((s * 9.05, y - h, z), (s * 9.05, y, z + .2), (s * 9.05, y, z + 4.8), (s * 9.05, y - h, z + 4.8), '#8f8776', both=True)
+        for i in range(6 if not far else 5): fruit(m, -7.5 + i * (3.0 if not far else 3.75) + R.uniform(-.25, .25), y, z + 2.2 + R.uniform(-.3, .3), R.uniform(1.05, 1.35), far)
+    return m
+@thing('kidomon', 900, 0)
+def kidomon(far):      # the old town's gate over the road: heavy posts, a barred upper storey, a tiled roof, two lanterns (the way through 9.6 m wide, 5 m high)
+    m = M(89)
+    for s in (-1, 1):
+        for z in (-1.1, 1.1): m.box(s * 5.35, -.5, z, .55, 6.2, .55, WOOD)
+        m.box(s * 5.35, -.6, 0, 1.2, 1.0, 3.2, '#a39c8f'); m.box(s * 5.35, .4, 0, .2, 4.4, 1.9, '#6b4a34'); m.box(s * 7.4, -.6, 0, 3.6, 2.7, .4, '#efe8da'); m.box(s * 7.4, 2.1, 0, 3.7, .26, .95, tint(TILE, .95)); m.lathe(s * 4.3, 3.95, -1.35, [(.14, 0), (.34, .12), (.38, .5), (.34, .88), (.14, 1.0)], 12 if not far else 6, '#fff0cf', .25)
+    m.box(0, 5.1, -1.1, 11.6, .55, .5, WOOD); m.box(0, 5.1, 1.1, 11.6, .55, .5, WOOD); m.box(0, 5.65, 0, 11.2, 1.7, 2.3, '#efe8da'); n = 22 if not far else 0
+    for z in (-1.17, 1.17): m.box(0, 5.8, z, 9.6, 1.3, .06, '#3a302a'); [m.box(-4.7 + i * 9.4 / 21, 5.8, z * 1.03, .12, 1.3, .06, '#8a6a4c') for i in range(n)]
+    crown(m, 13.4, 5.2, 7.3, 2.6, far, w=10.4, lift=.35, tip=None); return m
+
 
 def main():
     from pack_kit import pack

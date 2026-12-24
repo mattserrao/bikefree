@@ -16,6 +16,9 @@ def apply(S, api):
         if k % 3 != 2: items.append({'asset': 'suiden', 'atM': s, 'side': sd, 'lat': 17.5, 'r': .5, 'foot': False})
     for k, (s, sd) in enumerate(J['fields']): items.append({'asset': ('suiden', 'hatake', 'suiden', 'hatake1')[k % 4], 'atM': s, 'side': 'left' if sd < 0 else 'right', 'lat': 17.5, 'r': .5, 'foot': False})
     for k, (x, z, yaw, y) in enumerate(J['walls']): items.append({'asset': 'niwa1' if k // 4 % 2 else 'niwa', 'atM': 0, 'side': 'right', 'lat': 0, 'r': .1, 'xz': [x, z], 'yaw': yaw, 'y': y, 'foot': False})
+    for q in S['place']:
+        if q['asset'].startswith('jp_danbata'): items.append({'asset': 'mikanbata', 'atM': q['atM'], 'side': q['side'], 'lat': 7.9, 'r': .5, 'up': 0, 'foot': False, 'y': round(float(M.y(q['atM'])) + .02, 2)})
+    S['place'] = [q for q in S['place'] if not q['asset'].startswith('jp_danbata')]
     it = lambda a, s, sd, lat, rot=0, **o: items.append({'asset': a, 'atM': s, 'side': sd, 'lat': lat, 'r': .6, 'rot': rot, **o})
     # the harbours' quays
     for s0, sd in ((9680, 'right'), (14560, 'right'), (16470, 'right'), (23300, 'left')):
