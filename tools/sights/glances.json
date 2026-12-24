@@ -145,7 +145,7 @@
    "lat": 40.786714,
    "lon": -73.964789,
    "topM": 26,
-   "maxDeg": 40,
+   "maxDeg": 32,
    "backM": 4,
    "wideDeg": 2,
    "easeM": 64

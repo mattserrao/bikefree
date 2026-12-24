@@ -48,4 +48,4 @@ def apply(S, api):
     # a few trees each on slopes that lay bare
     S['treeRows'] += [loose(4870, 4960, 22, 44, 17, ('linden0', 'sugar0', 'hickory0'), 'right'), loose(9395, 9500, 24, 60, 17, ('elm0', 'sugar0', 'redoak0'), 'left')]
     S['treeTileM'] = 1024; S['parkGrounds'].update(tileM=768)      # (large pieces: half the draws)
-    S['suite']['trees'].update(willow0='willow', willow1='willow', bald0='cypress', bald1='cypress', northoak0='predoak', northoak1='predoak', hickory0='hickory', hickory1='hickory', beech0='beech', beech1='beech', cherry0='pscarlet', cherry1='pscarlet', linden0='pginkgo', linden1='pginkgo')      # (what the version for phones grows; the engine's own: js/engine/park-trees.js)
+    S['suite']['trees'].update(willow0='willow', willow1='willow', bald0='predoak', bald1='predoak', northoak0='predoak', northoak1='predoak', hickory0='pelm', hickory1='pelm', beech0='psugar', beech1='psugar', cherry0='pscarlet', cherry1='pscarlet', linden0='pginkgo', linden1='pginkgo')      # (what the version for phones grows; the engine's own: js/engine/park-trees.js)
