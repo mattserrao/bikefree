@@ -45,7 +45,7 @@ def block(m, x, y, z, w, h, d, yaw=0, seed=0, dirt=1.0):      # one cut block: w
     for a, b, k in bands:
         if b - a < .004: continue
         c = rgb(CLAY) * R.uniform(.9, 1.1) if k else rgb(SALT if R.random() > .35 else SALT2) * R.uniform(.92, 1.0); c = c * (1 - .10 * dirt * (a < .05))
-        for (p, q) in (((-W, -D), (W, -D)), ((W, -D), (W, D)), ((W, D), (-W, D)), ((-W, D), (-W, -D))): m.quad(T(p[0], a, p[1]), T(q[0], a, q[1]), T(q[0], b, q[1]), T(p[0], b, p[1]), c) if False else m.quad(T(q[0], a, q[1]), T(p[0], a, p[1]), T(p[0], b, p[1]), T(q[0], b, q[1]), c)
+        for (p, q) in (((-W, -D), (W, -D)), ((W, -D), (W, D)), ((W, D), (-W, D)), ((-W, D), (-W, -D))): m.quad(T(q[0], a, q[1]), T(p[0], a, p[1]), T(p[0], b, p[1]), T(q[0], b, q[1]), c)
     m.quad(T(-W, h, -D), T(-W, h, D), T(W, h, D), T(W, h, -D), rgb(SALT) * R.uniform(.96, 1.0))
 
 
@@ -111,26 +111,28 @@ def escombro(m):      # crust pushed up and broken where two sheets met: slabs l
     for i in range((26, 14, 7)[m.l]): x = -7 + 14 * (i + .5) / (26, 14, 7)[m.l]; h = (.18 + .42 * math.exp(-(x / 3.6) ** 2)) * R.uniform(.6, 1.1); w = R.uniform(.4, .95); t = R.uniform(.5, 1.1); q = R.choice((-1, 1)); y = R.uniform(-.5, .5); z = .35 * math.sin(x * .8); c, s = math.cos(y), math.sin(y); T = lambda a, b, d: (x + a * c + d * s, b, z - a * s + d * c); d = h / math.tan(t) * q; col = rgb(SALT) * R.uniform(.92, 1); m.quad(T(-w / 2, -.04, 0), T(w / 2, -.04, 0), T(w / 2 * .8, h, d), T(-w / 2 * .85, h, d), col, both=True); m.quad(T(-w / 2, -.04, .1 * q), T(w / 2, -.04, .1 * q), T(w / 2 * .8, h - .03, d + .1 * q), T(-w / 2 * .85, h - .03, d + .1 * q), col * .95, both=True); m.quad(T(-w / 2 * .85, h, d), T(w / 2 * .8, h, d), T(w / 2 * .8, h - .03, d + .1 * q), T(-w / 2 * .85, h - .03, d + .1 * q), rgb(SALT), both=True)
 
 
-def quinua(m):      # a strip of royal quinoa, ripe: rows of plumes from straw to crimson, stone heaps at its corners. 22 by 9 m
-    R = np.random.default_rng(31); rows, step = ((11, .52), (7, .95), (4, 2.4))[m.l]; cols = ('#c4532f', '#d98a35', '#a8324a', '#d8b25a', '#b9472c', '#cf6f4a')
+def quinua(m):      # a strip of royal quinoa, ripe: stalks with ragged plumes from straw to dark red, in drilled rows with gaps. 22 by 9 m
+    R = np.random.default_rng(31); rows, step = ((13, .40), (8, .8), (4, 2.2))[m.l]; cols = ('#9c4a34', '#b8763c', '#7f3340', '#bfa05c', '#a65a38', '#c48a52')
     for r in range(rows):
         z = -4.3 + 8.6 * r / (rows - 1); x = -11.0
         while x < 11:
-            h = R.uniform(.85, 1.35); w = R.uniform(.17, .27) * (1, 1.7, 3.6)[m.l]; c = rgb(cols[int(R.integers(0, 6))]) * R.uniform(.85, 1.1); a = R.uniform(0, 3.14); px, pz = x + R.uniform(-.12, .12), z + R.uniform(-.16, .16)
-            for k in range(2 if m.l < 2 else 1):
-                t = a + k * 1.57; u = (math.cos(t) * w, math.sin(t) * w); m.quad((px - u[0] * .5, .0, pz - u[1] * .5), (px + u[0] * .5, .0, pz + u[1] * .5), (px + u[0], h * .55, pz + u[1]), (px - u[0], h * .55, pz - u[1]), rgb('#8f8a48') * R.uniform(.85, 1.1), both=True); m.quad((px - u[0], h * .5, pz - u[1]), (px + u[0], h * .5, pz + u[1]), (px + u[0] * .25, h * 1.12, pz + u[1] * .25), (px - u[0] * .25, h * 1.12, pz - u[1] * .25), c, both=True)
-            x += step * R.uniform(.8, 1.25)
+            h = R.uniform(.7, 1.3); k0 = (1, 1.8, 3.8)[m.l]; c = rgb(cols[int(np.clip(R.normal(2.5 + 1.6 * math.sin(x * .5 + r * .3), 1.1), 0, 5))]) * R.uniform(.75, 1.1); px, pz = x + R.uniform(-.14, .14), z + R.uniform(-.2, .2); lx, lz = R.uniform(-.16, .16), R.uniform(-.12, .12)
+            for k in range((3, 2, 1)[m.l]):
+                t = R.uniform(0, 3.14); w = R.uniform(.07, .13) * k0; u = (math.cos(t) * w, math.sin(t) * w); y0, y1 = h * R.uniform(.34, .5), h * R.uniform(.85, 1.15); ox, oz = lx * k + R.uniform(-.09, .09), lz * k + R.uniform(-.09, .09)
+                m.quad((px - u[0] * .3, 0, pz - u[1] * .3), (px + u[0] * .3, 0, pz + u[1] * .3), (px + ox + u[0] * .6, y0 + .1, pz + oz + u[1] * .6), (px + ox - u[0] * .6, y0 + .1, pz + oz - u[1] * .6), rgb('#8c8250') * R.uniform(.75, 1.05), both=True)
+                m.quad((px + ox - u[0], y0, pz + oz - u[1]), (px + ox + u[0] * .8, y0 + .05, pz + oz + u[1] * .8), (px + ox + lx + u[0] * .45, y1, pz + oz + lz + u[1] * .45), (px + ox + lx - u[0] * .3, y1 - .06, pz + oz + lz - u[1] * .3), c * R.uniform(.85, 1.12), both=True)
+            x += step * R.uniform(.7, 1.3) + (R.random() < .03) * .8
 
 
 def charco(m):      # a salt pond on the plain: a white crust round a skin of brine, pink where the algae live
     n = (40, 24, 14)[m.l]; a = np.random.default_rng(17).random(4) * 6.283; k = lambda t: 1 + .20 * math.sin(2 * t + a[0]) + .10 * math.sin(3 * t + a[1]) + .05 * math.sin(7 * t + a[2])
-    rows = ((.02, .16, '#7fb4c4'), (.35, .16, '#86b9c6'), (.62, .162, '#c3b6bd'), (.76, .164, '#e0a8a4'), (.82, .19, '#f3e2da'), (.90, .24, SALT), (1.02, .20, SALT), (1.18, .10, '#e6dac6'), (1.36, -.12, '#cdb898'))
+    rows = ((.02, .16, '#8fb0b6'), (.35, .16, '#9ab7ba'), (.62, .162, '#c4bcb8'), (.76, .164, '#d6b9ae'), (.82, .19, '#ece2d8'), (.90, .24, SALT), (1.02, .20, SALT), (1.18, .10, '#e6dac6'), (1.36, -.12, '#cdb898'))
     sheet(m, [[(math.cos(t) * 15 * q * k(t), y, math.sin(t) * 6.6 * q * k(t)) for t in (i / n * 6.28318 for i in range(n))] for q, y, _ in rows], [[rgb(c)] * n for _, _, c in rows])
 
 
 def ruina(m):      # a herder's house given up: thick adobe walls, no roof, a gable with its window full of sky, a low wall round the yard
-    A, B = '#b08a64', '#a07c58'; m.wall((-4, -2.6), (4, -2.6), -.6, 2.5, A, .5, [(1.1, 2.0, 0, 1.9, 0)], .10, 1); m.wall((-4, 2.6), (4, 2.6), -.6, 2.1, B, .5, [(-2.4, -1.6, .9, 1.7, 0) if False else (5.2, 6.1, .9, 1.7, 0)], .10, 2)
-    for x in (-4, 4): m.wall((x, -2.6), (x, 2.6), -.6, 2.6, A, .5, [(2.1, 2.9, 1.0, 1.8, 0)], .10, 3)
+    A, B = '#9c8068', '#8e735c'; m.wall((-4, -2.6), (4, -2.6), -.6, 2.5, A, .5, [(1.1, 2.0, 0, 1.9, 0)], .035, 1); m.wall((-4, 2.6), (4, 2.6), -.6, 2.1, B, .5, [(5.2, 6.1, .9, 1.7, 0)], .035, 2)
+    for x in (-4, 4): m.wall((x, -2.6), (x, 2.6), -.6, 2.6, A, .5, [(2.1, 2.9, 1.0, 1.8, 0)], .035, 3)
     for i, (w, y) in enumerate(((4.4, 2.6), (3.1, 3.0), (1.8, 3.4), (.8, 3.75))): m.box(4, y - .02, 0, .5, .42, w, rgb(A) * (1 - .03 * i))
     R = np.random.default_rng(4)
     for i in range((46, 26, 10)[m.l]): t = i / (46, 26, 10)[m.l]; x, z = (-10 + 20 * t, 7.5 + .5 * math.sin(t * 9)) if t < .62 else (-10 + 20 * .62 + (t - .62) * 16, 7.4 - (t - .62) * 20); m.box(x, -.3, z, R.uniform(.45, .8) * (1, 1.6, 3)[m.l], R.uniform(.75, 1.15), R.uniform(.4, .6), rgb('#8f7a64') * R.uniform(.8, 1.12), R.uniform(-.4, .4))
@@ -148,7 +150,22 @@ def molino(m):      # a wind pump by its trough
 KIT = {'uy_quinua': quinua, 'uy_charco': charco, 'uy_ruina': ruina, 'uy_molino': molino, 'uy_conosa': cones(3, [(x, z) for x in (-9, -3, 3, 9) for z in (0, 5.6, 11.2)]), 'uy_conosb': cones(7, [(x + (1.5 if z > 3 else 0), z) for x in (-8, -2.4, 3.2, 8.8) for z in (0, 6.2)]), 'uy_bloques': bloques, 'uy_corte': cantera, 'uy_letras': letras, 'uy_ojo': ojo, 'uy_escalera': escalera, 'uy_hito': hito, 'uy_escombro': escombro}
 
 
+def split_hut():
+    """The keeper's hut stood in the island's own model and wore its rock like a skin: it becomes a model of its own, an_cabana, set at the same place (once; run again after tools/blender/andes/salar.py)."""
+    import base64
+    f = os.path.join(ROOT, 'models/andes/salar.json'); D = json.load(open(f)); A = D['assets']
+    if 'an_cabana' in A: return
+    for l in ('', '-lod1', '-lod2'):
+        a = A['an_isla' + l]; n = a['triangles']; P = np.frombuffer(base64.b64decode(a['position']), np.int16).reshape(n, 3, 3) / D['positionScale']; lo, hi = P.min(1), P.max(1); q = (lo[:, 0] > 5.2) & (hi[:, 0] < 12.8) & (lo[:, 2] > -36.2) & (hi[:, 2] < -30.4); hut, isle = {}, {}
+        for k, v in a.items():
+            if isinstance(v, str): b = np.frombuffer(base64.b64decode(v), np.uint8).reshape(n, -1); hut[k] = base64.b64encode(b[q].tobytes()).decode(); isle[k] = base64.b64encode(b[~q].tobytes()).decode()
+            else: hut[k], isle[k] = int(q.sum()), int((~q).sum())
+        A['an_isla' + l], A['an_cabana' + l] = isle, hut
+    json.dump(D, open(f, 'w'), separators=(',', ':')); print('an_cabana', A['an_cabana']['triangles'])
+
+
 def main():
+    split_hut()
     A = {}
     for n, f in KIT.items():
         T = []

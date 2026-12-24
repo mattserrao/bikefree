@@ -94,9 +94,9 @@ export function buildRidges(ci, cj, { track = [], fine = true, ox = 0, oz = 0, d
     pts.forEach(([x, y, d], k) => {
       const [X, Z] = toGround(x, y), h = saltH(X, Z, far ? 9 : td(X, Z)), wob = saltNoise(X * 4.6 + side, Z * 4.6);   // (lumps run on from point to point: drawn at random they made a saw's edge)
       for (let r = 0; r < rings.length; r++) {
-        const rnd = r ? wob[r % 2] : .5, f = Math.min(.55, rings[r][0] * (.5 + 1.1 * rnd) / PLATE_M / Math.max(.12, d));
+        const rnd = r ? wob[r % 2] : .5, f = Math.min(.55, rings[r][0] * (.72 + .56 * rnd) / PLATE_M / Math.max(.12, d));
         const gX = r ? X + (gx - X) * f : X, gZ = r ? Z + (gz - Z) * f : Z;
-        pos.push(gX - ox, r === rings.length - 1 ? -.004 : h * rings[r][1] * (r ? .5 + rnd : 1), gZ - oz);
+        pos.push(gX - ox, r === rings.length - 1 ? -.004 : h * rings[r][1] * (r ? .78 + .44 * rnd : 1), gZ - oz);
       }
     });
     const R = rings.length;
