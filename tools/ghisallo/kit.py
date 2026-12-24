@@ -25,6 +25,21 @@ def stones(m, x0, x1, y0, y1, z, seed, h=.24, w=.44, depth=.05, back=False, tone
             x = e
 
 
+
+def rubble(m, x0, x1, y0, y1, z, seed, far, back):
+    """Dry stone as a farmer lays it: courses of unequal height that wander, stones of every length with skewed corners."""
+    R = np.random.default_rng(seed); s = 1 if back else -1; k = 1 if not far else 1.9; ys = [y0]
+    while ys[-1] < y1 - .06: ys.append(min(y1, ys[-1] + R.uniform(.12, .27) * k))
+    q = ((x1, y0, z), (x0, y0, z), (x0, y1, z), (x1, y1, z)); m.quad(*(q if not back else (q[1], q[0], q[3], q[2])), '#4a463c'); n = 9; wob = [[0] * (n + 1)] + [[R.uniform(-.03, .03) * (0 < i < n) for i in range(n + 1)] for _ in ys[1:-1]] + [[0] * (n + 1)]; Y = lambda r, x: ys[r] + float(np.interp((x - x0) / (x1 - x0) * n, range(n + 1), wob[r]))
+    for r in range(len(ys) - 1):
+        x = x0
+        while x < x1 - .02:
+            e = min(x1, x + R.uniform(.16, .52) * k); e = x1 if x1 - e < .12 else e; j = lambda: R.uniform(.004, .028); a = [(x + j(), Y(r, x) + j()), (e - j(), Y(r, e) + j()), (e - j(), Y(r + 1, e) - j()), (x + j(), Y(r + 1, x) - j())]; d = R.uniform(.02, .07); c = rgb(STONE[R.integers(6)]) * R.uniform(.72, 1.08); c = c + (rgb(MOSS) - c) * (.35 * R.random() ** 3); mx, my = np.mean(a, 0)
+            f = [(mx + (u - mx) * .86, my + (v - my) * .80, z + s * d) for u, v in a]; o = [(u, v, z) for u, v in a]; f, o = (f, o) if back else (f[::-1], o[::-1]); m.quad(*f, c)
+            for i in range(4): m.quad(o[i], o[(i + 1) % 4], f[(i + 1) % 4], f[i], c * (.74 if i in (0, 2) else .88))
+            x = e
+
+
 def hump(m, x0, x1, y, rz, ry, nx, seed, cols, low=0.):      # a clipped or shaggy green top along x: a half round, lumpy
     R = np.random.default_rng(seed); k = 7; J = R.uniform(.82, 1.16, (nx + 1, k)); J[0], J[-1] = 1, 1; P = [[(x0 + (x1 - x0) * i / nx, y + max(low, math.sin(math.pi * j / (k - 1)) * ry * J[i, j]), -math.cos(math.pi * j / (k - 1)) * rz * J[i, j]) for j in range(k)] for i in range(nx + 1)]
     for i in range(nx):
@@ -32,16 +47,16 @@ def hump(m, x0, x1, y, rz, ry, nx, seed, cols, low=0.):      # a clipped or shag
 
 
 def muretto(far):      # 3 m of dry-stone wall, .95 high
-    m = M(5); L, H, W = 1.51, .95, .26
-    if far == 2: m.box(0, -2.2, 0, 3.02, H + 2.2, .5, '#978e7c'); return m
-    for back in (False, True): m.box(0, -2.2, 0, 2 * L, 2.0, 2 * W, '#7d7566'); stones(m, -L, L, -.3, H - .14, W if back else -W, 3 + back, h=.26 if not far else .5, w=.46 if not far else .9, back=back, moss=.45)
+    m = M(5); L, H, W = 1.56, .95, .26
+    if far == 2: m.box(0, -2.2, 0, 2 * L, H + 2.2, .5, '#857d6c'); return m
+    for back in (False, True): m.box(0, -2.2, 0, 2 * L, 2.0, 2 * W, '#7d7566'); rubble(m, -L, L, -.3, H - .13, W if back else -W, 3 + back, far, back)
     R = np.random.default_rng(8); x = -L
     while x < L - .01: e = min(L, x + R.uniform(.38, .62) * (1 + far)); e = L if L - e < .2 else e; m.box((x + e) / 2, H - .15, 0, e - x - .015, .15 + R.uniform(-.05, .05), .60, hexed((rgb(STONE[R.integers(6)]) * .62 + rgb(MOSS) * .22) * R.uniform(.82, 1.08))); x = e
     return m
 
 
 def giardino(far, green=True):      # 3 m of a villa's garden wall: a stone foot, old ochre plaster, tiles on top, the garden looking over it
-    m = M(6); L, H, W = 1.51, 1.85, .2; P = ['#d9b67c', '#d3ad72', '#deC08a'.lower()]
+    m = M(6); L, H, W = 1.56, 1.85, .2; P = ['#d6b37a', '#d4b077', '#d7b57d']
     for s in (-1, 1):
         for i in range(3 if far < 2 else 1):
             n = 3 if far < 2 else 1; a, b = -L + 2 * L * i / n, -L + 2 * L * (i + 1) / n; q = ((b, .5, s * W), (a, .5, s * W), (a, H, s * W), (b, H, s * W)); q = q if s < 0 else (q[1], q[0], q[3], q[2]); m.quad(*q, rgb(P[i]) * (1 if s < 0 else .9))
@@ -56,12 +71,12 @@ def giardino(far, green=True):      # 3 m of a villa's garden wall: a stone foot
 
 
 def siepe(far):      # 3 m of clipped hedge
-    m = M(9); L = 1.51; n = (9, 5, 1)[far]; R = np.random.default_rng(4); H = 1.35; W = .42; ys = [-1.4, .35, .85, 1.2, H] if far < 2 else [-1.4, H]; J = R.uniform(-.05, .05, (n + 1, len(ys))); J[0], J[-1] = 0, 0
+    m = M(9); L = 1.56; n = (9, 5, 1)[far]; R = np.random.default_rng(4); H = 1.35; W = .42; ys = [-1.4, .35, .85, 1.2, H] if far < 2 else [-1.4, H]; J = R.uniform(-.05, .05, (n + 1, len(ys))); J[0], J[-1] = 0, 0
     for s in (-1, 1):
         for i in range(n):
             for j in range(len(ys) - 1):
-                x = lambda k: -L + 2 * L * k / n; z = lambda k, l: s * (W + J[k, l] - (.10 if l == len(ys) - 1 else 0)); q = [(x(i + 1), ys[j], z(i + 1, j)), (x(i), ys[j], z(i, j)), (x(i), ys[j + 1], z(i, j + 1)), (x(i + 1), ys[j + 1], z(i + 1, j + 1))]; q = q if s < 0 else [q[1], q[0], q[3], q[2]]; m.quad(*q, rgb(LEAF[R.integers(4)]) * R.uniform(.78, 1.05) * (.62 + .4 * j / max(1, len(ys) - 1)))
-    for i in range(n): a, b = -L + 2 * L * i / n, -L + 2 * L * (i + 1) / n; m.quad((b, H, -W + .1), (a, H, -W + .1), (a, H, W - .1), (b, H, W - .1), rgb(LEAF[i % 4]) * 1.18)
+                x = lambda k: -L + 2 * L * k / n; z = lambda k, l: s * (W + J[k, l] - (.10 if l == len(ys) - 1 else 0)); q = [(x(i + 1), ys[j], z(i + 1, j)), (x(i), ys[j], z(i, j)), (x(i), ys[j + 1], z(i, j + 1)), (x(i + 1), ys[j + 1], z(i + 1, j + 1))]; q = q if s < 0 else [q[1], q[0], q[3], q[2]]; m.quad(*q, rgb('#4d5f2e') * R.uniform(.92, 1.06) * (.66 + .4 * j / max(1, len(ys) - 1)))
+    for i in range(n): a, b = -L + 2 * L * i / n, -L + 2 * L * (i + 1) / n; m.quad((b, H, -W + .1), (a, H, -W + .1), (a, H, W - .1), (b, H, W - .1), rgb('#5d6f36') * 1.1)
     return m
 
 
