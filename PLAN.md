@@ -4149,6 +4149,21 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.72.0 — Chicamocha, the Pittsburgh treatment (branch `treat-chicamocha-test`, 24 Dec)
+- **The ride:** the canyon larger than life: deep, sharp red beds of rock, a green river with rafts, seen from the bridge, the gorge, the rim and the great canyon (km 16.7–17.3), in low late-afternoon light. Pillars, goats, a hermitage, a rock gate and a look-out with letters at km 7–15; condors and paragliders at km 17–19; the cable car ahead at km 5.2; farms on the plateau; daily life in Pescadero and Aratoca; the church at the finish.
+- **Faults gone:** 308 map houses that hung on steep ground, bare walls at the ends of the streets, empty paving in the old street, poles and lamps in front of the views.
+- **How:** `tools/chicamocha/` (ground, canyon, climb, towns, kit; called by `chicamocha()` in `tools/colombia_scenes.py`), models `models/chicamocha/canyon.json`, the river's line `tools/sources/chicamocha-river.json`.
+- **New, off unless asked:** `gorgeRiver`, `glances[].liftM` and `downDeg`, `cables.cabinK`, `strata.scree` in `js/engine/routes.js`.
+- **Left:** no side road leads anywhere; km 20–25 is plain between the farms; four of 13 measured places at 310–358 draws with shadows (limit 300); phones show a double yellow line; frame rate, motion and a real phone not checked. Review 16/30 before its fixes, self-scored 23/30 after.
+
+## v1.71.0 — KM18, the Pittsburgh treatment (branch `treat-km18-test`, 24 Dec)
+- **The ride:** the barrio in thin morning fog, out into the sun at the lookout (km 6.4), where the camera climbs to show the city under a sea of cloud. Neighbours, stalls, dominoes and music in the three barrio streets, a painted wall, kites past the school, a guadua tunnel (km 13.0), an orchid seller, a chiva, a sloth and hummingbirds. Distance, climb, segments, the street houses and the yellow footbridge finish are unchanged.
+- **Faults gone:** gates, walls and little houses pinned to rock banks; crumpled aprons; loose slabs; boards that showed their backs; the empty crowd stretches of San Ignacio and El Saladito; a hard gravel and concrete edge along the road.
+- **How:** `tools/km18/` (called by `tools/km18_scene.py`), models `models/km18/valle.json`, ground `tools/km18/land.py`. `tools/picodeaguila_scene.py` reads KM18's former scene from `tools/sources/km18-base.json`.
+- **New, off unless asked:** `streetPeople` without an avenue and with `spots` (`walk-profile.js`), `murals`, `kites`, `andenes.apronFlat`, `homes.yardFlat`, `poles.gaps`, `glances[].riseM`; in `js/engine/routes.js` `road.grassy` (grass up to the asphalt) and three ways to draw less: `cardsM` (tree cards by the square), `pieces` (fuller pieces of buildings), `shade` (no shadow work nobody sees). On KM18 the heaviest place fell from about 415 to 308 draws.
+- **Changed for every route:** `tools/settle.py` skips models without a place instead of stopping.
+- **Left:** San Ignacio's crowd takes about 3.0 M triangles in the heaviest frames (limit 2.7 M); frame rate, motion and a real phone not checked. Review 21/30 before its fixes, self-scored 25/30 after them.
+
 ## v1.70.0 — Salar de Uyuni, the Pittsburgh treatment (branch `treat-uyuni-test`, 24 Dec)
 One session, one review agent. Scripts: `tools/uyuni/` (ground, plain, flat, kit), models `models/uyuni/`.
 - [x] Six-sided salt plates with raised rims, polished wheel tracks in place of the gravel road (`js/engine/salt-pan.js`, `salt-ground.js`); plates also larger and more even in the version phones use
