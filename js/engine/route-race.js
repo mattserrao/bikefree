@@ -20,6 +20,7 @@ export function routeRace(world, scene) {
   const G = 24, grid = new Map(); for (const b of [...(T.footprintPlan?.buildings || []), ...snow]) { const r = b.r || 8; for (let i = Math.floor((b.x - r) / G); i <= Math.floor((b.x + r) / G); i++) for (let j = Math.floor((b.z - r) / G); j <= Math.floor((b.z + r) / G); j++) { const k = `${i},${j}`; (grid.get(k) || grid.set(k, []).get(k)).push(b); } }
   const inPoly = (b, x, z) => { const P = b.pts || b.points || b.poly || b.ring; if (!P?.length) return Math.hypot(b.x - x, b.z - z) < (b.r || 8) * .7; let o = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = Array.isArray(P[i]) ? P[i] : [P[i].x, P[i].z], [xj, zj] = Array.isArray(P[j]) ? P[j] : [P[j].x, P[j].z]; if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) o = !o; } return o; };
   const housed = (x, z) => (grid.get(`${Math.floor(x / G)},${Math.floor(z / G)}`) || []).some((b) => inPoly(b, x, z));
+  // (a route with `settle` in routes.js: within 130 m the spectators stand on the ground as it is drawn, not on the reckoned bank of the road [ventoux treatment, 24 Dec 2026])
   // people stand on what is laid beside the road (a city's pavement, a park drive's bank), else on the land
   /** (a steep bank as the ground draws it: points 2 m apart, straight between) */
   const drawn = (x, z) => { const i = Math.floor(x / 2) * 2, j = Math.floor(z / 2) * 2, u = (x - i) / 2, v = (z - j) / 2, h = (a, c) => T.heightAt(i + a, j + c); return (h(0, 0) * (1 - u) + h(2, 0) * u) * (1 - v) + (h(0, 2) * (1 - u) + h(2, 2) * u) * v; };
@@ -44,5 +45,5 @@ export function routeRace(world, scene) {
   const near = (x, z) => { const q = index.nearest(x, z, 12); return q && q.d < 3.7; };
   // (on a bank: where the pavement or the ground lies once it is drawn there, so nobody stands in it to the knees)
   const stand = C.bankM ? (e) => T.oldTown?.topAt(e.s, e.d) ?? (world.land.has(e.x, e.z) ? world.land.linAt(e.x, e.z) + (Math.abs(e.d) < 6 ? .04 : 0) : null) : null;
-  return makeRace(land, { total, place, stand, bankM: C.bankM, free: (x, z) => !housed(x, z) && !near(x, z) }, { zones, gantries, kom, km, boards, flag, words, paint, poles: poles.filter(([s, d]) => clear(s, d, .6)), feathers, tents, shirts: C.fanShirts, look: lookOf(country), winter: C.winter, real: C.winter && scene.streetPeople?.smooth ? { ...scene.streetPeople.look } : null });
+  return makeRace(land, { total, place, stand, bankM: C.bankM, free: (x, z) => !housed(x, z) && !near(x, z), drawn: world.own.settle ? (x, z) => (world.land.has(x, z) && T.avenue?.groundAt(x, z) == null && !world.land.kerb(x, z) ? world.land.heightAt(x, z) : null) : null }, { zones, gantries, kom, km, boards, flag, words, paint, poles: poles.filter(([s, d]) => clear(s, d, .6)), feathers, tents, shirts: C.fanShirts, look: lookOf(country), winter: C.winter, real: C.winter && scene.streetPeople?.smooth ? { ...scene.streetPeople.look } : null });
 }
