@@ -3,18 +3,35 @@ from shimanami import CASTLE, QUAY, frame, lap
 from shimanami.road import ROWS, at, kerb, walk
 
 REGION = {'kit': 'ky', 'walls': ['#efe9dc', '#e6ddca', '#d9cbb0', '#f1ece2', '#cbb894', '#e9e1d0', '#ddd2bd'], 'trims': [['#22355a', '#c9402e'], ['#2f4f42', '#d9632e'], ['#6b2f26', '#c9402e'], ['#22355a', '#e0d8c6'], ['#8a5a2e', '#22355a'], ['#2f5f7a', '#e2882a']], 'under': {'color': '#9a7a58', 'surface': 8}, 'wear': .05, 'walkM': 2.2}
-MIX = [['omise', 'machiya', 'kura', 'machiya', 'kissa', 'ochaya', 'omise'], ['machiya', 'omise', 'hei', 'kura', 'omise', 'machiya', 'kissa'], ['kura', 'machiya', 'omise', 'ochaya', 'machiya', 'kissa', 'kura', 'omise']]
+MIX = [['omise', 'machiya', 'kura', 'ochaya'], ['machiya', 'omise', 'kissa', 'ochaya'], ['kura', 'machiya', 'omise', 'ochaya', 'kissa']]
+
+# one side only, behind the avenue's own pavement: from, to, side, kerb, pavement
+ONE = [(25992, 26200, 'right', 3.6, 2.6), (27706, 27774, 'left', 4.2, 7.6), (27806, 28030, 'left', 4.2, 7.6), (27706, 27864, 'right', 4.2, 4.0), (27896, 27976, 'right', 4.2, 4.0), (28070, 28092, 'left', 4.2, 7.6), (28128, 28314, 'left', 4.2, 7.6), (28346, 28386, 'left', 4.2, 7.6)]
 
 
 def apply(S, api):
     M = lap(); END = api['END']
     for k in ('buildings', 'farCity'): S.pop(k, None)
     S['oldTown'] = {'kit': ['models/town/town-ky.json', 'models/town/town-things.json'], **{k: v for k, v in REGION.items() if k in ('walls', 'trims', 'under', 'wear')}, 'seed': 81, 'busy': [], 'bounce': {'color': '#e6d6c0', 'k': .3},
-                    'stretches': [{'fromM': a, 'toM': b, 'roadM': 3.5, 'walkM': REGION['walkM'], 'slabs': False, 'houses': MIX[i % 3]} for i, (a, b) in enumerate(ROWS)]}
+                    'stretches': [{'fromM': a, 'toM': b, 'roadM': 3.5, 'walkM': REGION['walkM'], 'slabs': False, 'houses': MIX[i % 3]} for i, (a, b) in enumerate(ROWS)] +
+                                 [{'fromM': a, 'toM': b, 'sides': [sd], 'pave': False, 'roadM': k, 'walkM': w, 'slabs': False, 'houses': MIX[i % 3]} for i, (a, b, sd, k, w) in enumerate(ONE)]}
     fill = lambda a, b, sd, lat, kind='kominka', w=(9, 7, 11, 8, 10): {'fromM': a, 'toM': b, 'side': sd, 'lat': lat, 'kind': kind, 'widths': list(w)}
     S['cityBlocks'] = {'seat': True, 'dusk': .12, 'streetLight': 0, 'reliefM': 34, 'chunkM': 420, 'reachM': 900, 'sky': {'top': '#4f8fd6', 'horizon': '#dfe9ee'}, 'otherwise': 'koto', 'keepStreets': True,
                        'zones': [{'fromM': 25160, 'toM': END + 1, 'kind': 'koto', 'minM': 5.2, 'maxM': 10.5}], 'split': [{'fromM': 25160, 'toM': END, 'widthM': 15}], 'leave': {'underM2': 1000000, 'outside': [[25160, END + 1]]},
-                       'infill': [fill(25985, 26208, 'right', 6.6), fill(27705, 27785, 'left', 10.2), fill(27798, 28036, 'left', 10.2), fill(27705, 27872, 'right', 10.2), fill(27890, 27985, 'right', 10.2), fill(28066, 28104, 'left', 11), fill(28118, 28324, 'left', 11), fill(28338, 28386, 'left', 11)], 'areas': [], 'sights': []}
+                       'infill': [], 'areas': [], 'sights': []}
+    # a corner house closes each end of a row: dressed on the side street too
+    items = S['street']['items']
+    for i, (a, b) in enumerate(ROWS):
+        for sd in ('left', 'right'):
+            for j, s in enumerate((a - 2.35, b - .7)): items.append({'asset': f'kadoya{(i + j + (sd == "left")) % 3}', 'atM': round(s, 1), 'side': sd, 'lat': 5.45, 'r': .5, 'foot': False})
+    for i, (a, b, sd, k, w) in enumerate(ONE):
+        for j, s in enumerate((a - 2.35, b - .7)): s < 28384 and items.append({'asset': f'kadoya{(i + j) % 3}', 'atM': round(s, 1), 'side': sd, 'lat': round(k + w - .25, 2), 'r': .5, 'foot': False})
+    # low wooden houses near the road, today's blocks behind them
+    for a in range(25160, 28392, 150):
+        b = min(a + 150, 28391); S['cityBlocks']['areas'].append({'kind': 'kominka', 'maxM': 7.5, 'pts': [list(M.spot(s, l))[:2] for s, l in ((a, -46), (b, -46), (b, 46), (a, 46))]})
+    # the street of temples: walls, their roofs and cherries behind
+    wall = lambda a, b, sd, holes=(): [items.append({'asset': 'dobei', 'atM': round(s, 1), 'side': sd, 'lat': 6.5, 'r': .5, 'foot': False}) for k in range(int((b - a) / 4)) for s in (a + 2 + 4 * k,) if not any(abs(s - h) < 15 for h in holes)]
+    T = [(q['atM'], q['side']) for q in S['place'] if q['asset'] == 'jp_tera' and abs(q['lateralM']) < 20]; wall(26919, 27131, 'left', [m for m, sd in T if sd == 'left']); wall(26919, 27131, 'right', [m for m, sd in T if sd == 'right'])
     # nothing of the map on the castle's island, its moat and the promenade, nor in the basin
-    P, d, r = frame(); C = CASTLE; w = C['moat'] + 14; S['cityBlocks']['areas'].append({'drop': True, 'pts': [list(M.ll(*P(a, v)))[:2] for a, v in ((C['a'] - w, 2), (C['b'] + 260, 2), (C['b'] + 260, C['back'] + w), (C['a'] - w, C['back'] + w))]})
-    S['cityBlocks']['areas'].append({'drop': True, 'pts': [list(M.spot(s, l))[:2] for s, l in ((QUAY[0] - 8, -9), (QUAY[1] + 8, -9), (QUAY[1] + 8, -160), (QUAY[0] - 8, -160))]})
+    P, d, r = frame(); C = CASTLE; w = C['moat'] + 14; S['cityBlocks']['areas'].insert(0, {'drop': True, 'pts': [list(M.ll(*P(a, v)))[:2] for a, v in ((C['a'] - w, 2), (C['b'] + 260, 2), (C['b'] + 260, C['back'] + w), (C['a'] - w, C['back'] + w))]})
+    S['cityBlocks']['areas'].insert(0, {'drop': True, 'pts': [list(M.spot(s, l))[:2] for s, l in ((QUAY[0] - 8, -9), (QUAY[1] + 8, -9), (QUAY[1] + 8, -160), (QUAY[0] - 8, -160))]})

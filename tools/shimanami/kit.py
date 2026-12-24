@@ -65,14 +65,15 @@ def hall(m, W, D, y, h, far, step=3.1, wh=1.7):      # a storey: plaster, a band
     m.box(0, y, 0, W, h, D, PLASTER); m.box(0, y + h * .86, 0, W + .16, .22, D + .16, tint(PLASTER, .8)); m.box(0, y, 0, W + .2, .35, D + .2, tint(PLASTER, .78)); windows(m, W, D, y + h * .34, min(wh, h * .42), far, step)
 
 
-def crown(m, W, D, y, rise, far, w=None):      # the top roof: hipped below, a gable to each end above
-    w = w or W * .62; d = D * .46; skirt(m, W, D, w, d, y, rise * .42, far, lift=1.0); y1, R = y + rise * .42, rise * .58
+def crown(m, W, D, y, rise, far, w=None, lift=1.0, tip=GOLD):      # the top roof: hipped below, a gable to each end above
+    w = w or W * .62; d = D * .46; skirt(m, W, D, w, d, y, rise * .42, far, lift=lift); y1, R = y + rise * .42, rise * .58
     for s in (-1, 1):
         n = 5 if not far else 2; pr = [(s * d / 2 * (1 - t), R * (t * .8 + .2 * t * t)) for t in np.linspace(0, 1, n + 1)]; k = max(4, round(w / (.62 if not far else 2.6)))
         for (z0, v0), (z1, v1) in zip(pr, pr[1:]):
             for i in range(k): a, b = -w / 2 - .5 + (w + 1) * i / k, -w / 2 - .5 + (w + 1) * (i + 1) / k; up(m, (a, y1 + v0, z0), (b, y1 + v0, z0), (b, y1 + v1, z1), (a, y1 + v1, z1), tint(TILE, 1.13 if i % 2 else .9))
         tri(m, (s * w / 2, y1 - .1, -d / 2), (s * w / 2, y1 - .1, d / 2), (s * w / 2, y1 + R * .96, 0), PLASTER)
     m.box(0, y1 + R - .1, 0, w + 1.5, .75, .6, tint(TILE, .85))
+    if tip is None: [m.box(s * (w / 2 + .62), y1 + R - .25, 0, .22, 1.15, .8, tint(TILE, .7)) for s in (-1, 1)]; return
     for s in (-1, 1):      # the pair of golden dolphins on the ridge
         x = s * (w / 2 + .3); c = [(x, y1 + R + .55, 0), (x - s * .25, y1 + R + 1.15, 0), (x - s * .05, y1 + R + 1.75, 0), (x + s * .35, y1 + R + 2.3, 0)]
         for (a, b), r in zip(zip(c, c[1:]), (.40, .30, .18)): m.rod(a, b, r, r * .72, 6 if not far else 4, GOLD)
@@ -122,7 +123,7 @@ def sumi(far):      # an outer corner: its faces look −z and +x, long stones l
 def ishigaki(far):      # 8 m of low stone bank with a dressed coping: the moat's outer side, harbour quays (its top 1.85 over the sea)
     m = M(6); R = np.random.default_rng(12); stones(m, -4, 4, -3.0, 1.55, .7, far, R)
     for i in range(4 if not far else 1): w = 8 / (4 if not far else 1); m.box(-4 + w * (i + .5), 1.5, .35, w - .04, .42, 1.1, tint('#c3bcac', R.uniform(.94, 1.06)))
-    m.quad((-4, 1.72, .9), (-4, 1.66, 3.4), (4, 1.66, 3.4), (4, 1.72, .9), '#a59d8d', both=True); return m
+    m.quad((-4, 1.72, .9), (-4, 1.70, 6.6), (4, 1.70, 6.6), (4, 1.72, .9), '#b3ac9e', both=True); return m
 
 
 @thing('tenshu', 9000, 0)
@@ -141,6 +142,13 @@ def tenshu(far):      # the keep: five storeys on their own stone base, half aga
     m.box(0, y - 3.4, 0, 14.2, .25, 11.2, WOOD)      # the top floor's gallery and its rail
     for q, L, a in ((-5.55, 14, 0), (5.55, 14, 0), (-7.05, 11, 1), (7.05, 11, 1)): [m.box(0 if not a else q, y - 3.15 + k, q if not a else 0, L if not a else .12, .12, .12 if not a else L, '#6b4a34') for k in (.5, 1.0)]
     crown(m, 16.4, 13.2, y - .4, 6.2, far); return m
+@thing('honmaru', 9000, 0)
+def honmaru(far):      # the terrace under the keep: 56 × 48 m of fitted stone, 7 m high, a plastered wall round its edge
+    m = M(12); R = np.random.default_rng(21); W, D, H = 56, 48, 7.0
+    for ax in range(4):
+        L, E = (W, D / 2) if ax % 2 == 0 else (D, W / 2); turn = lambda x, y, z, E=E, ax=ax: ((x, y, -(E - z)), ((E - z), y, x), (-x, y, (E - z)), (-(E - z), y, -x))[ax]
+        stones(m, 0, 0, -1, H, 2.4, far, R, face=turn, cut=lambda t, L=L: (-L / 2 - 2.4 * bulge(t), L / 2 + 2.4 * bulge(t))); parapet(m, -L / 2, L / 2, far, R, face=turn, top=H)
+    up(m, (-W / 2, H, -D / 2), (W / 2, H, -D / 2), (W / 2, H, D / 2), (-W / 2, H, D / 2), '#b9b09c', 0); return m
 @thing('yagura', 2600, 0)
 def yagura(far):      # a corner turret of two storeys (its floor: y 0)
     m = M(8); hall(m, 13, 11, 0, 4.4, far, 2.9); skirt(m, 16.2, 14.2, 10, 8, 4.1, 2.0, far, lift=.7); hall(m, 10, 8, 6.0, 3.9, far, 2.7); gable(m, 0, 4.5, -6.3, 7, 3.0, 3.0, (0, -1), far); gable(m, 6.7, 4.5, 0, 6, 2.7, 3.0, (1, 0), far); crown(m, 13.4, 11.4, 9.6, 4.6, far); return m
@@ -227,6 +235,97 @@ def suiden(far):      # a flooded paddy, 24 × 15 m: still water that takes the 
         for j in range(16):
             for i in range(30): x, z = -W / 2 + 1.1 + i * .75, -D / 2 + 1 + j * .87; q = m.R.uniform(-.09, .09); [m.quad((x + q - .012, .08, z), (x + q - .012 + u, .36, z + v), (x + q + .012 + u, .36, z + v), (x + q + .012, .08, z), '#7fb04a', both=True) for u, v in ((-.07, .03), (.07, -.03))]
     return m
+
+def kadoya(far, seed, wall, cloth, kind):
+    """a corner house, 4.8 m of street front and 10.4 m deep, dressed on its three open sides: lattice and shop curtains below, white plaster and slatted windows above, a pent roof between, a hipped roof of tiles. Its front (−z) stands on z 0"""
+    m = M(seed); W, D = 4.8, 10.4; cz = D / 2; lath = '#4a372a'; k0 = len(m.V)
+    m.box(0, 0, 0, W, 2.9, D, '#6a5646'); m.box(0, 2.9, 0, W, 2.5, D, wall); m.box(0, -.6, 0, W + .12, .95, D + .12, '#8f897c')
+    for ax in range(4):
+        L, E = (W, D / 2) if ax % 2 == 0 else (D, W / 2); T = lambda x, y, z, ax=ax: ((x, y, -z), (z, y, x), (-x, y, z), (-z, y, -x))[ax]; q = lambda a, b, u, v, c, o, g=0: m.quad(T(a, u, E + o), T(a, v, E + o), T(b, v, E + o), T(b, u, E + o), c, g, both=True)
+        n = 1 if ax % 2 == 0 else 3; w = L / n
+        for i in range(n):
+            x = -L / 2 + w * (i + .5); open_ = (i + ax + kind) % 3 != 1 or n == 1
+            q(x - w / 2 + .2, x + w / 2 - .2, .45, 2.35, '#2a231e' if open_ else '#8d6f50', .03)
+            if open_:
+                q(x - w / 2 + .3, x + w / 2 - .3, .5, 1.5, '#d8b98a', .035, .10); z_ = '#3b2d24'
+                if not far:
+                    for j in range(int((w - .6) / .16)): a = x - w / 2 + .3 + j * .16; q(a, a + .06, .45, 2.35, lath, .07) if n > 1 or a < -.2 or a > .9 else None
+                c = 3 if n == 1 else 0
+                for j in range(c): a = x - .95 + j * .64; q(a, a + .6, 1.72, 2.5, cloth, .30); q(a + .2, a + .4, 1.98, 2.24, '#f4efe4', .31)
+            else:
+                if not far: [q(x - w / 2 + .2, x + w / 2 - .2, .45 + j * .24, .48 + j * .24, '#6b533c', .05) for j in range(8)]
+            # above: a slatted window in white plaster
+            u = min(w - .9, 2.2); q(x - u / 2 - .09, x + u / 2 + .09, 3.55, 4.85, '#54402f', .03); q(x - u / 2, x + u / 2, 3.64, 4.76, '#2c2925', .04)
+            if not far: [q(x - u / 2 + j * .2, x - u / 2 + j * .2 + .085, 3.64, 4.76, '#8a6a4c', .07) for j in range(int(u / .2) + 1)]
+        q(-L / 2, L / 2, 2.55, 2.72, lath, .05); q(-L / 2, L / 2, 5.18, 5.38, lath, .05); [q(s * L / 2 - .09, s * L / 2 + .09, .3, 5.3, lath, .045) for s in (-1, 1)]
+    skirt(m, W + 1.9, D + 1.9, W + .05, D + .05, 2.62, .62, far, lift=.06, soffit='#5a4536', low=.9); skirt(m, W + 1.6, D + 1.6, .5, D - W + .5, 5.32, 2.15, far, lift=.14, soffit='#5a4536', low=.85); m.box(0, 7.36, 0, .5, .34, D - W + .9, tint(TILE, .8))
+    for i in range(k0, len(m.V)): m.V[i] = np.array(m.V[i], float) + (0, 0, cz)
+    if kind != 1: m.box(1.55, 0, -.55, .5, .42, .4, '#7a5a3f'); m.ball(1.55, .62, -.55, .3, '#5f7f3c', 7 if not far else 4); m.lathe(-1.9, 2.0, -.35, [(.08, 0), (.17, .08), (.19, .25), (.17, .42), (.08, .5)], 9 if not far else 5, '#d8402e' if kind == 0 else '#f4ead2', .12)
+    return m
+@thing('kadoya0', 520, 0)
+def kadoya0(far): return kadoya(far, 31, '#f3eee2', '#22355a', 0)
+@thing('kadoya1', 520, 0)
+def kadoya1(far): return kadoya(far, 32, '#e6d9bf', '#2f5f4a', 1)
+@thing('kadoya2', 520, 0)
+def kadoya2(far): return kadoya(far, 33, '#f0eadf', '#8a2f2a', 2)
+@thing('dobei', 260, 0)
+def dobei(far):      # 4 m of a temple's wall: stone foot, white plaster between posts, tiles on top (its face −z)
+    m = M(34); m.box(0, -.5, 0, 4, .95, .55, '#9a9486'); m.box(0, .45, 0, 4, 1.45, .3, '#efe8da'); [m.box(x, .45, 0, .13, 1.5, .36, '#4a372a') for x in (-1.93, -.66, .66, 1.93)]
+    n = 12 if not far else 3
+    for i in range(n): a, b = -2 + 4 * i / n, -2 + 4 * (i + 1) / n; [up(m, (a, 1.92, s * .52), (b, 1.92, s * .52), (b, 2.32, 0), (a, 2.32, 0), tint(TILE, 1.14 if i % 2 else .92)) for s in (-1, 1)]
+    m.box(0, 2.24, 0, 4, .18, .2, tint(TILE, .8)); m.box(0, 1.86, 0, 4, .08, .9, '#5a4536'); return m
+
+# ---------- the islands' houses, standing free: tiled roofs, dark boards below or pale walls, sliding windows (front −z, the front wall on z 0)
+def ie(far, seed, W, D, wall, board, roof, floors=2, kind=0):
+    m = M(seed); cz = D / 2; H = 5.5 if floors > 1 else 3.0; wood = '#5b4635'; k0 = len(m.V)
+    m.box(0, -1.9, 0, W + .16, 2.0, D + .16, '#7d776c'); m.box(0, .1, 0, W + .1, .32, D + .1, '#a39c8e'); m.box(0, .4, 0, W, H - .4, D, wall)
+    if board: m.box(0, .4, 0, W + .07, 1.9 if floors > 1 else 1.0, D + .07, board)
+    for ax in range(4):
+        L, E = (W, D / 2) if ax % 2 == 0 else (D, W / 2); T = lambda x, y, z, ax=ax: ((x, y, -z), (z, y, x), (-x, y, z), (-z, y, -x))[ax]; q = lambda a, b, u, v, c, o, g=0, s=0: m.quad(T(a, u, E + o), T(a, v, E + o), T(b, v, E + o), T(b, u, E + o), c, g, s, both=True)
+        for f in range(floors):
+            y = .55 + f * 2.75; n = max(1, int(L / 3.6)); w = L / n
+            for i in range(n):
+                x = -L / 2 + w * (i + .5)
+                if ax == 0 and f == 0 and i == (kind % n): continue
+                u = (min(w - 1.1, 2.1) if ax in (0,) else min(w - 1.4, 1.5)) / 2; lo, hi = (y, y + 1.95) if (ax == 0 and f == 0) else (y + .75, y + 1.9)
+                q(x - u - .08, x + u + .08, lo - .08, hi + .08, '#d9d6ce' if kind == 3 else wood, .06); q(x - u, x + u, lo, hi, '#8d9a98' if (i + f + kind) % 3 else '#e9dfc6', .075, .02, .5); q(x - .035, x + .035, lo, hi, '#c9c6be' if kind == 3 else wood, .09)
+                if not far: [q(x - u, x + u, lo + (hi - lo) * v - .018, lo + (hi - lo) * v + .018, '#c9c6be' if kind == 3 else wood, .09) for v in (.33, .66)]; [q(x + e * u / 2 - .018, x + e * u / 2 + .018, lo, hi, '#c9c6be' if kind == 3 else wood, .09) for e in (-1, 1)]; q(x + u + .1, x + u + .62, lo - .02, hi + .02, tint(wall, .82), .10) if u + .62 < w / 2 else None
+    n = max(1, int(W / 3.6)); x = -W / 2 + W / n * (kind % n + .5)      # the way in: a sliding door under its own small roof
+    m.box(x, .1, -D / 2 - .35, 2.1, .3, .7, '#a9a398'); m.quad((x - .85, .4, -D / 2 - .1), (x - .85, 2.35, -D / 2 - .1), (x + .85, 2.35, -D / 2 - .1), (x + .85, .4, -D / 2 - .1), '#7a5a3f', both=True)
+    if not far: [m.quad((x - .8 + j * .2, .5, -D / 2 - .12), (x - .8 + j * .2, 2.25, -D / 2 - .12), (x - .74 + j * .2, 2.25, -D / 2 - .12), (x - .74 + j * .2, .5, -D / 2 - .12), '#4a372a', both=True) for j in range(9)]
+    for s in (-1, 1): m.box(x + s * 1.05, .1, -D / 2 - 1.2, .12, 2.5, .12, wood); up(m, (x + s * 1.5, 2.55, -D / 2 - 1.6), (x + s * 1.5, 2.55, -D / 2 + .1), (x, 3.15, -D / 2 + .1), (x, 3.15, -D / 2 - 1.6), roof)
+    if floors > 1 and kind != 3: skirt(m, W + 1.7, D + 1.7, W, D, 2.72, .55, far, lift=.05, col=roof, soffit='#7b6a58', low=.9)
+    crown(m, W + 1.9, D + 1.9, H + .02, D * .33, far, w=W * .70, lift=.10, tip=None)
+    for i in range(k0, len(m.V)): m.V[i] = np.array(m.V[i], float) + (0, 0, cz)
+    if roof != TILE:      # its own colour of tiles
+        a, b = rgb(TILE), rgb(roof)
+        for i in range(k0, len(m.V)):
+            c = np.array(m.C[i], float); r = c / np.maximum(a, 1)
+            if r.max() - r.min() < .06 and .6 < r.mean() < 1.45: m.C[i] = np.clip(b * r.mean(), 0, 255)
+    return m
+BOARD, SILVER, BROWN, BLUE = '#4a4038', '#7b8389', '#8a5540', '#47688a'
+IE = {'ie0': (8.4, 7.2, '#ece4d2', None, TILE, 2, 0), 'ie1': (11, 8, '#efe8d8', BOARD, SILVER, 2, 1), 'ie2': (13.5, 8.6, '#e6dcc6', BOARD, TILE, 1, 2), 'ie3': (10, 8, '#e4dfd4', None, BLUE, 2, 3), 'ie4': (9.4, 7.6, '#f1ebde', BOARD, BROWN, 2, 0)}
+for _k, (_n, _a) in enumerate(IE.items()): thing(_n, 420, 0)(lambda far, a=_a, k=_k: ie(far, 60 + k, *a))
+@thing('kura', 420, 0)
+def kura(far):      # a storehouse: thick white walls, the lower part in dark tiles laid crosswise with white joints
+    m = M(70); W, D, H = 6.4, 5.4, 5.2; m.box(0, -1.6, D / 2, W + .2, 2.0, D + .2, '#96908a'); m.box(0, .4, D / 2, W, H - .4, D, '#f4f0e6'); m.box(0, .4, D / 2, W + .08, 1.7, D + .08, '#4b5157')
+    if not far:
+        for s, ax in ((-1, 0), (1, 0), (-1, 1), (1, 1)):
+            L = W if ax == 0 else D; n = int(L / .62)
+            for i in range(n):
+                for j in range(2):
+                    x = -L / 2 + (i + .5) * L / n; y = .82 + j * .8; h = .40; P_ = lambda u, v: ((x + u, y + v, D / 2 + s * (D / 2 + .06)) if ax == 0 else (s * (W / 2 + .06), y + v, D / 2 + x + u))
+                    for a, b in (((-.3, 0), (0, h)), ((0, h), (.3, 0)), ((.3, 0), (0, -h)), ((0, -h), (-.3, 0))): m.quad(P_(a[0], a[1] - .035), P_(a[0], a[1] + .035), P_(b[0], b[1] + .035), P_(b[0], b[1] - .035), '#f4f0e6', both=True)
+    m.box(0, .5, -.12, 1.7, 2.3, .3, '#3a332d'); m.box(0, 3.5, -.1, .9, .8, .25, '#3a332d'); k = len(m.V); crown(m, W + 1.5, D + 1.5, H, 2.2, far, w=W * .7, lift=.08, tip=None)
+    for i in range(k, len(m.V)): m.V[i] = np.array(m.V[i], float) + (0, 0, D / 2)
+    return m
+@thing('naya', 360, 0)
+def naya(far):      # a farmer's open shed: posts, a rusty tin roof, crates of citrus, a net
+    m = M(71); W, D = 7.5, 5; m.box(0, -1.2, D / 2, W, 1.25, D, '#9d968a'); [m.box(x, 0, z, .16, 2.9 if z < 1 else 2.4, .16, '#5b4635') for x in (-W / 2 + .1, 0, W / 2 - .1) for z in (.1, D - .1)]; m.box(0, 0, D - .05, W, 2.4, .08, '#7d6650'); [m.box(s * (W / 2 - .05), 0, D / 2, .08, 2.45, D, '#8a7058') for s in (-1, 1)]
+    n = 15 if not far else 4
+    for i in range(n): a, b = -W / 2 - .5 + (W + 1) * i / n, -W / 2 - .5 + (W + 1) * (i + 1) / n; up(m, (a, 3.05, -.7), (b, 3.05, -.7), (b, 2.45, D + .5), (a, 2.45, D + .5), tint('#8f5a42', 1.12 if i % 2 else .9))
+    for i in range(9 if not far else 4): c = (i % 3, i // 3) if not far else (i % 2, i // 2); m.box(-2.6 + c[0] * .75, c[1] * .36, 2.2, .7, .33, .5, ('#e8a23a', '#3f7fb0', '#d9d4c4')[(i * 2) % 3])
+    m.box(1.8, 0, 2.6, 2.2, .9, 1.1, '#5f8a6a'); return m
 
 
 def main():

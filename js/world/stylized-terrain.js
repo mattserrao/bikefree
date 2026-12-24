@@ -577,6 +577,7 @@ export class StylizedTerrain {
       this.traffic = new HighwayTraffic(this.group, this.route, this.index, this.landscape, this.uniforms, this.qualityKey, this.config.traffic);
       this.traffic.setNight(this._night || 0);
     }
+    if (this.config.stillWater) this.landscape.still = this.config.stillWater.map((q) => ({ ...this.proj.toLocal(q.lat, q.lon), r: q.r }));      // [shimanami treatment]
     this.details = new RoadsideDetails(this.group, this.route, this.index, this.landscape, kit, this.uniforms);
     if (this.config.verge && this.landscape.frameAt) this.verge = new Verge(this.group, this.landscape, this.route, this.avenue ? { ...this.config.verge, offAt: (s, side) => { const p = this.avenue.profile(s); return (side < 0 ? p.left : p.right) - 3.5; } } : this.config.verge);
     if (this.config.paving?.length && this.landscape.pavedAt) this.paving = new Paving(this.group, this.landscape, this.route, this.index, this.config.paving, { low: this.qualityKey === 'low' });   // [italy]

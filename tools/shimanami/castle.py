@@ -3,7 +3,7 @@ import math
 import numpy as np
 from shimanami import CASTLE, QUAY, frame, lap, yaw
 
-KEEP = (28300, 166)
+KEEP, YARD = (28290, 166), 7.0      # (the keep stands on a second terrace of stone, so many metres over the island)
 
 
 def apply(S, api):
@@ -21,7 +21,7 @@ def apply(S, api):
     # corners: the model's faces look −z and +x
     for u, v, look in ((A, F, -d), (B, F, -r), (B, K, d), (A, K, r)): put('sumi', u, v, look)
     for u, v, look in ((A + 8.5, F + 8, -r), (B - 8.5, F + 8, -r), (B - 8.5, K - 8, r), (A + 8.5, K - 8, r)): put('yagura', u, v, look, 7.7)
-    put('tenshu', *KEEP, -r * .94 - d * .34, 7.4); put('yaguramon', gate, F + 4.4, -r, 4.9)
+    put('tenshu', *KEEP, -r * .94 - d * .34, 7.2 + YARD); put('honmaru', *KEEP, -r, 7.2); put('yaguramon', gate, F + 4.4, -r, 4.9)
     x0 = F - C['moat'] - 1.4
     # the bridge starts on the promenade and climbs to the gate: its own +z points at the castle
     put('hashi', gate, x0, -r)
@@ -32,11 +32,14 @@ def apply(S, api):
         put('ishigaki', u, e, r)
     for v in np.arange(e + 4, 150, 8): put('ishigaki', lo, v, d)
     # the harbour basin's quay
-    for s in np.arange(QUAY[0] + 4, QUAY[1], 8): x, z = M.off(s, -13.2); items.append({'asset': 'ishigaki', 'atM': float(s), 'side': 'left', 'lat': 0, 'r': .1, 'xz': [round(float(x), 2), round(float(z), 2)], 'yaw': yaw(-M.right(s)), 'y': round(float(M.y(s)) - 2.08, 2), 'foot': False})
+    for s in np.arange(QUAY[0] + 4, QUAY[1], 8): x, z = M.off(s, -16.8); items.append({'asset': 'ishigaki', 'atM': float(s), 'side': 'left', 'lat': 0, 'r': .1, 'xz': [round(float(x), 2), round(float(z), 2)], 'yaw': yaw(-M.right(s)), 'y': round(float(M.y(s)) - 1.66, 2), 'foot': False})
     S['place'] = [q for q in S['place'] if q['asset'] not in ('jp_shiro', 'jp_yagura', 'jp_shiromon')]
     la, lo_ = M.ll(*P(*KEEP)); S['sights'] = [{'name': 'Kurushima-Kaikyō Bridge', 'lat': 34.12, 'lon': 132.99, 'heightM': 180, 'wideM': 4000, 'minDeg': 4}, {'name': 'Imabari Castle', 'lat': la, 'lon': lo_, 'heightM': 48, 'wideM': 30, 'minDeg': 1.5}]
     # still water: the moat, the basin, the town's rivers
     S['stillWater'] = [{'lat': q[0], 'lon': q[1], 'r': R_} for q, R_ in ((M.ll(*P(28285, 170)), 420), (M.spot(26095, -150), 260), (M.spot(27300, -420), 420), (M.spot(25600, -420), 420))]
-    # old pines and cherries on the island; none before the keep
+    # cherries: both sides at the gate of the town, along the quay, the last straight's left; inside the rampart, over its wall; none where the castle is seen
+    row = lambda a, b, l, sd, e=9, sp=('sakura0', 'sakura1'), **o: {'fromM': a, 'toM': b, 'lateralM': l, 'everyM': e, 'species': list(sp), 'gap': .06, 'sides': sd, **o}; PINE = ('kuromatsu0', 'kuromatsu1')
+    S['treeRows'] = [q for q in S['treeRows'] if q['toM'] < 24000] + [row(25165, 25228, 8, 'left'), row(25165, 25228, 8, 'right'), row(QUAY[0] + 6, QUAY[1] - 4, 10.2, 'left', 10), row(27712, 28026, 8.4, 'left', 10.5), row(28066, 28388, 8.4, 'left', 10.5),
+                                                                               row(28132, 28386, 98, 'right', 11), row(28150, 28380, 112, 'right', 13, PINE + ('sakura0',)), row(28140, 28386, 236, 'right', 12), row(26920, 27130, 13.5, 'left', 16), row(26925, 27130, 14, 'right', 19)]
     S['terrainBuild'].pop('moats', None); S['places']['none'] = [[*M.ll(*P(28285, 170)), 215]]
     fv = S['finishView']; k = P(*KEEP); f = M.at(28388); b = k - f; S['finishView'] = {**fv, 'bearingDeg': round(math.degrees(math.atan2(b[0], -b[1])) % 360), 'liftM': 7, 'pitchDeg': 5, 'pushM': 4}

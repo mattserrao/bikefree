@@ -6,7 +6,7 @@ from shimanami import QUAY, RODE, TOWN, lap
 ROWS = [(25272, 25420), (25446, 25566), (25592, 25760), (25786, 25962), (26222, 26390), (26416, 26560), (26586, 26760), (26786, 26916), (27134, 27380), (27406, 27626)]
 # kerbs and pavements between them: from, to, kerb left, pavement left, beyond left, kerb right, pavement right, beyond right
 ST = [(25232, 25272, 3.6, 2.4, 'none', 3.6, 2.4, 'none'), (25962, 25985, 3.6, 2.4, 'none', 3.6, 2.4, 'none'), (25985, 26205, 3.6, 8.2, 'none', 3.6, 2.6, 'none'), (26205, 26222, 3.6, 2.4, 'none', 3.6, 2.4, 'none'), (26916, 27134, 3.6, 2.4, 'none', 3.6, 2.4, 'none'),
-      (27626, 27700, 3.6, 3.0, 'stone', 3.6, 3.0, 'stone'), (27700, 28040, 4.2, 5.6, 'none', 4.2, 5.6, 'none'), (28040, 28388, 4.2, 6.4, 'none', 4.2, 8.0, 'none')]
+      (27626, 27700, 3.6, 3.0, 'stone', 3.6, 3.0, 'stone'), (27700, 28040, 4.2, 7.6, 'none', 4.2, 4.0, 'none'), (28040, 28388, 4.2, 7.6, 'none', 4.2, 8.0, 'none')]
 ST += [(b, c, 3.6, 2.4, 'none', 3.6, 2.4, 'none') for (_, b), (c, _) in zip(ROWS, ROWS[1:]) if c - b < 40]; ST.sort()
 CROSS = [25433, 25579, 25773, 25974, 26213, 26403, 26573, 26773, 27020, 27393, 27640, 27930, 28240]
 # side streets: metre, side (0: both), half width
