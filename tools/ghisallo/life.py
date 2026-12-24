@@ -16,8 +16,8 @@ def apply(S, api):
     S['leafStorm'] = {'zones': [{'fromM': 5650, 'toM': 6470, 'k': .10}, {'fromM': 6430, 'toM': 7160, 'k': 1}, {'fromM': 7100, 'toM': 8650, 'k': .10}, {'fromM': 11850, 'toM': 12700, 'k': .07}], 'carpet': [{'fromM': 5700, 'toM': 6420, 'perM': 14}, {'fromM': 6420, 'toM': 7380, 'perM': 38}, {'fromM': 7380, 'toM': 8640, 'perM': 16}, {'fromM': 11900, 'toM': 12700, 'perM': 14}],
                       'count': 7500, 'windDeg': 236, 'windMps': 8}
     for c in S['raceDay']['crowd']:      # the last kilometre fills up towards the line
-        if c['name'] == 'Ultimo chilometro': c.update(fromM=FIN - 420, perM=.45)
-        if c['name'] == 'Madonna del Ghisallo': c.update(perM=.8)
+        if c['name'] == 'Ultimo chilometro': c.update(fromM=FIN - 420, perM=.36)
+        if c['name'] == 'Madonna del Ghisallo': c.update(perM=.58)
     S['raceDay']['crowd'] += [{'fromM': a, 'toM': b, 'perM': .16, 'rows': 1, 'flags': .03, 'orange': .1, 'cheer': .4, 'name': n} for a, b, n in ((2990, 3205, 'Guggiate'), (3680, 3870, 'Verso Bellagio'), (8810, 9040, 'Guello'), (11320, 11630, 'Civenna, il corso'))]      # (villagers at their doors)
     S['raceDay']['barriers'] = [{'fromM': 0, 'toM': 260}, {'fromM': 13010, 'toM': END}]      # (after the last hairpin: in it they crossed the wall)
     S['life']['eagles'] = 0;

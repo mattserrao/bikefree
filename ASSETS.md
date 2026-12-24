@@ -2501,7 +2501,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `gh_pilastro` | ghisallo/lario.json | 156 | ghisallo |
 | `gh_sagrato` | ghisallo/lario.json | 1972 / 766 / 410 | ghisallo |
 | `gh_santuario` | ghisallo/lario.json | 36136 / 12340 / 1104 | ghisallo |
-| `gh_secco_muretto` | ghisallo/lario.json | 1384 / 504 | ghisallo |
+| `gh_secco_muretto` | ghisallo/lario.json | 1384 / 90 | ghisallo |
 | `gh_siepe_muretto` | ghisallo/lario.json | 162 | ghisallo |
 | `gh_villa` | ghisallo/lario.json | 2927 / 2094 / 685 | ghisallo |
 | `gh_argegno` | ghisallo/shore.json | 1948 | ghisallo |

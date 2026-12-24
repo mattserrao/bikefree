@@ -1,9 +1,11 @@
 """What stands beside the road: long walls instead of loose lengths, narrow pavements, the villages' houses, villa gardens, small finds, the chapel's square."""
-import json, os
+import json, os, subprocess
+import numpy as np
 from .life import CHAPEL
 from .way import W
 
 HERE = os.path.dirname(os.path.abspath(__file__)); WALLS = json.load(open(os.path.join(HERE, 'walls.json')))
+F = np.array([list(map(float, l.split())) for l in subprocess.run(['node', os.path.join(HERE, 'frames.mjs')], capture_output=True, text=True, check=True).stdout.split('\n')])      # (frames.mjs: x, z and the way to the right, every .25 m)
 STREETS = [(2970, 3216), (3642, 4600), (8790, 9050), (11290, 11650)]      # closed on both sides: nothing of ours in them
 TOWN = [(3556, 3642), (4600, 4738)]                                      # the ways into Bellagio and out of it
 other = {'left': 'right', 'right': 'left'}; sign = {'left': -1, 'right': 1}
@@ -19,12 +21,11 @@ def minus(spans, holes, pad=0, least=18):
 def apply(S, api):
     put, END, FIN = api['put'], api['END'], api['FIN']; P = S['place']; S['kits'] = S['kits'] + ['models/ghisallo/lario.json']
     P[:] = [q for q in P if not (q['asset'] in ('it_muretto', 'it_ghisallo', 'it_gozzo') or q['asset'] == 'it_villa' and q.get('atM', 0) < 2000)]
-    row = lambda a, m, sd, lat, **o: put(a, round(m, 1), sd, lat, facing='along', rot=90, keep=True, lean=True, roadYM=o.pop('up', 0), **o)      # (at the road's height and with its grade, so that no length steps above the next; the foot reaches 2 m down)
-    def along(a, b, sd, lat):      # the metres at which lengths of 3 m stand end to end on a line `lat` m from the middle: closer on the inside of a bend, further apart outside
-        out, d, was = [], 1.5, None
-        for m in [a + .25 * k for k in range(int((b - a) * 4) + 1)]:
-            k = min(m / 2, len(W.m) - 2); i = int(k); v = W.d[i] * (1 - k + i) + W.d[i + 1] * (k - i); p = W.q[i] * (1 - k + i) + W.q[i + 1] * (k - i); q = (p[0] + v[1] * sign[sd] * lat, p[1] - v[0] * sign[sd] * lat); d += 0 if was is None else ((q[0] - was[0]) ** 2 + (q[1] - was[1]) ** 2) ** .5; was = q
-            if d >= 3: out.append(round(m, 2)); d -= 3
+    row = lambda a, m, sd, lat, **o: put(a, round(m, 2), sd, lat, facing='along', rot=90, keep=True, lean=True, roadYM=o.pop('up', 0), **o)      # (at the road's height and with its grade, so that no length steps above the next; the foot reaches 2 m down)
+    def along(a, b, sd, lat):      # the metres at which lengths of 3 m stand end to end on a line `lat` m from the middle: each begins where the last one ends, on the road as the ride draws it (its heading steps a little every 10 m, and lengths laid by a smooth line parted there)
+        out = []; m = a + 1.5; c = lambda m: (lambda f: (f[:2] + f[2:] * sign[sd] * lat, np.array([f[3], -f[2]])))(F[min(len(F) - 1, int(round(m * 4)))])
+        while m <= b - 1.25:
+            out.append(round(m, 2)); p, t = c(m); end = p + 1.5 * t; ok = [m + .25 * k for k in range(2, 16) if (lambda q, u: float((q - 1.5 * u - end) @ t))(*c(m + .25 * k)) <= .08]; m = ok[-1] if ok else m + 1
         return out
     pier = lambda m, sd, lat: put('gh_pilastro', round(m, 1), sd, lat, keep=True, roadYM=0)
 
@@ -65,7 +66,7 @@ def apply(S, api):
     S['treeRows'] = (S.get('treeRows') or []) + [*[{'fromM': a, 'toM': b, 'everyM': 9 + k, 'lateralM': 11 + 8 * k, 'sides': [sd], 'species': ['olivo0', 'olivo1'], 'scale': 1.1, 'gap': .15} for a, b, sd in ((2060, 2550, 'right'),) for k in range(3)],
         *[{'fromM': a, 'toM': b, 'everyM': e, 'lateralM': l, 'sides': [sd], 'species': [k], 'scale': s, 'gap': 0} for a, b, e, l, sd, k, s in ((3226, 3300, 12, 13, 'left', 'castagno0', .8), (9196, 9240, 8, 8.4, 'right', 'cipresso0', .7), (12406, 12520, 14, 12, 'left', 'castagno0', .8))], {'fromM': 700, 'toM': 1420, 'everyM': 88, 'lateralM': 7.4, 'sides': ['left'], 'species': ['cipresso0'], 'scale': .8, 'gap': 0}, *[{'fromM': 9480, 'toM': 9720, 'everyM': 13 + 2 * k, 'lateralM': 12 + 10 * k, 'sides': ['right'], 'species': ['castagno0', 'beech0'], 'scale': 1, 'gap': .2} for k in range(2)], {'fromM': 1600, 'toM': 1702, 'everyM': 8.5, 'lateralM': 10.2, 'sides': ['right'], 'species': ['cipresso0', 'cipresso1'], 'scale': .9, 'gap': 0}, {'fromM': 5066, 'toM': 5330, 'everyM': 11, 'lateralM': 8.6, 'sides': ['left'], 'species': ['cipresso1', 'cipresso2'], 'scale': .9, 'gap': .1}]
 
-    S['placeReachM'] = {'gh_secco_muretto': 460, 'gh_giardino_muretto': 460, 'gh_siepe_muretto': 420, 'gh_cancello_muretto': 460, 'gh_pilastro': 420, 'gh_lampione': 420, 'gh_sagrato': 700, **{k: 260 for k in ('gh_castagne', 'gh_bici', 'gh_barca', 'gh_legna', 'it_vaso', 'it_tavolini', 'it_utilitaria', 'it_fontana', 'it_edicola', 'it_ape', 'it_panchina', 'it_gozzo', 'it_vespa', 'it_ciclista')}}
+    S['placeReachM'] = {'gh_secco_muretto': 330, 'gh_giardino_muretto': 420, 'gh_siepe_muretto': 420, 'gh_cancello_muretto': 420, 'gh_pilastro': 420, 'gh_lampione': 420, 'gh_sagrato': 700, **{k: 260 for k in ('gh_castagne', 'gh_bici', 'gh_barca', 'gh_legna', 'it_vaso', 'it_tavolini', 'it_utilitaria', 'it_fontana', 'it_edicola', 'it_ape', 'it_panchina', 'it_gozzo', 'it_vespa', 'it_ciclista')}}
     # the map's church at Guello came out as a blank tower beside the road
     P += [put('it_chiesa', 9211, 'right', 21, clearM=15, keep=True)]
     # the wood's own business between the hairpins and Guello: stacked logs, a shrine, a hay hut

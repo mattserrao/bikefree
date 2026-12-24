@@ -49,6 +49,13 @@ def hump(m, x0, x1, y, rz, ry, nx, seed, cols, low=0.):      # a clipped or shag
 def muretto(far):      # 3 m of dry-stone wall, .95 high
     m = M(5); L, H, W = 1.67, .95, .26
     if far == 2: m.box(0, -2.2, 0, 2 * L, H + 2.2, .5, '#857d6c'); return m
+    if far == 1:      # from 90 m on: patches of stone in two courses and a broken top
+        R = np.random.default_rng(3); m.box(0, -2.2, 0, 2 * L, 2.0, 2 * W, '#7d7566')
+        for s in (-1, 1):
+            for r in range(2):
+                for i in range(5): a, b, y0, y1 = -L + L * .4 * i, -L + L * .4 * (i + 1), -.2 + r * .5, .3 + r * .5; q = ((b, y0, s * W), (a, y0, s * W), (a, y1, s * W), (b, y1, s * W)); q = q if s < 0 else (q[1], q[0], q[3], q[2]); m.quad(*q, rgb(STONE[R.integers(6)]) * R.uniform(.62, .84))
+        for i in range(4): m.box(-L + L * .5 * (i + .5), .8, 0, L * .5 - .03, .15 + R.uniform(-.04, .05), .6, rgb(STONE[R.integers(6)]) * R.uniform(.84, 1.04))
+        return m
     for back in (False, True): m.box(0, -2.2, 0, 2 * L, 2.0, 2 * W, '#7d7566'); rubble(m, -L, L, -.3, H - .13, W if back else -W, 3 + back, far, back)
     R = np.random.default_rng(8); k = 1 if not far else 1.8      # the top: two rows of flat stones, none like the next
     for z0, z1 in ((-.31, R.uniform(-.03, .03)), (.0, .31)):
