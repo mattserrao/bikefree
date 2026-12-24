@@ -11,7 +11,7 @@ def apply(S, api):
     END, REYNARD = api['END'], api['REYNARD']; V = S['vegetation']; Z = V['zones']
     valley = Z['bands'][0]
     Z['bands'] = [valley, {'maxM': OAK_TOP, 'mix': {'roverella': .56, 'leccio': .44}}, {'maxM': CEDAR_TOP, 'mix': {'afir': 1}}, {'maxM': BEECH_TOP, 'mix': {'beech': 1}}, {'mix': {'blackpine': .9, 'arolle': .1}}]
-    Z['broadleaf'] = {'roverella': .55, 'leccio': .45}; Z['conifer'] = {'blackpine': 1}; Z['alpine'] = {'arolle': .7, 'blackpine': .3}; Z['broadleafMaxM'] = 0
+    Z['broadleaf'] = {'roverella': .55, 'leccio': .45}; Z.pop('conifer', None); Z['alpine'] = {'arolle': .7, 'blackpine': .3}; Z['broadleafMaxM'] = 0
     Z['crowns'] = {**Z['crowns'], 'roverella': [4.4, 3], 'leccio': [3.9, 1.8], 'afir': [6.4, 5], 'beech': [5.6, 14], 'blackpine': [4.2, 11], 'arolle': [3, 2]}
     # beside the road: trees the rider passes close by, never in a line
     Z['crowns'].update(pinodom=[5.6, 4]); S['treelineM'] = 1590      # (umbrella pines a little off the road; the thin alpine mix only at the very edge)

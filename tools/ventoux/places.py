@@ -12,7 +12,7 @@ def scatter(R, a, b, step):
 
 def apply(S, api):
     put, R, END, FIN, REYNARD, TEMPETES = (api[k] for k in ('put', 'R', 'END', 'FIN', 'REYNARD', 'TEMPETES')); P = S['place']; B = Banks('ventoux'); S['kits'] = S['kits'] + ['models/ventoux/mountain.json']
-    taken = [(REYNARD - 120, REYNARD + 200), (17330, 17430), (TEMPETES - 130, TEMPETES + 130), (16380, 16560), (19840, 19920), (6870, 6910)]
+    taken = [(REYNARD - 120, REYNARD + 200), (17330, 17430), (TEMPETES - 130, TEMPETES + 130), (16380, 16560), (19840, 19920), (6870, 6910), (7750, 7950), (9590, 9760)]
     free = lambda m, r=12: all(not a - r < m < b + r for a, b in taken)
     # ledges on the bank above the road: the oaks grow on bare rock; fewer in the deep woods; tall ones above the trees
     for a, b, step, kinds, lat in ((5960, 8280, 105, ('vx_ledge', 'vx_ledgeb', 'vx_ledgeb'), 9.4), (8450, 13000, 330, ('vx_ledgeb', 'vx_boulder'), 9.8), (13100, 14950, 240, ('vx_ledgeb', 'vx_ledge', 'vx_boulder'), 9.6), (15420, 20450, 150, ('vx_crag', 'vx_cragc', 'vx_crag'), 10.6)):
@@ -26,8 +26,15 @@ def apply(S, api):
     P += [put('vx_timber', m, sd, 9.6, clearM=5, unlessBuilt=4, rot=r) for m, sd, r in ((8700, 'right', 6), (9990, 'right', -8), (10035, 'right', 10), (12010, 'right', 4), (13560, 'right', -6), (14610, 'left', 8))]
     P += [put('vx_sign', m, sd, 5.9, rot=r) for m, sd, r in ((6130, 'right', 10), (8840, 'left', -14), (10960, 'right', 8), (12960, 'left', 12), (15470, 'left', -10), (18060, 'left', 10))]
     P += [put('vx_truffle', 6890, 'right', 7.6, clearM=3)]
+    # two clearings: a bee-keeper's in the oaks, a forester's in the cedars
+    S['viewLanes'] = S.get('viewLanes', []) + [{'fromM': 7760, 'toM': 7940, 'widthM': 34}, {'fromM': 9600, 'toM': 9750, 'widthM': 30}]
+    P += [put('fr_ruches', m, 'right', l, clearM=4, rot=r) for m, l, r in ((7810, 11, 8), (7822, 13, -6), (7836, 10.5, 4))] + [put('vx_borie', 7885, 'left', 13, clearM=8), put('vx_sign', 7915, 'right', 6, rot=8)]
+    P += [put('vx_timber', m, sd, l, clearM=5, rot=r) for m, sd, l, r in ((9640, 'right', 11, 5), (9668, 'right', 13, -9), (9705, 'left', 11, 4))] + [put('fr_fourgon', 9690, 'right', 8.6, facing='along', rot=6, clearM=3)]
+    from italy_scenes import walls
+    P += walls('ventoux', ((8330, 8700), (9790, 9960)), R, 5.6)      # an old forest wall under the first cedars
     # the white mountain: the fold on its shelf, the spring, fences against the snow, cairns
     P += [put('vx_fold', 16460, 'right', 15, clearM=16, y=-.2), put('vx_spring', 17380, 'right', 6.8, clearM=4)]
+    P += [put(k, m, B.up(m), l, clearM=6, scale=q, y=-.35) for k, m, l, q in (('vx_crag', 16790, 11, 1), ('vx_cragc', 16890, 12.5, .9), ('vx_crag', 17185, 11, 1.1), ('vx_crag', 17560, 11, 1), ('vx_cragc', 17980, 13, 1), ('vx_crag', 18700, 11, 1))]
     for a, sd, n, lat in ((15860, 'left', 5, 13), (16890, 'left', 5, 12), (17660, 'right', 6, 14), (18340, 'right', 5, 15), (19880 + 160, 'right', 5, 13)): P += [put('vx_fence', a + k * 7.1, sd, lat + .35 * (k % 2), y=-.1) for k in range(n)]
     P += [put('vx_cairn', m, sd, l, scale=k, y=-.05) for m, sd, l, k in ((15560, 'right', 8.5, 1), (17130, 'left', 9, 1.15), (18520, 'left', 7.4, 1), (19270, 'right', 9.5, 1.25), (20330, 'left', 8.6, 1.1))]
     S['herdSpots'] = [{'atM': 6888, 'side': 'right', 'lat': 6.6, 'kind': 'collie', 'count': 1, 'spreadM': 1.2, 'walk': 0}, {'atM': 11640, 'side': 'left', 'lat': 11, 'kind': ['boar', 'boarYoung'], 'count': 3, 'spreadM': 5, 'walk': .4, 'faceDeg': 60}, {'atM': 11646, 'side': 'left', 'lat': 9.5, 'kind': 'boarYoung', 'count': 5, 'spreadM': 4, 'walk': .6},

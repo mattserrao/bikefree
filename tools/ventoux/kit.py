@@ -234,7 +234,7 @@ def pack(m):
     V, N, C = np.array(m.V), np.array(m.N, float), np.array(m.C); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; I = np.array(m.I); return {'position': b64(np.round(V[I] * SCALE).astype('<i2')), 'normal': b64(np.round(N[I] * 127).astype('i1')), 'color': b64(np.clip(C[I], 0, 255).astype('u1')), 'triangles': len(I) // 3}
 
 
-KIT = {'vx_tower': tower, 'vx_ledge': ledge, 'vx_ledgeb': lambda f: ledge(f, 8, 10, 2.5), 'vx_ledgec': lambda f: ledge(f, 13, 21, 5.2), 'vx_crag': lambda f: ledge(f, 17, 14, 3.4, 0, '#ebe8de'), 'vx_cragc': lambda f: ledge(f, 23, 22, 5.6, 0, '#ebe8de'), 'vx_boulder': boulder, 'vx_fold': fold, 'vx_borie': borie, 'vx_spring': spring, 'vx_timber': timber, 'vx_fence': fence, 'vx_cairn': cairn, 'vx_sign': signpost, 'vx_truffle': truffle}
+KIT = {'vx_tower': tower, 'vx_ledge': ledge, 'vx_ledgeb': lambda f: ledge(f, 8, 10, 2.5), 'vx_ledgec': lambda f: ledge(f, 13, 21, 5.2), 'vx_crag': lambda f: ledge(f, 17, 14, 3.4, 0, '#d3cfc5'), 'vx_cragc': lambda f: ledge(f, 23, 22, 5.6, 0, '#d3cfc5'), 'vx_boulder': boulder, 'vx_fold': fold, 'vx_borie': borie, 'vx_spring': spring, 'vx_timber': timber, 'vx_fence': fence, 'vx_cairn': cairn, 'vx_sign': signpost, 'vx_truffle': truffle}
 PEOPLE = {'vx_truffle': [[-.95, 0, .75, 150, 's']], 'vx_fold': [[1.6, 0, -4.4, 20, 's']]}
 
 if __name__ == '__main__':

@@ -8,4 +8,5 @@ def apply(S, api):
     K = S['buildingKit']['styles'][0]; K['schemes'] = SCHEMES
     S['buildingKit']['styles'] = [{**K, 'toM': 12500}, {**K, 'fromM': 12500, 'walls': {'render': .1, 'rough': .1, 'rubble': .8}, 'maxFloors': 2, 'maxBlockFloors': 2}]      # up at Chalet Reynard: low, of stone
     for b in S['boards']: b['front'] = True      # (their faces to the rider)
-    P = S['place']; P[:] = [{**q, 'asset': 'vx_borie'} if q['asset'] == 'fr_borie' else q for q in P if not (q['asset'] == 'it_muretto' and 3560 <= q['atM'] <= 3720)]      # (a wall that ended inside a house)
+    put = api['put']; S['place'] += [put(a, m, sd, l, unlessBuilt=.4, **({'facing': 'along', 'rot': 90} if a == 'it_panchina' else {})) for a, m, sd, l in (('it_vaso', 5062, 'right', 5.4), ('it_panchina', 5092, 'left', 5.6), ('it_vaso', 5104, 'right', 5.4), ('it_panchina', 5604, 'left', 5.6), ('it_vaso', 5628, 'right', 5.4), ('it_panchina', 5660, 'right', 5.6), ('it_vaso', 5690, 'left', 5.4), ('it_panchina', 5716, 'right', 5.6), ('it_tavolini', 15112, 'left', 13), ('it_panchina', 15136, 'left', 11), ('it_vaso', 15150, 'left', 10.5), ('it_tavolini', 15172, 'left', 13))]
+    P = S['place']; P[:] = [{**q, 'asset': 'vx_borie', 'clearM': 9} if q['asset'] == 'fr_borie' else q for q in P if not (q['asset'] == 'it_muretto' and 3560 <= q['atM'] <= 3720)]      # (a wall that ended inside a house)
