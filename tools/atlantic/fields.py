@@ -4,7 +4,7 @@ import json, math, os, random, re
 from atlantic.land import Land
 
 LOW, PINE = ('bjork0', 'bjork1'), ('furu0', 'furu1')
-TRACKS = [(1262, 34, -1), (2170, 30, 1), (3296, 46, -1), (4835, 40, -1), (5120, 38, 1), (6420, 40, 1), (8330, 44, -1), (9560, 34, -1), (10625, 46, -1), (11790, 40, 1), (12860, 40, 1), (13560, 42, 1), (14320, 36, -1), (15260, 34, 1), (16180, 34, 1), (17560, 26, 1), (22480, 28, -1)]
+TRACKS = [(1290, 34, -1), (2170, 30, 1), (3296, 46, -1), (4835, 40, -1), (5136, 38, 1), (6420, 40, 1), (8330, 44, -1), (9560, 34, -1), (10625, 46, -1), (11790, 40, 1), (12860, 40, 1), (13560, 42, 1), (14320, 36, -1), (15260, 34, 1), (16180, 34, 1), (17560, 26, 1), (22480, 28, -1)]
 
 
 def apply(S, api):
@@ -40,7 +40,7 @@ def apply(S, api):
     for q in S['paving']: q['reachM'] = 8.5
     # field gates, a gravelled way in before each: a track that ends has to end at something
     S['paving'] = S['paving'] + [dict(fromM=m - 2.2, toM=m + 2.2, reachM=8.2, color='#77715f', pattern='plain', cellM=.6) for m, r, s in TRACKS]
-    S['place'] = [p for p in P if not (p['asset'] in ('no_steingard', 'no_skigard') and any(abs(p['atM'] - m) < 9 and p['side'] == T(s) for m, _, s in TRACKS))] + [put('at_gate', m, T(s), 9.0, clearM=4, unlessBuilt=3) for m, _, s in TRACKS]
+    S['place'] = [p for p in P if not (p['asset'] in ('no_steingard', 'no_skigard') and any(abs(p['atM'] - m) < 9 for m, _, _ in TRACKS))] + [put('at_gate', m, sd, 9.0, clearM=4, unlessBuilt=3) for m, _, _ in TRACKS for sd in ('left', 'right')]      # (the gravel lies on both sides: a gate on each)
     S['place'] += [put('no_postkasse', m + 5, T(s), 6.4, unlessBuilt=2) for m, _, s in TRACKS if s > 0]
     for b in S['boards']: b['front'] = True
     # a farm on the blank hill at Skotten; a round sheepfold on the slope past Vevang, and one on the ridge
