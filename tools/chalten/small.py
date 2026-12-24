@@ -95,4 +95,19 @@ def sign(m):
     m.box(0, 1.15, 0, 7.4, 1.25, .16, '#7a5b40'); m.box(0, 2.40, 0, 7.6, .10, .26, '#5a4231'); ridge(m, 0, 2.48, -.06, 6.6, 1.35, '#6b4d37'); ridge(m, 0, 2.48, .04, 6.6, 1.35, '#4d382a'); letters(m, 'EL CHALTÉN', 0, 1.50, -.10, .62, '#f4ead2'); [blob(m, x, .02, -.2, .55, .34, .38, STONE, 9, 6, x, .06, i, .1) for i, x in enumerate((-3.6, -2.6, -.5, .6, 2.7, 3.7))]
 
 
-KIT = {'ch_alambrado': fence, 'ch_rock': whaleback(1, 9.5, 2.9, 5.2), 'ch_rockb': whaleback(2.6, 6.2, 2.3, 3.9), 'ch_juncos': reeds, 'ch_galpon': shed, 'ch_corrales': pens, 'ch_palenque': corral, 'ch_porton': gate, 'ch_reparo': shelter, 'ch_carpas': camp, 'ch_mochilas': gear, 'ch_cartel': sign, **HOUSES}
+def windmill(m):
+    """A ranch's windpump: an iron lattice, a wheel of blades, its red vane, the round tank it fills."""
+    G = '#7f8386'; H = 9.2; at = lambda s, t, y: (s * (1.15 - .95 * y / H), y, t * (1.15 - .95 * y / H)); r = (.05, .06, .10)[m.l]
+    for s in (-1, 1):
+        for t in (-1, 1): tube(m, at(s, t, -.4), at(s, t, H), r, r * .7, G, 5)
+    Y = [.4, 2.6, 4.6, 6.4, 7.9, H]
+    if m.l < 2:
+        for y, w in zip(Y, Y[1:]):
+            for a, b in (((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1))): tube(m, at(*a, w), at(*b, w), .025, .025, G, 4); m.l == 0 and tube(m, at(*a, y), at(*b, w), .018, .018, G, 4)
+    c = (0, H + .55, -.45); n = (18, 12, 8)[m.l]
+    for i in range(n):
+        a, b = math.tau * i / n, math.tau * (i + .62) / n; q = lambda r_, g, z: (c[0] + r_ * math.cos(g), c[1] + r_ * math.sin(g), c[2] + z); m.quad(q(.45, a, 0), q(1.55, a, -.06), q(1.55, b, .10), q(.45, b, .08), ('#b9bdbd', '#a3a8a9')[i % 2], both=True)
+    tube(m, (0, H + .55, -.5), (0, H + .55, 1.3), .05, .04, G, 5); m.quad((0, H + .15, 1.1), (0, H + 1.05, 1.3), (0, H + 1.05, 2.5), (0, H + .15, 2.3), '#b03a2a', both=True); m.lathe(3.6, -.3, .4, [(.01, 0), (1.5, 0), (1.5, 1.05), (1.38, 1.05), (1.36, .85), (.01, .85)], (18, 12, 8)[m.l], '#8d8a83')
+
+
+KIT = {'ch_molino': windmill, 'ch_alambrado': fence, 'ch_rock': whaleback(1, 9.5, 2.9, 5.2), 'ch_rockb': whaleback(2.6, 6.2, 2.3, 3.9), 'ch_juncos': reeds, 'ch_galpon': shed, 'ch_corrales': pens, 'ch_palenque': corral, 'ch_porton': gate, 'ch_reparo': shelter, 'ch_carpas': camp, 'ch_mochilas': gear, 'ch_cartel': sign, **HOUSES}

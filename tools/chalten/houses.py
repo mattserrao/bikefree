@@ -68,7 +68,7 @@ def house(w, d, h, rise, wall, roof, *, front='eaves', base='#8b857b', board=Fal
             for i, z in enumerate(np.arange(1.9, d - 1.2, 2.7)): window(m, z, y0 + .9, s * w / 2, 1.0, 1.15, i % 3 == 1, side=s, frame=trim)
             if rise > 1.7 and front == 'eaves': window(m, d / 2, H - .1, s * w / 2, .9, .95, s > 0, side=s, frame=trim)
         if shop:
-            a, b = shop; n = max(2, round((b - a) / 1.15)); m.box((a + b) / 2, y0 + .55, -.03, b - a, 1.75, .06, '#d3a262', glow=.55)
+            a, b = shop; n = max(2, round((b - a) / 1.15)); m.box((a + b) / 2, y0 + .55, -.03, b - a, 1.75, .06, '#8f6a42', glow=0)
             if m.l < 2: m.box((a + b) / 2, y0 + .38, -.10, b - a + .3, .17, .26, trim); m.box((a + b) / 2, y0 + 2.3, -.07, b - a + .3, .14, .16, trim); [m.box(a + (b - a) * i / n, y0 + .55, -.08, .13, 1.75, .12, trim) for i in range(n + 1)]; m.box((a + b) / 2, y0 + 1.72, -.08, b - a, .08, .10, trim); [m.box(a + (b - a) * (i + .5) / n + dx, y0 + .55, -.075, bw, bh, .03, c) for i in range(n) for dx, bw, bh, c in ((-.26, .30, .42 + .12 * (i % 3), ('#7a3f2c', '#3f5f6a', '#6a5a34')[i % 3]), (.16, .36, .30 + .16 * ((i + 1) % 2), ('#8f6a3a', '#5a3d4a', '#47624a')[i % 3]))]
         if sign:      # (on the eave's edge, over the porch, or in the gable)
             at = (0, y0 + h + .02, -.18) if front != 'eaves' else ((porch[0] + porch[1]) / 2, y0 + 2.62, -porch[2] - .42) if porch else (sum(shop) / 2 if shop else 0, H - rise * 1.4 / d - .06, -.80)
