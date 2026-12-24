@@ -3024,60 +3024,6 @@
    ]
   },
   {
-   "id": "buttevalley",
-   "name": "Butte Valley",
-   "place": "Utah, United States",
-   "kits": [
-    "models/outwest/country.json",
-    "models/outwest/country-props.json",
-    "models/outwest/country-sites.json",
-    "models/vehicles/style.json"
-   ],
-   "score": {
-    "full": 92,
-    "fresh": 76,
-    "landmarks": 0,
-    "textured": 87,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 51,
-   "km": 19.9,
-   "full": 0.7211055276381909,
-   "longest": 900.0,
-   "fresh": 0.5251256281407035,
-   "stale": 2850.0,
-   "landmarks": 0.0,
-   "landmarkGap": 19900.0,
-   "buildings": 299,
-   "textured": 0.8724973217370771,
-   "looks": 8,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [
-    [
-     3050.0,
-     900.0
-    ]
-   ],
-   "staleAt": [
-    [
-     5800.0,
-     2850.0
-    ],
-    [
-     12050.0,
-     2650.0
-    ],
-    [
-     17500.0,
-     1600.0
-    ]
-   ],
-   "landmarkAt": []
-  },
-  {
    "id": "giants",
    "name": "Avenue of the Giants",
    "place": "California, United States",
@@ -3287,6 +3233,62 @@
     2100.0,
     8250.0,
     9200.0
+   ]
+  },
+  {
+   "id": "buttevalley",
+   "name": "Butte Valley",
+   "place": "Utah, United States",
+   "kits": [
+    "models/outwest/country.json",
+    "models/outwest/country-props.json",
+    "models/outwest/country-sites.json",
+    "models/vehicles/style.json"
+   ],
+   "score": {
+    "full": 95,
+    "fresh": 86,
+    "landmarks": 6,
+    "textured": 86,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 53,
+   "km": 19.9,
+   "full": 0.7462311557788944,
+   "longest": 900.0,
+   "fresh": 0.592964824120603,
+   "stale": 2850.0,
+   "landmarks": 0.5036249100592093,
+   "landmarkGap": 14350.0,
+   "buildings": 304,
+   "textured": 0.8596902531740747,
+   "looks": 10,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [
+    [
+     3050.0,
+     900.0
+    ]
+   ],
+   "staleAt": [
+    [
+     5800.0,
+     2850.0
+    ],
+    [
+     17500.0,
+     1600.0
+    ],
+    [
+     3350.0,
+     950.0
+    ]
+   ],
+   "landmarkAt": [
+    14350.0
    ]
   },
   {
@@ -3696,7 +3698,6 @@
    "landmarkAt": []
   },
   {
-<<<<<<< HEAD
    "id": "linncove",
    "name": "Linn Cove Viaduct",
    "place": "North Carolina, United States",
@@ -3780,8 +3781,6 @@
    ]
   },
   {
-=======
->>>>>>> origin/main
    "id": "merzouga",
    "name": "Merzouga",
    "place": "Drâa-Tafilalet, Morocco",
