@@ -1,4 +1,6 @@
 """What stands where: the lookout moved to where the city shows, the painted wall of San Ignacio, the school's yard, El Saladito's chiva, the garden and the sloth in the cloud forest."""
+import random
+
 MIRADOR, SECOND, SALADITO = 6450, 9380, 10371
 
 
@@ -13,6 +15,7 @@ def apply(S):
     # the lookout had looked at a rock face; now it stands where the road leaves the cloud (style concrete: a poured pad and a balustrade)
     S['lookouts'] = [{'atM': MIRADOR, 'side': 'right', 'widthM': 6.2, 'lengthM': 56, 'style': 'concrete'}, {'atM': SECOND, 'side': 'right', 'widthM': 5.4, 'lengthM': 26, 'style': 'concrete'}]
     for b in S['boards']:
+        b['front'] = True      # (every board had shown the rider its blank back)
         if b.get('title') == 'Mirador de Cali': b.update(atM=MIRADOR - 500)
     P += [put('as_banca', m, 'right', 8.2, rot=180, roadYM=.1, keep=True) for m in (MIRADOR - 14, MIRADOR + 3, SECOND - 5, SECOND + 5)]
     P += [put('kv_tinto', MIRADOR + 25, 'right', 6.7, rot=10, roadYM=.1, keep=True)]
@@ -26,14 +29,19 @@ def apply(S):
     P += [put('kv_porteria', 4536, 'right', 9.0, facing='along', rot=0, keep=True), put('kv_porteria', 4558, 'right', 9.0, facing='along', rot=180, keep=True), put('as_frutas', 7560, 'right', 6.4, clearM=4, keep=True), put('as_moto', 7568, 'right', 6.4, facing='along', rot=8, keep=True), put('kv_arepas', 11360, 'right', 6.4, clearM=4, keep=True), put('as_moto', 11368, 'right', 6.6, facing='along', rot=-10, keep=True)]
     # El Saladito: a chiva stopped before the shops, a grill, the fruit stand that was there
     P += [put('kv_chiva', SALADITO + 84, 'right', 6.9, clearM=9, roadYM=-.2, keep=True), put('kv_arepas', SALADITO + 72, 'right', 6.2, clearM=4, roadYM=-.25, keep=True)]
-    S['heroFronts']['assets'] = {k: v for k, v in S['heroFronts']['assets'].items() if k[-1] in '0346'}      # (four kinds between the streets, not eight: each kind costs up to six draws)
+    S['heroFronts']['assets'] = {k: v for k, v in S['heroFronts']['assets'].items() if k[-1] in '036'}      # (three kinds between the streets, not eight: each kind costs up to six draws)
     # lighter to draw: the city's houses past 3.2 km are specks in the haze (the far city stays), fewer and larger pieces, larger tiles of trees
-    S['buildingKit'].update(reachM=2600, chunkM=1000); S['buildings']['reachM'] = 3200; S['treeTileM'] = 900; S['life']['cows'] = [{**c, 'count': n} for c, n in zip(S['life']['cows'], (3, 2))]; S['vegetation']['forestDensity'] = .86
+    S['buildingKit'].update(reachM=1700, chunkM=1000, detailM=90); S['buildings']['reachM'] = 2600; S['treeTileM'] = 1500; S['life']['cows'] = [{**S['life']['cows'][0], 'count': 3}]; S['vegetation']['forestDensity'] = .86
     # fewer kinds at one spot (each costs three draws along the whole view): the rare ones give their share to their neighbours
-    Z = S['vegetation']['zones']; Z['bands'][1]['mix'] = {'guamo': .24, 'yarumo': .2, 'encenillo': .2, 'roble': .16, 'guadua': .2}; Z['town'] = {'mango': .32, 'platano': .24, 'palma': .16, 'guamo': .18, 'guayacan': .06, 'gualanday': .04}
+    Z = S['vegetation']['zones']; Z['bands'][1]['mix'] = {'guamo': .28, 'yarumo': .24, 'encenillo': .24, 'guadua': .24}; Z['town'] = {'mango': .40, 'platano': .28, 'palma': .22, 'guayacan': .06, 'gualanday': .04}
     # the cloud forest: a garden for hummingbirds, a sloth
     P += [put('kv_colibri', 12620, 'left', 8.0, rot=-48, scale=1.45, clearM=14, roadYM=-.3, overRoad=True, keep=True), put('kv_perezoso', 14060, 'right', 8.0, rot=62, scale=1.5, clearM=6, overRoad=True, keep=True)]      # (overRoad: his bough may reach over the verge)
     P += [put('as_frutas', 8388, 'right', 6.6, clearM=23, roadYM=-.3, keep=True), put('as_mesas', 8396, 'right', 8.4, roadYM=-.4, keep=True)]      # (in place of a blank grey wall by the road)
-    S['poles']['gaps'] = [[12010, 12190]]      # no wires across the waterfall
+    S['poles']['gaps'] = [[12010, 12190], [12930, 13100]]      # no wires across the waterfall nor through the guadua
+    # km 12.95–13.07: a tunnel of guadua, the clumps of both sides bowing to each other; an orchid seller where it opens
+    r = random.Random(12); P += [put('kv_guadua', round(12950 + i * 5.4 + (2.7 if sd == 'left' else 0), 1), sd, round(5.7 + r.random() * .7, 2), rot=round(r.uniform(-16, 16)), scale=round(r.uniform(.94, 1.12), 2), clearM=5, overRoad=True, keep=True) for i in range(23) for sd in ('left', 'right')]
+    P += [put('kv_orquideas', 13190, 'right', 6.6, rot=20, clearM=6, roadYM=-.3, keep=True), put('as_moto', 13197, 'right', 6.8, facing='along', rot=9, keep=True)]
+    # the white figure on its hill over Cali (toolbox/landmarks/far-city.js) four times its size, so that it stands on the skyline from the lookout
+    next(q for q in S['farCity']['landmarks'] if q['kind'] == 'cristo')['heightM'] = 110
     # km 16.43: a blank white house stood in the crowd's back; a restaurant with its tables takes the place
     P += [put('as_restaurante', 16436, 'right', 15.5, clearM=15, keep=True)]

@@ -9,7 +9,7 @@ from pittsburgh_kit import M, rgb
 from falls.kit import pack, cards, SCALE
 RED, YEL, BLU, GRN, ORA, CREAM, WOOD, WOODD, IRON, TIRE, STEEL = '#c5302b', '#f0b62c', '#24569c', '#2a8580', '#e27a2c', '#f0e4c8', '#a8713f', '#6d472a', '#2b2e31', '#1e1f21', '#b9bcbc'
 PEOPLE = {'kv_tinto': [[.95, 0, .35, -120, 's'], [-1.25, 0, -.5, 70, 's'], [-.9, 0, -1.35, 30, 's']], 'kv_domino': [[0, 0, -.95, 0, 'c'], [0, 0, .95, 180, 'c'], [-.95, 0, 0, 90, 'c'], [.95, 0, 0, -90, 'c'], [1.35, 0, 1.2, -130, 's']],
-          'kv_musica': [[-1.5, 0, -1.4, 60, 's'], [-.5, 0, -1.9, -110, 's'], [1.5, 0, -.5, 200, 's']], 'kv_arepas': [[.2, 0, .75, 180, 's'], [-.7, 0, -1.3, 10, 's'], [.6, 0, -1.4, -15, 's']], 'kv_colibri': [[-1.5, 0, -2.2, 20, 's'], [1.2, 0, 1.55, 180, 'c'], [1.9, 0, 1.55, 180, 'c']]}
+          'kv_musica': [[-1.5, 0, -1.4, 60, 's'], [-.5, 0, -1.9, -110, 's'], [1.5, 0, -.5, 200, 's']], 'kv_orquideas': [[2.35, 0, -.3, 200, 's'], [-.6, 0, -1.75, 10, 's']], 'kv_arepas': [[.2, 0, .75, 180, 's'], [-.7, 0, -1.3, 10, 's'], [.6, 0, -1.4, -15, 's']], 'kv_colibri': [[-1.5, 0, -2.2, 20, 's'], [1.2, 0, 1.55, 180, 'c'], [1.9, 0, 1.55, 180, 'c']]}
 
 
 def wheel(m, x, z, r, far, w=.26):
@@ -155,6 +155,34 @@ def perezoso(far):      # front −z: a sloth hanging under a yarumo's bough, hi
     return m
 
 
+def guadua(far):      # a clump of guadua by the road (front −z), its culms bowing over it: they cross the verge above 5.5 m and meet the other side's at 9
+    m = M(17); r = np.random.default_rng(21); G, G2, NODE = '#6e6a2c', '#7d763a', '#b9b388'; N = 8 if far == 0 else 6 if far == 1 else 4
+    for i in range(N):
+        x, z, lean, top, side = r.uniform(-1.3, 1.3), r.uniform(-.2, 1.3), r.uniform(4.6, 6.4), r.uniform(8.8, 10.4), r.uniform(-1.1, 1.1); P = lambda u: np.array([x + side * u * u, -1.4 + (top + 1.4) * (1 - (1 - u) ** 1.55), z - lean * u ** 2.6]); k = 9 if far == 0 else 5 if far == 1 else 3; q = [P(j / k) for j in range(k + 1)]; c = (G, G2)[i % 2]
+        for j in range(k): m.rod(tuple(q[j]), tuple(q[j + 1]), .085 * (1 - .7 * j / k), .085 * (1 - .7 * (j + 1) / k), 6 if far == 0 else 4, c)
+        if far == 0: [m.box(*(P(u) - [0, .02, 0]), .195 - .11 * u, .04, .195 - .11 * u, NODE) for u in np.linspace(.12, .62, 7)]
+        for j in range(16 if far == 0 else 8 if far == 1 else 4):      # sprays of narrow leaves along the upper half
+            u = .50 + .5 * (j + r.random()) / (16 if far == 0 else 8 if far == 1 else 4); p = P(min(u, 1)); a = r.uniform(0, 6.28)
+            for f in range(4 if far == 0 else 3): b = a + f * 1.45; L = r.uniform(.55, .95) * (1 if far == 0 else 1.5); d = np.array([math.cos(b), 0, math.sin(b)]); cards(m, [tuple(p), tuple(p + d * L * .5 + [0, .06, 0]), tuple(p + d * L + [0, -.22, 0])], [.05, .13 if far == 0 else .24, .01], ['#4f7a30', '#6c9a3c', '#8ab04c'], normal=(d[0] * .3, 1, d[2] * .3))
+    return m
+
+
+def orquideas(far):      # a flower seller's stand by the road: three steps of pots, orchids in white, violet, pink and yellow, a cane roof
+    m = M(18); COLS = ['#f4eef2', '#a04fb8', '#e06aa6', '#f0c23c', '#c9307a']; r = np.random.default_rng(6)
+    for x in (-1.9, 1.9): [m.rod((x, 0, z), (x, h, z), .055, .05, 6, '#b9a55a') for z, h in ((-.8, 2.35), (.9, 2.75))]
+    m.quad((-2.3, 2.28, -1.25), (2.3, 2.28, -1.25), (2.3, 2.85, 1.2), (-2.3, 2.85, 1.2), '#b88f4a', both=True)
+    if far < 2: [m.quad((-2.3 + i * .46, 2.31, -1.25), (-2.14 + i * .46, 2.31, -1.25), (-2.14 + i * .46, 2.88, 1.2), (-2.3 + i * .46, 2.88, 1.2), '#94703a', both=True) for i in range(10)]
+    for i, (y, z) in enumerate(((.35, -.75), (.75, -.2), (1.15, .35))):
+        m.box(0, 0, z, 3.7, y, .5, WOOD if i % 2 else WOODD)
+        for k in range(9 if far == 0 else 7 if far == 1 else 4):
+            n = 9 if far == 0 else 7 if far == 1 else 4; x = -1.65 + 3.3 * k / (n - 1); c = COLS[(k * 2 + i) % 5]; m.lathe(x, y, z, [(.09, 0), (.13, .2)], 6, '#b5613c')
+            for s in range(3 if far == 0 else 1):
+                a = r.uniform(0, 6.28); hx, hy, hz = x + math.cos(a) * .10, y + .62 + s * .08, z + math.sin(a) * .08 - .05
+                if far < 2: m.rod((x, y + .2, z), (hx, hy, hz), .012, .008, 4, '#4c7a34')
+                for j in range(3 if far == 0 else 2): m.ball(hx + (j - 1) * .09, hy - .05 * j, hz - .06, .075 if far == 0 else .12, c, 5, sy=.8)
+    return m
+
+
 def arch(m, x, y0, w, h, z, col, far, out=.05, rim=None):      # an arched opening on a wall that faces −z
     n = 8 if far == 0 else 4
     if rim: arch(m, x, y0 - .02, w + .5, h + .25, z, rim, far, out * .5)
@@ -242,7 +270,7 @@ def talud(far):      # grass over the footbridge's bank, which is bare concrete-
     return m
 
 
-KIT = {'kv_talud': talud, 'kv_iglesia': iglesia, 'kv_escuela': escuela, 'kv_chiva': chiva, 'kv_tinto': tinto, 'kv_domino': domino, 'kv_musica': musica, 'kv_porteria': goal, 'kv_arepas': arepas, 'kv_colibri': colibri, 'kv_perezoso': perezoso}
+KIT = {'kv_guadua': guadua, 'kv_orquideas': orquideas, 'kv_talud': talud, 'kv_iglesia': iglesia, 'kv_escuela': escuela, 'kv_chiva': chiva, 'kv_tinto': tinto, 'kv_domino': domino, 'kv_musica': musica, 'kv_porteria': goal, 'kv_arepas': arepas, 'kv_colibri': colibri, 'kv_perezoso': perezoso}
 
 if __name__ == '__main__':
     A = {}
