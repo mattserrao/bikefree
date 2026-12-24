@@ -1,14 +1,16 @@
 // Two more kinds of land (new regions 2, 22 Dec 2026), asked for in ENGINE_ROUTES like those of land-kinds.js:
-//   ground: { strata: { amount, colors: [grey, ochre, brown, pale], bedM, dip: [x, z] } }   Jebel Jais: limestone in level beds, clean bands at every distance
+//   ground: { strata: { amount, colors: [grey, ochre, brown, pale], bedM, dip: [x, z], scree } }   Jebel Jais: limestone in level beds, clean bands at every distance; scree: the loose ground between them in a colour of its own (Chicamocha: red), else the rock's grey
 //   ground: { tundra: { amount, poly: [x, z, r] } }                                         Denali: autumn's crimson, orange and gold in patches; poly: coloured volcanic slopes round a place (m from the start)
 //   under: { more: ['tundra'] }                                                             the dwarf birch, willow and blueberry that grow there, on the same patches
 // A route that asks for neither gets the ground's shader as before, to the letter.
 import * as THREE from '../../vendor/three.js';
 import { Build, leaf, shrub, ss } from './plants.js';
+import { fieldUniforms, FIELD_PARS, FIELD_GLSL, MORE_FIELDS } from './land-fields.js';
 
 const col = (h) => new THREE.Color(h);
 export const w2cUniforms = (p) => ({
-  ...(p.strata ? { uStrata: { value: new THREE.Vector4(p.strata.amount ?? 1, p.strata.bedM ?? 26, ...(p.strata.dip || [.03, -.045])) }, cBed: { value: (p.strata.colors || ['#8f8b84', '#a58a66', '#7a685a', '#b9ab95']).map(col) } } : {}),
+  ...fieldUniforms(p),
+  ...(p.strata ? { uStrata: { value: new THREE.Vector4(p.strata.amount ?? 1, p.strata.bedM ?? 26, ...(p.strata.dip || [.03, -.045])) }, ...(p.strata.scree ? { cBedScree: { value: col(p.strata.scree) } } : {}), cBed: { value: (p.strata.colors || ['#8f8b84', '#a58a66', '#7a685a', '#b9ab95']).map(col) } } : {}),
   ...(p.tundra ? { uTundra: { value: p.tundra.amount ?? 1 }, uPoly: { value: new THREE.Vector3(...(p.tundra.poly || [0, 0, 0])) } } : {}),
 });
 
@@ -39,7 +41,7 @@ const TUNDRA_LATE = /* glsl */`
         float y = h / 21. + nm.r * 3.4 + nb.r * 6. + dot(p, vec2(.0023, .0031)), i = floor(y), f = smoothstep(.62, 1., fract(y)), a = mix(hash12(vec2(i, 4.)), hash12(vec2(i + 1., 4.)), f); vec3 rust = vec3(.300, .112, .050), och = vec3(.390, .235, .085), cream = vec3(.440, .350, .235), pur = vec3(.190, .140, .160), gry = vec3(.215, .205, .195); vec3 c = a < .5 ? mix(mix(rust, och, smoothstep(.20, .30, a)), cream, smoothstep(.43, .49, a)) : mix(mix(cream, pur, smoothstep(.50, .57, a)), mix(gry, rust, .45), smoothstep(.88, .96, a)); float l = dot(s.a, vec3(.333)) / .13; s.a = mix(s.a, c * clamp(l, .55, 1.35), k * .88); } }`;
 
 /** What makeGround adds for these uniforms: its key, declarations, what goes in before the rock and what after it. All empty for every other route. */
-export const w2cGround = (U) => ({ key: `${U.uStrata ? '-strata' : ''}${U.uTundra ? '-tundra' : ''}`, pars: `${U.uStrata ? STRATA_PARS : ''}${U.uTundra ? TUNDRA_PARS : ''}`, open: U.uTundra ? TUNDRA_OPEN : '', late: `${U.uStrata ? STRATA_LATE : ''}${U.uTundra ? TUNDRA_LATE : ''}` });
+export const w2cGround = (U) => ({ key: `${U.uStrata ? '-strata' : ''}${U.cBedScree ? '-scree' : ''}${U.uTundra ? '-tundra' : ''}${U.uFieldA ? '-fields' : ''}`, pars: `${U.uStrata ? STRATA_PARS : ''}${U.cBedScree ? 'uniform vec3 cBedScree;' : ''}${U.uTundra ? TUNDRA_PARS : ''}${U.uFieldA ? FIELD_PARS : ''}`, open: `${U.uTundra ? TUNDRA_OPEN : ''}${U.uFieldA ? FIELD_GLSL : ''}`, late: `${U.uStrata ? (U.cBedScree ? STRATA_LATE.replace('vec3(1.10, 1.0, .87)', 'cBedScree / max(dot(cBedScree, vec3(.36, .36, .28)), .02)') : STRATA_LATE) : ''}${U.uTundra ? TUNDRA_LATE : ''}` });
 
 /** The same patches as the shader's fall(): [crimson, gold], 0–1. */
 const n1 = [0, 0, 0, 0], n2 = [0, 0, 0, 0];
@@ -49,6 +51,7 @@ function willow(r, stems = 15, per = 11, big = 1) { const B = new Build(), UP = 
   for (let j = 0; j < per; j++) { const t = .22 + .78 * (j + r()) / per, b = j * 2.4 + a, d = new THREE.Vector3(Math.cos(b), .75, Math.sin(b)).normalize(); leaf(B, at(t), d, new THREE.Vector3(-Math.sin(b), 0, Math.cos(b)), (.13 + .07 * r()) * big, (.020 + .010 * r()) * big, .35 + .65 * t, r(), d.clone().lerp(UP, .4).normalize()); } } return B; }
 const LEAF = (a, b) => `float t = vI.y; alb = mix(${a}, ${b}, clamp(t * .75 + (vT.z - .5) * .7, 0., 1.)) * (.40 + .80 * vT.x); rough = .6; ao = .28 + .72 * vT.x; thru = alb * .6 * vT.x; bfGloss = .22;`;
 export const MORE_W2C = {
+  ...MORE_FIELDS,
   tundra: (x, r) => {
     const open = (c) => c.wild * (1 - c.crop) * (1 - c.wood * .35), far = () => ({ build: shrub(r, 44, 1.6), from: 30 });
     return [

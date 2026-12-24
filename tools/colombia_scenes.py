@@ -285,6 +285,8 @@ def cocora():
     # [colombia finish, 19 Dec 2026] Salento as a closed street of painted houses (the owner's finish); the sun low over the valley's head on the way up
     I.old_town(S, [(40, 606)], seed=5, sun=(17, 106), baked='morning', region='co', colours={'top': '#4a80b8', 'horizon': '#b4c6cc', 'sun': '#ffd9a4', 'hemiSky': '#ece6d8', 'hemiGround': '#8a8a66'}, hemiI=1.75, sunI=3.2, exposure=1.1, saturation=.92, air=.4, lines=True, bounce=.24,
                busy=[(0, 160)], grade={'saturation': .96, 'contrast': .07, 'warm': .1, 'lift': .016, 'sun': 1.12, 'sky': 1.0})
+    from cocora import dress      # [cocora treatment, 23 Dec 2026] the valley opened, small scenes by the road: tools/cocora/
+    dress(S, dict(L=line('cocora'), put=put, N=N, FIN=FIN, HEB=HEB, FON=FON))
     S['preview'] = {'positionM': 9400, 'camera': 'chase'}; return S
 
 
@@ -384,11 +386,15 @@ def true_metres(rid, S):
     for b in S['boards']:
         if b.get('lines'): b['lines'] = [x.replace(f'{(len(F) - 1) / 100:.1f} km', f'{t[-1] / 1000:.1f} km') for x in b['lines']]
     return S
+def own(rid, S):
+    """[cartagena treatment, 23 Dec 2026] a route's own parts (tools/<id>/), last, in the metres the app reads"""
+    if rid == 'cartagena': import cartagena as C; C.apply(S)
+    return S
 def dressed(rid, S):
     if rid == 'letras':      # [letras treatment, 23 Dec 2026] its cloud, its forest and moor, what stands beside the road: tools/letras/
         from letras import dress, way; return dress(S, dict(put=put, info=info, END=way.END, FIN=way.END - 60))
     return S
-def main(): I.SCENES = {k: (lambda k=k, f=f: dressed(k, true_metres(k, f()))) for k, f in SCENES.items()}; I.main()
+def main(): I.SCENES = {k: (lambda k=k, f=f: own(k, dressed(k, true_metres(k, f())))) for k, f in SCENES.items()}; I.main()
 
 
 if __name__ == '__main__': main()
