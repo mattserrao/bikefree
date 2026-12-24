@@ -4149,6 +4149,10 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.72.0 — the Pittsburgh Christmas lap is gone (branch `remove-pgh-christmas-test`, 24 Dec)
+- [x] Owner, 24 Dec: "remove Pittsburgh route which is not Oakland nor the highlights route". The Christmas lap (`pghchristmas`), its scene, segments and pictures are out of the app; Pittsburgh: Oakland and Pittsburgh: Highlights stay
+- [x] Its ten achievements stay with who earned them (listed under Pittsburgh: Oakland); old rides count for Oakland; a workout with it as scenery opens Oakland
+- [x] The Three Rivers jersey and the Christmas Jumper are earned on Oakland now; the Tour of Lights ends there
 ## v1.71.0 — KM18, the Pittsburgh treatment (branch `treat-km18-test`, 24 Dec)
 - **The ride:** the barrio in thin morning fog, out into the sun at the lookout (km 6.4), where the camera climbs to show the city under a sea of cloud. Neighbours, stalls, dominoes and music in the three barrio streets, a painted wall, kites past the school, a guadua tunnel (km 13.0), an orchid seller, a chiva, a sloth and hummingbirds. Distance, climb, segments, the street houses and the yellow footbridge finish are unchanged.
 - **Faults gone:** gates, walls and little houses pinned to rock banks; crumpled aprons; loose slabs; boards that showed their backs; the empty crowd stretches of San Ignacio and El Saladito; a hard gravel and concrete edge along the road.

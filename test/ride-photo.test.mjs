@@ -1,8 +1,8 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { SPOTS, spotsOf, spotNow, photoName } from '../js/ride-photo.js';
 const cat = JSON.parse(fs.readFileSync('routes/parks/index.json', 'utf8'));
-test('all three Pittsburgh routes have their views; highlights uses the long lap\'s', () => {
-  assert.ok(spotsOf({ id: 'pghoakland' }) && spotsOf({ id: 'pghchristmas' })); assert.equal(spotsOf({ id: 'pghhighlights', base: { id: 'pghoakland' } }), SPOTS.pghoakland); assert.equal(spotsOf({ id: 'stelvio' }), null);
+test('both Pittsburgh routes have their views; highlights uses the long lap\'s', () => {
+  assert.ok(spotsOf({ id: 'pghoakland' })); assert.equal(spotsOf({ id: 'pghhighlights', base: { id: 'pghoakland' } }), SPOTS.pghoakland); assert.equal(spotsOf({ id: 'stelvio' }), null);
   const keep = cat.find((r) => r.id === 'pghhighlights').cuts.keep, on = SPOTS.pghoakland.filter((q) => q.atM != null && keep.some(([a, b]) => q.atM >= a && q.atM < (b ?? 1e9)));
   assert.equal(on.length, SPOTS.pghoakland.filter((q) => q.atM != null).length, 'every view of the long lap is on the highlights route');
   for (const [id, l] of Object.entries(SPOTS)) for (const q of l) if (q.atM != null) assert.ok(q.atM < cat.find((r) => r.id === id).km * 1000);
