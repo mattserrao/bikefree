@@ -50,11 +50,26 @@ def table(h, la, lo):
     m = m * S(2350, 3100, v); return np.where(m > 14, np.maximum(h, m), h)
 
 
-shape = lambda h, la, lo: table(harbour(peak(np.array(h, float), *(np.broadcast_to(q, np.shape(h)) for q in (la, lo))), *(np.broadcast_to(q, np.shape(h)) for q in (la, lo))), *(np.broadcast_to(q, np.shape(h)) for q in (la, lo)))
+def town(h, la, lo):
+    """Beach Road's landward side: no raw bank beside the pavement, the hill begins behind the first houses        pure"""
+    r, m, side, road = (q.reshape(np.shape(h)) for q in W.near(la, lo)); k = S(27930, 27990, m) * S(29900, 29860, m) * (side == 1) * (r > 8) * S(66, 40, r); cap = road + .4 + np.maximum(r - 22, 0) * .14; return np.where(h > cap, h + (cap - h) * k, h)
+
+
+def dry(H):
+    """The ponds round the finish filled in: at dusk they shone like lamps beside the arch."""
+    L = H['lakes']; out = [q for q in L['list'] if math.hypot((q['lat'] - FINISH[0]) * 111320, (q['lon'] - FINISH[1]) * 92400) < 9000]; ids = {q['id'] for q in out}; L['rle'] = [0 if i % 2 == 0 and v in ids else v for i, v in enumerate(L['rle'])]; L['list'] = [q for q in L['list'] if q['id'] not in ids]; return out
+
+
+def filled(h, la, lo, ponds):
+    for q in ponds: d = np.hypot((la - q['lat']) * 111320, (lo - q['lon']) * 92400); h = np.where((d < 60 + 75 * math.sqrt(q['areaHa'])) & (h < q['level'] + .6) & (h > -8) & (q['areaHa'] < 6), q['level'] + .6, h)
+    return h
+
+
+shape = lambda h, la, lo: town(table(harbour(peak(np.array(h, float), *(np.broadcast_to(q, np.shape(h)) for q in (la, lo))), *(np.broadcast_to(q, np.shape(h)) for q in (la, lo))), *(np.broadcast_to(q, np.shape(h)) for q in (la, lo))), *(np.broadcast_to(q, np.shape(h)) for q in (la, lo)))
 
 if __name__ == '__main__':
     p = os.path.join(ROOT, 'routes/scenes/chapmans-far.json'); F = json.load(open(p)); G = Grid(os.path.join(ROOT, 'routes/scenes/chapmans-terrain.grid.bin.gz'))
     assert NOTE not in F.get('edits', []) and NOTE not in G.H.get('provenance', {}).get('edits', []), 'already shaped: git checkout the grid and the far land first'
     n, c = F['n'], F['cellM']; H = np.frombuffer(base64.b64decode(F['h']), '<i2').reshape(n, n).astype(float) + F['base']; J, I = np.mgrid[0:n, 0:n]
     H = shape(H, F['center'][0] + ((n - 1) / 2 - J) * c / 110540, F['center'][1] + (I - (n - 1) / 2) * c / (111320 * math.cos(math.radians(F['center'][0])))); F['h'] = base64.b64encode(np.clip(np.round(H - F['base']), 0, 32767).astype('<i2').tobytes()).decode(); F['edits'] = [NOTE]
-    json.dump(F, open(p, 'w'), separators=(',', ':')); G.each(shape); G.save(NOTE); print('highest', G.coarse.max().round(), G.fine.max().round())
+    json.dump(F, open(p, 'w'), separators=(',', ':')); G.each(shape); P = dry(G.H); G.each(lambda h, la, lo: filled(h, la, lo, P)); print([q['id'] for q in P]); G.save(NOTE); print('highest', G.coarse.max().round(), G.fine.max().round())
