@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Lofoten's own small models, in numpy: a blue-grey arctic fox, a photographer's tripod with its red lamp. Three levels each, in the placed models' format.
+"""Lofoten's own small models, in numpy: a white arctic fox, a photographer's tripod with its red lamp. Three levels each, in the placed models' format.
   python3 tools/lofoten/kit.py      → models/lofoten/finds.json"""
 import json, math, os, sys
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'tools', 'falls'))
 from pittsburgh_kit import M
 from kit import lump, pack, SCALE      # Falls Creek's helpers (tools/falls/kit.py)
-FUR, FURL, FURD, NOSE = '#59616e', '#8a94a3', '#3b414c', '#101216'
+FUR, FURL, FURD, NOSE = '#d5dbe4', '#eef2f7', '#9aa3b0', '#101216'
 
 
 def tube(m, pts, rad, cols, seg, squash=1.0):      # one smooth skin along a line: rings of radius rad, each its own colour
@@ -39,8 +39,9 @@ def berg(far, seed=31, size=(4.6, 2.1, 2.9)):      # a back of dark gneiss, worn
 def bergb(far): return berg(far, 47, (2.1, 1.15, 1.6))
 
 
-def tripod(far):      # front −z: three legs, a camera with a long hood tilted at the sky, a bag in the snow
+def tripod(far, glow=False):      # front −z: three legs, a camera with a long hood tilted at the sky, a bag in the snow
     m = M(9); D, G = '#23262b', '#4a5058'
+    if glow: m.box(0, 1.385, 0, .15, .10, .125, '#9fd8ff'); m.ball(-.02, 1.52, .02, .035, '#ff5a3c', 6); return m      # its screen, and the red lamp on top
     for a in (.3, 2.4, 4.5): m.rod((0, 1.28, 0), (math.cos(a) * .48, -.05, math.sin(a) * .48), .020, .013, (6, 5, 3)[far], D)
     m.box(0, 1.27, 0, .10, .09, .10, G); m.box(0, 1.37, 0, .17, .12, .10, D); m.rod((0, 1.44, -.04), (0, 1.52, -.26), .050, .062, (12, 8, 5)[far], D); m.box(.45, -.02, .55, .42, .28, .24, '#a5342a', .5, snow=.03)
     return m
@@ -114,26 +115,35 @@ def warning(far, glow=False):      # the slide warning before the galleries: two
 
 
 
-def icefall(far, W=6.4, H=5.2):      # a frozen fall over a dark step of rock: a fluted curtain, thick at the top, columns of uneven length, a foot of ice; front -z, its back in the slope
-    m = M(4); lump(m, (0, -.4, 4.0), (W * 1.02, H * 1.06, 4.7), 61, (30, 18, 11)[far], '#69727e', SNOWC, .13, topfrom=.16); [lump(m, (x, -.7, z), (W * .55, H * q, 2.9), sd, (18, 11, 7)[far], '#626b77', SNOWC, .16, topfrom=.10) for x, z, q, sd in ((-W * .92, 3.4, .62, 63), (W * .95, 3.7, .50, 67))]
-    n, k = ((58, 15), (32, 9), (16, 6))[far]; r = np.random.default_rng(8); col = r.uniform(0, 1, 40); U = np.linspace(-1, 1, n); T = np.linspace(0, 1, k); V = []; C = []
-    ph = lambda u: (u + 1) * 4.6 + .35 * math.sin(u * 5.1)
+def crag(far, W=15., H=6.4, seed=5):      # a step of rock in the slope: a dark broken face that runs out into the snow at both ends, snow on its ledges and behind its brow, frozen water down three clefts; long side along x, front -z
+    m = M(4); r = np.random.default_rng(seed); n, k = ((72, 22), (40, 13), (22, 8))[far]; U, T = np.linspace(-1, 1, n), np.linspace(0, 1, k); V, C, G = [], [], []
+    ph = r.uniform(0, 6.3, 8); wob = lambda a, b: .5 * math.sin(a * 1.3 + b * .9 + ph[0]) + .3 * math.sin(a * 2.9 - b * 1.7 + ph[1]) + .2 * math.sin(a * 6.1 + b * 3.3 + ph[2])
+    fold = lambda x: 1.1 * abs(math.sin(x * .55 + ph[3])) + .5 * abs(math.sin(x * 1.45 + ph[4]))      # upright ribs and clefts
+    ICE = ((-5.2, 1.7, .95), (1.1, 2.5, 1.0), (7.0, 1.4, .8))
+    rock, dark, snow, i0, i1 = (np.array([int(c[q:q + 2], 16) for q in (1, 3, 5)], float) for c in ('#6f7884', '#3d444e', SNOWC, '#7fa9c4', '#dcebf4'))
     for u in U:
-        q = ph(u); i = int(q); f = q - i; rib = math.sin(math.pi * f) ** .7; edge = max(0, 1 - abs(u) ** 3.2); L = (.55 + .45 * col[i]) * (.35 + .65 * edge)      # (each column its own length)
+        x = u * W; hh = H * max(0, 1 - abs(u) ** 2.6) * (.86 + .16 * wob(x * .28, 1)) - .9 * abs(u) ** 6; ice = max((w * max(0, 1 - ((x - c) / b) ** 2) for c, b, w in ICE), default=0)
         for t in T:
-            y = H * (.97 - .10 * u * u) - (H + .5) * t * min(1, L * 1.25); step = .20 * math.sin(t * 9 + col[i] * 6) * (1 - far * .3)
-            z = 2.6 - 3.5 * math.sqrt(max(.03, 1 - (u * .80) ** 2)) * (.62 + .42 * math.sin(math.pi * min(1, .18 + t * .55))) - (.12 + .42 * rib * (1 - .45 * t) + step * .6) * (edge ** .5) + (1 - edge) * .9 + (t > .98) * .5 * (L < .7)
-            V.append((u * W * .56 + .10 * math.sin(t * 7 + i), y, z)); w = np.clip(.25 + .75 * rib - .25 * t + .2 * step, 0, 1); a, b = np.array((92., 138, 168)), np.array((214., 232, 242)); c = a * (1 - w) + b * w; s = np.clip(1 - t * 9, 0, 1); C.append(c * (1 - s) + np.array((233., 239, 247)) * s)
+            if t < .62:      # the face
+                f = t / .62; y = -1.6 + (hh + 1.6) * f; led = .55 * (round(f * 4) / 4 - f) * 2 * (1 - ice); z = 1.7 * f - 1.05 * fold(x) * (1 - abs(u) ** 3) * math.sin(math.pi * min(1, .25 + f * .8)) - led - ice * (.55 + .25 * math.sin(x * 6.5 + ph[5]) + .18 * math.sin(f * 7 + x)) + .30 * wob(x * .9, y * 1.1) * (1 - ice)
+                c = rock * (.92 + .14 * wob(x * 1.7, y * 1.9)) * (1 - .30 * math.exp(-(math.sin(x * .55 + ph[3]) / .22) ** 2))
+                if f < .16: c = c * (f / .16) + snow * (1 - f / .16)
+                if f > .93: c = snow
+                q = min(1, ice * 2.2); w = np.clip(.45 + .4 * math.sin(x * 6.5 + ph[5]) + .2 * math.sin(f * 9 + x * 2), 0, 1); c = c * (1 - q) + (i0 * (1 - w) + i1 * w) * q if .05 < f < .95 else c
+            else:      # the snow behind its brow, back into the slope
+                f = (t - .62) / .38; y = hh + .22 * math.sin(math.pi * min(1, f * 2.2)) * max(0, 1 - abs(u) ** 2) - 4.6 * f ** 1.4; z = 1.7 + 9 * f; c = snow
+            V.append((x, y, z)); C.append(c)
     A = np.array(V); I = []; N = np.zeros_like(A)
     for i in range(n - 1):
         for j in range(k - 1):
             a, b, c, d = i * k + j, i * k + j + 1, (i + 1) * k + j, (i + 1) * k + j + 1
-            for q in ((a, c, b), (b, c, d)): f = np.cross(A[q[1]] - A[q[0]], A[q[2]] - A[q[0]]); q = q if f[2] < 0 else (q[0], q[2], q[1]); f = f if f[2] < 0 else -f; I += list(q); N[list(q)] += f
-    N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; m.add(A, N, np.array(C), I, gloss=.55); drift(m, -W * .72, W * .72, -2.3, 2.2, .62, (12, 8, 5)[far], 9); return m
+            for q in ((a, b, c), (b, d, c)):
+                f = np.cross(A[q[1]] - A[q[0]], A[q[2]] - A[q[0]]); out = f @ np.array((0, .6, -1.)); q = q if out > 0 else (q[0], q[2], q[1]); f = f if out > 0 else -f; I += list(q); N[list(q)] += f
+    N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; m.add(A, N, np.array(C), I, gloss=.12); return m
 
 
-KIT = {'lo_berg': berg, 'lo_bergb': bergb, 'lo_fox': fox, 'lo_tripod': tripod, 'lo_fence': fence, 'lo_baat': boat, 'lo_skur': shelter, 'lo_lykt': snowlamp, 'lo_varsel': warning, 'lo_isfall': icefall}
-LIT = {'lo_skur': shelter, 'lo_lykt': snowlamp, 'lo_varsel': warning}      # (their lit parts: js/world/toolbox/city/kit-place.js)
+KIT = {'lo_berg': berg, 'lo_bergb': bergb, 'lo_fox': fox, 'lo_tripod': tripod, 'lo_fence': fence, 'lo_baat': boat, 'lo_skur': shelter, 'lo_lykt': snowlamp, 'lo_varsel': warning, 'lo_hammer': crag}
+LIT = {'lo_tripod': tripod, 'lo_skur': shelter, 'lo_lykt': snowlamp, 'lo_varsel': warning}      # (their lit parts: js/world/toolbox/city/kit-place.js)
 if __name__ == '__main__':
     A = {}
     for k, f in KIT.items():
