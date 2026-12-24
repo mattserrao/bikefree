@@ -1080,6 +1080,6 @@
  ],
  "ventoux": [
   {"name":"The summit tower","fromM":19740,"toM":20160,"lat":44.17394,"lon":5.27848,"topM":70,"maxDeg":27,"backM":5,"clearM":110,"wideDeg":5,"easeM":90},
-  {"name":"Under the tower","fromM":21128,"toM":21272,"lat":44.17394,"lon":5.27848,"topM":80,"maxDeg":15,"backM":1.5,"wideDeg":17,"easeM":45,"outM":36}
+  {"name":"Under the tower","fromM":21128,"toM":21272,"lat":44.17394,"lon":5.27848,"topM":80,"maxDeg":26,"backM":1,"wideDeg":19,"easeM":45,"outM":36}
  ]
 }
