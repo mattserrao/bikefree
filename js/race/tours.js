@@ -129,13 +129,16 @@ export const TOURS = [
     // [grid replacements, 24 Dec 2026] (its stages on the old free-ride maps gave way to the two routes that took their place)
     stages: [{ item: 'builtin-park-eriecanal', name: 'Towpath Time Trial', startM: 1950, lengthM: 3300, km: 3.3, climbM: 1, sub: 'A flat gravel prologue beside the canal' },
       { item: 'builtin-park-eriecanal', name: 'Erie Canal', sub: 'Gravel towpath, farm hills and a climb through the maples' }, { item: 'builtin-park-skaneateles', name: 'Skaneateles Lake', sub: 'Along the shore, then up to Bacon Hill for the view' }] },
+  // [grid replacements, 24 Dec 2026]
+  { id: 'canyon-country', name: 'Canyon Country tour', where: 'Utah · Arizona', region: 'United States', image: 'routes/places/kanab.webp', field: { size: 24, mode: 'teams' },
+    stages: [{ item: 'builtin-park-kanab', name: 'Kanab Canyon', sub: 'Past the arches, over Hoodoo Rim and through the tunnel' }, { item: 'builtin-park-kanab', name: 'Hoodoo Rim Hill Climb', startM: 8280, lengthM: 3670, km: 3.7, climbM: 118, sub: 'Between the canyon walls, against the clock' }, { item: 'builtin-park-buttevalley', name: 'Butte Valley', sub: 'Gravel under the Mittens at sunset, a sprint down the movie street' }, { item: 'builtin-park-lemmon', name: 'Mount Lemmon', sub: 'From the saguaros to the pines' }] },
   // [pittsburgh, 21 Dec 2026] winter's own: the park in its last gold, the fjord road under the northern lights, then home for Christmas
   { id: 'tour-of-lights', name: 'Tour of Lights', where: 'Central Park, the Lofoten islands and Pittsburgh · from the last leaves to Christmas', region: 'United States', image: 'routes/places/pghoakland.webp', field: { size: 30, mode: 'teams' },
     stages: [{ item: 'builtin-park-centralpark', name: 'Central Park', laps: 2, sub: 'Two laps in the low autumn sun' }, { item: 'builtin-park-lofoten', name: 'Lofoten', sub: 'Snow, moonlight and the northern lights' }, { item: 'builtin-park-pghoakland', name: 'Pittsburgh: Oakland', sub: 'Through the glass rooms of Phipps, then home to the Christmas market' }] },
 ];
 export const TOUR_BY_ID = Object.fromEntries(TOURS.map((t) => [t.id, t]));
 /** A stage on a map or route that is gone → the one that took its place (tours under way and tours of your own). */
-export const itemNow = (id) => { const s = String(id || ''); return /^builtin-graph-cny\b/.test(s) ? 'builtin-park-eriecanal' : /^builtin-graph-skan\b/.test(s) ? 'builtin-park-skaneateles' : s === 'builtin-park-pghchristmas' || /^builtin-graph-pgh\b/.test(s) ? 'builtin-park-pghoakland' : /^builtin-graph-nyc\b/.test(s) ? 'builtin-park-centralpark' : id; };
+export const itemNow = (id) => { const s = String(id || ''); return /^builtin-graph-cny\b/.test(s) ? 'builtin-park-eriecanal' : /^builtin-graph-skan\b/.test(s) ? 'builtin-park-skaneateles' : /^builtin-graph-(outwest|ow)\b/.test(s) ? (/butte-valley|johnson-canyon/.test(s) ? 'builtin-park-buttevalley' : 'builtin-park-kanab') : s === 'builtin-park-pghchristmas' || /^builtin-graph-pgh\b/.test(s) ? 'builtin-park-pghoakland' : /^builtin-graph-nyc\b/.test(s) ? 'builtin-park-centralpark' : id; };
 /** A rider's saved tours ({ active, mine }) with every stage on a route that is still there: a replaced one is ridden whole. */
 export function stagesNow(d) {
   for (const t of [d?.active, ...(d?.mine || [])]) for (const st of t?.stages || []) { const now = itemNow(st.item); if (now === st.item) continue; st.item = now; for (const k of ['startM', 'lengthM', 'km', 'climbM', 'part', 'name', 'sub']) delete st[k]; }

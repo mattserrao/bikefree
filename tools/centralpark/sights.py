@@ -24,7 +24,7 @@ def apply(S, api):
     S['_isle'] = [list(shift(*pt, e, n_)) for e, n_ in ((-6, -15), (15, -8), (16, 12), (-2, 18), (-9, 4))]
     # Belvedere: twice as large in view, on the rock it was built to crown, at the head of the Great Lawn where the drive looks straight at it (the open-air theater in front of it makes room)
     P[:] = [q for q in P if q['asset'] != 'pk_delacorte']
-    la, lo = SIGHT['belv']; b = bearing(la, lo, 8450); P += [pinned('cq_wornrockv', la, lo, b + 8, clearM=38, yAbs=31.0, scale=1.25, boxM=[66, 56]), pinned('nyc_belvedere', la, lo, b, clearM=30, yAbs=44.4, scale=1.8)]
+    la, lo = SIGHT['belv']; b = bearing(la, lo, 8450); P += [pinned('cq_wornrockv', la, lo, b + 8, clearM=46, yAbs=31.0, scale=1.25, boxM=[66, 56]), pinned('nyc_belvedere', la, lo, b, clearM=30, yAbs=44.4, scale=1.8)]
     V += lanes(la, lo, span(8370, 8620, 18), 16)
     # one window to the glass towers along the park's south side
     V += [{'lat': a, 'lon': o, 'widthM': 17} for m in (700, 725, 750, 775, 800) for r in (22, 40, 58) for a, o in [W.at(m, r)]]

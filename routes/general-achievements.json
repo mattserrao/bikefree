@@ -12,8 +12,9 @@
    "pghhighlights",
    "skaneateles",
    "eriecanal",
+   "kanab",
+   "buttevalley",
    "centralpark",
-   "outwest",
    "lemmon",
    "giants"
   ],
@@ -173,7 +174,6 @@
   "skan": "US",
   "centralpark": "US",
   "nyc": "US",
-  "outwest": "US",
   "alpedhuez": "FR",
   "roubaix": "FR",
   "ventoux": "FR",
@@ -272,7 +272,9 @@
   "denali": "US",
   "kotor": "ME",
   "skaneateles": "US",
-  "eriecanal": "US"
+  "eriecanal": "US",
+  "kanab": "US",
+  "buttevalley": "US"
  },
  "achievements": [
   {

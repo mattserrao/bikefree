@@ -9,7 +9,7 @@ import { decodeGraph } from '../js/graph.js';
 import { makeProjection } from '../js/world/geo.js';
 import { mapProfile } from '../js/world/toolbox/map-profile.js';
 
-export const MAPS = ['outwest'];
+export const MAPS = ['longvalley'];
 const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 24);
 
 /** A map's edges in the local frame (as GraphWorld's constructor lays them), its profile, widths and arms. */
