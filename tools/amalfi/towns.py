@@ -122,7 +122,7 @@ def build(name, la0, lo0, put, G, far=False):
         e = 9.; gx, gz = (g(x + e, z) - g(x - e, z)) / (2 * e), (g(x, z + e) - g(x, z - e)) / (2 * e); sl = math.hypot(gx, gz); want = math.atan2(-gx, gz) if sl > .08 else math.radians(T['look']); turn = min((turn + q * math.pi / 2 for q in range(4)), key=lambda t: -math.cos(t - want))      # (it keeps its own street's line, and looks down the slope)
         f, r = np.array([math.sin(turn), -math.cos(turn)]), np.array([math.cos(turn), math.sin(turn)]); C = [g(*(np.array([x, z]) + r * a * w / 2 + f * b * d / 2)) for a in (-1, 1) for b in (-1, 1)]; mid = g(x, z)
         if mid < 2 or sl > 1.25: continue
-        H = (R.choice([2, 3, 3, 4]) * 3.3 + .5) * T['tall']; house(m, x, z, turn, w, d, min(C) - 1.2, max(min(C), mid - d * .3), H, T, R, far or W.near(la0 - z / W.R, lo0 + x / W.KX)[0][0] > 150); keep.append(i)
+        H = (R.choice([2, 3, 3, 4]) * 3.3 + .5) * T['tall']; house(m, x, z, turn, w, d, min(C) - 1.2, max(min(C), mid - d * .3), H, T, R, far or W.near(la0 - z / W.R, lo0 + x / W.KX)[0][0] > 260); keep.append(i)
     if name == 'positano':
         x, z, _ = S[0]; y = g(x, z); m.box(x, y - 8, z + 2, 26, 21, 20, '#f3ecdc'); m.box(x, y - 8, z + 17, 13, 17, 12, '#f1e8d4'); dome(m, x, y + 13, z, 10.5, 5.5); tower(m, x + 24, y, z + 6, 7.5, 27, 0)
         umbrellas(m, G, la0, lo0, ((40.62748, 14.48665), (40.62775, 14.48905)), 5, 38, 4.6, ['#e8873a', '#f1e6cf', '#e8873a']); umbrellas(m, G, la0, lo0, ((40.6266, 14.4822), (40.6268, 14.4838)), 3, 24, 4.6, ['#3f8fb0', '#f1e6cf'])

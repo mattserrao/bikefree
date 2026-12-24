@@ -21,6 +21,7 @@ def apply(S, api):
     p = os.path.join(HERE, 'lights.json')
     if not os.environ.get('BIKEFREE_OFFLINE') or not os.path.exists(p): json.dump(lights(), open(p, 'w'), separators=(',', ':'))
     S['coastLights'] = {'fromM': 20400, 'fullM': 22900, 'points': json.load(open(p)), 'sizeM': .6, 'k': 1.25}
+    S['niches'] = [{'atM': q['atM'], 'side': q['side'], 'halfM': 12.6, 'deepM': 21.5} for q in P if q['asset'].startswith('am_villa')]
     # the finish looks over Ravello's garden to the gulf: the terrace stands below the last houses, a wedding on it
     v, br = towns.VIEW; at = lambda d, a=0.: (lambda la, lo, t: (round(la + math.cos(t) * d / W.R, 7), round(lo + math.sin(t) * d / W.KX, 7)))(*W.at(v), math.radians(br + a)); floor = round(W.ele(v) - 1.5, 1)
     P += [pinned('am_rufolo', *at(66), br, yAbs=floor, keep=True), pinned('am_sposi', *at(62.5), br + 180, yAbs=floor + .05, keep=True)]; S['placeReachM'] = {**S['placeReachM'], 'am_rufolo': 2500}

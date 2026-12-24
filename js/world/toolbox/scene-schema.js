@@ -182,6 +182,7 @@ export const SCENE_FIELDS = {
   riverfront: { type: 'object', tool: T + 'city/riverfront.js', keys: ['maxGapM', 'spans', 'waterSteps'], doc: 'river walls, steps, trails' },
   riverFlow: { type: 'object', doc: 'river flow directions' },
   qcAccept: { type: 'array', doc: 'course QC warnings reviewed and accepted: [{check, fromM, toM, why}] (reported as info)' },
+  niches: { type: 'array', tool: T + 'landscape/real-terrain.js', keys: ['atM', 'side', 'halfM', 'deepM'], doc: '[amalfi treatment] level ground let into the bank beside the road, for a house in a cliff: halfM each way along, deepM from the road\'s middle' },
   ledge: { type: 'array', tool: T + 'landscape/real-terrain.js', keys: ['fromM', 'toM', 'benchM', 'wall', 'wallM', 'drop', 'dropM'], doc: '[peru-bolivia] a road cut into a cliff: the ground rises straight from its inner edge and falls from its outer one' },
   rideLight: { type: 'array', tool: 'js/world/world.js', keys: ['fromM', 'toM', 'to'], doc: '[peru-bolivia] the light eased to another along the ride (metres ridden): to: { elev, az, top, horizon, sun, sunI, hemiSky, hemiGround, hemiI, exposure }; live light only' },
   winterTrees: { type: 'boolean', doc: '[pittsburgh showcase] the engine draws the norge pack\'s bare oaks and dark spruces (js/engine/species.js WINTER); without it those names plant nothing there' },

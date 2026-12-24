@@ -2,12 +2,24 @@
 import json, math, os
 from . import ground, way as W
 HERE = os.path.dirname(os.path.abspath(__file__)); AT = json.load(open(os.path.join(HERE, 'towns-at.json'))); LAND = json.load(open(os.path.join(HERE, 'land.json')))      # (land.json: what ground.py found beside the road)
-B = ground.BRIDGE
+B = ground.BRIDGE; VILLE = ('am_villa', 'am_villa_rosa', 'am_villa_blu', 'am_villa_terra', 'am_villa_gialla')
+
+
+def put_villas(S, api, spans, sides):
+    """Houses let into the bank along the climb, on whichever side it rises."""
+    from .villages import ground_at; put = api['put']; bend = lambda m, d=13: abs((W.head(m + d) - W.head(m - d) + 180) % 360 - 180); n = 1
+    for a, b, gap in spans:
+        last = a - gap
+        for m in range(a, b, 10):
+            if m - last < gap or bend(m) > 9 or bend(m, 24) > 26: continue
+            for sd in ('left', 'right'):
+                if min(ground_at(q, sd, 9) for q in (m - 10, m, m + 10)) > 2 and all(W.near(*W.at(q, (l if sd == 'right' else -l)))[0][0] > l - 1.5 for q in (m - 12, m, m + 12) for l in (9, 15, 20)):
+                    S['place'].append(put(VILLE[(n * 2 + 1) % 5], m, sd, 7.6, roadYM=0, keep=True, overRoad=True)); n += 1; last = m; break
 
 
 def apply(S, api):
     put, pinned = api['put'], api['pinned']; P = S['place']
-    S['ledge'] = [{'fromM': a, 'toM': b, 'benchM': 5.4, 'wall': 1.9, 'wallM': 9, 'drop': 2.2, 'dropM': 60} for a, b, _ in ground.CLIFFS]
+    S['ledge'] = [{'fromM': a, 'toM': b, 'benchM': 5.8, 'wall': 0 if a < 600 else 1.5, 'wallM': 0 if a < 600 else 9, 'drop': 2.2, 'dropM': 60} for a, b, _ in ground.CLIFFS]
     S['bridges'] = [{'fromM': 10484, 'toM': 10552, 'name': 'Fiordo di Furore'}] + S['bridges'][1:]
     S['mountainRoad']['tunnels'] = [{'name': n, 'fromM': a, 'toM': b, 'hewn': {'lampM': 17, 'frame': '#a89d88', 'rock': '#7d7361'}, 'rock': ['#9a8c72', '#a5977d', '#8d8068'], 'turf': ['#8d8068', '#9a8c72', '#948668']} for n, (a, b) in zip(('Capo Vettica', 'Galleria di Furore'), ground.TUNNELS)]
     # one stone wall along every drop, unbroken
@@ -38,3 +50,19 @@ def apply(S, api):
     S['afloat'] = [boat('it_gozzo', *spot(t, o), hd, 1.15) for t, o, hd in ((34, -5, 200), (36, 5, 160), (-14, -9, 20), (-34, 12, 320), (-52, -10, 60), (-66, 16, 10))] + [boat('it_gozzo', *W.at(m, r), hd, 1.25) for m, r, hd in ((640, 210, 90), (700, 240, 40), (760, 205, 300), (820, 250, 10), (880, 215, 200), (960, 190, 80), (1500, 120, 60), (2160, 150, 200), (8520, 100, 30), (8600, 130, 300), (11820, 110, 80))]
     # the regatta of the old republics off Amalfi: four gigs in a line, rowing east with the rider
     S['afloat'] += [boat('am_gig_boat', *W.at(16160 + 26 * i, 118 + 15 * i), 62, 1.5, goM=34, phase=.08 * i) for i in range(4)]
+    # ---- between the towns: houses let into the cliff, pines that lean over the wall, flowers down the bank
+    bend = lambda m, d=13: abs((W.head(m + d) - W.head(m - d) + 180) % 360 - 180); from .villages import ground_at
+    free = lambda m: not any(a - 60 < m < b + 60 for a, b in [*ground.TUNNELS, (10380, 10680), (5640, 5880), (3690, 3830)]); n = 0; last = 0; villas = []
+    for m in range(1180, 16020, 10):
+        want = 760 if 6600 < m < 9000 else 560
+        if m - last < want or 5980 < m < 6700 or 7000 < m < 7860 or not free(m) or bend(m) > 9 or bend(m, 24) > 26 or min(ground_at(q, 'left', 9) for q in (m - 10, m, m + 10)) < 1.5: continue
+        P.append(put(VILLE[n % 5], m, 'left', 7.4, roadYM=0, keep=True, overRoad=True)); villas.append(m); n += 1; last = m
+    n = 0; last = 0
+    for m in range(1130, 16020, 10):      # (the pines stand where the road bends out over the sea: seen against it)
+        if m - last < (520 if 6600 < m < 9000 else 300) or 5980 < m < 6700 or 7000 < m < 7860 or not free(m) or ground_at(m, 'right', 9) > -2 or 12640 < m < 13080 or 13380 < m < 13760 or 8180 < m < 8480: continue
+        P.append(put('am_pino_tree', m, 'right', 8.6, roadYM=round(max(-4.5, ground_at(m, 'right', 9) * .6), 1), rot=(m * 7) % 360, scale=round(.85 + (m % 70) / 200, 2), keep=True, overRoad=True)); last = m
+    last = 0
+    for m in range(1100, 15980, 6):
+        if m - last < 230 or 5980 < m < 6620 or 7000 < m < 7860 or not free(m) or bend(m, 4) > 7 or any(abs(m - v) < 22 for v in villas) or ground_at(m, 'left', 9) < 2.5: continue
+        P += [put('am_bouganville', m + 6 * k, 'left', 5.7, roadYM=0, keep=True, overRoad=True) for k in range(1 + (m // 6) % 3)]; last = m
+    S['placeReachM'] = {**S['placeReachM'], **{k: 1600 for k in VILLE}, 'am_pino_tree': 1500, 'am_bouganville': 420}

@@ -77,13 +77,12 @@ def trampolino(far):      # the contest's platform on the bridge: two frames on 
     figure(m, -1.3, 3.14, .7, .4, '#c98f68', '#c8322b', far=far); figure(m, 1.3, 3.14, .9, -.5, '#1f3a5a', '#e6e2d8', far=far); return m
 
 
-def lido(far):      # three rows of parasols and beds, 13 x 8 m
+def lido(far):      # a row of six parasols with two beds each, laid along the shore
     m = M(14); n = (10, 7, 5)[far]
-    for j in range(3):
-        for i in range(5):
-            x, z = -5.2 + i * 2.6, -2.6 + j * 2.7; c = ('#e8873a', '#f3e8d2')[(i + j) % 2]; m.box(x, 0, z, .06, 2.3, .06, '#efe9dc')
-            for k in range(n): a, b = 6.2832 * k / n, 6.2832 * (k + 1) / n; m.quad((x + 1.25 * math.cos(b), 2.05, z + 1.25 * math.sin(b)), (x + 1.25 * math.cos(a), 2.05, z + 1.25 * math.sin(a)), (x + .01 * math.cos(a), 2.62, z + .01 * math.sin(a)), (x + .01 * math.cos(b), 2.62, z + .01 * math.sin(b)), rgb(c) * (1 if k % 2 else .92), both=True)
-            if far < 2: [(m.box(x + s * .62, .28, z - .1, .55, .07, 1.7, '#f4efe4'), m.box(x + s * .62, .0, z - .1, .5, .28, 1.5, '#8a6a48')) for s in (-1, 1)]
+    for i in range(6):
+        x = -6.5 + i * 2.6; c = ('#e8873a', '#f3e8d2')[i % 2]; m.box(x, -.6, 0, .06, 2.9, .06, '#efe9dc')
+        for k in range(n): a, b = 6.2832 * k / n, 6.2832 * (k + 1) / n; m.quad((x + 1.25 * math.cos(b), 2.05, 1.25 * math.sin(b)), (x + 1.25 * math.cos(a), 2.05, 1.25 * math.sin(a)), (x + .01 * math.cos(a), 2.62, .01 * math.sin(a)), (x + .01 * math.cos(b), 2.62, .01 * math.sin(b)), rgb(c) * (1 if k % 2 else .92), both=True)
+        if far < 2: [(m.box(x + s * .62, .28, -.1, .55, .07, 1.7, '#f4efe4'), m.box(x + s * .62, -.4, -.1, .5, .68, 1.5, '#8a6a48')) for s in (-1, 1)]
     return m
 
 
@@ -166,11 +165,51 @@ def sposi(far):      # a wedding at the garden wall: an arch of flowers, the two
     figure(m, -.32, 0, .2, .5, '#fbf8f2', '#fbf8f2', skirt=True, hair='#5a3520', far=far); m.lathe(-.32, 0, .45, [(.62, 0), (.3, .6), (.12, 1.2)], 9, '#fdfbf6'); figure(m, .34, 0, .15, -.4, '#23304a', '#23304a', far=far); figure(m, 1.6, 0, -2.6, 3.4, '#5a5a56', '#2f2f2c', far=far, arm=.05); m.box(1.5, 1.45, -2.35, .2, .14, .14, '#1b1b1b'); return m
 
 
+def villa(far, walls=('#f4eee2', '#efe3cc'), dome_=False, tile=False, seed=1):      # a house or a small hotel let into the cliff: floors stepping back, each with its arcade, a terrace with a rail, awnings, flowers over the edge
+    m = M(30 + seed); R = np.random.default_rng(seed); f = AX[0]; W = 23.; y = -.4; z0 = 0.; BOU = ['#c22a72', '#d8488a', '#a8205e', '#5b7a3a']
+    m.box(0, -3, 9.5, W, 2.7, 19, '#a89b83')
+    for i, (w, h, back) in enumerate(((W, 4.0, 3.2), (W * .84, 3.7, 3.4), (W * .62, 3.5, 0))):
+        x = (0, -1.2, 1.4)[i] * (1 if seed % 2 else -1); d = 13 - z0; m.box(x, y, z0 + d / 2, w, h, d, walls[i % 2]); m.box(x, y + h - .25, z0 + d / 2 - .1, w + .3, .28, d + .2, '#e2d6bd'); n = int(w / 3.3)
+        for k in range(n):
+            q = np.array([x + w * ((k + .5) / n - .5), y, z0])
+            if (i + seed) % 3 != 2: face(m, q, f, 1.9, 2.25, '#4a4038', .04); far < 2 and m.lathe(q[0], y + 2.25, z0 - .04, [(.95, 0), (.001, .02)], (12, 7, 4)[far], '#4a4038', axis=(0, 0, -1)); far == 0 and face(m, q + [0, 0, 0], f, 1.15, 2.2, '#2c3a40' if k % 3 else '#2f6a7a', .07)
+            else: face(m, q + UP * .8, f, 2.1, 1.9, '#3f6a4a' if seed % 2 else '#2f5a7a', .04); face(m, q + UP * .8, f, 1.05, 1.9, '#2f3336', .08)
+        for s in (-1, 1): face(m, np.array([x + s * w / 2, y + 1.0, z0 + 2.4]), np.array([s, 0, 0.]), 1.2, 1.7, '#3c4a48', .05)
+        if i < 2:      # the terrace on this floor's roof
+            Y = y + h; zz = z0 + .15; m.box(x, Y + .85, zz, w, .12, .16, '#f3ecdc')
+            for k in range((int(w / .55), int(w / 1.1), 0)[far]): m.box(x - w / 2 + (k + .5) * w / (int(w / .55), int(w / 1.1), 1)[far], Y, zz, .12, .86, .10, '#efe6d3')
+            far == 2 and m.box(x, Y, zz, w, .86, .08, '#e6dcc6')
+            for k in range((40, 16, 7)[far]): a = R.random(); u = abs(math.sin(a * 9 + seed)); u > .45 and m.ball(x + w * (a - .5), Y + .55 - u * R.uniform(0, 1.5), zz - .18, R.uniform(.28, .52) * (1, 1.4, 2)[far], BOU[R.integers(4)], (6, 5, 4)[far], sy=.8)
+            for k in range(2): xx = x + w * (.28 * (k * 2 - 1)); c = '#e8873a' if seed % 2 else '#2f78b8'; m.box(xx, Y, zz + 1.6, .07, 2.3, .07, '#efe9dc'); m.lathe(xx, Y + 2.1, zz + 1.6, [(1.5, 0), (.02, .6)], (10, 7, 5)[far], c)
+        z0 += back; y += h
+    if dome_: dome(m, 1.0, y, 8.2, 3.2, 1.0, (16, 10, 7)[far])
+    elif tile: pitched(m, 1.4 * (1 if seed % 2 else -1), y, 9.8, W * .64, 7.4, 1.7, TILE[0])
+    else: m.box(1.4 * (1 if seed % 2 else -1), y, 9.6, 6.5, 2.4, 5, walls[1])
+    return m
+
+
+def pino(far):      # an umbrella pine that leans out from the rock over the wall
+    m = M(40); R = np.random.default_rng(8); H = 12.5; P = [(0, -4, 0), (.2, 3, .1), (-.5, 7.2, .2), (-1.6, 9.6, .1)]
+    for (a, b), (r0, r1) in zip(zip(P, P[1:]), ((.46, .38), (.38, .28), (.28, .20))): m.rod(a, b, r0, r1, (9, 6, 4)[far], '#7e5539')
+    T = [(math.cos(a) * r_, math.sin(a) * r_) for r_, n_ in ((0, 1), (2.3, 6), (4.6, 11)) for a in [6.2832 * k / n_ + r_ for k in range(n_)]]
+    for i, (a, b) in enumerate(T):
+        far < 2 and m.rod(P[-1] if i % 2 else P[-2], (-1.6 + a * .8, H - .9, b * .8), .13, .05, 4, '#7e5539')
+        for k in range((3, 2, 1)[far]): m.ball(-1.6 + a + R.uniform(-.8, .8), H + .35 * R.random() - .05 * math.hypot(a, b) ** 1.4, b + R.uniform(-.8, .8), (1.15, 1.45, 1.9)[far] * R.uniform(.85, 1.2), rgb(['#3f5a2a', '#4a672c', '#36502a', '#557237'][R.integers(4)]) * R.uniform(.88, 1.12), (8, 6, 5)[far], sy=.52)
+    return m
+
+
+def bouganville(far):      # flowers that pour down the bank: 6 m of them, green underneath
+    m = M(44); R = np.random.default_rng(14); C = ['#c22a72', '#d8488a', '#a8205e', '#e06a9c', '#5b7a3a', '#4d6b31']
+    for i in range((420, 120, 26)[far]):
+        x = R.uniform(-3.1, 3.1); t = R.random() ** .8; y = .1 + 4.2 * t * (.75 + .25 * math.cos(x * .9)); m.ball(x, y, .2 + y * .34 + R.uniform(-.2, .25), R.uniform(.12, .27) * (1, 1.9, 3.9)[far], rgb(C[min(5, int(R.random() * (4.6 if t < .85 else 6)))]) * R.uniform(.72, 1.12), (5, 5, 4)[far], sy=.8)
+    return m
+
+
 def pack(m):
     V, N, C = np.array(m.V), np.array(m.N, float), np.array(m.C); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; I = np.array(m.I); q = V[I] * SCALE; assert np.abs(q).max() < 32700; return {'position': b64(np.round(q).astype('<i2')), 'normal': b64(np.round(N[I] * 127).astype('i1')), 'color': b64(np.clip(C[I], 0, 255).astype('u1')), 'triangles': len(I) // 3}
 
 
-KIT = {'am_torre': torre, 'am_monazzeni_boathouse': monazzeni, 'am_trampolino_pier': trampolino, 'am_lido_beach': lido, 'am_limoni_stall': limoni, 'am_ceramiche': ceramiche, 'am_pergola': pergola, 'am_chiesa': chiesa, 'am_rufolo': rufolo, 'am_gig_boat': gig, 'am_sposi': sposi}
+KIT = {'am_torre': torre, 'am_monazzeni_boathouse': monazzeni, 'am_trampolino_pier': trampolino, 'am_lido_beach': lido, 'am_limoni_stall': limoni, 'am_ceramiche': ceramiche, 'am_pergola': pergola, 'am_chiesa': chiesa, 'am_rufolo': rufolo, 'am_gig_boat': gig, 'am_sposi': sposi, 'am_villa': villa, 'am_villa_blu': lambda l: villa(l, ('#f7f3ea', '#eef0ee'), True, False, 2), 'am_villa_rosa': lambda l: villa(l, ('#e7b6a0', '#f0d2b4'), False, True, 5), 'am_villa_gialla': lambda l: villa(l, ('#f0cf8e', '#f6e6c0'), True, False, 4), 'am_villa_terra': lambda l: villa(l, ('#dd9a78', '#f3ead8'), False, True, 7), 'am_pino_tree': pino, 'am_bouganville': bouganville}
 if __name__ == '__main__':
     import gzip; A = {}
     for k, f in KIT.items():
