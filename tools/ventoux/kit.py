@@ -92,26 +92,40 @@ def tower(far):
     return m.shade(16, .90)
 
 
+def bed(m, x0, x1, y0, y1, zf, zb, r, col, top, fine):
+    """One worn block of a bed: corners rubbed off, its upper edge rounded, its top a shade lighter; each side its own light."""
+    w, d = x1 - x0, zb - zf; c = min(.34, w * .2) * r.uniform(.7, 1.3); j = lambda s=.05: r.uniform(-s, s); tilt = r.uniform(-.05, .05)
+    F = [(x0, zf + c + j()), (x0 + c + j(), zf + j(.07)), ((x0 + x1) / 2 + j(.2), zf - .05 + j(.09)), (x1 - c + j(), zf + j(.07)), (x1, zf + c + j()), (x1, zb), (x0, zb)] if fine else [(x0, zf + c), (x0 + c, zf), (x1 - c, zf), (x1, zf + c), (x1, zb), (x0, zb)]
+    n = len(F); mx, mz = (x0 + x1) / 2, (zf + zb) / 2; q = min(.13, (y1 - y0) * .22); lean = r.uniform(.0, .10)
+    def ring(y, k, up=0): return [np.array((x + (mx - x) / max(w, .1) * 2 * k * (.6 if z > mz else 1), y + up * (tilt * (x - mx) + .03 * math.sin(x * 3.1 + zf)), z + (k + lean * (y - y0) / max(y1 - y0, .1)) * (1 if z < mz else 0))) for x, z in F]
+    R = [ring(y0, -.03), ring(y1 - q, .0, 1), ring(y1 - q * .25, q * .42, 1), ring(y1, q * 1.25, 1)] if fine else [ring(y0, 0), ring(y1 - q, 0, 1), ring(y1, q, 1)]
+    base = rgb(col) * r.uniform(.95, 1.04)
+    for l in range(len(R) - 1):
+        for i in range(n):
+            k = (i + 1) % n
+            if F[i][1] >= zb and F[k][1] >= zb: continue      # (the back is in the bank)
+            A, B, C, D = R[l][i], R[l][k], R[l + 1][k], R[l + 1][i]; nn = np.cross(C - A, B - A); L = np.linalg.norm(nn)
+            if L < 1e-6: continue
+            nn = nn / L
+            if nn @ np.array(((A[0] + B[0]) / 2 - mx, 0, (A[2] + B[2]) / 2 - mz)) < 0: nn = -nn
+            idx = [0, 1, 2, 0, 2, 3] if np.cross(B - A, C - A) @ nn > 0 else [0, 2, 1, 0, 3, 2]; g = base * r.uniform(.97, 1.03) if not l else base * (1.02 + .02 * l)
+            m.add([A, B, C, D], [nn] * 4, [g * .80, g * .80, g, g] if not l else [g] * 4, idx)
+    T = R[-1]; cen = sum(T) / n; m.add([cen] + T, [(0, 1, 0)] * (n + 1), [rgb(top)] * (n + 1), [v for i in range(n) for v in (0, (i + 1) % n + 1, i + 1)])
+
+
 def ledge(far, seed=3, L=15, top=3.6, green=.8, pale=LIME):
-    """Limestone cropping out of a bank: beds one over another, each standing a little back, broken by joints, its foot in its own rubble."""
-    m = M(seed); r = np.random.default_rng(seed); nu, nv = ((40, 15), (20, 9), (9, 4))[far]; nu = max(6, round(nu * L / 15)); beds = max(3, round(top / .85)); ph = r.uniform(0, 9, 8); edge = np.cumsum(r.uniform(.6, 1.4, beds)); edge = np.r_[0, edge / edge[-1]]; back = np.cumsum(r.uniform(.12, .85, beds)); off = r.uniform(0, 3, beds)
-    U = np.linspace(-1, 1, nu + 1); U[1:-1] += r.uniform(-.35, .35, nu - 1) / nu * 2; V = np.linspace(0, 1, nv + 1)
-    crown = lambda u: top * (1 - abs(u) ** 2.6) * (.74 + .20 * math.sin(u * 3.1 + ph[0]) + .12 * math.sin(u * 7.3 + ph[1]) + .07 * math.sin(u * 17 + ph[2]))
-    P = np.zeros((nu + 1, nv + 1, 3)); K = np.zeros((nu + 1, nv + 1))
-    for i, u in enumerate(U):
-        H = crown(u)
-        for k, v in enumerate(V):
-            b = min(beds - 1, int(np.searchsorted(edge, v, 'right') - 1)); f = (v - edge[b]) / (edge[b + 1] - edge[b]); x = u * L / 2; joint = max(0, 1 - abs(((x * .72 + off[b]) % 1.55) - .16) / .20); q = np.array([x, v * 3, b * 1.7]); z = back[b] * .95 + .16 * f + .34 * joint + .26 * noise(q * .8, seed + b) + .10 * r.uniform(-1, 1) + 1.4 * abs(u) ** 3
-            P[i, k] = (x + .06 * r.uniform(-1, 1), -1.5 + (H + 1.5) * v + (.05 * r.uniform(-1, 1) if 0 < k < nv else 0), z - .9); K[i, k] = joint * .5 + (.30 if f < .16 else 0)
-    def tri(a, b, c, s, green=0):
-        n = np.cross(b - a, c - a); n /= np.linalg.norm(n) + 1e-9
-        if n[2] > 0 and n[1] < .3: n = -n; b, c = c, b
-        w = np.clip(noise((a + b + c) / 3 * .9, seed + 40) * .5 + .3, 0, 1); col = (mix(pale, OCHRE, (.42 if green else .12) * w) * (1 - s * (.55 if green else .34)) + rgb(LIMES) * s * (.30 if green else .20)) * (.93 + .10 * max(0, n[1])); up = green * np.clip((n[1] - .55) * 2.2, 0, 1); col = col * (1 - up) + rgb('#7c7a4c') * up; m.add([a, b, c], [n] * 3, col, [0, 1, 2])
-    for i in range(nu):
-        for k in range(nv): a, b, c, d = P[i, k], P[i + 1, k], P[i + 1, k + 1], P[i, k + 1]; s = (K[i, k] + K[i + 1, k] + K[i + 1, k + 1] + K[i, k + 1]) / 4; tri(a, c, b, s, green); tri(a, d, c, s, green)
-        a, b = P[i, nv], P[i + 1, nv]; c, d = b + [0, -.25, 2.6], a + [0, -.25, 2.6]; n = (0, 1, 0); m.add([a, b, c, d], [n] * 4, [mix(LIME, '#8c8656', .55)] * 2 + [rgb('#837f50')] * 2 if green else [rgb(pale)] * 4, [0, 2, 1, 0, 3, 2])      # (its back runs into the bank)
+    """Limestone cropping out of a bank: level beds of worn blocks one over another, each standing back from the one below and shorter than it, open joints between, fallen blocks at the foot. (Clean from the side too: no lid, it goes down in steps.)"""
+    m = M(seed); r = np.random.default_rng(seed); y, k, z = -1.4, 0, -1.7; ph = r.uniform(0, 6, 4); side = r.choice((-1, 1)); fine = far == 0
+    wave = lambda x: .34 * math.sin(x * .42 + ph[0]) + .22 * math.sin(x * .95 + ph[1]); n = max(3, round(top / .78)); heights = r.uniform(.5, 1.6, n); heights *= top / heights.sum(); heights[0] += 1.4
+    for k, h in enumerate(heights):
+        f = max(0, (y + h * .5) / top); half = L / 2 * (1 - .55 * f ** 1.3); mid = L * (.05 * math.sin(ph[2] + k * .9) + side * .17 * f); xa, xb = mid - half * r.uniform(.93, 1.03), mid + half * r.uniform(.93, 1.03); x = xa; warm = mix(pale, OCHRE, r.uniform(.02, .20) + (.10 if green else 0)); topc = mix(hexed(warm), '#7c7a4c', green * .75) if green else mix(hexed(warm), '#efece4', .45)
+        while x < xb - .2:
+            w = min(r.uniform(1.0, 4.2) * (1, 1.35, 2.6)[far], xb - x); w = xb - x if xb - x - w < .7 else w; e = abs((x + w / 2 - mid) / half); zf = z + wave(x + w / 2) + .9 * e ** 3 + r.uniform(-.22, .34) * (1 if k else .6)
+            if k and e < .8 and r.random() < .13: zf += r.uniform(.7, 1.1)      # (a block that has gone)
+            bed(m, x + .025, x + w - .025, y, y + h * (1 if far else r.uniform(.88, 1.12)), zf, zf + 3.4 + .4 * k, r, hexed(warm), hexed(topc), fine); x += w
+        y += h * .98; z += r.choice((.12, .3, .55, 1.15)) * r.uniform(.8, 1.2)
     if far < 2:
-        for k in range(11 if not far else 5): block(m, (r.uniform(-L / 2, L / 2) * .95, -.3, r.uniform(-2.5, -1.0)), (r.uniform(.3, 1.0), r.uniform(.3, .75), r.uniform(.3, .9)), 900 + k, hexed(mix(LIME, OCHRE, r.uniform(0, .3))), LIMED, yaw=r.uniform(0, 3), rough=.16)
+        for k in range(6 if fine else 3): w = r.uniform(.45, 1.15); x = r.uniform(-L / 2, L / 2) * .9; zz = -2.6 - r.uniform(0, .8); bed(m, x, x + w, -.4, r.uniform(.12, .5), zz, zz + w * r.uniform(.6, .9), r, hexed(mix(pale, OCHRE, r.uniform(0, .2))), hexed(mix(pale, '#efece4', .3)), fine)
     return m
 
 
