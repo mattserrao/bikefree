@@ -20,7 +20,7 @@ def apply(S, api):
     S['road']['zones'] = sorted(Z + [{**base, 'fromM': m, 'toM': hi}], key=lambda z: z['fromM'])
     S['verge']['markers']['climbs'] = [{'name': n, 'fromM': a, 'toM': b} for n, a, b in (('Oude Kwaremont', KW, KW1), ('Paterberg', PA, PA1), ('Koppenberg', KO, KO1), ('Steenbeekdries', MA, MA1), ('Taaienberg', TA, TA1))]
     # (stone from wall to wall where houses stand close)
-    S['road']['zones'] = split(S['road']['zones'], [(5205, 5805), (9555, 9745), (11085, 11290), (11335, 11930), (18340, 18565), (27185, 28075)], pavedM=7.0)
+    S['road']['zones'] = split(S['road']['zones'], [(5205, 5805), (9555, 9745), (11085, 11290), (11335, 11930), (18340, 18565), (27185, 28075)], pavedM=8.4)
     S['road']['zones'] = split(S['road']['zones'], [(735, 800), (32234, 32299)], centre=0)      # (here the way out and the way home part by a hand's breadth: two centre lines, one beside the other)
     # the roads worn into the hills
     S['groundMesh'] = {'fineCells': 64}
@@ -41,7 +41,7 @@ def apply(S, api):
     P += [put('vl_wortel', m, sd, 4.9, facing=None or 'road', clearM=0, pinned=True) for m, sd in ((18740, 'left'), (18790, 'right'), (18852, 'left'), (18905, 'right'), (18960, 'left'), (19020, 'right'), (19075, 'left'), (19120, 'right'))] if 0 else []
     a, b = W.at(13060), W.at(13775, 36); S['viewLanes'] = [dict(lat=round(a[0] + (b[0] - a[0]) * t / 12, 6), lon=round(a[1] + (b[1] - a[1]) * t / 12, 6), widthM=52) for t in range(1, 13)] + [dict(lat=q[0], lon=q[1], widthM=30) for m in range(3400, 3800, 40) for r in (24, 62, 100) for q in [W.at(m, r)]]      # (the mill seen from across the valley)
     # race day: people where the race is won
-    C = [crowd(20, 420, .75, 2, .9, 'Oudenaarde'), crowd(11090, 11290, .7, 2, .95, 'Kwaremont'), crowd(11500, 11700, .8, 2, .95, 'Kwaremont'), crowd(12000, 12332, .5, 2, .95, 'Oude Kwaremont'), crowd(13480, 13830, 1.0, 3, .97, 'Paterberg'),
+    C = [crowd(20, 420, .75, 2, .9, 'Oudenaarde'), crowd(11090, 11290, .7, 2, .95, 'Kwaremont'), crowd(11500, 11700, .8, 2, .95, 'Kwaremont'), crowd(12000, 12332, .5, 2, .95, 'Oude Kwaremont'), crowd(13480, 13834, 1.0, 3, .97, 'Paterberg'),
          crowd(18740, 19240, 1.7, 4, 1.0, 'Koppenberg'), crowd(23460, 23642, .5, 2, .9, 'Stationsberg'), crowd(24960, 25262, .8, 2, .95, 'Taaienberg'), crowd(FIN - 330, END, 1.0, 3, .96, 'Oudenaarde Markt')]
     R = BE.race(FIN, END, C, ['RONDE', 'KOPPENBERG', 'PATERBERG', 'KWAREMONT'], 30003, kom=[(12395, 'Oude Kwaremont'), (13835, 'Paterberg'), (19260, 'Koppenberg'), (25330, 'Taaienberg')])
     R.pop('startM', None); R['bankM'] = 4.4; R['barriers'] = [{'fromM': 20, 'toM': 300}, {'fromM': 13680, 'toM': 13835}, {'fromM': FIN - 330, 'toM': END}]
