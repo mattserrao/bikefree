@@ -82,7 +82,7 @@ def clutter(m, w, d, y, far, k):
 
 def shop(k):
     #   w, d, storeys, wall below, laid, wall above, wood, what: s shop front, d house door, v veranda above
-    A = [(7.4, 6.2, 1, STONE, .16, None, '#2f7a8c', 's', 'GULMIT STORE', '#1f5a6a', '#f2ead8', ('#c8452e', '#efe6d2')), (6.4, 6.4, 2, STONE, .16, MUD, '#3a7a52', 'sv', 'DRY FRUIT', '#d9a23a', '#3a2a1c', ('#d9a23a', '#efe6d2')),
+    A = [(7.4, 6.2, 1, STONE, .16, None, '#2f7a8c', 's', 'GENERAL STORE', '#1f5a6a', '#f2ead8', ('#c8452e', '#efe6d2')), (6.4, 6.4, 2, STONE, .16, MUD, '#3a7a52', 'sv', 'DRY FRUIT', '#d9a23a', '#3a2a1c', ('#d9a23a', '#efe6d2')),
          (8.6, 7.0, 2, STONE2, .14, LIME, '#2a5f9a', 'dv', 'GUESTHOUSE', '#2a5f9a', '#f4efe2', None), (5.8, 6.0, 1, MUD, 0, None, '#a8432f', 's', 'CHAI', '#a8432f', '#f4efe2', ('#2f7a5a', '#efe6d2')),
          (7.8, 6.6, 1, STONE, .18, None, '#2a5f9a', 'dd', None, None, None, None), (6.8, 6.2, 2, MUD2, 0, MUD, '#7a5a3a', 'sw', 'BAKERY', '#efe2c2', '#7a3a22', ('#7a3a22', '#e8d9ba')),
          (9.2, 6.8, 1, LIME, 0, None, '#3a7a52', 'sd', 'WOOL AND FELT', '#5a3a5a', '#f2e6d8', ('#5a3a5a', '#e8dcc8')), (7.0, 6.4, 2, STONE, .17, STONE, '#a8432f', 'dw', None, None, None, None),
@@ -255,11 +255,17 @@ def chattan(k):
             t = i / v * math.pi
             for j in range(n):
                 u = j / n * math.tau; d = np.array([math.sin(t) * math.cos(u), -math.cos(t), math.sin(t) * math.sin(u)]); r = min([1.08] + [h / max(1e-6, float(d @ e)) for e, h in F if d @ e > .05]); r *= 1 + .035 * math.sin(d[1] * 17 + ph[0] + d[0] * 2) + .03 * math.sin(d[0] * 11 + ph[1] + d[2] * 7) + .022 * math.sin(d[2] * 23 + ph[2] - d[1] * 9) + R.uniform(-.012, .012); Q[i, j] = d * r * (4.3, 4.3, 3.6) + (0, 1.9, 0)
+        G = np.zeros((v + 1, n, 3)); O = np.array((0, 1.9, 0)); T = []
         for i in range(v):
             for j in range(n):
-                p = [Q[i, j], Q[i + 1, j], Q[i + 1, (j + 1) % n], Q[i, (j + 1) % n]]; N = np.cross(p[1] - p[0], p[2] - p[0]) + np.cross(p[2] - p[0], p[3] - p[0]); N /= np.linalg.norm(N) + 1e-9; mid = sum(p) / 4
-                if N @ (mid - (0, 1.5, 0)) < 0: N = -N; p = p[::-1]
-                bed = 1 + .10 * math.sin(mid[1] * 4.1 + mid[0] * .5 + ph[3]) + .05 * math.sin(mid[1] * 11 + ph[4]); m.add(p, [N] * 4, c * bed * R.uniform(.95, 1.05) * (.78 + .20 * max(0, N[1])) * (.78 + .22 * min(1, max(0, mid[1]) / 1.6)), [0, 1, 2, 0, 2, 3])
+                i1, j1 = i + 1, (j + 1) % n
+                for q in (((i, j), (i1, j), (i1, j1)), ((i, j), (i1, j1), (i, j1))) if (i * 7 + j * 3) % 2 else (((i, j), (i1, j), (i, j1)), ((i1, j), (i1, j1), (i, j1))):
+                    P3 = [Q[w] for w in q]; N = np.cross(P3[1] - P3[0], P3[2] - P3[0])
+                    if N @ (sum(P3) / 3 - O) < 0: N = -N; q = q[::-1]
+                    for w in q: G[w] += N
+                    T.append((q, N / (np.linalg.norm(N) + 1e-9)))
+        G /= np.linalg.norm(G, axis=2, keepdims=True) + 1e-9; tone = lambda w: c * (1 + .09 * math.sin(Q[w][1] * 3.1 + Q[w][0] * .45 + ph[3]) + .05 * math.sin(Q[w][1] * 7.3 + ph[4]) + .05 * math.sin(Q[w][0] * 1.7 + Q[w][2] * 2.3 + ph[5])) * (.72 + .28 * min(1, max(0, Q[w][1] + .4) / 2.2)) * (.90 + .16 * max(0, G[w][1]))
+        for q, N in T: k3 = [N * .5 + G[w] * .5 for w in q]; m.add([Q[w] for w in q], k3, np.array([tone(w) for w in q]), [0, 1, 2])
         return m
     return f
 for k in range(3): thing(f'chattan{k}', 700, .4)(chattan(k))

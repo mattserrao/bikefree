@@ -457,18 +457,18 @@
   },
   {
    "name": "Hussaini’s bridge",
-   "fromM": 12250,
+   "fromM": 12240,
    "toM": 12400,
    "lat": 36.418475,
    "lon": 74.884214,
    "topM": 4,
    "maxDeg": 22,
-   "backM": 3,
+   "backM": 6,
    "clearM": 60,
    "wideDeg": 3,
    "easeM": 70,
-   "liftM": 2.5,
-   "downDeg": 2
+   "liftM": 6,
+   "downDeg": 5
   },
   {
    "name": "The Passu Cones",

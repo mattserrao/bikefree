@@ -16,10 +16,12 @@ def apply(S, api):
     (x0, y0), (x1, y1), top = bridge_ends(W); la, lo = W.ll((x0 + x1) / 2, (y0 + y1) / 2); P += [pinned('hz_jhula', round(float(la), 7), round(float(lo), 7), -math.degrees(math.atan2(y1 - y0, x1 - x0)), yAbs=round(top, 2), scale=1, clearM=0)]
     for q in S['sights']:
         if q['name'] == 'The Passu Cones': q.update(lat=36.5385, lon=74.8705, topM=3700, wideM=3200)
+        if q['name'] == 'Attabad Lake': q.update(wideM=2400)      # (it is some twelve kilometres long)
+        if q['name'] == 'The Passu Glacier': q.update(topM=3050, wideM=820)
         if q['name'].startswith('Hussaini'): q.update(lat=round(float(la), 6), lon=round(float(lo), 6), topM=2437, wideM=300)
     S['finishView'].update(bearingDeg=349, liftM=5, pitchDeg=7, pushM=4, side='right')
     # ---- the cloud that hangs on them after the pass and tears open on the way into Passu
-    S['cloudVeil'] = {'lat': 36.5375, 'lon': 74.8790, 'reachM': [300, 3700], 'highM': [2980, 3600], 'sizeM': [480, 980], 'count': 190, 'windDeg': 70, 'mps': 14, 'acrossM': 2600, 'keys': [[0, .12], [16500, .18], [18600, .25], [20500, .90], [24500, 1], [25050, .80], [25900, .12], [29470, .10]]}
+    S['cloudVeil'] = {'lat': 36.5375, 'lon': 74.8790, 'reachM': [300, 3700], 'highM': [3260, 3640], 'sizeM': [300, 580], 'count': 260, 'windDeg': 70, 'mps': 14, 'acrossM': 2600, 'keys': [[0, .12], [16500, .18], [18600, .25], [20500, .90], [24500, 1], [25050, .80], [25900, .12], [29470, .10]]}
     S['viewLanes'] += [{'fromM': 12000, 'toM': 12560, 'widthM': 70}]
     # ---- the water: the lake's upper arm under the bridge; braids on the gravel before the finish (the thin stream of the map goes where they run)
     S['streams'] = []

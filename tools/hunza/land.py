@@ -33,19 +33,20 @@ def apply(S, api):
     m = 26690; pitch = (('log_bat', 0, 21, 0), ('log_bowl', 12.5, 21, 180), ('log_field', 4, 30, 160), ('log_field2', -6, 25, 60), ('log_field', 17, 29, 200), ('log_field2', 9, 14, -20), ('log_field', -3, 15, 20))
     for a, d, l, r in pitch: it(a, m + d * 1.2, 'right', l - 5, face='along', rot=r, scale=1.35)
     for d, l in ((-13, 10), (-10, 11.5)): it('charpai', m + d, 'right', l)
-    for c, sd, n in ((27060, 'right', 6), (28130, 'right', 8), (15700, 'right', 4)):
+    for c, sd, n in ((27060, 'right', 6), (28130, 'right', 8), (15700, 'right', 4), (19180, 'right', 5), (17560, 'left', 4)):
         for k in range(n): it(('yak', 'yak2', 'yak3', 'yak2')[k % 4], c + R.uniform(-26, 26), sd, 11 + 5 * (k % 4) + R.uniform(0, 5), rot=R.randrange(360), scale=round(R.uniform(.95, 1.2), 2))
         it('log_herder', c + 8, sd, 9.6, rot=30)
     it('ullu', 28726, 'left', 19, rot=-62, scale=1.7, up=-.6, foot=False)
     for q in range(9): it(f'pathar{q % 3}', 28726 + R.uniform(-15, 15), 'left', 15 + R.uniform(0, 15), scale=round(R.uniform(.7, 1.9), 2), rot=q * 50, up=-.3)
     # the shapeless beast of the old meadow, stones and cairns that hung in the air, goods on the roadside filled in by rote
     P[:] = [p for p in P if not (p['asset'] in ('kk_khubani', 'kk_drishya', 'kk_chai') and 'atM' in p) and not (p['asset'] in ('kk_truckb', 'kk_cairn') and p.get('atM') in (12650, 14580))]
-    P[:] = [p for p in P if not (p['asset'] == 'kk_gabion' and p.get('atM', 0) > 14000)]
-    P += [put(a, m, sd, l, facing='along', rot=r, clearM=3) for a, m, sd, l, r in (('kk_truck', 18060, 'right', 8.4, 180), ('kk_truckb', 18165, 'right', 8.6, 176), ('kk_jeep', 16950, 'left', 8, 4), ('kk_jeep', 1120, 'right', 8, 170), ('kk_truck', 5650, 'right', 8.6, 180), ('kk_jeep', 15165, 'right', 8, 172), ('kk_truckb', 26620, 'left', 8.6, 2))]
+    P[:] = [p for p in P if not (p['asset'] == 'kk_gabion' and p.get('atM', 0) > 14000) and not (p['asset'] in ('kk_cairn', 'kk_jeep') and any(abs(p.get('atM', 0) - m) < 9 for m in (14580, 17450, 19810, 27410)))]
+    P += [put(a, m, sd, l, facing='along', rot=r, clearM=3) for a, m, sd, l, r in (('kk_truck', 18060, 'right', 8.4, 180), ('kk_jeep', 16950, 'left', 8, 4), ('kk_jeep', 1120, 'right', 8, 170), ('kk_truck', 5650, 'right', 8.6, 180), ('kk_jeep', 15165, 'right', 8, 172), ('kk_truckb', 26620, 'left', 8.6, 2))]
     for m, n in ((16900, 5), (17120, 4), (19060, 5)): [it('pathar2', m + 1.6 * q, 'right', 8.5 + (q % 2), scale=.5 + .1 * (q % 3), rot=q * 60) for q in range(n)]
     # poplars where a house stands alone: somebody has led water there
-    S['treeRows'] += [row(a, b, l, sd, ('poplar0', 'poplar1'), 6) for a, b, l, sd in ((1076, 1130, 21, 'right'), (1956, 2010, 21, 'right'), (5586, 5650, 21, 'right'), (6030, 6090, 21, 'left'), (10556, 10620, 21, 'right'), (11950, 12000, 21, 'left'), (15110, 15170, 21, 'right'), (15970, 16030, 21, 'left'), (16840, 17100, 21, 'left'), (18070, 18170, 21, 'right'), (19410, 19470, 21, 'left'), (23390, 23460, 21, 'right'), (26550, 26620, 21, 'left'), (27000, 27060, 21, 'left'), (28250, 28310, 21, 'left'))]
+    S['treeRows'] += [row(a, b, l, sd, ('poplar0', 'poplar1'), 6) for a, b, l, sd in ((1076, 1130, 21, 'right'), (1956, 2010, 21, 'right'), (5586, 5650, 21, 'right'), (6030, 6090, 21, 'left'), (10556, 10620, 21, 'right'), (11950, 12000, 21, 'left'), (15110, 15170, 21, 'right'), (15970, 16030, 21, 'left'), (16840, 17100, 21, 'left'), (18070, 18170, 21, 'right'), (19410, 19470, 21, 'left'), (23390, 23460, 21, 'right'), (26550, 26620, 21, 'left'), (27000, 27060, 21, 'left'), (28250, 28310, 21, 'left'), (9770, 9840, 21, 'left'), (12780, 12840, 21, 'left'), (13260, 13320, 21, 'left'), (16280, 16330, 21, 'right'), (17680, 17740, 21, 'right'), (19280, 19330, 21, 'left'), (20280, 20340, 21, 'left'))]
     # what the last picture looks over: beasts on the grass before the river
     for q in range(9): it(('yak', 'yak2', 'yak3')[q % 3], 29468, 'right', 26 + 7 * q, ll=[round(float(v), 7) for v in W.ll(W.pos(29468)[0] + 14 + 15 * (q % 5) - 20, W.pos(29468)[1] + 62 + 13 * (q % 4) + 5 * q)], yaw=q * 57, scale=1.15)
     for p in P:
         if p['asset'] == 'kk_gilas': p['scale'] = 13
+    P[:] = [p for p in P if not (p['asset'] == 'kk_gilas' and p['lat'] < 36.43)]      # (from Ghulkin only its bare end showed, a grey dome over the trees)
