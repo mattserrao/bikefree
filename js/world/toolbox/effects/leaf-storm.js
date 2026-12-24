@@ -55,7 +55,7 @@ export class LeafStorm {
       const heap = Math.sin(i * .013 + a) * .5 + .5, s = a + rand() * (b - a), sd = rand() < .5 ? -1 : 1, lat = sd * (rand() < .8 ? 3.05 + (rand() + rand() - 1) * 1.1 * (.45 + heap) : rand() * 2.4), f = this.frameAt(s, lat); p.copy(f.position); p.y += (f.lift ?? .13) + .13 + rand() * .03;
       E.set((rand() - .5) * .5, rand() * 6.283, (rand() - .5) * .5); Q.setFromEuler(E); S.setScalar(.09 + rand() * .07); m.setMatrixAt(i, M.compose(p, Q, S)); m.setColorAt(i, c.copy(cols[Math.floor(rand() * cols.length)]).multiplyScalar(.85 + rand() * .5));
     }
-    m.name = 'Fallen chestnut leaves'; m.castShadow = false; m.receiveShadow = true; m.computeBoundingSphere(); m.visible = false; m.userData.span = [a, b]; parent.add(m); this.lying.push(m);
+    m.name = 'Fallen leaves on the street'; m.castShadow = false; m.receiveShadow = true; m.computeBoundingSphere(); m.visible = false; m.userData.span = [a, b]; parent.add(m); this.lying.push(m);
   }
 
   tick(dt, camera, s) {

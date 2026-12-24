@@ -91,10 +91,10 @@ def cancello(far):      # a villa's gate: two rendered piers with stone balls, t
 
 
 def pilastro(far):      # where a wall begins or ends: a stone pier, its cap in two weathered slopes
-    m = M(11)
+    m = M(11); big = 1.9 if far else 1
     if far == 2: m.box(0, -2.2, 0, .78, 3.28, .84, '#a39a88'); return m
     for yaw in range(4):
-        q = M(1); stones(q, -.36, .36, -.9, .92, -.36, 40 + yaw, h=.3, w=.42, depth=.04, moss=.25); c, s = [(1, 0), (0, 1), (-1, 0), (0, -1)][yaw]; T = lambda v: (v[0] * c + v[2] * s, v[1], -v[0] * s + v[2] * c); m.add([T(v) for v in q.V], [T(v) for v in q.N], np.array(q.C), q.I)
+        q = M(1); stones(q, -.36, .36, -.9, .92, -.36, 40 + yaw, h=.3 * big, w=.42 * big, depth=.04, moss=.25); c, s = [(1, 0), (0, 1), (-1, 0), (0, -1)][yaw]; T = lambda v: (v[0] * c + v[2] * s, v[1], -v[0] * s + v[2] * c); m.add([T(v) for v in q.V], [T(v) for v in q.N], np.array(q.C), q.I)
     m.box(0, -2.2, 0, .70, 1.4, .70, '#7d7566'); m.box(0, .92, 0, .88, .12, .88, '#b8ae9a'); m.lathe(0, 1.04, 0, [(.56, 0), (.02, .2)], 4, '#a89e8a'); return m
 
 
@@ -241,9 +241,11 @@ def pack(m):
 
 
 KIT = {'gh_santuario': santuario, 'gh_secco_muretto': muretto, 'gh_giardino_muretto': giardino, 'gh_siepe_muretto': siepe, 'gh_cancello_muretto': cancello, 'gh_pilastro': pilastro, 'gh_barca': barca, 'gh_castagne': castagne, 'gh_bici': bici, 'gh_lampione': lampione, 'gh_sagrato': sagrato}
+# small things that stand all along the road have fewer levels: each level is a draw, and two more in the shadows
+LEVELS = {'gh_secco_muretto': ((0, ''), (1, '-lod1')), 'gh_giardino_muretto': ((1, ''),), 'gh_siepe_muretto': ((0, ''),), 'gh_pilastro': ((1, ''),), 'gh_lampione': ((0, ''),), 'gh_cancello_muretto': ((1, ''),)}
 
 if __name__ == '__main__':
     A = {}
     for k, f in KIT.items():
-        for l, tail in enumerate(('', '-lod1', '-lod2')): A[k + tail] = pack(f(l))
+        for l, tail in LEVELS.get(k, ((0, ''), (1, '-lod1'), (2, '-lod2'))): A[k + tail] = pack(f(l))
     p = os.path.join(ROOT, 'models', 'ghisallo', 'lario.json'); json.dump({'format': json.load(open(os.path.join(ROOT, 'models/falls/bush.json')))['format'], 'positionScale': SCALE, 'note': 'Ghisallo: the chapel, walls and small things of the Lario — tools/ghisallo/kit.py', 'assets': A}, open(p, 'w'), ensure_ascii=False, separators=(',', ':')); print(os.path.getsize(p) // 1024, 'kB', {k: v['triangles'] for k, v in A.items()})

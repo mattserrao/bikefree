@@ -29,12 +29,12 @@ def apply(S, api):
     pier = lambda m, sd, lat: put('gh_pilastro', round(m, 1), sd, lat, keep=True, roadYM=0)
 
     # one parapet each where the land falls away (guardwalls build wherever dropM allows: here everywhere but in the gaps)
-    stones = S['mountainRoad']['guardwalls'][0]['stones']; walls = []; ends = []
+    stones = S['mountainRoad']['guardwalls'][0]['stones']; gaps = []; ends = []
     for sd in ('left', 'right'):
-        spans = minus(WALLS['drop'][sd], STREETS + TOWN + [(FIN - 330, END)], 3, 30); gaps = []; at = 0
+        spans = minus(WALLS['drop'][sd], STREETS + TOWN + [(FIN - 330, END)], 3, 30); at = 0
         for a, b in spans: gaps.append({'fromM': at, 'toM': a, 'side': sign[sd]}); at = b; ends += [(a - 1, sd), (b + 2.4, sd)]
-        walls.append({'fromM': 0, 'toM': END, 'dropM': -99, 'segmentM': 2.6, 'openingM': .015, 'stones': stones, 'gaps': [*gaps, {'fromM': at, 'toM': END, 'side': sign[sd]}, {'fromM': -1, 'toM': END + 1, 'side': -sign[sd]}]})
-    S['mountainRoad']['guardwalls'] = walls; S.pop('hairpinWalls', None)
+        gaps.append({'fromM': at, 'toM': END, 'side': sign[sd]})
+    S['mountainRoad']['guardwalls'] = [{'fromM': 0, 'toM': END, 'dropM': -99, 'segmentM': 2.6, 'openingM': .015, 'stones': stones, 'gaps': gaps}]; S['cables'] = {**S['cables'], 'power': False}; S.pop('hairpinWalls', None)
     P += [pier(m, sd, 4.85) for m, sd in ends if 20 < m < END - 30]
 
     # dry stone at the foot of the bank, on the climb and by the gardens; villa gardens by the lake and out of Bellagio
@@ -45,7 +45,7 @@ def apply(S, api):
     ms = along(225, 1560, 'right', 6.1); P += [row('gh_secco_muretto', m, 'right', 6.1) for m in ms] + [pier(m, 'right', 6.1) for m in (ms[0] - 1.8, ms[-1] + 1.8)]      # at the foot of the cliff
     for a, b, sd, lat in [(a, b, sd, lat) for a0, b0, sd, lat in gardens for a, b in minus([(a0, b0)], WALLS['built'][sd], 1, 12)]:
         ms = along(a, b, sd, lat); n = len(ms)
-        for i, m in enumerate(ms): P.append(row('gh_cancello_muretto' if i % 15 == 8 and n > 12 else 'gh_siepe_muretto' if (i // 15) % 3 == 2 or 4600 < a < 4750 else 'gh_giardino_muretto', m, sd, lat))
+        for i, m in enumerate(ms): P.append(row('gh_cancello_muretto' if i % 15 == 8 and n > 12 and a < 4000 else 'gh_siepe_muretto' if (i // 15) % 3 == 2 or 4600 < a < 4750 else 'gh_giardino_muretto', m, sd, lat))
         P += [pier(m, sd, lat) for m in (ms[0] - 1.8, ms[-1] + 1.8)]
 
     # pavements as wide as people need, houses and gardens behind them
@@ -64,6 +64,7 @@ def apply(S, api):
     S['treeRows'] = (S.get('treeRows') or []) + [*[{'fromM': a, 'toM': b, 'everyM': 9 + k, 'lateralM': 11 + 8 * k, 'sides': [sd], 'species': ['olivo0', 'olivo1'], 'scale': 1.1, 'gap': .15} for a, b, sd in ((2060, 2550, 'right'), (3240, 3420, 'right')) for k in range(3)],
         *[{'fromM': 9480, 'toM': 9720, 'everyM': 13 + 2 * k, 'lateralM': 12 + 10 * k, 'sides': ['right'], 'species': ['castagno0', 'beech0'], 'scale': 1, 'gap': .2} for k in range(2)], {'fromM': 1600, 'toM': 1702, 'everyM': 8.5, 'lateralM': 10.2, 'sides': ['right'], 'species': ['cipresso0', 'cipresso1'], 'scale': .9, 'gap': 0}, {'fromM': 5066, 'toM': 5330, 'everyM': 11, 'lateralM': 8.6, 'sides': ['left'], 'species': ['cipresso1', 'cipresso2'], 'scale': .9, 'gap': .1}]
 
+    S['placeReachM'] = {'gh_secco_muretto': 460, 'gh_giardino_muretto': 460, 'gh_siepe_muretto': 420, 'gh_cancello_muretto': 460, 'gh_pilastro': 420, 'gh_lampione': 420}
     # small finds: a launch being varnished by the water, chestnuts roasting at Guello, the old champions' bikes at the chapel
     P += [put('gh_sagrato', 3600, 'left', 15.2, scale=.52, clearM=15, keep=True, roadYM=.16), put('gh_barca', 3596, 'left', 12.4, rot=68, clearM=5, keep=True, roadYM=.17), put('it_gozzo', 3607, 'left', 13.5, rot=80, keep=True, roadYM=.17), put('it_gozzo', 3611, 'left', 14.2, rot=66, keep=True, roadYM=.17), put('gh_lampione', 3586, 'left', 8.2, keep=True, roadYM=.16)]
     P += [put('gh_castagne', 9078, 'right', 6.9, clearM=3, keep=True), put('gh_castagne', FIN - 62, 'left', 9.5, clearM=3, keep=True), put('gh_bici', FIN + 26, 'left', 11.5, clearM=2, keep=True, yAbs=750.55)]

@@ -2435,14 +2435,14 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `fr_za_villa` | fronts/za.json | 1102 / 246 / 170 | — |
 | `gh_barca` | ghisallo/lario.json | 450 / 338 / 192 | ghisallo |
 | `gh_bici` | ghisallo/lario.json | 1940 / 1400 / 1040 | ghisallo |
-| `gh_cancello_muretto` | ghisallo/lario.json | 612 / 344 / 124 | ghisallo |
+| `gh_cancello_muretto` | ghisallo/lario.json | 344 | ghisallo |
 | `gh_castagne` | ghisallo/lario.json | 1508 / 1252 / 392 | ghisallo |
-| `gh_giardino_muretto` | ghisallo/lario.json | 442 / 176 / 56 | ghisallo |
-| `gh_pilastro` | ghisallo/lario.json | 506 / 506 / 10 | ghisallo |
+| `gh_giardino_muretto` | ghisallo/lario.json | 176 | ghisallo |
+| `gh_pilastro` | ghisallo/lario.json | 156 | ghisallo |
 | `gh_sagrato` | ghisallo/lario.json | 1972 / 766 / 410 | ghisallo |
 | `gh_santuario` | ghisallo/lario.json | 35800 / 12144 / 992 | ghisallo |
-| `gh_secco_muretto` | ghisallo/lario.json | 584 / 194 / 10 | ghisallo |
-| `gh_siepe_muretto` | ghisallo/lario.json | 162 / 90 / 6 | ghisallo |
+| `gh_secco_muretto` | ghisallo/lario.json | 1214 / 414 | ghisallo |
+| `gh_siepe_muretto` | ghisallo/lario.json | 162 | ghisallo |
 | `gh_argegno` | ghisallo/shore.json | 1948 | ghisallo |
 | `gh_bellano` | ghisallo/shore.json | 3222 | ghisallo |
 | `gh_cadenabbia` | ghisallo/shore.json | 2560 | ghisallo |
@@ -4326,7 +4326,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `sf_scooter` | fronts/street.json | 250 / 142 / 142 | js/world/stylized-terrain.js, js/world/toolbox/city/street-models.js, js/world/toolbox/roadside/street-furniture.js |
 | `sf_scooter_green` | fronts/street.json | 250 / 142 / 142 | js/world/stylized-terrain.js, js/world/toolbox/city/street-models.js, js/world/toolbox/roadside/street-furniture.js |
 | `sf_stall` | fronts/street.json | 264 / 144 / 144 | js/world/stylized-terrain.js, js/world/toolbox/city/street-models.js, js/world/toolbox/roadside/street-furniture.js |
-| `gh_lampione` | ghisallo/lario.json | 160 / 128 / 88 | ghisallo |
+| `gh_lampione` | ghisallo/lario.json | 160 | ghisallo |
 | `bikes` | hanoi/street.json | — | hanoi |
 | `parkbench` | hanoi/street.json | — | hanoi |
 | `ha_bench` | icone/haleakala.json | 228 / 228 / 36 | haleakala |
@@ -5263,6 +5263,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `heroFronts` | fromM, toM, maxOffM, maxAreaM2, share, assets | [ascenso polish] the map's buildings fronting the road drawn as whole hero houses from the scene's kits (assets: name → [front width, depth] m), scaled, facing the road | 1 |
 | `andenes` | fromM, toM, widthM, frontM, reachM, streetsM, zones, forecourts, maxGrade | [ascenso polish] the street under a roadside town ([km18 feel] forecourts: [[fromM, toM]] gravel fronts, no walk): raised sidewalks on the built side, retaining walls, aprons up to each house front, the first stretch of each side street and stair alley (place… | 61 |
 | `placeLodM` |  | [km18 perf] the placed kit models' LOD distances [lod0M, lod1M] (default [180, 600]) | 97 |
+| `placeReachM` |  | [ghisallo treatment] how far off a placed model is still drawn (m), by its name: walls, hedges and lamps that stand all along a road | 1 |
 | `roadWalls` | fromM, toM, side, offM, heightM, graffiti, seed | [km18 feel] retaining walls that follow the road between two distances on one side (side −1 the rider's left), graffiti 0–1 painted into the face | 1 |
 | `boards` | front, atM, kind, side, lateralM, number, alt, title, lines, auto, style, symbol, label | roadside boards in one atlas: bend (numbered hairpins), town / townEnd, col, info (tools/place_boards.py writes towns and cols) | 99 |
 | `placesFile` |  | real places from OpenStreetMap: land cover, buildings, lifts, power (tools/build_places.py) | 99 |
@@ -5394,7 +5395,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `ledge` | fromM, toM, benchM, wall, wallM, drop, dropM | [peru-bolivia] a road cut into a cliff: the ground rises straight from its inner edge and falls from its outer one | 4 |
 | `rideLight` | fromM, toM, to | [peru-bolivia] the light eased to another along the ride (metres ridden): to: { elev, az, top, horizon, sun, sunI, hemiSky, hemiGround, hemiI, exposure }; live light only | 2 |
 | `winterTrees` |  | [pittsburgh showcase] the engine draws the norge pack's bare oaks and dark spruces (js/engine/species.js WINTER); without it those names plant nothing there | 1 |
-| `treeTileM` |  | [pittsburgh showcase] how much ground one tile of the planted woods covers, m (192): larger, fewer draws; the engine only | 10 |
+| `treeTileM` |  | [pittsburgh showcase] how much ground one tile of the planted woods covers, m (192): larger, fewer draws; the engine only | 11 |
 | `treeRows` | clear, fromM, toM, everyM, lateralM, sides, species, scale, gap, rows, rowM, latToM, ring, spacingM, edgeM, squat, ground, note | [france] planted rows beside a route scene's road (an avenue's planes, poplars): species are the pack's tree names; never in a road or a house | 53 |
 | `routeTrees` | fromM, toM, spacingM, offsetM, sides | street trees along the route | 11 |
 | `bridgeFrames` |  | city bridge frames by name | 10 |

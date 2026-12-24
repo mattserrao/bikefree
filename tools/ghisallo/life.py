@@ -7,12 +7,17 @@ CHAPEL = (45.924442, 9.268243)      # east of the line, thirty metres from where
 def apply(S, api):
     END, FIN = api['END'], api['FIN']
     # chestnut gold, but not alone: beech copper, maple red, ash and oak still half green
-    Z = S['vegetation']['zones']; Z['bands'][1].update(mix={'castagno': .36, 'ash': .14, 'beech': .22, 'fieldmaple': .20, 'roverella': .05, 'cipresso': .03}, sunny={'castagno': .42, 'roverella': .12, 'fieldmaple': .26, 'ash': .20}, shady={'castagno': .24, 'beech': .40, 'ash': .24, 'fieldmaple': .12})
-    Z['bands'][2]['mix'] = {'beech': .42, 'castagno': .16, 'ash': .14, 'fieldmaple': .16, 'aspruce': .07, 'alarch': .05}; Z['broadleaf'] = {'castagno': .3, 'beech': .3, 'ash': .2, 'fieldmaple': .2}
-    T = S['suite']['trees']; T.update(castagno1='castagnoF', beech1='faggioF', ash1='frassinoF')
-    S['leafStorm'] = {'zones': [{'fromM': 5650, 'toM': 6470, 'k': .10}, {'fromM': 6430, 'toM': 7160, 'k': 1}, {'fromM': 7100, 'toM': 8650, 'k': .10}, {'fromM': 11850, 'toM': 12700, 'k': .07}], 'carpet': [{'fromM': 5700, 'toM': 6420, 'perM': 14}, {'fromM': 6420, 'toM': 7380, 'perM': 46}, {'fromM': 7380, 'toM': 8640, 'perM': 16}, {'fromM': 11900, 'toM': 12700, 'perM': 14}],
+    Z = S['vegetation']['zones']; Z['bands'][1].update(mix={'castagno': .46, 'beech': .30, 'fieldmaple': .24}, sunny={'castagno': .62, 'fieldmaple': .38}, shady={'castagno': .40, 'beech': .60})
+    Z['bands'][2]['mix'] = {'beech': .44, 'castagno': .34, 'fieldmaple': .22}; Z['broadleaf'] = {'castagno': .4, 'beech': .35, 'fieldmaple': .25}
+    T = S['suite']['trees']; T.update(castagno1='castagnoF', beech1='faggioF', ash0='frassinoF', ash1='frassinoF', roverella0='frassinoF', roverella1='frassinoF', cipresso1='cipresso', leccio1='leccio')      # (fewer kinds near each other: each costs draws in the picture and twice in the shadows)
+    Z['bands'][0].update(mix={'cipresso': .28, 'castagno': .46, 'fieldmaple': .26}, shady={'castagno': .62, 'fieldmaple': .38}); Z['town'] = {'cipresso': .40, 'castagno': .28, 'fieldmaple': .32}
+    Z['conifer'] = {'aspruce': 1}; Z['roles'] = {**Z['roles'], 'regrowth': ['castagno0', 'fieldmaple0'], 'snag': ['castagno0', 'castagno0'], 'creekShrub': 'hazel', 'chute': ['hazel', 'hazel']}
+    S['treeTileM'] = 1400; S['placeLodM'] = [90, 320]; S['buildings'] = {**S['buildings'], 'chunkM': 3000}; S['buildingKit'] = {**S['buildingKit'], 'chunkM': 700}
+    S['leafStorm'] = {'zones': [{'fromM': 5650, 'toM': 6470, 'k': .10}, {'fromM': 6430, 'toM': 7160, 'k': 1}, {'fromM': 7100, 'toM': 8650, 'k': .10}, {'fromM': 11850, 'toM': 12700, 'k': .07}], 'carpet': [{'fromM': 5700, 'toM': 6420, 'perM': 14}, {'fromM': 6420, 'toM': 7380, 'perM': 38}, {'fromM': 7380, 'toM': 8640, 'perM': 16}, {'fromM': 11900, 'toM': 12700, 'perM': 14}],
                       'count': 2600, 'windDeg': 236, 'windMps': 6}
-    S['raceDay']['paintWords'] = [w for w in S['raceDay']['paintWords']]
+    for c in S['raceDay']['crowd']:      # the last kilometre fills up towards the line
+        if c['name'] == 'Ultimo chilometro': c.update(fromM=FIN - 620, perM=.42)
+        if c['name'] == 'Madonna del Ghisallo': c.update(perM=.8)
     for b in S['boards']: b['front'] = True
     # where the lake shows: the trees stand back, and the eye goes there
     S['viewLanes'] = (S.get('viewLanes') or []) + [{'fromM': a, 'toM': b, 'widthM': w} for a, b, w in ((1420, 2000, 60), (3225, 3560, 60), (9700, 9960, 90), (10120, 10560, 150), (12180, 12380, 90))]

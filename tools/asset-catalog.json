@@ -18774,9 +18774,7 @@
    "kit": "models/ghisallo/lario.json",
    "kind": "other",
    "lods": [
-    612,
-    344,
-    124
+    344
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -18804,9 +18802,7 @@
    "kit": "models/ghisallo/lario.json",
    "kind": "other",
    "lods": [
-    442,
-    176,
-    56
+    176
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -18819,9 +18815,7 @@
    "kit": "models/ghisallo/lario.json",
    "kind": "prop",
    "lods": [
-    160,
-    128,
-    88
+    160
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -18834,9 +18828,7 @@
    "kit": "models/ghisallo/lario.json",
    "kind": "other",
    "lods": [
-    506,
-    506,
-    10
+    156
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -18879,9 +18871,8 @@
    "kit": "models/ghisallo/lario.json",
    "kind": "other",
    "lods": [
-    584,
-    194,
-    10
+    1214,
+    414
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -18894,9 +18885,7 @@
    "kit": "models/ghisallo/lario.json",
    "kind": "other",
    "lods": [
-    162,
-    90,
-    6
+    162
    ],
    "format": "bikefree-scenery-1",
    "users": [
