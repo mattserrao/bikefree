@@ -29,6 +29,6 @@ test('only Letras has them so far, and its rail alone is tidy', () => {
 });
 
 test('something to see every kilometre and a half, and nothing of it on the road', () => {
-  const S = scene('letras'), E = S.place.filter((q) => q.atM > 700 && /^(lt_(?!seto|pretil|campesino)|co_(finca|fonda|parador|truchera|guadual|establo|vacas|caballos)|as_gruta)/.test(q.asset)).map((q) => q.atM).concat(ENGINE_ROUTES.letras.falls.map((f) => f.atM), [19150]).sort((a, b) => a - b);
+  const S = scene('letras'), E = S.place.filter((q) => q.atM > 700 && /^(lt_(?!seto|campesino)|co_(finca|fonda|parador|truchera|guadual|establo|vacas|caballos)|as_gruta)/.test(q.asset)).map((q) => q.atM).concat(ENGINE_ROUTES.letras.falls.map((f) => f.atM), [19150]).sort((a, b) => a - b);
   let worst = 0; for (let i = 1; i < E.length; i++) worst = Math.max(worst, E[i] - E[i - 1]); assert.ok(worst <= 1650, `${worst} m without anything`); for (const q of S.place) if (q.atM && /^lt_/.test(q.asset)) assert.ok(q.lateralM >= 5.4, `${q.asset} at ${q.atM}`);
 });

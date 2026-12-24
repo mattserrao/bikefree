@@ -177,8 +177,11 @@ def laguna(far):      # a tarn of the moor: dark still water, moss and stones ro
     m = M(17); n = S3(far, 40, 24, 14); R = lambda a: 1 + .16 * math.sin(a * 2 + 1) + .09 * math.sin(a * 3 + 2) + .05 * math.sin(a * 5); E = [(math.cos(2 * math.pi * k / n) * 15 * R(2 * math.pi * k / n), math.sin(2 * math.pi * k / n) * 9 * R(2 * math.pi * k / n)) for k in range(n)]
     m.add([(0, .16, 0)] + [(x, .16, z) for x, z in E], [(0, 1, 0)] * (n + 1), np.array([rgb('#27404a')] + [rgb('#4b6a70') * (1 + .12 * math.sin(k * 1.9)) for k in range(n)]), [i for k in range(n) for i in (0, 1 + (k + 1) % n, 1 + k)], gloss=.95)
     ring = lambda q, y: [(x * q, y, z * q) for x, z in E]      # (its shore: wet moss, then a low bank that goes under the ground's own grass)
-    for (q0, y0, c0), (q1, y1, c1) in (((.97, .14, '#3a3f2a'), (1.03, .24, '#57602f')), ((1.03, .24, '#57602f'), (1.16, .10, '#6b6a3c')), ((1.16, .10, '#6b6a3c'), (1.42, -.9, '#6b6a3c'))):
+    for (q0, y0, c0), (q1, y1, c1) in (((.97, .14, '#3a3f2a'), (1.02, .24, '#57602f')), ((1.02, .24, '#57602f'), (1.07, .20, '#8a7f4a')), ((1.07, .20, '#8a7f4a'), (1.16, -.7, '#8a7f4a'))):
         m.add(ring(q0, y0) + ring(q1, y1), [(0, 1, 0)] * (2 * n), np.array([rgb(c0) * (.88 + .2 * math.sin(k * 2.3)) for k in range(n)] + [rgb(c1) * (.88 + .2 * math.sin(k * 2.3)) for k in range(n)]), [i for k in range(n) for i in (k, (k + 1) % n, n + k, (k + 1) % n, n + (k + 1) % n, n + k)])
+    for k in range(S3(far, 96, 52, 26)):      # (tussocks of the moor's own grass all round, so that no bare rim shows)
+        i = int(k * 17.7) % n; q = 1.05 + .10 * abs(math.sin(k * 5.3)); u = (k * .37) % 1; x, z = (E[i][0] * (1 - u) + E[(i + 1) % n][0] * u) * q, (E[i][1] * (1 - u) + E[(i + 1) % n][1] * u) * q; tall = .55 + .3 * math.sin(k * 2.1)
+        for j in range(S3(far, 9, 6, 4)): b = j * 2.4 + k; m.rod((x + .1 * math.cos(b), -.15, z + .1 * math.sin(b)), (x + .38 * math.cos(b), .15 + tall * (.8 + .2 * math.sin(j)), z + .38 * math.sin(b)), .05, .004, 3, hexed(mix('#8a7a42', '#cdbb80', ((j + k) % 5) / 5)))
     for k in range(S3(far, 26, 14, 7)):
         a = k * 2.4; q = 1.02 + .05 * math.sin(k * 3.1); i = int(a / 6.283 * n) % n; x, z = E[i][0] * q, E[i][1] * q
         if k % 3: soft(m, far, (x, .22, z), (.42 + .3 * (k % 2), .26, .36), STONE if k % 2 else STONED, 20 + k % 7, .16, '#7d8a4a')

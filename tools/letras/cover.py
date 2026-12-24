@@ -23,6 +23,7 @@ def main():
     for f, t in COFFEE: A[land & (m >= f) & (m <= t) & (d < 420) & (a > -.75) & ((d > 21) | ~right)] = ORCHARD      # (on the drop side the rows begin past the rail's bank: at its edge they stood as cut blocks)
     ridge = land & (m > 10100) & (m < 20400) & (d < 380); A[ridge & (a > -.35)] = PASTURE; A[ridge & (a <= -.9)] = 1
     A[land & (m > 20700) & (m < 30300) & (d < 340) & (a > -1.15)] = 1; A[land & (m > 6420) & (m < 6980) & (d < 160)] = 1
+    A[land & (m > 28420) & (m < 28960) & (d < 200)] = PASTURE; A[(m > 38650) & (d > 5) & (d < 160) & (A == 10)] = MEADOW      # (a clearing in the cloud; the bare lots at the top)
     A[land & (m > 32300) & (z > 3400) & np.isin(A, WOOD + (5, ORCHARD, PASTURE))] = MEADOW
     for s, _, half, deep, _ in SHELVES: near = np.abs(m - s) < half + 22; A[land & near & (d < deep + 22) & (A == ORCHARD)] = MEADOW      # (yards and stalls stand on grass)
     A[np.isin(A, (7, 8)) & (d < 170)] = MEADOW      # (the satellite's bare rock drew cracks over level ground beside the road)

@@ -7,7 +7,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from citylib.grid_edit import Grid
-from letras import way, SHELVES, CUTS
+from letras import way, SHELVES, CUTS, BROOK
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); NOTE = 'tools/letras/ground.py'
 S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 M = np.arange(0, way.END, 10.); P = np.array([way.xy(m) for m in M]); Z = np.array([way.high(m) for m in M]); T = cKDTree(P); FX = np.array([way.heading(m) for m in M])
@@ -31,6 +31,8 @@ def shape(h, la, lo):
     ex, ey = way.xy(way.END); r = np.hypot(X - ex, Y - ey); off = np.abs((np.degrees(np.arctan2(X - ex, Y - ey)) - 182 + 180) % 360 - 180); k_ = S(82, 58, off) * S(190, 130, r)      # the hummock behind the line, which hid the Ruiz from the finish
     hx, hy = way.heading(way.END); u_, v_ = (X - ex) * hx + (Y - ey) * hy, (X - ex) * hy - (Y - ey) * hx; k_ = np.maximum(k_, S(24, 13, np.abs(v_)) * S(-6, 2, u_) * S(104, 74, u_))      # (and level ground where the road goes on)
     new += (np.minimum(new, way.high(way.END) + .2 - .035 * r) - new) * k_; new = np.maximum(new, lo_)
+    # the Santa Helena's ravine under its bridge, km 8.54
+    cx, cy = way.xy(BROOK); fx, fy = way.heading(BROOK); u, v = (X - cx) * fx + (Y - cy) * fy, (X - cx) * fy - (Y - cy) * fx; q_ = (np.abs(u) < 40) & (np.abs(v) < 190); c = np.abs(u[q_] - 5 * np.sin(v[q_] / 26)); bed = way.high(BROOK) - 7.5 - .05 * v[q_]; new[q_] += (np.minimum(new[q_], bed + np.maximum(0, c - 5) * .75) - new[q_]) * S(190, 120, np.abs(v[q_])) * S(34, 24, c)
     # the shelves: level ground at the road's height (rise: metres above it), from the road's edge to `deep`
     for m, side, half, deep, rise in SHELVES:
         cx, cy = way.xy(m); fx, fy = way.heading(m); u, v = (X - cx) * fx + (Y - cy) * fy, ((X - cx) * fy - (Y - cy) * fx) * (1 if side == 'right' else -1); box = (np.abs(u) < half + 45) & (v > -6) & (v < deep + 45)
@@ -38,6 +40,8 @@ def shape(h, la, lo):
         # (measured from the road itself, so that a shelf follows its bend; ground that belongs to another stretch of the road is left alone)
         ms = np.arange(max(0, m - half - 40), min(way.END, m + half + 40), 5.); Q = np.array([way.xy(a) for a in ms]); t2 = cKDTree(Q); dd, kk = t2.query(np.c_[X[box], Y[box]]); mm = ms[kk]; mine = np.abs(M[k[box, 0]] - mm) < 60
         lev = np.array([way.high(a) for a in ms])[kk]; mid = way.high(m); lev = lev + (mid - lev) * S(7, 13, dd) * .92 + rise * S(6, 16, dd); w = S(half + 26, half, np.abs(mm - m)) * S(deep + 22, deep, dd) * mine * (v[box] > -2); new[box] += (lev - .12 - new[box]) * w
+    # a shallow bowl for the tarn at km 35.44, so that its water lies lower than the grass
+    cx, cy = way.xy(35440, 20); fx, fy = way.heading(35440); new -= .5 * S(15, 8, np.hypot(((X - cx) * fx + (Y - cy) * fy) / 1.6, (X - cx) * fy - (Y - cy) * fx))
     o = out.ravel(); o[np.flatnonzero(q)] = new; return o.reshape(h.shape)
 
 
