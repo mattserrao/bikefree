@@ -18,7 +18,7 @@ RISE = ([0, 900, 2300, 3300, 4600, 7000, 14000], [.4, .8, 1.6, 3.6, 7.0, 9.5, 11
 FALLS = [dict(a=40, b=3440, side=-1, r0=7.5, drop=.7, fall=.46, floor=2415.5, reach=330),      # the lake's bank
          dict(a=12060, b=12500, side=1, r0=9, drop=.6, fall=.52, floor=2347, reach=300),       # the gorge under the rope bridge
          dict(a=11650, b=12120, side=1, r0=10, drop=.4, fall=.05, floor=2400, reach=420)]      # the knolls before it
-BENCHES = [(8075, 8985, sd, 4.4, 27, .12, 15) for sd in (-1, 1)]      # Gulmit's street
+BENCHES = [(8004, 8985, sd, 4.4, 27, .12, 15) for sd in (-1, 1)]      # Gulmit's street
 MORAINE = [(14700, 21300, 1.), (23300, 24700, .5)]
 FLATS = [(26850, 29470, 1, 8, 900, 1.6, .020), (27400, 29470, -1, 8, 260, .8, .012)]      # (from, to, side, from, reach, how far under the road, and by the metre out)
 
