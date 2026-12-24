@@ -36,7 +36,7 @@ def apply(S, api):
         P.append(pinned('at_pier', la, lo, out + 180, yAbs=0, clearM=5)); P.extend(put(a, m + d, 'right' if side > 0 else 'left', round((L.shore(m + d, side, 1.2) or r) - 7, 1), rot=rt, clearM=8, unlessBuilt=4) for a, d, rt in houses)
         if boat: b = W.at(m + 7.5, side * (r + 21)); A.append(dict(asset='at_boat', kind='boat', lat=b[0], lon=b[1], headDeg=round(out + 180), heaveM=.28, pitchDeg=2, rollDeg=3.5, everyS=4.6, phase=.3))
     A = []; T = -90
-    harbour(3322, -1, (('no_naustrad', -36, T), ('no_naustrad', 38, T))); harbour(4862, -1, (('no_naustrad', 36, T),)); harbour(10650, -1, (('no_naustrad', -38, T), ('no_sjohus', 34, T)))
+    harbour(3322, -1, (('no_naustrad', -62, T), ('no_naustrad', 38, T))); harbour(4862, -1, (('no_naustrad', 36, T),)); harbour(10650, -1, (('no_naustrad', -38, T), ('no_sjohus', 34, T)))
     # racks of cod by the road, where the wind gets at them
     P += [put('at_rack', m + 16.4 * i, sd, l, facing='along', rot=90, clearM=5, unlessBuilt=6) for m, sd, l, k in ((1240, 'left', 15, 2), (3235, 'left', 15, 1), (6240, 'left', 15, 2), (8120, 'left', 15, 2), (9860, 'right', 14, 2), (11200, 'left', 16, 1), (13620, 'right', 15, 2), (15440, 'right', 14, 1), (17240, 'right', 15, 1), (22520, 'left', 15, 2)) for i in range(k)]
     P += [put('at_cairn', m, sd, l, clearM=3, scale=s) for m, sd, l, s in ((13030, 'left', 26, 1.3), (13900, 'left', 34, 1.5), (14560, 'left', 24, 1.2), (17480, 'left', 22, 1.3), (20180, 'left', 40, 1.6))]
