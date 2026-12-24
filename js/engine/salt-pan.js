@@ -13,7 +13,7 @@ import { PAN_PARS } from './salt-ground.js';
 import { MirrorView } from '../world/toolbox/core/mirror-view.js';
 
 const SIZE = { low: 512, balanced: 960, high: 1440 }, NEAR = 10, MAX = 64, f1 = (v) => { const s = (+v).toFixed(4); return s; };
-export const TRACKS = [[0, 0, 1000, 0, 1], [4.9, 4.4, 1460, .4, .8], [-6.4, 5.2, 2130, 2.1, .62]];
+export const TRACKS = [[0, 0, 1000, 0, 1], [6.6, 6.2, 1460, .4, .7], [-9.4, 8.6, 2130, 2.1, .55]];
 /** Where track t runs at s m: metres right of the route's line.        pure (the same in GLSL below) */
 export const lane = (t, s) => t[0] + t[1] * Math.sin(s * 6.28318 / t[2] + t[3]) + t[1] * .16 * Math.sin(s * 6.28318 / (t[2] * .23) + t[3] * 3.1);
 /** How far a point s along, d right is from the nearest track's middle (the crust lies low there).        pure */
@@ -35,28 +35,29 @@ const SURFACE = (rim) => /* glsl */`{
   float rk = (1. - smoothstep(uRim.z, uRim.w, distance(P, uRim.xy))) * (1. - smoothstep(.05, .55, uWet)), on = smoothstep(20., 120., ps);
   // the water: first in the hollows, then over everything; the highest rims last
   float lie = n2.r * .42 + n6.g * .34 + n1.g * .10 + .07; gWet = uWet <= .001 ? 0. : smoothstep(1. - uWet * 1.18, 1.09 - uWet * 1.18, lie + uWet * .16) * smoothstep(30., 130., ps);
-  vec3 c = SALTC * (.90 + .13 * n7.g + .05 * n2.g) * mix(vec3(1.), vec3(.985, 1., 1.02), n2.a); vec2 tilt = vec2(0.);
-  vec4 cell = dist < 520. ? saltCells(P) : vec4(1., 0., 0., .5); float m = cell.x * ${f1(PLATE_M)}; vec2 e = cell.yz; float w = length(vec2(dot(Px, e), dot(Py, e))), see = smoothstep(1.5, .32, w), seeW = see * smoothstep(520., 260., dist), low = mix(1., .34, clamp(ru.x * 1.3, 0., 1.)) * on;
+  vec3 c = SALTC * (.83 + .13 * n7.g + .05 * n2.g) * mix(vec3(1.), vec3(.985, 1., 1.02), n2.a); vec2 tilt = vec2(0.);
+  vec4 cell = dist < 520. ? saltCells(P) : vec4(1., 0., 0., .5); float m = cell.x * ${f1(PLATE_M)}; vec2 e = cell.yz; float w = length(vec2(dot(Px, e), dot(Py, e))), see = smoothstep(2.0, .42, w), seeW = see * smoothstep(520., 260., dist), low = mix(1., .55, clamp(ru.x * 1.2, 0., 1.)) * on, rq = rk * smoothstep(1.1, 2.9, ru.y);      // (rq: where the rims are real and stand up; on the tracks they are worn down to a line)
+ 
   float hum = saltNoise(P * .17 + 9.).y, H = .55 + .85 * hum;
   // each plate a tone of its own, paler to its rim, a little dished
-  c *= mix(1., .885 + .17 * cell.w, seeW * on); c *= mix(1., mix(.90, 1.03, smoothstep(.55, .10, m)), seeW * on * .9); tilt += e * smoothstep(.75, .12, m) * smoothstep(0., .1, m) * .045 * seeW;
-  ${rim ? `gRim = smoothstep(.002, .05, vRimY); c = mix(c * .97, SALTC * 1.13, gRim);` : `
-  float rw = .055 + .05 * n0.r + w * .5, crest = smoothstep(rw + .05, rw * .35, m) * low * (1. - rk) * seeW; vec2 sd2 = normalize(uSunDir.xz + 1e-4); float to = dot(sd2, e), reach = .062 * H * max(to, 0.) * sqrt(max(0., 1. - uSunDir.y * uSunDir.y)) / max(uSunDir.y, .12);
-  float shade = smoothstep(reach * 1.5 + .05 + w * .6, reach * .5, m) * smoothstep(.02, .3, to) * low * (1. - rk) * seeW; c *= mix(vec3(1.), vec3(.60, .66, .76), shade * .85 * (1. - crest));
-  c = mix(c, SALTC * 1.13, crest * .95); tilt -= e * crest * .5 * (1. - smoothstep(0., .5, w)); gRim = crest;
+  c *= mix(.93, .80 + .20 * cell.w, seeW * on); c *= mix(1., mix(.93, 1.03, smoothstep(.55, .10, m)), seeW * on * .9); tilt += e * smoothstep(.75, .12, m) * smoothstep(0., .1, m) * .045 * seeW;
+  ${rim ? `gRim = smoothstep(.006, .034, vRimY); c = mix(c * mix(vec3(1.), vec3(.62, .68, .77), smoothstep(-.004, .003, vRimY) * on), SALTC * 1.16, gRim);` : `
+  float rw = .055 + .05 * n0.r + w * .5, crest = smoothstep(rw + .05, rw * .35, m) * low * (1. - rq) * seeW; vec2 sd2 = normalize(uSunDir.xz + 1e-4); float to = dot(sd2, e), reach = .062 * H * max(to, 0.) * sqrt(max(0., 1. - uSunDir.y * uSunDir.y)) / max(uSunDir.y, .12);
+  float shade = smoothstep(reach * 1.5 + .05 + w * .6, reach * .5, m) * smoothstep(.02, .3, to) * low * (1. - rq) * seeW; c *= mix(vec3(1.), vec3(.60, .66, .76), shade * .85 * (1. - crest));
+  c *= mix(vec3(1.), vec3(.64, .70, .79), smoothstep(rw + .20 + w, rw + .03, m) * (1. - crest) * low * low * (1. - rq) * seeW * .8); c = mix(c, SALTC * 1.16, crest * .95); tilt -= e * crest * .5 * (1. - smoothstep(0., .5, w)); gRim = crest;
   // under the real rims: their shade on the plates
-  if (rk > .01 && m < .8) { float hh = saltH(P, ru.y), run = to * m, up = m * uSunDir.y / max(1e-3, dot(uSunDir.xz, e)), sh = run > 0. ? 1. - smoothstep(hh * .55, hh * 1.2 + w, up) : 0.; c *= mix(vec3(1.), vec3(.60, .67, .80), sh * rk * on); c *= 1. - exp(-m / .10) * min(1., hh * 11.) * .22 * rk; }`}
+  if (rk > .01 && m < .8) { float hh = saltH(P, ru.y), run = to * m, up = m * uSunDir.y / max(1e-3, dot(uSunDir.xz, e)), sh = run > 0. ? 1. - smoothstep(hh * .55, hh * 1.2 + w, up) : 0.; c *= mix(vec3(1.), vec3(.68, .74, .85), sh * rk * on); c *= 1. - exp(-m / .10) * min(1., hh * 11.) * .22 * rk; }`}
   // the crust close by: pitted, with crystals; salt dust lying in low ripples further off
-  float gk = smoothstep(26., 5., dist) * (1. - .75 * ru.x); if (gk > .01) { vec2 g = (saltNoise(P * 26.) - .5) * .30 + (saltNoise(P * 9.1) - .5) * .20; tilt += g * gk; c *= 1. + (saltNoise(P * 31.).x - .5) * .16 * gk; }
+  float gk = smoothstep(15., 3., dist) * (1. - .75 * ru.x); if (gk > .01) { vec2 g = (saltNoise(P * 26.) - .5) * .30 + (saltNoise(P * 9.1) - .5) * .20; tilt += g * gk; c *= 1. + (saltNoise(P * 31.).x - .5) * .11 * gk; }
   // polished ruts: greyer, smooth, combed along the way by the tyres
   float comb = texture2D(uNoise, vec2(sd.x / 23., sd.y * .9)).r * .6 + texture2D(uNoise, vec2(sd.x / 7.1, sd.y * 2.3)).g * .4; c = mix(c, SALTC * vec3(.60, .625, .66) * (.78 + .46 * comb), clamp(ru.x, 0., 1.) * .88 * (1. - .7 * gRim)); tilt *= 1. - .6 * ru.x;
   alb = c; float dampE = uWet > .001 ? smoothstep(1. - uWet * 1.5, 1.12 - uWet * 1.5, lie + uWet * .2) : 0.; alb *= mix(vec3(1.), vec3(.74, .77, .81), dampE * .8);
-  nW = ${rim ? 'normalize(nW + vec3(tilt.x, 0., tilt.y) * .8)' : 'normalize(vec3(tilt.x, 1., tilt.y))'}; nW = normalize(mix(nW, vec3(0., 1., 0.), gWet * .85)); rough = mix(mix(.86, .52, ru.x), .5, dampE); ao = 1.; thru = ${rim ? 'c * .55 * gRim' : 'vec3(0.)'}; bfGloss = mix(.55, .25, gWet); }`;
+  nW = ${rim ? 'normalize(nW + vec3(tilt.x, 0., tilt.y) * .8)' : 'normalize(vec3(tilt.x, 1., tilt.y))'}; nW = normalize(mix(nW, vec3(0., 1., 0.), gWet * .85)); rough = mix(mix(.86, .52, ru.x), .5, dampE); ao = 1.; thru = ${rim ? 'c * .30 * gRim' : 'vec3(0.)'}; bfGloss = mix(.55, .25, gWet); }`;
 
 const WATER = /* glsl */`if (gWet > .001) { vec3 Vw = normalize(uCam - vW); float dist = distance(vW, uCam), rr = distance(vW.xz, uRider.xz);
     vec4 q = uMirM * vec4(vW, 1.); vec2 rip = (vec2(texture2D(uNoise, vW.xz / 3.1 + uTime * .010).r, texture2D(uNoise, vW.xz / 3.1 - uTime * .008 + .4).g) - .5) * .0045 * smoothstep(300., 8., dist);
     { vec2 a = vW.xz - uRider.xz; float ring = sin(rr * 9. - uTime * 11.) * exp(-rr * .55) * smoothstep(.2, .8, rr); rip += a / max(rr, .1) * ring * .006 * uRipT; }
-    vec3 mir = texture2D(uMirT, clamp(q.xy / q.w + rip, .001, .999)).rgb; float F = mix(.46, 1., pow(1. - max(Vw.y, 0.), 2.6)); outgoingLight = mix(outgoingLight, mix(outgoingLight * .55 + mir * .12, mir * .97, F), gWet * (1. - gRim * .6)); }
+    vec3 mir = texture2D(uMirT, clamp(q.xy / q.w + rip, .001, .999)).rgb; float F = mix(.34, 1., pow(1. - max(Vw.y, 0.), 2.4)); outgoingLight = mix(outgoingLight, mix(outgoingLight * .80 + mir * .12, mir * .97, F), gWet * (1. - gRim * .6)); }
   #include <opaque_fragment>`;
 
 export class SaltPan {

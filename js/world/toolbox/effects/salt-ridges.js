@@ -35,7 +35,7 @@ export const SALT_GLSL = /* glsl */`
     return vec4(abs(dot((c1 + c2) * .5 - p, n)), n, id);
   }
   // the crust's height at P (m), td metres from the wheel track
-  float saltH(vec2 P, float td) { return (.024 + .046 * saltNoise(P * 1.3).x) * (.55 + .85 * saltNoise(P * .17 + 9.).y) * (.62 + .76 * saltNoise(P * 6.3).y) * mix(.1, 1., smoothstep(1.2, 3.2, td)); }
+  float saltH(vec2 P, float td) { return (.024 + .038 * saltNoise(P * 1.3).x) * (.55 + .85 * saltNoise(P * .17 + 9.).y) * (.62 + .76 * saltNoise(P * 6.3).y) * mix(.1, 1., smoothstep(1.2, 3.2, td)); }
 `;
 
 const D = saltTable().data, T = (x, y, c) => D[((y & 255) << 10) | ((x & 255) << 2) | c] / 255;   // (N = 256)
@@ -50,7 +50,7 @@ export function trackD(track, x, z) {
   for (let i = 0; i + 1 < track.length; i++) { const a = track[i], ex = track[i + 1].x - a.x, ez = track[i + 1].y - a.y, t = Math.max(0, Math.min(1, ((x - a.x) * ex + (z - a.y) * ez) / (ex * ex + ez * ez || 1))); d = Math.min(d, Math.hypot(x - a.x - ex * t, z - a.y - ez * t)); }
   return d;
 }
-export const saltH = (x, z, td) => (.024 + .046 * noise1(x * 1.3, z * 1.3, 2)) * (.55 + .85 * noise1(x * .17 + 9, z * .17 + 9, 3)) * (.62 + .76 * noise1(x * 6.3, z * 6.3, 3)) * (.1 + .9 * smooth(1.2, 3.2, td));
+export const saltH = (x, z, td) => (.024 + .038 * noise1(x * 1.3, z * 1.3, 2)) * (.55 + .85 * noise1(x * .17 + 9, z * .17 + 9, 3)) * (.62 + .76 * noise1(x * 6.3, z * 6.3, 3)) * (.1 + .9 * smooth(1.2, 3.2, td));
 
 const site = (col, row) => [col + row * .5 + (T(col, row, 0) - .5) * JIT, row * .866 + (T(col, row, 1) - .5) * JIT];
 /** A plate's corners, in the pattern's own (unwarped) plane: its site's Voronoi cell. */
@@ -76,7 +76,7 @@ export function toGround(qx, qy) {
 }
 
 // the rim's rings, from the crest inwards: [m from the edge, share of the crest's height]
-const FINE = [[0, 1], [.028, .8], [.07, .46], [.14, 0]], COARSE = [[0, 1], [.06, .5], [.15, 0]];
+const FINE = [[0, 1], [.045, .82], [.11, .44], [.22, 0]], COARSE = [[0, 1], [.09, .5], [.23, 0]];
 const CHUNK = 8;   // (plates a side; a chunk is about 11 × 9 m: 1–4 ms to build, some twenty in view)
 
 /** One chunk's crust: { position, normal, index } round the origin (ox, oz). */

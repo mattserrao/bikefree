@@ -16,7 +16,7 @@ It stands on tools/italy_scenes.py's helpers and on KM 18 / Pico de Águila's tr
   npm run routes:build
 Distances (atM) are metres along the built GPX; places read off OSM (15 Dec 2026).
 """
-import copy, json, os, random, sys
+import copy, importlib, json, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import italy_scenes as I
 from italy_scenes import FINISH_VIEW, SC, kit, put
@@ -320,7 +320,7 @@ def uyuni():
     S['atmosphere'] = {'fogNearM': 4000, 'fogFarM': 42000, 'airDensity': .00005, 'airFalloff': .0012}   # (thin air at 3,660 m: what stands far off stays sharp)
     S['weather'] = {'presets': ['clear', 'clouds'], 'labels': {'clear': 'Dry out, mirror back', 'clouds': 'High cloud'}}
     S['farLand'].update(nearM=8500, holeM=8000, visibilityM=420000)
-    S['road'] = {'markings': 'co', 'surface': 'sterrato', 'soil': '#c9ab84', 'zones': [{'fromM': 0, 'toM': SALT, 'surface': 'sterrato', 'pavedM': 8}, {'fromM': SALT, 'toM': END - SALT, 'surface': 'sterrato', 'tone': .95, 'warm': 0}, {'fromM': END - SALT, 'toM': END, 'surface': 'sterrato', 'pavedM': 8}]}
+    S['road'] = {'markings': 'co', 'surface': 'sterrato', 'soil': '#c9ab84', 'zones': [{'fromM': 0, 'toM': SALT, 'surface': 'sterrato', 'pavedM': 6}, {'fromM': SALT, 'toM': END - SALT, 'surface': 'sterrato', 'tone': .95, 'warm': 0}, {'fromM': END - SALT, 'toM': END, 'surface': 'sterrato', 'pavedM': 6}]}
     S['poles'] = {'side': 'left', 'spacingM': 50, 'lateralM': 8, 'toM': 4200}; S['cables']['power'] = False
     S['mountainRoad'].update(culverts={'fromM': 0, 'toM': 10, 'minDepthM': 9, 'maxCount': 0}); S['coastRocks'] = False
     S['buildingKit'] = kit([{'preset': 'altiplano', 'maxFloors': 1, 'maxBlockFloors': 2, 'walls': {'rough': .56, 'brick': .14, 'render': .3}, 'schemes': [   # (Colchani: one storey, bare adobe, salt-white and a few painted fronts)
@@ -329,7 +329,7 @@ def uyuni():
     S['raceDay'] = race(44, 44, [(8, 128, .45, 1, .85, 'Colchani')], [], 64, [BO, BO, WIPHALA], heli=False)   # (out and back: the line is where the ride began)
     S['raceDay'].update(barriers=[], paint=[], kmToGo=[], flammeRouge=False, startM=None); S['raceDay']['labels']['finish'] = 'SALIDA · META'
     S['boards'] = [info(50, 'Vuelta al Salar', 'Colchani – Monumento – Colchani', '23,7 km'), town(120, 'Colchani', '3 665 m.s.n.m.'), info(SALT - 500, 'Salar de Uyuni', '3 656 m.s.n.m.')]
-    P = S['place']; ON = {'y': .58}   # (what stands on the salt: the ground under it lies half a metre below the crust)
+    P = S['place']
     # Colchani: single-storey adobe and salt block, mills with their heaps, the craft market, the llama of salt before its museum (OSM: market km .08, workshops .13 and .34, llama .37, museum .40)
     P += [put('an_iglesia', 30, 'right', 26, clearM=22), put('an_casasal', 84, 'right', 11.5, clearM=10), put('an_tienda', 112, 'right', 11, clearM=10), put('an_mercado', 152, 'right', 10.5, clearM=13), put('an_patio', 190, 'right', 9, clearM=12), put('an_casamural', 216, 'right', 11, clearM=10), put('an_taller', 252, 'right', 13, clearM=13), put('an_bloques', 284, 'right', 9.5, clearM=3), put('an_casamural', 316, 'right', 13, clearM=15),
           put('an_casamural', 66, 'left', 11, clearM=10), put('an_patio', 88, 'left', 8.5, clearM=12), put('an_tienda', 111, 'left', 11, clearM=10), put('an_casasal', 136, 'left', 11, clearM=9), put('an_patio', 160, 'left', 8.5, clearM=12), put('an_casamural', 183, 'left', 11, clearM=10), put('an_tapial', 200, 'left', 8, clearM=6), put('an_tienda', 222, 'left', 11, clearM=10), put('an_casasal', 246, 'left', 11, clearM=9), put('an_patio', 270, 'left', 8.5, clearM=12), put('an_casamural', 297, 'left', 12, clearM=10),
@@ -337,22 +337,13 @@ def uyuni():
     P += [put('an_patio', 450, 'right', 9, clearM=12), put('an_tapial', 468, 'right', 8.5, clearM=6), put('an_casasal', 484.5, 'right', 11.5, clearM=9), put('an_casamural', 505, 'right', 11, clearM=10), put('an_casamural', 466, 'left', 11, clearM=14), put('an_patio', 490, 'left', 8.5, clearM=12), put('an_taller', 556, 'left', 12, clearM=13), put('an_tapial', 580, 'left', 8.5, clearM=6), put('an_bloques', 530, 'left', 9.5, clearM=3), put('an_patio', 604, 'left', 8.5, clearM=12), put('an_acopio', 648, 'right', 24, clearM=20), put('an_camionsal', 628, 'right', 9, facing='along', clearM=5)]
     # the causeway over the pampa: something of its own every half kilometre or so
     P += [put('an_calvario', 1040, 'left', 12.5, clearM=6), put('an_corral', 1420, 'right', 34, clearM=14), put('an_chatarra', 1930, 'left', 9.8, facing='along', rot=8), put('an_llamas', 1985, 'right', 9.5)] + [put('an_llamas', m, sd, 9.2, rot=k, unlessBuilt=4) for m, sd, k in ((1180, 'right', 30), (1196, 'right', 160), (1345, 'left', 60), (1610, 'left', 200), (1625, 'left', 20), (1760, 'right', 90), (2120, 'left', 140), (2300, 'right', 40), (2316, 'right', 210), (2680, 'left', 80), (3180, 'right', 120), (3300, 'left', 60))]
-    P += [put('an_flamencos', 2440, 'right', 32, **ON), put('an_flamencos', 2470, 'left', 34, **ON), put('an_flamencos', 2520, 'right', 38, **ON),
-          put('an_acopio', 2960, 'right', 29, **ON), put('an_camionsal', 2925, 'right', 8.6, facing='along'), put('an_corral', 3420, 'left', 35, rot=20)]
+    P += [put('an_flamencos', 2404, 'right', 19, keep=True, y=.12), put('an_flamencos', 2446, 'left', 20, keep=True, y=.12), put('an_flamencos', 2512, 'right', 17, keep=True, y=.12), put('an_flamencos', 3604, 'left', 19, keep=True, y=.12),
+          put('an_acopio', 2960, 'right', 29), put('an_camionsal', 2925, 'right', 8.6, facing='along'), put('an_corral', 3420, 'left', 35, rot=20)]
     # the salt hotels where they stand (OSM km 3.82-3.97)
-    P += [put('an_palacio', 3850, 'left', 38, clearM=40, **ON), put('an_palacio', 3974, 'right', 44, scale=.8, clearM=30), put('an_jeeps', 4560, 'right', 12, facing='along', rot=5)]
-    # out on the salt: the word at the shore (OSM has an artwork at km 5.03), the raking, the cutting, the springs
-    P += [put('an_letras', 5025, 'left', 16, rot=-58, scale=1.25, **ON)] + [put('an_montones', m, sd, 21, facing='along', rot=4 if sd == 'left' else -4, scale=1.8, **ON) for m, sd in ((5082, 'left'), (5096, 'right'), (5108, 'left'), (5122, 'right'), (5134, 'left'), (5148, 'right'), (5160, 'left'), (5300, 'left'), (5326, 'left'), (5340, 'right'), (5352, 'left'), (5366, 'right'), (5392, 'right'), (5470, 'right'), (5496, 'right'), (5510, 'left'), (5536, 'left'))]
-    P += [put('an_salineros', 5268, 'right', 9.5, scale=1.25, **ON), put('an_camionsal', 5212, 'right', 8, facing='along', rot=6, **ON), put('an_salineros', 5432, 'left', 9.5, rot=-10, scale=1.25, **ON), put('an_cantera', 5640, 'right', 8.5, scale=1.35, **ON), put('an_camionsal', 5676, 'right', 9, facing='along', rot=184, **ON), put('an_montones', 5700, 'left', 21, facing='along', scale=1.7, **ON),
-          put('an_ojos', 6190, 'left', 14, y=.86), put('an_flamencos', 6200, 'left', 12, y=.8), put('an_flamencos', 6260, 'right', 14, **ON), put('an_fotos', 6768, 'right', 11, **ON), put('an_jeeps', 7400, 'left', 8.5, facing='along', rot=-4, **ON), put('an_picnic', 7985, 'right', 9, **ON)]
-    # the island, the goal of the way out: Incahuasi lies 60 km further on; here it is passed at its foot, its cacti running ahead of it
-    P += [put('an_cardones', 8330, 'left', 13, rot=130, **ON), put('an_cardones', 8480, 'right', 13, scale=1.2, **ON), put('an_cardones', 8650, 'left', 16, rot=60, scale=1.3, **ON), put('an_isla', 8900, 'right', 63, scale=1.5, **ON), put('an_jeeps', 8806, 'right', 9, facing='along', rot=176, **ON), put('an_picnic', 8905, 'left', 10, **ON), put('an_cardones', 9030, 'left', 15, rot=200, scale=1.2, **ON),
-          put('an_campamento', 9640, 'right', 8.5, scale=1.1, **ON), put('an_cardones', 10060, 'right', 14, rot=90, scale=.9, **ON), put('an_flamencos', 10120, 'left', 12, **ON), put('an_isla', 10520, 'left', 62, rot=0, scale=1.05, **ON), put('an_cardones', 10390, 'left', 13, rot=30, **ON), put('an_jeeps', 10960, 'right', 8.5, facing='along', rot=3, **ON), put('an_montones', 11330, 'right', 21, facing='along', scale=1.7, **ON), put('an_montones', 11356, 'right', 21, facing='along', scale=1.7, **ON), put('an_salineros', 11390, 'left', 9.5, scale=1.2, **ON)]
-    # the turn: the monument, the flags, the old salt hotel; and the volcano over the north shore, 8 km off in place of 80
-    P += [put('an_monumento', TURN - 20, 'right', 15, rot=35, scale=1.6, clearM=8, **ON), put('an_banderas', TURN - 50, 'left', 15, scale=1.25, clearM=9, **ON), pinned('an_hotelsal', -20.33062, -67.04705, 80, yAbs=3657.15, clearM=16), put('an_picnic', TURN - 82, 'left', 9.5, **ON), put('an_fotos', TURN - 150, 'left', 11, **ON), put('an_jeeps', TURN - 84, 'right', 9, facing='along', rot=14, **ON),
-          pinned('an_tunupa', -20.3171, -67.1216, 0, yAbs=3650, scale=10)]
-    for q in P:   # (the line itself is pressed a little deeper into the ground: close to it the crust lies higher over it)
-        if q.get('y') == .58 and q['lateralM'] < 14 and q['atM'] > 4800: q['y'] = .74
+    P += [put('an_palacio', 3850, 'left', 38, clearM=40), put('an_palacio', 3974, 'right', 44, scale=.8, clearM=30), put('an_jeeps', 4560, 'right', 12, facing='along', rot=5)]
+    # [uyuni treatment, 24 Dec 2026] each part of the ride has a file of its own (tools/uyuni/<part>.py: apply(S, api)); its models: tools/uyuni/kit.py, its ground: tools/uyuni/ground.py
+    S['kits'].append('models/uyuni/flat.json'); api = dict(TURN=TURN, END=END, SALT=SALT, put=put, pinned=pinned, R=random.Random(3657))
+    for part in ('flat', 'plain'): importlib.import_module(f'uyuni.{part}').apply(S, api)
     S['life'].update(ravens=0, eagles=1, cows=[], birds={'low': 'gallinazo', 'high': 'gallinazo'})
     S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'brakeMps2': 4, 'bearingDeg': 262, 'side': 'left', 'pushM': -8, 'liftM': 24, 'pitchDeg': -4, 'arcUpM': 8}   # (back over the roofs: the last light on the salt)
     S['roadStub'] = {'lengthM': 3, 'markings': 'it'}
