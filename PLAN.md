@@ -4149,6 +4149,89 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.69.0 — Alto de Patios, the Pittsburgh treatment (branch `treat-patios-test`, 24 Dec)
+- [x] One great view over Bogotá at km 2.7–3.3: the hillside opened, the city larger and closer, look-outs, hot-air balloons (invented); the finish looks back over San Luis to the city (`tools/patios/`, `models/patios/`)
+- [x] San Luis, km 5–6.8, as a street: painted houses with shops, fences, stairs, walls, a chapel, murals, people; smooth pavement edges all the way, no house on the pavement; early sun
+- [x] Shared, only where a scene asks: `bankWalls` (toolbox/roadside/bank-walls.js), Colombian houses and boards for `cityBlocks` (toolbox/city/kinds-andes.js) with `far.tileM`, Bogotá's trees (js/engine/andes-trees.js), `avenue.lines` `yellow`, `street.fences` `tight`, `least`, `clearM`
+- [ ] Ride it on the Mac and a phone: frame rate, balloons and camera glances in motion
+- [ ] Mapped streets show as thin lines on the grass in the finish view; km 3.6–4.8 is plain wood; the toll is seen only at the very end
+
+## v1.68.0 — Atlantic Road, the Pittsburgh treatment (branch `treat-atlantic-test`, 24 Dec)
+One session, one review agent. Scripts: `tools/atlantic/` (ground, road, light, bridge, shore, fields, kit), models `models/atlantic/`.
+- [x] A gale all the way out to the skerries; the sun breaks through on the great bridge, a rainbow over it (`js/engine/storm-deck.js`, `rideLight`)
+- [x] Storseisundet Bridge cast in one curve over open water, raised to 28 m and bent harder past its top than the real one; a great wave at its side; seen from km 18 on. Its climb and the segment times there no longer compare with before
+- [x] The fields lowered to the sea, three invented inlets with harbours; boats, orcas, wind turbines, drying racks, field gates, small groups of fans
+- [x] Toolbox, off unless a route asks: `girder`, `afloat`, `shoreRocks`, `swellBursts.form: 'shatter'`, `guardwalls.joined`; engine: `deck`, `sea.swell`, `fallow`, wind-bent trees, `roadOn`, `softVerge`, `quiet`, `herdM`
+- [ ] Never checked: real frame rate, motion, a real phone
+
+## v1.67.0 — Pico de Águila, the Pittsburgh treatment (branch `treat-picodeaguila-test`, 24 Dec)
+One session, one review agent. Scripts: `tools/picodeaguila/` (ground, kit, road, river, places, climb, summit, life), models `models/picodeaguila/`.
+- [x] A summit to ride to: a guadua arch, the eagle on its rock, eating houses, a club's crowd, kites and paragliders, the valley's mist below (`cloudSea`)
+- [x] Pance as a village street with its church; the start and La Vorágine with people; the Río Pance beside the road with bathers, shelters and a hanging bridge; coffee, plantain and a bamboo tunnel on the climb
+- [x] KM18's street paving, tree gaps and summit fog, copied over with its scene, taken out; mist on the first 4 km instead; the sunk motorbikes stand
+- [x] Toolbox, off unless a scene asks: `roadsidePeople` (life/roadside-people.js), `streams.riffle`, `paving.town: false`, `roadStub.markings: 'none'`
+- [ ] Left: a hard edge of gravel at km 8.25, plain backs of houses at the bridge (km 7.24); picture plus shadows up to 390 draws (La Vorágine) and 2.81 M triangles (km 8.75), over the limits. Never checked: real frame rate, motion, a real phone
+
+## v1.66.0 — Mont Ventoux, the Pittsburgh treatment (branch `treat-ventoux-test`, 24 Dec)
+
+A forest in acts, a white stony top, the tower over the line. Morning gold in the vines turns to white noon at the summit (`rideLight`).
+
+- [x] Four pure woods (oak, cedar, beech, black pine) with trees of their own (`js/engine/provence-woods.js`), glades and fallen leaves; lavender and vines in rows (`rowFields`); Bédoin's street runs on to its plane trees.
+- [x] The white mountain: broken pale limestone (`js/engine/pale-stone.js`), a shepherd's fold, a refuge, rock towers, a viewpoint and a red bicycle five metres high.
+- [x] The Mistral at the Col des Tempêtes (`cloudShreds`), then the tower, a quarter larger, clear in the sun; a chapel over the finish line. Finds: truffle stall, wild boar, chamois (`herdSpots`).
+- [x] Spectators stand on the ground as it is drawn (`settle` in `js/engine/routes.js`, off unless a route asks).
+- [ ] Open: frame rate, motion and real phones not checked. Other routes' spectators can still sink in on steep verges.
+
+## v1.65.0 — Flemish Ardennes, the Pittsburgh treatment (branch `treat-flanders-test`, 24 Dec)
+- [x] Flemish houses in Oudenaarde and four villages, white farms on the hills, spires; mist on the river, a clear day, low gold at the finish before the town hall (`tools/flanders/`, `models/flanders/`, home set `eastflanders`, old-town regions `vlaanderen` and `vlaamsdorp`)
+- [x] Kwaremont, Paterberg with its windmill, the Koppenberg as a sunken lane with its crowd, the bluebell wood, Taaienberg; crop fields, hops, orchards in blossom, a water mill, barges, a giant bicycle
+- [x] Shared, only where a scene asks: `ground.fields` (engine/land-fields.js), `sunkLanes`, `fanSmoke`, `raceDay.bankM`, `homes.yardWalls`, `kerb: false` on an old-town stretch, tree `pollard`, `tools/drop_houses.py`
+- [ ] Ride it on the Mac and a phone: frame rate, crowds and glances in motion
+- [ ] Plainest stretches: km 2–5 and 28.5–30; the white gable at km 28.5
+- [ ] Every route: a `raceDay` crowd whose length divides by 6 m shows nobody; `ride_check` does not see `homes`
+## v1.64.0 — Valle de Cocora, the Pittsburgh treatment (branch `treat-cocora-test`, 24 Dec)
+- [x] The far palms stand dark on their ridges (thick mist had bleached them); the belt of round trees at km 2.4–7 opened into pasture, the first wax palms from km 2.5; the palms from km 7.6 and Salento's street are as they were (`tools/cocora/`)
+- [x] Small scenes: a lookout, muleteers, a milk stop, a nursery of palms, the fonda, a footpath gate and lay-by, parrots that go up at km 10.15 (`models/cocora/`); the finish looks up the valley; survey needles taken off the hills (`tools/cocora/ground.py`)
+- [x] New tree kinds any route can name: `openyarumo`, `guamoancho`, `nublado`, `guadual` (js/engine/more-trees.js)
+- [ ] Ride it on the Mac and a phone: frame rate, parrots in motion
+- [ ] Phones, main has it too: far palm tops float without trunks
+
+## v1.63.0 — Cartagena, the Pittsburgh treatment (branch `treat-cartagena-test`, 24 Dec)
+- [x] Late gold to blue hour along the ride; the lamps and windows come on, and fireworks stand over the clock tower at the finish (`tools/cartagena/`, `models/cartagena/`)
+- [x] The beach side of Bocagrande opened: no weeds before the sea, a wide beach with camps, football, boats and pelicans; the bay walls, a galleon and a cruise ship
+- [x] Bocagrande, El Laguito and Manga as streets with kerbs, gates and garden walls; people in Getsemaní's lanes; the bare paving dressed; San Felipe closer
+- [x] Shared, only where a scene asks: Caribbean houses and boards for `cityBlocks` (toolbox/city/caribbean-blocks.js), `streetPeople.oldTown`, `cityBlocks.lightPaving`
+- [ ] Left: km 15.0 and 15.6 are just over 300 draws; Light is slightly over its limit at km 5.2
+- [ ] Ride it on the Mac and a phone: frame rate, camera glances and motion
+- [ ] Shared faults, not fixed: `tools/city_lap.py` and `sea_slope.Way` drift about 0.11 % from the metres the app counts (19 m at km 16.7; London, Hanoi and Twelve Apostles use them); `avenue` can draw a spike where a stretch changes inside a 2.5 m piece; rising fireworks look like white ovals
+
+## v1.62.0 — Alto de Letras, the Pittsburgh treatment (branch `treat-letras-test`, 24 Dec)
+One session, one review agent (18/30 before its fixes). Scripts: `tools/letras/` (ground, cover, kit, light, forest, moor, events, life), models `models/letras/`.
+- [x] Something small all along the climb: farms, stalls, mules, look-outs, five waterfalls at the road, a bridge over a real ravine, a tarn; coffee slopes below, cloud forest from km 20, then the open moor with silver and gold grass and frailejones
+- [x] Out of the fog above a sea of cloud (km 33–35), the Ruiz raised and in view; one arch at the top and an inn beyond the line
+- [x] The striped rock, the crumpled guardrail (km 13.5), the bare hollows and the walls of raw ground beside the road are gone
+- [x] Shared, only where a route asks: moor trees and grass (`js/engine/paramo-trees.js`, `paramo-grass.js`), `tidy` and `gaps` for guardrails, `joined` for bridges, `nearGround` for `cloudSea`, `ground.gully`, `under.woodyTopM`; routes built from Letras's scene now read `tools/letras/template.json`
+- [ ] Left: the forest at km 25–28 looks alike, a thin crowd in Mesones, ragged gravel edges at km 24.3 and 26.8. Never checked: real frame rate, motion, a real phone
+- [ ] Shared faults found: `ride_check` doesn't see tree rows or old-town houses; pictures after a jump can miss the undergrowth; far grass slopes on other routes can show bands (`ground.ledge`)
+## v1.61.0 — Sydney, the Pittsburgh treatment (branch `treat-sydney-test`, 24 Dec)
+**Accepted by the owner on 24 Dec 2026.** Gold evening light at the start, blue hour from the bridge on, harbour lights and fireworks at the finish.
+- [x] Fronts of its own: a kit of Rocks houses (`models/town/town-rk.json`, terraces with iron lace, bond and wool stores, wharf sheds), St Mary's Cathedral, the Town Hall, the art gallery, a glasshouse, a bandstand, the observatory, a quay along the cove
+- [x] The Domain in four parts: jacarandas, the bay, rock ledges, palms; fruit bats over the road; cockatoos; a ferry under the bridge
+- [x] Fireworks off the Harbour Bridge from km 13.4; the finish looks at the Opera House over an open cove
+- [x] Toolbox, all off unless a scene asks: `eveningFlight`; `fireworks.from/high/sizeK/during`; `avenue.apartM/openEnd`; `oldTown.dressed` and stretch `even`; `tools/pack_town.py` (house kits stored without loss at a third of their zipped size); `kinds-australia.js`; `jacarandablue`
+- Review agent 17/30 before its fixes; own score 28/30 after them. 233 → 155 draws, 1.38 → 0.94 M triangles on average; new download 1.2 MB zipped
+- Left: phones show the jacarandas as green trees; rain turns the evening into day (shared fault); frame rate and motion not checked
+
+## v1.60.0 — Milford Road, the Pittsburgh treatment (branch `treat-milford-test`, 24 Dec)
+
+- Asked: real rainforest and a boulder valley before the tunnel; clean trees over exact species. Chosen: mist, then sun after the tunnel. Distance, climbs, segments, race rules and the shape of the mountains are unchanged
+- Forest: own trees (`js/engine/rain-trees.js`): mossy beech, rimu, tall ferns, small trees underneath. Boulder fields (`js/engine/talus.js`), bigger waterfalls (`js/engine/wall-falls.js`), streams with natural edges (`streams[].wild`)
+- Homer Tunnel: rough rock, dark inside, out into the light with the crowd (`tunnels[].hewn`, `js/engine/bore-light.js`)
+- Shared parts are off unless a route asks: Going-to-the-Sun (3 places) and Aoraki (2 places) look the same as on main
+- Review agent 18/30 before its fixes; the builder's own score after them 27/30. Heaviest view measured, with shadows: 296 draws, 2.6 M triangles
+- Left: 1.4 km without anything big beside the road (1.2 km of it is the tunnel); Mitre Peak shows only near the start. Not checked: real frame rate, motion by eye, a real phone
+- Shared faults found, not fixed: the kea model (`nz_kea`) lies in pieces, also on Aoraki; the photo tool and `ride_cost` can shoot before the undergrowth is in; the engine hides a stream whose name holds "forest"
+
 ## v1.59.0 — Hanoi, the Pittsburgh treatment (branch `treat-hanoi-test`, 23 Dec)
 - [x] The lakes, which were grass: Hoàn Kiếm, Trúc Bạch and West Lake; lantern light from start to finish; a wet road from kerb to kerb with its side streets (`tools/hanoi/`, `models/hanoi/`)
 - [x] A proper old quarter, the empty lots filled, a night market, peach gardens, the dyke's mosaic wall, street paintings on bare end walls; Turtle Tower, the red bridge, Trấn Quốc, the north gate and the flag tower larger and closer; lanterns afloat; the finish looks over Hoàn Kiếm

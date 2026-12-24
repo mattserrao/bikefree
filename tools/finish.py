@@ -92,7 +92,7 @@ HOMES = {r: k for k, rs in {
     'sacredvalley': 'vallesagrado machupicchu', 'altiplano': 'uyuni', 'cape': 'chapmans capepoint franschhoek', 'karoo': 'swartberg', 'flanders': 'roubaix', 'provence': 'ventoux',
     'dauphine': 'alpedhuez', 'tuscany': 'siena', 'liguria': 'cipressapoggio', 'lakes': 'ghisallo', 'mallorca': 'sacalobra', 'basque': 'jaizkibel', 'asturias': 'angliru', 'atlas': 'tichka dades',
     'sahara': 'merzouga'}.items() for r in rs.split()}
-HOMES_ON = {'sydney', 'alpedhuez', 'angliru', 'aoraki', 'apostles', 'athens', 'atlantic', 'bigsur', 'capepoint', 'cartagena', 'castillo', 'chalten', 'chapmans', 'chicamocha', 'cipressapoggio', 'cocora', 'crownrange', 'dades', 'dalsnibba', 'deathroad', 'falls', 'franschhoek', 'fuji', 'furka', 'ghisallo', 'glockner', 'goingtothesun', 'haleakala', 'hetchhetchy', 'jaizkibel', 'km18', 'lavaux', 'letras', 'lofoten', 'machupicchu', 'merzouga', 'meteora', 'milford', 'olympus', 'paine', 'picodeaguila', 'queenstown', 'roubaix', 'sacalobra', 'santorini', 'shimanami', 'siena', 'silverton', 'snaefell', 'stelvio', 'swartberg', 'tichka', 'trecime', 'tremola', 'trollstigen', 'ushuaia', 'uyuni', 'vallesagrado', 'ventoux', 'wuling'}      # (the routes switched on so far: one region a branch)
+HOMES_ON = {'alpedhuez', 'angliru', 'aoraki', 'apostles', 'athens', 'atlantic', 'bigsur', 'capepoint', 'cartagena', 'castillo', 'chalten', 'chapmans', 'chicamocha', 'cipressapoggio', 'cocora', 'crownrange', 'dades', 'dalsnibba', 'deathroad', 'falls', 'franschhoek', 'fuji', 'furka', 'ghisallo', 'glockner', 'goingtothesun', 'haleakala', 'hetchhetchy', 'jaizkibel', 'km18', 'lavaux', 'letras', 'lofoten', 'machupicchu', 'merzouga', 'meteora', 'milford', 'olympus', 'paine', 'picodeaguila', 'queenstown', 'roubaix', 'sacalobra', 'santorini', 'shimanami', 'siena', 'silverton', 'snaefell', 'stelvio', 'swartberg', 'tichka', 'trecime', 'tremola', 'trollstigen', 'ushuaia', 'uyuni', 'vallesagrado', 'ventoux', 'wuling'}      # (the routes switched on so far: one region a branch)
 
 
 # [run 3] farmland in the set's own crops, plot by plot (homes.js fields): the famous terraces and the stretches where nothing changes
@@ -164,9 +164,9 @@ SNOWFIELD = {'stelvio': {'amount': 1}, 'glockner': {'amount': 1}}
 
 # where the camera turns at the finish: (compass bearing, side, more). The ones here looked at a wall, a roof, a tree or a bank (tools/sights/finish.mjs finds the bearings). [sights, 23 Dec 2026]
 FINISH_LOOK = {
-    'deathroad': (205, 'left', {'pushM': 24}), 'patios': (140, 'left', {'clearM': 150}), 'nuwaraeliya': (25, 'left', {'clearM': 90}), 'flanders': (195, 'left', {'liftM': 15}), 'haivan': (330, 'right', {'liftM': 14}), 'jaizkibel': (80, 'right', {'liftM': 12}),
+    'deathroad': (205, 'left', {'pushM': 24}), 'patios': (331, 'left', {'clearM': 300, 'liftM': 42, 'pushM': 14, 'pitchDeg': -9}), 'nuwaraeliya': (25, 'left', {'clearM': 90}), 'flanders': (195, 'left', {'liftM': 15}), 'haivan': (330, 'right', {'liftM': 14}), 'jaizkibel': (80, 'right', {'liftM': 12}),
     'paris': (295, 'left', {'turnDeg': 14, 'liftM': 1, 'pushM': -7, 'pitchDeg': 6, 'arcM': 3, 'arcUpM': .5, 'swingS': 5}), 'jebeljais': (90, 'right', {'liftM': 26, 'pitchDeg': -6}),
-    'dades': (345, 'left', {}), 'letras': (125, 'left', {}),
+    'dades': (345, 'left', {}), 'letras': (183, 'left', {}),
     'tourmalet': (195, 'right', {}), 'icefields': (5, 'right', {'clearM': 150}), 'hanoi': (258, 'right', {'clearM': 150}),
     'hardknott': (315, 'left', {}), 'lemmon': (280, 'left', {'clearM': 90}), 'cocora': (320, 'left', {'clearM': 110}),
     'rastro': (30, 'right', {'clearM': 110}), 'transfagarasan': (325, 'left', {'pitchDeg': -8, 'pushM': 14}),

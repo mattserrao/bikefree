@@ -38,6 +38,7 @@ const REGION = {
 };
 /** …and by route, where the country's list doesn't fit. */
 const ROUTE = {
+  cartagena: [],      // [cartagena treatment] (a city lap: nothing grazes there)
   merzouga: [{ k: ['dromedary', 'dromedarySaddle'], n: [4, 8], w: 3 }, { k: ['goatBrown'], n: [5, 9] }], silverton: [{ k: ['kangarooRed'], n: [4, 8], w: 2 }, { k: ['emu'], n: [3, 6], w: 1.8 }, { k: ['goatBrown', 'goatWhite'], n: [5, 9] }],
   hellsgate: [{ k: ['zebra'], n: [6, 12], w: 2.4 }, { k: ['giraffe'], n: [2, 5], w: 1.8, near: 22 }, { k: ['gazelle'], n: [6, 12], w: 1.6 }, { k: ['warthog'], n: [2, 5], w: 1.2 }, { k: ['buffalo'], n: [4, 9], near: 24 }], timanfaya: [{ k: ['dromedarySaddle'], n: [8, 14], w: 1 }], lemmon: [{ k: ['muleDeer'], n: [2, 5] }],
   capepoint: [{ k: ['ostrich'], n: [3, 6], w: 1.4 }, { k: ['zebra'], n: [3, 5] }, { k: ['springbok'], n: [4, 7] }, { k: ['penguin'], n: [10, 18], below: 12, w: 1.5, near: 12 }], swartberg: [{ k: ['ostrich'], n: [5, 10], w: 2 }, { k: ['springbok'], n: [5, 9] }, { k: ['sheep'], n: [8, 12] }],

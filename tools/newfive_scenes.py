@@ -29,7 +29,8 @@ SC_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 
 
 def from_template(rid, tid, title, region, desc, seed, sights, **o):
-    T = json.load(open(os.path.join(SC_DIR, f'{tid}.json'))); L = line(rid); END = (len(L) - 1) * 10; FIN = END - 60
+    # (tools/<route>/template.json: a route treated since keeps there what others copied from it)
+    kept = os.path.join(os.path.dirname(os.path.abspath(__file__)), tid, 'template.json'); T = json.load(open(kept if os.path.exists(kept) else os.path.join(SC_DIR, f'{tid}.json'))); L = line(rid); END = (len(L) - 1) * 10; FIN = END - 60
     S = {k: copy.deepcopy(T[k]) for k in KEEP if k in T}
     S.update(title=title, region=region, description=desc, seed=seed, sights=list(sights), terrainGridFile=f'routes/scenes/{rid}-terrain.grid.bin.gz', placesFile=f'routes/scenes/{rid}-places.bin.gz',
              farLand={'file': f'routes/scenes/{rid}-far.json', 'nearM': 8200, 'holeM': 5200, 'visibilityM': 120000}, bridges=[], lookouts=[], signs=[], place=[], boards=[], paving=[])
@@ -179,6 +180,10 @@ def flanders():
     old_town(S, [(20, 900), (END - 1500, END - 60)], region='nord', seed=73, sun=(22, 228), baked='golden',
              colours={'top': '#4a86c8', 'horizon': '#dcd8cc', 'sun': '#ffd8a4', 'hemiSky': '#e8e8e6', 'hemiGround': '#929070'}, hemiI=1.6, sunI=3.1, exposure=1.08, saturation=.98, air=.4, lines=True, bounce=.26)
     S['finishView'].update(bearingDeg=20, liftM=10)
+    # [flanders treatment, 24 Dec 2026] each part has a file of its own (tools/flanders/<part>.py: apply(S, api)), the light last
+    import importlib; from sea_slope import Way; from france_scenes import pinned
+    api = dict(END=END, FIN=FIN, way=Way('flanders'), put=put, pinned=pinned, row=row, crowd=crowd, BE=BE, zones=zones, cob=cob, old_town=old_town, R=R)
+    for part in ('town', 'hills', 'fields', 'life', 'light'): importlib.import_module(f'flanders.{part}').apply(S, api)
     return S
 
 

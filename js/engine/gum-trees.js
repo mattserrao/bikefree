@@ -20,7 +20,7 @@ export const GUM_BARK = { ash: ['#efe8d8', '#c3b7a2'], ghost: ['#d6d2c8', '#9d97
 export const GUM_CROWNS = { ash: { bare: .56 }, candle: { bare: .34 }, snowgum: { bare: .34 }, softfern: { bare: .6 }, ghost: { bare: .9 } };
 
 /** A stem with a flared, fluted foot. sockM: how high the rough, dark old bark reaches before the smooth pale bark begins. */
-function stem(g, pts, rad, S, H, { sockM = 0, flare = 0, sag = .5, light = 1 } = {}) {
+export function stem(g, pts, rad, S, H, { sockM = 0, flare = 0, sag = .5, light = 1 } = {}) {
   let q = null; const X = v3(), Y = v3(), n = pts.length - 1, side = v3(1, 0, 0);
   for (let i = 0; i <= n; i++) {
     const d = v3().subVectors(pts[Math.min(i + 1, n)], pts[Math.max(i - 1, 0)]).normalize(), nq = []; X.copy(side).addScaledVector(d, -side.dot(d)).normalize(); side.copy(X); Y.crossVectors(d, X);
@@ -42,9 +42,9 @@ function tuftOf(g, c, br, flat, n, size, SPRAY, mid, reach, H, r) {
   }
 }
 /** A crown's foliage at the end of a limb: small tufts of uneven size, none in line with another. */
-function cushion(g, c, br, flat, n, size, SPRAY, mid, reach, H, r, tufts = 4) { for (let k = 0; k < tufts; k++) { const a = k * GOLD + r() * 6.283, d = k ? br * (.55 + .5 * r()) : 0, q = c.clone().add(v3(Math.cos(a) * d, (r() - .35) * br * flat, Math.sin(a) * d)); tuftOf(g, q, br * (.42 + .34 * r()), flat, Math.max(3, Math.round(n / tufts)), size, SPRAY, mid, reach, H, r); } }
+export function cushion(g, c, br, flat, n, size, SPRAY, mid, reach, H, r, tufts = 4) { for (let k = 0; k < tufts; k++) { const a = k * GOLD + r() * 6.283, d = k ? br * (.55 + .5 * r()) : 0, q = c.clone().add(v3(Math.cos(a) * d, (r() - .35) * br * flat, Math.sin(a) * d)); tuftOf(g, q, br * (.42 + .34 * r()), flat, Math.max(3, Math.round(n / tufts)), size, SPRAY, mid, reach, H, r); } }
 /** A bent limb from p to e, thinner at its end. */
-const limb = (g, p, e, w, S, H, lift = .12) => { const L = p.distanceTo(e), a = p.clone().lerp(e, .38).addScaledVector(UP, -L * lift), b = p.clone().lerp(e, .72).addScaledVector(UP, -L * lift * .5); stem(g, [p, a, b, e], [w, w * .78, w * .52, w * .22], S, H, { sag: .8, light: .9 }); return b; };
+export const limb = (g, p, e, w, S, H, lift = .12) => { const L = p.distanceTo(e), a = p.clone().lerp(e, .38).addScaledVector(UP, -L * lift), b = p.clone().lerp(e, .72).addScaledVector(UP, -L * lift * .5); stem(g, [p, a, b, e], [w, w * .78, w * .52, w * .22], S, H, { sag: .8, light: .9 }); return b; };
 
 /** Straight gums: a long clean bole, limbs rising steeply near the top, leaves in separate airy cushions at their ends. */
 function gum(g, { H, R, r, detail, along, trunkLine, SPRAY }, { bare, limbs, per, sock, bend, girth, flat, rise, size, ribbons = 0 }) {
