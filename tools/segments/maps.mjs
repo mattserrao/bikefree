@@ -672,7 +672,7 @@ export const MAPS = {
       const A = [], { sets } = ctx, c = seg(ctx, 'Grandfather Mountain');
       sets.parkway = [['thunder', 'Thunder Hill', 200], ['cone', 'Moses Cone', 5600], ['price', 'Price Lake', 10300], ['rough', 'Rough Ridge', 20683], ['linn', 'Linn Cove Viaduct', 23100]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
       A.push({ id: 'parkway', name: 'Peak week', description: 'Ride past the manor, Price Lake and Rough Ridge to the viaduct', icon: 'landmark', criteria: visit('parkway') });
-      if (c) A.push({ id: 'climb', name: 'Out of the fog', description: 'Climb from Price Lake to the shoulder of Grandfather Mountain', icon: 'kom', criteria: c });
+      if (c) A.push({ id: 'climb', name: 'Over the fog', description: 'Climb from Price Lake to the shoulder of Grandfather Mountain', icon: 'kom', criteria: c });
       return [...A, ...japanStage(ctx, 'the Linn Cove Viaduct', 'Ride the Blue Ridge Parkway to the line past the viaduct'), ...standardAchievements(ctx, { name: 'Linn Cove Viaduct', ride: 23, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the parkway' })];
     },
   },

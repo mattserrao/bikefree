@@ -6,17 +6,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from region_kit import *
 import linncove as LC
 
-GROUND = {'grass': '#8a9a4c', 'meadow': '#b09a55', 'rock': '#8d8a83', 'cliff': '#85817a', 'cutRock': '#908c84', 'scree': '#a09a90', 'sand': '#b8a88c', 'water': '#33566a', 'shallowWater': '#5f7a6c', 'snow': '#f2f4f5', 'forest': '#a4652c', 'canopy': '#b0692a',
+GROUND = {'grass': '#8a9a4c', 'meadow': '#b09a55', 'rock': '#8d8a83', 'cliff': '#85817a', 'cutRock': '#908c84', 'scree': '#a09a90', 'sand': '#b8a88c', 'water': '#33566a', 'shallowWater': '#5f7a6c', 'snow': '#f2f4f5', 'forest': '#775a3c', 'canopy': '#7a5a3e',
           'shrub': '#5a6a3c', 'hay': '#bfa860', 'farmland': '#96a052', 'village': '#a39c88', 'farTint': '#8fa3c8', 'farTintAmount': .42, 'turfNeutral': .3}
 TREES = {'elm0': 'pelm', 'elm1': 'pelm', 'redoak0': 'predoak', 'redoak1': 'predoak', 'sugar0': 'psugar', 'sugar1': 'psugar', 'scarlet0': 'pscarlet', 'scarlet1': 'pscarlet', 'tupelo0': 'ptupelo', 'ginkgo0': 'pginkgo', 'late0': 'plate', 'late1': 'plate',
          'plane0': 'pplane', 'plane1': 'pplane', 'pinoak0': 'ppinoak', 'pinoak1': 'ppinoak', 'ahemlock0': 'hemlock', 'ahemlock1': 'hemlock', 'aredbud0': 'pscarlet', 'aredbud1': 'plate', 'awalnut0': 'plate', 'awalnut1': 'pscarlet', 'tulip0': 'pelm'}
 BR = Region('parkland', board='us', packs=('appalachia',), cars=('vx_suv', 'vx_pickup', 'vx_sedan', 'vx_hatch', 'vx_suv'), trees=TREES,
     words=['GO GO GO!', 'YOU GOT THIS', 'DIG DEEP', 'ALLEZ!', 'LET’S GO', 'GRANDFATHER ♥'], shirts=['#b22234', '#3c3b6e', '#f2efe6', '#e0a03a'], flags=[['us']],
     crowns={'elm': [5.4, 13], 'redoak': [7.2, 6], 'sugar': [6.0, 5], 'scarlet': [4.7, 4], 'tupelo': [3.2, 2], 'ginkgo': [2.7, 3], 'late': [7, 6], 'plane': [3.6, 3], 'pinoak': [4.2, 2.4], 'ahemlock': [4, 2]},
-    roles={'snag': ['ginkgo0', 'redoak0'], 'regrowth': ['scarlet0', 'sugar0'], 'fireweed': 'goldenrodA', 'log': ['schist0', 'schist0'], 'stump': 'schist0', 'moss': 'parklawn', 'branch': 'leaffall', 'stone': 'cobblestone', 'creekShrub': 'spicebush', 'dryShrub': 'laurel',
-           'moistShrub': ['rhodoA', 'laurel'], 'krummholz': ['laurel', 'rhodoA'], 'chute': ['laurel', 'oldfield'], 'talus': ['schist0', 'schist1'], 'openPlant': ['goldenrodA', 'sumacA'], 'dryPlant': 'oldfield', 'giants': 'elm|redoak', 'broadCrowns': 'redoak|late'},
-    swap={'alpineflowers': 'goldenrodA', 'sage': 'oldfield', 'shrub0': 'rhodoA', 'shrub1': 'laurel', 'rock0': 'schist0', 'rock1': 'schist1', 'fern': 'fernb', 'grass': 'parklawn', 'beargrass': 'oldfield', 'paintbrush': 'goldenrodA', 'glacierlily': 'queenanne', 'huckleberry': 'laurel', 'lupine': 'chicory'},
-    under=['fernb', 'leaffall', 'rhodoA', 'leaffall'], alpine={'redoak': .6, 'ahemlock': .4}, grasses=[['parklawn', .5], ['oldfield', .8], ['leaffall', 1]], cover=('oldfield', 'laurel', 'rhodoA', 'fernb', 'goldenrodA', 'leaffall'), tint=('#93a050', '#b0a058', '#8a8a44', '#b08a3a'))
+    roles={'snag': ['ginkgo0', 'redoak0'], 'regrowth': ['scarlet0', 'sugar0'], 'fireweed': 'goldenrodA', 'log': ['schist0', 'schist0'], 'stump': 'schist0', 'moss': 'parklawn', 'branch': 'leaffall', 'stone': 'cobblestone', 'creekShrub': 'spicebush', 'dryShrub': 'spicebush',
+           'moistShrub': ['rhodoA', 'spicebush'], 'krummholz': ['spicebush', 'rhodoA'], 'chute': ['spicebush', 'oldfield'], 'talus': ['schist0', 'schist1'], 'openPlant': ['goldenrodA', 'sumacA'], 'dryPlant': 'oldfield', 'giants': 'elm|redoak', 'broadCrowns': 'redoak|late'},
+    swap={'alpineflowers': 'goldenrodA', 'sage': 'oldfield', 'shrub0': 'rhodoA', 'shrub1': 'spicebush', 'rock0': 'schist0', 'rock1': 'schist1', 'fern': 'fernb', 'grass': 'parklawn', 'beargrass': 'oldfield', 'paintbrush': 'goldenrodA', 'glacierlily': 'queenanne', 'huckleberry': 'spicebush', 'lupine': 'chicory'},
+    under=['fernb', 'leaffall', 'rhodoA', 'leaffall'], alpine={'redoak': .6, 'ahemlock': .4}, grasses=[['parklawn', .5], ['oldfield', .8], ['leaffall', 1]], cover=('oldfield', 'spicebush', 'rhodoA', 'fernb', 'goldenrodA', 'leaffall'), tint=('#93a050', '#b0a058', '#8a8a44', '#b08a3a'))
 
 
 # ====================================================================================== the Blue Ridge Parkway to the Linn Cove Viaduct
