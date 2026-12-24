@@ -160,14 +160,20 @@ S['life']['cows'] = [{'atM': 10400, 'radiusM': 250, 'count': 6, 'lateralM': 110}
 # the planted stands are KM18's Los Pinos only
 S['vegetation']['zones'].pop('stands', None)
 
-# [colombia finish, 19 Dec 2026] the barrio's streets closed on both sides: hollow block, bare concrete, painted fronts, roller doors, iron stairs (models/town/town-ba.json)
+# [pico de águila treatment, 23 Dec 2026] the places, the river, the climb, the summit and who is there: tools/picodeaguila/ (its ground: ground.py, once after the terrain bake; its models: kit.py)
 import sys; sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import picodeaguila as pa
+from sea_slope import Way
+api = {'END': END, 'R': _r.Random(1662), 'W': Way('picodeaguila').at, 'put': lambda a, m, sd, lat, **o: {'asset': a, 'atM': m, 'side': sd, 'lateralM': lat, **o}}
+pa.before(S, api); S['kits'] = [*S['kits'], 'models/picodeaguila/domingo.json', 'models/life/air.json']; S['roadsidePeople'] = []
+
+# [colombia finish, 19 Dec 2026] the barrio's streets closed on both sides: hollow block, bare concrete, painted fronts, roller doors, iron stairs (models/town/town-ba.json)
 from old_town import old_town
-old_town(S, [(7075, 7235), (12120, 12250)], seed=27, sun=(24, 104), baked='morning', region='barrio', colours={'top': '#4a80b8', 'horizon': '#c2cdd0', 'sun': '#ffd8a6', 'hemiSky': '#ece6d8', 'hemiGround': '#8a8464'}, hemiI=1.7, sunI=3.0, exposure=1.1, saturation=.94, air=.5,
+old_town(S, [(*pa.PANCE, ['casabaja', 'tienda', 'balconada', 'cafe', 'corredor', 'casabaja', 'ventanales']), (7075, 7232, ['ladrillo', 'granero', 'escalera', 'humilde', 'azulejo']), (12120, 12250, ['humilde', 'granero', 'casabaja', 'tienda', 'humilde', 'corredor'])], kit=['ba', 'co'], seed=27, sun=(24, 104), baked='morning', region='barrio', colours={'top': '#4a80b8', 'horizon': '#c2cdd0', 'sun': '#ffd8a6', 'hemiSky': '#ece6d8', 'hemiGround': '#8a8464'}, hemiI=1.7, sunI=3.0, exposure=1.1, saturation=.94, air=.5,
            lines=True, strings=False, bounce=.24,
            grade={'saturation': 1.0, 'contrast': .08, 'warm': .14, 'lift': .018, 'sun': 1.06, 'sky': .98})
 
-import finish; [S.pop(k, None) for k in ('scrub', 'relief')]; S = finish.apply('picodeaguila', S)      # [scenery run 1]
+import finish; [S.pop(k, None) for k in ('scrub', 'relief')]; S = pa.after(finish.apply('picodeaguila', S), api)      # [scenery run 1]
 items = list(S.items())
 lines = ['{'] + [f'  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' + (',' if i < len(items) - 1 else '') for i, (k, v) in enumerate(items)] + ['}']
 open(PATH, 'w').write('\n'.join(lines) + '\n')
