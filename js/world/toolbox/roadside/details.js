@@ -300,12 +300,13 @@ export class RoadsideDetails {
         const positions = [], uv = [], indices = [], foam = [];
         const offsets = bank ? [-width / 2, -creek.width / 2, creek.width / 2, width / 2] : [-width / 2, width / 2];
         const columns = offsets.length;
-        for (let t = creek.start, i = 0; t <= creek.mouth; t += 6, i++) {
-          const p = creek.positionAt(t), next = creek.positionAt(t + 1);
-          const previous = creek.positionAt(t - 1);
+        const wild = bank ? 0 : creek.stream?.wild || 0, stepM = wild ? Math.max(.8, creek.width * .1) : 6, reach = wild ? 5 : 1, edge = (t, sd) => 1.1 + wild * (.26 * Math.sin(t * .37 + sd * 2.1) + .15 * Math.sin(t * .9 + sd * 4.7) + .16 * Math.sin(t * .13 + sd));   // ([milford] wild 0–1: a stream's edge comes and goes, where a ruled one lay like a strip)
+        for (let t = creek.start, i = 0; t <= creek.mouth; t += stepM, i++) {
+          const p = creek.positionAt(t), next = creek.positionAt(t + reach);
+          const previous = creek.positionAt(t - reach);
           const dx = next.x - previous.x, dz = next.z - previous.z, len = Math.hypot(dx, dz) || 1;
           for (const offset of offsets) {
-            const x = p.x - dz / len * offset, z = p.z + dx / len * offset;
+            const w = wild ? offset * edge(t, Math.sign(offset)) : offset, x = p.x - dz / len * w, z = p.z + dx / len * w;
             const y = bank ? this.landscape.heightAt(x, z) + .025 : creek.waterAt(t);
             positions.push(x, y, z); uv.push(offset / width + .5, t / 16);
             // white water where the creek drops quickly (rapids, cascades)
@@ -323,8 +324,9 @@ export class RoadsideDetails {
         geometry.setIndex(indices); geometry.computeVertexNormals();
         return geometry;
       };
-      this._mesh(makeRibbon(creek.width + 5, true), this._material('#9b987e', { side: THREE.DoubleSide }), 'Creek gravel banks', false);
-      const material = this._material(creek.color || '#67948c', { roughness: .32, metalness: .08, side: THREE.DoubleSide });
+      if (creek.stream?.bank !== false) this._mesh(makeRibbon(creek.width + 5, true), this._material(creek.stream?.bank || '#9b987e', { side: THREE.DoubleSide }), 'Creek gravel banks', false);
+      const wildWater = creek.stream?.wild || 0;
+      const material = this._material(creek.color || '#67948c', { roughness: .32, metalness: .08, side: THREE.DoubleSide, ...(wildWater ? { transparent: true, depthWrite: false, forceSinglePass: true } : {}) });
       material.onBeforeCompile = (shader) => {
         shader.uniforms.uTime = this.uniforms.uTime;
         shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec2 vBfCreek; attribute float aFoam; varying float vBfFoam;')
@@ -339,9 +341,23 @@ ${HASH_GLSL}`)
             float bfWW = vn2(vec2(vBfCreek.x * 9., vBfCreek.y * 12. - uTime * 3.2)) * .6 + vn2(vec2(vBfCreek.x * 23., vBfCreek.y * 30. - uTime * 5.)) * .4;
             float bfMid = 1. - abs(vBfCreek.x - .5) * 1.4;
             float bfWhite = smoothstep(.55 - vBfFoam * .35, .62 - vBfFoam * .35, bfWW * bfMid + vBfFoam * .2) * smoothstep(.02, .15, vBfFoam + .03);
-            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.93, .96, .97), bfWhite * .85);
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.93, .96, .97), bfWhite * ${wildWater ? ".40" : ".85"});
+            ${wildWater ? `// a mountain stream: darker in the middle, broken white over its stones and along its edges, which run out into the ground
+            { float side = abs(vBfCreek.x - .5) * 2., m = vBfCreek.y * 16.;
+              float lace = vn2(vec2(vBfCreek.x * 7., m * .55 - uTime * .9)) * .55 + vn2(vec2(vBfCreek.x * 19., m * 1.5 - uTime * 2.1)) * .45;
+              float bars = vn2(vec2(vBfCreek.x * 2.5 + 7., m * .22));
+              diffuseColor.rgb *= mix(1.25, .78, smoothstep(1., .2, side));
+              float w = smoothstep(.56, .74, lace + .30 * smoothstep(.55, .8, bars) + .20 * smoothstep(.55, .95, side) + .09 * vBfFoam);
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .91, .92), w * .8);
+              diffuseColor.a *= 1. - smoothstep(.80, .98, side + (lace - .5) * .28); }` : ''}
           `);
       };
+      // [pico de águila treatment, 23 Dec 2026] "riffle" (0–1): a mountain river's own face: a ragged edge over its shallows, deeper in the middle, white streaks where it runs over stones
+      const lively = creek.stream?.riffle; if (lively) { const base = material.onBeforeCompile, k = Number(lively).toFixed(2); material.roughness = .5; material.metalness = 0; material.customProgramCacheKey = () => `creek-riffle-${k}`; material.onBeforeCompile = (shader, r) => { base(shader, r); shader.fragmentShader = shader.fragmentShader.replace('float bfMid = 1.', `float bfE = abs(vBfCreek.x - .5) * 2., bfN = vn2(vec2(vBfCreek.x * 3., vBfCreek.y * 5.)), bfS = vn2(vec2(vBfCreek.x * 17., vBfCreek.y * 6.3 - uTime * 1.1));
+            if (bfE > .80 + .20 * bfN) discard;
+            diffuseColor.rgb = mix(diffuseColor.rgb * mix(1., .55, smoothstep(.75, .1, bfE)), vec3(.40, .46, .34), smoothstep(.55, 1., bfE) * .4);
+            float bfRun = smoothstep(.56, .78, vn2(vec2(vBfCreek.x * 1.7 + 3., vBfCreek.y * 1.3))) * ${k}; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .92, .92), smoothstep(.62, .80, bfS) * bfRun * .7 + smoothstep(.07, .0, .80 + .20 * bfN - bfE) * .2 * bfS);
+            float bfMid = 1.`).replace('bfWhite * .85', `bfWhite * ${(.35 * lively).toFixed(2)}`); }; }
       const name = creek.name || creek.bridge?.creekName || creek.bridge?.name.replace(/ Bridge$/, '') || 'River';
       this._mesh(makeRibbon(creek.width, false), material, `${name} water`, false);
     }
