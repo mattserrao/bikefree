@@ -2,7 +2,7 @@
 // fake Bluetooth / IndexedDB / fetch). Replaces the source-text checks of the ride tabs and the default route
 // (city-routes.test.mjs), the route pictures' strip, enlarge dialog and city panel strip (route-previews.test.mjs),
 // and the menu's Finish ride button (A5, app-reliability.test.mjs).
-// One city (CNY: its graph is small) and the parks; the picture manifest gets one CNY route's pictures.
+// One city (Out West) and the parks; the picture manifest gets one Out West route's pictures.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -11,11 +11,11 @@ import { bootApp } from './dom-app.mjs';
 const json = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
 const cities = json('routes/cities/index.json');
 const previews = json('routes/previews/index.json');
-const cnyFirst = json('routes/cities/cny-presets.json')[0];
-const cnyShots = [{ file: 'cny-a-20.webp', caption: 'Start · Erie Canal', role: 'start', atM: 20 }, { file: 'cny-a-900.webp', caption: 'Climb · Hill Road, 8 %', role: 'climb', atM: 900 }];
+const cityFirst = json('routes/cities/outwest-presets.json')[0];
+const cityShots_ = [{ file: 'ow-a-20.webp', caption: 'Start · Kanab', role: 'start', atM: 20 }, { file: 'ow-a-900.webp', caption: 'Climb · Hill Road, 8 %', role: 'climb', atM: 900 }];
 const page = await bootApp({ files: {
-  'routes/cities/index.json': { ...cities, cities: cities.cities.filter((c) => c.id === 'cny') },
-  'routes/previews/index.json': { ...previews, routes: { ...previews.routes, [cnyFirst.id]: cnyShots, goingtothesun: undefined } },   // ([menu pictures, 21 Dec] every scenic route has pictures now: Going-to-the-Sun's taken out here, for the route with none)
+  'routes/cities/index.json': { ...cities, cities: cities.cities.filter((c) => c.id === 'outwest') },
+  'routes/previews/index.json': { ...previews, routes: { ...previews.routes, [cityFirst.id]: cityShots_, goingtothesun: undefined } },   // ([menu pictures, 21 Dec] every scenic route has pictures now: Going-to-the-Sun's taken out here, for the route with none)
 } });
 const { $, document } = page;
 after(() => page.restore());
@@ -42,9 +42,9 @@ test('the menu boots: one ride-type tab row, Routes first and on; the city\'s fi
   if (!$('routeCards').querySelector('.city-card')) $('pmBack')?.click();
   const city = $('routeCards').querySelector('.city-card');
   assert.ok(city.classList.contains('on'));
-  assert.match(city.querySelector('.rsel').textContent, new RegExp(`^Selected · ${cnyFirst.name}`));
+  assert.match(city.querySelector('.rsel').textContent, new RegExp(`^Selected · ${cityFirst.name}`));
   assert.equal($('pvKicker').textContent, 'Route');
-  assert.match($('pvTitle').dataset.full, new RegExp(cnyFirst.name));
+  assert.match($('pvTitle').dataset.full, new RegExp(cityFirst.name));
   assert.equal($('startBtn').textContent, 'Connect the trainer to start');
   assert.ok($('startBtn').disabled);
 });
@@ -110,7 +110,7 @@ test('the city panel shows the selected route\'s pictures below its map, and enl
   assert.ok(!shots.closest('.city-side'), 'not in the route list column');
   // the first route (with pictures) is selected in the panel
   await page.until(() => $('cityList').querySelector('.city-row-btn[aria-pressed="true"]'), 4000, 'the panel\'s selected route');
-  assert.equal($('cityList').querySelector('.city-row-btn[aria-pressed="true"]').dataset.id, `builtin-graph-${cnyFirst.id}`);
+  assert.equal($('cityList').querySelector('.city-row-btn[aria-pressed="true"]').dataset.id, `builtin-graph-${cityFirst.id}`);
   assert.ok(!shots.hidden);
   assert.equal(shots.querySelectorAll('img').length, 2);
   assert.ok($('cityDlg').classList.contains('has-shots'));

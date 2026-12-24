@@ -4,7 +4,7 @@ import { kindOf, SPECIES } from '../js/engine/species.js'; import { KINDS, FORMS
 import { ANIMALS, animalGeometry } from '../js/world/toolbox/life/figures/animals.js'; import { herdsFor } from '../js/world/toolbox/life/regional-herds.js'; import { countryKey, REGIONS } from '../js/world/toolbox/region.js';
 
 test('the new trees are known by name, and Big Sur has redwoods', () => {
-  const own = new Set(['round', 'birch', 'low', 'palm', 'spire', 'pine', 'column', 'gum', 'acacia']);
+  const own = new Set(['birch', 'round', 'birch', 'low', 'palm', 'spire', 'pine', 'column', 'gum', 'acacia']);
   for (const [n, row] of Object.entries(KINDS)) { assert.equal(kindOf(n)[0], n); assert.ok(FORMS[row[0]] || CROWNS_MORE[row[0]] || own.has(row[0]), `${n}: no form ${row[0]}`); assert.ok(row[1] > row[2] * .9 && row[3].length === 3); }
   assert.equal(kindOf('redwoodS0')[0], 'redwood'); assert.equal(kindOf('fir0')[0], 'hemlock'); assert.equal(kindOf('cardon')[0], 'cardon'); assert.ok(SPECIES.sugarmaple);
 });

@@ -226,6 +226,104 @@
    "easeM": 42
   }
  ],
+ "denali": [
+  {
+   "name": "Over the Teklanika",
+   "fromM": 1520,
+   "toM": 1790,
+   "lat": 63.653174,
+   "lon": -149.573463,
+   "topM": 0,
+   "maxDeg": 20,
+   "backM": 2,
+   "wideDeg": 8,
+   "easeM": 60
+  },
+  {
+   "name": "Moose by the beaver pond",
+   "fromM": 4900,
+   "toM": 4946,
+   "lat": 63.633545,
+   "lon": -149.580246,
+   "topM": 1,
+   "maxDeg": 20,
+   "backM": 0,
+   "wideDeg": -7,
+   "easeM": 24
+  },
+  {
+   "name": "White sheep in Igloo Canyon",
+   "fromM": 9262,
+   "toM": 9312,
+   "lat": 63.598994,
+   "lon": -149.603559,
+   "topM": 1,
+   "maxDeg": 24,
+   "backM": 0,
+   "wideDeg": -6,
+   "easeM": 24
+  },
+  {
+   "name": "The bears of Sable Pass",
+   "fromM": 16185,
+   "toM": 16238,
+   "lat": 63.555061,
+   "lon": -149.676708,
+   "topM": 2,
+   "maxDeg": 28,
+   "backM": 0,
+   "wideDeg": -8,
+   "easeM": 24
+  },
+  {
+   "name": "Denali out of the cloud",
+   "fromM": 17500,
+   "toM": 17740,
+   "lat": 63.4026,
+   "lon": -150.11,
+   "topM": 1500,
+   "maxDeg": 14,
+   "backM": 4,
+   "wideDeg": -10,
+   "easeM": 60
+  },
+  {
+   "name": "Down to the East Fork",
+   "fromM": 22110,
+   "toM": 22400,
+   "lat": 63.558372,
+   "lon": -149.78965,
+   "topM": 0,
+   "maxDeg": 20,
+   "backM": 2,
+   "wideDeg": 8,
+   "easeM": 60
+  },
+  {
+   "name": "The valley of the East Fork",
+   "fromM": 24255,
+   "toM": 24480,
+   "lat": 63.541471,
+   "lon": -149.794083,
+   "topM": 0,
+   "maxDeg": 24,
+   "backM": 2,
+   "wideDeg": 8,
+   "easeM": 60
+  },
+  {
+   "name": "The plain under Polychrome",
+   "fromM": 25640,
+   "toM": 25860,
+   "lat": 63.533672,
+   "lon": -149.812755,
+   "topM": 0,
+   "maxDeg": 24,
+   "backM": 2,
+   "wideDeg": 8,
+   "easeM": 60
+  }
+ ],
  "falls": [
   {
    "name": "Roper’s Lookout",

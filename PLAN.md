@@ -4149,6 +4149,18 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.83.0 — Denali Park Road, the Pittsburgh treatment (branch `treat-denali-test`, 24 Dec)
+- [x] Accepted by the owner, 24 Dec. Review agent: 18, then 24, then 24 of 30 (three reviews, two of them at his request)
+- [x] Wide gravel rivers in many channels at the Teklanika, the East Fork and under Polychrome; soft edges on the coloured slopes; a loose gravel road that runs on past the finish
+- [x] Denali broad and white at km 17.4, 20 and the finish; a caribou herd crosses the road as it comes out of cloud; moose, bears, white sheep, a wolf, all with fur
+- [x] New parts, off unless asked: `braids`, `summitCloud`, `herdCrossing`, northern animals; in `routes.js` `seat`, `roadPast`, `softVerge: 'fine'`, `gravelPads`, `road.loose`
+- [ ] Left: km 9.4–13.5 changes little, wolf and moose are plain close up, the rider's shadow smears (shared), frame rate, motion and real phones not checked
+
+## v1.82.0 — the CNY and Skaneateles free-ride maps are gone (branch `retire-ny-grids-test`, 24 Dec)
+- [x] Owner, 24 Dec: the routes Erie Canal and Skaneateles Lake take their place. Both maps, their 24 rides, segments, pictures and build steps are out; Côte des Brumes and Out West stay as they were
+- [x] Earned achievements stay with who earned them; old rides count for the new routes; a scenery choice or a tour stage on an old map opens the new route
+- [x] The Upstate NY tour: Towpath Time Trial, Erie Canal, Skaneateles Lake
+- [ ] Shared code only CNY used (the old-growth forest, its aqueduct and canal store models) goes with Out West, in one clean-up
 ## v1.81.0 — Athens, the Pittsburgh treatment (branch `treat-athens-test`, 24 Dec)
 - [x] Marathon to Athens in one ride from a clear afternoon to the blue hour: the sun down behind the avenues, floodlights on the Acropolis, torches on the last street, fireworks when a race is finished
 - [x] The Acropolis and Lycabettus larger and in the clear; an avenue of two carriageways with a planted strip and standing traffic (km 31–38.5); pavements, garden walls and gates before every village house
