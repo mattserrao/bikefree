@@ -113,7 +113,26 @@ def warning(far, glow=False):      # the slide warning before the galleries: two
     return m
 
 
-KIT = {'lo_berg': berg, 'lo_bergb': bergb, 'lo_fox': fox, 'lo_tripod': tripod, 'lo_fence': fence, 'lo_baat': boat, 'lo_skur': shelter, 'lo_lykt': snowlamp, 'lo_varsel': warning}
+
+def icefall(far, W=6.4, H=5.2):      # a frozen fall over a dark step of rock: a fluted curtain, thick at the top, columns of uneven length, a foot of ice; front -z, its back in the slope
+    m = M(4); lump(m, (0, -.4, 4.0), (W * 1.02, H * 1.06, 4.7), 61, (30, 18, 11)[far], '#69727e', SNOWC, .13, topfrom=.16); [lump(m, (x, -.7, z), (W * .55, H * q, 2.9), sd, (18, 11, 7)[far], '#626b77', SNOWC, .16, topfrom=.10) for x, z, q, sd in ((-W * .92, 3.4, .62, 63), (W * .95, 3.7, .50, 67))]
+    n, k = ((58, 15), (32, 9), (16, 6))[far]; r = np.random.default_rng(8); col = r.uniform(0, 1, 40); U = np.linspace(-1, 1, n); T = np.linspace(0, 1, k); V = []; C = []
+    ph = lambda u: (u + 1) * 4.6 + .35 * math.sin(u * 5.1)
+    for u in U:
+        q = ph(u); i = int(q); f = q - i; rib = math.sin(math.pi * f) ** .7; edge = max(0, 1 - abs(u) ** 3.2); L = (.55 + .45 * col[i]) * (.35 + .65 * edge)      # (each column its own length)
+        for t in T:
+            y = H * (.97 - .10 * u * u) - (H + .5) * t * min(1, L * 1.25); step = .20 * math.sin(t * 9 + col[i] * 6) * (1 - far * .3)
+            z = 2.6 - 3.5 * math.sqrt(max(.03, 1 - (u * .80) ** 2)) * (.62 + .42 * math.sin(math.pi * min(1, .18 + t * .55))) - (.12 + .42 * rib * (1 - .45 * t) + step * .6) * (edge ** .5) + (1 - edge) * .9 + (t > .98) * .5 * (L < .7)
+            V.append((u * W * .56 + .10 * math.sin(t * 7 + i), y, z)); w = np.clip(.25 + .75 * rib - .25 * t + .2 * step, 0, 1); a, b = np.array((92., 138, 168)), np.array((214., 232, 242)); c = a * (1 - w) + b * w; s = np.clip(1 - t * 9, 0, 1); C.append(c * (1 - s) + np.array((233., 239, 247)) * s)
+    A = np.array(V); I = []; N = np.zeros_like(A)
+    for i in range(n - 1):
+        for j in range(k - 1):
+            a, b, c, d = i * k + j, i * k + j + 1, (i + 1) * k + j, (i + 1) * k + j + 1
+            for q in ((a, c, b), (b, c, d)): f = np.cross(A[q[1]] - A[q[0]], A[q[2]] - A[q[0]]); q = q if f[2] < 0 else (q[0], q[2], q[1]); f = f if f[2] < 0 else -f; I += list(q); N[list(q)] += f
+    N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; m.add(A, N, np.array(C), I, gloss=.55); drift(m, -W * .72, W * .72, -2.3, 2.2, .62, (12, 8, 5)[far], 9); return m
+
+
+KIT = {'lo_berg': berg, 'lo_bergb': bergb, 'lo_fox': fox, 'lo_tripod': tripod, 'lo_fence': fence, 'lo_baat': boat, 'lo_skur': shelter, 'lo_lykt': snowlamp, 'lo_varsel': warning, 'lo_isfall': icefall}
 LIT = {'lo_skur': shelter, 'lo_lykt': snowlamp, 'lo_varsel': warning}      # (their lit parts: js/world/toolbox/city/kit-place.js)
 if __name__ == '__main__':
     A = {}
