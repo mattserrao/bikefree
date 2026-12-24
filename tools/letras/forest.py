@@ -19,7 +19,7 @@ def apply(S, api):
     # trees the rider passes close by, never in a line
     S['treeRows'] = [loose(620, 6300, 8, 24, 34, SHADE, .2), loose(700, 6300, 7, 15, 62, PLA, .3), loose(1500, 9900, 9, 30, 150, YAR, .2),
                      loose(6440, 6900, 5.9, 8.6, 5.2, GUA, .05), loose(6440, 6900, 9, 20, 11, GUA, .1),                      # the bamboo tunnel
-                     loose(8300, 8620, 7.5, 18, 12, FERN, .2), loose(8900, 10400, 8, 24, 40, EUC, .2),
+                     loose(8280, 8620, 8, 22, 9, FERN, .15), loose(8330, 8500, 13, 46, 7, GUA + YAR, .1), loose(8330, 8500, 10, 40, 16, SHADE, .2), loose(8900, 10400, 8, 24, 40, EUC, .2),
                      loose(11000, 14900, 9, 30, 92, ENC, .3), loose(13050, 13650, 6.8, 10, 11, EUC, .1),                      # an avenue of old gums
                      loose(15150, 15750, 7.4, 16, 17, OAK + ENC, .2), loose(16650, 17480, 12, 75, 15, PALM, .15),             # the wax palms' pasture
                      loose(18250, 18800, 8, 22, 26, EUC + ENC, .25), loose(19500, 20600, 8, 26, 40, ENC, .25),

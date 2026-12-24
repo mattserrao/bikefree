@@ -21,12 +21,12 @@ def apply(S, api):
     P += [K('co_fincab', 5516, 'right', 22, clearM=10), K('co_elda', 5540, 'right', 26, clearM=8), gate(5496, 'right'), K('lt_campesinoc', 5530, 'right', 8.4)]
     # 2 · down to the Santa Helena, km 6.4-10
     P += [K('co_truchera', 7500, 'right', 18, clearM=11), along('co_renaultb', 7478, 'right', 8.2), K('lt_campesinoa', 7514, 'right', 8.8)]
-    P += [along('lt_parapeto', 8420, 'left', 5.6, rot=90, clearM=1), along('lt_parapeto', 8420, 'right', 5.6, rot=90, clearM=1), K('lt_campesinob', 8240, 'right', 6.8, rot=20)]
+    P += [*[along('lt_pretil', m, sd, 5.5, rot=90, clearM=0) for m in range(8372, 8462, 5) for sd in ('left', 'right') if sd == 'left' or m % 2], K('fc_mossrock', 8404, 'left', 12), K('fc_mossrock', 8428, 'left', 15, scale=1.3, rot=80), K('fc_log', 8416, 'left', 11, rot=30, scale=.7), K('lt_campesinob', 8240, 'right', 6.8, rot=20)]
     P += [K('lt_hortensias', 9342, 'left', 14, clearM=10), K('lt_campesinoc', 9316, 'left', 6.8, rot=25), along('co_camioneta', 9372, 'left', 8)]
     # 3 · the dairy ridge, km 10.4-19
     P += [K('co_fonda', 10592, 'left', 13.5, clearM=9), K('co_fruta', 10570, 'left', 8.6), K('co_parador', 10632, 'right', 14, clearM=10), along('co_renault', 10660, 'right', 7.6), along('co_camion', 10560, 'right', 7.8), K('lt_cantinas', 10676, 'left', 6.7)]
     P += [K('lt_mirador', 11760, 'right', 9.2, clearM=9), along('co_renaultb', 11788, 'right', 7.2), K('co_obleas', 11736, 'right', 8)]
-    P += [K('lt_cantinas', 12822, 'left', 7.0), K('co_establo', 12836, 'left', 21, clearM=9), along('co_camion', 12858, 'left', 8.2), K('lt_campesinoa', 12811, 'left', 6.6, rot=-40)] + fence(12700, 12796, 'left') + fence(12880, 12990, 'left')
+    P += [K('lt_cantinas', 12822, 'left', 7.0), K('co_establo', 12838, 'left', 15.5, clearM=9), along('co_camion', 12858, 'left', 8.2), K('lt_campesinoa', 12811, 'left', 6.6, rot=-40)] + fence(12700, 12796, 'left') + fence(12880, 12990, 'left')
     P += [along('lt_mulas', 13985, 'left', 7.4, rot=90), K('co_fincab', 13998, 'left', 20, clearM=9)]
     P += [K('co_parador', 14332, 'right', 14.5, clearM=10), along('co_camion', 14362, 'right', 8.6), along('co_renault', 14306, 'right', 8), K('co_fruta', 14348, 'right', 8.6)]
     P += [K('lt_puesto', 15074, 'left', 9.5), K('co_fincac', 15094, 'left', 21, clearM=10)] + fence(15110, 15200, 'left')
@@ -49,7 +49,7 @@ def apply(S, api):
     P += [K('lt_mirador', 31266, 'left', 9.2, clearM=9), along('co_renault', 31294, 'left', 7.2), K('co_obleas', 31242, 'left', 7.8)]
     P += [K('lt_refugio', 33074, 'right', 17, clearM=9), K('co_caballos', 33052, 'right', 11.5), K('lt_campesinob', 33092, 'right', 7.2)]
     # 7 · the moor, km 33.5-38.8
-    P += [K('lt_laguna', 35440, 'right', 25, clearM=16, y=-.05), K('lt_venados', 35474, 'right', 13)]
+    P += [K('lt_laguna', 35440, 'right', 21, clearM=16), K('lt_venados', 35476, 'right', 12)]
     P += [K('lt_mirador', 36040, 'left', 9.0, clearM=9), along('co_renaultb', 36066, 'left', 7.2)]
     P += [K('lt_papa', 37332, 'left', 17.5, clearM=13), K('lt_campesinoc', 37310, 'left', 7), along('co_willys', 37356, 'left', 7.6)]
     P += [K('lt_refugio', 38262, 'right', 15, clearM=9), K('co_caballos', 38284, 'right', 11)]

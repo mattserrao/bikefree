@@ -5,7 +5,7 @@ import gzip, json, os, struct, sys
 import numpy as np
 from scipy.spatial import cKDTree
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from letras import way
+from letras import way, SHELVES
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); PATH = os.path.join(ROOT, 'routes/scenes/letras-places.bin.gz')
 WOOD, MEADOW, ORCHARD, PASTURE = (1, 2, 3), 4, 12, 13
 COFFEE = [(420, 2050), (2380, 4250), (4560, 6350), (7150, 8150), (8700, 9250)]
@@ -20,6 +20,8 @@ def main():
     ridge = land & (m > 10100) & (m < 20400) & (d < 380); A[ridge & (a > -.35)] = PASTURE; A[ridge & (a <= -.9)] = 1
     A[land & (m > 20700) & (m < 30300) & (d < 340) & (a > -1.15)] = 1; A[land & (m > 6420) & (m < 6980) & (d < 160)] = 1
     A[land & (m > 32300) & (z > 3400) & np.isin(A, WOOD + (5, ORCHARD, PASTURE))] = MEADOW
+    for s, _, half, deep, _ in SHELVES: near = np.abs(m - s) < half + 22; A[land & near & (d < deep + 22) & (A == ORCHARD)] = MEADOW      # (yards and stalls stand on grass)
+    A[np.isin(A, (7, 8)) & (d < 170)] = MEADOW      # (the satellite's bare rock drew cracks over level ground beside the road)
     if (A == was).all(): print('nothing to change'); return
     body = bytearray(raw); body[start + o:start + o + l] = A.tobytes(); open(PATH, 'wb').write(gzip.compress(bytes(body), 9, mtime=0)); print('cells changed:', int((A != was).sum()), os.path.getsize(PATH) // 1024, 'KB')
 

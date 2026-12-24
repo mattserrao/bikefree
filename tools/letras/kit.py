@@ -24,7 +24,7 @@ def farmer(m, far, x, z, yaw=0, ruana='#7a4a32', hat='#e3d5ae', arm=0, y=0):    
     s = S3(far, 12, 8, 5); ca, sa = math.cos(yaw), math.sin(yaw); T = lambda a, b, c: (x + a * ca + c * sa, y + b, z - a * sa + c * ca)
     for q in (-.10, .10): m.rod(T(q, 0, 0), T(q, .84, 0), .075, .085, S3(far, 7, 5, 4), '#33404e'); m.rod(T(q, 0, 0), T(q, .34, 0), .092, .092, S3(far, 7, 5, 4), '#26282a'); m.box(*T(q, 0, -.06), .13, .09, .27, '#26282a', yaw)
     m.lathe(*T(0, 0, 0), [(.40, .74, hexed(mix(ruana, DARK, .25))), (.38, .80), (.33, 1.06), (.27, 1.30), (.17, 1.46), (.08, 1.53)], s, ruana)
-    if far < 2: m.lathe(*T(0, 0, 0), [(.392, .83, '#e6dcc6'), (.372, .89, '#e6dcc6')], s, '#e6dcc6')
+    if far < 2: m.lathe(*T(0, 0, 0), [(.392, .83, '#b7a27c'), (.372, .89, '#b7a27c')], s, '#b7a27c')
     m.ball(*T(0, 1.63, -.02), .108, SKIN, s); m.lathe(*T(0, 0, 0), [(.235, 1.685), (.225, 1.71), (.115, 1.715), (.105, 1.81), (.05, 1.845), (.001, 1.85)], s, hat); m.lathe(*T(0, 0, 0), [(.118, 1.716, DARK), (.113, 1.745, DARK)], s, DARK)
     if arm: a = T(.24, 1.24, -.06); b = T(.40, 1.50, -.26); c = T(.38, 1.86, -.30); m.rod(a, b, .06, .05, 6, ruana); m.rod(b, c, .042, .036, 6, SKIN); m.ball(*c, .055, SKIN, 6)
     else: m.rod(T(.24, 1.02, -.20), T(.20, .84, -.36), .045, .038, 5, SKIN); m.rod(T(-.24, 1.02, -.20), T(-.20, .84, -.36), .045, .038, 5, SKIN)
@@ -72,7 +72,9 @@ def puesto(far):      # a roadside stall of guadua: sacks of coffee, plantains h
     for x in (-2.1, 2.1):
         for z, h in ((-1.3, 2.75), (1.3, 2.35)): m.rod((x, -.4, z), (x, h, z), .075, .065, n, GUADUA); [m.lathe(x, y, z, [(.083, 0, '#8d7c3c'), (.083, .035, '#8d7c3c')], n, '#8d7c3c') for y in (.5, 1.1, 1.7) if far == 0]
     q = S3(far, 13, 7, 1)
-    for k in range(q): a = -2.6 + 5.2 * k / q; b = a + 5.2 / q; m.quad((a, 2.72, -1.95), (a, 2.40, 1.8), (b, 2.40 + .03 * (k % 2), 1.8), (b, 2.72 + .03 * (k % 2), -1.95), hexed(mix('#8b6b45', '#b69a63', (k * 5 % 7) / 7)), both=True)
+    for k in range(q): a = -2.6 + 5.2 * k / q; b = a + 5.2 / q; c = hexed(mix('#8b6b45', '#b69a63', (k * 5 % 7) / 7)); [m.quad((a, 2.50, s * 2.1), (a, 3.45, 0), (b, 3.45 + .03 * (k % 2), 0), (b, 2.50 + .03 * (k % 2), s * 2.1), c, both=True) for s in (-1, 1)]
+    for x in (-2.6, 2.6): m.quad((x, 2.50, -2.0), (x, 2.50, 2.0), (x, 3.40, .02), (x, 3.40, -.02), '#8a7448', both=True)
+    m.box(0, 2.36, -2.06, 5.3, .16, .07, RED); m.box(0, 2.62, -2.10, 2.6, .52, .05, '#f1ece0')
     m.rod((-2.2, 2.62, -1.3), (2.2, 2.62, -1.3), .05, .05, n, GUADUA); m.box(0, .0, -.95, 3.5, .08, .7, WOOD); m.box(0, .78, -.95, 3.7, .08, .8, WOOD); [m.box(x, 0, -.95, .08, .8, .6, WOODD) for x in (-1.6, 1.6)]
     for k in range(S3(far, 5, 4, 3)):
         x = -1.6 + 3.2 * k / S3(far, 4, 3, 2); y = 2.0 + .1 * (k % 2); m.rod((x, 2.62, -1.3), (x, y - .35, -1.3), .025, .03, 4, '#5d6d2c')
@@ -128,8 +130,9 @@ def derrumbe(far):      # a slip being cleared: a small yellow digger, its drive
     m = M(13); Y, n = '#e0a21c', S3(far, 10, 7, 5)
     for z in (-.75, .75): m.box(0, 0, z, 2.7, .62, .42, '#2b2c2d'); [m.lathe(x, .31, z - .23, [(.001, 0), (.25, .001), (.25, .46), (.001, .461)], n, '#55585a', axis=(0, 0, 1)) for x in (-1.1, 0, 1.1)]
     m.box(0, .62, 0, 1.0, .18, 1.2, '#3a3b3c'); m.box(.35, .80, 0, 2.0, .75, 1.5, Y); m.box(.95, 1.55, .0, .8, .30, 1.4, '#c48a14'); m.box(-.35, 1.0, .42, .95, 1.35, .75, Y); m.box(-.38, 1.55, .42, 1.0, .72, .78, '#223038', gloss=.6); m.box(-.35, 2.34, .42, 1.05, .08, .85, Y)
-    m.rod((-.5, 1.1, -.35), (-2.2, 2.9, -.35), .16, .13, 6, Y); m.rod((-2.2, 2.9, -.35), (-3.5, 1.5, -.35), .13, .10, 6, Y); m.rod((-.9, 1.0, -.35), (-1.7, 2.2, -.35), .06, .05, 6, '#c9cdd0'); m.box(-3.65, .85, -.35, .55, .65, .75, '#4a4c4e')
-    lump(m, (-5.2, .35, .5), (2.3, 1.25, 1.9), 23, S3(far, 18, 11, 7), EARTH, '#8b6a4a', .24); [lump(m, (-5.2 + 2.2 * math.cos(k * 1.7), .22, .3 + 1.6 * math.sin(k * 2.1)), (.42, .34, .38), 30 + k, S3(far, 9, 6, 5), STONED, None, .2) for k in range(S3(far, 8, 5, 3))]
+    m.rod((-.5, 1.1, -.35), (-2.2, 2.38, -.35), .16, .13, 6, Y); m.rod((-2.2, 2.38, -.35), (-3.5, 1.4, -.35), .13, .10, 6, Y); m.rod((-.9, 1.0, -.35), (-1.7, 1.85, -.35), .06, .05, 6, '#c9cdd0'); m.box(-3.65, .85, -.35, .55, .65, .75, '#4a4c4e')
+    for k in range(S3(far, 15, 9, 4)): a = k * 2.4; q = math.sqrt((k + .3) / 15); lump(m, (-5.2 + 2.6 * q * math.cos(a), .55 * (1 - q) + .10, .6 + 2.1 * q * math.sin(a)), (1.15 - .45 * q, .85 - .45 * q, 1.0 - .4 * q), 23 + k, S3(far, 10, 7, 5), hexed(mix(EARTH, '#5d4430', (k * 3 % 5) / 6)), '#8b6a4a', .38)
+    [lump(m, (-5.2 + 3.1 * math.cos(k * 1.7), .22, .3 + 2.3 * math.sin(k * 2.1)), (.34 + .14 * (k % 3), .30, .36), 40 + k, S3(far, 9, 6, 5), STONED if k % 2 else STONE, None, .3) for k in range(S3(far, 12, 7, 3))]
     for k in range(4): x = -6.8 + 4.2 * k; m.box(x, 0, -3.0, .38, .05, .38, '#2c2c2c'); m.lathe(x, .05, -3.0, [(.15, 0, '#e2571e'), (.105, .24, '#e2571e'), (.10, .25, '#f2f0ea'), (.07, .40, '#f2f0ea'), (.065, .41, '#e2571e'), (.025, .62, '#e2571e')], S3(far, 9, 6, 5), '#e2571e')
     for k in range(8): m.box(2.2 + k * .3, .72, -2.95, .30, .26, .05, '#e2571e' if k % 2 else '#f2f0ea')
     [m.box(x, 0, -2.95, .07, .85, .4, '#4a4c4e') for x in (2.3, 4.2)]; farmer(m, far, 1.0, -2.6, .3, '#e2571e', '#f0c62a', arm=1); return m
@@ -149,7 +152,7 @@ def refugio(far):      # the moor's refuge: thick lime-washed walls, a deep roof
     for x in (-2.7, 2.4): m.box(x, .95, -D / 2 - .04, 1.15, .95, .08, WHITE); m.box(x, 1.02, -D / 2 - .06, .95, .80, .08, '#26343c', gloss=.6); m.box(x, 1.02, -D / 2 - .09, .05, .8, .05, BLUE); [m.box(x + s * .82, .95, -D / 2 - .08, .46, .95, .06, BLUE) for s in (-1, 1)]
     m.box(W / 2 - .9, H + .4, .9, .75, 2.7, .75, STONE); m.box(2.3, 0, -D / 2 - .75, 1.9, .42, .38, WOOD)
     for k in range(S3(far, 16, 8, 0)): m.rod((-W / 2 + .5 + .19 * (k % 8), .12 + .18 * (k // 8), -D / 2 - .05), (-W / 2 + .5 + .19 * (k % 8), .12 + .18 * (k // 8), -D / 2 - .62), .085, .085, 6, hexed(mix('#a08058', WOODD, (k * 3 % 5) / 6)))
-    farmer(m, far, 1.0, -D / 2 - 1.3, .2, '#8c3a30', arm=1); return m
+    farmer(m, far, 1.0, -D / 2 - 1.3, .2, '#5a3f5e', arm=1); return m
 
 
 def mirador(far):      # a deck of planks over the drop, a rail, a bench, a board; open to the view (its back, +z)
@@ -160,23 +163,22 @@ def mirador(far):      # a deck of planks over the drop, a rail, a bench, a boar
     for y in (.52, .85, 1.18): m.rod((-W / 2, y, D / 2 - .12), (W / 2, y, D / 2 - .12), .045, .045, 5, GUADUA); [m.rod((x, y, -D / 2 + .8), (x, y, D / 2 - .12), .045, .045, 5, GUADUA) for x in (-W / 2 + .06, W / 2 - .06)]
     for x in (-W / 2 + .06, W / 2 - .06): m.rod((x, -.8, -D / 2 + .8), (x, 1.25, -D / 2 + .8), .07, .07, 6, GUADUA)
     m.box(-2.2, .18, .6, 2.0, .40, .42, WOODD); m.box(-2.2, .56, .6, 2.2, .07, .52, WOOD); m.box(2.9, .18, 1.3, .1, .95, .1, WOODD); m.quad((2.2, 1.0, 1.05), (2.2, 1.35, 1.6), (3.6, 1.35, 1.6), (3.6, 1.0, 1.05), '#2f6b4a', both=True)
-    farmer(m, far, .7, 1.7, math.pi, '#355a78', arm=1, y=.18); farmer(m, far, 1.5, 1.6, math.pi - .3, '#a34a34', y=.18); return m
+    farmer(m, far, .7, 1.7, math.pi, '#355a78', arm=1, y=.18); farmer(m, far, 1.5, 1.6, math.pi - .3, '#7a5a34', y=.18); return m
 
 
-def parapeto(far):      # 20 m of a bridge's parapet, along x: coursed stone, a pier at each end and one in the middle
-    m = M(16); L = 20; n = S3(far, 22, 11, 1); rows = S3(far, 3, 2, 1)
+def pretil(far):      # 5 m of a bridge's parapet, along x: coursed stone under a coping, a pier at one end; laid end to end round the bend
+    m = M(16); L = 5.4; n = S3(far, 7, 4, 1); rows = S3(far, 3, 2, 1)
     for j in range(rows):
-        for k in range(n): w = L / n; x = -L / 2 + (k + .5) * w + (w * .5 if j % 2 else 0) * (1 if k < n - 1 else 0); m.box(x, -.5 + j * 1.25 / rows, 0, w * .97, 1.25 / rows * .97, .42 + .03 * ((k * 3 + j) % 3), hexed(mix(STONE, STONED, ((k * 37 + j * 53) % 10) / 10)))
-    m.box(0, -2.6, 0, L, 2.1, .5, STONED); m.box(0, .75, 0, L + .1, .13, .58, '#a5a095')
-    for x in (-L / 2, 0, L / 2): m.box(x, -2.6, 0, .85, 3.85, .85, STONE); m.box(x, 1.25, 0, 1.0, .14, 1.0, '#a5a095'); m.ball(x, 1.55, 0, .27, '#a5a095', S3(far, 12, 8, 6))
-    return m
+        for k in range(n): w = L / n; m.box(-L / 2 + (k + .5) * w, -.4 + j * 1.1 / rows, 0, w * .97, 1.1 / rows * .97, .42 + .03 * ((k * 3 + j) % 3), hexed(mix(STONE, STONED, ((k * 37 + j * 53) % 10) / 10)))
+    m.box(0, -2.4, 0, L, 2.0, .5, STONED); m.box(0, .70, 0, L + .1, .13, .58, '#a5a095'); m.box(-L / 2, -2.4, 0, .62, 3.35, .62, STONE); m.box(-L / 2, .95, 0, .76, .12, .76, '#a5a095'); return m
 
 
 def laguna(far):      # a tarn of the moor: dark still water, moss and stones round it, tufts in its shallows
     m = M(17); n = S3(far, 40, 24, 14); R = lambda a: 1 + .16 * math.sin(a * 2 + 1) + .09 * math.sin(a * 3 + 2) + .05 * math.sin(a * 5); E = [(math.cos(2 * math.pi * k / n) * 15 * R(2 * math.pi * k / n), math.sin(2 * math.pi * k / n) * 9 * R(2 * math.pi * k / n)) for k in range(n)]
     m.add([(0, .16, 0)] + [(x, .16, z) for x, z in E], [(0, 1, 0)] * (n + 1), np.array([rgb('#27404a')] + [rgb('#4b6a70') * (1 + .12 * math.sin(k * 1.9)) for k in range(n)]), [i for k in range(n) for i in (0, 1 + (k + 1) % n, 1 + k)], gloss=.95)
-    ring = lambda q, y: [(x * q, y, z * q) for x, z in E]; A, B = ring(.985, .17), ring(1.13, -.25); C = ring(1.05, .32)
-    for P, Q, c in ((A, C, '#6f7a3a'), (C, B, '#7f7440')): m.add(P + Q, [(0, 1, 0)] * (2 * n), np.array([rgb(c) * (.86 + .22 * math.sin(k * 2.3)) for k in range(2 * n)]), [i for k in range(n) for i in (k, (k + 1) % n, n + k, (k + 1) % n, n + (k + 1) % n, n + k)])
+    ring = lambda q, y: [(x * q, y, z * q) for x, z in E]      # (its shore: wet moss, then a low bank that goes under the ground's own grass)
+    for (q0, y0, c0), (q1, y1, c1) in (((.97, .14, '#3a3f2a'), (1.03, .24, '#57602f')), ((1.03, .24, '#57602f'), (1.16, .10, '#6b6a3c')), ((1.16, .10, '#6b6a3c'), (1.42, -.9, '#6b6a3c'))):
+        m.add(ring(q0, y0) + ring(q1, y1), [(0, 1, 0)] * (2 * n), np.array([rgb(c0) * (.88 + .2 * math.sin(k * 2.3)) for k in range(n)] + [rgb(c1) * (.88 + .2 * math.sin(k * 2.3)) for k in range(n)]), [i for k in range(n) for i in (k, (k + 1) % n, n + k, (k + 1) % n, n + (k + 1) % n, n + k)])
     for k in range(S3(far, 26, 14, 7)):
         a = k * 2.4; q = 1.02 + .05 * math.sin(k * 3.1); i = int(a / 6.283 * n) % n; x, z = E[i][0] * q, E[i][1] * q
         if k % 3: soft(m, far, (x, .22, z), (.42 + .3 * (k % 2), .26, .36), STONE if k % 2 else STONED, 20 + k % 7, .16, '#7d8a4a')
@@ -195,8 +197,8 @@ def venados(far):      # two white-tailed deer of the moor, one with its head up
     return m
 
 
-KIT = {'lt_mulas': mulas, 'lt_patio': patio, 'lt_puesto': puesto, 'lt_cantinas': cantinas, 'lt_hortensias': hortensias, 'lt_papa': papa, 'lt_oso': oso, 'lt_derrumbe': derrumbe, 'lt_refugio': refugio, 'lt_mirador': mirador, 'lt_parapeto': parapeto, 'lt_laguna': laguna, 'lt_venados': venados}
-for _k, _c, _a in (('a', '#7a4a32', 0), ('b', '#355a78', 1), ('c', '#8c3a30', 0)): KIT['lt_campesino' + _k] = (lambda c, a: lambda far: (lambda m: (farmer(m, far, 0, 0, 0, c, arm=a), m)[1])(M(1)))(_c, _a)
+KIT = {'lt_mulas': mulas, 'lt_patio': patio, 'lt_puesto': puesto, 'lt_cantinas': cantinas, 'lt_hortensias': hortensias, 'lt_papa': papa, 'lt_oso': oso, 'lt_derrumbe': derrumbe, 'lt_refugio': refugio, 'lt_mirador': mirador, 'lt_pretil': pretil, 'lt_laguna': laguna, 'lt_venados': venados}
+for _k, _c, _a in (('a', '#6d5138', 0), ('b', '#355a78', 1), ('c', '#4d4a3a', 0)): KIT['lt_campesino' + _k] = (lambda c, a: lambda far: (lambda m: (farmer(m, far, 0, 0, 0, c, arm=a), m)[1])(M(1)))(_c, _a)
 
 if __name__ == '__main__':
     A = {}
