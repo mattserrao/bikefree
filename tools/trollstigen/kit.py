@@ -42,7 +42,7 @@ def summits(cell=22, tall=120):
 
 
 from kit import lump, cards, pack, hexed, mix      # Falls Creek's helpers (tools/falls/kit.py)
-ROCK, ROCKD, MOSS, MOSSL, HAY, HAYD, POLE = '#565b59', '#474c4b', '#4f6a2c', '#7d9640', '#a89a55', '#7f7a3c', '#8a7a62'
+ROCK, ROCKD, MOSS, MOSSL, HAY, HAYD, POLE = '#666b67', '#535956', '#4f6a2c', '#7d9640', '#a89a55', '#7f7a3c', '#8a7a62'
 
 
 def trollhead(far):      # front −z: a giant that the sun caught, up to his chin in the hillside: brow, nose, a crooked mouth, birch and moss for hair. 8 m high

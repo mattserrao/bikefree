@@ -174,7 +174,7 @@ export class MountainRoad {
         if (depth < .2) continue;
         const fa = a.clone().addScaledVector(up, -depth + .06);
         m.makeBasis(x.clone().multiplyScalar(width + .14), up.clone().multiplyScalar(depth), f).setPosition(fa);
-        feet.push(m.clone()); footTints.push((.82 + rand() * .1) * (c.footRock ? .5 : 1));
+        feet.push(m.clone()); footTints.push((.82 + rand() * .1) * (c.footRock ? .72 : 1));
       }
     }
     if (!walls.length) return;

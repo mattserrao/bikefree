@@ -28,7 +28,7 @@ export function rowsOf(line, bedM, step = 2) {
 
 export class StepFalls {
   constructor(parent, list, { heightAt, toLocal, uTime = { value: 0 }, low = false, gain = 1 }) {
-    this.group = new THREE.Group(); this.group.name = 'Step falls'; parent.add(this.group); this.mats = []; this.bows = [];
+    this.gain = gain; this.group = new THREE.Group(); this.group.name = 'Step falls'; parent.add(this.group); this.mats = []; this.bows = [];
     const rock = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: 0 }), P = [], N = [], C = [], W = [], I = [], puffs = { p: [], n: [], a: [], b: [], i: [] }; rock.color.setScalar(gain); this.mats.push(rock);
     for (const q of list) {
       const o = toLocal(...q.at), a = q.bearing * Math.PI / 180, fx = Math.sin(a), fz = -Math.cos(a), at2 = (s, u) => [o.x + fx * s - fz * u, o.z + fz * s + fx * u];      // (u: to the right as the water runs)
@@ -100,6 +100,6 @@ export class StepFalls {
         }` });
     const g = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); g.position.set(x, q.y, z); g.frustumCulled = false; g.name = 'Step falls bow'; g.renderOrder = 10; g.userData.engS = 1; g.userData.bake = false; this.group.add(g); this.mats.push(m); this.bows.push({ q, U, g, from });
   }
-  tick(dt, camera) { for (const b of this.bows) { const c = camera?.position, d = b.from && c ? Math.hypot(c.x - b.from.x, c.z - b.from.z, b.q.eyeY == null ? 0 : (c.y - b.q.eyeY) * 4) : 0, k = (b.from && !c ? 0 : 1 - ss(.7, 1, d / (b.q.nearM ?? 150))) * (b.q.strength ?? 1); b.U.uBow.value = k; b.g.visible = k > .003; } }
+  tick(dt, camera) { for (const b of this.bows) { const c = camera?.position, d = b.from && c ? Math.hypot(c.x - b.from.x, c.z - b.from.z, b.q.eyeY == null ? 0 : (c.y - b.q.eyeY) * 4) : 0, k = (b.from && !c ? 0 : 1 - ss(.7, 1, d / (b.q.nearM ?? 150))) * (b.q.strength ?? 1) * (this.gain > 1 ? .4 : 1); b.U.uBow.value = k; b.g.visible = k > .003; } }
   dispose() { for (const m of this.group.children) m.geometry.dispose(); this.mats.forEach((m) => m.dispose()); this.group.removeFromParent(); }
 }
