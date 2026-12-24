@@ -284,12 +284,12 @@ def crates(far): m = V(372); [m.box(x, y, z, .8, .42, .5, c) for x, y, z, c in (
 
 
 # ---- the garden island: vines in rows, a flowering edge, the monks' cloister
-@thing('gd_vine', reach=520)
+@thing('gd_vine', reach=300)
 def vine(far):      # ten metres of a row, along x: posts, wire, leaves in the first gold of the year, dark grapes
     m = V(380); R = m.R; [m.rod((x, 0, 0), (x, 1.75, 0), .05, .045, 4, '#7a6248') for x in (-5, 0, 5)]
-    for i in range(9 if far else 30):
-        x = -5 + 10 * (i + .5) / (9 if far else 30); m.ball(x, 1.12 + .3 * R.random(), R.uniform(-.1, .1), .62 if far else R.uniform(.34, .48), ['#6f8a3a', '#8a9a40', '#5a7a34', '#a89a3a'][R.integers(4)], 5, sy=.9)
-    if not far: [m.ball(R.uniform(-4.8, 4.8), R.uniform(.62, .95), s * .3, .1, '#4a2a5a', 4, sy=1.6) for s in (-1, 1) for _ in range(9)]; [m.rod((x, 0, 0), (x + .08, .8, 0), .045, .035, 4, '#5a4632') for x in np.arange(-4.4, 5, 1.1)]
+    if far: m.lathe(-5, 1.25, 0, [(.1, 0)] + [(.42 + .12 * (i % 2), 1 + 2 * i, ['#6f8a3a', '#8a9a40', '#5a7a34'][i % 3]) for i in range(5)] + [(.1, 10)], 5, '#6f8a3a', axis=(1, 0, 0)); return m
+    for i in range(20): x = -5 + 10 * (i + .5) / 20; m.ball(x, 1.12 + .3 * R.random(), R.uniform(-.1, .1), R.uniform(.42, .56), ['#6f8a3a', '#8a9a40', '#5a7a34', '#a89a3a'][R.integers(4)], 5, sy=.9)
+    if not far: [m.ball(R.uniform(-4.8, 4.8), R.uniform(.62, .95), s * .3, .1, '#4a2a5a', 4, sy=1.6) for s in (-1, 1) for _ in range(5)]; [m.rod((x, 0, 0), (x + .08, .8, 0), .045, .035, 4, '#5a4632') for x in np.arange(-4.4, 5, 1.1)]
     return m
 @thing('gd_bed', reach=300)
 def bed(far):      # six metres of lavender and roses along the pavement

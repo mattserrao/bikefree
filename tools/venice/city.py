@@ -118,8 +118,9 @@ def lay():
             for sd in (1, -1):
                 m = l.interpolate(l.length / 2); d = l.interpolate(l.length / 2 + 1); u = N8((d.x - m.x, d.y - m.y)); w = Point(m.x + sd * u[1] * 2, m.y - sd * u[0] * 2)
                 if not land.TOWNS.contains(w): row(list(l.coords), sd, BUR if bur else LANE, BRIGHT if bur else RED_, SZ, seed=60 + i, wet=.1, road=14)
+    n['landing'] = sum(row(pts(a, b, sd * 9.6), -sd, BUR, seed=int(a) + sd, **kb) for a, b in ((8296, 8362), (10596, 10696)) for sd in (-1, 1))
     # ---- the garden island: the cloister among its vines, a flowering edge all along
-    for a, b, conv in ((land.GI + 26, 8322, land.GI + 210), (10668, land.H_GI - 26, 10980)):
+    for a, b, conv in ((land.GI + 26, 8290, land.GI + 210), (10702, land.H_GI - 26, 10980)):
         u = way(conv); f = -np.array((u[1], -u[0])); q = off(conv, 36); put('gd_convento', q, f, y=TOP - .15, paint=None, scale=1 if a < 9000 else .86); reserve(foot(q, f, 50, 38, 1)) if a < 9000 else (reserve(foot(q, f, 44, 34, 1)))
         for m in np.arange(a, b, 6.2): p = off(m, 9.9); g = Point(*p).buffer(1.2); G.hit(g, .01) or beside('gd_bed', m, 9.9, 'road', y=TOP - .16)
         for d in np.arange(15.5, 62, 3.3):
@@ -133,7 +134,7 @@ def lay():
 
 
 def fill(SZ):
-    k = 0; rr = random.Random(77); near = ROAD.buffer(130), ROAD.buffer(70)
+    k = 0; rr = random.Random(77); near = ROAD.buffer(98), ROAD.buffer(54)
     for poly, names, cols in ((land.VENICE, ['ve_m2', 've_m4', 've_m1', 've_m3'], RED_), (land.DORSO, ['ve_m1', 've_m2', 've_m3'], RED_), (land.MURANO, ['ve_h1', 've_h4', 've_m3'], RED_), (land.BURANO, ['bu_a', 'bu_d', 'bu_g', 'bu_b'], BRIGHT)):
         x0, y0, x1, y1 = poly.bounds; st = 9 if names[0][0] == 'b' else 15
         for y in np.arange(y0, y1, st):

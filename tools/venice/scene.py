@@ -17,7 +17,7 @@ def dress(S):
     S['road'] = {'markings': 'fr', 'surface': 'fresh', 'one': 1, 'summer': 1, 'wear': 1.25, 'sett': [.62, .40], 'damp': [[0, .8], [3000, .66], [5400, .4], [8300, .12], [END, .04]], 'zones': [{'fromM': 0, 'toM': END, 'surface': 'fresh', 'tone': 1.7, 'warm': 0, 'edges': False, 'centre': 0}] + [stone(a, b, 1.35) for a, b in L]}
     S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'openEnd': 1, 'asphalt': '#8a8680', 'walk': '#b9b0a0', 'kerb': '#d8d0c0', 'stone': '#b9b0a0', 'junctions': [], 'crossings': [], 'streets': [], 'stretches': [{'fromM': 0, 'toM': END, 'left': 3.6, 'right': 3.6, 'walkL': 4.4, 'walkR': 4.4, 'beyond': 'none'}]}
     from . import land as L_
-    S['treeRows'] = [{'fromM': m(a), 'toM': m(b), 'everyM': e, 'lateralM': l, 'sides': 'right', 'species': sp, 'gap': .06, **o} for a, b in ((L_.GI + 20, 8318), (10672, L_.H_GI - 20)) for e, l, sp, o in ((13, 12.6, ['cipresso0', 'cipresso1'], {}), (34, 26, ['pinodom0', 'pinodom1'], {'latToM': 64}))]
+    S['treeRows'] = [{'fromM': m(a), 'toM': m(b), 'everyM': e, 'lateralM': l, 'sides': 'right', 'species': sp, 'gap': .06, **o} for a, b in ((L_.GI + 20, 8288), (10704, L_.H_GI - 20)) for e, l, sp, o in ((13, 12.6, ['cipresso0', 'cipresso1'], {}), (34, 26, ['pinodom0', 'pinodom1'], {'latToM': 64}))]
     S['paving'] = [{'fromM': 0, 'toM': END, 'reachM': 30, 'color': '#b3a892', 'pattern': 'plain', 'cellM': 5, 'mesh': False}]
     S['cityBlocks'] = {'dusk': .3, 'streetLight': 1, 'live': True, 'zones': [], 'areas': []}; S['streetFurniture'] = False
     S['description'] = 'Along the lamplit Grand Canal, over the Rialto and past St Mark’s, out across the lagoon at sunrise to Burano’s painted houses, and home to a carnival finish.'

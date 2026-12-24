@@ -67,9 +67,9 @@ def lace(c, A, B, y0, y1, h, col, kind):      # a railing between two points; A,
         col = '#7a5638'; slab(0, 1, h - .1, h + .03, .09, col); slab(0, 1, .38, .46, .05, col); slab(0, 1, -.12, .08, .12, '#5e4430')
         for i in range(max(1, round(L_ / 1.5))): t = (i + .5) / max(1, round(L_ / 1.5)); slab(t - .05 / L_, t + .05 / L_, 0, h - .05, .06, col, far=False)
         return
-    slab(0, 1, h - .15, h + .03, .17, col); slab(0, 1, -.05, .12, .16, col); k = max(1, round(L_ / .34))
+    slab(0, 1, h - .15, h + .03, .17, col); slab(0, 1, -.05, .12, .16, col); k = max(1, round(L_ / .38))
     for m, far in ((c.m[False], False),):
-        for i in range(k): t = (i + .5) / k; x, y, z = P(t, at_(t) + .1); m.lathe(x, y, z, [(.05, 0), (.085, .2), (.04, .45), (.06, h - .24)], 5, tint(col, .97))
+        for i in range(k): t = (i + .5) / k; x, y, z = np.round(np.array(P(t, at_(t) + .1)) * 50) / 50; m.lathe(x, y, z, [(.05, 0), (.085, .2), (.04, .45), (.06, h - .24)], 5, tint(col, .97))
     m = c.m[True]; [m.quad(P(0, at_(0) + .1, s * .04), P(1, at_(1) + .1, s * .04), P(1, at_(1) + h - .14, s * .04), P(0, at_(0) + h - .14, s * .04), tint(col, .84), both=True) for s in (1,)]
     slab(0, .2 / L_, -.05, h + .1, .2, col)
 
@@ -126,16 +126,18 @@ def floors():
 def aprons():
     """the ground between the pavement and whatever comes next, where no house and no square lies: paved in the towns, grass on the garden island"""
     from . import city; city.lay(); houses = [g for L_ in city.G.c.values() for g in L_]; tree = city.STRtree(houses); n = 0
-    band = ROAD.buffer(34, cap_style=2).difference(ROAD.buffer(8.55, cap_style=2)).intersection(unary_union([land.TOWNS.difference(land.ISLA.difference(ROAD.buffer(13))), land.WEDGE]).buffer(-.7)).union(land.WEDGE.difference(ROAD.buffer(5.8, cap_style=2)).buffer(0)); taken = unary_union([houses[i].buffer(.02) for i in sorted(set(tree.query(band)))] + [strip_ for strip_ in (Polygon(f[0].exterior) if f[0].geom_type == 'Polygon' else f[0] for f in FLOORS)]); ramps_ = unary_union([LineString([tuple(at(m)) for m in np.arange(b['m'] - reach(b), b['m'] + reach(b) + 1, 4)]).buffer(8.95, cap_style=2) for b in BR]); band = band.difference(taken).difference(ramps_).simplify(.15)
+    band = ROAD.buffer(34, cap_style=2).difference(ROAD.buffer(4.9, cap_style=2)).intersection(unary_union([land.TOWNS.difference(land.ISLA.difference(ROAD.buffer(13)).difference(land.LANDING)), land.WEDGE]).buffer(-.7)).union(land.WEDGE.difference(ROAD.buffer(5.8, cap_style=2)).buffer(0)); taken = unary_union([houses[i].buffer(.02) for i in sorted(set(tree.query(band)))] + [strip_ for strip_ in (Polygon(f[0].exterior) if f[0].geom_type == 'Polygon' else f[0] for f in FLOORS)]); ramps_ = unary_union([LineString([tuple(at(m)) for m in np.arange(b['m'] - reach(b), b['m'] + reach(b) + 1, 4)]).buffer(5.05 if b['kind'] != 'rialto' else 11.2, cap_style=2) for b in BR]); band = band.difference(taken).difference(ramps_).simplify(.15)
     x0, y0, x1, y1 = band.bounds
     for i in range(int(x0 // 110), int(x1 // 110) + 1):
         for j in range(int(y0 // 110), int(y1 // 110) + 1):
             q = band.intersection(box(i * 110, j * 110, i * 110 + 110, j * 110 + 110))
             for g in getattr(q, 'geoms', [q]):
-                if g.geom_type == 'Polygon' and g.area > 1.5: c = cell(g.representative_point().coords[0], 'ap'); green = land.ISLA.contains(g.representative_point()) or land.WEDGE.contains(g.representative_point()); lay(c, g, '#7d8f4e' if green else '#b9ad98', TOP - (.05 if green else .01)); n += 1
+                if g.geom_type == 'Polygon' and g.area > 1.5: c = cell(g.representative_point().coords[0], 'ap'); green = land.ISLA.contains(g.representative_point()) and not land.LANDING.intersects(g.representative_point()) or land.WEDGE.contains(g.representative_point()); lay(c, g, '#7d8f4e' if green else '#b9ad98', TOP - .05); n += 1
     print('  bare ground covered:', n, 'pieces')
 
 
 def build():
     pieces.clear(); PIECES.clear(); from . import city; city.floors_wanted(FLOORS); n = edges(); ramps(); floors(); aprons(); print(f'  {n} lengths of quay wall, {len(pieces)} pieces')
+    for p in pieces.values():
+        if p.name[:2] in ('br', 'ed'): [setattr(m, 'fine', 100) for m in p.m.values()]
     return {p.name: (lambda far, p=p: p.m[bool(far)]) for p in pieces.values() if p.m[False].V}, {p.name: 2600 if p.name.startswith('ed') else 5000 if p.name.startswith(('fl',)) else 3200 for p in pieces.values()}

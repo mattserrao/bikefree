@@ -11,6 +11,16 @@ DEEP = -2.4
 
 class V(M):
     def lathe(s, x, y, z, prof, seg, col, glow=0, gloss=0, axis=None): super().lathe(x, y, z, [(float(q[0]), float(q[1]), *q[2:]) for q in prof], seg, col, glow, gloss, axis)
+    fine = 200      # steps to the metre
+    def pack(s):      # (a scale that divides 1/50 m: what repeats, repeats to the number, and zips to nearly nothing)
+        import pittsburgh_kit as pk; big = np.abs(np.array(s.V)).max(); q = min(s.fine, max(50, int(32000 / big) // 50 * 50)); k = s.V; s.V = [*k]; d = super().pack(); f = d['s']
+        if f != q: V = np.array(k); d['s'] = q; d['p'] = pk.b64(np.concatenate([np.round(V * q), np.zeros((len(V), 1))], 1).astype(np.int16))
+        return d
+    flat = False      # (a far model: a thin box is its front alone)
+    def box(s, x, y, z, w, h, d, col, *a, **k):
+        if s.flat and d <= .42 and h > .1 and not a and not k: s.F(x - w / 2, x + w / 2, y, y + h, z - d / 2, col)
+        elif s.flat and h <= .1 and d <= .42: return
+        else: super().box(x, y, z, w, h, d, col, *a, **k)
     def paint(s, fn): k = len(s.K); fn(); s.K[k:] = [(a, 255, c, d) for a, b, c, d in s.K[k:]]
     def F(s, x0, x1, y0, y1, z, col, glow=0, gloss=0): s.quad((x1, y0, z), (x0, y0, z), (x0, y1, z), (x1, y1, z), col, glow, gloss)
     def grad(s, a, b, c, d, lo, hi, glow=0, up=0):      # a wall darker at its foot; up: how much light it takes from the lamps below it
@@ -40,6 +50,7 @@ def outline(kind, x, y0, y1, w, n=8, o=0):      # foot to foot, o m wider all ro
 def window(m, x, y0, y1, w, far, kind='g', lit=0, z=0, frame=ISTRIA, o=.17, glass=GLASS, sill=True, shut=None, bars=True):
     """glass set back behind a white stone frame"""
     n = 4 if far else 8; P = outline(kind, x, y0, y1, w, n); g = lit; col = tint(LIT, .85 + .15 * m.R.random()) if g else glass
+    if far and kind == 's': m.F(x - w / 2 - o, x + w / 2 + o, y0 - .1, y1 + o, z - .03, frame, .02); m.F(x - w / 2, x + w / 2, y0, y1, z - .07, col, g, 0 if g else .5); return
     if far: Q = outline(kind, x, y0 - .1, y1, w, 2 if kind != 's' else 1, o); m.poly(Q, z - .03, frame, .02); m.poly(outline(kind, x, y0, y1, w, 2 if kind != 's' else 1), z - .07, col, g, 0 if g else .5); return
     m.poly(P, z - .012, col, g, 0 if g else .55); Q = outline(kind, x, y0, y1, w, n, o); m.band(P, Q, z - .15, frame)
     for a, b in zip(P, P[1:]): m.quad((*a, z - .012), (*a, z - .15), (*b, z - .15), (*b, z - .012), tint(frame, .72), both=True)
@@ -110,7 +121,8 @@ def roof(m, W, D, H, far, rise=None, over=.55, col=TILE, hip=True):
         for x in np.arange(-W / 2 + .3, W / 2, .62): m.box(x, H - .5, -.2, .16, .2, .4, tint(ISTRIA2, .92))
 def chimney(m, x, z, y, h, far, col='#d8c4a8'):
     """Venice's own: a plain shaft, a funnel on its head"""
-    n = 5 if far else 10; m.box(x, y - 1.2, z, .75, h + 1.2 - 1.0, .75, col); m.lathe(x, y + h - 1.05, z, [(.42, 0), (.40, .12), (.82, 1.0), (.84, 1.12), (.55, 1.16), (.02, 1.18)], n, tint(col, 1.05))
+    if far: m.box(x, y - 1.2, z, .75, h + .3, .75, col); m.lathe(x, y + h - .95, z, [(.42, 0), (.84, 1.0)], 4, tint(col, 1.05)); return
+    n = 10; m.box(x, y - 1.2, z, .75, h + 1.2 - 1.0, .75, col); m.lathe(x, y + h - 1.05, z, [(.42, 0), (.40, .12), (.82, 1.0), (.84, 1.12), (.55, 1.16), (.02, 1.18)], n, tint(col, 1.05))
 def altana(m, x, z, y, far):      # a wooden deck over the roof
     [m.box(x + a, y - 1.6, z + b, .14, 2.2, .14, WOOD) for a in (-1.7, 1.7) for b in (-1.2, 1.2)]; m.box(x, y + .5, z, 3.9, .12, 2.9, '#8a6a48')
     for b in (-1.35, 1.35): m.box(x, y + 1.4, z + b, 3.8, .07, .07, WOOD); [m.box(x + a, y + .6, z + b, .06, .85, .06, WOOD) for a in (np.linspace(-1.85, 1.85, 9) if not far else (-1.85, 1.85))]

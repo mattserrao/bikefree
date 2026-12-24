@@ -48,6 +48,7 @@ ARCH = [LineString([tuple(off(b['m'], -26)), tuple(off(b['m'], 26))]).buffer(b['
 WATER = unary_union([GRAND, *SMALL, *SIDE, GLASSRIO, *GAPS])
 TOWNS = unary_union([VENICE, DORSO, GIORGIO, MURANO, ISLA, BURANO]).difference(WATER).buffer(-.6).buffer(.6)
 LAND = unary_union([TOWNS, *[k.difference(unary_union(ARCH)) for k in CAUSE]])
+LANDING = unary_union([strip(8292, 8364, -36, 36), strip(10594, 10700, -36, 36)])      # the hamlet at the garden island's two bridges: paved
 CORNER = find(640, -92, 0, 5000)
 QUAYS = [(0, RIALTO - 92, -1), (RIALTO + 92, CORNER - 40, 1), (G0 + 26, G1 - 26, -1), (H1 + 26, H0 - 26, -1), (BACK + 60, INLAND + 20, 1)] + [(a, b, sd) for a, b, sd, w in ALONG]      # where the water lies at the pavement's edge: from, to, side
 def wet(m, sd): return any(a <= m <= b and s == sd for a, b, s in QUAYS)

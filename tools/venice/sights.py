@@ -299,3 +299,5 @@ def buchurch(far):      # Burano's church beside its tower: a plain rose front w
 # ---- the great sights stand in light at night: lamps at their feet (they go out with the city's: kit glow is the lamps')
 for _n, _k, _h in (('sa_salute', .46, 34), ('gi_chiesa', .42, 24), ('gi_campanile', .40, 40), ('sm_campanile', .40, 46), ('sm_basilica', .34, 18), ('sm_ducale', .20, 12), ('sm_arcade', .20, 10), ('sm_clock', .28, 16), ('sm_colonna', .34, 9), ('sm_colonna2', .34, 9), ('sm_sospiri', .26, 14), ('ar_gate', .24, 10), ('ri_ponte', .10, 12)):
     THINGS[_n] = (lambda f, k, h: lambda far: f(far).flood(k, h))(THINGS[_n], _k, _h)
+from .houses import REACH
+REACH.update({n: 620 for n in ('ve_h1', 've_h2', 've_h3', 've_h4', 've_h5', 've_h6')} | {'sm_arcade': 1300, 'sm_ducale': 2400, 'sm_basilica': 2800, 've_m1': 1200, 've_m2': 1200, 've_m3': 1200, 've_m4': 1200})      # (in full to a sixth of it)

@@ -7,6 +7,7 @@ from .plan import BR, END, QUAY, at, find, off, reach, way
 from .land import EDGE, GC, RIALTO
 TOP = QUAY + .27; W0 = .06      # the water
 PAINT = ['#2f7fc4', '#d8343a', '#f2b51e', '#2f9a5a', '#f07a24', '#f4efe2', '#19a7b0', '#7a2f5a']; POLES = ['#2f5fa8', '#b8322a', '#2f7a5a', '#c98a2f', '#7a3f8a']
+city_road = LineString(plan.L)
 bridged = lambda m, pad=0: any(abs(m - b['m']) < reach(b) + pad for b in BR)
 LANDS = land.unary_union([land.LAND, *land.MARSH]); floats = lambda p, r=1.6: not LANDS.intersects(Point(*p).buffer(r))
 
@@ -68,6 +69,17 @@ def stand(api):
     for m0, m1 in ((8322, 8352), (10640, 10668)):      # the landing between the vines and the bridge
         for i, m in enumerate(np.arange(m0, m1, 5.2)): bridged(m, -6) or beside(['st_oleander', 'st_pots', 'st_oleander', 'st_cafe', 'st_bench'][i % 5], m, 10.4 if i % 5 != 3 else 11.5, 'road', foot=True, paint='#f0e6d0' if i % 5 == 3 else None)
     beside('fi_lacemaker', 8566, 7.4, 'road', turn=-24, foot=True, scale=1.12); beside('st_pots', 8569, 8.1, 'road')
+    # ---- the open corners between houses: a well, oleanders, benches, tables, a lamp, wherever the rider can see one
+    from .city import G; from shapely.geometry import Polygon; seen = []
+    for m in np.arange(20, 15300, 8.5):
+        for sd in (-1, 1):
+            for d in (12.6, 19.5, 26.5):
+                p = off(m, sd * d); g = Point(*p).buffer(2.1)
+                if plan.L is None or not land.TOWNS.contains(g) or land.ISLA.difference(land.LANDING).intersects(g) or city_road.distance(g) < 7.6 or G.hit(g, .01) or any(math.dist(p, q) < 6.8 for q in seen): continue
+                if G.hit(LineString([tuple(off(m, sd * 6)), tuple(p)]).buffer(.2), .3): continue
+                k = R.choices(['st_oleander', 'st_bench', 'st_cafe', 'st_crates', 'la_lamp', 'st_pozzo', 'st_market', None], [5, 2, 3, 1.4, 2, 1, .8, 2])[0]; seen.append(p)
+                if k: beside(k, m, sd * d, 'road', turn=R.uniform(-20, 20), foot=True, paint=R.choice(['#f0e6d0', '#c9543a', '#2f7a7a', '#e2b04a']) if k in ('st_cafe', 'st_market') else None)
+    print('  corners dressed', len(seen))
     # ---- the lagoon: channel marks, huts on stilts with their nets, reeds and wading flamingos
     def lagoon(a, b, sd, d, k, step, **o):
         for m in np.arange(a, b, step):
@@ -141,7 +153,7 @@ def apply(S, api):
     def spot(x, y, a, c): q = scene_xz(x, y); return {'x': round(float(q[0]), 2), 'z': round(float(q[1]), 2), 'y': round(TOP - .06, 2), 'yaw': round(a, 2), 'clip': c}
     S['streetPeople']['here'] = [spot(*q) for q in H]
     from italy_scenes import race
-    C = [(4, 131, .8, 2, .9, 'Partenza'), (13740, 14021, .55, 2, .9, 'Fondamenta'), (15362, 15537, .9, 2, .97, 'Piazza San Marco')]
+    C = [(4, 131, .8, 2, .9, 'Partenza'), (13740, 14021, .55, 2, .9, 'Fondamenta'), (15362, 15537, .72, 2, .97, 'Piazza San Marco')]
     S['raceDay'] = {**race(END_ - 60, END_, [(m(a), min(END_, m(b)), p, r, c, n) for a, b, p, r, c, n in C], words=['LAGUNA', 'BURANO', 'SAN MARCO', 'VAI VAI', 'DUCA'], seed=1204, heli=False), 'barriers': [{'fromM': 0, 'toM': m(140)}, {'fromM': m(15350), 'toM': END_}], 'kmToGo': [10, 5, 3], 'paint': [], 'spray': False, 'ownLook': True, 'cheers': ['DAI DAI DAI', 'VAI!', 'FORZA!', 'ANDIAMO!']}
     # ---- birds: pigeons in the square, gulls on the causeway, flamingos that go up
     S['groundFlocks'] = [{'atM': m(15420), 'side': 'left', 'lat': 9, 'count': 60, 'spreadM': 10, 'riseM': 44, 'span': .72, 'body': '#8a90a0', 'back': '#6f7686', 'wing': '#a4aab8'}, {'atM': m(4075), 'side': 'left', 'lat': 15, 'count': 46, 'spreadM': 9, 'riseM': 40, 'span': .72}, {'atM': m(7735), 'side': 'right', 'lat': 24, 'count': 30, 'spreadM': 13, 'riseM': 62, 'span': 1.7}, {'atM': m(13900), 'side': 'left', 'lat': 6, 'count': 0, 'spreadM': 6}][:3]
