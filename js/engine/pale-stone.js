@@ -1,11 +1,12 @@
 // A mountain of broken white limestone, asked for in ENGINE_ROUTES (routes.js): ground: { pale: { floors: [[to height, '#colour'], …], islands, plainM (far below that height the land is a patchwork of fields) } }, with ground.scree (its colour) and ground.screeM (from, to: the heights it
 // begins between). Close by: chips, fists and slabs of it in one another; further off: long fall lines, paler tongues where it slid last, a few islands of thin turf low down. Steep cuts are the same
 // stone, laid bare. Below it the floor of each wood is its own: floors gives the litter's colour up to a height (dry leaves, needles, copper beech leaves), and the road's edge is that litter in place of grey gravel.
+// mown: [from, to] metres from the road's middle: a parkway's kept grass, green on both sides under the fallen leaves, giving way to the wood's floor between those two. Off unless given. [linncove, 24 Dec 2026]
 // A route that does not ask has the ground's and the road's shaders as before, to the letter. [ventoux treatment, 23 Dec 2026]
 import * as THREE from '../../vendor/three.js';
 import { Build, tuft, ss } from './plants.js';
 const MAX = 5;
-export const paleUniforms = (p) => { if (!p.pale) return {}; const f = (p.pale.floors || []).slice(0, MAX), last = f.at(-1) || [9000, p.soil]; while (f.length < MAX) f.push([9000, last[1]]); return { uFloorM: { value: f.map((q) => q[0]) }, uFloorC: { value: f.map((q) => new THREE.Color(q[1])) }, uPale: { value: p.pale.islands ?? .5 }, uPlain: { value: new THREE.Vector2(p.pale.plainM ? 1 : 0, p.pale.plainM || 0) } }; };
+export const paleUniforms = (p) => { if (!p.pale) return {}; const f = (p.pale.floors || []).slice(0, MAX), last = f.at(-1) || [9000, p.soil]; while (f.length < MAX) f.push([9000, last[1]]); return { uFloorM: { value: f.map((q) => q[0]) }, uFloorC: { value: f.map((q) => new THREE.Color(q[1])) }, uPale: { value: p.pale.islands ?? .5 }, uPlain: { value: new THREE.Vector2(p.pale.plainM ? 1 : 0, p.pale.plainM || 0) }, ...(p.pale.mown ? { uMown: { value: new THREE.Vector2(...p.pale.mown) } } : {}) }; };
 const PARS = /* glsl */`uniform float uFloorM[${MAX}]; uniform vec3 uFloorC[${MAX}]; uniform float uPale; uniform vec2 uPlain;
   float paleK(float h, vec4 nm, vec4 nz){ return smoothstep(uScree.x, uScree.y, h + (nm.g - .5) * 160. + (nz.g - .5) * 40.); }
   Surf floorS(vec2 p, float h, vec4 nm, vec4 nz){ float y = h + (nm.r - .5) * 46. + (nz.b - .5) * 22.; vec3 c = uFloorC[0]; for (int i = 1; i < ${MAX}; i++) c = mix(c, uFloorC[i], smoothstep(-14., 14., y - uFloorM[i - 1])); Surf q = tint(flatS(p, 1.15, 7.), 7., c * (.74 + .52 * nz.r) * (.84 + .32 * texture2D(uNoise, p / 4.7).g), .22); q.n.xy *= 1.2; return q; }
@@ -32,7 +33,10 @@ const VERGE = /* glsl */`
         Surf bk = tint(flatS(p, 2.4, 2.), 2., mix(cTurf, cDry, clamp(nb.r * 1.3 - .25 + (nm.r - .5) * .9 - (cG.g - .5) * .9, 0., 1.)), .55); bk.a *= (.72 + .55 * nG.r) * .92; float thin = smoothstep(.62, .30, uGreen + (nm.g - .5) * .9 + (nG.g - .5) * .5 + mead * .5 - cG.b * .4); Surf er = tint(flatS(p, 2.1, 7.), 7., cSoil * (.8 + .4 * nm.r), .7); bk = mixS(bk, er, smoothstep(.3, .7, thin + (er.h - bk.h) * .35)); bk = mixS(bk, floorS(p, vW.y, nm, nG), wk); bk.a *= 1. - .16 * smoothstep(.2, .5, cG.r) * smoothstep(3.6, 5.6, abs(d)); bk.n.xy *= .6;
         g = mixS(g, bk, (1. - pk) * off * smoothstep(3.10, 3.60, e + (nz.g - .5) * .7));
         g = mixS(g, rubbleS(p, cScree * .95, far), pk * off); }`;
-export const paleGround = (U) => (U.uPale ? { key: '-pale', pars: PARS, late: LATE, verge: VERGE } : { key: '', pars: '', late: '', verge: '' });
+/** The kept grass (mown): short, even, greener than the meadows, a little worn; the same sum on the road's edge and on the ground beside it. */
+const MOWN = /* glsl */`uniform vec2 uMown; Surf mownS(vec2 p, vec4 nm, vec4 nz){ Surf q = tint(flatS(p, 2.4, 2.), 2., mix(cTurf, cDry, .12 + .5 * smoothstep(.42, .66, nm.g * .6 + nz.r * .4)) * (.84 + .34 * nz.r), .45); q.n.xy *= .7; return q; }`;
+const M_LATE = LATE.replace('// the plain seen', '{ float mk = (1. - smoothstep(uMown.x, uMown.y, road + (nz.g - .5) * 2.6)) * (1. - built) * (1. - rock * .8) * (1. - scree); if (mk > .01) { Surf q = mownS(p, nm, nz); s = mixS(s, q, mk); n = normalize(mix(n, bend(nW, q.n), mk)); } }\n        // the plain seen'), M_VERGE = VERGE.replace('bk.a *= 1. - .16', 'bk = mixS(bk, mownS(p, nm, nG), 1.); bk.a *= 1. - .16');
+export const paleGround = (U) => (U.uPale ? U.uMown ? { key: '-pale-mown', pars: PARS + MOWN, late: M_LATE, verge: M_VERGE } : { key: '-pale', pars: PARS, late: LATE, verge: VERGE } : { key: '', pars: '', late: '', verge: '' });
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 /** A lump split off along its beds: a ball with flat sides cut into it, wider than high. */
@@ -51,7 +55,7 @@ export const MORE_PALE = {
     surface: `{ Surf q = flatS(vW.xz * 1.7 + vW.y, 1.9, 3.); alb = cScree * (.74 + .34 * vT.z) * (.86 + .28 * vI.y) * (.70 + .6 * q.h); alb = mix(alb, cScree * vec3(.80, .70, .56), smoothstep(.62, .85, vI.z) * .35); nW = normalize(nW + vec3(q.n.x, 0., q.n.y) * .45); rough = .92; ao = .30 + .70 * smoothstep(0., .7, vT.x); bfRock = .8; }` })),
   // each wood's own leaves on its floor and along the asphalt's edge
   litter: (x, r) => { const F = (x.place.pale?.floors || [[9000, x.place.soil]]).slice(0, MAX), n = Math.max(1, F.length - 1); return [{ name: 'litter', title: 'Engine fallen leaves', build: litter(r, 40, 1), far: { build: litter(r, 14, 1.9), from: 12 }, count: 9500, span: 50, seed: 66, wind: 0, road: 3.0,
-    where: (c) => { x.read(c); const y = c.h, i = F.findIndex((f) => y < f[0]); c.dry = (i < 0 ? n : i) / n; c.s = .7 + .6 * c.r; if (c.road < 6.6) c.h += .06; return ss(3.05, 3.5, c.road) * ss(.22, .5, c.wood) * (1 - c.built) * (c.hard ? 0 : 1) * (.35 + .65 * ss(.40, .55, c.nz[1])); },
+    where: (c) => { x.read(c); const y = c.h, i = F.findIndex((f) => y < f[0]); c.dry = (i < 0 ? n : i) / n; c.s = .7 + .6 * c.r; if (c.road < 6.6) c.h += .06; return (x.place.pale?.mown ? ss(.95, .55, c.sl) : 1) * ss(3.05, 3.5, c.road) * ss(.22, .5, c.wood) * (1 - c.built) * (c.hard ? 0 : 1) * (.35 + .65 * ss(.40, .55, c.nz[1])); },
     surface: `vec3 f = ${F.map((f) => x.C(f[1])).reduceRight((a, b, i) => (a ? `(vI.z < ${((i + .5) / n).toFixed(3)} ? ${b} : ${a})` : b), '')}; alb = f * mix(vec3(1.05), vec3(2.1, 1.75, 1.25), vT.z) * (.8 + .4 * vI.y); nW = normalize(mix(nW, vec3(0., 1., 0.), .4)); rough = .8; ao = .85; thru = alb * .25; bfGloss = .2;` }]; },
   // straw-coloured grass right up to the asphalt, thin in the woods and gone in the stone
   dryverge: (x, r) => [{ name: 'dryv', title: 'Engine verge grass', build: tuft(12, 2, .34, .017, r), far: { build: tuft(9, 1, .36, .030, r), from: 11 }, count: 30000, span: 62, seed: 65, wind: .38, road: 3.4, uniforms: x.uni, pars: x.pars,

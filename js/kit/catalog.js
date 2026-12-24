@@ -212,6 +212,10 @@ export const KIT_ITEMS = [
   { id: 'gloves-pretty', slot: 'gloves', name: "Pretty Rocks", how: 'Ride over Sable Pass and the Pretty Rocks bridge', unlock: [{ type: 'achievement', ids: ['denali-road'] }], color: '#c98a5a' },
   { id: 'jersey-boka', slot: 'jersey', name: "Boka", how: 'Finish in Njeguši', unlock: [{ type: 'achievement', ids: ['kotor-stage'] }], a: '#1f4f7a', b: '#f2e8d4', p: '#b8482e', pattern: 'sash' },
   { id: 'socks-serpentine', slot: 'socks', name: "Serpentine", how: 'Climb the twenty-five hairpins from Kotor', unlock: [{ type: 'achievement', ids: ['kotor-climb'] }], color: '#1f4f7a' },
+  // [linncove, 24 Dec 2026]
+  { id: 'jersey-peakweek', slot: 'jersey', name: 'Peak week', how: 'Finish past the Linn Cove Viaduct', unlock: [{ type: 'achievement', ids: ['linncove-stage'] }], a: '#c4542a', b: '#e8b23a', p: '#6f7f8f', pattern: 'fade' },
+  { id: 'gloves-splitrail', slot: 'gloves', name: 'Split rail', how: 'Ride past the manor, Price Lake and Rough Ridge to the viaduct', unlock: [{ type: 'achievement', ids: ['linncove-parkway'] }], color: '#a8916f' },
+  { id: 'glasses-valleyfog', slot: 'glasses', name: 'Valley fog', how: 'Climb from Price Lake to the shoulder of Grandfather Mountain', unlock: [{ type: 'achievement', ids: ['linncove-climb'] }], color: '#f0c890' },
   { id: 'jersey-sailcloth', slot: 'jersey', name: "Sailcloth", how: 'Finish on Bacon Hill', unlock: [{ type: 'achievement', ids: ['skaneateles-stage'] }], a: '#f2efe6', b: '#1f4f8a', p: '#c8322a', pattern: 'sash' },
   { id: 'socks-chicory', slot: 'socks', name: "Chicory", how: 'Climb Nunnery Road on Skaneateles Lake', unlock: [{ type: 'achievement', ids: ['skaneateles-climb'] }], color: '#5f7fd0' },
   { id: 'jersey-towpath', slot: 'jersey', name: "Towpath", how: 'Finish on the hilltop in Camillus Forest', unlock: [{ type: 'achievement', ids: ['eriecanal-stage'] }], a: '#c8642a', b: '#2f4a3a', p: '#e8b84a', pattern: 'sash' },
