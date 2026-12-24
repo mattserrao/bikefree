@@ -4149,12 +4149,20 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.79.0 — Athens, the Pittsburgh treatment (branch `treat-athens-test`, 24 Dec)
+## v1.80.0 — Athens, the Pittsburgh treatment (branch `treat-athens-test`, 24 Dec)
 - [x] Marathon to Athens in one ride from a clear afternoon to the blue hour: the sun down behind the avenues, floodlights on the Acropolis, torches on the last street, fireworks when a race is finished
 - [x] The Acropolis and Lycabettus larger and in the clear; an avenue of two carriageways with a planted strip and standing traffic (km 31–38.5); pavements, garden walls and gates before every village house
 - [x] Own things: Greek blocks of flats and boards (`toolbox/city/kinds-greece.js`), a bay at the sea road, a dig and a wine-grower at Pikermi, an open-air cinema, the stadium with a seated crowd (`tools/athens/`, `models/athens/`)
 - [x] Toolbox: `cityBlocks.leave` and `far.tileM`, `raceDay.crowd[].yAbs`, the clipped street tree `neratzi`. Draws 202 to 174, triangles 1.6 to 1.3 M on average
 - [ ] Ride it on the Mac and a phone: frame rate, motion; km 26.9 and 41.6 are a little over the drawing limit; phones have no evening light
+
+## v1.79.0 — Lavaux, the Pittsburgh treatment (branch `treat-lavaux-test`, 24 Dec)
+The owner's choices: gold to sunset, sights larger and closer, two dense centres, fireworks at the finish. Built by `tools/lavaux/` (called at the end of `lavaux()` in `tools/alps_scenes.py`).
+- **Towns:** Montreux and Vevey as streets with quays, La Tour-de-Peilz, Cully, Lutry, Saint-Saphorin and Ouchy; 14 clean house models (`models/town/town-lm.json`); villas between them, each stretch with its own trees, garden edge and sight.
+- **Sights:** a new, larger Chillon at the start; terraces a third taller, painted at any distance, with rows of vines beside the road; Glérolles; Ouchy's castle on an island, with fireworks mirrored in the lake.
+- **Small finds:** paddle steamer, merry-go-rounds, rack trains, wine tables, great barrels.
+- **Toolbox, off unless a scene asks:** `vineTerraces` (`js/engine/vine-terraces.js`, `materials/vine-slopes.js` for phones), `cityBlocks` kinds `ch-*` (`city/kinds-leman.js`), `fireworks` keys `salvo`, `sparkK`, `waterM`, `oldTown.stretches[].kerb: false` around lone houses.
+- Review agent 19/30 before its fixes; self-scored 28/30 after them and one more round.
 
 ## v1.78.0 — Lofoten, the Pittsburgh treatment (branch `treat-lofoten-test`, 24 Dec)
 

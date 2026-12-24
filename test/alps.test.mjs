@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PACK_META } from '../js/world/toolbox/packs/meta.js';
 import { STYLE_PRESETS } from '../js/world/toolbox/structures/buildings/presets.js';
+import { KINDS } from '../js/world/toolbox/city/city-blocks.js';
 import { KIT_ITEMS } from '../js/kit/catalog.js';
 import { TOURS } from '../js/race/tours.js';
 import { countryOf } from '../js/app/place-map.js';
@@ -19,7 +20,8 @@ test('every planted species, building style and placed model exists', () => {
   for (const id of IDS) {
     const s = read(`routes/scenes/${id}.json`), z = s.vegetation.zones, models = new Set(s.kits.flatMap((k) => Object.keys(read(k.file || k).assets)));
     for (const m of [...z.bands.flatMap((b) => [b.mix, b.sunny, b.shady, b.wet]), z.town, z.broadleaf, z.conifer].filter(Boolean)) for (const k of Object.keys(m)) assert.ok(known.has(k), `${id}: ${k}`);
-    for (const st of s.buildingKit.styles) assert.ok(STYLE_PRESETS[st.preset], `${id}: ${st.preset}`);
+    for (const st of s.buildingKit?.styles || []) assert.ok(STYLE_PRESETS[st.preset], `${id}: ${st.preset}`);
+    for (const z of s.cityBlocks?.zones || []) assert.ok(KINDS[z.kind], `${id}: ${z.kind}`); assert.ok(s.buildingKit || s.cityBlocks, `${id}: its houses`);
     for (const p of s.place) assert.ok(models.has(p.asset), `${id}: ${p.asset}`);
   }
 });
