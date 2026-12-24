@@ -36,4 +36,4 @@ def settle(p, level, W=[]):
     r = SMALL[p['asset']] * p.get('scale', 1); least = min(p['lateralM'], 7.2 + r * .5) if p['asset'][:2] == 'ha' and p['asset'][3:6] != 'sil' else 6.9 + r * .7
     best = min((level(p['atM'] + a, p['side'], p['lateralM'] + o, r) + .003 * abs(a) + (9 if turn(p['atM'] + a) > 38 else 0) + .03 * abs(o), p['atM'] + a, p['lateralM'] + o) for a in (0, 4, -4, 9, -9, 15, -15, 24, -24, 36, -36) for o in (0, 1.5, 3, 5, -1.5, -3) if p['lateralM'] + o >= least) if p['lateralM'] + 5 >= least else None
     if best is None or best[0] > (.42 if r < 1.7 else .5 + .22 * r): return False
-    p['atM'], p['lateralM'] = round(best[1], 1), round(best[2], 1); return True
+    p['atM'], p['lateralM'] = round(best[1], 1), round(best[2], 1); p.update({'y': -round(min(.3, best[0] * .6), 2)} if 'silver' in p['asset'] or p['asset'] == 'hk_bloom' else {}); return True      # (plants sit a hand deep in the cinder, their low side too)
