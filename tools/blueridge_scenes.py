@@ -38,7 +38,7 @@ def linncove():
     S['bridges'] = [{'fromM': a, 'toM': b} for a, b in LC.BRIDGES]; S['bridgeColors'] = {'structure': '#a9a59c', 'rail': '#a39d92'}
     S['buildingKit'] = kit([{'preset': 'northeast'}]); S['homes'] = {'set': 'northeast', 'map': True, 'seed': 41}; S['frontRow'] = {'sets': []}
     S['paving'] = []; S['lookouts'] = []; S['viewLanes'] = []; S['treeRows'] = []; S['boards'] = []
-    S['raceDay'] = BR.race(FIN, END, [(0, 122, .5, 2, .88, 'Thunder Hill'), (FIN - 74, END, 1.2, 3, .97, 'Finish')], ['LINN COVE'], 40101)
+    S['raceDay'] = BR.race(FIN, END, [(0, 122, .5, 2, .88, 'Thunder Hill'), (FIN - 74, END, 1.1, 2, .97, 'Finish')], ['LINN COVE'], 40101)
     S['noGantryM'] = [5670]      # the manor stands behind it
     S['preview'] = {'positionM': LC.LINN[0] + 40, 'camera': 'chase'}
     return LC.dress(S, dict(put=put, R=R, END=END, FIN=FIN, BR=BR))

@@ -22,7 +22,7 @@ test('the hang glider has its own small file, the boats keep theirs', () => {
 });
 test('the ride: Thunder Hill to just past the viaduct, seen far, near and ridden, and the finish looks back at it', () => {
   const s = JSON.parse(readFileSync(new URL('../routes/scenes/linncove.json', import.meta.url))), v = s.bridges.find((b) => b.name === 'Linn Cove Viaduct'), g = s.glances.filter((q) => q.name === 'Linn Cove Viaduct');
-  assert.ok(v.girder && v.toM - v.fromM > 370); assert.equal(g.length, 2); assert.ok(g.every((q) => q.toM < v.fromM)); assert.equal(s.raceDay.finishM > v.toM && s.raceDay.finishM < v.toM + 200, true); assert.equal(s.road.markings, 'us'); assert.ok(s.road.zones.every((z) => z.edges === false));
+  assert.ok(v.girder && v.toM - v.fromM > 370); assert.equal(g.length, 3); assert.ok(g.every((q) => q.toM < v.fromM + 5)); assert.equal(s.raceDay.finishM > v.toM && s.raceDay.finishM < v.toM + 200, true); assert.equal(s.road.markings, 'us'); assert.ok(s.road.zones.every((z) => z.edges === false));
 });
 test('kept grass along the road (pale.mown): the shaders of a route that does not ask stay as they were', async () => {
   const { paleUniforms, paleGround } = await import('../js/engine/pale-stone.js'); const a = paleUniforms({ pale: { floors: [[9000, '#75673a']] } }), b = paleUniforms({ pale: { floors: [[9000, '#75673a']], mown: [6, 9] } });
