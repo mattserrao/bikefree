@@ -3959,6 +3959,68 @@
    ]
   },
   {
+   "id": "chalten",
+   "name": "Fitz Roy",
+   "place": "Santa Cruz, Argentina",
+   "kits": [
+    "models/austral/chalten.json",
+    "models/chalten/chalten.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 95,
+    "landmarks": 49,
+    "textured": 75,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 60,
+   "km": 23.1,
+   "full": 0.8185745140388769,
+   "longest": 850.0,
+   "fresh": 0.6565874730021598,
+   "stale": 1800.0,
+   "landmarks": 3.892192277858708,
+   "landmarkGap": 7450.0,
+   "buildings": 157,
+   "textured": 0.7495213799328592,
+   "looks": 23,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [
+    [
+     15500.0,
+     850.0
+    ]
+   ],
+   "staleAt": [
+    [
+     13450.0,
+     1800.0
+    ],
+    [
+     18100.0,
+     900.0
+    ],
+    [
+     4300.0,
+     800.0
+    ]
+   ],
+   "landmarkAt": [
+    1150.0,
+    6350.0,
+    6700.0,
+    8600.0,
+    10000.0,
+    11200.0,
+    19000.0,
+    22300.0,
+    22650.0
+   ]
+  },
+  {
    "id": "deathroad",
    "name": "Death Road",
    "place": "Yolosa, La Paz, Bolivia",
@@ -4339,55 +4401,6 @@
     0.0,
     6850.0,
     10800.0
-   ]
-  },
-  {
-   "id": "chalten",
-   "name": "Fitz Roy",
-   "place": "Santa Cruz, Argentina",
-   "kits": [
-    "models/austral/chalten.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 100,
-    "landmarks": 32,
-    "textured": 100,
-    "looks": 100,
-    "life": 0,
-    "moving": 0
-   },
-   "data": 62,
-   "km": 23.1,
-   "full": 1.0,
-   "longest": 0,
-   "fresh": 0.7775377969762419,
-   "stale": 1200.0,
-   "landmarks": 2.5947948519058057,
-   "landmarkGap": 8100.0,
-   "buildings": 187,
-   "textured": 1.0,
-   "looks": 18,
-   "life": 0.0,
-   "moving": 0.0,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     8650.0,
-     1200.0
-    ],
-    [
-     13350.0,
-     1150.0
-    ]
-   ],
-   "landmarkAt": [
-    3650.0,
-    12050.0,
-    16500.0,
-    20600.0,
-    22300.0,
-    22650.0
    ]
   },
   {
