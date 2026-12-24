@@ -113,7 +113,7 @@ export class MountainRoad {
     // [ascenso polish, 12 Dec] style "concrete": the low cast kerb-wall (bordillo / cuneta) of a Colombian mountain road —
     // continuous, plain grey; where "cut": along the cut bank on the uphill side (riseM: the bank's rise 8 m out), not
     // the drop
-    // [atlantic treatment] "joined": true: every length of rail as long as its place, so they meet at the posts (without it they are cut long and short, with gaps)
+    // [atlantic treatment] "joined": true: every length of rail as long as its place, so they meet at the posts (without it they are cut long and short, with gaps); under a low sun an unbroken rail would lay a 2 m band of shade down the lane, so only its posts cast one
     // style "wbeam": galvanised W-beam guardrail on its posts, on the drop (the defensa metálica of every Colombian
     // mountain road)
     const wbeam = c.style === 'wbeam';
@@ -168,20 +168,21 @@ export class MountainRoad {
       : concrete ? new THREE.MeshStandardMaterial({ color: c.color || '#b3afa6', roughness: .95 })
       : makeMasonryMaterial({ stones: c.stones || c.stones || STONEWORK, mortar: c.mortar || '#6f6a62', courseM: .27 });
     // one mesh per ~1.5 km of road, so the walls out of view are culled (a call or two per visible stretch)
+    const footBox = new THREE.BoxGeometry(1, 1, 1).translate(0, .5, .5);
     const build = (geometry, list, tint, name) => {
       const chunks = new Map(), col = new THREE.Color(), p3 = V(0, 0, 0);
       list.forEach((mm, i) => { p3.setFromMatrixPosition(mm); const k = `${Math.floor(p3.x / 1500)},${Math.floor(p3.z / 1500)}`; (chunks.get(k) || chunks.set(k, []).get(k)).push(i); });
       for (const ids of chunks.values()) {
         const mesh = new THREE.InstancedMesh(geometry, material, ids.length);
         ids.forEach((i, j) => { mesh.setMatrixAt(j, list[i]); mesh.setColorAt(j, col.setScalar(tint[i])); });
-        mesh.instanceMatrix.needsUpdate = true; mesh.castShadow = mesh.receiveShadow = true; mesh.name = name;
+        mesh.instanceMatrix.needsUpdate = true; mesh.castShadow = !(mesh.userData.noShadow = !!c.joined && geometry !== footBox); mesh.receiveShadow = true; mesh.name = name;
         mesh.computeBoundingSphere(); this.group.add(mesh);
         (this.wallChunks ||= []).push(mesh);
       }
       this.disposables.push(geometry);
     };
     build(wbeam ? wBeamGeometry() : concrete ? new THREE.BoxGeometry(1, 1, 1).translate(0, .5, .5) : makeParapetGeometry(), walls, tints, wbeam ? 'W-beam guardrail' : concrete ? 'Concrete kerb walls' : 'Stone guardwalls');
-    if (feet.length) build(new THREE.BoxGeometry(1, 1, 1).translate(0, .5, .5), feet, footTints, wbeam ? 'W-beam guardrail posts' : 'Guardwall footings');
+    if (feet.length) build(footBox, feet, footTints, wbeam ? 'W-beam guardrail posts' : 'Guardwall footings');
     this.disposables.push(material);
     this.guardwallCount = (this.guardwallCount || 0) + walls.length;
   }
