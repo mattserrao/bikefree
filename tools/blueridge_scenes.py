@@ -10,7 +10,7 @@ GROUND = {'grass': '#8a9a4c', 'meadow': '#b09a55', 'rock': '#8d8a83', 'cliff': '
           'shrub': '#5a6a3c', 'hay': '#bfa860', 'farmland': '#96a052', 'village': '#a39c88', 'farTint': '#8fa3c8', 'farTintAmount': .42, 'turfNeutral': .3}
 TREES = {'elm0': 'pelm', 'elm1': 'pelm', 'redoak0': 'predoak', 'redoak1': 'predoak', 'sugar0': 'psugar', 'sugar1': 'psugar', 'scarlet0': 'pscarlet', 'scarlet1': 'pscarlet', 'tupelo0': 'ptupelo', 'ginkgo0': 'pginkgo', 'late0': 'plate', 'late1': 'plate',
          'plane0': 'pplane', 'plane1': 'pplane', 'pinoak0': 'ppinoak', 'pinoak1': 'ppinoak', 'ahemlock0': 'hemlock', 'ahemlock1': 'hemlock', 'aredbud0': 'pscarlet', 'aredbud1': 'plate', 'awalnut0': 'plate', 'awalnut1': 'pscarlet', 'tulip0': 'pelm'}
-BR = Region('parkland', board='us', packs=('appalachia',), cars=('it_utilitaria',), trees=TREES,
+BR = Region('parkland', board='us', packs=('appalachia',), cars=('vx_suv', 'vx_pickup', 'vx_sedan', 'vx_hatch', 'vx_suv'), trees=TREES,
     words=['GO GO GO!', 'YOU GOT THIS', 'DIG DEEP', 'ALLEZ!', 'LET’S GO', 'GRANDFATHER ♥'], shirts=['#b22234', '#3c3b6e', '#f2efe6', '#e0a03a'], flags=[['us']],
     crowns={'elm': [5.4, 13], 'redoak': [7.2, 6], 'sugar': [6.0, 5], 'scarlet': [4.7, 4], 'tupelo': [3.2, 2], 'ginkgo': [2.7, 3], 'late': [7, 6], 'plane': [3.6, 3], 'pinoak': [4.2, 2.4], 'ahemlock': [4, 2]},
     roles={'snag': ['ginkgo0', 'redoak0'], 'regrowth': ['scarlet0', 'sugar0'], 'fireweed': 'goldenrodA', 'log': ['schist0', 'schist0'], 'stump': 'schist0', 'moss': 'parklawn', 'branch': 'leaffall', 'stone': 'cobblestone', 'creekShrub': 'spicebush', 'dryShrub': 'laurel',
@@ -32,13 +32,14 @@ def linncove():
     BR.plant(S, [{'maxM': 1120, 'mix': {'elm': .28, 'sugar': .26, 'redoak': .18, 'late': .10, 'scarlet': .08, 'ahemlock': .10}}, {'maxM': 1245, 'mix': {'sugar': .30, 'late': .16, 'elm': .14, 'scarlet': .14, 'redoak': .15, 'ahemlock': .11}},
                  {'mix': {'pinoak': .36, 'tupelo': .20, 'ginkgo': .16, 'plane': .18, 'ahemlock': .10}}], {'sugar': .5, 'redoak': .3, 'scarlet': .2}, {'sugar': .3, 'elm': .25, 'redoak': .25, 'scarlet': .2}, {'ahemlock': 1}, forestDensity=.8)
     S['vegetation']['zones'].update(broadleafMaxM=0, maxSlope=.8)
-    S['road'] = {'markings': 'us', 'surface': 'worn', 'zones': [{'fromM': 0, 'toM': END, 'surface': 'worn', 'tone': 1.02, 'warm': .02, 'pavedM': 6.4, 'edges': False, 'centre': 1, 'patches': .08}]}
+    S['road'] = {'markings': 'us', 'surface': 'worn', 'zones': [{'fromM': 0, 'toM': END, 'surface': 'worn', 'tone': 1.02, 'warm': .02, 'pavedM': 6.4, 'edges': False, 'centre': 1, 'patches': .08}] + [{'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.08, 'warm': .02, 'pavedM': 8.6, 'edges': False, 'centre': 1, 'patches': 0} for a, b in LC.BRIDGES if a > 20000]}
     S['verge']['markers'] = {'units': 'mi', 'climbs': [{'name': 'Grandfather Mountain', 'fromM': 9600, 'toM': 19100}]}
     S['mountainRoad'] = {'tunnels': [], 'waterfalls': [], 'guardwalls': []}; S['switchbacks'] = False
     S['bridges'] = [{'fromM': a, 'toM': b} for a, b in LC.BRIDGES]; S['bridgeColors'] = {'structure': '#a9a59c', 'rail': '#a39d92'}
     S['buildingKit'] = kit([{'preset': 'northeast'}]); S['homes'] = {'set': 'northeast', 'map': True, 'seed': 41}; S['frontRow'] = {'sets': []}
     S['paving'] = []; S['lookouts'] = []; S['viewLanes'] = []; S['treeRows'] = []; S['boards'] = []
     S['raceDay'] = BR.race(FIN, END, [(0, 122, .5, 2, .88, 'Thunder Hill'), (FIN - 74, END, 1.2, 3, .97, 'Finish')], ['LINN COVE'], 40101)
+    S['noGantryM'] = [5670]      # the manor stands behind it
     S['preview'] = {'positionM': LC.LINN[0] + 40, 'camera': 'chase'}
     return LC.dress(S, dict(put=put, R=R, END=END, FIN=FIN, BR=BR))
 

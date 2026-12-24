@@ -9,6 +9,16 @@ def loose(a, b, lo, hi, every, sp, gap=.1, sides=None, **o): return {'fromM': a,
 def lane(a, b, w): return {'fromM': a, 'toM': b, 'widthM': w}
 
 
+def clear(rows, pads):      # no bushes on an overlook's paving, nor in front of its view
+    out = []
+    for r in rows:
+        parts = [(r['fromM'], r['toM'])]
+        if r.get('sides') != 'right' and r['lateralM'] < 12 and r.get('latToM', 0) <= 20:
+            for a, b in pads: parts = [q for u, v in parts for q in ((u, min(v, a)), (max(u, b), v)) if q[1] - q[0] > 6]
+        out += [{**r, 'fromM': u, 'toM': v} for u, v in parts]
+    return out
+
+
 def apply(S, api):
     END = api['END']; V = S['vegetation']; Z = V['zones']
     V['forestDensity'] = .62; S['treeTileM'] = 900
@@ -23,7 +33,7 @@ def apply(S, api):
     S['treeRows'] = [
         loose(700, 1150, 9, 22, 20, OAK, .15), loose(1700, 2330, 8.5, 22, 17, OAK + MAPLE, .12),
         loose(2480, 4200, 8.6, 20, 17, MAPLE, .12), loose(2480, 4200, 8, 11, 60, DOGWOOD, .2),
-        loose(4250, 4400, 9, 20, 16, MAPLE, .1), loose(4420, 4900, 26, 60, 60, OAK, .2, 'left', scale=1.1), loose(5060, 5195, 14, 26, 40, MAPLE + OAK, .1, 'right'), loose(5700, 6050, 11, 24, 46, MAPLE + OAK, .2, 'right'),
+        loose(4250, 4400, 9, 20, 16, MAPLE, .1), loose(4420, 4900, 26, 60, 60, OAK, .2, 'left', scale=1.1), loose(4540, 5040, 13, 44, 34, MAPLE + OAK, .1, 'right'), loose(5060, 5195, 14, 26, 40, MAPLE + OAK, .1, 'right'), loose(1160, 1700, 14, 40, 60, OAK, .1, 'right'), loose(5700, 6050, 11, 24, 46, MAPLE + OAK, .2, 'right'),
         *[{'fromM': 5278, 'toM': 5660, 'lateralM': l, 'everyM': 9.5, 'species': list(APPLE), 'gap': .06, 'sides': 'right', 'scale': 1.0} for l in (15, 24, 33)],      # the orchard
         loose(6120, 6560, 9, 20, 20, MAPLE, .15), loose(6560, 7880, 8.0, 21, 12, BEECH, .1),                                            # a beech hall
         loose(8080, 8500, 8.4, 20, 16, TULIP + RED, .12), loose(8830, 9850, 8.4, 20, 16, TULIP + RED, .12), loose(8500, 8820, 9, 20, 16, RED, .12, 'right'),
@@ -34,4 +44,6 @@ def apply(S, api):
         loose(16430, 19280, 6.4, 9.5, 21, RHODO, .2, 'right'),
         loose(19300, 21000, 6.2, 12, 9, HEATH, .15), loose(21780, 22840, 6.2, 12, 9, HEATH, .15), loose(21000, 21780, 11, 17, 12, HEATH, .2, 'left', scale=.8), loose(19300, 20960, 7.5, 17, 24, RIDGE, .2, 'right'), loose(21820, 22840, 7.5, 17, 24, RIDGE, .2, 'right'), loose(19880, 20400, 8, 18, 22, RIDGE, .2, 'left'), loose(19300, 20960, 8, 20, 62, ('ahemlock1',), .2, 'right', scale=.62), loose(21820, 22840, 8, 20, 62, ('ahemlock1',), .2, 'right', scale=.62),
         loose(23330, END, 6.4, 11, 11, HEATH, .2), loose(23300, END, 14, 60, 9, RIDGE + HEATH, .1, 'right', scale=.9)]
+    from . import CONE, BOATS, GREEN, PILOT, WILSON, BOULDER, CREEK, YONA
+    S['treeRows'] = clear(S['treeRows'], [(m - w, m + w) for m, w in ((250, 36), (CONE, 30), (BOATS + 40, 24), (GREEN, 32), (PILOT, 25), (WILSON, 30), (BOULDER, 24), (CREEK[0] - 40, 20), (YONA, 27))])
     S['petals'] = {'zones': [{'fromM': 700, 'toM': 4300, 'k': .3}, {'fromM': 6400, 'toM': 9700, 'k': .4}, {'fromM': 11100, 'toM': 13000, 'k': .15}, {'fromM': 13000, 'toM': 15700, 'k': .8}, {'fromM': 15700, 'toM': 19200, 'k': .4}, {'fromM': 22850, 'toM': 23330, 'k': .55}], 'colors': ['#d9a22b', '#c4662a', '#e2b440', '#a8372a'], 'count': 260}

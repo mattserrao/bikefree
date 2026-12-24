@@ -122,6 +122,34 @@ def cabin(far):      # front −z: squared logs with pale chinking, a shake roof
     return m
 
 
+def barn(far):      # front −z (its gable): red boards on a stone foot, a gambrel roof, big white-crossed doors, a hay door above, a silo at the back
+    m = M(9); W, D, H = 10.4, 15.6, 4.6; red, dk, roof, roofd = '#a23a2c', '#7c2a21', '#6f7472', '#565b5a'
+    m.box(0, -2.2, 0, W + .3, 3.0, D + .3, STONE); m.box(0, .8, 0, W, H - .8, D, red); P = [(W / 2, H), (W / 2 - 1.9, H + 3.5), (0, H + 5.1)]
+    for sd in (-1, 1):      # the gable ends, five-sided
+        z = sd * D / 2; V = [(-P[0][0], P[0][1], z), (-P[1][0], P[1][1], z), (0, P[2][1], z), (P[1][0], P[1][1], z), (P[0][0], P[0][1], z)]
+        for a, b, c in ((0, 1, 3), (0, 3, 4), (1, 2, 3)): m.add([V[a], V[b], V[c]], [(0, 0, sd)] * 3, rgb(red), [0, 1, 2, 0, 2, 1])
+    if far == 0:
+        for k in range(1, 26):
+            x = -W / 2 + W * k / 26; [m.box(x, .8, sd * (D / 2 + .01), .05, H - .8 + min(P[2][1] - H, (W / 2 - abs(x)) * 1.84 if abs(x) > P[1][0] else 3.5 + (P[1][0] - abs(x)) * .48), .03, dk) for sd in (-1, 1)]
+        for k in range(1, 40): z = -D / 2 + D * k / 40; [m.box(sx * (W / 2 + .01), .8, z, .03, H - .8, .05, dk) for sx in (-1, 1)]
+    o, e = .55, .35
+    for sx in (-1, 1):
+        a, b = (-D / 2 - o, D / 2 + o) if sx > 0 else (D / 2 + o, -D / 2 - o)
+        slope(m, (sx * (P[0][0] + e), P[0][1] - .55, a), (sx * (P[0][0] + e), P[0][1] - .55, b), (sx * P[1][0], P[1][1] + .1, b), (sx * P[1][0], P[1][1] + .1, a), roof, roofd, far, 6); slope(m, (sx * P[1][0], P[1][1] + .1, a), (sx * P[1][0], P[1][1] + .1, b), (0, P[2][1] + .15, b), (0, P[2][1] + .15, a), roof, roofd, far, 5)
+    z = -D / 2 - .06
+    for sx in (-1, 1): m.box(sx * W / 2, .8, -D / 2, .30, H - .8, .30, WHITE); m.box(sx * W / 2, .8, D / 2, .30, H - .8, .30, WHITE)
+    for x0, x1, y0, y1 in ((-1.9, -.05, .1, 3.5), (.05, 1.9, .1, 3.5), (-.95, .95, 5.3, 7.2)):      # doors: frame and cross
+        m.box((x0 + x1) / 2, y0, z, x1 - x0, y1 - y0, .10, dk)
+        for y in (y0, y1 - .16): m.box((x0 + x1) / 2, y, z - .06, x1 - x0, .16, .08, WHITE)
+        for x in (x0 + .08, x1 - .08): m.box(x, y0, z - .06, .16, y1 - y0, .08, WHITE)
+        for a, b in (((x0, y0), (x1, y1)), ((x0, y1), (x1, y0))): m.rod((a[0], a[1], z - .08), (b[0], b[1], z - .08), .075, .075, 4, WHITE)
+    for x in (-3.6, 3.6): window(m, x, 1.7, -D / 2 - .02, .9, 1.1, far)
+    for sx in (-1, 1):
+        for q in (-5, -1.7, 1.7, 5): window(m, sx * (W / 2 + .02), 2.0, q, .8, .9, far, sx, 1)
+    n = (20, 12, 8)[far]; m.rod((W / 2 + 2.6, -1.5, D / 2 - 2.6), (W / 2 + 2.6, 10.6, D / 2 - 2.6), 2.1, 2.1, n, '#b9b5aa'); m.rod((W / 2 + 2.6, 10.6, D / 2 - 2.6), (W / 2 + 2.6, 12.4, D / 2 - 2.6), 2.2, .3, n, '#8c9496')
+    return m
+
+
 def worm(far, L=7.2):      # split rails laid zigzag, no post, no nail; along x, two panels, its ends meet the next
     m = M(2); r = random_(3); s = (5, 4, 3)[far]; n = (6, 5, 3)[far]
     for p in range(2):
@@ -253,7 +281,7 @@ def hangglider(far):      # life.movers: a wide bent wing in red, white and gold
     s = (10, 7, 5)[far]; m.rod((0, -1.02, -.45), (0, -1.0, 1.15), .19, .12, s, '#2f5a8c'); m.ball(0, -1.0, -.66, .15, '#f2ede0', s); [m.rod((sd * .17, -1.0, -.38), (sd * .3, -1.33, -.36), .055, .045, 5, '#2f5a8c') for sd in (-1, 1)]; return m
 
 
-KIT = {'lc_manor': manor, 'lc_cabin': cabin, 'lc_worm': worm, 'lc_pastrail': pastrail, 'lc_boardwalk': boardwalk, 'lc_wornrocka': boulder(0), 'lc_wornrockb': boulder(1), 'lc_wornrockc': boulder(2), 'lc_canoe': canoe(True), 'lc_canoeb': canoe(False), 'lc_dock': dock, 'lc_beartree': beartree, 'lc_baskets': baskets}
+KIT = {'lc_manor': manor, 'lc_cabin': cabin, 'lc_barn': barn, 'lc_worm': worm, 'lc_pastrail': pastrail, 'lc_boardwalk': boardwalk, 'lc_wornrocka': boulder(0), 'lc_wornrockb': boulder(1), 'lc_wornrockc': boulder(2), 'lc_canoe': canoe(True), 'lc_canoeb': canoe(False), 'lc_dock': dock, 'lc_beartree': beartree, 'lc_baskets': baskets}
 
 
 def write(path, kit, note):
