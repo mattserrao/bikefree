@@ -7,7 +7,15 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from lavaux import QUAYS, VINES, way
 from lavaux.towns import CLOSED
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); F = os.path.join(ROOT, 'routes/scenes/lavaux-places.bin.gz')
+sys.path.insert(0, os.path.join(ROOT, 'tools/citylib'))
+from grid_edit import Grid
+G = Grid(os.path.join(ROOT, 'routes/scenes/lavaux-terrain.grid.bin.gz')); IDX = {b: k for k, b in enumerate(G.H['fine']['blocks'])}
 inside = lambda m, L, pad=0: any(a - pad < m < b + pad for a, b, *_ in L)
+
+
+
+def dry(la, lo):      # the ground's height there
+    H = G.H; F = H['fine']; J = round((H['north'] - la) / (H['north'] - H['south']) * (F['ny'] - 1)); I = round((lo - H['west']) / (H['east'] - H['west']) * (F['nx'] - 1)); k = IDX.get(J // 64 * F['bnx'] + I // 64); return 999 if k is None or not (0 <= I < F['nx'] and 0 <= J < F['ny']) else G.fine[k][J % 64, I % 64]
 
 
 def main():
@@ -21,6 +29,7 @@ def main():
         elif sd < 0 and inside(s, VINES) and big > 26: go = 'block by the lake'
         elif d < 46 and not inside(s, CLOSED): go = 'beside the road: our own houses stand there (towns.py)'
         elif d < 110 and (turns > 16 or big > 48 or area > 900): go = 'odd or broad'
+        if not go and dry(b[0], b[1]) < 371.6: go = 'in the lake'
         if go: why[go] = why.get(go, 0) + 1
         else: out.append(b)
     if len(out) == len(B): print('nothing to take out'); return

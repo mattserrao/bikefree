@@ -46,7 +46,7 @@ def apply(S, api):
     END = api['END']; closed = [(a, min(b, END), names, {'sides': list(sides), 'walkM': w, 'pave': False}) for a, b, sides, names, w in CLOSED]
     old_town(S, closed, region='it', kit='lm', walls=WALLS, trims=TRIMS, wear=.02, under={'color': '#e6dcc8', 'surface': 0}, seed=12, sun=(0, 0), baked='', colours={}, light=False, strings=False, tone=1.1, lines=True, busy=[], thinShadow=True, reachM=900, weeds=False, bounce=.3)
     S['oldTown']['strings'] = [[2230, 2750, 30], [9020, 9860, 28], [14070, 14180, 24], [19800, 20200, 26], [23680, 24160, 26]]
-    S['oldTown']['stretches'] += [{'fromM': a, 'toM': b, 'roadM': 3.5, 'walkM': round(f - 3.5, 1), 'slabs': False, 'pave': False, 'sides': [sd], 'houses': [n], 'clearM': 9} for a, b, sd, n, f in villas()]
+    S['oldTown']['stretches'] += [{'fromM': a, 'toM': b, 'roadM': 3.5, 'walkM': round(f - 3.5, 1), 'slabs': False, 'pave': False, 'sides': [sd], 'houses': [n], 'clearM': 9, **({} if any(p - 4 < a < q + 4 for p, q, *_ in WALK) else {'town': False})} for a, b, sd, n, f in villas()]      # (town False: no town ground round a lone house, js/engine/shoulder.js)
     # pavements, the quays' promenades: laid by the avenue module, from the same kerb
     av = [{'fromM': a, 'toM': b, 'left': 3.5, 'right': 3.5, 'walkL': l, 'walkR': r, 'beyondL': 'lawn', 'beyondR': 'lawn'} for a, b, l, r in WALK if l]
     cuts = sorted({m for q in (*CLOSED, *QUAYS) for m in q[:2]})

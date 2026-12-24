@@ -185,8 +185,8 @@ def murette(far):      # 6 m of a dry-stone terrace wall with its coping
     m = M(23); R = m.R; rows, n = (7, 13) if not far else (2, 4)
     for j in range(rows):
         x = -3.0
-        for i in range(n): w = 6.0 / n; w *= 1; g = tint('#a2977f', .90 + .18 * R.random()); m.box(x + w / 2 + (.12 if j % 2 and 0 < i < n - 1 else 0), -.6 + 2.5 * j / rows, .05 * R.random(), w - .015, 2.5 / rows - .012, .5, g); x += w
-    m.box(0, 1.9, 0, 6.02, .13, .62, '#c6bca4'); return m
+        for i in range(n): w = 6.0 / n; w *= 1; g = tint('#8d8370', .90 + .18 * R.random()); m.box(x + w / 2 + (.12 if j % 2 and 0 < i < n - 1 else 0), -.6 + 2.5 * j / rows, .05 * R.random(), w - .015, 2.5 / rows - .012, .5, g); x += w
+    m.box(0, 1.9, 0, 6.02, .13, .62, '#a89d88'); return m
 @thing('cabane', 420, .9)
 def cabane(far):      # a vineyard hut: whitewash, one green door, a tiled roof
     m = M(24); m.box(0, -1, 0, 4.2, 3.6, 3.4, '#efe8d6'); [m.quad((-2.5, 2.45, q * 2.1), (-2.5, 4.0, 0), (2.5, 4.0, 0), (2.5, 2.45, q * 2.1), TILE, both=True) for q in (-1, 1)]; [m.add([(x, 2.6, -1.7), (x, 2.6, 1.7), (x, 3.85, 0)], [(s, 0, 0)] * 3, rgb('#efe8d6'), [0, 1, 2, 0, 2, 1]) for x, s in ((-2.1, -1), (2.1, 1))]; face(m, -.45, .45, 0, 2.0, -1.72, '#3f6a4a'); face(m, 1.0, 1.6, 1.0, 1.7, -1.72, '#33424a', gloss=.6); return m
@@ -207,7 +207,7 @@ def glerolles(far):      # the castle under the terraces, on its rock in the lak
     return m
 @thing('ouchy', 1300, 0, [50, '#ffd19a', .9])
 def ouchy(far):      # the castle-hotel at the harbour: red and cream stone, a great square tower with a steep striped roof
-    m = M(31); C, R_ = '#e9dfc8', '#b2604a'; m.box(4, -3, 0, 26, 14, 14, C); [m.quad((-9.6, 10.8, q * 7.7), (-9.6, 17.5, 0), (17.6, 17.5, 0), (17.6, 10.8, q * 7.7), R_, both=True) for q in (-1, 1)]; [m.add([(x, 11, -7), (x, 11, 7), (x, 17.3, 0)], [(s, 0, 0)] * 3, rgb(C), [0, 1, 2, 0, 2, 1]) for x, s in ((-9, -1), (17, 1))]
+    m = M(31); C, R_ = '#e9dfc8', '#b2604a'; m.box(1, -6, 0, 50, 4.2, 34, STONE2); m.box(1, -1.8, 0, 51, .4, 35, tint(STONE, 1.05)); [leafy(m, x, -.6, z, 1.6, 1.4, 160 if not far else 14, far, (), '#44692f') for x, z in ((-21, -13), (-3, -13.5), (9, -13.5), (22, -13), (22, 12), (-21, 12))]; m.box(4, -3, 0, 26, 14, 14, C); [m.quad((-9.6, 10.8, q * 7.7), (-9.6, 17.5, 0), (17.6, 17.5, 0), (17.6, 10.8, q * 7.7), R_, both=True) for q in (-1, 1)]; [m.add([(x, 11, -7), (x, 11, 7), (x, 17.3, 0)], [(s, 0, 0)] * 3, rgb(C), [0, 1, 2, 0, 2, 1]) for x, s in ((-9, -1), (17, 1))]
     m.box(-12, -3, 0, 9, 27, 9, C); m.box(-12, 24, 0, 10.2, 1.6, 10.2, tint(C, .95)); n = 9 if not far else 5
     for i in range(n): a, b = 5.4 * (1 - i / n) + .1, 5.4 * (1 - (i + 1) / n) + .1; y0, y1 = 25.6 + 12 * i / n, 25.6 + 12 * (i + 1) / n; g = R_ if i % 2 else '#e8d49a'; [m.quad((-12 + p * a, y0, q * a), (-12 + p * b, y1, q * b), (-12 + u * b, y1, v * b), (-12 + u * a, y0, v * a), tint(g, k), both=True) for p, q, u, v, k in ((-1, -1, 1, -1, 1), (1, -1, 1, 1, .88), (1, 1, -1, 1, .8), (-1, 1, -1, -1, .93))]
     m.rod((-12, 37.4, 0), (-12, 41, 0), .08, .04, 4, IRON); [tower(m, -12 + a * 4.6, b * 4.6, 1.0, 26, R_, 4.2, far, C) for a in (-1, 1) for b in (-1, 1)]; tower(m, 17, -7, 2.4, 13, R_, 7, far, C)

@@ -34,8 +34,8 @@ def apply(S, api):
     for a, b, l, r in WALK:
         for sd, w in (('left', l), ('right', r)):
             if not w: continue
-            s = a + 5
-            while s < b - 5:
+            s = a + 2.6
+            while s < b - .5:
                 g = any(v[2] == sd and abs((v[0] + v[1]) / 2 - s) < 2.6 for v in V); it('portail' if g else 'grille' if int(s) // 170 % 3 == 1 else ('haie', 'haiefleurie')[int(s * 7) % 3 == 0], s, sd, 3.5 + w + .35, foot=False); s += 5.0
     from lavaux.vines import STEEP
     from lavaux.towns import COUNTRY
@@ -45,6 +45,9 @@ def apply(S, api):
         if f >= 10 and n != 'manoirlac': [it('haie', m + d, sd, 7.0, foot=False) for d in (-7.6, 7.6)]
     for a, b in STEEP:      # a dry-stone wall along the road where the modelled terraces give way to the painted ones
         for s in range(a + 3, b, 6): it('murette', s, 'right', 8.4, foot=False)
+    for m in range(1206, 1500, 6): homes('right', m) or it('murette', m, 'right', 8.0, foot=False)      # the bank before Montreux
+    for a, b, sds in ((19690, 19768, ('left', 'right')), (20232, 20292, ('left', 'right')), (13950, 13984, ('right',)), (23592, 23638, ('right',))):      # the way into a village runs between garden hedges
+        for sd in sds: [it(('haie', 'haiefleurie')[s // 5 % 3 == 0], s, sd, 7.0, foot=False) for s in range(a, b, 5) if not homes(sd, s)]
     # the vines: huts, the rack train on its rail, a table with glasses, crates in the rows
     for m in (12150, 13300, 15900, 16900, 17900, 19000, 21000, 22500): it('cabane', m, 'right', 58 + 17 * R.random())
     for m, k in ((12320, ''), (18330, '2'), (21460, '')): it('cremaillere' + k, m, 'right', 22, foot=False)
@@ -55,5 +58,6 @@ def apply(S, api):
     S['streetPeople'] = {'seed': 24, 'smooth': 1, 'look': look, 'zones': [{'fromM': a, 'toM': min(b, END), 'per100': n, 'walk': [1.2, 3.0], **o} for a, b, n, o in ((2200, 2760, 7, {}), (2775, 3145, 12, {}), (3155, 3365, 8, {}), (3375, 4025, 9, {}), (5090, 5470, 4, {}), (6430, 6830, 4, {}), (24430, 24750, 4, {}), (26350, 26730, 5, {}), (8070, 8460, 5, {}), (8970, 9880, 7, {}), (9895, 10450, 11, {}), (10470, 10680, 5, {}), (14070, 14180, 4, {}), (19780, 20220, 5, {}), (23650, 24180, 6, {}), (27940, 28380, 10, {}))]}
     row = lambda a, b, l, sd, sp, e, **o: {'fromM': a, 'toM': b, 'lateralM': l, 'everyM': e, 'species': list(sp), 'gap': .08, 'sides': sd, **o}
     S['treeRows'] = [row(a + 10, b - 10, 8.6, sd, ('platane0', 'platane1'), 46) for a, b, l, r in WALK for sd in ('left', 'right') if l or sd == 'right']
+    S['treeRows'] += [row(a + 12, b - 12, 47, 'right', ('platane1', 'platane0'), 33) for a, b, l, r in WALK if b - a > 150]      # behind the villas, before the map's far blocks
     S['treeTileM'] = 512; S['company'] = 4
     for b in S['boards']: b['front'] = True
