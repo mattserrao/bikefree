@@ -4149,7 +4149,7 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.92.0 — Shimanami Kaidō: the Pittsburgh treatment (branch `treat-shimanami-test`, PR #339, 24 Dec)
+## v1.93.0 — Shimanami Kaidō: the Pittsburgh treatment (branch `treat-shimanami-test`, PR #339, 24 Dec)
 
 A clear April morning, island to island over the great bridges, then into a castle town. Review agent 19/30 before its fixes, own score 24/30 after them.
 
@@ -4159,6 +4159,16 @@ A clear April morning, island to island over the great bridges, then into a cast
 - **The islands** have citrus terraces, fishing villages, rape in flower, pines and bamboo; the cherry blossom stays. The turf slabs and chalet roofs are gone.
 - New, off unless asked: `stillWater` (calm water), `tideRace` (whirlpools), `pavedTown` (town ground paved inside circles, grass outside), cherry kinds `someiyoshino` and `yamahana`. Parts in `tools/shimanami/`, models `models/shimanami/street.json`.
 - Km 14.0 on High with shadows: 372 → 246 draws; heaviest place measured 250. Not checked: frame rate, motion, a real phone.
+
+## v1.92.0 — Chapman's Peak: the Pittsburgh treatment (branch `treat-chapmans-test`, 24 Dec)
+
+The last hour of the day, from cliff to city: gold on the rock, the sun into the sea at Camps Bay, lamps along Sea Point. The route's own parts are in `tools/chapmans/`; the ride itself is not changed.
+
+- [x] Km 1.9–5.9: long layered beds of rock with the road cut into them, a new half-tunnel; Chapman's Peak a third taller, with three camera turns to it (km 0.8, 2.5, 10.6)
+- [x] Chapters for the middle: an old gun battery (km 8.15), the harbour close to the road, a wine farm (km 12.6), paddocks, boulder country, a whale that leaps close in (km 20.4)
+- [x] Camps Bay to Sea Point: sand, palms, garden walls, varied houses, shops, people; the finish looks at a lit stadium under Table Mountain
+- [x] For any route, off unless asked: `breach` (a whale that leaps and rests), `cityBlocks` kinds `cpt-*` and `cityBlocks.fromM`, `road.oneFromM` (one surface from that metre on)
+- [ ] Left: garden walls repeat at km 11.6–12.6, the peak stays beside or behind the rider for most of the ride. Not checked: frame rate, motion, a real phone
 
 ## v1.91.0 — Hunza: the Pittsburgh treatment (branch `treat-hunza-test`, PR #338, 24 Dec)
 
