@@ -14,7 +14,7 @@ def apply(S, api):
     S['treeRows'] = old + [
         row(3020, 4400, 8.6, 'right', gold, 6.5, latToM=11, gap=.04), row(3450, 4400, 8.6, 'left', gold, 6.5, latToM=11, gap=.04), row(3020, 4400, 16, 'right', gold, 7, latToM=44, gap=.06), row(3460, 4400, 16, 'left', gold, 11, latToM=40, gap=.08),      # (the avenue; its left side thin farther out: the castle stands there)
         row(4650, 5950, 12, 'both', dead, 17, latToM=90, gap=.1), row(6950, 8380, 12, 'both', dead, 12, latToM=80, gap=.1), row(860, 1260, 13, 'right', gold, 13, latToM=52, gap=.1), row(900, 1240, 16, 'left', nire, 30, latToM=50), row(4650, 5120, 13, 'both', nire, 44, latToM=60, gap=.15), row(5300, 8300, 13, 'both', nire, 44, latToM=60, gap=.15),
-        row(9300, 9850, 10, 'both', red, 17, latToM=34, gap=.12), row(9850, 9950, 10, 'right', red, 17, latToM=34), row(9950, 11000, 10, 'both', red, 17, latToM=34, gap=.12), row(11000, 11950, 11, 'both', ('lengaroja0', 'lengaoro1'), 24, latToM=42, gap=.2)]
+        row(9300, 9500, 10, 'right', red, 17, latToM=34, gap=.12), row(9500, 9850, 10, 'both', red, 17, latToM=34, gap=.12), row(9850, 9950, 10, 'right', red, 17, latToM=34), row(9950, 11000, 10, 'both', red, 17, latToM=34, gap=.12), row(11000, 11950, 11, 'both', ('lengaroja0', 'lengaoro1'), 24, latToM=42, gap=.2)]
     S['treeTileM'] = 1280
     # the two great scars of the old fires: silver snags, low regrowth, grass, and over them the castle
     from castillo import way
