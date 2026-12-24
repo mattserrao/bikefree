@@ -16,15 +16,15 @@
   },
   {
    "name": "Positano over the bay",
-   "fromM": 3704,
-   "toM": 3812,
-   "lat": 40.63,
-   "lon": 14.485,
-   "topM": 190,
-   "maxDeg": 84,
+   "fromM": 3752,
+   "toM": 3840,
+   "lat": 40.6316,
+   "lon": 14.4856,
+   "topM": 200,
+   "maxDeg": 92,
    "backM": 1.5,
-   "wideDeg": -18,
-   "easeM": 34
+   "wideDeg": -20,
+   "easeM": 30
   },
   {
    "name": "Positano",
@@ -37,18 +37,6 @@
    "backM": 1,
    "wideDeg": -20,
    "easeM": 42
-  },
-  {
-   "name": "Ponte di Furore",
-   "fromM": 8230,
-   "toM": 8420,
-   "lat": 40.61396,
-   "lon": 14.55404,
-   "topM": 60,
-   "maxDeg": 44,
-   "backM": 3,
-   "wideDeg": -16,
-   "easeM": 55
   },
   {
    "name": "Fiordo di Furore",
