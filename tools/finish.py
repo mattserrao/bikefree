@@ -48,7 +48,7 @@ LIGHT = {
 # metres round it. The relief had grown over them: Machu Picchu 49 m under the hill, Trollstigen's peaks and Cerro Castillo's turrets inside their mountains. [sights, 23 Dec 2026]
 HOLD = {
     'machupicchu': {'an_ciudadela': 330}, 'vallesagrado': {'an_fortaleza': 260, 'an_colcas': 90}, 'trollstigen': {'no_bispen': 420, 'no_kongen': 480, 'no_trolltind': 520},
-    'castillo': {'pt_macizocastillo': 5200}, 'olympus': {'gr_koryfes': 1350}, 'trecime': {'it_cime': 750}, 'chapmans': {'za_apostelpeaka': 520, 'za_apostelpeakb': 520, 'za_peakrock': 800},
+    'olympus': {'gr_koryfes': 1350}, 'trecime': {'it_cime': 750}, 'chapmans': {'za_apostelpeaka': 520, 'za_apostelpeakb': 520, 'za_peakrock': 800},
     'meteora': {'gr_megalo': 170, 'gr_varlaam': 150, 'gr_triada': 130, 'gr_stefanos': 200},
 }
 
@@ -81,6 +81,7 @@ FINISH = {
     'fuji': F('eastwoods', 'morning', 112, snow=1), 'shimanami': F('eastwoods', 'day', 140), 'wuling': F('cloudforest', 'afternoon', 255), 'snaefell': F('moor', 'afternoon', 235, ground='#8c9468'),
     'chapmans': F('maquis', 'late', 285, ground='#a0927a'), 'merzouga': F('outback', 'late', ground='#b08a5c', sat=.95, scrub={'perHa': 30, 'stones': .25, 'tufts': .12, 'edge': {}}, no=('relief',)),
 }
+FINISH['castillo'] = F('steppe', 'morning', 68, snow=.8, high=900)      # [castillo treatment, 24 Dec 2026] (a line of its own: other sessions change the row above)
 
 
 # [run 2, 20 Dec 2026] each route's own house set (models/homes, the building-sets branch's 42 regions): in place of the map's buildings near the road. The big cities keep their blocks
