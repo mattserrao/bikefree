@@ -401,6 +401,7 @@ js/world/toolbox/
 | --- | --- | --- |
 | `roadside/details.js` | `signs`, `lookouts`, `bridges` | Guide, warning, DEC and diamond signs; turnouts; bridge decks bent to the GPX. Also `roadFrame()`, the outbound-road frame every kit uses to place things by distance and side. |
 | `roadside/verge.js` | `verge` | Mile or km markers, snow poles, delineator posts, rockfall on the shoulder, by stretch. `markers.style: "fr"` draws French *bornes* with coloured caps by stretch. |
+| `roadside/dry-creek.js` | `dryCreeks` | [silverton treatment, 23 Dec 2026] A dry creek's bed of pale sand winding across the road, or (`turn`, `sides`, `stepM`, `liftM`) a dry river far off over a plain. Its bed is cut in the ground beforehand (`citylib/grid_edit.py`; example `tools/silverton/ground.py`). One draw |
 | `roadside/boards.js` | `boards` | Boards beside the road: hairpin bend signs (number, altitude, winners), town entry and exit, col summits, info. `tools/place_boards.py` places towns and cols from the map. |
 | `roadside/andenes.js` | `andenes` | [ascenso polish] The street under a roadside town: raised concrete sidewalks with kerbs on built sides, retaining walls where the ground parts from the walk, aprons to each house front, stubs of side streets and stair alleys from `places.streets`. `topAt(s, lat)`: the walk's height (the race crowd stands on it). |
 | `roadside/route-place.js` | `place`, `heroFronts` | [ascenso polish] Kit models set by distance along the route (`atM`, `side`, `lateralM`, `facing`, `alongM`) or by lat/lon (`faceRoad`, `frontM`, `clearM` clears map buildings there); `heroFronts` swaps small map houses that front the road for whole Blender houses facing it. |
@@ -420,6 +421,7 @@ js/world/toolbox/
 | `landmarks/far-city.js` | `farCity` | [ascenso polish] A distant city below a climb: one instanced box per WorldCover built-up cell (`tools/build_far_city.py`, ≤ 6,000 blocks, 10 triangles each, one draw call), taller toward `cores`; landmarks on its hills (`cristo`, `cruces`). Balanced and High; `lowBlocks`: an even sample on Light. |
 | `atmosphere/post.js` | `post` | HDR pipeline, bloom, grade, vignette and the ink pass. |
 | `atmosphere/canopy-shade.js` | (effect `canopyShade`) | Dappled sun under the crowns: a canopy-plane map of every crown near the camera along the sun ray; `bfCanopy()` in every baked-lit material (sun flecks through the leaves). |
+| `effects/water-lanterns.js` | `waterLanterns` | [hanoi] Paper lanterns afloat on a lake beside the road, each with its reflection: one draw for all. `zones: [{ fromM, toM, side, lat: [near, far], per100, y }]`, `size`, `colors` |
 | `js/engine/fog-sky.js` | The route's fog bank (`weather.mist`) closes over the sky too, so no blue stands above grey hills: `fogSky: { heightM, reachM, bank, gaps: [[fromM, toM]] }` (`gaps`: the bank opens there for a view) in `js/engine/routes.js` (Falls Creek) |
 | `effects/cloud-sea.js` `aboveM`, `riseM` | For a road that climbs out of the cloud: `aboveM: [from, to]` lets it gather as the camera rises through these heights, `riseM: [from, to, top]` lifts it to a new top (Falls Creek) |
 | `js/engine/falls.js` `y`, `spray` | A waterfall close to the road: its foot at a height of its own, and less spray (`falls: [{ …, y, spray }]` in `js/engine/routes.js`) |
@@ -438,6 +440,8 @@ js/world/toolbox/
 | world.js `finishView` | `finishView` | [km18 realism] A one-way stage's roll-out: the last `coastM` ease to `lane` and turn the bike up to `turnDeg` toward the view; once stopped the chase camera turns apart from the bike to `bearingDeg` (or the most open bearing on `side`, terrain and map buildings counted), rising `liftM`; the summary waits `summaryDelayS`. Plays only when the ride ends at the stage's end. |
 | stylized-terrain.js `roadStub` | `roadStub` | [km18 realism] The road drawn on past a one-way stage's end for `lengthM`, its corridor cleared. |
 | `atmosphere/weather.js` `mist` | `weather` | [km18 realism] `{ fromM, toM, amount }`: thin mist over a stretch of road (near air greyed, the far edge in by up to a third). |
+| `life/ground-flock.js` | `groundFlocks` | [silverton treatment, 23 Dec 2026] A flock feeding beside the road that goes up as the rider comes, wheels over him and flies off (galahs; by `body`, `back`, `wing` also cockatoos, gulls, pigeons). Two draws |
+| `life/lineside-train.js` | `linesideTrain` | [silverton treatment, 23 Dec 2026] A railway beside a country road and a steam train that waits at its halt, keeps the rider's pace (`leadM` ahead of him) and turns away at `leaveM`; smoke, sleepers near by, turning rods. Needs no `street` or `avenue`. Models from the scene's `kits` (`sv_loco`, `sv_tender`, `sv_coach`, `sv_orewagon`: `tools/silverton/kit.py`) |
 | `life/small-birds.js` | `life.smallBirds` | [13 Dec] Little flocks (`tangara`) hopping across the road between the treetops and hummingbirds (`colibri`) hovering at the verge, kept around the rider from `fromM` to `toM`; `scale` draws 10–15 cm birds a little larger. Not on Light. |
 | `life/wildlife.js` `birds` | `life` | [ascenso polish] `{ low, high }`: the kinds circling low and soaring high (`gallinazo`: the black vulture). |
 | `life/scene-people.js` | (a placed model's `people`) | The people at stalls, picnics, carriages: never model them into a kit. `tools/people/lift_people.py` takes a builder's `person()` pegs out and writes their places into the model; the game's own figures stand there. |
@@ -461,6 +465,7 @@ js/world/toolbox/
 | `city/river-lights.js` `followEvening` | `cityBlocks.riverLights.day: [top, horizon]`: the river holds the day's sky first, and goes over to the lit evening with the lamps (London, 23 Dec) |
 | `city/heroes.js` | Hero towers |
 | `city/life.js` | People, cars, buses (from the figures kit), trains, inclines and boats. People and traffic keep off the route's road: walk and drive ways along it are cut out at load, crossings wait at the kerb or stop line while the rider is near, moves are eased (no snapping), and new agents appear out of sight. Checked by `test/city-life.test.mjs` |
+| `city/tube-houses.js` | [hanoi] For `cityBlocks`: zone kinds `vn-row`, `vn-low-row`, `vn-mid-row`, `vn-villa-home`, `vn-office` (narrow painted Vietnamese fronts, villas, hotels) and `"boards": "vn"`, shop boards in Vietnamese. Any Vietnamese town: Hội An's or Đồng Văn's streets |
 
 Some Pittsburgh content is still in code: stadiums, the fountain, USS Requin and the hero models.
 
@@ -557,6 +562,9 @@ Styles can be picked by map kind (`kinds`) instead of by stretch. **Added for ci
 `docs/toolbox/standard-look-check.jpg` shows four routes as they are now beside the standard.
 
 ---
+
+**For any city route** [hanoi, 23 Dec 2026]:
+- `terrainBuild.lakeClearM` with `mapLakes` (`tools/build_terrain_grid.py`): keeps a lake that many metres off a shore road, with a clean bank between; off unless asked
 
 ## What each route uses
 

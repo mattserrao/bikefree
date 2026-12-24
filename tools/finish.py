@@ -76,7 +76,7 @@ FINISH = {
     # Italy (the old streets keep their light), Greece, Australia
     'cipressapoggio': F('maquis', 'late', no=('light',)), 'ghisallo': F('eastwoods', 'late', no=('light',)), 'siena': F('hills', 'morning', no=('light',), scrub={'perHa': 50}),
     'meteora': F('maquis', 'morning', 128, ground='#9c9474'), 'olympus': F('alp', 'morning', 132, high=1500, snow=.75), 'santorini': F('maquis', 'late', 275, ground='#a8997c', trees={}, scrub={'perHa': 90, 'tufts': .35}),
-    'apostles': F('eucalypt', 'afternoon', 292, ground='#a2946c'), 'falls': F('eucalypt', 'morning', 62), 'silverton': F('outback', 'late', 285, ground='#a07a58', sat=.95),
+    'apostles': F('eucalypt', 'afternoon', 292, ground='#a2946c'), 'falls': F('eucalypt', 'morning', 62), 'silverton': F('outback', 'late', 285, no=('light',), ground='#a07a58', sat=.95),
     # Japan, Taiwan, the Isle of Man, the Cape, the Sahara
     'fuji': F('eastwoods', 'morning', 112, snow=1), 'shimanami': F('eastwoods', 'day', 140), 'wuling': F('cloudforest', 'afternoon', 255), 'snaefell': F('moor', 'afternoon', 235, ground='#8c9468'),
     'chapmans': F('maquis', 'late', 285, ground='#a0927a'), 'merzouga': F('outback', 'late', ground='#b08a5c', sat=.95, scrub={'perHa': 30, 'stones': .25, 'tufts': .12, 'edge': {}}, no=('relief',)),
@@ -167,7 +167,7 @@ FINISH_LOOK = {
     'deathroad': (205, 'left', {'pushM': 24}), 'patios': (140, 'left', {'clearM': 150}), 'nuwaraeliya': (25, 'left', {'clearM': 90}), 'flanders': (195, 'left', {'liftM': 15}), 'haivan': (330, 'right', {'liftM': 14}), 'jaizkibel': (80, 'right', {'liftM': 12}),
     'paris': (295, 'left', {'turnDeg': 14, 'liftM': 1, 'pushM': -7, 'pitchDeg': 6, 'arcM': 3, 'arcUpM': .5, 'swingS': 5}), 'jebeljais': (90, 'right', {'liftM': 26, 'pitchDeg': -6}),
     'dades': (345, 'left', {}), 'letras': (125, 'left', {}),
-    'tourmalet': (195, 'right', {}), 'icefields': (5, 'right', {'clearM': 150}), 'hanoi': (55, 'right', {}),
+    'tourmalet': (195, 'right', {}), 'icefields': (5, 'right', {'clearM': 150}), 'hanoi': (258, 'right', {'clearM': 150}),
     'hardknott': (315, 'left', {}), 'lemmon': (280, 'left', {'clearM': 90}), 'cocora': (320, 'left', {'clearM': 110}),
     'rastro': (30, 'right', {'clearM': 110}), 'transfagarasan': (325, 'left', {'pitchDeg': -8, 'pushM': 14}),
 }
