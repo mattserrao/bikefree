@@ -166,16 +166,7 @@
      "devils"
     ]
    ]
-  },
-  "cny": {
-   "note": "the Camillus Forest ride is the woods' own trails, open on purpose (no buildings in a forest)",
-   "openRides": [
-    "camillus-forest"
-   ],
-   "openLimit": 0.85,
-   "openGapM": 3600
-  },
-  "skan": {}
+  }
  },
  "scenes": {
   "alpedhuez": {
