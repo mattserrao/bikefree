@@ -202,6 +202,7 @@ const CASES = {
   songkul: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .006 },
   nuwaraeliya: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .006, maxOff: .15 },   // (maxOff: 9.3 cm in one tight bend, 15.82 km)
   jebeljais: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .006 },
+  linncove: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 7, maxLength: .008 },
   denali: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .006 },
   kotor: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .006 },
   skaneateles: { maxStep: 6.5, minRadius: 6, maxRate: 8.5, maxAccel: 1.5, maxShift: 7, maxLength: .008 },
