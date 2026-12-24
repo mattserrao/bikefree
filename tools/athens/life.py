@@ -41,7 +41,7 @@ def apply(S, api):
     for a, b in ((MESO[0] + 12, MESO[1] - 12),):
         s = a
         while s < b:
-            if not cross(s, 5.5): items.append({'asset': 'nisida', 'atM': round(s, 1), 'side': 'left', 'lat': 6.35, 'r': .5, 'rot': 180 * (int(s) % 2)})
+            if not cross(s, 5.5): items.append({'asset': 'nisida' if s < 32000 else 'nisida1' if s < 34180 else 'nisida2' if s < 36250 else 'nisida1' if s < 37040 else 'nisida', 'atM': round(s, 1), 'side': 'left', 'lat': 6.35, 'r': .5, 'rot': 180 * (int(s) % 2)})
             s += 8.4
     # ---- traffic, standing
     far_lanes = (FAR[0] + 2.1, FAR[1] - 2.2)
@@ -87,6 +87,12 @@ def apply(S, api):
         while s < b - 1:
             if not mouth(s, sd, 2) and not abs(s - 36560) < 10 and not abs(s - 36380) < 10: items.append({'asset': 'kagkela', 'atM': round(s, 1), 'side': name[sd], 'lat': round(l or kerb(s, sd) + walk(s, sd) + .3, 2), 'r': .5, 'foot': False})
             s += 4.0
+    # ---- under the ring road; the wide corner of Pikermi
+    for i, s in enumerate(range(30575, 30860, 17)):
+        for sd in (1, -1):
+            if not mouth(s, sd, 4) and not abs(s - 30690) < 16: it(('kafe0', 'glastra', 'pagkaki', 'glastra', 'kafe2', 'kados')[(i + sd) % 6], s, sd * 8.6, 1.2)
+    for i, s in enumerate(range(22215, 22425, 15)):
+        if not mouth(s, 1, 4): it(('glastra', 'kafe1', 'pagkaki', 'kafe0')[i % 4], s, 11.2 + 1.6 * (i % 2), 1.2, foot=False)
     # ---- the square by the white bridge (both sights ahead), the church's square
     for i, s in enumerate(range(37028, 37290, 13)):
         if not mouth(s, 1, 5): it(('kafe0', 'glastra', 'pagkaki', 'kafe1', 'glastra', 'kafe2')[i % 6], s, 14.6 + 2.6 * (i % 2), 1.5, foot=False)
@@ -123,8 +129,8 @@ def apply(S, api):
     for k in range(1, 12): t = math.pi * k / 12; stad('fanos', 196 + 52 * math.sin(t), .7 - 52.5 * math.cos(t), 16.7)
     for k in range(1, 20): t = math.pi * k / 20; stad('lychnos', 196 + 31 * math.sin(t), .6 - 31.6 * math.cos(t), 9.4)
     # ---- trees of the city: bitter oranges, planes, olives on the strip; narrow and low where the Acropolis stands ahead
-    row = lambda a, b, l, sd, sp, e, **o: {'fromM': a, 'toM': b, 'lateralM': l, 'everyM': e, 'species': list(sp), 'gap': .06, 'sides': name[sd], **o}; OR, PL, O = ('tilleul0',), ('platane0', 'platane1'), ('olivo0',)
-    S['treeRows'] += [row(29020, 30540, 7.6, 1, OR, 13), row(29030, 30540, 7.6, -1, OR, 13), row(30890, 36980, 6.3, -1, O, 25, scale=.72), row(37600, 38540, 6.3, -1, O, 25, scale=.72), row(30890, 34200, 7.7, 1, OR, 12), row(34230, 36250, 7.7, 1, PL, 17, scale=.52), row(37620, 38660, 7.7, 1, OR, 12), row(30900, 36290, 17.6, -1, PL, 19, scale=.5), row(37680, 38540, 17.6, -1, PL, 19, scale=.5),
+    row = lambda a, b, l, sd, sp, e, **o: {'fromM': a, 'toM': b, 'lateralM': l, 'everyM': e, 'species': list(sp), 'gap': .06, **({'sides': name[sd]} if sd else {}), **o}; OR, PL, O = ('tilleul0',), ('platane0', 'platane1'), ('olivo0',)
+    S['treeRows'] += [row(30575, 30650, 11, 0, PL, 17, scale=.6), row(30735, 30850, 11, 0, PL, 17, scale=.6), row(22215, 22430, 14.5, 1, PL, 18, scale=.55), row(29020, 30540, 7.6, 1, OR, 13), row(29030, 30540, 7.6, -1, OR, 13), row(30890, 32540, 6.3, -1, O, 25, scale=.72), row(32560, 34170, 6.3, -1, ('cipresso0',), 17, scale=.62), row(34230, 36230, 6.3, -1, ('palma0', 'palma1'), 21), row(36290, 36980, 6.3, -1, O, 22, scale=.72), row(37600, 38540, 6.3, -1, O, 25, scale=.72), row(30890, 34200, 7.7, 1, OR, 12), row(34230, 36250, 7.7, 1, PL, 17, scale=.52), row(37620, 38660, 7.7, 1, OR, 12), row(30900, 36290, 17.6, -1, PL, 19, scale=.5), row(37680, 38540, 17.6, -1, PL, 19, scale=.5),
                       row(36440, 36990, 14, 1, ('pinodom0', 'pinodom1'), 15, rows=3, rowM=11), row(36310, 36560, 24, -1, ('pinodom0', 'cipresso0'), 14, rows=3, rowM=10), row(37030, 37170, 17, 1, ('olivo0', 'platane0'), 17, rows=3, rowM=11, scale=.66), row(37060, 37280, 30, -1, ('pinodom0', 'olivo0'), 18, rows=3, rowM=12), row(38700, 39680, 7.5, 1, OR, 11), row(38705, 39680, 6.2, -1, OR, 11), row(39710, 40380, 7.8, 1, OR, 13), row(39710, 40380, 8.8, -1, PL, 18, scale=.48), row(40390, 41250, 7.8, 1, OR, 15, scale=.85), row(40390, 41250, 8.6, -1, OR, 15, scale=.85),
                       row(40540, 40684, 20, 1, ('pinodom0', 'olivo0'), 15, rows=2, rowM=10, scale=.8), row(40610, 41180, 20, -1, ('olivo0',), 13, rows=3, rowM=9), row(41296, 41712, 6.4, -1, PL, 15, scale=.85), row(41290, 41712, 13.5, 1, PL, 13, rows=3, rowM=10), row(39900, 40080, 34, 1, ('cipresso0', 'olivo0'), 17, scale=.7)]
     # ---- people

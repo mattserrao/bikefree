@@ -21,7 +21,7 @@ ST = [
     (25950, 27960, 4.4, 3.4, 'stone', 4.4, 3.4, 'stone'),         # Pallini
     (27960, 29000, 3.9, 2.4, 'none', 3.9, 2.4, 'none'),
     (29000, 30560, 6.6, 3.6, 'stone', 6.6, 3.6, 'stone'),         # Gerakas: two lanes each way
-    (30560, 30860, 6.6, 2.4, 'none', 6.6, 2.4, 'none'),           # Stavros, under the ring road
+    (30560, 30860, 6.6, 3.6, 'stone', 6.6, 3.6, 'stone'),           # Stavros, under the ring road
     (30860, 37290, 4.4, .5, 'lawn', 6.5, 4.8, 'stone'),           # Mesogeion
     (37290, 37560, 4.4, .5, 'lawn', 6.5, 4.8, 'lawn'),            # the green by the white bridge
     (37560, 38560, 4.4, .5, 'lawn', 6.5, 4.8, 'stone'),
@@ -57,7 +57,7 @@ def apply(S, api):
     dash = lambda a, b, lat, on=3, every=12, w=.12: {'fromM': a, 'toM': b, 'lat': lat, 'on': on, 'every': every, 'w': w}
     S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'chunkM': 640, 'asphalt': '#77767a', 'walk': '#b3aa9a', 'kerb': '#d6d0c2', 'stone': '#aba292', 'lawn': '#7d8a48', 'junctions': [], 'crossings': CROSS, 'streets': streets, 'stops': [3, 8836, 10344, 41918],
                    'stretches': [{'fromM': a, 'toM': min(b, END), 'left': l, 'walkL': wl, 'beyondL': bl, 'right': r, 'walkR': wr, 'beyondR': br} for a, b, l, wl, bl, r, wr, br in ST],
-                   'lines': [dash(24, 8830, 0), dash(10350, 28990, 0), dash(29010, 30550, 0, 10, 10.5, .13), dash(29010, 30550, 3.3), dash(29010, 30550, -3.3), dash(30870, 38550, -.9), dash(30870, 38550, 2.5), dash(38690, 39680, -1.2), dash(39700, 41250, -.35, 10, 10.5, .13), dash(39700, 41250, 3.0), dash(39700, 41250, -3.8)],
+                   'lines': [dash(24, 8830, 0), dash(10350, 28990, 0), dash(29010, 30850, 0, 10, 10.5, .13), dash(29010, 30850, 3.3), dash(29010, 30850, -3.3), dash(30870, 38550, -.9), dash(30870, 38550, 2.5), dash(38690, 39680, -1.2), dash(39700, 41250, -.35, 10, 10.5, .13), dash(39700, 41250, 3.0), dash(39700, 41250, -3.8)],
                    'asides': [{'fromM': MESO[0] + 8, 'toM': MESO[1] - 8, 'side': 'left', 'lat': list(FAR)}, {'fromM': MESO[0] + 8, 'toM': MESO[1] - 8, 'side': 'left', 'lat': [WALK[0], WALK[1] + 5], 'kind': 'stone', 'up': .09}]}
     S['andenes']['zones'] = []; S['paving'] = [q for q in S['paving'] if 8800 < q['fromM'] < 10400 or q['fromM'] > 41800] + [{'fromM': a, 'toM': b, 'reachM': r, 'color': '#aba292', 'pattern': 'plain', 'mesh': False} for a, b, r in ((4, 230, 26), (20900, 22440, 11), (25950, 27960, 12), (29000, 30860, 24), (30860, 37000, 23), (37000, 37290, 60), (37290, 41262, 23), (41262, 41760, 14))]      # (nothing wild grows through the city's stone)
     S['streetFurniture'] = False; S['verge'].update(poles=[], posts=[])

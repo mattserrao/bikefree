@@ -72,13 +72,13 @@ def column(m, x, y, z, r, h, s, col, glow, flat=False):
     m.lathe(x, y, z, prof, s, col, glow); m.box(x, y + h * .975, z, r * 2.5, h * .025, r * 2.5, col, glow=glow)
 
 
-def temple(far, W, L, h, nx, nz, r, cella=True, broken=False, steps=3, seed=4, glow=.36):
+def temple(far, W, L, h, nx, nz, r, cella=True, broken=False, steps=3, seed=4, glow=.29):
     """a Doric temple, its long side along z: W by L on the step, columns h high, nx across and nz along; entablature, gables (one with its crown fallen), the hall inside lit"""
     m = M(seed); s = 14 if not far else 7; y = 0
     for i in range(steps): m.box(0, y, 0, W + (steps - i) * 1.5, .55, L + (steps - i) * 1.5, tint(OLD, .96 + .03 * i), glow=glow * .45); y += .55
     X = np.linspace(-W / 2 + r * 1.3, W / 2 - r * 1.3, nx); Z = np.linspace(-L / 2 + r * 1.3, L / 2 - r * 1.3, nz); rng = np.random.default_rng(seed)
     pts = [(x, z) for x in X for z in (Z[0], Z[-1])] + [(x, z) for z in Z[1:-1] for x in (X[0], X[-1])]
-    for x, z in pts: column(m, x, y, z, r, h, s, tint(MARBLE, rng.uniform(.93, 1.04)), glow * rng.uniform(.88, 1.0), far)
+    for x, z in pts: column(m, x, y, z, r, h, s, tint(MARBLE, rng.uniform(.88, 1.05)), glow * rng.uniform(.88, 1.0), far)
     Y = y + h; e = r * 2.3
     for x in (X[0], X[-1]): m.box(x, Y, 0, e, 1.35, L - .4, MARBLE, glow=glow * .8); m.box(x, Y + 1.35, 0, e * .96, 1.4, L - .4, tint(OLD, .93), glow=glow * .7); m.box(x, Y + 2.75, 0, e * 1.35, .6, L + .5, MARBLE, glow=glow * .75)
     for z in (Z[0], Z[-1]): m.box(0, Y, z, W - .4, 1.35, e, MARBLE, glow=glow * .85); m.box(0, Y + 1.35, z, W - .4, 1.4, e * .96, tint(OLD, .93), glow=glow * .75); m.box(0, Y + 2.75, z, W + .5, .6, e * 1.35, MARBLE, glow=glow * .8)
@@ -97,8 +97,8 @@ def temple(far, W, L, h, nx, nz, r, cella=True, broken=False, steps=3, seed=4, g
             for zz in (z + q * .7,): m.quad((x0, y0, zz), (x1, y1, zz), (x1, y1 + .75, zz), (x0, y0 + .75, zz), MARBLE, glow * .85, both=True); m.quad((x0, y0 + .75, zz), (x1, y1 + .75, zz), (x1, y1 + .75, zz - q * 2.4), (x0, y0 + .75, zz - q * 2.4), MARBLE, glow * .6, both=True)
     if cella:
         w, l = W * .62, L * .74
-        for x in (-w / 2, w / 2): m.box(x, y, 0, 1.1, h * .92, l, tint(HONEY, .92), glow=glow * .95)
-        for z in (-l / 2, l / 2): [m.box(q * w * .34, y, z, w * .32, h * .92, 1.1, tint(HONEY, .92), glow=glow * .95) for q in (-1, 1)]; m.box(0, y + h * .78, z, w, h * .14, 1.1, HONEY, glow=glow * .9)
+        for x in (-w / 2, w / 2): m.box(x, y, 0, 1.1, h * .92, l, tint(HONEY, .92), glow=glow * 1.2)
+        for z in (-l / 2, l / 2): [m.box(q * w * .34, y, z, w * .32, h * .92, 1.1, tint(HONEY, .92), glow=glow * 1.2) for q in (-1, 1)]; m.box(0, y + h * .78, z, w, h * .14, 1.1, HONEY, glow=glow * .9)
         for z in (-l / 2 - 3.2, l / 2 + 3.2): [column(m, x, y, z, r * .82, h * .92, 8 if not far else 5, tint(MARBLE, .92), glow * .8, True) for x in np.linspace(-w / 2 + 1, w / 2 - 1, 6)]
     return m
 

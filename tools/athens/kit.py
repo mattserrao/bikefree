@@ -18,11 +18,11 @@ def thing(name, reach=120, foot=.6, glow=None):
     return f
 
 
-def leaves(m, x, y, z, r, col, far, n=9, sy=.8, sx=1.0):      # a bush: a dark heart and leaves turned every way over it
-    m.ball(x, y + r * .42 * sy, z, r * .74, tint(col, .55), 7 if not far else 5, sy=sy); k = int(n * 6 * max(1, r / .62)) if not far else n * 2
+def leaves(m, x, y, z, r, col, far, n=9, sy=.8, sx=1.0, dark=.55, thin=.5):      # a bush: a dark heart and leaves turned every way over it
+    m.ball(x, y + r * .42 * sy, z, r * .74, tint(col, dark), 7 if not far else 5, sy=sy); k = int(n * 6 * max(1, r / .62)) if not far else n * 2
     for i in range(k):
         a, t = i * 2.39996, (i + .5) / k; e = math.acos(1 - 1.25 * t); d = np.array([math.sin(e) * math.cos(a), max(-.1, math.cos(e)), math.sin(e) * math.sin(a)]); q = r * m.R.uniform(.72, 1.04); c = np.array([x + d[0] * q * sx, y + r * .42 * sy + d[1] * q * sy, z + d[2] * q]); w = min(.17, r * .26) if not far else r * .5
-        u = np.cross(d, [.2, 1, .1]); u /= np.linalg.norm(u) + 1e-9; v = np.cross(u, d); m.add([c - u * w * .5, c + v * w * .8, c + u * w * .5, c - v * w * .5], [d + [0, .3, 0]] * 4, rgb(tint(col, m.R.uniform(.8, 1.22))), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
+        u = np.cross(d, [.2, 1, .1]); u /= np.linalg.norm(u) + 1e-9; v = np.cross(u, d); m.add([c - u * w * thin, c + v * w * .8, c + u * w * thin, c - v * w * .5], [d + [0, .3, 0]] * 4, rgb(tint(col, m.R.uniform(.8, 1.22))), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
 def blooms(m, x, y, z, r, cols, n, far):
     for i in range(n if not far else n // 3): a, q = m.R.uniform(0, 6.28), r * math.sqrt(m.R.random()); m.ball(x + q * math.cos(a), y + m.R.uniform(-.06, .14) + (r - q) * .5, z + q * math.sin(a), .05 if not far else .09, cols[i % len(cols)], 5 if not far else 4)
 def pot(m, x, z, r, h, far, col=CLAY): m.lathe(x, 0, z, [(r * .7, 0), (r, h * .85), (r * 1.12, h * .87), (r * 1.12, h), (r * .8, h - .03)], 9 if not far else 5, col)
@@ -115,6 +115,29 @@ def glastres(far):      # three pots by a door
 @thing('nisida', 150, 0)
 def nisida(far):      # six metres of the planted strip: lavender and myrtle, tufts of grass, a stone or two
     m = M(11); [leaves(m, x, 0, z, r, c, far, n, .75) for x, z, r, c, n in ((-2.5, .2, .62, '#4f6a3a', 8), (-1.3, -.3, .46, '#7d7f9a', 6), (-.3, .3, .58, '#5f7440', 8), (.8, -.2, .44, '#80809c', 6), (1.8, .2, .66, '#53693a', 8), (2.7, -.3, .42, '#8a8f5a', 6))]; blooms(m, -1.3, .5, -.3, .4, ['#8a78c0', '#a08ad0'], 16, far); blooms(m, .8, .48, -.2, .4, ['#8a78c0', '#a08ad0'], 16, far); m.ball(-2.0, .1, -.7, .26, '#b9ad96', 6, sy=.7); return m
+@thing('nisida1', 150, 0)
+def nisida1(far):      # the strip where it is oleander: tall and pink and white
+    m = M(51); [leaves(m, x, .1, z, r, c, far, n, 1.25, dark=.8, thin=.3) for x, z, r, c, n in ((-2.3, .1, .74, '#5d7a42', 30), (-.4, -.1, .62, '#66824a', 28), (1.5, .1, .78, '#587640', 30))]; blooms(m, -2.3, 1.15, .1, .62, ['#e887a8', '#d85a84'], 20, far); blooms(m, 1.5, 1.2, .1, .66, ['#f6eef0', '#f0d5dc'], 20, far); blooms(m, -.4, .95, -.1, .5, ['#e887a8', '#f0a8c0'], 14, far); [leaves(m, x, 0, -.35, .26, '#9a9f62', far, 5, .7) for x in (-3.4, .6, 2.9)]; return m
+@thing('nisida2', 150, 0)
+def nisida2(far):      # the strip as a dry garden: agaves, rosemary, pale stones
+    m = M(52); R = m.R
+    for x, z, r in ((-2.4, 0, .74), (1.3, .1, .84)):
+        for i in range(14 if not far else 7):
+            a, e = i * 2.4, .45 + .75 * (i % 5) / 5; d = np.array([math.cos(a) * math.cos(e), math.sin(e), math.sin(a) * math.cos(e)]); u = np.array([-math.sin(a), 0, math.cos(a)]) * .10; b = np.array([x, .02, z]); q = b + d * r * .45; t = b + d * r * 1.25; c = rgb(tint('#7f9a86', R.uniform(.85, 1.15))); m.add([b - u * .7, q - u, t, q + u, b + u * .7], [d * .3 + np.array([0, 1, 0])] * 5, c, [0, 1, 3, 0, 3, 4, 1, 2, 3, 0, 3, 1, 0, 4, 3, 1, 3, 2])
+    [leaves(m, x, 0, z, r, c, far, 6, .7) for x, z, r, c in ((-.6, .2, .46, '#6f7f76'), (2.9, -.2, .44, '#75857a'), (-3.5, -.2, .36, '#8f9458'))]; blooms(m, -.6, .42, .2, .36, ['#8f9fd8', '#a9b4e2'], 16, far); [m.ball(x, .1, z, r, '#c4b9a2', 6 if not far else 4, sy=.65) for x, z, r in ((.2, -.35, .24), (-1.4, -.4, .3), (2.2, .4, .22))]; return m
+@thing('proskynitari', 160, .5)
+def proskynitari(far):      # a wayside shrine: a chapel no bigger than a letter box on its pillar, a small lamp in it
+    m = M(53); m.box(0, -.3, 0, .62, .42, .62, '#cfc6b4'); m.box(0, .12, 0, .36, 1.0, .36, '#f3efe6'); m.box(0, 1.12, 0, .74, .07, .64, '#dcd5c6'); m.box(0, 1.19, 0, .62, .52, .52, '#f7f4ec'); m.box(0, 1.24, -.262, .36, .38, .02, '#3b2a1c'); m.box(0, 1.26, -.28, .07, .14, .03, '#ffc860', glow=1); [m.box(q * .2, 1.24, -.28, .03, .40, .03, '#2f6a9e') for q in (-1, 1)]
+    m.lathe(0, 1.71, 0, [(.30, 0), (.30, .08), (.27, .2), (.17, .32), (.001, .37)], 10 if not far else 6, '#2f6a9e'); m.box(0, 2.06, 0, .035, .26, .035, '#f7f4ec'); m.box(0, 2.18, 0, .16, .035, .035, '#f7f4ec'); pot(m, .42, -.3, .12, .2, far); blooms(m, .42, .3, -.3, .12, [RED], 7, far); return m
+@thing('pagkos', 190, .8)
+def pagkos(far):      # a farmer's stall by the road: oranges, honey, a striped cloth
+    m = M(54); m.box(0, 0, 0, 2.6, .78, 1.0, '#a87f52'); [m.box(q * 1.25, 0, r * .45, .07, 2.3 + (r > 0) * .3, .07, WOOD) for q in (-1, 1) for r in (-1, 1)]
+    for i in range(8): x = -1.5 + i * .375; c = '#f3ecdc' if i % 2 else '#d9822b'; m.quad((x, 2.62, .62), (x + .375, 2.62, .62), (x + .375, 2.24, -.72), (x, 2.24, -.72), c, both=True); m.quad((x, 2.24, -.72), (x + .375, 2.24, -.72), (x + .375, 2.02, -.74), (x, 2.02, -.74), tint(c, .92), both=True)
+    for i in range(4):
+        x = -.95 + i * .63; m.box(x, .78, -.1, .56, .14, .72, '#c9a06a')
+        if i == 3: [m.lathe(x - .16 + .16 * (j % 3), .92, -.3 + .2 * (j // 3), [(.06, 0), (.06, .15), (.05, .19), (.001, .19)], 6 if not far else 4, '#d99a2a') for j in range(6)]
+        else: [m.ball(x - .18 + .12 * (j % 4) + .03 * (j // 4 % 2), .96 + .07 * (j // 12), -.36 + .16 * (j // 4 % 3 if j > 11 else j // 4), .075, ('#ee8a1f', '#f2b32c', '#c8d04a')[i], 6 if not far else 4) for j in range(18 if not far else 8)]
+    return m
 @thing('pagkaki', 110, .7)
 def pagkaki(far):      # a bench of marble
     m = M(12); [m.box(q * .72, 0, 0, .24, .42, .48, MARBLE) for q in (-1, 1)]; m.box(0, .42, 0, 2.0, .11, .56, '#f1ebdc'); return m
@@ -266,7 +289,7 @@ def sinema(far):      # the open-air cinema on its last warm night: a white wall
     for x in (-W / 2 - .7, W / 2 + .7): m.box(x, 0, 6.3, .3, 2.5, 13.4, '#f1ece0'); [leaves(m, x, 2.2, z, .8, '#5a7440', far, 5) for z in np.arange(1.5, 12, 2.1 if not far else 4)]; 
     for j in range(6 if not far else 3):
         for i in range(12 if not far else 4): x, z = -W / 2 + 1.6 + i * (W - 3.2) / (11 if not far else 3), 2.6 + j * (1.35 if not far else 2.7); m.box(x, .4, z, .52, .05, .5, ('#2f6a9e', '#c8702f')[j % 2]); m.box(x, .45, z - .24, .52, .5, .05, ('#2f6a9e', '#c8702f')[j % 2]); [m.box(x + q * .24, 0, z, .04, .42, .44, WOOD) for q in (-1, 1)] if not far else None
-    for q in (-1, 1): m.box(q * 5.0, 0, 0, 6.4, 3.0, .3, '#efe8d8'); face(m, q * 5.0 - 2.4, q * 5.0 + 2.4, .7, 2.5, -.17, '#efe8d8'); [face(m, q * 5.0 - 2.1 + i * 1.5, q * 5.0 - .9 + i * 1.5, .8, 2.4, -.18, c, .45) for i, c in enumerate(('#c8702f', '#2f6a9e', '#a8302a'))]
+    for q in (-1, 1): m.box(q * 5.0, 0, 0, 6.4, 3.0, .3, '#efe8d8'); face(m, q * 5.0 - 2.4, q * 5.0 + 2.4, .7, 2.5, -.17, '#efe8d8'); [face(m, q * 5.0 - 2.1 + i * 1.5, q * 5.0 - .9 + i * 1.5, .8, 2.4, -.18, c, .45) for i, c in enumerate(('#c8702f', '#2f6a9e', '#a8302a'))]; [(m.lathe(q * 5.0 - 1.5 + i * 1.5, 1.85, -.19, [(.30, 0), (.001, .004)], 12 if not far else 6, c, .6, axis=(0, 0, -1)), face(m, q * 5.0 - 2.0 + i * 1.5, q * 5.0 - 1.0 + i * 1.5, .9, 1.22, -.195, d, .5)) for i, (c, d) in enumerate((('#f6d48a', '#5a2a1c'), ('#f3ead0', '#16324a'), ('#f0b060', '#3a1210')))]
     m.box(0, 3.0, 0, 9.0, 1.15, .4, '#1f2a3a'); write(m, 'ΘΕΡΙΝΟ ΣΙΝΕΜΑ', 0, 3.28, -.23, .56, '#ffe2a0', 1, 7.6); [m.ball(-4.4 + i * 8.8 / 21, y, -.24, .07, '#fff0c0', 4, 1) for i in range(22 if not far else 0) for y in (3.08, 4.07)]; return m
 @thing('lychnos', 900, 0, [7, '#ffb65a', .6, .6])
 def lychnos(far):      # an oil lamp on a tier of the stadium

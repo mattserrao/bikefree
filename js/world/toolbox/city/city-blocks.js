@@ -193,7 +193,7 @@ export function planCity(buildings, index, cfg = {}, toLocal = null, dist = null
     const [u, w] = b.pts[(i + 1) % b.pts.length], L = Math.hypot(u - x, w - z), nx = (w - z) / L, nz = -(u - x) / L, mx = (x + u) / 2, mz = (z + w) / 2; let cover = 0, top = 0;
     for (const q of [.15, .5, .85]) { const px = x + (u - x) * q + nx * 1.1, pz = z + (w - z) * q + nz * 1.1, n = (grid.get(key(px, pz)) || []).find((o) => o !== b && inside(px, pz, o.pts)); if (n) { cover++; top = Math.max(top, n.H); } }
     const r = beside(index, mx, mz, 90), front = !!r && r.d < 46 && (nx * (index.xs[r.i] - mx) + nz * (index.zs[r.i] - mz)) / (r.d || 1) > .55;
-    return { x, z, u, w, L, nx, nz, party: cover >= 2 && !(cfg.festive && front), top, front };      // ([pittsburgh] a wall that looks at the ridden road is no party wall, whatever the map says stands before it)
+    return { x, z, u, w, L, nx, nz, party: cover >= 2 && !((cfg.festive || cfg.boards === 'gr') && front), top, front };      // ([pittsburgh] a wall that looks at the ridden road is no party wall, whatever the map says stands before it)
   });
   out.sights = sights; return out;
 }
