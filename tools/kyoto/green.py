@@ -38,4 +38,5 @@ def apply(S, api):
     u = city.AV; v_ = np.array((u[1], -u[0])); [c(city.SHRINE - u * a + v_ * b, 15) for a in (0, 18, 36, 54) for b in (-32, -14, 0, 14, 32)]
     ring = lambda P, sp, e, **o: T.append({'ring': [api['ll'](p) for p in P], 'species': list(sp), 'spacingM': e, 'edgeM': 1, 'gap': .06, **o}); Q = lambda a0, a1, b0, b1: [city.SHRINE - u * a + v_ * b for a, b in ((a0, b0), (a0, b1), (a1, b1), (a1, b0))]
     ring(Q(12, 60, 20, 44), ('sakura0', 'sakura1'), 12); ring(Q(12, 60, -44, -20), ('sakura0', 'sakura1'), 12); ring([river(*q) for q in ((-70, -246), (210, -236), (230, -330), (-70, -330))], ('sakura0', 'yamazakura0', 'sakura1'), 10.5, scale=1.15)
+    e, u = np.array(at(END - 1)), np.array(plan.way(END - 2)); n = np.array((u[1], -u[0])); ring([e + u * a + n * b for a, b in ((38, 14), (62, 6), (84, 60), (40, 66))], ('sakura0', 'yamazakura0', 'sakura1'), 11)
     e = land.PAV; [c(e + np.array(v), 14) for v in ((0, 0), (22, 4), (44, 0), (60, 0), (-20, 8), (10, 22), (30, 18))]

@@ -59,7 +59,10 @@ _S = None
 def ground_at(x, y):
     """the baked land under a place of the plan"""
     global _S
-    if _S is None: z = np.load(os.path.join(B.ROOT, 'tools/.cache/kyoto-ground.npz')); _S = (z['H'].astype(float), float(z['x0']), float(z['y1']))
+    if _S is None:
+        f = os.path.join(B.ROOT, 'tools/.cache/kyoto-ground.npz')      # (left there by this file's own run; without it the land is worked out again: some seconds)
+        if os.path.exists(f): z = np.load(f); _S = (z['H'].astype(float), float(z['x0']), float(z['y1']))
+        else: H, _, _, _, x0, y1, _, _ = field(); _S = (H.astype(np.float32).astype(float), float(x0), float(y1))
     H, x0, y1 = _S; return float(ndimage.map_coordinates(H, [[(y1 - y) / CELL], [(x - x0) / CELL]], order=1, mode='nearest')[0])
 
 
