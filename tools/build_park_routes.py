@@ -576,6 +576,12 @@ def build(key):
         eles = e3 + e3[:1]
     else:
         eles = [max(park.get('min_ele', -1e9), elevation(lat, lon)) for lat, lon in pts]
+    if not one and not oab:      # [kigali treatment, 25 Dec 2026] a lap's heights given over a stretch [[m, ele], …], eased out of the model's over 60 m at either end (as above for one-way roads)
+        for K in park.get('ele_lap', []):
+            for i in range(max(0, K[0][0] // 10 - 6), min(len(eles), K[-1][0] // 10 + 7)):
+                m = i * 10; m2 = max(K[0][0], min(K[-1][0], m)); x = next(y0 + (y1 - y0) * (m2 - m0) / (m1 - m0) for (m0, y0), (m1, y1) in zip(K, K[1:]) if m2 <= m1); w = max(0, min(1, 1 + min(m - K[0][0], K[-1][0] - m) / 60)); eles[i] = x * w + eles[i] * (1 - w)
+            lo, hi = max(0, K[0][0] // 10 - 12), min(len(eles), K[-1][0] // 10 + 13); src = list(eles)
+            for i in range(lo, hi): eles[i] = sum(src[max(0, min(len(src) - 1, i + o))] * (9 - abs(o)) for o in range(-8, 9)) / 81
     ascent = 0.0
     # light smoothing for the ascent estimate only
     sm = [sum(eles[max(0, i - 4):i + 5]) / len(eles[max(0, i - 4):i + 5]) for i in range(len(eles))]
