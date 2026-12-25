@@ -32,7 +32,7 @@ ROWS = [
 ]
 # the monasteries: which house, its tower and size, where, the height of its floor above the sea, which way its front looks (compass)
 MONKS = {
-    'Megalo Meteoro': ('megalo', 'megalo', 1.05, (39.7258, 21.6257), 598, 200), 'Varlaam': ('broad', 'megalo', .80, (39.7245, 21.6296), 545, 150), 'Rousanou': ('keep', 'finger', .74, (4884, -46, 0), 474, 190), 'Agios Nikolaos': ('keep', 'finger', .62, (3322, -47, 0), 432, 150),
+    'Megalo Meteoro': ('megalo', 'megalo', 1.32, (39.7258, 21.6257), 598, 200), 'Varlaam': ('broad', 'megalo', 1.02, (39.7246, 21.6296), 545, 150), 'Rousanou': ('keep', 'finger', .78, (4884, -48, 0), 476, 190), 'Agios Nikolaos': ('keep', 'finger', .70, (3322, -50, 0), 432, 150),
     'Agia Triada': ('spire', 'finger', 1.12, (39.7152, 21.6374), 588, 20), 'Agios Stefanos': ('broad', 'megalo', .85, (39.7094, 21.6397), 604, 190),
     'Over the square': ('spire', 'finger', .86, (13520, 6, 415), 340, 192),
 }

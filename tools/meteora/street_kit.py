@@ -189,7 +189,7 @@ def cart(far):      # a trailer heaped with cotton
 # ------------------------------------------------------------------------------------------------ on the rock
 @thing('spilia', 520, 0)
 def cave(far):      # a hermit's cave: a mouth in the cliff walled with a few stones, a floor of poles, a ladder hanging from it (it stands on the rock's face: −z looks out)
-    m = M(far); s = N(far, 14, 8); A = np.linspace(0, math.tau, s, endpoint=False); rim = [(math.sin(a) * 2.5, 1.6 + math.cos(a) * (2.0 if math.cos(a) > 0 else 1.5), -.35) for a in A]; m.add([(0, 1.6, .3), *rim], [(0, 0, -1)] * (s + 1), rgb('#1f1a17'), [t for i in range(s) for t in (0, 1 + i, 1 + (i + 1) % s)] + [t for i in range(s) for t in (0, 1 + (i + 1) % s, 1 + i)])
+    m = M(far); s = N(far, 14, 8); A = np.linspace(0, math.tau, s, endpoint=False); rim = [(math.sin(a) * 2.5, 1.6 + math.cos(a) * (2.0 if math.cos(a) > 0 else 1.5), -.35) for a in A]; m.add([(0, 1.6, .3), *rim], [(0, 0, -1)] * (s + 1), rgb('#4a4038'), [t for i in range(s) for t in (0, 1 + i, 1 + (i + 1) % s)] + [t for i in range(s) for t in (0, 1 + (i + 1) % s, 1 + i)])
     m.box(-1.2, .2, -.5, 1.7, 1.9, .3, STONE); m.box(-1.2, .5, -.68, .55, 1.0, .06, '#3a2a1c'); m.box(0, .0, -1.1, 5.4, .16, 1.9, WOOD); [m.rod((x, .02, -1.9), (x * .9, -1.5, .1), .08, .08, 5, WOOD2) for x in (-2.3, 0, 2.3)]
     [m.box(x, .16, -1.95, .07, .9, .07, WOOD2) for x in (-2.6, -1.3, 0)]; m.box(-1.3, 1.0, -1.95, 2.7, .07, .07, WOOD2); [m.box(x, -13, -1.75, .10, 14.2, .10, WOOD2) for x in (1.5, 2.2)]
     if not far: [m.box(1.85, -12.8 + i * .42, -1.75, .7, .06, .07, WOOD) for i in range(33)]
