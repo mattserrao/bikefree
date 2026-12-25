@@ -107,12 +107,14 @@ const DRESSED = /* glsl */`
         if (L == 3) { k = mix(vec3(1.), vec3(dot(k, vec3(.333))), .20); if (an.y < .5) {
           vec2 b = vec2(an.z > an.x ? vTp.x : vTp.z, vTp.y) / vec2(1.04, .46); float row = floor(b.y); b.x += .5 * mod(row, 2.) + .22 * hw21(vec2(row, 5.)); vec2 id = vec2(floor(b.x), row), f = min(fract(b), 1. - fract(b)) * vec2(1.04, .46), px2 = max(fwidth(vTp.xy) + fwidth(vTp.zy), vec2(1e-4));
           float w = max(px2.x, px2.y) * .5, r = hw21(id + floor(vTs * 97.)), j = 1. - smoothstep(.008, .013 + w, min(f.x, f.y)); k *= mix(1., .90 + .19 * r, 1. - smoothstep(.15, .5, w)); k *= mix(vec3(1.), vec3(1.03, 1., .94), hw21(id + 13.)); k *= 1. - .34 * j * min(1., .013 / (.006 + w)) * (1. - smoothstep(35., 90., dist)); } }`;
+// [hardknott treatment] "slate": true: walls of big square stones are laid in thin courses of slate instead, each stone a grey of its own
+const SLATE_IN = 'bool slt = L == 2 && an.y < .5; if (slt) { L = 8; sz = 1.05; uv.x *= .62; } ', SLATE_ON = ' if (slt) { float g_ = dot(k, vec3(.333)) * 1.5, r_ = vn2(vec2(uv.x * 5.3, floor(uv.y * 13.) * 1.7)); k = vec3(.93, 1., 1.05) * g_ * (.78 + .44 * r_); }';
 // [lofoten treatment] "snow": 1: what faces up on a house (roof, sills, steps; not a painted wall's own boards, some of which lean) lies under snow, thinner at a roof's edge and round the ridge; "lit": .9: that share of its floors has the lamps on behind every window
 const SNOWED = /* glsl */`
         if (!ground && vTk.r < .02 && abs(vTk.g * 255. / 80. - 1.) > .4) { float su = vTn.y, sn = vn2(vTw.xz * .8 + vTs * 31.) * .6 + vn2(vTw.xz * 3.1) * .4, sk = smoothstep(.42, .56, su) * smoothstep(.02, .16, uTnSnow - (1. - su) * .25 + (sn - .5) * .22); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.70, .745, .82) * (.92 + .12 * sn), sk); tnSnowK = sk; if (sk > .5) tnBump *= .15; }`;
 const LITUP = /* glsl */`{ float fl = floor(vTp.y / 2.7), sd = abs(vTn.x) > abs(vTn.z) ? 3. + sign(vTn.x) : sign(vTn.z), hs = hw21(vec2(floor(vTs * 911.) + sd * 7., fl * 3. + 1.)); if (hs < uTnLit) tnGl = max(tnGl, .60 + .13 * hw21(vec2(fl + sd, floor(vTs * 577.)))); }`;
 const TRIMS = Array.from({ length: 12 }, () => new THREE.Color());
-export function townMaterial(tex, { sky = {}, bounce = '#c79b6a', bounceK = .12, trims = null, under = null, wear = 1, dressed = false, snow = 0, lit = 0 } = {}) {
+export function townMaterial(tex, { sky = {}, bounce = '#c79b6a', bounceK = .12, trims = null, under = null, wear = 1, dressed = false, slate = false, snow = 0, lit = 0 } = {}) {
   const m = new THREE.MeshStandardMaterial({ roughness: .88, metalness: 0 });
   m.userData.town = { uTnTex: { value: tex }, uTnTop: { value: new THREE.Color(sky.top || '#3f6fb0') }, uTnHor: { value: new THREE.Color(sky.horizon || '#d8cdb8') }, uTnBounce: { value: new THREE.Color(bounce).multiplyScalar(bounceK) }, uTnWet: { value: 0 }, uTnWear: { value: (1 - wear) * .3 }, uTnDirt: { value: .25 + .75 * wear }, ...(snow ? { uTnSnow: { value: snow } } : {}), ...(lit ? { uTnLit: { value: lit } } : {}),
     uTnTrim: { value: trims ? TRIMS.map((c, i) => new THREE.Color(trims[Math.floor(i / 2) % trims.length][i % 2])) : TRIMS }, uTnTrims: { value: trims ? Math.min(6, trims.length) : 0 }, uTnUnder: { value: (() => { const c = new THREE.Color(under?.color || '#ada498'); return under ? new THREE.Vector4(c.r, c.g, c.b, under.surface ?? 1) : new THREE.Vector4(.42, .37, .33, 1); })() } };
@@ -140,8 +142,8 @@ export function townMaterial(tex, { sky = {}, bounce = '#c79b6a', bounceK = .12,
         int L = int(vTk.a * 255. / 16.); vec3 an = abs(vTn); float sz = TN_SIZE[L], dist = length(vTw - cameraPosition);
         bool ground = L == 6 && vTu.x != 0.; vec2 uv = ground ? vTu : an.y > .72 && L != 5 ? vTp.xz : an.z >= an.x ? vec2(vTp.x, -vTp.y) : an.x > .72 || L != 5 ? vec2(vTp.z, -vTp.y) : vec2(vTp.z, vTp.x);
         if (L == 5 || L == 11 && an.y > .2) uv = an.x > .8 ? vec2(vTp.z, -vTp.y) : vec2(vTp.x, vTp.z * (vTn.z < 0. ? -1. : 1.) / max(.3, an.y));
-        uv = uv / sz + (ground ? vec2(0.) : vec2(vTs * 7.3, vTs * 3.1));
-        vec4 t = texture(uTnTex, vec3(uv, float(L))); vec3 c = vTc.rgb, k = t.rgb * 2.; k *= k; float h = t.a, y = vTp.y; float lay = float(L); vec2 buv = uv;${dressed ? DRESSED : ''}
+        ${slate ? SLATE_IN : ''}uv = uv / sz + (ground ? vec2(0.) : vec2(vTs * 7.3, vTs * 3.1));
+        vec4 t = texture(uTnTex, vec3(uv, float(L))); vec3 c = vTc.rgb, k = t.rgb * 2.; k *= k; float h = t.a, y = vTp.y; float lay = float(L); vec2 buv = uv;${dressed ? DRESSED : ''}${slate ? SLATE_ON : ''}
         bool wall = (L <= 2 || L >= 8 && L < 11) && an.y < .5;
         if (wall) {      // weather: by the place on the house, different on each
           vec2 q = vec2(an.z > an.x ? vTp.x : vTp.z, y) + vTs * 91.; float big = vn2(q * .33) * .6 + vn2(q * 1.1) * .28 + vn2(q * 3.7) * .12;
@@ -171,7 +173,7 @@ export function townMaterial(tex, { sky = {}, bounce = '#c79b6a', bounceK = .12,
       .replace(anchor('#include <opaque_fragment>'), `if (vTk.b > .6 && vTk.b > vTk.r * .9) { vec3 V = normalize(vTw - cameraPosition), Nw = normalize((vec4(normal, 0.) * viewMatrix).xyz), R = reflect(V, Nw + (vec3(hw21(floor(vTp.xy * 1.4) + vTs), hw21(floor(vTp.yx * 1.4) - vTs), .5) - .5) * .03); float f = .06 + .94 * pow(1. - clamp(dot(-V, Nw), 0., 1.), 4.);
         vec3 c = mix(uTnHor, uTnTop, smoothstep(.1, .8, R.y)); float roofs = .30 + .12 * vn2(vec2(atan(R.x, R.z) * 9., 1.)); c = mix(vec3(.045, .04, .038), c, smoothstep(roofs - .03, roofs + .03, R.y)); outgoingLight += c * f * .85 * vTc.a; }\n#include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `bf-old-town-1${dressed ? '-dressed' : ''}${snow ? '-snow' : ''}${lit ? '-lit' : ''}`; return m;
+  m.customProgramCacheKey = () => `bf-old-town-1${dressed ? '-dressed' : ''}${slate ? '-slate' : ''}${snow ? '-snow' : ''}${lit ? '-lit' : ''}`; return m;
 }
 
 // ---------------------------------------------------------------------------------------------------------------- where everything stands
@@ -240,7 +242,7 @@ export function planOldTown(cfg, { frameAt, index, dist, K, solid = [] }) {
 export class OldTown {
   constructor(parent, K, plan, { cfg = {}, low = false, sky = {} } = {}) {
     this.group = new THREE.Group(); this.group.name = 'Old town'; parent.add(this.group); this.lamplit = cfg.lamplit || null; this.low = low; this.plan = plan; this.t = 0;
-    const M = this.material = townMaterial(K.tex, { sky: { ...sky, ...cfg.sky }, bounce: cfg.bounce?.color, bounceK: cfg.bounce?.k, trims: cfg.trims, under: cfg.under, wear: cfg.wear, dressed: !!cfg.dressed, snow: cfg.snow || 0, lit: cfg.lit || 0 }), items = this.items = [...plan.houses, ...plan.things].filter((q) => K.get(q.asset));
+    const M = this.material = townMaterial(K.tex, { sky: { ...sky, ...cfg.sky }, bounce: cfg.bounce?.color, bounceK: cfg.bounce?.k, trims: cfg.trims, under: cfg.under, wear: cfg.wear, dressed: !!cfg.dressed, slate: !!cfg.slate, snow: cfg.snow || 0, lit: cfg.lit || 0 }), items = this.items = [...plan.houses, ...plan.things].filter((q) => K.get(q.asset));
     const c = new THREE.Color(), m4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), P = new THREE.Vector3(), make = (list, name, cast) => {
       let v = 0, i = 0; const used = [...new Set(list.map((q) => q.asset))]; for (const n of used) for (const g of new Set([...K.get(n).geos, ...(K.get(n).far || [])])) if (g) { v += g.attributes.position.count; i += g.index.count; } if (!list.length) return null;
       const B = new THREE.BatchedMesh(list.length, v, i, M); B.name = name; B.castShadow = cast; B.receiveShadow = true; B.sortObjects = false; B.frustumCulled = false; B.perObjectFrustumCulled = true; B.userData.bake = cast; lightUploads(B); this.group.add(B);

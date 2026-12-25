@@ -12,14 +12,14 @@ export const G = {
   uCam: { value: new THREE.Vector3() }, uCentre: { value: new THREE.Vector2() }, uRider: { value: new THREE.Vector3() }, uClouds: { value: null }, uSkyAmb: { value: new THREE.Color() },
   uWin: { value: new THREE.Vector4() }, uFarN: { value: new THREE.Vector4(0, 0, 1, 0) }, uFarH: { value: null }, uFarI: { value: null }, uFarO: { value: new THREE.Vector4(0, 0, 1, 0) }, uCover: { value: null }, uSea: { value: 0 }, uLandMid: { value: new THREE.Vector2() }, uHere: { value: new Float32Array(256) },   // (the box round the rider where the fine land is whole; its middle and the weights at its tiles' corners, land.js _melt; the far land, and its finer middle: corner, cell, size; ground cover; the sea's level)
   uSkyTurn: { value: 0 }, uLamp: { value: new THREE.Vector4(0, 1, 0, 0) },   // (w: more light on what is underground, bore-light.js)
-  uNight: { value: 0 }, uAurora: { value: new THREE.Vector2(1, 0) }, uDusk: { value: 0 }, uMist: { value: new THREE.Vector4(0, 0, 0, 34) }, uShade: { value: 0 }, uWaterC: { value: new THREE.Color(.0045, .030, .038) }, uShoal: { value: new THREE.Color(.004, .050, .046) }, uBed: { value: new THREE.Color(.05, .048, .046) },   // (uShade: how far the shade's blue is taken back, as the eye does)
+  uNight: { value: 0 }, uAurora: { value: new THREE.Vector2(1, 0) }, uDusk: { value: 0 }, uMist: { value: new THREE.Vector4(0, 0, 0, 34) }, uShade: { value: 0 }, uRun: { value: new THREE.Vector3(1, 120, .30) }, uWaterC: { value: new THREE.Color(.0045, .030, .038) }, uShoal: { value: new THREE.Color(.004, .050, .046) }, uBed: { value: new THREE.Color(.05, .048, .046) },   // (uShade: how far the shade's blue is taken back, as the eye does; uRun: the cloud shadows on the land: how fast they run, how far off they begin (m), how much sun is left under them: routes.js ground.cloudRun [hardknott treatment])
   uVeg: { value: new THREE.Vector3(1, 1, 1) }, uLook: { value: new THREE.Vector4(0, 0, 1, 0) },   // (the look's: clean, wet, haze, storm)
 };
 
 export const COMMON = /* glsl */`
 #define PI2x 6.28318530718
 uniform float uTime; uniform sampler2D uSlope, uLight, uShore, uNoise, uSky, uFarI, uCover; uniform highp sampler2D uHeight, uFarH; uniform vec4 uFarO, uFarN, uWin; uniform float uSea; uniform vec2 uLandMid; uniform vec4 uHere[64]; uniform highp sampler2DArray uAlb, uNrm;
-uniform vec3 uSunDir, uSunCol, uCam, uRider, uSkyAmb; uniform vec2 uCentre; uniform vec3 uVeg; uniform vec4 uLook; uniform float uShade; uniform vec4 uLamp, uMist;
+uniform vec3 uSunDir, uSunCol, uCam, uRider, uSkyAmb; uniform vec2 uCentre; uniform vec3 uVeg; uniform vec4 uLook; uniform float uShade; uniform vec4 uLamp, uMist; uniform vec3 uRun;
 vec2 fieldUV(vec2 p){ return (p + ${HALF}. + 1.) / ${FIELD}.; }
 float hash12(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 vec2 hash22(vec2 p){ vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
@@ -41,7 +41,7 @@ float land(vec2 p){ float kw = inWin(p); if (kw <= 0.) return farLand(p); vec2 g
   for (int j = 0; j < 4; j++) r += b[j] * dot(a, vec4(hAt(i + ivec2(-1, j - 1)), hAt(i + ivec2(0, j - 1)), hAt(i + ivec2(1, j - 1)), hAt(i + ivec2(2, j - 1)))); float h0 = hAt(i), h1 = hAt(i + ivec2(1, 0)), h2 = hAt(i + ivec2(0, 1)), h3 = hAt(i + ivec2(1)); r = clamp(r, min(min(h0, h1), min(h2, h3)) - .12, max(max(h0, h1), max(h2, h3)) + .05); return kw < 1. ? mix(farLand(p), r, kw) : r; }
 float shoreAt(vec2 p){ return offWin(p) ? (farLand(p) < uSea ? -300. : 300.) : textureLod(uShore, fieldUV(p), 0.).r; }
 vec4 lightAt(vec2 p){ vec4 f = texture2D(uFarI, farUV(p)), n = texture2D(uLight, fieldUV(p)); float k = inWin(p); return vec4(mix(f.rg, n.rg, k), n.ba * k + vec2(0., 1.) * (1. - k)); }
-float cloudShade(vec2 p){ vec2 q = p / 2600. + uTime * vec2(-.0011, .0006); float n = texture2D(uNoise, q).r * .65 + texture2D(uNoise, q * 3.1 + .37).r * .35; float near = smoothstep(120., 700., distance(p, uCam.xz)); return mix(1., .30, smoothstep(.53, .66, n) * near); }
+float cloudShade(vec2 p){ vec2 q = p / 2600. + uTime * uRun.x * vec2(-.0011, .0006); float n = texture2D(uNoise, q).r * .65 + texture2D(uNoise, q * 3.1 + .37).r * .35; float near = smoothstep(uRun.y, uRun.y + 580., distance(p, uCam.xz)); return mix(1., uRun.z, smoothstep(.53, .66, n) * near); }
 vec3 skyLut(vec3 d){ float e = sqrt(clamp(d.y, 0., 1.)); return texture2D(uSky, vec2(atan(d.z, d.x) / PI2x, .5 / 64. + e * 63. / 64.)).rgb * (1. - uLook.w * smoothstep(-.35, .75, -dot(normalize(d.xz + 1e-5), normalize(uSunDir.xz))) * smoothstep(1., .35, d.y)); }
 vec3 air(vec3 c, vec3 w){
   vec3 v = w - uCam; float L = length(v);
