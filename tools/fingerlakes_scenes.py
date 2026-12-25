@@ -75,7 +75,8 @@ def skaneateles():
     S['paving'] = [pave(20, 460, 9, '#b4b0a6'), pave(FIN - 80, END, 12, '#a8a296')]
     old_town(S, [(205, 430, None, {'sides': ['left']}), (296, 420, None, {'sides': ['right']})], region='mainstreet', seed=81, sun=(17, 284), baked='golden', colours=S['lighting']['tune'], light=False)
     S['finishView'].update(bearingDeg=304, liftM=16, pushM=12, side='right', clearM=300)
-    return S
+    from skaneateles import dress      # [skaneateles treatment, 24 Dec 2026] tools/skaneateles/
+    return dress(S, {'END': END, 'FIN': FIN, 'R': R, 'row': row, 'zones': zones, 'crowd': crowd, 'race': lambda c: NY.race(FIN, END, c, ['SKANEATELES'], 34001), 'boards': lambda *b: boards(NY, *b), 'parked': lambda q: NY.parked(R, q, 8.0)})
 
 
 def october(S):
