@@ -5,7 +5,7 @@
 //   const L = new RideLight(world, cfg)      await L.prepare() · L.frame() once a frame · L.sky() in place of sky.js lightSky()
 import * as THREE from '../../vendor/three.js';
 import { G, SUN } from './lit.js';
-import { skyTable, sunColour, duskAt, DUSK_SUN, skyMean } from './sky.js';
+import { skyTable, sunColour, duskAt, DUSK_SUN, skyMean, amberSky } from './sky.js';
 
 const W = 128, H = 64, STEP_M = 12, ENV_M = 36, T = THREE.DataUtils.toHalfFloat, F = THREE.DataUtils.fromHalfFloat, ln = (v) => Math.log(Math.max(1e-5, v)), ease = (k) => k * k * (3 - 2 * k), dir = (el, az, o) => { const e = el * Math.PI / 180, a = az * Math.PI / 180; return o.set(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)); };
 /** the look between two keys: numbers and lists go over evenly, the rest halfway        pure */
@@ -19,9 +19,9 @@ export class RideLight {
   constructor(world, cfg) { this.w = world; this.cfg = cfg; this.keys = fullKeys(world.looks.own, cfg.keys); this.s = NaN; this.envS = NaN; this.sunAt = new THREE.Vector3(9, 9, 9); this.landAt = new THREE.Vector3(9, 9, 9); this.D = new Float32Array(W * H * 3); this.ready = false; this.lap = 0; }
   /** The skies of its keys, each with the sun at the middle of the picture (sun: its height alone), as logarithms. */
   async prepare() {
-    const had = SUN.clone(), sky = new Map(); for (const q of this.keys) { const el = q.look.sun[0]; if (q.look.dusk >= 1 || sky.has(el)) continue; const e = el * Math.PI / 180; SUN.set(Math.cos(e), Math.sin(e), 0); const t = skyTable(W, H), h = t.image.data, o = new Float32Array(W * H * 3); for (let i = 0; i < W * H; i++) for (let c = 0; c < 3; c++) o[i * 3 + c] = ln(F(h[i * 4 + c])); t.dispose(); sky.set(el, { sky: o, sun: sunColour().toArray().map(ln) }); SUN.copy(had); await new Promise((r) => setTimeout(r, 0)); }
+    const had = SUN.clone(), sky = new Map(); for (const q of this.keys) { const el = q.look.sun[0], am = q.look.amber || 0, id = `${el}|${am}`; if (q.look.dusk >= 1 || sky.has(id)) continue; const e = el * Math.PI / 180; SUN.set(Math.cos(e), Math.sin(e), 0); const t = skyTable(W, H), h = t.image.data, o = new Float32Array(W * H * 3), sun = sunColour().clone(); if (am > 0) amberSky(am, h, sun); for (let i = 0; i < W * H; i++) for (let c = 0; c < 3; c++) o[i * 3 + c] = ln(F(h[i * 4 + c])); t.dispose(); sky.set(id, { sky: o, sun: sun.toArray().map(ln) }); SUN.copy(had); await new Promise((r) => setTimeout(r, 0)); }
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const c = duskAt((j / (H - 1)) ** 2, .5 + .5 * Math.cos(((i + .5) / W) * Math.PI * 2)); for (let n = 0; n < 3; n++) this.D[(j * W + i) * 3 + n] = ln(c[n]); }
-    const dusk = DUSK_SUN.map(ln); for (const q of this.keys) { const k = q.look.dusk || 0, d = sky.get(q.look.sun[0]), g = ln(q.look.glow ?? 1); q.sky = k >= 1 ? this.D : k > 0 ? d.sky.map((v, i) => v + (this.D[i] + g - v) * k) : d.sky; if (k >= 1 && g) q.sky = this.D.map((v) => v + g); q.sun = d && k < 1 ? d.sun.map((v, i) => v + (dusk[i] + g - v) * k) : dusk.map((v) => v + g); const b = ln(q.look.sunK ?? 1); if (b) q.sun = q.sun.map((v) => v + b); }
+    const dusk = DUSK_SUN.map(ln); for (const q of this.keys) { const k = q.look.dusk || 0, d = sky.get(`${q.look.sun[0]}|${q.look.amber || 0}`), g = ln(q.look.glow ?? 1); q.sky = k >= 1 ? this.D : k > 0 ? d.sky.map((v, i) => v + (this.D[i] + g - v) * k) : d.sky; if (k >= 1 && g) q.sky = this.D.map((v) => v + g); q.sun = d && k < 1 ? d.sun.map((v, i) => v + (dusk[i] + g - v) * k) : dusk.map((v) => v + g); const b = ln(q.look.sunK ?? 1); if (b) q.sun = q.sun.map((v) => v + b); }
     this.ready = true; this.frame(true);
   }
   /** The way along the ride; round again after its end it stays evening. */

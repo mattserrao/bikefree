@@ -4149,7 +4149,7 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.104.0 — Hetch Hetchy: the Pittsburgh treatment (branch `treat-hetchhetchy-test`, PR #351, 25 Dec)
+## v1.105.0 — Hetch Hetchy: the Pittsburgh treatment (branch `treat-hetchhetchy-test`, PR #351, 25 Dec)
 
 The day after a storm, both falls in spring flood and larger than life. Review agent 17/30 before its fixes; self-scored 26/30 after them (goal 27); accepted by the owner. Built by `tools/hetchhetchy_scenes.py` and `tools/hetchhetchy/`; the ground comes from the old survey in git, then `ground.py` and `cover.py`.
 
@@ -4158,6 +4158,18 @@ The day after a storm, both falls in spring flood and larger than life. Review a
 - Toolbox, off unless asked: `ground.slab` (`js/engine/slab-granite.js`, clean ice-worn granite), `js/engine/sierra-trees.js`, `stepFalls` keys `flood`, `foamM`, `tuck` and `bow.footY`, `stillLake.whole`, `tunnels[].hewn.hood`, `bridges[].joined` for `haunch` rails, `road.seam`, `rideLight.round`.
 - Cost on High: 114 draws and 1.32 M triangles on average without shadows; heaviest place measured 187 draws, 1.78 M with them.
 - Left: km 16-24 in the mountain's own shade; faint dotted cracks in the land near the falls (shared fault); frame rate, motion and a real phone not checked.
+
+## v1.104.0 — Central Park: the Pittsburgh treatment (branch `treat-centralpark-test`, PR #326, 25 Dec)
+
+An October race day in low gold that sinks through the lap, deepest at the finish. Four independent reviews: 18, 23, 23 and 26/30, the last with nothing broken; its findings were then fixed, self-scored 28/30. The route's own parts are in `tools/centralpark/`; distance, climbs and race rules are not changed.
+
+- Sights nearer and larger than in life, turned to the drive: Bethesda Terrace, Bow Bridge, Belvedere Castle, the Blockhouse; the Met has a columned front and an upper storey.
+- Light: the sun goes from 17° to 7.5°, a misty North Woods, sun flecks, a golden sky. Low hills and tree groups at km 4-5 (`tools/centralpark/hills.py`).
+- Set pieces: geese off the Reservoir (km 7.5), leaves on Harlem Hill (km 5.6). Finds: a bronze cat, a pianist, a boat pond, jazz bands, painters, chess tables, kites, ball games.
+- **Changed for every route:** crowd and barrier stretches whose length divides by 6 m were never drawn and now stand (71 routes have some; looked at on Paris, Tokyo and Madrid only); another rider between the camera and one's own fades out.
+- Toolbox, off unless asked: `jets` (fountain), `skein` (geese), `leafWaves`, `avenue.skin` and `round`, `look.amber`, `flecks`, `lake.glitter` and `trees`, four fall tree kinds (`js/engine/park-trees.js`).
+- Cost: worst measured place with shadows 293 draws (km 2.48; limit 300), 2.46 M triangles (km 9.64; limit 2.7 M); Light at most 212 draws.
+- Left: the red maples at km 6.9-7.3 are the quietest stretch; frame rate, a real phone, and laps two and three beyond the crossings of the line not checked.
 
 ## v1.103.0 — Madrid: the Pittsburgh treatment (branch `treat-madrid-test`, PR #345, 25 Dec)
 

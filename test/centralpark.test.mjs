@@ -15,7 +15,7 @@ test('no tree of the park stands on the drive', () => {
   for (const t of P.trees) if (pts.some((p) => Math.abs(p[0] - t[0]) < 1e-4 && d(p, t) < 8.5)) assert.fail(`${t}`);
 });
 test('every placed model and street thing is in a kit the scene loads', () => {
-  const kits = new Set(S.kits.flatMap((f) => Object.keys(read(f).assets))), street = new Set(Object.keys(read(S.street.kit).assets));
+  const kits = new Set(S.kits.flatMap((f) => Object.keys(read(f).assets))), street = new Set([S.street.kit, ...(S.street.kits || [])].flatMap((f) => Object.keys(read(f).assets)));
   for (const q of S.place) assert.ok(kits.has(q.asset), q.asset); for (const q of [...S.street.items, ...S.street.every, ...S.street.fences]) assert.ok(street.has(q.asset), q.asset);
   const sky = read(S.cityBlocks.skyline.kit).assets; for (const q of S.cityBlocks.skyline.items) assert.ok(sky[q.asset], q.asset);
 });

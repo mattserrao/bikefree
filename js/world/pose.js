@@ -38,6 +38,7 @@ export function lockedChase(world, riderPos, pos, look, dt, back, floorAt = null
   O.x += (pos.x - riderPos.x - O.x) * k; O.y += (pos.y - riderPos.y - O.y) * k; O.z += (pos.z - riderPos.z - O.z) * k;
   O.lx += (look.x - riderPos.x - O.lx) * kl; O.ly += (look.y - riderPos.y - O.ly) * kl; O.lz += (look.z - riderPos.z - O.lz) * kl;
   // the level distance held at exactly `back` (a swing round a turn eases; the distance never stretches)
+  world.camBackM = back;      // (toolbox/life/race-riders.js: who rides nearer the camera than this is in the way)
   const h = Math.hypot(O.x, O.z) || 1, s = back / h;
   const cx = riderPos.x + O.x * s, cz = riderPos.z + O.z * s;
   let cy = riderPos.y + O.y;
