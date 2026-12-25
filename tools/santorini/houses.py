@@ -159,7 +159,7 @@ def bal(far):      # a white balustrade, 5 m
     else: [m.lathe(x, .16, 0, [(.075, 0), (.10, .18), (.05, .36), (.075, .66)], 6, WHITE) for x in np.arange(-2.3, 2.4, .31)]
     m.box(-2.4, 0, 0, .34, 1.12, .4, WHITE); return m
 @thing('wal', 5, .4, 420)
-def wal(far): m = V(84); cube(m, 0, -.2, 5.06, .4, -4.5, .84, bev=.09); return m
+def wal(far): m = V(84); cube(m, 0, -.2, 5.06, .4, -1.3, .84, bev=.09); return m
 @thing('walb', 5, .4, 420)
 def walb(far): m = V(85); cube(m, 0, -.18, 5.02, .36, -3.5, .92, bev=.09); boug(m, [(-1.2, .95, 0, .6, .7), (-.3, 1.05, .05, .7, .75), (.7, .9, 0, .55, .7)], far, 260); return m
 @thing('lamp', reach=320, foot=.5, glow=[13, '#ffd08a', 1, 3.6])

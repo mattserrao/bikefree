@@ -63,7 +63,7 @@ def strip(put, asset, a, b, right, step=4.7, y=0., face='road', skip=(), seed=0,
     m = a + step / 2; R = random.Random(seed); n_ = 0
     while m < b:
         k = 1 + (abs(right) + 4) * abs(bend(m, 8)); q = alt if alt and R.random() < .22 else asset      # (a piece on the outside of a bend covers less of the road's own metres)
-        tight = bend(m, 8) * right > 0 and k > 1.42      # (no pavement on the inside of a hairpin: its pieces would lie over each other)
+        tight = bend(m, 8) * right > 0 and k > (1.16 if asset == 'wal' else 1.42)      # (no pavement on the inside of a hairpin: its pieces would lie over each other)
         if not any(p <= m <= q_ for p, q_ in skip) and not tight: put(q, m, right, y=round(y + .006 * (n_ % 2), 3), face=face, slope=True)
         n_ += 1; m += step / k
 

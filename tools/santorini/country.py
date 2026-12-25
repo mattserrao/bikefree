@@ -45,6 +45,15 @@ def apply(S, api):
     I('ch1', 5850, 10.5, y=-.3); T.add(foot(5850, 10.5, ('road', 0), 11, 15)); strip(put, 'wal', 5830, 5842, 7.0, y=0); strip(put, 'wal', 5858, 5872, 7.0, y=0)
     for q, m in (('th5', 6702), ('gt1', 6709), ('st1', 6717), ('yd1', 6726), ('th6', 6736), ('sh4', 6745)): I(q, m, 8.4, y=.05); T.add(foot(m, 8.4, ('road', 0), *TS[q]))
     strip(put, 'walb', 11644, 11770, 7.0, y=0); strip(put, 'walb', 3480, 3566, 7.0, y=-.1); strip(put, 'walb', 3480, 3566, -7.0, y=-.1); strip(put, 'wal', 3834, 3870, 7.0, y=-.1); la, lo = W.at(11712, 17); mill(I, la, lo, W.ele(11712) + rel(11712, 17) - .5, 320, 1.1); I('ch2', 11745, 11, yaw=8, dy=.1)
+    # one large thing to every plain stretch: farmsteads in the vines, a second church, a walled garden before the gorge
+    for m0, sd, r, L in ((4330, 1, 9.5, ('th5', 'gt1', 'th6', 'yd1')), (4650, -1, 9.5, ('st1', 'th5', 'gt1')), (5240, 1, 10, ('yd1', 'th6', 'th5')), (6190, 1, 9.5, ('th3', 'gt1', 'th5', 'st1')), (12290, 1, 9.5, ('th6', 'gt1', 'th5')), (15225, 1, 9.5, ('th5', 'yd1', 'th6', 'gt1')), (15290, -1, 9.5, ('st1', 'th6', 'gt1'))):
+        m = m0
+        for q in L:
+            w, d = TS[q]; m += w / 2; g = foot(m, sd * r, ('road', 0), w - .3, d)
+            if not T.hit(g, 2) and abs(rel(m, sd * (r + 4))) < 3.4: put(q, m, sd * r, y=round(rel(m, sd * (r + 1)) + .25, 2)); T.add(g)
+            m += w / 2 + .05
+        strip(put, 'walb', m0 - 12, m0 - 1, sd * 6.9, y=-.05); strip(put, 'walb', m + 1, m + 13, sd * 6.9, y=-.05); [I('olive', q, sd * 9, dy=-.1) for q in (m0 - 8, m + 7)]
+    I('ch1', 6330, 11, y=-.2); strip(put, 'pez', 4552, 4678, 6.6, step=4.9, y=-.35); [I('amp', m, r, scale=1.0) for m in range(4556, 4676, 10) for r in (16.4, 23.6) if abs(rel(m, r) - rel(m, r + 6)) < 2.4]
     # ---- Skaros
     la, lo = W.at(11190, -235); I('skaros', 11190, 0, at=(la, lo), head=W.head(11190) + 180, yy=W.ele(11190) - 1, foot=False)
     # three old mills in a row on the open rim, a shepherds' chapel in the bend beyond the pass
@@ -88,4 +97,11 @@ def apply(S, api):
             g0 = ground(x + fx * 4, y + fy * 4); g = Polygon([((lo - 0) * KX + (fy * u + fx * v), la * KY + (-fx * u + fy * v)) for u, v in ((-w / 2, 0), (w / 2, 0), (w / 2, dd * .9), (-w / 2, dd * .9))])
             if g0 < 20 or ROAD.distance(g) < 7.5 or T.hit(g, 16) or any(math.hypot(x + fx * 6 - u, y + fy * 6 - v) < 9 for u, v in knolls): continue
             y_ = min(g0 + 2.2, top - 1.0 - .10 * d) - (4.6 if q == 'ch1' else 0); T.add(g); n += 1; I(q, 19560, 0, at=(la, lo), head=f, yy=round(y_, 2), foot=False)
+    # up both mill hills: houses in rings, looking out, to just under the mills' feet
+    for u, v in knolls:
+        for d in (10, 18, 26, 34):
+            for b in range(0, 360, 12 if d > 20 else 20):
+                a = math.radians(b + d); x, y = u + math.sin(a) * d, v + math.cos(a) * d; q = R.choice(KD); w, dd = TS[q]; fx, fy = math.sin(a), math.cos(a); la, lo = ll(x, y); g0 = ground(x, y); g = Polygon([(lo * KX + (fy * s + fx * t), la * KY + (-fx * s + fy * t)) for s, t in ((-w / 2, 0), (w / 2, 0), (w / 2, dd * .9), (-w / 2, dd * .9))])
+                if g0 < 20 or ROAD.distance(g) < 7.5 or T.hit(g, 9): continue
+                T.add(g); n += 1; I(q, 19560, 0, at=(la, lo), head=math.degrees(a), yy=round(min(g0 + 1.4, ground(u, v) - .6), 2), foot=False)
     print('  Oia round the finish', n)
