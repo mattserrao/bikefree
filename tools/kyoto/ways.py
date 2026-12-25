@@ -18,6 +18,7 @@ class Piece:
             if (far if f else near): m.quad(*q, col, glow, gloss)
 def cell(p, kind, size=120):
     n = f'wy_{kind}{int(p[0] // size)}_{int(p[1] // size)}'.replace('-', 'n'); return pieces.get(n) or Piece(n, (p[0] // size + .5) * size, (p[1] // size + .5) * size)
+at_road = lambda p: land.ROAD.distance(Point(*p)) < 230
 unit = lambda v: np.array(v, float) / (np.hypot(*v) + 1e-9)
 
 
@@ -86,6 +87,16 @@ def build():
     ms = seg(plan.BANK[0] - 14, plan.BANK[1] + 4); wall([off(m, 6.2) for m in ms], [T(m) for m in ms], plan.W_KAMO - 1.6, -1, batter=.16)
     # the river at Arashiyama: the quay on its north bank, the road on its south bank
     ms = seg(plan.QUAY[0] + 4, plan.QUAY[1] + 4); wall([off(m, 6.1) for m in ms], [T(m) for m in ms], plan.W_OI - 1.4, -1, batter=.3, rail='low'); ms = seg(plan.FARB[0] - 6, plan.FARB[1]); wall([off(m, 6.0) for m in ms], [T(m) for m in ms], plan.W_OI - 1.4, -1, batter=.3, rail='low')
+    # soft banks: a rim of mown earth round the flooded fields and the two ponds, so that the water ends in a clean line
+    from .ground import ground_at
+    for name, poly, lv in [w for w in land.WATERS if 'Paddy' in w[0] or w[0] in ('Hirosawa', 'Kyōko-chi')]:
+        wide, back = (4.6, 1.6) if 'Paddy' in name else (8.0, 1.5); g = poly.buffer(-back - 4).buffer(4); g = max(getattr(g, 'geoms', [g]), key=lambda q: q.area); L = g.exterior; n = max(12, int(L.length / 3.2)); ring = [np.array(L.interpolate(k / n, normalized=True).coords[0]) for k in range(n)]; T = []
+        for k in range(n):
+            t = unit(ring[(k + 1) % n] - ring[k - 1]); o = np.array((t[1], -t[0])); o = o if not g.contains(Point(*(ring[k] + o * .5))) else -o; w = min(wide, land.ROAD.distance(Point(*ring[k])) - 4.7); T.append(None if w < .8 else (ring[k], ring[k] + o * w * .3, ring[k] + o * w, o, max(lv + .3, ground_at(*(ring[k] + o * w)) + .05), max(lv + .22, ground_at(*ring[k]) + .1), max(lv + .42, ground_at(*(ring[k] + o * w * .3)) + .14)))
+        for k in range(n):
+            a, b = T[k], T[(k + 1) % n]
+            if a is None or b is None or not at_road(a[0]): continue
+            c = cell((a[0] + b[0]) / 2, 'bk'); q = (-a[3][0], 0, a[3][1]); col = tint('#3d4c28', .94 + .12 * ((k * 7) % 10) / 10); c.look(q, c.P(a[0], lv - .7), c.P(b[0], lv - .7), c.P(b[0], b[5]), c.P(a[0], a[5]), '#4a4030'); c.look((0, 1, 0), c.P(a[0], a[5]), c.P(b[0], b[5]), c.P(b[1], b[6]), c.P(a[1], a[6]), col); c.look((0, 1, 0), c.P(a[1], a[6]), c.P(b[1], b[6]), c.P(b[2], b[4]), c.P(a[2], a[4]), col)
     foot = {'Tatsumi-bashi': plan.W_SHIRA, 'Sakura-bashi': plan.W_PATH, 'Kamo-Ōhashi': plan.W_KAMO, 'Togetsukyō': plan.W_OI}
     for b in plan.BR: b['foot'] = foot[b['name']] - 2.6; bridge(b, *{'slab': ('slab', .5, 'red'), 'stone': ('stone', .9, 'stone'), 'timber': ('timber', .75, 'wood')}[b['kind']])
     print(f'  {len(pieces)} lengths of wall and bridge'); return {n: (lambda far, p=p: p.m[bool(far)]) for n, p in pieces.items() if p.m[False].V}, {n: 2200 for n in pieces}

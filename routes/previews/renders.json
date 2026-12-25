@@ -128,12 +128,28 @@
    "sha": "cf5787074571d9534e0e6f8d8ff012fe68f13ee8a3203240e68125d4bce3ee73",
    "bytes": 15792
   },
+  "bigsur-15390-bixby-creek-bridge.webp": {
+   "park": "bigsur",
+   "s": 15390,
+   "subject": "Bixby Creek Bridge",
+   "frac": 0.24,
+   "inputs": "6a8080549796cbdb",
+   "sha": "377b3e8d99dadec8be6e6842f3e3bd2b9be0de4c0b0d4af9696266171a4b3123",
+   "bytes": 12558
+  },
   "bigsur-20.webp": {
    "park": "bigsur",
    "s": 20,
    "inputs": "c33d2f336f4e8b20",
    "sha": "39982008699fa0041fb3341899d191bd76753731732e9ec6c1df16c8a924fe90",
    "bytes": 20126
+  },
+  "bigsur-20850.webp": {
+   "park": "bigsur",
+   "s": 20850,
+   "inputs": "b9c11fccbff421c1",
+   "sha": "fba9e7946c5f653a30f209f0bda81d51ffb48a7402b0be5793c12f7474bb84d5",
+   "bytes": 16168
   },
   "capepoint-12650.webp": {
    "park": "capepoint",
@@ -373,6 +389,15 @@
    "sha": "e3b5870590be37a1dc253e4fe2f8e94f0e40e39c1be36e32d33cd8849cf48ed1",
    "bytes": 18750
   },
+  "deathroad-22700-puente-rio-carmen.webp": {
+   "park": "deathroad",
+   "s": 22700,
+   "subject": "Puente Río Carmen",
+   "frac": 0.365,
+   "inputs": "e237b7cf2606c9e0",
+   "sha": "2ea9a0826a3740a613b460ed1668d097142b53d9285380d9cacb50833bc9f96e",
+   "bytes": 15196
+  },
   "deathroad-27040.webp": {
    "park": "deathroad",
    "s": 27040,
@@ -498,6 +523,13 @@
    "inputs": "f8167a9c1783d009",
    "sha": "b74f22510361a52819c01ad64074881bc473531a903c06a853d98d54221abfa3",
    "bytes": 23904
+  },
+  "goingtothesun-20640.webp": {
+   "park": "goingtothesun",
+   "s": 20640,
+   "inputs": "4653fea82cd0568d",
+   "sha": "8fd5e6fb0c9818bc65586692d9bb273b3cf0bf8e935fb03d447d71a847b0adae",
+   "bytes": 17806
   },
   "haleakala-17030.webp": {
    "park": "haleakala",
@@ -1329,6 +1361,14 @@
   }
  },
  "checks": {
+  "goingtothesun-26150-baring-creek-bridge.webp": {
+   "park": "goingtothesun",
+   "world": "ed9a57aef67b3be5",
+   "ok": false,
+   "frac": 0.09,
+   "seen": "3/3",
+   "why": "too small (9 % of the frame)"
+  },
   "osnabrueck-2220-eversburg-landwehr-bank-and-ditch.webp": {
    "park": "osnabrueck",
    "world": "9bc3dc1a71baac02",

@@ -19,6 +19,7 @@ def put(asset, p, f=(0, -1), y=None, **o):
     ITEMS.append({'asset': asset, 'p': (float(p[0]), float(p[1])), 'm': find(*p), 'yaw': round(math.degrees(math.atan2(-f[0], f[1])), 1), 'y': round(float(ground(*p) if y is None else y), 2), **o})
 def beside(asset, m, d, face='road', y=None, turn=0, dy=0, **o):
     """asset d metres right of the road at metre m, on the pavement's height; it looks at the road, along it, or away"""
+    if asset[:3] == 'la_' and abs(d) < 6 and float(np.dot(way(m - 7), way(m + 7))) < .97: d += .8 * np.sign(d)      # (the ride cuts a tight bend a little: its lamps stand back)
     u = way(m); r = np.array((u[1], -u[0])); f = {'road': -r * np.sign(d or 1), 'away': r * np.sign(d or 1), 'along': u, 'back': -u}[face]; a = math.radians(turn); f = np.array((f[0] * math.cos(a) - f[1] * math.sin(a), f[0] * math.sin(a) + f[1] * math.cos(a))); put(asset, off(m, d), f, (TOP(m) if y is None else y) + dy, **o)
 def foot(p, f, W, D, grow=0): f = N8(f); t = np.array((-f[1], f[0])); p = np.array(p, float); return Polygon([p + t * (W / 2 + grow) + f * grow, p - t * (W / 2 + grow) + f * grow, p - t * (W / 2 + grow) - f * (D + grow), p + t * (W / 2 + grow) - f * (D + grow)])
 class Grid:

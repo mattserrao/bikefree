@@ -155,10 +155,10 @@ def gravel(far):      # raked white gravel, 12 by 8
     n = 26 if not far else 0
     for i in range(n): z = D * (i + .5) / n; m.quad((W / 2, .035, z - .06), (-W / 2, .035, z - .06), (-W / 2, .09, z), (W / 2, .09, z), '#efeadc', .2); m.quad((W / 2, .09, z), (-W / 2, .09, z), (-W / 2, .035, z + .06), (W / 2, .035, z + .06), '#b8b2a2', .10)
     return m
-@thing('fa_rice', 0, 0, 150, 0)
+@thing('fa_rice', 0, 0, 280, 0)
 def rice(far):      # young rice set out in rows, 9 by 6 m of a flooded field
     m = V(463); R = R3(463)
-    if far: m.quad((.1, 0, 0), (-.1, 0, 0), (-.1, .2, 0), (.1, .2, 0), '#7fa04a', .06); return m
+    if far: [m.quad((x + .36, -.05, z), (x - .36, -.05, z), (x - .4, .3, z), (x + .4, .3, z), '#7fa04a', .06, both=True) for x in np.arange(-4, 4.1, 1.6) for z in np.arange(-2.7, 2.8, 1.35)]; return m
     for i in range(12):
         for k in range(9):
             x, z, a, h = -4.4 + i * .8 + R.uniform(-.06, .06), -2.9 + k * .7 + R.uniform(-.05, .05), R.uniform(0, 3.1), R.uniform(.26, .4); c, s = math.cos(a) * .13, math.sin(a) * .13; m.quad((x - c, -.05, z - s), (x + c, -.05, z + s), (x + c * 1.7, h, z + s * 1.7), (x - c * 1.7, h, z - s * 1.7), tint('#7fa04a', R.uniform(.85, 1.15)), .06, both=True)
@@ -207,11 +207,11 @@ def bafence(far):      # the grove's fence of bound twigs, 4 m
     return m
 @thing('te_row', 0, 0, 420, 0)
 def terow(far):      # a clipped row of tea, 9 m, new leaves on top, its two ends rounded off
-    m = V(459); R = R3(459); W = 9.4; P = [(-.70, -.3), (-.84, .35), (-.74, .62), (-.42, .84), (0, .92), (.42, .84), (.74, .62), (.84, .35), (.70, -.3)] if not far else [(-.68, -.2), (-.5, .85), (.5, .85), (.68, -.2)]
+    m = V(459); R = R3(459); W = 9.4; P = [(.62 * math.cos(a), .24 + .62 * math.sin(a)) if 0 < a < math.pi else (.55 * (1 if a <= 0 else -1), -.3) for a in [math.pi + .01, *np.linspace(math.pi - .02, .02, 11), -.01]] if not far else [(-.6, -.2), (-.42, .8), (.42, .8), (.6, -.2)]
     X = [(-4.7, .55), (-4.55, .82), (-4.2, .97)] + [(x, 1) for x in np.linspace(-3.4, 3.4, 9)] + [(4.2, .97), (4.55, .82), (4.7, .55)] if not far else [(-4.7, .7), (-4.2, 1), (4.2, 1), (4.7, .7)]
     col = lambda y: ['#2f4a22', '#3f5c28', '#577232', '#6d8838'][0 if y < .2 else 1 if y < .6 else 2 if y < .8 else 3]
     for (x0, a), (x1, b) in zip(X, X[1:]):
-        for (z0, y0), (z1, y1) in zip(P, P[1:]): m.quad((x1, y0 * b, z0 * b), (x0, y0 * a, z0 * a), (x0, y1 * a, z1 * a), (x1, y1 * b, z1 * b), tint(col((y0 + y1) / 2), R.uniform(.93, 1.07)), .05)
+        for (z0, y0), (z1, y1) in zip(P, P[1:]): m.quad((x1, y0 * b, z0 * b), (x0, y0 * a, z0 * a), (x0, y1 * a, z1 * a), (x1, y1 * b, z1 * b), tint(col((y0 + y1) / 2), R.uniform(.98, 1.02)), .05)
     for x, k, s in ((X[0][0], X[0][1], -1), (X[-1][0], X[-1][1], 1)):
         for (z0, y0), (z1, y1) in zip(P[1:-1], P[2:]): m.add([(x, -.2, 0), (x, y0 * k, z0 * k), (x, y1 * k, z1 * k)], [(s, .2, 0)] * 3, rgb('#3a5526'), [0, 1, 2, 0, 2, 1], .05)
         m.quad((x, -.3, P[1][0] * k), (x, -.3, -P[1][0] * k), (x, P[1][1] * k, -P[1][0] * k), (x, P[1][1] * k, P[1][0] * k), '#34501f', .05, both=True)

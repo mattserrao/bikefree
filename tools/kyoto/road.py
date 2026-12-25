@@ -5,12 +5,12 @@ k5 = lambda v: 5 * round(v / 5)
 # from, to, half the carriageway, left walk, right walk: a lane's houses stand at half + walk
 WALKS = [(0, 95, 3.6, 5.0, 5.0), (95, 600, 3.3, .9, .9), (600, 1240, 3.4, 1.9, 1.9), (1240, HALL[0] - 40, 3.6, 2.6, 2.6), (HALL[0] - 40, HALL[1] + 60, 3.6, 2.8, 3.2), (HALL[1] + 60, LANE[0] - 20, 3.6, 2.4, 2.4), (LANE[0] - 20, BENDP + 60, 3.1, 1.15, 1.15), (BENDP + 60, GION[1], 3.2, 1.8, 1.8), (GION[1], SHIRA[1] + 8, 3.3, 2.2, 1.9), (SHIRA[1] + 8, SHIRA[1] + 50, 3.3, 1.3, 1.3),
          (SHIRA[1] + 50, HEIAN[0], 3.6, 2.4, 2.4), (HEIAN[0], HEIAN[1], 3.8, 4.2, 4.2), (HEIAN[1], PATH[0] + 50, 3.6, 2.2, 2.2), (PATH[0] + 50, PATH[1] + 60, 3.4, 2.2, 1.6), (PATH[1] + 60, PATH[1] + 92, 3.4, 1.3, 1.3), (PATH[1] + 92, NIGHT[1] + 25, 3.4, 2.4, 2.4), (NIGHT[1] + 25, KAMO - 50, 3.4, 2.0, 2.6), (KAMO - 50, KAMO + 50, 3.6, 1.3, 1.3), (KAMO + 50, PALACE[1] + 20, 3.8, 3.2, 3.6), (PALACE[1] + 20, WEAVE[1] + 30, 3.2, 1.8, 1.8),
-         (WEAVE[1] + 30, TEA[1] + 30, 3.4, 1.4, 1.4), (TEA[1] + 30, KINB - 20, 3.5, 2.0, 2.0), (KINB - 20, KIN1 + 60, 3.5, 1.8, 2.6), (KIN1 + 60, NINNA - 90, 3.4, 1.3, 1.3), (NINNA - 90, CHERRY[0] + 40, 3.6, 2.4, 3.6), (CHERRY[0] + 40, POND[0] - 30, 3.4, 1.0, 1.0), (POND[0] - 30, POND[1] + 60, 3.4, 1.8, .9), (POND[1] + 60, BAMBOO[0], 3.3, .8, .8),
+         (WEAVE[1] + 30, TEA[0] + 30, 3.4, 1.4, 1.4), (TEA[0] + 30, TEA[1] - 40, 3.4, 1.7, 1.7), (TEA[1] - 40, TEA[1] + 30, 3.4, 1.4, 1.4), (TEA[1] + 30, KINB - 20, 3.5, 2.0, 2.0), (KINB - 20, KIN1 + 60, 3.5, 1.8, 2.6), (KIN1 + 60, NINNA - 90, 3.4, 1.3, 1.3), (NINNA - 90, CHERRY[0] + 40, 3.6, 2.4, 3.6), (CHERRY[0] + 40, CHERRY[1] + 10, 3.4, 1.5, 1.5), (CHERRY[1] + 10, POND[0] - 60, 3.4, 1.7, 1.7), (POND[0] - 60, POND[1] + 60, 3.4, 1.8, 1.7), (POND[1] + 60, BAMBOO[0] - 20, 3.4, 1.7, 1.7), (BAMBOO[0] - 20, BAMBOO[0], 3.2, 1.3, 1.3),
          (BAMBOO[0], BAMBOO[1], 3.2, 1.3, 1.3), (BAMBOO[1], QUAY[0] - 40, 3.2, 1.7, 1.7), (QUAY[0] - 40, QUAY[1] + 20, 3.4, 2.2, 2.4), (QUAY[1] + 20, FARB[0] - 15, 3.4, 1.3, 1.3), (FARB[0] - 15, FARB[1] + 5, 3.4, 1.4, 2.2), (FARB[1] + 5, LAST[0], 3.4, 1.2, 1.2), (LAST[0], END + 9, 3.6, 2.6, 2.4)]
 N, ST, LW, GR = 'none', 'stone', 'lawn', 'gravel'
 # what goes on beyond the pavement, left and right: flags in the streets, raked gravel before the shrines, grass, or the land itself
 BEYOND = [(0, 95, ST, ST), (95, 600, N, N), (600, HALL[0] - 45, ST, ST), (HALL[0] - 45, HALL[1] + 60, ST, GR), (HALL[1] + 60, GION[1], ST, ST), (GION[1], SHIRA[1] + 8, N, ST), (SHIRA[1] + 8, SHIRA[1] + 50, N, N), (SHIRA[1] + 50, HEIAN[0], ST, ST), (HEIAN[0], HEIAN[1], GR, GR), (HEIAN[1], PATH[0] + 50, ST, ST), (PATH[0] + 50, PATH[1] + 60, N, LW), (PATH[1] + 60, PATH[1] + 92, N, N),
-          (PATH[1] + 92, NIGHT[1] + 25, ST, ST), (NIGHT[1] + 25, KAMO - 50, ST, N), (KAMO - 50, KAMO + 50, N, N), (KAMO + 50, PALACE[0], ST, ST), (PALACE[0], PALACE[1] + 20, ST, GR), (PALACE[1] + 20, WEAVE[1] + 100, ST, ST), (WEAVE[1] + 100, TEA[1] - 30, N, N), (TEA[1] - 30, KIN0 + 60, ST, ST), (KIN0 + 60, KINB - 20, N, N), (KINB - 20, KIN1 + 60, LW, N), (KIN1 + 60, plan.STONE - 36, N, N), (plan.STONE - 36, plan.STONE + 36, LW, GR), (plan.STONE + 36, NINNA - 90, N, N), (NINNA - 90, CHERRY[0] + 40, LW, GR), (CHERRY[0] + 40, BAMBOO[1], N, N),
+          (PATH[1] + 92, NIGHT[1] + 25, ST, ST), (NIGHT[1] + 25, KAMO - 50, ST, N), (KAMO - 50, KAMO + 50, N, N), (KAMO + 50, PALACE[0], ST, ST), (PALACE[0], PALACE[1] + 20, ST, GR), (PALACE[1] + 20, WEAVE[1] + 100, ST, ST), (WEAVE[1] + 100, TEA[0] + 30, N, N), (TEA[0] + 30, TEA[1] - 40, N, N), (TEA[1] - 40, TEA[1] - 30, N, N), (TEA[1] - 30, KIN0 + 60, ST, ST), (KIN0 + 60, KINB - 20, N, N), (KINB - 20, KIN1 + 60, LW, N), (KIN1 + 60, plan.STONE - 36, N, N), (plan.STONE - 36, plan.STONE + 36, LW, GR), (plan.STONE + 36, NINNA - 90, N, N), (NINNA - 90, CHERRY[0] + 40, LW, GR), (CHERRY[0] + 40, CHERRY[1] + 10, N, N), (CHERRY[1] + 10, POND[0] - 60, N, N), (POND[0] - 60, POND[1] + 60, N, N), (POND[1] + 60, BAMBOO[0] - 20, N, N), (BAMBOO[0] - 20, BAMBOO[1], N, N),
           (BAMBOO[1], QUAY[0] - 60, ST, ST), (QUAY[0] - 60, QUAY[1] + 20, ST, N), (QUAY[1] + 20, LAST[0], N, N), (LAST[0], END + 9, N, LW)]
 def beyond(m):
     for a, b, l, r in BEYOND:
@@ -22,7 +22,7 @@ def half(m):
         if k5(a) <= m < k5(b): return h, l, r
     return WALKS[-1][2:]
 def edge(m, sd): h, l, r = half(m); return h + (l if sd < 0 else r)      # where the pavement ends
-STONE = [(95, 1240), (LANE[0] - 20, SHIRA[1] + 60), (NIGHT[0] - 60, NIGHT[1] + 25), (PALACE[1] + 20, WEAVE[1] + 30), (BAMBOO[1], QUAY[0] - 40)]
+STONE = [(95, SHIRA[1] + 60), (NIGHT[0] - 60, NIGHT[1] + 25), (PALACE[1] + 20, WEAVE[1] + 30), (BAMBOO[1], QUAY[0] - 40)]
 
 
 def stretches(m, E):

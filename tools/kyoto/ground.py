@@ -47,7 +47,7 @@ def field():
     for n, (name, geom, lv) in enumerate(land.WATERS, 1):
         a = raster((ny, nx), x0, y1, geom); ins = a > .5; far = ndimage.distance_transform_edt(ins) * CELL; out = ndimage.distance_transform_edt(~ins) * CELL; canal = name in ('Shirakawa', 'Sosui') or name[:5] == 'Paddy'
         H = np.where(ins, np.minimum(H, lv - .5 - np.minimum(far * .22, 2.2)), H); bank = lv + .30 + (out - 0) * (.55 if not canal else 3); near_ = (out > 0) & (out < 60)
-        H = np.where(near_ & ~canal & (out < 22), np.minimum(H, np.maximum(bank, lv + .3)), H); H = np.where(near_, np.maximum(H, lv + .28), H); ids[(ndimage.binary_dilation(ins, iterations=2 if not canal else 1)) & (ids == 0)] = n
+        H = np.where(near_ & ~canal & (out < 22), np.minimum(H, np.maximum(bank, lv + .3)), H); H = np.where(near_, np.maximum(H, lv + .28), H); ids[(ndimage.binary_dilation(ins, iterations=2 if not canal else 1) if name[:5] != 'Paddy' else ins) & (ids == 0)] = n
     br = np.zeros_like(st)
     for b in plan.BR: br |= (metre >= b['m'] - b['half'] + (26 if b['half'] > 60 else 8)) & (metre <= b['m'] + b['half'] - 8)
     ids[(d < np.where((metre > plan.TOGE - 120) & (metre < plan.TOGE), 15, 11.4)) & ~br] = 0      # (the road's own strip is land, off the bridges)
