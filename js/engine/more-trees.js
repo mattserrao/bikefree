@@ -168,3 +168,6 @@ import { LENGA_KINDS, LENGA_FORMS, LENGA_BARK, LENGA_CROWNS } from './lenga-tree
 Object.assign(KINDS, LENGA_KINDS); Object.assign(FORMS, LENGA_FORMS); Object.assign(BARK_MORE, LENGA_BARK); Object.assign(CROWNS_MORE, LENGA_CROWNS);
 import { SIERRA_KINDS } from './sierra-trees.js';
 Object.assign(KINDS, SIERRA_KINDS);   // (the Sierra's foothills, by name only: sierra-trees.js)
+// Taiwan's high forest: hemlock in level storeys, the treeline's fir: formosa.js [wuling treatment]
+import { FORMOSA_KINDS } from './formosa.js';
+Object.assign(KINDS, FORMOSA_KINDS);

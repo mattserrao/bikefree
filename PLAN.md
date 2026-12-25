@@ -4149,7 +4149,7 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.102.0 — Hetch Hetchy: the Pittsburgh treatment (branch `treat-hetchhetchy-test`, PR #351, 25 Dec)
+## v1.103.0 — Hetch Hetchy: the Pittsburgh treatment (branch `treat-hetchhetchy-test`, PR #351, 25 Dec)
 
 The day after a storm, both falls in spring flood and larger than life. Review agent 17/30 before its fixes; self-scored 26/30 after them (goal 27); accepted by the owner. Built by `tools/hetchhetchy_scenes.py` and `tools/hetchhetchy/`; the ground comes from the old survey in git, then `ground.py` and `cover.py`.
 
@@ -4158,6 +4158,17 @@ The day after a storm, both falls in spring flood and larger than life. Review a
 - Toolbox, off unless asked: `ground.slab` (`js/engine/slab-granite.js`, clean ice-worn granite), `js/engine/sierra-trees.js`, `stepFalls` keys `flood`, `foamM`, `tuck` and `bow.footY`, `stillLake.whole`, `tunnels[].hewn.hood`, `bridges[].joined` for `haunch` rails, `road.seam`, `rideLight.round`.
 - Cost on High: 114 draws and 1.32 M triangles on average without shadows; heaviest place measured 187 draws, 1.78 M with them.
 - Left: km 16-24 in the mountain's own shade; faint dotted cracks in the land near the falls (shared fault); frame rate, motion and a real phone not checked.
+
+## v1.102.0 — Wuling Pass: the Pittsburgh treatment (branch `treat-wuling-test`, PR #350, 25 Dec)
+
+Taiwan's highest road in late gold light, from a mossy forest out on to bare ridges and up to the summit stone over a sea of cloud. Review agent 18/30 before its fixes, self-scored 26/30 after them. The route's own parts are in `tools/wuling/`; the ride itself is not changed.
+
+- The old tunnel is ridden through (km 3.82-3.93), with a stone front and mossy walls; Dayuling has a gate, shops, stalls, lanterns and a temple. No European houses left.
+- Woods in turn: moss-hung oaks, slim firs, old hemlocks; three small waterfalls, a farmer's cable lift, a tea house, pheasants. Stone walls stand in place of the wavy rock.
+- Bare ridge from km 7 with knee-high bamboo, a hillside of pink rhododendrons (km 11.45-12.25), a station and a lodge in Taiwan's own style, a summit terrace whose finish view looks west over the cloud.
+- Toolbox, off unless asked: `js/engine/formosa.js` (Taiwan's mountain trees, bamboo, rhododendrons), `raceDay.floors` (crowds on placed slabs), `tunnels[].hewn.hillM` (where the hill stands over a tunnel).
+- Cost at ten places on High, with shadows, measured just before the last small changes: about 147 draws and 1.86 M triangles on average (limit 1.75 M), worst 225 draws and 2.56 M.
+- Left: km 9.9-11.1 is the plainest stretch; `ride_check` says 2.95 km without change (limit 2.5; it can't tell kinds of trees apart); crowds stand in even rows; frame rate, motion and a real phone not checked.
 
 ## v1.101.0 — Kotor: the Pittsburgh treatment (branch `treat-kotor-test`, PR #347, 24 Dec)
 

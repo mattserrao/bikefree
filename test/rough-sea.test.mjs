@@ -53,6 +53,6 @@ test('the guardrail joins only where asked; the road past the finish is kept by 
 test('the soft verge, the quiet names and the herds\' reach are off unless a route asks', () => {
   const src = (f) => readFileSync(new URL('../js/engine/' + f, import.meta.url), 'utf8');
   assert.match(src('ground.js'), /o\.softVerge \?/); assert.match(src('adopt.js'), /own\?\.quiet\?\.test/); assert.match(src('props.js'), /own\?\.herdM/);
-  for (const [k, n] of [['softVerge:', 17], ['quiet:', 1]]) assert.equal(src('routes.js').split(k).length - 1, n, k);      // (softVerge: trecime, trollstigen, amalfi, atlantic, castillo, chalten, chapmans, denali, haleakala, lavaux, shimanami, siena, linncove, hunza, goingtothesun, kotor, hetchhetchy)
+  for (const [k, n] of [['softVerge:', 18], ['quiet:', 1]]) assert.equal(src('routes.js').split(k).length - 1, n, k);      // (softVerge: wuling, trecime, trollstigen, amalfi, atlantic, castillo, chalten, chapmans, denali, haleakala, lavaux, shimanami, siena, linncove, hunza, goingtothesun, kotor, hetchhetchy)
   assert.deepEqual(src('routes.js').split('\n').filter((l) => l.includes('herdM:')).map((l) => l.trim().split(':')[0]), ['atlantic', 'chicamocha']);      // (the routes that asked)
 });
