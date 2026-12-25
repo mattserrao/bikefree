@@ -7,7 +7,7 @@ def apply(S, api):
     W, END = api['W'], api['END']; cx, cy = W.pos(*SQUARE); h0 = W.head(10); y = round(W.ele(SQUARE[0]) + .02, 2)
     at = lambda deg, r: W.ll(cx + math.sin(math.radians(deg)) * r, cy + math.cos(math.radians(deg)) * r)      # (a compass way and metres from the middle)
     # houses all round but toward the road, each looking in; a lane left open beside the clock
-    deg, i = h0 - 34, 0; order = (4, 6, 2, 5, 0, 7, 1, 5, 3, 0, 2, 6)
+    deg, i = h0 - 14, 0; order = (4, 6, 2, 5, 0, 7, 1, 5, 3, 0, 2, 6)
     while deg < h0 + 122:
         k = order[i % len(order)]; w = WIDE[k] + .5; st = math.degrees(w / 27); mid = deg + st / 2; la, lo = at(mid, 27); r, m, sd, _ = W.near(la, lo)
         if float(r) > 11 and i not in (4,): put_ll(S, f'spiti{k}', la, lo, mid + 180, y=y, foot=False)
@@ -25,10 +25,12 @@ def apply(S, api):
     for m, r in ((60, 15), (73, 15), (84, 15.5)): folk(*W.at(m, r), W.head(m) + 90, 6, 'talk', 6)
     put_ll(S, 'periptero', *W.at(47, 12.5), W.head(47) - 90, y=y); put_ll(S, 'roloi', *at(h0 + 30, 19), h0 + 210, y=y)
     for m, r in ((40, 9), (58, 9), (76, 9), (94, 9)): put_ll(S, 'fanari', *W.at(m, r), 0, y=y)
+    for i, (d, r) in enumerate(((-62, 12), (-44, 17), (-78, 18), (-58, 23), (20, 4), (70, 6), (-20, 5))): put_ll(S, ('kafe', 'pagkos1', 'kafe', 'pagkos3', 'kafe', 'pagkos0', 'pagkos2')[i], *at(h0 + d, r), h0 + d + 180, y=y)
+    for d, r, n in ((-52, 14, 7), (-70, 15, 6), (40, 5, 6), (-10, 8, 6)): folk(*at(h0 + d, r), h0 + d, n, 'talk')
     for d, r in ((-60, 21), (0, 22), (60, 20), (110, 20)): put_ll(S, 'fanari', *at(h0 + d, r), 0, y=y)
     for m, r in ((108, 31),): put_ll(S, 'platanos', *W.at(m, r), 0, y=y)
     la, lo = W.ll(cx, cy); S['place'].append({'asset': 'mt_squarepaving', 'lat': round(float(la), 7), 'lon': round(float(lo), 7), 'rot': 0, 'pinned': True, 'overRoad': True, 'yAbs': round(y - .02, 2), 'clearM': 58, 'scale': 1})
-    S['treeRows'] = [t for t in S['treeRows'] if not (t['fromM'] >= 12300 or t['fromM'] < 700)] + [{'fromM': 108, 'toM': 110, 'lateralM': 31, 'everyM': 40, 'side': 'right', 'species': ['platane1'], 'gap': 0, 'scale': 0.85}, {'fromM': 101, 'toM': 103, 'lateralM': 14, 'everyM': 40, 'side': 'left', 'species': ['platane1'], 'gap': 0, 'scale': 0.8}, {'fromM': 107, 'toM': 109, 'lateralM': 15, 'everyM': 40, 'side': 'right', 'species': ['platane1'], 'gap': 0, 'scale': 0.8}, {'fromM': 58, 'toM': 60, 'lateralM': 13, 'everyM': 40, 'side': 'left', 'species': ['platane1'], 'gap': 0, 'scale': 0.75}, {'fromM': 80, 'toM': 82, 'lateralM': 13, 'everyM': 40, 'side': 'left', 'species': ['platane1'], 'gap': 0, 'scale': 0.75}]
-    houses(S, W, 46, 100, 'left', lat=22, seed=31, gap=(1, 4)); folk(*W.at(70, -11), W.head(70) - 90, 6, 'talk')
+    S['treeRows'] = [t for t in S['treeRows'] if not (t['fromM'] >= 12300 or t['fromM'] < 700)] + [{'fromM': 108, 'toM': 110, 'lateralM': 31, 'everyM': 40, 'side': 'right', 'species': ['platane1'], 'gap': 0, 'scale': 0.85}, {'fromM': 101, 'toM': 103, 'lateralM': 14, 'everyM': 40, 'side': 'left', 'species': ['platane1'], 'gap': 0, 'scale': 0.8}, {'fromM': 58, 'toM': 60, 'lateralM': 13, 'everyM': 40, 'side': 'left', 'species': ['platane1'], 'gap': 0, 'scale': 0.75}, {'fromM': 80, 'toM': 82, 'lateralM': 13, 'everyM': 40, 'side': 'left', 'species': ['platane1'], 'gap': 0, 'scale': 0.75}]
+    houses(S, W, 74, 102, 'left', lat=24, seed=31, gap=(1, 4)); folk(*W.at(70, -11), W.head(70) - 90, 6, 'talk')
     S['roadKit']['bare'] = S['roadKit'].get('bare', []) + [[SQUARE[0], SQUARE[1], 60]]
     S['finishView'] = {**S['finishView'], 'bearingDeg': round((h0 - 4) % 360), 'side': 'left', 'coastM': 24, 'pushM': 16, 'liftM': 5, 'pitchDeg': 9, 'viewDeg': 100, 'arcM': 6, 'arcUpM': 3, 'lap': {'coastM': 16, 'pushM': -9, 'liftM': 6.5, 'bearingDeg': 58, 'pitchDeg': 5, 'viewDeg': 100}}

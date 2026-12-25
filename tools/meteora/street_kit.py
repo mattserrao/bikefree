@@ -36,7 +36,7 @@ def spiti(m, far, w, d, h1, h2, seed, col, shut, bay=0, door=0, shop=None, lit=(
     if not far:      # the stones of the ground floor, a few, each its own tone; corner stones
         for i in range(26): a, y = R.uniform(-w / 2 + .3, w / 2 - .9), R.uniform(.1, h1 - .4); face(m, a, a + R.uniform(.35, .8), y, y + R.uniform(.18, .32), -.012, tint(STONE, R.uniform(.82, 1.12)))
         for i in range(int((h1 + h2) / .5)): q = .55 if i % 2 else .36; [face(m, s * w / 2 - (q if s > 0 else 0), s * w / 2 + (0 if s > 0 else q), i * .5, i * .5 + .47, -.022, tint(STONE2, 1.08)) for s in (-1, 1)]
-    m.box(0, -.7, -1.35, w + .8, .74, 2.7, '#a3977f')      # (its own piece of pavement)
+    m.box(((min(door, max(2, round(w / 2.7)) - 1) + .5) / max(2, round(w / 2.7)) - .5) * w, -.6, -.45, 1.9, .78, .9, STONE2)      # (a doorstep)
     for sd in (-1, 1):      # (its end walls: the same stones, the same beam and corner stones)
         m.box(sd * w / 2, h1 - .1, d / 2, .1, .22, d, WOOD); m.box(sd * w / 2, h1 + h2 - .25, d / 2, .1, .2, d, WOOD)
         if not far: [m.box(sd * w / 2, y, z, .05, hh, ll, tint(STONE, k)) for y, z, hh, ll, k in zip(R.uniform(.1, h1 - .5, 30), R.uniform(.7, d - .7, 30), R.uniform(.18, .32, 30), R.uniform(.35, .85, 30), R.uniform(.80, 1.12, 30))]; [m.box(sd * w / 2, i * .5, q, .07, .47, .6 if i % 2 else .4, tint(STONE2, 1.08)) for i in range(int((h1 + h2) / .5)) for q in (.2, d - .2)]
@@ -140,7 +140,7 @@ def bench(far): m = M(far); [m.box(x, 0, 0, .12, .45, .45, STONE2) for x in (-.7
 # ------------------------------------------------------------------------------------------------ the country
 def _wall(far, k):
     m = M(far, k + 40); R = np.random.default_rng(k + 60); L = 4.0
-    if far: m.box(0, -.4, 0, L, 1.35, .62, STONE2); return m
+    if far: [m.box(-L / 2 + (i + .5) * L / 4, -.4, 0, L / 4 + .01, 1.33 + .06 * ((i + k) % 2), .6, tint(STONE, (.94, 1.06, .98, 1.02)[(i + k) % 4])) for i in range(4)]; return m
     m.box(0, -.4, 0, L, 1.12, .5, tint(STONE2, .8))
     for r in range(4):
         x = -L / 2 - R.uniform(0, .2)
@@ -202,6 +202,24 @@ def cart(far):      # a trailer heaped with cotton
     m = M(far); m.box(0, .8, 0, 2.3, .14, 4.6, WOOD); [m.box(x, .9, 0, .08, 1.3, 4.6, '#7a5a3a') for x in (-1.12, 1.12)]; [m.box(0, .9, z, 2.3, 1.3, .08, '#7a5a3a') for z in (-2.27, 2.27)]; R = np.random.default_rng(1); [m.ball(R.uniform(-.7, .7), 2.15 + R.uniform(-.1, .3), z, R.uniform(.6, .85), '#efe9da', N(far, 8, 5), sy=.7) for z in np.linspace(-1.7, 1.7, N(far, 7, 3))]
     for x in (-1.0, 1.0): m.lathe(x, .55, 0, [(.02, -.1), (.55, -.1), (.55, .1), (.02, .1)], N(far, 14, 8), IRON, axis=np.array([1., 0, 0]))
     m.rod((0, .8, -2.3), (0, .55, -4), .05, .05, 5, IRON); return m
+
+
+@thing('melissia', 170, 0)
+def hives(far):      # beehives in a row, each its own colour, stones on their lids, a keeper in white
+    m = M(far); K = ('#4f86b0', '#e8c24a', '#e9e4d6', '#6a9a6a', '#d0763a')
+    for r in range(2):
+        for i in range(7): x, z = -5.4 + i * 1.8 + r * .8, r * 2.6; c = K[(i * 2 + r) % 5]; m.box(x, 0, z, .7, .14, .7, WOOD2); m.box(x, .14, z, .78, .52, .74, c); (i + r) % 3 == 0 and m.box(x, .68, z, .78, .42, .74, tint(c, .92)); y = 1.1 if (i + r) % 3 == 0 else .66; m.box(x, y, z, .88, .09, .84, '#c9c6bd'); far or m.box(x + .1, y + .09, z, .3, .16, .24, STONE)
+    person(m, far, 2.4, 0, 1.3, .4, '#f0ede2', '#e4dfd0', '#e8d9a0', 1.05, .5); return m
+
+
+@thing('xyla', 200, 0)
+def logs(far):      # split oak stacked for the winter, a saw-horse, a donkey under its load
+    m = M(far); R = np.random.default_rng(12)
+    for r in range(N(far, 6, 1)):
+        for i in range(N(far, 15, 1)): m.box(-2.6 + i * .34 + .1 * (r % 2), r * .25, 0, .31, .23, 1.1, tint(('#b58a56', '#a37848', '#8a6238')[R.integers(3)], R.uniform(.85, 1.1))) if not far else m.box(-.2, 0, 0, 5.2, 1.5, 1.1, '#a37848')
+    [m.rod((x, 0, -2 + q), (x, 1.0, -2 - q), .05, .05, 4, WOOD) for x in (3.4, 4.6) for q in (-.35, .35)]; m.rod((3.0, .85, -2), (5.2, .85, -2), .13, .12, 6, '#8a6238')
+    c = '#6f675e'; x, z = 6.6, .4; m.lathe(x - .62, 1.02, z, [(.05, 0), (.30, .12), (.34, .6), (.30, 1.12), (.05, 1.25)], N(far, 9, 6), c, axis=np.array([1., 0, 0])); [m.rod((x + a, 0, z + b), (x + a, .95, z + b), .055, .08, 5, c) for a in (-.42, .42) for b in (-.16, .16)]; m.rod((x + .55, 1.15, z), (x + 1.0, 1.62, z), .15, .11, 6, c); m.ball(x + 1.16, 1.62, z, .17, c, 7, sy=.8); m.ball(x + 1.34, 1.52, z, .11, '#c9c2b4', 6); [m.rod((x + 1.0, 1.72, z + q), (x + .94, 2.06, z + q * 1.5), .05, .015, 4, c) for q in (-.08, .08)]
+    [m.rod((x - .5, 1.25 + .16 * i, z + q * (.42 - .05 * i)), (x + .5, 1.25 + .16 * i, z + q * (.42 - .05 * i)), .08, .08, 5, '#9a7046') for q in (-1, 1) for i in range(3)]; person(m, far, 4.0, 0, -.9, 2.6, '#7a3a34', arm=.5); return m
 
 
 # ------------------------------------------------------------------------------------------------ on the rock

@@ -1493,12 +1493,12 @@
   {
    "name": "The net goes up",
    "fromM": 4600,
-   "toM": 4790,
+   "toM": 4822,
    "lat": 39.721932,
    "lon": 21.631166,
-   "topM": 96,
+   "topM": 108,
    "maxDeg": 26,
-   "backM": 4,
+   "backM": 8,
    "clearM": 60,
    "wideDeg": 5,
    "easeM": 60

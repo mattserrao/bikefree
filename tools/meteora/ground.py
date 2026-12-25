@@ -27,6 +27,8 @@ def main():
         for a, b, sd, sl, far in OPEN: q = (side == sd) * S(a - 60, a + 20, m) * S(b + 60, b - 20, m) * S(far * 1.7, far, r); lid = road - .4 + sl * np.maximum(r - 8, 0); h = np.where(h > lid, h - (h - lid) * q * (r > 6.5), h)
         # level: the square on the bend past the line, the road's own height all over it
         px, py = W.pos(*SQUARE); q = S(88, 61, np.hypot(x - px, y - py)) * (r > 5); h = h + (W.ele(SQUARE[0]) - .35 - h) * q
+        # beside the houses' rows the ground lies level with the road
+        for a, b, sd, far in ((960, 1180, -1, 20), (1010, 1130, 1, 20), (1240, 1494, -1, 20), (1330, 1494, 1, 20), (1724, 1990, 1, 20), (1730, 1960, -1, 20), (2010, 2170, -1, 20), (2016, 2200, 1, 20), (2230, 2600, -1, 20), (2250, 2575, 1, 20), (12410, 12850, -1, 22), (12460, 12850, 1, 22), (10395, 10480, -1, 22), (10485, 10550, 1, 22)): q = (side == sd) * S(a - 14, a + 4, m) * S(b + 14, b - 4, m) * S(far + 22, far, r) * (r > 4); h = h + (road - .12 - h) * q
         # a shoulder of ground either side of the gate, so that the towers' feet stand near the road's height
         px, py = W.pos(2905); q = S(75, 38, np.hypot(x - px, y - py)) * (r > 6); h = h + (road - .5 - .03 * r - h) * q * .85
         return h

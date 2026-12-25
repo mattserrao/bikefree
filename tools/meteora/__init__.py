@@ -46,14 +46,33 @@ WIDE = (9.2, 8.2, 10.4, 7.4, 9.6, 8.8, 8.4, 8.6)      # how wide each house of t
 def houses(S, W, a, b, side, lat=8.6, seed=0, gap=(.5, 3.5), wall=True, of=(0, 1, 2, 3, 4, 5, 7), skip=()):
     """a row of houses along the road from a to b, low stone walls where one stands apart from the next"""
     import random
-    R = random.Random(seed); m, last = a, None; I = kit(S)
+    R = random.Random(seed); m, last, gone = a, None, None; I = kit(S)
     while m < b - 6:
         k = R.choice([q for q in of if q != last]); last = k; w = WIDE[k]; c = m + w / 2; g = R.uniform(*gap)
         if m + w > b + 1: break
-        if any(x < c < y for x, y in skip): m += w; continue
+        if any(x < c < y for x, y in skip): m += w; gone = None; continue
         I.append({'asset': f'spiti{k}', 'atM': round(c, 1), 'side': side, 'lat': round(lat + R.uniform(0, .5), 2), 'foot': False})
-        if g > 1.6 and wall: I.append({'asset': f'xerolithia{k % 2}', 'atM': round(m + w + g / 2, 1), 'side': side, 'lat': lat + .6, 'scale': round(min(1, g / 4 + .08), 2), 'foot': False})
-        m += w + g
+        if gone and gone[1] > 1.6 and wall: I.append({'asset': f'xerolithia{k % 2}', 'atM': round(gone[0] + gone[1] / 2, 1), 'side': side, 'lat': lat + .6, 'scale': round(min(1, gone[1] / 4 + .08), 2), 'foot': False})      # (a wall only between two houses)
+        gone = (m + w, g); m += w + g
+
+
+def gentle(rows, most=.50):
+    """rows of trees cut into short pieces, each only as wide as the ground beside it is not steep: a trunk on a sheer bank hangs in the air"""
+    W, G, out = Road(), Land(), []
+    for t in rows:
+        lo, hi = t['lateralM'], t.get('latToM', t['lateralM'] + (t.get('rows', 1) - 1) * t.get('rowM', 0)); n = max(1, round((t['toM'] - t['fromM']) / 30)) if t['toM'] - t['fromM'] > 30 else 1; step = (t['toM'] - t['fromM']) / n
+        for sd in (('left', 'right') if t.get('side', 'both') == 'both' else (t['side'],)):
+            run = None
+            for i in range(n):
+                a, b = t['fromM'] + i * step, t['fromM'] + (i + 1) * step; far = lo - 3
+                for q in range(int(lo) - 2, int(hi) + 4, 2):
+                    if max(abs(G.at(*W.at(m, (q + 2) * (1 if sd == 'right' else -1))) - G.at(*W.at(m, (q - 2) * (1 if sd == 'right' else -1)))) / 4 for m in (a, (a + b) / 2, b)) > most: break
+                    far = q
+                wide = min(hi, far); ok = wide >= lo; k = round(wide) if ok and 'latToM' in t else None
+                if run and ok and run.get('latToM') == k: run['toM'] = round(b, 1); continue
+                run = {**t, 'fromM': round(a, 1), 'toM': round(b, 1), 'side': sd, **({'latToM': k} if k else {})} if ok else None
+                if run: out.append(run)
+    return out
 
 
 PARTS = ('towns', 'towers', 'climb', 'highroad', 'down', 'square', 'light')
@@ -64,4 +83,5 @@ def dress(S, api):
     api['W'] = Road()
     for p in PARTS:
         if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), f'{p}.py')): importlib.import_module(f'meteora.{p}').apply(S, api)
+    S['treeRows'] = gentle(S['treeRows']); S['vegetation']['zones']['maxSlope'] = .55
     return S

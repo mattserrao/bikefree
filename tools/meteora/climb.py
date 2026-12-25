@@ -30,7 +30,7 @@ def apply(S, api):
         t = tower_at(m, side); x, y = W.pos(seen); way = math.degrees(math.atan2(x - t['x'], y - t['yy'])) % 360
         for i, h in enumerate(highs): la, lo, z, c = on_rock(t, way + (6, -4)[i % 2], h, .1); put_ll(S, 'anavatis', la, lo, c, y=round(z, 1), scale=1.2, foot=False)
     # the net: up Roussanou's face, from below the road to the winch house, as the rider climbs towards it
-    t = HOUSES['Rousanou']; a = math.radians(t['yaw']); k = t['k']; px, pz = -18 * k, -30.6 * k; e, n = px * math.cos(a) - pz * math.sin(a), -px * math.sin(a) - pz * math.cos(a); la, lo = W.ll(t['x'] + e, t['yy'] + n); S['hoists'] = [{'lat': round(float(la), 7), 'lon': round(float(lo), 7), 'footM': round(W.ele(4884) + 3, 1), 'topM': round(t['top'] + 2.6, 1), 'riseM': [4570, 4770], 'sizeK': 3}]
+    t = HOUSES['Rousanou']; a = math.radians(t['yaw']); k = t['k']; px, pz = -18 * k, -30.6 * k; e, n = px * math.cos(a) - pz * math.sin(a), -px * math.sin(a) - pz * math.cos(a); la, lo = W.ll(t['x'] + e, t['yy'] + n); S['hoists'] = [{'lat': round(float(la), 7), 'lon': round(float(lo), 7), 'footM': round(W.ele(4884) + 3, 1), 'topM': round(t['top'] + 2.6, 1), 'riseM': [4590, 4815], 'sizeK': 4.6}]
     I = kit(S); I += [{'asset': 'simantro', 'atM': 3268, 'side': 'left', 'lat': 9.5, 'rot': 14, 'scale': 1.15}, {'asset': 'vrysi', 'atM': 3905, 'side': 'left', 'lat': 8.6}]
     people(S, (3030, 'right', [6, 7.5], 8, 5, 'cheer', 'road'), (4850, 'right', [6.4, 9], 9, 7, 'mixed', 'around'))
     S['boards'] = [b for b in S['boards'] if b['atM'] > 100]

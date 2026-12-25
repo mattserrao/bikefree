@@ -26,7 +26,7 @@ export class RopeHoists {
     this.group = new THREE.Group(); this.group.name = 'Rope hoists'; this.group.userData.bake = false; parent.add(this.group); this.t = 0; this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, metalness: 0 });
     this.list = list.map((q) => {
       const o = toLocal(q.lat, q.lon), k = q.sizeK || 1, n = netGeometry({ cord: q.cord, low }), g = new THREE.BufferGeometry(); for (const [a, v] of [['position', n.position], ['normal', n.normal], ['color', n.color]]) g.setAttribute(a, new THREE.Float32BufferAttribute(v, 3)); g.setIndex(n.index); g.scale(k, k, k);
-      const net = new THREE.Mesh(g, this.mat), rg = new THREE.CylinderGeometry(.035 * k, .035 * k, 1, 5); rg.translate(0, .5, 0); const c = new THREE.Color(q.rope || '#c9b48a'), m = rg.attributes.position.count; rg.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: m * 3 }, (_, i) => [c.r, c.g, c.b][i % 3]), 3)); const rope = new THREE.Mesh(rg, this.mat);
+      const net = new THREE.Mesh(g, this.mat), rg = new THREE.CylinderGeometry(.025 * k, .025 * k, 1, 5); rg.translate(0, .5, 0); const c = new THREE.Color(q.rope || '#c9b48a'), m = rg.attributes.position.count; rg.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: m * 3 }, (_, i) => [c.r, c.g, c.b][i % 3]), 3)); const rope = new THREE.Mesh(rg, this.mat);
       net.name = 'Hoist load'; rope.name = 'Hoist rope'; net.castShadow = true; for (const e of [net, rope]) { e.userData.bake = false; e.frustumCulled = false; e.position.set(o.x, q.footM, o.z); this.group.add(e); } return { q, net, rope, k, y: null };
     }); this.tick(0, 0);
   }

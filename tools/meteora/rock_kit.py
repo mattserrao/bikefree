@@ -21,6 +21,8 @@ SHAPES = {
     'd': dict(a=20, b=17, h=72, p=2.4, seed=21, lean=(5, 0), out=((0, 1.35), (.12, 1.10), (.32, 1.0), (.55, 1.08), (.78, 1.06), (.90, .88), (1, .46)), cuts=((8, 5, 16, .2, 1), (95, 4, 16, 0, .8), (-110, 5, 18, .1, 1))),
     'e': dict(a=62, b=34, h=132, p=3.2, seed=34, lean=(-3, 2), out=((0, 1.12), (.12, 1.03), (.40, 1.0), (.66, 1.02), (.86, .94), (.95, .78), (1, .50)), cuts=((-40, 14, 9, 0, 1), (-8, 10, 8, .25, 1), (24, 16, 10, .08, 1), (58, 9, 10, .3, 1), (110, 12, 14, 0, 1), (-160, 12, 14, 0, 1), (-88, 10, 12, .1, 1))),
     'f': dict(a=11, b=10, h=62, p=2.0, seed=43, lean=(-3, -3), out=((0, 1.6), (.10, 1.14), (.26, .86), (.44, .80), (.62, 1.02), (.80, 1.16), (.92, .96), (1, .48)), cuts=((40, 2.4, 22, .3, 1), (-100, 2.6, 22, .1, .9))),
+    # the gate: great uneven bellies and hollows, one cleft you could walk into, others that peter out, a lip that hangs over the road
+    'g': dict(a=46, b=25, h=98, p=2.5, seed=71, lobe=1.9, plain=.35, lean=(4, -5), out=((0, 1.10), (.08, .96), (.20, .92), (.36, 1.08), (.52, 1.16), (.66, 1.05), (.80, 1.0), (.92, .80), (1, .46)), cuts=((-46, 7, 30, .0, .55), (-14, 15, 13, .0, 1), (17, 5, 34, .38, 1), (48, 11, 17, .16, 1), (140, 9, 20, 0, 1), (-120, 10, 18, .1, 1))),
     # the monks' own: broad heads to build on
     'megalo': dict(a=66, b=44, h=190, p=3.0, seed=55, lean=(0, 0), flat=1, out=((0, 1.20), (.10, 1.05), (.34, .97), (.60, 1.00), (.84, 1.03), (.96, 1.0), (1, .95)), cuts=((-30, 13, 9, 0, .80), (12, 9, 8, .2, .76), (44, 14, 10, 0, .82), (100, 10, 14, 0, .8), (-95, 12, 12, 0, .8), (175, 12, 16, 0, .8))),
     'finger': dict(a=31, b=28, h=170, p=2.6, seed=67, lean=(0, 0), flat=1, out=((0, 1.42), (.08, 1.14), (.24, .94), (.44, .86), (.64, .92), (.84, 1.03), (.96, 1.02), (1, .95)), cuts=((-24, 7, 13, .06, .80), (36, 6, 12, .28, .78), (120, 6, 16, 0, .8), (-120, 7, 16, .1, .8))),
@@ -41,11 +43,11 @@ def skin(q, nu, nv):
     hang = np.cos(T * 2 + sd) * .5 + np.cos(T * 3 + sd * 2.3) * .5      # (each side bulges at heights of its own)
     r = r0 * w * (1 + .055 * hang * np.sin(V * 7 + sd + T)) ; z = V * H
     ring = lambda cell, hc, k: sum(noise(np.cos(T + o) * rm + 500, np.sin(T + o) * rm + z / hc * cell + 900, cell, sd + k) for o in (0,))      # (no seam where the ring closes)
-    r = r + ring(rm * .9, 60, 1) * rm * .10 + ring(rm * .42, 90, 2) * rm * .045
+    lb = q.get('lobe', 1); r = r + ring(rm * .9, 60, 1) * rm * .10 * lb + ring(rm * .42, 90 / lb ** 1.5, 2) * rm * .045 * lb
     cut = np.zeros_like(r)
     for g, dp, wd, lo, hi in q['cuts']:
         g0 = math.radians(g) + .16 * np.sin(V * 5 + g) + .05 * noise(V * 100, 0 * V, 18, sd + int(abs(g))); d = (T - g0 + math.pi) % math.tau - math.pi; k = np.exp(-np.abs(d / math.radians(wd) * 1.7) ** 1.35) * S(lo - .1, lo + .12, V) * (1 - S(hi - .02, hi + (.13 if flat else .06), V)) * (.75 + .5 * noise(z, 0 * z + g, 30, sd + 5)); cut = np.maximum(cut, dp * k)
-    flute = ring(rm * .13 + 1.2, 260, 7) * min(1.5, rm * .035) * S(.05, .3, V); beds = -np.clip(noise(0 * T + 7, z + 5 * np.sin(T + sd), 15, sd + 9) - .25, 0, 1) * min(3.2, rm * .085)      # (soft level hollows, the same all round)
+    flute = ring(rm * .13 + 1.2, 260, 7) * min(1.5, rm * .035) * S(.05, .3, V) * q.get('plain', 1); beds = -np.clip(noise(0 * T + 7, z + 5 * np.sin(T + sd), 15, sd + 9) - .25, 0, 1) * min(3.2, rm * .085) * lb      # (soft level hollows, the same all round)
     r = np.maximum(r - cut + flute + beds * (1 - S(.9, 1, V)), rm * .16)
     lx, lz = q['lean']; x, zz = r * s + lx * V ** 2, -r * c + lz * V ** 2; y = z.copy()
     if not flat: y = y - (1 - (1 - V) ** 0) + 0 * y; y += S(.84, 1, V) * (noise(x, zz, rm * .8, sd + 11) * H * .035 - cut * .45)
