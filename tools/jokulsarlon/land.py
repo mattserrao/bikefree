@@ -93,7 +93,7 @@ def _shape(X, Y, h):
     under = np.full(h.shape, -1e4)
     for n in plan.TONGUES:
         z, into = ice(n, X, Y); up = Line(soft(plan.TONGUES[n], 30)).near(X, Y)[1]; top = S(250, 900, up); on = into > 0; under = np.maximum(under, into); foot = {'Kvíárjökull': 13., 'Fjallsjökull': plan.FJALLS, 'Breiðamerkurjökull': 10.}[n] - 1.5; bed = foot + (ndimage.gaussian_filter(z, 2) - 6. - foot) * S(8, 44, into);      # (never through the wall of ice)
-         h = np.where(on, np.where(top < 1, h + (bed - h) * top, bed), h)
+        h = np.where(on, np.where(top < 1, h + (bed - h) * top, bed), h)
         ridge = {'Kvíárjökull': 22, 'Fjallsjökull': 9, 'Breiðamerkurjökull': 8}[n]; w = {'Kvíárjökull': 46, 'Fjallsjökull': 60, 'Breiðamerkurjökull': 85}[n]; bank = ridge * np.exp(-((into + w * 1.25) / (w * .62)) ** 2) * (.65 + .5 * noise(X, Y, 120, 31)); h = np.where(~on & (sea < -60), h + np.maximum(bank, 0) * S(34, 120, r) * S(300, 900, up), h)
     ids = np.zeros(h.shape, np.uint8); rv = rivers(R)
     for i, (n, level, ring) in enumerate(lagoons(R)):
