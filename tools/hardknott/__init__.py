@@ -2,7 +2,7 @@
 way.py measures the road as the app does (line.json: write it again after every change of the road)."""
 import importlib
 
-PARTS = ('water', 'road', 'sights')
+PARTS = ('water', 'road', 'sights', 'lane', 'places', 'fells')
 
 
 def dress(S, api):
