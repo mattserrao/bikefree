@@ -46,7 +46,7 @@ def apply(S, api):
         for l, every in rows:
             m = a + rg.uniform(0, every)
             while m < b:
-                if rg.random() < .9 and min(m - a, b - m) > l * rg.uniform(.2, 1.6): P.append(put('is_lupina', round(m, 1), s, round(l + rg.uniform(-2, 2) * l / 14, 1), scale=round(rg.uniform(.9, 1.35), 2), rot=rg.randint(-14, 14), clearM=0, lean=True, unlessBuilt=2))
+                if rg.random() < .9 and min(m - a, b - m) > l * rg.uniform(.2, 1.6): P.append(put('is_lupina', round(m, 1), s, round(max(8.2, l + rg.uniform(-2, 2) * l / 14), 1), scale=round(rg.uniform(.9, 1.35), 2), rot=rg.randint(-14, 14), clearM=0, lean=True, unlessBuilt=2))
                 m += every
     # Fjallsárlón: a landing with boats, a hut, cars; Jökulsárlón: the wheeled boats, the café, cars on the gravel
     P += at('il_skilti', (5480, 'right', 7), (FJA - 330, 'left', 7), (16560, 'right', 7), clear=2) + [put(('is_auto', 'is_bobil', 'is_bilb')[int(m) % 3], m, s, 7.4, facing='along', rot=0 if s == 'right' else 180, clearM=2, unlessBuilt=0) for m, s in ((FJA - 96, 'right'), (FJA - 104, 'right'), (FJA + 104, 'right'), (5560, 'right'), (5568, 'right'), (18660, 'right'), (18669, 'right'), (18678, 'right'), (18690, 'right'))]
