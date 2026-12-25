@@ -48,7 +48,7 @@ LIGHT = {
 # metres round it. The relief had grown over them: Machu Picchu 49 m under the hill, Trollstigen's peaks and Cerro Castillo's turrets inside their mountains. [sights, 23 Dec 2026]
 HOLD = {
     'machupicchu': {'an_ciudadela': 330}, 'vallesagrado': {'an_fortaleza': 260, 'an_colcas': 90},
-    'olympus': {'gr_koryfes': 1350}, 'trecime': {'it_cime': 750}, 'chapmans': {'za_apostelpeaka': 520, 'za_apostelpeakb': 520, 'za_peakrock': 800},
+    'olympus': {'gr_koryfes': 1350}, 'chapmans': {'za_apostelpeaka': 520, 'za_apostelpeakb': 520, 'za_peakrock': 800},
     'meteora': {'gr_megalo': 170, 'gr_varlaam': 150, 'gr_triada': 130, 'gr_stefanos': 200},
 }
 
@@ -61,7 +61,8 @@ def F(climate, light, az=None, *, ground='#8f9674', elev=None, sat=1.0, scrub=No
 FINISH = {
     # Switzerland, Austria, the Dolomites, the Stelvio
     'stelvio': F('alp', 'morning', high=1900, snow=.95, scrub={'tuftMaxM': 2450, 'maxM': 2600}), 'furka': F('alp', 'afternoon', high=1500, snow=.8, scrub={'tuftMaxM': 2400}), 'tremola': F('alp', 'morning', high=1500), 'glockner': F('alp', 'morning', high=1750, snow=.85, scrub={'stoneColor': '#85888a', 'tuftMaxM': 2350}),
-    'lavaux': F('hills', 'late', ground='#a89a78', scrub={'perHa': 60}, no=('light',)), 'trecime': F('alp', 'day', high=1850, elev=38, sat=.94, relief={'drama': .35, 'gullyM': 360, 'depth': .28}),
+    'lavaux': F('hills', 'late', ground='#a89a78', scrub={'perHa': 60}, no=('light',)), 'trecime': F('alp', 'day', high=1850, elev=38, sat=.94, relief={'drama': .35, 'gullyM': 360, 'depth': .28, 'hold': [{'lat': 46.6179, 'lon': 12.3016, 'radiusM': 750}]}),      # (where the old towers stood when the land was cut; tools/trecime/ground.py lays the new ones' scree over it)
+   
     # Patagonia
     'paine': F('steppe', 'late', 76, snow=.85, elev=11), 'chalten': F('steppe', 'morning', 60, snow=.85), 'castillo': F('steppe', 'afternoon', 310, snow=.8, high=900), 'ushuaia': F('fjord', 'late', 300, snow=.85),
     # the United States
