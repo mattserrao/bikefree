@@ -126,8 +126,8 @@ FLOORS = []      # (polygon, colour, colour of the bands, their distance, their 
 def floors():
     for i, (poly, y, col, bands, *how) in enumerate(FLOORS):
         c = Piece(f'fl{i}', *poly.centroid.coords[0]); pieces[('fl', i)] = c; x0, y0, x1, y1 = poly.bounds; sz = 6.0
-        g_ = dict(glow=.10, gloss=.85) if how else {}; lay(c, poly, col, y, **g_)
-        if bands: [lay(c, poly.intersection(b), bands[0] if not how else '#cbbfa8', y + .012, **({'glow': .04, 'gloss': .6} if how else {})) for b in bands[1]]; [lay(c, poly.intersection(b), tint(col, .86), y + .006) for b in bands[2]]
+        g_ = dict(glow=.07, gloss=.12) if how else {}; lay(c, poly, col, y, **g_)
+        if bands: [lay(c, poly.intersection(b), bands[0] if not how else '#cbbfa8', y + .012, **({'glow': .04, 'gloss': .1} if how else {})) for b in bands[1]]; [lay(c, poly.intersection(b), tint(col, .86), y + .006) for b in bands[2]]
 
 
 def aprons():

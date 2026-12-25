@@ -37,7 +37,7 @@ VENICE = unary_union([Polygon([(-2300, 250), (-2300, 1000), (-1700, 1180), (-900
 DORSO = Polygon([(-1500, -60), (-1260, -330), (-900, -560), (-560, -560), (-300, -430), (-236, -388), (-250, -350), (-420, -330), (-800, -400), (-1000, -250), (-1040, 60)]).buffer(0)
 GIORGIO = Polygon([(150, -640), (180, -560), (330, -540), (430, -580), (440, -700), (300, -760), (180, -730)]).buffer(14)
 MURANO = unary_union([strip(G0 - 4, G1 + 4, -EDGE, 95), strip(H1 - 4, H0 + 4, -EDGE, 100)]).buffer(24).buffer(-24)
-GLASSRIO = LineString([tuple(np.array(p)) for p in [CROSS1[-1], *GLASS, CROSS2[0]]]).buffer(19 - EDGE).intersection(LineString([(1965, 822), *GLASS, (2520, 1180)]).buffer(19 - EDGE, cap_style=2))
+GLASSRIO = LineString([tuple(np.array(p)) for p in [CROSS1[-1], *GLASS, CROSS2[0]]]).buffer(19 - EDGE).intersection(LineString([(1965, 822), *GLASS, (2520, 1180)]).buffer(19 - EDGE, cap_style=2)).difference(LineString(L).buffer(EDGE)).buffer(-1.6).buffer(1.6)      # (never under a road: the two draw together at its ends)
 ISLA = unary_union([around([CROSS2[-1], *GARDEN], 64), Polygon([(3080, 1900), (3180, 1840), (3360, 1990), (3390, 2090), (3330, 2170), (3200, 2160), (3080, 2010)])]).buffer(18)
 GAPS = [cross(by['Ponte Longo'][0], 90, 200, 15), cross(by['Ponte Longo'][1], 200, 60, 12.5)]
 BURANO = Polygon([tuple(at(m)) for m in np.arange(BUR - 20, H_BUR + 480, 12)]).buffer(92).buffer(40).buffer(-40).union(Polygon([(3276, 2640), (3276, 2872), (3470, 2872), (3470, 2780), (3400, 2640)]))

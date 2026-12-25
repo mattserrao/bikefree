@@ -40,6 +40,7 @@ def leaf(m, x, y, z, h, w, col, s):      # a flat piece on a side wall, its one 
     a, b = (z - w / 2, z + w / 2)[::s]; m.quad((x, y, b), (x, y, a), (x, y + h, a), (x, y + h, b), col, both=False); n = m.N[-1]; (n[0] * s < 0) and m.I.__setitem__(slice(-6, None), m.I[-6:][::-1]); m.N[-4:] = [(s, 0, 0)] * 4
 def window_side(m, s, W, z, y, far, lit=0):      # a plain window in a side wall
     x = s * (W / 2 + .02); a, b = (z - .5, z + .5)[::s]; c = tint(LIT, .9) if lit else GLASS
+    if far: leaf(m, x + s * .03, y - .12, z, 2.0, 1.34, ISTRIA, s); leaf(m, x + s * .07, y, z, 1.75, 1.0, c if lit else '#2f3f49', s); return
     m.quad((x + s * .03, y - .15, b + s * .18), (x + s * .03, y - .15, a - s * .18), (x + s * .03, y + 1.9, a - s * .18), (x + s * .03, y + 1.9, b + s * .18), ISTRIA, both=True); m.quad((x + s * .06, y, b), (x + s * .06, y, a), (x + s * .06, y + 1.75, a), (x + s * .06, y + 1.75, b), c, lit, 0 if lit else .4, both=True)
     if not far:      # its sill, its bars and its shutters
         col = SHUT[int(W * 10) % len(SHUT)]; m.box(x + s * .1, y - .28, z, .26, .14, 1.4, ISTRIA); leaf(m, x + s * .09, y, z, 1.75, .06, '#4a3a2c', s); leaf(m, x + s * .09, y + 1.05, z, .06, 1.0, '#4a3a2c', s); [leaf(m, x + s * .08, y - .05, z + q * .98, 1.85, .56, col, s) for q in (-1, 1)]
@@ -93,6 +94,7 @@ def plain(W, D, seed, floors, cols, shop=False, shut='#3f5a48', h=3.1, rise=None
         cornice(m, W, D, H - .22, h=.24, o=.14); roof(m, W, D, H, far, rise); chimney(m, W * .28, D * .35, H + .2, 2.3, far)
         if deck: altana(m, -W * .1, D * .45, H + 1.3, far)
         [m.box(0, yy - .75, D / 2, W + .10, .16, D + .10, ISTRIA2) for yy in np.arange(4.6, H - 1.8, h)[:1 if far else 9]]
+        far and [window_side(m, s, W, zz, yy, far, lamps(m, .2)) for s in (-1, 1) for zz in (D * .28, D * .72) for yy in (1.0, *np.arange(4.6, H - 1.8, h))]
         if not far: [window_side(m, s, W, zz, yy, far, lamps(m, .3)) for s in (-1, 1) for zz in (D * .2, D * .5, D * .8) for yy in (1.0, *np.arange(4.6, H - 1.8, h))]
         return m
     return f

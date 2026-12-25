@@ -56,7 +56,7 @@ def window(m, x, y0, y1, w, far, kind='g', lit=0, z=0, frame=ISTRIA, o=.17, glas
     m.poly(P, z - .012, col, g, 0 if g else .55); Q = outline(kind, x, y0, y1, w, n, o); m.band(P, Q, z - .15, frame)
     for a, b in zip(P, P[1:]): m.quad((*a, z - .012), (*a, z - .15), (*b, z - .15), (*b, z - .012), tint(frame, .72), both=True)
     for a, b in zip(Q[:2] + Q[-2:-1], Q[1:2] + Q[2:3] + Q[-1:]): m.quad((*a, z - .15), (*a, z), (*b, z), (*b, z - .15), tint(frame, .86), both=True)
-    if bars: m.box(x, y0, z - .05, .05, y1 - y0 + w * .3, .04, '#4a3a2c'); m.box(x, y0 + (y1 - y0) * .62, z - .05, w, .05, .04, '#4a3a2c')
+    if bars: m.box(x, y0, z - .05, .05, y1 - y0 + (w * .3 if kind != 's' else 0), .04, '#4a3a2c'); m.box(x, y0 + (y1 - y0) * .62, z - .05, w, .05, .04, '#4a3a2c')
     if sill: m.box(x, y0 - .16, z - .13, w + 2 * o + .16, .16, .32, frame)
     if shut:
         for s in (-1, 1): m.box(x + s * (w * .75 + o * .4 + .04), y0, z - .06, w * .5, y1 - y0 + (w * .1 if kind != 's' else 0), .06, shut); [m.box(x + s * (w * .75 + o * .4 + .04), y0 + (y1 - y0) * q, z - .1, w * .44, .05, .03, tint(shut, .8)) for q in (.25, .5, .75)]
