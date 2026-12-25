@@ -40,7 +40,7 @@ export class BoatNight {
   _set() { const o = this.o; this.boats.forEach((b, j) => { const p = onRing(b.r, b.i, this.t); this.u.uB.value[j].set(b.o.x + p.x, b.o.z + p.z, p.yaw, 0); if (!this.hulls) return; o.position.set(b.o.x + p.x, this.c.y + .1 * Math.sin(this.t + j), b.o.z + p.z); o.rotation.set(0, p.yaw, 0); o.scale.setScalar(b.scale); o.updateMatrix(); this.hulls.setMatrixAt(j, o.matrix); }); if (this.hulls) this.hulls.instanceMatrix.needsUpdate = true; }
   tick(dt, camera) {
     this.t += Math.min(.1, dt || 0); const c = camera?.position || camera, s = c ? this.metre?.(c) : null; if (s != null) this.s = s; const k = burning(this.s, this.c.offM), on = k > 0; this.u.uK.value = k; this.u.uT.value = this.t; for (const p of this.pts) p.visible = on; if (this.hulls) this.hulls.visible = this.s < this.c.offM[1] + 1200;
-    if (camera?.projectionMatrix) this.u.uH.value = this.height() * camera.projectionMatrix.elements[5] / 2; if (on || this.hulls?.visible) this._set(); if (this.fw) { if (s != null) this.fw.ride(s); this.fw.tick(dt, camera, this.height()); }
+    if (camera?.projectionMatrix) this.u.uH.value = this.height() * camera.projectionMatrix.elements[5] / 2; if (on || this.hulls?.visible) this._set(); if (this.fw) { if (s != null) this.fw.ride(s); this.fw.tick(dt, camera, this.height()); const D = this.fw.during; if (D && this.fw.group.visible && (this.s < D[0] - 300 || this.s > D[1] + 700)) { this.fw.group.visible = false; this.fw.busy = false; } }
   }
   dispose() { this.g.dispose(); for (const m of this.mats) m.dispose(); this.hulls?.dispose(); this.hullMat?.dispose(); this.fw?.dispose(); this.group.removeFromParent(); }
 }

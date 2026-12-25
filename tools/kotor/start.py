@@ -31,5 +31,5 @@ def apply(S, api):
     P += [put('ko_izvor', 1562, 'right', 7.6, keep=True, clearM=5)]
     C = ('cipresso0', 'cipresso1'); O = ('olivo0', 'olivo1'); row = lambda a, b, lat, sd, sp, e, k=1.05, g=.12: {'fromM': a, 'toM': b, 'everyM': e, 'lateralM': lat, 'sides': [sd], 'species': list(sp), 'scale': k, 'gap': g}
     S['homes']['lit'] = .4
-    P += [put('ko_pergola', m, sd, 9.5, keep=True, clearM=5) for m, sd in ((3560, 'right'), (3566, 'right'))] + [put('ko_kosnice', 3640, 'right', 9, keep=True, clearM=5)]
+    P += [put('ko_kosnice', 3640, 'right', 9, keep=True, clearM=5)]
     S['treeRows'] = (S.get('treeRows') or []) + [row(560, 760, 12, 'right', O, 13), row(880, 930, 9.5, 'right', C, 9, 1.15), row(1560, 1900, 11, 'right', O, 14), row(1740, 1830, 9.5, 'left', C, 11, 1.2), row(2720, 2920, 12, 'right', O, 13), row(3110, 3240, 9.5, 'left', C, 12, 1.2)]

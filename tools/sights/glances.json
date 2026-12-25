@@ -845,10 +845,10 @@
   }
  ],
  "kotor": [
-  {"name":"The roofs of Kotor","fromM":1268,"toM":1412,"lat":42.429,"lon":18.7655,"topM":0,"maxDeg":56,"backM":4,"riseM":2.6,"clearM":420,"easeM":60},
-  {"name":"The first deep look","fromM":5340,"toM":5490,"lat":42.436,"lon":18.763,"topM":0,"maxDeg":44,"backM":4,"riseM":3,"clearM":300,"easeM":60},
-  {"name":"Two bays","fromM":9930,"toM":10095,"lat":42.433,"lon":18.754,"topM":0,"maxDeg":52,"backM":5,"riseM":3.6,"clearM":300,"easeM":60},
-  {"name":"The balcony of the bay","fromM":14930,"toM":15150,"lat":42.433,"lon":18.76,"topM":0,"maxDeg":54,"backM":7,"riseM":4.6,"clearM":400,"easeM":70}
+  {"name":"The roofs of Kotor","fromM":1268,"toM":1412,"lat":42.429,"lon":18.7655,"topM":0,"maxDeg":56,"backM":4,"riseM":3.4,"clearM":420,"easeM":60},
+  {"name":"The first deep look","fromM":5340,"toM":5490,"lat":42.436,"lon":18.763,"topM":0,"maxDeg":44,"backM":4,"riseM":4.4,"clearM":300,"easeM":60},
+  {"name":"Two bays","fromM":9930,"toM":10095,"lat":42.433,"lon":18.754,"topM":0,"maxDeg":52,"backM":5,"riseM":6,"downDeg":1,"clearM":300,"easeM":60},
+  {"name":"The balcony of the bay","fromM":14930,"toM":15150,"lat":42.433,"lon":18.76,"topM":0,"maxDeg":54,"backM":7,"riseM":7.5,"downDeg":2,"clearM":400,"easeM":70}
  ],
  "kyoto": [
   {
@@ -925,7 +925,7 @@
   {"name":"The hill farm","fromM":6640,"toM":6765,"lat":36.14755,"lon":-81.701136,"topM":10,"maxDeg":24,"backM":4,"clearM":0,"wideDeg":-8,"easeM":45},
   {"name":"A chapel in the beeches","fromM":7600,"toM":7690,"lat":36.144781,"lon":-81.709374,"topM":14,"maxDeg":26,"backM":3,"clearM":0,"wideDeg":-6,"easeM":36},
   {"name":"The mill at Sims Pond","fromM":8545,"toM":8640,"lat":36.143026,"lon":-81.718588,"topM":10,"maxDeg":34,"backM":4,"clearM":0,"wideDeg":-10,"easeM":38},
-  {"name":"The dog in the red canoe","fromM":10290,"toM":10425,"lat":36.138411,"lon":-81.735212,"topM":3,"maxDeg":42,"backM":2,"riseM":2.6,"clearM":0,"wideDeg":-6,"easeM":42},
+  {"name":"The dog in the red canoe","fromM":10290,"toM":10425,"lat":36.138411,"lon":-81.735212,"topM":3,"maxDeg":42,"backM":2,"riseM":3.4,"clearM":0,"wideDeg":-6,"easeM":42},
   {"name":"Grandfather Mountain over Price Lake","fromM":10470,"toM":10780,"lat":36.100304,"lon":-81.797685,"topM":1920,"maxDeg":30,"backM":7,"clearM":1800,"wideDeg":-8,"easeM":90},
   {"name":"A cascade in the hemlocks","fromM":12335,"toM":12405,"lat":36.131593,"lon":-81.754077,"topM":10,"maxDeg":30,"backM":3,"clearM":0,"wideDeg":-6,"easeM":30},
   {"name":"The string band by the cabin","fromM":13430,"toM":13530,"lat":36.129888,"lon":-81.766035,"topM":3,"maxDeg":30,"backM":2,"clearM":0,"wideDeg":-28,"easeM":32},
