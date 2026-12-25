@@ -38,6 +38,6 @@ export const MORE_FORMOSA = {
   dujuan(x, r) {
     const D = { spots: [], stray: .05, ...x.place.dujuan }, Y = { m: [2850, 2960], ...x.place.yushania }, at = (c) => { let k = 0; for (const [a, b, R] of D.spots) k = Math.max(k, ss(R, R * .62, Math.hypot(c.x - a, c.z - b) + (c.nz[2] - .5) * R * .5)); return k; };
     const grow = (near, k) => (c) => { x.read(c); const q = at(c); c.s = k * (.85 + .9 * c.r) * (.75 + .5 * q) * (.7 + .3 * ss(near, near + 8, c.road)); return ss(near, near + 1, c.road) * (c.hard ? 0 : 1) * ss(1.7, 1.3, c.sl) * Math.max(q * ss(.24, .38, c.nz[1] * .55 + c.nz[0] * .45), D.stray * ss(Y.m[0], Y.m[1], c.h) * ss(.5, .62, c.nb[2])); };
-    return [{ name: 'rhodo1', title: 'Engine rhododendrons', shadow: true, build: rhodo(r, 210, 5, 170, .74), far: { build: rhodo(r, 40, 3, 26, 1.95), from: 26 }, thinShade: .4, count: 9000, span: 330, seed: 83, wind: .03, road: 7, where: grow(7, 1.35), surface: BLOOM }];
+    return [{ name: 'rhodo1', title: 'Engine rhododendrons', shadow: true, build: rhodo(r, 190, 5, 150, .78), far: { build: rhodo(r, 56, 3, 10, 1.5), from: 15 }, thinShade: .4, count: 5000, span: 300, seed: 83, wind: .03, road: 7, where: grow(7, 1.35), surface: BLOOM }];
   },
 };

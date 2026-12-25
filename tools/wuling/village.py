@@ -6,7 +6,7 @@ def apply(S, api):
     put = api['put']; P = S['place']; R = api['R']; T0, T1 = TUNNEL
     S['kits'].append('models/wuling/wuling.json'); S['placeLodM'] = [75, 260]
     S['placeReachM'] = {**S.get('placeReachM', {}), 'wl_break': 160, 'wl_mikado': 200, 'wl_stall': 700, 'wl_stallb': 700, 'wl_stallc': 700, 'wl_strings': 600, 'wl_shop': 1100, 'wl_shopb': 1100, 'wl_shopc': 1100, 'wl_shopd': 1100, 'wl_tea': 1200, 'wl_deck': 700, 'wl_block': 420, 'wl_cable': 700, 'wl_police': 1200, 'wl_three': 500, 'wu_bannr': 400, 'wu_kar': 420, 'wu_karb': 420, 'wu_taxi': 420, 'wu_truck': 420, 'wu_scooters': 260, 'wu_coach': 600}
-    S['mountainRoad']['tunnels'] = [{'name': 'Old Dayuling tunnel', 'fromM': T0, 'toM': T1, 'valleySide': -1, 'hewn': {'lampM': 26, 'glow': .7, 'frame': '#8a857a', 'rock': '#57544d', 'lamp': '#ffcf8a'}, 'rock': ['#5d5e5c', '#6c6d69', '#4f504f'], 'turf': ['#56683a', '#4d5f34', '#5f7040']}]
+    S['mountainRoad']['tunnels'] = [{'name': 'Old Dayuling tunnel', 'fromM': T0, 'toM': T1, 'valleySide': -1, 'hewn': {'lampM': 17, 'glow': 1.15, 'frame': '#8a857a', 'rock': '#57544d', 'lamp': '#ffcf8a'}, 'rock': ['#5d5e5c', '#6c6d69', '#4f504f'], 'turf': ['#56683a', '#4d5f34', '#5f7040']}]
     S['noGantryM'] = [3780, 3960, {'start': 4050}, {'start': 3780}]; S['raceDay']['noCrowd'] = [*S['raceDay'].get('noCrowd', []), [T0 - 20, T1 + 20]]
     h = lambda a, m, sd, l, **o: put(a, m, sd, l, **{'clearM': 7, 'unlessBuilt': 0, 'keep': True, 'roadYM': .05, **o})
     P.append(h('wl_gate', 3950, 'right', .01, facing='along', rot=180, overRoad=True, clearM=9, roadYM=-.05))
