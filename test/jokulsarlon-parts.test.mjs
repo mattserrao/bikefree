@@ -24,3 +24,8 @@ test('no ice in the road, and only Iceland asks for any of this', () => {
 test('the kit: each model in three levels, each lighter than the last', () => {
   const A = read('models/island/land.json').assets; for (const k of Object.keys(A).filter((k) => !k.includes('-lod'))) { const n = ['', '-lod1', '-lod2'].map((t) => A[k + t].triangles); assert.ok(n[0] >= n[1] && n[1] >= n[2], `${k}: ${n}`); } for (const p of S.place) if (p.asset.startsWith('is_')) assert.ok(A[p.asset], p.asset);
 });
+test('six coats of the Icelandic horse, each a whole animal on four feet', async () => {
+  const { animalParts, ANIMALS } = await import('../js/world/toolbox/life/figures/animals.js'); const K = Object.keys(ANIMALS).filter((k) => k.startsWith('tolter')); assert.equal(K.length, 6);
+  for (const k of K) { const P = animalParts(k); assert.ok(P.length > 20 && P.every((q) => q.part >= 40)); assert.equal(P.filter((q) => q.a && q.b[1] === 0).length, 4, k); }
+  for (const q of [...S.herdRun, ...S.herdSpots]) for (const k of [q.kind].flat()) assert.ok(ANIMALS[k], k);
+});

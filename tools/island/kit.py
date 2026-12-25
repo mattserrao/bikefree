@@ -93,6 +93,9 @@ def hengibru(far):      # the lagoon's bridge along z, 118 m: two concrete gates
         m.box(x, -.42, 0, .30, .34, L, STEEL); m.box(x, -2.1, 0, .26, .24, L, STEEL)
         if far < 2: [m.rod((x, -.4 if i % 2 else -2.0, a), (x, -2.0 if i % 2 else -.4, b), .06, .06, 4, STEEL) for i, (a, b) in enumerate(zip(zs, zs[1:]))]
         m.box(s * (W + .3), -5.5, -L / 2 + 1.2, 2.2, 6.3, 3.2, '#a5a198'); m.box(s * (W + .3), -5.5, L / 2 - 1.2, 2.2, 6.3, 3.2, '#a5a198')
+    rr = np.random.default_rng(77)      # (broken stone heaped round the foot of each pier)
+    for z in (-SP / 2, SP / 2):
+        for i in range((46, 22, 8)[far]): a = 6.283 * i / (46, 22, 8)[far] + rr.uniform(-.1, .1); q = rr.uniform(.92, 1.25); lump(m, (math.cos(a) * 7.6 * q, -4.95 - 1.1 * (q - .9) * 3, z + math.sin(a) * 3.6 * q), (rr.uniform(.6, 1.2), rr.uniform(.5, .9), rr.uniform(.6, 1.1)), 80 + i, (7, 5, 4)[far], ('#3f3e40', '#4a4846', '#38373a')[i % 3], rough=.25)
     m.box(0, -.52, 0, 2 * W + .2, .36, L, '#8d8f8c'); [m.box(0, -.95, z, 2 * W, .42, .24, STEEL) for z in zs[::2]]; return m
 
 
@@ -157,12 +160,16 @@ def jeppib(far): return jeppi(far, '#8e2f2a')
 def jeppic(far): return jeppi(far, '#3b5566')
 
 
-def drang(far, seed=5):      # a rock tower of the old sea cliffs
-    m = M(seed); r = np.random.default_rng(seed); s = (18, 12, 8)[far]
-    for x, z, h, w in ((0, 0, 11, 3.2), (2.8, 1.0, 7, 2.4), (-2.7, -.8, 5.4, 2.6), (.6, -2.6, 3.4, 2.2)):
-        k = 7; prof = [(w * (1 - .62 * (j / k) ** 1.5) * r.uniform(.90, 1.08), h * j / k) for j in range(k)] + [(.05, h)]; V = len(m.V); m.lathe(x, -.8, z, prof, s, '#3b393b')
-        for i in range(V, len(m.V)): v = m.V[i]; q = .28 * math.sin(v[1] * 2.3 + seed + x) * math.sin(math.atan2(v[2] - z, v[0] - x) * 3 + v[1]) + .16 * math.sin(math.atan2(v[2] - z, v[0] - x) * 7 + v[1] * 3); m.V[i] = np.array([v[0] + q * (v[0] - x) * .8, v[1], v[2] + q * (v[2] - z) * .8])
-    return m.shade(2.0, .75)
+def drang(far, seed=5):      # a tower of the old sea cliffs: bundles of basalt columns, high in the middle, broken off lower and lower round it
+    m = M(seed); r = np.random.default_rng(seed); q = (.62, .85, 1.5)[far]; BAS = ('#232326', '#2b2a2d', '#1f1f22', '#2f2d2b')
+    S = [(0, 0, 11.5, 2.9), (2.9, .9, 7.2, 2.2), (-2.7, -.7, 5.6, 2.3), (.5, -2.7, 3.4, 2.0)] if seed == 5 else [(0, 0, 9.0, 2.6), (-2.4, .6, 11.0, 2.1), (2.5, -.5, 4.6, 2.4)]
+    n = int(5.5 / q)
+    for i in range(-n, n + 1):
+        for k in range(-n, n + 1):
+            x = (i + .5 * (k % 2)) * q * 1.72 + r.uniform(-.05, .05); z = k * q * 1.5; h = max([H * (1 - (math.hypot(x - a, z - b) / w) ** 2.2 * .72) if math.hypot(x - a, z - b) < w else 0 for a, b, H, w in S])
+            if h < .5: continue
+            h *= r.uniform(.86, 1.05); c = mix(BAS[int(r.integers(0, 4))], '#5a5a3a', .4 * (r.random() < .1)); column(m, x, z, q * 1.02, -1.5, h, c, turn=math.pi / 6 + r.uniform(-.08, .08), tip=0, segs=(3, 2, 1)[far], rnd=r, whole=True)
+    return m
 
 
 def drangb(far): return drang(far, 12)
@@ -182,7 +189,7 @@ def column(m, x, z, r, y0, y1, col, turn=0., foot=None, tip=0., segs=3, rnd=None
 
 def basalt(far, half, front, high, hang, seed, step=1.15, rows=2, turf=16., wet=0.):
     """A wall of basalt columns between x −half and half: front(x) → z of its face, high(x) → its height, hang(x) → 0–1 how much of it hangs free over a hollow. Grass laps over its edge and runs back `turf` metres."""
-    m = M(seed); r = np.random.default_rng(seed); q = step * ((1, 1.6, 3.6) if turf else (1, 1.35, 2.2))[far]; n = int(2 * half / q); BAS = ('#2c2d30', '#35353a', '#27272b', '#3b3937', '#312f30'); low = 0.; run = 0
+    m = M(seed); r = np.random.default_rng(seed); q = step * ((1, 1.6, 3.6) if turf else (1, 1.35, 2.2))[far]; n = int(2 * half / q); BAS = ('#242528', '#2c2c30', '#1f1f23', '#312f2d', '#282728'); low = 0.; run = 0
     for row in range(rows if far == 0 or not turf else 1):
         for i in range(n + 1):
             x = -half + (i + .5 * (row % 2)) * q + r.uniform(-.06, .06) * q; H = high(x) * (1 if turf else 1.08 - .16 * abs(row - 1)); z = front(x) + row * q * .84 + r.uniform(-.18, .18) * q; k = hang(x)
@@ -253,7 +260,30 @@ def flak(far):      # a steel trawler the sea put on the sands long ago: 30 m al
     return m
 
 
-KIT = {'is_torfbaer': torfbaer, 'is_torfkirkja': torfkirkja, 'is_hlada': hlada, 'is_hengibru': hengibru, 'is_bru': bru, 'is_stolpi': stolpi, 'is_jaki': jaki, 'is_jakib': jakib, 'is_selhaus': selhaus, 'is_gummibatur': gummibatur, 'is_auto': jeppi, 'is_ute': jeppib, 'is_bilb': jeppic, 'is_drangar': drang, 'is_drangarb': drangb, 'is_svartifoss': svartifoss, 'is_studlar': studlar, 'is_lupina': lupina, 'is_steinmann': steinmann, 'is_flak': flak}
+def bekkur(far):      # a picnic table with two benches, and a man's coffee on it
+    m = M(3); W = '#8a7358'; m.box(0, .72, 0, 1.9, .06, .78, W); [m.box(0, .44, s * .72, 1.9, .05, .28, W) for s in (-1, 1)]; [m.box(x, 0, 0, .09, .72, .09, '#5d4c3a') for x in (-.7, .7)]; [m.box(x, .36, 0, .08, .07, 1.62, '#5d4c3a') for x in (-.7, .7)]
+    if far < 2: [m.box(x, .78, z, .09, .11, .09, c) for x, z, c in ((-.4, .1, '#f2efe6'), (.3, -.15, '#b7392e'), (.62, .2, '#f2efe6'))]
+    return m
+
+
+def fani(far):      # three flagpoles in a row along x, Iceland's cross between two plain pennants, blowing toward +x
+    m = M(4)
+    for x, kind in ((-3.2, '#2f6f9f'), (0, None), (3.2, '#d8762c')):
+        m.rod((x, 0, 0), (x, 7.4, 0), .05, .035, (8, 6, 4)[far], '#e6e6e2'); n = (9, 5, 2)[far]; w, h, y = 2.0, 1.35, 5.9; f = lambda u: .16 * math.sin(u * 6.2 + x) * u
+        for i in range(n):
+            a, b = i / n, (i + 1) / n; strip = lambda y0, y1, c: m.quad((x + .05 + a * w, y0 - .18 * a, f(a)), (x + .05 + b * w, y0 - .18 * b, f(b)), (x + .05 + b * w, y1 - .18 * b, f(b)), (x + .05 + a * w, y1 - .18 * a, f(a)), c, both=True)
+            if kind: strip(y, y + h, kind); continue
+            red = .28 <= (a + b) / 2 < .40; strip(y, y + h * .36, '#d72f32' if red else '#1f4f9a'); strip(y + h * .36, y + h * .43, '#d72f32' if red else '#f2f2ee'); strip(y + h * .43, y + h * .57, '#d72f32'); strip(y + h * .57, y + h * .64, '#d72f32' if red else '#f2f2ee'); strip(y + h * .64, y + h, '#d72f32' if red else '#1f4f9a')
+    return m
+
+
+def steinar(far, seed=61):      # a great stone the ice carried here and let go, two smaller by it
+    m = M(seed); s = (18, 12, 7)[far]
+    for at, size, k in (((0, 1.9, 0), (3.3, 2.7, 2.6), 1), ((4.1, .7, -1.2), (1.4, 1.1, 1.2), 2), ((-3.6, .5, -1.6), (1.1, .8, 1.0), 3)): lump(m, at, size, seed + k, s, '#4a4846', top='#6d6a45', rough=.30, topfrom=.72)
+    return m
+
+
+KIT = {'is_torfbaer': torfbaer, 'is_torfkirkja': torfkirkja, 'is_hlada': hlada, 'is_hengibru': hengibru, 'is_bru': bru, 'is_stolpi': stolpi, 'is_jaki': jaki, 'is_jakib': jakib, 'is_selhaus': selhaus, 'is_gummibatur': gummibatur, 'is_auto': jeppi, 'is_ute': jeppib, 'is_bilb': jeppic, 'is_klettur': drang, 'is_kletturb': drangb, 'is_svartifoss': svartifoss, 'is_studlar': studlar, 'is_lupina': lupina, 'is_steinmann': steinmann, 'is_flak': flak, 'is_bekkur': bekkur, 'is_fani': fani, 'is_grettistak_rock': steinar}
 
 if __name__ == '__main__':
     A = {}

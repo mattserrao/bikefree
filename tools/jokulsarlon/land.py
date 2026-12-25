@@ -41,7 +41,8 @@ def rivers(R):
     out = {}
     for n, q in plan.RIVERS.items():
         i = int(round(q['at'] / 5)); bx, by, bz = R.P[i]; pts = [(bx, by, q.get('half', 21)) if p is None else p for p in q['line']]; k = [j for j, p in enumerate(q['line']) if p is None][0]; P = np.array(pts, float); d = np.r_[0, np.cumsum(np.hypot(*np.diff(P[:, :2], axis=0).T))]; at = d[k]
-        z = np.where(d <= at, bz - plan.BED + (at - d) * .012, np.maximum((bz - plan.BED) * (1 - (d - at) / (d[-1] - at)), .25)); out[n] = soft(np.c_[P, z], 15)
+        B = q.get('bed', plan.BED)
+        z = np.where(d <= at, bz - B + (at - d) * .012, np.maximum((bz - B) * (1 - (d - at) / (d[-1] - at)), .25)); out[n] = soft(np.c_[P, z], 15)
     return out
 
 
@@ -107,11 +108,12 @@ def _shape(X, Y, h):
     for i, (n, level, ring) in enumerate(lagoons(R)):
         far = S(60, 260, r); w = inside(X + far * (55 * noise(X, Y, 310, 51) + 22 * noise(X, Y, 90, 52)), Y + far * (55 * noise(X, Y, 310, 53) + 22 * noise(X, Y, 90, 54)), ring) & ~((r < 15.5) & ~((m > plan.BRIDGE[0] - 10) & (m < plan.BRIDGE[1] + 10))); w = w & (under <= 0); d = ndimage.distance_transform_edt(~w) * CELL; dw = ndimage.distance_transform_edt(w) * CELL; ids[w & ((sea < 0) | (i == 1))] = i + 1
         if i == 1: h = np.where(~w & (under <= 0) & (d < 900) & (Y > 1500), np.minimum(h, level + 2 + d * .10 + 6 * np.maximum(noise(X, Y, 210, 57), 0) * S(20, 200, d)), h)      # (a stub of a hill the glacier's bed had cut off)
-        bank = level + .25 + d * .055 + np.maximum(d - 40, 0) * .12; near = (d < 110) & ~w & (under <= 0); h = np.where(near & (r > 12), np.minimum(h, np.maximum(bank, level + .25)), h); h = np.where(near & (d < 90), np.maximum(h, level + .2), h); h = np.where(w, level - .55 - np.minimum(dw * .09, 5 if i == 0 else .55), h)      # (the great lagoon's bed lies over the sea, or the sea shows through it)
+        bank = level + .25 + d * .055 + np.maximum(d - 40, 0) * .12; near = (d < 110) & ~w & (under <= 0); h = np.where(near & (r > 12), np.minimum(h, np.maximum(bank, level + .25)), h); h = np.where(near & (d < 90), np.maximum(h, level + .2), h); h = np.where(w, level - np.where(i == 0, .55, .45) - np.minimum(dw * .09, 5 if i == 0 else .35), h)      # (the great lagoon's bed lies over the sea, or the sea shows through it)
     ids[sea > -2] = 0; h = np.where((sea >= -4) & (ids == 0) & (h < .5), np.minimum(h, floor), h)
     # rivers: a level floor of gravel, its banks falling to it; under the road only at the bridge
     for n, q in rv.items():
         L = Line(q); d, along, _, V = L.near(X, Y); half, z = V[..., 2], V[..., 3]; bed = z + .25 * noise(X, Y, 60, 41) + np.maximum(d - half * .8, 0) * .02; at = plan.RIVERS[n]['at']; free = np.abs(m - at) < half + 6; k = S(half + 46, half + 4, d) * np.where(free, 1, S(15, 42, r)); h = np.where((sea < -8) & (ids == 0), h + (np.minimum(bed, h) - h) * k + np.maximum(bed - h, 0) * k * .8, h)
+    for m0, m1 in ((5540, 5590), (11480, 11520), (11690, 11720), (18636, 18800)): h = h + (road - .62 - h) * (S(m0 - 22, m0, m) * S(m1 + 22, m1, m) * S(40, 27, r) * (side > 0))      # (level gravel where cars stand)
     keep = S(17, 11.5, r) * (~((m > plan.BRIDGE[0] + 6) & (m < plan.BRIDGE[1] - 6))); 
     for n, q in plan.RIVERS.items(): keep = keep * ~(np.abs(m - q['at']) < q.get('gap', 23))
     a, b = plan.CAVE; keep = np.maximum(keep, S(29, 20, r) * (m > a - 40) * (m < b + 40))      # (room for the vault)

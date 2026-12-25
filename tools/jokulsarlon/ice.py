@@ -43,7 +43,7 @@ def bergs():
     # Jökulsárlón: big ones close to the road first, then a crowd of them out to the glacier's wall, and brash ice between
     J = rings['Jökulsárlón']
     for m, off, s, sh, turn in ((16760, -92, 19, 0, 40), (16960, -70, 13, 5, 120), (17130, -118, 27, 1, 10), (17290, -66, 12, 2, 80), (17440, -96, 21, 4, 5), (17620, -62, 11, 3, 200), (17740, -104, 25, 5, 250), (17880, -66, 14, 0, 300), (18030, -90, 20, 2, 20), (18150, -60, 10, 1, 150),
-                                (18690, -78, 15, 5, 30), (18800, -110, 24, 0, 200), (18930, -72, 12, 2, 100), (19060, -98, 20, 1, 270), (19190, -70, 13, 3, 10), (19330, -120, 28, 4, 60), (19450, -76, 15, 0, 130), (19600, -92, 19, 5, 330)): x, y = xy(m, off - s * .25); L.append([round(x, 1), round(y, 1), round(s * 1.4, 1), sh, turn, 0, 0, plan.LAGOON])
+                                (18690, -78, 15, 5, 30), (18800, -110, 24, 0, 200), (18930, -72, 12, 2, 100), (19060, -98, 20, 1, 270), (19190, -70, 13, 3, 10), (19330, -120, 28, 4, 60), (19450, -76, 15, 0, 130), (19600, -92, 19, 5, 330), (19560, -190, 34, 1, 60), (19640, -300, 42, 4, 150), (19500, -330, 36, 0, 20)): x, y = xy(m, off - s * .25); L.append([round(x, 1), round(y, 1), round(s * 1.4, 1), sh, turn, 0, 0, plan.LAGOON])
     lay(J, plan.LAGOON, 'Breiðamerkurjökull', 95, (-2700, 700, -150, 1500), (6, 34), 80, 1300, [0, 1, 2, 3, 5, 0, 2, 4], 1.7)
     lay(J, plan.LAGOON, 'Breiðamerkurjökull', 44, (-2700, 900, 900, 2600), (16, 52), 900, 2600, [0, 1, 2, 5], 1.4)
     lay(J, plan.LAGOON, 'Breiðamerkurjökull', 240, (-2100, 700, -260, 1300), (.9, 7), 33, 330, [2, 3, 6, 0, 3], 1.5, 1.05)
@@ -53,9 +53,9 @@ def bergs():
     # the black beach: clear stones of ice where the surf left them, thickest by the river's mouth
     k = 0
     for _ in range(30000):
-        if k >= 560: break
-        m = rg.uniform(17050, 19300); side = 1; off = 13 + 217 * rg.random() ** 1.5; x, y = xy(m, off); r, _, _, _ = R.near(np.array([x]), np.array([y])); cr, _, cs, _ = C.near(np.array([x]), np.array([y])); sea = float(cr[0] * cs[0]); s = .5 + 3.6 * rg.random() ** 2.4
-        want = math.exp(-((m - (18480 if m < 18480 else min(m, 19050))) / (620 if m < 18480 else 330)) ** 2) * (1 if sea > -75 else .55)
+        if k >= 760: break
+        m = rg.uniform(16500, 19300); side = 1; off = 13 + 217 * rg.random() ** 1.5; x, y = xy(m, off); r, _, _, _ = R.near(np.array([x]), np.array([y])); cr, _, cs, _ = C.near(np.array([x]), np.array([y])); sea = float(cr[0] * cs[0]); s = .5 + 3.6 * rg.random() ** 2.4
+        want = math.exp(-((m - (18480 if m < 18480 else min(m, 19050))) / (1000 if m < 18480 else 330)) ** 2) * (1 if sea > -75 else .55)
         if r[0] < 13 + s or sea > -6 or sea < -260 or (18725 < m < 18850 and off < 62) or (18990 < m < 19060 and off < 40) or rg.random() > want or land.inside(np.array([x]), np.array([y]), J)[0] or not free(x, y, s, 1.4): continue
         L.append([round(x, 1), round(y, 1), round(s, 2), 6 if rg.random() < .8 else int(rg.choice([0, 3])), int(rg.integers(0, 360)), 0, 0, None]); k += 1
     # stranded on the plain, where the ice has just let go of the land: single blocks, each one an event

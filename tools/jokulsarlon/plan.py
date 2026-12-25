@@ -42,7 +42,7 @@ RIVERS = {
     'Hrútá': dict(at=8980, line=[(-8260, -4060, 16), (-8060, -4260, 60), (-7760, -4500, 105), (-7380, -4700, 85), None, (-6760, -5100, 120), (-6420, -5420, 170), (-6050, -5700, 130)]),
     'Fjallsá': dict(at=10560, line=[(-6420, -3440, 26), (-6300, -3480, 24), None, (-5820, -3860, 60), (-5480, -4120, 100), (-5150, -4300, 80)]),
 }
-RIVERS['Svartá'] = dict(at=4190, half=8, gap=9, line=[(-9488.0, -8274, 9), (-9491, -8294, 9), (-9497, -8335, 8), None, (-9508, -8425, 10), (-9520, -8540, 16), (-9530, -8680, 28), (-9560, -8900, 40)])      # the stream from the black fall
+RIVERS['Svartá'] = dict(at=4190, half=8, gap=9, bed=2.1, line=[(-9488.0, -8274, 9), (-9491, -8294, 9), (-9497, -8335, 8), None, (-9508, -8425, 10), (-9520, -8540, 16), (-9530, -8680, 28), (-9560, -8900, 40)])      # the stream from the black fall
 # the black fall: a spur of the mountain that comes down to the road, a wall of basalt on its end; the middle of the wall's foot, the way it looks (east, north), its height, half its width
 FALL = dict(at=(-9487.6, -8269.8), look=(-.1508, -.9886), highM=26, halfM=50)
 BED = 3.4      # how far under the road a river's bed lies at its bridge

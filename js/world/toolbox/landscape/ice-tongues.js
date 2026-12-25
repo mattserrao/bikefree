@@ -30,7 +30,7 @@ export function iceAt(q, p, x, y, v, past) {
 
 export class IceTongues {
   constructor(parent, spec, { toLocal, heightAt, roadNear = () => null, uTime, low = false, engine = true }) {
-    this.group = new THREE.Group(); this.group.name = 'Ice tongues'; parent.add(this.group); this.mat = iceMaterial({ kind: 'tongue', gain: engine ? 1 : 1.25, glow: glowFor(engine), uTime }); this.wall = iceMaterial({ kind: 'berg', gain: engine ? 1 : 1.25, glow: glowFor(engine) * 1.15, uTime });
+    this.group = new THREE.Group(); this.group.name = 'Ice tongues'; parent.add(this.group); this.mat = iceMaterial({ kind: 'tongue', gain: engine ? 1 : 1.25, glow: glowFor(engine), uTime }); this.wall = iceMaterial({ kind: 'berg', gain: engine ? .62 : 1.05, glow: glowFor(engine) * 1.15, uTime });
     const [la, lo] = spec.origin, o = toLocal(la, lo), e = toLocal(la, lo + .01), n = toLocal(la + .01, lo), ky = 6378137 * Math.PI / 180, kx = ky * Math.cos(la * Math.PI / 180), ex = (e.x - o.x) / (.01 * kx), nz = (n.z - o.z) / (.01 * ky); this.place = (x, y) => [o.x + x * ex, o.z + y * nz];
     for (const q of spec.list) this._tongue(q, roadNear, heightAt, low);
   }
@@ -66,9 +66,9 @@ export class IceTongues {
         const [X, Z] = this.place(x, y), rd = q.openM ? roadNear(X, Z, 30) : null, open = rd && rd.s > q.openM[0] - 40 && rd.s < q.openM[1] + 40 && rd.d < 10.8, p = at(dd, v), top = iceAt(q, p[0], x - nx * 11, y - ny * 11, v, p[1]).y, [c1, e1] = pil(u, 9.5 * S, 21 + li), [c2, e2] = pil(u, 3.6 * S, 22 + li), r1 = metreNoise(c1 * 7.3, li, 1, 23), r2 = metreNoise(c2 * 5.1, li, 1, 24), H = top + (r1 * 3.6 + r2 * 1.7) * S + 1.2, row = [], foot = open ? rd.y + 12.2 : q.footM - 3;
         for (let k = 0; k <= nh + 2; k++) { if (k > nh) { const back = k === nh + 1 ? 7 : 15, [xx, zz] = this.place(x - nx * back, y - ny * back), yy = iceAt(q, p[0], x - nx * back, y - ny * back, v, p[1]).y; row.push([xx, k === nh + 1 ? Math.max(yy, H - 2.5) : yy - .8, zz, .25, .35, .35]); continue; }
           const t = k / nh, h = foot + (Math.max(H, foot + 3) - foot) * t, bl = metreNoise(c2 * 3.7 + 11, Math.floor(h / (6.5 * S) + r2 * 2) * 2.9, 1, 25), notch = 1.9 * S * Math.max(0, 1 - e1 / (1.1 * S)) + .9 * S * Math.max(0, 1 - e2 / (.7 * S)), out = (r1 * 1.9 + r2 * 1.1 + bl * 1.3) * S * (1 - .25 * t) - notch * (.35 + .65 * t) - 2.4 * t * t + .5 * metreNoise(u, h, 2.2, 26), [xx, zz] = this.place(x + nx * out, y + ny * out); row.push([xx, h, zz, Math.max(.05, Math.min(1, .34 + .22 * bl + .30 * Math.min(1, notch) + .18 * r1)), .30 + .35 * Math.max(0, .25 - t), .55 + .35 * Math.min(1, notch)]); }
-        return row; });
+        row.open = open; return row; });
       const tri = (a, b, c) => { for (const v of [a, b, c]) { pos.push(v[0], v[1], v[2]); ice.push(v[3], v[4], v[5], .5); } }; const ax = grid[1][3], bx = grid[0][3], ux = ax[0] - bx[0], uz = ax[2] - bx[2], o0 = grid[0][0], back = grid[0][nh + 2], flip = ux * (o0[2] - back[2]) - uz * (o0[0] - back[0]) > 0;
-      for (let i = 0; i < n; i++) { for (let k = 0; k < nh + 2; k++) { const a = grid[i][k], b = grid[i + 1][k], c = grid[i][k + 1], d = grid[i + 1][k + 1]; if (flip) { tri(a, b, c); tri(b, d, c); } else { tri(a, c, b); tri(b, c, d); } } }
+      for (let i = 0; i < n; i++) { if (grid[i].open !== grid[i + 1].open) continue; for (let k = 0; k < nh + 2; k++) { const a = grid[i][k], b = grid[i + 1][k], c = grid[i][k + 1], d = grid[i + 1][k + 1]; if (flip) { tri(a, b, c); tri(b, d, c); } else { tri(a, c, b); tri(b, c, d); } } }
     });
     if (!pos.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aIce', new THREE.Float32BufferAttribute(ice, 4)); g.computeVertexNormals(); g.computeBoundingSphere(); const m = new THREE.Mesh(g, this.wall); m.name = `Ice wall ${q.name || ''}`; m.receiveShadow = m.castShadow = true; m.userData.bake = false; m.userData.seeM = q.seeM ?? 9000; this.group.add(m);
   }
