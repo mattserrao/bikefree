@@ -25,8 +25,8 @@ def apply(S, api):
         if from_ or ROAD.distance(g) < near: return False
         T.add(g); return True
     # ---- the vines
-    for a, b, sd in ((4230, 4540, 1), (4680, 4930, 1), (5030, 6340, 1), (6490, 7380, 1), (12640, 12980, 1), (14040, 14180, -1)):
-        strip(put, 'pez', a, b, sd * 6.6, step=4.9, y=-.35, skip=[(5560, 5590), (6900, 6930)])
+    for a, b, sd in ((3300, 3590, -1), (3850, 4030, 1), (4310, 4540, -1), (4230, 4540, 1), (4680, 4930, -1), (15110, 15200, 1), (17480, 17740, -1), (4680, 4930, 1), (5030, 6340, 1), (6490, 7380, 1), (12640, 12980, 1), (14040, 14180, -1)):
+        strip(put, 'pez', a, b, sd * 6.6, step=4.9, y=-.35, skip=[(4590, 4610), (5560, 5590), (6900, 6930)])
         for m in range(a + 6, b - 4, 10):
             for k, r in enumerate((9.2, 16.4, 23.6, 31.0)):
                 if abs(rel(m, sd * r) - rel(m, sd * (r + 6))) < 2.4 and R.random() < (.95, .9, .75, .5)[k]: I('amp', m, sd * r, scale=1.0, yaw=R.uniform(-4, 4))
@@ -37,6 +37,9 @@ def apply(S, api):
     y = W.ele(5400) + rel(5400, 40); la, lo = W.at(5400, 42); mill(I, la, lo, y - .6, 300, 1.1)
     # ---- Skaros
     la, lo = W.at(11190, -235); I('skaros', 11190, 0, at=(la, lo), head=W.head(11190) + 180, yy=W.ele(11190) - 1, foot=False)
+    # three old mills in a row on the open rim, a shepherds' chapel in the bend beyond the pass
+    for m, r in ((12420, 19), (12455, 21), (12490, 19)): la, lo = W.at(m, r); mill(I, la, lo, W.ele(m) + rel(m, r) - .5, 318, 1.15)
+    I('ch1', 15215, -13.5, face='back', yaw=-10, y=-4.8); I('arch', 3606, 0, y=0, face='back'); I('ch2', 3830, 9.5, yaw=-10, dy=.2); [I('olive', m, r, dy=-.1) for m, r in ((3420, 9), (3450, -9), (3480, 10), (3520, -9.5), (3560, 9), (3590, -9), (3850, -9), (3890, 9.5), (3930, -9.5), (3980, 9), (15140, 7.5), (15300, -8), (15340, -8.5), (15390, 8.5))]
     # ---- the bare rim: black blocks, one chapel on the edge
     for k, m in enumerate(range(11790, 14640, 34)):
         for sd in (-1, 1):
@@ -44,13 +47,13 @@ def apply(S, api):
             if -7 < v < 4 and (12650 < m < 14180 and sd < 0) is False: q = ('lv1', 'lv3', 'lv2', 'tuna', 'lv3')[(k + (sd > 0) * 2) % 5]; r = {'lv2': 15, 'lv1': 11.5}.get(q, 8.8) + R.uniform(0, 5); I(q, m, sd * r, yaw=R.uniform(0, 360), dy=-.4)
     I('ch1', 12180, -11.5, face='back', yaw=6, y=-2.4); strip(put, 'wal', 12150, 12215, -5.6, y=.0); I('ch2', 14420, -13, face='back', y=-1.8); [I('bnch', m, -6.4, y=-.1, face='away') for m in (12228, 14400)]; I('scope', 12236, -6.3, y=0, face='away')
     # ---- the red gorge: walls on both sides, white and painted fronts set in the rock, a chapel, lamps
-    C += [cuts(14860, 15080, 'left', 9, seed=31), cuts(15500, 15985, 'left', 14, 8.1, seed=32), cuts(15620, 15990, 'right', 11, 8.1, seed=33), cuts(16290, 16470, 'left', 10, seed=34), cuts(16500, 17330, 'left', 16, 8.1, seed=35), cuts(16520, 17310, 'right', 12, 8.1, seed=36)]
+    C += [cuts(12910, 13250, 'left', 11, seed=27), cuts(13290, 13560, 'left', 15, seed=28), cuts(13600, 13950, 'left', 9, seed=29), cuts(14750, 15090, 'left', 10, seed=31), cuts(15450, 15985, 'left', 14, 8.1, seed=32), cuts(15620, 15990, 'right', 11, 8.1, seed=33), cuts(16290, 16470, 'left', 10, seed=34), cuts(16500, 17330, 'left', 16, 8.1, seed=35), cuts(16520, 17310, 'right', 12, 8.1, seed=36)]
     fronts = ['cv1', 'cv2', 'cv4', 'cv3', 'cv1', 'cv4', 'cv2']; k = 0
     for a, b, sd in ((15700, 15960, -1), (15690, 15950, 1), (16560, 17290, -1), (16600, 17270, 1)):
         m = a + R.uniform(0, 8)
         while m < b:
             q = 'cvk' if (sd, k) in ((-1, 3), (1, 17)) else fronts[k % 7]; w = IS[q][0]; r = 6.5
-            if rel(m, sd * 13) > 4: put(q, m, sd * r, y=.0); k += 1; m += w + R.choice((.6, 1.0, 9, 15, 22))
+            if rel(m, sd * 13) > 4: put(q, m, sd * r, y=.1); k += 1; m += w + R.choice((.6, 1.0, 9, 15, 22))
             else: m += 6
         for m in range(int(a), int(b), 26): I('lamp', m + (sd > 0) * 13, sd * 4.9, y=.0)
     for k, m in enumerate(range(15650, 17300, 23)): (15960 < m < 16540) or I(('potw', 'potb', 'bush', 'tuna')[k % 4], m, (5.6, -5.6)[k % 2], y=.0)

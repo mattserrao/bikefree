@@ -13,7 +13,7 @@ def apply(S, api):
     R['barriers'] = [{'fromM': 19350, 'toM': 19620}]; R['paint'] = [q for q in R['paint'] if q['toM'] < 18600]
     P = S.setdefault('roadsidePeople', [])
     def people(m, side, lat, n, pose='mixed', along=8, **o): P.append({'atM': m, 'side': side, 'lat': lat, 'alongM': along, 'count': n, 'pose': pose, **o})
-    for m in range(7600, 11640, 118): people(m, 'right', 6.1, 3, 'talk' if m % 3 else 'mixed', 9)
+    for m in [3660, 3740, *range(7600, 11640, 118)]: people(m, 'right', 6.1, 3, 'talk' if m % 3 else 'mixed', 9)
     for m in range(7440, 11700, 190): people(m, 'left', 4.6, 3, 'mixed', 8, face='away' if m % 2 else 'road')
     for m in range(18690, 19300, 52): people(m, 'left' if m % 4 else 'right', 4.1, 3, 'cheer', 9)
     for m, sd, lat, n, pose in ((44, 'right', 9, 4, 'talk'), (4600, 'right', 11, 4, 'talk'), (6420, 'right', 11, 4, 'talk'), (12222, 'left', 6.6, 3, 'mixed'), (14400, 'left', 6.6, 2, 'mixed'), (16210, 'left', 8.2, 5, 'talk'), (16700, 'right', 5.6, 2, 'talk'), (15800, 'left', 5.6, 2, 'talk'), (17100, 'left', 5.6, 3, 'cheer'), (17840, 'right', 6.0, 3, 'cheer')): people(m, sd, lat, n, pose)

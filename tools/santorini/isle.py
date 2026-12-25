@@ -67,7 +67,7 @@ def cave(W, seed, holes, blue=BLUE, col=WHITE, lamp=True, yard=True, bell=False)
         far or m.band([(-(r - .28) * math.cos(t), H - 1.0 + 1.42 * math.sin(t)) for t in T], [(-(r + .04) * math.cos(t), H - 1.0 + 1.76 * math.sin(t)) for t in T], -.14, blue if seed % 2 else WHITE2)
         for x, k in holes: door(m, x, 1.15, 2.4, far, col=blue, light=.85) if k == 'd' else pane(m, x, 1.0, 2.35, .95, far, g=.85, shut=None if far else blue) if k == 'w' else pane(m, x, 3.05, 4.05, .85, far, g=.85)
         cube(m, W * .30, 2.0, .9, .9, H, H + 1.9, col, .08, foot=False); lamp and not far and lantern(m, holes[0][0] + .95, 2.15, 0, far, 1.2)
-        if yard: m.box(0, -.5, -1.0, W + .6, .52, 2.0, '#d8cfc0'); (far or pot(m, -r + .5, -.8, far, 1.0), far or pot(m, r - .5, -.9, far, .8, plant=BOUG)); boug(m, [(-r + .3, 2.9, -.1, .8, .8), (-r + .9, 3.6, 0, .7, .7), (-r - .1, 2.0, -.1, .55, 1.1)], far, 230) if seed % 3 == 0 else None
+        if yard: m.box(0, -.5, -1.0, W + .6, .66, 2.0, '#d8cfc0'); (far or pot(m, -r + .5, -.8, far, 1.0), far or pot(m, r - .5, -.9, far, .8, plant=BOUG)); boug(m, [(-r + .3, 2.9, -.1, .8, .8), (-r + .9, 3.6, 0, .7, .7), (-r - .1, 2.0, -.1, .55, 1.1)], far, 230) if seed % 3 == 0 else None
         if bell: bells(m, 0, H + .6, .1, far, 1, 1.6, 1.0)
         return m
     return f
@@ -82,7 +82,7 @@ def amp(far):      # vines woven into baskets on the ground, as the wind makes t
         for j in range(3):
             x, z = -3.4 + i * 2.25 + .35 * (j % 2), 1.0 + j * 2.2
             if not far: m.ring(x, .16, z, .52, .11, 9, '#6a5038', (0, 1, 0), 4, .5)
-            leaves(m, [(x + .52 * math.cos(q), .34, z + .52 * math.sin(q), .30, .7) for q in np.arange(0, 6.28, 1.26)], 6 if far else 15, ['#56682f', '#667a38', '#48582a', '#7d7f3e'], .34 if far else .19, '#55702e', inner=not far)
+            leaves(m, [(x + .52 * math.cos(q), .34, z + .52 * math.sin(q), .30, .7) for q in np.arange(0, 6.28, 1.26)], 6 if far else 15, ['#3f5024', '#4c5f2b', '#36451f', '#5f642f'], .34 if far else .19, '#55702e', inner=not far)
     return m
 @thing('pez', 5, .7, 420)
 def pez(far):      # 5 m of dry black stones
@@ -118,6 +118,7 @@ def stern(far):      # a white ferry, her stern to the quay at z 0, bow at +z; y
         cube(m, 0, z0, w, z1 - z0, y, y + h, white, .1, foot=False); far or [m.turned(lambda: [m.F(q - .55, q + .55, y + 1.0, y + 2.1, -.03, '#3a4a58' if (int(q * 7) + k) % 3 else LIT, 0 if (int(q * 7) + k) % 3 else .7) for q in np.arange(-(z1 - z0) / 2 + 2, (z1 - z0) / 2 - 1.5, 2.4)], s * w / 2, (z0 + z1) / 2, -90 * s) for s in (-1, 1)]; far and [m.turned(lambda: m.F(-(z1 - z0) / 2 + 2, (z1 - z0) / 2 - 2, y + 1.1, y + 2.0, -.03, '#4a5a68'), s * w / 2, (z0 + z1) / 2, -90 * s) for s in (-1, 1)]
         for zz in (z0 - 2.4,) if k < 3 else (): rail(m, -w / 2, w / 2, y, zz, True, white, 1.1); up(m, [(-w / 2, y + .02, zz), (w / 2, y + .02, zz), (w / 2, y + .02, z0), (-w / 2, y + .02, z0)], '#7f9a8a')
     cube(m, 0, 30, 6.5, 9, 18.4, 25, blue, .5, foot=False); m.box(0, 25, 34.5, 6.0, .9, 8, '#22282e'); m.box(0, 22.2, 34.5, 6.62, 1.2, 9.1, white); m.box(0, 21.4, 58, .3, 8, .3, white); m.box(0, 26, 58, 5, .3, .3, white); [m.F(q - .7, q + .7, 19.5, 20.7, 52 - .05, '#3a4a58') for q in np.linspace(-6, 6, 7)]
+    for s in (-1, 1): m.turned(lambda: [m.poly([(q + .42 * math.cos(t), 6.6 + .42 * math.sin(t)) for t in np.linspace(0, 6.28, 7 if far else 11)[:-1]], -.05, LIT if int(q) % 3 == 0 else '#2f3b48', .7 if int(q) % 3 == 0 else 0) for q in np.arange(-34, 34, 3.4)] + [m.F(-37, 37, 5.0, 5.35, -.04, '#7fb0de')], s * W / 2, L * .36, -90 * s)
     # the stern: two car doors, one down on the quay, lit hold
     m.F(-W / 2, W / 2, .0, 9.4, -.02, white); m.F(-7.6, -.8, .9, 7.4, -.06, '#1f262c', 0); m.F(.8, 7.6, .9, 7.4, -.06, '#1f262c'); [m.F(q - .5, q + .5, 5.8, 6.4, -.1, LIT, .9) for q in (-5.8, -2.6, 2.6, 5.8)]; m.quad((-.9, 1.2, -.1), (-7.5, 1.2, -.1), (-7.5, 1.9, -7.5), (-.9, 1.9, -7.5), '#6f767a', both=True); m.F(1.2, 7.2, 1.2, 7.4, -.35, '#dfe3df'); [m.box(q, 1.3, -.42, .18, 5.9, .1, '#9aa2a4') for q in (2.4, 4.2, 6.0)]; m.F(-W / 2, W / 2, 7.9, 8.9, -.07, blue)
     [m.box(s * (W / 2 + .2), 13.2, z, 1.6, 1.5, 5, '#f07a24') for s in (-1, 1) for z in (18, 28, 40, 50)]; return m

@@ -65,7 +65,9 @@ def shape(h0, la, lo, Q):
     # knolls for the windmills
     for p, b, dist, wide, dy in MILLS: cx, cy = p[0] + math.sin(math.radians(b)) * dist, p[1] + math.cos(math.radians(b)) * dist; d_ = np.hypot(x - cx, y - cy); top = W.ele(W.END) + dy; n = d_ < 70; h = np.where(n & (r > 9), np.maximum(h, top - np.maximum(d_ - wide, 0) * .62), h)
     # uphill of the climb and in the gorge the slope is cut back, so that a wall of lava stands before it (wall.py)
-    for a, b in ((540, 3300), (14840, 15100), (15480, 16000), (16270, 17340)): k = S(a - 5, a + 30, m) * S(b + 5, b - 30, m) * (h > road + .3); cut = road - .4 + 1.25 * np.maximum(r - 9, 0); h = np.where(r < 40, h + (np.minimum(h, cut) - h) * k * S(30, 19, r), h)
+    for a, b in ((540, 3300), (12900, 13960), (14740, 15100), (15440, 16000), (16270, 17340)): k = S(a - 5, a + 30, m) * S(b + 5, b - 30, m) * (h > road + .3); cut = road - .4 + 1.25 * np.maximum(r - 9, 0); h = np.where(r < 40, h + (np.minimum(h, cut) - h) * k * S(30, 19, r), h)
+    # under the towns' pavements the land lies lower, so that none of it comes through
+    for a, b, out in ((3600, 3820, 15), (7390, 11720, 15), (17750, 18660, 15), (15660, 15980, 9.5), (16550, 17310, 9.5)): k = S(a - 10, a + 10, m) * S(b + 10, b - 10, m) * (r < out); h = np.where(k > 0, h + (np.minimum(h, road - 1.3) - h) * k, h)
     # the red walls
     for a, b, H in GORGE: k = S(a - 6, a + 46, m) * S(b + 6, b - 46, m) * (side > 0); up = road + H * (1 + .22 * noise(x, y, 37, 2)) * S(9.5, 18, r) - .55 * np.maximum(r - 36, 0); h = np.where((k > 0) & (r < 80), h + (np.maximum(h, up) - h) * k * S(80, 60, r), h)
     for a, b, sd, r0, r1, dy in BENCHES: k = S(a - 14, a + 2, m) * S(b + 14, b - 2, m) * S(r0 - 3, r0, r) * S(r1 + 16, r1, r) * (side == sd); h = h + (road + dy - h) * k

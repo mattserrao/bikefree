@@ -3,7 +3,7 @@
 
 def apply(S, api):
     END = api['END']; S['places'].update(none=[[36.42, 25.42, 40000]], lanes=False); S['homes'] = {'set': 'cyclades', 'map': False, 'place': [], 'seed': 983}
-    S['place'] = []; S['paving'] = [{'fromM': a, 'toM': b, 'reachM': 62, 'color': '#cbbfab', 'pattern': 'plain', 'mesh': False, 'town': False} for a, b in ((7400, 11700), (17780, 19100), (19100, END))]; S['treeRows'] = []; S['andenes'] = {'zones': []}; S['frontRow'] = {'sets': []}; S['keepClear'] = True; S['coastRocks'] = False
+    S['place'] = []; S['paving'] = [{'fromM': a, 'toM': b, 'reachM': 62, 'color': '#cbbfab', 'pattern': 'plain', 'mesh': False, 'town': False} for a, b in ((7400, 11700), (17780, 19100), (19100, END))]; S['treeRows'] = []; S['andenes'] = {'zones': []}; S['frontRow'] = {'sets': []}; S['coastRocks'] = False
     S['vegetation'].update(forestDensity=0, coverBoost=.9); Z = S['vegetation']['zones']; Z['town'] = {}; [b.update(mix={}, sunny=None, shady=None, wet=None) if False else None for b in Z.get('bands', [])]
     S.pop('poles', None); S['reflectorPosts'] = False
     white = ['#f4f0e6', '#ebe5d8', '#f8f4ea']

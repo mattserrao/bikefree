@@ -25,7 +25,7 @@ def apply(S, api):
     S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .7, 'color': '#efe9dc'}
     # ---- the quay (road 2.7 m over the sea): the ferry's stern on the left, hall and café on the right, boats, nets, octopus on a line
     S['bridges'] = [{'fromM': 0, 'toM': 240, 'style': 'quay'}]; S['bridgeColors'] = {'structure': '#c4b9a6', 'rail': '#efe9dc'}
-    I('stern', 96, -15.5, y=-W.ele(96), face='road', yaw=0, foot=False); [I('kai', m, 4.6, y=-.02, foot=False) for m in (6, 26, 46, 66, 86, 104)]; I('tick', 62, 11.6, y=.05)
+    I('stern', 84, -17.5, y=-W.ele(84), face='along', foot=False); [I('kai', m, 4.6, y=-.02, foot=False) for m in (6, 26, 46, 66, 86, 104)]; I('tick', 62, 11.6, y=.05)
     for m in (20, 34, 108, 122, 136, 152, 168): I('boll', m, -6.0, y=.06)
     for m, r, t in ((150, -11.5, 80), (163, -13, 95), (178, -11, 70), (196, -14, 100), (120, 17, 90), (138, 15, 70), (156, 18, 110), (176, 15.5, 85), (196, 18, 60)): r > 0 and m < 130 or I('kaik', m, r, y=-W.ele(m), face='along', yaw=t, foot=False)
     I('octo', 92, 8.6, y=.05, face='road', yaw=0); [I('nets', m, r, y=.05) for m, r in ((104, 7.2), (114, 7.6), (142, -6.4), (188, 7.0))]; [I('tables', m, 7.6, y=.05) for m in (44, 80)]

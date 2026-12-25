@@ -1,0 +1,27 @@
+// The parts made for Santorini (25 Dec 2026): off unless a scene or a route asks, and what they promise.
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs';
+import { planRoadKit } from '../js/world/toolbox/roadside/road-kit.js';
+import { onePars, oneKey, ONE_PARS } from '../js/engine/one-road.js';
+import { ENGINE_ROUTES } from '../js/engine/routes.js';
+import { RideLight } from '../js/engine/ride-light.js';
+const text = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'), S = JSON.parse(text('routes/scenes/santorini.json'));
+
+test('only Santorini has them', () => {
+  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => /^[a-z0-9]+\.json$/.test(f) && f !== 'santorini.json')) { const s = JSON.parse(text(`routes/scenes/${f}`)); assert.ok(!s.road?.marble && !s.roadKit?.live && !s.roadKit?.fade && !(s.rockCuts || []).some((q) => q.bands), f); }
+  assert.deepEqual(Object.entries(ENGINE_ROUTES).filter(([, r]) => r.rideLight?.linger).map(([id]) => id), ['santorini']);
+});
+test('a road kit thing may lean along its length; without the word nothing is added', () => {
+  const at = { frameAt: () => ({ x: 0, z: 0, fx: 0, fz: -1 }), heightAt: () => 5, toLocal: () => ({ x: 0, z: 0 }) }, [a, b] = planRoadKit([{ asset: 'x', atM: 1, lean: .05 }, { asset: 'x', atM: 1 }], at);
+  assert.equal(a.lean, .05); assert.ok(!('lean' in b));
+});
+test('marble takes the place of the setts, with a program of its own', () => {
+  const m = onePars({ road: { marble: 1 } }); assert.ok(m.includes('mN = n;') && m.includes('n = mN;')); assert.equal(onePars({ road: {} }), ONE_PARS); assert.notEqual(oneKey({ road: { marble: 1 } }), oneKey({ road: {} }));
+});
+test('the clock runs on past the end only once the finish view is on, and only so far', () => {
+  const w = { s: 19560, route: { turnS: 19570 }, _fin: null, lingerT: 0 }, L = Object.assign(Object.create(RideLight.prototype), { w, cfg: { linger: { seconds: 20, waitS: 2, toM: 20400 } }, keys: [{ atM: 0 }, { atM: 20400 }], lap: 0 });
+  assert.equal(L._at(), 19560); w._fin = {}; assert.equal(L._at(), 19560); w.lingerT = 12; assert.ok(Math.abs(L._at() - 19980) < 1); w.lingerT = 99; assert.equal(L._at(), 20400); w._fin = null; w.s = 100; assert.equal(L._at(), 100);
+});
+test('the scene: every model exists, the lane is stone to its end, the sun ends below the sea', () => {
+  const kits = Object.assign({}, ...[S.roadKit.kit, ...S.roadKit.kits].map((k) => JSON.parse(text(k)).assets)); for (const q of S.roadKit.items) assert.ok(kits[q.asset], q.asset);
+  assert.equal(S.road.zones.at(-1).surface, 'cobble'); assert.equal(S.road.zones.at(-1).fromM, S.road.oneFromM); assert.ok(ENGINE_ROUTES.santorini.rideLight.keys.at(-1).look.sun[0] < 0);
+});
