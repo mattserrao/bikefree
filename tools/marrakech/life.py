@@ -66,6 +66,14 @@ def apply(S, api):
     S['balloons'] = {'glow': .8, 'list': [{'atM': 6120, 'side': 'left', 'latM': 46, 'upM': 26, 'r': 11, 'paints': ['#c8402a', '#f0b83a', '#f4ead2'], 'swayM': 8}, {'atM': 6330, 'side': 'left', 'latM': 120, 'upM': 48, 'r': 12, 'paints': ['#1f5f8a', '#f4ead2'], 'swayM': 10}, {'atM': 6560, 'side': 'left', 'latM': 40, 'upM': 40, 'r': 10, 'paints': ['#d8702a', '#7a2a3a'], 'swayM': 8}, {'atM': 6880, 'side': 'left', 'latM': 170, 'upM': 40, 'r': 12, 'paints': ['#c8402a', '#f4ead2'], 'swayM': 8}]}
     S['noStartGantryM'] = [9750]      # (the tower lights up behind it)
     for sd in (-1, 1): put.line([('mk_lampsell', 2.6), ('mk_bluepots', 1.8)], 9310, 9319, sd * 9.4, 5.2); put('mk_tub', 9315, sd * 13.4, .8)
+    for g in ROY: [put('mk_wallend', g - 3.4, sd * 15.02, 0, force=True) for sd in (-1, 1)]
+    # ---- corners that stood empty: before the great square, between market and potters, before the vats
+    for i, m in enumerate((10068, 10077, 10086, 10095)):
+        for j, l in enumerate((13, 22, 31)): put(('mk_food0', 'mk_rugs', 'mk_food2', 'mk_lampsell', 'mk_juice')[(i * 2 + j) % 5], m, -l, 3.6)
+    for m, l in ((10064, 42), (10074, 40), (10088, 41), (10100, 38), (10060, 30)): put.tree(m, -l, ('dattier0', 'dattier1')[l % 2], 1.2)
+    for l in (15, 20, 25, 30): put.line([('mk_pots', 4.2), ('mk_potstack', 1.2), ('mk_basketsell', 2.2)], 3560, 3592, l, 7.6, R)
+    for m, l in ((3566, 34), (3574, 37), (3582, 33)): put.tree(m, l, ('dattier0', 'dattier1')[l % 2], 1.15)
+    put.line([('mk_basketsell', 2.2), ('mk_rugs', 3.0), ('mk_mint', 1.6)], 4951, 4972, -9.2, 6.6); put.line([('mk_doors', 3.3), ('mk_basketsell', 2.2)], 4952, 4972, -16, 7)
     # ---- each wall its own company: calèches and orange sellers in the west, olive men and donkeys in the north, kites in the south
     put.line([('mk_oranges', 2.0), ('mk_caleche', 2.6), ('mk_flowers', 2.2), ('mk_bench', 1.2)], 930, 1525, 8.2, 36, R); put.line([('mk_olives', 2.0), ('mk_bench', 1.2), ('mk_cart', 2.6), ('mk_water', 1.0)], 4190, 4945, 8.0, 42, R)
     S['kites'] = [{'atM': m, 'side': 'left', 'lat': l, 'upM': h, 'awayM': 16, 'toDeg': 40 + 9 * i, 'sizeM': 3.6} for i, (m, l, h) in enumerate(((5930, 20, 15), (5975, 30, 20), (6020, 16, 13), (6080, 28, 22), (6130, 18, 15), (6190, 30, 21), (6250, 18, 14), (6320, 28, 19)))]

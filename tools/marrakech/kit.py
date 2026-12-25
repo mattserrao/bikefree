@@ -371,6 +371,8 @@ def parapet(far): m = M(84); m.box(0, -2.2, 0, 5.05, 3.15, .5, '#c0805f'); m.box
 def cat(far):      # asleep no longer: a ginger cat upright among the cones
     m = M(85); m.box(0, 0, .2, 2.6, .7, 1.1, '#8a5a36'); [m.lathe(x, .7, z, [(.24, 0), (.01, .5)], 10 if not far else 6, c) for x, z, c in ((-1.0, 0, '#c8401e'), (-.45, .3, '#e0962a'), (.5, .3, '#d9b82a'), (1.05, 0, '#7a2a22'), (1.0, .5, '#7a8a3a'), (-1.0, .5, '#8a5a2a'))]
     C = '#d8842e'; m.lathe(.02, .7, 0, [(.17, 0), (.19, .14), (.13, .36), (.09, .46)], 9, C); m.ball(.02, 1.26, -.06, .13, C, 9); [m.lathe(.02 + q * .075, 1.34, -.05, [(.045, 0), (.001, .10)], 4, C) for q in (-1, 1)]; [m.ball(.02 + q * .05, 1.28, -.175, .02, '#e8f07a', 5, .5) for q in (-1, 1)]; [m.rod((.02 + q * .07, .7, -.13), (.02 + q * .06, .95, -.1), .035, .04, 5, tint(C, 1.15)) for q in (-1, 1)]; m.rod((.16, .74, .1), (.36, .82, -.1), .035, .025, 5, C); return m
+@thing('mk_wallend', 520, 0)
+def wallend(far): m = M(94); C = '#b9725a'; m.box(0, -.4, .4, 5.4, 4.9, .8, C); m.box(0, -.4, -.02, 5.4, 1.5, .1, '#a8604a'); [m.box(-2.3 + .92 * i, 4.5, .4, .5, .55, .6, C) for i in range(6)]; return m      # five metres of garden wall, to close a gap
 @thing('mk_nest', 420, 0)
 def nest(far):
     m = M(86); [m.rod((math.cos(a) * .7, .1 + .05 * (i % 4), math.sin(a) * .7), (math.cos(a + .9) * .75, .16 + .05 * (i % 5), math.sin(a + .9) * .75), .04, .03, 3, '#6b5640') for i, a in enumerate(np.linspace(0, 12.5, 26 if not far else 10))]; m.lathe(0, -.9, 0, [(.35, 0), (.62, .5), (.84, .9), (.88, 1.2), (.62, 1.18), (.02, 1.12)], 12 if not far else 7, '#7a6248')
