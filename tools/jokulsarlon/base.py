@@ -5,8 +5,8 @@ from jokulsarlon.surface import BOX
 
 
 def braids():
-    R = land.road_line(); out = []; look = {'Stigá': dict(channels=5, seed=5, flow=.7), 'Hrútá': dict(channels=8, seed=12), 'Fjallsá': dict(channels=4, seed=8, flow=1.)}
-    for n, P in land.rivers(R).items(): out.append({'name': n, 'path': [[round(float(ll(x, y)[0]), 6), round(float(ll(x, y)[1]), 6), round(float(h) * .92, 1), round(float(h) * .92, 1)] for x, y, h, _ in P[::3]], **look[n]})
+    R = land.road_line(); out = []; look = {'Stigá': dict(channels=5, seed=5, flow=.7), 'Hrútá': dict(channels=8, seed=12), 'Fjallsá': dict(channels=4, seed=8, flow=1.), 'Svartá': dict(channels=1, seed=4, flow=1.)}
+    for n, P in land.rivers(R).items(): out.append({'name': n, 'path': [[round(float(ll(x, y)[0]), 6), round(float(ll(x, y)[1]), 6), round(max(float(h) * .92, 21 if n == 'Svartá' else 0), 1), round(max(float(h) * .92, 21 if n == 'Svartá' else 0), 1)] for x, y, h, _ in P[::3]], **look[n]})
     out[0]['colors'] = {'gravel': '#6f6c69', 'water': '#8f989a'}; return out
 
 

@@ -40,7 +40,7 @@ def rivers(R):
     """{name: points [x, y, half width, bed height]} downstream; None in plan.RIVERS is the bridge"""
     out = {}
     for n, q in plan.RIVERS.items():
-        i = int(round(q['at'] / 5)); bx, by, bz = R.P[i]; pts = [(bx, by, 21) if p is None else p for p in q['line']]; k = [j for j, p in enumerate(q['line']) if p is None][0]; P = np.array(pts, float); d = np.r_[0, np.cumsum(np.hypot(*np.diff(P[:, :2], axis=0).T))]; at = d[k]
+        i = int(round(q['at'] / 5)); bx, by, bz = R.P[i]; pts = [(bx, by, q.get('half', 21)) if p is None else p for p in q['line']]; k = [j for j, p in enumerate(q['line']) if p is None][0]; P = np.array(pts, float); d = np.r_[0, np.cumsum(np.hypot(*np.diff(P[:, :2], axis=0).T))]; at = d[k]
         z = np.where(d <= at, bz - plan.BED + (at - d) * .012, np.maximum((bz - plan.BED) * (1 - (d - at) / (d[-1] - at)), .25)); out[n] = soft(np.c_[P, z], 15)
     return out
 
@@ -86,6 +86,9 @@ def _shape(X, Y, h):
     hump = 2.6 * np.maximum(0, noise(X, Y, 95, 1) + .15) ** 1.3 + 1.1 * noise(X, Y, 37, 2) + 3.2 * noise(X, Y, 330, 3); calm = np.interp(km, [0, 1.6, 2.4, 6.6, 7.2, 8, 8.6, 10.2, 12.8, 13.6, 15.7, 16.2, 21], [.3, .3, .5, .7, 1.7, .9, .35, .5, 1.1, 1.8, 1.6, .5, .3])
     tilt = np.where(side < 0, .010, -.012) * np.maximum(r - 25, 0); flat = np.maximum(road - .55 + tilt + hump * calm * S(14, 90, r), .9)
     k = S(out_ * 1.9 + 30, out_ * .55, r); h = h + (flat - h) * k
+    # the spur that ends in the black fall's wall of basalt (places.py puts the wall before it)
+    q = plan.FALL; dx, dy = X - q['at'][0], Y - q['at'][1]; deep = -(dx * q['look'][0] + dy * q['look'][1]); t = np.abs(dx * q['look'][1] - dy * q['look'][0]); end = S(q['halfM'] + 62, q['halfM'] - 14, t + 14 * noise(X, Y, 90, 71)); foot = float(R.P[int(plan.RIVERS['Svartá']['at'] / 5), 2]) - 2.4
+    spur = foot + (q['highM'] * S(9, 24, deep) + .42 * np.maximum(deep - 24, 0) + 10 * noise(X, Y, 150, 72) * S(40, 160, deep)) * end; h = np.where((deep > 4) & (deep < 420) & (r > 40), np.maximum(h, spur * S(420, 300, deep) + h * S(300, 420, deep)), h)
     # beside the last kilometres the land drops from the road to the sands, so that the surf is seen from the saddle
     fall = S(16300, 16900, m) * (side > 0); h = h - np.maximum(0, h - np.maximum(road - .6 - .085 * np.maximum(r - 9, 0), 1.7 + .25 * hump)) * fall * S(1200, 800, r)
     # the land falls to the beach, a low bar of black sand before the surf
@@ -106,7 +109,7 @@ def _shape(X, Y, h):
     for n, q in rv.items():
         L = Line(q); d, along, _, V = L.near(X, Y); half, z = V[..., 2], V[..., 3]; bed = z + .25 * noise(X, Y, 60, 41) + np.maximum(d - half * .8, 0) * .02; at = plan.RIVERS[n]['at']; free = np.abs(m - at) < half + 6; k = S(half + 46, half + 4, d) * np.where(free, 1, S(15, 42, r)); h = np.where((sea < -8) & (ids == 0), h + (np.minimum(bed, h) - h) * k + np.maximum(bed - h, 0) * k * .8, h)
     keep = S(17, 11.5, r) * (~((m > plan.BRIDGE[0] + 6) & (m < plan.BRIDGE[1] - 6))); 
-    for n, q in plan.RIVERS.items(): keep = keep * ~(np.abs(m - q['at']) < 23)
+    for n, q in plan.RIVERS.items(): keep = keep * ~(np.abs(m - q['at']) < q.get('gap', 23))
     a, b = plan.CAVE; keep = np.maximum(keep, S(29, 20, r) * (m > a - 40) * (m < b + 40))      # (room for the vault)
     h = h + (road - .5 - h) * keep; ids[(r < 13) & (keep > 0)] = 0
     return h, ids

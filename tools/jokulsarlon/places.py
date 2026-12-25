@@ -1,27 +1,52 @@
 """What stands beside the road, from Hof's turf church to the café at the finish: houses, fences, bridges, rocks, boards, boats, and what of it is meant to be found."""
+import math, random
 from jokulsarlon import plan, way as W
+from jokulsarlon.squeeze import ll
 from jokulsarlon.ice import CAVE, ROLL
 
 STIGA, HRUTA, FJALLSA = (2528, 2592), (8944, 9016), (10536, 10584)      # the river bridges, by the ride's metres
+SVARTA = (4180, 4200)
 LAG = (18416, 18534)      # the lagoon's
+
+TURN = -33      # how far the black fall's wall is turned from the road, towards the rider who comes
+ROWS = ((8.6, 11), (13, 12), (19, 14), (27, 17), (38, 22), (54, 30))
+LUPINS = [(13220, 14680, 'left', ROWS), (13220, 14680, 'right', ROWS), (4240, 4460, 'right', ROWS[:4]), (3960, 4170, 'left', ROWS[:3])]
 
 
 def apply(S, api):
     put, at, along, END, R, IS, FJA = (api[k] for k in ('put', 'at', 'along', 'END', 'R', 'IS', 'FJA')); P = S['place']; S['kits'] = ['models/nextregions/island.json', 'models/island/land.json']; S['placeReachM'] = {'is_hengibru': 6000, 'is_torfkirkja': 1500, 'is_torfbaer': 1500, 'is_drangar': 2200, 'is_drangarb': 2200, 'is_bru': 900, 'is_stolpi': 900}
     # bridges
     deck = lambda a, b, n: [{**put('is_bru', round(a + (b - a) * (k + .5) / n, 2), 'right', 0, facing='along', overRoad=True, clearM=0), 'rot': 90, 'lean': True, 'roadYM': 0} for k in range(n)]; pier = lambda *M: [{**put('is_stolpi', m, 'right', 0, facing='along', overRoad=True, clearM=0), 'rot': 90, 'roadYM': 0} for m in M]
-    for a, b in (STIGA, HRUTA, FJALLSA): P += deck(a, b, round((b - a) / 4)) + pier(*[a + (b - a) * k / 3 for k in ((1, 2) if b - a > 50 else (1.5,))])
+    for a, b in (STIGA, HRUTA, FJALLSA, SVARTA): P += deck(a, b, round((b - a) / 4)) + pier(*[a + (b - a) * k / 3 for k in ((1, 2) if b - a > 50 else (1.5,) if b - a > 30 else ())])
     P.append({**put('is_hengibru', sum(LAG) / 2, 'right', 0, facing='along', overRoad=True, clearM=0), 'roadYM': 0})
-    S['bridges'] = [{'fromM': a, 'toM': b, 'name': n, 'style': 'placed', 'halfM': 5} for (a, b), n in ((STIGA, 'Stigá'), (HRUTA, 'Hrútá'), (FJALLSA, 'Fjallsá'), (LAG, 'Jökulsá'))]
+    S['bridges'] = [{'fromM': a, 'toM': b, 'name': n, 'style': 'placed', 'halfM': 5} for (a, b), n in ((STIGA, 'Stigá'), (HRUTA, 'Hrútá'), (FJALLSA, 'Fjallsá'), (SVARTA, 'Svartá'), (LAG, 'Jökulsá'))]
     # Hof: a village street, the turf church and the turf farm across from the mountain, hay
     S['homes']['villages'] = []; S['homes']['place'] = [{'asset': a, 'atM': m, 'side': s, 'offM': o} for a, m, s, o in (('ih_hus', 235, 'left', 20), ('ih_tvilyft', 292, 'left', 24), ('ih_hus', 262, 'right', 22), ('ih_sumarhus', 330, 'right', 21), ('ih_tvilyft', 372, 'right', 26), ('ih_fjos', 640, 'right', 46), ('ih_skemma', 700, 'right', 40),
         ('ih_fjos', 1360, 'left', 60), ('ih_hus', 1420, 'left', 42), ('ih_fjos', 4010, 'right', 44), ('ih_hus', 4075, 'right', 28), ('ih_fjos', 8290, 'left', 78), ('ih_hus', 8345, 'left', 60), ('ih_skemma', 8395, 'left', 84))]
-    S['homes']['fields'] = [{'fromM': a, 'toM': b, 'side': s, 'offM': [14, 90], 'asset': ['fm_rullur']} for a, b, s in ((560, 900, 'right'), (1220, 1700, 'right'), (1300, 1620, 'left'), (3880, 4220, 'right'))]
+    S['homes']['fields'] = [{'fromM': a, 'toM': b, 'side': s, 'offM': [14, 90], 'asset': ['fm_rullur']} for a, b, s in ((560, 900, 'right'), (1220, 1700, 'right'), (1300, 1620, 'left'), (3880, 4130, 'right'))]
     P += [put('is_torfkirkja', 470, 'left', 25, clearM=9, keep=True), put('is_torfbaer', 905, 'left', 30, clearM=14, keep=True), put('is_hlada', 962, 'left', 26, clearM=7, keep=True), put('is_hlada', 1010, 'left', 31, clearM=7, keep=True, rot=-14)]
     # the foot of the mountains: what the old surf left standing, a fold, cairns that marked the way over the sands
     P += [put(a, m, s, l, scale=k, rot=r, clearM=6, keep=True) for a, m, s, l, k, r in (('is_drangar', 3180, 'left', 34, 1.5, 0), ('is_drangarb', 3225, 'left', 62, 1.9, 60), ('is_drangarb', 3300, 'right', 40, 1.1, 120), ('is_drangar', 3420, 'left', 27, .9, 200), ('is_drangar', 4620, 'left', 44, 1.4, 150), ('is_drangarb', 4700, 'left', 24, .8, 20),
-        ('is_drangarb', 7360, 'left', 30, 1.0, 10), ('is_drangar', 7420, 'right', 34, 1.2, 80), ('is_drangar', 7760, 'left', 52, 1.7, 240), ('is_drangar', 9640, 'left', 36, .9, 40), ('is_drangarb', 13560, 'right', 38, 1.1, 90), ('is_drangar', 14760, 'left', 34, .9, 300))]
+        ('is_drangar', 7240, 'left', 52, 1.7, 240), ('is_drangar', 9640, 'left', 36, .9, 40), ('is_drangarb', 13560, 'right', 38, 1.1, 90), ('is_drangar', 14760, 'left', 34, .9, 300))]
     P += at('il_rett', (3700, 'left', 34), clear=12) + at('il_varda', (2920, 'right', 9), (4440, 'left', 9), (7200, 'right', 10), (8640, 'right', 9), (9880, 'left', 10), (13760, 'left', 9), (14600, 'right', 9), (15820, 'right', 9), clear=2)
+    # the black fall, its basalt, its water; more basalt by the road before and after it
+    la, lo = ll(*plan.FALL['at']); bear = math.degrees(math.atan2(*plan.FALL['look'])) % 360; P.append(put('is_svartifoss', 4250, 'left', 96, rot=TURN, clearM=0, keep=True, unlessBuilt=0)); S['placeReachM'].update(is_svartifoss=5000, is_studlar=1500)
+    S['veilFalls'] = [{'at': [round(float(la), 6), round(float(lo), 6)], 'bearing': round(bear, 1), 'sheets': [[0, 27.5, 2.5, 3.6, -6.9, -3.6], [-3.9, 27.2, .3, .7, -6.6, -4.8], [4.8, 27.1, .45, .9, -6.4, -4.4], [7.4, 26.8, .2, .5, -5.8, -4.4]], 'spray': 1}]
+    P += [put('is_studlar', m, s, l, scale=k, rot=r, clearM=0, keep=True) for m, s, l, k, r in ((3930, 'left', 21, .8, -8), (4470, 'left', 24, 1., 6), (4502, 'left', 27, .7, 14), (4870, 'right', 20, .7, -10), (7090, 'left', 22, .85, 0), (9700, 'right', 22, .8, 8), (13030, 'left', 22, .75, -6))]
+    # every traveller lays a stone here: a field of cairns on the black gravel
+    rg = random.Random(785); cairns = []
+    for _ in range(900):
+        if len(cairns) >= 118: break
+        m, s, l = rg.uniform(7380, 8060), rg.choice(('left', 'right')), 7.2 + 32 * rg.random() ** 1.7
+        if all(abs(m - q[0]) + abs(l - q[2]) * (s == q[1]) + 9 * (s != q[1]) > 4.6 for q in cairns): cairns.append((m, s, l))
+    P += [put('il_varda', round(m, 1), s, round(l, 1), scale=round(rg.choice((.6, .8, .9, 1.1, 1.4, 1.9)), 2), rot=rg.randrange(360), clearM=1, keep=True) for m, s, l in cairns]
+    # lupins: blue from the road to the foot of the hills
+    for a, b, s, rows in LUPINS:
+        for l, every in rows:
+            m = a + rg.uniform(0, every)
+            while m < b:
+                if rg.random() < .9 and min(m - a, b - m) > l * rg.uniform(.2, 1.6): P.append(put('is_lupina', round(m, 1), s, round(l + rg.uniform(-2, 2) * l / 14, 1), scale=round(rg.uniform(.9, 1.35), 2), rot=rg.randint(-14, 14), clearM=0, lean=True, unlessBuilt=2))
+                m += every
     # Fjallsárlón: a landing with boats, a hut, cars; Jökulsárlón: the wheeled boats, the café, cars on the gravel
     P += at('il_skilti', (5480, 'right', 7), (FJA - 330, 'left', 7), (16560, 'right', 7), clear=2) + [put(('is_auto', 'is_bobil', 'is_bilb')[int(m) % 3], m, s, 7.4, facing='along', rot=0 if s == 'right' else 180, clearM=2, unlessBuilt=0) for m, s in ((FJA - 96, 'right'), (FJA - 104, 'right'), (FJA + 104, 'right'), (5560, 'right'), (5568, 'right'), (18660, 'right'), (18669, 'right'), (18678, 'right'), (18690, 'right'))]
     P += [put('il_hjolabatur', m, 'right', l, facing='along', rot=r, clearM=3, keep=True) for m, l, r in ((19010, 20, 8), (19024, 24, -4), (19040, 19, 12))]

@@ -290,7 +290,7 @@ def dynjandi():
 def jokulsarlon():      # [jokulsarlon treatment, 25 Dec 2026] drawn together to 19.7 km; the road, the land, the ice and all that stands there: tools/jokulsarlon/
     FJA, CAV, LAG = 11600, 6070, 18480
     S, END, FIN, R = icel('jokulsarlon', 'Jökulsárlón', 'South Iceland', 'Out of the green fields of Hof, under black mountains, towards the ice. The road runs through the blue tip of a glacier, along the still water of Fjallsárlón and over a bare plain, and ends at the lagoon, where icebergs drift under the bridge to the sea and the surf lays them on black sand.', 32042,
-        [sight('Jökulsárlón', 64.0475, -16.1960, heightM=22, wideM=900), sight('Kvíárjökull', 63.9787, -16.3440, heightM=48, wideM=420), sight('Fjallsjökull', 64.0253, -16.3210, heightM=56, wideM=1700)], sea='right', lakes=True, sun=(15, 134), preview=18330)
+        __import__('jokulsarlon.sights', fromlist=['x']).sights(sight), sea='right', lakes=True, sun=(15, 134), preview=18330)
     S['snowLineM'] = 700; S['sound'] = {'note': 'wind over gravel, skuas, ice cracking, the river running out under the bridge', 'base': {'woods': .0, 'open': .55}}; climbs(S); race(S, IS, FIN, END, 32042, ['JÖKULSÁRLÓN', 'VATNAJÖKULL'], [(FJA, 'Fjallsárlón')], 'Hof', 'Jökulsárlón', (FJA, 'Fjallsárlón')); signs(S, IS, END, 'Hringvegurinn', 'Hof', 'Jökulsárlón', 5, (10650, 'Fjallsárlón'))
     from jokulsarlon import dress; return dress(S, dict(END=END, FIN=FIN, R=R, put=put, at=at, along=along, IS=IS, FJA=FJA, CAV=CAV, LAG=LAG))
 

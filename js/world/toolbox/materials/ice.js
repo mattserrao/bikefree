@@ -5,7 +5,7 @@ import * as THREE from '../../../../vendor/three.js';
 import { HASH_GLSL } from './glsl-noise.js';
 
 const VPARS = (k) => `attribute vec4 aIce; ${k === 'tongue' ? 'attribute vec2 aFlow; varying vec2 vFlow;' : ''} varying vec4 vIce; varying vec3 vIceP, vIceN;`;
-const VERT = (k) => `vIce = aIce; ${k === 'tongue' ? 'vFlow = aFlow;' : ''} { vec3 sc = vec3(1.);
+const VERT = (k) => `vIce = aIce; ${k === 'tongue' ? 'vFlow = aFlow;' : ''} { vec3 sc = vec3(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz), length(modelMatrix[2].xyz));
 #ifdef USE_INSTANCING
   sc = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); vIce.w = fract(vIce.w + instanceMatrix[3].x * .371 + sc.x * 7.13);
 #endif
@@ -15,11 +15,15 @@ const PARS = (k) => `varying vec4 vIce; varying vec3 vIceP, vIceN; uniform float
   vec3 iceBump(vec3 q, vec3 n, float h){ vec3 a = dFdx(q), b = dFdy(q), r1 = cross(b, n), r2 = cross(n, a); float d = dot(a, r1); vec3 g = sign(d) * (dFdx(h) * r1 + dFdy(h) * r2); return normalize(abs(d) * n - g); }`;
 const BLUE = `vec3 deep = mix(vec3(.30, .60, .76), vec3(.030, .235, .46), smoothstep(.15, .95, iceClear)), white = vec3(.80, .87, .92);`;
 const COLOR = {
-  berg: `{ vec3 p = vIceP; float n3 = vn3(p / 7.3), n1 = vn3(p / 2.1 + 9.), n2 = vn3(p * vec3(1.9, .8, 1.9)); iceClear = clamp(vIce.x + (n3 - .5) * .8 * (1. - abs(vIce.x * 2. - 1.)), 0., 1.); ${BLUE}
+  berg: `{ vec3 p = vIceP; float n3 = vn3(p / 7.3), n1 = vn3(p / 2.1 + 9.), n2 = vn3(p * vec3(1.9, .8, 1.9)); iceClear = clamp(vIce.x * mix(1., .52 + .6 * fract(vIce.w * 13.7), smoothstep(.75, .85, vIce.x) * smoothstep(.3, .5, vIce.z)) + (n3 - .5) * .8 * (1. - abs(vIce.x * 2. - 1.)), 0., 1.); ${BLUE}
     float up = smoothstep(.30, .78, vIceN.y + (n1 - .5) * .5) * (1. - smoothstep(.45, .8, iceClear)), airy = max(up, .62 * (1. - iceClear) * smoothstep(.30, .62, n1 * .6 + n2 * .4)); vec3 c = mix(deep, white, airy); float split = smoothstep(.024, .004, abs(vn3(p * vec3(.21, .09, .21) + 61.) - .5)) + .6 * smoothstep(.03, .006, abs(vn3(p * vec3(.55, .2, .55) + 81.) - .5)) * step(.5, n3); c = mix(c, vec3(.16, .46, .62), clamp(split, 0., 1.) * .62 * (1. - iceClear));
-    float vein = smoothstep(.030, .004, abs(vn3(p / 3.7 + 21.) - .5)) + .7 * smoothstep(.022, .004, abs(vn3(p / 1.6 + 41.) - .5)); c = mix(c, vec3(.74, .88, .94), clamp(vein, 0., 1.) * .42 * smoothstep(.35, .8, iceClear));
+    float vein = smoothstep(.030, .004, abs(vn3(p / 3.7 + 21.) - .5)) + .7 * smoothstep(.022, .004, abs(vn3(p / 1.6 + 41.) - .5)); c = mix(c, vec3(.74, .88, .94), clamp(vein, 0., 1.) * mix(.13, .42, smoothstep(.3, .5, vIce.z)) * smoothstep(.35, .8, iceClear)); c *= 1. - .28 * smoothstep(.7, 1., iceClear) * smoothstep(.4, .25, vIce.z);
+    // (on the great ones: broad flutes and blue hollows, so that a wall of white is never one flat white)
+    float big = vn3(p * vec3(.115, .045, .115) + 71.), mid = vn3(p * vec3(.34, .10, .34) + 83.), hollow = smoothstep(.40, .72, big * .6 + mid * .4) * (1. - iceClear); c = mix(c, vec3(.36, .60, .73), hollow * .62); c *= mix(1., .84 + .3 * mid, 1. - iceClear);
+    // (in clear ice: clouds of old air, a frosted top, cracks that catch the light)
+    float glassy = smoothstep(.42, .72, iceClear) * mix(.12, 1., smoothstep(.3, .5, vIce.z)), cloud = smoothstep(.42, .68, vn3(p * vec3(1.1, .8, 1.1) + 5.) * .62 + vn3(p * 3.9) * .38), frost = smoothstep(.45, .9, vIceN.y + (n2 - .5) * .7), snap = smoothstep(.05, .005, abs(vn3(p * 1.45 + 31.) - .5)); c = mix(c, vec3(.52, .74, .83), glassy * clamp(cloud * .62 + frost * .55 + snap * .5, 0., .85));
     iceAsh = vIce.y * smoothstep(.40, .62, fract(vIce.w * 7.7)) * smoothstep(.62, .70, vn2(vec2(p.y * .85 + vn2(p.xz / 9.) * 3.2 + p.x * .10, 3.7 + vIce.w * 9.))) * (.55 + .45 * n2); c = mix(c, vec3(.050, .053, .058), iceAsh * .82); c *= mix(.86, 1.06, n2);
-    diffuseColor.rgb *= c; iceThru = vIce.z * (1. - iceAsh) * mix(.35, 1., iceClear) * (.7 + .6 * n3); iceGlowC = mix(vec3(.10, .42, .58), vec3(.015, .20, .44), iceClear); iceH = (n1 * .34 + n2 * .10) * mix(1., .42, iceClear); }`,
+    diffuseColor.rgb *= c; iceThru = vIce.z * (1. - iceAsh) * mix(.35, 1., iceClear) * (.7 + .6 * n3) * (1. - .45 * glassy * frost); iceGlowC = mix(mix(vec3(.10, .42, .58), vec3(.015, .20, .44), iceClear), vec3(.13, .36, .46), glassy * cloud * .8); iceH = (n1 * .34 + n2 * .10 + big * 2.6 + mid * 1.1) * mix(1., .30, iceClear); }`,
   tongue: `{ vec2 f = vFlow; float w0 = vn2(f / vec2(85., 60.)), w1 = vn2(f / 23. + 7.), n2 = vn2(f / 5.1 + 3.), far = smoothstep(1.1, .35, fwidth(f.x + f.y) / 14.);
     float q = f.x + f.y * f.y * .0011 + (w0 - .5) * 46. + (w1 - .5) * 9., k = abs(fract(q / 17.) - .5) * 2., on = smoothstep(.34, .60, vn2(f / vec2(120., 55.) + 13.) + vIce.z * .35), crack = smoothstep(.30 + .22 * w1, .06, k) * on;
     float q2 = f.y + (w0 - .5) * 40. + (w1 - .5) * 10., k2 = abs(fract(q2 / 13.) - .5) * 2., crack2 = smoothstep(.24, .05, k2) * smoothstep(.25, .85, vIce.z) * smoothstep(.35, .6, w1 + .2); float cr = max(crack, crack2) * far, steep = 1. - smoothstep(.50, .86, vIceN.y);

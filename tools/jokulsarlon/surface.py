@@ -38,6 +38,8 @@ def paint(F):
     # moss glows on old gravel (km 12.6–16), rust-red heath in drifts (km 2.6–5, 13–15.5)
     old = S(12.5, 13.2, km) * S(16.3, 15.7, km); A = A * (1 - .75 * old * S(-.06, .12, b + .35 * c))      # (its own lava and moss show through there)
     red = (S(2.5, 3.0, km) * S(5.2, 4.7, km) + S(12.8, 13.4, km) * S(15.8, 15.2, km)) * S(.12, .32, wide + .4 * a) * low; C = mix(C, rgb('#584037'), red * .8); A = np.maximum(A, red * .55)
+    # lupins: a blue haze over the old gravel, thinner towards the hills
+    lup = S(13.15, 13.4, km) * S(14.75, 14.5, km) * S(330, 120, r) * S(-.16, .06, b + .4 * a); C = mix(C, mix(one * rgb('#5b5277'), rgb('#6d6a58'), S(-.05, .22, c)), lup * .85); A = np.maximum(A, lup * .78)
     # gold sedge by the still lagoon
     gold = S(10.75, 11.1, km) * S(12.9, 12.5, km) * S(420, 200, r) * low; C = mix(C, rgb('#8d7a3c'), gold * S(-.12, .14, b) * .9); A = np.maximum(A, gold * S(-.2, .05, b) * .6)
     # moraine: brown grit, darker on its steep faces

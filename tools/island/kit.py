@@ -168,7 +168,54 @@ def drang(far, seed=5):      # a rock tower of the old sea cliffs
 def drangb(far): return drang(far, 12)
 
 
-KIT = {'is_torfbaer': torfbaer, 'is_torfkirkja': torfkirkja, 'is_hlada': hlada, 'is_hengibru': hengibru, 'is_bru': bru, 'is_stolpi': stolpi, 'is_jaki': jaki, 'is_jakib': jakib, 'is_selhaus': selhaus, 'is_gummibatur': gummibatur, 'is_auto': jeppi, 'is_bobil': jeppib, 'is_bilb': jeppic, 'is_drangar': drang, 'is_drangarb': drangb}
+# ---- basalt columns
+def column(m, x, z, r, y0, y1, col, turn=0., foot=None, tip=0., segs=3, rnd=None, whole=False):      # one six-sided column, its front sides jointed across, its broken top (tip: how far it leans over); foot: its colour at the bottom
+    a = [turn + math.pi / 3 * k for k in range(6)]; foot = foot or mix(col, '#0b0b0c', .5); Y = [y0] + sorted((rnd.uniform(.12, .92) if rnd is not None else k / segs) for k in range(1, segs)) + [1.]; Y[1:] = [y0 + (y1 - y0) * q for q in Y[1:]]
+    ring = lambda y, d, g=1.: [(x + r * g * math.cos(q), y, z + r * g * math.sin(q) + d) for q in a]; T = [mix(col, '#8f8c86' if rnd is not None and rnd.random() < .5 else '#000000', .0 if rnd is None else rnd.uniform(0, .13)) for _ in Y]
+    for k in range(6):
+        n = (k + 1) % 6
+        if not whole and math.sin((a[k] + a[k] + math.pi / 3) / 2) > .55: continue      # (its back is never seen)
+        for s in range(len(Y) - 1):
+            lo, hi = ring(Y[s], tip * s / (len(Y) - 1)), ring(Y[s + 1], tip * (s + 1) / (len(Y) - 1)); c = mix(T[s], '#000000' if k % 2 else '#8a8782', .10); v0, v1 = (s / (len(Y) - 1), (s + 1) / (len(Y) - 1)); m.quad(lo[n], lo[k], hi[k], hi[n], mix(foot, c, min(1, .25 + (v0 + v1) * .75)))
+    hi = ring(y1, tip); cap = mix(col, '#7f7b70', .35); m.quad(hi[3], hi[2], hi[1], hi[0], cap); m.quad(hi[0], hi[5], hi[4], hi[3], cap)
+
+
+def basalt(far, half, front, high, hang, seed, step=1.15, rows=2, turf=16., wet=0.):
+    """A wall of basalt columns between x −half and half: front(x) → z of its face, high(x) → its height, hang(x) → 0–1 how much of it hangs free over a hollow. Grass laps over its edge and runs back `turf` metres."""
+    m = M(seed); r = np.random.default_rng(seed); q = step * ((1, 1.6, 3.6) if turf else (1, 1.35, 2.2))[far]; n = int(2 * half / q); BAS = ('#2c2d30', '#35353a', '#27272b', '#3b3937', '#312f30'); low = 0.; run = 0
+    for row in range(rows if far == 0 or not turf else 1):
+        for i in range(n + 1):
+            x = -half + (i + .5 * (row % 2)) * q + r.uniform(-.06, .06) * q; H = high(x) * (1 if turf else 1.08 - .16 * abs(row - 1)); z = front(x) + row * q * .84 + r.uniform(-.18, .18) * q; k = hang(x)
+            if run <= 0: run, low = int(r.integers(3, 11)), (0. if r.random() < .55 or k > .05 else r.uniform(.08, .5))      # (they break off in stands, not one by one)
+            run -= 1; h = H * (1 - (low if row == 0 else 0) - r.uniform(0, .035)); lo = -1.5 if k < .05 else H * k * r.uniform(.72, 1.18); c = BAS[int(r.integers(0, 5))]; c = mix(c, '#55543a', .4 * (r.random() < .10)); w = math.exp(-(x / 8.) ** 2) * wet; c = mix(c, '#101113', w * .6)
+            column(m, x, z, q * .59, lo, h, c, turn=r.uniform(-.10, .10), tip=r.uniform(-.02, .03) * (h - max(lo, 0)) * .3, segs=(4 if h > 14 else 3, 2, 1)[far], rnd=r, whole=not turf)
+    N = (44, 22, 9)[far] if turf else 0; X = [-half - 1 + (2 * half + 2) * i / max(N, 1) for i in range(N + 1)]; back = lambda x: front(x) + q * .84 + 1.1 + 2.2 * (hang(x) > .05); J = r.uniform(-.25, .35, N + 1) * (1 if wet else .4); lip = lambda i: high(X[i]) + J[i]
+    for i in range(N):      # the hollow behind and under them; the grass that hangs over the edge and runs back
+        a, b = X[i], X[i + 1]; ya, yb = lip(i), lip(i + 1); m.quad((b, -1.5, back(b) - .8), (a, -1.5, back(a) - .8), (a, ya * .95, back(a) + .2), (b, yb * .95, back(b) + .2), '#1d1c1d')
+        za, zb = front(a) + (.35 if rows > 1 else .1) * q, front(b) + (.35 if rows > 1 else .1) * q; g = mix(TURF, '#5f6430', r.uniform(0, .8)); d = mix(g, '#2a2718', .45)
+        if abs(a + b) / 2 * wet > 3.4 or not wet: m.quad((b, yb - .5, zb - .25), (a, ya - .5, za - .25), (a, ya + .2, za), (b, yb + .2, zb), d)
+        m.quad((b, yb + .2, zb), (a, ya + .2, za), (a, ya + .9, za + 3), (b, yb + .9, zb + 3), g); m.quad((b, yb + .9, zb + 3), (a, ya + .9, za + 3), (a, ya + 1.6, za + turf), (b, yb + 1.6, zb + turf), mix(g, SOD, .2)); m.quad((b, yb + 1.6, zb + turf), (a, ya + 1.6, za + turf), (a, -3, za + turf + 9), (b, -3, zb + turf + 9), SOD)
+    for i in range((int(half * 3.2), int(half), 0)[far]):      # what has fallen: pieces of column
+        x = r.uniform(-half, half); s = r.uniform(.4, 1.25); z = front(x) - .5 - abs(r.normal(0, 3.0)); a = r.uniform(0, 3.14)
+        if wet and abs(x) < 4.5 and z < front(x) - 2: continue
+        m.box(x, -.35 * s, z, s * r.uniform(1.1, 2.6), s * .85, s, mix(BAS[int(r.integers(0, 5))], '#5a564f', .25), yaw=a)
+    return m
+
+
+SVARTI = dict(front=lambda x: 8.5 * (1 - (x / 14.) ** 2) ** .5 if abs(x) < 14 else -.0022 * (abs(x) - 14) ** 2 + .05 * (abs(x) - 14), high=lambda x: 27. - 11.5 * min(1, abs(x) / 56.) ** 1.6 + .5 * math.sin(x * .7), hang=lambda x: .46 * max(0, 1 - (abs(x) / 17.) ** 3))      # the black fall's bowl: hanging columns like organ pipes; its water is js/world/toolbox/effects/veil-falls.js
+def svartifoss(far): return basalt(far, 56., SVARTI['front'], SVARTI['high'], SVARTI['hang'], 17, wet=1.)
+def studlar(far): return basalt(far, 13., lambda x: .02 * x * x, lambda x: 8.6 * (1 - .62 * (abs(x + 2) / 15.) ** 2), lambda x: 0., 23, step=1.25, rows=4, turf=0)      # a stand of columns beside a road
+
+
+def lupina(far):      # a drift of blue lupins, 14 m along x (the engine draws its own flowers in its place: js/engine/prop-models.js)
+    m = M(9); r = np.random.default_rng(9)
+    for i in range((90, 46, 16)[far]):
+        x, z, h, w = r.uniform(-7, 7), r.normal(0, 1.1), r.uniform(.5, .9), (.10, .15, .34)[far]; c = ('#5a4c9c', '#6e63b0', '#7a5aa6', '#8d7ac0')[int(r.integers(0, 4))]; a = r.uniform(0, 3.14)
+        for q in (a, a + 1.57): dx, dz = math.cos(q) * w, math.sin(q) * w; m.quad((x - dx, h * .35, z - dz), (x + dx, h * .35, z + dz), (x + dx * .3, h, z + dz * .3), (x - dx * .3, h, z - dz * .3), c, both=True); m.quad((x - dx * 2.2, 0, z - dz * 2.2), (x + dx * 2.2, 0, z + dz * 2.2), (x + dx * 1.6, h * .42, z + dz * 1.6), (x - dx * 1.6, h * .42, z - dz * 1.6), '#4f7038', both=True)
+    return m
+
+
+KIT = {'is_torfbaer': torfbaer, 'is_torfkirkja': torfkirkja, 'is_hlada': hlada, 'is_hengibru': hengibru, 'is_bru': bru, 'is_stolpi': stolpi, 'is_jaki': jaki, 'is_jakib': jakib, 'is_selhaus': selhaus, 'is_gummibatur': gummibatur, 'is_auto': jeppi, 'is_bobil': jeppib, 'is_bilb': jeppic, 'is_drangar': drang, 'is_drangarb': drangb, 'is_svartifoss': svartifoss, 'is_studlar': studlar, 'is_lupina': lupina}
 
 if __name__ == '__main__':
     A = {}

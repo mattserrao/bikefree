@@ -535,10 +535,11 @@ export class StylizedTerrain {
     }
     // [km18 feel, 13 Dec] retaining walls along the road, with graffiti (La curva de San Ignacio)
     // [jokulsarlon treatment, 25 Dec 2026] glacier tongues, the road through one, and the ice that floats and lies about
-    if (this.config.iceTongues || this.config.iceCaves || this.config.icebergs) {
+    if (this.config.iceTongues || this.config.iceCaves || this.config.icebergs || this.config.veilFalls) {
       const o = { frameAt: (s) => this.landscape.frameAt?.(s), toLocal: (la, lo) => this.proj.toLocal(la, lo), heightAt: (x, z) => this.landscape.heightAt(x, z), uTime: this.uniforms.uTime, low: this.qualityKey === 'low', engine: !!this.config.engine2, whereAt: (p) => { const h = this.index.nearest(p.x, p.z, 160); return h ? this.route.dist[h.i] : null; }, roadNear: (x, z, r) => { const h = this.index.nearest(x, z, r); return h && { d: h.d, s: this.route.dist[h.i], y: this.route.ele[h.i] }; } };
       if (this.config.iceTongues) yield { wait: import('./toolbox/landscape/ice-tongues.js').then((x) => { (this._ownFx ||= []).push(new x.IceTongues(this.group, this.config.iceTongues, o)); }) };
       if (this.config.iceCaves && o.frameAt(0)) yield { wait: import('./toolbox/landscape/ice-cave.js').then((x) => { (this._ownFx ||= []).push(new x.IceCaves(this.group, this.config.iceCaves, o)); }) };
+      if (this.config.veilFalls) yield { wait: import('./toolbox/effects/veil-falls.js').then((x) => { (this._ownFx ||= []).push(new x.VeilFalls(this.group, this.config.veilFalls, o)); }) };
       if (this.config.icebergs) yield { wait: import('./toolbox/effects/icebergs.js').then((x) => { (this._ownFx ||= []).push(new x.Icebergs(this.group, this.config.icebergs, o)); }) };
     }
     if (this.config.murals?.length && globalThis.document) { let M = null; yield { wait: import('./toolbox/roadside/murals.js').then((x) => { M = x; }) }; (this._ownFx ||= []).push(new M.Murals(this.group, this.config.murals, { frameAt: (s) => this.landscape.frameAt(s), low: this.qualityKey === 'low', town: this.oldTown?.plan.houses, houseOf: this.oldTown?.houseOf })); }   // [km18 treatment]
