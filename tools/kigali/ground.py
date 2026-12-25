@@ -6,7 +6,7 @@ import base64, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 from citylib.grid_edit import Grid
-from kigali import ROOT, way
+from kigali import ROOT, VIEWS, way
 NOTE = 'tools/kigali/ground.py'
 ease = lambda k: (lambda q: q * q * (3 - 2 * q))(np.clip(k, 0, 1))
 DOME, TERRACE, REACH = (-1.9542, 30.0930), 1499.0, 98.      # the Convention Centre: where, how high its floor, how far that is level
@@ -39,6 +39,8 @@ def main():
         flat = np.where((m > 12860) & (m < 13980), 11., np.where((m > 4420) & (m < 6600), 10., 19.)); b = np.maximum(0, r - flat); up = np.where((m > 12860) & (m < 13980), .62, .42); o = np.where(r < 700, np.clip(o, road - .35 - b * .55, road - .35 + b * up + np.maximum(0, b - 60) * 1.2), o); o = np.where(r < 700, np.minimum(o, np.maximum(road - .35 + b * up, o * 0 - 1e9) + np.maximum(0, r - 90) * 3), o)
         # the market square, left of km 2.2
         k = (lat < 0) * ease((74 + lat) / 20) * ease((108 - np.abs(m - 2270)) / 16) * (r < 90); o = o + (road - .30 - o) * k
+        # the places where one looks out: the land falls from behind the low wall
+        for a, b, sd, *_ in VIEWS: k = ease((m - a + 34) / 34) * ease((b + 34 - m) / 34) * (lat * sd > 0) * ease((190 - r) / 60) * ease((r - 6.2) / 3); o = o + (np.maximum(np.minimum(o, road - .7 - np.maximum(0, r - 9) * .13), o - 16) - o) * k
         # what stands between the eye and the dome
         d = np.hypot(x - DX, y - DY); cut = np.array(o)
         for X, Y, e in eyes:

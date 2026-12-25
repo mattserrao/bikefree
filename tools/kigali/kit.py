@@ -147,7 +147,7 @@ def stall(k, a, b):
     return f
 for k_, (a_, b_) in enumerate((('#e8c040', '#f3efe6'), ('#c8322c', '#f3efe6'), ('#2f7ab0', '#f3efe6'), ('#2f8a5a', '#f3efe6'))): thing(f'kg_soko{k_}', 230, .8, [9, '#ffd49a', .85, 2.0])(stall(k_, a_, b_))
 def hut(m, w, d, h, col, sign, board, far, glow=.62, letters=WHITE):
-    m.box(0, 0, d * .5 - .2, w, h, d, col); face(m, -w / 2 + .3, w / 2 - .3, .95, h - .35, -.21, '#ffe2a8', glow); m.box(0, .88, -.42, w - .4, .08, .5, WOOD); m.quad((w / 2 + .2, h - .1, -1.3), (-w / 2 - .2, h - .1, -1.3), (-w / 2 - .2, h + .28, -.1), (w / 2 + .2, h + .28, -.1), tint(col, .8), both=True); m.box(0, h + .22, -.1, w * .92, .56, .1, board, glow=.2); write(m, sign, 0, h + .35, -.17, .32, letters, .85, w * .8); m.quad((-w / 2 - .2, h + .02, d - .1), (w / 2 + .2, h + .02, d - .1), (w / 2 + .2, h + .2, -.1), (-w / 2 - .2, h + .2, -.1), '#8a9094', both=True)
+    m.box(0, 0, d * .5 - .2, w, h, d, col); face(m, -w / 2 + .3, w / 2 - .3, .95, h - .35, -.21, '#d89a52', glow * .5); m.box(0, .88, -.42, w - .4, .08, .5, WOOD); m.quad((w / 2 + .2, h - .1, -1.3), (-w / 2 - .2, h - .1, -1.3), (-w / 2 - .2, h + .28, -.1), (w / 2 + .2, h + .28, -.1), tint(col, .8), both=True); m.box(0, h + .22, -.1, w * .92, .56, .1, board, glow=.2); write(m, sign, 0, h + .35, -.17, .32, letters, .85, w * .8); m.quad((-w / 2 - .2, h + .02, d - .1), (w / 2 + .2, h + .02, d - .1), (w / 2 + .2, h + .2, -.1), (-w / 2 - .2, h + .2, -.1), '#8a9094', both=True)
 @thing('kg_ikawa', 240, .8, [10, WARM, .9, 2.2])
 def ikawa(far):
     m = M(26); hut(m, 3.4, 1.9, 2.5, '#4a3226', 'IKAWA', '#e9b33a', far, letters='#2a1a12'); [m.lathe(-1.1 + .3 * i, .96, -.45, [(.05, 0), (.065, .12)], 6, WHITE) for i in range(3)]; m.box(.7, .96, -.4, .5, .42, .4, STEEL, gloss=.8); person(m, 0, .35, 0, WHITE, DARK, far, skin=1, y=.05); person(m, -1.0, -1.05, 170, '#2458a6', '#33373f', far, skin=0); table(m, 1.6, -1.3, far, '#c8702f'); return m
@@ -229,6 +229,9 @@ def roche(far):      # Kimihurura's wall: dark lava stones in pale mortar, a red
         x = -2.02 - R.uniform(0, .2); h = H / n
         while x < 1.98: w = min(2.02 - x, R.uniform(.30, .62) * (1 if not far else 1.7)); y = h * j; m.add([(x + .03, y + .02, -.02), (x + w - .03, y + .05, -.02), (x + w - .05, y + h - .04, -.05), (x + .06, y + h - .02, -.04)], [(0, .15, -1)] * 4, rgb(tint('#8a7a6e', R.uniform(.62, 1.35))), [0, 2, 1, 0, 3, 2]); x += w
     m.box(0, H, .12, 4.04, .13, .52, '#a8593c'); [leaves(m, R.uniform(-1.7, 1.7), R.uniform(.0, .2), -.12, .26, '#4f8a3a', far, 3) for _ in range(2)]; return m
+@thing('kg_parapet', 260, 0)
+def parapet(far):      # a low wall to lean on where the hills open: pale stone, a warm line of light under its cap
+    m = M(49); m.box(0, -1.4, 0, 4.02, 2.15, .32, '#8a7a6e'); m.box(0, .75, 0, 4.04, .12, .5, '#e2d9c6'); m.box(0, .67, -.2, 3.4, .035, .04, '#ffb866', glow=.45); m.box(-1.95, -1.4, 0, .5, 2.4, .5, '#a8705c'); m.box(-1.95, 1.0, 0, .62, .1, .62, '#e2d9c6'); return m
 @thing('kg_steps', 220, 0, [7, WARM, .6, 2.4])
 def steps(far):
     m = M(47); [m.box(0, -.4 + i * .19, -.2 + i * .32, 1.5, .4, .34, '#b9ab9a') for i in range(11)]; [m.box(q * .9, -1, 1.5, .3, 3.2, 3.6, '#5c5652') for q in (-1, 1)]; [pot(m, q * .9, -.55, .24, .4, far, '#a8593c') or leaves(m, q * .9, .4, -.55, .34, '#4f8a3a', far, 4) for q in (-1, 1)]; m.ball(.9, 2.5, -.1, .14, '#ffdca0', 6, 1); m.rod((.9, 2.2, -.1), (.9, 2.4, -.1), .03, .03, 4, DARK); return m

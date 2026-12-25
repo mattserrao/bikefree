@@ -1,5 +1,5 @@
 """Every house from the map in Kigali's own kinds (js/world/toolbox/city/kinds-rwanda.js), and rows of new ones where a street stood open: shops along the avenues, small houses shoulder to shoulder up Kimihurura."""
-from . import GARDENS, MARKET, VILLAS, VALLEY, GOLF, TOP, KABC, KN5, LEAVE, FOOT, COB, HEAD, BACK, PART
+from . import VIEWS, viewed, GARDENS, MARKET, VILLAS, VALLEY, GOLF, TOP, KABC, KN5, LEAVE, FOOT, COB, HEAD, BACK, PART
 from .road import at, edge, kerb, shared, walk
 
 Z = [(0, GARDENS, None, 'kg-office', (14, 30)), (GARDENS, 1500, None, 'kg-villa', (5, 8)), (1500, MARKET[0], None, 'kg-villa', (5, 8)), (MARKET[0], VILLAS, None, 'kg-shop', (7, 12)), (VILLAS, GOLF, None, 'kg-villa', (4.6, 8)), (GOLF, TOP, None, 'kg-villa', (4.6, 8)),
@@ -18,7 +18,7 @@ def apply(S, api):
         while s < b:
             w = widths[k % len(widths)]; k += 1; e = s + w + .6
             if e > b: break
-            if not mouth(s, e, sd): fill.append({'fromM': round(s, 1), 'toM': round(e + 6.8, 1), 'side': 'left' if sd < 0 else 'right', 'lat': round(edge(s, sd) + (back(k) if callable(back) else back), 2), 'kind': kind, 'widths': [w, 99]}); s = e + gap(k)
+            if not mouth(s, e, sd) and not viewed(s, sd, 3) and not viewed(e, sd, 3): fill.append({'fromM': round(s, 1), 'toM': round(e + 6.8, 1), 'side': 'left' if sd < 0 else 'right', 'lat': round(edge(s, sd) + (back(k) if callable(back) else back), 2), 'kind': kind, 'widths': [w, 99]}); s = e + gap(k)
             else: s += 3
     for sd in (1, -1):
         houses(2372, 2512, sd, 'kg-shop', [11, 14, 9, 12], lambda k: 0 if k % 3 else 3)
@@ -34,7 +34,8 @@ def apply(S, api):
         s = a
         while s < b: e = min(b, s + 40); drop.append({'drop': True, 'pts': [M.spot(s, sd * l0), M.spot(e, sd * l0), M.spot(e, sd * l1), M.spot(s, sd * l1)]}); s = e
     strip(9430, 9790, 8, 86); strip(9790, 10060, 8, 40); strip(14990, 15040, 8, 90); strip(15040, 15440, 8, 84); strip(14240, 14720, 8, 60)
-    S['cityBlocks'] = {'seat': True, 'fine': True, 'live': True, 'dusk': 1, 'streetLight': .9, 'nightGlow': .55, 'treeLight': .9, 'litK': 1.35, 'lightCellM': 5, 'lightHighM': [90, 60], 'roadFill': {'min': .20, 'r': 13, 'color': '#ffe6c4'}, 'keepStreets': True, 'boards': 'kgl', 'reliefM': 40, 'chunkM': 420, 'reachM': 900,
+    for a, b, sd, *_ in VIEWS: strip(a - 8, b + 26, 6, 150, sd)
+    S['cityBlocks'] = {'seat': True, 'fine': True, 'live': True, 'dusk': 1, 'streetLight': .9, 'nightGlow': .22, 'treeLight': .9, 'litK': 1.35, 'lightCellM': 5, 'lightHighM': [90, 60], 'roadFill': {'min': .20, 'r': 13, 'color': '#ffe6c4'}, 'keepStreets': True, 'boards': 'kgl', 'reliefM': 40, 'chunkM': 420, 'reachM': 900,
                        'sky': {'top': '#22406e', 'horizon': '#e0a888'}, 'otherwise': 'kg-hill', 'zones': [{'fromM': a, 'toM': b, 'kind': k, **({'side': sd} if sd else {}), 'minM': h[0], 'maxM': h[1]} for a, b, sd, k, h in Z],
                        'split': [{'fromM': 0, 'toM': GARDENS, 'widthM': 26}, {'fromM': GARDENS, 'toM': TOP, 'widthM': 16}, {'fromM': TOP, 'toM': LEAVE, 'widthM': 20}, {'fromM': LEAVE, 'toM': HEAD, 'widthM': 11}, {'fromM': HEAD, 'toM': END, 'widthM': 20}],
                        'infill': fill, 'areas': drop, 'open': [{'fromM': 5560, 'toM': 6260, 'side': 'left', 'outM': 170}],

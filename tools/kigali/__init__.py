@@ -8,6 +8,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 GARDENS, MARKET, VILLAS, VALLEY, LAKE, GOLF, TOP, KABC, KN5, LEAVE, FOOT, COB, HEAD, BACK, PART = 620, (2180, 2360), 2520, 4400, 5150, 6640, 7560, 10380, 10520, 11210, 12560, 12750, 13985, 14130, 14780
 
 
+# where the houses and trees step back and one looks out over a low wall: [from, to, side, what one looks at (lat, lon), how high it stands, m, the most the camera turns °]
+VIEWS = [(1180, 1255, -1, (-1.9150, 30.0590), 200, 62), (3395, 3470, -1, (-1.9250, 30.0400), 260, 62), (4010, 4080, 1, (-1.8980, 30.1090), 200, 60), (9835, 9925, 1, (-1.9560, 30.0600), 200, 58), (11950, 12060, 1, (-1.9180, 30.0640), 190, 56),
+         (13135, 13190, 1, (-1.9640, 30.0560), 200, 66), (13635, 13705, 1, (-1.9800, 30.0600), 200, 66), (13838, 13876, -1, (-1.9400, 30.1310), 160, 62)]
+viewed = lambda s, sd, pad=0: any(a - pad < s < b + pad and q == sd for a, b, q, *_ in VIEWS)
 RODE = 6371008.8 / 6378137      # (the app counts a ride's metres on a sphere of 6,371,009 m and lays the world out on one of 6,378,137. All metres here are those ridden)
 
 
