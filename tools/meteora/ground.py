@@ -6,7 +6,7 @@ import os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from citylib.grid_edit import Grid
-from meteora import Road
+from meteora import Road, SQUARE
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); PATH = os.path.join(ROOT, 'routes/scenes/meteora-terrain.grid.bin.gz'); NOTE = 'tools/meteora/ground.py'
 S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 # (from, to, side, slope from 8 m out, how far) banks let down so that the ride sees over them
@@ -26,7 +26,7 @@ def main():
         k = S(26, 105, r) * S(3600, 2700, np.hypot(x, y)); o, s = pick(opened, la, lo), pick(soft, la, lo); h = h + (o - h) * k; h = h + (s - h) * S(8, 30, r) * (1 - k) * here
         for a, b, sd, sl, far in OPEN: q = (side == sd) * S(a - 60, a + 20, m) * S(b + 60, b - 20, m) * S(far * 1.7, far, r); lid = road - .4 + sl * np.maximum(r - 8, 0); h = np.where(h > lid, h - (h - lid) * q * (r > 6.5), h)
         # level: the square on the bend past the line, the road's own height all over it
-        px, py = W.pos(88, 26); q = S(62, 34, np.hypot(x - px, y - py)) * (r > 5); h = h + (W.ele(88) - .12 - h) * q
+        px, py = W.pos(*SQUARE); q = S(72, 46, np.hypot(x - px, y - py)) * (r > 5); h = h + (W.ele(SQUARE[0]) - .35 - h) * q
         # a shoulder of ground either side of the gate, so that the towers' feet stand near the road's height
         px, py = W.pos(2905); q = S(75, 38, np.hypot(x - px, y - py)) * (r > 6); h = h + (road - .5 - .03 * r - h) * q * .85
         return h

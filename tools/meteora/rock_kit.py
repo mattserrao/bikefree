@@ -106,10 +106,22 @@ def right(m):
 def flat(m): right(m); I = m.I; return np.array(m.V, float)[I], np.array(m.N, float)[I], np.array(m.C, float)[I]
 
 
+def paving(m):
+    """the square's floor: rings of slabs, two tones, a dark band round the fountain; its edge keeps to the pavement of the road that runs round it (x east, z south: it is set down unturned)"""
+    from meteora import Road, SQUARE
+    W = Road(); cx, cy = W.pos(*SQUARE); s = (96, 60, 36)[m.l]; far = np.arange(3, 43.1, .5); rim = []
+    for i in range(s): a = i / s * math.tau; r = np.array(W.near(*W.ll(cx + np.sin(a) * far, cy + np.cos(a) * far))[0]); ok = np.where(r < 6.1)[0]; rim.append(far[ok[0] - 1] if len(ok) else 43.)
+    for r0, r1, c in ((0, 5.6, '#94866c'), (5.6, 10, '#b3a588'), (10, 10.8, '#7a6e58'), (10.8, 19, '#ac9e82'), (19, 19.8, '#7a6e58'), (19.8, 43, '#a39579')):
+        for i in range(s):
+            a, b = i / s * math.tau, (i + 1) / s * math.tau; p0, p1, q0, q1 = min(r0, rim[i]), min(r1, rim[i]), min(r0, rim[(i + 1) % s]), min(r1, rim[(i + 1) % s]); P = lambda t, r: (math.sin(t) * r, 0, -math.cos(t) * r)
+            if p1 - p0 < .01 and q1 - q0 < .01: continue
+            m.add([P(a, p0), P(a, p1), P(b, q1), P(b, q0)], [(0, 1, 0)] * 4, rgb(c), [0, 1, 2, 0, 2, 3])
+
+
 def main():
     try: from meteora.monastery import KIT as K2
     except ImportError: K2 = {}
-    ALL = {**KIT, **K2}
+    ALL = {**KIT, **K2, 'mt_squarepaving': paving}
     if '--look' in sys.argv:
         out = sys.argv[sys.argv.index('--look') + 1]; pick = sys.argv[sys.argv.index('--look') + 2:] or list(KIT); A = {}
         for n in pick:
@@ -121,7 +133,7 @@ def main():
         T = []
         for l in range(3):
             m = M(7); m.l = l; f(m); q = right(m).out(); 
-            if 'vrachos' in n: q['osTrim'] = base64.b64encode(bytes(q['triangles'] * 3)).decode()
+            if 'vrachos' in n or 'paving' in n: q['osTrim'] = base64.b64encode(bytes(q['triangles'] * 3)).decode()
             A[n + ('' if not l else f'-lod{l}')] = q; T.append(q['triangles'])
             if l == 0 and getattr(m, 'glow', None): g = M(7); g.l = 0; m.glow(g); A[n + '-glow'] = right(g).out()
         print(f'{n:22}', *T)

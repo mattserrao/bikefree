@@ -8,7 +8,7 @@ const PARS = /* glsl */`vec4 wrN(vec3 w, vec2 wx, float x, float y){ return text
 const SKIN = /* glsl */`{ bfRock = 1.; vec3 nG = normalize(inverseTransformDirection(normalize(vNormal), viewMatrix)); float far = distance(vW, uCam); vec2 wx = nG.xz * nG.xz; wx = wx * wx; wx /= max(wx.x + wx.y, 1e-4); float up = smoothstep(.45, .80, nG.y), side = 1. - up; vec3 own = diffuseColor.rgb; float leaf = smoothstep(1.08, 1.25, own.g / max(own.r, .004));
   vec4 big = wrN(vW, wx, 140., 190.), mid = wrN(vW, wx, 37., 83.), run = wrN(vW, wx, 13., 410.), thin = wrN(vW, wx, 4.1, 230.), bed = wrN(vW, wx, 520., 23.);
   // water: broad dark curtains that start at the head and at the lips of the beds, thin ones among them
-  float wet = smoothstep(.50, .74, run.r * .62 + mid.g * .38), fine = smoothstep(.54, .78, thin.g * .7 + run.g * .3); vec3 c = own * .62 * (.80 + .40 * big.r) * (.93 + .16 * mid.r); c = mix(c, c * vec3(1.10, 1.0, .84), smoothstep(.50, .72, big.g) * .55);
+  float wet = smoothstep(.50, .74, run.r * .62 + mid.g * .38), fine = smoothstep(.54, .78, thin.g * .7 + run.g * .3); vec3 c = own * .52 * (.80 + .40 * big.r) * (.93 + .16 * mid.r); c = mix(c, c * vec3(1.10, 1.0, .84), smoothstep(.50, .72, big.g) * .55);
   c *= mix(vec3(1.), vec3(.42, .43, .46), side * (wet * .66 + fine * .30)); c *= mix(1., .86 + .24 * bed.r, side * .8);
   // near: a skin of pebbles set in sand, and hollows in rows along the beds
   float n1 = 1. - smoothstep(26., 120., far), n0 = 1. - smoothstep(6., 34., far); vec4 peb = wrN(vW, wx, 1.9, 1.7), gr = wrN(vW, wx, .47, .45), hol = wrN(vW, wx, 15., 13.); if (up > .01) { peb = mix(peb, texture2D(uNoise, vW.xz / 1.9), up); gr = mix(gr, texture2D(uNoise, vW.xz / .47), up); }

@@ -4,7 +4,7 @@ line.json (the road as the ride draws it, from tools/meteora/frames.mjs); light.
 import json, math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-K = 6378137 * math.pi / 180
+K = 6378137 * math.pi / 180; SQUARE = (50, 38)      # the square's middle: metre, metres right of the road (straight ahead from the finish)
 
 
 class Road:
@@ -33,6 +33,27 @@ class Land:
         H, F = s.G.H, s.G.H['fine']; j = (H['north'] - la) / (H['north'] - H['south']) * (F['ny'] - 1); i = (lo - H['west']) / (H['east'] - H['west']) * (F['nx'] - 1); B = F['block']; b = int(j // B) * F['bnx'] + int(i // B); k = s.F.get(b)
         a = s.G.fine[k] if k is not None else s.G.coarse; q, p = (j % B, i % B) if k is not None else (j / H['coarse']['step'], i / H['coarse']['step']); y, x = min(int(q), a.shape[0] - 2), min(int(p), a.shape[1] - 2); f, g = q - y, p - x
         return float((a[y, x] * (1 - g) + a[y, x + 1] * g) * (1 - f) + (a[y + 1, x] * (1 - g) + a[y + 1, x + 1] * g) * f)
+
+
+MONTH = {'shirts': ['#8a4a34', '#5f6b4a', '#e2d8c4', '#3f5a72', '#a8432f', '#4a4844', '#c9a24a', '#2f6a66', '#7a4a5a', '#c98a34'], 'pants': ['#3a3f45', '#4c4540', '#6b5d4e', '#2f3a4a', '#7a6a55'], 'jackets': .7, 'hoodies': .22, 'beanies': .14, 'caps': .12, 'skirts': 0, 'shorts': 0, 'sleeves': 1, 'packs': .08}      # (clothes for a cool October morning)
+
+
+def kit(S): return S.setdefault('roadKit', {'kit': 'models/meteora/street.json', 'items': [], 'lie': {'xerolithia0': 4, 'xerolithia1': 4, 'ampeli0': 8, 'ampeli1': 8, 'vamvaki': 8}})['items']
+def put_ll(S, asset, la, lo, compass, **o): kit(S).append({'asset': asset, 'll': [round(float(la), 7), round(float(lo), 7)], 'yaw': round(-compass % 360, 1), **o})
+def people(S, *Q):
+    for m, side, lat, along, n, pose, face in Q: S.setdefault('roadsidePeople', []).append({'atM': m, 'side': side, 'lat': lat, 'alongM': along, 'count': n, 'pose': pose, 'face': face, 'look': MONTH})
+WIDE = (9.2, 8.2, 10.4, 7.4, 9.6, 8.8, 8.4, 8.6)      # how wide each house of the street kit is
+def houses(S, W, a, b, side, lat=8.6, seed=0, gap=(.5, 3.5), wall=True, of=(0, 1, 2, 3, 4, 5, 7), skip=()):
+    """a row of houses along the road from a to b, low stone walls where one stands apart from the next"""
+    import random
+    R = random.Random(seed); m, last = a, None; I = kit(S)
+    while m < b - 6:
+        k = R.choice([q for q in of if q != last]); last = k; w = WIDE[k]; c = m + w / 2; g = R.uniform(*gap)
+        if m + w > b + 1: break
+        if any(x < c < y for x, y in skip): m += w; continue
+        I.append({'asset': f'spiti{k}', 'atM': round(c, 1), 'side': side, 'lat': round(lat + R.uniform(0, .5), 2), 'foot': False})
+        if g > 1.6 and wall: I.append({'asset': f'xerolithia{k % 2}', 'atM': round(m + w + g / 2, 1), 'side': side, 'lat': lat + .6, 'scale': round(min(1, g / 4 + .08), 2), 'foot': False})
+        m += w + g
 
 
 PARTS = ('towns', 'towers', 'climb', 'highroad', 'down', 'square', 'light')

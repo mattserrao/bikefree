@@ -127,7 +127,7 @@ def spire(m):
 def keep(m):
     """Roussanou and Saint Nicholas: one house that fills the whole head, wall flush with cliff, storey on storey"""
     begin(m); T = house(m, -6, -6, 34, 37, 11, 0, STONE, 2, 7, rise=2, seed=61, base=False); T = house(m, -9, -9, 29, 31, 10.5, 0, CREAM, 3, 0, rise=6, seed=62, base=False, y=11); gallery(m, T, -13, 1, 16.4, -15.52, 2.6); gallery(m, At(-9, -9, -90), -12, 4, 16.4, -14.52, 2.4)
-    T = house(m, 17, 0, 16, 30, 15, 0, PLASTER, 4, 7, seed=63); gallery(m, T, -7, 7, 10.4, -15.02, 2.4); church(m, 4, 16, 1.2, 0, 12); winch(m, 24, 18, 90); cypress(m, 14, 20, 12); cypress(m, -14, 19, 10)
+    T = house(m, 17, 0, 16, 30, 15, 0, PLASTER, 4, 7, seed=63); gallery(m, T, -7, 7, 10.4, -15.02, 2.4); church(m, 4, 16, 1.2, 0, 12); winch(m, -18, -23.5, 0); cypress(m, 14, 20, 12); cypress(m, -14, 19, 10)
 
 
 KIT = {'mt_monimegalo': megalo, 'mt_monibroad': broad, 'mt_monispire': spire, 'mt_monikeep': keep}
