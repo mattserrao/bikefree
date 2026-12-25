@@ -245,6 +245,19 @@ def jedro(far):      # a sailing boat with a full white sail, a red one in front
     return m
 
 
+def terasa(far, seed=1):      # 14 m of old olive terraces: three dry walls one behind the other, earth and herbs on them, a young olive or two
+    m = M(50 + seed); R = Rng(seed); W = 7.0; T = (1, 1.9, 1)[far]
+    for i in range(3):
+        z, y0, y1 = i * 3.4, i * 1.25, (i + 1) * 1.25; m.box(0, -3, z + 1.75 + (1.6 if i == 2 else 0), 2 * W - .1, 3 + y1 - .06, 3.4 + (3.2 if i == 2 else 0), '#a59f90')
+        if far < 2: q = M(2); rough(q, -W, W, (y0 if i else -.8), y1, -z, seed * 7 + i, AX[0], .30 * T, .62 * T, .03); m.add(q.V, q.N, np.array(q.C), q.I); [rough(m, *((z, z + 3.4) if s[0] < 0 else (-z - 3.4, -z)), (y0 if i else -.8), y1, W, seed * 9 + i, s, .30 * T, .62 * T) for s in (AX[1], AX[3])]
+        m.box(0, y1 - .05, z + 1.85, 2 * W - .5, .06, 3.0, '#77704a')
+        for k in range((46, 22, 5)[far]): m.ball(R.uniform(-W + .5, W - .5), y1 + .08, z + R.uniform(.6, 3.1), R.uniform(.16, .34) * (1, 1.4, 2.6)[far], rgb(['#7d8450', '#8f8a56', '#66743f', '#9a8fb0'][R.integers(4)]) * R.uniform(.85, 1.1), 5, sy=.75)
+        for x in ((-4.2, 3.4), (-.6, 5.6), (-3.0, 2.4))[i]:
+            m.rod((x, y1 - .1, z + 1.8), (x + .25, y1 + 1.3, z + 1.7), .15, .09, 6, '#7a6a58'); m.rod((x + .25, y1 + 1.2, z + 1.7), (x - .5, y1 + 2.0, z + 1.9), .08, .05, 5, '#7a6a58')
+            for k in range((26, 14, 5)[far]): a, r = R.uniform(0, 6.28), 1.15 * math.sqrt(R.random()); m.ball(x + .1 + r * math.cos(a), y1 + 2.0 + R.uniform(-.5, .75) * (1.2 - r * .5), z + 1.8 + r * math.sin(a), R.uniform(.30, .5) * (1, 1.25, 1.9)[far], rgb(['#7c8a62', '#8b9872', '#6b7a54'][R.integers(3)]) * R.uniform(.85, 1.12), 5, sy=.8)
+    return m
+
+
 def zastave(far):      # a string of small flags between two poles, over a crowded bend
     return AM.KIT['am_bandiere'](far)
 
@@ -271,7 +284,7 @@ def pec(far):      # a pile of firewood under a tin roof, a chopping block
 
 
 KIT = {'ko_zid': zid, 'ko_kula_tower': kula, 'ko_vrata': vrata, 'ko_macke': macke, 'ko_cestar': cestar, 'ko_kocija': kocija, 'ko_izvor': izvor, 'ko_koliba': koliba, 'ko_kosnice': kosnice, 'ko_slikar': slikar, 'ko_jarac': jarac, 'ko_magarac': magarac, 'ko_kafe': kafe, 'ko_otok': otok, 'ko_fenjer_boat': fenjer, 'ko_jedro_boat': jedro, 'ko_trpeza': trpezari, 'ko_drva': pec,
-       'ko_masline': AM.KIT['am_fascia'], 'ko_pergola': AM.KIT['am_pergola'], 'ko_zastave': AM.KIT['am_bandiere'], 'ko_cvijece': AM.KIT['am_bouganville'], 'ko_ograda': AM.KIT['am_muro']}
+       'ko_masline': terasa, 'ko_maslineb': lambda l: terasa(l, 4), 'ko_pergola': AM.KIT['am_pergola'], 'ko_ograda': AM.KIT['am_muro']}
 if __name__ == '__main__':
     import gzip; A = {}; names = sys.argv[1:] or list(KIT)
     for k, f in KIT.items():
