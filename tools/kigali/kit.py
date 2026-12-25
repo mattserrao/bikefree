@@ -182,10 +182,10 @@ for k_, (a_, b_, c_) in enumerate(((BLUE, '#f3efe6', '#8a5a36'), ('#e9b33a', '#f
 def bench(far): m = M(34); [m.box(q * .8, 0, 0, .14, .42, .46, '#8a8f92') for q in (-1, 1)]; [m.box(0, .42, -.16 + .16 * i, 2.0, .05, .13, WOOD) for i in range(3)]; m.box(0, .66, .24, 2.0, .3, .05, WOOD); return m
 @thing('kg_bin', 120, .5)
 def bin_(far): m = M(35); [m.lathe(x, .25, 0, [(.18, 0), (.2, .6), (.21, .62), (.02, .7)], 9 if not far else 5, c) for x, c in ((-.26, GREEN), (.26, BLUE))]; m.rod((-.5, 0, 0), (-.5, .9, 0), .03, .03, 4, STEEL); m.rod((.5, 0, 0), (.5, .9, 0), .03, .03, 4, STEEL); return m
-def hedgebox(m, x0, x1, z, far, h=.8, w=.7, col='#3d7434'):
-    m.box((x0 + x1) / 2, 0, z, x1 - x0, h, w, tint(col, .7)); R = m.R; n = int((x1 - x0) * (30 if not far else 6))
+def hedgebox(m, x0, x1, z, far, h=.8, w=.7, col='#4a8040'):
+    m.box((x0 + x1) / 2, 0, z, x1 - x0, h, w, tint(col, .86)); R = m.R; n = int((x1 - x0) * (44 if not far else 7))
     for i in range(n):
-        x = R.uniform(x0, x1); f = i % 3; y = h if f == 0 else R.uniform(.08, h); zz = z + (R.uniform(-w / 2, w / 2) if f == 0 else (-w / 2 if f == 1 else w / 2)); d = (0, 1, 0) if f == 0 else (0, .25, -1 if f == 1 else 1); s = R.uniform(.06, .13) * (1 if not far else 2.2); c = rgb(tint(col, R.uniform(.75, 1.35)))
+        x = R.uniform(x0, x1); f = i % 3; y = h if f == 0 else R.uniform(.08, h); zz = z + (R.uniform(-w / 2, w / 2) if f == 0 else (-w / 2 if f == 1 else w / 2)); d = (0, 1, 0) if f == 0 else (0, .25, -1 if f == 1 else 1); s = R.uniform(.05, .10) * (1 if not far else 2.0); c = rgb(tint(col, R.uniform(.82, 1.2)))
         if f == 0: m.add([(x - s, y + .02, zz - s), (x + s, y + .05, zz - s), (x + s, y + .02, zz + s), (x - s, y + .05, zz + s)], [d] * 4, c, [0, 2, 1, 0, 3, 2, 0, 1, 2, 0, 2, 3])
         else: o = .03 * d[2]; m.add([(x - s, y - s, zz + o), (x + s, y - s, zz + o), (x + s, y + s, zz + o * 2), (x - s, y + s, zz + o * 2)], [d] * 4, c, [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
 @thing('kg_hedge', 260, 0)
@@ -199,7 +199,7 @@ def bed(far):
 def cones(far): m = M(38); [(m.box(x, 0, 0, .9, .62, .9, '#d8cfc0'), m.lathe(x, .62, 0, [(.4, 0), (.46, .3), (.3, 1.3), (.03, 2.3)], 10 if not far else 6, '#37642e')) for x in (-1.0, 1.0)]; return m
 @thing('kg_strip', 340, 0)
 def strip(far):      # six metres of the strip between KN 5's two ways: a pale kerb, low flowers, an agave
-    m = M(39); m.box(0, 0, 0, 6.02, .22, 1.2, '#e2ddd0'); m.box(0, .2, 0, 6.0, .05, .9, '#7a4430'); [leaves(m, x, .2, 0, .42, '#4f8a3a', far, 5, .8) for x in (-2.4, -1.1, 1.2, 2.5)]; [blooms(m, x, .55, 0, .4, c, 16, far) for x, c in ((-2.4, ['#f2c230']), (-1.1, ['#e8506a', '#f6d0d8']), (1.2, ['#f2c230']), (2.5, ['#f3efe6', '#e8506a']))]
+    m = M(39); m.box(0, 0, 0, 6.02, .22, 1.2, '#e2ddd0'); m.box(0, .2, 0, 6.0, .05, .9, '#7a4430'); [leaves(m, x, .2, 0, .40, '#4f8a3a', far, 2, .8) for x in (-2.4, -1.1, 1.2, 2.5)]; [blooms(m, x, .55, 0, .4, c, 16, far) for x, c in ((-2.4, ['#f2c230']), (-1.1, ['#e8506a', '#f6d0d8']), (1.2, ['#f2c230']), (2.5, ['#f3efe6', '#e8506a']))]
     for i in range(12 if not far else 6): a = i / 12 * 6.2832 * (1 if not far else 2); c, d = math.cos(a), math.sin(a); m.quad((-.05 * d, .22, .05 * c), (.05 * d, .22, -.05 * c), (c * .55 + .01 * d, .95, d * .5), (c * .55 - .01 * d, .95, d * .5), '#6f9a86', both=True)
     return m
 
@@ -208,7 +208,7 @@ def strip(far):      # six metres of the strip between KN 5's two ways: a pale k
 def gardenwall(k):
     def f(far):
         m = M(40 + k); R = m.R
-        if k == 0: m.box(0, -1.2, 0, 4.02, 3.1, .3, BRICK); m.box(0, 1.9, 0, 4.02, .1, .42, '#e2d9c6'); m.box(-1.95, -1.2, 0, .42, 3.4, .42, tint(BRICK, .85)); [(leaves(m, x, 1.5, -.1, .72, '#3f7434', far, 5, .8), blooms(m, x, 1.95, -.35, .75, ['#d83a8a', '#e85aa0', '#c82a78'], 46, far)) for x in (-.9, .5, 1.5)]
+        if k == 0: m.box(0, -1.2, 0, 4.02, 3.1, .3, BRICK); m.box(0, 1.9, 0, 4.02, .1, .42, '#e2d9c6'); m.box(-1.95, -1.2, 0, .42, 3.4, .42, tint(BRICK, .85)); [(leaves(m, x, 1.62, -.05, r, '#4a803a', far, 7, .62, 1.35, dark=.8), blooms(m, x, 1.86, -.28, r * 1.25, ['#d83a8a', '#e85aa0', '#c82a78', '#f08ab8'], 52, far), blooms(m, x + .2, 1.25, -.34, .5, ['#d83a8a', '#e85aa0'], 14, far)) for x, r in ((-1.25, .62), (.1, .5), (1.3, .66))]
         elif k == 1: m.box(0, -1.2, 0, 4.02, 2.6, .26, '#f1ece0'); m.box(0, 1.4, 0, 4.02, .1, .36, '#c9a88a'); m.box(0, -1.2, 0, 4.03, 1.6, .28, '#a8705c'); n0 = len(m.V); hedgebox(m, -2, 2, .5, far, .9, .7); [m.V.__setitem__(i, m.V[i] + np.array([0, 1.2, 0])) for i in range(n0, len(m.V))]
         elif k == 2:
             m.box(0, -1.2, .06, 4.02, 2.85, .3, '#8a6a58')
@@ -224,10 +224,10 @@ for k_ in range(4): thing(f'kg_wall{k_}', 230, 0)(gardenwall(k_))
 def gate(far): m = M(45); [m.box(q * 2.1, -1.0, 0, .55, 3.4, .55, '#e9e0cf') for q in (-1, 1)]; [m.ball(q * 2.1, 2.62, 0, .2, '#fff0cc', 7 if not far else 5, 1) for q in (-1, 1)]; m.box(0, .05, 0, 3.7, 1.9, .07, '#1f4a3c'); [m.box(-1.7 + .34 * i, .1, -.05, .05, 1.8, .04, tint('#1f4a3c', 1.5)) for i in range(11)]; m.box(0, 1.95, 0, 3.7, .08, .1, tint('#1f4a3c', 1.4)); return m
 @thing('kg_roche', 300, 0)
 def roche(far):      # Kimihurura's wall: dark lava stones in pale mortar, a red cap, ferns at its joints
-    m = M(46); R = m.R; m.box(0, -1.4, .16, 4.04, 3.6, .3, '#b9ab9a'); H = 2.2; n = 5 if not far else 3
+    m = M(46); R = m.R; m.box(0, -1.4, .16, 4.04, 3.6, .3, '#b9ab9a'); H = 2.2; n = 7 if not far else 4
     for j in range(-1, n):
         x = -2.02 - R.uniform(0, .2); h = H / n
-        while x < 1.98: w = min(2.02 - x, R.uniform(.42, .8) * (1 if not far else 1.6)); y = h * j; m.add([(x + .03, y + .02, -.02), (x + w - .03, y + .05, -.02), (x + w - .05, y + h - .04, -.05), (x + .06, y + h - .02, -.04)], [(0, .15, -1)] * 4, rgb(tint('#55504c', R.uniform(.7, 1.45))), [0, 2, 1, 0, 3, 2]); x += w
+        while x < 1.98: w = min(2.02 - x, R.uniform(.30, .62) * (1 if not far else 1.7)); y = h * j; m.add([(x + .03, y + .02, -.02), (x + w - .03, y + .05, -.02), (x + w - .05, y + h - .04, -.05), (x + .06, y + h - .02, -.04)], [(0, .15, -1)] * 4, rgb(tint('#8a7a6e', R.uniform(.62, 1.35))), [0, 2, 1, 0, 3, 2]); x += w
     m.box(0, H, .12, 4.04, .13, .52, '#a8593c'); [leaves(m, R.uniform(-1.7, 1.7), R.uniform(.0, .2), -.12, .26, '#4f8a3a', far, 3) for _ in range(2)]; return m
 @thing('kg_steps', 220, 0, [7, WARM, .6, 2.4])
 def steps(far):

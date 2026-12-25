@@ -80,8 +80,8 @@ def apply(S, api):
     END = api['END']
     for k in ('andenes', 'buildingKit', 'homes', 'frontRow', 'poles'): S.pop(k, None)
     tar = lambda a, b, tone=1.08, **o: {'fromM': a, 'toM': b, 'surface': 'fresh', 'tone': tone, 'warm': .03, 'edges': False, 'centre': 0, **o}
-    S['road'].update(one=1, summer=1, wear=.80, damp=[[0, .12], [4400, .10], [5600, .22], [6600, .16], [10400, .12], [12400, .26], [13300, .34], [14000, .16], [END, .12]], surface='fresh', markings='fr', arch=.06,
-                     zones=[tar(0, COB), {'fromM': COB, 'toM': HEAD, 'surface': 'cobble', 'tone': 1.12, 'warm': .10, 'pavedM': 6.6, 'edges': False, 'centre': 0}, tar(HEAD, END)]); S['road'].pop('tint', None)
+    S['road'].update(one=1, summer=1, wear=.80, damp=[[0, .12], [4400, .10], [5600, .22], [6600, .16], [10400, .12], [12400, .26], [13300, .34], [14000, .16], [END, .12]], surface='fresh', markings='fr', sett=[.215, .165], settRough=1,
+                     zones=[tar(0, COB), {'fromM': COB, 'toM': HEAD, 'surface': 'cobble', 'tone': .92, 'warm': .10, 'pavedM': 6.6, 'edges': False, 'centre': 0}, tar(HEAD, END)]); S['road'].pop('tint', None)
     dash = lambda a, b, lat=0, on=3, every=9, w=.12: {'fromM': a, 'toM': b, 'lat': lat, 'on': on, 'every': every, 'w': w}
     st, stops = stretches(END)
     S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'chunkM': 640, 'asphalt': '#6f6f72', 'walk': '#a8705c', 'kerb': '#e2ddd0', 'stone': '#a87a66', 'lawn': '#5b8a3e', 'paintTone': '#eee2c8', 'cleanLawn': 1, 'junctions': [], 'crossings': CROSS, 'streets': streets(), 'stretches': st, 'stops': sorted(set(stops)),

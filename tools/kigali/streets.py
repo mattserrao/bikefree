@@ -27,7 +27,7 @@ def apply(S, api):
             if near(kind, s, sd, kerb(s, sd) + off_, .4) and ban and k % ban == 0: items.append({'asset': 'kg_banner', 'atM': items[-1]['atM'], 'side': name[sd], 'lat': items[-1]['lat'], 'r': .1, 'foot': False})
             s += step; k += 1
     lamps(6, GARDENS, 'kg_lamp', 27, (1, -1), ban=2); lamps(GARDENS, VILLAS, 'kg_lamp', 31, (1, -1), ban=3); lamps(VILLAS, VALLEY, 'kg_lamp', 34, (1, -1)); lamps(VALLEY, GOLF, 'kg_lamp', 46, (1,)); lamps(GOLF, TOP, 'kg_lamp', 34, (1, -1)); lamps(TOP, KN5, 'kg_lamp', 29, (1, -1), ban=2)
-    lamps(KN5, LEAVE, 'kg_lamp', 30, (1,), ban=2); lamps(LEAVE, COB, 'kg_lamp', 38, (1, -1)); lamps(COB, HEAD, 'kg_lampk', 19, (1, -1), .35); lamps(HEAD, BACK, 'kg_lamp', 26, (1, -1)); lamps(BACK, PART, 'kg_lamp', 30, (1,), ban=2); lamps(PART, END - 6, 'kg_lamp', 27, (1, -1), ban=2)
+    lamps(KN5, LEAVE, 'kg_lamp', 30, (1,), ban=2); lamps(LEAVE, COB, 'kg_lamp', 38, (1, -1)); lamps(COB, HEAD, 'kg_lampk', 19, (1, -1), 1.45); lamps(HEAD, BACK, 'kg_lamp', 26, (1, -1)); lamps(BACK, PART, 'kg_lamp', 30, (1,), ban=2); lamps(PART, END - 6, 'kg_lamp', 27, (1, -1), ban=2)
     # KN 5's strip between its two ways, from the way out
     from . import RODE
     for s in range(KN5 + 34, LEAVE - 34, 6):
@@ -37,15 +37,8 @@ def apply(S, api):
         o = M.other(s, 16)
         if o and 9.2 < o[0] < 12.6: S['treeRows'].append({'fromM': s, 'toM': s + .5, 'lateralM': round(o[0] / 2, 2), 'everyM': 5, 'species': ['palma0'], 'sides': 'left', 'scale': .62, 'gap': 0})
     # ---- what drives and waits
-    for s, sd in ((520, 1), (1180, -1), (2120, 1), (3340, 1), (3940, -1), (7830, 1), (8720, 1), (9560, 1), (10300, 1), (11420, 1)): near('kg_stasi', s, sd, kerb(s, sd) + walk(s, sd) - .9 if walk(s, sd) > 3 else kerb(s, sd) + 1.7, 2.8); near('kg_matatu', s - 9, sd, kerb(s, sd) - 1.0, 3, face='along', rot=0 if sd < 0 else 180)
+    for s, sd in ((520, 1), (1180, -1), (2120, 1), (3340, 1), (3940, -1), (7830, 1), (8720, 1), (9560, 1), (10300, 1), (11420, 1)): near('kg_stasi', s, sd, kerb(s, sd) + walk(s, sd) - .9 if walk(s, sd) > 3 else kerb(s, sd) + 1.7, 2.8)
     for s, sd in ((230, 1), (700, 1), (1010, -1), (1640, 1), (2160, -1), (2420, 1), (2990, 1), (3700, -1), (4290, 1), (7590, 1), (7990, 1), (8290, 1), (8470, 1), (9240, 1), (9900, 1), (10360, 1), (10760, 1), (11240, 1), (12230, 1), (14020, 1), (14240, 1), (14620, 1)): near('kg_motos', s, sd, kerb(s, sd) + 1.3, 2.2)
-    CARS = [('sedan', '#e9ebea', 2.6), ('hatch', '#c9ccce', 2), ('suv', '#f1f2f0', 2), ('suv', '#2b2e33', 1.3), ('sedan', '#7f9aac', 1), ('hatch', '#a8322c', 1)]
-    for a, b, sd, gap in ((210, 600, 1, 14), (2380, 2515, 1, 10), (7710, 8430, 1, 16), (9310, 10150, 1, 16), (10540, 11190, 1, 18), (14150, 14760, 1, 18)):
-        s = a + 4
-        while s < b:
-            if kerb(s, sd) < 4.7: s += 4; continue
-            if free(s, sd, 2.7) and not crowded(s): c, paint, _ = R.choices(CARS, [q[2] for q in CARS])[0]; it(c, s, sd, kerb(s, sd) + 1.05, 2.5, face='along', rot=(0 if sd < 0 else 180) + R.uniform(-1.5, 1.5), paint=paint); s += 5.2 + gap * R.random() ** 1.3 + 9
-            else: s += 2
     def ev(a, b, things, sd, off_, step, r=1.1, turn=12, back=False):      # one after another, clear of side streets, crossings, crowds and each other
         s, k = a + step * .4, R.randrange(len(things))
         while s < b:
@@ -55,7 +48,7 @@ def apply(S, api):
     for sd in (1, -1):
         ev(186, GARDENS - 6, ['kg_bed', 'kg_cones', 'kg_bench', 'kg_table0', 'kg_bin'], sd, 2.9, 17)
         ev(GARDENS + 8, MARKET[0] - 8, ['kg_bench', 'kg_cones', 'kg_bin', 'kg_cones'], sd, 2.5, 34)
-        ev(TOP + 8, KABC - 6, ['kg_table0', 'kg_bed', 'kg_salon', 'kg_table1', 'kg_ikawa', 'kg_bin', 'kg_soko0', 'kg_bench', 'kg_amata', 'kg_soko2'], sd, 6.2 if False else 2.4, 26, 2.0)
+        ev(TOP + 8, KABC - 6, ['kg_table0', 'kg_bed', 'kg_salon', 'kg_table1', 'kg_ikawa', 'kg_bin', 'kg_soko0', 'kg_bench', 'kg_amata', 'kg_soko2'], sd, 2.4, 26, 2.0)
         ev(KABC + 4, KN5 - 6, ['kg_table1', 'kg_bed', 'kg_bin'], sd, 2.4, 16)
     ev(MARKET[0] - 60, VILLAS, ['kg_table0', 'kg_tailleur', 'kg_soko1', 'kg_bin', 'kg_ikawa'], 1, 2.6, 14, 1.9)
     for a, b in ((KN5 + 10, LEAVE - 8), (BACK + 10, PART - 8)): ev(a, b, ['kg_table0', 'kg_bin', 'kg_bed', 'kg_table1', 'kg_bench'], 1, 2.5, 19)
@@ -81,6 +74,7 @@ def apply(S, api):
             items.append({'asset': ('kg_soko0', 'kg_soko1', 'kg_soko2', 'kg_soko1', 'kg_soko3', 'kg_soko0', 'kg_tailleur')[(k * 3 + j) % 7], 'atM': round(float(s) + (j % 2) * 1.5, 1), 'side': 'left', 'lat': l, 'r': .5, 'rot': (180 if j % 2 == 0 else 0) + round(R.uniform(-5, 5), 1)})
     for l in (17.5, 26.3, 35, 43.8, 52.5): [items.append({'asset': 'kg_bulbs', 'atM': round(float(s), 1), 'side': 'left', 'lat': l, 'r': .1, 'foot': False, 'face': 'along', 'rot': 90}) for s in np.arange(a + 14, b - 8, 12.2)]
     for q, s, l in (('kg_ngoma', a + 8, 12.4), ('kg_brochette', b - 5, 13.0), ('kg_ikawa', b - 4, 21), ('kg_salon', a + 5, 24), ('kg_amata', a + 4, 33), ('kg_brochette', b - 4, 34)): items.append({'asset': q, 'atM': s, 'side': 'left', 'lat': l, 'r': .5, 'keep': True})
+    for s, l, r in ((a - 9, 12, 8), (a - 9, 18.4, -5), (b + 8, 13, 172), (b + 9, 20, 186)): items.append({'asset': 'kg_matatu', 'atM': s, 'side': 'left', 'lat': l, 'r': .5, 'keep': True, 'rot': r})      # (minibuses waiting by the market)
     # ---- every gap in the rows of houses: planted and furnished. Found by measuring
     from city_lap import city
     C = city('kigali'); H = C.houses(M); HX = np.array([[q[0], q[1], q[3]] for q in H]); real = np.array([[*w, q['hw']] for q in streets for w in q['way']]); DX, DZ = M.xy(*DOME)
@@ -104,7 +98,9 @@ def apply(S, api):
                     p = M.off(s, sd * l)
                     if not clear(p, 1.7) or any(abs(p[0] - x) + abs(p[1] - z) < (6.4 if j < 2 else 9) for x, z in taken): continue
                     taken.append((p[0], p[1])); k = n_; n_ += 1
-                    if j == 0 and k % 3 == 0 or view(s): items.append({'asset': low[k % len(low)], 'atM': round(s, 1), 'side': name[sd], 'lat': round(l, 2), 'r': .5, 'rot': round(R.uniform(-14, 14), 1)}) if (j < 2 or k % 3 == 0) else None
+                    if view(s):
+                        if k % 5 not in (1, 3): items.append({'asset': ('kg_bed', 'kg_cones', 'kg_bench', 'kg_bed', 'kg_table0', 'kg_hedge', 'kg_bed', 'kg_table1', 'kg_cones', 'kg_ikawa', 'kg_bed', 'kg_hedge')[(k * 5 + j) % 12], 'atM': round(s, 1), 'side': name[sd], 'lat': round(l, 2), 'r': .5, 'rot': round(R.uniform(-40, 40), 1)})
+                    elif j == 0 and k % 3 == 0: items.append({'asset': low[k % len(low)], 'atM': round(s, 1), 'side': name[sd], 'lat': round(l, 2), 'r': .5, 'rot': round(R.uniform(-14, 14), 1)})
                     elif k % 2 == 0: S['treeRows'].append({'fromM': round(s, 1), 'toM': round(s + .5, 1), 'lateralM': round(l, 1), 'everyM': 5, 'species': [tree[(k // 2) % len(tree)]], 'sides': name[sd], 'gap': 0, 'scale': round(R.uniform(.55, .85), 2)})
     print('kigali: gaps planted', n_)
     # ---- street trees: jacarandas on the clean avenues, broad shade in Nyarutarama, palms on Kacyiru
@@ -114,8 +110,8 @@ def apply(S, api):
             if not mouth(s, sd, 3.5) and not off(s, sd): S['treeRows'].append({'fromM': round(s, 1), 'toM': round(s + .5, 1), 'lateralM': round((edge(s, sd) if edge_ else kerb(s, sd)) + off_, 2), 'everyM': 5, 'species': [sp[i % len(sp)]], 'sides': name[sd], 'gap': 0, 'scale': round(k * R.uniform(.88, 1.1), 2)})
             s += e * R.uniform(.9, 1.12); i += 1
     for sd in (1, -1):
-        row(190, GARDENS, sd, 5.8, 21, ('palma0', 'palma1'), .8); row(GARDENS + 4, MARKET[0] - 8, sd, 4.9, 19, ('gualanday0', 'gualanday0', 'guamo0'), .95); row(VILLAS + 6, VALLEY - 6, sd, 4.6, 27, ('guamo0', 'guamo1', 'mango0'), .85)
-        row(TOP + 6, 8600, sd, 5.2, 24, ('gualanday0', 'guamo0'), .8); row(10080, KN5 - 4, sd, 5.0, 20, ('gualanday0',), .8)
+        row(190, GARDENS, sd, 5.8, 21, ('palma0', 'palma1'), .8); row(GARDENS + 4, MARKET[0] - 8, sd, 4.9, 19, ('gualanday0', 'gualanday0', 'roble0'), .95); row(VILLAS + 6, VALLEY - 6, sd, 4.6, 27, ('guamo0', 'guamo1', 'gualanday0'), .85)
+        row(TOP + 6, 8600, sd, 5.2, 24, ('gualanday0', 'roble0'), .8); row(10080, KN5 - 4, sd, 5.0, 20, ('gualanday0',), .8)
     # ---- people
     look = {'hairs': [0, 0, 0, 1], 'skin': ['#4a2f20', '#5d3b28', '#6f4a33', '#3e271b', '#7a5238'], 'jackets': .1, 'sleeves': .3, 'shorts': .16, 'skirts': .36, 'caps': .12, 'packs': .12, 'hoodies': .04, 'shirts': ['#f7f3e8', '#e2433a', '#f7cf2c', '#0a8fd0', '#e8559a', '#f0802a', '#1f9a4c', '#ffffff', '#1f55b0', '#7a3a8a']}
     Zn = lambda a, b, n, w, sd, **o: {'fromM': a, 'toM': b, 'per100': n, 'walk': list(w), 'side': name[sd], **o}; Z = []

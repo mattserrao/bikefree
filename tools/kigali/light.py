@@ -12,7 +12,7 @@ def apply(S, api):
     # ---- the race's people: three deep where it matters, eight at the foot and the head of the cobbles, two all the way up between the walls
     RD = S['raceDay']; q0 = RD['crowd'][0]; RD['noCrowd'] = []; RD['bankM'] = 2.6; RD['ownLook'] = True
     RD['crowd'] = [{**q0, 'fromM': a, 'toM': b, 'perM': n, 'rows': r, 'cheer': .95, 'name': w, **o} for a, b, n, r, w, o in ((0, 182, .9, 3, 'Kigali', {}), (6952, 7082, .7, 2, 'Kigali Golf', {'barrier': False}), (7300, 7541, 1.0, 3, 'Kigali Golf', {}), (8390, 8461, .6, 2, 'Kacyiru', {'barrier': False}), (12590, 12741, .7, 2, 'Kimihurura', {'barrier': False}),
-        (COB + 12, 12861, 1.5, 7, 'Kimihurura', {}), (12886, 13877, .95, 2, 'Kimihurura', {'barrier': False}), (13888, HEAD - 6, 1.5, 7, 'Kimihurura', {}), (14830, 14981, .7, 2, 'Kigali', {'barrier': False}), (15010, END, 1.0, 3, 'Kigali', {}))]
+        (COB + 12, 12861, 1.5, 7, 'Kimihurura', {}), (12886, 13877, 1.9, 2, 'Kimihurura', {'barrier': False}), (13888, HEAD - 6, 1.5, 7, 'Kimihurura', {}), (14830, 14981, .7, 2, 'Kigali', {'barrier': False}), (15010, END, 1.0, 3, 'Kigali', {}))]
     RD['barriers'] = [{'fromM': 0, 'toM': 260}, {'fromM': 15000, 'toM': END}]; RD['paint'] = [{'fromM': a, 'toM': b, 'perKm': 26, 'words': .85} for a, b in ((0, 200), (6950, 7550), (12600, 12740), (15000, END))]
     # ---- the company of moto-taxis
     off, R2 = [], __import__('random').Random(41)

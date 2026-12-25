@@ -1,6 +1,6 @@
 // Kigali's houses for the city blocks: glass and white offices on the ridges, shops with a deep veranda below and flats above, white villas and brick houses under tiled hipped roofs, small houses on a hillside; their boards in Kinyarwanda, French and English. [kigali treatment, 25 Dec 2026]
 //
-//   "cityBlocks": { "boards": "kigali", "zones": [{ fromM, toM, side?, "kind": "kg-office" | "kg-shop" | "kg-villa" | "kg-house" | "kg-hill" }] }      minM, maxM as for every kind
+//   "cityBlocks": { "boards": "kgl", "zones": [{ fromM, toM, side?, "kind": "kg-office" | "kg-shop" | "kg-villa" | "kg-house" | "kg-hill" }] }      minM, maxM as for every kind
 //   kg-office: the ridges' offices, hotels and ministries · kg-shop: a street of shops, two to four floors · kg-villa: a villa in its garden · kg-house: brick or plaster, one floor or two · kg-hill: small ones above and behind those
 //
 // Only numbers, colours and words, as kinds-rio.js: city-blocks.js draws the walls (its types: 1 curtain wall, 2 punched, 3 ribbon windows, 4 fins, 6 flats with balconies, 9.1 painted plaster with shutters, 9.2 coursed brick). A route that names none of these is not touched. No words here are a real shop's.
