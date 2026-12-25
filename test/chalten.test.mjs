@@ -17,7 +17,7 @@ test('the herd stands until the rider comes, keeps ahead of him, and turns away'
 });
 
 test('both are off unless a scene asks', () => {
-  for (const f of ['summitLight', 'herdRun']) { assert.ok(SCENE_FIELDS[f], f); for (const n of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((n) => n.endsWith('.json') && n !== 'chalten.json' && !(f === 'summitLight' && n === 'trecime.json') && !(f === 'herdRun' && n === 'hellsgate.json'))) assert.ok(!read(`routes/scenes/${n}`).includes(`"${f}"`), n); }
+  for (const f of ['summitLight', 'herdRun']) { assert.ok(SCENE_FIELDS[f], f); for (const n of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((n) => n.endsWith('.json') && n !== 'chalten.json' && !(f === 'summitLight' && n === 'trecime.json') && !(f === 'herdRun' && ['hellsgate.json', 'hardknott.json'].includes(n)))) assert.ok(!read(`routes/scenes/${n}`).includes(`"${f}"`), n); }
 });
 
 test('one wall, the old mountain gone, within its weight', () => {

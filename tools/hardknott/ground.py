@@ -92,6 +92,7 @@ def shape(G):
     for a, b, k in ((700, 10350, .42), (10190, 11400, .85), (11230, 11580, .5), (11420, 12200, .85), (12040, 12960, .30), (12640, 14460, np.where(side > 0, .13, .40)), (14140, 16480, np.where(side > 0, .12, .28)), (19640, 24200, .36), (21300, 22120, np.where(side > 0, .36, -.03))):      # (beyond the Duddon lower still: a beck in a meadow, no gorge)
         on = S(a, a + 160, m) * S(b, b - 160, m) * (r < 90); line = e + .4 + k * np.maximum(0, r - 7) + .0035 * np.maximum(0, r - 40) ** 2; over = np.maximum(0, B - line); B = B - over * on
     B = np.where((r < 10) & (B > e - .3), e - .3, B)      # nothing comes up through the road
+    low = ((m > 6150) & (m < 6460) | (m > 10900) & (m < 11060)) & (r < 26); B = np.where(low, np.maximum(B, e - .5 - .34 * np.maximum(0, r - 5)), B)      # no step where the bank falls away
     # before the fort the spur on its side of the road is a level meadow, so that its walls stand free from three hundred metres off
     on = S(18890, 18990, m) * S(19420, 19320, m) * (side > 0) * S(330, 190, r); over = np.maximum(0, B - (e + .7 + .012 * r)) * S(60, 100, np.hypot(*(np.array(way.plan(FORT['m'], FORT['right']))[:, None, None] - np.stack((x, z))))); B = B - over * on
     B = np.where(r < 120, gaussian_filter(B, .7) * S(8, 16, r) * S(120, 80, r) + B * (1 - S(8, 16, r) * S(120, 80, r)), B)
