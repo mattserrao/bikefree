@@ -929,7 +929,7 @@ export class World {
       // Rider placement: right-hand side of the road
       // ([km18 realism, 13 Dec] a scene's finishView: over the last coastM the rider eases across to the left and turns toward
       //  the view, and stops at the barriers; core: _finishView below)
-      const fv0 = this.route.scene?.finishView, homeward = fv0?.home && this.route.turnS && this._rideFinishM != null && Math.abs(this._rideFinishM - total) < 60, fv = this._fv = homeward ? { ...fv0, ...fv0.home } : fv0, LF = this._lapFinish, fEnd = LF ? LF.atM + (fv?.coastM ?? 45) : homeward ? total : this.route.turnS || total;   // ([big sur treatment] finishView.home: a view of its own for a ride there and back that ends where it began)
+      const fv0 = this.route.scene?.finishView, homeward = fv0?.home && this.route.turnS && this._rideFinishM != null && Math.abs(this._rideFinishM - total) < 60, LF = this._lapFinish, fv = this._fv = homeward ? { ...fv0, ...fv0.home } : LF && fv0?.lap ? { ...fv0, ...fv0.lap } : fv0, fEnd = LF ? LF.atM + (fv?.coastM ?? 45) : homeward ? total : this.route.turnS || total;   // ([big sur treatment] finishView.home: a view of its own for a ride there and back that ends where it began; finishView.lap: one for laps, which stop past the lap's line)
       // (a lap: the coast begins on the line, so the race is timed to it; every earlier crossing rides straight on)
       const fOn = fv && (LF ? !LF.over && (!!this._coast || src.ridden >= LF.ridden - 3) : this._rideFinishM != null && Math.abs(this._rideFinishM - fEnd) < 60);
       if (fOn) this._coastTo(fv, fEnd, src, dt);   // ([km18 finish, 13 Dec] past the line the bike coasts, then brakes to a stop: not the trainer's speed)

@@ -4149,6 +4149,20 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.111.0 — Kigali: the Pittsburgh treatment (branch `treat-kigali-test`, PR #358, 25 Dec)
+
+- Accepted by the owner on 25 Dec 2026. The green city of many hills at the blue hour, on both laps of a race: jacaranda avenues, an evening market, a lake that mirrors the hills, moto-taxis beside the rider, the Convention Centre dome far, near and lit, fireworks at the finish.
+- The line has changed, with his agreement: down KN 5 and up the whole of Kimihurura's setts (1.30 km at 5.7 %). The lap is 15.61 km with 227 m of climbing (was 14.52 km, 185 m); a race is still two laps. "Kacyiru" is now the climb Kigali Golf. The sharp corner on the lap line is one even bend.
+- Built in `tools/kigali/`. New parts, off unless a scene asks: `city/kinds-rwanda.js` (`"boards": "kgl"`), `hillHomes`, `ringLights`, the street mover `escort`, `road.settRough`, `js/engine/kigali-trees.js`, `ele_lap` and `seamBend` in `tools/build_park_routes.py`.
+- Review 20/30 before its fixes, own score 27 after them. Left: four rows of people, not ten, between the walls of the climb; shopfronts still look rather European; frame rate, motion, a real phone and a full second lap not checked.
+
+## v1.110.1 — Finish views of Venice and Tokyo (branch `finish-views-test`, PR #361, 25 Dec)
+
+- Venice: the finish camera ended inside the Basilica's porch. It now stays 15 m behind the rider and shows the square and the façade.
+- Tokyo, laps: the bike stops 40 m past the lap line, beyond the clock gate; the camera now turns round to the gate. A ride that stops at the lap's end has the clock face in the picture.
+- New optional key `finishView.lap`: what differs when laps end (as `finishView.home` does for the way home). Only Tokyo uses it. Test: `test/finish-lap.test.mjs`.
+- Checked with simulated finishes, the swings included. Not checked: real frame rate, phones.
+
 ## v1.110.0 — Rio: the Pittsburgh treatment (branch `treat-rio-test`, PR #353, 25 Dec)
 
 One afternoon from the sand to a balcony over the city lights. Review agent 21/30 before its fixes, self-scored 26/30 after them. The route now starts about 1.5 km further up Copacabana and is 15.0 km long; the climb and its timed segment are the same road, their metres moved by 1,511 m. The route's own parts are in `tools/rio/`. No Christ the Redeemer statue, on purpose: the sculptor's work is still in copyright.
