@@ -16,7 +16,7 @@ def apply(S, api):
     rows('ampeli', 9720, 9840, 'right', 9.5, 6, 2.6, 2); rows('vamvaki', 11720, 11960, 'left', 8.5, 6, 1.35); rows('vamvaki', 12060, 12200, 'left', 8.5, 8, 1.35); rows('vamvaki', 11440, 11690, 'left', 8.5, 9, 1.35); rows('vamvaki', 11480, 11545, 'right', 8.5, 7, 1.35); rows('vamvaki', 11580, 11690, 'right', 8.5, 7, 1.35)
     people(S, (11500, 'left', [10, 18], 22, 8, 'mixed', 'around'), (11566, 'right', [11, 13], 5, 3, 'talk', 'around'), (9640, 'right', [7, 8.4], 4, 2, 'talk', 'around'), (9900, 'left', [7, 9], 6, 4, 'talk', 'around'), (10255, 'left', [6.6, 8], 8, 4, 'mixed', 'around'))
     S['suite']['trees'].update(platane0='castagnoF', ash1='frassinoF', ash0='castagnoF')      # (October: hardly a green crown left but the holm oaks)
-    S['treeRows'] = [t for t in S['treeRows'] if not (9440 <= t['fromM'] <= 9960)]
+    S['treeRows'] = [t for t in S['treeRows'] if not (9440 <= t['fromM'] <= 9960 or 10320 <= t['fromM'] <= 10340)]
     S['place'].append(api['put']('gr_xoklisi', 12030, 'right', 17, clearM=8)); I += [{'asset': 'karotsa', 'atM': 11975, 'side': 'left', 'lat': 12, 'rot': 80}, {'asset': 'vrysi', 'atM': 11330, 'side': 'right', 'lat': 9}]; people(S, (11850, 'left', [9, 16], 20, 6, 'mixed', 'around'), (12030, 'right', [7, 9], 6, 4, 'talk', 'around'))
     S['treeRows'] += [{'fromM': 12100, 'toM': 12240, 'lateralM': 8.8, 'everyM': 11, 'side': 'right', 'species': ['cipresso0', 'cipresso1'], 'gap': .05, 'scale': .9}]
     cut = []      # (the wood stands back on the right where the mist and Saint Stephen show)
