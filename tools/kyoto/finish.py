@@ -20,8 +20,8 @@ def drape(c, pts, seen):      # points of a figure as it is seen from `seen`, la
 def apply(S, api):
     m, E, LL = api['m'], api['END'], api['ll']; q = lambda p: [round(float(v), 6) for v in plan.ll(*p)]
     S['waterLanterns'] = {'y': plan.W_OI + .14, 'size': 1.25, 'seed': 7, 'colors': ['#ff8a3a', '#ffb347', '#ff6a4a', '#ffd070', '#ff9ab0'], 'zones': [{'fromM': m(QUAY[0] - 20), 'toM': m(QUAY[1]), 'side': 'right', 'lat': [16, 120], 'per100': 85}, {'fromM': m(LAST[0] - 10), 'toM': E, 'side': 'left', 'lat': [62, 200], 'per100': 150}]}
-    see = at(FIN + 30); ring = [(150 * math.sin(a), 150 * math.cos(a) * .62) for a in np.linspace(0, 2 * math.pi, 61)[:-1]]
-    def blossom(R=290):      # five petals, each notched at its tip
+    see = at(FIN + 30); ring = [(150 * math.sin(a), 150 * math.cos(a) * .62 - 22) for a in np.linspace(0, 2 * math.pi, 61)[:-1]]
+    def blossom(R=250):      # five petals, each notched at its tip
         P = []
         for k in range(5):
             a0 = k * 2 * math.pi / 5

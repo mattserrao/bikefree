@@ -1,5 +1,6 @@
 """Cherries, pines, cedars and maples, each stretch with its own; clearings before the sights. plan.py's metres."""
 import numpy as np
+from shapely.geometry import Point
 from . import city, land, plan
 from .plan import END, at, find, off, river
 from .plan import GATES, MARKET0, HALL, LANE, BENDP, GION, SHIRA, HEIAN, TORII, PATH, NIGHT, BANK, KAMO, PALACE, WEAVE, TEA, KIN0, KINB, KIN1, CEDAR, STONE, NINNA, CHERRY, POND, FARMS, BAMBOO, QUAY, TOGE, FARB, LAST, FIN
@@ -28,6 +29,7 @@ def apply(S, api):
         for q in np.arange(a, b + 1, r * 1.5):
             for d in np.arange(l0, l1 + .1, r * 1.5): c(off(q, d), r)
     V += [{'fromM': m(a) if a else 0, 'toM': m(b), 'widthM': 18} for a, b in ((0, 100), (600, PATH[0] + 60), (PATH[1] + 40, TEA[0] + 20), (TEA[1] - 30, KIN0 + 70), (BAMBOO[1] + 6, QUAY[1] + 4))]
+    for P in land.PADDY: x0, y0, x1, y1 = P.bounds; [c(np.array((x, y)), 12) for x in np.arange(x0, x1, 11) for y in np.arange(y0, y1, 11) if P.buffer(5).contains(Point(x, y))]
     for q in city.ITEMS:
         if q['asset'][:3] in ('fa_', 'st_') and q['asset'] != 'fa_wheel' and POND[0] - 100 < q['m'] < BAMBOO[0] or q['asset'] in ('fa_house0', 'fa_house1'): c(q['p'], 11 if 'house' in q['asset'] else 5)
     u = city.AV; v_ = np.array((u[1], -u[0])); [c(city.SHRINE - u * a + v_ * b, 15) for a in (0, 18, 36, 54) for b in (-32, -14, 0, 14, 32)]

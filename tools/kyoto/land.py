@@ -38,8 +38,8 @@ CROSS = {'shira': find(*_c(SHIRA, .5).coords[0], plan.SHIRA[1] - 5, plan.HEIAN[0
 plan.BR += [dict(name='Tatsumi-bashi', kind='slab', m=round(CROSS['shira'], 1), half=8.5), dict(name='Sakura-bashi', kind='slab', m=round(CROSS['path'], 1), half=8.5)]; plan.BR.sort(key=lambda b: b['m'])
 # ---- the hills [x, y, radius along x, along y, height, how pointed]; none on the road (ground.py keeps them off)
 HILLS = [(640, 520, 540, 900, 170, 1.2), (1050, 1500, 640, 1100, 150, 1.1), (1500, 2700, 700, 1300, 170, 1.1), (1950, 4300, 760, 1500, 215, 1.1), (1980, 5900, 900, 1300, 260, 1.1), (1500, 7600, 1500, 1200, 280, 1.1),      # the eastern hills
-         (-2230, 6850, 470, 350, 205, 1.15), (-1700, 7300, 900, 640, 210, 1.1), (-2900, 6780, 620, 480, 175, 1.1), (-3600, 7300, 1100, 900, 300, 1.1), (-200, 8200, 2000, 1000, 260, 1.1),      # the northern hills, one behind the golden pavilion
-         (-3705, 5640, 345, 400, 165, 1.2), (-4250, 5900, 520, 480, 170, 1.1), (-4800, 5650, 800, 900, 260, 1.1), (-5300, 4700, 700, 620, 270, 1.1),      # the hill of the fire over the farms, the gorge's north side
+         (-2230, 6890, 640, 420, 330, 1.15), (-1700, 7300, 900, 640, 210, 1.1), (-2900, 6780, 620, 480, 175, 1.1), (-3600, 7300, 1100, 900, 300, 1.1), (-200, 8200, 2000, 1000, 260, 1.1),      # the northern hills, one behind the golden pavilion
+         (-3705, 5700, 450, 430, 265, 1.2), (-4250, 5900, 520, 480, 170, 1.1), (-4800, 5650, 800, 900, 260, 1.1), (-5300, 4700, 700, 620, 270, 1.1),      # the hill of the fire over the farms, the gorge's north side
          (*river(-560, -760), 800, 420, 285, 1.05), (*river(-1500, -900), 1000, 700, 330, 1.1), (*river(300, -980), 700, 380, 190, 1.1), (*river(170, -590), 460, 330, 135, 1.1)]      # Arashiyama over the last straight
 FIRES = [(-3694, 5470), (-2262, 6700)]      # where the rings burn, by hill: seen from the finish at 14° and 34°
 # ---- what grows where

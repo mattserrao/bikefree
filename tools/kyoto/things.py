@@ -155,6 +155,23 @@ def gravel(far):      # raked white gravel, 12 by 8
     n = 26 if not far else 0
     for i in range(n): z = D * (i + .5) / n; m.quad((W / 2, .035, z - .06), (-W / 2, .035, z - .06), (-W / 2, .09, z), (W / 2, .09, z), '#efeadc', .2); m.quad((W / 2, .09, z), (-W / 2, .09, z), (-W / 2, .035, z + .06), (W / 2, .035, z + .06), '#b8b2a2', .10)
     return m
+@thing('fa_rice', 0, 0, 150, 0)
+def rice(far):      # young rice set out in rows, 9 by 6 m of a flooded field
+    m = V(463); R = R3(463)
+    if far: m.quad((.1, 0, 0), (-.1, 0, 0), (-.1, .2, 0), (.1, .2, 0), '#7fa04a', .06); return m
+    for i in range(12):
+        for k in range(9):
+            x, z, a, h = -4.4 + i * .8 + R.uniform(-.06, .06), -2.9 + k * .7 + R.uniform(-.05, .05), R.uniform(0, 3.1), R.uniform(.26, .4); c, s = math.cos(a) * .13, math.sin(a) * .13; m.quad((x - c, -.05, z - s), (x + c, -.05, z + s), (x + c * 1.7, h, z + s * 1.7), (x - c * 1.7, h, z - s * 1.7), tint('#7fa04a', R.uniform(.85, 1.15)), .06, both=True)
+    return m
+@thing('st_court', 0, 0, 260, 0)
+def court(far):      # a court of big flags, 12 by 8, round its middle
+    m = V(462); R = R3(462); W, D = 12.0, 8.0; nx, nz = (8, 6) if not far else (1, 1)
+    for i in range(nx):
+        for k in range(nz):
+            x0, x1, z0, z1 = -W / 2 + W * i / nx, -W / 2 + W * (i + 1) / nx, -D / 2 + D * k / nz, -D / 2 + D * (k + 1) / nz; j = .0 if far else .03; m.quad((x1 - j, .04, z0 + j), (x0 + j, .04, z0 + j), (x0 + j, .04, z1 - j), (x1 - j, .04, z1 - j), tint('#8f8778', R.uniform(.92, 1.08)), .06)
+    m.quad((W / 2, .02, -D / 2), (-W / 2, .02, -D / 2), (-W / 2, .02, D / 2), (W / 2, .02, D / 2), '#6b6456', .05)
+    for x, z, w, d in ((0, D / 2, W, 0), (0, -D / 2, W, 0), (W / 2, 0, 0, D), (-W / 2, 0, 0, D)): m.box(x, -.6, z, w + .06, .66, d + .06, '#7d7667', glow=.05)
+    return m
 @thing('ga_hall', 0, 0, 700, 0, [20, '#ffc27c', .9, 2.4])
 def gahall(far):      # the abbot's hall: screens thrown open on gold-leafed rooms, a broad wooden porch
     from .sights import hips

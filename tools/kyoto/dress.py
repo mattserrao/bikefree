@@ -123,15 +123,24 @@ def stand(api):
     for m in np.arange(POND[0] - 8, POND[1] + 20, 17): beside('la_andon', m, -5.0, 'road')
     for m in (POND[0] + 60, POND[0] + 70, POND[0] + 190, POND[0] + 200): beside('st_nodate', m, 6.4, 'road', y=g(m, 6.4) + .04)
     # ---- the farms: thatch beside the road, sheaves on their racks, a water wheel that turns
-    for i, (m, sd, k) in enumerate(((12560, 1, 0), (12690, 1, 1), (12790, -1, 0), (12960, 1, 1), (13090, -1, 1), (13230, 1, 0), (13370, -1, 0), (13520, 1, 1), (13620, -1, 1))):
+    for i, (m, sd, k) in enumerate(((12560, 1, 0), (12690, 1, 1), (12780, -1, 0), (12890, 1, 1), (13035, -1, 0), (13092, -1, 1), (13236, 1, 0), (13372, -1, 1), (13532, 1, 1), (13622, -1, 1))):
         p = off(m, sd * 17); f = -perp(way(m)) * sd; f = f + way(m) * SKEW(.25); Q = city.foot(p, f, 13, 9, 1.5)
         if city.ROAD.distance(Q) < 7 or G.hit(Q) or land.WET.distance(Q) < 4: continue
         put(f'fa_house{k}', p, f, ground(*p) + .15); G.add(Q); spot(off(m, sd * 11), 16, .65); beside('la_stone', m + 9, sd * 6.0, 'road', y=g(m + 9, sd * 6)); [beside('fa_rack', m - 20 - 9 * j, sd * (15 + 6 * j), 'along', y=g(m - 20 - 9 * j, sd * (15 + 6 * j)), turn=90 + SKEW(8)) for j in range(3)]; beside('st_pots', m - 5, sd * 8.6, 'road', y=g(m - 5, sd * 8.6))
+    for i, (m, sd, l) in enumerate(((12860, -1, 64), (12915, -1, 70), (13046, 1, 62), (13150, 1, 66), (13182, -1, 68), (13290, -1, 62), (13326, 1, 64), (13440, 1, 60), (13462, -1, 66), (13530, -1, 70), (12750, 1, 74), (12620, -1, 60))):      # over the flooded fields, their lights in the water
+        p = off(m, sd * l); f = -perp(way(m)) * sd + way(m) * SKEW(.3); Q = city.foot(p, f, 13, 9, 1.5)
+        if G.hit(Q) or land.WET.distance(Q) < 3 or city.ROAD.distance(Q) < 9: continue
+        put(f'fa_house{i % 2}', p, f, ground(*p) + .1, scale=round(R.uniform(.9, 1.15), 2)); G.add(Q); spot(off(m, sd * (l - 7)), 18, .8); [put('la_stone', p + perp(way(m)) * -sd * 9 + way(m) * a, -perp(way(m)) * sd, ground(*(p + perp(way(m)) * -sd * 9 + way(m) * a)), scale=1.3) for a in (-7, 7)]
+    for k, m in enumerate(np.arange(FARMS[0] + 10, FARMS[1], 34)): sd = 1 if k % 2 else -1; beside('la_stone', m, sd * 5.6, 'road', y=g(m, sd * 5.6), scale=1.15)
+    for i, P in enumerate(land.PADDY):
+        lv = next(q[2] for q in land.WATERS if q[0] == f'Paddy {i}'); c = np.array(P.centroid.coords[0]); t = way(find(*c)); n = perp(t)
+        for a in np.arange(-90, 91, 9.6):
+            for b in np.arange(-24, 25, 6.6): Q = c + t * a + n * b; P.contains(city.foot(Q, n, 9, 6, 1.2)) and put('fa_rice', Q, n, lv)
     w = off(12990, -12.5); y = ground(*w); api['wheel'] = (w, y + 2.1); put('fa_wheel', w, unit(way(12990)), y); spot(w, 12, .7); beside('la_stone', 12982, -8.6, 'road', y=g(12982, -8.6), scale=1.3)
     # ---- the bamboo: five rows a side, their heads together over the road, a wall of leaves behind; lamps at their feet, a fence of twigs
     A, B = BAMBOO
     for sd in (-1, 1):
-        for i, (l, step) in enumerate(((5.7, 2.5), (7.4, 2.9), (9.6, 3.4), (12.4, 4.2), (15.8, 5.0))):
+        for i, (l, step) in enumerate(((5.7, 2.6), (7.4, 3.2), (9.6, 4.2), (12.8, 5.6))):
             m = A + 2 + R.random() * 3 + i
             while m < B - 2:
                 k = 3 + R.randrange(2) if i < 2 else R.randrange(3); d = sd * (l + SKEW(.5)); p = off(m, d); beside(f'ba_take{k}', m, d, 'road', y=ground(*p) - .05, turn=SKEW(28), scale=round(R.uniform(.98, 1.3), 2)); m += step * R.uniform(.8, 1.2)
@@ -149,4 +158,4 @@ def stand(api):
     for m in np.arange(LAST[0] + 20, FIN - 12, 17): beside('la_stone', m, -6.6, 'road', scale=1.5)
     for k, m in enumerate(np.arange(LAST[0] + 40, FIN - 20, 13)): beside(f'st_stall{k % 4}', m, 11.4, 'road', y=max(g(m, 11.4), TOP(m) - .1))
     [spot(np.array(river(a, -272)), 30, .8, '#ffc0b0') for a in (-60, 0, 60, 120, 180)]; e, u = np.array(at(END - 1)), way(END - 2); n = perp(u); y = height(END) + .2
-    [put('ga_fence', e + u * 17 + n * d, -u, y) for d in np.arange(-14, 15, 4.02)]; [put('la_stone', e + u * 15.5 + n * d, -u, y, scale=1.6) for d in (-13, -5, 5, 13)]; [put('la_rack', e + u * 14 + n * d, -u, y) for d in (13, 19)]; put('st_nodate', e + u * 9 + n * 9, -u, y); spot(e + u * 9, 20, .7); api['court'] = (e, u)
+    [put('st_court', e + u * a + n * b, -u, y - .02) for a in (4.5, 12.5) for b in (-24, -12, 0, 12)]; [put('ga_fence', e + u * 17 + n * d, -u, y) for d in np.arange(-30, 15, 4.02)]; [put('la_stone', e + u * 15.5 + n * d, -u, y, scale=1.6) for d in (-13, -5, 5, 13)]; [put('la_rack', e + u * 14 + n * d, -u, y) for d in (13, 19)]; put('st_nodate', e + u * 9 + n * 9, -u, y); spot(e + u * 9, 20, .7); api['court'] = (e, u)
