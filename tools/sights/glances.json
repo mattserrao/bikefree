@@ -1126,6 +1126,105 @@
    "easeM": 80
   }
  ],
+ "hellsgate": [
+  {
+   "name": "Fischer’s Tower",
+   "fromM": 560,
+   "toM": 668,
+   "lat": -0.858795,
+   "lon": 36.361847,
+   "topM": 1970,
+   "maxDeg": 24,
+   "backM": 1,
+   "wideDeg": 4,
+   "easeM": 60
+  },
+  {
+   "name": "The leopard",
+   "fromM": 2930,
+   "toM": 2992,
+   "lat": -0.876019,
+   "lon": 36.351581,
+   "topM": 0,
+   "maxDeg": 24,
+   "backM": 0,
+   "wideDeg": -10,
+   "easeM": 26
+  },
+  {
+   "name": "Central Tower",
+   "fromM": 7430,
+   "toM": 7640,
+   "lat": -0.889761,
+   "lon": 36.324259,
+   "topM": 1926,
+   "maxDeg": 30,
+   "backM": 2,
+   "wideDeg": 6,
+   "easeM": 70
+  },
+  {
+   "name": "Buffalo at the mud",
+   "fromM": 10085,
+   "toM": 10150,
+   "lat": -0.892577,
+   "lon": 36.337822,
+   "topM": 0,
+   "maxDeg": 26,
+   "backM": 0,
+   "wideDeg": -6,
+   "easeM": 30
+  },
+  {
+   "name": "Lake Naivasha",
+   "fromM": 14560,
+   "toM": 14840,
+   "lat": -0.832,
+   "lon": 36.352,
+   "topM": 1881,
+   "maxDeg": 34,
+   "backM": 3,
+   "wideDeg": 4,
+   "easeM": 110,
+   "riseM": 3.2
+  },
+  {
+   "name": "Mount Longonot",
+   "fromM": 15860,
+   "toM": 16120,
+   "lat": -0.9145,
+   "lon": 36.4565,
+   "topM": 3100,
+   "maxDeg": 22,
+   "backM": 1,
+   "wideDeg": -4,
+   "easeM": 80
+  },
+  {
+   "name": "The water hole",
+   "fromM": 18960,
+   "toM": 19030,
+   "lat": -0.878047,
+   "lon": 36.365994,
+   "topM": 0,
+   "maxDeg": 26,
+   "backM": 0,
+   "wideDeg": -4,
+   "easeM": 34
+  },
+  {
+   "name": "Fischer’s Tower on the way home",
+   "fromM": 21860,
+   "toM": 22040,
+   "lat": -0.858795,
+   "lon": 36.361847,
+   "topM": 1966,
+   "maxDeg": 24,
+   "backM": 1,
+   "wideDeg": 2,
+   "easeM": 70
+  }
+ ],
  "hunza": [
   {
    "name": "Attabad Lake",
