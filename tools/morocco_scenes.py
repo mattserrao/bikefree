@@ -267,7 +267,12 @@ def tichka():
     old_town(S, [(10, 190), (11385, 11490), (15530, 15940), (17275, 17490)], region='atlas', seed=153, sun=(29, 138), baked='morning', colours={'top': '#2468bc', 'horizon': '#d4e2ea', 'sun': '#ffe6c0', 'hemiSky': '#eceef0', 'hemiGround': '#b59a7c'}, hemiI=1.55, sunI=2.9, exposure=1.07, saturation=.98, air=.35, lines=True, bounce=.26, busy=[(10, 190), (15640, 15860)],
              grade={'saturation': 1.0, 'contrast': .08, 'warm': .08, 'lift': .012, 'sun': 1.12, 'sky': 1.0})
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'bearingDeg': 20, 'side': 'left', 'pushM': 8, 'liftM': 14, 'pitchDeg': -4, 'arcM': 8, 'arcUpM': 5}
-    S['preview'] = {'positionM': 23000, 'camera': 'chase'}; return S
+    S['preview'] = {'positionM': 23000, 'camera': 'chase'}
+    # [tichka treatment, 24 Dec 2026] each part of the ride has a file of its own (tools/tichka/<part>.py: apply(S, api)); its models: tools/tichka/street_kit.py, its ground: tools/tichka/ground.py
+    import importlib; from tichka import Road; api = dict(END=END, FIN=FIN, put=put, pinned=pinned, up=up, dn=dn, row=N.row, W=Road(), R=random.Random(524))
+    S['roadKit'] = {'kit': 'models/tichka/street.json', 'items': []}
+    for part in ('land', 'village', 'summit'): importlib.import_module(f'tichka.{part}').apply(S, api)
+    return S
 
 
 # ====================================================================================== Marrakech
