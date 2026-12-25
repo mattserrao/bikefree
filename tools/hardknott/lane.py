@@ -32,6 +32,10 @@ def apply(S, api):
     ring = lambda m, l, r, k=9: walls.over(T, way, [way.plan(m + r * math.cos(6.283 * i / k), l + r * math.sin(6.283 * i / k)) for i in range(1, k + 1)], DRY, seed=m, clear=4.6)
     for m, l, r in ((13560, -19, 7.5), (16080, 19, 8), (17560, 20, 7), (19030, -20, 8)): ring(m, l, r)
     for m, l0, l1, lean in ((12930, -9, -190, 40), (13740, -9, -230, -50), (16190, -9, -170, 30), (17520, 30, 190, 60), (17600, -10, -150, -20), (18980, -30, -210, 30), (19560, -9, -180, -40), (15980, 30, 210, 20)): walls.over(T, way, [way.plan(m, l0), way.plan(m + lean * .5, (l0 + l1) / 2), way.plan(m + lean, l1)], DRY, seed=m, clear=5)
+    # the meadows of Boot in the last picture, with their walls: a lattice round the line of sight from the finish to the Scafells
+    ex, ez = way.plan(END, 0); b = math.radians(43); G = lambda f, r: (ex + f * math.sin(b) + r * math.cos(b), ez - f * math.cos(b) + r * math.sin(b))
+    for k, L in enumerate((((95, -150), (120, -40), (110, 60)), ((215, -190), (235, -60), (205, 70), (190, 130)), ((350, -210), (365, -40), (330, 120)), ((60, -105), (150, -112), (232, -100), (362, -118)), ((112, 22), (225, 10), (352, 26)), ((235, -20), (300, -34), (365, -28)))): walls.over(T, way, [G(*q) for q in L], DRY, seed=70 + k, clear=9)
+    for k in range(26): x, z = G(R.uniform(125, 330), R.uniform(-90, 60)); la, lo = way.latlon(x, z); T.append({'asset': ('br_ewea', 'br_eweb', 'br_ewed', 'br_lamba')[k % 4], 'll': [round(float(la), 7), round(float(lo), 7)], 'yaw': R.randrange(360), 'scale': 1.3})
     # posts: places to pass on the single track, the warning at the foot of the climb, fingers at the lane ends
     for k, m in enumerate((8240, 8900, 9560, 10420, 10980, 11560, 12200, 12760, 13340, 13900, 14460, 15060, 16260, 17620, 18160, 19260, 19640)): it('br_passing', m, ('left', 'right')[k % 2], 3.1)
     it('br_steep', 16420, 'left', 3.6); it('br_steep', 10360, 'left', 3.6)
