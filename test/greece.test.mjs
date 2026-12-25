@@ -44,8 +44,8 @@ test('Meteora: a closed lap, two in a race and in the tour, a monastery on each 
   assert.equal(TOURS.find((t) => t.id === 'tour-of-the-gods').stages[1].laps, 2);
   const P = points('meteora'); assert.ok(Math.abs(P[0][2] - P.at(-1)[2]) < 1.5);
   const a = read('routes/scenes/meteora.json').place.map((p) => p.asset);
-  for (const m of ['megalo', 'varlaam', 'rousanou', 'nikolaos', 'triada', 'stefanos']) assert.ok(a.includes(`gr_${m}`), m);
-  assert.ok(a.filter((x) => x.match(/^gr_rock[a-e]$/)).length >= 20);
+  assert.equal(a.filter((x) => /^mt_moni/.test(x)).length, 7);      // (the six, and one over the square: tools/meteora/towers.py)
+  assert.ok(a.filter((x) => /^gr_vrachos[a-f]$/.test(x)).length >= 60);
 });
 
 test('Mount Olympus: up past 1,100 m, down to the monastery, up again to Prionia', () => {

@@ -373,6 +373,18 @@ ${HASH_GLSL}`)
             diffuseColor.rgb = mix(diffuseColor.rgb * mix(1., .55, smoothstep(.75, .1, bfE)), vec3(.40, .46, .34), smoothstep(.55, 1., bfE) * .4);
             float bfRun = smoothstep(.56, .78, vn2(vec2(vBfCreek.x * 1.7 + 3., vBfCreek.y * 1.3))) * ${k}; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .92, .92), smoothstep(.62, .80, bfS) * bfRun * .7 + smoothstep(.07, .0, .80 + .20 * bfN - bfE) * .2 * bfS);
             float bfMid = 1.`).replace('bfWhite * .85', `bfWhite * ${(.35 * lively).toFixed(2)}`); }; }
+      // [hardknott treatment, 25 Dec 2026] "beck" (0–1: how white it breaks): clear brown hill water: its stony bed seen through it near the eye, the sky lying on it further off in long soft streaks, a wandering edge, a little white where it runs fast
+      if (creek.stream?.beck != null) { const base = material.onBeforeCompile, k = Number(creek.stream.beck).toFixed(2); material.roughness = .95; material.metalness = 0; material.customProgramCacheKey = () => `creek-beck-${k}`; material.onBeforeCompile = (shader, r) => { base(shader, r); const f = shader.fragmentShader, a = f.indexOf('float bfFlow'), b = f.indexOf('diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.93', a), e = f.indexOf(';', b) + 1;
+          shader.fragmentShader = f.slice(0, a) + `float bfE = abs(vBfCreek.x - .5) * 2.; vec2 bfP = vec2((vBfCreek.x - .5) * ${creek.width.toFixed(1)}, vBfCreek.y * 16.);
+            float bfN = vn2(vec2(vBfCreek.x > .5 ? 7. : 2., bfP.y * .42)) * .6 + vn2(vec2(vBfCreek.x > .5 ? 3. : 11., bfP.y * 1.3)) * .4; if (bfE > .74 + .26 * bfN) discard;
+            float bfD = length(vViewPosition), bfNear = smoothstep(46., 10., bfD), bfC = abs(dot(normalize(vViewPosition), normalize(vNormal))), bfF = pow(1. - clamp(bfC, 0., 1.), 3.);
+            float bfDeep = smoothstep(1., .25, bfE + (bfN - .5) * .5), bfBed = mix(.5, vn2(bfP * 2.3) * .6 + vn2(bfP * 5.1) * .4, bfNear);
+            vec3 bfC0 = mix(vec3(.120, .098, .050), diffuseColor.rgb * .62, bfDeep) * (.72 + .56 * bfBed);
+            float bfRun = vn2(vec2(bfP.x * .9, bfP.y * .16 - uTime * .32)) * .6 + vn2(vec2(bfP.x * 2.1 + 4., bfP.y * .34 - uTime * .7)) * .4;
+            diffuseColor.rgb = mix(bfC0, mix(vec3(.055, .095, .100), vec3(.19, .27, .32), smoothstep(.34, .66, bfRun)), clamp(.10 + .95 * bfF, 0., .82));
+            float bfW = vn2(vec2(bfP.x * 1.6 + 9., bfP.y * .8 - uTime * 1.5)) * .55 + vn2(vec2(bfP.x * 4.3, bfP.y * 1.9 - uTime * 2.6)) * .45, bfPatch = smoothstep(.50, .74, vn2(vec2(bfP.x * .25 + 1., bfP.y * .085)));
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.80, .85, .85), smoothstep(.60, .78, bfW + .10 * vBfFoam) * bfPatch * ${k});
+            ` + f.slice(e); }; }
       const name = creek.name || creek.bridge?.creekName || creek.bridge?.name.replace(/ Bridge$/, '') || 'River';
       this._mesh(makeRibbon(creek.width, false), material, `${name} water`, false);
     }

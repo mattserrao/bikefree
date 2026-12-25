@@ -446,10 +446,10 @@ export const MAPS = {
   },
   hardknott: {
     kind: 'scene', name: "Hardknott", banner: { kom: 'KOM', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' },
-    climbs: [{ name: "Wrynose", sub: "Little Langdale → the pass", fromM: 9600, toM: 12400, slackM: 300 }, { name: "Hardknott", sub: "Cockley Beck → the pass", fromM: 15900, toM: 17500, slackM: 300 }],
+    climbs: [{ name: "Wrynose", sub: "Little Langdale → the pass", fromM: 9570, toM: 12360, slackM: 300 }, { name: "Hardknott", sub: "Cockley Beck → the pass", fromM: 16200, toM: 17950, slackM: 300 }],
     achievements(ctx) {
       const A = [], { sets } = ctx;
-      sets.passes = [["ambleside", "Ambleside", 150], ["wrynose", "Wrynose Pass", 12470], ["fort", "The Roman fort", 18600], ["boot", "Boot", 23300]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      sets.passes = [["ambleside", "Ambleside", 150], ["wrynose", "Wrynose Pass", 12430], ["fort", "The Roman fort", 19400], ["boot", "Boot", 24050]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
       A.push({ id: "passes", name: "Both passes", description: "Ride over the Wrynose and the Hardknott to Boot", icon: 'landmark', criteria: visit("passes") });
       { const c = seg(ctx, "Hardknott"); if (c) A.push({ id: "climb", name: "Do not get off", description: "Climb the Hardknott from Cockley Beck", icon: 'kom', criteria: c }); }
       return [...A, ...japanStage(ctx, "Hardknott", "Finish in Boot"), ...standardAchievements(ctx, { name: "Hardknott", ride: 24, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Hardknott' })];
